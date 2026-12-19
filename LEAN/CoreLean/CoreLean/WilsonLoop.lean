@@ -247,6 +247,7 @@ import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+import CoreLean.WilsonLoop.Core.FibreSymbolGram
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
@@ -359,6 +360,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
+import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LandauTrivialField
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldAd
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation

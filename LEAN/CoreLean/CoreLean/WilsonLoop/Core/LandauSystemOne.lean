@@ -1,0 +1,413 @@
+import CoreLean.WilsonLoop.Core.FibreSymbolGram
+import CoreLean.WilsonLoop.Core.LevelLinearSetting
+import CoreLean.WilsonLoop.Core.TowerAverageSymbol
+import CoreLean.WilsonLoop.Core.TowerGradientSymbol
+import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+
+/-!
+# The Landau system of the lift at `U = 1` and its symbols
+
+Supplement `S-lem:top-taylor` (i): the coefficient of first order of the logarithm `Φ` of the
+configuration in the Landau gauge is `a₀H_kB`, and `X = H_kB` is the only solution of three linear
+equations at `U = 1` (Core `def:operators`, `prop:fixed-points`, `def:landau-gauge`):
+
+* the constraint `Q_{n+1}(1) X = L^{-(n+1)} B`;
+* the criticality: `⟨∂X, ∂δ⟩ = 0` for `Q_{n+1}(1)δ = 0`, i.e. `𝐇(1)X ∈ ran Q_{n+1}(1)ᵀ`, i.e.
+  `Π 𝐇(1) X = 0` for the orthogonal projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` onto `ker Q_{n+1}(1)`;
+* the Landau gauge `R(1)D^*(1)X = 0`, `R` the orthogonal projection onto `Δ(ker Q')` (Core
+  `def:operators`(iii)), i.e. `ΔDᵀX ∈ ran Q'ᵀ`, i.e. `Π' Δ Dᵀ X = 0` for the orthogonal projection
+  `Π' = 1 - P_{n+1}ᵀ P_{n+1}` onto `ker P_{n+1}`, `P_{n+1} = P̃_n ⋯ P̃_0` the coarse gauge average
+  (`P_{n+1}P_{n+1}ᵀ = 1`, `seqComp_levelGaugeAverage_comp_adjoint`) and `Δ = DᵀD`.
+
+On the tori of the chain these are the operators `E₁ = Q_{n+1}(1)` (`chainAverageOne`),
+`E₂ = Π 𝐇(1)` (`chainCriticalityOne`) and `E₃ = Π' Δ Dᵀ` (`chainLandauGaugeOne`) of the `ℓ²`
+fields of the tower, which commute with the translations of the top lattice.  Their complex
+extensions have symbols along the chain, continuous and periodic: `q(p)`
+(`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), `(1 - q^*(qq^*)⁻¹q) h(p)`
+(`exists_hasFibreSymbol_chainCriticalityOne`, `qq^*` being invertible as `q(p)` is onto) and
+`(1 - g^*g) d^*d d^*` (`exists_hasFibreSymbol_chainLandauGaugeOne`), with `h`, `d` the symbols of
+`𝐇(1)`, `D(1)`, and `g` that of `P_{n+1}(1)`
+(`exists_hasFibreSymbol_chainGaugeAverageOne`, **sorried**).
+
+The system is not square; its normal equations are: the Gram operator
+`A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃` (`chainLandauGramOne`) has the symbol `q^*q + e₂^*e₂ + e₃^*e₃`
+(`exists_hasFibreSymbol_chainLandauGramOne`, `HasFibreSymbol.adjoint_comp`), invertible wherever
+the three symbols have no common kernel (`RealForm.ker_adjoint_comp_self_add₃`).  That they have
+none at `p ≢ 0` is `chainLandauSymbols_injective` (**sorried**): the argument of
+`DomainSeq.eq_zero_of_inLandauGauge_oneC` on one fibre.
+
+## Main definitions
+
+* `ZeroCouplingSetting.chainAverageOne`, `ZeroCouplingSetting.chainGaugeAverageOne`: the averages
+  `Q_{n+1}(1)` of the `1`-forms and `P_{n+1}(1)` of the `0`-forms, from the fine lattice to the top.
+* `ZeroCouplingSetting.chainCriticalityOne`: `E₂ = (1 - Qᵀ(QQᵀ)⁻¹Q) 𝐇(1)`.
+* `ZeroCouplingSetting.chainLandauGaugeOne`: `E₃ = (1 - PᵀP) DᵀD Dᵀ`.
+* `ZeroCouplingSetting.chainLandauGramOne`: `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`.
+* `ZeroCouplingSetting.topFieldCast`: the fields of the top lattice as fields of the level `n + 1`
+  of the tower, and `ZeroCouplingSetting.topCellSymbol` its symbol.
+
+## Main statements
+
+* `ZeroCouplingSetting.isIntertwiningMap_chainCriticalityOne`, … : the operators commute with the
+  translations of the top lattice.
+* `ZeroCouplingSetting.exists_hasFibreSymbol_chainCriticalityOne`,
+  `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGaugeOne`: their symbols.
+* `ZeroCouplingSetting.chainLandauSymbols_injective`: **sorried**, the symbols have no common
+  kernel at `p ≢ 0`.
+* `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne`: the symbol of `A`, invertible at
+  `p ≢ 0`.
+* `ZeroCouplingSetting.hasFibreSymbol_topFieldCast`: the symbol of the reading of the top fields.
+
+## References
+
+* Supplement (`BALABAN_SUPPLEMENT.tex`) `S-lem:top-taylor` (i), `S-sec:symbols` ("Symbols").
+* Core `def:operators`, `prop:fixed-points`, `prop:linearising`, `def:landau-gauge`.
+-/
+
+open Filter Representation AddAction
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+namespace ZeroCouplingSetting
+
+open GaugeGroup
+open scoped TowerAction LieSpace LinearMap.ModuleTopology
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+  (P : ZeroCouplingSetting G L)
+
+/-- The real form `PiLp 2 (D → 𝔤)` of the `𝔤^c`-valued functions on a cell `D`. -/
+local notation "cellForm" D =>
+  RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
+
+/-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
+local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
+
+/-! ### The operators -/
+
+/-- **The average `Q_{n+1}(1)` of the `1`-forms from the fine lattice to the top lattice** (Core
+`def:operators`(i), `eq:composite-linear-part`): the composite `Q̃_n(1) ⋯ Q̃_0(1)` of the steps of
+the levels of the chain at `U = 1`. -/
+abbrev chainAverageOne (n m : ℕ) :
+    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m (n + 1))) :=
+  seqComp (P.chainLevelStep n m 1) (n + 1)
+
+/-- **The coarse gauge average `P_{n+1}(1)` of the `0`-forms from the fine lattice to the top
+lattice** (Supplement `S-eq:linear-setting`, `S-eq:covariance-of-average`; Core `eq:block-average`):
+the composite `P̃_n(1) ⋯ P̃_0(1)` of the coarse gauge averages of the levels at `U = 1`. -/
+abbrev chainGaugeAverageOne (n m : ℕ) :
+    LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m (n + 1))) :=
+  seqComp (P.chainLevelGaugeAverage n m 1) (n + 1)
+
+/-- **The orthogonal projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` onto the kernel of `Q = Q_{n+1}(1)`**
+(`Q` is onto, `surjective_seqComp_chainLevelStep_one`, so `QQᵀ` is invertible,
+`isUnit_chainAverageOne_comp_adjoint`). -/
+def chainAverageKerProjOne (n m : ℕ) :
+    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :=
+  LinearMap.id - (P.chainAverageOne n m).adjoint ∘ₗ
+    Ring.inverse (P.chainAverageOne n m ∘ₗ (P.chainAverageOne n m).adjoint) ∘ₗ
+      P.chainAverageOne n m
+
+/-- **The criticality operator `E₂ = Π 𝐇(1)`** (Core `prop:fixed-points`, Supplement
+`S-lem:alias-summability`(i): the lift `H_kB` minimises `⟨∂A, ∂A⟩` under `Q_k A = B`): the
+Hessian `𝐇(1)` followed by the orthogonal projection `Π` onto the kernel of `Q = Q_{n+1}(1)`
+(`chainAverageKerProjOne`).  A field `X` is critical, `⟨∂X, ∂δ⟩ = ⟨𝐇(1)X, δ⟩ = 0` for every `δ`
+with `Qδ = 0`, exactly when `E₂X = 0`. -/
+def chainCriticalityOne (n m : ℕ) :
+    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :=
+  P.chainAverageKerProjOne n m ∘ₗ
+    levelHessian G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0))
+
+/-- **The orthogonal projection `Π' = 1 - PᵀP` onto the kernel of the coarse gauge average
+`P = P_{n+1}(1)`** (`PPᵀ = 1`, `seqComp_levelGaugeAverage_comp_adjoint`). -/
+def chainGaugeAverageKerProjOne (n m : ℕ) :
+    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0))) :=
+  LinearMap.id - (P.chainGaugeAverageOne n m).adjoint ∘ₗ P.chainGaugeAverageOne n m
+
+/-- **The Laplacian `Δ = DᵀD` of the `0`-forms of the fine lattice at `U = 1`**, `D = D̄_0(1)` the
+gradient (`chainLevelGaugeAction_one`). -/
+def chainLaplacianOne (n m : ℕ) :
+    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0))) :=
+  (P.chainLevelGaugeAction n m 1 0).adjoint ∘ₗ P.chainLevelGaugeAction n m 1 0
+
+/-- **The operator of the linearised Landau gauge `E₃ = Π' Δ Dᵀ`** (Core `def:operators`(iii),
+`def:landau-gauge`: `R(1)D^*(1)X = 0`, with `R` the orthogonal projection onto `Δ(ker Q')`): the
+transpose `Dᵀ` of the gradient `D = D̄_0(1)` of the fine lattice, the Laplacian `Δ = DᵀD`
+(`chainLaplacianOne`) and the orthogonal projection `Π'` onto the kernel of the coarse gauge
+average `P = P_{n+1}(1)` (`chainGaugeAverageKerProjOne`).  A field `X` is in the Landau gauge of
+`1` exactly when `E₃X = 0`: `DᵀX ⊥ Δ(ker P)` iff `ΔDᵀX ⊥ ker P`. -/
+def chainLandauGaugeOne (n m : ℕ) :
+    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0)) :=
+  (P.chainGaugeAverageKerProjOne n m ∘ₗ P.chainLaplacianOne n m) ∘ₗ
+    (P.chainLevelGaugeAction n m 1 0).adjoint
+
+/-- **The Gram operator of the Landau system at `U = 1`**, `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`
+(`chainAverageOne`, `chainCriticalityOne`, `chainLandauGaugeOne`): the normal equations of the
+three equations of the lift.  A field `X` with `E₁X = Y`, `E₂X = 0`, `E₃X = 0` solves
+`AX = E₁ᵀY`. -/
+def chainLandauGramOne (n m : ℕ) :
+    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :=
+  (P.chainAverageOne n m).adjoint ∘ₗ P.chainAverageOne n m +
+    (P.chainCriticalityOne n m).adjoint ∘ₗ P.chainCriticalityOne n m +
+      (P.chainLandauGaugeOne n m).adjoint ∘ₗ P.chainLandauGaugeOne n m
+
+/-- **A field `X` solving the three equations solves the normal equations**:
+`E₁X = Y`, `E₂X = 0`, `E₃X = 0` give `AX = E₁ᵀY`. -/
+theorem chainLandauGramOne_apply {n m : ℕ}
+    {X : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))}
+    {Y : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m (n + 1)))}
+    (h₁ : P.chainAverageOne n m X = Y)
+    (h₂ : P.chainCriticalityOne n m X = 0) (h₃ : P.chainLandauGaugeOne n m X = 0) :
+    P.chainLandauGramOne n m X = (P.chainAverageOne n m).adjoint Y := by
+  simp [chainLandauGramOne, h₁, h₂, h₃]
+
+/-! ### The operators commute with the translations of the top lattice -/
+
+section Translations
+
+variable {n m : ℕ}
+
+/-- **`Q_{n+1}(1)` commutes with the translations of the top lattice**
+(`isIntertwiningMap_seqComp_chainLevelStep_one`). -/
+theorem isIntertwiningMap_chainAverageOne :
+    (P.levelBondRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
+      (P.levelBondRep n m (AddMonoidHom.id _) (n + 1)) (P.chainAverageOne n m) :=
+  P.isIntertwiningMap_seqComp_chainLevelStep_one le_rfl
+
+/-- **`P̃_j(1)` commutes with the translations of the top lattice**, `j ≤ n`
+(`isIntertwiningMap_levelGaugeAverage`: `M^j(1) = 1` is invariant). -/
+theorem isIntertwiningMap_chainLevelGaugeAverage_one {j : ℕ} (hj : j ≤ n) :
+    (P.levelSiteRep n m (AddMonoidHom.id _) j).IsIntertwiningMap
+      (P.levelSiteRep n m (AddMonoidHom.id _) (j + 1)) (P.chainLevelGaugeAverage n m 1 j) := by
+  simpa only [MonoidHom.comp_id] using
+    isIntertwiningMap_levelGaugeAverage (fun j ↦ (P.towerTranslationHom n m j).comp
+      (AddMonoidHom.id _)) (MonoidHom.id _)
+      ((Nat.lt_succ_of_le hj).trans_le (P.succ_le_chainScales_k m (Fin.last n)))
+      (fun g ↦ P.up_towerTranslationHom hj g)
+      fun k ↦ P.translate_Mpow_towerTranslationHom _ _ (P.isTopTranslationInvariant_one n m _)
+        (Nat.le_succ_of_le hj)
+
+/-- **`P_{n+1}(1)` commutes with the translations of the top lattice**
+(`isIntertwiningMap_chainLevelGaugeAverage_one`, `isIntertwiningMap_seqComp`). -/
+theorem isIntertwiningMap_chainGaugeAverageOne :
+    (P.levelSiteRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
+      (P.levelSiteRep n m (AddMonoidHom.id _) (n + 1)) (P.chainGaugeAverageOne n m) :=
+  isIntertwiningMap_seqComp (ρ := fun j ↦ P.levelSiteRep n m (AddMonoidHom.id _) j)
+    fun _ hi ↦ P.isIntertwiningMap_chainLevelGaugeAverage_one (by omega)
+
+/-- **`𝐇(1)` commutes with the translations of the top lattice**: it is `h(1)`
+(`chainGaugeInvariantHessian_one_eq_levelHessian`,
+`isIntertwiningMap_chainGaugeInvariantHessian_one`). -/
+theorem isIntertwiningMap_levelHessian_one :
+    (P.levelBondRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
+      (P.levelBondRep n m (AddMonoidHom.id _) 0)
+      (levelHessian G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0))) := by
+  rw [← P.chainGaugeInvariantHessian_one_eq_levelHessian n m]
+  exact P.isIntertwiningMap_chainGaugeInvariantHessian_one (AddMonoidHom.id _)
+
+/-- **`E₂ = Π 𝐇(1)` commutes with the translations of the top lattice**: so do `Q`, its transpose
+(the translations are unitary) and the inverse of `QQᵀ`. -/
+theorem isIntertwiningMap_chainCriticalityOne :
+    (P.levelBondRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
+      (P.levelBondRep n m (AddMonoidHom.id _) 0) (P.chainCriticalityOne n m) := by
+  have hQ := P.isIntertwiningMap_chainAverageOne (n := n) (m := m)
+  have hQa := hQ.adjoint (P.isUnitary_levelBondRep _ _ _ _) (P.isUnitary_levelBondRep _ _ _ _)
+  exact ((isIntertwiningMap_id _).sub (hQa.comp ((hQ.comp hQa).ringInverse.comp hQ))).comp
+    P.isIntertwiningMap_levelHessian_one
+
+/-- **`E₃ = Π' Δ Dᵀ` commutes with the translations of the top lattice**: so do `D = D̄_0(1)`
+(`isIntertwiningMap_chainLevelGaugeAction_one`), `P_{n+1}(1)` and their transposes. -/
+theorem isIntertwiningMap_chainLandauGaugeOne :
+    (P.levelBondRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
+      (P.levelSiteRep n m (AddMonoidHom.id _) 0) (P.chainLandauGaugeOne n m) := by
+  have hD := P.isIntertwiningMap_chainLevelGaugeAction_one (n := n) (m := m) (AddMonoidHom.id _)
+    (Nat.zero_le _)
+  have hDa := hD.adjoint (P.isUnitary_levelSiteRep _ _ _ _) (P.isUnitary_levelBondRep _ _ _ _)
+  have hP := P.isIntertwiningMap_chainGaugeAverageOne (n := n) (m := m)
+  have hPa := hP.adjoint (P.isUnitary_levelSiteRep _ _ _ _) (P.isUnitary_levelSiteRep _ _ _ _)
+  unfold chainLandauGaugeOne chainGaugeAverageKerProjOne chainLaplacianOne
+  exact (((isIntertwiningMap_id _).sub (hPa.comp hP)).comp (hDa.comp hD)).comp hDa
+
+end Translations
+
+/-- **`Q_{n+1}(1) Q_{n+1}(1)ᵀ` is invertible**: `Q_{n+1}(1)` is onto
+(`surjective_seqComp_chainLevelStep_one`), so its transpose is injective
+(`LinearMap.orthogonal_range`) and so is `QQᵀ` (`LinearMap.ker_self_comp_adjoint`). -/
+theorem isUnit_chainAverageOne_comp_adjoint (n m : ℕ) :
+    IsUnit (P.chainAverageOne n m ∘ₗ (P.chainAverageOne n m).adjoint) := by
+  rw [LinearMap.isUnit_iff_ker_eq_bot, LinearMap.ker_self_comp_adjoint,
+    ← LinearMap.orthogonal_range,
+    LinearMap.range_eq_top.2 (P.surjective_seqComp_chainLevelStep_one m le_rfl),
+    Submodule.top_orthogonal_eq_bot]
+
+/-! ### The symbols -/
+
+/-- **The symbol of the criticality operator `E₂ = Π 𝐇(1)`** (Supplement `S-sec:symbols`,
+"Symbols": "inverses, projections ... are taken fibrewise"): along the chain, the complex extension
+of `E₂` has the symbol `(1 - q(p)^*(q(p)q(p)^*)⁻¹q(p)) h(p)`, `q` the symbol of `Q_{n+1}(1)`
+(`exists_hasFibreSymbol_seqComp_chainLevelStep_one`) and `h` that of `𝐇(1)`
+(`exists_hasLimitKernel_levelHessian_one`), continuous, since `q(p)q(p)^*` is invertible at every
+`p` (`q(p)` is onto), and periodic. -/
+theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
+    ∃ e : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ),
+      HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+          (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCriticalityOne n m)) e ∧
+      Continuous e ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, e (p + ℓ) = e p := by
+  obtain ⟨q, hq, hc, hper, hsurj⟩ :=
+    P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
+  obtain ⟨S, κ, hS, hH⟩ := P.exists_hasLimitKernel_levelHessian_one n
+  have hh := hH.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS
+  simp only [← RealForm.extendHom_self] at hh
+  -- the complex extensions commute with the translations
+  have hQi (m : ℕ) := (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_translationL2
+    (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  have hQai (m : ℕ) :=
+    (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_adjoint_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  have hHi (m : ℕ) :=
+    (P.isIntertwiningMap_levelHessian_one (n := n) (m := m)).extendHom_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  -- the symbols `q^*` of `Qᵀ`, `qq^*` of `QQᵀ` and `(qq^*)⁻¹` of `(QQᵀ)⁻¹`
+  have hQa := hq.adjoint _ _ (.of_forall hQi) (.of_forall hQai)
+  have hQQ := hQa.comp hq (.of_forall hQai)
+  have hM := hQQ.ringInverse (.of_forall fun m ↦ (hQi m).comp (hQai m)) (.of_forall fun m ↦ by
+    rw [← RealForm.extendHom_comp, RealForm.extendHom_self]
+    simpa only [RealForm.extendAlgHom_apply] using (P.isUnit_chainAverageOne_comp_adjoint n m).map
+      (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendAlgHom)
+  have h := hh.comp ((HasFibreSymbol.id atTop _).sub ((hq.comp hM (.of_forall hQi)).comp hQa
+    (.of_forall fun m ↦ ((hQi m).comp (hQai m)).ringInverse.comp (hQi m))))
+    (.of_forall hHi)
+  -- `q(p)q(p)^*` is invertible
+  have hu (p : EuclideanSpace ℝ (Fin 4)) : IsUnit (q p ∘ₗ
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) := by
+    have := (RealForm.isUnit_adjoint_comp_self_iff
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))))
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) _).2
+      (RealForm.injective_adjoint_of_surjective (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))))
+        (e' := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (hsurj p))
+    rwa [RealForm.adjoint_adjoint] at this
+  have hqa : Continuous fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) :=
+    (RealForm.continuous_adjoint _ _).comp hc
+  refine ⟨fun p ↦ (LinearMap.id - (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) ∘ₗ
+        Ring.inverse (q p ∘ₗ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+          (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) ∘ₗ q p) ∘ₗ
+      kernelSymbol S κ p, ?_, ?_, fun ℓ hℓ p ↦ ?_⟩
+  · convert h using 2 with m
+    rw [chainCriticalityOne, chainAverageKerProjOne, RealForm.extendHom_self,
+      RealForm.extend_comp, RealForm.extend_sub, RealForm.extend_id,
+      ← RealForm.extendHom_self (f := levelHessian _ _),
+      ← RealForm.extendHom_self (f := LinearMap.adjoint _ ∘ₗ _),
+      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))),
+      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))),
+      RealForm.extendHom_self (f := Ring.inverse _), RealForm.extend_ringInverse,
+      ← RealForm.extendHom_self (f := _ ∘ₗ _),
+      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0)))]
+  · have hqq := hc.linearMap_comp hqa
+    have hinv : Continuous fun p ↦ Ring.inverse (q p ∘ₗ
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+          (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) :=
+      continuous_iff_continuousAt.2 fun p ↦
+        ContinuousAt.comp (x := p) (Module.End.continuousAt_ringInverse (hu p)) hqq.continuousAt
+    -- the search does not find the subtraction of the scoped module topology on its own
+    have : ContinuousSub (Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)) :=
+      @IsTopologicalAddGroup.to_continuousSub (Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)) _ _ inferInstance
+    exact (continuous_const.sub (hqa.linearMap_comp (hinv.linearMap_comp hc))).linearMap_comp
+      (continuous_kernelSymbol S κ)
+  · simp only [hper ℓ hℓ, kernelSymbol_add_of_mem_cubicLattice S κ p hℓ]
+
+/-- **The coarse gauge average `P_{n+1}(1)` has a symbol along the chain** (Supplement
+`S-sec:symbols`, "Symbols": at `U = 1` the fibre of each operator is its infinite-volume symbol):
+the fibres of its complex extension at the plane waves, from the cells of the sites of the fine
+lattice to the one-point cells of the top lattice, are eventually `g(p)` at the momenta, with `g`
+continuous and periodic modulo `2πℤ^4`.
+
+**Sorried.**  The planned proof is that of `exists_hasFibreSymbol_seqComp_chainLevelStep_one` for
+the steps `Q̃_j(1)`: each `P̃_j(1)` is the block average of the `0`-forms (`levelGaugeAverage`, with
+`M^j(1) = 1`), a stencil followed by a decimation with a finitely supported limit kernel in the
+charts of the cells, so it has the symbol `kernelSymbol S κ` (`HasLimitKernel.hasFibreSymbol`);
+the composite has the composite symbol (`HasFibreSymbol.comp`,
+`isIntertwiningMap_chainLevelGaugeAverage_one`). -/
+theorem exists_hasFibreSymbol_chainGaugeAverageOne (n : ℕ) :
+    ∃ g : EuclideanSpace ℝ (Fin 4) →
+        ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ),
+      HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerChart n m (n + 1) le_rfl)
+        (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
+          (cellForm (Site (P.levelSize n m (n + 1)))) (P.chainGaugeAverageOne n m)) g ∧
+      Continuous g ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, g (p + ℓ) = g p := by
+  sorry
+
+/-- **The symbol of the operator of the Landau gauge `E₃ = Π' Δ Dᵀ`** (Supplement `S-sec:symbols`,
+"Symbols"): along the chain, the complex extension of `E₃` has the symbol
+`(1 - g(p)^*g(p)) d(p)^*d(p) d(p)^*`, `d = levelGaugeSymbol` the symbol of the gradient `D̄_0(1)`
+(`hasFibreSymbol_chainLevelGaugeAction_one`) and `g` that of `P_{n+1}(1)`
+(`exists_hasFibreSymbol_chainGaugeAverageOne`), continuous and periodic. -/
+theorem exists_hasFibreSymbol_chainLandauGaugeOne (n : ℕ) :
+    ∃ e : EuclideanSpace ℝ (Fin 4) →
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ),
+      HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+          (cellForm (Site (P.levelSize n m 0))) (P.chainLandauGaugeOne n m)) e ∧
+      Continuous e ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, e (p + ℓ) = e p := by
+  obtain ⟨g, hg, hgc, hgper⟩ := P.exists_hasFibreSymbol_chainGaugeAverageOne n
+  -- the complex extensions commute with the translations
+  have hPi (m : ℕ) :=
+    (P.isIntertwiningMap_chainGaugeAverageOne (n := n) (m := m)).extendHom_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  have hPai (m : ℕ) :=
+    (P.isIntertwiningMap_chainGaugeAverageOne (n := n) (m := m)).extendHom_adjoint_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  have hDi (m : ℕ) :=
+    P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one (m := m) (Nat.zero_le (n + 1))
+  have hDai (m : ℕ) := P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one
+    (m := m) (Nat.zero_le (n + 1))
+  -- the symbols of `Π' = 1 - PᵀP`, `Δ = DᵀD` and `E₃ = Π'ΔDᵀ`
+  have hproj := (HasFibreSymbol.id atTop _).sub
+    (hg.comp (hg.adjoint _ _ (.of_forall hPi) (.of_forall hPai)) (.of_forall hPi))
+  have hd := P.hasFibreSymbol_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
+  have hda := P.hasFibreSymbol_adjoint_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
+  have h := hda.comp ((hd.comp hda (.of_forall hDi)).comp hproj
+    (.of_forall fun m ↦ (hDai m).comp (hDi m))) (.of_forall hDai)
+  refine ⟨fun p ↦ ((LinearMap.id - (cellForm (Fin 4 → Fin (L ^ (n + 1)))).adjoint
+      (cellForm (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))) (g p) ∘ₗ g p) ∘ₗ
+        ((cellForm (Fin 4 → Fin (L ^ (n + 1 - 0)))).adjoint
+          (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))))) (P.levelGaugeSymbol n 0 p) ∘ₗ
+            P.levelGaugeSymbol n 0 p)) ∘ₗ
+      (cellForm (Fin 4 → Fin (L ^ (n + 1 - 0)))).adjoint
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))))) (P.levelGaugeSymbol n 0 p),
+    ?_, ?_, fun ℓ hℓ p ↦ ?_⟩
+  · convert h using 2 with m
+    rw [chainLandauGaugeOne, chainGaugeAverageKerProjOne, chainLaplacianOne,
+      RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))), RealForm.extendHom_self,
+      RealForm.extend_comp, RealForm.extend_sub, RealForm.extend_id,
+      ← RealForm.extendHom_self (f := LinearMap.adjoint (P.chainGaugeAverageOne n m) ∘ₗ _),
+      RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m (n + 1)))),
+      ← RealForm.extendHom_self (f := LinearMap.adjoint (P.chainLevelGaugeAction n m 1 0) ∘ₗ _),
+      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0)))]
+  · have hdc := P.continuous_levelGaugeSymbol n 0
+    have hdac := P.continuous_adjoint_levelGaugeSymbol n 0
+    have hgac := (RealForm.continuous_adjoint (cellForm (Fin 4 → Fin (L ^ (n + 1))))
+      (cellForm (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))).comp hgc
+    -- the search does not find the subtraction of the scoped module topology on its own
+    have : ContinuousSub (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)) :=
+      @IsTopologicalAddGroup.to_continuousSub (Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)) _ _ inferInstance
+    exact ((continuous_const.sub (hgac.linearMap_comp hgc)).linearMap_comp
+      (hdac.linearMap_comp hdc)).linearMap_comp hdac
+  · simp only [hgper ℓ hℓ, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ]
+
+end ZeroCouplingSetting
+
+end CoreLean.WilsonLoop
