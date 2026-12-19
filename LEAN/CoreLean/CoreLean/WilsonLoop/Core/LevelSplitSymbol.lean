@@ -169,17 +169,14 @@ theorem eventually_exists_isTorusSymbolAlong_levelSplitIntegrand [ConnectedSpace
   obtain ⟨s₃, hs₃, hv₃⟩ := h₃ n j hj
   -- the three families are invertible at `0`
   have hU₁ : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelSplitFormFamily n m q j 0) :=
-    .of_forall fun m q ↦ isUnit_configFamily_iff.2 <| by
-      rw [(hA n m).1]
-      exact isUnit_cosetLevelSplitForm_one _ _ hj
+    .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+      (isUnit_cosetLevelSplitForm_one _ _ hj)
   have hU₂ : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelSplitProjFamily n m q j 0) :=
-    .of_forall fun m q ↦ isUnit_configFamily_iff.2 <| by
-      rw [(hA n m).1]
-      exact isUnit_cosetLevelSplitProj_one _ _ hj
+    .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+      (isUnit_cosetLevelSplitProj_one _ _ hj)
   have hU₃ : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelLaplacianFamily n m q j 0) :=
-    .of_forall fun m q ↦ isUnit_configFamily_iff.2 <| by
-      rw [(hA n m).1]
-      exact isUnit_cosetLevelLaplacian_one _ _ hj
+    .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+      (isUnit_cosetLevelLaplacian_one _ _ hj)
   have i₁ := hv₁.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₁ hs₁
   have i₂ := hv₂.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₂ (by
     rw [hs₂]

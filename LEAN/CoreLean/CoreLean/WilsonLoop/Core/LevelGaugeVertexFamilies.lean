@@ -12,10 +12,10 @@ Supplement `S-prop:top-level` (b)–(d), `S-eq:top-vertices`, `S-lem:top-taylor`
 (`chainLandauConfig`), the coarse gauge action `D̄_j(U(B))` of the level `j ≤ n + 1` and its
 transpose are families of the fields `B` of the top lattice (`levelGaugeActionFamily`,
 `levelAdjointGaugeActionFamily`).  They are vertex families (`IsVertexFamilyAlong`) on the tori of
-the chain: they complexify the translations of the forms of the level, are covariant near `B = 0`
-(`eventually_isCovariantNear_chainConfigFamily`, from the covariance of `D̄_j` at every
-configuration), analytic at `0` (`analyticAt_chainLevelGaugeAction_apply`), with the symbol `σ(p')`
-of the gradient of the level at `0` (`levelGaugeSymbol`); the symbols of the vertices of `D̄_j` are
+the chain (`IsVertexFamilyAlong.of_chainConfigFamily`): they complexify the translations of the
+forms of the level, `D̄_j` is covariant at every configuration, analytic along `U(B)`
+(`analyticAt_chainLevelGaugeAction_apply`), with the symbol `σ(p')` of the gradient of the level at
+`U = 1` (`levelGaugeSymbol`); the symbols of the vertices of `D̄_j` are
 the input not yet in the library (`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`,
 sorried: the Taylor coefficients of `U(B)`, `S-lem:top-taylor` (i)), and those of the transpose
 follow by the adjoint rule (`IsVertexFamilyAlong.adjoint`).
@@ -127,9 +127,9 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily
 `S-prop:top-level` (d)): its symbol at `0` is the symbol `σ(p')` of the gradient of the level
 (`levelGaugeSymbol`, `hasFibreSymbol_chainLevelGaugeAction_one`); it is analytic at `0`
 (`analyticAt_chainLevelGaugeAction_apply`), covariant near `0` since `D̄_j` is covariant at every
-configuration (`isTranslationCovariant_chainLevelGaugeAction`,
-`eventually_isCovariantNear_chainConfigFamily`), and its vertices have symbols
-(`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`). -/
+configuration (`isTranslationCovariant_chainLevelGaugeAction`), and its vertices have symbols
+(`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`;
+`IsVertexFamilyAlong.of_chainConfigFamily`). -/
 theorem eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
       ∃ s : VertexSymbols (LieSpace G.lieInput_of_compactSpace) (Fin 4 → Fin (L ^ (n + 1 - j))) 𝔤ᶜ
@@ -141,23 +141,18 @@ theorem eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily [ConnectedS
           (fun m ↦ siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m _ ↦ P.levelGaugeActionFamily n m j) s := by
-  filter_upwards [eventually_isCovariantNear_chainConfigFamily,
+  filter_upwards [eventually_chainLandauConfig_translation,
     eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily,
-    eventually_analyticAt_chainLandauConfig] with P hcov hvert hA n j hj
+    eventually_analyticAt_chainLandauConfig] with P hτ hvert hA n j hj
   obtain ⟨s₁, s₁', s₂, hv⟩ := hvert n j hj
-  refine ⟨⟨P.levelGaugeSymbol n j, s₁, s₁', s₂⟩, rfl,
-    fun _ ↦ isComplexification_siteTranslationRep _ _,
-    fun _ ↦ isComplexification_bondTranslationRep _ _, fun m _ ↦ ?_, fun m _ ↦ ?_, ?_, hv⟩
-  · have h := hcov n m (P.isTranslationCovariant_chainLevelGaugeAction (AddMonoidHom.id _) hj)
-    simp only [levelBondRep, levelSiteRep, AddMonoidHom.comp_id] at h
-    exact h
-  · exact (analyticAt_configFamily fun v ↦ analyticAt_chainLevelGaugeAction_apply
-      (hA n m).2 (hA n m).1 hj v).contDiffAt
-  · refine ((P.hasFibreSymbol_chainLevelGaugeAction_one n j hj).isTorusSymbolAlong
-      (K := fun m ↦ (P.chainScales n m).cellNum (n + 1))
+  exact ⟨⟨P.levelGaugeSymbol n j, s₁, s₁', s₂⟩, rfl, .of_chainConfigFamily (hτ n)
+    (fun m ↦ (hA n m).1) (fun _ ↦ isComplexification_siteTranslationRep _ _)
+    (fun _ ↦ isComplexification_bondTranslationRep _ _)
+    (fun _ _ ↦ P.isTranslationCovariant_chainLevelGaugeAction (AddMonoidHom.id _) hj)
+    (fun m _ ↦ analyticAt_chainLevelGaugeAction_apply (hA n m).2 (hA n m).1 hj)
+    ((P.hasFibreSymbol_chainLevelGaugeAction_one n j hj).isTorusSymbolAlong
       (fun ℓ hℓ p ↦ P.levelGaugeSymbol_add_of_mem_cubicLattice n j p hℓ)
-      (P.continuous_levelGaugeSymbol n j).continuousOn).congr (fun m q' q ↦ ?_) fun _ _ ↦ rfl
-    simp only [complexChainLevelGaugeAction, coe_configFamily, (hA n m).1]
+      (P.continuous_levelGaugeSymbol n j).continuousOn) hv⟩
 
 /-- **`D̄_j(U(B))ᵀ` is a vertex family along the chain** (Supplement `S-sec:symbols`, "Symbols";
 `S-prop:top-level` (d)), with the symbol `σ(p')^*` at `0`: the transposes of the vertex family
@@ -210,8 +205,8 @@ theorem eventually_exists_isVertexFamilyAlong_levelLaplacianFamily [ConnectedSpa
   convert (hvt.comp (U' := 𝔤ᶜ) hv).add_realBlochProj using 1
   funext m q b
   refine ContinuousLinearMap.coe_injective ?_
-  simp only [levelLaplacianFamily, cosetLevelLaplacian, levelSiteRep, AddMonoidHom.comp_id,
-    coe_configFamily, ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_comp,
+  simp only [levelLaplacianFamily, cosetLevelLaplacian, levelSiteRep_id, coe_configFamily,
+    ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_comp,
     LinearMap.coe_toContinuousLinearMap]
 
 end ZeroCouplingSetting

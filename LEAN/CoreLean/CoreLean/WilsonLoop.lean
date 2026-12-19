@@ -388,6 +388,7 @@ import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
@@ -1023,6 +1024,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression

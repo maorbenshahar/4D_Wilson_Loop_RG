@@ -1,20 +1,22 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.VertexFamily
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 
 /-!
 # The adjoint rule of the vertex families
 
-Supplement `S-sec:symbols` ("Symbols": the symbol of the transpose of an operator is the conjugate
-transpose of its symbol) and `S-eq:vertex-symbols`: if a family `b ↦ A(b)` of maps of the real
-`ℓ²` fields of the tori is a vertex family (`IsVertexFamilyAlong`), so is the family of its
-transposes `b ↦ A(b)ᵀ`, and its symbols are the adjoints of those of `A`, read at shifted
-momenta.
+Implicit in Supplement `S-sec:symbols` ("Symbols"), which uses the symbols of transposes such as
+`Dᵀ` and `Q^*` without stating the rule, and in `S-eq:vertex-symbols`: if a family `b ↦ A(b)` of
+maps of the real `ℓ²` fields of the tori is a vertex family (`IsVertexFamilyAlong`), so is the
+family of its transposes `b ↦ A(b)ᵀ`, and its symbols are the adjoints of those of `A`, read at
+shifted momenta.
 
 The vertex of `Aᵀ` at a complex field `w` is the adjoint of the vertex of `A` at `w̄`
 (`complexVertex_adjoint`): the derivatives of `Aᵀ` are the transposes of those of `A`, and the
-complex extension of a transpose is the adjoint of the extension (`RealForm.adjoint_extendHom`),
+complex extension of a transpose is the adjoint of the extension
+(`RealForm.extendHom_adjoint_continuousLinearMap`),
 conjugate linear in the coefficient.  At the plane wave `e^{ip·x}` the vertex of `A` at its
 conjugate shifts the quasi-momenta by `-p`; the adjoint of a map which shifts them by `-p` shifts
 them by `p`, and its fibre at `p'` is the adjoint of the fibre of the map at `p' + p`
@@ -29,22 +31,21 @@ inner products of the cells (`RealForm.adjoint`),
 
 and the symbol at `0` of `Aᵀ` is `f₀(p')^*` (`VertexSymbols.adjoint`).
 
+The general facts used here are in their own files: the adjoint as a real continuous linear
+equivalence (`ContinuousLinearMap.realAdjoint`), the fibres of adjoint twisted maps
+(`Representation.IsTwistedIntertwiningMap.isAdjointPair_blochFibre`), symbols at a shifted
+internal momentum (`IsTorusSymbolAlong.shift`) and the transposes of covariant families
+(`Representation.IsCovariantNear.adjoint`).
+
 ## Main definitions
 
-* `ContinuousLinearMap.realAdjoint`: the adjoint of the operators of real Hilbert spaces as a
-  continuous linear equivalence.
 * `VertexSymbols.adjoint`: the symbols of the transposes.
 
 ## Main statements
 
 * `complexVertex_adjoint`, `complexVertex₂_adjoint`, `complexVertex₂_comm`.
-* `Representation.IsTwistedIntertwiningMap.isAdjointPair_blochFibre`: the fibres of adjoint maps
-  which shift the quasi-momenta are adjoint, at the shifted characters.
 * `blochFibre_adjoint_of_isTwistedIntertwiningMap`: on the `ℓ²` fields of a torus,
   `(T^*)^(p') = T̂(p' - kp)^*` for `T` shifting the quasi-momenta by `kp`.
-* `IsTorusSymbolAlong.shift`: a symbol read at a shifted internal momentum.
-* `Representation.IsCovariantNear.adjoint`: the transposes of a covariant family are covariant,
-  for unitary representations.
 * `HasVertexSymbolsAlong.adjoint`, `IsVertexFamilyAlong.adjoint`: **the adjoint rule**.
 
 ## References
@@ -57,63 +58,6 @@ open Filter Function Representation AddAction
 open scoped ComplexConjugate InnerProductSpace
 
 noncomputable section
-
-/-! ### The adjoint as a real continuous linear equivalence -/
-
-section RealAdjoint
-
-variable {V W : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
-  [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
-
-/-- **The adjoint of the operators of real Hilbert spaces** as a real continuous linear
-equivalence (`ContinuousLinearMap.adjoint`, whose conjugation is trivial over `ℝ`). -/
-def ContinuousLinearMap.realAdjoint : (V →L[ℝ] W) ≃L[ℝ] (W →L[ℝ] V) where
-  toFun := ContinuousLinearMap.adjoint
-  invFun := ContinuousLinearMap.adjoint
-  map_add' := map_add _
-  map_smul' r T := by simp
-  left_inv := ContinuousLinearMap.adjoint_adjoint
-  right_inv := ContinuousLinearMap.adjoint_adjoint
-  continuous_toFun := ContinuousLinearMap.adjoint.continuous
-  continuous_invFun := ContinuousLinearMap.adjoint.continuous
-
-@[simp]
-theorem ContinuousLinearMap.realAdjoint_apply (T : V →L[ℝ] W) :
-    ContinuousLinearMap.realAdjoint T = ContinuousLinearMap.adjoint T :=
-  rfl
-
-end RealAdjoint
-
-/-! ### The Bloch fibres of adjoint maps which shift the quasi-momenta -/
-
-namespace Representation
-
-variable {k H D D' X Y V W : Type*} [CommRing k] [AddCommGroup H] [AddAction H X] [AddAction H Y]
-  [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W] {I : k →+* k}
-  [Fintype H] [Fintype D] [Fintype D'] [Fintype X] [Fintype Y]
-  (c : FundamentalChart H D X) (c' : FundamentalChart H D' Y)
-
-/-- **The Bloch fibres of adjoint maps which shift the quasi-momenta are adjoint**: if `T` shifts
-the quasi-momenta by `ψ` and `T'` by `ψ'`, and they are adjoint for the forms `b_X`, `b'_Y` summed
-over the points (`LinearMap.piSum`), then for characters with `(ψ + χ)(h) I(χ'(h)) = 1` and
-`χ(h) I((ψ' + χ')(h)) = 1` the fibres `T̂(χ)` and `T̂'(χ')` are adjoint for the forms summed over
-the cells (`IsIntertwiningMap.isAdjointPair_blochFibre` for `ψ = ψ' = 0`). -/
-theorem IsTwistedIntertwiningMap.isAdjointPair_blochFibre [IsDomain k]
-    [NeZero (Fintype.card H : k)] {b : V →ₗ[k] V →ₛₗ[I] k} {b' : W →ₗ[k] W →ₛₗ[I] k}
-    {ψ ψ' : AddChar H k} {T : (X → V) →ₗ[k] (Y → W)} {T' : (Y → W) →ₗ[k] (X → V)}
-    (hT : (translation k V H X).IsTwistedIntertwiningMap (translation k W H Y) ψ T)
-    (hT' : (translation k W H Y).IsTwistedIntertwiningMap (translation k V H X) ψ' T')
-    (h : LinearMap.IsAdjointPair (LinearMap.piSum X b) (LinearMap.piSum Y b') T T')
-    {χ χ' : AddChar H k} (hχ : ∀ h, (ψ + χ) h * I (χ' h) = 1)
-    (hχ' : ∀ h, χ h * I ((ψ' + χ') h) = 1) :
-    LinearMap.IsAdjointPair (LinearMap.piSum D b) (LinearMap.piSum D' b')
-      (blochFibre c c' χ T) (blochFibre c' c χ' T') := fun v w ↦ by
-  have := h (blochWave c χ v) (blochWave c' χ' w)
-  rw [hT.apply_blochWave (c' := c'), hT'.apply_blochWave (c' := c),
-    piSum_blochWave_blochWave c' b' hχ, piSum_blochWave_blochWave c b hχ'] at this
-  exact mul_left_cancel₀ (NeZero.ne _) this
-
-end Representation
 
 namespace CoreLean.WilsonLoop
 
@@ -160,21 +104,6 @@ theorem blochFibre_adjoint_of_isTwistedIntertwiningMap {T : (Y → V₀) →ₗ[
 
 end Fibre
 
-/-! ### Symbols at a shifted internal momentum -/
-
-/-- **A symbol read at a shifted internal momentum**: if `M` is a symbol of `g`, then
-`M(p' + kp, p)` is a symbol of `g_a(q' + kq, q)`, singular at the shifted singular points
-(`IsTorusSymbolAlong.map₂_shift` with a constant). -/
-theorem IsTorusSymbolAlong.shift {ι E : Type*} [Fintype ι] [TopologicalSpace E] {α : Type*}
-    {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {S : Finset ℤ}
-    {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
-    {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} (h : IsTorusSymbolAlong l K S g M) (k : ℤ) :
-    IsTorusSymbolAlong l K (S.image (· + k)) (fun a q' q ↦ g a (q' + k • q) q)
-      fun p' p ↦ M (p' + k • p) p := by
-  simpa only [Finset.empty_union] using
-    (IsTorusSymbolAlong.const (l := l) (K := K) ∅ ()).map₂_shift h k
-      (φ := fun x (_ : Unit) ↦ x) continuous_fst
-
 /-! ### The vertices of the transposes -/
 
 section Vertex
@@ -185,13 +114,6 @@ variable {β E V W V₁ W₁ : Type*} [Fintype β] [DecidableEq β] [NormedAddCo
   [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
   [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁] [Module ℂ W₁]
   (e : RealForm V V₁) (e' : RealForm W W₁)
-
-/-- The complex extension of the transpose of a continuous linear map is the adjoint of its
-extension (`RealForm.adjoint_extendHom`). -/
-theorem RealForm.extendHom_adjoint_continuousLinearMap (T : V →L[ℝ] W) :
-    e'.extendHom e (ContinuousLinearMap.adjoint T : W →ₗ[ℝ] V) =
-      e.adjoint e' (e.extendHom e' (T : V →ₗ[ℝ] W)) := by
-  rw [RealForm.adjoint_extendHom, ContinuousLinearMap.adjoint_toLinearMap]
 
 /-- **The vertex of the transposes is the adjoint of the vertex at the conjugate field**:
 `(Aᵀ)~₁[w] = (Ã₁[w̄])^*`. -/
@@ -241,23 +163,6 @@ theorem complexVertex₂_comm {A : (β → E) → V →L[ℝ] W} (hA : ContDiffA
   rw [mul_comm, hA.isSymmSndFDerivAt (by simp) (Pi.single b' X) (Pi.single b X)]
 
 end Vertex
-
-/-! ### The covariance of the transposes -/
-
-/-- **The transposes of a family covariant near `x₀` are covariant near `x₀`**, for unitary
-representations: `(σ(g) A ρ(g)⁻¹)ᵀ = ρ(g) Aᵀ σ(g)⁻¹`
-(`Representation.IsUnitary.adjoint_linHom_apply`). -/
-theorem _root_.Representation.IsCovariantNear.adjoint {G E V W : Type*} [Group G]
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
-    [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
-    {τ : Representation ℝ G E} {ρ : Representation ℝ G V} {σ : Representation ℝ G W}
-    {A : E → V →L[ℝ] W} {x₀ : E} (hA : τ.IsCovariantNear ρ σ A x₀) (hρ : ρ.IsUnitary)
-    (hσ : σ.IsUnitary) :
-    τ.IsCovariantNear σ ρ (fun x ↦ ContinuousLinearMap.adjoint (A x)) x₀ := fun g ↦ by
-  filter_upwards [hA g] with x hx
-  rw [← ContinuousLinearMap.adjoint_toLinearMap, ← ContinuousLinearMap.adjoint_toLinearMap, hx,
-    hρ.adjoint_linHom_apply hσ]
 
 /-! ### The symbols of the transposes -/
 
@@ -376,8 +281,8 @@ theorem HasVertexSymbolsAlong.adjoint
       (isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField (hρ a) (hσ a) (hA a q) q ν μ
         X) (by rwa [neg_zero]), zero_smul, sub_zero]
 
-/-- **The adjoint rule** (Supplement `S-sec:symbols`, "Symbols": the symbol of the transpose is
-the conjugate transpose of the symbol; `S-eq:vertex-symbols`): if `A` is a vertex family of maps
+/-- **The adjoint rule** (implicit in Supplement `S-sec:symbols`, "Symbols", and
+`S-eq:vertex-symbols`): if `A` is a vertex family of maps
 of the `ℓ²` fields of the tori with the symbols `s`, between unitary representations of the
 translations, then its transposes `b ↦ A(b)ᵀ` are a vertex family with the symbols
 `s.adjoint e₀ e₀'` (`HasVertexSymbolsAlong.adjoint`; the symbol `f₀(p')^*` at `0`,

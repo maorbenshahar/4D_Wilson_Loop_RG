@@ -32,6 +32,8 @@ second order terms of a covariant family, as used for the one-loop integrands of
   families, and their sums with intertwining maps, are covariant.
 * `Representation.IsCovariantNear.isIntertwiningMap_apply_zero`: the value at `0` of a family
   covariant near `0` commutes with the representations.
+* `Representation.IsCovariantNear.adjoint`: the transposes of a covariant family are covariant,
+  for unitary representations.
 -/
 
 open scoped Topology
@@ -157,5 +159,19 @@ theorem IsCovariantNear.isIntertwiningMap_apply_zero (hA : τ.IsCovariantNear ρ
   rw [map_zero, linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← mul_apply_eq_comp,
     ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h
   exact h
+
+/-- **The transposes of a family covariant near `x₀` are covariant near `x₀`**, for unitary
+representations: `(σ(g) A ρ(g)⁻¹)ᵀ = ρ(g) Aᵀ σ(g)⁻¹`
+(`Representation.IsUnitary.adjoint_linHom_apply`). -/
+theorem IsCovariantNear.adjoint {E V W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
+    {τ : Representation ℝ G E} {ρ : Representation ℝ G V} {σ : Representation ℝ G W}
+    {A : E → V →L[ℝ] W} {x₀ : E} (hA : τ.IsCovariantNear ρ σ A x₀) (hρ : ρ.IsUnitary)
+    (hσ : σ.IsUnitary) :
+    τ.IsCovariantNear σ ρ (fun x ↦ ContinuousLinearMap.adjoint (A x)) x₀ := fun g ↦ by
+  filter_upwards [hA g] with x hx
+  rw [← ContinuousLinearMap.adjoint_toLinearMap, ← ContinuousLinearMap.adjoint_toLinearMap, hx,
+    hρ.adjoint_linHom_apply hσ]
 
 end Representation

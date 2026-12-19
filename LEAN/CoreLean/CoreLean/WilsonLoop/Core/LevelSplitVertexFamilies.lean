@@ -8,8 +8,8 @@ Supplement `S-prop:top-level` (a)–(d), `S-eq:top-split`, `S-lem:top-taylor`, `
 `A₁ = P_T Δ̃_j P_T + Q(1)` and the transverse projection `A₂ = P_T (1 - Q) P_T + Q(1)` of the split
 of the level `j ≤ n + 1` (`levelSplitFormFamily`, `levelSplitProjFamily`), `P_T = 1 - Q(1)`, are
 vertex families along the chain (`IsVertexFamilyAlong`).  They are built by the rules of the vertex
-families from those of `Core/LevelGaugeVertexFamilies.lean` and
-`Core/LevelCovarianceVertexFamilies.lean`:
+families from those of `Core/LevelGaugeVertexFamilies.lean`,
+`Core/LevelFeynmanVertexFamilies.lean` and `Core/LevelCovarianceVertexFamilies.lean`:
 
 * the projection of the cosets `Q = D̄_j Γ₀⁻¹ D̄_jᵀ` (`levelRangeProjFamily`), with the symbol
   `R(p')` at `0`, the orthogonal projection onto the range of `σ(p')` (`levelRangeProjSymbol`);
@@ -25,13 +25,11 @@ The symbols at `0` are those of the operators at `U = 1`: `1` for `A₂(1)`, who
 
 ## Main definitions
 
-* `ZeroCouplingSetting.levelRangeProjFamily`: `B ↦ Q(U(B))`.
 * `ZeroCouplingSetting.levelTransverseFormFamily`: `B ↦ Δ̃_j(U(B))`.
 
 ## Main statements
 
-* `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelRangeProjFamily`,
-  `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelTransverseFormFamily`.
+* `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelTransverseFormFamily`.
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one`,
   `ZeroCouplingSetting.exists_isTorusSymbolAlong_cosetLevelSplitForm_one`: the symbols of `A₂(1)`
   and `A₁(1)`.
@@ -71,16 +69,6 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 
 /-! ### The families -/
 
-/-- **The family of the projection of the cosets of the level `j` at `q`** (Supplement
-`S-prop:top-level` (a), the projection `1 - Π_V` onto the range of `D̄_V`): `B ↦ Q(U(B))`
-(`cosetLevelRangeProj`). -/
-abbrev levelRangeProjFamily (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
-    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) →
-      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) →L[ℝ]
-        LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) :=
-  configFamily (P.chainLandauConfig n m)
-    (P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) · j)
-
 /-- **The family of the transverse form of the cosets of the level `j` at `q`** (Supplement
 `S-prop:top-level` (a), the form `Δ_k` on the transverse fields): `B ↦ Δ̃_j(U(B))`
 (`cosetLevelTransverseForm`). -/
@@ -91,19 +79,6 @@ abbrev levelTransverseFormFamily (n m : ℕ) (q : Site ((P.chainScales n m).cell
         LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) :=
   configFamily (P.chainLandauConfig n m)
     (P.cosetLevelTransverseForm n m (AddMonoidHom.id _) (planeWave q) · j)
-
-/-- **The family of the projection of the cosets is `B ↦ D̄_j Γ₀⁻¹ D̄_jᵀ`**
-(`cosetLevelRangeProj`, `coe_ringInverse_configFamily`). -/
-theorem levelRangeProjFamily_eq_comp (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
-    (j : ℕ) (b : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) :
-    P.levelRangeProjFamily n m q j b = (P.levelGaugeActionFamily n m j b).comp
-      ((Ring.inverse (P.levelLaplacianFamily n m q j b)).comp
-        (P.levelAdjointGaugeActionFamily n m j b)) := by
-  refine ContinuousLinearMap.coe_injective ?_
-  rw [ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.toLinearMap_comp,
-    coe_ringInverse_configFamily]
-  rfl
 
 /-- **The family of the transverse form of the cosets is
 `B ↦ S̃⁻¹ - S̃⁻¹ D̄_j Γ̃_j⁻¹ D̄_jᵀ S̃⁻¹`** (`cosetLevelTransverseForm`,
@@ -125,46 +100,7 @@ theorem levelTransverseFormFamily_eq_comp (n m : ℕ)
     coe_ringInverse_configFamily, coe_configFamily, cosetLevelTransverseForm,
     LinearMap.regularisedSchurComplement, cosetLevelGhostOperator]
 
-/-! ### The projection and the transverse form of the cosets -/
-
-/-- **The projection of the cosets `Q(U(B)) = D̄_j Γ₀⁻¹ D̄_jᵀ` is a vertex family along the
-chain** (Supplement `S-prop:top-level` (a), (d), `S-sec:symbols`, "Symbols"), with the symbol
-`R(p')` at `0` (`levelRangeProjSymbol`,
-`isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one`):
-`D̄_j(U(B))`, its transpose and `Γ₀(U(B))` are vertex families
-(`Core/LevelGaugeVertexFamilies.lean`), the symbol `σ^* σ` of `Γ₀(1)` is invertible off `p' ≡ 0`
-(`isUnit_levelLaplacianSymbol`, `IsVertexFamilyAlong.ringInverse_of_isUnit`), and the composite is a
-vertex family (`IsVertexFamilyAlong.comp`). -/
-theorem eventually_exists_isVertexFamilyAlong_levelRangeProjFamily [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
-      ∃ s : VertexSymbols (LieSpace G.lieInput_of_compactSpace)
-          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) 𝔤ᶜ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) 𝔤ᶜ,
-        s.f₀ = P.levelRangeProjSymbol n j ∧
-        IsVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m j hj)
-          (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
-          (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
-          (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
-          (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
-          (fun m q ↦ P.levelRangeProjFamily n m q j) s := by
-  filter_upwards [eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily,
-    eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily,
-    eventually_exists_isVertexFamilyAlong_levelLaplacianFamily,
-    eventually_analyticAt_chainLandauConfig] with P hD hDa hΓ hA n j hj
-  obtain ⟨d, -, hvD⟩ := hD n j hj
-  obtain ⟨da, -, hvDa⟩ := hDa n j hj
-  obtain ⟨g, hg, hvΓ⟩ := hΓ n j hj
-  have hvΓi := hvΓ.ringInverse_of_isUnit (fun m q ↦ isUnit_configFamily_iff.2 <| by
-      rw [(hA n m).1]
-      exact isUnit_cosetLevelLaplacian_one _ _ hj)
-    fun p hp ↦ by
-      rw [hg]
-      exact P.isUnit_levelLaplacianSymbol n j hp
-  have hv := hvD.comp (U' := 𝔤ᶜ) (hvΓi.comp (U' := 𝔤ᶜ) hvDa)
-  simp only [← levelRangeProjFamily_eq_comp] at hv
-  refine ⟨_, rfl, hv.withSymbolZero
-    ((P.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one n j hj).congr
-      (fun m q' q ↦ ?_) fun _ _ ↦ rfl)⟩
-  simp only [RealForm.extendHom_self, coe_configFamily, (hA n m).1]
+/-! ### The transverse form of the cosets -/
 
 /-- **The transverse form of the cosets `Δ̃_j(U(B)) = S̃⁻¹ - S̃⁻¹ D̄_j Γ̃_j⁻¹ D̄_jᵀ S̃⁻¹` is a
 vertex family along the chain** (Supplement `S-prop:top-level` (a)–(c), `S-sec:symbols`, "Symbols":
@@ -194,13 +130,13 @@ theorem eventually_exists_isVertexFamilyAlong_levelTransverseFormFamily
   obtain ⟨da, -, hvDa⟩ := hDa n j hj
   obtain ⟨s, hs, hvS⟩ := hS n j hj
   obtain ⟨g, hg, hvΓ⟩ := hΓ n j hj
-  have hvSi := hvS.ringInverse_of_isUnit (fun m q ↦ isUnit_configFamily_iff.2 <| by
-      rw [(hA n m).1]
-      exact isUnit_cosetLevelCovariance_one _ _ hj)
+  have hvSi := hvS.ringInverse_of_isUnit
+    (fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+      (isUnit_cosetLevelCovariance_one _ _ hj))
     fun p hp ↦ (hs p hp).isUnit
-  have hvΓi := hvΓ.ringInverse_of_isUnit (fun m q ↦ isUnit_configFamily_iff.2 <| by
-      rw [(hA n m).1]
-      exact isUnit_cosetLevelGhostOperator_one _ _ hj) hg
+  have hvΓi := hvΓ.ringInverse_of_isUnit
+    (fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+      (isUnit_cosetLevelGhostOperator_one _ _ hj)) hg
   have hv := hvSi.sub (hvSi.comp (U' := 𝔤ᶜ) (hvD.comp (U' := 𝔤ᶜ) (hvΓi.comp (U' := 𝔤ᶜ)
     (hvDa.comp (U' := 𝔤ᶜ) hvSi))))
   simp only [← levelTransverseFormFamily_eq_comp] at hv
@@ -380,7 +316,6 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitProjFamily [ConnectedSpa
   have hQ₁ (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :=
     isIntertwiningMap_cosetLevelRangeProj_one (P := P) (m := m) (AddMonoidHom.id _)
       (planeWave q) hj
-  simp only [levelBondRep, AddMonoidHom.comp_id] at hQ₁
   have hvT := IsVertexFamilyAlong.const (E := LieSpace G.lieInput_of_compactSpace)
     hvQ.isComplexification_left hvQ.isComplexification_left
     (fun m q ↦ ((bondTranslationRep (P.towerTranslationHom n m j)
@@ -389,10 +324,9 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitProjFamily [ConnectedSpa
   have hv := (hvT.comp (U' := 𝔤ᶜ) (hvQ.one_sub.comp (U' := 𝔤ᶜ) hvT)).add_const
     (fun m q ↦ hQ₁ m q) (P.isTorusSymbolAlong_blochFibre_extendHom_cosetLevelRangeProj_one n j hj)
   simp only [← levelSplitProjFamily_eq_comp] at hv
-  refine ⟨_, rfl, hv.withSymbolZero
-    ((P.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one n j hj).congr
-      (fun m q' q ↦ ?_) fun _ _ ↦ rfl)⟩
-  simp only [RealForm.extendHom_self, coe_configFamily, (hA n m).1]
+  exact ⟨_, rfl, hv.withSymbolAtOne (g₀ := fun _ ↦ 1) (fun m ↦ (hA n m).1) (by
+    simpa only [RealForm.extendHom_self] using
+      P.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one n j hj)⟩
 
 /-- **The transverse form of the split `A₁(U(B)) = P_T Δ̃_j P_T + Q(1)` is a vertex family along
 the chain** (Supplement `S-prop:top-level` (a)–(c), `S-sec:symbols`, "Symbols"), with a symbol at
@@ -419,7 +353,6 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitFormFamily [ConnectedSpa
   have hQ₁ (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :=
     isIntertwiningMap_cosetLevelRangeProj_one (P := P) (m := m) (AddMonoidHom.id _)
       (planeWave q) hj
-  simp only [levelBondRep, AddMonoidHom.comp_id] at hQ₁
   have hvT := IsVertexFamilyAlong.const (E := LieSpace G.lieInput_of_compactSpace)
     hvΔ.isComplexification_left hvΔ.isComplexification_left
     (fun m q ↦ ((bondTranslationRep (P.towerTranslationHom n m j)
@@ -428,8 +361,8 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitFormFamily [ConnectedSpa
   have hv := (hvT.comp (U' := 𝔤ᶜ) (hvΔ.comp (U' := 𝔤ᶜ) hvT)).add_const
     (fun m q ↦ hQ₁ m q) (P.isTorusSymbolAlong_blochFibre_extendHom_cosetLevelRangeProj_one n j hj)
   simp only [← levelSplitFormFamily_eq_comp] at hv
-  refine ⟨_, hfu, hv.withSymbolZero (hf.congr (fun m q' q ↦ ?_) fun _ _ ↦ rfl)⟩
-  simp only [RealForm.extendHom_self, coe_configFamily, (hA n m).1]
+  exact ⟨_, hfu, hv.withSymbolAtOne (g₀ := f) (fun m ↦ (hA n m).1) (by
+    simpa only [RealForm.extendHom_self] using hf)⟩
 
 end ZeroCouplingSetting
 

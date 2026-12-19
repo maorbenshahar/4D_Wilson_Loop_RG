@@ -37,7 +37,8 @@ uniqueness is `IsTorusSymbolOf.eqOn`, with its consequence
   `IsTorusSymbolAlong.sum`, `IsTorusSymbolAlong.pi`, …: symbols are stable under continuous
   operations.
 * `IsTorusSymbolAlong.map₂_shift`: symbols compose along a shift `p' ↦ p' + kp` of the internal
-  momentum, the singular points of the second moving by `-k`.
+  momentum, the singular points of the second moving by `-k`; `IsTorusSymbolAlong.shift`: a symbol
+  read at a shifted internal momentum.
 
 The sums over the fibres of a family with a symbol are the means of the symbol over the momenta
 of the tori: `IsTorusSymbolAlong.eventually_torusMean_eq` (`Core/BlochFibreIntegrand.lean`).
@@ -212,6 +213,16 @@ theorem map₂_shift [∀ a, NeZero (K a)] (h : IsTorusSymbolAlong l K S g M)
       hq' (by simpa using sub_mem h (zsmul_mem (AddSubgroup.mem_zmultiples q) k))
     have hℓ := torusMomentum_add_zsmul_sub_mem_cubicLattice q' q k
     rw [hK q hq q' hq', ← hK' q hq _ hq'', ← h'.periodic_left _ hℓ, add_sub_cancel]
+
+/-- **A symbol read at a shifted internal momentum**: if `M` is a symbol of `g`, then
+`M(p' + kp, p)` is a symbol of `g_a(q' + kq, q)`, singular at the shifted singular points
+(`IsTorusSymbolAlong.map₂_shift` with a constant). -/
+theorem shift [∀ a, NeZero (K a)] (h : IsTorusSymbolAlong l K S g M) (k : ℤ) :
+    IsTorusSymbolAlong l K (S.image (· + k)) (fun a q' q ↦ g a (q' + k • q) q)
+      fun p' p ↦ M (p' + k • p) p := by
+  simpa only [Finset.empty_union] using
+    (IsTorusSymbolAlong.const (l := l) (K := K) ∅ ()).map₂_shift h k
+      (φ := fun x (_ : Unit) ↦ x) continuous_fst
 
 /-- **Symbols add**: `M + M'` is a symbol of `g + g'`. -/
 theorem add [Add E] [ContinuousAdd E] (h : IsTorusSymbolAlong l K S g M)

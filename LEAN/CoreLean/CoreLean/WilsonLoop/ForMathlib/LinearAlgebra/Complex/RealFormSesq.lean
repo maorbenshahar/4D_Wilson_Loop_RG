@@ -42,7 +42,8 @@ adjoint of the extension of a real map is the extension of its adjoint
   product is positive definite.
 * `RealForm.conj_sesqExtend_inner`: it is conjugate symmetric.
 * `RealForm.isAdjointPair_adjoint`, `RealForm.eq_adjoint_of_isAdjointPair`,
-  `RealForm.adjoint_extendHom`, `RealForm.adjoint_add`, `RealForm.adjoint_smul`.
+  `RealForm.adjoint_extendHom`, `RealForm.extendHom_adjoint_continuousLinearMap`,
+  `RealForm.adjoint_add`, `RealForm.adjoint_smul`.
 * `RealForm.adjoint_adjoint`, `RealForm.adjoint_id`, `RealForm.adjoint_comp`: the adjoint is an
   involution reversing composition; `RealForm.isUnit_adjoint_iff`, `RealForm.adjoint_ringInverse`:
   it commutes with the inverse.
@@ -238,6 +239,13 @@ theorem adjoint_extendHom (f : E →ₗ[ℝ] E') :
     e.adjoint e' (e.extendHom e' f) = e'.extendHom e f.adjoint :=
   (e.eq_adjoint_of_isAdjointPair e' (e.isAdjointPair_extendHom e' fun a c ↦ by
     simp [LinearMap.adjoint_inner_right])).symm
+
+/-- **The extension of the transpose of a continuous linear map is the adjoint of its
+extension** (`adjoint_extendHom`). -/
+theorem extendHom_adjoint_continuousLinearMap (f : E →L[ℝ] E') :
+    e'.extendHom e (ContinuousLinearMap.adjoint f : E' →ₗ[ℝ] E) =
+      e.adjoint e' (e.extendHom e' (f : E →ₗ[ℝ] E')) := by
+  rw [adjoint_extendHom, ContinuousLinearMap.adjoint_toLinearMap]
 
 /-- **The adjoint is additive.** -/
 @[simp]

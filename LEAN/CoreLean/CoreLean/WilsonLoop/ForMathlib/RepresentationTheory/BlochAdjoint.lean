@@ -12,17 +12,21 @@ chart of cell `D` (`AddAction.FundamentalChart`), the Bloch waves of two charact
 (`Representation.piSum_blochWave_blochWave`).  For unitary characters and `I` the complex
 conjugation, `χ' = χ`; for a bilinear form (`I = id`), `χ' = χ⁻¹`.
 
-So the Bloch fibres of operators `T`, `T'` which commute with the translations and are adjoint
-for the forms `b_X`, `b'_Y` are adjoint for the forms of the cells
-(`Representation.IsIntertwiningMap.isAdjointPair_blochFibre`): the fibre of the adjoint at `χ'` is
-the adjoint of the fibre at `χ`.  This is Supplement `S-sec:symbols`, "Symbols": the symbol of the
-transpose of an operator at `U = 1` is the conjugate transpose of its symbol.
+So the Bloch fibres of adjoint operators `T`, `T'` which shift the quasi-momenta by `ψ` and
+`ψ'` (`Representation.IsTwistedIntertwiningMap`) are adjoint for the forms of the cells, at
+characters shifted accordingly (`Representation.IsTwistedIntertwiningMap.isAdjointPair_blochFibre`);
+for operators which commute with the translations (`ψ = ψ' = 0`) the fibre of the adjoint at `χ'`
+is the adjoint of the fibre at `χ` (`Representation.IsIntertwiningMap.isAdjointPair_blochFibre`).
+This is implicit in Supplement `S-sec:symbols` ("Symbols"), where the symbols of transposes are
+the conjugate transposes of the symbols.
 
 ## Main statements
 
 * `Representation.piSum_blochWave_blochWave`: `b_X(v_χ, w_{χ'}) = |H| b_D(v, w)`.
+* `Representation.IsTwistedIntertwiningMap.isAdjointPair_blochFibre`: the fibres of adjoint
+  operators which shift the quasi-momenta are adjoint, at the shifted characters.
 * `Representation.IsIntertwiningMap.isAdjointPair_blochFibre`: the fibres of adjoint operators
-  are adjoint.
+  which commute with the translations are adjoint.
 -/
 
 open AddAction
@@ -50,10 +54,31 @@ theorem piSum_blochWave_blochWave (b : V →ₗ[k] V →ₛₗ[I] k) {χ χ' : A
   simp_rw [← mul_assoc, mul_comm (I _) (χ _), hχ, one_mul, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul]
 
+/-- **The Bloch fibres of adjoint maps which shift the quasi-momenta are adjoint**: if `T` shifts
+the quasi-momenta by `ψ` and `T'` by `ψ'`, and they are adjoint for the forms `b_X`, `b'_Y` summed
+over the points (`LinearMap.piSum`), then for characters with `(ψ + χ)(h) I(χ'(h)) = 1` and
+`χ(h) I((ψ' + χ')(h)) = 1` the fibres `T̂(χ)` and `T̂'(χ')` are adjoint for the forms summed over
+the cells. -/
+theorem IsTwistedIntertwiningMap.isAdjointPair_blochFibre [IsDomain k]
+    [NeZero (Fintype.card H : k)] {b : V →ₗ[k] V →ₛₗ[I] k} {b' : W →ₗ[k] W →ₛₗ[I] k}
+    {ψ ψ' : AddChar H k} {T : (X → V) →ₗ[k] (Y → W)} {T' : (Y → W) →ₗ[k] (X → V)}
+    (hT : (translation k V H X).IsTwistedIntertwiningMap (translation k W H Y) ψ T)
+    (hT' : (translation k W H Y).IsTwistedIntertwiningMap (translation k V H X) ψ' T')
+    (h : LinearMap.IsAdjointPair (LinearMap.piSum X b) (LinearMap.piSum Y b') T T')
+    {χ χ' : AddChar H k} (hχ : ∀ h, (ψ + χ) h * I (χ' h) = 1)
+    (hχ' : ∀ h, χ h * I ((ψ' + χ') h) = 1) :
+    LinearMap.IsAdjointPair (LinearMap.piSum D b) (LinearMap.piSum D' b')
+      (blochFibre c c' χ T) (blochFibre c' c χ' T') := fun v w ↦ by
+  have := h (blochWave c χ v) (blochWave c' χ' w)
+  rw [hT.apply_blochWave (c' := c'), hT'.apply_blochWave (c' := c),
+    piSum_blochWave_blochWave c' b' hχ, piSum_blochWave_blochWave c b hχ'] at this
+  exact mul_left_cancel₀ (NeZero.ne _) this
+
 /-- **The Bloch fibres of adjoint operators are adjoint**: if `T` and `T'` commute with the
 translations and are adjoint for the forms `b_X`, `b'_Y` summed over the points
 (`LinearMap.piSum`), then for characters with `χ(h) I(χ'(h)) = 1` the fibres `T̂(χ)` and `T̂'(χ')`
-are adjoint for the forms summed over the cells (Supplement `S-sec:symbols`, "Symbols"). -/
+are adjoint for the forms summed over the cells (`IsTwistedIntertwiningMap.isAdjointPair_blochFibre`
+with `ψ = ψ' = 0`). -/
 theorem IsIntertwiningMap.isAdjointPair_blochFibre [IsDomain k] [NeZero (Fintype.card H : k)]
     {b : V →ₗ[k] V →ₛₗ[I] k} {b' : W →ₗ[k] W →ₛₗ[I] k} {T : (X → V) →ₗ[k] (Y → W)}
     {T' : (Y → W) →ₗ[k] (X → V)}
@@ -62,11 +87,9 @@ theorem IsIntertwiningMap.isAdjointPair_blochFibre [IsDomain k] [NeZero (Fintype
     (h : LinearMap.IsAdjointPair (LinearMap.piSum X b) (LinearMap.piSum Y b') T T')
     {χ χ' : AddChar H k} (hχ : ∀ h, χ h * I (χ' h) = 1) :
     LinearMap.IsAdjointPair (LinearMap.piSum D b) (LinearMap.piSum D' b')
-      (blochFibre c c' χ T) (blochFibre c' c χ' T') := fun v w ↦ by
-  have := h (blochWave c χ v) (blochWave c' χ' w)
-  rw [hT.apply_blochWave (c' := c'), hT'.apply_blochWave (c' := c),
-    piSum_blochWave_blochWave c' b' hχ, piSum_blochWave_blochWave c b hχ] at this
-  exact mul_left_cancel₀ (NeZero.ne _) this
+      (blochFibre c c' χ T) (blochFibre c' c χ' T') :=
+  hT.isTwistedIntertwiningMap.isAdjointPair_blochFibre c c' hT'.isTwistedIntertwiningMap h
+    (by simpa using hχ) (by simpa using hχ)
 
 end BlochAdjoint
 

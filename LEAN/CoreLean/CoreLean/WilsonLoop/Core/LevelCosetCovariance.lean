@@ -32,6 +32,14 @@ configuration commute with the translations.
   tower, read on the configurations of the chain.
 * `ZeroCouplingSetting.eventually_chainLandauConfig_translation`: the configuration in the Landau
   gauge of a translated field is the translate.
+* `ZeroCouplingSetting.chainConfigFamily_zero`,
+  `ZeroCouplingSetting.isUnit_chainConfigFamily_zero_iff`: at `B = 0` the families are the
+  operators at `U = 1`.
+* `IsVertexFamilyAlong.of_chainConfigFamily`: the families along `U(B)` of
+  covariant operators, analytic along `U(B)`, with symbols at `U = 1` and symbols of the vertices,
+  are vertex families; `IsVertexFamilyAlong.withSymbolAtOne`: the symbol at `0` of a vertex family
+  along `U(B)` is that of the operators at `U = 1`.
+* `ZeroCouplingSetting.levelSiteRep_id`, `ZeroCouplingSetting.levelBondRep_id`.
 * `IsTranslationCovariant.splitCompress`: `(1 - Q(1)) X (1 - Q(1)) + Q(1)` of a covariant family
   is covariant.
 * `ZeroCouplingSetting.isTranslationCovariant_seqComp_chainLevelStep`,
@@ -147,29 +155,124 @@ theorem eventually_chainLandauConfig_translation [ConnectedSpace G.carrier] :
     ← P.liftTranslate_eq_translate_fineTranslationHom (P.chainScales_k n m).ge]
   rfl
 
-/-- **A family covariant at every configuration is covariant along `U(B)` near `B = 0`**
-(Supplement `S-lem:top-taylor` (i): the operators at `U(τ)` "commute with the translations of
-`T^{(k)}`"; `S-sec:symbols`, "Cosets"): in the regime, on every torus of the chain, if a map `A`
-of the configurations is covariant under the translations `ψ_0` of the top lattice on the fine
-lattice (`IsTranslationCovariant`), then its family along the configuration `U(B)` in the Landau
-gauge (`configFamily`, `chainLandauConfig`) is covariant near `B = 0` under all the translations
-of the fields `B` (`eventually_chainLandauConfig_translation`,
-`IsTranslationCovariant.isCovariantNear_configFamily`). -/
-theorem eventually_isCovariantNear_chainConfigFamily [ConnectedSpace G.carrier] :
-    ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      ∀ {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-        [NormedAddCommGroup W] [NormedSpace ℝ W]
-        {ρ : Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1)))) V}
-        {σ : Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1)))) W}
-        {A : Config N (P.chainScales n m).size → V →ₗ[ℝ] W},
-        IsTranslationCovariant ((P.fineTranslationHom n m).comp (AddMonoidHom.id _)) ρ σ A →
-          (translation ℝ (LieSpace G.lieInput_of_compactSpace) _
-            (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsCovariantNear ρ σ
-            (configFamily (P.chainLandauConfig n m) A) 0 := by
-  filter_upwards [eventually_chainLandauConfig_translation] with P hP n m V W _ _ _ _ _ ρ σ A hA
-  exact hA.isCovariantNear_configFamily (hP n m)
-
 end Landau
+
+/-! ### The families along `U(B)` at `B = 0` -/
+
+section Zero
+
+variable {P} {n m : ℕ} {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+  [FiniteDimensional ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
+
+/-- **The family along `U(B)` at `B = 0` is the operator at `U = 1`**, where `U(0) = 1`, as in the
+regime (`eventually_analyticAt_chainLandauConfig`). -/
+theorem chainConfigFamily_zero (h : P.chainLandauConfig n m 0 = 1)
+    (A : Config N (P.chainScales n m).size → V →ₗ[ℝ] W) :
+    configFamily (P.chainLandauConfig n m) A 0 = LinearMap.toContinuousLinearMap (A 1) := by
+  rw [configFamily, h]
+
+/-- **The family along `U(B)` is invertible at `B = 0` iff the operator is at `U = 1`**, where
+`U(0) = 1` (`isUnit_configFamily_iff`). -/
+theorem isUnit_chainConfigFamily_zero_iff (h : P.chainLandauConfig n m 0 = 1)
+    {A : Config N (P.chainScales n m).size → Module.End ℝ V} :
+    IsUnit (configFamily (P.chainLandauConfig n m) A 0) ↔ IsUnit (A 1) := by
+  rw [isUnit_configFamily_iff, h]
+
+end Zero
+
+/-! ### Vertex families along `U(B)` -/
+
+section VertexFamily
+
+attribute [local instance] AddAction.prodSnd
+
+variable {P} {n : ℕ} {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W']
+  [Module ℂ W'] [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+  {Y Y' V W : ℕ → Type*} [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
+  [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)]
+  [∀ m, NormedAddCommGroup (V m)] [∀ m, NormedSpace ℝ (V m)] [∀ m, FiniteDimensional ℝ (V m)]
+  [∀ m, NormedAddCommGroup (W m)] [∀ m, NormedSpace ℝ (W m)] [∀ m, FiniteDimensional ℝ (W m)]
+  {c : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D (Y m)}
+  {c' : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D' (Y' m)}
+  {e : ∀ m, RealForm (V m) (Y m → V')} {e' : ∀ m, RealForm (W m) (Y' m → W')}
+  {ρ : ∀ m, Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1)))) (V m)}
+  {σ : ∀ m, Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1)))) (W m)}
+  {A : ∀ m, Site ((P.chainScales n m).cellNum (n + 1)) → Config N (P.chainScales n m).size →
+    V m →ₗ[ℝ] W m}
+  {s : VertexSymbols (LieSpace G.lieInput_of_compactSpace) D V' D' W'}
+
+/-- **The family along `U(B)` of a covariant operator of the configurations is a vertex family**
+(Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor`): on the tori of the chain for the
+step `n + 1`, where `U(B)` carries the translations of the fields to those of the fine
+configurations near `B = 0` (`eventually_chainLandauConfig_translation`) and `U(0) = 1`
+(`eventually_analyticAt_chainLandauConfig`), the families `B ↦ A_m(q)(U(B))` of operators `A_m(q)`
+covariant at every configuration, analytic along `U(B)` at `0`, whose values at `U = 1` have the
+fibre symbol `s.f₀` and whose vertices have the symbols `s.s₁`, `s.s₁'`, `s.s₂`, are a vertex family
+with the symbols `s` (`IsTranslationCovariant.isCovariantNear_configFamily`,
+`analyticAt_configFamily`, `chainConfigFamily_zero`): the chain's twin of
+`isVertexFamily_bareMapFamily`. -/
+theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.of_chainConfigFamily
+    (hτ : ∀ m (g : Multiplicative (Site ((P.chainScales n m).cellNum (n + 1)))),
+      ∀ᶠ B in 𝓝 0, P.chainLandauConfig n m (translation ℝ (LieSpace G.lieInput_of_compactSpace) _
+          (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1))) g B) =
+        translate (P.chainLandauConfig n m B) (-P.fineTranslationHom n m g.toAdd))
+    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
+    (hρ : ∀ m, (e m).IsComplexification (ρ m)
+      (translation ℂ V' (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)))
+    (hσ : ∀ m, (e' m).IsComplexification (σ m)
+      (translation ℂ W' (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)))
+    (hA : ∀ m q, IsTranslationCovariant (P.fineTranslationHom n m) (ρ m) (σ m) (A m q))
+    (han : ∀ m q v, AnalyticAt ℝ (fun B ↦ A m q (P.chainLandauConfig n m B) v) 0)
+    (hf₀ : IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
+      (fun m q' q ↦ blochFibre (c m) (c' m) (planeWave q') ((e m).extendHom (e' m) (A m q 1)))
+      fun p' _ ↦ s.f₀ p')
+    (hv : HasVertexSymbolsAlong atTop c c' e e'
+      (fun m q ↦ configFamily (P.chainLandauConfig n m) (A m q)) s.s₁ s.s₁' s.s₂) :
+    IsVertexFamilyAlong atTop c c' e e' ρ σ
+      (fun m q ↦ configFamily (P.chainLandauConfig n m) (A m q)) s where
+  isComplexification_left := hρ
+  isComplexification_right := hσ
+  isCovariantNear m q := (hA m q).isCovariantNear_configFamily (hτ m)
+  contDiffAt m q := (analyticAt_configFamily (han m q)).contDiffAt
+  symbol_zero := hf₀.congr (fun m _ _ ↦ by
+    rw [chainConfigFamily_zero (h1 m), LinearMap.coe_toContinuousLinearMap]) fun _ _ ↦ rfl
+  hasVertexSymbols := hv
+
+omit [∀ m, FiniteDimensional ℝ (W m)] in
+/-- **The symbol at `0` of a vertex family along `U(B)` may be read off the operators at `U = 1`**,
+where `U(0) = 1` (`IsVertexFamilyAlong.withSymbolZero`): the symbol at `0` of a family built by the
+rules of the vertex families is a large term, and the symbol of the operator at `U = 1` replaces
+it. -/
+theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.withSymbolAtOne
+    (h : IsVertexFamilyAlong atTop c c' e e' ρ σ
+      (fun m q ↦ configFamily (P.chainLandauConfig n m) (A m q)) s)
+    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
+    {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
+    (hg₀ : IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
+      (fun m q' q ↦ blochFibre (c m) (c' m) (planeWave q') ((e m).extendHom (e' m) (A m q 1)))
+      fun p' _ ↦ g₀ p') :
+    IsVertexFamilyAlong atTop c c' e e' ρ σ
+      (fun m q ↦ configFamily (P.chainLandauConfig n m) (A m q)) (s.withSymbolZero g₀) :=
+  h.withSymbolZero (hg₀.congr (fun m _ _ ↦ by
+    rw [chainConfigFamily_zero (h1 m), LinearMap.coe_toContinuousLinearMap]) fun _ _ ↦ rfl)
+
+end VertexFamily
+
+/-! ### The translations of the top lattice on the fields of the levels -/
+
+/-- The translations of the top lattice on the `0`-forms of the level `j`, by themselves. -/
+@[simp]
+theorem levelSiteRep_id (n m j : ℕ) :
+    P.levelSiteRep n m (AddMonoidHom.id _) j =
+      siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace := by
+  rw [levelSiteRep, AddMonoidHom.comp_id]
+
+/-- The translations of the top lattice on the `1`-forms of the level `j`, by themselves. -/
+@[simp]
+theorem levelBondRep_id (n m j : ℕ) :
+    P.levelBondRep n m (AddMonoidHom.id _) j =
+      bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace := by
+  rw [levelBondRep, AddMonoidHom.comp_id]
 
 /-! ### Covariant families of the configurations of the chain -/
 
