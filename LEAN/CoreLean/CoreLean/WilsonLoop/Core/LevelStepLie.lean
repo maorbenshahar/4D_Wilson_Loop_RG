@@ -2,6 +2,7 @@ import CoreLean.QLie
 import CoreLean.SS6c
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
 import CoreLean.WilsonLoop.Core.NormsContinuous
 import CoreLean.WilsonLoop.Core.ScalesCellCentres
 import CoreLean.WilsonLoop.Core.SignedPermPairTransport
@@ -193,14 +194,9 @@ theorem eventually_tendsto_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
   let W : (LBond D.toSeqDom → Mat) → Config N (P.levelSize n m 0) := fun Y ↦
     P.towerConfig n m ((trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace Y).cast
       D.size_eq_N0.symm)
-  have hW : ∀ σ w, AnalyticAt ℂ (fun Y ↦ ((W Y σ w : GLN) : Mat)) 0 := fun σ w ↦ by
-    simp only [W, ZeroCouplingSetting.towerConfig, Config.cast_cast, Config.cast_apply,
-      trivialLandauConfig]
-    exact (RelativeAverage.moveC_analyticAt _ _ σ _).comp
-      (han.const_smul (c := PairConcrete.aC D.toSeqDom))
-  have hW1 : W 0 = 1 := by
-    simp only [W, ZeroCouplingSetting.towerConfig, trivialLandauConfig, h0, smul_zero,
-      AverageHolo.moveC_zero, RelativeAverage.oneC_eq_one, Config.cast_one]
+  have hW : ∀ σ w, AnalyticAt ℂ (fun Y ↦ ((W Y σ w : GLN) : Mat)) 0 :=
+    P.analyticAt_towerConfig_trivialLandauConfig n m n le_rfl han
+  have hW1 : W 0 = 1 := P.towerConfig_trivialLandauConfig_zero n m n le_rfl h0
   have hM1 : Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
       (Average.InBall P.r) Average.logU (W 0) i = 1 := by
     rw [hW1, Mpow_inBall_one (show i ≤ (P.chainScales n m).k from hi)]

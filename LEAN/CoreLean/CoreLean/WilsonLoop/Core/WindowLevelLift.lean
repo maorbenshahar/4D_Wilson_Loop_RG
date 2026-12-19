@@ -64,7 +64,8 @@ The argument is split, for each of the two parts, into the steps of the source:
   chain (`Core/LevelBlochDilation.lean`) and the analyticity of the terms of the current
   (`Core/LevelBlochCurrentAnalytic.lean`), the third by the Ward identity from the covariance of
   `U^L_{j+1}` (`Core/LevelLandauGaugeCovariance.lean`, **sorried**), the second and the fourth
-  reduced to the sorried inputs of `Core/LevelCurrentCovariance.lean`).
+  from the covariance of the terms of the current (`Core/LevelCurrentCovariance.lean`) and of
+  `U^L_{j+1}` (`Core/LevelLandauConfigAd.lean`, `Core/LevelLandauConfigMeans.lean`)).
 * `windowBareLevelFunctional_eq_bareKerFunctional`: the bare level is `bareKerFunctional` along
   `fineTranslationHom`.
 * `windowBareLevelFunctional_comp_planeWaveAverage_eventuallyEq`: on the fields invariant under the
@@ -387,11 +388,11 @@ every `w ∈ G`, `𝔣_{j+1}(Ad_w B') = 𝔣_{j+1}(B')` for `B'` near `0`.
 
 The average over `T_p` commutes with `Ad_w` (`kerAverage_adField`); the configuration of the
 level in the Landau gauge is covariant, `U^L_{j+1}(Ad_w B') = U^L_{j+1}(B')^w` near `0`
-(`eventually_levelLandauConfig_adField`, **sorried**); and the terms of the current on the cosets
+(`eventually_levelLandauConfig_adField`); and the terms of the current on the cosets
 are invariant under the constant gauge transformations
 (`ZeroCouplingSetting.levelBlochCurrentTerm_gauge_const`: the operators of the levels at `U^w` are
 conjugate to those at `U` by `Ad_w`, which commutes with `T_p`, where the steps read means,
-`eventually_stepTransportsGood_levelLandauConfig`, **sorried**; and the restrictions of
+`eventually_stepTransportsGood_levelLandauConfig`; and the restrictions of
 `log Z^{(j)}` to the blocks are invariant, `levelBlochLogNormalisation_gauge_const`, from the
 general `levelBlochLogNormalisation_gauge`). -/
 theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :

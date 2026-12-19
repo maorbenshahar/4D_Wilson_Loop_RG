@@ -355,6 +355,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
 import CoreLean.WilsonLoop.Core.LandauTrivialField
+import CoreLean.WilsonLoop.Core.LandauTrivialFieldAd
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
@@ -393,7 +394,9 @@ import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
+import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
 import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
+import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
 import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelLandauLift

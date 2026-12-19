@@ -2,6 +2,8 @@ import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
 import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
+import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
 import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
 
 /-!
@@ -46,9 +48,11 @@ fine lattice is the translation by `towerCentreHom 0 a` of the configuration rea
 * `ZeroCouplingSetting.levelBlochLogNormalisation_liftTranslate`: the restrictions of
   `log Z^{(j)}` to the blocks are invariant under the lifts of the translations
   (`blochLogNormalisation_torusUnitData_liftTranslation`).
-* Sorried, the inputs which are not yet in the library: `eventually_levelLandauConfig_adField`
-  (the configuration in the Landau gauge is covariant under the constant gauge transformations) and
-  `eventually_stepTransportsGood_levelLandauConfig` (the steps of the levels read means near `0`).
+
+The inputs at the configuration in the Landau gauge near `0` are
+`eventually_levelLandauConfig_adField` (it is covariant under the constant gauge transformations,
+`Core/LevelLandauConfigAd.lean`) and `eventually_stepTransportsGood_levelLandauConfig` (the steps
+of the levels read means, `Core/LevelLandauConfigMeans.lean`).
 
 ## References
 
@@ -371,46 +375,5 @@ theorem levelBlochLogNormalisation_gauge_const {n m j : ℕ} (hj : j ≤ n)
   P.levelBlochLogNormalisation_gauge hj φ ψ₀ (fun _ ↦ w) (fun _ _ _ ↦ rfl) hd O
 
 end ZeroCouplingSetting
-
-/-! ### The configuration in the Landau gauge near `0` -/
-
-/-- **The configuration in the Landau gauge is covariant under the constant gauge
-transformations** (Core `thm:background-field` at the trivial base, with its uniqueness clause;
-Supplement `S-prop:current-total`, "The lift"): in the regime, on every torus of the chain, at
-every level `j + 1 ≤ n + 1` and for every `w ∈ G`, `U_{j+1}(Ad_w B) = U_{j+1}(B)^w` for `B` near
-`0`.
-
-**Sorried.**  The planned proof is that of `levelLandauConfig_translate`, with the constant gauge
-transformation in place of the translation: `Ad_w` moves the rows of `B` to the rows of `Ad_w B`,
-the conjugate by `w` of the chosen trivial Landau family is again a trivial Landau family (the
-operators of the Landau gauge, the averages and the remainder of the constraint are covariant at
-the trivial pair), so it agrees with `trivialLandauField` near `0`
-(`RetainedVariational.exists_trivialLandauField_spec`, its uniqueness clause), and
-`e^{i Ad_w X} = w e^{iX} w⁻¹`.  Not yet in the library: the covariance of the Landau critical
-fields under the constant gauge transformations. -/
-theorem eventually_levelLandauConfig_adField [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n) (w : G.carrier),
-      ∀ᶠ B in 𝓝 0, P.levelLandauConfig n m j hj (adField G.lieInput_of_compactSpace _ w B) =
-        (P.levelLandauConfig n m j hj B).gauge fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  sorry
-
-/-- **The steps of the levels at the configuration in the Landau gauge read means, near `0`**
-(Core `lem:average-domain`(ii), `lem:group-mean`): in the regime, on every torus of the chain, at
-every level `j + 1 ≤ n + 1`, the transports which the steps of the levels `i ≤ j` read at
-`U_{j+1}(B)` are means for `B` near `0` (`MultiscaleAverages.StepTransportsGood`).
-
-**Sorried.**  The planned proof: the averaged configurations `M^i(U_{j+1}(B))` tend to `1` as
-`B → 0`, as for the last level (`eventually_tendsto_Mpow_chainLandauConfig`, from the analyticity
-of the Landau field of the rows at `0` and `MultiscaleAverages.analyticAt_Mpow_inBall_apply`), and
-the conditions `RelativeAverage.GoodAt` and `RelativeAverage.LoopsGood` are strict inequalities on
-finitely many functions of the configuration which are continuous at `1`, where they hold
-(`MultiscaleAverages.stepTransportsGood_one`).  Not yet in the library: the limit of the averaged
-configurations at the levels below the last, and the continuity of the quotients, the relative
-exponents and the loops at `1`. -/
-theorem eventually_stepTransportsGood_levelLandauConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
-      ∀ᶠ B in 𝓝 0, StepTransportsGood (Average.InBall P.r) Average.logU
-        (P.towerConfig n m (P.levelLandauConfig n m j hj B)) (j + 1) := by
-  sorry
 
 end CoreLean.WilsonLoop

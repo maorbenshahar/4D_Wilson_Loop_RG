@@ -21,7 +21,8 @@ the transport of the bonds and `E = λ⁻¹ ·` the transport of the forms).
 ## Main statements
 
 * `CoreLean.RetainedVariational.IsLandauFamily.map`: the image of a Landau family is a Landau
-  family.
+  family; `IsLandauFamily.map_of_eventually`, the same for maps which carry the Landau critical
+  fields only near `0`.
 * `CoreLean.RetainedVariational.exists_trivialLandauField_map`: the chosen trivial Landau family is
   covariant under every such pair of maps, near `0` on the real rows.
 
@@ -46,12 +47,39 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S S' : SeqDom}
 
+/-- **The image of a Landau family under maps which act near `0` is a Landau family** (Core
+`thm:background-field`(ii)): let `T` be a continuous linear equivalence of the rows of `S` and of
+`S'` which preserves the rows with values in `𝔤`, and `E` a continuous linear map of the forms
+which maps the Landau critical fields `A` of the data `e^{iB}V₀` at `U₀`, for `(B, A)` near
+`(0, 0)`, to Landau critical fields of the data `e^{iTB}V₀'` at `U₀'`.  Then for a Landau family
+`φ` at `(V₀, U₀)`, the family `Y ↦ E φ(T⁻¹Y)` is a Landau family at `(V₀', U₀')`: the pair
+`(T⁻¹Y, φ(T⁻¹Y))` tends to `(0, 0)` with `Y`, `φ` being continuous at `0` with `φ(0) = 0`. -/
+theorem IsLandauFamily.map_of_eventually {hG : G.LieInput} {V₀ : LBond S → GLN}
+    {U₀ : Config N (SequenceAverages.N0 S)} {V₀' : LBond S' → GLN}
+    {U₀' : Config N (SequenceAverages.N0 S')}
+    {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)} (hφ : IsLandauFamily S hG V₀ U₀ φ)
+    (T : (LBond S → Mat) ≃L[ℂ] (LBond S' → Mat))
+    (hT : ∀ Y, (∀ c, T Y c ∈ G.lie) ↔ ∀ c, Y c ∈ G.lie)
+    (E : Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S'))
+    (hE : ∀ᶠ p in 𝓝 0 ×ˢ 𝓝 0, LandauCriticalField S hG V₀ U₀ p.1 p.2 →
+      LandauCriticalField S' hG V₀' U₀' (T p.1) (E p.2)) :
+    IsLandauFamily S' hG V₀' U₀' (fun Y ↦ E (φ (T.symm Y))) := by
+  obtain ⟨han, h0, hL⟩ := hφ
+  have ht : Tendsto T.symm (𝓝 0) (𝓝 0) := by simpa using T.symm.continuous.tendsto 0
+  have hφt : Tendsto (fun Y ↦ φ (T.symm Y)) (𝓝 0) (𝓝 0) := by
+    simpa only [Function.comp_def, h0] using han.continuousAt.tendsto.comp ht
+  refine ⟨(E.analyticAt _).comp_of_eq (han.comp_of_eq (T.symm.analyticAt 0) (by simp)) rfl,
+    by simp [h0], ?_⟩
+  filter_upwards [ht.eventually hL, (ht.prodMk hφt).eventually hE] with Y hY hEY hYl
+  have hY' := hEY (hY ((hT _).1 (by simpa using hYl)))
+  rwa [ContinuousLinearEquiv.apply_symm_apply] at hY'
+
 /-- **The image of a Landau family is a Landau family** (Core `thm:background-field`(ii)): let `T`
 be a continuous linear equivalence of the rows of `S` and of `S'` which preserves the rows with
 values in `𝔤`, and `E` a continuous linear map of the forms which maps every Landau critical field
 of the data `e^{iB}V₀` at `U₀` to a Landau critical field of the data `e^{iTB}V₀'` at `U₀'`.  Then
 for a Landau family `φ` at `(V₀, U₀)`, the family `Y ↦ E φ(T⁻¹Y)` is a Landau family at
-`(V₀', U₀')`. -/
+`(V₀', U₀')` (`IsLandauFamily.map_of_eventually`). -/
 theorem IsLandauFamily.map {hG : G.LieInput} {V₀ : LBond S → GLN}
     {U₀ : Config N (SequenceAverages.N0 S)} {V₀' : LBond S' → GLN}
     {U₀' : Config N (SequenceAverages.N0 S')}
@@ -61,14 +89,8 @@ theorem IsLandauFamily.map {hG : G.LieInput} {V₀ : LBond S → GLN}
     (E : Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S'))
     (hE : ∀ B A, LandauCriticalField S hG V₀ U₀ B A →
       LandauCriticalField S' hG V₀' U₀' (T B) (E A)) :
-    IsLandauFamily S' hG V₀' U₀' (fun Y ↦ E (φ (T.symm Y))) := by
-  obtain ⟨han, h0, hL⟩ := hφ
-  have ht : Tendsto T.symm (𝓝 0) (𝓝 0) := by simpa using T.symm.continuous.tendsto 0
-  refine ⟨(E.analyticAt _).comp_of_eq (han.comp_of_eq (T.symm.analyticAt 0) (by simp)) rfl,
-    by simp [h0], ?_⟩
-  filter_upwards [ht.eventually hL] with Y hY hYl
-  have hY' := hE _ _ (hY ((hT _).1 (by simpa using hYl)))
-  rwa [ContinuousLinearEquiv.apply_symm_apply] at hY'
+    IsLandauFamily S' hG V₀' U₀' (fun Y ↦ E (φ (T.symm Y))) :=
+  hφ.map_of_eventually T hT E (Eventually.of_forall fun p ↦ hE p.1 p.2)
 
 /-- **The chosen trivial Landau family is covariant under the maps which preserve the trivial
 Landau families** (Core `thm:background-field`(ii), with the uniqueness of `thm:critical`(ii)):
