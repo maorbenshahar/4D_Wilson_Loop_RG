@@ -63,6 +63,16 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 variable {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S} {Z : Set (Tor (ellT S.L S.mT))}
   {j : ℕ} {hj : j ≤ S.k}
 
+/-- **The base configuration of a chart is trivial**: upstream's supported trivial configuration
+`zoneOne`, continued by `1` off its support, is the configuration `1`. -/
+@[simp]
+theorem supportedConfigValue_zoneOne :
+    supportedConfigValue (zoneT S Q Z j hj) (SeqDom.ef (zoneT S Q Z j hj) ⁻¹' Z)
+      (zoneOne S Q Z j hj) = 1 := by
+  funext μ x
+  simp only [supportedConfigValue, zoneOne, restrictSupport]
+  split_ifs <;> rfl
+
 /-- **The configuration of a chart is the trivial configuration moved by its field**:
 `zoneE c B = e^{ia₀ℋ(B)}`, `ℋ(B) = zoneH c B` (Core `thm:background-field`(iii) at the trivial
 pair). -/
@@ -70,9 +80,7 @@ theorem zoneE_eq_expMul (c : ZoneChart S Q Z j hj) (B : LBond (zoneT S Q Z j hj)
     zoneE c B = expMul (aC (zoneT S Q Z j hj)) (zoneH c B) 1 := by
   refine (SignedPerm.expMul_eq_moveC (n := SequenceAverages.N0 S) _ _ _).symm.trans
     (congrArg _ ?_)
-  funext μ x
-  simp only [supportedConfigValue, zoneOne, restrictSupport]
-  split_ifs <;> rfl
+  exact supportedConfigValue_zoneOne
 
 /-- **The first entry of the pair of a chart is that of the moved trivial pair** (Core
 `def:evaluation-pairs`(i) over the trivial gauge field). -/

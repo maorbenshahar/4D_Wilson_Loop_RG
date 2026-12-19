@@ -38,7 +38,8 @@ moved pairs (the proofs of Core `prop:polarisation`(i) and of `prop:near-derivat
 * `CoreLean.WilsonLoop.PairOn.move_zero`: the move by `𝐀 = 0`, `ψ' = 0` is the identity.
 * `CoreLean.WilsonLoop.PairOn.move_ofCurrent_J`: for `𝐉 = J(𝐔)` and `ψ' = 0` the second entry of
   the moved pair is the current `J(e^{ia𝐀}𝐔)` at the interior bonds (the remark after
-  `prop:far-terms`); `PairOn.trivial_move_J`: at the trivial pair it is `J(e^{ia𝐀})`.
+  `prop:far-terms`); `PairOn.trivial_move_J`: at the trivial pair it is `J(e^{ia𝐀})`;
+  `PairOn.trivial_move_eq_ofCurrent`: the moved trivial pair is `(e^{ia𝐀}, J(e^{ia𝐀}))`.
 * `CoreLean.WilsonLoop.PairOn.ofCurrent_gauge_expMul_U`, `PairOn.ofCurrent_gauge_expMul_J`: the
   pair of `(e^{ia𝐀}𝐔)^u`, for `u` with values in `G^c`, is the gauge transform by `u` of the moved
   pair of the pair of `𝐔` with `ψ' = 0`, at the interior bonds for the second entry.
@@ -159,6 +160,18 @@ is the current of `e^{ia𝐀}`, since `J(1) = 0`.  The minimisers of the kind (i
 theorem trivial_move_J (b : bondsIn X) (hb : b.1 ∈ innerBondsIn X) :
     ((trivial : PairOn N X).move a hG A 0).J b = current a hG (expMul a A 1) b.1.1 b.1.2 := by
   rw [← ofCurrent_one a hG, move_ofCurrent_J A 1 b hb]
+
+/-- **The moved trivial pair is the pair of the moved trivial configuration** (Core, the proofs of
+`prop:polarisation`(i) and `prop:near-derivatives`(v)): the move of the trivial pair by `𝐀` with
+`ψ' = 0` is the pair `(e^{ia𝐀}, J(e^{ia𝐀}))` on `X`, at every bond of `X` (not only at the interior
+bonds, `trivial_move_J`), since the configuration of the trivial pair is `1` everywhere and
+`J(1) = 0`. -/
+theorem trivial_move_eq_ofCurrent : (trivial : PairOn N X).move a hG A 0 =
+    ofCurrent a hG X (expMul a A 1) := by
+  ext b : 2
+  · rfl
+  · rw [move_J_eq_current, toConfig_trivial, current_one]
+    simp [ofCurrent, ofConfig, D0, Dfw, Ad]
 
 /-- **The pair of a gauge transform of a moved configuration**, first entry: the pair of
 `(e^{ia𝐀}𝐔)^u` on `X` has the first entry of the gauge transform by `u` of the moved pair of

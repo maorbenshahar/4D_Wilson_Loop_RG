@@ -827,6 +827,7 @@ import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge

@@ -1,4 +1,5 @@
 import CoreLean.ActionTorus
+import CoreLean.WilsonLoop.Core.CurrentLocality
 import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.FieldAverageLinear
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
@@ -25,6 +26,7 @@ Paired with a form of `𝔤`, `D^*D` at `1` is the pairing `⟨∂A, ∂A'⟩` o
 
 ## Main statements
 
+* `current_expMul_oneC_sub_dStarD`: `J(e^{iaA}) - D^*D A = 𝐅(1, A)`.
 * `norm_current_expMul_oneC_sub_le`: `|J(e^{iaA}) - D^*D A| ≤ 512 N (6 |a|⁻¹ ‖A‖² + ‖A‖³)` at
   every bond, for `A` with values in `𝔤^c` and `|a| ‖A‖ ≤ (48 √N)⁻¹`.
 * `pairForm1_valForm_dStarD_oneC`: `⟨δ, D^*D X⟩ = a² ⟨∂X, ∂δ⟩` for the forms `X, δ` with values
@@ -87,6 +89,22 @@ private theorem norm_Dfw_oneC_le (A : Form1 N n) (ν μ : Fin 4) (y : Site n) :
 
 variable [NeZero N]
 
+/-- **The current of `e^{iaA}` is `D^*D A` plus the remainder `𝐅(1, A)`** (Core
+`eq:current-expansion` at `U = 1`, where `J(1) = 0`). -/
+theorem current_expMul_oneC_sub_dStarD (A : Form1 N n) (μ : Fin 4) (x : Site n) :
+    current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x =
+      currentRemainder a hG oneC A μ x := by
+  simp only [currentRemainder, dStarD_apply, current_oneC, Pi.zero_apply, sub_zero]
+
+omit [NeZero n] [NeZero N] in
+/-- Upstream's trivial configuration `oneC` is the unit configuration. -/
+theorem oneC_eq_one : (oneC : Config N n) = 1 :=
+  rfl
+
+/-- Every bond is an interior bond of the whole lattice. -/
+private theorem mem_innerBondsIn_univ (b : Fin 4 × Site n) : b ∈ innerBondsIn Finset.univ :=
+  mem_innerBondsIn.2 fun _ _ ↦ ⟨Finset.subset_univ _, Finset.subset_univ _⟩
+
 /-- **The current of `e^{iaA}` is `D^*D A` up to the second order, from bounds of `A` and of its
 differences** (Core `lem:current-expansion`(i) at `U = 1`, `eq:current-remainder`; upstream's
 `current_remainder` with `J(1) = 0`): for a `1`-form `A` with values in `𝔤^c` whose values are at
@@ -96,7 +114,7 @@ most `m₀` and whose differences `D_ν A_μ` at `1` are at most `m₁` in opera
 With the weights of the regular pairs, `a(x) m₀ ≤ ε` and `a(x)² m₁ ≤ ε` for a spacing
 `a(x) ≥ |a|`, this is `a(x)³ |J(e^{iaA}) - D^*D A| ≤ 512 N (2ε² + ε³)`, uniformly in the spacing
 (`norm_current_expMul_oneC_sub_le_of_mul_le`).  The bounds `m₀` and `m₁` are taken over all the
-bonds, where `eq:current-remainder` reads only those of the plaquettes of the star `st(b)`; the
+bonds; `norm_currentRemainder_one_le_of_le_on` asks them on the star of the bond only.  The
 constant is `512 N` in place of the Core's `C₈ = 1024 N`. -/
 theorem norm_current_expMul_oneC_sub_le_of_le (ha : a ≠ 0) {A : Form1 N n}
     (hA : ∀ μ x, A μ x ∈ G.lieC) {m₀ m₁ : ℝ} (hm₀ : ∀ μ x, ‖A μ x‖ ≤ m₀)
@@ -104,20 +122,11 @@ theorem norm_current_expMul_oneC_sub_le_of_le (ha : a ≠ 0) {A : Form1 N n}
     (μ : Fin 4) (x : Site n) :
     ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
       512 * N * ((m₀ + ‖a‖ * m₁) * m₁ + m₀ ^ 3) := by
-  have hTr : ∀ Z : Mat, ‖Ad (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ) Z‖ ≤ 2 * ‖Z‖ := fun Z ↦ by
-    rw [Ad_one]
-    linarith [norm_nonneg Z]
-  have h := current_remainder a hG ha oneC (fun _ _ ↦ G.complexified.one_mem) A hA μ x
-    (m₀ := m₀) (m₁ := m₁) (h := 0) ((norm_nonneg _).trans (hm₀ μ x))
-    ((norm_nonneg _).trans (hm₁ μ μ x)) (by positivity) hsmall
-    (fun ν _ y _ ↦ by simp [plaq_oneC, RegularAverages.hs_zero'])
-    (fun ν _ y _ ↦ ⟨hm₀ ν y, hm₀ μ y, hm₀ μ _, hm₀ ν _⟩)
-    (fun ν _ y _ Z ↦ ⟨hTr Z, hTr Z⟩)
-    (fun ν _ Z ↦ by simpa [Config.val, oneC] using hTr Z)
-    (fun ν _ y _ ↦ ⟨hm₁ ν μ y, hm₁ μ ν y⟩)
-    (fun ν _ ↦ hm₁ ν ν _)
-  rw [current_oneC, Pi.zero_apply, Pi.zero_apply, sub_zero] at h
-  simpa using h
+  have h := norm_currentRemainder_one_le_of_le_on a hG ha hA (D := Finset.univ)
+    (fun b _ ↦ hm₀ b.1 b.2) (fun y ν μ _ ↦ (oneC_eq_one (N := N) (n := n)) ▸ hm₁ ν μ y) hsmall
+    (mem_innerBondsIn_univ (μ, x))
+  rw [current_expMul_oneC_sub_dStarD, oneC_eq_one]
+  exact h
 
 /-- **The current of `e^{iaA}` is `D^*D A` up to the second order** (Core
 `lem:current-expansion`(i) at `U = 1`, upstream's `current_remainder` with `J(1) = 0`): for a
@@ -138,41 +147,19 @@ theorem norm_current_expMul_oneC_sub_le (ha : a ≠ 0) {A : Form1 N n}
 /-- **The weighted remainder of the current at `1`** (Core `lem:current-expansion`(i),
 `eq:current-remainder`, in the weights of `def:regular-pairs`): if `w ≥ |a|`, the values of `A`
 satisfy `w ‖A‖ ≤ ε` and its differences `w² ‖D_ν A_μ‖ ≤ ε`, with `ε ≤ (48 √N)⁻¹`, then at every bond
-`w³ |J(e^{iaA}) - D^*D A| ≤ 512 N (2ε² + ε³)`: the bound does not depend on the spacing `w`. -/
+`w³ |J(e^{iaA}) - D^*D A| ≤ 512 N (2ε² + ε³)`: the bound does not depend on the spacing `w`
+(`pow_mul_norm_currentRemainder_one_le_of_mul_le_on` on the whole lattice). -/
 theorem norm_current_expMul_oneC_sub_le_of_mul_le (ha : a ≠ 0) {A : Form1 N n}
     (hA : ∀ μ x, A μ x ∈ G.lieC) {w ε : ℝ} (hw : ‖a‖ ≤ w) (h₀ : ∀ μ x, w * ‖A μ x‖ ≤ ε)
     (h₁ : ∀ ν μ x, w ^ 2 * ‖Dfw a oneC ν (A μ) x‖ ≤ ε) (hε : ε ≤ 1 / (48 * Real.sqrt N))
     (μ : Fin 4) (x : Site n) :
     w ^ 3 * ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖ ≤
       512 * N * (2 * ε ^ 2 + ε ^ 3) := by
-  have hw₀ : 0 < w := (norm_pos_iff.2 ha).trans_le hw
-  have hε₀ : 0 ≤ ε := (mul_nonneg hw₀.le (norm_nonneg _)).trans (h₀ μ x)
-  have hm₀ : ∀ μ x, ‖A μ x‖ ≤ ε / w := fun μ x ↦ by
-    rw [le_div_iff₀ hw₀, mul_comm]; exact h₀ μ x
-  have hm₁ : ∀ ν μ x, ‖Dfw a oneC ν (A μ) x‖ ≤ ε / w ^ 2 := fun ν μ x ↦ by
-    rw [le_div_iff₀ (by positivity), mul_comm]; exact h₁ ν μ x
-  have hsmall : ‖a‖ * (ε / w) ≤ 1 / (48 * Real.sqrt N) := by
-    refine le_trans ?_ hε
-    rw [mul_div_assoc']
-    exact div_le_of_le_mul₀ hw₀.le hε₀ (by rw [mul_comm ε]; exact mul_le_mul_of_nonneg_right hw hε₀)
-  have h := norm_current_expMul_oneC_sub_le_of_le a hG ha hA hm₀ hm₁ hsmall μ x
-  have hN : (0 : ℝ) ≤ 512 * N := by positivity
-  -- `(ε/w + |a| ε/w²) ε/w² + (ε/w)³ ≤ (2ε² + ε³)/w³`
-  have hb : (ε / w + ‖a‖ * (ε / w ^ 2)) * (ε / w ^ 2) + (ε / w) ^ 3 ≤
-      (2 * ε ^ 2 + ε ^ 3) / w ^ 3 := by
-    have e : (2 * ε ^ 2 + ε ^ 3) / w ^ 3 - ((ε / w + ‖a‖ * (ε / w ^ 2)) * (ε / w ^ 2) +
-        (ε / w) ^ 3) = (w - ‖a‖) * ε ^ 2 / w ^ 4 := by
-      field_simp
-      ring
-    have : 0 ≤ (w - ‖a‖) * ε ^ 2 / w ^ 4 := by
-      have := sub_nonneg.2 hw
-      positivity
-    linarith
-  calc w ^ 3 * ‖current a hG (expMul a A oneC) μ x - dStarD a oneC A μ x‖
-      ≤ w ^ 3 * (512 * N * ((ε / w + ‖a‖ * (ε / w ^ 2)) * (ε / w ^ 2) + (ε / w) ^ 3)) :=
-        mul_le_mul_of_nonneg_left h (by positivity)
-    _ ≤ w ^ 3 * (512 * N * ((2 * ε ^ 2 + ε ^ 3) / w ^ 3)) := by gcongr
-    _ = 512 * N * (2 * ε ^ 2 + ε ^ 3) := by field_simp
+  have h := pow_mul_norm_currentRemainder_one_le_of_mul_le_on a hG ha hA (D := Finset.univ) hw
+    (fun b _ ↦ h₀ b.1 b.2) (fun y ν μ _ ↦ (oneC_eq_one (N := N) (n := n)) ▸ h₁ ν μ y) hε
+    (mem_innerBondsIn_univ (μ, x))
+  rw [current_expMul_oneC_sub_dStarD, oneC_eq_one]
+  exact h
 
 /-! ### `D^*D` at `1` and the pairing of the curvatures -/
 

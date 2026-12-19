@@ -130,25 +130,18 @@ theorem MoveBound.of_backgroundFieldNorm_le_torus {p : ℕ} (hp : p ≤ S.k)
     (he := he) (R := R) hp (x.cast hd)
   have hap := S.spacing_pos p
   refine ⟨fun μ x ↦ ?_, fun μ ν x ↦ ?_, fun μ x ↦ ?_⟩
-  · have h1 := WalkLocal.vectorBlockSpacing_mul_norm_le_landauFieldNorm (U.cast hd)
-      (Form1.cast hd H) μ (x.cast hd)
+  · have h1 := RetainedVariational.mul_norm_le_backgroundFieldNorm (V := U.cast hd)
+      (A := Form1.cast hd H) (hsp x) μ
     rw [Form1.cast_apply_cast] at h1
-    exact (mul_le_mul_of_nonneg_right (hsp x) (norm_nonneg _)).trans (h1.trans
-      ((RetainedVariational.landauFieldNorm_le_backgroundFieldNorm _ _).trans h))
-  · have h1 := WalkLocal.vectorBlockSpacing_sq_mul_norm_Dfw_le_landauFieldNorm (U.cast hd)
-      (Form1.cast hd H) μ ν (x.cast hd)
+    exact h1.trans h
+  · have h1 := RetainedVariational.sq_mul_norm_Dfw_le_backgroundFieldNorm (V := U.cast hd)
+      (A := Form1.cast hd H) hap.le (hsp x) μ ν
     rw [ha, Dfw_cast] at h1
-    exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hap.le (hsp x) 2) (norm_nonneg _)).trans
-      (h1.trans ((RetainedVariational.landauFieldNorm_le_backgroundFieldNorm _ _).trans h))
-  · have h1 := WalkLocal.vectorBlockSpacing_pow_mul_norm_le_landauValueNorm (S := D.toSeqDom) 3
-      (Ds2 (PairConcrete.aC D.toSeqDom) (U.cast hd)
-        (D1 (PairConcrete.aC D.toSeqDom) (U.cast hd) (Form1.cast hd H))) μ (x.cast hd)
+    exact h1.trans h
+  · have h1 := RetainedVariational.pow_three_mul_norm_Ds2_D1_le_backgroundFieldNorm
+      (V := U.cast hd) (A := Form1.cast hd H) hap.le (hsp x) μ
     rw [ha, Ds2_D1_cast] at h1
-    have h2 := RetainedVariational.landauValueNorm_Ds2_D1_le_backgroundFieldNorm (S := D.toSeqDom)
-      (U.cast hd) (Form1.cast hd H)
-    rw [ha] at h2
-    exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hap.le (hsp x) 3) (norm_nonneg _)).trans
-      (h1.trans ((by exact_mod_cast h2 : _ ≤ _).trans h))
+    exact h1.trans h
 
 end Norm
 

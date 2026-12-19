@@ -147,6 +147,14 @@ theorem layerFactorPlus_le_layerFactor (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (
   unfold layerFactorPlus
   nlinarith [mul_le_mul_of_nonneg_left hc (sub_nonneg.2 hθ₁)]
 
+/-- **`(1 - β)/2 ≤ c⁺_{j,i}`** for `β ∈ [0, 1]` and `θ ∈ [1/2, 1]`: `c⁺_{j,i} ≥ θ c_{j,i}` and
+`c_{j,i} ≥ 1 - β`. -/
+theorem half_mul_one_sub_le_layerFactorPlus (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hθ₀ : 1 / 2 ≤ θ)
+    (hθ₁ : θ ≤ 1) (j i : ℕ) : (1 - β) / 2 ≤ layerFactorPlus β θ j i := by
+  have hc := one_sub_le_layerFactor hβ₀ j i
+  have h := mul_layerFactor_le_layerFactorPlus hβ₀ hβ₁ (by linarith) hθ₁ j i
+  nlinarith
+
 /-- `c⁺_{j,i} ≥ 0` for `β ∈ [0, 1]` and `θ ∈ [0, 1]`. -/
 theorem layerFactorPlus_nonneg (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1)
     (j i : ℕ) : 0 ≤ layerFactorPlus β θ j i :=

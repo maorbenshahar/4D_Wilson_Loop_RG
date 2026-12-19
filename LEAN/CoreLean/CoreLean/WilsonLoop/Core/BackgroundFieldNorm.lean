@@ -26,6 +26,9 @@ weighted bounds `a(x)|A(x)|`, `a(x)²|∇A(x)|`, `a(x)³|D^*DA(x)|` and `a(x)³|
 * `CoreLean.RetainedVariational.landauFieldNorm_le_backgroundFieldNorm`,
   `landauValueNorm_Ds2_D1_le_backgroundFieldNorm`, `landauValueNorm_Lap_le_backgroundFieldNorm`:
   the three parts of the norm of the background field.
+* `CoreLean.RetainedVariational.mul_norm_le_backgroundFieldNorm`,
+  `sq_mul_norm_Dfw_le_backgroundFieldNorm`, `pow_three_mul_norm_Ds2_D1_le_backgroundFieldNorm`:
+  the bounds in the units `a` at a site whose block has a spacing of at least `a`.
 
 ## References
 
@@ -161,6 +164,38 @@ theorem landauValueNorm_Lap_le_backgroundFieldNorm (V : Config N (SequenceAverag
   linarith [landauFieldNorm_nonneg V (fun _ ↦ 1) (fun _ ↦ zero_le_one) A,
     landauValueNorm_nonneg (S := S) (fun _ ↦ 1) (fun _ ↦ zero_le_one) (-3)
       (Ds2 (aC S) V (D1 (aC S) V A))]
+
+/-! ### The bounds at a site whose block has a spacing of at least `a` -/
+
+variable {V : Config N (SequenceAverages.N0 S)} {A : Form1 N (SequenceAverages.N0 S)} {a : ℝ}
+  {x : Site (SequenceAverages.N0 S)}
+
+/-- **`a|A_μ(x)|` is at most the norm of the background field** at a site whose block has a
+spacing of at least `a` (Core `eq:background-bounds`, `def:norms`). -/
+theorem mul_norm_le_backgroundFieldNorm (hx : a ≤ WalkLocal.vectorBlockSpacing S x) (μ : Fin 4) :
+    a * ‖A μ x‖ ≤ backgroundFieldNorm V A :=
+  ((mul_le_mul_of_nonneg_right hx (norm_nonneg _)).trans
+    (WalkLocal.vectorBlockSpacing_mul_norm_le_landauFieldNorm V A μ x)).trans
+    (landauFieldNorm_le_backgroundFieldNorm V A)
+
+/-- **`a²|∇_{V,ν} A_μ(x)|` is at most the norm of the background field** at a site whose block
+has a spacing of at least `a ≥ 0`. -/
+theorem sq_mul_norm_Dfw_le_backgroundFieldNorm (ha : 0 ≤ a)
+    (hx : a ≤ WalkLocal.vectorBlockSpacing S x) (ν μ : Fin 4) :
+    a ^ 2 * ‖Dfw (aC S) V ν (A μ) x‖ ≤ backgroundFieldNorm V A :=
+  ((mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha hx 2) (norm_nonneg _)).trans
+    (WalkLocal.vectorBlockSpacing_sq_mul_norm_Dfw_le_landauFieldNorm V A ν μ x)).trans
+    (landauFieldNorm_le_backgroundFieldNorm V A)
+
+/-- **`a³|(D^*_V D_V A)_μ(x)|` is at most the norm of the background field** at a site whose block
+has a spacing of at least `a ≥ 0`. -/
+theorem pow_three_mul_norm_Ds2_D1_le_backgroundFieldNorm (ha : 0 ≤ a)
+    (hx : a ≤ WalkLocal.vectorBlockSpacing S x) (μ : Fin 4) :
+    a ^ 3 * ‖Ds2 (aC S) V (D1 (aC S) V A) μ x‖ ≤ backgroundFieldNorm V A := by
+  have h := WalkLocal.vectorBlockSpacing_pow_mul_norm_le_landauValueNorm (S := S) 3
+    (Ds2 (aC S) V (D1 (aC S) V A)) μ x
+  exact ((mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha hx 3) (norm_nonneg _)).trans h).trans
+    (by exact_mod_cast landauValueNorm_Ds2_D1_le_backgroundFieldNorm V A)
 
 end RetainedVariational
 
