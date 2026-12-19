@@ -26,7 +26,7 @@ do near `0`.
 ## Main definitions
 
 * `CoreLean.RetainedSmallField.AdRowsCLE c`: `Ad_c` on the rows, a continuous linear equivalence
-  with inverse `Ad_{c⁻¹}` (upstream's `AdRowsCL`).
+  with inverse `Ad_{c⁻¹}` (`RelativeAverage.adEquiv` at every value).
 
 ## Main statements
 
@@ -37,8 +37,8 @@ do near `0`.
   the relative average of `Ad_c A` is `Ad_c` of that of `A`.
 * `CoreLean.RetainedVariational.eventually_landauCriticalField_AdF1`: near `(0, 0)`, `Ad_c A` is a
   Landau critical field of the data `e^{i Ad_c Y}` if `A` is one of the data `e^{iY}`.
-* `CoreLean.RetainedVariational.IsTrivialLandauFamily.AdF1`: `Y ↦ Ad_c φ(Ad_{c⁻¹} Y)` is a trivial
-  Landau family if `φ` is one (`IsLandauFamily.map_of_eventually`).
+* `CoreLean.RetainedVariational.IsTrivialLandauFamily.map_AdF1`: `Y ↦ Ad_c φ(Ad_{c⁻¹} Y)` is a
+  trivial Landau family if `φ` is one (`IsLandauFamily.map_of_eventually`).
 * `CoreLean.RetainedVariational.exists_trivialLandauField_AdF1`: **the chosen family commutes with
   the constant gauge transformations** near `0` on the real rows, and so does its configuration.
 
@@ -76,22 +76,21 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace RetainedSmallField
 
-/-- **`Ad_c` on the functions of a finite set, as a continuous linear equivalence**: upstream's
-`AdRowsCL c`, with the inverse `AdRowsCL c⁻¹`. -/
+/-- **`Ad_c` on the functions of a finite set, as a continuous linear equivalence**: `Ad_c` at
+every value (`RelativeAverage.adEquiv`), with the inverse `Ad_{c⁻¹}`; as a linear map it is
+upstream's `AdRowsCL c`. -/
 def AdRowsCLE {ι : Type*} [Fintype ι] (c : GLN) : (ι → Mat) ≃L[ℂ] (ι → Mat) :=
-  ContinuousLinearEquiv.equivOfInverse (AdRowsCL c) (AdRowsCL c⁻¹)
-    (fun y ↦ by simp only [AdRowsCL_apply, Ad_inv_Ad])
-    (fun y ↦ by simp only [AdRowsCL_apply, ← Ad_mul, mul_inv_cancel, Ad_one])
+  ContinuousLinearEquiv.piCongrRight fun _ ↦ RelativeAverage.adEquiv c
 
 @[simp]
 theorem AdRowsCLE_apply {ι : Type*} [Fintype ι] (c : GLN) (y : ι → Mat) :
     AdRowsCLE c y = fun d ↦ Ad c (y d) :=
-  AdRowsCL_apply c y
+  rfl
 
 @[simp]
 theorem AdRowsCLE_symm_apply {ι : Type*} [Fintype ι] (c : GLN) (y : ι → Mat) :
     (AdRowsCLE c).symm y = fun d ↦ Ad c⁻¹ (y d) :=
-  AdRowsCL_apply c⁻¹ y
+  rfl
 
 end RetainedSmallField
 
@@ -209,7 +208,7 @@ theorem forall_AdRowsCLE_mem_lie_iff (hc : c ∈ G.carrier) (Y : LBond S → Mat
 proof of `prop:cube-gauge`(iii)): for `c ∈ G` and a trivial Landau family `φ`, the family
 `Y ↦ Ad_c φ(Ad_{c⁻¹} Y)` is one (`eventually_landauCriticalField_AdF1`,
 `IsLandauFamily.map_of_eventually`). -/
-theorem IsTrivialLandauFamily.AdF1 (hGc : IsClosed G.mats)
+theorem IsTrivialLandauFamily.map_AdF1 (hGc : IsClosed G.mats)
     (hComplex : G.carrier ≤ G.complexified) (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     (hc : c ∈ G.carrier) {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)}
     (hφ : IsTrivialLandauFamily S hG φ) :
@@ -225,7 +224,10 @@ Supplement `S-prop:current-total`, "The lift"): for a closed connected group and
 a block size `M_c` such that on every sequence with `L`, block size `M ≥ M_c` and `R ≥ 27`, for
 every `c ∈ G`, the chosen family satisfies `𝓗(𝔟_{Ad_c Y}) = Ad_c 𝓗(𝔟_Y)` and
 `U(Ad_c Y) = U(Y)^c` for the real rows `Y` near `0`: `Ad_c` preserves the trivial Landau families
-(`IsTrivialLandauFamily.AdF1`, `exists_trivialLandauField_map`). -/
+(`IsTrivialLandauFamily.map_AdF1`, `exists_trivialLandauField_map`).  The neighbourhood of `0`
+depends on `c` (`∀ c, ∀ᶠ Y`).  The source goes on to `c ∈ G^c` and to the complex rows of the
+polydisc, by the holomorphy of both sides (upstream's `cov_complexified`, Core
+`lem:real-points`); that extension is not formalised here. -/
 theorem exists_trivialLandauField_AdF1 (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (L : ℕ) :
     ∃ Mc : ℕ, ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → 27 ≤ S.R → ∀ c ∈ G.carrier,
@@ -249,7 +251,7 @@ theorem exists_trivialLandauField_AdF1 (hG : G.LieInput) (hGc : IsClosed G.mats)
     omega
   filter_upwards [hmap S S hL (le_of_max_le_left hMc) hR hL (le_of_max_le_left hMc) hR
     (AdRowsCLE c) (forall_AdRowsCLE_mem_lie_iff hc) (AdFormsCL c)
-    fun _ hφ ↦ hφ.AdF1 hGc hComplex (WalkLocal.nn_ge_of S S.three_le_L hm) hc] with Y hY hYl
+    fun _ hφ ↦ hφ.map_AdF1 hGc hComplex (WalkLocal.nn_ge_of S S.three_le_L hm) hc] with Y hY hYl
   have hφ := hY hYl
   rw [AdRowsCLE_apply, AdFormsCL_apply] at hφ
   refine ⟨hφ, ?_⟩

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.GaugeWard
 import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
+import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
 
 /-!
 # The terms of the current at the levels along the gauge transformations of the level

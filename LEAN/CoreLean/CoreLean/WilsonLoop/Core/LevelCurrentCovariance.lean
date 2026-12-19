@@ -2,8 +2,6 @@ import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
 import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
-import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
 import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
 
 /-!
@@ -49,7 +47,7 @@ fine lattice is the translation by `towerCentreHom 0 a` of the configuration rea
   `log Z^{(j)}` to the blocks are invariant under the lifts of the translations
   (`blochLogNormalisation_torusUnitData_liftTranslation`).
 
-The inputs at the configuration in the Landau gauge near `0` are
+At the configuration in the Landau gauge near `0` their users combine these with
 `eventually_levelLandauConfig_adField` (it is covariant under the constant gauge transformations,
 `Core/LevelLandauConfigAd.lean`) and `eventually_stepTransportsGood_levelLandauConfig` (the steps
 of the levels read means, `Core/LevelLandauConfigMeans.lean`).

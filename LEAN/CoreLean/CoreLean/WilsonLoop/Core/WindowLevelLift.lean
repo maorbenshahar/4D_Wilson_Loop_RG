@@ -6,8 +6,10 @@ import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.LevelBlochCurrentAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochDilation
 import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
-import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
+import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
 import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
+import CoreLean.WilsonLoop.Core.LevelLandauConfigMeans
+import CoreLean.WilsonLoop.Core.LevelLandauGaugeCovariance
 import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict

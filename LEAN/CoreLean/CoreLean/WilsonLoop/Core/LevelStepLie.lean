@@ -203,10 +203,8 @@ theorem eventually_tendsto_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
   have hM : ∀ σ w, ContinuousAt (fun Y ↦ ((Mpow (P.chainScales n m).blockRadius
       (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU (W Y) i σ w :
         GLN) : Mat)) 0 := fun σ w ↦
-    (analyticAt_Mpow_inBall_apply P.isLogRadius.lt_one.le hW i hi (fun i' hi' μ' y ↦ by
-      rw [hW1, Mpow_inBall_one (show i' ≤ (P.chainScales n m).k from (show i' ≤ n + 1 by omega)),
-        Config.cast_one]
-      exact Config.avgLoopsLtAt_one P.isLogRadius.pos) σ w).continuousAt
+    (analyticAt_Mpow_inBall_apply_of_eq_one P.isLogRadius.pos P.isLogRadius.lt_one.le hW hW1 hi σ
+      w).continuousAt
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (n + 1)) (𝓝 0) (𝓝 0) :=
     (D.layerRows G.lieInput_of_compactSpace (n + 1)).continuous.tendsto' 0 0 (map_zero _)
   refine tendsto_pi_nhds.2 fun σ ↦ tendsto_pi_nhds.2 fun w ↦ ?_
