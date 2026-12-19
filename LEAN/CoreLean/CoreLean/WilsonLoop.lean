@@ -966,6 +966,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.InvariantSubspace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
@@ -1250,6 +1251,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
