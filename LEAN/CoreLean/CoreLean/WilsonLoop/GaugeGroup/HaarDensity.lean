@@ -66,10 +66,12 @@ exponential charts of compact groups (`RetainedUnit.lem_haar_density`,
 * **Values in a Banach space.** The Core states the identity for continuous `f`; it holds for
   every `f` which vanishes off the image of the ball, the two sides being Bochner integrals, since
   it is an identity of measures (`chartHaar_eq_withDensity`).
-* **Not yet stated.** The invariance `σ(Ad_u X) = σ(X)` and the holomorphy of `σ` near `0` of
-  `lem:haar-density` are proved upstream (`RetainedUnit.haarDensity_Ad`,
-  `RetainedUnit.haarDensity_holomorphic`); their transport needs the adjoint action on
-  `LieSpace hG` and the complexification of `𝔤`.
+* **Analyticity.** `σ` is real analytic on the ball (`analyticAt_haarDensity`,
+  `GaugeGroup/HaarDensityAnalytic.lean`).  Not yet stated: the invariance `σ(Ad_u X) = σ(X)`,
+  proved upstream (`RetainedUnit.haarDensity_Ad`), whose transport needs the adjoint action on
+  `LieSpace hG`, and the explicit holomorphic extension of `σ` to `𝔤^c` near `0` of
+  `lem:haar-density` (upstream's `RetainedUnit.haarDensity_holomorphic`), which needs the
+  complexification of `𝔤`.
 
 ## References
 

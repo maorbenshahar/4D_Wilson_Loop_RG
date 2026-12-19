@@ -45,6 +45,28 @@ open Filter Function Set
 
 open scoped Topology NNReal ContDiff
 
+section Derivative
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {P : Type*} [NormedAddCommGroup P]
+  [NormedSpace 𝕜 P] {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜 Z] {Φ : P × Z → Z}
+  {p₀ : P} {z₀ : Z}
+
+/-- The partial derivative in `z` of `(p, z) ↦ z - Φ (p, z)` at `(p₀, z₀)` is
+`1 - ∂_z Φ (p₀, z₀)`: if the latter is invertible, the implicit function theorem applies to the
+equation `z = Φ (p, z)`. -/
+theorem DifferentiableAt.isInvertible_fderiv_snd_sub_comp_inr
+    (hΦ : DifferentiableAt 𝕜 Φ (p₀, z₀))
+    (hinv : (ContinuousLinearMap.id 𝕜 Z - fderiv 𝕜 (fun z ↦ Φ (p₀, z)) z₀).IsInvertible) :
+    ((fderiv 𝕜 (fun v : P × Z ↦ v.2 - Φ v) (p₀, z₀)).comp
+      (ContinuousLinearMap.inr 𝕜 P Z)).IsInvertible := by
+  have hd : fderiv 𝕜 (fun v : P × Z ↦ v.2 - Φ v) (p₀, z₀) =
+      ContinuousLinearMap.snd 𝕜 P Z - fderiv 𝕜 Φ (p₀, z₀) :=
+    (hasFDerivAt_snd.sub hΦ.hasFDerivAt).fderiv
+  rwa [hd, ContinuousLinearMap.sub_comp, ContinuousLinearMap.snd_comp_inr,
+    ← hΦ.fderiv_comp_prodMk_right]
+
+end Derivative
+
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 section ImplicitFunction
@@ -86,28 +108,6 @@ theorem AnalyticAt.exists_analyticAt_eventually_apply_eq {f : E₁ × E₂ → F
     cdf.implicitFunction_apply_self hpn hinv, cdf.eventually_apply_implicitFunction hpn hinv⟩
 
 end ImplicitFunction
-
-section Derivative
-
-variable {𝕜' : Type*} [NontriviallyNormedField 𝕜'] {P : Type*} [NormedAddCommGroup P]
-  [NormedSpace 𝕜' P] {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜' Z] {Φ : P × Z → Z}
-  {p₀ : P} {z₀ : Z}
-
-/-- The partial derivative in `z` of `(p, z) ↦ z - Φ (p, z)` at `(p₀, z₀)` is
-`1 - ∂_z Φ (p₀, z₀)`: if the latter is invertible, the implicit function theorem applies to the
-equation `z = Φ (p, z)`. -/
-theorem DifferentiableAt.isInvertible_fderiv_snd_sub_comp_inr
-    (hΦ : DifferentiableAt 𝕜' Φ (p₀, z₀))
-    (hinv : (ContinuousLinearMap.id 𝕜' Z - fderiv 𝕜' (fun z ↦ Φ (p₀, z)) z₀).IsInvertible) :
-    ((fderiv 𝕜' (fun v : P × Z ↦ v.2 - Φ v) (p₀, z₀)).comp
-      (ContinuousLinearMap.inr 𝕜' P Z)).IsInvertible := by
-  have hd : fderiv 𝕜' (fun v : P × Z ↦ v.2 - Φ v) (p₀, z₀) =
-      ContinuousLinearMap.snd 𝕜' P Z - fderiv 𝕜' Φ (p₀, z₀) :=
-    (hasFDerivAt_snd.sub hΦ.hasFDerivAt).fderiv
-  rwa [hd, ContinuousLinearMap.sub_comp, ContinuousLinearMap.snd_comp_inr,
-    ← hΦ.fderiv_comp_prodMk_right]
-
-end Derivative
 
 section FixedPoint
 

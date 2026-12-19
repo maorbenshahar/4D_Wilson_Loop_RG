@@ -22,7 +22,6 @@ analyticity of the moves along analytic families and the chart.
   where those of `U(p)` and the form `B(p)` are.
 * `CoreLean.Config.AnalyticFamilyAt.moveC`: a real analytic move of a real analytic family is a
   real analytic family.
-* `CoreLean.Config.gauge_one`: the trivial gauge transformation acts trivially.
 * `CoreLean.Config.continuousAt_logChart_apply`: a value of the chart is continuous at every
   configuration whose quotient by `V₀` at that bond lies within `1` of `1`;
   `CoreLean.Config.continuousAt_logChart`: the chart is continuous at its centre.
@@ -78,12 +77,6 @@ theorem Config.AnalyticFamilyAt.moveC [NeZero n] {E : Type*} [NormedAddCommGroup
 /-! ### The logarithmic chart -/
 
 namespace Config
-
-/-- The trivial gauge transformation acts trivially on the configurations. -/
-@[simp]
-theorem gauge_one (U : Config N n) : U.gauge 1 = U := by
-  funext μ x
-  simp [gauge]
 
 /-- **The logarithmic chart of the configurations at `V₀`**: the exponents
 `B(V) = (1/i) Log(V V₀⁻¹)` of the configurations `V` relative to `V₀`. -/

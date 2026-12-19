@@ -121,6 +121,7 @@ import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.CarriedStep
 import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
+import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
@@ -1389,6 +1390,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieScalar
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.LinkIntegrals
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic

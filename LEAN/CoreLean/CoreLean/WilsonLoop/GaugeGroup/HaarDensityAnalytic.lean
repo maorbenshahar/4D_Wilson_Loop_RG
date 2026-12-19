@@ -1,7 +1,7 @@
 import CoreLean.RetainedHaarHolo
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic
 
 /-!
 # The density of the Haar measure is real analytic on the ball of the chart
@@ -16,8 +16,8 @@ The density `σ` of the Haar measure in exponential coordinates (Core,
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.analyticAt_haarDensity`: `σ` is real analytic at every point of the ball
-  `‖X‖ < log 2`.
+* `CoreLean.WilsonLoop.analyticAt_haarDensity`, `CoreLean.WilsonLoop.analyticOnNhd_haarDensity`:
+  `σ` is real analytic at every point of the ball `‖X‖ < log 2`.
 
 ## References
 
@@ -40,14 +40,9 @@ theorem analyticAt_haarDensity {X : LieSpace hG} (hX : X ∈ chartBall hG) :
     AnalyticAt ℝ (haarDensity hG) X := by
   set d : LieSpace hG → ℝ := fun Y ↦ LinearMap.det (LieSpace.compress hG
     ((RetainedUnit.phiAd (LieSpace.val Y)).toLinearMap.restrictScalars ℝ))
-  have hdet : AnalyticAt ℝ d X := by
-    refine AnalyticAt.linearMap_det fun v ↦ ?_
-    have hφ : AnalyticAt ℝ (fun Y : LieSpace hG ↦ RetainedUnit.phiAd (LieSpace.val Y)) X :=
-      ((RetainedUnit.analyticAt_phiAd (LieSpace.val X)).restrictScalars (𝕜 := ℝ)).comp_of_eq
-        ((LieSpace.valL (hG := hG)).analyticAt X) rfl
-    have happ := (((ContinuousLinearMap.apply ℂ (Matrix (Fin N) (Fin N) ℂ)
-      (LieSpace.val v)).restrictScalars ℝ).analyticAt _).comp hφ
-    exact ((LieSpace.projL hG).analyticAt _).comp happ
+  have hdet : AnalyticAt ℝ d X := AnalyticAt.linearMap_det_compress
+    (((RetainedUnit.analyticAt_phiAd (LieSpace.val X)).restrictScalars (𝕜 := ℝ)).comp_of_eq
+      ((LieSpace.valL (hG := hG)).analyticAt X) rfl)
   have hσ := haarDensity_pos (hG := hG) hX
   rw [haarDensity_eq_mul_abs_det hG hX] at hσ
   have hσ' : 0 < haarDensityZero hG * |d X| := hσ
@@ -57,5 +52,10 @@ theorem analyticAt_haarDensity {X : LieSpace hG} (hX : X ∈ chartBall hG) :
   refine ((analyticAt_const (v := haarDensityZero hG)).fun_mul (hdet.abs hd0)).congr ?_
   filter_upwards [(isOpen_chartBall hG).mem_nhds hX] with Y hY
   exact (haarDensity_eq_mul_abs_det hG hY).symm
+
+/-- **`σ` is real analytic on the ball `‖X‖ < log 2`** (Core, `lem:haar-density`;
+`analyticAt_haarDensity`). -/
+theorem analyticOnNhd_haarDensity : AnalyticOnNhd ℝ (haarDensity hG) (chartBall hG) :=
+  fun _ hX ↦ analyticAt_haarDensity hX
 
 end CoreLean.WilsonLoop

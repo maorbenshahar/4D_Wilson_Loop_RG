@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
@@ -266,12 +267,9 @@ theorem analyticAt_levelNormalisation_levelMinimiser [ConnectedSpace G.carrier] 
   -- the factor of the central bonds
   have hc : AnalyticAt ℝ (fun B ↦ centralFactor G.lieInput_of_compactSpace P.r
       (P.chainScales n m).L (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config
-      (P.levelSets n m j hj).coarse) 0 := by
-    refine Finset.analyticAt_fun_prod _ fun c hc ↦ ?_
-    have hne := hR₀.1.det_unitQcLie_ne_zero G.lieInput_of_compactSpace hc
-    exact ((AnalyticAt.linearMap_det (hq n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj) c
-      hc)).abs
-      hne).inv (abs_ne_zero.2 hne)
+      (P.levelSets n m j hj).coarse) 0 :=
+    AnalyticAt.centralFactor (hq n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
+      fun _ hc ↦ hR₀.1.det_unitQcLie_ne_zero G.lieInput_of_compactSpace hc
   -- the Gaussian integral
   have hI := analyticAt_integral_exp_neg_div_two
     (hΓ n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))

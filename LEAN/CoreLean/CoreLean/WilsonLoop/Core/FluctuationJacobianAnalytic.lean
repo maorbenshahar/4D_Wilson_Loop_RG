@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.LieFormAnalytic
 import CoreLean.WilsonLoop.Core.TorusMovedField
@@ -66,30 +67,24 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
   {r : ℝ} {L : ℕ} [NeZero (L * m)] {S : CoordinateSets L m}
 
 omit [CompactSpace G.carrier] in
-/-- **The factor of the central bonds is real analytic along real analytic families** (Core,
-`eq:step-constant`, `lem:unit-average-bond`(i)): along a real analytic family `W` of
-configurations, at whose value at `p₀` the loops of the bonds `c ∈ s` lie strictly inside the ball
-of radius `r ≤ 1` and the real maps `L q_c` of `𝔤` (`unitQcLie`) are invertible,
-`p ↦ z(W(p)) = ∏_{c ∈ s} |det(L q_c)|⁻¹` (`centralFactor`) is real analytic at `p₀`, for odd `L`:
-the maps `L q_c` are holomorphic in the matrix coordinates of the configuration
-(`analyticAt_smul_unitQc_comp`), `unitQcLie` is their compression to `𝔤`, and `t ↦ |t|⁻¹` is
-analytic away from `0`. -/
+/-- **The factor of the central bonds is real analytic along real analytic families** (derived; not
+stated in the Core; from Core `eq:step-constant`, `lem:unit-average-bond`(i)): along a real
+analytic family `W` of configurations, at whose value at `p₀` the loops of the bonds `c ∈ s` lie
+strictly inside the ball of radius `r ≤ 1` and the real maps `L q_c` of `𝔤` (`unitQcLie`) are
+invertible, `p ↦ z(W(p)) = ∏_{c ∈ s} |det(L q_c)|⁻¹` (`centralFactor`) is real analytic at `p₀`,
+for odd `L`: the maps `L q_c` are holomorphic in the matrix coordinates of the configuration
+(`analyticAt_smul_unitQc_comp`), and `unitQcLie` is their compression to `𝔤`
+(`AnalyticAt.centralFactor`). -/
 theorem analyticAt_centralFactor_comp (hL : Odd L) (hr : r ≤ 1) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {W : E → Config N (L * m)} {p₀ : E}
     (hW : Config.AnalyticFamilyAt W p₀) {s : Finset (Fin 4 × Site m)}
     (hloops : ∀ c ∈ s, (W p₀).AvgLoopsLtAt r L c.1 c.2)
     (hdet : ∀ c ∈ s, LinearMap.det (unitQcLie hG r L (W p₀) c) ≠ 0) :
-    AnalyticAt ℝ (fun p ↦ centralFactor hG r L (W p) s) p₀ := by
-  refine Finset.analyticAt_fun_prod _ fun c hc ↦ ?_
-  have hq : AnalyticAt ℝ (fun p ↦ (L : ℂ) • unitQc r L (W p) c) p₀ :=
-    Config.analyticAt_comp_of_analyticAt_ofForm (F := fun V ↦ (L : ℂ) • unitQc r L V c)
+    AnalyticAt ℝ (fun p ↦ centralFactor hG r L (W p) s) p₀ :=
+  AnalyticAt.centralFactor (fun c hc ↦ LieSpace.analyticAt_compress_apply
+    (Config.analyticAt_comp_of_analyticAt_ofForm (F := fun V ↦ (L : ℂ) • unitQc r L V c)
       (analyticAt_smul_unitQc_comp hL hr (Config.analyticAt_ofForm_apply_toForm _)
-        (by rw [Config.ofForm_toForm]; exact hloops c hc)) hW
-  have hd : AnalyticAt ℝ (fun p ↦ LinearMap.det (unitQcLie hG r L (W p) c)) p₀ :=
-    AnalyticAt.linearMap_det fun v ↦ ((LieSpace.projL hG).analyticAt _).comp
-      ((((ContinuousLinearMap.apply ℂ (Matrix (Fin N) (Fin N) ℂ)
-        (LieSpace.val v)).restrictScalars ℝ).analyticAt _).comp hq)
-  exact (hd.abs (hdet c hc)).inv (abs_ne_zero.2 (hdet c hc))
+        (by rw [Config.ofForm_toForm]; exact hloops c hc)) hW)) hdet
 
 omit [CompactSpace G.carrier] in
 /-- **The coordinates `B'_W(B̃)` of the fluctuation are jointly real analytic** (derived; not
