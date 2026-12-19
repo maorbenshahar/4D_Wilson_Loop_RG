@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
+import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 
 /-!
 # The map of the central bonds and the form `Γ` of a step are vertex families
@@ -30,7 +32,7 @@ their vertices have symbols (`eventually_exists_hasVertexSymbolsAlong_levelCentr
   (`IsTorusSymbolAlong.const`, `blochFibre_smul`, `blochFibre_id`), invertible at every momentum;
 * the form `Γ(1)` is coercive (Supplement `S-lem:coercive-step`,
   `exists_mul_sq_le_inner_levelGammaOperator_zero`), so its symbol is invertible off `p' ≡ 0`
-  (the sorried leaf `eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`).
+  (`eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`).
 
 So the one-loop integrand of the normalisation (`levelNormalisationFibreIntegrand`) has a symbol
 along the chain, by the trace formula
@@ -53,8 +55,9 @@ along the chain, by the trace formula
 
 ## The gap (sorried)
 
-* `eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`: the fibres of `Γ(1)` have a
-  symbol, invertible off `p' ≡ 0`.
+* `eventually_exists_isTorusSymbolAlong_blochFibre_levelGammaOperator_zero`: the fibres of `Γ(1)`
+  have a symbol; it is invertible off `p' ≡ 0` by the coercivity of `Γ(1)`
+  (`eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`).
 
 ## References
 
@@ -102,25 +105,50 @@ theorem range_val_stepTorus_mem_atTop (n : ℕ) :
   rw [Subtype.range_coe_subtype]
   exact Scales.eventually_admitsStep_torusChain
 
-/-! ### The gap -/
+/-! ### The symbol of `Γ(1)` -/
 
-/-- **The form `Γ(1)` of a step has a symbol along the chain, invertible off `p' ≡ 0`** (Supplement
+/-- **The fibres of the form `Γ(1)` of a step have a symbol along the chain** (Supplement
 `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local operators the fibre of
-each operator at `U = 1` is its infinite-volume symbol"; `S-lem:coercive-step`): in the regime, for
-every step `n + 1` and level `j ≤ n`, the fibres on the cells of `T^{(n+1)}` (`levelStarChart`) of
-the complex extension of `Γ` at `B = 0`, where `U(0) = 1`, at the plane waves of the labels
-`q' ∉ ℤq`, are on the tori of the chain of large side a function `g₀(p')` of the momentum alone,
-periodic and continuous off `p' ≡ 0`, and `g₀(p')` is invertible there.
+each operator at `U = 1` is its infinite-volume symbol"): in the regime, for every step `n + 1` and
+level `j ≤ n`, the fibres on the cells of `T^{(n+1)}` (`levelStarChart`) of the complex extension
+of `Γ` at `B = 0`, where `U(0) = 1`, at the plane waves of the labels `q' ∉ ℤq`, are on the tori of
+the chain of large side a function `g₀(p')` of the momentum alone, periodic and continuous off
+`p' ≡ 0`.
 
-The planned proof: `Γ(1) = C(1)^* Δ^{(j)}(1) C(1)` is a local operator commuting with the
-translations of `T^{(j+1)}`, whose fibres are trigonometric polynomials of the momentum once the
-torus is larger than its range (the symbols of `Δ^{(j)}(1)`, as `levelFeynmanSymbol` for the
-Feynman operator); and `Γ(1)` is coercive uniformly in the torus,
-`γ₀ ‖v‖² ≤ ⟪v, Γ(1) v⟫` (`exists_mul_sq_le_inner_levelGammaOperator_zero`), so its fibres are
-coercive (`⟨blochWave v, Γ blochWave v⟩ = |T^{(n+1)}| ⟨v, g₀ v⟩`), and by the density of the
-momenta of the labels and the continuity of `g₀` so is `g₀(p')` at every `p' ≢ 0`.
+The planned proof: `Γ(1) = C(1)^* Δ^{(j)}(1) C(1)` is formed from local operators commuting with
+the translations of `T^{(j+1)}` and from inverses of operators of the old sequence at `U = 1`, whose
+symbols are those of the free theory (as `levelFeynmanSymbol` for the Feynman operator); the
+symbols of composites and inverses are the composites and inverses of the symbols.
 
 **Sorried.** -/
+theorem eventually_exists_isTorusSymbolAlong_blochFibre_levelGammaOperator_zero
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
+      ∃ g₀ : EuclideanSpace ℝ (Fin 4) →
+          Module.End ℂ ({d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+            ¬IsCentralCellBond L _ d} → 𝔤ᶜ),
+        IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
+          (fun m q' _ ↦ blochFibre (P.levelStarChart n m j j.is_le)
+            (P.levelStarChart n m j j.is_le) (planeWave q')
+            ((cellForm (P.levelSets n m j j.is_le).starBonds).extend
+              (P.levelGammaOperator n m j 0 : _ →ₗ[ℝ] _)))
+          (fun p' _ ↦ g₀ p') := by
+  sorry
+
+/-- **The form `Γ(1)` of a step has a symbol along the chain, invertible off `p' ≡ 0`** (Supplement
+`S-sec:symbols`, "Symbols"; `S-lem:coercive-step`): in the regime, for every step `n + 1` and level
+`j ≤ n`, the fibres on the cells of `T^{(n+1)}` (`levelStarChart`) of the complex extension of `Γ`
+at `B = 0` have a symbol `g₀(p')` along the chain
+(`eventually_exists_isTorusSymbolAlong_blochFibre_levelGammaOperator_zero`), and `g₀(p')` is
+invertible at every `p' ≢ 0`.
+
+`Γ(1)` is coercive uniformly in the torus, `γ₀ ‖v‖² ≤ ⟪v, Γ(1) v⟫`
+(`exists_mul_sq_le_inner_levelGammaOperator_zero`), and commutes with the translations
+(`eventually_isCovariantNear_levelGammaOperator`), so its fibres are coercive with the same
+constant (`Representation.mul_re_sesqExtend_le_re_sesqExtend_blochFibre_extend`); coercivity is a
+closed condition, so it passes to the symbol off its singular points
+(`IsTorusSymbolAlong.mapsTo_torusSymbolRegularSet`), and a coercive operator is invertible
+(`RealForm.isUnit_of_mul_re_sesqExtend_le`). -/
 theorem eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       ∃ g₀ : EuclideanSpace ℝ (Fin 4) →
@@ -133,9 +161,43 @@ theorem eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedS
               (P.levelGammaOperator n m j 0 : _ →ₗ[ℝ] _)))
           (fun p' _ ↦ g₀ p') ∧
         ∀ p, 0 < momentumDist p → IsUnit (g₀ p) := by
-  -- planned: the coercivity of `Γ(1)`, uniform in the torus, passed to the fibres
-  have _ := @ZeroCouplingSetting.exists_mul_sq_le_inner_levelGammaOperator_zero
-  sorry
+  obtain ⟨γ₀, hγ₀, hcoer⟩ := exists_mul_sq_le_inner_levelGammaOperator_zero (G := G) (L := L)
+  filter_upwards [eventually_exists_isTorusSymbolAlong_blochFibre_levelGammaOperator_zero, hcoer,
+    eventually_isCovariantNear_levelGammaOperator] with P hs hcoer hcov n j
+  obtain ⟨g₀, hg₀⟩ := hs n j
+  refine ⟨g₀, hg₀, fun p hp ↦ ?_⟩
+  -- the coercive operators of the cell, a closed set
+  classical
+  set e₀ := LieSpace.realForm G.lieInput_of_compactSpace
+  set b := (cellForm {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d}).sesqExtend
+    (innerₗ (PiLp 2 fun _ : {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} ↦ LieSpace G.lieInput_of_compactSpace))
+  set C : Set (Module.End ℂ ({d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} → 𝔤ᶜ)) :=
+    {A | ∀ w, γ₀ * (b w w).re ≤ (b (A w) w).re}
+  have hC : IsClosed C := by
+    simp only [C, Set.ofPred_forall]
+    refine isClosed_iInter fun w ↦ isClosed_le continuous_const ?_
+    exact Complex.continuous_re.comp (IsModuleTopology.continuous_of_linearMap
+      (b.flip w ∘ₗ LinearMap.applyₗ w))
+  -- the fibres at the labels are coercive on the tori which admit the step
+  have hmem := hg₀.mapsTo_torusSymbolRegularSet (P.tendsto_chainScales_cellNum n (n + 1)) hC <| by
+    filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
+      (h3 := P.three_le_L) (n := n) (e := P.e)] with m (hm : (P.chainScales n m).AdmitsStep _ _)
+      q _ q' _
+    have hS := ((P.levelSets n m j j.is_le).isComplexification_starRep
+      (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
+      G.lieInput_of_compactSpace).isIntertwiningMap_extend
+        (hcov n m hm j).isIntertwiningMap_apply_zero
+    exact mul_re_sesqExtend_le_re_sesqExtend_blochFibre_extend (P.levelStarChart n m j j.is_le) e₀
+      hS (hcoer n m hm j) _
+  -- the momentum `p` with the external momentum `(π, …, π)` is regular
+  have hπ : 0 < momentumDist (WithLp.toLp 2 fun _ : Fin 4 ↦ Real.pi) :=
+    momentumDist_toLp_pos_iff.2 fun h ↦ Real.Angle.pi_ne_zero (congrFun h 0)
+  have hpC : g₀ p ∈ C := hmem (x := (p, WithLp.toLp 2 fun _ ↦ Real.pi)) ⟨hπ, by simpa using hp⟩
+  exact (RealForm.piLp (fun _ : {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} ↦ e₀) 2).isUnit_of_mul_re_sesqExtend_le hγ₀ hpC
 
 /-! ### The vertex families -/
 

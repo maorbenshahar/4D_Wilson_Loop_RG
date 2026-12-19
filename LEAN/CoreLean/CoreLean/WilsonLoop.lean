@@ -1298,6 +1298,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchur
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
