@@ -100,14 +100,32 @@ theorem chainRegularAbove_anti {n m : ℕ} {α : ℝ} {i j : ℕ} (hij : i ≤ j
 
 /-! ### The analytic inputs at the regular data -/
 
+/-- **The loops of the averages of a regular configuration lie in the ball** (Core,
+`lem:average-domain`(ii), `prop:regular-averages`: the averages of a regular configuration are
+defined, its averages having small plaquettes at every level, whose loops lie near `1`, as
+`RelativeAverage.loopsIn_inBall_moveC` and `RetainedUnit.loopsIn_inBall_Mpow_moveC_of_plaqWith`
+show for configurations small on a cube): for every log radius `r` and scale factor `L` there is
+`α₀ > 0` such that on every torus with the scale factor `L`, at every level `p ≤ k`, the loops of
+the averages up to the level `p` of every field regular for the domains of the level `p` with a
+constant `0 ≤ α ≤ α₀` lie in the open ball of radius `r`. -/
+theorem exists_avgLoopsInBall_of_mem_regularFields [ConnectedSpace G.carrier] (hG : G.LieInput)
+    {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ α₀ > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      {p : ℕ} (hp : p ≤ S.k) {α : ℝ}, 0 ≤ α → α ≤ α₀ → ∀ U : GField G S.size,
+      SupportField.restrict Finset.univ U ∈
+        regularFields (DomainSeq.torus S e he R p hp) Finset.univ hG α →
+      U.AvgLoopsInBall S r p := by
+  sorry
+
 /-- **The averages are analytic along the analytic families through the regular configurations**
 (Core, `lem:average-domain`(ii), `prop:relative-average-order`(i): `M^j` is holomorphic on the
 configurations whose loops of the averages are small, and the regular configurations have small
 loops at all levels), in the regime: there is `α₀ > 0` such that on every torus of the chain which
 admits the step `n + 1`, for every regular configuration `U` of a level `p` with a constant
 `0 < α ≤ α₀`, every level `j ≤ p` and every family of fields `V` analytic at `p₀` with
-`V(p₀) = U`, the averages `M^j(V(q))` form an analytic family at `p₀`.  At `U = 1` it is
-`analyticAt_fieldAverage_apply`. -/
+`V(p₀) = U`, the averages `M^j(V(q))` form an analytic family at `p₀`
+(`exists_avgLoopsInBall_of_mem_regularFields`, `GField.AnalyticFamilyAt.fieldAverage`).  At `U = 1`
+it is `analyticAt_fieldAverage_apply`. -/
 theorem eventually_analyticFamilyAt_fieldAverage_chainRegularLevel [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -116,7 +134,13 @@ theorem eventually_analyticFamilyAt_fieldAverage_chainRegularLevel [ConnectedSpa
         {V : E → GField G (P.chainScales n m).size} {p₀ : E}, GField.AnalyticFamilyAt V p₀ →
         V p₀ = U → GField.AnalyticFamilyAt
           (fun q ↦ fieldAverage (P.chainScales n m) P.isLogRadius j (hj.trans hp) (V q)) p₀ := by
-  sorry
+  refine Eventually.of_forall fun P ↦ ?_
+  obtain ⟨α₀, hα₀, h⟩ :=
+    exists_avgLoopsInBall_of_mem_regularFields G.lieInput_of_compactSpace P.isLogRadius L
+  refine ⟨α₀, hα₀, fun α hα hαα₀ n m _ p hp U hU j hj E _ _ V p₀ hV hV₀ ↦ ?_⟩
+  refine hV.fieldAverage P.isLogRadius ?_ (hj.trans hp)
+  rw [hV₀]
+  exact (h rfl hp hα.le hαα₀ U hU.2).mono hj
 
 /-- **The background is analytic along the analytic families through the regular data** (Core,
 `thm:background-field`(iii) at a regular base), in the regime: there is `α₀ > 0` such that on every
