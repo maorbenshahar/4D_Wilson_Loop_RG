@@ -226,8 +226,8 @@ theorem eventually_chainCriticalityOne_fderiv_chainLogField [ConnectedSpace G.ca
         P.chainCriticalityOne n m (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) = 0 := by
   sorry
 
-/-- **`DΦ(0)` is in the Landau gauge of `1`** (Core `def:landau-gauge`, `def:operators`(iii)): in the
-regime, for every step `n + 1`, the derivative `X = DΦ(0)B`, read on the tower, solves
+/-- **`DΦ(0)` is in the Landau gauge of `1`** (Core `def:landau-gauge`, `def:operators`(iii)): in
+the regime, for every step `n + 1`, the derivative `X = DΦ(0)B`, read on the tower, solves
 `E₃X = Π'ΔDᵀX = 0` (`chainLandauGaugeOne`) on the tori of the chain of large side.
 
 **Sorried.**  The planned proof: the configurations `U(B)` are in the Landau gauge, and so is the
