@@ -33,8 +33,6 @@ at `p₀` for every family `U` analytic at `p₀` with `U(p₀)` in the set.
 
 ## Main statements
 
-* `GField.AnalyticFamilyAt.comp`: an analytic family read along an analytic map of the
-  parameters is analytic.
 * `integrable_torusFluctIntegrand_of_continuousOn`: the integrand of the fluctuation integral is
   integrable when its exponent is continuous on the support `g ‖A(b)‖ ≤ t` of the cut-off.
 * `IsOldActionAnalyticChain.analyticAt_torusLevelFunctional`: the step functional of the level
@@ -81,29 +79,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
-
-/-! ### Analytic families read along analytic maps -/
-
-namespace GField
-
-variable {G : GaugeGroup N} {n : ℕ} {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- **An analytic family of gauge fields read along an analytic map of the parameters is
-analytic**: if `U` is analytic at `f(q₀)` and `f` is analytic at `q₀`, then `U ∘ f` is analytic at
-`q₀`. -/
-theorem AnalyticFamilyAt.comp {U : E → GField G n} {f : F → E} {q₀ : F}
-    (hU : AnalyticFamilyAt U (f q₀)) (hf : AnalyticAt ℝ f q₀) :
-    AnalyticFamilyAt (fun q ↦ U (f q)) q₀ :=
-  fun μ x ↦ (hU μ x).comp hf
-
-/-- An analytic family of gauge fields read on the first factor of a product of parameter spaces
-is analytic. -/
-theorem AnalyticFamilyAt.comp_fst {U : E → GField G n} {p₀ : E} (hU : AnalyticFamilyAt U p₀)
-    (y : F) : AnalyticFamilyAt (fun q : E × F ↦ U q.1) (p₀, y) :=
-  hU.comp (f := Prod.fst) analyticAt_fst
-
-end GField
 
 section Torus
 
@@ -152,7 +127,7 @@ normed spaces of the universe `u`. -/
 structure IsOldActionAnalyticChain (n : ℕ) (hnk : n ≤ S.k) (g t : ℕ → ℝ)
     (𝒰 : ℕ → Set (GField G S.size)) (𝒲 : (i : ℕ) → Set (GField G (S.cellNum i))) : Prop where
   /-- The sets of configurations decrease with the level. -/
-  subset_succ {j : ℕ} (hj : j + 1 ≤ n) : 𝒰 (j + 1) ⊆ 𝒰 j
+  succ_subset {j : ℕ} (hj : j + 1 ≤ n) : 𝒰 (j + 1) ⊆ 𝒰 j
   /-- The averages of the configurations of `𝒰_{j+1}` are data of `𝒲_{j+1}`. -/
   fieldAverage_mem {j : ℕ} (hj : j + 1 ≤ n) {U : GField G S.size} (hU : U ∈ 𝒰 (j + 1)) :
     fieldAverage S hr (j + 1) (hj.trans hnk) U ∈ 𝒲 (j + 1)
@@ -323,7 +298,7 @@ theorem analyticAt_torusOldAction (hg : ∀ j < n, 0 < g j)
     have hjk : j + 1 ≤ S.k := hj.trans hnk
     have hF := h𝒲.analyticAt_torusLevelFunctional hj (ih (by omega)) (hg j (by omega))
       (hχ j (by omega)) (h𝒲.analyticFamilyAt_fieldAverage hj hU hU₀) (h𝒲.fieldAverage_mem hj hU₀)
-    have hE := ih (by omega) hU (h𝒲.subset_succ hj hU₀)
+    have hE := ih (by omega) hU (h𝒲.succ_subset hj hU₀)
     have hA := (analyticAt_const (v := β (j + 1))).mul
       (Config.AnalyticFamilyAt.analyticAt_re_action hU)
     refine ((hE.add hF).sub hA).congr (.of_forall fun p ↦ ?_)

@@ -259,9 +259,8 @@ theorem eventually_analyticFamilyAt_stepMovedField [ConnectedSpace G.carrier] :
         lieForm G.lieInput_of_compactSpace _ (linearisedField G.lieInput_of_compactSpace P.r
           (P.chainScales n m).L _ (P.chainStepReference n m p.1).toConfig (g • p.2))) (0, A) :=
     hF.lieRestrict.lieForm
-  have hM := (Config.AnalyticFamilyAt.moveC (fun σ w ↦ ((hV n m hm).1 σ w).comp_of_eq
-    analyticAt_fst rfl) hB).cast ((P.chainScales n m).L_mul_cellNum_succ
-      (by have := P.succ_le_k_chainScales n m; omega))
+  have hM := (Config.AnalyticFamilyAt.moveC ((hV n m hm).1.comp_fst A) hB).cast
+    ((P.chainScales n m).L_mul_cellNum_succ (by have := P.succ_le_k_chainScales n m; omega))
   intro σ w
   refine (hM σ w).congr (.of_forall fun p ↦ ?_)
   simp only [stepMovedField, torusMovedField, GField.glue_fluctCoord, GField.toConfig_cast,

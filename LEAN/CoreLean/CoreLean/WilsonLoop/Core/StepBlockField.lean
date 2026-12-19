@@ -137,7 +137,7 @@ theorem blockField_zero :
   by_cases hb : (μ, x) ∈ C.stepBonds hk σ.region
   · rw [S.blockField_apply_of_mem hb, GField.glue_of_mem hb, GField.restrict_apply]
     ext1
-    simp [GField.coe_move_apply]
+    simp
   · rw [S.blockField_apply_of_notMem hb, GField.glue_of_notMem hb]
 
 variable (B' hB')

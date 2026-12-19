@@ -27,6 +27,9 @@ file names the two conditions, for configurations and for gauge fields.
   analytic family is continuous.
 * `Config.AnalyticFamilyAt.cast`: an analytic family read on a lattice of the same size is
   analytic.
+* `Config.AnalyticFamilyAt.comp`, `GField.AnalyticFamilyAt.comp`: an analytic family read along
+  an analytic map of the parameters is analytic; `.comp_fst`: read on the first factor of a
+  product of parameter spaces.
 
 ## Implementation notes
 
@@ -69,6 +72,22 @@ theorem AnalyticFamilyAt.cast [NormedAddCommGroup E] [NormedSpace ℝ E] {n' : �
   subst e
   exact h
 
+/-- **An analytic family of configurations read along an analytic map of the parameters is
+analytic**: if `U` is analytic at `f(q₀)` and `f` is analytic at `q₀`, then `U ∘ f` is analytic at
+`q₀`. -/
+theorem AnalyticFamilyAt.comp [NormedAddCommGroup E] [NormedSpace ℝ E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {U : E → Config N n} {f : F → E} {q₀ : F}
+    (hU : AnalyticFamilyAt U (f q₀)) (hf : AnalyticAt ℝ f q₀) :
+    AnalyticFamilyAt (fun q ↦ U (f q)) q₀ :=
+  fun μ x ↦ (hU μ x).comp hf
+
+/-- An analytic family of configurations read on the first factor of a product of parameter
+spaces is analytic. -/
+theorem AnalyticFamilyAt.comp_fst [NormedAddCommGroup E] [NormedSpace ℝ E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {U : E → Config N n} {p₀ : E}
+    (hU : AnalyticFamilyAt U p₀) (y : F) : AnalyticFamilyAt (fun q : E × F ↦ U q.1) (p₀, y) :=
+  hU.comp (f := Prod.fst) analyticAt_fst
+
 end Config
 
 namespace WilsonLoop.GField
@@ -90,6 +109,21 @@ def ContinuousFamilyAt [TopologicalSpace E] (U : E → GField G n) (p₀ : E) : 
 theorem AnalyticFamilyAt.continuousFamilyAt [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → GField G n} {p₀ : E} (h : AnalyticFamilyAt U p₀) : ContinuousFamilyAt U p₀ :=
   Config.AnalyticFamilyAt.continuousFamilyAt h
+
+/-- **An analytic family of gauge fields read along an analytic map of the parameters is
+analytic** (`Config.AnalyticFamilyAt.comp`). -/
+theorem AnalyticFamilyAt.comp [NormedAddCommGroup E] [NormedSpace ℝ E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {U : E → GField G n} {f : F → E} {q₀ : F}
+    (hU : AnalyticFamilyAt U (f q₀)) (hf : AnalyticAt ℝ f q₀) :
+    AnalyticFamilyAt (fun q ↦ U (f q)) q₀ :=
+  Config.AnalyticFamilyAt.comp (U := fun p ↦ (U p).toConfig) hU hf
+
+/-- An analytic family of gauge fields read on the first factor of a product of parameter spaces
+is analytic (`Config.AnalyticFamilyAt.comp_fst`). -/
+theorem AnalyticFamilyAt.comp_fst [NormedAddCommGroup E] [NormedSpace ℝ E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {U : E → GField G n} {p₀ : E}
+    (hU : AnalyticFamilyAt U p₀) (y : F) : AnalyticFamilyAt (fun q : E × F ↦ U q.1) (p₀, y) :=
+  Config.AnalyticFamilyAt.comp_fst (U := fun p ↦ (U p).toConfig) hU y
 
 end WilsonLoop.GField
 

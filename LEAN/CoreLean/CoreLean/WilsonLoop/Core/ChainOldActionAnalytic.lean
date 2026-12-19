@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
 import CoreLean.WilsonLoop.Core.TorusOldActionAnalytic
+import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 /-!
 # The regular configurations of the chain form a chain for the analyticity of the old action
@@ -20,7 +21,6 @@ and thresholds, from the analyticity of the objects of a step at the regular dat
 
 ## Main statements
 
-* `GField.move_zero`: the move by `0` is the identity.
 * `ZeroCouplingSetting.eventually_isOldActionAnalyticChain_chainRegularData`: in the regime, the
   regular configurations of the levels and their averages form a chain for the analyticity of the
   old action.
@@ -77,16 +77,6 @@ variable {N : ℕ}
 open _root_.CoreLean.GaugeGroup
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- **The move by `0` is the identity**: `e^{i0} V = V`. -/
-@[simp]
-theorem GField.move_zero {n : ℕ} (V : GField G n)
-    (h : ∀ μ x, (0 : Fin 4 → Site n → Matrix (Fin N) (Fin N) ℂ) μ x ∈ G.lie) : V.move 0 h = V := by
-  funext μ x
-  refine Subtype.ext ?_
-  rw [GField.coe_move_apply]
-  simp
 
 namespace ZeroCouplingSetting
 
@@ -253,13 +243,6 @@ theorem eventually_analyticAt_chainNormalisation [ConnectedSpace G.carrier] :
 
 /-! ### The chain of the regular configurations -/
 
-/-- A property of the regular constants which holds for all `0 < α ≤ α₀`, some `α₀ > 0`, holds
-for the constants near `0` on the right. -/
-theorem eventually_nhdsGT_of_forall_le {Q : ℝ → Prop}
-    (h : ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → Q α) : ∀ᶠ α in 𝓝[>] (0 : ℝ), Q α := by
-  obtain ⟨α₀, hα₀, h⟩ := h
-  filter_upwards [Ioo_mem_nhdsGT hα₀] with α hα using h α hα.1 hα.2.le
-
 /-- **The regular configurations of the levels and their averages form a chain for the
 analyticity of the old action** (Core, `thm:small-field-step`(i), `def:regular-terms`,
 `def:pair-space`), in the regime, for a connected group: there is `α₀ > 0` such that for every
@@ -303,16 +286,19 @@ theorem eventually_isOldActionAnalyticChain_chainRegularData [ConnectedSpace G.c
     And.intro h.1 fun α (hα : 0 < α) ↦ h.2 α hα.le
   have hM : (0 : ℝ) < ((L ^ P.e : ℕ) : ℝ) := by exact_mod_cast pow_pos P.odd_L.pos _
   -- the regular constants near `0` satisfy every condition
-  have hev := (eventually_nhdsGT_of_forall_le hmaps).and <|
-    (eventually_nhdsGT_of_forall_le hav).and <| (eventually_nhdsGT_of_forall_le hbg).and <|
-    (eventually_nhdsGT_of_forall_le hmov).and <| (eventually_nhdsGT_of_forall_le hrem).and <|
-    (eventually_nhdsGT_of_forall_le hΓa).and <| (eventually_nhdsGT_of_forall_le hZ).and <|
-    (eventually_nhdsGT_of_forall_le hin).and <|
+  have hev := (eventually_nhdsGT_iff_exists_forall_le.2 hmaps).and <|
+    (eventually_nhdsGT_iff_exists_forall_le.2 hav).and <|
+    (eventually_nhdsGT_iff_exists_forall_le.2 hbg).and <|
+    (eventually_nhdsGT_iff_exists_forall_le.2 hmov).and <|
+    (eventually_nhdsGT_iff_exists_forall_le.2 hrem).and <|
+    (eventually_nhdsGT_iff_exists_forall_le.2 hΓa).and <|
+    (eventually_nhdsGT_iff_exists_forall_le.2 hZ).and <|
+    (eventually_nhdsGT_iff_exists_forall_le.2 hin).and <|
     (eventually_mem_set.2 (Ioo_mem_nhdsGT hβ₁)).and
     (eventually_mem_set.2 (Ioo_mem_nhdsGT (div_pos ha₉ hM)))
-  obtain ⟨α₀, hα₀, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1 hev
+  obtain ⟨α₀, hα₀, hsub⟩ := eventually_nhdsGT_iff_exists_forall_le.1 hev
   refine ⟨α₀, hα₀, fun α hα hαα₀ ↦ ?_⟩
-  obtain ⟨hmaps, hav, hbg, hmov, hrem, hΓa, hZ, hin, hαβ₁, hαa⟩ := hsub ⟨hα, hαα₀⟩
+  obtain ⟨hmaps, hav, hbg, hmov, hrem, hΓa, hZ, hin, hαβ₁, hαa⟩ := hsub α hα hαα₀
   obtain ⟨ε₁, hε₁, hmaps⟩ := hmaps
   obtain ⟨ε₂, hε₂, hmov⟩ := hmov
   obtain ⟨ε₃, hε₃, hrem⟩ := hrem
@@ -338,7 +324,7 @@ theorem eventually_isOldActionAnalyticChain_chainRegularData [ConnectedSpace G.c
         P.K.a₀v P.K.a₁v (j + 1) hj (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) =
         U := hU.1
   refine
-    { subset_succ := fun _ ↦ P.chainRegularAbove_anti (Nat.le_succ _)
+    { succ_subset := fun _ ↦ P.chainRegularAbove_anti (Nat.le_succ _)
       fieldAverage_mem := fun {j} hj U hU ↦ ?_
       analyticFamilyAt_fieldAverage := fun {j} hj E _ _ U p₀ hU hU₀ ↦ ?_
       torusBackground_mem := fun {j} hj W hW ↦ ?_
@@ -364,8 +350,7 @@ theorem eventually_isOldActionAnalyticChain_chainRegularData [ConnectedSpace G.c
   · obtain ⟨U, hU, rfl⟩ := hdata hj hW
     exact P.mem_chainRegularAbove le_rfl
       (hmaps n m hm j hj (g j) (t j) (hg j).le (ht₁ j) U hU A hA)
-  · -- `exact` exceeds the recursion depth comparing the instances of the two forms
-    convert hΓa n m hm j hj hW hW₀ x using 0
+  · exact hΓa n m hm j (hj.trans le_rfl) hW hW₀ x
   · obtain ⟨U, hU, rfl⟩ := hdata hj hW
     rw [hbgU hj hU]
     exact (hreal hL hRM.two_mul_L_le hα.le hαβ₁.2.le hj U hU).1

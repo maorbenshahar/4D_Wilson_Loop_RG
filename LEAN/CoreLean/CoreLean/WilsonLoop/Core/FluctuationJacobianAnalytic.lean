@@ -205,7 +205,7 @@ theorem IsCoordinateSetting.analyticAt_fluctJacobian (hr : G.IsLogRadius r) (hL 
   -- `Ψ(V(p), B̃) ∪ V(p) = e^{iB'} V(p)`, an analytic family (`analyticAt_linearisedForm`)
   have hW : Config.AnalyticFamilyAt (fun q : E × (S.starBonds → LieSpace hG) ↦
       (GField.glue S.fine (fluctCoord hG r L S (V q.1) q.2) (V q.1)).toConfig) (p₀, B₀) := by
-    have hM := Config.AnalyticFamilyAt.moveC (fun σ w ↦ (hV σ w).comp_of_eq analyticAt_fst rfl)
+    have hM := Config.AnalyticFamilyAt.moveC (hV.comp_fst B₀)
       (AnalyticAt.lieForm (hG := hG) (T := S.fine) (AnalyticAt.lieRestrict (T := S.fine)
         (analyticAt_linearisedForm hr hL hm hV hS ha₈ hB₀)))
     intro σ w

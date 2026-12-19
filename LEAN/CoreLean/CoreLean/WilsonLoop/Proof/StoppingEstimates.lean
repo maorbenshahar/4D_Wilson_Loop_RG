@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.Proof.ConvexBound
 import CoreLean.WilsonLoop.Proof.LoopLengths
 import CoreLean.WilsonLoop.Proof.Reduction
 import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Topology.Order.LeftRightNhds
+import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 /-!
 # The estimates at the stopping step, and the uniform bound and the nonvanishing
@@ -187,12 +187,6 @@ theorem one_half_le_nonvanishing_number {B I y δ : ℝ} (hB : B ≤ 1 / 10) (hI
   have h₃ : Real.exp (B + I) * δ ≤ 20 / 17 * (1 / 20) :=
     mul_le_mul e₃ hδ' hδ (by norm_num)
   linarith
-
-/-- An eventual property near `0⁺` holds on an interval `(0, u]`. -/
-private theorem exists_forall_of_eventually_nhdsGT {p : ℝ → Prop} (h : ∀ᶠ g in 𝓝[>] 0, p g) :
-    ∃ u, 0 < u ∧ ∀ g, 0 < g → g ≤ u → p g := by
-  obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1 h
-  exact ⟨u, hu, fun g hg hgu ↦ hsub ⟨hg, hgu⟩⟩
 
 /-- A `NonvanishingData` exists for every `γ₀ > 0`. -/
 theorem NonvanishingData.nonempty {γ₀ : ℝ} (hγ : 0 < γ₀) :
@@ -414,13 +408,13 @@ theorem eventually_le_lengthBound {c : ℝ} (hc : 0 ≤ c) (M : ℝ) :
 and `ḡ₁ ≤ γ₀` is so small that `δ̄_LF ≤ 1/20` on `(0, ḡ₁]`. -/
 theorem exists_nonvanishingData : ∃ nv : NonvanishingData rg.constants.γ₀,
     nv.ℓ = S.lengthBound ∧ ∀ g, 0 < g → g ≤ nv.gbar₁ → S.largeFieldWeight g ≤ 1 / 20 := by
-  obtain ⟨u, hu, hδ⟩ := exists_forall_of_eventually_nhdsGT
+  obtain ⟨u, hu, hδ⟩ := eventually_nhdsGT_iff_exists_forall_le.1
     (S.tendsto_largeFieldWeight.eventually_le_const (by norm_num : (0 : ℝ) < 1 / 20))
   have hγ := rg.constants.γ₀_pos
   refine ⟨⟨min u rg.constants.γ₀, S.lengthBound, lt_min hu hγ, min_le_right _ _,
     fun c c' g hc hcc' hg hg' ↦
       S.lengthBound_le_lengthBound hc hcc' hg (hg'.trans (min_le_right _ _)),
-    fun c M hc ↦ exists_forall_of_eventually_nhdsGT (S.eventually_le_lengthBound hc M)⟩, rfl,
+    fun c M hc ↦ eventually_nhdsGT_iff_exists_forall_le.1 (S.eventually_le_lengthBound hc M)⟩, rfl,
     fun g hg hg' ↦ hδ g hg (hg'.trans (min_le_left _ _))⟩
 
 /-- **The proof of [WL] `prop:nonvanishing`** at one ensemble: if `δ̄_LF ≤ 1/20` and
