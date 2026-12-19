@@ -790,6 +790,7 @@ import CoreLean.WilsonLoop.Core.TorusMovedBackground
 import CoreLean.WilsonLoop.Core.TorusMovedData
 import CoreLean.WilsonLoop.Core.TorusMovedField
 import CoreLean.WilsonLoop.Core.TorusOldActionBound
+import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 import CoreLean.WilsonLoop.Core.TorusRegularLevel
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
@@ -797,6 +798,7 @@ import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 import CoreLean.WilsonLoop.Core.TorusStencil
 import CoreLean.WilsonLoop.Core.TorusStep
 import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
+import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique

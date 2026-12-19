@@ -137,23 +137,58 @@ theorem torusCutoff_mul_exp_le {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutof
       (torusCutoff_le_one hG S e he R n hn hχ hg A)).trans
       (Real.exp_le_exp.2 (hC A (mem_fluctDomain_of_torusCutoff_ne_zero hG S e he R n hn hχ hA)))
 
+omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
+/-- **A function cut off by `χ^{(n)}` is Borel jointly in a parameter and the fluctuation**, for
+`χ^{(n)}(A) e^{F(x, A)}` with `F` Borel on the set `g ‖A(b)‖ ≤ t` which carries the cut-off: off
+that set it vanishes. -/
+theorem measurable_torusCutoff_mul_exp {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t)
+    {α : Type*} [MeasurableSpace α] {F : α × TorusFluct hG S e he R n hn → ℝ}
+    (hF : Measurable ((Prod.snd ⁻¹' fluctDomain hG g t).domRestrict F)) :
+    Measurable fun p ↦ torusCutoff hG S e he R n hn χ g p.2 * Real.exp (F p) := by
+  refine measurable_of_restrict_of_restrict_compl
+    (measurable_snd (measurableSet_fluctDomain g t))
+    (((measurable_torusCutoff hG S e he R n hn hχ g).comp
+      (measurable_snd.comp measurable_subtype_coe)).mul (Real.measurable_exp.comp hF)) ?_
+  have h0 : (Prod.snd ⁻¹' fluctDomain hG g t)ᶜ.domRestrict
+      (fun p ↦ torusCutoff hG S e he R n hn χ g p.2 * Real.exp (F p)) = 0 := funext fun p ↦ by
+    rw [Set.domRestrict_apply,
+      not_ne_iff.1 (mt (mem_fluctDomain_of_torusCutoff_ne_zero hG S e he R n hn hχ) p.2),
+      zero_mul, Pi.zero_apply]
+  rw [h0]
+  exact measurable_const
+
+/-- **The integrand is Borel jointly in a parameter of the field and in the fluctuation** where the
+exponent is Borel on the set `g ‖A(b)‖ ≤ t` which carries the cut-off
+(`measurable_torusCutoff_mul_exp`). -/
+theorem measurable_uncurry_torusFluctIntegrand {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t)
+    {α : Type*} [MeasurableSpace α] {E : GField G S.size → ℝ}
+    {W : α → GField G (S.cellNum (n + 1))}
+    (hE : Measurable ((Prod.snd ⁻¹' fluctDomain hG g t).domRestrict
+      fun p : α × TorusFluct hG S e he R n hn ↦
+        torusExponent hr hG S e he R a₀v a₁v n hn g E (W p.1) p.2)) :
+    Measurable (Function.uncurry fun x ↦
+      torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E (W x)) := by
+  unfold Function.uncurry torusFluctIntegrand
+  exact measurable_torusCutoff_mul_exp hG S e he R n hn hχ hE
+
 /-- **The integrand is Borel** where the exponent is Borel on the set `g ‖A(b)‖ ≤ t` which carries
-the cut-off: off that set the integrand vanishes. -/
+the cut-off (`measurable_torusCutoff_mul_exp`). -/
 theorem measurable_torusFluctIntegrand {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t)
     {E : GField G S.size → ℝ} {W : GField G (S.cellNum (n + 1))}
     (hE : Measurable ((fluctDomain hG g t).domRestrict
       (torusExponent hr hG S e he R a₀v a₁v n hn g E W))) :
     Measurable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W) := by
-  refine measurable_of_restrict_of_restrict_compl (measurableSet_fluctDomain g t)
-    (((measurable_torusCutoff hG S e he R n hn hχ g).comp measurable_subtype_coe).mul
-      (Real.measurable_exp.comp hE)) ?_
-  have h0 : (fluctDomain hG g t)ᶜ.domRestrict
-      (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W) = 0 := funext fun A ↦ by
-    rw [Set.domRestrict_apply, torusFluctIntegrand,
-      not_ne_iff.1 (mt (mem_fluctDomain_of_torusCutoff_ne_zero hG S e he R n hn hχ) A.2),
-      zero_mul, Pi.zero_apply]
-  rw [h0]
-  exact measurable_const
+  have hk : Measurable fun p : (Prod.snd ⁻¹' fluctDomain hG g t :
+      Set (Unit × TorusFluct hG S e he R n hn)) ↦ (⟨p.1.2, p.2⟩ : fluctDomain hG g t) :=
+    (measurable_snd.comp measurable_subtype_coe).subtype_mk
+  have hF : Measurable ((Prod.snd ⁻¹' fluctDomain hG g t).domRestrict
+      fun p : Unit × TorusFluct hG S e he R n hn ↦
+        torusExponent hr hG S e he R a₀v a₁v n hn g E W p.2) :=
+    (hE.comp hk :)
+  have h := ((measurable_torusCutoff_mul_exp hG S e he R n hn hχ hF).comp
+    (measurable_const.prodMk measurable_id : Measurable fun A : TorusFluct hG S e he R n hn ↦
+      ((), A)) :)
+  exact h
 
 /-- **The integrand of the fluctuation integral is integrable** (Core,
 `thm:fluctuation-integral`, `thm:small-field-step`(iii)) against the Gaussian measure of `Γ`, a

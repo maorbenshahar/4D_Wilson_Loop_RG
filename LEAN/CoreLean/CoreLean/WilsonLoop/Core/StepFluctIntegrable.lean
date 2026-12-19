@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.ChainRegularLevel
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
-import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
 
 /-!
 # The fluctuation integral of a step on a torus converges
@@ -25,13 +25,6 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   (`lem:jacobian-factor`); `exists_torusRemainder_sub_half_torusGaussForm_le`: so is
   `𝐏^{(n)} - ½ ⟨A, Γ A⟩ ≤ g⁻² C_A + C_J`, on the fluctuations with `g ‖A(b)‖ ≤ a₈` for the radius
   `fluctCoordRadius` of `thm:fluctuation-coordinates`.
-* `continuousOn_torusMovedField`: the moved field `e^{iB'(gA)} V^{(n)}` is continuous on the set
-  `g ‖A(b)‖ ≤ t` at such a field (`thm:fluctuation-coordinates`(iii)).
-* `measurable_torusBackground`: the minimal configuration `U_p(W)` of the torus is a Borel
-  function of `W` under `thm:minimiser`.
-* `measurable_domRestrict_torusRemainder`: the remainder is Borel on the set `g ‖A(b)‖ ≤ t` at such
-  a field, when the minimiser of the old sequence is Borel; `measurable_domRestrict_torusExponent`:
-  so is the exponent, where the old action at the moved minimiser is.
 * `ZeroCouplingSetting.eventually_isCoordinateSetting_chainStepReference`: at the data `e^{iB}`, `B`
   near `0`, the reference field of the step is a setting of the coordinates
   (`prop:unit-linearising`(iv)).
@@ -67,10 +60,11 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   regime not controlling `r`; the moved minimisers stay in the chain
   (`eventually_chainMovedMinimiser_mem_chainRegularLevel`, `Core/ChainRegularLevel.lean`), and
   what is open is the measurability of the exponents.
-* **The measurability of the integrals of the earlier steps** in their data is that of an integral
-  against the Gaussian measures of a measurable family of forms
-  (`Measurable.integral_gaussianOfForm`); `eventually_measurable_chainMovedExponent` attaches
-  it.
+* **Measurability.**  The objects of a step are Borel along Borel families of fields and
+  fluctuations (`Core/TorusStepMeasurable.lean`), and the old action is Borel along chains of data
+  (`IsOldActionMeasurableChain`, `Core/TorusOldActionMeasurable.lean`), by induction on the levels
+  through the integrals against the Gaussian measures of a Borel family of forms
+  (`Measurable.integral_gaussianOfForm`).
 * **The term `E(U_{n+1})`** is a constant of the integral over `A`: it plays no part in the
   convergence.
 
@@ -91,46 +85,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
-
-/-- **A fluctuation `A` with `g ‖A(b)‖ ≤ a` at every bond has `‖g A‖_∞ ≤ a`**, the norm of the
-form `lieForm` of `g A`, for `g, a ≥ 0`. -/
-theorem norm_lieForm_smul_le_of_mem_fluctDomain {G : GaugeGroup N} {hG : G.LieInput} {m : ℕ}
-    [NeZero m] {T : Finset (Fin 4 × Site m)} {g a : ℝ} (hg : 0 ≤ g) (ha : 0 ≤ a)
-    {A : T → LieSpace hG} (hA : A ∈ fluctDomain hG g a) : ‖lieForm hG T (g • A)‖ ≤ a :=
-  (norm_lieForm_le_iff ha).2 fun b ↦ norm_val_smul_le_of_mem_fluctDomain hg hA b
-
-/-! ### The radius of the coordinates of the fluctuation -/
-
-section Radius
-
-variable (r : ℝ) (L : ℕ)
-
-/-- **The radius `a₈` of the coordinates of the fluctuation** (Core,
-`thm:fluctuation-coordinates`): `a₇/(2 + 4 L³ C_ul)`, the largest radius with
-`(2 + 4 L³ C_ul) a₈ ≤ a₇`, the hypothesis on `a₈` of the coordinates
-(`Core/FluctuationCoordinates.lean`), for the radius `a₇` (`unitFixedRadius`) and the constant
-`C_ul` (`unitConst`) of `lem:unit-average-bond`. -/
-noncomputable def fluctCoordRadius : ℝ :=
-  unitFixedRadius r L / (2 + 4 * L ^ 3 * unitConst r L)
-
-variable {r L}
-
-theorem fluctCoordRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < fluctCoordRadius r L :=
-  div_pos (unitFixedRadius_pos hr hL) (by have := unitConst_pos hr hL; positivity)
-
-/-- `(2 + 4 L³ C_ul) a₈ ≤ a₇`, the hypothesis of `thm:fluctuation-coordinates`. -/
-theorem mul_fluctCoordRadius_le (hr : 0 < r) (hL : 0 < L) :
-    (2 + 4 * L ^ 3 * unitConst r L) * fluctCoordRadius r L ≤ unitFixedRadius r L :=
-  (mul_div_cancel₀ _ (by have := unitConst_pos hr hL; positivity)).le
-
-theorem fluctCoordRadius_le_unitFixedRadius (hr : 0 < r) (hL : 0 < L) :
-    fluctCoordRadius r L ≤ unitFixedRadius r L :=
-  (le_mul_of_one_le_left (fluctCoordRadius_pos hr hL).le
-    (by have := unitConst_pos hr hL; nlinarith [pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3,
-      mul_nonneg (pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3) this.le])).trans
-    (mul_fluctCoordRadius_le hr hL)
-
-end Radius
 
 section Torus
 
@@ -206,118 +160,6 @@ theorem exists_torusRemainder_sub_half_torusGaussForm_le :
       (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).re ≤ (g ^ 2)⁻¹ * CA :=
     mul_le_mul_of_nonneg_left (hCA ⟨_, rfl⟩) (inv_nonneg.2 (sq_nonneg g))
   linarith
-
-/-! ### Measurability -/
-
-/-- **The minimal configuration `U_p(W)` of the torus is a Borel function of the field `W`** where
-the minimiser of the torus sequence of the order `p` is (`measurable_axialMinimiser_of_le`, under
-`thm:minimiser`); at `p = 0` it is the field itself. -/
-theorem measurable_torusBackground {p : ℕ} (hp : p ≤ S.k) (hRM : 2 * S.L ≤ R * S.L ^ e)
-    {B₃ : ℝ} (H : MinimalOrbit hr (DomainSeq.torus S e he R p hp) Finset.univ hG a₀v a₁v B₃)
-    (ha₁ : 0 ≤ a₁v) (ha₀ : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r S.L) :
-    Measurable (torusBackground hr hG S e he R a₀v a₁v p hp) := by
-  have hV : Measurable (Data.ofLayer (G := G) (S := S) p) :=
-    measurable_update (1 : (j : ℕ) → GField G (S.cellNum j)) (a := p)
-  unfold torusBackground
-  by_cases hp0 : p = 0
-  · simp only [hp0, ↓reduceIte]
-    exact Data.continuous_background.measurable.comp (hp0 ▸ hV)
-  · simp only [hp0, ↓reduceIte]
-    exact (Data.continuous_background.measurable.supportFieldExtend
-      (measurable_axialMinimiser_of_le (𝔱 := TransportRule.mean S hr hG) hRM
-        DomainSeq.containsLayerBlocks_univ DomainSeq.containsΩOneBonds_univ H ha₁ ha₀ hc)).comp hV
-
-omit [NeZero N] [NeZero R] in
-/-- **`A ↦ (V^{(n)}, g A)` maps the set `g ‖A(b)‖ ≤ t` into the domain of the coordinates**
-(`fluctChartDomain`, `thm:fluctuation-coordinates`), at a field `W` whose reference field `V^{(n)}`
-is a setting of the coordinates, for `0 ≤ t ≤ a₈`. -/
-theorem mapsTo_fluctChartDomain_torusReference {a₈ t g : ℝ} (ht : 0 ≤ t) (hta : t ≤ a₈)
-    (hg : 0 ≤ g) {W : GField G (S.cellNum (n + 1))}
-    (hW : IsCoordinateSetting G r (torusStepSets S e he R n hn)
-      (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig
-      (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig) :
-    Set.MapsTo (fun A : TorusFluct hG S e he R n hn ↦
-        (torusReference hr hG S e he R a₀v a₁v n hn W, g • A)) (fluctDomain hG g t)
-      (fluctChartDomain hG r (torusStepSets S e he R n hn) a₈) := fun _ hA ↦
-  hW.mk_mem_fluctChartDomain ((norm_lieForm_smul_le_of_mem_fluctDomain hg ht hA).trans hta)
-
-omit [NeZero N] [NeZero R] in
-/-- **The moved field `e^{iB'(gA)} V^{(n)}` is continuous in the fluctuation** on the set
-`g ‖A(b)‖ ≤ t` (Core, `thm:fluctuation-coordinates`(iii)), at a field `W` whose reference field
-`V^{(n)}` is a setting of the coordinates, for `0 ≤ t ≤ a₈`, `a₈` a radius of
-`thm:fluctuation-coordinates`: the coordinates `Ψ` are continuous on their domain
-(`continuousOn_fluctCoord_prod`), and the gluing and the cast are continuous. -/
-theorem continuousOn_torusMovedField {a₈ t g : ℝ} (ht : 0 ≤ t) (hta : t ≤ a₈)
-    (ha₈' : (2 + 4 * S.L ^ 3 * unitConst r S.L) * a₈ ≤ unitFixedRadius r S.L) (hg : 0 ≤ g)
-    {W : GField G (S.cellNum (n + 1))}
-    (hW : IsCoordinateSetting G r (torusStepSets S e he R n hn)
-      (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig
-      (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig) :
-    ContinuousOn (torusMovedField hr hG S e he R a₀v a₁v n hn g W) (fluctDomain hG g t) := by
-  -- the compositions are unfolded by `dsimp` before they meet the definition: the unifier would
-  -- otherwise unfold `fluctCoord` first
-  have hΨ := ContinuousOn.comp (g := fun q : GField G (S.L * S.cellNum (n + 1)) ×
-      TorusFluct hG S e he R n hn ↦ fluctCoord hG r S.L (torusStepSets S e he R n hn) q.1 q.2)
-    (continuousOn_fluctCoord_prod hr S.odd_L (Nat.le_of_succ_le (S.three_le_cellNum_succ hn))
-      ha₈') (continuous_const.prodMk (continuous_const_smul g)).continuousOn
-    (mapsTo_fluctChartDomain_torusReference hr hG S e he R a₀v a₁v n hn ht hta hg hW)
-  dsimp only [Function.comp_def] at hΨ
-  have h := ((GField.continuous_cast (S.L_mul_cellNum_succ (by omega))).comp
-    (GField.continuous_glue_left (torusStepSets S e he R n hn).fine
-      (torusReference hr hG S e he R a₀v a₁v n hn W))).comp_continuousOn hΨ
-  dsimp only [Function.comp_def] at h
-  exact h
-
-/-- **The remainder is Borel on the set `g ‖A(b)‖ ≤ t`** (Core, `eq:fluctuation-weight`,
-`thm:fluctuation-coordinates`(iii)), at a field `W` whose reference field `V^{(n)}` is a setting of
-the coordinates, for `0 ≤ t ≤ a₈`, `a₈` a radius of `thm:fluctuation-coordinates`, when the
-minimal configuration `U_n` of the old sequence is a Borel function of its data: the moved field
-`e^{iB'(gA)} V^{(n)}` and the Jacobian are continuous there (`continuousOn_fluctCoord_prod`,
-`continuousOn_fluctJacobian`), and the actions, the gauge-fixing function and `Γ` are Borel. -/
-theorem measurable_domRestrict_torusRemainder {a₈ t g : ℝ} (ht : 0 ≤ t) (hta : t ≤ a₈)
-    (ha₈' : (2 + 4 * S.L ^ 3 * unitConst r S.L) * a₈ ≤ unitFixedRadius r S.L) (hg : 0 ≤ g)
-    {W : GField G (S.cellNum (n + 1))}
-    (hW : IsCoordinateSetting G r (torusStepSets S e he R n hn)
-      (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig
-      (torusReference hr hG S e he R a₀v a₁v n hn W).toConfig)
-    (hU : Measurable (torusBackground hr hG S e he R a₀v a₁v n (by omega))) :
-    Measurable ((fluctDomain hG g t).domRestrict
-      (torusRemainder hr hG S e he R a₀v a₁v n hn g W)) := by
-  have h3 := S.three_le_cellNum_succ hn
-  have hmap := mapsTo_fluctChartDomain_torusReference hr hG S e he R a₀v a₁v n hn ht hta hg hW
-  have hpair : Continuous fun A : TorusFluct hG S e he R n hn ↦
-      (torusReference hr hG S e he R a₀v a₁v n hn W, g • A) :=
-    continuous_const.prodMk (continuous_const_smul g)
-  have hmov := continuousOn_torusMovedField hr hG S e he R a₀v a₁v n hn ht hta ha₈' hg hW
-  have hmovm := hmov.domRestrict.measurable
-  have hact : Measurable ((fluctDomain hG g t).domRestrict fun A ↦ (CoreLean.action
-      (torusBackground hr hG S e he R a₀v a₁v n (by omega)
-        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)).toConfig).re) :=
-    Complex.measurable_re.comp ((CoreLean.continuous_action.comp
-      GField.continuous_toConfig).measurable.comp (hU.comp hmovm))
-  have hfix : Measurable ((fluctDomain hG g t).domRestrict
-      (torusGaugeFixing hr hG S e he R a₀v a₁v n hn g W)) :=
-    ((TransportRule.mean S hr hG).measurable_gaugeFixingFunction n hn Finset.univ).comp hmovm
-  have hJ : Measurable ((fluctDomain hG g t).domRestrict
-      (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g W)) :=
-    (((continuousOn_fluctJacobian hr S.odd_L h3 ha₈').comp hpair.continuousOn
-      hmap).domRestrict.measurable).div_const _
-  have hΓ : Measurable ((fluctDomain hG g t).domRestrict
-      (torusGaussForm hr hG S e he R a₀v a₁v n hn W)) :=
-    (QuadraticMap.continuous_of_finiteDimensional _).measurable.comp measurable_subtype_coe
-  exact ((measurable_const.mul ((hact.sub_const _).add hfix)).add
-    (Real.measurable_log.comp hJ)).add (hΓ.div_const 2)
-
-/-- **The exponent is Borel on the set `g ‖A(b)‖ ≤ t`** where the remainder and the old action at
-the moved minimiser `U_n(A)` are: `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + E(U_n(A)) - E(U_{n+1})`, the last
-term a constant. -/
-theorem measurable_domRestrict_torusExponent {g : ℝ} {s : Set (TorusFluct hG S e he R n hn)}
-    {E : GField G S.size → ℝ} {W : GField G (S.cellNum (n + 1))}
-    (hP : Measurable (s.domRestrict (torusRemainder hr hG S e he R a₀v a₁v n hn g W)))
-    (hE : Measurable (s.domRestrict fun A ↦ E (torusBackground hr hG S e he R a₀v a₁v n
-      (by omega) (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)))) :
-    Measurable (s.domRestrict (torusExponent hr hG S e he R a₀v a₁v n hn g E W)) :=
-  (hP.add hE).sub_const _
 
 end Torus
 
@@ -559,8 +401,8 @@ theorem eventually_measurable_chainMovedExponent :
             (torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ j)
             (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U))) := by
-  -- the measurability of the moved integrals of the earlier levels in their data
-  have _ := @Measurable.integral_gaussianOfForm.{0, 0}
+  -- the old action is Borel along chains of data of the regular configurations
+  have _ := @IsOldActionMeasurableChain.measurable_domRestrict_torusMovedExponent
   sorry
 
 /-- **The chains of configurations for the old action exist near the trivial data** (Core,
