@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.ConfigLog
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelLogCoordinates
@@ -21,7 +22,9 @@ translations of the top lattice (`eventually_isEquivariantNear_chainLogField`), 
 coefficients at the plane waves are Bloch waves; their values on a cell have symbols
 (`S-lem:top-taylor` (i), `eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`).  Those of
 first order come from a fibre equation `A ∘ DΦ(0)~ = F` with an invertible symbol
-(`eventually_exists_fibreEquation_chainLogField`, **sorried**: `DΦ(0) = a₀H_k`), through
+(`eventually_exists_fibreEquation_chainLogField`: the normal equations of the Landau system at
+`U = 1`, which `DΦ(0)` solves, **sorried**: `eventually_chainAverageOne_fderiv_chainLogField` and
+the next two), through
 `HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`; that of second order is
 `eventually_exists_cellSymbol₂_chainLogField` (**sorried**).
 
@@ -47,7 +50,11 @@ waves of the top lattice have symbols (`hasVertexSymbolsAlong_chainConfigFamily`
 * `ZeroCouplingSetting.eventually_towerConfig_chainLandauConfig_eq_expField`: `U(B) = e^{iΦ(B)}`.
 * `ZeroCouplingSetting.eventually_isEquivariantNear_chainLogField`: `Φ` is equivariant.
 * `ZeroCouplingSetting.eventually_exists_fibreEquation_chainLogField`: the extended derivative
-  `DΦ(0)~` solves a fibre equation with an invertible symbol (**sorried**, `S-lem:top-taylor` (i)).
+  `DΦ(0)~` solves a fibre equation with an invertible symbol (`S-lem:top-taylor` (i)).
+* `ZeroCouplingSetting.eventually_chainAverageOne_fderiv_chainLogField`,
+  `ZeroCouplingSetting.eventually_chainCriticalityOne_fderiv_chainLogField`,
+  `ZeroCouplingSetting.eventually_chainLandauGaugeOne_fderiv_chainLogField`: `DΦ(0)` solves the
+  constraint, the criticality and the Landau gauge at `U = 1` (**sorried**).
 * `ZeroCouplingSetting.eventually_exists_cellSymbol₂_chainLogField`: the values on a cell of the
   coefficient of second order have a symbol (**sorried**).
 * `ZeroCouplingSetting.eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`: the values on
@@ -83,6 +90,10 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
 local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
+
+/-- The real form `PiLp 2 (D → 𝔤)` of the `𝔤^c`-valued functions on a cell `D`. -/
+local notation "cellForm" D =>
+  RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
 /-! ### The logarithm of the configuration -/
 
@@ -179,8 +190,60 @@ theorem eventually_isEquivariantNear_chainLogField [ConnectedSpace G.carrier] :
   filter_upwards [eventually_isEquivariantNear_chainLevelLogField] with P hP n m
   exact hP n m 0 (Nat.zero_le _)
 
+/-! ### The Landau system of the derivative -/
+
+/-- **`DΦ(0)` solves the constraint** (Supplement `S-lem:top-taylor` (i); Core `def:operators`(i)):
+in the regime, for every step `n + 1`, the average `Q_{n+1}(1)` of the derivative `X = DΦ(0)B`,
+read on the tower, is a fixed multiple of `B`, read on the level `n + 1` (`topFieldCast`).
+
+**Sorried.**  The planned proof: `L^{n+1} Q_{n+1}X = B` on the torus
+(`eventually_smul_levelAverage_fderiv_landauLift`, `Φ` being `landauLift` transported,
+`chainLogField_eq_formCast`), and at `U = 1` the composite `Q̃_n(1) ⋯ Q̃_0(1)` of the steps of the
+tower is the average `levelAverage` of the torus times the factor of the normalisation of the
+levels (`levelStep`: `M^j(1) = 1`, the factors `L²`), which gives `c`; the constant is left
+existential here, and the proof fixes it. -/
+theorem eventually_chainAverageOne_fderiv_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n : ℕ, ∃ c : ℝ, ∀ᶠ m in atTop,
+      ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace,
+        P.chainAverageOne n m (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) =
+          c • P.topFieldCast n m B := by
+  sorry
+
+/-- **`DΦ(0)` is critical** (Core `prop:fixed-points`; Supplement `S-lem:alias-summability`(i)):
+in the regime, for every step `n + 1`, the derivative `X = DΦ(0)B`, read on the tower, solves the
+criticality `E₂X = Π𝐇(1)X = 0` (`chainCriticalityOne`) on the tori of the chain of large side.
+
+**Sorried.**  The planned proof: `⟨∂X, ∂δ⟩ = 0` whenever `Q_{n+1}δ = 0`
+(`curvaturePairing_fderiv_landauLift_eq_zero`, `Φ` being `landauLift` transported); the pairing is
+`⟨𝐇(1)X, δ⟩` (`chainGaugeInvariantHessian_one_eq_levelHessian`), and the kernel of the composite
+of the steps at `U = 1` is that of the average of the torus, so `𝐇(1)X ⊥ ker Q`, i.e. `Π𝐇(1)X = 0`
+for the orthogonal projection `Π` onto `ker Q`. -/
+theorem eventually_chainCriticalityOne_fderiv_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ᶠ m in atTop,
+      ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace,
+        P.chainCriticalityOne n m (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) = 0 := by
+  sorry
+
+/-- **`DΦ(0)` is in the Landau gauge of `1`** (Core `def:landau-gauge`, `def:operators`(iii)): in the
+regime, for every step `n + 1`, the derivative `X = DΦ(0)B`, read on the tower, solves
+`E₃X = Π'ΔDᵀX = 0` (`chainLandauGaugeOne`) on the tori of the chain of large side.
+
+**Sorried.**  The planned proof: the configurations `U(B)` are in the Landau gauge, and so is the
+derivative of the lift at `0`, `R(1)D^*(1)X = 0` (`LandauLift`: `inLandauGauge_fderiv`), `R` the
+orthogonal projection onto `Δ(ker Q')`; `D^*X ⊥ Δ(ker Q')` iff `ΔD^*X ⊥ ker Q'`, and `ker Q'` is the
+kernel of the coarse gauge average `P_{n+1}(1)` of the tower, so `Π'ΔDᵀX = 0`. -/
+theorem eventually_chainLandauGaugeOne_fderiv_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ᶠ m in atTop,
+      ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace,
+        P.chainLandauGaugeOne n m (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) = 0 := by
+  sorry
+
 /-! ### The Taylor coefficients -/
 
+open scoped LieSpace in
 /-- **The extended derivative `DΦ(0)~` solves a fibre equation with an invertible symbol**
 (Supplement `S-lem:top-taylor` (i): `Φ₁ = a₀A₁ = a₀H_kB`, `H_k = GQ^*(QGQ^*)^{-1}`;
 `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): in the regime, for every step
@@ -192,25 +255,16 @@ such that on the tori of the chain of large side `A_m ∘ DΦ(0)~ = F_m`, `DΦ(0
 extension of the derivative of `Φ` at `0` (`complexFieldDerivMap`).
 
 With the witness `A = id`, `F = DΦ(0)~`, the statement is equivalent to: `DΦ(0)~` has a fibre
-symbol, periodic and continuous off `p ≡ 0`.  Its content is in the planned choice of `A` and `F`
-below, operators of the Landau gauge at `U = 1` with explicit symbols.
-
-**Sorried.**  The planned proof: `DΦ(0) = a₀H_k` (`eventually_fderiv_landauLift_apply`, `Φ` being
-the lift `landauLift` read on the fine lattice of the tower), and `X = H_kB` is the only solution
-of three linear equations at `U = 1` (`DomainSeq.eq_zero_of_inLandauGauge_oneC`): the constraint
-`L^{n+1}Q_{n+1}X = B` (`eventually_smul_levelAverage_fderiv_landauLift`); the criticality
-`⟨∂X, ∂δ⟩ = 0` for `Q_{n+1}δ = 0`, i.e. `𝐇(1)X` in the range of `Q^*`
-(`curvaturePairing_fderiv_landauLift_eq_zero`); and the Landau gauge `R(1)D^*(1)X = 0`, i.e.
-`ΔD^*X` in the range of `Q'^*`, `R` being the orthogonal projection onto `Δ(ker Q')` (Core
-`def:operators`(iii)).  With the projections onto the kernels of `Q` and `Q'` these are one
-operator `E` with a symbol `e(p)` built from the symbols at `U = 1` of `Q`, `Q'`, `𝐇`, `D`, `Δ`
-(`exists_hasFibreSymbol_seqComp_chainLevelStep_one` and the stencils of
-`Core/LaplacianFibreSymbol.lean`), and `A = E^†E`, `F = E^†(L^{-(n+1)}, 0, 0)`.  The symbol
-`e(p)` is injective at every `p ≢ 0`, by the argument of `DomainSeq.eq_zero_of_inLandauGauge_oneC`
-on one fibre: a fibre of the kernel has a vanishing curvature, so it is a gradient `d(p)ω` (the
-fibre at `p ≢ 0` has no harmonic forms); `QD = DQ'` (Core `prop:relative-average-order`(v)) and the
-injectivity of the coarse gradient at `p ≢ 0` give `Q'(p)ω = 0`, and the Landau gauge then gives
-`‖Δ(p)ω‖² = 0`, so `ω = 0`. -/
+symbol, periodic and continuous off `p ≡ 0`.  Its content is in the choice of `A` and `F`: the
+normal equations of the Landau system at `U = 1` (`Core/LandauSystemOne.lean`).  `X = DΦ(0)B`, read
+on the tower, solves three linear equations: the constraint `Q_{n+1}(1)X = cB`
+(`eventually_chainAverageOne_fderiv_chainLogField`), the criticality `E₂X = 0`
+(`eventually_chainCriticalityOne_fderiv_chainLogField`) and the Landau gauge `E₃X = 0`
+(`eventually_chainLandauGaugeOne_fderiv_chainLogField`).  So it solves the normal equations
+`AX = Q_{n+1}(1)ᵀ(cB)` of the Gram operator `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`
+(`chainLandauGramOne_apply`), whose symbol is invertible at `p ≢ 0`
+(`exists_hasFibreSymbol_chainLandauGramOne`); `F = cQ_{n+1}(1)ᵀι` has the symbol `c q(p)^*ι`, `ι`
+the reading of the top fields on the tower (`hasFibreSymbol_complexTopFieldCast`). -/
 theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ,
       ∃ (A : ∀ m, Module.End ℂ (Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ))
@@ -233,7 +287,44 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
         ∀ᶠ m in atTop, A m ∘ₗ complexFieldDerivMap (LieSpace.realForm G.lieInput_of_compactSpace)
           (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
             LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n m) = F m := by
-  sorry
+  filter_upwards [eventually_chainAverageOne_fderiv_chainLogField,
+    eventually_chainCriticalityOne_fderiv_chainLogField,
+    eventually_chainLandauGaugeOne_fderiv_chainLogField] with P h₁ h₂ h₃ n
+  obtain ⟨c, hc⟩ := h₁ n
+  obtain ⟨q, hq, hqc, hqper, -⟩ :=
+    P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
+  obtain ⟨s, hs, hsc, hsper, hsu⟩ := P.exists_hasFibreSymbol_chainLandauGramOne n hq hqc hqper
+  -- the symbol `c q(p)^* ι` of `F = c Qᵀ ι`
+  have hQi (m : ℕ) :=
+    (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  have hQai (m : ℕ) :=
+    (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_adjoint_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  refine ⟨fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extend (P.chainLandauGramOne n m),
+    fun m ↦ (c : ℂ) • ((cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendHom
+      (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainAverageOne n m).adjoint ∘ₗ
+        (RealForm.pi fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace).extendHom
+          (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.topFieldCast n m)),
+    s, fun p ↦ (c : ℂ) • ((cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) ∘ₗ
+        LinearMap.funLeft ℂ 𝔤ᶜ fun d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) ↦ (d.1, ())),
+    hs, ?_, hsu, hsper, fun ℓ hℓ p ↦ ?_, hsc.continuousOn, ?_, ?_⟩
+  · exact ((P.hasFibreSymbol_complexTopFieldCast n).comp
+      (hq.adjoint _ _ (.of_forall hQi) (.of_forall hQai))
+      (.of_forall (P.isIntertwiningMap_translation_complexTopFieldCast n))).smul (c : ℂ)
+  · simp only [hqper ℓ hℓ]
+  · exact ((((RealForm.continuous_adjoint _ _).comp hqc).linearMap_comp
+      continuous_const).const_smul (c : ℂ)).continuousOn
+  · filter_upwards [hc, h₂ n, h₃ n] with m hm₁ hm₂ hm₃
+    refine (RealForm.pi fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace).ext_incl fun B ↦ ?_
+    have hX : (RealForm.pi fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace).incl
+        (fderiv ℝ (P.chainLogField n m) 0 B) = (cellForm (Fin 4 × Site (P.levelSize n m 0))).incl
+          (WithLp.toLp 2 (fderiv ℝ (P.chainLogField n m) 0 B)) := rfl
+    rw [LinearMap.comp_apply, complexFieldDerivMap_incl, hX, RealForm.extend_incl,
+      P.chainLandauGramOne_apply rfl (hm₂ B) (hm₃ B), hm₁ B, LinearMap.smul_apply,
+      LinearMap.comp_apply, RealForm.extendHom_incl, RealForm.extendHom_incl, map_smul, map_smul,
+      Complex.coe_smul]
 
 /-- **The values on a cell of the coefficient of second order of `Φ` have a symbol** (Supplement
 `S-lem:top-taylor` (i), `S-sec:symbols`, "Symbols"): in the regime, for every step `n + 1`, there
