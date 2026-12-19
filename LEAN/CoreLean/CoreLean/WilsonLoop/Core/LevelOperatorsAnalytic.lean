@@ -2,6 +2,7 @@ import CoreLean.SFAnalytic
 import CoreLean.SFAnalyticG
 import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 import CoreLean.WilsonLoop.Core.LevelOperators
+import CoreLean.WilsonLoop.Core.RelativeAverageReference
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
@@ -226,22 +227,16 @@ theorem analyticAt_levelGaugeAction_apply (hr : 0 < r) (hr₁ : r ≤ 1)
     (analyticAt_Mpow_inBall_apply_of_eq_one_real hr hr₁ hU h1 hj) f
 
 /-- **The linear part `L² Q(W)` of the relative average is holomorphic along complex families
-through `1`** (Core `prop:relative-average`(i)): the linear part of the relative average is
-holomorphic along complex families at configurations where the transports are holomorphic and
-covariant and the loops lie in the domain of `Log` (`SFAnalytic.Qlin_family_analyticAt`), which
-`1` is. -/
+through `1`** (Core `prop:relative-average`(i); `RelativeAverage.analyticAt_Qlin_apply_of_eq_one`
+at every bond). -/
 theorem analyticAt_smul_Qstep_apply_of_eq_one {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℂ X] {j : ℕ} {W : X → Config N (nn h m k j)} {X₀ : X}
     (hW : ∀ σ w, AnalyticAt ℂ (fun X ↦ ((W X σ w : GLN) : Mat)) X₀) (h1 : W X₀ = 1)
     (B : Form1 N (nn h m k j)) :
-    AnalyticAt ℂ (fun X ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j (W X)) B) X₀ := by
-  have h1' : W X₀ = oneC := by rw [h1, oneC_eq_one]
-  refine AnalyticAt.fun_const_smul (c := ((2 * h + 1 : ℕ) : ℂ) ^ 2) ?_
-  refine analyticAt_pi_iff.2 fun κ ↦ analyticAt_pi_iff.2 fun y ↦ ?_
-  simp only [Qstep_apply]
-  refine (SFAnalytic.Qlin_family_analyticAt _ hW ?_ ?_ ?_).clm_apply analyticAt_const <;>
-    rw [h1']
-  exacts [goodAt_oneC _ _, goodAt_oneC _ _, loopsGood_oneC _ _ _]
+    AnalyticAt ℂ (fun X ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j (W X)) B) X₀ :=
+  AnalyticAt.fun_const_smul (c := ((2 * h + 1 : ℕ) : ℂ) ^ 2) <|
+    analyticAt_pi_iff.2 fun κ ↦ analyticAt_pi_iff.2 fun y ↦
+      analyticAt_Qlin_apply_of_eq_one hW h1 (up h m k j y) κ B
 
 /-- **The step `Q̃(V)` is real analytic along real families through `1`** (Core
 `prop:relative-average`(i)): along every family of configurations of the level `j` with values
