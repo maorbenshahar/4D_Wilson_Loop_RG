@@ -817,6 +817,7 @@ import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
 import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
+import CoreLean.WilsonLoop.Core.TorusSymbolLinear
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
@@ -1277,6 +1278,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchur
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussianIsometry
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
