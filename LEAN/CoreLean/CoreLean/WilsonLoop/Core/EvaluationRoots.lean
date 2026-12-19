@@ -40,9 +40,10 @@ restrict to roots on the subsets at the lower scales, and builds from them the r
 * `CoreLean.WilsonLoop.zoneRoots_restrict`: the roots of the first form restrict to roots on the
   subsets at the lower scales (`IsRestrictClosed`; Core, the proof of `prop:deep-membership`,
   "Minimisers"); `zoneRoots_mono`: they grow with the bound and shrink with the scale.
-* `CoreLean.WilsonLoop.exists_eq_trivial_move_of_mem_zoneRoots`: a root of the first form is the
-  move of the trivial pair by the field `ℋ = zoneH c B` (`aC_zoneT`: the spacing `a₀` of the minimal
-  sequences is that of the cube system).
+* `CoreLean.WilsonLoop.ofCurrent_zoneE_eq_trivial_move`,
+  `CoreLean.WilsonLoop.exists_eq_trivial_move_of_mem_zoneRoots`: a root of the first form is the
+  move of the trivial pair by the field `ℋ = zoneForm c B` of its chart (`aC_zoneT`: the spacing
+  `a₀` of the minimal sequences is that of the cube system).
 * `CoreLean.WilsonLoop.trivial_mem_zoneRoots`: the trivial pair is a root, given a chart.
 
 ## Implementation notes
@@ -214,34 +215,60 @@ theorem Config.cast_expMul_one {n n' : ℕ} (e : n = n') (a : ℂ) (A : Form1 N 
   subst e
   rfl
 
-/-- **A root of the first form is the moved trivial pair** (Core `def:evaluation-pairs`(i), the
-first representative over the trivial gauge field, `ofCurrent_zoneE_J`): its gauge field is
-trivial, and the pair agrees with the move `(e^{ia₀ℋ}, J(e^{ia₀ℋ}))` of the trivial pair by the
-field `ℋ = zoneH c B` with values in `𝔤^c`, in the first entry and in the second entry at the
-interior bonds. -/
-theorem exists_eq_trivial_move_of_mem_zoneRoots {P : PairSpaceParams N C G} {ϱs : ℝ} {m : ℕ}
-    {X : Finset (Site C.size)} {p : PairOn N X × SupportField G X}
-    (hp : p ∈ zoneRoots P ϱs m X) :
-    ∃ H : Form1 N C.size, (∀ μ x, H μ x ∈ G.lieC) ∧ p.2 = 1 ∧
-      (∀ b, p.1.U b = ((PairOn.trivial : PairOn N X).move (C.spacing 0) P.setting.hG H 0).U b) ∧
-      ∀ b : bondsIn X, b.1 ∈ innerBondsIn X →
-        p.1.J b = ((PairOn.trivial : PairOn N X).move (C.spacing 0) P.setting.hG H 0).J b := by
-  obtain ⟨Z, i, hi, c, B, -, hB, hBn, -, rfl⟩ := hp
-  have hmem := ((c.move.2.2 B hBn hB).2.1)
+/-- The fine lattice of the cube system is that of the minimal sequences of its charts. -/
+theorem size_eq_N0_zoneT (P : PairSpaceParams N C G) {Z : Set (Tor (ellT C.seqDom.L C.seqDom.mT))}
+    {j : ℕ} (hj : j ≤ C.seqDom.k) :
+    C.size = SequenceAverages.N0 (zoneT C.seqDom P.setting.pair Z j hj) :=
+  C.size_eq_N0
+
+/-- **The field `ℋ(B)` of a chart on the lattice of the cube system**: upstream's `zoneH c B`,
+transported from the fine lattice of the minimal sequence of the chart. -/
+abbrev zoneForm {P : PairSpaceParams N C G} {Z : Set (Tor (ellT C.seqDom.L C.seqDom.mT))}
+    {j : ℕ} {hj : j ≤ C.seqDom.k} (c : ZoneChart C.seqDom P.setting.pair Z j hj)
+    (B : LBond (zoneT C.seqDom P.setting.pair Z j hj) → Mat) : Form1 N C.size :=
+  Form1.cast (size_eq_N0_zoneT P hj).symm (zoneH c B)
+
+/-- **The pair of a chart is the moved trivial pair** (Core `def:evaluation-pairs`(i), the first
+representative over the trivial gauge field, `ofCurrent_zoneE_J`): the pair
+`(e^{ia₀ℋ(B)}, J(e^{ia₀ℋ(B)}))` of a chart on `X` is the move of the trivial pair by the field
+`ℋ(B)` of the chart with `ψ' = 0`, at every bond (`aC_zoneT`: the spacing `a₀` of the minimal
+sequences is that of the cube system). -/
+theorem ofCurrent_zoneE_eq_trivial_move {P : PairSpaceParams N C G}
+    {Z : Set (Tor (ellT C.seqDom.L C.seqDom.mT))} {j : ℕ} {hj : j ≤ C.seqDom.k}
+    (c : ZoneChart C.seqDom P.setting.pair Z j hj)
+    (B : LBond (zoneT C.seqDom P.setting.pair Z j hj) → Mat) (X : Finset (Site C.size)) :
+    PairOn.ofCurrent (C.spacing 0) P.setting.hG X ((zoneE c B).cast C.size_eq_N0.symm) =
+      (PairOn.trivial : PairOn N X).move (C.spacing 0) P.setting.hG (zoneForm c B) 0 := by
+  rw [PairOn.trivial_move_eq_ofCurrent]
   set H : Form1 N (SequenceAverages.N0 C.seqDom) := zoneH c B
   have hE : (zoneE c B : Config N (SequenceAverages.N0 C.seqDom)) =
       expMul (C.spacing 0 : ℂ) H 1 := by
-    rw [← aC_zoneT P hi]
+    rw [← aC_zoneT P hj]
     exact zoneE_eq_expMul c B
-  refine ⟨Form1.cast C.size_eq_N0.symm H, fun μ x ↦ ?_, rfl, fun b ↦ ?_, fun b hb ↦ ?_⟩
-  · rw [← Site.cast_cast_symm C.size_eq_N0.symm x, Form1.cast_apply_cast]
-    exact hmem μ _
-  · simp only
-    rw [hE, Config.cast_expMul_one, ← PairOn.ofCurrent_one (C.spacing 0 : ℂ) P.setting.hG,
-      PairOn.move_ofCurrent_U]
-  · simp only
-    rw [hE, Config.cast_expMul_one, PairOn.trivial_move_J _ b hb]
-    rfl
+  rw [hE, Config.cast_expMul_one]
+  rfl
+
+/-- The field of a chart has its values in `𝔤^c` in the polydisc of the chart. -/
+theorem zoneForm_mem_lieC {P : PairSpaceParams N C G}
+    {Z : Set (Tor (ellT C.seqDom.L C.seqDom.mT))} {j : ℕ} {hj : j ≤ C.seqDom.k}
+    (c : ZoneChart C.seqDom P.setting.pair Z j hj)
+    {B : LBond (zoneT C.seqDom P.setting.pair Z j hj) → Mat} (hB : ∀ b, B b ∈ G.lieC)
+    (hBn : ‖B‖ < P.setting.consts.C_d * cubeEps C.seqDom P.setting.pair) (μ : Fin 4)
+    (x : Site C.size) : zoneForm c B μ x ∈ G.lieC := by
+  rw [zoneForm, Form1.cast_apply_eq]
+  exact (c.move.2.2 B hBn hB).2.1 μ _
+
+/-- **A root of the first form is the moved trivial pair** (Core `def:evaluation-pairs`(i), the
+first representative over the trivial gauge field): its gauge field is trivial, and the pair is the
+move `(e^{ia₀ℋ}, J(e^{ia₀ℋ}))` of the trivial pair by a field `ℋ` with values in `𝔤^c`
+(`ofCurrent_zoneE_eq_trivial_move`, with `ℋ = zoneForm c B`). -/
+theorem exists_eq_trivial_move_of_mem_zoneRoots {P : PairSpaceParams N C G} {ϱs : ℝ} {m : ℕ}
+    {X : Finset (Site C.size)} {p : PairOn N X × SupportField G X}
+    (hp : p ∈ zoneRoots P ϱs m X) :
+    ∃ H : Form1 N C.size, (∀ μ x, H μ x ∈ G.lieC) ∧
+      p = ((PairOn.trivial : PairOn N X).move (C.spacing 0) P.setting.hG H 0, 1) := by
+  obtain ⟨Z, i, hi, c, B, -, hB, hBn, -, rfl⟩ := hp
+  exact ⟨zoneForm c B, zoneForm_mem_lieC c hB hBn, by rw [ofCurrent_zoneE_eq_trivial_move]⟩
 
 /-- **The trivial pair is a root of the first form**, given a chart for a set `Z ⊇ X` whose layers
 have an index of at least `m` at the points whose blocks contain a site of `X`: the root at

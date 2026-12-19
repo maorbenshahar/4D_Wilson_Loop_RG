@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.WLConstruction
 import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.EvaluationRoots
+import CoreLean.WilsonLoop.Core.ZoneRootConditions
 import CoreLean.WilsonLoop.Core.DeepMembership
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.MinimiserPairs
@@ -345,6 +346,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- which restrict to roots on the subsets at the lower scales
   have _ := @EvaluationRoots.ofZone
   have _ := @zoneRoots_restrict
+  -- the roots of the first form satisfy the explicit conditions (E1)–(E4) of
+  -- def:evaluation-pairs and are pairs of `𝔈°`, for data small against the radii (the version
+  -- with the weighted supremum `Σ_B ≤ ϱ⋆` alone, cor:through-layers, is open)
+  have _ := @isEvaluationPair_ofZone_zoneE
   have _ := @weightedSup_le.{0}
   have _ := @PairOn.move_ofCurrent_J
   have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
