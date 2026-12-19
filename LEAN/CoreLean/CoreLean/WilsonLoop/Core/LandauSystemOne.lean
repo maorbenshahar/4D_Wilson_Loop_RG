@@ -60,7 +60,7 @@ none at `p ≢ 0` is `chainLandauSymbols_injective` (**sorried**): the argument 
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne`: the symbol of `A`, invertible at
   `p ≢ 0`.
 * `ZeroCouplingSetting.hasFibreSymbol_complexTopFieldCast`: the symbol of the reading of the top
-  fields (**sorried**, as `isIntertwiningMap_translation_complexTopFieldCast`).
+  fields (**sorried**), and `isIntertwiningMap_translation_complexTopFieldCast`.
 
 ## References
 
@@ -546,10 +546,8 @@ def topFieldCast (n m : ℕ) :
 
 /-- **The reading of the top fields commutes with the translations of the top lattice**: the
 translations of `T^{(n+1)}` act on the level `n + 1` of the tower through the cast
-(`towerTranslationHom_apply`, `Scales.cellCentreHom_self`).
-
-**Sorried.**  The planned proof: both sides at `f` and a bond `(μ, y)` are the value of `f` at the
-bond `(μ, y - a)` cast, by `towerTranslationHom_apply` and `Scales.cellCentreHom_self`. -/
+(`towerTranslationHom_apply`, `Scales.cellCentreHom_self`); the cast is additive
+(`Site.cast_add`). -/
 theorem isIntertwiningMap_translation_complexTopFieldCast (n m : ℕ) :
     (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
         (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsIntertwiningMap
@@ -557,7 +555,17 @@ theorem isIntertwiningMap_translation_complexTopFieldCast (n m : ℕ) :
         (Fin 4 × Site (P.levelSize n m (n + 1))))
       ((RealForm.pi fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.topFieldCast n m)) := by
-  sorry
+  refine (RealForm.isComplexification_translation _ _ _).isIntertwiningMap_extendHom
+    (isComplexification_bondTranslationRep ((P.towerTranslationHom n m (n + 1)).comp
+      (AddMonoidHom.id _)) _) ⟨fun g f ↦ PiLp.ext fun b ↦ ?_⟩
+  change f _ = f _
+  congr 1
+  refine Prod.ext rfl ?_
+  change Multiplicative.toAdd g + _ = Site.cast _ (P.towerTranslationHom n m (n + 1)
+    (Multiplicative.toAdd g) + b.2)
+  rw [P.towerTranslationHom_apply le_rfl, Scales.cellCentreHom_self, AddMonoidHom.id_apply,
+    Site.cast_add, Site.cast_cast, Site.cast_rfl]
+  rfl
 
 /-- **The symbol of the reading of the top fields** (Supplement `S-sec:symbols`, "Symbols"): from
 the one-point cells of the top lattice to the cells of the bonds of the level `n + 1` of the tower,
