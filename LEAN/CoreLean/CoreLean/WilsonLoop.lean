@@ -413,6 +413,7 @@ import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelLogCoordinates
+import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserData
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation

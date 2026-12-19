@@ -5,11 +5,11 @@ import CoreLean.WilsonLoop.Core.VertexCalculusAdd
 
 Supplement `S-eq:vertex-symbols` and `S-sec:symbols`, "Symbols": the operators of the levels carry
 constant factors, such as the factor `a_j⁻¹ = L^{-j}` of the covariant derivative at the spacing
-of the level `j` (`covariantDerivative_ofReal`).  The vertices of `b ↦ c F(b)` for a real
-constant `c` are `c` times those of `F` (`complexVertex_const_smul`, `complexVertex₂_const_smul`),
-so the symbols of the vertices are multiplied by `c` (`HasVertexSymbolsAlong.const_smul`).  With
-`HasVertexSymbolsAlong.add` (`Core.VertexCalculusAdd`) this makes the symbols of the vertices
-linear in the family.
+of the level `j` (`covariantDerivative_ofReal_eq_inv_smul`).  The vertices of `b ↦ c F(b)` for a
+real constant `c` are `c` times those of `F` (`complexVertex_const_smul`,
+`complexVertex₂_const_smul`), so the symbols of the vertices are multiplied by `c`
+(`HasVertexSymbolsAlong.const_smul`).  With `HasVertexSymbolsAlong.add` (`Core.VertexCalculusAdd`)
+this makes the symbols of the vertices linear in the family.
 
 ## Main statements
 

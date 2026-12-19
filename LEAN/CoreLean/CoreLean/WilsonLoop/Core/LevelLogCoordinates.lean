@@ -1,3 +1,4 @@
+import CoreLean.SFVecBridge
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.ConfigLog
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
@@ -19,7 +20,7 @@ logarithm of the configuration `V = M^k(U(τ))`), `S-lem:top-taylor` (i), `S-sec
 At the level `j ≤ n + 1` of the chain for the step `n + 1`, the coarse gauge action
 `D̄_j(U) = D_{M^j(U)}` is the covariant derivative of the lattice `T^{(j)}` at the averaged
 configuration `M^j(U)` (`chainLevelConfig`) and at the spacing `a_j = L^j`.  The covariant
-derivative scales as `a⁻¹` in the spacing (`covariantDerivative_ofReal`), so
+derivative scales as `a⁻¹` in the spacing (`covariantDerivative_ofReal_eq_inv_smul`), so
 `D̄_j(U) = L^{-j} D_{M^j(U)}(1)` (`chainLevelGaugeAction_eq_smul`), a constant times the covariant
 derivative at the spacing `1`, the bond-local stencil `z ↦ D_{e^{iz}}` of the lattice `T^{(j)}` read
 at the logarithm `z = Φ_j(B)` of `M^j(U(B))`.
@@ -33,12 +34,9 @@ averages commuting with the translations (Core `lem:average`(iv), `Mpow_translat
 `0` they are the coordinates `Φ = chainLogField` of the fine lattice
 (`Core/LandauLogCoordinates.lean`).
 
-The values on a cell of the Taylor coefficients of `Φ_{j+1}` have symbols
-(`eventually_exists_hasTaylorCellSymbolsAlong_chainLevelLogField_succ`, **sorried**, the analogue
-for the levels above the fine lattice of the statement
-`eventually_exists_hasTaylorCellSymbolsAlong_chainLogField` for `Φ`), and then the vertices of
-every family `B ↦ A(M^j(U(B)))` whose bare family `z ↦ A(e^{iz})` on `T^{(j)}` has symbols at the
-Bloch waves of the top lattice have symbols, by the chain rule
+If the Taylor coefficients of `Φ_j` have symbols (`Core/LevelLogTaylorSymbols.lean`), the vertices
+of every family `B ↦ A(M^j(U(B)))` whose bare family `z ↦ A(e^{iz})` on `T^{(j)}` has symbols at
+the Bloch waves of the top lattice have symbols, by the chain rule
 (`hasVertexSymbolsAlong_chainLevelConfigFamily`).
 
 ## Main definitions
@@ -49,16 +47,13 @@ Bloch waves of the top lattice have symbols, by the chain rule
 
 ## Main statements
 
-* `covariantDerivative_ofReal`: `D_U` at the real spacing `a` is `a⁻¹ D_U` at the spacing `1`.
+* `covariantDerivative_ofReal_eq_inv_smul`: `D_U` at the real spacing `a` is `a⁻¹ D_U` at the
+  spacing `1`.
 * `ZeroCouplingSetting.chainLevelGaugeAction_eq_smul`: `D̄_j(U) = L^{-j} D_{M^j(U)}(1)`.
 * `ZeroCouplingSetting.analyticAt_chainLevelLogField`,
   `ZeroCouplingSetting.chainLevelLogField_zero`: `Φ_j` is real analytic at `0`, where it vanishes.
 * `ZeroCouplingSetting.eventually_chainLevelConfig_eq_expField`: `M^j(U(B)) = e^{iΦ_j(B)}`.
 * `ZeroCouplingSetting.eventually_isEquivariantNear_chainLevelLogField`: `Φ_j` is equivariant.
-* `ZeroCouplingSetting.eventually_exists_hasTaylorCellSymbolsAlong_chainLevelLogField_succ`: the
-  values on a cell of the Taylor coefficients of `Φ_{j+1}` have symbols (**sorried**).
-* `ZeroCouplingSetting.eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField_succ`: the
-  Taylor coefficients of `Φ_{j+1}` have symbols.
 * `ZeroCouplingSetting.hasVertexSymbolsAlong_chainLevelConfigFamily`: the vertices of
   `B ↦ A(M^j(U(B)))`.
 
@@ -90,24 +85,26 @@ variable {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- **The covariant derivative scales as the inverse of the spacing** (Core `def:differences`:
 `(D_U λ)_μ(x) = a⁻¹(Ad(U_μ(x)) λ(x + e_μ) - λ(x))`): at a real spacing `a`, `D_U` is `a⁻¹` times
-the covariant derivative at the spacing `1`. -/
-theorem covariantDerivative_ofReal {n : ℕ} [NeZero n] (a : ℝ) (U : Config N n) :
+the covariant derivative at the spacing `1`; the compression to `𝔤` of upstream's
+`SFBounds.D0L_scale`, the factor being real. -/
+theorem covariantDerivative_ofReal_eq_inv_smul {n : ℕ} [NeZero n] (a : ℝ) (U : Config N n) :
     covariantDerivative hG (a : ℂ) U = a⁻¹ • covariantDerivative hG 1 U := by
+  rw [covariantDerivative, covariantDerivative, SFBounds.D0L_scale]
   refine LinearMap.ext fun f ↦ ?_
-  simp only [covariantDerivative, LieSpace.compressForm01L2, LinearMap.comp_apply,
-    LinearMap.smul_apply, LinearMap.restrictScalars_apply, ← map_smul]
+  simp only [LieSpace.compressForm01L2, LinearMap.comp_apply, LinearMap.smul_apply,
+    LinearMap.restrictScalars_apply, ← map_smul]
   congr 1
-  funext μ x
-  simp [SequenceOperators.D0L, D0, Dfw, ← Complex.coe_smul]
+  simp [← Complex.coe_smul]
 
 /-- **The coarse gauge action of the level `j` is `L^{-j}` times the covariant derivative at the
-spacing `1`** (Supplement `S-eq:linear-setting`, `S-sec:symbols`; `covariantDerivative_ofReal`):
-`D̄_j(U) = a_j⁻¹ D_{M^j(U)}(1)`, `a_j = L^j`, `L = 2h + 1`. -/
+spacing `1`** (Supplement `S-eq:linear-setting`, `S-sec:symbols`;
+`covariantDerivative_ofReal_eq_inv_smul`): `D̄_j(U) = a_j⁻¹ D_{M^j(U)}(1)`, `a_j = L^j`,
+`L = 2h + 1`. -/
 theorem levelGaugeAction_eq_smul [NeZero N] (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
     (U : Config N (nn h m k 0)) (j : ℕ) :
     levelGaugeAction hG h m k inN log U j =
       (((2 * h + 1 : ℕ) : ℝ) ^ j)⁻¹ • covariantDerivative hG 1 (Mpow h m k inN log U j) := by
-  rw [levelGaugeAction, ← covariantDerivative_ofReal]
+  rw [levelGaugeAction, ← covariantDerivative_ofReal_eq_inv_smul]
   push_cast
   rfl
 
@@ -248,67 +245,6 @@ theorem eventually_isEquivariantNear_chainLevelLogField [ConnectedSpace G.carrie
       (fun i hi ↦ P.up_towerTranslationHom (by omega) _) _ j le_rfl]
   simp only [configLog_apply, StraightExtension.translate, map_neg, sub_neg_eq_add, add_comm c.2]
   rfl
-
-/-! ### The Taylor coefficients -/
-
-/-- **The values on a cell of the Taylor coefficients of `Φ_{j+1}` have symbols** (Supplement
-`S-lem:top-taylor` (i): `B_k(τB)` is holomorphic and commutes with the translations of `T^{(k)}`,
-its coefficient of first order is `B_{k,1} = Q_kH_kB - dΛ_kB`; `S-prop:top-level` (d);
-`S-sec:symbols`, "Symbols"): in the regime, for every step `n + 1` and level `j + 1 ≤ n + 1`, there
-are functions `φ₁(p)`, `φ₁'(p)`, `φ₂(p)` of the momentum such that on the tori of the chain of large
-side the values on the cells of the top lattice of the derivatives of `Φ_{j+1}` at `0` at the plane
-wave `e_ν ψ_q ⊗ X` and at its conjugate, and of the second derivative at the pair, are `φ₁`, `φ₁'`,
-`φ₂` at the momentum of `q ≠ 0` (`HasTaylorCellSymbolsAlong`).  The analogue at the levels above the
-fine lattice of `eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`.
-
-**Sorried.**  The planned proof: near `0`, `Φ_{j+1} = F_{j+1} ∘ Φ` with
-`F_{j+1}(z) = (1/i) log M^{j+1}(e^{iz})`, the logarithmic coordinates of the averages of the
-configurations `e^{iz}` of the fine lattice, a translation-equivariant analytic map with
-`F_{j+1}(0) = 0` (`chainLevelLogField_zero`); by the chain rule for Taylor coefficients the
-coefficients of `Φ_{j+1}` are `DF_{j+1}(0)` at those of `Φ` and `D²F_{j+1}(0)` at the pairs of the
-coefficients of first order, plus `DF_{j+1}(0)` at the coefficient of second order of `Φ`.  At the
-trivial background `DF_{j+1}(0)` is the linearised average `Q_{j+1}` of the straight averages over
-the centred blocks (Supplement `S-sec:symbols` (iii); the term `-dΛ` of `B_{k,1}` coming from the
-site factors of the relative averages), and `D²F_{j+1}(0)` is local; both are finite compositions
-of translation-covariant local maps, whose fibres at the Bloch waves are trigonometric polynomials
-in the momenta.  Not yet in the library: the symbols of the derivatives of the averages at the
-trivial background on the Bloch waves, and the chain rule for the symbols of Taylor coefficients
-of composites (a Taylor analogue of `HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`), with
-which this statement follows from `eventually_exists_hasTaylorSymbolsAlong_chainLogField`. -/
-theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLevelLogField_succ
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j + 1 ≤ n + 1,
-      ∃ (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace G.lieInput_of_compactSpace →
-          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ)
-        (φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace G.lieInput_of_compactSpace →
-          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ),
-        HasTaylorCellSymbolsAlong atTop (fun m ↦ P.towerBondChart n m (j + 1) hj)
-          (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m (j + 1)) ↦
-            LieSpace.realForm G.lieInput_of_compactSpace)
-          (fun m ↦ P.chainLevelLogField n m (j + 1)) φ₁ φ₁' φ₂ := by
-  sorry
-
-/-- **The Taylor coefficients of `Φ_{j+1}` have symbols** (Supplement `S-lem:top-taylor` (i)): the
-coefficients at the plane waves are Bloch waves, `Φ_{j+1}` being equivariant
-(`eventually_isEquivariantNear_chainLevelLogField`, `HasTaylorSymbolsAlong.of_isEquivariantNear`),
-and their values on a cell have symbols
-(`eventually_exists_hasTaylorCellSymbolsAlong_chainLevelLogField_succ`). -/
-theorem eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField_succ
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j + 1 ≤ n + 1,
-      ∃ (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace G.lieInput_of_compactSpace →
-          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ)
-        (φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace G.lieInput_of_compactSpace →
-          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ),
-        HasTaylorSymbolsAlong atTop (fun m ↦ P.towerBondChart n m (j + 1) hj)
-          (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m (j + 1)) ↦
-            LieSpace.realForm G.lieInput_of_compactSpace)
-          (fun m ↦ P.chainLevelLogField n m (j + 1)) φ₁ φ₁' φ₂ := by
-  filter_upwards [eventually_exists_hasTaylorCellSymbolsAlong_chainLevelLogField_succ,
-    eventually_isEquivariantNear_chainLevelLogField] with P hT he n j hj
-  obtain ⟨φ₁, φ₁', φ₂, h⟩ := hT n j hj
-  exact ⟨φ₁, φ₁', φ₂, HasTaylorSymbolsAlong.of_isEquivariantNear (fun _ _ _ ↦ rfl)
-    (fun m ↦ he n m (j + 1) hj) h⟩
 
 /-! ### The vertices of the families along `M^j(U(B))` -/
 

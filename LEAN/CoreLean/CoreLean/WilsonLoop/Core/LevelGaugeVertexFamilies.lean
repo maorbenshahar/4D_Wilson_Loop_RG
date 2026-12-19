@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
-import CoreLean.WilsonLoop.Core.LevelLogCoordinates
+import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.Core.TowerStencilVertices
@@ -145,7 +145,7 @@ for the bond-local stencil `G(z) = D_{e^{iz}}` of `T^{(j+1)}`, whose vertices at
 the top lattice have symbols (`hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`).  The
 chain rule (`hasVertexSymbolsAlong_chainLevelConfigFamily`) gives the symbols from those of the
 Taylor coefficients of `Φ_{j+1}`
-(`eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField_succ`), and the constant
+(`eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField`), and the constant
 `L^{-(j+1)}` multiplies them (`HasVertexSymbolsAlong.const_smul`). -/
 theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ
     [ConnectedSpace G.carrier] :
@@ -155,10 +155,10 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ
         (fun m ↦ cellForm (Site (P.levelSize n m (j + 1))))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (j + 1))))
         (fun m _ ↦ P.levelGaugeActionFamily n m (j + 1)) s₁ s₁' s₂ := by
-  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField_succ,
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField,
     eventually_chainLevelConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
     with P hT hid han n j hj
-  obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n j hj
+  obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n (j + 1) hj
   have e (m : ℕ) : P.levelGaugeActionFamily n m (j + 1) = fun B ↦ ((L : ℝ) ^ (j + 1))⁻¹ •
       configFamily (P.chainLandauConfig n m) (fun U ↦ covariantDerivative
         G.lieInput_of_compactSpace 1 (P.chainLevelConfig n m U (j + 1))) B := by
