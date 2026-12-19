@@ -1,7 +1,9 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.LieFormAnalytic
+import CoreLean.WilsonLoop.Core.TorusMovedField
 import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
 
 /-!
 # The Jacobian of the coordinates of the fluctuation is analytic
@@ -25,6 +27,8 @@ is read through it (`ZeroCouplingSetting.eventually_analyticAt_log_stepJacobianR
 
 * `CoreLean.WilsonLoop.IsCoordinateSetting.analyticAt_linearisedForm`: the coordinates
   `B'_W(B̃)` are jointly real analytic in the reference field and the fluctuation.
+* `CoreLean.WilsonLoop.analyticAt_centralFactor_comp`: the factor `z` of the central bonds is real
+  analytic along real analytic families of configurations at which `det(L q_c) ≠ 0`.
 * `CoreLean.WilsonLoop.IsCoordinateSetting.analyticAt_fluctJacobian`: **the Jacobian is jointly
   real analytic** in the reference field and the fluctuation.
 
@@ -34,11 +38,14 @@ is read through it (`ZeroCouplingSetting.eventually_analyticAt_log_stepJacobianR
   near `p₀`: the maps `L q_c` are invertible there and `D̃_{V(p)}` is defined on the ball of the
   radius `a_7` (`unitFixedRadius`), as `eventually_isCoordinateSetting_chainStepReference` gives it
   for the reference field of a step.
-* **The proof** is owed: the factors are the determinants of the analytic families `L q_c`
-  (`AnalyticAt.linearMap_det`, `analyticAt_unitQcLie_levelUnitData` at the trivial base), the
-  density along the analytic coordinates (`IsCoordinateSetting.analyticAt_linearisedForm`, through
-  holomorphic germs of `D̃` at the base point), and the determinant of the derivative of the
-  jointly analytic map `(p, B) ↦ h D̃(B)` (`AnalyticAt.fderiv_curry_right`).
+* **The proof** of the analyticity of `𝒥` does not differentiate `D̃`: by
+  `thm:fluctuation-coordinates`(iii) in the form `𝒥(V, B̃) = ∏_b σ(B̃(b)) z(Ψ(V, B̃) ∪ V)`
+  (`IsCoordinateSetting.fluctJacobian_eq_mul_centralFactor`), it is the product of the density `σ`,
+  real analytic on the ball of the chart (`analyticAt_haarDensity`), and of the factor `z` of the
+  central bonds at the moved field `e^{iB'} V` (`GField.glue_fluctCoord`), an analytic family by
+  the analyticity of the coordinates, along which `z` is analytic where the determinants of the
+  maps `L q_c` do not vanish (`analyticAt_centralFactor_comp`), as at the base, where `z > 0`
+  (`IsCoordinateSetting.le_centralFactor_glue_fluctCoord`).
 
 ## References
 
@@ -57,6 +64,32 @@ open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {m : ℕ}
   {r : ℝ} {L : ℕ} [NeZero (L * m)] {S : CoordinateSets L m}
+
+omit [CompactSpace G.carrier] in
+/-- **The factor of the central bonds is real analytic along real analytic families** (Core,
+`eq:step-constant`, `lem:unit-average-bond`(i)): along a real analytic family `W` of
+configurations, at whose value at `p₀` the loops of the bonds `c ∈ s` lie strictly inside the ball
+of radius `r ≤ 1` and the real maps `L q_c` of `𝔤` (`unitQcLie`) are invertible,
+`p ↦ z(W(p)) = ∏_{c ∈ s} |det(L q_c)|⁻¹` (`centralFactor`) is real analytic at `p₀`, for odd `L`:
+the maps `L q_c` are holomorphic in the matrix coordinates of the configuration
+(`analyticAt_smul_unitQc_comp`), `unitQcLie` is their compression to `𝔤`, and `t ↦ |t|⁻¹` is
+analytic away from `0`. -/
+theorem analyticAt_centralFactor_comp (hL : Odd L) (hr : r ≤ 1) {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {W : E → Config N (L * m)} {p₀ : E}
+    (hW : Config.AnalyticFamilyAt W p₀) {s : Finset (Fin 4 × Site m)}
+    (hloops : ∀ c ∈ s, (W p₀).AvgLoopsLtAt r L c.1 c.2)
+    (hdet : ∀ c ∈ s, LinearMap.det (unitQcLie hG r L (W p₀) c) ≠ 0) :
+    AnalyticAt ℝ (fun p ↦ centralFactor hG r L (W p) s) p₀ := by
+  refine Finset.analyticAt_fun_prod _ fun c hc ↦ ?_
+  have hq : AnalyticAt ℝ (fun p ↦ (L : ℂ) • unitQc r L (W p) c) p₀ :=
+    Config.analyticAt_comp_of_analyticAt_ofForm (F := fun V ↦ (L : ℂ) • unitQc r L V c)
+      (analyticAt_smul_unitQc_comp hL hr (Config.analyticAt_ofForm_apply_toForm _)
+        (by rw [Config.ofForm_toForm]; exact hloops c hc)) hW
+  have hd : AnalyticAt ℝ (fun p ↦ LinearMap.det (unitQcLie hG r L (W p) c)) p₀ :=
+    AnalyticAt.linearMap_det fun v ↦ ((LieSpace.projL hG).analyticAt _).comp
+      ((((ContinuousLinearMap.apply ℂ (Matrix (Fin N) (Fin N) ℂ)
+        (LieSpace.val v)).restrictScalars ℝ).analyticAt _).comp hq)
+  exact (hd.abs (hdet c hc)).inv (abs_ne_zero.2 (hdet c hc))
 
 omit [CompactSpace G.carrier] in
 /-- **The coordinates `B'_W(B̃)` of the fluctuation are jointly real analytic** (derived; not
@@ -155,8 +188,11 @@ stated in the Core; from Core `eq:jacobian`, `thm:fluctuation-coordinates`(iii),
 analytic family `V` of gauge fields which form a setting of the coordinates near `p₀`, for `a_8`
 with `(2 + 4L³C_ul) a_8 ≤ a_7` (`eq:coordinates-constant`) and a fluctuation `B̃₀` with
 `‖B̃₀‖_∞ < a_8`, the Jacobian `(p, B̃) ↦ 𝒥(V(p), B̃)` is real analytic at `(p₀, B̃₀)`.  It is
-positive there (`IsCoordinateSetting.fluctJacobian_pos`).  The density factor reads the coordinates
-`B'_{V(p)}(B̃)`, analytic by `IsCoordinateSetting.analyticAt_linearisedForm`. -/
+positive there (`IsCoordinateSetting.fluctJacobian_pos`).  Near `(p₀, B̃₀)`,
+`𝒥 = ∏_b σ(B̃(b)) z(e^{iB'} V(p))` (`IsCoordinateSetting.fluctJacobian_eq_mul_centralFactor`), with
+`σ` analytic on the ball of the chart (`analyticAt_haarDensity`) and `z` analytic along the moved
+field (`analyticAt_centralFactor_comp`), which is an analytic family by the analyticity of the
+coordinates `B'_{V(p)}(B̃)` (`IsCoordinateSetting.analyticAt_linearisedForm`). -/
 theorem IsCoordinateSetting.analyticAt_fluctJacobian (hr : G.IsLogRadius r) (hL : Odd L)
     (hm : 3 ≤ m) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {V : E → GField G (L * m)}
     {p₀ : E} (hV : GField.AnalyticFamilyAt V p₀)
@@ -165,8 +201,39 @@ theorem IsCoordinateSetting.analyticAt_fluctJacobian (hr : G.IsLogRadius r) (hL 
     {B₀ : S.starBonds → LieSpace hG} (hB₀ : ‖lieForm hG S.starBonds B₀‖ < a₈) :
     AnalyticAt ℝ (fun q : E × (S.starBonds → LieSpace hG) ↦
       fluctJacobian hG r L S (V q.1).toConfig q.2) (p₀, B₀) := by
-  -- the density factor reads the coordinates `B'_{V(p)}(B̃)`
-  have _ := IsCoordinateSetting.analyticAt_linearisedForm hr hL hm hV hS ha₈ hB₀
-  sorry
+  have : NeZero m := ⟨by omega⟩
+  have hS₀ := hS.self_of_nhds
+  -- near `(p₀, B̃₀)`: `𝒥(V(p), B̃) = ∏_b σ(B̃(b)) z(Ψ(V(p), B̃) ∪ V(p))`
+  have hlie : AnalyticAt ℝ (fun q : E × (S.starBonds → LieSpace hG) ↦
+      lieForm hG S.starBonds q.2) (p₀, B₀) := analyticAt_snd.lieForm
+  have hB' := hlie.continuousAt.norm.eventually (gt_mem_nhds hB₀)
+  -- `Ψ(V(p), B̃) ∪ V(p) = e^{iB'} V(p)`, an analytic family (`analyticAt_linearisedForm`)
+  have hW : Config.AnalyticFamilyAt (fun q : E × (S.starBonds → LieSpace hG) ↦
+      (GField.glue S.fine (fluctCoord hG r L S (V q.1) q.2) (V q.1)).toConfig) (p₀, B₀) := by
+    have hM := Config.AnalyticFamilyAt.moveC (fun σ w ↦ (hV σ w).comp_of_eq analyticAt_fst rfl)
+      (AnalyticAt.lieForm (hG := hG) (T := S.fine) (AnalyticAt.lieRestrict (T := S.fine)
+        (analyticAt_linearisedForm hr hL hm hV hS ha₈ hB₀)))
+    intro σ w
+    refine (hM σ w).congr (.of_forall fun q ↦ ?_)
+    simp only [GField.glue_fluctCoord, GField.toConfig_move]
+    rfl
+  -- at the base, the loops lie inside the ball and `z > 0`, so `det(L q_c) ≠ 0`
+  have hz := (pow_pos (mul_pos (pow_pos (Nat.cast_pos.2 hL.pos) _) (Real.exp_pos _)) _).trans_le
+    (hS₀.le_centralFactor_glue_fluctCoord hr hL (by omega) ha₈ hB₀.le)
+  have hdet : ∀ c ∈ S.coarse, LinearMap.det (unitQcLie hG r L
+      (GField.glue S.fine (fluctCoord hG r L S (V p₀) B₀) (V p₀)).toConfig c) ≠ 0 :=
+    fun c hc h ↦ (Finset.prod_ne_zero_iff.1 hz.ne' c hc) (by rw [h, abs_zero, inv_zero])
+  have hz' := analyticAt_centralFactor_comp (hG := hG) hL hr.lt_one.le hW
+    (fun c hc ↦ hS₀.avgLoopsLtAt_glue_fluctCoord hr hL (by omega) ha₈ hB₀.le hc) hdet
+  -- `σ` is analytic on the ball of the chart, which contains the values of `B̃₀`
+  have hσ : AnalyticAt ℝ (fun q : E × (S.starBonds → LieSpace hG) ↦
+      ∏ s, haarDensity hG (q.2 s)) (p₀, B₀) :=
+    Finset.analyticAt_fun_prod _ fun s _ ↦ (analyticAt_haarDensity ((mem_chartBall hG).2
+      (((norm_val_le_norm_lieForm B₀ s).trans hB₀.le).trans_lt
+        (lt_log_two_of_mul_le_unitFixedRadius hr.pos hL.pos ha₈)))).comp_of_eq
+      (analyticAt_pi_iff.1 analyticAt_snd s) rfl
+  refine (hσ.mul hz').congr ?_
+  filter_upwards [(continuousAt_fst (p := (p₀, B₀))).eventually hS, hB'] with q hq hqB
+  exact (hq.fluctJacobian_eq_mul_centralFactor hr hL hm ha₈ hqB.le).symm
 
 end CoreLean.WilsonLoop

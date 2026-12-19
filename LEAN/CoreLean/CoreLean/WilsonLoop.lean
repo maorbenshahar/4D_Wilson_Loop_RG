@@ -1368,6 +1368,7 @@ import CoreLean.WilsonLoop.GaugeGroup.Connected
 import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
 import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
