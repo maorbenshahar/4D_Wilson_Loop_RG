@@ -14,12 +14,12 @@ commute with `T_p`" and the Ward identity.  This file proves the invariance from
 
 * the covariance of the configuration `U^L_{j+1}(B')` of the level in the Landau gauge under the
   gauge transformations `g` of the level `T^{(j+1)}` near the identity: the field of the data
-  `(e^{iB'})^g` gives `U^L_{j+1}(B')^u` for a gauge transformation `u` of the fine lattice whose
-  conjugations are invariant under the lifts of the translations which fix `B'` and `g`
+  `(e^{iB'})^g` gives `U^L_{j+1}(B')^u` for a gauge transformation `u` of the fine lattice
+  invariant under the lifts of the translations which fix `B'` and `g`
   (`eventually_levelLandauConfig_logField_gauge`: Core `lem:problem-covariance` with
   `thm:minimiser`(ii) give a gauge transformation with values in `G`,
   `eventually_exists_levelLandauConfig_logField_gauge_eq_gauge`, and the mean of its translates
-  (`Config.exists_gauge_eq_of_norm_add_sub_le`) is invariant);
+  (`Config.eventually_exists_invariant_gauge_eq`) is invariant);
 * the invariance of the terms `𝒥^{(j)}_𝒪` under the gauge transformations of the fine lattice whose
   conjugations commute with `T_p` (`levelBlochCurrentTerm_gauge`).
 
@@ -32,6 +32,11 @@ reading of `a` on `T^{(i)}`.
 
 * `Scales.ups_add_towerCentreHom`: `L^i(y + a_i) = L^i y + a_0` for the readings `a_i` of a
   translation of a coarse lattice on the levels of the tower.
+* `LatticeSymm.fieldEquiv_translation_eq_self_iff`,
+  `CubeGrid.act_liftSymm_translation_eq_self_iff`: invariance under a translation, read at the
+  bonds, and under a lifted translation, read as the translation by the centre.
+* `ZeroCouplingSetting.eventually_levelLandauConfig_add_centre`: `U^L_{j+1}(B)` is invariant
+  under the lifts of the translations which fix `B`.
 * `ZeroCouplingSetting.eventually_levelLandauConfig_logField_gauge`: **the configuration of the
   level in the Landau gauge is covariant under the gauge transformations of the level**.
 * `ZeroCouplingSetting.eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm`: **the terms
@@ -83,7 +88,34 @@ theorem cast_towerCentreHom_zero (hJ : J ≤ S.k) (a : Site (S.cellNum J)) :
 
 end Scales
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+/-! ### Invariance under translations -/
+
+/-- **A field is invariant under the translation by `s` iff its values at `x + s` and `x`
+agree.** -/
+theorem LatticeSymm.fieldEquiv_translation_eq_self_iff {n : ℕ} [NeZero n] {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Site n} {B : Fin 4 × Site n → E} :
+    (LatticeSymm.translation s).fieldEquiv E B = B ↔
+      ∀ c : Fin 4 × Site n, B (c.1, c.2 + s) = B c := by
+  rw [LatticeSymm.fieldEquiv_translation]
+  refine ⟨fun h ⟨μ, y⟩ ↦ ?_, fun h ↦ funext fun ⟨μ, y⟩ ↦ ?_⟩
+  · have e := congrFun h (μ, y + s)
+    simp only [permField_apply, translateBond] at e
+    simpa using e.symm
+  · have e := h (μ, -s + y)
+    rw [show -s + y + s = y by abel] at e
+    simpa [permField_apply, translateBond] using e.symm
+
+variable {N : ℕ}
+
+/-- **A configuration is invariant under the lift of a translation iff it is invariant under the
+translate by the centre of its vector** (`CubeGrid.act_liftSymm_translation_inv`). -/
+theorem CubeGrid.act_liftSymm_translation_eq_self_iff {n : ℕ} [NeZero n] (g : CubeGrid n)
+    (a : g.Idx) (U : Config N n) :
+    AverageHolo.act (g.liftSymm (LatticeSymm.translation a)).bond U = U ↔
+      StraightExtension.translate U (g.centre a) = U := by
+  rw [← LatticeSymm.act_inv_eq_self_iff, CubeGrid.act_liftSymm_translation_inv]
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
@@ -115,6 +147,23 @@ theorem adHom_ups_towerTranslationHom {n m : ℕ} {H : Type*} [AddCommGroup H]
 
 /-! ### The configuration of the level along the gauge transformations of the level -/
 
+/-- **`U^L_{j+1}(B)` is invariant under the lifts of the translations which fix `B`**, for `B`
+near `0`, in the regime, on every torus of the chain and at every level `j + 1 ≤ n + 1`: if `B` is
+invariant under the translation of `T^{(j+1)}` by `a`, then `U^L_{j+1}(B)` is invariant under the
+fine translation by the centre of the cell of `a` (`eventually_act_levelLandauConfig_eq_self`,
+`CubeGrid.act_liftSymm_translation_eq_self_iff`). -/
+theorem eventually_levelLandauConfig_add_centre [ConnectedSpace G.carrier] :
+    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n),
+      ∀ᶠ B in 𝓝 0, ∀ a : Site ((P.chainScales n m).cellNum (j + 1)),
+        (LatticeSymm.translation a).fieldEquiv _ B = B → ∀ μ z,
+          P.levelLandauConfig n m j hj B μ
+              (z + ((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).centre a) =
+            P.levelLandauConfig n m j hj B μ z := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hP n m j hj
+  filter_upwards [hP n m j hj] with B hB a ha
+  exact StraightExtension.translate_eq_self_iff.1
+    ((CubeGrid.act_liftSymm_translation_eq_self_iff _ _ _).1 (hB a ha))
+
 /-- **The configuration of the level in the Landau gauge is covariant under the gauge
 transformations of the level** (Core `lem:problem-covariance` with the uniqueness clause of
 `thm:minimiser`(ii), and the mean of `def:group-mean`; Supplement `S-prop:current-total`, "The
@@ -123,23 +172,20 @@ step `n + 1`, at every level `j + 1 ≤ n + 1` and for every subgroup `S` of the
 `T^{(j+1)}`: for a field `B'` of the level near `0` and a gauge transformation `g` of the level
 near the identity, both invariant under `S`, the configuration of the field of the data
 `(e^{iB'})^g` is `U^L_{j+1}(B')^u`, for a gauge transformation `u` of the fine lattice with values
-in `G` whose conjugations are invariant under the fine translations by the centres of the cells of
-`S`.
+in `G` which is invariant under the fine translations by the centres of the cells of `S`.
 
 The proof: `U^L_{j+1}(B'') = U^L_{j+1}(B')^u`, `B'' = log((e^{iB'})^g)`, for a gauge
 transformation `u` with values in `G`
 (`eventually_exists_levelLandauConfig_logField_gauge_eq_gauge`, Core `lem:problem-covariance`,
 `thm:minimiser`(ii)); `u` is determined only up to the stabiliser of `U^L_{j+1}(B')`, and need not
-be invariant.  But both configurations are invariant under the lifts
-`τ_c` of the translations `c ∈ S`, which fix `B'` and `B''` (`levelLandauConfig_translate`,
+be invariant.  But both configurations are invariant under the lifts `τ_c` of the translations
+`c ∈ S`, which fix `B'` and `B''` (`eventually_levelLandauConfig_add_centre`,
 `logField_expField_gauge_add`), so every translate `u ∘ τ_c` carries the one to the other; and both
-are near `1` (`eventually_tendsto_levelLandauConfig_apply`), so that `u` is nearly constant
-(`Config.norm_gauge_add_sub_le`).  The mean of the translates of `u`
-(`Config.exists_gauge_eq_of_norm_add_sub_le`, Core `def:group-mean`, `lem:group-mean`) is then
+are near `1` (`eventually_tendsto_levelLandauConfig_apply`).  So the mean of the translates of `u`
+(`Config.eventually_exists_invariant_gauge_eq`, Core `def:group-mean`, `lem:group-mean`) is
 invariant under the `τ_c` and still carries `U^L_{j+1}(B')` to `U^L_{j+1}(B'')`: the centre of mass
 of the source's proof, which trivialises the cocycle `c ↦ u⁻¹ (u ∘ τ_c)` with values in the
-stabiliser, also at the degenerate backgrounds where the stabiliser is larger than the centre.
-The transformation so found is invariant, not only its conjugations. -/
+stabiliser, also at the degenerate backgrounds where the stabiliser is larger than the centre. -/
 theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : ℕ) (hj : j ≤ n)
@@ -151,81 +197,49 @@ theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
             x.1 (c.1, c.2 + s) = x.1 c) →
           (∀ s ∈ S, ∀ y, x.2 (y + s) = x.2 y) →
           ∃ u : Site (P.chainScales n m).size → G.carrier,
-            (∀ s ∈ S, ∀ z, LieSpace.adHom G.lieInput_of_compactSpace
-              (u (z + ((P.chainScales n m).cells (j + 1)
-                (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)).centre s)) =
-              LieSpace.adHom G.lieInput_of_compactSpace (u z)) ∧
+            (∀ s ∈ S, ∀ z, u (z + ((P.chainScales n m).cells (j + 1)
+                (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)).centre s) = u z) ∧
             P.levelLandauConfig n m j hj
                 (logField G.lieInput_of_compactSpace 1
                   ((expField G.lieInput_of_compactSpace 1 x.1).gauge x.2)) =
               (P.levelLandauConfig n m j hj x.1).gauge fun z ↦ (u z : GLN) := by
   filter_upwards [eventually_exists_levelLandauConfig_logField_gauge_eq_gauge,
-    eventually_isGField_levelLandauConfig, levelLandauConfig_translate,
+    eventually_isGField_levelLandauConfig, eventually_levelLandauConfig_add_centre,
     eventually_tendsto_levelLandauConfig_apply] with P hex hGF htr hlim n m hm j hj S
   set hG := G.lieInput_of_compactSpace
   set g := (P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)
   -- the translations of `S` read on the fine lattice
   set φ : Site ((P.chainScales n m).cellNum (j + 1)) →+ Site (P.chainScales n m).size :=
     AddMonoidHom.mk' g.centre g.centre_add
-  -- the bound on the configurations under which the gauge transformation moves by `ϱ_m/2`
-  set ε := meanRadiusOf P.r / (16 * (P.chainScales n m).size)
-  have hε : 0 < ε := div_pos (meanRadiusOf_pos P.isLogRadius.pos)
-    (mul_pos (by norm_num) (Nat.cast_pos.2 (NeZero.pos _)))
-  have hsmall : ∀ᶠ B in 𝓝 0, ∀ μ z,
-      ‖((P.levelLandauConfig n m j hj B μ z : GLN) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ε :=
-    eventually_all.2 fun μ ↦ eventually_all.2 fun z ↦
-      Filter.mem_of_superset (hlim n m j hj μ z (Metric.closedBall_mem_nhds 1 hε)) fun _ h ↦ by
-        simpa [dist_eq_norm] using h
   -- `U^L_{j+1}(B)` is invariant under the lifts of the translations which fix `B`
   have hinv : ∀ᶠ B in 𝓝 0, ∀ s ∈ S, (∀ c : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)),
       B (c.1, c.2 + s) = B c) → ∀ μ z,
-        P.levelLandauConfig n m j hj B μ (z + φ s) = P.levelLandauConfig n m j hj B μ z := by
-    filter_upwards [eventually_all.2 (htr n m j hj)] with B hB s _ hBs μ z
-    have hfix : (LatticeSymm.translation s).fieldEquiv _ B = B := by
-      rw [LatticeSymm.fieldEquiv_translation]
-      funext ⟨μ', y⟩
-      have h := hBs (μ', -s + y)
-      rw [show -s + y + s = y by abel] at h
-      simpa only [permField_apply, translateBond, Equiv.prodCongr_symm, Equiv.refl_symm,
-        Equiv.addLeft_symm, Equiv.prodCongr_apply, Equiv.coe_refl, Prod.map_apply, id_eq,
-        Equiv.coe_addLeft, Pi.one_apply, Units.val_one, one_smul] using h.symm
-    have e : P.levelLandauConfig n m j hj B =
-        StraightExtension.translate (P.levelLandauConfig n m j hj B) (g.centre s) := by
-      have h := hB s
-      rw [hfix] at h
-      exact h.trans (CubeGrid.act_liftSymm_translation_inv g s _)
-    calc P.levelLandauConfig n m j hj B μ (z + φ s)
-        = StraightExtension.translate (P.levelLandauConfig n m j hj B) (g.centre s) μ
-            (z + φ s) := congrFun (congrFun e μ) _
-      _ = P.levelLandauConfig n m j hj B μ z := by
-        change P.levelLandauConfig n m j hj B μ (z + g.centre s - g.centre s) = _
-        rw [add_sub_cancel_right]
+        P.levelLandauConfig n m j hj B μ (z + φ s) = P.levelLandauConfig n m j hj B μ z :=
+    (htr n m j hj).mono fun B hB s _ hBs ↦
+      hB s (LatticeSymm.fieldEquiv_translation_eq_self_iff.2 hBs)
+  -- both configurations tend to `1`
   have hfst : Tendsto (Prod.fst : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       LieSpace hG) × (Site ((P.chainScales n m).cellNum (j + 1)) → G.carrier) → _) (𝓝 (0, 1))
       (𝓝 0) :=
     continuous_fst.tendsto' _ _ rfl
   have hΦ := tendsto_logField_expField_gauge hG (n := (P.chainScales n m).cellNum (j + 1))
+  have hV : Tendsto (P.levelLandauConfig n m j hj) (𝓝 0) (𝓝 1) :=
+    Config.tendsto_nhds_iff.2 fun μ z ↦ by simpa using hlim n m j hj μ z
   filter_upwards [hex n m hm j hj, hfst.eventually (hGF n m hm j hj), hfst.eventually hinv,
-    hΦ.eventually hinv, hfst.eventually hsmall, hΦ.eventually hsmall]
-    with x ⟨u, hu, he⟩ hG₁ hi₁ hi₂ hs₁ hs₂ hA hgS
-  -- the gauge transformation moves little, and the mean of its translates is invariant
-  obtain ⟨v, hv, hvS, hve⟩ := Config.exists_gauge_eq_of_norm_add_sub_le hG P.isLogRadius
-    (S.map φ) hG₁
+    hΦ.eventually hinv, ((hV.comp hfst).prodMk_nhds (hV.comp hΦ)).eventually
+      (Config.eventually_exists_invariant_gauge_eq hG P.isLogRadius (S.map φ))]
+    with x ⟨u, hu, he⟩ hG₁ hi₁ hi₂ hrig hA hgS
+  -- the mean of the translates of the gauge transformation is invariant
+  obtain ⟨v, hv, hvS, hve⟩ := hrig hG₁
     (fun _ hs μ z ↦ by
       obtain ⟨s, hsS, rfl⟩ := AddSubgroup.mem_map.1 hs
       exact hi₁ s hsS (hA s hsS) μ z)
     (fun _ hs μ z ↦ by
       obtain ⟨s, hsS, rfl⟩ := AddSubgroup.mem_map.1 hs
       exact hi₂ s hsS (logField_expField_gauge_add hG (hA s hsS) (hgS s hsS)) μ z)
-    hu he.symm fun _ _ z ↦ by
-      refine (Config.norm_gauge_add_sub_le he.symm (fun z ↦ G.unitary _ (hu z)) hs₁ hs₂ z _).trans
-        (le_of_eq ?_)
-      have hn : ((P.chainScales n m).size : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne _)
-      simp only [ε]
-      field_simp
-      ring
-  refine ⟨fun z ↦ ⟨v z, hv z⟩, fun s hs z ↦ ?_, hve.symm⟩
-  exact congrArg (LieSpace.adHom hG) (Subtype.ext (hvS _ (AddSubgroup.mem_map_of_mem φ hs) z))
+    u hu he.symm
+  exact ⟨fun z ↦ ⟨v z, hv z⟩, fun s hs z ↦ Subtype.ext (hvS _ (AddSubgroup.mem_map_of_mem φ hs) z),
+    hve.symm⟩
 
 /-- **The terms of the current at the configuration of the level are locally gauge invariant**
 (Supplement `S-prop:current-total`, "The lift": "the invariance of the coset sums of `𝒥^{(j)}` at
@@ -268,7 +282,7 @@ theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
       (u (z + ((P.chainScales n m).cells (n + 1)
         (P.succ_le_chainScales_k m (Fin.last n))).centre (φ t))) =
       LieSpace.adHom G.lieInput_of_compactSpace (u z) :=
-    fun t ht z ↦ by
+    fun t ht z ↦ congrArg _ <| by
       rw [← P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ (φ t)]
       exact hu _ (AddSubgroup.mem_map_of_mem _ ht) z
   rw [he]

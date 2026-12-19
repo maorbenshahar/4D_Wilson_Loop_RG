@@ -32,9 +32,14 @@ A gauge transformation between two configurations near `1` moves little along ev
   ‖U₂(x, x + e_μ) - 1‖` for `U₁^u = U₂` with `u` unitary.
 * `CoreLean.Config.norm_gauge_add_sub_le`: `‖u(x + s) - u(x)‖ ≤ 8nε` if `U₁` and `U₂` lie within
   `ε` of `1` on the torus of side `n`.
-* `CoreLean.Config.exists_gauge_eq_of_norm_add_sub_le`: **the invariant gauge transformation**
-  between two configurations invariant under a group `S` of translations, from one which moves by
-  at most `ϱ_m/2` under `S`.
+* `CoreLean.Config.exists_invariant_gauge_eq_of_norm_add_sub_le`: **the invariant gauge
+  transformation** between two configurations invariant under a group `S` of translations, from
+  one which moves by at most `ϱ_m/2` under `S`.
+* `CoreLean.Config.eventually_exists_invariant_gauge_eq`: **near `1`, invariant configurations
+  related by a gauge transformation with values in `G` are related by an invariant one.**
+* `CoreLean.Config.tendsto_nhds_iff`, `CoreLean.StraightExtension.translate_eq_self_iff`: the
+  convergence of configurations, read in the matrices, and the invariance under a translation,
+  read at the sites.
 
 ## References
 
@@ -44,7 +49,7 @@ A gauge transformation between two configurations near `1` moves little along ev
 -/
 
 open Matrix
-open scoped Matrix.Norms.L2Operator
+open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -55,7 +60,22 @@ variable {N n : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
+/-- **A configuration is invariant under the translation by `t` iff its values at `x + t` and
+`x` agree.** -/
+theorem StraightExtension.translate_eq_self_iff {U : Config N n} {t : Site n} :
+    StraightExtension.translate U t = U ↔ ∀ μ x, U μ (x + t) = U μ x := by
+  refine ⟨fun h μ x ↦ ?_, fun h ↦ funext fun μ ↦ funext fun x ↦ ?_⟩
+  · simpa [StraightExtension.translate] using (congrFun (congrFun h μ) (x + t)).symm
+  · simpa [StraightExtension.translate] using (h μ (x - t)).symm
+
 namespace Config
+
+/-- **A family of configurations tends to `U` iff its values, read in the matrices, do**: the
+topology of `GL(N, ℂ)` is that of the matrices (`isInducing_units_val`). -/
+theorem tendsto_nhds_iff {α : Type*} {l : Filter α} {f : α → Config N n} {U : Config N n} :
+    Filter.Tendsto f l (𝓝 U) ↔
+      ∀ μ x, Filter.Tendsto (fun a ↦ ((f a μ x : GLN) : Mat)) l (𝓝 ((U μ x : GLN) : Mat)) := by
+  simp only [tendsto_pi_nhds, WilsonLoop.isInducing_units_val.tendsto_nhds_iff, Function.comp_def]
 
 /-! ### A gauge transformation between configurations near `1` moves little -/
 
@@ -141,7 +161,7 @@ of the elements, so that it is invariant
 (`RelativeAverage.mean_conj`): the families of the two ends of a bond `(x, x + e_μ)` are related
 by `u(x + e_μ + s) = U₂(x, x + e_μ)⁻¹ u(x + s) U₁(x, x + e_μ)`, since every translate of `u`
 carries `U₁` to `U₂`. -/
-theorem exists_gauge_eq_of_norm_add_sub_le [NeZero n] {G : GaugeGroup N} (hG : G.LieInput)
+theorem exists_invariant_gauge_eq_of_norm_add_sub_le [NeZero n] {G : GaugeGroup N} (hG : G.LieInput)
     {r : ℝ} (hr : G.IsLogRadius r) (S : AddSubgroup (Site n)) {U₁ U₂ : Config N n}
     (hU₁ : LatticeKappa.IsGField G U₁) (h₁ : ∀ s ∈ S, ∀ μ x, U₁ μ (x + s) = U₁ μ x)
     (h₂ : ∀ s ∈ S, ∀ μ x, U₂ μ (x + s) = U₂ μ x) {u : Site n → GLN} (hu : ∀ x, u x ∈ G.carrier)
@@ -216,6 +236,43 @@ theorem exists_gauge_eq_of_norm_add_sub_le [NeZero n] {G : GaugeGroup N} (hG : G
     rw [gauge, hv]
     simp only [A, B]
     group
+
+/-- **Near `1`, invariant configurations related by a gauge transformation with values in `G`
+are related by an invariant one** (Core `def:group-mean`(i), `lem:group-mean`; Supplement
+`S-prop:current-total`, "The lift"): for a group `S` of translations of the torus, for `U₁`, `U₂`
+near `1`, `U₁` with values in `G` and both invariant under `S`, if `U₁^u = U₂` for a gauge
+transformation `u` with values in `G`, then `U₁^v = U₂` for a gauge transformation `v` with
+values in `G` which is invariant under `S`.  Near `1` the transformation `u` moves by at most
+`ϱ_m/2` (`norm_gauge_add_sub_le`), and the mean of its translates is invariant
+(`exists_invariant_gauge_eq_of_norm_add_sub_le`).
+
+The nearness is needed: at `U₁ = 1`, a transformation with `u(x + s) = u(x) c_s` for a nontrivial
+homomorphism `c : S → G` carries `1` to an invariant pure gauge `1^u`, and the transformations
+which do so are the `u k`, `k` constant, none of which is invariant. -/
+theorem eventually_exists_invariant_gauge_eq [NeZero n] {G : GaugeGroup N} (hG : G.LieInput)
+    {r : ℝ} (hr : G.IsLogRadius r) (S : AddSubgroup (Site n)) :
+    ∀ᶠ p : Config N n × Config N n in 𝓝 (1, 1), LatticeKappa.IsGField G p.1 →
+      (∀ s ∈ S, ∀ μ x, p.1 μ (x + s) = p.1 μ x) → (∀ s ∈ S, ∀ μ x, p.2 μ (x + s) = p.2 μ x) →
+      ∀ u : Site n → GLN, (∀ x, u x ∈ G.carrier) → p.1.gauge u = p.2 →
+        ∃ v : Site n → GLN, (∀ x, v x ∈ G.carrier) ∧ (∀ s ∈ S, ∀ x, v (x + s) = v x) ∧
+          p.1.gauge v = p.2 := by
+  -- the bound on the configurations under which the gauge transformation moves by `ϱ_m/2`
+  set ε := GaugeGroup.meanRadiusOf r / (16 * n)
+  have hε : 0 < ε := div_pos (GaugeGroup.meanRadiusOf_pos hr.pos)
+    (mul_pos (by norm_num) (Nat.cast_pos.2 (NeZero.pos _)))
+  have hnear (f : Config N n × Config N n → Config N n) (hf : Filter.Tendsto f (𝓝 (1, 1)) (𝓝 1)) :
+      ∀ᶠ p in 𝓝 (1, 1), ∀ μ x, ‖((f p μ x : GLN) : Mat) - 1‖ ≤ ε :=
+    Filter.eventually_all.2 fun μ ↦ Filter.eventually_all.2 fun x ↦
+      (tendsto_nhds_iff.1 hf μ x).eventually (Metric.closedBall_mem_nhds 1 hε) |>.mono
+        fun _ h ↦ by simpa [dist_eq_norm] using h
+  filter_upwards [hnear Prod.fst (continuous_fst.tendsto' _ _ rfl),
+    hnear Prod.snd (continuous_snd.tendsto' _ _ rfl)] with p h₁ h₂ hG₁ hi₁ hi₂ u hu he
+  refine exists_invariant_gauge_eq_of_norm_add_sub_le hG hr S hG₁ hi₁ hi₂ hu he fun s _ x ↦
+    (norm_gauge_add_sub_le he (fun z ↦ G.unitary _ (hu z)) h₁ h₂ x s).trans (le_of_eq ?_)
+  have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne _)
+  simp only [ε]
+  field_simp
+  ring
 
 end Config
 

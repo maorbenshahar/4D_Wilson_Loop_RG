@@ -21,6 +21,7 @@ uniqueness of `thm:minimiser`(ii), `lem:axial-representative`; Supplement `S-pro
   sequence of domains with `Ω_{p+1} = ∅`.
 * `CoreLean.WilsonLoop.DomainSeq.stepBackgroundField_congr`: the background of a step reads the
   data only where the problem does.
+* `CoreLean.WilsonLoop.Data.isRegularData_expLayer_of_gauge`: the transformed data are regular.
 * `CoreLean.WilsonLoop.torusMovedMinimiser_gauge_cubeOf`: `U_{n+1}(e^{iB'}) = U_{n+1}(e^{iB})^ĝ`
   for `e^{iB'} = (e^{iB})^g` and regular data.
 
@@ -40,6 +41,13 @@ namespace CoreLean.WilsonLoop
 open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ}
+
+/-- **The cell of the centre of a cell is that cell**, for any two proofs that the scale is at
+most `k` (`CubeGrid.cubeOf_centre`). -/
+@[simp]
+theorem Scales.cubeOf_cells_centre (S : Scales) {p : ℕ} (hp hp' : p ≤ S.k)
+    (y : Site (S.cellNum p)) : (S.cells p hp).cubeOf ((S.cells p hp').centre y) = y :=
+  CubeGrid.cubeOf_centre (g := S.cells p hp) y
 
 namespace DomainSeq
 
@@ -105,17 +113,36 @@ theorem Data.expLayer_gauge_cubeOf_eqOnProblem
   simp only [expField_apply, mul_one, Pi.one_apply] at hb'
   rw [Data.gauge_apply_of_le _ _ hi, Data.expLayer_eq_ofLayer, Data.expLayer_eq_ofLayer,
     Data.ofLayer_same, Data.ofLayer_same, hb']
-  obtain rfl : hi = hn := rfl
-  have hc (y : Site (S.cellNum (n + 1))) :
-      (S.cells (n + 1) hi).cubeOf ((S.cells (n + 1) hi).centre y) = y :=
-    CubeGrid.cubeOf_centre (g := S.cells (n + 1) hi) y
-  simp only [GField.gauge, hc, expField_apply, Pi.one_apply, mul_one]
+  simp only [GField.gauge, Scales.cubeOf_cells_centre, expField_apply, Pi.one_apply, mul_one]
+
+omit [NeZero R] in
+/-- **The data `e^{iB'}`, `e^{iB'} = (e^{iB})^g`, are regular where the data `e^{iB}` are**, for a
+gauge transformation `g` of `T^{(n+1)}` (Core `def:regular-fields`, invariant under the gauge
+transformations): the problem of the torus reads the data on the layer `n + 1` only, where
+`e^{iB'}` is the transform of `e^{iB}` by the lift of `g` to the fine lattice
+(`Data.expLayer_gauge_cubeOf_eqOnProblem`, `isRegularData_gauge_iff`). -/
+theorem Data.isRegularData_expLayer_of_gauge
+    {B B' : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG}
+    (hB : IsRegularData hr (DomainSeq.torus S e he R (n + 1) hn) univ
+      (Data.expLayer hG (n + 1) B) a₁v)
+    (g : Site (S.cellNum (n + 1)) → G.carrier) (h : expField hG 1 B' = (expField hG 1 B).gauge g) :
+    IsRegularData hr (DomainSeq.torus S e he R (n + 1) hn) univ
+      (Data.expLayer hG (n + 1) B') a₁v := by
+  have hE := Data.expLayer_gauge_cubeOf_eqOnProblem (e := e) (he := he) (R := R) (hn := hn) g h
+  have h' := (isRegularData_gauge_iff hr (DomainSeq.torus S e he R (n + 1) hn) univ _
+    (fun x ↦ g ((S.cells (n + 1) hn).cubeOf x)) a₁v).2 hB
+  rw [DomainSeq.torus_isRegularData_univ_iff] at h' ⊢
+  have hl : ((Data.expLayer hG (n + 1) B).gauge fun x ↦ g ((S.cells (n + 1) hn).cubeOf x)) (n + 1)
+      = Data.expLayer hG (n + 1) B' (n + 1) := funext fun μ ↦ funext fun y ↦
+    hE.layer (n + 1) hn (μ, y) (DomainSeq.mem_torus_layerBonds.2 rfl) (mem_univ _) (mem_univ _)
+  rwa [← hl]
 
 /-- **`U_{n+1}(e^{iB'}) = U_{n+1}(e^{iB})^ĝ` for `e^{iB'} = (e^{iB})^g`** (Core
 `lem:problem-covariance` with the uniqueness of `thm:minimiser`(ii), `lem:axial-representative`;
 Supplement `S-prop:current-total`, "The lift"): for a gauge transformation `g` of `T^{(n+1)}` and
-its lift `ĝ(x) = g(B^{(n+1)}(x))` to the fine lattice, at data `e^{iB}`, `e^{iB'}` regular with the
-constant `a^v_1`, under the hypotheses of `thm:minimiser` on the torus.  The data `e^{iB'}` agree
+its lift `ĝ(x) = g(B^{(n+1)}(x))` to the fine lattice, at data `e^{iB}` regular with the
+constant `a^v_1` (then so are `e^{iB'}`: `Data.isRegularData_expLayer_of_gauge`), under the
+hypotheses of `thm:minimiser` on the torus.  The data `e^{iB'}` agree
 with the transform of `e^{iB}` by `ĝ` where the problem reads them
 (`Data.expLayer_gauge_cubeOf_eqOnProblem`), and `ĝ` preserves the axial gauge of the torus
 sequence (`DomainSeq.IsAxialGauge.gauge_cubeOf`), so `DomainSeq.stepBackgroundField_gauge`
@@ -125,8 +152,6 @@ theorem torusMovedMinimiser_gauge_cubeOf (hRM : 2 * S.L ≤ R * S.L ^ e)
     (ha₁ : 0 ≤ a₁v) {B B' : Fin 4 × Site (S.cellNum (n + 1)) → LieSpace hG}
     (hB : IsRegularData hr (DomainSeq.torus S e he R (n + 1) hn) univ
       (Data.expLayer hG (n + 1) B) a₁v)
-    (hB' : IsRegularData hr (DomainSeq.torus S e he R (n + 1) hn) univ
-      (Data.expLayer hG (n + 1) B') a₁v)
     (g : Site (S.cellNum (n + 1)) → G.carrier) (h : expField hG 1 B' = (expField hG 1 B).gauge g) :
     torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B' =
       (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B).gauge
@@ -135,7 +160,8 @@ theorem torusMovedMinimiser_gauge_cubeOf (hRM : 2 * S.L ≤ R * S.L ^ e)
   have hreg : IsRegularData hr D univ ((Data.expLayer hG (n + 1) B).gauge
       fun x ↦ g ((S.cells (n + 1) hn).cubeOf x)) a₁v ↔
       IsRegularData hr D univ (Data.expLayer hG (n + 1) B') a₁v :=
-    (isRegularData_gauge_iff hr D univ _ _ a₁v).trans (iff_of_true hB hB')
+    (isRegularData_gauge_iff hr D univ _ _ a₁v).trans
+      (iff_of_true hB (Data.isRegularData_expLayer_of_gauge hB g h))
   rw [torusMovedMinimiser_eq, torusMovedMinimiser_eq, DomainSeq.stepBackground,
     DomainSeq.stepBackground, ← DomainSeq.stepBackgroundField_congr hreg
       (Data.expLayer_gauge_cubeOf_eqOnProblem g h),

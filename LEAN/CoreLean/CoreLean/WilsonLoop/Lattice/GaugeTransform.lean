@@ -41,8 +41,9 @@ action is upstream's `CoreLean.Config.gauge` and `CoreLean.WilsonLoop.GField.gau
 * `CoreLean.WilsonLoop.GaugeTransform.comp_smul`: a homomorphism `f : K →* K'` intertwines the
   actions, `f ∘ (u • U) = (f ∘ u) • (f ∘ U)`.
 * `CoreLean.Config.smul_eq_gauge`, `CoreLean.Config.val_smul`: on configurations the action is
-  `CoreLean.Config.gauge`, and `(u • U)(b) = u(b₋) U(b) u(b₊)⁻¹` on every bond;
-  `CoreLean.Config.gauge_one`: the trivial gauge transformation acts trivially.
+  `CoreLean.Config.gauge`, and `(u • U)(b) = u(b₋) U(b) u(b₊)⁻¹` on every bond.
+* `CoreLean.Config.gauge_one`, `CoreLean.Config.gauge_gauge`, `CoreLean.Config.gauge_gauge_inv`:
+  `U^1 = U`, `(U^u)^v = U^{v u}` and `(U^u)^{u⁻¹} = U`.
 * `CoreLean.WilsonLoop.GaugeTransform.smul_bonds_apply`: `(u • v)(b) = u(b₋) v(b) u(b₊)⁻¹` on the
   values on a set of bonds.
 * The instances `ContinuousSMul`, `MeasurableConstSMul` and `MeasurableSMul₂` of the actions, and
@@ -438,6 +439,16 @@ theorem gauge_one (U : Config N n) : U.gauge 1 = U :=
 theorem val_smul [NeZero n] (u : GaugeTransform GLN n) (U : Config N n) (b : Bond n) :
     (u • U).val b = u b.site * U.val b * (u b.plus)⁻¹ :=
   U.val_gauge u b
+
+/-- **The gauge action is a left action**: `(U^u)^v = U^{v u}`. -/
+theorem gauge_gauge (U : Config N n) (u v : Site n → GLN) :
+    (U.gauge u).gauge v = U.gauge (v * u) := by
+  rw [gauge_eq_smul, gauge_eq_smul, gauge_eq_smul, smul_smul, GaugeTransform.ofFun_mul]
+
+/-- `(U^u)^{u⁻¹} = U`. -/
+@[simp]
+theorem gauge_gauge_inv (U : Config N n) (u : Site n → GLN) : (U.gauge u).gauge u⁻¹ = U := by
+  rw [gauge_gauge, inv_mul_cancel, gauge_one]
 
 end Config
 

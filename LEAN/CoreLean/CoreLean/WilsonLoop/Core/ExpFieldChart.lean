@@ -16,6 +16,7 @@ the topology of the gauge fields.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.GField.continuous_gauge`: `(V, g) ↦ V^g` is continuous.
 * `CoreLean.WilsonLoop.analyticFamilyAt_expField`: the chart is a real analytic family of gauge
   fields.
 * `CoreLean.WilsonLoop.continuousAt_logField`: its inverse is continuous at `V₀`.
@@ -45,6 +46,15 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-- A gauge field read on the positive bonds, `V ↦ ((μ, x) ↦ V μ x)`, is continuous. -/
 theorem GField.continuous_uncurry : Continuous (Function.uncurry : GField G n → _) :=
   continuous_pi fun b ↦ (continuous_apply b.2).comp (continuous_apply b.1)
+
+/-- **The gauge transformation `(V, g) ↦ V^g` of the gauge fields with values in `G` is
+continuous** in the field and the transformation together. -/
+theorem GField.continuous_gauge :
+    Continuous fun p : GField G n × (Site n → G.carrier) ↦ p.1.gauge p.2 :=
+  continuous_pi fun μ ↦ continuous_pi fun x ↦
+    (((continuous_apply x).comp continuous_snd).mul
+      ((continuous_apply x).comp ((continuous_apply μ).comp continuous_fst))).mul
+      ((continuous_apply (x + unit n μ)).comp continuous_snd).inv
 
 /-- **The exponential chart `p ↦ e^{ip} V₀` is continuous** (`LieSpace.continuous_expChartAt`). -/
 theorem continuous_expField (V₀ : GField G n) : Continuous (expField hG V₀) :=
