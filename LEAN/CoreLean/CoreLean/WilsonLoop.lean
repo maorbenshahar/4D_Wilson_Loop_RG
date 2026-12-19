@@ -197,6 +197,7 @@ import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge
 import CoreLean.WilsonLoop.Core.DataLocality
 import CoreLean.WilsonLoop.Core.DataMean
+import CoreLean.WilsonLoop.Core.DeepMembership
 import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
 import CoreLean.WilsonLoop.Core.DensityComplexIntegral
