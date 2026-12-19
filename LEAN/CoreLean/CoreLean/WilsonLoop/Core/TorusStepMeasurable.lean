@@ -22,8 +22,6 @@ parameters `A` of the set `g ‖A(b)‖ ≤ t`.
 
 ## Main statements
 
-* `continuousOn_glue_fluctCoord`: the field `Ψ(V, B̃) ∪ V` is continuous on the domain of the
-  coordinates (`thm:fluctuation-coordinates`(iii)).
 * `measurable_torusBackground`, `measurable_torusReference`: `U_p(W)` and `V^{(n)}` are Borel in
   `W` under `thm:minimiser`.
 * `IsChartFamily.measurable_torusMovedField`, `IsChartFamily.measurable_torusJacobianRatio`,
@@ -89,18 +87,6 @@ theorem fluctCoordRadius_le_unitFixedRadius (hr : 0 < r) (hL : 0 < L) :
     (mul_fluctCoordRadius_le hr hL)
 
 end Radius
-
-/-- **The field `Ψ(V, B̃) ∪ V` is continuous on the domain of the coordinates** (Core,
-`thm:fluctuation-coordinates`(iii)): the coordinates `Ψ` are continuous on `fluctChartDomain`
-(`continuousOn_fluctCoord_prod`), and so is the gluing to the reference field. -/
-theorem continuousOn_glue_fluctCoord [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-    {hG : G.LieInput} {r : ℝ} {L m : ℕ} [NeZero (L * m)] {S : CoordinateSets L m} {a₈ : ℝ}
-    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) :
-    ContinuousOn (fun q : GField G (L * m) × (S.starBonds → LieSpace hG) ↦
-      GField.glue S.fine (fluctCoord hG r L S q.1 q.2) q.1) (fluctChartDomain hG r S a₈) :=
-  (GField.continuous_glue S.fine).comp_continuousOn
-    ((continuousOn_fluctCoord_prod hr hL hm ha₈').prodMk continuousOn_fst)
 
 section Torus
 
@@ -207,43 +193,31 @@ theorem mem_fluctChartDomain (x : α) :
       fluctChartDomain hG r (torusStepSets S e he R n hn) a₈ :=
   (h.isCoordinateSetting x).mk_mem_fluctChartDomain (h.norm_le x)
 
-omit [NeZero R] in
+omit [NeZero N] [NeZero R] in
 /-- **The moved field `e^{iB'(gA)} V^{(n)}` is Borel along a chart family** (Core,
-`thm:fluctuation-coordinates`(iii)): it is continuous on the domain of the coordinates
-(`continuousOn_glue_fluctCoord`). -/
+`thm:fluctuation-coordinates`(iii); `measurable_glue_fluctCoord_comp`). -/
 theorem measurable_torusMovedField
     (ha₈' : (2 + 4 * S.L ^ 3 * unitConst r S.L) * a₈ ≤ unitFixedRadius r S.L) :
     Measurable fun x ↦ torusMovedField hr hG S e he R a₀v a₁v n hn g (W x) (A x) :=
-  (GField.continuous_cast _).measurable.comp
-    ((continuousOn_glue_fluctCoord hr S.odd_L (Nat.le_of_succ_le (S.three_le_cellNum_succ hn))
-      ha₈').domRestrict.measurable.comp ((h.measurable_reference.prodMk
-        (h.measurable_fluct.const_smul g)).subtype_mk (h := h.mem_fluctChartDomain)))
+  (GField.continuous_cast _).measurable.comp (measurable_glue_fluctCoord_comp hr S.odd_L
+    (Nat.le_of_succ_le (S.three_le_cellNum_succ hn)) ha₈' h.measurable_reference
+    (h.measurable_fluct.const_smul g) h.mem_fluctChartDomain)
 
 omit [NeZero N] [NeZero R] in
-/-- **The Jacobian ratio `𝒥(gA)/𝒥(0)` is Borel along a chart family** (Core, `eq:jacobian`): `𝒥`
-is continuous on the domain of the coordinates (`continuousOn_fluctJacobian`), which contains the
-pairs `(V^{(n)}, g A)` and `(V^{(n)}, 0)`. -/
-theorem measurable_torusJacobianRatio (ha₈ : 0 ≤ a₈)
+/-- **The Jacobian ratio `𝒥(gA)/𝒥(0)` is Borel along a chart family** (Core, `eq:jacobian`;
+`measurable_fluctJacobian_div_comp`). -/
+theorem measurable_torusJacobianRatio
     (ha₈' : (2 + 4 * S.L ^ 3 * unitConst r S.L) * a₈ ≤ unitFixedRadius r S.L) :
-    Measurable fun x ↦ torusJacobianRatio hr hG S e he R a₀v a₁v n hn g (W x) (A x) := by
-  have hJ := (continuousOn_fluctJacobian (hG := hG) (S := torusStepSets S e he R n hn) hr S.odd_L
-    (S.three_le_cellNum_succ hn) ha₈').domRestrict
-  have h0 : ∀ x, (torusReference hr hG S e he R a₀v a₁v n hn (W x),
-      (0 : TorusFluct hG S e he R n hn)) ∈ fluctChartDomain hG r (torusStepSets S e he R n hn) a₈ :=
-    fun x ↦ (h.isCoordinateSetting x).mk_mem_fluctChartDomain (by simpa using ha₈)
-  have hq := (hJ.measurable.comp ((h.measurable_reference.prodMk
-    (h.measurable_fluct.const_smul g)).subtype_mk (h := h.mem_fluctChartDomain))).div
-    (hJ.measurable.comp ((h.measurable_reference.prodMk measurable_const).subtype_mk (h := h0)))
-  dsimp only [Function.comp_def, Set.domRestrict_apply] at hq
-  unfold torusJacobianRatio
-  exact hq
+    Measurable fun x ↦ torusJacobianRatio hr hG S e he R a₀v a₁v n hn g (W x) (A x) :=
+  measurable_fluctJacobian_div_comp hr S.odd_L (S.three_le_cellNum_succ hn) ha₈'
+    h.measurable_reference (h.measurable_fluct.const_smul g) h.mem_fluctChartDomain
 
 /-- **The remainder `𝐏^{(n)}` is Borel along a chart family** (Core, `eq:fluctuation-weight`,
 `thm:fluctuation-coordinates`(iii)), where the minimal configuration `U_n` of the old sequence is a
 Borel function of its data and the form `Γ` is Borel along the family: the moved field and the
 Jacobian ratio are (`measurable_torusMovedField`, `measurable_torusJacobianRatio`), and the
 actions and the gauge-fixing function are continuous. -/
-theorem measurable_torusRemainder (ha₈ : 0 ≤ a₈)
+theorem measurable_torusRemainder
     (ha₈' : (2 + 4 * S.L ^ 3 * unitConst r S.L) * a₈ ≤ unitFixedRadius r S.L)
     (hU : Measurable (torusBackground hr hG S e he R a₀v a₁v n (by omega)))
     (hΓ : Measurable fun x ↦ torusGaussForm hr hG S e he R a₀v a₁v n hn (W x) (A x)) :
@@ -256,7 +230,7 @@ theorem measurable_torusRemainder (ha₈ : 0 ≤ a₈)
     ((TransportRule.mean S hr hG).measurable_gaugeFixingFunction n hn Finset.univ).comp hmov
   exact ((measurable_const.mul (((hre.comp (hU.comp hmov)).sub
     (hre.comp h.measurable_background)).add hfix)).add
-    (Real.measurable_log.comp (h.measurable_torusJacobianRatio ha₈ ha₈'))).add (hΓ.div_const 2)
+    (Real.measurable_log.comp (h.measurable_torusJacobianRatio ha₈'))).add (hΓ.div_const 2)
 
 end IsChartFamily
 
@@ -278,7 +252,7 @@ theorem mapsTo_fluctChartDomain_torusReference (ht : 0 ≤ t) (hta : t ≤ a₈)
       (fluctChartDomain hG r (torusStepSets S e he R n hn) a₈) := fun _ hA ↦
   hW.mk_mem_fluctChartDomain ((norm_lieForm_smul_le_of_mem_fluctDomain hg ht hA).trans hta)
 
-omit [NeZero R] in
+omit [NeZero N] [NeZero R] in
 /-- **The moved field `e^{iB'(gA)} V^{(n)}` is continuous in the fluctuation** on the set
 `g ‖A(b)‖ ≤ t` (Core, `thm:fluctuation-coordinates`(iii)), at a field `W` whose reference field
 `V^{(n)}` is a setting of the coordinates, for `0 ≤ t ≤ a₈`, `a₈` a radius of
@@ -315,7 +289,7 @@ theorem measurable_domRestrict_torusRemainder (ht : 0 ≤ t) (hta : t ≤ a₈)
       (torusRemainder hr hG S e he R a₀v a₁v n hn g W)) :=
   (IsChartFamily.of_mem_fluctDomain (W := fun _ : fluctDomain hG g t ↦ W) ht hta hg
     measurable_const measurable_subtype_coe (fun _ ↦ hW) fun A ↦ A.2).measurable_torusRemainder
-    (ht.trans hta) ha₈' hU
+    ha₈' hU
     ((QuadraticMap.continuous_of_finiteDimensional _).measurable.comp measurable_subtype_coe)
 
 /-- **The exponent is Borel on the set `g ‖A(b)‖ ≤ t`** where the remainder and the old action at

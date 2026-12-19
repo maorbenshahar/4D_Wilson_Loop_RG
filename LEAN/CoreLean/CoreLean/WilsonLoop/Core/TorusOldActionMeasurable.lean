@@ -228,8 +228,7 @@ averages in the chain and the form `Γ` is Borel along the family: the remainder
 averages in the chain. -/
 theorem measurable_torusMovedExponent {j : ℕ} (hj : j + 1 ≤ n)
     (hE : Measurable ((torusAveragesIn hr S 𝒲 j).domRestrict
-      (torusOldAction hr hG S e he R a₀v a₁v g β χ j)))
-    (ht : 0 ≤ t j ∧ t j ≤ fluctCoordRadius r S.L) {α : Type*} [MeasurableSpace α]
+      (torusOldAction hr hG S e he R a₀v a₁v g β χ j))) {α : Type*} [MeasurableSpace α]
     {W : α → GField G (S.cellNum (j + 1))} {A : α → TorusFluct hG S e he R j (hj.trans hnk)}
     (hWA : IsChartFamily hr a₀v a₁v (g j) (fluctCoordRadius r S.L) W A)
     (hW : ∀ x, W x ∈ 𝒲 (j + 1)) (hA : ∀ x, A x ∈ fluctDomain hG (g j) (t j))
@@ -239,7 +238,7 @@ theorem measurable_torusMovedExponent {j : ℕ} (hj : j + 1 ≤ n)
   have ha₈ := mul_fluctCoordRadius_le hr.pos S.L_pos
   have hmov := (h𝒲.measurable_torusBackground (Nat.le_of_succ_le hj)).comp
     (hWA.measurable_torusMovedField ha₈)
-  exact (hWA.measurable_torusRemainder (ht.1.trans ht.2) ha₈
+  exact (hWA.measurable_torusRemainder ha₈
     (h𝒲.measurable_torusBackground (Nat.le_of_succ_le hj)) hΓ).add
     (hE.comp (hmov.subtype_mk (h := fun x ↦ h𝒲.mem_torusAveragesIn_moved hj (hW x) (hA x))))
 
@@ -276,7 +275,7 @@ theorem measurable_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
       (fun p : s ↦ p.1.2) :=
     IsChartFamily.of_mem_fluctDomain ht.1 ht.2 hg hUs hAs
       (fun p ↦ h𝒲.isCoordinateSetting hj p.1.1.2) fun p ↦ p.2
-  have hexp := h𝒲.measurable_torusMovedExponent hj hE ht hWA (fun p ↦ p.1.1.2) (fun p ↦ p.2)
+  have hexp := h𝒲.measurable_torusMovedExponent hj hE hWA (fun p ↦ p.1.1.2) (fun p ↦ p.2)
     (hΓ.comp hs)
   have hEU := hE.comp (hU.subtype_mk (h := fun W ↦ h𝒲.mem_torusAveragesIn_background hj W.2))
   have hF : Measurable (s.domRestrict fun p ↦ torusExponent hr hG S e he R a₀v a₁v j
@@ -358,7 +357,7 @@ theorem measurable_domRestrict_torusMovedExponent (hg : ∀ j < n, 0 ≤ g j)
       (torusMovedExponent hr hG S e he R a₀v a₁v j (hj.trans hnk) (g j)
         (torusOldAction hr hG S e he R a₀v a₁v g β χ j) W)) :=
   h𝒲.measurable_torusMovedExponent hj
-    (h𝒲.measurable_torusOldAction hg ht hχ j (Nat.le_of_succ_le hj)) (ht j (by omega))
+    (h𝒲.measurable_torusOldAction hg ht hχ j (Nat.le_of_succ_le hj))
     (IsChartFamily.of_mem_fluctDomain (W := fun _ : fluctDomain hG (g j) (t j) ↦ W)
       (ht j (by omega)).1 (ht j (by omega)).2 (hg j (by omega)) measurable_const
       measurable_subtype_coe (fun _ ↦ h𝒲.isCoordinateSetting hj hW) fun A ↦ A.2)

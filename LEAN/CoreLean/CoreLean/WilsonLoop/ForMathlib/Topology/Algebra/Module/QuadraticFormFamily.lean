@@ -14,12 +14,31 @@ and `M_x` the matrix of the polar form, whose entries are `Q_x` at sums of basis
 
 ## Main statements
 
+* `QuadraticMap.continuousAt_toMatrix_associated`: the entries of the matrices of the polar forms
+  in a basis are continuous at `x₀` when the values `Q_x(y)` are, over any topological ring in
+  which `2` is invertible.
 * `QuadraticForm.continuousAt_uncurry_of_forall`: the joint continuity at a point.
 * `QuadraticForm.continuousOn_uncurry_of_forall`: its form on a set of parameters, all vectors.
 -/
 
 open Filter
 open scoped Topology
+
+namespace QuadraticMap
+
+/-- **The matrix of the polar form of a family of quadratic forms is continuous in the parameter**
+where its values are: if `x ↦ Q_x(y)` is continuous at `x₀` for every `y`, then so is every entry
+`Q_x(b_i, b_j) = ⅟2 (Q_x(b_i + b_j) - Q_x(b_i) - Q_x(b_j))` of the matrix of the polar form of
+`Q_x` in a basis `b`. -/
+theorem continuousAt_toMatrix_associated {X R E ι : Type*} [TopologicalSpace X] [CommRing R]
+    [TopologicalSpace R] [IsTopologicalRing R] [Invertible (2 : R)] [AddCommGroup E] [Module R E]
+    [Fintype ι] [DecidableEq ι] {Q : X → QuadraticMap R E R} {x₀ : X}
+    (hQ : ∀ y, ContinuousAt (fun x ↦ Q x y) x₀) (b : Module.Basis ι R E) (i j : ι) :
+    ContinuousAt (fun x ↦ LinearMap.BilinForm.toMatrix b (associated (Q x)) i j) x₀ := by
+  simp only [LinearMap.BilinForm.toMatrix_apply, associated_apply]
+  exact continuousAt_const.mul (((hQ _).sub (hQ _)).sub (hQ _))
+
+end QuadraticMap
 
 namespace QuadraticForm
 
@@ -34,14 +53,11 @@ continuous at `(x₀, y₀)` (`QuadraticForm.apply_eq_dotProduct_toMatrix`: in a
 theorem continuousAt_uncurry_of_forall {x₀ : X} (hQ : ∀ y, ContinuousAt (fun x ↦ Q x y) x₀)
     (y₀ : E) : ContinuousAt (fun p : X × E ↦ Q p.1 p.2) (x₀, y₀) := by
   have b : Module.Basis (Fin (Module.finrank ℝ E)) ℝ E := Module.finBasis ℝ E
-  have hM : ∀ i j, ContinuousAt (fun x ↦ QuadraticMap.associated (Q x) (b i) (b j)) x₀ :=
-    fun i j ↦ by
-      simp only [QuadraticMap.associated_apply]
-      exact continuousAt_const.mul (((hQ _).sub (hQ _)).sub (hQ _))
+  have hM := QuadraticMap.continuousAt_toMatrix_associated hQ b
   have hc : Continuous (b.equivFun : E → Fin (Module.finrank ℝ E) → ℝ) :=
     LinearMap.continuous_of_finiteDimensional _
   simp_rw [QuadraticForm.apply_eq_dotProduct_toMatrix (Q _) b, dotProduct, Matrix.mulVec,
-    dotProduct, LinearMap.BilinForm.toMatrix_apply]
+    dotProduct]
   have hM' := fun i j ↦ (hM i j).comp (x := (x₀, y₀)) continuousAt_fst
   simp only [Function.comp_def] at hM'
   have hc' : ∀ i, Continuous fun p : X × E ↦ b.equivFun p.2 i :=

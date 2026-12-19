@@ -14,6 +14,9 @@ continuous at every `W` with `‖W - 1‖ < 2` in the operator norm, from the co
 
 * `CoreLean.GaugeGroup.LieSpace.continuousAt_logChart`: `logChart` is continuous at `W` for
   `‖W - 1‖ < 2`.
+* `CoreLean.GaugeGroup.LieSpace.continuousAt_logChartAt`: the chart `V ↦ (1/i) log(V w⁻¹)` centred
+  at `w : β → G` (`logChartAt`) is continuous at every `V` with `‖V(b) w(b)⁻¹ - 1‖ < 2`, in
+  particular at `w` (`continuousAt_logChartAt_self`).
 
 ## References
 
@@ -56,5 +59,20 @@ theorem continuousAt_logChart {W : G.carrier} (hW : ‖((W : GLN) : Mat) - 1‖ 
     harg.comp (f := fun V : G.carrier ↦
       (⟨((V : GLN) : Mat), G.unitary _ V.2⟩ : _root_.unitary Mat)) hu.continuousAt
   exact hlin.continuousAt.comp (continuous_subtype_val.continuousAt.comp h2)
+
+/-- **The logarithm chart centred at `w` is continuous near `w`** (Core `lem:logarithm`): for
+functions `w, V : β → G` with `‖V(b) w(b)⁻¹ - 1‖ < 2` at every `b`, `V ↦ (1/i) log(V w⁻¹)`
+(`logChartAt`) is continuous at `V`, coordinatewise by `continuousAt_logChart`. -/
+theorem continuousAt_logChartAt {β : Type*} {w V : β → G.carrier}
+    (hV : ∀ b, ‖(((V b * (w b)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ < 2) :
+    ContinuousAt (logChartAt hG w) V :=
+  continuousAt_pi.2 fun b ↦ (continuousAt_logChart hG (hV b)).comp
+    (f := fun V : β → G.carrier ↦ V b * (w b)⁻¹)
+    ((continuous_apply b).mul continuous_const).continuousAt
+
+/-- **The logarithm chart centred at `w` is continuous at `w`** (`continuousAt_logChartAt`). -/
+theorem continuousAt_logChartAt_self {β : Type*} (w : β → G.carrier) :
+    ContinuousAt (logChartAt hG w) w :=
+  continuousAt_logChartAt hG fun b ↦ by simp
 
 end CoreLean.GaugeGroup.LieSpace

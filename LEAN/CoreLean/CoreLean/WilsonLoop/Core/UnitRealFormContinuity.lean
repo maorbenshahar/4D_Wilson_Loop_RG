@@ -1,7 +1,7 @@
+import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.StepFunctional
 import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamily
-import CoreLean.WilsonLoop.Lattice.GFieldChart
 
 /-!
 # The form of the unit lattice is continuous in the configuration
@@ -12,8 +12,8 @@ the unit lattice of a step is holomorphic in the pair; the Lean form
 `B̃ ↦ ⟨C B̃, Δ^{(n)} C B̃⟩` along analytic families of gauge fields through a regular field.  This
 file turns it into continuity in the topology of the gauge fields, jointly with `B̃`, at the pairs
 `(U, J(U))` of the regular fields: near a gauge field `U₀` every gauge field is `e^{ip} U₀`
-(`GField.continuousAt_comp_chartAt_iff`), the chart `p ↦ e^{ip} U₀` is an analytic family
-(`GField.analyticFamilyAt_chartAt`) with an analytic current, and a family of quadratic forms
+(`continuousAt_comp_expField_iff`), the chart `p ↦ e^{ip} U₀` is an analytic family
+(`analyticFamilyAt_expField`) with an analytic current, and a family of quadratic forms
 continuous at every vector is jointly continuous (`QuadraticForm.continuousAt_uncurry_of_forall`).
 
 ## Main statements
@@ -48,9 +48,9 @@ variable (hG : G.LieInput) in
 
 At a fixed `B̃` the value is analytic along the chart `p ↦ e^{ip} U₀`, an analytic family of gauge
 fields through `U₀` with the analytic current `J(e^{ip} U₀)`
-(`exists_analyticAt_unitRealForm_stepData`, `GField.analyticFamilyAt_chartAt`,
+(`exists_analyticAt_unitRealForm_stepData`, `analyticFamilyAt_expField`,
 `Config.AnalyticFamilyAt.analyticAt_current`), hence continuous in the gauge field at `U₀`
-(`GField.continuousAt_comp_chartAt_iff`); a family of quadratic forms continuous at every vector is
+(`continuousAt_comp_expField_iff`); a family of quadratic forms continuous at every vector is
 jointly continuous (`QuadraticForm.continuousAt_uncurry_of_forall`). -/
 theorem exists_continuousAt_unitRealForm_stepData [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ Mc ≥ L, ∀ {r : ℝ}, G.IsLogRadius r → ∃ a > (0 : ℝ), ∀ {S : Scales}, S.L = L →
@@ -73,28 +73,27 @@ theorem exists_continuousAt_unitRealForm_stepData [ConnectedSpace G.carrier] (L 
     (Q := fun U ↦ unitRealForm hG (D.stepData r n hn U.toConfig
       (current (S.spacing 0 : ℂ) hG U.toConfig)) (S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ))
     (fun x ↦ ?_) x₀
-  refine (GField.continuousAt_comp_chartAt_iff (hG := hG) hr (X := ℝ) (V₀ := U₀)
+  refine (continuousAt_comp_expField_iff hG hr (X := ℝ) (V₀ := U₀)
     (f := fun U : GField G S.size ↦ unitRealForm hG (D.stepData r n hn U.toConfig
       (current (S.spacing 0 : ℂ) hG U.toConfig)) (S.unitStarBondsIn n hn (D.Ω (n + 1)) Λ) x)).1 ?_
   -- the current along the chart is analytic, and at `0` it is that of `U₀`
-  have hJ := (GField.analyticFamilyAt_chartAt (hG := hG) U₀ 0 :
-    Config.AnalyticFamilyAt (fun p ↦ (GField.chartAt U₀ p).toConfig) 0).analyticAt_current hG
+  have hJ := (analyticFamilyAt_expField hG U₀ 0 :
+    Config.AnalyticFamilyAt (fun p ↦ (expField hG U₀ p).toConfig) 0).analyticAt_current hG
       (S.spacing 0 : ℂ)
   have hJ₀ : ∀ μ y,
-      current (S.spacing 0 : ℂ) hG (GField.chartAt (hG := hG) U₀ 0).toConfig μ y ∈ G.lieC ∧
+      current (S.spacing 0 : ℂ) hG (expField hG U₀ 0).toConfig μ y ∈ G.lieC ∧
       S.spacing (min (D.toDomSeq.sc y) n) ^ 3 *
-        ‖current (S.spacing 0 : ℂ) hG (GField.chartAt (hG := hG) U₀ 0).toConfig μ y -
+        ‖current (S.spacing 0 : ℂ) hG (expField hG U₀ 0).toConfig μ y -
           current (S.spacing 0 : ℂ) hG U₀.toConfig μ y‖ < a := by
-    rw [GField.chartAt_zero]
+    rw [expField_zero]
     intro μ y
     refine ⟨current_mem_lieC _ _ (fun μ y ↦ AverageHolo.carrier_le_complexified G G.isClosed_mats
       G.isConnected_carrier (U₀ μ y).2) μ y, ?_⟩
     rw [sub_self, norm_zero, mul_zero]
     exact ha
-  exact (H hS D hn hR hMc hΩ hα hMα U₀ hU₀ (U := GField.chartAt (hG := hG) U₀)
-    (J := fun p ↦ current (S.spacing 0 : ℂ) hG (GField.chartAt (hG := hG) U₀ p).toConfig)
-    (GField.chartAt_zero (hG := hG) U₀) hJ₀ (GField.analyticFamilyAt_chartAt (hG := hG) U₀ 0) hJ
-    Λ x).continuousAt
+  exact (H hS D hn hR hMc hΩ hα hMα U₀ hU₀ (U := expField hG U₀)
+    (J := fun p ↦ current (S.spacing 0 : ℂ) hG (expField hG U₀ p).toConfig)
+    (expField_zero hG U₀) hJ₀ (analyticFamilyAt_expField hG U₀ 0) hJ Λ x).continuousAt
 
 end CoreLean.WilsonLoop.DomainSeq
 
