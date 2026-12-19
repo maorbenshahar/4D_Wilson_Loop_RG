@@ -42,10 +42,12 @@ families of `D̄_0`, `D̄_0ᵀ`, `Π̃` and of the Hessian `𝐇(U(B))` of the f
   projection and the Feynman operator of the cosets are vertex families**, with the symbols
   `R(p')` and `F(p')` at `0`.
 
-## The gap (sorried)
+## The symbols of the vertices of the Hessian
 
 * `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_chainHessianFamily`: the symbols of
-  the vertices of `𝐇(U(B))`.
+  the vertices of `𝐇(U(B))`, by the chain rule along the logarithm of `U(B)`
+  (`hasVertexSymbolsAlong_chainConfigFamily`), from the symbols of the Taylor coefficients of the
+  logarithm (`eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`, sorried).
 
 ## References
 
@@ -169,7 +171,7 @@ theorem chainCosetFeynmanFamily_eq_comp (n m : ℕ)
   rw [chainCosetFeynmanOperator, cosetFeynmanOperator,
     (isSymmetric_one_sub_cosetRangeProj _ _ _ _).adjoint_eq, AddMonoidHom.comp_id]
 
-/-! ### The gap -/
+/-! ### The symbols of the vertices of the Hessian -/
 
 /-- **The vertices of the Hessian `𝐇(U(B))` of the fine lattice have symbols along the chain**
 (Supplement `S-sec:symbols`, "The operators", "Symbols"; `S-eq:top-vertices`, with the Taylor
@@ -179,20 +181,16 @@ have fibres on the cells of `T^{(n+1)}` which are, on the tori of the chain of l
 functions of the momenta alone, periodic and continuous off their singular points
 (`HasVertexSymbolsAlong`).
 
-The planned proof, as for `D̄_j(U(B))`
-(`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`): `𝐇(V)` is a bond-local
-stencil `G(z) = 𝐇(e^{iz})` in the logarithm `z = Φ(B)` of `U(B)` (`Core/HessianBondStencil.lean`,
-`logField`), and the chain rule for the symbols of the vertices
-(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) gives the vertices of `𝐇(U(B))` from the
-symbols of the Taylor coefficients of `Φ` (`HasTaylorSymbolsAlong`, for an equivariant `Φ`
-`HasTaylorSymbolsAlong.of_isEquivariantNear`; `S-lem:top-taylor` (i): `A₁ = H_k B`) and of the
-vertices of `G` at the Bloch waves of the charts of the tower
-(`HasBlochVertexSymbolsAlong`, `hasBlochVertexSymbolsAlong_bareLevelHessianFamily`); on the
-bare torus, where `U = e^{ib}`, the vertices are those of the stencil
-(`hasVertexSymbols_bareLevelHessianFamily`).
-
-**Sorried**: the symbols of the Taylor coefficients of `Φ` and the identification of `𝐇(U(B))`
-with `G(Φ(B))`. -/
+The proof is the chain rule for the symbols of the vertices
+(`hasVertexSymbolsAlong_chainConfigFamily`,
+`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`): near `B = 0` on the large tori,
+`𝐇(U(B)) = G(Φ(B))` for the logarithm `Φ(B)` of `U(B)`
+(`eventually_towerConfig_chainLandauConfig_eq_expField`) and the bond-local stencil
+`G(z) = 𝐇(e^{iz})` (`Core/HessianBondStencil.lean`), whose vertices at the Bloch waves of the top
+lattice have symbols (`hasBlochVertexSymbolsAlong_bareLevelHessianFamily`), and the Taylor
+coefficients of `Φ` have symbols (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`; the
+values on a cell are `S-lem:top-taylor` (i)–(ii), sorried in
+`eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`). -/
 theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
       ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -200,16 +198,13 @@ theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpa
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m _ ↦ P.chainHessianFamily n m) s₁ s₁' s₂ := by
-  -- planned: the chain rule for `𝐇(U(B)) = G(Φ(B))`, `Φ(B) = log U(B)`, from the stencil of the
-  -- Hessian (its vertices on the bare torus: `hasVertexSymbols_bareLevelHessianFamily`)
-  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0}
-  have _ := @hasVertexSymbols_bareLevelHessianFamily
-  -- the input `G`: the vertices of the Hessian at the Bloch waves of the top lattice
-  have _ := @hasBlochVertexSymbolsAlong_bareLevelHessianFamily
-  -- the input `Φ`: the symbols of the Taylor coefficients of an equivariant map
-  have _ := @HasTaylorSymbolsAlong.of_isEquivariantNear.{0, 0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
+    eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
+    with P hT hid han n
+  obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
+  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT (hid n) (fun m ↦ (han n m).1)
+    (fun m ↦ (han n m).2) (P.hasBlochVertexSymbolsAlong_bareLevelHessianFamily n)
+    fun _ ↦ contDiffAt_bareLevelHessianFamily _ _⟩
 
 /-! ### The vertex families -/
 

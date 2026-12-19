@@ -1,0 +1,297 @@
+import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+import CoreLean.WilsonLoop.Core.LevelCosetCovariance
+import CoreLean.WilsonLoop.Core.TowerChart
+import CoreLean.WilsonLoop.Core.VertexChainRule
+import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+
+/-!
+# The logarithmic coordinates of the configuration in the Landau gauge
+
+Supplement `S-sec:symbols` ("The operators": the coordinates `e^{iηA}U` of the core),
+`S-lem:top-taylor` (i): the configuration `U(B)` in the Landau gauge of the top level of the chain,
+read on the fine lattice of the tower, is `e^{iΦ(B)}` near `B = 0` for the field
+`Φ(B) = (1/i) log U(B)` of `𝔤`-valued `1`-forms (`chainLogField`,
+`eventually_towerConfig_chainLandauConfig_eq_expField`).  The map `Φ` is real analytic at `0` with
+`Φ(0) = 0` (`analyticAt_chainLogField`, `chainLogField_zero`), and equivariant under the
+translations of the top lattice (`eventually_isEquivariantNear_chainLogField`), so that its Taylor
+coefficients at the plane waves are Bloch waves; their values on a cell have symbols
+(`S-lem:top-taylor` (i)–(ii), `eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`,
+**sorried**).
+
+The operators of the fine lattice at `U(B)` are then the families of the bare torus of the fine
+lattice, read at `Φ(B)`: `A(U(B)) = A(e^{iΦ(B)})`.  This is the form in which the chain rule for the
+symbols of the vertices applies (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`): the
+vertices of every family `B ↦ A(U(B))` whose bare family `b ↦ A(e^{ib})` has symbols at the Bloch
+waves of the top lattice have symbols (`hasVertexSymbolsAlong_chainConfigFamily`).
+
+## Main definitions
+
+* `ZeroCouplingSetting.chainLogField P n m B`: `Φ(B) = (1/i) log U(B)` on the bonds of the fine
+  lattice, projected onto `𝔤` (`LieSpace.proj`).
+
+## Main statements
+
+* `ZeroCouplingSetting.chainLogField_zero`, `ZeroCouplingSetting.analyticAt_chainLogField`.
+* `ZeroCouplingSetting.chainLogField_eq_logField`: `Φ(B)` is the logarithm `logField` of `U(B)`
+  where `U(B)` has its values in `G` near `1`.
+* `ZeroCouplingSetting.eventually_towerConfig_chainLandauConfig_eq_expField`: `U(B) = e^{iΦ(B)}`.
+* `ZeroCouplingSetting.eventually_isEquivariantNear_chainLogField`: `Φ` is equivariant.
+* `ZeroCouplingSetting.eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`: the values on
+  a cell of the Taylor coefficients of `Φ` have symbols (**sorried**, `S-lem:top-taylor`).
+* `ZeroCouplingSetting.eventually_exists_hasTaylorSymbolsAlong_chainLogField`: the Taylor
+  coefficients of `Φ` have symbols.
+* `ZeroCouplingSetting.hasVertexSymbolsAlong_chainConfigFamily`: the vertices of `B ↦ A(U(B))`.
+
+## References
+
+* Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols`, `S-lem:top-taylor`; Core `lem:logarithm`.
+-/
+
+open Filter Representation
+open scoped Topology Matrix.Norms.L2Operator LinearMap.ModuleTopology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+namespace ZeroCouplingSetting
+
+open GaugeGroup
+open scoped TowerAction
+
+attribute [local instance] AddAction.prodSnd
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+  (P : ZeroCouplingSetting G L)
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
+local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
+
+/-! ### The logarithm of the configuration -/
+
+/-- **The logarithmic coordinates of `U(B)` on the fine lattice** (Supplement `S-sec:symbols`, the
+coordinates `e^{iηA}U` of the core at `U = 1`): `Φ(B)(μ, x) = (1/i) log U(B)_μ(x)`, projected onto
+`𝔤` (`LieSpace.proj`), the configuration `U(B)` being read on the fine lattice of the tower
+(`towerConfig`).  Near `B = 0`, where `U(B)` has its values in `G` near `1`, it is the logarithm
+`logField` of the exponential chart (`chainLogField_eq_logField`). -/
+def chainLogField (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace := fun c ↦
+  LieSpace.proj G.lieInput_of_compactSpace
+    ((1 / Complex.I : ℂ) • LogM ((P.towerConfig n m (P.chainLandauConfig n m B) c.1 c.2 : GLN) :
+      Mat))
+
+/-- **`Φ(0) = 0`**, where `U(0) = 1` (`LogM_one`). -/
+theorem chainLogField_zero {n m : ℕ} (h1 : P.chainLandauConfig n m 0 = 1) :
+    P.chainLogField n m 0 = 0 := by
+  funext c
+  simp [chainLogField, h1, towerConfig, Config.cast_one, LogM_one]
+
+/-- **`Φ` is real analytic at `0`** (Core `lem:logarithm`): the values of `U(B)` are real analytic
+at `0`, where they are `1`, and the logarithm is analytic on the ball `‖W - 1‖ < 1`
+(`analyticOnNhd_LogM`). -/
+theorem analyticAt_chainLogField {n m : ℕ} (h1 : P.chainLandauConfig n m 0 = 1)
+    (hA : ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0) :
+    AnalyticAt ℝ (P.chainLogField n m) 0 := by
+  refine analyticAt_pi_iff.2 fun c ↦ ?_
+  have hL : AnalyticAt ℝ (fun B ↦ (1 / Complex.I : ℂ) •
+      LogM ((P.towerConfig n m (P.chainLandauConfig n m B) c.1 c.2 : GLN) : Mat)) 0 := by
+    simp only [towerConfig, Config.cast_apply_eq]
+    exact (((analyticOnNhd_LogM _ (by simp [h1])).const_smul
+      (c := (1 / Complex.I : ℂ))).restrictScalars (𝕜 := ℝ)).comp (hA c.1 _)
+  exact ((LieSpace.proj G.lieInput_of_compactSpace).toContinuousLinearMap.analyticAt _).comp hL
+
+/-- **`Φ(B)` is the logarithm of `U(B)` in the exponential chart** (Core `lem:logarithm`(ii);
+`LieSpace.logChart_eq_proj_smul_logM`): where `U(B)` has its values in `G`, in the ball
+`‖W - 1‖ ≤ r_G`, `Φ(B)` is `logField` of the gauge field `U(B)` at the centre `1`. -/
+theorem chainLogField_eq_logField {r : ℝ} (hr : G.IsLogRadius r) {n m : ℕ}
+    {B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace}
+    (hG : LatticeKappa.IsGField G (P.towerConfig n m (P.chainLandauConfig n m B)))
+    (hB : ∀ μ x, ‖((P.towerConfig n m (P.chainLandauConfig n m B) μ x : GLN) : Mat) - 1‖ ≤ r) :
+    P.chainLogField n m B = logField G.lieInput_of_compactSpace 1 (GField.ofConfig _ hG) := by
+  funext c
+  have h := hB c.1 c.2
+  rw [← GField.coe_ofConfig_apply _ hG] at h
+  rw [logField_apply, Pi.one_apply, Pi.one_apply, inv_one, mul_one,
+    LieSpace.logChart_eq_proj_smul_logM hr h, GField.coe_ofConfig_apply]
+  rfl
+
+/-- **`U(B) = e^{iΦ(B)}`** where `U(B)` has its values in `G`, in the ball `‖W - 1‖ ≤ r_G`
+(`chainLogField_eq_logField`, `expField_logField`). -/
+theorem towerConfig_chainLandauConfig_eq_expField {r : ℝ} (hr : G.IsLogRadius r) {n m : ℕ}
+    {B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace}
+    (hG : LatticeKappa.IsGField G (P.towerConfig n m (P.chainLandauConfig n m B)))
+    (hB : ∀ μ x, ‖((P.towerConfig n m (P.chainLandauConfig n m B) μ x : GLN) : Mat) - 1‖ ≤ r) :
+    P.towerConfig n m (P.chainLandauConfig n m B) =
+      (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig := by
+  rw [P.chainLogField_eq_logField hr hG hB,
+    expField_logField _ hr fun μ x ↦ by simpa using hB μ x, GField.toConfig_ofConfig]
+
+/-- **`U(B) = e^{iΦ(B)}` near `B = 0`** (Supplement `S-sec:symbols`: `U(τ) = e^{ia₀A(τ)}`): in the
+regime, for every step `n + 1`, on the tori of the chain of large side (those which admit the step,
+`Scales.eventually_admitsStep_torusChain`), near `B = 0` the configuration `U(B)` read on the fine
+lattice is the exponential of its logarithmic coordinates: there it has its values in `G`
+(`eventually_isGField_levelLandauConfig`) near `U(0) = 1`
+(`eventually_analyticAt_chainLandauConfig`). -/
+theorem eventually_towerConfig_chainLandauConfig_eq_expField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n, ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0,
+      P.towerConfig n m (P.chainLandauConfig n m B) =
+        (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig := by
+  obtain ⟨r, hr⟩ := G.exists_isLogRadius
+  filter_upwards [eventually_isGField_levelLandauConfig, eventually_analyticAt_chainLandauConfig]
+    with P hGf han n
+  filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
+    (h3 := P.three_le_L) (n := n) (e := P.e)] with m hm
+  obtain ⟨h1, hA⟩ := han n m
+  have hnear : ∀ᶠ B in 𝓝 0, ∀ μ x, ‖((P.chainLandauConfig n m B μ x : GLN) : Mat) - 1‖ ≤ r :=
+    eventually_all.2 fun μ ↦ eventually_all.2 fun x ↦
+      ((hA μ x).continuousAt.sub continuousAt_const).norm.eventually
+        (Iic_mem_nhds (by simpa [h1] using hr.pos))
+  filter_upwards [hGf n m hm n le_rfl, hnear] with B hBG hBr
+  exact P.towerConfig_chainLandauConfig_eq_expField hr ((LatticeKappa.isGField_cast _).2 hBG)
+    fun μ x ↦ by simpa only [towerConfig, Config.cast_apply_eq] using hBr μ _
+
+/-! ### The translations -/
+
+/-- **`Φ` is equivariant under the translations of the top lattice** (Supplement
+`S-lem:top-taylor` (i): `A(τ)` commutes with the translations of `T^{(k)}`): in the regime, for
+every step and every torus of the chain, near `B = 0` the logarithm of the configuration of the
+translated field is the translated logarithm, the translations acting on the fine lattice through
+`towerTranslationHom` (`eventually_chainLandauConfig_translation`,
+`towerConfig_translate_fineTranslationHom`). -/
+theorem eventually_isEquivariantNear_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
+      (translation ℝ (LieSpace G.lieInput_of_compactSpace) (Site ((P.chainScales n m).cellNum
+          (n + 1))) (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsEquivariantNear
+        (translation ℝ (LieSpace G.lieInput_of_compactSpace)
+          (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m 0)))
+        (P.chainLogField n m) 0 := by
+  filter_upwards [eventually_chainLandauConfig_translation] with P hP n m g
+  filter_upwards [hP n m g] with B hB
+  funext c
+  rw [translation_apply]
+  simp only [chainLogField]
+  rw [hB, ← map_neg, towerConfig_translate_fineTranslationHom]
+  simp only [StraightExtension.translate, map_neg, sub_neg_eq_add, add_comm c.2]
+  rfl
+
+/-! ### The Taylor coefficients -/
+
+/-- **The values on a cell of the Taylor coefficients of `Φ` have symbols** (Supplement
+`S-lem:top-taylor` (i)–(ii): `A(τ)` is holomorphic and commutes with the translations of
+`T^{(k)}`, its coefficient of first order is `A₁ = H_k B`; `S-sec:symbols`, "Symbols": "for `N`
+larger than the ranges of the local operators the fibre of each operator at `U = 1` is its
+infinite-volume symbol"): in the regime, for every step `n + 1`, there are functions
+`φ₁(p)`, `φ₁'(p)`, `φ₂(p)` of the momentum, continuous off `p ≡ 0` and periodic, such that on the
+tori of the chain of large side the values on the cells of the top lattice of the derivatives of
+`Φ` at `0` at the plane wave `e_ν ψ_q ⊗ X` and at its conjugate, and of the second derivative at
+the pair, are `φ₁`, `φ₁'`, `φ₂` at the momentum of `q ≠ 0` (`HasTaylorCellSymbolsAlong`).
+
+**Sorried.**  The planned proof: `Φ = a₀𝓗_k` near `0`, `U(τ) = e^{ia₀𝓗_k(τB)}`; the first
+derivative is `a₀H_k`, the minimiser operator at the trivial background, a composite of local
+operators and of inverses of local operators, whose fibres at the momenta `q ≠ 0` are the
+infinite-volume symbols (the fibres compose and invert, `HasFibreSymbol.comp`,
+`HasFibreSymbol.ringInverse`); the second derivative solves the linearised fixed-point equation of
+the core with a local quadratic source, a Bloch wave of `0` whose values on a cell are a
+trigonometric polynomial in `p` (as `stencilBlochSymbol₂`), mapped by the fibre at `0` of the
+inverse.  Not yet in the library: the derivatives of upstream's fixed points `𝓐₀`, `𝖣` of Core
+`prop:fixed-points`, `prop:linearising` at the trivial background as composites of local operators
+and inverses. -/
+theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n : ℕ,
+      ∃ (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace G.lieInput_of_compactSpace →
+          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ)
+        (φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace G.lieInput_of_compactSpace →
+          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ),
+        HasTaylorCellSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+          (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+            LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n) φ₁ φ₁' φ₂ := by
+  sorry
+
+/-- **The Taylor coefficients of `Φ` have symbols** (Supplement `S-lem:top-taylor` (i)–(ii)): the
+coefficients at the plane waves are Bloch waves, `Φ` being equivariant
+(`eventually_isEquivariantNear_chainLogField`, `HasTaylorSymbolsAlong.of_isEquivariantNear`,
+`RealForm.isComplexification_translation`), and their values on a cell have symbols
+(`eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`). -/
+theorem eventually_exists_hasTaylorSymbolsAlong_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n : ℕ,
+      ∃ (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace G.lieInput_of_compactSpace →
+          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ)
+        (φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace G.lieInput_of_compactSpace →
+          Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ),
+        HasTaylorSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+          (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+            LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n) φ₁ φ₁' φ₂ := by
+  filter_upwards [eventually_exists_hasTaylorCellSymbolsAlong_chainLogField,
+    eventually_isEquivariantNear_chainLogField] with P hT he n
+  obtain ⟨φ₁, φ₁', φ₂, h⟩ := hT n
+  -- the translations of the complex fields complexify those of the real fields
+  -- (`RealForm.isComplexification_translation`, by definition)
+  exact ⟨φ₁, φ₁', φ₂, HasTaylorSymbolsAlong.of_isEquivariantNear (fun _ _ _ ↦ rfl) (he n) h⟩
+
+/-! ### The vertices of the families along `U(B)` -/
+
+/-- **The vertices of a family of the fine lattice along `U(B)` have symbols** (Supplement
+`S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`, `S-lem:top-taylor`): if the Taylor
+coefficients of `Φ` have symbols, `U(B) = e^{iΦ(B)}` near `0` on the large tori, `U(0) = 1` and
+`U(B)` is real analytic at `0`, then for every family `A` of maps of the configurations of the
+fine lattice whose bare family `b ↦ A(e^{ib})` is of class `C²` at `0` and has symbols at the
+Bloch waves of the top lattice (`HasBlochVertexSymbolsAlong`), the vertices of
+`B ↦ A(U(B)) = A(e^{iΦ(B)})` have the symbols of the chain rule
+(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`). -/
+theorem hasVertexSymbolsAlong_chainConfigFamily {n : ℕ}
+    {φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace G.lieInput_of_compactSpace →
+      Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ}
+    {φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace G.lieInput_of_compactSpace →
+      Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ}
+    (hT : HasTaylorSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+            LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n) φ₁ φ₁' φ₂)
+    (hid : ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0, P.towerConfig n m (P.chainLandauConfig n m B) =
+      (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig)
+    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
+    (han : ∀ m σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0)
+    {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
+    [Module.Finite ℂ ((D → V') →ₗ[ℂ] (D' → W'))] {Y Y' V W : ℕ → Type*}
+    [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
+    [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)]
+    [∀ m, NormedAddCommGroup (V m)] [∀ m, InnerProductSpace ℝ (V m)]
+    [∀ m, FiniteDimensional ℝ (V m)] [∀ m, NormedAddCommGroup (W m)]
+    [∀ m, InnerProductSpace ℝ (W m)]
+    {c : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D (Y m)}
+    {c' : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D' (Y' m)}
+    {e : ∀ m, RealForm (V m) (Y m → V')} {e' : ∀ m, RealForm (W m) (Y' m → W')}
+    {A : ∀ m, Config N (P.levelSize n m 0) → V m →ₗ[ℝ] W m}
+    {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    {g₁₀ : EuclideanSpace ℝ (Fin 4) →
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    {g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    (hS : HasBlochVertexSymbolsAlong atTop c c' (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      e e' (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
+            LieSpace.realForm G.lieInput_of_compactSpace)
+      (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (A m)) g₁ g₁' g₁₀ g₂)
+    (hS₂ : ∀ m, ContDiffAt ℝ 2 (bareMapFamily G.lieInput_of_compactSpace (A m)) 0) :
+    HasVertexSymbolsAlong atTop c c' e e'
+      (fun m _ ↦ configFamily (P.chainLandauConfig n m) fun U ↦ A m (P.towerConfig n m U))
+      (fun p' p ν X ↦ g₁ p' p (φ₁ p ν X)) (fun p' p μ X ↦ g₁' p' p (φ₁' p μ X))
+      (fun p' p μ ν X ↦ g₂ p' p (φ₁' p μ X) (φ₁ p ν X) + g₁₀ p' (φ₂ p μ ν X)) :=
+  hS.hasVertexSymbolsAlong_comp hT
+    (by
+      filter_upwards [hid] with m hm _
+      filter_upwards [hm] with B hB
+      simp only [configFamily, bareMapFamily, hB])
+    (Eventually.of_forall fun m _ ↦ hS₂ m)
+    (Eventually.of_forall fun m ↦ (P.analyticAt_chainLogField (h1 m) (han m)).contDiffAt)
+    (Eventually.of_forall fun m ↦ P.chainLogField_zero (h1 m))
+
+end ZeroCouplingSetting
+
+end CoreLean.WilsonLoop

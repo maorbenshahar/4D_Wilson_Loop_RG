@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
@@ -17,10 +18,10 @@ transpose are families of the fields `B` of the top lattice (`levelGaugeActionFa
 the chain (`IsVertexFamilyAlong.of_chainConfigFamily`): they complexify the translations of the
 forms of the level, `D̄_j` is covariant at every configuration, analytic along `U(B)`
 (`analyticAt_chainLevelGaugeAction_apply`), with the symbol `σ(p')` of the gradient of the level at
-`U = 1` (`levelGaugeSymbol`); the symbols of the vertices of `D̄_j` are
-the input not yet in the library (`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`,
-sorried: the Taylor coefficients of `U(B)`, `S-lem:top-taylor` (i)), and those of the transpose
-follow by the adjoint rule (`IsVertexFamilyAlong.adjoint`).
+`U = 1` (`levelGaugeSymbol`); the symbols of the vertices of `D̄_j`
+(`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`) are those of the chain rule
+along the logarithm of `U(B)` at the level `0`, and sorried at the levels above it, and those of
+the transpose follow by the adjoint rule (`IsVertexFamilyAlong.adjoint`).
 
 By the rules of the vertex families, the Laplacian of the cosets `Γ₀(U(B)) = D̄_jᵀ D̄_j + P₀`
 (`levelLaplacianFamily`) is a vertex family
@@ -40,10 +41,14 @@ split of the top level.
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelLaplacianFamily`: so is the
   Laplacian of the cosets, with the symbol `σ^* σ` at `0`.
 
-## The gap (sorried)
+## The symbols of the vertices
 
-* `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`: the
-  symbols of the vertices of `D̄_j(U(B))`.
+* `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero`: the
+  symbols of the vertices of `D̄_0(U(B))`, by the chain rule along the logarithm of `U(B)`.
+* `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ`: those
+  of `D̄_{j+1}(U(B))` (sorried).
+* `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`: those of
+  `D̄_j(U(B))` for every level.
 
 ## References
 
@@ -94,7 +99,69 @@ abbrev levelAdjointGaugeActionFamily (n m j : ℕ) :
         LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j)) :=
   configFamily (P.chainLandauConfig n m) fun U ↦ (P.chainLevelGaugeAction n m U j).adjoint
 
-/-! ### The gap -/
+/-! ### The symbols of the vertices -/
+
+/-- **The vertices of `D̄_0(U(B))` have symbols along the chain** (Supplement `S-prop:top-level`
+(b)–(d), `S-eq:top-vertices`; `S-sec:symbols`, "Symbols"): at the level `0` the coarse gauge
+action is the covariant derivative `D_{U(B)}` of the fine lattice (`levelGaugeAction_zero`), and
+near `B = 0` on the large tori `D_{U(B)} = G(Φ(B))` for the logarithm `Φ(B)` of `U(B)`
+(`eventually_towerConfig_chainLandauConfig_eq_expField`) and the bond-local stencil
+`G(z) = D_{e^{iz}}`, whose vertices at the Bloch waves of the top lattice have symbols
+(`hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`); the chain rule
+(`hasVertexSymbolsAlong_chainConfigFamily`) gives the symbols from those of the Taylor coefficients
+of `Φ` (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`). -/
+theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
+      ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ cellForm (Site (P.levelSize n m 0)))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+        (fun m _ ↦ P.levelGaugeActionFamily n m 0) s₁ s₁' s₂ := by
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
+    eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
+    with P hT hid han n
+  obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
+  have e (m : ℕ) : P.levelGaugeActionFamily n m 0 = configFamily (P.chainLandauConfig n m)
+      fun U ↦ covariantDerivative G.lieInput_of_compactSpace 1 (P.towerConfig n m U) :=
+    congrArg (configFamily _) (funext fun _ ↦ levelGaugeAction_zero ..)
+  simp only [e]
+  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT (hid n) (fun m ↦ (han n m).1)
+    (fun m ↦ (han n m).2) (P.hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n)
+    fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt
+      fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d⟩
+
+/-- **The vertices of `D̄_{j+1}(U(B))` have symbols along the chain** (Supplement
+`S-prop:top-level` (b)–(d), `S-eq:top-vertices`, with the Taylor coefficients of
+`S-lem:top-taylor` (i); `S-sec:symbols`, "Symbols"): the levels `j + 1 ≤ n + 1` above the fine
+lattice.
+
+**Sorried.**  The planned proof is the chain rule for the symbols of the vertices
+(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`), as at the level `0`
+(`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero`): near `B = 0`,
+`D̄_j(U(B)) = G_j(Φ_j(B))` with `Φ_j(B)` the logarithm of the averaged configuration `M^j(U(B))`
+on the lattice of the level `j` (`logField`, `expField_logField`), `Φ_j(0) = 0`, and
+`G_j(z) = D_{e^{iz}}` at the spacing `L^j`, a bond-local stencil in `z`, whose vertices at the
+Bloch waves of the charts of the tower have the symbols of
+`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`.  Not yet in the library: the stencil at the
+spacing `L^j`, the logarithm `Φ_j` of `M^j(U(B))` with its equivariance and the symbols of its
+Taylor coefficients (`S-lem:top-taylor` (i): `B_{k,1} = Q_kH_kB - dΛ_kB`), and the identification
+of `D̄_j(U(B))` with `G_j(Φ_j(B))`. -/
+theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j + 1 ≤ n + 1,
+      ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerChart n m (j + 1) hj)
+        (fun m ↦ P.towerBondChart n m (j + 1) hj)
+        (fun m ↦ cellForm (Site (P.levelSize n m (j + 1))))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (j + 1))))
+        (fun m _ ↦ P.levelGaugeActionFamily n m (j + 1)) s₁ s₁' s₂ := by
+  -- planned: the chain rule for `D̄_j(U(B)) = G_j(Φ_j(B))`, `Φ_j(B) = log M^j(U(B))`
+  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0}
+  have _ := @hasBlochVertexSymbolsAlong_of_isBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0}
+  have _ := @HasTaylorSymbolsAlong.of_isEquivariantNear.{0, 0, 0, 0, 0, 0}
+  sorry
 
 /-- **The vertices of `D̄_j(U(B))` have symbols along the chain** (Supplement `S-prop:top-level`
 (b)–(d), `S-eq:top-vertices`, with the Taylor coefficients of `S-lem:top-taylor` (i);
@@ -103,23 +170,9 @@ vertices of first and second order of `B ↦ D̄_j(U(B))` at the plane waves of 
 fibres on the cells of `T^{(n+1)}` which are, on the tori of the chain of large side, functions of
 the momenta alone, periodic and continuous off their singular points (`HasVertexSymbolsAlong`).
 Those of the transpose follow by the adjoint rule
-(`eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily`).
-
-The planned proof is the chain rule for the symbols of the vertices
-(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`): near `B = 0`,
-`D̄_j(U(B)) = G_j(Φ_j(B))` with `Φ_j(B)` the logarithm of the averaged configuration `M^j(U(B))`
-on the lattice of the level `j` (`logField`, `expField_logField`), `Φ_j(0) = 0`, and
-`G_j(z) = D_{e^{iz}}` at the spacing `L^j`, a bond-local stencil in `z`.  The symbols of the
-vertices of `G_j` at the Bloch waves of the charts of the tower (`HasBlochVertexSymbolsAlong`) are
-those of a bond-local stencil (`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`; at the level
-`0`, `hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`; at the levels `j > 0` the
-spacing `L^j` scales the stencil).  The input not yet in the library is the symbols of the Taylor
-coefficients of `Φ_j` at the plane waves (`HasTaylorSymbolsAlong`,
-`HasTaylorSymbolsAlong.of_isEquivariantNear`; `S-lem:top-taylor` (i):
-`A₁ = H_k B`, covariant under the translations of `T^{(k)}`).
-
-**Sorried**: that input, the stencil at the spacing `L^j`, and the identification of `D̄_j(U(B))`
-with `G_j(Φ_j(B))`. -/
+(`eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily`).  The level `0` is
+`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero`, the others
+`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ` (sorried). -/
 theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
@@ -127,14 +180,11 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily
         (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Site (P.levelSize n m j)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
         (fun m _ ↦ P.levelGaugeActionFamily n m j) s₁ s₁' s₂ := by
-  -- planned: the chain rule for `D̄_j(U(B)) = G_j(Φ_j(B))`, `Φ_j(B) = log M^j(U(B))`
-  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0}
-  -- the input `G` at the level `0`: the covariant derivative at the Bloch waves
-  have _ := @hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily
-  -- the input `Φ`: the symbols of the Taylor coefficients of an equivariant map
-  have _ := @HasTaylorSymbolsAlong.of_isEquivariantNear.{0, 0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero,
+    eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ] with P h0 hs n j hj
+  rcases j with _ | j
+  · exact h0 n
+  · exact hs n j hj
 
 /-! ### The vertex families -/
 

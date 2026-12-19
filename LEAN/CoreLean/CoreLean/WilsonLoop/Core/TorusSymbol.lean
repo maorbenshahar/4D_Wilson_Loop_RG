@@ -144,6 +144,22 @@ theorem congr (h : IsTorusSymbolAlong l K S g M)
   obtain rfl : M = M₁ := funext fun p' ↦ funext (hM p')
   exact h
 
+/-- **A symbol of a family is a symbol of every family with eventually the same values** along
+`l`. -/
+theorem congr' (h : IsTorusSymbolAlong l K S g M)
+    {g₁ : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
+    (hg : ∀ᶠ a in l, ∀ q' q, g a q' q = g₁ a q' q)
+    {M₁ : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
+    (hM : ∀ p' p, M p' p = M₁ p' p) : IsTorusSymbolAlong l K S g₁ M₁ := by
+  obtain rfl : M = M₁ := funext fun p' ↦ funext (hM p')
+  exact
+    { periodic_left := h.periodic_left
+      periodic_right := h.periodic_right
+      continuousOn := h.continuousOn
+      eventually_apply_torusMomentum := by
+        filter_upwards [h.eventually_apply_torusMomentum, hg] with a ha hga q hq q' hq'
+        rw [ha q hq q' hq', hga] }
+
 /-- **A constant is a symbol of the constant family.** -/
 theorem const (S : Finset ℤ) (x : E) :
     IsTorusSymbolAlong l K S (fun _ _ _ ↦ x) fun (_ _ : EuclideanSpace ℝ ι) ↦ x where
