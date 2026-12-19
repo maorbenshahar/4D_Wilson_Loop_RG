@@ -32,8 +32,8 @@ This file states it for our pairs (`IsPairSpaceRep`), split along the two entrie
 
 * **Upstream's proof.**  Upstream has proved `prop:space-stability`(i) on its own pairs
   (`RetainedSmallField.space_stability_i`, on a set of the torus of a `SeqDom`).  Its conditions
-  and ours bound the plaquettes of both orientations, as the Core's `S_p` (`def:lattices`), and
-  our representatives are upstream's pairs with the same constants
+  and ours bound the plaquettes of both orientations, as the Core's `S_p` (`def:bonds`(iii), (v)),
+  and our representatives are upstream's pairs with the same constants
   (`IsPairSpaceRep.pairConditions`, `Core/SpaceStabilityBridge.lean`).
 * **The first entry** is proved in `Core/MovedPairConfig.lean` from upstream's estimates at one
   bond or one plaquette (`lem:product`, `eq:difference-of-differences`, `cor:moved-plaquette`),
