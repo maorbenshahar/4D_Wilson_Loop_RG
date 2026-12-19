@@ -87,25 +87,33 @@ theorem AnalyticAt.exists_analyticAt_eventually_apply_eq {f : E₁ × E₂ → F
 
 end ImplicitFunction
 
+section Derivative
+
+variable {𝕜' : Type*} [NontriviallyNormedField 𝕜'] {P : Type*} [NormedAddCommGroup P]
+  [NormedSpace 𝕜' P] {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜' Z] {Φ : P × Z → Z}
+  {p₀ : P} {z₀ : Z}
+
+/-- The partial derivative in `z` of `(p, z) ↦ z - Φ (p, z)` at `(p₀, z₀)` is
+`1 - ∂_z Φ (p₀, z₀)`: if the latter is invertible, the implicit function theorem applies to the
+equation `z = Φ (p, z)`. -/
+theorem DifferentiableAt.isInvertible_fderiv_snd_sub_comp_inr
+    (hΦ : DifferentiableAt 𝕜' Φ (p₀, z₀))
+    (hinv : (ContinuousLinearMap.id 𝕜' Z - fderiv 𝕜' (fun z ↦ Φ (p₀, z)) z₀).IsInvertible) :
+    ((fderiv 𝕜' (fun v : P × Z ↦ v.2 - Φ v) (p₀, z₀)).comp
+      (ContinuousLinearMap.inr 𝕜' P Z)).IsInvertible := by
+  have hd : fderiv 𝕜' (fun v : P × Z ↦ v.2 - Φ v) (p₀, z₀) =
+      ContinuousLinearMap.snd 𝕜' P Z - fderiv 𝕜' Φ (p₀, z₀) :=
+    (hasFDerivAt_snd.sub hΦ.hasFDerivAt).fderiv
+  rwa [hd, ContinuousLinearMap.sub_comp, ContinuousLinearMap.snd_comp_inr,
+    ← hΦ.fderiv_comp_prodMk_right]
+
+end Derivative
+
 section FixedPoint
 
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace 𝕜 P] [CompleteSpace P]
   {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜 Z] [CompleteSpace Z]
   {Φ : P × Z → Z} {f : P → Z} {p₀ : P}
-
-omit [CompleteSpace P] [CompleteSpace Z] in
-/-- The partial derivative in `z` of `(p, z) ↦ z - Φ (p, z)` at `(p₀, z₀)` is
-`1 - ∂_z Φ (p₀, z₀)`: if the latter is invertible, the implicit function theorem applies to the
-equation `z = Φ (p, z)`. -/
-theorem AnalyticAt.isInvertible_fderiv_snd_sub_comp_inr {z₀ : Z} (hΦ : AnalyticAt 𝕜 Φ (p₀, z₀))
-    (hinv : (ContinuousLinearMap.id 𝕜 Z - fderiv 𝕜 (fun z ↦ Φ (p₀, z)) z₀).IsInvertible) :
-    ((fderiv 𝕜 (fun v : P × Z ↦ v.2 - Φ v) (p₀, z₀)).comp
-      (ContinuousLinearMap.inr 𝕜 P Z)).IsInvertible := by
-  have hd : fderiv 𝕜 (fun v : P × Z ↦ v.2 - Φ v) (p₀, z₀) =
-      ContinuousLinearMap.snd 𝕜 P Z - fderiv 𝕜 Φ (p₀, z₀) :=
-    (hasFDerivAt_snd.sub hΦ.differentiableAt.hasFDerivAt).fderiv
-  rwa [hd, ContinuousLinearMap.sub_comp, ContinuousLinearMap.snd_comp_inr,
-    ← hΦ.differentiableAt.fderiv_comp_prodMk_right]
 
 /-- **An analytic family of fixed points through a fixed point**: if `z₀` is a fixed point of
 `Φ (p₀, ·)`, `Φ` is analytic at `(p₀, z₀)` and `1 - ∂_z Φ (p₀, z₀)` is invertible, there is a
@@ -118,7 +126,7 @@ theorem AnalyticAt.exists_analyticAt_isFixedPt {z₀ : Z} (hΦ : AnalyticAt 𝕜
     ∃ f : P → Z, AnalyticAt 𝕜 f p₀ ∧ f p₀ = z₀ ∧
       ∀ᶠ p in 𝓝 p₀, IsFixedPt (fun z ↦ Φ (p, z)) (f p) := by
   obtain ⟨f, hf, hf₀, heq⟩ := (analyticAt_snd.sub hΦ).exists_analyticAt_eventually_apply_eq
-    (hΦ.isInvertible_fderiv_snd_sub_comp_inr hinv)
+    (hΦ.differentiableAt.isInvertible_fderiv_snd_sub_comp_inr hinv)
   refine ⟨f, hf, hf₀, heq.mono fun p hp ↦ ?_⟩
   have h0 : z₀ - Φ (p₀, z₀) = 0 := sub_eq_zero.2 hz₀.eq.symm
   exact (sub_eq_zero.1 (hp.trans h0)).symm
@@ -142,8 +150,8 @@ theorem analyticAt_of_isFixedPt (hΦ : AnalyticAt 𝕜 Φ (p₀, f p₀))
     (hinv : (ContinuousLinearMap.id 𝕜 Z - fderiv 𝕜 (fun z ↦ Φ (p₀, z)) (f p₀)).IsInvertible) :
     AnalyticAt 𝕜 f p₀ := by
   refine AnalyticAt.analyticAt_of_eventually_apply_eq (f := fun v : P × Z ↦ v.2 - Φ v)
-    (u := (p₀, f p₀)) (analyticAt_snd.sub hΦ) (hΦ.isInvertible_fderiv_snd_sub_comp_inr hinv) hf
-    rfl ?_
+    (u := (p₀, f p₀)) (analyticAt_snd.sub hΦ)
+    (hΦ.differentiableAt.isInvertible_fderiv_snd_sub_comp_inr hinv) hf rfl ?_
   filter_upwards [hfix] with p hp
   rw [hp.eq, hfix.self_of_nhds.eq, sub_self, sub_self]
 

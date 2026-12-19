@@ -22,6 +22,7 @@ analyticity of the moves along analytic families and the chart.
   where those of `U(p)` and the form `B(p)` are.
 * `CoreLean.Config.AnalyticFamilyAt.moveC`: a real analytic move of a real analytic family is a
   real analytic family.
+* `CoreLean.Config.gauge_one`: the trivial gauge transformation acts trivially.
 * `CoreLean.Config.continuousAt_logChart_apply`: a value of the chart is continuous at every
   configuration whose quotient by `V₀` at that bond lies within `1` of `1`;
   `CoreLean.Config.continuousAt_logChart`: the chart is continuous at its centre.
@@ -55,12 +56,8 @@ theorem AverageHolo.analyticAt_moveC_apply [NeZero n] {E : Type*} [NormedAddComm
     (σ : Fin 4) (w : Site n) :
     AnalyticAt ℂ (fun p ↦ ((moveC (U p) (B p) σ w : GLN) : Mat)) p₀ := by
   simp only [moveC, Units.val_mul, expU_val]
-  have hBσw : AnalyticAt ℂ (fun p ↦ B p σ w) p₀ :=
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site n ↦ Mat) w).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 ↦ Site n → Mat) σ)).analyticAt _
-      |>.comp hB
-  exact ((NormedSpace.exp_analytic _).comp_of_eq (hBσw.fun_const_smul (c := Complex.I)) rfl).mul
-    (hU σ w)
+  exact ((NormedSpace.exp_analytic _).comp_of_eq
+    ((hB.form1_apply σ w).fun_const_smul (c := Complex.I)) rfl).mul (hU σ w)
 
 /-- **A real analytic move of a real analytic family is a real analytic family**: the values of
 `e^{iB(p)} U(p)` (`AverageHolo.moveC`) are real analytic at `p₀` where those of `U(p)` and the form
@@ -81,6 +78,12 @@ theorem Config.AnalyticFamilyAt.moveC [NeZero n] {E : Type*} [NormedAddCommGroup
 /-! ### The logarithmic chart -/
 
 namespace Config
+
+/-- The trivial gauge transformation acts trivially on the configurations. -/
+@[simp]
+theorem gauge_one (U : Config N n) : U.gauge 1 = U := by
+  funext μ x
+  simp [gauge]
 
 /-- **The logarithmic chart of the configurations at `V₀`**: the exponents
 `B(V) = (1/i) Log(V V₀⁻¹)` of the configurations `V` relative to `V₀`. -/

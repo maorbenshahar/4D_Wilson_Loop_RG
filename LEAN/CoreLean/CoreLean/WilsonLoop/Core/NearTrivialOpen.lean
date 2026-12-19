@@ -112,11 +112,11 @@ not stated in the Core): for every `ρ' > 0` and every bond `c` of `T^{(m)}`, th
 theorem eventually_isNearTrivialWith_ofForm (G : GaugeGroup N) (c : Fin 4 × Site m) {ρ' : ℝ}
     (hρ' : 0 < ρ') :
     ∀ᶠ X in 𝓝 (1 : Form1 N (L * m)), IsNearTrivialWith L G (Config.ofForm X) c ρ' 1
-      (Config.logChart 1 ((Config.ofForm X).gauge 1)) := by
+      (Config.logChart 1 (Config.ofForm X)) := by
   have h : IsNearTrivialWith L G (1 : Config N (L * m)) c 0 1 0 :=
     ⟨fun _ _ ↦ G.carrier.one_mem, rfl, (blockNorm_zero c).le, fun σ w _ _ ↦ by
-      ext1
-      simp [Config.gauge]⟩
-  simpa only [Config.toForm_one] using h.eventually_ofForm hρ' (Real.log_pos one_lt_two)
+      rw [Config.gauge_one, Pi.zero_apply, Pi.zero_apply, smul_zero, expU_zero]; rfl⟩
+  simpa only [Config.toForm_one, Config.gauge_one] using
+    h.eventually_ofForm hρ' (Real.log_pos one_lt_two)
 
 end CoreLean.WilsonLoop

@@ -1,8 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.LieFormAnalytic
-import CoreLean.WilsonLoop.Core.NearTrivialOpen
-import CoreLean.WilsonLoop.Core.UnitFixedPointGerm
 import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 
 /-!
@@ -128,7 +126,7 @@ theorem IsCoordinateSetting.analyticAt_linearisedForm (hr : G.IsLogRadius r) (hL
         unitD r L (Config.ofForm q.1) (unitProj r L (Config.ofForm q.1) S.coarse q.2) c.1 c.2 =
           g q := fun c hc ↦ by
     obtain ⟨u, A, h⟩ := hS₀.near c hc
-    exact exists_analyticAt_unitD_apply_eq hr hL (by omega) hW hY (by rwa [hofForm]) (hY₀ c)
+    exact exists_analyticAt_unitD_apply_eq_of_lt hr hL (by omega) hW hY (by rwa [hofForm]) (hY₀ c)
   choose! g hg hgeq using hgerm
   -- `B' = C Z - h D̃(C Z)`, holomorphic in `(X, Z)` with the germs in the place of `D̃`
   have hF : AnalyticAt ℂ (fun q : Form1 N (L * m) × Form1 N (L * m) ↦

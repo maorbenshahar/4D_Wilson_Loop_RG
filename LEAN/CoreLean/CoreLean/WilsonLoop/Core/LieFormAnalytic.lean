@@ -1,5 +1,3 @@
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.Core.LieForm
 
 /-!
@@ -40,11 +38,8 @@ theorem _root_.AnalyticAt.lieForm {f : E → T → LieSpace hG} (hf : AnalyticAt
 analytic**: at each bond of `T` it is the continuous projection onto `𝔤` (`LieSpace.projL`) of
 the value of the form. -/
 theorem _root_.AnalyticAt.lieRestrict {f : E → Form1 N n} (hf : AnalyticAt ℝ f p₀) :
-    AnalyticAt ℝ (fun p ↦ WilsonLoop.lieRestrict hG T (f p)) p₀ := by
-  refine analyticAt_pi_iff.2 fun b ↦ ?_
-  have hb := ((ContinuousLinearMap.proj (R := ℝ)
-    (φ := fun _ : Site n ↦ Matrix (Fin N) (Fin N) ℂ) b.1.2).comp (ContinuousLinearMap.proj
-      (R := ℝ) (φ := fun _ : Fin 4 ↦ Site n → Matrix (Fin N) (Fin N) ℂ) b.1.1)).analyticAt (f p₀)
-  exact ((LieSpace.projL hG).analyticAt _).comp_of_eq (hb.comp_of_eq hf rfl) rfl
+    AnalyticAt ℝ (fun p ↦ WilsonLoop.lieRestrict hG T (f p)) p₀ :=
+  analyticAt_pi_iff.2 fun b ↦
+    ((LieSpace.projL hG).analyticAt _).comp_of_eq (hf.form1_apply b.1.1 b.1.2) rfl
 
 end CoreLean.WilsonLoop

@@ -191,8 +191,7 @@ theorem analyticAt_unitH_comp [NeZero m] (hL : Odd L) (hr : r ≤ 1)
     (hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L (V p₀) c)) {μ : E → Form1 N m}
     (hμ : AnalyticAt ℂ μ p₀) :
     AnalyticAt ℂ (fun p ↦ unitH r L (V p) cs (μ p)) p₀ :=
-  analyticAt_unitH_comp_of_apply hL hr hV hV₀ hq fun c _ ↦
-    analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hμ c.1) c.2
+  analyticAt_unitH_comp_of_apply hL hr hV hV₀ hq fun c _ ↦ hμ.form1_apply c.1 c.2
 
 /-- **`C = 1 - h L Q̃` is analytic in the configuration** (Core, `def:unit-average`(iii)): along a
 family of configurations with values analytic at `p₀`, at whose value at `p₀` the loops of the
