@@ -148,6 +148,15 @@ end Interior
 
 variable {C : CubeSystem} {G : GaugeGroup N}
 
+/-- **A family of sets of pairs closed under the restrictions to the subsets at the lower
+scales**: the restriction to `X ⊆ Y` of a pair of `S m Y`, with its gauge field, is a pair of
+`S j X` for `j ≤ m` (Core, the proof of `prop:deep-membership`: the conditions of the roots weaken
+on a subset and at a lower scale). -/
+def IsRestrictClosed
+    (S : (m : ℕ) → (X : Finset (Site C.size)) → Set (PairOn N X × SupportField G X)) : Prop :=
+  ∀ ⦃j m : ℕ⦄ ⦃X Y : Finset (Site C.size)⦄ (hXY : X ⊆ Y) ⦃p : PairOn N Y × SupportField G Y⦄,
+    j ≤ m → p ∈ S m Y → (p.1.restrict hXY, SupportField.restrict X (p.2.extend 1)) ∈ S j X
+
 variable (C G) in
 /-- **The roots of the sets `𝔈°`** (Core, the sets `𝔈°` before `prop:deep-membership`), other than
 the trivial pair, as pairs with the gauge fields of their bases:
@@ -173,9 +182,7 @@ structure EvaluationRoots where
   /-- The roots of the minimisers of the first two forms at the scale `m` on `X`. -/
   minimiser : (m : ℕ) → (X : Finset (Site C.size)) → Set (PairOn N X × SupportField G X)
   /-- The roots of the minimisers restrict to roots on the subsets at the lower scales. -/
-  minimiser_restrict : ∀ {j m : ℕ} {X Y : Finset (Site C.size)} (hXY : X ⊆ Y)
-    {p : PairOn N Y × SupportField G Y}, j ≤ m → p ∈ minimiser m Y →
-      (p.1.restrict hXY, SupportField.restrict X (p.2.extend 1)) ∈ minimiser j X
+  minimiser_restrict : IsRestrictClosed minimiser
   /-- The pairs of the sets `𝔈_{m'}(Y; ρ)` of `prop:chain-membership`, with their gauge fields. -/
   chain : (m' : ℕ) → (Y : Finset (Site C.size)) → Set (PairOn N Y × SupportField G Y)
 

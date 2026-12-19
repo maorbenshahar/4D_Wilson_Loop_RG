@@ -344,7 +344,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- which restrict to roots on the subsets at the lower scales
   have _ := @EvaluationRoots.ofZone
   have _ := @zoneRoots_restrict
-  have _ := @weightedSup_le
+  have _ := @weightedSup_le.{0}
   have _ := @PairOn.move_ofCurrent_J
   have _ := @RetainedVariational.IsBackgroundFieldOn.ofCurrent_J
   have _ := @ofCurrent_zoneE_J
