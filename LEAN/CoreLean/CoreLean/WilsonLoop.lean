@@ -423,6 +423,7 @@ import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserData
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
+import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelOperatorBounds
 import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
 import CoreLean.WilsonLoop.Core.LevelOperators

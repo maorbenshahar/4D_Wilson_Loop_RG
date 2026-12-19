@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
+import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
 
 /-!
 # The symbol of the integrand of the terms of the current along the chain
@@ -27,17 +27,15 @@ formula (`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse
 
 ## Main statements
 
+* `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand`: the
+  integrand of the normalisation of a step has a symbol along the chain, from the vertex families
+  of its map of the central bonds and its form `Γ` (`Core/LevelNormalisationVertexFamilies.lean`).
 * `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelFibreIntegrand`: the integrand of
   the functional of a level has a symbol along the chain.
 * `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelCurrentFibreIntegrand`: **the
   integrand of the term of the current has a symbol along the chain**.
 * `ZeroCouplingSetting.eventually_exists_norm_levelCurrentFibreIntegrand_le`: **it is bounded at
   fixed momenta off its singular points**, on the tori of large side.
-
-## The gap (sorried)
-
-* `eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand`: the symbol of the
-  integrand of the normalisation of a step.
 
 ## References
 
@@ -55,13 +53,13 @@ namespace CoreLean.WilsonLoop
 namespace ZeroCouplingSetting
 
 open GaugeGroup
-open scoped TowerAction LinearMap.ModuleTopology
+open scoped TowerAction LevelAction LinearMap.ModuleTopology
 
 attribute [local instance] AddAction.prodSnd
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
-/-! ### The gap -/
+/-! ### The symbols of the integrands -/
 
 /-- **The integrand of the normalisation of a step has a symbol along the chain** (Supplement
 `S-sec:symbols`, "Symbols", for `log Z^{(j)}` in the form `-log det (L q) - ½ log det Γ + const`
@@ -69,42 +67,44 @@ of [WL] `eq:gaussian-normalisation`): in the regime, for every step `n + 1` and 
 one-loop integrand of the normalisation of the step `j + 1` (`levelNormalisationFibreIntegrand`)
 has a symbol `𝓜(p', p)` along the chain, with the singular points `p' ≡ 0, ∓p`.
 
-The planned proof is that of the functionals of the levels
-(`eventually_exists_isTorusSymbolAlong_levelFibreIntegrand`): the map of the central bonds and the
-form `Γ` of the level along `U(B)` (`levelCentralOperator`, `levelGammaOperator`) are vertex
-families along the chain, and their integrands have the symbols of the trace formula
-(`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse`).  That formula needs
-symbols at `B = 0` invertible off `p' ≡ 0`, and here they are invertible at every `p'`:
-
-* the map of the central bonds at `U = 1` is `L q_c(1) = L⁻³ · 1`
-  (`UnitFormData.centralMap_eq_smul_one`, `eventually_levelCentralOperator_zero`), whose symbol is
-  the constant `L⁻³`;
-* the form `Γ = C^* Δ^{(j)} C` at `U = 1`, which contains the gauge-fixing form `𝐆^{(2)}`
-  (`unitGaugeForm`), is coercive, `Γ(0) ≥ γ₀ > 0` with `γ₀` uniform in the torus
-  (`exists_mul_sq_le_inner_levelGammaOperator_zero`; Supplement `S-lem:coercive-step`:
-  `C^{(k)}(1)⁻¹ = 𝒫^* Δ^{(k)}(1, 0) 𝒫 ≥ c_𝒞 > 0`), so its symbol is `≥ γ₀` at every momentum.
-
-So the singular points of the integrand are at most those `p' ≡ 0, ∓p` of the statement.
-
-**Sorried**: the symbols of the operators of the unit lattice along the chain are not formalised. -/
+The map of the central bonds and the form `Γ` of the level along `U(B)` (`levelCentralOperator`,
+`levelGammaOperator`) are vertex families on the tori which admit the step
+(`eventually_exists_isVertexFamilyAlong_levelCentralOperator`,
+`eventually_exists_isVertexFamilyAlong_levelGammaOperator`), invertible at `B = 0` (`L⁻³ · 1`,
+`eventually_levelCentralOperator_zero`; `Γ(1)` positive definite, the data being in the real
+regime, `eventually_isRealRegime_levelUnitData_chainLandauConfig`), with symbols at `0` invertible
+off `p' ≡ 0` (the constant `L⁻³`, and the symbol of the coercive `Γ(1)`, Supplement
+`S-lem:coercive-step`).  So their integrands have the symbols of the trace formula
+(`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse`), which combine, on the
+tori which admit the step and so on all the tori (`IsTorusSymbolAlong.of_comap`). -/
 theorem eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
         IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
           (fun m q' q ↦ P.levelNormalisationFibreIntegrand n m q j (planeWave q')) M := by
-  -- planned: the trace formula for the two vertex families; the universes are fixed because the
-  -- reference `@x` alone leaves universe metavariables, which `have` does not accept
-  have _ := @IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse.{0, 0, 0, 0,
-    0, 0}
-  have _ := @ZeroCouplingSetting.exists_mul_sq_le_inner_levelGammaOperator_zero
-  have _ := @ZeroCouplingSetting.eventually_levelCentralOperator_zero
-  -- the chart of the bonds `𝖼(𝕋)` on which the central map is to be a vertex family; that of the
-  -- star bonds, for `Γ`, is still to be built
-  have _ := @ZeroCouplingSetting.levelCoarseChart
-  sorry
-
-/-! ### The symbols of the integrands -/
+  filter_upwards [eventually_exists_isVertexFamilyAlong_levelCentralOperator,
+    eventually_exists_isVertexFamilyAlong_levelGammaOperator,
+    eventually_levelCentralOperator_zero,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hC hΓ h0 hR n j
+  obtain ⟨s₁, hs₁, hv₁⟩ := hC n j
+  obtain ⟨s₂, hs₂, hv₂⟩ := hΓ n j
+  -- at `B = 0` the map of the central bonds is `L⁻³ · 1` and `Γ` is positive definite
+  have hU₁ : ∀ᶠ a : P.StepTorus n in atTop.comap Subtype.val,
+      ∀ _ : Site ((P.chainScales n a).cellNum (n + 1)),
+        IsUnit (P.levelCentralOperator n a j 0) := .of_forall fun a _ ↦ by
+    rw [h0 n a a.2 j, ← Algebra.algebraMap_eq_smul_one]
+    exact (Units.mk0 _ (inv_ne_zero (pow_ne_zero 3
+      (Nat.cast_ne_zero.2 P.odd_L.pos.ne')))).isUnit.map _
+  have hU₂ : ∀ᶠ a : P.StepTorus n in atTop.comap Subtype.val,
+      ∀ _ : Site ((P.chainScales n a).cellNum (n + 1)),
+        IsUnit (P.levelGammaOperator n a j 0) := .of_forall fun a _ ↦
+    isUnit_configFamily_iff.2 (UnitFormData.isUnit_starGamma (hR n a a.2 j).self_of_nhds.posDef)
+  have i₁ := hv₁.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₁ fun p _ ↦ hs₁ p
+  have i₂ := hv₂.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₂ hs₂
+  exact ⟨_, .of_comap (P.range_val_stepTorus_mem_atTop n)
+    (g := fun m q' q ↦ P.levelNormalisationFibreIntegrand n m q j (planeWave q'))
+    (i₁.neg.add (i₂.const_smul (-1 / 2 : ℝ)))⟩
 
 /-- **The integrand of the functional of a level has a symbol along the chain** (Supplement
 `S-sec:symbols`, "Symbols"; `S-eq:two-brackets`): in the regime, for every step `n + 1` and level
