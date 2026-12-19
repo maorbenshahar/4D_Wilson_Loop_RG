@@ -646,7 +646,8 @@ theorem hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
 /-- **The vertices of a bond-local stencil at the Bloch waves of a coarser lattice have
 symbols** (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): the case without
 decimation of `hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil` (`ι = id`, `L = 1`):
-the vertices of `G` at the Bloch waves have the symbols `stencilBlochSymbol` (at the Bloch waves
+eventually along `l` bond-local stencils, the families `G_a(q)` have at the Bloch waves vertices
+with the symbols `stencilBlochSymbol` (at the Bloch waves
 of `q`, `-q` and `0`) and `stencilBlochSymbol₂`, continuous trigonometric polynomials, the same on
 all the large tori (`HasBlochVertexSymbolsAlong`). -/
 theorem hasBlochVertexSymbolsAlong_of_isBondLocalStencil [∀ a, AddAction (Site (N a)) (Y' a)]
@@ -666,7 +667,8 @@ theorem hasBlochVertexSymbolsAlong_of_isBondLocalStencil [∀ a, AddAction (Site
     {C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀} (hC : ∀ r d' d, ContDiffAt ℝ 2 (C r d' d) 0)
     {G : ∀ a, Site (K a) → (Fin 4 × Site (N a) → E) →
       PiLp 2 (fun _ : Y a ↦ V₀) →L[ℝ] PiLp 2 (fun _ : Y' a ↦ W₀)}
-    (hG : ∀ a q, IsBondLocalStencil (cf a) (c'f a) v κ w C (G a q)) (eE : RealForm E E')
+    (hG : ∀ᶠ a in l, ∀ q, IsBondLocalStencil (cf a) (c'f a) v κ w C (G a q))
+    (eE : RealForm E E')
     (e₀ : RealForm V₀ V') (e₀' : RealForm W₀ W') :
     HasBlochVertexSymbolsAlong l c c' cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
       (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
@@ -676,7 +678,7 @@ theorem hasBlochVertexSymbolsAlong_of_isBondLocalStencil [∀ a, AddAction (Site
       (fun p' ↦ stencilBlochSymbol s eE e₀ e₀' o π o' π' oz πz v κ w C 0 p' 0)
       (stencilBlochSymbol₂ s eE e₀ e₀' o π o' π' oz πz v κ w C) := by
   have h := hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil (L := 1) hK hN hc hc' hcz
-    (ι := fun _ ↦ id) (fun _ _ ↦ by simp) hC (.of_forall fun a q ↦ (hG a q).isDecimated) eE e₀ e₀'
+    (ι := fun _ ↦ id) (fun _ _ ↦ by simp) hC hG eE e₀ e₀'
   rwa [show (fun b' μ ↦ ((1 : ℕ) : ℤ) * o' b' μ) = o' by simp] at h
 
 end Main

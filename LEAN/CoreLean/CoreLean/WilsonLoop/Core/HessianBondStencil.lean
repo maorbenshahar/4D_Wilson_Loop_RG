@@ -575,6 +575,7 @@ theorem isBondLocalStencil_bareLevelHessianFamily (K : ℕ) [NeZero K] :
       levelHessianSlotDir levelHessianSlotOffset (levelHessianCoeff hG)
       (bareLevelHessianFamily hG (K := K)) := by
   rintro b f y ⟨ρ, ⟨⟩⟩
+  dsimp only [id]
   set U := (expField hG 1 b).toConfig
   have hsite (μ ν k m : Fin 4) : (y + fun i ↦ ((plaqOffset μ ν m - plaqOffset μ ν k) i : ZMod K)) =
       y - plaqSite K μ ν k + plaqSite K μ ν m := by

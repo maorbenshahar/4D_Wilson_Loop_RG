@@ -203,7 +203,7 @@ theorem analyticAt_Mpow_inBall_apply_of_eq_one {X : Type*} [NormedAddCommGroup X
 
 /-- **The averaged configurations `M^j(U)` are real analytic along real families through `1`**
 (`analyticAt_Mpow_inBall_apply_of_eq_one`, `Config.analyticAt_comp_of_forall_analyticAt`). -/
-theorem analyticAt_Mpow_inBall_apply_of_eq_one_real (hr : 0 < r) (hr₁ : r ≤ 1)
+theorem analyticAt_real_Mpow_inBall_apply_of_eq_one (hr : 0 < r) (hr₁ : r ≤ 1)
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
     (hj : j ≤ k) (κ : Fin 4) (y : Site (nn h m k j)) :
     AnalyticAt ℝ (fun p ↦ ((Mpow h m k (Average.InBall r) Average.logU (U p) j κ y : GLN) : Mat))
@@ -217,14 +217,14 @@ theorem analyticAt_Mpow_inBall_apply_of_eq_one_real (hr : 0 < r) (hr₁ : r ≤ 
 configurations with values real analytic at `p₀` and `U(p₀) = 1`, `p ↦ D̄_j(U(p)) f` is real
 analytic at `p₀`, `j ≤ k`: `D̄_j(U) = D_{M^j(U)}` (`analyticAt_covariantDerivative_apply`), and
 `M^j` is real analytic along real families through `1`
-(`analyticAt_Mpow_inBall_apply_of_eq_one_real`). -/
+(`analyticAt_real_Mpow_inBall_apply_of_eq_one`). -/
 theorem analyticAt_levelGaugeAction_apply (hr : 0 < r) (hr₁ : r ≤ 1)
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
     (hj : j ≤ k) (f : LieSpace.L2 hG (Site (nn h m k j))) :
     AnalyticAt ℝ (fun p ↦ levelGaugeAction hG h m k (Average.InBall r) Average.logU (U p) j f)
       p₀ :=
   analyticAt_covariantDerivative_apply hG _
-    (analyticAt_Mpow_inBall_apply_of_eq_one_real hr hr₁ hU h1 hj) f
+    (analyticAt_real_Mpow_inBall_apply_of_eq_one hr hr₁ hU h1 hj) f
 
 /-- **The linear part `L² Q(W)` of the relative average is holomorphic along complex families
 through `1`** (Core `prop:relative-average`(i); `RelativeAverage.analyticAt_Qlin_apply_of_eq_one`
@@ -255,12 +255,12 @@ theorem analyticAt_levelStepAt_apply {j : ℕ} {V : E → Config N (nn h m k j)}
 `prop:relative-average`(i), `lem:average-domain`(ii)): for `0 < r ≤ 1`, along every family of
 configurations with values real analytic at `p₀` and `U(p₀) = 1`, `p ↦ Q̃_j(U(p)) f` is real
 analytic at `p₀`, `j < k`: `Q̃_j(U) = Q̃(M^j(U))` (`analyticAt_levelStepAt_apply`), and `M^j` is
-real analytic along real families through `1` (`analyticAt_Mpow_inBall_apply_of_eq_one_real`). -/
+real analytic along real families through `1` (`analyticAt_real_Mpow_inBall_apply_of_eq_one`). -/
 theorem analyticAt_levelStep_apply (hr : 0 < r) (hr₁ : r ≤ 1)
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
     (hj : j < k) (f : LieSpace.L2 hG (Fin 4 × Site (nn h m k j))) :
     AnalyticAt ℝ (fun p ↦ levelStep hG h m k (Average.InBall r) Average.logU (U p) j f) p₀ :=
-  analyticAt_levelStepAt_apply hG (analyticAt_Mpow_inBall_apply_of_eq_one_real hr hr₁ hU h1 hj.le)
+  analyticAt_levelStepAt_apply hG (analyticAt_real_Mpow_inBall_apply_of_eq_one hr hr₁ hU h1 hj.le)
     (by rw [h1, Mpow_inBall_one hj.le]) f
 
 /-- **The composite `Q̃_{j-1} ⋯ Q̃_0` of the steps is real analytic along real families through

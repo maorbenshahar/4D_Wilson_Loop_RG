@@ -111,7 +111,7 @@ theorem hasBlochVertexSymbolsAlong_bareLevelHessianFamily (n j : ℕ) (hj : j �
     (fun m ↦ (P.towerChart_isAffineIntChart n m j hj).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j hj).prodSnd_isAffineIntOver _)
     (fun r d' d ↦ contDiffAt_levelHessianCoeff _ r d' d 0)
-    (fun _ _ ↦ isBondLocalStencil_bareLevelHessianFamily _ _) _ _ _
+    (.of_forall fun _ _ ↦ isBondLocalStencil_bareLevelHessianFamily _ _) _ _ _
 
 /-- **The vertices of the covariant derivative of the lattice of a level at the Bloch waves of the
 top lattice have symbols** (Supplement `S-sec:symbols`, "Symbols"): the family `z ↦ D_{e^{iz}}`
@@ -152,7 +152,7 @@ theorem hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily (n j : ℕ) (hj
     (fun m ↦ (P.towerChart_isAffineIntChart n m j hj).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j hj).prodSnd_isAffineIntOver _)
     (fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d)
-    (fun _ _ ↦ isBondLocalStencil_bareCovariantDerivativeFamily _ _) _ _ _
+    (.of_forall fun _ _ ↦ isBondLocalStencil_bareCovariantDerivativeFamily _ _) _ _ _
 
 end ZeroCouplingSetting
 

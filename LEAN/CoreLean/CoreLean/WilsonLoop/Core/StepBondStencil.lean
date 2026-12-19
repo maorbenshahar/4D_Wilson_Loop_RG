@@ -58,7 +58,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 attribute [local instance] AddAction.prodSnd
 
-variable (h) in
 /-- **The offsets of the box of a bond**: the point `x` of the reference torus of size `4h + 2`
 is the point of offset `rep(x) ∈ [-h, 3h + 1]⁴` from the base point (`AxialReference.rep`); these
 are the shifts and the slots of the step. -/

@@ -205,6 +205,8 @@ theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j
         LieSpace.realForm G.lieInput_of_compactSpace)
       (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.chainLevelStepAt n m j))
       g₁ g₁' g₁₀ g₂ := by
+  -- the decimation `up` multiplies by `2 h + 1` with the block radius `h = (L - 1) / 2` of the
+  -- chain, which is `(L - 1) / 2` for every `m` by definition (`blockRadius`, `chainScales_L`)
   refine ⟨_, _, _, _, hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
     (L := 2 * ((L - 1) / 2) + 1) (v := stepBoxOffset ((L - 1) / 2)) (κ := Prod.fst)
     (w := fun b ↦ stepBoxOffset ((L - 1) / 2) b.2)
