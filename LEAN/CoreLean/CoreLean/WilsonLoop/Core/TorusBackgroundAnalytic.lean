@@ -20,21 +20,24 @@ read through it (`ZeroCouplingSetting.eventually_analyticFamilyAt_stepMovedMinim
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.IsAxialGauge.isAxialGaugeOf_iff`: the axial gauge of a field in
+  the axial gauge is the axial gauge.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_analyticFamilyAt_torusBackground`: **the minimal
   configuration of the torus is real analytic along analytic families of data** through a move of
   regular data inside the polydisc of `thm:background-field`.
 
 ## Implementation notes
 
-* **The gauge.**  The Core's `U(B)` is in the axial gauge of `U₀`, while `U_p(W)` is in the axial
-  gauge of the mean rule; the two differ by the gauge transformation which carries one axial
-  representative of the orbit to the other, formed from the transports of the configuration, which
-  are holomorphic near the regular configurations (`lem:group-mean`).
+* **The gauge.**  The Core's `U(B)` is in the axial gauge of `U₀`.  At the base `U₀ = U_p(W₀)`,
+  itself in the axial gauge of the mean rule, the axial gauge of `U₀` is the axial gauge of the
+  mean rule (`DomainSeq.IsAxialGauge.isAxialGaugeOf_iff`), so that for real `B` the Core's `U(B)`
+  is `U_p(e^{iB}W₀)` itself, the axial representative of the orbit being unique
+  (`DomainSeq.gauge_eq_self_of_isAxialGaugeOf`): no change of gauge is needed.
 * **The proof** is owed: upstream's `RetainedVariational.retained_background_field` holds at every
   regular base (`Core/BackgroundField.lean` uses it for the moves at a fixed `B`,
   `exists_backgroundField_isMinimal`); its analytic dependence on `B`, read as in
-  `DomainSeq.exists_analyticAt_stepBackground_expLayer` at the trivial base, and the change of
-  axial gauge give the statement.
+  `DomainSeq.exists_analyticAt_stepBackground_expLayer` at the trivial base, gives the
+  statement.
 
 ## References
 
@@ -51,6 +54,17 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 open _root_.CoreLean.GaugeGroup
+
+omit [NeZero N] in
+/-- **The axial gauge of a field in the axial gauge is the axial gauge** (Core, `def:axial-gauge`,
+`eq:axial-gauge`): if `F₀` is in the axial gauge, the transports of its averages along the chains
+are trivial, so that `F` has those of `F₀` iff they are trivial. -/
+theorem DomainSeq.IsAxialGauge.isAxialGaugeOf_iff {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+    {R : ℕ} {D : DomainSeq S e he R} {𝔱 : TransportRule G S} {hr : G.IsLogRadius r}
+    {F₀ F : GField G S.size} (h₀ : D.IsAxialGauge 𝔱 hr F₀) :
+    D.IsAxialGaugeOf 𝔱 hr F₀ F ↔ D.IsAxialGauge 𝔱 hr F := by
+  simp only [DomainSeq.IsAxialGaugeOf, DomainSeq.IsAxialGauge, DomainSeq.HasChainSteps] at h₀ ⊢
+  exact forall_congr' fun x ↦ forall₂_congr fun n hn ↦ by rw [h₀ x n hn]
 
 namespace MinimiserConstants
 

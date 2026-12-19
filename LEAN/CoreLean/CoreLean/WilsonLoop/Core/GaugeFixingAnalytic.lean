@@ -2,6 +2,8 @@ import CoreLean.RelativeAverageAnalytic
 import CoreLean.WilsonLoop.Core.MeanDomain
 import CoreLean.WilsonLoop.Core.MeanTransport
 import CoreLean.WilsonLoop.Core.StepWeights
+import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+import CoreLean.WilsonLoop.Lattice.ComplexTransport
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 import CoreLean.WilsonLoop.Lattice.ConfigFamily
 import CoreLean.WilsonLoop.Lattice.ConfigHol
@@ -60,11 +62,12 @@ open BlockPaths
 
 variable {m : ℕ} [NeZero m] {U₀ : Config N m} {y : Site m} {h : ℕ} {x : Pts h} {ρ ρ' : ℝ}
 
-/-- **The domain of the mean of a larger radius holds near a configuration in the domain** (Core,
-`lem:group-mean`: the domain of the mean is open): if `U₀` lies in the domain of the mean of
-radius `ρ` at `x`, then for `ρ < ρ'` the configurations `ofForm X` of the matrices `X` near the
-coordinates of `U₀` lie in the domain of radius `ρ'`, the quotients and the relative exponents
-being continuous there (`hol_analyticAt`, `expsG_analyticAt`). -/
+/-- **The domain of the mean of a larger radius holds near a configuration in the domain** (ours,
+not stated in the Core; used for the holomorphy of the mean transports in `lem:group-mean`): if
+`U₀` lies in the domain of the mean of radius `ρ` at `x`, then for `ρ < ρ'` the configurations
+`ofForm X` of the matrices `X` near the coordinates of `U₀` lie in the domain of radius `ρ'`, the
+quotients and the relative exponents being continuous there (`hol_analyticAt`,
+`expsG_analyticAt`). -/
 theorem MeanDomainAt.eventually_ofForm (hU : MeanDomainAt U₀ y h x ρ) (hρ : ρ < ρ') :
     ∀ᶠ X in 𝓝 (Config.toForm U₀), MeanDomainAt (Config.ofForm X) y h x ρ' := by
   have hV := Config.analyticAt_ofForm_apply_toForm U₀
@@ -170,6 +173,22 @@ theorem meanDomain_of_norm_sub_one_le [NeZero N] {V : GField G (S.cellNum n)} {t
   refine S.meanDomain_of_plaqBoundHS hn (GField.isGaugeField_toConfig _)
     (S.plaqBoundHS_regB_blockCentre_of_plaqDev_le hn (W := Finset.univ) (Finset.subset_univ _)
       fun p _ ↦ GField.plaqDev_le_of_norm_sub_one_le hV ht p) (by positivity) hρ hρ₂
+
+/-- **A small move of `1` lies in the domain of the mean** (Core, `lem:group-mean`, the clause on
+`G`): for a form `B` with values in `𝔤` and `‖B‖_∞ ≤ t ≤ 1`, the values of `e^{iB}` lie within `t`
+of `1` (`LieSpace.norm_expChart_sub_one_le`), so that `e^{iB}` lies in the domain of the mean of
+every radius `ρ ≤ 1/2` with `√N · 6h² · 15 t ≤ ρ` (`meanDomain_of_norm_sub_one_le`). -/
+theorem meanDomain_move_one_of_norm_le [NeZero N] (hG : G.LieInput) {B : Form1 N (S.cellNum n)}
+    (hB : ∀ μ x, B μ x ∈ G.lie) {t ρ : ℝ} (hBt : ‖B‖ ≤ t) (ht : t ≤ 1)
+    (hρ : Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * (15 * t)) ≤ ρ) (hρ₂ : ρ ≤ 1 / 2)
+    (z : Site (S.cellNum n)) :
+    S.MeanDomain hn ρ (GField.move (1 : GField G (S.cellNum n)) B hB).toConfig z := by
+  refine S.meanDomain_of_norm_sub_one_le hn (fun μ x ↦ ?_) ht hρ hρ₂ z
+  rw [GField.coe_move_apply, Pi.one_apply, Pi.one_apply, OneMemClass.coe_one, mul_one]
+  have h := GaugeGroup.LieSpace.norm_expChart_sub_one_le (hG := hG)
+    (GaugeGroup.LieSpace.mk (B μ x) (hB μ x))
+  rw [GaugeGroup.LieSpace.coe_expChart, GaugeGroup.LieSpace.val_mk] at h
+  exact h.trans (((norm_le_pi_norm (B μ) x).trans (norm_le_pi_norm B μ)).trans hBt)
 
 end Scales
 
