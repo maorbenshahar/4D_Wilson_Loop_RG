@@ -1,9 +1,11 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+import CoreLean.WilsonLoop.Core.LevelAverageComposite
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KerProjection
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
@@ -58,6 +60,10 @@ none at `p ≢ 0` is `inf_ker_chainLandauSymbols_eq_bot` (**sorried**): the argu
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeAverageOne`,
   `ZeroCouplingSetting.exists_hasFibreSymbol_chainCriticalityOne`,
   `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGaugeOne`: their symbols.
+* `ZeroCouplingSetting.chainAverageOne_toLp_formCast`: `Q_{n+1}(1) = L^{2(n+1)} Q_{n+1}` on the
+  fields of the fine lattice of the torus, and the kernels agree
+  (`chainAverageOne_toLp_formCast_eq_zero_iff`).
+* `ZeroCouplingSetting.chainCriticalityOne_eq_zero_iff`: `E₂X = 0` iff `𝐇(1)X ⊥ ker Q_{n+1}(1)`.
 * `ZeroCouplingSetting.inf_ker_chainLandauSymbols_eq_bot`: **sorried**, the symbols have no common
   kernel at `p ≢ 0`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne`: the symbol of `A`, invertible at
@@ -279,6 +285,51 @@ theorem isUnit_chainAverageOne_comp_adjoint (n m : ℕ) :
     ← LinearMap.orthogonal_range,
     LinearMap.range_eq_top.2 (P.surjective_seqComp_chainLevelStep_one m le_rfl),
     Submodule.top_orthogonal_eq_bot]
+
+/-- **`Q_{n+1}(1)` is `L^{2(n+1)}` times the average `Q_{n+1}` of the torus** (Core
+`eq:composite-linear-part` at `U = 1`, `prop:momentum-space`(i)): on the `ℓ²` field of a form `A`
+of the fine lattice of the torus, transported to the tower, the composite of the steps of the
+chain at `U = 1` is `L^{2(n+1)}` times the field of `Q_{n+1}A = levelAverage (n + 1) A`, transported
+to the level `n + 1` (`Scales.seqComp_levelStep_inBall_one_toLp`; the factor is that of the
+normalisation of the steps by `L²`, `levelStep`). -/
+theorem chainAverageOne_toLp_formCast (n m : ℕ)
+    (A : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) :
+    P.chainAverageOne n m (WithLp.toLp 2 (formCast _ (P.chainScales n m).size_eq_nn A)) =
+      (((P.chainScales n m).L ^ (2 * (n + 1)) : ℕ) : ℝ) •
+        WithLp.toLp 2 (formCast _ (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl))
+          ((P.chainScales n m).levelAverage _ (n + 1)
+            ((P.le_chainScales_k m le_rfl).trans (Nat.le_add_left _ _)) A)) := by
+  have h : P.chainLevelStep n m 1 = levelStep G.lieInput_of_compactSpace
+      (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+      (Average.InBall P.r) Average.logU 1 := by
+    change levelStep _ _ _ _ _ _ (P.towerConfig n m 1) = _
+    rw [towerConfig, Config.cast_one]
+  rw [chainAverageOne, h]
+  exact (P.chainScales n m).seqComp_levelStep_inBall_one_toLp _ _ (P.le_chainScales_k m le_rfl) A
+
+/-- **The kernel of `Q_{n+1}(1)` is that of the average `Q_{n+1}` of the torus**, transported
+(`chainAverageOne_toLp_formCast`, `L ≠ 0`). -/
+theorem chainAverageOne_toLp_formCast_eq_zero_iff {n m : ℕ}
+    {A : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace} :
+    P.chainAverageOne n m (WithLp.toLp 2 (formCast _ (P.chainScales n m).size_eq_nn A)) = 0 ↔
+      (P.chainScales n m).levelAverage _ (n + 1)
+        ((P.le_chainScales_k m le_rfl).trans (Nat.le_add_left _ _)) A = 0 := by
+  rw [chainAverageOne_toLp_formCast, smul_eq_zero, or_iff_right
+    (Nat.cast_ne_zero.2 (pow_ne_zero _ (P.chainScales n m).L_pos.ne')), WithLp.toLp_eq_zero,
+    LinearEquiv.map_eq_zero_iff]
+
+/-- **The fields killed by `E₂ = Π 𝐇(1)` are those whose Hessian is orthogonal to
+`ker Q_{n+1}(1)`**: `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` is the orthogonal projection onto `ker Q`
+(`LinearMap.id_sub_adjoint_comp_ringInverse_comp_apply_eq_zero_iff`,
+`isUnit_chainAverageOne_comp_adjoint`). -/
+theorem chainCriticalityOne_eq_zero_iff {n m : ℕ}
+    {X : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))} :
+    P.chainCriticalityOne n m X = 0 ↔
+      levelHessian G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0)) X ∈
+        (LinearMap.ker (P.chainAverageOne n m))ᗮ := by
+  rw [chainCriticalityOne, LinearMap.comp_apply, chainAverageKerProjOne,
+    LinearMap.id_sub_adjoint_comp_ringInverse_comp_apply_eq_zero_iff
+      (P.isUnit_chainAverageOne_comp_adjoint n m)]
 
 /-! ### The symbols -/
 

@@ -301,6 +301,7 @@ import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.HessianBondStencil
 import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
+import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
 import CoreLean.WilsonLoop.Core.HessianDefectBracket
 import CoreLean.WilsonLoop.Core.HessianDefectSymbols
 import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
@@ -378,6 +379,7 @@ import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelAverage
+import CoreLean.WilsonLoop.Core.LevelAverageComposite
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 import CoreLean.WilsonLoop.Core.LevelBlochCurrentAnalytic
@@ -1068,6 +1070,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMini
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KerProjection
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
