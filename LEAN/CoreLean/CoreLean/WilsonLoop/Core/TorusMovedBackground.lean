@@ -28,6 +28,9 @@ minimal configurations of the same data lie in one orbit of the gauge transforma
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_isBackgroundFieldOn`: upstream's background field
+  `(φ, w)` (`RetainedVariational.IsBackgroundFieldOn`) at a minimal configuration of regular data
+  of every sequence which fits `K`, with `M ≥ M_c` and `R ≥ 27`.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_backgroundField_isMinimal`: for every
   sequence which fits `K` with `M ≥ M_c` and `R ≥ 27`, a minimal configuration `U` of regular data
   moves to the minimal configuration `(e^{ia₀𝓗}U)^w` of the moved data, with `𝓗` of the norm
@@ -214,6 +217,89 @@ theorem small_of_le_div_mul_mul {Cd' B₃ B₃' m ε₁ : ℝ} (hCd' : 1 ≤ Cd'
 namespace MinimiserConstants
 
 variable (hG L) in
+/-- **The background field at a minimal configuration of regular data** (Core,
+`thm:background-field`(ii)–(iv), `eq:moved-minimiser`, `eq:background-bounds`): for a connected
+group there are numbers `M_c`, `a'_0 > 0`, `B'_3`, `B₆ ≥ 0`, `B'_6`, `δ₂`, `β_b`, `C_d ≥ 1` and
+`C'_d ≥ 1`, depending on `L` and `G` only, such that at numbers `K` at which `thm:minimiser` holds
+(`IsMinimalOrbit`) there is a threshold `c > 0` with the following property.  For every sequence
+`D` which fits `K`, with `M ≥ M_c` and `R ≥ 27`, every datum `V` regular on the torus with a
+constant `ε ≤ c`, every minimal configuration `U` of `V` on the torus (in `𝔘(a^v_0) ∩ 𝔙(V)`), and
+every `0 ≤ ρ ≤ c`, with `ε₁ = max {ε, ρ/C_d}`:
+* the constant `C'_d ε₁` of the regularity of the moved data is small: at most `a^v_1`, at most
+  the radius `avgDomainConst` of the averages, `B₃ C'_d ε₁ ≤ a'_0` and `B'_3 C'_d ε₁ ≤ a^v_0`;
+* there is a background field `(φ, w)` of upstream's sequence `D.toSeqDom` at the base `(V, U)`
+  on the polydisc `‖B‖_∞ ≤ C_d ε₁` (`RetainedVariational.IsBackgroundFieldOn`): `φ(B) = 𝓗(𝔟_B)`
+  and `w_B` are holomorphic in the complex rows `B`, and for real `B` the configuration
+  `U(B) = (e^{ia₀φ(B)}U)^{w_B}` is the only regular critical configuration of the moved data
+  `e^{iB}V` with the constant `a'_0` in the axial gauge of `U`.
+
+The proof is upstream's `CoreLean.RetainedVariational.exists_backgroundField` on `D.toSeqDom`,
+whose numbers are those here; the threshold `c` makes `ε₁` and `C'_d ε₁` small against `a^v_1`,
+`a'_1`, `α_M`, `a^v_0`, `a'_0` and the numbers `B₃`, `B'_3` (the Core reduces `a^v_1` in
+`thm:background-field`).  Our minimal configuration `U` is a base of upstream's theorem with its
+numbers (`MinimalOrbit.isBackgroundBase_of_isBackgroundBase`, `Core/BackgroundBaseBridge.lean`:
+the minimal configurations of the classes `𝔘(a^v_0)` and `𝔘(a'_0)` agree, each containing the
+minimiser of the other).
+
+The statement is on the torus, as `thm:background-field` (on a support `W` the regularity of the
+data on `W` does not give it on the torus; `lem:support` moves the minimal configurations between
+the two, `isMinimal_restrict_univ_iff_restrict`). -/
+theorem exists_isBackgroundFieldOn [ConnectedSpace G.carrier] :
+    ∃ Mc : ℕ, ∃ aV0 > (0 : ℝ), ∃ B₃' : ℝ, ∃ B₆ ≥ (0 : ℝ), ∃ B₆' δ₂ βb : ℝ, ∃ Cd ≥ (1 : ℝ),
+      ∃ Cd' ≥ (1 : ℝ), ∀ {r : ℝ} (hr : G.IsLogRadius r) {K : MinimiserConstants G r L},
+      K.IsMinimalOrbit hr hG → ∃ c > (0 : ℝ), ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+      [NeZero R] (D : DomainSeq S e he R), K.Fits D → Mc ≤ S.L ^ e → 27 ≤ R →
+      ∀ {V : Data G S} {ε : ℝ}, ε ≤ c → IsRegularData hr D Finset.univ V ε →
+      ∀ {U : GField G S.size},
+        IsMinimal hr D Finset.univ hG K.a₀v V (SupportField.restrict Finset.univ U) →
+      ∀ {ρ : ℝ}, 0 ≤ ρ → ρ ≤ c →
+        Cd' * max ε (ρ / Cd) ≤ K.a₁v ∧ Cd' * max ε (ρ / Cd) ≤ avgDomainConst N r S.L ∧
+        K.B₃ * (Cd' * max ε (ρ / Cd)) ≤ aV0 ∧ B₃' * (Cd' * max ε (ρ / Cd)) ≤ K.a₀v ∧
+        ∃ (φ : (SequenceIndex.LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) →
+            Form1 N (SequenceAverages.N0 D.toSeqDom))
+          (w : (SequenceIndex.LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) →
+            Site (SequenceAverages.N0 D.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+          RetainedVariational.IsBackgroundFieldOn D.toSeqDom hG aV0 (V.toLayer D)
+            (U.toConfig.cast D.size_eq_N0) (Cd * max ε (ρ / Cd)) (Cd' * max ε (ρ / Cd)) B₃' B₆
+            B₆' δ₂ βb φ w := by
+  obtain ⟨Mc, aV0, aV1, B₃', Cd, Cd', _Ccf, B₆, B₆', δ₂, _a₅, haV0, haV1, hB₃', hCd, hCd', -, hB₆,
+    -, -, -, -, hbg⟩ := RetainedVariational.exists_backgroundField hG G.isClosed_mats
+      G.isConnected_carrier L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num) one_pos
+  have hCd'1 : 1 ≤ Cd' := by linarith
+  refine ⟨Mc, aV0, haV0, B₃', B₆, hB₆, B₆', δ₂, (1 + 1 / 2) / 2, Cd, hCd, Cd', hCd'1,
+    fun {r} hr {K} h ↦ ?_⟩
+  -- the threshold
+  set m := min (min aV1 K.a₁v) (min (avgDomainConst N r L) (min aV0 K.a₀v))
+  have hm : 0 < m := lt_min (lt_min haV1 K.a₁v_pos)
+    (lt_min (avgDomainConst_pos hr.pos (zero_lt_one.trans K.one_lt_L)) (lt_min haV0 K.a₀v_pos))
+  refine ⟨m / (Cd' * K.B₃ * B₃'), div_pos hm (by have := K.B₃_pos; positivity),
+    fun {S e he R} _ D hfit hMc hR {V ε} hε hV {U} hU {ρ} hρ0 hρ ↦ ?_⟩
+  set ε₁ := max ε (ρ / Cd)
+  have hε₁0 : 0 ≤ ε₁ := (div_nonneg hρ0 (by linarith)).trans (le_max_right _ _)
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := small_of_le_div_mul_mul hCd'1 K.one_le_B₃ hB₃' hε₁0
+    (max_le hε ((div_le_self hρ0 hCd).trans hρ))
+  have hmaV1 : m ≤ aV1 := (min_le_left _ _).trans (min_le_left _ _)
+  have hma₁ : m ≤ K.a₁v := (min_le_left _ _).trans (min_le_right _ _)
+  have hmaV0 : m ≤ aV0 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hma₀ : m ≤ K.a₀v := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hM : ∀ {x}, x ≤ m → x ≤ avgDomainConst N r S.L := fun hx ↦
+    hfit.L_eq ▸ hx.trans ((min_le_right _ _).trans (min_le_left _ _))
+  refine ⟨h2.trans hma₁, hM h2, h4.trans hmaV0, h6.trans hma₀, ?_⟩
+  -- the sequence and our minimal configuration as upstream's base
+  have hRM := Fits.two_mul_L_le hfit
+  have hMO := h.minimalOrbit_univ hfit
+  have hc₀ := Fits.a₀v_le_regAvgSmallConst hfit
+  have hV₁ : IsRegularData hr D Finset.univ V ε₁ := hV.mono (le_max_left _ _)
+  obtain ⟨hex, hmain⟩ := hbg D.toSeqDom hfit.L_eq hMc hR
+  obtain ⟨U', hU'⟩ := hex (V.toLayer D) ε₁ (V.toLayer_mem D) hε₁0 (h1.trans hmaV1)
+    ((isRegularData_univ_iff_of_le_avgDomainConst hr hRM (hM h1)).1 hV₁)
+  have hbase := hMO.isBackgroundBase_of_isBackgroundBase hRM K.B₃_nonneg K.a₀v_pos.le hc₀
+    (h1.trans hma₁) (hM h1) hV₁ hU hU' (h3.trans hmaV0) (h5.trans hma₀) (by linarith)
+  -- upstream's background field at the base
+  obtain ⟨-, φ, w, hφ, -⟩ := hmain (h2.trans hmaV1) hbase
+  exact ⟨φ, w, hφ⟩
+
+variable (hG L) in
 /-- **The minimal configuration of moved data** (Core, `thm:background-field`(ii), (iii),
 `eq:moved-minimiser`, `eq:background-bounds`): for a connected group there are numbers `M_c`,
 `B₆ > 0`, `C_d ≥ 1` and `C'_d ≥ 1`, depending on `L` and `G` only, such that at numbers `K` at
@@ -227,21 +313,12 @@ bonds of the lattices `T^{(j)}` with values in `𝔤` and `‖B‖_∞ ≤ ρ �
   (`RetainedVariational.backgroundFieldNorm`, on upstream's sequence `D.toSeqDom`) at most `B₆ρ`,
   and a gauge transformation `w`, such that `(e^{ia₀𝓗}U)^w` is a minimal configuration of `V_B`.
 
-The proof is upstream's `CoreLean.RetainedVariational.exists_backgroundField` on `D.toSeqDom`,
-whose numbers `M_c`, `B₆`, `C_d`, `C'_d` are those here, at `ε₁ = max {ε, ρ/C_d}`; the threshold
-`c` makes `ε₁` and `C'_d ε₁` small against `a^v_1`, `a'_1`, `α_M`, `a^v_0`, `a'_0` and the numbers
-`B₃`, `B'_3` (the Core reduces `a^v_1` in `thm:background-field`).  Our minimal configuration `U`
-is a base of upstream's theorem with its numbers
-(`MinimalOrbit.isBackgroundBase_of_isBackgroundBase`, `Core/BackgroundBaseBridge.lean`: the
-minimal configurations of the classes `𝔘(a^v_0)` and `𝔘(a'_0)` agree, each containing the
-minimiser of the other); our moved data on the bonds of the layers are upstream's
+The proof reads the background field at the base `(V, U)` (`exists_isBackgroundFieldOn`, from
+upstream's `CoreLean.RetainedVariational.exists_backgroundField`) at the real rows of `B`
+(`DomainSeq.lieRows`): our moved data on the bonds of the layers are upstream's
 (`DomainSeq.toLayer_expMul`); the moved minimiser `(e^{ia₀𝓗}U)^w` is upstream's
 (`GField.cast_toConfig_gauge_move`), with `𝓗` real (`LandauCriticalField.mem_lie`); and it is
-minimal in our class (`MinimalOrbit.isMinimal_of_minimalField`).
-
-The statement is on the torus, as `thm:background-field` (on a support `W` the regularity of the
-data on `W` does not give it on the torus; `lem:support` moves the minimal configurations between
-the two, `isMinimal_restrict_univ_iff_restrict`). -/
+minimal in our class (`MinimalOrbit.isMinimal_of_minimalField`). -/
 theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
     ∃ Mc : ℕ, ∃ B₆ > (0 : ℝ), ∃ Cd ≥ (1 : ℝ), ∃ Cd' ≥ (1 : ℝ), ∀ {r : ℝ} (hr : G.IsLogRadius r)
       {K : MinimiserConstants G r L}, K.IsMinimalOrbit hr hG → ∃ c > (0 : ℝ), ∀ {S : Scales} {e : ℕ}
@@ -260,41 +337,18 @@ theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
             IsMinimal hr D Finset.univ hG K.a₀v (Data.expMul hG B V)
               (SupportField.restrict Finset.univ
                 ((U.move ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w)) := by
-  obtain ⟨Mc, aV0, aV1, B₃', Cd, Cd', _Ccf, B₆, _B₆', _δ₂, _a₅, haV0, haV1, hB₃', hCd, hCd', -, hB₆,
-    -, -, -, -, hbg⟩ := RetainedVariational.exists_backgroundField hG G.isClosed_mats
-      G.isConnected_carrier L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num) one_pos
-  have hCd'1 : 1 ≤ Cd' := by linarith
-  refine ⟨Mc, B₆ + 1, by linarith, Cd, hCd, Cd', hCd'1, fun {r} hr {K} h ↦ ?_⟩
-  -- the threshold
-  set m := min (min aV1 K.a₁v) (min (avgDomainConst N r L) (min aV0 K.a₀v))
-  have hm : 0 < m := lt_min (lt_min haV1 K.a₁v_pos)
-    (lt_min (avgDomainConst_pos hr.pos (zero_lt_one.trans K.one_lt_L)) (lt_min haV0 K.a₀v_pos))
-  refine ⟨m / (Cd' * K.B₃ * B₃'), div_pos hm (by have := K.B₃_pos; positivity),
-    fun {S e he R} _ D hfit hMc hR {V ε} hε hV {U} hU B {ρ} hB hρ ↦ ?_⟩
+  obtain ⟨Mc, aV0, -, B₃', B₆, hB₆, B₆', δ₂, βb, Cd, hCd, Cd', hCd', hbg⟩ :=
+    exists_isBackgroundFieldOn hG L
+  refine ⟨Mc, B₆ + 1, by linarith, Cd, hCd, Cd', hCd', fun {r} hr {K} h ↦ ?_⟩
+  obtain ⟨c, hc, hbg⟩ := hbg hr h
+  refine ⟨c, hc, fun {S e he R} _ D hfit hMc hR {V ε} hε hV {U} hU B {ρ} hB hρ ↦ ?_⟩
   have hρ0 : 0 ≤ ρ := (norm_nonneg _).trans (hB 0 (0, 0))
-  set ε₁ := max ε (ρ / Cd)
-  have hε₁0 : 0 ≤ ε₁ := (div_nonneg hρ0 (by linarith)).trans (le_max_right _ _)
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := small_of_le_div_mul_mul hCd'1 K.one_le_B₃ hB₃' hε₁0
-    (max_le hε ((div_le_self hρ0 hCd).trans hρ))
-  have hmaV1 : m ≤ aV1 := (min_le_left _ _).trans (min_le_left _ _)
-  have hma₁ : m ≤ K.a₁v := (min_le_left _ _).trans (min_le_right _ _)
-  have hmaV0 : m ≤ aV0 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hma₀ : m ≤ K.a₀v := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hM : ∀ {x}, x ≤ m → x ≤ avgDomainConst N r S.L := fun hx ↦
-    hfit.L_eq ▸ hx.trans ((min_le_right _ _).trans (min_le_left _ _))
-  -- the sequence and our minimal configuration as upstream's base
+  obtain ⟨ha₁, hM, haV0, ha₀, φ, w, hφ⟩ := hbg D hfit hMc hR hε hV hU hρ0 hρ
   have hRM := Fits.two_mul_L_le hfit
   have hMO := h.minimalOrbit_univ hfit
   have hc₀ := Fits.a₀v_le_regAvgSmallConst hfit
-  have hV₁ : IsRegularData hr D Finset.univ V ε₁ := hV.mono (le_max_left _ _)
-  obtain ⟨hex, hmain⟩ := hbg D.toSeqDom hfit.L_eq hMc hR
-  obtain ⟨U', hU'⟩ := hex (V.toLayer D) ε₁ (V.toLayer_mem D) hε₁0 (h1.trans hmaV1)
-    ((isRegularData_univ_iff_of_le_avgDomainConst hr hRM (hM h1)).1 hV₁)
-  have hbase := hMO.isBackgroundBase_of_isBackgroundBase hRM K.B₃_nonneg K.a₀v_pos.le hc₀
-    (h1.trans hma₁) (hM h1) hV₁ hU hU' (h3.trans hmaV0) (h5.trans hma₀) (by linarith)
   -- upstream's background field at the real rows of the move
-  obtain ⟨-, φ, w, hφ, -⟩ := hmain (h2.trans hmaV1) hbase
-  have hBt : D.lieRows hG B ∈ RetainedVariational.rowPolydisc G _ (Cd * ε₁) :=
+  have hBt : D.lieRows hG B ∈ RetainedVariational.rowPolydisc G _ (Cd * max ε (ρ / Cd)) :=
     RetainedVariational.mem_rowPolydisc.2 ⟨DomainSeq.lieRows_mem_lie B,
       (D.norm_lieRows_le hρ0 hB).trans ((div_le_iff₀' (by linarith)).1 (le_max_right _ _))⟩
   have hreg := hφ.regularData _ hBt
@@ -307,7 +361,7 @@ theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
     exact hlie _ _
   have hHc : Form1.cast hd Hf = φ (D.lieRows hG B) := by
     rw [hHdef, Form1.cast_cast, Form1.cast_rfl]
-  have hreg' := (isRegularData_univ_iff_of_le_avgDomainConst hr hRM (hM h2)).2 hreg
+  have hreg' := (isRegularData_univ_iff_of_le_avgDomainConst hr hRM hM).2 hreg
   refine ⟨hreg', Hf, hHf, ?_, fun y ↦ ⟨w (D.lieRows hG B) (y.cast hd),
     hφ.gauge_mem_carrier _ hBt _⟩, ?_⟩
   · rw [hHc]
@@ -317,12 +371,11 @@ theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
       _ ≤ (B₆ + 1) * ρ := by nlinarith
   · have hmin := hφ.minimalField _ hBt
     rw [← DomainSeq.toLayer_expMul, ← hHc] at hmin
-    have hregB := RetainedVariational.retained_regularField_mono hG _ _ (h6.trans hma₀)
+    have hregB := RetainedVariational.retained_regularField_mono hG _ _ ha₀
       (hφ.regularField _ hBt)
     rw [← hHc] at hregB
     exact hMO.isMinimal_gauge_move_of_minimalField hRM K.B₃_nonneg K.a₀v_pos.le hc₀
-      (by positivity) (h2.trans hma₁) hreg' (h4.trans hmaV0) U hHf (w _)
-      (hφ.gauge_mem_carrier _ hBt) hmin hregB
+      (by positivity) ha₁ hreg' haV0 U hHf (w _) (hφ.gauge_mem_carrier _ hBt) hmin hregB
 
 variable (hG L) in
 /-- **The minimal configuration of moved data on the torus** (Core, `thm:background-field`(ii),

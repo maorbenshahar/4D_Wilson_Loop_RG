@@ -1430,6 +1430,7 @@ import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
+import CoreLean.WilsonLoop.Lattice.GFieldLogChart
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.PlaqIn

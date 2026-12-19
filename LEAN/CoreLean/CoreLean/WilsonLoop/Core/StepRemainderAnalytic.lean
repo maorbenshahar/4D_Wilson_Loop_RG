@@ -61,11 +61,10 @@ file proves it from its analytic inputs:
   the fluctuation integral (`eventually_analyticAt_stepExponent`,
   `Core/StepFunctionalAnalytic.lean`, which imports this file).
 * **The inputs.**  The analyticity of the coordinates of the fluctuation
-  (`IsCoordinateSetting.analyticAt_linearisedForm`) and of the Jacobian
-  (`IsCoordinateSetting.analyticAt_fluctJacobian`) is proved, and so is that of the gauge-fixing
-  function (`Core/GaugeFixingAnalytic.lean`); the analyticity of the minimal configuration at a
-  regular base (`exists_analyticFamilyAt_torusBackground`) is a general statement sorried with its
-  label.
+  (`IsCoordinateSetting.analyticAt_linearisedForm`), of the minimal configuration at a regular
+  base (`exists_analyticFamilyAt_torusBackground`), of the Jacobian
+  (`IsCoordinateSetting.analyticAt_fluctJacobian`) and of the gauge-fixing function
+  (`Core/GaugeFixingAnalytic.lean`) is proved in general.
 * **The thresholds.**  Each statement holds with a threshold `ε > 0` of the fluctuation, which is
   taken inside the radii of the analytic inputs: the moved field at `(0, A)` is `e^{iB}` with
   `‖B‖_∞` as small as the inputs need (`exists_stepMovedField_zero_eq_move`).
