@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
@@ -13,9 +14,8 @@ operator of the cosets `Γ̃_j = D̄_jᵀ S̃_j⁻¹ D̄_j + P₀` (`levelGhostF
 are vertex families along the chain (`IsVertexFamilyAlong`), built by the rules of the vertex
 families from four families:
 
-* the composite `Q_j(U(B))` of the averages of the levels (`levelAverageFamily`), a vertex family
-  by `IsVertexFamilyAlong.of_chainConfigFamily` whose vertices have symbols by the sorried leaf
-  below;
+* the composite `Q_j(U(B))` of the averages of the levels (`levelAverageFamily`,
+  `eventually_exists_isVertexFamilyAlong_levelAverageFamily`);
 * the transpose `Q_j(U(B))ᵀ`, by the adjoint rule (`IsVertexFamilyAlong.adjoint`);
 * the Feynman operator of the cosets `Δ̃(U(B))` on the fine lattice
   (`eventually_exists_isVertexFamilyAlong_chainCosetFeynmanFamily`);
@@ -27,24 +27,13 @@ symbol at `0` (`IsVertexFamilyAlong.ringInverse_of_isUnit`): the symbols at `0` 
 `F(p')` of `Δ̃(1)`, positive definite off `p' ≡ 0` (`levelFeynmanSymbol`), and the symbol `s(p')`
 of `S̃_j(1)`, positive definite there too (`exists_isTorusSymbolAlong_cosetLevelCovariance_one`).
 
-## Main definitions
-
-* `ZeroCouplingSetting.levelAverageFamily`: `B ↦ Q_j(U(B))`.
-
 ## Main statements
 
-* `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelAverageFamily`: `Q_j(U(B))` is a
-  vertex family.
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelCovarianceFamily`: **`S̃_j(U(B))`
   is a vertex family**, with a symbol at `0` positive definite off `p' ≡ 0`; its vertices have
   symbols (`eventually_exists_hasVertexSymbolsAlong_cosetLevelCovarianceFamily`).
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelGhostFamily`: **`Γ̃_j(U(B))` is a
   vertex family**, with a symbol at `0` invertible off `p' ≡ 0`.
-
-## The gap (sorried)
-
-* `eventually_exists_hasVertexSymbolsAlong_levelAverageFamily`: the symbols of the vertices of
-  `Q_j(U(B))`.
 
 ## References
 
@@ -75,104 +64,6 @@ local notation "cellForm" D =>
 
 /-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
 local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
-
-/-! ### The families -/
-
-/-- **The family of the averages of the level `j`** (Supplement `S-eq:two-brackets`, the average
-`Q_j` of the covariance `S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ`; `S-prop:top-level` (b)): `B ↦ Q_j(U(B))`, the
-composite of the steps of the levels at the configuration `U(B)` in the Landau gauge, from the
-`1`-forms of the fine lattice to those of the level `j`. -/
-abbrev levelAverageFamily (n m j : ℕ) :
-    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) →
-      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →L[ℝ]
-        LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) :=
-  configFamily (P.chainLandauConfig n m) fun U ↦ seqComp (P.chainLevelStep n m U) j
-
-/-! ### The gap -/
-
-/-- **The vertices of `Q_j(U(B))` have symbols along the chain** (Supplement `S-prop:top-level`
-(b), `S-eq:top-vertices`, with the Taylor coefficients of `S-lem:top-taylor` (i), (ii);
-`S-sec:symbols`, "Symbols"): in the regime, for every step `n + 1` and level `j ≤ n + 1`, the
-vertices of first and second order of `B ↦ Q_j(U(B))` at the plane waves of the labels have fibres
-on the cells of `T^{(n+1)}` which are, on the tori of the chain of large side, functions of the
-momenta alone, periodic and continuous off their singular points (`HasVertexSymbolsAlong`).
-
-The planned proof, as for `D̄_j(U(B))`
-(`eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily`): each step `Q̃_i(V)` is a local
-operator `G_i(z)` of the logarithm `z = Φ_i(B)` of the averaged configuration `M^i(U(B))`, so the
-chain rule for the symbols of the vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`)
-gives the vertices of each step from the symbols of the Taylor coefficients of `Φ_i`
-(`HasTaylorSymbolsAlong`) and of the vertices of `G_i` at the Bloch waves
-(`HasBlochVertexSymbolsAlong`), and the rule for composites (`IsVertexFamilyAlong.comp`) those of
-`Q_j = Q̃_{j-1} ⋯ Q̃_0`.
-
-**Sorried**: the two inputs of the chain rule and the identification of the steps. -/
-theorem eventually_exists_hasVertexSymbolsAlong_levelAverageFamily [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
-      ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
-        (fun m _ ↦ P.levelAverageFamily n m j) s₁ s₁' s₂ := by
-  -- candidate inputs: the fibres of the steps of the levels at `U = 1` and their composites
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_adjoint_chainLevelStep_one
-  have _ := @ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelStep_one.{0}
-  have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one
-  have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- planned: the chain rule for each step `Q̃_i(U(B)) = G_i(Φ_i(B))`, then the composite
-  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0}
-  sorry
-
-/-! ### The basic vertex families -/
-
-section Analytic
-
-variable {P} {n m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {V : E → Config N (P.chainScales n m).size} {p₀ : E}
-
-/-- **The averages of the levels are analytic** along analytic families of configurations of the
-chain through `1` (`analyticAt_seqComp_levelStep_apply`). -/
-theorem analyticAt_seqComp_chainLevelStep_apply
-    (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : V p₀ = 1) {j : ℕ} (hj : j ≤ n + 1)
-    (f : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
-    AnalyticAt ℝ (fun p ↦ seqComp (P.chainLevelStep n m (V p)) j f) p₀ :=
-  analyticAt_seqComp_levelStep_apply G.lieInput_of_compactSpace P.isLogRadius.pos
-    P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_apply hV)
-    (by rw [h1, towerConfig, Config.cast_one]) (P.le_chainScales_k m hj) f
-
-end Analytic
-
-/-- **`Q_j(U(B))` is a vertex family along the chain** (Supplement `S-sec:symbols`, "Symbols";
-`S-prop:top-level` (b)), with a symbol at `0` onto at every momentum: the symbol `q(p')` of
-`Q_j(1)` (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`); it is analytic at `0`
-(`analyticAt_seqComp_chainLevelStep_apply`), covariant
-(`isTranslationCovariant_seqComp_chainLevelStep`), and its vertices have symbols
-(`eventually_exists_hasVertexSymbolsAlong_levelAverageFamily`;
-`IsVertexFamilyAlong.of_chainConfigFamily`). -/
-theorem eventually_exists_isVertexFamilyAlong_levelAverageFamily [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
-      ∃ s : VertexSymbols (LieSpace G.lieInput_of_compactSpace)
-          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) 𝔤ᶜ,
-        (∀ p, Function.Surjective (s.f₀ p)) ∧
-        IsVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-          (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-          (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
-          (fun m ↦ bondTranslationRep (P.towerTranslationHom n m 0) G.lieInput_of_compactSpace)
-          (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
-          (fun m _ ↦ P.levelAverageFamily n m j) s := by
-  filter_upwards [eventually_chainLandauConfig_translation,
-    eventually_exists_hasVertexSymbolsAlong_levelAverageFamily,
-    eventually_analyticAt_chainLandauConfig] with P hτ hvert hA n j hj
-  obtain ⟨s₁, s₁', s₂, hv⟩ := hvert n j hj
-  obtain ⟨q, hq, hc, hper, hsurj⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
-  exact ⟨⟨q, s₁, s₁', s₂⟩, hsurj, .of_chainConfigFamily (hτ n) (fun m ↦ (hA n m).1)
-    (fun _ ↦ isComplexification_bondTranslationRep _ _)
-    (fun _ ↦ isComplexification_bondTranslationRep _ _)
-    (fun _ _ ↦ P.isTranslationCovariant_seqComp_chainLevelStep (AddMonoidHom.id _) hj)
-    (fun m _ ↦ analyticAt_seqComp_chainLevelStep_apply (hA n m).2 (hA n m).1 hj)
-    (hq.isTorusSymbolAlong hper hc.continuousOn) hv⟩
 
 /-! ### The covariance and the ghost operator of the cosets -/
 
