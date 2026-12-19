@@ -1,4 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
+import CoreLean.WilsonLoop.Core.StencilBlochVertices
+import CoreLean.WilsonLoop.Core.StepBondStencil
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 
 /-!
@@ -19,7 +21,8 @@ for the logarithmic coordinates `Φ_i` of the averaged configuration, so the cha
 symbols of the vertices (`hasVertexSymbolsAlong_chainLevelConfigFamily`) gives the symbols of the
 vertices of the step `B ↦ Q̃_i(U(B))` (`levelStepFamily`) from those of the Taylor coefficients of
 `Φ_i` and those of the vertices of the bare step `z ↦ Q̃(e^{iz})` at the Bloch waves of the top
-lattice (`exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`, sorried).  With the symbol of
+lattice (`exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`: the bare step is a decimated
+bond-local stencil, `isDecimatedBondLocalStencil_bareMapFamily_levelStepAt`).  With the symbol of
 `Q̃_i(1)` at `0` and the covariance of the steps, each step is a vertex family
 (`eventually_exists_isVertexFamilyAlong_levelStepFamily`), and the rule for composites
 (`IsVertexFamilyAlong.comp`) gives the composite `Q_j`.
@@ -40,13 +43,10 @@ lattice (`exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`, sorried).  With
   their composites.
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelAverageFamily`: **`Q_j(U(B))` is a
   vertex family**, with a symbol at `0` onto at every momentum.
-* `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelAverageFamily`: its vertices
-  have symbols.
-
-## The gap (sorried)
-
 * `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`: the vertices of the
   bare step `z ↦ Q̃(e^{iz})` at the Bloch waves of the top lattice have symbols.
+* `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelAverageFamily`: the vertices
+  of `Q_j(U(B))` have symbols.
 
 ## References
 
@@ -186,20 +186,14 @@ operators the fibre of each operator at `U = 1` is its infinite-volume symbol";
 charts of the bonds of `T^{(j)}` and of `T^{(j+1)}` by the cells of `T^{(n+1)}`, has symbols of its
 vertices at the Bloch waves (`HasBlochVertexSymbolsAlong`).
 
-The planned proof, as for the covariant derivative
-(`hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`): the step at the bond `(μ, y)` of
-`T^{(j+1)}` is `L² Q(e^{iz})` at the bond `(μ, Ly)` of `T^{(j)}`, and `Q(V)` at a bond is the
-derivative of the logarithm of the relative average over the block of the bond
-(`RelativeAverage.Qlin`), a function of the configuration on the bonds of that block alone, the same
-function on all the tori larger than the block.  So `z ↦ Q̃(e^{iz})` is a stencil of `T^{(j)}`
-whose coefficients are analytic functions of `z` on finitely many bonds near the site (a bond-local
-stencil, `IsBondLocalStencil`), followed by the decimation `y ↦ Ly`, and the symbols of its vertices
-at the Bloch waves are trigonometric polynomials (the decimated analogue of
-`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`; at `z = 0` this is `stepStencil`).
-
-**Sorried**: not yet in the library are the locality of the relative average in the configuration
-(with coefficients which do not depend on the torus), and the symbols of the vertices of the
-bond-local stencils followed by a decimation. -/
+The step at the bond `(μ, y)` of `T^{(j+1)}` is `L² Q(e^{iz})` at the bond `(μ, Ly)` of `T^{(j)}`,
+a function of `z` on the bonds of the box of that bond alone, the same function on all the tori
+which hold the box (`RelativeAverage.Qlin_eq_reference`): `z ↦ Q̃(e^{iz})` is a decimated
+bond-local stencil (`isDecimatedBondLocalStencil_bareMapFamily_levelStepAt`) with the decimation
+`y ↦ Ly` (`MultiscaleAverages.up_intCast`) and real analytic coefficients
+(`analyticAt_bareStepCoeff`), so its vertices have the symbols `stencilBlochSymbol`,
+`stencilBlochSymbol₂` of the stencil at the decimated offsets
+(`hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`). -/
 theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j ≤ n) :
     ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong atTop
       (fun m ↦ P.towerBondChart n m j (hj.trans n.le_succ))
@@ -211,7 +205,21 @@ theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j
         LieSpace.realForm G.lieInput_of_compactSpace)
       (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.chainLevelStepAt n m j))
       g₁ g₁' g₁₀ g₂ := by
-  sorry
+  refine ⟨_, _, _, _, hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+    (L := 2 * ((L - 1) / 2) + 1) (v := stepBoxOffset ((L - 1) / 2)) (κ := Prod.fst)
+    (w := fun b ↦ stepBoxOffset ((L - 1) / 2) b.2)
+    (C := bareStepCoeff G.lieInput_of_compactSpace ((L - 1) / 2))
+    (ι := fun m ↦ up (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j)
+    (P.tendsto_chainScales_cellNum n (n + 1))
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j (hj.trans n.le_succ))
+    (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
+    (fun m ↦ (P.towerChart_isAffineIntChart n m (j + 1) _).prodSnd_isAffineIntOver _)
+    (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
+    ?_ ?_ ?_ _ _ _⟩
+  · exact fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
+  · exact fun x μ ν ↦ (analyticAt_bareStepCoeff _ _ x μ ν).contDiffAt
+  · exact .of_forall fun _ _ ↦
+      isDecimatedBondLocalStencil_bareMapFamily_levelStepAt _ (Nat.lt_succ_of_le hj)
 
 /-- **The vertices of the step `Q̃_j(U(B))` have symbols along the chain** (Supplement
 `S-prop:top-level` (b), `S-eq:top-vertices`, with the Taylor coefficients of `S-lem:top-taylor` (i);
