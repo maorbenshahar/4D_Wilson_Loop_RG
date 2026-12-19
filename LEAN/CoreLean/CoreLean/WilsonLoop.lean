@@ -1006,6 +1006,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam

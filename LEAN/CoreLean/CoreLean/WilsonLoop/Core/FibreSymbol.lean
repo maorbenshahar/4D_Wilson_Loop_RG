@@ -27,6 +27,7 @@ continuous function of the momentum (`continuous_kernelSymbol`), periodic modulo
 
 * `HasFibreSymbol l c c' T s`: eventually along `l`, the fibre of `T m` at the plane wave of every
   label `q` of the torus is `s` at the momentum of `q`.
+* `intPhase p m`: the phase `e^{ip·m}` of an integer vector `m` at the momentum `p`.
 * `kernelSymbol S κ`: the trigonometric polynomial `p ↦ Σ_{k ∈ S} e^{ip·k} κ(k)`.
 
 ## Main statements
@@ -37,7 +38,7 @@ continuous function of the momentum (`continuous_kernelSymbol`), periodic modulo
   with components `ι × X`, read on the fields on `X`.
 * `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol.
 * `continuous_kernelSymbol`, `kernelSymbol_add_of_mem_cubicLattice`: the symbol of a kernel is
-  continuous and periodic modulo `2π ℤ^d` (`exp_I_mul_sum_add_of_mem_cubicLattice`).
+  continuous and periodic modulo `2π ℤ^d` (`intPhase_add_of_mem_cubicLattice`).
 * `star_exp_I_mul_sum`: the conjugate of the phase `e^{ip·k}` is the phase `e^{i(-p)·k}`.
 
 ## References
@@ -52,22 +53,43 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+/-- **The phase `e^{ip·m}` of an integer vector `m ∈ ℤ^d` at the momentum `p`**: the value at the
+translation by `m` of the plane wave of momentum `p` on `ℤ^d`, the building block of the symbols
+of the operators of finite range (`kernelSymbol`). -/
+def intPhase {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) (m : Fin d → ℤ) : ℂ :=
+  Complex.exp (Complex.I * ∑ i, (p i * m i : ℝ))
+
+theorem intPhase_def {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) (m : Fin d → ℤ) :
+    intPhase p m = Complex.exp (Complex.I * ∑ i, (p i * m i : ℝ)) :=
+  rfl
+
+@[fun_prop]
+theorem continuous_intPhase {d : ℕ} (m : Fin d → ℤ) :
+    Continuous fun p : EuclideanSpace ℝ (Fin d) ↦ intPhase p m := by
+  unfold intPhase
+  fun_prop
+
 /-- **The phases of the integer vectors are periodic modulo `2π ℤ^d`**:
-`e^{i(p + ℓ)·k} = e^{ip·k}` for `ℓ ∈ 2π ℤ^d` and `k ∈ ℤ^d`. -/
-theorem exp_I_mul_sum_add_of_mem_cubicLattice {d : ℕ} (p : EuclideanSpace ℝ (Fin d))
+`e^{i(p + ℓ)·m} = e^{ip·m}` for `ℓ ∈ 2π ℤ^d` and `m ∈ ℤ^d`. -/
+theorem intPhase_add_of_mem_cubicLattice {d : ℕ} (p : EuclideanSpace ℝ (Fin d))
     {ℓ : EuclideanSpace ℝ (Fin d)} (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin d) π)
-    (k : Fin d → ℤ) :
-    Complex.exp (Complex.I * ∑ i, ((p + ℓ) i * k i : ℝ)) =
-      Complex.exp (Complex.I * ∑ i, (p i * k i : ℝ)) := by
+    (m : Fin d → ℤ) : intPhase (p + ℓ) m = intPhase p m := by
   choose n hn using EuclideanSpace.mem_cubicLattice.1 hℓ
-  have : Complex.I * ∑ i, ((p + ℓ) i * k i : ℝ) =
-      Complex.I * ∑ i, (p i * k i : ℝ) + (∑ i, n i * k i : ℤ) * (2 * π * Complex.I) := by
+  have : Complex.I * ∑ i, ((p + ℓ) i * m i : ℝ) =
+      Complex.I * ∑ i, (p i * m i : ℝ) + (∑ i, n i * m i : ℤ) * (2 * π * Complex.I) := by
     simp only [PiLp.add_apply, ← hn, Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_add,
       Complex.ofReal_intCast, Complex.ofReal_ofNat, Int.cast_sum, Int.cast_mul, Finset.mul_sum,
       Finset.sum_mul, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     ring
-  rw [this, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+  rw [intPhase, intPhase, this, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
+/-- **The phase of an integer multiple**: `e^{i(εp)·m} = e^{ip·(εm)}`. -/
+theorem intPhase_zsmul {d : ℕ} (ε : ℤ) (p : EuclideanSpace ℝ (Fin d)) (m : Fin d → ℤ) :
+    intPhase (ε • p) m = intPhase p (ε • m) := by
+  simp only [intPhase, PiLp.smul_apply, Pi.smul_apply, zsmul_eq_mul, Int.cast_mul]
+  congr 3
+  exact Finset.sum_congr rfl fun i _ ↦ by push_cast; ring
 
 /-- **The conjugate phase**: `star e^{ip·k} = e^{i(-p)·k}` for `k ∈ ℤ^d`. -/
 theorem star_exp_I_mul_sum {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) (k : Fin d → ℤ) :
@@ -199,7 +221,7 @@ variable {ι : Type*} {l : Filter ι} {d : ℕ} {K : ι → ℕ} [∀ m, NeZero 
 kernels on a torus of `Core/KernelSymbol.lean`, for a kernel of finite range between cells. -/
 def kernelSymbol (S : Finset (Fin d → ℤ)) (κ : (Fin d → ℤ) → D' → D → V →ₗ[ℂ] W)
     (p : EuclideanSpace ℝ (Fin d)) : (D → V) →ₗ[ℂ] (D' → W) :=
-  ∑ k ∈ S, Complex.exp (Complex.I * ∑ i, (p i * k i : ℝ)) • cellOperator (κ k)
+  ∑ k ∈ S, intPhase p k • cellOperator (κ k)
 
 /-- **The symbol of a finitely supported kernel is continuous**, for every topology on the
 operators on the cells for which the addition and the scalar multiplication are continuous (for
@@ -212,12 +234,12 @@ theorem continuous_kernelSymbol [TopologicalSpace ((D → V) →ₗ[ℂ] (D' →
   fun_prop
 
 /-- **The symbol of a kernel on `ℤ^d` is periodic** modulo `2π ℤ^d`
-(`exp_I_mul_sum_add_of_mem_cubicLattice`). -/
+(`intPhase_add_of_mem_cubicLattice`). -/
 theorem kernelSymbol_add_of_mem_cubicLattice (S : Finset (Fin d → ℤ))
     (κ : (Fin d → ℤ) → D' → D → V →ₗ[ℂ] W) (p : EuclideanSpace ℝ (Fin d))
     {ℓ : EuclideanSpace ℝ (Fin d)} (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin d) π) :
     kernelSymbol S κ (p + ℓ) = kernelSymbol S κ p := by
-  simp only [kernelSymbol, exp_I_mul_sum_add_of_mem_cubicLattice p hℓ]
+  simp only [kernelSymbol, intPhase_add_of_mem_cubicLattice p hℓ]
 
 /-- **A finitely supported limit kernel gives a fibre symbol**: if the tori grow and the limit
 kernel `κ` vanishes off a finite set `S`, the fibres of `T` at the plane waves are eventually the

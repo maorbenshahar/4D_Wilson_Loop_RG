@@ -211,7 +211,7 @@ theorem kernelSymbol_stencilKernel_eq_boxStencilSymbol {o : (Fin d → Fin s) �
     rw [← eq_boxDiv_and_eq_boxMod_iff]
     simp only [hy, ho, Pi.add_apply]
     exact forall_congr' fun μ ↦ by constructor <;> intro h <;> linarith
-  simp only [kernelSymbol, stencilKernel, LinearMap.sum_apply, Finset.sum_apply,
+  simp only [kernelSymbol, intPhase, stencilKernel, LinearMap.sum_apply, Finset.sum_apply,
     LinearMap.smul_apply, Pi.smul_apply, cellOperator_apply, hcond,
     Finset.smul_sum, Fintype.sum_prod_type]
   -- the only box and point reached by the shift `v r` from `b`

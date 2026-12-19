@@ -1,9 +1,8 @@
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.TorusSymbolLinear
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 
 /-!
 # The chain rule for the symbols of the vertices
@@ -25,12 +24,12 @@ at `0` along the real form of the fields `z` (`complexDerivMap`, `complexDeriv�
 of a family of the fields is its derivative extended to the complex field `w ⊗ X`
 (`complexVertex_eq_complexDerivMap`).
 
-At the plane waves of the label `q` of the top lattice, the derivatives of a covariant `Φ` are
+At the plane waves of the label `q` of the top lattice, the derivatives of an equivariant `Φ` are
 Bloch waves on the finer lattice, of the quasi-momenta `p`, `-p` and `0`
 (`complexFieldDeriv_mem_isotypic`, `complexFieldDeriv₂_mem_isotypic`), whose values on a cell
 have symbols `φ₁(p)`, `φ₁'(p)`, `φ₂(p)` (`HasTaylorSymbolsAlong`,
-`HasTaylorSymbolsAlong.of_isCovariantNear`).  The fibres of the vertices of `G` at such Bloch waves
-are linear in their values on the cell, with symbols `g₁(p', p)`, `g₁'(p', p)`, `g₁₀(p')`,
+`HasTaylorSymbolsAlong.of_isEquivariantNear`).  The fibres of the vertices of `G` at such Bloch
+waves are linear in their values on the cell, with symbols `g₁(p', p)`, `g₁'(p', p)`, `g₁₀(p')`,
 `g₂(p', p)` (`HasBlochVertexSymbolsAlong`).  Then the vertices of the composite have the symbols
 
 * `s₁(p', p)_ν[X] = g₁(p', p)[φ₁(p)_ν X]`, `s₁'(p', p)_μ[X] = g₁'(p', p)[φ₁'(p)_μ X]`,
@@ -58,8 +57,8 @@ finite-dimensional space (`IsTorusSymbolAlong.linearMap_apply`,
   at complex fields.
 * `complexVertex_comp_complexFieldDeriv`, `complexVertex₂_comp_complexFieldDeriv`: the vertices of
   a composite.
-* `complexFieldDeriv_mem_isotypic`, `complexFieldDeriv₂_mem_isotypic`: the derivatives of a
-  covariant map at the plane waves are Bloch waves; `HasTaylorSymbolsAlong.of_isCovariantNear`.
+* `complexFieldDeriv_mem_isotypic`, `complexFieldDeriv₂_mem_isotypic`: the derivatives of an
+  equivariant map at the plane waves are Bloch waves; `HasTaylorSymbolsAlong.of_isEquivariantNear`.
 * `HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`: **the chain rule for the symbols of the
   vertices**.
 
@@ -205,45 +204,6 @@ theorem complexVertex₂_comp_complexFieldDeriv {A : (β → E) → V →L[ℝ] 
 
 end ComplexDeriv
 
-/-! ### The derivatives of equivariant maps -/
-
-/-- **A map equivariant near `x₀`**: `Φ(τ_g x) = ζ(g) Φ(x)` for every `g` and every `x` near `x₀`,
-the vector-valued twin of `Representation.IsCovariantNear` (the configuration `U(B)` of the
-translated field is the translated configuration near `B = 0`). -/
-def _root_.Representation.IsEquivariantNear {G F Z : Type*} [Group G] [AddCommGroup F] [Module ℝ F]
-    [TopologicalSpace F] [AddCommGroup Z] [Module ℝ Z] (τ : Representation ℝ G F)
-    (ζ : Representation ℝ G Z) (Φ : F → Z) (x₀ : F) : Prop :=
-  ∀ g, ∀ᶠ x in 𝓝 x₀, Φ (τ g x) = ζ g (Φ x)
-
-section IsEquivariantNear
-
-variable {G F Z : Type*} [Group G] [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  [NormedAddCommGroup Z] [NormedSpace ℝ Z] [FiniteDimensional ℝ Z] {τ : Representation ℝ G F}
-  {ζ : Representation ℝ G Z} {Φ : F → Z}
-
-/-- **The derivative at `0` of a map equivariant near `0` is equivariant**: `DΦ(0)[τ_g X] =
-ζ(g) DΦ(0)[X]` (`ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp`; no
-differentiability is needed). -/
-theorem _root_.Representation.IsEquivariantNear.fderiv_apply (h : τ.IsEquivariantNear ζ Φ 0)
-    (g : G) (X : F) :
-    fderiv ℝ Φ 0 (τ g X) = ζ g (fderiv ℝ Φ 0 X) := by
-  have := ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp
-    (τ.toContinuousLinearEquiv g) (ζ.toContinuousLinearEquiv g) (f := Φ) (g := Φ) (x := 0)
-    ((h g).mono fun x hx ↦ by simpa using hx) X
-  simpa using this
-
-/-- **The second derivative at `0` of a map equivariant near `0` is equivariant**:
-`D²Φ(0)[τ_g X, τ_g Y] = ζ(g) D²Φ(0)[X, Y]`. -/
-theorem _root_.Representation.IsEquivariantNear.fderiv_fderiv_apply
-    (h : τ.IsEquivariantNear ζ Φ 0) (g : G) (X Y : F) :
-    fderiv ℝ (fderiv ℝ Φ) 0 (τ g X) (τ g Y) = ζ g (fderiv ℝ (fderiv ℝ Φ) 0 X Y) := by
-  have := ContinuousLinearEquiv.fderiv_fderiv_apply_of_comp_eventuallyEq_comp
-    (τ.toContinuousLinearEquiv g) (ζ.toContinuousLinearEquiv g) (f := Φ) (g := Φ) (x := 0)
-    ((h g).mono fun x hx ↦ by simpa using hx) X Y
-  simpa using this
-
-end IsEquivariantNear
-
 section Equivariant
 
 variable {β E Z Vz H : Type*} [Fintype β] [DecidableEq β] [NormedAddCommGroup E]
@@ -260,7 +220,9 @@ theorem complexFieldDeriv_mem_isotypic (hζ : ez.IsComplexification ζ σ)
     (hΦ : (translation ℝ E H β).IsEquivariantNear ζ Φ 0) (X : E) {ψ : AddChar H ℂ} {w : β → ℂ}
     (hw : w ∈ (translation ℂ ℂ H β).isotypic ψ) : complexFieldDeriv ez Φ X w ∈ σ.isotypic ψ :=
   LinearMap.extendSingle_mem_isotypic (fun g x ↦ by
-    simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, hΦ.fderiv_apply, hζ g]) X hw
+    have h := hΦ.fderiv_apply g x
+    rw [map_zero] at h
+    simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, h, hζ g]) X hw
 
 /-- **The second derivative of an equivariant map at Bloch waves of `ψ` and `ψ'` is a Bloch wave
 of `ψ + ψ'`** (`LinearMap.extendSingle₂_mem_isotypic`). -/
@@ -270,7 +232,9 @@ theorem complexFieldDeriv₂_mem_isotypic (hζ : ez.IsComplexification ζ σ)
     (hw' : w' ∈ (translation ℂ ℂ H β).isotypic ψ') :
     complexFieldDeriv₂ ez Φ X w w' ∈ σ.isotypic (ψ + ψ') :=
   LinearMap.extendSingle₂_mem_isotypic (fun g x y ↦ by
-    simp [hΦ.fderiv_fderiv_apply, hζ g]) X hw hw'
+    have h := hΦ.fderiv_fderiv_apply g x y
+    rw [map_zero] at h
+    simp [h, hζ g]) X hw hw'
 
 end Equivariant
 
@@ -308,7 +272,7 @@ second order at the pair is a Bloch wave of `0` (a field invariant under the tra
 their values on the cell have symbols `φ₁(p)`, `φ₁'(p)`, `φ₂(p)` in the momentum `p` of `q`,
 continuous off `p ≡ 0`, read through every coordinate of the values on the cell.
 
-For a map covariant under the translations near `0` the coefficients are Bloch waves; the fields
+For a map equivariant under the translations near `0` the coefficients are Bloch waves; the fields
 `mem_isotypic`, `mem_isotypic'`, `mem_isotypic₂` record this. -/
 structure HasTaylorSymbolsAlong (Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a)
     (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Dz → Z')

@@ -184,9 +184,10 @@ The planned proof, as for `D̄_j(U(B))`
 stencil `G(z) = 𝐇(e^{iz})` in the logarithm `z = Φ(B)` of `U(B)` (`Core/HessianBondStencil.lean`,
 `logField`), and the chain rule for the symbols of the vertices
 (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) gives the vertices of `𝐇(U(B))` from the
-symbols of the Taylor coefficients of `Φ` (`HasTaylorSymbolsAlong`; `S-lem:top-taylor` (i):
-`A₁ = H_k B`) and of the vertices of `G` at the Bloch waves of the charts of the tower
-(`HasBlochVertexSymbolsAlong`, `exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily`); on the
+symbols of the Taylor coefficients of `Φ` (`HasTaylorSymbolsAlong`, for an equivariant `Φ`
+`HasTaylorSymbolsAlong.of_isEquivariantNear`; `S-lem:top-taylor` (i): `A₁ = H_k B`) and of the
+vertices of `G` at the Bloch waves of the charts of the tower
+(`HasBlochVertexSymbolsAlong`, `hasBlochVertexSymbolsAlong_bareLevelHessianFamily`); on the
 bare torus, where `U = e^{ib}`, the vertices are those of the stencil
 (`hasVertexSymbols_bareLevelHessianFamily`).
 
@@ -205,7 +206,9 @@ theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpa
     0, 0, 0, 0, 0, 0, 0}
   have _ := @hasVertexSymbols_bareLevelHessianFamily
   -- the input `G`: the vertices of the Hessian at the Bloch waves of the top lattice
-  have _ := @exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily
+  have _ := @hasBlochVertexSymbolsAlong_bareLevelHessianFamily
+  -- the input `Φ`: the symbols of the Taylor coefficients of an equivariant map
+  have _ := @HasTaylorSymbolsAlong.of_isEquivariantNear.{0, 0, 0, 0, 0, 0}
   sorry
 
 /-! ### The vertex families -/

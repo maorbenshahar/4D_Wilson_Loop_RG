@@ -138,7 +138,7 @@ theorem kernelSymbol_stencilKernel (v : P → Fin d → ℤ) (A : P → ι' → 
       stencilSymbol v A p := by
   classical
   refine LinearMap.ext fun w ↦ funext fun b ↦ ?_
-  simp only [kernelSymbol, stencilSymbol, stencilKernel, LinearMap.sum_apply,
+  simp only [kernelSymbol, intPhase, stencilSymbol, stencilKernel, LinearMap.sum_apply,
     LinearMap.smul_apply, Finset.sum_apply, Pi.smul_apply, cellOperator_apply, Finset.smul_sum]
   simp only [Pi.zero_apply, zero_add, add_zero, Nat.cast_one, one_mul, ← funext_iff]
   rw [Finset.sum_comm, Finset.sum_comm (s := Finset.univ (α := P))]

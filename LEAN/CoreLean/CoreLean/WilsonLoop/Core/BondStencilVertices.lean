@@ -527,9 +527,9 @@ theorem hasVertexSymbols_of_isBondLocalStencil
       (fun p' p μ ν X ↦ bondStencilVertexSymbol₂ e₀ e₀' v κ w C p' p μ ν X) where
   vertex ν X :=
     { periodic_left ℓ hℓ p' p := by
-        simp only [bondStencilVertexSymbol, exp_I_mul_sum_add_of_mem_cubicLattice _ hℓ]
+        simp only [bondStencilVertexSymbol, ← intPhase_def, intPhase_add_of_mem_cubicLattice _ hℓ]
       periodic_right ℓ hℓ p' p := by
-        simp only [bondStencilVertexSymbol, exp_I_mul_sum_add_of_mem_cubicLattice _ hℓ]
+        simp only [bondStencilVertexSymbol, ← intPhase_def, intPhase_add_of_mem_cubicLattice _ hℓ]
       continuousOn := (continuous_bondStencilVertexSymbol e₀ e₀' v κ w C ν X).continuousOn
       eventually_apply_torusMomentum := Eventually.of_forall fun K q _ q' _ ↦ by
         rw [(hA K q).blochFibre_complexVertex e₀ e₀' fun r d' d ↦ (hC r d' d).of_le one_le_two]
@@ -537,10 +537,10 @@ theorem hasVertexSymbols_of_isBondLocalStencil
           planeWave_intCast_eq_exp_torusMomentum] }
   vertex' μ X :=
     { periodic_left ℓ hℓ p' p := by
-        simp only [bondStencilVertexSymbol, exp_I_mul_sum_add_of_mem_cubicLattice _ hℓ]
+        simp only [bondStencilVertexSymbol, ← intPhase_def, intPhase_add_of_mem_cubicLattice _ hℓ]
       periodic_right ℓ hℓ p' p := by
-        simp only [bondStencilVertexSymbol, neg_add,
-          exp_I_mul_sum_add_of_mem_cubicLattice _ (neg_mem hℓ)]
+        simp only [bondStencilVertexSymbol, neg_add, ← intPhase_def,
+          intPhase_add_of_mem_cubicLattice _ (neg_mem hℓ)]
       continuousOn := ((continuous_bondStencilVertexSymbol e₀ e₀' v κ w C μ X).comp
         (continuous_fst.prodMk continuous_snd.neg)).continuousOn
       eventually_apply_torusMomentum := Eventually.of_forall fun K q _ q' _ ↦ by
@@ -550,10 +550,11 @@ theorem hasVertexSymbols_of_isBondLocalStencil
           apply_ite star, star_one, star_zero] }
   vertex₂ μ ν X :=
     { periodic_left ℓ hℓ p' p := by
-        simp only [bondStencilVertexSymbol₂, exp_I_mul_sum_add_of_mem_cubicLattice _ hℓ]
+        simp only [bondStencilVertexSymbol₂, ← intPhase_def, intPhase_add_of_mem_cubicLattice _ hℓ]
       periodic_right ℓ hℓ p' p := by
-        simp only [bondStencilVertexSymbol₂, neg_add, exp_I_mul_sum_add_of_mem_cubicLattice _ hℓ,
-          exp_I_mul_sum_add_of_mem_cubicLattice _ (neg_mem hℓ)]
+        simp only [bondStencilVertexSymbol₂, neg_add, ← intPhase_def,
+          intPhase_add_of_mem_cubicLattice _ hℓ,
+          intPhase_add_of_mem_cubicLattice _ (neg_mem hℓ)]
       continuousOn := (continuous_bondStencilVertexSymbol₂ e₀ e₀' v κ w C μ ν X).continuousOn
       eventually_apply_torusMomentum := Eventually.of_forall fun K q _ q' _ ↦ by
         rw [(hA K q).blochFibre_complexVertex₂ e₀ e₀' hC]

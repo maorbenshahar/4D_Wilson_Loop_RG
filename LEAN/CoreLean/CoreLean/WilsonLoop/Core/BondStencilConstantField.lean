@@ -326,8 +326,8 @@ theorem planeWave_intCast_eq_exp_two_pi_mul_div (K : ℕ+) (m u : Fin 4 → ℤ)
         EuclideanSpace ℝ (Fin 4)) i * u i : ℝ)) := by
   have hℓ := toLp_sub_torusMomentum_mem_cubicLattice (q := fun i ↦ (m i : ZMod K))
     (v := m) fun _ ↦ rfl
-  rw [planeWave_intCast_eq_exp_torusMomentum, ← exp_I_mul_sum_add_of_mem_cubicLattice _ hℓ,
-    add_sub_cancel]
+  rw [planeWave_intCast_eq_exp_torusMomentum, ← intPhase_def,
+    ← intPhase_add_of_mem_cubicLattice _ hℓ, add_sub_cancel, intPhase_def]
 
 /-! ### Bond-local stencils at constant fields -/
 

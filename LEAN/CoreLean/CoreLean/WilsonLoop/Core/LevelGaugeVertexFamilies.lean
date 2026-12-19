@@ -112,9 +112,10 @@ on the lattice of the level `j` (`logField`, `expField_logField`), `Φ_j(0) = 0`
 `G_j(z) = D_{e^{iz}}` at the spacing `L^j`, a bond-local stencil in `z`.  The symbols of the
 vertices of `G_j` at the Bloch waves of the charts of the tower (`HasBlochVertexSymbolsAlong`) are
 those of a bond-local stencil (`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`; at the level
-`0`, `exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`; at the levels `j > 0` the
+`0`, `hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`; at the levels `j > 0` the
 spacing `L^j` scales the stencil).  The input not yet in the library is the symbols of the Taylor
-coefficients of `Φ_j` at the plane waves (`HasTaylorSymbolsAlong`; `S-lem:top-taylor` (i):
+coefficients of `Φ_j` at the plane waves (`HasTaylorSymbolsAlong`,
+`HasTaylorSymbolsAlong.of_isEquivariantNear`; `S-lem:top-taylor` (i):
 `A₁ = H_k B`, covariant under the translations of `T^{(k)}`).
 
 **Sorried**: that input, the stencil at the spacing `L^j`, and the identification of `D̄_j(U(B))`
@@ -130,7 +131,9 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily
   have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0}
   -- the input `G` at the level `0`: the covariant derivative at the Bloch waves
-  have _ := @exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily
+  have _ := @hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily
+  -- the input `Φ`: the symbols of the Taylor coefficients of an equivariant map
+  have _ := @HasTaylorSymbolsAlong.of_isEquivariantNear.{0, 0, 0, 0, 0, 0}
   sorry
 
 /-! ### The vertex families -/

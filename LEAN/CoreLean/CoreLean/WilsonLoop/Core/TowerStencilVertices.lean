@@ -19,9 +19,9 @@ configuration `U(B)` in the Landau gauge.
 
 ## Main statements
 
-* `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily`: the Hessian.
-* `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`: the
-  covariant derivative.
+* `ZeroCouplingSetting.hasBlochVertexSymbolsAlong_bareLevelHessianFamily`: the Hessian.
+* `ZeroCouplingSetting.hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`: the covariant
+  derivative.
 
 ## References
 
@@ -49,13 +49,32 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 local notation "cellForm" D =>
   RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
+/-- The real form `𝔤` of `𝔤^c`. -/
+local notation "lieForm" G => LieSpace.realForm (GaugeGroup.lieInput_of_compactSpace G)
+
+/-- The offsets `t - (s - 1)/2` of the sites of a cell of the top lattice on the fine lattice
+(`towerChart_isAffineIntChart`), `s = L^{n+1}`. -/
+local notation "siteOffset" n =>
+  fun (t : Fin 4 → Fin (L ^ (n + 1 - 0))) (μ : Fin 4) ↦ blockOffset (L ^ (n + 1 - 0)) (t μ)
+
+/-- The offsets of the bonds of a cell of the top lattice on the fine lattice. -/
+local notation "bondOffset" n =>
+  fun (b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) (μ : Fin 4) ↦
+    blockOffset (L ^ (n + 1 - 0)) (Prod.snd b μ)
+
+/-- The directions of the bonds of a cell, as the components `(μ, ())` of the fields on the bonds
+of the fine lattice. -/
+local notation "bondComp" n => fun (b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) ↦ (Prod.fst b, ())
+
 /-- **The vertices of the Hessian of the fine lattice at the Bloch waves of the top lattice have
 symbols** (Supplement `S-sec:symbols`, "Symbols"): the family `z ↦ 𝐇(e^{iz})` of the fine
 lattice, a bond-local stencil (`isBondLocalStencil_bareLevelHessianFamily`), read in the charts of
-the bonds of the fine lattice by the cells of `T^{(n+1)}`
-(`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`). -/
-theorem exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily (n : ℕ) :
-    ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong atTop
+the bonds of the fine lattice by the cells of `T^{(n+1)}`, with the offsets `o(μ, t) = t - (s-1)/2`
+(`blockOffset`) of the points of a cell of side `s = L^{n+1}`
+(`hasBlochVertexSymbolsAlong_of_isBondLocalStencil`), has the symbols `stencilBlochSymbol`,
+`stencilBlochSymbol₂` of the stencil. -/
+theorem hasBlochVertexSymbolsAlong_bareLevelHessianFamily (n : ℕ) :
+    HasBlochVertexSymbolsAlong atTop
       (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -64,22 +83,37 @@ theorem exists_hasBlochVertexSymbolsAlong_bareLevelHessianFamily (n : ℕ) :
       (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
         LieSpace.realForm G.lieInput_of_compactSpace)
       (fun m _ ↦ bareLevelHessianFamily G.lieInput_of_compactSpace (K := P.levelSize n m 0))
-      g₁ g₁' g₁₀ g₂ :=
-  ⟨_, _, _, _, hasBlochVertexSymbolsAlong_of_isBondLocalStencil
-    (P.tendsto_chainScales_cellNum n (n + 1))
+      (stencilBlochSymbol (L ^ (n + 1 - 0)) (lieForm G) (lieForm G) (lieForm G)
+        (bondOffset n) (bondComp n) (bondOffset n) (bondComp n) (bondOffset n) (bondComp n)
+        levelHessianShift levelHessianSlotDir levelHessianSlotOffset
+        (levelHessianCoeff G.lieInput_of_compactSpace) 1)
+      (stencilBlochSymbol (L ^ (n + 1 - 0)) (lieForm G) (lieForm G) (lieForm G)
+        (bondOffset n) (bondComp n) (bondOffset n) (bondComp n) (bondOffset n) (bondComp n)
+        levelHessianShift levelHessianSlotDir levelHessianSlotOffset
+        (levelHessianCoeff G.lieInput_of_compactSpace) (-1))
+      (fun p' ↦ stencilBlochSymbol (L ^ (n + 1 - 0)) (lieForm G) (lieForm G) (lieForm G)
+        (bondOffset n) (bondComp n) (bondOffset n) (bondComp n) (bondOffset n) (bondComp n)
+        levelHessianShift levelHessianSlotDir levelHessianSlotOffset
+        (levelHessianCoeff G.lieInput_of_compactSpace) 0 p' 0)
+      (stencilBlochSymbol₂ (L ^ (n + 1 - 0)) (lieForm G) (lieForm G) (lieForm G)
+        (bondOffset n) (bondComp n) (bondOffset n) (bondComp n) (bondOffset n) (bondComp n)
+        levelHessianShift levelHessianSlotDir levelHessianSlotOffset
+        (levelHessianCoeff G.lieInput_of_compactSpace)) :=
+  hasBlochVertexSymbolsAlong_of_isBondLocalStencil (P.tendsto_chainScales_cellNum n (n + 1))
     (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
     (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
     (fun r d' d ↦ contDiffAt_levelHessianCoeff _ r d' d 0)
-    (fun _ _ ↦ isBondLocalStencil_bareLevelHessianFamily _ _) _ _ _⟩
+    (fun _ _ ↦ isBondLocalStencil_bareLevelHessianFamily _ _) _ _ _
 
 /-- **The vertices of the covariant derivative of the fine lattice at the Bloch waves of the top
 lattice have symbols** (Supplement `S-sec:symbols`, "Symbols"): the family `z ↦ D_{e^{iz}}` of
 the fine lattice, a bond-local stencil (`isBondLocalStencil_bareCovariantDerivativeFamily`), read
-in the charts of the sites and of the bonds of the fine lattice by the cells of `T^{(n+1)}`. -/
-theorem exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily (n : ℕ) :
-    ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong atTop
+in the charts of the sites and of the bonds of the fine lattice by the cells of `T^{(n+1)}`, has
+the symbols `stencilBlochSymbol`, `stencilBlochSymbol₂` of the stencil. -/
+theorem hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily (n : ℕ) :
+    HasBlochVertexSymbolsAlong atTop
       (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -89,15 +123,25 @@ theorem exists_hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily (n : ℕ
         LieSpace.realForm G.lieInput_of_compactSpace)
       (fun m _ ↦ bareCovariantDerivativeFamily G.lieInput_of_compactSpace
         (K := P.levelSize n m 0))
-      g₁ g₁' g₁₀ g₂ :=
-  ⟨_, _, _, _, hasBlochVertexSymbolsAlong_of_isBondLocalStencil
-    (P.tendsto_chainScales_cellNum n (n + 1))
+      (stencilBlochSymbol (L ^ (n + 1 - 0)) (lieForm G) (lieForm G) (lieForm G)
+        (siteOffset n) (fun _ ↦ ()) (bondOffset n) (bondComp n) (bondOffset n) (bondComp n)
+        (unitShift 1) id 0 (covariantDerivativeCoeff G.lieInput_of_compactSpace) 1)
+      (stencilBlochSymbol (L ^ (n + 1 - 0)) (lieForm G) (lieForm G) (lieForm G)
+        (siteOffset n) (fun _ ↦ ()) (bondOffset n) (bondComp n) (bondOffset n) (bondComp n)
+        (unitShift 1) id 0 (covariantDerivativeCoeff G.lieInput_of_compactSpace) (-1))
+      (fun p' ↦ stencilBlochSymbol (L ^ (n + 1 - 0)) (lieForm G) (lieForm G) (lieForm G)
+        (siteOffset n) (fun _ ↦ ()) (bondOffset n) (bondComp n) (bondOffset n) (bondComp n)
+        (unitShift 1) id 0 (covariantDerivativeCoeff G.lieInput_of_compactSpace) 0 p' 0)
+      (stencilBlochSymbol₂ (L ^ (n + 1 - 0)) (lieForm G) (lieForm G) (lieForm G)
+        (siteOffset n) (fun _ ↦ ()) (bondOffset n) (bondComp n) (bondOffset n) (bondComp n)
+        (unitShift 1) id 0 (covariantDerivativeCoeff G.lieInput_of_compactSpace)) :=
+  hasBlochVertexSymbolsAlong_of_isBondLocalStencil (P.tendsto_chainScales_cellNum n (n + 1))
     (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
     (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).isAffineIntOver_self)
     (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)
     (fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d)
-    (fun _ _ ↦ isBondLocalStencil_bareCovariantDerivativeFamily _ _) _ _ _⟩
+    (fun _ _ ↦ isBondLocalStencil_bareCovariantDerivativeFamily _ _) _ _ _
 
 end ZeroCouplingSetting
 
