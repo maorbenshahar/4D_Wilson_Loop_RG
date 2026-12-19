@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 import CoreLean.WilsonLoop.Core.LevelBlochDilation
+import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 import CoreLean.WilsonLoop.Core.WindowLevelLift
 
@@ -34,7 +35,8 @@ This file proves, for each of the two parts:
   chain of `Core/LevelBlochDilation.lean`, and
   `eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn`),
   which has its integrand pair by pair (`eventually_hasPlaneWaveFibreSum_windowCurrentTermOn`).
-  The bound of the integrand is `exists_norm_levelCurrentFibreIntegrand_le` (**sorried**);
+  The bound of the integrand is `exists_norm_levelCurrentFibreIntegrand_le`, from its symbol along
+  the chain (`Core/LevelCurrentFibreSymbol.lean`);
 * **the convergence**: the coset sums of the levels converge (`tendsto_currentWindowSymbol`,
   `tendsto_bareCosetSymbol`), so that the symbols of the levels converge at the aliases
   (`tendsto_windowLevelCurrentSymbol_reducedAliasMomentum`,
@@ -56,8 +58,7 @@ This file proves, for each of the two parts:
 * `eventually_planeWaveSymbol_windowLevelCurrentTerm_eq_sum`: the symbols of the level `j + 1` on
   the cosets of `p` are sums over the fibres above the cosets `𝒪 ≠ ℤp`, from the two statements
   above;
-  `exists_norm_levelCurrentFibreIntegrand_le`: the integrand is bounded at the momenta off `ℤp`
-  (**sorried**).
+  `exists_norm_levelCurrentFibreIntegrand_le`: the integrand is bounded at the momenta off `ℤp`.
 * `tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol`: the omitted points at the levels
   `j + 1`, from the two statements above.
 * `tendsto_windowLevelCurrentSymbol_reducedAliasMomentum`,
@@ -316,23 +317,21 @@ bound `C` of the integrand `levelCurrentFibreIntegrand` of the term of the curre
 `x` and every character `ψ_s` of momentum `y`, `s ∉ ℤθ`.
 
 The singular points `p' ≡ 0, ∓x` of the integrand lie in `ℤx + 2πℤ^4`, the momenta of the labels
-of `ℤθ`, so that the labels `s ∉ ℤθ` are regular points.  The planned proof: at `U = 1` the
-operators of the level commute with the translations of `T^{(j+1)}`, and for `m` large their
-fibres at a fixed momentum are the symbols of kernels of finite range, which do not depend on `m`,
-invertible off the singular points; so the integrand at the fixed momenta `(y, x)` is eventually
-constant.  The representative with a symbol of
-`exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand` does not give the bound: its
+of `ℤθ`, so that the labels `s ∉ ℤθ` are regular points.  The integrand has a symbol along the
+chain (`eventually_exists_isTorusSymbolAlong_levelCurrentFibreIntegrand`, from the vertex families
+of the cosets of the levels), so at the fixed momenta `(y, x)` it is eventually the value of the
+symbol there (`eventually_exists_norm_levelCurrentFibreIntegrand_le`, at the last level of the
+chain of the step `j + 1`).  The representative with a symbol of
+`exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand` would not give the bound: its
 sums agree with those of this integrand only over all the fibres off `ℤψ_θ`, while the omitted
-fibres are some of them.  **Sorried**: the symbols of the fibres of the operators of the levels
-along the chain are not yet connected to this integrand. -/
+fibres are some of them. -/
 theorem exists_norm_levelCurrentFibreIntegrand_le [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ, ∀ x y : EuclideanSpace ℝ (Fin 4),
       ∃ C : ℝ, ∀ᶠ m in atTop, ∀ θ s : Site ((P.chainScales j m).cellNum (j + 1)), θ ≠ 0 →
         s ∉ AddSubgroup.zmultiples θ → torusMomentum θ = x → torusMomentum s = y →
           ‖P.levelCurrentFibreIntegrand j m θ (Fin.last j) (planeWave s)‖ ≤ C := by
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one
-  sorry
+  filter_upwards [eventually_exists_norm_levelCurrentFibreIntegrand_le] with P h j x y
+  exact h j (Fin.last j) x y
 
 open scoped Classical Matrix.Norms.L2Operator in
 /-- **The symbols of the level `j + 1` on the cosets of `p` are the coset sums of the level, up to
@@ -363,7 +362,7 @@ integrand over the fibres above the cosets `𝒪 ≠ ℤp`
 the fibres off `ℤψ_θ` (`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`, transported along
 `sum_not_mem_zmultiples_planeWave_cast`); the difference is minus the sum over the fibres above
 `ℤψ_q` outside `ℤψ_θ` (`AddChar.sum_compAddMonoidHom_not_mem_sub_sum_not_mem`), at which the
-integrand is bounded (`exists_norm_levelCurrentFibreIntegrand_le`, **sorried**), and which do not
+integrand is bounded (`exists_norm_levelCurrentFibreIntegrand_le`), and which do not
 contribute to the limit (`Scales.tendsto_inv_pow_smul_sum_omittedFibres_torusChain`). -/
 theorem tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n, ∀ p : Fin 4 → ℝ,

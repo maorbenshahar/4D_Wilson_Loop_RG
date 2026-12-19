@@ -391,6 +391,7 @@ import CoreLean.WilsonLoop.Core.LevelCosetOperators
 import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
+import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
