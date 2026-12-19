@@ -78,33 +78,35 @@ variable {D D' J P E V₀ W₀ V' W' : Type*} [Fintype D] [Fintype J] [Fintype P
   [NormedAddCommGroup V₀] [NormedSpace ℝ V₀] [NormedAddCommGroup W₀] [NormedSpace ℝ W₀]
   [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
 
-/-! ### Bond-local stencils on a torus -/
+/-! ### Decimated bond-local stencils -/
 
-section Torus
+section Decimated
 
-variable [NormedSpace ℝ E] {n : ℕ} [NeZero n] {Y Y' : Type*} [AddAction (Site n) Y]
-  [AddAction (Site n) Y'] [Fintype Y] [Fintype Y']
+variable [NormedSpace ℝ E] {n n' : ℕ} [NeZero n] {Y Y' : Type*} [AddAction (Site n) Y]
+  [AddAction (Site n') Y'] [Fintype Y] [Fintype Y']
 
-/-- **A bond-local stencil** (Supplement `S-sec:symbols`, "Symbols": the operators are local, with
-coefficients which are functions of the configuration near the site): a family `A(b)` of maps
-from the fields `Y → V₀` to the fields `Y' → W₀`, `b` a field on the bonds, which on the
-fundamental charts `c`, `c'` reads
-`(A(b) f)(x, d') = Σ_r Σ_d C_{r d' d}(b(κ_j, x + w_j))_j f(x + v_r, d)`:
-a stencil with the integer shifts `v_r`, whose coefficients are functions `C_{r d' d}` of the
-field `b` at the slots `(κ_j, x + w_j)`, the bonds of direction `κ_j` at the offsets `w_j`. -/
-def IsBondLocalStencil (c : FundamentalChart (Site n) D Y) (c' : FundamentalChart (Site n) D' Y')
-    (v : P → Fin 4 → ℤ) (κ : J → Fin 4) (w : J → Fin 4 → ℤ)
-    (C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀)
+/-- **A decimated bond-local stencil** (Supplement `S-sec:symbols`, "Symbols": the operators are
+local, with coefficients which are functions of the configuration near the site; the step of the
+averages reads the fine lattice at the sites `Ly` of the coarse one): a family `A(b)` of maps from
+the fields `Y → V₀` of a torus `(ℤ/n)^4` to the fields `Y' → W₀` of a torus `(ℤ/n')^4`, `b` a
+field on the bonds of the first, which on the fundamental charts `c`, `c'` reads
+`(A(b) f)(y, d') = Σ_r Σ_d C_{r d' d}(b(κ_j, ι(y) + w_j))_j f(ι(y) + v_r, d)`:
+the stencil with the integer shifts `v_r` and the coefficients `C_{r d' d}` of the field `b` at the
+slots `(κ_j, x + w_j)`, read at the points `x = ι(y)` of the decimation `ι`.  For `ι = id` it is a
+bond-local stencil (`IsBondLocalStencil`). -/
+def IsDecimatedBondLocalStencil (c : FundamentalChart (Site n) D Y)
+    (c' : FundamentalChart (Site n') D' Y') (ι : Site n' → Site n) (v : P → Fin 4 → ℤ)
+    (κ : J → Fin 4) (w : J → Fin 4 → ℤ) (C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀)
     (A : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Y ↦ V₀) →L[ℝ] PiLp 2 (fun _ : Y' ↦ W₀)) :
     Prop :=
-  ∀ b f x d', (A b f).ofLp (c'.equiv (x, d')) =
-    ∑ r, ∑ d, C r d' d (fun j ↦ b (κ j, x + fun i ↦ (w j i : ZMod n)))
-      (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d)))
+  ∀ b f y d', (A b f).ofLp (c'.equiv (y, d')) =
+    ∑ r, ∑ d, C r d' d (fun j ↦ b (κ j, ι y + fun i ↦ (w j i : ZMod n)))
+      (f.ofLp (c.equiv (ι y + fun i ↦ (v r i : ZMod n), d)))
 
-namespace IsBondLocalStencil
+namespace IsDecimatedBondLocalStencil
 
-variable {c : FundamentalChart (Site n) D Y} {c' : FundamentalChart (Site n) D' Y'}
-  {v : P → Fin 4 → ℤ} {κ : J → Fin 4} {w : J → Fin 4 → ℤ}
+variable {c : FundamentalChart (Site n) D Y} {c' : FundamentalChart (Site n') D' Y'}
+  {ι : Site n' → Site n} {v : P → Fin 4 → ℤ} {κ : J → Fin 4} {w : J → Fin 4 → ℤ}
   {C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀}
   {A : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Y ↦ V₀) →L[ℝ] PiLp 2 (fun _ : Y' ↦ W₀)}
 
@@ -129,82 +131,88 @@ private theorem evalAt_apply (f : PiLp 2 (fun _ : Y ↦ V₀)) (y : Y')
   rfl
 
 omit [NeZero n] [Fintype J] in
-/-- The values of a bond-local stencil at a point of the chart, as functions of the field. -/
-private theorem evalAt_comp (hA : IsBondLocalStencil c c' v κ w C A)
-    (f : PiLp 2 (fun _ : Y ↦ V₀)) (x : Site n) (d' : D') :
-    (fun b ↦ evalAt (W₀ := W₀) f (c'.equiv (x, d')) (A b)) = fun b ↦
-      ∑ r, ∑ d, ContinuousLinearMap.apply ℝ W₀ (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d)))
-        (C r d' d (slots κ w x b)) :=
-  funext fun b ↦ hA b f x d'
+/-- The values of a decimated bond-local stencil at a point of the chart, as functions of the
+field. -/
+private theorem evalAt_comp (hA : IsDecimatedBondLocalStencil c c' ι v κ w C A)
+    (f : PiLp 2 (fun _ : Y ↦ V₀)) (y : Site n') (d' : D') :
+    (fun b ↦ evalAt (W₀ := W₀) f (c'.equiv (y, d')) (A b)) = fun b ↦
+      ∑ r, ∑ d, ContinuousLinearMap.apply ℝ W₀
+        (f.ofLp (c.equiv (ι y + fun i ↦ (v r i : ZMod n), d))) (C r d' d (slots κ w (ι y) b)) :=
+  funext fun b ↦ hA b f y d'
 
-/-- **A bond-local stencil with coefficients of class `Cᵏ` at `0` is of class `Cᵏ` at `0`**: its
-values at the points are finite sums of the coefficients at the slots
+/-- **A decimated bond-local stencil with coefficients of class `Cᵏ` at `0` is of class `Cᵏ` at
+`0`**: its values at the points are finite sums of the coefficients at the slots
 (`contDiffWithinAt_clm_apply`, `contDiffAt_piLp`). -/
 theorem contDiffAt [FiniteDimensional ℝ V₀] {k : WithTop ℕ∞}
-    (hA : IsBondLocalStencil c c' v κ w C A) (hC : ∀ r d' d, ContDiffAt ℝ k (C r d' d) 0) :
-    ContDiffAt ℝ k A 0 := by
+    (hA : IsDecimatedBondLocalStencil c c' ι v κ w C A)
+    (hC : ∀ r d' d, ContDiffAt ℝ k (C r d' d) 0) : ContDiffAt ℝ k A 0 := by
   rw [← contDiffWithinAt_univ, contDiffWithinAt_clm_apply]
   intro f
   rw [contDiffWithinAt_univ, contDiffAt_piLp]
-  intro y
-  obtain ⟨⟨x, d'⟩, rfl⟩ := c'.equiv.surjective y
-  change ContDiffAt ℝ k (fun b ↦ evalAt (W₀ := W₀) f (c'.equiv (x, d')) (A b)) 0
+  intro y'
+  obtain ⟨⟨y, d'⟩, rfl⟩ := c'.equiv.surjective y'
+  change ContDiffAt ℝ k (fun b ↦ evalAt (W₀ := W₀) f (c'.equiv (y, d')) (A b)) 0
   rw [evalAt_comp hA]
   refine ContDiffAt.sum fun r _ ↦ ContDiffAt.sum fun d _ ↦ ?_
   have h := hC r d' d
-  rw [← map_zero (slots (E := E) κ w x)] at h
+  rw [← map_zero (slots (E := E) κ w (ι y))] at h
   exact (ContinuousLinearMap.contDiff _).contDiffAt.comp 0
-    (h.comp 0 (slots (E := E) κ w x).contDiff.contDiffAt)
+    (h.comp 0 (slots (E := E) κ w (ι y)).contDiff.contDiffAt)
 
 -- `Fintype Y`, `Fintype Y'` enter the statement only through the `Prop`-valued instances behind
 -- the norms of the operators on `PiLp 2 _` (the linter's `Finite` does not elaborate).
 set_option linter.unusedFintypeInType false in
-/-- **The derivative of a bond-local stencil at `0` is the stencil of the derivatives of its
-coefficients**: `(DA(0)[h] f)(x, d') = Σ_r Σ_d DC_{r d' d}(0)[(h(κ_j, x + w_j))_j] f(x + v_r, d)`.
--/
-theorem ofLp_fderiv_apply [FiniteDimensional ℝ V₀] (hA : IsBondLocalStencil c c' v κ w C A)
+/-- **The derivative of a decimated bond-local stencil at `0` is the decimated stencil of the
+derivatives of its coefficients**:
+`(DA(0)[h] f)(y, d') = Σ_r Σ_d DC_{r d' d}(0)[(h(κ_j, ι(y) + w_j))_j] f(ι(y) + v_r, d)`. -/
+theorem ofLp_fderiv_apply [FiniteDimensional ℝ V₀]
+    (hA : IsDecimatedBondLocalStencil c c' ι v κ w C A)
     (hC : ∀ r d' d, ContDiffAt ℝ 1 (C r d' d) 0) (h : Fin 4 × Site n → E)
-    (f : PiLp 2 (fun _ : Y ↦ V₀)) (x : Site n) (d' : D') :
-    (fderiv ℝ A 0 h f).ofLp (c'.equiv (x, d')) =
-      ∑ r, ∑ d, fderiv ℝ (C r d' d) 0 (fun j ↦ h (κ j, x + fun i ↦ (w j i : ZMod n)))
-        (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d))) := by
-  set ev := evalAt (W₀ := W₀) f (c'.equiv (x, d'))
+    (f : PiLp 2 (fun _ : Y ↦ V₀)) (y : Site n') (d' : D') :
+    (fderiv ℝ A 0 h f).ofLp (c'.equiv (y, d')) =
+      ∑ r, ∑ d, fderiv ℝ (C r d' d) 0 (fun j ↦ h (κ j, ι y + fun i ↦ (w j i : ZMod n)))
+        (f.ofLp (c.equiv (ι y + fun i ↦ (v r i : ZMod n), d))) := by
+  set ev := evalAt (W₀ := W₀) f (c'.equiv (y, d'))
   have h1 : HasFDerivAt (fun b ↦ ev (A b)) (ev.comp (fderiv ℝ A 0)) 0 :=
     ev.hasFDerivAt.comp 0 ((hA.contDiffAt hC).differentiableAt one_ne_zero).hasFDerivAt
   have h2 (r : P) (d : D) : HasFDerivAt
-      (fun b ↦ ContinuousLinearMap.apply ℝ W₀ (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d)))
-        (C r d' d (slots (E := E) κ w x b)))
-      ((ContinuousLinearMap.apply ℝ W₀ (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d)))).comp
-        ((fderiv ℝ (C r d' d) 0).comp (slots (E := E) κ w x))) 0 := by
+      (fun b ↦ ContinuousLinearMap.apply ℝ W₀
+        (f.ofLp (c.equiv (ι y + fun i ↦ (v r i : ZMod n), d)))
+        (C r d' d (slots (E := E) κ w (ι y) b)))
+      ((ContinuousLinearMap.apply ℝ W₀ (f.ofLp (c.equiv (ι y + fun i ↦ (v r i : ZMod n), d)))).comp
+        ((fderiv ℝ (C r d' d) 0).comp (slots (E := E) κ w (ι y)))) 0 := by
     have hd := ((hC r d' d).differentiableAt one_ne_zero).hasFDerivAt
-    rw [← map_zero (slots (E := E) κ w x)] at hd
-    rw [← map_zero (slots (E := E) κ w x)]
+    rw [← map_zero (slots (E := E) κ w (ι y))] at hd
+    rw [← map_zero (slots (E := E) κ w (ι y))]
     exact (ContinuousLinearMap.hasFDerivAt _).comp 0
-      (hd.comp 0 (slots (E := E) κ w x).hasFDerivAt)
+      (hd.comp 0 (slots (E := E) κ w (ι y)).hasFDerivAt)
   rw [evalAt_comp hA] at h1
   have h3 := (HasFDerivAt.fun_sum fun r _ ↦ HasFDerivAt.fun_sum fun d _ ↦ h2 r d).unique h1
   have h4 := congrArg (fun L ↦ L h) h3
   simpa [ev, evalAt_apply, slots_apply] using h4.symm
 
 set_option linter.unusedFintypeInType false in
-/-- **The second derivative of a bond-local stencil at `0` is the stencil of the second
-derivatives of its coefficients**: `(D²A(0)[h, h'] f)(x, d') = Σ_r Σ_d
-D²C_{r d' d}(0)[(h(κ_j, x + w_j))_j, (h'(κ_j, x + w_j))_j] f(x + v_r, d)`. -/
-theorem ofLp_fderiv_fderiv_apply [FiniteDimensional ℝ V₀] (hA : IsBondLocalStencil c c' v κ w C A)
+/-- **The second derivative of a decimated bond-local stencil at `0` is the decimated stencil of
+the second derivatives of its coefficients**: `(D²A(0)[h, h'] f)(y, d') = Σ_r Σ_d
+D²C_{r d' d}(0)[(h(κ_j, ι(y) + w_j))_j, (h'(κ_j, ι(y) + w_j))_j] f(ι(y) + v_r, d)`. -/
+theorem ofLp_fderiv_fderiv_apply [FiniteDimensional ℝ V₀]
+    (hA : IsDecimatedBondLocalStencil c c' ι v κ w C A)
     (hC : ∀ r d' d, ContDiffAt ℝ 2 (C r d' d) 0) (h h' : Fin 4 × Site n → E)
-    (f : PiLp 2 (fun _ : Y ↦ V₀)) (x : Site n) (d' : D') :
-    (fderiv ℝ (fderiv ℝ A) 0 h h' f).ofLp (c'.equiv (x, d')) =
-      ∑ r, ∑ d, fderiv ℝ (fderiv ℝ (C r d' d)) 0 (fun j ↦ h (κ j, x + fun i ↦ (w j i : ZMod n)))
-        (fun j ↦ h' (κ j, x + fun i ↦ (w j i : ZMod n)))
-        (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d))) := by
-  set ev := evalAt (W₀ := W₀) f (c'.equiv (x, d'))
-  have hCs (r : P) (d : D) : ContDiffAt ℝ 2 (fun b ↦ C r d' d (slots (E := E) κ w x b)) 0 := by
+    (f : PiLp 2 (fun _ : Y ↦ V₀)) (y : Site n') (d' : D') :
+    (fderiv ℝ (fderiv ℝ A) 0 h h' f).ofLp (c'.equiv (y, d')) =
+      ∑ r, ∑ d, fderiv ℝ (fderiv ℝ (C r d' d)) 0
+        (fun j ↦ h (κ j, ι y + fun i ↦ (w j i : ZMod n)))
+        (fun j ↦ h' (κ j, ι y + fun i ↦ (w j i : ZMod n)))
+        (f.ofLp (c.equiv (ι y + fun i ↦ (v r i : ZMod n), d))) := by
+  set ev := evalAt (W₀ := W₀) f (c'.equiv (y, d'))
+  have hCs (r : P) (d : D) :
+      ContDiffAt ℝ 2 (fun b ↦ C r d' d (slots (E := E) κ w (ι y) b)) 0 := by
     have h0 := hC r d' d
-    rw [← map_zero (slots (E := E) κ w x)] at h0
-    exact h0.comp 0 (slots (E := E) κ w x).contDiff.contDiffAt
-  set y : P → D → V₀ := fun r d ↦ f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d))
+    rw [← map_zero (slots (E := E) κ w (ι y))] at h0
+    exact h0.comp 0 (slots (E := E) κ w (ι y)).contDiff.contDiffAt
+  set u : P → D → V₀ := fun r d ↦ f.ofLp (c.equiv (ι y + fun i ↦ (v r i : ZMod n), d))
   set g : P → D → (Fin 4 × Site n → E) → W₀ :=
-    fun r d b ↦ ContinuousLinearMap.apply ℝ W₀ (y r d) (C r d' d (slots (E := E) κ w x b))
+    fun r d b ↦ ContinuousLinearMap.apply ℝ W₀ (u r d) (C r d' d (slots (E := E) κ w (ι y) b))
   have hg (r : P) (d : D) : ContDiffAt ℝ 2 (g r d) 0 :=
     (ContinuousLinearMap.contDiff _).contDiffAt.comp 0 (hCs r d)
   have h1 := ev.fderiv_fderiv_comp_left_apply (hA.contDiffAt hC) h h'
@@ -219,9 +227,84 @@ theorem ofLp_fderiv_fderiv_apply [FiniteDimensional ℝ V₀] (hA : IsBondLocalS
   refine Finset.sum_congr rfl fun d _ ↦ ?_
   rw [ContinuousLinearMap.fderiv_fderiv_comp_left_apply _ (hCs r d)]
   have h0 := hC r d' d
-  rw [← map_zero (slots (E := E) κ w x)] at h0
-  rw [(slots (E := E) κ w x).fderiv_fderiv_comp_right_apply h0, map_zero]
+  rw [← map_zero (slots (E := E) κ w (ι y))] at h0
+  rw [(slots (E := E) κ w (ι y)).fderiv_fderiv_comp_right_apply h0, map_zero]
   rfl
+
+end IsDecimatedBondLocalStencil
+
+end Decimated
+
+/-! ### Bond-local stencils on a torus -/
+
+section Torus
+
+variable [NormedSpace ℝ E] {n : ℕ} [NeZero n] {Y Y' : Type*} [AddAction (Site n) Y]
+  [AddAction (Site n) Y'] [Fintype Y] [Fintype Y']
+
+/-- **A bond-local stencil** (Supplement `S-sec:symbols`, "Symbols": the operators are local, with
+coefficients which are functions of the configuration near the site): a family `A(b)` of maps
+from the fields `Y → V₀` to the fields `Y' → W₀`, `b` a field on the bonds, which on the
+fundamental charts `c`, `c'` reads
+`(A(b) f)(x, d') = Σ_r Σ_d C_{r d' d}(b(κ_j, x + w_j))_j f(x + v_r, d)`:
+a stencil with the integer shifts `v_r`, whose coefficients are functions `C_{r d' d}` of the
+field `b` at the slots `(κ_j, x + w_j)`, the bonds of direction `κ_j` at the offsets `w_j`.  It is
+the decimated bond-local stencil without decimation, `ι = id` (`IsBondLocalStencil.isDecimated`).
+-/
+def IsBondLocalStencil (c : FundamentalChart (Site n) D Y) (c' : FundamentalChart (Site n) D' Y')
+    (v : P → Fin 4 → ℤ) (κ : J → Fin 4) (w : J → Fin 4 → ℤ)
+    (C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀)
+    (A : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Y ↦ V₀) →L[ℝ] PiLp 2 (fun _ : Y' ↦ W₀)) :
+    Prop :=
+  ∀ b f x d', (A b f).ofLp (c'.equiv (x, d')) =
+    ∑ r, ∑ d, C r d' d (fun j ↦ b (κ j, x + fun i ↦ (w j i : ZMod n)))
+      (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d)))
+
+namespace IsBondLocalStencil
+
+variable {c : FundamentalChart (Site n) D Y} {c' : FundamentalChart (Site n) D' Y'}
+  {v : P → Fin 4 → ℤ} {κ : J → Fin 4} {w : J → Fin 4 → ℤ}
+  {C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀}
+  {A : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Y ↦ V₀) →L[ℝ] PiLp 2 (fun _ : Y' ↦ W₀)}
+
+omit [Fintype J] [NormedAddCommGroup E] [NormedSpace ℝ E] [NeZero n] [Fintype Y] [Fintype Y'] in
+/-- **A bond-local stencil is a decimated bond-local stencil with `ι = id`.** -/
+theorem isDecimated (hA : IsBondLocalStencil c c' v κ w C A) :
+    IsDecimatedBondLocalStencil c c' id v κ w C A :=
+  hA
+
+/-- **A bond-local stencil with coefficients of class `Cᵏ` at `0` is of class `Cᵏ` at `0`**
+(`IsDecimatedBondLocalStencil.contDiffAt`). -/
+theorem contDiffAt [FiniteDimensional ℝ V₀] {k : WithTop ℕ∞}
+    (hA : IsBondLocalStencil c c' v κ w C A) (hC : ∀ r d' d, ContDiffAt ℝ k (C r d' d) 0) :
+    ContDiffAt ℝ k A 0 :=
+  hA.isDecimated.contDiffAt hC
+
+set_option linter.unusedFintypeInType false in
+/-- **The derivative of a bond-local stencil at `0` is the stencil of the derivatives of its
+coefficients**: `(DA(0)[h] f)(x, d') = Σ_r Σ_d DC_{r d' d}(0)[(h(κ_j, x + w_j))_j] f(x + v_r, d)`
+(`IsDecimatedBondLocalStencil.ofLp_fderiv_apply`). -/
+theorem ofLp_fderiv_apply [FiniteDimensional ℝ V₀] (hA : IsBondLocalStencil c c' v κ w C A)
+    (hC : ∀ r d' d, ContDiffAt ℝ 1 (C r d' d) 0) (h : Fin 4 × Site n → E)
+    (f : PiLp 2 (fun _ : Y ↦ V₀)) (x : Site n) (d' : D') :
+    (fderiv ℝ A 0 h f).ofLp (c'.equiv (x, d')) =
+      ∑ r, ∑ d, fderiv ℝ (C r d' d) 0 (fun j ↦ h (κ j, x + fun i ↦ (w j i : ZMod n)))
+        (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d))) :=
+  hA.isDecimated.ofLp_fderiv_apply hC h f x d'
+
+set_option linter.unusedFintypeInType false in
+/-- **The second derivative of a bond-local stencil at `0` is the stencil of the second
+derivatives of its coefficients**: `(D²A(0)[h, h'] f)(x, d') = Σ_r Σ_d
+D²C_{r d' d}(0)[(h(κ_j, x + w_j))_j, (h'(κ_j, x + w_j))_j] f(x + v_r, d)`
+(`IsDecimatedBondLocalStencil.ofLp_fderiv_fderiv_apply`). -/
+theorem ofLp_fderiv_fderiv_apply [FiniteDimensional ℝ V₀] (hA : IsBondLocalStencil c c' v κ w C A)
+    (hC : ∀ r d' d, ContDiffAt ℝ 2 (C r d' d) 0) (h h' : Fin 4 × Site n → E)
+    (f : PiLp 2 (fun _ : Y ↦ V₀)) (x : Site n) (d' : D') :
+    (fderiv ℝ (fderiv ℝ A) 0 h h' f).ofLp (c'.equiv (x, d')) =
+      ∑ r, ∑ d, fderiv ℝ (fderiv ℝ (C r d' d)) 0 (fun j ↦ h (κ j, x + fun i ↦ (w j i : ZMod n)))
+        (fun j ↦ h' (κ j, x + fun i ↦ (w j i : ZMod n)))
+        (f.ofLp (c.equiv (x + fun i ↦ (v r i : ZMod n), d))) :=
+  hA.isDecimated.ofLp_fderiv_fderiv_apply hC h h' f x d'
 
 /-! ### The stencil at `b = 0` -/
 
