@@ -1,5 +1,5 @@
 import CoreLean.NearDerivVI
-import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
 import CoreLean.WilsonLoop.Core.PairFamilies
 import CoreLean.WilsonLoop.Core.SpacePairs
 
@@ -27,7 +27,8 @@ the order `m` being at least `a_m⁻¹`.  So `Σ_{B''}(y) ≤ ϱ⋆` (`eq:weight
 ## Main statements
 
 * `CoreLean.Lattices.SeqDom.dist_div_sp_le_wdist`: the weighted distance of a sequence whose
-  domains above `m` are empty is at least the `ℓ^∞`-distance in the unit `a_m`.
+  domains above `m` are empty is at least the `ℓ^∞`-distance in the unit `a_m`;
+  `CoreLean.Lattices.SeqDom.fst_le_of_mem_detSet`: its determining set has the indices `≤ m`.
 * `CoreLean.WilsonLoop.weightedSup_le_max_of_nearBonds`: the weighted supremum at a point within
   `s` of `X` is at most `max{r₁, e^{-½δ(d - s)/a_m} r₂}` for data bounded by `r₁` on the bonds
   `N_X(d)` and by `r₂` everywhere.
@@ -47,8 +48,10 @@ the order `m` being at least `a_m⁻¹`.  So `Σ_{B''}(y) ≤ ϱ⋆` (`eq:weight
 * **The representative is a hypothesis**, as in the Core ("at every `B''` of the polydisc of its
   part (iv) for the domain `X̂` at which this pair is a representative of that space").
 * **The numbers `c₂₀`, `α₀`, `α₁`** of `prop:near-derivatives` enter only through the polydisc and
-  `eq:space-pairs-weighted`, and are arbitrary here; `r_o = C_d a^v_1/(4C'_d)` is upstream's
-  `C_d · cubeEps / 4`, and `δ₂` is the rate `δ` of upstream's derived constants.
+  `eq:space-pairs-weighted`, and are arbitrary here; `r_o = C_d a^v_1/(4C'_d)` is read as
+  upstream's `C_d · cubeEps / 4 = C_d a'^v_1/(4C'_d)`, with upstream's constant `a'^v_1` of its
+  charts in the place of `a^v_1` (as for `zoneRoots`, deviation ledger #2273), and `δ₂` is the
+  rate `δ` of upstream's derived constants.
 * **The block of a point** of the determining set is the closed cube of side `a_i` around it
   (`Δy`), so the points `y` whose blocks contain a point of `X̂` are within `a_m/2` of `X̂`; the
   Core's bound "within `a_m`" is the weaker one.
@@ -96,6 +99,15 @@ theorem dist_div_sp_le_wdist {m : ℕ} (hm : S.Ω (m + 1) = ∅) (z z' : Tor (el
     _ ≤ (sp S.L S.k m)⁻¹ * dist1 z z' :=
         mul_le_mul_of_nonneg_left (S.norm_le_dist1 z z') (inv_nonneg.2 hsp.le)
     _ ≤ _ := h
+
+/-- **The points of the determining set of a sequence whose domains above `m` are empty have
+the index of at most `m`.** -/
+theorem fst_le_of_mem_detSet {m : ℕ} (hm : S.Ω (m + 1) = ∅) {q : ℕ × Tor (ellT S.L S.mT)}
+    (hq : q ∈ S.detSet) : q.1 ≤ m := by
+  by_contra h
+  have := S.Ω_anti (show m + 1 ≤ q.1 by omega) hq.2.1.1
+  rw [hm] at this
+  exact this
 
 end Lattices.SeqDom
 
@@ -153,28 +165,14 @@ section Zone
 variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S}
   {Z : Set (Tor (ellT S.L S.mT))} {m : ℕ} {hm : m ≤ S.k}
 
-/-- **The points of the determining set of the minimal sequence of the order `m` have the index of
-at most `m`**: its domains above `m` are empty (`zone_Ω_succ`). -/
-theorem fst_le_of_mem_detSet_zoneT {q : ℕ × Tor (ellT S.L S.mT)}
-    (hq : q ∈ (zoneT S Q Z m hm).detSet) : q.1 ≤ m := by
-  by_contra h
-  have hy : q.2 ∈ (zoneT S Q Z m hm).Ω q.1 := hq.2.1.1
-  have := (zoneT S Q Z m hm).Ω_anti (show m + 1 ≤ q.1 by omega) hy
-  rw [zone_Ω_succ S Q Z hm] at this
-  exact this
-
-/-- **A point of the block of a point `y` of the determining set** of a sequence lies within
-`a_i/2` of `y`, `i` the index of `y` (`eq:cells`: the block is the closed cube of side `a_i`). -/
-theorem dist_le_of_mem_Δy {T : SeqDom} {q : ℕ × Tor (ellT T.L T.mT)} {z : Tor (ellT T.L T.mT)}
-    (hz : z ∈ T.Δy q) : dist z q.2 ≤ sp T.L T.k q.1 / 2 :=
-  Metric.mem_closedBall.1 (T.mem_Δy.1 hz).1
-
 /-- **The layer near a deep set has the index `m`** (Core, the proof of `lem:space-pairs`: "its
 layer has the index `m` at the points within `a_m` of `X̂`"; the proof of
 `prop:near-derivatives`): for the minimal sequence of `Z` of the order `m ≤ n`, the points `y` of
 the determining set whose blocks contain a point of a set `X` at the depth `½ M a_n` in `Z` have
-the index `m`, for `M ≥ 2(27 + L) M_c`.  They lie within `a_m/2` of `X`, so at the depth of more
-than the depth `D_m` of the top domain (`minimalDomain_deep`, `minDepth_bound`). -/
+the index `m`, for `M ≥ 2(27 + L) M_c` (a consequence of `def:block-size` for `L ≥ 9`,
+`PairSetting.two_mul_mul_pow_mc_le`; the Core's assumption at l.8277).  They lie within `a_m/2`
+of `X`, so at the depth of more than the depth `D_m` of the top domain (`minimalDomain_deep`,
+`minDepth_bound`). -/
 theorem le_fst_of_mem_Δy_zoneT (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) {n : ℕ}
     (hmn : m ≤ n) {X : Set (Tor (ellT S.L S.mT))}
     (hfar : ∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) n / 2 ≤ dist z w)
@@ -182,17 +180,13 @@ theorem le_fst_of_mem_Δy_zoneT (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ X) (hzq : z ∈ (zoneT S Q Z m hm).Δy q) : m ≤ q.1 := by
   rcases Nat.eq_zero_or_pos m with rfl | hm1
   · exact Nat.zero_le _
-  have hq1 := fst_le_of_mem_detSet_zoneT hq
-  have hzy : dist z q.2 ≤ sp S.L S.k q.1 / 2 := dist_le_of_mem_Δy hzq
-  have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
+  have hq1 := (zoneT S Q Z m hm).fst_le_of_mem_detSet (zone_Ω_succ S Q Z hm) hq
+  have hzy : dist z q.2 ≤ sp S.L S.k q.1 / 2 := (zoneT S Q Z m hm).mem_Δ_dist hzq
   have ha := SequenceAverages.a0_pos S
   -- `a_{q.1} ≤ a_m ≤ M_c a_m`
   have hsp : sp S.L S.k q.1 ≤ gridSide S (S.L ^ Q.mc) m := by
-    have h1 : sp S.L S.k q.1 ≤ sp S.L S.k m := by
-      unfold sp
-      exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL1 hq1) (eta_pos S.Lpos).le
     unfold gridSide
-    refine h1.trans (le_mul_of_one_le_left (sp_pos S.Lpos m).le ?_)
+    refine (S.sp_mono hq1).trans (le_mul_of_one_le_left (sp_pos S.Lpos m).le ?_)
     exact_mod_cast Nat.one_le_pow _ _ S.Lpos
   have hbound := minDepth_bound S Q.m₁_le hM hm1 (show m ≤ (n - 1) + 1 by omega)
   obtain ⟨-, hG1, -⟩ := gridSide_facts S Q hM (hm1.trans_le hmn)
@@ -227,13 +221,10 @@ theorem weightedSup_zoneT_le {E : Type*} [SeminormedAddCommGroup E] {δ : ℝ} (
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ X) (hzq : z ∈ (zoneT S Q Z m hm).Δy q) :
     weightedSup _ δ B q.2 ≤
       max r₁ (Real.exp (δ / 2) * Real.exp (-(δ / 4) * (S.L : ℝ) ^ S.mM) * r₂) := by
-  have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hspm := sp_pos (k := S.k) S.Lpos m
-  have hmono : ∀ {i j : ℕ}, i ≤ j → sp S.L S.k i ≤ sp S.L S.k j := fun hij ↦
-    mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL1 hij) (eta_pos S.Lpos).le
   have hzy : dist z q.2 ≤ sp S.L S.k m / 2 :=
-    (dist_le_of_mem_Δy hzq).trans (by
-      have := hmono (fst_le_of_mem_detSet_zoneT hq)
+    ((zoneT S Q Z m hm).mem_Δ_dist hzq).trans (by
+      have := S.sp_mono ((zoneT S Q Z m hm).fst_le_of_mem_detSet (zone_Ω_succ S Q Z hm) hq)
       change sp S.L S.k q.1 / 2 ≤ _
       linarith)
   refine (weightedSup_le_max_of_nearBonds (zone_Ω_succ S Q Z hm) hδ hr₁ hN hF hz hzy).trans
@@ -244,7 +235,7 @@ theorem weightedSup_zoneT_le {E : Type*} [SeminormedAddCommGroup E] {δ : ℝ} (
   have hM : (S.L : ℝ) ^ S.mM * sp S.L S.k m ≤ gridSide S (S.L ^ S.mM) n := by
     unfold gridSide
     push_cast
-    exact mul_le_mul_of_nonneg_left (hmono hmn) (by positivity)
+    exact mul_le_mul_of_nonneg_left (S.sp_mono hmn) (by positivity)
   have hq : (S.L : ℝ) ^ S.mM / 2 - 1 ≤
       (gridSide S (S.L ^ S.mM) n / 2 - sp S.L S.k m / 2) / sp (zoneT S Q Z m hm).L
         (zoneT S Q Z m hm).k m := by
@@ -262,15 +253,6 @@ section NearRoots
 variable [NeZero N] {G : GaugeGroup N} {C : CubeSystem} {P : PairSpaceParams N C G}
   {Z : Set (Tor (ellT C.seqDom.L C.seqDom.mT))} {m n : ℕ} {hm : m ≤ C.seqDom.k}
   {X : Finset (Site C.size)}
-
-/-- `C_d ε > 0` for the radius `ε = a^v_1/C'_d` of upstream's charts (`cubeEps`). -/
-theorem C_d_mul_cubeEps_pos (P : PairSpaceParams N C G) :
-    0 < P.setting.consts.C_d * cubeEps C.seqDom P.setting.pair := by
-  have := P.setting.consts.one_le_C_d
-  have := P.setting.consts.C_d'_pos
-  have := P.setting.consts.aV1'_pos
-  unfold cubeEps
-  positivity
 
 /-- **The conditions of a root of the first form on the polydisc of `prop:near-derivatives`(iv)**
 (Core, the proof of `lem:space-pairs`): for the minimal sequence of `Z` of the order `m ≤ n`, a
@@ -325,7 +307,8 @@ of `Z` of the order `m`.  At the data `B''` with values in `𝔤^c` of the polyd
 root of the first form; so where it is a representative of `𝔘^c_m(X̂; α₀, α₁)` with the real
 part `1`, for `α₀ ≤ ρ_{0,m}/(2C_J)`, `α₁ ≤ ρ_{1,m}/2`, it is a pair of `𝔈°_m(X̂; θρ̄)`
 (`ofCurrent_zoneE_mem_scaledEvaluationPairs`).  The block size is asked to satisfy
-`M ≥ 2(27 + L) M_c`, the Core's standing `def:block-size`. -/
+`M ≥ 2(27 + L) M_c`, a consequence of `def:block-size` for `L ≥ 9`
+(`PairSetting.two_mul_mul_pow_mc_le`); the Core's assumption at l.8277. -/
 theorem ofCurrent_zoneE_mem_scaledEvaluationPairs_of_near {Ω : ℕ → Finset (Site C.size)}
     {D : ℕ → Set (Finset (Site C.size))} {R : EvaluationRadii} {Klr : ℝ} {hKlr : 0 < Klr}
     {ρ₁ : ℝ} {base : (m : ℕ) → (X : Finset (Site C.size)) → Set (PairOn N X × SupportField G X)}
@@ -357,7 +340,7 @@ theorem ofCurrent_zoneE_mem_scaledEvaluationPairs_of_near {Ω : ℕ → Finset (
     by_contra hw
     have h1 := (hfar z hz z hw).trans_eq (dist_self _)
     linarith [gridSide_pos C.seqDom C.seqDom.mM n]
-  have hε := C_d_mul_cubeEps_pos P
+  have hε := P.setting.pair.C_d_mul_cubeEps_pos
   exact ofCurrent_zoneE_mem_scaledEvaluationPairs hΩ hXD hX hm c hZ hBlie (by linarith)
     (zoneRoot_conditions_of_near hM hmn hfar hN hB hw₀ hw₁) hα₀ hα₁ h
 
@@ -375,8 +358,8 @@ theorem Config.analyticAt_cast_apply {E : Type*} [NormedAddCommGroup E] [NormedS
 on a polydisc, with values in `𝔤^c` and in the polydisc of the chart, the pairs of
 `e^{ia₀ℋ(B''(s))}` with their currents on `X` form a holomorphic family of pairs.  The field
 `ℋ` of the chart is holomorphic on its polydisc (`thm:background-field`(iii)), the exponential is
-entire, and the current is holomorphic along holomorphic families of configurations
-(`analyticAt_current`). -/
+entire, and the pair of a configuration with its current is holomorphic along holomorphic
+families of configurations (`PairOn.analyticAt_toAmbient_ofCurrent`). -/
 theorem isHolomorphic_map_ofCurrent_zoneE (c : ZoneChart C.seqDom P.setting.pair Z m hm)
     (X : Finset (Site C.size))
     (φ : PolydiscFamily (LBond (zoneT C.seqDom P.setting.pair Z m hm) → Mat))
@@ -393,16 +376,7 @@ theorem isHolomorphic_map_ofCurrent_zoneE (c : ZoneChart C.seqDom P.setting.pair
     exact expMul_family_analyticAt _ (fun _ ↦ 1) (zoneH c) (fun _ _ ↦ analyticAt_const)
       (fun μ x ↦ analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hH μ) x) μ x
   have hU := Config.analyticAt_cast_apply C.size_eq_N0.symm hE
-  have hJ := analyticAt_current (C.spacing 0 : ℂ) P.setting.hG hU
-  have hg : AnalyticAt ℂ (fun B ↦ (PairOn.ofCurrent (C.spacing 0) P.setting.hG X
-      ((zoneE c B).cast C.size_eq_N0.symm)).toAmbient) (φ.toFun s) := by
-    change AnalyticAt ℂ (fun B ↦ ((fun b : bondsIn X ↦
-      (((zoneE c B).cast C.size_eq_N0.symm b.1.1 b.1.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)),
-      fun b : bondsIn X ↦ current (C.spacing 0 : ℂ) P.setting.hG
-        ((zoneE c B).cast C.size_eq_N0.symm) b.1.1 b.1.2)) (φ.toFun s)
-    refine AnalyticAt.prod (analyticAt_pi_iff.2 fun b ↦ hU b.1.1 b.1.2)
-      (analyticAt_pi_iff.2 fun b ↦ ?_)
-    exact analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hJ b.1.1) b.1.2
+  have hg := PairOn.analyticAt_toAmbient_ofCurrent (C.spacing 0 : ℂ) P.setting.hG X hU
   have hd : DifferentiableAt ℂ φ.toFun s := hφ.differentiableAt (φ.isOpen_domain.mem_nhds hs)
   exact (hg.differentiableAt.comp s hd).differentiableWithinAt
 

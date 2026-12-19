@@ -45,6 +45,9 @@ restrict to roots on the subsets at the lower scales, and builds from them the r
   move of the trivial pair by the field `ℋ = zoneForm c B` of its chart (`aC_zoneT`: the spacing
   `a₀` of the minimal sequences is that of the cube system).
 * `CoreLean.WilsonLoop.trivial_mem_zoneRoots`: the trivial pair is a root, given a chart.
+* `CoreLean.RetainedSmallField.PairSetting.cubeEps_pos`,
+  `CoreLean.RetainedSmallField.PairSetting.C_d_mul_cubeEps_pos`: the radius `C_d ε` of the polydisc
+  of upstream's charts is positive.
 
 ## Implementation notes
 
@@ -146,6 +149,25 @@ def starRadius (Klr ρ₁ : ℝ) : ℝ := min (1 / (2 * Klr)) ρ₁
 /-- `ϱ⋆ ≥ 0` for `K_lr > 0` and `ρ̄₁ ≥ 0`. -/
 theorem starRadius_nonneg {Klr ρ₁ : ℝ} (hK : 0 < Klr) (hρ : 0 ≤ ρ₁) : 0 ≤ starRadius Klr ρ₁ :=
   le_min (by positivity) hρ
+
+/-! ### The radius of upstream's charts -/
+
+section ChartRadius
+
+variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom}
+
+/-- **The constant `ε = a'^v_1/C'_d > 0`** of upstream's charts at the trivial pair
+(`cubeEps`). -/
+theorem _root_.CoreLean.RetainedSmallField.PairSetting.cubeEps_pos (Q : PairSetting hG S) :
+    0 < cubeEps S Q :=
+  div_pos Q.P.aV1'_pos Q.P.C_d'_pos
+
+/-- **The radius `C_d ε > 0` of the polydisc of upstream's charts** at the trivial pair. -/
+theorem _root_.CoreLean.RetainedSmallField.PairSetting.C_d_mul_cubeEps_pos
+    (Q : PairSetting hG S) : 0 < Q.P.C_d * cubeEps S Q :=
+  mul_pos (zero_lt_one.trans_le Q.P.one_le_C_d) Q.cubeEps_pos
+
+end ChartRadius
 
 variable [NeZero N] {G : GaugeGroup N} {C : CubeSystem}
 
@@ -280,12 +302,7 @@ theorem trivial_mem_zoneRoots {P : PairSpaceParams N C G} {ϱs : ℝ} (hϱ : 0 �
     (hlay : ∀ q ∈ (zoneT C.seqDom P.setting.pair Z j hj).detSet,
       (∃ x ∈ X, C.emb x ∈ (zoneT C.seqDom P.setting.pair Z j hj).Δy q) → m ≤ q.1) :
     ((PairOn.trivial : PairOn N X), (1 : SupportField G X)) ∈ zoneRoots P ϱs m X := by
-  have hr : 0 < P.setting.consts.C_d * cubeEps C.seqDom P.setting.pair := by
-    have := P.setting.consts.one_le_C_d
-    have := P.setting.consts.C_d'_pos
-    have := P.setting.consts.aV1'_pos
-    unfold cubeEps
-    positivity
+  have hr := P.setting.pair.C_d_mul_cubeEps_pos
   refine ⟨Z, j, hj, c, 0, hZ, fun _ ↦ G.lieCSubmodule P.setting.hG |>.zero_mem, by simpa using hr,
     fun q hq hqX ↦ ⟨hlay q hq hqX, by simpa using hϱ⟩, ?_⟩
   have h0 : zoneH c 0 = 0 := c.move.1

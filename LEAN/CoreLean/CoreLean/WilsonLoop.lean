@@ -550,6 +550,7 @@ import CoreLean.WilsonLoop.Core.PairBoxHull
 import CoreLean.WilsonLoop.Core.PairConcreteBridge
 import CoreLean.WilsonLoop.Core.PairConcreteCongr
 import CoreLean.WilsonLoop.Core.PairConeAverages
+import CoreLean.WilsonLoop.Core.PairCurrentAnalytic
 import CoreLean.WilsonLoop.Core.PairDirichletAverages
 import CoreLean.WilsonLoop.Core.PairFamilies
 import CoreLean.WilsonLoop.Core.PairMeanTransports
