@@ -25,6 +25,9 @@ one layer `X̂`, of the index `m`, with the factor `θ c_{m,m} = θ ≥ ½`.
   with the real part `1` is a pair of `𝔈°_m(X̂; θρ̄)`.
 * `CoreLean.WilsonLoop.ofCurrent_zoneE_mem_scaledEvaluationPairs`: so for the roots of the first
   form, the pairs of upstream's charts (`ZoneChart`), with the roots `EvaluationRoots.ofZone`.
+* `CoreLean.WilsonLoop.Label.antitone_Ω`, `CoreLean.WilsonLoop.DomainSeq.antitone_Ω`: the domains
+  of a label decrease, the hypothesis `Antitone Ω` of the statements on interior domains.
+* `CoreLean.WilsonLoop.Scales.antitone_spacing_div_sq`: the units `(a₀/a_j)²` decrease.
 
 ## Implementation notes
 
@@ -34,10 +37,9 @@ one layer `X̂`, of the index `m`, with the factor `θ c_{m,m} = θ ≥ ½`.
   for constant radii.
 * **The label decreases** (`Antitone Ω`, the Core's `Ω₁ ⊃ ⋯ ⊃ Ω_j`): then an interior domain has
   no layer below its scale (`IsInteriorDomain.layerOf_eq_empty`).
-* **The second part of the lemma** (the pairs of `W^Z_m(B'')` near `X̂` are representatives of the
-  space on the polydisc of `prop:near-derivatives`(iv), with `eq:space-pairs-weighted`) reads
-  `prop:near-derivatives`, which is not formalised; the roots here take the representative as a
-  hypothesis.
+* **The second part of the lemma** (the pairs of `W^Z_m(B'')` near `X̂` on the polydisc of
+  `prop:near-derivatives`(iv), with `eq:space-pairs-weighted`) is in
+  `Core/SpacePairsNear.lean`.
 
 ## References
 
@@ -61,6 +63,17 @@ namespace WilsonLoop
 
 open LatticePaths
 
+/-! ### The labels decrease -/
+
+/-- **The domains of a sequence decrease** (Core `def:sequence`): `Ω_j ⊆ Ω_i` for `i ≤ j`. -/
+theorem DomainSeq.antitone_Ω {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    (D : DomainSeq S e he R) : Antitone D.Ω := fun _ _ h ↦ D.Ω_anti h
+
+/-- **The domains of a label decrease** (Core `def:label`: `Ω₁ ⊃ ⋯ ⊃ Ω_j`), the hypothesis
+`Antitone Ω` of the statements on interior domains (`IsInteriorDomain.layerOf_eq_empty`). -/
+theorem Label.antitone_Ω {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord) : Antitone ℓ.Ω :=
+  ℓ.toDomainSeq.antitone_Ω
+
 /-! ### From the space of one scale to the conditions on the layers -/
 
 section Layers
@@ -69,24 +82,28 @@ variable {C : CubeSystem} {G : GaugeGroup N} {βd Br : ℝ} {Ω : ℕ → Finset
   {X : Finset (Site C.size)} {α₀ α₁ γ₀ : ℝ} {q : PairOn N X} {U : SupportField G X}
   {A' : Form1 N C.size} {bd : LayerBounds}
 
+/-- **The units `(a₀/a_j)²` of the plaquettes decrease with the scale.** -/
+theorem Scales.antitone_spacing_div_sq (S : Scales) :
+    Antitone fun j ↦ (S.spacing 0 / S.spacing j) ^ 2 := fun _ _ hij ↦
+  pow_le_pow_left₀ (div_nonneg (S.spacing_pos 0).le (S.spacing_pos _).le)
+    (div_le_div_of_nonneg_left (S.spacing_pos 0).le (S.spacing_pos _) (S.spacing_monotone hij)) 2
+
 /-- A bound `v ≤ α (a₀/a_j)²` with `v ≥ 0` gives `v ≤ b (a₀/a_i)²` at the scale `i ≤ j`, for
 `α ≤ b`: the units `(a₀/a_i)²` are the larger ones, and `α ≥ 0`. -/
 private theorem le_mul_spacing_sq_of_le {v α b : ℝ} {i : ℕ} (hv : 0 ≤ v)
     (h : v ≤ α * (C.spacing 0 / C.spacing j) ^ 2) (hij : i ≤ j) (hα : α ≤ b) :
     v ≤ b * (C.spacing 0 / C.spacing i) ^ 2 := by
-  have hj := C.spacing_pos j
-  have hi := C.spacing_pos i
   have h0 := C.spacing_pos 0
+  have hj := C.spacing_pos j
   have hα₀ : 0 ≤ α := nonneg_of_mul_nonneg_left (hv.trans h) (by positivity)
-  have hji : C.spacing 0 / C.spacing j ≤ C.spacing 0 / C.spacing i :=
-    div_le_div_of_nonneg_left h0.le hi (C.spacing_monotone hij)
   calc v ≤ α * (C.spacing 0 / C.spacing j) ^ 2 := h
     _ ≤ α * (C.spacing 0 / C.spacing i) ^ 2 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hji 2) hα₀
+      mul_le_mul_of_nonneg_left (C.antitone_spacing_div_sq hij) hα₀
     _ ≤ b * (C.spacing 0 / C.spacing i) ^ 2 := mul_le_mul_of_nonneg_right hα (sq_nonneg _)
 
 /-- **A representative of the space of one scale satisfies the conditions on the layers** (Core,
-between `def:pair-space` and `def:pair-space-layers`; the first step of the proof of
+between `def:pair-space` and `def:pair-space-layers`, not stated in the Core; the first step of the
+proof of
 `lem:space-pairs`): a representative of `𝔘^c_j(X; α₀, α₁)` with the size `γ₀` of the second entry,
 the real part `U` and the form `A'` satisfies the conditions on the layers of the label `Ω` at the
 scale `j` (`IsLayerPairRep`) with the forms of its second entry, for every bounds `bd` which on the
@@ -214,7 +231,7 @@ the Core's kind (i) over the trivial gauge field) which is a representative of
 
 The Core states it for constant radii `ρ̄`, with `α₀ ≤ ρ̄₀/(2C_J)`, `α₁ ≤ ρ̄₁/2`; only the radii of
 the scale `m` are read.  Its second part, for the pairs of `W^Z_m(B'')` on the polydisc of
-`prop:near-derivatives`(iv), is not stated here (see the module docstring). -/
+`prop:near-derivatives`(iv), is `ofCurrent_zoneE_mem_scaledEvaluationPairs_of_near`. -/
 theorem mem_scaledEvaluationPairs_of_isPairSpaceRep {ρ : EvaluationRoots C G} {q : PairOn N X}
     {A' : Form1 N C.size} (hΩ : Antitone Ω) (hXD : X ∈ D m) (hX : IsInteriorDomain C Ω m X)
     (hm : m ≤ C.k) (hr : (q, 1) ∈ ρ.minimiser m X) (hα₀ : α₀ ≤ R.ρ₀ m / (2 * R.CJ))
