@@ -528,6 +528,7 @@ import CoreLean.WilsonLoop.Core.MovedPairConfig
 import CoreLean.WilsonLoop.Core.MovedPairForms
 import CoreLean.WilsonLoop.Core.MovedPairs
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
+import CoreLean.WilsonLoop.Core.NearTrivialOpen
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.NormsContinuous
