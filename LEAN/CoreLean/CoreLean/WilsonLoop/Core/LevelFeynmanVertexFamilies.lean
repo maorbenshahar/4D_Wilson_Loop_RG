@@ -203,7 +203,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpa
     with P hT hid han n
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
   exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT (hid n) (fun m ↦ (han n m).1)
-    (fun m ↦ (han n m).2) (P.hasBlochVertexSymbolsAlong_bareLevelHessianFamily n)
+    (fun m ↦ (han n m).2)
+    (P.hasBlochVertexSymbolsAlong_bareLevelHessianFamily n 0 (Nat.zero_le _))
     fun _ ↦ contDiffAt_bareLevelHessianFamily _ _⟩
 
 /-! ### The vertex families -/

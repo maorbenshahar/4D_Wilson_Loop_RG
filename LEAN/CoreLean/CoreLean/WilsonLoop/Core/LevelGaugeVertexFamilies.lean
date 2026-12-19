@@ -127,7 +127,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero
     congrArg (configFamily _) (funext fun _ ↦ levelGaugeAction_zero ..)
   simp only [e]
   exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT (hid n) (fun m ↦ (han n m).1)
-    (fun m ↦ (han n m).2) (P.hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n)
+    (fun m ↦ (han n m).2)
+    (P.hasBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n 0 (Nat.zero_le _))
     fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt
       fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d⟩
 
