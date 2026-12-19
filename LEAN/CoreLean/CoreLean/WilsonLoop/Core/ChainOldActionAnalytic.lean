@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
 import CoreLean.WilsonLoop.Core.TorusOldActionAnalytic
+import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 /-!
@@ -31,19 +32,28 @@ The analytic inputs at the regular data are general statements on the levels of 
 chain, with their labels:
 * `eventually_analyticFamilyAt_fieldAverage_chainRegularLevel` (Core `lem:average-domain`(ii),
   `prop:relative-average-order`(i)): the averages are analytic along the families through the
-  regular configurations (sorried);
+  regular configurations, from `analyticAt_fieldAverage_apply_of_avgLoopsInBall` and
+  `exists_avgLoopsInBall_of_mem_regularFields` (Core `prop:regular-averages`, sorried);
 * `eventually_analyticFamilyAt_torusBackground_chainRegularData` (Core
   `thm:background-field`(iii)): the background is analytic along the families through the regular
   data, from `MinimiserConstants.exists_analyticFamilyAt_torusBackground`;
+* `eventually_torusBackground_mem_chainRegularLevel` (Core `thm:background-field`(ii), (iii),
+  `def:regular-data`): near a regular datum the backgrounds are regular, with twice the constant
+  (sorried);
+* `eventually_analyticAt_chainGaussForm` (Core `thm:unit-lattice`(iii)) and
+  `eventually_analyticAt_chainNormalisation` (Core `eq:gaussian-normalisation`): the form `Γ` and
+  the Gaussian normalisation are analytic along the families through the regular data, from the
+  statements on every step of a torus `exists_analyticAt_unitRealForm_torusUnitData`,
+  `exists_analyticAt_unitQcLie_torusUnitData` and
+  `analyticAt_gaussianNormalisation_of_isRealUnitAverage`, which also give their versions at the
+  data `e^{iB}` near `B = 0` of the last level (`analyticAt_stepGaussForm`,
+  `analyticAt_levelNormalisation_levelMinimiser`);
 * `eventually_analyticFamilyAt_chainMovedMinimiser` (Core `thm:background-field`(iii),
   `thm:fluctuation-coordinates`), `eventually_analyticAt_chainRemainder` (Core
-  `eq:fluctuation-weight`, `def:fluctuation-remainder`), `eventually_analyticAt_chainGaussForm`
-  (Core `thm:unit-lattice`(iii)), `eventually_analyticAt_chainNormalisation` (Core
-  `eq:gaussian-normalisation`): the moved minimiser, the remainder, the form `Γ` and the Gaussian
-  normalisation are analytic along the families through the regular data (sorried; at the data
-  `e^{iB}` near `B = 0` of the last level they are `eventually_analyticFamilyAt_stepMovedMinimiser`,
-  `eventually_analyticAt_stepRemainder`, `analyticAt_stepGaussForm` and
-  `analyticAt_levelNormalisation_levelMinimiser`).
+  `eq:fluctuation-weight`, `def:fluctuation-remainder`): the moved minimiser and the remainder are
+  analytic along the families through the regular data (sorried; at the data `e^{iB}` near
+  `B = 0` of the last level they are `eventually_analyticFamilyAt_stepMovedMinimiser` and
+  `eventually_analyticAt_stepRemainder`).
 
 ## Implementation notes
 
@@ -56,8 +66,9 @@ chain, with their labels:
 
 ## References
 
-* Core `thm:small-field-step`(i), `def:regular-terms`, `def:pair-space`,
-  `thm:background-field`(iii), `thm:fluctuation-coordinates`, `thm:unit-lattice`(i), (iii),
+* Core `thm:small-field-step`(i), `def:regular-terms`, `def:pair-space`, `def:regular-data`,
+  `prop:regular-averages`, `thm:background-field`(ii), (iii), `thm:fluctuation-coordinates`,
+  `thm:unit-lattice`(i), (iii),
   `lem:average-domain`(ii),
   `eq:fluctuation-weight`, `eq:gaussian-normalisation`.
 -/
@@ -226,6 +237,25 @@ theorem eventually_analyticAt_chainRemainder [ConnectedSpace G.carrier] :
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g (W q.1) q.2) (p₀, A) := by
   sorry
 
+/-- **Near a regular datum, the backgrounds of the data are regular configurations** (Core,
+`thm:background-field`(ii), (iii): the minimal configuration depends continuously on the data near
+regular data, `def:regular-data`, `def:regular-fields`: the conditions of regularity are
+inequalities between continuous functions of the field), in the regime: there is `α₀ > 0` such
+that on every torus of the chain which admits the step `n + 1`, at every level `j ≤ k`, along every
+family `W` of data of the level `j`, continuous at `p₀`, with `W(p₀)` a datum of the regular
+configurations with a constant `0 < α ≤ α₀`, the minimal configurations `U_j(W(q))` are regular
+configurations of the level `j` with the constant `2α` for `q` near `p₀`. -/
+theorem eventually_torusBackground_mem_chainRegularLevel [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j ≤ (P.chainScales n m).k) {E : Type*} [TopologicalSpace E]
+        {W : E → GField G ((P.chainScales n m).cellNum j)} {p₀ : E},
+        GField.ContinuousFamilyAt W p₀ → W p₀ ∈ P.chainRegularData n m α j →
+        ∀ᶠ q in 𝓝 p₀, torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
+          P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q) ∈
+            P.chainRegularLevel n m (2 * α) j hj := by
+  sorry
+
 /-- **The form `Γ` of the step is analytic along the analytic families through the regular data**
 (Core, `thm:unit-lattice`(iii) along the background, analytic by `thm:background-field`(iii)), in
 the regime: there is `α₀ > 0` such that on every torus of the chain which admits the step `n + 1`,
@@ -244,7 +274,24 @@ theorem eventually_analyticAt_chainGaussForm [ConnectedSpace G.carrier] :
           AnalyticAt ℝ (fun q ↦ torusGaussForm P.isLogRadius G.lieInput_of_compactSpace
             (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q) x)
             p₀ := by
-  sorry
+  obtain ⟨Mc, -, H⟩ := exists_analyticAt_unitRealForm_torusUnitData G.lieInput_of_compactSpace L
+  filter_upwards [eventually_le_pow_e G L Mc,
+    eventually_analyticFamilyAt_torusBackground_chainRegularData.{u}] with P hMc ⟨α₁, hα₁, hbg⟩
+  obtain ⟨a, ha, H⟩ := H P.isLogRadius
+  have hM : (0 : ℝ) < ((L ^ P.e : ℕ) : ℝ) := by exact_mod_cast pow_pos P.odd_L.pos _
+  refine ⟨min α₁ (a / ((L ^ P.e : ℕ) : ℝ)), lt_min hα₁ (div_pos ha hM),
+    fun α hα hαα₀ n m hm j hj E _ _ W p₀ hW hW₀ x ↦ ?_⟩
+  have hMα : ((L ^ P.e : ℕ) : ℝ) * α ≤ a :=
+    (le_div_iff₀' hM).1 (hαα₀.trans (min_le_right _ _))
+  -- the background along the family is analytic, through the regular configuration `U`
+  have hB := hbg α hα (hαα₀.trans (min_le_left _ _)) n m hm (j + 1) hj (W p₀) hW₀ hW rfl
+  obtain ⟨_, U, hU, hUW⟩ := hW₀
+  have hBU : torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) hj (W p₀) = U := by
+    rw [← hUW]
+    exact hU.1
+  exact H (S := P.chainScales n m) rfl (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R) hj
+    P.twentySeven_le_R hMc hα.le hMα U hU.2 (p₀ := p₀) hBU hB x
 
 /-- **The Gaussian normalisation of the step is analytic along the analytic families through the
 regular data** (Core, `eq:gaussian-normalisation`:
@@ -263,7 +310,49 @@ theorem eventually_analyticAt_chainNormalisation [ConnectedSpace G.carrier] :
             (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.r j hj
             (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) hj (W q)).toConfig) p₀ := by
-  sorry
+  obtain ⟨Mc, -, hΓ⟩ := exists_posDef_torusGaussForm G.lieInput_of_compactSpace L
+  filter_upwards [eventually_le_pow_e G L Mc,
+    eventually_analyticFamilyAt_torusBackground_chainRegularData.{u},
+    eventually_analyticAt_chainGaussForm.{u}, eventually_torusBackground_mem_chainRegularLevel]
+    with P hMc ⟨α₁, hα₁, hbg⟩ ⟨α₂, hα₂, hΓa⟩ ⟨α₃, hα₃, hst⟩
+  obtain ⟨a₉, ha₉, hΓ⟩ := hΓ P.isLogRadius
+  obtain ⟨β₁, hβ₁, hreal⟩ :=
+    exists_isRealUnitAverage_and_centralFactor_le G.lieInput_of_compactSpace P.isLogRadius L
+  obtain ⟨α₄, hα₄, hq⟩ :=
+    exists_analyticAt_unitQcLie_torusUnitData G.lieInput_of_compactSpace P.isLogRadius L
+  have hM : (0 : ℝ) < ((L ^ P.e : ℕ) : ℝ) := by exact_mod_cast pow_pos P.odd_L.pos _
+  refine ⟨min (min α₁ α₂) (min (min α₃ α₄) (min (β₁ / 2) (a₉ / ((L ^ P.e : ℕ) : ℝ)))),
+    lt_min (lt_min hα₁ hα₂) (lt_min (lt_min hα₃ hα₄) (lt_min (half_pos hβ₁) (div_pos ha₉ hM))),
+    fun α hα hαα₀ n m hm j hj E _ _ W p₀ hW hW₀ ↦ ?_⟩
+  have h₁ : α ≤ α₁ := hαα₀.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have h₂ : α ≤ α₂ := hαα₀.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have h₃ : α ≤ α₃ :=
+    hαα₀.trans ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _)))
+  have h₄ : α ≤ α₄ :=
+    hαα₀.trans ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _)))
+  have hβ : α ≤ β₁ / 2 :=
+    hαα₀.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hMα : ((L ^ P.e : ℕ) : ℝ) * α ≤ a₉ := (le_div_iff₀' hM).1
+    (hαα₀.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))))
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hL : (P.chainScales n m).L = L := rfl
+  have hB := hbg α hα h₁ n m hm (j + 1) hj (W p₀) hW₀ hW rfl
+  have hR := hst α hα h₃ n m hm (j + 1) hj hW.continuousFamilyAt hW₀
+  have hΓW := hΓa α hα h₂ n m hm j hj hW hW₀
+  obtain ⟨_, U, hU, hUW⟩ := hW₀
+  have hBU : torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) hj (W p₀) = U := by
+    rw [← hUW]
+    exact hU.1
+  -- the closed form of `Z^{(j)}` holds near `p₀`, the backgrounds being regular there
+  refine analyticAt_gaussianNormalisation_of_isRealUnitAverage G.lieInput_of_compactSpace hj ?_
+    ?_ hΓW fun c _ X ↦ hq (S := P.chainScales n m) rfl (e := P.e) (he := Scales.le_mT_torusChain)
+      (R := P.R) hj hα.le h₄ U hU.2 (p₀ := p₀) hBU hB c X
+  · filter_upwards [hR] with q hq
+    exact (hreal hL hRM.two_mul_L_le (by positivity) (by linarith) hj _ hq).1
+  · have h := hΓ hL P.twentySeven_le_R (hMc.trans_eq rfl) hα.le hMα hj U hU
+    rw [hUW] at h
+    exact h
 
 /-! ### The chain of the regular configurations -/
 

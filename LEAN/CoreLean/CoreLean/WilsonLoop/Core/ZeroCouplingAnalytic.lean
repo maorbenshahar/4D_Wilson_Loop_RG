@@ -38,6 +38,12 @@ logarithm is analytic.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.exists_analyticAt_unitRealForm_torusUnitData`,
+  `CoreLean.WilsonLoop.exists_analyticAt_unitQcLie_torusUnitData`: Core `thm:unit-lattice`(iii)
+  and `lem:unit-average-bond`(i) along the analytic families of gauge fields through a regular
+  field, at every step of a torus (the second sorried);
+  `CoreLean.WilsonLoop.analyticAt_gaussianNormalisation_of_isRealUnitAverage`: the normalisation
+  is analytic along the families along which its closed form holds.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_levelMinimiser`: Core
   `thm:background-field`(iii) at the trivial base at the levels of the tori of the chain.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitRealForm_levelUnitData`,
@@ -90,6 +96,123 @@ open _root_.CoreLean.GaugeGroup
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+
+/-! ### The data of the step along analytic families through regular configurations -/
+
+section Torus
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+
+/-- **The form `Γ = C^* Δ^{(n)} C` of the step is analytic along the analytic families through the
+regular configurations** (Core, `thm:unit-lattice`(iii) at a regular background `U_{n+1}`: the form
+`Δ^{(n)}` at the pair `(U, J(U))` is holomorphic in the pair, and the projection `C` at
+`V^{(n)} = M^n(U)` in `U`, `lem:unit-average-bond`(i)): there is `Mc ≥ L` such that for every log
+radius `r` there is `a > 0` for which, on every torus with the scale factor `L`, `27 ≤ R` and
+`Mc ≤ L^e`, at every step `n → n + 1`, along every family `U(p)` of gauge fields analytic at `p₀`
+through a field `U₀` regular for the domains of the level `n + 1` with a constant `α ≥ 0`,
+`L^e α ≤ a`, the values `Γ_{U(p)}(x)` of the form of the data of the step at `U(p)`
+(`torusUnitData`) are analytic at `p₀`.
+
+This is `DomainSeq.exists_analyticAt_unitRealForm_stepData` on the torus sequence of the level
+`n + 1`, at the currents `J(U(p))`, analytic along the family
+(`Config.AnalyticFamilyAt.analyticAt_current`); the star bonds `𝖻^*(𝕋)` are `𝖻^*(𝒪) ∩ Λ^{(n)}_b`
+for `Λ` the whole torus. -/
+theorem exists_analyticAt_unitRealForm_torusUnitData [ConnectedSpace G.carrier] (hG : G.LieInput)
+    (L : ℕ) :
+    ∃ Mc ≥ L, ∀ {r : ℝ}, G.IsLogRadius r → ∃ a > (0 : ℝ), ∀ {S : Scales}, S.L = L →
+      ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {n : ℕ} (hn : n + 1 ≤ S.k), 27 ≤ R →
+      Mc ≤ S.L ^ e → ∀ {α : ℝ}, 0 ≤ α → ((S.L ^ e : ℕ) : ℝ) * α ≤ a →
+      ∀ U₀ : GField G S.size, SupportField.restrict Finset.univ U₀ ∈
+        regularFields (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG α →
+      ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : E → GField G S.size} {p₀ : E},
+        U p₀ = U₀ → GField.AnalyticFamilyAt U p₀ →
+        ∀ x : ((DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn).starBonds →
+          LieSpace hG,
+        AnalyticAt ℝ (fun p ↦ unitRealForm hG (torusUnitData hG S e he R r n hn (U p).toConfig)
+          ((DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn).starBonds x) p₀ := by
+  obtain ⟨Mc, hLMc, H⟩ := DomainSeq.exists_analyticAt_unitRealForm_stepData hG L
+  refine ⟨Mc, hLMc, fun {r} hr ↦ ?_⟩
+  obtain ⟨a, ha, H⟩ := H hr
+  refine ⟨a, ha, fun {S} hSL e he R _ n hn hR hMc α hα hMα U₀ hU₀ E _ _ U p₀ hp₀ hU ↦ ?_⟩
+  set D := DomainSeq.torus S e he R (n + 1) hn
+  have hT : ((DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn).starBonds =
+      S.unitStarBondsIn n hn (D.Ω (n + 1)) Finset.univ := by
+    rw [Scales.unitStarBondsIn_univ]
+    exact DomainSeq.starBonds_stepCoordinateSets _ _ _
+  have hΩ : D.Ω (n + 2) = ∅ := DomainSeq.torus_Ω_of_lt (Nat.lt_succ_self _)
+  -- the current of `U(p₀)` lies in the domain of the currents about itself
+  have hJ₀ : ∀ μ x, current (S.spacing 0 : ℂ) hG (U p₀).toConfig μ x ∈ G.lieC ∧
+      S.spacing (min (D.toDomSeq.sc x) n) ^ 3 *
+        ‖current (S.spacing 0 : ℂ) hG (U p₀).toConfig μ x -
+          current (S.spacing 0 : ℂ) hG U₀.toConfig μ x‖ < a := fun μ x ↦
+    ⟨current_mem_lieC _ _ (fun μ x ↦ AverageHolo.carrier_le_complexified G G.isClosed_mats
+      G.isConnected_carrier (U p₀ μ x).2) μ x, by rw [hp₀, sub_self, norm_zero, mul_zero]; exact ha⟩
+  have hJ := (show Config.AnalyticFamilyAt (fun p ↦ (U p).toConfig) p₀ from hU).analyticAt_current
+    hG (S.spacing 0 : ℂ)
+  have h := H hSL D hn hR hMc hΩ hα hMα U₀ hU₀ (U := U)
+    (J := fun p ↦ current (S.spacing 0 : ℂ) hG (U p).toConfig) hp₀ hJ₀ hU hJ Finset.univ
+  have hd : ∀ p, torusUnitData hG S e he R r n hn (U p).toConfig =
+      D.stepData r n hn (U p).toConfig (current (S.spacing 0 : ℂ) hG (U p).toConfig) :=
+    fun _ ↦ rfl
+  simp only [hd]
+  rw [hT]
+  exact h
+
+/-- **The maps `L q_c` of `𝔤` of the step are analytic along the analytic families through the
+regular configurations** (Core, `lem:unit-average-bond`(i) at a regular background: `F(B)(c)`,
+hence its linear part `L Q̃`, is holomorphic in the configuration on the domain of the averages;
+`thm:unit-lattice`(iii)): for every log radius `r` and scale factor `L` there is `α₀ > 0` such
+that on every torus with the scale factor `L`, at every step `n → n + 1`, along every family
+`U(p)` of gauge fields analytic at `p₀` through a field `U₀` regular for the domains of the level
+`n + 1` with a constant `0 ≤ α ≤ α₀`, the real linear maps `L q_c` of `𝔤` (`unitQcLie`) at the
+average `V^{(n)}` of the data of the step at `U(p)` are analytic at `p₀`, at every bond `c`.  At
+`U₀ = 1` it is `DomainSeq.analyticAt_unitQcLie_config_stepData`, which holds without the
+regularity. -/
+theorem exists_analyticAt_unitQcLie_torusUnitData [ConnectedSpace G.carrier] (hG : G.LieInput)
+    {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ α₀ > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      {n : ℕ} (hn : n + 1 ≤ S.k) {α : ℝ}, 0 ≤ α → α ≤ α₀ →
+      ∀ U₀ : GField G S.size, SupportField.restrict Finset.univ U₀ ∈
+        regularFields (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG α →
+      ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : E → GField G S.size} {p₀ : E},
+        U p₀ = U₀ → GField.AnalyticFamilyAt U p₀ →
+        ∀ (c : Fin 4 × Site (S.cellNum (n + 1))) (X : LieSpace hG),
+        AnalyticAt ℝ (fun p ↦ unitQcLie hG r S.L
+          (torusUnitData hG S e he R r n hn (U p).toConfig).config c X) p₀ := by
+  sorry
+
+omit [CompactSpace G.carrier] in
+/-- **The Gaussian normalisation is analytic along the families along which its closed form
+holds** ([WL] `lem:zero-coupling-family`, Core `eq:gaussian-normalisation`): along a family `U(p)`
+of configurations such that the average of the step is real near `p₀`, the form `Γ` positive
+definite at `p₀`, and `Γ` and the maps `L q_c` analytic at `p₀`, the normalisation
+`Z^{(n)}(U(p)) = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` (`gaussianNormalisation_eq`) is analytic
+at `p₀`: the determinants are analytic (`AnalyticAt.linearMap_det`) and do not vanish, and the
+Gaussian integral is analytic in the form (`analyticAt_integral_exp_neg_div_two`). -/
+theorem analyticAt_gaussianNormalisation_of_isRealUnitAverage (hG : G.LieInput) {r : ℝ} {n : ℕ}
+    (hn : n + 1 ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N S.size} {p₀ : E}
+    (hR : ∀ᶠ p in 𝓝 p₀, IsRealUnitAverage G r S.L (torusUnitData hG S e he R r n hn (U p)).config
+      ((DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn).coarse)
+    (hpos : (unitRealForm hG (torusUnitData hG S e he R r n hn (U p₀))
+      ((DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn).starBonds).PosDef)
+    (hΓ : ∀ x, AnalyticAt ℝ (fun p ↦ unitRealForm hG (torusUnitData hG S e he R r n hn (U p))
+      ((DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn).starBonds x) p₀)
+    (hq : ∀ c ∈ ((DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn).coarse,
+      ∀ X : LieSpace hG,
+      AnalyticAt ℝ (fun p ↦ unitQcLie hG r S.L
+        (torusUnitData hG S e he R r n hn (U p)).config c X) p₀) :
+    AnalyticAt ℝ (fun p ↦ gaussianNormalisation hG S e he R r n hn (U p)) p₀ := by
+  have hc : AnalyticAt ℝ (fun p ↦ centralFactor hG r S.L
+      (torusUnitData hG S e he R r n hn (U p)).config
+      ((DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn).coarse) p₀ :=
+    analyticAt_centralFactor hq fun _ hc ↦ hR.self_of_nhds.det_unitQcLie_ne_zero hG hc
+  refine (hc.mul (analyticAt_integral_exp_neg_div_two hΓ hpos volume)).congr ?_
+  filter_upwards [hR] with p hp
+  rw [gaussianNormalisation_eq hp]
+  rfl
+
+end Torus
 
 namespace ZeroCouplingSetting
 
@@ -243,7 +366,8 @@ end ZeroCouplingSetting
 
 /-- **`B ↦ Z^{(j)}(U_{j+1}(e^{iB}))` is analytic at `0`** ([WL] `lem:zero-coupling-family`), in
 the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`: for `B` near `0`, `Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` at `U_{j+1}(e^{iB})`
+`n + 1` (`analyticAt_gaussianNormalisation_of_isRealUnitAverage`): for `B` near `0`,
+`Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` at `U_{j+1}(e^{iB})`
 (`ZeroCouplingSetting.levelNormalisation_eq` in the real setting of
 `eventually_isRealUnitAverage_posDef_levelMinimiser`).  The determinants are analytic in `B`
 (`AnalyticAt.linearMap_det` along the moved minimiser,
@@ -263,21 +387,10 @@ theorem analyticAt_levelNormalisation_levelMinimiser [ConnectedSpace G.carrier] 
   have h1 := P.levelMinimiser_zero hm hj
   have hG : ∀ B σ w, P.levelMinimiser n m j hj B σ w ∈ G.carrier := fun _ _ _ ↦
     DomainSeq.stepBackground_apply_mem ..
-  have hR₀ := (hR n m hm j hj).self_of_nhds
-  -- the factor of the central bonds
-  have hc : AnalyticAt ℝ (fun B ↦ centralFactor G.lieInput_of_compactSpace P.r
-      (P.chainScales n m).L (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config
-      (P.levelSets n m j hj).coarse) 0 :=
-    analyticAt_centralFactor (hq n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
-      fun _ hc ↦ hR₀.1.det_unitQcLie_ne_zero G.lieInput_of_compactSpace hc
-  -- the Gaussian integral
-  have hI := analyticAt_integral_exp_neg_div_two
+  exact analyticAt_gaussianNormalisation_of_isRealUnitAverage G.lieInput_of_compactSpace
+    (Nat.succ_le_succ hj) ((hR n m hm j hj).mono fun _ h ↦ h.1) (hR n m hm j hj).self_of_nhds.2
     (hΓ n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
-    hR₀.2 volume
-  refine (hc.mul hI).congr ?_
-  filter_upwards [hR n m hm j hj] with B hB
-  rw [P.levelNormalisation_eq hB.1]
-  rfl
+    (hq n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
 
 /-- **The functionals of the levels are analytic at `0`** ([WL] `lem:zero-coupling-family`, whose
 polarisation reads the second derivatives of the functional at `0`), in the regime, at every level
