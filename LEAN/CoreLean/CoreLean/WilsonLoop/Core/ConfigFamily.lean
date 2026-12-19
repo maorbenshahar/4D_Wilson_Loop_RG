@@ -81,6 +81,14 @@ theorem isUnit_configFamily_iff {c : F → C} {A : C → Module.End ℝ V} {x : 
     IsUnit (configFamily c A x) ↔ IsUnit (A (c x)) :=
   isUnit_map_iff (Module.End.toContinuousLinearMap V) _
 
+/-- **The inverse of the family is the inverse of the operators**: `LinearMap.toContinuousLinearMap`
+is an algebra equivalence on the operators of a finite-dimensional space, so it maps
+`Ring.inverse` to `Ring.inverse`. -/
+@[simp]
+theorem coe_ringInverse_configFamily (c : F → C) (A : C → Module.End ℝ V) (x : F) :
+    ((Ring.inverse (configFamily c A x) : V →L[ℝ] V) : V →ₗ[ℝ] V) = Ring.inverse (A (c x)) :=
+  map_ringInverse (Module.End.toContinuousLinearMap V).symm _
+
 end Family
 
 section PlaneWave
