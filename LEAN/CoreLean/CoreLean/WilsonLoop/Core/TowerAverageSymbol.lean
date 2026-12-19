@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
 import CoreLean.WilsonLoop.Core.LevelSpreadSymbol
 import CoreLean.WilsonLoop.Core.OneLoopCosets
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
@@ -161,9 +161,8 @@ theorem surjective_of_hasFibreSymbol_chainLevelStep_one (n j : ℕ) (hj : j ≤ 
 `j ≤ n + 1`: the fibres of its complex extension at the plane waves, from the cells of the bonds
 of the fine lattice to those of the level `j`, are eventually `q(p)` at the momenta, with `q`
 continuous and periodic modulo `2πℤ^4`, and onto at every momentum.  It is the composite of the
-symbols of the steps (`exists_hasFibreSymbol_chainLevelStep_one`), which commute with the
-translations (`HasFibreSymbol.comp`), and which are onto
-(`surjective_of_hasFibreSymbol_chainLevelStep_one`). -/
+symbols of the steps (`exists_hasFibreSymbol_chainLevelStep_one`, `exists_hasFibreSymbol_seqComp`),
+which are onto (`surjective_of_hasFibreSymbol_chainLevelStep_one`). -/
 theorem exists_hasFibreSymbol_seqComp_chainLevelStep_one (n : ℕ) :
     ∀ (j : ℕ) (hj : j ≤ n + 1), ∃ q : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -174,26 +173,23 @@ theorem exists_hasFibreSymbol_seqComp_chainLevelStep_one (n : ℕ) :
           (cellForm (Fin 4 × Site (P.levelSize n m j))) (seqComp (P.chainLevelStep n m 1) j))
         q ∧
       Continuous q ∧ (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, q (p + ℓ) = q p) ∧
-      ∀ p, Function.Surjective (q p)
-  | 0, _ => ⟨fun _ ↦ LinearMap.id, by
-      simpa only [seqComp_zero, RealForm.extendHom_self, RealForm.extend_id] using
-        HasFibreSymbol.id atTop fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _),
-      continuous_const, fun _ _ _ ↦ rfl, fun _ ↦ Function.surjective_id⟩
-  | j + 1, hj => by
-    obtain ⟨q, hq, hc, hper, hsurj⟩ :=
-      exists_hasFibreSymbol_seqComp_chainLevelStep_one n j (by omega)
-    obtain ⟨S, κ, -, h⟩ := P.exists_hasFibreSymbol_chainLevelStep_one n j (by omega)
-    have hσc := continuous_kernelSymbol (V := 𝔤ᶜ) (W := 𝔤ᶜ) S κ
-    have hσp (ℓ) (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi) (p) :=
-      kernelSymbol_add_of_mem_cubicLattice S κ p hℓ
-    refine ⟨fun p ↦ kernelSymbol S κ p ∘ₗ q p, ?_, hσc.linearMap_comp hc,
-      fun ℓ hℓ p ↦ by simp only [hper ℓ hℓ, hσp ℓ hℓ], fun p ↦ ?_⟩
-    · have := hq.comp h (.of_forall fun _ ↦
-        P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one (by omega))
-      simpa only [seqComp_succ, RealForm.extendHom_comp _
-        (cellForm (Fin 4 × Site (P.levelSize _ _ j)))] using this
-    · exact (P.surjective_of_hasFibreSymbol_chainLevelStep_one n j (by omega) h hσc hσp p).comp
-        (hsurj p)
+      ∀ p, Function.Surjective (q p) := by
+  intro j hj
+  choose S κ _ h using fun i (hi : i < n + 1) ↦
+    P.exists_hasFibreSymbol_chainLevelStep_one n i (Nat.le_of_lt_succ hi)
+  have hσc (i hi) := continuous_kernelSymbol (V := 𝔤ᶜ) (W := 𝔤ᶜ) (S i hi) (κ i hi)
+  have hσp (i hi) (ℓ) (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi) (p) :=
+    kernelSymbol_add_of_mem_cubicLattice (S i hi) (κ i hi) p hℓ
+  have hT : ∀ᶠ m in atTop, ∀ i < n + 1,
+      (P.levelBondRep n m (AddMonoidHom.id _) i).IsIntertwiningMap
+        (P.levelBondRep n m (AddMonoidHom.id _) (i + 1)) (P.chainLevelStep n m 1 i) :=
+    .of_forall fun _ i hi ↦ P.isIntertwiningMap_chainLevelStep_one _ (Nat.le_of_lt_succ hi)
+  obtain ⟨q, hq, hc, hper, hsurj⟩ := exists_hasFibreSymbol_seqComp
+    (LieSpace.realForm G.lieInput_of_compactSpace) (T := fun m i ↦ P.chainLevelStep n m 1 i)
+    (c := fun m i hi ↦ P.towerBondChart n m i hi) hT
+    (fun i hi ↦ kernelSymbol (S i hi) (κ i hi)) h hσc hσp j hj
+  exact ⟨q, hq, hc, hper, hsurj fun i hi ↦ P.surjective_of_hasFibreSymbol_chainLevelStep_one n i
+    (Nat.le_of_lt_succ hi) (h i hi) (hσc i hi) (hσp i hi)⟩
 
 /-- **The symbol of `Q_j(1)` is onto at every momentum** (Supplement `S-eq:linear-setting`, "`Q` is
 onto", read on the symbols): a continuous symbol `q` of `Q_j(1)` along the chain, periodic modulo

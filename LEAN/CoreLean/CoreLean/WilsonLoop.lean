@@ -247,6 +247,7 @@ import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
@@ -845,6 +846,7 @@ import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
 import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
+import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol

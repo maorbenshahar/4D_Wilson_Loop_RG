@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
+import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
@@ -30,7 +31,7 @@ extensions have symbols along the chain, continuous and periodic: `q(p)`
 (`exists_hasFibreSymbol_chainCriticalityOne`, `qq^*` being invertible as `q(p)` is onto) and
 `(1 - g^*g) d^*d d^*` (`exists_hasFibreSymbol_chainLandauGaugeOne`), with `h`, `d` the symbols of
 `𝐇(1)`, `D(1)`, and `g` that of `P_{n+1}(1)`
-(`exists_hasFibreSymbol_chainGaugeAverageOne`, **sorried**).
+(`exists_hasFibreSymbol_chainGaugeAverageOne`).
 
 The system is not square; its normal equations are: the Gram operator
 `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃` (`chainLandauGramOne`) has the symbol `q^*q + e₂^*e₂ + e₃^*e₃`
@@ -54,14 +55,17 @@ none at `p ≢ 0` is `inf_ker_chainLandauSymbols_eq_bot` (**sorried**): the argu
 
 * `ZeroCouplingSetting.isIntertwiningMap_chainCriticalityOne`, … : the operators commute with the
   translations of the top lattice.
-* `ZeroCouplingSetting.exists_hasFibreSymbol_chainCriticalityOne`,
+* `ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeAverageOne`,
+  `ZeroCouplingSetting.exists_hasFibreSymbol_chainCriticalityOne`,
   `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGaugeOne`: their symbols.
 * `ZeroCouplingSetting.inf_ker_chainLandauSymbols_eq_bot`: **sorried**, the symbols have no common
   kernel at `p ≢ 0`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne`: the symbol of `A`, invertible at
   `p ≢ 0`.
-* `ZeroCouplingSetting.hasFibreSymbol_complexTopFieldCast`: the symbol of the reading of the top
-  fields (**sorried**), and `isIntertwiningMap_translation_complexTopFieldCast`.
+* `ZeroCouplingSetting.extendHom_topFieldCast`,
+  `ZeroCouplingSetting.hasFibreSymbol_complexTopFieldCast`: the reading of the top fields is a
+  transport, with the symbol `v ↦ v ∘ (d ↦ (d.1, ()))`;
+  `isIntertwiningMap_translation_complexTopFieldCast`.
 
 ## References
 
@@ -359,14 +363,11 @@ theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
 `S-sec:symbols`, "Symbols": at `U = 1` the fibre of each operator is its infinite-volume symbol):
 the fibres of its complex extension at the plane waves, from the cells of the sites of the fine
 lattice to the one-point cells of the top lattice, are eventually `g(p)` at the momenta, with `g`
-continuous and periodic modulo `2πℤ^4`.
-
-**Sorried.**  The planned proof is that of `exists_hasFibreSymbol_seqComp_chainLevelStep_one` for
-the steps `Q̃_j(1)`: each `P̃_j(1)` is the block average of the `0`-forms (`levelGaugeAverage`, with
-`M^j(1) = 1`), a stencil followed by a decimation with a finitely supported limit kernel in the
-charts of the cells, so it has the symbol `kernelSymbol S κ` (`HasLimitKernel.hasFibreSymbol`);
-the composite has the composite symbol (`HasFibreSymbol.comp`,
-`isIntertwiningMap_chainLevelGaugeAverage_one`). -/
+continuous and periodic modulo `2πℤ^4`.  Each step `P̃_j(1)` is the block mean of the `0`-forms, a
+decimated stencil with the symbol of a kernel of finite range
+(`exists_hasFibreSymbol_chainLevelGaugeAverage_one`), and commutes with the translations
+(`isIntertwiningMap_chainLevelGaugeAverage_one`); the composite has the composite symbol
+(`exists_hasFibreSymbol_seqComp`). -/
 theorem exists_hasFibreSymbol_chainGaugeAverageOne (n : ℕ) :
     ∃ g : EuclideanSpace ℝ (Fin 4) →
         ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ),
@@ -375,7 +376,18 @@ theorem exists_hasFibreSymbol_chainGaugeAverageOne (n : ℕ) :
         (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
           (cellForm (Site (P.levelSize n m (n + 1)))) (P.chainGaugeAverageOne n m)) g ∧
       Continuous g ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, g (p + ℓ) = g p := by
-  sorry
+  choose S κ _ h using fun i (hi : i < n + 1) ↦
+    P.exists_hasFibreSymbol_chainLevelGaugeAverage_one n i (Nat.le_of_lt_succ hi)
+  have hT : ∀ᶠ m in atTop, ∀ i < n + 1,
+      (P.levelSiteRep n m (AddMonoidHom.id _) i).IsIntertwiningMap
+        (P.levelSiteRep n m (AddMonoidHom.id _) (i + 1)) (P.chainLevelGaugeAverage n m 1 i) :=
+    .of_forall fun _ i hi ↦ P.isIntertwiningMap_chainLevelGaugeAverage_one (Nat.le_of_lt_succ hi)
+  obtain ⟨g, hg, hc, hper, -⟩ := exists_hasFibreSymbol_seqComp
+    (LieSpace.realForm G.lieInput_of_compactSpace) (T := fun m i ↦ P.chainLevelGaugeAverage n m 1 i)
+    (c := fun m i hi ↦ P.towerChart n m i hi) hT (fun i hi ↦ kernelSymbol (S i hi) (κ i hi)) h
+    (fun i hi ↦ continuous_kernelSymbol (S i hi) (κ i hi))
+    (fun i hi ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice (S i hi) (κ i hi) p hℓ) (n + 1) le_rfl
+  exact ⟨g, hg, hc, hper⟩
 
 /-- **The symbol of the operator of the Landau gauge `E₃ = Π' Δ Dᵀ`** (Supplement `S-sec:symbols`,
 "Symbols"): along the chain, the complex extension of `E₃` has the symbol
