@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
+import CoreLean.WilsonLoop.Core.LevelUnitLattice
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartSubtype
 
@@ -16,15 +17,20 @@ central bonds and the form `Γ` (`levelCentralOperator`, `levelGammaOperator`), 
 of these actions whose cells do not depend on `m`, as the fibres of the operators of the cosets are
 read on `towerBondChart`.
 
+Both are readings of the charts of the levels of upstream's tower (`towerChart`,
+`towerBondChart`) along the identifications of the lattices (`AddAction.FundamentalChart.map`), so
+that they share the API of the tower charts.
+
 * The bonds `𝖼(𝕋)` are all the bonds of `T^{(j+1)}` (`coarse_levelSets`), so their chart is the
-  chart of the bonds of the cells of `T^{(n+1)}` (`Scales.cellChart`,
-  `AddAction.FundamentalChart.prodSnd`) restricted to `𝖼(𝕋)`
+  chart of the bonds of the level `j + 1` of the tower (`towerBondChart`), read on `T^{(j+1)}`
+  (`cast_towerTranslationHom_succ`) and restricted to `𝖼(𝕋)`
   (`AddAction.FundamentalChart.subtype`), with the cell `Fin 4 × (Fin 4 → Fin (L^{n-j}))`.
 * The star bonds `𝖻^*(𝕋)` are the bonds of the fine lattice `L · T^{(j+1)} = T^{(j)}` which are not
   central (`mem_starBonds_levelSets_iff`), and the translations act on them through `L ψ`.  The
-  chart of `T^{(n+1)}` on the sites of `T^{(j)}` (`Scales.cellChart`), read on `L · T^{(j+1)}`
-  along `L ψ_{j+1} = ψ_j` (`Scales.cast_scaleSite_cellCentreHom_succ`), gives the chart of the
-  fine sites (`levelFineSiteChart`); a bond `(μ, L ψ a + o)` with the offset `o ∈ ℤ⁴` from the
+  chart of the level `j` of the tower (`towerChart`), read on `L · T^{(j+1)}` along
+  `ψ_j = L ψ_{j+1}` (`cast_towerTranslationHom`, `Scales.cast_scaleSite_cellCentreHom_succ`), gives
+  the chart of the fine sites (`levelFineSiteChart`), affine in integer coordinates
+  (`levelFineSiteChart_isAffineIntChart`); a bond `(μ, L ψ a + o)` with the offset `o ∈ ℤ⁴` from the
   centre of the cell is central iff `o ≡ ⌊L/2⌋ e_μ` modulo `L`
   (`exists_unitCentralBond_eq_iff`), which is read on the cell (`IsCentralCellBond`).  So the chart
   of the star bonds (`levelStarChart`) has the cell of the bonds of a cell of `T^{(n+1)}` in
@@ -49,6 +55,11 @@ The actions on the bonds and on the star bonds are instances in the scope `Level
 * `ZeroCouplingSetting.coarse_levelSets`: `𝖼(𝕋)` is the set of all the bonds of `T^{(j+1)}`;
   `ZeroCouplingSetting.mem_starBonds_levelSets_iff`: `𝖻^*(𝕋)` is that of the bonds of `T^{(j)}`
   which are not central.
+* `ZeroCouplingSetting.cast_towerTranslationHom_succ`,
+  `ZeroCouplingSetting.cast_towerTranslationHom`: the translations of the tower on `T^{(j+1)}` and
+  on `T^{(j)}` are `ψ` and `L ψ`.
+* `ZeroCouplingSetting.levelFineSiteChart_isAffineIntChart`: the chart of the fine sites is affine
+  in integer coordinates (`AddAction.FundamentalChart.IsAffineIntChart.map_castEquiv`).
 
 ## References
 
@@ -128,6 +139,19 @@ theorem Scales.cast_scaleSite_cellCentreHom_succ (S : Scales) {i j : ℕ} (hji :
   rw [S.up_cast_eq_cast_scaleSite (hji.trans hi) _ (hL.trans hj), ← Site.cast_cast hL hj] at h
   exact Site.cast_injective _ h
 
+/-! ### Affine charts read along a cast -/
+
+/-- **An affine chart read along a cast of the lattice is affine**, with the same scale and
+offsets (`Site.cast_intCast`). -/
+theorem _root_.AddAction.FundamentalChart.IsAffineIntChart.map_castEquiv {K M M' : ℕ} {C : Type*}
+    [AddAction (Site K) (Site M)] [AddAction (Site K) (Site M')]
+    {c : FundamentalChart (Site K) C (Site M)} {s : ℕ} {o : C → Fin 4 → ℤ}
+    (hc : c.IsAffineIntChart s o) (h : M = M')
+    (he : ∀ (g : Site K) (x : Site M), Site.castEquiv h (g +ᵥ x) = g +ᵥ Site.castEquiv h x) :
+    (c.map (Site.castEquiv h) he).IsAffineIntChart s o := fun a t ↦ by
+  rw [FundamentalChart.map_equiv_apply, hc a t]
+  exact Site.cast_intCast h _
+
 namespace ZeroCouplingSetting
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
@@ -138,6 +162,17 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 theorem coarse_levelSets (n m j : ℕ) (hj : j ≤ n) : (P.levelSets n m j hj).coarse = univ :=
   coarse_torusUnitData G.lieInput_of_compactSpace (S := P.chainScales n m) (e := P.e)
     (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (n := j) (hn := Nat.succ_le_succ hj) 1
+
+/-- **The translations of `T^{(n+1)}` on the level `j + 1` of the tower are those of the step
+`j + 1`**: `ψ_{j+1}` (`towerTranslationHom`) is `levelTranslationHom`, read along
+`N_{j+1} = cellNum (j + 1)`. -/
+theorem cast_towerTranslationHom_succ {n m j : ℕ} (hj : j ≤ n)
+    (a : Site ((P.chainScales n m).cellNum (n + 1))) :
+    (P.towerTranslationHom n m (j + 1) a).cast
+        (Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj))).symm =
+      P.levelTranslationHom n m j a := by
+  rw [P.towerTranslationHom_apply (Nat.succ_le_succ hj), Site.cast_cast, Site.cast_rfl,
+    P.levelTranslationHom_of_le hj]
 
 /-- **The action of the top lattice `T^{(n+1)}` on the bonds `𝖼(𝕋)` of the step `j + 1`**:
 `a +ᵥ c = c + ψ a`, through the reading `ψ` of its translations on `T^{(j+1)}`
@@ -151,28 +186,32 @@ abbrev levelCoarseAction (n m j : ℕ) (hj : j ≤ n) :
 `j + 1`** (Supplement `S-sec:symbols`, "Symbols"): on the torus `𝕋_m` of the chain for the step
 `n + 1`, the chart `(a, (μ, t)) ↦ (μ, ψ a + t - (L^{n-j} - 1)/2)` of the action of `T^{(n+1)}`
 (`levelCoarseAction`), with the cell `Fin 4 × (Fin 4 → Fin (L^{n-j}))` of the bonds of `T^{(j+1)}`
-in a cell of `T^{(n+1)}`, independent of `m`: the chart of the bonds of the cells
-(`Scales.cellChart`) restricted to `𝖼(𝕋)`, which is all the bonds (`coarse_levelSets`). -/
+in a cell of `T^{(n+1)}`, independent of `m`: the chart of the bonds of the level `j + 1` of the
+tower (`towerBondChart`), read on `T^{(j+1)}` (`AddAction.FundamentalChart.map`,
+`cast_towerTranslationHom_succ`) and restricted to `𝖼(𝕋)` (`AddAction.FundamentalChart.subtype`),
+which is all the bonds (`coarse_levelSets`). -/
 def levelCoarseChart (n m j : ℕ) (hj : j ≤ n) :
     @FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1)))
       (Fin 4 × (Fin 4 → Fin (L ^ (n - j)))) (P.levelSets n m j hj).coarse _
       (P.levelCoarseAction n m j hj) :=
-  letI := AddAction.compHom (Site ((P.chainScales n m).cellNum (j + 1)))
-    ((P.chainScales n m).cellCentreHom (Nat.succ_le_succ hj)
-      (P.succ_le_chainScales_k m (Fin.last n)))
-  letI := AddAction.prodSnd (M := Site ((P.chainScales n m).cellNum (n + 1)))
-    (α := Fin 4) (β := Site ((P.chainScales n m).cellNum (j + 1)))
+  letI := P.towerBondAction n m (j + 1)
+  letI := bondAddAction (P.levelTranslationHom n m j)
   letI := P.levelCoarseAction n m j hj
-  ((((P.chainScales n m).cellChart (Nat.succ_le_succ hj)
-      (P.succ_le_chainScales_k m (Fin.last n))).prodSnd (Fin 4)).subtype
+  (((P.towerBondChart n m (j + 1) (Nat.succ_le_succ hj)).map
+      (Equiv.prodCongr (Equiv.refl (Fin 4))
+        (Site.castEquiv (Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj))).symm))
+      fun g b ↦ Prod.ext rfl <| by
+        change (P.towerTranslationHom n m (j + 1) g + b.2).cast _ =
+          P.levelTranslationHom n m j g + b.2.cast _
+        rw [Site.cast_add, P.cast_towerTranslationHom_succ hj]).subtype
     (· ∈ (P.levelSets n m j hj).coarse) (fun _ ↦ True)
     (fun _ _ ↦ by simp only [coarse_levelSets, mem_univ])
     (fun g c ↦ Prod.ext rfl <| by
       change c.1.2 + P.levelTranslationHom n m j g = _ + c.1.2
-      rw [P.levelTranslationHom_of_le hj, add_comm])).congrCell
+      exact add_comm _ _)).congrCell
     ((Equiv.subtypeUnivEquiv fun _ ↦ trivial).trans
       (Equiv.prodCongr (Equiv.refl _) (Equiv.piCongrRight fun _ ↦
-        finCongr (by rw [chainScales_L, Nat.succ_sub_succ]))))
+        finCongr (by rw [Nat.succ_sub_succ]))))
 
 /-- **The chart of the bonds `𝖼(𝕋)`**: `(a, (μ, t)) ↦ (μ, ψ a + t - (L^{n-j} - 1)/2)`. -/
 @[simp]
@@ -184,12 +223,11 @@ theorem coe_levelCoarseChart_equiv_apply (n m j : ℕ) (hj : j ≤ n)
       (d.1, P.levelTranslationHom n m j a + fun μ ↦
         (blockOffset (L ^ (n - j)) (d.2 μ) : ZMod ((P.chainScales n m).cellNum (j + 1)))) := by
   refine Prod.ext rfl ?_
-  simp only [levelCoarseChart, FundamentalChart.congrCell_equiv_apply,
-    FundamentalChart.coe_subtype_equiv_apply, FundamentalChart.prodSnd_equiv_apply,
-    Scales.cellChart_equiv_apply, P.levelTranslationHom_of_le hj]
+  change (P.towerTranslationHom n m (j + 1) a + _).cast _ = _
+  rw [Site.cast_add, P.cast_towerTranslationHom_succ hj, Site.cast_cast, Site.cast_rfl]
   congr 1
   funext μ
-  simp only [blockOffset, chainScales_L, Nat.succ_sub_succ]
+  simp only [blockOffset, Nat.succ_sub_succ]
   rfl
 
 /-! ### The chart of the star bonds -/
@@ -213,48 +251,61 @@ abbrev levelFineSiteHom (n m j : ℕ) :
       Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)) :=
   (scaleSiteHom _).comp (P.levelTranslationHom n m j)
 
+/-- **The translations of `T^{(n+1)}` on the level `j` of the tower are those of the fine lattice
+of the step `j + 1`**: `ψ_j = L ψ_{j+1}` (`Scales.cast_scaleSite_cellCentreHom_succ`), read along
+`N_j = L N_{j+1}` (`levelSize_eq_L_mul_cellNum`). -/
+theorem cast_towerTranslationHom {n m j : ℕ} (hj : j ≤ n)
+    (a : Site ((P.chainScales n m).cellNum (n + 1))) :
+    (P.towerTranslationHom n m j a).cast (P.levelSize_eq_L_mul_cellNum n m j hj) =
+      P.levelFineSiteHom n m j a := by
+  rw [P.towerTranslationHom_apply (hj.trans n.le_succ), Site.cast_cast,
+    ← (P.chainScales n m).cast_scaleSite_cellCentreHom_succ (Nat.succ_le_succ hj)
+      (P.succ_le_chainScales_k m (Fin.last n)), Site.cast_cast, Site.cast_rfl,
+    AddMonoidHom.comp_apply, scaleSiteHom_apply, P.levelTranslationHom_of_le hj]
+
 /-- **The cells of the top lattice as fundamental domains of the fine lattice of a step**: the chart
 `(a, t) ↦ L ψ a + t - (L^{n+1-j} - 1)/2` of the translations `levelFineSiteHom` of `T^{(n+1)}` on
 the sites of `L · T^{(j+1)} = T^{(j)}`, with the cell `Fin 4 → Fin (L^{n+1-j})`, independent of
-`m`: the chart of `T^{(n+1)}` acting on `T^{(j)}` (`Scales.cellChart`), along
-`L ψ_{j+1} = ψ_j` (`Scales.cast_scaleSite_cellCentreHom_succ`). -/
+`m`: the chart of the level `j` of the tower (`towerChart`), read on `L · T^{(j+1)}`
+(`AddAction.FundamentalChart.map`) along `ψ_j = L ψ_{j+1}` (`cast_towerTranslationHom`). -/
 def levelFineSiteChart (n m j : ℕ) (hj : j ≤ n) :
     @FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 → Fin (L ^ (n + 1 - j)))
       (Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) _
       (AddAction.compHom _ (P.levelFineSiteHom n m j)) :=
-  FundamentalChart.ofAddMonoidHom (P.levelFineSiteHom n m j)
-    (fun (t : Fin 4 → Fin ((P.chainScales n m).L ^ (n + 1 - j))) μ ↦ (blockOffset _ (t μ) :
-      ZMod ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)))) <| by
-    have hk : n + 1 ≤ (P.chainScales n m).k := P.le_chainScales_k m le_rfl
-    have hL := (P.chainScales n m).L_mul_cellNum_succ (j := j) (by rw [chainScales_k]; omega)
-    let := AddAction.compHom (Site ((P.chainScales n m).cellNum j))
-      ((P.chainScales n m).cellCentreHom (i := n + 1) (j := j) (by omega) hk)
-    have e : (fun p : Site ((P.chainScales n m).cellNum (n + 1)) ×
-        (Fin 4 → Fin ((P.chainScales n m).L ^ (n + 1 - j))) ↦
-          P.levelFineSiteHom n m j p.1 + fun μ ↦ (blockOffset _ (p.2 μ) :
-          ZMod ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)))) =
-        Site.castAddEquiv hL.symm ∘
-          ((P.chainScales n m).cellChart (i := n + 1) (j := j) (by omega) hk).equiv := by
-      funext p
-      rw [Function.comp_apply, Site.castAddEquiv_apply, Scales.cellChart_equiv_apply,
-        Site.cast_add, ← (P.chainScales n m).cast_scaleSite_cellCentreHom_succ
-          (Nat.succ_le_succ hj) hk, Site.cast_cast, Site.cast_rfl, Site.cast_intCast,
-        AddMonoidHom.comp_apply, P.levelTranslationHom_of_le hj]
-      rfl
-    have hb := (Site.castAddEquiv hL.symm).bijective.comp
-      ((P.chainScales n m).cellChart (i := n + 1) (j := j) (by omega) hk).equiv.bijective
-    rw [← e] at hb
-    exact hb
+  letI := P.towerSiteAction n m j
+  letI := AddAction.compHom (Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)))
+    (P.levelFineSiteHom n m j)
+  (P.towerChart n m j (hj.trans n.le_succ)).map
+    (Site.castEquiv (P.levelSize_eq_L_mul_cellNum n m j hj)) fun g x ↦ by
+      change (P.towerTranslationHom n m j g + x).cast _ = P.levelFineSiteHom n m j g + x.cast _
+      rw [Site.cast_add, P.cast_towerTranslationHom hj]
 
 /-- **The chart of the fine lattice of a step**: `(a, t) ↦ L ψ a + t - (L^{n+1-j} - 1)/2`. -/
+@[simp]
 theorem levelFineSiteChart_equiv_apply (n m j : ℕ) (hj : j ≤ n)
     (a : Site ((P.chainScales n m).cellNum (n + 1))) (t : Fin 4 → Fin (L ^ (n + 1 - j))) :
     letI := AddAction.compHom (Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)))
       (P.levelFineSiteHom n m j)
     (P.levelFineSiteChart n m j hj).equiv (a, t) =
       scaleSite _ (P.levelTranslationHom n m j a) + fun μ ↦
-        (blockOffset (L ^ (n + 1 - j)) (t μ) : ZMod _) :=
+        (blockOffset (L ^ (n + 1 - j)) (t μ) : ZMod _) := by
+  change (P.towerTranslationHom n m j a + _).cast _ = _
+  rw [Site.cast_add, P.cast_towerTranslationHom hj, Site.cast_cast, Site.cast_intCast]
   rfl
+
+/-- **The chart of the fine lattice of a step is affine in integer coordinates**:
+`(a, t) ↦ L^{n+1-j} ã + o(t)`, as the chart of the level `j` of the tower
+(`towerChart_isAffineIntChart`) of which it is the reading. -/
+theorem levelFineSiteChart_isAffineIntChart (n m j : ℕ) (hj : j ≤ n) :
+    letI := AddAction.compHom (Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)))
+      (P.levelFineSiteHom n m j)
+    (P.levelFineSiteChart n m j hj).IsAffineIntChart (L ^ (n + 1 - j))
+      fun t μ ↦ blockOffset _ (t μ) :=
+  letI := P.towerSiteAction n m j
+  letI := AddAction.compHom (Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)))
+    (P.levelFineSiteHom n m j)
+  FundamentalChart.IsAffineIntChart.map_castEquiv
+    (P.towerChart_isAffineIntChart n m j (hj.trans n.le_succ)) _ _
 
 /-- **The action of the top lattice `T^{(n+1)}` on the star bonds `𝖻^*(𝕋)` of the step `j + 1`**:
 `a +ᵥ b = b + L ψ a`, through the reading `ψ` of its translations on `T^{(j+1)}`
@@ -301,7 +352,7 @@ theorem coe_levelStarChart_equiv_apply (n m j : ℕ) (hj : j ≤ n)
         Fin 4 × Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) =
       (d.1.1, scaleSite _ (P.levelTranslationHom n m j a) + fun μ ↦
         (blockOffset (L ^ (n + 1 - j)) (d.1.2 μ) : ZMod _)) :=
-  rfl
+  Prod.ext rfl (P.levelFineSiteChart_equiv_apply n m j hj a d.1.2)
 
 end ZeroCouplingSetting
 

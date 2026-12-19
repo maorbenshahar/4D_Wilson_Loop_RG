@@ -10,12 +10,16 @@ invariant subset `{x | p x}` of `X` whenever membership in it is read on the cel
 an instance on `X` by definition, only agree with it (`hvadd`), as for the translations of the
 coordinates of a step, which are defined on the subsets themselves.  A chart also transports
 along an equivalence of cells (`AddAction.FundamentalChart.congrCell`), which removes the
-dependence of the type of the cell on propositionally equal parameters.
+dependence of the type of the cell on propositionally equal parameters, and along an equivalence
+of the sets which intertwines the actions (`AddAction.FundamentalChart.map`), such as the
+identification of two lattices of equal sizes.
 
 ## Main definitions
 
 * `AddAction.FundamentalChart.congrCell c e`: the chart `H × D' ≃ X` from `H × D ≃ X` and
   `e : D ≃ D'`.
+* `AddAction.FundamentalChart.map c e he`: the chart `H × D ≃ X'` from `H × D ≃ X` and an
+  equivalence `e : X ≃ X'` which intertwines the actions.
 * `AddAction.FundamentalChart.subtype c p q hpq hvadd`: the chart of the invariant subset
   `{x | p x}` with the cell `{d | q d}`.
 -/
@@ -33,6 +37,25 @@ def congrCell (e : D ≃ D') : FundamentalChart H D' X where
 theorem congrCell_equiv_apply (e : D ≃ D') (h : H) (d : D') :
     (c.congrCell e).equiv (h, d) = c.equiv (h, e.symm d) :=
   rfl
+
+section map
+
+variable {X' : Type*} [AddAction H X']
+
+/-- **A fundamental chart along an equivalence which intertwines the actions**:
+`(h, d) ↦ e (c (h, d))`. -/
+def map (e : X ≃ X') (he : ∀ (g : H) (x : X), e (g +ᵥ x) = g +ᵥ e x) :
+    FundamentalChart H D X' where
+  equiv := c.equiv.trans e
+  vadd_equiv g h d := by
+    rw [Equiv.trans_apply, Equiv.trans_apply, ← he, c.vadd_equiv]
+
+@[simp]
+theorem map_equiv_apply (e : X ≃ X') (he : ∀ (g : H) (x : X), e (g +ᵥ x) = g +ᵥ e x) (h : H)
+    (d : D) : (c.map e he).equiv (h, d) = e (c.equiv (h, d)) :=
+  rfl
+
+end map
 
 /-- **The fundamental chart of an invariant subset** `{x | p x}`, membership in which is read on
 the cell (`p (c (h, d)) ↔ q d`), for an action on the subset which agrees with that on `X`: the
