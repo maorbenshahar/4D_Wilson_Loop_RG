@@ -42,7 +42,7 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   keeping the regular configurations regular (`Core/ChainRegularLevel.lean`).
 * `ZeroCouplingSetting.eventually_measurable_chainMovedExponent` (`def:regular-terms`): the moved
   exponents are Borel at the regular configurations, along the chain of their data
-  (`Core/ChainOldActionMeasurable.lean`); sorried for a group which is not connected.
+  (`Core/ChainOldActionMeasurable.lean`), for a connected group.
 
 ## Implementation notes
 
@@ -392,11 +392,10 @@ of the logarithms of the step functionals of the earlier levels at the averages,
 against a Borel family of forms (`Measurable.integral_gaussianOfForm`), Borel by induction on the
 levels.
 
-**Open for a group which is not connected**: the moves of the fluctuations keep the regular
-configurations regular (`eventually_mapsTo_chainRegularLevel`) and `Γ` is continuous
-(`exists_continuousOn_unitRealForm_torusUnitData`) only for a connected group, the only case of the
-Core. -/
-theorem eventually_measurable_chainMovedExponent :
+The group is connected, as in the Core (`sec:group`): the moves of the fluctuations keep the
+regular configurations regular (`eventually_mapsTo_chainRegularLevel`) and `Γ` is continuous
+(`exists_continuousOn_unitRealForm_torusUnitData`) for a connected group. -/
+theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
       (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
@@ -408,17 +407,14 @@ theorem eventually_measurable_chainMovedExponent :
             (torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ j)
             (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U))) := by
-  by_cases hconn : ConnectedSpace G.carrier
-  · filter_upwards [eventually_isOldActionMeasurableChain_chainRegularData] with P ⟨α₀, hα₀, h⟩
-    refine ⟨α₀, hα₀, fun α hα hαα₀ ↦ ?_⟩
-    obtain ⟨ε, hε, hεa, h⟩ := h α hα hαα₀
-    refine ⟨ε, hε, fun g β χ t hg hχ n m hm j hj U hU ↦ ?_⟩
-    exact (h g t (fun j ↦ (hg j).le) (fun j ↦ (hχ j).2) n m
-      hm).measurable_domRestrict_torusMovedExponent (fun j _ ↦ (hg j).le)
-      (fun j _ ↦ ⟨(hχ j).1.pos.le, (hχ j).2.trans hεa⟩)
-      (fun j _ ↦ (hχ j).1) (hj := hj.trans le_rfl) (P.fieldAverage_mem_chainRegularData hU)
-  · -- a group which is not connected: outside the Core
-    sorry
+  filter_upwards [eventually_isOldActionMeasurableChain_chainRegularData] with P ⟨α₀, hα₀, h⟩
+  refine ⟨α₀, hα₀, fun α hα hαα₀ ↦ ?_⟩
+  obtain ⟨ε, hε, hεa, h⟩ := h α hα hαα₀
+  refine ⟨ε, hε, fun g β χ t hg hχ n m hm j hj U hU ↦ ?_⟩
+  exact (h g t (fun j ↦ (hg j).le) (fun j ↦ (hχ j).2) n m
+    hm).measurable_domRestrict_torusMovedExponent (fun j _ ↦ (hg j).le)
+    (fun j _ ↦ ⟨(hχ j).1.pos.le, (hχ j).2.trans hεa⟩)
+    (fun j _ ↦ (hχ j).1) (hj := hj.trans le_rfl) (P.fieldAverage_mem_chainRegularData hU)
 
 /-- **The chains of configurations for the old action exist near the trivial data** (Core,
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
