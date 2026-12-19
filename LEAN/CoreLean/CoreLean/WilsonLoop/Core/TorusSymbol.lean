@@ -36,6 +36,9 @@ uniqueness is `IsTorusSymbolOf.eqOn`, with its consequence
 * `IsTorusSymbolAlong.map`, `IsTorusSymbolAlong.map₂`, `IsTorusSymbolAlong.add`,
   `IsTorusSymbolAlong.sum`, `IsTorusSymbolAlong.pi`, …: symbols are stable under continuous
   operations.
+* `IsTorusSymbolAlong.eventually_apply_eq`, `IsTorusSymbolAlong.eventually_norm_le`: at fixed
+  momenta off the singular points, the family is eventually the value of its symbol there, hence
+  bounded.
 * `IsTorusSymbolAlong.map₂_shift`: symbols compose along a shift `p' ↦ p' + kp` of the internal
   momentum, the singular points of the second moving by `-k`; `IsTorusSymbolAlong.shift`: a symbol
   read at a shifted internal momentum.
@@ -126,6 +129,24 @@ variable {l K} {S S' : Finset ℤ} {F G : Type*} [TopologicalSpace F] [Topologic
 theorem continuousOn_torusSymbolRegularSet (h : IsTorusSymbolAlong l K S g M) :
     ContinuousOn (uncurry M) (torusSymbolRegularSet S) :=
   h.continuousOn
+
+/-- **At fixed momenta, a family with a symbol is eventually the value of the symbol there**
+(Supplement `S-sec:symbols`, "Symbols": the integrands "whose symbols do not depend on `K`"): if
+`M` is a symbol of `g` along `l`, then eventually `g_a(q', q) = M(y, x)` at all the labels `q ≠ 0`
+and `q' ∉ ℤq` of momenta `x` and `y`. -/
+theorem eventually_apply_eq (h : IsTorusSymbolAlong l K S g M) (x y : EuclideanSpace ℝ ι) :
+    ∀ᶠ a in l, ∀ q q' : ι → ZMod (K a), q ≠ 0 → q' ∉ AddSubgroup.zmultiples q →
+      torusMomentum q = x → torusMomentum q' = y → g a q' q = M y x := by
+  filter_upwards [h.eventually_apply_torusMomentum] with a ha q q' hq hq' hx hy
+  rw [← ha q hq q' hq', hx, hy]
+
+/-- **A family with a symbol is eventually bounded at fixed momenta** off the singular points, by
+the norm of the symbol there (`eventually_apply_eq`). -/
+theorem eventually_norm_le [Norm E] (h : IsTorusSymbolAlong l K S g M) (x y : EuclideanSpace ℝ ι) :
+    ∀ᶠ a in l, ∀ q q' : ι → ZMod (K a), q ≠ 0 → q' ∉ AddSubgroup.zmultiples q →
+      torusMomentum q = x → torusMomentum q' = y → ‖g a q' q‖ ≤ ‖M y x‖ := by
+  filter_upwards [h.eventually_apply_eq x y] with a ha q q' hq hq' hx hy
+  rw [ha q q' hq hq' hx hy]
 
 /-- **A symbol is a symbol with more singular points.** -/
 theorem mono (h : IsTorusSymbolAlong l K S g M) (hS : S ⊆ S') :

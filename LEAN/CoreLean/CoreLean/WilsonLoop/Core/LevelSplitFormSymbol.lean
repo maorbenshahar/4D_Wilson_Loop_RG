@@ -287,8 +287,11 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
 
 /-! ### The symbol of the ghost operator -/
 
-/-- **The symbol of the ghost operator of the cosets at `U = 1`**, from a symbol `s` of the
-covariance `S̃_j(1)`: `σ(p)^* s(p)⁻¹ σ(p)`, `σ` the symbol of `D̄_j(1)` (`levelGaugeSymbol`). -/
+/-- **The symbol of the ghost operator of the cosets at `U = 1`** (Supplement `S-eq:two-brackets`,
+the operator `Γ̃ = D̄ᵀ S̃⁻¹ D̄ + P₀`; `S-sec:symbols`, "Symbols": "inverses, projections, and Schur
+complements are taken fibrewise"), from a symbol `s` of the covariance `S̃_j(1)`:
+`σ(p)^* s(p)⁻¹ σ(p)`, `σ` the symbol of `D̄_j(1)` (`levelGaugeSymbol`); the projection `P₀` onto
+the coset does not contribute off it. -/
 def levelGhostSymbol (n j : ℕ)
     (s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
     (p : EuclideanSpace ℝ (Fin 4)) : Module.End ℂ ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) :=

@@ -321,10 +321,7 @@ of `ℤθ`, so that the labels `s ∉ ℤθ` are regular points.  The integrand 
 chain (`eventually_exists_isTorusSymbolAlong_levelCurrentFibreIntegrand`, from the vertex families
 of the cosets of the levels), so at the fixed momenta `(y, x)` it is eventually the value of the
 symbol there (`eventually_exists_norm_levelCurrentFibreIntegrand_le`, at the last level of the
-chain of the step `j + 1`).  The representative with a symbol of
-`exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand` would not give the bound: its
-sums agree with those of this integrand only over all the fibres off `ℤψ_θ`, while the omitted
-fibres are some of them. -/
+chain of the step `j + 1`). -/
 theorem exists_norm_levelCurrentFibreIntegrand_le [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ, ∀ x y : EuclideanSpace ℝ (Fin 4),
       ∃ C : ℝ, ∀ᶠ m in atTop, ∀ θ s : Site ((P.chainScales j m).cellNum (j + 1)), θ ≠ 0 →

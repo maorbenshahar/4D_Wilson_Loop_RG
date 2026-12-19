@@ -26,8 +26,6 @@ formula (`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse
 
 ## Main statements
 
-* `IsTorusSymbolAlong.eventually_norm_le`: a family with a symbol is eventually bounded at fixed
-  regular momenta.
 * `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelFibreIntegrand`: the integrand of
   the functional of a level has a symbol along the chain.
 * `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelCurrentFibreIntegrand`: **the
@@ -53,27 +51,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-! ### A family with a symbol is bounded at fixed regular momenta -/
-
-namespace IsTorusSymbolAlong
-
-variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] {α : Type*} {l : Filter α} {K : α → ℕ}
-  [∀ a, NeZero (K a)] {S : Finset ℤ} {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
-  {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
-
-omit [∀ a, NeZero (K a)] in
-/-- **A family with a symbol is eventually bounded at fixed momenta** (Supplement `S-sec:symbols`,
-"Symbols": the integrands "whose symbols do not depend on `K`"): if `M` is a symbol of `g` along
-`l`, then at the momenta `x`, `y` of labels `q ≠ 0` and `q' ∉ ℤq`, eventually `‖g_a(q', q)‖` is
-the number `‖M(y, x)‖`. -/
-theorem eventually_norm_le (h : IsTorusSymbolAlong l K S g M) (x y : EuclideanSpace ℝ ι) :
-    ∀ᶠ a in l, ∀ q q' : ι → ZMod (K a), q ≠ 0 → q' ∉ AddSubgroup.zmultiples q →
-      torusMomentum q = x → torusMomentum q' = y → ‖g a q' q‖ ≤ ‖M y x‖ := by
-  filter_upwards [h.eventually_apply_torusMomentum] with a ha q q' hq hq' hx hy
-  rw [← ha q hq q' hq', hx, hy]
-
-end IsTorusSymbolAlong
-
 namespace ZeroCouplingSetting
 
 open GaugeGroup
@@ -94,8 +71,19 @@ has a symbol `𝓜(p', p)` along the chain, with the singular points `p' ≡ 0, 
 The planned proof is that of the functionals of the levels
 (`eventually_exists_isTorusSymbolAlong_levelFibreIntegrand`): the map of the central bonds and the
 form `Γ` of the level along `U(B)` (`levelCentralOperator`, `levelGammaOperator`) are vertex
-families along the chain, whose values at `U = 1` have invertible symbols; their integrands have
-the symbols of the trace formula.
+families along the chain, and their integrands have the symbols of the trace formula
+(`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse`).  That formula needs
+symbols at `B = 0` invertible off `p' ≡ 0`, and here they are invertible at every `p'`:
+
+* the map of the central bonds at `U = 1` is `L q_c(1) = L⁻³ · 1`
+  (`UnitFormData.centralMap_eq_smul_one`, `eventually_levelCentralOperator_zero`), whose symbol is
+  the constant `L⁻³`;
+* the form `Γ = C^* Δ^{(j)} C` at `U = 1`, which contains the gauge-fixing form `𝐆^{(2)}`
+  (`unitGaugeForm`), is coercive, `Γ(0) ≥ γ₀ > 0` with `γ₀` uniform in the torus
+  (`exists_mul_sq_le_inner_levelGammaOperator_zero`; Supplement `S-lem:coercive-step`:
+  `C^{(k)}(1)⁻¹ = 𝒫^* Δ^{(k)}(1, 0) 𝒫 ≥ c_𝒞 > 0`), so its symbol is `≥ γ₀` at every momentum.
+
+So the singular points of the integrand are at most those `p' ≡ 0, ∓p` of the statement.
 
 **Sorried**: the symbols of the operators of the unit lattice along the chain are not formalised. -/
 theorem eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand
@@ -104,8 +92,12 @@ theorem eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand
       ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
         IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
           (fun m q' q ↦ P.levelNormalisationFibreIntegrand n m q j (planeWave q')) M := by
+  -- planned: the trace formula for the two vertex families; the universes are fixed because the
+  -- reference `@x` alone leaves universe metavariables, which `have` does not accept
   have _ := @IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse.{0, 0, 0, 0,
     0, 0}
+  have _ := @ZeroCouplingSetting.exists_mul_sq_le_inner_levelGammaOperator_zero
+  have _ := @ZeroCouplingSetting.eventually_levelCentralOperator_zero
   sorry
 
 /-! ### The symbols of the integrands -/
