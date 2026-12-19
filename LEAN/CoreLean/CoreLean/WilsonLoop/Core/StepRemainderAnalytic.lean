@@ -34,7 +34,8 @@ file proves it from its analytic inputs:
 * `ZeroCouplingSetting.analyticAt_stepGaussForm`: the form `Γ` of the step is analytic in `B` at
   `0` (Core `thm:unit-lattice`(iii), through `analyticAt_unitRealForm_levelUnitData`).
 * `ZeroCouplingSetting.analyticFamilyAt_stepBackground`: `U_{n+1}(e^{iB})` is an analytic family at
-  `B = 0`.
+  `B = 0`; `ZeroCouplingSetting.analyticFamilyAt_chainStepReference`: so is the reference field
+  `V^{(n)} = M^n(U_{n+1}(e^{iB}))`, through `1` (`chainStepReference_eq`).
 * `ZeroCouplingSetting.eventually_analyticAt_stepRemainder`: **the remainder is jointly
   analytic**, from
   - `ZeroCouplingSetting.eventually_analyticFamilyAt_stepMovedMinimiser` (Core
@@ -154,6 +155,40 @@ theorem analyticFamilyAt_stepBackground [ConnectedSpace G.carrier] :
   simp only [toConfig_torusBackground_expChart]
   exact hU n m hm n le_rfl σ w
 
+/-- **The reference field `V^{(n)}` of the step is the average of the background**: at the data
+`e^{iB}`, `V^{(n)} = M^n(U_{n+1}(e^{iB}))` on the unit lattice of `T^{(n+1)}` (Core
+`def:step-setting`(iii), `eq:evaluation-field`). -/
+theorem chainStepReference_eq (P : ZeroCouplingSetting G L) (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    P.chainStepReference n m B = (fieldAverage (P.chainScales n m) P.isLogRadius n
+      (Nat.le_of_succ_le (P.succ_le_k_chainScales n m))
+      (P.levelMinimiserField n m n le_rfl B)).cast
+        ((P.chainScales n m).L_mul_cellNum_succ
+          (by have := P.succ_le_k_chainScales n m; omega)).symm := by
+  rw [chainStepReference, torusReference, evaluationField, levelMinimiserField,
+    Data.expLayer_eq_ofLayer]
+  rfl
+
+/-- **The reference field `V^{(n)}` of the step is an analytic family through `1` at `B = 0`**
+(Core `thm:background-field`(iii) at the trivial base, `lem:average-domain`(ii)), in the regime,
+on every torus of the chain which admits the step: the average of the background
+(`chainStepReference_eq`), analytic by `analyticAt_levelMinimiser` and
+`analyticAt_fieldAverage_apply`.  The coordinates of the fluctuation, the gauge-fixing function
+and the Jacobian of the step are read at this field. -/
+theorem analyticFamilyAt_chainStepReference [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        GField.AnalyticFamilyAt (P.chainStepReference n m) 0 ∧ P.chainStepReference n m 0 = 1 := by
+  filter_upwards [analyticAt_levelMinimiser] with P hU n m hm
+  have h1 := P.levelMinimiserField_zero hm le_rfl
+  refine ⟨fun σ w ↦ ?_, ?_⟩
+  · simp only [chainStepReference_eq, GField.toConfig_cast, Config.cast_apply]
+    refine analyticAt_fieldAverage_apply _ _ (fun σ w ↦ ?_) h1 _ _ _
+    have h := hU n m hm n le_rfl σ w
+    simp only [← toConfig_levelMinimiserField] at h
+    exact h
+  · rw [chainStepReference_eq, h1, fieldAverage_one, GField.cast_one]
+
 /-- **The moved minimiser `U_n(A)` is an analytic family at `(0, A)`** (Core,
 `thm:background-field`(iii) at the moved data, with the coordinates of the fluctuation analytic,
 `thm:fluctuation-coordinates`), in the regime: there is a threshold `ε > 0` such that on every
@@ -167,6 +202,8 @@ theorem eventually_analyticFamilyAt_stepMovedMinimiser [ConnectedSpace G.carrier
           GField.AnalyticFamilyAt (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
               LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
             P.stepMovedMinimiser g n m p.1 p.2) (0, A) := by
+  -- the moved field `e^{iB'(gA)} V^{(n)}` is built on the reference field, analytic at `B = 0`
+  have _ := @analyticFamilyAt_chainStepReference
   sorry
 
 /-- **The gauge-fixing function of the moved field is jointly analytic** (Core,
@@ -182,6 +219,8 @@ theorem eventually_analyticAt_stepGaugeFixing [ConnectedSpace G.carrier] :
             torusGaugeFixing P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g
               (GField.expChart p.1) p.2) (0, A) := by
+  -- the moved field `e^{iB'(gA)} V^{(n)}` is built on the reference field, analytic at `B = 0`
+  have _ := @analyticFamilyAt_chainStepReference
   sorry
 
 /-- **The logarithm of the Jacobian ratio is jointly analytic** (Core, `eq:jacobian`: the factors
@@ -197,13 +236,16 @@ theorem eventually_analyticAt_log_stepJacobianRatio [ConnectedSpace G.carrier] :
             Real.log (torusJacobianRatio P.isLogRadius G.lieInput_of_compactSpace
               (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n
               (P.succ_le_k_chainScales n m) g (GField.expChart p.1) p.2)) (0, A) := by
+  -- the moved field `e^{iB'(gA)} V^{(n)}` is built on the reference field, analytic at `B = 0`
+  have _ := @analyticFamilyAt_chainStepReference
   sorry
 
 /-- **The remainder of the fluctuation is jointly analytic in the data and the fluctuation**
 (Core, `eq:fluctuation-weight`, `def:fluctuation-remainder`), in the regime, with a threshold
 `ε > 0`, on every torus of the chain which admits the step, at the points `(0, A)` with
 `g ‖A(b)‖ ≤ t ≤ ε`, from the analyticity of the action along analytic families
-(`Config.AnalyticFamilyAt.analyticAt_re_action`) at the moved minimiser (`eventually_analyticFamilyAt_stepMovedMinimiser`) and at the background
+(`Config.AnalyticFamilyAt.analyticAt_re_action`) at the moved minimiser
+(`eventually_analyticFamilyAt_stepMovedMinimiser`) and at the background
 (`analyticFamilyAt_stepBackground`), of the gauge-fixing function
 (`eventually_analyticAt_stepGaugeFixing`), of the Jacobian ratio
 (`eventually_analyticAt_log_stepJacobianRatio`) and of the form `Γ` (`analyticAt_stepGaussForm`,
