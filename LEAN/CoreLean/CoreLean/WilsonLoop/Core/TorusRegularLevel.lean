@@ -49,7 +49,8 @@ torus and the level:
 * `CoreLean.WilsonLoop.regularFields_torus_succ_subset`,
   `CoreLean.WilsonLoop.mem_regularFields_torus_of_mem_orbit` (`lem:restriction`): a regular field
   of the order `p + 1`, and its transforms by `𝒢_𝐁` of the order `p`, are regular for the order
-  `p` with the constant `α/L²`.
+  `p` with the constant `α/L²`; `CoreLean.WilsonLoop.regularFields_torus_subset_of_le`: it is
+  regular for every lower order with the constant `α`.
 
 ## Implementation notes
 
@@ -223,9 +224,34 @@ theorem regularFields_torus_succ_subset {p : ℕ} (hp : p + 1 ≤ S.k) {W : Fins
       exact absurd hbj (notMem_empty _)
 
 omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
+/-- **A regular field of the torus sequence of the order `p` is regular for every order `q ≤ p`,
+with the same constant** (Core, `lem:restriction`; `regularFields_torus_succ_subset`, with
+`α/L² ≤ α`). -/
+theorem regularFields_torus_subset_of_le {q p : ℕ} (hqp : q ≤ p) (hp : p ≤ S.k)
+    {W : Finset (Site S.size)} {α : ℝ} (hα : 0 ≤ α) :
+    regularFields (DomainSeq.torus S e he R p hp) W hG α ⊆
+      regularFields (DomainSeq.torus S e he R q (hqp.trans hp)) W hG α := by
+  have hL : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
+  induction p, hqp using Nat.le_induction with
+  | base => exact subset_rfl
+  | succ p hqp ih =>
+    exact ((regularFields_torus_succ_subset hp hα).trans
+      (regularFields_mono (div_le_self hα hL))).trans (ih (Nat.le_of_succ_le hp))
+
+omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
+/-- **The transforms by `𝒢_𝐁` of a regular field are regular, with the same constant**
+(`gauge_mem_regularFields`, `DomainSeq.mem_orbit_detGauges_iff`). -/
+theorem mem_regularFields_of_mem_orbit_detGauges {D : DomainSeq S e he R}
+    {W : Finset (Site S.size)} {α : ℝ} {U U' : SupportField G W}
+    (hU : U ∈ regularFields D W hG α) (h : U' ∈ MulAction.orbit (D.detGauges G) U) :
+    U' ∈ regularFields D W hG α := by
+  obtain ⟨u, -, rfl⟩ := DomainSeq.mem_orbit_detGauges_iff.1 h
+  exact gauge_mem_regularFields hU u
+
+omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
 /-- **The transforms by `𝒢_𝐁` of the order `p` of a regular field of the order `p + 1` are regular
-for the order `p`, with the constant `α/L²`** (`regularFields_torus_succ_subset`, the regular fields
-being gauge invariant, `gauge_mem_regularFields`).  With the nesting of the minimal configurations
+for the order `p`, with the constant `α/L²`** (`regularFields_torus_succ_subset`,
+`mem_regularFields_of_mem_orbit_detGauges`).  With the nesting of the minimal configurations
 (`restrict_torusBackground_fieldAverage_mem_orbit`), it places the minimal configuration
 `U_p(M^p U)` of the averages of a regular configuration `U` of the level `p + 1` in `𝔘(α/L²)` of
 the level `p`. -/
@@ -235,9 +261,8 @@ theorem mem_regularFields_torus_of_mem_orbit {p : ℕ} (hp : p + 1 ≤ S.k) {α 
     (h : U' ∈ MulAction.orbit
       ((DomainSeq.torus S e he R p (Nat.le_of_succ_le hp)).detGauges G) U) :
     U' ∈ regularFields (DomainSeq.torus S e he R p (Nat.le_of_succ_le hp)) univ hG
-      (α / S.L ^ 2) := by
-  obtain ⟨u, -, rfl⟩ := DomainSeq.mem_orbit_detGauges_iff.1 h
-  exact gauge_mem_regularFields (regularFields_torus_succ_subset hp hα hU) u
+      (α / S.L ^ 2) :=
+  mem_regularFields_of_mem_orbit_detGauges (regularFields_torus_succ_subset hp hα hU) h
 
 omit [NeZero N] [NeZero R] in
 /-- At the level `0`, the minimal configuration `U_0(M^0 U)` of the averages of `U` is `U`. -/

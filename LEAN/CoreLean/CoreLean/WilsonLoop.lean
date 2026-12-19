@@ -121,6 +121,7 @@ import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
+import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.ChainRegularLevel
 import CoreLean.WilsonLoop.Core.ChainTorusSides

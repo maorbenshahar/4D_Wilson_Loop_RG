@@ -1,7 +1,6 @@
-import CoreLean.WilsonLoop.Core.ChainRegularLevel
+import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
-import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
 
 /-!
 # The fluctuation integral of a step on a torus converges
@@ -41,8 +40,9 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   and the moved exponents are Borel; `ZeroCouplingSetting.eventually_exists_isOldActionChain`: so
   the minimal configuration `U_{n+1}(e^{iB})` lies in a chain near the trivial data, the moves
   keeping the regular configurations regular (`Core/ChainRegularLevel.lean`).
-* Sorried: `ZeroCouplingSetting.eventually_measurable_chainMovedExponent` (`def:regular-terms`):
-  the moved exponents are Borel at the regular configurations.
+* `ZeroCouplingSetting.eventually_measurable_chainMovedExponent` (`def:regular-terms`): the moved
+  exponents are Borel at the regular configurations, along the chain of their data
+  (`Core/ChainOldActionMeasurable.lean`); sorried for a group which is not connected.
 
 ## Implementation notes
 
@@ -59,7 +59,8 @@ to the existence of a chain of configurations for the old action (`IsOldActionCh
   regularity with constants uniform in the logarithm radius `r` where a block size is needed, the
   regime not controlling `r`; the moved minimisers stay in the chain
   (`eventually_chainMovedMinimiser_mem_chainRegularLevel`, `Core/ChainRegularLevel.lean`), and
-  what is open is the measurability of the exponents.
+  the exponents are Borel along the chain of their data
+  (`eventually_isOldActionMeasurableChain_chainRegularData`).
 * **Measurability.**  The objects of a step are Borel along Borel families of fields and
   fluctuations (`Core/TorusStepMeasurable.lean`), and the old action is Borel along chains of data
   (`IsOldActionMeasurableChain`, `Core/TorusOldActionMeasurable.lean`), by induction on the levels
@@ -383,12 +384,18 @@ on the spaces of pairs), in the regime: there is `α₀ > 0` such that for every
 step `n + 1`, at every level `j + 1 ≤ n + 1` and every regular configuration `U` of the level
 `j + 1`, the moved exponent `𝐏 + E_j(U_j(A))` is Borel on the set `g_j ‖A(b)‖ ≤ t_j`.
 
-**Open.**  The remainder is Borel at a setting of the coordinates
-(`measurable_domRestrict_torusRemainder`, `exists_isCoordinateSetting_torusReference`), the
-minimisers being Borel (`measurable_torusBackground`).  The old action `E_j` at the moved
-minimisers is Borel by induction on the levels: it is a sum of the logarithms of the step
-functionals of the earlier levels at the averages, Gaussian integrals against a measurable family of
-forms (`Measurable.integral_gaussianOfForm`), of integrands Borel by the induction hypothesis. -/
+For a connected group the averages of the regular configurations form a chain of data for the
+measurability of the old action (`eventually_isOldActionMeasurableChain_chainRegularData`), along
+which the moved exponent is Borel
+(`IsOldActionMeasurableChain.measurable_domRestrict_torusMovedExponent`): the old action is a sum
+of the logarithms of the step functionals of the earlier levels at the averages, Gaussian integrals
+against a Borel family of forms (`Measurable.integral_gaussianOfForm`), Borel by induction on the
+levels.
+
+**Open for a group which is not connected**: the moves of the fluctuations keep the regular
+configurations regular (`eventually_mapsTo_chainRegularLevel`) and `Γ` is continuous
+(`exists_continuousOn_unitRealForm_torusUnitData`) only for a connected group, the only case of the
+Core. -/
 theorem eventually_measurable_chainMovedExponent :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
@@ -401,9 +408,17 @@ theorem eventually_measurable_chainMovedExponent :
             (torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ j)
             (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U))) := by
-  -- the old action is Borel along chains of data of the regular configurations
-  have _ := @IsOldActionMeasurableChain.measurable_domRestrict_torusMovedExponent
-  sorry
+  by_cases hconn : ConnectedSpace G.carrier
+  · filter_upwards [eventually_isOldActionMeasurableChain_chainRegularData] with P ⟨α₀, hα₀, h⟩
+    refine ⟨α₀, hα₀, fun α hα hαα₀ ↦ ?_⟩
+    obtain ⟨ε, hε, hεa, h⟩ := h α hα hαα₀
+    refine ⟨ε, hε, fun g β χ t hg hχ n m hm j hj U hU ↦ ?_⟩
+    exact (h g t (fun j ↦ (hg j).le) (fun j ↦ (hχ j).2) n m
+      hm).measurable_domRestrict_torusMovedExponent (fun j _ ↦ (hg j).le)
+      (fun j _ ↦ ⟨(hχ j).1.pos.le, (hχ j).2.trans hεa⟩)
+      (fun j _ ↦ (hχ j).1) (hj := hj.trans le_rfl) (P.fieldAverage_mem_chainRegularData hU)
+  · -- a group which is not connected: outside the Core
+    sorry
 
 /-- **The chains of configurations for the old action exist near the trivial data** (Core,
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),

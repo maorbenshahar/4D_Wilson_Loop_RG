@@ -122,6 +122,25 @@ theorem measurable_gaussianNormalisation_torusBackground {n : ℕ} {hn : n + 1 �
   rw [key]
   exact (hcf :).mul hI
 
+/-- **The form `Γ` is Borel jointly in a datum of a set and the fluctuation** where it is continuous
+in the configuration and the fluctuation on a set `𝒰` of configurations which contains the minimal
+configurations `U_{n+1}(W)` of the data of the set, these being Borel functions of the data. -/
+theorem measurable_torusGaussForm_of_continuousOn {n : ℕ} {hn : n + 1 ≤ S.k}
+    {𝒲 : Set (GField G (S.cellNum (n + 1)))} {𝒰 : Set (GField G S.size)}
+    (hΓ : ContinuousOn (fun q : GField G S.size × TorusFluct hG S e he R n hn ↦
+      unitRealForm hG (torusUnitData hG S e he R r n hn q.1.toConfig)
+        (torusStepSets S e he R n hn).starBonds q.2) (𝒰 ×ˢ univ))
+    (hU : Measurable (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn))
+    (h𝒰 : ∀ W ∈ 𝒲, torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W ∈ 𝒰) :
+    Measurable fun p : 𝒲 × TorusFluct hG S e he R n hn ↦
+      torusGaussForm hr hG S e he R a₀v a₁v n hn p.1 p.2 := by
+  have h := hΓ.domRestrict.measurable.comp
+    (((hU.comp (measurable_subtype_coe.comp measurable_fst)).prodMk measurable_snd).subtype_mk
+      (h := fun p : 𝒲 × TorusFluct hG S e he R n hn ↦ Set.mk_mem_prod (h𝒰 _ p.1.2) (mem_univ _)))
+  dsimp only [Function.comp_def, Set.domRestrict_apply] at h
+  unfold torusGaussForm
+  convert h using 1
+
 /-! ### Chains of data for the measurability of the old action -/
 
 variable (hr S) in
