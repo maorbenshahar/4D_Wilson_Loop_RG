@@ -347,8 +347,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @EvaluationRoots.ofZone
   have _ := @zoneRoots_restrict
   -- the roots of the first form satisfy the explicit conditions (E1)–(E4) of
-  -- def:evaluation-pairs and are pairs of `𝔈°`, for data small against the radii (the version
-  -- with the weighted supremum `Σ_B ≤ ϱ⋆` alone, cor:through-layers, is open)
+  -- def:evaluation-pairs and are pairs of `𝔈°`, for data small against the radii (lem:space-pairs
+  -- asks the smallness near the domain only, through prop:near-derivatives: open)
   have _ := @isEvaluationPair_ofZone_zoneE
   have _ := @weightedSup_le.{0}
   have _ := @PairOn.move_ofCurrent_J

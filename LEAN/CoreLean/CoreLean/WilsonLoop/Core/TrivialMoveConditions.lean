@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.ExplicitConditions
+import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.MovedPairConfig
 
 /-!
@@ -12,14 +12,16 @@ the trivial gauge field: the moves of the trivial pair by a field `ℋ` with val
 explicit conditions (E1)–(E4) of `def:evaluation-pairs`, with the gauge field `1`.  This file
 proves these conditions from the size of `ℋ` on the domain: if `a_j|ℋ| ≤ ρ`, `a_j²|∇ℋ| ≤ ρ`
 (`IsFieldOfSize`) and `a_j³|D^*Dℋ| ≤ ρ` on `X` (the bounds `eq:background-bounds` of
-`thm:background-field`(ii) in the units of `a_j`), with `1536 N ρ ≤ 1`, then the moved trivial pair satisfies (E1)–(E4) at the scale `j` for all bounds
-which dominate `10ρ` (the plaquettes), `2ρ` (the second entry) and `ρ` (the form) on the layers
-`i ≤ j`.
+`thm:background-field`(ii) in the units of `a_j`), with `1536 N ρ ≤ 1`, then the moved trivial
+pair satisfies (E1)–(E4) at the scale `j` for all bounds which dominate `10ρ` (the plaquettes),
+`2ρ` (the second entry) and `ρ` (the form) on the layers `i ≤ j`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.spacing_pow_mul_norm_current_expMul_one_le`: `a_j³|J(e^{ia₀ℋ})| ≤ 2ρ` at the
   interior bonds of `X` (`lem:current-expansion`(i) at `𝐔 = 1`).
+* `CoreLean.WilsonLoop.hasExplicitConditions_plusBounds_trivial_move`: so with the radii `ρ⁺`, for
+  `ρ` small against the radii (`(1 - β)/2 ≤ c⁺_{m,i}`).
 * `CoreLean.WilsonLoop.isLayerPairRep_trivial_move`: (E1)–(E4) for the moved trivial pair, with
   the gauge field `1`, the form `ℋ` and the forms `(0, 0, J(e^{ia₀ℋ}))`.
 
@@ -66,11 +68,6 @@ section Current
 variable [NeZero N] {S : Scales} {G : GaugeGroup N} (hG : G.LieInput) {X : Finset (Site S.size)}
   {j : ℕ} {ρ : ℝ} {H : Form1 N S.size}
 
-/-- `√N ≤ N` for a positive integer `N`. -/
-private theorem sqrt_le_self_nat : Real.sqrt N ≤ N := by
-  have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le (n := N)
-  exact Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
-
 /-- **The current of the moved trivial configuration** (Core `lem:current-expansion`(i) at
 `𝐔 = 1`, `eq:current-remainder`): if the field `ℋ` with values in `𝔤^c` has the size `ρ` at the
 scale `j` on `X` (`a_j|ℋ| ≤ ρ`, `a_j²|∇ℋ| ≤ ρ`) and `a_j³|D^*Dℋ(b)| ≤ ρ` at an interior bond `b`
@@ -90,7 +87,7 @@ theorem spacing_pow_mul_norm_current_expMul_one_le (hH : ∀ μ x, H μ x ∈ G.
   have hε : ρ ≤ 1 / (48 * Real.sqrt N) := by
     have hs : 0 < Real.sqrt N := Real.sqrt_pos.2 (by linarith)
     rw [le_div_iff₀ (by positivity)]
-    nlinarith [sqrt_le_self_nat (N := N)]
+    nlinarith [Real.sqrt_le_self_iff.2 (Or.inr hN)]
   have hr := pow_mul_norm_currentRemainder_one_le_of_mul_le_on (S.spacing 0 : ℂ) hG
     (Complex.ofReal_ne_zero.2 (S.spacing_pos 0).ne') hH
     (ha.trans_le (S.spacing_monotone j.zero_le)) hHX.A_le
@@ -131,7 +128,7 @@ scale `j` on `X`, `a_j³|D^*Dℋ| ≤ ρ` at the interior bonds of `X` and `1536
 move `(e^{ia₀ℋ}, J(e^{ia₀ℋ}))` of the trivial pair satisfies the conditions on the layers for the
 bounds `bd` which dominate `10ρ` (the plaquettes), `2ρ` (the second entry) and `ρ` (the form) on
 the layers `i ≤ j`, with the gauge field `1`, the form `A' = ℋ` and the forms
-`(K, ψ, p) = (0, 0, J(e^{ia₀ℋ}))`:
+`(K, ψ, p) = (0, 0, J(e^{ia₀ℋ}))` (`SecondEntryForms.ofP`), through `isLayerPairRep_one`:
 
 * (E1) the plaquettes of `1` vanish, those of `e^{ia₀ℋ}` are at most `10ρ(a₀/a_j)²`
   (`cor:moved-plaquette`, `IsPairSpaceConfigRep.hs_plaq_move_sub_one_le`);
@@ -144,16 +141,12 @@ theorem isLayerPairRep_trivial_move (hG : G.LieInput) (hBr : 0 ≤ Br) (hH : ∀
       C.spacing j ^ 3 * ‖Ds2 (C.spacing 0 : ℂ) 1 (D1 (C.spacing 0 : ℂ) 1 H) b.1 b.2‖ ≤ ρ)
     (hb : ∀ i ≤ j, 10 * ρ ≤ bd.plaq i ∧ 2 * ρ ≤ bd.size i ∧ 0 ≤ bd.box i ∧ ρ ≤ bd.form i) :
     IsLayerPairRep C G βd Br Ω j bd ((PairOn.trivial : PairOn N X).move (C.spacing 0) hG H 0) 1 H
-      ⟨0, 0, current (C.spacing 0) hG (expMul (C.spacing 0) H 1)⟩ := by
-  have hc := SupportField.toConfig_extend_one_one (G := G) (D := X)
+      (SecondEntryForms.ofP (current (C.spacing 0) hG (expMul (C.spacing 0) H 1))) := by
   have hJ := PairOn.trivial_move_eq_ofCurrent (X := X) (a := (C.spacing 0 : ℂ)) (hG := hG) H
   have hEc : ∀ μ x, expMul (C.spacing 0 : ℂ) H 1 μ x ∈ G.complexified :=
     expMul_mem (a := (C.spacing 0 : ℂ)) hG (fun _ _ ↦ G.complexified.one_mem) hH
   have hcur : ∀ μ x, current (C.spacing 0 : ℂ) hG (expMul (C.spacing 0 : ℂ) H 1) μ x ∈ G.lieC :=
     current_mem _ hG hEc
-  have hp : ∀ p : Site C.size × Fin 4 × Fin 4,
-      hs (((plaq (1 : Config N C.size) p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) = 0 := fun _ ↦ by
-    simp [hs, hs2, ntr]
   -- the units of the layers `i ≤ j` are at most those of the scale `j`
   have hsp : ∀ i ≤ j, C.spacing i ≤ C.spacing j := fun i hi ↦ C.spacing_monotone hi
   have hsq : ∀ i ≤ j, (C.spacing 0 / C.spacing j) ^ 2 ≤ (C.spacing 0 / C.spacing i) ^ 2 :=
@@ -161,49 +154,69 @@ theorem isLayerPairRep_trivial_move (hG : G.LieInput) (hBr : 0 ≤ Br) (hH : ∀
       (div_le_div_of_nonneg_left (C.spacing_pos 0).le (C.spacing_pos i) (hsp i hi)) 2
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le (n := N)
   have hρ512 : ρ ≤ 1 / 512 := by nlinarith
-  have hsz : ∀ m ≤ j, 0 ≤ bd.size m := fun m hm ↦ by linarith [(hb m hm).2.1]
   have hHX' : IsFieldOfSize C.toScales ((1 : SupportField G X).extend 1).toConfig X j ρ H := by
-    rw [hc]; exact hHX
-  refine
-    { eq := fun b ↦ ?_
-      forms := ⟨fun _ _ _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie, fun _ _ _ _ ↦ by simp,
-        fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie, fun b _ ↦ hcur b.1 b.2,
-        fun b hb ↦ ?_⟩
-      J_mem := fun b ↦ by rw [hJ]; exact hcur b.1.1 b.1.2
-      plaq_le := fun m hm x μ ν _ _ _ ↦ by
-        rw [coe_plaqDev, hc, hp (x, μ, ν)]
-        exact mul_nonneg (by linarith [(hb m hm).1]) (sq_nonneg _)
-      plaq_pair_le := fun m hm x μ ν hμν hpX _ ↦ by
-        have h := (isPairSpaceConfigRep_trivial (C := C) (G := G) (j := j) (X := X) hBr le_rfl
-          le_rfl).hs_plaq_move_sub_one_le le_rfl (by simp) (by simp) hρ₀ hρ512 hHX' hG
-          (ψ := 0) hμν hpX
-        rw [zero_add] at h
-        exact h.trans (mul_le_mul (hb m hm).1 (hsq m hm) (sq_nonneg _)
-          (by linarith [(hb m hm).1]))
-      size := fun m hm ↦ ⟨fun _ _ _ _ _ ↦ by simpa using hsz m hm,
-        HolderBoundOn.zero (div_nonneg (hsz m hm) (by positivity)),
-        fun _ _ _ ↦ by simpa using hsz m hm,
-        HolderBoundOn.zero (div_nonneg (hsz m hm) (by positivity)),
-        fun b hb' _ ↦ ?_⟩
-      box_class := fun m hm B _ ↦ by
-        rw [hc]; exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B m hBr) (hb m hm.le).2.2.1)
-      box_top := fun B _ _ ↦ by
-        rw [hc]; exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B j hBr) (hb j le_rfl).2.2.1)
-      form_mem := fun b _ ↦ hH b.1 b.2
-      form_le := fun m hm b hbX _ ↦
-        ((mul_le_mul_of_nonneg_right (hsp m hm) (norm_nonneg _)).trans
-          (hHX.A_le b hbX)).trans (hb m hm).2.2.2
-      grad_le := fun m hm x _ μ ν hpX ↦ by
-        rw [hc]
-        exact ((mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (C.spacing_pos m).le (hsp m hm) 2)
-          (norm_nonneg _)).trans (hHX.grad_le x μ ν hpX)).trans (hb m hm).2.2.2 }
-  · rw [PairOn.move_U]
-    simp
-  · rw [hJ]
-    simp [PairOn.ofCurrent, PairOn.ofConfig, Ds2, Dbw, D0, Dfw, Ad]
-  · exact ((mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (C.spacing_pos m).le (hsp m hm) 3)
+    rw [SupportField.toConfig_extend_one_one]; exact hHX
+  refine isLayerPairRep_one hBr
+    (fun i hi ↦ ⟨by linarith [(hb i hi).1], by linarith [(hb i hi).2.1], (hb i hi).2.2.1,
+      by linarith [(hb i hi).2.2.2]⟩)
+    (fun b ↦ by rw [PairOn.move_U]; simp)
+    (SecondEntryForms.isFormOf_ofP (fun b _ ↦ hcur b.1 b.2) fun b hb ↦ by rw [hJ]; rfl)
+    (fun b ↦ by rw [hJ]; exact hcur b.1.1 b.1.2)
+    (fun m hm x μ ν hμν hpX _ ↦ ?_)
+    (fun m hm ↦ SecondEntryForms.isOfSizeOn_ofP (by linarith [(hb m hm).2.1]) fun b hb' _ ↦ ?_)
+    (fun b _ ↦ hH b.1 b.2)
+    (fun m hm b hbX _ ↦ ((mul_le_mul_of_nonneg_right (hsp m hm) (norm_nonneg _)).trans
+      (hHX.A_le b hbX)).trans (hb m hm).2.2.2)
+    (fun m hm x _ μ ν hpX ↦ ((mul_le_mul_of_nonneg_right
+      (pow_le_pow_left₀ (C.spacing_pos m).le (hsp m hm) 2) (norm_nonneg _)).trans
+        (hHX.grad_le x μ ν hpX)).trans (hb m hm).2.2.2)
+  · -- (E1): `cor:moved-plaquette` at the trivial pair, in the units of the scale `j`
+    have h := (isPairSpaceConfigRep_trivial (C := C) (G := G) (j := j) (X := X) hBr le_rfl
+      le_rfl).hs_plaq_move_sub_one_le le_rfl (by simp) (by simp) hρ₀ hρ512 hHX' hG
+      (ψ := 0) hμν hpX
+    rw [zero_add] at h
+    exact h.trans (mul_le_mul (hb m hm).1 (hsq m hm) (sq_nonneg _) (by linarith [(hb m hm).1]))
+  · -- (E4): `lem:current-expansion`(i)
+    exact ((mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (C.spacing_pos m).le (hsp m hm) 3)
       (norm_nonneg _)).trans (spacing_pow_mul_norm_current_expMul_one_le hG hH hρ hHX hb'
         (hDD b hb'))).trans (hb m hm).2.1
+
+/-- **A moved trivial pair whose field is small against the radii satisfies the explicit
+conditions with the radii `ρ⁺`** (Core `def:evaluation-pairs`, `eq:layer-factor-plus`): if the
+field `ℋ` with values in `𝔤^c` has the size `0 ≤ ρ` at the scale `m` on `X`, with
+`a_m³|D^*Dℋ| ≤ ρ` at the interior bonds and `1536 N ρ ≤ 1`, and `20 C_J ρ ≤ (1 - β)ρ_{0,i}`,
+`2ρ ≤ (1 - β)ρ_{1,i}` for `i ≤ m`, then `(e^{ia₀ℋ}, J(e^{ia₀ℋ}))` satisfies (E1)–(E4) with the
+radii `ρ⁺` and the gauge field `1`; the factors `c⁺_{m,i} ≥ (1 - β)/2` absorb the constants of
+`isLayerPairRep_trivial_move`. -/
+theorem hasExplicitConditions_plusBounds_trivial_move {P : PairSpaceParams N C G} {m : ℕ}
+    (Ω : ℕ → Finset (Site C.size))
+    (R : EvaluationRadii) {ρ : ℝ} {H : Form1 N C.size} (hH : ∀ μ x, H μ x ∈ G.lieC)
+    (hρ₀ : 0 ≤ ρ) (hρ : 1536 * N * ρ ≤ 1) (hHX : IsFieldOfSize C.toScales 1 X m ρ H)
+    (hDD : ∀ b ∈ innerBondsIn X,
+      C.spacing m ^ 3 * ‖Ds2 (C.spacing 0 : ℂ) 1 (D1 (C.spacing 0 : ℂ) 1 H) b.1 b.2‖ ≤ ρ)
+    (hR : ∀ i ≤ m, 20 * R.CJ * ρ ≤ (1 - P.β) * R.ρ₀ i ∧ 2 * ρ ≤ (1 - P.β) * R.ρ₁ i) :
+    HasExplicitConditions P Ω (R.plusBounds P.β m) m
+      ((PairOn.trivial : PairOn N X).move (C.spacing 0) P.setting.hG H 0) 1 := by
+  refine ⟨H, _, isLayerPairRep_trivial_move P.setting.hG P.Br_nonneg hH hρ₀ hρ hHX hDD
+    fun i hi ↦ ?_⟩
+  have hc := half_mul_one_sub_le_layerFactorPlus P.β_pos.le P.β_lt_one.le R.half_le_θ
+    R.θ_lt_one.le m i
+  have h₀ := R.ρ₀_pos i
+  have h₁ := R.ρ₁_pos i
+  have hCJ := R.one_le_CJ
+  obtain ⟨hR₀, hR₁⟩ := hR i hi
+  have hβ := P.β_lt_one
+  have hc₀ : (1 - P.β) / 2 * R.ρ₀ i ≤ layerFactorPlus P.β R.θ m i * R.ρ₀ i :=
+    mul_le_mul_of_nonneg_right hc h₀.le
+  have hc₁ : (1 - P.β) / 2 * R.ρ₁ i ≤ layerFactorPlus P.β R.θ m i * R.ρ₁ i :=
+    mul_le_mul_of_nonneg_right hc h₁.le
+  have hCJρ : ρ ≤ R.CJ * ρ := le_mul_of_one_le_left hρ₀ hCJ
+  refine ⟨by simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]; linarith,
+    ?_, by simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]; positivity,
+    by simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]; linarith⟩
+  simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]
+  rw [le_div_iff₀ (zero_lt_one.trans_le hCJ)]
+  nlinarith
 
 end Explicit
 

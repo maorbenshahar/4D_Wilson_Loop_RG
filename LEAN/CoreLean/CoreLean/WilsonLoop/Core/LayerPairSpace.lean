@@ -472,34 +472,58 @@ theorem IsLayerPairRep.isPairSpaceRep_of_subset
       J_mem := h.J_mem
       size := ⟨F, h.forms, by simpa [hXΩ] using h.size j le_rfl⟩ }
 
-/-- The trivial pair with the real part `1`, `A' = 0` and the zero forms satisfies the conditions
-on the layers for nonnegative bounds and `B_r ≥ 0`. -/
-theorem isLayerPairRep_trivial (hBr : 0 ≤ Br) (hb : bd.NonnegUpTo j) :
-    IsLayerPairRep C G βd Br Ω j bd (PairOn.trivial : PairOn N X) 1 0 0 := by
+/-- **The conditions on the layers with the real part `1`** (Core `def:pair-space-layers`, and
+`def:evaluation-pairs` over the trivial gauge field): the plaquettes of `1` vanish and its gauges
+on the cubes are trivial, so for nonnegative bounds and `B_r ≥ 0` the conditions with the real
+part `1` are those of the pair `𝐔 = e^{ia₀A'}`, of its form `A'` and of its forms `F`, with the
+transports of the configuration `1`. -/
+theorem isLayerPairRep_one (hBr : 0 ≤ Br) (hb : bd.NonnegUpTo j)
+    (heq : ∀ b, q.U b = expU ((I * C.spacing 0) • A' b.1.1 b.1.2))
+    (hforms : F.IsFormOf G (C.spacing 0) 1 X q.J) (hJ : ∀ b, q.J b ∈ G.lieC)
+    (hplaq : ∀ m ≤ j, ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X → x ∈ layerOf Ω j X m →
+      hs (((plaq q.toConfig μ ν x : GLN) : Mat) - 1) ≤
+        bd.plaq m * (C.spacing 0 / C.spacing m) ^ 2)
+    (hsize : ∀ m ≤ j, F.IsOfSizeOn 1 X (layerOf Ω j X m) m βd (bd.size m))
+    (hmem : ∀ b ∈ bondsIn X, A' b.1 b.2 ∈ G.lieC)
+    (hform : ∀ m ≤ j, ∀ b ∈ bondsIn X, b.2 ∈ layerOf Ω j X m →
+      C.spacing m * ‖A' b.1 b.2‖ ≤ bd.form m)
+    (hgrad : ∀ m ≤ j, ∀ x ∈ layerOf Ω j X m, ∀ μ ν, plaqCorners x μ ν ⊆ X →
+      C.spacing m ^ 2 * ‖Dfw (C.spacing 0 : ℂ) 1 μ (A' ν) x‖ ≤ bd.form m) :
+    IsLayerPairRep C G βd Br Ω j bd q 1 A' F := by
   have hc := SupportField.toConfig_extend_one_one (G := G) (D := X)
   have hp : ∀ p : Site C.size × Fin 4 × Fin 4,
       hs (((plaq (1 : Config N C.size) p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) = 0 := fun _ ↦ by
     simp [hs, hs2, ntr]
-  have hr : ∀ m ≤ j, 0 ≤ bd.plaq m * (C.spacing 0 / C.spacing m) ^ 2 :=
-    fun m hm ↦ mul_nonneg (hb m hm).1 (sq_nonneg _)
-  have hJ : (PairOn.trivial : PairOn N X).J = 0 := rfl
   refine
-    { eq := fun b ↦ ?_
-      forms := by rw [hJ]; exact SecondEntryForms.isFormOf_zero G _ _ X
-      J_mem := fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
-      plaq_le := fun m hm x μ ν _ _ _ ↦ by rw [coe_plaqDev, hc, hp (x, μ, ν)]; exact hr m hm
-      plaq_pair_le := fun m hm x μ ν _ _ _ ↦ by
-        rw [PairOn.toConfig_trivial, hp (x, μ, ν)]; exact hr m hm
-      size := fun m hm ↦ SecondEntryForms.IsOfSizeOn.zero _ _ _ _ _ (hb m hm).2.1
+    { eq := fun b ↦ by rw [heq b]; simp
+      forms := by rw [hc]; exact hforms
+      J_mem := hJ
+      plaq_le := fun m hm x μ ν _ _ _ ↦ by
+        rw [coe_plaqDev, hc, hp (x, μ, ν)]; exact mul_nonneg (hb m hm).1 (sq_nonneg _)
+      plaq_pair_le := hplaq
+      size := fun m hm ↦ by rw [hc]; exact hsize m hm
       box_class := fun m hm B _ ↦ by
         rw [hc]; exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B m hBr) (hb m hm.le).2.2.1)
       box_top := fun B _ _ ↦ by
         rw [hc]; exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B j hBr) (hb j le_rfl).2.2.1)
-      form_mem := fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
-      form_le := fun m hm _ _ _ ↦ by simpa using (hb m hm).2.2.2
-      grad_le := fun m hm x _ μ ν _ ↦ by simpa [Dfw, Ad] using (hb m hm).2.2.2 }
-  ext1
-  simp
+      form_mem := hmem
+      form_le := hform
+      grad_le := fun m hm x hx μ ν hpX ↦ by rw [hc]; exact hgrad m hm x hx μ ν hpX }
+
+/-- The trivial pair with the real part `1`, `A' = 0` and the zero forms satisfies the conditions
+on the layers for nonnegative bounds and `B_r ≥ 0` (`isLayerPairRep_one`). -/
+theorem isLayerPairRep_trivial (hBr : 0 ≤ Br) (hb : bd.NonnegUpTo j) :
+    IsLayerPairRep C G βd Br Ω j bd (PairOn.trivial : PairOn N X) 1 0 0 := by
+  have hp : ∀ x μ ν, hs (((plaq (1 : Config N C.size) μ ν x : GLN) : Mat) - 1) = 0 := fun _ _ _ ↦ by
+    simp [hs, hs2, ntr]
+  refine isLayerPairRep_one hBr hb (fun b ↦ by simp) (SecondEntryForms.isFormOf_zero G _ _ X)
+    (fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie)
+    (fun m hm x μ ν _ _ _ ↦ by
+      rw [PairOn.toConfig_trivial, hp]; exact mul_nonneg (hb m hm).1 (sq_nonneg _))
+    (fun m hm ↦ SecondEntryForms.IsOfSizeOn.zero _ _ _ _ _ (hb m hm).2.1)
+    (fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie)
+    (fun m hm _ _ _ ↦ by simpa using (hb m hm).2.2.2)
+    (fun m hm x _ μ ν _ ↦ by simpa [Dfw, Ad] using (hb m hm).2.2.2)
 
 variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The trivial pair lies in the space of several scales** for nonnegative radii (Core,

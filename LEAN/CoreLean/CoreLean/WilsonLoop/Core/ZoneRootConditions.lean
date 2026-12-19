@@ -29,24 +29,31 @@ radii, and it is a pair of the sets `𝔈°` built on the roots of the first for
 * `CoreLean.WilsonLoop.isFieldOfSize_zoneH`,
   `CoreLean.WilsonLoop.spacing_pow_mul_norm_Ds2_D1_zoneH_le`: the field of a chart has the size
   `C_mm‖B‖_∞` at the scale `m` on `X̂`, with its second differences.
-* `CoreLean.WilsonLoop.hasExplicitConditions_plusBounds_trivial_move`: a moved trivial pair whose
-  field is small against the radii satisfies the explicit conditions with the radii `ρ⁺`.
-* `CoreLean.WilsonLoop.hasExplicitConditions_zoneE`: so does a root of the first form whose data
-  are small against the radii.
+* `CoreLean.WilsonLoop.hasExplicitConditions_zoneE`: a root of the first form whose data are small
+  against the radii satisfies the explicit conditions with the radii `ρ⁺`
+  (`hasExplicitConditions_plusBounds_trivial_move`, `Core/TrivialMoveConditions.lean`).
 * `CoreLean.WilsonLoop.isEvaluationPair_ofZone_zoneE`: such a root is a pair of `𝔈°_m(X̂; ρ̄)`
   formed with the roots `EvaluationRoots.ofZone`.
 
 ## Implementation notes
 
-* **The smallness of the data is a hypothesis.**  The Core's roots of the first form ask of `B`
-  only `‖B(c)‖ ≤ C_d ε_B` with `C'_d ε_B ≤ a^v_1` and the bound `Σ_B ≤ ϱ⋆` of its weighted
-  supremum at the points whose blocks meet `X̂` (`eq:weighted-data`), and the radii and the bounds
-  of the layers (`lem:layer-gauge-condition`, `cor:through-layers`) carry the conditions.  Here
-  the global bound `C_mm‖B‖_∞` of upstream's chart takes the place of these local bounds, and the
-  lemmas assume that it is small against the radii (`20 C_J C_mm‖B‖_∞ ≤ (1 - β)ρ_{0,i}`,
-  `2 C_mm‖B‖_∞ ≤ (1 - β)ρ_{1,i}` and `1536 N C_mm‖B‖_∞ ≤ 1`).  The version local in `Σ_B`, from
-  the decay of the derivatives in `B` (`eq:background-derivative`, the chart's `inner`), is a
-  debt.
+* **Where the conditions come from.**  The Core does not derive (E1)–(E4) of a root from the bound
+  `Σ_B ≤ ϱ⋆ = min{1/(2K_lr), ρ̄₁}` of its weighted supremum (`eq:weighted-data`): the sets ask the
+  explicit conditions of every formation, the roots included (`IsEvaluationPair.minimiser` asks
+  them likewise), and the Core verifies them for its roots `W^Z_m(B'')` in `lem:space-pairs`, from
+  the membership of the pair in `𝔘^c_m(X̂; α₀, α₁)` with the real part `1`, `α₀ ≤ ρ̄₀/(2C_J)`,
+  `α₁ ≤ ρ̄₁/2`, which `prop:near-derivatives` gives on the polydisc of `B''` near `X̂`.  The
+  implication "`Σ_B ≤ ϱ⋆` gives (E1)–(E4)" is not a statement of the Core, and with `ϱ⋆` as given
+  it need not hold, so it is not stated here, not even as a sorried theorem: `Σ_B` bounds the
+  field `ℋ` only up to a constant of the decay of the derivatives (`K_lr` of
+  `lem:layer-representative`, `B₆` of `eq:background-derivative`), which the factor
+  `c⁺_{m,m} = θ + ϰ < 1` of (E3) does not absorb, and (E1), (E4) are bounds by `ρ̄₀`, which `ϱ⋆`
+  does not control.
+* **The smallness of the data is a hypothesis.**  Here the bound `C_mm‖B‖_∞` of upstream's chart
+  bounds the field, and the lemmas assume it small against the radii
+  (`20 C_J C_mm‖B‖_∞ ≤ (1 - β)ρ_{0,i}`, `2 C_mm‖B‖_∞ ≤ (1 - β)ρ_{1,i}`, `1536 N C_mm‖B‖_∞ ≤ 1`).
+  The Core's `lem:space-pairs` asks the smallness of `B''` near `X̂` only (with `r_o` away from
+  it), through the decay of `prop:near-derivatives`; that local form is the next step.
 * **The second entry** is `p = J(e^{ia₀ℋ})` with `K = 0`, `ψ = 0`
   (`isLayerPairRep_trivial_move`).
 
@@ -54,7 +61,7 @@ radii, and it is a pair of the sets `𝔈°` built on the roots of the first for
 
 * Core `def:evaluation-pairs`, the sets `𝔈°` before `prop:deep-membership`, `eq:weighted-data`,
   `thm:background-field`(ii), `eq:background-bounds`, `def:norms`, `eq:layer-factor-plus`,
-  `lem:layer-gauge-condition`, `cor:through-layers`.
+  `lem:space-pairs`, `prop:near-derivatives`, `lem:layer-representative`.
 -/
 
 open Set
@@ -108,7 +115,6 @@ variable [NeZero N] {G : GaugeGroup N} {C : CubeSystem} {P : PairSpaceParams N C
   {X : Finset (Site C.size)}
 
 /-! ### The units of the sites of a root -/
-
 
 /-- **The blocks of the sites of a root of the first form have the spacing at least `a_m`**: if
 the layer of the minimal sequence of a chart has an index of at least `m` at the points of the
@@ -206,50 +212,14 @@ theorem spacing_pow_mul_norm_Ds2_D1_zoneH_le (c : ZoneChart C.seqDom P.setting.p
 
 /-! ### The explicit conditions -/
 
-/-- **A moved trivial pair whose field is small against the radii satisfies the explicit
-conditions with the radii `ρ⁺`** (Core `def:evaluation-pairs`, `eq:layer-factor-plus`): if the
-field `ℋ` with values in `𝔤^c` has the size `0 ≤ ρ` at the scale `m` on `X`, with
-`a_m³|D^*Dℋ| ≤ ρ` at the interior bonds and `1536 N ρ ≤ 1`, and `20 C_J ρ ≤ (1 - β)ρ_{0,i}`,
-`2ρ ≤ (1 - β)ρ_{1,i}` for `i ≤ m`, then `(e^{ia₀ℋ}, J(e^{ia₀ℋ}))` satisfies (E1)–(E4) with the
-radii `ρ⁺` and the gauge field `1`; the factors `c⁺_{m,i} ≥ (1 - β)/2` absorb the constants of
-`isLayerPairRep_trivial_move`. -/
-theorem hasExplicitConditions_plusBounds_trivial_move (Ω : ℕ → Finset (Site C.size))
-    (R : EvaluationRadii) {ρ : ℝ} {H : Form1 N C.size} (hH : ∀ μ x, H μ x ∈ G.lieC)
-    (hρ₀ : 0 ≤ ρ) (hρ : 1536 * N * ρ ≤ 1) (hHX : IsFieldOfSize C.toScales 1 X m ρ H)
-    (hDD : ∀ b ∈ innerBondsIn X,
-      C.spacing m ^ 3 * ‖Ds2 (C.spacing 0 : ℂ) 1 (D1 (C.spacing 0 : ℂ) 1 H) b.1 b.2‖ ≤ ρ)
-    (hR : ∀ i ≤ m, 20 * R.CJ * ρ ≤ (1 - P.β) * R.ρ₀ i ∧ 2 * ρ ≤ (1 - P.β) * R.ρ₁ i) :
-    HasExplicitConditions P Ω (R.plusBounds P.β m) m
-      ((PairOn.trivial : PairOn N X).move (C.spacing 0) P.setting.hG H 0) 1 := by
-  refine ⟨H, _, isLayerPairRep_trivial_move P.setting.hG P.Br_nonneg hH hρ₀ hρ hHX hDD
-    fun i hi ↦ ?_⟩
-  have hc := half_mul_one_sub_le_layerFactorPlus P.β_pos.le P.β_lt_one.le R.half_le_θ
-    R.θ_lt_one.le m i
-  have h₀ := R.ρ₀_pos i
-  have h₁ := R.ρ₁_pos i
-  have hCJ := R.one_le_CJ
-  obtain ⟨hR₀, hR₁⟩ := hR i hi
-  have hβ := P.β_lt_one
-  have hc₀ : (1 - P.β) / 2 * R.ρ₀ i ≤ layerFactorPlus P.β R.θ m i * R.ρ₀ i :=
-    mul_le_mul_of_nonneg_right hc h₀.le
-  have hc₁ : (1 - P.β) / 2 * R.ρ₁ i ≤ layerFactorPlus P.β R.θ m i * R.ρ₁ i :=
-    mul_le_mul_of_nonneg_right hc h₁.le
-  have hCJρ : ρ ≤ R.CJ * ρ := le_mul_of_one_le_left hρ₀ hCJ
-  refine ⟨by simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]; linarith,
-    ?_, by simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]; positivity,
-    by simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]; linarith⟩
-  simp only [EvaluationRadii.plusBounds, LayerBounds.explicit]
-  rw [le_div_iff₀ (zero_lt_one.trans_le hCJ)]
-  nlinarith
-
 /-- **The roots of the first form whose data are small against the radii satisfy the explicit
 conditions** (E1)–(E4) of Core `def:evaluation-pairs` with the radii `ρ⁺` and the gauge field `1`
 (the sets `𝔈°` before `prop:deep-membership`): for a chart of a minimal sequence whose layer has
 an index of at least `m` at the points whose blocks contain a site of `X`, and data `B` with values
 in `𝔤^c` in the polydisc of the chart with `ρ = C_mm‖B‖_∞` small (`1536 N ρ ≤ 1`,
-`20 C_J ρ ≤ (1 - β)ρ_{0,i}`, `2ρ ≤ (1 - β)ρ_{1,i}` for `i ≤ m`).  The Core asks only
-`Σ_B ≤ ϱ⋆` of the weighted supremum of the data (see the module docstring); the smallness of
-`‖B‖_∞` is a hypothesis here. -/
+`20 C_J ρ ≤ (1 - β)ρ_{0,i}`, `2ρ ≤ (1 - β)ρ_{1,i}` for `i ≤ m`).  The Core's sets ask these
+conditions of their roots; its `lem:space-pairs` verifies them from the smallness of the data
+near `X` (see the module docstring), the global smallness of `‖B‖_∞` is a hypothesis here. -/
 theorem hasExplicitConditions_zoneE (Ω : ℕ → Finset (Site C.size)) (R : EvaluationRadii)
     (c : ZoneChart C.seqDom P.setting.pair Z l hl)
     {B : LBond (zoneT C.seqDom P.setting.pair Z l hl) → Mat} (hB : ∀ b, B b ∈ G.lieC)

@@ -96,13 +96,9 @@ theorem current_expMul_oneC_sub_dStarD (A : Form1 N n) (μ : Fin 4) (x : Site n)
       currentRemainder a hG oneC A μ x := by
   simp only [currentRemainder, dStarD_apply, current_oneC, Pi.zero_apply, sub_zero]
 
-omit [NeZero n] [NeZero N] in
-/-- Upstream's trivial configuration `oneC` is the unit configuration. -/
-theorem oneC_eq_one : (oneC : Config N n) = 1 :=
-  rfl
-
+omit [NeZero N] in
 /-- Every bond is an interior bond of the whole lattice. -/
-private theorem mem_innerBondsIn_univ (b : Fin 4 × Site n) : b ∈ innerBondsIn Finset.univ :=
+theorem mem_innerBondsIn_univ (b : Fin 4 × Site n) : b ∈ innerBondsIn Finset.univ :=
   mem_innerBondsIn.2 fun _ _ ↦ ⟨Finset.subset_univ _, Finset.subset_univ _⟩
 
 /-- **The current of `e^{iaA}` is `D^*D A` up to the second order, from bounds of `A` and of its

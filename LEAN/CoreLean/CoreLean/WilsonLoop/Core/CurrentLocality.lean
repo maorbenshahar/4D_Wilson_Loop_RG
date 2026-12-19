@@ -142,7 +142,6 @@ theorem norm_currentRemainder_le [NeZero N] [NeZero n] (ha : a ≠ 0) (U : Confi
       512 * N * ((m₀ + ‖a‖ * m₁) * (m₁ + ‖a‖⁻¹ ^ 2 * h) + m₀ ^ 3) :=
   current_remainder a hG ha U hU A hA μ x hm0 hm1 hh hηm hP hAm hTr hV hDm hDν
 
-
 /-! ### The remainder at the trivial configuration, from the bonds and plaquettes of a set -/
 
 section One
