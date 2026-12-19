@@ -18,10 +18,10 @@ radii `ρ⁺` at the scale `m` give those with the radii `θρ` at the scale `j`
 * `CoreLean.WilsonLoop.IsLayerPairRep.deepRestrict`: **`lem:deep-restriction`**, the explicit
   conditions at a finer scale on an interior domain; `HasExplicitConditions.deepRestrict`, with the
   restriction to a subset.
-* `CoreLean.WilsonLoop.IsEvaluationPair.exists_restrict_deep`: **`prop:deep-membership`** under
-  `eq:deep-restriction`, by induction on the formation; it is the proof of the statement
-  `IsEvaluationPair.exists_restrict` of `Core/EvaluationPairs.lean`, with the standing assumption
-  of the Core that the group is connected (the moved pairs read the configurations in `G^c`).
+* `CoreLean.WilsonLoop.IsEvaluationPair.exists_restrict`: **`prop:deep-membership`** under
+  `eq:deep-restriction` (constant radii have it, `EvaluationRadii.IsConstant.deepRestriction`), by
+  induction on the formation, for a connected group, the Core's standing assumption (the moved
+  pairs read the configurations in `G^c`).
 * `CoreLean.WilsonLoop.CoverBox.exists_isSizedCube_superset`: a cube of the grid of side `σ` around
   a box of side at most `9σ`.
 * `CoreLean.WilsonLoop.HasGaugeOn.of_scale_le`, `IsShiftOfSize.congr`, `IsFieldOfSize.congr`,
@@ -517,8 +517,13 @@ conditions restrict (`HasExplicitConditions.deepRestrict`), the roots restrict t
 (`EvaluationRoots.minimiser_restrict`, `EvaluationRoots.chainRestrict_restrict`), a pair with a free
 field restricts to a pair with a free field over the restriction, a moved pair agrees with the
 moved pair over the restriction at the interior bonds (`PairOn.restrict_move_J`), and the
-restriction commutes with the `G`-transforms. -/
-theorem IsEvaluationPair.exists_restrict_deep [NeZero N] [CompactSpace G.carrier]
+restriction commutes with the `G`-transforms.
+
+The group is connected, the Core's standing assumption (`G = SU(N)`), as in
+`exists_spaceStability_ii`: the second entry of a moved pair over the restriction has its values in
+`𝔤^c` also at the bonds which are not interior (`PairOn.move_J_mem`), since the configuration has
+its values in `G^c ⊇ G` (`GaugeGroup.carrier_le_complexified`).  The Core does not need `1 ≤ j`. -/
+theorem IsEvaluationPair.exists_restrict [NeZero N] [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)}
     {D : ℕ → Set (Finset (Site C.size))} {R : EvaluationRadii} {ρ : EvaluationRoots C G}
     (hΩ : Antitone Ω) {j m : ℕ} (hjm : j < m)

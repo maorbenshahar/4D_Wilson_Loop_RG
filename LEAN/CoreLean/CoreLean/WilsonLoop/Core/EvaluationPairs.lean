@@ -52,10 +52,11 @@ general sequence of domains `Ω` of the label and a family `D` of admissible dom
 * `CoreLean.WilsonLoop.IsEvaluationPair.mono`: the sets grow with the radii and the roots.
 * `CoreLean.WilsonLoop.IsEvaluationPair.gauge`, `CoreLean.WilsonLoop.trivial_mem_evaluationPairs`:
   the `G`-transforms, and the trivial pair.
-* `CoreLean.WilsonLoop.IsEvaluationPair.exists_restrict` (sorried): **`prop:deep-membership`**
-  under `eq:deep-restriction` (so for constant radii, `EvaluationRadii.IsConstant.deepRestriction`):
-  the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to `X ⊆ X̂` at a scale `j < m` is a pair of
-  `𝔈°_j(X; θρ̄)` with the restricted gauge field of its base.
+* `CoreLean.WilsonLoop.EvaluationRadii.IsConstant.deepRestriction`: constant radii satisfy
+  `eq:deep-restriction`, the hypothesis of **`prop:deep-membership`**
+  (`IsEvaluationPair.exists_restrict`, `Core/DeepMembership.lean`): the restriction of a pair of
+  `𝔈°_m(X̂; ρ̄)` to `X ⊆ X̂` at a scale `j < m` is a pair of `𝔈°_j(X; θρ̄)` with the restricted
+  gauge field of its base.
 
 ## Implementation notes
 
@@ -84,7 +85,8 @@ general sequence of domains `Ω` of the label and a family `D` of admissible dom
 * **The second entry at the bonds which are not interior.**  The moved pairs use `eq:moved-pair` at
   every bond (`PairOn.move`), where the Core defines the second entry at the interior bonds only; so
   the restriction of a moved pair agrees with the moved pair of the restriction at the interior
-  bonds only (`PairOn.restrict_move_J`), and `IsEvaluationPair.exists_restrict` states the
+  bonds only (`PairOn.restrict_move_J`), and `IsEvaluationPair.exists_restrict`
+  (`Core/DeepMembership.lean`) states the
   restriction up to the second entry at the bonds which are not interior.
 * The requirement of `def:evaluation-pairs` on the current of the base of the pairs of the kinds
   (iv) and (v) concerns the pairs over which a chain is formed, and `𝔈°` is formed without it.
@@ -456,42 +458,6 @@ theorem EvaluationRadii.IsConstant.deepRestriction {R : EvaluationRadii} (hR : R
   rw [hm₀, hj₀, hm₁, hj₁]
   exact ⟨mul_le_mul_of_nonneg_right hθ (R.ρ₀_pos 0).le,
     mul_le_mul_of_nonneg_right hθ (R.ρ₁_pos 0).le⟩
-
-/-- **`prop:deep-membership`: the restriction of a pair of `𝔈°_m(X̂; ρ̄)` to a finer scale is a pair
-of `𝔈°_j(X; θρ̄)`** (Core `prop:deep-membership`, with `lem:deep-restriction`).  For radii with
-`eq:deep-restriction`, `L^{-(m-j)} ρ_{l,m} ≤ θ ρ_{l,j}` for `l = 0, 1` (constant radii have it,
-`EvaluationRadii.IsConstant.deepRestriction`), a label whose domains decrease with the index, scales
-`1 ≤ j < m` and an admissible domain `X ⊆ X̂`, the restriction to `X` of a pair `q` of
-`𝔈°_m(X̂; ρ̄)` with the gauge field `U` of its base agrees with a pair of `𝔈°_j(X; θρ̄)` with the
-restricted gauge field: in the first entry, and in the second entry at the interior bonds of `X`,
-where the Core defines the second entry of a moved pair.
-
-The proof is by induction on the formation, with the same formations and scales: a pair of the
-set at the scale `j` may be formed at every scale `i ≥ j`, and `i ≥ m > j`.  The explicit
-conditions at the scale `m` on the one layer of the interior domain `X̂` give those at the scale `j`
-on `X` with the radii `θρ` (`lem:deep-restriction`, by `eq:deep-restriction`); the roots
-restrict to roots (`EvaluationRoots.minimiser_restrict`, and by definition for the roots of the
-third form); the moves and the free fields over the restrictions to `X̂` restrict to those over
-the restrictions to `X` (`PairOn.restrict_move_J` at the interior bonds); and the restriction
-commutes with the `G`-transforms.  The domain `X` is interior at the scale `j`
-(`IsInteriorDomain.anti`). -/
-theorem IsEvaluationPair.exists_restrict {P : PairSpaceParams N C G}
-    {Ω : ℕ → Finset (Site C.size)} {D : ℕ → Set (Finset (Site C.size))} {R : EvaluationRadii}
-    {ρ : EvaluationRoots C G} (hΩ : Antitone Ω) {j m : ℕ} (hj : 1 ≤ j) (hjm : j < m)
-    (h₀ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₀ m ≤ R.θ * R.ρ₀ j)
-    (h₁ : ((C.L : ℝ) ^ (m - j))⁻¹ * R.ρ₁ m ≤ R.θ * R.ρ₁ j)
-    {X Y : Finset (Site C.size)} (hXY : X ⊆ Y) (hXD : X ∈ D j) {q : PairOn N Y}
-    {U : SupportField G Y} (h : IsEvaluationPair P Ω D R ρ m Y q U) :
-    ∃ q' : PairOn N X,
-      IsEvaluationPair P Ω D R ρ j X q' (SupportField.restrict X (U.extend 1)) ∧
-      HasExplicitConditions P Ω (R.scaledBounds P.β j) j q'
-        (SupportField.restrict X (U.extend 1)) ∧
-      (∀ b, q'.U b = (q.restrict hXY).U b) ∧
-      ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q'.J b = (q.restrict hXY).J b := by
-  have _ := h.isInteriorDomain.mono hXY |>.anti hΩ hjm.le
-  have _ := @EvaluationRoots.minimiser_restrict
-  have _ := @PairOn.restrict_move_J
-  sorry
 
 end WilsonLoop
 

@@ -339,8 +339,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @evaluationPairs_subset_layerPairSpace
   have _ := @IsEvaluationPair.mono
   have _ := @IsEvaluationPair.exists_restrict
-  -- its proof (`prop:deep-membership`, with `lem:deep-restriction`), to replace the statement
-  have _ := @IsEvaluationPair.exists_restrict_deep
   have _ := @PairOn.IsMoveBy.isHalfRepMove
   -- the roots of the sets `𝔈°`: the first representatives of the minimisers over the trivial gauge
   -- field of upstream's charts (`ZoneChart`), with the weighted supremum of `eq:weighted-data`,
