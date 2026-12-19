@@ -268,6 +268,7 @@ import CoreLean.WilsonLoop.Core.FluctuationIdentity
 import CoreLean.WilsonLoop.Core.FluctuationIntegral
 import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 import CoreLean.WilsonLoop.Core.FluctuationJacobian
+import CoreLean.WilsonLoop.Core.FluctuationJacobianAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 import CoreLean.WilsonLoop.Core.FluctuationPolymers
@@ -278,6 +279,7 @@ import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
+import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 import CoreLean.WilsonLoop.Core.GaugeParameterBridge
 import CoreLean.WilsonLoop.Core.GaugeParameterOne
 import CoreLean.WilsonLoop.Core.GaugeTree
@@ -798,6 +800,7 @@ import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
+import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TorusComparison
@@ -1401,6 +1404,7 @@ import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
 import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 import CoreLean.WilsonLoop.Geometry
 import CoreLean.WilsonLoop.Lattice
+import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.ClosedForms
 import CoreLean.WilsonLoop.Lattice.ComplexTransport

@@ -272,18 +272,44 @@ abbrev chainStepReference (n m : ℕ)
   torusReference P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (GField.expChart B)
 
+/-- **The moved field `e^{iB'(gA)} V^{(n)}` of the step `n + 1`** on the torus `𝕋_m` of the chain
+at the data `e^{iB}`, the coupling `g` and the fluctuation `A` (`torusMovedField`), a gauge field
+of `T^{(n)}`. -/
+abbrev stepMovedField (g : ℝ) (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
+    (A : P.StepFluct n m) : GField G ((P.chainScales n m).cellNum n) :=
+  torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g
+    (GField.expChart B) A
+
 /-- **The moved minimiser `U_n(A)` of the step `n + 1`** on the torus `𝕋_m` of the chain at the
 data `e^{iB}`, the coupling `g` and the fluctuation `A`: the minimal configuration of the old
-sequence for the field `e^{iB'(gA)} V^{(n)}` (`torusMovedField`), at which the fluctuation
+sequence for the field `e^{iB'(gA)} V^{(n)}` (`stepMovedField`), at which the fluctuation
 integral reads the old action. -/
 abbrev stepMovedMinimiser (g : ℝ) (n m : ℕ)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
     (A : P.StepFluct n m) : GField G (P.chainScales n m).size :=
   torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m))
-    (torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-      Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g
-      (GField.expChart B) A)
+    (P.stepMovedField g n m B A)
+
+/-- **The gauge-fixing function `𝐆(Γ_{n+1}, e^{iB'(gA)} V^{(n)})` of the step `n + 1`** on the
+torus `𝕋_m` of the chain at the data `e^{iB}` (`torusGaugeFixing`). -/
+abbrev stepGaugeFixing (g : ℝ) (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
+    (A : P.StepFluct n m) : ℝ :=
+  torusGaugeFixing P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g
+    (GField.expChart B) A
+
+/-- **The Jacobian ratio `𝒥(gA)/𝒥(0)` of the step `n + 1`** on the torus `𝕋_m` of the chain at the
+data `e^{iB}` (`torusJacobianRatio`). -/
+abbrev stepJacobianRatio (g : ℝ) (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
+    (A : P.StepFluct n m) : ℝ :=
+  torusJacobianRatio P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g
+    (GField.expChart B) A
 
 /-- **At the data `e^{iB}`, `B` near `0`, the reference field of the step is a setting of the
 coordinates** (Core, `prop:unit-linearising`(iv), the case of a step), in the regime, on every

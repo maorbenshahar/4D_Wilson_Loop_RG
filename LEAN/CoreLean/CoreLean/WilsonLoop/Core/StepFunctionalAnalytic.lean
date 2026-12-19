@@ -98,6 +98,10 @@ theorem eventually_analyticAt_stepOldActionSub [ConnectedSpace G.carrier] :
                 (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
                   P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1)
                   (P.succ_le_k_chainScales n m) (GField.expChart p.1))) (0, A) := by
+  -- the old terms are read at the moved minimiser, an analytic family at `(0, A)`, and at the
+  -- background, analytic at `B = 0`
+  have _ := @eventually_analyticFamilyAt_stepMovedMinimiser
+  have _ := @analyticFamilyAt_stepBackground
   sorry
 
 /-- **The exponent of the fluctuation integral is jointly analytic in the data and the

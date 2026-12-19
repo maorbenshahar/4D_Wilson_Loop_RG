@@ -1,7 +1,11 @@
-import CoreLean.DA4
+import CoreLean.WilsonLoop.Core.ChainRegularLevel
+import CoreLean.WilsonLoop.Core.FluctuationJacobianAnalytic
+import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 import CoreLean.WilsonLoop.Core.StepFluctIntegrable
+import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
+import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 
 /-!
 # The remainder of the fluctuation is jointly analytic in the data and the fluctuation
@@ -17,47 +21,52 @@ function of `(B, A)` at the points `(0, A)` of the support `g ‖A(b)‖ ≤ t` 
 file proves it from its analytic inputs:
 
 * the Wilson action is real analytic along analytic families of configurations
-  (`Config.AnalyticFamilyAt.analyticAt_action`, from upstream's holomorphy of the summands,
-  `DirectAction.analyticAt_actionTerm_family`), so `A(U_{n+1}(e^{iB}))` is analytic in `B`, the
-  minimiser being analytic (`analyticAt_levelMinimiser`, Core `thm:background-field`(iii) at the
-  trivial base), and `A(U_n(A))` is analytic in `(B, A)` as soon as the moved minimiser `U_n(A)`
-  is an analytic family;
+  (`Config.AnalyticFamilyAt.analyticAt_action`, `Lattice/ActionAnalytic.lean`), so
+  `A(U_{n+1}(e^{iB}))` is analytic in `B`, the minimiser being analytic
+  (`analyticAt_levelMinimiser`, Core `thm:background-field`(iii) at the trivial base), and
+  `A(U_n(A))` is analytic in `(B, A)`, the moved minimiser `U_n(A)` being an analytic family;
 * the term `½ ⟨A, Γ A⟩` is jointly analytic, `Γ` being analytic in `B`
   (`analyticAt_stepGaussForm`, `QuadraticForm.analyticAt_uncurry_of_forall`);
-* the moved minimiser, the gauge-fixing function and the Jacobian ratio, stated here as named
-  theorems.
+* the moved minimiser, the gauge-fixing function and the Jacobian ratio are analytic, read along
+  the moved field `e^{iB'(gA)} V^{(n)}`, an analytic family at `(0, A)` whose value there is a
+  small move of `1`.
 
 ## Main statements
 
-* `Config.AnalyticFamilyAt.analyticAt_action`: the action along a real analytic family of
-  configurations.
 * `ZeroCouplingSetting.analyticAt_stepGaussForm`: the form `Γ` of the step is analytic in `B` at
   `0` (Core `thm:unit-lattice`(iii), through `analyticAt_unitRealForm_levelUnitData`).
 * `ZeroCouplingSetting.analyticFamilyAt_stepBackground`: `U_{n+1}(e^{iB})` is an analytic family at
   `B = 0`; `ZeroCouplingSetting.analyticFamilyAt_chainStepReference`: so is the reference field
   `V^{(n)} = M^n(U_{n+1}(e^{iB}))`, through `1` (`chainStepReference_eq`).
+* `ZeroCouplingSetting.exists_stepMovedField_zero_eq_move`: at `B = 0` the moved field is a small
+  move of `1`.
+* `ZeroCouplingSetting.eventually_analyticFamilyAt_stepMovedField`: the moved field is an analytic
+  family at `(0, A)` (Core `thm:fluctuation-coordinates`; sorried).
+* `ZeroCouplingSetting.eventually_analyticFamilyAt_stepMovedMinimiser`,
+  `ZeroCouplingSetting.eventually_analyticAt_stepGaugeFixing`,
+  `ZeroCouplingSetting.eventually_analyticAt_log_stepJacobianRatio`: the moved minimiser, the
+  gauge-fixing function and the logarithm of the Jacobian ratio are analytic at `(0, A)`, from the
+  general statements `MinimiserConstants.exists_analyticFamilyAt_torusBackground` (Core
+  `thm:background-field`(iii) at a regular base),
+  `TransportRule.analyticAt_gaugeFixingFunction_mean` (Core `lem:group-mean`) and
+  `IsCoordinateSetting.analyticAt_fluctJacobian` (Core `eq:jacobian`).
 * `ZeroCouplingSetting.eventually_analyticAt_stepRemainder`: **the remainder is jointly
-  analytic**, from
-  - `ZeroCouplingSetting.eventually_analyticFamilyAt_stepMovedMinimiser` (Core
-    `thm:background-field`(iii) at the moved fields, `thm:fluctuation-coordinates`),
-  - `ZeroCouplingSetting.eventually_analyticAt_stepGaugeFixing` (Core `eq:gauge-fixing-function`,
-    `lem:group-mean`),
-  - `ZeroCouplingSetting.eventually_analyticAt_log_stepJacobianRatio` (Core `eq:jacobian`,
-    `lem:jacobian-factor`).
+  analytic**.
 
 ## Implementation notes
 
 * **The use.**  `eventually_analyticAt_stepRemainder` is one of the two parts of the exponent of
   the fluctuation integral (`eventually_analyticAt_stepExponent`,
   `Core/StepFunctionalAnalytic.lean`, which imports this file).
-* **The inputs left open.**  The moved minimiser needs the analyticity of the minimal
-  configuration of the torus at regular data which are not trivial (Core
-  `thm:background-field`(iii) at a non-trivial base; `exists_analyticAt_stepBackground_expLayer`
-  has it at the trivial base only) and the analyticity of the coordinates of the fluctuation
-  (`analyticAt_unitProj_comp`, `analyticAt_unitH_comp`, `analyticOnNhd_unitD_apply_comp`); the
-  gauge-fixing function needs the mean transports analytic on their domain (upstream's
-  `RelativeAverage.trans_analyticAt`, as in `analyticAt_unitTransport_apply_comp`); the Jacobian
-  ratio needs its factors analytic and `𝒥 > 0` (`IsCoordinateSetting.fluctJacobian_pos`).
+* **The inputs left open.**  The analyticity of the moved field
+  (`eventually_analyticFamilyAt_stepMovedField`: the coordinates of the fluctuation,
+  `analyticAt_unitProj_comp`, `analyticAt_unitH_comp`, `analyticOnNhd_unitD_apply_comp`), of the
+  minimal configuration at a regular base (`exists_analyticFamilyAt_torusBackground`) and of the
+  Jacobian (`IsCoordinateSetting.analyticAt_fluctJacobian`) are sorried with their labels; the
+  gauge-fixing function is proved analytic (`Core/GaugeFixingAnalytic.lean`).
+* **The thresholds.**  Each statement holds with a threshold `ε > 0` of the fluctuation, which is
+  taken inside the radii of the analytic inputs: the moved field at `(0, A)` is `e^{iB}` with
+  `‖B‖_∞` as small as the inputs need (`exists_stepMovedField_zero_eq_move`).
 
 ## References
 
@@ -73,49 +82,8 @@ noncomputable section
 
 namespace CoreLean
 
-variable {N n : ℕ}
+variable {N : ℕ}
 
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The action along analytic families -/
-
-namespace Config
-
-variable [NeZero n] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : E → Config N n}
-  {p₀ : E}
-
-/-- **The action is holomorphic in the matrix coordinates of the configuration**: `X ↦ A(X)`, the
-configuration `ofForm X` having the values `X` where they are invertible, is holomorphic at the
-coordinates of every configuration (upstream's `analyticAt_actionTerm_family`). -/
-theorem analyticAt_action_ofForm (U₀ : Config N n) :
-    AnalyticAt ℂ (fun X ↦ action (ofForm X)) (toForm U₀) := by
-  unfold action
-  refine Finset.analyticAt_fun_sum _ fun x _ ↦ Finset.analyticAt_fun_sum _ fun μ _ ↦
-    Finset.analyticAt_fun_sum _ fun ν _ ↦ ?_
-  split_ifs
-  · have h := DirectAction.analyticAt_actionTerm_family 1 ofForm (fun _ ↦ 0) (toForm U₀)
-      (analyticAt_ofForm_apply_toForm U₀)
-      (fun σ w ↦ RelativeAverage.inv_analyticAt (analyticAt_ofForm_apply_toForm U₀ σ w))
-      analyticAt_const μ ν x
-    refine h.congr (.of_forall fun X ↦ ?_)
-    unfold expMul
-    simp only [mul_one, Pi.zero_apply, smul_zero, expU_zero, ofForm_apply, one_mul]
-    rfl
-  · exact analyticAt_const
-
-/-- **The action is real analytic along real analytic families of configurations**
-(`analyticAt_action_ofForm`, `analyticAt_comp_of_analyticAt_ofForm`). -/
-theorem AnalyticFamilyAt.analyticAt_action (hU : AnalyticFamilyAt U p₀) :
-    AnalyticAt ℝ (fun p ↦ action (U p)) p₀ :=
-  analyticAt_comp_of_analyticAt_ofForm (analyticAt_action_ofForm (U p₀)) hU
-
-/-- **The real part of the action is real analytic along real analytic families.** -/
-theorem AnalyticFamilyAt.analyticAt_re_action (hU : AnalyticFamilyAt U p₀) :
-    AnalyticAt ℝ (fun p ↦ (action (U p)).re) p₀ :=
-  (Complex.reCLM.analyticAt _).comp hU.analyticAt_action
-
-end Config
 
 namespace WilsonLoop
 
@@ -189,12 +157,72 @@ theorem analyticFamilyAt_chainStepReference [ConnectedSpace G.carrier] :
     exact h
   · rw [chainStepReference_eq, h1, fieldAverage_one, GField.cast_one]
 
+/-! ### The moved field at `B = 0` -/
+
+/-- **At `B = 0` the moved field of the step is a small move of `1`** (Core,
+`thm:fluctuation-coordinates`(i), `eq:moved-minimiser` at `B = 0`): for every `c₀ > 0` there is a
+threshold `c > 0` such that on every torus of the chain which admits the step, for every fluctuation
+with `g ‖A(b)‖ ≤ t`, `0 ≤ g`, `0 ≤ t ≤ c`, the field `e^{iB'(gA)} V^{(n)}` at the data `e^{i0}`
+(`stepMovedField`) is `e^{iB}` for a form `B` with values in `𝔤` and `‖B‖_∞ ≤ c₀`.
+
+The background `U_{n+1}(e^{i0}) = 1` is a regular configuration of its level with every constant
+(`eventually_mem_chainRegularLevel_expChart`, `levelMinimiserField_zero`), so that
+`exists_torusMovedField_eq_move_of_mem_chainRegularLevel` applies, with `M^n 1 = 1`. -/
+theorem exists_stepMovedField_zero_eq_move (P : ZeroCouplingSetting G L) :
+    ∀ c₀ > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ g t : ℝ, 0 ≤ g → 0 ≤ t → t ≤ c → ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+        ∃ (B : Form1 N ((P.chainScales n m).cellNum n)) (hB : ∀ μ x, B μ x ∈ G.lie),
+          ‖B‖ ≤ c₀ ∧ P.stepMovedField g n m 0 A = (1 : GField G _).move B hB := by
+  intro c₀ hc₀
+  obtain ⟨_Cf, -, hmv⟩ := P.exists_torusMovedField_eq_move_of_mem_chainRegularLevel
+  obtain ⟨c, hc, hmv⟩ := hmv c₀ hc₀
+  refine ⟨c, hc, fun n m hm g t hg ht htc A hA ↦ ?_⟩
+  obtain ⟨hU, hW⟩ := (P.eventually_mem_chainRegularLevel_expChart hm le_rfl hc).self_of_nhds
+  obtain ⟨B, hB, -, hBc, -, hmove⟩ :=
+    hmv n m hm n (P.succ_le_k_chainScales n m) g t hg ht htc _ hU A hA
+  have h1 := P.levelMinimiserField_zero hm le_rfl
+  rw [P.levelMinimiserField_eq_torusBackground] at h1
+  refine ⟨B, hB, hBc, ?_⟩
+  rw [hW, h1, fieldAverage_one] at hmove
+  exact hmove
+
+/-! ### The analytic inputs of the remainder -/
+
+/-- **The moved field `e^{iB'(gA)} V^{(n)}` is an analytic family at `(0, A)`** (Core,
+`thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`: `B'_W(B̃) = C_W B̃ - h_W D̃_W(C_W B̃)`
+is holomorphic in the reference field and in `B̃` on the ball `‖B̃‖_∞ < a_8`, by
+`lem:unit-average-bond`(i) and `prop:unit-linearising`(ii)), in the regime: there is a threshold
+`ε > 0` such that on every torus of the chain which admits the step, for every coupling `g > 0` and
+every threshold `t ≤ ε`, the field of the fluctuation at the data `e^{iB}` (`stepMovedField`) is a
+real analytic family of `(B, A)` at `(0, A)` for every `A` with `g ‖A(b)‖ ≤ t`.  The reference field
+`V^{(n)}` is an analytic family through `1` (`analyticFamilyAt_chainStepReference`) and a setting
+of the coordinates near `B = 0` (`eventually_isCoordinateSetting_chainStepReference`); the
+coordinates are analytic in it (`analyticAt_unitProj_comp`, `analyticAt_unitH_comp`,
+`analyticOnNhd_unitD_apply_comp`). -/
+theorem eventually_analyticFamilyAt_stepMovedField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ g t : ℝ, 0 < g → t ≤ ε →
+        ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+          GField.AnalyticFamilyAt (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+              LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
+            P.stepMovedField g n m p.1 p.2) (0, A) := by
+  -- the moved field `e^{iB'(gA)} V^{(n)}` is built on the reference field, analytic at `B = 0`
+  have _ := @analyticFamilyAt_chainStepReference
+  have _ := @eventually_isCoordinateSetting_chainStepReference
+  sorry
+
 /-- **The moved minimiser `U_n(A)` is an analytic family at `(0, A)`** (Core,
 `thm:background-field`(iii) at the moved data, with the coordinates of the fluctuation analytic,
 `thm:fluctuation-coordinates`), in the regime: there is a threshold `ε > 0` such that on every
 torus of the chain which admits the step, for every coupling `g > 0` and every threshold `t ≤ ε`,
 the minimal configuration of the old sequence for the moved field `e^{iB'(gA)} V^{(n)}` at the
-data `e^{iB}` is real analytic in `(B, A)` at `(0, A)` for every `A` with `g ‖A(b)‖ ≤ t`. -/
+data `e^{iB}` is real analytic in `(B, A)` at `(0, A)` for every `A` with `g ‖A(b)‖ ≤ t`.
+
+The moved field is an analytic family (`eventually_analyticFamilyAt_stepMovedField`) whose value
+at `(0, A)` is a small move `e^{iB}` of the trivial field
+(`exists_stepMovedField_zero_eq_move`), whose data are regular with the constant `0`; so the
+minimal configuration is analytic along it (`exists_analyticFamilyAt_torusBackground`,
+`thm:background-field`(iii)). -/
 theorem eventually_analyticFamilyAt_stepMovedMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ g t : ℝ, 0 < g → t ≤ ε →
@@ -202,44 +230,152 @@ theorem eventually_analyticFamilyAt_stepMovedMinimiser [ConnectedSpace G.carrier
           GField.AnalyticFamilyAt (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
               LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
             P.stepMovedMinimiser g n m p.1 p.2) (0, A) := by
-  -- the moved field `e^{iB'(gA)} V^{(n)}` is built on the reference field, analytic at `B = 0`
-  have _ := @analyticFamilyAt_chainStepReference
-  sorry
+  obtain ⟨Mc, hgen⟩ :=
+    MinimiserConstants.exists_analyticFamilyAt_torusBackground G (L := L) G.lieInput_of_compactSpace
+  filter_upwards [eventually_le_pow_e G L Mc, eventually_analyticFamilyAt_stepMovedField]
+    with P hMc ⟨ε₁, hε₁, hW⟩
+  obtain ⟨c, hc, hgen⟩ := hgen P.isLogRadius P.isMinimalOrbit
+  obtain ⟨c', hc', hmv⟩ := P.exists_stepMovedField_zero_eq_move (c / 2) (half_pos hc)
+  refine ⟨min ε₁ c', lt_min hε₁ hc', fun n m hm g t hg ht A hA ↦ ?_⟩
+  have hA' : A ∈ fluctDomain G.lieInput_of_compactSpace g (max t 0) :=
+    fun b ↦ (hA b).trans (le_max_left _ _)
+  obtain ⟨B, hB, hBc, hmove⟩ := hmv n m hm g (max t 0) hg.le (le_max_right _ _)
+    (max_le (ht.trans (min_le_right _ _)) hc'.le) A hA'
+  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
+  have hreg : IsRegularData P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
+      Finset.univ (Data.ofLayer n (1 : GField G _)) 0 := by
+    rw [show Data.ofLayer n (1 : GField G _) = 1 from Pi.mulSingle_one _]
+    exact isRegularData_one _ _ _
+  exact hgen _ hfit (by rw [hfit.L_eq]; exact hMc) P.twentySeven_le_R hc.le hreg B hB
+    (hBc.trans_lt (half_lt_self hc)) (hW n m hm g t hg (ht.trans (min_le_left _ _)) A hA) hmove
 
 /-- **The gauge-fixing function of the moved field is jointly analytic** (Core,
 `eq:gauge-fixing-function`: `𝐆 = Σ_z (1 - Re tr V(z)/N)` over the transports `V(z)` of the mean
 rule, holomorphic in the field by `lem:group-mean`), in the regime, with a threshold `ε > 0`, at
-the points `(0, A)` with `g ‖A(b)‖ ≤ t ≤ ε`. -/
+the points `(0, A)` with `g ‖A(b)‖ ≤ t ≤ ε`.
+
+The moved field is an analytic family (`eventually_analyticFamilyAt_stepMovedField`) whose value at
+`(0, A)` is a small move `e^{iB}` of the trivial field (`exists_stepMovedField_zero_eq_move`), which
+lies in the domain of the mean of the radius `ϱ_m / 2` (`Scales.meanDomain_of_norm_sub_one_le`);
+the gauge-fixing function is analytic along such families
+(`TransportRule.analyticAt_gaugeFixingFunction_mean`). -/
 theorem eventually_analyticAt_stepGaugeFixing [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ g t : ℝ, 0 < g → t ≤ ε →
         ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
           AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
               LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
-            torusGaugeFixing P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
-              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g
-              (GField.expChart p.1) p.2) (0, A) := by
-  -- the moved field `e^{iB'(gA)} V^{(n)}` is built on the reference field, analytic at `B = 0`
-  have _ := @analyticFamilyAt_chainStepReference
-  sorry
+            P.stepGaugeFixing g n m p.1 p.2) (0, A) := by
+  filter_upwards [eventually_analyticFamilyAt_stepMovedField] with P ⟨ε₁, hε₁, hW⟩
+  set ρ := meanRadiusOf P.r
+  have hρ : 0 < ρ := meanRadiusOf_pos P.isLogRadius.pos
+  set K : ℝ := 180 * Real.sqrt N * (L : ℝ) ^ 2 + 1
+  have hK : 0 < K := by positivity
+  obtain ⟨c', hc', hmv⟩ := P.exists_stepMovedField_zero_eq_move (min 1 (ρ / K))
+    (lt_min one_pos (div_pos hρ hK))
+  refine ⟨min ε₁ c', lt_min hε₁ hc', fun n m hm g t hg ht A hA ↦ ?_⟩
+  have hA' : A ∈ fluctDomain G.lieInput_of_compactSpace g (max t 0) :=
+    fun b ↦ (hA b).trans (le_max_left _ _)
+  obtain ⟨B, hB, hBc, hmove⟩ := hmv n m hm g (max t 0) hg.le (le_max_right _ _)
+    (max_le (ht.trans (min_le_right _ _)) hc'.le) A hA'
+  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
+  -- the values of `e^{iB}` lie within `‖B‖ ≤ min 1 (ρ / K)` of `1`
+  have hnear : ∀ μ x, ‖(((P.stepMovedField g n m 0 A μ x : G.carrier) :
+      (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ min 1 (ρ / K) := by
+    intro μ x
+    rw [hmove, GField.coe_move_apply, Pi.one_apply, Pi.one_apply, OneMemClass.coe_one, mul_one]
+    have h := LieSpace.norm_expChart_sub_one_le (hG := G.lieInput_of_compactSpace)
+      (LieSpace.mk (B μ x) (hB μ x))
+    rw [LieSpace.coe_expChart, LieSpace.val_mk] at h
+    exact h.trans (((norm_le_pi_norm (B μ) x).trans (norm_le_pi_norm B μ)).trans hBc)
+  -- so it lies in the domain of the mean of the radius `ρ / 2`
+  have hh : ((((P.chainScales n m).L - 1) / 2 : ℕ) : ℝ) ≤ L := by
+    rw [hfit.L_eq]
+    exact_mod_cast Nat.div_le_self _ _ |>.trans (Nat.sub_le _ _)
+  have hD : ∀ z, (P.chainScales n m).MeanDomain (P.succ_le_k_chainScales n m) (ρ / 2)
+      (P.stepMovedField g n m 0 A).toConfig z := by
+    refine Scales.meanDomain_of_norm_sub_one_le _ hnear (min_le_left _ _) ?_
+      (by linarith [meanRadiusOf_le_inv_1024 P.r])
+    have h1 : min 1 (ρ / K) ≤ ρ / K := min_le_right _ _
+    have h2 : 0 ≤ min 1 (ρ / K) := le_min zero_le_one (div_pos hρ hK).le
+    have h3 : (((((P.chainScales n m).L - 1) / 2 : ℕ) : ℝ)) ^ 2 ≤ (L : ℝ) ^ 2 :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) hh 2
+    have h4 : 90 * Real.sqrt N * (L : ℝ) ^ 2 * (ρ / K) ≤ ρ / 2 := by
+      rw [mul_div_assoc', div_le_div_iff₀ hK two_pos]
+      nlinarith [Real.sqrt_nonneg N, sq_nonneg (L : ℝ)]
+    calc Real.sqrt N * (6 * (((((P.chainScales n m).L - 1) / 2 : ℕ) : ℝ)) ^ 2 *
+          (15 * min 1 (ρ / K))) = 90 * Real.sqrt N *
+            (((((P.chainScales n m).L - 1) / 2 : ℕ) : ℝ)) ^ 2 * min 1 (ρ / K) := by ring
+      _ ≤ 90 * Real.sqrt N * (L : ℝ) ^ 2 * (ρ / K) := by gcongr
+      _ ≤ ρ / 2 := h4
+  exact TransportRule.analyticAt_gaugeFixingFunction_mean P.isLogRadius _ _ Finset.univ
+    (hW n m hm g t hg (ht.trans (min_le_left _ _)) A hA) (half_lt_self hρ) fun z _ ↦ hD z
 
 /-- **The logarithm of the Jacobian ratio is jointly analytic** (Core, `eq:jacobian`: the factors
 of `𝒥` are determinants and densities of the analytic coordinates of the fluctuation, and
 `𝒥 > 0` by `lem:jacobian-factor`), in the regime, with a threshold `ε > 0`, at the points
-`(0, A)` with `g ‖A(b)‖ ≤ t ≤ ε`. -/
+`(0, A)` with `g ‖A(b)‖ ≤ t ≤ ε`.
+
+The reference field `V^{(n)}` is an analytic family (`analyticFamilyAt_chainStepReference`) which
+forms a setting of the coordinates near `B = 0`
+(`eventually_isCoordinateSetting_chainStepReference`), so that `𝒥(V^{(n)}(B), gA)` and
+`𝒥(V^{(n)}(B), 0)` are analytic (`IsCoordinateSetting.analyticAt_fluctJacobian`) and positive
+(`IsCoordinateSetting.fluctJacobian_pos`) for `‖gA‖_∞ ≤ t < a_8`; the logarithm of their ratio is
+analytic. -/
 theorem eventually_analyticAt_log_stepJacobianRatio [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ g t : ℝ, 0 < g → t ≤ ε →
         ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
           AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
               LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m ↦
-            Real.log (torusJacobianRatio P.isLogRadius G.lieInput_of_compactSpace
-              (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n
-              (P.succ_le_k_chainScales n m) g (GField.expChart p.1) p.2)) (0, A) := by
-  -- the moved field `e^{iB'(gA)} V^{(n)}` is built on the reference field, analytic at `B = 0`
-  have _ := @analyticFamilyAt_chainStepReference
-  sorry
-
+            Real.log (P.stepJacobianRatio g n m p.1 p.2)) (0, A) := by
+  filter_upwards [analyticFamilyAt_chainStepReference,
+    eventually_isCoordinateSetting_chainStepReference] with P hV hS
+  set K : ℝ := 2 + 4 * (L : ℝ) ^ 3 * unitConst P.r L
+  have hL0 : 0 < L := by have := P.three_le_L; omega
+  have hK : 0 < K := by have := unitConst_pos P.isLogRadius.pos hL0; positivity
+  set a₈ := unitFixedRadius P.r L / K
+  have ha₈ : 0 < a₈ := div_pos (unitFixedRadius_pos P.isLogRadius.pos hL0) hK
+  refine ⟨a₈ / 2, half_pos ha₈, fun n m hm g t hg ht A hA ↦ ?_⟩
+  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
+  have hKa : (2 + 4 * (P.chainScales n m).L ^ 3 * unitConst P.r (P.chainScales n m).L) * a₈ ≤
+      unitFixedRadius P.r (P.chainScales n m).L := by
+    rw [hfit.L_eq, mul_div_cancel₀ _ hK.ne']
+  have hL := (P.chainScales n m).odd_L
+  have h3 := (P.chainScales n m).three_le_cellNum_succ (P.succ_le_k_chainScales n m)
+  -- the fluctuation `gA` lies in the ball `‖·‖_∞ < a_8`
+  have ht₀ : 0 ≤ max t 0 := le_max_right _ _
+  have hgA : ‖lieForm G.lieInput_of_compactSpace (torusStepSets (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R n (P.succ_le_k_chainScales n m)).starBonds (g • A)‖ < a₈ := by
+    refine ((norm_lieForm_le_iff ht₀).2 fun b ↦ ?_).trans_lt
+      ((max_le ht (half_pos ha₈).le).trans_lt (half_lt_self ha₈))
+    rw [Pi.smul_apply, LieSpace.val_real_smul, norm_smul, Complex.norm_real,
+      Real.norm_of_nonneg hg.le]
+    exact (hA b).trans (le_max_left _ _)
+  have h0 : ‖lieForm G.lieInput_of_compactSpace (torusStepSets (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R n (P.succ_le_k_chainScales n m)).starBonds 0‖ < a₈ := by
+    rw [map_zero, norm_zero]
+    exact ha₈
+  have hJ := IsCoordinateSetting.analyticAt_fluctJacobian P.isLogRadius hL h3 (hV n m hm).1
+    (hS n m hm) hKa hgA
+  have hJ₀ := IsCoordinateSetting.analyticAt_fluctJacobian P.isLogRadius hL h3 (hV n m hm).1
+    (hS n m hm) hKa h0
+  -- the numerator `𝒥(V(B), gA)` and the denominator `𝒥(V(B), 0)`, positive at `(0, A)`
+  have hnum := hJ.comp_of_eq (analyticAt_fst.prod (analyticAt_snd.const_smul (c := g)))
+    (x := ((0, A) : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+      LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m)) rfl
+  have hden := hJ₀.comp_of_eq (analyticAt_fst.prod analyticAt_const)
+    (x := ((0, A) : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+      LieSpace G.lieInput_of_compactSpace) × P.StepFluct n m)) rfl
+  have hS₀ := (hS n m hm).self_of_nhds
+  have hpos := hS₀.fluctJacobian_pos P.isLogRadius hL h3 hKa hgA.le
+  have hpos₀ := hS₀.fluctJacobian_pos P.isLogRadius hL h3 hKa h0.le
+  have hq := hnum.div hden hpos₀.ne'
+  exact ((analyticAt_log (div_pos hpos hpos₀)).comp_of_eq hq rfl).congr (.of_forall fun _ ↦ rfl)
 /-- **The remainder of the fluctuation is jointly analytic in the data and the fluctuation**
 (Core, `eq:fluctuation-weight`, `def:fluctuation-remainder`), in the regime, with a threshold
 `ε > 0`, on every torus of the chain which admits the step, at the points `(0, A)` with
