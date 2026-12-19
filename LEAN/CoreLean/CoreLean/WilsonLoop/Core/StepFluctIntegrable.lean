@@ -394,7 +394,7 @@ levels.
 
 The group is connected, as in the Core (`sec:group`): the moves of the fluctuations keep the
 regular configurations regular (`eventually_mapsTo_chainRegularLevel`) and `Γ` is continuous
-(`exists_continuousOn_unitRealForm_torusUnitData`) for a connected group. -/
+(`exists_continuousOn_unitRealForm_torus`) for a connected group. -/
 theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ChainRegularLevel
 import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
+import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
 
 /-!
 # The data of the regular configurations of the chain form a chain for the measurability
@@ -18,8 +19,6 @@ configurations form one, in the regime, for small regular constants and threshol
 
 ## Main statements
 
-* `exists_continuousOn_unitRealForm_torusUnitData` (sorried, Core `thm:unit-lattice`(iii)): the
-  form `Γ` of the step is continuous jointly in the regular configuration and the fluctuation.
 * `ZeroCouplingSetting.exists_chainAverageMinimiser_mem_chainRegularLevel` (Core
   `prop:comparison`(i), `thm:minimiser`(ii), `lem:restriction`): the minimal configurations of the
   averages of a regular configuration at the lower levels are regular, with the same averages.
@@ -33,10 +32,9 @@ configurations form one, in the regime, for small regular constants and threshol
   minimal configuration `U_i(M^i U)` is a gauge transform of `U` (`prop:comparison`(i), the orbit of
   `thm:minimiser`(ii)), so it is regular at the level `i` (`lem:restriction`) and has the averages
   `M^i U`: these are data of the chain.
-* **The form `Γ`.**  Its continuity in the configuration is that of `thm:unit-lattice`(iii), which
-  is proved along analytic families of configurations
-  (`DomainSeq.exists_analyticAt_unitRealForm_stepData`); the passage to the topology of the
-  configurations is open (`exists_continuousOn_unitRealForm_torusUnitData`).
+* **The form `Γ`.**  It is Borel jointly in the datum and the fluctuation, being continuous at the
+  regular configurations (`exists_continuousOn_unitRealForm_torus`, `thm:unit-lattice`(iii),
+  `Core/UnitRealFormContinuity.lean`).
 
 ## References
 
@@ -57,31 +55,6 @@ variable {N : ℕ}
 open _root_.CoreLean.GaugeGroup
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-
-variable (hG : G.LieInput) in
-/-- **The form `Γ` of the step is continuous at the regular configurations** (Core,
-`thm:unit-lattice`(iii): the form of the unit lattice is analytic in the pair), jointly in the
-configuration and the fluctuation: for a connected group there is a block size `M_c`, depending on
-`L` and `G` only, and for every logarithm radius `r` a number `a > 0` such that on every torus with
-the scale factor `L`, `R ≥ 27` and `M = L^e ≥ M_c`, for every constant `0 ≤ α` with `M α ≤ a`,
-`(U, A) ↦ ⟨A, Γ(U) A⟩` is continuous on the configurations of `𝔘(α)` of the torus sequence of the
-order `n + 1`.
-
-**Open.**  `DomainSeq.exists_analyticAt_unitRealForm_stepData` gives the analyticity along every
-analytic family of configurations through a configuration of `𝔘(α)`, with the current
-`J(U(p))`; near such a configuration every configuration is `e^{ip} U` with `p` continuous in the
-configuration (as in `AverageHolo.continuousAt_comp_moveC_iff`, here with `p` in `𝔤`), which
-gives the continuity in the configuration, and the form is quadratic in `A`. -/
-theorem exists_continuousOn_unitRealForm_torusUnitData [ConnectedSpace G.carrier] (L : ℕ) :
-    ∃ Mc : ℕ, ∀ {r : ℝ}, G.IsLogRadius r → ∃ a > (0 : ℝ), ∀ {S : Scales}, S.L = L →
-      ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R], 27 ≤ R → Mc ≤ S.L ^ e →
-      ∀ {α : ℝ}, 0 ≤ α → ((S.L ^ e : ℕ) : ℝ) * α ≤ a → ∀ {n : ℕ} (hn : n + 1 ≤ S.k),
-        ContinuousOn (fun q : GField G S.size × TorusFluct hG S e he R n hn ↦
-            unitRealForm hG (torusUnitData hG S e he R r n hn q.1.toConfig)
-              (torusStepSets S e he R n hn).starBonds q.2)
-          ({U | SupportField.restrict Finset.univ U ∈
-            regularFields (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG α} ×ˢ univ) := by
-  sorry
 
 namespace ZeroCouplingSetting
 
@@ -185,7 +158,7 @@ thresholds `t_j ≤ ε`, on every torus of the chain which admits the step `n + 
 * the minimisers are Borel (`measurable_torusBackground`, under `thm:minimiser`);
 * the reference field is a setting of the coordinates and the average real
   (`exists_isCoordinateSetting_torusReference`, `exists_isRealUnitAverage_and_centralFactor_le`);
-* `Γ` is Borel (`exists_continuousOn_unitRealForm_torusUnitData`);
+* `Γ` is Borel (`exists_continuousOn_unitRealForm_torus`);
 * the background `U_{j+1}(M^{j+1} U) = U` and the moved minimisers, regular configurations of the
   levels `j + 1` and `j` (`eventually_mapsTo_chainRegularLevel`), have their averages in the
   chain (`exists_mem_torusAveragesIn_chainRegularData`). -/
@@ -197,7 +170,7 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
           P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (P.chainScales n m).k le_rfl g t
           (P.chainRegularData n m α) := by
   set hG := G.lieInput_of_compactSpace
-  obtain ⟨Mc, hΓ⟩ := exists_continuousOn_unitRealForm_torusUnitData hG L
+  obtain ⟨Mc, hΓ⟩ := exists_continuousOn_unitRealForm_torus hG L
   filter_upwards [eventually_le_pow_e G L Mc, eventually_mapsTo_chainRegularLevel]
     with P hMc ⟨α₁, hα₁, hmaps⟩
   obtain ⟨a, ha, hΓ⟩ := hΓ P.isLogRadius
