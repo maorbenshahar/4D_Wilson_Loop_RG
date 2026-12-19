@@ -314,13 +314,14 @@ structure IsLayerPairRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ)
   /-- `𝐉` has its values in `𝔤^c` at every bond of `X`, also at the bonds which are not
   interior. -/
   J_mem : ∀ b, q.J b ∈ G.lieC
-  /-- (i) The plaquettes of the real part on the layers. -/
-  plaq_le : ∀ m ≤ j, ∀ p ∈ plaquettesIn X, p.1 ∈ layerOf Ω j X m →
-    (plaqDev (U.extend 1) p : ℝ) ≤ bd.plaq m * (C.spacing 0 / C.spacing m) ^ 2
-  /-- (i) The plaquettes of the pair on the layers, the positively oriented ones (the Core's
-  convention, as in `IsPairSpaceRep.plaq_pair_le`). -/
-  plaq_pair_le : ∀ m ≤ j, ∀ p ∈ plaquettesIn X, p.1 ∈ layerOf Ω j X m →
-    hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤
+  /-- (i) The plaquettes `p_{μν}(x)`, `μ ≠ ν`, of the real part on the layers, of both
+  orientations (the Core's plaquettes `S_p`). -/
+  plaq_le : ∀ m ≤ j, ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X → x ∈ layerOf Ω j X m →
+    (plaqDev (U.extend 1) (x, μ, ν) : ℝ) ≤ bd.plaq m * (C.spacing 0 / C.spacing m) ^ 2
+  /-- (i) The plaquettes `p_{μν}(x)`, `μ ≠ ν`, of the pair on the layers, of both orientations
+  (the Core's plaquettes `S_p`, as in `IsPairSpaceConfigRep.plaq_pair_le`). -/
+  plaq_pair_le : ∀ m ≤ j, ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X → x ∈ layerOf Ω j X m →
+    hs (((plaq q.toConfig μ ν x : GLN) : Mat) - 1) ≤
       bd.plaq m * (C.spacing 0 / C.spacing m) ^ 2
   /-- (i) The five numbers of the forms on the layers. -/
   size : ∀ m ≤ j,
@@ -372,10 +373,12 @@ theorem IsLayerPairRep.mono (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) (hB
   eq := h.eq
   forms := h.forms
   J_mem := h.J_mem
-  plaq_le m hm p hp hx :=
-    (h.plaq_le m hm p hp hx).trans <| mul_le_mul_of_nonneg_right (hb m hm).1 (sq_nonneg _)
-  plaq_pair_le m hm p hp hx :=
-    (h.plaq_pair_le m hm p hp hx).trans <| mul_le_mul_of_nonneg_right (hb m hm).1 (sq_nonneg _)
+  plaq_le m hm x μ ν hμν hp hx :=
+    (h.plaq_le m hm x μ ν hμν hp hx).trans <|
+      mul_le_mul_of_nonneg_right (hb m hm).1 (sq_nonneg _)
+  plaq_pair_le m hm x μ ν hμν hp hx :=
+    (h.plaq_pair_le m hm x μ ν hμν hp hx).trans <|
+      mul_le_mul_of_nonneg_right (hb m hm).1 (sq_nonneg _)
   size m hm := (h.size m hm).mono_const (hb m hm).2.1
   box_class m hm B hB := (h.box_class m hm B hB).mono_const <|
     mul_le_mul_of_nonneg_left (hb m hm.le).2.2.1 (boxFactor_nonneg C B m hBr)
@@ -409,8 +412,8 @@ theorem IsLayerPairRep.restrict (h : IsLayerPairRep C G βd Br Ω j bd q U A' F)
     { eq := fun b ↦ ?_
       forms := (h.forms.restrict hY).congr hU'
       J_mem := fun b ↦ h.J_mem _
-      plaq_le := fun m hm p hp hx ↦ ?_
-      plaq_pair_le := fun m hm p hp hx ↦ ?_
+      plaq_le := fun m hm x μ ν hμν hp hx ↦ ?_
+      plaq_pair_le := fun m hm x μ ν hμν hp hx ↦ ?_
       size := fun m hm ↦ ((h.size m hm).mono hY (hL m)).congr hU' (hm.trans hj)
       box_class := fun m hm B hB ↦ ((h.box_class m hm B hB).mono (hsub B)).congr_of_subset hU'
         fun _ hz ↦ hz.2
@@ -421,10 +424,10 @@ theorem IsLayerPairRep.restrict (h : IsLayerPairRep C G βd Br Ω j bd q U A' F)
       grad_le := fun m hm x hx μ ν hp ↦ ?_ }
   · rw [PairOn.restrict_U, h.eq]
     simp only [SupportField.restrict, SupportField.extend_of_mem 1 U (bondsIn_mono hY b.2)]
-  · rw [SupportField.plaqDev_extend_congr 1 (U.extend 1) _ hp, SupportField.extend_restrict]
-    exact h.plaq_le m hm p (plaquettesIn_mono hY hp) (hL m hx)
-  · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) (mem_plaquettesIn.1 hp).2]
-    exact h.plaq_pair_le m hm p (plaquettesIn_mono hY hp) (hL m hx)
+  · rw [coe_plaqDev, plaq_congr_of_bondsIn hU hp]
+    exact h.plaq_le m hm x μ ν hμν (hp.trans hY) (hL m hx)
+  · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) hp]
+    exact h.plaq_pair_le m hm x μ ν hμν (hp.trans hY) (hL m hx)
   · obtain ⟨hx', hxμ, -, -⟩ := plaqCorners_subset_iff.1 hp
     rw [Dfw_congr _ hU _ _ hx' hxμ]
     exact h.grad_le m hm x (hL m hx) μ ν (hp.trans hY)
@@ -452,18 +455,20 @@ theorem IsLayerPairRep.isPairSpaceRep_of_subset
     IsPairSpaceRep C G βd Br j (α₀ j) (α₁ j) (α₀ j) q U A' := by
   have hXΩ : X ∩ Ω j = X := inter_eq_left.2 hX
   have hL : ∀ x ∈ X, x ∈ layerOf Ω j X j := fun x hx ↦ by rwa [layerOf_self, hXΩ]
-  have hpX : ∀ p ∈ plaquettesIn X, p.1 ∈ layerOf Ω j X j := fun p hp ↦
-    hL _ ((mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self _ _ _))
+  have hpX : ∀ x μ ν, plaqCorners x μ ν ⊆ X → x ∈ layerOf Ω j X j := fun x μ ν hp ↦
+    hL _ (hp (mem_plaqCorners_self _ _ _))
   refine
     { eq := h.eq
-      plaq_le := fun p hp ↦ by simpa using h.plaq_le j le_rfl p hp (hpX p hp)
+      plaq_le := fun x μ ν hμν hp ↦ by
+        simpa using h.plaq_le j le_rfl x μ ν hμν hp (hpX x μ ν hp)
       box := hbox
       form_mem := h.form_mem
       form_le := fun b hb ↦ by
         simpa using h.form_le j le_rfl b hb (hL _ (mem_bondsIn.1 hb).1)
       grad_le := fun x μ ν hp ↦ by
         simpa using h.grad_le j le_rfl x (hL _ (hp (mem_plaqCorners_self _ _ _))) μ ν hp
-      plaq_pair_le := fun p hp ↦ by simpa using h.plaq_pair_le j le_rfl p hp (hpX p hp)
+      plaq_pair_le := fun x μ ν hμν hp ↦ by
+        simpa using h.plaq_pair_le j le_rfl x μ ν hμν hp (hpX x μ ν hp)
       J_mem := h.J_mem
       size := ⟨F, h.forms, by simpa [hXΩ] using h.size j le_rfl⟩ }
 
@@ -482,8 +487,9 @@ theorem isLayerPairRep_trivial (hBr : 0 ≤ Br) (hb : bd.NonnegUpTo j) :
     { eq := fun b ↦ ?_
       forms := by rw [hJ]; exact SecondEntryForms.isFormOf_zero G _ _ X
       J_mem := fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
-      plaq_le := fun m hm p _ _ ↦ by rw [coe_plaqDev, hc, hp]; exact hr m hm
-      plaq_pair_le := fun m hm p _ _ ↦ by rw [PairOn.toConfig_trivial, hp]; exact hr m hm
+      plaq_le := fun m hm x μ ν _ _ _ ↦ by rw [coe_plaqDev, hc, hp (x, μ, ν)]; exact hr m hm
+      plaq_pair_le := fun m hm x μ ν _ _ _ ↦ by
+        rw [PairOn.toConfig_trivial, hp (x, μ, ν)]; exact hr m hm
       size := fun m hm ↦ SecondEntryForms.IsOfSizeOn.zero _ _ _ _ _ (hb m hm).2.1
       box_class := fun m hm B _ ↦ by
         rw [hc]; exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B m hBr) (hb m hm.le).2.2.1)

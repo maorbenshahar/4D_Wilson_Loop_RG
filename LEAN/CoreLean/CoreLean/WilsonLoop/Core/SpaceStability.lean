@@ -16,8 +16,7 @@ This file states it for our pairs (`IsPairSpaceRep`), split along the two entrie
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.spaceStabilityC13 N`: `c₁₃ = min{c₆, (1024√N)⁻¹}`, `c₆ = (48√N)⁻¹` (the
-  Core has `(512√N)⁻¹`, see the docstring).
+* `CoreLean.WilsonLoop.spaceStabilityC13 N`: `c₁₃ = min{c₆, (512√N)⁻¹}`, `c₆ = (48√N)⁻¹`.
 * `CoreLean.WilsonLoop.spaceStabilityC22 N`: `C₂₂ = 13 + 3C₈`, `C₈ = 1024N`
   (`lem:current-expansion`).
 
@@ -32,14 +31,10 @@ This file states it for our pairs (`IsPairSpaceRep`), split along the two entrie
 ## Implementation notes
 
 * **Upstream's proof.**  Upstream has proved `prop:space-stability`(i) on its own pairs
-  (`RetainedSmallField.space_stability_i`, on a set of the torus of a `SeqDom`).  Its condition
-  (iii) bounds the plaquettes of `𝐔` of both orientations
-  (`RetainedSmallField.PairConditions.plaq_bound`), as the Core does (its plaquettes `S_p` carry
-  both orientations, `def:lattices`); ours bound the positively oriented ones only
-  (`IsPairSpaceConfigRep.plaq_pair_le`), unlike the Core, and for a complex `𝐔` the other
-  orientation, `|𝐔(∂p)⁻¹ - 1| ≤ ‖𝐔(∂p)⁻¹‖ |𝐔(∂p) - 1|`, is bounded with `2α₀` only.  Our
-  representatives are upstream's pairs with the constant `2α₀`
-  (`IsPairSpaceRep.pairConditions`, `Core/SpaceStabilityBridge.lean`), not with `α₀`.
+  (`RetainedSmallField.space_stability_i`, on a set of the torus of a `SeqDom`).  Its conditions
+  and ours bound the plaquettes of both orientations, as the Core's `S_p` (`def:lattices`), and
+  our representatives are upstream's pairs with the same constants
+  (`IsPairSpaceRep.pairConditions`, `Core/SpaceStabilityBridge.lean`).
 * **The first entry** is proved in `Core/MovedPairConfig.lean` from upstream's estimates at one
   bond or one plaquette (`lem:product`, `eq:difference-of-differences`, `cor:moved-plaquette`),
   with the sharper constant `10 ≤ C₂₂` of the plaquettes (`IsPairSpaceConfigRep.move`).
@@ -49,9 +44,8 @@ This file states it for our pairs (`IsPairSpaceRep`), split along the two entrie
   read back from upstream's conclusion).  Their bounds: `a_j²‖D_𝐔𝐀‖ ≤ 4ρ` bond by bond
   (`IsPairSpaceConfigRep.sq_mul_norm_Dfw_toConfig_le`), and upstream's `Kprime_holder` (the
   Hölder bound of `D_𝐔𝐀`, `3ρ`) and `pprime_sup` (`p'`, `γ₀ + (1 + 3·512N)ρ`) on the bridged
-  pair with the constant `2α₀`, read back on our lattice.  Upstream's estimates read `α₀` through
-  their smallness `√N α₀ ≤ 1/512` only; for `2α₀` it holds since `c₁₃` is taken with
-  `(1024√N)⁻¹` in place of the Core's `(512√N)⁻¹`.
+  pair, read back on our lattice, under their smallness `√N α₀ ≤ 1/512`, which `α₀ ≤ c₁₃`
+  gives.
 * **The group.**  The second entry asks `G ⊂ G^c` (the values of `𝐔` in `G^c`, upstream's
   `pprime_sup`), which holds for the compact connected `G` of the Core's standing assumptions
   (`GaugeGroup.carrier_le_complexified`).
@@ -79,13 +73,9 @@ namespace WilsonLoop
 /-! ### The numbers -/
 
 variable (N) in
-/-- **The number `c₁₃`** of Core `prop:space-stability`, here `min{c₆, (1024√N)⁻¹}` with
-`c₆ = (48√N)⁻¹` of `lem:current-expansion`.  The Core takes `(512√N)⁻¹`; the factor `2` more lets
-the plaquettes of the complex configuration of a pair of the other orientation, which our
-`IsPairSpaceConfigRep` bounds with `2α₀` only (unlike the Core, whose plaquettes `S_p` carry both
-orientations; `IsPairSpaceRep.pairConditions`), satisfy the smallness `√N (2α₀) ≤ 1/512` of
-upstream's estimates of the second entry. -/
-def spaceStabilityC13 : ℝ := min (1 / (48 * Real.sqrt N)) (1 / (1024 * Real.sqrt N))
+/-- **The number `c₁₃ = min{c₆, (512√N)⁻¹}`** of Core `prop:space-stability`, with
+`c₆ = (48√N)⁻¹` of `lem:current-expansion`. -/
+def spaceStabilityC13 : ℝ := min (1 / (48 * Real.sqrt N)) (1 / (512 * Real.sqrt N))
 
 variable (N) in
 /-- **`C₂₂ = 13 + 3C₈`** (Core `prop:space-stability`), with `C₈ = 1024N` of
@@ -100,17 +90,16 @@ theorem spaceStabilityC22_pos : 0 < spaceStabilityC22 N := by
   unfold spaceStabilityC22
   positivity
 
-/-- `√N c₁₃ ≤ 1/1024`: the smallness of upstream's estimates of `prop:space-stability`, with
-room for the factor `2` of the plaquettes of the other orientation. -/
+/-- `√N c₁₃ ≤ 1/512`: the smallness of upstream's estimates of `prop:space-stability`. -/
 theorem sqrt_mul_spaceStabilityC13_le [NeZero N] :
-    Real.sqrt N * spaceStabilityC13 N ≤ 1 / 1024 := by
+    Real.sqrt N * spaceStabilityC13 N ≤ 1 / 512 := by
   have : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast (NeZero.pos N))
-  calc Real.sqrt N * spaceStabilityC13 N ≤ Real.sqrt N * (1 / (1024 * Real.sqrt N)) :=
+  calc Real.sqrt N * spaceStabilityC13 N ≤ Real.sqrt N * (1 / (512 * Real.sqrt N)) :=
         mul_le_mul_of_nonneg_left (min_le_right _ _) this.le
-    _ = 1 / 1024 := by field_simp
+    _ = 1 / 512 := by field_simp
 
-/-- `c₁₃ ≤ 1/1024`, since `√N ≥ 1`. -/
-theorem spaceStabilityC13_le [NeZero N] : spaceStabilityC13 N ≤ 1 / 1024 := by
+/-- `c₁₃ ≤ 1/512`, since `√N ≥ 1`. -/
+theorem spaceStabilityC13_le [NeZero N] : spaceStabilityC13 N ≤ 1 / 512 := by
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le (n := N)
   have h1 : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 hN
   have := mul_le_mul_of_nonneg_right h1 (spaceStabilityC13_pos (N := N)).le
@@ -149,8 +138,8 @@ theorem IsPairSpaceConfigRep.exists_move (hq : IsPairSpaceConfigRep C G P.Br j �
   have hα₁' : 512 * α₁ ≤ 1 := by linarith [spaceStabilityC13_le (N := N)]
   have hsm : Real.sqrt N * α₀ ≤ 1 / 512 :=
     (mul_le_mul_of_nonneg_left (by linarith) (Real.sqrt_nonneg _)).trans
-      (sqrt_mul_spaceStabilityC13_le.trans (by norm_num))
-  have hρ : ρ ≤ 1 / 512 := hρc.trans (spaceStabilityC13_le.trans (by norm_num))
+      sqrt_mul_spaceStabilityC13_le
+  have hρ : ρ ≤ 1 / 512 := hρc.trans spaceStabilityC13_le
   refine ⟨_, (hq.move P.Br_nonneg hα₀ hsm hα₁' hρ₀ hρ P.setting.hG hA
     hs.isFieldOfSize).mono P.Br_nonneg ?_ le_rfl⟩
   nlinarith [ten_le_spaceStabilityC22 (N := N)]
@@ -183,12 +172,11 @@ theorem IsPairSpaceRep.hasDivergenceSize_move [CompactSpace G.carrier] [Connecte
   have hγ₀ : 0 ≤ γ₀ := by
     obtain ⟨x, hx⟩ := hX
     exact (by positivity : (0 : ℝ) ≤ C.spacing j ^ 2 * ‖F.ψ x‖).trans (hFs.ψ_le x hx hx)
-  -- the smallness of upstream's estimates, with `2α₀` for the plaquettes
+  -- the smallness of upstream's estimates
   have hsq := sqrt_mul_spaceStabilityC13_le (N := N)
   have hα₁' : 512 * α₁ ≤ 1 := by linarith [spaceStabilityC13_le (N := N)]
-  have hsmα : Real.sqrt N * α₀ ≤ 1 / 1024 :=
+  have hsm : Real.sqrt N * α₀ ≤ 1 / 512 :=
     (mul_le_mul_of_nonneg_left (by linarith) (Real.sqrt_nonneg _)).trans hsq
-  have hsm₂ : Real.sqrt N * (2 * α₀) ≤ 1 / 512 := by linarith
   have hρs : 512 * Real.sqrt N * ρ ≤ 1 := by
     nlinarith [mul_le_mul_of_nonneg_left hρc (Real.sqrt_nonneg (N : ℝ))]
   -- upstream's setting: the torus sequence of `C` and the closed union of the cells of `X`
@@ -203,7 +191,7 @@ theorem IsPairSpaceRep.hasDivergenceSize_move [CompactSpace G.carrier] [Connecte
     SupportField.supportedConfigValue_toSupportedOfEq hXD U
   have hpc : pairConfig D.toSeqDom (pairOnEquiv hXD q) = q.toConfig.cast h := by
     rw [pairConfig_eq_cast hXD, Equiv.symm_apply_apply]
-  have hc := hq.pairConditions D (Q := P.setting.pair) hα₀ hα₁ hγ₀ (by linarith)
+  have hc := hq.pairConditions D (Q := P.setting.pair) hα₁ hγ₀
   have hj2 := pow_pos hj₀ 2
   have hj3 := pow_pos hj₀ 3
   -- the five numbers of the shift, and the form `p`, in upstream's form
@@ -214,10 +202,10 @@ theorem IsPairSpaceRep.hasDivergenceSize_move [CompactSpace G.carrier] [Connecte
   -- upstream's estimates (`Kprime_sup`, `Kprime_holder`, `pprime_sup`)
   have hKs := Kprime_sup _ P.setting.hG hc (Form1.cast h A) hA₁ hA₂ hα₁'
   have hKh := Kprime_holder _ P.setting.hG hj hc (Form1.cast h A) hA₁ hA₂ hA₃
-    (by positivity) hsm₂ hα₁'
+    (by positivity) hsm hα₁'
   have hpp := pprime_sup _ P.setting.hG hComplex hc (F.cast h).p
     (hFs.upstream_supInteriorOn_le D hγ₀) (Form1.cast h A) hAl (Form0.castₗ h ψ) hA₁ hA₂ hψ₁ hKs
-    (by positivity) hsm₂ hα₁' hρs
+    (by positivity) hsm hα₁' hρs
   rw [hpc, hUc, D.sp_toSeqDom] at hKh
   rw [hpc, hUc, D.sp_toSeqDom] at hpp
   -- back on our lattice

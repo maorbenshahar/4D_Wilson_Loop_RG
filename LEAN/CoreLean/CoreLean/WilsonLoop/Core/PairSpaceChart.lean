@@ -180,24 +180,27 @@ theorem IsPairSpaceConfigRep.eventually_mem_repForms [NeZero N] {C : CubeSystem}
         ((h.grad_le x μ ν hp).trans_lt h₁)).mono fun _ hA _ ↦ hA
     · exact Eventually.of_forall fun _ h ↦ (hp h).elim
   -- (iii): the plaquettes of the pair
-  have hplaq : ∀ᶠ A in 𝓝 A₀, ∀ p ∈ plaquettesIn X,
-      hs (((plaq (PairOn.ofRep (C.spacing 0) U A q.J).toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) -
-        1) < α₀' * (C.spacing 0 / C.spacing j) ^ 2 := by
-    refine (eventually_all_finset _).2 fun p hp ↦ ?_
-    have hentry : ∀ μ x, AnalyticAt ℂ
-        (fun A : Form1 N C.size ↦ ((PairOn.ofRep (C.spacing 0) U A q.J).toConfig μ x : Mat)) A₀ :=
-      fun μ x ↦ PairOn.analyticAt_toConfig_ofRep _ U q.J μ x A₀
-    have hcont : ContinuousAt (fun A : Form1 N C.size ↦ hs (((plaq (PairOn.ofRep (C.spacing 0) U
-        A q.J).toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1)) A₀ :=
-      continuous_hs.continuousAt.comp
-        ((RetainedSmallField.plaq_family_analyticAt _ hentry p.2.1 p.2.2 p.1).continuousAt.sub
-          (continuousAt_const (y := (1 : Mat))))
-    refine hcont.eventually_lt continuousAt_const ?_
-    rw [← h.eq_ofRep]
-    exact (h.plaq_pair_le p hp).trans_lt (mul_lt_mul_of_pos_right h₀ hc)
+  have hplaq : ∀ᶠ A in 𝓝 A₀, ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X →
+      hs (((plaq (PairOn.ofRep (C.spacing 0) U A q.J).toConfig μ ν x : GLN) : Mat) - 1) <
+        α₀' * (C.spacing 0 / C.spacing j) ^ 2 := by
+    refine eventually_all.2 fun x ↦ eventually_all.2 fun μ ↦ eventually_all.2 fun ν ↦ ?_
+    by_cases hp : μ ≠ ν ∧ plaqCorners x μ ν ⊆ X
+    · have hentry : ∀ μ x, AnalyticAt ℂ
+          (fun A : Form1 N C.size ↦ ((PairOn.ofRep (C.spacing 0) U A q.J).toConfig μ x : Mat))
+            A₀ :=
+        fun μ x ↦ PairOn.analyticAt_toConfig_ofRep _ U q.J μ x A₀
+      have hcont : ContinuousAt (fun A : Form1 N C.size ↦ hs (((plaq (PairOn.ofRep (C.spacing 0)
+          U A q.J).toConfig μ ν x : GLN) : Mat) - 1)) A₀ :=
+        continuous_hs.continuousAt.comp
+          ((RetainedSmallField.plaq_family_analyticAt _ hentry μ ν x).continuousAt.sub
+            (continuousAt_const (y := (1 : Mat))))
+      refine (hcont.eventually_lt continuousAt_const ?_).mono fun _ hA _ _ ↦ hA
+      rw [← h.eq_ofRep]
+      exact (h.plaq_pair_le x μ ν hp.1 hp.2).trans_lt (mul_lt_mul_of_pos_right h₀ hc)
+    · exact Eventually.of_forall fun _ h₁ h₂ ↦ (hp ⟨h₁, h₂⟩).elim
   filter_upwards [hform, hgrad, hplaq] with A hA hgA hpA hAg
   exact ⟨_, ⟨fun _ ↦ rfl, hm.plaq_le, hm.box, hAg, fun b hb ↦ (hA b hb).le,
-    fun x μ ν hp ↦ (hgA x μ ν hp).le, fun p hp ↦ (hpA p hp).le⟩⟩
+    fun x μ ν hp ↦ (hgA x μ ν hp).le, fun x μ ν hμν hp ↦ (hpA x μ ν hμν hp).le⟩⟩
 
 /-! ### The chart -/
 

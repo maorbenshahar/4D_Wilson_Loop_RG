@@ -33,7 +33,7 @@ covariance of each ingredient of the conditions (i)–(iii), and of the conditio
   five numbers of `eq:local-divergence-size` are covariant (`def:local-divergence-form`).
 * `CoreLean.WilsonLoop.HasGaugeOn.gauge`: the gauges of the boxes (`eq:pair-space-real`) of a gauge
   transform are `v u⁻¹`, with the same form `A`.
-* `CoreLean.WilsonLoop.PairOn.gauge_U_eq_expU_mul`, `plaqDev_extend_gauge_of_mem`,
+* `CoreLean.WilsonLoop.PairOn.gauge_U_eq_expU_mul`, `plaqDev_extend_gauge_of_subset`,
   `hs_plaq_toConfig_gauge_sub_one`, `norm_AdF1_apply`, `norm_Dfw_AdF1_gauge_of_subset`,
   `HasGaugeOn.extend_gauge`: the ingredients of the conditions on a representative of a transformed
   pair, shared by the conditions of one scale and those of several (`Core/ExplicitConditions.lean`).
@@ -289,16 +289,18 @@ theorem PairOn.gauge_U_eq_expU_mul {a : ℂ} {b : bondsIn X}
 
 /-- **The plaquettes of the real part of a transform** on the plaquettes of `X` (Core
 `lem:norms`(ii)): the continuation of `U^u` by `1` has the deviations of that of `U`. -/
-theorem plaqDev_extend_gauge_of_mem {p : Site n × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
+theorem plaqDev_extend_gauge_of_subset {p : Site n × Fin 4 × Fin 4}
+    (hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ X) :
     plaqDev ((U.gauge u).extend 1) p = plaqDev (U.extend 1) p := by
-  rw [SupportField.plaqDev_extend_congr 1 (GField.gauge 1 u) _ hp, SupportField.extend_gauge,
-    plaqDev_gauge]
+  rw [plaqDev_congr ((SupportField.eqOnBondsIn_extend 1 (GField.gauge 1 u) _).mono hp),
+    SupportField.extend_gauge, plaqDev_gauge]
 
 /-- **The plaquettes of a transformed pair** on the plaquettes of `X` (Core `lem:norms`(ii)). -/
-theorem hs_plaq_toConfig_gauge_sub_one {p : Site n × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
+theorem hs_plaq_toConfig_gauge_sub_one {p : Site n × Fin 4 × Fin 4}
+    (hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ X) :
     hs (((plaq (q.gauge fun x ↦ (u x : GLN)).toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) =
       hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) := by
-  rw [plaq_congr_of_bondsIn (PairOn.eqOnBondsIn_toConfig_gauge q _) (mem_plaquettesIn.1 hp).2,
+  rw [plaq_congr_of_bondsIn (PairOn.eqOnBondsIn_toConfig_gauge q _) hp,
     hs_plaq_gauge_sub_one (u p.1).2]
 
 omit [NeZero n] in
@@ -357,12 +359,14 @@ theorem IsPairSpaceConfigRep.gauge (h : IsPairSpaceConfigRep C G Br j α₀ α�
     IsPairSpaceConfigRep C G Br j α₀ α₁ (q.gauge fun x ↦ (u x : GLN)) (U.gauge u)
       (AdF1 (fun x ↦ (u x : GLN)) A') where
   eq b := PairOn.gauge_U_eq_expU_mul u (h.eq b)
-  plaq_le p hp := by rw [plaqDev_extend_gauge_of_mem u hp]; exact h.plaq_le p hp
+  plaq_le x μ ν hμν hp := by
+    rw [plaqDev_extend_gauge_of_subset (p := (x, μ, ν)) u hp]; exact h.plaq_le x μ ν hμν hp
   box B hB hs hX := (h.box B hB hs hX).extend_gauge u hX
   form_mem b hb := GaugeGroup.Ad_mem_lieC_of_mem (u _).2 (h.form_mem b hb)
   form_le b hb := by rw [norm_AdF1_apply]; exact h.form_le b hb
   grad_le x μ ν hp := by rw [norm_Dfw_AdF1_gauge_of_subset u _ hp]; exact h.grad_le x μ ν hp
-  plaq_pair_le p hp := by rw [hs_plaq_toConfig_gauge_sub_one u hp]; exact h.plaq_pair_le p hp
+  plaq_pair_le x μ ν hμν hp := by
+    rw [hs_plaq_toConfig_gauge_sub_one (p := (x, μ, ν)) u hp]; exact h.plaq_pair_le x μ ν hμν hp
 
 /-- **The conditions (i)–(iii) are gauge covariant** (Core, the remark after `def:pair-space`): if
 `(U, A')` is a representative of `q` satisfying (i)–(iii), then `(U^u, Ad_u A')` is one of `q^u`,

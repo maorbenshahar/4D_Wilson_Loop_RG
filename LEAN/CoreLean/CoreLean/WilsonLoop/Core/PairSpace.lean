@@ -59,10 +59,10 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 * **The gauge `A` of (i) takes its values in `𝔤`**: `U^v = e^{i a₀ A}` with `U^v` in `G`; the Core
   does not say it in `def:pair-space` and says it in `def:regular-pairs`(ii), of which (i) is the
   local form.
-* **The plaquettes of `X`** are the positive plaquettes with their four corners in `X`
-  (`plaquettesIn`), unlike the Core, whose plaquettes `S_p` carry both orientations
-  (`def:lattices`): for the real part `U` the two agree (`plaqDev_swap`), for the
-  configuration `𝐔` of the pair the condition here is weaker; `|·|` is the Hilbert–Schmidt norm
+* **The plaquettes of `X`** are the plaquettes `p_{μν}(x)`, `μ ≠ ν`, of both orientations with
+  their four corners in `X`, as the Core's `S_p` (`def:lattices`); for the real part `U` the two
+  orientations give the same bound (`plaqDev_swap`), for the configuration `𝐔` of a pair they
+  differ by `‖𝐔(∂p)⁻¹‖`; `|·|` is the Hilbert–Schmidt norm
   `CoreLean.hs` (Core, `def:group`), as in `plaqDev`.  The norms `‖·‖` of forms are operator
   norms.
 * **The real part** is a field `U : SupportField G X` on the bonds of `X`; the differences and
@@ -299,9 +299,10 @@ structure IsPairSpaceConfigRep (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ) (j
     (A' : Form1 N C.size) : Prop where
   /-- `𝐔 = e^{i a₀ A'} U` on the bonds of `X`. -/
   eq : ∀ b, q.U b = expU ((I * C.spacing 0) • A' b.1.1 b.1.2) * (U b : GLN)
-  /-- (i) The plaquettes of the real part. -/
-  plaq_le : ∀ p ∈ plaquettesIn X,
-    (plaqDev (U.extend 1) p : ℝ) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
+  /-- (i) The plaquettes `p_{μν}(x)`, `μ ≠ ν`, of the real part, of both orientations (the
+  Core's plaquettes `S_p`). -/
+  plaq_le : ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X →
+    (plaqDev (U.extend 1) (x, μ, ν) : ℝ) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
   /-- (i) The gauges on the boxes of the covering space in `X` (`eq:pair-space-real`). -/
   box : ∀ B : CoverBox, B.IsUnionOfCubes (C.L ^ (C.eM + j)) → B.side ≤ 20 * C.L * C.M * C.L ^ j →
     (∀ z ∈ B.sites, ofs 0 z ∈ X) →
@@ -314,12 +315,11 @@ structure IsPairSpaceConfigRep (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ) (j
   /-- (ii) `a_j² ‖∇_U A'‖_∞ ≤ α₁` on `X`. -/
   grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ X →
     C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) (U.extend 1).toConfig μ (A' ν) x‖ ≤ α₁
-  /-- (iii) The plaquettes of the pair: the positively oriented plaquettes `p_{μν}(x)`, `μ < ν`,
-  of `X` (`plaquettesIn`) only, unlike the Core, whose plaquettes `S_p` carry both orientations
-  (`def:lattices`); the plaquette of the opposite orientation of a complex configuration is the
-  inverse, and `|V⁻¹ − 1| ≤ ‖V⁻¹‖ |V − 1|`, so this condition is weaker than the Core's. -/
-  plaq_pair_le : ∀ p ∈ plaquettesIn X,
-    hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
+  /-- (iii) The plaquettes `p_{μν}(x)`, `μ ≠ ν`, of the pair, of both orientations (the Core's
+  plaquettes `S_p`, `def:lattices`); for a complex configuration the plaquette of the opposite
+  orientation is the inverse, whose distance from `1` differs by `‖𝐔(∂p)⁻¹‖`. -/
+  plaq_pair_le : ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X →
+    hs (((plaq q.toConfig μ ν x : GLN) : Mat) - 1) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
 
 /-- **The conditions (i)–(iii) of `def:pair-space`** for a pair `q = (𝐔, 𝐉)` on the bonds of `X`,
 at the scale `j`, with the constants `α₀`, `α₁`, `γ₀`, the number `B_r` and the Hölder exponent
@@ -427,6 +427,21 @@ theorem mem_pairSpace :
         P.setting.Derived j X α₀ (U.extend 1).toConfig q.toConfig :=
   Iff.rfl
 
+/-- The plaquette bound (i) of the real part at a positive plaquette of `X`. -/
+theorem IsPairSpaceConfigRep.plaq_le_of_mem (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
+    (plaqDev (U.extend 1) p : ℝ) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2 :=
+  let ⟨hlt, hsub⟩ := mem_plaquettesIn.1 hp
+  h.plaq_le p.1 p.2.1 p.2.2 hlt.ne hsub
+
+/-- The plaquette bound (iii) of the pair at a positive plaquette of `X`. -/
+theorem IsPairSpaceConfigRep.plaq_pair_le_of_mem (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
+    hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤
+      α₀ * (C.spacing 0 / C.spacing j) ^ 2 :=
+  let ⟨hlt, hsub⟩ := mem_plaquettesIn.1 hp
+  h.plaq_pair_le p.1 p.2.1 p.2.2 hlt.ne hsub
+
 /-- The factor `(s_□/a_m) B_r` of the bounds of the gauges on a box is nonnegative for
 `B_r ≥ 0`. -/
 theorem boxFactor_nonneg (C : CubeSystem) (B : CoverBox) (m : ℕ) {Br : ℝ} (hBr : 0 ≤ Br) :
@@ -438,13 +453,15 @@ theorem boxFactor_nonneg (C : CubeSystem) (B : CoverBox) (m : ℕ) {Br : ℝ} (h
 theorem IsPairSpaceConfigRep.mono (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hBr : 0 ≤ Br)
     (h₀ : α₀ ≤ α₀') (h₁ : α₁ ≤ α₁') : IsPairSpaceConfigRep C G Br j α₀' α₁' q U A' where
   eq := h.eq
-  plaq_le p hp := (h.plaq_le p hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
+  plaq_le x μ ν hμν hp :=
+    (h.plaq_le x μ ν hμν hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
   box B hB hs hX :=
     (h.box B hB hs hX).mono_const <| mul_le_mul_of_nonneg_left h₀ (boxFactor_nonneg C B j hBr)
   form_mem := h.form_mem
   form_le b hb := (h.form_le b hb).trans h₁
   grad_le x μ ν hp := (h.grad_le x μ ν hp).trans h₁
-  plaq_pair_le p hp := (h.plaq_pair_le p hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
+  plaq_pair_le x μ ν hμν hp :=
+    (h.plaq_pair_le x μ ν hμν hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
 
 /-- The conditions (i)–(iii) weaken as the constants grow, for `B_r ≥ 0`. -/
 theorem IsPairSpaceRep.mono (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A') (hBr : 0 ≤ Br)
@@ -474,22 +491,22 @@ theorem IsPairSpaceConfigRep.restrict (h : IsPairSpaceConfigRep C G Br j α₀ �
       (U.extend 1).toConfig := fun _ hb ↦ SupportField.toConfig_extend_restrict_of_mem U hb
   refine
     { eq := fun b ↦ ?_
-      plaq_le := fun p hp ↦ ?_
+      plaq_le := fun x μ ν hμν hp ↦ ?_
       box := fun B hB hs hX ↦ ((h.box B hB hs fun z hz ↦ hY (hX z hz)).congr_of_subset
         hU.symm hX)
       form_mem := fun b hb ↦ h.form_mem b (bondsIn_mono hY hb)
       form_le := fun b hb ↦ h.form_le b (bondsIn_mono hY hb)
       grad_le := fun x μ ν hp ↦ ?_
-      plaq_pair_le := fun p hp ↦ ?_ }
+      plaq_pair_le := fun x μ ν hμν hp ↦ ?_ }
   · rw [PairOn.restrict_U, h.eq]
     simp only [SupportField.restrict, SupportField.extend_of_mem 1 U (bondsIn_mono hY b.2)]
-  · rw [SupportField.plaqDev_extend_congr 1 (U.extend 1) _ hp, SupportField.extend_restrict]
-    exact h.plaq_le p (plaquettesIn_mono hY hp)
+  · rw [coe_plaqDev, plaq_congr_of_bondsIn hU hp]
+    exact h.plaq_le x μ ν hμν (hp.trans hY)
   · obtain ⟨hx, hxμ, -, -⟩ := plaqCorners_subset_iff.1 hp
     rw [Dfw_congr _ hU _ _ hx hxμ]
     exact h.grad_le x μ ν (hp.trans hY)
-  · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) (mem_plaquettesIn.1 hp).2]
-    exact h.plaq_pair_le p (plaquettesIn_mono hY hp)
+  · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) hp]
+    exact h.plaq_pair_le x μ ν hμν (hp.trans hY)
 
 /-- **Restriction at the same scale** (Core, `lem:restriction` for `j' = j`): the restriction to
 `Y ⊆ X` of a representative is a representative on `Y`, with the restricted real part, the same
@@ -528,15 +545,15 @@ theorem isPairSpaceConfigRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁
   have hr : 0 ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2 := mul_nonneg h₀ (sq_nonneg _)
   refine
     { eq := fun b ↦ ?_
-      plaq_le := fun p _ ↦ ?_
+      plaq_le := fun x μ ν _ _ ↦ ?_
       box := fun B _ _ _ ↦ ?_
       form_mem := fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
       form_le := fun _ _ ↦ by simpa using h₁
       grad_le := fun x μ ν _ ↦ by simpa [Dfw, Ad] using h₁
-      plaq_pair_le := fun p _ ↦ by rw [PairOn.toConfig_trivial, hp]; exact hr }
+      plaq_pair_le := fun x μ ν _ _ ↦ by rw [PairOn.toConfig_trivial, hp (x, μ, ν)]; exact hr }
   · ext1
     simp
-  · rw [coe_plaqDev, hc, hp]
+  · rw [coe_plaqDev, hc, hp (x, μ, ν)]
     exact hr
   · rw [hc]
     exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B j hBr) h₀)

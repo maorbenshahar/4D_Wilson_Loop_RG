@@ -10,19 +10,15 @@ import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 Upstream proves the bounds of the second entry of the moved pair (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `prop:space-stability`(i):
 `RetainedSmallField.Kprime_sup`, `Kprime_holder`, `pprime_sup`) for its pairs, which satisfy
-`RetainedSmallField.PairConditions` on a set of the torus.  Upstream's condition (iii) bounds
-the plaquettes of the complex configuration `𝐔` of both orientations, as the Core does (its
-plaquettes `S_p` carry both orientations); ours bound the positively oriented ones only, unlike
-the Core; the other orientation is the inverse,
-`|𝐔(∂p)⁻¹ - 1| ≤ ‖𝐔(∂p)⁻¹‖ |𝐔(∂p) - 1| ≤ 2 |𝐔(∂p) - 1|` (`hs_inv_sub_one_le`).  So a
-representative of our `def:pair-space` with the constant `α₀` is, on the closed union of the
-cells of `X`, a pair of upstream's with the constant `2α₀` (`IsPairSpaceRep.pairConditions`).
-Upstream's estimates read `α₀` through their smallness only, so they apply.  This file provides
-the bridge and the passage of their conclusions back to our lattice.
+`RetainedSmallField.PairConditions` on a set of the torus.  Upstream's conditions and ours
+bound the plaquettes of both orientations, as the Core's `S_p`, so a representative of our
+`def:pair-space` with the constants `(α₀, α₁, γ₀)` is, on the closed union of the cells of `X`, a
+pair of upstream's with the same constants (`IsPairSpaceRep.pairConditions`), and upstream's
+estimates apply.  This file provides the bridge and the passage of their conclusions back to our
+lattice.
 
 ## Main statements
 
-* `CoreLean.hs_inv_sub_one_le`: `|V⁻¹ - 1| ≤ 2|V - 1|` for `√N |V - 1| ≤ 1/2`.
 * `CoreLean.WilsonLoop.DomainSeq.pairBox_subset_toTorus`: upstream's box of a pair of sites lies
   in the closed union of the cells of `X` when the sites of our box hull lie in `X`.
 * `CoreLean.WilsonLoop.holderBoundOn_D1_of_holder2On_le`: upstream's Hölder number of `D_U 𝐀`
@@ -30,7 +26,7 @@ the bridge and the passage of their conclusions back to our lattice.
 * `CoreLean.WilsonLoop.norm_le_of_supInteriorOn_le`: upstream's supremum over the interior bonds
   bounds the form at our interior bonds.
 * `CoreLean.WilsonLoop.IsPairSpaceRep.pairConditions`: our representatives are upstream's, with
-  the plaquette constant `2α₀`.
+  the same constants.
 * `CoreLean.WilsonLoop.IsShiftOfSize.upstream_le`: the five numbers of `eq:shift-domain` as
   upstream's; `SecondEntryForms.IsOfSizeOn.upstream_supInteriorOn_le`, the bound of `p` as
   upstream's.
@@ -60,22 +56,6 @@ noncomputable section
 namespace CoreLean
 
 variable {N n n' : ℕ}
-
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- **The other orientation of a plaquette near `1`**: `|V⁻¹ - 1| ≤ 2|V - 1|` in the
-Hilbert–Schmidt norm when `√N |V - 1| ≤ 1/2`, since then `‖V - 1‖ ≤ 1/2` and `‖V⁻¹‖ ≤ 2`. -/
-theorem hs_inv_sub_one_le [NeZero N] {V : GLN} (hV : Real.sqrt N * hs ((V : Mat) - 1) ≤ 1 / 2) :
-    hs (((V⁻¹ : GLN) : Mat) - 1) ≤ 2 * hs ((V : Mat) - 1) := by
-  have hV₁ : ‖(V : Mat) - 1‖ ≤ 1 / 2 := (opNorm_le_sqrt_mul_hs _).trans hV
-  have hinv := (CubeGaugeArith.norm_inv_sub_one_le (V : Mat) hV₁).2.1
-  rw [Ring.inverse_unit] at hinv
-  have e : ((V⁻¹ : GLN) : Mat) - 1 = ((V⁻¹ : GLN) : Mat) * (1 - (V : Mat)) := by
-    rw [mul_sub, mul_one, Units.inv_mul]
-  rw [e, SupportCont.hs_sub_comm (V : Mat) 1]
-  exact (hs_mul_le_opNorm_mul_hs _ _).trans
-    (mul_le_mul_of_nonneg_right hinv (Real.sqrt_nonneg _))
 
 /-- The `valMinAbs` of a coordinate of a transported site is that of the site. -/
 theorem Site.valMinAbs_cast_apply (h : n = n') (y : Site n) (ν : Fin 4) :
@@ -251,26 +231,16 @@ variable [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
   {Q : PairSetting hG D.toSeqDom} {j : ℕ} {X : Finset (Site C.size)} {α₀ α₁ γ₀ : ℝ}
   {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size}
 
-/-- **Our representatives are upstream's pairs, with the plaquette constant `2α₀`** (Core,
-`def:pair-space`): on the closed union of the cells of `X`, a representative of
-`def:pair-space` with the constants `α₀, α₁, γ₀ ≥ 0`, `√N α₀ ≤ 1/2`, satisfies upstream's
-conditions (i)–(iii) (`PairConditions`) with the constants `(2α₀, α₁, γ₀)`.  Upstream bounds the
-plaquettes of both orientations, as the Core does; ours bound the positive ones only, unlike the
-Core, so those of the other orientation of the complex configuration are bounded with `2α₀`
-(`hs_inv_sub_one_le`). -/
+/-- **Our representatives are upstream's pairs** (Core, `def:pair-space`): on the closed union
+of the cells of `X`, a representative of `def:pair-space` with the constants `α₁, γ₀ ≥ 0`
+satisfies upstream's conditions (i)–(iii) (`PairConditions`) with the same constants
+`(α₀, α₁, γ₀)`.  The plaquettes of both, as the Core's `S_p`, carry both orientations. -/
 theorem IsPairSpaceRep.pairConditions (hq : IsPairSpaceRep C G Q.βd Q.Br j α₀ α₁ γ₀ q U A')
-    (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hγ₀ : 0 ≤ γ₀) (hsm : Real.sqrt N * α₀ ≤ 1 / 2) :
-    PairConditions Q j (C.toTorus X) (2 * α₀) α₁ γ₀ (pairOnEquiv (D.ef_preimage_toTorus X) q)
+    (hα₁ : 0 ≤ α₁) (hγ₀ : 0 ≤ γ₀) :
+    PairConditions Q j (C.toTorus X) α₀ α₁ γ₀ (pairOnEquiv (D.ef_preimage_toTorus X) q)
       (U.toSupportedOfEq (D.ef_preimage_toTorus X))
       (restrictForm D.toSeqDom (C.toTorus X) (Form1.cast D.size_eq_N0 A')) := by
   have hX := D.ef_preimage_toTorus X
-  have hj := C.spacing_pos j
-  set ε := (C.spacing 0 / C.spacing j) ^ 2
-  have hε₀ : 0 ≤ ε := sq_nonneg _
-  have hε : ε ≤ 1 :=
-    pow_le_one₀ (div_nonneg (C.spacing_pos 0).le hj.le)
-      ((div_le_one hj).2 (C.spacing_monotone j.zero_le))
-  have h₂ : α₀ * ε ≤ 2 * α₀ * ε := mul_le_mul_of_nonneg_right (by linarith) hε₀
   have hcast (y : Site (SequenceAverages.N0 D.toSeqDom)) :
       ∃ x : Site C.size, x.cast D.size_eq_N0 = y :=
     ⟨y.cast D.size_eq_N0.symm, Site.cast_cast_symm _ y⟩
@@ -278,41 +248,25 @@ theorem IsPairSpaceRep.pairConditions (hq : IsPairSpaceRep C G Q.βd Q.Br j α�
   refine ⟨fun b ↦ hq.J_mem _, hq.upstream_eq D, U.toSupportedOfEq_mem hX, ?_, ?_,
     hq.upstream_form_mem D, hq.upstream_sup1On_le D hα₁, ?_, ?_, ?_⟩
   · -- (i) the plaquettes of the real part, of both orientations
-    intro μ ν y _ hP
+    intro μ ν y hne hP
     obtain ⟨x, rfl⟩ := hcast y
     rw [SupportField.supportedConfigValue_toSupportedOfEq hX, plaq_cast, D.a0_toSeqDom,
       D.sp_toSeqDom]
-    have := plaqDev_le_of_forall_mem_plaquettesIn (V := U.extend 1)
-      (mul_nonneg hα₀ hε₀) hq.plaq_le ((plaqIn_fineSet_cast_iff hX).1 hP)
-    rw [coe_plaqDev] at this
-    exact this.trans h₂
+    have := hq.plaq_le x μ ν hne ((plaqIn_fineSet_cast_iff hX).1 hP)
+    rwa [coe_plaqDev] at this
   · -- (i) the gauges on the boxes
     intro B hB
     obtain ⟨v, A, h₁, -, h₃, h₄, h₅⟩ := hq.boxGaugeG D hB
     rw [SupportField.supportedConfigValue_toSupportedOfEq hX]
-    have hsp := Lattices.sp_pos (k := D.toSeqDom.k) D.toSeqDom.Lpos j
-    have hside : 0 ≤ boxSide D.toSeqDom j B / sp D.toSeqDom.L D.toSeqDom.k j * Q.Br := by
-      refine mul_nonneg (div_nonneg ?_ hsp.le) (zero_le_one.trans Q.one_le_Br)
-      exact mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) hsp.le)
-    have k := mul_le_mul_of_nonneg_left (show α₀ ≤ 2 * α₀ by linarith) hside
-    exact ⟨v, A, h₁, h₃, fun μ z hz hz' ↦ (h₄ μ z hz hz').trans k,
-      fun μ ν z h₀ h₁' h₂' h₃' ↦ (h₅ μ ν z h₀ h₁' h₂' h₃').trans k⟩
+    exact ⟨v, A, h₁, h₃, h₄, h₅⟩
   · -- (ii) the gradient of the form
     have := hq.upstream_supGradOn_le D hα₁
     rwa [← SupportField.supportedConfigValue_toSupportedOfEq hX] at this
   · -- (iii) the plaquettes of the pair, of both orientations
     intro μ ν y hne hP
     obtain ⟨x, rfl⟩ := hcast y
-    have hp := (plaqIn_fineSet_cast_iff hX).1 hP
     rw [pairConfig_eq_cast hX, Equiv.symm_apply_apply, plaq_cast, D.a0_toSeqDom, D.sp_toSeqDom]
-    rcases lt_or_gt_of_ne hne with hlt | hlt
-    · exact (hq.plaq_pair_le (x, μ, ν) (mem_plaquettesIn.2 ⟨hlt, hp⟩)).trans h₂
-    · have h₀ := hq.plaq_pair_le (x, ν, μ) (mem_plaquettesIn.2 ⟨hlt, plaqCorners_comm x μ ν ▸ hp⟩)
-      rw [plaq_swap q.toConfig ν μ x]
-      refine (hs_inv_sub_one_le ?_).trans (by linarith)
-      have := mul_le_mul_of_nonneg_left (h₀.trans (mul_le_of_le_one_right hα₀ hε))
-        (Real.sqrt_nonneg N)
-      linarith
+    exact hq.plaq_pair_le x μ ν hne ((plaqIn_fineSet_cast_iff hX).1 hP)
   · -- (iii) the second entry
     rw [SupportField.supportedConfigValue_toSupportedOfEq hX]
     exact ⟨hγ₀, _, _, _, hF.divergenceFormsOn D hG hs hγ₀⟩

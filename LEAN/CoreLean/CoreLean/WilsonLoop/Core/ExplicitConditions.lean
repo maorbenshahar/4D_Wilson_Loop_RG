@@ -379,10 +379,12 @@ theorem IsLayerPairRep.gauge (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) (h
     { eq := fun b ↦ PairOn.gauge_U_eq_expU_mul u (h.eq b)
       forms := (h.forms.gauge fun x _ ↦ (u x).2).congr hU
       J_mem := fun b ↦ GaugeGroup.Ad_mem_lieC_of_mem (u _).2 (h.J_mem b)
-      plaq_le := fun m hm p hp hx ↦ by
-        rw [plaqDev_extend_gauge_of_mem u hp]; exact h.plaq_le m hm p hp hx
-      plaq_pair_le := fun m hm p hp hx ↦ by
-        rw [hs_plaq_toConfig_gauge_sub_one u hp]; exact h.plaq_pair_le m hm p hp hx
+      plaq_le := fun m hm x μ ν hμν hp hx ↦ by
+        rw [plaqDev_extend_gauge_of_subset (p := (x, μ, ν)) u hp]
+        exact h.plaq_le m hm x μ ν hμν hp hx
+      plaq_pair_le := fun m hm x μ ν hμν hp hx ↦ by
+        rw [hs_plaq_toConfig_gauge_sub_one (p := (x, μ, ν)) u hp]
+        exact h.plaq_pair_le m hm x μ ν hμν hp hx
       size := fun m hm ↦ ((h.size m hm).gauge fun x _ ↦ G.unitary _ (u x).2).congr hU
         (hm.trans hj)
       box_class := fun m hm B hB ↦ (h.box_class m hm B hB).extend_gauge u (hX B)

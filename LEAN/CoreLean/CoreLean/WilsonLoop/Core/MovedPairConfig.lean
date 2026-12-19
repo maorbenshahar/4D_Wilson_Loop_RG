@@ -35,13 +35,12 @@ one plaquette.
 ## Implementation notes
 
 * **Why not upstream's statement.**  Upstream has proved `prop:space-stability`(i) on its pairs
-  (`RetainedSmallField.space_stability_i`), whose condition (iii) bounds the plaquettes of `𝐔` of
-  both orientations (`RetainedSmallField.PairConditions.plaq_bound`), as the Core does (its
-  plaquettes `S_p` carry both orientations); ours bound the positively oriented ones only
-  (`IsPairSpaceConfigRep.plaq_pair_le`), unlike the Core, and for a complex `𝐔` the two differ by
-  `‖𝐔(∂p)⁻¹‖`.  Our pairs are therefore not upstream's, and upstream's statement
-  does not apply.  Its estimates at one bond or one plaquette do: `RetainedSmallField.psi_bond`,
-  `psi_difference` (`lem:product`), `SpaceStability.moved_field`, `moved_difference`,
+  (`RetainedSmallField.space_stability_i`), on the torus, with the suprema of its
+  `RetainedSmallField.PairConditions`; ours are the pointwise conditions on the bonds, plaquettes
+  and boxes of `X` (`IsPairSpaceConfigRep`), whose plaquettes, as upstream's and the Core's `S_p`,
+  carry both orientations.  Upstream's estimates at one bond or one plaquette apply directly:
+  `RetainedSmallField.psi_bond`, `psi_difference` (`lem:product`), `SpaceStability.moved_field`,
+  `moved_difference`,
   `RetainedSmallField.Ad_moved_le`, `dcov_moved_le` (`eq:difference-of-differences`) and
   `MovedPlaquette.moved_plaquette_cfg` (`cor:moved-plaquette`).  The suprema of upstream's
   assembly are replaced by the pointwise bounds of our conditions.
@@ -124,17 +123,15 @@ theorem IsPairSpaceConfigRep.of_eq_empty {C : CubeSystem} {Br : ℝ} {j : ℕ}
   subst hX
   have hb (b : Fin 4 × Site C.size) : b ∉ bondsIn (∅ : Finset (Site C.size)) := by
     simp [bondsIn_empty]
-  have hp (p : Site C.size × Fin 4 × Fin 4) : p ∉ plaquettesIn (∅ : Finset (Site C.size)) := by
-    simp [plaquettesIn_empty]
   exact
     { eq := fun b ↦ absurd b.2 (hb _)
-      plaq_le := fun p h ↦ absurd h (hp p)
+      plaq_le := fun x μ ν _ h ↦ by simpa using h (mem_plaqCorners_self x μ ν)
       box := fun B _ _ hB ↦ HasGaugeOn.of_eq_empty <|
         Set.eq_empty_of_forall_notMem fun z hz ↦ by simpa using hB z hz
       form_mem := fun b h ↦ absurd h (hb b)
       form_le := fun b h ↦ absurd h (hb b)
       grad_le := fun x μ ν h ↦ by simpa using h (mem_plaqCorners_self x μ ν)
-      plaq_pair_le := fun p h ↦ absurd h (hp p) }
+      plaq_pair_le := fun x μ ν _ h ↦ by simpa using h (mem_plaqCorners_self x μ ν) }
 
 /-- **A shift on a nonempty set has a nonnegative size**: `a_j² ‖ψ'(x)‖ ≤ ρ` at a site of `X`. -/
 theorem IsShiftOfSize.nonneg {S : Scales} {U : Config N S.size} {X : Finset (Site S.size)} {j : ℕ}
@@ -207,16 +204,14 @@ theorem sq_mul_norm_Dfw_toConfig_le (hq : IsPairSpaceConfigRep C G Br j α₀ α
 
 /-- **The plaquettes of the moved pair** (Core, the proof of `prop:space-stability`(i), "The
 plaquettes", `cor:moved-plaquette`): for a field `𝐀` of the size `0 ≤ ρ ≤ 1/512` with respect
-to the real part, `|(e^{ia₀𝐀}𝐔)(∂p) - 1| ≤ (α₀ + 10ρ)(a₀/a_j)²` at the plaquettes `p` of `X`,
-when `512 α₁ ≤ 1` and `√N α₀ ≤ 1/512`. -/
+to the real part, `|(e^{ia₀𝐀}𝐔)(∂p) - 1| ≤ (α₀ + 10ρ)(a₀/a_j)²` at the plaquettes
+`p = p_{μν}(x)`, `μ ≠ ν`, of `X` of both orientations, when `512 α₁ ≤ 1` and `√N α₀ ≤ 1/512`. -/
 theorem hs_plaq_move_sub_one_le (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hα₀ : 0 ≤ α₀)
     (hsm : Real.sqrt N * α₀ ≤ 1 / 512) (hα₁ : 512 * α₁ ≤ 1) (hρ₀ : 0 ≤ ρ) (hρ : ρ ≤ 1 / 512)
     (hA : IsFieldOfSize C.toScales (U.extend 1).toConfig X j ρ A) (hG : G.LieInput)
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn X) :
-    hs (((plaq (q.move (C.spacing 0) hG A ψ).toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤
+    {x : Site C.size} {μ ν : Fin 4} (hμν : μ ≠ ν) (hx : plaqCorners x μ ν ⊆ X) :
+    hs (((plaq (q.move (C.spacing 0) hG A ψ).toConfig μ ν x : GLN) : Mat) - 1) ≤
       (α₀ + 10 * ρ) * (C.spacing 0 / C.spacing j) ^ 2 := by
-  obtain ⟨x, μ, ν⟩ := p
-  obtain ⟨-, hx⟩ := mem_plaquettesIn.1 hp
   obtain ⟨hx₀, hxμ, hxν, hxμν⟩ := plaqCorners_subset_iff.1 hx
   have hxνμ : x + unit _ ν + unit _ μ ∈ X := by rwa [add_right_comm]
   have hAd {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn X) (Z : Mat) :
@@ -234,7 +229,7 @@ theorem hs_plaq_move_sub_one_le (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ 
       ‖((plaq (MovedPlaquette.move q.toConfig A (C.spacing 0)) μ ν x : GLN) : Mat) -
         ((plaq q.toConfig μ ν x : GLN) : Mat)‖ ≤ 10 * ρ * (C.spacing 0 / C.spacing j) ^ 2 := by
     refine MovedPlaquette.moved_plaquette_cfg NeZero.one_le q.toConfig A μ ν x (C.spacing_pos 0)
-      (C.spacing_monotone (Nat.zero_le j)) hα₀ hρ₀ ?_ ?_ (hq.plaq_pair_le (x, μ, ν) hp) ?_ ?_ ?_ ?_
+      (C.spacing_monotone (Nat.zero_le j)) hα₀ hρ₀ ?_ ?_ (hq.plaq_pair_le x μ ν hμν hx) ?_ ?_ ?_ ?_
       (hq.sq_mul_norm_Dfw_toConfig_le hα₁ hA hx)
       (hq.sq_mul_norm_Dfw_toConfig_le hα₁ hA (plaqCorners_comm x μ ν ▸ hx)) hsm hρ
     · exact hAd (b := (μ, x)) (mem_bondsIn.2 ⟨hx₀, hxμ⟩)
@@ -252,7 +247,7 @@ theorem hs_plaq_move_sub_one_le (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ 
       ((plaq q.toConfig μ ν x : GLN) : Mat)) (((plaq q.toConfig μ ν x : GLN) : Mat) - 1)
   rw [sub_add_sub_cancel] at htri
   rw [hplaq]
-  have := hq.plaq_pair_le _ hp
+  have := hq.plaq_pair_le x μ ν hμν hx
   linarith [hmove.1, hmove.2]
 
 omit [NeZero N] in
@@ -357,13 +352,15 @@ theorem move (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hBr : 0 �
   exact
     { eq := fun b ↦ by
         rw [PairOn.move_U, hq.eq, ← mul_assoc, movedForm_apply, (hpsi b.2).1]
-      plaq_le := fun p hp ↦ (hq.plaq_le p hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
+      plaq_le := fun x μ ν hμν hx ↦
+        (hq.plaq_le x μ ν hμν hx).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
       box := fun B hB hs hBX ↦ (hq.box B hB hs hBX).mono_const <|
         mul_le_mul_of_nonneg_left h₀ (boxFactor_nonneg C B j hBr)
       form_mem := fun b hb ↦ (hpsi hb).2.1
       form_le := fun b hb ↦ hq.spacing_mul_norm_movedForm_le hα₁ hρ' hA hb
       grad_le := fun x μ ν hx ↦ hq.sq_mul_norm_Dfw_movedForm_le hα₁ hρ' hA hx
-      plaq_pair_le := fun p hp ↦ hq.hs_plaq_move_sub_one_le hα₀ hsm hα₁ hρ₀ hρ hA hG hp }
+      plaq_pair_le := fun _ _ _ hμν hx ↦
+        hq.hs_plaq_move_sub_one_le hα₀ hsm hα₁ hρ₀ hρ hA hG hμν hx }
 
 end IsPairSpaceConfigRep
 
