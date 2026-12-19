@@ -17,7 +17,7 @@ commute with `T_p`" and the Ward identity.  This file proves the invariance from
   `(e^{iB'})^g` gives `U^L_{j+1}(B')^u` for a gauge transformation `u` of the fine lattice whose
   conjugations are invariant under the lifts of the translations which fix `B'` and `g`
   (`eventually_levelLandauConfig_logField_gauge`: Core `lem:problem-covariance` with
-  `thm:minimiser`(ii) give a gauge transformation with values in `G`, the sorried
+  `thm:minimiser`(ii) give a gauge transformation with values in `G`,
   `eventually_exists_levelLandauConfig_logField_gauge_eq_gauge`, and the mean of its translates
   (`Config.exists_gauge_eq_of_norm_add_sub_le`) is invariant);
 * the invariance of the terms `𝒥^{(j)}_𝒪` under the gauge transformations of the fine lattice whose

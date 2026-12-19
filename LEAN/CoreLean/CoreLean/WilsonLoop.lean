@@ -846,6 +846,7 @@ import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
 import CoreLean.WilsonLoop.Core.TorusIsometryCells
 import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 import CoreLean.WilsonLoop.Core.TorusLatticesPatches
+import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
 import CoreLean.WilsonLoop.Core.TorusMoment
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.TorusMovedBackground

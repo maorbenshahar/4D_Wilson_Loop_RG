@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
+import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
 
 /-!
 # The configuration of a level in the Landau gauge along the gauge transformations of the level
@@ -8,24 +9,27 @@ The configuration `U^L_{j+1}(B) = e^{ia₀𝓗(𝔟_B)}` in the Landau gauge of 
 level `j + 1` (`ZeroCouplingSetting.levelLandauConfig`) at the field `B'' = log((e^{iB'})^g)` of
 the data transformed by a gauge transformation `g` of the level is a gauge transform of
 `U^L_{j+1}(B')` by a gauge transformation of the fine lattice with values in `G` (Core
-`lem:problem-covariance`, `thm:minimiser`(ii)), for `(B', g)` near `(0, 1)`.  This file states
-that, with the facts on the transformed data which the covariance of
-`eventually_levelLandauConfig_logField_gauge` reads: the field `log((e^{iB'})^g)` tends to `0`
-as `(B', g)` tends to `(0, 1)`, it is invariant under the translations which fix `B'` and `g`,
-and `U^L_{j+1}(B)` tends to `1` with `B`.
+`lem:problem-covariance`, `thm:minimiser`(ii)), for `(B', g)` near `(0, 1)`: the lift of `g`
+constant on the cells of the level carries the minimiser of `e^{iB'}` to that of `(e^{iB'})^g`
+(`torusMovedMinimiser_gauge_cubeOf`).  This file proves that, with the facts on the transformed
+data which the covariance of `eventually_levelLandauConfig_logField_gauge` reads: the field
+`log((e^{iB'})^g)` tends to `0` as `(B', g)` tends to `(0, 1)`, it is invariant under the
+translations which fix `B'` and `g`, and `U^L_{j+1}(B)` tends to `1` with `B`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.GField.continuous_gauge`: `(V, g) ↦ V^g` is continuous.
 * `CoreLean.WilsonLoop.tendsto_logField_expField_gauge`: `log((e^{iB'})^g) → 0` as
   `(B', g) → (0, 1)`.
+* `CoreLean.WilsonLoop.eventually_expField_logField_expField_gauge`:
+  `e^{i log((e^{iB'})^g)} = (e^{iB'})^g` near `(0, 1)`.
 * `CoreLean.WilsonLoop.logField_expField_gauge_add`: `log((e^{iB'})^g)` is invariant under the
   translations which fix `B'` and `g`.
 * `CoreLean.WilsonLoop.eventually_tendsto_levelLandauConfig_apply`: `U^L_{j+1}(B) → 1` as
   `B → 0`, on every bond.
 * `CoreLean.WilsonLoop.eventually_exists_levelLandauConfig_logField_gauge_eq_gauge`:
   `U^L_{j+1}(log((e^{iB'})^g)) = U^L_{j+1}(B')^u` for a gauge transformation `u` with values in
-  `G`, for `(B', g)` near `(0, 1)` (**sorried**).
+  `G`, for `(B', g)` near `(0, 1)`.
 
 ## References
 
@@ -89,6 +93,38 @@ theorem logField_expField_gauge_add {A : Fin 4 × Site n → LieSpace hG} {g : S
   simp only [logField_apply, GField.gauge, expField_apply, Pi.one_apply, hg, hA, Prod.mk.eta]
   rw [add_right_comm, hg]
 
+/-- **The transformed data are the exponential of their field** near `(B', g) = (0, 1)`:
+`e^{i log((e^{iB'})^g)} = (e^{iB'})^g`, the transformed data being near `1`
+(`GField.continuous_gauge`) where the logarithm inverts the exponential (`expField_logField`). -/
+theorem eventually_expField_logField_expField_gauge [NeZero n] {r : ℝ} (hr : G.IsLogRadius r) :
+    ∀ᶠ x in 𝓝 ((0 : Fin 4 × Site n → LieSpace hG), (1 : Site n → G.carrier)),
+      expField hG 1 (logField hG 1 ((expField hG 1 x.1).gauge x.2)) =
+        (expField hG 1 x.1).gauge x.2 := by
+  have h₁ : (expField hG (1 : GField G n) 0).gauge 1 = 1 := by
+    funext μ x
+    simp [GField.gauge]
+  have hc : Tendsto (fun x : (Fin 4 × Site n → LieSpace hG) × (Site n → G.carrier) ↦
+      (expField hG 1 x.1).gauge x.2) (𝓝 (0, 1)) (𝓝 1) :=
+    ((GField.continuous_gauge.comp (((continuous_expField hG 1).comp continuous_fst).prodMk
+      continuous_snd)).tendsto
+        ((0 : Fin 4 × Site n → LieSpace hG), (1 : Site n → G.carrier))).mono_right
+      (le_of_eq (congrArg 𝓝 h₁))
+  have hv : ∀ᶠ V in 𝓝 (1 : GField G n), ∀ μ y,
+      ‖((V μ y * ((1 : GField G n) μ y)⁻¹ : G.carrier) : GLN) - (1 : Mat)‖ ≤ r := by
+    refine eventually_all.2 fun μ ↦ eventually_all.2 fun y ↦ ?_
+    have hcont : Continuous fun V : GField G n ↦
+        (((V μ y * ((1 : GField G n) μ y)⁻¹ : G.carrier) : GLN) : Mat) :=
+      Units.continuous_val.comp (continuous_subtype_val.comp
+        ((continuous_apply_apply μ y).mul continuous_const))
+    have h1 : (((((1 : GField G n) μ y * ((1 : GField G n) μ y)⁻¹ : G.carrier) : GLN) : Mat)) =
+        1 := by
+      simp
+    have := hcont.tendsto 1
+    rw [h1] at this
+    exact (this.eventually (Metric.closedBall_mem_nhds (1 : Mat) hr.pos)).mono fun V hV ↦ by
+      rwa [dist_eq_norm] at hV
+  filter_upwards [hc.eventually hv] with x hx using expField_logField hG hr hx
+
 end TransformedData
 
 /-! ### The configuration of a level near `0` -/
@@ -132,16 +168,15 @@ torus of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n
 `U^L_{j+1}(log((e^{iB'})^g)) = U^L_{j+1}(B')^u` for a gauge transformation `u` of the fine lattice
 with values in `G`.
 
-**Sorried.**  The planned proof: `U^L_{j+1}(B)` is a transform by a gauge transformation with
-values in `G` of the moved minimiser `U_{j+1}(e^{iB})`
-(`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`), at `B = B'` and at
-`B = log((e^{iB'})^g)`, which tends to `0` (`tendsto_logField_expField_gauge`).  The lift
-`ĝ(x) = g(y)` of `g` to the fine lattice, constant on the block `B^{j+1}(y)` of every site `y` of
-the level, preserves the axial gauge (`DomainSeq.IsAxialGauge.gauge`: it takes the same value at
-the centres of the chain of every fine site) and carries the data `e^{iB'}` of the level to
-`(e^{iB'})^g = e^{i log((e^{iB'})^g)}` (`expField_logField`); so the minimiser of the transformed
-data is the transform by `ĝ` of the minimiser of `e^{iB'}`
-(`DomainSeq.stepBackgroundField_gauge`, Core `lem:problem-covariance` with `thm:minimiser`(ii)). -/
+The proof: `U^L_{j+1}(B)` is a transform by a gauge transformation with values in `G` of the
+moved minimiser `U_{j+1}(e^{iB})` (`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`),
+at `B = B'` and at `B = log((e^{iB'})^g)`, which tends to `0` (`tendsto_logField_expField_gauge`);
+the data `e^{iB}` are regular at both (`Data.eventually_isRegularData_expLayer`).  The lift
+`ĝ(x) = g(B^{(j+1)}(x))` of `g` to the fine lattice preserves the axial gauge of the torus sequence
+and carries the data `e^{iB'}` of the level to `(e^{iB'})^g = e^{i log((e^{iB'})^g)}`
+(`eventually_expField_logField_expField_gauge`), so the minimiser of the transformed data is the
+transform by `ĝ` of the minimiser of `e^{iB'}` (`torusMovedMinimiser_gauge_cubeOf`, Core
+`lem:problem-covariance` with `thm:minimiser`(ii)). -/
 theorem eventually_exists_levelLandauConfig_logField_gauge_eq_gauge [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : ℕ) (hj : j ≤ n),
@@ -153,6 +188,30 @@ theorem eventually_exists_levelLandauConfig_logField_gauge_eq_gauge [ConnectedSp
                 (logField G.lieInput_of_compactSpace 1
                   ((expField G.lieInput_of_compactSpace 1 x.1).gauge x.2)) =
               (P.levelLandauConfig n m j hj x.1).gauge u := by
-  sorry
+  filter_upwards [eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig (G := G) (L := L)]
+    with P hP n m hm j hj
+  set hG := G.lieInput_of_compactSpace
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_of_admitsStep hm _
+  have hU := (hP n m hm j hj).and (Data.eventually_isRegularData_expLayer (hr := P.isLogRadius)
+    (D := P.levelTorus n m j hj) (W := Finset.univ) hG (j + 1) P.K.a₁v_pos)
+  have hfst : Tendsto (fun x : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
+      LieSpace hG) × (Site ((P.chainScales n m).cellNum (j + 1)) → G.carrier) ↦ x.1)
+      (𝓝 (0, 1)) (𝓝 0) :=
+    continuous_fst.tendsto _
+  filter_upwards [hfst.eventually hU, (tendsto_logField_expField_gauge hG).eventually hU,
+    eventually_expField_logField_expField_gauge hG P.isLogRadius]
+    with x ⟨⟨u₁, hu₁, h₁⟩, hr₁⟩ ⟨⟨u₂, hu₂, h₂⟩, hr₂⟩ hx
+  set ĝ : Site (P.chainScales n m).size → G.carrier :=
+    fun z ↦ x.2 (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).cubeOf z)
+  have key : P.levelMinimiser n m j hj (logField hG 1 ((expField hG 1 x.1).gauge x.2)) =
+      (P.levelMinimiser n m j hj x.1).gauge fun z ↦ (ĝ z : GLN) :=
+    torusMovedMinimiser_gauge_cubeOf hK.two_mul_L_le (P.isMinimalOrbit.minimalOrbit_univ hK)
+      P.K.a₁v_pos.le hr₁ hr₂ x.2 hx
+  refine ⟨fun z ↦ (u₂ z)⁻¹ * ((ĝ z : GLN) * u₁ z),
+    fun z ↦ G.carrier.mul_mem (G.carrier.inv_mem (hu₂ z)) (G.carrier.mul_mem (ĝ z).2 (hu₁ z)), ?_⟩
+  rw [← RelativeAverage.gauge_gauge_inv (P.levelLandauConfig n m j hj _) u₂, ← h₂, key, h₁]
+  funext μ z
+  simp only [Config.gauge]
+  group
 
 end CoreLean.WilsonLoop
