@@ -147,6 +147,28 @@ theorem eventually_chainLandauConfig_translation [ConnectedSpace G.carrier] :
     ← P.liftTranslate_eq_translate_fineTranslationHom (P.chainScales_k n m).ge]
   rfl
 
+/-- **A family covariant at every configuration is covariant along `U(B)` near `B = 0`**
+(Supplement `S-lem:top-taylor` (i): the operators at `U(τ)` "commute with the translations of
+`T^{(k)}`"; `S-sec:symbols`, "Cosets"): in the regime, on every torus of the chain, if a map `A`
+of the configurations is covariant under the translations `ψ_0` of the top lattice on the fine
+lattice (`IsTranslationCovariant`), then its family along the configuration `U(B)` in the Landau
+gauge (`configFamily`, `chainLandauConfig`) is covariant near `B = 0` under all the translations
+of the fields `B` (`eventually_chainLandauConfig_translation`,
+`IsTranslationCovariant.isCovariantNear_configFamily`). -/
+theorem eventually_isCovariantNear_chainConfigFamily [ConnectedSpace G.carrier] :
+    ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      ∀ {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+        [NormedAddCommGroup W] [NormedSpace ℝ W]
+        {ρ : Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1)))) V}
+        {σ : Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1)))) W}
+        {A : Config N (P.chainScales n m).size → V →ₗ[ℝ] W},
+        IsTranslationCovariant ((P.fineTranslationHom n m).comp (AddMonoidHom.id _)) ρ σ A →
+          (translation ℝ (LieSpace G.lieInput_of_compactSpace) _
+            (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsCovariantNear ρ σ
+            (configFamily (P.chainLandauConfig n m) A) 0 := by
+  filter_upwards [eventually_chainLandauConfig_translation] with P hP n m V W _ _ _ _ _ ρ σ A hA
+  exact hA.isCovariantNear_configFamily (hP n m)
+
 end Landau
 
 /-! ### Covariant families of the configurations of the chain -/
