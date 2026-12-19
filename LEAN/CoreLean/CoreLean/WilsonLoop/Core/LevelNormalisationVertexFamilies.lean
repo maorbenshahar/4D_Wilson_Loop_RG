@@ -1,4 +1,5 @@
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
+import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 
 /-!
@@ -18,13 +19,17 @@ vertex families are indexed by these tori (`ZeroCouplingSetting.StepTorus`), alo
 of `atTop` (`ZeroCouplingSetting.range_val_stepTorus_mem_atTop`); the symbols they give are read
 back on all the tori by `IsTorusSymbolAlong.of_comap`.
 
-Their symbols at `B = 0` are invertible at every momentum:
+They are covariant near `B = 0` (`eventually_isCovariantNear_levelCentralOperator`,
+`eventually_isCovariantNear_levelGammaOperator`, `Core/LevelNormalisationCovariance.lean`) and
+their vertices have symbols (`eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`,
+`eventually_exists_hasVertexSymbolsAlong_levelGammaOperator`,
+`Core/LevelNormalisationVertices.lean`).  Their symbols at `B = 0` are invertible off `p' ≡ 0`:
 
 * the map of the central bonds at `U = 1` is `L q(1) = L⁻³ · 1`
   (`eventually_levelCentralOperator_zero`), with the constant symbol `L⁻³`
-  (`isTorusSymbolAlong_blochFibre_extend_smul_one`);
+  (`IsTorusSymbolAlong.const`, `blochFibre_smul`, `blochFibre_id`), invertible at every momentum;
 * the form `Γ(1)` is coercive (Supplement `S-lem:coercive-step`,
-  `exists_mul_sq_le_inner_levelGammaOperator_zero`), so its symbol is invertible
+  `exists_mul_sq_le_inner_levelGammaOperator_zero`), so its symbol is invertible off `p' ≡ 0`
   (the sorried leaf `eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`).
 
 So the one-loop integrand of the normalisation (`levelNormalisationFibreIntegrand`) has a symbol
@@ -46,13 +51,8 @@ along the chain, by the trace formula
 * `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand`:
   **the integrand of the normalisation of a step has a symbol along the chain**.
 
-## The gaps (sorried)
+## The gap (sorried)
 
-* `eventually_isCovariantNear_levelCentralOperator`,
-  `eventually_isCovariantNear_levelGammaOperator`: the families are covariant near `B = 0` under
-  the translations of the top lattice.
-* `eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`,
-  `eventually_exists_hasVertexSymbolsAlong_levelGammaOperator`: their vertices have symbols.
 * `eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`: the fibres of `Γ(1)` have a
   symbol, invertible off `p' ≡ 0`.
 
@@ -102,105 +102,7 @@ theorem range_val_stepTorus_mem_atTop (n : ℕ) :
   rw [Subtype.range_coe_subtype]
   exact Scales.eventually_admitsStep_torusChain
 
-/-! ### The gaps -/
-
-/-- **The map of the central bonds is covariant near `B = 0`** (Supplement `S-sec:symbols`,
-"Cosets": "every operator above is a translation-covariant function of the background"): in the
-regime, on the tori which admit the step `n + 1`, for every level `j ≤ n`,
-`L q(U(τ_g B)) = ρ(g) L q(U(B)) ρ(g)⁻¹` for `B` near `0`, `τ` the translations of the fields of the
-top lattice and `ρ` those of the bonds `𝖼(𝕋)` (`levelCoarseRep`).
-
-The planned proof: near `B = 0`, `U(τ_g B)` is the translate of `U(B)` by the lift of `g`
-(`eventually_chainLandauConfig_translation`), a gauge field with values in `G`
-(`eventually_isGField_levelLandauConfig`), whose data are the translates of those at `U(B)`
-(`config_torusUnitData_act`, `unitForm_torusUnitData_liftTranslation`), and the maps of the central
-bonds of data so related are conjugate by the translation of the bonds
-(`UnitFormData.centralMap_lieFormPullbackL2_translation`,
-`CoordinateSets.coarseRep_eq_lieFormPullbackL2`).
-
-**Sorried.** -/
-theorem eventually_isCovariantNear_levelCentralOperator [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ j : Fin (n + 1),
-        (translation ℝ (LieSpace G.lieInput_of_compactSpace)
-          (Site ((P.chainScales n m).cellNum (n + 1)))
-          (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsCovariantNear
-          (P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j))
-          (P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j))
-          (P.levelCentralOperator n m j) 0 := by
-  sorry
-
-/-- **The form `Γ` of a step is covariant near `B = 0`** (Supplement `S-sec:symbols`, "Cosets"): in
-the regime, on the tori which admit the step `n + 1`, for every level `j ≤ n`,
-`Γ(U(τ_g B)) = ρ(g) Γ(U(B)) ρ(g)⁻¹` for `B` near `0`, `ρ` the translations of the star bonds
-(`levelStarRep`).
-
-The planned proof is that of `eventually_isCovariantNear_levelCentralOperator`, with the forms `Γ`
-of data related by a translation conjugate by the translation of the star bonds
-(`UnitFormData.starGammaOf_lieFormPullbackL2`, `CoordinateSets.starRep_eq_lieFormPullbackL2`).
-
-**Sorried.** -/
-theorem eventually_isCovariantNear_levelGammaOperator [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ j : Fin (n + 1),
-        (translation ℝ (LieSpace G.lieInput_of_compactSpace)
-          (Site ((P.chainScales n m).cellNum (n + 1)))
-          (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsCovariantNear
-          (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j))
-          (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j))
-          (P.levelGammaOperator n m j) 0 := by
-  sorry
-
-/-- **The vertices of the map of the central bonds have symbols along the chain** (Supplement
-`S-sec:symbols`, "Symbols"; Core `lem:unit-average-bond`(i): `L q_c` is a local analytic function
-of the average `V = M^{j}(U)` near `1`): in the regime, for every step `n + 1` and level `j ≤ n`,
-the vertices of first and second order of `B ↦ L q(U(B))` at the plane waves of the labels have
-fibres on the cells of `T^{(n+1)}` (`levelCoarseChart`) which are, on the tori of the chain of
-large side, functions of the momenta alone, periodic and continuous off their singular points
-(`HasVertexSymbolsAlong`).
-
-The planned proof, as for the averages
-(`eventually_exists_hasVertexSymbolsAlong_levelAverageFamily`): `L q(V)` is a local operator of
-the logarithm of the averaged configuration, so the chain rule for the symbols of the vertices
-(`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) applies, with the symbols of the Taylor
-coefficients of the averages (`HasTaylorSymbolsAlong`).
-
-**Sorried.** -/
-theorem eventually_exists_hasVertexSymbolsAlong_levelCentralOperator [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
-      ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.levelCoarseChart n m j j.is_le)
-        (fun m ↦ P.levelCoarseChart n m j j.is_le)
-        (fun m ↦ cellForm (P.levelSets n m j j.is_le).coarse)
-        (fun m ↦ cellForm (P.levelSets n m j j.is_le).coarse)
-        (fun m _ ↦ P.levelCentralOperator n m j) s₁ s₁' s₂ := by
-  -- planned: the chain rule for `L q(V)` along the averaged configuration
-  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0}
-  sorry
-
-/-- **The vertices of the form `Γ` of a step have symbols along the chain** (Supplement
-`S-sec:symbols`, "Symbols"; Core `thm:unit-lattice`(iii): the form of the unit lattice is a local
-analytic function of the configuration near `1`): in the regime, for every step `n + 1` and level
-`j ≤ n`, the vertices of first and second order of `B ↦ Γ(U(B))` at the plane waves of the labels
-have fibres on the cells of `T^{(n+1)}` (`levelStarChart`) which are, on the tori of the chain of
-large side, functions of the momenta alone, periodic and continuous off their singular points
-(`HasVertexSymbolsAlong`).
-
-The planned proof is that of `eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`, for
-`Γ = C^* Δ^{(j)} C` with the local operators `C` and `Δ^{(j)}` of the averaged configuration.
-
-**Sorried.** -/
-theorem eventually_exists_hasVertexSymbolsAlong_levelGammaOperator [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
-      ∃ s₁ s₁' s₂, HasVertexSymbolsAlong atTop (fun m ↦ P.levelStarChart n m j j.is_le)
-        (fun m ↦ P.levelStarChart n m j j.is_le)
-        (fun m ↦ cellForm (P.levelSets n m j j.is_le).starBonds)
-        (fun m ↦ cellForm (P.levelSets n m j j.is_le).starBonds)
-        (fun m _ ↦ P.levelGammaOperator n m j) s₁ s₁' s₂ := by
-  -- planned: the chain rule for `Γ(V)` along the averaged configuration
-  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0}
-  sorry
+/-! ### The gap -/
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, invertible off `p' ≡ 0`** (Supplement
 `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local operators the fibre of

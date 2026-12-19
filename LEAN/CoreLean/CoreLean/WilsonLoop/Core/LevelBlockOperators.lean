@@ -217,35 +217,43 @@ theorem eventually_analyticAt_levelCentralOperator [ConnectedSpace G.carrier] :
     LieSpace G.lieInput_of_compactSpace).symm.analyticAt _).comp h).congr
       (Eventually.of_forall fun B ↦ (e B).symm)
 
-/-- **The form `Γ` of the level is analytic in `B` at `0`** (Core `thm:unit-lattice`(iii): the
-form is analytic in the configuration near `1`, `analyticAt_unitRealForm_levelUnitData`, and
-`U(B)` is analytic, `1` at `0`): `Γ` is symmetric, and its quadratic form is the form of the
-level (`UnitFormData.inner_toLp_starGamma_toLp`,
-`analyticAt_iff_inner_of_isSymmetric`). -/
+open scoped Matrix.Norms.L2Operator in
+/-- **The form `Γ` of the level is analytic along the families of configurations through `1`**
+(Core `thm:unit-lattice`(iii): the form is analytic in the configuration near `1`,
+`analyticAt_unitRealForm_levelUnitData`): in the regime, on the tori which admit the step, along a
+family `U(p)` of configurations with values in `G` near `p₀`, analytic at `p₀`, with `U(p₀) = 1`,
+`p ↦ Γ_{U(p)}` is analytic at `p₀`: `Γ` is symmetric, and its quadratic form is the form of the
+level (`UnitFormData.inner_toLp_starGamma_toLp`, `analyticAt_iff_inner_of_isSymmetric`). -/
+theorem eventually_analyticAt_starGamma_levelUnitData [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+        (U : E → Config N (P.chainScales n m).size) (p₀ : E),
+        (∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.carrier) → U p₀ = 1 →
+        (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : Matrix (Fin N) (Fin N) ℂ))) p₀) →
+          AnalyticAt ℝ (fun p ↦ LinearMap.toContinuousLinearMap
+            ((P.levelUnitData n m j hj (U p)).starGamma G.lieInput_of_compactSpace :
+              (PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
+                LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
+                PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
+                  LieSpace G.lieInput_of_compactSpace)) p₀ := by
+  filter_upwards [analyticAt_unitRealForm_levelUnitData] with P hΓ n m hm j hj E _ _ U p₀ hUG h1 hU
+  refine (analyticAt_iff_inner_of_isSymmetric ?_).2 fun v ↦ ?_
+  · exact Eventually.of_forall fun _ ↦ UnitFormData.isSymmetric_starGamma
+  · -- the quadratic form of `Γ` is the form of the level
+    exact (hΓ n m hm j hj U p₀ hUG h1 hU v.ofLp).congr (Eventually.of_forall fun p ↦
+      (UnitFormData.inner_toLp_starGamma_toLp (d := P.levelUnitData n m j hj (U p)) v.ofLp).symm)
+
+/-- **The form `Γ` of the level is analytic in `B` at `0`** (Core `thm:unit-lattice`(iii)): `U(B)`
+is analytic, `1` at `0`, with values in `G` near `0` (`eventually_analyticAt_chainLandauConfig`,
+`eventually_isGField_levelLandauConfig`; `eventually_analyticAt_starGamma_levelUnitData`). -/
 theorem eventually_analyticAt_levelGammaOperator [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelGammaOperator n m j) 0 := by
-  filter_upwards [analyticAt_unitRealForm_levelUnitData, eventually_isGField_levelLandauConfig,
-    eventually_analyticAt_chainLandauConfig] with P hΓ hG hA n m hm j
-  have hUG : ∀ᶠ B in 𝓝 0, ∀ σ w, P.chainLandauConfig n m B σ w ∈ G.carrier :=
-    (hG n m hm n le_rfl).mono fun _ hB σ w ↦ hB σ w
-  -- the quadratic form of `Γ` is the form of the level
-  have hform : ∀ B (v : PiLp 2 fun _ : (P.levelSets n m j j.is_le).starBonds ↦
-      LieSpace G.lieInput_of_compactSpace),
-      ⟪v, (P.levelUnitData n m j j.is_le (P.chainLandauConfig n m B)).starGamma
-        G.lieInput_of_compactSpace v⟫ =
-        unitRealForm G.lieInput_of_compactSpace
-          (P.levelUnitData n m j j.is_le (P.chainLandauConfig n m B))
-          (P.levelSets n m j j.is_le).starBonds v.ofLp := fun B v ↦
-    UnitFormData.inner_toLp_starGamma_toLp
-      (d := P.levelUnitData n m j j.is_le (P.chainLandauConfig n m B)) v.ofLp
-  refine (analyticAt_iff_inner_of_isSymmetric ?_).2 fun v ↦ ?_
-  · exact Eventually.of_forall fun _ ↦ UnitFormData.isSymmetric_starGamma
-  · have h := hΓ n m hm j j.is_le (P.chainLandauConfig n m) 0 hUG (hA n m).1 (hA n m).2 v.ofLp
-    have e : ∀ B, ⟪v, P.levelGammaOperator n m j B v⟫ =
-        ⟪v, (P.levelUnitData n m j j.is_le (P.chainLandauConfig n m B)).starGamma
-          G.lieInput_of_compactSpace v⟫ := fun _ ↦ rfl
-    exact h.congr (Eventually.of_forall fun B ↦ ((e B).trans (hform B v)).symm)
+  filter_upwards [eventually_analyticAt_starGamma_levelUnitData,
+    eventually_isGField_levelLandauConfig, eventually_analyticAt_chainLandauConfig]
+    with P hΓ hG hA n m hm j
+  exact hΓ n m hm j j.is_le _ 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦ hB σ w) (hA n m).1
+    (hA n m).2
 
 /-! ### The operators at `B = 0` -/
 

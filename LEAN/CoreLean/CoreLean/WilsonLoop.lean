@@ -422,8 +422,10 @@ import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserData
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
+import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
+import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
 import CoreLean.WilsonLoop.Core.LevelOperatorBounds
 import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
 import CoreLean.WilsonLoop.Core.LevelOperators
@@ -873,6 +875,7 @@ import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 import CoreLean.WilsonLoop.Core.UnitDataDilation
+import CoreLean.WilsonLoop.Core.UnitDataTranslate
 import CoreLean.WilsonLoop.Core.UnitDataTranslation
 import CoreLean.WilsonLoop.Core.UnitForm
 import CoreLean.WilsonLoop.Core.UnitFormAnalytic
