@@ -202,11 +202,8 @@ theorem isVertexFamily_bareFeynmanGaugeFactorFamily
   have vΓ := isVertexFamily_ringInverse_bareGhostFamily hG
   have h := (vΓ.comp (vΓ.comp ((isVertexFamily_bareAdjointCovariantDerivativeFamily hG).comp
     ((isVertexFamily_bareSchurHessianFamily hG).comp
-      (isVertexFamily_bareCovariantDerivativeFamily hG))))).add_const (C := fun _ _ ↦ 1)
-    (fun K _ ↦ by
-      simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
-        (siteTranslationRep (AddMonoidHom.id (Site K)) hG).isIntertwiningMap_id)
-    (isTorusSymbolAlong_blochFibre_extendHom_one {0})
+      (isVertexFamily_bareCovariantDerivativeFamily hG))))).add
+    (.one fun K ↦ isComplexification_siteTranslationRep_id hG K)
   rw [← funext fun (K : ℕ+) ↦ funext (bareFeynmanGaugeFactorFamily_eq hG (K := K))] at h
   exact h
 

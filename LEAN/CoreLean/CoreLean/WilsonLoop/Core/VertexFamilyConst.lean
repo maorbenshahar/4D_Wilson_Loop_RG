@@ -24,7 +24,8 @@ regularisations on the cosets and inverses.
 
 ## Main statements
 
-* `HasVertexSymbolsAlong.const`, `IsVertexFamilyAlong.zero`, `IsVertexFamilyAlong.const`.
+* `HasVertexSymbolsAlong.const`, `IsVertexFamilyAlong.zero`, `IsVertexFamilyAlong.const`,
+  `IsVertexFamilyAlong.one`, `IsVertexFamilyAlong.one_sub`.
 * `IsVertexFamilyAlong.add_realBlochProj`.
 * `IsVertexFamilyAlong.ringInverse_of_isUnit`.
 
@@ -100,6 +101,30 @@ theorem const (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' 
     IsVertexFamilyAlong l c c' e e' ρ σ (fun a q (_ : Fin 4 × Site (K a) → E) ↦ C a q)
       (VertexSymbols.const c₀) := by
   simpa only [zero_add] using (zero (E := E) hρ hσ).add_const hC hc₀
+
+/-- **The identity is a vertex family with the symbols `const 1`** (`IsVertexFamilyAlong.const`
+with the identity, `isTorusSymbolAlong_blochFibre_extendHom_one`): the family `b ↦ 1` on a
+representation of the translations complexified along `e`. -/
+theorem one [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]
+    [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D → V'))]
+    (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a))) :
+    IsVertexFamilyAlong l c c e e ρ ρ (fun a _ (_ : Fin 4 × Site (K a) → E) ↦ (1 : V a →L[ℝ] V a))
+      (VertexSymbols.const 1) :=
+  const hρ hρ (fun a _ ↦ by
+      simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
+        (ρ a).isIntertwiningMap_id)
+    (isTorusSymbolAlong_blochFibre_extendHom_one {0})
+
+/-- **The rule for `1` minus a family of operators** (`IsVertexFamilyAlong.one`,
+`IsVertexFamilyAlong.sub`): if `A` is a vertex family with the symbols `s`, then `b ↦ 1 - A(b)` is
+a vertex family with the symbols `const 1 - s`, such as `1 - Π̃` for the projection `Π̃` of the
+cosets. -/
+theorem one_sub [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]
+    [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D → V'))]
+    {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a}
+    {s : VertexSymbols E D V' D V'} (h : IsVertexFamilyAlong l c c e e ρ ρ A s) :
+    IsVertexFamilyAlong l c c e e ρ ρ (fun a q b ↦ 1 - A a q b) (VertexSymbols.const 1 - s) :=
+  (one h.isComplexification_left).sub h
 
 /-- **The regularisation on the coset `ℤψ_q` keeps the symbols**: if `A` is a vertex family of
 operators with the symbols `s`, so is `b ↦ A_a(q)(b) + P₀`, `P₀` the real Bloch projection onto

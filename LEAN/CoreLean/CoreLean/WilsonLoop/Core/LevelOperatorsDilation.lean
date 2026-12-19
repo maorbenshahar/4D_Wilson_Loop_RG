@@ -92,9 +92,9 @@ theorem levelStep_cast {j : ℕ} (hj : j + 1 ≤ k) (hj' : j + 1 ≤ k') :
         (castForm1L2 hG (nn_eq_nn hh hmk hj hj')).toLinearEquiv
         (levelStep hG h m k inN log U j) := by
   subst hh
-  rw [levelStep, levelStep, Mpow_cast rfl hmk inN log U (Nat.le_of_succ_le hj)
-      (Nat.le_of_succ_le hj'), Qstep_cast rfl _ (nn_eq_nn rfl hmk hj hj'), ← map_smul,
-    compressForm1L2_arrowCongr_castₗ]
+  rw [levelStep, levelStep, levelStepAt, levelStepAt,
+    Mpow_cast rfl hmk inN log U (Nat.le_of_succ_le hj) (Nat.le_of_succ_le hj'),
+    Qstep_cast rfl _ (nn_eq_nn rfl hmk hj hj'), ← map_smul, compressForm1L2_arrowCongr_castₗ]
 
 /-- **The composite `Q_j = Q̃_{j-1} ⋯ Q̃_0` of the steps at the transported configuration is the
 transported one**, `j ≤ k, k'`: `Q_j' T_0 = T_j Q_j` (`levelStep_cast`, step by step). -/

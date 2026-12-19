@@ -31,6 +31,8 @@ composite of inverses and determinants of invertible operators, is then real ana
   `S-eq:linear-setting` at the base point.
 * `analyticAt_levelHessian_apply`, `analyticAt_covariantDerivative_apply`: `𝐇 = Δ(U)` and `D_U`
   are real analytic along real analytic families.
+* `analyticAt_smul_Qstep_apply_of_eq_one`, `analyticAt_levelStepAt_apply`: the linear part of the
+  relative average and the step `Q̃(V)` are analytic along analytic families through `1`.
 * `analyticAt_levelGaugeAction_apply`, `analyticAt_levelStep_apply`,
   `analyticAt_seqComp_levelStep_apply`: the coarse gauge actions `D̄_j`, the steps `Q̃_j` and
   their composites `Q̃_{j-1} ⋯ Q̃_0` are real analytic along real analytic families through `1`.
@@ -198,49 +200,73 @@ theorem analyticAt_Mpow_inBall_apply_of_eq_one {X : Type*} [NormedAddCommGroup X
     rw [h1, Mpow_inBall_one (show i ≤ k by omega), Config.cast_one]
     exact Config.avgLoopsLtAt_one hr) κ y
 
+/-- **The averaged configurations `M^j(U)` are real analytic along real families through `1`**
+(`analyticAt_Mpow_inBall_apply_of_eq_one`, `Config.analyticAt_comp_of_forall_analyticAt`). -/
+theorem analyticAt_Mpow_inBall_apply_of_eq_one_real (hr : 0 < r) (hr₁ : r ≤ 1)
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
+    (hj : j ≤ k) (κ : Fin 4) (y : Site (nn h m k j)) :
+    AnalyticAt ℝ (fun p ↦ ((Mpow h m k (Average.InBall r) Average.logU (U p) j κ y : GLN) : Mat))
+      p₀ :=
+  Config.analyticAt_comp_of_forall_analyticAt
+    (F := fun V ↦ ((Mpow h m k (Average.InBall r) Average.logU V j κ y : GLN) : Mat))
+    (fun _ _ hV hV₀ ↦ analyticAt_Mpow_inBall_apply_of_eq_one hr hr₁ hV (hV₀.trans h1) hj κ y) hU
+
 /-- **The coarse gauge action `D̄_j` is real analytic along real families through `1`** (Core
 `def:differences`, `lem:average-domain`(ii)): for `0 < r ≤ 1`, along every family of
 configurations with values real analytic at `p₀` and `U(p₀) = 1`, `p ↦ D̄_j(U(p)) f` is real
 analytic at `p₀`, `j ≤ k`: `D̄_j(U) = D_{M^j(U)}` (`analyticAt_covariantDerivative_apply`), and
-`M^j` is holomorphic along complex families through `1`
-(`analyticAt_Mpow_inBall_apply_of_eq_one`). -/
+`M^j` is real analytic along real families through `1`
+(`analyticAt_Mpow_inBall_apply_of_eq_one_real`). -/
 theorem analyticAt_levelGaugeAction_apply (hr : 0 < r) (hr₁ : r ≤ 1)
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
     (hj : j ≤ k) (f : LieSpace.L2 hG (Site (nn h m k j))) :
     AnalyticAt ℝ (fun p ↦ levelGaugeAction hG h m k (Average.InBall r) Average.logU (U p) j f)
       p₀ :=
-  analyticAt_covariantDerivative_apply hG _ (fun σ w ↦
-    Config.analyticAt_comp_of_forall_analyticAt
-      (F := fun V ↦ ((Mpow h m k (Average.InBall r) Average.logU V j σ w : GLN) : Mat))
-      (fun _ _ hV hV₀ ↦ analyticAt_Mpow_inBall_apply_of_eq_one hr hr₁ hV (hV₀.trans h1) hj σ w)
-      hU) f
+  analyticAt_covariantDerivative_apply hG _
+    (analyticAt_Mpow_inBall_apply_of_eq_one_real hr hr₁ hU h1 hj) f
+
+/-- **The linear part `L² Q(W)` of the relative average is holomorphic along complex families
+through `1`** (Core `prop:relative-average`(i)): the linear part of the relative average is
+holomorphic along complex families at configurations where the transports are holomorphic and
+covariant and the loops lie in the domain of `Log` (`SFAnalytic.Qlin_family_analyticAt`), which
+`1` is. -/
+theorem analyticAt_smul_Qstep_apply_of_eq_one {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℂ X] {j : ℕ} {W : X → Config N (nn h m k j)} {X₀ : X}
+    (hW : ∀ σ w, AnalyticAt ℂ (fun X ↦ ((W X σ w : GLN) : Mat)) X₀) (h1 : W X₀ = 1)
+    (B : Form1 N (nn h m k j)) :
+    AnalyticAt ℂ (fun X ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j (W X)) B) X₀ := by
+  have h1' : W X₀ = oneC := by rw [h1, oneC_eq_one]
+  refine AnalyticAt.fun_const_smul (c := ((2 * h + 1 : ℕ) : ℂ) ^ 2) ?_
+  refine analyticAt_pi_iff.2 fun κ ↦ analyticAt_pi_iff.2 fun y ↦ ?_
+  simp only [Qstep_apply]
+  refine (SFAnalytic.Qlin_family_analyticAt _ hW ?_ ?_ ?_).clm_apply analyticAt_const <;>
+    rw [h1']
+  exacts [goodAt_oneC _ _, goodAt_oneC _ _, loopsGood_oneC _ _ _]
+
+/-- **The step `Q̃(V)` is real analytic along real families through `1`** (Core
+`prop:relative-average`(i)): along every family of configurations of the level `j` with values
+real analytic at `p₀` and `V(p₀) = 1`, `p ↦ Q̃(V(p)) f` is real analytic at `p₀`
+(`analyticAt_smul_Qstep_apply_of_eq_one`). -/
+theorem analyticAt_levelStepAt_apply {j : ℕ} {V : E → Config N (nn h m k j)}
+    (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1)
+    (f : LieSpace.L2 hG (Fin 4 × Site (nn h m k j))) :
+    AnalyticAt ℝ (fun p ↦ levelStepAt hG h m k j (V p) f) p₀ :=
+  ((LieSpace.projForm1L2 hG (nn h m k (j + 1))).toContinuousLinearMap.analyticAt _).comp
+    (Config.analyticAt_comp_of_forall_analyticAt (F := fun W ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 •
+      Qstep h m k j W) (LieSpace.valForm1L2 hG _ f))
+      (fun _ _ hW hW₀ ↦ analyticAt_smul_Qstep_apply_of_eq_one hW (hW₀.trans h1) _) hV)
 
 /-- **The step `Q̃_j` is real analytic along real families through `1`** (Core
 `prop:relative-average`(i), `lem:average-domain`(ii)): for `0 < r ≤ 1`, along every family of
 configurations with values real analytic at `p₀` and `U(p₀) = 1`, `p ↦ Q̃_j(U(p)) f` is real
-analytic at `p₀`, `j < k`.  The linear part of the relative average is holomorphic along
-complex families at configurations where the transports are holomorphic and covariant and the
-loops lie in the domain of `Log` (`SFAnalytic.Qlin_family_analyticAt`), which `M^j(1) = 1` is. -/
+analytic at `p₀`, `j < k`: `Q̃_j(U) = Q̃(M^j(U))` (`analyticAt_levelStepAt_apply`), and `M^j` is
+real analytic along real families through `1` (`analyticAt_Mpow_inBall_apply_of_eq_one_real`). -/
 theorem analyticAt_levelStep_apply (hr : 0 < r) (hr₁ : r ≤ 1)
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
     (hj : j < k) (f : LieSpace.L2 hG (Fin 4 × Site (nn h m k j))) :
-    AnalyticAt ℝ (fun p ↦ levelStep hG h m k (Average.InBall r) Average.logU (U p) j f) p₀ := by
-  have hc : AnalyticAt ℝ (fun p ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j
-      (Mpow h m k (Average.InBall r) Average.logU (U p) j)) (LieSpace.valForm1L2 hG _ f)) p₀ :=
-    Config.analyticAt_comp_of_forall_analyticAt (F := fun V ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 •
-      Qstep h m k j (Mpow h m k (Average.InBall r) Average.logU V j))
-        (LieSpace.valForm1L2 hG _ f))
-      (fun V X₀ hV hV₀ ↦ by
-        have h1' : Mpow h m k (Average.InBall r) Average.logU (V X₀) j = oneC := by
-          rw [hV₀, h1, Mpow_inBall_one hj.le, oneC_eq_one]
-        refine AnalyticAt.fun_const_smul (c := ((2 * h + 1 : ℕ) : ℂ) ^ 2) ?_
-        refine analyticAt_pi_iff.2 fun κ ↦ analyticAt_pi_iff.2 fun y ↦ ?_
-        simp only [Qstep_apply]
-        have hM := analyticAt_Mpow_inBall_apply_of_eq_one hr hr₁ hV (hV₀.trans h1) hj.le
-        refine (SFAnalytic.Qlin_family_analyticAt _ hM ?_ ?_ ?_).clm_apply analyticAt_const <;>
-          rw [h1']
-        exacts [goodAt_oneC _ _, goodAt_oneC _ _, loopsGood_oneC _ _ _]) hU
-  exact ((LieSpace.projForm1L2 hG (nn h m k (j + 1))).toContinuousLinearMap.analyticAt _).comp hc
+    AnalyticAt ℝ (fun p ↦ levelStep hG h m k (Average.InBall r) Average.logU (U p) j f) p₀ :=
+  analyticAt_levelStepAt_apply hG (analyticAt_Mpow_inBall_apply_of_eq_one_real hr hr₁ hU h1 hj.le)
+    (by rw [h1, Mpow_inBall_one hj.le]) f
 
 /-- **The composite `Q̃_{j-1} ⋯ Q̃_0` of the steps is real analytic along real families through
 `1`**, `j ≤ k` (`analyticAt_levelStep_apply`, `AnalyticAt.linearMap_comp`). -/

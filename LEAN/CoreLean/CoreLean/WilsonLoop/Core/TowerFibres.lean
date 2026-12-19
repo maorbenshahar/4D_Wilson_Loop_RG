@@ -62,8 +62,8 @@ coordinates (`exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp`).
   stencil of a level read at the sites `Ly` of the next.
 * `ZeroCouplingSetting.chainLevelGaugeAction_one`: `D̄_j(1)` is the gradient of the level.
 * `ZeroCouplingSetting.complexChainLevelStep_one`: `Q̃_j(1)` is a decimated stencil.
-* `ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one`, … : the complex
-  extensions of `Q̃_j(1)`, `D̄_j(1)` and `h(1)` commute with the translations of `T^{(n+1)}`.
+* `ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelGaugeAction_one`, … : the
+  complex extensions of `D̄_j(1)` and `h(1)` commute with the translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.chainGaugeInvariantHessian_one_eq_levelHessian`: `h(1) = 𝐇(1)`.
 * `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelStep_one`,
   `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelGaugeAction_one`,
@@ -108,18 +108,6 @@ theorem tendsto_chainScales_cellNum (n i : ℕ) :
 section Translations
 
 variable {n m : ℕ}
-
-/-- **The complex extension of `Q̃_j(1)` commutes with the translations of `T^{(n+1)}`**
-(`isIntertwiningMap_extendHom_chainLevelStep_one` at `θ = id`), for the actions of the scope
-`TowerAction`. -/
-theorem isIntertwiningMap_translation_complexChainLevelStep_one {j : ℕ} (hj : j ≤ n) :
-    (translation ℂ (G.lieCSubmodule G.lieInput_of_compactSpace)
-        (Site ((P.chainScales n m).cellNum (n + 1)))
-        (Fin 4 × Site (P.levelSize n m j))).IsIntertwiningMap
-      (translation ℂ (G.lieCSubmodule G.lieInput_of_compactSpace)
-        (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m (j + 1))))
-      (P.complexChainLevelStep n m 1 j) :=
-  P.isIntertwiningMap_extendHom_chainLevelStep_one (AddMonoidHom.id _) hj
 
 /-- **The complex extension of `D̄_j(1)` commutes with the translations of `T^{(n+1)}`**
 (`isIntertwiningMap_extendHom_chainLevelGaugeAction_one` at `θ = id`). -/

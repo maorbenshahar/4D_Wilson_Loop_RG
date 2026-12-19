@@ -42,13 +42,13 @@ configuration commute with the translations.
 * `ZeroCouplingSetting.levelSiteRep_id`, `ZeroCouplingSetting.levelBondRep_id`.
 * `IsTranslationCovariant.splitCompress`: `(1 - Q(1)) X (1 - Q(1)) + Q(1)` of a covariant family
   is covariant.
-* `ZeroCouplingSetting.isTranslationCovariant_seqComp_chainLevelStep`,
-  `isTranslationCovariant_chainLevelGaugeAction`, `isTranslationCovariant_cosetLevelCovariance`,
-  `isTranslationCovariant_cosetLevelGhostOperator`, `isTranslationCovariant_cosetLevelLaplacian`,
-  `isTranslationCovariant_cosetLevelRangeProj`, `isTranslationCovariant_cosetLevelTransverseForm`,
-  `isTranslationCovariant_cosetLevelSplitForm`, `isTranslationCovariant_cosetLevelSplitProj`,
-  `isTranslationCovariant_chainCosetFeynmanOperator`: the
-  operators of the levels and of their cosets are covariant.
+* `ZeroCouplingSetting.isTranslationCovariant_chainLevelStep`,
+  `isTranslationCovariant_seqComp_chainLevelStep`, `isTranslationCovariant_chainLevelGaugeAction`,
+  `isTranslationCovariant_cosetLevelCovariance`, `isTranslationCovariant_cosetLevelGhostOperator`,
+  `isTranslationCovariant_cosetLevelLaplacian`, `isTranslationCovariant_cosetLevelRangeProj`,
+  `isTranslationCovariant_cosetLevelTransverseForm`, `isTranslationCovariant_cosetLevelSplitForm`,
+  `isTranslationCovariant_cosetLevelSplitProj`, `isTranslationCovariant_chainCosetFeynmanOperator`:
+  the operators of the levels and of their cosets are covariant.
 
 ## References
 
@@ -306,6 +306,16 @@ theorem isTranslationCovariant_seqComp_chainLevelStep {j : ℕ} (hj : j ≤ n + 
   (isTranslationCovariant_seqComp_levelStep G.lieInput_of_compactSpace (P.le_chainScales_k m hj)
     (fun i ↦ (P.towerTranslationHom n m i).comp θ)
     fun i hi a ↦ P.up_towerTranslationHom (by omega) (θ a)).comp_towerConfig θ
+
+/-- **The step `Q̃_j` is covariant** under the translations of the top lattice, for `j ≤ n`
+(Supplement `S-sec:symbols`, "Cosets"; `isTranslationCovariant_levelStep`,
+`up_towerTranslationHom`). -/
+theorem isTranslationCovariant_chainLevelStep {j : ℕ} (hj : j ≤ n) :
+    IsTranslationCovariant ((P.fineTranslationHom n m).comp θ) (P.levelBondRep n m θ j)
+      (P.levelBondRep n m θ (j + 1)) fun U ↦ P.chainLevelStep n m U j :=
+  (isTranslationCovariant_levelStep G.lieInput_of_compactSpace
+    (P.le_chainScales_k m (Nat.succ_le_succ hj)) (fun i ↦ (P.towerTranslationHom n m i).comp θ)
+    fun _ hi a ↦ P.up_towerTranslationHom (hi.trans hj) (θ a)).comp_towerConfig θ
 
 /-- **`D̄_j` is covariant** under the translations of the top lattice, for `j ≤ n + 1`
 (Supplement `S-sec:symbols`, "Cosets"; `isTranslationCovariant_levelGaugeAction`,

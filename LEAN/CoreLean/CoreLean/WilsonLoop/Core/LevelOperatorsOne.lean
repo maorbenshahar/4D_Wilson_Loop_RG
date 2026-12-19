@@ -48,6 +48,6 @@ theorem levelStep_inBall_one {h m k j : ℕ} (r : ℝ) (hj : j ≤ k) :
     levelStep hG h m k (Average.InBall r) Average.logU 1 j =
       LieSpace.compressForm1L2 hG
         ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • MultiscaleAverages.Qstep h m k j 1).restrictScalars ℝ) := by
-  rw [levelStep, MultiscaleAverages.Mpow_inBall_one hj]
+  rw [levelStep, levelStepAt, MultiscaleAverages.Mpow_inBall_one hj]
 
 end CoreLean.WilsonLoop

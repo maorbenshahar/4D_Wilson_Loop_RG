@@ -245,7 +245,7 @@ theorem isTranslationCovariant_levelStep {j : ℕ} (hj : j < k) (θ : ∀ i, K �
   have hM := Mpow_translate h m k inN log hj.le (fun i ↦ θ i (-g.toAdd))
     (fun i hi ↦ hθ i hi.le _) U j le_rfl
   simp only [map_neg] at hM
-  rw [levelStep, levelStep, hM]
+  rw [levelStep, levelStep, levelStepAt, levelStepAt, hM]
   refine compressForm1L2_comp_bondTranslationRep (θ j) (θ (j + 1)) g fun B ↦ ?_
   have e := Qstep_translate h m k hj (θ (j + 1) (-g.toAdd)) (Mpow h m k inN log U j) B
   rw [hθ j le_rfl] at e
@@ -402,7 +402,7 @@ theorem levelStep_gauge {i : ℕ} (hi : i < k)
   have hAd (x) (X : Matrix (Fin N) (Fin N) ℂ) : ‖Ad (u x : GLN) X‖ ≤ 2 * ‖X‖ := by
     rw [opNorm_Ad (u x).2]
     linarith [norm_nonneg X]
-  rw [levelStep, levelStep,
+  rw [levelStep, levelStep, levelStepAt, levelStepAt,
     Mpow_inBall_gauge U (u := fun x ↦ (u x : GLN)) (fun x ↦ (u x).2) i hi.le]
   set V := Mpow h m k (Average.InBall r) Average.logU U i
   set v : Site (nn h m k i) → GLN := (fun x ↦ (u x : GLN)) ∘ SFCov.ups h m k i

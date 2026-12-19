@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FeynmanGaugeFamilyVertices
+import CoreLean.WilsonLoop.Core.VertexFamilyConst
 
 /-!
 # The vertices of the Schur Hessian family of the bare functional

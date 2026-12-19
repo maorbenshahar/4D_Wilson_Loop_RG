@@ -21,7 +21,8 @@ calls whose symbols are the operations of `VertexSymbols`:
   `σ.inverse g₀`, given the symbol `g₀` at `0` of the inverse (`HasVertexSymbolsAlong.inverse`);
 * `IsVertexFamilyAlong.add_const`: `b ↦ A(b) + C` for `C` commuting with the translations has the
   symbols `σ + const c₀` (`HasVertexSymbolsAlong.add_const`), and `IsVertexFamilyAlong.const_sub`
-  for `b ↦ C - A(b)`, `IsVertexFamilyAlong.one_sub` for `b ↦ 1 - A(b)`;
+  for `b ↦ C - A(b)` (for `C = 1`: `IsVertexFamilyAlong.one_sub`, in
+  `Core/VertexFamilyConst.lean`);
 * `IsVertexFamilyAlong.add`, `IsVertexFamilyAlong.neg`, `IsVertexFamilyAlong.sub`: sums,
   negatives and differences, with the sums of the symbols (`HasVertexSymbolsAlong.add`);
 * `IsVertexFamilyAlong.withSymbolZero`, `IsVertexFamilyAlong.congr_symbol_zero`: the symbol at
@@ -258,21 +259,6 @@ theorem const_sub (h : IsVertexFamilyAlong l c c' e e' ρ σ A s)
       ((e a).extendHom (e' a) (C a q : V a →ₗ[ℝ] W a))) fun p' _ ↦ c₀ p') :
     IsVertexFamilyAlong l c c' e e' ρ σ (fun a q b ↦ C a q - A a q b) (const c₀ - s) := by
   simpa only [neg_add_eq_sub] using h.neg.add_const hC hc₀
-
-/-- **The rule for `1` minus a family of operators** (`IsVertexFamilyAlong.const_sub` with the
-identity, `isTorusSymbolAlong_blochFibre_extendHom_one`): if `A` is a vertex family with the symbols
-`s`, then `b ↦ 1 - A(b)` is a vertex family with the symbols `const 1 - s`, such as `1 - Π̃` for
-the projection `Π̃` of the cosets. -/
-theorem one_sub [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]
-    [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D → V'))]
-    {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a}
-    {s : VertexSymbols E D V' D V'} (h : IsVertexFamilyAlong l c c e e ρ ρ A s) :
-    IsVertexFamilyAlong l c c e e ρ ρ (fun a q b ↦ 1 - A a q b) (const 1 - s) :=
-  h.const_sub (C := fun _ _ ↦ 1)
-    (fun a _ ↦ by
-      simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
-        (ρ a).isIntertwiningMap_id)
-    (isTorusSymbolAlong_blochFibre_extendHom_one {0})
 
 /-! The rules for composites and inverses use the finite dimensions. -/
 

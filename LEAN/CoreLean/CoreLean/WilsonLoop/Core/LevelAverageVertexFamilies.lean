@@ -13,28 +13,31 @@ its vertices have symbols (`eventually_exists_hasVertexSymbolsAlong_levelAverage
 Each step `Q̃_i(U) = L² Q(M^i(U))` is a function of the averaged configuration `M^i(U)` of its
 level alone (`chainLevelStep_eq_chainLevelStepAt`): it is the step `Q̃(V)` at the configuration
 `V = M^i(U)` of the lattice `T^{(i)}` (`levelStepAt`), real analytic in `V` near `1`
-(`analyticAt_levelStepAt_apply`).  Near `B = 0` on the large tori `M^i(U(B)) = e^{iΦ_i(B)}` for the
-logarithmic coordinates `Φ_i` of the averaged configuration, so the chain rule for the symbols of
-the vertices (`hasVertexSymbolsAlong_chainLevelConfigFamily`) gives the symbols of the vertices of
-the step `B ↦ Q̃_i(U(B))` (`levelStepFamily`) from those of the Taylor coefficients of `Φ_i` and
-those of the vertices of the bare step `z ↦ Q̃(e^{iz})` at the Bloch waves of the top lattice
-(`exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`, sorried).  With the symbol of `Q̃_i(1)`
-at `0` and the covariance of the steps, each step is a vertex family
+(`analyticAt_levelStepAt_apply`), so that the bare step `z ↦ Q̃(e^{iz})` is analytic at `0`
+(`analyticAt_bareMapFamily_levelStepAt`).  Near `B = 0` on the large tori `M^i(U(B)) = e^{iΦ_i(B)}`
+for the logarithmic coordinates `Φ_i` of the averaged configuration, so the chain rule for the
+symbols of the vertices (`hasVertexSymbolsAlong_chainLevelConfigFamily`) gives the symbols of the
+vertices of the step `B ↦ Q̃_i(U(B))` (`levelStepFamily`) from those of the Taylor coefficients of
+`Φ_i` and those of the vertices of the bare step `z ↦ Q̃(e^{iz})` at the Bloch waves of the top
+lattice (`exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`, sorried).  With the symbol of
+`Q̃_i(1)` at `0` and the covariance of the steps, each step is a vertex family
 (`eventually_exists_isVertexFamilyAlong_levelStepFamily`), and the rule for composites
 (`IsVertexFamilyAlong.comp`) gives the composite `Q_j`.
 
 ## Main definitions
 
-* `levelStepAt hG h m k j V`: the step `Q̃(V)` at a configuration `V` of the level `j`.
+* `ZeroCouplingSetting.chainLevelStepAt`: the step `Q̃(V)` (`levelStepAt`) at a configuration `V`
+  of the level `j` of the chain.
 * `ZeroCouplingSetting.levelStepFamily`, `ZeroCouplingSetting.levelAverageFamily`: the families
   `B ↦ Q̃_j(U(B))` and `B ↦ Q_j(U(B))`.
 
 ## Main statements
 
-* `analyticAt_levelStepAt_apply`: the step is real analytic along real analytic families of
-  configurations through `1`.
+* `analyticAt_bareMapFamily_levelStepAt`: the bare step `z ↦ Q̃(e^{iz})` is real analytic at `0`.
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelStepFamily`: each step is a
   vertex family along the chain.
+* `ZeroCouplingSetting.exists_isVertexFamilyAlong_levelAverageFamily_of_levelStepFamily`: so are
+  their composites.
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelAverageFamily`: **`Q_j(U(B))` is a
   vertex family**, with a symbol at `0` onto at every momentum.
 * `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelAverageFamily`: its vertices
@@ -59,61 +62,18 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-open GaugeGroup MultiscaleAverages RelativeAverage
+open GaugeGroup MultiscaleAverages
 
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### The step at a configuration of its level -/
+/-! ### The bare step -/
 
-section StepAt
+section BareStep
 
-variable {G : GaugeGroup N} (hG : G.LieInput) (h m k : ℕ)
-
-/-- **The step `Q̃(V)` of the averages at a configuration `V` of the level `j`** (Supplement
-`S-sec:symbols`, Core `prop:relative-average`(iii)): the linear part `Q(V)` of the relative average
-of one step at `V` (`MultiscaleAverages.Qstep`), from the `𝔤`-valued `1`-forms of `T^{(j)}` to those
-of `T^{(j+1)}`, compressed to `𝔤`, times `L²`.  The step `Q̃_j(U)` of the levels is its value at
-the averaged configuration `V = M^j(U)` (`levelStep_eq_levelStepAt`). -/
-def levelStepAt (j : ℕ) (V : Config N (nn h m k j)) :
-    LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) →ₗ[ℝ]
-      LieSpace.L2 hG (Fin 4 × Site (nn h m k (j + 1))) :=
-  LieSpace.compressForm1L2 hG ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j V).restrictScalars ℝ)
-
-/-- **`Q̃_j(U)` is the step at the averaged configuration `M^j(U)`.** -/
-theorem levelStep_eq_levelStepAt (inN : GLN → Prop) (log : GLN → Mat)
-    (U : Config N (nn h m k 0)) (j : ℕ) :
-    levelStep hG h m k inN log U j = levelStepAt hG h m k j (Mpow h m k inN log U j) :=
-  rfl
-
-variable {h m k} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {j : ℕ}
-  {V : E → Config N (nn h m k j)} {p₀ : E}
-
-/-- **The step is real analytic along real families through `1`** (Core
-`prop:relative-average`(i)): along every family of configurations of the level `j` with values
-real analytic at `p₀` and `V(p₀) = 1`, `p ↦ Q̃(V(p)) f` is real analytic at `p₀`.  The linear part
-of the relative average is holomorphic along complex families at configurations where the
-transports are holomorphic and covariant and the loops lie in the domain of `Log`
-(`SFAnalytic.Qlin_family_analyticAt`), which `1` is. -/
-theorem analyticAt_levelStepAt_apply
-    (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1)
-    (f : LieSpace.L2 hG (Fin 4 × Site (nn h m k j))) :
-    AnalyticAt ℝ (fun p ↦ levelStepAt hG h m k j (V p) f) p₀ := by
-  have hc : AnalyticAt ℝ (fun p ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j (V p))
-      (LieSpace.valForm1L2 hG _ f)) p₀ :=
-    Config.analyticAt_comp_of_forall_analyticAt (F := fun W ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 •
-      Qstep h m k j W) (LieSpace.valForm1L2 hG _ f))
-      (fun W X₀ hW hW₀ ↦ by
-        have h1' : W X₀ = oneC := by rw [hW₀, h1, oneC_eq_one]
-        refine AnalyticAt.fun_const_smul (c := ((2 * h + 1 : ℕ) : ℂ) ^ 2) ?_
-        refine analyticAt_pi_iff.2 fun κ ↦ analyticAt_pi_iff.2 fun y ↦ ?_
-        simp only [Qstep_apply]
-        refine (SFAnalytic.Qlin_family_analyticAt _ hW ?_ ?_ ?_).clm_apply analyticAt_const <;>
-          rw [h1']
-        exacts [goodAt_oneC _ _, goodAt_oneC _ _, loopsGood_oneC _ _ _]) hV
-  exact ((LieSpace.projForm1L2 hG (nn h m k (j + 1))).toContinuousLinearMap.analyticAt _).comp hc
+variable {G : GaugeGroup N} (hG : G.LieInput) {h m k : ℕ}
 
 /-- **The bare step `z ↦ Q̃(e^{iz})` is real analytic at `0`** (`analyticAt_levelStepAt_apply`,
 `analyticAt_expField_apply`). -/
@@ -123,7 +83,7 @@ theorem analyticAt_bareMapFamily_levelStepAt [NeZero N] (j : ℕ) :
     (fun σ w ↦ analyticAt_expField_apply hG 1 σ w 0)
     (by rw [expField_zero]; rfl) f
 
-end StepAt
+end BareStep
 
 namespace ZeroCouplingSetting
 
@@ -181,17 +141,6 @@ theorem analyticAt_seqComp_chainLevelStep_apply {n m : ℕ} {E : Type*} [NormedA
     P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_apply hV)
     (by rw [h1, towerConfig, Config.cast_one]) (P.le_chainScales_k m hj) f
 
-/-- **The step `Q̃_j` is covariant** under the translations of the top lattice, for `j ≤ n`
-(Supplement `S-sec:symbols`, "Cosets"; `isTranslationCovariant_levelStep`,
-`up_towerTranslationHom`). -/
-theorem isTranslationCovariant_chainLevelStep {n m : ℕ} {H : Type*} [AddCommGroup H]
-    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) {j : ℕ} (hj : j ≤ n) :
-    IsTranslationCovariant ((P.fineTranslationHom n m).comp θ) (P.levelBondRep n m θ j)
-      (P.levelBondRep n m θ (j + 1)) fun U ↦ P.chainLevelStep n m U j :=
-  (isTranslationCovariant_levelStep G.lieInput_of_compactSpace
-    (P.le_chainScales_k m (Nat.succ_le_succ hj)) (fun i ↦ (P.towerTranslationHom n m i).comp θ)
-    fun _ hi a ↦ P.up_towerTranslationHom (hi.trans hj) (θ a)).comp_towerConfig θ
-
 /-! ### The families -/
 
 /-- **The family of the step of the level `j`** (Supplement `S-prop:top-level` (b),
@@ -214,6 +163,7 @@ abbrev levelAverageFamily (n m j : ℕ) :
   configFamily (P.chainLandauConfig n m) fun U ↦ seqComp (P.chainLevelStep n m U) j
 
 /-- **`Q_0(U(B))` is the identity.** -/
+@[simp]
 theorem levelAverageFamily_zero (n m : ℕ)
     (b : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.levelAverageFamily n m 0 b = 1 :=
@@ -324,11 +274,55 @@ theorem eventually_exists_isVertexFamilyAlong_levelStepFamily [ConnectedSpace G.
     (hq.isTorusSymbolAlong (fun ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice S κ p hℓ)
       (continuous_kernelSymbol S κ).continuousOn) hv⟩
 
+/-- **The composites of vertex families of steps are vertex families**: if the steps
+`Q̃_i(U(B))`, `i ≤ n`, are vertex families along the chain, so is `Q_j(U(B)) = Q̃_{j-1} ⋯ Q̃_0`
+for every `j ≤ n + 1`: `Q_0(U(B)) = 1` (`IsVertexFamilyAlong.one`) and
+`Q_{j+1}(U(B)) = Q̃_j(U(B)) Q_j(U(B))` (`levelAverageFamily_succ`, `IsVertexFamilyAlong.comp`). -/
+theorem exists_isVertexFamilyAlong_levelAverageFamily_of_levelStepFamily (n : ℕ)
+    (hQ : ∀ j (hj : j ≤ n), ∃ s : VertexSymbols (LieSpace G.lieInput_of_compactSpace)
+          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) 𝔤ᶜ
+          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (j + 1))))) 𝔤ᶜ,
+        IsVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m j (hj.trans n.le_succ))
+          (fun m ↦ P.towerBondChart n m (j + 1) (Nat.succ_le_succ hj))
+          (fun m ↦ RealForm.piLp (fun _ : Fin 4 × Site (P.levelSize n m j) ↦
+            LieSpace.realForm G.lieInput_of_compactSpace) 2)
+          (fun m ↦ RealForm.piLp (fun _ : Fin 4 × Site (P.levelSize n m (j + 1)) ↦
+            LieSpace.realForm G.lieInput_of_compactSpace) 2)
+          (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+          (fun m ↦ bondTranslationRep (P.towerTranslationHom n m (j + 1))
+            G.lieInput_of_compactSpace)
+          (fun m _ ↦ P.levelStepFamily n m j) s) :
+    ∀ j (hj : j ≤ n + 1), ∃ s : VertexSymbols (LieSpace G.lieInput_of_compactSpace)
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) 𝔤ᶜ,
+      IsVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+        (fun m ↦ bondTranslationRep (P.towerTranslationHom n m 0) G.lieInput_of_compactSpace)
+        (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+        (fun m _ ↦ P.levelAverageFamily n m j) s
+  | 0, _ => by
+    have e : (fun m (_ : Site ((P.chainScales n m).cellNum (n + 1))) ↦
+        P.levelAverageFamily n m 0) = fun _ _ _ ↦ 1 :=
+      funext fun m ↦ funext fun _ ↦ funext (P.levelAverageFamily_zero n m)
+    rw [e]
+    exact ⟨_, .one fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0)
+      G.lieInput_of_compactSpace⟩
+  | j + 1, hj => by
+    obtain ⟨s, hs⟩ := exists_isVertexFamilyAlong_levelAverageFamily_of_levelStepFamily n hQ j
+      (Nat.le_of_succ_le hj)
+    obtain ⟨t, ht⟩ := hQ j (Nat.le_of_succ_le_succ hj)
+    have e : (fun m (_ : Site ((P.chainScales n m).cellNum (n + 1))) ↦
+        P.levelAverageFamily n m (j + 1)) = fun m _ b ↦
+          (P.levelStepFamily n m j b).comp (P.levelAverageFamily n m j b) :=
+      funext fun m ↦ funext fun _ ↦ funext (P.levelAverageFamily_succ n m j)
+    rw [e]
+    exact ⟨_, ht.comp (U' := 𝔤ᶜ) hs⟩
+
 /-- **`Q_j(U(B))` is a vertex family along the chain** (Supplement `S-sec:symbols`, "Symbols";
-`S-prop:top-level` (b)), with a symbol at `0` onto at every momentum: `Q_0(U(B)) = 1` is constant
-(`IsVertexFamilyAlong.const`), `Q_{j+1}(U(B)) = Q̃_j(U(B)) Q_j(U(B))` is the composite of vertex
-families (`eventually_exists_isVertexFamilyAlong_levelStepFamily`, `IsVertexFamilyAlong.comp`), and
-the symbol at `0` may be taken to be the symbol `q(p')` of `Q_j(1)`, onto at every momentum
+`S-prop:top-level` (b)), with a symbol at `0` onto at every momentum: the steps are vertex
+families (`eventually_exists_isVertexFamilyAlong_levelStepFamily`), hence so are their composites
+(`exists_isVertexFamilyAlong_levelAverageFamily_of_levelStepFamily`), and the symbol at `0` may be
+taken to be the symbol `q(p')` of `Q_j(1)`, onto at every momentum
 (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`, `IsVertexFamilyAlong.withSymbolAtOne`). -/
 theorem eventually_exists_isVertexFamilyAlong_levelAverageFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
@@ -342,52 +336,8 @@ theorem eventually_exists_isVertexFamilyAlong_levelAverageFamily [ConnectedSpace
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m _ ↦ P.levelAverageFamily n m j) s := by
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelStepFamily,
-    eventually_analyticAt_chainLandauConfig] with P hQ hA n
-  have key : ∀ j (hj : j ≤ n + 1), ∃ s : VertexSymbols (LieSpace G.lieInput_of_compactSpace)
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) 𝔤ᶜ,
-      IsVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
-        (fun m ↦ bondTranslationRep (P.towerTranslationHom n m 0) G.lieInput_of_compactSpace)
-        (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
-        (fun m _ ↦ P.levelAverageFamily n m j) s := by
-    intro j
-    induction j with
-    | zero =>
-      intro hj
-      have e : (fun m (_ : Site ((P.chainScales n m).cellNum (n + 1))) ↦
-          P.levelAverageFamily n m 0) = fun _ _ _ ↦ 1 :=
-        funext fun m ↦ funext fun _ ↦ funext (P.levelAverageFamily_zero n m)
-      rw [e]
-      have hC (m : ℕ) : (bondTranslationRep (P.towerTranslationHom n m 0)
-          G.lieInput_of_compactSpace).IsIntertwiningMap
-          (bondTranslationRep (P.towerTranslationHom n m 0) G.lieInput_of_compactSpace)
-          ((1 : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →L[ℝ]
-            LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
-              _ →ₗ[ℝ] _) := by
-        simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
-          (bondTranslationRep (P.towerTranslationHom n m 0)
-            G.lieInput_of_compactSpace).isIntertwiningMap_id
-      have h := IsVertexFamilyAlong.const (l := atTop) (E := LieSpace G.lieInput_of_compactSpace)
-        (c := fun m ↦ P.towerBondChart n m 0 hj) (c' := fun m ↦ P.towerBondChart n m 0 hj)
-        (fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0)
-          G.lieInput_of_compactSpace)
-        (fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0)
-          G.lieInput_of_compactSpace) (C := fun _ _ ↦ 1) (fun m _ ↦ hC m)
-        (isTorusSymbolAlong_blochFibre_extendHom_one {0})
-      exact ⟨_, h⟩
-    | succ j ih =>
-      intro hj
-      obtain ⟨s, hs⟩ := ih (Nat.le_of_succ_le hj)
-      obtain ⟨t, ht⟩ := hQ n j (Nat.le_of_succ_le_succ hj)
-      have e : (fun m (_ : Site ((P.chainScales n m).cellNum (n + 1))) ↦
-          P.levelAverageFamily n m (j + 1)) = fun m _ b ↦
-            (P.levelStepFamily n m j b).comp (P.levelAverageFamily n m j b) :=
-        funext fun m ↦ funext fun _ ↦ funext (P.levelAverageFamily_succ n m j)
-      rw [e]
-      exact ⟨_, ht.comp (U' := 𝔤ᶜ) hs⟩
-  intro j hj
-  obtain ⟨s, hs⟩ := key j hj
+    eventually_analyticAt_chainLandauConfig] with P hQ hA n j hj
+  obtain ⟨s, hs⟩ := P.exists_isVertexFamilyAlong_levelAverageFamily_of_levelStepFamily n (hQ n) j hj
   obtain ⟨q, hq, hc, hper, hsurj⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
   refine ⟨_, fun p ↦ ?_,
     hs.withSymbolAtOne (g₀ := q) (fun m ↦ (hA n m).1) (hq.isTorusSymbolAlong hper hc.continuousOn)⟩

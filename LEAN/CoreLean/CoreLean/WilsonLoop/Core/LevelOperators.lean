@@ -40,6 +40,8 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
 * `CoreLean.WilsonLoop.levelGaugeAction hG h m k inN log U j`: **`D̄_j`**, the covariant
   derivative at `M^j(U)` at the spacing `L^j`; at `j = 0` it is `D_U` at the spacing `1`
   (`levelGaugeAction_zero`).
+* `CoreLean.WilsonLoop.levelStepAt hG h m k j V`: the step `Q̃(V)` at a configuration `V` of the
+  level `j`.
 * `CoreLean.WilsonLoop.levelStep hG h m k inN log U j`: **`Q̃_j`**, `L²` times the linear part of
   the relative average of one step at `M^j(U)`, from `T^{(j)}` to `T^{(j+1)}`; its composite
   `seqComp (levelStep …) j` is the compression of `L^{2j} Q_j(U)` (`seqComp_levelStep`) where the
@@ -278,18 +280,32 @@ theorem levelGaugeAction_zero :
   rw [levelGaugeAction, pow_zero]
   rfl
 
+/-- **The step `Q̃(V)` of the averages at a configuration `V` of the level `j`** (Supplement
+`S-sec:symbols`, Core `prop:relative-average`(iii)): the linear part `Q(V)` of the relative average
+of one step at `V` (`MultiscaleAverages.Qstep`), from the `𝔤`-valued `1`-forms of `T^{(j)}` to those
+of `T^{(j+1)}`, compressed to `𝔤`, times `L²`: the mean `Q(V)` read on the `ℓ²` spaces with the
+counting measure, the source's scalar products `a_j⁴ Σ` being carried to them by the isometries
+`a_j²` (module note "Units and normalisation").  The step `Q̃_j(U)` of the levels is its value at
+the averaged configuration `V = M^j(U)` (`levelStep`). -/
+def levelStepAt (j : ℕ) (V : Config N (nn h m k j)) :
+    LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) →ₗ[ℝ]
+      LieSpace.L2 hG (Fin 4 × Site (nn h m k (j + 1))) :=
+  LieSpace.compressForm1L2 hG ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j V).restrictScalars ℝ)
+
 /-- **The step `Q̃_j` of the averages from the level `j` to the level `j + 1`** (Supplement
-`S-sec:symbols`, Core `prop:relative-average`(iii)): the linear part `Q(M^j(U))` of the relative
-average of one step at the averaged configuration `M^j(U)` (`MultiscaleAverages.Qstep`), from the
-`𝔤`-valued `1`-forms of `T^{(j)}` to those of `T^{(j+1)}`, compressed to `𝔤`, times `L²`: the mean
-`Q(M^j(U))` read on the `ℓ²` spaces with the counting measure, the source's scalar products
-`a_j⁴ Σ` being carried to them by the isometries `a_j²` (module note "Units and
-normalisation"). -/
+`S-sec:symbols`, Core `prop:relative-average`(iii)): the step `Q̃(V)` (`levelStepAt`) at the
+averaged configuration `V = M^j(U)`, `L²` times the linear part `Q(M^j(U))` of the relative average
+of one step, compressed to `𝔤`. -/
 def levelStep (j : ℕ) :
     LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) →ₗ[ℝ]
       LieSpace.L2 hG (Fin 4 × Site (nn h m k (j + 1))) :=
-  LieSpace.compressForm1L2 hG
-    ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j (Mpow h m k inN log U j)).restrictScalars ℝ)
+  levelStepAt hG h m k j (Mpow h m k inN log U j)
+
+omit [NeZero N] in
+/-- **`Q̃_j(U)` is the step at the averaged configuration `M^j(U)`.** -/
+theorem levelStep_eq_levelStepAt (j : ℕ) :
+    levelStep hG h m k inN log U j = levelStepAt hG h m k j (Mpow h m k inN log U j) :=
+  rfl
 
 omit [NeZero N] in
 /-- **The composite of the steps is the compression of `L^{2j} Q_j(U)`** (Core
@@ -309,7 +325,7 @@ theorem seqComp_levelStep {j : ℕ}
   | zero => simp
   | succ j ih =>
     rw [seqComp_succ, ih fun i hi ↦ hQ i (hi.trans j.lt_succ_self), levelStep,
-      ← LieSpace.compressForm1L2_comp_of_mapsTo _ fun f μ y ↦ ?_]
+      levelStepAt, ← LieSpace.compressForm1L2_comp_of_mapsTo _ fun f μ y ↦ ?_]
     · congr 1
       refine LinearMap.ext fun B ↦ ?_
       simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, LinearMap.smul_apply,

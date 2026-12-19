@@ -259,8 +259,8 @@ theorem levelStep_comp_levelGaugeAction {j : ℕ} (hj : j < k)
         (LieSpace.valL2 hG _ f) μ x ∈ G.lie := fun f μ x ↦ by
     rw [← Nat.cast_pow, ← Complex.ofReal_natCast]
     exact D0L_mem_lie hG hV.isGField _ (LieSpace.valL2_apply_mem f) μ x
-  rw [levelStep, levelGaugeAction, levelGaugeAction, covariantDerivative, covariantDerivative,
-    levelGaugeAverage, ← LieSpace.compressForm01L2_comp_of_mapsTo _ hD,
+  rw [levelStep, levelStepAt, levelGaugeAction, levelGaugeAction, covariantDerivative,
+    covariantDerivative, levelGaugeAverage, ← LieSpace.compressForm01L2_comp_of_mapsTo _ hD,
     ← LieSpace.compressForm01L2_comp_compressL2_of_mapsTo _
       (smul_QpStep_valL2_mem_lie hG hV.trans_mem)]
   congr 1
