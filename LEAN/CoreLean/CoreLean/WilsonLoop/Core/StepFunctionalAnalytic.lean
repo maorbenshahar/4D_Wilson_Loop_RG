@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
 
 /-!
@@ -26,28 +27,28 @@ as `X` is jointly analytic at the points `(0, A)` of the compact set
 ## Main statements
 
 * `ZeroCouplingSetting.eventually_analyticAt_stepExponent`: the exponent `Σ_Y 𝐕(Y; A)` is jointly
-  analytic in `(B, A)` at the points `(0, A)` of the support of the cut-off, from its two parts,
-  the first proved in `Core/StepRemainderAnalytic.lean`, the second sorried with its labels:
+  analytic in `(B, A)` at the points `(0, A)` of the support of the cut-off, from its two parts:
   - `ZeroCouplingSetting.eventually_analyticAt_stepRemainder`: the remainder `𝐏^{(n)}(g; A)`
     (Core `eq:fluctuation-weight`, `def:fluctuation-remainder`, `thm:fluctuation-coordinates`,
     `thm:background-field`(iii), `lem:jacobian-factor`);
   - `ZeroCouplingSetting.eventually_analyticAt_stepOldActionSub`: the old terms
     `Σ_τ (𝐄_τ(U_n(A)) - 𝐄_τ(U_{n+1}))` of `eq:localised-action` (Core `thm:small-field-step`(i)
-    at the earlier steps, `def:regular-terms`).
+    at the earlier steps, `def:regular-terms`), from the analyticity of the old action along the
+    chain of the regular configurations (`IsOldActionAnalyticChain.analyticAt_torusOldAction`,
+    `eventually_isOldActionAnalyticChain_chainRegularData`).
 * `ZeroCouplingSetting.eventually_analyticAt_fluctFunctional`: **the fluctuation part of the step
   functional is analytic at `0`**; `eventually_polarisationBeta_stepFunctional`: so the moment of
   the step functional splits as in `eq:beta-split`.
 
 ## Implementation notes
 
-* **The two open parts.**  The remainder reads the step only (the minimiser of the moved field,
+* **The two parts.**  The remainder reads the step only (the minimiser of the moved field,
   the Jacobian of the coordinates, the gauge-fixing function and the Wilson action); the old terms
   read the step functionals of the earlier levels through the old action `torusOldAction`, so their
-  analyticity at the moved minimisers is an induction on the levels, of which this file's main
-  statement is the case of the data near `0` at the last level.  The induction needs the
-  analyticity of the step functionals of the levels at the data of the regular configurations,
-  not only near `0`, along a chain of configurations as for the measurability
-  (`IsOldActionMeasurableChain`, `Core/TorusOldActionMeasurable.lean`).
+  analyticity at the moved minimisers is an induction on the levels
+  (`IsOldActionAnalyticChain`, `Core/TorusOldActionAnalytic.lean`), along the regular
+  configurations of the levels and their averages (`Core/ChainOldActionAnalytic.lean`), of which
+  the old terms here are the case of the data near `0` at the last level.
 * **Real analyticity.**  The Core calls the functions holomorphic, in complex `B`; the statements
   here are real analyticity, which the complex statements imply.  The integrals are integrated as
   real power series (`analyticAt_integral_smul_of_isCompact`): no complexification of the
@@ -85,7 +86,15 @@ a threshold `ε > 0` such that for all couplings `g_j > 0`, all coefficients `β
 `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain which admits the step `n + 1`, the
 difference `E(U_n(A)) - E(U_{n+1})` of the old action (`torusOldAction`) at the moved minimiser of
 the fluctuation `A` and at the background, at the data `e^{iB}`, is analytic in `(B, A)` at
-`(0, A)` for every fluctuation `A` with `g_n ‖A(b)‖ ≤ t_n`. -/
+`(0, A)` for every fluctuation `A` with `g_n ‖A(b)‖ ≤ t_n`.
+
+The regular configurations of the levels and their averages form a chain for the analyticity of
+the old action (`eventually_isOldActionAnalyticChain_chainRegularData`), along which the old action
+of the level `n` is analytic (`IsOldActionAnalyticChain.analyticAt_torusOldAction`); the moved
+minimiser and the background are analytic families at `(0, A)`
+(`eventually_analyticFamilyAt_stepMovedMinimiser`, `analyticFamilyAt_stepBackground`) whose values
+there lie in the chain, the data `e^{i0}` being those of the regular configuration
+`U_{n+1}(e^{i0})` (`eventually_mem_chainRegularLevel_expChart`). -/
 theorem eventually_analyticAt_stepOldActionSub [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
@@ -98,11 +107,23 @@ theorem eventually_analyticAt_stepOldActionSub [ConnectedSpace G.carrier] :
                 (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
                   P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (n + 1)
                   (P.succ_le_k_chainScales n m) (GField.expChart p.1))) (0, A) := by
-  -- the old terms are read at the moved minimiser, an analytic family at `(0, A)`, and at the
-  -- background, analytic at `B = 0`
-  have _ := @eventually_analyticFamilyAt_stepMovedMinimiser
-  have _ := @analyticFamilyAt_stepBackground
-  sorry
+  filter_upwards [eventually_isOldActionAnalyticChain_chainRegularData.{0},
+    eventually_analyticFamilyAt_stepMovedMinimiser, analyticFamilyAt_stepBackground]
+    with P ⟨α, hα, hch⟩ ⟨ε₁, hε₁, hU⟩ hB
+  obtain ⟨ε₂, hε₂, hch⟩ := hch α hα le_rfl
+  refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ n m hm A hA ↦ ?_⟩
+  have hC := hch g t hg (fun j ↦ (hχ j).2.trans (min_le_right _ _)) n m hm
+  -- the old action of the level `n` is analytic along the families through the chain, the data
+  -- `e^{i0}` being the average of the regular configuration `U_{n+1}(e^{i0})`
+  obtain ⟨hreg, hav⟩ := (P.eventually_mem_chainRegularLevel_expChart hm le_rfl hα).self_of_nhds
+  have h1 : GField.expChart 0 ∈ P.chainRegularData n m α (n + 1) := ⟨_, _, hreg, hav⟩
+  -- the old action at the moved minimiser, an analytic family at `(0, A)`, and at the background,
+  -- analytic at `B = 0`
+  exact (hC.analyticAt_torusOldAction (fun j _ ↦ hg j) (fun j _ ↦ (hχ j).1) n (Nat.le_succ n)
+    (hU n m hm (g n) (t n) (hg n) ((hχ n).2.trans (min_le_left _ _)) A hA)
+    (hC.movedMinimiser_mem le_rfl h1 hA)).sub
+    (hC.analyticAt_torusOldAction (fun j _ ↦ hg j) (fun j _ ↦ (hχ j).1) n (Nat.le_succ n)
+      ((hB n m hm).comp_fst A) (hC.torusBackground_mem le_rfl h1))
 
 /-- **The exponent of the fluctuation integral is jointly analytic in the data and the
 fluctuation** (Core, `eq:localised-action`, `thm:small-field-step`(i)), in the regime, with a

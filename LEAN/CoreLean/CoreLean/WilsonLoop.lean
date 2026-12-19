@@ -124,6 +124,7 @@ import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
+import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.ChainRegularLevel
@@ -836,6 +837,7 @@ import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.TorusMovedBackground
 import CoreLean.WilsonLoop.Core.TorusMovedData
 import CoreLean.WilsonLoop.Core.TorusMovedField
+import CoreLean.WilsonLoop.Core.TorusOldActionAnalytic
 import CoreLean.WilsonLoop.Core.TorusOldActionBound
 import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
