@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
+import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
 
 /-!
@@ -98,6 +99,9 @@ theorem eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand
     0, 0}
   have _ := @ZeroCouplingSetting.exists_mul_sq_le_inner_levelGammaOperator_zero
   have _ := @ZeroCouplingSetting.eventually_levelCentralOperator_zero
+  -- the chart of the bonds `𝖼(𝕋)` on which the central map is to be a vertex family; that of the
+  -- star bonds, for `Γ`, is still to be built
+  have _ := @ZeroCouplingSetting.levelCoarseChart
   sorry
 
 /-! ### The symbols of the integrands -/
