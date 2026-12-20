@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 
 /-!
 # Analytic families of linear maps in finite dimension
@@ -38,7 +39,8 @@ renormalisation group, and their determinants, are formed from the configuration
   onto the ranges of an analytic family, injective at `t₀`, and the compressions `(1 - Π) A (1 - Π)`
   by them, are analytic.
 * `AnalyticAt.starProjection_ker`: the projections onto the kernels of an analytic family, onto at
-  `t₀`, are analytic.
+  `t₀`, are analytic; near `t₀` they are `1 - f^*(f f^*)⁻¹ f`
+  (`AnalyticAt.eventually_starProjection_ker_eq`).
 
 ## Implementation notes
 
@@ -191,6 +193,12 @@ theorem AnalyticAt.starProjection_range {f : E → V →ₗ[ℝ] W}
     (AnalyticAt.linearMap_ringInverse hff (isUnit_adjoint_comp_self hinj))
     (AnalyticAt.linearMap_adjoint hf)) w
 
+/-- **The adjoint of a linear map onto is injective**: its kernel is the orthogonal complement of
+the range (`LinearMap.orthogonal_range`). -/
+theorem LinearMap.injective_adjoint_of_surjective {f : V →ₗ[ℝ] W} (hf : Function.Surjective f) :
+    Function.Injective f.adjoint := by
+  rw [← ker_eq_bot, ← orthogonal_range, range_eq_top.2 hf, Submodule.top_orthogonal_eq_bot]
+
 /-- **The orthogonal projections onto the kernels of an analytic family of linear maps are
 analytic where the family is onto**: the kernel of `f` is the orthogonal complement of the range
 of `f^*` (`LinearMap.orthogonal_range`), and `f^*` is injective where `f` is onto
@@ -198,13 +206,27 @@ of `f^*` (`LinearMap.orthogonal_range`), and `f^*` is injective where `f` is ont
 theorem AnalyticAt.starProjection_ker {f : E → V →ₗ[ℝ] W}
     (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀) (hsurj : Function.Surjective (f t₀)) (v : V) :
     AnalyticAt ℝ (fun t ↦ (ker (f t)).starProjection v) t₀ := by
-  have hinj : Function.Injective (f t₀).adjoint := by
-    rw [← ker_eq_bot, ← orthogonal_range, range_eq_top.2 hsurj, Submodule.top_orthogonal_eq_bot]
   have h (t : E) : ker (f t) = (range (f t).adjoint)ᗮ := by
     rw [orthogonal_range, adjoint_adjoint]
   simp only [h, Submodule.starProjection_orthogonal_val]
   exact analyticAt_const.sub (AnalyticAt.starProjection_range (AnalyticAt.linearMap_adjoint hf)
-    hinj v)
+    (LinearMap.injective_adjoint_of_surjective hsurj) v)
+
+/-- **Near a point where an analytic family of linear maps is onto, the projections onto the
+kernels are `1 - f^*(f f^*)⁻¹ f`**
+(`LinearMap.id_sub_adjoint_comp_ringInverse_comp_eq_starProjection`): `f f^*` is invertible at
+`t₀`, `f^*` being injective there, hence near `t₀` (`AnalyticAt.eventually_isUnit_linearMap`).
+This is the form in which the derivatives of the projections are computed. -/
+theorem AnalyticAt.eventually_starProjection_ker_eq {f : E → V →ₗ[ℝ] W}
+    (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀) (hsurj : Function.Surjective (f t₀)) :
+    ∀ᶠ t in nhds t₀, ((ker (f t)).starProjection : V →ₗ[ℝ] V) =
+      LinearMap.id - (f t).adjoint ∘ₗ Ring.inverse (f t ∘ₗ (f t).adjoint) ∘ₗ f t := by
+  have hu : IsUnit (f t₀ ∘ₗ (f t₀).adjoint) := by
+    simpa only [adjoint_adjoint] using
+      isUnit_adjoint_comp_self (LinearMap.injective_adjoint_of_surjective hsurj)
+  filter_upwards [AnalyticAt.eventually_isUnit_linearMap
+    (AnalyticAt.linearMap_comp hf (AnalyticAt.linearMap_adjoint hf)) hu] with t ht
+  exact (id_sub_adjoint_comp_ringInverse_comp_eq_starProjection _ ht).symm
 
 /-- **The compressions `(1 - Π) A (1 - Π)` of an analytic family of operators by the projections
 `1 - Π` onto the orthogonal complements of the ranges of an analytic family of linear maps are
