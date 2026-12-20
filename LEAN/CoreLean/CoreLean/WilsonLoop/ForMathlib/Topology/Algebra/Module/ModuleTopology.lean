@@ -1,3 +1,5 @@
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 import Mathlib.RingTheory.Finiteness.Projective
 import Mathlib.Topology.Algebra.Module.ModuleTopology
 
@@ -29,7 +31,9 @@ proofs, for the auxiliary spaces of maps.
 
 * `LinearMap.continuous_uncurry_comp`: `(g, f) ↦ g ∘ₗ f` is continuous.
 * `Continuous.linearMap_comp`: the composite of continuous families of linear maps is continuous.
-* `IsModuleTopology.t2Space`: a finite projective module with its module topology is Hausdorff.
+* `IsModuleTopology.t2Space`: a finite projective module with its module topology is Hausdorff;
+  `LinearMap.ModuleTopology.t2Space` (scoped instance): so are the linear maps between
+  finite-dimensional spaces.
 -/
 
 namespace LinearMap
@@ -110,3 +114,18 @@ theorem IsModuleTopology.t2Space (R M : Type*) [TopologicalSpace R] [Ring R]
     [Module.Projective R M] [TopologicalSpace M] [IsModuleTopology R M] : T2Space M := by
   obtain ⟨_, -, g, -, hg, -⟩ := Module.Finite.exists_comp_eq_id_of_projective R M
   exact .of_injective_continuous hg (IsModuleTopology.continuous_of_linearMap g)
+
+namespace LinearMap.ModuleTopology
+
+/-- **The linear maps between finite-dimensional spaces are Hausdorff in the module topology**
+(scoped), over a Hausdorff topological field: they form a finite-dimensional space
+(`IsModuleTopology.t2Space`).  In particular the spaces of linear maps between finite-dimensional
+complex spaces, where the symbols of the operators live.  (Stated over a field rather than for
+finite free modules over a ring: the instance search for the freeness of the two modules of the
+symbols exceeds its size limit.) -/
+scoped instance t2Space {R M N : Type*} [Field R] [TopologicalSpace R] [IsTopologicalRing R]
+    [T2Space R] [AddCommGroup M] [Module R M] [Module.Finite R M] [AddCommGroup N] [Module R N]
+    [Module.Finite R N] : T2Space (M →ₗ[R] N) :=
+  IsModuleTopology.t2Space R _
+
+end LinearMap.ModuleTopology

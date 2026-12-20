@@ -4,7 +4,7 @@ import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauLift
-import CoreLean.WilsonLoop.Core.LandauSystemOne
+import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelLogCoordinates
@@ -430,8 +430,9 @@ that step explicit.
 
 The coefficients of first order: `DΦ(0)~` solves a fibre equation with an invertible symbol
 (`eventually_exists_fibreEquation_chainLogField`, which rests on the sorried
-`ZeroCouplingSetting.inf_ker_chainLandauSymbols_eq_bot`) and commutes with the translations
-(`eventually_isEquivariantNear_chainLogField`, `isIntertwiningMap_complexFieldDerivMap`), so its
+`ZeroCouplingSetting.mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero`) and commutes with
+the translations (`eventually_isEquivariantNear_chainLogField`,
+`isIntertwiningMap_complexFieldDerivMap`), so its
 fibres have a symbol (`HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`), which gives `φ₁`
 and `φ₁'` (`HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre`).  The coefficient of
 second order: `eventually_exists_cellSymbol₂_chainLogField` (sorried). -/

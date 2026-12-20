@@ -210,13 +210,6 @@ theorem surjective_of_hasFibreSymbol_seqComp_chainLevelStep_one (n j : ℕ) (hj 
     (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, q (p + ℓ) = q p)
     (p : EuclideanSpace ℝ (Fin 4)) : Function.Surjective (q p) := by
   obtain ⟨q₀, hq₀, hc₀, hper₀, hsurj₀⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
-  -- the instance search does not reach `Module.Projective` through `Module.Free` for this space
-  -- of linear maps on its own; the free instance found first unlocks it
-  have : Module.Free ℂ ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)) := inferInstance
-  have := IsModuleTopology.t2Space ℂ
-    ((Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ))
   rw [hq.unique (P.tendsto_chainScales_cellNum n (n + 1)) hq₀ hc hc₀ hper hper₀]
   exact hsurj₀ p
 

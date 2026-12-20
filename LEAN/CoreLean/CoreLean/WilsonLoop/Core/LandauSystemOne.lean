@@ -30,17 +30,13 @@ On the tori of the chain these are the operators `E₁ = Q_{n+1}(1)` (`chainAver
 fields of the tower, which commute with the translations of the top lattice.  Their complex
 extensions have symbols along the chain, continuous and periodic: `q(p)`
 (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), `(1 - q^*(qq^*)⁻¹q) h(p)`
-(`exists_hasFibreSymbol_chainCriticalityOne`, `qq^*` being invertible as `q(p)` is onto) and
-`(1 - g^*g) d^*d d^*` (`exists_hasFibreSymbol_chainLandauGaugeOne`), with `h`, `d` the symbols of
-`𝐇(1)`, `D(1)`, and `g` that of `P_{n+1}(1)`
+(`criticalitySymbol`, `hasFibreSymbol_chainCriticalityOne`, `qq^*` being invertible as `q(p)` is
+onto) and `(1 - g^*g) d^*d d^*` (`landauGaugeSymbol`, `hasFibreSymbol_chainLandauGaugeOne`), with
+`h`, `d` the symbols of `𝐇(1)`, `D(1)`, and `g` that of `P_{n+1}(1)`
 (`exists_hasFibreSymbol_chainGaugeAverageOne`).
 
-The system is not square; its normal equations are: the Gram operator
-`A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃` (`chainLandauGramOne`) has the symbol `q^*q + e₂^*e₂ + e₃^*e₃`
-(`exists_hasFibreSymbol_chainLandauGramOne`, `HasFibreSymbol.adjoint_comp`), invertible wherever
-the three symbols have no common kernel (`RealForm.ker_adjoint_comp_self_add_add`).  That they have
-none at `p ≢ 0` is `inf_ker_chainLandauSymbols_eq_bot` (**sorried**): the argument of
-`DomainSeq.eq_zero_of_inLandauGauge_oneC` on one fibre.
+The normal equations of the system, and the symbol of their Gram operator, are in
+`Core/LandauSymbolsKernel.lean`.
 
 ## Main definitions
 
@@ -50,6 +46,8 @@ none at `p ≢ 0` is `inf_ker_chainLandauSymbols_eq_bot` (**sorried**): the argu
 * `ZeroCouplingSetting.chainLandauGaugeOne`: `E₃ = (1 - PᵀP) DᵀD Dᵀ`.
 * `ZeroCouplingSetting.chainLandauGramOne`: `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`.
 * `ZeroCouplingSetting.complexChainAverageOne`, … : the complex extensions of the operators.
+* `ZeroCouplingSetting.criticalitySymbol`, `ZeroCouplingSetting.landauGaugeSymbol`: the symbols
+  `(1 - q^*(qq^*)⁻¹q) h` of `E₂` and `(1 - g^*g) d^*d d^*` of `E₃`.
 * `ZeroCouplingSetting.topFieldCast`: the fields of the top lattice as fields of the level `n + 1`
   of the tower.
 
@@ -58,18 +56,15 @@ none at `p ≢ 0` is `inf_ker_chainLandauSymbols_eq_bot` (**sorried**): the argu
 * `ZeroCouplingSetting.isIntertwiningMap_chainCriticalityOne`, … : the operators commute with the
   translations of the top lattice.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeAverageOne`,
-  `ZeroCouplingSetting.exists_hasFibreSymbol_chainCriticalityOne`,
-  `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGaugeOne`: their symbols.
+  `ZeroCouplingSetting.hasFibreSymbol_chainCriticalityOne`,
+  `ZeroCouplingSetting.hasFibreSymbol_chainLandauGaugeOne`: their symbols
+  (`exists_hasFibreSymbol_chainCriticalityOne`, `exists_hasFibreSymbol_chainLandauGaugeOne`).
 * `ZeroCouplingSetting.chainAverageOne_toLp_formCast`: `Q_{n+1}(1) = L^{2(n+1)} Q_{n+1}` on the
   fields of the fine lattice of the torus, and the kernels agree
   (`chainAverageOne_toLp_formCast_eq_zero_iff`).
 * `ZeroCouplingSetting.chainAverageKerProjOne_eq_starProjection`: `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` is the
   orthogonal projection onto `ker Q_{n+1}(1)`.
 * `ZeroCouplingSetting.chainCriticalityOne_eq_zero_iff`: `E₂X = 0` iff `𝐇(1)X ⊥ ker Q_{n+1}(1)`.
-* `ZeroCouplingSetting.inf_ker_chainLandauSymbols_eq_bot`: **sorried**, the symbols have no common
-  kernel at `p ≢ 0`.
-* `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne`: the symbol of `A`, invertible at
-  `p ≢ 0`.
 * `ZeroCouplingSetting.extendHom_topFieldCast`,
   `ZeroCouplingSetting.hasFibreSymbol_complexTopFieldCast`: the reading of the top fields is a
   transport, with the symbol `v ↦ v ∘ (d ↦ (d.1, ()))`;
@@ -96,7 +91,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
   (P : ZeroCouplingSetting G L)
 
 /-- The real form `PiLp 2 (D → 𝔤)` of the `𝔤^c`-valued functions on a cell `D`. -/
-local notation "cellForm" D =>
+local notation "cellForm " D:max =>
   RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
 /-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
@@ -343,24 +338,43 @@ theorem chainCriticalityOne_eq_zero_iff {n m : ℕ}
 
 /-! ### The symbols -/
 
+/-- **The symbol `(1 - q^*(qq^*)⁻¹q) h` of the criticality operator `E₂ = Π 𝐇(1)`**, for symbols
+`q` of `Q_{n+1}(1)` and `h` of `𝐇(1)`: the projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` taken fibrewise, for
+the extended inner products of the cells (`RealForm.adjoint`). -/
+def criticalitySymbol {D D' : Type} [Fintype D] [Fintype D']
+    (q : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ))
+    (h : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → 𝔤ᶜ)) (p : EuclideanSpace ℝ (Fin 4)) :
+    Module.End ℂ (D → 𝔤ᶜ) :=
+  (LinearMap.id - (cellForm D).adjoint (cellForm D') (q p) ∘ₗ
+    Ring.inverse (q p ∘ₗ (cellForm D).adjoint (cellForm D') (q p)) ∘ₗ q p) ∘ₗ h p
+
 /-- **The symbol of the criticality operator `E₂ = Π 𝐇(1)`** (Supplement `S-sec:symbols`,
-"Symbols": "inverses, projections ... are taken fibrewise"): along the chain, the complex extension
-of `E₂` has the symbol `(1 - q(p)^*(q(p)q(p)^*)⁻¹q(p)) h(p)`, `q` the symbol of `Q_{n+1}(1)`
-(`exists_hasFibreSymbol_seqComp_chainLevelStep_one`) and `h` that of `𝐇(1)`
-(`exists_hasLimitKernel_levelHessian_one`), continuous, since `q(p)q(p)^*` is invertible at every
-`p` (`q(p)` is onto), and periodic. -/
-theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
-    ∃ e : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ),
-      HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+"Symbols": "inverses, projections ... are taken fibrewise"): along the chain, for symbols `q` of
+`Q_{n+1}(1)`, onto at every momentum, and `h` of `𝐇(1)`, continuous and periodic, the complex
+extension of `E₂` has the symbol `(1 - q(p)^*(q(p)q(p)^*)⁻¹q(p)) h(p)`, continuous, since
+`q(p)q(p)^*` is invertible at every `p`, and periodic. -/
+theorem hasFibreSymbol_chainCriticalityOne (n : ℕ)
+    {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
+    (hq : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m (n + 1) le_rfl) (fun m ↦ P.complexChainAverageOne n m) q)
+    (hc : Continuous q) (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
+      q (p + ℓ) = q p) (hsurj : ∀ p, Function.Surjective (q p))
+    {h : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
+    (hh : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+        (cellForm (Fin 4 × Site (P.levelSize n m 0)))
+        (levelHessian G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0)))) h)
+    (hhc : Continuous h) (hhper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
+      h (p + ℓ) = h p) :
+    HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
-          (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCriticalityOne n m)) e ∧
-      Continuous e ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, e (p + ℓ) = e p := by
-  obtain ⟨q, hq, hc, hper, hsurj⟩ :=
-    P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
-  obtain ⟨S, κ, hS, hH⟩ := P.exists_hasLimitKernel_levelHessian_one n
-  have hh := hH.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS
-  simp only [← RealForm.extendHom_self] at hh
+        (fun m ↦ P.complexChainCriticalityOne n m) (criticalitySymbol q h) ∧
+      Continuous (criticalitySymbol q h) ∧
+      ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
+        criticalitySymbol q h (p + ℓ) = criticalitySymbol q h p := by
+  unfold criticalitySymbol
   -- the complex extensions commute with the translations
   have hQi (m : ℕ) :=
     (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_translationL2
@@ -378,7 +392,7 @@ theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
     rw [← RealForm.extendHom_comp, RealForm.extendHom_self]
     simpa only [RealForm.extendAlgHom_apply] using (P.isUnit_chainAverageOne_comp_adjoint n m).map
       (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendAlgHom)
-  have h := hh.comp ((HasFibreSymbol.id atTop _).sub ((hq.comp hM (.of_forall hQi)).comp hQa
+  have hE := hh.comp ((HasFibreSymbol.id atTop _).sub ((hq.comp hM (.of_forall hQi)).comp hQa
     (.of_forall fun m ↦ ((hQi m).comp (hQai m)).ringInverse.comp (hQi m))))
     (.of_forall hHi)
   -- `q(p)q(p)^*` is invertible
@@ -395,13 +409,10 @@ theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
   have hqa : Continuous fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) :=
     (RealForm.continuous_adjoint _ _).comp hc
-  refine ⟨fun p ↦ (LinearMap.id - (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) ∘ₗ
-        Ring.inverse (q p ∘ₗ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-          (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) ∘ₗ q p) ∘ₗ
-      kernelSymbol S κ p, ?_, ?_, fun ℓ hℓ p ↦ ?_⟩
-  · convert h using 2 with m
-    rw [chainCriticalityOne, chainAverageKerProjOne, RealForm.extendHom_self,
+  refine ⟨?_, ?_, fun ℓ hℓ p ↦ ?_⟩
+  · convert hE using 2 with m
+    rw [complexChainCriticalityOne, chainCriticalityOne, chainAverageKerProjOne,
+      RealForm.extendHom_self,
       RealForm.extend_comp, RealForm.extend_sub, RealForm.extend_id,
       ← RealForm.extendHom_self (f := levelHessian _ _),
       ← RealForm.extendHom_self (f := LinearMap.adjoint _ ∘ₗ _),
@@ -417,8 +428,26 @@ theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
       continuous_iff_continuousAt.2 fun p ↦
         ContinuousAt.comp (x := p) (Module.End.continuousAt_ringInverse (hu p)) hqq.continuousAt
     exact (continuous_const.sub (hqa.linearMap_comp (hinv.linearMap_comp hc))).linearMap_comp
-      (continuous_kernelSymbol S κ)
-  · simp only [hper ℓ hℓ, kernelSymbol_add_of_mem_cubicLattice S κ p hℓ]
+      hhc
+  · simp only [hper ℓ hℓ, hhper ℓ hℓ]
+
+/-- **The criticality operator `E₂ = Π 𝐇(1)` has a symbol along the chain**, continuous and
+periodic (`hasFibreSymbol_chainCriticalityOne`, with the symbol `q` of `Q_{n+1}(1)` of
+`exists_hasFibreSymbol_seqComp_chainLevelStep_one` and the symbol of `𝐇(1)` of
+`exists_hasLimitKernel_levelHessian_one`). -/
+theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
+    ∃ e : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ),
+      HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.complexChainCriticalityOne n m) e ∧
+      Continuous e ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, e (p + ℓ) = e p := by
+  obtain ⟨q, hq, hc, hper, hsurj⟩ :=
+    P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
+  obtain ⟨S, κ, hS, hH⟩ := P.exists_hasLimitKernel_levelHessian_one n
+  have hh := hH.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS
+  simp only [← RealForm.extendHom_self] at hh
+  exact ⟨_, P.hasFibreSymbol_chainCriticalityOne n hq hc hper hsurj hh
+    (continuous_kernelSymbol S κ) fun ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice S κ p hℓ⟩
 
 /-- **The coarse gauge average `P_{n+1}(1)` has a symbol along the chain** (Supplement
 `S-sec:symbols`, "Symbols": at `U = 1` the fibre of each operator is its infinite-volume symbol):
@@ -450,20 +479,42 @@ theorem exists_hasFibreSymbol_chainGaugeAverageOne (n : ℕ) :
     (fun i hi ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice (S i hi) (κ i hi) p hℓ) (n + 1) le_rfl
   exact ⟨g, hg, hc, hper⟩
 
+/-- **The symbol `(1 - g^*g) d^*d d^*` of the operator of the Landau gauge `E₃ = Π' Δ Dᵀ`**, for a
+symbol `g` of `P_{n+1}(1)`, with `d = levelGaugeSymbol` the symbol of the gradient `D̄_0(1)`, for
+the extended inner products of the cells (`RealForm.adjoint`). -/
+def landauGaugeSymbol (n : ℕ)
+    (g : EuclideanSpace ℝ (Fin 4) →
+      ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ))
+    (p : EuclideanSpace ℝ (Fin 4)) :
+    (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) :=
+  ((LinearMap.id - (cellForm (Fin 4 → Fin (L ^ (n + 1)))).adjoint
+      (cellForm (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))) (g p) ∘ₗ g p) ∘ₗ
+    ((cellForm (Fin 4 → Fin (L ^ (n + 1 - 0)))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))))) (P.levelGaugeSymbol n 0 p) ∘ₗ
+        P.levelGaugeSymbol n 0 p)) ∘ₗ
+    (cellForm (Fin 4 → Fin (L ^ (n + 1 - 0)))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))))) (P.levelGaugeSymbol n 0 p)
+
 /-- **The symbol of the operator of the Landau gauge `E₃ = Π' Δ Dᵀ`** (Supplement `S-sec:symbols`,
-"Symbols"): along the chain, the complex extension of `E₃` has the symbol
-`(1 - g(p)^*g(p)) d(p)^*d(p) d(p)^*`, `d = levelGaugeSymbol` the symbol of the gradient `D̄_0(1)`
-(`hasFibreSymbol_chainLevelGaugeAction_one`) and `g` that of `P_{n+1}(1)`
-(`exists_hasFibreSymbol_chainGaugeAverageOne`), continuous and periodic. -/
-theorem exists_hasFibreSymbol_chainLandauGaugeOne (n : ℕ) :
-    ∃ e : EuclideanSpace ℝ (Fin 4) →
-        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ),
-      HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+"Symbols"): along the chain, for a symbol `g` of `P_{n+1}(1)`, continuous and periodic, the complex
+extension of `E₃` has the symbol `(1 - g(p)^*g(p)) d(p)^*d(p) d(p)^*` (`landauGaugeSymbol`), `d`
+the symbol of the gradient `D̄_0(1)` (`hasFibreSymbol_chainLevelGaugeAction_one`), continuous and
+periodic. -/
+theorem hasFibreSymbol_chainLandauGaugeOne (n : ℕ)
+    {g : EuclideanSpace ℝ (Fin 4) →
+      ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
+    (hg : HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerChart n m (n + 1) le_rfl)
+      (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
+        (cellForm (Site (P.levelSize n m (n + 1)))) (P.chainGaugeAverageOne n m)) g)
+    (hgc : Continuous g)
+    (hgper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, g (p + ℓ) = g p) :
+    HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
-        (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
-          (cellForm (Site (P.levelSize n m 0))) (P.chainLandauGaugeOne n m)) e ∧
-      Continuous e ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, e (p + ℓ) = e p := by
-  obtain ⟨g, hg, hgc, hgper⟩ := P.exists_hasFibreSymbol_chainGaugeAverageOne n
+        (fun m ↦ P.complexChainLandauGaugeOne n m) (P.landauGaugeSymbol n g) ∧
+      Continuous (P.landauGaugeSymbol n g) ∧
+      ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
+        P.landauGaugeSymbol n g (p + ℓ) = P.landauGaugeSymbol n g p := by
   -- the complex extensions commute with the translations
   have hPi (m : ℕ) :=
     (P.isIntertwiningMap_chainGaugeAverageOne (n := n) (m := m)).extendHom_translationL2
@@ -482,16 +533,11 @@ theorem exists_hasFibreSymbol_chainLandauGaugeOne (n : ℕ) :
   have hda := P.hasFibreSymbol_adjoint_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
   have h := hda.comp ((hd.comp hda (.of_forall hDi)).comp hproj
     (.of_forall fun m ↦ (hDai m).comp (hDi m))) (.of_forall hDai)
-  refine ⟨fun p ↦ ((LinearMap.id - (cellForm (Fin 4 → Fin (L ^ (n + 1)))).adjoint
-      (cellForm (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))) (g p) ∘ₗ g p) ∘ₗ
-        ((cellForm (Fin 4 → Fin (L ^ (n + 1 - 0)))).adjoint
-          (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))))) (P.levelGaugeSymbol n 0 p) ∘ₗ
-            P.levelGaugeSymbol n 0 p)) ∘ₗ
-      (cellForm (Fin 4 → Fin (L ^ (n + 1 - 0)))).adjoint
-        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))))) (P.levelGaugeSymbol n 0 p),
-    ?_, ?_, fun ℓ hℓ p ↦ ?_⟩
+  unfold landauGaugeSymbol
+  refine ⟨?_, ?_, fun ℓ hℓ p ↦ ?_⟩
   · convert h using 2 with m
-    rw [chainLandauGaugeOne, chainGaugeAverageKerProjOne, chainLaplacianOne,
+    rw [complexChainLandauGaugeOne, chainLandauGaugeOne, chainGaugeAverageKerProjOne,
+      chainLaplacianOne,
       RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))), RealForm.extendHom_self,
       RealForm.extend_comp, RealForm.extend_sub, RealForm.extend_id,
       ← RealForm.extendHom_self (f := LinearMap.adjoint (P.chainGaugeAverageOne n m) ∘ₗ _),
@@ -506,94 +552,18 @@ theorem exists_hasFibreSymbol_chainLandauGaugeOne (n : ℕ) :
       (hdac.linearMap_comp hdc)).linearMap_comp hdac
   · simp only [hgper ℓ hℓ, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ]
 
-/-- **The symbols of the three equations have no common kernel off `p ≡ 0`** (Supplement
-`S-lem:top-taylor` (i): `X = H_kB` is the only solution of the equations of the lift; Core
-`prop:fixed-points`, `def:landau-gauge`): for continuous symbols `q`, `e₂`, `e₃` of the constraint
-`Q_{n+1}(1)`, the criticality `E₂` and the Landau gauge `E₃` along the chain, at every momentum
-`p ≢ 0` the three fibres have no common kernel.  The symbols are fixed by the operators
-(`HasFibreSymbol.unique`: the momenta of the tori are dense), so the statement does not depend on
-the choice of `q`, `e₂`, `e₃`.
-
-**Sorried.**  The planned proof is the argument of `DomainSeq.eq_zero_of_inLandauGauge_oneC` on one
-fibre.  Let `q(p)v = e₂(p)v = e₃(p)v = 0`.  The fibre of `𝐇(1) = ∂ᵀ∂` is `c(p)^*c(p)`, `c` the
-symbol of the curvature; `e₂(p)v = 0` puts `c(p)^*c(p)v` in the range of `q(p)^*`, so
-`‖c(p)v‖² = ⟨c(p)^*c(p)v, v⟩ = 0` as `q(p)v = 0`.  At `p ≢ 0` the fibre complex has no harmonic
-forms, so `v = d(p)ω` with `d = levelGaugeSymbol` the symbol of the gradient.  The relation
-`Q_{n+1}D = D̄_{n+1}P_{n+1}` (`seqComp_levelStep_comp_levelGaugeAction`) gives
-`d̄(p)g(p)ω = q(p)v = 0`, and the coarse gradient is injective at `p ≢ 0`
-(`levelGaugeSymbol_injective`), so `g(p)ω = 0`.  Then `e₃(p)v = 0` puts `Δ(p)²ω` in the range of
-`g(p)^*`, so `‖Δ(p)ω‖² = ⟨Δ(p)²ω, ω⟩ = 0`, and `v = d(p)ω = 0` as `‖d(p)ω‖² = ⟨Δ(p)ω, ω⟩`. -/
-theorem inf_ker_chainLandauSymbols_eq_bot (n : ℕ)
-    {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
-    {e₂ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
-    {e₃ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
-    (hq : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
-      (fun m ↦ P.complexChainAverageOne n m) q)
-    (he₂ : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.complexChainCriticalityOne n m) e₂)
-    (he₃ : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.complexChainLandauGaugeOne n m) e₃)
-    (hqc : Continuous q) (he₂c : Continuous e₂) (he₃c : Continuous e₃)
-    {p : EuclideanSpace ℝ (Fin 4)} (hp : 0 < momentumDist p) :
-    LinearMap.ker (q p) ⊓ LinearMap.ker (e₂ p) ⊓ LinearMap.ker (e₃ p) = ⊥ := by
-  sorry
-
-/-- **The symbol of the Gram operator of the Landau system** (Supplement `S-sec:symbols`,
-"Symbols"): for a symbol `q` of `Q_{n+1}(1)` along the chain, continuous and periodic, the complex
-extension of `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃` (`chainLandauGramOne`) has a symbol `s`, continuous and
-periodic, invertible at every `p ≢ 0`: `s(p) = q(p)^*q(p) + e₂(p)^*e₂(p) + e₃(p)^*e₃(p)`
-(`HasFibreSymbol.adjoint_comp`), whose kernel is the common kernel of `q(p)`, `e₂(p)`, `e₃(p)`
-(`RealForm.ker_adjoint_comp_self_add_add`), trivial off `p ≡ 0`
-(`inf_ker_chainLandauSymbols_eq_bot`). -/
-theorem exists_hasFibreSymbol_chainLandauGramOne (n : ℕ)
-    {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
-      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
-    (hq : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
-      (fun m ↦ P.complexChainAverageOne n m) q)
-    (hqc : Continuous q)
-    (hqper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, q (p + ℓ) = q p) :
-    ∃ s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ),
+/-- **The operator of the Landau gauge `E₃ = Π' Δ Dᵀ` has a symbol along the chain**, continuous
+and periodic (`hasFibreSymbol_chainLandauGaugeOne`, with the symbol of `P_{n+1}(1)` of
+`exists_hasFibreSymbol_chainGaugeAverageOne`). -/
+theorem exists_hasFibreSymbol_chainLandauGaugeOne (n : ℕ) :
+    ∃ e : EuclideanSpace ℝ (Fin 4) →
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ),
       HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.complexChainLandauGramOne n m)
-        s ∧
-      Continuous s ∧ (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, s (p + ℓ) = s p) ∧
-      ∀ p, 0 < momentumDist p → IsUnit (s p) := by
-  obtain ⟨e₂, he₂, he₂c, he₂per⟩ := P.exists_hasFibreSymbol_chainCriticalityOne n
-  obtain ⟨e₃, he₃, he₃c, he₃per⟩ := P.exists_hasFibreSymbol_chainLandauGaugeOne n
-  have h := ((HasFibreSymbol.adjoint_comp _ _ _ hq hq
-    (.of_forall fun _ ↦ P.isIntertwiningMap_chainAverageOne)
-    (.of_forall fun _ ↦ P.isIntertwiningMap_chainAverageOne)).add
-    (HasFibreSymbol.adjoint_comp _ _ _ he₂ he₂
-      (.of_forall fun _ ↦ P.isIntertwiningMap_chainCriticalityOne)
-      (.of_forall fun _ ↦ P.isIntertwiningMap_chainCriticalityOne))).add
-    (HasFibreSymbol.adjoint_comp _ _ _ he₃ he₃
-      (.of_forall fun _ ↦ P.isIntertwiningMap_chainLandauGaugeOne)
-      (.of_forall fun _ ↦ P.isIntertwiningMap_chainLandauGaugeOne))
-  have hadj {D D' : Type} [Fintype D] [Fintype D']
-      {t : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)} (ht : Continuous t) :
-      Continuous fun p ↦ (cellForm D).adjoint (cellForm D') (t p) ∘ₗ t p :=
-    ((RealForm.continuous_adjoint _ _).comp ht).linearMap_comp ht
-  refine ⟨fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) ∘ₗ q p +
-    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) (e₂ p) ∘ₗ e₂ p +
-    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-      (cellForm (Fin 4 → Fin (L ^ (n + 1)))) (e₃ p) ∘ₗ e₃ p, ?_, ?_, fun ℓ hℓ p ↦ ?_, fun p hp ↦ ?_⟩
-  · convert h using 2 with m
-    rw [complexChainLandauGramOne, chainLandauGramOne, RealForm.extend_add, RealForm.extend_add,
-      RealForm.extendHom_self,
-      RealForm.extendHom_self, RealForm.extendHom_self]
-  · exact ((hadj hqc).add (hadj he₂c)).add (hadj he₃c)
-  · simp only [hqper ℓ hℓ, he₂per ℓ hℓ, he₃per ℓ hℓ]
-  · rw [LinearMap.isUnit_iff_ker_eq_bot, RealForm.ker_adjoint_comp_self_add_add]
-    exact P.inf_ker_chainLandauSymbols_eq_bot n hq he₂ he₃ hqc he₂c he₃c hp
+        (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.complexChainLandauGaugeOne n m) e ∧
+      Continuous e ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, e (p + ℓ) = e p := by
+  obtain ⟨g, hg, hgc, hgper⟩ := P.exists_hasFibreSymbol_chainGaugeAverageOne n
+  exact ⟨_, P.hasFibreSymbol_chainLandauGaugeOne n hg hgc hgper⟩
 
 /-! ### The fields of the top lattice on the tower -/
 

@@ -49,6 +49,9 @@ adjoint of the extension of a real map is the extension of its adjoint
   it commutes with the inverse.
 * `RealForm.ker_adjoint_comp_self`: `T*T` and `T` have the same kernel;
   `RealForm.sesqExtend_adjoint_comp_self_apply`: `b(x, T^*T x) = ‖T x‖²`;
+  `RealForm.sesqExtend_inner_eq_zero_of_mem_range_adjoint`: `ker Q ⊥ ran Q^*`;
+  `RealForm.eq_zero_of_adjoint_comp_self_apply_mem_range_adjoint`: `Qx = 0` and
+  `T^*Tx ∈ ran Q^*` give `Tx = 0`;
   `RealForm.ker_adjoint_comp_self_add_add`: the Gram operator `Σ_i T_i^*T_i` of three maps has
   their joint kernel;
   `RealForm.injective_adjoint_of_surjective`: the adjoint of a surjective map is injective.
@@ -366,6 +369,25 @@ theorem sesqExtend_adjoint_comp_self_apply (T : V →ₗ[ℂ] V₁) (x : V) :
     e.sesqExtend (innerₗ E) x (e.adjoint e₁ T (T x)) =
       (‖e₁.reHom (T x)‖ ^ 2 + ‖e₁.imHom (T x)‖ ^ 2 : ℝ) := by
   rw [← e.isAdjointPair_adjoint e₁ T, sesqExtend_inner_self]
+
+variable {e e₁} in
+/-- **A vector of `ker Q` is orthogonal to the range of `Q^*`**: `b(x, Q^*w) = b₁(Qx, w) = 0`
+(`isAdjointPair_adjoint`). -/
+theorem sesqExtend_inner_eq_zero_of_mem_range_adjoint {Q : V →ₗ[ℂ] V₁} {x y : V} (hx : Q x = 0)
+    (hy : y ∈ LinearMap.range (e.adjoint e₁ Q)) : e.sesqExtend (innerₗ E) x y = 0 := by
+  obtain ⟨w, rfl⟩ := hy
+  rw [← e.isAdjointPair_adjoint e₁ Q, hx, map_zero, LinearMap.zero_apply]
+
+variable {e e₁ e₂} in
+/-- **A vector of `ker Q` with `T^*T x` in the range of `Q^*` is in `ker T`**: the normal equations
+of the least squares problem "minimise `‖Tx‖` on `ker Q`" have no nonzero solution of value `0`.
+`‖Tx‖² = b(x, T^*T x)` vanishes since `x ∈ ker Q` is orthogonal to the range of `Q^*`
+(`sesqExtend_inner_eq_zero_of_mem_range_adjoint`). -/
+theorem eq_zero_of_adjoint_comp_self_apply_mem_range_adjoint {Q : V →ₗ[ℂ] V₁}
+    {T : V →ₗ[ℂ] V₂} {x : V} (hx : Q x = 0)
+    (hT : e.adjoint e₂ T (T x) ∈ LinearMap.range (e.adjoint e₁ Q)) : T x = 0 :=
+  e₂.sesqExtend_inner_self_eq_zero.1 <| by
+    rw [e.isAdjointPair_adjoint e₂ T, sesqExtend_inner_eq_zero_of_mem_range_adjoint hx hT]
 
 /-- **`T₁^*T₁ + T₂^*T₂ + T₃^*T₃` has the joint kernel of the `T_i`** (the normal equations of the
 system `T₁x = T₂x = T₃x = 0`): `b(x, Σ_i T_i^*T_i x) = Σ_i ‖T_i x‖²`

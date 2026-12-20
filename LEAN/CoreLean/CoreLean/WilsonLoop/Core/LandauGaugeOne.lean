@@ -20,7 +20,10 @@ single layer of the torus sequence (`DomainSeq.Qpseq_torus_eq_zero`).  The proje
 
 ## Main statements
 
+* `ZeroCouplingSetting.isRegularStep_Mpow_one`: `1` is regular at every step of the chain.
 * `ZeroCouplingSetting.chainGaugeAverageOne_comp_adjoint`: `P_{n+1}(1) P_{n+1}(1)ᵀ = 1`.
+* `ZeroCouplingSetting.chainAverageOne_comp_chainLevelGaugeAction_one`:
+  `Q_{n+1}(1) D = D̄_{n+1}(1) P_{n+1}(1)`.
 * `ZeroCouplingSetting.chainGaugeAverageKerProjOne_eq_starProjection`: `Π' = 1 - PᵀP` is the
   orthogonal projection onto `ker P_{n+1}(1)`.
 * `ZeroCouplingSetting.chainGaugeAverageOne_apply_eq_zero_iff`: the kernel of `P_{n+1}(1)`.
@@ -55,16 +58,36 @@ theorem chainLevelGaugeAverage_one (n m : ℕ) :
   change levelGaugeAverage _ _ _ _ _ _ (P.towerConfig n m 1) = _
   rw [towerConfig, Config.cast_one]
 
+/-- **The trivial configuration is regular at every step of the chain**: its averaged
+configurations are `1` (`Mpow_inBall_one`), which is regular at every step
+(`eventually_isRegularStep_nhds_one`). -/
+theorem isRegularStep_Mpow_one {n i : ℕ} (m : ℕ) (hi : i ≤ n + 1) :
+    IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius i
+      (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+        (Average.InBall P.r) Average.logU 1 i) := by
+  rw [Mpow_inBall_one (P.le_chainScales_k (n := n) m hi)]
+  exact (eventually_isRegularStep_nhds_one G G.isClosed_mats P.isLogRadius.pos _ _ _ i).self_of_nhds
+    fun _ _ ↦ G.carrier.one_mem
+
 /-- **`P_{n+1}(1) P_{n+1}(1)ᵀ = 1`** (Supplement `S-eq:linear-setting`): the trivial configuration
-is regular at every step (`eventually_isRegularStep_nhds_one`), so
-`seqComp_levelGaugeAverage_comp_adjoint` applies. -/
+is regular at every step (`isRegularStep_Mpow_one`), so `seqComp_levelGaugeAverage_comp_adjoint`
+applies. -/
 theorem chainGaugeAverageOne_comp_adjoint (n m : ℕ) :
     P.chainGaugeAverageOne n m ∘ₗ (P.chainGaugeAverageOne n m).adjoint = LinearMap.id := by
   rw [chainGaugeAverageOne, chainLevelGaugeAverage_one]
-  refine seqComp_levelGaugeAverage_comp_adjoint (P.le_chainScales_k m le_rfl) fun i _ ↦ ?_
-  rw [Mpow_inBall_one (P.le_chainScales_k (n := n) m (by omega))]
-  exact (eventually_isRegularStep_nhds_one G G.isClosed_mats P.isLogRadius.pos _ _ _ i).self_of_nhds
-    fun _ _ ↦ G.carrier.one_mem
+  exact seqComp_levelGaugeAverage_comp_adjoint (P.le_chainScales_k m le_rfl) fun i hi ↦
+    P.isRegularStep_Mpow_one m hi.le
+
+/-- **`Q_{n+1}(1) D = D̄_{n+1}(1) P_{n+1}(1)`** (Supplement `S-eq:covariance-of-average`) on the
+torus of the chain: the trivial configuration is regular at every step (`isRegularStep_Mpow_one`),
+so `seqComp_levelStep_comp_levelGaugeAction` applies. -/
+theorem chainAverageOne_comp_chainLevelGaugeAction_one (n m : ℕ) :
+    P.chainAverageOne n m ∘ₗ P.chainLevelGaugeAction n m 1 0 =
+      P.chainLevelGaugeAction n m 1 (n + 1) ∘ₗ P.chainGaugeAverageOne n m := by
+  refine seqComp_levelStep_comp_levelGaugeAction (P.le_chainScales_k m le_rfl) (fun i hi ↦ ?_)
+    fun _ _ ↦ rfl
+  rw [towerConfig, Config.cast_one]
+  exact P.isRegularStep_Mpow_one m hi.le
 
 /-- **`Π' = 1 - PᵀP` is the orthogonal projection onto `ker P_{n+1}(1)`**: `PPᵀ = 1`
 (`chainGaugeAverageOne_comp_adjoint`), so `1 - PᵀP = 1 - Pᵀ(PPᵀ)⁻¹P`
