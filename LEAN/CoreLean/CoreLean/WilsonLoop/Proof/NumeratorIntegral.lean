@@ -201,7 +201,11 @@ at every order: the integrand is dominated by the test function
 (`isBigO_integrand_historyDensity`).  At the orders `n ≥ 1` this rests on the domination of the new
 terms of a step by the tests of a fresh density
 (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`) and its transport by the operation `𝐑`
-(`CoreTerm.isBigO_integrand_rOperationCoreTerm`), both `sorry` (debt #920).  Tentative. -/
+(`CoreTerm.isBigO_integrand_rOperationCoreTerm`).  Three named `sorry`s remain below it (debt
+#920): the geometry of the proof of `lem:box-tests`
+(`Label.mem_refine_D₁_of_mem_freshTestCubes_step`), the bound of the factors of the measure
+of a new term (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, tentative:
+the Core keeps them in the operation `𝐓_{n+1}`), and the transport by `𝐑`. -/
 theorem exists_norm_reducedIntegrand_historyDensity_le {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
