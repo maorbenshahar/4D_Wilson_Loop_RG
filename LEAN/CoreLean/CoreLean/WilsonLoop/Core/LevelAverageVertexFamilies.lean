@@ -208,16 +208,21 @@ theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j
   -- the decimation `up` multiplies by `2 h + 1` with the block radius `h = (L - 1) / 2` of the
   -- chain, which is `(L - 1) / 2` for every `m` by definition (`blockRadius`, `chainScales_L`)
   refine ⟨_, _, _, _, hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
-    (L := 2 * ((L - 1) / 2) + 1) (v := stepBoxOffset ((L - 1) / 2)) (κ := Prod.fst)
+    (L₀ := 2 * ((L - 1) / 2) + 1) (L := 2 * ((L - 1) / 2) + 1)
+    (v := stepBoxOffset ((L - 1) / 2)) (κ := Prod.fst)
     (w := fun b ↦ stepBoxOffset ((L - 1) / 2) b.2)
     (C := bareStepCoeff G.lieInput_of_compactSpace ((L - 1) / 2))
+    (ι₀ := fun m ↦
+      up (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j)
     (ι := fun m ↦ up (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j)
     (P.tendsto_chainScales_cellNum n (n + 1))
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j (hj.trans n.le_succ))
     (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j (hj.trans n.le_succ))
     (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m (j + 1) _).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
-    ?_ ?_ ?_ _ _ _⟩
+    ?_ ?_ ?_ ?_ _ _ _⟩
+  · exact fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
   · exact fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
   · exact fun x μ ν ↦ (analyticAt_bareStepCoeff _ _ x μ ν).contDiffAt
   · exact .of_forall fun _ _ ↦

@@ -111,7 +111,8 @@ theorem isDecimatedBondLocalStencil_bareMapFamily_levelStepAt [NeZero N] {h m k 
     IsDecimatedBondLocalStencil
       ((AddAction.FundamentalChart.self (Site (nn h m k j))).prodSnd (Fin 4))
       ((AddAction.FundamentalChart.self (Site (nn h m k (j + 1)))).prodSnd (Fin 4))
-      (up h m k j) (stepBoxOffset h) Prod.fst (fun b ↦ stepBoxOffset h b.2) (bareStepCoeff hG h)
+      (up h m k j) (up h m k j) (stepBoxOffset h) Prod.fst (fun b ↦ stepBoxOffset h b.2)
+      (bareStepCoeff hG h)
       (bareMapFamily hG (levelStepAt hG h m k j)) := by
   rintro b f y ⟨μ, ⟨⟩⟩
   simp only [AddAction.FundamentalChart.prodSnd_equiv_apply,
