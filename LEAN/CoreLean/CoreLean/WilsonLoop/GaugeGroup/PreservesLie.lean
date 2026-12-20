@@ -24,7 +24,8 @@ properties and gives their closure properties.
   functions preserves the `𝔤^c`-valued ones**, since `𝔤^c = 𝔤 ⊕ i𝔤`.
 * `GaugeGroup.preservesLie_of_comp_comm`, `GaugeGroup.preservesLieC_of_comp_comm`: **a map which
   commutes with the pointwise real linear maps preserves the `𝔤`- and the `𝔤^c`-valued
-  functions**, as the operators of the sequences at the trivial configuration do.
+  functions**, as the operators of the sequences at the trivial configuration do;
+  `GaugeGroup.preservesLie_uncurry_of_comp_comm` for the curried forms.
 
 ## References
 
@@ -168,5 +169,21 @@ theorem preservesLieC_of_comp_comm (hG : G.LieInput)
     (hS : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A, S (f ∘ A) = f ∘ S A) :
     PreservesLieC G S :=
   mapsTo_univ_pi_of_comp_comm ((G.lieCSubmodule hG).restrictScalars ℝ) hS
+
+
+/-- **A map of curried forms commuting with the pointwise real linear maps preserves the
+`𝔤`-valued forms**, read through the currying: the uncurried conjugate `uncurry ∘ T ∘ curry`, a map
+of functions on `α × β`, commutes with the pointwise real linear maps
+(`preservesLie_of_comp_comm`).  The `1`-forms `Fin 4 → Site n → M_N(ℂ)` are curried. -/
+theorem preservesLie_uncurry_of_comp_comm (hG : G.LieInput) {α β γ δ : Type*}
+    {T : (α → β → Matrix (Fin N) (Fin N) ℂ) → (γ → δ → Matrix (Fin N) (Fin N) ℂ)}
+    (hT : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A,
+      T (fun a b ↦ f (A a b)) = fun c d ↦ f (T A c d)) :
+    PreservesLie G fun A : α × β → Matrix (Fin N) (Fin N) ℂ ↦
+      Function.uncurry (T (Function.curry A)) :=
+  preservesLie_of_comp_comm hG fun f A ↦ by
+    change Function.uncurry (T fun a b ↦ f (A (a, b))) = _
+    rw [hT]
+    rfl
 
 end CoreLean.GaugeGroup

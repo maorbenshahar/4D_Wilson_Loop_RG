@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
 import CoreLean.WilsonLoop.Core.LieCCompression
+import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
@@ -164,6 +165,10 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
   -- the operators of the old sequence at `U = 1` commute with the pointwise real linear maps, so
   -- they preserve the `𝔤`-valued fields, as the rules above require
   have _ := @GaugeGroup.preservesLie_of_comp_comm.{0, 0}
+  have _ := @SequenceAverages.preservesLie_Qseq_one
+  have _ := @SequenceOperators.preservesLie_Qpseq_one
+  have _ := @SequenceOperators.preservesLie_D0L_one
+  have _ := @SequenceOperators.preservesLie_Ds1L_one
   sorry
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus
