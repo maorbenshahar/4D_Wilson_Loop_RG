@@ -13,17 +13,18 @@ of the coarse lattice itself.
 * The Leibniz rules and the expansion of the inverse at the complex fields
   (`complexDerivMap_comp`, `complexDeriv₂Map_comp`, `complexDerivMap_inverse`,
   `complexDeriv₂Map_inverse`, `Core/ComplexDerivCalculus.lean`).
-* The derivatives of a family covariant under the translations at Bloch waves of `ψ`, `ψ'` shift
-  the quasi-momenta by `ψ`, `ψ + ψ'` (`isTwistedIntertwiningMap_complexDerivMap`,
-  `isTwistedIntertwiningMap_complexDeriv₂Map`), so the fibres of the terms of the Leibniz rules
-  are composites of fibres at shifted quasi-momenta (`IsTorusSymbolAlong.blochFibre_leibniz`,
-  `IsTorusSymbolAlong.blochFibre_leibniz₂`).
+* The derivatives of a family covariant under the translations at the Bloch waves of `k ψ_q`
+  shift the quasi-momenta by `k ψ_q` (`isTwistedIntertwiningMap_complexDerivMap_blochWave`,
+  `isTwistedIntertwiningMap_complexDeriv₂Map_blochWave`), so the fibres of the terms of the
+  Leibniz rules and of the expansion of the inverse are composites of fibres at shifted
+  quasi-momenta (`IsTorusSymbolAlong.blochFibre_leibniz`, `IsTorusSymbolAlong.blochFibre_leibniz₂`,
+  `IsTorusSymbolAlong.blochFibre_inverse`, `IsTorusSymbolAlong.blochFibre_inverse₂`).
 
 ## Main statements
 
-* `isIntertwiningMap_complexDerivMap`, `isTwistedIntertwiningMap_complexDerivMap`,
-  `isTwistedIntertwiningMap_complexDeriv₂Map`: the derivatives of a covariant family shift the
-  quasi-momenta.
+* `isTwistedIntertwiningMap_complexDerivMap_blochWave`,
+  `isTwistedIntertwiningMap_complexDeriv₂Map_blochWave`: the derivatives of a covariant family at
+  the Bloch waves shift the quasi-momenta.
 * `HasBlochVertexSymbolsAlong.comp`: **the symbols of the vertices of a composite at the Bloch
   waves**.
 * `HasBlochVertexSymbolsAlong.inverse`: **the symbols of the vertices of the inverses at the Bloch
@@ -42,68 +43,46 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-! ### The derivatives of covariant families shift the quasi-momenta -/
+/-! ### The derivatives at the Bloch waves shift the quasi-momenta
 
-section Twisted
+The forms `ψ_{k q}` of the shifts are those of `IsTorusSymbolAlong.blochFibre_comp`. -/
 
-variable {H Z Vz V W V₁ W₁ : Type*} [AddCommGroup H] [NormedAddCommGroup Z] [NormedSpace ℝ Z]
-  [FiniteDimensional ℝ Z] [AddCommGroup Vz] [Module ℂ Vz] [NormedAddCommGroup V]
-  [NormedSpace ℝ V] [FiniteDimensional ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
-  [FiniteDimensional ℝ W] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁] [Module ℂ W₁]
-  {ζ : Representation ℝ (Multiplicative H) Z} {ρ : Representation ℝ (Multiplicative H) V}
-  {σ : Representation ℝ (Multiplicative H) W} {ζ₁ : Representation ℂ (Multiplicative H) Vz}
-  {ρ₁ : Representation ℂ (Multiplicative H) V₁} {σ₁ : Representation ℂ (Multiplicative H) W₁}
-  {ez : RealForm Z Vz} {e : RealForm V V₁} {e' : RealForm W W₁} {G : Z → V →L[ℝ] W}
+section BlochWave
 
-/-- **The derivative of a covariant family at the complex fields intertwines the translations**:
-if `G(ζ_g z) = σ(g) G(z) ρ(g)⁻¹` near `0`, then `z̃ ↦ G̃₁[z̃]` intertwines the complexification
-`ζ₁` of `ζ` with the conjugation by the complexifications `ρ₁`, `σ₁`. -/
-theorem isIntertwiningMap_complexDerivMap (hζ : ez.IsComplexification ζ ζ₁)
-    (he : e.IsComplexification ρ ρ₁) (he' : e'.IsComplexification σ σ₁)
-    (hG : ζ.IsCovariantNear ρ σ G 0) :
-    ζ₁.IsIntertwiningMap (ρ₁.linHom σ₁) (complexDerivMap ez e e' G) := by
-  refine isIntertwiningMap_iff_comp.2 fun g ↦ ez.ext_incl fun x ↦ ?_
-  have h := Representation.fderiv_apply_of_covariant (hG g) x
-  rw [map_zero] at h
-  simp only [LinearMap.comp_apply, ← hζ g x, complexDerivMap_incl, h,
-    he.extendHom_linHom_apply he']
+variable {K : ℕ} [NeZero K] {Dz Z' V' W' Yz Y Y' Z V W : Type*} [AddCommGroup Z'] [Module ℂ Z']
+  [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W'] [AddAction (Site K) Yz]
+  [AddAction (Site K) Y] [AddAction (Site K) Y'] [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+  [FiniteDimensional ℝ Z] [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+  {ζ : Representation ℝ (Multiplicative (Site K)) Z}
+  {ρ : Representation ℝ (Multiplicative (Site K)) V}
+  {σ : Representation ℝ (Multiplicative (Site K)) W} {ez : RealForm Z (Yz → Z')}
+  {e : RealForm V (Y → V')} {e' : RealForm W (Y' → W')} {G : Z → V →L[ℝ] W}
+  (hζ : ez.IsComplexification ζ (translation ℂ Z' (Site K) Yz))
+  (he : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
+  (he' : e'.IsComplexification σ (translation ℂ W' (Site K) Y'))
+  (hG : ζ.IsCovariantNear ρ σ G 0) (cz : FundamentalChart (Site K) Dz Yz)
 
-/-- **The derivative of a covariant family at a Bloch wave of `ψ` shifts the quasi-momenta by
-`ψ`** (`isIntertwiningMap_complexDerivMap`). -/
-theorem isTwistedIntertwiningMap_complexDerivMap (hζ : ez.IsComplexification ζ ζ₁)
-    (he : e.IsComplexification ρ ρ₁) (he' : e'.IsComplexification σ σ₁)
-    (hG : ζ.IsCovariantNear ρ σ G 0) {ψ : AddChar H ℂ} {z : Vz} (hz : z ∈ ζ₁.isotypic ψ) :
-    ρ₁.IsTwistedIntertwiningMap σ₁ ψ (complexDerivMap ez e e' G z) := by
-  simpa using (isIntertwiningMap_complexDerivMap hζ he he' hG).isTwistedIntertwiningMap
-    |>.apply_of_mem_isotypic hz
+include hζ he he' hG
 
-/-- **The second derivative of a covariant family at the complex fields intertwines the
-translations**: `z̃ ↦ G̃₂[z̃, ·]` intertwines `ζ₁` with the conjugation by `ζ₁` and by the
-conjugation by `ρ₁`, `σ₁`. -/
-theorem isIntertwiningMap_complexDeriv₂Map (hζ : ez.IsComplexification ζ ζ₁)
-    (he : e.IsComplexification ρ ρ₁) (he' : e'.IsComplexification σ σ₁)
-    (hG : ζ.IsCovariantNear ρ σ G 0) :
-    ζ₁.IsIntertwiningMap (ζ₁.linHom (ρ₁.linHom σ₁)) (complexDeriv₂Map ez e e' G) := by
-  refine isIntertwiningMap_iff_comp.2 fun g ↦ ez.ext_incl fun x ↦ ez.ext_incl fun y ↦ ?_
-  have h := Representation.fderiv_fderiv_apply_of_covariant (hG g) x (ζ g⁻¹ y)
-  rw [map_zero, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
-  rw [LinearMap.comp_apply, ← hζ g x, complexDeriv₂Map_incl_incl, h,
-    he.extendHom_linHom_apply he']
-  simp only [linHom_apply, LinearMap.comp_apply, ← hζ g⁻¹ y, complexDeriv₂Map_incl_incl]
+/-- **The derivative at the Bloch waves of `k ψ_q` shifts the quasi-momenta by `k ψ_q`**
+(`isTwistedIntertwiningMap_complexDerivMap`, `blochWave_mem_isotypic`). -/
+theorem isTwistedIntertwiningMap_complexDerivMap_blochWave (k : ℤ) (q : Site K) (u : Dz → Z') :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave (k • q)) (complexDerivMap ez e e' G (blochWave cz (planeWave (k • q)) u)) :=
+  isTwistedIntertwiningMap_complexDerivMap hζ he he' hG (blochWave_mem_isotypic cz _ u)
 
-/-- **The second derivative of a covariant family at Bloch waves of `ψ` and `ψ'` shifts the
-quasi-momenta by `ψ + ψ'`** (`isIntertwiningMap_complexDeriv₂Map`). -/
-theorem isTwistedIntertwiningMap_complexDeriv₂Map (hζ : ez.IsComplexification ζ ζ₁)
-    (he : e.IsComplexification ρ ρ₁) (he' : e'.IsComplexification σ σ₁)
-    (hG : ζ.IsCovariantNear ρ σ G 0) {ψ ψ' : AddChar H ℂ} {z z' : Vz} (hz : z ∈ ζ₁.isotypic ψ)
-    (hz' : z' ∈ ζ₁.isotypic ψ') :
-    ρ₁.IsTwistedIntertwiningMap σ₁ (ψ + ψ') (complexDeriv₂Map ez e e' G z z') := by
-  have h := (isIntertwiningMap_complexDeriv₂Map hζ he he' hG).isTwistedIntertwiningMap
-    |>.apply_of_mem_isotypic hz
-  rw [zero_add] at h
-  exact h.apply_of_mem_isotypic hz'
+/-- **The second derivative at the Bloch waves of `-ψ_q` and `ψ_q` keeps the quasi-momenta**
+(`isTwistedIntertwiningMap_complexDeriv₂Map`, `blochWave_mem_isotypic`). -/
+theorem isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (q : Site K) (u u' : Dz → Z') :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((0 : ℤ) • q)) (complexDeriv₂Map ez e e' G (blochWave cz (planeWave (-q)) u)
+        (blochWave cz (planeWave q) u')) := by
+  rw [zero_smul, ← neg_add_cancel q, planeWave_add]
+  exact isTwistedIntertwiningMap_complexDeriv₂Map hζ he he' hG (blochWave_mem_isotypic cz _ u)
+    (blochWave_mem_isotypic cz _ u')
 
-end Twisted
+end BlochWave
 
 /-! ### The symbols of the vertices of composites at the Bloch waves -/
 
@@ -187,24 +166,12 @@ theorem HasBlochVertexSymbolsAlong.comp
   obtain ⟨ht₁, ht₁', ht₁₀, ht₂⟩ := hvΓ
   -- the factor at `0` commutes with the translations, and the derivatives at the Bloch waves
   -- shift the quasi-momenta by their characters
-  have hF₀ (a : α) (q : Site (K a)) :
-      (translation ℂ V' (Site (K a)) (Y a)).IsTwistedIntertwiningMap
-        (translation ℂ W' (Site (K a)) (Y' a)) (planeWave ((0 : ℤ) • q))
-        ((e a).extendHom (e' a) (F a q 0 : V a →ₗ[ℝ] W a)) := by
-    rw [zero_smul, planeWave_zero_eq_zero]
-    exact ((hρ a).isIntertwiningMap_extendHom (hσ a)
-      (hF a q).isIntertwiningMap_apply_zero).isTwistedIntertwiningMap
+  have hF₀ (a : α) (q : Site (K a)) :=
+    isIntertwiningMap_extendHom_of_covariant (hρ a) (hσ a) (hF a q)
   have hF₁ (k : ℤ) (u : Dz → Z') (a : α) (q : Site (K a)) :=
-    isTwistedIntertwiningMap_complexDerivMap (hζ a) (hρ a) (hσ a) (hF a q)
-      (blochWave_mem_isotypic (cz a) (planeWave (k • q)) u)
-  have hF₂' (u u' : Dz → Z') (a : α) (q : Site (K a)) :
-      (translation ℂ V' (Site (K a)) (Y a)).IsTwistedIntertwiningMap
-        (translation ℂ W' (Site (K a)) (Y' a)) (planeWave ((0 : ℤ) • q))
-        (complexDeriv₂Map (ez a) (e a) (e' a) (F a q) (blochWave (cz a) (planeWave (-q)) u)
-          (blochWave (cz a) (planeWave q) u')) := by
-    rw [zero_smul, ← neg_add_cancel q, planeWave_add]
-    exact isTwistedIntertwiningMap_complexDeriv₂Map (hζ a) (hρ a) (hσ a) (hF a q)
-      (blochWave_mem_isotypic (cz a) _ u) (blochWave_mem_isotypic (cz a) _ u')
+    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (hF a q) (cz a) k q u
+  have hF₂' (u u' : Dz → Z') (a : α) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (hF a q) (cz a) q u u'
   have hd (a : α) (q : Site (K a)) := (hF₂ a q).differentiableAt (by simp)
   have hdΓ (a : α) (q : Site (K a)) := (hΓ₂ a q).differentiableAt (by simp)
   -- the Leibniz rules, each factor at its quasi-momentum
@@ -259,7 +226,6 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
   {ez : ∀ a, RealForm (Z a) (Yz a → Z')}
 
-open scoped LinearMap.ModuleTopology in
 /-- **The symbols of the vertices of the inverses at the Bloch waves** (Supplement
 `S-prop:bare-polarisation`, Step 2; `S-sec:symbols`, "Symbols"): let `A_a(q)` be families of maps
 of a field `z`, covariant near `0` under the translations and of class `C²` at `0`, with
@@ -274,6 +240,11 @@ quasi-momentum:
 * `g₀(p') s₁'(p' + p, p) u g₀(p' + p) s₁(p', p) u' g₀(p') +
   g₀(p') s₁(p' - p, p) u' g₀(p' - p) s₁'(p', p) u g₀(p') - g₀(p') s₂(p', p) u u' g₀(p')` for the
   vertices of second order.
+
+The singular points stay those allowed by `HasBlochVertexSymbolsAlong`: the internal lines at
+`p' ± p` of the inverse sit at `p' ≡ ∓p`.  The fibre symbol `g₀` of the inverse at `0` is the
+inverse of that of `A_a(q)(0)` off its singular points; for the families regularised on the coset
+`ℤψ_q` it is given by `isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`.
 
 This is `HasVertexSymbolsAlong.inverse` for the families of the fields of a finer lattice. -/
 theorem HasBlochVertexSymbolsAlong.inverse
@@ -309,75 +280,43 @@ theorem HasBlochVertexSymbolsAlong.inverse
           (LinearMap.llcomp ℂ _ _ _ (g₀ (p' - p)) ∘ₗ LinearMap.lcomp ℂ _ (g₀ p') ∘ₗ
             s₁' p' p)).flip -
         (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))) := by
-  have := IsModuleTopology.isTopologicalAddGroup ℂ ((D' → W') →ₗ[ℂ] (D → V'))
   obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hv
   -- the inverse at `0` commutes with the translations, and the derivatives at the Bloch waves
   -- shift the quasi-momenta by their characters
-  have hB₀ (a : α) (q : Site (K a)) :
-      (translation ℂ W' (Site (K a)) (Y' a)).IsTwistedIntertwiningMap
-        (translation ℂ V' (Site (K a)) (Y a)) (planeWave ((0 : ℤ) • q))
-        ((e' a).extendHom (e a) ((A a q 0).inverse : W a →ₗ[ℝ] V a)) := by
-    rw [zero_smul, planeWave_zero_eq_zero]
-    exact ((hσ a).isIntertwiningMap_extendHom (hρ a)
-      (hA a q).inverse.isIntertwiningMap_apply_zero).isTwistedIntertwiningMap
-  have hA₁ (k : ℤ) (u : Dz → Z') (a : α) (q : Site (K a)) :
-      (translation ℂ V' (Site (K a)) (Y a)).IsTwistedIntertwiningMap
-        (translation ℂ W' (Site (K a)) (Y' a)) (planeWave (k • q))
-        (complexDerivMap (ez a) (e a) (e' a) (A a q) (blochWave (cz a) (planeWave (k • q)) u)) :=
-    isTwistedIntertwiningMap_complexDerivMap (hζ a) (hρ a) (hσ a) (hA a q)
-      (blochWave_mem_isotypic (cz a) _ u)
-  have hA₂' (u u' : Dz → Z') (a : α) (q : Site (K a)) :
-      (translation ℂ V' (Site (K a)) (Y a)).IsTwistedIntertwiningMap
-        (translation ℂ W' (Site (K a)) (Y' a)) (planeWave ((0 : ℤ) • q))
-        (complexDeriv₂Map (ez a) (e a) (e' a) (A a q) (blochWave (cz a) (planeWave (-q)) u)
-          (blochWave (cz a) (planeWave q) u')) := by
-    rw [zero_smul, ← neg_add_cancel q, planeWave_add]
-    exact isTwistedIntertwiningMap_complexDeriv₂Map (hζ a) (hρ a) (hσ a) (hA a q)
-      (blochWave_mem_isotypic (cz a) _ u) (blochWave_mem_isotypic (cz a) _ u')
+  have hB₀ (a : α) (q : Site (K a)) :=
+    isIntertwiningMap_extendHom_of_covariant (hσ a) (hρ a) (hA a q).inverse
+  have hA₁ (k : ℤ) (u : Dz → Z') (a : α) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (hA a q) (cz a) k q u
+  have hA₂' (u u' : Dz → Z') (a : α) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (hA a q) (cz a) q u u'
   have hd (a : α) (q : Site (K a)) := (hA₂ a q).differentiableAt (by simp)
-  -- `ã⁻¹ Ã₁[z̃] ã⁻¹` at the Bloch waves of `q`, `-q` and `0`
-  have h₁ (u : Dz → Z') := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
-    (IsTorusSymbolAlong.blochFibre_comp (c' := c') 1
-      (fun a q ↦ by simpa only [one_smul] using hA₁ 1 u a q) (hs₁ u) hg₀)
-  have h₁' (u : Dz → Z') := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
-    (IsTorusSymbolAlong.blochFibre_comp (c' := c') (-1)
-      (fun a q ↦ by simpa only [neg_one_smul] using hA₁ (-1) u a q) (hs₁' u) hg₀)
+  -- the expansion of the inverse, each factor at its quasi-momentum
   refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
-  · refine ((h₁ u).neg.mono (S' := {0, 1}) (by decide)).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q), blochFibre_neg]
+  · refine (IsTorusSymbolAlong.blochFibre_inverse 1 (by decide) hB₀
+      (fun a q ↦ by simpa only [one_smul] using hA₁ 1 u a q) hg₀ (hs₁ u)).congr
+      (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q)]
+    · rw [one_smul]
       rfl
-    · simp only [zero_smul, add_zero, one_smul]
+  · refine (IsTorusSymbolAlong.blochFibre_inverse (-1) (by decide) hB₀
+      (fun a q ↦ by simpa only [neg_one_smul] using hA₁ (-1) u a q) hg₀ (hs₁' u)).congr
+      (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q)]
+    · rw [neg_one_smul, sub_eq_add_neg]
       rfl
-  · refine ((h₁' u).neg.mono (S' := {-1, 0}) (by decide)).congr (fun a q' q ↦ ?_)
-      fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q), blochFibre_neg]
+  · refine (IsTorusSymbolAlong.blochFibre_inverse 0 (by decide) hB₀
+      (fun a q ↦ by simpa only [zero_smul] using hA₁ 0 u a q) hg₀ (hs₁₀ u)).congr
+      (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q)]
+    · rw [zero_smul, add_zero]
       rfl
-    · simp only [zero_smul, add_zero, neg_one_smul, sub_eq_add_neg]
-      rfl
-  · have h := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
-      (IsTorusSymbolAlong.blochFibre_comp (c' := c') 0
-        (fun a q ↦ by simpa only [zero_smul] using hA₁ 0 u a q) (hs₁₀ u) hg₀)
-    refine (h.neg.mono (S' := {0}) (by decide)).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q), blochFibre_neg]
-      rfl
-    · simp only [zero_smul, add_zero]
-      rfl
-  · have h₂ := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
-      (IsTorusSymbolAlong.blochFibre_comp (c' := c') 1
-        (fun a q ↦ by simpa only [one_smul] using hA₁ 1 u' a q) (hs₁ u') (h₁' u))
-    have h₃ := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
-      (IsTorusSymbolAlong.blochFibre_comp (c' := c') (-1)
-        (fun a q ↦ by simpa only [neg_one_smul] using hA₁ (-1) u a q) (hs₁' u) (h₁ u'))
-    have h₄ := IsTorusSymbolAlong.blochFibre_comp (c' := c) 0 hB₀ hg₀
-      (IsTorusSymbolAlong.blochFibre_comp (c' := c') 0 (hA₂' u u') (hs₂ u u') hg₀)
-    refine (((h₂.mono (S' := {-1, 0, 1}) (by decide)).add
-      (h₃.mono (S' := {-1, 0, 1}) (by decide))).sub
-      (h₄.mono (S' := {-1, 0, 1}) (by decide))).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDeriv₂Map_inverse (ez a) (e a) (e' a) (hA₂ a q) (hA₀ a q), blochFibre_sub,
-        blochFibre_add]
-      rfl
-    · simp only [zero_smul, add_zero, one_smul, neg_one_smul, sub_eq_add_neg,
-        add_neg_cancel_right, neg_add_cancel_right]
+  · refine (IsTorusSymbolAlong.blochFibre_inverse₂ 1 (-1) 0 (by decide) hB₀
+      (fun a q ↦ by simpa only [one_smul] using hA₁ 1 u' a q)
+      (fun a q ↦ by simpa only [neg_one_smul] using hA₁ (-1) u a q) (hA₂' u u') hg₀ (hs₁ u')
+      (hs₁' u) (hs₂ u u')).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
+    · rw [complexDeriv₂Map_inverse (ez a) (e a) (e' a) (hA₂ a q) (hA₀ a q)]
+    · simp only [one_smul, neg_one_smul, zero_smul, add_zero, add_neg_cancel_right,
+        neg_add_cancel_right, sub_eq_add_neg]
       rfl
 
 end Inverse

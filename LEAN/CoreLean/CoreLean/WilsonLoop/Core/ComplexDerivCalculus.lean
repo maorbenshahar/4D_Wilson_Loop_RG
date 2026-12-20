@@ -25,12 +25,20 @@ the fields `w ⊗ X` are these derivatives at the fields `b ↦ w(b) X`
 (`complexVertex_eq_complexDerivMap`, `complexVertex₂_eq_complexDeriv₂Map`), so their Leibniz rules
 and their expansions of the inverse (`complexVertex_comp`, `complexVertex_inverse`) are corollaries.
 
+The derivatives of a family covariant under the translations intertwine the translations
+(`isIntertwiningMap_complexDerivMap`, `isIntertwiningMap_complexDeriv₂Map`), so at fields of the
+isotypic components of `ψ`, `ψ'` they shift the quasi-momenta by `ψ`, `ψ + ψ'`
+(`isTwistedIntertwiningMap_complexDerivMap`, `isTwistedIntertwiningMap_complexDeriv₂Map`).
+
 ## Main statements
 
 * `complexVertex₂_eq_complexDeriv₂Map`: the vertex of second order is the second derivative at the
   complex fields.
 * `complexDerivMap_comp`, `complexDeriv₂Map_comp`: the Leibniz rules.
 * `complexDerivMap_inverse`, `complexDeriv₂Map_inverse`: the derivatives of the inverses.
+* `isIntertwiningMap_complexDerivMap`, `isTwistedIntertwiningMap_complexDerivMap`,
+  `isIntertwiningMap_complexDeriv₂Map`, `isTwistedIntertwiningMap_complexDeriv₂Map`: the
+  derivatives of a covariant family shift the quasi-momenta.
 
 ## References
 
@@ -38,7 +46,7 @@ and their expansions of the inverse (`complexVertex_comp`, `complexVertex_invers
   `S-prop:bare-polarisation` (Step 2).
 -/
 
-open Finset
+open Finset Representation
 
 noncomputable section
 
@@ -202,5 +210,80 @@ theorem complexDeriv₂Map_inverse (hA : ContDiffAt ℝ 2 A 0) (h₀ : (A 0).IsI
   rfl
 
 end Inverse
+
+/-! ### The derivatives of covariant families shift the quasi-momenta -/
+
+section Twisted
+
+variable {H Z Vz V W V₁ W₁ : Type*} [AddCommGroup H] [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+  [FiniteDimensional ℝ Z] [AddCommGroup Vz] [Module ℂ Vz] [NormedAddCommGroup V]
+  [NormedSpace ℝ V] [FiniteDimensional ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
+  [FiniteDimensional ℝ W] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁] [Module ℂ W₁]
+  {ζ : Representation ℝ (Multiplicative H) Z} {ρ : Representation ℝ (Multiplicative H) V}
+  {σ : Representation ℝ (Multiplicative H) W} {ζ₁ : Representation ℂ (Multiplicative H) Vz}
+  {ρ₁ : Representation ℂ (Multiplicative H) V₁} {σ₁ : Representation ℂ (Multiplicative H) W₁}
+  {ez : RealForm Z Vz} {e : RealForm V V₁} {e' : RealForm W W₁} {G : Z → V →L[ℝ] W}
+
+/-- **The derivative of a covariant family at the complex fields intertwines the translations**:
+if `G(ζ_g z) = σ(g) G(z) ρ(g)⁻¹` near `0`, then `z̃ ↦ G̃₁[z̃]` intertwines the complexification
+`ζ₁` of `ζ` with the conjugation by the complexifications `ρ₁`, `σ₁`. -/
+theorem isIntertwiningMap_complexDerivMap (hζ : ez.IsComplexification ζ ζ₁)
+    (he : e.IsComplexification ρ ρ₁) (he' : e'.IsComplexification σ σ₁)
+    (hG : ζ.IsCovariantNear ρ σ G 0) :
+    ζ₁.IsIntertwiningMap (ρ₁.linHom σ₁) (complexDerivMap ez e e' G) := by
+  refine isIntertwiningMap_iff_comp.2 fun g ↦ ez.ext_incl fun x ↦ ?_
+  have h := Representation.fderiv_apply_of_covariant (hG g) x
+  rw [map_zero] at h
+  simp only [LinearMap.comp_apply, ← hζ g x, complexDerivMap_incl, h,
+    he.extendHom_linHom_apply he']
+
+/-- **The derivative of a covariant family at a Bloch wave of `ψ` shifts the quasi-momenta by
+`ψ`** (`isIntertwiningMap_complexDerivMap`). -/
+theorem isTwistedIntertwiningMap_complexDerivMap (hζ : ez.IsComplexification ζ ζ₁)
+    (he : e.IsComplexification ρ ρ₁) (he' : e'.IsComplexification σ σ₁)
+    (hG : ζ.IsCovariantNear ρ σ G 0) {ψ : AddChar H ℂ} {z : Vz} (hz : z ∈ ζ₁.isotypic ψ) :
+    ρ₁.IsTwistedIntertwiningMap σ₁ ψ (complexDerivMap ez e e' G z) := by
+  simpa using (isIntertwiningMap_complexDerivMap hζ he he' hG).isTwistedIntertwiningMap
+    |>.apply_of_mem_isotypic hz
+
+/-- **The second derivative of a covariant family at the complex fields intertwines the
+translations**: if `G(ζ_g z) = σ(g) G(z) ρ(g)⁻¹` near `0`, then
+`G̃₂[ζ₁(g) z̃, ζ₁(g) z̃'] = σ₁(g) G̃₂[z̃, z̃'] ρ₁(g)⁻¹`: `z̃ ↦ G̃₂[z̃, ·]` intertwines `ζ₁` with the
+representation `ζ₁.linHom (ρ₁.linHom σ₁)` on the bilinear maps. -/
+theorem isIntertwiningMap_complexDeriv₂Map (hζ : ez.IsComplexification ζ ζ₁)
+    (he : e.IsComplexification ρ ρ₁) (he' : e'.IsComplexification σ σ₁)
+    (hG : ζ.IsCovariantNear ρ σ G 0) :
+    ζ₁.IsIntertwiningMap (ζ₁.linHom (ρ₁.linHom σ₁)) (complexDeriv₂Map ez e e' G) := by
+  refine isIntertwiningMap_iff_comp.2 fun g ↦ ez.ext_incl fun x ↦ ez.ext_incl fun y ↦ ?_
+  have h := Representation.fderiv_fderiv_apply_of_covariant (hG g) x (ζ g⁻¹ y)
+  rw [map_zero, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
+  rw [LinearMap.comp_apply, ← hζ g x, complexDeriv₂Map_incl_incl, h,
+    he.extendHom_linHom_apply he']
+  simp only [linHom_apply, LinearMap.comp_apply, ← hζ g⁻¹ y, complexDeriv₂Map_incl_incl]
+
+/-- **The second derivative of a covariant family at Bloch waves of `ψ` and `ψ'` shifts the
+quasi-momenta by `ψ + ψ'`** (`isIntertwiningMap_complexDeriv₂Map`). -/
+theorem isTwistedIntertwiningMap_complexDeriv₂Map (hζ : ez.IsComplexification ζ ζ₁)
+    (he : e.IsComplexification ρ ρ₁) (he' : e'.IsComplexification σ σ₁)
+    (hG : ζ.IsCovariantNear ρ σ G 0) {ψ ψ' : AddChar H ℂ} {z z' : Vz} (hz : z ∈ ζ₁.isotypic ψ)
+    (hz' : z' ∈ ζ₁.isotypic ψ') :
+    ρ₁.IsTwistedIntertwiningMap σ₁ (ψ + ψ') (complexDeriv₂Map ez e e' G z z') := by
+  have h := (isIntertwiningMap_complexDeriv₂Map hζ he he' hG).isTwistedIntertwiningMap
+    |>.apply_of_mem_isotypic hz
+  rw [zero_add] at h
+  exact h.apply_of_mem_isotypic hz'
+
+omit [FiniteDimensional ℝ Z] [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
+/-- **The complex fields `b ↦ w(b) v` with `w` a plane wave of `ψ` lie in the isotypic component
+of `ψ`**: the translations act on the coefficient `w`. -/
+theorem _root_.Representation.smul_const_mem_isotypic_translation {β M : Type*} [AddAction H β]
+    [AddCommGroup M] [Module ℂ M] {ψ : AddChar H ℂ} {w : β → ℂ}
+    (hw : w ∈ (translation ℂ ℂ H β).isotypic ψ) (v : M) :
+    (fun b ↦ w b • v) ∈ (translation ℂ M H β).isotypic ψ := fun h ↦ funext fun b ↦ by
+  have := congrFun (hw h) b
+  simp only [translation_apply, Pi.smul_apply, smul_eq_mul] at this ⊢
+  rw [this, mul_smul]
+
+end Twisted
 
 end CoreLean.WilsonLoop
