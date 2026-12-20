@@ -54,7 +54,13 @@ real operators and of their inverses, whose symbols are composites and inverses 
   and the compressed inverse of the `1`-forms is that of `π` through the currying.
 * `GaugeGroup.LieSpace.preservesLieC_cinv_piFun`, `GaugeGroup.PreservesLie.cinv_piFun`:
   the compressed inverse preserves the `𝔤^c`-valued functions, and the `𝔤`-valued ones if `T`
-  does.
+  does; so do upstream's composites `P` and `R` (`GaugeGroup.PreservesLie.xop`,
+  `GaugeGroup.PreservesLie.rop`).
+* `GaugeGroup.LieSpace.preservesLie_of_piFun_star`: a map commuting with `π` and with the
+  conjugate transpose preserves the `𝔤`-valued functions.
+* `GaugeGroup.LieSpace.compressL2_comp_of_preservesLie`,
+  `GaugeGroup.LieSpace.compressL2_restrictScalars_comp`: the real compressions are multiplicative
+  on the maps which preserve `𝔤`.
 * `GaugeGroup.LieSpace.extendHom_compressL2_eq_compressLieC`: for a map preserving the
   `𝔤`-valued functions, the complex extension of its real compression is its compression to `𝔤^c`.
 * `GaugeGroup.LieSpace.cinv_piFun_valL2`, `GaugeGroup.LieSpace.compressL2_cinv_piFun`: for such a
@@ -138,6 +144,22 @@ theorem preservesLie_iff_valL2 {T : (ι → Mat) → (κ → Mat)} :
   refine preservesLie_iff.trans ⟨fun h f ↦ h _ (valL2_apply_mem f), fun h A hA k ↦ ?_⟩
   simpa only [valL2_projL2_of_mem hA] using h (projL2 hG ι A) k
 
+/-- **The real compressions are multiplicative on the maps which preserve `𝔤`**
+(`compressL2_comp_of_mapsTo`). -/
+theorem compressL2_comp_of_preservesLie (T : (κ → Mat) →ₗ[ℝ] (ν → Mat))
+    {T' : (ι → Mat) →ₗ[ℝ] (κ → Mat)} (hT' : PreservesLie G T') :
+    compressL2 hG (T ∘ₗ T') = compressL2 hG T ∘ₗ compressL2 hG T' :=
+  compressL2_comp_of_mapsTo T ((preservesLie_iff_valL2 hG).1 hT')
+
+/-- **The real compressions of complex linear maps are multiplicative on the maps which preserve
+`𝔤`** (`compressL2_comp_of_preservesLie`). -/
+theorem compressL2_restrictScalars_comp (T : (κ → Mat) →ₗ[ℂ] (ν → Mat))
+    {T' : (ι → Mat) →ₗ[ℂ] (κ → Mat)} (hT' : PreservesLie G T') :
+    compressL2 hG ((T ∘ₗ T').restrictScalars ℝ) =
+      compressL2 hG (T.restrictScalars ℝ) ∘ₗ compressL2 hG (T'.restrictScalars ℝ) := by
+  rw [LinearMap.restrictScalars_comp]
+  exact compressL2_comp_of_preservesLie hG (T.restrictScalars ℝ) hT'
+
 /-- **The maps preserving `𝔤^c`, through the inclusion of the `𝔤^c`-valued functions.** -/
 theorem preservesLieC_iff_valLieC {T : (ι → Mat) → (κ → Mat)} :
     PreservesLieC G T ↔ ∀ F k, T (valLieC hG ι F) k ∈ G.lieC := by
@@ -154,6 +176,18 @@ theorem preservesLie_piFun : PreservesLie G (piFun hG ι) :=
     rw [← valLieC_comp_projLieC, LinearMap.comp_apply,
       valLieC_projLieC_of_mem hG fun i ↦ G.lie_subset_lieC (hA i)]
     exact hA k
+
+/-- **A map commuting with `π` and with the conjugate transpose preserves the `𝔤`-valued
+functions**: `𝔤` is the set of the Hermitian elements of `𝔤^c` (`GaugeGroup.mem_lie_iff`). -/
+theorem preservesLie_of_piFun_star {T : (ι → Mat) → (κ → Mat)}
+    (hπ : ∀ A, T (piFun hG ι A) = piFun hG κ (T A)) (hstar : ∀ A, T (star A) = star (T A)) :
+    PreservesLie G T := by
+  refine preservesLie_iff.2 fun A hA k ↦ mem_lie_iff.2 ⟨?_, ?_⟩
+  · rw [← valLieC_projLieC_of_mem hG fun i ↦ G.lie_subset_lieC (hA i), ← LinearMap.comp_apply,
+      valLieC_comp_projLieC, hπ]
+    exact (projLieC hG κ (T A) k).2
+  · have hA' : star A = A := funext fun i ↦ (mem_lie_iff.1 (hA i)).2
+    rw [← Matrix.star_eq_conjTranspose, ← Pi.star_apply, ← hstar, hA']
 
 /-! ### The compressions -/
 
@@ -364,6 +398,25 @@ theorem _root_.CoreLean.GaugeGroup.PreservesLie.cinv_piFun {T : Module.End ℂ (
   (preservesLie_iff_valL2 hG).2 fun f k ↦ by
     rw [cinv_piFun_valL2 hT]
     exact valL2_apply_mem _ k
+
+omit [Finite ι] in
+/-- **`P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'` preserves `𝔤`** (`CompressedInverse.Xop`) if `G' = T`,
+`Q' = A` and `Q'^* = B` do, the inverse being compressed by `π` (`PreservesLie.cinv_piFun`). -/
+theorem _root_.CoreLean.GaugeGroup.PreservesLie.xop [Finite κ] {T : Module.End ℂ (ι → Mat)}
+    {A : (ι → Mat) →ₗ[ℂ] (κ → Mat)} {B : (κ → Mat) →ₗ[ℂ] (ι → Mat)} (hT : PreservesLie G T)
+    (hA : PreservesLie G A) (hB : PreservesLie G B) :
+    PreservesLie G (Xop (piFun hG κ) T A B) := by
+  have hM : PreservesLie G (Mop T A B) := hA.comp (hT.comp (hT.comp hB))
+  exact hT.comp (hB.comp ((hM.cinv_piFun hG).comp (hA.comp hT)))
+
+omit [Finite ι] in
+/-- **`R = π - P` preserves `𝔤`** (`CompressedInverse.Rop`) if `G' = T`, `Q' = A` and `Q'^* = B`
+do (`PreservesLie.xop`). -/
+theorem _root_.CoreLean.GaugeGroup.PreservesLie.rop [Finite κ] {T : Module.End ℂ (ι → Mat)}
+    {A : (ι → Mat) →ₗ[ℂ] (κ → Mat)} {B : (κ → Mat) →ₗ[ℂ] (ι → Mat)} (hT : PreservesLie G T)
+    (hA : PreservesLie G A) (hB : PreservesLie G B) :
+    PreservesLie G (Rop (piFun hG ι) (piFun hG κ) T A B) :=
+  (preservesLie_piFun hG).sub hG (hT.xop hG hA hB)
 
 /-- **The real compression of the compressed inverse of a map preserving `𝔤` is the inverse of
 its real compression**: `proj (cinv π T) val = (proj T val)⁻¹` (`cinv_piFun_valL2`). -/

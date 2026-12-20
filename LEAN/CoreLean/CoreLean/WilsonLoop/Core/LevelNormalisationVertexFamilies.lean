@@ -1,8 +1,8 @@
+import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
 import CoreLean.WilsonLoop.Core.LieCCompression
-import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
@@ -162,13 +162,11 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
   have _ := @GaugeGroup.LieSpace.compressLieC_Rop_piFun.{0, 0}
   have _ := @GaugeGroup.LieSpace.compressLieC_Hop_piFun.{0, 0}
   have _ := @SequenceOperators.cinv_piF1_univ
-  -- the operators of the old sequence at `U = 1` commute with the pointwise real linear maps, so
-  -- they preserve the `𝔤`-valued fields, as the rules above require
-  have _ := @GaugeGroup.preservesLie_of_comp_comm.{0, 0}
-  have _ := @SequenceAverages.preservesLie_Qseq_one
-  have _ := @SequenceOperators.preservesLie_Qpseq_one
-  have _ := @SequenceOperators.preservesLie_D0L_one
-  have _ := @SequenceOperators.preservesLie_Ds1L_one
+  -- the operators of the old sequence at `U = 1` preserve the `𝔤`-valued fields, so that at the
+  -- current `0` the real compression of `(Q G_1 Q^*)⁻¹` is `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹`; next, these
+  -- real operators are identified with the operators of the levels at `U = 1`
+  have _ := @PairConcrete.Data.compressL2_blockFormInverse_one
+  have _ := @PairConcrete.Data.compressLieC_blockFormInverse
   sorry
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus
