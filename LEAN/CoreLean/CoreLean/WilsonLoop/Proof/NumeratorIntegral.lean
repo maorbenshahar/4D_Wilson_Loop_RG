@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.DensityComplexIntegral
+import CoreLean.WilsonLoop.Core.IntegrandTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
 /-!
@@ -35,9 +36,12 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
   finitely many terms.
 * `RunData.norm_carriedFactor_le`: the factor carried along a run is bounded by the bound of the
   initial factor.
+* `RunData.isBigO_integrand_run`, `ParameterConstants.TubeSetting.isBigO_integrand_historyDensity`:
+  the integrands of the terms of a run are dominated by their test functions.
 * `ParameterConstants.TubeSetting.exists_norm_reducedIntegrand_historyDensity_le`,
   `integrable_historyDensity`, `isStepGaugeInvariant_componentForm_historyDensity`: the clauses of
-  `lem:step-term` for the terms of the run (`sorry` at the orders `n ≥ 1`).
+  `lem:step-term` for the terms of the run (the last two `sorry` at the orders `n ≥ 1`; the first
+  from the domination, which rests on the named `sorry`s of `Core/IntegrandTestBound.lean`).
 * `ParameterConstants.TubeSetting.stepData_factorHyp_historyDensity`,
   `ParameterConstants.TubeSetting.norm_carriedLoop_le`: the step data of the run carry bounded
   factors at every order, and the carried loop is bounded by the bound of `W_𝒞`.
@@ -96,7 +100,7 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
 * Core `lem:step-term`, `eq:step-term`, `lem:r-integrals`, `thm:inductive`.
 -/
 
-open MeasureTheory
+open Asymptotics MeasureTheory
 
 noncomputable section
 
@@ -138,6 +142,25 @@ theorem norm_carriedFactor_le (h₀ : ϱ₀.toDensityExpansion.IsPositive)
     Density.norm_stepOptFactor_le _ (hyp n n.lt_succ_self) (𝔇.isPositive_run ϱ₀ a h₀ n _)
       (norm_carriedFactor_le h₀ hW₀ hB n _ fun j hj ↦ hyp j (hj.trans n.lt_succ_self)) p.1 _
 
+variable {ϱ₀} in
+/-- **The integrands of the terms of a run are dominated by their test functions** (Core, the
+proof of `lem:step-term`, "It is bounded", at every order), if those of `ϱ₀` are and the numbers of
+the steps below `n` satisfy the Core's hypotheses (`IsStepNumbers`): at each order the step
+carries a bounded factor (`IsStepNumbers.factorHyp`, `Φ` being bounded by the domination,
+`CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO`), and `𝐑 F T` keeps the domination
+(`Density.isBigO_integrand_term_rOperationMean_mulFactor_stepOpt`). -/
+theorem isBigO_integrand_run
+    (h₀ : ∀ i, (ϱ₀.term i).integrand =O[⊤] (ϱ₀.term i).testFunction 𝔇.c) {g : ℕ → ℝ} :
+    ∀ (n : ℕ) (h : n ≤ C.k), (∀ j < n, 𝔇.IsStepNumbers g j) →
+      ∀ i, ((𝔇.run ϱ₀ a n h).term i).integrand =O[⊤] ((𝔇.run ϱ₀ a n h).term i).testFunction 𝔇.c
+  | 0, _, _ => h₀
+  | n + 1, _, hnum => fun p ↦
+    Density.isBigO_integrand_term_rOperationMean_mulFactor_stepOpt
+      (fun _ hσ ↦ (hnum n n.lt_succ_self).factorHyp hσ fun i ↦
+        CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
+          (isBigO_integrand_run h₀ n _ (fun j hj ↦ hnum j (hj.trans n.lt_succ_self)) i))
+      _ _ _ _ _ _ p
+
 end RunData
 
 /-! ### The hypotheses along the run of a history -/
@@ -158,21 +181,33 @@ instance instFiniteIndexNumeratorDensity (n : ℕ) (hn : n ≤ S.k) :
 
 /-! #### The clauses of `lem:step-term` for the terms of the run -/
 
-/-- **`Φ` is bounded on the terms of the run of a history** (Core, the proof of `lem:step-term`,
-"The identity of the step"; for a density, `Density.IsDensity.exists_norm_reducedIntegrand_le`),
-at every order: at the order `0` `|Φ| ≤ 1` for the term of `ϱ₀`
-(`Density.norm_reducedIntegrand_initialTerm_le_one`).  `sorry` at the orders `n ≥ 1`: the terms of
-`ϱ^h_n` are terms of a density ([WL] `thm:densities`), whose `Φ` is bounded
-(`Density.IsDensity.exists_norm_expExponent_le`); the run is formed with the new terms of
-`Core/StepTermDensity.lean` (debt #920).  Tentative. -/
-theorem exists_norm_reducedIntegrand_historyDensity_le (hR : S.IsRunData 𝔇)
-    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
+/-- **The integrands of the terms of the run of a history are dominated by their test functions**
+(Core, the proof of `lem:step-term`, "It is bounded"), at every order: at the order `0`
+`|F| ≤ 1 = χ_0` for the term of `ϱ₀` (`Density.norm_reducedIntegrand_initialTerm_le_one`), and
+along the run `RunData.isBigO_integrand_run`. -/
+theorem isBigO_integrand_historyDensity {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
-    ∃ M, ∀ y, ‖((S.historyDensity 𝔇 β x n hn).term i).reducedIntegrand 𝔇.c y‖ ≤ M := by
-  rcases n with _ | n
-  · exact ⟨1, Density.norm_reducedIntegrand_initialTerm_le_one _ _⟩
-  · sorry
+    ((S.historyDensity 𝔇 β x n hn).term i).integrand =O[⊤]
+      ((S.historyDensity 𝔇 β x n hn).term i).testFunction 𝔇.c :=
+  𝔇.isBigO_integrand_run _ (fun _ ↦ isBigO_top.2 ⟨1, fun y ↦ by
+    rw [CoreTerm.testFunction_of_ord_zero, norm_one, one_mul]
+    exact Density.norm_initialWeight_le_one _ y⟩)
+    n hn hnum i
+
+/-- **`Φ` is bounded on the terms of the run of a history** (Core, the proof of `lem:step-term`,
+"The identity of the step"; for a density, `Density.IsDensity.exists_norm_reducedIntegrand_le`),
+at every order: the integrand is dominated by the test function
+(`isBigO_integrand_historyDensity`).  At the orders `n ≥ 1` this rests on the domination of the new
+terms of a step by the tests of a fresh density
+(`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`) and its transport by the operation `𝐑`
+(`CoreTerm.isBigO_integrand_rOperationCoreTerm`), both `sorry` (debt #920).  Tentative. -/
+theorem exists_norm_reducedIntegrand_historyDensity_le {n : ℕ} (hn : n ≤ S.k)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (S.historyDensity 𝔇 β x n hn).Index) :
+    ∃ M, ∀ y, ‖((S.historyDensity 𝔇 β x n hn).term i).reducedIntegrand 𝔇.c y‖ ≤ M :=
+  CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
+    (S.isBigO_integrand_historyDensity 𝔇 β x hn hnum i)
 
 /-- **The terms of the run of a history have their history sets** (Core `def:density`(iv),
 `def:history`(ii)(b),(c), `thm:inductive`): at the orders `1 ≤ n ≤ k`, whenever the numbers of
@@ -232,10 +267,10 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
 /-- **The step data of the run of a history carry bounded factors** (`Density.StepData.FactorHyp`),
 at every order: the numbers of the step (`RunData.IsStepNumbers.factorHyp`) and `Φ` bounded
 (`exists_norm_reducedIntegrand_historyDensity_le`).  No regularity of the data is asked. -/
-theorem stepData_factorHyp_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    {n : ℕ} (hn : n < S.k) (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
+theorem stepData_factorHyp_historyDensity {n : ℕ} (hn : n < S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, σ.FactorHyp := fun _ hσ ↦
-  (hnum n le_rfl).factorHyp hσ (S.exists_norm_reducedIntegrand_historyDensity_le 𝔇 β x hR hx hn.le
+  (hnum n le_rfl).factorHyp hσ (S.exists_norm_reducedIntegrand_historyDensity_le 𝔇 β x hn.le
     fun j hj ↦ hnum j hj.le)
 
 /-- **The step data of the run of a history satisfy the hypotheses of `lem:step-term` at the orders
@@ -256,7 +291,7 @@ theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHisto
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, σ.Hyp := fun σ hσ ↦
   have hnum' : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j := fun j hj ↦ hnum j hj.le
   (𝔇.isConstruction_of_mem_stepData hσ).2.2.hyp
-    (S.stepData_factorHyp_historyDensity 𝔇 β x hR hx hn hnum σ hσ)
+    (S.stepData_factorHyp_historyDensity 𝔇 β x hn hnum σ hσ)
     (hth.hasHistorySupport n hn.le h1 hnum')
     (S.integrable_historyDensity 𝔇 β x hR hx hn.le h1 hnum')
     (S.isStepGaugeInvariant_componentForm_historyDensity 𝔇 β x hR hx hn h1 hnum σ hσ)
@@ -266,13 +301,13 @@ theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHisto
 /-- **The carried loop is bounded by the bound of `W_𝒞`** along the run of a history whose numbers
 satisfy the Core's hypotheses of the steps below the order `n` ([WL] `prop:step-identity`;
 `RunData.norm_carriedFactor_le`, `stepData_factorHyp_historyDensity`). -/
-theorem norm_carriedLoop_le (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ}
-    (hn : n ≤ S.k) (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) {B : ℝ}
+theorem norm_carriedLoop_le {n : ℕ} (hn : n ≤ S.k)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) {B : ℝ}
     (hB : ∀ V, ‖W V‖ ≤ B) (i : (S.historyDensity 𝔇 β x n hn).Index)
     (y : ((S.historyDensity 𝔇 β x n hn).term i).Field) :
     ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B :=
   𝔇.norm_carriedFactor_le _ (Density.isPositive_initial _) _ (fun _ _ ↦ hB _) n hn
-    (fun _ hj ↦ S.stepData_factorHyp_historyDensity 𝔇 β x hR hx (hj.trans_le hn) fun l hl ↦
+    (fun _ hj ↦ S.stepData_factorHyp_historyDensity 𝔇 β x (hj.trans_le hn) fun l hl ↦
       hnum l (hl.trans_lt hj)) i y
 
 /-- **`Φ` times the carried loop is invariant on the fibres under the gauge transformations of the
@@ -391,7 +426,7 @@ theorem complexIntegral_step_numeratorDensity (hR : S.IsRunData 𝔇)
   obtain ⟨B, hB⟩ := hWb
   exact (Density.StepData.Hyp.mulIntegrand σ
     (S.stepData_hyp_historyDensity 𝔇 β x hR hx hreg hth hn h1 hnum σ hσ)
-    (fun i ↦ ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hR hx hn.le
+    (fun i ↦ ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hn.le
       (fun j hj ↦ hnum j hj.le) hB i⟩)
     (S.isStepGaugeInvariant_carriedLoop 𝔇 β x W hW hR hx hn hnum hflow hWu σ
       hσ)).complexIntegral_step hF hFb
@@ -479,8 +514,8 @@ theorem complexIntegral_numeratorDensity [ConnectedSpace G.carrier] (hR : S.IsRu
     simp only [Complex.ofReal_one] at hT
     obtain ⟨B, hB⟩ := hWb
     rw [S.complexIntegral_numeratorDensity_succ_of_isFlow 𝔇 β x W hW n hn hσ
-      (S.stepData_factorHyp_historyDensity 𝔇 β x hR hx hn' hnum' σ hσ)
-      (S.norm_carriedLoop_le 𝔇 β x W hW hR hx hn'.le (fun j hj ↦ hnum' j hj.le) hB) hT
+      (S.stepData_factorHyp_historyDensity 𝔇 β x hn' hnum' σ hσ)
+      (S.norm_carriedLoop_le 𝔇 β x W hW hn'.le (fun j hj ↦ hnum' j hj.le) hB) hT
       (S.isRIntegralsSetting_step_numeratorDensity 𝔇 β x W hW hR hx hrun hn' hnum' hflow' ⟨B, hB⟩
         hWu σ hσ) (hflow n n.lt_succ_self)]
     exact ih hn'.le (fun j hj ↦ hnum j (hj.trans n.lt_succ_self)) hflow'

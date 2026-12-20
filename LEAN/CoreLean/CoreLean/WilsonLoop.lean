@@ -339,6 +339,7 @@ import CoreLean.WilsonLoop.Core.InfraredLemma
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.InsertionCovariance
 import CoreLean.WilsonLoop.Core.InsertionGroups
+import CoreLean.WilsonLoop.Core.IntegrandTestBound
 import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
 import CoreLean.WilsonLoop.Core.JacobianBallSmall
 import CoreLean.WilsonLoop.Core.JacobianCubesBox
