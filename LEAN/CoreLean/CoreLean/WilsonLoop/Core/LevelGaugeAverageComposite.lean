@@ -14,7 +14,8 @@ The coarse gauge average of the step `j` is `P̃_j = L² Q'(M^j(U))` compressed 
 
 At the trivial configuration the averaged configurations are trivial (`Mpow_one`), the transports
 of the blocks are `1`, so the block averages preserve `𝔤` (`QpStep_mem_lie`).  So `P_j(1)`
-vanishes exactly on the `𝔤`-valued `0`-forms which `Q'_j(1)` annihilates (`seqComp_levelGaugeAverage_one_apply_eq_zero_iff`).
+vanishes exactly on the `𝔤`-valued `0`-forms which `Q'_j(1)` annihilates
+(`seqComp_levelGaugeAverage_one_apply_eq_zero_iff`).
 
 ## Main statements
 
