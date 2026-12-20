@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
 
 /-!
 # The Landau system at `U = 1` has no kernel
@@ -19,15 +20,14 @@ in the form `E₃`:
 * `E₃X = 0` then gives `Δω = 0` and `X = Dω = 0`.
 
 So the Gram operator `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃` is injective, and so are its fibres; its symbol is
-invertible at the momentum `0` (`isUnit_chainLandauGramSymbol_zero`), where the symbols of the
-three equations do have a common kernel (the constants), so that `inf_ker_chainLandauSymbols_eq_bot`
-covers only `p ≢ 0`.  Together they make the symbol invertible at every momentum
+invertible at the momentum `0` (`isUnit_chainLandauGramSymbol_zero`).  The fibrewise argument of
+`inf_ker_chainLandauSymbols_eq_bot` covers only `p ≢ 0`: at `p = 0` the gradient symbol `d̄` has a
+kernel and the flat fields include the harmonic forms, and the finite-volume argument above
+replaces it.  Together they make the symbol invertible at every momentum
 (`exists_hasFibreSymbol_chainLandauGramOne`).
 
 ## Main statements
 
-* `eq_of_forall_add_single_eq`, `bondGradient_eq_zero_iff`: the kernel of the gradient on a torus
-  is the constants.
 * `ofLp_covariantDerivative_one`, `ZeroCouplingSetting.ofLp_chainLevelGaugeAction_one`: at `U = 1`
   the covariant derivative is the forward difference.
 * `ZeroCouplingSetting.chainGaugeAverageOne_toLp_const`: `P_{n+1}(1)` maps the constants to the
@@ -49,41 +49,11 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- **A function on a torus invariant under the unit shifts is constant.** -/
-theorem eq_of_forall_add_single_eq {d n : ℕ} {E : Type*} {f : (Fin d → ZMod n) → E}
-    (h : ∀ μ x, f (x + Pi.single μ 1) = f x) (x y : Fin d → ZMod n) : f x = f y := by
-  let H : AddSubgroup (Fin d → ZMod n) :=
-    { carrier := {v | ∀ x, f (x + v) = f x}
-      add_mem' := fun {u v} hu hv x ↦ by rw [← add_assoc, hv, hu]
-      zero_mem' := fun x ↦ by rw [add_zero]
-      neg_mem' := fun {v} hv x ↦ by rw [← hv (x + -v), neg_add_cancel_right] }
-  have hall (v : Fin d → ZMod n) : v ∈ H := by
-    rw [← Finset.univ_sum_single v]
-    refine H.sum_mem fun μ _ ↦ ?_
-    have e : (Pi.single μ (v μ) : Fin d → ZMod n) =
-        ((v μ).cast : ℤ) • (Pi.single μ 1 : Fin d → ZMod n) := by
-      rw [← Pi.single_smul, zsmul_one, ZMod.intCast_zmod_cast]
-    rw [e]
-    exact H.zsmul_mem (h μ) _
-  have e := hall (y - x) x
-  rw [add_sub_cancel] at e
-  exact e.symm
-
-/-- **The gradient of a function on a torus vanishes exactly at the constants.** -/
-theorem bondGradient_eq_zero_iff {d n : ℕ} {M : Type*} [AddCommGroup M] [Module ℝ M]
-    {l : (Fin d → ZMod n) → M} : bondGradient M l = 0 ↔ ∀ x y, l x = l y := by
-  refine ⟨fun h ↦ eq_of_forall_add_single_eq fun μ x ↦ ?_, fun h ↦ ?_⟩
-  · have e := congrFun h (μ, x)
-    rwa [bondGradient_apply, Pi.zero_apply, sub_eq_zero] at e
-  · funext b
-    rw [bondGradient_apply, h (b.2 + _) b.2, sub_self, Pi.zero_apply]
-
 open GaugeGroup
 
-variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ}
-
 /-- **The covariant derivative at `U = 1` is the forward difference** `a⁻¹ dλ`. -/
-theorem ofLp_covariantDerivative_one (a : ℝ) (f : LieSpace.L2 hG (Site n)) :
+theorem ofLp_covariantDerivative_one {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} (a : ℝ)
+    (f : LieSpace.L2 hG (Site n)) :
     (covariantDerivative hG (a : ℂ) (1 : Config N n) f).ofLp =
       a⁻¹ • bondGradient (LieSpace hG) f.ofLp := by
   funext b
@@ -176,7 +146,7 @@ theorem bondCurvature_ofLp_eq_zero {n m : ℕ}
 
 /-- **The Landau system at `U = 1` has no kernel** (the uniqueness of Supplement
 `S-lem:level-lift`(ii), Core `thm:background-field`(ii); the finite-volume form of
-`inf_ker_chainLandauSymbols_eq_bot`, now also at the zero momentum): on the torus of the chain, a
+`inf_ker_chainLandauSymbols_eq_bot`, also at the zero momentum): on the torus of the chain, a
 field `X` of the fine lattice with `E₁X = E₂X = E₃X = 0` vanishes.
 
 * `E₁X = 0` and `E₂X = 0` make `X` flat (`bondCurvature_ofLp_eq_zero`) with vanishing sums
@@ -187,8 +157,9 @@ field `X` of the fine lattice with `E₁X = E₂X = E₃X = 0` vanishes.
   (`chainLevelGaugeAction_one_eq_zero_iff`), and `ω` may be shifted by a constant into
   `ker P_{n+1}(1)` (`chainGaugeAverageOne_toLp_const`) without changing `Dω`.
 * `E₃X = 0` puts `ΔDᵀX = Δ²ω` in `(ker P_{n+1}(1))ᗮ`
-  (`chainGaugeAverageKerProjOne_eq_starProjection`),
-  so `‖Δω‖² = ⟪Δ²ω, ω⟫ = 0`, then `‖Dω‖² = ⟪Δω, ω⟫ = 0`. -/
+  (`chainGaugeAverageKerProjOne_eq_starProjection`), so `Δω = 0`, then `Dω = 0`, `ω` being in
+  `ker P_{n+1}(1)` (`LinearMap.apply_eq_zero_of_adjoint_comp_self_apply_mem_orthogonal` with
+  `T = Δ`, then `T = D`). -/
 theorem eq_zero_of_chainLandauOne {n m : ℕ}
     {X : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))}
     (h₁ : P.chainAverageOne n m X = 0) (h₂ : P.chainCriticalityOne n m X = 0)
@@ -218,17 +189,16 @@ theorem eq_zero_of_chainLandauOne {n m : ℕ}
   have hDω' : D ω' = X := by
     rw [map_sub, hXD, sub_eq_self]
     exact (P.chainLevelGaugeAction_one_eq_zero_iff (Nat.zero_le _)).2 fun _ _ ↦ rfl
-  -- `E₃X = 0`: `‖Δω'‖² = ⟪ω', Δ²ω'⟫ = 0`, then `‖Dω'‖² = ⟪ω', Δω'⟫ = 0`
+  -- `E₃X = 0`: `Δ²ω' ∈ (ker P_{n+1}(1))ᗮ` gives `Δω' = 0`, then `Dω' = 0`
   rw [chainLandauGaugeOne, LinearMap.comp_apply, LinearMap.comp_apply,
     chainGaugeAverageKerProjOne_eq_starProjection, ContinuousLinearMap.coe_coe,
-    Submodule.starProjection_apply_eq_zero_iff] at h₃
-  have h0 := Submodule.inner_right_of_mem_orthogonal (LinearMap.mem_ker.2 hPω') h₃
-  rw [chainLaplacianOne, LinearMap.comp_apply, LinearMap.adjoint_inner_right, ← hDω',
-    ← LinearMap.adjoint_inner_left, inner_self_eq_zero] at h0
-  have h1 : ⟪D ω', D ω'⟫_ℝ = 0 := by
-    rw [← LinearMap.adjoint_inner_right]
-    exact h0 ▸ inner_zero_right _
-  rwa [inner_self_eq_zero, hDω'] at h1
+    Submodule.starProjection_apply_eq_zero_iff, ← hDω', chainLaplacianOne] at h₃
+  have hΔ : (LinearMap.adjoint D ∘ₗ D) ω' = 0 :=
+    LinearMap.apply_eq_zero_of_adjoint_comp_self_apply_mem_orthogonal hPω' (by
+      rwa [LinearMap.adjoint_comp, LinearMap.adjoint_adjoint])
+  rw [← hDω']
+  exact LinearMap.apply_eq_zero_of_adjoint_comp_self_apply_mem_orthogonal hPω'
+    (hΔ ▸ Submodule.zero_mem _)
 
 /-- **The Gram operator of the Landau system at `U = 1` is injective**: `⟪AX, X⟫` is
 `‖E₁X‖² + ‖E₂X‖² + ‖E₃X‖²` (`chainLandauGramOne`), and the system has no kernel
@@ -281,9 +251,10 @@ theorem isUnit_chainLandauGramSymbol_zero (n : ℕ)
   rw [← hm, LinearMap.isUnit_iff_ker_eq_bot, LinearMap.ker_eq_bot]
   have hinj := (cellForm (Fin 4 × Site (P.levelSize n m 0))).extend_injective
     (P.injective_chainLandauGramOne n m)
-  -- the instances of the two readings of the complex fields agree only up to unfolding
+  -- the fibre of the extension as an operator on the `𝔤^c`-valued functions, and on the
+  -- complexified `PiLp`, are the same map with instances which agree only after unfolding
   convert hi.injective_blochFibre (c := P.towerBondChart n m 0 (Nat.zero_le _))
-    (c' := P.towerBondChart n m 0 (Nat.zero_le _)) (χ := planeWave 0) hinj using 3
+    (c' := P.towerBondChart n m 0 (Nat.zero_le _)) (χ := planeWave 0) hinj using 1
 
 end ZeroCouplingSetting
 

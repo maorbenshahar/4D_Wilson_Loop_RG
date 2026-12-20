@@ -1078,6 +1078,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression

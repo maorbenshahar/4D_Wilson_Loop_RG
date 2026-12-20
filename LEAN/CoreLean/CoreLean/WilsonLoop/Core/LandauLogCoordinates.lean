@@ -308,7 +308,8 @@ theorem eventually_chainLandauGaugeOne_fderiv_chainLogField [ConnectedSpace G.ca
 `n + 1`, there are operators `A_m` of the complex fields of the fine lattice and `F_m` from the
 complex fields of the top lattice to them, whose fibres have symbols `s(p)`, `f(p)` along the
 chain (`HasFibreSymbol`, in the charts `towerBondChart` of the fine lattice and the one-point
-charts of the top lattice), periodic and continuous off `p ≡ 0`, with `s(p)` invertible there,
+charts of the top lattice), periodic, `s` continuous and invertible at every momentum (the
+momentum `0` included, as the second order needs) and `f` continuous off `p ≡ 0`,
 such that on the tori of the chain of large side `A_m ∘ DΦ(0)~ = F_m`, `DΦ(0)~` the complex
 extension of the derivative of `Φ` at `0` (`complexFieldDerivMap`).
 
@@ -320,7 +321,7 @@ on the tower, solves three linear equations: the constraint `Q_{n+1}(1)X = cB`
 (`eventually_chainCriticalityOne_fderiv_chainLogField`) and the Landau gauge `E₃X = 0`
 (`eventually_chainLandauGaugeOne_fderiv_chainLogField`).  So it solves the normal equations
 `AX = Q_{n+1}(1)ᵀ(cB)` of the Gram operator `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`
-(`chainLandauGramOne_apply`), whose symbol is invertible at `p ≢ 0`
+(`chainLandauGramOne_apply`), whose symbol is continuous and invertible at every `p`
 (`exists_hasFibreSymbol_chainLandauGramOne`); `F = cQ_{n+1}(1)ᵀι` has the symbol `c q(p)^*ι`, `ι`
 the reading of the top fields on the tower (`hasFibreSymbol_complexTopFieldCast`). -/
 theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier] :
@@ -338,10 +339,10 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
           (fun m ↦ (AddAction.FundamentalChart.self
             (Site ((P.chainScales n m).cellNum (n + 1)))).prodSnd (Fin 4))
           (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _)) F f ∧
-        (∀ p, 0 < momentumDist p → IsUnit (s p)) ∧
+        (∀ p, IsUnit (s p)) ∧
         (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, s (p + ℓ) = s p) ∧
         (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, f (p + ℓ) = f p) ∧
-        ContinuousOn s {p | 0 < momentumDist p} ∧ ContinuousOn f {p | 0 < momentumDist p} ∧
+        Continuous s ∧ ContinuousOn f {p | 0 < momentumDist p} ∧
         ∀ᶠ m in atTop, A m ∘ₗ complexFieldDerivMap (LieSpace.realForm G.lieInput_of_compactSpace)
           (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
             LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n m) = F m := by
@@ -368,7 +369,7 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
     s, fun p ↦ (c : ℂ) • ((cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) ∘ₗ
         LinearMap.funLeft ℂ 𝔤ᶜ fun d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) ↦ (d.1, ())),
-    hs, ?_, fun p _ ↦ hsu p, hsper, fun ℓ hℓ p ↦ ?_, hsc.continuousOn, ?_, ?_⟩
+    hs, ?_, hsu, hsper, fun ℓ hℓ p ↦ ?_, hsc, ?_, ?_⟩
   · exact ((P.hasFibreSymbol_complexTopFieldCast n).comp
       (hq.adjoint _ _ (.of_forall hQi) (.of_forall hQai))
       (.of_forall (P.isIntertwiningMap_translation_complexTopFieldCast n))).smul (c : ℂ)
@@ -469,7 +470,7 @@ theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLogField [ConnectedSpac
     (RealForm.isComplexification_translation _ _ _) (he n m)
   -- so its fibres have the symbol `s(p)⁻¹ f(p)`
   have hM := HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq (Eventually.of_forall hT) hA
-    hF hAT hs hsper hfper hsc hfc
+    hF hAT (fun p _ ↦ hs p) hsper hfper hsc.continuousOn hfc
   exact ⟨_, _, φ₂, HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre _ hM hφ₂⟩
 
 /-- **The Taylor coefficients of `Φ` have symbols** (Supplement `S-lem:top-taylor` (i)–(ii)): the

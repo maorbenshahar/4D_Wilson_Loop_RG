@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.PolarisationFourier
+import CoreLean.WilsonLoop.Lattice.SitePeriodic
 
 /-!
 # The curvature of the fields on the bonds of the torus, and the closed fields
@@ -36,6 +37,7 @@ Supplement `S-lem:alias-summability`(i)).
   symbol `v(θ) = (e^{iθ_μ} - 1)_μ` of the gradient.
 * `bondCurvature_comp`, `bondGradient_comp`: the curvature and the gradient commute with the
   additive maps of the values.
+* `bondGradient_eq_zero_iff`: the kernel of the gradient is the constants.
 * `exists_eq_bondGradient_iff`: **the discrete Poincaré lemma**: a field on `(ℤ/K)^4` with values
   in a finite-dimensional real vector space is a gradient iff its curvature vanishes and its sum
   over the bonds of each direction vanishes;
@@ -163,6 +165,16 @@ theorem bondGradient_comp [Module ℝ M] {N F : Type*} [AddCommGroup N] [Module 
     [AddMonoidHomClass F M N] (f : F) (l : (Fin d → ZMod n) → M) (b : Fin d × (Fin d → ZMod n)) :
     bondGradient N (fun x ↦ f (l x)) b = f (bondGradient M l b) := by
   simp only [bondGradient_apply, map_sub]
+
+/-- **The gradient of a function on a torus vanishes exactly at the constants**
+(`eq_of_periodic_single`). -/
+theorem bondGradient_eq_zero_iff [Module ℝ M] {l : (Fin d → ZMod n) → M} :
+    bondGradient M l = 0 ↔ ∀ x y, l x = l y := by
+  refine ⟨fun h ↦ eq_of_periodic_single fun μ x ↦ ?_, fun h ↦ ?_⟩
+  · have e := congrFun h (μ, x)
+    rwa [bondGradient_apply, Pi.zero_apply, sub_eq_zero] at e
+  · funext b
+    rw [bondGradient_apply, h (b.2 + _) b.2, sub_self, Pi.zero_apply]
 
 end Curvature
 
