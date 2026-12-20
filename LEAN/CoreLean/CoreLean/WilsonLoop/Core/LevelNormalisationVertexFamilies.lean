@@ -31,8 +31,9 @@ their vertices have symbols (`eventually_exists_hasVertexSymbolsAlong_levelCentr
   (`eventually_levelCentralOperator_zero`), with the constant symbol `L⁻³`
   (`IsTorusSymbolAlong.const`, `blochFibre_smul`, `blochFibre_id`), invertible at every momentum;
 * the form `Γ(1)` is coercive (Supplement `S-lem:coercive-step`,
-  `exists_mul_sq_le_inner_levelGammaOperator_zero`), so its symbol is invertible off `p' ≡ 0`
-  (`eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`).
+  `exists_mul_sq_le_inner_levelGammaOperator_zero`), so its symbol is coercive off `p' ≡ 0`,
+  uniformly, hence invertible with a bounded inverse
+  (`exists_isTorusSymbolAlong_levelGammaOperator_zero`).
 
 So the one-loop integrand of the normalisation (`levelNormalisationFibreIntegrand`) has a symbol
 along the chain, by the trace formula
@@ -56,8 +57,8 @@ along the chain, by the trace formula
 ## The gap (sorried)
 
 * `eventually_exists_isTorusSymbolAlong_blochFibre_levelGammaOperator_zero`: the fibres of `Γ(1)`
-  have a symbol; it is invertible off `p' ≡ 0` by the coercivity of `Γ(1)`
-  (`eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`).
+  have a symbol; it is coercive off `p' ≡ 0` by the coercivity of `Γ(1)`
+  (`exists_isTorusSymbolAlong_levelGammaOperator_zero`).
 
 ## References
 
@@ -89,6 +90,10 @@ local notation "cellForm" D =>
 
 /-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
 local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
+
+/-- The extended inner product of `PiLp 2 (D → 𝔤)` on the `𝔤^c`-valued functions on `D`. -/
+local notation "cellInner" D => RealForm.sesqExtend (cellForm D)
+  (innerₗ (PiLp 2 fun _ : D ↦ LieSpace G.lieInput_of_compactSpace))
 
 /-! ### The tori which admit the step -/
 
@@ -135,44 +140,48 @@ theorem eventually_exists_isTorusSymbolAlong_blochFibre_levelGammaOperator_zero
           (fun p' _ ↦ g₀ p') := by
   sorry
 
-/-- **The form `Γ(1)` of a step has a symbol along the chain, invertible off `p' ≡ 0`** (Supplement
-`S-sec:symbols`, "Symbols"; `S-lem:coercive-step`): in the regime, for every step `n + 1` and level
-`j ≤ n`, the fibres on the cells of `T^{(n+1)}` (`levelStarChart`) of the complex extension of `Γ`
-at `B = 0` have a symbol `g₀(p')` along the chain
+/-- **The form `Γ(1)` of a step has a symbol along the chain, coercive off `p' ≡ 0` uniformly**
+(Supplement `S-sec:symbols`, "Symbols"; `S-lem:coercive-step`): there is `γ₀ > 0` such that in the
+regime, for every step `n + 1` and level `j ≤ n`, the fibres on the cells of `T^{(n+1)}`
+(`levelStarChart`) of the complex extension of `Γ` at `B = 0` have a symbol `g₀(p')` along the chain
 (`eventually_exists_isTorusSymbolAlong_blochFibre_levelGammaOperator_zero`), and `g₀(p')` is
-invertible at every `p' ≢ 0`.
+coercive with the constant `γ₀` at every `p' ≢ 0`: `γ₀ b(w, w) ≤ Re b(g₀(p') w, w)` for the
+extended inner product `b` of `PiLp 2 (D → 𝔤)`.  So `g₀(p')` is invertible, with
+`‖g₀(p')⁻¹‖ ≤ γ₀⁻¹` (`RealForm.isUnit_of_mul_re_sesqExtend_le`,
+`RealForm.sq_mul_re_sesqExtend_ringInverse_le`).
 
 `Γ(1)` is coercive uniformly in the torus, `γ₀ ‖v‖² ≤ ⟪v, Γ(1) v⟫`
 (`exists_mul_sq_le_inner_levelGammaOperator_zero`), and commutes with the translations
 (`eventually_isCovariantNear_levelGammaOperator`), so its fibres are coercive with the same
 constant (`Representation.mul_re_sesqExtend_le_re_sesqExtend_blochFibre_extend`); coercivity is a
 closed condition, so it passes to the symbol off its singular points
-(`IsTorusSymbolAlong.mapsTo_torusSymbolRegularSet`), and a coercive operator is invertible
-(`RealForm.isUnit_of_mul_re_sesqExtend_le`). -/
-theorem eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
+(`IsTorusSymbolAlong.mapsTo_torusSymbolRegularSet`). -/
+theorem exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedSpace G.carrier] :
+    ∃ γ₀ > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       ∃ g₀ : EuclideanSpace ℝ (Fin 4) →
           Module.End ℂ ({d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
-            ¬IsCentralCellBond L _ d} → 𝔤ᶜ),
+            ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} → 𝔤ᶜ),
         IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
           (fun m q' _ ↦ blochFibre (P.levelStarChart n m j j.is_le)
             (P.levelStarChart n m j j.is_le) (planeWave q')
             ((cellForm (P.levelSets n m j j.is_le).starBonds).extend
               (P.levelGammaOperator n m j 0 : _ →ₗ[ℝ] _)))
           (fun p' _ ↦ g₀ p') ∧
-        ∀ p, 0 < momentumDist p → IsUnit (g₀ p) := by
+        ∀ p, 0 < momentumDist p → ∀ w,
+          γ₀ * ((cellInner {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+              ¬IsCentralCellBond L (L ^ (n + 1 - j)) d}) w w).re ≤
+            ((cellInner {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+              ¬IsCentralCellBond L (L ^ (n + 1 - j)) d}) (g₀ p w) w).re := by
   obtain ⟨γ₀, hγ₀, hcoer⟩ := exists_mul_sq_le_inner_levelGammaOperator_zero (G := G) (L := L)
+  refine ⟨γ₀, hγ₀, ?_⟩
   filter_upwards [eventually_exists_isTorusSymbolAlong_blochFibre_levelGammaOperator_zero, hcoer,
     eventually_isCovariantNear_levelGammaOperator] with P hs hcoer hcov n j
   obtain ⟨g₀, hg₀⟩ := hs n j
   refine ⟨g₀, hg₀, fun p hp ↦ ?_⟩
   -- the coercive operators of the cell, a closed set
-  classical
   set e₀ := LieSpace.realForm G.lieInput_of_compactSpace
-  set b := (cellForm {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
-      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d}).sesqExtend
-    (innerₗ (PiLp 2 fun _ : {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
-      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} ↦ LieSpace G.lieInput_of_compactSpace))
+  set b := cellInner {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d}
   set C : Set (Module.End ℂ ({d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
       ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} → 𝔤ᶜ)) :=
     {A | ∀ w, γ₀ * (b w w).re ≤ (b (A w) w).re}
@@ -195,9 +204,7 @@ theorem eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedS
   -- the momentum `p` with the external momentum `(π, …, π)` is regular
   have hπ : 0 < momentumDist (WithLp.toLp 2 fun _ : Fin 4 ↦ Real.pi) :=
     momentumDist_toLp_pos_iff.2 fun h ↦ Real.Angle.pi_ne_zero (congrFun h 0)
-  have hpC : g₀ p ∈ C := hmem (x := (p, WithLp.toLp 2 fun _ ↦ Real.pi)) ⟨hπ, by simpa using hp⟩
-  exact (RealForm.piLp (fun _ : {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
-      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} ↦ e₀) 2).isUnit_of_mul_re_sesqExtend_le hγ₀ hpC
+  exact hmem (x := (p, WithLp.toLp 2 fun _ ↦ Real.pi)) ⟨hπ, by simpa using hp⟩
 
 /-! ### The vertex families -/
 
@@ -249,7 +256,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelCentralOperator [ConnectedSpa
 `S-sec:symbols`, "Symbols"), on the tori which admit the step, with a symbol at `0` invertible off
 `p' ≡ 0`: it is covariant near `0` (`eventually_isCovariantNear_levelGammaOperator`), analytic at
 `0` (`eventually_analyticAt_levelGammaOperator`), its value at `0` has a symbol invertible off
-`p' ≡ 0` (`eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero`), and its vertices have
+`p' ≡ 0` (`exists_isTorusSymbolAlong_levelGammaOperator_zero`), and its vertices have
 symbols (`eventually_exists_hasVertexSymbolsAlong_levelGammaOperator`). -/
 theorem eventually_exists_isVertexFamilyAlong_levelGammaOperator [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
@@ -265,13 +272,14 @@ theorem eventually_exists_isVertexFamilyAlong_levelGammaOperator [ConnectedSpace
           (fun a ↦ P.levelStarRep n a j j.is_le (P.levelTranslationHom n a j))
           (fun a ↦ P.levelStarRep n a j j.is_le (P.levelTranslationHom n a j))
           (fun a _ ↦ P.levelGammaOperator n a j) s := by
+  obtain ⟨γ₀, hγ₀, h0⟩ := exists_isTorusSymbolAlong_levelGammaOperator_zero (G := G) (L := L)
   filter_upwards [eventually_isCovariantNear_levelGammaOperator,
-    eventually_analyticAt_levelGammaOperator,
-    eventually_exists_isTorusSymbolAlong_levelGammaOperator_zero,
+    eventually_analyticAt_levelGammaOperator, h0,
     eventually_exists_hasVertexSymbolsAlong_levelGammaOperator] with P hcov han h0 hv n j
   obtain ⟨s₁, s₁', s₂, hv⟩ := hv n j
-  obtain ⟨g₀, hg₀, hu⟩ := h0 n j
-  exact ⟨⟨g₀, s₁, s₁', s₂⟩, hu,
+  obtain ⟨g₀, hg₀, hc⟩ := h0 n j
+  exact ⟨⟨g₀, s₁, s₁', s₂⟩,
+    fun p hp ↦ RealForm.isUnit_of_mul_re_sesqExtend_le _ hγ₀ (hc p hp),
     { isComplexification_left := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_starRep
         (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
         G.lieInput_of_compactSpace

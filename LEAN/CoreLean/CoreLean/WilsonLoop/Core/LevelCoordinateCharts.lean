@@ -123,6 +123,9 @@ cell is the centre of a block. -/
 def IsCentralCellBond (L s : ℕ) (d : Fin 4 × (Fin 4 → Fin s)) : Prop :=
   ∀ σ, (L : ℤ) ∣ blockOffset s (d.2 σ) - ((if σ = d.1 then L / 2 else 0 : ℕ) : ℤ)
 
+instance (L s : ℕ) : DecidablePred (IsCentralCellBond L s) :=
+  fun _ ↦ inferInstanceAs (Decidable (∀ _, _))
+
 /-! ### The centres of the cells on the fine lattice of a step -/
 
 /-- **The centres of the cells of `T^{(i)}` on `T^{(j)}` are `L` times those on `T^{(j+1)}`**:
