@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.MomentumDist
+import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
 
 /-!
 # The symbols of the Landau system at `U = 1` have no common kernel off the periods
@@ -18,9 +19,9 @@ fixed by the operators (`HasFibreSymbol.unique`), `e₂ = (1 - q^*(qq^*)⁻¹q) 
 `chainAverageOne_comp_chainLevelGaugeAction_one`).  Let `qv = e₂v = e₃v = 0`.
 * `e₂v = 0` puts `hv` in the range of `q^*`, so `⟨v, hv⟩ = 0` as `qv = 0`
   (`RealForm.sesqExtend_inner_eq_zero_of_mem_range_adjoint`); at `p ≢ 0` this makes `v` a twisted
-  gradient, `v = dω` (`mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero`, **sorried**: the
-  fibre of `𝐇(1)` is `c^*c`, `c` the symbol of the curvature, and the twisted cell complex has no
-  harmonic `1`-forms).
+  gradient, `v = dω` (`mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero`: the fibre of
+  `𝐇(1)` is `½ c^*c`, `c` the symbol of the curvature, and the twisted cell complex has no harmonic
+  `1`-forms, `Core/TowerCurvatureSymbol.lean`).
 * `d̄gω = qdω = 0` and `d̄` is injective at `p ≢ 0` (`levelGaugeSymbol_injective`), so `gω = 0`.
 * `e₃v = 0` puts `Δ²ω` in the range of `g^*`, `Δ = d^*d`, so `Δω = 0`
   (`RealForm.eq_zero_of_adjoint_comp_self_apply_mem_range_adjoint`), and `v = dω = 0`
@@ -30,8 +31,8 @@ fixed by the operators (`HasFibreSymbol.unique`), `e₂ = (1 - q^*(qq^*)⁻¹q) 
 
 * `ZeroCouplingSetting.comp_levelGaugeSymbol_eq`: `q(p) d(p) = d̄(p) g(p)` for the symbols of
   `Q_{n+1}(1)` and `P_{n+1}(1)`.
-* `ZeroCouplingSetting.mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero`: **sorried**, the
-  null vectors of the symbol of `𝐇(1)` are twisted gradients at `p ≢ 0`.
+* `ZeroCouplingSetting.mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero`: the null vectors
+  of the symbol of `𝐇(1)` are twisted gradients at `p ≢ 0`.
 * `ZeroCouplingSetting.inf_ker_chainLandauSymbols_eq_bot`: the symbols of the three equations have
   no common kernel at `p ≢ 0`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne`: the symbol of `A`, invertible at
@@ -115,16 +116,10 @@ theorem comp_levelGaugeSymbol_eq (n : ℕ)
 `1`-forms, which are constant"; read on one fibre): for a continuous periodic symbol `h` of `𝐇(1)`
 on the bonds of the fine lattice along the chain, at a momentum `p ≢ 0` a vector `v` of the fibre
 with `⟨v, h(p)v⟩ = 0` is `d(p)ω` for a vector `ω` of the fibre of the sites, `d = levelGaugeSymbol`
-the symbol of the gradient `D̄_0(1)`.
-
-**Sorried.**  The planned proof: `𝐇(1) = ∂ᵀ∂`, `∂` the curvature at `U = 1` (the curvature part
-of the Hessian vanishes at `1`, `Core/HessianNearOne.lean`), so `h(p) = c(p)^*c(p)` with `c` the
-explicit symbol of the curvature on the cells (as `boxGradientSymbol` for the gradient), by
-`HasFibreSymbol.unique`; `⟨v, h(p)v⟩ = ‖c(p)v‖²` (`RealForm.sesqExtend_adjoint_comp_self_apply`),
-so `c(p)v = 0`.  A closed twisted `1`-form on the cell `(ℤ/L^{n+1})^4` with the twists `e^{ip_μ}`
-is a twisted gradient when some `e^{ip_μ} ≠ 1`: the twisted difference `∂_μ` is then invertible on
-the functions (its shift has no fixed point, `boxGradientSymbol_injective`), and `ω = ∂_μ⁻¹ v_μ`
-has `∂_ν ω = ∂_μ⁻¹ ∂_ν v_μ = ∂_μ⁻¹ ∂_μ v_ν = v_ν`, the differences commuting. -/
+the symbol of the gradient `D̄_0(1)`.  The symbol is `h(p) = ½ c(p)^* c(p)`, `c` the symbol of the
+curvature (`eq_hessianSymbol_of_hasFibreSymbol`), so `c(p)v = 0`
+(`sesqExtend_hessianSymbol_apply_self_eq_zero_iff`), and `ker c(p) = ran d(p)` off the periods
+(`ker_hessianSymbol_eq_range_levelGaugeSymbol`). -/
 theorem mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero (n : ℕ)
     {h : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
     (hh : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -138,7 +133,11 @@ theorem mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero (n : ℕ)
     {v : Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ}
     (hv : (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).sesqExtend (innerₗ _) v (h p v) = 0) :
     v ∈ LinearMap.range (P.levelGaugeSymbol n 0 p) := by
-  sorry
+  obtain rfl := P.eq_hessianSymbol_of_hasFibreSymbol n hh hhc hhper
+  rw [P.sesqExtend_hessianSymbol_apply_self_eq_zero_iff] at hv
+  rw [← P.ker_hessianSymbol_eq_range_levelGaugeSymbol n (momentumDist_pos_iff.1 hp),
+    ker_hessianSymbol]
+  exact hv
 
 /-- **The symbols of the three equations have no common kernel off `p ≡ 0`** (Supplement
 `S-lem:top-taylor` (i): `X = H_kB` is the only solution of the equations of the lift; Core
@@ -146,7 +145,10 @@ theorem mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero (n : ℕ)
 constraint `Q_{n+1}(1)`, the criticality `E₂` and the Landau gauge `E₃` along the chain, at every
 momentum `p ≢ 0` the three fibres have no common kernel.  The symbols are fixed by the operators
 (`HasFibreSymbol.unique`: the momenta of the tori are dense, and the symbols periodic), so the
-statement does not depend on the choice of `q`, `e₂`, `e₃`.
+statement does not depend on the choice of `q`, `e₂`, `e₃`.  The periodicity is needed: the
+operators fix their symbols only at the momenta of the tori, in `(-π, π]^4`; multiplied by a
+continuous function equal to `1` on `[-π, π]^4` and vanishing at a point `p₀` outside, continuous
+symbols stay symbols, and all vanish at `p₀`.
 
 The argument of `DomainSeq.eq_zero_of_inLandauGauge_oneC` on one fibre (module docstring). -/
 theorem inf_ker_chainLandauSymbols_eq_bot (n : ℕ)
@@ -175,13 +177,10 @@ theorem inf_ker_chainLandauSymbols_eq_bot (n : ℕ)
   obtain ⟨q₀, hq₀, hq₀c, hq₀per, hsurj⟩ :=
     P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
   obtain rfl : q = q₀ := hq.unique hK hq₀ hqc hq₀c hqper hq₀per
-  obtain ⟨S, κ, hS, hH⟩ := P.exists_hasLimitKernel_levelHessian_one n
-  have hh := hH.hasFibreSymbol hK hS
-  simp only [← RealForm.extendHom_self] at hh
-  have hhc := continuous_kernelSymbol S κ
-  have hhper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
-      kernelSymbol S κ (p + ℓ) = kernelSymbol S κ p :=
-    fun ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice S κ p hℓ
+  have hh := P.hasFibreSymbol_levelHessian_one n
+  have hhc := P.continuous_hessianSymbol n
+  have hhper (ℓ) (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi) (p) :=
+    P.hessianSymbol_add_of_mem_cubicLattice n p hℓ
   obtain ⟨hE₂, hE₂c, hE₂per⟩ :=
     P.hasFibreSymbol_chainCriticalityOne n hq hqc hqper hsurj hh hhc hhper
   obtain rfl := he₂.unique hK hE₂ he₂c hE₂c he₂per hE₂per

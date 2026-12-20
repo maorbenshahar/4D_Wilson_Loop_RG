@@ -857,6 +857,7 @@ import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerChart
+import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
 import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
 import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.TowerFibresAdjoint
