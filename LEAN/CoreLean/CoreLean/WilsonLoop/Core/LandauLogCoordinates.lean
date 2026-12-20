@@ -436,6 +436,7 @@ theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier]
   have _ := @HasBlochSymbol₂Along.compr₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlochSymbol₂Along.compl₁₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlochSymbol₂Along.sum.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @isIntertwiningMap_complexFDeriv₂.{0, 0, 0, 0, 0}
   sorry
 
 /-- **The values on a cell of the Taylor coefficients of `Φ` have symbols** (Supplement

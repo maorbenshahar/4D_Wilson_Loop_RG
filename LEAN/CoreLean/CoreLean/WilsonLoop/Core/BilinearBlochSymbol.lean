@@ -165,8 +165,10 @@ protected theorem sum {ι : Type*} (s : Finset ι)
 if the bilinear maps `B_a` commute with the translations, their values at the Bloch waves of `-q`
 and `q` are Bloch waves of `0` (`Representation.IsIntertwiningMap.apply_apply_mem_isotypic`), so
 the values on the cell of `T_a B_a[ψ_{-q} u, ψ_q u']` are those of `B_a[ψ_{-q} u, ψ_q u']` under
-the fibre `t₀` of `T_a` at the trivial character, and `T ∘ B` has the symbol `t₀ f₂(p)`.  For a
-family `T` with a fibre symbol `t` this is `t(0)` (`HasFibreSymbol.eventually_blochFibre_zero`). -/
+the fibre `t₀` of `T_a` at the trivial character, and `T ∘ B` has the symbol `t₀ f₂(p)`.  The
+operators `T_a` need not commute with the translations: only their fibre at the trivial character
+is read.  For a family `T` with a fibre symbol `t` this is `t(0)`
+(`HasFibreSymbol.eventually_blochFibre_zero`). -/
 theorem compr₂ (h : HasBlochSymbol₂Along l cz cw B f₂)
     (hB : ∀ᶠ a in l, (translation ℂ Z' (Site (K a)) (Yz a)).IsIntertwiningMap
       ((translation ℂ Z' (Site (K a)) (Yz a)).linHom (translation ℂ W' (Site (K a)) (Yw a)))
