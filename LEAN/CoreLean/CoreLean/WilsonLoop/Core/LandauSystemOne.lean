@@ -5,7 +5,7 @@ import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KerProjection
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
@@ -63,6 +63,8 @@ none at `p ≢ 0` is `inf_ker_chainLandauSymbols_eq_bot` (**sorried**): the argu
 * `ZeroCouplingSetting.chainAverageOne_toLp_formCast`: `Q_{n+1}(1) = L^{2(n+1)} Q_{n+1}` on the
   fields of the fine lattice of the torus, and the kernels agree
   (`chainAverageOne_toLp_formCast_eq_zero_iff`).
+* `ZeroCouplingSetting.chainAverageKerProjOne_eq_starProjection`: `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` is the
+  orthogonal projection onto `ker Q_{n+1}(1)`.
 * `ZeroCouplingSetting.chainCriticalityOne_eq_zero_iff`: `E₂X = 0` iff `𝐇(1)X ⊥ ker Q_{n+1}(1)`.
 * `ZeroCouplingSetting.inf_ker_chainLandauSymbols_eq_bot`: **sorried**, the symbols have no common
   kernel at `p ≢ 0`.
@@ -286,6 +288,15 @@ theorem isUnit_chainAverageOne_comp_adjoint (n m : ℕ) :
     LinearMap.range_eq_top.2 (P.surjective_seqComp_chainLevelStep_one m le_rfl),
     Submodule.top_orthogonal_eq_bot]
 
+/-- **`Π = 1 - Qᵀ(QQᵀ)⁻¹Q` is the orthogonal projection onto `ker Q_{n+1}(1)`**
+(`LinearMap.id_sub_adjoint_comp_ringInverse_comp_eq_starProjection`,
+`isUnit_chainAverageOne_comp_adjoint`). -/
+theorem chainAverageKerProjOne_eq_starProjection (n m : ℕ) :
+    P.chainAverageKerProjOne n m =
+      ((LinearMap.ker (P.chainAverageOne n m)).starProjection : Module.End ℝ _) :=
+  LinearMap.id_sub_adjoint_comp_ringInverse_comp_eq_starProjection _
+    (P.isUnit_chainAverageOne_comp_adjoint n m)
+
 /-- **`Q_{n+1}(1)` is `L^{2(n+1)}` times the average `Q_{n+1}` of the torus** (Core
 `eq:composite-linear-part` at `U = 1`, `prop:momentum-space`(i)): on the `ℓ²` field of a form `A`
 of the fine lattice of the torus, transported to the tower, the composite of the steps of the
@@ -320,16 +331,14 @@ theorem chainAverageOne_toLp_formCast_eq_zero_iff {n m : ℕ}
 
 /-- **The fields killed by `E₂ = Π 𝐇(1)` are those whose Hessian is orthogonal to
 `ker Q_{n+1}(1)`**: `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` is the orthogonal projection onto `ker Q`
-(`LinearMap.id_sub_adjoint_comp_ringInverse_comp_apply_eq_zero_iff`,
-`isUnit_chainAverageOne_comp_adjoint`). -/
+(`chainAverageKerProjOne_eq_starProjection`). -/
 theorem chainCriticalityOne_eq_zero_iff {n m : ℕ}
     {X : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))} :
     P.chainCriticalityOne n m X = 0 ↔
       levelHessian G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0)) X ∈
         (LinearMap.ker (P.chainAverageOne n m))ᗮ := by
-  rw [chainCriticalityOne, LinearMap.comp_apply, chainAverageKerProjOne,
-    LinearMap.id_sub_adjoint_comp_ringInverse_comp_apply_eq_zero_iff
-      (P.isUnit_chainAverageOne_comp_adjoint n m)]
+  rw [chainCriticalityOne, LinearMap.comp_apply, chainAverageKerProjOne_eq_starProjection,
+    ContinuousLinearMap.coe_coe, Submodule.starProjection_apply_eq_zero_iff]
 
 /-! ### The symbols -/
 
@@ -600,6 +609,14 @@ def topFieldCast (n m : ℕ) :
   (WithLp.linearEquiv 2 ℝ _).symm.toLinearMap ∘ₗ
     (formCast (LieSpace G.lieInput_of_compactSpace)
       (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl))).toLinearMap
+
+@[simp]
+theorem topFieldCast_apply (n m : ℕ)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+      LieSpace G.lieInput_of_compactSpace) :
+    P.topFieldCast n m B =
+      WithLp.toLp 2 (formCast _ (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)) B) :=
+  rfl
 
 /-- **The reading of the top fields commutes with the translations of the top lattice**: the
 translations of `T^{(n+1)}` act on the level `n + 1` of the tower through the cast

@@ -242,9 +242,8 @@ theorem eventually_chainAverageOne_fderiv_chainLogField [ConnectedSpace G.carrie
   rw [P.fderiv_chainLogField_apply]
   refine (P.chainAverageOne_toLp_formCast n m (fderiv ℝ (P.landauLift n m) 0 B)).trans ?_
   rw [hQ, map_smul, WithLp.toLp_smul,
-    smul_smul, topFieldCast, LinearMap.comp_apply, P.chainScales_L, Nat.cast_pow, Nat.cast_pow,
+    smul_smul, topFieldCast_apply, P.chainScales_L, Nat.cast_pow, Nat.cast_pow,
     pow_mul', sq, mul_assoc, mul_inv_cancel₀ (by simpa [P.chainScales_L] using hL), mul_one]
-  rfl
 
 /-- **`DΦ(0)` is critical** (Core `prop:fixed-points`; Supplement `S-lem:alias-summability`(i)):
 in the regime, for every step `n + 1`, the derivative `X = DΦ(0)B`, read on the tower, solves the
@@ -282,14 +281,17 @@ the regime, for every step `n + 1`, the derivative `X = DΦ(0)B`, read on the to
 
 **Sorried.**  The planned proof: the configurations `U(B)` are in the Landau gauge, and so is the
 derivative of the lift at `0`, `R(1)D^*(1)X = 0`
-(`RetainedVariational.IsTrivialLandauFamily.inLandauGauge_fderiv`).  Upstream's
-`R = 1 - G'Q'^*(Q'G'^2Q'^*)⁻¹Q'G'` (`SequenceOperators.Rs`, `G' = (Δ + Q'^*𝖺Q')⁻¹`), so
-`RD^*X = 0` puts `D^*X` in the range of `G'Q'^*`, hence `Δ'D^*X` and then `ΔD^*X` in the range of
-`Q'^*`, which is `(ker Q')ᗮ`; `ker Q'(1)` of the torus sequence is the kernel of the coarse gauge
+(`RetainedVariational.IsTrivialLandauFamily.inLandauGauge_fderiv`).  `R` is the orthogonal
+projection onto `Δ(ker Q')` (Core `def:operators`(iii)): upstream's
+`R = 1 - G'Q'^*(Q'G'^2Q'^*)⁻¹Q'G'` (`SequenceOperators.Rs`, `G' = (Δ + Q'^*𝖺Q')⁻¹`) is `1 - X'`
+with `X'` idempotent (`CompressedInverse.Xop_idem`) and symmetric for the pairing of the `0`-forms
+at real `U` (`SequenceSymmetry.Rs_symm`).  For `μ` with `Q'μ = 0`, `R` fixes `Δ'μ = Δμ`
+(`CompressedInverse.Rop_cinv_T_of_Q_eq_zero`), so `⟨D^*X, Δμ⟩ = ⟨RD^*X, Δμ⟩ = 0`: `ΔD^*X` is
+orthogonal to `ker Q'`.  `ker Q'(1)` of the torus sequence is the kernel of the coarse gauge
 average `P_{n+1}(1)` of the tower (`mem_ker_chainLevelGaugeAverage_iff` at each step), and
 `Π' = 1 - PᵀP` is the orthogonal projection onto `ker P` where `PPᵀ = 1`
 (`seqComp_levelGaugeAverage_comp_adjoint`,
-`LinearMap.id_sub_adjoint_comp_ringInverse_comp_apply_eq_zero_iff`), so `Π'ΔDᵀX = 0`. -/
+`LinearMap.id_sub_adjoint_comp_ringInverse_comp_eq_starProjection`), so `Π'ΔDᵀX = 0`. -/
 theorem eventually_chainLandauGaugeOne_fderiv_chainLogField [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ᶠ m in atTop,
       ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →

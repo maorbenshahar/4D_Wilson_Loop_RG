@@ -40,7 +40,7 @@ theorem inner_levelHessian_one_eq_curvaturePairing (X δ : LieSpace.L2 hG (Fin 4
     ⟪δ, levelHessian hG (1 : Config N n) X⟫ = curvaturePairing (LieSpace hG) X.ofLp δ.ofLp := by
   rw [levelHessian, LieSpace.compressForm1L2, LinearMap.comp_apply, LinearMap.comp_apply,
     LieSpace.inner_projForm1L2, LinearMap.restrictScalars_apply,
-    show (1 : Config N n) = RelativeAverage.oneC from rfl,
+    ← RelativeAverage.oneC_eq_one,
     RetainedUnit.hessLin_oneC hG one_ne_zero, valForm1L2_apply_eq_valForm,
     valForm1L2_apply_eq_valForm, ← dStarD_apply, ← ConcretePairing.pairForm1_apply,
     pairForm1_valForm_dStarD_oneC 1 hG one_ne_zero, one_pow, one_mul, Complex.ofReal_re]

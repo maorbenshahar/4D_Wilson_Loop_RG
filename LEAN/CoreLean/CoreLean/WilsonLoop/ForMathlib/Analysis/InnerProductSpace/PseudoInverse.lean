@@ -23,6 +23,9 @@ it is the solution `(T^* T)⁻¹ T^*` of the normal equations (`pinv_eq_of_injec
   (`LinearMap.pinv_comp_of_injective`).
 * `LinearMap.ker_pinv`, `LinearMap.range_pinv`: `ker T⁺ = (ran T)ᗮ` and `ran T⁺ = (ker T)ᗮ`.
 * `LinearMap.adjoint_comp_comp_pinv`: `T^* T T⁺ = T^*`, the normal equations.
+* `LinearMap.pinv_eq_adjoint_comp_ringInverse`: `T⁺ = T^*(T T^*)⁻¹` for `T T^*` invertible, and
+  `LinearMap.id_sub_adjoint_comp_ringInverse_comp_eq_starProjection`: `1 - T^*(T T^*)⁻¹ T` is then
+  the orthogonal projection onto `ker T`.
 * `LinearMap.pinv_eq_of_injective`: `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`, and
   `LinearMap.pinv_eq_drazinInverse_comp_adjoint`: `T⁺ = (T^* T)ᴰ T^*` for every `T`, with the
   Drazin inverse (`Module.End.drazinInverse`).
@@ -185,6 +188,37 @@ theorem pinv_eq_drazinInverse_comp_adjoint :
     obtain ⟨u, rfl⟩ := hw
     rw [← adjoint_inner_left, map_sub, comp_apply, ← comp_apply (adjoint T) T, h, sub_self,
       inner_zero_left]
+
+/-- **`T⁺ = T^*(T T^*)⁻¹` for `T T^*` invertible** (that is, `T` onto): `T^*(T T^*)⁻¹ y` lies in
+the range of `T^*`, which is `(ker T)ᗮ`, and `T` maps it to `y`, the projection of `y` onto the
+range `F` of `T`.  The inverse is `Ring.inverse`, total on `Module.End`. -/
+theorem pinv_eq_adjoint_comp_ringInverse (hT : IsUnit (T ∘ₗ adjoint T)) :
+    T.pinv = adjoint T ∘ₗ Ring.inverse (T ∘ₗ adjoint T) := by
+  refine LinearMap.ext fun y ↦ ((eq_pinv_apply_iff T).2
+    ⟨adjoint_apply_mem_orthogonal_ker T _, ?_⟩).symm
+  have h (z : F) : T (adjoint T (Ring.inverse (T ∘ₗ adjoint T) z)) = z := by
+    have := congrArg (fun S : Module.End 𝕜 F ↦ S z) (Ring.mul_inverse_cancel _ hT)
+    simpa only [mul_apply_eq_comp, one_apply_eq_self, comp_apply] using this
+  rw [h, starProjection_eq_self_iff.2 (show y ∈ range T from ⟨_, h y⟩)]
+
+/-- **`1 - T^*(T T^*)⁻¹ T` is the orthogonal projection onto `ker T`**, for `T T^*` invertible:
+`T^*(T T^*)⁻¹ T = T⁺ T = P_{(ker T)ᗮ}` (`pinv_eq_adjoint_comp_ringInverse`, `pinv_comp`). -/
+theorem id_sub_adjoint_comp_ringInverse_comp_eq_starProjection (hT : IsUnit (T ∘ₗ adjoint T)) :
+    LinearMap.id - adjoint T ∘ₗ Ring.inverse (T ∘ₗ adjoint T) ∘ₗ T =
+      ((ker T).starProjection : E →ₗ[𝕜] E) := by
+  rw [← comp_assoc, ← pinv_eq_adjoint_comp_ringInverse T hT, pinv_comp]
+  refine LinearMap.ext fun x ↦ ?_
+  rw [LinearMap.sub_apply, id_apply, ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe,
+    starProjection_orthogonal_val, sub_sub_cancel]
+
+/-- **`1 - T^*(T T^*)⁻¹ T` kills exactly `(ker T)ᗮ`**, for `T T^*` invertible: it is the orthogonal
+projection onto `ker T` (`id_sub_adjoint_comp_ringInverse_comp_eq_starProjection`). -/
+theorem id_sub_adjoint_comp_ringInverse_comp_apply_eq_zero_iff (hT : IsUnit (T ∘ₗ adjoint T))
+    {x : E} :
+    (LinearMap.id - adjoint T ∘ₗ Ring.inverse (T ∘ₗ adjoint T) ∘ₗ T : E →ₗ[𝕜] E) x = 0 ↔
+      x ∈ (ker T)ᗮ := by
+  rw [id_sub_adjoint_comp_ringInverse_comp_eq_starProjection T hT, ContinuousLinearMap.coe_coe,
+    starProjection_apply_eq_zero_iff]
 
 end FiniteDimensional
 

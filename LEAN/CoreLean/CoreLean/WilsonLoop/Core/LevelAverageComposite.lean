@@ -27,6 +27,7 @@ normalised by `L²` (`levelStep`), is `L^{2j} Q_j` on the `𝔤`-valued `ℓ²` 
 
 * `MultiscaleAverages.Qstep_one_apply`: the step `Q(1)` is the straight average `blockLineAverage`
   over the blocks of side `L` around the sites `Ly`.
+* `MultiscaleAverages.Qstep_one_mem_lie`: `Q(1)` preserves the `𝔤`-valued forms.
 * `Scales.uncurry_Qcomp_one`: **`Q_j(1) = Q_j`**, for every logarithm with `log 1 = 0`.
 * `Scales.seqComp_levelStep_inBall_one_toLp`: `Q̃_{j-1}(1) ⋯ Q̃_0(1) = L^{2j} Q_j` on the `ℓ²`
   fields with values in `𝔤`.
@@ -49,7 +50,7 @@ namespace MultiscaleAverages
 
 open WilsonLoop
 
-variable {h m k j : ℕ}
+variable {h m k j : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- **At the trivial configuration the step is the straight average** (Core
 `prop:relative-average`(v), `prop:momentum-space`(i); upstream's `RelativeAverage.Qlin_oneC`):
@@ -67,16 +68,42 @@ theorem Qstep_one_apply (A : Form1 N (nn h m k j)) (μ : Fin 4) (y : Site (nn h 
   push_cast
   rfl
 
+include hG in
+/-- **At the trivial configuration the step preserves the `𝔤`-valued forms** (upstream's
+`RetainedUnit.Qlin_oneC_mem_lie`): `Q(1) B` takes its values in `𝔤` when `B` does. -/
+theorem Qstep_one_mem_lie [NeZero (nn h m k j)] {B : Form1 N (nn h m k j)}
+    (hB : ∀ μ x, B μ x ∈ G.lie) (μ : Fin 4) (y : Site (nn h m k (j + 1))) :
+    Qstep h m k j 1 B μ y ∈ G.lie := by
+  rw [Qstep_apply, ← RelativeAverage.oneC_eq_one]
+  exact RetainedUnit.Qlin_oneC_mem_lie hG _ _ _ hB
+
 end MultiscaleAverages
 
 namespace WilsonLoop
 
 open GaugeGroup MultiscaleAverages
 
+/-- The `ℓ²` field of a transported `𝔤`-valued form, read as an upstream form, is the transported
+matrix-valued form: `valForm1L2` commutes with `formCast`. -/
+theorem valForm1L2_toLp_formCast {G : GaugeGroup N} (hG : G.LieInput) {n n' : ℕ} (h : n = n')
+    (A : Fin 4 × Site n → LieSpace hG) :
+    LieSpace.valForm1L2 hG n' (WithLp.toLp 2 (formCast _ h A)) =
+      Function.curry (formCast Mat h (LieSpace.val ∘ A)) :=
+  rfl
+
 namespace Scales
 
 variable (S : Scales) {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
+
+/-- **The sites `Ly` of upstream's tower are the images `stepEmbedding`** of the scales: on the
+lattices `T^{(j+1)}` and `T^{(j)}` identified along `cellNum = nn`, upstream's `up` is
+`stepEmbedding`. -/
+theorem up_cast_eq_cast_stepEmbedding {j : ℕ} (hj : j + 1 ≤ S.k) (y : Site (S.cellNum (j + 1))) :
+    up S.blockRadius S.mT S.k j (y.cast (cellNum_eq_nn hj)) =
+      (S.stepEmbedding j (by omega) y).cast (cellNum_eq_nn (by omega)) := by
+  rw [up_cast_eq_cast_scaleSite hj y (by rw [S.L_mul_cellNum_succ (by omega),
+    cellNum_eq_nn (by omega)]), stepEmbedding, Site.cast_cast]
 
 /-- **`Q_j(1) = Q_j`** (Core `eq:composite-linear-part` at `U = 1`, `prop:momentum-space`(i)): the
 composite `Q(U^{(j-1)}) ⋯ Q(U^{(0)})` of the linear parts of the relative averages of one step at
@@ -100,46 +127,21 @@ theorem uncurry_Qcomp_one (hlog : log 1 = 0) {j : ℕ} (hj : j ≤ S.k)
     funext ⟨μ, y⟩
     obtain ⟨y, rfl⟩ : ∃ y', Site.cast (cellNum_eq_nn hj) y' = y :=
       ⟨y.cast (cellNum_eq_nn hj).symm, by rw [Site.cast_cast, Site.cast_rfl]⟩
-    -- the sites `Ly` of upstream's tower are the images `stepEmbedding` of the scales
-    have e : S.L * S.cellNum (j + 1) = nn S.blockRadius S.mT S.k j := by
-      rw [S.L_mul_cellNum_succ (by omega), cellNum_eq_nn (by omega)]
-    have hy : Site.cast (cellNum_eq_nn (j := j) (by omega)).symm
-        (up S.blockRadius S.mT S.k j (y.cast (cellNum_eq_nn hj))) =
-          S.stepEmbedding j (by omega) y := by
-      rw [up_cast_eq_cast_scaleSite hj y e, Site.cast_cast]
-      rfl
     rw [Qcomp_succ, LinearMap.comp_apply, Mpow_one hlog, Function.uncurry_apply_pair,
       Qstep_one_apply, ih (by omega), blockLineAverage_formCast, formCast_apply, Site.cast_cast,
       Site.cast_rfl, S.levelAverage_succ, blockLineAverage_apply, blockLineAverage_apply,
       L_div_two]
-    simp only [Function.comp_apply, hy]
+    simp only [Function.comp_apply, S.up_cast_eq_cast_stepEmbedding hj, Site.cast_cast,
+      Site.cast_rfl]
 
 variable {G : GaugeGroup N} (hG : G.LieInput)
-
-include hG in
-/-- **At `U = 1` the steps preserve the `𝔤`-valued forms**: `Q(M^i(1))B = Q(1)B` is the straight
-average of `B` (`Qstep_one_apply`), which commutes with the inclusion of `𝔤`
-(`comp_blockLineAverage`). -/
-theorem Qstep_Mpow_inBall_one_mem_lie (r : ℝ) {i : ℕ} (hi : i ≤ S.k)
-    {B : Form1 N (nn S.blockRadius S.mT S.k i)} (hB : ∀ μ x, B μ x ∈ G.lie) (μ : Fin 4)
-    (y : Site (nn S.blockRadius S.mT S.k (i + 1))) :
-    Qstep S.blockRadius S.mT S.k i
-      (Mpow S.blockRadius S.mT S.k (Average.InBall r) Average.logU 1 i) B μ y ∈ G.lie := by
-  rw [Mpow_inBall_one hi, Qstep_one_apply,
-    ← LieSpace.valForm1L2_projForm1L2_of_mem (hG := hG) hB]
-  have e := congrFun (comp_blockLineAverage (LieSpace.val (hG := hG)) S.blockRadius
-    (up S.blockRadius S.mT S.k i) (LieSpace.projForm1L2 hG _ B).ofLp) (μ, y)
-  rw [Function.comp_apply] at e
-  rw [show Function.uncurry (LieSpace.valForm1L2 hG _ (LieSpace.projForm1L2 hG _ B)) =
-    LieSpace.val ∘ (LieSpace.projForm1L2 hG _ B).ofLp from rfl, ← e]
-  exact LieSpace.val_mem _
 
 /-- **`Q̃_{j-1}(1) ⋯ Q̃_0(1) = L^{2j} Q_j`** (Core `eq:composite-linear-part` at `U = 1`,
 `prop:momentum-space`(i)): the composite of the steps of the levels at the trivial configuration
 (`levelStep`, normalised by `L²`), on the `𝔤`-valued `ℓ²` field of a form `A` of the fine lattice
 transported to `T^{(0)}`, is `L^{2j}` times the `ℓ²` field of the straight average `Q_j A`
 transported to `T^{(j)}`.  The composite is the compression of `L^{2j} Q_j(1)`
-(`seqComp_levelStep`, the steps preserving `𝔤`, `Qstep_Mpow_inBall_one_mem_lie`), and
+(`seqComp_levelStep`, the steps at `M^i(1) = 1` preserving `𝔤`, `Qstep_one_mem_lie`), and
 `Q_j(1) = Q_j` (`uncurry_Qcomp_one`), which commutes with the inclusion of `𝔤`
 (`comp_levelAverage`). -/
 theorem seqComp_levelStep_inBall_one_toLp (r : ℝ) {j : ℕ} (hj : j ≤ S.k)
@@ -148,8 +150,9 @@ theorem seqComp_levelStep_inBall_one_toLp (r : ℝ) {j : ℕ} (hj : j ≤ S.k)
         (WithLp.toLp 2 (formCast _ S.size_eq_nn A)) =
       ((S.L ^ (2 * j) : ℕ) : ℝ) • WithLp.toLp 2 (formCast _ (cellNum_eq_nn hj)
         (S.levelAverage (LieSpace hG) j (hj.trans (Nat.le_add_left _ _)) A)) := by
-  rw [seqComp_levelStep hG _ _ _ _ _ _ fun i hi B hB μ y ↦
-    S.Qstep_Mpow_inBall_one_mem_lie hG r (by omega) hB μ y]
+  rw [seqComp_levelStep hG _ _ _ _ _ _ fun i hi B hB μ y ↦ by
+    rw [Mpow_inBall_one (by omega)]
+    exact Qstep_one_mem_lie hG hB μ y]
   refine WithLp.ofLp_injective 2 (funext fun b ↦ ?_)
   have hQ := congrFun (S.uncurry_Qcomp_one (inN := Average.InBall r) Average.logU_one hj
     (LieSpace.val ∘ A)) b
@@ -157,8 +160,7 @@ theorem seqComp_levelStep_inBall_one_toLp (r : ℝ) {j : ℕ} (hj : j ≤ S.k)
   rw [LieSpace.compressForm1L2, LinearMap.comp_apply, LinearMap.comp_apply,
     LieSpace.ofLp_projForm1L2_apply, LinearMap.restrictScalars_apply, LinearMap.smul_apply,
     Pi.smul_apply, Pi.smul_apply, WithLp.ofLp_smul, Pi.smul_apply, WithLp.ofLp_toLp,
-    show LieSpace.valForm1L2 hG _ (WithLp.toLp 2 (formCast _ S.size_eq_nn A)) =
-      Function.curry (formCast Mat S.size_eq_nn (LieSpace.val ∘ A)) from rfl,
+    valForm1L2_toLp_formCast,
     ← Function.uncurry_apply_pair (Qcomp _ _ _ _ _ _ _ _), hQ, formCast_apply, formCast_apply,
     Function.comp_apply, ← S.L_eq_two_mul_blockRadius_add_one, ← Nat.cast_pow,
     Nat.cast_smul_eq_nsmul, map_nsmul, LieSpace.proj_val, ← Nat.cast_smul_eq_nsmul ℝ]
