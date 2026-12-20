@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
+import CoreLean.WilsonLoop.Core.StencilBlochVertices
+import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 
 /-!
 # The vertices of the operators of the normalisation of a step
@@ -34,14 +36,14 @@ Bloch waves of the top lattice.
 
 ## Main statements
 
+* `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap`: the vertices of the
+  bare map `z ↦ L q(e^{iz})` at the Bloch waves have symbols: it is a decimated bond-local stencil.
 * `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`,
   `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelGammaOperator`: **the vertices
   of `L q(U(B))` and of `Γ(U(B))` have symbols along the chain**.
 
-## The gaps (sorried)
+## The gap (sorried)
 
-* `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap`: the vertices of the
-  bare map `z ↦ L q(e^{iz})` at the Bloch waves have symbols.
 * `ZeroCouplingSetting.eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma`: the vertices
   of the bare form `z ↦ Γ(e^{iz})` at the Bloch waves have symbols.
 
@@ -165,7 +167,7 @@ theorem eventually_analyticAt_bareMapFamily_levelGammaAt [ConnectedSpace G.carri
       simp only [Config.cast_apply]
       exact analyticAt_expField_apply _ 1 σ _ 0)
 
-/-! ### The gaps -/
+/-! ### The symbols of the vertices of the bare map of the central bonds -/
 
 /-- **The vertices of the bare map of the central bonds at the Bloch waves of the top lattice have
 symbols** (Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local
@@ -176,16 +178,17 @@ central bonds `L q(e^{iz})` at the configurations `e^{iz}` of the lattice `T^{(j
 (`levelCoarseChart`) and in that of the bonds of `T^{(j)}` (`towerBondChart`) by the cells of
 `T^{(n+1)}`, has symbols of its vertices at the Bloch waves (`HasBlochVertexSymbolsAlong`).
 
-The planned proof is that of the steps `Q̃(e^{iz})` of the averages: `L q_c(V)` at the bond `c` of
+The proof is that of the steps `Q̃(e^{iz})` of the averages: `L q_c(V)` at the bond `c` of
 `T^{(j+1)}` is the derivative of the logarithm of the relative average over the block of the
 central bond of `c` (Core `lem:unit-average-bond`), a function of the configuration on the bonds of
-that block alone, the same function on all the tori larger than the block.  So `z ↦ L q(e^{iz})` is
-a bond-local stencil of `T^{(j)}` (`IsBondLocalStencil`) followed by the decimation `y ↦ L y`, as
-the bare step, and the symbols of its vertices at the Bloch waves are trigonometric polynomials (the
-decimated analogue of `hasBlochVertexSymbolsAlong_of_isBondLocalStencil`).
-
-**Sorried**: the locality of `L q_c` in the configuration and the symbols of the decimated stencils
-are not yet in the library. -/
+the box of that block alone, the same function on all the tori of at least two blocks per side
+(`unitQcLie_eq_unitCentralCoeff`).  So `z ↦ L q(e^{iz})`, read in the chart of `𝖼(𝕋)` itself and
+in that of the bonds of `T^{(j)}` along the translations `ψ_j = L^{n+1-j} ·` of the top lattice
+(`towerTranslationHom_intCast`), is a decimated bond-local stencil
+(`isDecimatedBondLocalStencil_unitCentralMap`) with real analytic coefficients
+(`analyticAt_unitCentralStencilCoeff`), so its vertices have the symbols `stencilBlochSymbol`,
+`stencilBlochSymbol₂` of the stencil (`hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`).
+-/
 theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : j ≤ n) :
     ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong atTop
       (fun m ↦ P.levelCoarseChart n m j hj) (fun m ↦ P.levelCoarseChart n m j hj)
@@ -196,7 +199,29 @@ theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : 
         LieSpace.realForm G.lieInput_of_compactSpace)
       (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelCentralMapAt n m j hj))
       g₁ g₁' g₁₀ g₂ := by
-  sorry
+  have : NeZero L := ⟨P.odd_L.pos.ne'⟩
+  refine ⟨_, _, _, _, hasBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+    (s := 1) (s' := 1) (L₀ := 1) (L := L ^ (n + 1 - j)) (v := fun _ : Unit ↦ 0)
+    (κ := fun x : (Fin 4 × (Fin 4 → Fin (L ^ (n - j)))) × Fin 4 × Site (L * 2) ↦ x.2.1)
+    (w := fun x ↦
+      (L : ℤ) • (fun i ↦ blockOffset (L ^ (n - j)) (x.1.2 i)) + AxialReference.rep 0 (L / 2) x.2.2)
+    (C := unitCentralStencilCoeff G.lieInput_of_compactSpace P.r L Prod.fst)
+    (ι₀ := fun _ ↦ id) (ι := fun m ↦ P.towerTranslationHom n m j)
+    (P.tendsto_chainScales_cellNum n (n + 1)) (fun _ ↦ one_mul _)
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j (hj.trans n.le_succ))
+    (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
+    (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
+    (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
+    ?_ ?_ ?_ ?_ _ _ _⟩
+  · exact fun _ z ↦ by simp
+  · exact fun _ z ↦ P.towerTranslationHom_intCast (hj.trans n.le_succ) z
+  · exact fun t d' d ↦ (analyticAt_unitCentralStencilCoeff P.isLogRadius.pos
+      P.isLogRadius.lt_one.le P.odd_L _ t d' d).contDiffAt
+  · filter_upwards [(P.tendsto_chainScales_cellNum n (j + 1)).eventually_ge_atTop 2] with m hm q
+    exact isDecimatedBondLocalStencil_unitCentralMap (P.levelSize_eq_L_mul_cellNum n m j hj)
+      P.odd_L hm (P.coe_levelCoarseChart_equiv_apply n m j hj) (P.cast_towerTranslationHom hj)
+
+/-! ### The gap -/
 
 /-- **The vertices of the bare form `Γ` at the Bloch waves of the top lattice have symbols**
 (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): in the regime, for every step
