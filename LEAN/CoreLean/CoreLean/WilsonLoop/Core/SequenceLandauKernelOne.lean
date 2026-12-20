@@ -20,6 +20,8 @@ potential is constant on `𝐁`; and `R(1)` fixes `Δ'_𝖺(1)μ` for the compre
 
 * `CoreLean.CompressedInverse.Rop_cinv_T_of_Q_eq_zero`: `R` fixes the image of the compressed
   kernel of `Q'`.
+* `CoreLean.SequenceOperators.Rs_one_Ds1L_D0L_of_Qpseq_eq_zero`: `R(1)` fixes `D^*Dμ` for the
+  compressed `μ` with `Q'(1)μ = 0`.
 * `CoreLean.SequenceOperators.eq_zero_and_exists_Qpseq_eq_const_of_Qseq_eq_zero`: the step
   "`QA = 0`".
 * `CoreLean.SequenceOperators.eq_zero_of_D1_Qseq_Rs_eq_zero`: the common kernel is trivial.
@@ -77,9 +79,35 @@ theorem eq_zero_and_exists_Qpseq_eq_const_of_Qseq_eq_zero (hlog : log 1 = 0)
     c = 0 ∧ ∃ X, Qpseq S inN log 1 l = fun _ ↦ X :=
   ((layerSlopes_iff_Qseq_eq_zero hlog).2 h).eq_zero_and_exists_Qpseq_eq_const hlog
 
+/-- **`R(1)` fixes `D^*Dμ` for a compressed `μ` in the kernel of `Q'(1)`** (Core
+`def:operators`(iii): `R` is the orthogonal projection onto `Δ(ker Q')`), for every sequence and
+every group mean, when `G'(1)` exists: `D^*Dμ = Δ'_𝖺(1)μ` as `Q'(1)μ = 0`, and it is compressed,
+`D(1)` and `D^*(1)` acting on the components alike (`D0L_one_map`, `Ds1L_one_map`); so
+`CompressedInverse.Rop_cinv_T_of_Q_eq_zero` applies. -/
+theorem Rs_one_Ds1L_D0L_of_Qpseq_eq_zero
+    (hK : IsUnit (ckern (piF0 hG Set.univ) (DeltaP S inN log 1 aa)))
+    {m : Form0 N (SequenceAverages.N0 S)} (hm : piF0 hG Set.univ m = m)
+    (hQm : Qpseq S inN log 1 m = 0) :
+    Rs S hG inN log 1 aa Set.univ
+        (Ds1L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 (D0L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 m)) =
+      Ds1L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 (D0L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 m) := by
+  set π := (piProjL hG).restrictScalars ℝ
+  have hπ0 (l : Form0 N (SequenceAverages.N0 S)) : piF0 hG Set.univ l = fun x ↦ π (l x) := by
+    funext x
+    simp [piF0, π, piProjL]
+  have hΔ : DeltaP S inN log 1 aa m =
+      Ds1L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 (D0L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 m) := by
+    change Ds1L _ 1 (D0L _ 1 m) + QpseqStar S inN log 1 (mulW _ (Qpseq S inN log 1 m)) = _
+    rw [hQm, map_zero, map_zero, add_zero]
+  have hΔπ : piF0 hG Set.univ (DeltaP S inN log 1 aa m) = DeltaP S inN log 1 aa m := by
+    rw [hΔ, hπ0, ← Ds1L_one_map, ← D0L_one_map, ← hπ0, hm]
+  rw [← hΔ]
+  exact CompressedInverse.Rop_cinv_T_of_Q_eq_zero (PB := piFun hG (BPt S))
+    (Qs := QpseqStar S inN log 1) (piF0_idem hG _) hK hm hQm hΔπ
+
 /-- **The terms of `Δ_𝖺(1)` have no common kernel on the compressed `1`-forms** (Supplement
 `S-prop:current-terms`(c), `S-lem:coercive-step`; Core `thm:landau-operators`(iv)), for every
-sequence, a logarithm with `log 1 = 0`, when `G'(1)` exists: `D_1A = 0`, `Q(1)A = 0` and
+sequence, a logarithm, when `G'(1)` exists: `D_1A = 0`, `Q(1)A = 0` and
 `R(1)D^*A = 0` force `A = 0`.
 
 `D_1A = 0` gives `A = D_1λ + c` with a constant `c` (`ClosedForms.D1_one_eq_zero_iff`), and `λ`,
@@ -132,20 +160,11 @@ theorem eq_zero_of_D1_Qseq_Rs_eq_zero (hlog : log 1 = 0)
     rw [map_sub, hX, Qpseq_one_const S hlog, sub_self]
   have hDm : D0L (a : ℂ) 1 m = D0L (a : ℂ) 1 l := by
     rw [map_sub, D0L_one_const, sub_zero]
-  -- `D^*Dμ = Δ'_𝖺(1)μ` is fixed by `R(1)`
-  have hΔ : DeltaP S inN log 1 aa m = Ds1L (a : ℂ) 1 (D0L (a : ℂ) 1 m) := by
-    change Ds1L (a : ℂ) 1 (D0L (a : ℂ) 1 m) +
-      QpseqStar S inN log 1 (mulW _ (Qpseq S inN log 1 m)) = _
-    rw [hQm, map_zero, map_zero, add_zero]
-  have hΔπ : piF0 hG Set.univ (DeltaP S inN log 1 aa m) = DeltaP S inN log 1 aa m := by
-    rw [hΔ, hπ0, ← Ds1L_one_map, ← D0L_one_map, ← hπ0, hm]
-  have hRm := CompressedInverse.Rop_cinv_T_of_Q_eq_zero (PB := piFun hG (BPt S))
-    (Qs := QpseqStar S inN log 1) (piF0_idem hG _) hK hm hQm hΔπ
-  change Rs S hG inN log 1 aa Set.univ (DeltaP S inN log 1 aa m) = _ at hRm
-  rw [← hDm, ← hΔ, hRm] at hR
+  -- `D^*Dμ` is fixed by `R(1)`
+  rw [← hDm, Rs_one_Ds1L_D0L_of_Qpseq_eq_zero S hG hK hm hQm] at hR
   -- `⟨μ^*, D^*Dμ⟩ = ⟨(Dμ)^*, Dμ⟩ = 0`
   have h2 : pairForm1 (a : ℂ) (star (D0L (a : ℂ) 1 m)) (D0L (a : ℂ) 1 m) = 0 := by
-    rw [← D0L_one_star, D0L_transpose, ← hΔ, hR, map_zero]
+    rw [← D0L_one_star, D0L_transpose, hR, map_zero]
   rw [← hDm]
   exact (pairForm1_star_self_eq_zero_iff (SequenceAverages.a0_pos S)).1 h2
 
