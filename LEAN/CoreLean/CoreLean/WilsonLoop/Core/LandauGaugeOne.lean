@@ -106,7 +106,7 @@ and `D^*D` at the spacing `1` (`adjoint_covariantDerivative`, `valL2_covariantDi
 `valForm1L2_covariantDerivative`), and the scalar product the real part of upstream's pairing
 (`LieSpace.inner_projL2_eq_re_pair0`); at the spacing `a₀` of the torus sequence the pairing
 vanishes (`RetainedGauge.InLandauGauge.pairForm0_Ds1L_D0L_eq_zero`), `λ` being compressed with
-`Q'(1)λ = 0` (`chainGaugeAverageOne_apply_eq_zero_iff`, `Qpcomp_one_congr`,
+`Q'(1)λ = 0` (`chainGaugeAverageOne_apply_eq_zero_iff`, `Qpcomp_congr_Mpow`,
 `DomainSeq.Qpseq_torus_eq_zero`), and the operators are homogeneous in the spacing. -/
 theorem chainLandauGaugeOne_eq_zero_of_inLandauGauge {n m : ℕ}
     {X : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))}
@@ -123,9 +123,11 @@ theorem chainLandauGaugeOne_eq_zero_of_inLandauGauge {n m : ℕ}
       (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) 1
         (LieSpace.valL2 _ _ l) = 0 := by
     refine DomainSeq.Qpseq_torus_eq_zero ?_
-    rw [Qpcomp_one_congr (inN' := fun _ ↦ True) Average.logU_one
-      (log' := fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ))
-      (by simpa using AxialReference.LogM_one (N := N))] at hl
+    rw [Qpcomp_congr_Mpow (inN' := fun _ ↦ True)
+      (log' := fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) _
+      fun _ _ ↦ by
+        rw [Mpow_one Average.logU_one, Mpow_one (by simpa using AxialReference.LogM_one (N := N))]]
+      at hl
     exact hl
   -- `⟨ΔDᵀX, λ⟩ = ⟨DᵀX, DᵀDλ⟩`, read on upstream's forms at the spacing `1`
   have hU : LatticeKappa.IsGField G (1 : Config N (P.levelSize n m 0)) :=

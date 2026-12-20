@@ -20,7 +20,7 @@ potential is constant on `𝐁`; and `R(1)` fixes `Δ'_𝖺(1)μ` for the compre
 
 * `CoreLean.CompressedInverse.Rop_cinv_T_of_Q_eq_zero`: `R` fixes the image of the compressed
   kernel of `Q'`.
-* `CoreLean.SequenceOperators.Rs_one_Ds1L_D0L_of_Qpseq_eq_zero`: `R(1)` fixes `D^*Dμ` for the
+* `CoreLean.SequenceOperators.Rs_one_apply_Ds1L_D0L_of_Qpseq_eq_zero`: `R(1)` fixes `D^*Dμ` for the
   compressed `μ` with `Q'(1)μ = 0`.
 * `CoreLean.SequenceOperators.eq_zero_and_exists_Qpseq_eq_const_of_Qseq_eq_zero`: the step
   "`QA = 0`".
@@ -84,7 +84,7 @@ theorem eq_zero_and_exists_Qpseq_eq_const_of_Qseq_eq_zero (hlog : log 1 = 0)
 every group mean, when `G'(1)` exists: `D^*Dμ = Δ'_𝖺(1)μ` as `Q'(1)μ = 0`, and it is compressed,
 `D(1)` and `D^*(1)` acting on the components alike (`D0L_one_map`, `Ds1L_one_map`); so
 `CompressedInverse.Rop_cinv_T_of_Q_eq_zero` applies. -/
-theorem Rs_one_Ds1L_D0L_of_Qpseq_eq_zero
+theorem Rs_one_apply_Ds1L_D0L_of_Qpseq_eq_zero
     (hK : IsUnit (ckern (piF0 hG Set.univ) (DeltaP S inN log 1 aa)))
     {m : Form0 N (SequenceAverages.N0 S)} (hm : piF0 hG Set.univ m = m)
     (hQm : Qpseq S inN log 1 m = 0) :
@@ -92,9 +92,8 @@ theorem Rs_one_Ds1L_D0L_of_Qpseq_eq_zero
         (Ds1L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 (D0L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 m)) =
       Ds1L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 (D0L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 m) := by
   set π := (piProjL hG).restrictScalars ℝ
-  have hπ0 (l : Form0 N (SequenceAverages.N0 S)) : piF0 hG Set.univ l = fun x ↦ π (l x) := by
-    funext x
-    simp [piF0, π, piProjL]
+  have hπ0 (l : Form0 N (SequenceAverages.N0 S)) : piF0 hG Set.univ l = fun x ↦ π (l x) :=
+    funext (piF0_univ_apply hG l)
   have hΔ : DeltaP S inN log 1 aa m =
       Ds1L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 (D0L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 m) := by
     change Ds1L _ 1 (D0L _ 1 m) + QpseqStar S inN log 1 (mulW _ (Qpseq S inN log 1 m)) = _
@@ -107,13 +106,13 @@ theorem Rs_one_Ds1L_D0L_of_Qpseq_eq_zero
 
 /-- **The terms of `Δ_𝖺(1)` have no common kernel on the compressed `1`-forms** (Supplement
 `S-prop:current-terms`(c), `S-lem:coercive-step`; Core `thm:landau-operators`(iv)), for every
-sequence, a logarithm, when `G'(1)` exists: `D_1A = 0`, `Q(1)A = 0` and
+sequence, a logarithm with `log 1 = 0`, when `G'(1)` exists: `D_1A = 0`, `Q(1)A = 0` and
 `R(1)D^*A = 0` force `A = 0`.
 
 `D_1A = 0` gives `A = D_1λ + c` with a constant `c` (`ClosedForms.D1_one_eq_zero_iff`), and `λ`,
 `c` may be taken compressed; `Q(1)A = 0` gives `c = 0` and `Q'λ = X` on `𝐁`
 (`eq_zero_and_exists_Qpseq_eq_const_of_Qseq_eq_zero`); then `μ = λ - X` has `Q'μ = 0`, so that
-`R(1)` fixes `D^*Dμ = Δ'_𝖺(1)μ` (`CompressedInverse.Rop_cinv_T_of_Q_eq_zero`), and
+`R(1)` fixes `D^*Dμ = Δ'_𝖺(1)μ` (`Rs_one_apply_Ds1L_D0L_of_Qpseq_eq_zero`), and
 `R(1)D^*A = D^*Dμ = 0` gives `D_1μ = A = 0`. -/
 theorem eq_zero_of_D1_Qseq_Rs_eq_zero (hlog : log 1 = 0)
     (hK : IsUnit (ckern (piF0 hG Set.univ) (DeltaP S inN log 1 aa)))
@@ -124,12 +123,10 @@ theorem eq_zero_of_D1_Qseq_Rs_eq_zero (hlog : log 1 = 0)
     A = 0 := by
   set a : ℝ := SequenceAverages.a0 S
   set π := (piProjL hG).restrictScalars ℝ
-  have hπ0 (l : Form0 N (SequenceAverages.N0 S)) : piF0 hG Set.univ l = fun x ↦ π (l x) := by
-    funext x
-    simp [piF0, π, piProjL]
-  have hπ1 (B : Form1 N (SequenceAverages.N0 S)) : piF1 hG Set.univ B = fun μ x ↦ π (B μ x) := by
-    funext μ x
-    simp [piF1, bondsOf, π, piProjL]
+  have hπ0 (l : Form0 N (SequenceAverages.N0 S)) : piF0 hG Set.univ l = fun x ↦ π (l x) :=
+    funext (piF0_univ_apply hG l)
+  have hπ1 (B : Form1 N (SequenceAverages.N0 S)) : piF1 hG Set.univ B = fun μ x ↦ π (B μ x) :=
+    funext fun μ ↦ funext (piF1_univ_apply hG B μ)
   obtain ⟨l₀, c₀, rfl⟩ := (ClosedForms.D1_one_eq_zero_iff (PairConcrete.aC_ne S)).1 hD
   -- the compressed potential and constant
   set l := piF0 hG Set.univ l₀
@@ -161,7 +158,7 @@ theorem eq_zero_of_D1_Qseq_Rs_eq_zero (hlog : log 1 = 0)
   have hDm : D0L (a : ℂ) 1 m = D0L (a : ℂ) 1 l := by
     rw [map_sub, D0L_one_const, sub_zero]
   -- `D^*Dμ` is fixed by `R(1)`
-  rw [← hDm, Rs_one_Ds1L_D0L_of_Qpseq_eq_zero S hG hK hm hQm] at hR
+  rw [← hDm, Rs_one_apply_Ds1L_D0L_of_Qpseq_eq_zero S hG hK hm hQm] at hR
   -- `⟨μ^*, D^*Dμ⟩ = ⟨(Dμ)^*, Dμ⟩ = 0`
   have h2 : pairForm1 (a : ℂ) (star (D0L (a : ℂ) 1 m)) (D0L (a : ℂ) 1 m) = 0 := by
     rw [← D0L_one_star, D0L_transpose, hR, map_zero]

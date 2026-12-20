@@ -294,6 +294,8 @@ theorem eventually_chainLandauGaugeOne_fderiv_chainLogField [ConnectedSpace G.ca
   filter_upwards [eventually_inLandauGauge_fderiv_landauLift] with P hP n
   refine Eventually.of_forall fun m B ↦ P.chainLandauGaugeOne_eq_zero_of_inLandauGauge ?_
   rw [P.fderiv_chainLogField_apply]
+  -- `valForm1L2_toLp_formCast` by unfolding: the cast is read at `cellNum 0 = size`, which `rw`
+  -- does not see
   exact hP n m B
 
 /-! ### The Taylor coefficients -/

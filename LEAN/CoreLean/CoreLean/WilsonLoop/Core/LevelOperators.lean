@@ -120,20 +120,25 @@ open scoped LieSpace
 
 /-! ### The composite linear parts -/
 
+/-- **Upstream's composite `Q_j(U)` is the composite of its steps** `Q(M^i(U))`, `i < j` (Core
+`eq:composite-linear-part`). -/
+theorem Qcomp_eq_seqComp (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
+    (U : Config N (nn h m k 0)) :
+    ∀ j, Qcomp h m k inN log U j = seqComp (fun i ↦ Qstep h m k i (Mpow h m k inN log U i)) j
+  | 0 => rfl
+  | j + 1 => by rw [Qcomp_succ, seqComp_succ, Qcomp_eq_seqComp h m k inN log U j]
+
 /-- **`Q_j(U)` preserves the `𝔤`-valued forms when its steps do** (Core
 `eq:composite-linear-part`): if each `Q(M^i(U))`, `i < j`, maps the `𝔤`-valued `1`-forms to
-`𝔤`-valued ones, so does `Q_j(U)`. -/
+`𝔤`-valued ones, so does `Q_j(U)` (`seqComp_apply_mem`). -/
 theorem Qcomp_mem_lie {G : GaugeGroup N} (h m k : ℕ) (inN : GLN → Prop)
     (log : GLN → Mat) (U : Config N (nn h m k 0)) {j : ℕ}
     (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
       ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie)
     {B : Form1 N (nn h m k 0)} (hB : ∀ μ x, B μ x ∈ G.lie) (μ : Fin 4) (y : Site (nn h m k j)) :
     Qcomp h m k inN log U j B μ y ∈ G.lie := by
-  induction j generalizing μ with
-  | zero => exact hB μ y
-  | succ j ih =>
-    exact hQ j j.lt_succ_self _ (fun μ' y' ↦ ih (fun i hi ↦ hQ i (hi.trans j.lt_succ_self)) μ' y')
-      μ y
+  rw [Qcomp_eq_seqComp]
+  exact seqComp_apply_mem (p := fun i (B : Form1 N (nn h m k i)) ↦ ∀ μ x, B μ x ∈ G.lie) hQ hB μ y
 
 /-! ### The translations on the `𝔤`-valued forms -/
 
@@ -321,20 +326,11 @@ theorem seqComp_levelStep {j : ℕ}
     seqComp (levelStep hG h m k inN log U) j =
       LieSpace.compressForm1L2 hG
         ((((2 * h + 1 : ℕ) : ℂ) ^ (2 * j) • Qcomp h m k inN log U j).restrictScalars ℝ) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [seqComp_succ, ih fun i hi ↦ hQ i (hi.trans j.lt_succ_self), levelStep,
-      levelStepAt, ← LieSpace.compressForm1L2_comp_of_mapsTo _ fun f μ y ↦ ?_]
-    · congr 1
-      refine LinearMap.ext fun B ↦ ?_
-      simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, LinearMap.smul_apply,
-        map_smul, Qcomp_succ, smul_smul, ← pow_add]
-      ring_nf
-    rw [LinearMap.restrictScalars_apply, LinearMap.smul_apply, Pi.smul_apply, Pi.smul_apply,
+  refine (LieSpace.seqComp_compressForm1L2 fun i hi f μ y ↦ ?_).trans ?_
+  · rw [LinearMap.restrictScalars_apply, LinearMap.smul_apply, Pi.smul_apply, Pi.smul_apply,
       ← Nat.cast_pow]
-    exact G.natCast_smul_mem_lie (Qcomp_mem_lie h m k inN log U
-      (fun i hi ↦ hQ i (hi.trans j.lt_succ_self)) (LieSpace.valForm1L2_apply_mem f) μ y) _
+    exact G.natCast_smul_mem_lie (hQ i hi _ (LieSpace.valForm1L2_apply_mem f) μ y) _
+  · rw [seqComp_restrictScalars, seqComp_smul, ← pow_mul, Qcomp_eq_seqComp]
 
 /-- **The Hessian `𝐇 = Δ(U)` of the Wilson action** (Core `def:hessian`, Supplement
 `S-sec:symbols`: "The Hessian `𝐇 ≔ Δ(U)` of the Wilson action is the operator of Core,

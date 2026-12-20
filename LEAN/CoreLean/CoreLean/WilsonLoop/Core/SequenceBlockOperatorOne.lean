@@ -91,12 +91,24 @@ def piProjL : Mat →ₗ[ℂ] Mat where
   map_smul' := proj_smul hG
 
 omit [NeZero N] in
+/-- The compression of the `0`-forms on the whole torus is `π` at every site. -/
+@[simp]
+theorem piF0_univ_apply {n : ℕ} [NeZero n] (l : Form0 N n) (x : Site n) :
+    piF0 hG Set.univ l x = piProj hG (l x) := by
+  simp [piF0]
+
+omit [NeZero N] in
+/-- The compression of the `1`-forms on the whole torus is `π` at every bond. -/
+@[simp]
+theorem piF1_univ_apply {n : ℕ} [NeZero n] (B : Form1 N n) (μ : Fin 4) (x : Site n) :
+    piF1 hG Set.univ B μ x = piProj hG (B μ x) := by
+  simp [piF1, bondsOf]
+
+omit [NeZero N] in
 /-- **`Q'(1)` commutes with the compressions**, on the whole torus (`Qpseq_one_map`). -/
 theorem Qpseq_one_piF0 (hlog : log 1 = 0) (l : Form0 N (SequenceAverages.N0 S)) :
     Qpseq S inN log 1 (piF0 hG Set.univ l) = piFun hG (BPt S) (Qpseq S inN log 1 l) := by
-  have e : piF0 hG Set.univ l = fun x ↦ piProjL hG (l x) := by
-    funext x
-    simp [piF0, piProjL]
+  have e : piF0 hG Set.univ l = fun x ↦ piProjL hG (l x) := funext (piF0_univ_apply hG l)
   rw [e]
   exact Qpseq_one_map S hlog ((piProjL hG).restrictScalars ℝ) l
 

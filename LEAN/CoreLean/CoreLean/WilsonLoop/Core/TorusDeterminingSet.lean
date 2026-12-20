@@ -169,6 +169,15 @@ theorem mem_torus_detGauges_iff {G : GaugeGroup N} {p : ℕ} {hp : p ≤ S.k}
   · exact hu c
   · simp [torus_layer_of_ne hi h] at hc
 
+/-- **The points of `𝐁` of the torus sequence of the order `p` have the scale `p`**: its only
+layer is `Γ_p` (`torus_layer_of_ne`, `centre_bptSite_mem`). -/
+theorem torus_bpt_scale [NeZero R] {p : ℕ} {hp : p ≤ S.k} (y : BPt (torus S e he R p hp).toSeqDom) :
+    y.1.1 = p := by
+  by_contra h
+  have hy := (mem_layer _).2 ((torus S e he R p hp).centre_bptSite_mem y)
+  rw [torus_layer_of_ne y.2.1 h] at hy
+  exact Finset.notMem_empty _ hy
+
 variable [NeZero R] (D : DomainSeq S e he R)
 
 /-- **Upstream's fine site of a point of the torus** `x a₀` (`crd 0`) is the site `x`, transported

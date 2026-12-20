@@ -1,6 +1,6 @@
-import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
 import CoreLean.WilsonLoop.Core.SequenceTruncate
+import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
 /-!
@@ -8,7 +8,7 @@ import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
 The operator `R = 1 - G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'` of Core `def:operators`(iii) is the orthogonal
 projection onto `Δ(ker Q')`: it fixes `Δμ` for the compressed `μ` with `Q'μ = 0`
-(`SequenceOperators.Rs_one_Ds1L_D0L_of_Qpseq_eq_zero`) and is symmetric for the pairing of the
+(`SequenceOperators.Rs_one_apply_Ds1L_D0L_of_Qpseq_eq_zero`) and is symmetric for the pairing of the
 `0`-forms (`SequenceSymmetry.Rs_symm`).  So at the trivial configuration, for every sequence of
 domains, `R(1)λ = 0` makes `λ` orthogonal to `Δ(1)μ` for every such `μ`
 (`SequenceOperators.pairForm0_Ds1L_D0L_eq_zero_of_Rs_eq_zero`), and a form `A` in the Landau gauge
@@ -52,8 +52,8 @@ variable [NeZero N] (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
 /-- **`R(1)λ = 0` puts `λ` orthogonal to `Δ(ker Q'(1))`** (Core `def:operators`(iii): `R` is the
 orthogonal projection onto `Δ(ker Q')`), for every sequence, `log 1 = 0` and `𝖺 > 0`:
 `⟨λ, D^*Dμ⟩ = 0` for every compressed `μ` with `Q'(1)μ = 0`.  `R(1)` fixes `D^*Dμ`
-(`Rs_one_Ds1L_D0L_of_Qpseq_eq_zero`) and is symmetric (`SequenceSymmetry.Rs_symm`), the inverses
-existing at `1` (`isUnit_ckern_deltaP_one`, `isUnit_ckern_mop_one`), so
+(`Rs_one_apply_Ds1L_D0L_of_Qpseq_eq_zero`) and is symmetric (`SequenceSymmetry.Rs_symm`), the
+inverses existing at `1` (`isUnit_ckern_deltaP_one`, `isUnit_ckern_mop_one`), so
 `⟨λ, D^*Dμ⟩ = ⟨R(1)λ, D^*Dμ⟩ = 0`. -/
 theorem pairForm0_Ds1L_D0L_eq_zero_of_Rs_eq_zero (hlog : log 1 = 0) (ha : 0 < aa)
     {l m : Form0 N (SequenceAverages.N0 S)} (hR : Rs S hG inN log 1 aa Set.univ l = 0)
@@ -62,7 +62,7 @@ theorem pairForm0_Ds1L_D0L_eq_zero_of_Rs_eq_zero (hlog : log 1 = 0) (ha : 0 < aa
         (Ds1L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 (D0L ((SequenceAverages.a0 S : ℝ) : ℂ) 1 m)) =
       0 := by
   have hK := isUnit_ckern_deltaP_one S hG hlog ha (inN := inN)
-  rw [← Rs_one_Ds1L_D0L_of_Qpseq_eq_zero S hG hK hm hQm,
+  rw [← Rs_one_apply_Ds1L_D0L_of_Qpseq_eq_zero S hG hK hm hQm,
     ← SequenceSymmetry.Rs_symm S hG ⟨inN, log, 1, 0, aa, Set.univ⟩ hK
       (isUnit_ckern_mop_one S hG hlog ha), hR, map_zero, LinearMap.zero_apply]
 
@@ -116,14 +116,6 @@ end RetainedGauge
 namespace WilsonLoop.DomainSeq
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {p : ℕ} {hp : p ≤ S.k}
-
-/-- **The points of `𝐁` of the torus sequence have the scale `p`**: its only nonempty layer is
-`Γ_p = T^{(p)}` (`centre_bptSite_mem`). -/
-theorem torus_bpt_scale (y : BPt (torus S e he R p hp).toSeqDom) : y.1.1 = p := by
-  have hy := (torus S e he R p hp).centre_bptSite_mem y
-  rw [Finset.mem_sdiff, torus_Ω, torus_Ω] at hy
-  split_ifs at hy <;> simp_all
-  omega
 
 /-- **On the torus sequence `Q'(U)` vanishes where `Q'_p(U)` does**: every point of `𝐁` has the
 scale `p` (`torus_bpt_scale`), where `Q'(U)` reads `Q'_p(U)` (`SequenceOperators.Qpseq_apply`). -/

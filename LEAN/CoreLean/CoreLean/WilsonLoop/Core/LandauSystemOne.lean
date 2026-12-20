@@ -156,8 +156,9 @@ def chainLaplacianOne (n m : ℕ) :
 `def:landau-gauge`: `R(1)D^*(1)X = 0`, with `R` the orthogonal projection onto `Δ(ker Q')`): the
 transpose `Dᵀ` of the gradient `D = D̄_0(1)` of the fine lattice, the Laplacian `Δ = DᵀD`
 (`chainLaplacianOne`) and the orthogonal projection `Π'` onto the kernel of the coarse gauge
-average `P = P_{n+1}(1)` (`chainGaugeAverageKerProjOne`).  A field `X` is in the Landau gauge of
-`1` exactly when `E₃X = 0`: `DᵀX ⊥ Δ(ker P)` iff `ΔDᵀX ⊥ ker P`. -/
+average `P = P_{n+1}(1)` (`chainGaugeAverageKerProjOne`).  A field `X` in the Landau gauge of
+`1` has `E₃X = 0` (`chainLandauGaugeOne_eq_zero_of_inLandauGauge`): `DᵀX ⊥ Δ(ker P)` gives
+`ΔDᵀX ⊥ ker P`. -/
 def chainLandauGaugeOne (n m : ℕ) :
     LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
       LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0)) :=
