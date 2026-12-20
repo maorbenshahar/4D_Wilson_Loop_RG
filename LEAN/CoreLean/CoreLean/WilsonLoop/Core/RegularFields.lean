@@ -297,6 +297,12 @@ theorem extend_restrict (V : GField G n) : (restrict D V).extend V = V := by
   · rw [extend_of_mem _ _ h]; rfl
   · rw [extend_of_notMem _ _ h]
 
+/-- On the whole lattice the extension of the restriction does not read the background. -/
+@[simp]
+theorem extend_restrict_univ (V B : GField G n) : (restrict Finset.univ V).extend B = V := by
+  funext μ x
+  simp [extend, restrict, bondsIn_univ]
+
 /-- The field `1` continued by `1` is the trivial field. -/
 @[simp]
 theorem extend_one_one : extend 1 (1 : SupportField G D) = 1 := by
