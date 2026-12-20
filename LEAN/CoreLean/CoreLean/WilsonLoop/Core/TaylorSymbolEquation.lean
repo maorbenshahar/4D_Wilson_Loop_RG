@@ -183,14 +183,15 @@ theorem HasTaylorSymbols₁Along.isTorusSymbolAlong_complexFDeriv₂
       (blochWave (cz a) (planeWave (-q))) (blochWave (cz a) (planeWave q))).compr₂
         (ℓ ∘ₗ blochRestrict ℂ (cw a)))
     (g := fun _ p ↦ (f₂ p).compr₂ ℓ) (fun u u' ↦ hf₂ u u' ℓ) (hΦ.symbol₁' μ X)
-      (hΦ.symbol₁ ν X)).congr' (.of_forall fun a q' q ↦ ?_) fun _ _ ↦ rfl
+      (hΦ.symbol₁ ν X)).congr' ?_ fun _ _ ↦ rfl
+  filter_upwards [hΦ.mem_isotypic, hΦ.mem_isotypic'] with a hiso hiso' q' q
   simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, LinearMap.comp_apply,
-    blochWave_blochRestrict _ _ (hΦ.mem_isotypic a q ν X),
-    blochWave_blochRestrict _ _ (hΦ.mem_isotypic' a q μ X)]
+    blochWave_blochRestrict _ _ (hiso q ν X), blochWave_blochRestrict _ _ (hiso' q μ X)]
 
-/-- **The second-order defect of an equation has a symbol**: if `Ψ_a = F_a ∘ Φ_a` near `0`,
-`Φ_a(0) = 0`, both of class `C²` at `0`, the coefficients of first order of `Φ` have the symbols
-`φ₁`, `φ₁'` (`HasTaylorSymbols₁Along`), its coefficient of second order at the pair is a Bloch
+/-- **The second-order defect of an equation has a symbol** (Supplement `S-lem:top-taylor` (i),
+`S-sec:symbols`, "Symbols"): if `Ψ_a = F_a ∘ Φ_a` near `0`, `Φ_a(0) = 0`, both of class `C²` at
+`0`, the coefficients of first order of `Φ` have the symbols `φ₁`, `φ₁'`
+(`HasTaylorSymbols₁Along`), its coefficient of second order at the pair is a Bloch
 wave of `0`, the fibre of `F̃₁ = DF_a(0)~` at the trivial character is `f₀`, and the second
 derivative of `F` has the bilinear symbol `f₂` at the Bloch waves (`HasBlochSymbol₂Along`), then on
 the cell `Ψ̃₂ - f₀ Φ̃₂ = F̃₂[Φ̃₁, Φ̃₁]` (`blochRestrict_complexFieldDeriv₂_comp`) has the symbol
@@ -244,7 +245,7 @@ theorem HasTaylorSymbolsAlong.isTorusSymbolAlong_comp
       fun _ p ↦ ℓ (f₀ (φ₂ p μ ν X) + f₂ p (φ₁' p μ X) (φ₁ p ν X)) :=
   ((hΦ.symbol₂ μ ν X (ℓ ∘ₗ f₀)).add
     (hΦ.toHasTaylorSymbols₁Along.isTorusSymbolAlong_sub_complexFieldDeriv₂
-      (.of_forall hΦ.mem_isotypic₂) hΨ hF hΦ₂ hΦ₀ hf₀ hf₂ μ ν X ℓ)).congr'
+      hΦ.mem_isotypic₂ hΨ hF hΦ₂ hΦ₀ hf₀ hf₂ μ ν X ℓ)).congr'
     (.of_forall fun _ _ _ ↦ by rw [LinearMap.comp_apply, ← map_add, add_sub_cancel])
     fun _ _ ↦ (map_add ℓ _ _).symm
 
