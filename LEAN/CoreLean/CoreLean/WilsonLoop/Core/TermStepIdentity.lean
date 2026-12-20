@@ -76,7 +76,8 @@ at the fibre.
 * **`Φ` bounded** for the terms of a density is `Density.IsDensity.exists_norm_reducedIntegrand_le`
   (`Core/DensityExponentBound.lean`): the regular families of a density are bounded on their sets;
   for a term alone the regular families of the couplings are unconstrained, and the term-level
-  identity takes the bound as a hypothesis.
+  identity takes the bound as a hypothesis.  It holds for a term of a density whose regular
+  families are in their classes (`CoreTerm.IsDensityTerm.exists_norm_expExponent_le`).
 * **The supports.**  The Core reads the regularity "on the support `W⁺`, which contains
   `Ω^∼_{n+1}` and `Λ_n`"; `thm:step-identity` asks it on the supports `W(Ω_{n+1})` of the setting,
   so these are asked to lie in `W⁺` (`hW`).

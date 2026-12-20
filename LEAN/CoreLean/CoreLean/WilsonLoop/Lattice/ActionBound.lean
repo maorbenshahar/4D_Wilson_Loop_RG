@@ -18,7 +18,8 @@ the step").
 * `CoreLean.WilsonLoop.norm_plaquetteAction_le`: `|A(ζ, U)| ≤ 2 ∑_{p positive} |ζ(p)|` for a gauge
   field `U`.
 * `CoreLean.WilsonLoop.norm_weightedAction_le`: `|A(w, U)| ≤ 12 ∑_x |w(x)|` for a gauge field `U`,
-  the six positive plaquettes at `x` carrying the weight `w(x)`.
+  the six positive plaquettes at `x` carrying the weight `w(x)`; so `|A(U)| ≤ 12 |𝕋|`
+  (`CoreLean.WilsonLoop.norm_action_le`).
 
 ## References
 
@@ -74,6 +75,12 @@ theorem norm_weightedAction_le (w : Site n → ℝ) {U : Config N n} (hU : U.IsG
   refine sum_congr rfl fun x _ ↦ ?_
   norm_num
   ring
+
+/-- **The action of a gauge field is bounded**: `|A(U)| ≤ 12 |𝕋|`, the six positive plaquettes
+at each site of the torus contributing at most two each (`norm_weightedAction_le`). -/
+theorem norm_action_le {U : Config N n} (hU : U.IsGaugeField) :
+    ‖action U‖ ≤ 12 * Fintype.card (Site n) := by
+  simpa using norm_weightedAction_le 1 hU
 
 end WilsonLoop
 

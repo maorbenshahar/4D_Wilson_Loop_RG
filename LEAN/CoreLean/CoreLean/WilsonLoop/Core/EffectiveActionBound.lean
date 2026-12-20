@@ -20,22 +20,26 @@ terms bounded above, and the action of a configuration on the finite torus being
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.RegularFamily.NormLeOn`, `RTermFamily.NormLeOn`,
+  `BoundaryFamily.NormLeOn`: the terms of a family are bounded by `b X` on their sets or domains;
+  the families in the classes of the Core are, with `b X = E₀ e^{-κ d_j(X)}`
+  (`IsRegular.normLeOn`, `IsRegularAlong.normLeOn`, `RTermFamily.IsBounded.normLeOn`,
+  `BoundaryFamily.IsBounded.normLeOn`).
 * `CoreLean.WilsonLoop.RegularFamily.norm_sumIn_le`: the sum `𝐄(Λ, U, z)` of a family of regular
   terms bounded on its sets is bounded by the sum of the bounds over the domains of the sum.
 * `CoreLean.WilsonLoop.TermAction.norm_regularPart_le`, `TermAction.norm_rPart_le`,
   `TermAction.norm_boundaryPart_le`: explicit bounds of `𝐄_m`, `𝐑_m` and `𝐁_m` at a background in
   the domains of the terms, independent of the background.
-* `CoreLean.WilsonLoop.TermAction.exists_norm_eval_le`: the effective action is bounded at the
-  gauge fields in the domains of the terms.
+* `CoreLean.WilsonLoop.TermAction.norm_eval_le`, `TermAction.exists_norm_eval_le`: the effective
+  action is bounded at the gauge fields in the domains of the terms.
 * `CoreLean.WilsonLoop.TermAction.re_relicPart_le`, `TermAction.exists_re_relicPart_le`: the real
   part of the sum of the relic terms is bounded above at the real arguments.
 
 ## Implementation notes
 
 The bounds of the terms enter as functions `b j X` of the scale and the domain: the Core's are
-`E₀ e^{-κ d_j(X)}`, `ϱ_j e^{-κ d_j(X)}` and `B₀ e^{-κ d_j(X)}` (`RegularFamily.IsRegular.norm_le`,
-`RTermFamily.IsBounded.norm_le`, `BoundaryFamily.IsBounded.norm_le`), but only the existence of a
-bound at each domain is used.
+`E₀ e^{-κ d_j(X)}`, `ϱ_j e^{-κ d_j(X)}` and `B₀ e^{-κ d_j(X)}` (the `normLeOn` lemmas of the
+classes), but only the existence of a bound at each domain is used.
 
 ## References
 
@@ -53,20 +57,44 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-! ### The sums of the regular terms -/
+/-! ### Families of terms bounded on their sets -/
 
 namespace RegularFamily
 
 variable {n : ℕ} [NeZero n] {π c : CubeGrid n} {G : GaugeGroup N} {a : ℂ} {hG : G.LieInput}
 
+/-- **The regular terms of `E` are bounded by `b X` on the sets `𝔘 X`**: at every domain
+`X ∈ 𝐃_j`, every point `z ∈ T^{(j)} ∩ X` and every pair `q ∈ 𝔘 X`, `|𝐄(X, q, z)| ≤ b X`.  The
+bound of the classes of regular terms is `b X = E₀ e^{-κ d_j(X)}` (`IsRegular.normLeOn`,
+`IsRegularAlong.normLeOn`). -/
+def NormLeOn (E : RegularFamily N π c) (𝔘 : PairSets N π) (b : Finset π.Idx → ℝ) : Prop :=
+  ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ 𝔘 X, ‖E X q z‖ ≤ b X
+
+variable {E : RegularFamily N π c} {𝔘 𝔓 : PairSets N π} {b b' : Finset π.Idx → ℝ}
+
+theorem NormLeOn.mono (h : E.NormLeOn 𝔘 b) (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) (hb : ∀ X, b X ≤ b' X) :
+    E.NormLeOn 𝔓 b' :=
+  fun X hX z hz q hq ↦ (h X hX z hz q (h𝔓 X hq)).trans (hb X)
+
+/-- A family of regular terms (Core, `def:regular-terms`(iii)) is bounded by `E₀ e^{-κ d_j(X)}`
+on its sets. -/
+theorem IsRegular.normLeOn {E₀ κ : ℝ} (h : E.IsRegular G 𝔘 E₀ κ) :
+    E.NormLeOn 𝔘 fun X ↦ E₀ * Real.exp (-κ * π.linSize X) :=
+  h.norm_le
+
+/-- A family of regular terms on the pairs of the constructions (Core, `def:derived-terms`(iii))
+is bounded by `E₀ e^{-κ d_j(X)}` on its sets. -/
+theorem IsRegularAlong.normLeOn
+    {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))} {E₀ κ : ℝ}
+    (h : E.IsRegularAlong G 𝒜 𝔓 E₀ κ) :
+    E.NormLeOn 𝔓 fun X ↦ E₀ * Real.exp (-κ * π.linSize X) :=
+  h.norm_le
+
 /-- **The sum of a family of regular terms over the domains in `Λ` is bounded** (Core,
 `eq:regular-sum`, `def:regular-terms`(iii)): if the terms are bounded by `b X` on the sets `𝔘 X`
 and the pairs of `V` at the domains in `Λ` lie in these sets, then
 `|𝐄(Λ, V, z)| ≤ ∑_{X ∈ 𝐃_j, z ∈ X ⊂ Λ} b X`. -/
-theorem norm_sumIn_le {E : RegularFamily N π c} {𝔘 : PairSets N π} {b : Finset π.Idx → ℝ}
-    (hE : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ 𝔘 X,
-      ‖E X q z‖ ≤ b X)
-    {Λ : Finset (Site n)} {V : Config N n}
+theorem norm_sumIn_le (hE : E.NormLeOn 𝔘 b) {Λ : Finset (Site n)} {V : Config N n}
     (hV : ∀ X ∈ Cubes.domains π.num, π.unionSites X ⊆ Λ → PairOn.ofCurrent a hG _ V ∈ 𝔘 X)
     (z : c.Idx) :
     ‖E.sumIn a hG Λ V z‖ ≤
@@ -77,6 +105,57 @@ theorem norm_sumIn_le {E : RegularFamily N π c} {𝔘 : PairSets N π} {b : Fin
   exact hE X hXd z hz _ (hV X hXd hXΛ)
 
 end RegularFamily
+
+namespace RTermFamily
+
+variable {n : ℕ} [NeZero n] {π : CubeGrid n}
+
+/-- **The `𝐑`-terms of `R` are bounded by `b X` on their domains at the domains `X ∈ 𝒟`**.  The
+bound of a family of `𝐑`-terms at the domains `X ∈ 𝐃_j` is `ϱ e^{-κ d_j(X)}`
+(`IsBounded.normLeOn`). -/
+def NormLeOn (R : RTermFamily N π) (𝒟 : Set (Finset π.Idx)) (b : Finset π.Idx → ℝ) : Prop :=
+  ∀ X ∈ 𝒟, ∀ q ∈ R.domain X, ‖R X q‖ ≤ b X
+
+variable {R : RTermFamily N π} {𝒟 𝒟' : Set (Finset π.Idx)} {b b' : Finset π.Idx → ℝ}
+
+theorem NormLeOn.mono (h : R.NormLeOn 𝒟 b) (h𝒟 : 𝒟' ⊆ 𝒟) (hb : ∀ X, b X ≤ b' X) :
+    R.NormLeOn 𝒟' b' :=
+  fun X hX q hq ↦ (h X (h𝒟 hX) q hq).trans (hb X)
+
+/-- A family of `𝐑`-terms (Core, `def:other-terms`(i)) is bounded by `ϱ e^{-κ d_j(X)}` on its
+domains at the domains `X ∈ 𝐃_j`. -/
+theorem IsBounded.normLeOn {G : GaugeGroup N} {𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))}
+    {ρ : CubeGrid n} {ϱ κ : ℝ} (h : R.IsBounded G 𝔘 ρ ϱ κ) :
+    R.NormLeOn ↑(Cubes.domains π.num) fun X ↦ ϱ * Real.exp (-κ * π.linSize X) :=
+  h.norm_le
+
+end RTermFamily
+
+namespace BoundaryFamily
+
+variable {n : ℕ} [NeZero n] {π : CubeGrid n} {j : ℕ} {P : Type*}
+
+/-- **The boundary terms of `B` are bounded by `b X` on their domains at the domains `X ∈ 𝒟`**,
+at all fluctuation fields and pending variables.  The bound of a family of boundary terms is
+`B₀ e^{-κ d_j(X)}` (`IsBounded.normLeOn`). -/
+def NormLeOn (B : BoundaryFamily N π j P) (𝒟 : Set (Finset π.Idx)) (b : Finset π.Idx → ℝ) :
+    Prop :=
+  ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, ‖B X t.1 F p t.2.1 t.2.2‖ ≤ b X
+
+variable {B : BoundaryFamily N π j P} {𝒟 𝒟' : Set (Finset π.Idx)} {b b' : Finset π.Idx → ℝ}
+
+theorem NormLeOn.mono (h : B.NormLeOn 𝒟 b) (h𝒟 : 𝒟' ⊆ 𝒟) (hb : ∀ X, b X ≤ b' X) :
+    B.NormLeOn 𝒟' b' :=
+  fun X hX F p t ht ↦ (h X (h𝒟 hX) F p t ht).trans (hb X)
+
+/-- A family of boundary terms (Core, `def:other-terms`(ii)) is bounded by `B₀ e^{-κ d_j(X)}` on
+its domains. -/
+theorem IsBounded.normLeOn {G : GaugeGroup N} {𝔘 Ω ρ geo S adm} {B₀ κ : ℝ}
+    (h : B.IsBounded G 𝒟 𝔘 Ω ρ geo S adm B₀ κ) :
+    B.NormLeOn 𝒟 fun X ↦ B₀ * Real.exp (-κ * π.linSize X) :=
+  h.norm_le
+
+end BoundaryFamily
 
 /-! ### The parts of the effective action -/
 
@@ -94,35 +173,37 @@ theorem mem_rDomains {j : Fin m} {X : Finset (C.pi (j + 1) (ℓ.succ_le_k j)).Id
   classical
   simp only [rDomains, mem_filter]
 
+variable (T D ℓ) in
+/-- **The bound of the regular part** `𝐄_m` at the bounds `bE j X` and `bEc j X` of the regular
+terms of `𝐄^{(j)}` and `𝐄^{(j)}_c` on their sets (`norm_regularPart_le`):
+`∑_j [∑_{z ∈ T^{(j)} ∩ Λ_j^{∼-1}} 2 ∑_{X ∈ 𝐃_j, z ∈ X ⊂ Λ_j} (bE j X + bEc j X)
+  + 12 |β_j + β^c_j| ∑_x |φ_j(x)|]`. -/
+def regularBound (bE bEc : (j : Fin m) → Finset (C.pi (j + 1) (ℓ.succ_le_k j)).Idx → ℝ) : ℝ :=
+  ∑ j : Fin m,
+    (∑ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn (ℓ.innerΛ (j + 1) (ℓ.succ_le_k j)),
+        2 * ∑ X ∈ (Cubes.domains (C.pi (j + 1) (ℓ.succ_le_k j)).num).filter
+          (fun X ↦ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn
+              ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X) ∧
+            (C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X ⊆ ℓ.Λ (j + 1)),
+          (bE j X + bEc j X) +
+      |D.β (j + 1) + D.βc (j + 1)| * (12 * ∑ x, |T.cutoff (j + 1) x|))
+
 /-- **The regular part is bounded at a background in the sets of the regular terms** (Core,
 `def:density`(ii), (v); `def:regular-terms`(iii), `def:derived-terms`(iii)): if the terms of
 `𝐄^{(j)}` and `𝐄^{(j)}_c` are bounded by `bE j X` and `bEc j X` on the sets `𝔘` and `𝔓`, and the
 pairs of `U` and of `1` at the domains in `Λ_j` lie in these sets, then `|𝐄_m(U)|` is at most
-`∑_j [∑_{z ∈ T^{(j)} ∩ Λ_j^{∼-1}} 2 ∑_{X ∈ 𝐃_j, z ∈ X ⊂ Λ_j} (bE j X + bEc j X)
-  + 12 |β_j + β^c_j| ∑_x |φ_j(x)|]`, independently of the gauge field `U`. -/
+`regularBound`, independently of the gauge field `U`. -/
 theorem norm_regularPart_le {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)}
     {bE bEc : (j : Fin m) → Finset (C.pi (j + 1) (ℓ.succ_le_k j)).Idx → ℝ}
-    (hE : ∀ j : Fin m, ∀ X ∈ Cubes.domains (C.pi (j + 1) (ℓ.succ_le_k j)).num,
-      ∀ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn
-        ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X),
-      ∀ q ∈ 𝔘 (j + 1) (ℓ.succ_le_k j) X, ‖D.E (j + 1) (ℓ.succ_le_k j) X q z‖ ≤ bE j X)
-    (hEc : ∀ j : Fin m, ∀ X ∈ Cubes.domains (C.pi (j + 1) (ℓ.succ_le_k j)).num,
-      ∀ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn
-        ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X),
-      ∀ q ∈ 𝔓 (j + 1) (ℓ.succ_le_k j) X, ‖D.Ec (j + 1) (ℓ.succ_le_k j) X q z‖ ≤ bEc j X)
+    (hE : ∀ j : Fin m, (D.E (j + 1) (ℓ.succ_le_k j)).NormLeOn (𝔘 (j + 1) (ℓ.succ_le_k j)) (bE j))
+    (hEc : ∀ j : Fin m,
+      (D.Ec (j + 1) (ℓ.succ_le_k j)).NormLeOn (𝔓 (j + 1) (ℓ.succ_le_k j)) (bEc j))
     {U : Config N C.size} (hU : U.IsGaugeField)
     (hmem : ∀ (j : Fin m), ∀ X ∈ Cubes.domains (C.pi (j + 1) (ℓ.succ_le_k j)).num,
       (C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X ⊆ ℓ.Λ (j + 1) → ∀ V ∈ ({U, 1} : Set _),
         PairOn.ofCurrent a hG _ V ∈ 𝔘 (j + 1) (ℓ.succ_le_k j) X ∧
           PairOn.ofCurrent a hG _ V ∈ 𝔓 (j + 1) (ℓ.succ_le_k j) X) :
-    ‖T.regularPart D ℓ a hG U‖ ≤ ∑ j : Fin m,
-      (∑ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn (ℓ.innerΛ (j + 1) (ℓ.succ_le_k j)),
-          2 * ∑ X ∈ (Cubes.domains (C.pi (j + 1) (ℓ.succ_le_k j)).num).filter
-            (fun X ↦ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn
-                ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X) ∧
-              (C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X ⊆ ℓ.Λ (j + 1)),
-            (bE j X + bEc j X) +
-        |D.β (j + 1) + D.βc (j + 1)| * (12 * ∑ x, |T.cutoff (j + 1) x|)) := by
+    ‖T.regularPart D ℓ a hG U‖ ≤ T.regularBound D ℓ bE bEc := by
   refine (norm_sum_le _ _).trans (sum_le_sum fun j _ ↦ (norm_sub_le _ _).trans ?_)
   refine add_le_add ((norm_sum_le _ _).trans (sum_le_sum fun z _ ↦ ?_)) ?_
   · have hs : ∀ V ∈ ({U, 1} : Set (Config N C.size)),
@@ -151,8 +232,7 @@ theorem norm_regularPart_le {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → Pair
 `|𝐑_m(U)| ≤ ∑_j ∑_X 2 bR j X`. -/
 theorem norm_rPart_le
     {bR : (j : Fin m) → Finset (C.pi (j + 1) (ℓ.succ_le_k j)).Idx → ℝ}
-    (hR : ∀ j : Fin m, ∀ X ∈ T.rDomains ℓ j, ∀ q ∈ (T.R (j + 1) (ℓ.succ_le_k j)).domain X,
-      ‖T.R (j + 1) (ℓ.succ_le_k j) X q‖ ≤ bR j X)
+    (hR : ∀ j : Fin m, (T.R (j + 1) (ℓ.succ_le_k j)).NormLeOn ↑(T.rDomains ℓ j) (bR j))
     {U : Config N C.size}
     (hmem : ∀ (j : Fin m), ∀ X ∈ T.rDomains ℓ j, ∀ V ∈ ({U, 1} : Set _),
       PairOn.ofCurrent a hG _ V ∈ (T.R (j + 1) (ℓ.succ_le_k j)).domain X) :
@@ -163,56 +243,63 @@ theorem norm_rPart_le
 
 /-- **The boundary part is bounded at a background in the domains of the boundary terms** (Core,
 `def:density`(iii), (v); `def:other-terms`(ii)): if the terms of `𝐁^{(j)}` at the domains of the
-boundary part are bounded by `bB j X` on their domains at the fluctuation fields `F` and the
-pending variables `p`, and these domains contain the arguments `(U, 1, h)`, then
-`|𝐁_m(U, A)| ≤ ∑_j ∑_X bB j X`. -/
+boundary part are bounded by `bB j X` on their domains, and these domains contain the arguments
+`(U, 1, h)`, then `|𝐁_m(U, A)| ≤ ∑_j ∑_X bB j X`. -/
 theorem norm_boundaryPart_le
     {bB : (j : Fin m) → Finset (C.pi (j + 1) (ℓ.succ_le_k j)).Idx → ℝ}
-    {F : ScaleForms N C.size} {p : P}
-    (hB : ∀ j : Fin m, ∀ X ∈ ℓ.boundaryDomains j,
-      ∀ t ∈ (T.B (j + 1) (ℓ.succ_le_k j)).domain X F p,
-        ‖T.B (j + 1) (ℓ.succ_le_k j) X t.1 F p t.2.1 t.2.2‖ ≤ bB j X)
-    {U : Config N C.size} {h : ScaleForms N C.size}
+    (hB : ∀ j : Fin m, (T.B (j + 1) (ℓ.succ_le_k j)).NormLeOn ↑(ℓ.boundaryDomains j) (bB j))
+    {U : Config N C.size} {F : ScaleForms N C.size} {p : P} {h : ScaleForms N C.size}
     (hmem : ∀ (j : Fin m), ∀ X ∈ ℓ.boundaryDomains j,
       (PairOn.ofCurrent a hG _ U, 1, fun i : Fin _ ↦ h (i + 1)) ∈
         (T.B (j + 1) (ℓ.succ_le_k j)).domain X F p) :
     ‖T.boundaryPart ℓ a hG U F p h‖ ≤ ∑ j : Fin m, ∑ X ∈ ℓ.boundaryDomains j, bB j X :=
   (norm_sum_le _ _).trans (sum_le_sum fun j _ ↦ (norm_sum_le _ _).trans
-    (sum_le_sum fun X hX ↦ hB j X hX _ (hmem j X hX)))
+    (sum_le_sum fun X hX ↦ hB j X hX F p _ (hmem j X hX)))
 
-/-- **The effective action is bounded at the gauge fields in the domains of the terms** (Core,
+/-- **The effective action is bounded at a gauge field in the domains of the terms** (Core,
 `eq:density`, `def:density`(v); the proof of `lem:step-term`, "the terms being bounded … and the
-action of a configuration on the finite torus being bounded"): if the regular terms are bounded on
-the sets `𝔘` and `𝔓`, and the `𝐑`-terms and the boundary terms on their domains, then there is
-`M` with `|A_m(U)| ≤ M` at every gauge field `U`, all fluctuation fields `F`, pending variables `p`
+action of a configuration on the finite torus being bounded"): if the regular terms are bounded
+by `bE` and `bEc` on the sets `𝔘` and `𝔓`, and the `𝐑`-terms and the boundary terms by `bR` and
+`bB` on their domains, then at a gauge field `U`, fluctuation fields `F`, pending variables `p`
 and boundary fields `h` at which the background lies in the domains of the terms
-(`BackgroundIn`). -/
-theorem exists_norm_eval_le {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)}
+(`BackgroundIn`), `|A_m(U)|` is at most
+`12 ∑_x |g_m(x)⁻²| + regularBound + ∑_j ∑_X 2 bR j X + ∑_j ∑_X bB j X + |E|`. -/
+theorem norm_eval_le {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)}
     {bE bEc bR bB : (j : Fin m) → Finset (C.pi (j + 1) (ℓ.succ_le_k j)).Idx → ℝ}
-    (hE : ∀ j : Fin m, ∀ X ∈ Cubes.domains (C.pi (j + 1) (ℓ.succ_le_k j)).num,
-      ∀ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn
-        ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X),
-      ∀ q ∈ 𝔘 (j + 1) (ℓ.succ_le_k j) X, ‖D.E (j + 1) (ℓ.succ_le_k j) X q z‖ ≤ bE j X)
-    (hEc : ∀ j : Fin m, ∀ X ∈ Cubes.domains (C.pi (j + 1) (ℓ.succ_le_k j)).num,
-      ∀ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn
-        ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X),
-      ∀ q ∈ 𝔓 (j + 1) (ℓ.succ_le_k j) X, ‖D.Ec (j + 1) (ℓ.succ_le_k j) X q z‖ ≤ bEc j X)
-    (hR : ∀ j : Fin m, ∀ X ∈ T.rDomains ℓ j, ∀ q ∈ (T.R (j + 1) (ℓ.succ_le_k j)).domain X,
-      ‖T.R (j + 1) (ℓ.succ_le_k j) X q‖ ≤ bR j X)
-    (hB : ∀ j : Fin m, ∀ X ∈ ℓ.boundaryDomains j, ∀ F p,
-      ∀ t ∈ (T.B (j + 1) (ℓ.succ_le_k j)).domain X F p,
-        ‖T.B (j + 1) (ℓ.succ_le_k j) X t.1 F p t.2.1 t.2.2‖ ≤ bB j X) :
-    ∃ M, ∀ (U : Config N C.size) (F : ScaleForms N C.size) (p : P) (h : ScaleForms N C.size),
-      U.IsGaugeField → T.BackgroundIn ℓ a hG 𝔘 𝔓 U F p h → ‖T.eval D ℓ a hG U F p h‖ ≤ M := by
-  exact ⟨_, fun U F p h hU hb ↦ (norm_sub_le _ _).trans <| add_le_add
+    (hE : ∀ j : Fin m, (D.E (j + 1) (ℓ.succ_le_k j)).NormLeOn (𝔘 (j + 1) (ℓ.succ_le_k j)) (bE j))
+    (hEc : ∀ j : Fin m,
+      (D.Ec (j + 1) (ℓ.succ_le_k j)).NormLeOn (𝔓 (j + 1) (ℓ.succ_le_k j)) (bEc j))
+    (hR : ∀ j : Fin m, (T.R (j + 1) (ℓ.succ_le_k j)).NormLeOn ↑(T.rDomains ℓ j) (bR j))
+    (hB : ∀ j : Fin m, (T.B (j + 1) (ℓ.succ_le_k j)).NormLeOn ↑(ℓ.boundaryDomains j) (bB j))
+    {U : Config N C.size} {F : ScaleForms N C.size} {p : P} {h : ScaleForms N C.size}
+    (hU : U.IsGaugeField) (hb : T.BackgroundIn ℓ a hG 𝔘 𝔓 U F p h) :
+    ‖T.eval D ℓ a hG U F p h‖ ≤
+      12 * ∑ x, |invCouplingSq D.coupling T.cutoff m x| + T.regularBound D ℓ bE bEc +
+        ∑ j : Fin m, ∑ X ∈ T.rDomains ℓ j, 2 * bR j X +
+        ∑ j : Fin m, ∑ X ∈ ℓ.boundaryDomains j, bB j X + |T.const| :=
+  (norm_sub_le _ _).trans <| add_le_add
     ((norm_add_le _ _).trans <| add_le_add
       ((norm_add_le _ _).trans <| add_le_add
         ((norm_add_le _ _).trans <| add_le_add
           ((norm_neg _).trans_le (norm_weightedAction_le _ hU))
           (norm_regularPart_le hE hEc hU hb.regular))
         (norm_rPart_le hR hb.rTerm))
-      (norm_boundaryPart_le (fun j X hX ↦ hB j X hX F p) hb.boundary))
-    (Complex.norm_real _).le⟩
+      (norm_boundaryPart_le hB hb.boundary))
+    ((Complex.norm_real _).trans (Real.norm_eq_abs _)).le
+
+/-- **The effective action is bounded at the gauge fields in the domains of the terms**,
+uniformly in the gauge field, the fluctuation fields, the pending variables and the boundary
+fields (`norm_eval_le`). -/
+theorem exists_norm_eval_le {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)}
+    {bE bEc bR bB : (j : Fin m) → Finset (C.pi (j + 1) (ℓ.succ_le_k j)).Idx → ℝ}
+    (hE : ∀ j : Fin m, (D.E (j + 1) (ℓ.succ_le_k j)).NormLeOn (𝔘 (j + 1) (ℓ.succ_le_k j)) (bE j))
+    (hEc : ∀ j : Fin m,
+      (D.Ec (j + 1) (ℓ.succ_le_k j)).NormLeOn (𝔓 (j + 1) (ℓ.succ_le_k j)) (bEc j))
+    (hR : ∀ j : Fin m, (T.R (j + 1) (ℓ.succ_le_k j)).NormLeOn ↑(T.rDomains ℓ j) (bR j))
+    (hB : ∀ j : Fin m, (T.B (j + 1) (ℓ.succ_le_k j)).NormLeOn ↑(ℓ.boundaryDomains j) (bB j)) :
+    ∃ M, ∀ (U : Config N C.size) (F : ScaleForms N C.size) (p : P) (h : ScaleForms N C.size),
+      U.IsGaugeField → T.BackgroundIn ℓ a hG 𝔘 𝔓 U F p h → ‖T.eval D ℓ a hG U F p h‖ ≤ M :=
+  ⟨_, fun _ _ _ _ hU hb ↦ norm_eval_le hE hEc hR hB hU hb⟩
 
 /-- **The real part of the sum of the relic terms is bounded above at the real arguments** (Core,
 `def:other-terms`(iii): a relic term is "real and bounded above at the real arguments of its
