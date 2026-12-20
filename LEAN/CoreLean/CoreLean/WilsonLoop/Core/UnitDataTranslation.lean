@@ -27,7 +27,8 @@ background and so commutes with `T_p`".
   the block lattice (their average `V` and their form `Δ`).
 * `UnitFormData.starGammaOf`: `Γ_β = C^* β C` on `ℓ²` for a form `β` of the unit lattice;
   `UnitFormData.starGamma`, `UnitFormData.centralMap`: `Γ` (at `β = Δ`) and `ν ↦ (L q_c ν(c))_c`
-  on `ℓ²`.
+  on `ℓ²`, the latter the value at the data of `unitCentralMap`, the map of the central bonds at a
+  configuration.
 
 ## Main statements
 
@@ -247,6 +248,30 @@ theorem stabilizer_starBonds_eq_bot (hL : 0 < L) (hφ : Function.Injective φ) (
 
 end CoordinateSets
 
+/-! ### The map of the central bonds at a configuration -/
+
+section UnitCentralMap
+
+variable {G : GaugeGroup N} (hG : G.LieInput) (r : ℝ) (L : ℕ) {m : ℕ} [NeZero (L * m)]
+
+/-- **The map of the central bonds at a configuration** (Core `def:unit-average`(ii),
+`lem:unit-average-bond`): `ν ↦ (L q_c(V) ν(c))_c` on the `ℓ²` functions on a set `T` of bonds of
+the block lattice, `L q_c` the real linear maps of `𝔤` (`unitQcLie`).  The map of the central bonds
+of data of the form is its value at their average and their coarse bonds
+(`UnitFormData.centralMap`). -/
+def unitCentralMap (V : Config N (L * m)) (T : Finset (Fin 4 × Site m)) :
+    Module.End ℝ (PiLp 2 fun _ : T ↦ LieSpace hG) :=
+  (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj
+    (LinearMap.pi fun c : T ↦ unitQcLie hG r L V c.1 ∘ₗ LinearMap.proj c)
+
+@[simp]
+theorem unitCentralMap_apply (V : Config N (L * m)) (T : Finset (Fin 4 × Site m))
+    (f : PiLp 2 fun _ : T ↦ LieSpace hG) (c : T) :
+    (unitCentralMap hG r L V T f).ofLp c = unitQcLie hG r L V c.1 (f.ofLp c) :=
+  rfl
+
+end UnitCentralMap
+
 /-! ### The operators of the step and the translations -/
 
 namespace UnitFormData
@@ -292,10 +317,10 @@ def starGamma : Module.End ℝ (PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG)
 
 /-- **The map of the central bonds on `ℓ²`**: `ν ↦ (L q_c ν(c))_c` on the functions on the bonds
 `𝖼'` of the block lattice (`unitQcLie`), the diagonal block of the constraint at the central bonds
-(`unitConstraint_piInr`).  Its determinant is `∏_c det(L q_c)` (`det_centralMap`). -/
+(`unitConstraint_piInr`): the map of the central bonds at the average of the data
+(`unitCentralMap`).  Its determinant is `∏_c det(L q_c)` (`det_centralMap`). -/
 def centralMap : Module.End ℝ (PiLp 2 fun _ : d.sets.coarse ↦ LieSpace hG) :=
-  (WithLp.linearEquiv 2 ℝ (d.sets.coarse → LieSpace hG)).symm.conj
-    (LinearMap.pi fun c : d.sets.coarse ↦ unitQcLie hG d.r L d.config c.1 ∘ₗ LinearMap.proj c)
+  unitCentralMap hG d.r L d.config d.sets.coarse
 
 variable {hG d}
 
@@ -303,6 +328,12 @@ omit [NeZero N] in
 @[simp]
 theorem centralMap_apply (f : PiLp 2 fun _ : d.sets.coarse ↦ LieSpace hG) (c : d.sets.coarse) :
     (d.centralMap hG f).ofLp c = unitQcLie hG d.r L d.config c.1 (f.ofLp c) :=
+  unitCentralMap_apply hG d.r L d.config d.sets.coarse f c
+
+omit [NeZero N] in
+/-- The map of the central bonds of data is `unitCentralMap` at their average and coarse bonds. -/
+theorem centralMap_eq_unitCentralMap :
+    d.centralMap hG = unitCentralMap hG d.r L d.config d.sets.coarse :=
   rfl
 
 omit [NeZero N] in
@@ -392,8 +423,9 @@ omit [NeZero N] in
 of the central bonds is `|det|⁻¹` (`centralFactor_eq_inv_abs_det_centralMap`). -/
 theorem centralFactor_eq_inv_abs_det_centralMap :
     centralFactor hG d.r L d.config d.sets.coarse = |LinearMap.det (d.centralMap hG)|⁻¹ := by
-  rw [centralMap, LinearEquiv.conj_apply, LinearMap.comp_assoc, LinearMap.det_conj, centralFactor,
-    ← Finset.prod_coe_sort, Finset.prod_inv_distrib, ← Finset.abs_prod, ← LinearMap.det_pi]
+  rw [centralMap, unitCentralMap, LinearEquiv.conj_apply, LinearMap.comp_assoc,
+    LinearMap.det_conj, centralFactor, ← Finset.prod_coe_sort, Finset.prod_inv_distrib,
+    ← Finset.abs_prod, ← LinearMap.det_pi]
 
 end UnitFormData
 

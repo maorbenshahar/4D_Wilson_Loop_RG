@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.PolarisationSum
+import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 
 /-!
 # The operators of the levels as families in the field of the top level
@@ -194,28 +195,15 @@ theorem levelBlochLogNormalisation_chainLandauConfig (n m : ℕ) (j : Fin (n + 1
 /-- **The map of the central bonds of the level is analytic in `B` at `0`** (Core,
 `lem:unit-average-bond`(i): the maps `L q_c` are analytic in the configuration near `1`,
 `analyticAt_unitQcLie_levelUnitData`, and `U(B)` is analytic, `1` at `0`,
-`eventually_analyticAt_chainLandauConfig`). -/
+`eventually_analyticAt_chainLandauConfig`; `analyticAt_unitCentralMap_of_forall`). -/
 theorem eventually_analyticAt_levelCentralOperator [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelCentralOperator n m j) 0 := by
   filter_upwards [analyticAt_unitQcLie_levelUnitData, eventually_isGField_levelLandauConfig,
     eventually_analyticAt_chainLandauConfig] with P hq hG hA n m hm j
-  have hUG : ∀ᶠ B in 𝓝 0, ∀ σ w, P.chainLandauConfig n m B σ w ∈ G.carrier :=
-    (hG n m hm n le_rfl).mono fun _ hB σ w ↦ hB σ w
-  refine analyticAt_toContinuousLinearMap_iff.2 fun f ↦ ?_
-  have h : AnalyticAt ℝ (fun B (c : (P.levelSets n m j j.is_le).coarse) ↦
-      unitQcLie G.lieInput_of_compactSpace P.r (P.chainScales n m).L
-        (P.levelUnitData n m j j.is_le (P.chainLandauConfig n m B)).config c (f.ofLp c)) 0 :=
-    analyticAt_pi_iff.2 fun c ↦
-      hq n m hm j j.is_le (P.chainLandauConfig n m) 0 hUG (hA n m).1 (hA n m).2 c c.2 (f.ofLp c)
-  have e : ∀ B, P.levelCentralOperator n m j B f =
-      WithLp.toLp 2 fun c : (P.levelSets n m j j.is_le).coarse ↦
-        unitQcLie G.lieInput_of_compactSpace P.r (P.chainScales n m).L
-          (P.levelUnitData n m j j.is_le (P.chainLandauConfig n m B)).config c (f.ofLp c) :=
-    fun _ ↦ rfl
-  exact (((PiLp.continuousLinearEquiv 2 ℝ fun _ : (P.levelSets n m j j.is_le).coarse ↦
-    LieSpace G.lieInput_of_compactSpace).symm.analyticAt _).comp h).congr
-      (Eventually.of_forall fun B ↦ (e B).symm)
+  exact analyticAt_unitCentralMap_of_forall
+    (hq n m hm j j.is_le (P.chainLandauConfig n m) 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦
+      hB σ w) (hA n m).1 (hA n m).2)
 
 open scoped Matrix.Norms.L2Operator in
 /-- **The form `Γ` of the level is analytic along the families of configurations through `1`**

@@ -1,4 +1,3 @@
-import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
@@ -30,8 +29,6 @@ Bloch waves of the top lattice.
 
 ## Main definitions
 
-* `unitCentralMap hG r L V T`: `ν ↦ (L q_c(V) ν(c))_c` on the `ℓ²` functions on a set `T` of bonds
-  of the block lattice; `UnitFormData.centralMap` is its value at the data.
 * `ZeroCouplingSetting.levelCentralMapAt`, `ZeroCouplingSetting.levelGammaAt`: the map of the
   central bonds at a configuration of `T^{(j)}`, and the form `Γ` at a fine configuration.
 
@@ -69,61 +66,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The map of the central bonds at a configuration -/
-
-section Central
-
-variable {G : GaugeGroup N} (hG : G.LieInput) (r : ℝ) (L : ℕ) {m : ℕ} [NeZero (L * m)]
-
-/-- **The map of the central bonds at a configuration** (Core `def:unit-average`(ii),
-`lem:unit-average-bond`): `ν ↦ (L q_c(V) ν(c))_c` on the `ℓ²` functions on a set `T` of bonds of
-the block lattice, `L q_c` the real linear maps of `𝔤` (`unitQcLie`).  The map of the central bonds
-of data of the form is its value at their average and their coarse bonds
-(`UnitFormData.centralMap_eq_unitCentralMap`). -/
-def unitCentralMap (V : Config N (L * m)) (T : Finset (Fin 4 × Site m)) :
-    Module.End ℝ (PiLp 2 fun _ : T ↦ LieSpace hG) :=
-  (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj
-    (LinearMap.pi fun c : T ↦ unitQcLie hG r L V c.1 ∘ₗ LinearMap.proj c)
-
-@[simp]
-theorem unitCentralMap_apply (V : Config N (L * m)) (T : Finset (Fin 4 × Site m))
-    (f : PiLp 2 fun _ : T ↦ LieSpace hG) (c : T) :
-    (unitCentralMap hG r L V T f).ofLp c = unitQcLie hG r L V c.1 (f.ofLp c) :=
-  rfl
-
-/-- The map of the central bonds of data is `unitCentralMap` at their average and coarse bonds. -/
-theorem UnitFormData.centralMap_eq_unitCentralMap [NeZero N] (d : UnitFormData N L m) :
-    d.centralMap hG = unitCentralMap hG d.r L d.config d.sets.coarse :=
-  rfl
-
-variable {hG r L}
-
-/-- **The map of the central bonds is analytic in the configuration near `1`** (Core
-`lem:unit-average-bond`(i); `analyticAt_smul_unitQc_comp`): for odd `L` and `0 < r ≤ 1`, along a
-family of configurations `V(p)` real analytic at `p₀` with `V(p₀) = 1`, `p ↦ L q(V(p))` is real
-analytic at `p₀`.  The maps `L q_c` are holomorphic along the holomorphic families through `1`,
-whose loops are trivial (`Config.avgLoopsLtAt_one`), hence real analytic along the real families
-(`Config.analyticAt_comp_of_forall_analyticAt`). -/
-theorem analyticAt_unitCentralMap (hr : 0 < r) (hr₁ : r ≤ 1) (hL : Odd L) {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {V : E → Config N (L * m)} {p₀ : E}
-    (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1)
-    (T : Finset (Fin 4 × Site m)) :
-    AnalyticAt ℝ (fun p ↦ LinearMap.toContinuousLinearMap (unitCentralMap hG r L (V p) T)) p₀ := by
-  refine analyticAt_toContinuousLinearMap_iff.2 fun f ↦ ?_
-  have h : AnalyticAt ℝ (fun p (c : T) ↦ unitQcLie hG r L (V p) c.1 (f.ofLp c)) p₀ :=
-    analyticAt_pi_iff.2 fun c ↦ by
-      have hq : AnalyticAt ℝ (fun p ↦ ((L : ℂ) • unitQc r L (V p) c.1) (LieSpace.val (f.ofLp c)))
-          p₀ :=
-        Config.analyticAt_comp_of_forall_analyticAt (U := V)
-          (F := fun W ↦ ((L : ℂ) • unitQc r L W c.1) (LieSpace.val (f.ofLp c)))
-          (fun W X₀ hW hW₀ ↦ (analyticAt_smul_unitQc_comp hL hr₁ hW
-            (by rw [hW₀, h1]; exact Config.avgLoopsLtAt_one hr)).clm_apply analyticAt_const) hV
-      exact ((LieSpace.proj hG).toContinuousLinearMap.analyticAt _).comp hq
-  exact (((PiLp.continuousLinearEquiv 2 ℝ fun _ : T ↦ LieSpace hG).symm.analyticAt _).comp
-    h).congr (Eventually.of_forall fun _ ↦ rfl)
-
-end Central
 
 namespace ZeroCouplingSetting
 
@@ -172,13 +114,21 @@ def levelGammaAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0))
   (P.levelUnitData n m j hj (V.cast (P.chainScales n m).size_eq_nn.symm)).starGamma
     G.lieInput_of_compactSpace
 
+/-- The form `Γ` at a configuration of the fine lattice of the chain read on `T^{(0)}` is the form
+of the data of the step at it. -/
+@[simp]
+theorem levelGammaAt_towerConfig (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    P.levelGammaAt n m j hj (P.towerConfig n m U) =
+      (P.levelUnitData n m j hj U).starGamma G.lieInput_of_compactSpace := by
+  rw [levelGammaAt, towerConfig, Config.cast_cast, Config.cast_rfl]
+
 /-- **The form `Γ` of a step is a function of the fine configuration** (`levelGammaAt`, read on
 the lattice `T^{(0)}` of the tower, `towerConfig`). -/
 theorem levelGammaOperator_eq_configFamily (n m : ℕ) (j : Fin (n + 1)) :
     P.levelGammaOperator n m j = configFamily (P.chainLandauConfig n m)
       fun U ↦ P.levelGammaAt n m j j.is_le (P.towerConfig n m U) := by
   funext B
-  rw [configFamily, levelGammaAt, towerConfig, Config.cast_cast, Config.cast_rfl]
+  rw [configFamily, levelGammaAt_towerConfig]
   rfl
 
 /-! ### The bare maps -/
