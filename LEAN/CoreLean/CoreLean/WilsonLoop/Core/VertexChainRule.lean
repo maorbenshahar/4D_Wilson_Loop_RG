@@ -121,6 +121,13 @@ theorem complexFieldDeriv₂_apply (Φ : (β → E) → Z) (X : E) (w w' : β �
       ez.incl (fderiv ℝ (fderiv ℝ Φ) 0 (Pi.single b X) (Pi.single b' X)) :=
   rfl
 
+/-- **A continuous linear map has no second derivative**: its derivative is constant. -/
+@[simp]
+theorem complexFieldDeriv₂_continuousLinearMap (T : (β → E) →L[ℝ] Z) (X : E) (w w' : β → ℂ) :
+    complexFieldDeriv₂ ez T X w w' = 0 := by
+  have h : fderiv ℝ (⇑T) = fun _ ↦ T := funext fun _ ↦ T.fderiv
+  simp [complexFieldDeriv₂_apply, h]
+
 section ReadOut
 
 variable {Y M : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [AddCommGroup M] [Module ℂ M]
@@ -288,6 +295,31 @@ theorem planeWave_zero_eq_zero {d n : ℕ} [NeZero n] :
   ext x
   simp
 
+section PlaneWave
+
+attribute [local instance] AddAction.prodSnd
+
+variable {K : ℕ} [NeZero K] {E Z Vz : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NormedAddCommGroup Z] [NormedSpace ℝ Z] [FiniteDimensional ℝ Z]
+  [AddCommGroup Vz] [Module ℂ Vz] {ez : RealForm Z Vz}
+  {ζ : Representation ℝ (Multiplicative (Site K)) Z}
+  {σ : Representation ℂ (Multiplicative (Site K)) Vz} {Φ : (Fin 4 × Site K → E) → Z}
+
+/-- **The second derivative of an equivariant map at the conjugate plane wave and the plane wave
+of `q` is a Bloch wave of `0`** (`complexFieldDeriv₂_mem_isotypic`), the characters of `-q` and `q`
+adding up to the trivial one. -/
+theorem complexFieldDeriv₂_planeWaveField_mem_isotypic_zero (hζ : ez.IsComplexification ζ σ)
+    (hΦ : (translation ℝ E (Site K) (Fin 4 × Site K)).IsEquivariantNear ζ Φ 0)
+    (q : Site K) (μ ν : Fin 4) (X : E) :
+    complexFieldDeriv₂ ez Φ X (star (planeWaveField q (Pi.single μ 1)))
+      (planeWaveField q (Pi.single ν 1)) ∈ σ.isotypic (planeWave 0) := by
+  have := complexFieldDeriv₂_mem_isotypic hζ hΦ X
+    (star_planeWaveField_mem_isotypic q (Pi.single μ 1))
+    (planeWaveField_mem_isotypic q (Pi.single ν 1))
+  rwa [neg_add_cancel, ← planeWave_zero_eq_zero] at this
+
+end PlaneWave
+
 /-! ### The symbols of the derivatives of a map of the fields -/
 
 section Taylor
@@ -374,32 +406,46 @@ structure HasTaylorSymbolsAlong (Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a
 
 variable {l cz ez}
 
+section OfEquivariant
+
+variable [FiniteDimensional ℝ E] [∀ a, FiniteDimensional ℝ (Z a)]
+  {Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a}
+  {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
+
+/-- **The coefficients of first order of an equivariant map are Bloch waves**
+(`complexFieldDeriv_mem_isotypic`), so the symbols of their values on the cell
+(`HasTaylorCellSymbols₁Along`) are all `HasTaylorSymbols₁Along` asks. -/
+theorem HasTaylorSymbols₁Along.of_isEquivariantNear
+    (hζ : ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' (Site (K a)) (Yz a)))
+    (hΦ : ∀ a, (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsEquivariantNear (ζ a) (Φ a) 0)
+    {φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Dz → Z'}
+    (h : HasTaylorCellSymbols₁Along l cz ez Φ φ₁ φ₁') :
+    HasTaylorSymbols₁Along l cz ez Φ φ₁ φ₁' where
+  toHasTaylorCellSymbols₁Along := h
+  mem_isotypic := .of_forall fun a q _ X ↦
+    complexFieldDeriv_mem_isotypic (hζ a) (hΦ a) X (planeWaveField_mem_isotypic q _)
+  mem_isotypic' := .of_forall fun a q _ X ↦ by
+    rw [planeWave_neg]
+    exact complexFieldDeriv_mem_isotypic (hζ a) (hΦ a) X (star_planeWaveField_mem_isotypic q _)
+
 /-- **The derivatives of an equivariant map have symbols when their values on the cell do**: for
 maps `Φ_a` equivariant near `0` under the translations of the fields and representations `ζ_a`
 complexified to the translations of the complex fields `z`, the derivatives at the plane waves are
 Bloch waves (`complexFieldDeriv_mem_isotypic`, `complexFieldDeriv₂_mem_isotypic`,
 `planeWaveField_mem_isotypic`, `star_planeWaveField_mem_isotypic`), so the symbols of their values
 on the cell (`HasTaylorCellSymbolsAlong`) are all `HasTaylorSymbolsAlong` asks. -/
-theorem HasTaylorSymbolsAlong.of_isEquivariantNear [FiniteDimensional ℝ E]
-    [∀ a, FiniteDimensional ℝ (Z a)] {Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a}
-    {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
+theorem HasTaylorSymbolsAlong.of_isEquivariantNear
     (hζ : ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' (Site (K a)) (Yz a)))
     (hΦ : ∀ a, (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsEquivariantNear (ζ a) (Φ a) 0)
     {φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Dz → Z'}
     {φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E → Dz → Z'}
     (h : HasTaylorCellSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂) :
-    HasTaylorSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂ where
-  toHasTaylorCellSymbolsAlong := h
-  mem_isotypic := .of_forall fun a q _ X ↦
-    complexFieldDeriv_mem_isotypic (hζ a) (hΦ a) X (planeWaveField_mem_isotypic q _)
-  mem_isotypic' := .of_forall fun a q _ X ↦ by
-    rw [planeWave_neg]
-    exact complexFieldDeriv_mem_isotypic (hζ a) (hΦ a) X (star_planeWaveField_mem_isotypic q _)
-  mem_isotypic₂ := .of_forall fun a q μ ν X ↦ by
-    have := complexFieldDeriv₂_mem_isotypic (hζ a) (hΦ a) X
-      (star_planeWaveField_mem_isotypic q (Pi.single μ 1))
-      (planeWaveField_mem_isotypic q (Pi.single ν 1))
-    rwa [neg_add_cancel, ← planeWave_zero_eq_zero] at this
+    HasTaylorSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂ :=
+  { HasTaylorSymbols₁Along.of_isEquivariantNear hζ hΦ h.toHasTaylorCellSymbols₁Along, h with
+    mem_isotypic₂ := .of_forall fun _ q μ ν X ↦
+      complexFieldDeriv₂_planeWaveField_mem_isotypic_zero (hζ _) (hΦ _) q μ ν X }
+
+end OfEquivariant
 
 end Taylor
 
