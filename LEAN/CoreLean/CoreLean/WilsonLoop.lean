@@ -891,6 +891,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
 import CoreLean.WilsonLoop.Core.UnitAverageReal
 import CoreLean.WilsonLoop.Core.UnitAverageSubspace
+import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
@@ -1049,6 +1050,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Factor
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam

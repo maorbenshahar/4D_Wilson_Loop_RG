@@ -1,0 +1,245 @@
+import CoreLean.RelativeAverageTransfer
+import CoreLean.WilsonLoop.Core.UnitAverage
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Factor
+
+/-!
+# The average and `q_c` are one function for all positions and all tori
+
+Core `lem:average`(ii), `prop:relative-average`(viii) ("One function for all scales"),
+`lem:unit-average-bond`: the average `M(U)(c)` at the bond `c = (y, y + L e_μ)` reads the
+configuration only on the positive bonds of the integer box `[-h, 3h + 1]⁴` from `y`, `L = 2h + 1`
+(`RelativeAverage.InR`), and it is the same function of these values at every position and on
+every torus.  Upstream proves this for the average with the logarithm series
+(`RelativeAverage.avgM_agree`); here it is proved for the average with any domain and logarithm
+(`RelativeAverage.avgG_eq_of_forall_inR`), so for the average `Config.blockAverage` of
+`def:average` (`Config.blockAverage_eq_of_forall_inR`), and it passes to the left side of
+`eq:unit-average` (`unitAvgLog_eq_of_agree`) and to its linear part `q_c`
+(`unitQc_eq_of_forall_inR`): on two tori `T^{(n)}` of at least two blocks per side, the maps `q_c`
+of two bonds in the same direction are equal when the configurations agree on the boxes of the
+bonds.
+
+The derivative is transferred by the restriction to the box read on the other torus
+(`RelativeAverage.boxTransport`), through which the two functions factor
+(`fderiv_eq_comp_of_factors`).
+
+## Main definitions
+
+* `RelativeAverage.boxTransport h y y'`: the form of `T'` with the values of a form of `T` on the
+  box of `y`, read from `y'`, and `0` off the box.
+
+## Main statements
+
+* `RelativeAverage.avgG_eq_of_forall_inR`: the average with any domain and logarithm is one
+  function of the configuration on the box.
+* `Config.blockAverage_eq_of_forall_inR`, `unitAvgLog_eq_of_agree`: the same for the average of
+  `def:average` and for the left side of `eq:unit-average`.
+* `unitQc_eq_of_forall_inR`: **`q_c` is one function of the configuration on the box of `c`**.
+
+## References
+
+* Core (`BALABAN_CORE.tex`) `lem:average`(ii), `prop:relative-average`(viii),
+  `def:unit-average`, `lem:unit-average-bond`.
+-/
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- **The average is a function of the loops and of the straight transport**: two families with
+the same loops and the same straight transport have the same average. -/
+theorem Average.avg_congr_of_loop_eq {ι : Type*} [Fintype ι] {P P' : ι → Type*}
+    [∀ x, Fintype (P x)] [∀ x, Fintype (P' x)] {inN : GLN → Prop} {log : GLN → Mat}
+    {g g₂ : ∀ x, P x → GLN} {h h₂ : ι → GLN} {g' g₂' : ∀ x, P' x → GLN} {k k₂ : GLN}
+    (hl : ∀ x Γ Γ', Average.loop g h g' k x Γ Γ' = Average.loop g₂ h₂ g₂' k₂ x Γ Γ')
+    (hk : k = k₂) : Average.avg inN log g h g' k = Average.avg inN log g₂ h₂ g₂' k₂ := by
+  have e : Average.loop g h g' k = Average.loop g₂ h₂ g₂' k₂ :=
+    funext fun x ↦ funext fun Γ ↦ funext (hl x Γ)
+  unfold Average.avg Average.beta
+  rw [e, hk]
+
+namespace RelativeAverage
+
+open LatticePaths AverageHolo BlockPaths AxialReference
+
+variable {n n' h : ℕ} [NeZero n] [NeZero n'] {V : Config N n} {B : Form1 N n} {y : Site n}
+  {V' : Config N n'} {B' : Form1 N n'} {y' : Site n'}
+
+instance (h : ℕ) : DecidablePred (InR h) := fun _ ↦ by unfold InR; infer_instance
+
+/-! ### The average -/
+
+/-- **The average with any domain and logarithm is one function of the configuration on the box**
+(Core `lem:average`(ii), `prop:relative-average`(viii)): if two configurations of two tori agree
+on the positive bonds of the boxes `[-h, 3h + 1]⁴` from `y` and `y'` (`InR`), their averages with
+the domain `inN` and the logarithm `log` at the bonds `(y, y + (2h + 1) e_μ)` and
+`(y', y' + (2h + 1) e_μ)` are equal: the loops and the straight paths of the average run in the
+box (`ilpath_inR`, `segc_inR`).  Upstream's `avgM_agree` is the case of the logarithm series. -/
+theorem avgG_eq_of_forall_inR (inN : GLN → Prop) (log : GLN → Mat) (μ : Fin 4)
+    (hV : ∀ v, InR h v → ∀ ν, V ν (ofs y v) = V' ν (ofs y' v)) :
+    avgG inN log V y μ h (2 * h + 1 : ℕ) = avgG inN log V' y' μ h (2 * h + 1 : ℕ) := by
+  have hA : Agree h V 0 y V' 0 y' := fun v hv ν ↦ ⟨hV v hv ν, rfl⟩
+  have hl (x : Pts h) (Γ Γ' : Ords (offP h x)) :
+      V.hol (lpathZ y μ ((2 * h + 1 : ℕ) : ℤ) (offP h) (ordG h) x Γ Γ') =
+        V'.hol (lpathZ y' μ ((2 * h + 1 : ℕ) : ℤ) (offP h) (ordG h) x Γ Γ') := by
+    change V.hol (lpath y μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') =
+      V'.hol (lpath y' μ (2 * h + 1) (offP h) (ordG h) x Γ Γ')
+    rw [lpath_map, lpath_map, hol_map, hol_map]
+    exact (holI_agree hA _ (ilpath_inR μ h x Γ Γ')).1
+  have hs : V.hol (segZ μ y ((2 * h + 1 : ℕ) : ℤ)) = V'.hol (segZ μ y' ((2 * h + 1 : ℕ) : ℤ)) := by
+    have e := segZ_map y μ 0 ((2 * h + 1 : ℕ) : ℤ)
+    have e' := segZ_map y' μ 0 ((2 * h + 1 : ℕ) : ℤ)
+    rw [ofs_zero] at e e'
+    rw [e, e', hol_map, hol_map]
+    exact (holI_agree hA _ (segc_inR μ h)).1
+  exact Average.avg_congr_of_loop_eq (fun x Γ Γ' ↦ by rw [loop_eq_holZ, loop_eq_holZ, hl]) hs
+
+omit [NeZero n] [NeZero n'] in
+/-- **The moved configurations agree on the box** where the configurations and the forms do. -/
+theorem forall_inR_moveC (hA : Agree h V B y V' B' y') (v : Fin 4 → ℤ) (hv : InR h v)
+    (ν : Fin 4) : moveC V B ν (ofs y v) = moveC V' B' ν (ofs y' v) := by
+  simp only [moveC, (hA v hv ν).1, (hA v hv ν).2]
+
+/-! ### The transport of a form to the box of another torus -/
+
+/-- **The transport of the forms to the box of another torus**: the form of `T'` whose value at
+the bond `(ν, y' + v)` of the box `[-h, 3h + 1]⁴` from `y'` (`InR`) is the value of `B` at
+`(ν, y + v)`, and `0` off the box. -/
+def boxTransport (h : ℕ) (y : Site n) (y' : Site n') :
+    Form1 N n →L[ℂ] Form1 N n' :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun B ν z ↦ if InR h (rep y' h z) then B ν (ofs y (rep y' h z)) else 0
+      map_add' := fun B B' ↦ funext₂ fun ν z ↦ by
+        by_cases hz : InR h (rep y' h z) <;> simp [hz]
+      map_smul' := fun a B ↦ funext₂ fun ν z ↦ by
+        by_cases hz : InR h (rep y' h z) <;> simp [hz] }
+
+omit [NeZero n'] in
+theorem boxTransport_apply (B : Form1 N n) (ν : Fin 4) (z : Site n') :
+    boxTransport h y y' B ν z = if InR h (rep y' h z) then B ν (ofs y (rep y' h z)) else 0 :=
+  rfl
+
+/-- The offsets of the box are the representatives of its points on a torus of side at least
+`4h + 2`. -/
+theorem rep_ofs_of_inR (hn : 4 * h + 2 ≤ n) {v : Fin 4 → ℤ} (hv : InR h v) :
+    rep y h (ofs y v) = v :=
+  rep_ofs y h fun σ ↦ ⟨(hv σ).1, (hv σ).2.trans (by
+    have : (4 * h + 2 : ℤ) ≤ n := by exact_mod_cast hn
+    omega)⟩
+
+/-- On the box from `y'`, the transport reads the form on the box from `y`. -/
+theorem boxTransport_apply_ofs (hn' : 4 * h + 2 ≤ n') (B : Form1 N n) {v : Fin 4 → ℤ}
+    (hv : InR h v) (ν : Fin 4) : boxTransport h y y' B ν (ofs y' v) = B ν (ofs y v) := by
+  rw [boxTransport_apply, rep_ofs_of_inR hn' hv, ite_eq_left_of_eq_true _ _ (eq_true hv)]
+
+/-- **A form and its transport agree on the boxes** (`Agree`), with configurations which agree
+there. -/
+theorem agree_boxTransport (hn' : 4 * h + 2 ≤ n')
+    (hV : ∀ v, InR h v → ∀ ν, V ν (ofs y v) = V' ν (ofs y' v)) (B : Form1 N n) :
+    Agree h V B y V' (boxTransport h y y' B) y' := fun v hv ν ↦
+  ⟨hV v hv ν, (boxTransport_apply_ofs hn' B hv ν).symm⟩
+
+/-- **The transport of a form carried by a bond of the box** is the form with the same value at
+the bond of the other box. -/
+theorem boxTransport_single (hn : 4 * h + 2 ≤ n) (hn' : 4 * h + 2 ≤ n') {v : Fin 4 → ℤ}
+    (hv : InR h v) (μ : Fin 4) (Z : Mat) :
+    boxTransport h y y' (Form1.single (μ, ofs y v) Z) = Form1.single (μ, ofs y' v) Z := by
+  funext ν z
+  rw [boxTransport_apply, Form1.single_apply, Form1.single_apply]
+  have hz : ofs y' (rep y' h z) = z := StraightExtension.ofs_rep y' h z
+  by_cases hw : InR h (rep y' h z)
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true hw)]
+    refine if_congr ⟨fun he ↦ ?_, fun he ↦ ?_⟩ rfl rfl <;> obtain ⟨rfl, he'⟩ := Prod.mk.inj he
+    · rw [← rep_ofs_of_inR (y := y) hn hw, he', rep_ofs_of_inR hn hv] at hz
+      rw [← hz]
+    · rw [he', rep_ofs_of_inR hn' hv]
+  · rw [ite_eq_right_iff.2 fun h ↦ absurd h hw, ite_eq_right_iff.2 fun he ↦ absurd ?_ hw]
+    rw [(Prod.mk.inj he).2, rep_ofs_of_inR hn' hv]
+    exact hv
+
+end RelativeAverage
+
+open LatticePaths AverageHolo RelativeAverage
+
+variable {m m' L : ℕ} [NeZero (L * m)] [NeZero (L * m')] {r : ℝ}
+
+/-! ### The average of `def:average` and the left side of `eq:unit-average` -/
+
+/-- **The average is one function of the configuration on the box** (Core `lem:average`(ii),
+`prop:relative-average`(viii)): for odd `L`, if two configurations of two tori agree on the
+positive bonds of the boxes `[-L/2, 3L/2]⁴` from the images `L y`, `L y'` of two sites of the block
+lattices (`RelativeAverage.InR`), their averages at the bonds of `y` and `y'` in the direction `μ`
+are equal (`RelativeAverage.avgG_eq_of_forall_inR`). -/
+theorem Config.blockAverage_eq_of_forall_inR (hL : Odd L) {U : Config N (L * m)}
+    {U' : Config N (L * m')} (μ : Fin 4) {y : Site m} {y' : Site m'}
+    (hU : ∀ v, InR (L / 2) v → ∀ ν,
+      U ν (ofs (WilsonLoop.scaleSite L y) v) = U' ν (ofs (WilsonLoop.scaleSite L y') v)) :
+    U.blockAverage r L μ y = U'.blockAverage r L μ y' := by
+  have e := avgG_eq_of_forall_inR (Average.InBall r) Average.logU μ hU
+  rw [Nat.two_mul_div_two_add_one_of_odd hL] at e
+  exact e
+
+namespace WilsonLoop
+
+/-- **The left side of `eq:unit-average` is one function of the data on the box** (Core
+`lem:average`(ii), `prop:relative-average`(viii)): for odd `L`, if the configurations and the
+forms agree on the boxes from the images `L y`, `L y'` of two sites of the block lattices
+(`RelativeAverage.Agree`), the left sides of `eq:unit-average` at the bonds of `y` and `y'` in the
+direction `μ` are equal (`Config.blockAverage_eq_of_forall_inR`). -/
+theorem unitAvgLog_eq_of_agree (hL : Odd L) {V : Config N (L * m)} {B : Form1 N (L * m)}
+    {V' : Config N (L * m')} {B' : Form1 N (L * m')} (μ : Fin 4) {y : Site m} {y' : Site m'}
+    (hA : Agree (L / 2) V B (scaleSite L y) V' B' (scaleSite L y')) :
+    unitAvgLog r L V B μ y = unitAvgLog r L V' B' μ y' := by
+  unfold unitAvgLog
+  rw [Config.blockAverage_eq_of_forall_inR hL μ (forall_inR_moveC hA),
+    Config.blockAverage_eq_of_forall_inR hL μ fun v hv ν ↦ (hA v hv ν).1]
+
+/-- **`q_c` is one function of the configuration on the box of `c`** (Core
+`lem:unit-average-bond`, `prop:relative-average`(viii)): for odd `L`, on two tori of at least two
+blocks per side, if two configurations agree on the positive bonds of the boxes `[-L/2, 3L/2]⁴`
+from the images `L y`, `L y'` of the first ends of two bonds `c`, `c'` in the same direction
+(`RelativeAverage.InR`), then `q_c = q_{c'}`.  The left sides of `eq:unit-average` at `c` and `c'`
+factor through each other by the transports of the forms between the boxes
+(`unitAvgLog_eq_of_agree`, `RelativeAverage.agree_boxTransport`), so their derivatives do
+(`fderiv_eq_comp_of_factors`), and the transport maps the form carried by the central bond of `c`
+to that carried by the central bond of `c'` (`RelativeAverage.boxTransport_single`). -/
+theorem unitQc_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m') {V : Config N (L * m)}
+    {V' : Config N (L * m')} {c : Fin 4 × Site m} {c' : Fin 4 × Site m'} (hc : c.1 = c'.1)
+    (hV : ∀ v, InR (L / 2) v → ∀ ν,
+      V ν (ofs (scaleSite L c.2) v) = V' ν (ofs (scaleSite L c'.2) v)) :
+    unitQc r L V c = unitQc r L V' c' := by
+  obtain ⟨μ, y⟩ := c
+  obtain ⟨μ', y'⟩ := c'
+  obtain rfl : μ = μ' := hc
+  have hn := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm
+  have hn' := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm'
+  have hF := fderiv_eq_comp_of_factors (𝕜 := ℂ) (f := fun B ↦ unitAvgLog r L V B μ y)
+    (f' := fun B ↦ unitAvgLog r L V' B μ y') (boxTransport (L / 2) (scaleSite L y) (scaleSite L y'))
+    (boxTransport (L / 2) (scaleSite L y') (scaleSite L y))
+    (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn' hV B))
+    (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn (fun v hv ν ↦ (hV v hv ν).symm) B))
+  have hb {k : ℕ} [NeZero (L * k)] (x : Site k) :
+      unitCentralBond L (μ, x) = (μ, ofs (scaleSite L x) (Pi.single μ ((L / 2 : ℕ) : ℤ))) := by
+    have e := unitCentralBond_snd_add_nsmul (L := L) (μ, x) 0
+    rw [zero_smul, add_zero, add_zero] at e
+    exact Prod.ext rfl e
+  have hv : InR (L / 2) (Pi.single μ ((L / 2 : ℕ) : ℤ)) := fun σ ↦ by
+    by_cases hσ : σ = μ
+    · subst hσ
+      simp only [Pi.single_eq_same]
+      omega
+    · simp only [Pi.single_eq_of_ne hσ]
+      omega
+  ext1 Z
+  rw [unitQc_apply, unitQc_apply, unitQ_apply, unitQ_apply, hF, ContinuousLinearMap.comp_apply,
+    hb, hb, boxTransport_single hn hn' hv]
+
+end WilsonLoop
+
+end CoreLean
