@@ -21,6 +21,7 @@ lattices of the tower), and their extensions to the `𝔤^c`-valued fields are o
   `RealForm.eq_extendHom_of_incl`: the extension is unique.
 * `RealForm.extendHom_self`: for `E' = E` it is `RealForm.extend`.
 * `RealForm.extendHom_comp`, `RealForm.extendHom_id`: it is functorial.
+* `RealForm.extendHom_injective`, `RealForm.extend_injective`: it preserves injectivity.
 -/
 
 namespace RealForm
@@ -66,6 +67,22 @@ theorem extendHom_self (f : E →ₗ[ℝ] E) : e.extendHom e f = e.extend f :=
 @[simp]
 theorem extendHom_id : e.extendHom e LinearMap.id = LinearMap.id :=
   (e.eq_extendHom_of_incl e fun _ ↦ rfl).symm
+
+/-- **The extension of an injective map is injective**: `f̃ (a + i b) = f a + i f b`
+(`extendHom_equiv`). -/
+theorem extendHom_injective {f : E →ₗ[ℝ] E'} (hf : Function.Injective f) :
+    Function.Injective (e.extendHom e' f) := by
+  intro v w h
+  obtain ⟨⟨a, b⟩, rfl⟩ := e.equiv.surjective v
+  obtain ⟨⟨c, d⟩, rfl⟩ := e.equiv.surjective w
+  rw [extendHom_equiv, extendHom_equiv] at h
+  obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 (e'.equiv.injective h)
+  rw [hf h₁, hf h₂]
+
+/-- **The extension of an injective endomorphism is injective** (`extendHom_injective`). -/
+theorem extend_injective {f : E →ₗ[ℝ] E} (hf : Function.Injective f) :
+    Function.Injective (e.extend f) := by
+  simpa using e.extendHom_injective e hf
 
 /-- **The extension is functorial**: `(g ∘ f)~ = g̃ ∘ f̃`. -/
 theorem extendHom_comp (g : E' →ₗ[ℝ] E'') (f : E →ₗ[ℝ] E') :

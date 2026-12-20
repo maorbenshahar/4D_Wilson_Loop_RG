@@ -368,7 +368,7 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
     s, fun p ↦ (c : ℂ) • ((cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) ∘ₗ
         LinearMap.funLeft ℂ 𝔤ᶜ fun d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) ↦ (d.1, ())),
-    hs, ?_, hsu, hsper, fun ℓ hℓ p ↦ ?_, hsc.continuousOn, ?_, ?_⟩
+    hs, ?_, fun p _ ↦ hsu p, hsper, fun ℓ hℓ p ↦ ?_, hsc.continuousOn, ?_, ?_⟩
   · exact ((P.hasFibreSymbol_complexTopFieldCast n).comp
       (hq.adjoint _ _ (.of_forall hQi) (.of_forall hQai))
       (.of_forall (P.isIntertwiningMap_translation_complexTopFieldCast n))).smul (c : ℂ)
@@ -407,8 +407,8 @@ then `s(0)⁻¹(ψ₂(p) - f₂(p)[φ₁'(p), φ₁(p)])`, where
 
 * `s(0)` is the symbol of the Gram operator (`exists_hasFibreSymbol_chainLandauGramOne`) at the
   momentum `0` (`HasFibreSymbol.eventually_blochFibre_zero`), invertible because the Landau
-  system at `U = 1` has no kernel (`Δ_𝖺(1)` is positive definite) — this is still to be proved at
-  `p ≡ 0`;
+  system at `U = 1` has no kernel (`isUnit_chainLandauGramSymbol_zero`,
+  `eq_zero_of_chainLandauOne`);
 * `f₂(p)` is the bilinear symbol of `D²F(0)` at the Bloch waves of `-q` and `q`, a
   trigonometric polynomial composed with the symbols of the linear operators of the system (as
   `stencilBlochSymbol₂`), and `ψ₂(p)` that of `Ψ`;
@@ -427,6 +427,7 @@ theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier]
   -- the planned proof: the symbol of second order of the solution of an equation
   have _ := @isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.eventually_blochFibre_zero.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @isUnit_chainLandauGramSymbol_zero
   sorry
 
 /-- **The values on a cell of the Taylor coefficients of `Φ` have symbols** (Supplement

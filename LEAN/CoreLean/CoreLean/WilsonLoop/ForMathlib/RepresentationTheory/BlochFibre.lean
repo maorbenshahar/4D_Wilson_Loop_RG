@@ -57,6 +57,8 @@ projections, and Schur complements are taken fibrewise".
   `T (blochWave χ v) = blochWave χ (T̂(χ) v)`; for an operator shifting the quasi-momenta by `ψ`
   (`Representation.IsTwistedIntertwiningMap`), `T (blochWave χ v) = blochWave (ψ + χ) (T̂(χ) v)`
   (`Representation.IsTwistedIntertwiningMap.apply_blochWave`).
+* `Representation.IsIntertwiningMap.injective_blochFibre`: the fibres of an injective operator are
+  injective.
 * `Representation.IsIntertwiningMap.blochFibre_comp`, `Representation.blochFibre_id`: the fibre
   of a composite is the composite of the fibres; `(T' T)^(χ) = T'^(ψ + χ) T̂(χ)` for a twisted
   first factor (`Representation.IsTwistedIntertwiningMap.blochFibre_comp`).  The fibre is linear
@@ -310,6 +312,17 @@ theorem IsIntertwiningMap.apply_blochWave {T : (X → V) →ₗ[k] (Y → W)}
     (hT : (translation k V H X).IsIntertwiningMap (translation k W H Y) T) (v : D → V) :
     T (blochWave c χ v) = blochWave c' χ (blochFibre c c' χ T v) := by
   simpa using hT.isTwistedIntertwiningMap.apply_blochWave (c := c) (c' := c') (χ := χ) v
+
+/-- **The fibres of an injective operator which commutes with the translations are injective**:
+`T` maps the Bloch wave of `v` to that of its fibre at `v` (`IsIntertwiningMap.apply_blochWave`),
+and the Bloch waves are determined by their values on the cell (`blochRestrict_blochWave`). -/
+theorem IsIntertwiningMap.injective_blochFibre {T : (X → V) →ₗ[k] (Y → W)}
+    (hT : (translation k V H X).IsIntertwiningMap (translation k W H Y) T)
+    (hinj : Function.Injective T) : Function.Injective (blochFibre c c' χ T) := by
+  intro v w h
+  have e := congrArg (blochWave c' χ) h
+  rw [← hT.apply_blochWave, ← hT.apply_blochWave] at e
+  simpa only [blochRestrict_blochWave] using congrArg (blochRestrict k c) (hinj e)
 
 /-- **The fibre of a composite is the composite of the fibres**, the first factor shifting the
 quasi-momenta by `ψ`: `(T' T)^(χ) = T'^(ψ + χ) T̂(χ)`. -/

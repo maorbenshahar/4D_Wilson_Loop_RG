@@ -1,6 +1,5 @@
-import CoreLean.WilsonLoop.Core.LandauGaugeOne
+import CoreLean.WilsonLoop.Core.LandauSystemOneKernel
 import CoreLean.WilsonLoop.Core.MomentumDist
-import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
 
 /-!
 # The symbols of the Landau system at `U = 1` have no common kernel off the periods
@@ -8,9 +7,11 @@ import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
 The linearised Landau system at `U = 1` on the tori of the chain consists of the constraint
 `E₁ = Q_{n+1}(1)`, the criticality `E₂ = Π 𝐇(1)` and the Landau gauge `E₃ = Π' Δ Dᵀ`
 (`Core/LandauSystemOne.lean`).  Its normal equations have the Gram operator
-`A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`, with the symbol `q^*q + e₂^*e₂ + e₃^*e₃`, invertible at the momenta
-`p ≢ 0` (`exists_hasFibreSymbol_chainLandauGramOne`): the three symbols have no common kernel there
-(`inf_ker_chainLandauSymbols_eq_bot`, Supplement `S-lem:top-taylor` (i)).
+`A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`, with the symbol `q^*q + e₂^*e₂ + e₃^*e₃`, invertible at every
+momentum (`exists_hasFibreSymbol_chainLandauGramOne`): at `p ≢ 0` the three symbols have no common
+kernel (`inf_ker_chainLandauSymbols_eq_bot`, Supplement `S-lem:top-taylor` (i)), and at `p ≡ 0`
+the system itself has none (`isUnit_chainLandauGramSymbol_zero`,
+`Core/LandauSystemOneKernel.lean`).
 
 This is the argument of `DomainSeq.eq_zero_of_inLandauGauge_oneC` on one fibre.  The symbols being
 fixed by the operators (`HasFibreSymbol.unique`), `e₂ = (1 - q^*(qq^*)⁻¹q) h` and
@@ -36,7 +37,7 @@ fixed by the operators (`HasFibreSymbol.unique`), `e₂ = (1 - q^*(qq^*)⁻¹q) 
 * `ZeroCouplingSetting.inf_ker_chainLandauSymbols_eq_bot`: the symbols of the three equations have
   no common kernel at `p ≢ 0`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne`: the symbol of `A`, invertible at
-  `p ≢ 0`.
+  every `p`.
 
 ## References
 
@@ -219,10 +220,11 @@ theorem inf_ker_chainLandauSymbols_eq_bot (n : ℕ)
 /-- **The symbol of the Gram operator of the Landau system** (Supplement `S-sec:symbols`,
 "Symbols"): for a symbol `q` of `Q_{n+1}(1)` along the chain, continuous and periodic, the complex
 extension of `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃` (`chainLandauGramOne`) has a symbol `s`, continuous and
-periodic, invertible at every `p ≢ 0`: `s(p) = q(p)^*q(p) + e₂(p)^*e₂(p) + e₃(p)^*e₃(p)`
+periodic, invertible at every `p`: `s(p) = q(p)^*q(p) + e₂(p)^*e₂(p) + e₃(p)^*e₃(p)`
 (`HasFibreSymbol.adjoint_comp`), whose kernel is the common kernel of `q(p)`, `e₂(p)`, `e₃(p)`
 (`RealForm.ker_adjoint_comp_self_add_add`), trivial off `p ≡ 0`
-(`inf_ker_chainLandauSymbols_eq_bot`). -/
+(`inf_ker_chainLandauSymbols_eq_bot`); at `p ≡ 0` the symbol is `s(0)` (periodicity), invertible as
+the Landau system at `U = 1` has no kernel (`isUnit_chainLandauGramSymbol_zero`). -/
 theorem exists_hasFibreSymbol_chainLandauGramOne (n : ℕ)
     {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
@@ -237,7 +239,7 @@ theorem exists_hasFibreSymbol_chainLandauGramOne (n : ℕ)
         (fun m ↦ P.complexChainLandauGramOne n m)
         s ∧
       Continuous s ∧ (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, s (p + ℓ) = s p) ∧
-      ∀ p, 0 < momentumDist p → IsUnit (s p) := by
+      ∀ p, IsUnit (s p) := by
   obtain ⟨e₂, he₂, he₂c, he₂per⟩ := P.exists_hasFibreSymbol_chainCriticalityOne n
   obtain ⟨e₃, he₃, he₃c, he₃per⟩ := P.exists_hasFibreSymbol_chainLandauGaugeOne n
   have h := ((HasFibreSymbol.adjoint_comp _ _ _ hq hq
@@ -253,20 +255,29 @@ theorem exists_hasFibreSymbol_chainLandauGramOne (n : ℕ)
       {t : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)} (ht : Continuous t) :
       Continuous fun p ↦ (cellForm D).adjoint (cellForm D') (t p) ∘ₗ t p :=
     ((RealForm.continuous_adjoint _ _).comp ht).linearMap_comp ht
-  refine ⟨fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+  set s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) :=
+    fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) ∘ₗ q p +
     (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) (e₂ p) ∘ₗ e₂ p +
     (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-      (cellForm (Fin 4 → Fin (L ^ (n + 1)))) (e₃ p) ∘ₗ e₃ p, ?_, ?_, fun ℓ hℓ p ↦ ?_, fun p hp ↦ ?_⟩
-  · convert h using 2 with m
+      (cellForm (Fin 4 → Fin (L ^ (n + 1)))) (e₃ p) ∘ₗ e₃ p
+  have h' : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _)) (fun m ↦ P.complexChainLandauGramOne n m)
+      s := by
+    convert h using 2 with m
     rw [complexChainLandauGramOne, chainLandauGramOne, RealForm.extend_add, RealForm.extend_add,
-      RealForm.extendHom_self,
-      RealForm.extendHom_self, RealForm.extendHom_self]
+      RealForm.extendHom_self, RealForm.extendHom_self, RealForm.extendHom_self]
+  have hper (ℓ) (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi) (p) : s (p + ℓ) = s p := by
+    simp only [s, hqper ℓ hℓ, he₂per ℓ hℓ, he₃per ℓ hℓ]
+  refine ⟨s, h', ?_, hper, fun p ↦ ?_⟩
   · exact ((hadj hqc).add (hadj he₂c)).add (hadj he₃c)
-  · simp only [hqper ℓ hℓ, he₂per ℓ hℓ, he₃per ℓ hℓ]
+  -- at `p ≢ 0` the symbols have no common kernel, at `p ≡ 0` the system has none
+  by_cases hp : 0 < momentumDist p
   · rw [LinearMap.isUnit_iff_ker_eq_bot, RealForm.ker_adjoint_comp_self_add_add]
     exact P.inf_ker_chainLandauSymbols_eq_bot n hq he₂ he₃ hqc he₂c he₃c hqper he₂per he₃per hp
+  · rw [← zero_add p, hper p (not_not.1 (mt momentumDist_pos_iff.2 hp)) 0]
+    exact P.isUnit_chainLandauGramSymbol_zero n h'
 
 end ZeroCouplingSetting
 

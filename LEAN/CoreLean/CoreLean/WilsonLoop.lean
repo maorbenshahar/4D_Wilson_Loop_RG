@@ -367,6 +367,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
 import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
 import CoreLean.WilsonLoop.Core.LandauSystemOne
+import CoreLean.WilsonLoop.Core.LandauSystemOneKernel
 import CoreLean.WilsonLoop.Core.LandauTrivialField
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldAd
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
