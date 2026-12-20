@@ -8,38 +8,44 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 # Symbols continuous on the whole torus, and the symbols of coercive operators
 
 Supplement `S-sec:symbols` ("Symbols") and `S-lem:coercive-step`: "the forms `C^{(j)}(1)^{-1}` are
-invertible on the whole torus", and their inverses have bounded symbols.  A fibre symbol
-(`HasFibreSymbol`) which is continuous and periodic is a symbol of the fibres on the labels of the
-tori with no singular point (`HasFibreSymbol.isTorusSymbolAlong_of_continuous`, the singular set
-`∅`).
+invertible on the whole torus by Lemma `S-lem:coercive-step`" (the proof of
+`S-prop:one-loop-window`), and their inverses have bounded symbols.  A periodic fibre symbol
+(`HasFibreSymbol`, `MomentumPeriodic`) is a symbol of the fibres on the labels of the tori, with
+the singular set `S` of the labels, when it is continuous off `p ≡ 0` if `0 ∈ S`
+(`HasFibreSymbol.isTorusSymbolAlong_of_continuousOn`); a continuous one has no singular point
+(`HasFibreSymbol.isTorusSymbolAlong_of_continuous`, the singular set `∅`).
 
 If the operators `T_m` of the real `ℓ²` fields of the tori are coercive uniformly in `m`,
 `r ‖f‖² ≤ ⟪f, T_m f⟫`, and their complex extensions commute with the translations, then the fibres
 of the extensions are coercive with the same constant
 (`Representation.mul_re_sesqExtend_le_re_sesqExtend_blochFibre_extend`); coercivity is a closed
 condition, so it passes to a continuous periodic symbol `s` of the extensions at every momentum
-(`HasFibreSymbol.apply_mem_of_isClosed`): `HasFibreSymbol.mul_re_sesqExtend_le_extend`.  So `s(p)`
-is invertible at every momentum (`HasFibreSymbol.isUnit_of_coercive`), the extensions of the
-inverses `T_m⁻¹` have the symbol `s(p)⁻¹` (`HasFibreSymbol.ringInverse_extend_of_coercive`), and
-this symbol is continuous on the whole torus (`HasFibreSymbol.continuous_ringInverse_of_coercive`),
-the inverse being continuous at the invertible endomorphisms
-(`Module.End.continuousAt_ringInverse`).  These are the inverses of the operators of the old
-sequence at `U = 1` (Supplement `S-sec:symbols`, "inverses ... are taken fibrewise"), which are
-coercive on the whole torus, constant fields included.
+(`HasFibreSymbol.apply_mem_of_isClosed`):
+`HasFibreSymbol.mul_re_sesqExtend_le_re_sesqExtend_apply`.  So `s(p)` is invertible at every
+momentum (`HasFibreSymbol.isUnit_of_coercive`), the extensions of the inverses `T_m⁻¹` have the
+symbol `s(p)⁻¹` (`HasFibreSymbol.ringInverse_extend_of_coercive`), and this symbol is continuous on
+the whole torus (`HasFibreSymbol.continuous_ringInverse_of_coercive`), the inverse being
+continuous at the invertible endomorphisms (`Module.End.continuousAt_ringInverse`).  These are
+the inverses of the operators of the old sequence at `U = 1` (Supplement `S-sec:symbols`,
+"inverses ... are taken fibrewise"), which are coercive on the whole torus, constant fields
+included.
 
 ## Main statements
 
+* `HasFibreSymbol.isTorusSymbolAlong_of_continuousOn`: a periodic fibre symbol is a symbol on the
+  labels, for any singular set.
 * `HasFibreSymbol.isTorusSymbolAlong_of_continuous`: a continuous periodic fibre symbol is a
   symbol on the labels, with no singular point.
-* `HasFibreSymbol.mul_re_sesqExtend_le_extend`: the symbol of uniformly coercive operators is
-  coercive at every momentum.
+* `HasFibreSymbol.mul_re_sesqExtend_le_re_sesqExtend_apply`: the symbol of uniformly coercive
+  operators is coercive at every momentum.
 * `HasFibreSymbol.isUnit_of_coercive`, `HasFibreSymbol.ringInverse_extend_of_coercive`,
   `HasFibreSymbol.continuous_ringInverse_of_coercive`: it is invertible, and its inverse is a
   continuous symbol of the inverses.
 
 ## References
 
-* Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:coercive-step`.
+* Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:coercive-step`,
+  the proof of `S-prop:one-loop-window`.
 -/
 
 open Filter Representation AddAction
@@ -62,27 +68,42 @@ variable {α : Type*} {l : Filter α} {d : ℕ} {K : α → ℕ} [∀ a, NeZero 
   {c : ∀ a, FundamentalChart (Fin d → ZMod (K a)) D (X a)}
   {c' : ∀ a, FundamentalChart (Fin d → ZMod (K a)) D' (Y a)}
 
-/-- **A continuous periodic fibre symbol is a symbol on the labels with no singular point**: if
-the fibres of `T_a` at the plane waves are `s` at the momenta of the labels (`HasFibreSymbol`),
-with `s` periodic and continuous, then `s(p')` is the symbol of their fibres at the plane waves of
-`q'`, regular everywhere (the singular set `∅`).  `HasFibreSymbol.isTorusSymbolAlong` is the
-variant for a symbol continuous off `p' ≡ 0`. -/
-theorem HasFibreSymbol.isTorusSymbolAlong_of_continuous
+/-- **A periodic fibre symbol is a symbol on the labels**: if the fibres of `T_a` at the plane
+waves are `s` at the momenta of the labels (`HasFibreSymbol`), with `s` periodic, then `s(p')` is
+the symbol of their fibres at the plane waves of `q'`, with any set `S` of singular labels for
+which `s` is continuous off `p' ≡ 0` when `0 ∈ S`, and everywhere when `0 ∉ S`: the regular set
+of `S` lies in `{p' ≢ 0}` when `0 ∈ S` (the term `k = 0`). -/
+theorem HasFibreSymbol.isTorusSymbolAlong_of_continuousOn
     [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))] {T : ∀ a, (X a → V) →ₗ[ℂ] (Y a → W)}
     {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
-    (hs : Continuous s) (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p) :
-    IsTorusSymbolAlong l K ∅ (fun a q' _ ↦ blochFibre (c a) (c' a) (planeWave q') (T a))
+    (hsp : MomentumPeriodic s) (S : Finset ℤ)
+    (hs : ContinuousOn s {p | 0 ∈ S → 0 < momentumDist p}) :
+    IsTorusSymbolAlong l K S (fun a q' _ ↦ blochFibre (c a) (c' a) (planeWave q') (T a))
       fun p' _ ↦ s p' where
-  periodic_left ℓ hℓ p' _ := hsp ℓ hℓ p'
+  periodic_left ℓ hℓ p' _ := hsp.apply_add hℓ p'
   periodic_right _ _ _ _ := rfl
-  continuousOn := (hs.comp continuous_fst).continuousOn
+  continuousOn := hs.comp continuous_fst.continuousOn fun x hx h0 ↦ by
+    simpa using hx.2 0 h0
   eventually_apply_torusMomentum := by
     filter_upwards [h] with a ha q _ q' _
     exact (ha q').symm
 
+/-- **A continuous periodic fibre symbol is a symbol on the labels with no singular point**
+(`HasFibreSymbol.isTorusSymbolAlong_of_continuousOn` at `S = ∅`). -/
+theorem HasFibreSymbol.isTorusSymbolAlong_of_continuous
+    [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))] {T : ∀ a, (X a → V) →ₗ[ℂ] (Y a → W)}
+    {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
+    (hs : Continuous s) (hsp : MomentumPeriodic s) :
+    IsTorusSymbolAlong l K ∅ (fun a q' _ ↦ blochFibre (c a) (c' a) (planeWave q') (T a))
+      fun p' _ ↦ s p' :=
+  h.isTorusSymbolAlong_of_continuousOn hsp ∅ hs.continuousOn
+
 end Continuous
 
 /-! ### The symbols of coercive operators -/
+
+/- The cell `D` is finite: `[Finite D]`, except in the statements whose type involves the inner
+product of `PiLp 2 (D → E)`, which take `[Fintype D]` (Mathlib's convention). -/
 
 section Coercive
 
@@ -97,16 +118,18 @@ variable {α : Type*} {l : Filter α} {d : ℕ} {K : α → ℕ} [∀ a, NeZero 
 
 omit [Finite D] in
 /-- **The symbol of uniformly coercive operators is coercive at every momentum** (Supplement
-`S-lem:coercive-step`: "the forms `C^{(j)}(1)^{-1}` are invertible on the whole torus"): if the
+`S-lem:coercive-step`; the proof of `S-prop:one-loop-window`: "the forms `C^{(j)}(1)^{-1}` are
+invertible on the whole torus by Lemma `S-lem:coercive-step`"): if the
 real operators `T_a` of `PiLp 2 (X_a → E)` are eventually coercive with the constant `r`,
 `r ‖f‖² ≤ ⟪f, T_a f⟫`, their complex extensions commute with the translations, and these have the
 continuous periodic symbol `s`, then `r b(v, v) ≤ Re b(s(p) v, v)` at every momentum `p` for the
 extended inner product `b` of `PiLp 2 (D → E)`.  The fibres are coercive
 (`Representation.mul_re_sesqExtend_le_re_sesqExtend_blochFibre_extend`), a closed condition which
 passes to the symbol (`HasFibreSymbol.apply_mem_of_isClosed`). -/
-theorem HasFibreSymbol.mul_re_sesqExtend_le_extend [Fintype D] [l.NeBot] (hK : Tendsto K l atTop)
+theorem HasFibreSymbol.mul_re_sesqExtend_le_re_sesqExtend_apply [Fintype D] [l.NeBot]
+    (hK : Tendsto K l atTop)
     (h : HasFibreSymbol l c c (fun a ↦ (RealForm.piLp (fun _ : X a ↦ e) 2).extend (T a)) s)
-    (hs : Continuous s) (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p)
+    (hs : Continuous s) (hsp : MomentumPeriodic s)
     (hT : ∀ᶠ a in l, (translation ℂ V (Fin d → ZMod (K a)) (X a)).IsIntertwiningMap
       (translation ℂ V (Fin d → ZMod (K a)) (X a))
       ((RealForm.piLp (fun _ : X a ↦ e) 2).extend (T a)))
@@ -126,11 +149,12 @@ theorem HasFibreSymbol.mul_re_sesqExtend_le_extend [Fintype D] [l.NeBot] (hK : T
   exact mul_re_sesqExtend_le_re_sesqExtend_blochFibre_extend (c a) e hTa hra _
 
 /-- **The symbol of uniformly coercive operators is invertible at every momentum**
-(`HasFibreSymbol.mul_re_sesqExtend_le_extend`, `RealForm.isUnit_of_mul_re_sesqExtend_le`). -/
+(`HasFibreSymbol.mul_re_sesqExtend_le_re_sesqExtend_apply`,
+`RealForm.isUnit_of_mul_re_sesqExtend_le`). -/
 theorem HasFibreSymbol.isUnit_of_coercive [FiniteDimensional ℝ E] [l.NeBot]
     (hK : Tendsto K l atTop)
     (h : HasFibreSymbol l c c (fun a ↦ (RealForm.piLp (fun _ : X a ↦ e) 2).extend (T a)) s)
-    (hs : Continuous s) (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p)
+    (hs : Continuous s) (hsp : MomentumPeriodic s)
     (hT : ∀ᶠ a in l, (translation ℂ V (Fin d → ZMod (K a)) (X a)).IsIntertwiningMap
       (translation ℂ V (Fin d → ZMod (K a)) (X a))
       ((RealForm.piLp (fun _ : X a ↦ e) 2).extend (T a)))
@@ -138,14 +162,14 @@ theorem HasFibreSymbol.isUnit_of_coercive [FiniteDimensional ℝ E] [l.NeBot]
     (p : EuclideanSpace ℝ (Fin d)) : IsUnit (s p) :=
   have := Fintype.ofFinite D
   (RealForm.piLp (fun _ : D ↦ e) 2).isUnit_of_mul_re_sesqExtend_le hr0
-    (h.mul_re_sesqExtend_le_extend e hK hs hsp hT hr p)
+    (h.mul_re_sesqExtend_le_re_sesqExtend_apply e hK hs hsp hT hr p)
 
 omit [Finite D] [TopologicalSpace (Module.End ℂ (D → V))]
   [IsModuleTopology ℂ (Module.End ℂ (D → V))] in
 /-- **The inverses of uniformly coercive operators have the inverse symbol** (Supplement
 `S-sec:symbols`, "inverses ... are taken fibrewise"): under the hypotheses of
-`HasFibreSymbol.mul_re_sesqExtend_le_extend` with `r > 0`, the complex extensions of the inverses
-`T_a⁻¹` have the symbol `s(p)⁻¹`.  The extensions are coercive, hence invertible
+`HasFibreSymbol.mul_re_sesqExtend_le_re_sesqExtend_apply` with `r > 0`, the complex extensions of
+the inverses `T_a⁻¹` have the symbol `s(p)⁻¹`.  The extensions are coercive, hence invertible
 (`RealForm.isUnit_of_mul_re_sesqExtend_le`), the extension of the inverse is the inverse of the
 extension (`RealForm.extend_ringInverse`), and the fibres of the inverse are the inverses of the
 fibres (`HasFibreSymbol.ringInverse`). -/
@@ -170,7 +194,7 @@ continuous at the invertible endomorphisms (`ContinuousOn.moduleEnd_ringInverse`
 theorem HasFibreSymbol.continuous_ringInverse_of_coercive [FiniteDimensional ℝ E]
     [FiniteDimensional ℂ V] [l.NeBot] (hK : Tendsto K l atTop)
     (h : HasFibreSymbol l c c (fun a ↦ (RealForm.piLp (fun _ : X a ↦ e) 2).extend (T a)) s)
-    (hs : Continuous s) (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p)
+    (hs : Continuous s) (hsp : MomentumPeriodic s)
     (hT : ∀ᶠ a in l, (translation ℂ V (Fin d → ZMod (K a)) (X a)).IsIntertwiningMap
       (translation ℂ V (Fin d → ZMod (K a)) (X a))
       ((RealForm.piLp (fun _ : X a ↦ e) 2).extend (T a)))

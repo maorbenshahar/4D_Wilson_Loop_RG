@@ -37,7 +37,7 @@ momentum, `p' ≡ 0` included:
   torus (`eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero`), so the symbol is
   coercive at every momentum, uniformly, hence invertible with a bounded inverse
   (`exists_isTorusSymbolAlong_levelGammaOperator_zero`,
-  `HasFibreSymbol.mul_re_sesqExtend_le_extend`).
+  `HasFibreSymbol.mul_re_sesqExtend_le_re_sesqExtend_apply`).
 
 So the one-loop integrand of the normalisation (`levelNormalisationFibreIntegrand`) has a symbol
 along the chain, by the trace formula
@@ -74,7 +74,7 @@ along the chain, by the trace formula
 -/
 
 open Filter Representation
-open scoped Topology
+open scoped Real Topology
 
 noncomputable section
 
@@ -146,7 +146,7 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
           Module.End ℂ ({d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
             ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} → 𝔤ᶜ),
         Continuous g₀ ∧
-        (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π, ∀ p, g₀ (p + ℓ) = g₀ p) ∧
+        MomentumPeriodic g₀ ∧
         HasFibreSymbol atTop (fun m ↦ P.levelStarChart n m j j.is_le)
           (fun m ↦ P.levelStarChart n m j j.is_le)
           (fun m ↦ (cellForm (P.levelSets n m j j.is_le).starBonds).extend
@@ -157,14 +157,14 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
   sorry
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus
-uniformly** (Supplement `S-sec:symbols`, "Symbols"; `S-lem:coercive-step`: "the forms
-`C^{(j)}(1)^{-1}` are invertible on the whole torus"): there is `γ₀ > 0` such that in the regime,
-for every step `n + 1` and level `j ≤ n`, the fibres on the cells of `T^{(n+1)}`
-(`levelStarChart`) of the complex extension of `Γ` at `B = 0` have a symbol `g₀(p')` along the
-chain with no singular point, and `g₀(p')` is coercive with the constant `γ₀` at every momentum:
-`γ₀ b(w, w) ≤ Re b(g₀(p') w, w)` for the extended inner product `b` of `PiLp 2 (D → 𝔤)`.  So
-`g₀(p')` is invertible, with `‖g₀(p')⁻¹‖ ≤ γ₀⁻¹` (`RealForm.isUnit_of_mul_re_sesqExtend_le`,
-`RealForm.sq_mul_re_sesqExtend_ringInverse_le`).
+uniformly** (Supplement `S-sec:symbols`, "Symbols"; the proof of `S-prop:one-loop-window`: "the
+forms `C^{(j)}(1)^{-1}` are invertible on the whole torus by Lemma `S-lem:coercive-step`"): there
+is `γ₀ > 0` such that in the regime, for every step `n + 1` and level `j ≤ n`, the fibres on the
+cells of `T^{(n+1)}` (`levelStarChart`) of the complex extension of `Γ` at `B = 0` have a symbol
+`g₀(p')` along the chain with no singular point, and `g₀(p')` is coercive with the constant `γ₀`
+at every momentum: `γ₀ b(w, w) ≤ Re b(g₀(p') w, w)` for the extended inner product `b` of
+`PiLp 2 (D → 𝔤)`.  So `g₀(p')` is invertible, with `‖g₀(p')⁻¹‖ ≤ γ₀⁻¹`
+(`RealForm.isUnit_of_mul_re_sesqExtend_le`, `RealForm.sq_mul_re_sesqExtend_ringInverse_le`).
 
 The symbol is continuous and periodic
 (`eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero`), so it is a symbol on the
@@ -172,7 +172,7 @@ labels with no singular point (`HasFibreSymbol.isTorusSymbolAlong_of_continuous`
 coercive uniformly in the torus, `γ₀ ‖v‖² ≤ ⟪v, Γ(1) v⟫`
 (`exists_mul_sq_le_inner_levelGammaOperator_zero`), and commutes with the translations
 (`eventually_isCovariantNear_levelGammaOperator`), so its symbol is coercive with the same constant
-(`HasFibreSymbol.mul_re_sesqExtend_le_extend`). -/
+(`HasFibreSymbol.mul_re_sesqExtend_le_re_sesqExtend_apply`). -/
 theorem exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedSpace G.carrier] :
     ∃ γ₀ > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       ∃ g₀ : EuclideanSpace ℝ (Fin 4) →
@@ -209,7 +209,8 @@ theorem exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedSpace G.carr
       G.lieInput_of_compactSpace).isIntertwiningMap_extend
         (hcov n m hm j).isIntertwiningMap_apply_zero
   refine ⟨g₀, hg₀.isTorusSymbolAlong_of_continuous hc hper, fun p ↦
-    hg₀.mul_re_sesqExtend_le_extend _ (P.tendsto_chainScales_cellNum n (n + 1)) hc hper hS ?_ p⟩
+    hg₀.mul_re_sesqExtend_le_re_sesqExtend_apply _ (P.tendsto_chainScales_cellNum n (n + 1)) hc
+      hper hS ?_ p⟩
   filter_upwards [hstep] with m hm
   exact hcoer n m hm j
 

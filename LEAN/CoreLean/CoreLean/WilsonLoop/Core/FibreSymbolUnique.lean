@@ -19,11 +19,19 @@ tori, agree everywhere
 lattices `(2π/K_m) ℤ^d` agree, `eq_of_eventually_eqOn_torusMomenta`), and a family of operators
 has at most one continuous periodic symbol (`HasFibreSymbol.unique`).
 
+The periodicity modulo `2πℤ^d` of a function of the momentum is `MomentumPeriodic`: every
+vector of the lattice `2πℤ^d` (`EuclideanSpace.cubicLattice`) is a period
+(`Function.Periodic`).
+
 A family `R_m` of right inverses of `T_m`, `T_m R_m = 1`, with symbols `r` and `s`, has
 `s(p) r(p) = 1` at every momentum, the fibres of the composite being the composites of the fibres
 when `R_m` commutes with the translations (`HasFibreSymbol.comp_eq_id`); then `s(p)` is onto at
 every momentum (`HasFibreSymbol.surjective_of_comp_eq_id`).  Without the periodicity the
 symbols are fixed only on the zone, and a continuous symbol may vanish far outside it.
+
+## Main definitions
+
+* `MomentumPeriodic s`: the function `s` of the momentum is periodic modulo `2πℤ^d`.
 
 ## Main statements
 
@@ -64,6 +72,52 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open EuclideanSpace
+
+/-! ### Periodic functions of the momentum -/
+
+section Periodic
+
+variable {ι β γ δ : Type*}
+
+/-- **A function of the momentum periodic modulo `2πℤ^ι`**: every vector of the lattice
+`2πℤ^ι` (`EuclideanSpace.cubicLattice ι π`) is a period of `s`.  The symbols of the operators of
+the tori are such functions of the quasi-momentum (Supplement `S-sec:symbols`, "Symbols"). -/
+def MomentumPeriodic (s : EuclideanSpace ℝ ι → β) : Prop :=
+  ∀ ℓ ∈ cubicLattice ι π, Function.Periodic s ℓ
+
+namespace MomentumPeriodic
+
+variable {s : EuclideanSpace ℝ ι → β} {t : EuclideanSpace ℝ ι → γ}
+
+theorem apply_add (h : MomentumPeriodic s) {ℓ : EuclideanSpace ℝ ι} (hℓ : ℓ ∈ cubicLattice ι π)
+    (p : EuclideanSpace ℝ ι) : s (p + ℓ) = s p :=
+  h ℓ hℓ p
+
+theorem apply_sub (h : MomentumPeriodic s) {ℓ : EuclideanSpace ℝ ι} (hℓ : ℓ ∈ cubicLattice ι π)
+    (p : EuclideanSpace ℝ ι) : s (p - ℓ) = s p :=
+  (h ℓ hℓ).sub_eq p
+
+/-- A constant function is periodic. -/
+theorem const (b : β) : MomentumPeriodic fun _ : EuclideanSpace ℝ ι ↦ b :=
+  fun _ _ _ ↦ rfl
+
+/-- A function of a periodic function is periodic. -/
+theorem comp (h : MomentumPeriodic s) (f : β → γ) : MomentumPeriodic fun p ↦ f (s p) :=
+  fun ℓ hℓ ↦ (h ℓ hℓ).comp f
+
+/-- A function of two periodic functions is periodic. -/
+theorem map₂ (hs : MomentumPeriodic s) (ht : MomentumPeriodic t) (f : β → γ → δ) :
+    MomentumPeriodic fun p ↦ f (s p) (t p) :=
+  fun ℓ hℓ p ↦ by simp only [hs.apply_add hℓ, ht.apply_add hℓ]
+
+/-- The pair of two periodic functions is periodic. -/
+theorem prodMk (hs : MomentumPeriodic s) (ht : MomentumPeriodic t) :
+    MomentumPeriodic fun p ↦ (s p, t p) :=
+  hs.map₂ ht Prod.mk
+
+end MomentumPeriodic
+
+end Periodic
 
 /-- **Every point is near the momentum lattice of a torus**: for a torus of side `N ≠ 0`, every
 `x` is within `(π/N) √#ι` of a point of the lattice `(2π/N) ℤ^ι` of its momenta
@@ -129,7 +183,7 @@ by periodicity it does on the lattices `(2π/K_a) ℤ^ι`
 theorem mem_of_eventually_forall_torusMomentum {ι α T : Type*} [Finite ι] {l : Filter α}
     [l.NeBot] {K : α → ℕ} [∀ a, NeZero (K a)] (hK : Tendsto K l atTop) [TopologicalSpace T]
     {f : EuclideanSpace ℝ ι → T} (hf : Continuous f)
-    (hfp : ∀ ℓ ∈ cubicLattice ι π, ∀ p, f (p + ℓ) = f p) {C : Set T} (hC : IsClosed C)
+    (hfp : MomentumPeriodic f) {C : Set T} (hC : IsClosed C)
     (h : ∀ᶠ a in l, ∀ q : ι → ZMod (K a), f (torusMomentum q) ∈ C) (x : EuclideanSpace ℝ ι) :
     f x ∈ C := by
   refine mem_of_eventually_mem_torusMomenta hK hf hC ?_ x
@@ -146,12 +200,11 @@ of the tori, then `f = g`: the pair `(f, g)` takes values in the diagonal, a clo
 theorem eq_of_eventually_forall_torusMomentum {ι α T : Type*} [Finite ι] {l : Filter α}
     [l.NeBot] {K : α → ℕ} [∀ a, NeZero (K a)] (hK : Tendsto K l atTop) [TopologicalSpace T]
     [T2Space T] {f g : EuclideanSpace ℝ ι → T} (hf : Continuous f) (hg : Continuous g)
-    (hfp : ∀ ℓ ∈ cubicLattice ι π, ∀ p, f (p + ℓ) = f p)
-    (hgp : ∀ ℓ ∈ cubicLattice ι π, ∀ p, g (p + ℓ) = g p)
+    (hfp : MomentumPeriodic f) (hgp : MomentumPeriodic g)
     (h : ∀ᶠ a in l, ∀ q : ι → ZMod (K a), f (torusMomentum q) = g (torusMomentum q)) :
     f = g :=
   funext <| mem_of_eventually_forall_torusMomentum hK (hf.prodMk hg)
-    (fun ℓ hℓ p ↦ by rw [hfp ℓ hℓ, hgp ℓ hℓ]) isClosed_diagonal h
+    (hfp.prodMk hgp) isClosed_diagonal h
 
 variable {ι : Type*} {l : Filter ι} {d : ℕ} {K : ι → ℕ} [∀ m, NeZero (K m)]
   {D D' : Type*} [Finite D] [Finite D'] {V W : Type*} [AddCommGroup V] [Module ℂ V]
@@ -168,8 +221,7 @@ theorem HasFibreSymbol.unique [l.NeBot] (hK : Tendsto K l atTop)
     [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))] [T2Space ((D → V) →ₗ[ℂ] (D' → W))]
     {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)} {s s' : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)}
     (h : HasFibreSymbol l c c' T s) (h' : HasFibreSymbol l c c' T s') (hs : Continuous s)
-    (hs' : Continuous s') (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p)
-    (hsp' : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s' (p + ℓ) = s' p) : s = s' :=
+    (hs' : Continuous s') (hsp : MomentumPeriodic s) (hsp' : MomentumPeriodic s') : s = s' :=
   eq_of_eventually_forall_torusMomentum hK hs hs' hsp hsp' <| by
     filter_upwards [h, h'] with m hm hm' q
     rw [← hm, ← hm']
@@ -184,7 +236,7 @@ all the labels lie in a closed set `C`, then so does `s(p)` at every momentum `p
 theorem HasFibreSymbol.apply_mem_of_isClosed [l.NeBot] (hK : Tendsto K l atTop)
     [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))] {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
     {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
-    (hs : Continuous s) (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p)
+    (hs : Continuous s) (hsp : MomentumPeriodic s)
     {C : Set ((D → V) →ₗ[ℂ] (D' → W))} (hC : IsClosed C)
     (hT : ∀ᶠ m in l, ∀ q, blochFibre (c m) (c' m) (planeWave q) (T m) ∈ C)
     (p : EuclideanSpace ℝ (Fin d)) : s p ∈ C :=
@@ -209,13 +261,12 @@ theorem HasFibreSymbol.comp_eq_id [l.NeBot] (hK : Tendsto K l atTop) [FiniteDime
     (hRi : ∀ᶠ m in l, (translation ℂ W (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
       (translation ℂ V (Fin d → ZMod (K m)) (X m)) (R m))
     (hTR : ∀ᶠ m in l, T m ∘ₗ R m = LinearMap.id) (hs : Continuous s) (hr : Continuous r)
-    (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p)
-    (hrp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, r (p + ℓ) = r p) (p : EuclideanSpace ℝ (Fin d)) :
+    (hsp : MomentumPeriodic s) (hrp : MomentumPeriodic r) (p : EuclideanSpace ℝ (Fin d)) :
     s p ∘ₗ r p = LinearMap.id := by
   have := IsModuleTopology.t2Space ℂ ((D' → W) →ₗ[ℂ] (D' → W))
   refine congrFun (eq_of_eventually_forall_torusMomentum (g := fun _ ↦ LinearMap.id) hK
-    (hs.linearMap_comp hr) continuous_const (fun ℓ hℓ p ↦ by simp only [hsp ℓ hℓ, hrp ℓ hℓ])
-    (fun _ _ _ ↦ rfl) ?_) p
+    (hs.linearMap_comp hr) continuous_const (hsp.map₂ hrp fun a b ↦ a ∘ₗ b)
+    (MomentumPeriodic.const _) ?_) p
   filter_upwards [hR.comp hT hRi, hTR] with m hm hm' q
   rw [← hm q, hm', blochFibre_id]
 
@@ -234,8 +285,7 @@ theorem HasFibreSymbol.surjective_of_comp_eq_id [l.NeBot] (hK : Tendsto K l atTo
     (hRi : ∀ᶠ m in l, (translation ℂ W (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
       (translation ℂ V (Fin d → ZMod (K m)) (X m)) (R m))
     (hTR : ∀ᶠ m in l, T m ∘ₗ R m = LinearMap.id) (hs : Continuous s) (hr : Continuous r)
-    (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p)
-    (hrp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, r (p + ℓ) = r p) (p : EuclideanSpace ℝ (Fin d)) :
+    (hsp : MomentumPeriodic s) (hrp : MomentumPeriodic r) (p : EuclideanSpace ℝ (Fin d)) :
     Function.Surjective (s p) := fun v ↦
   ⟨r p v, by rw [← LinearMap.comp_apply, hT.comp_eq_id hK hR hRi hTR hs hr hsp hrp p,
     LinearMap.id_apply]⟩
