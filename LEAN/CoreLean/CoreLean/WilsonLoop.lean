@@ -96,6 +96,7 @@ import CoreLean.WilsonLoop.Core.BlockSeminorm
 import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 import CoreLean.WilsonLoop.Core.BlocksPatches
 import CoreLean.WilsonLoop.Core.BondCurvature
+import CoreLean.WilsonLoop.Core.BondLocalMap
 import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.WilsonLoop.Core.BondStencilConstantField
 import CoreLean.WilsonLoop.Core.BondStencilVertices

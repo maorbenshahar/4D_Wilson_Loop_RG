@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+import CoreLean.WilsonLoop.Core.BondLocalMap
 import CoreLean.WilsonLoop.Core.ConfigLog
 import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
@@ -429,6 +430,12 @@ theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier]
   have _ := @isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.eventually_blochFibre_zero.{0, 0, 0, 0, 0, 0, 0}
   have _ := @isUnit_chainLandauGramSymbol_zero
+  -- the bilinear symbols of `D²F(0)`: the equations are bond-local maps, combined by linear maps
+  have _ :=
+    @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlochSymbol₂Along.compr₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlochSymbol₂Along.compl₁₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlochSymbol₂Along.sum.{0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The values on a cell of the Taylor coefficients of `Φ` have symbols** (Supplement
