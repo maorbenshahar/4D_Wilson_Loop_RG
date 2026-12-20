@@ -12,8 +12,8 @@ at the complex fields (`complexVertex`, `complexVertex₂`):
 * `(A⁻¹)~₁[w] = -ã⁻¹ Ã₁[w] ã⁻¹` (`complexVertex_inverse`);
 * `(A⁻¹)~₂[w, w'] = ã⁻¹ Ã₁[w] ã⁻¹ Ã₁[w'] ã⁻¹ + ã⁻¹ Ã₁[w'] ã⁻¹ Ã₁[w] ã⁻¹ - ã⁻¹ Ã₂[w, w'] ã⁻¹`
   (`complexVertex₂_inverse`),
-from the derivatives of the inverses of a family (`fderiv_clm_inverse_apply`,
-`fderiv_fderiv_clm_inverse_apply`).
+the derivatives of the inverses at the complex fields `b ↦ w(b) X` (`complexDerivMap_inverse`,
+`complexDeriv₂Map_inverse`, from `fderiv_clm_inverse_apply`, `fderiv_fderiv_clm_inverse_apply`).
 
 On the tori, if the vertices of a covariant family have symbols (`HasVertexSymbols`) and the
 fibres of `ã⁻¹` have the symbol `g₀(p')`, the vertices of the inverses have the symbols of these
@@ -69,12 +69,8 @@ theorem complexVertex_inverse (hA : DifferentiableAt ℝ A 0) (h₀ : (A 0).IsIn
     complexVertex e' e (fun b ↦ (A b).inverse) X w =
       -(e'.extendHom e ((A 0).inverse : W →ₗ[ℝ] V) ∘ₗ complexVertex e e' A X w ∘ₗ
         e'.extendHom e ((A 0).inverse : W →ₗ[ℝ] V)) := by
-  simp only [complexVertex_apply, fderiv_clm_inverse_apply hA h₀,
-    ContinuousLinearMap.toLinearMap_neg, ContinuousLinearMap.toLinearMap_comp, map_neg,
-    RealForm.extendHom_comp _ e', RealForm.extendHom_comp _ e]
-  ext v
-  simp only [LinearMap.neg_apply, LinearMap.comp_apply, LinearMap.sum_apply,
-    LinearMap.smul_apply, map_sum, map_smul, smul_neg, sum_neg_distrib]
+  simp only [complexVertex_eq_complexDerivMap _ _ (Complexification.realForm E)]
+  exact complexDerivMap_inverse _ e e' hA h₀ _
 
 /-- **The vertex of second order of the inverses** (Supplement `S-prop:bare-polarisation`,
 Step 2): for a family of class `C²` at `0` with `a = A(0)` invertible,
@@ -91,17 +87,9 @@ theorem complexVertex₂_inverse (hA : ContDiffAt ℝ 2 A 0) (h₀ : (A 0).IsInv
             e'.extendHom e ((A 0).inverse : W →ₗ[ℝ] V) -
         e'.extendHom e ((A 0).inverse : W →ₗ[ℝ] V) ∘ₗ complexVertex₂ e e' A X w w' ∘ₗ
           e'.extendHom e ((A 0).inverse : W →ₗ[ℝ] V) := by
-  simp only [complexVertex₂_apply, complexVertex_apply, fderiv_fderiv_clm_inverse_apply hA h₀,
-    ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_sub,
-    ContinuousLinearMap.toLinearMap_comp, map_add, map_sub, RealForm.extendHom_comp _ e',
-    RealForm.extendHom_comp _ e]
-  ext v
-  simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.sum_apply,
-    LinearMap.smul_apply, map_sum, map_smul, smul_add, smul_sub, sum_add_distrib, sum_sub_distrib,
-    smul_sum, smul_smul]
-  congr 2
-  · rw [sum_comm]
-    exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by rw [mul_comm]
+  simp only [complexVertex_eq_complexDerivMap _ _ (Complexification.realForm E),
+    complexVertex₂_eq_complexDeriv₂Map _ _ (Complexification.realForm E)]
+  exact complexDeriv₂Map_inverse _ e e' hA h₀ _ _
 
 end Vertex
 

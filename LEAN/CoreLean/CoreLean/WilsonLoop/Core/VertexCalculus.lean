@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
@@ -14,8 +15,10 @@ symbols of its vertices from the symbols of those of the factors and of the fact
 At the complex fields, the vertex of first order of the composite is
 `(ΓF)~₁[w] = Γ̃₁[w] F̃(0) + Γ̃(0) F̃₁[w]` (`complexVertex_comp`), and that of second order is
 `(ΓF)~₂[w, w'] = Γ̃₂[w, w'] F̃(0) + Γ̃₁[w] F̃₁[w'] + Γ̃₁[w'] F̃₁[w] + Γ̃(0) F̃₂[w, w']`
-(`complexVertex₂_comp`, from the Leibniz rule `fderiv_fderiv_clm_comp_apply`).  A constant added
-to a family does not change its vertices (`complexVertex_add_const`).
+(`complexVertex₂_comp`): the vertices are the derivatives at the complex fields
+`b ↦ w(b) X` (`complexVertex_eq_complexDerivMap`), so these are the Leibniz rules
+`complexDerivMap_comp`, `complexDeriv₂Map_comp` (`Core/ComplexDerivCalculus.lean`).  A constant
+added to a family does not change its vertices (`complexVertex_add_const`).
 
 When the families are covariant under the translations, the vertex at a plane wave of `ψ` moves
 the quasi-momenta by `ψ` (`isTwistedIntertwiningMap_complexVertex`), so the fibre of a product of
@@ -84,14 +87,8 @@ theorem complexVertex_comp (hΓ : DifferentiableAt ℝ Γ 0) (hF : Differentiabl
     complexVertex e e'' (fun b ↦ (Γ b).comp (F b)) X w =
       complexVertex e' e'' Γ X w ∘ₗ e.extendHom e' (F 0 : V →ₗ[ℝ] W) +
         e'.extendHom e'' (Γ 0 : W →ₗ[ℝ] U) ∘ₗ complexVertex e e' F X w := by
-  simp only [complexVertex_apply, fderiv_clm_comp hΓ hF, add_apply,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
-    ContinuousLinearMap.flip_apply, ContinuousLinearMap.toLinearMap_add,
-    ContinuousLinearMap.toLinearMap_comp, map_add, RealForm.extendHom_comp _ e']
-  ext v
-  simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.sum_apply,
-    LinearMap.smul_apply, map_sum, map_smul, smul_add, sum_add_distrib]
-  exact add_comm _ _
+  simp only [complexVertex_eq_complexDerivMap _ _ (Complexification.realForm E)]
+  exact complexDerivMap_comp _ e e' e'' hΓ hF _
 
 /-- **The Leibniz rule for the vertices of second order** (Supplement `S-eq:vertex-symbols`): the
 vertex of the composite `b ↦ Γ(b) F(b)` at the complex fields `w ⊗ X`, `w' ⊗ X` is
@@ -103,16 +100,9 @@ theorem complexVertex₂_comp (hΓ : ContDiffAt ℝ 2 Γ 0) (hF : ContDiffAt ℝ
         complexVertex e' e'' Γ X w ∘ₗ complexVertex e e' F X w' +
         complexVertex e' e'' Γ X w' ∘ₗ complexVertex e e' F X w +
         e'.extendHom e'' (Γ 0 : W →ₗ[ℝ] U) ∘ₗ complexVertex₂ e e' F X w w' := by
-  simp only [complexVertex₂_apply, complexVertex_apply, fderiv_fderiv_clm_comp_apply hΓ hF,
-    ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_comp, map_add,
-    RealForm.extendHom_comp _ e']
-  ext v
-  simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.sum_apply,
-    LinearMap.smul_apply, map_sum, map_smul, smul_add, sum_add_distrib, smul_sum, smul_smul]
-  congr 2
-  · congr 1
-    rw [sum_comm]
-    exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by rw [mul_comm]
+  simp only [complexVertex_eq_complexDerivMap _ _ (Complexification.realForm E),
+    complexVertex₂_eq_complexDeriv₂Map _ _ (Complexification.realForm E)]
+  exact complexDeriv₂Map_comp _ e e' e'' hΓ hF _ _
 
 /-- **A constant has no vertex of first order**: `b ↦ F(b) + C` has the vertices of `F`. -/
 @[simp]

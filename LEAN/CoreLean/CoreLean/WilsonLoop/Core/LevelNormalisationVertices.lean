@@ -238,7 +238,7 @@ of operators of the old sequence (`G_1`, `(Q G_1 Q^*)^{-1}`), all covariant unde
 of `T^{(n+1)}`.  At the Bloch waves the vertices of composites and inverses are sums of composites
 of the fibres of the factors and of their vertices, so their symbols are those of the factors: for
 composites by the Leibniz rules (`HasBlochVertexSymbolsAlong.comp`), for inverses through the
-derivative `-A⁻¹ A' A⁻¹`.
+derivative `-A⁻¹ A' A⁻¹` (`HasBlochVertexSymbolsAlong.inverse`).
 
 **Sorried**: the symbols of the operators of the old sequence along the chain are not yet in the
 library. -/
@@ -255,6 +255,8 @@ theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSp
         g₁ g₁' g₁₀ g₂ := by
   -- `Γ = C^* Δ C`: the symbols of the vertices of a composite are those of its factors
   have _ := @HasBlochVertexSymbolsAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- the inverses of the operators of the old sequence: the expansion `-A⁻¹ A' A⁻¹`
+  have _ := @HasBlochVertexSymbolsAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-! ### The symbols of the vertices -/
