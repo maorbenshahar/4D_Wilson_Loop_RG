@@ -33,6 +33,11 @@ A gauge field near `1` lies in the domain of the mean: its plaquettes are small
   has plaquettes at most `15 t`.
 * `CoreLean.WilsonLoop.Scales.meanDomain_of_norm_sub_one_le`: so it lies in the domain of the mean
   of every radius `ρ ≤ 1/2` with `√N · 6h² · 15 t ≤ ρ`.
+* `CoreLean.WilsonLoop.GField.plaqDev_le_add_of_norm_sub_le`: the plaquettes of gauge fields within
+  `t` of each other differ by at most `4t`;
+  `CoreLean.WilsonLoop.Scales.meanDomain_move_of_plaqDev_le`: so a move by `‖B‖_∞ ≤ t` of a field
+  with plaquettes at most `α` lies in the domain of the mean of every radius `ρ ≤ 1/2` with
+  `√N · 6h² (α + 4t) ≤ ρ`.
 * `CoreLean.WilsonLoop.TransportRule.analyticAt_gaugeFixingFunction_mean`: **the gauge-fixing
   function of the mean rule is real analytic along real analytic families of gauge fields**
   whose value at the base point lies in the domain of the mean of a radius `ρ < ϱ_m`.
@@ -154,6 +159,58 @@ theorem GField.plaqDev_le_of_norm_sub_one_le [NeZero N] {V : GField G m} {t : �
   have h3 := pow_le_one₀ ht₀ ht (n := 3)
   nlinarith
 
+/-- **The values of nearby gauge fields on the bonds**: if the values of two gauge fields on the
+positive bonds lie within `t` of each other, so do their values on all bonds, the inverses of the
+unitary values being their adjoints. -/
+theorem GField.norm_val_sub_val_le {V V' : GField G m} {t : ℝ}
+    (h : ∀ μ x, ‖((V' μ x : GLN) : Mat) - ((V μ x : GLN) : Mat)‖ ≤ t) (b : Bond m) :
+    ‖((V'.toConfig.val b : GLN) : Mat) - ((V.toConfig.val b : GLN) : Mat)‖ ≤ t := by
+  obtain ⟨x, ν, s⟩ := b
+  cases s
+  · simp only [Config.val, Bool.false_eq_true, ↓reduceIte, GField.toConfig]
+    rw [RelativeAverage.coe_inv_eq_star_of_mem_unitaryGroup (G.unitary _ (V' ν _).2),
+      RelativeAverage.coe_inv_eq_star_of_mem_unitaryGroup (G.unitary _ (V ν _).2), ← star_sub,
+      norm_star]
+    exact h ν _
+  · simpa only [Config.val, ↓reduceIte, GField.toConfig] using h ν x
+
+/-- **The plaquettes of nearby gauge fields** (Core, `def:group`): if the values of two gauge
+fields on the positive bonds lie within `t` of each other in the operator norm, their plaquettes,
+products of four unitary values, lie within `4t` of each other
+(`Config.norm_hol_sub_hol_le`), so that `|V'(∂p) - 1| ≤ |V(∂p) - 1| + 4t`. -/
+theorem GField.plaqDev_le_add_of_norm_sub_le [NeZero N] {V V' : GField G m} {t : ℝ}
+    (h : ∀ μ x, ‖((V' μ x : GLN) : Mat) - ((V μ x : GLN) : Mat)‖ ≤ t)
+    (p : Site m × Fin 4 × Fin 4) : (plaqDev V' p : ℝ) ≤ plaqDev V p + 4 * t := by
+  have hone (W : GField G m) (b : Bond m) : ‖((W.toConfig.val b : GLN) : Mat)‖ ≤ 1 :=
+    (CStarRing.norm_of_mem_unitary (G.unitary _ (W.val_mem b))).le
+  have hhol := Config.norm_hol_sub_hol_le (γ := plaqPath p.2.1 p.2.2 p.1) (fun b _ ↦ hone V b)
+    (fun b _ ↦ hone V' b) fun b _ ↦ GField.norm_val_sub_val_le h b
+  have h4 : (plaqPath p.2.1 p.2.2 p.1).length = 4 := rfl
+  rw [h4, Nat.cast_ofNat] at hhol
+  rw [coe_plaqDev, coe_plaqDev]
+  calc hs (((plaq V'.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1)
+      = hs ((((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) +
+          (((plaq V'.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) -
+            ((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat))) := by
+        congr 1
+        abel
+    _ ≤ _ := (hs_add_le _ _).trans
+        (add_le_add le_rfl ((hs_le_opNorm (Nat.pos_of_ne_zero (NeZero.ne N)) _).trans hhol))
+
+/-- **A move by `e^{iB}` displaces the values of a gauge field by at most `‖B‖_∞`**:
+`‖e^{iB(μ, x)} V(μ, x) - V(μ, x)‖ ≤ ‖e^{iB(μ, x)} - 1‖ ≤ ‖B‖_∞`, the values of `V` being unitary
+(`LieSpace.norm_expChart_sub_one_le`). -/
+theorem GField.norm_coe_move_apply_sub_le [NeZero N] [NeZero m] (hG : G.LieInput) (V : GField G m)
+    (B : Fin 4 → Site m → Mat) (hB : ∀ μ x, B μ x ∈ G.lie) (μ : Fin 4) (x : Site m) :
+    ‖((V.move B hB μ x : GLN) : Mat) - ((V μ x : GLN) : Mat)‖ ≤ ‖B‖ := by
+  rw [GField.coe_move_apply, Units.val_mul, ← sub_one_mul]
+  have h := GaugeGroup.LieSpace.norm_expChart_sub_one_le (hG := hG)
+    (GaugeGroup.LieSpace.mk (B μ x) (hB μ x))
+  rw [GaugeGroup.LieSpace.coe_expChart, GaugeGroup.LieSpace.val_mk] at h
+  refine (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
+    (CStarRing.norm_of_mem_unitary (G.unitary _ (V μ x).2)).le).trans (h.trans ?_))
+  exact (norm_le_pi_norm (B μ) x).trans (norm_le_pi_norm B μ)
+
 end NearOne
 
 namespace Scales
@@ -184,12 +241,26 @@ theorem meanDomain_move_one_of_norm_le [NeZero N] (hG : G.LieInput) {B : Form1 N
     (z : Site (S.cellNum n)) :
     S.MeanDomain hn ρ (GField.move (1 : GField G (S.cellNum n)) B hB).toConfig z := by
   refine S.meanDomain_of_norm_sub_one_le hn (fun μ x ↦ ?_) ht hρ hρ₂ z
-  rw [GField.coe_move_apply, Pi.one_apply, Pi.one_apply, OneMemClass.coe_one, mul_one]
-  have h := GaugeGroup.LieSpace.norm_expChart_sub_one_le (hG := hG)
-    (GaugeGroup.LieSpace.mk (B μ x) (hB μ x))
-  rw [GaugeGroup.LieSpace.coe_expChart, GaugeGroup.LieSpace.val_mk] at h
-  exact h.trans (((norm_le_pi_norm (B μ) x).trans (norm_le_pi_norm B μ)).trans hBt)
+  simpa using (GField.norm_coe_move_apply_sub_le hG 1 B hB μ x).trans hBt
 
+/-- **A small move of a gauge field with small plaquettes lies in the domain of the mean** (Core,
+the proof of `lem:moved-transports`(iii), `lem:group-mean`, the clause on `G`): if the plaquettes
+of a gauge field `V` of `T^{(n)}` are at most `α ≥ 0` and the form `B` with values in `𝔤` has
+`‖B‖_∞ ≤ t`, the values of `e^{iB}V` lie within `t` of those of `V`
+(`LieSpace.norm_expChart_sub_one_le`), its plaquettes are at most `α + 4t`
+(`GField.plaqDev_le_add_of_norm_sub_le`), and it lies in the domain of the mean of every radius
+`ρ ≤ 1/2` with `√N · 6h² (α + 4t) ≤ ρ` (`meanDomain_of_plaqBoundHS`). -/
+theorem meanDomain_move_of_plaqDev_le [NeZero N] (hG : G.LieInput) {V : GField G (S.cellNum n)}
+    {α : ℝ} (hα : 0 ≤ α) (hV : ∀ p, (plaqDev V p : ℝ) ≤ α) {B : Form1 N (S.cellNum n)}
+    (hB : ∀ μ x, B μ x ∈ G.lie) {t ρ : ℝ} (hBt : ‖B‖ ≤ t)
+    (hρ : Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * (α + 4 * t)) ≤ ρ) (hρ₂ : ρ ≤ 1 / 2)
+    (z : Site (S.cellNum n)) : S.MeanDomain hn ρ (GField.move V B hB).toConfig z := by
+  have ht : 0 ≤ t := (norm_nonneg _).trans hBt
+  have hmove μ x := (GField.norm_coe_move_apply_sub_le hG V B hB μ x).trans hBt
+  refine S.meanDomain_of_plaqBoundHS hn (GField.isGaugeField_toConfig _)
+    (S.plaqBoundHS_regB_blockCentre_of_plaqDev_le hn (W := Finset.univ) (Finset.subset_univ _)
+      fun p _ ↦ (GField.plaqDev_le_add_of_norm_sub_le hmove p).trans
+        (add_le_add (hV p) le_rfl)) (by positivity) hρ hρ₂
 end Scales
 
 /-! ### The gauge-fixing function along analytic families -/

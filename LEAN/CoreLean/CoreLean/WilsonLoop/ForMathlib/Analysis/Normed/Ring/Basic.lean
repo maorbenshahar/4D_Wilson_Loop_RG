@@ -5,7 +5,8 @@ import Mathlib.Tactic.NoncommRing
 # Products in a normed ring: differences and deviations from `1`
 
 Two products of factors of norm at most `1` in a seminormed commutative ring differ by at most
-the sum of the differences of their factors: `‖∏ a - ∏ b‖ ≤ ∑ ‖a i - b i‖`.  In any seminormed
+the sum of the differences of their factors: `‖∏ a - ∏ b‖ ≤ ∑ ‖a i - b i‖`; so do ordered
+products along a list in a noncommutative seminormed ring with `‖1‖ = 1`.  In any seminormed
 ring, commutative or not, a product deviates from `1` by at most
 `∏ (1 + ‖W_l - 1‖) - 1` ([WL] `eq:product-deviation`).
 
@@ -17,6 +18,8 @@ ring, commutative or not, a product deviates from `1` by at most
   ([WL] `eq:product-deviation`), and `List.norm_prod_map_one_add_sub_one_le`, the same for
   `W_l = 1 + a_l`.
 * `List.norm_prod_sub_one_le_pow`: `‖W₁ ⋯ W_m - 1‖ ≤ (1 + t)^m - 1` if `‖W_l - 1‖ ≤ t`.
+* `List.norm_prod_map_sub_prod_map_le`: `‖∏_l f l - ∏_l g l‖ ≤ ∑_l ‖f l - g l‖` along a list, if
+  `‖f l‖, ‖g l‖ ≤ 1`, in a seminormed ring with `‖1‖ = 1`; `List.norm_prod_le_one`.
 * `Units.norm_mul_inv_sub_one_le`, `Units.norm_inv_mul_sub_one_le`: `‖x u⁻¹ - 1‖` and
   `‖u⁻¹ x - 1‖` are at most `(δ₁ + δ₂)/(1 - δ₂)` if `‖x - 1‖ ≤ δ₁` and `‖u - 1‖ ≤ δ₂ < 1`;
   `Units.norm_inv_sub_one_le`, the case `x = 1`.
@@ -111,6 +114,39 @@ theorem norm_prod_sub_one_le_pow {l : List R} {t : ℝ} (h : ∀ W ∈ l, ‖W -
     exact mul_le_mul (by linarith [h.1]) (ih h.2)
       (prod_nonneg fun x hx ↦ by obtain ⟨V, -, rfl⟩ := mem_map.1 hx; positivity)
       (by linarith [h.1, norm_nonneg (W - 1)])
+
+/-- A product of factors of norm at most `1` has norm at most `1`. -/
+theorem norm_prod_le_one [NormOneClass R] {l : List R} (h : ∀ W ∈ l, ‖W‖ ≤ 1) :
+    ‖l.prod‖ ≤ 1 := by
+  induction l with
+  | nil => simp
+  | cons W l ih =>
+    simp only [mem_cons, forall_eq_or_imp] at h
+    rw [prod_cons]
+    exact (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _) (ih h.2)).trans h.1)
+
+/-- **Two products of factors of norm at most `1` along the same list differ by at most the sum of
+the differences of the factors**, in every seminormed ring with `‖1‖ = 1`: the noncommutative form
+of `Finset.norm_prod_sub_prod_le`. -/
+theorem norm_prod_map_sub_prod_map_le [NormOneClass R] {β : Type*} (l : List β) {f g : β → R}
+    (hf : ∀ b ∈ l, ‖f b‖ ≤ 1) (hg : ∀ b ∈ l, ‖g b‖ ≤ 1) :
+    ‖(l.map f).prod - (l.map g).prod‖ ≤ (l.map fun b ↦ ‖f b - g b‖).sum := by
+  induction l with
+  | nil => simp
+  | cons b l ih =>
+    simp only [mem_cons, forall_eq_or_imp] at hf hg
+    have hG : ‖(l.map g).prod‖ ≤ 1 :=
+      norm_prod_le_one fun W hW ↦ by obtain ⟨c, hc, rfl⟩ := mem_map.1 hW; exact hg.2 c hc
+    rw [map_cons, map_cons, map_cons, prod_cons, prod_cons, sum_cons]
+    calc ‖f b * (l.map f).prod - g b * (l.map g).prod‖
+        = ‖(f b - g b) * (l.map g).prod + f b * ((l.map f).prod - (l.map g).prod)‖ := by
+          congr 1
+          noncomm_ring
+      _ ≤ ‖f b - g b‖ * ‖(l.map g).prod‖ + ‖f b‖ * ‖(l.map f).prod - (l.map g).prod‖ :=
+          (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+      _ ≤ ‖f b - g b‖ + (l.map fun b ↦ ‖f b - g b‖).sum :=
+          add_le_add (mul_le_of_le_one_right (norm_nonneg _) hG)
+            ((mul_le_of_le_one_left (norm_nonneg _) hf.1).trans (ih hf.2 hg.2))
 
 end List
 

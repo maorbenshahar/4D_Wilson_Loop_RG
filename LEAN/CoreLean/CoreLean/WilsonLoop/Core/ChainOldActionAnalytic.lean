@@ -63,8 +63,9 @@ chain, with their labels:
   so is the moved minimiser (`eventually_analyticFamilyAt_chainMovedMinimiser`, Core
   `thm:background-field`(iii), `thm:fluctuation-coordinates`), the moved field at the base being
   a small move of regular data;
-* `eventually_meanDomain_chainMovedField` (Core `lem:moved-transports`(iii), sorried): the moved
-  fields of the regular data lie in the domain of the mean;
+* `eventually_meanDomain_chainMovedField` (Core `lem:moved-transports`(iii)): the moved fields of
+  the regular data lie in the domain of the mean, being small moves of data with small plaquettes
+  (`Scales.meanDomain_move_of_plaqDev_le`);
 * `eventually_analyticAt_chainRemainder` (Core `eq:fluctuation-weight`,
   `def:fluctuation-remainder`): the remainder is analytic along the families through the regular
   data, from `analyticAt_torusRemainder`, `analyticAt_log_torusJacobianRatio` and
@@ -591,7 +592,12 @@ every coupling `g > 0`, every threshold `t ≤ ε`, every regular configuration 
 `j + 1` with a constant `0 < α ≤ α₀` and every `A` with `g ‖A(b)‖ ≤ t`, the field of the
 fluctuation at the data `M^{j+1} U` lies in the domain of the mean of the radius `ϱ_m / 2` at every
 point.  At `U = 1` it is the case `Scales.meanDomain_move_one_of_norm_le` of the step
-(`eventually_analyticAt_stepGaugeFixing`). -/
+(`eventually_analyticAt_stepGaugeFixing`).
+
+The moved field is the move `e^{iB} M^j U` with `‖B‖_∞ ≤ c₀` of the data `M^j U`, regular with the
+constant `c₀` (`exists_torusMovedField_eq_move_of_mem_chainRegularLevel`); its plaquettes are at
+most `5 c₀` (`GField.plaqDev_le_add_of_norm_sub_le`), and `Scales.meanDomain_move_of_plaqDev_le`
+gives the domain of the mean once `√N · 6h² · 5 c₀ ≤ ϱ_m / 2`. -/
 theorem eventually_meanDomain_chainMovedField [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -602,7 +608,28 @@ theorem eventually_meanDomain_chainMovedField [ConnectedSpace G.carrier] :
           (torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g
             (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A).toConfig z := by
-  sorry
+  refine .of_forall fun P ↦ ?_
+  obtain ⟨Cf, -, hmove⟩ := P.exists_torusMovedField_eq_move_of_mem_chainRegularLevel
+  have hρ : 0 < meanRadiusOf P.r / 2 := half_pos (meanRadiusOf_pos P.isLogRadius.pos)
+  set K := Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * 5)
+  have hK : 0 ≤ K := by positivity
+  set c₀ := meanRadiusOf P.r / 2 / (K + 1)
+  have hc₀ : 0 < c₀ := by positivity
+  obtain ⟨c, hc, hmc⟩ := hmove c₀ hc₀
+  refine ⟨c, hc, c, hc, fun α _ hαc n m hm j hj g t hg htc U hU A hA z ↦ ?_⟩
+  obtain ⟨B, hB, -, hBc₀, hreg, heq⟩ := hmc n m hm j hj g (max t 0) hg.le (le_max_right _ _)
+    (max_le htc hc.le) U (torusRegularLevel_mono hαc _ hU) A
+    (fluctDomain_mono (le_max_left _ _) hA)
+  rw [heq]
+  refine Scales.meanDomain_move_of_plaqDev_le hj G.lieInput_of_compactSpace (α := c₀) hc₀.le
+    (fun ⟨x, μ, ν⟩ ↦ plaqDev_le_of_forall_mem_plaquettesIn (D := Finset.univ) hc₀.le
+      (fun q hq ↦ ?_) (Finset.subset_univ _)) hB hBc₀ ?_
+    (by linarith [meanRadiusOf_le_inv_1024 P.r]) z
+  · simpa using (DomainSeq.torus_isRegularData_univ_iff _).1 hreg q (mem_plaquettesIn.1 hq).1
+  · calc _ = K * c₀ := by rw [show (P.chainScales n m).L = L from rfl]; ring
+      _ ≤ meanRadiusOf P.r / 2 := by
+        rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+        nlinarith
 
 /-- **The remainder of the fluctuation is jointly analytic along the analytic families through the
 regular data** (Core, `eq:fluctuation-weight`, `def:fluctuation-remainder`,
