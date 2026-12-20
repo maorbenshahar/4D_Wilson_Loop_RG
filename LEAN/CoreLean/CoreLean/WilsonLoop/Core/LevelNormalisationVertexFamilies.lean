@@ -160,7 +160,7 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
   have _ := @GaugeGroup.LieSpace.compressL2_cinv_piFun.{0}
   have _ := @GaugeGroup.LieSpace.compressLieC_Rop_piFun.{0, 0}
   have _ := @GaugeGroup.LieSpace.compressLieC_Hop_piFun.{0, 0}
-  have _ := @GaugeGroup.LieSpace.cinv_piF1_univ
+  have _ := @SequenceOperators.cinv_piF1_univ
   sorry
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus

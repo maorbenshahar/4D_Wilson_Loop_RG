@@ -1,0 +1,136 @@
+import CoreLean.Algebra
+
+/-!
+# The maps which preserve the `𝔤`- and the `𝔤^c`-valued functions
+
+Many operators of the sequences act on matrix-valued functions on a lattice and map the functions
+with values in the Lie algebra `𝔤` (resp. in its complexification `𝔤^c`, Core `def:group`(i)) to
+functions with values in `𝔤` (resp. `𝔤^c`): the covariant derivatives, the averages, the Hessians
+and the compressed inverses built from them.  On such maps the compressions to the `𝔤`- and the
+`𝔤^c`-valued functions are restrictions, hence multiplicative.  This file names the two
+properties and gives their closure properties.
+
+## Main definitions
+
+* `GaugeGroup.PreservesLie G T`: the map `T : (ι → M_N(ℂ)) → (κ → M_N(ℂ))` maps the `𝔤`-valued
+  functions to `𝔤`-valued functions.
+* `GaugeGroup.PreservesLieC G T`: the same for `𝔤^c`.
+
+## Main statements
+
+* `GaugeGroup.PreservesLie.comp`, `GaugeGroup.PreservesLie.add`, …: closure under composition and
+  the real linear operations (the complex ones for `PreservesLieC`).
+* `GaugeGroup.PreservesLie.preservesLieC`: **a complex linear map which preserves the `𝔤`-valued
+  functions preserves the `𝔤^c`-valued ones**, since `𝔤^c = 𝔤 ⊕ i𝔤`.
+
+## References
+
+* Core `def:group`(i), `lem:lie-algebra`.
+-/
+
+namespace CoreLean.GaugeGroup
+
+variable {N : ℕ} (G : GaugeGroup N) {ι κ ν : Type*}
+
+/-- **`T` preserves the `𝔤`-valued functions**: it maps the functions `ι → M_N(ℂ)` with values in
+the Lie algebra `𝔤` to functions `κ → M_N(ℂ)` with values in `𝔤`. -/
+def PreservesLie (T : (ι → Matrix (Fin N) (Fin N) ℂ) → (κ → Matrix (Fin N) (Fin N) ℂ)) : Prop :=
+  Set.MapsTo T (Set.univ.pi fun _ ↦ G.lie) (Set.univ.pi fun _ ↦ G.lie)
+
+/-- **`T` preserves the `𝔤^c`-valued functions**: it maps the functions `ι → M_N(ℂ)` with values in
+the complexified Lie algebra `𝔤^c` to functions `κ → M_N(ℂ)` with values in `𝔤^c`. -/
+def PreservesLieC (T : (ι → Matrix (Fin N) (Fin N) ℂ) → (κ → Matrix (Fin N) (Fin N) ℂ)) : Prop :=
+  Set.MapsTo T (Set.univ.pi fun _ ↦ G.lieC) (Set.univ.pi fun _ ↦ G.lieC)
+
+variable {G} {T : (κ → Matrix (Fin N) (Fin N) ℂ) → (ν → Matrix (Fin N) (Fin N) ℂ)}
+  {S S' : (ι → Matrix (Fin N) (Fin N) ℂ) → (κ → Matrix (Fin N) (Fin N) ℂ)}
+
+theorem preservesLie_iff :
+    PreservesLie G S ↔ ∀ A, (∀ i, A i ∈ G.lie) → ∀ k, S A k ∈ G.lie := by
+  simp [PreservesLie, Set.MapsTo]
+
+theorem preservesLieC_iff :
+    PreservesLieC G S ↔ ∀ A, (∀ i, A i ∈ G.lieC) → ∀ k, S A k ∈ G.lieC := by
+  simp [PreservesLieC, Set.MapsTo]
+
+theorem PreservesLie.apply_mem (hS : PreservesLie G S) {A : ι → Matrix (Fin N) (Fin N) ℂ}
+    (hA : ∀ i, A i ∈ G.lie) (k : κ) : S A k ∈ G.lie :=
+  preservesLie_iff.1 hS A hA k
+
+theorem PreservesLieC.apply_mem (hS : PreservesLieC G S) {A : ι → Matrix (Fin N) (Fin N) ℂ}
+    (hA : ∀ i, A i ∈ G.lieC) (k : κ) : S A k ∈ G.lieC :=
+  preservesLieC_iff.1 hS A hA k
+
+/-- A map whose values all lie in `𝔤^c` preserves the `𝔤^c`-valued functions. -/
+theorem preservesLieC_of_forall_mem (hS : ∀ A k, S A k ∈ G.lieC) : PreservesLieC G S :=
+  preservesLieC_iff.2 fun A _ ↦ hS A
+
+/-! ### Closure properties -/
+
+variable (G) in
+theorem preservesLie_id : PreservesLie G (id : (ι → Matrix (Fin N) (Fin N) ℂ) → _) :=
+  Set.mapsTo_id _
+
+variable (G) in
+theorem preservesLieC_id : PreservesLieC G (id : (ι → Matrix (Fin N) (Fin N) ℂ) → _) :=
+  Set.mapsTo_id _
+
+theorem PreservesLie.comp (hT : PreservesLie G T) (hS : PreservesLie G S) :
+    PreservesLie G (T ∘ S) :=
+  Set.MapsTo.comp hT hS
+
+theorem PreservesLieC.comp (hT : PreservesLieC G T) (hS : PreservesLieC G S) :
+    PreservesLieC G (T ∘ S) :=
+  Set.MapsTo.comp hT hS
+
+variable (G ι κ) in
+theorem preservesLie_zero :
+    PreservesLie G (0 : (ι → Matrix (Fin N) (Fin N) ℂ) → κ → Matrix (Fin N) (Fin N) ℂ) :=
+  preservesLie_iff.2 fun _ _ _ ↦ G.zero_mem_lie
+
+theorem PreservesLie.add (hG : G.LieInput) (hS : PreservesLie G S) (hS' : PreservesLie G S') :
+    PreservesLie G (S + S') :=
+  preservesLie_iff.2 fun _ hA k ↦ hG.add_mem _ (hS.apply_mem hA k) _ (hS'.apply_mem hA k)
+
+theorem PreservesLie.neg (hS : PreservesLie G S) : PreservesLie G (-S) :=
+  preservesLie_iff.2 fun _ hA k ↦ G.neg_mem_lie (hS.apply_mem hA k)
+
+theorem PreservesLie.sub (hG : G.LieInput) (hS : PreservesLie G S) (hS' : PreservesLie G S') :
+    PreservesLie G (S - S') :=
+  preservesLie_iff.2 fun _ hA k ↦ hG.sub_mem (hS.apply_mem hA k) (hS'.apply_mem hA k)
+
+theorem PreservesLie.smul (hS : PreservesLie G S) (r : ℝ) : PreservesLie G (r • S) :=
+  preservesLie_iff.2 fun _ hA k ↦ by
+    simpa [Pi.smul_apply, ← Complex.coe_smul] using G.smul_mem_lie (hS.apply_mem hA k) r
+
+variable (G ι κ) in
+theorem preservesLieC_zero (hG : G.LieInput) :
+    PreservesLieC G (0 : (ι → Matrix (Fin N) (Fin N) ℂ) → κ → Matrix (Fin N) (Fin N) ℂ) :=
+  preservesLieC_iff.2 fun _ _ _ ↦ (G.lieCSubmodule hG).zero_mem
+
+theorem PreservesLieC.add (hG : G.LieInput) (hS : PreservesLieC G S) (hS' : PreservesLieC G S') :
+    PreservesLieC G (S + S') :=
+  preservesLieC_iff.2 fun _ hA k ↦
+    (G.lieCSubmodule hG).add_mem (hS.apply_mem hA k) (hS'.apply_mem hA k)
+
+theorem PreservesLieC.sub (hG : G.LieInput) (hS : PreservesLieC G S) (hS' : PreservesLieC G S') :
+    PreservesLieC G (S - S') :=
+  preservesLieC_iff.2 fun _ hA k ↦
+    (G.lieCSubmodule hG).sub_mem (hS.apply_mem hA k) (hS'.apply_mem hA k)
+
+theorem PreservesLieC.smul (hG : G.LieInput) (hS : PreservesLieC G S) (c : ℂ) :
+    PreservesLieC G (c • S) :=
+  preservesLieC_iff.2 fun _ hA k ↦ (G.lieCSubmodule hG).smul_mem c (hS.apply_mem hA k)
+
+/-- **A complex linear map which preserves the `𝔤`-valued functions preserves the `𝔤^c`-valued
+ones**: a `𝔤^c`-valued function is `A + iB` with `A`, `B` `𝔤`-valued (`𝔤^c = 𝔤 ⊕ i𝔤`), and
+`T(A + iB) = TA + i TB`. -/
+theorem PreservesLie.preservesLieC
+    {S : (ι → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (κ → Matrix (Fin N) (Fin N) ℂ)}
+    (hS : PreservesLie G S) : PreservesLieC G S := by
+  refine preservesLieC_iff.2 fun F hF k ↦ ?_
+  choose A hA B hB hF using hF
+  rw [show F = A + Complex.I • B from funext hF, map_add, map_smul]
+  exact ⟨_, hS.apply_mem hA k, _, hS.apply_mem hB k, rfl⟩
+
+end CoreLean.GaugeGroup

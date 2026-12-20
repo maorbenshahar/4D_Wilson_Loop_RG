@@ -1423,6 +1423,7 @@ import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.GaugeGroup.NearOne
 import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 import CoreLean.WilsonLoop.GaugeGroup.Polish
+import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.Schur
 import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
