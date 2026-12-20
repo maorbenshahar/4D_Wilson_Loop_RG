@@ -9,8 +9,12 @@ Supplement `S-sec:symbols`, "Symbols": the fibre of an operator at `U = 1` is "i
 infinite-volume symbol".  A fibre symbol (`HasFibreSymbol`) is read only at the momenta
 `2πq̃/K_m` of the tori, points of the zone `[-π, π]^d`; as the tori grow, these momenta are dense
 in the zone, within `(π/K_m) √d` of every point modulo the periods `2πℤ^d`
-(`exists_norm_sub_torusMomentum_add_le`).  So two continuous functions of the momentum,
-periodic modulo `2πℤ^d`, which agree at the momenta of the tori, agree everywhere
+(`exists_norm_sub_torusMomentum_add_le`).  So a closed condition satisfied by a continuous
+function of the momentum, periodic modulo `2πℤ^d`, at the momenta of the tori holds everywhere
+(`mem_of_eventually_forall_torusMomentum`): a continuous periodic symbol satisfies the closed
+conditions satisfied by the fibres (`HasFibreSymbol.apply_mem_of_isClosed`).  In particular two
+continuous functions of the momentum, periodic modulo `2πℤ^d`, which agree at the momenta of the
+tori, agree everywhere
 (`eq_of_eventually_forall_torusMomentum`; without periodicity, functions agreeing on the whole
 lattices `(2π/K_m) ℤ^d` agree, `eq_of_eventually_eqOn_torusMomenta`), and a family of operators
 has at most one continuous periodic symbol (`HasFibreSymbol.unique`).
@@ -30,7 +34,11 @@ symbols are fixed only on the zone, and a continuous symbol may vanish far outsi
   growing tori are equal.
 * `eq_of_eventually_forall_torusMomentum`: continuous periodic functions agreeing at the momenta
   of growing tori are equal.
+* `mem_of_eventually_mem_torusMomenta`, `mem_of_eventually_forall_torusMomentum`: closed
+  conditions satisfied by a continuous function on the momenta of growing tori hold everywhere.
 * `HasFibreSymbol.unique`: a family of operators has at most one continuous periodic symbol.
+* `HasFibreSymbol.apply_mem_of_isClosed`: a continuous periodic symbol satisfies the closed
+  conditions satisfied by the fibres.
 * `HasFibreSymbol.comp_eq_id`, `HasFibreSymbol.surjective_of_comp_eq_id`: the symbol of a right
   inverse is a right inverse of the symbol, which is then onto.
 
@@ -82,42 +90,68 @@ theorem exists_norm_sub_torusMomentum_add_le {ι : Type*} [Fintype ι] {N : ℕ}
   obtain ⟨q, hq⟩ := exists_sub_torusMomentum_mem_cubicLattice hy
   exact ⟨q, _, hq, by rwa [add_sub_cancel]⟩
 
-/-- **Continuous functions agreeing on the momentum lattices of growing tori are equal**: if the
-sides `K_a` of the tori tend to infinity along a nontrivial filter, and the continuous functions
-`f`, `g` eventually agree on the lattices `(2π/K_a) ℤ^ι` (`torusMomenta`), then `f = g`: every
-`x` is a limit of points of these lattices (`exists_mem_torusMomenta_norm_sub_le`). -/
-theorem eq_of_eventually_eqOn_torusMomenta {ι α T : Type*} [Finite ι] {l : Filter α} [l.NeBot]
-    {K : α → ℕ} [∀ a, NeZero (K a)] (hK : Tendsto K l atTop) [TopologicalSpace T] [T2Space T]
-    {f g : EuclideanSpace ℝ ι → T} (hf : Continuous f) (hg : Continuous g)
-    (h : ∀ᶠ a in l, ∀ p ∈ torusMomenta ι (K a), f p = g p) : f = g := by
+/-- **Closed conditions pass from the momentum lattices of growing tori to every point**: if the
+sides `K_a` of the tori tend to infinity along a nontrivial filter, and the continuous function `f`
+eventually takes values in the closed set `C` on the lattices `(2π/K_a) ℤ^ι` (`torusMomenta`),
+then it takes values in `C` everywhere: every `x` is a limit of points of these lattices
+(`exists_mem_torusMomenta_norm_sub_le`). -/
+theorem mem_of_eventually_mem_torusMomenta {ι α T : Type*} [Finite ι] {l : Filter α} [l.NeBot]
+    {K : α → ℕ} [∀ a, NeZero (K a)] (hK : Tendsto K l atTop) [TopologicalSpace T]
+    {f : EuclideanSpace ℝ ι → T} (hf : Continuous f) {C : Set T} (hC : IsClosed C)
+    (h : ∀ᶠ a in l, ∀ p ∈ torusMomenta ι (K a), f p ∈ C) (x : EuclideanSpace ℝ ι) : f x ∈ C := by
   have := Fintype.ofFinite ι
-  funext x
   choose y hy hx using fun a ↦ exists_mem_torusMomenta_norm_sub_le (N := K a) x
   have hyx : Tendsto y l (𝓝 x) := by
     refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
       (fun a ↦ (norm_sub_rev _ _).trans_le (hx a)) ?_)
     simpa using ((tendsto_const_div_atTop_nhds_zero_nat π).comp hK).mul_const
       (√(Fintype.card ι : ℝ))
-  refine tendsto_nhds_unique ((hf.tendsto x).comp hyx) (((hg.tendsto x).comp hyx).congr' ?_)
+  refine hC.mem_of_tendsto ((hf.tendsto x).comp hyx) ?_
   filter_upwards [h] with a ha
-  exact (ha _ (hy a)).symm
+  exact ha _ (hy a)
+
+/-- **Continuous functions agreeing on the momentum lattices of growing tori are equal**: if the
+sides `K_a` of the tori tend to infinity along a nontrivial filter, and the continuous functions
+`f`, `g` eventually agree on the lattices `(2π/K_a) ℤ^ι` (`torusMomenta`), then `f = g`: the pair
+`(f, g)` takes values in the diagonal, a closed set (`mem_of_eventually_mem_torusMomenta`). -/
+theorem eq_of_eventually_eqOn_torusMomenta {ι α T : Type*} [Finite ι] {l : Filter α} [l.NeBot]
+    {K : α → ℕ} [∀ a, NeZero (K a)] (hK : Tendsto K l atTop) [TopologicalSpace T] [T2Space T]
+    {f g : EuclideanSpace ℝ ι → T} (hf : Continuous f) (hg : Continuous g)
+    (h : ∀ᶠ a in l, ∀ p ∈ torusMomenta ι (K a), f p = g p) : f = g :=
+  funext <| mem_of_eventually_mem_torusMomenta hK (hf.prodMk hg) isClosed_diagonal h
+
+/-- **Closed conditions pass from the momenta of growing tori to every point, for periodic
+functions**: if the sides `K_a` of the tori tend to infinity along a nontrivial filter, and the
+continuous function `f`, periodic modulo `2πℤ^ι`, eventually takes values in the closed set `C`
+at all the momenta `2πq̃/K_a` of the labels of the tori, then it takes values in `C` everywhere:
+by periodicity it does on the lattices `(2π/K_a) ℤ^ι`
+(`exists_sub_torusMomentum_mem_cubicLattice`, `mem_of_eventually_mem_torusMomenta`). -/
+theorem mem_of_eventually_forall_torusMomentum {ι α T : Type*} [Finite ι] {l : Filter α}
+    [l.NeBot] {K : α → ℕ} [∀ a, NeZero (K a)] (hK : Tendsto K l atTop) [TopologicalSpace T]
+    {f : EuclideanSpace ℝ ι → T} (hf : Continuous f)
+    (hfp : ∀ ℓ ∈ cubicLattice ι π, ∀ p, f (p + ℓ) = f p) {C : Set T} (hC : IsClosed C)
+    (h : ∀ᶠ a in l, ∀ q : ι → ZMod (K a), f (torusMomentum q) ∈ C) (x : EuclideanSpace ℝ ι) :
+    f x ∈ C := by
+  refine mem_of_eventually_mem_torusMomenta hK hf hC ?_ x
+  filter_upwards [h] with a ha p hp
+  obtain ⟨q, hq⟩ := exists_sub_torusMomentum_mem_cubicLattice hp
+  rw [← add_sub_cancel (torusMomentum q) p, hfp _ hq]
+  exact ha q
 
 /-- **Continuous periodic functions agreeing at the momenta of growing tori are equal**: if the
 sides `K_a` of the tori tend to infinity along a nontrivial filter, and the continuous functions
 `f`, `g`, periodic modulo `2πℤ^ι`, eventually agree at all the momenta `2πq̃/K_a` of the labels
-of the tori, then `f = g`: by periodicity they agree on the lattices `(2π/K_a) ℤ^ι`
-(`exists_sub_torusMomentum_mem_cubicLattice`, `eq_of_eventually_eqOn_torusMomenta`). -/
+of the tori, then `f = g`: the pair `(f, g)` takes values in the diagonal, a closed set
+(`mem_of_eventually_forall_torusMomentum`). -/
 theorem eq_of_eventually_forall_torusMomentum {ι α T : Type*} [Finite ι] {l : Filter α}
     [l.NeBot] {K : α → ℕ} [∀ a, NeZero (K a)] (hK : Tendsto K l atTop) [TopologicalSpace T]
     [T2Space T] {f g : EuclideanSpace ℝ ι → T} (hf : Continuous f) (hg : Continuous g)
     (hfp : ∀ ℓ ∈ cubicLattice ι π, ∀ p, f (p + ℓ) = f p)
     (hgp : ∀ ℓ ∈ cubicLattice ι π, ∀ p, g (p + ℓ) = g p)
     (h : ∀ᶠ a in l, ∀ q : ι → ZMod (K a), f (torusMomentum q) = g (torusMomentum q)) :
-    f = g := by
-  refine eq_of_eventually_eqOn_torusMomenta hK hf hg ?_
-  filter_upwards [h] with a ha p hp
-  obtain ⟨q, hq⟩ := exists_sub_torusMomentum_mem_cubicLattice hp
-  rw [← add_sub_cancel (torusMomentum q) p, hfp _ hq, hgp _ hq, ha]
+    f = g :=
+  funext <| mem_of_eventually_forall_torusMomentum hK (hf.prodMk hg)
+    (fun ℓ hℓ p ↦ by rw [hfp ℓ hℓ, hgp ℓ hℓ]) isClosed_diagonal h
 
 variable {ι : Type*} {l : Filter ι} {d : ℕ} {K : ι → ℕ} [∀ m, NeZero (K m)]
   {D D' : Type*} [Finite D] [Finite D'] {V W : Type*} [AddCommGroup V] [Module ℂ V]
@@ -139,6 +173,24 @@ theorem HasFibreSymbol.unique [l.NeBot] (hK : Tendsto K l atTop)
   eq_of_eventually_forall_torusMomentum hK hs hs' hsp hsp' <| by
     filter_upwards [h, h'] with m hm hm' q
     rw [← hm, ← hm']
+
+omit [Finite D] [Finite D'] in
+/-- **A continuous periodic symbol satisfies the closed conditions satisfied by the fibres**
+(Supplement `S-sec:symbols`, "Symbols"): if eventually the fibres of `T_m` at the plane waves of
+all the labels lie in a closed set `C`, then so does `s(p)` at every momentum `p`; the fibres are
+`s` at the momenta of the tori, which are dense modulo the periods
+(`mem_of_eventually_forall_torusMomentum`).  Coercivity is such a condition
+(`HasFibreSymbol.mul_re_sesqExtend_le_extend`). -/
+theorem HasFibreSymbol.apply_mem_of_isClosed [l.NeBot] (hK : Tendsto K l atTop)
+    [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))] {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
+    {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
+    (hs : Continuous s) (hsp : ∀ ℓ ∈ cubicLattice (Fin d) π, ∀ p, s (p + ℓ) = s p)
+    {C : Set ((D → V) →ₗ[ℂ] (D' → W))} (hC : IsClosed C)
+    (hT : ∀ᶠ m in l, ∀ q, blochFibre (c m) (c' m) (planeWave q) (T m) ∈ C)
+    (p : EuclideanSpace ℝ (Fin d)) : s p ∈ C :=
+  mem_of_eventually_forall_torusMomentum hK hs hsp hC (by
+    filter_upwards [h, hT] with m hm hTm q
+    exact hm q ▸ hTm q) p
 
 open scoped LinearMap.ModuleTopology in
 /-- **The symbol of a right inverse is a right inverse of the symbol**: if `T_m R_m = 1`
