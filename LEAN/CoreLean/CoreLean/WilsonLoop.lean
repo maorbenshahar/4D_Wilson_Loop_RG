@@ -77,6 +77,7 @@ import CoreLean.WilsonLoop.Core.BareSchurHessianSandwich
 import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
 import CoreLean.WilsonLoop.Core.BareVertexFamily
 import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
+import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.BlochLevelZero
