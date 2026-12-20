@@ -24,7 +24,8 @@ file names the two conditions, for configurations and for gauge fields.
 ## Main statements
 
 * `Config.AnalyticFamilyAt.continuousFamilyAt`, `GField.AnalyticFamilyAt.continuousFamilyAt`: an
-  analytic family is continuous.
+  analytic family is continuous; `GField.ContinuousFamilyAt.continuousAt`: a continuous family of
+  gauge fields is continuous in the topology of the gauge fields.
 * `Config.AnalyticFamilyAt.cast`: an analytic family read on a lattice of the same size is
   analytic.
 * `Config.AnalyticFamilyAt.comp`, `GField.AnalyticFamilyAt.comp`: an analytic family read along
@@ -104,6 +105,24 @@ def AnalyticFamilyAt [NormedAddCommGroup E] [NormedSpace ℝ E] (U : E → GFiel
 (`Config.ContinuousFamilyAt`). -/
 def ContinuousFamilyAt [TopologicalSpace E] (U : E → GField G n) (p₀ : E) : Prop :=
   Config.ContinuousFamilyAt (fun p ↦ (U p).toConfig) p₀
+
+/-- **A family of gauge fields continuous in its values is continuous** in the topology of the
+gauge fields: the values lie in the subgroup `G` of the units, whose inverses are the adjoints
+(`GaugeGroup.unitary`), so that the continuity of the values gives that of the units. -/
+theorem ContinuousFamilyAt.continuousAt [TopologicalSpace E] {U : E → GField G n} {p₀ : E}
+    (hU : ContinuousFamilyAt U p₀) : ContinuousAt U p₀ := by
+  refine continuousAt_pi.2 fun μ ↦ continuousAt_pi.2 fun x ↦ ?_
+  refine Topology.IsInducing.subtypeVal.continuousAt_iff.2 ?_
+  refine Units.isEmbedding_embedProduct.continuousAt_iff.2 ?_
+  have hinv : (fun p ↦ ((((U p μ x : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ)⁻¹ :
+      (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)) =
+      fun p ↦ star ((U p μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) := funext fun p ↦
+    Units.inv_eq_of_mul_eq_one_right (Matrix.mem_unitaryGroup_iff.1 (G.unitary _ (U p μ x).2))
+  refine (hU μ x).prodMk (MulOpposite.continuous_op.continuousAt.comp ?_)
+  change ContinuousAt (fun p ↦ ((((U p μ x : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ)⁻¹ :
+    (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)) p₀
+  rw [hinv]
+  exact (continuous_star.continuousAt).comp (hU μ x)
 
 /-- An analytic family of gauge fields is continuous. -/
 theorem AnalyticFamilyAt.continuousFamilyAt [NormedAddCommGroup E] [NormedSpace ℝ E]

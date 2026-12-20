@@ -145,7 +145,7 @@ theorem analyticAt_smul_unitQc_unitConfig_and_norm_le {G : GaugeGroup N} {S : Se
     norm_smul_unitQc_le_of_norm_sub_one_le hr hL hm hε hεr hV₀ c⟩
   -- `V^{(n)}` is analytic: the loops of the levels below lie in the ball
   simp only [unitConfig, Config.cast_apply_eq]
-  refine analyticAt_Mpow_inBall_apply hr.lt_one.le hU n hn (fun i hi μ y ↦ ?_) σ _
+  refine analyticAt_Mpow_inBall_apply hr.lt_one.le hU n hn (fun i hi _ μ y ↦ ?_) σ _
   subst hSL
   have hm' : 2 ≤ nn (hS S) S.mT S.k (i + 1) := Nat.le_mul_of_pos_right 2 (by positivity)
   exact Config.avgLoopsLtAt_of_norm_sub_one_le hr hL hm' hε hεr'

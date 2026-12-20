@@ -13,16 +13,18 @@ of the moved minimisers is stated (`ZeroCouplingSetting.analyticAt_levelMinimise
 
 ## Main definitions
 
-* `GField.AvgLoopsInBall S r j V`: the loops of the averages of `V` up to the level `j` lie in the
-  open ball of radius `r`.
+* `GField.AvgLoopsLtInBelow S r j V`: the loops of the averages of `V` below the level `j` lie in
+  the open ball of radius `r` (`MultiscaleAverages.MpowAvgLoopsLtIn`).
 
 ## Main statements
 
-* `analyticAt_fieldAverage_apply_of_avgLoopsInBall`: along a family `V(p)` of gauge fields of the
+* `exists_avgLoopsLtInBelow_of_mem_regularFields` (Core `lem:average-domain`(i), sorried): the
+  regular fields with a small constant satisfy it.
+* `analyticAt_fieldAverage_apply_of_avgLoopsLtInBelow`: along a family `V(p)` of gauge fields of the
   fine lattice whose values are real analytic at `p₀`, with the loops of the averages of `V(p₀)` in
   the ball, the values of the averages `M^j(V(p))` (`fieldAverage`) are real analytic at `p₀`;
   `GField.AnalyticFamilyAt.fieldAverage`: the same for analytic families.
-* `analyticAt_fieldAverage_apply`: the case `V(p₀) = 1` (`GField.avgLoopsInBall_one`).
+* `analyticAt_fieldAverage_apply`: the case `V(p₀) = 1` (`GField.avgLoopsLtInBelow_one`).
 
 ## Implementation notes
 
@@ -55,30 +57,45 @@ open MultiscaleAverages
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {E : Type*} [NormedAddCommGroup E]
   [NormedSpace ℝ E] {p₀ : E}
 
-/-- **The loops of the averages of a gauge field lie in the open ball of radius `r`** up to the
-level `j` (Core `def:average`, `lem:average-domain`): at every level `i < j`, `i < k`, the loops of
-every bond of the average `M^i V` (upstream's `Mpow` with the domain `‖W - 1‖ < r` and the
-logarithm of the Core) lie in the open ball of radius `r` about `1`, so that `M^{i+1} V` takes the
-first branch of `eq:average` and is holomorphic in the field there. -/
-def GField.AvgLoopsInBall (S : Scales) (r : ℝ) (j : ℕ) (V : GField G S.size) : Prop :=
-  ∀ i, i < j → ∀ (hi : i < S.k) (κ : Fin 4) (y : Site (nn S.blockRadius S.mT S.k (i + 1))),
-    ((Mpow S.blockRadius S.mT S.k (Average.InBall r) Average.logU
-      (V.cast S.size_eq_nn).toConfig i).cast (nn_succ _ _ _ i hi)).AvgLoopsLtAt r
-        (2 * S.blockRadius + 1) κ y
+/-- **The loops of the averages of a gauge field below a level lie strictly inside the ball**
+(Core `def:average`, `lem:average-domain`): at every level `i < j`, `i < k`, the loops of every
+bond of the average `M^i V` lie in the open ball of radius `r` about `1` (`Config.AvgLoopsLtIn`),
+so that `M^{i+1} V` takes the first branch of `eq:average` and is holomorphic in the field there:
+the condition `MultiscaleAverages.MpowAvgLoopsLtIn` on upstream's `Mpow` with the domain
+`‖W - 1‖ < r` and the logarithm of the Core, read on the configuration of `V`. -/
+def GField.AvgLoopsLtInBelow (S : Scales) (r : ℝ) (j : ℕ) (V : GField G S.size) : Prop :=
+  MpowAvgLoopsLtIn S.blockRadius S.mT S.k r j (V.cast S.size_eq_nn).toConfig
 
 omit [CompactSpace G.carrier] in
-/-- The loops up to a level lie in the ball up to every lower level. -/
-theorem GField.AvgLoopsInBall.mono {S : Scales} {j j' : ℕ} {V : GField G S.size}
-    (h : V.AvgLoopsInBall S r j) (hj : j' ≤ j) : V.AvgLoopsInBall S r j' :=
-  fun i hi ↦ h i (hi.trans_le hj)
+/-- The loops below a level lie in the ball below every lower level. -/
+theorem GField.AvgLoopsLtInBelow.mono {S : Scales} {j j' : ℕ} {V : GField G S.size}
+    (h : V.AvgLoopsLtInBelow S r j) (hj : j' ≤ j) : V.AvgLoopsLtInBelow S r j' :=
+  MpowAvgLoopsLtIn.mono h hj
 
 omit [CompactSpace G.carrier] in
 /-- **The loops of the averages of the trivial field are trivial**: they lie in every open ball
-about `1` (`Mpow_inBall_one`, `Config.avgLoopsLtAt_one`). -/
-theorem GField.avgLoopsInBall_one (S : Scales) (hr : 0 < r) (j : ℕ) :
-    (1 : GField G S.size).AvgLoopsInBall S r j := fun i _ hi κ y ↦ by
-  rw [GField.cast_one, GField.toConfig_one, Mpow_inBall_one (by omega), Config.cast_one]
-  exact Config.avgLoopsLtAt_one hr
+about `1` (`mpowAvgLoopsLtIn_one`). -/
+theorem GField.avgLoopsLtInBelow_one (S : Scales) (hr : 0 < r) (j : ℕ) :
+    (1 : GField G S.size).AvgLoopsLtInBelow S r j := by
+  rw [GField.AvgLoopsLtInBelow, GField.cast_one, GField.toConfig_one]
+  exact mpowAvgLoopsLtIn_one hr j
+
+/-- **The loops of the averages of a regular field lie strictly inside the ball** (Core,
+`lem:average-domain`(i): the loops of the averages of a regular configuration lie within `r_G/2` of
+`1`, its averages having small plaquettes at every level, `prop:regular-averages`; for
+configurations small on a cube `RelativeAverage.loopsIn_inBall_moveC` and
+`RetainedUnit.loopsIn_inBall_Mpow_moveC_of_plaqWith` show it): for every log radius `r` and scale
+factor `L` there is `α₀ > 0` such that on every torus with the scale factor `L`, at every level
+`p ≤ k`, the loops of the averages below the level `p` of every field regular for the domains of
+the level `p` with a constant `0 ≤ α ≤ α₀` lie in the open ball of radius `r`. -/
+theorem exists_avgLoopsLtInBelow_of_mem_regularFields [ConnectedSpace G.carrier]
+    (hG : G.LieInput) (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ α₀ > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      {p : ℕ} (hp : p ≤ S.k) {α : ℝ}, 0 ≤ α → α ≤ α₀ → ∀ U : GField G S.size,
+      SupportField.restrict Finset.univ U ∈
+        regularFields (DomainSeq.torus S e he R p hp) Finset.univ hG α →
+      U.AvgLoopsLtInBelow S r p := by
+  sorry
 
 /-- **The averages are analytic along the analytic families through a field whose averages have
 their loops in the ball** (Core `lem:average-domain`(ii), `prop:relative-average-order`(i)): if
@@ -89,9 +106,9 @@ holomorphic `Mpow` with the domain and the logarithm of the Core (`toConfig_fiel
 holomorphic along complex families through such a field
 (`MultiscaleAverages.analyticAt_Mpow_inBall_apply`); the real statement follows by
 `Config.analyticAt_comp_of_forall_analyticAt`. -/
-theorem analyticAt_fieldAverage_apply_of_avgLoopsInBall (S : Scales) (hr : G.IsLogRadius r)
+theorem analyticAt_fieldAverage_apply_of_avgLoopsLtInBelow (S : Scales) (hr : G.IsLogRadius r)
     {V : E → GField G S.size} (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀)
-    {j : ℕ} (h₀ : (V p₀).AvgLoopsInBall S r j) (hj : j ≤ S.k) (μ : Fin 4)
+    {j : ℕ} (h₀ : (V p₀).AvgLoopsLtInBelow S r j) (hj : j ≤ S.k) (μ : Fin 4)
     (y : Site (S.cellNum j)) :
     AnalyticAt ℝ (fun p ↦ ((fieldAverage S hr j hj (V p) μ y : GLN) : Mat)) p₀ := by
   have e (p : E) : ((fieldAverage S hr j hj (V p) μ y : GLN) : Mat) =
@@ -105,9 +122,7 @@ theorem analyticAt_fieldAverage_apply_of_avgLoopsInBall (S : Scales) (hr : G.IsL
     (U := fun p ↦ ((V p).cast S.size_eq_nn).toConfig)
     (F := fun U ↦ ((Mpow S.blockRadius S.mT S.k (Average.InBall r) Average.logU U j μ
       (y.cast (Scales.cellNum_eq_nn hj)) : GLN) : Mat)) (fun U X₀ hU hU₀ ↦ ?_) fun σ w ↦ ?_
-  · refine analyticAt_Mpow_inBall_apply hr.lt_one.le hU j hj (fun i hi κ z ↦ ?_) μ _
-    rw [hU₀]
-    exact h₀ i hi (by omega) κ z
+  · exact analyticAt_Mpow_inBall_apply hr.lt_one.le hU j hj (hU₀ ▸ h₀) μ _
   · simp only [GField.toConfig, GField.cast_apply_eq]
     exact hV σ _
 
@@ -115,21 +130,22 @@ theorem analyticAt_fieldAverage_apply_of_avgLoopsInBall (S : Scales) (hr : G.IsL
 `lem:average-domain`(ii), `prop:relative-average-order`(i), at the trivial field): if the values
 of the gauge fields `V(p)` of the fine lattice are real analytic at `p₀` and `V(p₀) = 1`, then the
 values of `M^j(V(p))` (`fieldAverage`), `j ≤ k`, are real analytic at `p₀`: the case
-`GField.avgLoopsInBall_one` of `analyticAt_fieldAverage_apply_of_avgLoopsInBall`. -/
+`GField.avgLoopsLtInBelow_one` of `analyticAt_fieldAverage_apply_of_avgLoopsLtInBelow`. -/
 theorem analyticAt_fieldAverage_apply (S : Scales) (hr : G.IsLogRadius r)
     {V : E → GField G S.size} (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀)
     (h1 : V p₀ = 1) {j : ℕ} (hj : j ≤ S.k) (μ : Fin 4) (y : Site (S.cellNum j)) :
     AnalyticAt ℝ (fun p ↦ ((fieldAverage S hr j hj (V p) μ y : GLN) : Mat)) p₀ :=
-  analyticAt_fieldAverage_apply_of_avgLoopsInBall S hr hV
-    (by rw [h1]; exact GField.avgLoopsInBall_one S hr.pos j) hj μ y
+  analyticAt_fieldAverage_apply_of_avgLoopsLtInBelow S hr hV
+    (by rw [h1]; exact GField.avgLoopsLtInBelow_one S hr.pos j) hj μ y
 
 /-- **The averages of an analytic family of gauge fields through a field whose averages have their
-loops in the ball form an analytic family** (`analyticAt_fieldAverage_apply_of_avgLoopsInBall`). -/
+loops in the ball form an analytic family**
+(`analyticAt_fieldAverage_apply_of_avgLoopsLtInBelow`). -/
 theorem GField.AnalyticFamilyAt.fieldAverage {S : Scales} (hr : G.IsLogRadius r)
     {V : E → GField G S.size} (hV : GField.AnalyticFamilyAt V p₀) {j : ℕ}
-    (h₀ : (V p₀).AvgLoopsInBall S r j) (hj : j ≤ S.k) :
+    (h₀ : (V p₀).AvgLoopsLtInBelow S r j) (hj : j ≤ S.k) :
     GField.AnalyticFamilyAt (fun p ↦ _root_.CoreLean.WilsonLoop.fieldAverage S hr j hj (V p)) p₀ :=
-  fun μ y ↦ analyticAt_fieldAverage_apply_of_avgLoopsInBall S hr hV h₀ hj μ y
+  fun μ y ↦ analyticAt_fieldAverage_apply_of_avgLoopsLtInBelow S hr hV h₀ hj μ y
 
 end WilsonLoop
 

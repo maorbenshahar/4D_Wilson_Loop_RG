@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.StepUnitData
@@ -21,6 +22,8 @@ the level gives the analyticity of `M^j`.  Upstream's counterpart, for its holom
 
 ## Main statements
 
+* `CoreLean.MultiscaleAverages.MpowAvgLoopsLtIn`: the loops of the Core's averages below a level
+  lie strictly inside the ball.
 * `CoreLean.MultiscaleAverages.analyticAt_Mpow_inBall_apply`: **the Core's `M^j` is holomorphic**
   along analytic families, at a configuration whose loops of every level lie strictly inside the
   ball of radius `r ≤ 1` (Core `lem:average-domain`(ii), iterated).
@@ -64,6 +67,27 @@ namespace MultiscaleAverages
 variable {h m k : ℕ} {r : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {U : E → Config N (nn h m k 0)} {p₀ : E}
 
+/-- **The loops of the Core's averages below a level lie strictly inside the ball** (Core
+`def:average`, `lem:average-domain`): at every level `i < j`, `i < k`, the loops of every bond of
+the Core's `M^i U` (`Mpow` with `Average.InBall r` and `Average.logU`) lie in the open ball of
+radius `r` about `1` (`Config.AvgLoopsLtIn`), so that `M^{i+1} U` takes the first branch of
+`eq:average` at every bond and is holomorphic in the configuration there. -/
+def MpowAvgLoopsLtIn (h m k : ℕ) (r : ℝ) (j : ℕ) (U : Config N (nn h m k 0)) : Prop :=
+  ∀ i, i < j → ∀ hik : i < k, ((Mpow h m k (Average.InBall r) Average.logU U i).cast
+    (nn_succ h m k i hik)).AvgLoopsLtIn r (2 * h + 1)
+
+/-- The loops below a level lie in the ball below every lower level. -/
+theorem MpowAvgLoopsLtIn.mono {j j' : ℕ} {V : Config N (nn h m k 0)}
+    (hV : MpowAvgLoopsLtIn h m k r j V) (hj : j' ≤ j) : MpowAvgLoopsLtIn h m k r j' V :=
+  fun i hi ↦ hV i (hi.trans_le hj)
+
+/-- **The loops of the averages of the trivial configuration are trivial**: they lie in every open
+ball about `1` (`Mpow_inBall_one`, `Config.avgLoopsLtIn_one`). -/
+theorem mpowAvgLoopsLtIn_one (hr : 0 < r) (j : ℕ) :
+    MpowAvgLoopsLtIn h m k r j (1 : Config N (nn h m k 0)) := fun i _ hik ↦ by
+  rw [Mpow_inBall_one hik.le, Config.cast_one]
+  exact Config.avgLoopsLtIn_one hr
+
 /-- **The Core's iterated average `M^j` is holomorphic in the configuration** (Core,
 `lem:average-domain`(ii) along the levels): for `r ≤ 1`, along a family of configurations with
 values analytic at `p₀`, if at `p₀` the loops of every bond of the Core's `M^i`, `i < j`, lie in
@@ -75,15 +99,14 @@ holomorphic `Mpow`, under its cone conditions `SFCov.QGood1`, is
 `SFAnalytic.Mpow_analyticAt_active`. -/
 theorem analyticAt_Mpow_inBall_apply (hr : r ≤ 1)
     (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) :
-    ∀ j (hj : j ≤ k),
-      (∀ i (hi : i < j) μ y, ((Mpow h m k (Average.InBall r) Average.logU (U p₀) i).cast
-        (nn_succ h m k i (by omega))).AvgLoopsLtAt r (2 * h + 1) μ y) →
+    ∀ j, j ≤ k →
+      MpowAvgLoopsLtIn h m k r j (U p₀) →
       ∀ (κ : Fin 4) (y : Site (nn h m k j)),
         AnalyticAt ℂ
           (fun p ↦ ((Mpow h m k (Average.InBall r) Average.logU (U p) j κ y : GLN) : Mat)) p₀
   | 0, _, _, κ, y => hU κ y
   | j + 1, hj, h₀, κ, y => by
-    have ih := analyticAt_Mpow_inBall_apply hr hU j (by omega) fun i hi ↦ h₀ i (by omega)
+    have ih := analyticAt_Mpow_inBall_apply hr hU j (by omega) (h₀.mono j.le_succ)
     have : NeZero ((2 * h + 1) * nn h m k (j + 1)) := ⟨by
       rw [← nn_succ h m k j (by omega)]; exact NeZero.ne _⟩
     have e : ∀ p, Mpow h m k (Average.InBall r) Average.logU (U p) (j + 1) κ y =
@@ -91,7 +114,8 @@ theorem analyticAt_Mpow_inBall_apply (hr : r ≤ 1)
           (nn_succ h m k j (by omega))).blockAverage r (2 * h + 1) κ y := fun p ↦ by
       rw [Mpow, Mcfg_inBall (by omega)]
     simp only [e]
-    refine Config.analyticAt_blockAverage_apply (by simp) hr (fun σ w ↦ ?_) (h₀ j (by omega) κ y)
+    refine Config.analyticAt_blockAverage_apply (by simp) hr (fun σ w ↦ ?_)
+      (h₀ j (by omega) (by omega) κ y)
     simp only [Config.cast_apply]
     exact ih σ _
 
@@ -123,9 +147,8 @@ theorem analyticAt_unitConfig_apply [NeZero (L * m)] (hr : 0 < r) (hr₁ : r ≤
     (w : Site (L * m)) :
     AnalyticAt ℂ (fun p ↦ ((unitConfig S r (U p) n e σ w : GLN) : Mat)) p₀ := by
   simp only [unitConfig, Config.cast_apply]
-  refine analyticAt_Mpow_inBall_apply hr₁ hU n hn (fun i hi μ y ↦ ?_) σ _
-  rw [h1, Mpow_inBall_one (by omega), Config.cast_one]
-  exact Config.avgLoopsLtAt_one hr
+  exact analyticAt_Mpow_inBall_apply hr₁ hU n hn (by rw [h1]; exact mpowAvgLoopsLtIn_one hr n)
+    σ _
 
 /-- **`L q_c` at `V^{(n)} = M^n(𝐔)` is holomorphic in `𝐔` near the trivial configuration** (Core,
 `lem:unit-average-bond`(i) at the average `V^{(n)}` of `def:unit-form`): along a family of

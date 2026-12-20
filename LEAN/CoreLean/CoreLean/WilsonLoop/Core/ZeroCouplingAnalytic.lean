@@ -187,8 +187,9 @@ holds** ([WL] `lem:zero-coupling-family`, Core `eq:gaussian-normalisation`): alo
 of configurations such that the average of the step is real near `p₀`, the form `Γ` positive
 definite at `p₀`, and `Γ` and the maps `L q_c` analytic at `p₀`, the normalisation
 `Z^{(n)}(U(p)) = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` (`gaussianNormalisation_eq`) is analytic
-at `p₀`: the determinants are analytic (`AnalyticAt.linearMap_det`) and do not vanish, and the
-Gaussian integral is analytic in the form (`analyticAt_integral_exp_neg_div_two`). -/
+at `p₀`: the central factor is analytic (`analyticAt_centralFactor`), the determinants not
+vanishing, and the Gaussian integral is analytic in the form
+(`analyticAt_integral_exp_neg_div_two`). -/
 theorem analyticAt_gaussianNormalisation_of_isRealUnitAverage (hG : G.LieInput) {r : ℝ} {n : ℕ}
     (hn : n + 1 ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N S.size} {p₀ : E}
@@ -258,13 +259,11 @@ bonds are analytic at `p₀`, with `U(p₀) = 1`, the values `Γ_{U(p)}(x)` of t
 the step at `U(p)` (`levelUnitData`) on the functions `x` on `𝖻^*(𝕋)` with values in `𝔤` are
 analytic at `p₀`.
 
-This is the case of `DomainSeq.exists_analyticAt_unitRealForm_stepData` on the torus sequence of
-the level, at the field `1 ∈ 𝔘(0)` (`one_mem_regularFields`) and the currents `𝐉(p) = J(U(p))`,
-real analytic along the family (`Config.AnalyticFamilyAt.analyticAt_current`), in the domain of
-the currents about `J(1)`, applied to the family changed to `1` off a neighbourhood of `p₀`; the
-star bonds `𝖻^*(𝕋)` are
-`𝖻^*(𝒪) ∩ Λ^{(j)}_b` for `Λ` the whole torus.  It rests on upstream's holomorphy of the entries of
-its matrix `GamV` (`CoreLean.RetainedUnit.pair_entry_analytic`). -/
+This is the case of `exists_analyticAt_unitRealForm_torusUnitData` on the torus of the level, at
+the field `1 ∈ 𝔘(0)` (`one_mem_regularFields`), applied to the family changed to `1` off a
+neighbourhood of `p₀`; the star bonds `𝖻^*(𝕋)` are `𝖻^*(𝒪) ∩ Λ^{(j)}_b` for `Λ` the whole torus.
+It rests on upstream's holomorphy of the entries of its matrix `GamV`
+(`CoreLean.RetainedUnit.pair_entry_analytic`). -/
 theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -274,11 +273,10 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
         ∀ x : (P.levelSets n m j hj).starBonds → LieSpace G.lieInput_of_compactSpace,
           AnalyticAt ℝ (fun p ↦ unitRealForm G.lieInput_of_compactSpace
             (P.levelUnitData n m j hj (U p)) (P.levelSets n m j hj).starBonds x) p₀ := by
-  obtain ⟨Mc, -, H⟩ := DomainSeq.exists_analyticAt_unitRealForm_stepData
+  obtain ⟨Mc, -, H⟩ := exists_analyticAt_unitRealForm_torusUnitData (G := G)
     G.lieInput_of_compactSpace L
   refine eventually_regime_iff.2 ⟨1, one_pos, Mc,
     fun P _ hMc n m _ j hj E _ _ U₁ p₀ hUG₁ h1₁ hU₁ x ↦ ?_⟩
-  -- the family, changed to `1` off a neighbourhood of `p₀`, has its values in `G`
   classical
   let U : E → Config N (P.chainScales n m).size := fun p ↦
     if ∀ σ w, U₁ p σ w ∈ G.carrier then U₁ p else 1
@@ -295,43 +293,30 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
       (P.levelUnitData n m j hj (U p)) (P.levelSets n m j hj).starBonds x) p₀ from
     this.congr (hUU.mono fun p hp ↦ by simp only [hp])
   obtain ⟨a, ha, H⟩ := H P.isLogRadius
-  have hk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
-  set D := P.levelTorus n m j hj
-  -- the family as gauge fields, through `1`
+  -- the family as gauge fields, through `1`, regular with the constant `0`
   let V : E → GField G (P.chainScales n m).size := fun p σ w ↦ ⟨U p σ w, hUG p σ w⟩
   have hV₀ : SupportField.restrict Finset.univ (V p₀) ∈
-      regularFields D Finset.univ G.lieInput_of_compactSpace 0 := by
+      regularFields (P.levelTorus n m j hj) Finset.univ G.lieInput_of_compactSpace 0 := by
     rw [show V p₀ = 1 from GField.toConfig_injective h1]
     exact one_mem_regularFields le_rfl
-  have hT : (P.levelSets n m j hj).starBonds =
-      (P.chainScales n m).unitStarBondsIn j hk (D.Ω (j + 1)) Finset.univ := by
-    rw [Scales.unitStarBondsIn_univ]
-    exact DomainSeq.starBonds_stepCoordinateSets _ _ _
-  have hΩ : D.Ω (j + 2) = ∅ := DomainSeq.torus_Ω_of_lt (Nat.lt_succ_self _)
   have hMα : (((P.chainScales n m).L ^ P.e : ℕ) : ℝ) * 0 ≤ a := by
     rw [mul_zero]
     exact ha.le
   have hVU : ∀ p, (V p).toConfig = U p := fun _ ↦ rfl
-  -- the current of `U(p₀)` lies in the domain of the currents about itself
-  have hJ₀ : ∀ μ x, current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace
-      (U p₀) μ x ∈ G.lieC ∧ (P.chainScales n m).spacing (min (D.toDomSeq.sc x) j) ^ 3 *
-        ‖current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (U p₀) μ x -
-          current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace
-            (V p₀).toConfig μ x‖ < a := fun μ x ↦
-    ⟨current_mem_lieC _ _ (fun μ x ↦ AverageHolo.carrier_le_complexified G G.isClosed_mats
-      G.isConnected_carrier (hUG p₀ μ x)) μ x, by rw [hVU, sub_self, norm_zero, mul_zero]; exact ha⟩
-  have hJ := (show Config.AnalyticFamilyAt U p₀ from hU).analyticAt_current
-    G.lieInput_of_compactSpace ((P.chainScales n m).spacing 0 : ℂ)
-  have h := H rfl D hk P.twentySeven_le_R hMc hΩ le_rfl hMα (V p₀) hV₀ (U := V)
-    (J := fun p ↦ current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (U p))
-    rfl hJ₀ hU hJ Finset.univ
-  have hd : ∀ p, P.levelUnitData n m j hj (U p) = D.stepData P.r j hk (U p)
-      (current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (U p)) :=
-    fun _ ↦ rfl
+  have h := H (S := P.chainScales n m) rfl (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R)
+    (Nat.succ_le_succ hj) P.twentySeven_le_R hMc le_rfl hMα (V p₀) hV₀
+    (U := V) rfl hU
   simp only [hVU] at h
-  simp only [hd]
+  -- the sets and the data of the level are those of the step `j + 1` of the torus of the level
+  have e1 : P.levelSets n m j hj = (DomainSeq.torus (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R (j + 1) (Nat.succ_le_succ hj)).stepCoordinateSets j
+        (Nat.succ_le_succ hj) := rfl
+  have e2 : ∀ p, P.levelUnitData n m j hj (U p) = torusUnitData G.lieInput_of_compactSpace
+      (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.r j (Nat.succ_le_succ hj) (U p) :=
+    fun _ ↦ rfl
+  simp only [e2]
   revert x
-  rw [hT]
+  rw [e1]
   exact h
 
 /-- **The maps `L q_c` of `𝔤` of the step are analytic in the configuration near `1`** (Core,
