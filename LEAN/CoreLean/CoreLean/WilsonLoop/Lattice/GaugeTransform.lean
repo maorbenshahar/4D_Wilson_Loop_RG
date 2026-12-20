@@ -418,7 +418,7 @@ namespace Config
 
 open WilsonLoop
 
-variable {N : ℕ}
+variable {N n : ℕ}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 

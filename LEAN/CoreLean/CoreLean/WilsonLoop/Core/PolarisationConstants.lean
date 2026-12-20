@@ -219,7 +219,8 @@ end Constants
 
 namespace RegularFamily
 
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+  (hr : G.IsLogRadius r)
   (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
   (n : ℕ) (hn : n + 1 ≤ S.k) (a : ℂ) {π c : CubeGrid S.size}
 

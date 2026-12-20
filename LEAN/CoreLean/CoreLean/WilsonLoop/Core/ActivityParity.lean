@@ -271,7 +271,7 @@ theorem IsParityCompatible.map_marked_neg [Fintype 𝔊] {E' : Type*} [NormedAdd
 
 section Resummed
 
-variable [Fintype T] [Fintype 𝔊] [DecidableEq Q] (K : FluctuationGeometry T ι 𝔊 Q)
+variable {Q : Type*} [Fintype T] [Fintype 𝔊] [DecidableEq Q] (K : FluctuationGeometry T ι 𝔊 Q)
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] (m : ContinuousMultilinearMap ℂ E E')
 
 omit [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)] in

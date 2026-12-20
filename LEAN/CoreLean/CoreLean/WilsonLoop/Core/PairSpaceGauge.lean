@@ -278,11 +278,12 @@ variable {G : GaugeGroup N} {X : Finset (Site n)} {q : PairOn N X} {U : SupportF
   {A' : Form1 N n} (u : Site n → G.carrier)
 
 /-- **The real part and the form of a transformed pair** (Core, the remark after `def:pair-space`):
-if `𝐔 = e^{iaA'} U` at a bond, then `𝐔^u = e^{ia Ad_u A'} U^u` there. -/
-theorem PairOn.gauge_U_eq_expU_mul {a : ℂ} {b : bondsIn X}
-    (h : q.U b = expU ((I * a) • A' b.1.1 b.1.2) * (U b : GLN)) :
+if `𝐔 = e^{cA'} U` at a bond, then `𝐔^u = e^{c Ad_u A'} U^u` there, for any scalar `c` (the pair
+space has `c = ia`). -/
+theorem PairOn.gauge_U_eq_expU_mul {c : ℂ} {b : bondsIn X}
+    (h : q.U b = expU (c • A' b.1.1 b.1.2) * (U b : GLN)) :
     (q.gauge fun x ↦ (u x : GLN)).U b =
-      expU ((I * a) • AdF1 (fun x ↦ (u x : GLN)) A' b.1.1 b.1.2) * ((U.gauge u) b : GLN) := by
+      expU (c • AdF1 (fun x ↦ (u x : GLN)) A' b.1.1 b.1.2) * ((U.gauge u) b : GLN) := by
   rw [PairOn.gauge_U, h, AdF1, ← Ad_smul, ← expU_conj]
   simp only [SupportField.gauge, Subgroup.coe_mul, Subgroup.coe_inv]
   group

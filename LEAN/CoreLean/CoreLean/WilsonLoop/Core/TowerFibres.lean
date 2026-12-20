@@ -135,6 +135,8 @@ end Translations
 
 /-! #### Their kernels do not depend on the torus -/
 
+variable {n : ℕ}
+
 /-- **At `U = 1` the complex extension of the step of the chain is a decimated stencil**: the
 stencil of the shifts `stepShift` and the coefficients `stepCoeff` on the level `j`, read at the
 bonds `(Ly, μ)` of the level `j + 1` (`MultiscaleAverages.stepStencil`,

@@ -263,6 +263,8 @@ theorem boxWeight_mem_Icc [NeZero N] (V : GField G (C.cellNum n)) :
       (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (boxWeightAction_nonneg V)) (sq_nonneg _))
   · exact ⟨le_rfl, zero_le_one⟩
 
+variable {V : GField G (C.cellNum n)}
+
 theorem boxWeight_of_isBoxWeightDefined (h : ℓ.IsBoxWeightDefined P X 𝔫 R s V) :
     ℓ.boxWeight P X 𝔫 R s V =
       ℓ.boxWeightCutoff P X 𝔫 R s V * Real.exp (-ℓ.boxWeightAction X 𝔫 V / 𝔫.g n ^ 2) := by

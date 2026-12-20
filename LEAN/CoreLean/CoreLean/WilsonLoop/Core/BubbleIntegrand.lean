@@ -311,7 +311,7 @@ theorem quadraticPart_zero (ℓ ξ : E) : (0 : BubbleNumerator E V).quadraticPar
   map_zero (quadraticPartₗ V ℓ ξ)
 
 @[simp]
-theorem quadraticPart_add (ℓ ξ : E) :
+theorem quadraticPart_add (M : BubbleNumerator E V) (ℓ ξ : E) :
     (N + M).quadraticPart ℓ ξ = N.quadraticPart ℓ ξ + M.quadraticPart ℓ ξ :=
   map_add (quadraticPartₗ V ℓ ξ) N M
 
@@ -325,7 +325,7 @@ theorem quadraticPart_neg (ℓ ξ : E) : (-N).quadraticPart ℓ ξ = -N.quadrati
   map_neg (quadraticPartₗ V ℓ ξ) N
 
 @[simp]
-theorem quadraticPart_sub (ℓ ξ : E) :
+theorem quadraticPart_sub (M : BubbleNumerator E V) (ℓ ξ : E) :
     (N - M).quadraticPart ℓ ξ = N.quadraticPart ℓ ξ - M.quadraticPart ℓ ξ :=
   map_sub (quadraticPartₗ V ℓ ξ) N M
 
