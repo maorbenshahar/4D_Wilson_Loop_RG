@@ -139,9 +139,9 @@ def chainCriticalityOne (n m : ℕ) :
   P.chainAverageKerProjOne n m ∘ₗ
     levelHessian G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0))
 
-/-- **`Π' = 1 - PᵀP` for the coarse gauge average `P = P_{n+1}(1)`**: where `PPᵀ = 1`
-(`seqComp_levelGaugeAverage_comp_adjoint`, on the tori of the chain of large side), it is the
-orthogonal projection onto the kernel of `P`. -/
+/-- **`Π' = 1 - PᵀP` for the coarse gauge average `P = P_{n+1}(1)`**: as `PPᵀ = 1`
+(`seqComp_levelGaugeAverage_comp_adjoint`; `chainGaugeAverageOne_comp_adjoint`), it is the
+orthogonal projection onto the kernel of `P` (`chainGaugeAverageKerProjOne_eq_starProjection`). -/
 def chainGaugeAverageKerProjOne (n m : ℕ) :
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0))) :=
   LinearMap.id - (P.chainGaugeAverageOne n m).adjoint ∘ₗ P.chainGaugeAverageOne n m
