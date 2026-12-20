@@ -815,6 +815,7 @@ import CoreLean.WilsonLoop.Core.SymbolForm
 import CoreLean.WilsonLoop.Core.SymbolsAtOne
 import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
 import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
+import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
 import CoreLean.WilsonLoop.Core.TermConstruction
 import CoreLean.WilsonLoop.Core.TermExpansion
 import CoreLean.WilsonLoop.Core.TermExponent
@@ -1203,6 +1204,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap

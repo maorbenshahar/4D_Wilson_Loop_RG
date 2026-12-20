@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelLogCoordinates
 import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
+import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
@@ -31,7 +32,8 @@ first order come from a fibre equation `A ∘ DΦ(0)~ = F` with an invertible sy
 `eventually_chainCriticalityOne_fderiv_chainLogField`), and the Landau gauge
 (`eventually_chainLandauGaugeOne_fderiv_chainLogField`)), through
 `HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`; that of second order is
-`eventually_exists_cellSymbol₂_chainLogField` (**sorried**).
+`eventually_exists_cellSymbol₂_chainLogField` (**sorried**; its planned proof inverts the fibre at
+the momentum `0` of the linearised equations, `isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq`).
 
 The operators of the fine lattice at `U(B)` are then the families of the bare torus of the fine
 lattice, read at `Φ(B)`: `A(U(B)) = A(e^{iΦ(B)})`.  This is the form in which the chain rule for the
@@ -395,14 +397,22 @@ The source states that the coefficients of `A(τ)` commute with the translations
 (`S-lem:top-taylor` (i)), and uses without statement that the coefficient `A₂` of the second order
 has a symbol ("Symbols"); this statement makes that step explicit.
 
-**Sorried.**  The planned proof: the second derivative of `a₀𝓗_k` at `0` solves the linearised
-equations of the Landau critical fields (`RetainedVariational.LandauCriticalField`: the constraint,
-whose remainder `𝖢` of the relative average is quadratic, the criticality, whose cubic vertex is
-local, and the Landau gauge) with a source bilinear in the first derivatives; at the pair of the
-plane waves of `-q` and `q` the source is a Bloch wave of `0` whose values on a cell are a
-trigonometric polynomial in `p` evaluated at the first-order symbols (as `stencilBlochSymbol₂`),
-and the fibre at `0` of the equations is invertible (`Δ_𝖺(1)` is positive definite on the fibre
-of `0`). -/
+**Sorried.**  The planned proof is `isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq`: `Φ` solves
+`F(Φ(B)) = Ψ(B)`, with `F` the equations of the Landau critical fields
+(`RetainedVariational.LandauCriticalField`: the constraint, whose remainder `𝖢` of the relative
+average is quadratic, the criticality, whose cubic vertex is local, and the Landau gauge, which is
+linear), combined by the transposes of their linearisations `E₁`, `E₂`, `E₃` at `U = 1`, so that
+`DF(0)` is the Gram operator `chainLandauGramOne`.  The coefficient of second order of `Φ` is
+then `s(0)⁻¹(ψ₂(p) - f₂(p)[φ₁'(p), φ₁(p)])`, where
+
+* `s(0)` is the symbol of the Gram operator (`exists_hasFibreSymbol_chainLandauGramOne`) at the
+  momentum `0` (`HasFibreSymbol.eventually_blochFibre_zero`), invertible because the Landau
+  system at `U = 1` has no kernel (`Δ_𝖺(1)` is positive definite) — this is still to be proved at
+  `p ≡ 0`;
+* `f₂(p)` is the bilinear symbol of `D²F(0)` at the Bloch waves of `-q` and `q`, a
+  trigonometric polynomial composed with the symbols of the linear operators of the system (as
+  `stencilBlochSymbol₂`), and `ψ₂(p)` that of `Ψ`;
+* `φ₁`, `φ₁'` are the symbols of first order (`eventually_exists_fibreEquation_chainLogField`). -/
 theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ,
       ∃ φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace G.lieInput_of_compactSpace →
@@ -414,6 +424,9 @@ theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier]
                   LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n m) X
                 (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
             fun _ p ↦ ℓ (φ₂ p μ ν X) := by
+  -- the planned proof: the symbol of second order of the solution of an equation
+  have _ := @isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasFibreSymbol.eventually_blochFibre_zero.{0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The values on a cell of the Taylor coefficients of `Φ` have symbols** (Supplement
@@ -423,16 +436,13 @@ such that on the tori of the chain of large side the values on the cells of the 
 derivatives of `Φ` at `0` at the plane wave `e_ν ψ_q ⊗ X` and at its conjugate, and of the second
 derivative at the pair, are `φ₁`, `φ₁'`, `φ₂` at the momentum of `q ≠ 0`
 (`HasTaylorCellSymbolsAlong`).  The source gives `Φ₁ = a₀A₁ = a₀H_kB` (`S-lem:top-taylor` (i)),
-whose
-symbol is that of a composite of local operators and of their inverses ("Symbols"), and uses
+whose symbol is that of a composite of local operators and of their inverses ("Symbols"), and uses
 without statement that the coefficient `A₂` of the second order has a symbol; this statement makes
 that step explicit.
 
 The coefficients of first order: `DΦ(0)~` solves a fibre equation with an invertible symbol
-(`eventually_exists_fibreEquation_chainLogField`, which rests on the sorried
-`ZeroCouplingSetting.mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero`) and commutes with
-the translations (`eventually_isEquivariantNear_chainLogField`,
-`isIntertwiningMap_complexFieldDerivMap`), so its
+(`eventually_exists_fibreEquation_chainLogField`) and commutes with the translations
+(`eventually_isEquivariantNear_chainLogField`, `isIntertwiningMap_complexFieldDerivMap`), so its
 fibres have a symbol (`HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`), which gives `φ₁`
 and `φ₁'` (`HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre`).  The coefficient of
 second order: `eventually_exists_cellSymbol₂_chainLogField` (sorried). -/
