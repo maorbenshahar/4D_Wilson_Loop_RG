@@ -226,6 +226,7 @@ import CoreLean.WilsonLoop.Core.DivergenceForm
 import CoreLean.WilsonLoop.Core.DomainSum
 import CoreLean.WilsonLoop.Core.DomainTerms
 import CoreLean.WilsonLoop.Core.EffectiveAction
+import CoreLean.WilsonLoop.Core.EffectiveActionBound
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.EvaluationRoots
@@ -1452,6 +1453,7 @@ import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 import CoreLean.WilsonLoop.Geometry
 import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.ActionAnalytic
+import CoreLean.WilsonLoop.Lattice.ActionBound
 import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.ClosedForms
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
