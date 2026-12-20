@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlochVertexCalculus
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
@@ -235,8 +236,9 @@ The planned proof: `Γ = C^* Δ^{(j)} C` is formed from local operators of the c
 current (the averages, the projections `C`, the transports, the current `J(U)`) and from inverses
 of operators of the old sequence (`G_1`, `(Q G_1 Q^*)^{-1}`), all covariant under the translations
 of `T^{(n+1)}`.  At the Bloch waves the vertices of composites and inverses are sums of composites
-of the fibres of the factors and of their vertices (`IsTwistedIntertwiningMap.blochFibre_comp`,
-the derivative `-A⁻¹ A' A⁻¹` of an inverse), so their symbols are those of the factors.
+of the fibres of the factors and of their vertices, so their symbols are those of the factors: for
+composites by the Leibniz rules (`HasBlochVertexSymbolsAlong.comp`), for inverses through the
+derivative `-A⁻¹ A' A⁻¹`.
 
 **Sorried**: the symbols of the operators of the old sequence along the chain are not yet in the
 library. -/
@@ -251,6 +253,8 @@ theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSp
           LieSpace.realForm G.lieInput_of_compactSpace)
         (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j j.is_le))
         g₁ g₁' g₁₀ g₂ := by
+  -- `Γ = C^* Δ C`: the symbols of the vertices of a composite are those of its factors
+  have _ := @HasBlochVertexSymbolsAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-! ### The symbols of the vertices -/
