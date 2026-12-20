@@ -32,6 +32,10 @@ order), and at the lift `Φ(B)` of a field `B` of the top lattice it is `L^{n+1}
 * `ZeroCouplingSetting.chainAverageOne_toLp`: `E₁ = L^{2(n+1)} Q(1)`, read through the two
   transports.
 * `ZeroCouplingSetting.chainTopRows_layerRows`: the rows of a field of `T^{(n+1)}` read back.
+* `ZeroCouplingSetting.eq_zero_of_chainTopRows_eq_zero`: `chainTopRows` is injective on the rows
+  with values in `𝔤`.
+* `ZeroCouplingSetting.eventually_exists_landauCriticalField_chainFineForm`: the lift `Φ(B)`, read
+  on the torus sequence, is `a₀𝓗` for a Landau critical field `𝓗` of the data `e^{iℓB}`.
 * `ZeroCouplingSetting.analyticAt_chainConstraintMap`,
   `ZeroCouplingSetting.hasFDerivAt_chainConstraintMap`: `F₁` is analytic at `0` with `DF₁(0) = E₁`.
 * `ZeroCouplingSetting.eventually_chainConstraintMap_formCast_landauLift`: `F₁(Φ(B)) = L^{n+1}B`
@@ -106,6 +110,36 @@ theorem chainTopRows_apply (n m : ℕ) (R : SequenceIndex.LBond (P.chainTorus n 
         (b.1, b.2.cast (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)).symm)
         (DomainSeq.mem_torus_layerBonds.2 rfl))) :=
   rfl
+
+/-- **Every bond of the single layer of the torus sequence is read by `chainTopRows`**: the
+bonds of the layers of the torus sequence of the chain have the scale `n + 1`
+(`DomainSeq.scale_torus`), and are those of `T^{(n+1)}` (`DomainSeq.layerBondEquiv`). -/
+theorem exists_chainTopRows_apply_eq (n m : ℕ)
+    (R : SequenceIndex.LBond (P.chainTorus n m).toSeqDom → Mat)
+    (c : SequenceIndex.LBond (P.chainTorus n m).toSeqDom) :
+    ∃ b, (P.chainTopRows n m R).ofLp b = LieSpace.proj G.lieInput_of_compactSpace (R c) := by
+  obtain ⟨⟨j, y, μ⟩, hc⟩ := c
+  obtain rfl : j = n + 1 := DomainSeq.scale_torus ⟨(j, y, μ), hc⟩
+  have hk : n + 1 ≤ (P.chainScales n m).k := P.le_chainScales_k m le_rfl
+  refine ⟨(μ, ((P.chainTorus n m).lbondSite ⟨(n + 1, y, μ), hc⟩).cast
+    (Scales.cellNum_eq_nn hk)), ?_⟩
+  rw [chainTopRows_apply]
+  congr 2
+  refine Subtype.ext (Prod.ext rfl (Prod.ext ?_ rfl))
+  have hx := Site.cast_symm_cast (Scales.cellNum_eq_nn hk)
+    ((P.chainTorus n m).lbondSite ⟨(n + 1, y, μ), hc⟩ : Site ((P.chainScales n m).cellNum (n + 1)))
+  exact (congrArg (fun x ↦ (P.chainScales n m).emb (((P.chainScales n m).cells (n + 1) hk).centre
+    x)) hx).trans ((P.chainTorus n m).emb_centre_lbondSite ⟨(n + 1, y, μ), hc⟩)
+
+/-- **A row with values in `𝔤` which `chainTopRows` reads as `0` is `0`**
+(`exists_chainTopRows_apply_eq`). -/
+theorem eq_zero_of_chainTopRows_eq_zero {n m : ℕ}
+    {R : SequenceIndex.LBond (P.chainTorus n m).toSeqDom → Mat} (hR : ∀ c, R c ∈ G.lie)
+    (h : P.chainTopRows n m R = 0) : R = 0 := by
+  funext c
+  obtain ⟨b, hb⟩ := P.exists_chainTopRows_apply_eq n m R c
+  rw [h, PiLp.zero_apply, LieSpace.proj_eq_mk (hR c)] at hb
+  exact (congrArg LieSpace.val hb).symm.trans (by simp)
 
 /-- **The rows of a field of `T^{(n+1)}` read back are the field**, on the level `n + 1` of the
 tower (`topFieldCast`). -/
@@ -211,15 +245,51 @@ theorem hasFDerivAt_chainConstraintMap (n m : ℕ) :
     smul_inv_smul₀ ha]
   exact (P.chainAverageOne_toLp n m X).symm
 
+/-- **Near `0` the lift is `a₀` times a Landau critical field** (Core `thm:background-field`(ii);
+Supplement `S-lem:level-lift`: `B_0 = a₀𝓗_k`): in the regime, on every torus of the chain, for `B`
+near `0` the lift `Φ(B)` of `B` in the Landau gauge, transported to the lattice `T^{(0)}` of the
+tower (`landauLift`; this is `chainLogField`) and read on the fine lattice of the torus sequence
+(`chainFineForm`), is `a₀A` for a Landau critical field `A` of the data `e^{iℓB}`
+(`RetainedVariational.LandauCriticalField`), `ℓB` the rows of `B` on the torus sequence.
+
+`A = 𝓗(ℓB)`, the Landau-gauge field: near `0`, `Φ(B)` is `a₀𝓗(ℓB)` projected on `𝔤`
+(`eventually_landauLift_eq`), and `𝓗(ℓB)` is a Landau critical field with values in `𝔤`
+(`RetainedVariational.IsLandauFamily`), where the projection is the identity. -/
+theorem eventually_exists_landauCriticalField_chainFineForm [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ᶠ B in 𝓝 0,
+      ∃ A, RetainedVariational.LandauCriticalField (P.chainTorus n m).toSeqDom
+          G.lieInput_of_compactSpace 1 RelativeAverage.oneC
+          ((P.chainTorus n m).layerRows G.lieInput_of_compactSpace (n + 1) B) A ∧
+        P.chainFineForm n m (formCast _ (P.chainScales n m).size_eq_nn (P.landauLift n m B)) =
+          PairConcrete.aC (P.chainTorus n m).toSeqDom • A := by
+  obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
+    G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
+    eventually_landauLift_eq] with P hMc hlift n m
+  set D := P.chainTorus n m
+  obtain ⟨⟨-, -, hL⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
+  set ℓ := D.layerRows G.lieInput_of_compactSpace (n + 1)
+  have ht : Tendsto ℓ (𝓝 0) (𝓝 0) := ℓ.continuous.tendsto' 0 0 (map_zero _)
+  filter_upwards [hlift n m, ht.eventually hL] with B hB hc
+  have hc := hc fun c ↦ D.lieRows_mem_lie _ c
+  refine ⟨_, hc, funext fun μ ↦ funext fun x ↦ ?_⟩
+  rw [chainFineForm_apply]
+  -- `formCast_apply` by unfolding: the lift is read at `cellNum 0 = size`, unseen by `rw`
+  erw [formCast_apply]
+  rw [hB]
+  simp only [Site.cast_cast, Site.cast_rfl, Pi.smul_apply]
+  rw [LieSpace.proj_eq_mk (G.smul_mem_lie (hc.mem_lie _ _) _)]
+  rfl
+
 /-- **`F₁(Φ(B)) = L^{n+1}B` near `0`** (Core `thm:background-field`(ii), `eq:constraint-field`;
 Supplement `S-lem:level-lift`(ii)): in the regime, on every torus of the chain, for `B` near `0`
 the constraint map at the lift `Φ(B)` of `B` in the Landau gauge, transported to the lattice
 `T^{(0)}` of the tower (`landauLift`; this is `chainLogField`), is `L^{n+1}B`, `B` read on the
 level `n + 1` (`topFieldCast`).
 
-Near `0`, `Φ(B)` is `a₀𝓗(ℓB)` read on the fine lattice (`eventually_landauLift_eq`), and `𝓗(ℓB)`
-is a Landau critical field of the data `e^{iℓB}` (`RetainedVariational.IsLandauFamily`): its
-relative average at `1` is the constraint `𝔟_{ℓB}`, which is `a_{n+1}⁻¹ℓB` on the single layer
+Near `0`, `Φ(B) = a₀A` for a Landau critical field `A` of the data `e^{iℓB}`
+(`eventually_exists_landauCriticalField_chainFineForm`): the relative average of `A` at `1` is the
+constraint `𝔟_{ℓB}`, which is `a_{n+1}⁻¹ℓB` on the single layer
 (`retainedBackgroundConstraint_one_apply`), with `a₀/a_{n+1} = L^{-(n+1)}`
 (`RetainedVariational.aC_mul_inv_ac`) and `L^{2(n+1)}L^{-(n+1)} = L^{n+1}`. -/
 theorem eventually_chainConstraintMap_formCast_landauLift [ConnectedSpace G.carrier] :
@@ -227,33 +297,15 @@ theorem eventually_chainConstraintMap_formCast_landauLift [ConnectedSpace G.carr
       P.chainConstraintMap n m
           (formCast _ (P.chainScales n m).size_eq_nn (P.landauLift n m B)) =
         ((L : ℝ) ^ (n + 1)) • P.topFieldCast n m B := by
-  obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
-    G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
-    eventually_landauLift_eq] with P hMc hlift n m
+  filter_upwards [eventually_exists_landauCriticalField_chainFineForm] with P hP n m
   set D := P.chainTorus n m
   set S := D.toSeqDom
-  obtain ⟨⟨-, -, hL⟩, -, -⟩ := hspec S rfl hMc P.twentySeven_le_R
-  set φ := RetainedVariational.trivialLandauField S G.lieInput_of_compactSpace
   set ℓ := D.layerRows G.lieInput_of_compactSpace (n + 1)
   have ht : Tendsto ℓ (𝓝 0) (𝓝 0) := ℓ.continuous.tendsto' 0 0 (map_zero _)
-  filter_upwards [hlift n m, ht.eventually hL,
-    ht.eventually (Metric.ball_mem_nhds 0 (Real.log_pos one_lt_two))] with B hB hc hball
-  have hc := hc fun c ↦ D.lieRows_mem_lie _ c
+  filter_upwards [hP n m, ht.eventually (Metric.ball_mem_nhds 0 (Real.log_pos one_lt_two))]
+    with B ⟨A, hc, hF⟩ hball
   have ha : PairConcrete.aC S ≠ 0 :=
     Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  -- the field of the fine lattice is `a₀𝓗(ℓB)`
-  have hF :
-      P.chainFineForm n m (formCast _ (P.chainScales n m).size_eq_nn (P.landauLift n m B)) =
-      PairConcrete.aC S • φ (ℓ B) := by
-    funext μ x
-    rw [chainFineForm_apply]
-    -- `formCast_apply` by unfolding: the lift is read at `cellNum 0 = size`, unseen by `rw`
-    erw [formCast_apply]
-    rw [hB]
-    simp only [Site.cast_cast, Site.cast_rfl, Pi.smul_apply]
-    rw [LieSpace.proj_eq_mk (G.smul_mem_lie (hc.mem_lie _ _) _)]
-    rfl
   rw [chainConstraintMap, hF, inv_smul_smul₀ ha, hc.relativeAverage_eq]
   refine PiLp.ext fun b ↦ ?_
   have hk : n + 1 ≤ (P.chainScales n m).k := P.le_chainScales_k m le_rfl

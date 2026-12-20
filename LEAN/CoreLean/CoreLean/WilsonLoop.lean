@@ -365,6 +365,7 @@ import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
 import CoreLean.WilsonLoop.Core.LandauConstraintMap
 import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
+import CoreLean.WilsonLoop.Core.LandauCriticalityMap
 import CoreLean.WilsonLoop.Core.LandauFamilyMap
 import CoreLean.WilsonLoop.Core.LandauFieldLinear
 import CoreLean.WilsonLoop.Core.LandauGaugeComponents

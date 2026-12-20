@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.BondLocalMap
 import CoreLean.WilsonLoop.Core.ConfigLog
 import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+import CoreLean.WilsonLoop.Core.LandauCriticalityMap
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
@@ -430,6 +431,11 @@ theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier]
   have _ := @isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.eventually_blochFibre_zero.{0, 0, 0, 0, 0, 0, 0}
   have _ := @isUnit_chainLandauGramSymbol_zero
+  -- the equations `F = Σ EᵢᵀFᵢ` of the Landau system: analytic, `DFᵢ(0) = Eᵢ`, linear along `Φ`
+  have _ := @hasFDerivAt_chainConstraintMap
+  have _ := @eventually_chainConstraintMap_formCast_landauLift
+  have _ := @hasFDerivAt_chainCriticalityMap
+  have _ := @eventually_chainCriticalityMap_formCast_landauLift
   -- the bilinear symbols of `D²F(0)`: the equations are bond-local maps, combined by linear maps
   have _ :=
     @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}

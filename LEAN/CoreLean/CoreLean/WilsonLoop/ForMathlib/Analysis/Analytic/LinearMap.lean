@@ -14,7 +14,9 @@ operations of linear algebra: composites (`AnalyticAt.linearMap_comp`), inverses
 at `t₀` is invertible (`AnalyticAt.linearMap_ringInverse`), and, over `ℝ`, adjoints
 (`AnalyticAt.linearMap_adjoint`), the orthogonal projections onto the ranges where the value at
 `t₀` is injective (`AnalyticAt.starProjection_range`), and the compressions by the projections onto
-the orthogonal complements of the ranges (`AnalyticAt.projCompress_orthogonal_range`).  Over `ℝ` a
+the orthogonal complements of the ranges (`AnalyticAt.projCompress_orthogonal_range`), and the
+orthogonal projections onto the kernels where the value at `t₀` is onto
+(`AnalyticAt.starProjection_ker`).  Over `ℝ` a
 family of symmetric operators is analytic as soon as its quadratic forms are
 (`analyticAt_iff_inner_of_isSymmetric`), the form in which the forms of the levels
 are known to be analytic.  These are the operations by which the operators of the levels of the
@@ -35,6 +37,8 @@ renormalisation group, and their determinants, are formed from the configuration
 * `AnalyticAt.starProjection_range`, `AnalyticAt.projCompress_orthogonal_range`: the projections
   onto the ranges of an analytic family, injective at `t₀`, and the compressions `(1 - Π) A (1 - Π)`
   by them, are analytic.
+* `AnalyticAt.starProjection_ker`: the projections onto the kernels of an analytic family, onto at
+  `t₀`, are analytic.
 
 ## Implementation notes
 
@@ -186,6 +190,21 @@ theorem AnalyticAt.starProjection_range {f : E → V →ₗ[ℝ] W}
   exact AnalyticAt.linearMap_comp hf (AnalyticAt.linearMap_comp
     (AnalyticAt.linearMap_ringInverse hff (isUnit_adjoint_comp_self hinj))
     (AnalyticAt.linearMap_adjoint hf)) w
+
+/-- **The orthogonal projections onto the kernels of an analytic family of linear maps are
+analytic where the family is onto**: the kernel of `f` is the orthogonal complement of the range
+of `f^*` (`LinearMap.orthogonal_range`), and `f^*` is injective where `f` is onto
+(`AnalyticAt.starProjection_range`). -/
+theorem AnalyticAt.starProjection_ker {f : E → V →ₗ[ℝ] W}
+    (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀) (hsurj : Function.Surjective (f t₀)) (v : V) :
+    AnalyticAt ℝ (fun t ↦ (ker (f t)).starProjection v) t₀ := by
+  have hinj : Function.Injective (f t₀).adjoint := by
+    rw [← ker_eq_bot, ← orthogonal_range, range_eq_top.2 hsurj, Submodule.top_orthogonal_eq_bot]
+  have h (t : E) : ker (f t) = (range (f t).adjoint)ᗮ := by
+    rw [orthogonal_range, adjoint_adjoint]
+  simp only [h, Submodule.starProjection_orthogonal_val]
+  exact analyticAt_const.sub (AnalyticAt.starProjection_range (AnalyticAt.linearMap_adjoint hf)
+    hinj v)
 
 /-- **The compressions `(1 - Π) A (1 - Π)` of an analytic family of operators by the projections
 `1 - Π` onto the orthogonal complements of the ranges of an analytic family of linear maps are

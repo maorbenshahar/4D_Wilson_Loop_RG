@@ -31,6 +31,7 @@ orthogonality passes to the derivative (`ContinuousLinearMap.ker_le_ker_of_hasDe
 * `SFBox.cfgX_eq_expMul`: `e^{iX} = e^{ia(a⁻¹X)} 1`.
 * `curvaturePairing_formCast`, `Config.cast_toConfig_expField_one`: the transport along an
   equality of sizes.
+* `eventually_Qseq_cfgX_mem_lie`: near `0`, `Q(e^{iX})` preserves the forms with values in `𝔤`.
 * `curvaturePairing_eq_zero_of_hasDerivAt_criticalField`: the derivative at `0` of a path of
   critical fields `e^{iX(t)}` through `1` is critical for `⟨∂A, ∂A⟩` under the constraint
   `Q(1) A = 0`.
@@ -87,6 +88,51 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- The forms with values in `𝔤` on the fine lattice of a sequence `T`. -/
 local notation "Fld[" T ", " hG "]" => Fin 4 × Site (SequenceAverages.N0 T) → LieSpace hG
+
+/-- **Near `0` the linearised averages at `e^{iX}` preserve the forms with values in `𝔤`** (Core
+`def:operators`(i), `prop:relative-average`(i)): on a sequence of domains with `RM ≥ 4L` and the
+fine lattices of all levels of size at least `4h + 4`, for `X` with values in `𝔤` near `0` the
+linearised average `Q(e^{iX})` maps the forms with values in `𝔤` to rows with values in `𝔤`.  The
+plaquettes of `e^{iX}` tend to `1` with `X` (`SFAnalytic.plaq_cfgX_analyticAt`), and `e^{iX}` has
+its values in `G` (upstream's
+`CoreLean.BlockFormDirichlet.LayerBump.Qseq_mem_lie_of_plaquettes_uniform_active`). -/
+theorem eventually_Qseq_cfgX_mem_lie (hGc : IsClosed G.mats) {T : SeqDom}
+    (hRM : 4 * T.L ≤ T.R * T.L ^ T.mM)
+    (hn : ∀ l, 4 * hS T + 4 ≤ MultiscaleAverages.nn (hS T) T.mT T.k l) :
+    ∀ᶠ X in 𝓝 (0 : Fld[T, hG]), ∀ A : Form1 N (SequenceAverages.N0 T), (∀ i x, A i x ∈ G.lie) →
+      ∀ c, Qseq T (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (SFBox.cfgX (valForm hG X)) A c ∈
+        G.lie := by
+  have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
+  have hι : Tendsto (valForm hG (n := SequenceAverages.N0 T)) (𝓝 0) (𝓝 0) := by
+    have h := (LinearMap.continuous_of_finiteDimensional
+      (valForm hG (n := SequenceAverages.N0 T))).tendsto 0
+    rwa [map_zero] at h
+  obtain ⟨d, hd, hreal⟩ := BlockFormDirichlet.LayerBump.Qseq_mem_lie_of_plaquettes_uniform_active
+    G hGc hG T.L T.three_le_L
+  have hpos (j : ℕ) : 0 < d * (a0 T / Lattices.sp T.L T.k j) ^ 2 :=
+    mul_pos hd (pow_pos (div_pos (a0_pos T) (Lattices.sp_pos T.Lpos j)) 2)
+  -- the plaquettes of `e^{iX}` tend to `1`
+  have hplaq (j : ℕ) (μ ν : Fin 4) (x : Site (SequenceAverages.N0 T)) : ∀ᶠ X in 𝓝 (0 : Fld[T, hG]),
+      hs (((plaq (SFBox.cfgX (valForm hG X)) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
+        d * (a0 T / Lattices.sp T.L T.k j) ^ 2 := by
+    have hc := ((SFAnalytic.plaq_cfgX_analyticAt 0 μ ν x).continuousAt.tendsto.comp hι)
+    have h0 : ((plaq (SFBox.cfgX (0 : Form1 N (SequenceAverages.N0 T))) μ ν x :
+        (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) = 1 := by
+      rw [SFBox.cfgX_zero, plaq_oneC]
+      rfl
+    rw [h0] at hc
+    have ht := (hc.sub_const (1 : Mat)).norm
+    rw [sub_self, norm_zero] at ht
+    filter_upwards [ht.eventually (Iio_mem_nhds (hpos j))] with X hX
+    exact (hs_le_opNorm hN _).trans hX.le
+  have hall : ∀ᶠ X in 𝓝 (0 : Fld[T, hG]), ∀ j ∈ Finset.range (T.k + 1), ∀ μ ν x,
+      hs (((plaq (SFBox.cfgX (valForm hG X)) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
+        d * (a0 T / Lattices.sp T.L T.k j) ^ 2 :=
+    (Filter.eventually_all_finset _).2 fun j _ ↦ eventually_all.2 fun μ ↦
+      eventually_all.2 fun ν ↦ eventually_all.2 fun x ↦ hplaq j μ ν x
+  filter_upwards [hall] with X hX
+  exact hreal T rfl hRM (fun l _ ↦ hn l) _ (fun μ x ↦ LieSpace.expU_mem (hG := hG) (X (μ, x)))
+    hd.le le_rfl (fun j hj μ ν x _ ↦ hX j (Finset.mem_range.2 (by omega)) μ ν x)
 
 /-- **The derivative of a path of critical fields through `1` is critical for the linearised
 problem** (Core `def:minimal`(i), `thm:minimiser`(ii), `lem:current-expansion`; the linearised
@@ -172,34 +218,8 @@ theorem curvaturePairing_eq_zero_of_hasDerivAt_criticalField (hGc : IsClosed G.m
       LieSpace.proj_val]
   -- `Q(U(t))` maps the forms with values in `𝔤` to `𝔤` for `t` near `0`
   have hLie : ∀ᶠ t in 𝓝 0, ∀ A : Form1 N (SequenceAverages.N0 T), (∀ i x, A i x ∈ G.lie) →
-      ∀ c, Qseq T (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (U t) A c ∈ G.lie := by
-    obtain ⟨d, hd, hreal⟩ := BlockFormDirichlet.LayerBump.Qseq_mem_lie_of_plaquettes_uniform_active
-      G hGc hG T.L T.three_le_L
-    have hpos (j : ℕ) : 0 < d * (a0 T / Lattices.sp T.L T.k j) ^ 2 :=
-      mul_pos hd (pow_pos (div_pos (a0_pos T) (Lattices.sp_pos T.Lpos j)) 2)
-    -- the plaquettes of `U(t)` tend to `1`
-    have hplaq (j : ℕ) (μ ν : Fin 4) (x : Site (SequenceAverages.N0 T)) : ∀ᶠ t in 𝓝 (0 : ℝ),
-        hs (((plaq (U t) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
-          d * (a0 T / Lattices.sp T.L T.k j) ^ 2 := by
-      have hc : ContinuousAt (fun t ↦ ((plaq (U t) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)) 0 :=
-        (SFAnalytic.plaq_cfgX_analyticAt 0 μ ν x).continuousAt.comp_of_eq hιX hιX0
-      have h0 : ((plaq (U 0) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) = 1 := by
-        rw [hU0, plaq_oneC]
-        rfl
-      have ht : Tendsto (fun t ↦ ‖((plaq (U t) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖)
-          (𝓝 0) (𝓝 0) := by
-        simpa [ContinuousAt, h0] using (hc.sub (continuousAt_const (y := (1 : Mat)))).norm
-      filter_upwards [ht.eventually (Iio_mem_nhds (hpos j))] with t ht
-      exact (hs_le_opNorm hN _).trans ht.le
-    have hall : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ j ∈ Finset.range (T.k + 1), ∀ μ ν x,
-        hs (((plaq (U t) μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
-          d * (a0 T / Lattices.sp T.L T.k j) ^ 2 :=
-      (Filter.eventually_all_finset _).2 fun j _ ↦ eventually_all.2 fun μ ↦
-        eventually_all.2 fun ν ↦ eventually_all.2 fun x ↦ hplaq j μ ν x
-    filter_upwards [hall] with t ht
-    exact hreal T rfl hRM (fun l _ ↦ hn l) (U t)
-      (fun μ x ↦ LieSpace.expU_mem (hG := hG) (X t (μ, x))) hd.le le_rfl
-      (fun j hj μ ν x _ ↦ ht j (Finset.mem_range.2 (by omega)) μ ν x)
+      ∀ c, Qseq T (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (U t) A c ∈ G.lie :=
+    (hX0 ▸ hX.continuousAt.tendsto).eventually (eventually_Qseq_cfgX_mem_lie hG hGc hRM hn)
   -- the criticality along the path
   have hker : ∀ᶠ t in 𝓝 0,
       LinearMap.ker (Q t : Fld[T, hG] →ₗ[ℝ] (LBond T → LieSpace hG)) ≤
