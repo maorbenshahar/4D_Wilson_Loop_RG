@@ -46,7 +46,7 @@ The normal equations of the system, and the symbol of their Gram operator, are i
 * `ZeroCouplingSetting.chainLandauGaugeOne`: `E₃ = (1 - PᵀP) DᵀD Dᵀ`.
 * `ZeroCouplingSetting.chainLandauGramOne`: `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`.
 * `ZeroCouplingSetting.complexChainAverageOne`, … : the complex extensions of the operators.
-* `ZeroCouplingSetting.criticalitySymbol`, `ZeroCouplingSetting.landauGaugeSymbol`: the symbols
+* `criticalitySymbol`, `ZeroCouplingSetting.landauGaugeSymbol`: the symbols
   `(1 - q^*(qq^*)⁻¹q) h` of `E₂` and `(1 - g^*g) d^*d d^*` of `E₃`.
 * `ZeroCouplingSetting.topFieldCast`: the fields of the top lattice as fields of the level `n + 1`
   of the tower.
@@ -81,6 +81,40 @@ open Filter Representation AddAction
 noncomputable section
 
 namespace CoreLean.WilsonLoop
+
+section CriticalitySymbol
+
+open GaugeGroup
+
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- The real form `PiLp 2 (D → 𝔤)` of the `𝔤^c`-valued functions on a cell `D`. -/
+local notation "cellForm " D:max =>
+  RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
+
+/-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
+local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
+
+/-- **The symbol `(1 - q^*(qq^*)⁻¹q) h` of the criticality operator `E₂ = Π 𝐇(1)`**, for symbols
+`q` of `Q_{n+1}(1)` and `h` of `𝐇(1)`: the projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` taken fibrewise,
+`1 - P` with `P` the projection onto the range of `q(p)^*` (`RealForm.rangeProj`), for the extended
+inner products of the cells (`RealForm.adjoint`). -/
+def criticalitySymbol {D D' : Type} [Fintype D] [Fintype D']
+    (q : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ))
+    (h : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → 𝔤ᶜ)) (p : EuclideanSpace ℝ (Fin 4)) :
+    Module.End ℂ (D → 𝔤ᶜ) :=
+  (LinearMap.id - (cellForm D').rangeProj (cellForm D) ((cellForm D).adjoint (cellForm D') (q p)))
+    ∘ₗ h p
+
+/-- **The criticality symbol is `(1 - q^*(qq^*)⁻¹q) h`** (`RealForm.adjoint_adjoint`). -/
+theorem criticalitySymbol_eq {D D' : Type} [Fintype D] [Fintype D']
+    (q : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ))
+    (h : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → 𝔤ᶜ)) (p : EuclideanSpace ℝ (Fin 4)) :
+    criticalitySymbol q h p = (LinearMap.id - (cellForm D).adjoint (cellForm D') (q p) ∘ₗ
+      Ring.inverse (q p ∘ₗ (cellForm D).adjoint (cellForm D') (q p)) ∘ₗ q p) ∘ₗ h p := by
+  rw [criticalitySymbol, RealForm.rangeProj, RealForm.adjoint_adjoint]
+
+end CriticalitySymbol
 
 namespace ZeroCouplingSetting
 
@@ -338,16 +372,6 @@ theorem chainCriticalityOne_eq_zero_iff {n m : ℕ}
 
 /-! ### The symbols -/
 
-/-- **The symbol `(1 - q^*(qq^*)⁻¹q) h` of the criticality operator `E₂ = Π 𝐇(1)`**, for symbols
-`q` of `Q_{n+1}(1)` and `h` of `𝐇(1)`: the projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` taken fibrewise, for
-the extended inner products of the cells (`RealForm.adjoint`). -/
-def criticalitySymbol {D D' : Type} [Fintype D] [Fintype D']
-    (q : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ))
-    (h : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → 𝔤ᶜ)) (p : EuclideanSpace ℝ (Fin 4)) :
-    Module.End ℂ (D → 𝔤ᶜ) :=
-  (LinearMap.id - (cellForm D).adjoint (cellForm D') (q p) ∘ₗ
-    Ring.inverse (q p ∘ₗ (cellForm D).adjoint (cellForm D') (q p)) ∘ₗ q p) ∘ₗ h p
-
 /-- **The symbol of the criticality operator `E₂ = Π 𝐇(1)`** (Supplement `S-sec:symbols`,
 "Symbols": "inverses, projections ... are taken fibrewise"): along the chain, for symbols `q` of
 `Q_{n+1}(1)`, onto at every momentum, and `h` of `𝐇(1)`, continuous and periodic, the complex
@@ -374,7 +398,7 @@ theorem hasFibreSymbol_chainCriticalityOne (n : ℕ)
       Continuous (criticalitySymbol q h) ∧
       ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
         criticalitySymbol q h (p + ℓ) = criticalitySymbol q h p := by
-  unfold criticalitySymbol
+  simp only [funext (criticalitySymbol_eq q h)]
   -- the complex extensions commute with the translations
   have hQi (m : ℕ) :=
     (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_translationL2
