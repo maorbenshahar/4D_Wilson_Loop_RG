@@ -363,6 +363,7 @@ import CoreLean.WilsonLoop.Core.LabelShift
 import CoreLean.WilsonLoop.Core.LabelValue
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
+import CoreLean.WilsonLoop.Core.LandauConstraintMap
 import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
 import CoreLean.WilsonLoop.Core.LandauFamilyMap
 import CoreLean.WilsonLoop.Core.LandauFieldLinear

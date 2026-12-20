@@ -21,10 +21,13 @@ which the rows vanish, the constraint is `𝔟_Y(c) = a_c^{-1} Y(c)` for small `
 
 ## Main statements
 
-* `RetainedVariational.hasFDerivAt_relativeAverage_oneC`: the derivative of the relative average at
-  the trivial configuration is `Q(1)`.
+* `RetainedVariational.relativeAverage_oneC_expansion`,
+  `RetainedVariational.analyticAt_relativeAverage_oneC`,
+  `RetainedVariational.hasFDerivAt_relativeAverage_oneC`: the relative average at the trivial
+  configuration is analytic at `0`, with the derivative `Q(1)`.
 * `RetainedVariational.retainedBackgroundConstraint_one_apply`: `𝔟_Y(c) = a_c^{-1} Y(c)` at the
   trivial base if `Y` vanishes on the bonds below `c` and `‖Y(c)‖ < log 2`.
+* `RetainedVariational.aC_mul_inv_ac`: `a₀/a_c = L^{-j}`, `j` the scale of `c`.
 * `RetainedVariational.IsTrivialLandauFamily.Qseq_oneC_fderiv_eq`: `Q(1) H ℓ = Λ` for a real
   linear map `ℓ` into the rows with values in `𝔤`, `Λ` the derivative of `𝔟 ∘ ℓ` at `0`.
 * `RetainedVariational.IsTrivialLandauFamily.Qseq_oneC_fderiv_apply`: `Q(1) H Y (c) = a_c^{-1} Y(c)`
@@ -55,25 +58,40 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The derivative of the relative average at the trivial configuration is `Q(1)`** (Core
-`prop:relative-average-order`(i) at `U = 1`: `X(A) = Q(1)A + a_c^{-1}𝖢(1; A)`, the remainder
-vanishing to the second order).  The levels of the trivial configuration are trivial
-(`LevelsBridge.mpow_oneC`), where the relative averages are analytic
+/-- **The relative average at the trivial configuration is analytic at `0` with the derivative
+`Q(1)`** (Core `prop:relative-average-order`(i) at `U = 1`: `X(A) = Q(1)A + a_c^{-1}𝖢(1; A)`, the
+remainder analytic and vanishing to the second order).  The levels of the trivial configuration
+are trivial (`LevelsBridge.mpow_oneC`), where the relative averages are analytic
 (`RelativeAverage.goodAt_oneC`, `RelativeAverage.loopsGood_oneC`), so that
 `relativeAverage_expansion_at_zero_of_rows` applies. -/
-theorem hasFDerivAt_relativeAverage_oneC (S : SeqDom) :
-    HasFDerivAt (relativeAverage S RelativeAverage.oneC)
-      (Qseq S (fun _ ↦ True) (fun W : GLN ↦ LogM (W : Mat))
-        RelativeAverage.oneC).toContinuousLinearMap 0 := by
+theorem relativeAverage_oneC_expansion (S : SeqDom) :
+    AnalyticAt ℂ (relativeAverage (N := N) S RelativeAverage.oneC) 0 ∧
+      HasFDerivAt (relativeAverage S RelativeAverage.oneC)
+        (Qseq S (fun _ ↦ True) (fun W : GLN ↦ LogM (W : Mat))
+          RelativeAverage.oneC).toContinuousLinearMap 0 := by
   have hlev : ∀ j < S.k, RemainderLink.AnLevel (MultiscaleAverages.Mpow (hS S) S.mT S.k
       (fun _ ↦ True) (fun W : GLN ↦ LogM (W : Mat)) RelativeAverage.oneC j) (hS S) :=
     fun j _ ↦ by
       rw [LevelsBridge.mpow_oneC]
       exact RemainderLink.anLevel_of_good (fun _ ↦ RelativeAverage.goodAt_oneC _ _)
         fun _ _ ↦ RelativeAverage.loopsGood_oneC _ _ _
-  exact (relativeAverage_expansion_at_zero_of_rows S _
+  exact relativeAverage_expansion_at_zero_of_rows S _
     (fun c ↦ RemainderLink.remMap_analyticAt S _ _ _ hlev c)
-    fun c ↦ RemainderLink.remMap_hasFDerivAt S _ _ _ (fun j hj ↦ (hlev j hj).diffLevel) c).2
+    fun c ↦ RemainderLink.remMap_hasFDerivAt S _ _ _ (fun j hj ↦ (hlev j hj).diffLevel) c
+
+/-- **The relative average at the trivial configuration is analytic at `0`**
+(`relativeAverage_oneC_expansion`). -/
+theorem analyticAt_relativeAverage_oneC (S : SeqDom) :
+    AnalyticAt ℂ (relativeAverage (N := N) S RelativeAverage.oneC) 0 :=
+  (relativeAverage_oneC_expansion S).1
+
+/-- **The derivative of the relative average at the trivial configuration is `Q(1)`**
+(`relativeAverage_oneC_expansion`). -/
+theorem hasFDerivAt_relativeAverage_oneC (S : SeqDom) :
+    HasFDerivAt (relativeAverage S RelativeAverage.oneC)
+      (Qseq S (fun _ ↦ True) (fun W : GLN ↦ LogM (W : Mat))
+        RelativeAverage.oneC).toContinuousLinearMap 0 :=
+  (relativeAverage_oneC_expansion S).2
 
 /-- **The constraint of the data `e^{iY}` at the trivial base** (Core `eq:constraint-field`;
 Supplement `S-lem:level-lift`(ii): "at the trivial data the constraint field on a bond `c` of the
@@ -94,6 +112,18 @@ theorem retainedBackgroundConstraint_one_apply {S : SeqDom} {Y : LBond S → Mat
   simp only [inv_one, one_mul, mul_one, Pi.one_apply, retainedBackgroundMovedData]
   rw [CoreLean.expU_val, Logarithm.principalLog_eq_LogM (norm_exp_sub_one_lt_one hIY),
     LogM_exp hIY, smul_smul, mul_inv_rev, mul_assoc, inv_mul_cancel₀ Complex.I_ne_zero, mul_one]
+
+/-- **`a₀/a_c = L^{-j}`**, `j` the scale of the bond `c` (Core `def:operators`: `a_j = L^j a₀`):
+the spacing of the fine lattice over that of the bond. -/
+theorem aC_mul_inv_ac (S : SeqDom) (c : LBond S) :
+    PairConcrete.aC S * ((c.ac : ℝ) : ℂ)⁻¹ = (((S.L : ℝ) ^ c.scale)⁻¹ : ℝ) := by
+  have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
+  have hL : (S.L : ℂ) ≠ 0 := Nat.cast_ne_zero.2 S.Lpos.ne'
+  change ((SequenceAverages.a0 S : ℝ) : ℂ) *
+    ((((S.L : ℝ) ^ c.scale * SequenceAverages.a0 S : ℝ)) : ℂ)⁻¹ = _
+  push_cast
+  field_simp
 
 variable {G : GaugeGroup N} {S : SeqDom} {hG : G.LieInput}
   {φ : (LBond S → Matrix (Fin N) (Fin N) ℂ) → Form1 N (SequenceAverages.N0 S)}
