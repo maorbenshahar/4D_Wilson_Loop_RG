@@ -27,23 +27,26 @@ the level gives the analyticity of `M^j`.  Upstream's counterpart, for its holom
 * `CoreLean.MultiscaleAverages.analyticAt_Mpow_inBall_apply`: **the Core's `M^j` is holomorphic**
   along analytic families, at a configuration whose loops of every level lie strictly inside the
   ball of radius `r ≤ 1` (Core `lem:average-domain`(ii), iterated).
-* `CoreLean.WilsonLoop.analyticAt_unitConfig_apply`,
-  `CoreLean.WilsonLoop.analyticAt_smul_unitQc_unitConfig`: along analytic families through the
-  trivial configuration, `V^{(n)} = M^n(𝐔)` and `L q_c` at `V^{(n)}` are holomorphic (Core
-  `lem:unit-average-bond`(i)).
-* `CoreLean.WilsonLoop.DomainSeq.analyticAt_smul_unitQc_config_stepData`: the same for the maps
+* `CoreLean.WilsonLoop.analyticAt_unitConfig_apply_of_mpowAvgLoopsLtIn`,
+  `CoreLean.WilsonLoop.analyticAt_smul_unitQc_unitConfig_of_mpowAvgLoopsLtIn`: along analytic
+  families through a configuration whose loops of the averages lie in the ball,
+  `V^{(n)} = M^n(𝐔)` and `L q_c` at `V^{(n)}` are holomorphic (Core `lem:unit-average-bond`(i));
+  `analyticAt_unitConfig_apply`, `analyticAt_smul_unitQc_unitConfig`: the trivial configuration.
+* `CoreLean.WilsonLoop.DomainSeq.analyticAt_smul_unitQc_config_stepData_of_mpowAvgLoopsLtIn`,
+  `CoreLean.WilsonLoop.DomainSeq.analyticAt_smul_unitQc_config_stepData`: the same for the maps
   `L q_c` of the data of a step (`DomainSeq.stepData`), for every sequence of domains.
-* `CoreLean.WilsonLoop.DomainSeq.analyticAt_unitQcLie_config_stepData`: the real maps `L q_c` of
-  `𝔤` (`unitQcLie`) of the data of a step are real analytic along real families through `1`.
+* `CoreLean.WilsonLoop.DomainSeq.analyticAt_unitQcLie_config_stepData_of_mpowAvgLoopsLtIn`,
+  `CoreLean.WilsonLoop.DomainSeq.analyticAt_unitQcLie_config_stepData`: the real maps `L q_c` of
+  `𝔤` (`unitQcLie`) of the data of a step are real analytic along real families through such a
+  configuration, and through `1`.
 
 ## Implementation notes
 
-The general statement `analyticAt_Mpow_inBall_apply` takes the strict loop conditions at the base
-configuration as hypotheses; the statements about `V^{(n)}` and `L q_c` are made at the trivial
-configuration, where they hold (`MultiscaleAverages.Mpow_inBall_one`,
-`Config.avgLoopsLtAt_one`), which is the case the coefficients at
-zero coupling use.  At a general background of a step they follow from the same theorem once the
-strict loop conditions of its averages are derived from the regularity of the field.
+The statements take the strict loop conditions at the base configuration as hypotheses
+(`MpowAvgLoopsLtIn` below the level, `Config.AvgLoopsLtAt` at the bond); at the trivial
+configuration they hold (`MultiscaleAverages.Mpow_inBall_one`, `Config.avgLoopsLtAt_one`), and at
+a regular field they follow from the regularity
+(`exists_avgLoopsLtInBelow_of_mem_regularFields`, `Core/FieldAverageAnalytic.lean`).
 
 ## References
 
@@ -137,18 +140,44 @@ variable {S : SeqDom} {r : ℝ} {n : ℕ} {L m : ℕ} {e : nn (hS S) S.mT S.k n 
 theorem unitConfig_one (hn : n ≤ S.k) : unitConfig S r 1 n e = (1 : Config N (L * m)) := by
   rw [unitConfig, Mpow_inBall_one hn, Config.cast_one]
 
+/-- **The average `V^{(n)} = M^n(𝐔)` is holomorphic in `𝐔` where the loops of the averages lie in
+the ball** (Core, `lem:average-domain`(ii) along the levels): along a family of configurations
+with values analytic at `p₀`, if the loops of the averages of `𝐔(p₀)` below the level `n` lie in
+the open ball of radius `r ≤ 1`, the values of `V^{(n)}(𝐔(p))` are analytic at `p₀`
+(`analyticAt_Mpow_inBall_apply`). -/
+theorem analyticAt_unitConfig_apply_of_mpowAvgLoopsLtIn [NeZero (L * m)] (hr₁ : r ≤ 1)
+    (hn : n ≤ S.k) (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀)
+    (h₀ : MpowAvgLoopsLtIn (hS S) S.mT S.k r n (U p₀)) (σ : Fin 4) (w : Site (L * m)) :
+    AnalyticAt ℂ (fun p ↦ ((unitConfig S r (U p) n e σ w : GLN) : Mat)) p₀ := by
+  simp only [unitConfig, Config.cast_apply]
+  exact analyticAt_Mpow_inBall_apply hr₁ hU n hn h₀ σ _
+
 /-- **The average `V^{(n)} = M^n(𝐔)` is holomorphic in `𝐔` near the trivial configuration** (Core,
 `lem:average-domain`(ii) along the levels, at the trivial field): along a family of configurations
 with values analytic at `p₀` and `𝐔(p₀) = 1`, for `0 < r ≤ 1`, the values of `V^{(n)}(𝐔(p))` are
-analytic at `p₀` (`analyticAt_Mpow_inBall_apply`; the loops of the averages of the trivial
-configuration are trivial, `Mpow_inBall_one`, `Config.avgLoopsLtAt_one`). -/
+analytic at `p₀` (`analyticAt_unitConfig_apply_of_mpowAvgLoopsLtIn`; the loops of the averages of
+the trivial configuration are trivial, `mpowAvgLoopsLtIn_one`). -/
 theorem analyticAt_unitConfig_apply [NeZero (L * m)] (hr : 0 < r) (hr₁ : r ≤ 1) (hn : n ≤ S.k)
     (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) (σ : Fin 4)
     (w : Site (L * m)) :
-    AnalyticAt ℂ (fun p ↦ ((unitConfig S r (U p) n e σ w : GLN) : Mat)) p₀ := by
-  simp only [unitConfig, Config.cast_apply]
-  exact analyticAt_Mpow_inBall_apply hr₁ hU n hn (by rw [h1]; exact mpowAvgLoopsLtIn_one hr n)
-    σ _
+    AnalyticAt ℂ (fun p ↦ ((unitConfig S r (U p) n e σ w : GLN) : Mat)) p₀ :=
+  analyticAt_unitConfig_apply_of_mpowAvgLoopsLtIn hr₁ hn hU
+    (by rw [h1]; exact mpowAvgLoopsLtIn_one hr n) σ w
+
+/-- **`L q_c` at `V^{(n)} = M^n(𝐔)` is holomorphic in `𝐔` where the loops of the averages lie in
+the ball** (Core, `lem:unit-average-bond`(i) at the average `V^{(n)}` of `def:unit-form`, at a
+regular background): along a family of configurations with values analytic at `p₀`, for odd `L`
+and `r ≤ 1`, if the loops of the averages of `𝐔(p₀)` below the level `n` and those of the bond `c`
+at `V^{(n)}(𝐔(p₀))` lie in the open ball of radius `r`, then `p ↦ L q_c(V^{(n)}(𝐔(p)))` is
+analytic at `p₀` (`analyticAt_unitConfig_apply_of_mpowAvgLoopsLtIn`,
+`analyticAt_smul_unitQc_comp`). -/
+theorem analyticAt_smul_unitQc_unitConfig_of_mpowAvgLoopsLtIn [NeZero (L * m)] (hL : Odd L)
+    (hr₁ : r ≤ 1) (hn : n ≤ S.k) (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀)
+    (h₀ : MpowAvgLoopsLtIn (hS S) S.mT S.k r n (U p₀)) {c : Fin 4 × Site m}
+    (hc : (unitConfig S r (U p₀) n e).AvgLoopsLtAt r L c.1 c.2) :
+    AnalyticAt ℂ (fun p ↦ (L : ℂ) • unitQc r L (unitConfig S r (U p) n e) c) p₀ :=
+  analyticAt_smul_unitQc_comp hL hr₁ (analyticAt_unitConfig_apply_of_mpowAvgLoopsLtIn hr₁ hn hU h₀)
+    hc
 
 /-- **`L q_c` at `V^{(n)} = M^n(𝐔)` is holomorphic in `𝐔` near the trivial configuration** (Core,
 `lem:unit-average-bond`(i) at the average `V^{(n)}` of `def:unit-form`): along a family of
@@ -160,9 +189,10 @@ theorem analyticAt_smul_unitQc_unitConfig [NeZero (L * m)] (hL : Odd L) (hr : 0 
     (hn : n ≤ S.k) (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1)
     (c : Fin 4 × Site m) :
     AnalyticAt ℂ (fun p ↦ (L : ℂ) • unitQc r L (unitConfig S r (U p) n e) c) p₀ :=
-  analyticAt_smul_unitQc_comp hL hr₁ (analyticAt_unitConfig_apply hr hr₁ hn hU h1) <| by
-    rw [h1, unitConfig_one hn]
-    exact Config.avgLoopsLtAt_one hr
+  analyticAt_smul_unitQc_unitConfig_of_mpowAvgLoopsLtIn hL hr₁ hn hU
+    (by rw [h1]; exact mpowAvgLoopsLtIn_one hr n) <| by
+      rw [h1, unitConfig_one hn]
+      exact Config.avgLoopsLtAt_one hr
 
 end UnitConfig
 
@@ -179,6 +209,31 @@ section Complex
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {U : E → Config N S.size}
   {J : E → Form1 N S.size} {p₀ : E}
+
+/-- **The maps `L q_c` of the data of a step are holomorphic in the configuration where the loops
+of the averages lie in the ball** (Core, `lem:unit-average-bond`(i) at the average
+`V^{(n)} = M^n(𝐔)` of `def:unit-form`, at a regular background): along a family of configurations
+of the fine lattice with values analytic at `p₀`, at every family of currents, for `r ≤ 1`, if the
+loops of the averages of `𝐔(p₀)` below the level `n` and those of the bond `c` at the average of
+the data at `𝐔(p₀)` lie in the open ball of radius `r`, then `p ↦ L q_c` at the average of the data
+of the step at `(𝐔(p), 𝐉(p))` is analytic at `p₀`
+(`analyticAt_smul_unitQc_unitConfig_of_mpowAvgLoopsLtIn`). -/
+theorem analyticAt_smul_unitQc_config_stepData_of_mpowAvgLoopsLtIn (hr₁ : r ≤ 1)
+    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀)
+    (h₀ : MpowAvgLoopsLtIn S.blockRadius S.mT S.k r n ((U p₀).cast S.size_eq_nn))
+    {c : Fin 4 × Site (S.cellNum (n + 1))}
+    (hc : (D.stepData r n hn (U p₀) (J p₀)).config.AvgLoopsLtAt r S.L c.1 c.2) :
+    AnalyticAt ℂ (fun p ↦ (S.L : ℂ) • unitQc r S.L (D.stepData r n hn (U p) (J p)).config c)
+      p₀ := by
+  have hn' : n ≤ (RetainedUnit.oldSeq D.toSeqDom n).k := by
+    change n ≤ S.k
+    omega
+  simp only [config_stepData] at hc ⊢
+  refine analyticAt_smul_unitQc_unitConfig_of_mpowAvgLoopsLtIn
+    (U := fun p ↦ (U p).cast (D.size_eq_N0_oldSeq n)) (p₀ := p₀) S.odd_L hr₁ hn' (fun σ w ↦ ?_)
+    h₀ hc
+  simp only [Config.cast_apply]
+  exact hU σ _
 
 /-- **The maps `L q_c` of the data of a step are holomorphic in the configuration near `1`** (Core,
 `lem:unit-average-bond`(i) at the average `V^{(n)} = M^n(𝐔)` of `def:unit-form`): along a family
@@ -203,28 +258,54 @@ theorem analyticAt_smul_unitQc_config_stepData (hr : 0 < r) (hr₁ : r ≤ 1)
 end Complex
 
 /-- **The real maps `L q_c` of `𝔤` of the data of a step are real analytic along real families
+where the loops of the averages lie in the ball** (Core, `lem:unit-average-bond`(i) at the average
+`V^{(n)} = M^n(𝐔)` of `def:unit-form`, at a regular background): along a family of configurations
+of the fine lattice, over a real normed space, with values real analytic at `p₀`, at every family
+of currents, for `r ≤ 1`, if the loops of the averages of `𝐔(p₀)` below the level `n` and those of
+the bond `c` at the average of the data at `𝐔(p₀)` lie in the open ball of radius `r`, the real
+linear maps `L q_c` of `𝔤` (`unitQcLie`) at the average of the data of the step at `(𝐔(p), 𝐉(p))`,
+applied to any `X ∈ 𝔤`, are real analytic at `p₀`.  The complex maps are holomorphic along complex
+families through `𝐔(p₀)` (`analyticAt_smul_unitQc_config_stepData_of_mpowAvgLoopsLtIn`), hence
+real analytic along real families (`Config.analyticAt_comp_of_forall_analyticAt`), and
+`unitQcLie` is their compression to `𝔤`, a real linear function of them. -/
+theorem analyticAt_unitQcLie_config_stepData_of_mpowAvgLoopsLtIn {G : GaugeGroup N}
+    (hG : G.LieInput) (hr₁ : r ≤ 1) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N S.size} {J : E → Form1 N S.size} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀)
+    (h₀ : MpowAvgLoopsLtIn S.blockRadius S.mT S.k r n ((U p₀).cast S.size_eq_nn))
+    {c : Fin 4 × Site (S.cellNum (n + 1))}
+    (hc : (D.stepData r n hn (U p₀) 0).config.AvgLoopsLtAt r S.L c.1 c.2) (X : LieSpace hG) :
+    AnalyticAt ℝ (fun p ↦ unitQcLie hG r S.L (D.stepData r n hn (U p) (J p)).config c X) p₀ := by
+  have hq : AnalyticAt ℝ (fun p ↦ ((S.L : ℂ) • unitQc r S.L (D.stepData r n hn (U p) 0).config c)
+      (LieSpace.val X)) p₀ :=
+    Config.analyticAt_comp_of_forall_analyticAt (U := U) (F := fun V ↦
+      ((S.L : ℂ) • unitQc r S.L (D.stepData r n hn V 0).config c) (LieSpace.val X))
+      (fun _ _ hV hV₀ ↦ (D.analyticAt_smul_unitQc_config_stepData_of_mpowAvgLoopsLtIn hn hr₁
+        (J := fun _ ↦ 0) hV (by rwa [hV₀]) (by rwa [hV₀])).clm_apply analyticAt_const) hU
+  exact ((LieSpace.proj hG).toContinuousLinearMap.analyticAt _).comp hq
+
+/-- **The real maps `L q_c` of `𝔤` of the data of a step are real analytic along real families
 through `1`** (Core, `lem:unit-average-bond`(i) at the average `V^{(n)} = M^n(𝐔)` of
 `def:unit-form`, read on the gauge fields): along a family of configurations of the fine lattice,
 over a real normed space, with values real analytic at `p₀` and `𝐔(p₀) = 1`, at every family of
 currents, for `0 < r ≤ 1`, the real linear maps `L q_c` of `𝔤` (`unitQcLie`) at the average of the
 data of the step at `(𝐔(p), 𝐉(p))`, applied to any `X ∈ 𝔤`, are real analytic at `p₀`, at every
-bond `c` of `T^{(n+1)}`.  The complex maps are holomorphic along complex families
-(`analyticAt_smul_unitQc_config_stepData`), hence real analytic along real families
-(`Config.analyticAt_comp_of_forall_analyticAt`), and `unitQcLie` is their compression to `𝔤`, a
-real linear function of them. -/
+bond `c` of `T^{(n+1)}`: the loops of the averages of `1` are trivial
+(`analyticAt_unitQcLie_config_stepData_of_mpowAvgLoopsLtIn`). -/
 theorem analyticAt_unitQcLie_config_stepData {G : GaugeGroup N} (hG : G.LieInput) (hr : 0 < r)
     (hr₁ : r ≤ 1) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : E → Config N S.size}
     {J : E → Form1 N S.size} {p₀ : E}
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1)
     (c : Fin 4 × Site (S.cellNum (n + 1))) (X : LieSpace hG) :
     AnalyticAt ℝ (fun p ↦ unitQcLie hG r S.L (D.stepData r n hn (U p) (J p)).config c X) p₀ := by
-  have hq : AnalyticAt ℝ (fun p ↦ ((S.L : ℂ) • unitQc r S.L (D.stepData r n hn (U p) 0).config c)
-      (LieSpace.val X)) p₀ :=
-    Config.analyticAt_comp_of_forall_analyticAt (U := U) (F := fun V ↦
-      ((S.L : ℂ) • unitQc r S.L (D.stepData r n hn V 0).config c) (LieSpace.val X))
-      (fun _ _ hV hV₀ ↦ (D.analyticAt_smul_unitQc_config_stepData hn hr hr₁ hV (hV₀.trans h1)
-        c).clm_apply analyticAt_const) hU
-  exact ((LieSpace.proj hG).toContinuousLinearMap.analyticAt _).comp hq
+  have hn' : n ≤ (RetainedUnit.oldSeq D.toSeqDom n).k := by
+    change n ≤ S.k
+    omega
+  refine D.analyticAt_unitQcLie_config_stepData_of_mpowAvgLoopsLtIn hn hG hr₁ hU
+    (by rw [h1, Config.cast_one]; exact mpowAvgLoopsLtIn_one hr n) ?_ X
+  rw [h1, config_stepData, Config.cast_one]
+  convert Config.avgLoopsLtAt_one hr
+  exact unitConfig_one hn'
 
 end DomainSeq
 

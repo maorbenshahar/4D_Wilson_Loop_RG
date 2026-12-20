@@ -41,7 +41,7 @@ logarithm is analytic.
 * `CoreLean.WilsonLoop.exists_analyticAt_unitRealForm_torusUnitData`,
   `CoreLean.WilsonLoop.exists_analyticAt_unitQcLie_torusUnitData`: Core `thm:unit-lattice`(iii)
   and `lem:unit-average-bond`(i) along the analytic families of gauge fields through a regular
-  field, at every step of a torus (the second sorried);
+  field, at every step of a torus;
   `CoreLean.WilsonLoop.analyticAt_gaussianNormalisation_of_isRealUnitAverage`: the normalisation
   is analytic along the families along which its closed form holds.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_levelMinimiser`: Core
@@ -158,6 +158,7 @@ theorem exists_analyticAt_unitRealForm_torusUnitData [ConnectedSpace G.carrier] 
   rw [hT]
   exact h
 
+omit [NeZero N] in
 /-- **The maps `L q_c` of `𝔤` of the step are analytic along the analytic families through the
 regular configurations** (Core, `lem:unit-average-bond`(i) at a regular background: `F(B)(c)`,
 hence its linear part `L Q̃`, is holomorphic in the configuration on the domain of the averages;
@@ -167,7 +168,12 @@ that on every torus with the scale factor `L`, at every step `n → n + 1`, alon
 `n + 1` with a constant `0 ≤ α ≤ α₀`, the real linear maps `L q_c` of `𝔤` (`unitQcLie`) at the
 average `V^{(n)}` of the data of the step at `U(p)` are analytic at `p₀`, at every bond `c`.  At
 `U₀ = 1` it is `DomainSeq.analyticAt_unitQcLie_config_stepData`, which holds without the
-regularity. -/
+regularity.
+
+The loops of the averages of `U₀` below the level `n + 1` lie in the open ball of radius `r`
+(`exists_avgLoopsLtInBelow_of_mem_regularFields`): those below `n` make `M^n` holomorphic, and
+those of the level `n` put `M^n U₀` in the domain where `L q_c` is holomorphic
+(`DomainSeq.analyticAt_unitQcLie_config_stepData_of_mpowAvgLoopsLtIn`). -/
 theorem exists_analyticAt_unitQcLie_torusUnitData [ConnectedSpace G.carrier] (hG : G.LieInput)
     {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ α₀ > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
@@ -179,7 +185,19 @@ theorem exists_analyticAt_unitQcLie_torusUnitData [ConnectedSpace G.carrier] (hG
         ∀ (c : Fin 4 × Site (S.cellNum (n + 1))) (X : LieSpace hG),
         AnalyticAt ℝ (fun p ↦ unitQcLie hG r S.L
           (torusUnitData hG S e he R r n hn (U p).toConfig).config c X) p₀ := by
-  sorry
+  obtain ⟨α₀, hα₀, hloops⟩ := exists_avgLoopsLtInBelow_of_mem_regularFields hG hr L
+  refine ⟨α₀, hα₀, fun {S} hSL e he R _ n hn α hα hαα₀ U₀ hU₀ E _ _ U p₀ hp₀ hU c X ↦ ?_⟩
+  have hb := hloops hSL hn hα hαα₀ U₀ hU₀
+  set D := DomainSeq.torus S e he R (n + 1) hn
+  have h₀ : MultiscaleAverages.MpowAvgLoopsLtIn S.blockRadius S.mT S.k r n
+      ((U p₀).toConfig.cast S.size_eq_nn) := by
+    rw [hp₀, ← GField.toConfig_cast]
+    exact (hb.mono n.le_succ :)
+  have hc : (D.stepData r n hn (U p₀).toConfig 0).config.AvgLoopsLtAt r S.L c.1 c.2 := by
+    rw [D.config_stepData_toConfig hr n hn, hp₀]
+    exact (GField.avgLoopsLtInBelow_iff S hr).1 hb n n.lt_succ_self hn c.1 c.2
+  exact D.analyticAt_unitQcLie_config_stepData_of_mpowAvgLoopsLtIn hn hG hr.lt_one.le
+    (J := fun p ↦ current (S.spacing 0 : ℂ) hG (U p).toConfig) hU h₀ hc X
 
 omit [CompactSpace G.carrier] in
 /-- **The Gaussian normalisation is analytic along the families along which its closed form

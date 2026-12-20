@@ -18,6 +18,7 @@ of the moved minimisers is stated (`ZeroCouplingSetting.analyticAt_levelMinimise
 
 ## Main statements
 
+* `GField.avgLoopsLtInBelow_iff`: the condition read on the averages `fieldAverage`.
 * `GField.avgLoopsLtInBelow_of_plaqDev_le` (Core `lem:average-domain`(i)): it holds if the
   averages have plaquettes at most `α` with `√N · 4L² α < r`.
 * `exists_avgLoopsLtInBelow_of_mem_regularFields` (Core `lem:average-domain`(i),
@@ -83,6 +84,22 @@ theorem GField.avgLoopsLtInBelow_one (S : Scales) (hr : 0 < r) (j : ℕ) :
   rw [GField.AvgLoopsLtInBelow, GField.cast_one, GField.toConfig_one]
   exact mpowAvgLoopsLtIn_one hr j
 
+/-- **The condition read on the averages of our lattices**: the loops of the averages of `V` below
+the level `j` lie in the open ball of radius `r` if and only if, at every level `i < j`, `i < k`,
+the average `M^i V` (`fieldAverage`), read on the unit lattice of `T^{(i+1)}`, satisfies
+`Config.AvgLoopsLtIn r L` (`toConfig_fieldAverage_cast`, `Config.avgLoopsLtIn_cast_iff`). -/
+theorem GField.avgLoopsLtInBelow_iff (S : Scales) (hr : G.IsLogRadius r) {j : ℕ}
+    {V : GField G S.size} :
+    V.AvgLoopsLtInBelow S r j ↔ ∀ i, i < j → ∀ hik : i < S.k,
+      Config.AvgLoopsLtIn r S.L
+        ((fieldAverage S hr i hik.le V).cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig := by
+  refine forall_congr' fun i ↦ forall_congr' fun _ ↦ forall_congr' fun hik ↦ ?_
+  rw [← Config.avgLoopsLtIn_cast_iff S.L_eq_two_mul_blockRadius_add_one
+      (Scales.cellNum_eq_nn hik) (by rw [← S.L_eq_two_mul_blockRadius_add_one,
+        ← Scales.cellNum_eq_nn hik, S.L_mul_cellNum_succ (by omega), Scales.cellNum_eq_nn hik.le,
+        nn_succ _ _ _ _ hik]), ← GField.toConfig_cast, GField.cast_cast,
+    ← toConfig_fieldAverage_cast hr S hik.le, ← GField.toConfig_cast, GField.cast_cast]
+
 /-- **The loops of the averages lie in the ball if the averages have small plaquettes** (Core
 `lem:average-domain`(i) at every level below `j`): if at every level `i < j`, `i < k`, the
 plaquettes of the average `M^i V` (`fieldAverage`) are at most `α ≥ 0` with `√N · 4L² α < r`,
@@ -94,15 +111,10 @@ theorem GField.avgLoopsLtInBelow_of_plaqDev_le [NeZero N] (S : Scales) (hr : G.I
     (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) < r)
     (hP : ∀ i, i < j → ∀ (hik : i < S.k) (p : Site (S.cellNum i) × Fin 4 × Fin 4),
       (plaqDev (fieldAverage S hr i hik.le V) p : ℝ) ≤ α) :
-    V.AvgLoopsLtInBelow S r j := by
-  intro i hi hik
-  have e : S.cellNum i = (2 * S.blockRadius + 1) * nn S.blockRadius S.mT S.k (i + 1) :=
-    (Scales.cellNum_eq_nn hik.le).trans (nn_succ _ _ _ _ hik)
-  have hL := S.L_eq_two_mul_blockRadius_add_one
-  have h := avgLoopsIn_of_plaqDev_le ⟨S.blockRadius, rfl⟩ ((fieldAverage S hr i hik.le V).cast e)
-    hα le_rfl fun p ↦ by rw [plaqDev_cast]; exact hP i hi hik _
-  convert h.avgLoopsLtIn (by rwa [hL] at hsmall) using 1
-  rw [← toConfig_fieldAverage_cast hr S hik.le, ← GField.toConfig_cast, GField.cast_cast]
+    V.AvgLoopsLtInBelow S r j :=
+  (GField.avgLoopsLtInBelow_iff S hr).2 fun i hi hik ↦
+    (avgLoopsIn_of_plaqDev_le S.odd_L _ hα le_rfl fun p ↦ by
+      rw [plaqDev_cast]; exact hP i hi hik _).avgLoopsLtIn hsmall
 
 /-- **The loops of the averages of a regular field lie strictly inside the ball** (Core,
 `lem:average-domain`(i): the loops of the averages of a regular configuration lie within `r_G/2` of
