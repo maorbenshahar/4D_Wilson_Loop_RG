@@ -162,8 +162,8 @@ instance instFiniteIndexNumeratorDensity (n : ℕ) (hn : n ≤ S.k) :
 "The identity of the step"; for a density, `Density.IsDensity.exists_norm_reducedIntegrand_le`),
 at every order: at the order `0` `|Φ| ≤ 1` for the term of `ϱ₀`
 (`Density.norm_reducedIntegrand_initialTerm_le_one`).  `sorry` at the orders `n ≥ 1`: the terms of
-`ϱ^h_n` are terms of a density ([WL] `thm:densities`), whose `Φ` is bounded (ledger #922, itself
-`sorry` in `Density.IsDensity.exists_norm_expExponent_le`); the run is formed with the new terms of
+`ϱ^h_n` are terms of a density ([WL] `thm:densities`), whose `Φ` is bounded
+(`Density.IsDensity.exists_norm_expExponent_le`); the run is formed with the new terms of
 `Core/StepTermDensity.lean` (debt #920).  Tentative. -/
 theorem exists_norm_reducedIntegrand_historyDensity_le (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)

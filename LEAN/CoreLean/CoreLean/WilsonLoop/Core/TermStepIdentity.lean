@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.DensityExponentBound
 import CoreLean.WilsonLoop.Core.HistoryRegular
 import CoreLean.WilsonLoop.Core.TermFibre
 import CoreLean.WilsonLoop.Core.StepReferenceFamily
@@ -45,8 +46,6 @@ at the fibre.
 * `Density.IsDensity.complexIntegral_term_eq_integral_regionChangeSum`: the identity of the step
   for a term of a density of an order `n ≥ 1`, with `Φ` bounded and the data regular by
   `prop:history-regular`(i).
-* `Density.IsDensity.exists_norm_expExponent_le`: `Φ` is bounded (`sorry`), and so is the reduced
-  integrand (`Density.IsDensity.exists_norm_reducedIntegrand_le`).
 
 ## Implementation notes
 
@@ -74,11 +73,10 @@ at the fibre.
   the orders `m ≥ 1`; at `n = 0` the Core's proof of `lem:step-term` gives no argument for the
   regularity of the data `V₀` (ledger, `source`, tentative), and the term-level identity takes it
   as the hypothesis `DataRegular`.
-* **`Φ` bounded** is a sorried theorem: the Core's argument ("the terms being bounded, the relic
-  terms bounded above, and the action of a configuration on the finite torus being bounded")
-  needs bounds of the effective action at the backgrounds of the domains, which are not yet
-  assembled.  It holds for the terms of a density (`Density.IsDensity`, whose regular families
-  are bounded); for a term alone the regular families of the couplings are unconstrained.
+* **`Φ` bounded** for the terms of a density is `Density.IsDensity.exists_norm_reducedIntegrand_le`
+  (`Core/DensityExponentBound.lean`): the regular families of a density are bounded on their sets;
+  for a term alone the regular families of the couplings are unconstrained, and the term-level
+  identity takes the bound as a hypothesis.
 * **The supports.**  The Core reads the regularity "on the support `W⁺`, which contains
   `Ω^∼_{n+1}` and `Λ_n`"; `thm:step-identity` asks it on the supports `W(Ω_{n+1})` of the setting,
   so these are asked to lie in `W⁺` (`hW`).
@@ -338,27 +336,6 @@ namespace Density
 open DensityTerm.ComponentForm HistoryTests
 
 variable [NeZero N] {n : ℕ} {ϱ : Density C G n} {c : DensityConstants C G} {S : DensitySpaces N C}
-
-/-- **`Φ` is bounded** (Core, the proof of `lem:step-term`, "The identity of the step": "It is
-bounded, the terms being bounded, the relic terms bounded above (`def:other-terms`(iii)), and the
-action of a configuration on the finite torus being bounded"), for every term of a density: `Φ`
-vanishes off the fields of the history set at which `χ_n(Ω_n) ≠ 0`, and there the real part of
-the exponent is bounded above, the background lying in the domains of the terms
-(`IsDensityTerm.backgroundIn`), the regular families of the density being bounded on their sets
-(`IsDensity.regular`, `IsDensity.regularC`), the `𝐑`-terms and the boundary terms on their domains
-(`IsDensityTerm.rTerm`, `IsDensityTerm.boundary`), the relic terms bounded above at the real
-arguments (`IsDensityTerm.relic`, `IsDensityTerm.fluct_mem`, `IsDensityTerm.boundaryField_mem`),
-and the action of a configuration with values in the compact group bounded on the finite torus. -/
-theorem IsDensity.exists_norm_expExponent_le (hϱ : ϱ.IsDensity c S) (i : ϱ.Index) :
-    ∃ M, ∀ x, ‖(ϱ.term i).expExponent c ϱ.couplings x‖ ≤ M := by
-  sorry
-
-/-- **The reduced integrand of a term of a density is bounded**: it is `Φ`
-(`IsDensityTerm.reducedIntegrand_eq`), which is bounded (`IsDensity.exists_norm_expExponent_le`). -/
-theorem IsDensity.exists_norm_reducedIntegrand_le (hϱ : ϱ.IsDensity c S) (i : ϱ.Index) :
-    ∃ M, ∀ x, ‖(ϱ.term i).reducedIntegrand c x‖ ≤ M := by
-  rw [(hϱ.term i).reducedIntegrand_eq]
-  exact hϱ.exists_norm_expExponent_le i
 
 variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}

@@ -827,7 +827,7 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
   (`Λ_n ⊆ W⁺` holds for every label, `Label.Λ_subset_supportPlus`);
 * for each term: the integrand is integrable, and `Φ` is invariant on the fibres under the gauge
   transformations of the step.  The last is assumed (ledger #888); the Core proves it.
-`Φ` bounded is `IsDensity.exists_norm_expExponent_le` (`sorry`, ledger #922), and the data have a
+`Φ` bounded is `IsDensity.exists_norm_expExponent_le`, and the data have a
 history by `IsDensityTerm.hasHistory_of_mem`. -/
 theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hσ : σ.IsConstruction δ)
