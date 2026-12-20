@@ -34,7 +34,8 @@ chain, with their labels:
 * `eventually_analyticFamilyAt_fieldAverage_chainRegularLevel` (Core `lem:average-domain`(ii),
   `prop:relative-average-order`(i)): the averages are analytic along the families through the
   regular configurations, from `analyticAt_fieldAverage_apply_of_avgLoopsLtInBelow` and
-  `exists_avgLoopsLtInBelow_of_mem_regularFields` (Core `lem:average-domain`(i), sorried);
+  `exists_avgLoopsLtInBelow_of_mem_regularFields` (Core `lem:average-domain`(i),
+  `prop:regular-averages`(ii));
 * `eventually_analyticFamilyAt_torusBackground_chainRegularData` (Core
   `thm:background-field`(iii)): the background is analytic along the families through the regular
   data, from `MinimiserConstants.exists_analyticFamilyAt_torusBackground`;
