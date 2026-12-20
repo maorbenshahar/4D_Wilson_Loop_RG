@@ -24,8 +24,8 @@ file names the two conditions, for configurations and for gauge fields.
 ## Main statements
 
 * `Config.AnalyticFamilyAt.continuousFamilyAt`, `GField.AnalyticFamilyAt.continuousFamilyAt`: an
-  analytic family is continuous; `GField.ContinuousFamilyAt.continuousAt`: a continuous family of
-  gauge fields is continuous in the topology of the gauge fields.
+  analytic family is continuous; `GField.continuousFamilyAt_iff_continuousAt`: a family of gauge
+  fields is continuous in its values iff it is continuous in the topology of the gauge fields.
 * `Config.AnalyticFamilyAt.cast`: an analytic family read on a lattice of the same size is
   analytic.
 * `Config.AnalyticFamilyAt.comp`, `GField.AnalyticFamilyAt.comp`: an analytic family read along
@@ -123,6 +123,15 @@ theorem ContinuousFamilyAt.continuousAt [TopologicalSpace E] {U : E → GField G
     (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)) p₀
   rw [hinv]
   exact (continuous_star.continuousAt).comp (hU μ x)
+
+/-- **A family of gauge fields is continuous in its values iff it is continuous** in the topology
+of the gauge fields (`ContinuousFamilyAt.continuousAt`; the values are continuous functions of the
+gauge field). -/
+theorem continuousFamilyAt_iff_continuousAt [TopologicalSpace E] {U : E → GField G n} {p₀ : E} :
+    ContinuousFamilyAt U p₀ ↔ ContinuousAt U p₀ :=
+  ⟨ContinuousFamilyAt.continuousAt, fun hU μ x ↦ (Units.continuous_val.comp
+    ((continuous_apply x).comp ((continuous_apply μ).comp continuous_toConfig))).continuousAt.comp
+      hU⟩
 
 /-- An analytic family of gauge fields is continuous. -/
 theorem AnalyticFamilyAt.continuousFamilyAt [NormedAddCommGroup E] [NormedSpace ℝ E]

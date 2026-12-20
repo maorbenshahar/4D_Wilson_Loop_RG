@@ -38,10 +38,13 @@ chain, with their labels:
 * `eventually_analyticFamilyAt_torusBackground_chainRegularData` (Core
   `thm:background-field`(iii)): the background is analytic along the families through the regular
   data, from `MinimiserConstants.exists_analyticFamilyAt_torusBackground`;
-* `eventually_torusBackground_mem_chainRegularLevel` (Core `thm:background-field`(ii), (iii),
-  `def:regular-data`): near a regular datum the backgrounds are regular, with twice the constant:
-  they are minimal configurations of their averages (`torusAverageMinimiser_torusBackground`), and
-  regular fields by `eventually_torusBackground_mem_regularFields` (sorried);
+* `eventually_torusBackground_mem_chainRegularLevel` (Core `thm:background-field`(iii),
+  `def:regular-fields`(i), `def:regular-data`): near a regular datum the backgrounds are regular,
+  with twice the constant: they are minimal configurations of their averages
+  (`torusAverageMinimiser_torusBackground`), and regular fields
+  (`eventually_torusBackground_mem_regularFields`), the minimal configuration being continuous in
+  the data (`IsMinimalOrbit.exists_continuousAt_torusBackground`) and `𝔘(α)` lying in the interior
+  of `𝔘(2α)` (`eventually_mem_regularFields_of_lt`);
 * `eventually_analyticAt_chainGaussForm` (Core `thm:unit-lattice`(iii)) and
   `eventually_analyticAt_chainNormalisation` (Core `eq:gaussian-normalisation`): the form `Γ` and
   the Gaussian normalisation are analytic along the families through the regular data, from the
@@ -54,7 +57,7 @@ chain, with their labels:
   `eventually_isCoordinateSetting_chainReference` (Core `prop:unit-linearising`(iv)): the
   reference fields are analytic, and settings of the coordinates, along the families through the
   regular data, the data near regular data being regular
-  (`DomainSeq.eventually_isRegularData_torus_ofLayer`) and so in the setting of a step
+  (`eventually_isRegularData_of_mem_chainRegularData`) and so in the setting of a step
   (`DomainSeq.exists_isNearTrivialWith_stepBackground_of_le`); so the moved field is analytic
   (`eventually_analyticFamilyAt_chainMovedField`, from `analyticFamilyAt_torusMovedField`), and
   so is the moved minimiser (`eventually_analyticFamilyAt_chainMovedMinimiser`, Core
@@ -84,7 +87,7 @@ derived from the same general statements on a torus (`Core/StepRemainderAnalytic
 
 * Core `thm:small-field-step`(i), `def:regular-terms`, `def:pair-space`, `def:regular-data`,
   `prop:regular-averages`, `prop:unit-linearising`(iv), `lem:moved-transports`(iii),
-  `thm:background-field`(ii), (iii), `thm:fluctuation-coordinates`,
+  `def:regular-fields`(i), `thm:background-field`(iii), `thm:fluctuation-coordinates`,
   `thm:unit-lattice`(i), (iii),
   `lem:average-domain`(ii),
   `eq:fluctuation-weight`, `eq:gaussian-normalisation`.
@@ -106,29 +109,6 @@ open _root_.CoreLean.GaugeGroup
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-omit [NeZero N] in
-/-- **Along a continuous family, data regular on a torus stay regular with a larger constant**
-(Core `def:regular-data`: on the torus sequence of the order `p` the regularity of the data of the
-layer `p` reads the plaquettes of the layer, `DomainSeq.torus_isRegularData_univ_iff`, which are
-continuous in the field, `continuous_plaqDev`): if the data `W(p₀)` are regular with the constant
-`ε₀ < ε`, then the data `W(q)` are regular with the constant `ε` for `q` near `p₀`. -/
-theorem DomainSeq.eventually_isRegularData_torus_ofLayer {r : ℝ} (hr : G.IsLogRadius r)
-    {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {p : ℕ} (hp : p ≤ S.k) {E : Type*}
-    [TopologicalSpace E] {W : E → GField G (S.cellNum p)} {p₀ : E}
-    (hW : GField.ContinuousFamilyAt W p₀)
-    {ε₀ ε : ℝ} (h₀ : IsRegularData hr (DomainSeq.torus S e he R p hp) Finset.univ
-      (Data.ofLayer p (W p₀)) ε₀) (hε : ε₀ < ε) :
-    ∀ᶠ q in 𝓝 p₀, IsRegularData hr (DomainSeq.torus S e he R p hp) Finset.univ
-      (Data.ofLayer p (W q)) ε := by
-  rw [DomainSeq.torus_isRegularData_univ_iff, Data.ofLayer_same] at h₀
-  simp only [DomainSeq.torus_isRegularData_univ_iff, Data.ofLayer_same]
-  refine eventually_all.2 fun x ↦ ?_
-  by_cases hx : x.2.1 < x.2.2
-  · have hc : ContinuousAt (fun q ↦ (plaqDev (W q) x : ℝ)) p₀ :=
-      (NNReal.continuous_coe.comp (continuous_plaqDev x)).continuousAt.comp hW.continuousAt
-    exact (hc.eventually (gt_mem_nhds ((h₀ x hx).trans_lt hε))).mono fun _ h _ ↦ h.le
-  · exact .of_forall fun _ h ↦ absurd h hx
-
 namespace ZeroCouplingSetting
 
 variable {L : ℕ} (P : ZeroCouplingSetting G L)
@@ -148,6 +128,26 @@ theorem mem_chainRegularAbove {n m : ℕ} {α : ℝ} {j p : ℕ} {hp : p ≤ (P.
 theorem chainRegularAbove_anti {n m : ℕ} {α : ℝ} {i j : ℕ} (hij : i ≤ j) :
     P.chainRegularAbove n m α j ⊆ P.chainRegularAbove n m α i :=
   fun _ ⟨p, hp, hjp, hU⟩ ↦ ⟨p, hp, hij.trans hjp, hU⟩
+
+/-- **Near a datum of the regular configurations the data are regular** (Core `def:regular-data`,
+`prop:regular-averages`(ii)): for `0 ≤ α ≤ c₂`, along a family `W` of fields of the level `j`
+continuous at `p₀` with `W(p₀)` a datum of the regular configurations of the level `j` with the
+constant `α`, the data `W(q)` are regular with every constant `ε > 2α` for `q` near `p₀`: the data
+`W(p₀) = M^j U` are regular with `2α` (`DomainSeq.isRegularData_torus_ofLayer_fieldAverage`), and
+so stay regular with `ε` (`DomainSeq.eventually_isRegularData_torus_ofLayer`). -/
+theorem eventually_isRegularData_of_mem_chainRegularData {n m : ℕ} {α : ℝ} (hα : 0 ≤ α)
+    (hαc : α ≤ regAvgSmallConst G P.r L) {j : ℕ} (hj : j ≤ (P.chainScales n m).k) {E : Type*}
+    [TopologicalSpace E] {W : E → GField G ((P.chainScales n m).cellNum j)} {p₀ : E}
+    (hW : ContinuousAt W p₀) (hW₀ : W p₀ ∈ P.chainRegularData n m α j) {ε : ℝ}
+    (hε : 2 * α < ε) :
+    ∀ᶠ q in 𝓝 p₀, IsRegularData P.isLogRadius
+      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj) Finset.univ
+      (Data.ofLayer j (W q)) ε := by
+  obtain ⟨_, U, hU, hUW⟩ := hW₀
+  have h₀ := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hj hα hαc
+    hU.2
+  rw [hUW] at h₀
+  exact DomainSeq.eventually_isRegularData_torus_ofLayer P.isLogRadius hW h₀ hε
 
 /-! ### The analytic inputs at the regular data -/
 
@@ -252,7 +252,7 @@ every step `j → j + 1`, along every family `W` of data of the level `j + 1` co
 
 The data `W(p₀) = M^{j+1} U` are regular with the constant `2α`
 (`isRegularData_torus_ofLayer_fieldAverage`), so the data `W(q)` are regular with `4α` near `p₀`
-(`DomainSeq.eventually_isRegularData_torus_ofLayer`); for `α` small the point of the step at the
+(`eventually_isRegularData_of_mem_chainRegularData`); for `α` small the point of the step at the
 data `W(q)` is in the setting of a step with small regular data, where the average of the
 background satisfies the hypothesis of `lem:unit-average-bond` at every bond of `𝖼'`
 (`DomainSeq.exists_isNearTrivialWith_stepBackground_of_le`, `isCoordinateSetting_self_iff`). -/
@@ -290,13 +290,10 @@ theorem eventually_isCoordinateSetting_chainReference [ConnectedSpace G.carrier]
   refine ⟨min (regAvgSmallConst G P.r L) (ε / 4), lt_min hc₂ (by positivity),
     fun α hα hαα₀ n m hm j hj E _ W p₀ hW hW₀ ↦ ?_⟩
   have h4α : 4 * α ≤ ε := by linarith [hαα₀.trans (min_le_right _ _)]
-  -- the data `W(p₀) = M^{j+1} U` are regular with `2α`, so the data `W(q)` with `4α ≤ ε` near `p₀`
-  obtain ⟨_, U, hU, hUW⟩ := hW₀
-  have h₀ := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hj hα.le
-    (hαα₀.trans (min_le_left _ _)) hU.2
-  rw [hUW] at h₀
-  filter_upwards [DomainSeq.eventually_isRegularData_torus_ofLayer P.isLogRadius hj hW h₀
-    (by linarith : 2 * α < 4 * α)] with q hq
+  -- the data `W(q)` are regular with `4α ≤ ε` near `p₀`
+  filter_upwards [P.eventually_isRegularData_of_mem_chainRegularData hα.le
+    (hαα₀.trans (min_le_left _ _)) hj hW.continuousAt hW₀ (by linarith : 2 * α < 4 * α)]
+    with q hq
   -- the point of the step `j + 1` of the torus at the data `W(q)`, in the setting of a step
   let pt : StepPoint G :=
     { S := P.chainScales n m, e := P.e, e_le_mT := Scales.le_mT_torusChain, R := P.R
@@ -402,14 +399,18 @@ theorem eventually_analyticFamilyAt_chainMovedMinimiser [ConnectedSpace G.carrie
     hB (hBc.trans_lt (half_lt_self hc)) hF hmove
 
 /-- **Near a regular datum, the backgrounds of the data are regular fields** (Core,
-`thm:background-field`(ii): the minimal configuration depends continuously on the data near regular
-data, `IsMinimalOrbit.exists_continuousOn_axialMinimiser`; `def:regular-fields`: the conditions of
-regularity are inequalities between continuous functions of the field, with the margin `α > 0`), in
-the regime: there is `α₀ > 0` such that on every torus of the chain which admits the step `n + 1`,
-at every level `j ≤ k`, along every family `W` of data of the level `j`, continuous at `p₀`, with
-`W(p₀)` a datum of the regular configurations with a constant `0 < α ≤ α₀`, the minimal
-configurations `U_j(W(q))` lie in `𝔘(2α)` of the torus sequence of the order `j` for `q` near
-`p₀`. -/
+`thm:background-field`(iii): the minimal configuration depends continuously on the data near
+regular data; `def:regular-fields`(i): the conditions of regularity are inequalities between
+continuous functions of the field, so that `𝔘(α)` lies in the interior of `𝔘(2α)`), in the regime:
+there is `α₀ > 0` such that on every torus of the chain which admits the step `n + 1`, at every
+level `j ≤ k`, along every family `W` of data of the level `j`, continuous at `p₀`, with `W(p₀)` a
+datum of the regular configurations with a constant `0 < α ≤ α₀`, the minimal configurations
+`U_j(W(q))` lie in `𝔘(2α)` of the torus sequence of the order `j` for `q` near `p₀`.
+
+The data `W(q)` are regular near `p₀` (`eventually_isRegularData_of_mem_chainRegularData`), where
+`q ↦ U_j(W(q))` is continuous (`IsMinimalOrbit.exists_continuousAt_torusBackground`); at `p₀` it is
+the regular configuration `U = U_j(M^j U) ∈ 𝔘(α)` of which `W(p₀)` is the datum, and the fields
+near `U` lie in `𝔘(2α)` (`eventually_mem_regularFields_of_lt`). -/
 theorem eventually_torusBackground_mem_regularFields [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -421,17 +422,38 @@ theorem eventually_torusBackground_mem_regularFields [ConnectedSpace G.carrier] 
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q)) ∈
             regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj)
               Finset.univ G.lieInput_of_compactSpace (2 * α) := by
-  sorry
+  refine .of_forall fun P ↦ ?_
+  obtain ⟨c, hc, hcont⟩ := P.isMinimalOrbit.exists_continuousAt_torusBackground
+  have hc₂ : 0 < regAvgSmallConst G P.r L :=
+    regAvgSmallConst_pos G P.isLogRadius.pos (by have := P.three_le_L; omega)
+  refine ⟨min (c / 4) (regAvgSmallConst G P.r L), lt_min (by positivity) hc₂,
+    fun α hα hαα₀ n m hm j hj E _ W p₀ hW hW₀ ↦ ?_⟩
+  have hreg := P.eventually_isRegularData_of_mem_chainRegularData hα.le
+    (hαα₀.trans (min_le_right _ _)) hj hW.continuousAt hW₀ (ε := c)
+    (by linarith [hαα₀.trans (min_le_left _ _)])
+  have hB := ((SupportField.continuous_restrict (D := Finset.univ)).continuousAt).comp
+    (hcont hj (P.fitsBlock_of_admitsStep hm _) hW.continuousAt hreg)
+  -- at `p₀` the background is the regular configuration `U` of which `W(p₀)` is the datum
+  obtain ⟨_, U, hU, hUW⟩ := hW₀
+  have hU₀ : SupportField.restrict Finset.univ (torusBackground P.isLogRadius
+      G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v
+      P.K.a₁v j hj (W p₀)) ∈ regularFields (DomainSeq.torus (P.chainScales n m) P.e
+        Scales.le_mT_torusChain P.R j hj) Finset.univ G.lieInput_of_compactSpace α := by
+    obtain ⟨h₁, h₂⟩ := hU
+    dsimp only [torusAverageMinimiser] at h₁
+    rwa [← hUW, h₁]
+  exact hB.tendsto.eventually (eventually_mem_regularFields_of_lt hU₀ (by linarith))
 
 /-- **Near a regular datum, the backgrounds of the data are regular configurations** (Core,
-`thm:background-field`(ii), (iii), `def:regular-data`), in the regime: there is `α₀ > 0` such
+`thm:background-field`(iii), `def:regular-fields`(i), `def:regular-data`), in the regime: there is
+`α₀ > 0` such
 that on every torus of the chain which admits the step `n + 1`, at every level `j ≤ k`, along every
 family `W` of data of the level `j`, continuous at `p₀`, with `W(p₀)` a datum of the regular
 configurations with a constant `0 < α ≤ α₀`, the minimal configurations `U_j(W(q))` are regular
 configurations of the level `j` with the constant `2α` for `q` near `p₀`.
 
-The data `W(q)` are regular near `p₀` (`isRegularData_torus_ofLayer_fieldAverage`,
-`DomainSeq.eventually_isRegularData_torus_ofLayer`), so that `U_j(W(q))` is the minimal
+The data `W(q)` are regular near `p₀` (`eventually_isRegularData_of_mem_chainRegularData`), so
+that `U_j(W(q))` is the minimal
 configuration of its averages (`torusAverageMinimiser_torusBackground`, Core `def:minimal`,
 `thm:minimiser`(i)); it lies in `𝔘(2α)` by `eventually_torusBackground_mem_regularFields`. -/
 theorem eventually_torusBackground_mem_chainRegularLevel [ConnectedSpace G.carrier] :
@@ -452,15 +474,11 @@ theorem eventually_torusBackground_mem_chainRegularLevel [ConnectedSpace G.carri
   simp only [le_min_iff] at hαα₀
   obtain ⟨h₁, h₂, h₃⟩ := hαα₀
   have hreg := hmem α hα h₁ n m hm j hj hW hW₀
-  -- the data `W(q)` are regular with `4α ≤ a^v_1` near `p₀`
-  obtain ⟨_, U, hU, hUW⟩ := hW₀
-  have h₀ := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hj hα.le h₂
-    hU.2
-  rw [hUW] at h₀
   have hfit := P.fitsBlock_of_admitsStep hm
     (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj)
-  filter_upwards [hreg, DomainSeq.eventually_isRegularData_torus_ofLayer P.isLogRadius hj hW h₀
-    (by linarith : 2 * α < 4 * α)] with q hq hqd
+  -- the data `W(q)` are regular with `4α ≤ a^v_1` near `p₀`
+  filter_upwards [hreg, P.eventually_isRegularData_of_mem_chainRegularData hα.le h₂ hj
+    hW.continuousAt hW₀ (by linarith : 2 * α < 4 * α)] with q hq hqd
   have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
   exact ⟨torusAverageMinimiser_torusBackground hRM.two_mul_L_le hj
     (P.isMinimalOrbit.minimalOrbit_univ hfit) ha₁.le (hqd.mono (by linarith)), hq⟩

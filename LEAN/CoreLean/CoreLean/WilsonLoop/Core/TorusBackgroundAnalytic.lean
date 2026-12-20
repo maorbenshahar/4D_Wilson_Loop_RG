@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.TorusMovedBackground
 
 /-!
@@ -26,6 +27,10 @@ polydisc.  The moved minimisers of the fluctuation integral of a step, `U_n(A)` 
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_analyticFamilyAt_torusBackground`: **the minimal
   configuration of the torus is real analytic along analytic families of data** through a move of
   regular data inside the polydisc of `thm:background-field`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_continuousAt_torusBackground`:
+  **the minimal configuration of the torus is continuous along continuous families of data**
+  which are regular with a small constant, from the continuity of the minimiser
+  (`IsMinimalOrbit.exists_continuousOn_axialMinimiser`).
 
 ## Implementation notes
 
@@ -266,6 +271,41 @@ theorem exists_analyticFamilyAt_torusBackground [ConnectedSpace G.carrier] (hG :
     rfl).congr ?_
   filter_upwards [heq] with q hq
   simp only [Function.comp_apply, ← hq, Config.cast_apply_cast]
+
+section Continuity
+
+variable {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {K : MinimiserConstants G r L}
+
+/-- **The minimal configuration of the torus is continuous in its data near regular data** (Core,
+`thm:background-field`(iii), the continuity of the minimiser): for a connected `G`, at numbers `K`
+at which `thm:minimiser` holds, there is a number `c > 0` such that on every torus sequence which
+fits `K`, along every family `W` of fields continuous at `p₀` whose data are regular with the
+constant `c` near `p₀`, the minimal configurations `U_p(W(q))` are continuous at `p₀`.  At the
+order `0` the minimal configuration is the field itself (`torusBackground_zero`); at the orders
+`p ≥ 1` it is the minimiser in the axial gauge of the mean transports continued by the data,
+continuous on the regular data (`IsMinimalOrbit.exists_continuousOn_axialMinimiser` on the support
+`W = 𝕋`, `continuousOn_stepBackgroundField`). -/
+theorem IsMinimalOrbit.exists_continuousAt_torusBackground (h : K.IsMinimalOrbit hr hG)
+    [ConnectedSpace G.carrier] :
+    ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃p : ℕ⦄
+      (hp : p ≤ S.k), K.Fits (DomainSeq.torus S e he R p hp) →
+      ∀ {E : Type*} [TopologicalSpace E] {W : E → GField G (S.cellNum p)} {p₀ : E},
+        ContinuousAt W p₀ → (∀ᶠ q in 𝓝 p₀, IsRegularData hr (DomainSeq.torus S e he R p hp)
+          Finset.univ (Data.ofLayer p (W q)) c) →
+        ContinuousAt (fun q ↦ torusBackground hr hG S e he R K.a₀v K.a₁v p hp (W q)) p₀ := by
+  obtain ⟨c, hc, hcont⟩ := h.exists_continuousOn_axialMinimiser
+  refine ⟨c, hc, fun S e he R _ p hp hfit E _ W p₀ hW hreg ↦ ?_⟩
+  rcases eq_or_ne p 0 with rfl | hp0
+  · simp only [torusBackground_zero]
+    exact (GField.continuous_cast _).continuousAt.comp hW
+  simp only [torusBackground_of_ne_zero hr hG S e he R K.a₀v K.a₁v hp hp0]
+  have hU := continuousOn_stepBackgroundField (W := Finset.univ)
+    (hcont _ hfit (DomainSeq.Support.univ _ _ hfit.eM₁_le_add _))
+  have hV : ContinuousAt (fun q ↦ Data.ofLayer p (W q)) p₀ :=
+    (continuous_mulSingle (A := fun j ↦ GField G (S.cellNum j)) p).continuousAt.comp hW
+  exact (hU _ hreg.self_of_nhds).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨hV, hreg⟩)
+
+end Continuity
 
 end MinimiserConstants
 
