@@ -63,6 +63,12 @@ theorem _root_.CoreLean.SFBox.cfgX_eq_expMul {n : ℕ} {a : ℂ} (ha : a ≠ 0) 
   funext μ x
   simp [SFBox.cfgX, expMul, oneC, smul_smul, ha]
 
+/-- `e^{iX}` is the trivial configuration moved by `X` (`AverageHolo.moveC`). -/
+theorem _root_.CoreLean.SFBox.cfgX_eq_moveC_oneC {n : ℕ} (X : Form1 N n) :
+    SFBox.cfgX X = AverageHolo.moveC oneC X := by
+  funext μ x
+  simp [SFBox.cfgX, AverageHolo.moveC, oneC]
+
 /-- `e^{i0} = 1`. -/
 @[simp]
 theorem _root_.CoreLean.SFBox.cfgX_zero {n : ℕ} : SFBox.cfgX (0 : Form1 N n) = oneC := by

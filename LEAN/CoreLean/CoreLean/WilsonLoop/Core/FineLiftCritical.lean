@@ -37,7 +37,8 @@ properties of `D B'_0(0)` which characterise it up to a gradient
   lift `f` with `f(0) = 0` and `e^{if(B)}` critical near `0` takes its values among the critical
   fields of `Q_{n+1}`.
 * `curvaturePairing_fderiv_fineLift_eq_zero`: so does `D B'_0(0)`.
-* `ZeroCouplingSetting.four_mul_L_le_chainTorus`,
+* `ZeroCouplingSetting.four_mul_L_le_R_mul_L_pow_mM_chainTorus`,
+  `ZeroCouplingSetting.two_le_mT_chainTorus`,
   `ZeroCouplingSetting.four_mul_hS_add_four_le_nn_chainTorus`: the torus sequences of the chain
   satisfy the size hypotheses of upstream's bounds on the averages.
 
@@ -99,30 +100,25 @@ theorem levelLift_last_eventuallyEq {n m : ℕ}
 
 /-- **The torus sequence of the chain has `RM ≥ 4L`**, a hypothesis of upstream's bounds on the
 averages: `R ≥ 27` and `M = L^e ≥ L`. -/
-theorem four_mul_L_le_chainTorus (n m : ℕ) :
+theorem four_mul_L_le_R_mul_L_pow_mM_chainTorus (n m : ℕ) :
     4 * (P.chainTorus n m).toSeqDom.L ≤ (P.chainTorus n m).toSeqDom.R *
       (P.chainTorus n m).toSeqDom.L ^ (P.chainTorus n m).toSeqDom.mM :=
   Nat.mul_le_mul (by have := P.twentySeven_le_R; change 4 ≤ P.R; omega) P.le_pow_e
 
+/-- **The torus sequence of the chain has `m_𝕋 ≥ 2`**: `m_𝕋 = e + m + 1` with `e ≥ 1`. -/
+theorem two_le_mT_chainTorus (n m : ℕ) : 2 ≤ (P.chainTorus n m).toSeqDom.mT := by
+  have he : 1 ≤ P.e := by have := P.eM₁_le; have := P.K.two_le_eM₁; omega
+  change 2 ≤ P.e + m + 1
+  omega
+
 /-- **The fine lattices of all levels of the torus sequence of the chain have at least `4h + 4`
-sites a side**, a hypothesis of upstream's bounds on the averages: they have `2L^{e + m + 1 + …}`,
-`L = 2h + 1 ≥ 3`. -/
+sites a side**, a hypothesis of upstream's bounds on the averages (`WalkLocal.nn_ge_of`:
+`L ≥ 3`, `m_𝕋 ≥ 2`). -/
 theorem four_mul_hS_add_four_le_nn_chainTorus (n m l : ℕ) :
     4 * SequenceAverages.hS (P.chainTorus n m).toSeqDom + 4 ≤
       MultiscaleAverages.nn (SequenceAverages.hS (P.chainTorus n m).toSeqDom)
-        (P.chainTorus n m).toSeqDom.mT (P.chainTorus n m).toSeqDom.k l := by
-  set D := P.chainTorus n m
-  have he : 1 ≤ P.e := by have := P.eM₁_le; have := P.K.two_le_eM₁; omega
-  have hLe := SequenceAverages.L_eq D.toSeqDom
-  have h3 : 3 ≤ D.toSeqDom.L := P.three_le_L
-  have hmT : 2 ≤ D.toSeqDom.mT + (D.toSeqDom.k - l) := by
-    change 2 ≤ P.e + m + 1 + _
-    omega
-  have hpow : D.toSeqDom.L ^ 2 ≤ D.toSeqDom.L ^ (D.toSeqDom.mT + (D.toSeqDom.k - l)) :=
-    Nat.pow_le_pow_right (by omega) hmT
-  have h9 : 3 * D.toSeqDom.L ≤ D.toSeqDom.L ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ h3
-  rw [MultiscaleAverages.nn, ← hLe]
-  linarith
+        (P.chainTorus n m).toSeqDom.mT (P.chainTorus n m).toSeqDom.k l :=
+  WalkLocal.nn_ge_of _ P.three_le_L (P.two_le_mT_chainTorus n m) l
 
 end ZeroCouplingSetting
 
@@ -222,7 +218,7 @@ theorem ZeroCouplingSetting.curvaturePairing_fderiv_eq_zero_of_criticalField
     rw [Function.comp_apply, hδ, Pi.zero_apply, map_zero] at hc
     exact hc.symm
   have hcp := curvaturePairing_eq_zero_of_hasDerivAt_criticalField G.lieInput_of_compactSpace
-    (GaugeGroup.isClosed_mats G) (P.four_mul_L_le_chainTorus n m)
+    (GaugeGroup.isClosed_mats G) (P.four_mul_L_le_R_mul_L_pow_mM_chainTorus n m)
     (P.four_mul_hS_add_four_le_nn_chainTorus n m) hXd hX0 hcrit hδ'
   rwa [curvaturePairing_formCast] at hcp
 

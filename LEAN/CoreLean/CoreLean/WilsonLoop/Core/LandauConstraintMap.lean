@@ -88,6 +88,16 @@ theorem chainFineForm_apply (n m : ℕ)
       LieSpace.val (X (μ, x.cast (P.N0_chainTorus_eq_levelSize n m))) :=
   rfl
 
+/-- **`chainFineForm` is the transport of the values** (`valForm`) along
+`N0_chainTorus_eq_levelSize`. -/
+theorem chainFineForm_eq_cast (n m : ℕ)
+    (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
+    P.chainFineForm n m X = Form1.cast (P.N0_chainTorus_eq_levelSize n m).symm
+      (valForm G.lieInput_of_compactSpace X) := by
+  funext μ x
+  rw [Form1.cast_apply_eq]
+  rfl
+
 /-- **The rows on the single layer of the torus sequence as a field of the level `n + 1`**: the
 row at the bond `(μ, y)` of `Γ_{n+1} = T^{(n+1)}` (`DomainSeq.toLBond`,
 `DomainSeq.mem_torus_layerBonds`), projected onto `𝔤`, as an `ℓ²` field of the level `n + 1` of
@@ -103,6 +113,7 @@ def chainTopRows (n m : ℕ) :
       map_add' := fun _ _ ↦ by ext b; simp
       map_smul' := fun _ _ ↦ by ext b; simp }
 
+@[simp]
 theorem chainTopRows_apply (n m : ℕ) (R : SequenceIndex.LBond (P.chainTorus n m).toSeqDom → Mat)
     (b : Fin 4 × Site (P.levelSize n m (n + 1))) :
     (P.chainTopRows n m R).ofLp b = LieSpace.proj G.lieInput_of_compactSpace
@@ -274,9 +285,7 @@ theorem eventually_exists_landauCriticalField_chainFineForm [ConnectedSpace G.ca
   have hc := hc fun c ↦ D.lieRows_mem_lie _ c
   refine ⟨_, hc, funext fun μ ↦ funext fun x ↦ ?_⟩
   rw [chainFineForm_apply]
-  -- `formCast_apply` by unfolding: the lift is read at `cellNum 0 = size`, unseen by `rw`
-  erw [formCast_apply]
-  rw [hB]
+  rw [formCast_landauLift_apply, hB]
   simp only [Site.cast_cast, Site.cast_rfl, Pi.smul_apply]
   rw [LieSpace.proj_eq_mk (G.smul_mem_lie (hc.mem_lie _ _) _)]
   rfl

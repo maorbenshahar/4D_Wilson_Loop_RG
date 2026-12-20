@@ -1,5 +1,6 @@
 import CoreLean.SFAnalyticTorus
 import CoreLean.WilsonLoop.Core.CriticalPathLinear
+import CoreLean.WilsonLoop.Core.CurrentTaylor
 import CoreLean.WilsonLoop.Core.LandauConstraintMap
 import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
@@ -101,17 +102,26 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 /-! ### The configuration, the average and the current at a field -/
 
-/-- **The configuration `e^{iX}` of a field `X` of the fine lattice of the tower**, read on the fine
-lattice of the torus sequence of the chain (`chainFineForm`). -/
+/-- **The configuration `e^{iX}` of a field `X` of the fine lattice of the tower** (`expField`),
+transported to the fine lattice of the torus sequence of the chain; it is `e^{iX}` of the field
+read there (`chainConfigAt_eq_cfgX`). -/
 def chainConfigAt (n m : ℕ)
     (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
     Config N (SequenceAverages.N0 (P.chainTorus n m).toSeqDom) :=
-  SFBox.cfgX (P.chainFineForm n m X)
+  (expField G.lieInput_of_compactSpace 1 X).toConfig.cast (P.N0_chainTorus_eq_levelSize n m).symm
+
+/-- `e^{iX}` read on the torus sequence is `e^{i}` of the field read there
+(`Config.cast_toConfig_expField_one`). -/
+theorem chainConfigAt_eq_cfgX (n m : ℕ)
+    (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
+    P.chainConfigAt n m X = SFBox.cfgX (P.chainFineForm n m X) := by
+  rw [chainConfigAt, Config.cast_toConfig_expField_one]
+  rfl
 
 /-- `e^{i0} = 1`. -/
 @[simp]
 theorem chainConfigAt_zero (n m : ℕ) : P.chainConfigAt n m 0 = RelativeAverage.oneC := by
-  rw [chainConfigAt, map_zero, SFBox.cfgX_zero]
+  rw [chainConfigAt_eq_cfgX, map_zero, SFBox.cfgX_zero]
 
 /-- **The linearised average at a field** (Core `def:operators`(i), `prop:relative-average`(i)):
 the linear part `Q(e^{iX})` of the relative average of the torus sequence of the chain at `e^{iX}`
@@ -178,6 +188,7 @@ theorem analyticAt_chainAverageAt_apply (n m : ℕ)
     SequenceAverages.analyticAt_Qseq_LogM_of_eq_one T
       (fun σ w ↦ SFBounds.cfgX_analyticAt 0 σ w)
       (by rw [SFBox.cfgX_zero, RelativeAverage.oneC_eq_one]) _
+  simp_rw [chainAverageAt_apply, chainConfigAt_eq_cfgX]
   exact ((P.chainTopRows n m).analyticAt _).comp
     (AnalyticAt.comp_of_eq hQ.restrictScalars ((P.chainFineForm n m).analyticAt 0) (map_zero _))
 
@@ -188,54 +199,29 @@ def chainCurrentAt (n m : ℕ)
     (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
     LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) :=
   LieSpace.projForm1L2 G.lieInput_of_compactSpace _
-    (current 1 G.lieInput_of_compactSpace (SFBox.cfgX (valForm G.lieInput_of_compactSpace X)))
+    (current 1 G.lieInput_of_compactSpace (expField G.lieInput_of_compactSpace 1 X).toConfig)
 
 /-- `J(0) = 0`: the current of the trivial configuration vanishes. -/
 @[simp]
 theorem chainCurrentAt_zero (n m : ℕ) : P.chainCurrentAt n m 0 = 0 := by
-  rw [chainCurrentAt, map_zero, SFBox.cfgX_zero, current_oneC, map_zero]
+  rw [chainCurrentAt, toConfig_expField_one_eq_expMul, map_zero, expMul_zero_left, current_oneC,
+    map_zero]
 
-/-- **The current at the spacing `1` is real analytic in the field** (`analyticAt_current`,
-`SFBounds.cfgX_analyticAt`). -/
-theorem analyticAt_chainCurrentAt (n m : ℕ) : AnalyticAt ℝ (P.chainCurrentAt n m) 0 := by
-  have hJ : AnalyticAt ℂ (fun Y ↦ current 1 G.lieInput_of_compactSpace
-      (SFBox.cfgX (Y : Form1 N (P.levelSize n m 0)))) 0 :=
-    analyticAt_current 1 _ fun μ x ↦ SFBounds.cfgX_analyticAt 0 μ x
-  exact ((LinearMap.toContinuousLinearMap (LieSpace.projForm1L2 G.lieInput_of_compactSpace
-    (P.levelSize n m 0))).analyticAt _).comp (AnalyticAt.comp_of_eq hJ.restrictScalars
-      ((LinearMap.toContinuousLinearMap
-        (valForm G.lieInput_of_compactSpace (n := P.levelSize n m 0))).analyticAt 0)
-      (map_zero _))
+/-- **The current at the spacing `1` is real analytic in the field**
+(`analyticAt_current_expField`). -/
+theorem analyticAt_chainCurrentAt (n m : ℕ) : AnalyticAt ℝ (P.chainCurrentAt n m) 0 :=
+  ((LinearMap.toContinuousLinearMap (LieSpace.projForm1L2 G.lieInput_of_compactSpace
+    (P.levelSize n m 0))).analyticAt _).comp (analyticAt_current_expField 1 _)
 
-/-- **`DJ(0) = 𝐇(1)`** (Core `lem:current-expansion`(i) at `U = 1`, `def:hessian`): the derivative
-at `0` of the current of `e^{iX}` at the spacing `1` is `D^*D` (`hasFDerivAt_current_expMul_oneC`),
-which projected onto `𝔤` is the Hessian `𝐇(1)` of the fine lattice (`levelHessian`,
-`RetainedUnit.hessLin_oneC`). -/
+/-- **`DJ(0) = 𝐇(1)`** (Core `lem:current-expansion`(i) at `U = 1`, `def:hessian`;
+`hasFDerivAt_projForm1L2_current_expField_one`). -/
 theorem hasFDerivAt_chainCurrentAt (n m : ℕ) :
     HasFDerivAt (P.chainCurrentAt n m)
       (LinearMap.toContinuousLinearMap
         (levelHessian G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0)) ∘ₗ
           (WithLp.linearEquiv 2 ℝ (Fin 4 × Site (P.levelSize n m 0) →
-            LieSpace G.lieInput_of_compactSpace)).symm.toLinearMap)) 0 := by
-  set ι := LinearMap.toContinuousLinearMap
-    (valForm G.lieInput_of_compactSpace (n := P.levelSize n m 0))
-  have hι : ∀ v μ x, ι v μ x ∈ G.lieC := fun v μ x ↦
-    GaugeGroup.lie_subset_lieC (LieSpace.val_mem _)
-  have h := (LinearMap.toContinuousLinearMap (LieSpace.projForm1L2 G.lieInput_of_compactSpace
-    (P.levelSize n m 0))).hasFDerivAt.comp 0
-      (hasFDerivAt_current_expMul_oneC 1 G.lieInput_of_compactSpace one_ne_zero ι hι)
-  have he : P.chainCurrentAt n m = fun X ↦ LieSpace.projForm1L2 G.lieInput_of_compactSpace _
-      (current 1 G.lieInput_of_compactSpace (expMul 1 (ι X) RelativeAverage.oneC)) := by
-    funext X
-    rw [chainCurrentAt, SFBox.cfgX_eq_expMul one_ne_zero, inv_one, one_smul]
-    rfl
-  rw [he]
-  refine h.congr_fderiv (ContinuousLinearMap.ext fun X ↦ ?_)
-  simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
-    LinearMap.comp_apply, levelHessian, LieSpace.compressForm1L2, LinearMap.restrictScalars_apply,
-    ContinuousLinearMap.coe_restrictScalars', ← RelativeAverage.oneC_eq_one,
-    RetainedUnit.hessLin_oneC, dStarD_apply]
-  rfl
+            LieSpace G.lieInput_of_compactSpace)).symm.toLinearMap)) 0 :=
+  hasFDerivAt_projForm1L2_current_expField_one _
 
 /-! ### The criticality map -/
 
@@ -282,21 +268,6 @@ theorem hasFDerivAt_chainCriticalityMap (n m : ℕ) :
     chainAverageKerProjOne_eq_starProjection]
   rfl
 
-omit [NeZero N] in
-/-- The pairing of a field and of the current of `e^{iY}` at the spacing `1`, read on a lattice
-of the same size. -/
-private theorem pairForm1_one_current_cast {n n' : ℕ} [NeZero n] [NeZero n'] (h : n' = n)
-    (δ : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site n))
-    (Y : Fin 4 × Site n → LieSpace G.lieInput_of_compactSpace) :
-    ConcretePairing.pairForm1 1 (fun μ x ↦ LieSpace.val (δ.ofLp (μ, x.cast h)))
-        (current 1 G.lieInput_of_compactSpace
-          (SFBox.cfgX fun μ x ↦ LieSpace.val (Y (μ, x.cast h)))) =
-      ConcretePairing.pairForm1 1 (LieSpace.valForm1L2 G.lieInput_of_compactSpace n δ)
-        (current 1 G.lieInput_of_compactSpace
-          (SFBox.cfgX (valForm G.lieInput_of_compactSpace Y))) := by
-  subst h
-  rfl
-
 /-- **`F₂(Φ(B)) = 0` near `0`** (Core `thm:background-field`(ii), `def:minimal`(i)): in the regime,
 on every torus of the chain, for `B` near `0` the criticality map vanishes at the lift `Φ(B)` of `B`
 in the Landau gauge, transported to the lattice `T^{(0)}` of the tower (`landauLift`; this is
@@ -325,22 +296,23 @@ theorem eventually_chainCriticalityMap_formCast_landauLift [ConnectedSpace G.car
         (formCast (LieSpace hG) (P.chainScales n m).size_eq_nn).toLinearMap)).tendsto' 0 0
           (map_zero _)).comp hc
   filter_upwards [hA n m, hY.eventually (eventually_Qseq_cfgX_mem_lie hG G.isClosed_mats
-    (P.four_mul_L_le_chainTorus n m) (P.four_mul_hS_add_four_le_nn_chainTorus n m))]
+    (P.four_mul_L_le_R_mul_L_pow_mM_chainTorus n m) (P.four_mul_hS_add_four_le_nn_chainTorus n m))]
     with B ⟨A, hc, hF⟩ hl
   have hU : P.chainConfigAt n m (Φ B) =
       AverageHolo.moveC RelativeAverage.oneC (PairConcrete.aC (P.chainTorus n m).toSeqDom • A) := by
-    rw [chainConfigAt, hF]
-    funext μ x
-    simp [AverageHolo.moveC, SFBox.cfgX, RelativeAverage.oneC]
+    rw [chainConfigAt_eq_cfgX, hF, SFBox.cfgX_eq_moveC_oneC]
   rw [chainCriticalityMap, Submodule.starProjection_apply_eq_zero_iff, Submodule.mem_orthogonal]
   intro δ hδ
-  rw [LinearMap.mem_ker, chainAverageAt_apply] at hδ
-  have hQ := P.eq_zero_of_chainTopRows_eq_zero (hl _ fun _ _ ↦ LieSpace.val_mem _) hδ
+  rw [LinearMap.mem_ker, chainAverageAt_apply, chainConfigAt_eq_cfgX] at hδ
+  have hQ := P.eq_zero_of_chainTopRows_eq_zero
+    (hl (P.chainFineForm n m δ.ofLp) fun _ _ ↦ LieSpace.val_mem _) hδ
   have hJ := RetainedVariational.CriticalField.pairForm1_one_current_eq_zero
-    (U := P.chainConfigAt n m (Φ B)) (by rw [hU]; exact hc.criticalField)
-    (fun _ _ ↦ LieSpace.val_mem _) hQ
-  rw [chainCurrentAt, LieSpace.inner_projForm1L2, ← ConcretePairing.pairForm1_apply,
-    ← pairForm1_one_current_cast h δ]
+    (U := SFBox.cfgX (P.chainFineForm n m (Φ B))) (A := P.chainFineForm n m δ.ofLp)
+    (by rw [← chainConfigAt_eq_cfgX, hU]; exact hc.criticalField) (fun _ _ ↦ LieSpace.val_mem _) hQ
+  -- the pairing, read back on the tower
+  rw [← chainConfigAt_eq_cfgX, chainConfigAt, ← Form1.cast_current, chainFineForm_eq_cast,
+    ConcretePairing.pairForm1_cast_cast] at hJ
+  rw [chainCurrentAt, LieSpace.inner_projForm1L2, ← ConcretePairing.pairForm1_apply]
   exact (congrArg Complex.re hJ).trans Complex.zero_re
 
 end ZeroCouplingSetting

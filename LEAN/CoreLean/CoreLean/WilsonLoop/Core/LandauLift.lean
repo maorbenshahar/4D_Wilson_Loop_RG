@@ -97,6 +97,18 @@ def landauLift (n m : ℕ)
     Fin 4 × Site ((P.chainScales n m).cellNum 0) → LieSpace G.lieInput_of_compactSpace :=
   configLog G.lieInput_of_compactSpace (P.chainLandauConfig n m B)
 
+/-- **The lift read on a lattice of the same size**: `B_0(B)` lives on the lattice
+`T^{(0)} = cellNum 0` of the tower, which is the fine lattice of the torus (`size`); its transport
+along `size = k` reads it at the transported site.  A `simp` form of `formCast_apply` for the lift,
+whose type `rw` does not match against `formCast_apply`. -/
+@[simp]
+theorem formCast_landauLift_apply (n m : ℕ) {k : ℕ} (h : (P.chainScales n m).size = k)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
+    (b : Fin 4 × Site k) :
+    formCast (LieSpace G.lieInput_of_compactSpace) h (P.landauLift n m B) b =
+      P.landauLift n m B ((b.1, b.2.cast h.symm) : Fin 4 × Site (P.chainScales n m).size) :=
+  rfl
+
 /-- **`B_0(0) = 0`**, in the regime: `U(0) = 1` (`eventually_analyticAt_chainLandauConfig`). -/
 theorem eventually_landauLift_zero [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, P.landauLift n m 0 = 0 := by

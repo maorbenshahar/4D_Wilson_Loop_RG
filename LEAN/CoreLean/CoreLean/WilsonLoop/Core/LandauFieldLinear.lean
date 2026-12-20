@@ -21,8 +21,7 @@ which the rows vanish, the constraint is `𝔟_Y(c) = a_c^{-1} Y(c)` for small `
 
 ## Main statements
 
-* `RetainedVariational.relativeAverage_oneC_expansion`,
-  `RetainedVariational.analyticAt_relativeAverage_oneC`,
+* `RetainedVariational.analyticAt_relativeAverage_oneC`,
   `RetainedVariational.hasFDerivAt_relativeAverage_oneC`: the relative average at the trivial
   configuration is analytic at `0`, with the derivative `Q(1)`.
 * `RetainedVariational.retainedBackgroundConstraint_one_apply`: `𝔟_Y(c) = a_c^{-1} Y(c)` at the
@@ -60,11 +59,11 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- **The relative average at the trivial configuration is analytic at `0` with the derivative
 `Q(1)`** (Core `prop:relative-average-order`(i) at `U = 1`: `X(A) = Q(1)A + a_c^{-1}𝖢(1; A)`, the
-remainder analytic and vanishing to the second order).  The levels of the trivial configuration
+remainder analytic with vanishing derivative at `0`).  The levels of the trivial configuration
 are trivial (`LevelsBridge.mpow_oneC`), where the relative averages are analytic
 (`RelativeAverage.goodAt_oneC`, `RelativeAverage.loopsGood_oneC`), so that
 `relativeAverage_expansion_at_zero_of_rows` applies. -/
-theorem relativeAverage_oneC_expansion (S : SeqDom) :
+private theorem relativeAverage_oneC_expansion (S : SeqDom) :
     AnalyticAt ℂ (relativeAverage (N := N) S RelativeAverage.oneC) 0 ∧
       HasFDerivAt (relativeAverage S RelativeAverage.oneC)
         (Qseq S (fun _ ↦ True) (fun W : GLN ↦ LogM (W : Mat))
