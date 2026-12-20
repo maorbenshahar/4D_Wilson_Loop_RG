@@ -73,7 +73,7 @@ The map of the central bonds and the form `Γ` of the level along `U(B)` (`level
 `eventually_exists_isVertexFamilyAlong_levelGammaOperator`), invertible at `B = 0` (`L⁻³ · 1`,
 `eventually_levelCentralOperator_zero`; `Γ(1)` positive definite, the data being in the real
 regime, `eventually_isRealRegime_levelUnitData_chainLandauConfig`), with symbols at `0` invertible
-off `p' ≡ 0` (the constant `L⁻³`, and the symbol of the coercive `Γ(1)`, Supplement
+at every momentum (the constant `L⁻³`, and the symbol of the coercive `Γ(1)`, Supplement
 `S-lem:coercive-step`).  So their integrands have the symbols of the trace formula
 (`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse`), which combine, on the
 tori which admit the step and so on all the tori (`IsTorusSymbolAlong.of_comap`). -/
@@ -101,7 +101,7 @@ theorem eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand
         IsUnit (P.levelGammaOperator n a j 0) := .of_forall fun a _ ↦
     isUnit_configFamily_iff.2 (UnitFormData.isUnit_starGamma (hR n a a.2 j).self_of_nhds.posDef)
   have i₁ := hv₁.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₁ fun p _ ↦ hs₁ p
-  have i₂ := hv₂.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₂ hs₂
+  have i₂ := hv₂.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₂ fun p _ ↦ hs₂ p
   exact ⟨_, .of_comap (P.range_val_stepTorus_mem_atTop n)
     (g := fun m q' q ↦ P.levelNormalisationFibreIntegrand n m q j (planeWave q'))
     (i₁.neg.add (i₂.const_smul (-1 / 2 : ℝ)))⟩
