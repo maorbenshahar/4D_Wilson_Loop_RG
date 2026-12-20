@@ -63,7 +63,8 @@ chain, with their labels:
   so is the moved minimiser (`eventually_analyticFamilyAt_chainMovedMinimiser`, Core
   `thm:background-field`(iii), `thm:fluctuation-coordinates`), the moved field at the base being
   a small move of regular data;
-* `eventually_meanDomain_chainMovedField` (Core `lem:moved-transports`(iii)): the moved fields of
+* `exists_meanDomain_chainMovedField`, `eventually_meanDomain_chainMovedField` (Core
+  `lem:moved-transports`(iii)): the moved fields of
   the regular data lie in the domain of the mean, being small moves of data with small plaquettes
   (`Scales.meanDomain_move_of_plaqDev_le`);
 * `eventually_analyticAt_chainRemainder` (Core `eq:fluctuation-weight`,
@@ -402,18 +403,19 @@ theorem eventually_analyticFamilyAt_chainMovedMinimiser [ConnectedSpace G.carrie
 /-- **Near a regular datum, the backgrounds of the data are regular fields** (Core,
 `thm:background-field`(iii): the minimal configuration depends continuously on the data near
 regular data; `def:regular-fields`(i): the conditions of regularity are inequalities between
-continuous functions of the field, so that `𝔘(α)` lies in the interior of `𝔘(2α)`), in the regime:
-there is `α₀ > 0` such that on every torus of the chain which admits the step `n + 1`, at every
-level `j ≤ k`, along every family `W` of data of the level `j`, continuous at `p₀`, with `W(p₀)` a
-datum of the regular configurations with a constant `0 < α ≤ α₀`, the minimal configurations
-`U_j(W(q))` lie in `𝔘(2α)` of the torus sequence of the order `j` for `q` near `p₀`.
+continuous functions of the field, so that `𝔘(α)` lies in the interior of `𝔘(2α)`), for every
+setting: there is `α₀ > 0` such that on every torus of the chain which admits the step `n + 1`,
+at every level `j ≤ k`, along every family `W` of data of the level `j`, continuous at `p₀`, with
+`W(p₀)` a datum of the regular configurations with a constant `0 < α ≤ α₀`, the minimal
+configurations `U_j(W(q))` lie in `𝔘(2α)` of the torus sequence of the order `j` for `q` near `p₀`.
 
 The data `W(q)` are regular near `p₀` (`eventually_isRegularData_of_mem_chainRegularData`), where
 `q ↦ U_j(W(q))` is continuous (`IsMinimalOrbit.exists_continuousAt_torusBackground`); at `p₀` it is
 the regular configuration `U = U_j(M^j U) ∈ 𝔘(α)` of which `W(p₀)` is the datum, and the fields
 near `U` lie in `𝔘(2α)` (`eventually_mem_regularFields_of_lt`). -/
-theorem eventually_torusBackground_mem_regularFields [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → ∀ n m : ℕ,
+theorem exists_torusBackground_mem_regularFields [ConnectedSpace G.carrier]
+    (P : ZeroCouplingSetting G L) :
+    ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j ≤ (P.chainScales n m).k) {E : Type*} [TopologicalSpace E]
         {W : E → GField G ((P.chainScales n m).cellNum j)} {p₀ : E},
@@ -423,7 +425,6 @@ theorem eventually_torusBackground_mem_regularFields [ConnectedSpace G.carrier] 
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q)) ∈
             regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj)
               Finset.univ G.lieInput_of_compactSpace (2 * α) := by
-  refine .of_forall fun P ↦ ?_
   obtain ⟨c, hc, hcont⟩ := P.isMinimalOrbit.exists_continuousAt_torusBackground
   have hc₂ : 0 < regAvgSmallConst G P.r L :=
     regAvgSmallConst_pos G P.isLogRadius.pos (by have := P.three_le_L; omega)
@@ -444,6 +445,23 @@ theorem eventually_torusBackground_mem_regularFields [ConnectedSpace G.carrier] 
     dsimp only [torusAverageMinimiser] at h₁
     rwa [← hUW, h₁]
   exact hB.tendsto.eventually (eventually_mem_regularFields_of_lt hU₀ (by linarith))
+
+/-- **Near a regular datum, the backgrounds of the data are regular fields** (Core,
+`thm:background-field`(iii), `def:regular-fields`(i)), in the regime: the form of
+`exists_torusBackground_mem_regularFields`, which holds for every setting, used by the regime
+statements. -/
+theorem eventually_torusBackground_mem_regularFields [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ → ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j ≤ (P.chainScales n m).k) {E : Type*} [TopologicalSpace E]
+        {W : E → GField G ((P.chainScales n m).cellNum j)} {p₀ : E},
+        GField.ContinuousFamilyAt W p₀ → W p₀ ∈ P.chainRegularData n m α j →
+        ∀ᶠ q in 𝓝 p₀, SupportField.restrict Finset.univ
+          (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q)) ∈
+            regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj)
+              Finset.univ G.lieInput_of_compactSpace (2 * α) :=
+  .of_forall exists_torusBackground_mem_regularFields
 
 /-- **Near a regular datum, the backgrounds of the data are regular configurations** (Core,
 `thm:background-field`(iii), `def:regular-fields`(i), `def:regular-data`), in the regime: there is
@@ -586,7 +604,7 @@ theorem eventually_analyticAt_chainNormalisation [ConnectedSpace G.carrier] :
 `lem:moved-transports`(iii), `lem:group-mean`, `def:regular-data`: the plaquettes of the data
 `M^j U` of a regular configuration are small, and so are those of their small moves
 `e^{iB'(gA)} M^j U`, `cor:moved-plaquette`; small plaquettes on a block give the domain of the mean,
-`Scales.meanDomain_of_plaqBoundHS`), in the regime: there are `α₀ > 0` and a threshold `ε > 0`
+`Scales.meanDomain_of_plaqBoundHS`), for every setting: there are `α₀ > 0` and a threshold `ε > 0`
 such that on every torus of the chain which admits the step `n + 1`, at every step `j → j + 1`, for
 every coupling `g > 0`, every threshold `t ≤ ε`, every regular configuration `U` of the level
 `j + 1` with a constant `0 < α ≤ α₀` and every `A` with `g ‖A(b)‖ ≤ t`, the field of the
@@ -598,8 +616,8 @@ The moved field is the move `e^{iB} M^j U` with `‖B‖_∞ ≤ c₀` of the da
 constant `c₀` (`exists_torusMovedField_eq_move_of_mem_chainRegularLevel`); its plaquettes are at
 most `5 c₀` (`GField.plaqDev_le_add_of_norm_sub_le`), and `Scales.meanDomain_move_of_plaqDev_le`
 gives the domain of the mean once `√N · 6h² · 5 c₀ ≤ ϱ_m / 2`. -/
-theorem eventually_meanDomain_chainMovedField [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+theorem exists_meanDomain_chainMovedField (P : ZeroCouplingSetting G L) :
+    ∃ α₀ > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 < g → t ≤ ε →
       ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
@@ -608,7 +626,6 @@ theorem eventually_meanDomain_chainMovedField [ConnectedSpace G.carrier] :
           (torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g
             (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A).toConfig z := by
-  refine .of_forall fun P ↦ ?_
   obtain ⟨Cf, -, hmove⟩ := P.exists_torusMovedField_eq_move_of_mem_chainRegularLevel
   have hρ : 0 < meanRadiusOf P.r / 2 := half_pos (meanRadiusOf_pos P.isLogRadius.pos)
   set K := Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * 5)
@@ -630,6 +647,22 @@ theorem eventually_meanDomain_chainMovedField [ConnectedSpace G.carrier] :
       _ ≤ meanRadiusOf P.r / 2 := by
         rw [mul_div_assoc', div_le_iff₀ (by positivity)]
         nlinarith
+
+/-- **The moved fields of the regular data lie in the domain of the mean** (Core, the proof of
+`lem:moved-transports`(iii), `lem:group-mean`, `def:regular-data`), in the regime: the form of
+`exists_meanDomain_chainMovedField`, which holds for every setting, used by the regime
+statements. -/
+theorem eventually_meanDomain_chainMovedField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 < g → t ≤ ε →
+      ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t, ∀ z,
+        (P.chainScales n m).MeanDomain hj (meanRadiusOf P.r / 2)
+          (torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g
+            (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A).toConfig z :=
+  .of_forall exists_meanDomain_chainMovedField
 
 /-- **The remainder of the fluctuation is jointly analytic along the analytic families through the
 regular data** (Core, `eq:fluctuation-weight`, `def:fluctuation-remainder`,

@@ -197,19 +197,19 @@ theorem GField.plaqDev_le_add_of_norm_sub_le [NeZero N] {V V' : GField G m} {t :
     _ ≤ _ := (hs_add_le _ _).trans
         (add_le_add le_rfl ((hs_le_opNorm (Nat.pos_of_ne_zero (NeZero.ne N)) _).trans hhol))
 
-/-- **A move by `e^{iB}` displaces the values of a gauge field by at most `‖B‖_∞`**:
-`‖e^{iB(μ, x)} V(μ, x) - V(μ, x)‖ ≤ ‖e^{iB(μ, x)} - 1‖ ≤ ‖B‖_∞`, the values of `V` being unitary
-(`LieSpace.norm_expChart_sub_one_le`). -/
-theorem GField.norm_coe_move_apply_sub_le [NeZero N] [NeZero m] (hG : G.LieInput) (V : GField G m)
+/-- **A move by `e^{iB}` displaces the values of a gauge field by at most the size of the move**:
+`‖e^{iB(μ, x)} V(μ, x) - V(μ, x)‖ ≤ ‖e^{iB(μ, x)} - 1‖ ≤ ‖B(μ, x)‖`, the values of `V` being
+unitary (`LieSpace.norm_expChart_sub_one_le`); `GField.norm_move_mul_inv_sub_one_le` is the same
+bound for the quotient. -/
+theorem GField.norm_coe_move_apply_sub_le [NeZero N] (hG : G.LieInput) (V : GField G m)
     (B : Fin 4 → Site m → Mat) (hB : ∀ μ x, B μ x ∈ G.lie) (μ : Fin 4) (x : Site m) :
-    ‖((V.move B hB μ x : GLN) : Mat) - ((V μ x : GLN) : Mat)‖ ≤ ‖B‖ := by
+    ‖((V.move B hB μ x : GLN) : Mat) - ((V μ x : GLN) : Mat)‖ ≤ ‖B μ x‖ := by
   rw [GField.coe_move_apply, Units.val_mul, ← sub_one_mul]
   have h := GaugeGroup.LieSpace.norm_expChart_sub_one_le (hG := hG)
     (GaugeGroup.LieSpace.mk (B μ x) (hB μ x))
   rw [GaugeGroup.LieSpace.coe_expChart, GaugeGroup.LieSpace.val_mk] at h
-  refine (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
-    (CStarRing.norm_of_mem_unitary (G.unitary _ (V μ x).2)).le).trans (h.trans ?_))
-  exact (norm_le_pi_norm (B μ) x).trans (norm_le_pi_norm B μ)
+  exact (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
+    (CStarRing.norm_of_mem_unitary (G.unitary _ (V μ x).2)).le).trans h)
 
 end NearOne
 
@@ -241,7 +241,8 @@ theorem meanDomain_move_one_of_norm_le [NeZero N] (hG : G.LieInput) {B : Form1 N
     (z : Site (S.cellNum n)) :
     S.MeanDomain hn ρ (GField.move (1 : GField G (S.cellNum n)) B hB).toConfig z := by
   refine S.meanDomain_of_norm_sub_one_le hn (fun μ x ↦ ?_) ht hρ hρ₂ z
-  simpa using (GField.norm_coe_move_apply_sub_le hG 1 B hB μ x).trans hBt
+  simpa using (GField.norm_coe_move_apply_sub_le hG 1 B hB μ x).trans
+    (((norm_le_pi_norm (B μ) x).trans (norm_le_pi_norm B μ)).trans hBt)
 
 /-- **A small move of a gauge field with small plaquettes lies in the domain of the mean** (Core,
 the proof of `lem:moved-transports`(iii), `lem:group-mean`, the clause on `G`): if the plaquettes
@@ -256,7 +257,8 @@ theorem meanDomain_move_of_plaqDev_le [NeZero N] (hG : G.LieInput) {V : GField G
     (hρ : Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * (α + 4 * t)) ≤ ρ) (hρ₂ : ρ ≤ 1 / 2)
     (z : Site (S.cellNum n)) : S.MeanDomain hn ρ (GField.move V B hB).toConfig z := by
   have ht : 0 ≤ t := (norm_nonneg _).trans hBt
-  have hmove μ x := (GField.norm_coe_move_apply_sub_le hG V B hB μ x).trans hBt
+  have hmove μ x := (GField.norm_coe_move_apply_sub_le hG V B hB μ x).trans
+    (((norm_le_pi_norm (B μ) x).trans (norm_le_pi_norm B μ)).trans hBt)
   refine S.meanDomain_of_plaqBoundHS hn (GField.isGaugeField_toConfig _)
     (S.plaqBoundHS_regB_blockCentre_of_plaqDev_le hn (W := Finset.univ) (Finset.subset_univ _)
       fun p _ ↦ (GField.plaqDev_le_add_of_norm_sub_le hmove p).trans

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.GaugeGroup.Trace
 import CoreLean.WilsonLoop.Proof.Expectation
 
@@ -46,15 +47,6 @@ theorem Loop.continuous_character_hol (C : Loop n) (π : Irrep G) (r : ℕ) :
     Continuous fun V : GField G (r * n) ↦ π.character (C.hol r V) :=
   π.continuous_character.comp (GField.continuous_hol _)
 
-/-- A product of numbers of modulus at most one has modulus at most one. -/
-theorem norm_list_prod_le_one {l : List ℂ} (h : ∀ z ∈ l, ‖z‖ ≤ 1) : ‖l.prod‖ ≤ 1 := by
-  induction l with
-  | nil => simp
-  | cons z l ih =>
-    rw [List.prod_cons, norm_mul]
-    exact (mul_le_mul (h z List.mem_cons_self) (ih fun w hw ↦ h w (List.mem_cons_of_mem _ hw))
-      (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
-
 namespace Ensemble
 
 variable (E : Ensemble n G) (r : ℕ)
@@ -62,7 +54,7 @@ variable (E : Ensemble n G) (r : ℕ)
 /-- The observable of an ensemble is bounded by one. -/
 theorem norm_observable_le_one (V : GField G (r * n)) : ‖E.observable r V‖ ≤ 1 := by
   unfold observable
-  refine norm_list_prod_le_one fun z hz ↦ ?_
+  refine List.norm_prod_le_one fun z hz ↦ ?_
   obtain ⟨p, -, rfl⟩ := List.mem_map.1 hz
   exact p.2.norm_character_le_one _
 
