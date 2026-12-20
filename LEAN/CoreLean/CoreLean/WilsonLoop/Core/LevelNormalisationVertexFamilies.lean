@@ -161,6 +161,9 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
   have _ := @GaugeGroup.LieSpace.compressLieC_Rop_piFun.{0, 0}
   have _ := @GaugeGroup.LieSpace.compressLieC_Hop_piFun.{0, 0}
   have _ := @SequenceOperators.cinv_piF1_univ
+  -- the operators of the old sequence at `U = 1` commute with the pointwise real linear maps, so
+  -- they preserve the `𝔤`-valued fields, as the rules above require
+  have _ := @GaugeGroup.preservesLie_of_comp_comm.{0, 0}
   sorry
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus

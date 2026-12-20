@@ -22,6 +22,9 @@ properties and gives their closure properties.
   the real linear operations (the complex ones for `PreservesLieC`).
 * `GaugeGroup.PreservesLie.preservesLieC`: **a complex linear map which preserves the `𝔤`-valued
   functions preserves the `𝔤^c`-valued ones**, since `𝔤^c = 𝔤 ⊕ i𝔤`.
+* `GaugeGroup.preservesLie_of_comp_comm`, `GaugeGroup.preservesLieC_of_comp_comm`: **a map which
+  commutes with the pointwise real linear maps preserves the `𝔤`- and the `𝔤^c`-valued
+  functions**, as the operators of the sequences at the trivial configuration do.
 
 ## References
 
@@ -132,5 +135,38 @@ theorem PreservesLie.preservesLieC
   choose A hA B hB hF using hF
   rw [show F = A + Complex.I • B from funext hF, map_add, map_smul]
   exact ⟨_, hS.apply_mem hA k, _, hS.apply_mem hB k, rfl⟩
+
+
+/-! ### The maps commuting with the pointwise real linear maps
+
+The operators of the sequences at the trivial configuration act on the values of the functions
+only through real coefficients: they commute with every real linear map `f` of `M_N(ℂ)` applied
+value by value.  Such a map preserves the functions with values in any real subspace, through the
+projection onto it along a complement. -/
+
+/-- **A map commuting with the pointwise real linear maps preserves the functions with values in a
+real subspace**: for a projection `f` onto `s`, `T A = T (f ∘ A) = f ∘ T A`. -/
+theorem mapsTo_univ_pi_of_comp_comm (s : Submodule ℝ (Matrix (Fin N) (Fin N) ℂ))
+    (hS : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A, S (f ∘ A) = f ∘ S A) :
+    Set.MapsTo S (Set.univ.pi fun _ ↦ (s : Set _)) (Set.univ.pi fun _ ↦ (s : Set _)) := by
+  obtain ⟨t, ht⟩ := s.exists_isCompl
+  intro A hA
+  have hfA : s.projection t ht ∘ A = A :=
+    funext fun i ↦ Submodule.projection_apply_of_mem_left ht (hA i trivial)
+  rw [← hfA, hS]
+  exact fun k _ ↦ Submodule.projection_apply_mem ht _
+
+/-- **A map commuting with the pointwise real linear maps preserves the `𝔤`-valued functions.** -/
+theorem preservesLie_of_comp_comm (hG : G.LieInput)
+    (hS : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A, S (f ∘ A) = f ∘ S A) :
+    PreservesLie G S :=
+  mapsTo_univ_pi_of_comp_comm (G.lieSubmodule hG) hS
+
+/-- **A map commuting with the pointwise real linear maps preserves the `𝔤^c`-valued
+functions.** -/
+theorem preservesLieC_of_comp_comm (hG : G.LieInput)
+    (hS : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A, S (f ∘ A) = f ∘ S A) :
+    PreservesLieC G S :=
+  mapsTo_univ_pi_of_comp_comm ((G.lieCSubmodule hG).restrictScalars ℝ) hS
 
 end CoreLean.GaugeGroup
