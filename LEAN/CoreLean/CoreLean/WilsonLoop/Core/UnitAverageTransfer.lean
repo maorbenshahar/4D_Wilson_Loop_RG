@@ -25,7 +25,8 @@ The derivative is transferred by the restriction to the box read on the other to
 ## Main definitions
 
 * `RelativeAverage.boxTransport h y y'`: the form of `T'` with the values of a form of `T` on the
-  box of `y`, read from `y'`, and `0` off the box.
+  box of `y`, read from `y'`, and `0` off the box; on upstream's reference torus it is `refForm`
+  (`RelativeAverage.refForm_eq_boxTransport`).
 
 ## Main statements
 
@@ -52,18 +53,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The average is a function of the loops and of the straight transport**: two families with
-the same loops and the same straight transport have the same average. -/
-theorem Average.avg_congr_of_loop_eq {ι : Type*} [Fintype ι] {P P' : ι → Type*}
-    [∀ x, Fintype (P x)] [∀ x, Fintype (P' x)] {inN : GLN → Prop} {log : GLN → Mat}
-    {g g₂ : ∀ x, P x → GLN} {h h₂ : ι → GLN} {g' g₂' : ∀ x, P' x → GLN} {k k₂ : GLN}
-    (hl : ∀ x Γ Γ', Average.loop g h g' k x Γ Γ' = Average.loop g₂ h₂ g₂' k₂ x Γ Γ')
-    (hk : k = k₂) : Average.avg inN log g h g' k = Average.avg inN log g₂ h₂ g₂' k₂ := by
-  have e : Average.loop g h g' k = Average.loop g₂ h₂ g₂' k₂ :=
-    funext fun x ↦ funext fun Γ ↦ funext (hl x Γ)
-  unfold Average.avg Average.beta
-  rw [e, hk]
-
 namespace RelativeAverage
 
 open LatticePaths AverageHolo BlockPaths AxialReference
@@ -71,7 +60,8 @@ open LatticePaths AverageHolo BlockPaths AxialReference
 variable {n n' h : ℕ} [NeZero n] [NeZero n'] {V : Config N n} {B : Form1 N n} {y : Site n}
   {V' : Config N n'} {B' : Form1 N n'} {y' : Site n'}
 
-instance (h : ℕ) : DecidablePred (InR h) := fun _ ↦ by unfold InR; infer_instance
+instance InR.decidablePred (h : ℕ) : DecidablePred (InR h) := fun _ ↦ by
+  unfold InR; infer_instance
 
 /-! ### The average -/
 
@@ -80,7 +70,12 @@ instance (h : ℕ) : DecidablePred (InR h) := fun _ ↦ by unfold InR; infer_ins
 on the positive bonds of the boxes `[-h, 3h + 1]⁴` from `y` and `y'` (`InR`), their averages with
 the domain `inN` and the logarithm `log` at the bonds `(y, y + (2h + 1) e_μ)` and
 `(y', y' + (2h + 1) e_μ)` are equal: the loops and the straight paths of the average run in the
-box (`ilpath_inR`, `segc_inR`).  Upstream's `avgM_agree` is the case of the logarithm series. -/
+box (`ilpath_inR`, `segc_inR`).  Upstream's `avgM_agree` is the case of the logarithm series.
+
+The box `[-h, 3h + 1]⁴` is larger than the region `B¹(c)` of `lem:average`(ii), the bonds with both
+ends in the two blocks `B(c₋) ∪ B(c₊)` (`[-h, h]⁴` and its translate by `(2h + 1) e_μ`), on which
+`AverageHolo.avgG_congr` states the locality on one torus: the statement on two tori with the
+sharp region needs the integer paths of the average with both ends of each bond in the blocks. -/
 theorem avgG_eq_of_forall_inR (inN : GLN → Prop) (log : GLN → Mat) (μ : Fin 4)
     (hV : ∀ v, InR h v → ∀ ν, V ν (ofs y v) = V' ν (ofs y' v)) :
     avgG inN log V y μ h (2 * h + 1 : ℕ) = avgG inN log V' y' μ h (2 * h + 1 : ℕ) := by
@@ -162,6 +157,18 @@ theorem boxTransport_single (hn : 4 * h + 2 ≤ n) (hn' : 4 * h + 2 ≤ n') {v :
   · rw [ite_eq_right_iff.2 fun h ↦ absurd h hw, ite_eq_right_iff.2 fun he ↦ absurd ?_ hw]
     rw [(Prod.mk.inj he).2, rep_ofs_of_inR hn' hv]
     exact hv
+
+omit [NeZero n'] in
+/-- **Upstream's form of the reference torus is the transport to its box**: the reference torus
+`(ℤ/(4h + 2))^4` of `relAvg_reference` is the box `[-h, 3h + 1]⁴` from `0`, so the transport of a
+form to the box from `0` (`boxTransport`) is upstream's `refForm`. -/
+theorem refForm_eq_boxTransport (B : Form1 N n) (y : Site n) :
+    refForm h B y = boxTransport h y (0 : Site (4 * h + 2)) B := by
+  funext ν z
+  have hz : InR h (rep 0 h z) := fun σ ↦ ⟨(rep_range 0 h z σ).1, (rep_range 0 h z σ).2.trans (by
+    push_cast; omega)⟩
+  rw [boxTransport_apply, ite_eq_left_of_eq_true _ _ (eq_true hz)]
+  rfl
 
 end RelativeAverage
 

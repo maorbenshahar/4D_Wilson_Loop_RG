@@ -57,11 +57,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The image of a site of integer coordinates on the block lattice**: `L z` modulo `L m`. -/
-theorem scaleSite_intCast {m : ℕ} [NeZero m] (L : ℕ) (z : Fin 4 → ℤ) :
-    scaleSite L (fun μ ↦ (z μ : ZMod m)) = fun μ ↦ ((L * z μ : ℤ) : ZMod (L * m)) :=
-  funext fun _ ↦ blockCtr_eq_intCast rfl rfl
-
 variable {G : GaugeGroup N} (hG : G.LieInput) (r : ℝ) (L : ℕ) [NeZero L]
 
 /-! ### The coefficients -/
@@ -69,7 +64,10 @@ variable {G : GaugeGroup N} (hG : G.LieInput) (r : ℝ) (L : ℕ) [NeZero L]
 /-- **The coefficient of the map of the central bonds** (Core `lem:unit-average-bond`,
 `prop:relative-average`(viii)): at the field `β` on the bonds of the reference torus `(ℤ/2L)^4`,
 which holds the box of one bond, `L q` at the bond `(μ, 0)` of the block lattice `(ℤ/2)^4` and at
-the configuration `e^{iβ}`, as a real linear map of `𝔤` (`unitQcLie`). -/
+the configuration `e^{iβ}`, as a real linear map of `𝔤` (`unitQcLie`).  For `L = 2h + 1` this is
+upstream's reference torus `(ℤ/(4h + 2))^4` of `RelativeAverage.relAvg_reference`, read through
+`RelativeAverage.refConfig` and `RelativeAverage.refForm`
+(`RelativeAverage.refForm_eq_boxTransport`). -/
 def unitCentralCoeff (μ : Fin 4) (β : Fin 4 × Site (L * 2) → LieSpace hG) :
     LieSpace hG →L[ℝ] LieSpace hG :=
   LinearMap.toContinuousLinearMap (unitQcLie hG r L (expField hG 1 β).toConfig (μ, 0))
