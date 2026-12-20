@@ -460,6 +460,7 @@ import CoreLean.WilsonLoop.Core.LevelTopSplit
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelUnitLattice
+import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.LieFormAnalytic
 import CoreLean.WilsonLoop.Core.LinearAverageOne

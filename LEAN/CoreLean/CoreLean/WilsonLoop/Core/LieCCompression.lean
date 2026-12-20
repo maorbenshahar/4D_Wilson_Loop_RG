@@ -1,0 +1,379 @@
+import CoreLean.SequenceOperators
+import CoreLean.WilsonLoop.Core.CompressedInverseConj
+import CoreLean.WilsonLoop.Core.CompressedInverseRetract
+import CoreLean.WilsonLoop.Core.FieldComplexification
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
+
+/-!
+# The compressions to the `𝔤^c`-valued functions, and the compressed inverses
+
+Upstream's operators of a sequence (Core `def:operators`, `def:landau-operators`) are complex
+linear maps of matrix-valued functions, and their inverses are compressed inverses
+`cinv Π T = Π (ΠTΠ + 1 - Π)⁻¹` (`CompressedInverse.cinv`) for the pointwise orthogonal
+projection `Π = π` onto `𝔤^c` (`SequenceOperators.piFun`).  Our operators of the levels are real
+linear maps of the `𝔤`-valued `ℓ²` functions, compressions `proj ∘ T ∘ val`
+(`LieSpace.compressL2`), and their complex extensions act on the `𝔤^c`-valued functions
+(`RealForm.piLp` of `LieSpace.realForm`).
+
+This file connects the two.  The `𝔤^c`-valued functions are an exact model of the range of `π`:
+the inclusion `valLieC` and the projection `projLieC` satisfy `projLieC ∘ valLieC = 1` and
+`valLieC ∘ projLieC = π`.  So the compressed inverse is the inverse of the compression
+`compressLieC T = projLieC ∘ T ∘ valLieC` (`compressLieC_cinv_piFun`, from
+`CompressedInverse.cinv_eq_comp_ringInverse_comp_of_eq`), with no hypothesis on `T`.  Where `T`
+preserves the `𝔤`-valued functions, `compressLieC T` is the complex extension of the real
+compression `compressL2 T` (`extendHom_compressL2_eq_compressLieC`), and the compressed inverse
+of `T` is the inverse of `compressL2 T` on the `𝔤`-valued functions (`cinv_piFun_valL2`,
+`compressL2_cinv_piFun`).  The compressions are multiplicative on the maps which preserve `𝔤^c`
+(`compressLieC_comp_of_mapsTo`) and additive (`compressLieC_add`, …).
+
+These are the rules by which the operators of the old sequence at the trivial configuration
+(`G' = (Δ'_𝖺)⁻¹`, `R`, `G = (Δ_𝖺)⁻¹`, `(QGQ^*)⁻¹`) become composites of complex extensions of
+real operators and of their inverses, whose symbols are composites and inverses of symbols
+(Supplement `S-sec:symbols`, "Symbols").
+
+## Main definitions
+
+* `GaugeGroup.LieSpace.valLieC hG ι`, `GaugeGroup.LieSpace.projLieC hG ι`: the inclusion of the
+  `𝔤^c`-valued functions into the matrix-valued functions, and the pointwise projection `π` onto
+  them.
+* `GaugeGroup.LieSpace.compressLieC hG T`: the compression `π ∘ T ∘ val` to the `𝔤^c`-valued
+  functions.
+
+## Main statements
+
+* `GaugeGroup.LieSpace.compressLieC_cinv_piFun`: **the compression of the compressed inverse is
+  the inverse of the compression**, `(cinv π T)_c = (T_c)⁻¹`; between two maps,
+  `compressLieC_comp_cinv_piFun_comp`.
+* `GaugeGroup.LieSpace.compressLieC_Mop_cinv_piFun`, `compressLieC_Xop_piFun`,
+  `compressLieC_Rop_piFun`, `compressLieC_Hop_piFun`: the same for upstream's composite operators
+  `Q'G'²Q'^*`, `P`, `R` and `H` of the compressed inverses.
+* `GaugeGroup.LieSpace.piF0_univ`, `GaugeGroup.LieSpace.piF1_univ_eq_conj`,
+  `GaugeGroup.LieSpace.cinv_piF1_univ`: on the torus upstream's compressions of the forms are
+  `π`, and the compressed inverse of the `1`-forms is that of `π` through the currying.
+* `GaugeGroup.LieSpace.extendHom_compressL2_eq_compressLieC`: for a map preserving the
+  `𝔤`-valued functions, the complex extension of its real compression is its compression to `𝔤^c`.
+* `GaugeGroup.LieSpace.cinv_piFun_valL2`, `GaugeGroup.LieSpace.compressL2_cinv_piFun`: for such a
+  map `T`, `cinv π T` is the inverse of the real compression of `T` on the `𝔤`-valued functions.
+
+## References
+
+* Core `def:operators`, `def:landau-operators`; Supplement `S-sec:symbols` ("Symbols").
+-/
+
+open CoreLean.CompressedInverse CoreLean.SequenceOperators
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ}
+
+namespace GaugeGroup.LieSpace
+
+variable {G : GaugeGroup N} (hG : G.LieInput) {ι κ ν : Type*}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- The complexified Lie algebra `𝔤^c`. -/
+local notation "𝔤ᶜ" => G.lieCSubmodule hG
+
+/-! ### The inclusion and the projection -/
+
+variable (ι) in
+/-- **The inclusion of the `𝔤^c`-valued functions into the matrix-valued functions**, a complex
+linear map. -/
+def valLieC : (ι → 𝔤ᶜ) →ₗ[ℂ] (ι → Mat) :=
+  LinearMap.compLeft (G.lieCSubmodule hG).subtype ι
+
+variable (ι) in
+/-- **The pointwise orthogonal projection `π` onto `𝔤^c`**, as a map to the `𝔤^c`-valued
+functions (`piProj`). -/
+def projLieC : (ι → Mat) →ₗ[ℂ] (ι → 𝔤ᶜ) :=
+  LinearMap.compLeft ((RelativeAverage.piL hG).toLinearMap.codRestrict (G.lieCSubmodule hG)
+    (CoreLean.proj_mem hG)) ι
+
+@[simp]
+theorem valLieC_apply (F : ι → 𝔤ᶜ) (i : ι) : valLieC hG ι F i = F i :=
+  rfl
+
+@[simp]
+theorem coe_projLieC_apply (A : ι → Mat) (i : ι) :
+    (projLieC hG ι A i : Mat) = CoreLean.piProj hG (A i) :=
+  rfl
+
+/-- **`π ∘ val = 1`** on the `𝔤^c`-valued functions. -/
+@[simp]
+theorem projLieC_valLieC (F : ι → 𝔤ᶜ) : projLieC hG ι (valLieC hG ι F) = F :=
+  funext fun i ↦ Subtype.ext (RelativeAverage.piProj_self hG (F i).2)
+
+theorem projLieC_comp_valLieC : projLieC hG ι ∘ₗ valLieC hG ι = LinearMap.id :=
+  LinearMap.ext (projLieC_valLieC hG)
+
+/-- **`val ∘ π = π`**: the `𝔤^c`-valued functions are an exact model of the range of `π`. -/
+theorem valLieC_comp_projLieC : valLieC hG ι ∘ₗ projLieC hG ι = piFun hG ι :=
+  rfl
+
+/-- **`val ∘ π` is the identity on the functions with values in `𝔤^c`.** -/
+theorem valLieC_projLieC_of_mem {A : ι → Mat} (hA : ∀ i, A i ∈ G.lieC) :
+    valLieC hG ι (projLieC hG ι A) = A :=
+  funext fun i ↦ RelativeAverage.piProj_self hG (hA i)
+
+/-- The `𝔤`-valued functions are `𝔤^c`-valued: `val` of the real form is `val` of `ℓ²`. -/
+theorem valLieC_incl_piLp (f : L2 hG ι) :
+    valLieC hG ι ((RealForm.piLp (fun _ : ι ↦ realForm hG) 2).incl f) = valL2 hG ι f :=
+  funext fun i ↦ by
+    rw [valLieC_apply, RealForm.piLp_incl_apply, coe_realForm_incl_apply, valL2_apply]
+
+/-- **A complex linear map which preserves the `𝔤`-valued functions preserves the `𝔤^c`-valued
+ones**: `T(A + iB) = TA + i TB`. -/
+theorem mem_lieC_of_mapsTo {T : (ι → Mat) →ₗ[ℂ] (κ → Mat)}
+    (hT : ∀ f k, T (valL2 hG ι f) k ∈ G.lie) (F : ι → 𝔤ᶜ) (k : κ) :
+    T (valLieC hG ι F) k ∈ G.lieC := by
+  set e := RealForm.piLp (fun _ : ι ↦ realForm hG) 2
+  obtain ⟨⟨a, b⟩, rfl⟩ := e.equiv.surjective F
+  rw [e.equiv_apply, map_add, map_smul, map_add, map_smul, valLieC_incl_piLp,
+    valLieC_incl_piLp]
+  exact ⟨_, hT a k, _, hT b k, rfl⟩
+
+/-! ### The compressions -/
+
+/-- **The compression of a complex linear map of matrix-valued functions** to the `𝔤^c`-valued
+functions: `π ∘ T ∘ val`.  Where `T` preserves the `𝔤^c`-valued functions it is the restriction of
+`T` (`valLieC_compressLieC_of_mapsTo`). -/
+def compressLieC (T : (ι → Mat) →ₗ[ℂ] (κ → Mat)) : (ι → 𝔤ᶜ) →ₗ[ℂ] (κ → 𝔤ᶜ) :=
+  projLieC hG κ ∘ₗ T ∘ₗ valLieC hG ι
+
+theorem compressLieC_apply (T : (ι → Mat) →ₗ[ℂ] (κ → Mat)) (F : ι → 𝔤ᶜ) :
+    compressLieC hG T F = projLieC hG κ (T (valLieC hG ι F)) :=
+  rfl
+
+@[simp]
+theorem compressLieC_id :
+    compressLieC hG (LinearMap.id : (ι → Mat) →ₗ[ℂ] (ι → Mat)) = LinearMap.id :=
+  projLieC_comp_valLieC hG
+
+@[simp]
+theorem compressLieC_zero : compressLieC hG (0 : (ι → Mat) →ₗ[ℂ] (κ → Mat)) = 0 := by
+  ext; simp [compressLieC_apply]
+
+@[simp]
+theorem compressLieC_add (T T' : (ι → Mat) →ₗ[ℂ] (κ → Mat)) :
+    compressLieC hG (T + T') = compressLieC hG T + compressLieC hG T' :=
+  LinearMap.ext fun F ↦ by simp [compressLieC_apply]
+
+@[simp]
+theorem compressLieC_sub (T T' : (ι → Mat) →ₗ[ℂ] (κ → Mat)) :
+    compressLieC hG (T - T') = compressLieC hG T - compressLieC hG T' :=
+  LinearMap.ext fun F ↦ by simp [compressLieC_apply]
+
+@[simp]
+theorem compressLieC_smul (c : ℂ) (T : (ι → Mat) →ₗ[ℂ] (κ → Mat)) :
+    compressLieC hG (c • T) = c • compressLieC hG T :=
+  LinearMap.ext fun F ↦ by simp [compressLieC_apply]
+
+/-- **The compression of a map which preserves the `𝔤^c`-valued functions is its restriction.** -/
+theorem valLieC_compressLieC_of_mapsTo {T : (ι → Mat) →ₗ[ℂ] (κ → Mat)}
+    (hT : ∀ F k, T (valLieC hG ι F) k ∈ G.lieC) (F : ι → 𝔤ᶜ) :
+    valLieC hG κ (compressLieC hG T F) = T (valLieC hG ι F) :=
+  valLieC_projLieC_of_mem hG (hT F)
+
+/-- **The compressions are multiplicative on the maps which preserve the `𝔤^c`-valued
+functions**: if `T'` does, the compression of `T ∘ T'` is that of `T` after that of `T'`. -/
+theorem compressLieC_comp_of_mapsTo (T : (κ → Mat) →ₗ[ℂ] (ν → Mat))
+    {T' : (ι → Mat) →ₗ[ℂ] (κ → Mat)} (hT' : ∀ F k, T' (valLieC hG ι F) k ∈ G.lieC) :
+    compressLieC hG (T ∘ₗ T') = compressLieC hG T ∘ₗ compressLieC hG T' :=
+  LinearMap.ext fun F ↦ by
+    simp only [LinearMap.comp_apply, compressLieC_apply, valLieC_projLieC_of_mem hG (hT' F)]
+
+/-- **The compression of `T ∘ π` is that of `T`.** -/
+@[simp]
+theorem compressLieC_comp_piFun (T : (κ → Mat) →ₗ[ℂ] (ν → Mat)) :
+    compressLieC hG (T ∘ₗ piFun hG κ) = compressLieC hG T := by
+  ext F
+  simp only [compressLieC_apply, LinearMap.comp_apply, ← valLieC_comp_projLieC hG,
+    projLieC_valLieC]
+
+/-! ### The compressed inverse -/
+
+/-- **The compression of the compressed inverse is the inverse of the compression**:
+`π (cinv π T) val = (π T val)⁻¹`, for every `T`, both sides being `0` when `π T val` is not
+invertible.  The `𝔤^c`-valued functions are an exact model of the range of `π`
+(`projLieC_comp_valLieC`, `valLieC_comp_projLieC`), so `cinv π T = val (π T val)⁻¹ π`
+(`CompressedInverse.cinv_eq_comp_ringInverse_comp_of_eq`). -/
+theorem compressLieC_cinv_piFun (T : Module.End ℂ (ι → Mat)) :
+    compressLieC hG (cinv (piFun hG ι) T) = Ring.inverse (compressLieC hG T) := by
+  rw [cinv_eq_comp_ringInverse_comp_of_eq (projLieC_comp_valLieC hG) (valLieC_comp_projLieC hG)]
+  ext F
+  simp only [compressLieC_apply, LinearMap.comp_apply, projLieC_valLieC]
+  rfl
+
+/-- **The compressed inverse is the inclusion of the inverse of the compression**:
+`cinv π T = val (π T val)⁻¹ π`. -/
+theorem cinv_piFun_eq_valLieC_comp (T : Module.End ℂ (ι → Mat)) :
+    cinv (piFun hG ι) T =
+      valLieC hG ι ∘ₗ Ring.inverse (compressLieC hG T) ∘ₗ projLieC hG ι :=
+  cinv_eq_comp_ringInverse_comp_of_eq (projLieC_comp_valLieC hG) (valLieC_comp_projLieC hG) T
+
+/-- **The compressed inverse preserves `𝔤^c`**: its values are those of `π`. -/
+theorem cinv_piFun_apply_mem (T : Module.End ℂ (ι → Mat)) (A : ι → Mat) (i : ι) :
+    cinv (piFun hG ι) T A i ∈ G.lieC := by
+  rw [cinv_piFun_eq_valLieC_comp]
+  exact (Ring.inverse (compressLieC hG T) (projLieC hG ι A) i).2
+
+/-- **A compressed inverse between two maps compresses to the inverse of the compression**:
+`π (A (cinv π T) B) val = (π A val) (π T val)⁻¹ (π B val)`, for all `A`, `T`, `B`: the compressed
+inverse is `val (π T val)⁻¹ π` (`cinv_piFun_eq_valLieC_comp`), and `π val = 1`. -/
+theorem compressLieC_comp_cinv_piFun_comp (A : (ι → Mat) →ₗ[ℂ] (ν → Mat))
+    (T : Module.End ℂ (ι → Mat)) (B : (κ → Mat) →ₗ[ℂ] (ι → Mat)) :
+    compressLieC hG (A ∘ₗ cinv (piFun hG ι) T ∘ₗ B) =
+      compressLieC hG A ∘ₗ Ring.inverse (compressLieC hG T) ∘ₗ compressLieC hG B := by
+  rw [cinv_piFun_eq_valLieC_comp]
+  ext F
+  simp only [compressLieC_apply, LinearMap.comp_apply]
+
+section Composites
+
+variable (T : Module.End ℂ (ι → Matrix (Fin N) (Fin N) ℂ))
+  (Q : (ι → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (κ → Matrix (Fin N) (Fin N) ℂ))
+  (Qs : (κ → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (ι → Matrix (Fin N) (Fin N) ℂ))
+
+/-- **The compression of `Q'G'²Q'^*`** (`CompressedInverse.Mop`) for `G' = cinv π T`: the same
+operator of the compressions, `G'` becoming `(π T val)⁻¹`. -/
+theorem compressLieC_Mop_cinv_piFun :
+    compressLieC hG (Mop (cinv (piFun hG ι) T) Q Qs) =
+      Mop (Ring.inverse (compressLieC hG T)) (compressLieC hG Q) (compressLieC hG Qs) := by
+  ext F
+  simp only [Mop, compressLieC_apply, LinearMap.comp_apply, cinv_piFun_eq_valLieC_comp hG T,
+    projLieC_valLieC]
+
+/-- **The compression of `P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'`** (`CompressedInverse.Xop`) for
+`G' = cinv π T` and the compression `π` on both spaces: the same operator of the compressions,
+the compressed inverses becoming inverses (`compressLieC_Mop_cinv_piFun`). -/
+theorem compressLieC_Xop_piFun :
+    compressLieC hG (Xop (piFun hG κ) (cinv (piFun hG ι) T) Q Qs) =
+      Ring.inverse (compressLieC hG T) ∘ₗ compressLieC hG Qs ∘ₗ
+        Ring.inverse (Mop (Ring.inverse (compressLieC hG T)) (compressLieC hG Q)
+          (compressLieC hG Qs)) ∘ₗ compressLieC hG Q ∘ₗ Ring.inverse (compressLieC hG T) := by
+  rw [Xop, cinv_piFun_eq_valLieC_comp hG (Mop _ Q Qs), compressLieC_Mop_cinv_piFun]
+  ext F
+  simp only [compressLieC_apply, LinearMap.comp_apply, cinv_piFun_eq_valLieC_comp hG T,
+    projLieC_valLieC]
+
+/-- **The compression of `π` is the identity.** -/
+@[simp]
+theorem compressLieC_piFun : compressLieC hG (piFun hG ι) = LinearMap.id := by
+  ext F
+  simp [compressLieC_apply, ← valLieC_comp_projLieC]
+
+/-- **The compression of `R = π - P`** (`CompressedInverse.Rop`, `compressLieC_Xop_piFun`). -/
+theorem compressLieC_Rop_piFun :
+    compressLieC hG (Rop (piFun hG ι) (piFun hG κ) (cinv (piFun hG ι) T) Q Qs) =
+      LinearMap.id - Ring.inverse (compressLieC hG T) ∘ₗ compressLieC hG Qs ∘ₗ
+        Ring.inverse (Mop (Ring.inverse (compressLieC hG T)) (compressLieC hG Q)
+          (compressLieC hG Qs)) ∘ₗ compressLieC hG Q ∘ₗ Ring.inverse (compressLieC hG T) := by
+  rw [Rop, compressLieC_sub, compressLieC_Xop_piFun, compressLieC_piFun]
+
+/-- **The compression of `H = GQ^*(QGQ^*)⁻¹`** (`CompressedInverse.Hop`) for `G = cinv π T` and
+the compression `π` of the functions on the layers. -/
+theorem compressLieC_Hop_piFun :
+    compressLieC hG (Hop (piFun hG κ) (cinv (piFun hG ι) T) Q Qs) =
+      Ring.inverse (compressLieC hG T) ∘ₗ compressLieC hG Qs ∘ₗ
+        Ring.inverse (compressLieC hG Q ∘ₗ Ring.inverse (compressLieC hG T) ∘ₗ
+          compressLieC hG Qs) := by
+  rw [Hop, cinv_piFun_eq_valLieC_comp hG (Q ∘ₗ _ ∘ₗ Qs), compressLieC_comp_cinv_piFun_comp]
+  ext F
+  simp only [compressLieC_apply, LinearMap.comp_apply, cinv_piFun_eq_valLieC_comp hG T,
+    projLieC_valLieC]
+
+end Composites
+
+/-! ### The compressions of the forms on the torus
+
+On the torus (the Dirichlet domain `Ω_D = 𝕋`) upstream's compressions of the `0`- and `1`-forms
+(`SequenceOperators.piF0`, `SequenceOperators.piF1`) are `π` value by value, the latter read
+through the currying `Form1 N n = Fin 4 → Site n → Mat`. -/
+
+section Torus
+
+variable {n : ℕ} [NeZero n]
+
+/-- **On the torus the compression of the `0`-forms is `π`.** -/
+theorem piF0_univ : piF0 hG (Set.univ : Set (Site n)) = piFun hG (Site n) := by
+  ext l x
+  simp [piF0, piFun]
+
+omit [NeZero n] in
+/-- **On the torus the compression of the `1`-forms is `π`**, read through the currying of the
+`1`-forms. -/
+theorem piF1_univ_eq_conj :
+    piF1 hG (Set.univ : Set (Site n)) =
+      (LinearEquiv.curry ℂ Mat (Fin 4) (Site n)).conj (piFun hG (Fin 4 × Site n)) := by
+  refine LinearMap.ext fun A ↦ funext fun μ ↦ funext fun x ↦ ?_
+  simp [piF1, piFun, bondsOf, LinearEquiv.conj_apply]
+
+omit [NeZero n] in
+/-- **On the torus the compressed inverse of the `1`-forms is that of `π`**, read through the
+currying of the `1`-forms (`CompressedInverse.cinv_conj`): with `compressLieC_cinv_piFun`, it is
+the inverse of the compression of `T` to the `𝔤^c`-valued functions on the bonds. -/
+theorem cinv_piF1_univ (T : Module.End ℂ (Form1 N n)) :
+    cinv (piF1 hG (Set.univ : Set (Site n))) T =
+      (LinearEquiv.curry ℂ Mat (Fin 4) (Site n)).conj
+        (cinv (piFun hG (Fin 4 × Site n))
+          ((LinearEquiv.curry ℂ Mat (Fin 4) (Site n)).symm.conj T)) := by
+  rw [piF1_univ_eq_conj, ← cinv_conj]
+  congr 1
+
+end Torus
+
+/-! ### The complex extensions of the real compressions -/
+
+variable {hG}
+
+/-- **The complex extension of the real compression of a map preserving `𝔤` is its compression to
+`𝔤^c`** (`extendHom_compressL2_eq`): `T(A + iB) = TA + iTB`. -/
+theorem extendHom_compressL2_eq_compressLieC {T : (ι → Mat) →ₗ[ℂ] (κ → Mat)}
+    (hT : ∀ f k, T (valL2 hG ι f) k ∈ G.lie) :
+    (RealForm.piLp (fun _ ↦ realForm hG) 2).extendHom (RealForm.piLp (fun _ ↦ realForm hG) 2)
+      (compressL2 hG (T.restrictScalars ℝ)) = compressLieC hG T :=
+  WilsonLoop.extendHom_compressL2_eq hG hT fun F k ↦ by
+    rw [compressLieC_apply, coe_projLieC_apply,
+      RelativeAverage.piProj_self hG (mem_lieC_of_mapsTo hG hT F k)]
+    rfl
+
+variable [Finite ι]
+
+/-- **The compressed inverse of a map preserving `𝔤` is the inverse of its real compression** on
+the `𝔤`-valued functions: `cinv π T (val f) = val ((proj T val)⁻¹ f)`.  The complex extension of
+the real compression is the compression to `𝔤^c` (`extendHom_compressL2_eq_compressLieC`), whose
+inverse is the extension of the real inverse (`RealForm.extend_ringInverse`). -/
+theorem cinv_piFun_valL2 {T : Module.End ℂ (ι → Mat)} (hT : ∀ f k, T (valL2 hG ι f) k ∈ G.lie)
+    (f : L2 hG ι) :
+    cinv (piFun hG ι) T (valL2 hG ι f) =
+      valL2 hG ι (Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) f) := by
+  have : Fintype ι := Fintype.ofFinite ι
+  set e := RealForm.piLp (fun _ : ι ↦ realForm hG) 2
+  have hext : e.extend (compressL2 hG (T.restrictScalars ℝ)) = compressLieC hG T := by
+    rw [← RealForm.extendHom_self, extendHom_compressL2_eq_compressLieC hT]
+  rw [cinv_piFun_eq_valLieC_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+    ← valLieC_incl_piLp, projLieC_valLieC, ← hext, ← RealForm.extend_ringInverse,
+    RealForm.extend_incl, valLieC_incl_piLp]
+
+/-- **The compressed inverse of a map preserving `𝔤` preserves `𝔤`.** -/
+theorem cinv_piFun_valL2_apply_mem {T : Module.End ℂ (ι → Mat)}
+    (hT : ∀ f k, T (valL2 hG ι f) k ∈ G.lie) (f : L2 hG ι) (i : ι) :
+    cinv (piFun hG ι) T (valL2 hG ι f) i ∈ G.lie := by
+  rw [cinv_piFun_valL2 hT]
+  exact valL2_apply_mem _ i
+
+/-- **The real compression of the compressed inverse of a map preserving `𝔤` is the inverse of
+its real compression**: `proj (cinv π T) val = (proj T val)⁻¹` (`cinv_piFun_valL2`). -/
+theorem compressL2_cinv_piFun {T : Module.End ℂ (ι → Mat)}
+    (hT : ∀ f k, T (valL2 hG ι f) k ∈ G.lie) :
+    compressL2 hG ((cinv (piFun hG ι) T).restrictScalars ℝ) =
+      Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) :=
+  LinearMap.ext fun f ↦ by
+    rw [compressL2_apply, LinearMap.restrictScalars_apply, cinv_piFun_valL2 hT, projL2_valL2]
+
+end GaugeGroup.LieSpace
+
+end CoreLean

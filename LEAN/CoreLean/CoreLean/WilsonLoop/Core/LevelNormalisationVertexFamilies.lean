@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
+import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
@@ -154,6 +155,12 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
   -- the rules for the inverses of the coercive operators of the old sequence
   have _ := @HasFibreSymbol.ringInverse_extend_of_coercive.{0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.continuous_ringInverse_of_coercive.{0, 0, 0, 0, 0}
+  -- the operators of the old sequence on the torus: the compressed inverses are the inverses of
+  -- the compressions to the `𝔤`- and `𝔤^c`-valued fields
+  have _ := @GaugeGroup.LieSpace.compressL2_cinv_piFun.{0}
+  have _ := @GaugeGroup.LieSpace.compressLieC_Rop_piFun.{0, 0}
+  have _ := @GaugeGroup.LieSpace.compressLieC_Hop_piFun.{0, 0}
+  have _ := @GaugeGroup.LieSpace.cinv_piF1_univ
   sorry
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus
