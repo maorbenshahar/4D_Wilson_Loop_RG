@@ -1,4 +1,5 @@
 import CoreLean.Algebra
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiMapsTo
 
 /-!
 # The maps which preserve the `𝔤`- and the `𝔤^c`-valued functions
@@ -25,7 +26,9 @@ properties and gives their closure properties.
 * `GaugeGroup.preservesLie_of_comp_comm`, `GaugeGroup.preservesLieC_of_comp_comm`: **a map which
   commutes with the pointwise real linear maps preserves the `𝔤`- and the `𝔤^c`-valued
   functions**, as the operators of the sequences at the trivial configuration do;
-  `GaugeGroup.preservesLie_uncurry_of_comp_comm` for the curried forms.
+  `GaugeGroup.preservesLie_uncurry_comp_of_comp_comm`,
+  `GaugeGroup.preservesLie_comp_curry_of_comp_comm`, `GaugeGroup.preservesLie_uncurry_of_comp_comm`
+  for the curried forms.
 
 ## References
 
@@ -137,53 +140,62 @@ theorem PreservesLie.preservesLieC
   rw [show F = A + Complex.I • B from funext hF, map_add, map_smul]
   exact ⟨_, hS.apply_mem hA k, _, hS.apply_mem hB k, rfl⟩
 
-
 /-! ### The maps commuting with the pointwise real linear maps
 
 The operators of the sequences at the trivial configuration act on the values of the functions
 only through real coefficients: they commute with every real linear map `f` of `M_N(ℂ)` applied
-value by value.  Such a map preserves the functions with values in any real subspace, through the
-projection onto it along a complement. -/
+value by value.  Such a map preserves the functions with values in any real subspace
+(`Submodule.mapsTo_univ_pi_of_comp_comm`), `𝔤` and `𝔤^c` in particular. -/
 
-/-- **A map commuting with the pointwise real linear maps preserves the functions with values in a
-real subspace**: for a projection `f` onto `s`, `T A = T (f ∘ A) = f ∘ T A`. -/
-theorem mapsTo_univ_pi_of_comp_comm (s : Submodule ℝ (Matrix (Fin N) (Fin N) ℂ))
-    (hS : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A, S (f ∘ A) = f ∘ S A) :
-    Set.MapsTo S (Set.univ.pi fun _ ↦ (s : Set _)) (Set.univ.pi fun _ ↦ (s : Set _)) := by
-  obtain ⟨t, ht⟩ := s.exists_isCompl
-  intro A hA
-  have hfA : s.projection t ht ∘ A = A :=
-    funext fun i ↦ Submodule.projection_apply_of_mem_left ht (hA i trivial)
-  rw [← hfA, hS]
-  exact fun k _ ↦ Submodule.projection_apply_mem ht _
-
-/-- **A map commuting with the pointwise real linear maps preserves the `𝔤`-valued functions.** -/
+/-- **A map commuting with the pointwise real linear maps preserves the `𝔤`-valued functions**
+(`Submodule.mapsTo_univ_pi_of_comp_comm`). -/
 theorem preservesLie_of_comp_comm (hG : G.LieInput)
     (hS : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A, S (f ∘ A) = f ∘ S A) :
     PreservesLie G S :=
-  mapsTo_univ_pi_of_comp_comm (G.lieSubmodule hG) hS
+  (G.lieSubmodule hG).mapsTo_univ_pi_of_comp_comm hS
 
 /-- **A map commuting with the pointwise real linear maps preserves the `𝔤^c`-valued
-functions.** -/
+functions**, the sibling of `preservesLie_of_comp_comm` for `PreservesLieC`. -/
 theorem preservesLieC_of_comp_comm (hG : G.LieInput)
     (hS : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A, S (f ∘ A) = f ∘ S A) :
     PreservesLieC G S :=
-  mapsTo_univ_pi_of_comp_comm ((G.lieCSubmodule hG).restrictScalars ℝ) hS
+  ((G.lieCSubmodule hG).restrictScalars ℝ).mapsTo_univ_pi_of_comp_comm hS
 
+/-! #### Curried forms
+
+The `1`-forms `Fin 4 → Site n → M_N(ℂ)` of upstream are curried; a map from or to them is read on
+the functions on `Fin 4 × Site n` through the currying. -/
+
+/-- **A map to curried forms commuting with the pointwise real linear maps preserves the
+`𝔤`-valued functions**, its values read through the uncurrying (`preservesLie_of_comp_comm`). -/
+theorem preservesLie_uncurry_comp_of_comp_comm (hG : G.LieInput) {γ δ : Type*}
+    {T : (ι → Matrix (Fin N) (Fin N) ℂ) → (γ → δ → Matrix (Fin N) (Fin N) ℂ)}
+    (hT : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A,
+      T (f ∘ A) = fun c d ↦ f (T A c d)) :
+    PreservesLie G fun A : ι → Matrix (Fin N) (Fin N) ℂ ↦ Function.uncurry (T A) :=
+  preservesLie_of_comp_comm hG fun f A ↦ by
+    simp only [hT]
+    rfl
 
 /-- **A map of curried forms commuting with the pointwise real linear maps preserves the
-`𝔤`-valued forms**, read through the currying: the uncurried conjugate `uncurry ∘ T ∘ curry`, a map
-of functions on `α × β`, commutes with the pointwise real linear maps
-(`preservesLie_of_comp_comm`).  The `1`-forms `Fin 4 → Site n → M_N(ℂ)` are curried. -/
+`𝔤`-valued functions**, its arguments read through the currying (`preservesLie_of_comp_comm`). -/
+theorem preservesLie_comp_curry_of_comp_comm (hG : G.LieInput) {α β : Type*}
+    {T : (α → β → Matrix (Fin N) (Fin N) ℂ) → (κ → Matrix (Fin N) (Fin N) ℂ)}
+    (hT : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A,
+      T (fun a b ↦ f (A a b)) = f ∘ T A) :
+    PreservesLie G fun A : α × β → Matrix (Fin N) (Fin N) ℂ ↦ T (Function.curry A) :=
+  preservesLie_of_comp_comm hG fun f A ↦ hT f (Function.curry A)
+
+/-- **A map of curried forms commuting with the pointwise real linear maps preserves the
+`𝔤`-valued forms**, read through the currying on both sides: the uncurried conjugate
+`uncurry ∘ T ∘ curry` commutes with the pointwise real linear maps
+(`preservesLie_uncurry_comp_of_comp_comm`). -/
 theorem preservesLie_uncurry_of_comp_comm (hG : G.LieInput) {α β γ δ : Type*}
     {T : (α → β → Matrix (Fin N) (Fin N) ℂ) → (γ → δ → Matrix (Fin N) (Fin N) ℂ)}
     (hT : ∀ (f : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) A,
       T (fun a b ↦ f (A a b)) = fun c d ↦ f (T A c d)) :
     PreservesLie G fun A : α × β → Matrix (Fin N) (Fin N) ℂ ↦
       Function.uncurry (T (Function.curry A)) :=
-  preservesLie_of_comp_comm hG fun f A ↦ by
-    change Function.uncurry (T fun a b ↦ f (A (a, b))) = _
-    rw [hT]
-    rfl
+  preservesLie_uncurry_comp_of_comp_comm hG fun f A ↦ hT f (Function.curry A)
 
 end CoreLean.GaugeGroup

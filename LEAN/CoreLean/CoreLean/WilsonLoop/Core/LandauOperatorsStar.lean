@@ -41,30 +41,23 @@ section Differences
 
 variable {n : ℕ}
 
-/-- **`D_1` on `1`-forms commutes with the conjugate transpose** at a real spacing. -/
-theorem D1_one_star (a : ℝ) (A : Form1 N n) : D1 (a : ℂ) 1 (star A) = star (D1 (a : ℂ) 1 A) := by
-  funext μ ν x
-  simp only [D1, Dfw, Pi.one_apply, Ad_one, Pi.star_apply, star_sub, star_smul, star_inv₀,
-    Complex.star_def, Complex.conj_ofReal]
+/-- **`D_1` on `1`-forms commutes with the conjugate transpose** at a real spacing
+(`D1_one_map`). -/
+theorem D1_one_star (a : ℝ) (A : Form1 N n) : D1 (a : ℂ) 1 (star A) = star (D1 (a : ℂ) 1 A) :=
+  D1_one_map a starRealLinear A
 
-/-- **`D_1^*` on `2`-forms commutes with the conjugate transpose** at a real spacing. -/
-theorem Ds2_one_star (a : ℝ) (F : Form2 N n) : Ds2 (a : ℂ) 1 (star F) = star (Ds2 (a : ℂ) 1 F) := by
-  funext μ x
-  simp only [Ds2, Dbw, Config.val, Pi.one_apply, Bool.false_eq_true, ↓reduceIte, inv_one, Ad_one,
-    Pi.star_apply, star_sum]
-  refine Finset.sum_congr rfl fun ν _ ↦ ?_
-  split_ifs <;> simp only [star_zero, star_smul, star_sub, star_inv₀, Complex.star_def,
-    Complex.conj_ofReal]
+/-- **`D_1^*` on `2`-forms commutes with the conjugate transpose** at a real spacing
+(`Ds2_one_map`). -/
+theorem Ds2_one_star (a : ℝ) (F : Form2 N n) : Ds2 (a : ℂ) 1 (star F) = star (Ds2 (a : ℂ) 1 F) :=
+  Ds2_one_map a starRealLinear F
 
 variable [NeZero n] [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- **`𝐇(1) = D^*D` commutes with the conjugate transpose** at a real spacing
-(`RetainedUnit.hessLin_oneC`). -/
+(`hessLin_one_map`). -/
 theorem hessLin_one_star {a : ℝ} (ha : (a : ℂ) ≠ 0) (A : Form1 N n) :
-    hessLin (a : ℂ) hG ha 1 (star A) = star (hessLin (a : ℂ) hG ha 1 A) := by
-  have e (A' : Form1 N n) : hessLin (a : ℂ) hG ha 1 A' = Ds2 (a : ℂ) 1 (D1 (a : ℂ) 1 A') :=
-    RetainedUnit.hessLin_oneC hG ha A'
-  rw [e, e, D1_one_star, Ds2_one_star]
+    hessLin (a : ℂ) hG ha 1 (star A) = star (hessLin (a : ℂ) hG ha 1 A) :=
+  hessLin_one_map hG ha starRealLinear A
 
 end Differences
 

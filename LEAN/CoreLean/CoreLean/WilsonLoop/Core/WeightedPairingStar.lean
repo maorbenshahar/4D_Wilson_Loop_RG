@@ -26,6 +26,8 @@ the trivial configuration uses.
   the same for the pairing of `1`-forms, `a > 0`.
 * `CoreLean.ConcretePairing.pair2_star_self_nonneg`, `pair2_star_self_eq_zero_iff`: the same for
   the pairing of `2`-forms, which is definite on the components `F_{μν}`, `μ < ν`.
+* `CoreLean.ConcretePairing.transpose_map_of_symm`: the transpose of a map intertwining two
+  symmetric maps intertwines them.
 * `CoreLean.ConcretePairing.wpair_star_star`, `transpose_star`: for real weights the pairing is
   real, `⟨f^*, g^*⟩ = \overline{⟨f, g⟩}`, so that transposes of maps commuting with the conjugate
   transpose commute with it.
@@ -95,7 +97,21 @@ theorem wpair_star_star {w : ι → ℂ} (hw : ∀ i, star (w i) = w i) (f g : �
 section Transpose
 
 variable {E F : Type*} [AddCommGroup E] [Module ℂ E] [AddCommGroup F] [Module ℂ F]
-  [FiniteDimensional ℂ E] [FiniteDimensional ℂ F] [InvolutiveStar E] [InvolutiveStar F]
+  [FiniteDimensional ℂ E] [FiniteDimensional ℂ F]
+
+/-- **The transpose of a map intertwining two symmetric maps intertwines them**: if `P_E`, `P_F`
+are symmetric for `B_E`, `B_F` and `T P_E = P_F T`, then `T^T P_F = P_E T^T`. -/
+theorem transpose_map_of_symm {BE : LinearMap.BilinForm ℂ E} {BF : LinearMap.BilinForm ℂ F}
+    (hE : BE.Nondegenerate) {PE : Module.End ℂ E} {PF : Module.End ℂ F}
+    (hPE : ∀ x y, BE (PE x) y = BE x (PE y)) (hPF : ∀ x y, BF (PF x) y = BF x (PF y))
+    {T : E →ₗ[ℂ] F} (hT : ∀ x, T (PE x) = PF (T x)) (μ : F) :
+    transpose BE BF hE T (PF μ) = PE (transpose BE BF hE T μ) := by
+  rw [← sub_eq_zero]
+  refine hE.1 _ fun y ↦ ?_
+  rw [map_sub, LinearMap.sub_apply, transpose_spec, hPF, ← hT, ← transpose_spec BE BF hE, hPE,
+    sub_self]
+
+variable [InvolutiveStar E] [InvolutiveStar F]
 
 /-- **The transpose of a map commuting with the conjugations commutes with them**, for forms which
 are real for the conjugations (`B(x^*, y^*) = \overline{B(x, y)}`). -/

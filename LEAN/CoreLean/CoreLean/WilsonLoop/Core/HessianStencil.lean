@@ -1,7 +1,9 @@
 import CoreLean.ActionQuadratic
 import CoreLean.RetainedUnitForm
+import CoreLean.WilsonLoop.Core.DifferencesOneMap
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.TorusStencil
+import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 
 /-!
 # The differences and the Hessian at `U = 1` are stencils
@@ -192,12 +194,13 @@ theorem hessLin_one_apply (A : Form1 N n) (μ : Fin 4) (x : Site n) :
   rw [hD, ← LinearMap.comp_apply, scalarStencilOp_comp, intCast_hessShift]
   simp only [scalarStencilOp_apply, hessCoeff]
 
-/-- **The Hessian at `U = 1` preserves the `𝔤`-valued forms**: its coefficients are real. -/
+/-- **The Hessian at `U = 1` preserves the `𝔤`-valued forms**: it commutes with the pointwise real
+linear maps (`hessLin_one_map`). -/
 theorem hessLin_one_apply_mem {A : Form1 N n} (hA : ∀ μ x, A μ x ∈ G.lie) (μ : Fin 4)
-    (x : Site n) : hessLin 1 hG one_ne_zero (1 : Config N n) A μ x ∈ G.lie := by
-  rw [hessLin_one_apply]
-  apply scalarStencilOp_apply_mem (M := G.lieSubmodule hG)
-  exact fun a ↦ hA a.1 a.2
+    (x : Site n) : hessLin 1 hG one_ne_zero (1 : Config N n) A μ x ∈ G.lie :=
+  (GaugeGroup.preservesLie_uncurry_of_comp_comm hG fun f A ↦
+    hessLin_one_map hG (a := 1) (by simp) f A).apply_mem (A := Function.uncurry A)
+    (fun b ↦ hA b.1 b.2) (μ, x)
 
 /-- **The complex extension of the Hessian of the `𝔤`-valued forms at `U = 1` is a stencil**, the
 stencil `𝐇(1) = ∂^T ∂` on the `𝔤^c`-valued forms (`hessLin_one_apply`,

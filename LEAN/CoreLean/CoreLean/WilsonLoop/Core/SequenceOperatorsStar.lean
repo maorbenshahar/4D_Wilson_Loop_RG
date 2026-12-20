@@ -1,6 +1,7 @@
 import CoreLean.SequenceSymmetry
 import CoreLean.RelativeAverageRef
 import CoreLean.WilsonLoop.Core.CompressedInverseCoercive
+import CoreLean.WilsonLoop.Core.DifferencesOneMap
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.WeightedPairingStar
 import CoreLean.WilsonLoop.Proof.BlockAverage
@@ -230,22 +231,14 @@ variable {n : ℕ}
 
 /-- **`D_1` commutes with the pointwise real-linear maps** at a real spacing. -/
 theorem D0L_one_map (a : ℝ) (f : Mat →ₗ[ℝ] Mat) (l : Form0 N n) :
-    D0L (a : ℂ) 1 (fun x ↦ f (l x)) = fun μ x ↦ f (D0L (a : ℂ) 1 l μ x) := by
-  funext μ x
-  change (a : ℂ)⁻¹ • (Ad ((1 : Config N n) μ x) (f (l (x + unit n μ))) - f (l x)) =
-    f ((a : ℂ)⁻¹ • (Ad ((1 : Config N n) μ x) (l (x + unit n μ)) - l x))
-  rw [Pi.one_apply, Pi.one_apply, Ad_one, Ad_one, ← map_sub, ← Complex.ofReal_inv,
-    Complex.coe_smul, Complex.coe_smul, map_smul]
+    D0L (a : ℂ) 1 (fun x ↦ f (l x)) = fun μ x ↦ f (D0L (a : ℂ) 1 l μ x) :=
+  funext fun μ ↦ funext fun x ↦ Dfw_one_map a f μ l x
 
 /-- **`D_1^*` commutes with the pointwise real-linear maps** at a real spacing. -/
 theorem Ds1L_one_map (a : ℝ) (f : Mat →ₗ[ℝ] Mat) (A : Form1 N n) :
     Ds1L (a : ℂ) 1 (fun μ x ↦ f (A μ x)) = fun x ↦ f (Ds1L (a : ℂ) 1 A x) := by
   funext x
-  change Ds1 (a : ℂ) 1 (fun μ x ↦ f (A μ x)) x = f (Ds1 (a : ℂ) 1 A x)
-  simp only [Ds1, Dbw, Config.val, Pi.one_apply, Bool.false_eq_true, ↓reduceIte, _root_.inv_one,
-    Ad_one, map_sum]
-  refine Finset.sum_congr rfl fun μ _ ↦ ?_
-  rw [← map_sub, ← Complex.ofReal_inv, Complex.coe_smul, Complex.coe_smul, map_smul]
+  simp only [Ds1L, LinearMap.coe_mk, AddHom.coe_mk, Ds1, Dbw_one_map, map_sum]
 
 /-- **`D_1` kills the constants.** -/
 theorem D0L_one_const (a : ℂ) (X : Mat) : D0L a 1 (fun _ : Site n ↦ X) = 0 := by

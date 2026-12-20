@@ -80,7 +80,7 @@ theorem compressLieC_blockFormInverse (hJ : d.J = 0) (hΩ : d.ΩD = Set.univ) :
 /-- **At `U = 1` and the current `0` on the torus, the real compression of `(Q G_1 Q^*)⁻¹` to the
 `𝔤`-valued functions is `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹`**, for a logarithm with `log 1 = 0`: the
 operators preserve the `𝔤`-valued functions (`preservesLie_Qseq_one`, `preservesLie_DeltaA_one`,
-`preservesLie_QseqStar_one`), so the real compressions are multiplicative
+`preservesLie_Gs_one`, `preservesLie_QseqStar_one`), so the real compressions are multiplicative
 (`compressL2_comp_of_preservesLie`) and the compressed inverses are the inverses of the real
 compressions (`compressL2_cinv_piFun`). -/
 theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.ΩD = Set.univ)
@@ -97,10 +97,10 @@ theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.�
   have hA := preservesLie_DeltaA_one hG S (inN := d.inN) hlog d.aa (aC_ne S)
   have hQs : PreservesLie G ((curryF).symm.toLinearMap ∘ₗ QseqStar S d.inN d.log 1) :=
     preservesLie_QseqStar_one hG S hlog
-  have hGQs : PreservesLie G (cinv (piFun hG (Fin 4 × Site (SequenceAverages.N0 S)))
-      ((curryF).symm.conj (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))) ∘ₗ
-        (curryF).symm.toLinearMap ∘ₗ QseqStar S d.inN d.log 1) :=
-    (hA.cinv_piFun hG).comp hQs
+  have hGQs : PreservesLie G ((curryF).symm.conj (Gs S hG d.inN d.log 1 d.aa Set.univ (aC_ne S)) ∘ₗ
+      (curryF).symm.toLinearMap ∘ₗ QseqStar S d.inN d.log 1) :=
+    (preservesLie_Gs_one hG S hlog d.aa (aC_ne S)).comp hQs
+  rw [conj_Gs_univ] at hGQs
   rw [compressL2_cinv_piFun hG ((preservesLie_Qseq_one hG S hlog).comp hGQs),
     compressL2_restrictScalars_comp hG _ hGQs, compressL2_restrictScalars_comp hG _ hQs,
     compressL2_cinv_piFun hG hA]

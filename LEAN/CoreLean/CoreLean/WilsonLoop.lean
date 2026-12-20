@@ -223,6 +223,7 @@ import CoreLean.WilsonLoop.Core.DeterminantPolymers
 import CoreLean.WilsonLoop.Core.DeterminingSet
 import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 import CoreLean.WilsonLoop.Core.DeviationTest
+import CoreLean.WilsonLoop.Core.DifferencesOneMap
 import CoreLean.WilsonLoop.Core.DirichletTorus
 import CoreLean.WilsonLoop.Core.DivergenceForm
 import CoreLean.WilsonLoop.Core.DomainSum
@@ -1246,6 +1247,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiMapsTo
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPartCommute
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.MultilinearExt
