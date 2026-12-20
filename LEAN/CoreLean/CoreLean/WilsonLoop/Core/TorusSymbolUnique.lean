@@ -14,7 +14,8 @@ side are dense modulo `2π`, so the periodicity and the continuity determine a s
 singular points from the values of the family (`IsTorusSymbolOf.eqOn`). With at least two
 directions the condition `q' ∉ ℤq` removes no neighbourhood: of `q'`, `q' + e_i`, `q' + e_j`
 (`i ≠ j`) one is not a multiple of `q` (`Pi.exists_add_notMem_zmultiples`), and momenta
-`2πw_K/K` at bounded distance in the labels tend to their limit (`tendsto_toLp_two_pi_mul_div`).
+`2πw_K/K` at bounded distance in the labels tend to their limit
+(`tendsto_toLp_two_pi_mul_div_of_tendsto`).
 
 Consequently the hypotheses of `S-lem:infinite-volume` on a symbol are properties of the family:
 two symbols of one family are infinite-volume integrands together
@@ -166,8 +167,7 @@ variable {E : Type*} [TopologicalSpace E] {S S' : Finset ℤ}
 `k ∈ S` and `k ∈ S'`, agree where `p ≢ 0` and `p' ≢ -kp` for `k ∈ S ∪ S'`, if there are at least
 two directions (`IsTorusSymbolAlong.eqOn`). -/
 theorem eqOn [Nontrivial ι] [T2Space E] (h : IsTorusSymbolOf S g M) (h' : IsTorusSymbolOf S' g M') :
-    Set.EqOn (uncurry M) (uncurry M')
-      {x | 0 < momentumDist x.2 ∧ ∀ k ∈ S ∪ S', 0 < momentumDist (x.1 + k • x.2)} :=
+    Set.EqOn (uncurry M) (uncurry M') (torusSymbolRegularSet (S ∪ S')) :=
   IsTorusSymbolAlong.eqOn h h' tendsto_PNat_val_atTop_atTop
 
 /-- **A symbol at `0` is unique off `p' ≡ 0`**: two symbols of one family that do not depend on
@@ -188,8 +188,8 @@ theorem eqOn_symbolZero [Nontrivial ι] [T2Space E] {f f' : EuclideanSpace ℝ �
 /-- **The regular set of the symbols is dense**: for almost every `p` (`p ≢ 0`) and then almost
 every `p'` (`p' ≢ -kp` for `k ∈ S`) the pair `(p', p)` is regular (`ae_momentumDist_add_pos`,
 `ae_momentumDist_add_zsmul_pos`), and a set of full measure is dense. -/
-theorem dense_regularSet [Nonempty ι] (S : Finset ℤ) : Dense {x : EuclideanSpace ℝ ι ×
-    EuclideanSpace ℝ ι | 0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2)} := by
+theorem dense_regularSet [Nonempty ι] (S : Finset ℤ) :
+    Dense (torusSymbolRegularSet S : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)) := by
   refine MeasureTheory.Measure.dense_of_ae (μ := MeasureTheory.volume) ?_
   rw [MeasureTheory.Measure.volume_eq_prod, MeasureTheory.Measure.ae_prod_iff_ae_ae
     (isOpen_torusSymbolRegularSet S).measurableSet, MeasureTheory.Measure.ae_ae_comm
