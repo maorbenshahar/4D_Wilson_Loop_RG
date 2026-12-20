@@ -35,6 +35,8 @@ continuous function of the momentum (`continuous_kernelSymbol`), periodic modulo
 
 * `HasFibreSymbol.id`, `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse`, `HasFibreSymbol.add`,
   `HasFibreSymbol.smul`, `HasFibreSymbol.sub`.
+* `HasFibreSymbol.eventually_blochFibre_zero`: the fibre at the trivial character is the symbol at
+  `0`.
 * `HasFibreSymbol.comp_funLeft_snd`, `HasFibreSymbol.funLeft_comp`: the symbols of the fields
   with components `ι × X`, read on the fields on `X`.
 * `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol.
@@ -179,6 +181,14 @@ theorem HasFibreSymbol.sub {T T' : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
     (h' : HasFibreSymbol l c c' T' s') :
     HasFibreSymbol l c c' (fun m ↦ T m - T' m) fun p ↦ s p - s' p := by
   simpa only [sub_eq_add_neg, neg_one_smul] using h.add (h'.smul (-1))
+
+/-- **The fibre at the trivial character is the symbol at `0`**: the label `0` has the momentum
+`0` (`torusMomentum_zero`). -/
+theorem HasFibreSymbol.eventually_blochFibre_zero {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
+    {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s) :
+    ∀ᶠ m in l, blochFibre (c m) (c' m) (planeWave 0) (T m) = s 0 := by
+  filter_upwards [h] with m hm
+  rw [hm 0, torusMomentum_zero]
 
 section Components
 

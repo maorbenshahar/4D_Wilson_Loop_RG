@@ -62,8 +62,7 @@ namespace CoreLean.WilsonLoop
 theorem torusMomentum_neg_add_mem_cubicLattice {ι : Type*} {N : ℕ} [NeZero N]
     (q : ι → ZMod N) :
     torusMomentum (-q) + torusMomentum q ∈ EuclideanSpace.cubicLattice ι π := by
-  have h0 : torusMomentum (0 : ι → ZMod N) = 0 := by ext; simp
-  simpa [h0, sub_eq_add_neg] using torusMomentum_add_zsmul_sub_mem_cubicLattice 0 q (-1)
+  simpa [sub_eq_add_neg] using torusMomentum_add_zsmul_sub_mem_cubicLattice 0 q (-1)
 
 namespace IsTorusSymbolAlong
 

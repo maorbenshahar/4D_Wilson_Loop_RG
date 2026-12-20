@@ -1,57 +1,56 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 
 /-!
-# The complex bilinear extension of a real bilinear map between real forms
+# The complex bilinear extension of a real bilinear map on real forms
 
-Let `E` and `E'` be real forms of complex vector spaces `V` and `V'` (`RealForm`).  A real bilinear
-map `f : E → E → E'` has a unique complex bilinear extension `f̃ : V → V → V'` with
-`f̃ (incl a) (incl b) = incl (f a b)` (`RealForm.extendHom₂`): the complex linear extension
-`RealForm.extendHom` in the second variable, then `RealForm.extendLinear` in the first.  The
+Let `E₁` and `E₂` be real forms of complex vector spaces `V₁` and `V₂` (`RealForm`).  A real
+bilinear map `f : E₁ → E₂ → M` to a complex vector space `M` has a unique complex bilinear
+extension `f̃ : V₁ → V₂ → M` with `f̃ (incl a) (incl b) = f a b` (`RealForm.extendLinear₂`): the
+complex linear extension `RealForm.extendLinear` in the second variable, then in the first.  The
 second derivatives of the maps of the real fields, extended to the complex fields, are of this
-kind.
+kind; with values in a third real form `E'` of `V'` one extends `incl ∘ f`.
 
 ## Main definitions
 
-* `RealForm.extendHom₂ e e' f`: the complex bilinear extension `V →ₗ[ℂ] V →ₗ[ℂ] V'` of
-  `f : E →ₗ[ℝ] E →ₗ[ℝ] E'`.
+* `RealForm.extendLinear₂ e₁ e₂ f`: the complex bilinear extension `V₁ →ₗ[ℂ] V₂ →ₗ[ℂ] M` of
+  `f : E₁ →ₗ[ℝ] E₂ →ₗ[ℝ] M`.
 
 ## Main statements
 
-* `RealForm.extendHom₂_incl_incl`: `f̃ (incl a) (incl b) = incl (f a b)`;
-  `RealForm.eq_extendHom₂_of_incl_incl`: the extension is unique.
-* `RealForm.extendHom₂_incl`: `f̃ (incl a) = (f a)~`.
+* `RealForm.extendLinear₂_incl_incl`: `f̃ (incl a) (incl b) = f a b`;
+  `RealForm.eq_extendLinear₂_of_incl_incl`: the extension is unique.
+* `RealForm.extendLinear₂_incl`: `f̃ (incl a) = (f a)~`.
 -/
 
 namespace RealForm
 
-variable {E E' V V' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
-  [AddCommGroup V] [Module ℂ V] [AddCommGroup V'] [Module ℂ V'] (e : RealForm E V)
-  (e' : RealForm E' V')
+variable {E₁ E₂ V₁ V₂ M : Type*} [AddCommGroup E₁] [Module ℝ E₁] [AddCommGroup E₂] [Module ℝ E₂]
+  [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂] [Module ℂ V₂] [AddCommGroup M] [Module ℂ M]
+  (e₁ : RealForm E₁ V₁) (e₂ : RealForm E₂ V₂)
 
-/-- **The complex bilinear extension of a real bilinear map between real forms**: the unique
-complex bilinear map `f̃` with `f̃ (incl a) (incl b) = incl (f a b)` (`extendHom₂_incl_incl`,
-`eq_extendHom₂_of_incl_incl`), the extension `extendHom` of `f a` in the second variable
-(`extendHom₂_incl`), extended in the first by `extendLinear`. -/
-noncomputable def extendHom₂ (f : E →ₗ[ℝ] E →ₗ[ℝ] E') : V →ₗ[ℂ] V →ₗ[ℂ] V' :=
-  e.extendLinear (e.extendHom e' ∘ₗ f)
+/-- **The complex bilinear extension of a real bilinear map on real forms**: the unique complex
+bilinear map `f̃` with `f̃ (incl a) (incl b) = f a b` (`extendLinear₂_incl_incl`,
+`eq_extendLinear₂_of_incl_incl`), the extension `extendLinear` of `f a` in the second variable
+(`extendLinear₂_incl`), extended in the first. -/
+noncomputable def extendLinear₂ (f : E₁ →ₗ[ℝ] E₂ →ₗ[ℝ] M) : V₁ →ₗ[ℂ] V₂ →ₗ[ℂ] M :=
+  e₁.extendLinear ((e₂.extendLinearEquiv.toLinearMap.restrictScalars ℝ) ∘ₗ f)
 
 /-- `f̃ (incl a)` is the complex linear extension of `f a`. -/
 @[simp]
-theorem extendHom₂_incl (f : E →ₗ[ℝ] E →ₗ[ℝ] E') (a : E) :
-    e.extendHom₂ e' f (e.incl a) = e.extendHom e' (f a) :=
-  e.extendLinear_incl _ a
+theorem extendLinear₂_incl (f : E₁ →ₗ[ℝ] E₂ →ₗ[ℝ] M) (a : E₁) :
+    e₁.extendLinear₂ e₂ f (e₁.incl a) = e₂.extendLinear (f a) := by
+  rw [extendLinear₂, extendLinear_incl, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+    LinearEquiv.coe_coe, extendLinearEquiv_apply]
 
-/-- **`f̃` extends `f`**: `f̃ (incl a) (incl b) = incl (f a b)`. -/
-theorem extendHom₂_incl_incl (f : E →ₗ[ℝ] E →ₗ[ℝ] E') (a b : E) :
-    e.extendHom₂ e' f (e.incl a) (e.incl b) = e'.incl (f a b) := by
-  rw [extendHom₂_incl, extendHom_incl]
+/-- **`f̃` extends `f`**: `f̃ (incl a) (incl b) = f a b`. -/
+theorem extendLinear₂_incl_incl (f : E₁ →ₗ[ℝ] E₂ →ₗ[ℝ] M) (a : E₁) (b : E₂) :
+    e₁.extendLinear₂ e₂ f (e₁.incl a) (e₂.incl b) = f a b := by
+  rw [extendLinear₂_incl, extendLinear_incl]
 
 /-- **The complex bilinear extension is unique**: a complex bilinear map `T` with
-`T (incl a) (incl b) = incl (f a b)` for all `a`, `b` is `f̃`. -/
-theorem eq_extendHom₂_of_incl_incl {f : E →ₗ[ℝ] E →ₗ[ℝ] E'} {T : V →ₗ[ℂ] V →ₗ[ℂ] V'}
-    (h : ∀ a b, T (e.incl a) (e.incl b) = e'.incl (f a b)) : T = e.extendHom₂ e' f :=
-  e.ext_incl fun a ↦ by
-    rw [extendHom₂_incl]
-    exact e.eq_extendHom_of_incl e' (h a)
+`T (incl a) (incl b) = f a b` for all `a`, `b` is `f̃`. -/
+theorem eq_extendLinear₂_of_incl_incl {f : E₁ →ₗ[ℝ] E₂ →ₗ[ℝ] M} {T : V₁ →ₗ[ℂ] V₂ →ₗ[ℂ] M}
+    (h : ∀ a b, T (e₁.incl a) (e₂.incl b) = f a b) : T = e₁.extendLinear₂ e₂ f :=
+  e₁.ext_incl fun a ↦ e₂.ext_incl fun b ↦ by rw [h, extendLinear₂_incl_incl]
 
 end RealForm

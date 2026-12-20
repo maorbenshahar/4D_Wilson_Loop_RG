@@ -211,7 +211,7 @@ theorem eventually_finiteVolumeSum_feynmanGaugeIntegrandSymbol_signedPerm
   have hq₀ : q ≠ 0 := by
     rintro rfl
     refine momentumDist_pos_iff.1 hξ ?_
-    simpa [show torusMomentum (0 : Site K) = 0 by ext; simp] using hq
+    simpa using hq
   set Rq := R.piLinearEquiv (ZMod K) (ZMod K) q
   have hRq₀ : Rq ≠ 0 := (map_ne_zero_iff _ (R.piLinearEquiv _ _).injective).2 hq₀
   have hRξ : R.linearIsometryEquiv 2 ℝ ℝ ξ - torusMomentum Rq ∈

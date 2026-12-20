@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.OneLoopSymbol
 import CoreLean.WilsonLoop.Core.TorusSymbolLinear
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
 
 /-!
@@ -48,6 +49,8 @@ finite-dimensional space (`IsTorusSymbolAlong.linearMap_apply`,
   the derivatives of `G` at `0`.
 * `HasTaylorCellSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂`: the values on the cell of the derivatives of
   `Φ` at the plane waves have the symbols `φ₁`, `φ₁'`, `φ₂`.
+* `HasTaylorSymbols₁Along l cz ez Φ φ₁ φ₁'`: the derivatives of first order at the plane waves are
+  Bloch waves, and their values on the cell have the symbols `φ₁`, `φ₁'`.
 * `HasTaylorSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂`: moreover the derivatives are Bloch waves.
 * `HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂`: the vertices of `G` at the Bloch
   waves have the symbols `g₁`, `g₁'`, `g₁₀`, `g₂`.
@@ -56,6 +59,8 @@ finite-dimensional space (`IsTorusSymbolAlong.linearMap_apply`,
 
 * `LinearMap.extendSingle_comp`, `complexVertex_eq_complexDerivMap`: the vertices as derivatives
   at complex fields.
+* `extendSingle_fderiv_comp`, `extendSingle₂_fderiv_fderiv_comp`: the chain rule at the complex
+  fields, read through a real linear map to a complex space.
 * `complexVertex_comp_complexFieldDeriv`, `complexVertex₂_comp_complexFieldDeriv`: the vertices of
   a composite.
 * `complexFieldDeriv_mem_isotypic`, `complexFieldDeriv₂_mem_isotypic`: the derivatives of an
@@ -114,6 +119,66 @@ theorem complexFieldDeriv₂_apply (Φ : (β → E) → Z) (X : E) (w w' : β �
       ez.incl (fderiv ℝ (fderiv ℝ Φ) 0 (Pi.single b X) (Pi.single b' X)) :=
   rfl
 
+section ReadOut
+
+variable {Y M : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [AddCommGroup M] [Module ℂ M]
+  (ι : Y →ₗ[ℝ] M)
+
+/-- **The chain rule of the first order at the complex fields**, read through a real linear map
+`ι` to a complex space: for `Ψ = F ∘ Φ` near `0`, `Φ(0) = 0`,
+`(ι DΨ(0))~[w ⊗ X] = (ι DF(0))~[Φ̃₁[w ⊗ X]]`.  With `ι` the inclusion of a real form this is the
+derivative of the composite (`complexFieldDeriv_comp`), with `ι` the extension of the operators
+the vertex of a composite family (`complexVertex_comp_complexFieldDeriv`). -/
+theorem extendSingle_fderiv_comp {Ψ : (β → E) → Y} {F : Z → Y} {Φ : (β → E) → Z}
+    (hΨ : Ψ =ᶠ[𝓝 0] fun b ↦ F (Φ b)) (hF : DifferentiableAt ℝ F 0)
+    (hΦ : DifferentiableAt ℝ Φ 0) (hΦ₀ : Φ 0 = 0) (X : E) (w : β → ℂ) :
+    (ι ∘ₗ (fderiv ℝ Ψ 0 : (β → E) →ₗ[ℝ] Y)).extendSingle X w =
+      ez.extendLinear (ι ∘ₗ (fderiv ℝ F 0 : Z →ₗ[ℝ] Y)) (complexFieldDeriv ez Φ X w) := by
+  have hd : fderiv ℝ Ψ 0 = (fderiv ℝ F 0).comp (fderiv ℝ Φ 0) := by
+    rw [hΨ.fderiv_eq, show (fun b ↦ F (Φ b)) = F ∘ Φ from rfl,
+      fderiv_comp 0 (by rw [hΦ₀]; exact hF) hΦ, hΦ₀]
+  rw [complexFieldDeriv, ← LinearMap.extendSingle_comp]
+  congr 2
+  refine LinearMap.ext fun h ↦ ?_
+  simp [hd, RealForm.extendLinear_incl]
+
+/-- **The chain rule of the second order at the complex fields**, read through a real linear map
+`ι` to a complex space: for `Ψ = F ∘ Φ` near `0`, `Φ(0) = 0`, both of class `C²` at `0`,
+`(ι D²Ψ(0))~[w ⊗ X, w' ⊗ X] = (ι DF(0))~[Φ̃₂[w ⊗ X, w' ⊗ X]] + (ι D²F(0))~[Φ̃₁[w ⊗ X], Φ̃₁[w' ⊗ X]]`
+(`fderiv_fderiv_comp_apply`, `RealForm.extendLinear₂`).  With `ι` the inclusion of a real form this
+is the derivative of the composite (`complexFieldDeriv₂_comp`), with `ι` the extension of the
+operators the vertex of a composite family (`complexVertex₂_comp_complexFieldDeriv`). -/
+theorem extendSingle₂_fderiv_fderiv_comp {Ψ : (β → E) → Y} {F : Z → Y} {Φ : (β → E) → Z}
+    (hΨ : Ψ =ᶠ[𝓝 0] fun b ↦ F (Φ b)) (hF : ContDiffAt ℝ 2 F 0) (hΦ : ContDiffAt ℝ 2 Φ 0)
+    (hΦ₀ : Φ 0 = 0) (X : E) (w w' : β → ℂ) :
+    LinearMap.extendSingle₂ ((fderiv ℝ (fderiv ℝ Ψ) 0).toLinearMap₁₂.compr₂ ι) X w w' =
+      ez.extendLinear (ι ∘ₗ (fderiv ℝ F 0 : Z →ₗ[ℝ] Y)) (complexFieldDeriv₂ ez Φ X w w') +
+        ez.extendLinear₂ ez ((fderiv ℝ (fderiv ℝ F) 0).toLinearMap₁₂.compr₂ ι)
+          (complexFieldDeriv ez Φ X w) (complexFieldDeriv ez Φ X w') := by
+  have hd (u v : β → E) : fderiv ℝ (fderiv ℝ Ψ) 0 u v =
+      fderiv ℝ F 0 (fderiv ℝ (fderiv ℝ Φ) 0 u v) +
+        fderiv ℝ (fderiv ℝ F) 0 (fderiv ℝ Φ 0 u) (fderiv ℝ Φ 0 v) := by
+    rw [hΨ.fderiv.fderiv_eq, add_comm]
+    have := fderiv_fderiv_comp_apply (f := F) (g := Φ) (by rw [hΦ₀]; exact hF) hΦ u v
+    rw [hΦ₀] at this
+    exact this
+  have h₂ : ez.extendLinear₂ ez ((fderiv ℝ (fderiv ℝ F) 0).toLinearMap₁₂.compr₂ ι)
+        (complexFieldDeriv ez Φ X w) (complexFieldDeriv ez Φ X w') =
+      ∑ b, ∑ b', (w b * w' b') • ι (fderiv ℝ (fderiv ℝ F) 0 (fderiv ℝ Φ 0 (Pi.single b X))
+        (fderiv ℝ Φ 0 (Pi.single b' X))) := by
+    simp only [complexFieldDeriv_apply, map_sum, map_smul, LinearMap.sum_apply,
+      LinearMap.smul_apply, RealForm.extendLinear₂_incl_incl, Finset.smul_sum, smul_smul]
+    rw [Finset.sum_comm]
+    simp only [mul_comm]
+    rfl
+  rw [h₂, complexFieldDeriv₂_apply, LinearMap.extendSingle₂, map_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [map_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun b' _ ↦ ?_
+  simp [hd, smul_add, RealForm.extendLinear_incl]
+
+end ReadOut
+
 variable {V W V₁ W₁ : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W]
   [NormedSpace ℝ W] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁] [Module ℂ W₁]
   (e : RealForm V V₁) (e' : RealForm W W₁)
@@ -134,14 +199,14 @@ theorem complexDerivMap_incl (G : Z → V →L[ℝ] W) (z : Z) :
 fields**: `G̃₂[z̃, z̃']`, complex bilinear, with `G̃₂[z, z'] = (D²G(0)[z, z'])~` on the real fields
 (`complexDeriv₂Map_incl_incl`). -/
 def complexDeriv₂Map (G : Z → V →L[ℝ] W) : Vz →ₗ[ℂ] Vz →ₗ[ℂ] V₁ →ₗ[ℂ] W₁ :=
-  ez.extendLinear ((ez.extendLinearEquiv.toLinearMap.restrictScalars ℝ) ∘ₗ
-    (fderiv ℝ (fderiv ℝ G) 0).toLinearMap₁₂.compr₂ (e.extendHom e' ∘ₗ ContinuousLinearMap.coeLM ℝ))
+  ez.extendLinear₂ ez
+    ((fderiv ℝ (fderiv ℝ G) 0).toLinearMap₁₂.compr₂ (e.extendHom e' ∘ₗ ContinuousLinearMap.coeLM ℝ))
 
 @[simp]
 theorem complexDeriv₂Map_incl_incl (G : Z → V →L[ℝ] W) (z z' : Z) :
     complexDeriv₂Map ez e e' G (ez.incl z) (ez.incl z') =
       e.extendHom e' (fderiv ℝ (fderiv ℝ G) 0 z z' : V →ₗ[ℝ] W) := by
-  simp [complexDeriv₂Map, RealForm.extendLinearEquiv_apply]
+  simp [complexDeriv₂Map]
 
 /-- **The vertex of a family of maps of the fields is its derivative at the complex field**
 `w ⊗ X`: `Ã₁[w ⊗ X] = Ã'(0)[w ⊗ X]`, the fields `β → E` being a real form of the complex fields
@@ -158,14 +223,8 @@ agree with the composite near `0`. -/
 theorem complexVertex_comp_complexFieldDeriv {A : (β → E) → V →L[ℝ] W} {G : Z → V →L[ℝ] W}
     {Φ : (β → E) → Z} (hA : A =ᶠ[𝓝 0] fun b ↦ G (Φ b)) (hG : DifferentiableAt ℝ G 0)
     (hΦ : DifferentiableAt ℝ Φ 0) (hΦ₀ : Φ 0 = 0) (X : E) (w : β → ℂ) :
-    complexVertex e e' A X w = complexDerivMap ez e e' G (complexFieldDeriv ez Φ X w) := by
-  have hd : fderiv ℝ A 0 = (fderiv ℝ G 0).comp (fderiv ℝ Φ 0) := by
-    rw [hA.fderiv_eq, show (fun b ↦ G (Φ b)) = G ∘ Φ from rfl,
-      fderiv_comp 0 (by rw [hΦ₀]; exact hG) hΦ, hΦ₀]
-  rw [complexFieldDeriv, ← LinearMap.extendSingle_comp, complexVertex]
-  congr 2
-  refine LinearMap.ext fun h ↦ ?_
-  simp [hd]
+    complexVertex e e' A X w = complexDerivMap ez e e' G (complexFieldDeriv ez Φ X w) :=
+  extendSingle_fderiv_comp ez _ hA hG hΦ hΦ₀ X w
 
 /-- **The vertex of second order of a composite** `b ↦ G(Φ(b))`, `Φ(0) = 0`:
 `Ã₂[w ⊗ X, w' ⊗ X] = G̃₂[Φ̃₁[w ⊗ X], Φ̃₁[w' ⊗ X]] + G̃₁[Φ̃₂[w ⊗ X, w' ⊗ X]]`, the chain rule of the
@@ -176,32 +235,8 @@ theorem complexVertex₂_comp_complexFieldDeriv {A : (β → E) → V →L[ℝ] 
     complexVertex₂ e e' A X w w' =
       complexDeriv₂Map ez e e' G (complexFieldDeriv ez Φ X w) (complexFieldDeriv ez Φ X w') +
         complexDerivMap ez e e' G (complexFieldDeriv₂ ez Φ X w w') := by
-  have hd (u v : β → E) : fderiv ℝ (fderiv ℝ A) 0 u v =
-      fderiv ℝ (fderiv ℝ G) 0 (fderiv ℝ Φ 0 u) (fderiv ℝ Φ 0 v) +
-        fderiv ℝ G 0 (fderiv ℝ (fderiv ℝ Φ) 0 u v) := by
-    rw [hA.fderiv.fderiv_eq]
-    have := fderiv_fderiv_comp_apply (f := G) (g := Φ) (by rw [hΦ₀]; exact hG) hΦ u v
-    rw [hΦ₀] at this
-    exact this
-  have h₁ : complexDeriv₂Map ez e e' G (complexFieldDeriv ez Φ X w) (complexFieldDeriv ez Φ X w') =
-      ∑ b, ∑ b', (w b * w' b') • e.extendHom e'
-        (fderiv ℝ (fderiv ℝ G) 0 (fderiv ℝ Φ 0 (Pi.single b X)) (fderiv ℝ Φ 0 (Pi.single b' X)) :
-          V →ₗ[ℝ] W) := by
-    simp only [complexFieldDeriv_apply, map_sum, map_smul, LinearMap.sum_apply,
-      LinearMap.smul_apply,
-      complexDeriv₂Map_incl_incl, Finset.smul_sum, smul_smul]
-    rw [Finset.sum_comm]
-    simp only [mul_comm]
-  have h₂ : complexDerivMap ez e e' G (complexFieldDeriv₂ ez Φ X w w') =
-      ∑ b, ∑ b', (w b * w' b') • e.extendHom e'
-        (fderiv ℝ G 0 (fderiv ℝ (fderiv ℝ Φ) 0 (Pi.single b X) (Pi.single b' X)) :
-          V →ₗ[ℝ] W) := by
-    simp only [complexFieldDeriv₂_apply, map_sum, map_smul, complexDerivMap_incl]
-  rw [complexVertex₂_apply, h₁, h₂, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun b' _ ↦ ?_
-  rw [hd, ContinuousLinearMap.toLinearMap_add, map_add, smul_add]
+  rw [add_comm]
+  exact extendSingle₂_fderiv_fderiv_comp ez _ hA hG hΦ hΦ₀ X w w'
 
 end ComplexDeriv
 
@@ -290,20 +325,22 @@ structure HasTaylorCellSymbolsAlong (Φ : ∀ a, (Fin 4 × Site (K a) → E) →
       (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
       fun _ p ↦ ℓ (φ₂ p μ ν X)
 
-/-- **The Taylor coefficients of a map of the fields have symbols along `l`** (Supplement
-`S-lem:top-taylor` (i): the coefficients `A_n` of `U(τ)` commute with the translations of
-`T^{(k)}`; `S-sec:symbols`, "Symbols"): the coefficients of first order at the plane wave of `q`
-and at its conjugate are Bloch waves of `q` and `-q`, the coefficient of second order at the pair
-is a Bloch wave of `0` (a field invariant under the translations), and their values on the cell
-have symbols (`HasTaylorCellSymbolsAlong`).
-
-For a map equivariant under the translations near `0` the coefficients are Bloch waves
-(`HasTaylorSymbolsAlong.of_isEquivariantNear`); the fields `mem_isotypic`, `mem_isotypic'`,
-`mem_isotypic₂` record this. -/
-structure HasTaylorSymbolsAlong (Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a)
-    (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Dz → Z')
-    (φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E → Dz → Z') : Prop
-    extends HasTaylorCellSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂ where
+/-- **The coefficients of first order of a map of the fields are Bloch waves with symbols along
+`l`** (Supplement `S-lem:top-taylor` (i), `S-sec:symbols`, "Symbols"): the coefficients of first
+order at the plane wave of `q` and at its conjugate are Bloch waves of `q` and `-q`, and their
+values on the cell have the symbols `φ₁(p)`, `φ₁'(p)` in the momentum `p` of `q`, read through
+every coordinate of the values on the cell.  The data of first order of `HasTaylorSymbolsAlong`. -/
+structure HasTaylorSymbols₁Along (Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a)
+    (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Dz → Z') : Prop where
+  /-- The values on the cell of the coefficient of first order have the symbol `φ₁`. -/
+  symbol₁ : ∀ ν X (ℓ : Module.Dual ℂ (Dz → Z')), IsTorusSymbolAlong l K ∅
+    (fun a _ q ↦ ℓ (blochRestrict ℂ (cz a) (complexFieldDeriv (ez a) (Φ a) X
+      (planeWaveField q (Pi.single ν 1))))) fun _ p ↦ ℓ (φ₁ p ν X)
+  /-- The values on the cell of the coefficient at the conjugate plane wave have the symbol
+  `φ₁'`. -/
+  symbol₁' : ∀ μ X (ℓ : Module.Dual ℂ (Dz → Z')), IsTorusSymbolAlong l K ∅
+    (fun a _ q ↦ ℓ (blochRestrict ℂ (cz a) (complexFieldDeriv (ez a) (Φ a) X
+      (star (planeWaveField q (Pi.single μ 1)))))) fun _ p ↦ ℓ (φ₁' p μ X)
   /-- The coefficient of first order at the plane wave of `q` is a Bloch wave of `q`. -/
   mem_isotypic : ∀ a (q : Site (K a)) ν X, complexFieldDeriv (ez a) (Φ a) X
     (planeWaveField q (Pi.single ν 1)) ∈
@@ -312,6 +349,22 @@ structure HasTaylorSymbolsAlong (Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a
   mem_isotypic' : ∀ a (q : Site (K a)) μ X, complexFieldDeriv (ez a) (Φ a) X
     (star (planeWaveField q (Pi.single μ 1))) ∈
       (translation ℂ Z' (Site (K a)) (Yz a)).isotypic (planeWave (-q))
+
+/-- **The Taylor coefficients of a map of the fields have symbols along `l`** (Supplement
+`S-lem:top-taylor` (i): the coefficients `A_n` of `U(τ)` commute with the translations of
+`T^{(k)}`; `S-sec:symbols`, "Symbols"): the coefficients of first order at the plane wave of `q`
+and at its conjugate are Bloch waves of `q` and `-q` (`HasTaylorSymbols₁Along`), the coefficient
+of second order at the pair is a Bloch wave of `0` (a field invariant under the translations), and
+their values on the cell have symbols (`HasTaylorCellSymbolsAlong`).
+
+For a map equivariant under the translations near `0` the coefficients are Bloch waves
+(`HasTaylorSymbolsAlong.of_isEquivariantNear`); the fields `mem_isotypic`, `mem_isotypic'`,
+`mem_isotypic₂` record this. -/
+structure HasTaylorSymbolsAlong (Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a)
+    (φ₁ φ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → E → Dz → Z')
+    (φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E → Dz → Z') : Prop
+    extends HasTaylorCellSymbolsAlong l cz ez Φ φ₁ φ₁' φ₂,
+      HasTaylorSymbols₁Along l cz ez Φ φ₁ φ₁' where
   /-- The coefficient of second order at the pair is a Bloch wave of `0`. -/
   mem_isotypic₂ : ∀ a (q : Site (K a)) μ ν X, complexFieldDeriv₂ (ez a) (Φ a) X
     (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)) ∈

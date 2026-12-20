@@ -90,6 +90,12 @@ theorem torusMomentum_apply (q : ι → ZMod N) (i : ι) :
     torusMomentum q i = 2 * π * (q i).valMinAbs / N :=
   rfl
 
+/-- The label `0` has the momentum `0`. -/
+@[simp]
+theorem torusMomentum_zero : torusMomentum (0 : ι → ZMod N) = 0 := by
+  ext
+  simp
+
 /-- The momenta of the torus of side `N` are points of the lattice `(2π/N) ℤ^ι`. -/
 theorem torusMomentum_mem_torusMomenta (q : ι → ZMod N) : torusMomentum q ∈ torusMomenta ι N :=
   mem_cubicLattice.2 fun i ↦ ⟨(q i).valMinAbs, by rw [torusMomentum_apply]; ring⟩
@@ -117,8 +123,7 @@ theorem torusMomentum_injective [NeZero N] : Injective (torusMomentum (ι := ι)
 zone `d(p) = |p|` (`momentumDist_of_mem_cube`), and the momentum determines the label. -/
 theorem momentumDist_torusMomentum_pos_iff [Fintype ι] [NeZero N] {q : ι → ZMod N} :
     0 < momentumDist (torusMomentum q) ↔ q ≠ 0 := by
-  have h0 : torusMomentum (0 : ι → ZMod N) = 0 := by ext; simp
-  rw [momentumDist_of_mem_cube (torusMomentum_mem_cube q), norm_pos_iff, ← h0,
+  rw [momentumDist_of_mem_cube (torusMomentum_mem_cube q), norm_pos_iff, ← torusMomentum_zero,
     torusMomentum_injective.ne_iff]
 
 /-- **The momenta of the labels are the points of `(2π/N) ℤ^ι` in `(-π, π]^ι`.** -/
