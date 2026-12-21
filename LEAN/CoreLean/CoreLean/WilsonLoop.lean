@@ -573,6 +573,7 @@ import CoreLean.WilsonLoop.Core.MomentumMonomialInner
 import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 import CoreLean.WilsonLoop.Core.MovedPairConfig
 import CoreLean.WilsonLoop.Core.MovedPairForms
@@ -726,6 +727,7 @@ import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 import CoreLean.WilsonLoop.Core.SequenceOperatorsDilation
 import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 import CoreLean.WilsonLoop.Core.SequenceSupport
 import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 import CoreLean.WilsonLoop.Core.SequenceTranslation
@@ -744,6 +746,7 @@ import CoreLean.WilsonLoop.Core.SmallCubeAverages
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.SmallOn
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
+import CoreLean.WilsonLoop.Core.SmallerSupport
 import CoreLean.WilsonLoop.Core.SpacePairs
 import CoreLean.WilsonLoop.Core.SpacePairsNear
 import CoreLean.WilsonLoop.Core.SpaceStability

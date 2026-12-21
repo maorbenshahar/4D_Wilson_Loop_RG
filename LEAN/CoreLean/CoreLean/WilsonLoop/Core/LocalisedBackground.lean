@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeStep
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.MinimiserSetting
+import CoreLean.WilsonLoop.Core.SmallerSupport
 import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
@@ -508,6 +509,15 @@ theorem exists_localisedFieldDeviationLe (hO : K.IsOldTestsConstants hr hG eMc O
   -- and `4 B₃ ε' ≤ a^v_1` gives the first property of `lem:localised-background`.
   have _ := hO.isC₈Choice.localisedDataRegular
   have _ := @MinimiserConstants.IsC₈Choice.four_mul_B₃_mul_newDataConstant_le
+  -- The general lemma (`Core/SmallerSupport.lean`): part (iii) at numbers of the lemma, which
+  -- exist beyond a bound on `M_c`.  It remains to record `3 L² c₈ ≤ a_∘` for these numbers in the
+  -- choice of `c₈`, and to read the step as a setting of the lemma
+  -- (`IsLocalisedBackgroundSetting`) with `Y = 𝖸`, the transport rule of the tests, which is the
+  -- mean rule (`OldTestsParams.usesMeanTransports`), and the rate `min(δ₂, O.δ₂)`
+  -- (`IsLocalisedBackgroundConstants.withδ₂`).
+  have _ := @MinimiserConstants.IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le
+  have _ := @MinimiserConstants.IsLocalisedBackgroundConstants.withδ₂
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isLocalisedBackgroundConstants
   sorry
 
 end MinimiserConstants.IsOldTestsConstants
