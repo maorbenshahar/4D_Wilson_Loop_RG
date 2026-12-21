@@ -283,7 +283,11 @@ itself `sorry`) with the smallness of the numbers of the run against them
 (`TubeSetting.IsHistoryRegularNumbers`), and the smallness of `ε̂_n` against `c₈`, of the tail
 `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂_n` against `ϑ_n`, of the numbers of `prop:boundary-change` and of
 `ε' = 2 L² (1 + κ_s) ε̂_n` against the number of the reference families, at the couplings of a
-tube with `γ` small, are not yet derived. -/
+tube with `γ` small, are not yet derived.  The numbers of `prop:boundary-change` come from
+`MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`, at the numbers of
+`lem:old-tests` with the rate `δ₂` lowered to its `δ` (`OldTestsConstants.withδ₂`): the numbers
+of the run are to be chosen with that rate, and `HistoryTests.BoundaryChangeNumbers` asks the
+smallness of `ε̂_n` against them. -/
 theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput) {r : ℝ}
     (hr : G.IsLogRadius r) :
     ∃ (L' : ℕ) (PC' : ParameterConstants L'),
@@ -294,6 +298,8 @@ theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput
           ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n := by
   -- `HasRegularHistories` takes its numbers from `prop:history-regular`
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
+  -- `IsStepNumbers.boundaryChange` takes its numbers from `prop:boundary-change`
+  have _ := @MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants
   sorry
 
 end WilsonLoop

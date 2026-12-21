@@ -110,6 +110,7 @@ import CoreLean.WilsonLoop.Core.BondStencilVertices
 import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.BondsInEmpty
 import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
+import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
 import CoreLean.WilsonLoop.Core.BoundaryChange
 import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 import CoreLean.WilsonLoop.Core.BoundaryChangeProp
@@ -1104,6 +1105,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral

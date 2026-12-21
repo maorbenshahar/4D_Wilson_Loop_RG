@@ -11,11 +11,13 @@ The function `Ψ(X, Y) = i⁻¹ Log(e^{iX} e^{iY})` of `lem:product` (`CoreLean.
 arguments: `‖D₁Ψ(x, y) - 1‖ ≤ 256 ‖y‖` and `‖D₂Ψ(x, y) - 1‖ ≤ 256 ‖x‖` for `‖x‖, ‖y‖ < 1/32`
 (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, the proofs of `lem:change-terms`(i) and of
 `prop:boundary-change`(ii)).  All norms are the operator norms of the matrices
-(`Matrix.Norms.L2Operator`).
+(`Matrix.Norms.L2Operator`).  The statements are about `Function.uncurry psi`, which is
+definitionally `fun w ↦ psi w.1 w.2`, the form of upstream's `CoreLean.analyticOnNhd_psi`.
 
 ## Main statements
 
-* `CoreLean.differentiableAt_uncurry_psi`: `Ψ` is real-differentiable on `‖X‖ + ‖Y‖ < log 2`.
+* `CoreLean.contDiffAt_uncurry_psi`, `CoreLean.differentiableAt_uncurry_psi`: `Ψ` is real-`C^n`
+  and real-differentiable on `‖X‖ + ‖Y‖ < log 2`.
 * `CoreLean.norm_fderiv_psi_apply_inl_sub_le`, `CoreLean.norm_fderiv_psi_apply_inr_sub_le`,
   `CoreLean.norm_fderiv_psi_apply_sub_le`: `‖DΨ(x, y)(u, v) - u - v‖ ≤ 256 (‖y‖ ‖u‖ + ‖x‖ ‖v‖)`.
 
@@ -35,6 +37,11 @@ namespace CoreLean
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- `Ψ` is real-`C^n` on `‖X‖ + ‖Y‖ < log 2`, where it is holomorphic. -/
+theorem contDiffAt_uncurry_psi {n : WithTop ℕ∞} {q : Mat × Mat}
+    (hq : ‖q.1‖ + ‖q.2‖ < Real.log 2) : ContDiffAt ℝ n (Function.uncurry psi) q :=
+  ((analyticOnNhd_psi q hq).contDiffAt).restrict_scalars ℝ
 
 /-- `Ψ` is real-differentiable on `‖X‖ + ‖Y‖ < log 2`, where it is holomorphic. -/
 theorem differentiableAt_uncurry_psi {q : Mat × Mat} (hq : ‖q.1‖ + ‖q.2‖ < Real.log 2) :

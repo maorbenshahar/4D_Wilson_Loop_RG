@@ -438,7 +438,7 @@ theorem integrableOn_regionChangeIntegrand (t t' : ℝ≥0∞) (X R : Finset (C.
     (Λ : Finset (C.r (n + 1) hk).Idx) {F : (S.unitBonds → LieSpace S.P.hG) → E}
     (hF : IntegrableOn F (boundaryDomain S.g)) :
     IntegrableOn (S.regionChangeIntegrand t t' X R Λ F) S.preDomain := by
-  have hd := ((h.isDiffeomorphOn S hS).integrableOn_iff_abs_det_fderiv_smul (by simp) volume F).1
+  have hd := ((h.isDiffeomorphOn S hS).integrableOn_iff_abs_det_fderiv_smul volume F).1
     hF
   have hm : Measurable S.fluct :=
     (continuous_pi fun b ↦ Scales.continuous_fluctOnBonds_apply b).measurable

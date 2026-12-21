@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.BoundaryChange
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
 
 /-!
 # The domains of the change of variables near the boundary — `prop:boundary-change`(ii)
@@ -30,7 +29,7 @@ their elementary properties.
 * `CoreLean.WilsonLoop.mem_boundaryDomain_of_forall_le`: `𝒜` contains the functions with
   `g ‖A‖_∞ ≤ t` for `t < 1/160`.
 * `CoreLean.WilsonLoop.exists_isDiffeomorphOn_boundaryChange`: `prop:boundary-change`(ii), with
-  an absolute constant `K` in the smallness condition `K h ≤ ϑ` on the boundary field (`sorry`).
+  an absolute constant `K` in the smallness condition `K h ≤ ϑ` on the boundary field.
 
 ## Implementation notes
 
@@ -38,8 +37,11 @@ their elementary properties.
   `C₁₃ ≥ 2 C_Ψ + 5 ‖φ₁'‖_∞` and `ϑ ≤ 1/64`: the derivative of `ψ_b` differs from the identity by at
   most `(C_Ψ + 11 ‖φ₁'‖_∞/(5 ϑ)) h ≤ 1/2`.  The numbers `C_Ψ` (`eq:product-lipschitz`) and
   `‖φ₁'‖_∞` (`boundaryCutoff`) are absolute, so the statement here has an absolute constant `K`
-  with `K h ≤ ϑ`.  Upstream's `C_Ψ` is `256` (`CoreLean.psi_lipschitz`; the Core has `64`), so
-  that `K` is at least `512` (ledger #508).
+  with `K h ≤ ϑ`.  Upstream's `C_Ψ` is `256` (`CoreLean.psi_lipschitz`; the Core has `64`, ledger
+  #508).  With `ϑ ≤ 1/64`, `C_Ψ h ≤ (C_Ψ/64) h/ϑ`, so that the derivative bound reads
+  `(4 + (11/2) ‖φ₁'‖_∞) h/ϑ ≤ 1/2`, that is `(8 + 11 ‖φ₁'‖_∞) h ≤ ϑ`; the radii of the surjectivity
+  ask `h < 1/640`, which follows from `K h ≤ ϑ ≤ 1/64` once `K > 10`.  The proof takes
+  `K = 18 + 11 ‖φ₁'‖_∞` (`isDiffeomorphOn_boundaryBondMap`).
 * **The open sets.**  `𝒜'` is open as the intersection of an open ball with the preimage of an
   open set under the map `Ψ_{n+1}`, which is continuous on the ball; this is part of (ii)
   (`IsDiffeomorphOn.isOpen`).
@@ -188,18 +190,30 @@ ball `D_b` of the `A'` with `g ‖A'‖ < 1/64`, `ψ_b(A') = g⁻¹ Ψ(g A', -ω
 `eq:product-lipschitz` and `|Dω_b(A')δ| ≤ (11/10) ‖φ₁'‖_∞ g ‖δ‖/ϑ`,
 `‖Dψ_b(A')δ - δ‖ ≤ (C_Ψ + 11 ‖φ₁'‖_∞/(5 ϑ)) h ‖δ‖ ≤ ‖δ‖/2`, so that `ψ_b` is injective on the
 convex set `D_b` with an invertible derivative, and its image contains the ball of the radius
-`1/(128 g)` about `ψ_b(0)`, a point of norm at most `h/g`, hence the ball `g ‖A‖ < 1/160`.  The
-differentiability of `ψ_b` and the bound of its derivative are proved
-(`differentiableAt_boundaryBondMap`, `norm_val_fderiv_boundaryBondMap_sub_le`,
-`Core/BoundaryBondDerivative.lean`); only the smoothness `C^∞` of `ψ_b`, its injectivity on `D_b`
-and the surjectivity onto the ball are open. -/
+`1/(128 g)` about `ψ_b(0)`, a point of norm at most `h/g`, hence the ball `g ‖A‖ < 1/160`.
+
+Here `K = 18 + 11 M` for a bound `M` of `|φ₁'|`, and each `ψ_b` is a `C^∞` diffeomorphism of
+`{g ‖A'‖ < 1/64} ∩ ψ_b⁻¹{g ‖A‖ < 1/160}` onto `{g ‖A‖ < 1/160}` (`isDiffeomorphOn_boundaryBondMap`;
+off `𝖲` it is the identity); `Ψ_{n+1}` is their product (`IsDiffeomorphOn.piMap`). -/
 theorem exists_isDiffeomorphOn_boundaryChange :
     ∃ K : ℝ, 0 < K ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type u} [Fintype β]
       {g ϑ h : ℝ} {Sb Tb : Set β} {H : β → LieSpace hG}, 0 < g → 0 < ϑ → ϑ ≤ 1 / 64 →
       (∀ b ∈ Sb, ‖val (H b)‖ ≤ h) → K * h ≤ ϑ →
       IsDiffeomorphOn ℝ ∞ (boundaryChange g ϑ Sb Tb H) (boundaryPreDomain g ϑ Sb Tb H)
         (boundaryDomain g) := by
-  sorry
+  obtain ⟨M, hM0, hM⟩ := exists_abs_deriv_boundaryCutoff_le
+  refine ⟨18 + 11 * M, by positivity, fun {N G hG β _ g ϑ h Sb Tb H} hg hϑ hϑ' hH hK ↦ ?_⟩
+  have hb b : IsDiffeomorphOn ℝ ∞ (boundaryBondMap g ϑ Sb Tb H b)
+      ({X | g * ‖val X‖ < 1 / 64} ∩ boundaryBondMap g ϑ Sb Tb H b ⁻¹' {X | g * ‖val X‖ < 1 / 160})
+      {X | g * ‖val X‖ < 1 / 160} :=
+    isDiffeomorphOn_boundaryBondMap hM hg hϑ hϑ' fun hb ↦
+      (mul_le_mul_of_nonneg_left (hH b hb) (by positivity)).trans hK
+  convert IsDiffeomorphOn.piMap hb using 1
+  · rfl
+  · ext A
+    simp [mem_boundaryPreDomain, mem_boundaryDomain, forall_and]
+  · ext A
+    simp [mem_boundaryDomain]
 
 end WilsonLoop
 

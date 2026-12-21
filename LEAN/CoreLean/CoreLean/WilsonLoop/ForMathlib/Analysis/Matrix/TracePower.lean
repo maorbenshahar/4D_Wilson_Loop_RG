@@ -1,4 +1,3 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.Matrix.Spectrum
