@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LieCCompression
+import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 
 /-!
@@ -26,6 +27,8 @@ symbol on all the bonds (`HasFibreSymbol.piCompress`), continuous and periodic w
 * `ZeroCouplingSetting.isIntertwiningMap_bondGamma_levelUnitData_one`,
   `ZeroCouplingSetting.isIntertwiningMap_extend_bondGamma_levelUnitData_one`: `Γ(1)` on all the
   bonds, and its complex extension, commute with the translations of `T^{(n+1)}`.
+* `ZeroCouplingSetting.bondGamma_levelUnitData_one`: `Γ(1)` on all the bonds is
+  `C_ℝ^† (A_block + A_gauge) C_ℝ`, the term of the current vanishing.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`: the fibres of
   `Γ(1)` on the star bonds have a continuous periodic symbol along the chain.
 
@@ -105,6 +108,37 @@ theorem isIntertwiningMap_extend_bondGamma_levelUnitData_one (n m j : ℕ) (hj :
     (LieSpace.realForm G.lieInput_of_compactSpace)).isIntertwiningMap_extend
     (P.isIntertwiningMap_bondGamma_levelUnitData_one n m j hj)
 
+/-! ### `Γ(1) = C_ℝ^† (A_block + A_gauge) C_ℝ` -/
+
+/-- **At `U = 1` the average of the data of a level is real and invertible** on its coarse bonds
+(`isRealUnitAverage_one`): the average is `1` (`config_levelUnitData_one`). -/
+theorem isRealUnitAverage_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
+    IsRealUnitAverage G P.r (P.chainScales n m).L (P.levelUnitData n m j hj 1).config
+      (P.levelSets n m j hj).coarse := by
+  rw [P.config_levelUnitData_one n m j hj]
+  exact isRealUnitAverage_one G.lieInput_of_compactSpace P.isLogRadius (P.chainScales n m).odd_L
+    ((P.chainScales n m).two_le_cellNum _) _
+
+/-- **`Γ(1)` on all the bonds is `C_ℝ^† (A_block + A_gauge) C_ℝ`** (Core `eq:unit-form`,
+`def:unit-walks`(iii); Supplement `S-prop:current-terms`(c)): at `U = 1` the average of the data
+is real (`isRealUnitAverage_levelUnitData_one`) and the current is `0` (`levelUnitData_one_J`), so
+that `Γ(1) = C(1)^* Δ^{(j)}(1) C(1)` is the operator of the first and the third terms of
+`eq:unit-form`, `⟨B, ((Q G_1 Q^*)^{-1} - 𝖺) B⟩` and `𝐆^{(2)}(B)`, between the projection `C_ℝ` and
+its adjoint (`UnitFormData.bondGamma_eq_adjoint_comp_of_J_eq_zero`).  The symbol of `Γ(1)` is
+therefore read from the symbols of the two terms and of `C`. -/
+theorem bondGamma_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
+    (P.levelUnitData n m j hj 1).bondGamma G.lieInput_of_compactSpace =
+      LinearMap.adjoint ((P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace) ∘ₗ
+        (bondFormOperator G.lieInput_of_compactSpace
+            (unitFormBlock G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1))
+            LinearMap.id +
+          bondFormOperator G.lieInput_of_compactSpace
+            (unitGaugeForm (P.chainScales n m).L (P.levelUnitData n m j hj 1).config
+              (P.levelUnitData n m j hj 1).gaugeSites) LinearMap.id) ∘ₗ
+        (P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace :=
+  UnitFormData.bondGamma_eq_adjoint_comp_of_J_eq_zero _
+    (P.isRealUnitAverage_levelUnitData_one n m j hj) (P.levelUnitData_one_J n m j hj)
+
 /-! ### The symbol of `Γ(1)` -/
 
 /-- **The fibres of the form `Γ(1)` of a step on all the bonds have a continuous symbol along the
@@ -166,6 +200,9 @@ theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj
   -- `Γ(1)` on all the bonds commutes with the translations of `T^{(n+1)}`, as the operators of
   -- `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and of the uniqueness of symbols must
   have _ := fun m ↦ P.isIntertwiningMap_extend_bondGamma_levelUnitData_one n m j hj
+  -- `Γ(1) = C_ℝ^† (A_block + A_gauge) C_ℝ`: the current vanishes at `U = 1`, and the symbol is that
+  -- of the two terms between the symbol of `C` and its adjoint
+  have _ := fun m ↦ P.bondGamma_levelUnitData_one n m j hj
   sorry
 
 /-- **The fibres of the form `Γ(1)` of a step on the star bonds have a continuous symbol along the

@@ -21,6 +21,10 @@ maps `ι`.
 * `LinearMap.BilinForm.reQuadForm_apply`: its values.
 * `LinearMap.BilinForm.reQuadForm_comp`: `(reQuadForm β ι) ∘ f = reQuadForm β (ι ∘ f)`.
 * `LinearMap.BilinForm.associated_reQuadForm`: its polar form, for a symmetric `β`.
+* `LinearMap.BilinForm.reQuadForm_add`, `reQuadForm_sub`, `reQuadForm_neg`,
+  `reQuadForm_ofReal_smul`: it is real linear in `β`.
+* `LinearMap.BilinForm.reQuadForm_congr`: it depends on the diagonal of `β` only;
+  `reQuadForm_flip`: so `β` and its transpose have the same form.
 -/
 
 namespace LinearMap.BilinForm
@@ -53,5 +57,37 @@ theorem associated_reQuadForm {β : LinearMap.BilinForm ℂ V} (hβ : β.IsSymm)
   · simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply,
       LinearMap.restrictScalars₁₂_apply_apply]
     rw [← hβ.eq (ι x) (ι y), RingHom.id_apply]
+
+/-- **The real quadratic form depends on the diagonal of `β` only.** -/
+theorem reQuadForm_congr {β β' : LinearMap.BilinForm ℂ V} (h : ∀ v, β v v = β' v v)
+    (ι : E →ₗ[ℝ] V) : β.reQuadForm ι = β'.reQuadForm ι :=
+  QuadraticMap.ext fun x ↦ by rw [reQuadForm_apply, reQuadForm_apply, h]
+
+/-- **A bilinear form and its transpose have the same real quadratic form.** -/
+@[simp]
+theorem reQuadForm_flip (β : LinearMap.BilinForm ℂ V) (ι : E →ₗ[ℝ] V) :
+    β.flip.reQuadForm ι = β.reQuadForm ι :=
+  reQuadForm_congr (fun _ ↦ rfl) ι
+
+@[simp]
+theorem reQuadForm_zero (ι : E →ₗ[ℝ] V) : (0 : LinearMap.BilinForm ℂ V).reQuadForm ι = 0 :=
+  QuadraticMap.ext fun _ ↦ by simp
+
+theorem reQuadForm_add (β β' : LinearMap.BilinForm ℂ V) (ι : E →ₗ[ℝ] V) :
+    (β + β').reQuadForm ι = β.reQuadForm ι + β'.reQuadForm ι :=
+  QuadraticMap.ext fun _ ↦ by simp
+
+theorem reQuadForm_neg (β : LinearMap.BilinForm ℂ V) (ι : E →ₗ[ℝ] V) :
+    (-β).reQuadForm ι = -β.reQuadForm ι :=
+  QuadraticMap.ext fun _ ↦ by simp
+
+theorem reQuadForm_sub (β β' : LinearMap.BilinForm ℂ V) (ι : E →ₗ[ℝ] V) :
+    (β - β').reQuadForm ι = β.reQuadForm ι - β'.reQuadForm ι :=
+  QuadraticMap.ext fun _ ↦ by simp
+
+/-- **The real quadratic form of a real multiple** of `β` is the multiple of its form. -/
+theorem reQuadForm_ofReal_smul (r : ℝ) (β : LinearMap.BilinForm ℂ V) (ι : E →ₗ[ℝ] V) :
+    ((r : ℂ) • β).reQuadForm ι = r • β.reQuadForm ι :=
+  QuadraticMap.ext fun _ ↦ by simp
 
 end LinearMap.BilinForm

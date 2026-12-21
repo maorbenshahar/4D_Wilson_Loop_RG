@@ -22,7 +22,8 @@ depend on `n`" (`MultiscaleAverages.exists_norm_Mpow_inBall_moveC_one_sub_one_le
 * `WilsonLoop.isNearTrivialWith_one_of_norm_sub_one_le`: a configuration near `1` satisfies the
   hypothesis of `lem:unit-average-bond` with the trivial gauge transformation;
   `Config.avgLoopsLtAt_of_norm_sub_one_le`: its loops lie in the ball of the averages;
-  `WilsonLoop.norm_smul_unitQc_le_of_norm_sub_one_le`: `‖L q_c‖ ≤ (5/4) L⁻³` there.
+  `WilsonLoop.norm_smul_unitQc_le_of_norm_sub_one_le`: `‖L q_c‖ ≤ (5/4) L⁻³` there;
+  `WilsonLoop.isRealUnitAverage_one`: the trivial configuration has a real invertible average.
 * `WilsonLoop.analyticAt_smul_unitQc_unitConfig_and_norm_le`: along an analytic family of
   configurations whose averages are near `1` at every level, `L q_c` at `V^{(n)}` is holomorphic
   and bounded by `(5/4) L⁻³`.
@@ -108,6 +109,21 @@ theorem norm_smul_unitQc_le_of_norm_sub_one_le [NeZero (L * m)] (hr : G.IsLogRad
   rw [hc]
   calc 1 / (L : ℝ) ^ 3 * ‖Z + E Z‖ ≤ 1 / L ^ 3 * (5 / 4 * ‖Z‖) := by gcongr
     _ = 5 / (4 * L ^ 3) * ‖Z‖ := by ring
+
+/-- **The trivial configuration has a real invertible average** on every set of bonds (Core, the
+remark before `lem:unit-average-bond`: `q_c = L⁻⁴` at `V = 1`), for an odd `L`, a block lattice with
+at least two points per side and a logarithm radius `r`: `V = 1` satisfies the hypothesis of
+`lem:unit-average-bond` with the trivial gauge transformation and `A = 0`
+(`isNearTrivialWith_one_of_norm_sub_one_le` at `ε = 0`), a form with values in `𝔤`. -/
+theorem isRealUnitAverage_one [NeZero (L * m)] (hG : G.LieInput) (hr : G.IsLogRadius r)
+    (hL : Odd L) (hm : 2 ≤ m) (cs : Finset (Fin 4 × Site m)) :
+    IsRealUnitAverage G r L (1 : Config N (L * m)) cs := by
+  have hV : ∀ σ w, ‖(((1 : Config N (L * m)) σ w : GLN) : Mat) - 1‖ ≤ 0 := by simp
+  refine .of_isNearTrivialWith hG hr hL hm (ρ := 2 * 0)
+    (by linarith [unitNearRadius_nonneg (r := r) (L := L)]) fun c _ ↦
+      ⟨1, _, isNearTrivialWith_one_of_norm_sub_one_le (G := G) (by norm_num) hV c,
+        fun σ w _ _ ↦ ?_⟩
+  simpa [Config.val_one, LogM_one] using G.zero_mem_lie
 
 end NearOne
 
