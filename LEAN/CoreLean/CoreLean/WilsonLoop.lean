@@ -146,6 +146,7 @@ import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 import CoreLean.WilsonLoop.Core.CollectedFamily
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
+import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
@@ -1073,6 +1074,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
@@ -1243,6 +1245,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd

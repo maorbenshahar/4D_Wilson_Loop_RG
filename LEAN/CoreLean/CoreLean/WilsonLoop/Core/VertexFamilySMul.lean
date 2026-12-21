@@ -1,4 +1,6 @@
 import CoreLean.WilsonLoop.Core.VertexCalculusSmul
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
 import CoreLean.WilsonLoop.Core.VertexFamily
 
 /-!
@@ -14,15 +16,20 @@ these are the rules of the real linear combinations.
 
 ## Main statements
 
-* `Representation.IsCovariantNear.const_smul`: real multiples of covariant families are
-  covariant.
-* `IsCovariantFamilyAlong.const_smul`: the rule of the covariant families for real multiples.
-* `RealForm.extendHom_real_smul`: the complex extension of a real multiple.
+* `IsCovariantFamilyAlong.const_smul`: the rule of the covariant families for real multiples
+  (`Representation.IsCovariantNear.const_smul`, `RealForm.extendHom_real_smul`).
 * `IsVertexFamilyAlong.const_smul`: the rule of the vertex families for real multiples, from that
   of the symbols of the vertices (`HasVertexSymbolsAlong.const_smul`, `Core.VertexCalculusSmul`).
 
 The symbols of vertex families (`VertexSymbols`) form a complex vector space under the
 componentwise operations.
+
+## Implementation notes
+
+The complex vector space of `VertexSymbols` belongs in `Core/VertexSymbols.lean`, next to its
+additive group, where it would be transported along the private injection `toProd` of that file.
+It is here, with an injection of its own, so that the many modules downstream of `VertexSymbols`
+are not rebuilt; it is to be moved there with the next batched move.
 
 ## References
 
@@ -33,41 +40,15 @@ open Filter Finset Representation
 
 noncomputable section
 
-/-! ### Covariance -/
-
-namespace Representation
-
-variable {𝕜 G E V W : Type*} [NontriviallyNormedField 𝕜] [Group G] [NormedAddCommGroup E]
-  [NormedSpace 𝕜 E] [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedAddCommGroup W]
-  [NormedSpace 𝕜 W] {τ : Representation 𝕜 G E} {ρ : Representation 𝕜 G V}
-  {σ : Representation 𝕜 G W} {A : E → V →L[𝕜] W} {x₀ : E}
-
-/-- **The multiples of covariant families are covariant.** -/
-theorem IsCovariantNear.const_smul (hA : τ.IsCovariantNear ρ σ A x₀) (r : 𝕜) :
-    τ.IsCovariantNear ρ σ (fun x ↦ r • A x) x₀ := fun g ↦ by
-  filter_upwards [hA g] with x hx
-  rw [ContinuousLinearMap.toLinearMap_smul, ContinuousLinearMap.toLinearMap_smul, hx, map_smul]
-
-end Representation
-
 namespace CoreLean.WilsonLoop
-
-/-! ### The complex extension of a real multiple -/
-
-/-- **The complex extension of a real multiple** `r f` is the complex multiple `(r : ℂ) f̃`. -/
-theorem _root_.RealForm.extendHom_real_smul {E E' V V' : Type*} [AddCommGroup E] [Module ℝ E]
-    [AddCommGroup E'] [Module ℝ E'] [AddCommGroup V] [Module ℂ V] [AddCommGroup V'] [Module ℂ V']
-    (e : RealForm E V) (e' : RealForm E' V') (r : ℝ) (f : E →ₗ[ℝ] E') :
-    e.extendHom e' (r • f) = (r : ℂ) • e.extendHom e' f := by
-  rw [map_smul]
-  exact (RCLike.real_smul_eq_coe_smul (K := ℂ) r _).symm
 
 /-! ### Covariant families -/
 
 section CovariantFamily
 
 variable {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
-  [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
+  [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+  [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
   {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' V W Z : α → Type*}
   [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, AddAction (Site (K a)) (Y' a)]
   [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
@@ -112,14 +93,26 @@ variable (z : ℂ) (s : VertexSymbols E D V' D' W')
 @[simp] theorem smul_s₁' : (z • s).s₁' = z • s.s₁' := rfl
 @[simp] theorem smul_s₂ : (z • s).s₂ = z • s.s₂ := rfl
 
+/-- The four symbols as a tuple, additively: the injection along which the complex vector space
+structure is transported. -/
+private def toProdAddMonoidHom : VertexSymbols E D V' D' W' →+
+    (EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) ×
+      (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → (D → V') →ₗ[ℂ] (D' → W')) ×
+      (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E → (D → V') →ₗ[ℂ] (D' → W')) ×
+      (EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
+        (D → V') →ₗ[ℂ] (D' → W')) where
+  toFun s := (s.f₀, s.s₁, s.s₁', s.s₂)
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+private theorem toProdAddMonoidHom_injective :
+    Function.Injective (toProdAddMonoidHom : VertexSymbols E D V' D' W' →+ _) := by
+  rintro ⟨⟩ ⟨⟩ h
+  simp_all [toProdAddMonoidHom]
+
 /-- The symbols form a complex vector space under the componentwise operations. -/
-instance : Module ℂ (VertexSymbols E D V' D' W') where
-  one_smul _ := by ext <;> simp
-  mul_smul _ _ _ := by ext <;> simp [mul_smul]
-  smul_zero _ := by ext <;> simp
-  smul_add _ _ _ := by ext <;> simp
-  add_smul _ _ _ := by ext <;> simp [add_smul]
-  zero_smul _ := by ext <;> simp
+instance : Module ℂ (VertexSymbols E D V' D' W') :=
+  toProdAddMonoidHom_injective.module ℂ toProdAddMonoidHom fun _ _ ↦ rfl
 
 end VertexSymbols
 
@@ -129,7 +122,8 @@ section VertexFamily
 
 variable {D D' E V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
-  [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
+  [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+  [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
   {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)]
   {Y Y' V W : α → Type*} [∀ a, AddAction (Site (K a)) (Y a)]
   [∀ a, AddAction (Site (K a)) (Y' a)]
