@@ -23,7 +23,7 @@ The families whose vertices are read at the Bloch waves of the fields of a finer
 ## Main statements
 
 * `IsCovariantFamilyAlong.comp`: `z ↦ Γ(z) F(z)` has the symbol `g₀(p') f₀(p')` at `0`
-  (`IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`, on the indices where `F` is covariant).
+  (`IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`).
 * `IsCovariantFamilyAlong.inverse`, `IsCovariantFamilyAlong.ringInverse`: `z ↦ A(z)⁻¹`, given the
   symbol at `0` of the inverses.
 * `IsCovariantFamilyAlong.add_const`, `.add`, `.neg`, `.sub`, `.const_sub`: sums with constants
@@ -38,8 +38,8 @@ The rule for transposes is `IsCovariantFamilyAlong.adjoint` (`Core/VertexFamilyA
 ## Implementation notes
 
 The covariance and the smoothness are asked eventually along the filter only: the families of the
-steps are those of tori of large side.  The rules read the symbols at `0` on the indices where the
-factors are covariant (`IsTorusSymbolAlong.of_comap_subtype`).
+steps are those of tori of large side.  The rules of the symbols take their hypotheses on the
+families eventually along `l` too, so they apply to the fields directly.
 
 ## References
 
@@ -257,7 +257,7 @@ variable {D D' D'' V' W' U' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommG
 /-- **The rule for composites** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `F` and
 `Γ` are covariant families with the symbols `f₀` and `g₀` at `0`, then `z ↦ Γ(z) F(z)` is a
 covariant family with the symbol `g₀(p') f₀(p')` at `0`
-(`IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`, on the indices where `F` is covariant). -/
+(`IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`). -/
 theorem IsCovariantFamilyAlong.comp [FiniteDimensional ℂ W'] [FiniteDimensional ℂ U'] [Finite D']
     [Finite D''] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
     [IsModuleTopology ℂ ((D' → W') →ₗ[ℂ] (D'' → U'))]
@@ -274,14 +274,8 @@ theorem IsCovariantFamilyAlong.comp [FiniteDimensional ℂ W'] [FiniteDimensiona
   isCovariantNear := (hΓ.isCovariantNear.and hF.isCovariantNear).mono fun _ h q ↦
     (h.1 q).comp (h.2 q)
   contDiffAt := (hΓ.contDiffAt.and hF.contDiffAt).mono fun _ h q ↦ (h.1 q).clm_comp (h.2 q)
-  symbol_zero := by
-    -- read on the indices where `F` is covariant
-    let p (a : α) := ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (F a q) 0
-    refine IsTorusSymbolAlong.of_comap_subtype (p := p) hF.isCovariantNear ?_
-    exact IsTorusSymbolAlong.blochFibre_extendHom_comp_zero
-      (fun a : Subtype p ↦ hF.isComplexification_left a)
-      (fun a : Subtype p ↦ hF.isComplexification_right a) (fun a : Subtype p ↦ a.2)
-      (hF.symbol_zero.comap _) (hΓ.symbol_zero.comap _)
+  symbol_zero := IsTorusSymbolAlong.blochFibre_extendHom_comp_zero hF.isComplexification_left
+    hF.isComplexification_right hF.isCovariantNear hF.symbol_zero hΓ.symbol_zero
 
 end Comp
 

@@ -217,17 +217,20 @@ The integrand is a trace of products of the fibres
 `ψ_q + ψ_{q'}`, of the label `q' + q`; so its symbol is built from those of the factors by the
 operations on symbols, the composition along the shift `p' ↦ p' + p` among them
 (`IsTorusSymbolAlong.map₂_shift`).  The operators on the cells carry their topology of a
-finite-dimensional module, in which products and traces are continuous. -/
+finite-dimensional module, in which products and traces are continuous.
+
+The covariance of the family and the commutation of the propagators with the translations need
+only hold eventually along `l`. -/
 theorem isTorusSymbolAlong_blochFibreIntegrand
     (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
     {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
     {e : ∀ a, RealForm (V a) (Y a → V')}
     (hρσ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a}
-    (hA : ∀ a q,
+    (hA : ∀ᶠ a in l, ∀ q,
       (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsCovariantNear (ρ a) (ρ a) (A a q) 0)
     {b : ∀ a, Site (K a) → V a →L[ℝ] V a}
-    (hb : ∀ a q, (ρ a).IsIntertwiningMap (ρ a) (b a q : V a →ₗ[ℝ] V a))
+    (hb : ∀ᶠ a in l, ∀ q, (ρ a).IsIntertwiningMap (ρ a) (b a q : V a →ₗ[ℝ] V a))
     {s₀ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → V')}
     {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
       Module.End ℂ (D → V')}
@@ -255,8 +258,8 @@ theorem isTorusSymbolAlong_blochFibreIntegrand
       (h₁' μ (stdOrthonormalBasis ℝ E i)) 1 continuous_mul).mono (by decide))
       continuous_mul).map htr
   refine ((IsTorusSymbolAlong.sum univ fun i _ ↦ (hver i).sub (hbub i)).const_smul
-    (finrank ℝ E : ℂ)⁻¹).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
-  · rw [blochFibreIntegrand_apply_eq_trace_blochFibre (c a) (hρσ a) (hA a q) (hb a q),
+    (finrank ℝ E : ℂ)⁻¹).congr' ((hA.and hb).mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
+  · rw [blochFibreIntegrand_apply_eq_trace_blochFibre (c a) (hρσ a) (ha.1 q) (ha.2 q),
       one_zsmul, add_comm q', planeWave_add]
     simp only [smul_eq_mul, mul_assoc]
   · simp only [oneLoopSymbol, Matrix.of_apply, one_zsmul, smul_eq_mul, mul_assoc]
@@ -272,10 +275,10 @@ theorem isTorusSymbolOf_blochFibreIntegrand {Y V : ℕ+ → Type*}
     {e : ∀ K : ℕ+, RealForm (V K) (Y K → V')}
     (hρσ : ∀ K, (e K).IsComplexification (ρ K) (translation ℂ V' (Site K) (Y K)))
     {A : ∀ K : ℕ+, Site K → (Fin 4 × Site K → E) → V K →L[ℝ] V K}
-    (hA : ∀ (K : ℕ+) q,
+    (hA : ∀ᶠ K : ℕ+ in atTop, ∀ q,
       (translation ℝ E (Site K) (Fin 4 × Site K)).IsCovariantNear (ρ K) (ρ K) (A K q) 0)
     {b : ∀ K : ℕ+, Site K → V K →L[ℝ] V K}
-    (hb : ∀ K q, (ρ K).IsIntertwiningMap (ρ K) (b K q : V K →ₗ[ℝ] V K))
+    (hb : ∀ᶠ K : ℕ+ in atTop, ∀ q, (ρ K).IsIntertwiningMap (ρ K) (b K q : V K →ₗ[ℝ] V K))
     {s₀ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → V')}
     {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
       Module.End ℂ (D → V')}

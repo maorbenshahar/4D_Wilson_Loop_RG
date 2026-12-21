@@ -116,10 +116,10 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one (n j : ℕ)
     ((isComplexification_siteTranslationRep _ _).isIntertwiningMap_extend
       (isIntertwiningMap_cosetLevelLaplacian_one (P := P) (AddMonoidHom.id _) (planeWave q)
         hj).ringInverse)
-  have h₁ := hΓ.blochFibre_comp 0 (fun m q ↦ by
+  have h₁ := hΓ.blochFibre_comp 0 (.of_forall fun m q ↦ by
     rw [planeWave_zsmul, zero_zsmul]
     exact (hΓi m q).isTwistedIntertwiningMap) hD
-  have h₂ := hDa.blochFibre_comp 0 (fun m q ↦ by
+  have h₂ := hDa.blochFibre_comp 0 (.of_forall fun m q ↦ by
     rw [planeWave_zsmul, zero_zsmul]
     exact (P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one hj
       (m := m)).isTwistedIntertwiningMap) h₁

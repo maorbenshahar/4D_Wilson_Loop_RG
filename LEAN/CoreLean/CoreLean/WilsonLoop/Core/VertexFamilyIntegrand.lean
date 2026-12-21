@@ -93,8 +93,8 @@ variable {D V' : Type*} [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ
 
 /-- **The symbol of the inverses of operators commuting with the translations is the inverse of
 their symbol** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): if the
-fibres of the complex extensions of `T_a(q)`, operators commuting with the translations and
-eventually invertible, have the symbol `f(p')`, invertible at `p' ≢ 0`, then the fibres of the
+fibres of the complex extensions of `T_a(q)`, operators eventually commuting with the translations
+and invertible along `l`, have the symbol `f(p')`, invertible at `p' ≢ 0`, then the fibres of the
 complex extensions of their inverses have the symbol `f(p')⁻¹`
 (`IsIntertwiningMap.blochFibre_ringInverse`), continuous off `p' ≡ 0` since the inverse is
 continuous at the invertible endomorphisms (`ContinuousOn.moduleEnd_ringInverse`). -/
@@ -104,7 +104,8 @@ theorem IsTorusSymbolAlong.blochFibre_extend_ringInverse
     {e : ∀ a, RealForm (V a) (Y a → V')}
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     {T : ∀ a, Site (K a) → Module.End ℝ (V a)}
-    (hT : ∀ a q, (ρ a).IsIntertwiningMap (ρ a) (T a q)) (hU : ∀ᶠ a in l, ∀ q, IsUnit (T a q))
+    (hT : ∀ᶠ a in l, ∀ q, (ρ a).IsIntertwiningMap (ρ a) (T a q))
+    (hU : ∀ᶠ a in l, ∀ q, IsUnit (T a q))
     {f : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → V')}
     (hf : IsTorusSymbolAlong l K {0}
       (fun a q' q ↦ blochFibre (c a) (c a) (planeWave q') ((e a).extend (T a q)))
@@ -127,7 +128,7 @@ theorem IsTorusSymbolAlong.blochFibre_extend_ringInverse
       (f := Function.uncurry fun p' (_ : EuclideanSpace ℝ (Fin 4)) ↦ f p') hc
       fun x hx ↦ hfu x.1 hx.2
   eventually_apply_torusMomentum := by
-    filter_upwards [hf.eventually_apply_torusMomentum, hU] with a hfa hUa q hq q' hq'
+    filter_upwards [hf.eventually_apply_torusMomentum, hT, hU] with a hfa hTa hUa q hq q' hq'
     have hext : (e a).extend (Ring.inverse (T a q)) = Ring.inverse ((e a).extend (T a q)) := by
       obtain ⟨u, hu⟩ := hUa q
       rw [← hu, Ring.inverse_unit, ← RealForm.extendAlgHom_apply, ← RealForm.extendAlgHom_apply]
@@ -135,7 +136,7 @@ theorem IsTorusSymbolAlong.blochFibre_extend_ringInverse
         (Units.map ((e a).extendAlgHom : Module.End ℝ (V a) →* Module.End ℂ (Y a → V')) u)).symm
     have hUe : IsUnit ((e a).extend (T a q)) := by
       simpa only [RealForm.extendAlgHom_apply] using (hUa q).map (e a).extendAlgHom
-    rw [hext, ((hρ a).isIntertwiningMap_extend (hT a q)).blochFibre_ringInverse hUe,
+    rw [hext, ((hρ a).isIntertwiningMap_extend (hTa q)).blochFibre_ringInverse hUe,
       ← hfa q hq q' hq']
 
 end Inverse
@@ -181,7 +182,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
     simpa only [RealForm.extendHom_self] using h.symbol_zero
   simp only [hcoe]
   exact hf.blochFibre_extend_ringInverse c h.isComplexification_left
-    (fun a q ↦ (h.isCovariantNear a q).isIntertwiningMap_apply_zero)
+    (.of_forall fun a q ↦ (h.isCovariantNear a q).isIntertwiningMap_apply_zero)
     (hU.mono fun a ha q ↦ (ha q).map ContinuousLinearMap.toLinearMapRingHom) hs
 
 end IsVertexFamilyAlong
@@ -215,7 +216,7 @@ fibre symbol `s₀`, then the one-loop integrand of `A` with the propagator `b` 
 `q` has the symbol `oneLoopSymbol s₀ s.s₁ s.s₁' s.s₂`. -/
 theorem isTorusSymbolAlong_blochFibreIntegrand (h : IsVertexFamilyAlong l c c e e ρ ρ A s)
     {b : ∀ a, Site (K a) → V a →L[ℝ] V a}
-    (hb : ∀ a q, (ρ a).IsIntertwiningMap (ρ a) (b a q : V a →ₗ[ℝ] V a))
+    (hb : ∀ᶠ a in l, ∀ q, (ρ a).IsIntertwiningMap (ρ a) (b a q : V a →ₗ[ℝ] V a))
     {s₀ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → V')}
     (h₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦
       blochFibre (c a) (c a) (planeWave q') ((e a).extend (b a q : V a →ₗ[ℝ] V a)))
@@ -224,7 +225,7 @@ theorem isTorusSymbolAlong_blochFibreIntegrand (h : IsVertexFamilyAlong l c c e 
       (translation ℂ V' (Site (K a)) (Y a)) (e a) (b a q) (A a q) q (planeWave q'))
       (oneLoopSymbol s₀ s.s₁ s.s₁' s.s₂) :=
   CoreLean.WilsonLoop.isTorusSymbolAlong_blochFibreIntegrand c h.isComplexification_left
-    h.isCovariantNear hb h₀ h.hasVertexSymbols
+    (.of_forall h.isCovariantNear) hb h₀ h.hasVertexSymbols
 
 /-- **The one-loop integrand of a vertex family with the inverse of its value at `0` as the
 propagator** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise";
@@ -241,8 +242,8 @@ theorem isTorusSymbolAlong_blochFibreIntegrand_ringInverse
       (translation ℂ V' (Site (K a)) (Y a)) (e a) (Ring.inverse (A a q 0)) (A a q) q
         (planeWave q'))
       (oneLoopSymbol (fun p' ↦ Ring.inverse (s.f₀ p')) s.s₁ s.s₁' s.s₂) :=
-  h.isTorusSymbolAlong_blochFibreIntegrand
-    (fun a q ↦ (h.isCovariantNear a q).isIntertwiningMap_apply_zero.ringInverse_continuousLinearMap)
+  h.isTorusSymbolAlong_blochFibreIntegrand (.of_forall fun a q ↦
+    (h.isCovariantNear a q).isIntertwiningMap_apply_zero.ringInverse_continuousLinearMap)
     (h.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero hU hs)
 
 end IsVertexFamilyAlong

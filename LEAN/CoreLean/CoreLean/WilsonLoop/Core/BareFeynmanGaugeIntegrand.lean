@@ -343,7 +343,7 @@ theorem isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFamily :
   have hb := fun (K : ℕ+) (q : Site K) ↦ isIntertwiningMap_ringInverse_bareFamily_zero hG
     (IsTranslationCovariant.isIntertwiningMap_apply_one
       (isTranslationCovariant_cosetFeynmanGaugeOperator hG (.id _) (planeWave q)))
-  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ hA hb
+  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ (.of_forall hA) (.of_forall hb)
     (isTorusSymbolOf_bareFeynmanGaugePropagator hG)
     (isVertexFamily_bareFeynmanGaugeFamily hG).hasVertexSymbols
 
@@ -365,7 +365,7 @@ theorem isTorusSymbolOf_blochFibreIntegrand_bareFeynmanGaugeFactorFamily :
   have hb := fun (K : ℕ+) (q : Site K) ↦ isIntertwiningMap_ringInverse_bareFamily_zero hG
     (IsTranslationCovariant.isIntertwiningMap_apply_one
       (isTranslationCovariant_cosetFeynmanGaugeFactor hG (.id _) (planeWave q)))
-  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ hA hb
+  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ (.of_forall hA) (.of_forall hb)
     (isTorusSymbolOf_bareFeynmanGaugeFactorPropagator hG)
     (isVertexFamily_bareFeynmanGaugeFactorFamily hG).hasVertexSymbols
 
@@ -386,7 +386,7 @@ theorem isTorusSymbolOf_blochFibreIntegrand_bareGhostFamily :
   have hb := fun (K : ℕ+) (q : Site K) ↦ isIntertwiningMap_ringInverse_bareFamily_zero hG
     (IsTranslationCovariant.isIntertwiningMap_apply_one
       (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q)))
-  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ hA hb
+  exact isTorusSymbolOf_blochFibreIntegrand _ hρσ (.of_forall hA) (.of_forall hb)
     (isTorusSymbolOf_bareGhostPropagator hG)
     (isVertexFamily_bareGhostFamily hG).hasVertexSymbols
 

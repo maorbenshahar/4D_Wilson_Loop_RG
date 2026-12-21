@@ -183,8 +183,9 @@ theorem bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols :
         blochFibre_zero])
       fun _ _ ↦ rfl
   have hME := HasVertexSymbolsAlong.comp hE.isComplexification_left hE.isComplexification_right
-    hE.isCovariantNear hE.contDiffAt
-    (fun K _ ↦ (analyticAt_bareCurrentBracketFamily hG (K := K)).contDiffAt) hE.symbol_zero hM₀
+    (.of_forall hE.isCovariantNear) (.of_forall hE.contDiffAt)
+    (.of_forall fun K _ ↦ (analyticAt_bareCurrentBracketFamily hG (K := K)).contDiffAt)
+    hE.symbol_zero hM₀
     hE.hasVertexSymbols (hasVertexSymbols_bareCurrentBracketFamily hG)
   simp_rw [← bareLevelHessianFamily_comp_bareCovariantDerivativeFamily_eq] at hME
   obtain ⟨h₁, h₁', h₂⟩ := hHD.hasVertexSymbols

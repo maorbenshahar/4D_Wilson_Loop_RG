@@ -9,10 +9,8 @@ The symbols of a family of tori indexed along a filter `l` (`IsTorusSymbolAlong`
 `HasBlochVertexSymbolsAlong`) only speak of the tori eventually along `l`.  So they are the same
 on the family reindexed along any map `f : β → α` (along `l.comap f`), and conversely they come
 back from such a reindexing when the range of `f` is in `l`.  Reindexing
-along the inclusion of the indices where some property holds turns the hypotheses of a rule which
-hold eventually along `l` into hypotheses which hold everywhere; the rules of the symbols of the
-vertices (`HasBlochVertexSymbolsAlong.comp`, `HasBlochVertexSymbolsAlong.inverse`,
-`HasBlochVertexSymbolsAlong.adjoint`) take their hypotheses in this form.
+along the inclusion of the indices where some property holds turns hypotheses which hold
+eventually along `l` into hypotheses which hold everywhere.
 
 The vertices are derivatives at `0`, so the symbols of a family depend only on its germs at `0`,
 eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).

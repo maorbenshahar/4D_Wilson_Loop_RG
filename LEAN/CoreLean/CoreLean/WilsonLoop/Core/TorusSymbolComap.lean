@@ -7,9 +7,8 @@ The symbol of a family of tori indexed along a filter `l` (`IsTorusSymbolAlong`)
 the tori eventually along `l`.  So it is a symbol along every finer filter, and along the pullback
 `l.comap f` of the family reindexed along any map `f : β → α`; conversely a symbol of the
 reindexed family is one of the family when the range of `f` is in `l`.  Reindexing along the
-inclusion of the indices where a property holds eventually along `l` turns the hypotheses of a
-rule which hold eventually into hypotheses which hold everywhere: the rules of the symbols are
-proved under the latter and read along `l` (`IsTorusSymbolAlong.of_comap_subtype`).
+inclusion of the indices where a property holds eventually along `l` turns hypotheses which hold
+eventually into hypotheses which hold everywhere (`IsTorusSymbolAlong.of_comap_subtype`).
 
 ## Main statements
 

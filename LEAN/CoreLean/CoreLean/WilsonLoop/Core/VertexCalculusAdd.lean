@@ -91,10 +91,11 @@ variable {D D' E V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- **The symbols of the vertices of a sum** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`):
 if the families `F_a(q)` and `G_a(q)`, twice differentiable at `0`, have vertices with the
 symbols `s` and `t` (`HasVertexSymbols`), then the vertices of `b ↦ F(b) + G(b)` have the symbols
-`s + t`. -/
+`s + t`.  The families need only be of class `C²` eventually along `l`. -/
 theorem HasVertexSymbolsAlong.add
     {F G : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
-    (hF₂ : ∀ a q, ContDiffAt ℝ 2 (F a q) 0) (hG₂ : ∀ a q, ContDiffAt ℝ 2 (G a q) 0)
+    (hF₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (F a q) 0)
+    (hG₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (G a q) 0)
     {s₁ s₁' t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
       (D → V') →ₗ[ℂ] (D' → W')}
     {s₂ t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
@@ -105,14 +106,17 @@ theorem HasVertexSymbolsAlong.add
       (fun p' p ν X ↦ s₁ p' p ν X + t₁ p' p ν X)
       (fun p' p μ X ↦ s₁' p' p μ X + t₁' p' p μ X)
       (fun p' p μ ν X ↦ s₂ p' p μ ν X + t₂ p' p μ ν X) where
-  vertex ν X := ((hvF.vertex ν X).add (hvG.vertex ν X)).congr (fun a q' q ↦ by
-    rw [complexVertex_add (e a) (e' a) ((hF₂ a q).differentiableAt (by simp))
-      ((hG₂ a q).differentiableAt (by simp)), blochFibre_add]) fun _ _ ↦ rfl
-  vertex' μ X := ((hvF.vertex' μ X).add (hvG.vertex' μ X)).congr (fun a q' q ↦ by
-    rw [complexVertex_add (e a) (e' a) ((hF₂ a q).differentiableAt (by simp))
-      ((hG₂ a q).differentiableAt (by simp)), blochFibre_add]) fun _ _ ↦ rfl
-  vertex₂ μ ν X := ((hvF.vertex₂ μ ν X).add (hvG.vertex₂ μ ν X)).congr (fun a q' q ↦ by
-    rw [complexVertex₂_add (e a) (e' a) (hF₂ a q) (hG₂ a q), blochFibre_add]) fun _ _ ↦ rfl
+  vertex ν X := ((hvF.vertex ν X).add (hvG.vertex ν X)).congr' ((hF₂.and hG₂).mono
+    fun a ha q' q ↦ by rw [complexVertex_add (e a) (e' a)
+      ((ha.1 q).differentiableAt (by simp)) ((ha.2 q).differentiableAt (by simp)),
+      blochFibre_add]) fun _ _ ↦ rfl
+  vertex' μ X := ((hvF.vertex' μ X).add (hvG.vertex' μ X)).congr' ((hF₂.and hG₂).mono
+    fun a ha q' q ↦ by rw [complexVertex_add (e a) (e' a)
+      ((ha.1 q).differentiableAt (by simp)) ((ha.2 q).differentiableAt (by simp)),
+      blochFibre_add]) fun _ _ ↦ rfl
+  vertex₂ μ ν X := ((hvF.vertex₂ μ ν X).add (hvG.vertex₂ μ ν X)).congr' ((hF₂.and hG₂).mono
+    fun a ha q' q ↦ by rw [complexVertex₂_add (e a) (e' a) (ha.1 q) (ha.2 q), blochFibre_add])
+      fun _ _ ↦ rfl
 
 omit [ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W'))] in
 /-- **The symbols of the vertices of a negative** are the negatives of the symbols. -/
@@ -136,7 +140,8 @@ theorem HasVertexSymbolsAlong.neg [ContinuousNeg ((D → V') →ₗ[ℂ] (D' →
 `HasVertexSymbolsAlong.neg`): the vertices of `b ↦ F(b) - G(b)` have the symbols `s - t`. -/
 theorem HasVertexSymbolsAlong.sub [ContinuousNeg ((D → V') →ₗ[ℂ] (D' → W'))]
     {F G : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
-    (hF₂ : ∀ a q, ContDiffAt ℝ 2 (F a q) 0) (hG₂ : ∀ a q, ContDiffAt ℝ 2 (G a q) 0)
+    (hF₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (F a q) 0)
+    (hG₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (G a q) 0)
     {s₁ s₁' t₁ t₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
       (D → V') →ₗ[ℂ] (D' → W')}
     {s₂ t₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
@@ -148,7 +153,7 @@ theorem HasVertexSymbolsAlong.sub [ContinuousNeg ((D → V') →ₗ[ℂ] (D' →
       (fun p' p μ X ↦ s₁' p' p μ X - t₁' p' p μ X)
       (fun p' p μ ν X ↦ s₂ p' p μ ν X - t₂ p' p μ ν X) := by
   simpa only [sub_eq_add_neg] using
-    hvF.add hF₂ (fun a q ↦ (hG₂ a q).neg) hvG.neg
+    hvF.add hF₂ (hG₂.mono fun _ ha q ↦ (ha q).neg) hvG.neg
 
 end HasVertexSymbols
 

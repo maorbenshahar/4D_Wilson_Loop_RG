@@ -107,8 +107,7 @@ other way, and its fibre is the adjoint of the fibre at the shifted momentum
 (`blochFibre_adjoint_of_isTwistedIntertwiningMap`).  This is `HasVertexSymbolsAlong.adjoint` for
 the families of the fields of a finer lattice.
 
-The hypotheses on the families need only hold eventually along `l`: the symbols are read on the
-indices where they hold (`HasBlochVertexSymbolsAlong.of_comap_subtype`). -/
+The hypotheses on the families need only hold eventually along `l`. -/
 theorem HasBlochVertexSymbolsAlong.adjoint
     (hζ : ∀ a, (RealForm.pi fun _ : Yz a ↦ eZ).IsComplexification (ζ a)
       (translation ℂ Z' (Site (K a)) (Yz a)))
@@ -139,63 +138,60 @@ theorem HasBlochVertexSymbolsAlong.adjoint
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) := by
   have hadj := RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
     (RealForm.piLp (fun _ : D' ↦ e₀') 2)
-  -- restrict to the indices where the hypotheses on the family hold
-  let p (a : α) := (∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0) ∧
-    ∀ q, ContDiffAt ℝ 2 (A a q) 0
-  refine of_comap_subtype (p := p) (hA.and hA₂) ?_
-  replace h := h.comap ((↑) : Subtype p → α)
-  -- the transposes are covariant, so their derivatives at the Bloch waves shift the
-  -- quasi-momenta too
-  have hAt (a : Subtype p) (q : Site (K a)) := (a.2.1 q).adjoint (hρ a).isUnitary_of_translation
-    (hσ a).isUnitary_of_translation
-  -- the derivatives at the Bloch waves of `ψ_{k q}` shift the quasi-momenta by `ψ_{k q}`
-  have hT (a : Subtype p) (q : Site (K a)) (k : ℤ) (u : Dz → Z') :=
-    isTwistedIntertwiningMap_complexDerivMap (hζ a) (hρ a) (hσ a) (a.2.1 q)
+  -- on the indices where `A` is covariant, the transposes are covariant too, and the derivatives
+  -- of both at the Bloch waves of `ψ_{k q}` shift the quasi-momenta by `ψ_{k q}`
+  have hAt (a : α) (ha : ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0) (q : Site (K a)) :=
+    (ha q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
+  have hT (a : α) (ha : ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0) (q : Site (K a))
+      (k : ℤ) (u : Dz → Z') :=
+    isTwistedIntertwiningMap_complexDerivMap (hζ a) (hρ a) (hσ a) (ha q)
       (blochWave_mem_isotypic (cz a) (planeWave (k • q)) u)
-  have hTt (a : Subtype p) (q : Site (K a)) (k : ℤ) (u : Dz → Z') :=
-    isTwistedIntertwiningMap_complexDerivMap (hζ a) (hσ a) (hρ a) (hAt a q)
+  have hTt (a : α) (ha : ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0) (q : Site (K a))
+      (k : ℤ) (u : Dz → Z') :=
+    isTwistedIntertwiningMap_complexDerivMap (hζ a) (hσ a) (hρ a) (hAt a ha q)
       (blochWave_mem_isotypic (cz a) (planeWave (k • q)) u)
   set cZ := RealForm.pi fun _ : Dz ↦ eZ
   refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
   · refine (((h.vertex' (cZ.conjₛₗ u)).shift 1).map hadj).mono (S' := {0, 1}) (by decide)
-      |>.congr (fun a q' q ↦ ?_) fun p' p ↦ by rw [one_zsmul]; rfl
-    have hT' := hTt a q 1 u
+      |>.congr' (hA.mono fun a ha q' q ↦ ?_) fun p' p ↦ by rw [one_zsmul]; rfl
+    have hT' := hTt a ha q 1 u
     rw [one_zsmul] at hT'
     rw [complexDerivMap_adjoint, RealForm.conjAdjoint_apply, RealForm.pi_conjₛₗ_blochWave_planeWave]
       at hT' ⊢
     rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' (-1) q q'
-      (by simpa only [neg_one_zsmul] using hT a q (-1) (cZ.conjₛₗ u))
+      (by simpa only [neg_one_zsmul] using hT a ha q (-1) (cZ.conjₛₗ u))
       (by rwa [neg_neg, one_zsmul]), neg_one_zsmul, sub_neg_eq_add, one_zsmul]
   · refine (((h.vertex (cZ.conjₛₗ u)).shift (-1)).map hadj).mono (S' := {-1, 0}) (by decide)
-      |>.congr (fun a q' q ↦ ?_) fun p' p ↦ by rw [neg_one_zsmul, sub_eq_add_neg]; rfl
-    have hT' := hTt a q (-1) u
+      |>.congr' (hA.mono fun a ha q' q ↦ ?_) fun p' p ↦ by rw [neg_one_zsmul, sub_eq_add_neg]; rfl
+    have hT' := hTt a ha q (-1) u
     rw [neg_one_zsmul] at hT'
     rw [complexDerivMap_adjoint, RealForm.conjAdjoint_apply, RealForm.pi_conjₛₗ_blochWave_planeWave,
       neg_neg] at hT' ⊢
     rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 1 q q'
-      (by simpa only [one_zsmul] using hT a q 1 (cZ.conjₛₗ u))
+      (by simpa only [one_zsmul] using hT a ha q 1 (cZ.conjₛₗ u))
       (by rwa [neg_one_zsmul]), one_zsmul, sub_eq_add_neg, neg_one_zsmul]
-  · refine ((h.vertex₀ (cZ.conjₛₗ u)).map hadj).congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl
-    have hT' := hTt a q 0 u
+  · refine ((h.vertex₀ (cZ.conjₛₗ u)).map hadj).congr' (hA.mono fun a ha q' q ↦ ?_)
+      fun _ _ ↦ rfl
+    have hT' := hTt a ha q 0 u
     rw [zero_zsmul] at hT'
     rw [complexDerivMap_adjoint, RealForm.conjAdjoint_apply, RealForm.pi_conjₛₗ_blochWave_planeWave,
       neg_zero] at hT' ⊢
     rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
-      (by simpa only [zero_zsmul] using hT a q 0 (cZ.conjₛₗ u))
+      (by simpa only [zero_zsmul] using hT a ha q 0 (cZ.conjₛₗ u))
       (by rwa [neg_zero, zero_zsmul]), zero_zsmul, sub_zero]
-  · refine ((h.vertex₂ (cZ.conjₛₗ u') (cZ.conjₛₗ u)).map hadj).congr (fun a q' q ↦ ?_)
-      fun _ _ ↦ rfl
+  · refine ((h.vertex₂ (cZ.conjₛₗ u') (cZ.conjₛₗ u)).map hadj).congr'
+      ((hA.and hA₂).mono fun a ha q' q ↦ ?_) fun _ _ ↦ rfl
     have hT' := isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hσ a) (hρ a)
-      (hAt a q) (cz a) q u u'
+      (hAt a ha.1 q) (cz a) q u u'
     have hc := complexDeriv₂Map_comm (RealForm.pi fun _ : Yz a ↦ eZ)
-      (RealForm.piLp (fun _ : Y a ↦ e₀) 2) (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (a.2.2 q)
+      (RealForm.piLp (fun _ : Y a ↦ e₀) 2) (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (ha.2 q)
       (blochWave (cz a) (planeWave q) (cZ.conjₛₗ u))
       (blochWave (cz a) (planeWave (-q)) (cZ.conjₛₗ u'))
     rw [complexDeriv₂Map_adjoint, RealForm.conjAdjoint₂_apply,
       RealForm.pi_conjₛₗ_blochWave_planeWave, RealForm.pi_conjₛₗ_blochWave_planeWave, neg_neg,
       hc] at hT' ⊢
     rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
-      (isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (a.2.1 q) (cz a) q
+      (isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (ha.1 q) (cz a) q
         (cZ.conjₛₗ u') (cZ.conjₛₗ u)) (by rwa [neg_zero]), zero_zsmul, sub_zero]
 
 end Rule

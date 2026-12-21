@@ -223,7 +223,8 @@ theorem add (hA : IsVertexFamilyAlong l c c' e e' ρ σ A s)
     contDiffAt := fun a q ↦ (hA.contDiffAt a q).add (hB.contDiffAt a q)
     symbol_zero := (hA.symbol_zero.add hB.symbol_zero).congr (fun a q' q ↦ by
       rw [ContinuousLinearMap.toLinearMap_add, map_add, blochFibre_add]) fun _ _ ↦ rfl
-    hasVertexSymbols := hA.hasVertexSymbols.add hA.contDiffAt hB.contDiffAt hB.hasVertexSymbols }
+    hasVertexSymbols := hA.hasVertexSymbols.add (.of_forall hA.contDiffAt)
+      (.of_forall hB.contDiffAt) hB.hasVertexSymbols }
 
 /-- **The rule for negatives**: if `A` is a vertex family with the symbols `s`, then `b ↦ -A(b)`
 is a vertex family with the symbols `-s` (`HasVertexSymbolsAlong.neg`). -/
@@ -286,10 +287,11 @@ theorem comp [TopologicalSpace ((D' → W') →ₗ[ℂ] (D'' → U'))]
   isCovariantNear a q := (hΓ.isCovariantNear a q).comp (hF.isCovariantNear a q)
   contDiffAt a q := (hΓ.contDiffAt a q).clm_comp (hF.contDiffAt a q)
   symbol_zero := IsTorusSymbolAlong.blochFibre_extendHom_comp_zero hF.isComplexification_left
-    hF.isComplexification_right hF.isCovariantNear hF.symbol_zero hΓ.symbol_zero
+    hF.isComplexification_right (.of_forall hF.isCovariantNear) hF.symbol_zero hΓ.symbol_zero
   hasVertexSymbols := HasVertexSymbolsAlong.comp hF.isComplexification_left
-    hF.isComplexification_right hF.isCovariantNear hF.contDiffAt hΓ.contDiffAt hF.symbol_zero
-    hΓ.symbol_zero hF.hasVertexSymbols hΓ.hasVertexSymbols
+    hF.isComplexification_right (.of_forall hF.isCovariantNear) (.of_forall hF.contDiffAt)
+    (.of_forall hΓ.contDiffAt) hF.symbol_zero hΓ.symbol_zero hF.hasVertexSymbols
+    hΓ.hasVertexSymbols
 
 omit [Finite D''] in
 /-- **The rule for inverses** (Supplement `S-prop:bare-polarisation`, Step 2): if `A` is a vertex
@@ -310,7 +312,8 @@ theorem inverse [TopologicalSpace ((D' → W') →ₗ[ℂ] (D → V'))]
   contDiffAt a q := (h.contDiffAt a q).clm_inverse (hA₀ a q)
   symbol_zero := hg₀
   hasVertexSymbols := h.hasVertexSymbols.inverse h.isComplexification_left
-    h.isComplexification_right h.isCovariantNear h.contDiffAt hA₀ hg₀
+    h.isComplexification_right (.of_forall h.isCovariantNear) (.of_forall h.contDiffAt)
+    (.of_forall hA₀) hg₀
 
 omit [Finite D''] in
 /-- **The rule for inverses of families of operators** (`IsVertexFamilyAlong.inverse` for
