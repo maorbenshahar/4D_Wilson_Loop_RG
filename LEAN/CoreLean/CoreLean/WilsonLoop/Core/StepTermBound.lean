@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ChangeTerms
 import CoreLean.WilsonLoop.Core.StepJacobianBound
 import CoreLean.WilsonLoop.Core.StepTermIntegrable
 import CoreLean.WilsonLoop.Core.StepTermMonotone
@@ -32,7 +33,7 @@ data and the fixed field of the setting, so that it serves all fibres of a term.
 ## Main statements
 
 * `BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`: `|det DΨ_{n+1}|` is bounded on
-  `𝒜'`, uniformly over the steps under the hypotheses of `prop:boundary-change` (`sorry`).
+  `𝒜'`, uniformly over the steps under the hypotheses of `prop:boundary-change`.
 * `HistoryTests.StepIdentitySetting.norm_stepTermIntegrand_le_mul`: the bound of the integrand of
   a new term at a fibre.
 
@@ -67,14 +68,34 @@ variable {H : HistoryTests C G} {B : BoundaryChangeConstants} {O : OldTestsConst
 /-- **`|det DΨ_{n+1}|` is bounded on `𝒜'`, uniformly over the steps** (Core, `lem:change-terms`(i)
 with the bound (i) of `prop:boundary-change`): one constant `c ≥ 0` bounds `|det DΨ_{n+1}(A')|` at
 every `A' ∈ 𝒜'` of every step of a choice `σ` under the hypotheses of the proposition, whatever its
-field `V_n`, data, support, `ε̂` and coupling.  The Core does not state this uniform bound; it is
-an immediate consequence of `eq:change-jacobian` and of (i), which give
-`|𝗃_b| ≤ C_𝗃 ‖𝐇^{(n)}(b)‖/ϑ_n` with `‖𝐇^{(n)}(b)‖ ≤ ϑ_n / C₁₃`.  `sorry`. -/
+field `V_n`, data, support, `ε̂` and coupling.  The uniform bound is ours: the Core does not state
+it.  In the Core this follows from `eq:change-jacobian` and (i) under the hypothesis
+`2 C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` of `lem:step-term` (so `‖𝐇^{(n)}‖ ≤ ϑ_n/(2C₁₃)`); here it needs
+only `‖𝐇^{(n)}‖ ≤ ϑ_n`, through `exists_abs_det_fderiv_boundaryChange_le`.  It follows from
+`exists_abs_det_fderiv_boundaryChange_le` with `h = C₁₃ ε̂ e^{-δ₂ M₂ R_{n+1}}`, the bound of (i)
+(`norm_boundaryField_le`), and `24 h ≤ ϑ_n` (`BoundaryChangeParams.twentyFour_mul_fieldBound_le`):
+`c = (1 + C/24)^{dim 𝔤 · #𝖻^*(Ω_{n+1})}`. -/
 theorem exists_abs_det_fderiv_change_le (h : B.Holds O H eM₁ R₂) {n : ℕ} {ℓ : Label C n}
     {hk : n < C.k} (σ : ℓ.StepChoice hk) :
     ∃ c, 0 ≤ c ∧ ∀ S : H.BoundaryChangeStep eM₁ R₂ σ, S.Hyp B O → ∀ A' ∈ S.preDomain,
       |(fderiv ℝ S.change A').det| ≤ c := by
-  sorry
+  obtain ⟨C₀, hC₀, hD⟩ := exists_abs_det_fderiv_boundaryChange_le.{0}
+  refine ⟨(1 + C₀ / 24) ^ (Module.finrank ℝ (LieSpace H.cubeTest.hG) *
+    Fintype.card (ℓ.stepUnitBonds σ)), by positivity, fun S hS A' hA' ↦ ?_⟩
+  have hϑ := hS.toReal_ϑ_pos
+  have h24 := hS.twentyFour_mul_fieldBound_le
+  have h0 := B.fieldBound_nonneg O C (n + 1) hS.ε_pos.le
+  rw [S.change_eq_boundaryChange]
+  refine (hD (A := A') hS.g_pos hϑ hS.toReal_ϑ_le h0 (by linarith)
+    (fun _ hb ↦ h.norm_boundaryField_le S hS hb) fun b _ ↦ hA'.1 b).trans
+    (pow_le_pow_left₀ ?_ ?_ _)
+  · positivity
+  · have hf : B.fieldBound O C (n + 1) S.ε / (H.ϑ n).toReal ≤ 1 / 24 := by
+      rw [div_le_iff₀ hϑ]
+      linarith
+    have := mul_le_mul_of_nonneg_left hf hC₀.le
+    rw [mul_div_assoc]
+    linarith
 
 end BoundaryChangeConstants.Holds
 
@@ -102,10 +123,11 @@ def stepTermConstant (cD cJ cΦ : ℝ) : ℝ :=
     volume.real (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n) :
       Set ((Label.StepChoice.ofCascade Ω R Λ).innerBonds Λ → LieSpace H.cubeTest.hG))
 
+variable (T Ω R Λ) in
 /-- The constant of the bound of the integrand of a new term at a fibre is nonnegative. -/
 theorem stepTermConstant_nonneg {cD cJ cΦ : ℝ} (hcD : 0 ≤ cD) (hcJ : 0 ≤ cJ) (hcΦ : 0 ≤ cΦ) :
     0 ≤ T.stepTermConstant Ω R Λ cD cJ cΦ := by
-  have := stepCentralBound_nonneg (H := H) T.hLR Ω
+  have := H.stepCentralBound_nonneg ℓ T.hLR Ω
   have := measureReal_nonneg (μ := volume)
     (s := (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n) :
       Set ((Label.StepChoice.ofCascade Ω R Λ).innerBonds Λ → LieSpace H.cubeTest.hG)))
@@ -175,7 +197,7 @@ theorem norm_stepTermIntegrand_le_mul (hw : w ∈ T.regularSet Ω Vout)
   by_cases hA : Aout ∈ S.outerPreDomain Λ
   swap
   · rw [stepTermIntegrand_of_notMem_outerPreDomain hA, norm_zero]
-    exact mul_nonneg (stepTermConstant_nonneg hcD hJ0 hΦ0) (mul_nonneg hχ.1 ha0)
+    exact mul_nonneg (T.stepTermConstant_nonneg Ω R Λ hcD hJ0 hΦ0) (mul_nonneg hχ.1 ha0)
   have hO : S.regionOuterFactor Λ (H.ϑ n) t' (ℓ.regionInnerCubes Ω \ R) R (H.stepRadius O n)
       Aout ≤ cD := by
     have hW := S.regionChangeWeight_mem_Icc (H.ϑ n) t'

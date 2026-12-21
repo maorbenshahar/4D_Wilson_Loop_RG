@@ -27,7 +27,9 @@ operations of the construction carry from one order to the next:
   the integrand is dominated by `χ_{n+1}(Ω_{n+1})` times any bound of `ζ(Ω^c_{n+1})`
   (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, from the bound at a fibre
   in `Core/StepTermBound.lean`, which rests on the bound of `|det DΨ_{n+1}|`,
-  `BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`, `sorry`);
+  `BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`, and through it on the bound of
+  the derivatives of the maps of the bonds, `exists_norm_val_fderiv_boundaryBondMap_sub_le`,
+  `sorry`);
 * the operation `𝐑` (Core `def:r-operation`, `lem:box-tests`): a part of `𝐑` on a term dominated
   by these tests is dominated by its test function `χ_n(Ω'_n)`
   (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, in `Core/ROperationTestBound.lean`).
@@ -164,9 +166,8 @@ theorem freshTest_mulFactor (P : OperationParams) (a : ℝ) :
 `ζ(Ω^c_{n+1})`** (Core, `lem:step-term`, the proof, "The Gaussian weight";
 `prop:boundary-change`(i), `lem:change-terms`(i), `lem:jacobian-factor`(ii),(iv)): under the
 hypotheses with which the step carries a bounded factor (`StepFactorHyp`, among them `Φ` bounded),
-if
-`ζ(Ω^c_{n+1})(V_n, V_{n+1}) ≤ F(V_{n+1})` then the integrand of a new term is at most a constant
-times `χ_{n+1}(Ω_{n+1}) F` at the block field.  The integrand is the outer factor (with
+if `ζ(Ω^c_{n+1})(V_n, V_{n+1}) ≤ F(V_{n+1})` then the integrand of a new term is at most a
+constant times `χ_{n+1}(Ω_{n+1}) F` at the block field.  The integrand is the outer factor (with
 `χ_{n+1}(Ω_{n+1})` at the block field, `e^{E₀}`, `z^{(n)}`, `|det DΨ_{n+1}|` and the weight
 `regionChangeWeight`) times the integral over the inner variable of
 `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆} (𝒥 / 𝒥|_{A=0}) Φ`, and `ζ` reads the inner
@@ -176,14 +177,15 @@ fibres: `Φ` by the hypothesis, the tests by `1`, `z^{(n)}` by `centralFactor_st
 `𝒥 / 𝒥|_{A=0}` uniformly over the settings of the fibres
 (`exists_forall_setting_abs_stepJacobianRatio_le`), `|det DΨ_{n+1}|` on `𝒜'` uniformly over the
 steps under the hypotheses of `prop:boundary-change`
-(`BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`, from `lem:change-terms`(i) and
-the bound (i) of `prop:boundary-change`), and the integral over the inner variable by the volume
+(`BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`: in the Core this follows from
+`eq:change-jacobian` and (i) under the hypothesis `2 C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` of
+`lem:step-term` (so `‖𝐇^{(n)}‖ ≤ ϑ_n/(2C₁₃)`); here it needs only `‖𝐇^{(n)}‖ ≤ ϑ_n`, through
+`exists_abs_det_fderiv_boundaryChange_le`), and the integral over the inner variable by the volume
 of its domain.  Where the plaquette tests of `Ω^{∼2}_{n+1}` fail or `W ∉ 𝒲` the integrand
 vanishes.
 
-The uniform bound of these factors of the measure is ours, an immediate consequence of the
-Core's bounds: the Core keeps them in the operation `𝐓_{n+1}` of the new term and bounds only
-`Φ`. -/
+The uniform bound of these factors of the measure is ours: the Core keeps them in the operation
+`𝐓_{n+1}` of the new term and bounds only `Φ`. -/
 theorem StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le {r : ℝ} {L : ℕ}
     {O : OldTestsConstants} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
@@ -202,17 +204,16 @@ theorem StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le {r : ℝ} {L :
     (Label.StepChoice.ofCascade Ω R Λ)
   refine isBigO_iff.2 ⟨T.stepTermConstant Ω R Λ cD cJ cΦ, Eventually.of_forall fun y ↦ ?_⟩
   let y' : t.stepTermField c f T Ω R Λ := y
-  have hM0 := T.stepTermConstant_nonneg (Ω := Ω) (R := R) (Λ := Λ) hcD hcJ
+  have hM0 := T.stepTermConstant_nonneg Ω R Λ hcD hcJ
     ((norm_nonneg _).trans (hΦ (f.fibrePoint (stepTermFibre y') fun _ ↦ 1)))
   have hR : 0 ≤ T.stepTermConstant Ω R Λ cD cJ cΦ *
       ‖(t.newStepTerm c f T hT Ω R t' Λ).testFunction c y *
         F ((t.newStepTerm c f T hT Ω R t' Λ).toBlock y)‖ :=
     mul_nonneg hM0 (norm_nonneg _)
-  rw [integrand_newStepTerm]
   by_cases hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)
   swap
-  · simpa [hm] using hR
-  simp only [hm, ↓reduceIte]
+  · rwa [integrand_newStepTerm_of_not_measurable hm, norm_zero]
+  rw [integrand_newStepTerm_of_measurable hm]
   set T' := T.componentFibre hT f (stepTermFibre y')
   by_cases hw : stepTermW y' ∈ T'.regularSet Ω (stepTermVout y')
   swap

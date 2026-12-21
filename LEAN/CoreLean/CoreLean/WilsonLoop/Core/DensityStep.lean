@@ -264,6 +264,22 @@ theorem integrand_newStepTerm (y : (t.newStepTerm c f T hT Ω R t' Λ).Field) :
   · exact congrFun (ite_eq_left h) y
   · exact congrFun (ite_eq_right h) y
 
+variable {t c f T hT Ω R t' Λ} in
+/-- The integrand of the new term is `stepTermIntegrand` when the latter is Borel. -/
+theorem integrand_newStepTerm_of_measurable
+    (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
+    (y : (t.newStepTerm c f T hT Ω R t' Λ).Field) :
+    (t.newStepTerm c f T hT Ω R t' Λ).integrand y = t.stepTermIntegrand c f T hT Ω R t' Λ y :=
+  congrFun (ite_eq_left hm) y
+
+variable {t c f T hT Ω R t' Λ} in
+/-- The integrand of the new term vanishes when `stepTermIntegrand` is not Borel. -/
+theorem integrand_newStepTerm_of_not_measurable
+    (hm : ¬Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
+    (y : (t.newStepTerm c f T hT Ω R t' Λ).Field) :
+    (t.newStepTerm c f T hT Ω R t' Λ).integrand y = 0 :=
+  congrFun (ite_eq_right hm) y
+
 /-- **The label of the new term is the label of the step** of the choice
 `ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`, with no hypothesis. -/
 @[simp]

@@ -432,11 +432,10 @@ theorem hasBoxTests_newStepTerm (f : t.ComponentForm)
     (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx) (P : OperationParams) :
     (t.newStepTerm c f T hT Ω R t' Λ).HasBoxTests c P := by
   intro y hy X hX
-  rw [integrand_newStepTerm] at hy
   by_cases hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)
   swap
-  · simp [hm] at hy
-  simp only [hm, ↓reduceIte] at hy
+  · exact absurd (integrand_newStepTerm_of_not_measurable hm y) hy
+  rw [integrand_newStepTerm_of_measurable hm] at hy
   obtain ⟨hχ, V, hζ⟩ :=
     (T.componentFibre hT f (stepTermFibre y)).regionTest_ne_zero_and_exists_stepZeta_ne_zero hy
   refine c.historyTests.regionTest_sdiff_oldNbhd_ne_zero hX ?_

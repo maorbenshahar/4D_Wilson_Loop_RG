@@ -50,14 +50,15 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : Histo
 
 variable (H ℓ) in
 /-- **The bound `z̄ = (L^{3d} e^{d/3})^{#𝖼'}` of the factor `z^{(n)}` of the central bonds**
-(Core, `lem:jacobian-factor`(iv)), with `d = dim 𝔤` and `𝖼'` the central bonds of the coordinates
-of the region `Ω_{n+1}` (`centralFactor_stepReference_le`). -/
+(Core, `lem:jacobian-factor`(ii),(iv)), with `d = dim 𝔤` and `𝖼'` the central bonds of the
+coordinates of the region `Ω_{n+1}` (`centralFactor_stepReference_le`). -/
 def stepCentralBound (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) : ℝ :=
   ((C.L : ℝ) ^ (3 * Module.finrank ℝ (GaugeGroup.LieSpace H.cubeTest.hG)) *
     Real.exp (Module.finrank ℝ (GaugeGroup.LieSpace H.cubeTest.hG) / 3)) ^
       (ℓ.stepCoordinateSets hLR Ω).coarse.card
 
 omit [CompactSpace G.carrier] [NeZero N] in
+variable (H ℓ) in
 /-- The bound `z̄` of the factor of the central bonds is nonnegative. -/
 theorem stepCentralBound_nonneg (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) :
     0 ≤ H.stepCentralBound ℓ hLR Ω := by
@@ -166,7 +167,7 @@ theorem exists_forall_centralFactor_mul_abs_stepJacobianRatio_le (Ω : ℓ.newRe
           |H.stepJacobianRatio ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)| ≤ c := by
   obtain ⟨c, hc⟩ := T.exists_forall_abs_stepJacobianRatio_le Ω
   exact ⟨_, fun Vout w hw A hA ↦ mul_le_mul (T.centralFactor_stepReference_le Ω hw)
-    (hc Vout w hw A hA) (abs_nonneg _) (stepCentralBound_nonneg T.hLR Ω)⟩
+    (hc Vout w hw A hA) (abs_nonneg _) (H.stepCentralBound_nonneg ℓ T.hLR Ω)⟩
 
 end StepIdentitySetting
 

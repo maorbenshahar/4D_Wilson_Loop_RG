@@ -318,6 +318,16 @@ abbrev change : (S.unitBonds → LieSpace S.P.hG) → S.unitBonds → LieSpace S
 abbrev preDomain : Set (S.unitBonds → LieSpace S.P.hG) :=
   H.stepPreDomain S.P ℓ σ S.hLR S.W.sites S.V S.Vn S.g
 
+/-- **`Ψ_{n+1}` of the step is `boundaryChange`** on the bonds `𝖻^*(Ω_{n+1})`, with the sets `𝖲`
+and `𝖳` and the boundary field read along the bond of `T^{(n)}` of each bond
+(`Scales.stepBoundaryChange`). -/
+theorem change_eq_boundaryChange :
+    S.change = boundaryChange S.g (H.ϑ n).toReal
+      (C.bondOfUnitBond n hk S.unitBonds ⁻¹' S.boundaryBonds)
+      (C.bondOfUnitBond n hk S.unitBonds ⁻¹' ↑(C.fluctTestBonds hk σ.region))
+      (fun t ↦ S.boundaryField (C.bondOfUnitBond n hk S.unitBonds t)) :=
+  rfl
+
 /-- The fluctuation read on the bonds of `T^{(n)}`. -/
 abbrev fluct (A : S.unitBonds → LieSpace S.P.hG) : Fin 4 × Site (C.cellNum n) → LieSpace S.P.hG :=
   ℓ.stepFluct σ A

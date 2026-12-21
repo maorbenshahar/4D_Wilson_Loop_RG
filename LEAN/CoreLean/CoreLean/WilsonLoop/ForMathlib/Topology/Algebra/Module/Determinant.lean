@@ -88,6 +88,17 @@ theorem det_one_sub_pos_of_norm_comp_le {F : Type*} [NormedAddCommGroup F] [Norm
     nlinarith
   exact hι (by rw [norm_eq_zero.1 h0, map_zero])
 
+/-- **The determinant of a map within `c < 1` of the identity is positive**, measured through an
+injective linear map `ι` into a normed space: if `‖ι (D x - x)‖ ≤ c ‖ι x‖` for every `x` with
+`c < 1`, then `det D > 0` (`det_one_sub_pos_of_norm_comp_le` at `1 - D`). -/
+theorem det_pos_of_norm_comp_sub_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (D : E →ₗ[ℝ] E) (ι : E →ₗ[ℝ] F) (hι : Function.Injective ι) {c : ℝ} (hc : c < 1)
+    (hD : ∀ x, ‖ι (D x - x)‖ ≤ c * ‖ι x‖) : 0 < LinearMap.det D := by
+  have h := det_one_sub_pos_of_norm_comp_le (1 - D) ι hι hc fun x ↦ by
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, norm_sub_rev, ← map_sub]
+    exact hD x
+  rwa [sub_sub_cancel] at h
+
 /-- **The determinant of `1 - T` is positive if `T` is a strict contraction**: `‖T x‖ ≤ c ‖x‖`
 with `c < 1` (`det_one_sub_pos_of_norm_comp_le`). -/
 theorem det_one_sub_pos_of_norm_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
