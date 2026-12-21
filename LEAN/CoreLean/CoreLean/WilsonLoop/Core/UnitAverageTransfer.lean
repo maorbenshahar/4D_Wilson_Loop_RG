@@ -13,10 +13,10 @@ every torus.  Upstream proves this for the average with the logarithm series
 (`RelativeAverage.avgM_agree`); here it is proved for the average with any domain and logarithm
 (`RelativeAverage.avgG_eq_of_forall_inR`), so for the average `Config.blockAverage` of
 `def:average` (`Config.blockAverage_eq_of_forall_inR`), and it passes to the left side of
-`eq:unit-average` (`unitAvgLog_eq_of_agree`) and to its linear part `q_c`
-(`unitQc_eq_of_forall_inR`): on two tori `T^{(n)}` of at least two blocks per side, the maps `q_c`
-of two bonds in the same direction are equal when the configurations agree on the boxes of the
-bonds.
+`eq:unit-average` (`unitAvgLog_eq_of_agree`), to its linear part `Q̃`
+(`unitQ_apply_eq_of_forall_inR`) and to `q_c` (`unitQc_eq_of_forall_inR`): on two tori `T^{(n)}` of
+at least two blocks per side, `Q̃` at two bonds in the same direction is one function of the forms
+on their boxes when the configurations agree there, and so are the maps `q_c`.
 
 The derivative is transferred by the restriction to the box read on the other torus
 (`RelativeAverage.boxTransport`), through which the two functions factor
@@ -34,6 +34,8 @@ The derivative is transferred by the restriction to the box read on the other to
   function of the configuration on the box.
 * `Config.blockAverage_eq_of_forall_inR`, `unitAvgLog_eq_of_agree`: the same for the average of
   `def:average` and for the left side of `eq:unit-average`.
+* `unitQ_apply_eq_of_forall_inR`: **`Q̃` is one function of the configuration and the form on the
+  box of a bond**.
 * `unitQc_eq_of_forall_inR`: **`q_c` is one function of the configuration on the box of `c`**.
 
 ## References
@@ -207,14 +209,35 @@ theorem unitAvgLog_eq_of_agree (hL : Odd L) {V : Config N (L * m)} {B : Form1 N 
   rw [Config.blockAverage_eq_of_forall_inR hL μ (forall_inR_moveC hA),
     Config.blockAverage_eq_of_forall_inR hL μ fun v hv ν ↦ (hA v hv ν).1]
 
+/-- **`Q̃` is one function of the configuration and the form on the box of a bond** (Core
+`def:unit-average`(i), `prop:relative-average`(viii)): for odd `L`, on two tori of at least two
+blocks per side, if two configurations agree on the positive bonds of the boxes `[-L/2, 3L/2]⁴`
+from the images `L y`, `L y'` of two sites of the block lattices (`RelativeAverage.InR`), then
+`(Q̃ B)(μ, y)` is `(Q̃' B')(μ, y')` at the transport `B'` of `B` to the box of `y'`
+(`RelativeAverage.boxTransport`).  The left sides of `eq:unit-average` at the two bonds factor
+through each other by the transports between the boxes (`unitAvgLog_eq_of_agree`,
+`RelativeAverage.agree_boxTransport`), so their derivatives do (`fderiv_eq_comp_of_factors`). -/
+theorem unitQ_apply_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m')
+    {V : Config N (L * m)} {V' : Config N (L * m')} (μ : Fin 4) {y : Site m} {y' : Site m'}
+    (hV : ∀ v, InR (L / 2) v → ∀ ν,
+      V ν (ofs (scaleSite L y) v) = V' ν (ofs (scaleSite L y') v)) (B : Form1 N (L * m)) :
+    unitQ r L V B μ y =
+      unitQ r L V' (boxTransport (L / 2) (scaleSite L y) (scaleSite L y') B) μ y' := by
+  have hn := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm
+  have hn' := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm'
+  have hF := fderiv_eq_comp_of_factors (𝕜 := ℂ) (f := fun B ↦ unitAvgLog r L V B μ y)
+    (f' := fun B ↦ unitAvgLog r L V' B μ y') (boxTransport (L / 2) (scaleSite L y) (scaleSite L y'))
+    (boxTransport (L / 2) (scaleSite L y') (scaleSite L y))
+    (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn' hV B))
+    (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn (fun v hv ν ↦ (hV v hv ν).symm) B))
+  rw [unitQ_apply, unitQ_apply, hF, ContinuousLinearMap.comp_apply]
+
 /-- **`q_c` is one function of the configuration on the box of `c`** (Core
 `lem:unit-average-bond`, `prop:relative-average`(viii)): for odd `L`, on two tori of at least two
 blocks per side, if two configurations agree on the positive bonds of the boxes `[-L/2, 3L/2]⁴`
 from the images `L y`, `L y'` of the first ends of two bonds `c`, `c'` in the same direction
-(`RelativeAverage.InR`), then `q_c = q_{c'}`.  The left sides of `eq:unit-average` at `c` and `c'`
-factor through each other by the transports of the forms between the boxes
-(`unitAvgLog_eq_of_agree`, `RelativeAverage.agree_boxTransport`), so their derivatives do
-(`fderiv_eq_comp_of_factors`), and the transport maps the form carried by the central bond of `c`
+(`RelativeAverage.InR`), then `q_c = q_{c'}`: `Q̃` is one function of the forms on the boxes
+(`unitQ_apply_eq_of_forall_inR`), and the transport maps the form carried by the central bond of `c`
 to that carried by the central bond of `c'` (`RelativeAverage.boxTransport_single`). -/
 theorem unitQc_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m') {V : Config N (L * m)}
     {V' : Config N (L * m')} {c : Fin 4 × Site m} {c' : Fin 4 × Site m'} (hc : c.1 = c'.1)
@@ -226,11 +249,6 @@ theorem unitQc_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m') {V 
   obtain rfl : μ = μ' := hc
   have hn := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm
   have hn' := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm'
-  have hF := fderiv_eq_comp_of_factors (𝕜 := ℂ) (f := fun B ↦ unitAvgLog r L V B μ y)
-    (f' := fun B ↦ unitAvgLog r L V' B μ y') (boxTransport (L / 2) (scaleSite L y) (scaleSite L y'))
-    (boxTransport (L / 2) (scaleSite L y') (scaleSite L y))
-    (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn' hV B))
-    (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn (fun v hv ν ↦ (hV v hv ν).symm) B))
   have hb {k : ℕ} [NeZero (L * k)] (x : Site k) :
       unitCentralBond L (μ, x) = (μ, ofs (scaleSite L x) (Pi.single μ ((L / 2 : ℕ) : ℤ))) := by
     have e := unitCentralBond_snd_add_nsmul (L := L) (μ, x) 0
@@ -244,8 +262,8 @@ theorem unitQc_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m') {V 
     · simp only [Pi.single_eq_of_ne hσ]
       omega
   ext1 Z
-  rw [unitQc_apply, unitQc_apply, unitQ_apply, unitQ_apply, hF, ContinuousLinearMap.comp_apply,
-    hb, hb, boxTransport_single hn hn' hv]
+  rw [unitQc_apply, unitQc_apply, unitQ_apply_eq_of_forall_inR hL hm hm' μ hV, hb, hb,
+    boxTransport_single hn hn' hv]
 
 end WilsonLoop
 

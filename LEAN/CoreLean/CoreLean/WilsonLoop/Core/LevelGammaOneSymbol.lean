@@ -4,7 +4,9 @@ import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LieCCompression
+import CoreLean.WilsonLoop.Core.LimitKernelSymbol
 import CoreLean.WilsonLoop.Core.UnitAverageNearOne
+import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 
 /-!
@@ -217,6 +219,12 @@ theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj
   -- adjoint
   have _ := fun m ↦ P.bondGamma_levelUnitData_one n m j hj
   have _ := fun m ↦ P.levelFormOperatorAt_one n m j hj
+  -- the projection `C(1) = 1 - L³ ι_{b₀} L Q̃(1)` (`unitQc_one`, `coarse_levelSets`): `Q̃(1)` at a
+  -- bond is one function of the form on the box of the bond, the same on every torus, so `C(1)` is
+  -- a decimated linear stencil in the charts of the level, whose fibres have a continuous periodic
+  -- symbol
+  have _ := @unitQ_apply_eq_of_forall_inR
+  have _ := @exists_hasFibreSymbol_funLeft_comp_stencilOp.{0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The fibres of the form `Γ(1)` of a step on the star bonds have a continuous symbol along the
