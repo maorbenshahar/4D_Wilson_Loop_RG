@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
+import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
@@ -479,16 +480,22 @@ theorem isLevelFormContDiff_unitFormGauge (P : ZeroCouplingSetting G L) :
       (by rw [expField_zero, GField.toConfig_one, Config.cast_one]) B B').contDiffAt
 
 /-- **The fibre symbol of the first term at `0`** (Supplement `S-sec:symbols`, "Symbols"): the
-form `(Q G₁ Q^*)⁻¹ - 𝖺` at `U = 1` is real on the real forms, so the complex extension of its
-operator is the operator of the form on the complex forms, whose fibres are read off the operators
-of the sequence at `U = 1`.
+operator of the form `(Q G₁ Q^*)⁻¹ - 𝖺` at `U = 1` is `L^{2j}` times the block operator of the
+level (`levelReFormOperatorAt_unitFormBlock_one`), whose fibres have a continuous periodic symbol
+(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one`). -/
+theorem hasLevelFormFibreSymbol_unitFormBlock (P : ZeroCouplingSetting G L) :
+    P.HasLevelFormFibreSymbol (unitFormBlock G.lieInput_of_compactSpace) := fun n j ↦ by
+  obtain ⟨g, hg, hgp, hs⟩ :=
+    P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one n j j.is_le
+  refine ⟨g, (hs.isTorusSymbolAlong_of_continuousOn hgp {0} hg.continuousOn).congr
+    (fun m _ _ ↦ ?_) fun _ _ ↦ rfl⟩
+  rw [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap, RealForm.extendHom_self]
 
-**Sorried.**  The planned proof: the operators of the sequence at `U = 1` commute with all the
-translations, and their fibres are those of their symbols. -/
-theorem eventually_hasLevelFormFibreSymbol_unitFormBlock [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, P.HasLevelFormFibreSymbol (unitFormBlock G.lieInput_of_compactSpace) := by
-  have _ := @IsBlochVertexFamilyAlong.withSymbolZero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+/-- **The fibre symbol of the first term at `0`**, in the regime
+(`hasLevelFormFibreSymbol_unitFormBlock`). -/
+theorem eventually_hasLevelFormFibreSymbol_unitFormBlock :
+    ∀ᶠ P in regime G L, P.HasLevelFormFibreSymbol (unitFormBlock G.lieInput_of_compactSpace) :=
+  .of_forall hasLevelFormFibreSymbol_unitFormBlock
 
 /-- **The fibre symbol of the second term at `0` is `0`**: at `U = 1` the current vanishes
 (`current_one`), and with it the operator of the term
