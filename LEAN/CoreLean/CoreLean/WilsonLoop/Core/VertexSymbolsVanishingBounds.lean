@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 
 /-!
 # Vertices which vanish at zero momenta
@@ -15,6 +16,9 @@ one-loop integrand on the inner region `|ℓ| ≲ |ξ|` (Step 3).
 
 * `VertexSymbols.FirstOrderVanishesAtZero σ`: the vertices `s₁`, `s₁'` of first order of `σ`
   vanish at `p' = p = 0`.
+* `VertexSymbols.VanishesToOrder σ d`: at zero momenta the symbol at `0`, the vertices of first
+  order and the vertex of second order of `σ` vanish to the orders `d`, `d - 1` and `d - 2`
+  (`VanishesToOrder`), in operator norm: the symbols of a family of degree `d`.
 
 ## Main statements
 
@@ -24,6 +28,9 @@ one-loop integrand on the inner region `|ℓ| ≲ |ξ|` (Step 3).
 * `VertexSymbols.FirstOrderVanishesAtZero.isBigO_s₁`,
   `VertexSymbols.FirstOrderVanishesAtZero.isBigO_s₁'`: along momenta tending to `0`, the vertices
   of first order of `C¹` symbols which vanish at zero momenta are `O(|p'| + |p|)`.
+* `VertexSymbols.vanishesToOrder_zero`, `VertexSymbols.vanishesToOrder_one_iff`,
+  `VertexSymbols.FirstOrderVanishesAtZero.vanishesToOrder_two`: the orders `0`, `1` and `2`;
+  `VertexSymbols.VanishesToOrder.mono`.
 
 ## References
 
@@ -117,5 +124,66 @@ theorem isBigO_s₁' (h : σ.FirstOrderVanishesAtZero) (hσ : σ.IsContDiff n) (
 end FirstOrderVanishesAtZero
 
 end Bounds
+
+section Order
+
+variable {E D V' D' W' : Type*} [Fintype D] [NormedAddCommGroup V'] [NormedSpace ℂ V']
+  [FiniteDimensional ℂ V'] [Fintype D'] [NormedAddCommGroup W'] [NormedSpace ℂ W']
+  {σ : VertexSymbols E D V' D' W'} {d d' : ℕ}
+
+/-- **The symbols of a family vanish to the order `d` at zero momenta** (Supplement
+`S-prop:bare-polarisation`, Step 2: "`|D₀| ≤ a`", "`|𝐇₁| ≤ C(a + a')`, because `𝐇₁` is a
+trigonometric polynomial which vanishes at zero momenta"): as functions of the momenta, in operator
+norm, the symbol at `0` vanishes to the order `d` at `p' = 0`, the vertices of first order to
+the order `d - 1` and the vertex of second order to the order `d - 2` at `p' = p = 0`
+(`VanishesToOrder`; the subtractions are those of `ℕ`).  These are the orders of the symbols of
+a family of degree `d`: each vertex costs one degree. -/
+structure VanishesToOrder (σ : VertexSymbols E D V' D' W') (d : ℕ) : Prop where
+  /-- The symbol at `0` vanishes to the order `d` at `p' = 0`. -/
+  f₀ : _root_.VanishesToOrder ℝ (fun p ↦ LinearMap.toContinuousLinearMap (σ.f₀ p)) 0 d
+  /-- The vertices of first order at the plane waves vanish to the order `d - 1` at zero
+  momenta. -/
+  s₁ (ν : Fin 4) (X : E) : _root_.VanishesToOrder ℝ
+    (fun z : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+      LinearMap.toContinuousLinearMap (σ.s₁ z.1 z.2 ν X)) 0 (d - 1)
+  /-- The vertices of first order at the conjugate plane waves vanish to the order `d - 1` at
+  zero momenta. -/
+  s₁' (μ : Fin 4) (X : E) : _root_.VanishesToOrder ℝ
+    (fun z : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+      LinearMap.toContinuousLinearMap (σ.s₁' z.1 z.2 μ X)) 0 (d - 1)
+  /-- The vertices of second order vanish to the order `d - 2` at zero momenta. -/
+  s₂ (μ ν : Fin 4) (X : E) : _root_.VanishesToOrder ℝ
+    (fun z : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦
+      LinearMap.toContinuousLinearMap (σ.s₂ z.1 z.2 μ ν X)) 0 (d - 2)
+
+/-- The symbols of every family vanish to the order `0`. -/
+theorem vanishesToOrder_zero : σ.VanishesToOrder 0 :=
+  ⟨_root_.vanishesToOrder_zero, fun _ _ ↦ _root_.vanishesToOrder_zero,
+    fun _ _ ↦ _root_.vanishesToOrder_zero, fun _ _ _ ↦ _root_.vanishesToOrder_zero⟩
+
+/-- The symbols of a family vanish to the order `1` at zero momenta if and only if its symbol at
+`0` vanishes at `p' = 0`: nothing is asked of the vertices. -/
+theorem vanishesToOrder_one_iff : σ.VanishesToOrder 1 ↔ σ.f₀ 0 = 0 :=
+  ⟨fun h ↦ by simpa using _root_.vanishesToOrder_one_iff.1 h.f₀, fun h ↦
+    ⟨_root_.vanishesToOrder_one_iff.2 (by simp [h]), fun _ _ ↦ _root_.vanishesToOrder_zero,
+      fun _ _ ↦ _root_.vanishesToOrder_zero, fun _ _ _ ↦ _root_.vanishesToOrder_zero⟩⟩
+
+/-- Symbols vanishing to the order `d` at zero momenta vanish to every lower order. -/
+theorem VanishesToOrder.mono (h : σ.VanishesToOrder d) (hd : d' ≤ d) : σ.VanishesToOrder d' :=
+  ⟨h.f₀.mono hd, fun ν X ↦ (h.s₁ ν X).mono (Nat.sub_le_sub_right hd 1),
+    fun μ X ↦ (h.s₁' μ X).mono (Nat.sub_le_sub_right hd 1),
+    fun μ ν X ↦ (h.s₂ μ ν X).mono (Nat.sub_le_sub_right hd 2)⟩
+
+/-- **Symbols whose vertices of first order vanish at zero momenta, and whose symbol at `0`
+vanishes to the order `2`, vanish to the order `2`** (Supplement `S-prop:bare-polarisation`,
+Step 2: the Hessian `𝐇`, with `𝐇₀ = O(|p|²)` and `𝐇₁(0, 0) = 0`). -/
+theorem FirstOrderVanishesAtZero.vanishesToOrder_two (h : σ.FirstOrderVanishesAtZero)
+    (h₀ : _root_.VanishesToOrder ℝ (fun p ↦ LinearMap.toContinuousLinearMap (σ.f₀ p)) 0 2) :
+    σ.VanishesToOrder 2 :=
+  ⟨h₀, fun ν X ↦ _root_.vanishesToOrder_one_iff.2 (by simp [h.s₁ ν X]),
+    fun μ X ↦ _root_.vanishesToOrder_one_iff.2 (by simp [h.s₁' μ X]),
+    fun _ _ _ ↦ _root_.vanishesToOrder_zero⟩
+
+end Order
 
 end CoreLean.WilsonLoop.VertexSymbols

@@ -995,6 +995,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbols
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
+import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
 import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
