@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.GaugeParameterBridge
 import CoreLean.WilsonLoop.GaugeGroup.Killing
+import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
 
 /-!
 # The operator `𝒩_U(j)` as a bracket with the current
@@ -22,9 +23,6 @@ off the Taylor coefficients of the current at `U = 1`.
 
 * `LieSpace.lieL2 hG ι`: the pointwise bracket `(j, A) ↦ (i ↦ ⁅j i, A i⁆)` of the `𝔤`-valued `ℓ²`
   functions.
-* `LieSpace.funLeftL2 hG f`: the pull-back `g ↦ g ∘ f` of the `𝔤`-valued `ℓ²` functions along a
-  map `f` of the index types; along `Prod.snd : Fin 4 × Site n → Site n` it reads a `0`-form at
-  the base points of the bonds.
 
 ## Main statements
 
@@ -49,7 +47,7 @@ variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 
 namespace GaugeGroup.LieSpace
 
-variable (ι : Type*) {κ : Type*}
+variable (ι : Type*)
 
 /-- **The pointwise bracket of the `𝔤`-valued `ℓ²` functions**: `(j, A) ↦ (i ↦ ⁅j i, A i⁆)`,
 bilinear.  For the `1`-forms, `⁅j, ·⁆` is the operator of multiplication by the current `j` in the
@@ -71,18 +69,6 @@ pointwise (`inner_lie_left`), summed over the index type. -/
 theorem inner_lieL2_left [Fintype ι] (Z A j : L2 hG ι) :
     ⟪lieL2 hG ι Z A, j⟫ = -⟪A, lieL2 hG ι Z j⟫ := by
   simp only [PiLp.inner_apply, ofLp_lieL2_apply, inner_lie_left, Finset.sum_neg_distrib]
-
-variable (hG) in
-/-- **The pull-back of the `𝔤`-valued `ℓ²` functions along a map** `f : κ → ι`: `g ↦ g ∘ f`.  Along
-`Prod.snd : Fin 4 × Site n → Site n` it reads a `0`-form at the base points of the bonds. -/
-def funLeftL2 (f : κ → ι) : L2 hG ι →ₗ[ℝ] L2 hG κ :=
-  (WithLp.linearEquiv 2 ℝ (κ → LieSpace hG)).symm.toLinearMap ∘ₗ
-    LinearMap.funLeft ℝ (LieSpace hG) f ∘ₗ (WithLp.linearEquiv 2 ℝ (ι → LieSpace hG)).toLinearMap
-
-@[simp]
-theorem ofLp_funLeftL2_apply (f : κ → ι) (g : L2 hG ι) (k : κ) :
-    (funLeftL2 hG f g).ofLp k = g.ofLp (f k) :=
-  rfl
 
 end GaugeGroup.LieSpace
 

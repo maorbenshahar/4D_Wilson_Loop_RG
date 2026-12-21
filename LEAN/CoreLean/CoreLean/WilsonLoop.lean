@@ -742,6 +742,7 @@ import CoreLean.WilsonLoop.Core.StageGaugeGroups
 import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageTests
+import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
@@ -1222,6 +1223,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.CommutingClosed
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
@@ -1444,6 +1446,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieL2
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 import CoreLean.WilsonLoop.GaugeGroup.LieL2MatrixElements
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
+import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Transpose
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained

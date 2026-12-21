@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
+import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
@@ -35,9 +36,12 @@ Bloch waves of the top lattice.
 
 * `ZeroCouplingSetting.levelCentralMapAt`, `ZeroCouplingSetting.levelGammaAt`: the map of the
   central bonds at a configuration of `T^{(j)}`, and the form `Γ` at a fine configuration.
+* `ZeroCouplingSetting.levelUnitDataAt`: the data of the step at a fine configuration.
 
 ## Main statements
 
+* `ZeroCouplingSetting.levelGammaAt_eq_adjoint_comp`: `Γ = Cᵀ M_Δ C` at a fine configuration
+  where the average of the data is real, `M_Δ` the operator of `Re Δ`.
 * `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap`: the vertices of the
   bare map `z ↦ L q(e^{iz})` at the Bloch waves have symbols: it is a decimated bond-local stencil.
 * `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`,
@@ -108,6 +112,26 @@ theorem levelCentralOperator_eq_configFamily (n m : ℕ) (j : Fin (n + 1)) :
       fun U ↦ P.levelCentralMapAt n m j j.is_le (P.chainLevelConfig n m U j) :=
   rfl
 
+/-- **The data of the step `j + 1` at a fine configuration `V`**, read on the lattice `T^{(0)}`
+of the tower: the data of the step (`levelUnitData`) at `V` read on the fine lattice of the torus
+(`levelUnitDataAt_towerConfig`). -/
+def levelUnitDataAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+    UnitFormData N (P.chainScales n m).L ((P.chainScales n m).cellNum (j + 1)) :=
+  P.levelUnitData n m j hj (V.cast (P.chainScales n m).size_eq_nn.symm)
+
+theorem levelUnitDataAt_eq (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+    P.levelUnitDataAt n m j hj V =
+      P.levelUnitData n m j hj (V.cast (P.chainScales n m).size_eq_nn.symm) :=
+  rfl
+
+/-- The data at a configuration of the fine lattice of the chain read on `T^{(0)}` are the data of
+the step at it. -/
+@[simp]
+theorem levelUnitDataAt_towerConfig (n m j : ℕ) (hj : j ≤ n)
+    (U : Config N (P.chainScales n m).size) :
+    P.levelUnitDataAt n m j hj (P.towerConfig n m U) = P.levelUnitData n m j hj U := by
+  rw [levelUnitDataAt, towerConfig, Config.cast_cast, Config.cast_rfl]
+
 /-- **The form `Γ` of the step `j + 1` at a fine configuration `V`**, read on the lattice `T^{(0)}`
 of the tower: the form `Γ` of the data of the step at `V`, read on the fine lattice of the torus
 (`UnitFormData.starGamma`, `levelUnitData`).  The form `Γ` of the step along `U(B)` is its value at
@@ -115,8 +139,7 @@ the fine configuration `U(B)` (`levelGammaOperator_eq_configFamily`). -/
 def levelGammaAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
     Module.End ℝ (PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
       LieSpace G.lieInput_of_compactSpace) :=
-  (P.levelUnitData n m j hj (V.cast (P.chainScales n m).size_eq_nn.symm)).starGamma
-    G.lieInput_of_compactSpace
+  (P.levelUnitDataAt n m j hj V).starGamma G.lieInput_of_compactSpace
 
 /-- The form `Γ` at a configuration of the fine lattice of the chain read on `T^{(0)}` is the form
 of the data of the step at it. -/
@@ -124,7 +147,8 @@ of the data of the step at it. -/
 theorem levelGammaAt_towerConfig (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
     P.levelGammaAt n m j hj (P.towerConfig n m U) =
       (P.levelUnitData n m j hj U).starGamma G.lieInput_of_compactSpace := by
-  rw [levelGammaAt, towerConfig, Config.cast_cast, Config.cast_rfl]
+  change (P.levelUnitData n m j hj ((P.towerConfig n m U).cast _)).starGamma _ = _
+  rw [towerConfig, Config.cast_cast, Config.cast_rfl]
 
 /-- **The form `Γ` of a step is a function of the fine configuration** (`levelGammaAt`, read on
 the lattice `T^{(0)}` of the tower, `towerConfig`). -/
@@ -134,6 +158,25 @@ theorem levelGammaOperator_eq_configFamily (n m : ℕ) (j : Fin (n + 1)) :
   funext B
   rw [configFamily, levelGammaAt_towerConfig]
   rfl
+
+/-- **The form `Γ` of a step at a fine configuration is `Cᵀ M_Δ C`** (Core `def:unit-walks`(iii),
+`Γ = C^* Δ^{(j)} C`) where the average of the data of the step is real and invertible: the map `C`
+of the star bonds of the data (`lieFormProj`), the operator of the real part of the form `Δ^{(j)}`
+of the unit lattice on the `𝔤`-valued `ℓ²` `1`-forms of `T^{(j)}` (`reFormL2Operator`), and the
+transpose of `C` (`UnitFormData.starGamma_eq_adjoint_comp`).  It writes the bare form
+`z ↦ Γ(e^{iz})` as a composite of families of maps of `ℓ²` spaces of fields, to which the rules of
+the symbols of the vertices of composites and transposes apply. -/
+theorem levelGammaAt_eq_adjoint_comp (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0))
+    (hV : IsRealUnitAverage G P.r (P.chainScales n m).L (P.levelUnitDataAt n m j hj V).config
+      (P.levelSets n m j hj).coarse) :
+    P.levelGammaAt n m j hj V =
+      (lieFormProj G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V).proj
+          (P.levelSets n m j hj).starBonds).adjoint ∘ₗ
+        reFormL2Operator G.lieInput_of_compactSpace
+          (unitForm G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V)) ∘ₗ
+        lieFormProj G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V).proj
+          (P.levelSets n m j hj).starBonds :=
+  UnitFormData.starGamma_eq_adjoint_comp G.lieInput_of_compactSpace _ hV
 
 /-! ### The bare maps -/
 
@@ -260,6 +303,11 @@ theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSp
   have _ := @HasBlochVertexSymbolsAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- the transposes `C^*`: the adjoints of the symbols of `C` at the conjugate cell values
   have _ := @HasBlochVertexSymbolsAlong.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- `Γ = Cᵀ M_Δ C` near `z = 0`, where the average of the data is real; the symbols of the
+  -- vertices depend only on the germs at `0` of the families
+  have _ := @levelGammaAt_eq_adjoint_comp
+  have _ :=
+    @HasBlochVertexSymbolsAlong.congr_of_eventuallyEq.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- the conjugate values `ū` in the symbols of `C^*` are the matrix adjoints `uᴴ` in `𝔤^c`
   have _ := @GaugeGroup.LieSpace.coe_realForm_conjₛₗ_apply
   -- the factors of `Γ` read on the bonds of the top lattice (the one-point cell chart), such as

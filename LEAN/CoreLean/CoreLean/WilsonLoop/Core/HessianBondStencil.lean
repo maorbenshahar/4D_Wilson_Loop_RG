@@ -1,6 +1,7 @@
 import CoreLean.CubicGradient
 import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 import CoreLean.WilsonLoop.Core.LevelOperators
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
 
 /-!
 # The level Hessian is a bond-local stencil
@@ -418,9 +419,9 @@ variable {G : GaugeGroup N} (hG : G.LieInput)
 Hessian on a plaquette (`plaqHessForm`), with `v` on the bond `l` and `w` on the bond `k`. -/
 def plaqHessRealForm (k l : Fin 4) (u : Fin 4 → GLN) :
     LieSpace hG →ₗ[ℝ] LieSpace hG →ₗ[ℝ] ℝ :=
-  (((plaqHessForm u).restrictScalars₁₂ ℝ ℝ).compl₁₂
+  LinearMap.BilinForm.re (plaqHessForm u) |>.compl₁₂
     (LinearMap.single ℝ (fun _ : Fin 4 ↦ Mat) l ∘ₗ LieSpace.val)
-    (LinearMap.single ℝ (fun _ : Fin 4 ↦ Mat) k ∘ₗ LieSpace.val)).compr₂ Complex.reLm
+    (LinearMap.single ℝ (fun _ : Fin 4 ↦ Mat) k ∘ₗ LieSpace.val)
 
 /-- **The operator of the Hessian between two bonds of a plaquette**: the operator `C_{kl}(u)` of
 `𝔤` with `⟪C_{kl}(u) v, w⟫ = Re q(u; v e_l, w e_k)` (`plaqHessForm`), the coefficient by which the
@@ -463,8 +464,7 @@ theorem contDiffAt_plaqHessOp {n : WithTop ℕ∞} (k l : Fin 4) (β₀ : Fin 4 
     intro w
     simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, comp_apply,
       LinearEquiv.coe_coe, LinearMap.coe_toContinuousLinearMap', plaqHessRealForm,
-      LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, LinearMap.restrictScalars₁₂_apply_apply,
-      Complex.reLm_coe]
+      LinearMap.compl₁₂_apply, LinearMap.BilinForm.re_apply]
     exact (Complex.reCLM.analyticAt _).comp (analyticAt_plaqHessForm hu hu' _ _)
       |>.contDiffAt.contDiffWithinAt
   exact contDiffAt_const.clm_comp hB

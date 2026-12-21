@@ -33,7 +33,7 @@ eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`.
 -/
 
-open Filter Function AddAction
+open Filter AddAction
 open scoped Topology
 
 noncomputable section
