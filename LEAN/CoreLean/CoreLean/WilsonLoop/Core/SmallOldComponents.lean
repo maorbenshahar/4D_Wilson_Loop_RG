@@ -59,6 +59,12 @@ If `h < 1` or there is no such `N₀`, no component is small and old.
 
 ## Implementation notes
 
+* **The cube of (i) does not wrap around the torus** (`IsSmallOld.inShortBox`).  This is our
+  reading of (i), not the Core's stated content: by the Core's convention a cube larger than the
+  torus wraps around it (the remark before `thm:walks`), and `CubeSystem.InCube` admits such
+  boxes, but the Core's proof of `lem:box-tests` needs `X` not to wrap.  On a torus longer than
+  `100 M R_n a_n` the first part of (i) implies it (`CubeSystem.InCube.inShortBox`); on a shorter
+  torus it excludes components which the literal (i) admits (ledger #481, tentative).
 * **(iv) is not part of `IsSmallOld`.**  It is a condition on the formation of the label of a
   term of the construction (`Label.Formation`, `Core/History.lean`), stated by the Core for such
   labels only; for a label which is not that of a term of the construction, (i)–(iii) and (v) are
@@ -323,6 +329,12 @@ structure IsSmallOld (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) 
   isActive : P.IsActive C n
   /-- (i) `X` lies in a cube of side `100 M R_n a_n` which is a union of cubes of `𝗋_n`. -/
   inCube : C.InCube n 100 ((C.pi n ℓ.ord_le).unionSites X)
+  /-- (i), our reading: the cube does not wrap around the torus.  We ask only that `X` itself lie
+  in a box shorter than the torus (`Cubes.InShortBox`), which is weaker.  The Core's convention
+  lets a cube larger than the torus wrap around it, as `CubeSystem.InCube` does, but the Core's
+  proof of `lem:box-tests` needs `X` not to wrap; on a torus shorter than `100 M R_n a_n` this
+  excludes components which the literal (i) admits (ledger #481, tentative). -/
+  inShortBox : InShortBox ((C.pi n ℓ.ord_le).unionSites X)
   /-- (ii) for `h ≤ j ≤ n`, `Z_j ∩ X` is a product of intervals. -/
   isBox_inter : ∀ j, P.oldOrder n ≤ j → j ≤ n →
     IsBox (ℓ.Z j ∩ (C.pi n ℓ.ord_le).unionSites X)

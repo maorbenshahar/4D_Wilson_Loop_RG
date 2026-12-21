@@ -41,12 +41,15 @@ operations of the construction carry from one order to the next:
 * `CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO`: `Φ` is bounded if `F =O[⊤] χ_n(Ω_n)`.
 * `CoreTerm.norm_historyFactor_le`, `CoreTerm.isBigO_integrand_mulFactor`: the factor of a history
   is bounded and keeps the domination.
-* `Label.densityTestRegion_step`: the region tested by `χ_{n+1}` after a step is `Ω_{n+1}`.
+* `Label.densityTestRegion_step`: the region tested by `χ_{n+1}` after a step is `Ω_{n+1}`;
+  `Label.step_Z_of_ne`, `Label.step_largeCubes_of_ne`: a step keeps the regions `Z_j` of large
+  fields, and their cubes, for `j ≠ n + 1`.
 * `HistoryTests.exists_stepZeta_le_mul_regionTest`,
   `HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`: `ζ(Ω^c_{n+1})` carries the
   tests of the cubes which no admissible `𝖯` contains and which lie in `D₁` off `Ω_{n+1}`
-  (Core `def:step-weights`(i), `lem:box-tests`); the geometric input,
-  `Label.mem_refine_D₁_of_mem_freshTestCubes_step`, is `sorry`.
+  (Core `def:step-weights`(i), `lem:box-tests`), with the geometric input
+  `Label.mem_refine_D₁_of_mem_freshTestCubes_step`: these cubes lie in `D₁` outside `Ω_{n+1}`
+  and in no admissible `𝖯`.
 * `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le` (`sorry`, tentative),
   `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`: the new terms of a step are dominated by
   the tests of a fresh density.
@@ -224,27 +227,67 @@ namespace Label
 
 variable [NeZero N] {ℓ : Label C n} {hk : n < C.k}
 
+/-- **A step changes the region of large fields only at its new order**: `Z_j` of the new label is
+that of the old one for `j ≠ n + 1`.
+
+This belongs in `Core/StepRegions.lean`, next to `Label.step_Λ_of_ne`; it is kept here because of
+the downstream count of that file. -/
+theorem step_Z_of_ne (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {j : ℕ}
+    (hj : j ≠ n + 1) : (ℓ.step σ hLR).Z j = ℓ.Z j := by
+  rw [Z, Z, step_Λ_of_ne _ _ hj]
+
+/-- **A step changes the large cubes only at its new order**: the cubes of `π_j` in `Z_j` of the
+new label are those of the old one for `j ≠ n + 1` (`step_Z_of_ne`). -/
+theorem step_largeCubes_of_ne (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {j : ℕ}
+    (hj : j ≤ C.k) (hjn : j ≠ n + 1) : (ℓ.step σ hLR).largeCubes j hj = ℓ.largeCubes j hj := by
+  rw [largeCubes, largeCubes, step_Z_of_ne σ hLR hjn]
+
 /-- **The cubes of the region of `lem:box-tests` of a new label lie in `D₁` outside `Ω_{n+1}` and
-the sets `𝖯`** (Core, the proof of `lem:box-tests`): for a small and old component `X` of the new
-label, the step `n → n + 1` has `D₁ ∩ X = X \ W_n^{∼4}` (`def:step-regions`(i),
-`def:treated-components`(iii)), and `X \ Ω_{n+1} = W_n^{∼8}` (`eq:old-component`) holds exactly
-when no cube of `𝖯` or `𝖰` contributes in `X` (`eq:new-omega`); so a cube of `𝗌_{n+1}` in
-`X \ W_n^{∼4}` outside `Ω_{n+1}` is a cube of `D₁` outside `Ω_{n+1}` and in no set `𝖯` of a pair
-`(𝖯, 𝖰)` with the region `Ω_{n+1}` (a cube of `freshTestCubes` of the new label: in
-`X \ W_n^{∼4}`, and not a cube of `Ω_{n+1}`, `densityTestRegion_step`).  `sorry`: the geometry of
-the proof of `lem:box-tests`.
-Tentative. -/
+the sets `𝖯`** (Core, the proof of `lem:box-tests`): a cube `□` of `freshTestCubes` of the new
+label lies, for a small and old component `X` of the new label, in `X \ W_n^{∼4}`, and not in
+`Ω_{n+1}` (`densityTestRegion_step`).  The step `n → n + 1` has `D₁ ∩ X = X \ W_n^{∼4}`
+(`def:step-regions`(i), `def:treated-components`(iii), (v):
+`IsSmallOld.cubeOf_notMem_enlargeIter_meet_largeCubes`), so `□` lies in `D₁`.  And
+`X \ Ω_{n+1} = W_n^{∼8}` (`eq:old-component`) holds only when no cube of `𝖯` contributes in `X`
+(`eq:new-omega`): were `□` a cube of a set `𝖯` with `Ω_{n+1} = Ω(𝖯, 𝖰)`, the cubes of `𝗋_{n+1}`
+within `4` of the cube of `□` would lie outside `Ω_{n+1}`, and one of them lies in `X ∩ Ω_{n+1}`
+(`IsSmallOld.exists_near_sites_subset_inter_Ω`, which needs `X` not to wrap around the torus,
+`IsSmallOld.inShortBox`: our reading of `def:treated-components`(i), ledger #481, tentative).
+The sets `𝖯`, `𝖰` need not be admissible (`𝖯 ⊂ D₁`, `𝖰 ⊂ D₃`). -/
 theorem mem_refine_D₁_of_mem_freshTestCubes_step (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (P : OperationParams) {c : (C.s (n + 1) hk).Idx}
     (hc : c ∈ (ℓ.step σ hLR).freshTestCubes P)
-    {P' : Finset (C.s (n + 1) hk).Idx}
-    (hP' : P' ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk))
-    {Q' : Finset (C.s (n + 1) hk).Idx}
-    (hQ' : Q' ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P'))
-    (hPQ : ℓ.newΩ hk P' Q' = σ.region) :
+    {P' Q' : Finset (C.s (n + 1) hk).Idx} (hPQ : ℓ.newΩ hk P' Q' = σ.region) :
     c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk) \
       refine (C.s (n + 1) hk) (C.r (n + 1) hk) σ.region ∧ c ∉ P' := by
-  sorry
+  have hsr := C.s_side_dvd_r hk
+  obtain ⟨⟨X, hX, hcX⟩, hcΩ⟩ := mem_freshTestCubes.1 hc
+  have hX := mem_smallOldComponents.1 hX
+  simp only [Nat.add_sub_cancel] at hcX
+  -- the centre of `□`, a site of `X \ W_n^{∼4}` in the cube `parent □` of `𝗋_{n+1}`
+  have hx := mem_inner.1 hcX (mem_sites.2 (cubeOf_centre c))
+  have hpar : (C.r (n + 1) hk).cubeOf ((C.s (n + 1) hk).centre c) =
+      parent (C.s (n + 1) hk) (C.r (n + 1) hk) c := cubeOf_centre_eq_parent hsr c
+  rw [densityTestRegion_step, inner_unionSites_of_dvd hsr] at hcΩ
+  refine ⟨mem_sdiff.2 ⟨mem_refine.2 ?_, hcΩ⟩, fun hcP ↦ ?_⟩
+  · -- `D₁ ∩ X = X \ W_n^{∼4}`
+    have h := hX.cubeOf_notMem_enlargeIter_meet_largeCubes hx
+    rw [hpar, step_largeCubes_of_ne σ hLR _ (by omega)] at h
+    rwa [D₁, mem_compl, Zp]
+  · -- a cube of `𝖯` would put a cube of `X ∩ Ω_{n+1}` outside `Ω_{n+1}`
+    obtain ⟨q, hpq, hq⟩ := hX.exists_near_sites_subset_inter_Ω hx
+    rw [hpar] at hpq
+    have hqΩ : q ∈ (σ.region : Finset (C.r (n + 1) hk).Idx) := by
+      have := (inter_subset_right.trans_eq (step_Ω_succ σ hLR)) (hq (mem_sites.2
+        (cubeOf_centre q)))
+      rwa [mem_unionSites, cubeOf_centre] at this
+    rw [← hPQ, newΩ, mem_compl, mem_union, not_or] at hqΩ
+    have hD₂ : Cubes.enlarge (meet (C.s (n + 1) hk) (C.r (n + 1) hk) P') ⊆ (ℓ.D₂ hk P')ᶜ := by
+      rw [D₂, compl_compl]
+      exact subset_union_left
+    refine hqΩ.2 (Cubes.enlargeIter_mono hD₂ 3 ?_)
+    rw [← Cubes.enlargeIter_one, Cubes.enlargeIter_enlargeIter 1 3]
+    exact Cubes.mem_enlargeIter.2 ⟨_, cover_subset_meet _ (mem_cover.2 ⟨c, hcP, rfl⟩), hpq⟩
 
 end Label
 
@@ -261,9 +304,9 @@ theorem exists_stepZeta_le_mul_regionTest_freshTestRegion (σ : ℓ.StepChoice h
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (P : OperationParams) (g : ℝ) :
     ∃ K, ∀ V W, H.stepZeta ℓ hk g σ.region V W ≤
       K * H.regionTest (n + 1) hk ((ℓ.step σ hLR).freshTestRegion P) W :=
-  H.exists_stepZeta_le_mul_regionTest ℓ hk g σ.region fun _ hc _ hP _ hQ hPQ ↦
+  H.exists_stepZeta_le_mul_regionTest ℓ hk g σ.region fun _ hc _ _ _ _ hPQ ↦
     Label.mem_refine_D₁_of_mem_freshTestCubes_step σ hLR P
-      ((ℓ.step σ hLR).inner_freshTestRegion P ▸ hc) hP hQ hPQ
+      ((ℓ.step σ hLR).inner_freshTestRegion P ▸ hc) hPQ
 
 end HistoryTests
 

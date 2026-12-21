@@ -212,8 +212,8 @@ Core's `s = c₉ M^{-10}` by the analyticity of the least action near the fields
 (`lem:data-action`(i)) and is owed (`exists_isFreeDataConstants_isCriticalClosedConstants`,
 ledger #669; `IsBoxWeightMeasurable.of_isClosed`).  At the box of a small and old component the
 hypotheses hold for every `r`: `IsSmallOld.isBoxWeightMeasurable` (`Core/TreatedBoxRegion.lean`)
-derives them from `IsSmallOld` (which gives `1 ≤ n`), `XZ` shorter than the torus
-(`Cubes.InShortBox`), numbers `𝔫` in a `HistoryTests.MinimiserSetting` (which makes `𝔫.cubeTest` the
+derives them from `IsSmallOld` (which gives `1 ≤ n` and `XZ` shorter than the torus), numbers
+`𝔫` in a `HistoryTests.MinimiserSetting` (which makes `𝔫.cubeTest` the
 `K.cubeTestParams` of `prop:free-data` and carries the hypotheses of the sorried
 `CubeTestParams.isFreeMinimiserContinuous` on `XZ`), the constant `c₉` of
 `IsCriticalClosedConstants` and `0 ≤ s ≤ c₉ M^{-10}`.

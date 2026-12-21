@@ -41,7 +41,7 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
 * `ParameterConstants.TubeSetting.exists_norm_reducedIntegrand_historyDensity_le`,
   `integrable_historyDensity`, `isStepGaugeInvariant_componentForm_historyDensity`: the clauses of
   `lem:step-term` for the terms of the run (the last two `sorry` at the orders `n ≥ 1`; the first
-  from the domination, which rests on the named `sorry`s of the step in
+  from the domination, which rests on the named `sorry` of the step in
   `Core/IntegrandTestBound.lean`).
 * `ParameterConstants.TubeSetting.stepData_factorHyp_historyDensity`,
   `ParameterConstants.TubeSetting.norm_carriedLoop_le`: the step data of the run carry bounded
@@ -202,11 +202,11 @@ at every order: the integrand is dominated by the test function
 (`isBigO_integrand_historyDensity`).  At the orders `n ≥ 1` this rests on the domination of the new
 terms of a step by the tests of a fresh density
 (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`) and its transport by the operation `𝐑`
-(`CoreTerm.isBigO_integrand_rOperationCoreTerm`, proved).  Two named `sorry`s remain below it
-(debt #920), both in the step: the geometry of the proof of `lem:box-tests`
-(`Label.mem_refine_D₁_of_mem_freshTestCubes_step`), and the bound of the factors of the measure
-of a new term (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, tentative:
-the Core keeps them in the operation `𝐓_{n+1}`). -/
+(`CoreTerm.isBigO_integrand_rOperationCoreTerm`, proved), with the geometry of the proof of
+`lem:box-tests` (`Label.mem_refine_D₁_of_mem_freshTestCubes_step`, proved).  One named `sorry`
+remains below it (debt #920), in the step: the bound of the factors of the measure of a new term
+(`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, tentative: the Core keeps
+them in the operation `𝐓_{n+1}`). -/
 theorem exists_norm_reducedIntegrand_historyDensity_le {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
@@ -345,9 +345,8 @@ operation.  The run data of the construction have the Core's `M₀` and `β = 3/
 `0 < s ≤ c_max M^{-10}` (`RunData.HasCoreNumbers`, a field of `RunFamily.IsWLRun`); the width and
 `a_⋆` stay free.  Of the clauses of
 `CoreTerm.IsRIntegralsSetting`, the measurability of the box measures (`isBoxWeightMeasurable`,
-#669) then holds for the small and old components which do not wrap around the torus
-(`RunData.HasCoreNumbers.isBoxWeightMeasurable`, in the setting of `thm:minimiser` of
-`IsStepNumbers`; the components which wrap around are ledger #481).  What remains: the hypotheses
+#669) then holds (`RunData.HasCoreNumbers.isBoxWeightMeasurable`, in the setting of
+`thm:minimiser` of `IsStepNumbers`).  What remains: the hypotheses
 of `lem:r-decomposition` (#826, #817), the stage invariance (#477), the integrability of the terms
 (#825) and `𝒩^r_X ≠ 0` where `Π_X` does not vanish (#818, Core `prop:box-denominator`, whose
 smallness conditions read `M₀`). -/

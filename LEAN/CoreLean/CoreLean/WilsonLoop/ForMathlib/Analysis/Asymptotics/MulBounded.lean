@@ -25,7 +25,7 @@ variable {α R F : Type*} [SeminormedRing R] [SeminormedAddCommGroup F] {l : Fil
 
 /-- **A function dominated by `g`, times a function bounded along the filter, is dominated by
 `g`.** -/
-theorem IsBigO.mul_isBoundedUnder (hf : f =O[l] g) (hh : IsBoundedUnder (· ≤ ·) l (norm ∘ h)) :
+theorem IsBigO.mul_isBoundedUnder (hf : f =O[l] g) (hh : IsBoundedUnder (· ≤ ·) l fun x ↦ ‖h x‖) :
     (fun x ↦ f x * h x) =O[l] g := by
   obtain ⟨c, hfc⟩ := hf.bound
   obtain ⟨B, hB⟩ := hh

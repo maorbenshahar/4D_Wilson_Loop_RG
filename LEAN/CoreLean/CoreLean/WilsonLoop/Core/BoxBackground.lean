@@ -97,12 +97,12 @@ the box, the closed graph of the box problem with its Borel observables, and sta
   `r` are `LatticeSymm.signedPerm σ ε`.  `G_r` is the image under `h⁻¹` of the tree and the root
   bond of `h(Λ)` (`LatticeSymm.bondPerm`).
 * **The smallness** of the extensions is the parameter `s` (the Core's `c₉ M^{-10}`).
-* **The torus.**  `box_general` and `box_background` ask that the component `X` lie in a box with
-  sides shorter than the torus (`Cubes.InShortBox`), as the region `Z = X` of `prop:free-data` does
-  (`CubeSystem.IsFreeDataRegion.inShortBox`, where the note says why; ledger #481, tentative).
+* **The torus.**  The component `X` of `box_general` and `box_background` lies in a box with
+  sides shorter than the torus (`Label.IsSmallOld.inShortBox`, our reading of the cube of
+  `def:treated-components`(i); ledger #481, tentative), as the region `Z = X` of
+  `prop:free-data` must (`CubeSystem.IsFreeDataRegion.inShortBox`, where the note says why).
   The box `Λ_X ⊂ X` then lies in a short box as well, as the remark after `def:box-background`
-  asks of `G_r`.  The former hypothesis `100 M R_n a_n < ℓ_𝕋` implies this one
-  (`CubeSystem.InCube.inShortBox`).
+  asks of `G_r`.
 
 ## References
 
@@ -495,21 +495,19 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 /-- **The numbers `c₁₀ > 0`, `C₁₄` of `prop:box-general`** (Core) at the numbers `K` of
 `thm:minimiser`, the block size `M_c = L^{eMc}` of the minimal sequences and the numbers `c₉`, `B₈`
-of `prop:free-data`: for every small and old component `X` of a label of the order `n` which
-does not wrap around the torus (`Cubes.InShortBox`, see `CubeSystem.IsFreeDataRegion.inShortBox`),
-every `ε > 0` with `M^{16} ε ≤ 5 c₁₀` and `M^5 R_n ε ≤ 5 c₁₀`, and every field `V` of `T^{(n)}`
-whose plaquettes in `X` are at most `ε`,
-the critical orbit of `prop:free-data` for the outer field of `V`, with `Z = X` and `Λ = Λ_X`,
-exists, and `V^r_Λ`, `U^r_0` satisfy `|V^r_Λ(∂p') - 1| ≤ B₈ M⁶ ε` in `X`,
-`‖V^r_Λ(b) - 1‖ ≤ C₁₄ M⁷ ε / 5` on the bonds in `Λ_X`, `U^r_0 ∈ 𝔘_X(B₃ B₈ M⁶ ε)`, and the `U^r_0`
-are gauge transforms of each other (`CubeTestParams.BoxBackgroundProperty`). -/
+of `prop:free-data`: for every small and old component `X` of a label of the order `n`, every
+`ε > 0` with `M^{16} ε ≤ 5 c₁₀` and `M^5 R_n ε ≤ 5 c₁₀`, and every field `V` of `T^{(n)}` whose
+plaquettes in `X` are at most `ε`, the critical orbit of `prop:free-data` for the outer field
+of `V`, with `Z = X` and `Λ = Λ_X`, exists, and `V^r_Λ`, `U^r_0` satisfy
+`|V^r_Λ(∂p') - 1| ≤ B₈ M⁶ ε` in `X`, `‖V^r_Λ(b) - 1‖ ≤ C₁₄ M⁷ ε / 5` on the bonds in `Λ_X`,
+`U^r_0 ∈ 𝔘_X(B₃ B₈ M⁶ ε)`, and the `U^r_0` are gauge transforms of each other
+(`CubeTestParams.BoxBackgroundProperty`). -/
 structure MinimiserConstants.IsBoxGeneralConstants {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (c₉ B₈ c₁₀ C₁₄ : ℝ) : Prop where
   pos : 0 < c₁₀
   property : ∀ (C : CubeSystem), C.L = L → ∀ (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
     ∀ (𝔱 : TransportRule G C.toScales) (n : ℕ) (ℓ : Label C n) (Q : OperationParams)
       (X : Finset (C.pi n ℓ.ord_le).Idx), ℓ.IsSmallOld Q X →
-      Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X) →
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀ → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀ →
       ∀ V : GField G (C.cellNum n),
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
@@ -535,11 +533,10 @@ theorem box_general {r : ℝ} [ConnectedSpace G.carrier]
 
 /-- **`prop:box-background`(i)** (Core, the background of the box).  Let `c₁₀` and `C₁₄` be the
 numbers of `prop:box-general` (`IsBoxGeneralConstants`).  For every small and old component `X`
-of a label of the order `n` which does not wrap around the torus (`Cubes.InShortBox`),
-`κ_s ≤ 1/4`, `R_n ≥ L`, `ε_n > 0` with `M^{16} ε_n ≤ c₁₀` and `M^5 R_n ε_n ≤ c₁₀`, at every field
-`V_n` at which `χ_{n,Λ}` and the test function `χ_n` of the label on the cubes of `𝗌_n` in
-`X ∩ Ω_n^{∼4}` do not vanish: `V_n` has an extension `V^e` into `Λ_X` with plaquettes in `X` of
-at most `5 ε_n`, at which `U_{n,X}` is defined with
+of a label of the order `n`, `κ_s ≤ 1/4`, `R_n ≥ L`, `ε_n > 0` with `M^{16} ε_n ≤ c₁₀` and
+`M^5 R_n ε_n ≤ c₁₀`, at every field `V_n` at which `χ_{n,Λ}` and the test function `χ_n` of the
+label on the cubes of `𝗌_n` in `X ∩ Ω_n^{∼4}` do not vanish: `V_n` has an extension `V^e` into `Λ_X`
+with plaquettes in `X` of at most `5 ε_n`, at which `U_{n,X}` is defined with
 `(a_n/a₀)² |U_{n,X}(V^e)(∂p) - 1| ≤ 2(1 + κ_s) ε_n` in `X \ Ω_n`; and the conclusion of
 `prop:box-general`(i) holds with `ε = 5 ε_n`.
 
@@ -555,7 +552,6 @@ theorem box_background {r : ℝ} [ConnectedSpace G.carrier]
     ∀ (C : CubeSystem), C.L = L → ∀ (heMc : eMc ≤ C.mT),
       eMc ≤ C.eM₂ → ∀ (𝔱 : TransportRule G C.toScales) (n : ℕ) (ℓ : Label C n)
       (Q : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx), ℓ.IsSmallOld Q X →
-      Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X) →
       ∀ κ : ℝ, 0 < κ → κ ≤ 1 / 4 → C.L ≤ C.R n → ∀ εn : ℝ, 0 < εn →
       (C.M : ℝ) ^ 16 * εn ≤ c₁₀ → (C.M : ℝ) ^ 5 * C.R n * εn ≤ c₁₀ →
       ∀ V : GField G (C.cellNum n),

@@ -70,6 +70,10 @@ theorem le_labelTest_rLabel (hρ : ρ.TreatsSmallOld P) (hLR : 27 < C.L * C.R n)
       ∏ X ∈ ρ.first, ℓ.componentTest X H V ≤ H.labelTest (ℓ.rLabel ρ hLR) V := by
   have hV' : ∀ b ∉ C.bondsMeeting n ℓ.ord_le (ρ.treated.biUnion (ℓ.treatedBox P)),
       V' b.1 b.2 = V b.1 b.2 := fun b hb ↦ (hVV' b hb).symm
+  -- The factors are indexed by `Bool ⊕ ρ.first`: `inl true` is the test region
+  -- `densityTestRegion` of the old label and `inl false` the region `freshTestRegion P` of the
+  -- fresh tests, both read at `V'`; `inr X` is the core of the component `X` of the first class,
+  -- read at `V`.
   have key := H.prod_regionTest_le_of_forall (X := (ℓ.rLabel ρ hLR).densityTestRegion) (V := V)
     (s := (univ : Finset Bool).disjSum ρ.first)
     (X' := Sum.elim (fun b ↦ bif b then ℓ.densityTestRegion else ℓ.freshTestRegion P)

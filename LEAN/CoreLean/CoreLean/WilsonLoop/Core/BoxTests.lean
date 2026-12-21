@@ -34,14 +34,12 @@ set off which `def:history`(iii)(b) asks the new data to be the old ones.
 ## Main statements
 
 * `Label.IsSmallOld.shrinkSites_eq_oldNbhd`: `X^{∼-6} = W_{n-1}^{∼4}` (the proof of
-  `lem:box-tests`), for a component which does not wrap around the torus;
+  `lem:box-tests`), a small and old component not wrapping around the torus
+  (`IsSmallOld.inShortBox`, our reading of `def:treated-components`(i));
   `IsSmallOld.disjoint_shrinkSites_Ω`: `X^{∼-6}` misses `Ω_n`.
 * `Label.IsSmallOld.disjoint_cubeSupport_treatedBox`: the plaquette test of a cube of `𝗌_n` with
   its centre in `Ω_n` does not read the field on `Λ_X`.
 * `Label.IsSmallOld.treatedBox_subset_shrunkRegion`: `Λ_X ⊂ 𝒵^{∼-2}`.
-* `Label.RChoice.SecondClassInShortBox`: the components of the second class of an operation lie
-  in short boxes; `Label.RChoice.secondClassInShortBox_of_size`: so they do if `100 M R_n a_n` is
-  shorter than the torus.
 * `Label.densityTestRegion_subset_densityTestRegion_rLabel`: the region of the test function
   `χ_n(Ω_n)` of a label lies in that of the new label.
 * `HistoryTests.regionTest_ne_zero_of_inner_subset`: the test function of fewer cubes, at a field
@@ -55,6 +53,14 @@ set off which `def:history`(iii)(b) asks the new data to be the old ones.
   the same for all the boxes of an operation, and `Label.RChoice.eqOnBondsIn_cubeSupport`: the
   fields before and after the operation agree where these tests read them.
 * `Label.IsSmallOld.oldNbhd_subset_shrinkSites`: `W_{n-1}^{∼4} ⊂ X^{∼-6}` for every component.
+* The regions of the last step in `X` (the proof of `lem:box-tests`):
+  `Label.mem_oldNbhd_iff`: a site lies in `W_j^{∼k}` exactly when its cube of `𝗋_{j+1}` lies in
+  the enlargement of `W_j`;
+  `Label.IsSmallOld.mem_oldCubes_of_near`: near `X`, the cubes of `𝗋_n` which meet `Z_{n-1}` are
+  those of `W_{n-1}` (by the freeness (v));
+  `Label.IsSmallOld.cubeOf_notMem_enlargeIter_meet_largeCubes`: `D₁ ∩ X ⊂ X \ W_{n-1}^{∼4}`;
+  `Label.IsSmallOld.exists_near_sites_subset_inter_Ω`: a cube of `𝗋_n` of `X \ W_{n-1}^{∼4}` is
+  within `4` of a cube of `X ∩ Ω_n`.
 * `Label.inner_densityTestRegion_rLabel_subset` (`lem:box-tests`): a cube of the new test function
   is a cube of the old one, a cube of a treated component outside `W_{n-1}^{∼4}`, or a cube of
   `X^{∼-6}` for a component of the first class.
@@ -73,14 +79,15 @@ set off which `def:history`(iii)(b) asks the new data to be the old ones.
 ## Implementation notes
 
 * **Short components.**  `X^{∼-6} = W_{n-1}^{∼4}` needs `X` not to wrap around the torus, which
-  the Core leaves implicit and which neither its setting nor ours implies (ledger #481); the
-  hypothesis is `Cubes.InShortBox` of the sites of `X`, as for
-  `Label.IsSmallOld.isFreeDataRegion`.  Without it the statement fails: a component which wraps
-  around the torus in a direction is the whole circle there, and so is `X^{∼-6}`, which can then
-  meet `Ω_n` (when `W_{n-1}^{∼8}` does not wrap).  Only the components of the second class need
-  it, those whose sets `Y^{∼-6}` the new test function omits: the named assumption
-  `Label.RChoice.SecondClassInShortBox`, which follows from a size condition on the torus
-  (`Label.RChoice.secondClassInShortBox_of_size`).
+  the Core's proof uses without saying so: a component which wraps around the torus in a
+  direction is the whole circle there, and so is `X^{∼-6}`, which can then meet `Ω_n` (when
+  `W_{n-1}^{∼8}` does not wrap).  The Core's convention lets a cube larger than the torus wrap
+  around it (the remark before `thm:walks`); we read the cube of side `100 M R_n a_n` of
+  `def:treated-components`(i) as one which does not wrap, and `Label.IsSmallOld` records it
+  (`IsSmallOld.inShortBox`).  On a torus shorter than `100 M R_n a_n` this excludes components
+  which the literal (i) admits (ledger #481, tentative).
+* `Label.mem_oldNbhd_iff` belongs in `Core/SmallOldComponents.lean`, next to
+  `Label.oldNbhd_of_lt`; it is kept here because that file has many dependents.
 
 ## References
 
@@ -125,13 +132,15 @@ theorem treatedBox_subset_oldNbhd : ℓ.treatedBox P X ⊆ ℓ.oldNbhd X (n - 1)
   exact hX.oldNbhd_subset_oldNbhd h1.le (by omega) (by omega) (by norm_num)
 
 /-- **`X^{∼-6} = W_{n-1}^{∼4}`** (Core, the proof of `lem:box-tests`), the operation `∼` being that
-of `𝗋_n`, for a small and old component which does not wrap around the torus: `X = W_{n-1}^{∼10}`
+of `𝗋_n`, for a small and old component, which does not wrap around the torus
+(`IsSmallOld.inShortBox`, our reading of `def:treated-components`(i)): `X = W_{n-1}^{∼10}`
 (`unionSites_eq_oldNbhd`) and `W_{n-1}` is a box of cubes of `𝗋_n` (`isBox_oldNbhd`), so removing
 six layers from `W_{n-1}^{∼10}` leaves `W_{n-1}^{∼4}`
 (`Cubes.IsBox.shrink_enlargeIter_add`). -/
-theorem shrinkSites_eq_oldNbhd (hS : InShortBox ((C.pi n ℓ.ord_le).unionSites X)) :
+theorem shrinkSites_eq_oldNbhd :
     (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 6 = ℓ.oldNbhd X (n - 1) 4 := by
   have h := hX.oldOrder_lt
+  have hS := hX.inShortBox
   have hbox := hX.isBox_oldNbhd (j := n - 1) (by omega) (by omega) 0
   rw [hX.unionSites_eq_oldNbhd] at hS ⊢
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -143,11 +152,11 @@ theorem shrinkSites_eq_oldNbhd (hS : InShortBox ((C.pi n ℓ.ord_le).unionSites 
   rw [hO.shrink_enlargeIter_add 4 6 (inShortBox_of_inShortBox_unionSites hS)]
 
 /-- **`X^{∼-6}` misses `Ω_n`** (Core, `lem:box-tests`: the cubes of `𝗌_n` in `Ω_n` are not those
-of `X^{∼-6}`), for a small and old component which does not wrap around the torus:
+of `X^{∼-6}`), for a small and old component:
 `X^{∼-6} = W_{n-1}^{∼4} ⊂ W_{n-1}^{∼8} = X \ Ω_n`. -/
-theorem disjoint_shrinkSites_Ω (hS : InShortBox ((C.pi n ℓ.ord_le).unionSites X)) :
+theorem disjoint_shrinkSites_Ω :
     Disjoint ((C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 6) (ℓ.Ω n) := by
-  rw [hX.shrinkSites_eq_oldNbhd hS]
+  rw [hX.shrinkSites_eq_oldNbhd]
   exact hX.disjoint_oldNbhd_Ω (by norm_num)
 
 /-- **`W_{n-1}^{∼k} ⊂ X` for `k ≤ 10`** (`eq:old-component` at `j = n - 1`). -/
@@ -222,8 +231,8 @@ theorem isUnion_s : (C.s n ℓ.ord_le).IsUnion ((C.pi n ℓ.ord_le).unionSites X
 /-- **`W_{n-1}^{∼4} ⊂ X^{∼-6}`** (Core, the proof of `lem:box-tests`), the operations `∼` being
 those of `𝗋_n`: `X = W_{n-1}^{∼10}` (`unionSites_eq_oldNbhd`), and removing six layers from the
 enlargement of `W_{n-1}^{∼4}` by six layers leaves at least `W_{n-1}^{∼4}`
-(`Cubes.subset_shrink_enlargeIter`).  Equality is `shrinkSites_eq_oldNbhd`, for a component which
-does not wrap around the torus; the inclusion holds for every component. -/
+(`Cubes.subset_shrink_enlargeIter`).  Equality is `shrinkSites_eq_oldNbhd`; the inclusion needs no
+short box. -/
 theorem oldNbhd_subset_shrinkSites :
     ℓ.oldNbhd X (n - 1) 4 ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 6 := by
   have h := hX.oldOrder_lt
@@ -246,36 +255,115 @@ theorem treatedBox_subset_shrunkRegion {ρ : ℓ.RChoice} (hXρ : X ∈ ρ.treat
 
 end IsSmallOld
 
+/-! ### The regions of the last step in a small and old component -/
+
+/-- **A site lies in `W_j^{∼k}` exactly when its cube of `𝗋_{j+1}` lies in the enlargement of `W_j`
+by `k` layers**, for `j < n`. -/
+theorem mem_oldNbhd_iff {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {j k : ℕ} (hj : j < n) {x : Site C.size} :
+    x ∈ ℓ.oldNbhd X j k ↔
+      (C.r (j + 1) (hj.trans_le ℓ.ord_le)).cubeOf x ∈ enlargeIter k (ℓ.oldCubes X hj) := by
+  rw [oldNbhd_of_lt hj, mem_unionSites]
+
+/-! The statements of this section are about a label of an order `m + 1`, which is no loss of
+generality: a small and old component has an old order below the order of the label
+(`IsSmallOld.oldOrder_lt`), so the order is positive, and writing it `m + 1` spares the
+subtractions `n - 1`. -/
+
+namespace IsSmallOld
+
+variable {C : CubeSystem} {m : ℕ} {ℓ : Label C (m + 1)} {P : OperationParams}
+  {X : Finset (C.pi (m + 1) ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
+include hX
+
+/-- **Near `X`, the cubes of `𝗋_n` which meet `Z_{n-1}` meet `Z_{n-1} ∩ X`**: a cube `q` of `𝗋_n`
+which meets `Z_{n-1}`, within `2c + 2` of a cube of `𝗋_n` of `X` (`c` the width), meets `Z_{n-1}`
+in `X`, i.e. it is a cube of `W_{n-1}`.  A cube of `π_{n-1}` in `Z_{n-1} ⊂ Z_n` lies in a component
+of `Z_n`; were it another component `X'`, `q` would be a cube of `X'^∼` within `2c + 2` of `X`,
+which the freeness `def:treated-components`(v) excludes. -/
+theorem mem_oldCubes_of_near {p q : (C.r (m + 1) ℓ.ord_le).Idx}
+    (hp : p ∈ cover (C.pi (m + 1) ℓ.ord_le) (C.r (m + 1) ℓ.ord_le) X)
+    (hq : q ∈ meet (C.pi m ((Nat.le_succ m).trans ℓ.ord_le)) (C.r (m + 1) ℓ.ord_le)
+      (ℓ.largeCubes m ((Nat.le_succ m).trans ℓ.ord_le)))
+    {k : ℕ} (hk : k ≤ 2 * P.width + 2) (hpq : Near k p q) :
+    q ∈ ℓ.oldCubes X (Nat.lt_succ_self m) := by
+  have hm : m ≤ C.k := (Nat.le_succ m).trans ℓ.ord_le
+  have hππ := C.pi_side_dvd_pi_of_le (Nat.le_succ m) ℓ.ord_le
+  have hπr := C.pi_side_dvd_r ℓ.ord_le
+  obtain ⟨d', rfl, d, hd, hdd'⟩ := mem_meet.1 hq
+  -- the cube of `π_n` of `d` is a cube of `Z_n`, hence of a component of `Z_n`
+  set D := parent (C.pi m hm) (C.pi (m + 1) ℓ.ord_le) d with hD
+  suffices hDX : D ∈ X from mem_meet.2 ⟨d', rfl, d, mem_inter.2 ⟨hd, mem_refine.2 hDX⟩, hdd'⟩
+  have hcd : (C.pi m hm).centre d ∈ ℓ.Z (m + 1) :=
+    ℓ.Z_mono (Nat.le_succ m) (ℓ.mem_largeCubes.1 hd (mem_sites.2 (cubeOf_centre _)))
+  have hDZ : D ∈ ℓ.largeCubes (m + 1) ℓ.ord_le := by
+    rw [hD, ← cubeOf_centre_eq_parent hππ]
+    exact ℓ.mem_largeCubes.2 ((ℓ.isUnion_Λ (m + 1) le_rfl).compl _ hcd)
+  rw [← biUnion_components (ℓ.largeCubes (m + 1) ℓ.ord_le), mem_biUnion] at hDZ
+  obtain ⟨X', hX', hDX'⟩ := hDZ
+  by_contra hDX
+  have hne : X' ≠ X := by rintro rfl; exact hDX hDX'
+  -- `q` touches the cube of `𝗋_n` of `D`, a cube of the cover of `X'`
+  have hR : parent (C.pi m hm) (C.r (m + 1) ℓ.ord_le) d ∈
+      cover (C.pi (m + 1) ℓ.ord_le) (C.r (m + 1) ℓ.ord_le) X' := by
+    refine mem_cover.2 ⟨D, hDX', ?_⟩
+    rw [hD, ← cubeOf_centre_eq_parent hππ, parent_cubeOf hπr,
+      cubeOf_centre_eq_parent (C.pi_side_dvd_r_succ ℓ.ord_le)]
+  have hqR := Touch.parent (C.pi_side_dvd_r_succ ℓ.ord_le) hdd'
+  exact disjoint_left.1 (hX.free X' hX' hne) (mem_enlargeIter.2 ⟨p, hp, hpq.mono hk⟩)
+    (mem_enlargeIter.2 ⟨_, hR, hqR.mono (by have := P.three_le_width; omega)⟩)
+
+/-- **`D₁ ∩ X ⊂ X \ W_{n-1}^{∼4}`, cube by cube** (Core, the proof of `lem:box-tests`: "`D₁ ∩ X =
+X \ W_{n-1}^{∼4}`"): the cube of `𝗋_n` of a site of `X \ W_{n-1}^{∼4}` is not within `4` of a cube
+of `𝗋_n` which meets `Z_{n-1}` (`mem_oldCubes_of_near`). -/
+theorem cubeOf_notMem_enlargeIter_meet_largeCubes {x : Site C.size}
+    (hx : x ∈ (C.pi (m + 1) ℓ.ord_le).unionSites X \ ℓ.oldNbhd X m 4) :
+    (C.r (m + 1) ℓ.ord_le).cubeOf x ∉ enlargeIter 4 (meet (C.pi m ((Nat.le_succ m).trans ℓ.ord_le))
+      (C.r (m + 1) ℓ.ord_le) (ℓ.largeCubes m ((Nat.le_succ m).trans ℓ.ord_le))) := by
+  obtain ⟨hxX, hxW⟩ := mem_sdiff.1 hx
+  intro h
+  obtain ⟨q, hq, hqx⟩ := mem_enlargeIter.1 h
+  have := hX.mem_oldCubes_of_near (cubeOf_mem_cover (C.pi_side_dvd_r ℓ.ord_le) hxX) hq
+    (by have := P.three_le_width; omega) hqx.symm
+  exact hxW ((mem_oldNbhd_iff (Nat.lt_succ_self m)).2 (mem_enlargeIter.2 ⟨q, this, hqx⟩))
+
+/-- **A cube of `𝗋_n` of `X \ W_{n-1}^{∼4}` is within `4` of a cube of `𝗋_n` in `X ∩ Ω_n`**
+(Core, the proof of `lem:box-tests`): `X = W_{n-1}^{∼10}` and `X \ Ω_n = W_{n-1}^{∼8}`
+(`eq:old-component`), `W_{n-1}` is a box which, enlarged by ten layers, does not wrap around the
+torus (`IsSmallOld.inShortBox`), and a cube of `W_{n-1}^{∼10}` outside `W_{n-1}^{∼4}` is within
+`4` of a cube of `W_{n-1}^{∼10}` outside `W_{n-1}^{∼8}`
+(`Cubes.IsBox.exists_near_mem_enlargeIter_notMem`; our reading of `def:treated-components`(i),
+ledger #481, tentative).  So a test which fails at that cube puts a
+cube of `X ∩ Ω_n` outside `Ω_n`: "`X \ Ω_n = W_{n-1}^{∼8}` is the case exactly when no cube of `𝖯`
+or `𝖰` contributes in `X`". -/
+theorem exists_near_sites_subset_inter_Ω {x : Site C.size}
+    (hx : x ∈ (C.pi (m + 1) ℓ.ord_le).unionSites X \ ℓ.oldNbhd X m 4) :
+    ∃ q, Near 4 ((C.r (m + 1) ℓ.ord_le).cubeOf x) q ∧
+      (C.r (m + 1) ℓ.ord_le).sites q ⊆ (C.pi (m + 1) ℓ.ord_le).unionSites X ∩ ℓ.Ω (m + 1) := by
+  have hS := hX.inShortBox
+  have hbox := hX.isBox_oldNbhd (j := m) (Nat.lt_succ_iff.1 hX.oldOrder_lt) (Nat.lt_succ_self m) 0
+  have hΩ := hX.unionSites_sdiff_Ω_eq_oldNbhd
+  have hXW := hX.unionSites_eq_oldNbhd
+  simp only [Nat.add_sub_cancel] at hΩ hXW
+  rw [hXW] at hS hx hΩ ⊢
+  simp only [oldNbhd_of_lt (Nat.lt_succ_self m)] at hS hbox hx hΩ ⊢
+  have hO : IsBox (ℓ.oldCubes X (Nat.lt_succ_self m)) := by
+    simpa using isBox_of_isBox_unionSites hbox
+  obtain ⟨hx10, hx4⟩ := mem_sdiff.1 hx
+  obtain ⟨q, hq10, hq8, hxq⟩ := hO.exists_near_mem_enlargeIter_notMem (s := 4) (d := 4) (t := 10)
+    (by norm_num) (inShortBox_of_inShortBox_unionSites hS) (mem_unionSites.1 hx10)
+    fun h ↦ hx4 (mem_unionSites.2 h)
+  refine ⟨q, hxq, fun y hy ↦ ?_⟩
+  have hyq := mem_sites.1 hy
+  have hy10 : y ∈ (C.r (m + 1) ℓ.ord_le).unionSites
+      (enlargeIter 10 (ℓ.oldCubes X (Nat.lt_succ_self m))) := mem_unionSites.2 (hyq ▸ hq10)
+  refine mem_inter.2 ⟨hy10, by_contra fun hyΩ ↦ hq8 ?_⟩
+  rw [← hyq, ← mem_unionSites, ← hΩ]
+  exact mem_sdiff.2 ⟨hy10, hyΩ⟩
+
+end IsSmallOld
+
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
-
-namespace RChoice
-
-/-- **The components of the second class of an operation lie in short boxes**: the sites of each
-component `Y ∈ 𝒳 \ 𝒳₁` lie in a box shorter than the torus (`Cubes.InShortBox`).  The proof of
-`lem:box-tests` takes `W_{n-1}` to be a product of intervals and reads
-`(W_{n-1}^{∼10})^{∼-6} = W_{n-1}^{∼4}` off it; this holds only if `Y = W_{n-1}^{∼10}` does not wrap
-around the torus, which the Core leaves implicit (ledger #481).  Without it the step is false:
-if, in one direction, `W_{n-1}` has `w` cubes of `𝗋_n` and the torus `m` with
-`w + 16 < m ≤ w + 20`, then `Y` wraps around and `Y^{∼-6}` is the whole circle there, while
-`W_{n-1}^{∼8} = Y \ Ω_n` does not, so `Y^{∼-6}` meets `Ω_n`.  It follows from a size condition on
-the torus (`secondClassInShortBox_of_size`). -/
-def SecondClassInShortBox (ρ : ℓ.RChoice) : Prop :=
-  ∀ Y ∈ ρ.treated \ ρ.first, InShortBox ((C.pi n ℓ.ord_le).unionSites Y)
-
-/-- **The components of the second class lie in short boxes if `100 M R_n a_n` is shorter than the
-torus**: each is a box of at most `100` cubes of `𝗋_n` per side (`RChoice.isRelicBox`). -/
-theorem secondClassInShortBox_of_size (ρ : ℓ.RChoice)
-    (hsize : 100 * (C.M * C.R n * C.L ^ n) < C.size) : ρ.SecondClassInShortBox := by
-  intro Y hY
-  obtain ⟨hm, c, l, hl, he⟩ := ρ.isRelicBox Y hY
-  rw [he]
-  refine inShortBox_unionSites_box c fun μ ↦ ?_
-  rw [C.r_side hm]
-  calc C.M * C.R n * C.L ^ n * l μ ≤ C.M * C.R n * C.L ^ n * 100 :=
-        Nat.mul_le_mul_left _ (hl μ).2
-    _ < C.size := by rw [mul_comm]; exact hsize
-
-end RChoice
 
 variable {P : OperationParams} {ρ : ℓ.RChoice}
 
@@ -308,20 +396,19 @@ end RChoice.TreatsSmallOld
 
 /-- **The region of the test function of a label lies in that of the new label** (Core,
 `lem:box-tests`: the factors of `χ_n(Ω_n)` are factors of the new test function), for a choice
-which treats small and old components, those of the second class lying in short boxes
-(`RChoice.SecondClassInShortBox`, ledger #481).
+which treats small and old components.
 The new region is `Ω_n ∪ 𝒵` without the sets `Y^{∼-6}` of the relic regions of the new label: those
 of the old label which it keeps, and those of the components of the second class, which miss `Ω_n`
 (`IsSmallOld.disjoint_shrinkSites_Ω`). -/
 theorem densityTestRegion_subset_densityTestRegion_rLabel (hρ : ρ.TreatsSmallOld P)
-    (hS : ρ.SecondClassInShortBox) (hLR : 27 < C.L * C.R n) :
+    (hLR : 27 < C.L * C.R n) :
     ℓ.densityTestRegion ⊆ (ℓ.rLabel ρ hLR).densityTestRegion := by
   intro x hx
   obtain ⟨hΩ, hrel⟩ := mem_densityTestRegion.1 hx
   refine mem_densityTestRegion.2 ⟨ℓ.Ω_subset_rLabel_Ω ρ hLR n hΩ, fun r hr hxr ↦ ?_⟩
   obtain ⟨hr, hrn⟩ := mem_relicsAt.1 hr
   rcases (mem_rLabel_relics ρ hLR).1 hr with ⟨Y, hY, rfl⟩ | ⟨hr', -⟩
-  · exact disjoint_left.1 ((hρ Y (mem_sdiff.1 hY).1).disjoint_shrinkSites_Ω (hS Y hY)) hxr hΩ
+  · exact disjoint_left.1 (hρ Y (mem_sdiff.1 hY).1).disjoint_shrinkSites_Ω hxr hΩ
   · exact hrel r (mem_relicsAt.2 ⟨hr', hrn⟩) hxr
 
 /-- **The cubes of the test function of the new label** (Core, `lem:box-tests`: "the product of
@@ -478,16 +565,14 @@ the test function `χ_n(Ω'_n)` of the new label does not vanish at a gauge fiel
 agrees with `V_n` off the bonds with an end in the boxes `Λ_X` of the treated components; "the
 fields which these factors read are not changed by the operation".  The cubes of `χ_n(Ω_n)` are
 cubes of `χ_n(Ω'_n)` (`Label.densityTestRegion_subset_densityTestRegion_rLabel`), and their sets
-`□^{∼4}` miss the boxes (`Label.RChoice.TreatsSmallOld.disjoint_cubeSupport_treatedBox`).  The
-components of the second class are to lie in short boxes (`Label.RChoice.SecondClassInShortBox`,
-ledger #481). -/
+`□^{∼4}` miss the boxes (`Label.RChoice.TreatsSmallOld.disjoint_cubeSupport_treatedBox`). -/
 theorem labelTest_ne_zero_of_rLabel (hρ : ρ.TreatsSmallOld P)
-    (hS : ρ.SecondClassInShortBox) (hLR : 27 < C.L * C.R n) {V V' : GField G (C.cellNum n)}
+    (hLR : 27 < C.L * C.R n) {V V' : GField G (C.cellNum n)}
     (hVV' : ∀ b ∉ C.bondsMeeting n ℓ.ord_le (ρ.treated.biUnion (ℓ.treatedBox P)),
       V b.1 b.2 = V' b.1 b.2)
     (h : H.labelTest (ℓ.rLabel ρ hLR) V ≠ 0) : H.labelTest ℓ V' ≠ 0 :=
   H.regionTest_ne_zero_of_inner_subset
-    (inner_mono (Label.densityTestRegion_subset_densityTestRegion_rLabel hρ hS hLR))
+    (inner_mono (Label.densityTestRegion_subset_densityTestRegion_rLabel hρ hLR))
     (fun _ hc ↦ Label.RChoice.eqOnBondsIn_cubeSupport hVV'
       (hρ.disjoint_cubeSupport_treatedBox hc)) h
 

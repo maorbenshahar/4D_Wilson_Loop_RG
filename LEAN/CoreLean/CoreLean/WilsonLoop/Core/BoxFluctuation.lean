@@ -55,7 +55,8 @@ box, and `χ'` tests that it is small.  This file defines these objects.
   `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationTest_congr`: the gauge of (iv) and `χ'` read
   the reference data only on `T^r_0` and `𝐁₀`, whether or not the gauge is unique.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.existsUnique_isBoxTreeGauge` (**`sorry`**): the gauge of
-  (iv) exists and is unique if `Λ_X` does not wrap around the torus, the remark after
+  (iv) exists and is unique if `Λ_X` does not wrap around the torus (which `IsSmallOld` gives,
+  `IsSmallOld.inShortBox_treatedBox`), the remark after
   `def:box-fluctuation` that `T^r_0` is a spanning tree of the points of the layers in
   `P_0 \ P_{N+1}`; with it, `CoreLean.WilsonLoop.Label.IsSmallOld.isBoxTreeGauge_boxTreeGauge`:
   `boxTreeGauge` is this gauge.
@@ -89,9 +90,9 @@ box, and `χ'` tests that it is small.  This file defines these objects.
   for `measurableAxialMinimiser`): a Borel function with no hypothesis, and the gauge of (iv)
   where the latter exists and is unique for all data (`isBoxTreeGauge_boxTreeGauge`).
 * **No wrapping.**  That `T^r_0` is a spanning tree needs that `Λ_X` does not wrap around the
-  torus (`Cubes.InShortBox`), which the Core assumes implicitly (ledger #481); the statements
-  which rest on it take this hypothesis.  It follows from the convention of `box_general` and
-  `box_background` (`IsSmallOld.inShortBox_treatedBox`).
+  torus (`Cubes.InShortBox`).  It does, `Λ_X` lying in `X`, which `Label.IsSmallOld` asks not to
+  wrap (our reading of `def:treated-components`(i), `IsSmallOld.inShortBox`, ledger #481;
+  `IsSmallOld.inShortBox_treatedBox`).
 * **The isometry `r`.**  `def:r-operation` does not say which isometry `r` forms `T^r_0` and
   `U^r_0`; here it is a parameter, a signed permutation `R : SignedPerm (Fin 4)` of the axes, which
   acts on the lattices of all the scales (`LatticeSymm.ofSignedPerm`); `BoxBackgroundProperty`
@@ -553,10 +554,10 @@ cells of `T^{(i)}` are centres of cells of `T^{(i-1)}`); the bonds of `𝐁₀` 
 `e_q` outside `P_q` lies in `P_{q-1} \ P_q`, by the margins of `lem:reduced-regions`.  With it, the
 gauge transformation `u₀` of `prop:box-background`(iv), which is trivial off `Λ_X`, acts on
 `χ'` as one trivial off the points of the layers
-(`IsSmallOld.boxFluctuationTest_gauge_reference_of_treatedBox`).  The statement needs no
-hypothesis that `Λ_X` does not wrap around the torus (unlike `existsUnique_isBoxTreeGauge`): it is
-local, a membership which follows from the rule of the trees and the margins of
-`lem:reduced-regions` in the metric of the torus.  **Not yet proved.** -/
+(`IsSmallOld.boxFluctuationTest_gauge_reference_of_treatedBox`).  It does not need that `Λ_X`
+does not wrap around the torus, unlike the proof of `existsUnique_isBoxTreeGauge`: it is local, a
+membership which follows from the rule of the trees and the margins of `lem:reduced-regions` in
+the metric of the torus.  **Not yet proved.** -/
 theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i ≤ C.k)
     {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.boxTree P X R i hi ∨ b ∈ hX.boxBonds hL i hi)
     {z : Site (C.cellNum i)} (hz : z = b.2 ∨ z = b.2 + unit _ b.1)
@@ -567,33 +568,27 @@ theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i
 omit [CompactSpace G.carrier] in
 include hX hL in
 /-- **The gauge of `def:box-fluctuation`(iv) exists and is unique** (Core, the remark after
-`def:box-fluctuation`), if `Λ_X` does not wrap around the torus (`Cubes.InShortBox`; it follows
-from the convention of ledger #481 for `box_general` and `box_background`,
-`Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)`, by `inShortBox_treatedBox`): `T^r_0` is a
-spanning tree of the points of the layers in `P_0 \ P_{N+1}`, whose bond at the root of the tree of
-`(P_0, P_1)` leaves `Λ_X`; the transformation is determined along the paths of the tree from this
-bond.
+`def:box-fluctuation`): `T^r_0` is a spanning tree of the points of the layers in
+`P_0 \ P_{N+1}`, whose bond at the root of the tree of `(P_0, P_1)` leaves `Λ_X`; the
+transformation is determined along the paths of the tree from this bond.
 
-The remark "`T^r_0` is a spanning tree" needs that `Λ_X` does not wrap around the torus, which the
-Core assumes implicitly (ledger #481): on a torus of side `2L M a_n`, `L` odd in `[28, 49]`, the
-definitions allow a `Λ_X` which wraps around it in one direction, and then the tree of `(P_0, P_1)`
-contains a full circle of bonds and `T^r_0` has no bond at the root.  This is tentative: the
-evidence is an argument on paper and a check by brute force of the rule of `shellTree`, not a
-counterexample in Lean.  Not yet proved: the tree of `(P, P')` is a tree (`shellTree`), and the
-bonds `e_q` join the trees of the shells. -/
-theorem existsUnique_isBoxTreeGauge (hΛ : Cubes.InShortBox (ℓ.treatedBox P X))
-    (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
+The remark "`T^r_0` is a spanning tree" needs that `Λ_X` does not wrap around the torus
+(`inShortBox_treatedBox`, from our reading of `def:treated-components`(i), ledger #481): on a torus
+of side `2L M a_n`, `L` odd in `[28, 49]`, a `Λ_X` which wrapped around it in one direction would
+give a tree of `(P_0, P_1)` with a full circle of bonds, and `T^r_0` would have no bond at the
+root (an argument on paper and a check by brute force of the rule of `shellTree`).  Not yet
+proved: the tree of `(P, P')` is a tree (`shellTree`), and the bonds `e_q` join the trees of the
+shells. -/
+theorem existsUnique_isBoxTreeGauge (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
     ∃! u, ℓ.IsBoxTreeGauge P X R W₀ W u := by
   sorry
 
 include hX hL in
-/-- **The gauge of `def:box-fluctuation`(iv)**, if `Λ_X` does not wrap around the torus: the
-transformation `boxTreeGauge` is trivial off the points of the layers, and after it the data equal
-the reference data on `T^r_0`. -/
-theorem isBoxTreeGauge_boxTreeGauge (hΛ : Cubes.InShortBox (ℓ.treatedBox P X))
-    (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
+/-- **The gauge of `def:box-fluctuation`(iv)**: the transformation `boxTreeGauge` is trivial off
+the points of the layers, and after it the data equal the reference data on `T^r_0`. -/
+theorem isBoxTreeGauge_boxTreeGauge (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
     ℓ.IsBoxTreeGauge P X R W₀ W (ℓ.boxTreeGauge P X R (W₀, W)) :=
-  Label.isBoxTreeGauge_boxTreeGauge (hX.existsUnique_isBoxTreeGauge hL hΛ R) W₀ W
+  Label.isBoxTreeGauge_boxTreeGauge (hX.existsUnique_isBoxTreeGauge hL R) W₀ W
 
 end IsSmallOld
 
@@ -697,24 +692,24 @@ theorem boxFluctuationTest_congr
     bondDeviation_congr rfl (hB i hi b hb), bondLog_congr rfl (hB i hi b hb)]
 
 /-- **`χ'` does not change under a gauge transformation of the reference data at the points of
-the layers**, if `Λ_X` does not wrap around the torus (`V'` is conjugated on `𝐁₀`). -/
+the layers** (`V'` is conjugated on `𝐁₀`). -/
 theorem boxFluctuationTest_gauge_reference
-    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)) (R : SignedPerm (Fin 4))
+    (R : SignedPerm (Fin 4))
     (W₀ W : Data G C.toScales) {w : Site C.size → G.carrier}
     (hw : ∀ x ∉ ℓ.boxVertices P.toOperationParams X, w x = 1) :
     hX.boxFluctuationTest hL R (W₀.gauge w) W = hX.boxFluctuationTest hL R W₀ W := by
-  have H := hX.existsUnique_isBoxTreeGauge (G := G) hL hΛ R
+  have H := hX.existsUnique_isBoxTreeGauge (G := G) hL R
   refine hX.boxFluctuationTest_eq_of_forall_iff hL fun i hi b _ ↦ ?_
   rw [IsBoxBondSmall, IsBoxBondSmall, bondDeviation_boxGaugedData_gauge_reference H W₀ W hw hi,
     norm_boxFluctuation_gauge_reference H W₀ W hw hi]
 
 /-- **`χ'` does not depend on the gauge transformation `u₀` of `prop:box-background`(iv)** (Core,
 `def:box-fluctuation`(i), (iv)): it does not change under a gauge transformation of the reference
-data which is trivial off `Λ_X`, if `Λ_X` does not wrap around the torus.  On the bonds of `T^r_0`
+data which is trivial off `Λ_X`.  On the bonds of `T^r_0`
 and `𝐁₀` such a transformation agrees with one trivial off the points of the layers
 (`centre_mem_boxVertices_of_mem`). -/
 theorem boxFluctuationTest_gauge_reference_of_treatedBox
-    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)) (R : SignedPerm (Fin 4))
+    (R : SignedPerm (Fin 4))
     (W₀ W : Data G C.toScales) {w : Site C.size → G.carrier}
     (hw : ∀ x ∉ ℓ.treatedBox P.toOperationParams X, w x = 1) :
     hX.boxFluctuationTest hL R (W₀.gauge w) W = hX.boxFluctuationTest hL R W₀ W := by
@@ -736,20 +731,20 @@ theorem boxFluctuationTest_gauge_reference_of_treatedBox
       hend i hi b hb (b.2 + unit _ b.1) (Or.inr rfl)]
   rw [hX.boxFluctuationTest_congr hL W (fun i hi b hb ↦ hagree i hi b (Or.inl hb))
     fun i hi b hb ↦ hagree i hi b (Or.inr hb)]
-  exact hX.boxFluctuationTest_gauge_reference hL hΛ R W₀ W fun x hx ↦ by simp [hw', hx]
+  exact hX.boxFluctuationTest_gauge_reference hL R W₀ W fun x hx ↦ by simp [hw', hx]
 
 /-- **`χ'` at the averages of a field does not depend on a gauge transformation of the field which
 is trivial off `Λ_X`** (Core, `def:box-fluctuation`(i)): with the field `U^r_0` continued by `1`,
 `χ'` at the averages of `(U^r_0)^{u₀}`, for the gauge transformation `u₀` of the points of `Λ_X` of
 `prop:box-background`(iv), is `χ'` at the averages of `U^r_0` (`Data.averages_gauge`). -/
 theorem boxFluctuationTest_averages_gauge
-    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)) (R : SignedPerm (Fin 4))
+    (R : SignedPerm (Fin 4))
     {r : ℝ} (hr : G.IsLogRadius r) (V : GField G C.size) (W : Data G C.toScales)
     {w : Site C.size → G.carrier} (hw : ∀ x ∉ ℓ.treatedBox P.toOperationParams X, w x = 1) :
     hX.boxFluctuationTest hL R (Data.averages hr (V.gauge w)) W =
       hX.boxFluctuationTest hL R (Data.averages hr V) W := by
   rw [Data.averages_gauge]
-  exact hX.boxFluctuationTest_gauge_reference_of_treatedBox hL hΛ R _ W hw
+  exact hX.boxFluctuationTest_gauge_reference_of_treatedBox hL R _ W hw
 
 omit [CompactSpace G.carrier] in
 /-- **`χ'` is a Borel function of the reference data and the data.** -/

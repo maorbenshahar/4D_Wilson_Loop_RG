@@ -447,8 +447,9 @@ structure IsFreeDataRegion (C : CubeSystem) (n : ℕ) (hn : n ≤ C.k) (Z Λ : F
   The Core's proof uses that the region does not wrap: the gauge step of `prop:free-data`,
   `lem:box-gauges`(i) applied on `Z` (whose tree needs the box shorter than the torus, as in
   `lem:cube-gauge`: `ℓ a_j < ℓ_𝕋`), and `lem:free-hessian`.  Its statements (`prop:free-data`,
-  `prop:box-general`, `prop:box-background`) do not say so, and no standing assumption gives it.
-  Whether those statements fail without it is open (ledger #481, tentative). -/
+  `prop:box-general`, `prop:box-background`) do not say so; at the components `Z = X` of the
+  operation `𝐑` it holds by our reading of the cube of `def:treated-components`(i)
+  (`Label.IsSmallOld.inShortBox`, ledger #481, tentative). -/
   inShortBox : Cubes.InShortBox Z
   isBox_box : Cubes.IsBox Λ
   nonempty : Λ.Nonempty

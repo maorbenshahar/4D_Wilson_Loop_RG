@@ -131,10 +131,10 @@ and `eq:box-smallness`: `M^{16} ε_n ≤ c₁₀(a_⋆)`, `M⁵ R_n ε_n ≤ c�
 `eq:relic-data-room`, `5 B₈ M⁶ + 4 (1 + κ_s) M₀ ≤ 2^{7+r} L² (log ĝ_n⁻²)^{r_F}`, with the depth
 `N(n)`, the number `M₀` and the constant `a_⋆` of the operation of the order `n`.
 
-The Lean `box_background` also asks that the component lie in a box shorter than the torus
-(`Cubes.InShortBox`); a tube setting gives only `2 M R_n a_n ≤ ℓ_𝕋`, so a relic component may
-wrap around the torus.  No hypothesis is added for it here: that such components need none
-rests on ledger #481 (tentative). -/
+A relic component lies in a box shorter than the torus, as the Lean `box_background` uses: it is
+small and old, and `Label.IsSmallOld` reads the cube of `def:treated-components`(i) as one which
+does not wrap around the torus (`Label.IsSmallOld.inShortBox`; ledger #481, tentative: on a torus
+shorter than `100 M R_n a_n` this excludes components which the literal (i) admits). -/
 structure IsHistoryRegularNumbers : Prop where
   /-- `γ ≤ e^{-p₀-r_F-1}` (the proof of `lem:cascade-factor`(i)). -/
   γ_le : PC.γ ≤ Real.exp (-(PC.p₀ + PC.admissibleConstants.cascadeExponent L + 1))
@@ -200,9 +200,8 @@ region `(Y, n)`; the data on the bonds there are bounded by the clause (iii)(c) 
 nonvanishing, from which the Core's proof bounds the plaquettes in `Y^{∼-6}` by
 `(5 B₈ M⁶ + 4 (1 + κ_s) M₀) ε_n ≤ δ̄_n` (`prop:box-background`(i), `eq:relic-data-room`), the
 relic region being a small and old component (`Label.RChoice.TreatsSmallOld`, also part of
-(iii)), whose box is not empty.  The Lean `box_background` also asks `Cubes.InShortBox` of the
-component, which the hypotheses do not give (a tube setting has only `2 M R_n a_n ≤ ℓ_𝕋`): for
-the relic components which wrap around the torus the proof rests on ledger #481 (tentative).
+(iii)), whose box is not empty and which does not wrap around the torus
+(`Label.IsSmallOld.inShortBox`).
 Before the two clauses were part of `Label.Formation.HasHistory` the statement was false (ledger
 #253: a datum `g ≠ 1` on one bond deep in a relic box kept a history, also when the box was
 empty).  It is used by the run through

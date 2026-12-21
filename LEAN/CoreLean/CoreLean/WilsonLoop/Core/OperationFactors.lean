@@ -349,15 +349,15 @@ variable {ℓ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 /-- **`χ'` at the reference data of the box does not depend on the gauge transformation `u₀` of
 `prop:box-background`(iv)** (Core, `def:box-fluctuation`(i)): `χ'` at the averages of the
 transform of `U^r_0`, continued by `1`, by a gauge transformation trivial off `Λ_X`, is `χ'` at the
-reference data, if `Λ_X` does not wrap around the torus (`boxFluctuationTest_averages_gauge`). -/
+reference data (`boxFluctuationTest_averages_gauge`). -/
 theorem boxFluctuationTest_boxReferenceData_gauge
-    (hΛ : Cubes.InShortBox (ℓ.treatedBox P.toOperationParams X)) (R : SignedPerm (Fin 4))
+    (R : SignedPerm (Fin 4))
     (s : ℝ) (V : GField G (C.cellNum n)) (W : Data G C.toScales) {w : Site C.size → G.carrier}
     (hw : ∀ x ∉ ℓ.treatedBox P.toOperationParams X, w x = 1) :
     hX.boxFluctuationTest hL R (Data.averages 𝔫.cubeTest.hr
         (((ℓ.boxMinimiserAt P X 𝔫 R s V).extend 1).gauge w)) W =
       hX.boxFluctuationTest hL R (ℓ.boxReferenceData P X 𝔫 R s V) W :=
-  hX.boxFluctuationTest_averages_gauge hL hΛ R 𝔫.cubeTest.hr _ W hw
+  hX.boxFluctuationTest_averages_gauge hL R 𝔫.cubeTest.hr _ W hw
 
 open Classical in
 /-- **The factor of the box `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}`** (Core, `def:r-operation`(i)), at the

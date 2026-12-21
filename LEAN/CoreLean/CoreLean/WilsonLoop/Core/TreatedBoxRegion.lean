@@ -19,8 +19,7 @@ smallness `s = c₉ M^{-10}`.
 
 * `Label.IsSmallOld.treatedBox_nonempty`: `Λ_X ≠ ∅`, by a downward induction on `Z_j ∩ X` along
   `Z_{j+1} ∩ X = W_j^{∼10}` (`def:treated-components`(iii)).
-* `Label.IsSmallOld.isFreeDataRegion`: `(X, Λ_X)` is a pair of regions of `prop:free-data`, for `X`
-  which does not wrap around the torus (`Cubes.InShortBox`).
+* `Label.IsSmallOld.isFreeDataRegion`: `(X, Λ_X)` is a pair of regions of `prop:free-data`.
 * `CubeSystem.IsFreeDataRegion.exists_pointsIn_eq_box`: the points of `T^{(n)}` in the box `Λ` of
   such a pair form a box shorter than the torus `T^{(n)}`.
 * `CubeTestParams.HasFreeCriticalOrbit.hasBoxBackground_of_isFreeDataRegion`,
@@ -44,8 +43,7 @@ smallness `s = c₉ M^{-10}`.
   `CubeTestParams.isFreeMinimiserContinuous`.  The closedness of the critical small fields is its
   hypothesis `MinimiserConstants.IsCriticalClosedConstants`, which the owed
   `exists_isFreeDataConstants_isCriticalClosedConstants` supplies together with the numbers of
-  `prop:free-data`.  It also takes that `XZ` does not wrap around the torus (`Cubes.InShortBox`,
-  ledger #481).
+  `prop:free-data`.
 
 ## References
 
@@ -235,19 +233,20 @@ theorem treatedBox_nonempty : (ℓ.treatedBox P X).Nonempty := by
   exact (hX.inter_Z_nonempty h1.le (by omega)).mono (inter_Z_subset_oldNbhd (by omega) 4)
 
 /-- **`(X, Λ_X)` is a pair of regions of `prop:free-data`** (Core, `def:box-background`, which
-applies `prop:free-data` with `Z = X` and `Λ = Λ_X`), for `X` which does not wrap around the torus
-(the convention of ledger #481): `X` is a product of intervals in a cube of side `100 M R_n a_n`
-which is a union of cubes of `𝗋_n` (`def:treated-components`(i), (ii) at `j = n`), and `Λ_X` is a
+applies `prop:free-data` with `Z = X` and `Λ = Λ_X`): `X` is a product of intervals in a cube of
+side `100 M R_n a_n` which is a union of cubes of `𝗋_n` (`def:treated-components`(i), (ii) at
+`j = n`), and does not wrap around the torus (our reading of (i), `IsSmallOld.inShortBox`,
+ledger #481, tentative), and `Λ_X` is a
 nonempty product of intervals which is a union of cubes of `π_n` in a cube of side `100 M a_n`, at
 the distance `10 M R_n a_n ≥ M a_n` from the complement of `X` (`lem:reduced-regions`). -/
-theorem isFreeDataRegion (hS : Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)) :
+theorem isFreeDataRegion :
     C.IsFreeDataRegion n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X) where
   isBox := by
     simpa [inter_eq_right.2 hX.unionSites_subset_Z] using
       hX.isBox_inter n hX.oldOrder_lt.le le_rfl
   isUnion := hX.isUnion_r
   inCube := hX.inCube
-  inShortBox := hS
+  inShortBox := hX.inShortBox
   isBox_box := hX.isBox_treatedBox
   nonempty := hX.treatedBox_nonempty
   isUnion_box := hX.isUnion_treatedBox
@@ -340,7 +339,7 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : C
 /-- **The measures `ν^r_X`, `ν̄^r_X` of the box are measurable in the outer field at the Core's
 smallness** (Core, `def:box-weight`, implicit; ledger #669): in the setting of `thm:minimiser`
 for the numbers `𝔫` of the stages (`HistoryTests.MinimiserSetting`), for a small and old component
-`X` which does not wrap around the torus and `0 ≤ s ≤ c₉ M^{-10}`, with `c₉` a number at which the
+`X` and `0 ≤ s ≤ c₉ M^{-10}`, with `c₉` a number at which the
 critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`, owed
 with the numbers of `prop:free-data` by `exists_isFreeDataConstants_isCriticalClosedConstants`),
 the hypotheses `IsBoxWeightMeasurable` hold at every isometry `r`: `U_{n,X}` is continuous where
@@ -349,7 +348,7 @@ it is defined (`HistoryTests.MinimiserSetting.isFreeMinimiserContinuous`, from t
 (`CubeTestParams.measurable_boxBackground_of_isClosed`), `(X, Λ_X)` being a region of
 `prop:free-data` (`isFreeDataRegion`). -/
 theorem isBoxWeightMeasurable [ConnectedSpace G.carrier] (hX : ℓ.IsSmallOld P.toOperationParams X)
-    (hS : Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)) {r : ℝ} {L : ℕ}
+    {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     (h𝔫 : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {c₉ : ℝ}
     (hc : K.IsCriticalClosedConstants hr hG eMc c₉) {s : ℝ} (hs₀ : 0 ≤ s)
@@ -358,7 +357,7 @@ theorem isBoxWeightMeasurable [ConnectedSpace G.carrier] (hX : ℓ.IsSmallOld P.
   refine IsBoxWeightMeasurable.of_isClosed
     (h𝔫.isFreeMinimiserContinuous 𝔫.𝔱 ℓ.ord_le (hX.isUnion_r.of_dvd (C.pi_side_dvd_r _))) ?_
   have := hc.isClosed C h𝔫.L_eq h𝔫.eMc_le_mT h𝔫.eMc_le_eM₂ 𝔫.𝔱 n ℓ.ord_le hX.one_le _ _
-    (hX.isFreeDataRegion hS) s hs₀ hs
+    hX.isFreeDataRegion s hs₀ hs
   rwa [← h𝔫.cubeTest_eq] at this
 
 end Label.IsSmallOld

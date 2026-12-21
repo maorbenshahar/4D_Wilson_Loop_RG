@@ -43,7 +43,7 @@ This file names these numbers and the predicate which pins them in run data.
   run data of the tube with the Core's hypotheses of the steps whenever the given ones are: the
   pin costs nothing, since neither `IsRunData` nor `IsStepNumbers` reads `s`, `M₀` or `β`.
 * `RunData.HasCoreNumbers.isBoxWeightMeasurable`: at the pinned `s`, the measures of the box of
-  every small and old component which does not wrap around the torus are Borel in the outer field
+  every small and old component are Borel in the outer field
   (one of the hypotheses of `lem:r-integrals`,
   `CoreTerm.IsRIntegralsSetting.isBoxWeightMeasurable`).
 
@@ -287,20 +287,19 @@ variable {𝔇}
 /-- **At the pinned smallness, the measures of the box are Borel in the outer field** (Core
 `def:box-weight`, implicit; ledger #669; `Label.IsSmallOld.isBoxWeightMeasurable`): for run data
 with the Core's numbers of the operation, in the setting of `thm:minimiser` (a clause of
-`IsStepNumbers`), the hypotheses `IsBoxWeightMeasurable` of every small and old component which
-does not wrap around the torus hold at every isometry, for the data of every operation and the
-stages of every couplings.  This is the clause `isBoxWeightMeasurable` of the hypotheses of
-`lem:r-integrals` (`CoreTerm.IsRIntegralsSetting`) for such components. -/
+`IsStepNumbers`), the hypotheses `IsBoxWeightMeasurable` of every small and old component hold
+at every isometry, for the data of every operation and the stages of every couplings.  This is
+the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
+(`CoreTerm.IsRIntegralsSetting`). -/
 theorem HasCoreNumbers.isBoxWeightMeasurable [ConnectedSpace G.carrier] (h : 𝔇.HasCoreNumbers)
     (hS : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc) {n : ℕ}
     {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P.toOperationParams X)
-    (hshort : Cubes.InShortBox ((C.pi n ℓ.ord_le).unionSites X)) (g : ℕ → ℝ)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (g : ℕ → ℝ)
     (R : SignedPerm (Fin 4)) : ℓ.IsBoxWeightMeasurable P X (𝔇.c.stageNumbers g) R 𝔇.s := by
   obtain ⟨⟨b, hs, -⟩, -⟩ := h
   have hM : (0 : ℝ) < C.M := by have := C.L_pos; exact_mod_cast pow_pos this C.eM
   rw [hs]
-  exact hX.isBoxWeightMeasurable hshort hS b.isCriticalClosedConstants (b.smallness_pos hM).le
+  exact hX.isBoxWeightMeasurable hS b.isCriticalClosedConstants (b.smallness_pos hM).le
     le_rfl R
 
 end RunData

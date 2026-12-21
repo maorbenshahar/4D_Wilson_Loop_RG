@@ -703,8 +703,7 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have _ := @ParameterConstants.RunFamily.eventually_exists_isWLRun
   -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
-  -- (`TubeSetting.HasRIntegralsSteps`, ledger #675) for the components which do not wrap around
-  -- the torus.
+  -- (`TubeSetting.HasRIntegralsSteps`, ledger #675).
   have _ := @RunData.HasCoreNumbers.isBoxWeightMeasurable
   -- The condition `E^c_0 γ^{κ₀ - 4} ≤ E₀` of the constants of the terms holds for small `γ`.
   have _ := @TermConstants.eventually_Ec_le_E₀
