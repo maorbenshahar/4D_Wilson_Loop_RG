@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelOperators
 import CoreLean.WilsonLoop.Core.UnitBondGamma
 import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationPiCompress
 
 /-!
 # The operator `Γ_β` on all the bonds commutes with the translations
@@ -16,8 +17,9 @@ translation is the translation of the forms (`LatticeSymm.formPullback_translati
 `valForm1L2_bondTranslationRep`), the projection `C` commutes with it
 (`UnitFormData.proj_formPullback`), so the quadratic form `B ↦ Re β(C B, C B)` is invariant, and
 its operator commutes with the translations, which preserve the pairing (`formOperator_map`).
-This is the statement on the star bonds (`UnitFormData.starGammaOf_commute_starRep`) without the
-compression.
+The star bonds are invariant under these translations, so the compression `Γ_β` on the star bonds
+commutes with them too (`UnitFormData.starGammaOf_commute_starRep`,
+`Commute.piCompress_translation`), with no hypothesis on the average.
 
 ## Main statements
 
@@ -30,6 +32,9 @@ compression.
 * `CoreLean.WilsonLoop.UnitFormData.bondGammaOf_commute_bondTranslationRep`,
   `UnitFormData.bondGamma_commute_bondTranslationRep`: `Γ_β` and `Γ` on all the bonds commute with
   the translations which fix the data and `β`.
+* `CoreLean.WilsonLoop.UnitFormData.starGammaOf_commute_starRep`,
+  `UnitFormData.inner_starGammaOf_starRep`, `UnitFormData.inner_starGamma_starRep`: so do `Γ_β` and
+  `Γ` on the star bonds, and their forms are invariant.
 
 ## References
 
@@ -130,6 +135,59 @@ theorem bondGamma_commute_bondTranslationRep {H : Type*} [AddCommGroup H]
     (φ : H →+ Site (L * m)) {g : Multiplicative H} (hg : φ g.toAdd = scaleSite L a) :
     Commute (d.bondGamma hG) (bondTranslationRep φ hG g) :=
   bondGammaOf_commute_bondTranslationRep hS hL ha ha.unitForm_formPullback φ hg
+
+/-! ### On the star bonds -/
+
+/-- **`Γ_β` commutes with the translations under which the data and `β` are invariant**
+(Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`): for a form `β` of the unit
+lattice invariant under the pull-back `k^*_V` of the translation, `k = (translation a).scale L`,
+`Γ_β` commutes with the translation by `L a` of the functions on the star bonds.  `Γ_β` is the
+compression to the star bonds of `Γ_β` on all the bonds (`starGammaOf_eq_piCompress_bondGammaOf`),
+which commutes with the translation (`bondGammaOf_commute_bondTranslationRep`), and the star bonds
+are invariant under it (`Commute.piCompress_translation`).  Neither a real setting, nor a gauge
+field as the average, nor the symmetry of `β` is needed. -/
+theorem starGammaOf_commute_starRep {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    (hβa : ∀ X X' : Form1 N (L * m),
+      β (((LatticeSymm.translation a).scale L).formPullback d.config X)
+        (((LatticeSymm.translation a).scale L).formPullback d.config X') = β X X')
+    {H : Type*} [AddCommGroup H] (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a) :
+    Commute (d.starGammaOf hG β) (d.sets.starRep hS φ (LieSpace hG) g) := by
+  let := d.sets.starAddAction hS φ
+  let := bondAddAction ((scaleSiteHom L).comp φ)
+  have hb : Commute ((WithLp.linearEquiv 2 ℝ _).conj (d.bondGammaOf hG β))
+      (Representation.translation ℝ (LieSpace hG) H (Fin 4 × Site (L * m)) g) :=
+    (bondGammaOf_commute_bondTranslationRep hS hL ha hβa ((scaleSiteHom L).comp φ)
+      (by rw [AddMonoidHom.comp_apply, hg, scaleSiteHom_apply])).map
+      (WithLp.linearEquiv 2 ℝ _).conjRingEquiv
+  rw [starGammaOf_eq_piCompress_bondGammaOf]
+  exact (hb.piCompress_translation Subtype.val_injective fun _ b ↦
+    Prod.ext rfl (add_comm _ _)).map (WithLp.linearEquiv 2 ℝ _).symm.conjRingEquiv
+
+/-- **The form `Γ_β` is invariant under the translations under which the data and `β` are
+invariant**: `⟪Γ_β B̃(· + L a), B̃'(· + L a)⟫ = ⟪Γ_β B̃, B̃'⟫` (`starGammaOf_commute_starRep`; the
+translations are orthogonal).  `inner_starGamma_starRep` is the case of the form of the data. -/
+theorem inner_starGammaOf_starRep {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    (hβa : ∀ X X' : Form1 N (L * m),
+      β (((LatticeSymm.translation a).scale L).formPullback d.config X)
+        (((LatticeSymm.translation a).scale L).formPullback d.config X') = β X X')
+    {H : Type*} [AddCommGroup H] (φ : H →+ Site m) {g : Multiplicative H} (hg : φ g.toAdd = a)
+    (f f' : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
+    inner ℝ (d.starGammaOf hG β (d.sets.starRep hS φ _ g f)) (d.sets.starRep hS φ _ g f') =
+      inner ℝ (d.starGammaOf hG β f) f' := by
+  rw [show d.starGammaOf hG β (d.sets.starRep hS φ _ g f) =
+      d.sets.starRep hS φ _ g (d.starGammaOf hG β f) from
+    LinearMap.congr_fun (starGammaOf_commute_starRep hS hL ha hβa φ hg).eq f,
+    d.sets.isUnitary_starRep hS φ]
+
+/-- **The form `Γ` is invariant under the translations under which the data are invariant**:
+`⟪Γ B̃(· + L a), B̃'(· + L a)⟫ = ⟪Γ B̃, B̃'⟫` (`inner_starGammaOf_starRep` at the form of the data,
+invariant by `IsInvariant.unitForm_formPullback`). -/
+theorem inner_starGamma_starRep {H : Type*} [AddCommGroup H] (φ : H →+ Site m)
+    {g : Multiplicative H} (hg : φ g.toAdd = a)
+    (f f' : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
+    inner ℝ (d.starGamma hG (d.sets.starRep hS φ _ g f)) (d.sets.starRep hS φ _ g f') =
+      inner ℝ (d.starGamma hG f) f' :=
+  inner_starGammaOf_starRep hS hL ha ha.unitForm_formPullback φ hg f f'
 
 end UnitFormData
 

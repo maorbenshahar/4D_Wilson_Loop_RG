@@ -92,7 +92,7 @@ theorem blochLogNormalisation_comp_eq_sum (hr : G.IsLogRadius d.r)
     d.blochLogNormalisation hG hS (φ.comp φ') (ψ₀.compAddMonoidHom φ') O =
       ∑ O' ∈ AddChar.blochPairsAbove φ' ψ₀ {O}, d.blochLogNormalisation hG hS φ ψ₀ O' := by
   have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hL hinv
-  have hΓ' := isKerIntertwining_starGamma (hS := hS) hVG hL hinv
+  have hΓ' := isKerIntertwining_starGamma (hS := hS) hL hinv
   have hdet : IsUnit (d.centralMap hG) := by
     have h := hV.centralFactor_pos hG
     rw [centralFactor_eq_inv_abs_det_centralMap] at h

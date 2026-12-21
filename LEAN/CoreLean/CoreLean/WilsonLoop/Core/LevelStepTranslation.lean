@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
+import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 
 /-!
 # The operators of the steps of the chain commute with the translations of the top lattice
@@ -271,8 +272,7 @@ theorem levelStepGamma_commute_starRep {j : ℕ} (hj : j ≤ n) {U : Config N (P
       ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj) φ
         (LieSpace G.lieInput_of_compactSpace) g) :=
   UnitFormData.starGammaOf_commute_starRep (P.isTranslationInvariant_levelSets n m j hj)
-    (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hUG)
-    (hU.isInvariant_levelUnitData hj hUG) (P.chainScales n m).odd_L
+    (P.chainScales n m).odd_L (hU.isInvariant_levelUnitData hj hUG)
     (stepUnitForm_torusUnitData_formPullback_translation _ P.isLogRadius hUG
       (hU.act_levelTranslationHom hj)
       (P.torusFinePullback_levelTranslationHom_apply_eq_self hj U hc)) φ hg

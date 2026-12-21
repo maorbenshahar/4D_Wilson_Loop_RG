@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LogNormalisation
 import CoreLean.WilsonLoop.Core.OneLoopCosets
+import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
 
 /-!
@@ -126,6 +127,7 @@ theorem isKerIntertwining_centralMap :
   isKerIntertwining_iff_commute.2 fun y hy ↦ LinearMap.ext fun f ↦
     centralMap_coarseRep hS hr hVG (hinv y hy) hL φ rfl f
 
+omit hVG in
 /-- **`Γ_β = C^* β C` commutes with the translations `T_p`** when the data and the form `β` are
 invariant under them (Supplement `S-sec:symbols`, "Cosets"; `starGammaOf_commute_starRep`). -/
 theorem isKerIntertwining_starGammaOf {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
@@ -135,15 +137,16 @@ theorem isKerIntertwining_starGammaOf {β : LinearMap.BilinForm ℂ (Form1 N (L 
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       (d.starGammaOf hG β) :=
   isKerIntertwining_iff_commute.2 fun y hy ↦
-    starGammaOf_commute_starRep hS hVG (hinv y hy) hL (hβinv y hy) φ rfl
+    starGammaOf_commute_starRep hS hL (hinv y hy) (hβinv y hy) φ rfl
 
+omit hVG in
 /-- **The form `Γ` commutes with the translations `T_p`** when the data are invariant under them
 (Supplement `S-sec:symbols`, "Cosets"; `isKerIntertwining_starGammaOf` at the form of the unit
 lattice). -/
 theorem isKerIntertwining_starGamma :
     (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG)) ψ₀
       (d.starGamma hG) :=
-  isKerIntertwining_starGammaOf hVG hL hinv fun y hy ↦ (hinv y hy).unitForm_formPullback
+  isKerIntertwining_starGammaOf hL hinv fun y hy ↦ (hinv y hy).unitForm_formPullback
 
 include hr in
 /-- **`log Z` is the sum of its restrictions to the Bloch cosets** (Supplement
@@ -162,7 +165,7 @@ theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H] (hm : 3 ≤ m)
       d.blochLogNormalisation hG hS φ ψ₀ (ψ₀.blochPair 0) +
         ∑ O ∈ ψ₀.nonzeroBlochPairs, d.blochLogNormalisation hG hS φ ψ₀ O := by
   have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hL hinv
-  have hΓ' := isKerIntertwining_starGamma (hS := hS) hVG hL hinv
+  have hΓ' := isKerIntertwining_starGamma (hS := hS) hL hinv
   have hdet : LinearMap.det (d.centralMap hG) ≠ 0 := by
     have h := hV.centralFactor_pos hG
     rw [centralFactor_eq_inv_abs_det_centralMap] at h

@@ -19,6 +19,8 @@ background and so commutes with `T_p`".
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.scaleSiteHom r`: the inclusion `y ↦ r y` of the lattices, as an additive
+  map.
 * `CoreLean.WilsonLoop.CoordinateSets.IsTranslationInvariant`: the sets of the coordinates are
   invariant under the translations of the block lattice.
 * `CoordinateSets.starRep`, `CoordinateSets.coarseRep`: the translations on the `ℓ²` functions on
@@ -81,6 +83,18 @@ namespace WilsonLoop
 open GaugeGroup
 
 /-! ### The translations of the bonds -/
+
+/-- **The inclusion `y ↦ r y` of a lattice into the lattice with `r` times as many sites per side**
+(`scaleSite`), as an additive map. -/
+def scaleSiteHom (r : ℕ) {n : ℕ} [NeZero n] : Site n →+ Site (r * n) where
+  toFun := scaleSite r
+  map_zero' := scaleSite_zero r
+  map_add' := scaleSite_add r
+
+@[simp]
+theorem scaleSiteHom_apply (r : ℕ) {n : ℕ} [NeZero n] (y : Site n) :
+    scaleSiteHom r y = scaleSite r y :=
+  rfl
 
 /-- **The central bonds are carried by the translations**: the central bond of the translate of
 `c` by `a` is the translate of the central bond of `c` by `L a`. -/

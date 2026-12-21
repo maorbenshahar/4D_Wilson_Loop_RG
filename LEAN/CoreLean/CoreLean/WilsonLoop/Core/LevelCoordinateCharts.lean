@@ -41,7 +41,6 @@ The actions on the bonds and on the star bonds are instances in the scope `Level
 
 ## Main definitions
 
-* `scaleSiteHom r`: the inclusion `y ↦ r y` of the lattices, as an additive map.
 * `IsCentralCellBond L s`: the central bonds of the blocks of side `L` in a cell of side `s`.
 * `ZeroCouplingSetting.levelCoarseAction`, `ZeroCouplingSetting.levelStarAction`: the actions of
   `T^{(n+1)}` on the bonds `𝖼(𝕋)` and on the star bonds `𝖻^*(𝕋)`.
@@ -84,18 +83,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 /-! ### The central bonds in the coordinates of the cells -/
-
-/-- **The inclusion `y ↦ r y` of a lattice into the lattice with `r` times as many sites per side**
-(`scaleSite`), as an additive map. -/
-def scaleSiteHom (r : ℕ) {n : ℕ} [NeZero n] : Site n →+ Site (r * n) where
-  toFun := scaleSite r
-  map_zero' := scaleSite_zero r
-  map_add' := scaleSite_add r
-
-@[simp]
-theorem scaleSiteHom_apply (r : ℕ) {n : ℕ} [NeZero n] (y : Site n) :
-    scaleSiteHom r y = scaleSite r y :=
-  rfl
 
 /-- **The central bonds in integer coordinates** (Core `def:step-setting`(ii)): for blocks of side
 `L`, the bond `(μ, L y + z)` of the fine lattice, `z ∈ ℤ⁴`, is the central bond `b_0(c)` of a

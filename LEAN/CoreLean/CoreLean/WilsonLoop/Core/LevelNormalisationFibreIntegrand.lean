@@ -167,7 +167,7 @@ theorem isKerIntertwining_levelUnitData_of_isTopTranslationInvariant {n m : ℕ}
       (hS := hS) (φ := P.levelTranslationHom n m j) P.isLogRadius hVG (P.chainScales n m).odd_L
       hinv'
   · exact UnitFormData.isKerIntertwining_starGamma (d := P.levelUnitData n m j j.is_le U)
-      (hS := hS) (φ := P.levelTranslationHom n m j) hVG (P.chainScales n m).odd_L hinv'
+      (hS := hS) (φ := P.levelTranslationHom n m j) (P.chainScales n m).odd_L hinv'
 
 /-! ### The integrand -/
 

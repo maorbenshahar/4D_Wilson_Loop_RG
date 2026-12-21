@@ -1483,6 +1483,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationPiCompress
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
