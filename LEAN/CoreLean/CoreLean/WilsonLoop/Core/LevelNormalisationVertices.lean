@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
+import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
@@ -45,6 +46,8 @@ Bloch waves of the top lattice.
 * `ZeroCouplingSetting.levelStarProjAt`, `ZeroCouplingSetting.levelFormOperatorAt`: the factors
   `C` (the `𝔤`-valued `1`-forms of the fine lattice read on the star bonds) and `M_Δ` (the
   operator of `Re Δ^{(j)}`) of `Γ = Cᵀ M_Δ C`.
+* `ZeroCouplingSetting.levelFormSumOperatorAt`: the operator `M_β` of the sum `β` of the terms of
+  `Δ^{(j)}`.
 * `ZeroCouplingSetting.towerFieldRep`, `ZeroCouplingSetting.levelFineBondRep`: the translations of
   the top lattice on the fields and on the `ℓ²` `1`-forms of the fine lattice.
 
@@ -52,6 +55,9 @@ Bloch waves of the top lattice.
 
 * `ZeroCouplingSetting.levelGammaAt_eq_adjoint_comp`: `Γ = Cᵀ M_Δ C` at a fine configuration
   where the average of the data is real, `M_Δ` the operator of `Re Δ`.
+* `ZeroCouplingSetting.levelFormOperatorAt_eq`,
+  `ZeroCouplingSetting.bareMapFamily_levelFormOperatorAt`: `M_Δ = ½(M_β + M_βᵀ)`, and so for the
+  bare families.
 * `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap`: the vertices of the
   bare map `z ↦ L q(e^{iz})` at the Bloch waves have symbols: it is a decimated bond-local stencil.
 * `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`,
@@ -207,6 +213,36 @@ irreducible_def levelFormOperatorAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (
       (Fin 4 × Site (P.levelFineSize n m j))) :=
   reFormL2Operator G.lieInput_of_compactSpace
     (unitForm G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V))
+
+/-- **The operator `M_β` of the sum of the terms of `Δ^{(j)}`** at a fine configuration `V`: the
+operator of the real part of the form `β` of the data of the step at `V` (`unitFormSum`), whose
+symmetrisation is `Δ^{(j)}`, on the `𝔤`-valued `ℓ²` `1`-forms of `T^{(j)}`; it is
+`M_block - 2 M_current + M_gauge` (`UnitFormData.reFormL2Operator_unitFormSum`). -/
+def levelFormSumOperatorAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace
+      (Fin 4 × Site (P.levelFineSize n m j))) :=
+  reFormL2Operator G.lieInput_of_compactSpace
+    (unitFormSum G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V))
+
+/-- **`M_Δ = ½(M_β + M_βᵀ)`** (Core `def:unit-form`(ii)): the operator of the form of the step is
+the symmetrisation of that of the sum of its terms (`UnitFormData.reFormL2Operator_unitForm`). -/
+theorem levelFormOperatorAt_eq (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+    P.levelFormOperatorAt n m j hj V = (2 : ℝ)⁻¹ • (P.levelFormSumOperatorAt n m j hj V +
+      (P.levelFormSumOperatorAt n m j hj V).adjoint) := by
+  rw [levelFormOperatorAt_def, levelFormSumOperatorAt, UnitFormData.reFormL2Operator_unitForm]
+
+/-- **The bare family of `M_Δ` is `½(M_β + M_βᵀ)`** (`levelFormOperatorAt_eq`): the family
+`z ↦ M_Δ(e^{iz})` is a real linear combination of the family `z ↦ M_β(e^{iz})` and of its
+transpose, to which the rules of the Bloch vertex families for sums, real multiples and
+transposes apply. -/
+theorem bareMapFamily_levelFormOperatorAt (n m j : ℕ) (hj : j ≤ n) :
+    bareMapFamily G.lieInput_of_compactSpace (P.levelFormOperatorAt n m j hj) = fun z ↦
+      (2 : ℝ)⁻¹ • (bareMapFamily G.lieInput_of_compactSpace (P.levelFormSumOperatorAt n m j hj) z +
+        ContinuousLinearMap.adjoint
+          (bareMapFamily G.lieInput_of_compactSpace (P.levelFormSumOperatorAt n m j hj) z)) := by
+  funext z
+  simp only [bareMapFamily, levelFormOperatorAt_eq, map_smul, map_add,
+    LinearMap.adjoint_toContinuousLinearMap]
 
 /-- **The form `Γ` of a step at a fine configuration is `Cᵀ M_Δ C`** (Core `def:unit-walks`(iii),
 `Γ = C^* Δ^{(j)} C`) where the average of the data of the step is real and invertible: the map `C`
@@ -502,7 +538,9 @@ integer coordinates (`AddAction.FundamentalChart.IsAffineIntOver`), with the tra
   and the composites those of the Leibniz rule (`IsBlochVertexFamilyAlong.comp`);
 * `M_Δ` is the operator of the real part of the symmetrisation of the sum of the terms
   `(Q G₁ Q^*)⁻¹ - 𝖺`, `-2 H₁ h C̃^{(2)}(·, ·) 𝐉` and `𝐆^{(2)}` of `Δ^{(j)}` (`unitFormSum`), so its
-  symbols follow by the rules for sums, real multiples and transposes of Bloch vertex families. -/
+  symbols follow by the rules for sums, real multiples and transposes of Bloch vertex families
+  (`bareMapFamily_levelFormOperatorAt`, `IsBlochVertexFamilyAlong.add`,
+  `IsBlochVertexFamilyAlong.const_smul`, `IsBlochVertexFamilyAlong.adjoint`). -/
 theorem exists_blochVertexSymbols_bareLevelFormOperatorAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
@@ -530,6 +568,8 @@ theorem exists_blochVertexSymbols_bareLevelFormOperatorAt [ConnectedSpace G.carr
   -- the symbol at `0` of the inverse is that of the operators of the sequence at `U = 1`
   have _ := @IsBlochVertexFamilyAlong.withSymbolZero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- `M_Δ` is the real part of the symmetrisation of the sum of the terms of `Δ^{(j)}`
+  have _ := @ZeroCouplingSetting.bareMapFamily_levelFormOperatorAt
+  have _ := @UnitFormData.reFormL2Operator_unitFormSum
   have _ := @IsBlochVertexFamilyAlong.add.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @IsBlochVertexFamilyAlong.const_smul.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @IsBlochVertexFamilyAlong.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}

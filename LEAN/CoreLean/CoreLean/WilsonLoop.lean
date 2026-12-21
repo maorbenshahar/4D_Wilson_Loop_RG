@@ -655,6 +655,7 @@ import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Core.ROperationOrder
 import CoreLean.WilsonLoop.Core.ROperationParams
 import CoreLean.WilsonLoop.Core.RTerm
+import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealRegimeGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
