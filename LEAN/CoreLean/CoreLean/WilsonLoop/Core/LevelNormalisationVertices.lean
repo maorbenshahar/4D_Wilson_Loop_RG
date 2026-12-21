@@ -53,8 +53,6 @@ Bloch waves of the top lattice.
 
 * `ZeroCouplingSetting.eventually_isRealUnitAverage_levelUnitDataAt_expField`: the average of the
   data at `e^{iz}` is real and invertible for `z` near `0`, the plaquettes of `e^{iz}` being small.
-* `ZeroCouplingSetting.isCovariantNear_bareLevelStarProjAt`: the bare map `C` is covariant near
-  `0` under the translations of the top lattice, for every setting and torus.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`: the bare
   map `z ↦ C(e^{iz})` is a Bloch vertex family (`isBlochVertexFamilyAlong_bareMapFamily`); so is
   `z ↦ M_Δ(e^{iz})` (`eventually_isLevelBlochForm_unitForm`, in
@@ -186,20 +184,18 @@ theorem levelGammaAt_eq_adjoint_comp (n m j : ℕ) (hj : j ≤ n) (V : Config N 
 /-! ### The bare maps -/
 
 /-- **The bare map of the central bonds is analytic at `0`** (`analyticAt_unitCentralMap`): the
-configurations `e^{iz}` of `T^{(j)}` are real analytic in `z` (`analyticAt_expField_apply`), `1` at
+configurations `e^{iz}` of `T^{(j)}` are real analytic in `z` (`analyticFamilyAt_expField`), `1` at
 `z = 0`. -/
 theorem analyticAt_bareMapFamily_levelCentralMapAt (n m j : ℕ) (hj : j ≤ n) :
     AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelCentralMapAt n m j hj)) 0 :=
   analyticAt_unitCentralMap (V := fun z ↦ ((expField G.lieInput_of_compactSpace 1 z).toConfig).cast
       (P.levelSize_eq_L_mul_cellNum n m j hj)) P.isLogRadius.pos P.isLogRadius.lt_one.le
-    (P.chainScales n m).odd_L (fun σ w ↦ by
-      simp only [Config.cast_apply]
-      exact analyticAt_expField_apply _ 1 σ _ 0)
+    (P.chainScales n m).odd_L ((analyticFamilyAt_expField _ 1 0).cast _)
     (by rw [expField_zero, GField.toConfig_one, Config.cast_one]) _
 
 /-- **The bare form `Γ` is analytic at `0` on the tori which admit the step**
 (`eventually_analyticAt_starGamma_levelUnitData`): the configurations `e^{iz}` of the fine lattice
-have their values in `G`, are real analytic in `z` (`analyticAt_expField_apply`), and are `1` at
+have their values in `G`, are real analytic in `z` (`analyticFamilyAt_expField`), and are `1` at
 `z = 0`. -/
 theorem eventually_analyticAt_bareMapFamily_levelGammaAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n j (hj : j ≤ n), ∀ᶠ m in atTop,
@@ -213,9 +209,7 @@ theorem eventually_analyticAt_bareMapFamily_levelGammaAt [ConnectedSpace G.carri
       simp only [Config.cast_apply]
       exact (expField G.lieInput_of_compactSpace 1 z _ _).2)
     (by rw [expField_zero, GField.toConfig_one, Config.cast_one])
-    (fun σ w ↦ by
-      simp only [Config.cast_apply]
-      exact analyticAt_expField_apply _ 1 σ _ 0)
+    ((analyticFamilyAt_expField _ 1 0).cast _)
 
 /-! ### The symbols of the vertices of the bare map of the central bonds -/
 
@@ -335,18 +329,6 @@ theorem levelStarProjAt_translate (n m j : ℕ) (hj : j ≤ n) :
   have _ := @UnitFormData.proj_formPullback
   have _ := @LatticeSymm.formPullback_translation
   sorry
-
-/-- **The bare map `C` of the star bonds is covariant near `0`** (Core `thm:unit-lattice`(iv);
-Supplement `S-sec:symbols`, "Symbols"): for every setting, step `n + 1`, level `j ≤ n` and torus
-`𝕋_m` of the chain, the family `z ↦ C(e^{iz})` is covariant near `0` under the translations of
-`T^{(n+1)}` on the fields of `T^{(0)}`, the star bonds and the bonds of `T^{(j)}`: `C` is
-covariant at the gauge fields (`levelStarProjAt_translate`), and the configurations `e^{iz}` are
-gauge fields (`IsGaugeTranslationCovariant.isCovariantNear_bareMapFamily`). -/
-theorem isCovariantNear_bareLevelStarProjAt (n m : ℕ) (j : Fin (n + 1)) :
-    (P.towerFieldRep n m 0).IsCovariantNear
-      (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j)) (P.levelFineBondRep n m j)
-      (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j j.is_le)) 0 :=
-  (P.levelStarProjAt_translate n m j j.is_le).isCovariantNear_bareMapFamily _ _
 
 /-- **The bare map `C` of the star bonds is of class `C²` at `0`** (Core `thm:unit-lattice`(iii),
 `lem:unit-average-bond`(i): the data of the step are analytic in the configuration near `1`): in

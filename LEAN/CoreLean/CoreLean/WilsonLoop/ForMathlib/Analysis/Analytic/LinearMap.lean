@@ -32,8 +32,9 @@ renormalisation group, and their determinants, are formed from the configuration
   composites, inverses and adjoints of analytic families are analytic.
 * `AnalyticAt.eventually_isUnit_linearMap`: an analytic family invertible at `t₀` is invertible
   near `t₀`.
-* `analyticAt_toContinuousLinearMap_iff_inner`: over `ℝ`, analyticity is analyticity of the
-  matrix elements.
+* `analyticAt_iff_forall_inner`, `analyticAt_toContinuousLinearMap_iff_inner`: in a
+  finite-dimensional inner product space, analyticity is analyticity of the coordinates, and for
+  families of linear maps of the matrix elements.
 * `analyticAt_iff_inner_of_isSymmetric`: a family of symmetric operators is analytic exactly when
   its quadratic forms are.
 * `LinearMap.starProjection_range_of_injective`: the orthogonal projection onto the range of an
@@ -119,6 +120,34 @@ theorem AnalyticAt.eventually_isUnit_linearMap [FiniteDimensional 𝕜 V] {f : E
     (Units.isOpen.mem_nhds (hu.map e))] with t ht
   exact (isUnit_map_iff e _).1 ht
 
+section Inner
+
+variable {𝕜 E V W : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [NormedAddCommGroup V] [NormedSpace 𝕜 V] [NormedAddCommGroup W] [InnerProductSpace 𝕜 W]
+  [FiniteDimensional 𝕜 W] {t₀ : E}
+
+/-- **A family of vectors of a finite-dimensional inner product space is analytic exactly when its
+coordinates are**: `g t = Σ_i ⟪b_i, g t⟫ b_i` in an orthonormal basis `b`.  Compare
+`AnalyticAt.of_inner_of_eventually_mem`, for families with values near `t₀` in a
+finite-dimensional subspace of any inner product space, and `analyticAt_inner_apply_of_basis`,
+for the matrix elements of a family of operators in a basis. -/
+theorem analyticAt_iff_forall_inner {g : E → W} :
+    AnalyticAt 𝕜 g t₀ ↔ ∀ w, AnalyticAt 𝕜 (fun t ↦ ⟪w, g t⟫_𝕜) t₀ := by
+  refine ⟨fun h w ↦ ((innerSL 𝕜 w).analyticAt _).comp h, fun h ↦ ?_⟩
+  set b := stdOrthonormalBasis 𝕜 W
+  rw [show g = fun t ↦ ∑ i, ⟪b i, g t⟫_𝕜 • b i from funext fun t ↦ (b.sum_repr' (g t)).symm]
+  exact Finset.analyticAt_fun_sum _ fun i _ ↦ (h (b i)).smul analyticAt_const
+
+/-- **A family of linear maps into a finite-dimensional inner product space is analytic exactly
+when its matrix elements are** (`analyticAt_toContinuousLinearMap_iff`,
+`analyticAt_iff_forall_inner`). -/
+theorem analyticAt_toContinuousLinearMap_iff_inner [FiniteDimensional 𝕜 V] {f : E → V →ₗ[𝕜] W} :
+    AnalyticAt 𝕜 (fun t ↦ LinearMap.toContinuousLinearMap (f t)) t₀ ↔
+      ∀ v w, AnalyticAt 𝕜 (fun t ↦ ⟪w, f t v⟫_𝕜) t₀ :=
+  analyticAt_toContinuousLinearMap_iff.trans (forall_congr' fun _ ↦ analyticAt_iff_forall_inner)
+
+end Inner
+
 section Real
 
 variable {E V W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -137,18 +166,6 @@ theorem AnalyticAt.linearMap_adjoint {f : E → V →ₗ[ℝ] W}
   simp only [e]
   exact Finset.analyticAt_fun_sum _ fun i _ ↦
     (((innerSL ℝ w).analyticAt _).comp (hf (b i))).smul analyticAt_const
-
-/-- **A family of linear maps of real inner product spaces is analytic exactly when its matrix
-elements are**: `f(t) v = Σ_i ⟪b_i, f(t) v⟫ b_i` in an orthonormal basis `b`. -/
-theorem analyticAt_toContinuousLinearMap_iff_inner {f : E → V →ₗ[ℝ] W} :
-    AnalyticAt ℝ (fun t ↦ LinearMap.toContinuousLinearMap (f t)) t₀ ↔
-      ∀ v w, AnalyticAt ℝ (fun t ↦ ⟪w, f t v⟫_ℝ) t₀ := by
-  refine analyticAt_toContinuousLinearMap_iff.trans ⟨fun h v w ↦
-    ((innerSL ℝ w).analyticAt _).comp (h v), fun h v ↦ ?_⟩
-  set b := stdOrthonormalBasis ℝ W
-  rw [show (fun t ↦ f t v) = fun t ↦ ∑ i, ⟪b i, f t v⟫_ℝ • b i from
-    funext fun t ↦ (b.sum_repr' (f t v)).symm]
-  exact Finset.analyticAt_fun_sum _ fun i _ ↦ (h v (b i)).smul analyticAt_const
 
 /-- **A family of symmetric operators is analytic exactly when its quadratic forms are**: by the
 polarisation identity `4 ⟪v, A w⟫ = ⟪v + w, A (v + w)⟫ - ⟪v - w, A (v - w)⟫` the matrix elements

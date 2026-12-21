@@ -318,7 +318,8 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 with the subspace are**: if `g t ∈ p` for `t` near `t₀` and every `t ↦ ⟪w, g t⟫`, `w ∈ p`, is
 analytic at `t₀`, then so is `g`.  Near `t₀`, `g t = Σ_i ⟪b_i, g t⟫ b_i` in an orthonormal basis
 `b` of `p`.  For `p` a block of an operator family which preserves it, this reduces the
-analyticity of `t ↦ A t v` to that of the matrix elements of `A t` on the block. -/
+analyticity of `t ↦ A t v` to that of the matrix elements of `A t` on the block.  For `p` the whole
+of a finite-dimensional space it is `analyticAt_iff_forall_inner`. -/
 theorem AnalyticAt.of_inner_of_eventually_mem {p : Submodule ℝ V} [FiniteDimensional ℝ p]
     {g : E → V} (hgp : ∀ᶠ t in 𝓝 t₀, g t ∈ p)
     (hg : ∀ w ∈ p, AnalyticAt ℝ (fun t ↦ inner ℝ w (g t)) t₀) : AnalyticAt ℝ g t₀ := by

@@ -293,6 +293,11 @@ def unitFormCurrent : LinearMap.BilinForm ℂ (Form1 N (L * m)) :=
     ((pairForm1 (aC d.S)).flip d.J ∘ₗ H1 d.S hG d.pair ∘ₗ d.embed ∘ₗ
       (unitH d.r L d.config d.sets.coarse).toLinearMap)
 
+/-- The gauge-fixing form `𝐆^{(2)}` of the third term of `eq:unit-form` (`eq:unit-gauge-fixing`),
+formed with the transports of the blocks at `V^{(n)}` and the sites of `𝐆^{(2)}` of the data. -/
+abbrev unitFormGauge : LinearMap.BilinForm ℂ (Form1 N (L * m)) :=
+  unitGaugeForm L d.config d.gaugeSites
+
 /-- The bilinear form `β` whose diagonal is the right side of `eq:unit-form`; `unitForm` is its
 symmetrisation. -/
 def unitFormSum : LinearMap.BilinForm ℂ (Form1 N (L * m)) :=

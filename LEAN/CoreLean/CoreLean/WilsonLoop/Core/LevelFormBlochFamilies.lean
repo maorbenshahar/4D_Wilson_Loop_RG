@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
+import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
@@ -24,7 +25,7 @@ each of the three terms of `eq:unit-form`, hence for their sum `β` and for the 
 `Δ = ½(β + βᵀ)` of the unit lattice.
 
 For each term it splits along the seams of a Bloch vertex family
-(`ZeroCouplingSetting.IsLevelBlochForm.of_translate`, the assembly
+(`ZeroCouplingSetting.IsLevelBlochForm.of_isLiftTranslationCovariantForm`, the assembly
 `ZeroCouplingSetting.isBlochVertexFamilyAlong_bareMapFamily` shared with the map `C` of the star
 bonds):
 * the covariance: the term is carried by the lifts of the translations of `T^{(n+1)}` on the data
@@ -48,15 +49,16 @@ bonds):
 * `ZeroCouplingSetting.isBlochVertexFamilyAlong_bareMapFamily`: the bare family of a map of the
   fine configurations covariant at the gauge fields, of class `C²` at `0`, with a fibre symbol at
   `0` and symbols of its vertices, is a Bloch vertex family.
-* `isLiftTranslationCovariantForm_unitForm`, `isLiftTranslationCovariantForm_unitGaugeForm`: `Δ`
+* `isLiftTranslationCovariantForm_unitForm`, `isLiftTranslationCovariantForm_unitFormGauge`: `Δ`
   and `𝐆^{(2)}` are carried by the lifts of the translations.
-* `ZeroCouplingSetting.IsLevelBlochForm.add`, `sub`, `const_smul`, `flip`, `congr`, `of_translate`.
+* `ZeroCouplingSetting.IsLevelBlochForm.add`, `sub`, `const_smul`, `flip`, `congr`,
+  `of_isLiftTranslationCovariantForm`.
 * `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormCurrent`: the fibre symbol of the second
   term at `0` is `0` (`levelReFormOperatorAt_unitFormCurrent_one`).
-* `ZeroCouplingSetting.isLevelFormContDiff_unitGaugeForm`: the bare operators of the gauge-fixing
+* `ZeroCouplingSetting.isLevelFormContDiff_unitFormGauge`: the bare operators of the gauge-fixing
   term are analytic at `0`.
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
-  `_unitGaugeForm`, `_unitFormSum`, `_unitForm`: the three terms, `β` and `Δ`.
+  `_unitFormGauge`, `_unitFormSum`, `_unitForm`: the three terms, `β` and `Δ`.
 
 ## The gaps (sorried)
 
@@ -90,14 +92,13 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 variable (G) in
 /-- **A family of forms of the data carried by the lifts of the translations** (Core
 `def:unit-form`, `lem:permuted-grid-maps`; Supplement `S-sec:symbols`, "Cosets": "every operator
-above is a translation-covariant function of the background"): on every torus, at every gauge
-field `U` with values in `G`, for the lift `ĥ` of the translation by `b` of `T^{(n+1)}`,
-`β_{ĥU}(k^*_V X, k^*_V X') = β_U(X, X')`, `β_U` the form of the data of the step at `U`
-(`torusUnitData`) and `k = θ_b.scale L`.  The form `Δ` of the unit lattice is so carried
+above is a translation-covariant function of the background"): on every torus, for every log
+radius `r`, at every gauge field `U` with values in `G`, for the lift `ĥ` of the translation by `b`
+of `T^{(n+1)}`, `β_{ĥU}(k^*_V X, k^*_V X') = β_U(X, X')`, `β_U` the form of the data of the step
+at `U` (`torusUnitData`) and `k = θ_b.scale L`.  The form `Δ` of the unit lattice is so carried
 (`isLiftTranslationCovariantForm_unitForm`), and so is each term of `eq:unit-form`. -/
 def IsLiftTranslationCovariantForm
-    (β : ∀ {L m : ℕ} [NeZero (L * m)], UnitFormData N L m →
-      LinearMap.BilinForm ℂ (Form1 N (L * m))) : Prop :=
+    (β : UnitFormData.FormFamily N) : Prop :=
   ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃r : ℝ⦄, G.IsLogRadius r →
     ∀ ⦃n : ℕ⦄ ⦃hn : n + 1 ≤ S.k⦄ ⦃U : Config N S.size⦄, LatticeKappa.IsGField G U →
       ∀ (b : Site (S.cellNum (n + 1))) (X X' : Form1 N (S.L * S.cellNum (n + 1))),
@@ -121,10 +122,10 @@ omit [NeZero N] in
 `eq:unit-gauge-fixing`): the average of the data at `ĥU` is the translate of the average
 (`config_torusUnitData_act`), and `𝐆^{(2)}` is invariant under the translations at every
 configuration (`unitGaugeForm_pullback_translation`). -/
-theorem isLiftTranslationCovariantForm_unitGaugeForm :
-    IsLiftTranslationCovariantForm G fun d ↦ unitGaugeForm _ d.config d.gaugeSites := by
+theorem isLiftTranslationCovariantForm_unitFormGauge :
+    IsLiftTranslationCovariantForm G unitFormGauge := by
   intro S e he R _ r hr n hn U hU b X X'
-  beta_reduce
+  dsimp only [unitFormGauge]
   rw [gaugeSites_torusUnitData, gaugeSites_torusUnitData,
     config_torusUnitData_act _ hr hU (LatticeSymm.translation b)]
   exact unitGaugeForm_pullback_translation _ b (fun _ ↦ by simp only [Finset.mem_univ]) X X'
@@ -259,8 +260,7 @@ the real parts and their operators are conjugate; on the bonds of `T^{(j)}` the 
 `levelBondRep`, read along `N_j = L N_{j+1}` as `levelFineBondRep`
 (`isIntertwiningMap_castForm1L2_levelBondRep`). -/
 theorem levelReFormOperatorAt_translate
-    {β : ∀ {L m : ℕ} [NeZero (L * m)], UnitFormData N L m →
-      LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    {β : UnitFormData.FormFamily N}
     (hβ : IsLiftTranslationCovariantForm G β) (n m j : ℕ) (hj : j ≤ n) :
     IsGaugeTranslationCovariant G (P.towerTranslationHom n m 0) (P.levelFineBondRep n m j)
       (P.levelFineBondRep n m j) (P.levelReFormOperatorAt β n m j hj) := by
@@ -271,8 +271,7 @@ theorem levelReFormOperatorAt_translate
 
 /-! ### The Bloch vertex families of the forms -/
 
-variable (β : ∀ {L m : ℕ} [NeZero (L * m)], UnitFormData N L m →
-  LinearMap.BilinForm ℂ (Form1 N (L * m)))
+variable (β : UnitFormData.FormFamily N)
 
 /-- **The bare operators of a form are of class `C²` at `0`** (Core `thm:unit-lattice`(iii)): for
 every step `n + 1` and level `j ≤ n`, on the tori of the chain of large side, the family
@@ -334,14 +333,13 @@ def IsLevelBlochForm : Prop :=
       (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelReFormOperatorAt β n m j j.is_le))
       s
 
-variable {P β} {β' : ∀ {L m : ℕ} [NeZero (L * m)], UnitFormData N L m →
-  LinearMap.BilinForm ℂ (Form1 N (L * m))}
+variable {P β} {β' : UnitFormData.FormFamily N}
 
 /-- **The assembly** (`isBlochVertexFamilyAlong_bareMapFamily`): a form carried by the lifts of
 the translations (`levelReFormOperatorAt_translate`), whose bare operators are of class `C²` at
 `0`, with a fibre symbol at `0` and symbols of their vertices, has Bloch vertex families of bare
 operators. -/
-theorem IsLevelBlochForm.of_translate (hT : IsLiftTranslationCovariantForm G β)
+theorem IsLevelBlochForm.of_isLiftTranslationCovariantForm (hT : IsLiftTranslationCovariantForm G β)
     (hC : P.IsLevelFormContDiff β) (h₀ : P.HasLevelFormFibreSymbol β)
     (h : P.HasLevelFormVertexSymbols β) : P.IsLevelBlochForm β := by
   intro n j
@@ -430,19 +428,15 @@ theorem eventually_isLevelFormContDiff_unitFormCurrent [ConnectedSpace G.carrier
 /-- **The bare operators of the gauge-fixing term `𝐆^{(2)}` are analytic, hence of class `C²`, at
 `0`** (Core `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), `lem:group-mean`), for every setting
 and on every torus of the chain: `𝐆^{(2)}` is real analytic in the configuration near `1`
-(`analyticAt_unitGaugeForm_config_levelUnitData`, through the holomorphy of the transports of the
+(`analyticAt_unitGaugeForm_levelUnitData`, through the holomorphy of the transports of the
 blocks near `1`, `analyticAt_unitGaugeForm_comp`), the configurations `e^{iz}` are real analytic in
-`z` (`analyticAt_expField_apply`) and `1` at `z = 0`, and the operator of a form is analytic with
+`z` (`analyticFamilyAt_expField`) and `1` at `z = 0`, and the operator of a form is analytic with
 its values (`analyticAt_bareMapFamily_levelReFormOperatorAt`). -/
-theorem isLevelFormContDiff_unitGaugeForm :
-    P.IsLevelFormContDiff fun d ↦ unitGaugeForm _ d.config d.gaugeSites := fun n j ↦
+theorem isLevelFormContDiff_unitFormGauge (P : ZeroCouplingSetting G L) :
+    P.IsLevelFormContDiff unitFormGauge := fun n j ↦
   .of_forall fun m ↦ (P.analyticAt_bareMapFamily_levelReFormOperatorAt n m j j.is_le
-    fun B B' ↦ P.analyticAt_unitGaugeForm_config_levelUnitData n m j j.is_le
-      (U := fun z ↦ (expField G.lieInput_of_compactSpace 1 z).toConfig.cast
-        (P.chainScales n m).size_eq_nn.symm)
-      (fun σ w ↦ by
-        simp only [Config.cast_apply]
-        exact analyticAt_expField_apply _ 1 σ _ 0)
+    fun B B' ↦ P.analyticAt_unitGaugeForm_levelUnitData n m j j.is_le
+      ((analyticFamilyAt_expField _ 1 0).cast _)
       (by rw [expField_zero, GField.toConfig_one, Config.cast_one]) B B').contDiffAt
 
 /-- **The fibre symbol of the first term at `0`** (Supplement `S-sec:symbols`, "Symbols"): the
@@ -461,7 +455,7 @@ theorem eventually_hasLevelFormFibreSymbol_unitFormBlock [ConnectedSpace G.carri
 (`current_one`), and with it the operator of the term
 (`levelReFormOperatorAt_unitFormCurrent_one`).  This is the fact that makes the sum `β(1)` of the
 terms real on the real forms. -/
-theorem hasLevelFormFibreSymbol_unitFormCurrent :
+theorem hasLevelFormFibreSymbol_unitFormCurrent (P : ZeroCouplingSetting G L) :
     P.HasLevelFormFibreSymbol (unitFormCurrent G.lieInput_of_compactSpace) := fun n j ↦
   ⟨0, (IsTorusSymbolAlong.const _ 0).congr (fun m _ _ ↦ by
     rw [bareMapFamily_zero, levelReFormOperatorAt_unitFormCurrent_one, map_zero,
@@ -474,9 +468,9 @@ bonds of `T^{(j)}`.
 
 **Sorried.**  The planned proof: `𝐆^{(2)}(1)` is a stencil with constant coefficients in the
 charts of the tower (`towerBondChart_isAffineIntOver`), whose fibres are its symbol. -/
-theorem eventually_hasLevelFormFibreSymbol_unitGaugeForm [ConnectedSpace G.carrier] :
+theorem eventually_hasLevelFormFibreSymbol_unitFormGauge [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L,
-      P.HasLevelFormFibreSymbol fun d ↦ unitGaugeForm _ d.config d.gaugeSites := by
+      P.HasLevelFormFibreSymbol unitFormGauge := by
   have _ := @towerBondChart_isAffineIntOver
   sorry
 
@@ -528,9 +522,9 @@ squares of the transports `B̃(y, x)` along the paths of the blocks, a decimated
 in the configuration with analytic coefficients, read in the affine charts of the tower
 (`towerBondChart_isAffineIntOver`), so its vertices have the symbols of the stencil
 (`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`). -/
-theorem eventually_hasLevelFormVertexSymbols_unitGaugeForm [ConnectedSpace G.carrier] :
+theorem eventually_hasLevelFormVertexSymbols_unitFormGauge [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L,
-      P.HasLevelFormVertexSymbols fun d ↦ unitGaugeForm _ d.config d.gaugeSites := by
+      P.HasLevelFormVertexSymbols unitFormGauge := by
   have _ := @towerBondChart_isAffineIntOver
   have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -538,34 +532,34 @@ theorem eventually_hasLevelFormVertexSymbols_unitGaugeForm [ConnectedSpace G.car
 
 /-- **The first term `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of `Δ^{(j)}` gives Bloch vertex families**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`; `IsLevelBlochForm.of_translate`). -/
+`S-eq:vertex-symbols`; `IsLevelBlochForm.of_isLiftTranslationCovariantForm`). -/
 theorem eventually_isLevelBlochForm_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelBlochForm (unitFormBlock G.lieInput_of_compactSpace) := by
   filter_upwards [eventually_isLevelFormContDiff_unitFormBlock,
     eventually_hasLevelFormFibreSymbol_unitFormBlock,
     eventually_hasLevelFormVertexSymbols_unitFormBlock] with P hC h₀ h
-  exact .of_translate isLiftTranslationCovariantForm_unitFormBlock hC h₀ h
+  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormBlock hC h₀ h
 
 /-- **The second term `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` of `Δ^{(j)}` gives Bloch vertex families**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`; `IsLevelBlochForm.of_translate`). -/
+`S-eq:vertex-symbols`; `IsLevelBlochForm.of_isLiftTranslationCovariantForm`). -/
 theorem eventually_isLevelBlochForm_unitFormCurrent [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelBlochForm (unitFormCurrent G.lieInput_of_compactSpace) := by
   filter_upwards [eventually_isLevelFormContDiff_unitFormCurrent,
     eventually_hasLevelFormVertexSymbols_unitFormCurrent] with P hC h
-  exact .of_translate isLiftTranslationCovariantForm_unitFormCurrent hC
+  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormCurrent hC
     P.hasLevelFormFibreSymbol_unitFormCurrent h
 
 /-- **The gauge-fixing term `𝐆^{(2)}` of `Δ^{(j)}` gives Bloch vertex families** (Core
 `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`; `IsLevelBlochForm.of_translate`). -/
-theorem eventually_isLevelBlochForm_unitGaugeForm [ConnectedSpace G.carrier] :
+`S-eq:vertex-symbols`; `IsLevelBlochForm.of_isLiftTranslationCovariantForm`). -/
+theorem eventually_isLevelBlochForm_unitFormGauge [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L,
-      P.IsLevelBlochForm fun d ↦ unitGaugeForm _ d.config d.gaugeSites := by
-  filter_upwards [eventually_hasLevelFormFibreSymbol_unitGaugeForm,
-    eventually_hasLevelFormVertexSymbols_unitGaugeForm] with P h₀ h
-  exact .of_translate isLiftTranslationCovariantForm_unitGaugeForm
-    P.isLevelFormContDiff_unitGaugeForm h₀ h
+      P.IsLevelBlochForm unitFormGauge := by
+  filter_upwards [eventually_hasLevelFormFibreSymbol_unitFormGauge,
+    eventually_hasLevelFormVertexSymbols_unitFormGauge] with P h₀ h
+  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormGauge
+    P.isLevelFormContDiff_unitFormGauge h₀ h
 
 /-- **The sum `β` of the terms of `Δ^{(j)}` gives Bloch vertex families** (Core `eq:unit-form`):
 `β = block - 2 current + 𝐆^{(2)}` (`unitFormSum`), by the rules for differences, real multiples
@@ -573,7 +567,7 @@ and sums. -/
 theorem eventually_isLevelBlochForm_unitFormSum [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelBlochForm (unitFormSum G.lieInput_of_compactSpace) := by
   filter_upwards [eventually_isLevelBlochForm_unitFormBlock,
-    eventually_isLevelBlochForm_unitFormCurrent, eventually_isLevelBlochForm_unitGaugeForm]
+    eventually_isLevelBlochForm_unitFormCurrent, eventually_isLevelBlochForm_unitFormGauge]
     with P hB hC hg
   refine ((hB.sub (hC.const_smul 2)).add hg).congr fun d ↦ ?_
   rw [unitFormSum, Complex.ofReal_ofNat]

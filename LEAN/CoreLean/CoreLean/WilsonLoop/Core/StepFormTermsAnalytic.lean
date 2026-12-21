@@ -44,8 +44,9 @@ natures:
   `analyticAt_currentForm_levelUnitData`, hence
   `eventually_isCosetAnalyticForm_stepCurrentForm`;
 * the third term `𝐆^{(2)}` is an explicit analytic function of the average of the configuration
-  (`analyticAt_unitGaugeForm_unitProj_unitConfig`): `analyticAt_unitGaugeForm_levelUnitData`, hence
-  `eventually_isCosetAnalyticForm_unitGaugeForm`.
+  (`analyticAt_unitGaugeForm_unitProj_unitConfig`): `analyticAt_unitGaugeForm_proj_levelUnitData`
+  at the forms `C B`, `C B'` of the blocks, hence `eventually_isCosetAnalyticForm_unitGaugeForm`;
+  at any forms it is `analyticAt_unitGaugeForm_levelUnitData`.
 
 The second and third terms are analytic for all forms, not only on the blocks, along every
 analytic family of configurations through `1` with values in `G^c`, and so analytic on the cosets
@@ -69,9 +70,11 @@ family (`eventually_analyticAt_chainLandauConfig_comp`, `eventually_isGField_lev
   families of configurations through `1` with values in `G^c`, for all forms, is analytic on the
   cosets.
 * `analyticAt_stepH1_levelUnitData`, `analyticAt_currentForm_levelUnitData`,
-  `analyticAt_unitGaugeForm_levelUnitData`: the operator `H₁` of the pair, the current term and
+  `analyticAt_unitGaugeForm_proj_levelUnitData`: the operator `H₁` of the pair, the current term and
   the gauge-fixing term of the data of a level are real analytic along the analytic families of
   configurations through `1` (with values in `G^c` for the first two), for all forms.
+* `analyticAt_unitGaugeForm_levelUnitData`: so is the gauge-fixing form at any two forms of the
+  unit lattice.
 * `eventually_isCosetAnalyticForm_stepBlockFormReg`: the first term built with `φ̃` has the
   property.
 * `eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm`: on the cosets the first terms
@@ -351,7 +354,7 @@ the level at `U(p)` on the chart `C` of any two forms `B`, `B'` of the unit latt
 at `p₀`.  The data read `U(p)` through the average `V^{(j)}`
 (`levelUnitData_config_eq_unitConfig`), and `analyticAt_unitGaugeForm_unitProj_unitConfig`
 applies. -/
-theorem analyticAt_unitGaugeForm_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+theorem analyticAt_unitGaugeForm_proj_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
     (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N (P.chainScales n m).size} {p₀ : E}
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -376,7 +379,7 @@ whose values on the positive bonds are real analytic at `p₀`, with `U(p₀) = 
 `B'` of the unit lattice is real analytic at `p₀`: the data read `U(p)` through the average
 `V^{(j)}` (`levelUnitData_config_eq_unitConfig`), and `analyticAt_unitGaugeForm_unitConfig`
 applies. -/
-theorem analyticAt_unitGaugeForm_config_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+theorem analyticAt_unitGaugeForm_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
     (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N (P.chainScales n m).size} {p₀ : E}
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -457,14 +460,14 @@ theorem eventually_isCosetAnalyticForm_stepCurrentForm [ConnectedSpace G.carrier
 variable (G L) in
 /-- **The gauge-fixing term of the form of the step is analytic on the cosets** (Core
 `def:unit-form`(ii)), in the regime: `𝐆^{(2)}` (`unitGaugeForm`).  It is the case of
-`analyticAt_unitGaugeForm_levelUnitData` at the Landau configurations `U(ℓ x)`, which holds for
+`analyticAt_unitGaugeForm_proj_levelUnitData` at the Landau configurations `U(ℓ x)`, which holds for
 all forms, not only on the blocks. -/
 theorem eventually_isCosetAnalyticForm_unitGaugeForm [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsCosetAnalyticForm.{u, v} fun {L _} _ d _ ↦
       unitGaugeForm L d.config d.gaugeSites := by
   filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt] with P hP
   exact hP _ fun n m _ j hj _ _ _ _ hU h1 _ _ _ _ ↦
-    P.analyticAt_unitGaugeForm_levelUnitData n m j hj hU h1
+    P.analyticAt_unitGaugeForm_proj_levelUnitData n m j hj hU h1
 
 variable (G L) in
 /-- **The first term of the form of the step, with the regular gauge parameter, is analytic on the

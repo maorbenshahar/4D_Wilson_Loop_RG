@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BareMapFamilyLinear
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 /-!
@@ -22,6 +23,7 @@ second term (`levelReFormOperatorAt_unitFormCurrent_one`).
 
 ## Main definitions
 
+* `UnitFormData.FormFamily`: the families of forms of the data of the unit lattices.
 * `ZeroCouplingSetting.levelUnitDataAt`: the data of the step at a fine configuration.
 * `ZeroCouplingSetting.levelReFormOperatorAt`: the operator `M_β` of the real part of a family `β`
   of forms of the data, at the fine configurations.
@@ -33,6 +35,8 @@ second term (`levelReFormOperatorAt_unitFormCurrent_one`).
   real linear and carries the transposes to the transposes.
 * `ZeroCouplingSetting.levelReFormOperatorAt_unitForm`,
   `ZeroCouplingSetting.levelReFormOperatorAt_unitFormSum`: the two instances above.
+* `analyticAt_reFormL2Operator`: the operators of the real parts of an analytic family of forms
+  are analytic.
 * `ZeroCouplingSetting.analyticAt_bareMapFamily_levelReFormOperatorAt`: the bare operators of a
   form analytic along the configurations `e^{iz}` are analytic at `0`.
 * `UnitFormData.unitFormCurrent_eq_zero_of_J_eq_zero`,
@@ -52,9 +56,17 @@ open GaugeGroup
 
 variable {N : ℕ}
 
-/-! ### The second term at the current `0` -/
-
 namespace UnitFormData
+
+variable (N) in
+/-- **A family of forms of the data of the unit lattices**: for every data `d` of a unit lattice of
+side `L m`, a complex bilinear form on the `1`-forms of the lattice; the form `Δ` of the unit
+lattice (`unitForm`), the sum `β` of its terms (`unitFormSum`), and each of the three terms
+(`unitFormBlock`, `unitFormCurrent`, `unitFormGauge`). -/
+abbrev FormFamily : Type :=
+  ∀ {L m : ℕ} [NeZero (L * m)], UnitFormData N L m → LinearMap.BilinForm ℂ (Form1 N (L * m))
+
+/-! ### The second term at the current `0` -/
 
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)]
   {d : UnitFormData N L m}
@@ -66,6 +78,27 @@ theorem unitFormCurrent_eq_zero_of_J_eq_zero (h : d.J = 0) : unitFormCurrent hG 
   simp [unitFormCurrent_apply, h]
 
 end UnitFormData
+
+/-! ### The operators of analytic families of forms -/
+
+section Analytic
+
+open scoped RealInnerProductSpace
+
+variable {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZero n]
+
+/-- **The operators of the real parts of an analytic family of forms are analytic**: the matrix
+elements of `M_{β_t}` are the real parts `Re β_t(f, f')` of the values of the forms
+(`inner_reFormL2Operator_apply`, `analyticAt_toContinuousLinearMap_iff_inner`). -/
+theorem analyticAt_reFormL2Operator {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {β : E → LinearMap.BilinForm ℂ (Form1 N n)} {t₀ : E}
+    (hβ : ∀ X X', AnalyticAt ℝ (fun t ↦ β t X X') t₀) :
+    AnalyticAt ℝ (fun t ↦ LinearMap.toContinuousLinearMap (reFormL2Operator hG (β t))) t₀ := by
+  refine analyticAt_toContinuousLinearMap_iff_inner.2 fun f f' ↦ ?_
+  simp only [real_inner_comm _ f', inner_reFormL2Operator_apply]
+  exact (Complex.reCLM.analyticAt _).comp (hβ _ _)
+
+end Analytic
 
 namespace ZeroCouplingSetting
 
@@ -109,9 +142,8 @@ step `j + 1` at `V` (`levelUnitDataAt`) on the `𝔤`-valued `ℓ²` `1`-forms o
 (`reFormL2Operator`).  For `β` the form `Δ` of the unit lattice it is the operator `M_Δ` of
 `Re Δ^{(j)}` (`levelFormOperatorAt`); for the sum of the terms of `eq:unit-form` and for each
 term it is the operator of that term. -/
-irreducible_def levelReFormOperatorAt
-    (β : ∀ {L m : ℕ} [NeZero (L * m)], UnitFormData N L m → LinearMap.BilinForm ℂ (Form1 N (L * m)))
-    (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+irreducible_def levelReFormOperatorAt (β : UnitFormData.FormFamily N) (n m j : ℕ) (hj : j ≤ n)
+    (V : Config N (P.levelSize n m 0)) :
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace
       (Fin 4 × Site (P.levelFineSize n m j))) :=
   reFormL2Operator G.lieInput_of_compactSpace (β (P.levelUnitDataAt n m j hj V))
@@ -124,8 +156,7 @@ abbrev levelFormOperatorAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSi
       (Fin 4 × Site (P.levelFineSize n m j))) :=
   P.levelReFormOperatorAt (unitForm G.lieInput_of_compactSpace) n m j hj V
 
-variable {β β' : ∀ {L m : ℕ} [NeZero (L * m)], UnitFormData N L m →
-  LinearMap.BilinForm ℂ (Form1 N (L * m))}
+variable {β β' : UnitFormData.FormFamily N}
 
 /-- The operator depends on the forms only. -/
 theorem levelReFormOperatorAt_congr
@@ -171,7 +202,7 @@ theorem levelReFormOperatorAt_unitFormSum :
     P.levelReFormOperatorAt (unitFormSum G.lieInput_of_compactSpace) n m j hj =
       P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj -
         (2 : ℝ) • P.levelReFormOperatorAt (unitFormCurrent G.lieInput_of_compactSpace) n m j hj +
-        P.levelReFormOperatorAt (fun d ↦ unitGaugeForm _ d.config d.gaugeSites) n m j hj := by
+        P.levelReFormOperatorAt unitFormGauge n m j hj := by
   funext V
   simp only [levelReFormOperatorAt_def, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
     UnitFormData.reFormL2Operator_unitFormSum]
