@@ -85,11 +85,9 @@ theorem cubeSupport_four_subset_unionSites_of_mem_deviationBonds
       ∃ x ∈ cubeSupport C (n + 1) hk c₀ 2, Blocks.dinf x ((C.cells n hk.le).centre b.2) ≤
         C.L ^ n := by
     intro c₀ hb₀
-    have hc := Scales.mem_bondsMeeting.1 (Scales.stepStarBonds_subset n hk _ hb₀)
-    have hu := dinf_centre_add_unit_le (C.cells n hk.le) b.2 b.1
-    rcases hc with h | h
-    · exact ⟨_, h, by simp [Blocks.dinf_self]⟩
-    · exact ⟨_, h, by rw [Blocks.dinf_comm]; exact hu⟩
+    obtain ⟨x, hx, hxb⟩ := mem_siteNbhd.1 (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting
+      (Scales.stepStarBonds_subset n hk _ hb₀) (Sym2.mem_mk_left _ _))
+    exact ⟨x, hx, by rwa [Blocks.dinf_comm]⟩
   obtain ⟨x, hx, hxb⟩ := hend hb
   obtain ⟨x', hx', hx'b⟩ := hend hb'
   have hrefine : refine (C.m (n + 1) hk) (C.s (n + 1) hk) {c'} ⊆

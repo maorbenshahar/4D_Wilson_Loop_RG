@@ -39,6 +39,8 @@ its term (`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_s
 * `mem_deviationBonds_of_mem_stepStarBonds`, `exists_mem_refine_mem_deviationBonds`: a bond of
   `𝖻^*(Ω_{n+1})` with an end in a cube `□''` of `𝗌_{n+1}` is a bond of `(□''^{∼2})^*`; an inner
   bond is one of a cube of `𝗌_{n+1}` in `Λ`.
+* `dinf_centre_le_of_mem_deviationBonds`: the ends of the bonds of `(□^{∼2})^*` lie within
+  `(s - 1)/2 + 2 m + a_n` of the centre of `□`.
 * `CubeSystem.notMem_bondsWithin_of_mem_deviationBonds`: the test of a cube whose cube of
   `𝗋_{n+1}` touches no cube of `Λ` reads no inner bond.
 
@@ -346,6 +348,24 @@ theorem exists_mem_refine_mem_deviationBonds {Ω Λ : Finset (C.r (n + 1) hk).Id
     (Scales.mem_bondsMeeting.2 (Or.inl (mem_sites.2 rfl)))⟩
   rw [mem_refine, parent_cubeOf (C.s_side_dvd_r hk), ← mem_unionSites]
   exact (Scales.mem_bondsWithin.1 hbΛ).1
+
+/-- **The ends of the bonds of `(□^{∼2})^*` lie near the centre of `□`**: for a cube `□` of
+`𝗌_{n+1}`, the ends of a bond of `(□^{∼2})^*` lie within `(s - 1)/2 + 2 m + a_n` of the centre of
+`□`, for the sides `s`, `m` of `𝗌_{n+1}`, `𝗆_{n+1}`: one end lies in `□^{∼2}`
+(`CubeSystem.mem_cubeSupport_iff`), and the other within `a_n` of it
+(`Scales.centre_mem_siteNbhd_of_mem_bondsMeeting`). -/
+theorem dinf_centre_le_of_mem_deviationBonds {c : (C.s (n + 1) hk).Idx}
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ deviationBonds n hk c) {y : Site (C.cellNum n)}
+    (hy : y ∈ bondEnds b) :
+    Blocks.dinf ((C.s (n + 1) hk).centre c) ((C.cells n hk.le).centre y) ≤
+      ((C.s (n + 1) hk).side - 1) / 2 + 2 * (C.m (n + 1) hk).side + C.L ^ n := by
+  obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1
+    (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting (C.stepStarBonds_subset _ _ _ hb) hy)
+  have := CubeSystem.mem_cubeSupport_iff.1 hw
+  have := Blocks.dinf_triangle ((C.s (n + 1) hk).centre c) w ((C.cells n hk.le).centre y)
+  have := Blocks.dinf_comm w ((C.s (n + 1) hk).centre c)
+  have := Blocks.dinf_comm w ((C.cells n hk.le).centre y)
+  omega
 
 end Tests
 

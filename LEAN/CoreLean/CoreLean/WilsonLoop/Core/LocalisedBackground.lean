@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeStep
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.MinimiserSetting
+import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
@@ -52,7 +53,7 @@ and derives from the first the identity `e^{i 𝐇^{(n)}(b)} V^{(n)}_𝖸(b) = V
 * `HistoryTests.BoundaryChangeStep.localisedField_apply_eq_evaluationField`: `V^{(n)}_𝖸 = V^{(n)}`
   on the layer `Γ_n` of the localised sequence off `Ω_{n+1}`.
 * `HistoryTests.BoundaryChangeStep.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds`:
-  the ends of the bonds of the tests of the deviation off `Ω_{n+1}` lie deep in `𝖸` (`sorry`).
+  the ends of the bonds of the tests of the deviation off `Ω_{n+1}` lie deep in `𝖸`.
 * `HistoryTests.MinimiserSetting.backgroundTransportsTrivial`,
   `HistoryTests.MinimiserSetting.localisedFieldEqOfNotMem`: the first and the third fact, in the
   setting of `thm:minimiser` for the tests;
@@ -191,6 +192,50 @@ theorem norm_val_boundaryField_le {b : Fin 4 × Site (C.cellNum n)}
         Mat) - 1‖ := by
   rw [S.boundaryField_eq_logChart hτ hτ' hb hW]
   exact norm_val_logChart_le S.P.hG S.P.hr hW
+
+omit [CompactSpace G.carrier] in
+/-- **The ends of the bonds of the tests of the deviation with no end in `Ω_{n+1}` lie deep in `𝖸`**
+(Core, the proof of `prop:boundary-change`(iii)): such a bond has its ends within
+`(s - 1)/2 + 2 m + a_n ≤ 4 M R_{n+1} a_{n+1}` of the centre of a cube `□''` of `𝗌_{n+1}` in
+`S_{n+1} ⊆ Ω_{n+1}` (`dinf_centre_le_of_mem_deviationBonds`), and outside `Ω_{n+1}`.  As
+`Ω_{n+1}` lies eight cubes of `𝗋_{n+1}` from `Z_n` and `Λ_{n+1} ⊂ Ω^{∼-2}_{n+1}` two cubes of
+`𝗋_{n+1}` from `Ω_{n+1}ᶜ`, they lie in `𝖸 = Λ_n \ Λ_{n+1}` at the distance `2 M R_{n+1} a_{n+1}`
+from its complement, which exceeds the depth `t_n ≤ 2 L² M_c a_n` of the domain `Ω_n(𝖸)` of the
+minimal sequence of `𝖸` (`M₁ ≤ M_c`, `L² M_c ≤ M`;
+`Label.mem_boundaryRegion_inter_minimalDomain_of_dinf_le`).  The hypotheses of the
+proposition are not needed. -/
+theorem mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds
+    {c : (C.s (n + 1) hk).Idx} (hc : c ∈ S.testCubes) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ deviationBonds n hk c) (hbΩ : b ∉ C.stepBonds hk σ.region) {x : Site C.size}
+    (hx : x ∈ ({(C.cells n hk.le).centre b.2, (C.cells n hk.le).centre (b.2 + unit _ b.1)} :
+      Finset (Site C.size))) :
+    x ∈ (ℓ.step σ S.hLR).boundaryRegion n ∩
+      minimalDomain C.toScales S.P.eMc S.P.M₁ ((ℓ.step σ S.hLR).boundaryRegion n) n := by
+  -- the centre of `□''` lies in `S_{n+1} ⊆ Ω_{n+1}`, the end `x` outside `Ω_{n+1}`
+  have hy : (C.s (n + 1) hk).centre c ∈ (ℓ.step σ S.hLR).Ω (n + 1) := by
+    rw [Label.step_Ω_succ]
+    exact σ.newS_subset_region (mem_inner.1 hc (centre_mem_sites c))
+  have hxΩ : x ∉ (ℓ.step σ S.hLR).Ω (n + 1) := by
+    rw [CubeSystem.mem_stepBonds, not_or] at hbΩ
+    rw [Label.step_Ω_succ]
+    rcases mem_insert.1 hx with rfl | hx
+    · exact hbΩ.1
+    · exact mem_singleton.1 hx ▸ hbΩ.2
+  -- `x` is the centre of an end of `b`, within `(s - 1)/2 + 2 m + a_n ≤ 4 M R_{n+1} a_{n+1}` of
+  -- the centre of `□''`
+  obtain ⟨y, hyb, rfl⟩ : ∃ y ∈ bondEnds b, (C.cells n hk.le).centre y = x := by
+    rcases mem_insert.1 hx with rfl | hx
+    exacts [⟨_, Sym2.mem_mk_left _ _, rfl⟩, ⟨_, Sym2.mem_mk_right _ _, (mem_singleton.1 hx).symm⟩]
+  have hd := dinf_centre_le_of_mem_deviationBonds hb hyb
+  have hs : (C.s (n + 1) hk).side ≤ (C.r (n + 1) hk).side :=
+    Nat.le_of_dvd (C.r (n + 1) hk).side_pos (C.s_side_dvd_r hk)
+  have hm : (C.m (n + 1) hk).side ≤ (C.s (n + 1) hk).side :=
+    Nat.le_of_dvd (C.s (n + 1) hk).side_pos (C.m_side_dvd_s hk)
+  have hLn := C.pow_le_m_side (Nat.le_add_right n 1) hk
+  have hs2 : ((C.s (n + 1) hk).side - 1) / 2 ≤ (C.s (n + 1) hk).side :=
+    (Nat.div_le_self _ _).trans (Nat.sub_le _ _)
+  exact Label.mem_boundaryRegion_inter_minimalDomain_of_dinf_le S.P.M₁_le S.P.eMc_add_two_le
+    n.le_succ (by omega) (Nat.zero_le (C.L ^ n)) hy hd hxΩ (Blocks.dinf_self _).le
 
 end BoundaryChangeStep
 
@@ -351,23 +396,6 @@ theorem localisedField_apply_eq_evaluationField (hS : H.MinimiserSetting K hr hG
     ← S.fieldAverage_background_eq_evaluationField S.P.toBoundaryNumbers.hr S.P_r_eq_cubeTest_r]
   rfl
 
-/-- **The ends of the bonds of the tests of the deviation with no end in `Ω_{n+1}` lie deep in `𝖸`**
-(Core, the proof of `prop:boundary-change`(iii)): such a bond has its ends in `□''^{∼2}`, for a
-cube `□''` of `𝗌_{n+1}` in `S_{n+1} ⊆ Ω_{n+1}`, hence within `2 M₂ R_{n+1} a_{n+1}` of `Ω_{n+1}`,
-which lies eight cubes of `𝗋_{n+1}` from `Z_n`; off `Ω_{n+1}` they are two cubes of `𝗋_{n+1}`
-from `Λ_{n+1} ⊂ Ω^{∼-2}_{n+1}`.  So they lie in `𝖸 = Λ_n \ Λ_{n+1}` at a distance at least
-`M₁ + 27 M_c (L + ⋯ + L^{n-1}) a₀` from its complement, up to the cubes of `π^{M_c}_n`, in the
-domain `Ω_n(𝖸)` of the minimal sequence of `𝖸` (`M₁ ≤ M_c ≤ M₂`, `L² M₂ ≤ M`). -/
-theorem mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds
-    (hS : H.MinimiserSetting K hr hG eMc) (hB : S.LocalisedBackgroundHyp O)
-    {c : (C.s (n + 1) hk).Idx} (hc : c ∈ S.testCubes) {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∈ deviationBonds n hk c) (hbΩ : b ∉ C.stepBonds hk σ.region) {x : Site C.size}
-    (hx : x ∈ ({(C.cells n hk.le).centre b.2, (C.cells n hk.le).centre (b.2 + unit _ b.1)} :
-      Finset (Site C.size))) :
-    x ∈ (ℓ.step σ S.hLR).boundaryRegion n ∩
-      minimalDomain C.toScales S.P.eMc S.P.M₁ ((ℓ.step σ S.hLR).boundaryRegion n) n := by
-  sorry
-
 end HistoryTests.BoundaryChangeStep
 
 /-! ### The facts in the setting of `thm:minimiser` -/
@@ -418,7 +446,7 @@ theorem localisedFieldEqOfNotMem (hS : H.MinimiserSetting K hr hG eMc)
     (hO : K.IsOldTestsConstants hr hG eMc O) : O.LocalisedFieldEqOfNotMem H K.eM₁ K.R₂ := by
   intro n ℓ hk σ S hB c hc b hb hbΩ
   have hx := fun x hx ↦ mem_inter.1
-    (S.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds hS hB hc hb hbΩ (x := x) hx)
+    (S.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds hc hb hbΩ (x := x) hx)
   obtain ⟨h₁, h₁'⟩ := hx _ (mem_insert_self _ _)
   obtain ⟨h₂, -⟩ := hx _ (mem_insert_of_mem (mem_singleton_self _))
   -- the ends are in `Λ_n ⊆ W`, in `Ω_n` and not in `Ω_{n+1}`
