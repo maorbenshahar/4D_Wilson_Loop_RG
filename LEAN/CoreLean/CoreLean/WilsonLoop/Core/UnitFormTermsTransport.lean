@@ -74,6 +74,7 @@ theorem unitFormBlock_torusUnitData_act_of_transport {U : Config N S.size}
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X)
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X') =
       unitFormBlock hG (torusUnitData hG S e he R r n hn U) X X' := by
+  -- the `set`s keep `torusUnitData` folded; without them elaboration unfolds it (whnf timeout)
   set d := torusUnitData hG S e he R r n hn U
   set d' := torusUnitData hG S e he R r n hn
     (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)
@@ -110,6 +111,7 @@ theorem unitFormCurrent_torusUnitData_act_of_transport {U : Config N S.size}
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X)
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X') =
       unitFormCurrent hG (torusUnitData hG S e he R r n hn U) X X' := by
+  -- the `set`s keep `torusUnitData` folded; without them elaboration unfolds it (whnf timeout)
   set d := torusUnitData hG S e he R r n hn U
   set d' := torusUnitData hG S e he R r n hn
     (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)

@@ -211,17 +211,10 @@ theorem unitForm_torusUnitData_act_of_transport {U : Config N S.size}
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X') =
       unitForm hG (torusUnitData hG S e he R r n hn U) X X' := by
   have hcfg := config_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU h
-  -- the first two terms are carried by the transport
-  have hblock := unitFormBlock_torusUnitData_act_of_transport hG ht
-  have hcurrent := unitFormCurrent_torusUnitData_act_of_transport hG hr hU hF ht
-  set d := torusUnitData hG S e he R r n hn U
-  set d' := torusUnitData hG S e he R r n hn
-    (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)
-  set φ := (h.scale S.L).formPullback d.config
-  refine unitForm_apply_map hG (d := d) (d' := d') φ hblock hcurrent (fun B B' ↦ ?_) X X'
-  -- the third term: `𝐆^{(2)}` is invariant
-  rw [show d'.gaugeSites = univ from gaugeSites_torusUnitData hG _,
-    show d.gaugeSites = univ from gaugeSites_torusUnitData hG _, hcfg]
+  -- the first two terms are carried by the transport, the third is invariant
+  refine unitForm_apply_map hG _ (unitFormBlock_torusUnitData_act_of_transport hG ht)
+    (unitFormCurrent_torusUnitData_act_of_transport hG hr hU hF ht) (fun B B' ↦ ?_) X X'
+  rw [gaugeSites_torusUnitData hG, gaugeSites_torusUnitData hG, hcfg]
   exact hG2 B B'
 
 include hr in
