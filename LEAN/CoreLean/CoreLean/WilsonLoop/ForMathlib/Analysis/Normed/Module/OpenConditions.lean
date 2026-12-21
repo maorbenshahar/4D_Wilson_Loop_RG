@@ -23,7 +23,8 @@ finite-dimensional topological vector spaces, is in
 * `tendsto_clm_apply`: convergence of continuous linear maps on a finite-dimensional space is
   pointwise convergence.
 * `ContinuousLinearMap.isOpen_surjective`: the surjections onto a finite-dimensional space form
-  an open set.
+  an open set; `ContinuousAt.eventually_surjective`: so a family continuous at a point and onto
+  there is onto near it.
 * `LinearMap.eventually_injOn_of_tendsto`, `LinearMap.eventually_surjective_of_tendsto`,
   `LinearMap.eventually_injOn_orthogonal_ker_of_tendsto`: the open conditions along a pointwise
   converging family.
@@ -62,6 +63,14 @@ theorem ContinuousLinearMap.isOpen_surjective [FiniteDimensional 𝕜 F] :
     Nat.cast_le]
   exact ⟨fun h ↦ by rw [h, finrank_top], fun h ↦ Submodule.eq_top_of_finrank_eq
     (le_antisymm (Submodule.finrank_le _) h)⟩
+
+/-- **Surjectivity is an open condition along a family continuous at a point**: a family of
+continuous linear maps onto a finite-dimensional space, continuous at `t₀` and onto there, is onto
+near `t₀` (`ContinuousLinearMap.isOpen_surjective`). -/
+theorem ContinuousAt.eventually_surjective [FiniteDimensional 𝕜 F] {X : Type*}
+    [TopologicalSpace X] {f : X → E →L[𝕜] F} {t₀ : X} (hf : ContinuousAt f t₀)
+    (hsurj : Function.Surjective (f t₀)) : ∀ᶠ t in 𝓝 t₀, Function.Surjective (f t) :=
+  hf.eventually_mem (ContinuousLinearMap.isOpen_surjective.mem_nhds hsurj)
 
 namespace LinearMap
 

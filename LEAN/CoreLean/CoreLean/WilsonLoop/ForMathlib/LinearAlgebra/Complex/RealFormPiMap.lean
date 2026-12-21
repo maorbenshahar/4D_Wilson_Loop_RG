@@ -14,14 +14,14 @@ stencils, whose kernels are their coefficients.
 A real form through a linear equivalence `f` (`RealForm.ofLinearEquiv`), such as `RealForm.piLp`
 through `WithLp.linearEquiv`, has the same complex space, and a map from it extends as the map
 composed with `f⁻¹` does from the original real form
-(`RealForm.extendHom_comp_symm_eq_ofLinearEquiv`): the derivative of a map of the plain functions
+(`RealForm.ofLinearEquiv_extendHom`): the derivative of a map of the plain functions
 with values in `ℓᵖ` and the operator of the `ℓᵖ` functions it reads have the same extension.
 
 ## Main statements
 
 * `RealForm.piLp_extendHom_apply_eq_sum`: the extension of a map with a kernel at a point.
-* `RealForm.extendHom_comp_symm_eq_ofLinearEquiv`,
-  `RealForm.pi_extendHom_comp_linearEquiv_symm`: extensions through a linear equivalence.
+* `RealForm.ofLinearEquiv_extendHom`, `RealForm.piLp_extendHom`: extensions through a linear
+  equivalence.
 -/
 
 open scoped ENNReal
@@ -34,23 +34,23 @@ variable {E₀ E E' V V' : Type*} [AddCommGroup E₀] [Module ℝ E₀] [AddComm
   [AddCommGroup E'] [Module ℝ E'] [AddCommGroup V] [Module ℂ V] [AddCommGroup V'] [Module ℂ V']
 
 /-- **Extensions through a real form given by a linear equivalence**: a map `g` from the real
-form `e.ofLinearEquiv f` extends as `g ∘ f⁻¹` from `e`, the two real forms having the same complex
-space and `incl ∘ f` as inclusion. -/
-theorem extendHom_comp_symm_eq_ofLinearEquiv (e : RealForm E V) (e' : RealForm E' V')
-    (f : E₀ ≃ₗ[ℝ] E) (g : E₀ →ₗ[ℝ] E') :
-    e.extendHom e' (g ∘ₗ f.symm.toLinearMap) = (e.ofLinearEquiv f).extendHom e' g :=
-  (e.ofLinearEquiv f).eq_extendHom_of_incl e' fun a ↦ by simp
+form `e.ofLinearEquiv f` extends as `g ∘ f⁻¹` does from `e`, the two real forms having the same
+complex space and `incl ∘ f` as inclusion. -/
+theorem ofLinearEquiv_extendHom (e : RealForm E V) (e' : RealForm E' V') (f : E₀ ≃ₗ[ℝ] E)
+    (g : E₀ →ₗ[ℝ] E') :
+    (e.ofLinearEquiv f).extendHom e' g = e.extendHom e' (g ∘ₗ f.symm.toLinearMap) :=
+  ((e.ofLinearEquiv f).eq_extendHom_of_incl e' fun a ↦ by simp).symm
 
-/-- **The plain and the `ℓᵖ` functions extend alike**: a map `g` of the `ℓᵖ` functions read on the
-plain functions through `WithLp.linearEquiv` extends from `RealForm.pi` as `g` does from
-`RealForm.piLp` (`RealForm.extendHom_comp_symm_eq_ofLinearEquiv`). -/
-theorem pi_extendHom_comp_linearEquiv_symm {X : Type*} {F : X → Type*}
-    [∀ x, AddCommGroup (F x)] [∀ x, Module ℝ (F x)] {W : X → Type*} [∀ x, AddCommGroup (W x)]
-    [∀ x, Module ℂ (W x)] (e : ∀ x, RealForm (F x) (W x)) (e' : RealForm E' V') (p : ℝ≥0∞)
+/-- **The `ℓᵖ` and the plain functions extend alike**: a map `g` of the `ℓᵖ` functions extends
+from `RealForm.piLp` as `g` read on the plain functions through `WithLp.linearEquiv` does from
+`RealForm.pi` (`RealForm.ofLinearEquiv_extendHom`). -/
+theorem piLp_extendHom {X : Type*} {F : X → Type*} [∀ x, AddCommGroup (F x)]
+    [∀ x, Module ℝ (F x)] {W : X → Type*} [∀ x, AddCommGroup (W x)] [∀ x, Module ℂ (W x)]
+    (e : ∀ x, RealForm (F x) (W x)) (e' : RealForm E' V') (p : ℝ≥0∞)
     (g : WithLp p (∀ x, F x) →ₗ[ℝ] E') :
-    (pi e).extendHom e' (g ∘ₗ (WithLp.linearEquiv p ℝ (∀ x, F x)).symm.toLinearMap) =
-      (piLp e p).extendHom e' g :=
-  extendHom_comp_symm_eq_ofLinearEquiv _ _ _ _
+    (piLp e p).extendHom e' g =
+      (pi e).extendHom e' (g ∘ₗ (WithLp.linearEquiv p ℝ (∀ x, F x)).symm.toLinearMap) :=
+  ofLinearEquiv_extendHom _ _ _ _
 
 end OfLinearEquiv
 

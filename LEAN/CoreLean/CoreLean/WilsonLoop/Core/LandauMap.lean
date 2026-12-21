@@ -154,14 +154,14 @@ theorem hasFDerivAt_chainLandauMap (n m : ℕ) :
 
 /-- **`DF(0)~ = Ã`**: the complex extension of the derivative of `F` at `0` is that of the Gram
 operator (`hasFDerivAt_chainLandauMap`), the plain and the `ℓ²` fields extending alike
-(`RealForm.pi_extendHom_comp_linearEquiv_symm`). -/
+(`RealForm.piLp_extendHom`). -/
 theorem extendHom_fderiv_chainLandauMap (n m : ℕ) :
     (fieldForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fderiv ℝ (P.chainLandauMap n m) 0 : _ →ₗ[ℝ] _) =
       P.complexChainLandauGramOne n m := by
   rw [(P.hasFDerivAt_chainLandauMap n m).fderiv, LinearMap.coe_toContinuousLinearMap,
-    RealForm.pi_extendHom_comp_linearEquiv_symm, RealForm.extendHom_self]
+    ← RealForm.piLp_extendHom, RealForm.extendHom_self]
 
 /-- **The fibre of `DF(0)~` at the trivial character is the symbol of the Gram operator at `0`**
 (`extendHom_fderiv_chainLandauMap`, `HasFibreSymbol.eventually_blochFibre_zero`): for a fibre

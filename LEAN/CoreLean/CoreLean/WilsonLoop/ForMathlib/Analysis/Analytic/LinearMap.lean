@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 
@@ -41,9 +42,8 @@ renormalisation group, and their determinants, are formed from the configuration
 * `AnalyticAt.starProjection_ker`: the projections onto the kernels of an analytic family, onto at
   `t₀`, are analytic; near `t₀` they are `1 - f^*(f f^*)⁻¹ f`
   (`AnalyticAt.eventually_starProjection_ker_eq`).
-* `ContinuousAt.eventually_surjective`, `ContinuousAt.eventually_starProjection_ker_eq`: a
-  continuous family of linear maps onto at `t₀` is onto near `t₀`, where the projections onto the
-  kernels are `1 - f^*(f f^*)⁻¹ f`.
+* `ContinuousAt.eventually_starProjection_ker_eq`: near a point `t₀` where a continuous family
+  of linear maps is onto, the projections onto the kernels are `1 - f^*(f f^*)⁻¹ f`.
 
 ## Implementation notes
 
@@ -208,27 +208,6 @@ theorem AnalyticAt.starProjection_ker {f : E → V →ₗ[ℝ] W}
   simp only [h, Submodule.starProjection_orthogonal_val]
   exact analyticAt_const.sub (AnalyticAt.starProjection_range (AnalyticAt.linearMap_adjoint hf)
     (LinearMap.injective_adjoint_iff.2 hsurj) v)
-
-/-- **Surjectivity is an open condition**: for a family of continuous linear maps continuous at
-`t₀` and onto there, `f(t₀) f(t₀)^*` is invertible (`LinearMap.isUnit_self_comp_adjoint`), hence
-so is `f(t) f(t)^*` near `t₀`, the units of the operators of `W` being open, and then `f(t)` is
-onto. -/
-theorem ContinuousAt.eventually_surjective {X : Type*} [TopologicalSpace X]
-    {f : X → V →L[ℝ] W} {t₀ : X} (hf : ContinuousAt f t₀) (hsurj : Function.Surjective (f t₀)) :
-    ∀ᶠ t in nhds t₀, Function.Surjective (f t) := by
-  have := FiniteDimensional.completeSpace ℝ W
-  have hG : ContinuousAt (fun t ↦ f t ∘L ContinuousLinearMap.adjoint (f t)) t₀ :=
-    hf.clm_comp (ContinuousLinearMap.adjoint.continuous.continuousAt.comp hf)
-  have hu : IsUnit (f t₀ ∘L ContinuousLinearMap.adjoint (f t₀)) := by
-    have h := (LinearMap.isUnit_self_comp_adjoint (T := (f t₀ : V →ₗ[ℝ] W)) hsurj).map
-      (Module.End.toContinuousLinearMap W)
-    convert h using 1
-    ext w
-    rfl
-  filter_upwards [hG.eventually (Units.isOpen.mem_nhds hu)] with t ⟨u, hu⟩ y
-  refine ⟨ContinuousLinearMap.adjoint (f t) ((↑u⁻¹ : W →L[ℝ] W) y), ?_⟩
-  have h := congrArg (fun S : W →L[ℝ] W ↦ S y) u.mul_inv
-  simpa only [mul_apply_eq_comp, hu, ContinuousLinearMap.comp_apply, one_apply_eq_self] using h
 
 /-- **Near a point where a continuous family of linear maps is onto, the projections onto the
 kernels are `1 - f^*(f f^*)⁻¹ f`**: the family is onto near `t₀`
