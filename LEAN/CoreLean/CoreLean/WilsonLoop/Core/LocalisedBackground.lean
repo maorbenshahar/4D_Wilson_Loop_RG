@@ -34,6 +34,8 @@ and derives from the first the identity `e^{i 𝐇^{(n)}(b)} V^{(n)}_𝖸(b) = V
   `prop:boundary-change` which the facts read (`HistoryTests.LocalisedBackgroundHyp`) at the data
   of a step.
 * `HistoryTests.BoundaryChangeStep.backgroundTransport`: `τ_x(U_{n+1})` of a step.
+* `HistoryTests.MinimiserSetting.boundarySupport`: `𝖸` as a support of the sequence localised to
+  it.
 * `CoreLean.WilsonLoop.OldTestsConstants.BackgroundTransportsTrivial`,
   `OldTestsConstants.LocalisedFieldDeviationLe`, `OldTestsConstants.LocalisedFieldEqOfNotMem`: the
   three facts at the steps of the tests of a cube system.
@@ -58,7 +60,8 @@ and derives from the first the identity `e^{i 𝐇^{(n)}(b)} V^{(n)}_𝖸(b) = V
 * `HistoryTests.MinimiserSetting.backgroundTransportsTrivial`,
   `HistoryTests.MinimiserSetting.localisedFieldEqOfNotMem`: the first and the third fact, in the
   setting of `thm:minimiser` for the tests;
-  `MinimiserConstants.IsOldTestsConstants.exists_localisedFieldDeviationLe`: the second (`sorry`).
+  `MinimiserConstants.IsOldTestsConstants.exists_localisedFieldDeviationLe`
+  (`Core/LocalisedBackgroundStep.lean`): the second.
 
 ## Implementation notes
 
@@ -327,33 +330,49 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
   {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {eMc : ℕ} {O : OldTestsConstants}
 
+/-- **`𝖸` as a support of the localised sequence** (Core, the remark after
+`def:minimal-sequence` and `def:localised-sequence`, `def:boundary-field`(i)): in the setting of
+`thm:minimiser` for the tests, for numbers `P` of the boundary field which extend those of the
+tests, `𝖸 = Λ_n \ Λ_{n+1}`, a union of cubes of `π_n` (`Label.isUnion_grid_boundaryRegion`), is a
+support of the sequence localised to it of a label of an order above `n`
+(`DomainSeq.localisedSeqSupport`), for the numbers `M₁`, `R₂` of `K`. -/
+def boundarySupport (hS : H.MinimiserSetting K hr hG eMc) {ord : ℕ} (ℓ : Label C ord) {n : ℕ}
+    (hn : n + 1 ≤ ord) {hnk : n + 1 ≤ C.k} {P : BoundaryParams C G}
+    (hP : P.toCubeTestParams = H.cubeTest) :
+    (ℓ.boundarySeq P n hnk).Support K.eM₁ hS.eM₁_le K.R₂ :=
+  have hPe : P.eMc = eMc := congrArg CubeTestParams.eMc (hP.trans hS.cubeTest_eq)
+  have hK₁ : K.eM₁ ≤ P.eMc := hPe ▸ K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)
+  have hg : P.eMc + 1 ≤ C.mT + C.k := by have := P.eMc_add_two_le; have := C.eM_le_mT; omega
+  DomainSeq.localisedSeqSupport (heMc_le := P.eMc_le_eM) (hR := le_rfl)
+    (ℓ.isUnion_grid_boundaryRegion hn hS.eM₁_le (by have := P.eMc_add_two_le; omega)) (hg := hg)
+    (fun _ ↦ ℓ.isUnion_grid_boundaryRegion hn hg (by have := P.eMc_add_two_le; omega))
+    (show 0 < P.M₁ by rw [congrArg CubeTestParams.M₁ (hP.trans hS.cubeTest_eq)]; exact K.M₁_pos)
+    (by rw [hPe, hS.L_eq]; exact hS.L_eq ▸ hS.R₂_mul_M₁_le)
+
+/-- The sites of the support `boundarySupport` are `𝖸`. -/
+@[simp]
+theorem boundarySupport_sites (hS : H.MinimiserSetting K hr hG eMc) {ord : ℕ} (ℓ : Label C ord)
+    {n : ℕ} (hn : n + 1 ≤ ord) {hnk : n + 1 ≤ C.k} {P : BoundaryParams C G}
+    (hP : P.toCubeTestParams = H.cubeTest) :
+    (hS.boundarySupport ℓ hn (hnk := hnk) hP).sites = ℓ.boundaryRegion n :=
+  rfl
+
 /-- **The hypotheses of `thm:minimiser` hold for the localised sequence on `𝖸`** (Core,
 `def:boundary-field`(i): `U_𝖸` is the minimal configuration of the localised sequence on the
 support `𝖸`, by `thm:support`): in the setting of `thm:minimiser` for the tests, for numbers `P`
 of the boundary field which extend those of the tests, the sequence localised to
-`𝖸 = Λ_n \ Λ_{n+1}` of a label of an order above `n` fits the numbers `K`, and `𝖸`, a union of cubes
-of `π_n` (`Label.isUnion_grid_boundaryRegion`), is a support of it
-(`DomainSeq.localisedSeqSupport`). -/
+`𝖸 = Λ_n \ Λ_{n+1}` of a label of an order above `n` fits the numbers `K`, and `𝖸` is a support of
+it (`boundarySupport`). -/
 theorem minimiserHyp_boundarySeq (hS : H.MinimiserSetting K hr hG eMc) {ord : ℕ}
     (ℓ : Label C ord) {n : ℕ} (hn : n + 1 ≤ ord) {hnk : n + 1 ≤ C.k} {P : BoundaryParams C G}
     (hP : P.toCubeTestParams = H.cubeTest) :
     (ℓ.boundarySeq P n hnk).MinimiserHyp P.hr (ℓ.boundaryRegion n) P.hG P.a₀v P.a₁v K.B₃ := by
   have hPe : P.eMc = eMc := congrArg CubeTestParams.eMc (hP.trans hS.cubeTest_eq)
-  have hMc : K.R₂ * C.L ^ K.eM₁ ≤ C.L ^ P.eMc := by
-    rw [hPe, hS.L_eq]; exact hS.L_eq ▸ hS.R₂_mul_M₁_le
-  have hK₁ : K.eM₁ ≤ P.eMc := hPe ▸ K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)
-  have hg : P.eMc + 1 ≤ C.mT + C.k := by have := P.eMc_add_two_le; have := C.eM_le_mT; omega
-  let W : (ℓ.boundarySeq P n hnk).Support K.eM₁ hS.eM₁_le K.R₂ :=
-    DomainSeq.localisedSeqSupport (heMc_le := P.eMc_le_eM) (hR := le_rfl)
-      (ℓ.isUnion_grid_boundaryRegion hn hS.eM₁_le (by have := P.eMc_add_two_le; omega)) (hg := hg)
-      (fun _ ↦ ℓ.isUnion_grid_boundaryRegion hn hg (by have := P.eMc_add_two_le; omega))
-      (show 0 < P.M₁ by rw [congrArg CubeTestParams.M₁ (hP.trans hS.cubeTest_eq)]; exact K.M₁_pos)
-      hMc
   -- the numbers of `P` are those of the tests; `boundarySeq` reads `P.eMc` only
   have key : ∀ Q : CubeTestParams C G, Q = H.cubeTest →
       (ℓ.boundarySeq P n hnk).MinimiserHyp Q.hr (ℓ.boundaryRegion n) Q.hG Q.a₀v Q.a₁v K.B₃ := by
     rintro Q rfl
-    exact hS.minimiserHyp hPe.ge _ W
+    exact hS.minimiserHyp hPe.ge _ (hS.boundarySupport ℓ hn hP)
   exact key _ hP
 
 end HistoryTests.MinimiserSetting
@@ -473,54 +492,6 @@ theorem localisedFieldEqOfNotMem (hS : H.MinimiserSetting K hr hG eMc)
     hB.isRegularData hlayer (hW h₁) (hW h₂)
 
 end HistoryTests.MinimiserSetting
-
-namespace MinimiserConstants.IsOldTestsConstants
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
-  {O : OldTestsConstants}
-
-/-- **`lem:localised-background`(iii) at the bonds `𝖲`** (Core, the proof of
-`prop:boundary-change`(i)): for numbers `O` of `lem:old-tests` for the numbers `K` and the block
-size `M_c = L^{eMc}`, there are a constant `C₀` and a rate `0 < δ ≤ δ₂`, depending on `L`, `G`,
-`K` and `M_c` only, such that `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R_{n+1}}` at the
-bonds `b ∈ 𝖲` of every step of the tests of every cube system in the setting of `thm:minimiser`
-(`HistoryTests.MinimiserSetting`).
-
-The Core's proof: `lem:localised-background` with `Y = 𝖸` and the localised sequence
-`{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}`, whose minimiser is `U_𝖸`.  The data of the new sequence are regular
-with `ε' = 2 L² (1 + κ_s) ε̂ ≤ 3 L² c₈` on `W ⊇ Λ_n ⊇ 𝖸`, so that `4 B₃ ε' ≤ a^v_1` and
-`ε' ≤ a_∘` by the choice of `c₈` (`MinimiserConstants.IsC₈Choice`; the consequence of
-`3 L² c₈ ≤ a_∘`, `OldTestsConstants.LocalisedDataRegular`, is claimed in
-`IsMinimalOrbit.exists_localisedDataRegular` (`sorry`) in place of the `eq:a-star` formula and its
-derivation via `cor:axial-straight` and `prop:comparison`); the localised sequence has the first
-property of the lemma, and the second because `Λ_{n+1} ⊂ Ω^{∼-2}_{n+1}` and `Ω_{n+1}` lies eight
-cubes of `𝗋_{n+1}` from `Z_n`.  The ends of the bonds of `𝖲`, in `S^{∼2}_{n+1}` or within `a_n`
-of it, are at the weighted distance `(L² - 2) M₂ R_{n+1} - 20 M_c - 3 ≥ 2 M₂ R_{n+1}` from the
-set `S` of the lemma (`L ≥ 3`, `M_c ≤ M₂`, `R_{n+1} ≥ 50`), and `eq:localised-background` with
-`d = 2 M₂ R_{n+1}` gives the bound with `C₀ = 4 K₃ C_c C_s B₃ · 3 L²` and the rate `δ₂` of
-`prop:comparison`. -/
-theorem exists_localisedFieldDeviationLe (hO : K.IsOldTestsConstants hr hG eMc O) :
-    ∃ C₀ δ : ℝ, 0 ≤ C₀ ∧ 0 < δ ∧ δ ≤ O.δ₂ ∧
-      ∀ (C : CubeSystem) (H : HistoryTests C G), H.MinimiserSetting K hr hG eMc →
-        O.LocalisedFieldDeviationLe H K.eM₁ K.R₂ C₀ δ := by
-  -- The localised data are regular with `a^v_1`, so that `U_𝖸` is the minimiser of the localised
-  -- sequence (`thm:minimiser`, as in `BoundaryChangeStep.localisedField_apply_eq_evaluationField`),
-  -- and `4 B₃ ε' ≤ a^v_1` gives the first property of `lem:localised-background`.
-  have _ := hO.isC₈Choice.localisedDataRegular
-  have _ := @MinimiserConstants.IsC₈Choice.four_mul_B₃_mul_newDataConstant_le
-  -- The general lemma (`Core/SmallerSupport.lean`): part (iii) at numbers of the lemma, which
-  -- exist beyond a bound on `M_c`.  It remains to record `3 L² c₈ ≤ a_∘` for these numbers in the
-  -- choice of `c₈`, and to read the step as a setting of the lemma
-  -- (`IsLocalisedBackgroundSetting`) with `Y = 𝖸`, the transport rule of the tests, which is the
-  -- mean rule (`OldTestsParams.usesMeanTransports`), and the rate `min(δ₂, O.δ₂)`
-  -- (`IsLocalisedBackgroundConstants.withδ₂`).
-  have _ := @MinimiserConstants.IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le
-  have _ := @MinimiserConstants.IsLocalisedBackgroundConstants.withδ₂
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isLocalisedBackgroundConstants
-  sorry
-
-end MinimiserConstants.IsOldTestsConstants
 
 end WilsonLoop
 

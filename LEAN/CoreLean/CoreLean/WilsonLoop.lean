@@ -514,7 +514,9 @@ import CoreLean.WilsonLoop.Core.LocalisationGroups
 import CoreLean.WilsonLoop.Core.LocalisationLocality
 import CoreLean.WilsonLoop.Core.LocalisationNumbers
 import CoreLean.WilsonLoop.Core.LocalisedBackground
+import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
 import CoreLean.WilsonLoop.Core.LocalisedSequence
+import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LogInverseGerm
 import CoreLean.WilsonLoop.Core.LogNormalisation
@@ -584,6 +586,7 @@ import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.NormsContinuous
 import CoreLean.WilsonLoop.Core.OldTests
+import CoreLean.WilsonLoop.Core.OldTestsExistence
 import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
@@ -747,6 +750,7 @@ import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.SmallOn
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 import CoreLean.WilsonLoop.Core.SmallerSupport
+import CoreLean.WilsonLoop.Core.SmallerSupportExistence
 import CoreLean.WilsonLoop.Core.SpacePairs
 import CoreLean.WilsonLoop.Core.SpacePairsNear
 import CoreLean.WilsonLoop.Core.SpaceStability

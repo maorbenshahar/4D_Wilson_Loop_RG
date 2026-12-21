@@ -34,6 +34,8 @@ its term (`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_s
   cubes `□` of `𝗌_i` in `S_i`; `Label.enlargedS_subset_unionSites_enlarge_cover`: it lies in the
   cubes of `𝗋_i` touching a cube which contains one of them.
 * `Label.disjoint_enlargedS_step_unionSites`: `S_{n+1}^{∼2}` shares no site with `Λ`;
+  `Label.distGE_enlargedS_step_unionSites`: it is at the distance
+  `M R_{n+1} a_{n+1} - (s - 1)/2 - 2 m` from `Λ`;
   `Label.unitBond_mem_unitStarBondsOut_of_mem_stepBoundaryBonds`: `𝖲 ⊆ 𝖡^out`.
 * `CubeSystem.cascadeStart_anti`: the start of the cascade shrinks as `𝖱` grows.
 * `mem_deviationBonds_of_mem_stepStarBonds`, `exists_mem_refine_mem_deviationBonds`: a bond of
@@ -271,6 +273,42 @@ theorem disjoint_enlargedS_step_unionSites (hΛ : Λ ⊆ C.cascadeStart hk σ.re
   refine Disjoint.mono_left ((ℓ.step σ hLR).enlargedS_subset_unionSites_enlarge_cover _ _) ?_
   rw [step_S_succ, disjoint_unionSites_iff]
   exact σ.disjoint_enlarge_cover_inner_newS hΛ
+
+/-- **`S_{n+1}^{∼2}` is far from a union `Λ` of cubes of `𝗋_{n+1}` in the start of the cascade**
+(Core, `def:step-regions`, `def:parameters`(ii)): it is at the distance
+`M R_{n+1} a_{n+1} - (s - 1)/2 - 2 m` from `Λ`, for the sides `s` of `𝗌_{n+1}` and `m` of
+`𝗆_{n+1}`.  The cubes of `𝗋_{n+1}` which contain a cube of `𝗌_{n+1}` in `S_{n+1}` do not touch
+those of `Λ` (`StepChoice.disjoint_enlarge_cover_inner_newS`), and the points of `□^{∼2}` are
+within `(s - 1)/2 + 2 m` of the centre of `□` (`CubeSystem.mem_cubeSupport_iff`).  The
+disjointness `disjoint_enlargedS_step_unionSites` is the case of a positive distance. -/
+theorem distGE_enlargedS_step_unionSites (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R) :
+    DistGE ((C.r (ord + 1) hk).side - ((C.s (ord + 1) hk).side - 1) / 2 -
+        2 * (C.m (ord + 1) hk).side)
+      ((ℓ.step σ hLR).enlargedS (ord + 1) hk) ((C.r (ord + 1) hk).unionSites Λ) := by
+  have h := (C.r (ord + 1) hk).distGE_unionSites (r := 1)
+    (X := cover (C.s (ord + 1) hk) (C.r (ord + 1) hk) ((C.s (ord + 1) hk).inner σ.newS))
+    (Y := Λ) fun c hc c' hc' hnear ↦ disjoint_left.1
+      (σ.disjoint_enlarge_cover_inner_newS hΛ) (mem_enlarge.2 ⟨c, hc, hnear⟩) hc'
+  intro x hx y hy
+  rw [enlargedS_eq_biUnion_cubeSupport, step_S_succ, mem_biUnion] at hx
+  obtain ⟨c, hc, hxc⟩ := hx
+  have hcen : (C.s (ord + 1) hk).centre c ∈ (C.r (ord + 1) hk).unionSites
+      (cover (C.s (ord + 1) hk) (C.r (ord + 1) hk) ((C.s (ord + 1) hk).inner σ.newS)) := by
+    rw [mem_unionSites, cubeOf_centre_eq_parent (C.s_side_dvd_r hk)]
+    exact mem_cover.2 ⟨c, hc, rfl⟩
+  have hd := h _ hcen y hy
+  have hxc' := CubeSystem.mem_cubeSupport_iff.1 hxc
+  have htri := Blocks.dinf_triangle ((C.s (ord + 1) hk).centre c) x y
+  rw [Blocks.dinf_comm ((C.s (ord + 1) hk).centre c) x] at htri
+  omega
+
+/-- **`S_{n+1}^{∼2}` is far from `Λ_{n+1}`** for the label formed by a step
+(`distGE_enlargedS_step_unionSites`, `StepChoice.newΛ_subset_cascadeStart`). -/
+theorem distGE_step_enlargedS_Λ_succ :
+    DistGE ((C.r (ord + 1) hk).side - ((C.s (ord + 1) hk).side - 1) / 2 -
+        2 * (C.m (ord + 1) hk).side)
+      ((ℓ.step σ hLR).enlargedS (ord + 1) hk) ((ℓ.step σ hLR).Λ (ord + 1)) :=
+  step_Λ_succ σ hLR ▸ distGE_enlargedS_step_unionSites σ hLR σ.newΛ_subset_cascadeStart
 
 /-- **A bond of `𝖲` does not have both ends in `Λ`**, for `Λ` in the start of the cascade. -/
 theorem notMem_bondsWithin_of_mem_stepBoundaryBonds (hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R)

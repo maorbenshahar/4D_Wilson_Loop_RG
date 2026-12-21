@@ -15,6 +15,7 @@ contains a site: a block of scale `j ≥ 1` has `L^{4j} ≥ 2` sites, one of whi
 
 * `SmallFieldBlocks.mem_detB_iff_bc_eq`, `SmallFieldBlocks.mem_detB_iff_inLat`: `y ∈ 𝐁` if and
   only if `bc(y) = y`, if and only if `y ∈ T^{(j(y))}`.
+* `SmallFieldBlocks.dinf_bc_le`: a site is within `(L^{j(x)} - 1)/2` of the centre of its block.
 * `SmallFieldBlocks.card_Blk`: the block of a point of `𝐁` of scale `j` has `L^{4j}` sites.
 * `SmallFieldBlocks.exists_mem_Blk_notMem_detB`: the block of a point of `𝐁` of scale `≥ 1`
   contains a site outside `𝐁`.
@@ -43,6 +44,12 @@ theorem bc_eq_self_of_inLat {y : Site n} (hy : InLat S.L (S.sc y) y) : bc S y = 
 @[simp]
 theorem bc_bc (x : Site n) : bc S (bc S x) = bc S x :=
   bc_eq_self_of_inLat S (inLat_bc (S := S) x)
+
+/-- **A site is within `(L^{j(x)} - 1)/2` of the centre of its block** (Core, `eq:cells`), for
+every sequence of domains.  Upstream states it for the sequences `SeqDom.toDomSeq`
+(`WalkFamilies.dinf_bc_le`, with the strict form `WalkFamilies.dinf_bc_lt`). -/
+theorem dinf_bc_le (x : Site n) : dinf x (bc S x) ≤ half S.L (S.sc x) :=
+  Finset.sup_le fun ν _ ↦ cd_sub_cen1_le S.L_odd _ (x ν)
 
 /-- **`𝐁` is the set of the fixed points of the block centre.** -/
 theorem mem_detB_iff_bc_eq (y : Site n) : y ∈ detB S ↔ bc S y = y := by

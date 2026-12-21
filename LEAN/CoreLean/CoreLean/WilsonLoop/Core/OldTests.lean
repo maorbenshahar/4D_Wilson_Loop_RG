@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.Minimiser
+import CoreLean.WilsonLoop.Core.SmallerSupport
 import CoreLean.WilsonLoop.Core.StepBonds
 import CoreLean.WilsonLoop.Core.StepTests
 
@@ -72,8 +73,9 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_oldTestsHolds`: `lem:old-tests`
   (sorried); `IsMinimalOrbit.exists_localisedDataRegular`: the threshold `a_∘` of the localised
-  data (sorried, in place of `eq:a-star`); `IsMinimalOrbit.exists_isOldTestsConstants`: the numbers
-  of the lemma with the Core's choice of `c₈`, proved from the two.
+  data (sorried, in place of `eq:a-star`); `IsMinimalOrbit.exists_isOldTestsConstants`
+  (`Core/OldTestsExistence.lean`): the numbers of the lemma with the Core's choice of `c₈`,
+  proved from the two and the numbers of `lem:localised-background`.
 * `OldTestsConstants.Holds.plaquetteTest_le`, `Holds.transport_lt`: (i);
   `Holds.softChi_plaquetteTest_eq_one`: the factors of `χ_n` equal one on the cubes of
   `Ω^∼_{n+1}`.
@@ -700,9 +702,11 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
   `thm:minimiser` applies to the data of the new sequence (the proofs of (iii) and of
   `prop:boundary-change`(i)).
 * `ε' ≤ 3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of `lem:two-minimisers` (`eq:a-star`; the proofs
-  of (iii) and of `prop:boundary-change`(i)), by which the localised data are regular
+  of (iii) and of `prop:boundary-change`(i)): the threshold of numbers of
+  `lem:localised-background` (`IsLocalisedBackgroundConstants`), which then applies to the data
+  of the new sequence of the steps, and by which the localised data are regular
   (`OldTestsConstants.LocalisedDataRegular`) at the steps of the tests of every cube system with
-  these numbers.  The consequence of `3 L² c₈ ≤ a_∘` is
+  these numbers.  The consequence of `3 L² c₈ ≤ a_∘` for the localised data is
   claimed in `MinimiserConstants.IsMinimalOrbit.exists_localisedDataRegular` (`sorry`), from
   which `exists_isOldTestsConstants` derives it, in place of the `eq:a-star` formula and its
   derivation via `cor:axial-straight` and `prop:comparison` (a debt of the formalisation). -/
@@ -714,6 +718,10 @@ structure IsC₈Choice (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG
   localisedDataRegular : ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L →
     ∀ heMc : eMc ≤ C.mT, H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
       O.LocalisedDataRegular H K.eM₁ K.R₂
+  /-- `3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of numbers of `lem:localised-background`
+  (`MinimiserConstants.IsLocalisedBackgroundConstants`). -/
+  exists_three_mul_le_aCirc : ∃ Q : LocalisedBackgroundConstants,
+    K.IsLocalisedBackgroundConstants hr hG eMc Q ∧ 3 * (L : ℝ) ^ 2 * O.c₈ ≤ Q.aCirc
 
 variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {O : OldTestsConstants}
@@ -726,6 +734,9 @@ theorem IsC₈Choice.mono {O' : OldTestsConstants} (h : K.IsC₈Choice hr hG eMc
     have : 0 ≤ 10 * K.B₃ * (L : ℝ) ^ 2 := by have := K.one_le_B₃; positivity
     exact mul_le_mul_of_nonneg_left hle.1 this
   localisedDataRegular C H hL heMc hH := (h.localisedDataRegular C H hL heMc hH).mono hle
+  exists_three_mul_le_aCirc :=
+    let ⟨Q, hQ, hc⟩ := h.exists_three_mul_le_aCirc
+    ⟨Q, hQ, (mul_le_mul_of_nonneg_left hle.1 (by positivity)).trans hc⟩
 
 /-- **The threshold `a_∘` of the localised data** (Core, `eq:a-star`, `lem:two-minimisers`(ii),
 the proof of `lem:localised-background` with `Y = 𝖸`, as in the proof of
@@ -922,43 +933,6 @@ theorem IsOldTestsConstants.mono {O' : OldTestsConstants}
     K.IsOldTestsConstants hr hG eMc O' where
   isC₈Choice := hO.isC₈Choice.mono hle
   holds C H hL heMc hP := (hO.holds C H hL heMc hP).mono hle
-
-/-- **The numbers of `lem:old-tests` with the Core's choice of `c₈`** (Core, `lem:old-tests` and
-the choice of `c₈` in its proof): for a compact connected group `G` and numbers `K` at which
-`thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}` beyond a bound, numbers of
-the lemma (`MinimiserConstants.IsOldTestsConstants`): the conclusion of the lemma holds, and `c₈`
-is so small that `10 B₃ L² c₈ ≤ a^v_1` and `3 L² c₈ ≤ a_∘`, which also delivers the regularity of
-the localised data of the steps (`OldTestsConstants.LocalisedDataRegular`).  The numbers of the
-lemma (`exists_oldTestsHolds`) are lowered to `c₈ = min(c₈, a^v_1/(10 B₃ L²), a_∘/(3 L²))`, at
-which the conclusion still holds (`OldTestsConstants.Holds.mono`), and the regularity of the
-localised data is that of the threshold `a_∘` (`exists_localisedDataRegular`, `sorry`, in place of
-the `eq:a-star` formula and its derivation via `cor:axial-straight` and `prop:comparison`). -/
-theorem IsMinimalOrbit.exists_isOldTestsConstants [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc →
-      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O := by
-  obtain ⟨e₁, h₁⟩ := hK.exists_oldTestsHolds
-  obtain ⟨e₂, h₂⟩ := hK.exists_localisedDataRegular
-  refine ⟨max e₁ e₂, fun eMc he ↦ ?_⟩
-  obtain ⟨O, hO⟩ := h₁ eMc (le_of_max_le_left he)
-  obtain ⟨a, ha, hreg⟩ := h₂ eMc (le_of_max_le_right he)
-  have hL : (0 : ℝ) < L := by have := K.one_lt_L; positivity
-  have hB := K.one_le_B₃
-  have hB' : (0 : ℝ) < 10 * K.B₃ * L ^ 2 := by positivity
-  have hL' : (0 : ℝ) < 3 * L ^ 2 := by positivity
-  set c := min O.c₈ (min (K.a₁v / (10 * K.B₃ * L ^ 2)) (a / (3 * L ^ 2))) with hc_def
-  have hc : 0 < c := lt_min O.c₈_pos (lt_min (div_pos K.a₁v_pos hB') (div_pos ha hL'))
-  have hle : O.withc₈ c hc ≤ O := OldTestsConstants.withc₈_le (min_le_left _ _)
-  refine ⟨O.withc₈ c hc, ⟨⟨?_, fun C H hL heMc hH ↦ hreg _ ?_ C H hL heMc hH⟩,
-    fun C H hL heMc hH ↦ (hO C H hL heMc hH).mono hle⟩⟩
-  · have h : c ≤ K.a₁v / (10 * K.B₃ * L ^ 2) := (min_le_right _ _).trans (min_le_left _ _)
-    rw [le_div_iff₀ hB'] at h
-    rw [OldTestsConstants.withc₈_c₈]
-    linarith
-  · have h : c ≤ a / (3 * L ^ 2) := (min_le_right _ _).trans (min_le_right _ _)
-    rw [le_div_iff₀ hL'] at h
-    rw [OldTestsConstants.withc₈_c₈]
-    linarith
 
 end MinimiserConstants
 

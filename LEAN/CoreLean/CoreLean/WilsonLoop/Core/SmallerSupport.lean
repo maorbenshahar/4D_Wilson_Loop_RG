@@ -1,14 +1,10 @@
-import CoreLean.AxialStraight
-import CoreLean.LocalisedBackgroundArith
-import CoreLean.MovedTransports
-import CoreLean.RetainedAxialStraight
 import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.ConstraintLocality
 import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.LocalDeviationTest
 import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.MovedAverageDeviation
+import CoreLean.WilsonLoop.Core.Minimiser
+import CoreLean.WilsonLoop.Core.RegularFieldsMove
 import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.StepBackground
@@ -51,13 +47,10 @@ and support, and proves (iii) from (i), (ii) and `prop:relative-average-order`(v
 * `MinimiserConstants.IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le`:
   `lem:localised-background`(iii), `eq:localised-background`, proved from (i), (ii) and
   `prop:relative-average-order`(vi) as in the Core.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_movedAverageLe`:
-  `prop:relative-average-order`(vi) in the setting, from the proposition for `fieldAverage`
-  (`exists_bondDeviation_fieldAverage_move_le`) and the regularity of `U_{n+1}`.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isLocalisedBackgroundConstants`:
-  there are numbers of the lemma for every block size `M_c` beyond a bound, from
-  `exists_localisedComparison` (`sorry`: `prop:comparison`(ii), (iii), `cor:axial-straight`,
-  `lem:gauged-bound`) and `exists_movedAverageLe`.
+
+The numbers of the lemma exist for every block size `M_c` beyond a bound
+(`MinimiserConstants.IsMinimalOrbit.exists_isLocalisedBackgroundConstants`, in
+`Core/SmallerSupportExistence.lean`).
 
 ## Implementation notes
 
@@ -66,7 +59,9 @@ and support, and proves (iii) from (i), (ii) and `prop:relative-average-order`(v
 * **The numbers.**  The Core's numbers `a_∘` (`eq:a-star`), `C_c`, `C_s`, `C_gm`, `C'_3` are
   those of results which are not formalised as numbers; they are carried by
   `LocalisedBackgroundConstants` and claimed to exist
-  (`exists_isLocalisedBackgroundConstants`), in the style of `IsOldTestsConstants`.
+  (`exists_isLocalisedBackgroundConstants`), in the style of `IsOldTestsConstants`.  The
+  definitions and (iii) are kept apart from the existence, so that the choice of `c₈` in
+  `lem:old-tests` (`MinimiserConstants.IsC₈Choice`) can name the threshold `a_∘`.
 * **The rate `δ₂`** is that of `thm:background-field`, the rate of `lem:old-tests`.  The lemma
   holds at every smaller rate (`IsLocalisedBackgroundConstants.withδ₂`), so that a caller which
   has the rate of `lem:old-tests` takes the smaller of the two for both.
@@ -144,7 +139,8 @@ end Deviation
 /-! ### Cells and blocks -/
 
 /-- The centre of the cell of scale `0` of a site is the site (`Scales.centre_cubeOf_zero`), for a
-scale which is zero. -/
+scale which is zero.  Its home is next to `Scales.centre_cubeOf_zero`
+(`Core/AxialGauge.lean`). -/
 theorem Scales.centre_cubeOf_cells_of_eq_zero (S : Scales) {m : ℕ} (hm : m ≤ S.k) (h : m = 0)
     (x : Site S.size) : (S.cells m hm).centre ((S.cells m hm).cubeOf x) = x := by
   subst h
@@ -158,7 +154,7 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e h
 
 /-- **The centre of the block of a site**, upstream's `SmallFieldBlocks.bc`, is the centre of its
 cell of the scale `j(x)`. -/
-theorem bc_toDomSeq (x : Site S.size) :
+theorem bc_toDomSeq_eq_centre_cubeOf (x : Site S.size) :
     SmallFieldBlocks.bc D.toDomSeq x =
       (S.cells (D.toDomSeq.sc x) (D.toDomSeq.sc_le x)).centre
         ((S.cells (D.toDomSeq.sc x) (D.toDomSeq.sc_le x)).cubeOf x) :=
@@ -185,13 +181,19 @@ variable {G : GaugeGroup N}
 /-- **Two fields of `T^{(j)}` agree at the bonds of the layer `j` with both ends in `W`** (Core,
 `def:regular-fields`(ii), `def:support`(ii)): the bonds at which the constraints `𝔙_W` read the
 datum of the layer `j`.  `Data.EqOnLayers` is the agreement on every layer
-(`Data.eqOnLayers_iff`). -/
+(`Data.eqOnLayers_iff`).  Its home is before `Data.EqOnLayers` (`Core/ConstraintLocality.lean`),
+which is to be stated through it. -/
 def EqOnLayer (W : Finset (Site S.size)) (j : ℕ) (hj : j ≤ S.k) (A B : GField G (S.cellNum j)) :
     Prop :=
   ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W →
     (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W → A b.1 b.2 = B b.1 b.2
 
 variable {D} {W : Finset (Site S.size)} {j : ℕ} {hj : j ≤ S.k} {A B C : GField G (S.cellNum j)}
+
+@[refl]
+theorem EqOnLayer.refl (D : DomainSeq S e he R) (W : Finset (Site S.size)) (j : ℕ) (hj : j ≤ S.k)
+    (A : GField G (S.cellNum j)) : D.EqOnLayer W j hj A A :=
+  fun _ _ _ _ ↦ rfl
 
 theorem EqOnLayer.symm (h : D.EqOnLayer W j hj A B) : D.EqOnLayer W j hj B A :=
   fun b hb h₁ h₂ ↦ (h b hb h₁ h₂).symm
@@ -383,6 +385,15 @@ def withδ₂ (δ : ℝ) (hδ : 0 < δ) : LocalisedBackgroundConstants :=
   { Q with δ₂ := δ, δ₂_pos := hδ }
 
 @[simp]
+theorem withδ₂_K₃ (δ : ℝ) (hδ : 0 < δ) : (Q.withδ₂ δ hδ).K₃ = Q.K₃ :=
+  rfl
+
+/-- The bound `ρ(d)` at the rate `δ`. -/
+theorem withδ₂_ρ (δ : ℝ) (hδ : 0 < δ) (p d : ℝ) :
+    (Q.withδ₂ δ hδ).ρ p d = 4 * Q.Cc * Q.Cs * p * Real.exp (-(δ / 2 * d)) :=
+  rfl
+
+@[simp]
 theorem withδ₂_ρ_zero (δ : ℝ) (hδ : 0 < δ) (p : ℝ) : (Q.withδ₂ δ hδ).ρ p 0 = Q.ρ p 0 := by
   simp [ρ, withδ₂]
 
@@ -493,7 +504,15 @@ bonds of the layer `n` with exactly one end in `Ω_{n+1}`: under the second prop
 lie in `S`, and the configuration is the Core's `U_Y` up to the function `B` of (i), within its
 bound; part (iv) of the lemma needs the factor.  The function `B` of (i) and the bound
 `eq:comparison` of `𝓗'`, from which the Core derives (ii), are not recorded.  The number `C'_3`
-of `Q` is not read. -/
+of `Q` is not read.
+
+The hypothesis on the rule is not expected to be removable.  A `TransportRule` is covariant,
+local and measurable, but need not be continuous in the field: the rule which is `ax` on the
+fields of a block in the gauge orbit of the restriction of `M^n(U_{n+1})`, and the mean rule on
+the others, is one.  With it the gauge of `e^{ia₀𝓗'}U_{n+1}` on the block is fixed by the mean
+transports as soon as the field leaves the orbit, however small `𝓗'` is, and `w` differs from `1`
+by the difference of the two transports of `M^n(U_{n+1})`, which is of the order of its
+plaquettes, `ε'`, and not of `ε' e^{-δ₂ d/2}`.  (An argument, not a formal counterexample.) -/
 def LocalisedComparison (Q : LocalisedBackgroundConstants) : Prop :=
   ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄
     ⦃heMc : eMc ≤ S.mT⦄ ⦃D' : DomainSeq S eMc heMc 27⦄ ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄
@@ -572,7 +591,7 @@ theorem LocalisedComparison.mono {Q Q' : LocalisedBackgroundConstants}
 /-- `prop:relative-average-order`(vi) in the setting holds at smaller thresholds. -/
 theorem MovedAverageLe.mono {a a' c c' C : ℝ} (h : K.MovedAverageLe hr hG eMc a c C)
     (ha : a' ≤ a) (hc : c' ≤ c) : K.MovedAverageLe hr hG eMc a' c' C :=
-  fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 𝔱 hX hε b hb H hH _ hHρ hρ ↦
+  fun _S _e _he _R _ _D _heMc _D' _heM₁ _W _Y _n _hn _V _V' _Vn _ε 𝔱 hX hε b hb H hH _ρ hHρ hρ ↦
     h 𝔱 hX (hε.trans ha) b hb H hH hHρ (hρ.trans hc)
 
 /-- **The numbers of the lemma at a smaller rate** `δ ≤ δ₂` are numbers of the lemma: a caller
@@ -668,94 +687,6 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le
     _ ≤ _ := mul_le_mul_of_nonneg_left hρd Q.K₃_nonneg
 
 end Setting
-
-/-- **`lem:localised-background`(i), (ii)** (Core): for a compact connected group and numbers `K`
-at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}` beyond a bound,
-numbers `a_∘`, `C_c`, `C_s`, `C_gm` and `δ₂` at which parts (i) and (ii) of the lemma hold in
-every setting of the lemma with the rule `m` of the mean transports (`LocalisedComparison`).
-
-The Core's proof.  *The averages of `U_{n+1}`*: the averages `𝖵` of `U_{n+1}` on the bonds of the
-layers of `{Ω'_i}` are regular with the constant `ε_⋆` (`lem:two-minimisers`(i),
-`prop:comparison`(i); the arithmetic of the choice of `a_∘` is upstream's
-`LocalisedBackgroundArith.star_bounds`).  *The function `B`*: the data `𝖣` of `U_Y` are `e^{iB}𝖵`
-with `B = 0` off the set `S` (by the first property the other bonds are bonds of the layers of
-the new sequence, where `U_{n+1}` has the data `V_n`, `V_{n+1}`) and `‖B‖_∞ ≤ 2 C_s B₃ ε'`
-(`cor:axial-straight`: upstream's `AxialStraight.axial_straight`,
-`RetainedAxialStraight.retained_axial_straight`; with the second property, whose arithmetic is
-`LocalisedBackgroundArith.boundary_distance`).  *(i)*: `prop:comparison`(ii), (iii) give `𝓗'` with
-`eq:comparison` and `w` such that `(e^{ia₀𝓗'}U_{n+1})^w` is the minimal configuration of
-`{Ω'_i}` for the data `𝖣` in the axial gauge, which is `U_Y` by the uniqueness
-(`thm:minimiser`(ii), `lem:axial-representative`).  *(ii)*: the second line of `eq:comparison`,
-with `16 B₆ c₁(½, δ₂) = 2 C_c`, bounds its first line by `ρ(d)`, and `lem:gauged-bound`
-(for the rule `m`; upstream's `gauged_bound`) bounds `‖w(x) - 1‖` by `C_gm` times the supremum
-of the field over the block of `x`. -/
-theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ Q : LocalisedBackgroundConstants,
-      K.LocalisedComparison hr hG eMc Q := by
-  have _ := @LocalisedBackgroundArith.star_bounds
-  have _ := @LocalisedBackgroundArith.boundary_distance
-  have _ := @AxialStraight.axial_straight.{0, 0}
-  have _ := @RetainedAxialStraight.retained_axial_straight
-  have _ := @gauged_bound
-  sorry
-
-/-- **`prop:relative-average-order`(vi) in the setting of `lem:localised-background`** (Core): for
-numbers `K` at which `thm:minimiser` holds there are numbers `C'_3 ≥ 0` and `c > 0` such that, in
-every setting of the lemma with `ε' ≤ c`, the averages `M^n` of the moves of `U_{n+1}` by the
-forms with `‖a_n 𝓗‖ ≤ ρ ≤ c` on the blocks of a bond `b` of `T^{(n)}` in `Y` deviate from
-`M^n(U_{n+1})(b)` by at most `C'_3 ρ` (`MovedAverageLe`).
-
-`U_{n+1}` is in `𝔘_W(B₃ ε')` (`thm:minimiser`(i)), so that its plaquettes with corners in
-`B^n(b) ⊆ Y ⊆ W ∩ Ω_n` are at most `B₃ ε' (a₀/a_n)²`, and `prop:relative-average-order`(vi) with
-the scales `0` and `n` (`exists_bondDeviation_fieldAverage_move_le`) applies for `B₃ ε' ≤ c'_4`
-and `ρ < c'_4`. -/
-theorem IsMinimalOrbit.exists_movedAverageLe (hK : K.IsMinimalOrbit hr hG) :
-    ∃ C₃' : ℝ, 0 ≤ C₃' ∧ ∃ c : ℝ, 0 < c ∧ ∀ eMc : ℕ, K.MovedAverageLe hr hG eMc c c C₃' := by
-  obtain ⟨c, hc, C, hC, h⟩ := exists_bondDeviation_fieldAverage_move_le hG hr L
-  have hB := K.one_le_B₃
-  have hB₀ : 0 < K.B₃ := by linarith
-  refine ⟨C, hC, min (c / K.B₃) (c / 2), lt_min (by positivity) (by positivity), fun eMc ↦ ?_⟩
-  intro S e he R _ D heMc D' heM₁ W Y n hn V V' Vn ε 𝔱 hX hε b hb H hH ρ hHρ hρ
-  have hreg := (hK.minimiserHyp hX.fits W).axialMinimiser_mem_regularFields 𝔱 hX.ε_nonneg
-    hX.ε_le_a₁v hX.isRegularData
-  have hα : K.B₃ * ε ≤ c := by
-    have h₁ := hε.trans (min_le_left _ _)
-    rw [le_div_iff₀ hB₀] at h₁
-    linarith
-  have hρc : ρ < c := lt_of_le_of_lt (hρ.trans (min_le_right _ _)) (by linarith)
-  refine h hX.fits.L_eq (Nat.le_of_succ_le hn) _ b hα (fun p hp ↦ ?_) H hH hHρ hρc
-  obtain ⟨x, ν, κ⟩ := p
-  exact plaqDev_extend_le_of_mem_regularFields D hG (mul_nonneg K.B₃_nonneg hX.ε_nonneg) hreg _
-    (Nat.le_of_succ_le hn) ((mem_plaquettesIn.1 hp).2.trans (hb.trans hX.Y_subset))
-
-/-- **The numbers of `lem:localised-background`** (Core): for a compact connected group and
-numbers `K` at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}`
-beyond a bound, numbers of the lemma (`IsLocalisedBackgroundConstants`), at which its parts (i),
-(ii) (`IsLocalisedBackgroundConstants.comparison`) and (iii)
-(`IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le`) hold in every setting.  The
-numbers of (i), (ii) (`exists_localisedComparison`) are taken with the threshold `a_∘` lowered
-so that the bound `ρ(0)` of the field and `B₃ ε'` are below the threshold of
-`prop:relative-average-order`(vi) (`exists_movedAverageLe`). -/
-theorem IsMinimalOrbit.exists_isLocalisedBackgroundConstants [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ Q : LocalisedBackgroundConstants,
-      K.IsLocalisedBackgroundConstants hr hG eMc Q := by
-  obtain ⟨eMc₀, hA⟩ := hK.exists_localisedComparison
-  obtain ⟨C₃', hC₃', c, hc, hB⟩ := hK.exists_movedAverageLe
-  refine ⟨eMc₀, fun eMc he ↦ ?_⟩
-  obtain ⟨Q, hQ⟩ := hA eMc he
-  have hB₃ := K.one_le_B₃
-  have hm : 0 ≤ 4 * Q.Cc * Q.Cs * K.B₃ := mul_nonneg Q.four_mul_Cc_mul_Cs_nonneg (by linarith)
-  set a := min Q.aCirc (min c (c / (4 * Q.Cc * Q.Cs * K.B₃ + 1))) with ha
-  have ha₀ : 0 < a := lt_min Q.aCirc_pos (lt_min hc (by positivity))
-  refine ⟨{ Q with aCirc := a, C₃' := C₃', aCirc_pos := ha₀, C₃'_nonneg := hC₃' },
-    hQ.mono (min_le_left _ _) le_rfl le_rfl le_rfl le_rfl,
-    (hB eMc).mono ((min_le_right _ _).trans (min_le_left _ _)) ?_⟩
-  have h₁ : a ≤ c / (4 * Q.Cc * Q.Cs * K.B₃ + 1) := (min_le_right _ _).trans (min_le_right _ _)
-  rw [le_div_iff₀ (by positivity)] at h₁
-  simp only [LocalisedBackgroundConstants.ρ, mul_zero, neg_zero, Real.exp_zero, mul_one]
-  nlinarith [mul_nonneg hm ha₀.le]
 
 end MinimiserConstants
 

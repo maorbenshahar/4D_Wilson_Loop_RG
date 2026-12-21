@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeProp
-import CoreLean.WilsonLoop.Core.LocalisedBackground
+import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
 import CoreLean.WilsonLoop.Core.StepInnerOuter
 
 /-!
