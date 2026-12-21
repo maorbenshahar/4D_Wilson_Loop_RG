@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlochVertexComap
 import CoreLean.WilsonLoop.Core.VertexCalculus
 
 /-!
@@ -122,7 +123,10 @@ the Bloch waves have the symbols given by the Leibniz rules (`complexDerivMap_co
 * `t₁'(p', p) u f₀(p') + g₀(p' - p) s₁'(p', p) u` at those of `-q`;
 * `t₁₀(p') u f₀(p') + g₀(p') s₁₀(p') u` at those of `0`;
 * `t₂(p', p) u u' f₀(p') + t₁'(p' + p, p) u s₁(p', p) u' + t₁(p' - p, p) u' s₁'(p', p) u +
-  g₀(p') s₂(p', p) u u'` for the vertices of second order. -/
+  g₀(p') s₂(p', p) u u'` for the vertices of second order.
+
+The hypotheses on the families need only hold eventually along `l`: the symbols are read on the
+indices where they hold (`HasBlochVertexSymbolsAlong.of_comap_subtype`). -/
 theorem HasBlochVertexSymbolsAlong.comp
     {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
     {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
@@ -131,8 +135,9 @@ theorem HasBlochVertexSymbolsAlong.comp
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
     {F : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} {Γ : ∀ a, Site (K a) → Z a → W a →L[ℝ] U a}
-    (hF : ∀ a q, (ζ a).IsCovariantNear (ρ a) (σ a) (F a q) 0)
-    (hF₂ : ∀ a q, ContDiffAt ℝ 2 (F a q) 0) (hΓ₂ : ∀ a q, ContDiffAt ℝ 2 (Γ a q) 0)
+    (hF : ∀ᶠ a in l, ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (F a q) 0)
+    (hF₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (F a q) 0)
+    (hΓ₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (Γ a q) 0)
     {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')}
     (hf₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
@@ -162,18 +167,24 @@ theorem HasBlochVertexSymbolsAlong.comp
         (LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁' (p' + p) p) (s₁ p' p) +
         ((LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁ (p' - p) p) (s₁' p' p)).flip +
         (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p'))) := by
-  obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hvF
-  obtain ⟨ht₁, ht₁', ht₁₀, ht₂⟩ := hvΓ
+  -- restrict to the indices where the hypotheses on the factors hold
+  let p (a : α) := (∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (F a q) 0) ∧
+    (∀ q, ContDiffAt ℝ 2 (F a q) 0) ∧ ∀ q, ContDiffAt ℝ 2 (Γ a q) 0
+  refine of_comap_subtype (p := p) (hF.and (hF₂.and hΓ₂)) ?_
+  obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hvF.comap ((↑) : Subtype p → α)
+  obtain ⟨ht₁, ht₁', ht₁₀, ht₂⟩ := hvΓ.comap ((↑) : Subtype p → α)
+  replace hf₀ := hf₀.comap ((↑) : Subtype p → α)
+  replace hg₀ := hg₀.comap ((↑) : Subtype p → α)
   -- the factor at `0` commutes with the translations, and the derivatives at the Bloch waves
   -- shift the quasi-momenta by their characters
-  have hF₀ (a : α) (q : Site (K a)) :=
-    isIntertwiningMap_extendHom_of_covariant (hρ a) (hσ a) (hF a q)
-  have hF₁ (k : ℤ) (u : Dz → Z') (a : α) (q : Site (K a)) :=
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (hF a q) (cz a) k q u
-  have hF₂' (u u' : Dz → Z') (a : α) (q : Site (K a)) :=
-    isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (hF a q) (cz a) q u u'
-  have hd (a : α) (q : Site (K a)) := (hF₂ a q).differentiableAt (by simp)
-  have hdΓ (a : α) (q : Site (K a)) := (hΓ₂ a q).differentiableAt (by simp)
+  have hF₀ (a : Subtype p) (q : Site (K a)) :=
+    isIntertwiningMap_extendHom_of_covariant (hρ a) (hσ a) (a.2.1 q)
+  have hF₁ (k : ℤ) (u : Dz → Z') (a : Subtype p) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (a.2.1 q) (cz a) k q u
+  have hF₂' (u u' : Dz → Z') (a : Subtype p) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (a.2.1 q) (cz a) q u u'
+  have hd (a : Subtype p) (q : Site (K a)) := (a.2.2.1 q).differentiableAt (by simp)
+  have hdΓ (a : Subtype p) (q : Site (K a)) := (a.2.2.2 q).differentiableAt (by simp)
   -- the Leibniz rules, each factor at its quasi-momentum
   refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
   · refine (IsTorusSymbolAlong.blochFibre_leibniz 1 (by decide) (by decide) hF₀
@@ -199,7 +210,7 @@ theorem HasBlochVertexSymbolsAlong.comp
       (fun a q ↦ by simpa only [neg_one_smul] using hF₁ (-1) u a q) (hF₂' u u') hf₀ hg₀
       (hs₁ u') (hs₁' u) (hs₂ u u') (ht₁ u') (ht₁' u) (ht₂ u u')).congr (fun a q' q ↦ ?_)
       fun p' p ↦ ?_
-    · rw [complexDeriv₂Map_comp (ez a) (e a) (e' a) (e'' a) (hΓ₂ a q) (hF₂ a q)]
+    · rw [complexDeriv₂Map_comp (ez a) (e a) (e' a) (e'' a) (a.2.2.2 q) (a.2.2.1 q)]
     · rw [one_smul, neg_one_smul, zero_smul, add_zero, sub_eq_add_neg]
       rfl
 
@@ -246,7 +257,10 @@ The singular points stay those allowed by `HasBlochVertexSymbolsAlong`: the inte
 inverse of that of `A_a(q)(0)` off its singular points; for the families regularised on the coset
 `ℤψ_q` it is given by `isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj`.
 
-This is `HasVertexSymbolsAlong.inverse` for the families of the fields of a finer lattice. -/
+This is `HasVertexSymbolsAlong.inverse` for the families of the fields of a finer lattice.
+
+The hypotheses on the families need only hold eventually along `l`: the symbols are read on the
+indices where they hold (`HasBlochVertexSymbolsAlong.of_comap_subtype`). -/
 theorem HasBlochVertexSymbolsAlong.inverse
     {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
     {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
@@ -255,8 +269,9 @@ theorem HasBlochVertexSymbolsAlong.inverse
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
     {A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
-    (hA : ∀ a q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0)
-    (hA₂ : ∀ a q, ContDiffAt ℝ 2 (A a q) 0) (hA₀ : ∀ a q, (A a q 0).IsInvertible)
+    (hA : ∀ᶠ a in l, ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0)
+    (hA₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (A a q) 0)
+    (hA₀ : ∀ᶠ a in l, ∀ q, (A a q 0).IsInvertible)
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D → V')}
     (hg₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c' a) (c a) (planeWave q')
       ((e' a).extendHom (e a) ((A a q 0).inverse : W a →ₗ[ℝ] V a))) fun p' _ ↦ g₀ p')
@@ -280,41 +295,46 @@ theorem HasBlochVertexSymbolsAlong.inverse
           (LinearMap.llcomp ℂ _ _ _ (g₀ (p' - p)) ∘ₗ LinearMap.lcomp ℂ _ (g₀ p') ∘ₗ
             s₁' p' p)).flip -
         (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))) := by
-  obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hv
+  -- restrict to the indices where the hypotheses on the family hold
+  let p (a : α) := (∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0) ∧
+    (∀ q, ContDiffAt ℝ 2 (A a q) 0) ∧ ∀ q, (A a q 0).IsInvertible
+  refine of_comap_subtype (p := p) (hA.and (hA₂.and hA₀)) ?_
+  obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hv.comap ((↑) : Subtype p → α)
+  replace hg₀ := hg₀.comap ((↑) : Subtype p → α)
   -- the inverse at `0` commutes with the translations, and the derivatives at the Bloch waves
   -- shift the quasi-momenta by their characters
-  have hB₀ (a : α) (q : Site (K a)) :=
-    isIntertwiningMap_extendHom_of_covariant (hσ a) (hρ a) (hA a q).inverse
-  have hA₁ (k : ℤ) (u : Dz → Z') (a : α) (q : Site (K a)) :=
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (hA a q) (cz a) k q u
-  have hA₂' (u u' : Dz → Z') (a : α) (q : Site (K a)) :=
-    isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (hA a q) (cz a) q u u'
-  have hd (a : α) (q : Site (K a)) := (hA₂ a q).differentiableAt (by simp)
+  have hB₀ (a : Subtype p) (q : Site (K a)) :=
+    isIntertwiningMap_extendHom_of_covariant (hσ a) (hρ a) (a.2.1 q).inverse
+  have hA₁ (k : ℤ) (u : Dz → Z') (a : Subtype p) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (a.2.1 q) (cz a) k q u
+  have hA₂' (u u' : Dz → Z') (a : Subtype p) (q : Site (K a)) :=
+    isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (a.2.1 q) (cz a) q u u'
+  have hd (a : Subtype p) (q : Site (K a)) := (a.2.2.1 q).differentiableAt (by simp)
   -- the expansion of the inverse, each factor at its quasi-momentum
   refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
   · refine (IsTorusSymbolAlong.blochFibre_inverse 1 (by decide) hB₀
       (fun a q ↦ by simpa only [one_smul] using hA₁ 1 u a q) hg₀ (hs₁ u)).congr
       (fun a q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q)]
+    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (a.2.2.2 q)]
     · rw [one_smul]
       rfl
   · refine (IsTorusSymbolAlong.blochFibre_inverse (-1) (by decide) hB₀
       (fun a q ↦ by simpa only [neg_one_smul] using hA₁ (-1) u a q) hg₀ (hs₁' u)).congr
       (fun a q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q)]
+    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (a.2.2.2 q)]
     · rw [neg_one_smul, sub_eq_add_neg]
       rfl
   · refine (IsTorusSymbolAlong.blochFibre_inverse 0 (by decide) hB₀
       (fun a q ↦ by simpa only [zero_smul] using hA₁ 0 u a q) hg₀ (hs₁₀ u)).congr
       (fun a q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (hA₀ a q)]
+    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) (hd a q) (a.2.2.2 q)]
     · rw [zero_smul, add_zero]
       rfl
   · refine (IsTorusSymbolAlong.blochFibre_inverse₂ 1 (-1) 0 (by decide) hB₀
       (fun a q ↦ by simpa only [one_smul] using hA₁ 1 u' a q)
       (fun a q ↦ by simpa only [neg_one_smul] using hA₁ (-1) u a q) (hA₂' u u') hg₀ (hs₁ u')
       (hs₁' u) (hs₂ u u')).congr (fun a q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDeriv₂Map_inverse (ez a) (e a) (e' a) (hA₂ a q) (hA₀ a q)]
+    · rw [complexDeriv₂Map_inverse (ez a) (e a) (e' a) (a.2.2.1 q) (a.2.2.2 q)]
     · simp only [one_smul, neg_one_smul, zero_smul, add_zero, add_neg_cancel_right,
         neg_add_cancel_right, sub_eq_add_neg]
       rfl

@@ -105,7 +105,10 @@ adjoint of that of `A` at the conjugate field (`complexDerivMap_adjoint`,
 quasi-momentum (`RealForm.pi_conjₛₗ_blochWave_planeWave`), which shifts the quasi-momenta the
 other way, and its fibre is the adjoint of the fibre at the shifted momentum
 (`blochFibre_adjoint_of_isTwistedIntertwiningMap`).  This is `HasVertexSymbolsAlong.adjoint` for
-the families of the fields of a finer lattice. -/
+the families of the fields of a finer lattice.
+
+The hypotheses on the families need only hold eventually along `l`: the symbols are read on the
+indices where they hold (`HasBlochVertexSymbolsAlong.of_comap_subtype`). -/
 theorem HasBlochVertexSymbolsAlong.adjoint
     (hζ : ∀ a, (RealForm.pi fun _ : Yz a ↦ eZ).IsComplexification (ζ a)
       (translation ℂ Z' (Site (K a)) (Yz a)))
@@ -113,8 +116,8 @@ theorem HasBlochVertexSymbolsAlong.adjoint
       (translation ℂ V₀ (Site (K a)) (Y a)))
     (hσ : ∀ a, (RealForm.piLp (fun _ : Y' a ↦ e₀') 2).IsComplexification (σ a)
       (translation ℂ W₀ (Site (K a)) (Y' a)))
-    (hA : ∀ a q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0)
-    (hA₂ : ∀ a q, ContDiffAt ℝ 2 (A a q) 0)
+    (hA : ∀ᶠ a in l, ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0)
+    (hA₂ : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (A a q) 0)
     {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
       (Dz → Z') →ₗ[ℂ] (D → V₀) →ₗ[ℂ] (D' → W₀)}
     {g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V₀) →ₗ[ℂ] (D' → W₀)}
@@ -136,15 +139,20 @@ theorem HasBlochVertexSymbolsAlong.adjoint
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) := by
   have hadj := RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
     (RealForm.piLp (fun _ : D' ↦ e₀') 2)
+  -- restrict to the indices where the hypotheses on the family hold
+  let p (a : α) := (∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0) ∧
+    ∀ q, ContDiffAt ℝ 2 (A a q) 0
+  refine of_comap_subtype (p := p) (hA.and hA₂) ?_
+  replace h := h.comap ((↑) : Subtype p → α)
   -- the transposes are covariant, so their derivatives at the Bloch waves shift the
   -- quasi-momenta too
-  have hAt (a : α) (q : Site (K a)) := (hA a q).adjoint (hρ a).isUnitary_of_translation
+  have hAt (a : Subtype p) (q : Site (K a)) := (a.2.1 q).adjoint (hρ a).isUnitary_of_translation
     (hσ a).isUnitary_of_translation
   -- the derivatives at the Bloch waves of `ψ_{k q}` shift the quasi-momenta by `ψ_{k q}`
-  have hT (a : α) (q : Site (K a)) (k : ℤ) (u : Dz → Z') :=
-    isTwistedIntertwiningMap_complexDerivMap (hζ a) (hρ a) (hσ a) (hA a q)
+  have hT (a : Subtype p) (q : Site (K a)) (k : ℤ) (u : Dz → Z') :=
+    isTwistedIntertwiningMap_complexDerivMap (hζ a) (hρ a) (hσ a) (a.2.1 q)
       (blochWave_mem_isotypic (cz a) (planeWave (k • q)) u)
-  have hTt (a : α) (q : Site (K a)) (k : ℤ) (u : Dz → Z') :=
+  have hTt (a : Subtype p) (q : Site (K a)) (k : ℤ) (u : Dz → Z') :=
     isTwistedIntertwiningMap_complexDerivMap (hζ a) (hσ a) (hρ a) (hAt a q)
       (blochWave_mem_isotypic (cz a) (planeWave (k • q)) u)
   set cZ := RealForm.pi fun _ : Dz ↦ eZ
@@ -180,14 +188,14 @@ theorem HasBlochVertexSymbolsAlong.adjoint
     have hT' := isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hσ a) (hρ a)
       (hAt a q) (cz a) q u u'
     have hc := complexDeriv₂Map_comm (RealForm.pi fun _ : Yz a ↦ eZ)
-      (RealForm.piLp (fun _ : Y a ↦ e₀) 2) (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (hA₂ a q)
+      (RealForm.piLp (fun _ : Y a ↦ e₀) 2) (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (a.2.2 q)
       (blochWave (cz a) (planeWave q) (cZ.conjₛₗ u))
       (blochWave (cz a) (planeWave (-q)) (cZ.conjₛₗ u'))
     rw [complexDeriv₂Map_adjoint, RealForm.conjAdjoint₂_apply,
       RealForm.pi_conjₛₗ_blochWave_planeWave, RealForm.pi_conjₛₗ_blochWave_planeWave, neg_neg,
       hc] at hT' ⊢
     rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
-      (isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (hA a q) (cz a) q
+      (isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (a.2.1 q) (cz a) q
         (cZ.conjₛₗ u') (cZ.conjₛₗ u)) (by rwa [neg_zero]), zero_zsmul, sub_zero]
 
 end Rule

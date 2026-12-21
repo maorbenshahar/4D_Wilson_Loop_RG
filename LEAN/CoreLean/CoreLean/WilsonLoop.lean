@@ -87,6 +87,7 @@ import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
 import CoreLean.WilsonLoop.Core.BlochVertexCalculus
+import CoreLean.WilsonLoop.Core.BlochVertexComap
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
