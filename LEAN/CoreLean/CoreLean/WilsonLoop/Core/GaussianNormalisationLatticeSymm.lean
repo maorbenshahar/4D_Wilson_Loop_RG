@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
-import CoreLean.WilsonLoop.Core.UnitDataDilation
+import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
 
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`
@@ -185,12 +184,9 @@ then `Δ^{(n)}_{ĥU}(k^*_V X, k^*_V X') = Δ^{(n)}_U(X, X')`, `k = h.scale L`.  
 (`unitForm_torusUnitData_liftTranslation`).
 
 The proof, as for `unitForm_gauge`, carries each term of `eq:unit-form` to itself
-(`unitForm_apply_map`): the pairings are preserved (`pairLB_torusLayerPullback`,
-`pairForm1_current_torusUnitData_act`), the embedding intertwines `k^*_V` and `ĥ`
-(`embed_torusUnitData_act`), the operators `(Q G_1 Q^*)^{-1} - 𝖺` and `H_1` of the pair at `ĥU` are
-the conjugates of those at `U` (`Data.Transport.blockOperator_eq`, `Data.Transport.H1_eq`), the
-maps `C̃^{(2)}` and `h` of the unit lattice are covariant (`unitC2H_torusUnitData_act`) and
-`𝐆^{(2)}` is invariant by hypothesis (`hG2`: where the transports are means,
+(`unitForm_apply_map`): the first two terms by the transport
+(`unitFormBlock_torusUnitData_act_of_transport`, `unitFormCurrent_torusUnitData_act_of_transport`),
+and `𝐆^{(2)}` is invariant by hypothesis (`hG2`: where the transports are means,
 `unitGaugeForm_pullback`; for the translations at every configuration,
 `unitGaugeForm_pullback_translation`). -/
 theorem unitForm_torusUnitData_act_of_transport {U : Config N S.size}
@@ -215,36 +211,18 @@ theorem unitForm_torusUnitData_act_of_transport {U : Config N S.size}
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X') =
       unitForm hG (torusUnitData hG S e he R r n hn U) X X' := by
   have hcfg := config_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU h
+  -- the first two terms are carried by the transport
+  have hblock := unitFormBlock_torusUnitData_act_of_transport hG ht
+  have hcurrent := unitFormCurrent_torusUnitData_act_of_transport hG hr hU hF ht
   set d := torusUnitData hG S e he R r n hn U
   set d' := torusUnitData hG S e he R r n hn
     (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)
   set φ := (h.scale S.L).formPullback d.config
-  refine unitForm_apply_map hG (d := d) (d' := d') φ (fun B B' ↦ ?_) (fun B B' ↦ ?_)
-    (fun B B' ↦ ?_) X X'
-  · -- the first term: the pairing, the operator and the embedding are carried by the pull-backs
-    refine unitFormBlock_apply_map hG (d := d) (d' := d') φ
-      (torusLayerPullback S e he R r n hn h U) (c₁ := 1) (c₂ := 1) (c₃ := 1) (fun f g ↦ ?_) ?_
-      (fun B ↦ ?_) (by norm_num) B B'
-    · rw [one_mul]
-      exact pairLB_torusLayerPullback h U f g
-    · rw [one_smul]
-      exact ht.blockOperator_eq
-    · rw [one_smul]
-      exact embed_torusUnitData_act hG h U B
-  · -- the second term: the current pairing, `H_1` and `h C̃^{(2)}` are carried by the pull-backs
-    refine unitFormCurrent_apply_map hG (d := d) (d' := d') φ
-      (torusLayerPullback S e he R r n hn h U) (torusFinePullback S e he R n hn h U).toLinearEquiv
-      (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) ht.H1_eq
-      (fun B B' ↦ ?_) (by norm_num) B B'
-    · rw [one_mul]
-      exact pairForm1_current_torusUnitData_act hG hU h A
-    · rw [one_smul, show d'.sets.coarse = univ from coarse_torusUnitData hG _,
-        show d.sets.coarse = univ from coarse_torusUnitData hG _]
-      exact unitC2H_torusUnitData_act hG hr hU hF B B'
-  · -- the third term: `𝐆^{(2)}` is invariant
-    rw [show d'.gaugeSites = univ from gaugeSites_torusUnitData hG _,
-      show d.gaugeSites = univ from gaugeSites_torusUnitData hG _, hcfg]
-    exact hG2 B B'
+  refine unitForm_apply_map hG (d := d) (d' := d') φ hblock hcurrent (fun B B' ↦ ?_) X X'
+  -- the third term: `𝐆^{(2)}` is invariant
+  rw [show d'.gaugeSites = univ from gaugeSites_torusUnitData hG _,
+    show d.gaugeSites = univ from gaugeSites_torusUnitData hG _, hcfg]
+  exact hG2 B B'
 
 include hr in
 /-- **The form of the torus data is invariant under the symmetries of `T^{(n+1)}`** (Core

@@ -36,6 +36,8 @@ translations of the fine lattice with no condition at the moved configuration,
 ## Main statements
 
 * `CoreLean.WilsonLoop.UnitFormData.blochLogNormalisation_translation`.
+* `CoreLean.WilsonLoop.exists_transport_torusUnitData_liftTranslation`: the pairs are transported
+  along the lift of a translation by the pull-backs.
 * `CoreLean.WilsonLoop.unitForm_torusUnitData_liftTranslation`,
   `CoreLean.WilsonLoop.blochLogNormalisation_torusUnitData_liftTranslation`.
 
@@ -158,6 +160,27 @@ theorem sets_torusUnitData (U : Config N S.size) :
       (DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn :=
   rfl
 
+omit [CompactSpace G.carrier] in
+/-- **The pairs of the torus data are transported along the lift of a translation by the
+pull-backs** (`transport_torusUnitData_translate`): at every configuration `U`, the pairs at `U` and
+at `ĥU`, `ĥ` the lift of the translation by `b` of `T^{(n+1)}`, are related by a transport
+(`PairConcrete.Data.Transport`) whose maps on the fine `1`-forms and on the functions on the bonds
+of the layers are the pull-backs `ĥ^*_U` (`torusFinePullback_translation`) and `ĥ`
+(`torusLayerPullback_translation`). -/
+theorem exists_transport_torusUnitData_liftTranslation (b : Site (S.cellNum (n + 1)))
+    (U : Config N S.size) :
+    ∃ e₀ eB, PairConcrete.Data.Transport (S := torusOldSeq S e he R n hn) hG
+      (torusUnitData hG S e he R r n hn U).pair
+      (torusUnitData hG S e he R r n hn (AverageHolo.act ((S.cells (n + 1) hn).liftSymm
+        (LatticeSymm.translation b : LatticeSymm (S.cellNum (n + 1)))).bond U)).pair
+      e₀ (torusFinePullback S e he R n hn (LatticeSymm.translation b) U).toLinearEquiv eB
+      (torusLayerPullback S e he R r n hn (LatticeSymm.translation b) U) := by
+  have ht := transport_torusUnitData_translate hG r
+    (isoData_torusFineSymm_translation S e he R n hn b)
+    (translate_shift_inv_torusFineSymm_translation_eq_act b U)
+  rw [← torusFinePullback_translation b U, ← torusLayerPullback_translation (r := r) b U] at ht
+  exact ⟨_, _, ht⟩
+
 include hr in
 /-- **The form of the torus data is carried by the lifts of the translations of `T^{(n+1)}`**
 (Core `def:unit-form`, `lem:permuted-grid-maps`; Supplement `S-sec:symbols`, "Cosets": "every
@@ -182,10 +205,8 @@ theorem unitForm_torusUnitData_liftTranslation {U : Config N S.size}
         (((LatticeSymm.translation b).scale S.L).formPullback
           (torusUnitData hG S e he R r n hn U).config X') =
       unitForm hG (torusUnitData hG S e he R r n hn U) X X' := by
-  have ht := transport_torusUnitData_translate hG r
-    (isoData_torusFineSymm_translation S e he R n hn b)
-    (translate_shift_inv_torusFineSymm_translation_eq_act b U)
-  rw [← torusFinePullback_translation b U, ← torusLayerPullback_translation (r := r) b U] at ht
+  obtain ⟨_, _, ht⟩ := exists_transport_torusUnitData_liftTranslation hG (e := e) (he := he)
+    (R := R) (r := r) (hn := hn) b U
   exact unitForm_torusUnitData_act_of_transport hG hr hU (isUnitAvgLogCovariant_translation _ _ b)
     (fun B B' ↦ unitGaugeForm_pullback_translation _ b (fun _ ↦ by simp only [Finset.mem_univ])
       B B') ht X X'

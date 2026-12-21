@@ -941,6 +941,7 @@ import CoreLean.WilsonLoop.Core.UnitFormDataCast
 import CoreLean.WilsonLoop.Core.UnitFormLie
 import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 import CoreLean.WilsonLoop.Core.UnitFormLieLocal
+import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
 import CoreLean.WilsonLoop.Core.UnitFormWith
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap

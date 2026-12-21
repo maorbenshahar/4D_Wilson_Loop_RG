@@ -49,8 +49,15 @@ bonds):
 * `ZeroCouplingSetting.isBlochVertexFamilyAlong_bareMapFamily`: the bare family of a map of the
   fine configurations covariant at the gauge fields, of class `C²` at `0`, with a fibre symbol at
   `0` and symbols of its vertices, is a Bloch vertex family.
-* `isLiftTranslationCovariantForm_unitForm`, `isLiftTranslationCovariantForm_unitFormGauge`: `Δ`
-  and `𝐆^{(2)}` are carried by the lifts of the translations.
+* `IsLiftTranslationCovariantForm.add`, `sub`, `const_smul`, `flip`: the forms carried by the lifts
+  of the translations are closed under the linear operations and transposes.
+* `isLiftTranslationCovariantForm_unitFormBlock`, `_unitFormCurrent`, `_unitFormGauge`: the three
+  terms of `eq:unit-form` are carried by the lifts of the translations
+  (`unitFormBlock_torusUnitData_act_of_transport`,
+  `unitFormCurrent_torusUnitData_act_of_transport` at the transport
+  `exists_transport_torusUnitData_liftTranslation`), hence so are `β`
+  (`isLiftTranslationCovariantForm_unitFormSum`) and `Δ`
+  (`isLiftTranslationCovariantForm_unitForm`).
 * `ZeroCouplingSetting.IsLevelBlochForm.add`, `sub`, `const_smul`, `flip`, `congr`,
   `of_isLiftTranslationCovariantForm`.
 * `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormCurrent`: the fibre symbol of the second
@@ -62,8 +69,6 @@ bonds):
 
 ## The gaps (sorried)
 
-* `isLiftTranslationCovariantForm_unitFormBlock`, `isLiftTranslationCovariantForm_unitFormCurrent`:
-  the first two terms are carried by the lifts of the translations.
 * `ZeroCouplingSetting.levelReFormOperatorAt_translate`: the operator of a form so carried is
   covariant at the gauge fields.
 * For the first two terms their smoothness at `0`; for the first and the third the fibre symbol
@@ -111,12 +116,6 @@ def IsLiftTranslationCovariantForm
             (torusUnitData G.lieInput_of_compactSpace S e he R r n hn U).config X') =
         β (torusUnitData G.lieInput_of_compactSpace S e he R r n hn U) X X'
 
-/-- **The form `Δ` of the unit lattice is carried by the lifts of the translations**
-(`unitForm_torusUnitData_liftTranslation`). -/
-theorem isLiftTranslationCovariantForm_unitForm :
-    IsLiftTranslationCovariantForm G (unitForm G.lieInput_of_compactSpace) :=
-  fun _ _ _ _ _ _ hr _ _ _ hU b X X' ↦ unitForm_torusUnitData_liftTranslation _ hr hU b X X'
-
 omit [NeZero N] in
 /-- **The gauge-fixing term `𝐆^{(2)}` is carried by the lifts of the translations** (Core
 `eq:unit-gauge-fixing`): the average of the data at `ĥU` is the translate of the average
@@ -130,41 +129,81 @@ theorem isLiftTranslationCovariantForm_unitFormGauge :
     config_torusUnitData_act _ hr hU (LatticeSymm.translation b)]
   exact unitGaugeForm_pullback_translation _ b (fun _ ↦ by simp only [Finset.mem_univ]) X X'
 
-/-- **The first term `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` is carried by the lifts of the translations**
-(Core `eq:unit-form`, `lem:permuted-grid-maps`).
+namespace IsLiftTranslationCovariantForm
 
-**Sorried.**  The planned proof is the first step of the proof of
-`unitForm_torusUnitData_act_of_transport`, at the transport of the pairs along the lift of the
-translation (`transport_torusUnitData_translate`, as in
-`unitForm_torusUnitData_liftTranslation`): the pairing of the layers is preserved
-(`pairLB_torusLayerPullback`), the operators `(Q G₁ Q^*)⁻¹ - 𝖺` are conjugate
-(`PairConcrete.Data.Transport.blockOperator_eq`) and the embedding intertwines the pull-backs
-(`embed_torusUnitData_act`), so `unitFormBlock_apply_map` applies.  That step is to be stated
-once, for each of the three terms, and `unitForm_torusUnitData_act_of_transport` derived from
-them by `unitForm_apply_map`. -/
+variable {β β' : UnitFormData.FormFamily N}
+
+omit [NeZero N] in
+/-- **The rule for sums.** -/
+theorem add (h : IsLiftTranslationCovariantForm G β) (h' : IsLiftTranslationCovariantForm G β') :
+    IsLiftTranslationCovariantForm G fun d ↦ β d + β' d := by
+  intro S e he R _ r hr n hn U hU b X X'
+  simp only [LinearMap.add_apply, @h S e he R _ r hr n hn U hU b X X',
+    @h' S e he R _ r hr n hn U hU b X X']
+
+omit [NeZero N] in
+/-- **The rule for differences.** -/
+theorem sub (h : IsLiftTranslationCovariantForm G β) (h' : IsLiftTranslationCovariantForm G β') :
+    IsLiftTranslationCovariantForm G fun d ↦ β d - β' d := by
+  intro S e he R _ r hr n hn U hU b X X'
+  simp only [LinearMap.sub_apply, @h S e he R _ r hr n hn U hU b X X',
+    @h' S e he R _ r hr n hn U hU b X X']
+
+omit [NeZero N] in
+/-- **The rule for multiples.** -/
+theorem const_smul (h : IsLiftTranslationCovariantForm G β) (c : ℂ) :
+    IsLiftTranslationCovariantForm G fun d ↦ c • β d := by
+  intro S e he R _ r hr n hn U hU b X X'
+  simp only [LinearMap.smul_apply, @h S e he R _ r hr n hn U hU b X X']
+
+omit [NeZero N] in
+/-- **The rule for transposes.** -/
+theorem flip (h : IsLiftTranslationCovariantForm G β) :
+    IsLiftTranslationCovariantForm G fun d ↦ (β d).flip :=
+  fun S e he R _ r hr n hn U hU b X X' ↦ @h S e he R _ r hr n hn U hU b X' X
+
+end IsLiftTranslationCovariantForm
+
+/-- **The first term `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` is carried by the lifts of the translations**
+(Core `eq:unit-form`, `lem:permuted-grid-maps`): the pairs are transported along the lift of the
+translation by the pull-backs (`exists_transport_torusUnitData_liftTranslation`), which carry the
+first term (`unitFormBlock_torusUnitData_act_of_transport`). -/
 theorem isLiftTranslationCovariantForm_unitFormBlock :
     IsLiftTranslationCovariantForm G (unitFormBlock G.lieInput_of_compactSpace) := by
-  have _ := @unitForm_torusUnitData_act_of_transport
-  have _ := @transport_torusUnitData_translate
-  have _ := @unitFormBlock_apply_map
-  sorry
+  intro S e he R _ r hr n hn U hU b X X'
+  obtain ⟨_, _, ht⟩ := exists_transport_torusUnitData_liftTranslation G.lieInput_of_compactSpace
+    (e := e) (he := he) (R := R) (r := r) (hn := hn) b U
+  exact unitFormBlock_torusUnitData_act_of_transport _ ht X X'
 
 /-- **The second term `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` is carried by the lifts of the translations**
-(Core `eq:unit-form`, `lem:permuted-grid-maps`).
-
-**Sorried.**  The planned proof is the second step of the proof of
-`unitForm_torusUnitData_act_of_transport`, at the transport of the pairs along the lift of the
-translation (`transport_torusUnitData_translate`): the pairing with the current is preserved
-(`pairForm1_current_torusUnitData_act`), the operators `H₁` are conjugate
-(`PairConcrete.Data.Transport.H1_eq`) and `h C̃^{(2)}` is covariant (`unitC2H_torusUnitData_act`),
-so `unitFormCurrent_apply_map` applies.  As for the first term, the step is to be stated once and
-`unitForm_torusUnitData_act_of_transport` derived from it. -/
+(Core `eq:unit-form`, `lem:permuted-grid-maps`, `lem:average`(iv)): the pairs are transported
+along the lift of the translation by the pull-backs
+(`exists_transport_torusUnitData_liftTranslation`), and the translations carry the left side of
+`eq:unit-average` at every configuration (`isUnitAvgLogCovariant_translation`), so the transport
+carries the second term (`unitFormCurrent_torusUnitData_act_of_transport`). -/
 theorem isLiftTranslationCovariantForm_unitFormCurrent :
     IsLiftTranslationCovariantForm G (unitFormCurrent G.lieInput_of_compactSpace) := by
-  have _ := @unitForm_torusUnitData_act_of_transport
-  have _ := @transport_torusUnitData_translate
-  have _ := @unitFormCurrent_apply_map
-  sorry
+  intro S e he R _ r hr n hn U hU b X X'
+  obtain ⟨_, _, ht⟩ := exists_transport_torusUnitData_liftTranslation G.lieInput_of_compactSpace
+    (e := e) (he := he) (R := R) (r := r) (hn := hn) b U
+  exact unitFormCurrent_torusUnitData_act_of_transport _ hr hU
+    (isUnitAvgLogCovariant_translation _ _ b) ht X X'
+
+/-- **The sum `β` of the terms of `eq:unit-form` is carried by the lifts of the translations**:
+`β = block - 2 current + 𝐆^{(2)}` (`unitFormSum`). -/
+theorem isLiftTranslationCovariantForm_unitFormSum :
+    IsLiftTranslationCovariantForm G (unitFormSum G.lieInput_of_compactSpace) :=
+  (isLiftTranslationCovariantForm_unitFormBlock.sub
+    (isLiftTranslationCovariantForm_unitFormCurrent.const_smul 2)).add
+      isLiftTranslationCovariantForm_unitFormGauge
+
+/-- **The form `Δ` of the unit lattice is carried by the lifts of the translations** (Core
+`def:unit-form`(ii)): `Δ = ½(β + βᵀ)` (`unitForm`), by the rules for sums, transposes and
+multiples from its three terms.  It is also `unitForm_torusUnitData_liftTranslation`. -/
+theorem isLiftTranslationCovariantForm_unitForm :
+    IsLiftTranslationCovariantForm G (unitForm G.lieInput_of_compactSpace) :=
+  (isLiftTranslationCovariantForm_unitFormSum.add
+    isLiftTranslationCovariantForm_unitFormSum.flip).const_smul 2⁻¹
 
 namespace ZeroCouplingSetting
 
