@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.StepBonds
@@ -42,8 +43,10 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 * `CoreLean.WilsonLoop.CubeTestParams.plaquetteTest`: `f_□(V_j)` of `eq:plaquette-test` at every
   scale, with the Core's convention at `j = 0`.
 * `CoreLean.WilsonLoop.OldTestsConstants`: the numbers `c₈`, `C₁₂` and the rate `δ₂`;
-  `OldTestsConstants.tailBound`: `C₁₂ e^{-¼ δ₂ M₂ R_j}`; `OldTestsConstants.withδ₂`: the numbers
-  with a smaller rate.
+  `OldTestsConstants.tailBound`: `C₁₂ e^{-¼ δ₂ M₂ R_j}`; `OldTestsConstants.withδ₂`,
+  `OldTestsConstants.withc₈`: the numbers with another rate or another `c₈`; the order of the
+  numbers (`O' ≤ O`: smaller `c₈` and `δ₂`, larger `C₁₂`), at which the hypotheses of the lemma are
+  weaker and its conclusion stronger.
 * `CoreLean.WilsonLoop.HistoryTests.OldTestsNumbers`: the hypotheses of the lemma on the numbers
   (with `OldTestsParams`, the hypotheses "for the parameters" which `thm:step-identity` asks).
 * `CoreLean.WilsonLoop.HistoryTests.newDataConstant`: `ε' = 2 L² (1 + κ_s) ε̂`;
@@ -51,18 +54,26 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   `ε̂` and the rule `m`; `HistoryTests.OldTestsRegular`: with them, the hypothesis of the lemma on
   the regularity of the data of the label; `HistoryTests.OldTestsNewRegular`: with them, the
   regularity of the data of the new sequence, which the proof of (iii) uses.
+* `CoreLean.WilsonLoop.HistoryTests.LocalisedBackgroundHyp`: the hypotheses of
+  `lem:localised-background` at a step, at the numbers of the lemma.
+* `CoreLean.WilsonLoop.OldTestsConstants.LocalisedDataRegular`: the localised data of the steps are
+  regular (the consequence of `eq:a-star` in the proof of `lem:localised-background`).
 * `CoreLean.WilsonLoop.HistoryTests.stepMinimiser`, `HistoryTests.stepEvaluationField`:
   `U_{n+1}` and `V^{(n)} = M^n(U_{n+1})` for the data of the new sequence (`Data.afterStep`).
 * `CoreLean.WilsonLoop.OldTestsConstants.Holds`: the conclusion of the lemma at the numbers, for
   the tests of one cube system.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsC₈Choice`: the Core's choice of `c₈` in the proof,
+  `10 B₃ L² c₈ ≤ a^v_1` and `3 L² c₈ ≤ a_∘`, with the regularity of the localised data.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsOldTestsConstants`: the numbers are those of the lemma
-  for the numbers of `thm:minimiser` and the block size `M_c`: the conclusion holds for the tests
-  of every cube system with these numbers.
+  for the numbers of `thm:minimiser` and the block size `M_c`: `c₈` is the Core's choice, and the
+  conclusion holds for the tests of every cube system with these numbers.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants`:
-  `lem:old-tests` (sorried).
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_oldTestsHolds`: `lem:old-tests`
+  (sorried); `IsMinimalOrbit.exists_localisedDataRegular`: the threshold `a_∘` of the localised
+  data (sorried, in place of `eq:a-star`); `IsMinimalOrbit.exists_isOldTestsConstants`: the numbers
+  of the lemma with the Core's choice of `c₈`, proved from the two.
 * `OldTestsConstants.Holds.plaquetteTest_le`, `Holds.transport_lt`: (i);
   `Holds.softChi_plaquetteTest_eq_one`: the factors of `χ_n` equal one on the cubes of
   `Ω^∼_{n+1}`.
@@ -72,8 +83,8 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   regularity of the new data;
   `Holds.bondDeviation_reference_le_of_mem_innerCubes`: its case of the cubes in
   `Ω^{∼-1}_{n+1}`; `Holds.deviation_le_two_mul`: (iii), second claim, proved from the first.
-* `OldTestsConstants.Holds.of_δ₂_le`, `MinimiserConstants.IsOldTestsConstants.of_δ₂_le`: the
-  lemma holds with every smaller rate `δ₂`.
+* `OldTestsConstants.Holds.mono`, `MinimiserConstants.IsOldTestsConstants.mono` and the `mono`
+  lemmas of the hypotheses: the lemma holds at all smaller numbers.
 
 ## Implementation notes
 
@@ -88,7 +99,7 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   the tests.  The rate `δ₂` of `thm:background-field` (`prop:linearising`), which enters the
   hypotheses and (iii), is not formalised; it is a third number of `OldTestsConstants`, so that
   the statements which use the lemma can name it; the lemma holds with every smaller rate
-  (`Holds.of_δ₂_le`).
+  (`Holds.mono`, `withδ₂_le`).
 * **The standing conditions** of a system of parameters (`def:parameters`) which the lemma reads
   and which `CubeSystem` and `HistoryTests` do not carry are hypotheses of `OldTestsNumbers`:
   `M_c ≤ M₂`, `κ_s > 0`, `ε_n > 0` and `ϑ_n > 0`.  The numbers `ε_j`, `ϑ_j` are in `[0, ∞]`, as in
@@ -109,6 +120,15 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   is more general, and `Holds.oldTestsNewRegular` recovers the lemma's form.  In the fibre of
   `(V^{out}_n, W)` of `thm:step-identity` the new data do not read `V_n` on `𝖻(Ω_{n+1})`, and
   their regularity is `W ∈ 𝒲`.
+* **The choice of `c₈`.**  The proof of the lemma chooses `c₈` so small that `10 B₃ L² c₈ ≤ a^v_1`
+  and `ε' ≤ 3 L² c₈ ≤ a_∘` (`eq:a-star`); the second makes the localised data of the steps of
+  `lem:localised-background` regular, which `prop:boundary-change` uses.  Both are carried by the
+  numbers of the lemma (`IsC₈Choice`), so `LocalisedBackgroundHyp` and `LocalisedDataRegular` live
+  here, and this file imports `Label.boundaryData` (`LabelBoundaryField`) for them.  The threshold
+  `a_∘` and the derivation of the regularity from `3 L² c₈ ≤ a_∘` (`cor:axial-straight`,
+  `prop:comparison`) are not formalised: `IsMinimalOrbit.exists_localisedDataRegular` claims the
+  regularity below a threshold (`sorry`), a debt of the formalisation.  The consequences of
+  `10 B₃ L² c₈ ≤ a^v_1` for `ε'` are in `Core/NewDataConstant.lean`.
 * **(iii), second claim.**  The field `V_n` of the step has the coordinates `A` about `V^{(n)}`
   (`thm:fluctuation-coordinates`), `V_n(b) = e^{i g_n A(b)} V^{(n)}(b)` on the bonds of
   `(□'^{∼2})^*`, and the Core uses only `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ g_n ‖A(b)‖`.  The statement
@@ -180,10 +200,11 @@ only, and the rate `δ₂ > 0` of the factor `e^{-¼ δ₂ M₂ R_{n+1}}` of the
 of `thm:background-field` and `prop:linearising`.  That rate depends on `L` and `G` only and is
 not formalised; it is carried here, with the numbers of the lemma, so that the statements which
 use the lemma (`thm:step-identity`, `prop:boundary-change`) can name it.  The lemma holds with
-every smaller rate (`OldTestsConstants.Holds.of_δ₂_le`); `prop:boundary-change` uses a rate
+every smaller rate (`OldTestsConstants.Holds.mono`); `prop:boundary-change` uses a rate
 `δ₂' ≤ δ₂` (ledger #513).  The property of the numbers is `OldTestsConstants.Holds` and
 `MinimiserConstants.IsOldTestsConstants`, and their existence is
 `MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants`. -/
+@[ext]
 structure OldTestsConstants where
   /-- The number `c₈` of the smallness conditions. -/
   c₈ : ℝ
@@ -216,20 +237,64 @@ theorem tailBound_le_tailBound {C C' : CubeSystem} {j j' : ℕ}
   exact div_le_div_of_nonneg_right (neg_le_neg (mul_le_mul_of_nonneg_left h' O.δ₂_pos.le))
     zero_le_four
 
-/-- **The numbers with a smaller rate**: `c₈` and `C₁₂` with the rate `δ` in place of `δ₂`. -/
+/-- **The numbers with another rate**: `c₈` and `C₁₂` with the rate `δ` in place of `δ₂`. -/
 def withδ₂ (δ : ℝ) (hδ : 0 < δ) : OldTestsConstants :=
   { O with δ₂ := δ, δ₂_pos := hδ }
 
+/-- **The numbers with another `c₈`**: `C₁₂` and `δ₂` with the number `c` in place of `c₈`. -/
+def withc₈ (c : ℝ) (hc : 0 < c) : OldTestsConstants :=
+  { O with c₈ := c, c₈_pos := hc }
+
+@[simp]
+theorem withc₈_c₈ (c : ℝ) (hc : 0 < c) : (O.withc₈ c hc).c₈ = c := rfl
+
+@[simp]
+theorem withδ₂_δ₂ (δ : ℝ) (hδ : 0 < δ) : (O.withδ₂ δ hδ).δ₂ = δ := rfl
+
+/-- **The order of the numbers of `lem:old-tests`**: `O' ≤ O` if `O'` has a smaller `c₈`, a smaller
+rate `δ₂` and a larger `C₁₂`.  The hypotheses of the lemma are then stronger at `O'` and its
+conclusion weaker (`HistoryTests.OldTestsNumbers.mono`, `OldTestsConstants.Holds.mono`), so that
+numbers of the lemma stay numbers of the lemma when they decrease
+(`MinimiserConstants.IsOldTestsConstants.mono`). -/
+instance : PartialOrder OldTestsConstants where
+  le O' O := O'.c₈ ≤ O.c₈ ∧ O'.δ₂ ≤ O.δ₂ ∧ O.C₁₂ ≤ O'.C₁₂
+  le_refl O := ⟨le_rfl, le_rfl, le_rfl⟩
+  le_trans _ _ _ h h' := ⟨h.1.trans h'.1, h.2.1.trans h'.2.1, h'.2.2.trans h.2.2⟩
+  le_antisymm _ _ h h' :=
+    OldTestsConstants.ext (le_antisymm h.1 h'.1) (le_antisymm h'.2.2 h.2.2)
+      (le_antisymm h.2.1 h'.2.1)
+
 variable {O}
 
-/-- A smaller rate makes the factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` larger. -/
-theorem tailBound_le_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂) (C : CubeSystem) (j : ℕ) :
-    O.tailBound C j ≤ (O.withδ₂ δ hδ).tailBound C j := by
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) O.C₁₂_nonneg
+theorem le_def {O' : OldTestsConstants} : O' ≤ O ↔ O'.c₈ ≤ O.c₈ ∧ O'.δ₂ ≤ O.δ₂ ∧ O.C₁₂ ≤ O'.C₁₂ :=
+  Iff.rfl
+
+/-- The numbers with a smaller rate are smaller. -/
+theorem withδ₂_le {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂) : O.withδ₂ δ hδ ≤ O :=
+  ⟨le_rfl, hle, le_rfl⟩
+
+/-- The numbers with a smaller `c₈` are smaller. -/
+theorem withc₈_le {c : ℝ} {hc : 0 < c} (hle : c ≤ O.c₈) : O.withc₈ c hc ≤ O :=
+  ⟨hle, le_rfl, le_rfl⟩
+
+/-- **The factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` is larger at smaller numbers.** -/
+theorem tailBound_le_of_le {O' : OldTestsConstants} (h : O' ≤ O) (C : CubeSystem) (j : ℕ) :
+    O.tailBound C j ≤ O'.tailBound C j := by
+  refine mul_le_mul h.2.2 (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le O'.C₁₂_nonneg
   have hMR : (0 : ℝ) ≤ C.M₂ * C.R j := by positivity
   rw [mul_assoc, mul_assoc]
-  exact div_le_div_of_nonneg_right (neg_le_neg (mul_le_mul_of_nonneg_right hle hMR))
+  exact div_le_div_of_nonneg_right (neg_le_neg (mul_le_mul_of_nonneg_right h.2.1 hMR))
     zero_le_four
+
+/-- The bound `C₁₂ e^{-¼ δ₂ M₂ R_j} ε̂` of `lem:old-tests` is larger at smaller numbers (for
+`ε̂ < 0` both sides are `0`). -/
+theorem ofReal_tailBound_mul_le_of_le {O' : OldTestsConstants} (h : O' ≤ O) (C : CubeSystem)
+    (j : ℕ) (ε : ℝ) :
+    ENNReal.ofReal (O.tailBound C j * ε) ≤ ENNReal.ofReal (O'.tailBound C j * ε) := by
+  rcases le_total 0 ε with hε | hε
+  · exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (tailBound_le_of_le h C j) hε)
+  · rw [ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonneg_of_nonpos (O.tailBound_nonneg C j) hε)]
+    exact zero_le
 
 end OldTestsConstants
 
@@ -290,12 +355,15 @@ theorem OldTestsNumbers.lt_eight_mul_L_mul_R {n : ℕ} (h : H.OldTestsNumbers O 
   omega
 
 omit [CompactSpace G.carrier] in
-/-- The hypotheses on the numbers hold with a larger rate `δ₂` if they hold with a smaller one. -/
-theorem OldTestsNumbers.of_withδ₂ {n : ℕ} {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
-    (h : H.OldTestsNumbers (O.withδ₂ δ hδ) n) : H.OldTestsNumbers O n :=
+/-- **The hypotheses on the numbers are weaker at larger numbers**: they hold at `O` if they hold
+at numbers `O' ≤ O`, with a smaller `c₈`, a smaller rate `δ₂` and a larger `C₁₂`. -/
+theorem OldTestsNumbers.mono {O' : OldTestsConstants} {n : ℕ} (h : H.OldTestsNumbers O' n)
+    (hle : O' ≤ O) : H.OldTestsNumbers O n :=
   { h with
+    ϑ_le := h.ϑ_le.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal hle.1) _)
+    two_mul_ε_le := h.two_mul_ε_le.trans (ENNReal.ofReal_le_ofReal hle.1)
     tailBound_mul_le := (mul_le_mul_left (ENNReal.ofReal_le_ofReal
-      (OldTestsConstants.tailBound_le_withδ₂ hle C (n + 1))) _).trans h.tailBound_mul_le }
+      (OldTestsConstants.tailBound_le_of_le hle C (n + 1))) _).trans h.tailBound_mul_le }
 
 variable (H)
 
@@ -375,15 +443,13 @@ theorem OldTestsParams.pos {O' : OldTestsConstants} (hnum : H.OldTestsNumbers O'
   ENNReal.ofReal_pos.1 (hnum.ε_pos.trans_le h.ε_le)
 
 omit [CompactSpace G.carrier] in
-/-- The hypotheses hold with a larger rate `δ₂` if they hold with a smaller one. -/
-theorem OldTestsParams.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
-    (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
-    (h : H.OldTestsParams (O.withδ₂ δ hδ) ℓ σ hLR W ε) : H.OldTestsParams O ℓ σ hLR W ε :=
+/-- **The hypotheses on the parameters are weaker at larger numbers** (`OldTestsNumbers.mono`). -/
+theorem OldTestsParams.mono {O' : OldTestsConstants} (h : H.OldTestsParams O' ℓ σ hLR W ε)
+    (hle : O' ≤ O) : H.OldTestsParams O ℓ σ hLR W ε :=
   { h with
-    le_c₈ := h.le_c₈
-    tailBound_mul_le := (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
-      (OldTestsConstants.tailBound_le_withδ₂ hle C (n + 1)) (h.pos hnum).le)).trans
-      h.tailBound_mul_le }
+    le_c₈ := h.le_c₈.trans hle.1
+    tailBound_mul_le :=
+      (OldTestsConstants.ofReal_tailBound_mul_le_of_le hle C (n + 1) ε).trans h.tailBound_mul_le }
 
 omit [CompactSpace G.carrier] in
 /-- **The hypotheses read a choice through its region and a support through its sites**: they
@@ -402,12 +468,11 @@ theorem OldTestsParams.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region =
   tailBound_mul_le := h.tailBound_mul_le
   usesMeanTransports := h.usesMeanTransports
 
-/-- The hypothesis on the data holds with a larger rate `δ₂` if it holds with a smaller one. -/
-theorem OldTestsRegular.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
-    (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
-    (h : H.OldTestsRegular (O.withδ₂ δ hδ) ℓ σ hLR Vn V W ε) :
+/-- The hypothesis on the data is weaker at larger numbers (`OldTestsParams.mono`). -/
+theorem OldTestsRegular.mono {O' : OldTestsConstants}
+    (h : H.OldTestsRegular O' ℓ σ hLR Vn V W ε) (hle : O' ≤ O) :
     H.OldTestsRegular O ℓ σ hLR Vn V W ε :=
-  ⟨h.toOldTestsParams.of_withδ₂ hle hnum, h.isRegularData⟩
+  ⟨h.toOldTestsParams.mono hle, h.isRegularData⟩
 
 /-- The hypothesis on the data moves between two choices with the same region and two supports with
 the same sites (`OldTestsParams.of_region_eq`). -/
@@ -416,13 +481,11 @@ theorem OldTestsRegular.of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region 
     (h : H.OldTestsRegular O ℓ σ hLR Vn V W ε) : H.OldTestsRegular O ℓ σ' hLR Vn V W' ε :=
   ⟨h.toOldTestsParams.of_region_eq hσ hW, hW ▸ h.isRegularData⟩
 
-/-- The regularity of the new data holds with a larger rate `δ₂` if it holds with a smaller
-one. -/
-theorem OldTestsNewRegular.of_withδ₂ {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂)
-    (hnum : H.OldTestsNumbers (O.withδ₂ δ hδ) n)
-    (h : H.OldTestsNewRegular (O.withδ₂ δ hδ) ℓ σ hLR Vn V W ε) :
+/-- The regularity of the new data is weaker at larger numbers (`OldTestsParams.mono`). -/
+theorem OldTestsNewRegular.mono {O' : OldTestsConstants}
+    (h : H.OldTestsNewRegular O' ℓ σ hLR Vn V W ε) (hle : O' ≤ O) :
     H.OldTestsNewRegular O ℓ σ hLR Vn V W ε :=
-  ⟨h.toOldTestsParams.of_withδ₂ hle hnum, h.isRegularData⟩
+  ⟨h.toOldTestsParams.mono hle, h.isRegularData⟩
 
 /-- The regularity of the new data moves between two choices with the same region, whose sequences
 are equal (`Label.toDomainSeq_step_eq_of_region_eq`), and two supports with the same sites. -/
@@ -466,6 +529,36 @@ theorem stepEvaluationField_eq {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : 
     H.stepEvaluationField ℓ σ hLR W V Vn =
       fieldAverage C.toScales H.cubeTest.hr n hk.le (H.stepMinimiser ℓ σ hLR W V Vn) :=
   evaluationField_eq_fieldAverage ..
+
+variable (O)
+
+/-- **The hypotheses of `prop:boundary-change` which its proof of (i) reads** (Core), for the
+numbers `O` of `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the field `V_n`,
+the data `V` of the label, the support `W` of the new sequence and the number `ε̂`: the regularity
+of the data of the new sequence with the constant `ε' = 2 L² (1 + κ_s) ε̂` on `W`
+(`OldTestsNewRegular`), the hypotheses of `lem:old-tests` on the numbers, and `Λ_n ⊆ W`.  They
+read neither the numbers of `prop:boundary-change` nor the coupling; `BoundaryChangeHyp` extends
+them. -/
+structure LocalisedBackgroundHyp {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
+    {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ) : Prop
+    extends H.OldTestsNewRegular O ℓ σ hLR Vn V W ε where
+  /-- The hypotheses of `lem:old-tests` on the numbers. -/
+  numbers : H.OldTestsNumbers O n
+  /-- The support contains `Λ_n`. -/
+  Λ_subset : ℓ.Λ n ⊆ W.sites
+
+variable {H O}
+
+/-- The hypotheses of `prop:boundary-change` which (i) reads are weaker at larger numbers. -/
+theorem LocalisedBackgroundHyp.mono {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)}
+    {V : Data G C.toScales} {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ} {O' : OldTestsConstants}
+    (h : H.LocalisedBackgroundHyp O' ℓ σ hLR Vn V W ε) (hle : O' ≤ O) :
+    H.LocalisedBackgroundHyp O ℓ σ hLR Vn V W ε :=
+  ⟨h.toOldTestsNewRegular.mono hle, h.numbers.mono hle, h.Λ_subset⟩
 
 end HistoryTests
 
@@ -555,11 +648,109 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
               (stepAverage C.toScales H.cubeTest.hr n hk Vn)) b ≤
           ENNReal.ofReal (O.tailBound C (n + 1) * ε)
 
+variable (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ)
+
+/-- **The localised data of a step are regular** (Core, the proof of `lem:localised-background`,
+with `Y = 𝖸` as in the proof of `prop:boundary-change`(i), (iii); `eq:a-star`), at the numbers `O`:
+at every step under the hypotheses `LocalisedBackgroundHyp`, for the numbers `P` of the boundary
+field which are those of the tests, the data of the localised minimiser `U_𝖸` at the background
+`U_{n+1}` (the mixed data of `M^{n+1}(U_{n+1})` and `M^n(U_{n+1})`, `Label.boundaryData`) are
+regular with the constant `a^v_1` on `𝖸`, for the localised sequence (`Label.boundarySeq`).  This is
+the premise under which `U_𝖸` is the minimiser of `thm:minimiser` and not the value `1` which
+`axialMinimiser` takes otherwise; it is not a conclusion of `lem:localised-background`.
+
+The Core derives it from `ε' ≤ 3 L² c₈ ≤ a_∘`: "By the definition of `a_∘`, the number
+`8 C_s B₃ ε'` is at most `ε_⋆/L²`, `c₂/L²`, `c_s` and `C_d ε_⋆`"; the averages `𝖵` of `U_{n+1}` on
+the layers are regular with `2 L² B₃ ε' ≤ ε_⋆` (`lem:two-minimisers`(i)), and the data are
+`𝖣 = e^{iB} 𝖵` with `‖B‖ ≤ 2 C_s B₃ ε'` near the boundary of `𝖸` (`cor:axial-straight`) and
+`B = 0` elsewhere.  The consequence of `3 L² c₈ ≤ a_∘` is
+claimed in `MinimiserConstants.IsMinimalOrbit.exists_localisedDataRegular` (`sorry`), from
+which `exists_isOldTestsConstants` derives it, in place of the `eq:a-star` formula and its
+derivation via `cor:axial-straight` and `prop:comparison` (a debt of the formalisation).
+The property is weaker at larger numbers (`LocalisedDataRegular.mono`). -/
+def LocalisedDataRegular : Prop :=
+  ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃hk : n < C.k⦄ ⦃σ : ℓ.StepChoice hk⦄
+    ⦃hLR : 27 < 8 * C.L * C.R (n + 1)⦄ ⦃Vn : GField G (C.cellNum n)⦄ ⦃V : Data G C.toScales⦄
+    ⦃heM₁ : eM₁ ≤ C.mT + C.k⦄ ⦃W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂⦄ ⦃ε : ℝ⦄,
+    H.LocalisedBackgroundHyp O ℓ σ hLR Vn V W ε →
+    ∀ P : BoundaryParams C G, P.toCubeTestParams = H.cubeTest → P.𝔱 = H.𝔱 →
+      IsRegularData P.hr ((ℓ.step σ hLR).boundarySeq P n hk) ((ℓ.step σ hLR).boundaryRegion n)
+        ((ℓ.step σ hLR).boundaryData P n hk (H.stepMinimiser ℓ σ hLR W.sites V Vn)) P.a₁v
+
+variable {O H eM₁ R₂}
+
+/-- The localised data are regular at numbers `O' ≤ O` if they are at `O`: the hypotheses are
+stronger at `O'` (`HistoryTests.LocalisedBackgroundHyp.mono`). -/
+theorem LocalisedDataRegular.mono {O' : OldTestsConstants} (h : O.LocalisedDataRegular H eM₁ R₂)
+    (hle : O' ≤ O) : O'.LocalisedDataRegular H eM₁ R₂ :=
+  fun _ _ _ _ _ _ _ _ _ _ hS ↦ h (hS.mono hle)
+
 end OldTestsConstants
 
 namespace MinimiserConstants
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
+
+/-- **The choice of `c₈` in the proof of `lem:old-tests`** (Core), for the numbers `K` of
+`thm:minimiser` and the block size `M_c = L^{eMc}`:
+* "We take `c₈` so small that `10 B₃ L² c₈ ≤ a^v_1`" (the proof of (ii)).  Then the constant
+  `ε' = 2 L² (1 + κ_s) ε̂` of the regularity of the new data has
+  `4 B₃ ε' = 8 B₃ L² (1 + κ_s) ε̂ ≤ 10 B₃ L² c₈ ≤ a^v_1` (`κ_s ≤ ¼`, `ε̂ ≤ c₈`;
+  `IsC₈Choice.four_mul_B₃_mul_newDataConstant_le`, `Core/NewDataConstant.lean`), so that
+  `thm:minimiser` applies to the data of the new sequence (the proofs of (iii) and of
+  `prop:boundary-change`(i)).
+* `ε' ≤ 3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of `lem:two-minimisers` (`eq:a-star`; the proofs
+  of (iii) and of `prop:boundary-change`(i)), by which the localised data are regular
+  (`OldTestsConstants.LocalisedDataRegular`) at the steps of the tests of every cube system with
+  these numbers.  The consequence of `3 L² c₈ ≤ a_∘` is
+  claimed in `MinimiserConstants.IsMinimalOrbit.exists_localisedDataRegular` (`sorry`), from
+  which `exists_isOldTestsConstants` derives it, in place of the `eq:a-star` formula and its
+  derivation via `cor:axial-straight` and `prop:comparison` (a debt of the formalisation). -/
+structure IsC₈Choice (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (eMc : ℕ) (O : OldTestsConstants) : Prop where
+  /-- `10 B₃ L² c₈ ≤ a^v_1`. -/
+  ten_mul_B₃_mul_le : 10 * K.B₃ * L ^ 2 * O.c₈ ≤ K.a₁v
+  /-- The consequence of `3 L² c₈ ≤ a_∘`: the localised data of the steps are regular. -/
+  localisedDataRegular : ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L →
+    ∀ heMc : eMc ≤ C.mT, H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
+      O.LocalisedDataRegular H K.eM₁ K.R₂
+
+variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+  {O : OldTestsConstants}
+
+/-- The choice of `c₈` holds at every smaller numbers. -/
+theorem IsC₈Choice.mono {O' : OldTestsConstants} (h : K.IsC₈Choice hr hG eMc O) (hle : O' ≤ O) :
+    K.IsC₈Choice hr hG eMc O' where
+  ten_mul_B₃_mul_le := by
+    refine le_trans ?_ h.ten_mul_B₃_mul_le
+    have : 0 ≤ 10 * K.B₃ * (L : ℝ) ^ 2 := by have := K.one_le_B₃; positivity
+    exact mul_le_mul_of_nonneg_left hle.1 this
+  localisedDataRegular C H hL heMc hH := (h.localisedDataRegular C H hL heMc hH).mono hle
+
+/-- **The threshold `a_∘` of the localised data** (Core, `eq:a-star`, `lem:two-minimisers`(ii),
+the proof of `lem:localised-background` with `Y = 𝖸`, as in the proof of
+`prop:boundary-change`(i), (iii)): for a compact connected group and numbers `K` at which
+`thm:minimiser` holds, there is, for every block size `M_c = L^{eMc}` beyond a bound, a number
+`a_∘ > 0` such that the localised data of the steps are regular with `a^v_1`
+(`OldTestsConstants.LocalisedDataRegular`) at all numbers `O` of `lem:old-tests` with
+`3 L² c₈ ≤ a_∘`, for the tests of every cube system with the numbers `K` and `M_c`.  The bound on
+`M_c` contains `R₂ M₁ ≤ M_c` (`eq:layer-condition`), under which the localised sequences fit the
+numbers `K` (`HistoryTests.MinimiserSetting`).
+
+The Core's argument: `ε' = 2 L² (1 + κ_s) ε̂ ≤ 3 L² c₈ ≤ a_∘`, and by the definition of `a_∘`
+(`eq:a-star`) the number `8 C_s B₃ ε'` is at most `ε_⋆/L²`, `c₂/L²`, `c_s` and `C_d ε_⋆`; the
+averages `𝖵` of `U_{n+1}` on the layers are regular with `2 L² B₃ ε' ≤ ε_⋆`
+(`lem:two-minimisers`(i)), and the localised data are `𝖣 = e^{iB} 𝖵` with
+`‖B‖ ≤ 2 C_s B₃ ε'` near the boundary of `𝖸` (`cor:axial-straight`, `prop:comparison`) and
+`B = 0` elsewhere, hence regular with `a^v_1`.  This theorem stands in place of the `eq:a-star`
+formula and that derivation (a debt of the formalisation). -/
+theorem IsMinimalOrbit.exists_localisedDataRegular [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ a : ℝ, 0 < a ∧ ∀ O : OldTestsConstants,
+      3 * (L : ℝ) ^ 2 * O.c₈ ≤ a → ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L →
+        ∀ heMc : eMc ≤ C.mT, H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
+          O.LocalisedDataRegular H K.eM₁ K.R₂ := by
+  sorry
 
 /-- **The numbers of `lem:old-tests` for the numbers `K` of `thm:minimiser` and the block size
 `M_c = L^{eMc}`** (Core): the conclusion of the lemma (`OldTestsConstants.Holds`) holds at `O` for
@@ -568,18 +759,28 @@ and `M_c` (`H.cubeTest = K.cubeTestParams hr hG C eMc heMc`: the radius `r_G`, t
 `M_c` and the numbers `M₁`, `a^v_0`, `a^v_1`, `MinimiserConstants.eq_cubeTestParams_iff`), with
 the numbers `M₁`, `R₂` of the supports and `B₃` of `K`.  The numbers are uniform in the cube system
 (its `k`, the size of the torus, `M`, `M₂` and `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` and
-the rule `𝔱` of the tests. -/
-def IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (eMc : ℕ) (O : OldTestsConstants) : Prop :=
-  ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
+the rule `𝔱` of the tests.
+
+The number `c₈` is moreover the Core's choice in the proof of the lemma
+(`MinimiserConstants.IsC₈Choice`), by which `thm:minimiser` applies to the data of the new sequence
+and the localised data of the steps are regular (`lem:localised-background`). -/
+structure IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (eMc : ℕ) (O : OldTestsConstants) : Prop where
+  /-- `c₈` is the Core's choice: `10 B₃ L² c₈ ≤ a^v_1`, and `3 L² c₈ ≤ a_∘`, by which the
+  localised data of the steps are regular. -/
+  isC₈Choice : K.IsC₈Choice hr hG eMc O
+  /-- The conclusion of the lemma holds at `O` for the tests of every cube system with the numbers
+  `K` and `M_c`. -/
+  holds : ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
     H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃
 
 /-- **`lem:old-tests`** (Core): for a compact connected group `G` and numbers `K` of
 `thm:minimiser` at which its conclusion holds (`MinimiserConstants.IsMinimalOrbit`), there are, for
 every block size `M_c = L^{eMc}` of the minimal sequences of the cubes beyond a bound, numbers
-`c₈ > 0`, `C₁₂ ≥ 0` and the rate `δ₂ > 0` which are those of the lemma
-(`MinimiserConstants.IsOldTestsConstants`).  The numbers depend on `G`, `r_G`, `L`, `K` and `M_c`
-only.
+`c₈ > 0`, `C₁₂ ≥ 0` and the rate `δ₂ > 0` at which the conclusion of the lemma holds for the tests
+of every cube system with the numbers `K` and `M_c`.  The numbers depend on `G`, `r_G`, `L`, `K`
+and `M_c` only.  The conclusion holds at every smaller numbers (`OldTestsConstants.Holds.mono`),
+so that `c₈` can be lowered to the Core's choice (`exists_isOldTestsConstants`).
 
 The numbers `a^v_0`, `a^v_1` of the tests are those of `K`: the "smaller `a^v_1` if necessary" of
 `thm:background-field` is absorbed by the choice of `c₈`.  If the proof needs a smaller `a^v_1` in
@@ -592,11 +793,11 @@ and the plaquettes of `V_n` (`prop:regular-averages`(ii)); the transports are bo
 `lem:moved-transports`(ii), (iii).  (ii) compares `U_{n+1}` with the minimisers of the cubes of
 `Ω_{n+1}` in the same way (`prop:comparison`, `cor:axial-straight`, `cor:moved-plaquette`,
 `lem:gauged-bound`), and (iii) is `lem:localised-background`(iii) with `Y = □'^{∼4}`. -/
-theorem IsMinimalOrbit.exists_isOldTestsConstants
-    [ConnectedSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
-    {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc →
-      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O := by
+theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants,
+      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
+        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃ := by
   sorry
 
 end MinimiserConstants
@@ -608,31 +809,29 @@ namespace OldTestsConstants.Holds
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {O : OldTestsConstants} {eM₁ R₂ : ℕ} {B₃ : ℝ}
 
-/-- **`lem:old-tests` with a smaller rate**: if the conclusion holds at the numbers `O`, it holds
-with the same `c₈` and `C₁₂` and every smaller rate `δ ≤ δ₂`, at which the hypotheses are
-stronger and the bound of (iii) is weaker. -/
-theorem of_δ₂_le (h : O.Holds H eM₁ R₂ B₃) {δ : ℝ} (hδ : 0 < δ) (hle : δ ≤ O.δ₂) :
-    (O.withδ₂ δ hδ).Holds H eM₁ R₂ B₃ where
-  plaquetteTest_le n hk ℓ σ Vn hnum := h.plaquetteTest_le n hk ℓ σ Vn (hnum.of_withδ₂ hle)
-  transport_lt n hk ℓ σ Vn hnum := h.transport_lt n hk ℓ σ Vn (hnum.of_withδ₂ hle)
+/-- **The conclusion of `lem:old-tests` is weaker at smaller numbers**: if it holds at `O`, it holds
+at numbers `O' ≤ O`, with a smaller `c₈`, a smaller rate `δ₂` and a larger `C₁₂`, at which the
+hypotheses are stronger (`HistoryTests.OldTestsNumbers.mono`) and the bound of (iii) is weaker
+(`OldTestsConstants.ofReal_tailBound_mul_le_of_le`). -/
+theorem mono {O' : OldTestsConstants} (h : O.Holds H eM₁ R₂ B₃) (hle : O' ≤ O) :
+    O'.Holds H eM₁ R₂ B₃ where
+  plaquetteTest_le n hk ℓ σ Vn hnum := h.plaquetteTest_le n hk ℓ σ Vn (hnum.mono hle)
+  transport_lt n hk ℓ σ Vn hnum := h.transport_lt n hk ℓ σ Vn (hnum.mono hle)
   isRegularData n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg :=
-    h.isRegularData n hk ℓ σ hLR Vn V heM₁ W ε (hnum.of_withδ₂ hle) hP
-      (hreg.of_withδ₂ hle hnum)
+    h.isRegularData n hk ℓ σ hLR Vn V heM₁ W ε (hnum.mono hle) hP (hreg.mono hle)
   hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg :=
-    h.hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε (hnum.of_withδ₂ hle) hT
-      (hreg.of_withδ₂ hle hnum)
-  bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg :=
-    h.bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε (hnum.of_withδ₂ hle) hT
-      (hreg.of_withδ₂ hle hnum)
+    h.hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε (hnum.mono hle) hT (hreg.mono hle)
+  bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg b hb :=
+    (h.bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε (hnum.mono hle) hT (hreg.mono hle) b hb).trans
+      (mul_le_mul_left (ENNReal.ofReal_le_ofReal hle.2.2) _)
   bondDeviation_cubeReferenceField_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg c hc b hb :=
-    (h.bondDeviation_cubeReferenceField_le n hk ℓ σ hLR Vn V heM₁ W ε (hnum.of_withδ₂ hle) hP
-      (hreg.of_withδ₂ hle hnum) c hc b hb).trans (ENNReal.ofReal_le_ofReal
-        (mul_le_mul_of_nonneg_right (tailBound_le_withδ₂ hle C (n + 1)) (hreg.pos hnum).le))
+    (h.bondDeviation_cubeReferenceField_le n hk ℓ σ hLR Vn V heM₁ W ε (hnum.mono hle) hP
+      (hreg.mono hle) c hc b hb).trans (ofReal_tailBound_mul_le_of_le hle C (n + 1) ε)
 
 /-- **`lem:old-tests`(ii), first assertion, as the hypothesis of (iii)**: under the hypothesis
 `OldTestsRegular` on the data of the label and the tests of `def:step-regions`(i), the data of the
 new sequence are regular (`OldTestsNewRegular`). -/
-theorem oldTestsNewRegular (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n < C.k} {ℓ : Label C n}
+theorem oldTestsNewRegular (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
     {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)}
     {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
@@ -645,7 +844,7 @@ theorem oldTestsNewRegular (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n < C
 `χ̄(f_□(V_n)/ε_n)` of the test function `χ_n` of the label equal one on the cubes of `𝗌_n` in
 `Ω^∼_{n+1}`. -/
 theorem softChi_plaquetteTest_eq_one (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} (hn : n ≠ 0)
-    {hk : n < C.k} {ℓ : Label C n} {σ : ℓ.StepChoice hk} {Vn : GField G (C.cellNum n)}
+    {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} {Vn : GField G (C.cellNum n)}
     (hnum : H.OldTestsNumbers O n) (hT : H.StepTestsPass ℓ σ Vn) {c : (C.s n hk.le).Idx}
     (hc : c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (enlarge ↑σ.region))) :
     softChi H.κs (H.cubeTest.test n hk.le c Vn / H.ε n) = 1 := by
@@ -656,7 +855,7 @@ theorem softChi_plaquetteTest_eq_one (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} (
 /-- **`lem:old-tests`(iii), first claim, for the cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`**: their
 sets `□'^{∼4}` lie in `Ω_{n+1}` (`CubeSystem.cubeSupport_four_subset_unionSites`). -/
 theorem bondDeviation_reference_le_of_mem_innerCubes (h : O.Holds H eM₁ R₂ B₃) {n : ℕ}
-    {hk : n < C.k} {ℓ : Label C n} {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
+    {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
     {Vn : GField G (C.cellNum n)} {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
     (hnum : H.OldTestsNumbers O n)
@@ -679,7 +878,7 @@ magnitudes `a(b) = g_n ‖A(b)‖` bound the deviation.  Proved from the first c
 `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`) and the triangle inequality of the deviation
 (`CubeTestParams.deviationTest_le_add`); the tests of `def:step-regions`(i) make the plaquette
 test of `□'` finite. -/
-theorem deviation_le_two_mul (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n < C.k} {ℓ : Label C n}
+theorem deviation_le_two_mul (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
     {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)}
     {V : Data G C.toScales} {heM₁ : eM₁ ≤ C.mT + C.k}
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
@@ -710,18 +909,58 @@ theorem deviation_le_two_mul (h : O.Holds H eM₁ R₂ B₃) {n : ℕ} {hk : n <
 
 end OldTestsConstants.Holds
 
-namespace MinimiserConstants.IsOldTestsConstants
+namespace MinimiserConstants
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {O : OldTestsConstants}
 
-/-- The numbers of `lem:old-tests` with every smaller rate `δ ≤ δ₂` are numbers of the lemma. -/
-theorem of_δ₂_le (hO : K.IsOldTestsConstants hr hG eMc O) {δ : ℝ} (hδ : 0 < δ)
-    (hle : δ ≤ O.δ₂) : K.IsOldTestsConstants hr hG eMc (O.withδ₂ δ hδ) :=
-  fun C H hL heMc hP ↦ (hO C H hL heMc hP).of_δ₂_le hδ hle
+/-- **The numbers of `lem:old-tests` stay numbers of the lemma at smaller numbers**: the choice of
+`c₈` (`IsC₈Choice.mono`) and the conclusion (`OldTestsConstants.Holds.mono`) hold at `O' ≤ O`. -/
+theorem IsOldTestsConstants.mono {O' : OldTestsConstants}
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hle : O' ≤ O) :
+    K.IsOldTestsConstants hr hG eMc O' where
+  isC₈Choice := hO.isC₈Choice.mono hle
+  holds C H hL heMc hP := (hO.holds C H hL heMc hP).mono hle
 
-end MinimiserConstants.IsOldTestsConstants
+/-- **The numbers of `lem:old-tests` with the Core's choice of `c₈`** (Core, `lem:old-tests` and
+the choice of `c₈` in its proof): for a compact connected group `G` and numbers `K` at which
+`thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}` beyond a bound, numbers of
+the lemma (`MinimiserConstants.IsOldTestsConstants`): the conclusion of the lemma holds, and `c₈`
+is so small that `10 B₃ L² c₈ ≤ a^v_1` and `3 L² c₈ ≤ a_∘`, which also delivers the regularity of
+the localised data of the steps (`OldTestsConstants.LocalisedDataRegular`).  The numbers of the
+lemma (`exists_oldTestsHolds`) are lowered to `c₈ = min(c₈, a^v_1/(10 B₃ L²), a_∘/(3 L²))`, at
+which the conclusion still holds (`OldTestsConstants.Holds.mono`), and the regularity of the
+localised data is that of the threshold `a_∘` (`exists_localisedDataRegular`, `sorry`, in place of
+the `eq:a-star` formula and its derivation via `cor:axial-straight` and `prop:comparison`). -/
+theorem IsMinimalOrbit.exists_isOldTestsConstants [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc →
+      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O := by
+  obtain ⟨e₁, h₁⟩ := hK.exists_oldTestsHolds
+  obtain ⟨e₂, h₂⟩ := hK.exists_localisedDataRegular
+  refine ⟨max e₁ e₂, fun eMc he ↦ ?_⟩
+  obtain ⟨O, hO⟩ := h₁ eMc (le_of_max_le_left he)
+  obtain ⟨a, ha, hreg⟩ := h₂ eMc (le_of_max_le_right he)
+  have hL : (0 : ℝ) < L := by have := K.one_lt_L; positivity
+  have hB := K.one_le_B₃
+  have hB' : (0 : ℝ) < 10 * K.B₃ * L ^ 2 := by positivity
+  have hL' : (0 : ℝ) < 3 * L ^ 2 := by positivity
+  set c := min O.c₈ (min (K.a₁v / (10 * K.B₃ * L ^ 2)) (a / (3 * L ^ 2))) with hc_def
+  have hc : 0 < c := lt_min O.c₈_pos (lt_min (div_pos K.a₁v_pos hB') (div_pos ha hL'))
+  have hle : O.withc₈ c hc ≤ O := OldTestsConstants.withc₈_le (min_le_left _ _)
+  refine ⟨O.withc₈ c hc, ⟨⟨?_, fun C H hL heMc hH ↦ hreg _ ?_ C H hL heMc hH⟩,
+    fun C H hL heMc hH ↦ (hO C H hL heMc hH).mono hle⟩⟩
+  · have h : c ≤ K.a₁v / (10 * K.B₃ * L ^ 2) := (min_le_right _ _).trans (min_le_left _ _)
+    rw [le_div_iff₀ hB'] at h
+    rw [OldTestsConstants.withc₈_c₈]
+    linarith
+  · have h : c ≤ a / (3 * L ^ 2) := (min_le_right _ _).trans (min_le_right _ _)
+    rw [le_div_iff₀ hL'] at h
+    rw [OldTestsConstants.withc₈_c₈]
+    linarith
+
+end MinimiserConstants
 
 end WilsonLoop
 

@@ -26,7 +26,6 @@ variable `A' = A^in + A'^out` of `eq:step-operation`.
 In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` and a union `Λ` of cubes of
 `𝗋_{n+1}`:
 
-* `S.background`: the background `U_{n+1}` (`stepMinimiser`).
 * `S.unitData`: the data of the form of the unit lattice at the pair `(U_{n+1}, J(U_{n+1}))`.
 * `S.gaussForm`: the form `Γ = C^*Δ^{(n)}C` on the functions on `𝖻^*(Ω_{n+1})`;
   `S.innerGaussForm Λ`: the same form on the functions on `𝖡^in = 𝖻^*(Λ)`.
@@ -125,11 +124,6 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : Histo
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
 
 /-! ### The form `Γ` at the background of the step -/
-
-/-- **The background `U_{n+1}` of a step** (Core, `def:step-setting`(iii), `lem:old-tests`(ii)):
-the axial minimiser on the support `W` for the data of the new sequence (`stepMinimiser`). -/
-abbrev background : GField G C.size :=
-  H.stepMinimiser ℓ σ S.hLR S.W.sites S.V S.Vn
 
 section GaussForm
 

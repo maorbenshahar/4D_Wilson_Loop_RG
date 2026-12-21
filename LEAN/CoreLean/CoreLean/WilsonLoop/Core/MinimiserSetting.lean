@@ -159,7 +159,7 @@ include hS
 `M₁`, `R₂`, `B₃` of `K`. -/
 theorem holds {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O) :
     O.Holds H K.eM₁ K.R₂ K.B₃ :=
-  hO C H hS.L_eq hS.eMc_le_mT hS.cubeTest_eq
+  hO.holds C H hS.L_eq hS.eMc_le_mT hS.cubeTest_eq
 
 /-- `M₁ ≤ L^{m_𝕋 + k}`: by `R₂ M₁ ≤ M_c ≤ L^{m_𝕋}`. -/
 theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=

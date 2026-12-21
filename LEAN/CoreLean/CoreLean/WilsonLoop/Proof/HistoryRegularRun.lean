@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
 import CoreLean.WilsonLoop.Proof.HistoryDensity
 
 /-!

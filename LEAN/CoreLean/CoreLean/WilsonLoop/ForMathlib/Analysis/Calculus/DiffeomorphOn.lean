@@ -140,12 +140,10 @@ theorem inter_preimage (h : IsDiffeomorphOn 𝕜 n f s t) {u : Set F} (hu : IsOp
   image_eq := by rw [image_inter_preimage, h.image_eq]
   isInvertible_fderiv x hx := h.isInvertible_fderiv x hx.1
 
-end IsDiffeomorphOn
-
 /-- **A continuous linear equivalence is a `C^n` diffeomorphism** of every open set onto its
 image. -/
-theorem ContinuousLinearEquiv.isDiffeomorphOn {n : WithTop ℕ∞} (e : E ≃L[𝕜] F) {s : Set E}
-    (hs : IsOpen s) : IsDiffeomorphOn 𝕜 n e s (e '' s) where
+theorem _root_.ContinuousLinearEquiv.isDiffeomorphOn (e : E ≃L[𝕜] F) (hs : IsOpen s) :
+    IsDiffeomorphOn 𝕜 n e s (e '' s) where
   isOpen := hs
   contDiffOn := e.contDiff.contDiffOn
   injOn := e.injective.injOn
@@ -153,10 +151,6 @@ theorem ContinuousLinearEquiv.isDiffeomorphOn {n : WithTop ℕ∞} (e : E ≃L[�
   isInvertible_fderiv _ _ := by
     rw [e.fderiv]
     exact ⟨e, rfl⟩
-
-namespace IsDiffeomorphOn
-
-variable {n : WithTop ℕ∞} {f : E → F} {s : Set E} {t : Set F}
 
 section ContinuousLinearEquiv
 

@@ -27,6 +27,9 @@ its term (`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_s
 
 ## Main statements
 
+* `CubeSystem.cubeSupport_eq_siteBox`, `CubeSystem.mem_cubeSupport_iff`: `□^{∼l}` is a ball about
+  the centre of `□`; `CubeSystem.cubeSupport_subset_unionSites_enlarge_of_dinf_le`: it lies in the
+  cubes of `𝗋_j` touching a cube whose centre is near that of `□`.
 * `Label.enlargedS_eq_biUnion_cubeSupport`: `S_i^{∼2}` is the union of the sets `□^{∼2}` of the
   cubes `□` of `𝗌_i` in `S_i`; `Label.enlargedS_subset_unionSites_enlarge_cover`: it lies in the
   cubes of `𝗋_i` touching a cube which contains one of them.
@@ -111,6 +114,46 @@ theorem disjoint_unionSites_iff {X Y : Finset g.Idx} :
 
 end CubeGrid
 
+/-! ### The sets `□^{∼l}` -/
+
+namespace CubeSystem
+
+variable (C : CubeSystem)
+
+/-- **`□^{∼l}` is the `ℓ^∞`-ball about the centre of `□`** of the radius `(s - 1)/2 + l m`, for the
+sides `s` of `𝗌_j` and `m` of `𝗆_j` (`CubeGrid.unionSites_enlargeIter_refine`). -/
+theorem cubeSupport_eq_siteBox (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) (l : ℕ) :
+    cubeSupport C j hj c l =
+      siteBox ((C.s j hj).centre c) (((C.s j hj).side - 1) / 2 + l * (C.m j hj).side) := by
+  rw [cubeSupport, unionSites_enlargeIter_refine (C.m_side_dvd_s hj), singleton_biUnion]
+
+variable {C} in
+/-- Membership in `□^{∼l}`: the `ℓ^∞`-distance from the centre of `□` is at most
+`(s - 1)/2 + l m` (`cubeSupport_eq_siteBox`). -/
+theorem mem_cubeSupport_iff {j : ℕ} {hj : j ≤ C.k} {c : (C.s j hj).Idx} {l : ℕ}
+    {y : Site C.size} :
+    y ∈ cubeSupport C j hj c l ↔
+      Blocks.dinf y ((C.s j hj).centre c) ≤ ((C.s j hj).side - 1) / 2 + l * (C.m j hj).side := by
+  rw [cubeSupport_eq_siteBox, mem_siteBox]
+
+/-- **`□^{∼l}` lies in the cubes of `𝗋_j` touching a cube `P` of `𝗋_j` whose centre is within `D`
+of that of `□`**, when `(s - 1)/2 + l m + D ≤ (r - 1)/2 + r` for the sides `s`, `m`, `r` of `𝗌_j`,
+`𝗆_j`, `𝗋_j`: the points of `□^{∼l}` lie within `(s - 1)/2 + l m` of the centre of `□`. -/
+theorem cubeSupport_subset_unionSites_enlarge_of_dinf_le {j : ℕ} {hj : j ≤ C.k}
+    (c : (C.s j hj).Idx) (P : (C.r j hj).Idx) {l D : ℕ}
+    (hD : Blocks.dinf ((C.s j hj).centre c) ((C.r j hj).centre P) ≤ D)
+    (hside : ((C.s j hj).side - 1) / 2 + l * (C.m j hj).side + D ≤
+      ((C.r j hj).side - 1) / 2 + (C.r j hj).side) :
+    cubeSupport C j hj c l ⊆ (C.r j hj).unionSites (enlarge {P}) := by
+  intro y hy
+  rw [CubeGrid.mem_unionSites, mem_enlarge]
+  refine ⟨_, mem_singleton_self _, Near.symm (CubeGrid.near_cubeOf_iff_dinf_centre_le.2 ?_)⟩
+  have := Blocks.dinf_triangle y ((C.s j hj).centre c) ((C.r j hj).centre P)
+  have := mem_cubeSupport_iff.1 hy
+  omega
+
+end CubeSystem
+
 /-! ### `S_i^{∼2}` on the grid `𝗆_i` -/
 
 /-- **`□^{∼2}` lies in the cubes of `𝗋_j` touching the cube of `𝗋_j` which contains `□`**
@@ -129,8 +172,7 @@ variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 theorem enlargedS_eq_biUnion_cubeSupport (i : ℕ) (hi : i ≤ C.k) :
     ℓ.enlargedS i hi = ((C.s i hi).inner (ℓ.S i)).biUnion fun c ↦ cubeSupport C i hi c 2 := by
   rw [enlargedS, unionSites_enlargeIter_refine (C.m_side_dvd_s hi)]
-  refine biUnion_congr rfl fun c _ ↦ ?_
-  rw [cubeSupport, unionSites_enlargeIter_refine (C.m_side_dvd_s hi), singleton_biUnion]
+  exact biUnion_congr rfl fun c _ ↦ (C.cubeSupport_eq_siteBox i hi c 2).symm
 
 /-- `□^{∼2} ⊆ S_i^{∼2}` for a cube `□` of `𝗌_i` in `S_i`. -/
 theorem cubeSupport_subset_enlargedS {i : ℕ} {hi : i ≤ C.k} {c : (C.s i hi).Idx}

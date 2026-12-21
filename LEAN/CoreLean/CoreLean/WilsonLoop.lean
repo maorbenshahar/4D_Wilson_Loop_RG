@@ -113,6 +113,7 @@ import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
 import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
 import CoreLean.WilsonLoop.Core.BoundaryChange
 import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
+import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
 import CoreLean.WilsonLoop.Core.BoundaryChangeProp
 import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 import CoreLean.WilsonLoop.Core.BoundaryChangeStep
@@ -512,6 +513,7 @@ import CoreLean.WilsonLoop.Core.LocalisationField
 import CoreLean.WilsonLoop.Core.LocalisationGroups
 import CoreLean.WilsonLoop.Core.LocalisationLocality
 import CoreLean.WilsonLoop.Core.LocalisationNumbers
+import CoreLean.WilsonLoop.Core.LocalisedBackground
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LogInverseGerm
