@@ -21,6 +21,8 @@ bounded factor is bounded by the new term of the term times the bound of the fac
 
 * `HistoryTests.BoundaryChangeStep.integrable_regionInnerIntegrand`: the function under the integral
   over the inner variable is integrable at every outer variable.
+* `HistoryTests.BoundaryChangeStep.norm_regionInnerIntegral_le_mul_measureReal`: the integral over
+  the inner variable of a function bounded by `c` is at most `c` times the volume of the domain.
 * `HistoryTests.BoundaryChangeStep.regionInnerIntegral_mono`,
   `BoundaryChangeStep.regionInnerIntegral_smul`: the integral over the inner variable is monotone
   and linear.
@@ -57,6 +59,31 @@ variable {H : HistoryTests C G} {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {
   {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ) {Λ : Finset (C.r (n + 1) hk).Idx}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- **The function under the integral over the inner variable is bounded by the function**:
+`χ^{(n)}_t(Λ)` takes its values in `[0, 1]`. -/
+theorem norm_regionInnerIntegrand_le {t : ℝ≥0∞} {f : (S.unitBonds → LieSpace S.P.hG) → E} {c : ℝ}
+    (hc : ∀ A, ‖f A‖ ≤ c) (Ain : σ.innerBonds Λ → LieSpace S.P.hG)
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
+    ‖fluctPassProduct hk t (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) •
+      f (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout))‖ ≤ c := by
+  rw [norm_smul, Real.norm_of_nonneg (fluctPassProduct_mem_Icc ..).1]
+  exact (mul_le_of_le_one_left (norm_nonneg _) (fluctPassProduct_mem_Icc ..).2).trans (hc _)
+
+/-- **The function under the integral over the inner variable vanishes off the domain**
+`g ‖A^in‖_∞ ≤ r`, for a threshold `t ≤ r`: where `χ^{(n)}_t(Λ)` does not vanish the inner variable
+lies in the domain (`CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero`). -/
+theorem regionInnerIntegrand_eq_zero_of_notMem_fluctDomain {t : ℝ≥0∞} {r : ℝ}
+    (htr : t ≤ ENNReal.ofReal r) (f : (S.unitBonds → LieSpace S.P.hG) → E)
+    {Ain : σ.innerBonds Λ → LieSpace S.P.hG} (hAin : Ain ∉ fluctDomain S.P.hG S.g r)
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
+    fluctPassProduct hk t (fluctMagnitude S.g (S.fluct (σ.innerOuterFluct S.P.hG Λ Ain Aout)))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) •
+      f (σ.innerOuterFluct S.P.hG Λ Ain (S.outerField Λ Aout)) = 0 := by
+  refine smul_eq_zero_of_left (by_contra fun h ↦ hAin ?_) _
+  rw [S.fluct_innerOuterFluct] at h
+  exact CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero htr h
+
 /-- **The function under the integral over the inner variable is integrable at every outer
 variable** (Core, implicit in `def:step-operation` and the proof of `lem:step-term`), for a bounded
 strongly measurable function `f` of the fluctuation, a coupling `g > 0` and a threshold
@@ -88,12 +115,24 @@ theorem integrable_regionInnerIntegrand (hg : 0 < S.g) {t : ℝ≥0∞} {r : ℝ
     (s := fluctDomain S.P.hG S.g r) ?_ fun Ain hAin ↦ ?_
   · refine Measure.integrableOn_of_bounded (M := c) hK.measure_lt_top.ne
       (hχ.stronglyMeasurable.smul (hf.comp_measurable (hio _).measurable)).aestronglyMeasurable
-      (ae_of_all _ fun Ain ↦ ?_)
-    rw [norm_smul, Real.norm_of_nonneg (fluctPassProduct_mem_Icc ..).1]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (fluctPassProduct_mem_Icc ..).2).trans (hc _)
-  · refine smul_eq_zero_of_left (by_contra fun h ↦ hAin ?_) _
-    rw [S.fluct_innerOuterFluct] at h
-    exact CubeSystem.mem_fluctDomain_of_fluctPassProduct_ne_zero htr h
+      (ae_of_all _ fun Ain ↦ S.norm_regionInnerIntegrand_le hc Ain Aout)
+  · exact S.regionInnerIntegrand_eq_zero_of_notMem_fluctDomain htr f hAin Aout
+
+/-- **The integral over the inner variable of a function bounded by `c` is at most `c` times the
+volume of the domain** `g ‖A^in‖_∞ ≤ r` (Core, the proof of `lem:step-term`, "The change of
+variables"), at every outer variable, for a coupling `g > 0` and a threshold `t ≤ r`: the function
+under the integral vanishes off that compact set
+(`regionInnerIntegrand_eq_zero_of_notMem_fluctDomain`) and is bounded by `c`
+(`norm_regionInnerIntegrand_le`).  No measurability is needed. -/
+theorem norm_regionInnerIntegral_le_mul_measureReal (hg : 0 < S.g) {t : ℝ≥0∞} {r : ℝ}
+    (htr : t ≤ ENNReal.ofReal r) {f : (S.unitBonds → LieSpace S.P.hG) → E} {c : ℝ}
+    (hc : ∀ A, ‖f A‖ ≤ c) (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
+    ‖S.regionInnerIntegral Λ t f Aout‖ ≤
+      c * volume.real (fluctDomain S.P.hG S.g r : Set (σ.innerBonds Λ → LieSpace S.P.hG)) := by
+  rw [regionInnerIntegral, ← setIntegral_eq_integral_of_forall_compl_eq_zero fun Ain hAin ↦
+    S.regionInnerIntegrand_eq_zero_of_notMem_fluctDomain htr f hAin Aout]
+  exact norm_setIntegral_le_of_norm_le_const (isCompact_fluctDomain hg r).measure_lt_top
+    fun Ain _ ↦ S.norm_regionInnerIntegrand_le hc Ain Aout
 
 /-- **The integral over the inner variable is monotone** on the nonnegative functions, at every
 outer variable, the larger function being bounded and strongly measurable

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CarriedFactor
+import CoreLean.WilsonLoop.Core.StepTermBound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.MulBounded
 import CoreLean.WilsonLoop.Lattice.ActionBound
 
@@ -24,7 +25,9 @@ operations of the construction carry from one order to the next:
   (`HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`, `Core/StepBoxTests.lean`),
   and an analytic part, that
   the integrand is dominated by `χ_{n+1}(Ω_{n+1})` times any bound of `ζ(Ω^c_{n+1})`
-  (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, `sorry`);
+  (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, from the bound at a fibre
+  in `Core/StepTermBound.lean`, which rests on the bound of `|det DΨ_{n+1}|`,
+  `BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`, `sorry`);
 * the operation `𝐑` (Core `def:r-operation`, `lem:box-tests`): a part of `𝐑` on a term dominated
   by these tests is dominated by its test function `χ_n(Ω'_n)`
   (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, in `Core/ROperationTestBound.lean`).
@@ -39,7 +42,7 @@ operations of the construction carry from one order to the next:
 * `CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO`: `Φ` is bounded if `F =O[⊤] χ_n(Ω_n)`.
 * `CoreTerm.norm_historyFactor_le`, `CoreTerm.isBigO_integrand_mulFactor`: the factor of a history
   is bounded and keeps the domination.
-* `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le` (`sorry`, tentative),
+* `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`,
   `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`: the new terms of a step are dominated by
   the tests of a fresh density.
 * `Density.isBigO_integrand_term_stepOpt`: so are the terms of `T ϱ`, for step data with which the
@@ -159,20 +162,28 @@ theorem freshTest_mulFactor (P : OperationParams) (a : ℝ) :
 
 /-- **The new terms of a step are dominated by their test function and by the bounds of the weight
 `ζ(Ω^c_{n+1})`** (Core, `lem:step-term`, the proof, "The Gaussian weight";
-`prop:boundary-change`(i), `lem:change-terms`(i)): under the hypotheses with which the step
-carries a bounded factor (`StepFactorHyp`, among them `Φ` bounded), if
+`prop:boundary-change`(i), `lem:change-terms`(i), `lem:jacobian-factor`(ii),(iv)): under the
+hypotheses with which the step carries a bounded factor (`StepFactorHyp`, among them `Φ` bounded),
+if
 `ζ(Ω^c_{n+1})(V_n, V_{n+1}) ≤ F(V_{n+1})` then the integrand of a new term is at most a constant
 times `χ_{n+1}(Ω_{n+1}) F` at the block field.  The integrand is the outer factor (with
 `χ_{n+1}(Ω_{n+1})` at the block field, `e^{E₀}`, `z^{(n)}`, `|det DΨ_{n+1}|` and the weight
 `regionChangeWeight`) times the integral over the inner variable of
 `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆} (𝒥 / 𝒥|_{A=0}) Φ`, and `ζ` reads the inner
-variable only through `V_n`.  The other factors are bounded: `Φ` by the hypothesis, the tests by
-`1`, `|det DΨ_{n+1}|`, `𝒥 / 𝒥|_{A=0}` and `z^{(n)}` on the compact closures of the domains of the
-inner and outer variables (`prop:boundary-change`(i): `Ψ_{n+1}` is a diffeomorphism near them;
-`lem:change-terms`(i)), the fields ranging over the compact set `𝒲`.
+variable only through `V_n`.  At each fibre the other factors are bounded
+(`HistoryTests.StepIdentitySetting.norm_stepTermIntegrand_le_mul`) by constants which serve all
+fibres: `Φ` by the hypothesis, the tests by `1`, `z^{(n)}` by `centralFactor_stepReference_le`,
+`𝒥 / 𝒥|_{A=0}` uniformly over the settings of the fibres
+(`exists_forall_setting_abs_stepJacobianRatio_le`), `|det DΨ_{n+1}|` on `𝒜'` uniformly over the
+steps under the hypotheses of `prop:boundary-change`
+(`BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`, from `lem:change-terms`(i) and
+the bound (i) of `prop:boundary-change`), and the integral over the inner variable by the volume
+of its domain.  Where the plaquette tests of `Ω^{∼2}_{n+1}` fail or `W ∉ 𝒲` the integrand
+vanishes.
 
-The uniform bound of these factors of the measure is ours: the Core keeps them in the operation
-`𝐓_{n+1}` of the new term and bounds only `Φ`.  `sorry`.  Tentative. -/
+The uniform bound of these factors of the measure is ours, an immediate consequence of the
+Core's bounds: the Core keeps them in the operation `𝐓_{n+1}` of the new term and bounds only
+`Φ`. -/
 theorem StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le {r : ℝ} {L : ℕ}
     {O : OldTestsConstants} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
@@ -184,7 +195,41 @@ theorem StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le {r : ℝ} {L :
     (t.newStepTerm c f T hT Ω R t' Λ).integrand =O[⊤] fun y ↦
       (t.newStepTerm c f T hT Ω R t' Λ).testFunction c y *
         F ((t.newStepTerm c f T hT Ω R t' Λ).toBlock y) := by
-  sorry
+  obtain ⟨cΦ, hΦ⟩ := h.bounded
+  obtain ⟨B, hB, hN⟩ := h.boundaryChange
+  obtain ⟨cJ, hcJ, hJ⟩ := T.exists_forall_setting_abs_stepJacobianRatio_le Ω
+  obtain ⟨cD, hcD, hD⟩ := (T.boundaryChangeHolds hB).exists_abs_det_fderiv_change_le
+    (Label.StepChoice.ofCascade Ω R Λ)
+  refine isBigO_iff.2 ⟨T.stepTermConstant Ω R Λ cD cJ cΦ, Eventually.of_forall fun y ↦ ?_⟩
+  let y' : t.stepTermField c f T Ω R Λ := y
+  have hM0 := T.stepTermConstant_nonneg (Ω := Ω) (R := R) (Λ := Λ) hcD hcJ
+    ((norm_nonneg _).trans (hΦ (f.fibrePoint (stepTermFibre y') fun _ ↦ 1)))
+  have hR : 0 ≤ T.stepTermConstant Ω R Λ cD cJ cΦ *
+      ‖(t.newStepTerm c f T hT Ω R t' Λ).testFunction c y *
+        F ((t.newStepTerm c f T hT Ω R t' Λ).toBlock y)‖ :=
+    mul_nonneg hM0 (norm_nonneg _)
+  rw [integrand_newStepTerm]
+  by_cases hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)
+  swap
+  · simpa [hm] using hR
+  simp only [hm, ↓reduceIte]
+  set T' := T.componentFibre hT f (stepTermFibre y')
+  by_cases hw : stepTermW y' ∈ T'.regularSet Ω (stepTermVout y')
+  swap
+  · rwa [show t.stepTermIntegrand c f T hT Ω R t' Λ y' = 0 from
+      HistoryTests.StepIdentitySetting.stepTermIntegrand_of_notMem_regularSet hw, norm_zero]
+  by_cases hP : c.historyTests.plaquetteTestProduct n hk (t.label.stepTestRegion Ω)
+      (T'.fibreField Ω (stepTermW y') (T'.outField Ω (stepTermVout y'))) = 0
+  · rwa [show t.stepTermIntegrand c f T hT Ω R t' Λ y' = 0 from
+      HistoryTests.StepIdentitySetting.stepTermIntegrand_eq_zero_of_plaquetteTestProduct_eq_zero hP,
+      norm_zero]
+  have hS := T'.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ)
+    (T'.boundaryChangeParams hN _ (h.Λ_subset Ω)) hw hP
+  refine (HistoryTests.StepIdentitySetting.norm_stepTermIntegrand_le_mul hw h.ϑ_le
+    (fun V ↦ hΦ _) (hJ T' _ _ hw) hcD (hD _ hS) (fun V ↦ hF V _) (stepTermAout y')).trans
+    (mul_le_mul_of_nonneg_left ?_ hM0)
+  rw [testFunction, HistoryTests.labelTest, label_newStepTerm, Label.densityTestRegion_step]
+  exact le_abs_self _
 
 /-- **The new terms of a step are dominated by the tests of a fresh density** (Core,
 `lem:box-tests`, `def:step-weights`(i)): under the hypotheses with which the step carries a bounded

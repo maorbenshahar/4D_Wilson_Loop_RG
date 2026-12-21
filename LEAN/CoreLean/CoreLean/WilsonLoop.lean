@@ -813,6 +813,7 @@ import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.StepStencil
+import CoreLean.WilsonLoop.Core.StepTermBound
 import CoreLean.WilsonLoop.Core.StepTermDensity
 import CoreLean.WilsonLoop.Core.StepTermExchange
 import CoreLean.WilsonLoop.Core.StepTermIdentity

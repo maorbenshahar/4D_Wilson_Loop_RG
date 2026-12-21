@@ -363,14 +363,11 @@ theorem regionTest_ne_zero_and_exists_stepZeta_ne_zero {Ω : ℓ.newRegions hk}
   rw [stepTermIntegrand_of_mem hw hA] at h
   obtain ⟨hc, hI⟩ := smul_ne_zero_iff.1 h
   refine ⟨?_, ?_⟩
-  · unfold stepOuterWeight at hc
-    exact left_ne_zero_of_mul (left_ne_zero_of_mul (left_ne_zero_of_mul hc))
-  · unfold BoundaryChangeStep.regionInnerIntegral at hI
-    obtain ⟨Ain, hAin⟩ := not_forall.1 fun h0 ↦ hI (integral_eq_zero_of_ae (ae_of_all _ h0))
+  · exact regionTest_ne_zero_of_stepOuterWeight_ne_zero (left_ne_zero_of_mul hc)
+  · obtain ⟨Ain, hAin⟩ := exists_ne_zero_of_integral_ne_zero hI
     obtain ⟨-, hF⟩ := Set.indicator_apply_ne_zero.1 (smul_ne_zero_iff.1 hAin).2
-    have hF' := left_ne_zero_of_mul (smul_ne_zero_iff.1 (Function.mem_support.1 hF)).1
-    unfold stepFieldWeight at hF'
-    exact ⟨_, left_ne_zero_of_mul (left_ne_zero_of_mul hF')⟩
+    exact ⟨_, stepZeta_ne_zero_of_stepFieldWeight_ne_zero
+      (left_ne_zero_of_mul (smul_ne_zero_iff.1 (Function.mem_support.1 hF)).1)⟩
 
 end HistoryTests.StepIdentitySetting
 
@@ -436,9 +433,10 @@ theorem hasBoxTests_newStepTerm (f : t.ComponentForm)
     (t.newStepTerm c f T hT Ω R t' Λ).HasBoxTests c P := by
   intro y hy X hX
   rw [integrand_newStepTerm] at hy
-  split_ifs at hy
+  by_cases hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ)
   swap
-  · exact absurd rfl hy
+  · simp [hm] at hy
+  simp only [hm, ↓reduceIte] at hy
   obtain ⟨hχ, V, hζ⟩ :=
     (T.componentFibre hT f (stepTermFibre y)).regionTest_ne_zero_and_exists_stepZeta_ne_zero hy
   refine c.historyTests.regionTest_sdiff_oldNbhd_ne_zero hX ?_

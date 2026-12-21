@@ -235,6 +235,23 @@ theorem stepOuterWeight_nonneg (g : ℝ) (w : (ℓ.stepCoordinateSets hLR Ω).co
   mul_nonneg (mul_nonneg (H.regionTest_mem_Icc ..).1 (Real.exp_pos _).le)
     (centralFactor_nonneg _ _)
 
+variable {H ℓ hLR Ω W V} in
+/-- **`χ_{n+1}(Ω_{n+1})` is a factor of `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`**: where the product does
+not vanish, neither does the test function of `Ω_{n+1}` at the field `(W, M(V^{out}_n))`. -/
+theorem regionTest_ne_zero_of_stepOuterWeight_ne_zero {g : ℝ}
+    {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier} {Vo : GField G (C.cellNum n)}
+    (h : H.stepOuterWeight ℓ hLR Ω W V g w Vo ≠ 0) :
+    H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (H.stepNewField ℓ hLR Ω w Vo) ≠ 0 :=
+  left_ne_zero_of_mul (left_ne_zero_of_mul h)
+
+variable {H ℓ} in
+/-- **`ζ(Ω^c_{n+1})` is a factor of `ζ χ_n e^{-g_n^{-2} 𝐆}`**: where the product does not vanish,
+neither does `ζ(Ω^c_{n+1})`. -/
+theorem stepZeta_ne_zero_of_stepFieldWeight_ne_zero {Ω : Finset (C.r (n + 1) hk).Idx} {g : ℝ}
+    {Vn : GField G (C.cellNum n)} {Vn' : GField G (C.cellNum (n + 1))}
+    (h : H.stepFieldWeight ℓ Ω g Vn Vn' ≠ 0) : H.stepZeta ℓ hk g Ω Vn Vn' ≠ 0 :=
+  left_ne_zero_of_mul (left_ne_zero_of_mul h)
+
 /-! ### The integrands and the terms -/
 
 /-- **The factors `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)} (𝒥 / 𝒥|_{A=0})

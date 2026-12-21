@@ -204,9 +204,11 @@ terms of a step by the tests of a fresh density
 (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`) and its transport by the operation `𝐑`
 (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, proved), with the geometry of the proof of
 `lem:box-tests` (`Label.mem_refine_D₁_of_mem_freshTestCubes_step`, proved).  One named `sorry`
-remains below it (debt #920), in the step: the bound of the factors of the measure of a new term
-(`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, tentative: the Core keeps
-them in the operation `𝐓_{n+1}`). -/
+remains below it (debt #920), in the step: the bound of `|det DΨ_{n+1}|` on `𝒜'`
+(`BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`, from the proof of
+`prop:boundary-change`(ii)), which bounds the factors of the measure of a new term
+(`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`; the Core keeps them in the
+operation `𝐓_{n+1}`). -/
 theorem exists_norm_reducedIntegrand_historyDensity_le {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :

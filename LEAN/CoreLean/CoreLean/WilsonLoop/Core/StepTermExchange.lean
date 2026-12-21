@@ -91,17 +91,15 @@ variable (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 `T₂`** (Core, `def:step-weights`(iii), `eq:step-constant`, `lem:jacobian-factor`(ii),(iv)): the
 test lies in `[0, 1]` (`regionTest_mem_Icc`), `E₀` reads only `g_n`, `ε_n` and `Ω_{n+1}`, and the
 factor `z^{(n)}` of the central bonds at the reference field of a field `W ∈ 𝒲` is at most
-`(L^{3d} e^{d/3})^{#𝖼'}` (`centralFactor_stepReference_le`). -/
+`z̄ = (L^{3d} e^{d/3})^{#𝖼'}` (`stepCentralBound`, `centralFactor_stepReference_le`). -/
 theorem exists_forall_abs_stepOuterWeight_le (Ω : ℓ.newRegions hk) :
     ∃ c, ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
       (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →
       |H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout)| ≤ c := by
-  set d := Module.finrank ℝ (GaugeGroup.LieSpace H.cubeTest.hG)
   set e := Real.exp (stepConstant H.cubeTest.hG C.toScales n hk T.g (H.ε n).toReal
     ((C.r (n + 1) hk).unionSites Ω))
   have he : 0 < e := Real.exp_pos _
-  refine ⟨e * ((C.L : ℝ) ^ (3 * d) * Real.exp (d / 3)) ^ (ℓ.stepCoordinateSets T.hLR Ω).coarse.card,
-    fun Vout w hw ↦ ?_⟩
+  refine ⟨e * H.stepCentralBound ℓ T.hLR Ω, fun Vout w hw ↦ ?_⟩
   rw [abs_of_nonneg (stepOuterWeight_nonneg ..), stepOuterWeight]
   exact mul_le_mul (mul_le_of_le_one_left he.le (H.regionTest_mem_Icc ..).2)
     (T.centralFactor_stepReference_le Ω hw) (T.centralFactor_stepReference_nonneg Ω Vout w) he.le
