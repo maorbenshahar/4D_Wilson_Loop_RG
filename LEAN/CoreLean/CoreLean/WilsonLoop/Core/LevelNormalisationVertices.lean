@@ -1,9 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlochVertexCalculus
+import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
+import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
 
 /-!
 # The vertices of the operators of the normalisation of a step
@@ -257,6 +258,13 @@ theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSp
   have _ := @HasBlochVertexSymbolsAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- the inverses of the operators of the old sequence: the expansion `-A⁻¹ A' A⁻¹`
   have _ := @HasBlochVertexSymbolsAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- the transposes `C^*`: the adjoints of the symbols of `C` at the conjugate cell values
+  have _ := @HasBlochVertexSymbolsAlong.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- the conjugate values `ū` in the symbols of `C^*` are the matrix adjoints `uᴴ` in `𝔤^c`
+  have _ := @GaugeGroup.LieSpace.coe_realForm_conjₛₗ_apply
+  -- the factors of `Γ` read on the bonds of the top lattice (the one-point cell chart), such as
+  -- the operators of the top level: their symbols at the Bloch waves are vertex symbols
+  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-! ### The symbols of the vertices -/

@@ -1,7 +1,9 @@
 import CoreLean.WilsonLoop.Core.VertexChainRule
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 
 /-!
 # The derivatives of families of maps at the complex fields
@@ -285,5 +287,72 @@ theorem _root_.Representation.smul_const_mem_isotypic_translation {β M : Type*}
   rw [this, mul_smul]
 
 end Twisted
+
+/-! ### The symmetry of the second derivative and the derivatives of the transposes -/
+
+section Adjoint
+
+variable {Z Vz V W V₁ W₁ : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [AddCommGroup Vz]
+  [Module ℂ Vz] [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁] [Module ℂ W₁]
+  (ez : RealForm Z Vz)
+
+/-- **The second derivative at the complex fields of a `C²` family is symmetric**, the second
+derivative being symmetric (`ContDiffAt.isSymmSndFDerivAt`). -/
+theorem complexDeriv₂Map_comm [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W]
+    [NormedSpace ℝ W] (e : RealForm V V₁) (e' : RealForm W W₁) {G : Z → V →L[ℝ] W}
+    (hG : ContDiffAt ℝ 2 G 0) (z z' : Vz) :
+    complexDeriv₂Map ez e e' G z z' = complexDeriv₂Map ez e e' G z' z := by
+  have h : complexDeriv₂Map ez e e' G = (complexDeriv₂Map ez e e' G).flip :=
+    ez.ext_incl fun x ↦ ez.ext_incl fun y ↦ by
+      rw [LinearMap.flip_apply, complexDeriv₂Map_incl_incl, complexDeriv₂Map_incl_incl,
+        hG.isSymmSndFDerivAt (by simp) x y]
+  exact LinearMap.congr_fun (LinearMap.congr_fun h z) z'
+
+variable [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+  [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
+  (e : RealForm V V₁) (e' : RealForm W W₁)
+
+/-- **The derivative of the transposes at the complex fields is the adjoint of the derivative at
+the conjugate field**: `(Gᵀ)~₁[z] = (G̃₁[z̄])^*` (`RealForm.conjAdjoint`), the derivatives of `Gᵀ`
+being the transposes of those of `G` and the extension of a transpose the adjoint of the
+extension (`RealForm.extendHom_adjoint_continuousLinearMap`). -/
+theorem complexDerivMap_adjoint (G : Z → V →L[ℝ] W) :
+    complexDerivMap ez e' e (fun x ↦ ContinuousLinearMap.adjoint (G x)) =
+      ez.conjAdjoint e e' (complexDerivMap ez e e' G) := by
+  have hd : fderiv ℝ (fun x ↦ ContinuousLinearMap.adjoint (G x)) 0 =
+      (ContinuousLinearMap.realAdjoint (V := V) (W := W)).toContinuousLinearMap.comp
+        (fderiv ℝ G 0) :=
+    ContinuousLinearMap.realAdjoint.comp_fderiv (f := G)
+  refine ez.ext_incl fun x ↦ ?_
+  rw [complexDerivMap_incl, RealForm.conjAdjoint_apply, RealForm.conjₛₗ_incl,
+    complexDerivMap_incl, ← RealForm.extendHom_adjoint_continuousLinearMap, hd,
+    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearMap.realAdjoint_apply]
+
+/-- **The second derivative of the transposes at the complex fields is the adjoint of the second
+derivative at the conjugate fields**: `(Gᵀ)~₂[z, z'] = (G̃₂[z̄, z̄'])^*`
+(`RealForm.conjAdjoint₂`). -/
+theorem complexDeriv₂Map_adjoint (G : Z → V →L[ℝ] W) :
+    complexDeriv₂Map ez e' e (fun x ↦ ContinuousLinearMap.adjoint (G x)) =
+      ez.conjAdjoint₂ e e' (complexDeriv₂Map ez e e' G) := by
+  have hd : fderiv ℝ (fderiv ℝ fun x ↦ ContinuousLinearMap.adjoint (G x)) 0 =
+      ((ContinuousLinearEquiv.refl ℝ Z).arrowCongr
+        (ContinuousLinearMap.realAdjoint (V := V) (W := W))).toContinuousLinearMap.comp
+        (fderiv ℝ (fderiv ℝ G) 0) := by
+    have h₁ : fderiv ℝ (fun x ↦ ContinuousLinearMap.adjoint (G x)) = fun x ↦
+        (ContinuousLinearMap.realAdjoint (V := V) (W := W)).toContinuousLinearMap.comp
+          (fderiv ℝ G x) :=
+      funext fun x ↦ ContinuousLinearMap.realAdjoint.comp_fderiv (f := G)
+    rw [h₁]
+    exact fderiv_continuousLinearEquiv_comp _ _ _
+  refine ez.ext_incl fun x ↦ ez.ext_incl fun y ↦ ?_
+  rw [complexDeriv₂Map_incl_incl, RealForm.conjAdjoint₂_apply, RealForm.conjₛₗ_incl,
+    RealForm.conjₛₗ_incl, complexDeriv₂Map_incl_incl,
+    ← RealForm.extendHom_adjoint_continuousLinearMap, hd]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearEquiv.arrowCongr_apply, ContinuousLinearEquiv.refl_symm,
+    ContinuousLinearEquiv.refl_apply, ContinuousLinearMap.realAdjoint_apply]
+
+end Adjoint
 
 end CoreLean.WilsonLoop

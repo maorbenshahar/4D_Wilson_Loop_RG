@@ -29,6 +29,12 @@ Bloch blocks are sums of complex fibre traces (`Representation.fibreTrace`,
 * `RealForm.isComplexification_translation`, `RealForm.isComplexification_translationL2`: the
   translations of the complex functions complexify those of the real functions, and those of the
   real `ℓ²` functions.
+* `RealForm.IsComplexification.unique`: a complex representation complexifies at most one real
+  representation along a real form.
+* `RealForm.IsComplexification.eq_translationL2`,
+  `RealForm.IsComplexification.isUnitary_of_translation`: a real representation complexified to
+  the translations of the complex functions is the translation of the real `ℓ²` functions, so it
+  is unitary.
 -/
 
 namespace RealForm
@@ -77,6 +83,12 @@ theorem IsComplexification.isIntertwiningMap_extend (h : e.IsComplexification ρ
     {f : E →ₗ[ℝ] E} (hf : ρ.IsIntertwiningMap ρ f) : σ.IsIntertwiningMap σ (e.extend f) := by
   simpa using h.isIntertwiningMap_extendHom h hf
 
+/-- **A complex representation complexifies at most one real representation** along a given real
+form: the inclusion is injective. -/
+theorem IsComplexification.unique {ρ' : Representation ℝ G E} (h : e.IsComplexification ρ σ)
+    (h' : e.IsComplexification ρ' σ) : ρ = ρ' :=
+  MonoidHom.ext fun g ↦ LinearMap.ext fun v ↦ e.incl_injective (by rw [h, h'])
+
 end IsComplexification
 
 section Translation
@@ -100,6 +112,27 @@ theorem isComplexification_translationL2 {E : Type*} [NormedAddCommGroup E] [Inn
     (piLp (fun _ : X ↦ e) 2).IsComplexification (Representation.translationL2 ℝ E H X)
       (Representation.translation ℂ V H X) :=
   fun _ _ ↦ rfl
+
+/-- **A real representation complexified to the translations of the complex functions is the
+translation of the real `ℓ²` functions** (`isComplexification_translationL2`,
+`IsComplexification.unique`). -/
+theorem IsComplexification.eq_translationL2 {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {e : RealForm E V}
+    {ρ : Representation ℝ (Multiplicative H) (PiLp 2 fun _ : X ↦ E)}
+    (h : (piLp (fun _ : X ↦ e) 2).IsComplexification ρ (Representation.translation ℂ V H X)) :
+    ρ = Representation.translationL2 ℝ E H X :=
+  h.unique (isComplexification_translationL2 H X e)
+
+/-- **A real representation complexified to the translations of the complex functions is
+unitary** on the `ℓ²` functions on a finite set: it is the translation of the real `ℓ²` functions
+(`IsComplexification.eq_translationL2`, `Representation.isUnitary_translationL2`). -/
+theorem IsComplexification.isUnitary_of_translation [Fintype X] {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] {e : RealForm E V}
+    {ρ : Representation ℝ (Multiplicative H) (PiLp 2 fun _ : X ↦ E)}
+    (h : (piLp (fun _ : X ↦ e) 2).IsComplexification ρ (Representation.translation ℂ V H X)) :
+    ρ.IsUnitary := by
+  rw [h.eq_translationL2]
+  exact Representation.isUnitary_translationL2
 
 end Translation
 

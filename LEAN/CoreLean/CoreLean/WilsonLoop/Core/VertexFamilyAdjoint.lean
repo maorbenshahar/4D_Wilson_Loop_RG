@@ -14,10 +14,11 @@ family of its transposes `b ↦ A(b)ᵀ`, and its symbols are the adjoints of th
 shifted momenta.
 
 The vertex of `Aᵀ` at a complex field `w` is the adjoint of the vertex of `A` at `w̄`
-(`complexVertex_adjoint`): the derivatives of `Aᵀ` are the transposes of those of `A`, and the
-complex extension of a transpose is the adjoint of the extension
-(`RealForm.extendHom_adjoint_continuousLinearMap`),
-conjugate linear in the coefficient.  At the plane wave `e^{ip·x}` the vertex of `A` at its
+(`complexVertex_adjoint`), the case of the plane waves of the rule for the derivatives at all
+complex fields (`complexDerivMap_adjoint`): the derivatives of `Aᵀ` are the transposes of those of
+`A`, and the complex extension of a transpose is the adjoint of the extension, conjugate linear in
+the coefficient.  The same rule at the Bloch waves is `HasBlochVertexSymbolsAlong.adjoint`
+(`Core/BlochVertexAdjoint.lean`).  At the plane wave `e^{ip·x}` the vertex of `A` at its
 conjugate shifts the quasi-momenta by `-p`; the adjoint of a map which shifts them by `-p` shifts
 them by `p`, and its fibre at `p'` is the adjoint of the fibre of the map at `p' + p`
 (`Representation.IsTwistedIntertwiningMap.isAdjointPair_blochFibre`,
@@ -115,42 +116,34 @@ variable {β E V W V₁ W₁ : Type*} [Fintype β] [DecidableEq β] [NormedAddCo
   [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup W₁] [Module ℂ W₁]
   (e : RealForm V V₁) (e' : RealForm W W₁)
 
+omit [Fintype β] [DecidableEq β] in
+/-- The conjugate of the complex field `w ⊗ X` is `w̄ ⊗ X`. -/
+theorem conjₛₗ_pi_smul_incl {E' : Type*} [AddCommGroup E'] [Module ℂ E'] (eE : RealForm E E')
+    (X : E) (w : β → ℂ) :
+    (RealForm.pi fun _ : β ↦ eE).conjₛₗ (fun b ↦ w b • eE.incl X) =
+      fun b ↦ star w b • eE.incl X :=
+  funext fun b ↦ by
+    rw [RealForm.pi_conjₛₗ_apply, LinearMap.map_smulₛₗ, RealForm.conjₛₗ_incl, Pi.star_apply,
+      RCLike.star_def]
+
 /-- **The vertex of the transposes is the adjoint of the vertex at the conjugate field**:
 `(Aᵀ)~₁[w] = (Ã₁[w̄])^*`. -/
 theorem complexVertex_adjoint (A : (β → E) → V →L[ℝ] W) (X : E) (w : β → ℂ) :
     complexVertex e' e (fun b ↦ ContinuousLinearMap.adjoint (A b)) X w =
       e.adjoint e' (complexVertex e e' A X (star w)) := by
-  have hd : fderiv ℝ (fun b ↦ ContinuousLinearMap.adjoint (A b)) 0 =
-      (ContinuousLinearMap.realAdjoint (V := V) (W := W)).toContinuousLinearMap.comp
-        (fderiv ℝ A 0) :=
-    ContinuousLinearMap.realAdjoint.comp_fderiv (f := A)
-  rw [complexVertex_apply, complexVertex_apply, ← RealForm.adjointₛₗ_apply, map_sum]
-  simp only [hd, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearMap.realAdjoint_apply, RealForm.extendHom_adjoint_continuousLinearMap,
-    LinearMap.map_smulₛₗ, RealForm.adjointₛₗ_apply, Pi.star_apply, RCLike.star_def,
-    Complex.conj_conj]
+  rw [complexVertex_eq_complexDerivMap e' e (Complexification.realForm E),
+    complexVertex_eq_complexDerivMap e e' (Complexification.realForm E), complexDerivMap_adjoint,
+    RealForm.conjAdjoint_apply, conjₛₗ_pi_smul_incl]
 
 /-- **The vertex of second order of the transposes is the adjoint of the vertex at the conjugate
 fields**: `(Aᵀ)~₂[w, w'] = (Ã₂[w̄, w̄'])^*`. -/
 theorem complexVertex₂_adjoint (A : (β → E) → V →L[ℝ] W) (X : E) (w w' : β → ℂ) :
     complexVertex₂ e' e (fun b ↦ ContinuousLinearMap.adjoint (A b)) X w w' =
       e.adjoint e' (complexVertex₂ e e' A X (star w) (star w')) := by
-  have hd : fderiv ℝ (fderiv ℝ fun b ↦ ContinuousLinearMap.adjoint (A b)) 0 =
-      ((ContinuousLinearEquiv.refl ℝ (β → E)).arrowCongr
-        (ContinuousLinearMap.realAdjoint (V := V) (W := W))).toContinuousLinearMap.comp
-        (fderiv ℝ (fderiv ℝ A) 0) := by
-    have h₁ : fderiv ℝ (fun b ↦ ContinuousLinearMap.adjoint (A b)) = fun x ↦
-        (ContinuousLinearMap.realAdjoint (V := V) (W := W)).toContinuousLinearMap.comp
-          (fderiv ℝ A x) :=
-      funext fun x ↦ ContinuousLinearMap.realAdjoint.comp_fderiv (f := A)
-    rw [h₁]
-    exact fderiv_continuousLinearEquiv_comp _ _ _
-  rw [complexVertex₂_apply, complexVertex₂_apply, ← RealForm.adjointₛₗ_apply, map_sum]
-  simp only [hd, map_sum, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearEquiv.arrowCongr_apply, ContinuousLinearEquiv.refl_symm,
-    ContinuousLinearEquiv.refl_apply, ContinuousLinearMap.realAdjoint_apply,
-    RealForm.extendHom_adjoint_continuousLinearMap, LinearMap.map_smulₛₗ,
-    RealForm.adjointₛₗ_apply, Pi.star_apply, RCLike.star_def, map_mul, Complex.conj_conj]
+  rw [complexVertex₂_eq_complexDeriv₂Map e' e (Complexification.realForm E),
+    complexVertex₂_eq_complexDeriv₂Map e e' (Complexification.realForm E),
+    complexDeriv₂Map_adjoint, RealForm.conjAdjoint₂_apply, conjₛₗ_pi_smul_incl,
+    conjₛₗ_pi_smul_incl]
 
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
 /-- **The vertex of second order of a `C²` family is symmetric** in its two fields, the second
@@ -158,9 +151,8 @@ derivative being symmetric (`ContDiffAt.isSymmSndFDerivAt`). -/
 theorem complexVertex₂_comm {A : (β → E) → V →L[ℝ] W} (hA : ContDiffAt ℝ 2 A 0)
     (X : E) (w w' : β → ℂ) :
     complexVertex₂ e e' A X w w' = complexVertex₂ e e' A X w' w := by
-  rw [complexVertex₂_apply, complexVertex₂_apply, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun b' _ ↦ ?_
-  rw [mul_comm, hA.isSymmSndFDerivAt (by simp) (Pi.single b' X) (Pi.single b X)]
+  simp only [complexVertex₂_eq_complexDeriv₂Map e e' (Complexification.realForm E)]
+  exact complexDeriv₂Map_comm _ e e' hA _ _
 
 end Vertex
 
@@ -218,7 +210,8 @@ variable {D D' E E₀ E₀' V₀ W₀ : Type*} [Fintype D] [Fintype D']
 
 /-- **The symbols of the vertices of the transposes** (Supplement `S-eq:vertex-symbols`,
 `S-sec:symbols`, "Symbols"): if the family `A` of maps of the `ℓ²` fields of the tori, between
-unitary representations of the translations complexified on the fields with values in `V₀`, `W₀`,
+representations of the translations complexified on the fields with values in `V₀`, `W₀` (hence
+unitary, `RealForm.IsComplexification.isUnitary_of_translation`),
 is covariant near `0` and of class `C²` there, and its vertices have the symbols `s₁`, `s₁'`,
 `s₂`, then the vertices of its transposes `b ↦ A(b)ᵀ` have the symbols `s₁'(p' + p, p)^*`,
 `s₁(p' - p, p)^*` and `s₂(p', p)_{νμ}^*`: the vertex of `Aᵀ` at a field is the adjoint of the
@@ -230,7 +223,6 @@ theorem HasVertexSymbolsAlong.adjoint
       (translation ℂ V₀ (Site (K a)) (Y a)))
     (hσ : ∀ a, (RealForm.piLp (fun _ : Y' a ↦ e₀') 2).IsComplexification (σ a)
       (translation ℂ W₀ (Site (K a)) (Y' a)))
-    (hρu : ∀ a, (ρ a).IsUnitary) (hσu : ∀ a, (σ a).IsUnitary)
     (hA : ∀ (a : α) q,
       (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsCovariantNear (ρ a) (σ a) (A a q) 0)
     (hA₂ : ∀ a q, ContDiffAt ℝ 2 (A a q) 0)
@@ -252,7 +244,8 @@ theorem HasVertexSymbolsAlong.adjoint
   have hadj := RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
     (RealForm.piLp (fun _ : D' ↦ e₀') 2)
   -- the transposes are covariant, so their vertices shift the quasi-momenta too
-  have hAt (a : α) (q : Site (K a)) := (hA a q).adjoint (hρu a) (hσu a)
+  have hAt (a : α) (q : Site (K a)) :=
+    (hA a q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
   refine ⟨fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
   · refine (((h.vertex' ν X).shift 1).map hadj).mono (S' := {0, 1}) (by decide) |>.congr
       (fun a q' q ↦ ?_) fun p' p ↦ by rw [one_zsmul]
@@ -282,35 +275,38 @@ theorem HasVertexSymbolsAlong.adjoint
         X) (by rwa [neg_zero]), zero_smul, sub_zero]
 
 /-- **The adjoint rule** (implicit in Supplement `S-sec:symbols`, "Symbols", and
-`S-eq:vertex-symbols`): if `A` is a vertex family of maps
-of the `ℓ²` fields of the tori with the symbols `s`, between unitary representations of the
-translations, then its transposes `b ↦ A(b)ᵀ` are a vertex family with the symbols
-`s.adjoint e₀ e₀'` (`HasVertexSymbolsAlong.adjoint`; the symbol `f₀(p')^*` at `0`,
-`blochFibre_adjoint_of_isTwistedIntertwiningMap` with no shift). -/
+`S-eq:vertex-symbols`): if `A` is a vertex family of maps of the `ℓ²` fields of the tori with
+the symbols `s`, between representations complexified to the translations (hence unitary,
+`RealForm.IsComplexification.isUnitary_of_translation`), then its transposes `b ↦ A(b)ᵀ` are a
+vertex family with the symbols `s.adjoint e₀ e₀'` (`HasVertexSymbolsAlong.adjoint`; the symbol
+`f₀(p')^*` at `0`, `blochFibre_adjoint_of_isTwistedIntertwiningMap` with no shift). -/
 theorem IsVertexFamilyAlong.adjoint {s : VertexSymbols E D V₀ D' W₀}
     (h : IsVertexFamilyAlong l c c' (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
-      (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2) ρ σ A s)
-    (hρu : ∀ a, (ρ a).IsUnitary) (hσu : ∀ a, (σ a).IsUnitary) :
+      (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2) ρ σ A s) :
     IsVertexFamilyAlong l c' c (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
       (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2) σ ρ
       (fun a q b ↦ ContinuousLinearMap.adjoint (A a q b)) (s.adjoint e₀ e₀') where
   isComplexification_left := h.isComplexification_right
   isComplexification_right := h.isComplexification_left
-  isCovariantNear a q := (h.isCovariantNear a q).adjoint (hρu a) (hσu a)
+  isCovariantNear a q := (h.isCovariantNear a q).adjoint
+    (h.isComplexification_left a).isUnitary_of_translation
+    (h.isComplexification_right a).isUnitary_of_translation
   contDiffAt a q := by
     exact ContinuousLinearMap.realAdjoint.contDiff.comp_contDiffAt _ (h.contDiffAt a q)
   symbol_zero := by
     refine (h.symbol_zero.map (RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
       (RealForm.piLp (fun _ : D' ↦ e₀') 2))).congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl
     have hT' := isTwistedIntertwiningMap_extendHom_zero (h.isComplexification_right a)
-      (h.isComplexification_left a) ((h.isCovariantNear a q).adjoint (hρu a) (hσu a)) q
+      (h.isComplexification_left a) ((h.isCovariantNear a q).adjoint
+        (h.isComplexification_left a).isUnitary_of_translation
+        (h.isComplexification_right a).isUnitary_of_translation) q
     rw [RealForm.extendHom_adjoint_continuousLinearMap] at hT' ⊢
     rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
       (isTwistedIntertwiningMap_extendHom_zero (h.isComplexification_left a)
         (h.isComplexification_right a) (h.isCovariantNear a q) q) (by rwa [neg_zero]),
       zero_smul, sub_zero]
   hasVertexSymbols := h.hasVertexSymbols.adjoint h.isComplexification_left
-    h.isComplexification_right hρu hσu h.isCovariantNear h.contDiffAt
+    h.isComplexification_right h.isCovariantNear h.contDiffAt
 
 end Rule
 

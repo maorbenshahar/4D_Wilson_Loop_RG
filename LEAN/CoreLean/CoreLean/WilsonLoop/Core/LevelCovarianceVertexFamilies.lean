@@ -112,8 +112,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelCovarianceFamily [ConnectedSp
     (fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
       (isUnit_chainCosetFeynmanOperator_one _ _))
     fun p hp ↦ hu ▸ P.isUnit_levelFeynmanSymbol n hp
-  have hvQt := hvQ.adjoint (fun _ ↦ isUnitary_bondTranslationRep)
-    fun _ ↦ isUnitary_bondTranslationRep
+  have hvQt := hvQ.adjoint
   have hv := hvQ.comp (U' := 𝔤ᶜ) (hvFi.comp (U' := 𝔤ᶜ) hvQt)
   simp only [← levelCovarianceFamily_eq_comp] at hv
   exact ⟨_, fun p hp ↦ by rw [VertexSymbols.withSymbolZero_f₀]; exact hpos p hp,

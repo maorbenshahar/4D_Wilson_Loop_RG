@@ -246,8 +246,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily
           (fun m _ ↦ P.levelAdjointGaugeActionFamily n m j) s := by
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily] with P hD n j hj
   obtain ⟨s, hs, hv⟩ := hD n j hj
-  refine ⟨_, funext fun p ↦ ?_,
-    hv.adjoint (fun _ ↦ isUnitary_siteTranslationRep) fun _ ↦ isUnitary_bondTranslationRep⟩
+  refine ⟨_, funext fun p ↦ ?_, hv.adjoint⟩
   rw [VertexSymbols.adjoint_f₀, hs]
 
 /-- **The Laplacian of the cosets `Γ₀(U(B)) = D̄_jᵀ D̄_j + P₀` is a vertex family along the

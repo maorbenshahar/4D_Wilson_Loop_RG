@@ -85,6 +85,7 @@ import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
 import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
+import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
 import CoreLean.WilsonLoop.Core.BlochVertexCalculus
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
@@ -1229,6 +1230,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
@@ -1434,6 +1436,7 @@ import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieCProjForm
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
+import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
