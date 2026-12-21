@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.CovariantFamily
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
@@ -47,7 +48,8 @@ internal momentum (`IsTorusSymbolAlong.shift`) and the transposes of covariant f
 * `complexVertex_adjoint`, `complexVertex₂_adjoint`, `complexVertex₂_comm`.
 * `blochFibre_adjoint_of_isTwistedIntertwiningMap`: on the `ℓ²` fields of a torus,
   `(T^*)^(p') = T̂(p' - kp)^*` for `T` shifting the quasi-momenta by `kp`.
-* `IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero`: the symbol of a transpose at `0`.
+* `IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero`: the symbol of a transpose at `0`;
+  `IsCovariantFamilyAlong.adjoint`: the transposes of a covariant family.
 * `HasVertexSymbolsAlong.adjoint`, `IsVertexFamilyAlong.adjoint`: **the adjoint rule**.
 
 ## References
@@ -241,6 +243,38 @@ theorem IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero
   rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
     (isTwistedIntertwiningMap_extendHom_zero (hρ a) (hσ a) (hA a q) q) (by rwa [neg_zero]),
     zero_smul, sub_zero]
+
+/-- **The rule for transposes of covariant families** (implicit in Supplement `S-sec:symbols`,
+"Symbols", and `S-eq:vertex-symbols`): if `A` is a covariant family of maps of the `ℓ²` fields of
+the tori with the symbol `f₀` at `0`, between representations complexified to the translations
+(hence unitary, `RealForm.IsComplexification.isUnitary_of_translation`), then its transposes
+`z ↦ A(z)ᵀ` are a covariant family with the symbol `f₀(p')^*` at `0`
+(`IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero`, on the indices where `A` is
+covariant). -/
+theorem IsCovariantFamilyAlong.adjoint
+    {A : ∀ a, Site (K a) → Z a → (PiLp 2 fun _ : Y a ↦ E₀) →L[ℝ] (PiLp 2 fun _ : Y' a ↦ E₀')}
+    {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V₀) →ₗ[ℂ] (D' → W₀)}
+    (h : IsCovariantFamilyAlong l c c' (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+      (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2) ζ ρ σ A f₀) :
+    IsCovariantFamilyAlong l c' c (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
+      (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2) ζ σ ρ
+      (fun a q z ↦ ContinuousLinearMap.adjoint (A a q z))
+      fun p' ↦ (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : D' ↦ e₀') 2)
+        (f₀ p') where
+  isComplexification_left := h.isComplexification_right
+  isComplexification_right := h.isComplexification_left
+  isCovariantNear := h.isCovariantNear.mono fun a ha q ↦ (ha q).adjoint
+    (h.isComplexification_left a).isUnitary_of_translation
+    (h.isComplexification_right a).isUnitary_of_translation
+  contDiffAt := h.contDiffAt.mono fun _ ha q ↦ by
+    exact ContinuousLinearMap.realAdjoint.contDiff.comp_contDiffAt _ (ha q)
+  symbol_zero := by
+    -- read on the indices where `A` is covariant
+    let p (a : α) := ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0
+    refine IsTorusSymbolAlong.of_comap_subtype (p := p) h.isCovariantNear ?_
+    exact (h.symbol_zero.comap _).blochFibre_extendHom_adjoint_zero
+      (fun a : Subtype p ↦ h.isComplexification_left a)
+      (fun a : Subtype p ↦ h.isComplexification_right a) fun a : Subtype p ↦ a.2
 
 end Zero
 

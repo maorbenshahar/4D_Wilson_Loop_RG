@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.TorusSymbolComap
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
@@ -16,8 +17,9 @@ split of the top level `S-eq:top-split` are of this form.
 
 ## Main statements
 
-* `IsTorusSymbolAlong.comap`, `IsTorusSymbolAlong.of_comap`, `HasVertexSymbolsAlong.comap`,
-  `HasVertexSymbolsAlong.of_comap`: symbols along a filter and along its pullbacks.
+* `HasVertexSymbolsAlong.comap`, `HasVertexSymbolsAlong.of_comap`: the symbols of the vertices
+  along a filter and along its pullbacks (`IsTorusSymbolAlong.comap`,
+  `IsTorusSymbolAlong.of_comap`, `Core/TorusSymbolComap.lean`).
 * `IsTorusSymbolAlong.blochFibre_extend_ringInverse`: the fibres of the inverses of operators
   commuting with the translations, with invertible symbols, have the inverse symbols.
 * `IsVertexFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero`: so do the inverses
@@ -37,42 +39,6 @@ open Filter Representation
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-! ### Restricting the indices of the tori -/
-
-section Comap
-
-variable {ι : Type*} [Fintype ι] {E : Type*} [TopologicalSpace E] {α β : Type*} {l : Filter α}
-  {K : α → ℕ} {S : Finset ℤ} {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
-  {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
-
-/-- **A symbol along a filter is a symbol along its pullback** to any other indices of the tori:
-the symbol is eventually the family along `l`, hence along `l.comap f`. -/
-theorem IsTorusSymbolAlong.comap (h : IsTorusSymbolAlong l K S g M) (f : β → α) :
-    IsTorusSymbolAlong (l.comap f) (fun b ↦ K (f b)) S (fun b ↦ g (f b)) M where
-  periodic_left := h.periodic_left
-  periodic_right := h.periodic_right
-  continuousOn := h.continuousOn
-  eventually_apply_torusMomentum := h.eventually_apply_torusMomentum.comap f
-
-/-- **A symbol on the tori of a set of indices in the filter is a symbol along the filter**: if the
-range of `f : β → α` is in `l`, a symbol of the family pulled back along `f`, along
-`Filter.comap f l`, is a symbol of the family along `l`.  With `f = Subtype.val` for a predicate
-holding eventually along `l`, this reads a family whose rules of the symbols hold only on the tori
-of large side, such as the tori of the chain which admit the step, on all the tori. -/
-theorem IsTorusSymbolAlong.of_comap {f : β → α} (hf : Set.range f ∈ l)
-    (h : IsTorusSymbolAlong (l.comap f) (fun b ↦ K (f b)) S (fun b ↦ g (f b)) M) :
-    IsTorusSymbolAlong l K S g M where
-  periodic_left := h.periodic_left
-  periodic_right := h.periodic_right
-  continuousOn := h.continuousOn
-  eventually_apply_torusMomentum := by
-    filter_upwards [Filter.eventually_comap.1 h.eventually_apply_torusMomentum, hf]
-      with a ha ⟨b, hb⟩
-    subst hb
-    exact ha b rfl
-
-end Comap
 
 section VertexComap
 

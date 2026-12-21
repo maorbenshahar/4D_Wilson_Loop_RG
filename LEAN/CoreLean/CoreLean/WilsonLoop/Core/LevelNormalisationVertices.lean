@@ -540,12 +540,16 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [Connecte
   filter_upwards [eventually_contDiffAt_bareLevelStarProjAt,
     exists_blochVertexSymbols_bareLevelStarProjAt] with P hP hs n j
   obtain ⟨s, h₀, h⟩ := hs n j
-  exact ⟨s, fun _ ↦ RealForm.isComplexification_translation _ _ _,
-    fun m ↦ (P.levelSets n m j j.is_le).isComplexification_starRep
-      (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j) _,
-    fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _,
-    .of_forall fun m _ ↦ P.isCovariantNear_bareLevelStarProjAt n m j,
-    (hP n j).mono fun _ h _ ↦ h, h₀, h⟩
+  exact ⟨s,
+    { isComplexification_left m := (P.levelSets n m j j.is_le).isComplexification_starRep
+        (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j) _
+      isComplexification_right m :=
+        isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _
+      isCovariantNear := .of_forall fun m _ ↦ P.isCovariantNear_bareLevelStarProjAt n m j
+      contDiffAt := (hP n j).mono fun _ h _ ↦ h
+      symbol_zero := h₀
+      isComplexification_field _ := RealForm.isComplexification_translation _ _ _
+      hasBlochVertexSymbols := h }⟩
 
 /-- **The bare operator `M_Δ` is a Bloch vertex family** (`IsBlochVertexFamilyAlong`): the
 translations complexify, and the covariance, the smoothness and the symbols are
@@ -567,11 +571,16 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelFormOperatorAt
   filter_upwards [eventually_contDiffAt_bareLevelFormOperatorAt,
     exists_blochVertexSymbols_bareLevelFormOperatorAt] with P hP hs n j
   obtain ⟨s, h₀, h⟩ := hs n j
-  exact ⟨s, fun _ ↦ RealForm.isComplexification_translation _ _ _,
-    fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _,
-    fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _,
-    .of_forall fun m _ ↦ P.isCovariantNear_bareLevelFormOperatorAt n m j,
-    (hP n j).mono fun _ h _ ↦ h, h₀, h⟩
+  exact ⟨s,
+    { isComplexification_left m :=
+        isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _
+      isComplexification_right m :=
+        isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _
+      isCovariantNear := .of_forall fun m _ ↦ P.isCovariantNear_bareLevelFormOperatorAt n m j
+      contDiffAt := (hP n j).mono fun _ h _ ↦ h
+      symbol_zero := h₀
+      isComplexification_field _ := RealForm.isComplexification_translation _ _ _
+      hasBlochVertexSymbols := h }⟩
 
 /-! ### The vertices of `Γ` -/
 

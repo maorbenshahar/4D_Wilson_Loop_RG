@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.TorusSymbolComap
 import CoreLean.WilsonLoop.Core.VertexChainRule
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 
@@ -23,8 +24,8 @@ eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
   range of the reindexing is in the filter (`IsTorusSymbolAlong.comap`,
   `IsTorusSymbolAlong.of_comap`; `HasVertexSymbolsAlong.comap` for the vertices of the top
   lattice, `Core/VertexFamilyIntegrand.lean`).
-* `IsTorusSymbolAlong.of_comap_subtype`, `HasBlochVertexSymbolsAlong.of_comap_subtype`: the same
-  along the indices where a property holds eventually.
+* `HasBlochVertexSymbolsAlong.of_comap_subtype`: the same along the indices where a property holds
+  eventually (`IsTorusSymbolAlong.of_comap_subtype`, `Core/TorusSymbolComap.lean`).
 * `HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`: the symbols of the vertices depend only on
   the germs at `0` of the families, eventually along `l`.
 
@@ -39,18 +40,6 @@ open scoped Topology
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-! ### Symbols along a subfamily -/
-
-/-- **A symbol along a subfamily which contains eventually every index is a symbol along the
-filter**: `IsTorusSymbolAlong.of_comap` for the inclusion of the indices where `p` holds. -/
-theorem IsTorusSymbolAlong.of_comap_subtype {ι : Type*} [Fintype ι] {E : Type*}
-    [TopologicalSpace E] {α : Type*} {l : Filter α} {K : α → ℕ} {S : Finset ℤ}
-    {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
-    {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} {p : α → Prop} (hp : ∀ᶠ a in l, p a)
-    (h : IsTorusSymbolAlong (l.comap ((↑) : Subtype p → α)) (fun b ↦ K b) S (fun b ↦ g b) M) :
-    IsTorusSymbolAlong l K S g M :=
-  h.of_comap (by rwa [Subtype.range_coe_subtype])
 
 /-! ### Symbols of the vertices along a reindexing -/
 

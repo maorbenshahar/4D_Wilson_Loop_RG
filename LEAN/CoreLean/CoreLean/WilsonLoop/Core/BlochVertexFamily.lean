@@ -8,18 +8,19 @@ Supplement `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`: the operators of 
 the coarse lattice indexed by a field `z` of a finer lattice, and the symbols of their vertices at
 the Bloch waves follow along.  Each rule needs, besides the symbols of the vertices of the factors
 (`HasBlochVertexSymbolsAlong`), that the factors be covariant near `0` under the translations, of
-class `C²` at `0`, and that their values at `0` have fibre symbols.  A **Bloch vertex family**
-(`IsBlochVertexFamilyAlong`) bundles these data, with the five symbols bundled as
-`BlochVertexSymbols`, so that the rules are dot calls whose symbols are the operations of
-`BlochVertexSymbols`, as `IsVertexFamilyAlong` does for the families of the fields of the coarse
-lattice itself:
+class `C²` at `0`, and that their values at `0` have fibre symbols (`IsCovariantFamilyAlong`,
+whose rules are proved once in `Core/CovariantFamily.lean`).  A **Bloch vertex family**
+(`IsBlochVertexFamilyAlong`) extends these data by the symbols of the vertices at the Bloch waves,
+with the five symbols bundled as `BlochVertexSymbols`, so that the rules are dot calls whose
+symbols are the operations of `BlochVertexSymbols`, as `IsVertexFamilyAlong` does for the families
+of the fields of the coarse lattice itself:
 
 * `IsBlochVertexFamilyAlong.comp`: `z ↦ Γ(z) F(z)` has the symbols `t.comp s`
-  (`HasBlochVertexSymbolsAlong.comp`, `IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`);
+  (`HasBlochVertexSymbolsAlong.comp`, `IsCovariantFamilyAlong.comp`);
 * `IsBlochVertexFamilyAlong.inverse`: `z ↦ A(z)⁻¹` has the symbols `s.inverse g₀`, `g₀` the fibre
   symbol of the inverse at `0` (`HasBlochVertexSymbolsAlong.inverse`);
 * `IsBlochVertexFamilyAlong.adjoint`: `z ↦ A(z)ᵀ` has the symbols `s.adjoint eZ e₀ e₀'`
-  (`HasBlochVertexSymbolsAlong.adjoint`, `IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero`).
+  (`HasBlochVertexSymbolsAlong.adjoint`, `IsCovariantFamilyAlong.adjoint`).
 
 The covariance and the smoothness are asked eventually along the filter only: the families of the
 steps are those of tori of large side.
@@ -28,7 +29,8 @@ steps are those of tori of large side.
 
 * `BlochVertexSymbols`: the symbol at `0` and the four symbols of the vertices at the Bloch waves,
   with `BlochVertexSymbols.comp`, `BlochVertexSymbols.inverse` and `BlochVertexSymbols.adjoint`.
-* `IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s`: `A` is a Bloch vertex family along `l`.
+* `IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s`: `A` is a Bloch vertex family along `l`,
+  a covariant family (`IsCovariantFamilyAlong`) with the symbols `s` of its vertices.
 
 ## Main statements
 
@@ -181,11 +183,11 @@ families `A_a(q)` of maps, indexed by the fields `z` of a finer lattice, of the 
 tori `(ℤ/K_a)^4`, along a filter `l` on the indices `a`, between representations `ρ`, `σ` of the
 translations complexified along `e`, `e'`, the translations `ζ` of the fields `z` complexified
 along `ez`, which are eventually along `l` covariant near `0` under the translations and of class
-`C²` at `0`, whose values at `0` have the fibre symbol `s.f₀(p')` off the cosets `ℤψ_q`, and whose
-vertices at the Bloch waves have the symbols `s.g₁`, `s.g₁'`, `s.g₁₀`, `s.g₂`
-(`HasBlochVertexSymbolsAlong`).  These are the data of the rules for composites, inverses and
-transposes (`IsBlochVertexFamilyAlong.comp`, `IsBlochVertexFamilyAlong.inverse`,
-`IsBlochVertexFamilyAlong.adjoint`). -/
+`C²` at `0`, whose values at `0` have the fibre symbol `s.f₀(p')` off the cosets `ℤψ_q`
+(`IsCovariantFamilyAlong`), and whose vertices at the Bloch waves have the symbols `s.g₁`,
+`s.g₁'`, `s.g₁₀`, `s.g₂` (`HasBlochVertexSymbolsAlong`).  These are the data of the rules for
+composites, inverses and transposes (`IsBlochVertexFamilyAlong.comp`,
+`IsBlochVertexFamilyAlong.inverse`, `IsBlochVertexFamilyAlong.adjoint`). -/
 structure IsBlochVertexFamilyAlong (l : Filter α) (c : ∀ a, FundamentalChart (Site (K a)) D (Y a))
     (c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a))
     (cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a))
@@ -195,23 +197,10 @@ structure IsBlochVertexFamilyAlong (l : Filter α) (c : ∀ a, FundamentalChart 
     (ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a))
     (σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a))
     (A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a) (s : BlochVertexSymbols Dz Z' D V' D' W') :
-    Prop where
+    Prop extends IsCovariantFamilyAlong l c c' e e' ζ ρ σ A s.f₀ where
   /-- The translations of the complex fields `z` complexify `ζ`. -/
   isComplexification_field :
     ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' (Site (K a)) (Yz a))
-  /-- The translations of the complex fields of the source complexify `ρ`. -/
-  isComplexification_left :
-    ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a))
-  /-- The translations of the complex fields of the target complexify `σ`. -/
-  isComplexification_right :
-    ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a))
-  /-- The family is eventually covariant near `0` under the translations of the fields. -/
-  isCovariantNear : ∀ᶠ a in l, ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0
-  /-- The family is eventually of class `C²` at `0`. -/
-  contDiffAt : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (A a q) 0
-  /-- The fibres of the complex extensions of the values at `0` have the symbol `s.f₀`. -/
-  symbol_zero : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
-    ((e a).extendHom (e' a) (A a q 0 : V a →ₗ[ℝ] W a))) fun p' _ ↦ s.f₀ p'
   /-- The vertices at the Bloch waves have the symbols `s.g₁`, `s.g₁'`, `s.g₁₀`, `s.g₂`. -/
   hasBlochVertexSymbols : HasBlochVertexSymbolsAlong l c c' cz e e' ez A s.g₁ s.g₁' s.g₁₀ s.g₂
 
@@ -250,8 +239,8 @@ variable {D D' D'' Dz V' W' U' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [Ad
 /-- **The rule for composites** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `F` and
 `Γ` are Bloch vertex families with the symbols `s` and `t`, then `z ↦ Γ(z) F(z)` is a Bloch vertex
 family with the symbols `t.comp s`: the symbol `g₀(p') f₀(p')` at `0`
-(`IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`, on the indices where `F` is covariant) and
-the symbols of the Leibniz rules for its vertices (`HasBlochVertexSymbolsAlong.comp`). -/
+(`IsCovariantFamilyAlong.comp`) and the symbols of the Leibniz rules for its vertices
+(`HasBlochVertexSymbolsAlong.comp`). -/
 theorem IsBlochVertexFamilyAlong.comp {F : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
     {Γ : ∀ a, Site (K a) → Z a → W a →L[ℝ] U a} {s : BlochVertexSymbols Dz Z' D V' D' W'}
     {t : BlochVertexSymbols Dz Z' D' W' D'' U'}
@@ -259,23 +248,8 @@ theorem IsBlochVertexFamilyAlong.comp {F : ∀ a, Site (K a) → Z a → V a →
     (hF : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ F s) :
     IsBlochVertexFamilyAlong l c c'' cz e e'' ez ζ ρ π (fun a q z ↦ (Γ a q z).comp (F a q z))
       (t.comp s) where
+  toIsCovariantFamilyAlong := hΓ.toIsCovariantFamilyAlong.comp hF.toIsCovariantFamilyAlong
   isComplexification_field := hF.isComplexification_field
-  isComplexification_left := hF.isComplexification_left
-  isComplexification_right := hΓ.isComplexification_right
-  isCovariantNear := by
-    filter_upwards [hΓ.isCovariantNear, hF.isCovariantNear] with a hΓa hFa q
-    exact (hΓa q).comp (hFa q)
-  contDiffAt := by
-    filter_upwards [hΓ.contDiffAt, hF.contDiffAt] with a hΓa hFa q
-    exact (hΓa q).clm_comp (hFa q)
-  symbol_zero := by
-    -- read on the indices where `F` is covariant
-    let p (a : α) := ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (F a q) 0
-    refine IsTorusSymbolAlong.of_comap_subtype (p := p) hF.isCovariantNear ?_
-    exact IsTorusSymbolAlong.blochFibre_extendHom_comp_zero
-      (fun a : Subtype p ↦ hF.isComplexification_left a)
-      (fun a : Subtype p ↦ hF.isComplexification_right a) (fun a : Subtype p ↦ a.2)
-      (hF.symbol_zero.comap _) (hΓ.symbol_zero.comap _)
   hasBlochVertexSymbols := hF.hasBlochVertexSymbols.comp hF.isComplexification_field
     hF.isComplexification_left hF.isComplexification_right hF.isCovariantNear hF.contDiffAt
     hΓ.contDiffAt hF.symbol_zero hΓ.symbol_zero hΓ.hasBlochVertexSymbols
@@ -321,16 +295,8 @@ theorem IsBlochVertexFamilyAlong.inverse {A : ∀ a, Site (K a) → Z a → V a 
       ((e' a).extendHom (e a) ((A a q 0).inverse : W a →ₗ[ℝ] V a))) fun p' _ ↦ g₀ p') :
     IsBlochVertexFamilyAlong l c' c cz e' e ez ζ σ ρ (fun a q z ↦ (A a q z).inverse)
       (s.inverse g₀) where
+  toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.inverse hA₀ hg₀
   isComplexification_field := h.isComplexification_field
-  isComplexification_left := h.isComplexification_right
-  isComplexification_right := h.isComplexification_left
-  isCovariantNear := by
-    filter_upwards [h.isCovariantNear] with a ha q
-    exact (ha q).inverse
-  contDiffAt := by
-    filter_upwards [h.contDiffAt, hA₀] with a ha ha₀ q
-    exact (ha q).clm_inverse (ha₀ q)
-  symbol_zero := hg₀
   hasBlochVertexSymbols := h.hasBlochVertexSymbols.inverse h.isComplexification_field
     h.isComplexification_left h.isComplexification_right h.isCovariantNear h.contDiffAt hA₀ hg₀
 
@@ -364,9 +330,8 @@ variable {D D' Dz E₀ E₀' Z₀ V₀ W₀ Z' : Type*} [Fintype D] [Fintype D']
 with the symbols `s`, between representations complexified to the translations (hence unitary,
 `RealForm.IsComplexification.isUnitary_of_translation`), then its transposes `z ↦ A(z)ᵀ` are a
 Bloch vertex family with the symbols `s.adjoint eZ e₀ e₀'`: the symbol `f₀(p')^*` at `0`
-(`IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero`, on the indices where `A` is covariant)
-and the adjoints of the symbols of the vertices at the conjugate values
-(`HasBlochVertexSymbolsAlong.adjoint`). -/
+(`IsCovariantFamilyAlong.adjoint`) and the adjoints of the symbols of the vertices at the
+conjugate values (`HasBlochVertexSymbolsAlong.adjoint`). -/
 theorem IsBlochVertexFamilyAlong.adjoint
     {A : ∀ a, Site (K a) → (Yz a → Z₀) →
       (PiLp 2 fun _ : Y a ↦ E₀) →L[ℝ] (PiLp 2 fun _ : Y' a ↦ E₀')}
@@ -377,23 +342,8 @@ theorem IsBlochVertexFamilyAlong.adjoint
     IsBlochVertexFamilyAlong l c' c cz (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
       (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ)
       ζ σ ρ (fun a q z ↦ ContinuousLinearMap.adjoint (A a q z)) (s.adjoint eZ e₀ e₀') where
+  toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.adjoint
   isComplexification_field := h.isComplexification_field
-  isComplexification_left := h.isComplexification_right
-  isComplexification_right := h.isComplexification_left
-  isCovariantNear := by
-    filter_upwards [h.isCovariantNear] with a ha q
-    exact (ha q).adjoint (h.isComplexification_left a).isUnitary_of_translation
-      (h.isComplexification_right a).isUnitary_of_translation
-  contDiffAt := by
-    filter_upwards [h.contDiffAt] with a ha q
-    exact ContinuousLinearMap.realAdjoint.contDiff.comp_contDiffAt _ (ha q)
-  symbol_zero := by
-    -- read on the indices where `A` is covariant
-    let p (a : α) := ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0
-    refine IsTorusSymbolAlong.of_comap_subtype (p := p) h.isCovariantNear ?_
-    exact (h.symbol_zero.comap _).blochFibre_extendHom_adjoint_zero
-      (fun a : Subtype p ↦ h.isComplexification_left a)
-      (fun a : Subtype p ↦ h.isComplexification_right a) fun a : Subtype p ↦ a.2
   hasBlochVertexSymbols := h.hasBlochVertexSymbols.adjoint h.isComplexification_field
     h.isComplexification_left h.isComplexification_right h.isCovariantNear h.contDiffAt
 

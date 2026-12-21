@@ -173,6 +173,7 @@ import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
 import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
+import CoreLean.WilsonLoop.Core.CovariantFamily
 import CoreLean.WilsonLoop.Core.CovariantInsertion
 import CoreLean.WilsonLoop.Core.CoverBoxHull
 import CoreLean.WilsonLoop.Core.CoverGridBox
@@ -875,6 +876,7 @@ import CoreLean.WilsonLoop.Core.TorusStep
 import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
 import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 import CoreLean.WilsonLoop.Core.TorusSymbol
+import CoreLean.WilsonLoop.Core.TorusSymbolComap
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 import CoreLean.WilsonLoop.Core.TorusSymbolLinear
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
