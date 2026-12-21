@@ -31,8 +31,8 @@ satisfy `Π(hb, hb') = Π(b, b')` (Core `prop:polarisation`(ii)), with the exten
 * `LatticeSymm.fieldEquiv_mul`, `LatticeSymm.fieldEquiv_one`, `LatticeSymm.fieldEquivHom`: the
   action is a left action of the group of the symmetries, a homomorphism into the automorphisms.
 * `LatticeSymm.fieldEquiv_translation`: on the translations it is the translation `translateBond`
-  of the positive bonds of `Core/Polarisation.lean`; `LatticeSymm.fieldEquiv_translation_eq_self_iff`:
-  the fields it fixes.
+  of the positive bonds of `Core/Polarisation.lean`;
+  `LatticeSymm.fieldEquiv_translation_eq_self_iff`: the fields it fixes.
 * `PairOn.transport_ofConfig_one`, `PairOn.transport_ofConfig_one_lieSpace`: at the trivial
   configuration, the transport of pairs along `h` (Core `def:grid-maps`(iii)) acts on the
   `1`-forms by the same weighted permutation.
