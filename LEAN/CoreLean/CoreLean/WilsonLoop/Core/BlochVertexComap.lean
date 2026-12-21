@@ -3,14 +3,12 @@ import CoreLean.WilsonLoop.Core.VertexChainRule
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 
 /-!
-# Symbols of the vertices along a subfamily of tori, and the germs at `0`
+# Symbols of the vertices along a reindexing of the tori, and the germs at `0`
 
 The symbols of a family of tori indexed along a filter `l` (`IsTorusSymbolAlong`,
 `HasBlochVertexSymbolsAlong`) only speak of the tori eventually along `l`.  So they are the same
 on the family reindexed along any map `f : β → α` (along `l.comap f`), and conversely they come
-back from such a reindexing when the range of `f` is in `l`.  Reindexing
-along the inclusion of the indices where some property holds turns hypotheses which hold
-eventually along `l` into hypotheses which hold everywhere.
+back from such a reindexing when the range of `f` is in `l`.
 
 The vertices are derivatives at `0`, so the symbols of a family depend only on its germs at `0`,
 eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
@@ -22,8 +20,6 @@ eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
   range of the reindexing is in the filter (`IsTorusSymbolAlong.comap`,
   `IsTorusSymbolAlong.of_comap`; `HasVertexSymbolsAlong.comap` for the vertices of the top
   lattice, `Core/VertexFamilyIntegrand.lean`).
-* `HasBlochVertexSymbolsAlong.of_comap_subtype`: the same along the indices where a property holds
-  eventually (`IsTorusSymbolAlong.of_comap_subtype`, `Core/TorusSymbolComap.lean`).
 * `HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`: the symbols of the vertices depend only on
   the germs at `0` of the families, eventually along `l`.
 
@@ -87,15 +83,6 @@ theorem of_comap {f : β → α} (hf : Set.range f ∈ l)
   vertex' u := (h.vertex' u).of_comap hf
   vertex₀ u := (h.vertex₀ u).of_comap hf
   vertex₂ u u' := (h.vertex₂ u u').of_comap hf
-
-/-- **The symbols of the vertices along a subfamily which contains eventually every index are
-those of the family**: `of_comap` for the inclusion of the indices where `p` holds. -/
-theorem of_comap_subtype {p : α → Prop} (hp : ∀ᶠ a in l, p a)
-    (h : HasBlochVertexSymbolsAlong (l.comap ((↑) : Subtype p → α)) (fun b ↦ c b)
-      (fun b ↦ c' b) (fun b ↦ cz b) (fun b ↦ e b) (fun b ↦ e' b) (fun b ↦ ez b) (fun b ↦ G b)
-      g₁ g₁' g₁₀ g₂) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ :=
-  of_comap (by rwa [Subtype.range_coe_subtype]) h
 
 /-- **The symbols of the vertices depend only on the germs at `0` of the families**, eventually
 along `l`: the vertices are the derivatives at `0` (`complexDerivMap`, `complexDeriv₂Map`). -/

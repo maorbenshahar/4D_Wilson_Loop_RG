@@ -116,17 +116,13 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one (n j : ℕ)
     ((isComplexification_siteTranslationRep _ _).isIntertwiningMap_extend
       (isIntertwiningMap_cosetLevelLaplacian_one (P := P) (AddMonoidHom.id _) (planeWave q)
         hj).ringInverse)
-  have h₁ := hΓ.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (hΓi m q).isTwistedIntertwiningMap) hD
-  have h₂ := hDa.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one hj
-      (m := m)).isTwistedIntertwiningMap) h₁
+  have h₁ := hΓ.blochFibre_comp_of_isIntertwiningMap (.of_forall hΓi) hD
+  have h₂ := hDa.blochFibre_comp_of_isIntertwiningMap (.of_forall fun m _ ↦
+    P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one hj (m := m)) h₁
   refine (h₂.mono (S' := {0}) (by decide)).congr (fun m q' q ↦ ?_) fun p' p ↦ ?_
   · simp only [cosetLevelRangeProj, ← RealForm.extendHom_self, complexChainLevelGaugeAction,
       ← RealForm.extendHom_comp, LinearMap.comp_assoc]
-  · simp only [zero_smul, add_zero, levelRangeProjSymbol, RealForm.rangeProj,
+  · simp only [levelRangeProjSymbol, RealForm.rangeProj,
       levelLaplacianSymbol, LinearMap.comp_assoc]
 
 end ZeroCouplingSetting

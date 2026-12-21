@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
+import CoreLean.WilsonLoop.Core.BlochVertexComap
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelBlockOperators

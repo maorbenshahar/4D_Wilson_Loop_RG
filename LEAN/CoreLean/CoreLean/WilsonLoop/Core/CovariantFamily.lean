@@ -12,8 +12,10 @@ the translations of their source and target are complexified, that the factors a
 `0` under the translations of the fields and of class `C²` at `0`, and that their values at `0`
 have fibre symbols.  A **covariant family** (`IsCovariantFamilyAlong`) bundles these data, which
 do not depend on how the vertices are read, and the rules for these data are proved here once.
-The families whose vertices are read at the Bloch waves of the fields of a finer lattice
-(`IsBlochVertexFamilyAlong`) are covariant families with the symbols of their vertices.
+The vertex families, whose vertices are read at the plane waves of the fields of the tori
+themselves (`IsVertexFamilyAlong`) or at the Bloch waves of the fields of a finer lattice
+(`IsBlochVertexFamilyAlong`), are covariant families with the symbols of their vertices, and their
+rules are those of the covariant families with the rules of the symbols of the vertices.
 
 ## Main definitions
 
@@ -28,8 +30,8 @@ The families whose vertices are read at the Bloch waves of the fields of a finer
   symbol at `0` of the inverses.
 * `IsCovariantFamilyAlong.add_const`, `.add`, `.neg`, `.sub`, `.const_sub`: sums with constants
   commuting with the translations, sums, negatives and differences, with the sums of the symbols.
-* `IsCovariantFamilyAlong.zero`, `IsCovariantFamilyAlong.const`: the families constant in the
-  fields.
+* `IsCovariantFamilyAlong.zero`, `IsCovariantFamilyAlong.const`, `IsCovariantFamilyAlong.one`:
+  the families constant in the fields; `IsCovariantFamilyAlong.one_sub`: `z ↦ 1 - A(z)`.
 * `IsCovariantFamilyAlong.withSymbolZero`: another symbol at `0`;
   `IsCovariantFamilyAlong.filter_mono`: along a finer filter.
 
@@ -39,7 +41,7 @@ The rule for transposes is `IsCovariantFamilyAlong.adjoint` (`Core/VertexFamilyA
 
 The covariance and the smoothness are asked eventually along the filter only: the families of the
 steps are those of tori of large side.  The rules of the symbols take their hypotheses on the
-families eventually along `l` too, so they apply to the fields directly.
+families eventually along `l` too, so they apply to the fields of the structure.
 
 ## References
 
@@ -230,6 +232,57 @@ theorem const_sub (h : IsCovariantFamilyAlong l c c' e e' ζ ρ σ A f₀)
 end IsCovariantFamilyAlong
 
 end Sum
+
+/-! ### The identity -/
+
+section One
+
+variable {D V' : Type*} [AddCommGroup V'] [Module ℂ V'] [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y V Z : α → Type*}
+  [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)]
+  [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
+  {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)} {e : ∀ a, RealForm (V a) (Y a → V')}
+  {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
+  {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
+
+/-- **The identity has the fibre symbol `1`**: the fibres of the complex extension of the
+identity are the identities (`RealForm.extend_id`, `blochFibre_id`). -/
+theorem isTorusSymbolAlong_blochFibre_extendHom_one (S : Finset ℤ) :
+    IsTorusSymbolAlong l K S (fun a q' (_ : Site (K a)) ↦ blochFibre (c a) (c a) (planeWave q')
+      ((e a).extendHom (e a) ((1 : V a →L[ℝ] V a) : V a →ₗ[ℝ] V a))) fun _ _ ↦ 1 where
+  periodic_left _ _ _ _ := rfl
+  periodic_right _ _ _ _ := rfl
+  continuousOn := continuousOn_const
+  eventually_apply_torusMomentum := .of_forall fun a _ _ q' _ ↦ by
+    simp only [ContinuousLinearMap.toLinearMap_one, RealForm.extendHom_self, Module.End.one_eq_id,
+      RealForm.extend_id, blochFibre_id]
+
+variable [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D → V'))]
+
+namespace IsCovariantFamilyAlong
+
+/-- **The identity is a covariant family with the symbol `1` at `0`**
+(`IsCovariantFamilyAlong.const` with the identity, `isTorusSymbolAlong_blochFibre_extendHom_one`):
+the family `z ↦ 1` on a representation of the translations complexified along `e`. -/
+theorem one (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a))) :
+    IsCovariantFamilyAlong l c c e e ζ ρ ρ (fun a _ (_ : Z a) ↦ (1 : V a →L[ℝ] V a)) 1 :=
+  const hρ hρ (fun a _ ↦ by
+      simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
+        (ρ a).isIntertwiningMap_id)
+    (isTorusSymbolAlong_blochFibre_extendHom_one {0})
+
+/-- **The rule for `1` minus a family of operators** (`IsCovariantFamilyAlong.one`,
+`IsCovariantFamilyAlong.sub`): if `A` is a covariant family with the symbol `f₀` at `0`, then
+`z ↦ 1 - A(z)` is a covariant family with the symbol `1 - f₀` at `0`. -/
+theorem one_sub {A : ∀ a, Site (K a) → Z a → V a →L[ℝ] V a}
+    {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D → V')}
+    (h : IsCovariantFamilyAlong l c c e e ζ ρ ρ A f₀) :
+    IsCovariantFamilyAlong l c c e e ζ ρ ρ (fun a q z ↦ 1 - A a q z) (1 - f₀) :=
+  (one h.isComplexification_left).sub h
+
+end IsCovariantFamilyAlong
+
+end One
 
 /-! ### The rule for composites -/
 

@@ -1357,6 +1357,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchur
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreLeibniz
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussianIsometry

@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BlochVertexComap
+import CoreLean.WilsonLoop.Core.VertexChainRule
 import CoreLean.WilsonLoop.Core.VertexCalculus
 
 /-!

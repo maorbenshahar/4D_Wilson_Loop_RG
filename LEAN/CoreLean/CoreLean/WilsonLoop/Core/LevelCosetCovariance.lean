@@ -232,8 +232,8 @@ theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.of_chainConfigFamily
       (fun m q ↦ configFamily (P.chainLandauConfig n m) (A m q)) s where
   isComplexification_left := hρ
   isComplexification_right := hσ
-  isCovariantNear m q := (hA m q).isCovariantNear_configFamily (hτ m)
-  contDiffAt m q := (analyticAt_configFamily (han m q)).contDiffAt
+  isCovariantNear := .of_forall fun m q ↦ (hA m q).isCovariantNear_configFamily (hτ m)
+  contDiffAt := .of_forall fun m q ↦ (analyticAt_configFamily (han m q)).contDiffAt
   symbol_zero := hf₀.congr (fun m _ _ ↦ by
     rw [chainConfigFamily_zero (h1 m), LinearMap.coe_toContinuousLinearMap]) fun _ _ ↦ rfl
   hasVertexSymbols := hv

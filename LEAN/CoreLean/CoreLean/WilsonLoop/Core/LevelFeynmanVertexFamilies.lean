@@ -270,7 +270,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelRangeProjFamily [ConnectedSpa
   obtain ⟨da, -, hvDa⟩ := hDa n j hj
   obtain ⟨g, hg, hvΓ⟩ := hΓ n j hj
   have hvΓi := hvΓ.ringInverse_of_isUnit
-    (fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
       (isUnit_cosetLevelLaplacian_one _ _ hj))
     fun p hp ↦ hg ▸ P.isUnit_levelLaplacianSymbol n j hp
   have hv := hvD.comp (U' := 𝔤ᶜ) (hvΓi.comp (U' := 𝔤ᶜ) hvDa)

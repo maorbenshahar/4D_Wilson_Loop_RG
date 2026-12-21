@@ -131,11 +131,11 @@ theorem eventually_exists_isVertexFamilyAlong_levelTransverseFormFamily
   obtain ⟨s, hs, hvS⟩ := hS n j hj
   obtain ⟨g, hg, hvΓ⟩ := hΓ n j hj
   have hvSi := hvS.ringInverse_of_isUnit
-    (fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
       (isUnit_cosetLevelCovariance_one _ _ hj))
     fun p hp ↦ (hs p hp).isUnit
   have hvΓi := hvΓ.ringInverse_of_isUnit
-    (fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
       (isUnit_cosetLevelGhostOperator_one _ _ hj)) hg
   have hv := hvSi.sub (hvSi.comp (U' := 𝔤ᶜ) (hvD.comp (U' := 𝔤ᶜ) (hvΓi.comp (U' := 𝔤ᶜ)
     (hvDa.comp (U' := 𝔤ᶜ) hvSi))))

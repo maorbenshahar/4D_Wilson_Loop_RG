@@ -249,7 +249,8 @@ theorem isVertexFamily_ringInverse_bareGhostFamily
       (fun K q b ↦ Ring.inverse (bareGhostFamily hG (K := K) q b))
       (bareGhostInverseSymbols hG) := by
   exact (isVertexFamily_bareGhostFamily hG).ringInverse
-    (fun _ q ↦ isUnit_bareFamily_zero hG (isUnit_cosetGhostOperator_one hG _ (planeWave q)))
+    (.of_forall fun _ q ↦
+      isUnit_bareFamily_zero hG (isUnit_cosetGhostOperator_one hG _ (planeWave q)))
     (isTorusSymbolOf_bareGhostPropagator hG)
 
 /-- **The symbols of `1 - Π̃`** (Supplement `S-prop:bare-polarisation`, Step 2: `Π = 1 - Π_D`,
@@ -466,7 +467,8 @@ theorem isVertexFamily_ringInverse_bareFamily_cosetFeynmanOperator
         (bareFamily hG (cosetFeynmanOperator hG (AddMonoidHom.id (Site K)) (planeWave q)) b))
       (bareCosetFeynmanInverseSymbols hG) :=
   (isVertexFamily_bareFamily_cosetFeynmanOperator hG).ringInverse
-    (fun _ q ↦ isUnit_bareFamily_zero hG (isUnit_cosetFeynmanOperator_one hG _ (planeWave q)))
+    (.of_forall fun _ q ↦
+      isUnit_bareFamily_zero hG (isUnit_cosetFeynmanOperator_one hG _ (planeWave q)))
     (isTorusSymbolOf_ringInverse_bareFamily_cosetFeynmanOperator hG)
 
 /-! ### The vertices of the Schur Hessian family -/

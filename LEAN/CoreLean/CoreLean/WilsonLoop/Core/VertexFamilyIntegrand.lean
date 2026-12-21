@@ -1,4 +1,3 @@
-import CoreLean.WilsonLoop.Core.TorusSymbolComap
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
@@ -17,9 +16,6 @@ split of the top level `S-eq:top-split` are of this form.
 
 ## Main statements
 
-* `HasVertexSymbolsAlong.comap`, `HasVertexSymbolsAlong.of_comap`: the symbols of the vertices
-  along a filter and along its pullbacks (`IsTorusSymbolAlong.comap`,
-  `IsTorusSymbolAlong.of_comap`, `Core/TorusSymbolComap.lean`).
 * `IsTorusSymbolAlong.blochFibre_extend_ringInverse`: the fibres of the inverses of operators
   commuting with the translations, with invertible symbols, have the inverse symbols.
 * `IsVertexFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero`: so do the inverses
@@ -40,47 +36,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-section VertexComap
-
-attribute [local instance] AddAction.prodSnd
-
-variable {D D' E V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
-  [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))] {α β : Type*} {l : Filter α} {K : α → ℕ}
-  [∀ a, NeZero (K a)] {Y Y' V W : α → Type*} [∀ a, AddAction (Site (K a)) (Y a)]
-  [∀ a, AddAction (Site (K a)) (Y' a)] [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)]
-  [∀ a, NormedAddCommGroup (W a)] [∀ a, NormedSpace ℝ (W a)]
-  {c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a)}
-  {c' : ∀ a, AddAction.FundamentalChart (Site (K a)) D' (Y' a)}
-  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
-  {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
-  {s₁ s₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → E →
-    (D → V') →ₗ[ℂ] (D' → W')}
-  {s₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E →
-    (D → V') →ₗ[ℂ] (D' → W')}
-
-/-- **The symbols of the vertices along a filter are symbols along its pullback**
-(`IsTorusSymbolAlong.comap`). -/
-theorem HasVertexSymbolsAlong.comap (h : HasVertexSymbolsAlong l c c' e e' A s₁ s₁' s₂)
-    (f : β → α) :
-    HasVertexSymbolsAlong (l.comap f) (fun b ↦ c (f b)) (fun b ↦ c' (f b)) (fun b ↦ e (f b))
-      (fun b ↦ e' (f b)) (fun b ↦ A (f b)) s₁ s₁' s₂ where
-  vertex ν X := (h.vertex ν X).comap f
-  vertex' μ X := (h.vertex' μ X).comap f
-  vertex₂ μ ν X := (h.vertex₂ μ ν X).comap f
-
-/-- **Symbols of the vertices on the indices of a set in the filter are symbols along the filter**
-(`IsTorusSymbolAlong.of_comap`): with `f = Subtype.val` for a predicate which holds eventually. -/
-theorem HasVertexSymbolsAlong.of_comap {f : β → α} (hf : Set.range f ∈ l)
-    (h : HasVertexSymbolsAlong (l.comap f) (fun b ↦ c (f b)) (fun b ↦ c' (f b))
-      (fun b ↦ e (f b)) (fun b ↦ e' (f b)) (fun b ↦ A (f b)) s₁ s₁' s₂) :
-    HasVertexSymbolsAlong l c c' e e' A s₁ s₁' s₂ where
-  vertex ν X := (h.vertex ν X).of_comap hf
-  vertex' μ X := (h.vertex' μ X).of_comap hf
-  vertex₂ μ ν X := (h.vertex₂ μ ν X).of_comap hf
-
-end VertexComap
-
 /-! ### The symbol of an inverse -/
 
 section Inverse
@@ -93,9 +48,9 @@ variable {D V' : Type*} [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ
 
 /-- **The symbol of the inverses of operators commuting with the translations is the inverse of
 their symbol** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): if the
-fibres of the complex extensions of `T_a(q)`, operators eventually commuting with the translations
-and invertible along `l`, have the symbol `f(p')`, invertible at `p' ≢ 0`, then the fibres of the
-complex extensions of their inverses have the symbol `f(p')⁻¹`
+fibres of the complex extensions of `T_a(q)`, operators which, eventually along `l`, commute with
+the translations and are invertible, have the symbol `f(p')`, invertible at `p' ≢ 0`, then the
+fibres of the complex extensions of their inverses have the symbol `f(p')⁻¹`
 (`IsIntertwiningMap.blochFibre_ringInverse`), continuous off `p' ≡ 0` since the inverse is
 continuous at the invertible endomorphisms (`ContinuousOn.moduleEnd_ringInverse`). -/
 theorem IsTorusSymbolAlong.blochFibre_extend_ringInverse
@@ -182,7 +137,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
     simpa only [RealForm.extendHom_self] using h.symbol_zero
   simp only [hcoe]
   exact hf.blochFibre_extend_ringInverse c h.isComplexification_left
-    (.of_forall fun a q ↦ (h.isCovariantNear a q).isIntertwiningMap_apply_zero)
+    (h.isCovariantNear.mono fun _ ha q ↦ (ha q).isIntertwiningMap_apply_zero)
     (hU.mono fun a ha q ↦ (ha q).map ContinuousLinearMap.toLinearMapRingHom) hs
 
 end IsVertexFamilyAlong
@@ -225,7 +180,7 @@ theorem isTorusSymbolAlong_blochFibreIntegrand (h : IsVertexFamilyAlong l c c e 
       (translation ℂ V' (Site (K a)) (Y a)) (e a) (b a q) (A a q) q (planeWave q'))
       (oneLoopSymbol s₀ s.s₁ s.s₁' s.s₂) :=
   CoreLean.WilsonLoop.isTorusSymbolAlong_blochFibreIntegrand c h.isComplexification_left
-    (.of_forall h.isCovariantNear) hb h₀ h.hasVertexSymbols
+    h.isCovariantNear hb h₀ h.hasVertexSymbols
 
 /-- **The one-loop integrand of a vertex family with the inverse of its value at `0` as the
 propagator** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise";
@@ -242,8 +197,8 @@ theorem isTorusSymbolAlong_blochFibreIntegrand_ringInverse
       (translation ℂ V' (Site (K a)) (Y a)) (e a) (Ring.inverse (A a q 0)) (A a q) q
         (planeWave q'))
       (oneLoopSymbol (fun p' ↦ Ring.inverse (s.f₀ p')) s.s₁ s.s₁' s.s₂) :=
-  h.isTorusSymbolAlong_blochFibreIntegrand (.of_forall fun a q ↦
-    (h.isCovariantNear a q).isIntertwiningMap_apply_zero.ringInverse_continuousLinearMap)
+  h.isTorusSymbolAlong_blochFibreIntegrand (h.isCovariantNear.mono fun _ ha q ↦
+    (ha q).isIntertwiningMap_apply_zero.ringInverse_continuousLinearMap)
     (h.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero hU hs)
 
 end IsVertexFamilyAlong

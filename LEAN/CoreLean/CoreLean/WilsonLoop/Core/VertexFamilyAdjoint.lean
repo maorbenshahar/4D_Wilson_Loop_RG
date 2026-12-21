@@ -265,8 +265,7 @@ theorem IsCovariantFamilyAlong.adjoint
   isCovariantNear := h.isCovariantNear.mono fun a ha q ↦ (ha q).adjoint
     (h.isComplexification_left a).isUnitary_of_translation
     (h.isComplexification_right a).isUnitary_of_translation
-  contDiffAt := h.contDiffAt.mono fun _ ha q ↦ by
-    exact ContinuousLinearMap.realAdjoint.contDiff.comp_contDiffAt _ (ha q)
+  contDiffAt := h.contDiffAt.mono fun _ ha q ↦ (ha q).adjoint
   symbol_zero := h.symbol_zero.blochFibre_extendHom_adjoint_zero h.isComplexification_left
     h.isComplexification_right h.isCovariantNear
 
@@ -367,25 +366,18 @@ theorem HasVertexSymbolsAlong.adjoint
 `S-eq:vertex-symbols`): if `A` is a vertex family of maps of the `ℓ²` fields of the tori with
 the symbols `s`, between representations complexified to the translations (hence unitary,
 `RealForm.IsComplexification.isUnitary_of_translation`), then its transposes `b ↦ A(b)ᵀ` are a
-vertex family with the symbols `s.adjoint e₀ e₀'` (`HasVertexSymbolsAlong.adjoint`; the symbol
-`f₀(p')^*` at `0`, `blochFibre_adjoint_of_isTwistedIntertwiningMap` with no shift). -/
+vertex family with the symbols `s.adjoint e₀ e₀'`: a covariant family with the symbol `s.f₀(p')^*`
+at `0` (`IsCovariantFamilyAlong.adjoint`) whose vertices have the symbols of the transposes
+(`HasVertexSymbolsAlong.adjoint`). -/
 theorem IsVertexFamilyAlong.adjoint {s : VertexSymbols E D V₀ D' W₀}
     (h : IsVertexFamilyAlong l c c' (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
       (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2) ρ σ A s) :
     IsVertexFamilyAlong l c' c (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
       (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2) σ ρ
       (fun a q b ↦ ContinuousLinearMap.adjoint (A a q b)) (s.adjoint e₀ e₀') where
-  isComplexification_left := h.isComplexification_right
-  isComplexification_right := h.isComplexification_left
-  isCovariantNear a q := (h.isCovariantNear a q).adjoint
-    (h.isComplexification_left a).isUnitary_of_translation
-    (h.isComplexification_right a).isUnitary_of_translation
-  contDiffAt a q := by
-    exact ContinuousLinearMap.realAdjoint.contDiff.comp_contDiffAt _ (h.contDiffAt a q)
-  symbol_zero := h.symbol_zero.blochFibre_extendHom_adjoint_zero h.isComplexification_left
-    h.isComplexification_right (.of_forall h.isCovariantNear)
+  toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.adjoint
   hasVertexSymbols := h.hasVertexSymbols.adjoint h.isComplexification_left
-    h.isComplexification_right (.of_forall h.isCovariantNear) (.of_forall h.contDiffAt)
+    h.isComplexification_right h.isCovariantNear h.contDiffAt
 
 end Rule
 

@@ -263,20 +263,16 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
     fun x hx ↦ P.isUnit_levelFeynmanSymbol n (hreg x hx)).congr
     (fun m q' q ↦ by rw [← RealForm.extend_ringInverse]) fun _ _ ↦ rfl
   -- the symbol `q F⁻¹ q^*` of `S̃_j(1) = Q_j(1) Δ̃(1)⁻¹ Q_j(1)ᵀ`
-  have h₁ := hFinv.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact ((isComplexification_bondTranslationRep _ _).isIntertwiningMap_extend
-      (hFi m q).ringInverse).isTwistedIntertwiningMap) hQ
-  have h₂ := hQa.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (hQai m).isTwistedIntertwiningMap) h₁
+  have h₁ := hFinv.blochFibre_comp_of_isIntertwiningMap (.of_forall fun m q ↦
+    (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extend (hFi m q).ringInverse) hQ
+  have h₂ := hQa.blochFibre_comp_of_isIntertwiningMap (.of_forall fun m _ ↦ hQai m) h₁
   refine ⟨fun p ↦ q p ∘ₗ Ring.inverse (P.levelFeynmanSymbol n p) ∘ₗ
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
         (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (q p),
     (h₂.mono (S' := {0}) (by decide)).congr (fun m q' q ↦ ?_) fun p' p ↦ ?_, fun p hp ↦ ?_⟩
   · simp only [cosetLevelCovariance, ← RealForm.extendHom_self, ← RealForm.extendHom_comp,
       LinearMap.comp_assoc]
-  · simp only [zero_smul, add_zero, LinearMap.comp_assoc]
+  · simp only [LinearMap.comp_assoc]
     rfl
   · have h := (P.isPosDef_levelFeynmanSymbol n hp).ringInverse.adjoint_comp_comp
       (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))))
@@ -361,14 +357,11 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelGhostOperator_one (n j : 
     fun x hx ↦ (hpos _ (hreg x hx)).isUnit).congr
     (fun m q' q ↦ by rw [← RealForm.extend_ringInverse]) fun _ _ ↦ rfl
   -- the symbol `σ^* a σ`, the regularisation `P₀` vanishing off `ℤq`
-  refine (((hD.blochFibre_comp 0 (.of_forall fun m q ↦ by
-      rw [planeWave_zsmul, zero_zsmul]
-      exact (hDi m).isTwistedIntertwiningMap)
-    (ha.blochFibre_comp 0 (.of_forall fun m q ↦ by
-      rw [planeWave_zsmul, zero_zsmul]
-      exact (hM m q).isTwistedIntertwiningMap) hDa)).mono (S' := {0}) (by decide)).congr
+  refine (((hD.blochFibre_comp_of_isIntertwiningMap (.of_forall fun m _ ↦ hDi m)
+    (ha.blochFibre_comp_of_isIntertwiningMap (.of_forall hM) hDa)).mono
+      (S' := {0}) (by decide)).congr
     (fun _ _ _ ↦ rfl) (M₁ := fun p' _ ↦ P.levelGhostSymbol n j s p')
-    (fun p' p ↦ by simp only [zero_smul, add_zero, levelGhostSymbol, LinearMap.comp_assoc])
+    (fun p' p ↦ by simp only [levelGhostSymbol, LinearMap.comp_assoc])
     ).congr_of_eventually (.of_forall fun m q _ q' hq' ↦ ?_)
   have h₀ := blochFibre_extend_realBlochProj_blochPair_zero (P.towerChart n m j hj)
     (ρ := P.levelSiteRep n m (AddMonoidHom.id _) j) (e := cellForm (Site (P.levelSize n m j)))
@@ -489,25 +482,17 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelTransverseForm_one (n j :
     fun x hx ↦ P.isUnit_levelGhostSymbol n j (hreg x hx) (hpos _ (hreg x hx))).congr
     (fun m q' q ↦ by rw [← RealForm.extend_ringInverse]) fun _ _ ↦ rfl
   -- the symbol `a - a σ (σ^* a σ)⁻¹ σ^* a` of `Δ̃_j(1)`
-  have h₁ := hD.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (hDi m).isTwistedIntertwiningMap) ha
-  have h₂ := hΓinv.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (hG m q).isTwistedIntertwiningMap) h₁
-  have h₃ := hDa.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (hDai m).isTwistedIntertwiningMap) h₂
-  have h₄ := ha.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (hM m q).isTwistedIntertwiningMap) h₃
+  have h₁ := hD.blochFibre_comp_of_isIntertwiningMap (.of_forall fun m _ ↦ hDi m) ha
+  have h₂ := hΓinv.blochFibre_comp_of_isIntertwiningMap (.of_forall hG) h₁
+  have h₃ := hDa.blochFibre_comp_of_isIntertwiningMap (.of_forall fun m _ ↦ hDai m) h₂
+  have h₄ := ha.blochFibre_comp_of_isIntertwiningMap (.of_forall hM) h₃
   refine (ha.sub (h₄.mono (S' := {0}) (by decide))).congr (fun m q' q ↦ ?_) fun p' p ↦ ?_
   · rw [← blochFibre_sub, cosetLevelTransverseForm, LinearMap.regularisedSchurComplement,
       RealForm.extend_sub]
     simp only [← RealForm.extendHom_self, complexChainLevelGaugeAction,
       ← RealForm.extendHom_comp, LinearMap.comp_assoc]
     rfl
-  · simp only [zero_smul, add_zero, levelTransverseFormSymbol, RealForm.schurComplement,
+  · simp only [levelTransverseFormSymbol, RealForm.schurComplement,
       levelGhostSymbol, LinearMap.comp_assoc]
 
 /-- **The symbol of the transverse form of the split at `U = 1`** (Supplement `S-prop:top-level`
@@ -555,18 +540,14 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitForm_one (n j : ℕ)
           (P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) 1 j)))
     (fun m q' q ↦ by simp only [blochFibre_sub, Module.End.one_eq_id, blochFibre_id])
     fun _ _ ↦ rfl
-  have h₁ := hδ.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (hδi m q).isTwistedIntertwiningMap) hT
-  have h₂ := hT.blochFibre_comp 0 (.of_forall fun m q ↦ by
-    rw [planeWave_zsmul, zero_zsmul]
-    exact (hTi m q).isTwistedIntertwiningMap) h₁
+  have h₁ := hδ.blochFibre_comp_of_isIntertwiningMap (.of_forall hδi) hT
+  have h₂ := hT.blochFibre_comp_of_isIntertwiningMap (.of_forall hTi) h₁
   refine ((h₂.mono (S' := {0}) (by decide)).add hR).congr (fun m q' q ↦ ?_) fun p' p ↦ ?_
   · rw [← blochFibre_add]
     congr 1
     simp only [cosetLevelSplitForm, ← RealForm.extendAlgHom_apply, ← Module.End.mul_eq_comp,
       map_add, map_mul, map_sub, map_one, mul_assoc]
-  · simp only [zero_smul, add_zero, levelSplitFormSymbol, Module.End.mul_eq_comp]
+  · simp only [levelSplitFormSymbol, Module.End.mul_eq_comp]
 
 end ZeroCouplingSetting
 

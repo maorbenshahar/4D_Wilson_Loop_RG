@@ -39,6 +39,8 @@ uniqueness is `IsTorusSymbolOf.eqOn`, with its consequence
 * `IsTorusSymbolAlong.eventually_apply_eq`, `IsTorusSymbolAlong.eventually_norm_le`: at fixed
   momenta off the singular points, the family is eventually the value of its symbol there, hence
   bounded.
+* `IsTorusSymbolAlong.map₂_union`: the image of two symbols with different singular points, with
+  the singular points of both.
 * `IsTorusSymbolAlong.map₂_shift`: symbols compose along a shift `p' ↦ p' + kp` of the internal
   momentum, the singular points of the second moving by `-k`; `IsTorusSymbolAlong.shift`: a symbol
   read at a shifted internal momentum.
@@ -211,6 +213,18 @@ theorem map₂ (h : IsTorusSymbolAlong l K S g M) (h' : IsTorusSymbolAlong l K S
     filter_upwards [h.eventually_apply_torusMomentum, h'.eventually_apply_torusMomentum]
       with a hK hK' q hq q' hq'
     rw [hK q hq q' hq', hK' q hq q' hq']
+
+/-- **The image of two symbols with different singular points under a continuous map of two
+variables is a symbol** (Supplement `S-sec:symbols`, "Symbols"): if `M` is a symbol of `g` with
+the singular points of `S` and `M'` one of `g'` with those of `S'`, then `φ(M'(p', p), M(p', p))`
+is a symbol of `φ(g'_a(q', q), g_a(q', q))` with the singular points of `S ∪ S'`.  The order of
+the arguments is that of `IsTorusSymbolAlong.map₂_shift`, of which this is the case of no shift:
+`g` is the first factor of a composite, `g'` the second. -/
+theorem map₂_union (h : IsTorusSymbolAlong l K S g M) (h' : IsTorusSymbolAlong l K S' g' M')
+    {φ : F → E → G} (hφ : Continuous (uncurry φ)) :
+    IsTorusSymbolAlong l K (S ∪ S') (fun a q' q ↦ φ (g' a q' q) (g a q' q))
+      fun p' p ↦ φ (M' p' p) (M p' p) :=
+  (h'.mono Finset.subset_union_right).map₂ (h.mono Finset.subset_union_left) hφ
 
 /-- **Symbols compose along a shift of the internal momentum** (Supplement `S-sec:symbols`,
 "Symbols": the internal lines of the one-loop integrand are at the quasi-momenta `p'` and

@@ -66,8 +66,8 @@ theorem isVertexFamily_bareMapFamily [TopologicalSpace ((D → V') →ₗ[ℂ] (
     IsVertexFamily c c' e e' ρ σ (fun K q ↦ bareMapFamily hG (A K q)) s where
   isComplexification_left := hρ
   isComplexification_right := hσ
-  isCovariantNear K q := (hA K q).isCovariantNear_bareMapFamily hG
-  contDiffAt := hA₂
+  isCovariantNear := .of_forall fun K q ↦ (hA K q).isCovariantNear_bareMapFamily hG
+  contDiffAt := .of_forall hA₂
   symbol_zero := hf₀.congr (fun K _ q ↦ by rw [bareMapFamily_zero]; rfl) fun _ _ ↦ rfl
   hasVertexSymbols := hv
 

@@ -75,22 +75,15 @@ translations complexified along `e`, `e'`. -/
 theorem zero (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a))) :
     IsVertexFamilyAlong l c c' e e' ρ σ (fun a _ (_ : Fin 4 × Site (K a) → E) ↦ 0) 0 where
-  isComplexification_left := hρ
-  isComplexification_right := hσ
-  isCovariantNear _ _ _ := .of_forall fun _ ↦ by
-    rw [ContinuousLinearMap.toLinearMap_zero, map_zero]
-  contDiffAt _ _ := contDiffAt_const
-  symbol_zero := (IsTorusSymbolAlong.const _ 0).congr
-    (fun _ _ _ ↦ by rw [ContinuousLinearMap.toLinearMap_zero, map_zero, blochFibre_zero])
-    fun _ _ ↦ rfl
+  toIsCovariantFamilyAlong := .zero hρ hσ
   hasVertexSymbols := HasVertexSymbolsAlong.const fun _ _ ↦ 0
 
 variable [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
 
 /-- **The rule for families constant in the fields**: if the maps `C_a(q)` commute with the
 translations and have the fibre symbol `c₀`, then `b ↦ C_a(q)` is a vertex family with the symbols
-`const c₀`: the symbol `c₀` at `0`, and no vertices (`IsVertexFamilyAlong.zero`,
-`IsVertexFamilyAlong.add_const`). -/
+`const c₀`: the symbol `c₀` at `0` (`IsCovariantFamilyAlong.const`), and no vertices
+(`HasVertexSymbolsAlong.const`). -/
 theorem const (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
     {C : ∀ a, Site (K a) → V a →L[ℝ] W a}
@@ -99,21 +92,20 @@ theorem const (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' 
     (hc₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
       ((e a).extendHom (e' a) (C a q : V a →ₗ[ℝ] W a))) fun p' _ ↦ c₀ p') :
     IsVertexFamilyAlong l c c' e e' ρ σ (fun a q (_ : Fin 4 × Site (K a) → E) ↦ C a q)
-      (VertexSymbols.const c₀) := by
-  simpa only [zero_add] using (zero (E := E) hρ hσ).add_const hC hc₀
+      (VertexSymbols.const c₀) where
+  toIsCovariantFamilyAlong := .const hρ hσ hC hc₀
+  hasVertexSymbols := HasVertexSymbolsAlong.const C
 
-/-- **The identity is a vertex family with the symbols `const 1`** (`IsVertexFamilyAlong.const`
-with the identity, `isTorusSymbolAlong_blochFibre_extendHom_one`): the family `b ↦ 1` on a
-representation of the translations complexified along `e`. -/
+/-- **The identity is a vertex family with the symbols `const 1`** (`IsCovariantFamilyAlong.one`,
+`HasVertexSymbolsAlong.const`): the family `b ↦ 1` on a representation of the translations
+complexified along `e`. -/
 theorem one [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]
     [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D → V'))]
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a))) :
     IsVertexFamilyAlong l c c e e ρ ρ (fun a _ (_ : Fin 4 × Site (K a) → E) ↦ (1 : V a →L[ℝ] V a))
-      (VertexSymbols.const 1) :=
-  const hρ hρ (fun a _ ↦ by
-      simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
-        (ρ a).isIntertwiningMap_id)
-    (isTorusSymbolAlong_blochFibre_extendHom_one {0})
+      (VertexSymbols.const 1) where
+  toIsCovariantFamilyAlong := .one hρ
+  hasVertexSymbols := HasVertexSymbolsAlong.const fun _ _ ↦ 1
 
 /-- **The rule for `1` minus a family of operators** (`IsVertexFamilyAlong.one`,
 `IsVertexFamilyAlong.sub`): if `A` is a vertex family with the symbols `s`, then `b ↦ 1 - A(b)` is
@@ -164,13 +156,13 @@ namespace IsVertexFamilyAlong
 
 /-- **The rule for inverses, with the inverse symbol at `0`** (`IsVertexFamilyAlong.ringInverse`,
 `IsVertexFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero`): if `A` is a vertex
-family of operators with the symbols `s`, invertible at `0`, and `s.f₀(p')` is invertible at
-`p' ≢ 0`, then `b ↦ A(b)⁻¹` is a vertex family with the symbols `s.inverse s.f₀⁻¹`. -/
+family of operators with the symbols `s`, eventually invertible at `0`, and `s.f₀(p')` is
+invertible at `p' ≢ 0`, then `b ↦ A(b)⁻¹` is a vertex family with the symbols `s.inverse s.f₀⁻¹`. -/
 theorem ringInverse_of_isUnit (h : IsVertexFamilyAlong l c c e e ρ ρ A s)
-    (hA₀ : ∀ a q, IsUnit (A a q 0)) (hs : ∀ p, 0 < momentumDist p → IsUnit (s.f₀ p)) :
+    (hA₀ : ∀ᶠ a in l, ∀ q, IsUnit (A a q 0)) (hs : ∀ p, 0 < momentumDist p → IsUnit (s.f₀ p)) :
     IsVertexFamilyAlong l c c e e ρ ρ (fun a q b ↦ Ring.inverse (A a q b))
       (s.inverse fun p' ↦ Ring.inverse (s.f₀ p')) :=
-  h.ringInverse hA₀ (h.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero (.of_forall hA₀) hs)
+  h.ringInverse hA₀ (h.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero hA₀ hs)
 
 end IsVertexFamilyAlong
 

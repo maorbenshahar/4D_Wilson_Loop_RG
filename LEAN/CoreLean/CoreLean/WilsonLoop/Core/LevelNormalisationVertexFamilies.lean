@@ -264,8 +264,8 @@ theorem eventually_exists_isVertexFamilyAlong_levelCentralOperator [ConnectedSpa
       isComplexification_right := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_coarseRep
         (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
         G.lieInput_of_compactSpace
-      isCovariantNear := fun a _ ↦ hcov n a a.2 j
-      contDiffAt := fun a _ ↦ (han n a a.2 j).contDiffAt
+      isCovariantNear := .of_forall fun a _ ↦ hcov n a a.2 j
+      contDiffAt := .of_forall fun a _ ↦ (han n a a.2 j).contDiffAt
       symbol_zero := (IsTorusSymbolAlong.const {0} _).congr (fun a q' _ ↦ by
         simp only [h0 n a a.2 j, RealForm.extendHom_self, ContinuousLinearMap.toLinearMap_smul,
           ContinuousLinearMap.toLinearMap_one, RealForm.extend_smul, Module.End.one_eq_id,
@@ -308,8 +308,8 @@ theorem eventually_exists_isVertexFamilyAlong_levelGammaOperator [ConnectedSpace
       isComplexification_right := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_starRep
         (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
         G.lieInput_of_compactSpace
-      isCovariantNear := fun a _ ↦ hcov n a a.2 j
-      contDiffAt := fun a _ ↦ (han n a a.2 j).contDiffAt
+      isCovariantNear := .of_forall fun a _ ↦ hcov n a a.2 j
+      contDiffAt := .of_forall fun a _ ↦ (han n a a.2 j).contDiffAt
       symbol_zero := by
         simpa only [RealForm.extendHom_self] using
           (hg₀.mono (Finset.empty_subset {0})).comap Subtype.val

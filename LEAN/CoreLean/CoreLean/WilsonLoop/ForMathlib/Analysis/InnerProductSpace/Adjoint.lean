@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
@@ -12,6 +13,11 @@ of `x ↦ A(x)^*` is the adjoint of the derivative of `A`
 ## Main definitions
 
 * `ContinuousLinearMap.realAdjoint`: the adjoint `(V →L[ℝ] W) ≃L[ℝ] (W →L[ℝ] V)`.
+
+## Main statements
+
+* `ContDiffAt.adjoint`, `ContDiff.adjoint`, …: the adjoint of a `C^n` family of operators is
+  `C^n`.
 -/
 
 namespace ContinuousLinearMap
@@ -38,5 +44,31 @@ theorem realAdjoint_apply (T : V →L[ℝ] W) : realAdjoint T = adjoint T :=
 @[simp]
 theorem realAdjoint_symm_apply (T : W →L[ℝ] V) : realAdjoint.symm T = adjoint T :=
   rfl
+
+section ContDiff
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {A : E → V →L[ℝ] W} {s : Set E}
+  {x : E} {n : WithTop ℕ∞}
+
+/-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
+theorem _root_.ContDiffWithinAt.adjoint (hA : ContDiffWithinAt ℝ n A s x) :
+    ContDiffWithinAt ℝ n (fun y ↦ adjoint (A y)) s x :=
+  (realAdjoint (V := V) (W := W)).comp_contDiffWithinAt_iff.2 hA
+
+/-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
+theorem _root_.ContDiffAt.adjoint (hA : ContDiffAt ℝ n A x) :
+    ContDiffAt ℝ n (fun y ↦ adjoint (A y)) x :=
+  (realAdjoint (V := V) (W := W)).comp_contDiffAt_iff.2 hA
+
+/-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
+theorem _root_.ContDiffOn.adjoint (hA : ContDiffOn ℝ n A s) :
+    ContDiffOn ℝ n (fun y ↦ adjoint (A y)) s :=
+  fun x hx ↦ (hA x hx).adjoint
+
+/-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
+theorem _root_.ContDiff.adjoint (hA : ContDiff ℝ n A) : ContDiff ℝ n (fun y ↦ adjoint (A y)) :=
+  (realAdjoint (V := V) (W := W)).comp_contDiff_iff.2 hA
+
+end ContDiff
 
 end ContinuousLinearMap

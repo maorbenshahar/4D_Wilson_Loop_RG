@@ -109,7 +109,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelCovarianceFamily [ConnectedSp
   obtain ⟨s, hs, hpos⟩ := P.exists_isTorusSymbolAlong_cosetLevelCovariance_one n j hj
   -- the inverse of the Feynman operator of the cosets
   have hvFi := hvF.ringInverse_of_isUnit
-    (fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
       (isUnit_chainCosetFeynmanOperator_one _ _))
     fun p hp ↦ hu ▸ P.isUnit_levelFeynmanSymbol n hp
   have hvQt := hvQ.adjoint
@@ -174,7 +174,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelGhostFamily [ConnectedSpace G
   obtain ⟨d, hd, hvD⟩ := hD n j hj
   obtain ⟨da, hda, hvDa⟩ := hDa n j hj
   have hvSi := hvS.ringInverse_of_isUnit
-    (fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
       (isUnit_cosetLevelCovariance_one _ _ hj))
     fun p hp ↦ (hpos p hp).isUnit
   have hv := (hvDa.comp (U' := 𝔤ᶜ) (hvSi.comp (U' := 𝔤ᶜ) hvD)).add_realBlochProj
