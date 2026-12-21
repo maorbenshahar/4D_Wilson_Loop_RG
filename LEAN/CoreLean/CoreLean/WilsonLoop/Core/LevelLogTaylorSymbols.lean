@@ -123,12 +123,11 @@ theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLevelLogField
             LieSpace.realForm G.lieInput_of_compactSpace)
           (fun m ↦ P.chainLevelLogField n m j) φ₁ φ₁' φ₂ := by
   filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
-    eventually_isEquivariantNear_chainLogField, eventually_analyticAt_chainLandauConfig,
-    eventually_towerConfig_chainLandauConfig_eq_expField] with P hT he han hid n j hj
+    eventually_isEquivariantNear_chainLogField, eventually_analyticAt_chainLogField,
+    eventually_chainLogField_zero, eventually_towerConfig_chainLandauConfig_eq_expField]
+    with P hT he han h0 hid n j hj
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
-  exact P.exists_hasTaylorCellSymbolsAlong_chainLevelLogField hj hT (he n)
-    (fun m ↦ P.analyticAt_chainLogField (han n m).1 (han n m).2)
-    (fun m ↦ P.chainLogField_zero (han n m).1) (hid n)
+  exact P.exists_hasTaylorCellSymbolsAlong_chainLevelLogField hj hT (he n) (han n) (h0 n) (hid n)
 
 /-- **The Taylor coefficients of `Φ_j` have symbols** (Supplement `S-lem:top-taylor` (i)): the
 coefficients at the plane waves are Bloch waves, `Φ_j` being equivariant

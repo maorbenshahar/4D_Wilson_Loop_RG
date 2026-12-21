@@ -53,7 +53,9 @@ waves of the top lattice have symbols (`hasVertexSymbolsAlong_chainConfigFamily`
 * `ZeroCouplingSetting.chainLogField_eq_formCast`: `Φ` is the lift `landauLift`, transported.
 * `ZeroCouplingSetting.chainLevelLogField_zero_eq`: `Φ` is the coordinate `Φ_0` of the level `0`
   (`Core/LevelLogCoordinates.lean`), whose properties at the level `0` follow.
-* `ZeroCouplingSetting.chainLogField_zero`, `ZeroCouplingSetting.analyticAt_chainLogField`.
+* `ZeroCouplingSetting.chainLogField_zero`, `ZeroCouplingSetting.analyticAt_chainLogField`, and
+  in the regime `ZeroCouplingSetting.eventually_chainLogField_zero`,
+  `ZeroCouplingSetting.eventually_analyticAt_chainLogField`.
 * `ZeroCouplingSetting.chainLogField_eq_logField`: `Φ(B)` is the logarithm `logField` of `U(B)`
   where `U(B)` has its values in `G` near `1`.
 * `ZeroCouplingSetting.eventually_towerConfig_chainLandauConfig_eq_expField`: `U(B) = e^{iΦ(B)}`.
@@ -165,6 +167,20 @@ theorem analyticAt_chainLogField {n m : ℕ} (h1 : P.chainLandauConfig n m 0 = 1
     (hA : ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0) :
     AnalyticAt ℝ (P.chainLogField n m) 0 :=
   P.analyticAt_chainLevelLogField (Nat.zero_le _) h1 hA
+
+/-- **In the regime, `Φ` is real analytic at `0`** (`analyticAt_chainLogField`): `U(B)` is `1` at
+`0` and real analytic there (`eventually_analyticAt_chainLandauConfig`). -/
+theorem eventually_analyticAt_chainLogField [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n m : ℕ, AnalyticAt ℝ (P.chainLogField n m) 0 := by
+  filter_upwards [eventually_analyticAt_chainLandauConfig] with P han n m
+  exact P.analyticAt_chainLogField (han n m).1 (han n m).2
+
+/-- **In the regime, `Φ(0) = 0`** (`chainLogField_zero`): `U(0) = 1`
+(`eventually_analyticAt_chainLandauConfig`). -/
+theorem eventually_chainLogField_zero [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n m : ℕ, P.chainLogField n m 0 = 0 := by
+  filter_upwards [eventually_analyticAt_chainLandauConfig] with P han n m
+  exact P.chainLogField_zero (han n m).1
 
 /-- **`Φ(B)` is the logarithm of `U(B)` in the exponential chart** (Core `lem:logarithm`(ii);
 `LieSpace.logChart_eq_proj_smul_logM`): where `U(B)` has its values in `G`, in the ball
@@ -432,21 +448,22 @@ of `Φ` at `0` at the pair of the conjugate plane wave `e_μ ψ_q^* ⊗ X` and t
 
 The source states that the coefficients of `A(τ)` commute with the translations and bounds them
 (`S-lem:top-taylor` (i)), and uses without statement that the coefficient `A₂` of the second order
-has a symbol ("Symbols"); this statement makes that step explicit.
+has a symbol ("Symbols"); this statement makes that step explicit.  It covers only the component
+of `A₂` at the pair of momenta `(-q, q)`, a Bloch wave of the momentum `0`: the symbols of the
+composites (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) read no other.
 
-The proof is `isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq`: near `0`, `Φ` solves
-`F(Φ(B)) = Ψ(B)` (`eventually_chainLandauMap_formCast_landauLift`), with `F` the Landau map
-`E₁ᵀF₁ + E₂ᵀF₂ + E₃ᵀE₃` (`chainLandauMap`), analytic at `0` with `DF(0)` the Gram operator
-`chainLandauGramOne` (`hasFDerivAt_chainLandauMap`), and `Ψ(B) = L^{n+1}E₁ᵀB` linear, whose
-coefficient of second order vanishes (`complexFieldDeriv₂_continuousLinearMap`).  The coefficient
-of second order of `Φ` is then `s(0)⁻¹(0 - f₂(p)[φ₁'(p), φ₁(p)])`, where
+The proof is `isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq_continuousLinearMap`: near `0`,
+`Φ` solves `F(Φ(B)) = Ψ(B)` (`eventually_chainLandauMap_formCast_landauLift`), with `F` the Landau
+map `E₁ᵀF₁ + E₂ᵀF₂ + E₃ᵀE₃` (`chainLandauMap`), analytic at `0` with `DF(0)` the Gram operator
+`chainLandauGramOne` (`hasFDerivAt_chainLandauMap`), and `Ψ(B) = L^{n+1}E₁ᵀB` continuous linear.
+The coefficient of second order of `Φ` is then `-s(0)⁻¹f₂(p)[φ₁'(p), φ₁(p)]`, where
 
 * `s(0)` is the symbol of the Gram operator (`exists_hasFibreSymbol_chainLandauGramOne`) at the
   momentum `0`, the fibre of `DF(0)~` at the trivial character
-  (`HasFibreSymbol.eventually_blochFibre_zero`), invertible because the Landau system at `U = 1`
-  has no kernel;
+  (`eventually_blochFibre_zero_extendHom_fderiv_chainLandauMap`), invertible because the Landau
+  system at `U = 1` has no kernel;
 * `f₂(p)` is the bilinear symbol of `D²F(0)` at the Bloch waves of `-q` and `q`
-  (`eventually_exists_hasBlochSymbol₂Along_chainLandauMap`);
+  (`exists_hasBlochSymbol₂Along_chainLandauMap`);
 * `φ₁`, `φ₁'` are the symbols of first order
   (`eventually_exists_hasTaylorSymbols₁Along_chainLogField`), and the coefficient of second order
   is a Bloch wave of `0`, `Φ` being equivariant
@@ -463,78 +480,36 @@ theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier]
                 (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
             fun _ p ↦ ℓ (φ₂ p μ ν X) := by
   filter_upwards [eventually_exists_hasTaylorSymbols₁Along_chainLogField,
-    eventually_isEquivariantNear_chainLogField,
-    eventually_exists_hasBlochSymbol₂Along_chainLandauMap,
-    eventually_chainLandauMap_formCast_landauLift, eventually_analyticAt_landauLift,
-    eventually_landauLift_zero] with P h₁ he h₂ hFΦ hφ h0 n
+    eventually_isEquivariantNear_chainLogField, eventually_chainLandauMap_formCast_landauLift,
+    eventually_analyticAt_chainLogField, eventually_chainLogField_zero] with P h₁ he hFΦ hΦ hΦ₀ n
   obtain ⟨φ₁, φ₁', hT₁⟩ := h₁ n
-  obtain ⟨f₂, hf₂⟩ := h₂ n
-  -- the symbol `s` of the Gram operator, invertible at `0`, and its inverse `t` at `0`
+  obtain ⟨f₂, hf₂⟩ := P.exists_hasBlochSymbol₂Along_chainLandauMap n
+  -- the symbol `s` of the Gram operator, invertible at `0`
   obtain ⟨q, hq, hqc, hqper, -⟩ :=
     P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
   obtain ⟨s, hs, -, -, hsu⟩ := P.exists_hasFibreSymbol_chainLandauGramOne n hq hqc hqper
-  have ht : Units.val ((hsu 0).unit⁻¹) ∘ₗ s 0 = LinearMap.id := by
-    rw [← Module.End.mul_eq_comp, ← Module.End.one_eq_id]
-    exact (hsu 0).val_inv_mul
   -- `Ψ(B) = L^{n+1}E₁ᵀB`, linear
   set Ψ : ∀ m, (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
       LieSpace G.lieInput_of_compactSpace) →L[ℝ]
-        (Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :=
+        LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) :=
     fun m ↦ LinearMap.toContinuousLinearMap (((L : ℝ) ^ (n + 1)) •
-      ((WithLp.linearEquiv 2 ℝ _).toLinearMap ∘ₗ (P.chainAverageOne n m).adjoint ∘ₗ
-        P.topFieldCast n m))
+      ((P.chainAverageOne n m).adjoint ∘ₗ P.topFieldCast n m))
   have hΨ : ∀ᶠ m in atTop, (Ψ m : _ → _) =ᶠ[𝓝 0]
       fun B ↦ P.chainLandauMap n m (P.chainLogField n m B) := .of_forall fun m ↦ by
     filter_upwards [hFΦ n m] with B hB
-    refine Eq.trans ?_
+    exact Eq.trans rfl
       ((congrArg (P.chainLandauMap n m) (P.chainLogField_eq_formCast n m B)).trans hB).symm
-    rw [WithLp.ofLp_smul]
-    rfl
-  have hΦ₂ : ∀ᶠ m in atTop, ContDiffAt ℝ 2 (P.chainLogField n m) 0 := .of_forall fun m ↦ by
-    rw [chainLogField_eq_formCast_comp_landauLift]
-    exact (((LinearMap.toContinuousLinearMap
-      (formCast _ (P.chainScales n m).size_eq_nn).toLinearMap).analyticAt _).comp
-        (hφ n m)).contDiffAt
-  have hΦ₀ : ∀ᶠ m in atTop, P.chainLogField n m 0 = 0 := .of_forall fun m ↦ by
-    rw [P.chainLogField_eq_formCast n m 0]
-    exact (congrArg (formCast _ (P.chainScales n m).size_eq_nn) (h0 n m)).trans (map_zero _)
-  -- the fibre of `DF(0)~` at the trivial character is `s(0)`
-  have hf₀ : ∀ᶠ m in atTop, blochFibre (P.towerBondChart n m 0 (Nat.zero_le _))
-      (P.towerBondChart n m 0 (Nat.zero_le _)) (planeWave 0)
-      ((RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-          LieSpace.realForm G.lieInput_of_compactSpace).extendHom
-        (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-          LieSpace.realForm G.lieInput_of_compactSpace)
-        (fderiv ℝ (P.chainLandauMap n m) 0 : _ →ₗ[ℝ] _)) = s 0 := by
-    filter_upwards [hs.eventually_blochFibre_zero] with m hm
-    rw [← hm, (P.hasFDerivAt_chainLandauMap n m).fderiv]
-    congr 1
-    refine (RealForm.pi fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace).ext_incl fun X ↦ ?_
-    have hX : (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-        LieSpace.realForm G.lieInput_of_compactSpace).incl X =
-          (cellForm (Fin 4 × Site (P.levelSize n m 0))).incl (WithLp.toLp 2 X) := rfl
-    rw [RealForm.extendHom_incl, hX, RealForm.extend_incl]
-    rfl
-  -- the coefficient of second order of `Ψ` vanishes
-  have hψ₂ : ∀ μ ν X (ℓ : Module.Dual ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ)),
-      IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) ∅
-        (fun m _ q ↦ ℓ (blochRestrict ℂ (P.towerBondChart n m 0 (Nat.zero_le _))
-          (complexFieldDeriv₂ (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-              LieSpace.realForm G.lieInput_of_compactSpace) (Ψ m) X
-            (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
-        fun _ p ↦ ℓ ((fun _ _ _ _ ↦ 0 : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 →
-          LieSpace G.lieInput_of_compactSpace → Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ)
-            p μ ν X) := fun μ ν X ℓ ↦
-    (IsTorusSymbolAlong.const ∅ (0 : ℂ)).congr (fun _ _ _ ↦ by
-      rw [complexFieldDeriv₂_continuousLinearMap, map_zero, map_zero]) fun _ _ ↦ (map_zero ℓ).symm
-  refine ⟨fun p μ ν X ↦ Units.val ((hsu 0).unit⁻¹) (0 - f₂ p (φ₁' p μ X) (φ₁ p ν X)),
-    fun μ ν X ℓ ↦ ?_⟩
-  exact isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq hT₁
+  refine ⟨fun p μ ν X ↦ -Ring.inverse (s 0) (f₂ p (φ₁' p μ X) (φ₁ p ν X)), fun μ ν X ℓ ↦ ?_⟩
+  exact isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq_continuousLinearMap hT₁
     (.of_forall fun m q μ ν X ↦ complexFieldDeriv₂_planeWaveField_mem_isotypic_zero
       (RealForm.isComplexification_translation (Site ((P.chainScales n m).cellNum (n + 1)))
         (Fin 4 × Site (P.levelSize n m 0)) (LieSpace.realForm G.lieInput_of_compactSpace))
       (he n m) q μ ν X) hΨ
-    (.of_forall fun m ↦ P.contDiffAt_chainLandauMap n m) hΦ₂ hΦ₀ hf₀ hf₂ hψ₂ ht μ ν X ℓ
+    (.of_forall fun m ↦ P.contDiffAt_chainLandauMap n m)
+    (.of_forall fun m ↦ (hΦ n m).contDiffAt) (.of_forall (hΦ₀ n))
+    (P.eventually_blochFibre_zero_extendHom_fderiv_chainLandauMap hs) hf₂
+    (by rw [← Module.End.mul_eq_comp, ← Module.End.one_eq_id]
+        exact Ring.inverse_mul_cancel _ (hsu 0)) μ ν X ℓ
 
 /-- **The values on a cell of the Taylor coefficients of `Φ` have symbols** (Supplement
 `S-lem:top-taylor` (i); `S-sec:symbols`, "Symbols"): in the regime, for every step `n + 1`, there

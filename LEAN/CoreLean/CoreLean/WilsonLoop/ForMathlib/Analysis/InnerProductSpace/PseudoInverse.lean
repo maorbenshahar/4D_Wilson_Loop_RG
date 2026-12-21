@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
 
 /-!
@@ -25,7 +26,8 @@ it is the solution `(T^* T)⁻¹ T^*` of the normal equations (`pinv_eq_of_injec
 * `LinearMap.adjoint_comp_comp_pinv`: `T^* T T⁺ = T^*`, the normal equations.
 * `LinearMap.pinv_eq_adjoint_comp_ringInverse`: `T⁺ = T^*(T T^*)⁻¹` for `T T^*` invertible, and
   `LinearMap.id_sub_adjoint_comp_ringInverse_comp_eq_starProjection`: `1 - T^*(T T^*)⁻¹ T` is then
-  the orthogonal projection onto `ker T`.
+  the orthogonal projection onto `ker T`; `LinearMap.starProjection_ker_eq_of_surjective` for `T`
+  onto.
 * `LinearMap.pinv_eq_of_injective`: `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`, and
   `LinearMap.pinv_eq_drazinInverse_comp_adjoint`: `T⁺ = (T^* T)ᴰ T^*` for every `T`, with the
   Drazin inverse (`Module.End.drazinInverse`).
@@ -219,6 +221,16 @@ theorem id_sub_adjoint_comp_ringInverse_comp_apply_eq_zero_iff (hT : IsUnit (T �
       x ∈ (ker T)ᗮ := by
   rw [id_sub_adjoint_comp_ringInverse_comp_eq_starProjection T hT, ContinuousLinearMap.coe_coe,
     starProjection_apply_eq_zero_iff]
+
+/-- **The orthogonal projection onto the kernel of a map onto is `1 - T^*(T T^*)⁻¹ T`**: `T^*` is
+injective (`LinearMap.injective_adjoint_iff`), so `T T^* = T^{**} T^*` is invertible
+(`LinearMap.isUnit_adjoint_comp_self`), and
+`id_sub_adjoint_comp_ringInverse_comp_eq_starProjection` applies. -/
+theorem starProjection_ker_eq_of_surjective {T : E →ₗ[𝕜] F} (hT : Function.Surjective T) :
+    ((ker T).starProjection : E →ₗ[𝕜] E) =
+      LinearMap.id - adjoint T ∘ₗ Ring.inverse (T ∘ₗ adjoint T) ∘ₗ T :=
+  (id_sub_adjoint_comp_ringInverse_comp_eq_starProjection T (by
+    simpa only [adjoint_adjoint] using isUnit_adjoint_comp_self (injective_adjoint_iff.2 hT))).symm
 
 end FiniteDimensional
 

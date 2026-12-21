@@ -48,6 +48,8 @@ kernel among them is that of its compression.
   the spacing `1`.
 * `ZeroCouplingSetting.chainAverageAt_zero`: `Q(1) = L^{-2(n+1)} Q_{n+1}(1)`.
 * `ZeroCouplingSetting.hasFDerivAt_chainCurrentAt`: `DJ(0) = 𝐇(1)`.
+* `ZeroCouplingSetting.eventually_starProjection_ker_chainAverageAt_eq`:
+  `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` near `0`.
 * `ZeroCouplingSetting.analyticAt_chainCriticalityMap`,
   `ZeroCouplingSetting.hasFDerivAt_chainCriticalityMap`: `F₂` is analytic at `0` with
   `DF₂(0) = E₂`.
@@ -245,6 +247,20 @@ theorem analyticAt_starProjection_ker_chainAverageAt (n m : ℕ) :
       0 :=
   analyticAt_toContinuousLinearMap_iff.2 fun v ↦ AnalyticAt.starProjection_ker
     (P.analyticAt_chainAverageAt_apply n m) (P.surjective_chainAverageAt_zero n m) v
+
+/-- **`Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` near `0`**
+(`AnalyticAt.eventually_starProjection_ker_eq`): the linearised average `Q(X)` (`chainAverageAt`)
+is analytic and onto at `0` (`analyticAt_chainAverageAt_apply`, `surjective_chainAverageAt_zero`).
+The projection of the criticality map is thus built from `Q(X)` by composites, adjoints and an
+inverse, operations under which symbols are stable. -/
+theorem eventually_starProjection_ker_chainAverageAt_eq (n m : ℕ) :
+    ∀ᶠ X in 𝓝 0, ((LinearMap.ker (P.chainAverageAt n m X)).starProjection :
+        Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)))) =
+      LinearMap.id - (P.chainAverageAt n m X).adjoint ∘ₗ
+        Ring.inverse (P.chainAverageAt n m X ∘ₗ (P.chainAverageAt n m X).adjoint) ∘ₗ
+          P.chainAverageAt n m X :=
+  AnalyticAt.eventually_starProjection_ker_eq (P.analyticAt_chainAverageAt_apply n m)
+    (P.surjective_chainAverageAt_zero n m)
 
 /-- **`F₂` is real analytic at `0`** (`analyticAt_starProjection_ker_chainAverageAt`,
 `analyticAt_chainCurrentAt`). -/

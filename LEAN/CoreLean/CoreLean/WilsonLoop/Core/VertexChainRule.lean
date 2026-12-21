@@ -121,7 +121,8 @@ theorem complexFieldDeriv₂_apply (Φ : (β → E) → Z) (X : E) (w w' : β �
       ez.incl (fderiv ℝ (fderiv ℝ Φ) 0 (Pi.single b X) (Pi.single b' X)) :=
   rfl
 
-/-- **A continuous linear map has no second derivative**: its derivative is constant. -/
+/-- **The second derivative of a continuous linear map vanishes**: its derivative is constant, so
+`T̃₂[w ⊗ X, w' ⊗ X] = 0`. -/
 @[simp]
 theorem complexFieldDeriv₂_continuousLinearMap (T : (β → E) →L[ℝ] Z) (X : E) (w w' : β → ℂ) :
     complexFieldDeriv₂ ez T X w w' = 0 := by

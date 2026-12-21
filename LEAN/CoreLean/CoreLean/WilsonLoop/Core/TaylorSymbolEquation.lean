@@ -42,7 +42,8 @@ cell,
   `Ψ̃₂ - f₀ Φ̃₂ = F̃₂[Φ̃₁, Φ̃₁]` on the cell, from which the two following are read.
 * `HasTaylorSymbolsAlong.isTorusSymbolAlong_comp`: **the symbol of second order of a composite**.
 * `isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq`: **the symbol of second order of the
-  solution of an equation**.
+  solution of an equation**; `isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq_continuousLinearMap`
+  for a linear right side.
 
 ## References
 
@@ -295,6 +296,35 @@ theorem isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq
       rw [LinearMap.comp_apply, LinearMap.comp_apply, ← map_sub, ← map_sub, sub_sub_cancel,
         ← LinearMap.comp_apply t f₀, ht, LinearMap.id_apply])
     fun _ _ ↦ by simp only [LinearMap.comp_apply, map_sub]
+
+/-- **The symbol of second order of the solution of an equation with a linear right side**: for
+`F ∘ Φ = Ψ` near `0` with `Ψ_a` continuous linear, the coefficient of second order of `Ψ` vanishes
+(`complexFieldDeriv₂_continuousLinearMap`), and that of `Φ` has the symbol
+`-t(f₂(p)[φ₁'(p)_μ X, φ₁(p)_ν X])` (`isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq` with
+`ψ₂ = 0`). -/
+theorem isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq_continuousLinearMap
+    (hΦ : HasTaylorSymbols₁Along l cz ez Φ φ₁ φ₁')
+    (hiso₂ : ∀ᶠ a in l, ∀ q μ ν X, complexFieldDeriv₂ (ez a) (Φ a) X
+      (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)) ∈
+        (translation ℂ Z' (Site (K a)) (Yz a)).isotypic (planeWave 0))
+    {Ψ : ∀ a, (Fin 4 × Site (K a) → E) →L[ℝ] W a}
+    (hΨ : ∀ᶠ a in l, ⇑(Ψ a) =ᶠ[𝓝 0] fun b ↦ F a (Φ a b))
+    (hF : ∀ᶠ a in l, ContDiffAt ℝ 2 (F a) 0)
+    (hΦ₂ : ∀ᶠ a in l, ContDiffAt ℝ 2 (Φ a) 0) (hΦ₀ : ∀ᶠ a in l, Φ a 0 = 0)
+    {f₀ : (Dz → Z') →ₗ[ℂ] (Dw → W')}
+    (hf₀ : ∀ᶠ a in l, blochFibre (cz a) (cw a) (planeWave 0)
+      ((ez a).extendHom (ew a) (fderiv ℝ (F a) 0 : Z a →ₗ[ℝ] W a)) = f₀)
+    (hf₂ : HasBlochSymbol₂Along l cz cw (fun a ↦ complexFDeriv₂ (ez a) (ew a) (F a)) f₂)
+    {t : (Dw → W') →ₗ[ℂ] (Dz → Z')} (ht : t ∘ₗ f₀ = LinearMap.id)
+    (μ ν : Fin 4) (X : E) (ℓ : Module.Dual ℂ (Dz → Z')) :
+    IsTorusSymbolAlong l K ∅
+      (fun a _ q ↦ ℓ (blochRestrict ℂ (cz a) (complexFieldDeriv₂ (ez a) (Φ a) X
+        (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
+      fun _ p ↦ ℓ (-t (f₂ p (φ₁' p μ X) (φ₁ p ν X))) :=
+  (isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq (ψ₂ := fun _ _ _ _ ↦ 0) hΦ hiso₂ hΨ hF hΦ₂
+    hΦ₀ hf₀ hf₂ (fun _ _ _ ℓ ↦ (IsTorusSymbolAlong.const ∅ (0 : ℂ)).congr (fun _ _ _ ↦ by
+      rw [complexFieldDeriv₂_continuousLinearMap, map_zero, map_zero]) fun _ _ ↦ (map_zero ℓ).symm)
+    ht μ ν X ℓ).congr (fun _ _ _ ↦ rfl) fun _ _ ↦ by rw [zero_sub, map_neg]
 
 end Symbols
 

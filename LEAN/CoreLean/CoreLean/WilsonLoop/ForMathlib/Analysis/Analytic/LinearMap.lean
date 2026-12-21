@@ -41,6 +41,9 @@ renormalisation group, and their determinants, are formed from the configuration
 * `AnalyticAt.starProjection_ker`: the projections onto the kernels of an analytic family, onto at
   `t₀`, are analytic; near `t₀` they are `1 - f^*(f f^*)⁻¹ f`
   (`AnalyticAt.eventually_starProjection_ker_eq`).
+* `ContinuousAt.eventually_surjective`, `ContinuousAt.eventually_starProjection_ker_eq`: a
+  continuous family of linear maps onto at `t₀` is onto near `t₀`, where the projections onto the
+  kernels are `1 - f^*(f f^*)⁻¹ f`.
 
 ## Implementation notes
 
@@ -193,12 +196,6 @@ theorem AnalyticAt.starProjection_range {f : E → V →ₗ[ℝ] W}
     (AnalyticAt.linearMap_ringInverse hff (isUnit_adjoint_comp_self hinj))
     (AnalyticAt.linearMap_adjoint hf)) w
 
-/-- **The adjoint of a linear map onto is injective**: its kernel is the orthogonal complement of
-the range (`LinearMap.orthogonal_range`). -/
-theorem LinearMap.injective_adjoint_of_surjective {f : V →ₗ[ℝ] W} (hf : Function.Surjective f) :
-    Function.Injective f.adjoint := by
-  rw [← ker_eq_bot, ← orthogonal_range, range_eq_top.2 hf, Submodule.top_orthogonal_eq_bot]
-
 /-- **The orthogonal projections onto the kernels of an analytic family of linear maps are
 analytic where the family is onto**: the kernel of `f` is the orthogonal complement of the range
 of `f^*` (`LinearMap.orthogonal_range`), and `f^*` is injective where `f` is onto
@@ -210,23 +207,50 @@ theorem AnalyticAt.starProjection_ker {f : E → V →ₗ[ℝ] W}
     rw [orthogonal_range, adjoint_adjoint]
   simp only [h, Submodule.starProjection_orthogonal_val]
   exact analyticAt_const.sub (AnalyticAt.starProjection_range (AnalyticAt.linearMap_adjoint hf)
-    (LinearMap.injective_adjoint_of_surjective hsurj) v)
+    (LinearMap.injective_adjoint_iff.2 hsurj) v)
+
+/-- **Surjectivity is an open condition**: for a family of continuous linear maps continuous at
+`t₀` and onto there, `f(t₀) f(t₀)^*` is invertible (`LinearMap.isUnit_self_comp_adjoint`), hence
+so is `f(t) f(t)^*` near `t₀`, the units of the operators of `W` being open, and then `f(t)` is
+onto. -/
+theorem ContinuousAt.eventually_surjective {X : Type*} [TopologicalSpace X]
+    {f : X → V →L[ℝ] W} {t₀ : X} (hf : ContinuousAt f t₀) (hsurj : Function.Surjective (f t₀)) :
+    ∀ᶠ t in nhds t₀, Function.Surjective (f t) := by
+  have := FiniteDimensional.completeSpace ℝ W
+  have hG : ContinuousAt (fun t ↦ f t ∘L ContinuousLinearMap.adjoint (f t)) t₀ :=
+    hf.clm_comp (ContinuousLinearMap.adjoint.continuous.continuousAt.comp hf)
+  have hu : IsUnit (f t₀ ∘L ContinuousLinearMap.adjoint (f t₀)) := by
+    have h := (LinearMap.isUnit_self_comp_adjoint (T := (f t₀ : V →ₗ[ℝ] W)) hsurj).map
+      (Module.End.toContinuousLinearMap W)
+    convert h using 1
+    ext w
+    rfl
+  filter_upwards [hG.eventually (Units.isOpen.mem_nhds hu)] with t ⟨u, hu⟩ y
+  refine ⟨ContinuousLinearMap.adjoint (f t) ((↑u⁻¹ : W →L[ℝ] W) y), ?_⟩
+  have h := congrArg (fun S : W →L[ℝ] W ↦ S y) u.mul_inv
+  simpa only [mul_apply_eq_comp, hu, ContinuousLinearMap.comp_apply, one_apply_eq_self] using h
+
+/-- **Near a point where a continuous family of linear maps is onto, the projections onto the
+kernels are `1 - f^*(f f^*)⁻¹ f`**: the family is onto near `t₀`
+(`ContinuousAt.eventually_surjective`), where the projection is
+`LinearMap.starProjection_ker_eq_of_surjective`.  This is the form in which the derivatives of the
+projections are computed. -/
+theorem ContinuousAt.eventually_starProjection_ker_eq {X : Type*} [TopologicalSpace X]
+    {f : X → V →L[ℝ] W} {t₀ : X} (hf : ContinuousAt f t₀) (hsurj : Function.Surjective (f t₀)) :
+    ∀ᶠ t in nhds t₀, ((ker (f t : V →ₗ[ℝ] W)).starProjection : V →ₗ[ℝ] V) =
+      LinearMap.id - (f t : V →ₗ[ℝ] W).adjoint ∘ₗ
+        Ring.inverse ((f t : V →ₗ[ℝ] W) ∘ₗ (f t : V →ₗ[ℝ] W).adjoint) ∘ₗ (f t : V →ₗ[ℝ] W) := by
+  filter_upwards [hf.eventually_surjective hsurj] with t ht
+  exact LinearMap.starProjection_ker_eq_of_surjective ht
 
 /-- **Near a point where an analytic family of linear maps is onto, the projections onto the
-kernels are `1 - f^*(f f^*)⁻¹ f`**
-(`LinearMap.id_sub_adjoint_comp_ringInverse_comp_eq_starProjection`): `f f^*` is invertible at
-`t₀`, `f^*` being injective there, hence near `t₀` (`AnalyticAt.eventually_isUnit_linearMap`).
-This is the form in which the derivatives of the projections are computed. -/
+kernels are `1 - f^*(f f^*)⁻¹ f`** (`ContinuousAt.eventually_starProjection_ker_eq`, the family
+being continuous as a family of continuous linear maps, `analyticAt_toContinuousLinearMap_iff`). -/
 theorem AnalyticAt.eventually_starProjection_ker_eq {f : E → V →ₗ[ℝ] W}
     (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀) (hsurj : Function.Surjective (f t₀)) :
     ∀ᶠ t in nhds t₀, ((ker (f t)).starProjection : V →ₗ[ℝ] V) =
-      LinearMap.id - (f t).adjoint ∘ₗ Ring.inverse (f t ∘ₗ (f t).adjoint) ∘ₗ f t := by
-  have hu : IsUnit (f t₀ ∘ₗ (f t₀).adjoint) := by
-    simpa only [adjoint_adjoint] using
-      isUnit_adjoint_comp_self (LinearMap.injective_adjoint_of_surjective hsurj)
-  filter_upwards [AnalyticAt.eventually_isUnit_linearMap
-    (AnalyticAt.linearMap_comp hf (AnalyticAt.linearMap_adjoint hf)) hu] with t ht
-  exact (id_sub_adjoint_comp_ringInverse_comp_eq_starProjection _ ht).symm
+      LinearMap.id - (f t).adjoint ∘ₗ Ring.inverse (f t ∘ₗ (f t).adjoint) ∘ₗ f t :=
+  (analyticAt_toContinuousLinearMap_iff.2 hf).continuousAt.eventually_starProjection_ker_eq hsurj
 
 /-- **The compressions `(1 - Π) A (1 - Π)` of an analytic family of operators by the projections
 `1 - Π` onto the orthogonal complements of the ranges of an analytic family of linear maps are

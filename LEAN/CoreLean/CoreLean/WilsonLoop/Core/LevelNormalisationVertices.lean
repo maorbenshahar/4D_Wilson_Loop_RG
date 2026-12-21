@@ -313,14 +313,13 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGammaOperator [ConnectedSpa
         (fun m ↦ cellForm (P.levelSets n m j j.is_le).starBonds)
         (fun m _ ↦ P.levelGammaOperator n m j) s₁ s₁' s₂ := by
   filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
-    eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLandauConfig,
-    eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma,
-    eventually_analyticAt_bareMapFamily_levelGammaAt] with P hT hid han hS hC n j
+    eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLogField,
+    eventually_chainLogField_zero, eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma,
+    eventually_analyticAt_bareMapFamily_levelGammaAt] with P hT hid han h0 hS hC n j
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
   obtain ⟨g₁, g₁', g₁₀, g₂, hS⟩ := hS n j
   refine ⟨_, _, _, hS.hasVertexSymbolsAlong_comp hT ?_ ?_
-    (Eventually.of_forall fun m ↦ (P.analyticAt_chainLogField (han n m).1 (han n m).2).contDiffAt)
-    (Eventually.of_forall fun m ↦ P.chainLogField_zero (han n m).1)⟩
+    (Eventually.of_forall fun m ↦ (han n m).contDiffAt) (Eventually.of_forall (h0 n))⟩
   · filter_upwards [hid n] with m hm _
     filter_upwards [hm] with B hB
     rw [levelGammaOperator_eq_configFamily, configFamily, hB]

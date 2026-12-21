@@ -22,7 +22,7 @@ Bloch wave of `ψ_q` with the values `e_ν ⊗ X` on the one-point cell of the t
 (`smul_incl_planeWaveField_eq_blochWave`), and its conjugate is the plane wave of `-q`
 (`star_planeWaveField`).  So the symbol of the fibres of `T` gives the symbols `φ₁`, `φ₁'` of the
 values on the cell of the coefficients of first order
-(`HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre`), read at `p` and `-p`
+(`HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre`), read at `p` and `-p`
 (`IsTorusSymbolAlong.comp_neg`).
 
 ## Main definitions
@@ -41,9 +41,8 @@ values on the cell of the coefficients of first order
   `HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`: **the symbol of the solution of a
   fibre equation**.
 * `complexFieldDerivMap_smul_incl`, `isIntertwiningMap_complexFieldDerivMap`.
-* `HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre`,
-  `HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre`: the symbols of the coefficients of
-  first order from the symbol of the fibres of the derivative.
+* `HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre`: the symbols of the coefficients
+  of first order from the symbol of the fibres of the derivative.
 
 ## References
 
@@ -312,26 +311,6 @@ theorem HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre (eE : Real
         (ℓ ∘ₗ LinearMap.applyₗ (planeWaveCell eE μ X)))).congr (fun a _ q ↦ ?_) fun _ _ ↦ rfl
     rw [blochFibre_apply, ← smul_incl_planeWaveField_eq_blochWave,
       complexFieldDerivMap_smul_incl, star_planeWaveField, ← Pi.single_star, star_one]
-
-/-- **The symbols of the coefficients from the symbol of the fibres of the derivative**: those of
-first order (`HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre`) with a symbol `φ₂` of
-the coefficient of second order. -/
-theorem HasTaylorCellSymbolsAlong.of_isTorusSymbolAlong_blochFibre (eE : RealForm E V)
-    [TopologicalSpace ((Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z'))]
-    [IsModuleTopology ℂ ((Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z'))]
-    {Φ : ∀ a, (Fin 4 × Site (K a) → E) → Z a}
-    {M : EuclideanSpace ℝ (Fin 4) → (Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z')}
-    (hM : IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre
-      ((FundamentalChart.self (Site (K a))).prodSnd (Fin 4)) (cz a) (planeWave q)
-        (complexFieldDerivMap eE (ez a) (Φ a))) fun _ p ↦ M p)
-    {φ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → E → Dz → Z'}
-    (h₂ : ∀ μ ν X (ℓ : Module.Dual ℂ (Dz → Z')), IsTorusSymbolAlong l K ∅
-      (fun a _ q ↦ ℓ (blochRestrict ℂ (cz a) (complexFieldDeriv₂ (ez a) (Φ a) X
-        (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
-      fun _ p ↦ ℓ (φ₂ p μ ν X)) :
-    HasTaylorCellSymbolsAlong l cz ez Φ (fun p ν X ↦ M p (planeWaveCell eE ν X))
-      (fun p μ X ↦ M (-p) (planeWaveCell eE μ X)) φ₂ :=
-  { HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre eE hM with symbol₂ := h₂ }
 
 end Taylor
 
