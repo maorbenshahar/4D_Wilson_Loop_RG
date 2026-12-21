@@ -492,7 +492,7 @@ complex forms, whose fibres are read off the operators of the sequence at `U = 1
 `Δ^{(j)}` is built from the inverses `G₁` and `(Q G₁ Q^*)⁻¹` of operators of the old sequence, so
 the symbols of the vertices of `M_Δ` come from the rule for inverses, the expansion `-A⁻¹ A' A⁻¹`
 (`IsBlochVertexFamilyAlong.inverse`), with the operators of the top level read as vertex
-symbols (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong`).
+families (`IsBlochVertexFamilyAlong.isVertexFamilyAlong`).
 
 **Sorried.** -/
 theorem exists_blochVertexSymbols_bareLevelFormOperatorAt [ConnectedSpace G.carrier] :
@@ -516,8 +516,14 @@ theorem exists_blochVertexSymbols_bareLevelFormOperatorAt [ConnectedSpace G.carr
         s.g₁ s.g₁' s.g₁₀ s.g₂ := by
   -- the inverses of the operators of the old sequence: the expansion `-A⁻¹ A' A⁻¹`
   have _ := @IsBlochVertexFamilyAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- the operators of the top level, read on the one-point cell chart: vertex symbols
-  have _ := @HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- the operators of the top level, read on the one-point cell chart: vertex families
+  have _ := @IsBlochVertexFamilyAlong.isVertexFamilyAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- the symbols of composites, inverses and transposes at the plane waves of the top level
+  have _ := @BlochVertexSymbols.toVertexSymbols_comp.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @BlochVertexSymbols.toVertexSymbols_inverse.{0, 0, 0, 0, 0, 0}
+  have _ := @BlochVertexSymbols.toVertexSymbols_adjoint.{0, 0, 0, 0, 0, 0, 0, 0}
+  -- the symbol at `0` of the inverse is that of the operators of the sequence at `U = 1`
+  have _ := @IsBlochVertexFamilyAlong.withSymbolZero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The bare map `C` of the star bonds is a Bloch vertex family** (`IsBlochVertexFamilyAlong`):

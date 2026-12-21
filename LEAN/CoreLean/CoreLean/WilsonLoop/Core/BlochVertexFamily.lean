@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
+import CoreLean.WilsonLoop.Core.BlochVertexComap
 
 /-!
 # Bloch vertex families: the calculus of the symbols of the vertices at the Bloch waves
@@ -136,6 +137,19 @@ def inverse (g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D �
         s.g₁' p' p)).flip -
     (s.g₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))
 
+/-- The symbols with the symbol at `0` replaced by `g₀`, the vertices kept
+(`IsBlochVertexFamilyAlong.withSymbolZero`; `VertexSymbols.withSymbolZero`). -/
+@[simps -fullyApplied]
+def withSymbolZero (s : BlochVertexSymbols Dz Z' D V' D' W')
+    (g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) :
+    BlochVertexSymbols Dz Z' D V' D' W' :=
+  { s with f₀ := g₀ }
+
+@[simp]
+theorem withSymbolZero_self (s : BlochVertexSymbols Dz Z' D V' D' W') :
+    s.withSymbolZero s.f₀ = s :=
+  rfl
+
 variable {Z₀ E₀ E₀' V₀ W₀ : Type*} [AddCommGroup Z₀] [Module ℝ Z₀]
   [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀] [FiniteDimensional ℝ E₀]
   [NormedAddCommGroup E₀'] [InnerProductSpace ℝ E₀'] [FiniteDimensional ℝ E₀'] [AddCommGroup V₀]
@@ -205,6 +219,52 @@ structure IsBlochVertexFamilyAlong (l : Filter α) (c : ∀ a, FundamentalChart 
   hasBlochVertexSymbols : HasBlochVertexSymbolsAlong l c c' cz e e' ez A s.g₁ s.g₁' s.g₁₀ s.g₂
 
 end Def
+
+/-! ### The symbol at `0` and the filter -/
+
+section Basic
+
+variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W']
+  [Module ℂ W'] [AddCommGroup Z'] [Module ℂ Z'] [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' Yz V W Z : α → Type*}
+  [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, AddAction (Site (K a)) (Y' a)]
+  [∀ a, AddAction (Site (K a)) (Yz a)]
+  [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
+  [∀ a, NormedSpace ℝ (W a)] [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
+  {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
+  {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
+  {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a)}
+  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
+  {ez : ∀ a, RealForm (Z a) (Yz a → Z')}
+  {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
+  {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
+  {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
+  {A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} {s : BlochVertexSymbols Dz Z' D V' D' W'}
+
+namespace IsBlochVertexFamilyAlong
+
+/-- **The symbol at `0` of a Bloch vertex family may be replaced by any symbol at `0` of the
+family** (`IsCovariantFamilyAlong.withSymbolZero`). -/
+theorem withSymbolZero (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
+    {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
+    (hg₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+      ((e a).extendHom (e' a) (A a q 0 : V a →ₗ[ℝ] W a))) fun p' _ ↦ g₀ p') :
+    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A (s.withSymbolZero g₀) where
+  toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.withSymbolZero hg₀
+  isComplexification_field := h.isComplexification_field
+  hasBlochVertexSymbols := h.hasBlochVertexSymbols
+
+/-- **A Bloch vertex family along a filter is a Bloch vertex family along every finer filter**
+(`IsCovariantFamilyAlong.filter_mono`, `HasBlochVertexSymbolsAlong.filter_mono`). -/
+theorem filter_mono (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s) {l' : Filter α}
+    (hl : l' ≤ l) : IsBlochVertexFamilyAlong l' c c' cz e e' ez ζ ρ σ A s where
+  toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.filter_mono hl
+  isComplexification_field := h.isComplexification_field
+  hasBlochVertexSymbols := h.hasBlochVertexSymbols.filter_mono hl
+
+end IsBlochVertexFamilyAlong
+
+end Basic
 
 /-! ### The rule for composites -/
 
@@ -348,5 +408,102 @@ theorem IsBlochVertexFamilyAlong.adjoint
     h.isComplexification_left h.isComplexification_right h.isCovariantNear h.contDiffAt
 
 end Adjoint
+
+/-! ### Bloch vertex families of the bonds of the top lattice are vertex families -/
+
+section TopLattice
+
+/-- **The values `e_ν ⊗ X` of the plane waves on the one-point cell are real**: their conjugate
+along the real form is themselves (`RealForm.conjₛₗ_incl`). -/
+theorem conjₛₗ_planeWaveCell {E E' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E']
+    [Module ℂ E'] (eE : RealForm E E') (ν : Fin 4) (X : E) :
+    (RealForm.pi fun _ : Fin 4 × Unit ↦ eE).conjₛₗ (planeWaveCell eE ν X) =
+      planeWaveCell eE ν X := by
+  funext d
+  rw [RealForm.pi_conjₛₗ_apply, planeWaveCell, LinearMap.map_smulₛₗ, RealForm.conjₛₗ_incl]
+  congr 1
+  rcases eq_or_ne d.1 ν with h | h
+  · simp [h]
+  · simp [Pi.single_eq_of_ne h]
+
+namespace BlochVertexSymbols
+
+variable {E E' D V' D' W' D'' U' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E']
+  [Module ℂ E'] [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W'] [AddCommGroup U']
+  [Module ℂ U'] (eE : RealForm E E')
+
+/-- **The symbols at the plane waves of the bonds of the top lattice** (Supplement
+`S-eq:vertex-symbols`): on the one-point cell of each direction, the plane wave `e_ν ψ_q ⊗ X` is
+the Bloch wave of `ψ_q` with the values `e_ν ⊗ X` (`planeWaveCell`), so the symbols of the
+vertices at the Bloch waves read at these values are the symbols of the vertices at the plane
+waves (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong`). -/
+@[simps]
+def toVertexSymbols (s : BlochVertexSymbols (Fin 4 × Unit) E' D V' D' W') :
+    VertexSymbols E D V' D' W' where
+  f₀ := s.f₀
+  s₁ p' p ν X := s.g₁ p' p (planeWaveCell eE ν X)
+  s₁' p' p μ X := s.g₁' p' p (planeWaveCell eE μ X)
+  s₂ p' p μ ν X := s.g₂ p' p (planeWaveCell eE μ X) (planeWaveCell eE ν X)
+
+/-- The symbols of a composite at the plane waves are those of the composite of the symbols at
+the plane waves (`BlochVertexSymbols.comp`, `VertexSymbols.comp`). -/
+theorem toVertexSymbols_comp (t : BlochVertexSymbols (Fin 4 × Unit) E' D' W' D'' U')
+    (s : BlochVertexSymbols (Fin 4 × Unit) E' D V' D' W') :
+    (t.comp s).toVertexSymbols eE = (t.toVertexSymbols eE).comp (s.toVertexSymbols eE) :=
+  rfl
+
+/-- The symbols of an inverse at the plane waves are those of the inverse of the symbols at the
+plane waves (`BlochVertexSymbols.inverse`, `VertexSymbols.inverse`). -/
+theorem toVertexSymbols_inverse (g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D → V'))
+    (s : BlochVertexSymbols (Fin 4 × Unit) E' D V' D' W') :
+    (s.inverse g₀).toVertexSymbols eE = (s.toVertexSymbols eE).inverse g₀ :=
+  rfl
+
+/-- The symbols of the transposes at the plane waves are the transposes of the symbols at the
+plane waves (`BlochVertexSymbols.adjoint`, `VertexSymbols.adjoint`): the values `e_ν ⊗ X` are
+real (`conjₛₗ_planeWaveCell`). -/
+theorem toVertexSymbols_adjoint {E₀ E₀' V₀ W₀ : Type*} [Fintype D] [Fintype D']
+    [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀] [FiniteDimensional ℝ E₀]
+    [NormedAddCommGroup E₀'] [InnerProductSpace ℝ E₀'] [FiniteDimensional ℝ E₀']
+    [AddCommGroup V₀] [Module ℂ V₀] [AddCommGroup W₀] [Module ℂ W₀] (e₀ : RealForm E₀ V₀)
+    (e₀' : RealForm E₀' W₀) (s : BlochVertexSymbols (Fin 4 × Unit) E' D V₀ D' W₀) :
+    (s.adjoint eE e₀ e₀').toVertexSymbols eE = (s.toVertexSymbols eE).adjoint e₀ e₀' := by
+  ext1 <;> funext <;>
+    simp only [toVertexSymbols, adjoint, VertexSymbols.adjoint, RealForm.conjAdjoint_apply,
+      RealForm.conjAdjoint₂_apply, LinearMap.flip_apply, conjₛₗ_planeWaveCell]
+
+end BlochVertexSymbols
+
+variable {D D' E E' V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [AddCommGroup E'] [Module ℂ E'] [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
+  [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' V W : α → Type*}
+  [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, AddAction (Site (K a)) (Y' a)]
+  [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
+  [∀ a, NormedSpace ℝ (W a)]
+  {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
+  {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
+  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
+  {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
+  {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
+
+/-- **A Bloch vertex family of the fields of the bonds of the top lattice is a vertex family**
+(Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): on the product chart of the bonds
+`(μ, x)` with the one-point cell of each direction and the translations of the bond fields, the
+covariant family is the same and the symbols of the vertices at the plane waves are those at the
+Bloch waves read at the values `e_ν ⊗ X` on the cell (`BlochVertexSymbols.toVertexSymbols`,
+`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong`). -/
+theorem IsBlochVertexFamilyAlong.isVertexFamilyAlong {eE : RealForm E E'}
+    {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
+    {s : BlochVertexSymbols (Fin 4 × Unit) E' D V' D' W'}
+    (h : IsBlochVertexFamilyAlong l c c'
+      (fun a ↦ (FundamentalChart.self (Site (K a))).prodSnd (Fin 4)) e e'
+      (fun a ↦ RealForm.pi fun _ : Fin 4 × Site (K a) ↦ eE)
+      (fun a ↦ translation ℝ E (Site (K a)) (Fin 4 × Site (K a))) ρ σ A s) :
+    IsVertexFamilyAlong l c c' e e' ρ σ A (s.toVertexSymbols eE) where
+  toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong
+  hasVertexSymbols := h.hasBlochVertexSymbols.hasVertexSymbolsAlong eE
+
+end TopLattice
 
 end CoreLean.WilsonLoop

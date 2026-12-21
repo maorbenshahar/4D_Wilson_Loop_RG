@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.TorusSymbolComap
 import CoreLean.WilsonLoop.Core.VertexChainRule
-import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 
 /-!
 # Symbols of the vertices along a reindexing of the tori, and the germs at `0`
@@ -15,11 +14,13 @@ eventually along `l` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`).
 
 ## Main statements
 
+* `HasBlochVertexSymbolsAlong.filter_mono`: the symbols of the vertices along `l` are symbols
+  along every `l' ≤ l`.
 * `HasBlochVertexSymbolsAlong.comap`, `HasBlochVertexSymbolsAlong.of_comap`: the symbols of the
   vertices at the Bloch waves of a family are those of its reindexings, and conversely when the
   range of the reindexing is in the filter (`IsTorusSymbolAlong.comap`,
   `IsTorusSymbolAlong.of_comap`; `HasVertexSymbolsAlong.comap` for the vertices of the top
-  lattice, `Core/VertexFamilyIntegrand.lean`).
+  lattice, `Core/VertexFamily.lean`).
 * `HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`: the symbols of the vertices depend only on
   the germs at `0` of the families, eventually along `l`.
 
@@ -60,6 +61,16 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
     (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
 
 namespace HasBlochVertexSymbolsAlong
+
+/-- **The symbols of the vertices along a filter are symbols along every finer filter**
+(`IsTorusSymbolAlong.filter_mono`). -/
+theorem filter_mono (h : HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
+    {l' : Filter α} (hl : l' ≤ l) :
+    HasBlochVertexSymbolsAlong l' c c' cz e e' ez G g₁ g₁' g₁₀ g₂ where
+  vertex u := (h.vertex u).filter_mono hl
+  vertex' u := (h.vertex' u).filter_mono hl
+  vertex₀ u := (h.vertex₀ u).filter_mono hl
+  vertex₂ u u' := (h.vertex₂ u u').filter_mono hl
 
 /-- **The symbols of the vertices of a family of tori are those of every reindexing of the
 family**, along the filter `l.comap f` (`IsTorusSymbolAlong.comap`). -/
