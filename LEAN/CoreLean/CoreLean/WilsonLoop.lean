@@ -69,6 +69,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVanishing
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.BareMapFamilyLinear
@@ -398,6 +399,7 @@ import CoreLean.WilsonLoop.Core.LandauTrivialField
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldAd
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
+import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.LatticeBubble
 import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
@@ -573,6 +575,7 @@ import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 import CoreLean.WilsonLoop.Core.MomentumMonomial
 import CoreLean.WilsonLoop.Core.MomentumMonomialInner
+import CoreLean.WilsonLoop.Core.MomentumRegions
 import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI

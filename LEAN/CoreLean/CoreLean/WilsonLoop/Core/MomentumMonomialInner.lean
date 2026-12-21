@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.MomentumMonomial
+import CoreLean.WilsonLoop.Core.MomentumRegions
 
 /-!
 # Monomials in the distances to the singular points on the inner region
@@ -14,17 +15,14 @@ point keeps the degree `s`, and the others are comparable to `|ξ|`.  This is th
 `QuadraticInfraredSplitting`, with `|ξ|^{s + 2 - d}` for the monomials of total degree
 `Σ_k e_k = 2 - d`.
 
-## Main definitions
-
-* `innerRegularPairs K c`: the pairs `(ℓ, ξ)` with `ξ ≠ 0`, `ℓ` in the cube `[-c|ξ|, c|ξ|]^ι`, and
-  `ℓ + kξ ≢ 0` modulo `2π` for `k ∈ K`.
+The inner regular pairs `innerRegularPairs K c` (the pairs `(ℓ, ξ)` with `ξ ≠ 0`, `ℓ` in the cube
+`[-c|ξ|, c|ξ|]^ι`, and `ℓ + kξ ≢ 0` modulo `2π` for `k ∈ K`) are defined in
+`Core/MomentumRegions.lean`.
 
 ## Main statements
 
 * `exists_prod_rpow_le_mul_rpow_mul_sum`: the scaling bound for positive numbers `d_k ≤ A t`, any
   two of which add up to at least `t / B`.
-* `norm_fst_le_of_mem_innerRegularPairs`, `isBigO_fst_innerRegularPairs`: `ℓ = O(|ξ|)` on the
-  inner regular pairs.
 * `isBigO_momentumMonomial_innerRegularPairs`: a monomial with the singular exponents at least
   `-s` is `O(|ξ|^{Σ_k e_k + s} Σ_k d(ℓ + kξ)^{-s})` on the inner regular pairs near `0`;
   `isBigO_pow_mul_momentumMonomial_innerRegularPairs`: with a power `|ξ|^j` in front, it is
@@ -105,41 +103,6 @@ theorem exists_prod_rpow_le_mul_rpow_mul_sum {β : Type*} {K : Finset β} (hK : 
     _ ≤ _ := by gcongr
 
 variable {ι : Type*} [Fintype ι] {K : Finset ℤ}
-
-/-- **The inner regular pairs** (Supplement `S-prop:bare-polarisation`, Step 3, "the inner region
-`|ℓ| < 2|ξ|`"): the pairs `(ℓ, ξ)` with `ξ ≠ 0` and `ℓ + kξ ≢ 0` modulo `2π` for `k ∈ K`
-(`regularPairs`), and `ℓ` in the cube `[-c|ξ|, c|ξ|]^ι`, of size comparable to `|ξ|`.  The inner
-region of `QuadraticInfraredSplitting` is the cube with `c = 2`. -/
-def innerRegularPairs (K : Finset ℤ) (c : ℝ) : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι) :=
-  regularPairs K {0}ᶜ ∩ {x | x.1 ∈ EuclideanSpace.cube ι (c * ‖x.2‖)}
-
-@[simp]
-theorem mem_innerRegularPairs {c : ℝ} {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} :
-    x ∈ innerRegularPairs K c ↔ x.2 ≠ 0 ∧ (∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2)) ∧
-      x.1 ∈ EuclideanSpace.cube ι (c * ‖x.2‖) := by
-  simp [innerRegularPairs, regularPairs, and_assoc]
-
-/-- On the inner regular pairs, the pairs are off the singular points. -/
-theorem eventually_momentumDist_pos_innerRegularPairs (c : ℝ) :
-    ∀ᶠ x in 𝓝[innerRegularPairs (ι := ι) K c] 0, ∀ k ∈ K, 0 < momentumDist (x.1 + k • x.2) :=
-  eventually_nhdsWithin_of_forall fun _ hx ↦ (mem_innerRegularPairs.1 hx).2.1
-
-/-- On the inner regular pairs, `|ℓ| ≤ |c| √|ι| |ξ|`: the cube `[-c|ξ|, c|ξ|]^ι` lies in the ball
-of radius `|c| |ξ| √|ι|` (`EuclideanSpace.cube_subset_closedBall`). -/
-theorem norm_fst_le_of_mem_innerRegularPairs {c : ℝ} {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι}
-    (hx : x ∈ innerRegularPairs K c) : ‖x.1‖ ≤ |c| * √(Fintype.card ι) * ‖x.2‖ := by
-  have h := mem_closedBall_zero_iff.1
-    (EuclideanSpace.cube_subset_closedBall (mem_innerRegularPairs.1 hx).2.2)
-  calc ‖x.1‖ ≤ c * ‖x.2‖ * √(Fintype.card ι) := h
-    _ ≤ |c| * ‖x.2‖ * √(Fintype.card ι) := by gcongr; exact le_abs_self c
-    _ = _ := by ring
-
-/-- On the inner regular pairs, `ℓ = O(|ξ|)`. -/
-theorem isBigO_fst_innerRegularPairs (c : ℝ) :
-    (Prod.fst : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
-      =O[𝓟 (innerRegularPairs K c)] fun x ↦ ‖x.2‖ :=
-  IsBigO.of_bound _ <| eventually_principal.2 fun _ hx ↦ by
-    simpa only [norm_norm] using norm_fst_le_of_mem_innerRegularPairs hx
 
 /-- **A monomial on the inner regular pairs** (Supplement `S-prop:bare-polarisation`, Step 3: "the
 substitution `ℓ = |ξ|λ`"): near `0`, a monomial `∏_{k ∈ K} d(ℓ + kξ)^{e_k}` whose exponents are

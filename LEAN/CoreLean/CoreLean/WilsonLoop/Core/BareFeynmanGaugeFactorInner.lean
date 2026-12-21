@@ -1,8 +1,7 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
-import CoreLean.WilsonLoop.Core.HessianVertexBlock
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVanishing
 import CoreLean.WilsonLoop.Core.MomentumMonomialInner
-import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
 
 /-!
 # The integrand of the factor of the Feynman gauge determinant on the inner region
@@ -18,22 +17,17 @@ with `j + 2 ≥ p + q` and `p, q ≤ 3`, and the substitution `ℓ = |ξ|λ` bou
 two channels).  This reading of Step 3, and the resulting pointwise bound of the integrand, are
 ours: the source integrates the bounds of the terms directly.
 
-The vanishing of the vertices of first order of the level Hessian and of the ghost operator `Dᵀ D`
-at zero momenta (`VertexSymbols.FirstOrderVanishesAtZero`) is read off the symbols: the matrix of
-the vertex of `𝐇` at `p' = p = 0` vanishes (`levelHessianVertexMatrix_zero`), and the vertices of
-`Dᵀ D` are those of a composite whose factors `D₀ = f`, `D₀ᵀ = f^*` vanish at `0`
-(`forwardDifferenceSymbol_zero`, `backwardDifferenceSymbol_zero`).  With the weight `w = ξ` of
-these vertices, the vertices of `S_D 𝒲` are weighted monomials of total degree `-2` in the
-distances `d(ℓ + kξ)` (`isBigO_bareFeynmanGaugeFactorVertexAdd_mul`,
+The vertices of first order of the level Hessian and of the ghost operator `Dᵀ D` vanish at zero
+momenta (`firstOrderVanishesAtZero_bareLevelHessianSymbols`,
+`firstOrderVanishesAtZero_bareGhostSymbols`, in `Core/BareFeynmanGaugeVanishing.lean`).  With the
+weight `w = ξ` of these vertices, the vertices of `S_D 𝒲` are weighted monomials of total degree
+`-2` in the distances `d(ℓ + kξ)` (`isBigO_bareFeynmanGaugeFactorVertexAdd_mul`,
 `isBigO_bareFeynmanGaugeFactorVertexSub_mul`), and the scaling bound of the monomials on the inner
 region (`isBigO_pow_mul_momentumMonomial_innerRegularPairs`) gives the bound
 `|ξ| Σ_k d(ℓ + kξ)⁻³` of the integrand.
 
 ## Main statements
 
-* `levelHessianVertexMatrix_zero`, `firstOrderVanishesAtZero_bareLevelHessianSymbols`: the
-  vertices of first order of `𝐇` vanish at zero momenta.
-* `firstOrderVanishesAtZero_bareGhostSymbols`: so do those of `Dᵀ D`.
 * `isBigO_oneLoopSymbol_bareFeynmanGaugeFactorSymbols_inner`: on the inner regular pairs near `0`,
   the integrand of the factor is `O(|ξ| Σ_{k ∈ {0, ±1}} d(ℓ + kξ)⁻³)`.
 
@@ -52,40 +46,6 @@ namespace CoreLean.WilsonLoop
 open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
-
-/-! ### The vertices at zero momenta -/
-
-/-- **The matrix of the vertex of first order of the level Hessian vanishes at zero momenta**:
-each block `B(ν, κ)` of `H(0, 0)_ν` (`levelHessianVertexMatrix_eq_sum_plaqHessVertexBlock`) has
-the coefficients `cos 0 - cos 0`, `(1 + 1)(1 + 1)(1 - 1)/2 - (1 - 1)`, … which vanish. -/
-theorem levelHessianVertexMatrix_zero (ν : Fin 4) : levelHessianVertexMatrix 0 0 ν = 0 := by
-  rw [levelHessianVertexMatrix_eq_sum_plaqHessVertexBlock]
-  refine Finset.sum_eq_zero fun κ _ ↦ ?_
-  simp [plaqHessVertexBlock]
-
-/-- **The vertices of first order of the level Hessian vanish at zero momenta** (Supplement
-`S-prop:bare-polarisation`, Step 2: "`𝐇₁` is a trigonometric polynomial which vanishes at zero
-momenta"): `𝐇₁(0, 0)_ν[X] = H(0, 0)_ν ⊗ ⁅X, ·⁆` (`bondStencilVertexSymbol_levelHessianCoeff`) with
-`H(0, 0)_ν = 0`, and `𝐇₁'(0, 0)_μ = 𝐇₁(0, 0)_μ`. -/
-theorem firstOrderVanishesAtZero_bareLevelHessianSymbols :
-    (bareLevelHessianSymbols hG).FirstOrderVanishesAtZero := by
-  have h (ν : Fin 4) (X : LieSpace hG) : (bareLevelHessianSymbols hG).s₁ 0 0 ν X = 0 := by
-    simp only [bareLevelHessianSymbols_s₁]
-    rw [bondStencilVertexSymbol_levelHessianCoeff, levelHessianVertexMatrix_zero]
-    simp only [Matrix.zero_apply, zero_smul]
-    exact Representation.cellOperator_zero
-  refine ⟨h, fun μ X ↦ ?_⟩
-  simp only [bareLevelHessianSymbols_s₁', neg_zero]
-  exact h μ X
-
-/-- **The vertices of first order of `Dᵀ D` vanish at zero momenta** (Supplement
-`S-prop:bare-polarisation`, Step 2: `|(DᵀD)₁| ≤ C(a + a')`): by the Leibniz rule
-(`VertexSymbols.comp`) they are `(Dᵀ)₁ D₀ + D₀ᵀ D₁`, and `D₀ = f`, `D₀ᵀ = f^*` vanish at `0`. -/
-theorem firstOrderVanishesAtZero_bareGhostSymbols :
-    (bareGhostSymbols hG).FirstOrderVanishesAtZero :=
-  (VertexSymbols.FirstOrderVanishesAtZero.comp_of_f₀_zero
-    (by simp [bareAdjointCovariantDerivativeSymbols_f₀])
-    (by simp [bareCovariantDerivativeSymbols_f₀])).withSymbolZero _
 
 /-! ### The integrand on the inner region -/
 

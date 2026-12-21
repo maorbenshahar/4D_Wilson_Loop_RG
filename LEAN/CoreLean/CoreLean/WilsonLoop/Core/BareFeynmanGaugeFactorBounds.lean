@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
 import CoreLean.WilsonLoop.Core.MomentumMonomial
 import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
+import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
 
 /-!
 # The singularities of the integrand of the factor of the Feynman gauge determinant
@@ -30,6 +31,8 @@ with the internal lines at `p' - p`, singular at `p' ≡ 0, p`.
   `isBigO_cellMap_sub_sub`: sums of maps with different nonnegative bounds;
   `isBigO_cellMap_comp_mul` and its one-sided versions: with weights, the bounds of the vertices
   which vanish at zero momenta.
+* `hasJetBounds_cells_add`, `hasJetBounds_cells_sub`, `hasJetBounds_cells_withSymbolZero`: the
+  calculus of the jet bounds (`VertexSymbols.HasJetBounds`) for vertex symbols between the cells.
 * `isBigO_bareSchurHessianSymbols_s₁_comp`, `isBigO_comp_bareSchurHessianSymbols_s₁'_add` and
   their twins: the vertices of the Schur Hessian between the differences have the degree of one
   difference, times the bound of the vertex of `𝐇`.
@@ -58,6 +61,14 @@ The vertex symbols carry the additive groups of the submodule `𝔤^c`, and thei
   rather than `LinearMap.comp_add`, `LinearMap.comp_sub`;
 * before the bounds are composed, the vertex symbols and the shifted momenta `p' ± p` are
   generalized (`generalize`, or an existential witness), so that the kernel cannot unfold them;
+* the general lemmas of `VertexSymbols.HasJetBounds` state the sums and the composites of the
+  vertex symbols in the additive groups induced by the norms of their cells.  The composites of the
+  symbols of the Feynman gauge are matched with them directly, but
+  `VertexSymbols.HasJetBounds.add` applied to two such composites reaches the recursion limit of
+  the elaborator, or the time limit of the kernel.  Hence the sums and differences go through
+  `hasJetBounds_cells_add`, `hasJetBounds_cells_sub`, `hasJetBounds_cells_withSymbolZero`, stated
+  for arbitrary symbols between the cells of `𝔤^c`, with their summands stated first (`have`) in
+  the instances of the definitions;
 * long composites are built one factor at a time (`have`), each kernel check then meeting a
   single β-redex of the λ-terms that instantiate `isBigO_cellMap_comp`;
 * the products of the channels, unfolded from their definitions, carry the proofs of
@@ -289,6 +300,39 @@ theorem isBigO_cellMap_comp_mul_right
 end Weighted
 
 end Cells
+
+/-! ### The calculus of the jet bounds of the vertex symbols between the cells -/
+
+section CellsJetBounds
+
+variable {hG} {D D' : Type*} [Fintype D] [Fintype D']
+  {σ σ' : VertexSymbols (LieSpace hG) D (G.lieCSubmodule hG) D' (G.lieCSubmodule hG)}
+  {α : Type*} {n : ℕ} {l' : Filter α} {x' x : α → EuclideanSpace ℝ (Fin 4)} {u κ : α → ℝ}
+
+/-- **`VertexSymbols.HasJetBounds.add` for vertex symbols between the cells of `𝔤^c`**, with the
+sum in the instances of `VertexSymbols` rather than in those of the normed space `𝔤^c` (see the
+implementation notes). -/
+theorem hasJetBounds_cells_add (h : σ.HasJetBounds n l' x' x u κ)
+    (h' : σ'.HasJetBounds n l' x' x u κ) : (σ + σ').HasJetBounds n l' x' x u κ :=
+  h.add h'
+
+/-- **`VertexSymbols.HasJetBounds.sub` for vertex symbols between the cells of `𝔤^c`**, as
+`hasJetBounds_cells_add`. -/
+theorem hasJetBounds_cells_sub (h : σ.HasJetBounds n l' x' x u κ)
+    (h' : σ'.HasJetBounds n l' x' x u κ) : (σ - σ').HasJetBounds n l' x' x u κ :=
+  h.sub h'
+
+/-- **`VertexSymbols.HasJetBounds.withSymbolZero` for vertex symbols between the cells of
+`𝔤^c`**, as `hasJetBounds_cells_add`. -/
+theorem hasJetBounds_cells_withSymbolZero (h : σ.HasJetBounds n l' x' x u κ)
+    {g₀ : EuclideanSpace ℝ (Fin 4) →
+      (D → G.lieCSubmodule hG) →ₗ[ℂ] (D' → G.lieCSubmodule hG)}
+    (hg : ∀ k ∈ Icc (-1 : ℤ) 1, IsBigOJet ℝ n l'
+      (fun a p ↦ LinearMap.toContinuousLinearMap (g₀ (x' a + k • p))) x u κ) :
+    (σ.withSymbolZero g₀).HasJetBounds n l' x' x u κ :=
+  h.withSymbolZero hg
+
+end CellsJetBounds
 
 /-! ### The vertices on the bounded momenta -/
 
