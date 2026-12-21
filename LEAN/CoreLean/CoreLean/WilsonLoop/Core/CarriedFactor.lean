@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BoxTests
+import CoreLean.WilsonLoop.Core.StepBoxTests
 import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Core.StepTermMonotone
@@ -37,8 +37,6 @@ It also chooses the step data of the construction for a density, when there are 
 * `Density.StepData.FactorHyp`: the clauses of the hypotheses of `lem:step-term` with which the
   step carries a bounded factor (`CoreTerm.StepFactorHyp`, `Core/DensityStep.lean`) at every term;
   they do not ask the regularity of the data, and hold at the order `0`.
-* `CoreTerm.HasBoxTests`: the integrand carries the tests of the cubes of `𝗌_n` outside
-  `W_{n-1}^{∼4}` in the small and old components, the premise of Core `lem:box-tests`.
 
 ## Main statements
 
@@ -63,8 +61,8 @@ It also chooses the step data of the construction for a density, when there are 
   carries the tests of `lem:box-tests` (`CoreTerm.HasBoxTests`), are so carried;
   `Density.hasHistorySupport_term_rOperationMean_mulFactor_stepOpt`: so are the terms of `𝐑 F T ϱ`
   if those of `T ϱ` are.
-* `CoreTerm.hasBoxTests_newStepTerm`, `Density.hasBoxTests_term_step`: the new terms of a step
-  carry the tests of `lem:box-tests` (`sorry`, tentative).
+* `Density.hasBoxTests_term_stepOpt`: the terms of the step with optional data carry the tests of
+  `lem:box-tests` (`CoreTerm.hasBoxTests_newStepTerm`, `Core/StepBoxTests.lean`).
 
 ## Implementation notes
 
@@ -75,7 +73,8 @@ It also chooses the step data of the construction for a density, when there are 
   every cube of `𝗌_n` in a component `X` of the first class, and those outside `X^{∼-6}` in one of
   the second class; the cubes of `X \ (Ω_n ∪ X^{∼-6})` are tested by no factor of the integrand of
   a general term.  The Core gets these factors from `ζ(Ω^c_n)` in the integrand of a term of a fresh
-  density, which `CoreTerm.HasBoxTests` names and `hasBoxTests_newStepTerm` provides; `F` keeps it.
+  density, which `CoreTerm.HasBoxTests` names and `hasBoxTests_newStepTerm` provides
+  (`Core/StepBoxTests.lean`); `F` keeps it.
 * **The step data.**  `Density.constructionStepData` takes step data of the construction
   (`Density.StepData.IsConstruction`) with the given numbers `O` and `K_m`, chosen by
   `Classical.choose`, and `none` if there are none; the step without data is the density without
@@ -430,68 +429,16 @@ theorem step_mulIntegrand {σ : ϱ.StepData c hk} (h : σ.FactorHyp)
 
 end Density
 
-/-! ### The tests of the cubes outside `W_{n-1}^{∼4}`: the premise of `lem:box-tests` -/
+/-! ### The tests of `lem:box-tests` after the step with optional data -/
 
 namespace CoreTerm
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
-  (t : CoreTerm C G n) (c : DensityConstants C G) (P : OperationParams)
-
-/-- **The integrand of a term carries the tests of the cubes outside `W_{n-1}^{∼4}` in its small and
-old components** (Core, `lem:box-tests`, its premise: "the function under the operation of a term
-of a fresh density contains the factor `χ̄(f_□(V_n)/ε_n)` of every cube `□` of `𝗌_n` in
-`X \ W_{n-1}^{∼4}`"): at every field at which the integrand does not vanish, the test function of
-the cubes of `𝗌_n` in `X \ W_{n-1}^{∼4}` does not vanish at the block field, for every small and
-old component `X` of the label.  The Core takes the factors of the cubes in `Ω_n` from
-`χ_n(Ω_n)` and those of the cubes in `X \ Ω_n = W_{n-1}^{∼8}` from the weight `ζ(Ω^c_n)` of the
-step which formed the term (`hasBoxTests_newStepTerm`); a term which has passed through an
-operation of its order need not carry them.  The operation `𝐑` needs them to carry the new terms
-by their test function (`HasHistorySupport.rOperationCoreTerm`). -/
-def HasBoxTests : Prop :=
-  ∀ x, t.integrand x ≠ 0 → ∀ X, t.label.IsSmallOld P X →
-    c.historyTests.regionTest n t.label.ord_le
-      ((C.pi n t.label.ord_le).unionSites X \ t.label.oldNbhd X (n - 1) 4) (t.toBlock x) ≠ 0
-
-variable {t c P}
-
-/-- Multiplying the integrand keeps the tests of `lem:box-tests`. -/
-theorem HasBoxTests.mulIntegrand (h : t.HasBoxTests c P) (W : t.Field → ℂ) (hW : Measurable W) :
-    (t.mulIntegrand W hW).HasBoxTests c P := fun x hx ↦
-  h x (left_ne_zero_of_mul (show t.integrand x * W x ≠ 0 from hx))
+  {t : CoreTerm C G n} {c : DensityConstants C G} {P : OperationParams}
 
 /-- The factor of a history keeps the tests of `lem:box-tests`. -/
 theorem HasBoxTests.mulFactor (h : t.HasBoxTests c P) (a : ℝ) : (t.mulFactor a).HasBoxTests c P :=
   h.mulIntegrand _ _
-
-/-- At the order `0` every term has the tests of `lem:box-tests`: the test functions are `1`. -/
-theorem hasBoxTests_of_ord_zero (t : CoreTerm C G 0) : t.HasBoxTests c P := fun _ _ _ _ ↦ by
-  rw [HistoryTests.regionTest_zero]
-  exact one_ne_zero
-
-variable (t c) {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
-  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
-
-/-- **The new terms of a step carry the tests of `lem:box-tests`** (Core, `lem:box-tests` and its
-proof, for the terms of a fresh density): for a small and old component `X` of the new label of the
-order `n + 1`, the step `n → n + 1` has `D₁ ∩ X = X \ W_n^{∼4}` (`def:step-regions`(i),
-`def:treated-components`(iii)), and `X \ Ω_{n+1} = W_n^{∼8}` (`eq:old-component`) holds exactly
-when no cube of `𝖯` or `𝖰` contributes in `X` (`eq:new-omega`).  So in every term of
-`ζ(Ω^c_{n+1})` (`HistoryTests.zetaTerm`) the cubes of `𝗌_{n+1}` in `X \ W_n^{∼4}` outside
-`Ω_{n+1}` carry the factor `χ̄(f_□(V_{n+1})/ε_{n+1})`, and those in `Ω_{n+1}` carry it in
-`χ_{n+1}(Ω_{n+1})`, both factors of the integrand of the new term (`stepTermIntegrand`), for every
-data of the operation.  Both are read at the block field of the new term: the integrand evaluates
-`ζ(V, W)` (`stepFieldWeight`) at `V` the field `eq:step-field` of the inner variable `A` and at
-`W = (W, M(V^{out}_n))` (`stepNewField`), which does not depend on `A` and is the block field
-`stepTermToBlock`; the plaquette tests of `ζ` read `W`, only its deviation tests read `V`.  So a
-nonzero integral over `A` has a nonzero term of `ζ` at some `A`, whose plaquette tests are those
-of the claim at the block field.  `sorry`: reading these factors off `stepTermIntegrand`, through
-the sum `ζ` and the integral over the inner variable, is not yet done. -/
-theorem hasBoxTests_newStepTerm (f : t.ComponentForm)
-    (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (Ω : t.label.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx)
-    (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx) (P : OperationParams) :
-    (t.newStepTerm c f T hT Ω R t' Λ).HasBoxTests c P := by
-  sorry
 
 end CoreTerm
 
@@ -499,12 +446,6 @@ namespace Density
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
   {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
-
-/-- **The terms of `T ϱ` carry the tests of `lem:box-tests`** (`CoreTerm.hasBoxTests_newStepTerm`).
--/
-theorem hasBoxTests_term_step (σ : ϱ.StepData c hk) (P : OperationParams) (p : (ϱ.step σ).Index) :
-    ((ϱ.step σ).term p).HasBoxTests c P :=
-  CoreTerm.hasBoxTests_newStepTerm _ _ _ _ _ _ _ _ _ P
 
 /-- **The terms of the step with optional data carry the tests of `lem:box-tests`**: those of
 `T ϱ` (`hasBoxTests_term_step`); the density without terms has none. -/

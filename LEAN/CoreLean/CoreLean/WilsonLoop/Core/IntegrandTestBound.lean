@@ -21,7 +21,8 @@ operations of the construction carry from one order to the next:
   `Ω_{n+1}` for the small and old components `X` (Core `lem:box-tests`;
   `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`).  It splits into a combinatorial part,
   that `ζ(Ω^c_{n+1})` is at most a constant times these tests
-  (`HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`), and an analytic part, that
+  (`HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`, `Core/StepBoxTests.lean`),
+  and an analytic part, that
   the integrand is dominated by `χ_{n+1}(Ω_{n+1})` times any bound of `ζ(Ω^c_{n+1})`
   (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, `sorry`);
 * the operation `𝐑` (Core `def:r-operation`, `lem:box-tests`): a part of `𝐑` on a term dominated
@@ -30,9 +31,6 @@ operations of the construction carry from one order to the next:
 
 ## Main definitions
 
-* `Label.freshTestCubes`, `Label.freshTestRegion`: the cubes of `𝗌_n` in `X \ W_{n-1}^{∼4}`, over
-  the small and old components `X` of a label, which are not cubes of `χ_n(Ω_n)`, and their union
-  (Core `lem:box-tests`).
 * `CoreTerm.freshTest`: the tests `χ_n(Ω_n) χ_n(freshTestRegion)` which the integrand of a term of
   a fresh density carries (Core `lem:box-tests`).
 
@@ -41,15 +39,6 @@ operations of the construction carry from one order to the next:
 * `CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO`: `Φ` is bounded if `F =O[⊤] χ_n(Ω_n)`.
 * `CoreTerm.norm_historyFactor_le`, `CoreTerm.isBigO_integrand_mulFactor`: the factor of a history
   is bounded and keeps the domination.
-* `Label.densityTestRegion_step`: the region tested by `χ_{n+1}` after a step is `Ω_{n+1}`;
-  `Label.step_Z_of_ne`, `Label.step_largeCubes_of_ne`: a step keeps the regions `Z_j` of large
-  fields, and their cubes, for `j ≠ n + 1`.
-* `HistoryTests.exists_stepZeta_le_mul_regionTest`,
-  `HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`: `ζ(Ω^c_{n+1})` carries the
-  tests of the cubes which no admissible `𝖯` contains and which lie in `D₁` off `Ω_{n+1}`
-  (Core `def:step-weights`(i), `lem:box-tests`), with the geometric input
-  `Label.mem_refine_D₁_of_mem_freshTestCubes_step`: these cubes lie in `D₁` outside `Ω_{n+1}`
-  and in no admissible `𝖯`.
 * `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le` (`sorry`, tentative),
   `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`: the new terms of a step are dominated by
   the tests of a fresh density.
@@ -58,11 +47,11 @@ operations of the construction carry from one order to the next:
 
 ## Implementation notes
 
-The qualitative form of the tests of `lem:box-tests`, that the integrand vanishes where they do, is
-`CoreTerm.HasBoxTests`, which the support of the new terms of `𝐑` needs
-(`CoreTerm.HasHistorySupport.rOperationCoreTerm`); `Φ` bounded needs the quantitative form.  The
-cubes of `X \ W_{n-1}^{∼4}` in `Ω_n` are tested by `χ_n(Ω_n)` and are left out of the second
-factor, so that no cube is tested twice.
+The region of the tests outside `χ_n(Ω_n)` (`Label.freshTestRegion`) and the qualitative form of
+the tests, that the integrand vanishes where they do (`CoreTerm.HasBoxTests`, which the support of
+the new terms of `𝐑` needs), are in `Core/StepBoxTests.lean`; `Φ` bounded needs the quantitative
+form.  The cubes of `X \ W_{n-1}^{∼4}` in `Ω_n` are tested by `χ_n(Ω_n)` and are left out of the
+second factor, so that no cube is tested twice.
 
 ## References
 
@@ -83,232 +72,6 @@ namespace WilsonLoop
 open CubeGrid
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
-
-/-! ### The soft products over fewer cubes -/
-
-section SoftProduct
-
-variable {ι : Type*} [DecidableEq ι] {κ : ℝ} {t : ℝ≥0∞} {f : ι → ℝ≥0∞}
-
-omit [DecidableEq ι] in
-/-- **The product of the soft tests is antitone in the set of cubes**: its factors lie in
-`[0, 1]`. -/
-theorem softProduct_anti {s s' : Finset ι} (h : s ⊆ s') :
-    softProduct κ t f s' ≤ softProduct κ t f s :=
-  prod_le_prod_of_subset_of_le_one₀ h (fun _ _ ↦ softChi_nonneg κ _) fun _ _ _ ↦ softChi_le_one κ _
-
-/-- **A term of `χ(s \ 𝖯) χ^c(𝖯)` is at most the product of the soft tests of the cubes of `s`
-outside `𝖯`**, and so of any set `B` of them. -/
-theorem softTerm_le_softProduct {s P B : Finset ι} (hB : B ⊆ s \ P) :
-    softTerm κ t f s P ≤ softProduct κ t f B :=
-  (mul_le_of_le_one_right (prod_nonneg fun _ _ ↦ softChi_nonneg κ _)
-    (prod_le_one₀ (fun _ _ ↦ sub_nonneg.2 (softChi_le_one κ _)) fun _ _ ↦
-      sub_le_self _ (softChi_nonneg κ _))).trans (softProduct_anti hB)
-
-end SoftProduct
-
-/-! ### The region of the tests which a term of a fresh density carries -/
-
-namespace Label
-
-variable [NeZero N] (ℓ : Label C n)
-
-/-- **The cubes of the tests of `lem:box-tests` outside `χ_n(Ω_n)`** (Core, `lem:box-tests`), for
-the parameters `P` of the operation: the cubes of `𝗌_n` in `X \ W_{n-1}^{∼4}` for the small and
-old components `X` of the label, but for the cubes of the test function `χ_n(Ω_n)`
-(`densityTestRegion`), so that no cube is tested twice.  For a label formed by a step these are the
-cubes outside `Ω_n` (`densityTestRegion_step`), which carry the factors `χ̄(f_□/ε_n)` in
-`ζ(Ω^c_n)`.  The difference is taken on the cubes: a cube of `X \ W_{n-1}^{∼4}` which meets the
-region of `χ_n(Ω_n)` without lying in it is tested here. -/
-def freshTestCubes (P : OperationParams) : Finset (C.s n ℓ.ord_le).Idx :=
-  ((ℓ.smallOldComponents P).biUnion fun X ↦
-    (C.s n ℓ.ord_le).inner ((C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4)) \
-      (C.s n ℓ.ord_le).inner ℓ.densityTestRegion
-
-/-- **The region of the tests of `lem:box-tests` outside `χ_n(Ω_n)`** (Core, `lem:box-tests`): the
-union of the cubes `freshTestCubes`. -/
-def freshTestRegion (P : OperationParams) : Finset (Site C.size) :=
-  (C.s n ℓ.ord_le).unionSites (ℓ.freshTestCubes P)
-
-/-- The cubes of the region of the tests of `lem:box-tests` are the cubes `freshTestCubes`. -/
-@[simp]
-theorem inner_freshTestRegion (P : OperationParams) :
-    (C.s n ℓ.ord_le).inner (ℓ.freshTestRegion P) = ℓ.freshTestCubes P :=
-  inner_unionSites _
-
-variable {ℓ} in
-/-- A cube of the tests of `lem:box-tests` lies in `X \ W_{n-1}^{∼4}` for a small and old component
-`X` and is not a cube of the test function `χ_n(Ω_n)`. -/
-theorem mem_freshTestCubes {P : OperationParams} {c : (C.s n ℓ.ord_le).Idx} :
-    c ∈ ℓ.freshTestCubes P ↔ (∃ X ∈ ℓ.smallOldComponents P,
-      c ∈ (C.s n ℓ.ord_le).inner ((C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4)) ∧
-        c ∉ (C.s n ℓ.ord_le).inner ℓ.densityTestRegion := by
-  simp only [freshTestCubes, Finset.mem_sdiff, Finset.mem_biUnion]
-
-omit [CompactSpace G.carrier] [NeZero N] in
-variable {ℓ} in
-/-- **The region of the test function of a label formed by a step is `Ω_{n+1}`** (Core,
-`def:density`): its relic regions are those of the old label, of the scales at most `n`, so none is
-of the order `n + 1`. -/
-theorem densityTestRegion_step {hk : n < C.k} (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) :
-    (ℓ.step σ hLR).densityTestRegion = (C.r (n + 1) hk).unionSites σ.region := by
-  have h : (ℓ.step σ hLR).relicsAt (n + 1) = ∅ :=
-    filter_eq_empty_iff.2 fun r hr hr' ↦ by have := (ℓ.relic_scale r hr).2; omega
-  rw [densityTestRegion, relicCores, h, biUnion_empty, sdiff_empty, step_Ω_succ]
-
-end Label
-
-/-! ### The weight `ζ(Ω^c_{n+1})` carries the tests of `lem:box-tests` -/
-
-namespace HistoryTests
-
-variable (H : HistoryTests C G) (ℓ : Label C n) (hk : n < C.k) (g : ℝ)
-  (Ω : Finset (C.r (n + 1) hk).Idx)
-
-/-- **`ζ(Ω^c_{n+1})` carries the tests of the cubes outside `Ω_{n+1}` and the sets `𝖯`** (Core,
-`def:step-weights`(i), `eq:soft-term`): if every cube of `𝗌_{n+1}` in `A` lies in `D₁` outside
-`Ω_{n+1}` and in none of the sets `𝖯` of the pairs `(𝖯, 𝖰)` of the region, then every term of
-`ζ(Ω^c_{n+1})` has the factor `χ̄(f_□(V_{n+1})/ε_{n+1})` of each of these cubes, and its other
-factors are at most `1` but for the constant `z_n^{-(L⁴-1)#(𝖯¹ \ Ω_{n+1})}`; so
-`ζ(Ω^c_{n+1})(V_n, V_{n+1}) ≤ K χ_{n+1}(A)(V_{n+1})`. -/
-theorem exists_stepZeta_le_mul_regionTest {A : Finset (Site C.size)}
-    (hA : ∀ c ∈ (C.s (n + 1) hk).inner A,
-      ∀ P ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk),
-      ∀ Q ⊆ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P), ℓ.newΩ hk P Q = Ω →
-        c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk) \
-          refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω ∧ c ∉ P) :
-    ∃ K, ∀ V W, H.stepZeta ℓ hk g Ω V W ≤ K * H.regionTest (n + 1) hk A W := by
-  refine ⟨∑ P ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk)).powerset,
-    ∑ Q ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P)).powerset.filter
-      (fun Q ↦ ℓ.newΩ hk P Q = Ω),
-    (gaugeNormalisation G g (H.ε n).toReal ^
-      ((C.L ^ 4 - 1) * #(ℓ.gaugePointsOff hk P Ω)))⁻¹, fun V W ↦ ?_⟩
-  rw [regionTest_of_ne_zero _ n.succ_ne_zero, CubeTestParams.testProduct_eq_softProduct, sum_mul]
-  refine sum_le_sum fun P hP ↦ ?_
-  rw [sum_mul]
-  refine sum_le_sum fun Q hQ ↦ ?_
-  obtain ⟨hQ, hPQ⟩ := mem_filter.1 hQ
-  have h₁ := softTerm_le_softProduct (κ := H.κs) (t := H.ε (n + 1))
-    (f := fun c ↦ H.cubeTest.test (n + 1) hk c W) (P := P \ refine (C.s (n + 1) hk)
-      (C.r (n + 1) hk) Ω) (B := (C.s (n + 1) hk).inner A) fun c hc ↦ by
-    obtain ⟨hcD, hcP⟩ := hA c hc P (mem_powerset.1 hP) Q (mem_powerset.1 hQ) hPQ
-    exact mem_sdiff.2 ⟨hcD, fun h ↦ hcP (mem_sdiff.1 h).1⟩
-  have h₂ := softTerm_le_one H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V)
-    (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P) \ refine (C.s (n + 1) hk)
-      (C.r (n + 1) hk) Ω) (Q \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω)
-  have hz := inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G g (H.ε n).toReal)
-    ((C.L ^ 4 - 1) * #(ℓ.gaugePointsOff hk P Ω)))
-  have hax := H.𝔱.axialCutoff_le_one n hk (H.ε n).toReal (ℓ.gaugePointsOff hk P Ω) V
-  have hax₀ := H.𝔱.axialCutoff_nonneg n hk (H.ε n).toReal (ℓ.gaugePointsOff hk P Ω) V
-  have hex : Real.exp (-(1 / g ^ 2) * H.𝔱.gaugeFixingFunction n hk (ℓ.gaugePointsOff hk P Ω) V)
-      ≤ 1 := Real.exp_le_one_iff.2 (by
-    rw [neg_mul]
-    exact neg_nonpos.2 (mul_nonneg (by positivity) (H.𝔱.gaugeFixingFunction_nonneg ..)))
-  have hs₁ := softTerm_nonneg H.κs (H.ε (n + 1)) (fun c ↦ H.cubeTest.test (n + 1) hk c W)
-    (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk) \ refine (C.s (n + 1) hk)
-      (C.r (n + 1) hk) Ω) (P \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω)
-  have hs₂ := softTerm_nonneg H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V)
-    (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P) \ refine (C.s (n + 1) hk)
-      (C.r (n + 1) hk) Ω) (Q \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω)
-  dsimp only [zetaTerm]
-  calc _ ≤ softProduct H.κs (H.ε (n + 1)) (fun c ↦ H.cubeTest.test (n + 1) hk c W)
-          ((C.s (n + 1) hk).inner A) * 1 *
-          (gaugeNormalisation G g (H.ε n).toReal ^
-            ((C.L ^ 4 - 1) * #(ℓ.gaugePointsOff hk P Ω)))⁻¹ * 1 * 1 := by
-          have hsp := (softProduct_mem_Icc H.κs (H.ε (n + 1))
-            (fun c ↦ H.cubeTest.test (n + 1) hk c W) ((C.s (n + 1) hk).inner A)).1
-          gcongr
-    _ = _ := by ring
-
-end HistoryTests
-
-namespace Label
-
-variable [NeZero N] {ℓ : Label C n} {hk : n < C.k}
-
-/-- **A step changes the region of large fields only at its new order**: `Z_j` of the new label is
-that of the old one for `j ≠ n + 1`.
-
-This belongs in `Core/StepRegions.lean`, next to `Label.step_Λ_of_ne`; it is kept here because of
-the downstream count of that file. -/
-theorem step_Z_of_ne (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {j : ℕ}
-    (hj : j ≠ n + 1) : (ℓ.step σ hLR).Z j = ℓ.Z j := by
-  rw [Z, Z, step_Λ_of_ne _ _ hj]
-
-/-- **A step changes the large cubes only at its new order**: the cubes of `π_j` in `Z_j` of the
-new label are those of the old one for `j ≠ n + 1` (`step_Z_of_ne`). -/
-theorem step_largeCubes_of_ne (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {j : ℕ}
-    (hj : j ≤ C.k) (hjn : j ≠ n + 1) : (ℓ.step σ hLR).largeCubes j hj = ℓ.largeCubes j hj := by
-  rw [largeCubes, largeCubes, step_Z_of_ne σ hLR hjn]
-
-/-- **The cubes of the region of `lem:box-tests` of a new label lie in `D₁` outside `Ω_{n+1}` and
-the sets `𝖯`** (Core, the proof of `lem:box-tests`): a cube `□` of `freshTestCubes` of the new
-label lies, for a small and old component `X` of the new label, in `X \ W_n^{∼4}`, and not in
-`Ω_{n+1}` (`densityTestRegion_step`).  The step `n → n + 1` has `D₁ ∩ X = X \ W_n^{∼4}`
-(`def:step-regions`(i), `def:treated-components`(iii), (v):
-`IsSmallOld.cubeOf_notMem_enlargeIter_meet_largeCubes`), so `□` lies in `D₁`.  And
-`X \ Ω_{n+1} = W_n^{∼8}` (`eq:old-component`) holds only when no cube of `𝖯` contributes in `X`
-(`eq:new-omega`): were `□` a cube of a set `𝖯` with `Ω_{n+1} = Ω(𝖯, 𝖰)`, the cubes of `𝗋_{n+1}`
-within `4` of the cube of `□` would lie outside `Ω_{n+1}`, and one of them lies in `X ∩ Ω_{n+1}`
-(`IsSmallOld.exists_near_sites_subset_inter_Ω`, which needs `X` not to wrap around the torus,
-`IsSmallOld.inShortBox`: our reading of `def:treated-components`(i), ledger #481, tentative).
-The sets `𝖯`, `𝖰` need not be admissible (`𝖯 ⊂ D₁`, `𝖰 ⊂ D₃`). -/
-theorem mem_refine_D₁_of_mem_freshTestCubes_step (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) (P : OperationParams) {c : (C.s (n + 1) hk).Idx}
-    (hc : c ∈ (ℓ.step σ hLR).freshTestCubes P)
-    {P' Q' : Finset (C.s (n + 1) hk).Idx} (hPQ : ℓ.newΩ hk P' Q' = σ.region) :
-    c ∈ refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk) \
-      refine (C.s (n + 1) hk) (C.r (n + 1) hk) σ.region ∧ c ∉ P' := by
-  have hsr := C.s_side_dvd_r hk
-  obtain ⟨⟨X, hX, hcX⟩, hcΩ⟩ := mem_freshTestCubes.1 hc
-  have hX := mem_smallOldComponents.1 hX
-  simp only [Nat.add_sub_cancel] at hcX
-  -- the centre of `□`, a site of `X \ W_n^{∼4}` in the cube `parent □` of `𝗋_{n+1}`
-  have hx := mem_inner.1 hcX (mem_sites.2 (cubeOf_centre c))
-  have hpar : (C.r (n + 1) hk).cubeOf ((C.s (n + 1) hk).centre c) =
-      parent (C.s (n + 1) hk) (C.r (n + 1) hk) c := cubeOf_centre_eq_parent hsr c
-  rw [densityTestRegion_step, inner_unionSites_of_dvd hsr] at hcΩ
-  refine ⟨mem_sdiff.2 ⟨mem_refine.2 ?_, hcΩ⟩, fun hcP ↦ ?_⟩
-  · -- `D₁ ∩ X = X \ W_n^{∼4}`
-    have h := hX.cubeOf_notMem_enlargeIter_meet_largeCubes hx
-    rw [hpar, step_largeCubes_of_ne σ hLR _ (by omega)] at h
-    rwa [D₁, mem_compl, Zp]
-  · -- a cube of `𝖯` would put a cube of `X ∩ Ω_{n+1}` outside `Ω_{n+1}`
-    obtain ⟨q, hpq, hq⟩ := hX.exists_near_sites_subset_inter_Ω hx
-    rw [hpar] at hpq
-    have hqΩ : q ∈ (σ.region : Finset (C.r (n + 1) hk).Idx) := by
-      have := (inter_subset_right.trans_eq (step_Ω_succ σ hLR)) (hq (mem_sites.2
-        (cubeOf_centre q)))
-      rwa [mem_unionSites, cubeOf_centre] at this
-    rw [← hPQ, newΩ, mem_compl, mem_union, not_or] at hqΩ
-    have hD₂ : Cubes.enlarge (meet (C.s (n + 1) hk) (C.r (n + 1) hk) P') ⊆ (ℓ.D₂ hk P')ᶜ := by
-      rw [D₂, compl_compl]
-      exact subset_union_left
-    refine hqΩ.2 (Cubes.enlargeIter_mono hD₂ 3 ?_)
-    rw [← Cubes.enlargeIter_one, Cubes.enlargeIter_enlargeIter 1 3]
-    exact Cubes.mem_enlargeIter.2 ⟨_, cover_subset_meet _ (mem_cover.2 ⟨c, hcP, rfl⟩), hpq⟩
-
-end Label
-
-namespace HistoryTests
-
-variable [NeZero N] (H : HistoryTests C G) {ℓ : Label C n} {hk : n < C.k}
-
-omit [NeZero N] in
-/-- **`ζ(Ω^c_{n+1})` carries the tests of `lem:box-tests` of the new label** (Core, `lem:box-tests`,
-`def:step-weights`(i)): `ζ(Ω^c_{n+1})(V_n, V_{n+1}) ≤ K χ_{n+1}(A)(V_{n+1})` for the region `A` of
-these tests outside `Ω_{n+1}` (`Label.freshTestRegion`), by `exists_stepZeta_le_mul_regionTest`
-and `Label.mem_refine_D₁_of_mem_freshTestCubes_step`. -/
-theorem exists_stepZeta_le_mul_regionTest_freshTestRegion (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) (P : OperationParams) (g : ℝ) :
-    ∃ K, ∀ V W, H.stepZeta ℓ hk g σ.region V W ≤
-      K * H.regionTest (n + 1) hk ((ℓ.step σ hLR).freshTestRegion P) W :=
-  H.exists_stepZeta_le_mul_regionTest ℓ hk g σ.region fun _ hc _ _ _ _ hPQ ↦
-    Label.mem_refine_D₁_of_mem_freshTestCubes_step σ hLR P
-      ((ℓ.step σ hLR).inner_freshTestRegion P ▸ hc) hPQ
-
-end HistoryTests
 
 variable [NeZero N]
 
