@@ -602,7 +602,7 @@ proposition for the constants `K` of `thm:minimiser`
 setting. -/
 theorem boundaryChangeHolds {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) : B.Holds O H K.eM₁ K.R₂ :=
-  hB C H T.minimiserSetting.L_eq T.minimiserSetting.eMc_le_mT T.minimiserSetting.cubeTest_eq
+  hB C H T.minimiserSetting
 
 /-- **The integrand over `A` of a term of `eq:step-identity` is that of the left side of
 `eq:boundary-change-identity`** (Core, the proof of `lem:step-term`, "The change of variables":

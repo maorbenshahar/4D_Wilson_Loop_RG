@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.OldTests
+import CoreLean.WilsonLoop.Core.NewDataConstant
 
 /-!
 # The setting of `thm:minimiser` for the tests of a history
@@ -35,6 +35,14 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
 * `HistoryTests.MinimiserSetting.measurable_axialMinimiser`, `.measurable_evaluationField`: on a
   support of a sequence of a label, the minimiser and the field `V^{(n)}` are Borel functions of
   the data.
+* `HistoryTests.MinimiserSetting.minimiserHyp`: the hypotheses of `thm:minimiser` on the supports of
+  every sequence with a block size at least `M_c`; `.axialMinimiser_mem`: the minimiser for
+  regular data is regular and has the data.
+* `HistoryTests.MinimiserSetting.isAxialGauge_stepBackgroundField`: for regular data the background
+  is in the axial gauge; `.stepEvaluationField_apply_of_mem_layerBonds`: `V^{(n)} = V_n` on the
+  layer `Γ_n` of the new sequence of a step.
+* `HistoryTests.MinimiserSetting.localisedDataRegular`, `.newDataConstant_le_a₁v`: the choice of
+  `c₈` in the setting.
 
 ## Implementation notes
 
@@ -169,10 +177,13 @@ theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=
 theorem eMc_add_two_le : eMc + 2 ≤ C.eM :=
   (Nat.add_le_add_right hS.eMc_le_eM₂ 2).trans C.eM₂_add_two_le
 
+/-- `M_c ≤ M`: the block size of the labels is at least that of the cubes. -/
+theorem eMc_le_eM : eMc ≤ C.eM :=
+  (Nat.le_add_right _ 2).trans hS.eMc_add_two_le
+
 /-- The sequences of domains with the block size of the labels fit the numbers `K`. -/
 theorem fits {R : ℕ} (hR : 0 < R) (D : DomainSeq C.toScales C.eM C.eM_le_mT R) : K.Fits D :=
-  MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le hR
-    ((Nat.le_add_right _ 2).trans hS.eMc_add_two_le) D
+  MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le hR hS.eMc_le_eM D
 
 /-- **The minimisers of the cubes of the tests are Borel functions of their data**, the hypothesis
 of `CubeTestParams.measurable_deviationTest` and `HistoryTests.measurable_stepZeta`. -/
@@ -202,14 +213,17 @@ theorem measurable_stepZeta {n : ℕ} (ℓ : Label C n) (hk : n < C.k) (g : ℝ)
       H.stepZeta ℓ hk g Ω p.1 p.2 :=
   H.measurable_stepZeta ℓ hk g Ω fun c ↦ hS.measurable_cubeMinimiser hk c
 
-/-- **The hypotheses of `thm:minimiser` hold on the supports of the sequences of the labels**, at
-the numbers of the tests (`IsMinimalOrbit.minimiserHyp`): the sequences of the labels fit `K`
-(`MinimiserSetting.fits`). -/
-theorem minimiserHyp {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM C.eM_le_mT R)
-    {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
+/-- **The hypotheses of `thm:minimiser` hold on the supports of the sequences with a block size
+at least `M_c`**, at the numbers of the tests (`IsMinimalOrbit.minimiserHyp`): such sequences fit
+`K` (`MinimiserConstants.fits_of_le`).  The sequences of the labels (`M ≥ M_c`,
+`MinimiserSetting.eMc_le_eM`) and the localised sequences (`minimiserHyp_boundarySeq`) are
+cases. -/
+theorem minimiserHyp {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] (hle : eMc ≤ e)
+    (D : DomainSeq C.toScales e he R) {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     D.MinimiserHyp H.cubeTest.hr W.sites H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ := by
   rw [hS.cubeTest_eq]
-  exact hS.isMinimalOrbit.minimiserHyp (hS.fits (Nat.pos_of_ne_zero (NeZero.ne R)) D) W
+  exact hS.isMinimalOrbit.minimiserHyp (MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT
+    hS.R₂_mul_M₁_le (Nat.pos_of_ne_zero (NeZero.ne R)) hle D) W
 
 /-- **The minimiser on a support of a sequence of a label is a Borel function of the data**, at
 the numbers of the tests (`MinimiserSetting.minimiserHyp`). -/
@@ -217,7 +231,7 @@ theorem measurable_axialMinimiser {R : ℕ} [NeZero R] (D : DomainSeq C.toScales
     {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     Measurable (axialMinimiser H.cubeTest.hr D W.sites H.cubeTest.hG H.𝔱 H.cubeTest.a₀v
       H.cubeTest.a₁v) :=
-  (hS.minimiserHyp D W).measurable_axialMinimiser H.𝔱
+  (hS.minimiserHyp hS.eMc_le_eM D W).measurable_axialMinimiser H.𝔱
 
 /-- **The field `V^{(n)} = M^n(U_{n+1})` of a sequence of a label is a Borel function of the data**
 (`measurable_evaluationField`), at the numbers of the tests, on a support for the numbers of `K`. -/
@@ -237,15 +251,39 @@ theorem axialMinimiser_mem {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM C
     (hV : IsRegularData H.cubeTest.hr D W.sites V ε₁) :
     axialMinimiser H.cubeTest.hr D W.sites H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v V ∈
       regularFields D W.sites H.cubeTest.hG (K.B₃ * max ε₁ 0) ∩
-        fieldsWithData H.cubeTest.hr D W.sites V := by
-  have hM := hS.minimiserHyp D W
-  have hε₁' : max ε₁ 0 ≤ H.cubeTest.a₁v := max_le hε₁ hM.a₁v_nonneg
-  exact ⟨axialMinimiser_mem_regularFields hM.two_mul_L_le
-      hM.containsLayerBlocks hM.containsΩOneBonds hM.minimalOrbit (le_max_right _ _) hε₁'
-      (hV.mono (le_max_left _ _)),
-    (isMinimal_axialMinimiser hM.two_mul_L_le
-      hM.containsLayerBlocks hM.containsΩOneBonds hM.minimalOrbit hM.a₁v_nonneg
-      ((hV.mono (le_max_left _ _)).mono hε₁')).1.2⟩
+        fieldsWithData H.cubeTest.hr D W.sites V :=
+  (hS.minimiserHyp hS.eMc_le_eM D W).axialMinimiser_mem 𝔱 hε₁ hV
+
+/-- **The background is in the axial gauge** (Core, `def:step-setting`(iii), `def:axial-gauge`,
+`thm:minimiser`(ii)): on a support of a sequence of a label, for data regular with a constant
+`ε₁ ≤ a^v_1`, the minimiser continued off the support by the datum `V₀` (`stepBackgroundField`)
+is in the axial gauge of every transport rule
+(`DomainSeq.MinimiserHyp.isAxialGaugeOn_axialMinimiser`).  The counterpart for a step setting is
+`DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField`. -/
+theorem isAxialGauge_stepBackgroundField {R : ℕ} [NeZero R]
+    (D : DomainSeq C.toScales C.eM C.eM_le_mT R) {heM₁ : K.eM₁ ≤ C.mT + C.k}
+    (W : D.Support K.eM₁ heM₁ K.R₂) (𝔱 : TransportRule G C.toScales) {V : Data G C.toScales}
+    {ε₁ : ℝ} (hε₁ : ε₁ ≤ H.cubeTest.a₁v) (hV : IsRegularData H.cubeTest.hr D W.sites V ε₁) :
+    D.IsAxialGauge 𝔱 H.cubeTest.hr (stepBackgroundField H.cubeTest.hr D W.sites H.cubeTest.hG 𝔱
+      H.cubeTest.a₀v H.cubeTest.a₁v V) :=
+  (hS.minimiserHyp hS.eMc_le_eM D W).isAxialGaugeOn_axialMinimiser 𝔱 (hV.mono hε₁)
+
+/-- **`V^{(n)} = V_n` on the layer `Γ_n` of the new sequence** (Core, `thm:minimiser`(ii): the
+minimal configuration `U_{n+1}` has the data as averages): at a step, for data of the new sequence
+regular with a constant `ε₁ ≤ a^v_1` on a support `W`, the field `V^{(n)} = M^n(U_{n+1})` is the
+field `V_n` of the step at the bonds of the layer `Γ_n` of the new sequence with both ends in
+`W`. -/
+theorem stepEvaluationField_apply_of_mem_layerBonds {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {σ : ℓ.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {heM₁ : K.eM₁ ≤ C.mT + C.k}
+    (W : (ℓ.step σ hLR).toDomainSeq.Support K.eM₁ heM₁ K.R₂) {V : Data G C.toScales}
+    {Vn : GField G (C.cellNum n)} {ε₁ : ℝ} (hε₁ : ε₁ ≤ H.cubeTest.a₁v)
+    (hV : IsRegularData H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites
+      (Data.afterStep H.cubeTest.hr n hk V Vn) ε₁)
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds n hk.le)
+    (h₁ : (C.cells n hk.le).centre b.2 ∈ W.sites)
+    (h₂ : (C.cells n hk.le).centre (b.2 + unit _ b.1) ∈ W.sites) :
+    H.stepEvaluationField ℓ σ hLR W.sites V Vn b.1 b.2 = Vn b.1 b.2 :=
+  ((hS.axialMinimiser_mem _ W H.𝔱 hε₁ hV).2 n hk.le b hb h₁ h₂).trans (by rw [Data.afterStep_self])
 
 /-- The radius `r_G` of the tests is the radius `r` of `K`. -/
 theorem r_eq : H.cubeTest.r = r := by rw [hS.cubeTest_eq]; rfl
@@ -274,6 +312,26 @@ theorem mean_eq :
     TransportRule.mean C.toScales H.cubeTest.hr H.cubeTest.hG =
       TransportRule.mean C.toScales hr hG := by
   rw [hS.cubeTest_eq]; rfl
+
+/-- **The choice of `c₈` in the setting** (`MinimiserConstants.IsC₈Choice.localisedDataRegular`):
+for numbers `O` of `lem:old-tests`, the localised data of the steps are regular. -/
+theorem localisedDataRegular {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O) :
+    O.LocalisedDataRegular H K.eM₁ K.R₂ :=
+  hO.isC₈Choice.localisedDataRegular C H hS.L_eq hS.eMc_le_mT hS.cubeTest_eq
+
+/-- **`ε' ≤ a^v_1` in the setting** (`MinimiserConstants.IsC₈Choice.newDataConstant_le_a₁v`): for
+numbers `O` of `lem:old-tests`, under the hypotheses `LocalisedBackgroundHyp` of a step, the
+constant `ε' = 2 L² (1 + κ_s) ε̂` of the regularity of the new data is at most the number `a^v_1`
+of the tests. -/
+theorem newDataConstant_le_a₁v {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O)
+    {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+    {hLR : 27 < 8 * C.L * C.R (n + 1)} {Vn : GField G (C.cellNum n)} {V : Data G C.toScales}
+    {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
+    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ}
+    (hB : H.LocalisedBackgroundHyp O ℓ σ hLR Vn V W ε) :
+    H.newDataConstant ε ≤ H.cubeTest.a₁v :=
+  (hO.isC₈Choice.newDataConstant_le_a₁v hS.L_eq hB.numbers hB.toOldTestsParams).trans_eq
+    hS.a₁v_eq.symm
 
 end MinimiserSetting
 

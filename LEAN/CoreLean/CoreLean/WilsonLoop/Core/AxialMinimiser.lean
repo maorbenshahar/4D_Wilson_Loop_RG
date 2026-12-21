@@ -546,6 +546,42 @@ theorem measurableAxialMinimiser_eq (H : D.MinimiserHyp hr W hG a₀v a₁v B₃
   measurableAxialMinimiser_eq_of_le H.two_mul_L_le H.containsLayerBlocks
     H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg H.a₀v_nonneg H.a₀v_le
 
+/-- **The minimiser is minimal** (`thm:minimiser`(i); `isMinimal_axialMinimiser`), for data
+regular with `a^v_1`. -/
+theorem isMinimal_axialMinimiser (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (𝔱 : TransportRule G S) {V : Data G S} (hV : IsRegularData hr D W V a₁v) :
+    IsMinimal hr D W hG a₀v V (axialMinimiser hr D W hG 𝔱 a₀v a₁v V) :=
+  WilsonLoop.isMinimal_axialMinimiser H.two_mul_L_le H.containsLayerBlocks H.containsΩOneBonds
+    H.minimalOrbit H.a₁v_nonneg hV
+
+/-- **The minimiser is in the axial gauge** (`def:axial-gauge`; `isAxialGaugeOn_axialMinimiser`),
+for data regular with `a^v_1`. -/
+theorem isAxialGaugeOn_axialMinimiser (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (𝔱 : TransportRule G S) {V : Data G S} (hV : IsRegularData hr D W V a₁v) :
+    D.IsAxialGaugeOn W 𝔱 hr V (axialMinimiser hr D W hG 𝔱 a₀v a₁v V) :=
+  WilsonLoop.isAxialGaugeOn_axialMinimiser H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg hV
+
+/-- **The minimiser is in `𝔘_W(B₃ ε₁)`** (`thm:minimiser`(i); `axialMinimiser_mem_regularFields`)
+for data regular with a constant `0 ≤ ε₁ ≤ a^v_1`. -/
+theorem axialMinimiser_mem_regularFields (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (𝔱 : TransportRule G S) {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v)
+    (hV : IsRegularData hr D W V ε₁) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V ∈ regularFields D W hG (B₃ * ε₁) :=
+  WilsonLoop.axialMinimiser_mem_regularFields H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit hε₁₀ hε₁ hV
+
+/-- **The minimiser for regular data is regular and has the data** (`thm:minimiser`(i)): for data
+regular with a constant `ε₁ ≤ a^v_1`, the minimiser lies in `𝔘_W(B₃ ε₁)` (`ε₁` replaced by `0` if
+negative) and in `𝔙_W` of the data. -/
+theorem axialMinimiser_mem (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) (𝔱 : TransportRule G S)
+    {V : Data G S} {ε₁ : ℝ} (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V ∈
+      regularFields D W hG (B₃ * max ε₁ 0) ∩ fieldsWithData hr D W V := by
+  have hε₁' : max ε₁ 0 ≤ a₁v := max_le hε₁ H.a₁v_nonneg
+  exact ⟨H.axialMinimiser_mem_regularFields 𝔱 (le_max_right _ _) hε₁' (hV.mono (le_max_left _ _)),
+    (H.isMinimal_axialMinimiser 𝔱 ((hV.mono (le_max_left _ _)).mono hε₁')).1.2⟩
+
 end DomainSeq.MinimiserHyp
 
 end Hypotheses

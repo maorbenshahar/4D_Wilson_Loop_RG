@@ -32,7 +32,8 @@ the background of `Core/LocalisedBackground.lean` (`lem:localised-background`,
 * `BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe`: (iii) from (i),
   `eq:boundary-field` and `lem:old-tests`(iii).
 * `MinimiserConstants.IsOldTestsConstants.exists_normBoundaryFieldLe`,
-  `MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`: the numbers.
+  `MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`: the numbers, for the
+  steps in the setting of `thm:minimiser` for the tests (`HistoryTests.MinimiserSetting`).
 
 ## References
 
@@ -352,65 +353,62 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {O : OldTestsConstants}
 
-/-- **`prop:boundary-change`(i) and `eq:boundary-field`** (Core): for numbers `K` at which
-`thm:minimiser` holds (`hK`) and numbers `O` of `lem:old-tests` for them, there are a number `C₀`
-and a rate `0 < δ ≤ δ₂` such that the bound (i) and
+/-- **`prop:boundary-change`(i) and `eq:boundary-field`** (Core): for numbers `O` of
+`lem:old-tests` for the numbers `K` of `thm:minimiser` and the block size `M_c = L^{eMc}`, there
+are a number `C₀` and a rate `0 < δ ≤ δ₂` such that the bound (i) and
 `e^{i 𝐇^{(n)}(b)} V^{(n)}_𝖸(b) = V^{(n)}(b)` on `𝖲` hold for all numbers `B` with `C₁₃ ≥ C₀`, at
-the numbers `O` with the rate `δ`.  `C₀` depends on `L`, `G`, `K` and `M_c` only.  The hypothesis
-`hK` is there because `K` are the numbers of `thm:minimiser`: the facts on the background (its
-axial gauge and `lem:localised-background`) are consequences of that theorem at `K`.
+the numbers `O` with the rate `δ`, in the setting of `thm:minimiser` for the tests
+(`HistoryTests.MinimiserSetting`).  `C₀` depends on `L`, `G`, `K` and `M_c` only.  The setting
+includes that `thm:minimiser` holds at `K`: the facts on the background (its axial gauge and
+`lem:localised-background`) are consequences of that theorem.
 
 The Core's proof: `lem:localised-background` bounds `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖` on `𝖲`
-(`MinimiserConstants.IsMinimalOrbit.exists_localisedFieldDeviationLe`), the transports of the
-background are trivial (`lem:boundary-covariance`(ii),
-`MinimiserConstants.IsMinimalOrbit.backgroundTransportsTrivial`), and
+(`MinimiserConstants.IsOldTestsConstants.exists_localisedFieldDeviationLe`), the transports of
+the background are trivial (`lem:boundary-covariance`(ii),
+`HistoryTests.MinimiserSetting.backgroundTransportsTrivial`), and
 `‖(1/i) log X‖ ≤ (π/2) ‖X - 1‖` (`lem:logarithm`(ii), (iii)) gives (i)
 (`BoundaryChangeConstants.normBoundaryFieldLe_of_localisedFieldDeviationLe`).  The rate of
 `lem:localised-background` need not be the rate `δ₂` of `lem:old-tests` (ledger #513). -/
-theorem exists_normBoundaryFieldLe (hO : K.IsOldTestsConstants hr hG eMc O)
-    (hK : K.IsMinimalOrbit hr hG) :
+theorem exists_normBoundaryFieldLe (hO : K.IsOldTestsConstants hr hG eMc O) :
     ∃ C₀ δ : ℝ, ∃ hδ : 0 < δ, δ ≤ O.δ₂ ∧ ∀ B : BoundaryChangeConstants, C₀ ≤ B.C₁₃ →
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.MinimiserSetting K hr hG eMc →
         B.NormBoundaryFieldLe (O.withδ₂ δ hδ) H K.eM₁ K.R₂ ∧
           B.ExpBoundaryFieldEq (O.withδ₂ δ hδ) H K.eM₁ K.R₂ := by
-  obtain ⟨C₀, δ, hC₀, hδ, hle, hd⟩ := hK.exists_localisedFieldDeviationLe hO
-  refine ⟨max (Real.pi / 2 * C₀) (C₀ / r), δ, hδ, hle, fun B hB C H hL heMc hH ↦ ?_⟩
+  obtain ⟨C₀, δ, hC₀, hδ, hle, hd⟩ := hO.exists_localisedFieldDeviationLe
+  refine ⟨max (Real.pi / 2 * C₀) (C₀ / r), δ, hδ, hle, fun B hB C H hS ↦ ?_⟩
   refine BoundaryChangeConstants.normBoundaryFieldLe_of_localisedFieldDeviationLe
-    ((hK.backgroundTransportsTrivial hO C H hL heMc hH).mono
-      (OldTestsConstants.withδ₂_le hle)) hC₀
-    ((hd C H hL heMc hH).mono (OldTestsConstants.withδ₂_le hle)) ((le_max_left _ _).trans hB) ?_
-  have hr' : H.cubeTest.r = r := by rw [hH]; rfl
-  rw [hr', ← div_le_iff₀ hr.pos]
+    ((hS.backgroundTransportsTrivial hO).mono (OldTestsConstants.withδ₂_le hle)) hC₀
+    ((hd C H hS).mono (OldTestsConstants.withδ₂_le hle)) ((le_max_left _ _).trans hB) ?_
+  rw [hS.r_eq, ← div_le_iff₀ hr.pos]
   exact (le_max_right _ _).trans hB
 
-/-- **`prop:boundary-change`** (Core): for numbers `K` at which `thm:minimiser` holds (`hK`) and
-numbers `O` of `lem:old-tests` for them, there are a rate `0 < δ ≤ δ₂` and numbers `c_bc > 0`,
-`C₁₃` of the proposition at the numbers `O` with the rate `δ`
+/-- **`prop:boundary-change`** (Core): for numbers `O` of `lem:old-tests` for the numbers `K` of
+`thm:minimiser` and the block size `M_c = L^{eMc}`, there are a rate `0 < δ ≤ δ₂` and numbers
+`c_bc > 0`, `C₁₃` of the proposition at the numbers `O` with the rate `δ`
 (`MinimiserConstants.IsBoundaryChangeConstants`): `c_bc = 1/64` and `C₁₃` the largest of the
 constant of (i) (`exists_normBoundaryFieldLe`), the constant of (ii)
 (`exists_isDiffeomorphOn_boundaryChange`) and `24`; (iii) is
 `BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe`.  The numbers depend on `G`,
-`r_G`, `L`, `K` and `M_c` only.  The hypothesis `hK` is there because `K` are the numbers of
-`thm:minimiser`, whose conclusion the facts on the background of (i) and (iii) use. -/
-theorem exists_isBoundaryChangeConstants (hO : K.IsOldTestsConstants hr hG eMc O)
-    (hK : K.IsMinimalOrbit hr hG) :
+`r_G`, `L`, `K` and `M_c` only.  The proposition is stated in the setting of `thm:minimiser`
+(`HistoryTests.MinimiserSetting`), which includes that the theorem holds at `K`: the facts on the
+background of (i) and (iii) use its conclusion. -/
+theorem exists_isBoundaryChangeConstants (hO : K.IsOldTestsConstants hr hG eMc O) :
     ∃ δ : ℝ, ∃ hδ : 0 < δ, δ ≤ O.δ₂ ∧
       ∃ B : BoundaryChangeConstants, K.IsBoundaryChangeConstants hr hG eMc (O.withδ₂ δ hδ) B := by
-  obtain ⟨C₀, δ, hδ, hle, hC₀⟩ := hO.exists_normBoundaryFieldLe hK
+  obtain ⟨C₀, δ, hδ, hle, hC₀⟩ := hO.exists_normBoundaryFieldLe
   obtain ⟨K', -, hK'⟩ := exists_isDiffeomorphOn_boundaryChange.{0}
   let B : BoundaryChangeConstants := ⟨1 / 64, max C₀ (max K' 24), by norm_num, le_rfl,
     (le_max_right _ _).trans (le_max_right _ _)⟩
-  refine ⟨δ, hδ, hle, B, fun C H hL heMc hP ↦ ?_⟩
-  obtain ⟨hi, hE⟩ := hC₀ B (le_max_left _ _) C H hL heMc hP
-  refine ⟨hi, fun n _ _ _ S hS ↦ ?_, BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
-    ((hO.holds C H hL heMc hP).mono (OldTestsConstants.withδ₂_le hle)) hi hE
-    ((hK.localisedFieldEqOfNotMem hO C H hL heMc hP).mono (OldTestsConstants.withδ₂_le hle))⟩
+  refine ⟨δ, hδ, hle, B, fun C H hS ↦ ?_⟩
+  obtain ⟨hi, hE⟩ := hC₀ B (le_max_left _ _) C H hS
+  refine ⟨hi, fun n _ _ _ S hS' ↦ ?_, BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
+    ((hS.holds hO).mono (OldTestsConstants.withδ₂_le hle)) hi hE
+    ((hS.localisedFieldEqOfNotMem hO).mono (OldTestsConstants.withδ₂_le hle))⟩
   -- (ii) from (i) and `exists_isDiffeomorphOn_boundaryChange`
-  have hη := B.fieldBound_nonneg (O.withδ₂ δ hδ) C (n + 1) hS.ε_pos.le
-  refine hK' hS.g_pos hS.toReal_ϑ_pos hS.toReal_ϑ_le (fun t ht ↦ hi S hS _ ht) ?_
+  have hη := B.fieldBound_nonneg (O.withδ₂ δ hδ) C (n + 1) hS'.ε_pos.le
+  refine hK' hS'.g_pos hS'.toReal_ϑ_pos hS'.toReal_ϑ_le (fun t ht ↦ hi S hS' _ ht) ?_
   exact (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) hη).trans
-    hS.C₁₃_mul_fieldBound_le_toReal
+    hS'.C₁₃_mul_fieldBound_le_toReal
 
 end MinimiserConstants.IsOldTestsConstants
 

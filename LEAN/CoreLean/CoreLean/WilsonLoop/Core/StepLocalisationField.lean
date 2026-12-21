@@ -251,8 +251,6 @@ theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂
     {μ : Fin 4} {x : Site (C.cellNum n)} (hb : (μ, x) ∉ C.stepBonds hk σ.region) :
     S.evaluationField μ x = S.Vn μ x := by
   have hε₁ : ε₁ ≤ H.cubeTest.a₁v := hset.le_a₁v_of_one_le K.one_le_B₃
-  have hU := (hS.axialMinimiser_mem _ S.W H.𝔱 hε₁
-    fun j hj p hp _ ↦ hset.isRegularData j hj p hp (subset_univ _)).2
   rw [CubeSystem.mem_stepBonds, not_or] at hb
   by_cases hW : (C.cells n hk.le).centre x ∈ S.W.sites ∧
       (C.cells n hk.le).centre (x + unit _ μ) ∈ S.W.sites
@@ -260,7 +258,8 @@ theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂
       rw [DomainSeq.mem_layerBonds, Label.toDomainSeq_step_Ω, Function.update_self,
         Function.update_of_ne (Nat.succ_ne_self n).symm, hℓ.Ω_eq_univ le_rfl]
       exact ⟨Or.inl (mem_univ _), hb⟩
-    exact (hU n hk.le (μ, x) hlayer hW.1 hW.2).trans (by rw [Data.afterStep_self])
+    exact hS.stepEvaluationField_apply_of_mem_layerBonds S.W hε₁
+      (fun j hj p hp _ ↦ hset.isRegularData j hj p hp (subset_univ _)) hlayer hW.1 hW.2
   · obtain rfl : n = 0 := by
       by_contra hn
       have h1 : (ℓ.step σ S.hLR).toDomainSeq.Ω 1 = univ := by

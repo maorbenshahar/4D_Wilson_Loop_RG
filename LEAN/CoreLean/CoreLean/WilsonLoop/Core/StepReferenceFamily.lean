@@ -164,7 +164,7 @@ theorem continuousOn_restrict_stepEvaluationFieldAt (hS : H.MinimiserSetting K h
   have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ regAvgSmallConst G H.cubeTest.r C.L := by
     refine (K.B₃_mul_lt_a₀v (max_le (hS.a₁v_eq ▸ hε) K.a₁v_pos.le)).le.trans ?_
     rw [← hS.a₀v_eq]
-    exact (hS.minimiserHyp _ W).a₀v_le
+    exact (hS.minimiserHyp hS.eMc_le_eM _ W).a₀v_le
   refine continuousOn_pi.2 fun b ↦ ?_
   -- the bond of `𝖻(Ω_{n+1})` as a bond of `T^{(n)}`, whose blocks lie in `W ∩ Ω_{n-1}`
   have hb : (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ∈

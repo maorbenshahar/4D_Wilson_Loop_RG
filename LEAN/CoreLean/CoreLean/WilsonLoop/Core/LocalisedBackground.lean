@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeStep
 import CoreLean.WilsonLoop.Core.NewDataConstant
+import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
@@ -43,25 +44,37 @@ and derives from the first the identity `e^{i 𝐇^{(n)}(b)} V^{(n)}_𝖸(b) = V
   `.expChart_boundaryField_mul`, `.norm_val_boundaryField_le`: `eq:boundary-field` and its
   consequences, at the bonds of `𝖲` at whose ends the transports are trivial and where the
   deviation is within `r_G`.
-* `MinimiserConstants.IsMinimalOrbit.backgroundTransportsTrivial`,
-  `.exists_localisedFieldDeviationLe`, `.localisedFieldEqOfNotMem`: the three facts, for the
-  numbers of `thm:minimiser` and of `lem:old-tests` (`sorry`).
+* `HistoryTests.BoundaryChangeStep.fieldAverage_background_eq_evaluationField`:
+  `V^{(n)} = M^n(U_{n+1})` at the log radius of the boundary field.
+* `CoreLean.WilsonLoop.Label.isUnion_grid_boundaryRegion`: `𝖸` is a union of cubes of the grids
+  finer than `π_n`; `HistoryTests.MinimiserSetting.minimiserHyp_boundarySeq`: the hypotheses of
+  `thm:minimiser` hold for the localised sequence on `𝖸`.
+* `HistoryTests.BoundaryChangeStep.localisedField_apply_eq_evaluationField`: `V^{(n)}_𝖸 = V^{(n)}`
+  on the layer `Γ_n` of the localised sequence off `Ω_{n+1}`.
+* `HistoryTests.BoundaryChangeStep.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds`:
+  the ends of the bonds of the tests of the deviation off `Ω_{n+1}` lie deep in `𝖸` (`sorry`).
+* `HistoryTests.MinimiserSetting.backgroundTransportsTrivial`,
+  `HistoryTests.MinimiserSetting.localisedFieldEqOfNotMem`: the first and the third fact, in the
+  setting of `thm:minimiser` for the tests;
+  `MinimiserConstants.IsOldTestsConstants.exists_localisedFieldDeviationLe`: the second (`sorry`).
 
 ## Implementation notes
 
-* **The numbers.**  As in `lem:old-tests`, the facts are stated for the numbers `K` of
-  `thm:minimiser` at which its conclusion holds (`MinimiserConstants.IsMinimalOrbit`), the block
-  size `M_c = L^{eMc}` and numbers `O` of `lem:old-tests` (`IsOldTestsConstants`), uniformly in the
-  cube system.  The Core takes `c₈` so small that `ε' = 2 L² (1 + κ_s) ε̂ ≤ 3 L² c₈` satisfies
-  `4 B₃ ε' ≤ a^v_1` and `ε' ≤ a_∘` (the proof of `prop:boundary-change`(i));
-  `IsOldTestsConstants` records this choice (`MinimiserConstants.IsC₈Choice`).  The consequence
-  of `3 L² c₈ ≤ a_∘`, the regularity of the localised data
-  (`OldTestsConstants.LocalisedDataRegular`), is claimed in
+* **The numbers.**  The facts are stated in the setting of `thm:minimiser` for the tests
+  (`HistoryTests.MinimiserSetting`: numbers `K` at which the theorem holds, the block size
+  `M_c = L^{eMc}` with `R₂ M₁ ≤ M_c ≤ M₂`, the plaquette tests of `K` and `M_c`), the setting of
+  `thm:step-identity` and `prop:boundary-change`, for numbers `O` of `lem:old-tests`
+  (`IsOldTestsConstants`), uniformly in the cube system; the minimiser of the new sequence is the
+  axial minimiser because the sequence fits `K`, which uses `R₂ M₁ ≤ M_c ≤ M₂`.  The Core takes
+  `c₈` so small that `ε' = 2 L² (1 + κ_s) ε̂ ≤ 3 L² c₈` satisfies `4 B₃ ε' ≤ a^v_1` and
+  `ε' ≤ a_∘` (the proof of `prop:boundary-change`(i)); `IsOldTestsConstants` records this choice
+  (`MinimiserConstants.IsC₈Choice`).  The consequence of `3 L² c₈ ≤ a_∘`, the regularity of the
+  localised data (`OldTestsConstants.LocalisedDataRegular`), is claimed in
   `MinimiserConstants.IsMinimalOrbit.exists_localisedDataRegular` (`sorry`), from which
   `exists_isOldTestsConstants` derives it, in place of the `eq:a-star` formula and its derivation
-  via `cor:axial-straight` and `prop:comparison` (a debt of the formalisation); without
-  it the localised minimiser `U_𝖸` may be the value `1` of `axialMinimiser`, and the second and
-  third facts fail.
+  via `cor:axial-straight` and `prop:comparison` (a debt of the formalisation); without it the
+  localised minimiser `U_𝖸` may be the value `1` of `axialMinimiser`, and the second and third
+  facts fail.
 * **The rate.**  The rate of `lem:localised-background` is that of `prop:comparison`; the bound is
   stated with a rate `0 < δ ≤ δ₂` (ledger #513), as `prop:boundary-change` in Lean.
 * **The objects** are those of `Core/BoundaryChangeStep.lean`: `V^{(n)}_𝖸` is formed with the
@@ -124,6 +137,14 @@ abbrev backgroundTransport (x : Site (C.cellNum n)) : G.carrier :=
   (ℓ.step σ S.hLR).toDomainSeq.stepTransport S.P.toBoundaryNumbers n S.background
     ((C.cells n hk.le).centre x)
 
+/-- `V^{(n)} = M^n(U_{n+1})` with any proof that the log radius of the tests is one, such as that of
+the numbers of the boundary field (`P_r_eq_cubeTest_r`). -/
+theorem fieldAverage_background_eq_evaluationField {r' : ℝ} (hr' : G.IsLogRadius r')
+    (h : r' = H.cubeTest.r) :
+    fieldAverage C.toScales hr' n hk.le S.background = S.evaluationField := by
+  subst h
+  exact S.evaluationField_eq.symm
+
 /-- **`eq:boundary-field` at a step** (Core, `def:boundary-field`(ii),
 `lem:boundary-covariance`(ii)): at a bond `b ∈ 𝖲` at whose ends the transports of the background
 are trivial and at which `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ r_G`, the boundary field is
@@ -136,16 +157,13 @@ theorem boundaryField_eq_logChart {b : Fin 4 × Site (C.cellNum n)}
     S.boundaryField b =
       logChart S.P.hG (S.evaluationField b.1 b.2 * (S.localisedField b.1 b.2)⁻¹) := by
   have hfine : C.fineBond n hk.le b ∈ (ℓ.step σ S.hLR).boundaryBonds (n + 1) := hb
-  have hav : ∀ {r' : ℝ} (hr' : G.IsLogRadius r'), r' = H.cubeTest.r →
-      fieldAverage C.toScales hr' n hk.le S.background = S.evaluationField := by
-    rintro r' hr' rfl
-    exact S.evaluationField_eq.symm
   rw [HistoryTests.BoundaryChangeStep.boundaryField, stepBoundaryChangeField,
     Label.stepBoundaryFieldLie, Label.stepBoundaryField_fineBond hfine,
     DomainSeq.covariantBoundaryField_eq_boundaryFieldOfFields hτ hτ',
     DomainSeq.boundaryFieldOfFields, logChart_eq_proj_smul_logM S.P.hr hW]
   rw [boundaryValue_one_one_eq_smul_logM,
-    congrFun (congrFun (hav S.P.toBoundaryNumbers.hr S.P_r_eq_cubeTest_r) b.1) b.2]; rfl
+    congrFun (congrFun (S.fieldAverage_background_eq_evaluationField S.P.toBoundaryNumbers.hr
+      S.P_r_eq_cubeTest_r) b.1) b.2]; rfl
 
 /-- **`e^{i 𝐇^{(n)}(b)} V^{(n)}_𝖸(b) = V^{(n)}(b)`** (Core, the proof of
 `prop:boundary-change`(iii)): `eq:boundary-field` read through the exponential, at a bond `b ∈ 𝖲`
@@ -241,33 +259,204 @@ theorem LocalisedFieldDeviationLe.mono {O' : OldTestsConstants} {C₀ δ : ℝ}
 
 end OldTestsConstants
 
-/-! ### The facts for the numbers of `thm:minimiser` and `lem:old-tests` -/
+/-! ### The localised sequence of a step in the setting of `thm:minimiser` -/
 
-namespace MinimiserConstants.IsMinimalOrbit
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ}
+
+/-- **`𝖸 = Λ_n \ Λ_{n+1}` is a union of cubes** of every grid finer than `π_n` (Core,
+`def:boundary-field`(i)): `Λ_n` is a union of cubes of `π_n` and `Λ_{n+1}` of `π_{n+1}`. -/
+theorem isUnion_grid_boundaryRegion (ℓ : Label C ord) {n : ℕ} (hn : n + 1 ≤ ord) {e : ℕ}
+    (he : e ≤ C.mT + C.k) (hle : e ≤ C.eM + n) :
+    (C.grid e he).IsUnion (ℓ.boundaryRegion n) :=
+  (((ℓ.isUnion_Λ n (by omega)).sdiff ((ℓ.isUnion_Λ (n + 1) hn).of_dvd
+    (Scales.grid_side_dvd _ _ (by omega)))).of_dvd (Scales.grid_side_dvd _ _ hle))
+
+end Label
+
+namespace HistoryTests.MinimiserSetting
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
+  {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {eMc : ℕ} {O : OldTestsConstants}
+
+/-- **The hypotheses of `thm:minimiser` hold for the localised sequence on `𝖸`** (Core,
+`def:boundary-field`(i): `U_𝖸` is the minimal configuration of the localised sequence on the
+support `𝖸`, by `thm:support`): in the setting of `thm:minimiser` for the tests, for numbers `P`
+of the boundary field which extend those of the tests, the sequence localised to
+`𝖸 = Λ_n \ Λ_{n+1}` of a label of an order above `n` fits the numbers `K`, and `𝖸`, a union of cubes
+of `π_n` (`Label.isUnion_grid_boundaryRegion`), is a support of it
+(`DomainSeq.localisedSeqSupport`). -/
+theorem minimiserHyp_boundarySeq (hS : H.MinimiserSetting K hr hG eMc) {ord : ℕ}
+    (ℓ : Label C ord) {n : ℕ} (hn : n + 1 ≤ ord) {hnk : n + 1 ≤ C.k} {P : BoundaryParams C G}
+    (hP : P.toCubeTestParams = H.cubeTest) :
+    (ℓ.boundarySeq P n hnk).MinimiserHyp P.hr (ℓ.boundaryRegion n) P.hG P.a₀v P.a₁v K.B₃ := by
+  have hPe : P.eMc = eMc := congrArg CubeTestParams.eMc (hP.trans hS.cubeTest_eq)
+  have hMc : K.R₂ * C.L ^ K.eM₁ ≤ C.L ^ P.eMc := by
+    rw [hPe, hS.L_eq]; exact hS.L_eq ▸ hS.R₂_mul_M₁_le
+  have hK₁ : K.eM₁ ≤ P.eMc := hPe ▸ K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)
+  have hg : P.eMc + 1 ≤ C.mT + C.k := by have := P.eMc_add_two_le; have := C.eM_le_mT; omega
+  let W : (ℓ.boundarySeq P n hnk).Support K.eM₁ hS.eM₁_le K.R₂ :=
+    DomainSeq.localisedSeqSupport (heMc_le := P.eMc_le_eM) (hR := le_rfl)
+      (ℓ.isUnion_grid_boundaryRegion hn hS.eM₁_le (by have := P.eMc_add_two_le; omega)) (hg := hg)
+      (fun _ ↦ ℓ.isUnion_grid_boundaryRegion hn hg (by have := P.eMc_add_two_le; omega))
+      (show 0 < P.M₁ by rw [congrArg CubeTestParams.M₁ (hP.trans hS.cubeTest_eq)]; exact K.M₁_pos)
+      hMc
+  -- the numbers of `P` are those of the tests; `boundarySeq` reads `P.eMc` only
+  have key : ∀ Q : CubeTestParams C G, Q = H.cubeTest →
+      (ℓ.boundarySeq P n hnk).MinimiserHyp Q.hr (ℓ.boundaryRegion n) Q.hG Q.a₀v Q.a₁v K.B₃ := by
+    rintro Q rfl
+    exact hS.minimiserHyp hPe.ge _ W
+  exact key _ hP
+
+end HistoryTests.MinimiserSetting
+
+namespace HistoryTests.BoundaryChangeStep
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
+  {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {eMc : ℕ} {O : OldTestsConstants} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+  {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
+
+/-- **`V^{(n)}_𝖸 = V^{(n)}` on the layer `Γ_n` of the localised sequence off `Ω_{n+1}`** (Core,
+`def:boundary-field`(i), `thm:minimiser`(ii), `lem:chain-transport`(iii)): in the setting of
+`thm:minimiser` for the tests, for numbers `O` of `lem:old-tests` and under the hypotheses
+`LocalisedBackgroundHyp`, at a bond of the layer `Γ_n` of the sequence localised to `𝖸` with both
+ends in `𝖸` and no end in `Ω_{n+1}`, `V^{(n)}_𝖸(b) = M^n(U_𝖸)(b)` is the datum
+`M^n(Q^{s*}_n M^n(U_{n+1}))(b) = M^n(U_{n+1})(b) = V^{(n)}(b)` of the localised problem: `U_𝖸` is
+the minimiser, its data being regular with `a^v_1` (`OldTestsConstants.LocalisedDataRegular`), and
+has its data as averages. -/
+theorem localisedField_apply_eq_evaluationField (hS : H.MinimiserSetting K hr hG eMc)
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O)
+    {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ ((ℓ.step σ S.hLR).boundarySeq S.P n hk).layerBonds n hk.le)
+    (h₁ : (C.cells n hk.le).centre b.2 ∈ (ℓ.step σ S.hLR).boundaryRegion n)
+    (h₂ : (C.cells n hk.le).centre (b.2 + unit _ b.1) ∈ (ℓ.step σ S.hLR).boundaryRegion n)
+    (hbΩ : b ∉ C.stepBonds hk σ.region) :
+    S.localisedField b.1 b.2 = S.evaluationField b.1 b.2 := by
+  have hM :=
+    hS.minimiserHyp_boundarySeq (ℓ.step σ S.hLR) le_rfl (hnk := hk) S.toCubeTestParams_eq
+  have hdata := (hM.axialMinimiser_mem S.P.𝔱 le_rfl
+    (hS.localisedDataRegular hO hB S.P S.toCubeTestParams_eq S.𝔱_eq)).2 n hk.le b hb h₁ h₂
+  have hΩ : b ∉ C.bondsMeeting n hk.le ((ℓ.step σ S.hLR).toDomainSeq.Ω (n + 1)) := by
+    change b ∉ C.bondsMeeting n hk.le ((ℓ.step σ S.hLR).Ω (n + 1))
+    rw [Label.step_Ω_succ]
+    exact hbΩ
+  rw [BoundaryChangeStep.localisedField, stepLocalisedField, DomainSeq.localisedField,
+    hM.localisedMinimiser_eq_axialMinimiser]
+  refine hdata.trans ?_
+  rw [Label.boundaryData, DomainSeq.boundaryData, mixedData_of_notMem hk.le hΩ,
+    fieldAverage_straightExt_self,
+    ← S.fieldAverage_background_eq_evaluationField S.P.toBoundaryNumbers.hr S.P_r_eq_cubeTest_r]
+  rfl
+
+/-- **The ends of the bonds of the tests of the deviation with no end in `Ω_{n+1}` lie deep in `𝖸`**
+(Core, the proof of `prop:boundary-change`(iii)): such a bond has its ends in `□''^{∼2}`, for a
+cube `□''` of `𝗌_{n+1}` in `S_{n+1} ⊆ Ω_{n+1}`, hence within `2 M₂ R_{n+1} a_{n+1}` of `Ω_{n+1}`,
+which lies eight cubes of `𝗋_{n+1}` from `Z_n`; off `Ω_{n+1}` they are two cubes of `𝗋_{n+1}`
+from `Λ_{n+1} ⊂ Ω^{∼-2}_{n+1}`.  So they lie in `𝖸 = Λ_n \ Λ_{n+1}` at a distance at least
+`M₁ + 27 M_c (L + ⋯ + L^{n-1}) a₀` from its complement, up to the cubes of `π^{M_c}_n`, in the
+domain `Ω_n(𝖸)` of the minimal sequence of `𝖸` (`M₁ ≤ M_c ≤ M₂`, `L² M₂ ≤ M`). -/
+theorem mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds
+    (hS : H.MinimiserSetting K hr hG eMc) (hB : S.LocalisedBackgroundHyp O)
+    {c : (C.s (n + 1) hk).Idx} (hc : c ∈ S.testCubes) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ deviationBonds n hk c) (hbΩ : b ∉ C.stepBonds hk σ.region) {x : Site C.size}
+    (hx : x ∈ ({(C.cells n hk.le).centre b.2, (C.cells n hk.le).centre (b.2 + unit _ b.1)} :
+      Finset (Site C.size))) :
+    x ∈ (ℓ.step σ S.hLR).boundaryRegion n ∩
+      minimalDomain C.toScales S.P.eMc S.P.M₁ ((ℓ.step σ S.hLR).boundaryRegion n) n := by
+  sorry
+
+end HistoryTests.BoundaryChangeStep
+
+/-! ### The facts in the setting of `thm:minimiser` -/
+
+namespace HistoryTests.MinimiserSetting
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
+  {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {eMc : ℕ} {O : OldTestsConstants}
+
+/-- **The background is in the axial gauge** (Core, `lem:boundary-covariance`(ii), second
+statement, `def:step-setting`(iii)): in the setting of `thm:minimiser` for the tests
+(`HistoryTests.MinimiserSetting`), for numbers `O` of `lem:old-tests`, the transports
+`τ_x(U_{n+1})` are trivial at every step.  The data of the new sequence are regular with
+`ε' ≤ 3 L² c₈` on `W`, and `ε' ≤ a^v_1` by the choice of `c₈` (`MinimiserConstants.IsC₈Choice`),
+so that `U_{n+1}` is the axial minimiser on `W` (`thm:minimiser`(ii)), in the axial gauge of the
+rule of the tests: `M^n(U_{n+1})_𝔱(y, x) = 1` for `y ∈ T^{(n+1)} ∩ Ω_{n+1}` and `x ∈ B¹(y)`
+(`eq:axial-gauge`).  Off `Ω_{n+1}` the transports are `1` by definition. -/
+theorem backgroundTransportsTrivial (hS : H.MinimiserSetting K hr hG eMc)
+    (hO : K.IsOldTestsConstants hr hG eMc O) : O.BackgroundTransportsTrivial H K.eM₁ K.R₂ := by
+  intro n ℓ hk σ S hB x
+  have hax := hS.isAxialGauge_stepBackgroundField _ S.W H.𝔱 (hS.newDataConstant_le_a₁v hO hB)
+    hB.isRegularData
+  -- the radius of the boundary field is that of the tests, up to the proof of `IsLogRadius`
+  have key : ∀ {r'} (hr' : G.IsLogRadius r'), r' = H.cubeTest.r → ∀ y,
+      y ∈ (ℓ.step σ S.hLR).toDomainSeq.Ω (n + 1) → H.𝔱.chainStep hr' S.background n y = 1 := by
+    rintro r' hr' rfl y hy
+    exact hax y n (((ℓ.step σ S.hLR).toDomainSeq.toDomSeq.mem_iff y (n + 1)).1 hy)
+  rw [BoundaryChangeStep.backgroundTransport, DomainSeq.stepTransport]
+  split_ifs with hx
+  · rw [BoundaryParams.toBoundaryNumbers_𝔱, S.𝔱_eq]
+    exact key _ S.P_r_eq_cubeTest_r _ hx
+  · rfl
+
+/-- **`V^{(n)}_𝖸 = V_n` at the bonds of the tests of the deviation with no end in `Ω_{n+1}`**
+(Core, the proof of `prop:boundary-change`(iii)), at every step, in the setting of `thm:minimiser`
+for the tests and for numbers `O` of `lem:old-tests`.  Such a bond has its ends in `□''^{∼2}`,
+which lies within `(L + 4) M₂ R_{n+1} a_{n+1}` of `S_{n+1}`, hence in `Ω_n \ Ω_{n+1}`, in `W` and
+away from the boundary of `𝖸` (`S_{n+1}` is a cube of `𝗋_{n+1}` from `Λ_{n+1}` and eight from
+`Z_n`): it is a bond of the layer `n` of the localised sequence and of the new sequence.  The
+minimisers `U_𝖸` and `U_{n+1}` have their data as averages there (`thm:minimiser`(ii)), and the
+data are `M^n(Q^{s*}_n M^n(U_{n+1}))(b) = V^{(n)}(b)` and `V_n(b)` (`lem:chain-transport`(iii)).
+`U_𝖸` is the minimiser, not the value `1` of `axialMinimiser`, because its data are regular with
+`a^v_1` by the choice of `c₈` (`OldTestsConstants.LocalisedDataRegular`: the consequence of
+`3 L² c₈ ≤ a_∘` is claimed in `IsMinimalOrbit.exists_localisedDataRegular` (`sorry`) in place of
+the `eq:a-star` formula and its derivation via `cor:axial-straight` and `prop:comparison`). -/
+theorem localisedFieldEqOfNotMem (hS : H.MinimiserSetting K hr hG eMc)
+    (hO : K.IsOldTestsConstants hr hG eMc O) : O.LocalisedFieldEqOfNotMem H K.eM₁ K.R₂ := by
+  intro n ℓ hk σ S hB c hc b hb hbΩ
+  have hx := fun x hx ↦ mem_inter.1
+    (S.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds hS hB hc hb hbΩ (x := x) hx)
+  obtain ⟨h₁, h₁'⟩ := hx _ (mem_insert_self _ _)
+  obtain ⟨h₂, -⟩ := hx _ (mem_insert_of_mem (mem_singleton_self _))
+  -- the ends are in `Λ_n ⊆ W`, in `Ω_n` and not in `Ω_{n+1}`
+  have hΛ : (ℓ.step σ S.hLR).Λ n = ℓ.Λ n := Label.step_Λ_of_ne σ S.hLR (j := n) (by omega)
+  have hW : ∀ {x}, x ∈ (ℓ.step σ S.hLR).boundaryRegion n → x ∈ S.W.sites := fun hx ↦
+    hB.Λ_subset (hΛ ▸ Label.boundaryRegion_subset _ n hx)
+  have hΩ : ∀ {x}, x ∈ (ℓ.step σ S.hLR).boundaryRegion n → x ∈ (ℓ.step σ S.hLR).Ω n :=
+    fun hx ↦ (ℓ.step σ S.hLR).Λ_subset_Ω n (Label.boundaryRegion_subset _ n hx)
+  rw [CubeSystem.mem_stepBonds, not_or] at hbΩ
+  have hΩ' : (ℓ.step σ S.hLR).Ω (n + 1) = (C.r (n + 1) hk).unionSites σ.region :=
+    Label.step_Ω_succ σ S.hLR
+  rw [← hΩ'] at hbΩ
+  have hlayer : b ∈ (ℓ.step σ S.hLR).toDomainSeq.layerBonds n hk.le :=
+    (DomainSeq.mem_layerBonds _).2 ⟨Or.inl (hΩ h₁), hbΩ.1, hbΩ.2⟩
+  have hlayer' : b ∈ ((ℓ.step σ S.hLR).boundarySeq S.P n hk).layerBonds n hk.le := by
+    rw [DomainSeq.mem_layerBonds, Label.boundarySeq_Ω, Label.boundarySeq_Ω,
+      minimalΩ_of_le n.le_succ]
+    exact ⟨Or.inl (mem_inter.2 ⟨hΩ h₁, h₁'⟩), fun h ↦ hbΩ.1 (mem_inter.1 h).1,
+      fun h ↦ hbΩ.2 (mem_inter.1 h).1⟩
+  rw [S.localisedField_apply_eq_evaluationField hS hO hB hlayer' h₁ h₂
+    (by rw [CubeSystem.mem_stepBonds, not_or, ← hΩ']; exact hbΩ)]
+  exact hS.stepEvaluationField_apply_of_mem_layerBonds S.W (hS.newDataConstant_le_a₁v hO hB)
+    hB.isRegularData hlayer (hW h₁) (hW h₂)
+
+end HistoryTests.MinimiserSetting
+
+namespace MinimiserConstants.IsOldTestsConstants
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {O : OldTestsConstants}
 
-/-- **The background is in the axial gauge** (Core, `lem:boundary-covariance`(ii), second
-statement, `def:step-setting`(iii)): for the numbers `K` of `thm:minimiser`, the block size
-`M_c = L^{eMc}` and numbers `O` of `lem:old-tests`, the transports `τ_x(U_{n+1})` are trivial at
-every step of the tests of every cube system with these numbers.  The data of the new sequence are
-regular with `ε' ≤ 3 L² c₈` on `W ⊇ Ω^∼_{n+1}`, so that `U_{n+1}` is the axial minimiser on `W`
-(`thm:minimiser`(ii)), in the axial gauge of the rule of the tests (`eq:axial-gauge`). -/
-theorem backgroundTransportsTrivial (hK : K.IsMinimalOrbit hr hG)
-    (hO : K.IsOldTestsConstants hr hG eMc O) (C : CubeSystem) (H : HistoryTests C G)
-    (hL : C.L = L) (heMc : eMc ≤ C.mT) (hH : H.cubeTest = K.cubeTestParams hr hG C eMc heMc) :
-    O.BackgroundTransportsTrivial H K.eM₁ K.R₂ := by
-  -- The data of the new sequence are regular with `ε' ≤ a^v_1` by the choice of `c₈`, so that
-  -- `U_{n+1}` is the axial minimiser on `W` (`thm:minimiser`(ii)).
-  have _ := @MinimiserConstants.IsC₈Choice.newDataConstant_le_a₁v
-  sorry
-
 /-- **`lem:localised-background`(iii) at the bonds `𝖲`** (Core, the proof of
-`prop:boundary-change`(i)): there are a constant `C₀` and a rate `0 < δ ≤ δ₂`, depending on `L`,
-`G`, `K` and `M_c` only, such that `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R_{n+1}}` at
-the bonds `b ∈ 𝖲` of every step of the tests of every cube system with these numbers.
+`prop:boundary-change`(i)): for numbers `O` of `lem:old-tests` for the numbers `K` and the block
+size `M_c = L^{eMc}`, there are a constant `C₀` and a rate `0 < δ ≤ δ₂`, depending on `L`, `G`,
+`K` and `M_c` only, such that `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R_{n+1}}` at the
+bonds `b ∈ 𝖲` of every step of the tests of every cube system in the setting of `thm:minimiser`
+(`HistoryTests.MinimiserSetting`).
 
 The Core's proof: `lem:localised-background` with `Y = 𝖸` and the localised sequence
 `{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}`, whose minimiser is `U_𝖸`.  The data of the new sequence are regular
@@ -282,41 +471,18 @@ of it, are at the weighted distance `(L² - 2) M₂ R_{n+1} - 20 M_c - 3 ≥ 2 M
 set `S` of the lemma (`L ≥ 3`, `M_c ≤ M₂`, `R_{n+1} ≥ 50`), and `eq:localised-background` with
 `d = 2 M₂ R_{n+1}` gives the bound with `C₀ = 4 K₃ C_c C_s B₃ · 3 L²` and the rate `δ₂` of
 `prop:comparison`. -/
-theorem exists_localisedFieldDeviationLe (hK : K.IsMinimalOrbit hr hG)
-    (hO : K.IsOldTestsConstants hr hG eMc O) :
+theorem exists_localisedFieldDeviationLe (hO : K.IsOldTestsConstants hr hG eMc O) :
     ∃ C₀ δ : ℝ, 0 ≤ C₀ ∧ 0 < δ ∧ δ ≤ O.δ₂ ∧
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L →
-        ∀ heMc : eMc ≤ C.mT, H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
-          O.LocalisedFieldDeviationLe H K.eM₁ K.R₂ C₀ δ := by
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.MinimiserSetting K hr hG eMc →
+        O.LocalisedFieldDeviationLe H K.eM₁ K.R₂ C₀ δ := by
   -- The localised data are regular with `a^v_1`, so that `U_𝖸` is the minimiser of the localised
-  -- sequence (`thm:minimiser`), and `4 B₃ ε' ≤ a^v_1` gives the first property of
-  -- `lem:localised-background`.
+  -- sequence (`thm:minimiser`, as in `BoundaryChangeStep.localisedField_apply_eq_evaluationField`),
+  -- and `4 B₃ ε' ≤ a^v_1` gives the first property of `lem:localised-background`.
   have _ := hO.isC₈Choice.localisedDataRegular
   have _ := @MinimiserConstants.IsC₈Choice.four_mul_B₃_mul_newDataConstant_le
   sorry
 
-/-- **`V^{(n)}_𝖸 = V_n` at the bonds of the tests of the deviation with no end in `Ω_{n+1}`**
-(Core, the proof of `prop:boundary-change`(iii)), at every step of the tests of every cube system
-with the numbers `K`, `M_c` and `O`.  Such a bond has its ends in `□''^{∼2}`, which lies within
-`(L + 4) M₂ R_{n+1} a_{n+1}` of `S_{n+1}`, hence in `Ω_n \ Ω_{n+1}`, in `W` and away from the
-boundary of `𝖸` (`S_{n+1}` is a cube of `𝗋_{n+1}` from `Λ_{n+1}` and eight from `Z_n`): it is a
-bond of the layer `n` of the localised sequence and of the new sequence.  The minimisers `U_𝖸`
-and `U_{n+1}` have their data as averages there (`thm:minimiser`(ii)), and the data are
-`M^n(Q^{s*}_n M^n(U_{n+1}))(b) = V^{(n)}(b)` and `V_n(b)` (`lem:chain-transport`(iii)).  `U_𝖸` is
-the minimiser, not the value `1` of `axialMinimiser`, because its data are regular with `a^v_1`
-by the choice of `c₈` (`OldTestsConstants.LocalisedDataRegular`: the consequence of
-`3 L² c₈ ≤ a_∘` is claimed in `IsMinimalOrbit.exists_localisedDataRegular` (`sorry`) in place of
-the `eq:a-star` formula and its derivation via `cor:axial-straight` and `prop:comparison`). -/
-theorem localisedFieldEqOfNotMem (hK : K.IsMinimalOrbit hr hG)
-    (hO : K.IsOldTestsConstants hr hG eMc O) (C : CubeSystem) (H : HistoryTests C G)
-    (hL : C.L = L) (heMc : eMc ≤ C.mT) (hH : H.cubeTest = K.cubeTestParams hr hG C eMc heMc) :
-    O.LocalisedFieldEqOfNotMem H K.eM₁ K.R₂ := by
-  -- The localised data are regular with `a^v_1`, so that `U_𝖸` is the minimiser of the localised
-  -- sequence, with the data `V_n(b)` as its averages on the layer `n` (`thm:minimiser`(ii)).
-  have _ := hO.isC₈Choice.localisedDataRegular C H hL heMc hH
-  sorry
-
-end MinimiserConstants.IsMinimalOrbit
+end MinimiserConstants.IsOldTestsConstants
 
 end WilsonLoop
 

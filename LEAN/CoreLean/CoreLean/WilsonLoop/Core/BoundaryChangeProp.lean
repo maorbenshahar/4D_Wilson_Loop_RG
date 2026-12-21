@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeStep
+import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
 
@@ -419,13 +420,14 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 
 /-- **The numbers of `prop:boundary-change` for the numbers `K` of `thm:minimiser`, the block size
 `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`** (Core): the conclusion of the proposition
-(`BoundaryChangeConstants.Holds`) holds at `B` for the tests of every cube system with the scale
-factor `L` whose plaquette tests are those of `K` and `M_c`, with the numbers `M₁`, `R₂` of `K`,
-as `MinimiserConstants.IsOldTestsConstants`. -/
+(`BoundaryChangeConstants.Holds`) holds at `B` for the tests of every cube system in the setting of
+`thm:minimiser` (`HistoryTests.MinimiserSetting`: `thm:minimiser` holds at `K`
+(`MinimiserConstants.IsMinimalOrbit`), the scale factor `L`, the plaquette tests of `K` and `M_c`,
+`R₂ M₁ ≤ M_c ≤ M₂`), the setting of the proposition, with the numbers `M₁`, `R₂` of `K`. -/
 def IsBoundaryChangeConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (eMc : ℕ) (O : OldTestsConstants) (B : BoundaryChangeConstants) : Prop :=
-  ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-    H.cubeTest = K.cubeTestParams hr hG C eMc heMc → B.Holds O H K.eM₁ K.R₂
+  ∀ (C : CubeSystem) (H : HistoryTests C G), H.MinimiserSetting K hr hG eMc →
+    B.Holds O H K.eM₁ K.R₂
 
 end MinimiserConstants
 
