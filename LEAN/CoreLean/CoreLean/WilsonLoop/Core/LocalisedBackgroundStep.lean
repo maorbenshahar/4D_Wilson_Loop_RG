@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.CubeSystemSides
 import CoreLean.WilsonLoop.Core.LocalisedBackground
 import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
 
@@ -13,9 +14,6 @@ the bound `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CubeSystem.step_margin`: the margin of a step,
-  `(2 M₂ R_j + 21 M_c + 3) a_j + (s - 1)/2 + 2 m ≤ M R_j a_j`, `s` and `m` the sides of `𝗌_j` and
-  `𝗆_j`.
 * `Label.distGE_compl_boundaryRegion_of_mem_stepBoundaryBonds`,
   `Label.isDeep_of_mem_stepBoundaryBonds`: the ends of the bonds of `𝖲` lie deep in `𝖸`, and are
   points of `lem:localised-background`(ii) with `d'(y, S) ≥ 2 M₂ R_{n+1}`.
@@ -24,15 +22,23 @@ the bound `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R
   the numbers of the tests.
 * `HistoryTests.BoundaryChangeStep.isLocalisedBackgroundSetting`: a step is a setting of the
   lemma.
+* `HistoryTests.BoundaryChangeStep.exists_isLocalisedBackgroundConstants`: numbers of the lemma
+  at a step, with `ε' ≤ a_∘`.
 * `HistoryTests.BoundaryChangeStep.bondDeviation_evaluationField_localisedField_le`: the bound of
   (iii) at the bonds of `𝖲`.
+* `HistoryTests.BoundaryChangeStep.isRegularData_mixedData`: the localised data of a step are
+  regular with `a^v_1`, by `3 L² c₈ ≤ a_∘`.
+* `HistoryTests.BoundaryChangeStep.localisedField_apply_eq_evaluationField`,
+  `HistoryTests.MinimiserSetting.localisedFieldEqOfNotMem`: `V^{(n)}_𝖸 = V^{(n)} = V_n` on the
+  layer `Γ_n` of the localised sequence off `Ω_{n+1}`.
 * `MinimiserConstants.IsOldTestsConstants.exists_localisedFieldDeviationLe`: the bound with a
   constant `C₀` and a rate `δ ≤ δ₂` which depend on `L`, `G`, `K` and `M_c` only.
 
 ## Implementation notes
 
 * **The numbers.**  The numbers `Q` of the lemma are those of the choice of `c₈`
-  (`MinimiserConstants.IsC₈Choice.exists_three_mul_le_aCirc`), for which `ε' ≤ 3 L² c₈ ≤ a_∘`.
+  (`MinimiserConstants.IsC₈Choice.exists_three_mul_le_aCirc`), for which `ε' ≤ 3 L² c₈ ≤ a_∘`
+  (`HistoryTests.BoundaryChangeStep.exists_isLocalisedBackgroundConstants`).
   The rate is the smaller of the rate of the lemma and the rate `δ₂` of `lem:old-tests`
   (`IsLocalisedBackgroundConstants.withδ₂`).
 * **The transport rule** of the tests is the rule `m` of the mean transports
@@ -41,9 +47,10 @@ the bound `‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ C₀ ε̂ e^{-δ M₂ R
 * **The distance.**  The Core takes the ends of the bonds of `𝖲` at the weighted distance
   `(L² - 2) M₂ R_{n+1} - 20 M_c - 3 ≥ 2 M₂ R_{n+1}` from the set `S` of the lemma.  Here the ends
   are at the `ℓ^∞`-distance `M R_{n+1} a_{n+1} - (s - 1)/2 - 2 m - a_n` from the complement of `𝖸`
-  (`Label.distGE_step_enlargedS_Λ_succ`, `Core/StepInnerOuter.lean`), which is at least
+  (`Label.distGE_enlargedS_step_Λ_succ`, `Core/StepInnerOuter.lean`), which is at least
   `(2 M₂ R_{n+1} + 20 M_c + 2) a_{n+1}` as `M ≥ L² M₂`, `L ≥ 3`, `M_c ≤ M₂` and `R_{n+1} ≥ 50`
-  (`CubeSystem.step_margin`); the weighted distance to `S` is then at least `2 M₂ R_{n+1}`
+  (`CubeSystem.margin_add_s_side_add_m_side_le_r_side`, `Core/CubeSystemSides.lean`); the weighted
+  distance to `S` is then at least `2 M₂ R_{n+1}`
   (`DomainSeq.IsDeep.of_distGE`).
 
 ## References
@@ -84,63 +91,6 @@ theorem bondDeviation_comm {G : GaugeGroup N} {m : ℕ} (V W : GField G m) (b : 
   rw [bondDeviation, bondDeviation, e, Subgroup.coe_inv, ENNReal.coe_inj, ← NNReal.coe_inj,
     coe_nnNorm, coe_nnNorm, LatticePaths.norm_inv_sub_one' hU]
 
-/-! ### The sides of the grids of a scale -/
-
-namespace CubeSystem
-
-variable (C : CubeSystem) {j : ℕ}
-
-/-- The side of the cubes of `𝗌_j` is `L` times that of the cubes of `𝗆_j`
-(Core, `def:parameters`(ii)).  Its home is next to `CubeSystem.s_side` (`Core/Scales.lean`). -/
-theorem s_side_eq_mul_m_side (hj : j ≤ C.k) : (C.s j hj).side = C.L * (C.m j hj).side := by
-  rw [C.s_side, C.m_side]; ring
-
-/-- **`L` cubes of `𝗌_j` fit in the side of a cube of `𝗋_j`**: `L · L M₂ R_j a_j ≤ M R_j a_j`, as
-`M ≥ L² M₂` (Core, `def:parameters`).  Its home is next to `CubeSystem.r_side`
-(`Core/Scales.lean`). -/
-theorem mul_s_side_le_r_side (hj : j ≤ C.k) : C.L * (C.s j hj).side ≤ (C.r j hj).side := by
-  rw [C.r_side, C.s_side, CubeSystem.M, CubeSystem.M₂]
-  have h : C.L * C.L * C.L ^ C.eM₂ ≤ C.L ^ C.eM := by
-    rw [← pow_two, ← pow_add]
-    exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
-  calc C.L * (C.L * C.L ^ C.eM₂ * C.R j * C.L ^ j)
-      = C.L * C.L * C.L ^ C.eM₂ * (C.R j * C.L ^ j) := by ring
-    _ ≤ C.L ^ C.eM * (C.R j * C.L ^ j) := Nat.mul_le_mul_right _ h
-    _ = C.L ^ C.eM * C.R j * C.L ^ j := by ring
-
-/-- **`c M_c a_j ≤ M₂ R_j a_j`** for `M_c = L^e ≤ M₂` and `c ≤ R_j`: the side of the cubes of
-`𝗆_j` against the blocks of the size `M_c` of the scale `j`.  Its home is next to
-`CubeSystem.m_side` (`Core/Scales.lean`). -/
-theorem mul_pow_mul_pow_le_m_side (hj : j ≤ C.k) {e c : ℕ} (he : e ≤ C.eM₂) (hc : c ≤ C.R j) :
-    c * (C.L ^ e * C.L ^ j) ≤ (C.m j hj).side := by
-  rw [C.m_side, CubeSystem.M₂]
-  calc c * (C.L ^ e * C.L ^ j) = C.L ^ e * c * C.L ^ j := by ring
-    _ ≤ C.L ^ C.eM₂ * C.R j * C.L ^ j :=
-      Nat.mul_le_mul_right _ (Nat.mul_le_mul (Nat.pow_le_pow_right C.L_pos he) hc)
-
-/-- **The margin of a step** (Core, the proof of `prop:boundary-change`(i), `def:parameters`):
-for `M_c = L^e ≤ M₂` and `R_j ≥ 50`,
-`(2 M₂ R_j + 21 M_c + 3) a_j + (s - 1)/2 + 2 m ≤ M R_j a_j`, for the sides `s` of `𝗌_j` and `m`
-of `𝗆_j`: `m = M₂ R_j a_j ≥ 50 M_c a_j`, `s = L m`, `M R_j a_j ≥ L s` and `L ≥ 3`.  The Core's
-form is `(L² - 2) M₂ R_{n+1} - 20 M_c - 3 ≥ 2 M₂ R_{n+1}`.  Its home is with the sides of the
-grids (`Core/Scales.lean`). -/
-theorem step_margin (hj : j ≤ C.k) {e : ℕ} (he : e ≤ C.eM₂) (hR : 50 ≤ C.R j) :
-    2 * C.M₂ * C.R j * C.L ^ j + 21 * C.L ^ e * C.L ^ j + 3 * C.L ^ j +
-        ((C.s j hj).side - 1) / 2 + 2 * (C.m j hj).side ≤ (C.r j hj).side := by
-  have h3 := C.three_le_L
-  have hm := C.m_side hj
-  have hs := C.s_side_eq_mul_m_side hj
-  have hr := C.mul_s_side_le_r_side hj
-  have hq := C.mul_pow_mul_pow_le_m_side hj he hR
-  have ha : C.L ^ j ≤ C.L ^ e * C.L ^ j := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
-  have h3s : 3 * (C.s j hj).side ≤ C.L * (C.s j hj).side := Nat.mul_le_mul_right _ h3
-  have h3m : 3 * (C.m j hj).side ≤ C.L * (C.m j hj).side := Nat.mul_le_mul_right _ h3
-  have e₁ : 2 * C.M₂ * C.R j * C.L ^ j = 2 * (C.m j hj).side := by rw [hm]; ring
-  have e₂ : 21 * C.L ^ e * C.L ^ j = 21 * (C.L ^ e * C.L ^ j) := Nat.mul_assoc ..
-  omega
-
-end CubeSystem
-
 /-! ### The bonds of `𝖲` in the boundary region -/
 
 namespace Label
@@ -153,7 +103,7 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.S
 distance `D` from the complement of `𝖸 = Λ_n \ Λ_{n+1}`, if
 `D + a_n + (s - 1)/2 + 2 m ≤ M R_{n+1} a_{n+1}`.  The bond has an end in `Ω_{n+1}`, at the distance
 `8 M R_{n+1} a_{n+1}` from `Z_n = Λ_nᶜ` (`distGE_step_Ω_succ_compl_Λ`), and an end in
-`S^{∼2}_{n+1}` (`distGE_step_enlargedS_Λ_succ`). -/
+`S^{∼2}_{n+1}` (`distGE_enlargedS_step_Λ_succ`). -/
 theorem distGE_compl_boundaryRegion_of_mem_stepBoundaryBonds {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ (ℓ.step σ hLR).stepBoundaryBonds n hk) {y : Site (C.cellNum n)}
     (hy : y ∈ bondEnds b) {D : ℕ}
@@ -173,7 +123,7 @@ theorem distGE_compl_boundaryRegion_of_mem_stepBoundaryBonds {b : Fin 4 × Site 
     (distGE_step_Ω_succ_compl_Λ.mono (by omega) Subset.rfl Subset.rfl).siteNbhd.mono le_rfl
       (singleton_subset_iff.2 (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting hΩ hy)) Subset.rfl
   have h₂ : DistGE D {(C.cells n hk.le).centre y} ((ℓ.step σ hLR).Λ (n + 1)) :=
-    ((distGE_step_enlargedS_Λ_succ σ hLR).mono (by omega) Subset.rfl Subset.rfl).siteNbhd.mono
+    ((distGE_enlargedS_step_Λ_succ σ hLR).mono (by omega) Subset.rfl Subset.rfl).siteNbhd.mono
       le_rfl (singleton_subset_iff.2 (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting hS hy))
       Subset.rfl
   rw [boundaryRegion, compl_sdiff]
@@ -212,7 +162,8 @@ ends of a bond of `𝖲` lie in `𝖸`, in the domain of the order `n` of the se
 and at the weighted distance `2 M₂ R_{n+1}` from the bonds of its layers within `20 M_c a_{n+1}`
 of the complement of `𝖸` (`DomainSeq.IsDeep`).  They are at the `ℓ^∞`-distance
 `(2 M₂ R_{n+1} + 20 M_c + 2) a_{n+1}` from the complement of `𝖸`
-(`distGE_compl_boundaryRegion_of_mem_stepBoundaryBonds`, `CubeSystem.step_margin`), which
+(`distGE_compl_boundaryRegion_of_mem_stepBoundaryBonds`,
+`CubeSystem.margin_add_s_side_add_m_side_le_r_side`), which
 exceeds the depth `t_n ≤ 20 M_c a_n` of `Ω_n(𝖸)` (`minimalDepth_le_twenty_mul`). -/
 theorem isDeep_of_mem_stepBoundaryBonds (P : BoundaryParams C G) (hP : P.eMc ≤ C.eM₂)
     (hR : 50 ≤ C.R (n + 1)) {b : Fin 4 × Site (C.cellNum n)}
@@ -221,7 +172,7 @@ theorem isDeep_of_mem_stepBoundaryBonds (P : BoundaryParams C G) (hP : P.eMc ≤
     ((ℓ.step σ hLR).boundarySeq P n hk).IsDeep ((ℓ.step σ hLR).boundaryRegion n)
       (20 * C.L ^ P.eMc * C.L ^ (n + 1)) n ((2 * C.M₂ * C.R (n + 1) : ℕ) : ℝ)
       ((C.cells n hk.le).centre y) := by
-  have hmar := C.step_margin (j := n + 1) hk hP hR
+  have hmar := C.margin_add_s_side_add_m_side_le_r_side (j := n + 1) hk hP hR
   have h20 : 20 * C.L ^ P.eMc * C.L ^ (n + 1) ≤ 21 * C.L ^ P.eMc * C.L ^ (n + 1) :=
     Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num))
   have hn : C.L ^ n ≤ C.L ^ (n + 1) := Nat.pow_le_pow_right C.L_pos n.le_succ
@@ -305,6 +256,11 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
 theorem P_eMc_eq_cubeTest_eMc : S.P.eMc = H.cubeTest.eMc :=
   congrArg CubeTestParams.eMc S.toCubeTestParams_eq
 
+/-- In the setting of `thm:minimiser` for the tests, the block size of the numbers of the boundary
+field of a step is that of the setting. -/
+theorem P_eMc_eq (hS : H.MinimiserSetting K hr hG eMc) : S.P.eMc = eMc :=
+  S.P_eMc_eq_cubeTest_eMc.trans hS.eMc_eq
+
 /-- **A step is a setting of `lem:localised-background`** (Core, the proof of
 `prop:boundary-change`(i): "`lem:localised-background` with `Y = 𝖸` and the localised sequence
 `{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}`"): in the setting of `thm:minimiser` for the tests, for numbers `O` of
@@ -319,8 +275,8 @@ sequence localised to `𝖸 = Λ_n \ Λ_{n+1}` with the support `𝖸`, and the 
 * The first property is that of a localised sequence
   (`DomainSeq.layerBonds_localisedSeq_sdiff_subset`), the second holds "because
   `Λ_{n+1} ⊂ Ω^{∼-2}_{n+1}` and `Ω_{n+1}` lies eight cubes of `𝗋_{n+1}` from `Z_n`"
-  (`Label.mem_step_Ω_succ_or_le_dinf`, with `CubeSystem.step_margin` for `M_c ≤ M₂` and
-  `R_{n+1} ≥ 50`).
+  (`Label.mem_step_Ω_succ_or_le_dinf`, with `CubeSystem.margin_add_s_side_add_m_side_le_r_side`
+  for `M_c ≤ M₂` and `R_{n+1} ≥ 50`).
 * The background `U_{n+1}` has the data of the new sequence as averages on the bonds of the
   layers with ends in `W` (`thm:minimiser`(i), `MinimiserSetting.axialMinimiser_mem`). -/
 theorem isLocalisedBackgroundSetting (hS : H.MinimiserSetting K hr hG eMc)
@@ -331,18 +287,16 @@ theorem isLocalisedBackgroundSetting (hS : H.MinimiserSetting K hr hG eMc)
       (Data.afterStep H.cubeTest.hr n hk S.V S.Vn)
       (fieldAverage C.toScales H.cubeTest.hr (n + 1) hk S.background)
       (fieldAverage C.toScales H.cubeTest.hr n hk.le S.background) (H.newDataConstant S.ε) := by
-  have hPe : S.P.eMc = eMc :=
-    congrArg CubeTestParams.eMc (S.toCubeTestParams_eq.trans hS.cubeTest_eq)
   have hΛ : (ℓ.step σ S.hLR).Λ n = ℓ.Λ n := Label.step_Λ_of_ne σ S.hLR (j := n) (by omega)
   -- the background has the data as averages
   have hdata := mem_fieldsWithData_iff.1
     (hS.axialMinimiser_mem _ S.W H.𝔱 (hS.newDataConstant_le_a₁v hO hB) hB.isRegularData).2
-  have hmar := C.step_margin (j := n + 1) hk (e := S.P.eMc)
+  have hmar := C.margin_add_s_side_add_m_side_le_r_side (j := n + 1) hk (e := S.P.eMc)
     (S.P_eMc_eq_cubeTest_eMc ▸ hB.numbers.eMc_le_eM₂) hB.numbers.fifty_le_R
   exact
     { fits := hS.fits (by norm_num) _
       fits' := MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le (by norm_num)
-        hPe.ge _
+        (S.P_eMc_eq hS).ge _
       eMc_le := S.P.eMc_le_eM
       twentySeven_le := le_rfl
       Ω_eq_empty := (ℓ.step σ S.hLR).Ω_of_lt _ (by omega)
@@ -361,6 +315,48 @@ theorem isLocalisedBackgroundSetting (hS : H.MinimiserSetting K hr hG eMc)
         hB.toOldTestsParams
       eqOnLayer_succ := (hdata (n + 1) hk).symm
       eqOnLayer := (hdata n hk.le).symm }
+
+/-- **`ε' ≤ a_∘` at a step** (Core, the proof of `prop:boundary-change`(i):
+`ε' = 2 L² (1 + κ_s) ε̂ ≤ 3 L² c₈ ≤ a_∘`), for a number `a_∘ ≥ 3 L² c₈`. -/
+theorem newDataConstant_le_of_three_mul_le (hL : C.L = L) (hB : S.LocalisedBackgroundHyp O)
+    {a : ℝ} (ha : 3 * (L : ℝ) ^ 2 * O.c₈ ≤ a) : H.newDataConstant S.ε ≤ a := by
+  have hL : (C.L : ℝ) = L := by exact_mod_cast hL
+  exact (hB.toOldTestsParams.newDataConstant_le hB.numbers).trans (hL ▸ ha)
+
+/-- **The numbers of `lem:localised-background` at a step** (Core, the proof of
+`prop:boundary-change`(i)): in the setting of `thm:minimiser` for the tests, for numbers `O` of
+`lem:old-tests` and under the hypotheses `LocalisedBackgroundHyp`, there are numbers `Q` of the
+lemma for the block size of the boundary field with `ε' ≤ a_∘`: those of the choice of `c₈`
+(`MinimiserConstants.IsC₈Choice.exists_three_mul_le_aCirc`), with
+`ε' ≤ 3 L² c₈ ≤ a_∘` (`newDataConstant_le_of_three_mul_le`). -/
+theorem exists_isLocalisedBackgroundConstants (hS : H.MinimiserSetting K hr hG eMc)
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O) :
+    ∃ Q : LocalisedBackgroundConstants, K.IsLocalisedBackgroundConstants hr hG S.P.eMc Q ∧
+      H.newDataConstant S.ε ≤ Q.aCirc := by
+  obtain ⟨Q, hQ, hQc⟩ := hO.isC₈Choice.exists_three_mul_le_aCirc
+  exact ⟨Q, S.P_eMc_eq hS ▸ hQ, S.newDataConstant_le_of_three_mul_le hS.L_eq hB hQc⟩
+
+/-- **The localised data of a step are regular** (Core, the proof of `lem:localised-background`(i)
+with `Y = 𝖸`, as in the proof of `prop:boundary-change`(i), (iii)): in the setting of
+`thm:minimiser` for the tests, for numbers `O` of `lem:old-tests` and under the hypotheses
+`LocalisedBackgroundHyp`, the data of the localised minimiser `U_𝖸` at the background (the mixed
+data of `M^{n+1}(U_{n+1})` and `M^n(U_{n+1})`) are regular on `𝖸` with the constant `a^v_1`, for
+the localised sequence, at the numbers of the tests.  The step is a setting of the lemma
+(`isLocalisedBackgroundSetting`) with `ε' ≤ 3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of the numbers
+of the lemma of the choice of `c₈` (`exists_isLocalisedBackgroundConstants`), below which the data
+of `U_Y` are regular
+(`MinimiserConstants.IsLocalisedBackgroundConstants.mixedDataRegular`). -/
+theorem isRegularData_mixedData (hS : H.MinimiserSetting K hr hG eMc)
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O) :
+    IsRegularData H.cubeTest.hr ((ℓ.step σ S.hLR).boundarySeq S.P n hk)
+      ((ℓ.step σ S.hLR).boundaryRegion n)
+      (mixedData C.toScales H.cubeTest.hr ((ℓ.step σ S.hLR).Ω (n + 1)) n hk
+        (fieldAverage C.toScales H.cubeTest.hr (n + 1) hk S.background)
+        (fieldAverage C.toScales H.cubeTest.hr n hk.le S.background)) H.cubeTest.a₁v := by
+  obtain ⟨Q, hQ, hQc⟩ := S.exists_isLocalisedBackgroundConstants hS hO hB
+  have h := hQ.mixedDataRegular (S.isLocalisedBackgroundSetting hS hO hB) hQc
+  rw [hS.cubeTest_eq] at h ⊢
+  exact h
 
 /-- **`V^{(n)}_𝖸 = M^n(U_𝖸)` at the numbers of the tests** (Core, `def:boundary-field`(i)): in the
 setting of `thm:minimiser` for the tests, the field `V^{(n)}_𝖸` of a step is the average of the
@@ -413,16 +409,89 @@ theorem bondDeviation_evaluationField_localisedField_le (hS : H.MinimiserSetting
     bondDeviation S.evaluationField S.localisedField b ≤
       ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * H.newDataConstant S.ε)
         ((2 * C.M₂ * C.R (n + 1) : ℕ) : ℝ)) := by
-  have hPe : S.P.eMc = eMc :=
-    congrArg CubeTestParams.eMc (S.toCubeTestParams_eq.trans hS.cubeTest_eq)
-  have hQ' : K.IsLocalisedBackgroundConstants hr hG S.P.eMc Q := hPe ▸ hQ
   rw [bondDeviation_comm, S.localisedField_eq hS, S.evaluationField_eq]
-  exact hS.bondDeviation_fieldAverage_le hQ' hB.usesMeanTransports
+  exact hS.bondDeviation_fieldAverage_le (S.P_eMc_eq hS ▸ hQ) hB.usesMeanTransports
     (S.isLocalisedBackgroundSetting hS hO hB) hε (SupportField.restrict_extend _ _)
     fun z hz ↦ Label.isDeep_of_mem_stepBoundaryBonds S.P
       (S.P_eMc_eq_cubeTest_eMc ▸ hB.numbers.eMc_le_eM₂) hB.numbers.fifty_le_R hb hz
 
+/-- **`V^{(n)}_𝖸 = V^{(n)}` on the layer `Γ_n` of the localised sequence off `Ω_{n+1}`** (Core,
+`def:boundary-field`(i), `thm:minimiser`(ii), `lem:chain-transport`(iii)): in the setting of
+`thm:minimiser` for the tests, for numbers `O` of `lem:old-tests` and under the hypotheses
+`LocalisedBackgroundHyp`, at a bond of the layer `Γ_n` of the sequence localised to `𝖸` with both
+ends in `𝖸` and no end in `Ω_{n+1}`, `V^{(n)}_𝖸(b) = M^n(U_𝖸)(b)` (`localisedField_eq`) is the
+datum `M^n(Q^{s*}_n M^n(U_{n+1}))(b) = M^n(U_{n+1})(b) = V^{(n)}(b)` of the localised problem:
+`U_𝖸` is the minimiser, its data being regular with `a^v_1` (`isRegularData_mixedData`), and has
+its data as averages. -/
+theorem localisedField_apply_eq_evaluationField (hS : H.MinimiserSetting K hr hG eMc)
+    (hO : K.IsOldTestsConstants hr hG eMc O) (hB : S.LocalisedBackgroundHyp O)
+    {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ ((ℓ.step σ S.hLR).boundarySeq S.P n hk).layerBonds n hk.le)
+    (h₁ : (C.cells n hk.le).centre b.2 ∈ (ℓ.step σ S.hLR).boundaryRegion n)
+    (h₂ : (C.cells n hk.le).centre (b.2 + unit _ b.1) ∈ (ℓ.step σ S.hLR).boundaryRegion n)
+    (hbΩ : b ∉ C.stepBonds hk σ.region) :
+    S.localisedField b.1 b.2 = S.evaluationField b.1 b.2 := by
+  have hdata := mem_fieldsWithData_iff.1 ((hS.minimiserHyp (S.P_eMc_eq hS).ge _
+    (hS.boundarySupport (ℓ.step σ S.hLR) le_rfl S.toCubeTestParams_eq)).axialMinimiser_mem H.𝔱
+      le_rfl (S.isRegularData_mixedData hS hO hB)).2 n hk.le b hb h₁ h₂
+  have hΩ : b ∉ C.bondsMeeting n hk.le ((ℓ.step σ S.hLR).Ω (n + 1)) := by
+    rw [Label.step_Ω_succ]
+    exact hbΩ
+  rw [S.localisedField_eq hS, S.evaluationField_eq]
+  refine hdata.trans ?_
+  rw [mixedData_of_notMem hk.le hΩ, fieldAverage_straightExt_self]
+
 end HistoryTests.BoundaryChangeStep
+
+/-! ### The field `V^{(n)}_𝖸` off `Ω_{n+1}` -/
+
+namespace HistoryTests.MinimiserSetting
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
+  {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {eMc : ℕ} {O : OldTestsConstants}
+
+/-- **`V^{(n)}_𝖸 = V_n` at the bonds of the tests of the deviation with no end in `Ω_{n+1}`**
+(Core, the proof of `prop:boundary-change`(iii)), at every step, in the setting of `thm:minimiser`
+for the tests and for numbers `O` of `lem:old-tests`.  Such a bond has its ends in `□''^{∼2}`,
+which lies within `(L + 4) M₂ R_{n+1} a_{n+1}` of `S_{n+1}`, hence in `Ω_n \ Ω_{n+1}`, in `W` and
+away from the boundary of `𝖸` (`S_{n+1}` is a cube of `𝗋_{n+1}` from `Λ_{n+1}` and eight from
+`Z_n`): it is a bond of the layer `n` of the localised sequence and of the new sequence.  The
+minimisers `U_𝖸` and `U_{n+1}` have their data as averages there (`thm:minimiser`(ii)), and the
+data are `M^n(Q^{s*}_n M^n(U_{n+1}))(b) = V^{(n)}(b)` and `V_n(b)` (`lem:chain-transport`(iii)).
+`U_𝖸` is the minimiser, not the value `1` of `axialMinimiser`, because its data are regular with
+`a^v_1` by the choice of `c₈` (`BoundaryChangeStep.isRegularData_mixedData`, the consequence of
+`3 L² c₈ ≤ a_∘`). -/
+theorem localisedFieldEqOfNotMem (hS : H.MinimiserSetting K hr hG eMc)
+    (hO : K.IsOldTestsConstants hr hG eMc O) : O.LocalisedFieldEqOfNotMem H K.eM₁ K.R₂ := by
+  intro n ℓ hk σ S hB c hc b hb hbΩ
+  have hx := fun x hx ↦ mem_inter.1
+    (S.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds hc hb hbΩ (x := x) hx)
+  obtain ⟨h₁, h₁'⟩ := hx _ (mem_insert_self _ _)
+  obtain ⟨h₂, -⟩ := hx _ (mem_insert_of_mem (mem_singleton_self _))
+  -- the ends are in `Λ_n ⊆ W`, in `Ω_n` and not in `Ω_{n+1}`
+  have hΛ : (ℓ.step σ S.hLR).Λ n = ℓ.Λ n := Label.step_Λ_of_ne σ S.hLR (j := n) (by omega)
+  have hW : ∀ {x}, x ∈ (ℓ.step σ S.hLR).boundaryRegion n → x ∈ S.W.sites := fun hx ↦
+    hB.Λ_subset (hΛ ▸ Label.boundaryRegion_subset _ n hx)
+  have hΩ : ∀ {x}, x ∈ (ℓ.step σ S.hLR).boundaryRegion n → x ∈ (ℓ.step σ S.hLR).Ω n :=
+    fun hx ↦ (ℓ.step σ S.hLR).Λ_subset_Ω n (Label.boundaryRegion_subset _ n hx)
+  rw [CubeSystem.mem_stepBonds, not_or] at hbΩ
+  have hΩ' : (ℓ.step σ S.hLR).Ω (n + 1) = (C.r (n + 1) hk).unionSites σ.region :=
+    Label.step_Ω_succ σ S.hLR
+  rw [← hΩ'] at hbΩ
+  have hlayer : b ∈ (ℓ.step σ S.hLR).toDomainSeq.layerBonds n hk.le :=
+    (DomainSeq.mem_layerBonds _).2 ⟨Or.inl (hΩ h₁), hbΩ.1, hbΩ.2⟩
+  have hlayer' : b ∈ ((ℓ.step σ S.hLR).boundarySeq S.P n hk).layerBonds n hk.le := by
+    rw [DomainSeq.mem_layerBonds, Label.boundarySeq_Ω, Label.boundarySeq_Ω,
+      minimalΩ_of_le n.le_succ]
+    exact ⟨Or.inl (mem_inter.2 ⟨hΩ h₁, h₁'⟩), fun h ↦ hbΩ.1 (mem_inter.1 h).1,
+      fun h ↦ hbΩ.2 (mem_inter.1 h).1⟩
+  rw [S.localisedField_apply_eq_evaluationField hS hO hB hlayer' h₁ h₂
+    (by rw [CubeSystem.mem_stepBonds, not_or, ← hΩ']; exact hbΩ)]
+  exact hS.stepEvaluationField_apply_of_mem_layerBonds S.W (hS.newDataConstant_le_a₁v hO hB)
+    hB.isRegularData hlayer (hW h₁) (hW h₂)
+
+end HistoryTests.MinimiserSetting
 
 /-! ### The bound at the steps -/
 
@@ -466,13 +535,12 @@ theorem exists_localisedFieldDeviationLe (hO : K.IsOldTestsConstants hr hG eMc O
     have h0 : 0 ≤ (L : ℝ) ^ 2 * S.ε := by positivity
     rw [HistoryTests.newDataConstant, hL]
     nlinarith [mul_le_mul_of_nonneg_left hκ h0]
-  have hεc : H.newDataConstant S.ε ≤ Q.aCirc :=
-    (hB.toOldTestsParams.newDataConstant_le hB.numbers).trans (hL ▸ hQc)
+  have hεc : H.newDataConstant S.ε ≤ Q.aCirc := S.newDataConstant_le_of_three_mul_le hS.L_eq hB hQc
   refine (S.bondDeviation_evaluationField_localisedField_le hS hO hB
     (hQ.withδ₂ hδ (min_le_left _ _)) hεc hb).trans (ENNReal.ofReal_le_ofReal ?_)
   have hexp : -(min Q.δ₂ O.δ₂ / 2 * ((2 * C.M₂ * C.R (n + 1) : ℕ) : ℝ)) =
       -(min Q.δ₂ O.δ₂ * C.M₂ * C.R (n + 1)) := by push_cast; ring
-  rw [LocalisedBackgroundConstants.withδ₂_K₃, LocalisedBackgroundConstants.withδ₂_ρ, hexp]
+  rw [LocalisedBackgroundConstants.withδ₂_ρ, hexp]
   calc Q.K₃ * (4 * Q.Cc * Q.Cs * (K.B₃ * H.newDataConstant S.ε) *
         Real.exp (-(min Q.δ₂ O.δ₂ * C.M₂ * C.R (n + 1))))
       = Q.K₃ * (4 * Q.Cc * Q.Cs * K.B₃ * H.newDataConstant S.ε) *

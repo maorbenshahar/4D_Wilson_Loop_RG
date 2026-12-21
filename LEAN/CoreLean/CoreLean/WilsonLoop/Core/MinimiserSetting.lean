@@ -41,8 +41,7 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
 * `HistoryTests.MinimiserSetting.isAxialGauge_stepBackgroundField`: for regular data the background
   is in the axial gauge; `.stepEvaluationField_apply_of_mem_layerBonds`: `V^{(n)} = V_n` on the
   layer `Γ_n` of the new sequence of a step.
-* `HistoryTests.MinimiserSetting.localisedDataRegular`, `.newDataConstant_le_a₁v`: the choice of
-  `c₈` in the setting.
+* `HistoryTests.MinimiserSetting.newDataConstant_le_a₁v`: the choice of `c₈` in the setting.
 
 ## Implementation notes
 
@@ -288,6 +287,9 @@ theorem stepEvaluationField_apply_of_mem_layerBonds {n : ℕ} {ℓ : Label C n} 
 /-- The radius `r_G` of the tests is the radius `r` of `K`. -/
 theorem r_eq : H.cubeTest.r = r := by rw [hS.cubeTest_eq]; rfl
 
+/-- The block size `M_c = L^{eMc}` of the tests is that of the setting. -/
+theorem eMc_eq : H.cubeTest.eMc = eMc := by rw [hS.cubeTest_eq]; rfl
+
 /-- The number `a^v_0` of the tests is that of `K`. -/
 theorem a₀v_eq : H.cubeTest.a₀v = K.a₀v := by rw [hS.cubeTest_eq]; rfl
 
@@ -312,12 +314,6 @@ theorem mean_eq :
     TransportRule.mean C.toScales H.cubeTest.hr H.cubeTest.hG =
       TransportRule.mean C.toScales hr hG := by
   rw [hS.cubeTest_eq]; rfl
-
-/-- **The choice of `c₈` in the setting** (`MinimiserConstants.IsC₈Choice.localisedDataRegular`):
-for numbers `O` of `lem:old-tests`, the localised data of the steps are regular. -/
-theorem localisedDataRegular {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O) :
-    O.LocalisedDataRegular H K.eM₁ K.R₂ :=
-  hO.isC₈Choice.localisedDataRegular C H hS.L_eq hS.eMc_le_mT hS.cubeTest_eq
 
 /-- **`ε' ≤ a^v_1` in the setting** (`MinimiserConstants.IsC₈Choice.newDataConstant_le_a₁v`): for
 numbers `O` of `lem:old-tests`, under the hypotheses `LocalisedBackgroundHyp` of a step, the

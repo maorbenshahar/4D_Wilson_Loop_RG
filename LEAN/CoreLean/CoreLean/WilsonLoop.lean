@@ -197,6 +197,7 @@ import CoreLean.WilsonLoop.Core.CubeLayers
 import CoreLean.WilsonLoop.Core.CubeParameters
 import CoreLean.WilsonLoop.Core.CubeProblem
 import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
+import CoreLean.WilsonLoop.Core.CubeSystemSides
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion

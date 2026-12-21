@@ -24,8 +24,6 @@ depend on the fields:
 * `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: the depth `t_m` of `Ω_m(X)` is at most
   `20 M_c a_m`.
 * `CoreLean.WilsonLoop.DomainSeq.layerBonds_localisedSeq_sdiff_subset`: the first property.
-* `CoreLean.WilsonLoop.DomainSeq.dinf_bc_le`: a site is within `(L^{j(x)} - 1) / 2` of the centre
-  of its block.
 * `CoreLean.WilsonLoop.DomainSeq.collarDistGE_of_distGE`, `DomainSeq.IsDeep.of_distGE`: a point of
   a sequence of order at most `n + 1` at the `ℓ^∞`-distance `(d + 2) a_{n+1} + r` from the
   complement of `Y` has `d'(y, S) ≥ d`.
@@ -123,12 +121,6 @@ end Localised
 
 /-! ### The points far from the complement of the support -/
 
-/-- **A site is within `(L^{j(x)} - 1) / 2` of the centre of its block** (Core, `eq:cells`):
-`SmallFieldBlocks.dinf_bc_le` for the sequence of a `DomainSeq`. -/
-theorem dinf_bc_le (x : Site S.size) :
-    dinf x (SmallFieldBlocks.bc D.toDomSeq x) ≤ (S.L ^ D.toDomSeq.sc x - 1) / 2 :=
-  SmallFieldBlocks.dinf_bc_le D.toDomSeq x
-
 variable [NeZero R] {D} {Y : Finset (Site S.size)} {r n d : ℕ}
 
 /-- **`d'(y, S) ≥ d` far from the complement of `Y`** (Core, `lem:localised-background`,
@@ -163,7 +155,7 @@ theorem collarDistGE_of_distGE (hΩ : D.Ω (n + 2) = ∅) {y : Site S.size}
 sequence of order at most `n + 1`, a point of `Y ∩ Ω_n` at the `ℓ^∞`-distance
 `d a_{n+1} + r + 2 a_{n+1}` from the complement of `Y` is a point of (ii) with `d'(y, S) ≥ d`
 (`DomainSeq.IsDeep`): the centre `y` of its block, a cell of the scale `n` or `n + 1`, is within
-`a_{n+1}` of it (`dinf_bc_le`, `collarDistGE_of_distGE`). -/
+`a_{n+1}` of it (`SmallFieldBlocks.dinf_bc_le`, `collarDistGE_of_distGE`). -/
 theorem IsDeep.of_distGE (hΩ : D.Ω (n + 2) = ∅) {x : Site S.size} (hx : x ∈ Y)
     (hxΩ : x ∈ D.Ω n) (h : DistGE (d * S.L ^ (n + 1) + r + 2 * S.L ^ (n + 1)) Yᶜ {x}) :
     D.IsDeep Y r n d x := by
@@ -175,7 +167,8 @@ theorem IsDeep.of_distGE (hΩ : D.Ω (n + 2) = ∅) {x : Site S.size} (hx : x �
     have hmem : x ∈ D.Ω (n + 2) :=
       D.Ω_anti (by omega) ((D.toDomSeq.mem_iff _ _).2 le_rfl)
     exact notMem_empty x (hΩ ▸ hmem)
-  have hbc := D.dinf_bc_le x
+  have hbc : dinf x (SmallFieldBlocks.bc D.toDomSeq x) ≤ (S.L ^ D.toDomSeq.sc x - 1) / 2 :=
+    SmallFieldBlocks.dinf_bc_le D.toDomSeq x
   have hpow : S.L ^ D.toDomSeq.sc x ≤ S.L ^ (n + 1) := Nat.pow_le_pow_right S.L_pos hsc'
   intro y' hy' z hz
   rw [mem_singleton] at hz

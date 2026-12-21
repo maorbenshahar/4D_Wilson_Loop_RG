@@ -1,4 +1,3 @@
-import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.SmallerSupport
@@ -57,14 +56,12 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   regularity of the data of the new sequence, which the proof of (iii) uses.
 * `CoreLean.WilsonLoop.HistoryTests.LocalisedBackgroundHyp`: the hypotheses of
   `lem:localised-background` at a step, at the numbers of the lemma.
-* `CoreLean.WilsonLoop.OldTestsConstants.LocalisedDataRegular`: the localised data of the steps are
-  regular (the consequence of `eq:a-star` in the proof of `lem:localised-background`).
 * `CoreLean.WilsonLoop.HistoryTests.stepMinimiser`, `HistoryTests.stepEvaluationField`:
   `U_{n+1}` and `V^{(n)} = M^n(U_{n+1})` for the data of the new sequence (`Data.afterStep`).
 * `CoreLean.WilsonLoop.OldTestsConstants.Holds`: the conclusion of the lemma at the numbers, for
   the tests of one cube system.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsC₈Choice`: the Core's choice of `c₈` in the proof,
-  `10 B₃ L² c₈ ≤ a^v_1` and `3 L² c₈ ≤ a_∘`, with the regularity of the localised data.
+  `10 B₃ L² c₈ ≤ a^v_1` and `3 L² c₈ ≤ a_∘`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsOldTestsConstants`: the numbers are those of the lemma
   for the numbers of `thm:minimiser` and the block size `M_c`: `c₈` is the Core's choice, and the
   conclusion holds for the tests of every cube system with these numbers.
@@ -72,10 +69,9 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 ## Main statements
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_oldTestsHolds`: `lem:old-tests`
-  (sorried); `IsMinimalOrbit.exists_localisedDataRegular`: the threshold `a_∘` of the localised
-  data (sorried, in place of `eq:a-star`); `IsMinimalOrbit.exists_isOldTestsConstants`
-  (`Core/OldTestsExistence.lean`): the numbers of the lemma with the Core's choice of `c₈`,
-  proved from the two and the numbers of `lem:localised-background`.
+  (sorried); `IsMinimalOrbit.exists_isOldTestsConstants` (`Core/OldTestsExistence.lean`): the
+  numbers of the lemma with the Core's choice of `c₈`, proved from it and the numbers of
+  `lem:localised-background`.
 * `OldTestsConstants.Holds.plaquetteTest_le`, `Holds.transport_lt`: (i);
   `Holds.softChi_plaquetteTest_eq_one`: the factors of `χ_n` equal one on the cubes of
   `Ω^∼_{n+1}`.
@@ -125,12 +121,12 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 * **The choice of `c₈`.**  The proof of the lemma chooses `c₈` so small that `10 B₃ L² c₈ ≤ a^v_1`
   and `ε' ≤ 3 L² c₈ ≤ a_∘` (`eq:a-star`); the second makes the localised data of the steps of
   `lem:localised-background` regular, which `prop:boundary-change` uses.  Both are carried by the
-  numbers of the lemma (`IsC₈Choice`), so `LocalisedBackgroundHyp` and `LocalisedDataRegular` live
-  here, and this file imports `Label.boundaryData` (`LabelBoundaryField`) for them.  The threshold
-  `a_∘` and the derivation of the regularity from `3 L² c₈ ≤ a_∘` (`cor:axial-straight`,
-  `prop:comparison`) are not formalised: `IsMinimalOrbit.exists_localisedDataRegular` claims the
-  regularity below a threshold (`sorry`), a debt of the formalisation.  The consequences of
-  `10 B₃ L² c₈ ≤ a^v_1` for `ε'` are in `Core/NewDataConstant.lean`.
+  numbers of the lemma (`IsC₈Choice`), the second as `3 L² c₈ ≤ a_∘` for the threshold of numbers
+  of `lem:localised-background` (`IsLocalisedBackgroundConstants`), below which the data of `U_Y`
+  are regular in every setting of that lemma (`MixedDataRegular`, proved in its proof);
+  at the steps the localised data are regular
+  (`HistoryTests.BoundaryChangeStep.isRegularData_mixedData`, `Core/LocalisedBackgroundStep.lean`).
+  The consequences of `10 B₃ L² c₈ ≤ a^v_1` for `ε'` are in `Core/NewDataConstant.lean`.
 * **(iii), second claim.**  The field `V_n` of the step has the coordinates `A` about `V^{(n)}`
   (`thm:fluctuation-coordinates`), `V_n(b) = e^{i g_n A(b)} V^{(n)}(b)` on the bonds of
   `(□'^{∼2})^*`, and the Core uses only `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ g_n ‖A(b)‖`.  The statement
@@ -650,43 +646,6 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
               (stepAverage C.toScales H.cubeTest.hr n hk Vn)) b ≤
           ENNReal.ofReal (O.tailBound C (n + 1) * ε)
 
-variable (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ)
-
-/-- **The localised data of a step are regular** (Core, the proof of `lem:localised-background`,
-with `Y = 𝖸` as in the proof of `prop:boundary-change`(i), (iii); `eq:a-star`), at the numbers `O`:
-at every step under the hypotheses `LocalisedBackgroundHyp`, for the numbers `P` of the boundary
-field which are those of the tests, the data of the localised minimiser `U_𝖸` at the background
-`U_{n+1}` (the mixed data of `M^{n+1}(U_{n+1})` and `M^n(U_{n+1})`, `Label.boundaryData`) are
-regular with the constant `a^v_1` on `𝖸`, for the localised sequence (`Label.boundarySeq`).  This is
-the premise under which `U_𝖸` is the minimiser of `thm:minimiser` and not the value `1` which
-`axialMinimiser` takes otherwise; it is not a conclusion of `lem:localised-background`.
-
-The Core derives it from `ε' ≤ 3 L² c₈ ≤ a_∘`: "By the definition of `a_∘`, the number
-`8 C_s B₃ ε'` is at most `ε_⋆/L²`, `c₂/L²`, `c_s` and `C_d ε_⋆`"; the averages `𝖵` of `U_{n+1}` on
-the layers are regular with `2 L² B₃ ε' ≤ ε_⋆` (`lem:two-minimisers`(i)), and the data are
-`𝖣 = e^{iB} 𝖵` with `‖B‖ ≤ 2 C_s B₃ ε'` near the boundary of `𝖸` (`cor:axial-straight`) and
-`B = 0` elsewhere.  The consequence of `3 L² c₈ ≤ a_∘` is
-claimed in `MinimiserConstants.IsMinimalOrbit.exists_localisedDataRegular` (`sorry`), from
-which `exists_isOldTestsConstants` derives it, in place of the `eq:a-star` formula and its
-derivation via `cor:axial-straight` and `prop:comparison` (a debt of the formalisation).
-The property is weaker at larger numbers (`LocalisedDataRegular.mono`). -/
-def LocalisedDataRegular : Prop :=
-  ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃hk : n < C.k⦄ ⦃σ : ℓ.StepChoice hk⦄
-    ⦃hLR : 27 < 8 * C.L * C.R (n + 1)⦄ ⦃Vn : GField G (C.cellNum n)⦄ ⦃V : Data G C.toScales⦄
-    ⦃heM₁ : eM₁ ≤ C.mT + C.k⦄ ⦃W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂⦄ ⦃ε : ℝ⦄,
-    H.LocalisedBackgroundHyp O ℓ σ hLR Vn V W ε →
-    ∀ P : BoundaryParams C G, P.toCubeTestParams = H.cubeTest → P.𝔱 = H.𝔱 →
-      IsRegularData P.hr ((ℓ.step σ hLR).boundarySeq P n hk) ((ℓ.step σ hLR).boundaryRegion n)
-        ((ℓ.step σ hLR).boundaryData P n hk (H.stepMinimiser ℓ σ hLR W.sites V Vn)) P.a₁v
-
-variable {O H eM₁ R₂}
-
-/-- The localised data are regular at numbers `O' ≤ O` if they are at `O`: the hypotheses are
-stronger at `O'` (`HistoryTests.LocalisedBackgroundHyp.mono`). -/
-theorem LocalisedDataRegular.mono {O' : OldTestsConstants} (h : O.LocalisedDataRegular H eM₁ R₂)
-    (hle : O' ≤ O) : O'.LocalisedDataRegular H eM₁ R₂ :=
-  fun _ _ _ _ _ _ _ _ _ _ hS ↦ h (hS.mono hle)
-
 end OldTestsConstants
 
 namespace MinimiserConstants
@@ -704,20 +663,14 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 * `ε' ≤ 3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of `lem:two-minimisers` (`eq:a-star`; the proofs
   of (iii) and of `prop:boundary-change`(i)): the threshold of numbers of
   `lem:localised-background` (`IsLocalisedBackgroundConstants`), which then applies to the data
-  of the new sequence of the steps, and by which the localised data are regular
-  (`OldTestsConstants.LocalisedDataRegular`) at the steps of the tests of every cube system with
-  these numbers.  The consequence of `3 L² c₈ ≤ a_∘` for the localised data is
-  claimed in `MinimiserConstants.IsMinimalOrbit.exists_localisedDataRegular` (`sorry`), from
-  which `exists_isOldTestsConstants` derives it, in place of the `eq:a-star` formula and its
-  derivation via `cor:axial-straight` and `prop:comparison` (a debt of the formalisation). -/
+  of the new sequence of the steps.  By it the localised data of the steps are regular in the
+  setting of `thm:minimiser` for the tests (`HistoryTests.MinimiserSetting`;
+  `HistoryTests.BoundaryChangeStep.isRegularData_mixedData`, from
+  `IsLocalisedBackgroundConstants.mixedDataRegular`). -/
 structure IsC₈Choice (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     (eMc : ℕ) (O : OldTestsConstants) : Prop where
   /-- `10 B₃ L² c₈ ≤ a^v_1`. -/
   ten_mul_B₃_mul_le : 10 * K.B₃ * L ^ 2 * O.c₈ ≤ K.a₁v
-  /-- The consequence of `3 L² c₈ ≤ a_∘`: the localised data of the steps are regular. -/
-  localisedDataRegular : ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L →
-    ∀ heMc : eMc ≤ C.mT, H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
-      O.LocalisedDataRegular H K.eM₁ K.R₂
   /-- `3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of numbers of `lem:localised-background`
   (`MinimiserConstants.IsLocalisedBackgroundConstants`). -/
   exists_three_mul_le_aCirc : ∃ Q : LocalisedBackgroundConstants,
@@ -733,35 +686,9 @@ theorem IsC₈Choice.mono {O' : OldTestsConstants} (h : K.IsC₈Choice hr hG eMc
     refine le_trans ?_ h.ten_mul_B₃_mul_le
     have : 0 ≤ 10 * K.B₃ * (L : ℝ) ^ 2 := by have := K.one_le_B₃; positivity
     exact mul_le_mul_of_nonneg_left hle.1 this
-  localisedDataRegular C H hL heMc hH := (h.localisedDataRegular C H hL heMc hH).mono hle
   exists_three_mul_le_aCirc :=
     let ⟨Q, hQ, hc⟩ := h.exists_three_mul_le_aCirc
     ⟨Q, hQ, (mul_le_mul_of_nonneg_left hle.1 (by positivity)).trans hc⟩
-
-/-- **The threshold `a_∘` of the localised data** (Core, `eq:a-star`, `lem:two-minimisers`(ii),
-the proof of `lem:localised-background` with `Y = 𝖸`, as in the proof of
-`prop:boundary-change`(i), (iii)): for a compact connected group and numbers `K` at which
-`thm:minimiser` holds, there is, for every block size `M_c = L^{eMc}` beyond a bound, a number
-`a_∘ > 0` such that the localised data of the steps are regular with `a^v_1`
-(`OldTestsConstants.LocalisedDataRegular`) at all numbers `O` of `lem:old-tests` with
-`3 L² c₈ ≤ a_∘`, for the tests of every cube system with the numbers `K` and `M_c`.  The bound on
-`M_c` contains `R₂ M₁ ≤ M_c` (`eq:layer-condition`), under which the localised sequences fit the
-numbers `K` (`HistoryTests.MinimiserSetting`).
-
-The Core's argument: `ε' = 2 L² (1 + κ_s) ε̂ ≤ 3 L² c₈ ≤ a_∘`, and by the definition of `a_∘`
-(`eq:a-star`) the number `8 C_s B₃ ε'` is at most `ε_⋆/L²`, `c₂/L²`, `c_s` and `C_d ε_⋆`; the
-averages `𝖵` of `U_{n+1}` on the layers are regular with `2 L² B₃ ε' ≤ ε_⋆`
-(`lem:two-minimisers`(i)), and the localised data are `𝖣 = e^{iB} 𝖵` with
-`‖B‖ ≤ 2 C_s B₃ ε'` near the boundary of `𝖸` (`cor:axial-straight`, `prop:comparison`) and
-`B = 0` elsewhere, hence regular with `a^v_1`.  This theorem stands in place of the `eq:a-star`
-formula and that derivation (a debt of the formalisation). -/
-theorem IsMinimalOrbit.exists_localisedDataRegular [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ a : ℝ, 0 < a ∧ ∀ O : OldTestsConstants,
-      3 * (L : ℝ) ^ 2 * O.c₈ ≤ a → ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L →
-        ∀ heMc : eMc ≤ C.mT, H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
-          O.LocalisedDataRegular H K.eM₁ K.R₂ := by
-  sorry
 
 /-- **The numbers of `lem:old-tests` for the numbers `K` of `thm:minimiser` and the block size
 `M_c = L^{eMc}`** (Core): the conclusion of the lemma (`OldTestsConstants.Holds`) holds at `O` for

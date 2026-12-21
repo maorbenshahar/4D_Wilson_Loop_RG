@@ -381,12 +381,9 @@ theorem ρ_le_ρ_of_le {Q' : LocalisedBackgroundConstants} (hCc : Q.Cc ≤ Q'.Cc
     (Real.exp_pos _).le (mul_nonneg Q'.four_mul_Cc_mul_Cs_nonneg hp)
 
 /-- The numbers with the rate `δ`. -/
+@[simps]
 def withδ₂ (δ : ℝ) (hδ : 0 < δ) : LocalisedBackgroundConstants :=
   { Q with δ₂ := δ, δ₂_pos := hδ }
-
-@[simp]
-theorem withδ₂_K₃ (δ : ℝ) (hδ : 0 < δ) : (Q.withδ₂ δ hδ).K₃ = Q.K₃ :=
-  rfl
 
 /-- The bound `ρ(d)` at the rate `δ`. -/
 theorem withδ₂_ρ (δ : ℝ) (hδ : 0 < δ) (p d : ℝ) :
@@ -486,6 +483,27 @@ variable (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
 
 /-! ### The statements -/
 
+/-- **The data of `U_Y` are regular** (Core, the proof of `lem:localised-background`(i)), below
+the threshold `a`: in every setting of the lemma (`IsLocalisedBackgroundSetting`) with `ε' ≤ a`,
+the data of `U_Y` (`mixedData`) are regular on `Y` with the constant `a^v_1` of `thm:minimiser`,
+for the sequence `{Ω'_i}`.  Under this premise `axialMinimiser` is the minimal configuration
+`U_Y` of `thm:minimiser`, and not its value `1` off the regular data.
+
+The Core's proof: the averages `𝖵` of `U_{n+1}` on the layers of `{Ω'_i}` are regular with the
+constant `2 L² B₃ ε' ≤ ε_⋆` (`lem:two-minimisers`(i)), `ε_⋆ = a^v_1 R₂ M₁ / (40 M_c C'_d)` the
+largest constant of `thm:background-field` for the sequences with the block size `M_c`; the data
+are `𝖣 = e^{iB} 𝖵` with `B = 0` off the set `S` and `‖B‖_∞ ≤ 2 C_s B₃ ε' ≤ C_d ε_⋆`
+(`cor:axial-straight`; "by the definition of `a_∘`", `eq:a-star`); so `𝖣` is regular with the
+constant `C'_d ε_⋆` (`thm:background-field`(iii), for `B` with values in `𝔤`), and
+`C'_d ε_⋆ ≤ a^v_1` because `R₂ M₁ ≤ 40 M_c`.  The statement does not read the transport rule. -/
+def MixedDataRegular (a : ℝ) : Prop :=
+  ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ ⦃D : DomainSeq S e he R⦄
+    ⦃heMc : eMc ≤ S.mT⦄ ⦃D' : DomainSeq S eMc heMc 27⦄ ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄
+    ⦃W : D.Support K.eM₁ heM₁ K.R₂⦄ ⦃Y : D'.Support K.eM₁ heM₁ K.R₂⦄ ⦃n : ℕ⦄ ⦃hn : n + 1 ≤ S.k⦄
+    ⦃V : Data G S⦄ ⦃V' : GField G (S.cellNum (n + 1))⦄ ⦃Vn : GField G (S.cellNum n)⦄ ⦃ε : ℝ⦄,
+    K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε → ε ≤ a →
+    IsRegularData hr D' Y.sites (mixedData S hr (D.Ω (n + 1)) n hn V' Vn) K.a₁v
+
 /-- **`lem:localised-background`(i), (ii) at the numbers `Q`** (Core): in every setting of the
 lemma (`IsLocalisedBackgroundSetting`) with `ε' ≤ a_∘`, for the minimal configurations in the
 axial gauge of the mean transports (a transport rule `𝔱` which is `TransportRule.mean`, the rule
@@ -559,17 +577,25 @@ def MovedAverageLe (a c C : ℝ) : Prop :=
         ENNReal.ofReal (C * ρ)
 
 /-- **The numbers of `lem:localised-background`** (Core) for the numbers `K` of `thm:minimiser`
-and the block size `M_c = L^{eMc}`: parts (i) and (ii) of the lemma hold at `Q`
-(`LocalisedComparison`), and `prop:relative-average-order`(vi) holds in the setting of the lemma
-with the number `C'_3`, for the fields below the bound `ρ(0)` of (ii) at `ε' = a_∘`
-(`MovedAverageLe`).  Part (iii) follows (`bondDeviation_fieldAverage_le`). -/
+and the block size `M_c = L^{eMc}`: below the threshold `a_∘` the data of `U_Y` are regular
+(`MixedDataRegular`), parts (i) and (ii) of the lemma hold at `Q` (`LocalisedComparison`), and
+`prop:relative-average-order`(vi) holds in the setting of the lemma with the number `C'_3`, for
+the fields below the bound `ρ(0)` of (ii) at `ε' = a_∘` (`MovedAverageLe`).  Part (iii) follows
+(`bondDeviation_fieldAverage_le`). -/
 structure IsLocalisedBackgroundConstants (Q : LocalisedBackgroundConstants) : Prop where
+  /-- The data of `U_Y` are regular with `a^v_1` (the proof of (i)). -/
+  mixedDataRegular : K.MixedDataRegular hr eMc Q.aCirc
   /-- Parts (i) and (ii) of the lemma. -/
   comparison : K.LocalisedComparison hr hG eMc Q
   /-- `prop:relative-average-order`(vi) in the setting, for the fields of (ii). -/
   movedAverage : K.MovedAverageLe hr hG eMc Q.aCirc (Q.ρ (K.B₃ * Q.aCirc) 0) Q.C₃'
 
 variable {K hr hG eMc}
+
+/-- The data of `U_Y` are regular below every smaller threshold. -/
+theorem MixedDataRegular.mono {a a' : ℝ} (h : K.MixedDataRegular hr eMc a) (ha : a' ≤ a) :
+    K.MixedDataRegular hr eMc a' :=
+  fun _S _e _he _R _D _heMc _D' _heM₁ _W _Y _n _hn _V _V' _Vn _ε hX hε ↦ h hX (hε.trans ha)
 
 /-- **(i) and (ii) hold at weaker numbers**: a smaller threshold `a_∘`, larger numbers `C_c`,
 `C_s`, `C_gm`, and a smaller rate `δ₂` (the weighted distance is nonnegative). -/
@@ -599,6 +625,7 @@ with a rate of its own (the rate of `lem:old-tests`) takes the smaller of the tw
 theorem IsLocalisedBackgroundConstants.withδ₂ {Q : LocalisedBackgroundConstants}
     (hQ : K.IsLocalisedBackgroundConstants hr hG eMc Q) {δ : ℝ} (hδ : 0 < δ) (hle : δ ≤ Q.δ₂) :
     K.IsLocalisedBackgroundConstants hr hG eMc (Q.withδ₂ δ hδ) where
+  mixedDataRegular := hQ.mixedDataRegular
   comparison := hQ.comparison.mono le_rfl le_rfl le_rfl le_rfl hle
   movedAverage := by
     rw [LocalisedBackgroundConstants.withδ₂_ρ_zero]

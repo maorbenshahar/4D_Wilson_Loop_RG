@@ -2,6 +2,7 @@ import CoreLean.AverageHoloLogRel
 import CoreLean.DW2a
 import CoreLean.KindsBlockNorm
 import CoreLean.LocalUnitsSource
+import CoreLean.WilsonLoop.Core.DeterminingSet
 import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 
@@ -93,7 +94,7 @@ theorem mem_blockOf_blockPoint (x : Fine) : x ∈ blockOf (blockPoint x) :=
 theorem mem_blockTilde_blockPoint (x : Fine) : x ∈ blockTilde (blockPoint x) := by
   change Blocks.dinf x (bc S.toDomSeq x) < S.L ^ S.toDomSeq.sc (bc S.toDomSeq x)
   rw [sc_bc]
-  exact dinf_bc_lt x
+  exact SmallFieldBlocks.dinf_bc_lt S.toDomSeq x
 
 /-! ### The norms of the values on a set -/
 

@@ -304,7 +304,7 @@ theorem distGE_enlargedS_step_unionSites (hΛ : Λ ⊆ C.cascadeStart hk σ.regi
 
 /-- **`S_{n+1}^{∼2}` is far from `Λ_{n+1}`** for the label formed by a step
 (`distGE_enlargedS_step_unionSites`, `StepChoice.newΛ_subset_cascadeStart`). -/
-theorem distGE_step_enlargedS_Λ_succ :
+theorem distGE_enlargedS_step_Λ_succ :
     DistGE ((C.r (ord + 1) hk).side - ((C.s (ord + 1) hk).side - 1) / 2 -
         2 * (C.m (ord + 1) hk).side)
       ((ℓ.step σ hLR).enlargedS (ord + 1) hk) ((ℓ.step σ hLR).Λ (ord + 1)) :=
