@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.BlochVertexFamily
+import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
@@ -529,6 +529,10 @@ theorem exists_blochVertexSymbols_bareLevelFormOperatorAt [ConnectedSpace G.carr
     0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- the symbol at `0` of the inverse is that of the operators of the sequence at `U = 1`
   have _ := @IsBlochVertexFamilyAlong.withSymbolZero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- `M_Δ` is the real part of the symmetrisation of the sum of the terms of `Δ^{(j)}`
+  have _ := @IsBlochVertexFamilyAlong.add.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsBlochVertexFamilyAlong.const_smul.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsBlochVertexFamilyAlong.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The bare map `C` of the star bonds is a Bloch vertex family** (`IsBlochVertexFamilyAlong`):
