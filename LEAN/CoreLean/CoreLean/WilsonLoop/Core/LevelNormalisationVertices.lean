@@ -1,5 +1,4 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.BlochVertexComap
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
@@ -488,13 +487,22 @@ complex extension of the operator `M_Δ(1)` of `Re Δ^{(j)}(1)` on the bonds of 
 (`levelBondChart`) have a symbol, and the vertices of `z ↦ M_Δ(e^{iz})` at the Bloch waves of the
 top lattice (`towerBondChart`) have symbols.  At `z = 0` the form `Δ^{(j)}(1)` is real on the
 real forms, so that the complex extension of `M_Δ(1)` is the operator of `Δ^{(j)}(1)` on the
-complex forms, whose fibres are read off the operators of the sequence at `U = 1`.  The form
-`Δ^{(j)}` is built from the inverses `G₁` and `(Q G₁ Q^*)⁻¹` of operators of the old sequence, so
-the symbols of the vertices of `M_Δ` come from the rule for inverses, the expansion `-A⁻¹ A' A⁻¹`
-(`IsBlochVertexFamilyAlong.inverse`), with the operators of the top level read as vertex
-families (`IsBlochVertexFamilyAlong.isVertexFamilyAlong`).
+complex forms, whose fibres are read off the operators of the sequence at `U = 1`.
 
-**Sorried.** -/
+**Sorried.**  The planned proof stays in the charts of the tower, whose cells are affine in
+integer coordinates (`AddAction.FundamentalChart.IsAffineIntOver`), with the translations of
+`T^{(n+1)}` throughout:
+* the local operators of which `Δ^{(j)}` is built (the averages `Q`, `Q'`, the derivatives `D`,
+  the Hessian, the embedding of the unit lattice into the layers, `h`, `C̃^{(2)}`, `𝐆^{(2)}`) are
+  decimated bond-local stencils in the configuration, whose vertices at the Bloch waves have the
+  symbols of the stencils (`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`);
+* the inverses `G₁`, `(Q G₁ Q^*)⁻¹` of operators of the old sequence have the symbols of the
+  expansion `-A⁻¹ A' A⁻¹` of the inverse (`IsBlochVertexFamilyAlong.inverse`), with the symbol at
+  `0` read off the operators of the sequence at `U = 1` (`IsBlochVertexFamilyAlong.withSymbolZero`),
+  and the composites those of the Leibniz rule (`IsBlochVertexFamilyAlong.comp`);
+* `M_Δ` is the operator of the real part of the symmetrisation of the sum of the terms
+  `(Q G₁ Q^*)⁻¹ - 𝖺`, `-2 H₁ h C̃^{(2)}(·, ·) 𝐉` and `𝐆^{(2)}` of `Δ^{(j)}` (`unitFormSum`), so its
+  symbols follow by the rules for sums, real multiples and transposes of Bloch vertex families. -/
 theorem exists_blochVertexSymbols_bareLevelFormOperatorAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
@@ -516,12 +524,9 @@ theorem exists_blochVertexSymbols_bareLevelFormOperatorAt [ConnectedSpace G.carr
         s.g₁ s.g₁' s.g₁₀ s.g₂ := by
   -- the inverses of the operators of the old sequence: the expansion `-A⁻¹ A' A⁻¹`
   have _ := @IsBlochVertexFamilyAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- the operators of the top level, read on the one-point cell chart: vertex families
-  have _ := @IsBlochVertexFamilyAlong.isVertexFamilyAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- the symbols of composites, inverses and transposes at the plane waves of the top level
-  have _ := @BlochVertexSymbols.toVertexSymbols_comp.{0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @BlochVertexSymbols.toVertexSymbols_inverse.{0, 0, 0, 0, 0, 0}
-  have _ := @BlochVertexSymbols.toVertexSymbols_adjoint.{0, 0, 0, 0, 0, 0, 0, 0}
+  -- the local operators of which `Δ^{(j)}` is built: the symbols of the stencils
+  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- the symbol at `0` of the inverse is that of the operators of the sequence at `U = 1`
   have _ := @IsBlochVertexFamilyAlong.withSymbolZero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry

@@ -26,10 +26,17 @@ of the fields of the coarse lattice itself:
 The covariance and the smoothness are asked eventually along the filter only: the families of the
 steps are those of tori of large side.
 
+On the bonds of the torus of the translations with the one-point cell of each direction, the
+plane waves are Bloch waves, and a Bloch vertex family is a vertex family with the symbols read at
+the values `e_ν ⊗ X` on the cell (`IsBlochVertexFamilyAlong.isVertexFamilyAlong`), compatibly with
+the operations of the symbols.
+
 ## Main definitions
 
 * `BlochVertexSymbols`: the symbol at `0` and the four symbols of the vertices at the Bloch waves,
-  with `BlochVertexSymbols.comp`, `BlochVertexSymbols.inverse` and `BlochVertexSymbols.adjoint`.
+  with `BlochVertexSymbols.comp`, `BlochVertexSymbols.inverse`, `BlochVertexSymbols.adjoint` and
+  `BlochVertexSymbols.withSymbolZero`.
+* `BlochVertexSymbols.toVertexSymbols eE`: on the one-point cell, the symbols at the plane waves.
 * `IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s`: `A` is a Bloch vertex family along `l`,
   a covariant family (`IsCovariantFamilyAlong`) with the symbols `s` of its vertices.
 
@@ -38,6 +45,11 @@ steps are those of tori of large side.
 * `IsBlochVertexFamilyAlong.comp`: the rule for composites.
 * `IsBlochVertexFamilyAlong.inverse`: the rule for inverses.
 * `IsBlochVertexFamilyAlong.adjoint`: the rule for transposes.
+* `IsBlochVertexFamilyAlong.withSymbolZero`, `IsBlochVertexFamilyAlong.filter_mono`: the symbol at
+  `0` may be replaced by any other, and the filter by a finer one.
+* `IsBlochVertexFamilyAlong.isVertexFamilyAlong`: on the one-point cell a Bloch vertex family is a
+  vertex family; `BlochVertexSymbols.toVertexSymbols_comp`, `…_inverse`, `…_adjoint`,
+  `…_withSymbolZero`: compatibly with the operations of the symbols.
 
 ## Implementation notes
 
@@ -409,14 +421,18 @@ theorem IsBlochVertexFamilyAlong.adjoint
 
 end Adjoint
 
-/-! ### Bloch vertex families of the bonds of the top lattice are vertex families -/
+/-! ### Bloch vertex families on the one-point cell are vertex families
 
-section TopLattice
+On the bonds of the torus of the translations, with the one-point cell of each direction (the
+chart `(FundamentalChart.self _).prodSnd (Fin 4)`), the plane waves are the Bloch waves with the
+values `e_ν ⊗ X` on the cell, so a Bloch vertex family there is a vertex family. -/
+
+section OnePointCell
 
 /-- **The values `e_ν ⊗ X` of the plane waves on the one-point cell are real**: their conjugate
 along the real form is themselves (`RealForm.conjₛₗ_incl`). -/
-theorem conjₛₗ_planeWaveCell {E E' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E']
-    [Module ℂ E'] (eE : RealForm E E') (ν : Fin 4) (X : E) :
+theorem _root_.RealForm.pi_conjₛₗ_planeWaveCell {E E' : Type*} [AddCommGroup E] [Module ℝ E]
+    [AddCommGroup E'] [Module ℂ E'] (eE : RealForm E E') (ν : Fin 4) (X : E) :
     (RealForm.pi fun _ : Fin 4 × Unit ↦ eE).conjₛₗ (planeWaveCell eE ν X) =
       planeWaveCell eE ν X := by
   funext d
@@ -432,7 +448,7 @@ variable {E E' D V' D' W' D'' U' : Type*} [AddCommGroup E] [Module ℝ E] [AddCo
   [Module ℂ E'] [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W'] [AddCommGroup U']
   [Module ℂ U'] (eE : RealForm E E')
 
-/-- **The symbols at the plane waves of the bonds of the top lattice** (Supplement
+/-- **The symbols at the plane waves of the bonds of the torus of the translations** (Supplement
 `S-eq:vertex-symbols`): on the one-point cell of each direction, the plane wave `e_ν ψ_q ⊗ X` is
 the Bloch wave of `ψ_q` with the values `e_ν ⊗ X` (`planeWaveCell`), so the symbols of the
 vertices at the Bloch waves read at these values are the symbols of the vertices at the plane
@@ -461,7 +477,7 @@ theorem toVertexSymbols_inverse (g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W
 
 /-- The symbols of the transposes at the plane waves are the transposes of the symbols at the
 plane waves (`BlochVertexSymbols.adjoint`, `VertexSymbols.adjoint`): the values `e_ν ⊗ X` are
-real (`conjₛₗ_planeWaveCell`). -/
+real (`RealForm.pi_conjₛₗ_planeWaveCell`). -/
 theorem toVertexSymbols_adjoint {E₀ E₀' V₀ W₀ : Type*} [Fintype D] [Fintype D']
     [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀] [FiniteDimensional ℝ E₀]
     [NormedAddCommGroup E₀'] [InnerProductSpace ℝ E₀'] [FiniteDimensional ℝ E₀']
@@ -470,7 +486,15 @@ theorem toVertexSymbols_adjoint {E₀ E₀' V₀ W₀ : Type*} [Fintype D] [Fint
     (s.adjoint eE e₀ e₀').toVertexSymbols eE = (s.toVertexSymbols eE).adjoint e₀ e₀' := by
   ext1 <;> funext <;>
     simp only [toVertexSymbols, adjoint, VertexSymbols.adjoint, RealForm.conjAdjoint_apply,
-      RealForm.conjAdjoint₂_apply, LinearMap.flip_apply, conjₛₗ_planeWaveCell]
+      RealForm.conjAdjoint₂_apply, LinearMap.flip_apply, RealForm.pi_conjₛₗ_planeWaveCell]
+
+/-- The symbols at the plane waves with the symbol at `0` replaced are those with the symbol at
+`0` replaced (`BlochVertexSymbols.withSymbolZero`, `VertexSymbols.withSymbolZero`). -/
+@[simp]
+theorem toVertexSymbols_withSymbolZero (s : BlochVertexSymbols (Fin 4 × Unit) E' D V' D' W')
+    (g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')) :
+    (s.withSymbolZero g₀).toVertexSymbols eE = (s.toVertexSymbols eE).withSymbolZero g₀ :=
+  rfl
 
 end BlochVertexSymbols
 
@@ -487,7 +511,7 @@ variable {D D' E E' V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
   {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
   {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
 
-/-- **A Bloch vertex family of the fields of the bonds of the top lattice is a vertex family**
+/-- **A Bloch vertex family on the one-point cell is a vertex family**
 (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): on the product chart of the bonds
 `(μ, x)` with the one-point cell of each direction and the translations of the bond fields, the
 covariant family is the same and the symbols of the vertices at the plane waves are those at the
@@ -504,6 +528,6 @@ theorem IsBlochVertexFamilyAlong.isVertexFamilyAlong {eE : RealForm E E'}
   toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong
   hasVertexSymbols := h.hasBlochVertexSymbols.hasVertexSymbolsAlong eE
 
-end TopLattice
+end OnePointCell
 
 end CoreLean.WilsonLoop

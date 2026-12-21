@@ -27,9 +27,10 @@ inner products of the cells (`RealForm.adjoint`),
 
 (`RealForm.conjAdjoint`, `RealForm.conjAdjoint₂`).
 
-On the product chart of the bonds of the top lattice the plane waves `e_ν ψ_q ⊗ X` are Bloch
-waves (`smul_incl_planeWaveField_eq_blochWave`), so symbols at the Bloch waves give symbols of
-the vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong`).
+On the product chart of the bonds of the torus of the translations, with the one-point cell of
+each direction, the plane waves `e_ν ψ_q ⊗ X` are Bloch waves
+(`smul_incl_planeWaveField_eq_blochWave`), so symbols at the Bloch waves give symbols of the
+vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong`).
 
 ## Main statements
 
@@ -196,9 +197,9 @@ theorem HasBlochVertexSymbolsAlong.adjoint
 
 end Rule
 
-/-! ### The vertices of the top lattice -/
+/-! ### The vertices on the one-point cell -/
 
-section TopLattice
+section OnePointCell
 
 variable {D D' E E' V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [AddCommGroup E'] [Module ℂ E'] [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
@@ -211,9 +212,9 @@ variable {D D' E E' V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
   {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
   {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
 
-/-- **The symbols at the Bloch waves of the bonds of the top lattice are symbols of the vertices**
+/-- **The symbols at the Bloch waves on the one-point cell are symbols of the vertices**
 (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): on the product chart of the bonds
-`(μ, x)` of the top lattice, with the one-point cell of each direction, the plane wave
+`(μ, x)` of the torus of the translations, with the one-point cell of each direction, the plane wave
 `e_ν ψ_q ⊗ X` is the Bloch wave of `ψ_q` with the values `e_ν ⊗ X` on the cell
 (`smul_incl_planeWaveField_eq_blochWave`, `planeWaveCell`) and its conjugate is that of `ψ_{-q}`,
 so the vertices of a family with symbols at the Bloch waves have the symbols `g₁`, `g₁'`, `g₂` at
@@ -243,6 +244,6 @@ theorem HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong (eE : RealForm E E')
         star_one, smul_incl_planeWaveField_eq_blochWave, smul_incl_planeWaveField_eq_blochWave])
     fun _ _ ↦ rfl
 
-end TopLattice
+end OnePointCell
 
 end CoreLean.WilsonLoop
