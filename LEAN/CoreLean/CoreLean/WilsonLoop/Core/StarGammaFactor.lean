@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 import CoreLean.WilsonLoop.Core.UnitDataTranslation
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
 
@@ -36,6 +37,9 @@ apply to `Γ` (Supplement `S-sec:symbols`, "Symbols").
 ## Main statements
 
 * `CoreLean.WilsonLoop.inner_reFormL2Operator_apply`: `⟪M_β f, f'⟫ = Re β(f, f')`.
+* `CoreLean.WilsonLoop.conj_formOperator_reQuadForm_eq`: **the operator of `B ↦ Re β(ι B, ι B)`
+  is `ιᵀ M_β ι`** for every real linear map `ι` of `ℓ²` spaces into the `ℓ²` `1`-forms and every
+  symmetric `β`.
 * `CoreLean.WilsonLoop.adjoint_lieFormProj`: `Cᵀ` is the restriction to `T` after the transpose
   of the compression.
 * `CoreLean.WilsonLoop.conj_formOperator_lieQuadForm_eq`: **the operator of
@@ -102,6 +106,27 @@ theorem isSymmetric_reFormL2Operator {β : LinearMap.BilinForm ℂ (Form1 N n)} 
     (reFormL2Operator hG β).IsSymmetric := fun f f' ↦ by
   rw [inner_reFormL2Operator_apply, real_inner_comm, inner_reFormL2Operator_apply, hβ.eq]
 
+variable {hG} in
+/-- **The operator of `Re β` along a map into the `ℓ²` `1`-forms is `ιᵀ M_β ι`** (Core
+`def:unit-walks`(iii), `Γ = C^* Δ C`): for a symmetric complex bilinear form `β` of the `1`-forms
+and a real linear map `ι` of the `𝔤`-valued `ℓ²` functions on a finite type `T` into the `ℓ²`
+`1`-forms, the operator (`formOperator`) of the quadratic form `B ↦ Re β(ι B, ι B)` of the functions
+(`LinearMap.BilinForm.reQuadForm`), read on `ℓ²`, is `ιᵀ M_β ι`, with the operator `M_β` of `Re β`
+(`reFormL2Operator`): both have the polar form `Re β(ι B, ι B')` (`associated_reQuadForm`,
+`inner_reFormL2Operator_apply`). -/
+theorem conj_formOperator_reQuadForm_eq {T : Type*} [Fintype T]
+    {β : LinearMap.BilinForm ℂ (Form1 N n)} (hβ : β.IsSymm)
+    (ι : LieSpace.L2 hG T →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n)) :
+    (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj
+        (formOperator (β.reQuadForm (valForm1L2 hG n ∘ₗ ι ∘ₗ
+          (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.toLinearMap))) =
+      ι.adjoint ∘ₗ reFormL2Operator hG β ∘ₗ ι := by
+  refine LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.adjoint_inner_left,
+    inner_reFormL2Operator_apply]
+  exact (fluctPairing_apply_eq_inner _ _).symm.trans <| (fluctPairing_formOperator _ _ _).trans <|
+    LinearMap.BilinForm.associated_reQuadForm hβ _ f.ofLp f'.ofLp
+
 /-! ### The map `C` -/
 
 omit [NeZero n] in
@@ -162,18 +187,17 @@ theorem valForm1L2_lieFormProj {P : Form1 N n →ₗ[ℂ] Form1 N n} {T : Finset
 `P` of the forms which maps the forms `lieForm T B̃` to `𝔤`-valued forms, the operator of the
 quadratic form `lieQuadForm β P T` for the `ℓ²` scalar product (`formOperator`), read on the `ℓ²`
 functions, is `Cᵀ M_β C` with `C = lieFormProj P T` and `M_β = reFormL2Operator β` the operator of
-`Re β`: both have the polar form `Re β(P B̃, P B̃')` (`associated_lieQuadForm`,
-`inner_reFormL2Operator_apply`). -/
+`Re β`: on the functions `lieQuadForm β P T` is the form of `Re β` along `C`
+(`valForm1L2_lieFormProj`), and `conj_formOperator_reQuadForm_eq` applies. -/
 theorem conj_formOperator_lieQuadForm_eq {β : LinearMap.BilinForm ℂ (Form1 N n)} (hβ : β.IsSymm)
     {P : Form1 N n →ₗ[ℂ] Form1 N n} {T : Finset (Fin 4 × Site n)}
     (hP : ∀ B : T → LieSpace hG, ∀ μ x, P (lieForm hG T B) μ x ∈ G.lie) :
     (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj (formOperator (lieQuadForm hG β P T)) =
       (lieFormProj hG P T).adjoint ∘ₗ reFormL2Operator hG β ∘ₗ lieFormProj hG P T := by
-  refine LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.adjoint_inner_left,
-    inner_reFormL2Operator_apply, valForm1L2_lieFormProj hP, valForm1L2_lieFormProj hP,
-    ← associated_lieQuadForm hβ, ← fluctPairing_formOperator, fluctPairing_apply_eq_inner]
-  rfl
+  rw [← conj_formOperator_reQuadForm_eq hβ]
+  congr 2
+  exact QuadraticMap.ext fun B ↦ congrArg (fun X ↦ (β X X).re)
+    (valForm1L2_lieFormProj hP (WithLp.toLp 2 B)).symm
 
 namespace UnitFormData
 

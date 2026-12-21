@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
@@ -27,8 +28,9 @@ symbol on all the bonds (`HasFibreSymbol.piCompress`), continuous and periodic w
 * `ZeroCouplingSetting.isIntertwiningMap_bondGamma_levelUnitData_one`,
   `ZeroCouplingSetting.isIntertwiningMap_extend_bondGamma_levelUnitData_one`: `Γ(1)` on all the
   bonds, and its complex extension, commute with the translations of `T^{(n+1)}`.
-* `ZeroCouplingSetting.bondGamma_levelUnitData_one`: `Γ(1)` on all the bonds is
-  `C_ℝ^† (A_block + A_gauge) C_ℝ`, the term of the current vanishing.
+* `ZeroCouplingSetting.bondGamma_levelUnitData_one`: `Γ(1)` on all the bonds is `C_ℝᵀ M_Δ(1) C_ℝ`;
+  `ZeroCouplingSetting.levelFormOperatorAt_one`: `M_Δ(1) = ½(M + Mᵀ)` with
+  `M = M_block(1) + M_gauge(1)`, the term of the current vanishing.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`: the fibres of
   `Γ(1)` on the star bonds have a continuous periodic symbol along the chain.
 
@@ -108,7 +110,7 @@ theorem isIntertwiningMap_extend_bondGamma_levelUnitData_one (n m j : ℕ) (hj :
     (LieSpace.realForm G.lieInput_of_compactSpace)).isIntertwiningMap_extend
     (P.isIntertwiningMap_bondGamma_levelUnitData_one n m j hj)
 
-/-! ### `Γ(1) = C_ℝ^† (A_block + A_gauge) C_ℝ` -/
+/-! ### `Γ(1) = C_ℝᵀ M_Δ(1) C_ℝ` -/
 
 /-- **At `U = 1` the average of the data of a level is real and invertible** on its coarse bonds
 (`isRealUnitAverage_one`): the average is `1` (`config_levelUnitData_one`). -/
@@ -119,25 +121,35 @@ theorem isRealUnitAverage_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
   exact isRealUnitAverage_one G.lieInput_of_compactSpace P.isLogRadius (P.chainScales n m).odd_L
     ((P.chainScales n m).two_le_cellNum _) _
 
-/-- **`Γ(1)` on all the bonds is `C_ℝ^† (A_block + A_gauge) C_ℝ`** (Core `eq:unit-form`,
-`def:unit-walks`(iii); Supplement `S-prop:current-terms`(c)): at `U = 1` the average of the data
-is real (`isRealUnitAverage_levelUnitData_one`) and the current is `0` (`levelUnitData_one_J`), so
-that `Γ(1) = C(1)^* Δ^{(j)}(1) C(1)` is the operator of the first and the third terms of
-`eq:unit-form`, `⟨B, ((Q G_1 Q^*)^{-1} - 𝖺) B⟩` and `𝐆^{(2)}(B)`, between the projection `C_ℝ` and
-its adjoint (`UnitFormData.bondGamma_eq_adjoint_comp_of_J_eq_zero`).  The symbol of `Γ(1)` is
-therefore read from the symbols of the two terms and of `C`. -/
+/-- **`Γ(1)` on all the bonds is `C_ℝᵀ M_Δ(1) C_ℝ`** (Core `def:unit-walks`(iii),
+`Γ = C^* Δ^{(j)} C`): at `U = 1` the average of the data is real
+(`isRealUnitAverage_levelUnitData_one`), so that `Γ(1)` is the operator `M_Δ(1)` of
+`Re Δ^{(j)}(1)` (`levelFormOperatorAt`) between the projection `C_ℝ` and its transpose
+(`UnitFormData.bondGamma_eq_adjoint_comp`). -/
 theorem bondGamma_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
     (P.levelUnitData n m j hj 1).bondGamma G.lieInput_of_compactSpace =
-      LinearMap.adjoint ((P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace) ∘ₗ
-        (bondFormOperator G.lieInput_of_compactSpace
-            (unitFormBlock G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1))
-            LinearMap.id +
-          bondFormOperator G.lieInput_of_compactSpace
-            (unitGaugeForm (P.chainScales n m).L (P.levelUnitData n m j hj 1).config
-              (P.levelUnitData n m j hj 1).gaugeSites) LinearMap.id) ∘ₗ
-        (P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace :=
-  UnitFormData.bondGamma_eq_adjoint_comp_of_J_eq_zero _
-    (P.isRealUnitAverage_levelUnitData_one n m j hj) (P.levelUnitData_one_J n m j hj)
+      ((P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace).adjoint ∘ₗ
+        P.levelFormOperatorAt n m j hj 1 ∘ₗ
+          (P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace := by
+  rw [UnitFormData.bondGamma_eq_adjoint_comp _ (P.isRealUnitAverage_levelUnitData_one n m j hj),
+    levelFormOperatorAt, levelReFormOperatorAt_def, levelUnitDataAt, Config.cast_one]
+
+/-- **`M_Δ(1) = ½(M + Mᵀ)` with `M = M_block(1) + M_gauge(1)`** (Core `def:unit-form`(ii),
+`eq:unit-form`; Supplement `S-prop:current-terms`(c)): the operator of the form of the step at
+`U = 1` is the symmetrisation of the operator of the sum of its terms
+(`levelReFormOperatorAt_unitForm`, `levelReFormOperatorAt_unitFormSum`), in which the term of the
+current vanishes (`levelReFormOperatorAt_unitFormCurrent_one`).  The symbol of `Γ(1)` is therefore
+read from the symbols of the first and the third terms, `⟨B, ((Q G_1 Q^*)^{-1} - 𝖺) B⟩` and
+`𝐆^{(2)}(B)`, and of `C`. -/
+theorem levelFormOperatorAt_one (n m j : ℕ) (hj : j ≤ n) :
+    P.levelFormOperatorAt n m j hj 1 = (2 : ℝ)⁻¹ •
+      ((P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj 1 +
+          P.levelReFormOperatorAt unitFormGauge n m j hj 1) +
+        (P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj 1 +
+          P.levelReFormOperatorAt unitFormGauge n m j hj 1).adjoint) := by
+  rw [levelReFormOperatorAt_unitForm, levelReFormOperatorAt_unitFormSum]
+  simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
+    P.levelReFormOperatorAt_unitFormCurrent_one n m j hj, smul_zero, sub_zero]
 
 /-! ### The symbol of `Γ(1)` -/
 
@@ -200,9 +212,11 @@ theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj
   -- `Γ(1)` on all the bonds commutes with the translations of `T^{(n+1)}`, as the operators of
   -- `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and of the uniqueness of symbols must
   have _ := fun m ↦ P.isIntertwiningMap_extend_bondGamma_levelUnitData_one n m j hj
-  -- `Γ(1) = C_ℝ^† (A_block + A_gauge) C_ℝ`: the current vanishes at `U = 1`, and the symbol is that
-  -- of the two terms between the symbol of `C` and its adjoint
+  -- `Γ(1) = C_ℝᵀ M_Δ(1) C_ℝ` with `M_Δ(1) = ½(M + Mᵀ)`, `M = M_block(1) + M_gauge(1)`: the current
+  -- vanishes at `U = 1`, and the symbol is that of the two terms between the symbol of `C` and its
+  -- adjoint
   have _ := fun m ↦ P.bondGamma_levelUnitData_one n m j hj
+  have _ := fun m ↦ P.levelFormOperatorAt_one n m j hj
   sorry
 
 /-- **The fibres of the form `Γ(1)` of a step on the star bonds have a continuous symbol along the
