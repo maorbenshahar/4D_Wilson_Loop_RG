@@ -189,9 +189,10 @@ ball `D_b` of the `A'` with `g ‖A'‖ < 1/64`, `ψ_b(A') = g⁻¹ Ψ(g A', -ω
 `‖Dψ_b(A')δ - δ‖ ≤ (C_Ψ + 11 ‖φ₁'‖_∞/(5 ϑ)) h ‖δ‖ ≤ ‖δ‖/2`, so that `ψ_b` is injective on the
 convex set `D_b` with an invertible derivative, and its image contains the ball of the radius
 `1/(128 g)` about `ψ_b(0)`, a point of norm at most `h/g`, hence the ball `g ‖A‖ < 1/160`.  The
-derivatives of `Ψ` in its two arguments are not in the library: upstream has the derivative in
-the second argument (`CoreLean.RetainedUnit.hasFDerivAt_psiL2`) and the bound `C_Ψ = 256`
-(`CoreLean.psi_lipschitz`), with no bound on the derivatives. -/
+differentiability of `ψ_b` and the bound of its derivative are proved
+(`differentiableAt_boundaryBondMap`, `norm_val_fderiv_boundaryBondMap_sub_le`,
+`Core/BoundaryBondDerivative.lean`); only the smoothness `C^∞` of `ψ_b`, its injectivity on `D_b`
+and the surjectivity onto the ball are open. -/
 theorem exists_isDiffeomorphOn_boundaryChange :
     ∃ K : ℝ, 0 < K ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type u} [Fintype β]
       {g ϑ h : ℝ} {Sb Tb : Set β} {H : β → LieSpace hG}, 0 < g → 0 < ϑ → ϑ ≤ 1 / 64 →

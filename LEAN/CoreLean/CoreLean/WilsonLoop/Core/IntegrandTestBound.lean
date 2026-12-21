@@ -28,8 +28,7 @@ operations of the construction carry from one order to the next:
   (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, from the bound at a fibre
   in `Core/StepTermBound.lean`, which rests on the bound of `|det DΨ_{n+1}|`,
   `BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`, and through it on the bound of
-  the derivatives of the maps of the bonds, `exists_norm_val_fderiv_boundaryBondMap_sub_le`,
-  `sorry`);
+  the derivatives of the maps of the bonds, `exists_norm_val_fderiv_boundaryBondMap_sub_le`);
 * the operation `𝐑` (Core `def:r-operation`, `lem:box-tests`): a part of `𝐑` on a term dominated
   by these tests is dominated by its test function `χ_n(Ω'_n)`
   (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, in `Core/ROperationTestBound.lean`).

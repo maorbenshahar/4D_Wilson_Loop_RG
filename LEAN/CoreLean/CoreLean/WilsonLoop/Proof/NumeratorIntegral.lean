@@ -41,8 +41,7 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
 * `ParameterConstants.TubeSetting.exists_norm_reducedIntegrand_historyDensity_le`,
   `integrable_historyDensity`, `isStepGaugeInvariant_componentForm_historyDensity`: the clauses of
   `lem:step-term` for the terms of the run (the last two `sorry` at the orders `n ≥ 1`; the first
-  from the domination, which rests on the named `sorry` of the step in
-  `Core/IntegrandTestBound.lean`).
+  from the domination, proved).
 * `ParameterConstants.TubeSetting.stepData_factorHyp_historyDensity`,
   `ParameterConstants.TubeSetting.norm_carriedLoop_le`: the step data of the run carry bounded
   factors at every order, and the carried loop is bounded by the bound of `W_𝒞`.
@@ -203,13 +202,13 @@ at every order: the integrand is dominated by the test function
 terms of a step by the tests of a fresh density
 (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`) and its transport by the operation `𝐑`
 (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, proved), with the geometry of the proof of
-`lem:box-tests` (`Label.mem_refine_D₁_of_mem_freshTestCubes_step`, proved).  One named `sorry`
-remains below it, in the step: the bound `‖Dψ_b - 1‖ ≤ C ‖𝐇^{(n)}(b)‖/ϑ_n` of the
-derivatives of the maps of the bonds (`exists_norm_val_fderiv_boundaryBondMap_sub_le`, from the
-proofs of `lem:change-terms`(i) and `prop:boundary-change`(ii)), which bounds `|det DΨ_{n+1}|` on
-`𝒜'` (`BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`) and with it the factors of
-the measure of a new term (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`;
-the Core keeps them in the operation `𝐓_{n+1}`). -/
+`lem:box-tests` (`Label.mem_refine_D₁_of_mem_freshTestCubes_step`, proved).  In the step, the
+bound `‖Dψ_b - 1‖ ≤ C ‖𝐇^{(n)}(b)‖/ϑ_n` of the derivatives of the maps of the bonds
+(`exists_norm_val_fderiv_boundaryBondMap_sub_le`, from the proofs of `lem:change-terms`(i) and
+`prop:boundary-change`(ii)) bounds `|det DΨ_{n+1}|` on `𝒜'`
+(`BoundaryChangeConstants.Holds.exists_abs_det_fderiv_change_le`) and with it the factors of the
+measure of a new term (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`; the
+Core keeps them in the operation `𝐓_{n+1}`). -/
 theorem exists_norm_reducedIntegrand_historyDensity_le {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :

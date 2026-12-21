@@ -109,6 +109,7 @@ import CoreLean.WilsonLoop.Core.BondStencilConstantField
 import CoreLean.WilsonLoop.Core.BondStencilVertices
 import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.BondsInEmpty
+import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
 import CoreLean.WilsonLoop.Core.BoundaryChange
 import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 import CoreLean.WilsonLoop.Core.BoundaryChangeProp
@@ -1149,6 +1150,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeter
 import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
+import CoreLean.WilsonLoop.ForMathlib.Analysis.MeanInequalities
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.LieAlgebra
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExpUnit
@@ -1484,6 +1486,7 @@ import CoreLean.WilsonLoop.GaugeGroup.NearOne
 import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 import CoreLean.WilsonLoop.GaugeGroup.Polish
 import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
+import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.Schur
 import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
