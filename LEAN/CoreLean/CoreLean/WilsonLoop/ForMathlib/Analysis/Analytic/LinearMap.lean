@@ -32,6 +32,8 @@ renormalisation group, and their determinants, are formed from the configuration
   composites, inverses and adjoints of analytic families are analytic.
 * `AnalyticAt.eventually_isUnit_linearMap`: an analytic family invertible at `t₀` is invertible
   near `t₀`.
+* `analyticAt_toContinuousLinearMap_iff_inner`: over `ℝ`, analyticity is analyticity of the
+  matrix elements.
 * `analyticAt_iff_inner_of_isSymmetric`: a family of symmetric operators is analytic exactly when
   its quadratic forms are.
 * `LinearMap.starProjection_range_of_injective`: the orthogonal projection onto the range of an
@@ -136,10 +138,22 @@ theorem AnalyticAt.linearMap_adjoint {f : E → V →ₗ[ℝ] W}
   exact Finset.analyticAt_fun_sum _ fun i _ ↦
     (((innerSL ℝ w).analyticAt _).comp (hf (b i))).smul analyticAt_const
 
+/-- **A family of linear maps of real inner product spaces is analytic exactly when its matrix
+elements are**: `f(t) v = Σ_i ⟪b_i, f(t) v⟫ b_i` in an orthonormal basis `b`. -/
+theorem analyticAt_toContinuousLinearMap_iff_inner {f : E → V →ₗ[ℝ] W} :
+    AnalyticAt ℝ (fun t ↦ LinearMap.toContinuousLinearMap (f t)) t₀ ↔
+      ∀ v w, AnalyticAt ℝ (fun t ↦ ⟪w, f t v⟫_ℝ) t₀ := by
+  refine analyticAt_toContinuousLinearMap_iff.trans ⟨fun h v w ↦
+    ((innerSL ℝ w).analyticAt _).comp (h v), fun h v ↦ ?_⟩
+  set b := stdOrthonormalBasis ℝ W
+  rw [show (fun t ↦ f t v) = fun t ↦ ∑ i, ⟪b i, f t v⟫_ℝ • b i from
+    funext fun t ↦ (b.sum_repr' (f t v)).symm]
+  exact Finset.analyticAt_fun_sum _ fun i _ ↦ (h v (b i)).smul analyticAt_const
+
 /-- **A family of symmetric operators is analytic exactly when its quadratic forms are**: by the
 polarisation identity `4 ⟪v, A w⟫ = ⟪v + w, A (v + w)⟫ - ⟪v - w, A (v - w)⟫` the matrix elements
-of `A(t)` are analytic, and `A(t) w = Σ_i ⟪b_i, A(t) w⟫ b_i` in an orthonormal basis `b`.  The
-operators need only be symmetric near `t₀`. -/
+of `A(t)` are analytic (`analyticAt_toContinuousLinearMap_iff_inner`).  The operators need only be
+symmetric near `t₀`. -/
 theorem analyticAt_iff_inner_of_isSymmetric {A : E → V →L[ℝ] V}
     (hA : ∀ᶠ t in nhds t₀, (A t : V →ₗ[ℝ] V).IsSymmetric) :
     AnalyticAt ℝ A t₀ ↔ ∀ v, AnalyticAt ℝ (fun t ↦ ⟪v, A t v⟫_ℝ) t₀ := by
@@ -148,18 +162,13 @@ theorem analyticAt_iff_inner_of_isSymmetric {A : E → V →L[ℝ] V}
   have e : A = fun t ↦ LinearMap.toContinuousLinearMap (A t : V →ₗ[ℝ] V) :=
     funext fun t ↦ (LinearMap.toContinuousLinearMap.apply_symm_apply (A t)).symm
   rw [e]
-  refine analyticAt_toContinuousLinearMap_iff.2 fun w ↦ ?_
-  set b := stdOrthonormalBasis ℝ V
   -- the matrix elements, by polarisation
-  have hpol : ∀ v, AnalyticAt ℝ (fun t ↦ ⟪v, A t w⟫_ℝ) t₀ := fun v ↦ by
-    refine (((h (v + w)).sub (h (v - w))).div_const (c := 4)).congr (hA.mono fun t ht ↦ ?_)
-    have ht' : ⟪A t v, w⟫_ℝ = ⟪v, A t w⟫_ℝ := ht v w
-    simp only [Pi.sub_apply, map_add, map_sub, inner_add_left, inner_add_right, inner_sub_left,
-      inner_sub_right, real_inner_comm (A t v) w, ht']
-    ring
-  rw [show (fun t ↦ (A t : V →ₗ[ℝ] V) w) = fun t ↦ ∑ i, ⟪b i, A t w⟫_ℝ • b i from
-    funext fun t ↦ (b.sum_repr' (A t w)).symm]
-  exact Finset.analyticAt_fun_sum _ fun i _ ↦ (hpol (b i)).smul analyticAt_const
+  refine analyticAt_toContinuousLinearMap_iff_inner.2 fun w v ↦ ?_
+  refine (((h (v + w)).sub (h (v - w))).div_const (c := 4)).congr (hA.mono fun t ht ↦ ?_)
+  have ht' : ⟪A t v, w⟫_ℝ = ⟪v, A t w⟫_ℝ := ht v w
+  simp only [Pi.sub_apply, map_add, map_sub, inner_add_left, inner_add_right, inner_sub_left,
+    inner_sub_right, real_inner_comm (A t v) w, ht', ContinuousLinearMap.coe_coe]
+  ring
 
 /-- **The orthogonal projection onto the range of an injective map `f` is `f (f^* f)⁻¹ f^*`.** -/
 theorem LinearMap.starProjection_range_of_injective {f : V →ₗ[ℝ] W}

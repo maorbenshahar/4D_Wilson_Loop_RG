@@ -368,6 +368,30 @@ theorem analyticAt_unitGaugeForm_levelUnitData (P : ZeroCouplingSetting G L) (n 
     (U := fun p ↦ (U p).cast (P.size_eq_N0_levelSeq n m j hj))
     (Config.AnalyticFamilyAt.cast hU _) (by rw [h1, Config.cast_one]) _ _ _ _
 
+/-- **The gauge-fixing form of a level is real analytic in the configuration near `1`** (Core
+`eq:unit-gauge-fixing`, `lem:unit-average-bond`(i), `lem:group-mean`): for every setting, on every
+torus of the chain and at every level `j ≤ n`, along a family `U(p)` of configurations of the torus
+whose values on the positive bonds are real analytic at `p₀`, with `U(p₀) = 1`, the value
+`𝐆^{(2)}(B, B')` of the gauge-fixing form of the data of the level at `U(p)` on any two forms `B`,
+`B'` of the unit lattice is real analytic at `p₀`: the data read `U(p)` through the average
+`V^{(j)}` (`levelUnitData_config_eq_unitConfig`), and `analyticAt_unitGaugeForm_unitConfig`
+applies. -/
+theorem analyticAt_unitGaugeForm_config_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+    (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N (P.chainScales n m).size} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1)
+    (B B' : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :
+    AnalyticAt ℝ (fun p ↦ unitGaugeForm (P.chainScales n m).L
+      (P.levelUnitData n m j hj (U p)).config (P.levelUnitData n m j hj (U p)).gaugeSites B B')
+      p₀ := by
+  simp only [levelUnitData_config_eq_unitConfig]
+  exact analyticAt_unitGaugeForm_unitConfig (P.chainScales n m).odd_L
+    (Nat.le_of_succ_le ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)))
+    P.isLogRadius.pos P.isLogRadius.lt_one.le (Nat.le_succ_of_le hj)
+    (U := fun p ↦ (U p).cast (P.size_eq_N0_levelSeq n m j hj))
+    (Config.AnalyticFamilyAt.cast hU _) (by rw [h1, Config.cast_one]) _ _ _
+
 /-- **The current term of the form of a level is real analytic in the configuration and the current
 near `(1, 0)`** (Supplement `S-prop:current-terms`(b), (c), (d)): for every setting, on every torus
 of the chain and at every level `j ≤ n`, along a family `U(p)` of configurations of the torus whose

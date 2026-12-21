@@ -33,6 +33,8 @@ second term (`levelReFormOperatorAt_unitFormCurrent_one`).
   real linear and carries the transposes to the transposes.
 * `ZeroCouplingSetting.levelReFormOperatorAt_unitForm`,
   `ZeroCouplingSetting.levelReFormOperatorAt_unitFormSum`: the two instances above.
+* `ZeroCouplingSetting.analyticAt_bareMapFamily_levelReFormOperatorAt`: the bare operators of a
+  form analytic along the configurations `e^{iz}` are analytic at `0`.
 * `UnitFormData.unitFormCurrent_eq_zero_of_J_eq_zero`,
   `ZeroCouplingSetting.levelReFormOperatorAt_unitFormCurrent_one`: the second term vanishes at the
   current `0`, so `M_current(1) = 0`.
@@ -190,6 +192,19 @@ theorem levelReFormOperatorAt_unitFormCurrent_one :
   rw [levelReFormOperatorAt_def,
     UnitFormData.unitFormCurrent_eq_zero_of_J_eq_zero _ (P.J_levelUnitDataAt_one n m j hj),
     reFormL2Operator_zero]
+
+/-- **The bare operators of a form analytic along the configurations `e^{iz}` are analytic at `0`**
+(`analyticAt_reFormL2Operator`): if the values `β(e^{iz})(B, B')` of the forms of the data of the
+step at the configurations `e^{iz}` of the fine lattice are real analytic at `z = 0`, so is the
+family `z ↦ M_β(e^{iz})` (`bareMapFamily`). -/
+theorem analyticAt_bareMapFamily_levelReFormOperatorAt
+    (hβ : ∀ B B', AnalyticAt ℝ (fun z ↦ β (P.levelUnitDataAt n m j hj
+      (expField G.lieInput_of_compactSpace 1 z).toConfig) B B') 0) :
+    AnalyticAt ℝ
+      (bareMapFamily G.lieInput_of_compactSpace (P.levelReFormOperatorAt β n m j hj)) 0 := by
+  unfold bareMapFamily
+  simp only [levelReFormOperatorAt_def]
+  exact analyticAt_reFormL2Operator _ hβ
 
 end ZeroCouplingSetting
 

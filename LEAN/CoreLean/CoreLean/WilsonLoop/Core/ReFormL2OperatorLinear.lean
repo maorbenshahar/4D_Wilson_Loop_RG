@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.StarGammaFactor
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 
 /-!
 # The operator of the real part of a form is real linear in the form
@@ -22,6 +23,7 @@ combinations and transposes (`IsBlochVertexFamilyAlong.add`, `IsBlochVertexFamil
 * `reFormL2Operator_add`, `reFormL2Operator_neg`, `reFormL2Operator_sub`,
   `reFormL2Operator_ofReal_smul`, `reFormL2Operator_zero`: `β ↦ M_β` is real linear.
 * `reFormL2Operator_flip`: `M_{βᵀ} = M_βᵀ`.
+* `analyticAt_reFormL2Operator`: the operators of an analytic family of forms are analytic.
 * `UnitFormData.reFormL2Operator_unitFormSum`, `UnitFormData.reFormL2Operator_unitForm`: the
   operator of the form of the unit lattice from those of its terms.
 
@@ -85,6 +87,17 @@ theorem reFormL2Operator_flip (β : LinearMap.BilinForm ℂ (Form1 N n)) :
   ext_inner_L2 hG fun f f' ↦ by
     rw [inner_reFormL2Operator_apply, LinearMap.BilinForm.flip_apply, LinearMap.adjoint_inner_left,
       real_inner_comm, inner_reFormL2Operator_apply]
+
+/-- **The operators of the real parts of an analytic family of forms are analytic**: the matrix
+elements of `M_{β_t}` are the real parts `Re β_t(f, f')` of the values of the forms
+(`inner_reFormL2Operator_apply`, `analyticAt_toContinuousLinearMap_iff_inner`). -/
+theorem analyticAt_reFormL2Operator {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {β : E → LinearMap.BilinForm ℂ (Form1 N n)} {t₀ : E}
+    (hβ : ∀ X X', AnalyticAt ℝ (fun t ↦ β t X X') t₀) :
+    AnalyticAt ℝ (fun t ↦ LinearMap.toContinuousLinearMap (reFormL2Operator hG (β t))) t₀ := by
+  refine analyticAt_toContinuousLinearMap_iff_inner.2 fun f f' ↦ ?_
+  simp only [real_inner_comm _ f', inner_reFormL2Operator_apply]
+  exact (Complex.reCLM.analyticAt _).comp (hβ _ _)
 
 /-! ### The operator of the form of the unit lattice -/
 

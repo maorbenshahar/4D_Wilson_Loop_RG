@@ -53,6 +53,8 @@ bonds):
 * `ZeroCouplingSetting.IsLevelBlochForm.add`, `sub`, `const_smul`, `flip`, `congr`, `of_translate`.
 * `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormCurrent`: the fibre symbol of the second
   term at `0` is `0` (`levelReFormOperatorAt_unitFormCurrent_one`).
+* `ZeroCouplingSetting.isLevelFormContDiff_unitGaugeForm`: the bare operators of the gauge-fixing
+  term are analytic at `0`.
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
   `_unitGaugeForm`, `_unitFormSum`, `_unitForm`: the three terms, `β` and `Δ`.
 
@@ -62,8 +64,8 @@ bonds):
   the first two terms are carried by the lifts of the translations.
 * `ZeroCouplingSetting.levelReFormOperatorAt_translate`: the operator of a form so carried is
   covariant at the gauge fields.
-* For each term, its smoothness at `0`, and for the first and the third the fibre symbol at `0`,
-  and for all three the symbols of the vertices.
+* For the first two terms their smoothness at `0`; for the first and the third the fibre symbol
+  at `0`; for all three the symbols of the vertices.
 
 ## References
 
@@ -425,19 +427,23 @@ theorem eventually_isLevelFormContDiff_unitFormCurrent [ConnectedSpace G.carrier
   have _ := @analyticAt_unitC2Bilin_comp.{0}
   sorry
 
-/-- **The bare operators of the gauge-fixing term `𝐆^{(2)}` are of class `C²` at `0`** (Core
-`eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), `lem:group-mean`).
-
-**Sorried.**  The planned proof: `𝐆^{(2)}` is real analytic in the configuration near `1`
-(`analyticAt_unitGaugeForm_levelUnitData`, `analyticAt_unitGaugeForm_comp`); its operator is a real
-linear function of its matrix elements.  This rests on the smoothness of the transports of the
-blocks near `1`, upstream's `RelativeAverage.trans` (Core `lem:group-mean`). -/
-theorem eventually_isLevelFormContDiff_unitGaugeForm [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L,
-      P.IsLevelFormContDiff fun d ↦ unitGaugeForm _ d.config d.gaugeSites := by
-  have _ := @analyticAt_unitGaugeForm_levelUnitData.{0}
-  have _ := @analyticAt_unitGaugeForm_comp.{0}
-  sorry
+/-- **The bare operators of the gauge-fixing term `𝐆^{(2)}` are analytic, hence of class `C²`, at
+`0`** (Core `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), `lem:group-mean`), for every setting
+and on every torus of the chain: `𝐆^{(2)}` is real analytic in the configuration near `1`
+(`analyticAt_unitGaugeForm_config_levelUnitData`, through the holomorphy of the transports of the
+blocks near `1`, `analyticAt_unitGaugeForm_comp`), the configurations `e^{iz}` are real analytic in
+`z` (`analyticAt_expField_apply`) and `1` at `z = 0`, and the operator of a form is analytic with
+its values (`analyticAt_bareMapFamily_levelReFormOperatorAt`). -/
+theorem isLevelFormContDiff_unitGaugeForm :
+    P.IsLevelFormContDiff fun d ↦ unitGaugeForm _ d.config d.gaugeSites := fun n j ↦
+  .of_forall fun m ↦ (P.analyticAt_bareMapFamily_levelReFormOperatorAt n m j j.is_le
+    fun B B' ↦ P.analyticAt_unitGaugeForm_config_levelUnitData n m j j.is_le
+      (U := fun z ↦ (expField G.lieInput_of_compactSpace 1 z).toConfig.cast
+        (P.chainScales n m).size_eq_nn.symm)
+      (fun σ w ↦ by
+        simp only [Config.cast_apply]
+        exact analyticAt_expField_apply _ 1 σ _ 0)
+      (by rw [expField_zero, GField.toConfig_one, Config.cast_one]) B B').contDiffAt
 
 /-- **The fibre symbol of the first term at `0`** (Supplement `S-sec:symbols`, "Symbols"): the
 form `(Q G₁ Q^*)⁻¹ - 𝖺` at `U = 1` is real on the real forms, so the complex extension of its
@@ -556,10 +562,10 @@ theorem eventually_isLevelBlochForm_unitFormCurrent [ConnectedSpace G.carrier] :
 theorem eventually_isLevelBlochForm_unitGaugeForm [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L,
       P.IsLevelBlochForm fun d ↦ unitGaugeForm _ d.config d.gaugeSites := by
-  filter_upwards [eventually_isLevelFormContDiff_unitGaugeForm,
-    eventually_hasLevelFormFibreSymbol_unitGaugeForm,
-    eventually_hasLevelFormVertexSymbols_unitGaugeForm] with P hC h₀ h
-  exact .of_translate isLiftTranslationCovariantForm_unitGaugeForm hC h₀ h
+  filter_upwards [eventually_hasLevelFormFibreSymbol_unitGaugeForm,
+    eventually_hasLevelFormVertexSymbols_unitGaugeForm] with P h₀ h
+  exact .of_translate isLiftTranslationCovariantForm_unitGaugeForm
+    P.isLevelFormContDiff_unitGaugeForm h₀ h
 
 /-- **The sum `β` of the terms of `Δ^{(j)}` gives Bloch vertex families** (Core `eq:unit-form`):
 `β = block - 2 current + 𝐆^{(2)}` (`unitFormSum`), by the rules for differences, real multiples

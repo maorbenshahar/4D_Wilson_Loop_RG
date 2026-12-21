@@ -305,13 +305,51 @@ theorem analyticAt_unitProj_unitConfig (hL : Odd L) (hm : 2 ≤ m) (hr : 0 < r) 
     (fun _ _ hV hV₀ ↦ analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hV (hV₀.trans h1)
       cs B) hU
 
+/-- **At the average `V^{(n)}` of a family through `1`, `𝐆^{(2)}` is holomorphic** (Core,
+`eq:unit-gauge-fixing`, `lem:unit-average-bond`(i), `lem:group-mean`): along a family of
+configurations `𝐔(p)` with values analytic at `p₀` and `𝐔(p₀) = 1`, for odd `L`, `2 ≤ m` and
+`0 < r ≤ 1`, the value `𝐆^{(2)}(B(p), B'(p))` of `𝐆^{(2)}` at `V^{(n)}(𝐔(p))` is analytic at `p₀`
+for analytic families of forms `B`, `B'`.  At `p₀` the average is trivial (`unitConfig_one`), where
+the transports are holomorphic means (`RelativeAverage.goodAt_oneC`,
+`analyticAt_unitGaugeForm_comp`). -/
+theorem analyticAt_unitGaugeForm_unitConfig_complex (hL : Odd L) (hm : 2 ≤ m) (hr : 0 < r)
+    (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) (ys : Finset (Site m))
+    {B B' : E → Form1 N (L * m)} (hB : AnalyticAt ℂ B p₀) (hB' : AnalyticAt ℂ B' p₀) :
+    AnalyticAt ℂ (fun p ↦ unitGaugeForm L (unitConfig S r (U p) n e) ys (B p) (B' p)) p₀ := by
+  have : NeZero m := ⟨by omega⟩
+  obtain ⟨hV, -, -⟩ := analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc
+    (e := e) hL hm hr hr₁ hn hU h1
+  refine analyticAt_unitGaugeForm_comp hV (fun y _ ↦ ?_) hB hB'
+  rw [h1, unitConfig_one hn]
+  exact goodAt_oneC _ _
+
+/-- **At the average `V^{(n)}` of a real family through `1`, `𝐆^{(2)}` is real analytic** (Core,
+`eq:unit-gauge-fixing`, `lem:unit-average-bond`(i), `lem:group-mean`): along a family of fine
+configurations over a real normed space, with values real analytic at `p₀` and `𝐔(p₀) = 1`, for
+odd `L`, `2 ≤ m` and `0 < r ≤ 1`, the value of `𝐆^{(2)}` at `V^{(n)}(𝐔(p))` on fixed forms `B`,
+`B'` is real analytic at `p₀` (`analyticAt_unitGaugeForm_unitConfig_complex`,
+`Config.analyticAt_comp_of_forall_analyticAt`). -/
+theorem analyticAt_unitGaugeForm_unitConfig (hL : Odd L) (hm : 2 ≤ m) (hr : 0 < r)
+    (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) (ys : Finset (Site m))
+    (B B' : Form1 N (L * m)) :
+    AnalyticAt ℝ (fun p ↦ unitGaugeForm L (unitConfig S r (U p) n e) ys B B') p₀ :=
+  Config.analyticAt_comp_of_forall_analyticAt (U := U)
+    (F := fun V ↦ unitGaugeForm L (unitConfig S r V n e) ys B B')
+    (fun _ _ hV hV₀ ↦ analyticAt_unitGaugeForm_unitConfig_complex hL hm hr hr₁ hn hV
+      (hV₀.trans h1) ys analyticAt_const analyticAt_const) hU
+
 /-- **At the average `V^{(n)}` of a family through `1`, `𝐆^{(2)}(C B, C B')` is holomorphic**
 (Core, `def:unit-form`, `lem:unit-average-bond`(i), `lem:group-mean`): along a family of
 configurations `𝐔(p)` with values analytic at `p₀` and `𝐔(p₀) = 1`, for odd `L`, `2 ≤ m` and
 `0 < r ≤ 1`, the value of `𝐆^{(2)}` at `V^{(n)}(𝐔(p))` on `C B`, `C B'` is analytic at `p₀`, for
-fixed forms `B`, `B'`.  At `p₀` the average is trivial (`unitConfig_one`), where the transports are
-holomorphic means (`RelativeAverage.goodAt_oneC`), the loops are trivial
-(`Config.avgLoopsLtAt_one`) and `L q_c = L⁻³` is invertible (`unitQc_one`). -/
+fixed forms `B`, `B'` (`analyticAt_unitGaugeForm_unitConfig_complex`,
+`analyticAt_unitProj_unitConfig_complex`). -/
 theorem analyticAt_unitGaugeForm_unitProj_unitConfig_complex (hL : Odd L) (hm : 2 ≤ m)
     (hr : 0 < r) (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
@@ -320,15 +358,10 @@ theorem analyticAt_unitGaugeForm_unitProj_unitConfig_complex (hL : Odd L) (hm : 
     (cs : Finset (Fin 4 × Site m)) (B B' : Form1 N (L * m)) :
     AnalyticAt ℂ (fun p ↦ unitGaugeForm L (unitConfig S r (U p) n e) ys
       (unitProj r L (unitConfig S r (U p) n e) cs B)
-      (unitProj r L (unitConfig S r (U p) n e) cs B')) p₀ := by
-  have : NeZero m := ⟨by omega⟩
-  obtain ⟨hV, hloops, hq⟩ := analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc
-    (e := e) hL hm hr hr₁ hn hU h1
-  refine analyticAt_unitGaugeForm_comp hV (fun y _ ↦ ?_)
+      (unitProj r L (unitConfig S r (U p) n e) cs B')) p₀ :=
+  analyticAt_unitGaugeForm_unitConfig_complex hL hm hr hr₁ hn hU h1 ys
     (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B)
     (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B')
-  rw [h1, unitConfig_one hn]
-  exact goodAt_oneC _ _
 
 /-- **At the average `V^{(n)}` of a real family through `1`, `𝐆^{(2)}(C B, C B')` is real
 analytic** (Core, `def:unit-form`, `lem:unit-average-bond`(i), `lem:group-mean`; Supplement
