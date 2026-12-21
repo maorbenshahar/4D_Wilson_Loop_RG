@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.DensityComplexIntegral
-import CoreLean.WilsonLoop.Core.IntegrandTestBound
+import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
 /-!
@@ -41,7 +41,8 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
 * `ParameterConstants.TubeSetting.exists_norm_reducedIntegrand_historyDensity_le`,
   `integrable_historyDensity`, `isStepGaugeInvariant_componentForm_historyDensity`: the clauses of
   `lem:step-term` for the terms of the run (the last two `sorry` at the orders `n ≥ 1`; the first
-  from the domination, which rests on the named `sorry`s of `Core/IntegrandTestBound.lean`).
+  from the domination, which rests on the named `sorry`s of the step in
+  `Core/IntegrandTestBound.lean`).
 * `ParameterConstants.TubeSetting.stepData_factorHyp_historyDensity`,
   `ParameterConstants.TubeSetting.norm_carriedLoop_le`: the step data of the run carry bounded
   factors at every order, and the carried loop is bounded by the bound of `W_𝒞`.
@@ -201,11 +202,11 @@ at every order: the integrand is dominated by the test function
 (`isBigO_integrand_historyDensity`).  At the orders `n ≥ 1` this rests on the domination of the new
 terms of a step by the tests of a fresh density
 (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`) and its transport by the operation `𝐑`
-(`CoreTerm.isBigO_integrand_rOperationCoreTerm`).  Three named `sorry`s remain below it (debt
-#920): the geometry of the proof of `lem:box-tests`
-(`Label.mem_refine_D₁_of_mem_freshTestCubes_step`), the bound of the factors of the measure
+(`CoreTerm.isBigO_integrand_rOperationCoreTerm`, proved).  Two named `sorry`s remain below it
+(debt #920), both in the step: the geometry of the proof of `lem:box-tests`
+(`Label.mem_refine_D₁_of_mem_freshTestCubes_step`), and the bound of the factors of the measure
 of a new term (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, tentative:
-the Core keeps them in the operation `𝐓_{n+1}`), and the transport by `𝐑`. -/
+the Core keeps them in the operation `𝐓_{n+1}`). -/
 theorem exists_norm_reducedIntegrand_historyDensity_le {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :

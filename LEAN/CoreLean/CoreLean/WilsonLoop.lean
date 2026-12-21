@@ -659,6 +659,7 @@ import CoreLean.WilsonLoop.Core.ROperationLift
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Core.ROperationOrder
 import CoreLean.WilsonLoop.Core.ROperationParams
+import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 import CoreLean.WilsonLoop.Core.RealNearTrivial
@@ -1054,6 +1055,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.MulBounded
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl

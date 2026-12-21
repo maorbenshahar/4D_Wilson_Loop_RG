@@ -48,14 +48,19 @@ set off which `def:history`(iii)(b) asks the new data to be the old ones.
   which agrees with another on the sets `□^{∼4}` of these cubes, does not vanish where the first
   does not.
 * `Label.IsSmallOld.disjoint_cubeSupport_treatedBox_of_notMem`,
-  `Label.IsSmallOld.disjoint_cubeSupport_treatedBox_of_mem`: neither does the test of a cube whose
-  centre lies outside `W_{n-1}^{∼1}`, or in a second component.
+  `Label.IsSmallOld.disjoint_cubeSupport_treatedBox_of_mem`,
+  `Label.IsSmallOld.disjoint_cubeSupport_treatedBox_of_mem_sdiff`: neither does the test of a cube
+  whose centre lies outside `W_{n-1}^{∼1}`, or in a second component, or in a component outside
+  its `W_{n-1}^{∼4}`; `Label.RChoice.TreatsSmallOld.disjoint_cubeSupport_treatedBox(_of_mem_sdiff)`:
+  the same for all the boxes of an operation, and `Label.RChoice.eqOnBondsIn_cubeSupport`: the
+  fields before and after the operation agree where these tests read them.
 * `Label.IsSmallOld.oldNbhd_subset_shrinkSites`: `W_{n-1}^{∼4} ⊂ X^{∼-6}` for every component.
 * `Label.inner_densityTestRegion_rLabel_subset` (`lem:box-tests`): a cube of the new test function
   is a cube of the old one, a cube of a treated component outside `W_{n-1}^{∼4}`, or a cube of
   `X^{∼-6}` for a component of the first class.
-* `HistoryTests.regionTest_ne_zero_of_forall`: a test function does not vanish if each of its
-  factors is one of a test function which does not vanish.
+* `HistoryTests.prod_regionTest_le_of_forall`: a test function is at least the product of test
+  functions which carry each of its factors; `HistoryTests.regionTest_ne_zero_of_forall`: so it
+  does not vanish if each of its factors is one of a test function which does not vanish.
 * `HistoryTests.labelTest_rLabel_ne_zero` (`lem:box-tests`): the new test function does not vanish
   where the old one, the tests of the cubes outside `W_{n-1}^{∼4}` and those of `X^{∼-6}` for the
   components of the first class do not.
@@ -188,6 +193,20 @@ theorem disjoint_cubeSupport_treatedBox_of_mem {Y : Finset (C.pi n ℓ.ord_le).I
     (Cubes.disjoint_of_mem_components hX.mem_largeComponents hY.mem_largeComponents hXY)
     (mem_unionSites.1 (hX.oldNbhd_pred_subset_unionSites (by norm_num) h)) (mem_unionSites.1 hc)
 
+/-- **The plaquette test of a cube of `𝗌_n` with its centre in a small and old component `Y`
+outside `W'_{n-1}^{∼4}` does not read the field on the box of `X`** (Core, the proof of
+`lem:box-tests`: the cubes of `X \ W_{n-1}^{∼4}` carry factors which "the operation does not
+change"), whether `Y = X` (`disjoint_cubeSupport_treatedBox_of_notMem`) or not
+(`disjoint_cubeSupport_treatedBox_of_mem`). -/
+theorem disjoint_cubeSupport_treatedBox_of_mem_sdiff {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    (hY : ℓ.IsSmallOld P Y) {c : (C.s n ℓ.ord_le).Idx}
+    (hc : (C.s n ℓ.ord_le).centre c ∈ (C.pi n ℓ.ord_le).unionSites Y \ ℓ.oldNbhd Y (n - 1) 4) :
+    Disjoint (cubeSupport C n ℓ.ord_le c 4) (ℓ.treatedBox P X) := by
+  obtain ⟨hcY, hcW⟩ := mem_sdiff.1 hc
+  rcases eq_or_ne X Y with rfl | hXY
+  · exact hX.disjoint_cubeSupport_treatedBox_of_notMem fun h ↦ hcW (oldNbhd_mono (by norm_num) h)
+  · exact hX.disjoint_cubeSupport_treatedBox_of_mem hY hXY hcY
+
 /-- **`W_{n-1}^{∼k}` is a union of cubes of `𝗌_n`**: it is one of cubes of `𝗋_n`
 (`isUnion_oldNbhd`), which are unions of cubes of `𝗌_n`. -/
 theorem isUnion_s_oldNbhd (k : ℕ) : (C.s n ℓ.ord_le).IsUnion (ℓ.oldNbhd X (n - 1) k) := by
@@ -259,6 +278,33 @@ theorem secondClassInShortBox_of_size (ρ : ℓ.RChoice)
 end RChoice
 
 variable {P : OperationParams} {ρ : ℓ.RChoice}
+
+namespace RChoice.TreatsSmallOld
+
+variable (hρ : ρ.TreatsSmallOld P)
+include hρ
+
+/-- **The plaquette test of a cube of the test function `χ_n(Ω_n)` reads no field on the boxes**
+(Core, `lem:box-tests`: "the fields which these factors read are not changed by the operation"),
+for a choice which treats small and old components (`IsSmallOld.disjoint_cubeSupport_treatedBox`).
+-/
+theorem disjoint_cubeSupport_treatedBox {c : (C.s n ℓ.ord_le).Idx}
+    (hc : c ∈ (C.s n ℓ.ord_le).inner ℓ.densityTestRegion) :
+    ∀ X ∈ ρ.treated, Disjoint (cubeSupport C n ℓ.ord_le c 4) (ℓ.treatedBox P X) := fun X hX ↦
+  (hρ X hX).disjoint_cubeSupport_treatedBox
+    (ℓ.densityTestRegion_subset_Ω (mem_inner.1 hc (centre_mem_sites c)))
+
+/-- **The plaquette test of a cube of `𝗌_n` in `Y \ W'_{n-1}^{∼4}`, for a small and old component
+`Y`, reads no field on the boxes** (Core, the proof of `lem:box-tests`), for a choice which treats
+small and old components (`IsSmallOld.disjoint_cubeSupport_treatedBox_of_mem_sdiff`). -/
+theorem disjoint_cubeSupport_treatedBox_of_mem_sdiff {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    (hY : ℓ.IsSmallOld P Y) {c : (C.s n ℓ.ord_le).Idx}
+    (hc : c ∈ (C.s n ℓ.ord_le).inner
+      ((C.pi n ℓ.ord_le).unionSites Y \ ℓ.oldNbhd Y (n - 1) 4)) :
+    ∀ X ∈ ρ.treated, Disjoint (cubeSupport C n ℓ.ord_le c 4) (ℓ.treatedBox P X) := fun X hX ↦
+  (hρ X hX).disjoint_cubeSupport_treatedBox_of_mem_sdiff hY (mem_inner.1 hc (centre_mem_sites c))
+
+end RChoice.TreatsSmallOld
 
 /-- **The region of the test function of a label lies in that of the new label** (Core,
 `lem:box-tests`: the factors of `χ_n(Ω_n)` are factors of the new test function), for a choice
@@ -342,18 +388,64 @@ theorem inner_densityTestRegion_rLabel_subset (hρ : ρ.TreatsSmallOld P)
     · exact hcZ hx (hrZ ((C.r n ℓ.ord_le).shrinkSites_subset _ _ hxr))
     · exact hrel r (mem_relicsAt.2 ⟨(mem_rLabel_relics ρ hLR).2 (Or.inr ⟨hr, hrZ⟩), hrn⟩) hx hxr
 
+namespace RChoice
+
+/-- **Fields which agree off the bonds with an end in the boxes agree on the set `□^{∼4}` of a cube
+of `𝗌_n` which misses the boxes**, the set which the plaquette test of the cube reads. -/
+theorem eqOnBondsIn_cubeSupport {G : GaugeGroup N} {V V' : GField G (C.cellNum n)}
+    (hVV' : ∀ b ∉ C.bondsMeeting n ℓ.ord_le (ρ.treated.biUnion (ℓ.treatedBox P)),
+      V b.1 b.2 = V' b.1 b.2) {c : (C.s n ℓ.ord_le).Idx}
+    (hc : ∀ X ∈ ρ.treated, Disjoint (cubeSupport C n ℓ.ord_le c 4) (ℓ.treatedBox P X)) :
+    EqOnBondsIn (n := C.cellNum n) ((C.cells n ℓ.ord_le).pointsIn (cubeSupport C n ℓ.ord_le c 4))
+      V V' :=
+  Scales.eqOnBondsIn_pointsIn_of_disjoint ((disjoint_biUnion_right _ _ _).2 hc) hVV'
+
+end RChoice
+
 end Label
 
 namespace HistoryTests
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] (H : HistoryTests C G)
 
+/-- **A test function is at least the product of test functions which carry each of its factors**
+(Core, `def:soft-test`, `lem:box-tests`): if every cube `□` of `𝗌_j` in `X` is a cube of one of the
+sets `X'_i`, `i ∈ s`, at whose field `V'_i` the field `V` agrees on `□^{∼4}`, then
+`∏_{i ∈ s} χ_j(X'_i)(V'_i) ≤ χ_j(X)(V)`.  Each factor `χ̄(f_□ / ε_j)` of `χ_j(X)(V)` is a factor of
+the test function chosen for `□`, `χ̄(f_□ / ε_j)` reading the field on `□^{∼4}` only
+(`CubeTestParams.test_congr`), and the other factors lie in `[0, 1]`. -/
+theorem prod_regionTest_le_of_forall {j : ℕ} {hj : j ≤ C.k} {X : Finset (Site C.size)}
+    {V : GField G (C.cellNum j)} {ι : Type*} {s : Finset ι} {X' : ι → Finset (Site C.size)}
+    {V' : ι → GField G (C.cellNum j)}
+    (h : ∀ c ∈ (C.s j hj).inner X, ∃ i ∈ s, c ∈ (C.s j hj).inner (X' i) ∧
+      EqOnBondsIn (n := C.cellNum j) ((C.cells j hj).pointsIn (cubeSupport C j hj c 4)) (V' i) V) :
+    ∏ i ∈ s, H.regionTest j hj (X' i) (V' i) ≤ H.regionTest j hj X V := by
+  by_cases hj0 : j = 0
+  · simp [regionTest, hj0]
+  classical
+  rcases ((C.s j hj).inner X).eq_empty_or_nonempty with hX | ⟨c₀, hc₀⟩
+  · rw [regionTest_of_ne_zero _ hj0, CubeTestParams.testProduct_eq_softProduct, softProduct, hX,
+      prod_empty]
+    exact prod_le_one₀ (fun _ _ ↦ (H.regionTest_mem_Icc ..).1) fun _ _ ↦ (H.regionTest_mem_Icc ..).2
+  have : Nonempty ι := ⟨(h c₀ hc₀).choose⟩
+  choose! f hfs hfX hfV using h
+  simp only [regionTest_of_ne_zero _ hj0, CubeTestParams.testProduct_eq_softProduct, softProduct]
+  rw [← prod_fiberwise_of_maps_to hfs]
+  refine prod_le_prod₀ (fun i _ ↦ prod_nonneg fun _ _ ↦ softChi_nonneg _ _) fun i _ ↦ ?_
+  calc _ ≤ ∏ c ∈ (C.s j hj).inner X with f c = i,
+        softChi H.κs (H.cubeTest.test j hj c (V' i) / H.ε j) :=
+        prod_le_prod_of_subset_of_le_one₀
+          (fun c hc ↦ (mem_filter.1 hc).2 ▸ hfX c (mem_filter.1 hc).1)
+          (fun _ _ ↦ softChi_nonneg _ _) fun _ _ _ ↦ softChi_le_one _ _
+    _ = _ := prod_congr rfl fun c hc ↦ by
+        obtain ⟨hcX, rfl⟩ := mem_filter.1 hc
+        rw [H.cubeTest.test_congr (hfV c hcX)]
+
 /-- **A test function does not vanish if each of its factors is a factor of a test function which
 does not vanish**, at a field which agrees with the other on the set `□^{∼4}` of the cube (Core,
 `def:soft-test`, `lem:box-tests`): for every cube `□` of `𝗌_j` in `X` there are a set `X'` with
 `□` among its cubes and a field `V'` which agrees with `V` on `□^{∼4}` at which `χ_j(X')` does not
-vanish; the factor `χ̄(f_□ / ε_j)` reads the field on `□^{∼4}` only
-(`CubeTestParams.test_congr`). -/
+vanish (`prod_regionTest_le_of_forall`, with one test function for each cube). -/
 theorem regionTest_ne_zero_of_forall {j : ℕ} {hj : j ≤ C.k} {X : Finset (Site C.size)}
     {V : GField G (C.cellNum j)}
     (h : ∀ c ∈ (C.s j hj).inner X, ∃ (X' : Finset (Site C.size)) (V' : GField G (C.cellNum j)),
@@ -361,14 +453,10 @@ theorem regionTest_ne_zero_of_forall {j : ℕ} {hj : j ≤ C.k} {X : Finset (Sit
         EqOnBondsIn (n := C.cellNum j) ((C.cells j hj).pointsIn (cubeSupport C j hj c 4)) V' V ∧
         H.regionTest j hj X' V' ≠ 0) :
     H.regionTest j hj X V ≠ 0 := by
-  by_cases hj0 : j = 0
-  · simp [regionTest, hj0]
-  rw [regionTest_of_ne_zero _ hj0, CubeTestParams.testProduct_eq_softProduct, softProduct]
-  refine prod_ne_zero_iff.2 fun c hc ↦ ?_
-  obtain ⟨X', V', hc', hVV', hne⟩ := h c hc
-  rw [regionTest_of_ne_zero _ hj0, CubeTestParams.testProduct_eq_softProduct, softProduct] at hne
-  rw [← H.cubeTest.test_congr hVV']
-  exact prod_ne_zero_iff.1 hne c hc'
+  choose! X' V' hX' hV' hne using h
+  refine ((prod_pos fun c hc ↦ (H.regionTest_mem_Icc ..).1.lt_of_ne (hne c hc).symm).trans_le
+    (H.prod_regionTest_le_of_forall (s := (C.s j hj).inner X) (X' := X') (V' := V')
+      fun c hc ↦ ⟨c, hc, hX' c hc, hV' c hc⟩)).ne'
 
 /-- **The test function of fewer cubes does not vanish where that of more cubes does not**, at a
 field which agrees with the other on the sets `□^{∼4}` of the fewer cubes (Core, `def:soft-test`,
@@ -390,8 +478,9 @@ the test function `χ_n(Ω'_n)` of the new label does not vanish at a gauge fiel
 agrees with `V_n` off the bonds with an end in the boxes `Λ_X` of the treated components; "the
 fields which these factors read are not changed by the operation".  The cubes of `χ_n(Ω_n)` are
 cubes of `χ_n(Ω'_n)` (`Label.densityTestRegion_subset_densityTestRegion_rLabel`), and their sets
-`□^{∼4}` miss the boxes (`Label.IsSmallOld.disjoint_cubeSupport_treatedBox`).  The components of
-the second class are to lie in short boxes (`Label.RChoice.SecondClassInShortBox`, ledger #481). -/
+`□^{∼4}` miss the boxes (`Label.RChoice.TreatsSmallOld.disjoint_cubeSupport_treatedBox`).  The
+components of the second class are to lie in short boxes (`Label.RChoice.SecondClassInShortBox`,
+ledger #481). -/
 theorem labelTest_ne_zero_of_rLabel (hρ : ρ.TreatsSmallOld P)
     (hS : ρ.SecondClassInShortBox) (hLR : 27 < C.L * C.R n) {V V' : GField G (C.cellNum n)}
     (hVV' : ∀ b ∉ C.bondsMeeting n ℓ.ord_le (ρ.treated.biUnion (ℓ.treatedBox P)),
@@ -399,9 +488,8 @@ theorem labelTest_ne_zero_of_rLabel (hρ : ρ.TreatsSmallOld P)
     (h : H.labelTest (ℓ.rLabel ρ hLR) V ≠ 0) : H.labelTest ℓ V' ≠ 0 :=
   H.regionTest_ne_zero_of_inner_subset
     (inner_mono (Label.densityTestRegion_subset_densityTestRegion_rLabel hρ hS hLR))
-    (fun c hc ↦ Scales.eqOnBondsIn_pointsIn_of_disjoint
-      ((disjoint_biUnion_right _ _ _).2 fun X hX ↦ (hρ X hX).disjoint_cubeSupport_treatedBox
-        (ℓ.densityTestRegion_subset_Ω (mem_inner.1 hc (centre_mem_sites c)))) hVV') h
+    (fun _ hc ↦ Label.RChoice.eqOnBondsIn_cubeSupport hVV'
+      (hρ.disjoint_cubeSupport_treatedBox hc)) h
 
 /-- **The test function of the new label does not vanish where those of `lem:box-tests` do not**
 (Core, `lem:box-tests`, `def:density`(iv) for the terms of `𝐑ϱ`), for a choice which treats small
@@ -411,9 +499,8 @@ the bonds with an end in the boxes: if `χ_n(Ω_n)` of the old label and the tes
 `χ_n(X^{∼-6})` of every component of the first class does not vanish at `V_n`, then the test
 function `χ_n(Ω'_n)` of the new label does not vanish at `V_n`.  Every cube of the new test function
 is one of these (`Label.inner_densityTestRegion_rLabel_subset`), and the first two kinds read the
-field off the boxes (`Label.IsSmallOld.disjoint_cubeSupport_treatedBox`,
-`Label.IsSmallOld.disjoint_cubeSupport_treatedBox_of_notMem`,
-`Label.IsSmallOld.disjoint_cubeSupport_treatedBox_of_mem`). -/
+field off the boxes (`Label.RChoice.TreatsSmallOld.disjoint_cubeSupport_treatedBox`,
+`Label.RChoice.TreatsSmallOld.disjoint_cubeSupport_treatedBox_of_mem_sdiff`). -/
 theorem labelTest_rLabel_ne_zero (hρ : ρ.TreatsSmallOld P) (hLR : 27 < C.L * C.R n)
     {V V' : GField G (C.cellNum n)}
     (hVV' : ∀ b ∉ C.bondsMeeting n ℓ.ord_le (ρ.treated.biUnion (ℓ.treatedBox P)),
@@ -424,24 +511,16 @@ theorem labelTest_rLabel_ne_zero (hρ : ρ.TreatsSmallOld P) (hLR : 27 < C.L * C
     (hfirst : ∀ X ∈ ρ.first, H.regionTest n ℓ.ord_le
       ((C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 6) V ≠ 0) :
     H.labelTest (ℓ.rLabel ρ hLR) V ≠ 0 := by
+  have hV' : ∀ b ∉ C.bondsMeeting n ℓ.ord_le (ρ.treated.biUnion (ℓ.treatedBox P)),
+      V' b.1 b.2 = V b.1 b.2 := fun b hb ↦ (hVV' b hb).symm
   refine H.regionTest_ne_zero_of_forall fun c hc ↦ ?_
-  have hV {c : (C.s n ℓ.ord_le).Idx}
-      (hd : ∀ X ∈ ρ.treated, Disjoint (cubeSupport C n ℓ.ord_le c 4) (ℓ.treatedBox P X)) :
-      EqOnBondsIn (n := C.cellNum n) ((C.cells n ℓ.ord_le).pointsIn (cubeSupport C n ℓ.ord_le c 4))
-        V' V :=
-    Scales.eqOnBondsIn_pointsIn_of_disjoint ((disjoint_biUnion_right _ _ _).2 hd)
-      fun b hb ↦ (hVV' b hb).symm
   rcases mem_union.1 (Label.inner_densityTestRegion_rLabel_subset hρ hLR hc) with hc | hc
   · rcases mem_union.1 hc with hc | hc
-    · exact ⟨_, V', hc, hV fun X hX ↦ (hρ X hX).disjoint_cubeSupport_treatedBox
-        (ℓ.densityTestRegion_subset_Ω (mem_inner.1 hc (centre_mem_sites c))), h⟩
+    · exact ⟨_, V', hc, Label.RChoice.eqOnBondsIn_cubeSupport hV'
+        (hρ.disjoint_cubeSupport_treatedBox hc), h⟩
     · obtain ⟨X, hX, hcX⟩ := mem_biUnion.1 hc
-      obtain ⟨hcen, hcW⟩ := mem_sdiff.1 (mem_inner.1 hcX (centre_mem_sites c))
-      refine ⟨_, V', hcX, hV fun Y hY ↦ ?_, hbox X hX⟩
-      rcases eq_or_ne Y X with rfl | hYX
-      · exact (hρ Y hY).disjoint_cubeSupport_treatedBox_of_notMem
-          fun h ↦ hcW (Label.oldNbhd_mono (by norm_num) h)
-      · exact (hρ Y hY).disjoint_cubeSupport_treatedBox_of_mem (hρ X hX) hYX hcen
+      exact ⟨_, V', hcX, Label.RChoice.eqOnBondsIn_cubeSupport hV'
+        (hρ.disjoint_cubeSupport_treatedBox_of_mem_sdiff (hρ X hX) hcX), hbox X hX⟩
   · obtain ⟨X, hX, hcX⟩ := mem_biUnion.1 hc
     exact ⟨_, V, hcX, fun _ _ ↦ rfl, hfirst X hX⟩
 

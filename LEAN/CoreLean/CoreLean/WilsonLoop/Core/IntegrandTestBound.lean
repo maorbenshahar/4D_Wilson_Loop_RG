@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CarriedFactor
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.MulBounded
 import CoreLean.WilsonLoop.Lattice.ActionBound
 
 /-!
@@ -25,7 +26,7 @@ operations of the construction carry from one order to the next:
   (`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le`, `sorry`);
 * the operation `𝐑` (Core `def:r-operation`, `lem:box-tests`): a part of `𝐑` on a term dominated
   by these tests is dominated by its test function `χ_n(Ω'_n)`
-  (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, `sorry`).
+  (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, in `Core/ROperationTestBound.lean`).
 
 ## Main definitions
 
@@ -47,10 +48,10 @@ operations of the construction carry from one order to the next:
   (Core `def:step-weights`(i), `lem:box-tests`); the geometric input,
   `Label.mem_refine_D₁_of_mem_freshTestCubes_step`, is `sorry`.
 * `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le` (`sorry`, tentative),
-  `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`,
-  `CoreTerm.isBigO_integrand_rOperationCoreTerm` (`sorry`, tentative).
-* `Density.isBigO_integrand_term_rOperationMean_mulFactor_stepOpt`: the terms of `𝐑 F T ϱ` are
-  dominated by their test functions, for step data with which the step carries a bounded factor.
+  `CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`: the new terms of a step are dominated by
+  the tests of a fresh density.
+* `Density.isBigO_integrand_term_stepOpt`: so are the terms of `T ϱ`, for step data with which the
+  step carries a bounded factor.
 
 ## Implementation notes
 
@@ -71,13 +72,6 @@ open Asymptotics Filter Finset MeasureTheory
 open scoped ENNReal
 
 noncomputable section
-
-/-- **A function dominated by `g`, times a bounded function, is dominated by `g`.** -/
-theorem Asymptotics.IsBigO.mul_of_norm_le {α E : Type*} [SeminormedRing E] {l : Filter α}
-    {f h : α → E} {g : α → ℝ} (hf : f =O[l] g) {B : ℝ} (hh : ∀ x, ‖h x‖ ≤ B) :
-    (fun x ↦ f x * h x) =O[l] g :=
-  (hf.mul (isBigO_of_le' (g := fun _ ↦ (1 : ℝ)) l fun x ↦ by simpa using hh x)).congr_right
-    fun _ ↦ mul_one _
 
 namespace CoreLean
 
@@ -329,6 +323,7 @@ def freshTest (P : OperationParams) (x : t.Field) : ℝ :=
   t.testFunction c x * c.historyTests.regionTest n t.label.ord_le (t.label.freshTestRegion P)
     (t.toBlock x)
 
+/-- The tests of a fresh density take their values in `[0, 1]`. -/
 theorem freshTest_mem_Icc (P : OperationParams) (x : t.Field) :
     t.freshTest c P x ∈ Set.Icc (0 : ℝ) 1 :=
   have h₁ := c.historyTests.labelTest_mem_Icc t.label (t.toBlock x)
@@ -407,27 +402,6 @@ theorem StepFactorHyp.isBigO_integrand_newStepTerm {r : ℝ} {L : ℕ} {O : OldT
   rw [freshTest, norm_mul, norm_mul, norm_mul, Real.norm_eq_abs M, mul_left_comm]
   rfl
 
-/-! ### The operation -/
-
-/-- **A part of `𝐑` on a term dominated by the tests of a fresh density is dominated by its test
-function** (Core, `def:r-operation`, `lem:box-tests`, `def:density`(iv)), for a choice which
-treats small and old components, the stages reading the tests of the constants: the integrand of
-the part is that of the term at the base point times the bounded factors of the decomposition and
-the weights `χ_n(X^{∼-6})` or `1 - χ_n(X^{∼-6})` of the components; the cubes of the new test
-function `χ_n(Ω'_n)` are those of `χ_n(Ω_n)`, those of `X \ W_{n-1}^{∼4}` for the treated
-components, whose tests read the field off the boxes, and those of `X^{∼-6}` for the components of
-the first class (`Label.inner_densityTestRegion_rLabel_subset`), and the tests take their values in
-`[0, 1]`.  This is the quantitative form of `HasHistorySupport.rOperationCoreTerm`.  `sorry`.
-Tentative. -/
-theorem isBigO_integrand_rOperationCoreTerm {P : ROperationParams} {hL : 28 ≤ C.L}
-    {𝔫 : StageNumbers C G} {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
-    {𝔱 : TransportRule G C.toScales} {ρ : t.label.RChoice}
-    (h : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
-    (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams) :
-    (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
-      (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).testFunction c := by
-  sorry
-
 end CoreTerm
 
 namespace Density
@@ -443,25 +417,6 @@ theorem isBigO_integrand_term_stepOpt {σ : Option (ϱ.StepData c hk)}
   cases σ with
   | none => exact p.elim
   | some σ => exact (hσ σ rfl p.1).isBigO_integrand_newStepTerm _ _ _ _ _ _ P
-
-/-- **The terms of `𝐑 F T ϱ` are dominated by their test functions** (Core, `lem:box-tests`,
-`def:density`(iv), at the next order) when the step carries a bounded factor: the
-terms of `T ϱ` are dominated by the tests of a fresh density (`isBigO_integrand_term_stepOpt`),
-the factor `F` keeps this (`CoreTerm.isBigO_integrand_mulFactor`), and the operation, with the
-stages of the constants, turns it into the domination by the new test functions
-(`CoreTerm.isBigO_integrand_rOperationCoreTerm`); the weight of the orientations is a constant. -/
-theorem isBigO_integrand_term_rOperationMean_mulFactor_stepOpt {σ : Option (ϱ.StepData c hk)}
-    (hσ : ∀ σ' ∈ σ, σ'.FactorHyp) (a : ℝ) (P : ROperationParams) (hL : 28 ≤ C.L) (g : ℕ → ℝ)
-    (s : ℝ) (𝔱 : TransportRule G C.toScales)
-    (p : (((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL (c.stageNumbers g) s c 𝔱).Index) :
-    ((((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL (c.stageNumbers g) s c 𝔱).term
-      p).integrand =O[⊤]
-      ((((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL (c.stageNumbers g) s c 𝔱).term
-        p).testFunction c := by
-  have h := CoreTerm.isBigO_integrand_rOperationCoreTerm (𝔱 := 𝔱) (r := p.2.1.extend) (s := s)
-    (hL := hL) (𝔫 := c.stageNumbers g) (CoreTerm.isBigO_integrand_mulFactor
-      (isBigO_integrand_term_stepOpt hσ P.toOperationParams p.1) a) rfl p.2.2.treatsSmallOld
-  exact (h.mul_of_norm_le fun _ ↦ le_rfl).congr_left fun _ ↦ rfl
 
 end Density
 
