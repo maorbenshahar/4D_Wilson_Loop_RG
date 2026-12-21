@@ -9,8 +9,16 @@ A function of class `C^n` whose derivatives of order less than `n` vanish at `x�
 conversely the derivatives of order `0`, `1` and `2` of a function which is `O(‖x - x₀‖ ^ n)`,
 `n > 2`, vanish at `x₀`.
 
+## Main definitions
+
+* `VanishesToOrder 𝕜 f x₀ d`: the derivatives of order less than `d` of `f` vanish at `x₀`.
+
 ## Main statements
 
+* `vanishesToOrder_one_iff`, `vanishesToOrder_two_iff`: the orders `1` and `2` are `f x₀ = 0`,
+  and `f x₀ = 0` with `Df(x₀) = 0`; `VanishesToOrder.mono`.
+* `Asymptotics.IsBigO.vanishesToOrder_two`: a function which is `O(‖x - x₀‖ ^ n)`, `n ≥ 2`,
+  vanishes to the order `2` at `x₀`.
 * `Asymptotics.IsBigO.fderiv_fderiv_eq_zero`: the second derivative at `x₀` of a function of
   class `C²` which is `O(‖x - x₀‖ ^ n)`, `n > 2`, vanishes.  The orders `0` and `1` are Mathlib's
   `Asymptotics.IsBigO.eq_zero_of_norm_pow` and `Asymptotics.IsBigO.hasFDerivAt`.
@@ -34,14 +42,75 @@ conversely the derivatives of order `0`, `1` and `2` of a function which is `O(�
 open Set Metric Filter Asymptotics
 open scoped Topology
 
-variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
-  [NormedSpace ℝ F]
+section Predicate
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : E → F} {x₀ : E} {d d' : ℕ}
 
 /-- The norm of the second iterated derivative is that of the derivative of the derivative. -/
-theorem norm_iteratedFDeriv_two {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    (f : E → F) (x : E) : ‖iteratedFDeriv 𝕜 2 f x‖ = ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ := by
+theorem norm_iteratedFDeriv_two (f : E → F) (x : E) :
+    ‖iteratedFDeriv 𝕜 2 f x‖ = ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ := by
   rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+
+variable (𝕜) in
+/-- **A function vanishes to the order `d` at `x₀`**: its derivatives of order less than `d`
+vanish at `x₀`.  No smoothness is assumed: the statements which use the predicate assume it. -/
+def VanishesToOrder (f : E → F) (x₀ : E) (d : ℕ) : Prop :=
+  ∀ j < d, iteratedFDeriv 𝕜 j f x₀ = 0
+
+/-- Every function vanishes to the order `0`. -/
+@[simp]
+theorem vanishesToOrder_zero : VanishesToOrder 𝕜 f x₀ 0 :=
+  fun _ hj ↦ absurd hj (Nat.not_lt_zero _)
+
+namespace VanishesToOrder
+
+/-- The derivatives of order less than `d` of a function vanishing to the order `d` vanish. -/
+theorem iteratedFDeriv_eq_zero (h : VanishesToOrder 𝕜 f x₀ d) {j : ℕ} (hj : j < d) :
+    iteratedFDeriv 𝕜 j f x₀ = 0 :=
+  h j hj
+
+/-- A function vanishing to the order `d` vanishes to every lower order. -/
+theorem mono (h : VanishesToOrder 𝕜 f x₀ d) (hd : d' ≤ d) : VanishesToOrder 𝕜 f x₀ d' :=
+  fun j hj ↦ h j (hj.trans_le hd)
+
+/-- A function vanishing to a positive order vanishes. -/
+theorem eq_zero (h : VanishesToOrder 𝕜 f x₀ d) (hd : d ≠ 0) : f x₀ = 0 := by
+  rw [← norm_eq_zero, ← norm_iteratedFDeriv_zero (𝕜 := 𝕜), h 0 (Nat.pos_of_ne_zero hd),
+    norm_zero]
+
+/-- The derivative of a function vanishing to an order at least `2` vanishes. -/
+theorem fderiv_eq_zero (h : VanishesToOrder 𝕜 f x₀ d) (hd : 2 ≤ d) : fderiv 𝕜 f x₀ = 0 := by
+  rw [← norm_eq_zero, ← norm_iteratedFDeriv_one, h 1 hd, norm_zero]
+
+end VanishesToOrder
+
+/-- A function vanishes to the order `1` at `x₀` if and only if it vanishes at `x₀`. -/
+theorem vanishesToOrder_one_iff : VanishesToOrder 𝕜 f x₀ 1 ↔ f x₀ = 0 := by
+  refine ⟨fun h ↦ h.eq_zero one_ne_zero, fun h j hj ↦ ?_⟩
+  obtain rfl : j = 0 := by omega
+  rw [← norm_eq_zero, norm_iteratedFDeriv_zero, h, norm_zero]
+
+/-- A function vanishes to the order `2` at `x₀` if and only if it and its derivative vanish at
+`x₀`. -/
+theorem vanishesToOrder_two_iff :
+    VanishesToOrder 𝕜 f x₀ 2 ↔ f x₀ = 0 ∧ fderiv 𝕜 f x₀ = 0 := by
+  refine ⟨fun h ↦ ⟨h.eq_zero two_ne_zero, h.fderiv_eq_zero le_rfl⟩, fun h j hj ↦ ?_⟩
+  rw [← norm_eq_zero]
+  obtain rfl | rfl : j = 0 ∨ j = 1 := by omega
+  · rw [norm_iteratedFDeriv_zero, h.1, norm_zero]
+  · rw [norm_iteratedFDeriv_one, h.2, norm_zero]
+
+/-- **A function which is `O(‖x - x₀‖ ^ n)`, `n ≥ 2`, vanishes to the order `2` at `x₀`**
+(`Asymptotics.IsBigO.eq_zero_of_norm_pow`, `Asymptotics.IsBigO.hasFDerivAt`). -/
+theorem Asymptotics.IsBigO.vanishesToOrder_two {n : ℕ} (h : f =O[𝓝 x₀] fun x ↦ ‖x - x₀‖ ^ n)
+    (hn : 2 ≤ n) : VanishesToOrder 𝕜 f x₀ 2 :=
+  vanishesToOrder_two_iff.2 ⟨h.eq_zero_of_norm_pow (by omega), (h.hasFDerivAt (by omega)).fderiv⟩
+
+end Predicate
+
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F]
 
 /-- **The second derivative of a function vanishing to order `n > 2` vanishes**: if `f` is of
 class `C²` at `x₀` and `f = O(‖x - x₀‖ ^ n)` near `x₀`, `n > 2`, then `D²f(x₀) = 0`.  The value and
@@ -117,7 +186,7 @@ theorem: if `f` is of class `C^n`, its derivatives of order less than `n` vanish
 `‖D^n f‖ ≤ M` on the closed ball of radius `r` around `x₀`, then
 `‖D^j f(x)‖ ≤ M ‖x - x₀‖ ^ (n - j)` on that ball, for every `j ≤ n`. -/
 theorem norm_iteratedFDeriv_le_mul_norm_sub_pow {f : E → F} {n : ℕ} {x₀ : E} {r M : ℝ}
-    (hf : ContDiff ℝ n f) (h₀ : ∀ j < n, iteratedFDeriv ℝ j f x₀ = 0)
+    (hf : ContDiff ℝ n f) (h₀ : VanishesToOrder ℝ f x₀ n)
     (hM : ∀ x ∈ closedBall x₀ r, ‖iteratedFDeriv ℝ n f x‖ ≤ M) {j : ℕ} (hj : j ≤ n) {x : E}
     (hx : x ∈ closedBall x₀ r) : ‖iteratedFDeriv ℝ j f x‖ ≤ M * ‖x - x₀‖ ^ (n - j) := by
   have hM₀ : 0 ≤ M := (norm_nonneg _).trans (hM x hx)
@@ -155,7 +224,7 @@ theorem norm_iteratedFDeriv_le_mul_norm_sub_pow {f : E → F} {n : ℕ} {x₀ : 
 ball around `x₀` there is `M` with `‖D^j f(x)‖ ≤ M ‖x - x₀‖ ^ (n - j)` for every `j ≤ n`
 (`norm_iteratedFDeriv_le_mul_norm_sub_pow`). -/
 theorem exists_norm_iteratedFDeriv_le_mul_norm_sub_pow [ProperSpace E] {f : E → F} {n : ℕ}
-    {x₀ : E} (hf : ContDiff ℝ n f) (h₀ : ∀ j < n, iteratedFDeriv ℝ j f x₀ = 0) (r : ℝ) :
+    {x₀ : E} (hf : ContDiff ℝ n f) (h₀ : VanishesToOrder ℝ f x₀ n) (r : ℝ) :
     ∃ M, ∀ j ≤ n, ∀ x ∈ closedBall x₀ r, ‖iteratedFDeriv ℝ j f x‖ ≤ M * ‖x - x₀‖ ^ (n - j) := by
   obtain ⟨M, hM⟩ := (isCompact_closedBall x₀ r).exists_bound_of_continuousOn
     (hf.continuous_iteratedFDeriv le_rfl).continuousOn

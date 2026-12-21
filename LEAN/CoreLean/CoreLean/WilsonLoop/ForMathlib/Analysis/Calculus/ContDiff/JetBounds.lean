@@ -187,15 +187,23 @@ theorem bilinear {g : α → E → G} (B : F →L[𝕜] G →L[𝕜] H) (hf : Is
     rw [show u a * κ a ^ i * (v a * κ a ^ (j - i)) = (u * v) a * (κ a ^ i * κ a ^ (j - i)) by
       simp only [Pi.mul_apply]; ring, ← pow_add, Nat.add_sub_cancel' hij]
 
-/-- A family of scalars times a family of vectors: the weights multiply. -/
-theorem smul {g : α → E → 𝕜} (hg : IsBigOJet 𝕜 n l g x v κ) (hf : IsBigOJet 𝕜 n l f x u κ) :
+section SMul
+
+variable {𝕜' : Type*} [NormedField 𝕜'] [NormedAlgebra 𝕜 𝕜'] [NormedSpace 𝕜' F]
+  [IsScalarTower 𝕜 𝕜' F] {g : α → E → 𝕜'}
+
+/-- A family of scalars times a family of vectors: the weights multiply.  The scalars are in a
+normed field `𝕜'` over the field `𝕜` of the derivatives. -/
+theorem smul (hg : IsBigOJet 𝕜 n l g x v κ) (hf : IsBigOJet 𝕜 n l f x u κ) :
     IsBigOJet 𝕜 n l (fun a y ↦ g a y • f a y) x (v * u) κ :=
-  hg.bilinear (ContinuousLinearMap.lsmul 𝕜 𝕜) hf
+  hg.bilinear (ContinuousLinearMap.lsmul 𝕜 𝕜') hf
 
 /-- A family of scalars times a fixed vector keeps the weight. -/
-theorem smul_const {g : α → E → 𝕜} (hg : IsBigOJet 𝕜 n l g x u κ) (w : F) :
+theorem smul_const (hg : IsBigOJet 𝕜 n l g x u κ) (w : F) :
     IsBigOJet 𝕜 n l (fun a y ↦ g a y • w) x u κ :=
-  hg.clm_comp ((ContinuousLinearMap.id 𝕜 𝕜).smulRight w)
+  hg.clm_comp ((ContinuousLinearMap.id 𝕜 𝕜').smulRight w)
+
+end SMul
 
 /-- A fixed scalar times a family of vectors keeps the weight. -/
 theorem const_smul (hf : IsBigOJet 𝕜 n l f x u κ) (r : 𝕜) :
