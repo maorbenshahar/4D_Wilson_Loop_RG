@@ -87,8 +87,7 @@ theorem exists_hasTaylorCellSymbolsAlong_chainLevelLogField {n j : ℕ} (hj : j 
     (he : ∀ m, (translation ℝ (LieSpace G.lieInput_of_compactSpace)
         (Site ((P.chainScales n m).cellNum (n + 1)))
         (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsEquivariantNear
-      (translation ℝ (LieSpace G.lieInput_of_compactSpace)
-        (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m 0)))
+      (P.towerFieldRep n m 0)
       (P.chainLogField n m) 0)
     (han : ∀ m, AnalyticAt ℝ (P.chainLogField n m) 0) (h0 : ∀ m, P.chainLogField n m 0 = 0)
     (hid : ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0, P.towerConfig n m (P.chainLandauConfig n m B) =

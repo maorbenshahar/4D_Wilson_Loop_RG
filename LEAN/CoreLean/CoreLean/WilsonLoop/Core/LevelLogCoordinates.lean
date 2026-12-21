@@ -231,8 +231,7 @@ theorem eventually_isEquivariantNear_chainLevelLogField [ConnectedSpace G.carrie
     ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n + 1 →
       (translation ℝ (LieSpace G.lieInput_of_compactSpace) (Site ((P.chainScales n m).cellNum
           (n + 1))) (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsEquivariantNear
-        (translation ℝ (LieSpace G.lieInput_of_compactSpace)
-          (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m j)))
+        (P.towerFieldRep n m j)
         (P.chainLevelLogField n m j) 0 := by
   filter_upwards [eventually_chainLandauConfig_translation] with P hP n m j hj g
   filter_upwards [hP n m g] with B hB

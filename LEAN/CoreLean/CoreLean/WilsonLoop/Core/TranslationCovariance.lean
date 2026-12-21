@@ -23,6 +23,8 @@ the levels and of the cosets are covariant (`Core/CosetOperatorTranslation.lean`
 ## Main definitions
 
 * `IsTranslationCovariant φ ρ σ A`: `A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹`.
+* `IsGaugeTranslationCovariant G φ ρ σ A`: the same at the configurations with values in `G`;
+  `IsTranslationCovariant.isGaugeTranslationCovariant`.
 
 ## Main statements
 
@@ -203,6 +205,23 @@ theorem IsTranslationCovariant.adjoint {V V' : Type*} [NormedAddCommGroup V]
     (hA : IsTranslationCovariant φ ρ σ A) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
     IsTranslationCovariant φ σ ρ fun U ↦ (A U).adjoint :=
   ⟨fun g U ↦ by rw [hA.apply_translate, hρ.adjoint_linHom_apply hσ]⟩
+
+variable (G φ ρ σ) in
+/-- **A family of maps of the configurations covariant at the gauge fields under the translations
+through `φ`** (Core `thm:unit-lattice`(iv); Supplement `S-sec:symbols`, "Cosets"):
+`A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹` for all `g` and the configurations `U` with values in `G`
+(`LatticeKappa.IsGField`).  This is the covariance of the maps built from the data of a step,
+which are defined at the gauge fields only; a covariant family (`IsTranslationCovariant`) is
+covariant at the gauge fields (`IsTranslationCovariant.isGaugeTranslationCovariant`). -/
+structure IsGaugeTranslationCovariant (A : Config N n → W →ₗ[ℝ] W') : Prop where
+  /-- `A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹` at the gauge fields `U`. -/
+  apply_translate (g : Multiplicative H) {U : Config N n} (hU : LatticeKappa.IsGField G U) :
+    A (translate U (-φ g.toAdd)) = ρ.linHom σ g (A U)
+
+/-- **A covariant family is covariant at the gauge fields.** -/
+theorem IsTranslationCovariant.isGaugeTranslationCovariant (hA : IsTranslationCovariant φ ρ σ A) :
+    IsGaugeTranslationCovariant G φ ρ σ A :=
+  ⟨fun g U _ ↦ hA.apply_translate g U⟩
 
 end Covariant
 

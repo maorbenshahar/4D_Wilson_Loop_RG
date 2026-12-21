@@ -583,16 +583,17 @@ omit [FiniteDimensional ℝ E] [∀ a, FiniteDimensional ℝ (V a)] [∀ a, Fini
 /-- **The symbol of a composite at `0`**: if `F_a(q)` is covariant near `0` and the extensions of
 `F_a(q)(0)` and `Γ_a(q)(0)` have the fibre symbols `f₀(p')` and `g₀(p')`, then that of
 `Γ_a(q)(0) F_a(q)(0)` has the fibre symbol `g₀(p') f₀(p')`
-(`IsTorusSymbolAlong.blochFibre_comp`). -/
-theorem IsTorusSymbolAlong.blochFibre_extendHom_comp_zero
+(`IsTorusSymbolAlong.blochFibre_comp`).  The families may be families of maps of any field `z`
+with a representation `ζ` of the translations, such as the fields of a finer lattice. -/
+theorem IsTorusSymbolAlong.blochFibre_extendHom_comp_zero {Z : α → Type*}
+    [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
+    {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
     {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
     {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
-    {F : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
-    {Γ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → W a →L[ℝ] U a}
-    (hF : ∀ (a : α) q,
-      (translation ℝ E (Site (K a)) (Fin 4 × Site (K a))).IsCovariantNear (ρ a) (σ a) (F a q) 0)
+    {F : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} {Γ : ∀ a, Site (K a) → Z a → W a →L[ℝ] U a}
+    (hF : ∀ (a : α) q, (ζ a).IsCovariantNear (ρ a) (σ a) (F a q) 0)
     {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')}
     (hf₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FieldAverageLinear
+import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
@@ -190,20 +191,16 @@ variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
 
 /-- **`𝔘_W(α')` is a neighbourhood of the fields of `𝔘_W(α)` for `α < α'`** (Core,
 `def:regular-fields`(i)): the bounds of `𝔘_W(α)` are finitely many inequalities between continuous
-functions of the field and positive multiples of `α`, which hold strictly with `α'`. -/
+functions of the field and positive multiples of `α`, which hold strictly with `α'`
+(`ContinuousAt.eventually_plaqDev_le` for the plaquettes). -/
 theorem regularFields_mem_nhds {U : SupportField G W} (hU : U ∈ regularFields D W hG α)
     (h : α < α') : regularFields D W hG α' ∈ 𝓝 U := by
   have h1 : ∀ᶠ V in 𝓝 U, ∀ j ∈ Set.Iic S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω j),
-      (plaqDev (V.extend 1) p : ℝ) ≤ α' * (S.spacing 0 / S.spacing j) ^ 2 := by
-    refine (eventually_all_finite (Set.finite_Iic _)).2 fun j hj ↦
-      (eventually_all_finset _).2 fun p hp ↦ ?_
-    have hc : ContinuousAt (fun V : SupportField G W ↦ (plaqDev (V.extend 1) p : ℝ)) U :=
-      (NNReal.continuous_coe.comp ((continuous_plaqDev p).comp
-        (SupportField.continuous_extend 1))).continuousAt
-    have hlt : (plaqDev (U.extend 1) p : ℝ) < α' * (S.spacing 0 / S.spacing j) ^ 2 :=
-      (hU.1 j hj p hp).trans_lt (mul_lt_mul_of_pos_right h
-        (pow_pos (div_pos (S.spacing_pos 0) (S.spacing_pos j)) 2))
-    filter_upwards [hc.eventually_lt continuousAt_const hlt] with V hV using hV.le
+      (plaqDev (V.extend 1) p : ℝ) ≤ α' * (S.spacing 0 / S.spacing j) ^ 2 :=
+    (eventually_all_finite (Set.finite_Iic _)).2 fun j hj ↦
+      (SupportField.continuous_extend 1).continuousAt.eventually_plaqDev_le
+        (Finset.finite_toSet _) fun p hp ↦ (hU.1 j hj p hp).trans_lt <|
+          mul_lt_mul_of_pos_right h (pow_pos (div_pos (S.spacing_pos 0) (S.spacing_pos j)) 2)
   have h2 : ∀ᶠ V in 𝓝 U, ∀ j ∈ Set.Iic S.k, ∀ b ∈ innerBondsIn W, b ∈ bondsIn (D.Ω j) →
       ‖current (S.spacing 0 : ℂ) hG (V.extend 1).toConfig b.1 b.2‖ ≤
         α' / S.spacing j ^ 3 := by

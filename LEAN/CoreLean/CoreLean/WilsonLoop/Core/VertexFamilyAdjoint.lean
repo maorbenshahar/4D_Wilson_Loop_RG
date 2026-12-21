@@ -47,6 +47,7 @@ internal momentum (`IsTorusSymbolAlong.shift`) and the transposes of covariant f
 * `complexVertex_adjoint`, `complexVertex₂_adjoint`, `complexVertex₂_comm`.
 * `blochFibre_adjoint_of_isTwistedIntertwiningMap`: on the `ℓ²` fields of a torus,
   `(T^*)^(p') = T̂(p' - kp)^*` for `T` shifting the quasi-momenta by `kp`.
+* `IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero`: the symbol of a transpose at `0`.
 * `HasVertexSymbolsAlong.adjoint`, `IsVertexFamilyAlong.adjoint`: **the adjoint rule**.
 
 ## References
@@ -186,6 +187,63 @@ def adjoint (e₀ : RealForm E₀ V₀) (e₀' : RealForm E₀' W₀) (σ : Vert
 
 end VertexSymbols
 
+/-! ### The symbol of a transpose at `0` -/
+
+section Zero
+
+variable {D D' E₀ E₀' V₀ W₀ : Type*} [Fintype D] [Fintype D']
+  [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀] [FiniteDimensional ℝ E₀]
+  [NormedAddCommGroup E₀'] [InnerProductSpace ℝ E₀'] [FiniteDimensional ℝ E₀']
+  [AddCommGroup V₀] [Module ℂ V₀] [AddCommGroup W₀] [Module ℂ W₀]
+  [TopologicalSpace ((D → V₀) →ₗ[ℂ] (D' → W₀))] [IsModuleTopology ℂ ((D → V₀) →ₗ[ℂ] (D' → W₀))]
+  [TopologicalSpace ((D' → W₀) →ₗ[ℂ] (D → V₀))] [IsModuleTopology ℂ ((D' → W₀) →ₗ[ℂ] (D → V₀))]
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' Z : α → Type*}
+  [∀ a, Fintype (Y a)] [∀ a, Fintype (Y' a)] [∀ a, AddAction (Site (K a)) (Y a)]
+  [∀ a, AddAction (Site (K a)) (Y' a)] [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
+  {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
+  {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
+  {e₀ : RealForm E₀ V₀} {e₀' : RealForm E₀' W₀}
+  {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
+  {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (PiLp 2 fun _ : Y a ↦ E₀)}
+  {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (PiLp 2 fun _ : Y' a ↦ E₀')}
+
+/-- **The symbol of a transpose at `0`**: if a family `A_a(q)` of maps of the `ℓ²` fields of the
+tori, between representations of the translations complexified on the fields with values in `V₀`,
+`W₀`, is covariant near `0` and the extensions of its values at `0` have the fibre symbol
+`f₀(p')`, then those of the transposes `A_a(q)(0)ᵀ` have the fibre symbol `f₀(p')^*`
+(`RealForm.adjoint`): the transposes are covariant too, so both keep the quasi-momenta, and the
+fibre of the adjoint is the adjoint of the fibre (`blochFibre_adjoint_of_isTwistedIntertwiningMap`
+with no shift).  The families may be families of maps of any field `z` with a representation `ζ`
+of the translations. -/
+theorem IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero
+    (hρ : ∀ a, (RealForm.piLp (fun _ : Y a ↦ e₀) 2).IsComplexification (ρ a)
+      (translation ℂ V₀ (Site (K a)) (Y a)))
+    (hσ : ∀ a, (RealForm.piLp (fun _ : Y' a ↦ e₀') 2).IsComplexification (σ a)
+      (translation ℂ W₀ (Site (K a)) (Y' a)))
+    {A : ∀ a, Site (K a) → Z a → (PiLp 2 fun _ : Y a ↦ E₀) →L[ℝ] (PiLp 2 fun _ : Y' a ↦ E₀')}
+    (hA : ∀ (a : α) q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0)
+    {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V₀) →ₗ[ℂ] (D' → W₀)}
+    (h : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+      ((RealForm.piLp (fun _ : Y a ↦ e₀) 2).extendHom (RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
+        (A a q 0 : (PiLp 2 fun _ : Y a ↦ E₀) →ₗ[ℝ] (PiLp 2 fun _ : Y' a ↦ E₀'))))
+      fun p' _ ↦ f₀ p') :
+    IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c' a) (c a) (planeWave q')
+      ((RealForm.piLp (fun _ : Y' a ↦ e₀') 2).extendHom (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+        (ContinuousLinearMap.adjoint (A a q 0) :
+          (PiLp 2 fun _ : Y' a ↦ E₀') →ₗ[ℝ] (PiLp 2 fun _ : Y a ↦ E₀))))
+      fun p' _ ↦ (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint
+        (RealForm.piLp (fun _ : D' ↦ e₀') 2) (f₀ p') := by
+  refine (h.map (RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
+    (RealForm.piLp (fun _ : D' ↦ e₀') 2))).congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl
+  have hAt := (hA a q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
+  have hT' := isTwistedIntertwiningMap_extendHom_zero (hσ a) (hρ a) hAt q
+  rw [RealForm.extendHom_adjoint_continuousLinearMap] at hT' ⊢
+  rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
+    (isTwistedIntertwiningMap_extendHom_zero (hρ a) (hσ a) (hA a q) q) (by rwa [neg_zero]),
+    zero_smul, sub_zero]
+
+end Zero
+
 /-! ### The adjoint rule -/
 
 section Rule
@@ -293,18 +351,8 @@ theorem IsVertexFamilyAlong.adjoint {s : VertexSymbols E D V₀ D' W₀}
     (h.isComplexification_right a).isUnitary_of_translation
   contDiffAt a q := by
     exact ContinuousLinearMap.realAdjoint.contDiff.comp_contDiffAt _ (h.contDiffAt a q)
-  symbol_zero := by
-    refine (h.symbol_zero.map (RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
-      (RealForm.piLp (fun _ : D' ↦ e₀') 2))).congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl
-    have hT' := isTwistedIntertwiningMap_extendHom_zero (h.isComplexification_right a)
-      (h.isComplexification_left a) ((h.isCovariantNear a q).adjoint
-        (h.isComplexification_left a).isUnitary_of_translation
-        (h.isComplexification_right a).isUnitary_of_translation) q
-    rw [RealForm.extendHom_adjoint_continuousLinearMap] at hT' ⊢
-    rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
-      (isTwistedIntertwiningMap_extendHom_zero (h.isComplexification_left a)
-        (h.isComplexification_right a) (h.isCovariantNear a q) q) (by rwa [neg_zero]),
-      zero_smul, sub_zero]
+  symbol_zero := h.symbol_zero.blochFibre_extendHom_adjoint_zero h.isComplexification_left
+    h.isComplexification_right h.isCovariantNear
   hasVertexSymbols := h.hasVertexSymbols.adjoint h.isComplexification_left
     h.isComplexification_right h.isCovariantNear h.contDiffAt
 

@@ -28,6 +28,8 @@ Core `def:grids`), on the indices of the cubes, from the arcs of `ℤ / s m ℤ`
 * `Scales.cellChart S hji hi`: the chart of `T^{(i)}` acting on `T^{(j)}`, `j ≤ i`.
 * `ZeroCouplingSetting.towerSiteAction`, `ZeroCouplingSetting.towerBondAction`: the actions of
   `T^{(n+1)}` on the sites and the bonds of the level `j`, instances in the scope `TowerAction`.
+* `ZeroCouplingSetting.towerFieldRep`: the translations of `T^{(n+1)}` on the fields of the bonds
+  of the level `j`.
 * `ZeroCouplingSetting.towerChart P n m j hj`, `ZeroCouplingSetting.towerBondChart`: the charts of
   `T^{(n+1)}` acting on the sites and the bonds of the level `j` of the chain, through `ψ_j`.
 
@@ -243,6 +245,16 @@ abbrev towerSiteAction (n m j : ℕ) :
 abbrev towerBondAction (n m j : ℕ) :
     AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m j)) :=
   bondAddAction (P.towerTranslationHom n m j)
+
+/-- **The translations of the top lattice `T^{(n+1)}` on the fields of the bonds of the level
+`j`** (Supplement `S-sec:symbols`, "Symbols"): `(τ_a z)(μ, x) = z(μ, ψ_j a + x)`, the translations
+`Representation.translation` of the action `towerBondAction`. -/
+noncomputable abbrev towerFieldRep (n m j : ℕ) : Representation ℝ
+    (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1))))
+    (Fin 4 × Site (P.levelSize n m j) → GaugeGroup.LieSpace G.lieInput_of_compactSpace) :=
+  letI := P.towerBondAction n m j
+  Representation.translation ℝ (GaugeGroup.LieSpace G.lieInput_of_compactSpace) _
+    (Fin 4 × Site (P.levelSize n m j))
 
 /-- **The cells of the top lattice as fundamental domains of the level `j`** (Supplement
 `S-sec:symbols`, "Symbols"): on the torus `𝕋_m` of the chain for the step `n + 1`, the
