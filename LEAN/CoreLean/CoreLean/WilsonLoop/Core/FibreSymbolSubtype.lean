@@ -15,11 +15,18 @@ compression of the symbol of `T` (`HasFibreSymbol.piCompress`).  The compression
 compressed symbol is continuous and periodic with the symbol of `T` (`s.comp`, and
 `LinearMap.continuous_of_finiteDimensional` composed with the symbol).
 
+The same lattice is sometimes indexed by two sizes which are equal only propositionally; the
+charts then differ by an equivalence of the sets (`AddAction.FundamentalChart.map`), and the
+symbols in the transported charts are those of the operators read back along the equivalence
+(`hasFibreSymbol_map_iff`, `Representation.blochFibre_map`).
+
 ## Main statements
 
 * `HasFibreSymbol.comp_extendByZero_subtype`, `HasFibreSymbol.funLeft_subtype_comp`: the symbols of
   an operator extended by zero from, or restricted to, an invariant subset.
 * `HasFibreSymbol.piCompress`: the symbol of the compression is the compression of the symbol.
+* `hasFibreSymbol_map_iff`: the symbols in charts transported along equivalences of the sets are
+  the symbols of the operators read back along them.
 
 ## References
 
@@ -83,5 +90,22 @@ theorem HasFibreSymbol.piCompress {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W
       fun k ↦ LinearMap.piCompress ℂ V W (Subtype.val : Subtype q → D)
         (Subtype.val : Subtype q' → D') (s k) :=
   h.comp_extendByZero_subtype.funLeft_subtype_comp
+
+/-- **The symbols in charts transported along equivalences of the sets**
+(`Representation.blochFibre_map`): along equivalences `e m : X m ≃ X' m`, `e' m : Y m ≃ Y' m`
+which intertwine the actions, an operator `T` of the functions on `X'` has the symbol `s` in the
+transported charts if and only if `f ↦ (T (f ∘ e⁻¹)) ∘ e'` has the symbol `s` in the charts `c`,
+`c'`. -/
+theorem hasFibreSymbol_map_iff {X' Y' : ι → Type*} [∀ m, AddAction (Fin d → ZMod (K m)) (X' m)]
+    [∀ m, AddAction (Fin d → ZMod (K m)) (Y' m)] (e : ∀ m, X m ≃ X' m)
+    (he : ∀ m (g : Fin d → ZMod (K m)) (x : X m), e m (g +ᵥ x) = g +ᵥ e m x)
+    (e' : ∀ m, Y m ≃ Y' m)
+    (he' : ∀ m (g : Fin d → ZMod (K m)) (y : Y m), e' m (g +ᵥ y) = g +ᵥ e' m y)
+    {T : ∀ m, (X' m → V) →ₗ[ℂ] (Y' m → W)}
+    {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} :
+    HasFibreSymbol l (fun m ↦ (c m).map (e m) (he m)) (fun m ↦ (c' m).map (e' m) (he' m)) T s ↔
+      HasFibreSymbol l c c' (fun m ↦ LinearMap.funLeft ℂ W (e' m) ∘ₗ T m ∘ₗ
+        LinearMap.funLeft ℂ V (e m).symm) s :=
+  Iff.rfl
 
 end CoreLean.WilsonLoop

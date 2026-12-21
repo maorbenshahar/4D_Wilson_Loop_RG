@@ -319,6 +319,7 @@ import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 import CoreLean.WilsonLoop.Core.FullSeqLayers
 import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
+import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
 import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
@@ -448,6 +449,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
+import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelBlockOperators

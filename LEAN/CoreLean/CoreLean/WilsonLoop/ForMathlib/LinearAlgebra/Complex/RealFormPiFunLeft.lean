@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
-import Mathlib.Analysis.Normed.Lp.WithLp
+import Mathlib.Analysis.Normed.Lp.PiLp
 
 /-!
 # Complex extensions of the restrictions and of the extensions by zero of functions
@@ -13,7 +13,9 @@ extension of that map (`RealForm.piLp_extendHom_withLpMap`).  The complex extens
 composition with a map `f : X' → X`, `a ↦ a ∘ f` (`LinearMap.funLeft`), is the composition with
 `f` (`RealForm.pi_extendHom_funLeft`), and the complex extension of the extension by zero along
 `f : X → X'` (`Function.ExtendByZero.linearMap`) is the extension by zero
-(`RealForm.pi_extendHom_extendByZero`).  So the compression of an operator to the functions on a
+(`RealForm.pi_extendHom_extendByZero`); on the `ℓᵖ` functions, the complex extension of the
+relabelling along an equivalence (`LinearIsometryEquiv.piLpCongrLeft`) is the relabelling
+(`RealForm.piLp_extendHom_piLpCongrLeft`).  So the compression of an operator to the functions on a
 subset, `a ↦ (T (ext a))|_{X'}` (`LinearMap.piCompress`), extends to the compression of its
 extension (`RealForm.pi_extendHom_piCompress`).
 
@@ -25,6 +27,8 @@ extension (`RealForm.pi_extendHom_piCompress`).
   zero.
 * `RealForm.pi_extendHom_piCompress`: the extension of a compression is the compression of the
   extension.
+* `RealForm.piLp_extendHom_piLpCongrLeft`: the extension of a relabelling of the `ℓᵖ` functions
+  is the relabelling.
 -/
 
 open scoped ENNReal
@@ -73,5 +77,16 @@ theorem pi_extendHom_piCompress {Y Y' : Type*} (f : X' → X) (g : Y' → Y)
   rw [LinearMap.piCompress_apply, LinearMap.piCompress_apply,
     extendHom_comp _ (pi fun _ : Y ↦ e'), extendHom_comp _ (pi fun _ : X ↦ e),
     pi_extendHom_funLeft, pi_extendHom_extendByZero]
+
+/-- **The extension of a relabelling of the `ℓᵖ` functions along an equivalence** `σ : X ≃ X'`
+(`a ↦ a ∘ σ⁻¹`, `LinearIsometryEquiv.piLpCongrLeft`) is the relabelling `f ↦ f ∘ σ⁻¹`. -/
+@[simp]
+theorem piLp_extendHom_piLpCongrLeft {E : Type*} [SeminormedAddCommGroup E] [Module ℝ E]
+    (e : RealForm E V) [Fintype X] [Fintype X'] (p : ℝ≥0∞) [Fact (1 ≤ p)] (σ : X ≃ X') :
+    (piLp (fun _ : X ↦ e) p).extendHom (piLp (fun _ : X' ↦ e) p)
+        (LinearIsometryEquiv.piLpCongrLeft p ℝ E σ).toLinearEquiv.toLinearMap =
+      LinearMap.funLeft ℂ V σ.symm :=
+  (piLp_extendHom_withLpMap e e p (LinearMap.funLeft ℝ E σ.symm)).trans
+    (pi_extendHom_funLeft e σ.symm)
 
 end RealForm

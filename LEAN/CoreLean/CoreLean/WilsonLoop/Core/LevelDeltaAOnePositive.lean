@@ -40,6 +40,9 @@ operators of `Core/LandauOperatorPositive.lean` for `D = D̄_0(1)`, `D̄ = D̄_j
 * `ZeroCouplingSetting.isSymmetricProjection_levelROne`: `R(1)` is an orthogonal projection.
 * `ZeroCouplingSetting.inner_levelDeltaAOne_pos`, `ZeroCouplingSetting.isUnit_levelDeltaAOne`:
   **`Δ_𝖺(1)` is positive definite and invertible.**
+* `ZeroCouplingSetting.isSymmetric_levelDeltaAOne`,
+  `ZeroCouplingSetting.isSymmetric_levelBlockOperatorOne`: `Δ_𝖺(1)` and the block operator
+  `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` are symmetric.
 
 ## References
 
@@ -208,6 +211,22 @@ theorem inner_levelDeltaAOne_pos (hj : j ≤ n + 1)
 theorem isUnit_levelDeltaAOne (hj : j ≤ n + 1) : IsUnit (P.levelDeltaAOne n m j) :=
   (P.isLandauGaugeSetting_one hj).isUnit_landauOperator (P.aseq_div_L_pow_pos j)
     (inv_pos.2 (P.L_pow_pos _))
+
+/-! ### Symmetry -/
+
+/-- **`Δ_𝖺(1)` of the level `j ≤ n + 1` is symmetric** (`isSymmetric_landauOperator`): `h(1)` is
+positive and `R(1)` is an orthogonal projection. -/
+theorem isSymmetric_levelDeltaAOne (hj : j ≤ n + 1) : (P.levelDeltaAOne n m j).IsSymmetric :=
+  isSymmetric_landauOperator (P.isPositive_chainGaugeInvariantHessian_one n m).isSymmetric
+    (P.isSymmetricProjection_levelROne hj).isSymmetric
+
+/-- **The block operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the level `j ≤ n + 1` is symmetric**
+(Core `eq:unit-form`): `Δ_𝖺(1)` is (`isSymmetric_levelDeltaAOne`), and so are the inverses and the
+congruences of symmetric operators. -/
+theorem isSymmetric_levelBlockOperatorOne (hj : j ≤ n + 1) :
+    (P.levelBlockOperatorOne n m j).IsSymmetric :=
+  (((P.isSymmetric_levelDeltaAOne hj).ringInverse.conj_adjoint _).ringInverse).sub
+    (LinearMap.IsSymmetric.id.smul (conj_trivial _))
 
 end ZeroCouplingSetting
 

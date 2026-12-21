@@ -15,6 +15,11 @@ the subset are the Bloch waves of their extensions by zero to the cells
 `Representation.blochFibre_comp_extendByZero_subtype`), and the restriction to the cell of the
 subset reads the restriction to the cell (`Representation.blochFibre_funLeft_subtype_comp`).
 
+Along an equivalence `e : X ≃ X'` intertwining the actions, with the chart `c.map e` of `X'`, the
+Bloch waves are those of `c` read along `e⁻¹` and the restriction to the cell reads along `e`, so
+the fibre of an operator `T` of the functions on `X'` is the fibre in `c` of `T` read back along
+the equivalences (`Representation.blochFibre_map`), as for two lattices of equal sizes.
+
 For the fields of a lattice this reads the symbols of the operators on a subset of the bonds,
 such as the bonds which are not central, on the symbols of the operators on all the bonds.
 
@@ -27,6 +32,8 @@ such as the bonds which are not central, on the symbols of the operators on all 
   from, or restricted to, an invariant subset.
 * `Representation.blochFibre_piCompress`: the fibre of a compression is the compression of the
   fibre.
+* `Representation.blochFibre_map`: the fibre in charts transported along equivalences of the sets
+  (`AddAction.FundamentalChart.map`) is the fibre of the operator read back along them.
 -/
 
 open AddAction Function
@@ -90,5 +97,36 @@ theorem blochFibre_piCompress (χ : AddChar H k) (T : (X → V) →ₗ[k] (Y →
   rw [LinearMap.piCompress_apply, blochFibre_funLeft_subtype_comp,
     blochFibre_comp_extendByZero_subtype]
   rfl
+
+section map
+
+variable {X' Y' : Type*} [AddAction H X'] [AddAction H Y']
+
+/-- **The Bloch waves in a chart transported along an equivalence** are the Bloch waves of the
+chart read along the inverse equivalence. -/
+theorem blochWave_map (e : X ≃ X') (he : ∀ (g : H) (x : X), e (g +ᵥ x) = g +ᵥ e x)
+    (χ : AddChar H k) (v : D → V) :
+    blochWave (c.map e he) χ v = LinearMap.funLeft k V e.symm (blochWave c χ v) :=
+  rfl
+
+/-- **The restriction to the cell of a chart transported along an equivalence** is the restriction
+to the cell of the chart, of the function read along the equivalence. -/
+theorem blochRestrict_map (e : Y ≃ Y') (he : ∀ (g : H) (y : Y), e (g +ᵥ y) = g +ᵥ e y) :
+    blochRestrict k (c'.map e he) =
+      blochRestrict k c' ∘ₗ (LinearMap.funLeft k W e : (Y' → W) →ₗ[k] (Y → W)) :=
+  rfl
+
+/-- **The fibre in charts transported along equivalences** `e : X ≃ X'`, `e' : Y ≃ Y'`, which
+intertwine the actions, of an operator `T` of the functions on `X'` is the fibre in the charts of
+the operator `f ↦ (T (f ∘ e⁻¹)) ∘ e'` read back along them (`blochWave_map`,
+`blochRestrict_map`). -/
+theorem blochFibre_map (e : X ≃ X') (he : ∀ (g : H) (x : X), e (g +ᵥ x) = g +ᵥ e x)
+    (e' : Y ≃ Y') (he' : ∀ (g : H) (y : Y), e' (g +ᵥ y) = g +ᵥ e' y) (χ : AddChar H k)
+    (T : (X' → V) →ₗ[k] (Y' → W)) :
+    blochFibre (c.map e he) (c'.map e' he') χ T =
+      blochFibre c c' χ (LinearMap.funLeft k W e' ∘ₗ T ∘ₗ LinearMap.funLeft k V e.symm) :=
+  rfl
+
+end map
 
 end Representation

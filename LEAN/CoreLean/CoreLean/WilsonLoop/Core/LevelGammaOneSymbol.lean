@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
-import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
+import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LieCCompression
@@ -178,10 +178,10 @@ continuous on the whole torus (`ContinuousOn.moduleEnd_ringInverse`); the symbol
 adjoints and inverses are the composites, adjoints and inverses of the symbols
 (`HasFibreSymbol.comp`, `HasFibreSymbol.adjoint`, `HasFibreSymbol.ringInverse`).
 The current vanishes at `U = 1` (`levelUnitData_one_pair`), so the term of the current of
-`Δ^{(j)}(1)` does too.  The first term `(Q G_1 Q^*)⁻¹ - 𝖺` of `eq:unit-form` is, on the bonds of
-the layer, the operator `levelBlockOperatorOne` of the chain in the units of the levels
-(`compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne`), whose symbol is
-`exists_hasFibreSymbol_levelBlockOperatorOne`.
+`Δ^{(j)}(1)` does too.  The operator of the first term `(Q G_1 Q^*)⁻¹ - 𝖺` of `eq:unit-form` is
+`L^{2j}` times the block operator `levelBlockOperatorOne` of the chain in the units of the levels
+(`levelReFormOperatorAt_unitFormBlock_one`), with a continuous periodic symbol
+(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one`).
 
 **Sorried.** -/
 theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj : j ≤ n) :
@@ -202,15 +202,11 @@ theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj
   -- current `0` the real compression of `(Q G_1 Q^*)⁻¹` is `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹`
   have _ := @PairConcrete.Data.compressL2_blockFormInverse_one
   have _ := @PairConcrete.Data.compressLieC_blockFormInverse
-  -- the unit lattice of the level `j` is embedded into the layer `T^{(j)}` of its old sequence,
-  -- which is full, as `a_j⁻¹` times the transport of the sizes read on the bonds of the layer
-  have _ := @projL2_levelUnitData_embed_valForm1L2
-  -- on it the operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of `eq:unit-form` at `U = 1` is `a₀⁻²`
-  -- times the operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the chain in the units of the levels
-  -- (the change of units `a_j² = L^{2j} a₀²`), whose fibres have a continuous periodic symbol
-  have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne
-  have _ := @chainScales_spacing_sq
-  have _ := @exists_hasFibreSymbol_levelBlockOperatorOne
+  -- the operator of the first term of `eq:unit-form` at `U = 1` is `M_block(1) = L^{2j} U⁻¹ B̃ U`,
+  -- `B̃ = (Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` the block operator of the level in the units of the
+  -- levels, symmetric, whose fibres have a continuous periodic symbol
+  have _ := P.levelReFormOperatorAt_unitFormBlock_one
+  have _ := P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one n j hj
   -- `Γ(1)` on all the bonds commutes with the translations of `T^{(n+1)}`, as the operators of
   -- `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and of the uniqueness of symbols must
   have _ := fun m ↦ P.isIntertwiningMap_extend_bondGamma_levelUnitData_one n m j hj
