@@ -1,16 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
-import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
+import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
-import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
-import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 import CoreLean.WilsonLoop.Core.StarGammaFactor
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
-import CoreLean.WilsonLoop.Core.TowerChartAffine
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
 
@@ -43,22 +36,15 @@ Bloch waves of the top lattice.
 
 * `ZeroCouplingSetting.levelCentralMapAt`, `ZeroCouplingSetting.levelGammaAt`: the map of the
   central bonds at a configuration of `T^{(j)}`, and the form `Γ` at a fine configuration.
-* `ZeroCouplingSetting.levelUnitDataAt`: the data of the step at a fine configuration.
-* `ZeroCouplingSetting.levelStarProjAt`, `ZeroCouplingSetting.levelFormOperatorAt`: the factors
-  `C` (the `𝔤`-valued `1`-forms of the fine lattice read on the star bonds) and `M_Δ` (the
-  operator of `Re Δ^{(j)}`) of `Γ = Cᵀ M_Δ C`.
-* `ZeroCouplingSetting.levelFormSumOperatorAt`: the operator `M_β` of the sum `β` of the terms of
-  `Δ^{(j)}`.
-* `ZeroCouplingSetting.towerFieldRep`, `ZeroCouplingSetting.levelFineBondRep`: the translations of
-  the top lattice on the fields and on the `ℓ²` `1`-forms of the fine lattice.
+* `ZeroCouplingSetting.levelStarProjAt`: the factor `C` of `Γ = Cᵀ M_Δ C`, the `𝔤`-valued
+  `1`-forms of the fine lattice read on the star bonds; the factor `M_Δ` is
+  `ZeroCouplingSetting.levelFormOperatorAt` (the operator of `Re Δ^{(j)}`, in
+  `CoreLean.WilsonLoop.Core.LevelFormOperators`).
 
 ## Main statements
 
 * `ZeroCouplingSetting.levelGammaAt_eq_adjoint_comp`: `Γ = Cᵀ M_Δ C` at a fine configuration
   where the average of the data is real, `M_Δ` the operator of `Re Δ`.
-* `ZeroCouplingSetting.levelFormOperatorAt_eq`,
-  `ZeroCouplingSetting.bareMapFamily_levelFormOperatorAt`: `M_Δ = ½(M_β + M_βᵀ)`, and so for the
-  bare families.
 * `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap`: the vertices of the
   bare map `z ↦ L q(e^{iz})` at the Bloch waves have symbols: it is a decimated bond-local stencil.
 * `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`,
@@ -67,17 +53,12 @@ Bloch waves of the top lattice.
 
 * `ZeroCouplingSetting.eventually_isRealUnitAverage_levelUnitDataAt_expField`: the average of the
   data at `e^{iz}` is real and invertible for `z` near `0`, the plaquettes of `e^{iz}` being small.
-* `ZeroCouplingSetting.levelFormSumOperatorAt_eq`,
-  `ZeroCouplingSetting.bareMapFamily_levelFormSumOperatorAt`: `M_β = M_block - 2 M_current +
-  M_gauge`, the operators of the terms of `Δ^{(j)}`, and so for the bare families.
 * `ZeroCouplingSetting.isCovariantNear_bareLevelStarProjAt`: the bare map `C` is covariant near
   `0` under the translations of the top lattice, for every setting and torus.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`: the bare
-  map `z ↦ C(e^{iz})` is a Bloch vertex family.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelFormSumOperatorAt`: so
-  is `z ↦ M_β(e^{iz})`, by the rules for differences, real multiples and sums.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelFormOperatorAt`: so is
-  `z ↦ M_Δ(e^{iz}) = ½(M_β + M_βᵀ)`, by the rules for sums, transposes and real multiples.
+  map `z ↦ C(e^{iz})` is a Bloch vertex family (`isBlochVertexFamilyAlong_bareMapFamily`); so is
+  `z ↦ M_Δ(e^{iz})` (`eventually_isLevelBlochForm_unitForm`, in
+  `CoreLean.WilsonLoop.Core.LevelFormBlochFamilies`).
 * `ZeroCouplingSetting.eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma`: the vertices
   of the bare form `z ↦ Γ(e^{iz})` at the Bloch waves have symbols, by the rules for adjoints and
   composites of Bloch vertex families (`IsBlochVertexFamilyAlong.adjoint`,
@@ -90,11 +71,6 @@ Bloch waves of the top lattice.
   `C²` at `0`.
 * `ZeroCouplingSetting.exists_blochVertexSymbols_bareLevelStarProjAt`: the symbols of the fibres of
   `C` at `0` and of its vertices at the Bloch waves.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelBlockFormOperatorAt`,
-  `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelCurrentFormOperatorAt`,
-  `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelGaugeFormOperatorAt`:
-  the bare operators of the three terms of `Δ^{(j)}` are Bloch vertex families in the affine
-  charts of the tower.
 
 ## References
 
@@ -155,26 +131,6 @@ theorem levelCentralOperator_eq_configFamily (n m : ℕ) (j : Fin (n + 1)) :
       fun U ↦ P.levelCentralMapAt n m j j.is_le (P.chainLevelConfig n m U j) :=
   rfl
 
-/-- **The data of the step `j + 1` at a fine configuration `V`**, read on the lattice `T^{(0)}`
-of the tower: the data of the step (`levelUnitData`) at `V` read on the fine lattice of the torus
-(`levelUnitDataAt_towerConfig`). -/
-def levelUnitDataAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
-    UnitFormData N (P.chainScales n m).L ((P.chainScales n m).cellNum (j + 1)) :=
-  P.levelUnitData n m j hj (V.cast (P.chainScales n m).size_eq_nn.symm)
-
-theorem levelUnitDataAt_eq (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
-    P.levelUnitDataAt n m j hj V =
-      P.levelUnitData n m j hj (V.cast (P.chainScales n m).size_eq_nn.symm) :=
-  rfl
-
-/-- The data at a configuration of the fine lattice of the chain read on `T^{(0)}` are the data of
-the step at it. -/
-@[simp]
-theorem levelUnitDataAt_towerConfig (n m j : ℕ) (hj : j ≤ n)
-    (U : Config N (P.chainScales n m).size) :
-    P.levelUnitDataAt n m j hj (P.towerConfig n m U) = P.levelUnitData n m j hj U := by
-  rw [levelUnitDataAt, towerConfig, Config.cast_cast, Config.cast_rfl]
-
 /-- **The form `Γ` of the step `j + 1` at a fine configuration `V`**, read on the lattice `T^{(0)}`
 of the tower: the form `Γ` of the data of the step at `V`, read on the fine lattice of the torus
 (`UnitFormData.starGamma`, `levelUnitData`).  The form `Γ` of the step along `U(B)` is its value at
@@ -212,99 +168,6 @@ irreducible_def levelStarProjAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.le
   lieFormProj G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V).proj
     (P.levelSets n m j hj).starBonds
 
-/-- **The operator `M_Δ` of the step `j + 1` at a fine configuration `V`**: the operator of the
-real part `Re Δ^{(j)}` of the form of the unit lattice of the data of the step at `V` on the
-`𝔤`-valued `ℓ²` `1`-forms of `T^{(j)}` (`reFormL2Operator`). -/
-irreducible_def levelFormOperatorAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
-    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace
-      (Fin 4 × Site (P.levelFineSize n m j))) :=
-  reFormL2Operator G.lieInput_of_compactSpace
-    (unitForm G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V))
-
-/-- **The operator `M_β` of the sum of the terms of `Δ^{(j)}`** at a fine configuration `V`: the
-operator of the real part of the form `β` of the data of the step at `V` (`unitFormSum`), whose
-symmetrisation is `Δ^{(j)}`, on the `𝔤`-valued `ℓ²` `1`-forms of `T^{(j)}`; it is
-`M_block - 2 M_current + M_gauge` (`UnitFormData.reFormL2Operator_unitFormSum`). -/
-irreducible_def levelFormSumOperatorAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
-    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace
-      (Fin 4 × Site (P.levelFineSize n m j))) :=
-  reFormL2Operator G.lieInput_of_compactSpace
-    (unitFormSum G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V))
-
-/-- **`M_Δ = ½(M_β + M_βᵀ)`** (Core `def:unit-form`(ii)): the operator of the form of the step is
-the symmetrisation of that of the sum of its terms (`UnitFormData.reFormL2Operator_unitForm`). -/
-theorem levelFormOperatorAt_eq (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
-    P.levelFormOperatorAt n m j hj V = (2 : ℝ)⁻¹ • (P.levelFormSumOperatorAt n m j hj V +
-      (P.levelFormSumOperatorAt n m j hj V).adjoint) := by
-  rw [levelFormOperatorAt_def, levelFormSumOperatorAt_def, UnitFormData.reFormL2Operator_unitForm]
-
-/-- **The bare family of `M_Δ` is `½(M_β + M_βᵀ)`** (`levelFormOperatorAt_eq`): the family
-`z ↦ M_Δ(e^{iz})` is a real linear combination of the family `z ↦ M_β(e^{iz})` and of its
-transpose, to which the rules of the Bloch vertex families for sums, real multiples and
-transposes apply. -/
-theorem bareMapFamily_levelFormOperatorAt (n m j : ℕ) (hj : j ≤ n) :
-    bareMapFamily G.lieInput_of_compactSpace (P.levelFormOperatorAt n m j hj) = fun z ↦
-      (2 : ℝ)⁻¹ • (bareMapFamily G.lieInput_of_compactSpace (P.levelFormSumOperatorAt n m j hj) z +
-        ContinuousLinearMap.adjoint
-          (bareMapFamily G.lieInput_of_compactSpace (P.levelFormSumOperatorAt n m j hj) z)) := by
-  funext z
-  simp only [bareMapFamily, levelFormOperatorAt_eq, map_smul, map_add,
-    LinearMap.adjoint_toContinuousLinearMap]
-
-/-- **The operator `M_block` of the first term of `Δ^{(j)}`** at a fine configuration `V`: the
-operator of the real part of the form `(B, B') ↦ ⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the data of the
-step at `V` (`unitFormBlock`) on the `𝔤`-valued `ℓ²` `1`-forms of `T^{(j)}`. -/
-irreducible_def levelBlockFormOperatorAt (n m j : ℕ) (hj : j ≤ n)
-    (V : Config N (P.levelSize n m 0)) :
-    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace
-      (Fin 4 × Site (P.levelFineSize n m j))) :=
-  reFormL2Operator G.lieInput_of_compactSpace
-    (unitFormBlock G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V))
-
-/-- **The operator `M_current` of the second term of `Δ^{(j)}`** at a fine configuration `V`: the
-operator of the real part of the form `(B, B') ↦ ⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` of the data of the
-step at `V` (`unitFormCurrent`). -/
-irreducible_def levelCurrentFormOperatorAt (n m j : ℕ) (hj : j ≤ n)
-    (V : Config N (P.levelSize n m 0)) :
-    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace
-      (Fin 4 × Site (P.levelFineSize n m j))) :=
-  reFormL2Operator G.lieInput_of_compactSpace
-    (unitFormCurrent G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj V))
-
-/-- **The operator `M_gauge` of the gauge-fixing term `𝐆^{(2)}` of `Δ^{(j)}`** at a fine
-configuration `V`: the operator of the real part of the gauge-fixing form of the data of the step
-at `V` (`unitGaugeForm`, Core `eq:unit-gauge-fixing`). -/
-irreducible_def levelGaugeFormOperatorAt (n m j : ℕ) (hj : j ≤ n)
-    (V : Config N (P.levelSize n m 0)) :
-    Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace
-      (Fin 4 × Site (P.levelFineSize n m j))) :=
-  reFormL2Operator G.lieInput_of_compactSpace
-    (unitGaugeForm _ (P.levelUnitDataAt n m j hj V).config
-      (P.levelUnitDataAt n m j hj V).gaugeSites)
-
-/-- **`M_β = M_block - 2 M_current + M_gauge`** (Core `eq:unit-form`): the operator of the sum of
-the terms of `Δ^{(j)}` is the sum of the operators of the terms
-(`UnitFormData.reFormL2Operator_unitFormSum`). -/
-theorem levelFormSumOperatorAt_eq (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
-    P.levelFormSumOperatorAt n m j hj V = P.levelBlockFormOperatorAt n m j hj V -
-      (2 : ℝ) • P.levelCurrentFormOperatorAt n m j hj V +
-        P.levelGaugeFormOperatorAt n m j hj V := by
-  rw [levelFormSumOperatorAt_def, levelBlockFormOperatorAt_def, levelCurrentFormOperatorAt_def,
-    levelGaugeFormOperatorAt_def, UnitFormData.reFormL2Operator_unitFormSum]
-
-/-- **The bare family of `M_β` is `M_block - 2 M_current + M_gauge`**
-(`levelFormSumOperatorAt_eq`): the family `z ↦ M_β(e^{iz})` is a real linear combination of the
-bare families of the terms, to which the rules of the Bloch vertex families for sums, differences
-and real multiples apply. -/
-theorem bareMapFamily_levelFormSumOperatorAt (n m j : ℕ) (hj : j ≤ n) :
-    bareMapFamily G.lieInput_of_compactSpace (P.levelFormSumOperatorAt n m j hj) = fun z ↦
-      bareMapFamily G.lieInput_of_compactSpace (P.levelBlockFormOperatorAt n m j hj) z -
-        (2 : ℝ) •
-          bareMapFamily G.lieInput_of_compactSpace (P.levelCurrentFormOperatorAt n m j hj) z +
-        bareMapFamily G.lieInput_of_compactSpace (P.levelGaugeFormOperatorAt n m j hj) z := by
-  funext z
-  simp only [bareMapFamily, levelFormSumOperatorAt_eq, map_add, map_sub, map_smul]
-
 /-- **The form `Γ` of a step at a fine configuration is `Cᵀ M_Δ C`** (Core `def:unit-walks`(iii),
 `Γ = C^* Δ^{(j)} C`) where the average of the data of the step is real and invertible: the map `C`
 of the star bonds of the data (`levelStarProjAt`), the operator of `Re Δ^{(j)}` on the
@@ -317,7 +180,7 @@ theorem levelGammaAt_eq_adjoint_comp (n m j : ℕ) (hj : j ≤ n) (V : Config N 
       (P.levelSets n m j hj).coarse) :
     P.levelGammaAt n m j hj V = (P.levelStarProjAt n m j hj V).adjoint ∘ₗ
       P.levelFormOperatorAt n m j hj V ∘ₗ P.levelStarProjAt n m j hj V := by
-  rw [levelStarProjAt_def, levelFormOperatorAt_def]
+  rw [levelStarProjAt_def, levelFormOperatorAt, levelReFormOperatorAt_def]
   exact UnitFormData.starGamma_eq_adjoint_comp G.lieInput_of_compactSpace _ hV
 
 /-! ### The bare maps -/
@@ -536,8 +399,9 @@ theorem exists_blochVertexSymbols_bareLevelStarProjAt [ConnectedSpace G.carrier]
 /-- **The bare map `C` of the star bonds is a Bloch vertex family** (`IsBlochVertexFamilyAlong`):
 the translations complexify (`RealForm.isComplexification_translation`,
 `isComplexification_starRep`, `isComplexification_bondTranslationRep`), and the covariance, the
-smoothness and the symbols are `isCovariantNear_bareLevelStarProjAt`,
-`eventually_contDiffAt_bareLevelStarProjAt` and `exists_blochVertexSymbols_bareLevelStarProjAt`. -/
+smoothness and the symbols are `levelStarProjAt_translate`,
+`eventually_contDiffAt_bareLevelStarProjAt` and `exists_blochVertexSymbols_bareLevelStarProjAt`;
+the assembly is `isBlochVertexFamilyAlong_bareMapFamily`, shared with the forms of the step. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsBlochVertexFamilyAlong atTop (fun m ↦ P.levelStarChart n m j j.is_le)
@@ -554,232 +418,11 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [Connecte
   filter_upwards [eventually_contDiffAt_bareLevelStarProjAt,
     exists_blochVertexSymbols_bareLevelStarProjAt] with P hP hs n j
   obtain ⟨s, h₀, h⟩ := hs n j
-  exact ⟨s,
-    { isComplexification_left m := (P.levelSets n m j j.is_le).isComplexification_starRep
-        (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j) _
-      isComplexification_right m :=
-        isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _
-      isCovariantNear := .of_forall fun m _ ↦ P.isCovariantNear_bareLevelStarProjAt n m j
-      contDiffAt := (hP n j).mono fun _ h _ ↦ h
-      symbol_zero := h₀
-      isComplexification_field _ := RealForm.isComplexification_translation _ _ _
-      hasBlochVertexSymbols := h }⟩
-
-/-! ### The terms of `M_β` -/
-
-/-- **The first term `(Q G₁ Q^*)⁻¹ - 𝖺` of `Δ^{(j)}` is a Bloch vertex family** (Core
-`eq:unit-form`, `thm:unit-lattice`(iii),(iv); Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`): in the regime, for every step `n + 1` and level `j ≤ n`, the family
-`z ↦ M(e^{iz})` of the operators of the term at the configurations `e^{iz}` of the fine lattice
-(`bareMapFamily`), read in the charts of the bonds of `T^{(j)}` (`levelBondChart`) and in that of
-the bonds of the fine lattice (`towerBondChart`) by the cells of `T^{(n+1)}`, is a Bloch vertex
-family (`IsBlochVertexFamilyAlong`): it is covariant near `0` under the translations of `T^{(n+1)}`,
-of class `C²` at `0`, the fibres of its value at `0` have a symbol, and its vertices at the Bloch
-waves have symbols.
-
-**Sorried.** The planned proof stays in the charts of the tower, whose cells are affine over those
-of the levels (`towerBondChart_isAffineIntOver`), with the translations of `T^{(n+1)}` throughout.
-The covariance: the data at the translate of a configuration are the translate of the data
-(`isTranslate_torusUnitData_liftTranslation`), and the term is the pull-back of the same term at the
-translate along the translation of the forms (`LatticeSymm.formPullback_translation`), an isometry,
-by `unitFormBlock_apply_map`, as in the proof of `unitForm_torusUnitData_liftTranslation` through
-`unitForm_apply_map`. `UnitFormData.IsTranslate` carries only the form `Δ`: the pull-back identities
-of the three terms are to be stated once (a `unitFormSum` version of
-`unitForm_torusUnitData_liftTranslation`), and that of `Δ` derived from them. The smoothness and the
-symbols: the averages `Q`, the embedding of the unit lattice into the layers and the pairing of the
-layers are decimated bond-local stencils in the configuration, whose vertices at the Bloch waves
-have the symbols of the stencils
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`); `G₁`, analytic in the
-configuration near `1` (`analyticAt_G1_levelUnitData`), and `(Q G₁ Q^*)⁻¹` are inverses of operators
-of the old sequence (`IsBlochVertexFamilyAlong.inverse`), whose symbols at `0` are read off the
-operators of the sequence at `U = 1` (`IsBlochVertexFamilyAlong.withSymbolZero`); the composites
-follow the Leibniz rule (`IsBlochVertexFamilyAlong.comp`) and the constant `𝖺` the rule for
-constants (`IsBlochVertexFamilyAlong.add_const`). -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelBlockFormOperatorAt
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.levelBondChart n m j j.is_le)
-        (fun m ↦ P.levelBondChart n m j j.is_le) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-          LieSpace.realForm G.lieInput_of_compactSpace)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelFineBondRep n m j)
-        (fun m ↦ P.levelFineBondRep n m j)
-        (fun m _ ↦
-          bareMapFamily G.lieInput_of_compactSpace (P.levelBlockFormOperatorAt n m j j.is_le))
-        s := by
-  -- the covariance: the data at the translate are the translate of the data
-  have _ := @isTranslate_torusUnitData_liftTranslation
-  have _ := @LatticeSymm.formPullback_translation
-  have _ := @unitForm_torusUnitData_liftTranslation
-  -- the charts of the tower are affine over those of the levels: the symbols of the stencils
-  have _ := @ZeroCouplingSetting.towerBondChart_isAffineIntOver
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- `G₁`, `(Q G₁ Q^*)⁻¹`: inverses, their symbols at `0`, the composites, the constant `𝖺`
-  have _ := @analyticAt_G1_levelUnitData.{0}
-  have _ := @IsBlochVertexFamilyAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsBlochVertexFamilyAlong.withSymbolZero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsBlochVertexFamilyAlong.add_const.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
-
-/-- **The second term `⟨H₁ h C̃^{(2)}(·, ·), 𝐉⟩` of `Δ^{(j)}` is a Bloch vertex family** (Core
-`eq:unit-form`, `thm:unit-lattice`(iii),(iv); Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`): in the regime, for every step `n + 1` and level `j ≤ n`, the family
-`z ↦ M(e^{iz})` of the operators of the term at the configurations `e^{iz}` of the fine lattice
-(`bareMapFamily`), read in the charts of the bonds of `T^{(j)}` (`levelBondChart`) and in that of
-the bonds of the fine lattice (`towerBondChart`) by the cells of `T^{(n+1)}`, is a Bloch vertex
-family (`IsBlochVertexFamilyAlong`): it is covariant near `0` under the translations of `T^{(n+1)}`,
-of class `C²` at `0`, the fibres of its value at `0` have a symbol, and its vertices at the Bloch
-waves have symbols.
-
-**Sorried.** The planned proof stays in the charts of the tower, whose cells are affine over those
-of the levels (`towerBondChart_isAffineIntOver`), with the translations of `T^{(n+1)}` throughout.
-The covariance: the data at the translate of a configuration are the translate of the data
-(`isTranslate_torusUnitData_liftTranslation`), and the term is the pull-back of the same term at the
-translate along the translation of the forms (`LatticeSymm.formPullback_translation`), an isometry,
-by `unitFormCurrent_apply_map`, as in the proof of `unitForm_torusUnitData_liftTranslation` through
-`unitForm_apply_map`. `UnitFormData.IsTranslate` carries only the form `Δ`: the pull-back identities
-of the three terms are to be stated once (a `unitFormSum` version of
-`unitForm_torusUnitData_liftTranslation`), and that of `Δ` derived from them. At `z = 0` the current
-`𝐉` of the data at the trivial configuration vanishes (`current_one`), so the term vanishes at `1`
-and its symbol at `0` is `0`; this is the fact that makes `β(1)` real on the real forms. The
-smoothness and the
-symbols: the polar form of `C̃^{(2)}`, the map `h` and the current `𝐉` are local in the
-configuration, decimated bond-local stencils
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`), and `H₁` is an operator of the
-old sequence built from the inverse `G₁` as in the first term; the composites follow the Leibniz
-rule (`IsBlochVertexFamilyAlong.comp`). -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelCurrentFormOperatorAt
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.levelBondChart n m j j.is_le)
-        (fun m ↦ P.levelBondChart n m j j.is_le) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-          LieSpace.realForm G.lieInput_of_compactSpace)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelFineBondRep n m j)
-        (fun m ↦ P.levelFineBondRep n m j)
-        (fun m _ ↦
-          bareMapFamily G.lieInput_of_compactSpace (P.levelCurrentFormOperatorAt n m j j.is_le))
-        s := by
-  -- the covariance: the data at the translate are the translate of the data
-  have _ := @isTranslate_torusUnitData_liftTranslation
-  have _ := @LatticeSymm.formPullback_translation
-  have _ := @unitForm_torusUnitData_liftTranslation
-  -- the charts of the tower are affine over those of the levels: the symbols of the stencils
-  have _ := @ZeroCouplingSetting.towerBondChart_isAffineIntOver
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- the current vanishes at `1`: the term vanishes at `z = 0`
-  have _ := @current_one
-  -- `H₁` composed with the local maps
-  have _ := @IsBlochVertexFamilyAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
-
-/-- **The gauge-fixing term `𝐆^{(2)}` of `Δ^{(j)}` is a Bloch vertex family** (Core
-`eq:unit-gauge-fixing`, `eq:unit-form`, `thm:unit-lattice`(iii),(iv); Supplement `S-sec:symbols`,
-"Symbols", `S-eq:vertex-symbols`): in the regime, for every step `n + 1` and level `j ≤ n`, the
-family `z ↦ M(e^{iz})` of the operators of the term at the configurations `e^{iz}` of the fine
-lattice (`bareMapFamily`), read in the charts of the bonds of `T^{(j)}` (`levelBondChart`) and in
-that of the bonds of the fine lattice (`towerBondChart`) by the cells of `T^{(n+1)}`, is a Bloch
-vertex family (`IsBlochVertexFamilyAlong`): it is covariant near `0` under the translations of
-`T^{(n+1)}`, of class `C²` at `0`, the fibres of its value at `0` have a symbol, and its vertices at
-the Bloch waves have symbols.
-
-**Sorried.** The planned proof stays in the charts of the tower, whose cells are affine over those
-of the levels (`towerBondChart_isAffineIntOver`), with the translations of `T^{(n+1)}` throughout.
-The covariance: the data at the translate of a configuration are the translate of the data
-(`isTranslate_torusUnitData_liftTranslation`), and the term is the pull-back of the same term at the
-translate along the translation of the forms (`LatticeSymm.formPullback_translation`), an isometry,
-by the identity of the gauge-fixing form that `unitForm_apply_map` takes. `UnitFormData.IsTranslate`
-carries only the form `Δ`: the pull-back identities of the three terms are to be stated once (a
-`unitFormSum` version of `unitForm_torusUnitData_liftTranslation`), and that of `Δ` derived from
-them. The smoothness and the symbols: `𝐆^{(2)}` is a sum over the sites `y` of `T^{(n+1)}` of the
-squares of the transports `B̃(y, x)` along the paths of the blocks, a decimated bond-local stencil
-in the configuration with analytic coefficients, whose vertices have the symbols of the stencil
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`). -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelGaugeFormOperatorAt
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.levelBondChart n m j j.is_le)
-        (fun m ↦ P.levelBondChart n m j j.is_le) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-          LieSpace.realForm G.lieInput_of_compactSpace)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelFineBondRep n m j)
-        (fun m ↦ P.levelFineBondRep n m j)
-        (fun m _ ↦
-          bareMapFamily G.lieInput_of_compactSpace (P.levelGaugeFormOperatorAt n m j j.is_le))
-        s := by
-  -- the covariance: the data at the translate are the translate of the data
-  have _ := @isTranslate_torusUnitData_liftTranslation
-  have _ := @LatticeSymm.formPullback_translation
-  have _ := @unitForm_torusUnitData_liftTranslation
-  -- the charts of the tower are affine over those of the levels: the symbols of the stencils
-  have _ := @ZeroCouplingSetting.towerBondChart_isAffineIntOver
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
-
-/-- **The bare operator `M_β` is a Bloch vertex family** (`IsBlochVertexFamilyAlong`): it is
-`M_block - 2 M_current + M_gauge` (`bareMapFamily_levelFormSumOperatorAt`), a real linear
-combination of the Bloch vertex families of the terms of `Δ^{(j)}`
-(`eventually_exists_isBlochVertexFamilyAlong_bareLevelBlockFormOperatorAt`,
-`eventually_exists_isBlochVertexFamilyAlong_bareLevelCurrentFormOperatorAt`,
-`eventually_exists_isBlochVertexFamilyAlong_bareLevelGaugeFormOperatorAt`) by the rules for
-differences, real multiples and sums (`IsBlochVertexFamilyAlong.sub`,
-`IsBlochVertexFamilyAlong.const_smul`, `IsBlochVertexFamilyAlong.add`). -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelFormSumOperatorAt
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.levelBondChart n m j j.is_le)
-        (fun m ↦ P.levelBondChart n m j j.is_le) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-          LieSpace.realForm G.lieInput_of_compactSpace)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelFineBondRep n m j)
-        (fun m ↦ P.levelFineBondRep n m j)
-        (fun m _ ↦
-          bareMapFamily G.lieInput_of_compactSpace (P.levelFormSumOperatorAt n m j j.is_le))
-        s := by
-  filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelBlockFormOperatorAt,
-    eventually_exists_isBlochVertexFamilyAlong_bareLevelCurrentFormOperatorAt,
-    eventually_exists_isBlochVertexFamilyAlong_bareLevelGaugeFormOperatorAt] with P hB hC hg n j
-  obtain ⟨_, hB⟩ := hB n j
-  obtain ⟨_, hC⟩ := hC n j
-  obtain ⟨_, hg⟩ := hg n j
-  simp only [bareMapFamily_levelFormSumOperatorAt]
-  exact ⟨_, (hB.sub (hC.const_smul 2)).add hg⟩
-
-/-- **The bare operator `M_Δ` is a Bloch vertex family** (`IsBlochVertexFamilyAlong`): it is
-`½(M_β + M_βᵀ)` (`bareMapFamily_levelFormOperatorAt`), a real multiple of the sum of a Bloch vertex
-family and of its transpose
-(`eventually_exists_isBlochVertexFamilyAlong_bareLevelFormSumOperatorAt`,
-`IsBlochVertexFamilyAlong.add`, `IsBlochVertexFamilyAlong.adjoint`,
-`IsBlochVertexFamilyAlong.const_smul`). -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelFormOperatorAt
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.levelBondChart n m j j.is_le)
-        (fun m ↦ P.levelBondChart n m j j.is_le) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-          LieSpace.realForm G.lieInput_of_compactSpace)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelFineBondRep n m j)
-        (fun m ↦ P.levelFineBondRep n m j)
-        (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelFormOperatorAt n m j j.is_le))
-        s := by
-  filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelFormSumOperatorAt]
-    with P hP n j
-  obtain ⟨s, hβ⟩ := hP n j
-  simp only [bareMapFamily_levelFormOperatorAt]
-  exact ⟨_, (hβ.add hβ.adjoint).const_smul (2 : ℝ)⁻¹⟩
+  exact ⟨s, P.isBlochVertexFamilyAlong_bareMapFamily
+    (fun m ↦ (P.levelSets n m j j.is_le).isComplexification_starRep
+      (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j) _)
+    (fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _)
+    (fun m ↦ P.levelStarProjAt_translate n m j j.is_le) (hP n j) h₀ h⟩
 
 /-! ### The vertices of `Γ` -/
 
@@ -793,7 +436,7 @@ the fine lattice (`bareMapFamily`, `levelGammaAt`), read in the chart of the sta
 Near `z = 0` the form is `Γ = Cᵀ M_Δ C` (`levelGammaAt_eq_adjoint_comp`, where the average is
 real, `eventually_isRealUnitAverage_levelUnitDataAt_expField`), a composite of the Bloch vertex
 families `C` and `M_Δ` (`eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`,
-`eventually_exists_isBlochVertexFamilyAlong_bareLevelFormOperatorAt`) and of the transpose of `C`:
+`eventually_isLevelBlochForm_unitForm`) and of the transpose of `C`:
 its symbols are given by the rules for composites and transposes
 (`IsBlochVertexFamilyAlong.comp`, `IsBlochVertexFamilyAlong.adjoint`), and the symbols depend only
 on the germs at `0` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`). -/
@@ -809,7 +452,7 @@ theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSp
         (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j j.is_le))
         g₁ g₁' g₁₀ g₂ := by
   filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt,
-    eventually_exists_isBlochVertexFamilyAlong_bareLevelFormOperatorAt] with P hC hM n j
+    eventually_isLevelBlochForm_unitForm] with P hC hM n j
   obtain ⟨s, hs⟩ := hC n j
   obtain ⟨t, ht⟩ := hM n j
   refine ⟨_, _, _, _, (hs.adjoint.comp (ht.comp hs)).hasBlochVertexSymbols.congr_of_eventuallyEq ?_⟩
