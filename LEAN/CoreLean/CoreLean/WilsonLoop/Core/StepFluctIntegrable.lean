@@ -534,7 +534,7 @@ theorem eventually_measurable_bddAbove_stepMovedOldAction [ConnectedSpace G.carr
   refine ⟨?_, C, Set.forall_mem_image.2 fun A hA ↦ hC (Set.mem_image_of_mem _ (hmov A hA))⟩
   convert hM.sub hPm using 1
   funext A
-  simp only [Set.domRestrict_apply, Pi.sub_apply, torusMovedExponent, add_sub_cancel_left]
+  simp only [Set.domRestrict_apply, Pi.sub_apply, torusMovedExponent_eq, add_sub_cancel_left]
 
 /-- **The fluctuation integrand of the step is integrable at the data `e^{iB}` near `B = 0`**
 (Core, `thm:small-field-step`(iii), whose right side is finite, and `thm:fluctuation-integral`, by
@@ -571,7 +571,7 @@ theorem eventually_integrable_stepFluctIntegrand [ConnectedSpace G.carrier] :
           (GField.expChart B)), Set.forall_mem_image.2 fun A hA ↦ ?_⟩
   have h₂ := hC₂ (Set.mem_image_of_mem _ hA)
   have h₁ := hC₁ (Set.mem_image_of_mem _ hA)
-  rw [torusExponent]
+  rw [torusExponent_eq]
   linarith
 
 /-- **The fluctuation integral of the step is positive at the data `e^{iB}` near `B = 0`** (Core,

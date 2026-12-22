@@ -238,6 +238,7 @@ theorem measurable_torusMovedExponent {j : ℕ} (hj : j + 1 ≤ n)
   have ha₈ := mul_fluctCoordRadius_le hr.pos S.L_pos
   have hmov := (h𝒲.measurable_torusBackground (Nat.le_of_succ_le hj)).comp
     (hWA.measurable_torusMovedField ha₈)
+  simp only [torusMovedExponent_eq]
   exact (hWA.measurable_torusRemainder ha₈
     (h𝒲.measurable_torusBackground (Nat.le_of_succ_le hj)) hΓ).add
     (hE.comp (hmov.subtype_mk (h := fun x ↦ h𝒲.mem_torusAveragesIn_moved hj (hW x) (hA x))))

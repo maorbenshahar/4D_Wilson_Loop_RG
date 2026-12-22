@@ -148,7 +148,7 @@ theorem eventually_analyticAt_stepExponent [ConnectedSpace G.carrier] :
     ⟨(hχ j).1, (hχ j).2.trans (min_le_right _ _)⟩
   refine ((hP n m hm (g n) (t n) (hg n) ((hχ n).2.trans (min_le_left _ _)) A hA).add
     (hE g β χ t hg hχ₂ n m hm A hA)).congr (.of_forall fun p ↦ ?_)
-  simp only [Pi.add_apply, torusExponent, add_sub_assoc]
+  simp only [Pi.add_apply, torusExponent_eq, add_sub_assoc]
 
 /-- **The fluctuation part of the step functional is analytic at `0`** (Core,
 `thm:small-field-step`(i): the family `𝐄^{(n+1)}` is a family of regular terms, whose terms are
