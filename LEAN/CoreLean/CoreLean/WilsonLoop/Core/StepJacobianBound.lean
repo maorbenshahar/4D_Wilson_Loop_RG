@@ -147,8 +147,7 @@ theorem stepJacobianRatio_pos (Ω : ℓ.newRegions hk) {Vout : ℓ.stepOutBonds 
   have h3 := C.three_le_cellNum_succ hk
   refine div_pos (hS.fluctJacobian_pos H.cubeTest.hr C.odd_L h3 T.hyp.mul_stepRadius_le
     (H.norm_lieForm_stepScaledFluct_le ℓ T.hLR Ω T.hyp.g_pos.le (H.stepRadius_nonneg O n) hA))
-    (lt_of_lt_of_le ?_ (hS.le_fluctJacobian_zero H.cubeTest.hG H.cubeTest.hr C.odd_L h3
-      T.hyp.mul_stepRadius_le (H.stepRadius_nonneg O n)))
+    (lt_of_lt_of_le ?_ (hS.le_fluctJacobian_zero H.cubeTest.hG H.cubeTest.hr C.odd_L h3))
   have := haarDensityZero_pos H.cubeTest.hG
   have := C.odd_L.pos
   positivity
