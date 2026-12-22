@@ -28,10 +28,8 @@ without comment; the exchange needs each summand to be integrable on the domain
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HistoryTests.StepIdentitySetting.exists_forall_norm_regionFluctIntegral_le`:
-  the bound uniform on `T₂`.
-* `StepIdentitySetting.outerFactor_smul_regionFluctIntegral_eq`: the summand of `Λ` after the
-  change of variables, at every `W ∈ 𝒲`.
+* `CoreLean.WilsonLoop.HistoryTests.StepIdentitySetting.outerFactor_smul_regionFluctIntegral_eq`:
+  the summand of `Λ` after the change of variables, at every `W ∈ 𝒲`.
 * `StepIdentitySetting.integrableOn_smul_regionFluctIntegral`,
   `StepIdentitySetting.integrableOn_smul_regionChangeTerm`: the summand of `Λ`, before and after
   the change of variables, is integrable on `T₂`.
@@ -81,21 +79,6 @@ namespace StepIdentitySetting
 
 variable (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Φ : GField G (C.cellNum n) → E}
-
-/-! ### The bound uniform on `T₂` -/
-
-/-- **The term of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables is bounded uniformly on `T₂`**
-(Core, tacit in the proof of `lem:step-term`), for a bounded function `Φ`: by the volume of the
-domain of the integral over `A` (compact, `isCompact_fluctDomain`) times the uniform bound of the
-integrand over `A` (`exists_forall_norm_fluctIntegrand_le`), since `𝟏_Λ` is at most `1`.  The
-constant serves every `Λ`. -/
-theorem exists_forall_norm_regionFluctIntegral_le (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
-    (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞) :
-    ∃ c, ∀ (Λ : Finset (C.r (n + 1) hk).Idx) (Vout : ℓ.stepOutBonds Ω → G.carrier)
-      (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier), w ∈ T.regularSet Ω Vout →
-      ‖T.regionFluctIntegral Ω R t' Λ Φ w Vout‖ ≤ c := by
-  obtain ⟨c, hc⟩ := T.exists_forall_norm_setIntegral_smul_fluctIntegrand_le hΦb Ω R
-  exact ⟨c, fun Λ Vout w hw ↦ hc _ (fun _ ↦ CubeSystem.norm_regionIndicator_le_one) Vout w hw⟩
 
 /-! ### The change of variables of one region, with the outer factors -/
 
