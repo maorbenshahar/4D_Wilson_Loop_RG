@@ -201,6 +201,24 @@ namespace CollectionRadii
 
 variable (R : CollectionRadii) (C : CubeSystem)
 
+/-- Radii of the collection which are all `1`, with `θ = 1/2`.  They are not the Core's, and serve
+where no condition reads them. -/
+def witness : CollectionRadii where
+  ρ₀ _ := 1
+  ρ₁ _ := 1
+  ρ₂ _ := 1
+  θ := 1 / 2
+  ρbar₀ := 1
+  ρbar₁ := 1
+  ρbar₂ := 1
+  ρ₀_pos _ := one_pos
+  ρ₁_pos _ := one_pos
+  ρ₂_pos _ := one_pos
+  θ_mem := by norm_num
+  ρbar₀_pos := one_pos
+  ρbar₁_pos := one_pos
+  ρbar₂_pos := one_pos
+
 theorem θ_pos : 0 < R.θ := lt_of_lt_of_le (by norm_num) R.θ_mem.1
 
 /-- **The conditions `eq:collection-depth` on a depth `D` at the scale `j`** (Core,

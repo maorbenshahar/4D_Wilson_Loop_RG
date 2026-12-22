@@ -23,7 +23,8 @@ and every history" about constants of the construction are not vacuous.
   `q₁`, with the bound `p^*` on them.
 * `ConstructionExponents.wl`: a choice which satisfies the conditions of [WL] at stage 0
   (`ConstructionExponents.wl_conditions`).
-* `PreCouplingConstants`: the constants chosen before `γ`.
+* `PreCouplingConstants`: the constants chosen before `γ`; `PreCouplingConstants.witness`: some such
+  constants, which show that there are any.
 * `PreCouplingConstants.IsSmallCoupling`: the conditions of `ParameterConstants` on `γ`.
 * `PreCouplingConstants.toParameterConstants`: the constants of the construction from both, and
   `ParameterConstants.toPreCouplingConstants` back.
@@ -49,9 +50,35 @@ and every history" about constants of the construction are not vacuous.
   `ParameterConstants` extends `TubeClass`, which holds `γ`, so it cannot extend a structure without
   `γ` unless the whole chain of structures is changed.  The round trip
   `ParameterConstants.toParameterConstants_toPreCouplingConstants` checks that no field is lost.
-* All constants before `γ` are free, so that a user can prescribe them (`A = 2 c ln L`, the block
-  size of a `ZeroCouplingSetting`, any `C_W ≥ 0`) or take them large after the numbers of the Core.
-  Only the exponents of stage 0, which nothing earlier constrains, have a named choice.
+* All constants before `γ` are fields, and the construction prescribes each of them at its stage of
+  [WL] `app:constants` (next item).  Only the exponents, which nothing earlier constrains, have a
+  named choice (`ConstructionExponents.wl`).
+* **The stages of [WL] `app:constants`**, and what holds the constants of each stage.  A choice of
+  the constants of the stages 0, 2, 3 and 6 which meets all the prescriptions together is
+  `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, and the run data for all small `γ`
+  after it are `PreCouplingConstants.eventually_exists_isWLRun` (`Proof/RunFamily.lean`), whose
+  arguments have the names of the last column.
+
+  | Stage | Constants | Lean |
+  | --- | --- | --- |
+  | 0 | `β₀` and the exponents | `C.toConstructionExponents` |
+  | 0 | `β = 3/80`, `κ_s = β/30` | `wlCascadeBeta`, `C.κs` |
+  | 1 | `L` | the parameter `L` |
+  | 2 | `r_G`, the numbers of `thm:minimiser` | the setting `P : ZeroCouplingSetting G L` |
+  | 2 | `A = 2 c ln L` | `C.A` |
+  | 2 | `M_c`, the numbers of the Core on a step | `eMc`, `Q : StepConstants` |
+  | 2 | `K_m` | `RunNumbers.Km` |
+  | 3 | `κ`, the radii of the collection | `RunNumbers.κ`, `RunNumbers.collection` |
+  | 3 | the ratio `C^α_1 / C^α_0` | `C.Cα₁ / C.Cα₀` |
+  | 3 | `M₂`, `M` | `C.eM₂`, `C.m = P.e` |
+  | 4 | the constants of the terms | `T : TermConstants` |
+  | 5 | `a_⋆` | the argument `aStar` |
+  | 6 | `C_W`, `δ'` | `C.CW`, `C.δ` |
+  | 6 | `A₁ / A₀`, `A₀`, `C^α_0`, then `γ_♯` | the other fields of `C` |
+  | 6 | `γ`, last | `C.IsSmallCoupling γ` |
+
+  The numbers `s = c₉ M^{-10}` and `M₀` are computed from `M` and the numbers of the box
+  (`MinimiserConstants.BoxConstants`).
 * The bounds `b_* = A / 2` and `b^* = 3 A / 2` ([WL] `eq:tube-class-constants`) are functions of
   `A`, and the conditions `1 ≤ p^*` and `r ≤ p^*` follow from `ν_L ≤ p^*`; none of them is a field.
 * [WL] calls `p^*` a bound on all the exponents.  As in `ParameterConstants`, `q₀ ≤ p^*` is not
@@ -366,36 +393,45 @@ theorem eventually_exists_toParameterConstants {p : ParameterConstants L → Pro
   filter_upwards [h, C.eventually_isSmallCoupling] with γ hp hγ
   exact ⟨hγ, hp hγ⟩
 
-/-- **There are constants chosen before `γ` for every odd `L ≥ 3`**: the exponents `wl`, with the
-block sizes `M₂ = 1` and `M = L²`. -/
+/-- **Some constants chosen before `γ`**, for an odd `L ≥ 3`, with prescribed block sizes
+`M₂ = L^{eM₂}`, `M = L^m` and softness `κ_s`: the exponents are `ConstructionExponents.wl`, and the
+other numbers have simple values which are not those of [WL] (`A = 1`, `C_W = 0`, `γ_♯ ≡ 1`, and `1`
+for `A₀`, `A₁`, `C^α_0`, `C^α_1`).  They show that there are such constants; those of the
+construction are given by all the fields (see the module docstring). -/
+@[simps toConstructionExponents A δ m eM₂ CW γsharp A₀ A₁ Cα₀ Cα₁ κs]
+def witness (hodd : Odd L) (hL : 3 ≤ L) {eM₂ m : ℕ} (hm : eM₂ + 2 ≤ m) {κs : ℝ} (hκ : 0 < κs)
+    (hκ' : κs ≤ 1) : PreCouplingConstants L where
+  toConstructionExponents := .wl
+  odd_L := hodd
+  three_le_L := hL
+  A := 1
+  δ := 0
+  m := m
+  eM₂ := eM₂
+  CW := 0
+  γsharp _ := 1
+  A₀ := 1
+  A₁ := 1
+  Cα₀ := 1
+  Cα₁ := 1
+  κs := κs
+  A_pos := one_pos
+  δ_nonneg := le_rfl
+  δ_le := by norm_num
+  eM₂_add_two_le := hm
+  CW_nonneg := le_rfl
+  γsharp_pos _ _ := one_pos
+  γsharp_anti _ _ _ _ := le_rfl
+  A₀_pos := one_pos
+  A₁_pos := one_pos
+  Cα₀_pos := one_pos
+  Cα₁_pos := one_pos
+  κs_pos := hκ
+  κs_le_one := hκ'
+
+/-- **There are constants chosen before `γ` for every odd `L ≥ 3`** (`witness`). -/
 theorem nonempty (hodd : Odd L) (hL : 3 ≤ L) : Nonempty (PreCouplingConstants L) :=
-  ⟨{ ConstructionExponents.wl with
-      odd_L := hodd
-      three_le_L := hL
-      A := 1
-      δ := 1 / 5
-      m := 2
-      eM₂ := 0
-      CW := 0
-      γsharp := fun _ ↦ 1
-      A₀ := 1
-      A₁ := 1
-      Cα₀ := 1
-      Cα₁ := 1
-      κs := 1
-      A_pos := one_pos
-      δ_nonneg := by norm_num
-      δ_le := le_rfl
-      eM₂_add_two_le := le_rfl
-      CW_nonneg := le_rfl
-      γsharp_pos := fun _ _ ↦ one_pos
-      γsharp_anti := fun _ _ _ _ ↦ le_rfl
-      A₀_pos := one_pos
-      A₁_pos := one_pos
-      Cα₀_pos := one_pos
-      Cα₁_pos := one_pos
-      κs_pos := one_pos
-      κs_le_one := le_rfl }⟩
+  ⟨witness hodd hL (Nat.zero_add 2).le one_pos le_rfl⟩
 
 end PreCouplingConstants
 

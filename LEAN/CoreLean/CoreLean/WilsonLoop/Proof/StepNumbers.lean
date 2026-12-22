@@ -22,6 +22,7 @@ meet are then upper bounds on `δ̄_n` by constants, `R_{n+1} ≥ 50`, and upper
 * `DensityConstants.HasPreCouplingNumbers`: the constants of the densities have given numbers of
   `thm:minimiser`, a given block size `M_c`, and the mean transports;
   `RunData.HasPreCouplingNumbers`: so have the run data, with given numbers of `lem:old-tests`.
+* `DensityConstants.HasOperationNumbers`: the operations have given numbers `M₀` and `a_⋆`.
 * `PreCouplingConstants.FitsStepConstants`: the conditions between the constants chosen before `γ`,
   the block size `M_c` and the numbers of the results of the Core on a step.
 * `StepConstants.IsSmallThreshold`: the upper bounds on `δ̄_n` which the results ask.
@@ -73,6 +74,13 @@ structure DensityConstants.HasPreCouplingNumbers {C : CubeSystem} (c : DensityCo
   eMc_eq : c.eMc = eMc
   /-- The deviation tests use the mean transports. -/
   usesMeanTransports : c.historyTests.UsesMeanTransports
+
+/-- **The operations of the constants have the numbers `M₀` and `a_⋆` at every order** (Core
+`sec:treated-regions`, `prop:box-general`): the numbers of the data of the operation which
+`prop:history-regular` reads. -/
+def DensityConstants.HasOperationNumbers {C : CubeSystem} (c : DensityConstants C G)
+    (M₀ aStar : ℝ) : Prop :=
+  ∀ j, (c.op j).M₀ = M₀ ∧ (c.op j).aStar = aStar
 
 namespace RunData
 
@@ -406,7 +414,8 @@ constants with this `γ`, run data of the tube with these numbers and the mean t
 (`RunData.HasPreCouplingNumbers`) satisfy the hypotheses of the Core on the numbers of the step at
 every order of every history (`RunData.IsStepNumbers`).  The bounds of
 `ParameterConstants.TubeSetting.IsRunData.isStepNumbers` hold for small `γ` by
-`Proof/TubeSmallness.lean`. -/
+`Proof/TubeSmallness.lean`.  That such run data exist is
+`PreCouplingConstants.eventually_isStepNumbers_runData` (`Proof/RunDataExist.lean`). -/
 theorem PreCouplingConstants.eventually_isStepNumbers {L : ℕ} {C : PreCouplingConstants L} {rG : ℝ}
     {K : MinimiserConstants G rG L} {hrG : G.IsLogRadius rG} {hG : G.LieInput} {eMc : ℕ}
     {Q : StepConstants} (hQ : K.IsStepConstants hrG hG eMc Q) (hC : C.FitsStepConstants eMc Q) :

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoxBackground
+import CoreLean.WilsonLoop.Core.StepConstants
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Proof.HistoryDensity
 
@@ -29,6 +30,10 @@ This file names these numbers and the predicate which pins them in run data.
   numbers `c₁₀`, `C₁₄` of `prop:box-general` for them;
   `BoxConstants.smallness` (`c₉ M^{-10}`) and `BoxConstants.cutoffScale` (`M₀`).
 * `wlCascadeBeta`: the constant `β = 3/80` of the cascade.
+* `ROperationParams.witness`: data of the operation with given width and `a_⋆` and with
+  `β = 3/80`; its depth, thresholds and `M₀` are placeholders.
+* `RunNumbers`, `RunData.HasRunNumbers`: the numbers of a run which the conditions on the smallness
+  of `γ` in the existence of the run data do not read, and that run data have them.
 * `RunData.HasCoreNumbers`: the run data have `s = c₉ M^{-10}`, `M₀` and `β = 3/80` at every order,
   for numbers of the box of their numbers of `thm:minimiser`.
 * `RunData.withCoreNumbers`: the run data with these numbers in place of their own.
@@ -36,7 +41,9 @@ This file names these numbers and the predicate which pins them in run data.
 ## Main statements
 
 * `MinimiserConstants.IsMinimalOrbit.nonempty_boxConstants`: the numbers of the box exist
-  (from `exists_isFreeDataConstants_isCriticalClosedConstants` and `box_general`).
+  (from `exists_isFreeDataConstants_isCriticalClosedConstants` and `box_general`);
+  `MinimiserConstants.IsStepConstants.nonempty_boxConstants`: so they do at the block size `M_c` of
+  the results of the Core on a step.
 * `RunData.hasCoreNumbers_withCoreNumbers`,
   `ParameterConstants.TubeSetting.IsRunData.withCoreNumbers`,
   `RunData.isStepNumbers_withCoreNumbers_iff`: the run data with these numbers have them, and are
@@ -75,6 +82,8 @@ This file names these numbers and the predicate which pins them in run data.
   `def:cascade`, `def:box-weight`, `lem:r-integrals`, `sec:constants`.
 * [WL] `app:constants` (stage 0), `def:construction`.
 -/
+
+open scoped ENNReal
 
 noncomputable section
 
@@ -120,6 +129,15 @@ theorem IsMinimalOrbit.nonempty_boxConstants [ConnectedSpace G.carrier]
   let ⟨_, _, h₁, h₂⟩ := exists_isFreeDataConstants_isCriticalClosedConstants hr hG K hK eMc hMc
   let ⟨_, _, h₃⟩ := box_general hr hG K hK eMc hMc h₁
   ⟨⟨_, _, _, _, h₁, h₂, h₃⟩⟩
+
+/-- **The numbers of the box exist** for the numbers of `thm:minimiser` and the block size `M_c` of
+the results of the Core on a step (`MinimiserConstants.IsStepConstants`), which has
+`M_c ≥ L (R₂ + 1) M₁`. -/
+theorem IsStepConstants.nonempty_boxConstants [ConnectedSpace G.carrier] {Q : StepConstants}
+    (hQ : K.IsStepConstants hr hG eMc Q) : Nonempty (K.BoxConstants hr hG eMc) := by
+  refine hQ.isMinimalOrbit.nonempty_boxConstants (le_trans ?_ hQ.L_mul_R₂_add_one_mul_M₁_le)
+  exact Nat.mul_le_mul_right _ ((Nat.le_succ _).trans
+    (Nat.le_mul_of_pos_left _ (zero_lt_one.trans K.one_lt_L)))
 
 namespace BoxConstants
 
@@ -185,9 +203,80 @@ theorem wlCascadeBeta_le : wlCascadeBeta ≤ 1 / 4 := by
 
 /-! ### The numbers of the operation of a run -/
 
+/-- **Data of the operation with a given width and a given `a_⋆`**, and `β = 3/80`.  The depth, the
+thresholds `δ'_i` and `M₀` have the value `1`, which is not the Core's: on a tube the first two are
+replaced by the parameters of the tube (`ParameterConstants.TubeSetting.runData`), and `M₀` by
+`MinimiserConstants.BoxConstants.cutoffScale` in the run data with the Core's numbers
+(`RunData.withCoreNumbers`).
+
+The width and `a_⋆` enter the densities, and no value is chosen here: the Core takes for the width
+of the order `n` that of the fresh density of this order (`def:treated-components`(v), the remark
+before `prop:step-locality`), and `a_⋆ ≤ a_∘ ≤ a^v_1 / (8 B₃)` (`eq:a-star`), and
+[WL] `app:constants`, stage 5, further `a_⋆ ≤ c_⋆ e^{-224 κ₁}`.  For `a_⋆ ≥ 1` the test
+of the regularity of the data with the constant `2 a_⋆` would be empty. -/
+def ROperationParams.witness (width : ℕ) (hw : 3 ≤ width) {aStar : ℝ} (ha : 0 < aStar) :
+    ROperationParams where
+  depth := 1
+  one_le_depth := le_rfl
+  width := width
+  three_le_width := hw
+  δ' _ := 1
+  δ'_pos _ := one_pos
+  β := wlCascadeBeta
+  β_pos := wlCascadeBeta_pos
+  β_le := wlCascadeBeta_le
+  M₀ := 1
+  M₀_pos := one_pos
+  aStar := aStar
+  aStar_pos := ha
+
+/-- **The numbers of a run which the conditions on the smallness of `γ` in the existence of the run
+data do not read** (`PreCouplingConstants.eventually_exists_isWLRun`): the rate `κ`
+([WL] `app:constants`, stage 3), the radii `ρ`, `ρ̄` and the number `θ` of the collection (Core
+`def:collection`, `def:evaluation-pairs`), the factor `K_m` of the second threshold of a step (Core
+`def:step-regions`(vi)), and the width of the operation of every order (Core
+`def:treated-components`(v)).
+
+They enter the densities, so the existence statements on the runs take them as arguments, for every
+tube setting and after `γ`: the radii `ρ_i` are functions of the tube, and so is the width of the
+order `n`, which the Core takes from the locality of the fresh density of this order (the remark
+before `prop:step-locality`), whereas `κ` and `K_m` are chosen before `γ`, which is a special
+case.
+
+A result whose threshold for `γ` depends on one of these numbers has to bound the number before `γ`
+in its own statement.  Known so far:
+
+* `K_m`: Core `lem:inner-mean` asks `(π/2) K_m C₁₂ e^{-½ δ₃ L M R_{n+1}} ε_n ≤ ϑ_n`, a condition on
+  `R_{n+1}` and so on `γ` (not formalised; the Core's `K_m` depends on `L` and `G` only);
+* `κ`: `ZeroCouplingSetting.exists_regularTerms_fluctFunctional_chain` (Core
+  `thm:small-field-step`; `sorry`) chooses `κ`, with the numbers `RegularFamilyNumbers`, before
+  `γ`. -/
+structure RunNumbers where
+  /-- The rate `κ`. -/
+  κ : ℝ
+  /-- The radii of the collection. -/
+  collection : CollectionRadii
+  /-- The factor `K_m`. -/
+  Km : ℝ≥0∞
+  one_le_Km : 1 ≤ Km
+  /-- The width of the operation of the order `j`. -/
+  width : ℕ → ℕ
+  three_le_width : ∀ j, 3 ≤ width j
+
 namespace RunData
 
 variable {C : CubeSystem} (𝔇 : RunData C G)
+
+/-- **The run data have the numbers `R`.** -/
+structure HasRunNumbers (R : RunNumbers) : Prop where
+  /-- The rate of the constants is `κ`. -/
+  κ_eq : 𝔇.c.κ = R.κ
+  /-- The radii of the collection are those of `R`. -/
+  collection_eq : 𝔇.c.collection = R.collection
+  /-- The factor of the second threshold is `K_m`. -/
+  Km_eq : 𝔇.Km = R.Km
+  /-- The operation of every order has the width of `R`. -/
+  width_eq : ∀ j, (𝔇.op j).width = R.width j
 
 /-- The numbers of the box at the numbers of `thm:minimiser` and the block size `M_c` of the
 constants of the densities of the run data. -/

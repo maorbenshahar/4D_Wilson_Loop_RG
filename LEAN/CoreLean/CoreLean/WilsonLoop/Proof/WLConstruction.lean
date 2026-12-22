@@ -679,8 +679,9 @@ which fails at some setting of every set of `regime`
 construction as `FlowData.isWLConstruction_rgConstructionOfSteps`: a `FlowData` whose coefficients
 are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on the histories and
 `|β_{k+1} + β^c_{k+1} - b_{k+1}| ≤ δ'`), run data of the construction
-(`ParameterConstants.RunFamily.eventually_exists_isWLRun`), and step coefficients with which the
-ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
+(`PreCouplingConstants.eventually_exists_isWLRun`, for every small `γ` and the constants chosen
+before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`), and step coefficients with
+which the ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
 `lem:coefficients`). -/
 theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L]
@@ -692,7 +693,11 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
       P.ExistsWLConstruction T CW fun _ ↦ True := by
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
-  have _ := @ParameterConstants.RunFamily.eventually_exists_isWLRun
+  -- The constants are chosen before `γ`, and the run data exist for every small `γ`.
+  have _ := @ZeroCouplingSetting.eventually_exists_fitsStepConstants
+  have _ := @PreCouplingConstants.eventually_exists_toParameterConstants
+  have _ := @MinimiserConstants.IsStepConstants.nonempty_boxConstants
+  have _ := @PreCouplingConstants.eventually_exists_isWLRun
   -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
   -- (`TubeSetting.HasRIntegralsSteps`, ledger #675).

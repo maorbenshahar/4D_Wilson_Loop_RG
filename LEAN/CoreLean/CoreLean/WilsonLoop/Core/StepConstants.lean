@@ -31,6 +31,9 @@ with a lower rate `δ₂` (`IsOldTestsConstants.exists_isBoundaryChangeConstants
 * `MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants`: they exist for every large
   block size `M_c`, "large" in terms of the numbers of `thm:minimiser`.  This rests on the open
   steps of `lem:old-tests` (`MinimiserConstants.IsMinimalOrbit.eventually_isOldTestsConstants`).
+* `ZeroCouplingSetting.exists_eventually_isStepConstants`: a block size `M_c`, beyond any given
+  bound, and numbers `Q` can be chosen as functions of the numbers of `thm:minimiser`, and every
+  setting of the construction has room for them.
 
 ## References
 
@@ -72,6 +75,13 @@ small ratio `A₁ / A₀`. -/
 theorem StepConstants.min_c₈_C₁₂_pos (Q : StepConstants) :
     0 < min Q.O.c₈ (Real.pi / 2 * Q.O.C₁₂) :=
   lt_min Q.O.c₈_pos (mul_pos Real.pi_div_two_pos Q.C₁₂_pos)
+
+instance : Nonempty StepConstants :=
+  ⟨{ O := ⟨1, 1, 1, one_pos, zero_le_one, one_pos⟩
+     B := ⟨1 / 64, 24, by norm_num, le_rfl, le_rfl⟩
+     cRef := 1
+     C₁₂_pos := one_pos
+     cRef_pos := one_pos }⟩
 
 namespace MinimiserConstants
 
@@ -124,6 +134,39 @@ theorem IsMinimalOrbit.eventually_exists_isStepConstants [ConnectedSpace G.carri
     heMc.trans (Nat.lt_pow_self K.one_lt_L).le, hO.mono (OldTestsConstants.withδ₂_le hle), hB, href⟩
 
 end MinimiserConstants
+
+/-- **The settings of the construction have room for the numbers of the Core on a step** ([WL]
+`app:constants`, stages 2 and 3; Core `lem:old-tests`, `prop:boundary-change`,
+`eq:layer-condition`): for a compact connected group there are a block size `M_c = L^e` of the
+minimal sequences, beyond any given bound `f`, and numbers `Q` of the results of the Core on a step,
+all functions of the log radius and the numbers of `thm:minimiser`, such that at every setting `P`
+whose block size `M` is large after its numbers of `thm:minimiser` (`wlRegime`), `L² M_c ≤ M` and
+`Q` are numbers of the results for the numbers of `P` and `M_c`.
+
+`M_c` and `Q` do not depend on `M`, as in the sources, where `M` is chosen after them: every further
+lower bound on `M` in terms of them holds at the settings of `wlRegime`
+(`eventually_le_blockExp`). -/
+theorem ZeroCouplingSetting.exists_eventually_isStepConstants (G : GaugeGroup N) [NeZero N]
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ)
+    (f : (Σ r, MinimiserConstants G r L) → ℕ) :
+    ∃ (e : (Σ r, MinimiserConstants G r L) → ℕ)
+      (Q : (Σ r, MinimiserConstants G r L) → StepConstants), (∀ σ, f σ ≤ e σ) ∧
+      ∀ᶠ P in wlRegime G L, e ⟨P.r, P.K⟩ + 2 ≤ P.e ∧
+        P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace (e ⟨P.r, P.K⟩)
+          (Q ⟨P.r, P.K⟩) := by
+  have key (σ : Σ r, MinimiserConstants G r L) : ∃ (e : ℕ) (Q : StepConstants), f σ ≤ e ∧
+      ∀ hr : G.IsLogRadius σ.1, σ.2.IsMinimalOrbit hr G.lieInput_of_compactSpace →
+        σ.2.IsStepConstants hr G.lieInput_of_compactSpace e Q := by
+    by_cases h : ∃ hr : G.IsLogRadius σ.1, σ.2.IsMinimalOrbit hr G.lieInput_of_compactSpace
+    · obtain ⟨hr, hK⟩ := h
+      obtain ⟨e, ⟨Q, hQ⟩, he⟩ :=
+        (hK.eventually_exists_isStepConstants.and (eventually_ge_atTop (f σ))).exists
+      exact ⟨e, Q, he, fun _ _ ↦ hQ⟩
+    · exact ⟨f σ, Classical.arbitrary _, le_rfl, fun hr hK ↦ absurd ⟨hr, hK⟩ h⟩
+  choose e Q hf hQ using key
+  refine ⟨e, Q, hf, ?_⟩
+  filter_upwards [eventually_le_blockExp fun σ ↦ e σ + 2] with P hP
+  exact ⟨hP, hQ ⟨P.r, P.K⟩ P.isLogRadius P.isMinimalOrbit⟩
 
 end WilsonLoop
 
