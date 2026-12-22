@@ -1407,6 +1407,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDomain
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.SmulSection
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
@@ -1623,6 +1624,7 @@ import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
+import CoreLean.WilsonLoop.Lattice.GaugeHaar
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.GlueIntegral
@@ -1632,6 +1634,7 @@ import CoreLean.WilsonLoop.Lattice.ResampleComm
 import CoreLean.WilsonLoop.Lattice.ResampleDensity
 import CoreLean.WilsonLoop.Lattice.ResampleProd
 import CoreLean.WilsonLoop.Lattice.RootedForest
+import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.SitePeriodic
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
