@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.CubeSystemSides
 import CoreLean.WilsonLoop.Core.LocalisedBackground
 import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
@@ -76,20 +77,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The deviation of two fields at a bond is symmetric -/
-
-/-- **The deviation at a bond is symmetric**: `‖V(b) W(b)⁻¹ - 1‖ = ‖W(b) V(b)⁻¹ - 1‖`, the
-matrices being unitary (Core, `lem:average`(i): "`‖W⁻¹ - 1‖ = ‖W - 1‖`").  Its home is next to
-`bondDeviation` (`Core/DeviationTest.lean`); it is here to spare the dependents of that file a
-rebuild. -/
-theorem bondDeviation_comm {G : GaugeGroup N} {m : ℕ} (V W : GField G m) (b : Fin 4 × Site m) :
-    bondDeviation V W b = bondDeviation W V b := by
-  have hU : LatticePaths.IsU ((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) :=
-    G.unitary _ (Subtype.prop _)
-  have e : W b.1 b.2 * (V b.1 b.2)⁻¹ = (V b.1 b.2 * (W b.1 b.2)⁻¹)⁻¹ := by group
-  rw [bondDeviation, bondDeviation, e, Subgroup.coe_inv, ENNReal.coe_inj, ← NNReal.coe_inj,
-    coe_nnNorm, coe_nnNorm, LatticePaths.norm_inv_sub_one' hU]
 
 /-! ### The bonds of `𝖲` in the boundary region -/
 

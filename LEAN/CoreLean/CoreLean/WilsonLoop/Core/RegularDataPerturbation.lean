@@ -1,7 +1,7 @@
 import CoreLean.RetainedBackgroundMovedDataRegular
 import CoreLean.WilsonLoop.Core.AveragesRegularData
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.LocalDeviationTest
+import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.MinimiserLocality
 import CoreLean.WilsonLoop.Core.SupportBridge
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
@@ -63,9 +63,6 @@ data on the bonds of the layers with both ends in the support only
   lemmas next to `Data.EqOnLayers` (`Core/ConstraintLocality.lean`) and `bondDeviation`
   (`Core/DeviationTest.lean`); they are here to spare the many dependents of those files a
   rebuild.
-* **No symmetry.**  The deviation is symmetric in the two data (`bondDeviation_comm`,
-  `Core/LocalisedBackgroundStep.lean`); `Data.DeviationOnLayersLe.symm` is not stated here, that
-  file not being among the imports of this one.
 * **The constants.**  The thresholds and constants depend on `G`, `r_G` and `L` only.  The Core
   has `‖B‖_∞ ≤ C_d ε₁` with `C_d ≤ 1`; upstream's statement and these take `‖B‖_∞ ≤ ε₁`.
 
@@ -298,6 +295,11 @@ omit [CompactSpace G.carrier] [NeZero N] in
 theorem mono (h : V.DeviationOnLayersLe D W V₀ δ) (hδ : δ ≤ δ') (hW : W' ⊆ W) :
     V.DeviationOnLayersLe D W' V₀ δ' :=
   fun j hj b hb h₁ h₂ ↦ (h j hj b hb (hW h₁) (hW h₂)).trans (ENNReal.ofReal_le_ofReal hδ)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The deviation is symmetric in the two data (`bondDeviation_comm`). -/
+theorem symm (h : V.DeviationOnLayersLe D W V₀ δ) : V₀.DeviationOnLayersLe D W V δ :=
+  fun j hj b hb h₁ h₂ ↦ (bondDeviation_comm (V₀ j) (V j) b).trans_le (h j hj b hb h₁ h₂)
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The triangle inequality of the deviations** (`bondDeviation_le_add`): if `V` deviates from
