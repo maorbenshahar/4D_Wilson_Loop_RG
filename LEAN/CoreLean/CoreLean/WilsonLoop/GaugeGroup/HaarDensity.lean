@@ -337,6 +337,13 @@ field `V(b) = e^{igA(b)} V₀(b)` of a bond is, at `A = 0`, the Lebesgue measure
 def haarBondConstant (g : ℝ) : ℝ :=
   Module.finrank ℝ (LieSpace hG) * Real.log g + Real.log (haarDensityZero hG)
 
+/-- The exponential of the constant of a bond is the factor `g^{dim 𝔤} σ₀`, for `g > 0`. -/
+theorem exp_haarBondConstant {g : ℝ} (hg : 0 < g) :
+    Real.exp (haarBondConstant hG g) =
+      g ^ Module.finrank ℝ (LieSpace hG) * haarDensityZero hG := by
+  rw [haarBondConstant, Real.exp_add, Real.exp_nat_mul, Real.exp_log hg,
+    Real.exp_log (haarDensityZero_pos hG)]
+
 variable {hG} in
 /-- **`σ` is positive on the ball `‖X‖ < log 2`** (Core, `lem:haar-density`), from the library's
 `HaarChartDensity.ExpChart.density_pos`. -/
