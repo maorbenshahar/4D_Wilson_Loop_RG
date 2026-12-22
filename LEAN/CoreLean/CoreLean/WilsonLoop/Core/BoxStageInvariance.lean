@@ -38,9 +38,9 @@ neither are `χ'` and `χ_{h,1/2}`.
 
 ## Implementation notes
 
-* **No case distinction at `n₀`.**  For `n₀ < j < n` the set `𝖯'_j` meets `X \ Ω_j` (deviation
-  ledger, tentative `source` entry on `lem:stage-invariance`), and `ũ` moves data in the box `Λ_X`.
-  It moves none which the factor reads: the argument above holds for every `j < n` alike.
+* **No case distinction at `n₀`.**  For `n₀ < j < n` the set `𝖯'_j` meets `X \ Ω_j`, and `ũ`
+  moves data in the box `Λ_X`.  It moves none which the factor reads: the argument above holds for
+  every `j < n` alike.
 * **No uniqueness of the gauge of the tree.**  The invariance needs neither that `Λ_X` does not wrap
   around the torus nor the hypotheses of `thm:minimiser` on the sequence localised to `Y_h`: the
   data on `T^r_0` are fixed, so the gauge of (iv), unique or not, is the same transformation, and

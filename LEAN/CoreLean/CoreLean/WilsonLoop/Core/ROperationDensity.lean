@@ -287,7 +287,7 @@ structure IsRIntegralsSetting [NeZero N] (t : CoreTerm C G n) (P : ROperationPar
   and the measurability of the factor of the box (#629). -/
   rDecompositionSetting : t.label.IsRDecompositionSetting P hL 𝔫 r s B₃
   /-- `lem:stage-invariance`(ii) for the groups of every small and old component, assumed (ledger
-  #477, #518; #517, tentative, for `n₀ < j < n`). -/
+  #477). -/
   isStagesGaugeInvariant : t.IsStagesGaugeInvariant P
   /-- The measures of the boxes, at the orientations `r`, are Borel in the field (ledger #669). -/
   isBoxWeightMeasurable :

@@ -397,7 +397,24 @@ operation.  The run data of the construction have the Core's `M₀` and `β = 3/
 `thm:minimiser` of `IsStepNumbers`).  What remains: the hypotheses
 of `lem:r-decomposition` (#826, #817), the stage invariance (#477), the integrability of the terms
 (#825) and `𝒩^r_X ≠ 0` where `Π_X` does not vanish (#818, Core `prop:box-denominator`, whose
-smallness conditions read `M₀`). -/
+smallness conditions read `M₀`).
+
+*The stage invariance* (`CoreTerm.IsStagesGaugeInvariant`) asks for maps of the fields of every
+term, for every stage of every small and old component, which move the data and the outer variables
+together (`CoreTerm.StageGaugeAction`).
+* Proved: at the orders at which no component can be small and old it asks nothing
+  (`CoreTerm.isStagesGaugeInvariant_of_not_isActive`); at the others, the factors of the operation
+  which have to be invariant under such maps are
+  (`Label.IsSmallOld.isStageJointInvariant_operationAverageProduct_of_ne`,
+  `.isStageJointInvariant_operationPartialAverageCofactor`).
+* On paper only: that the maps exist for the terms of the Core.  They are the gauge transformation
+  `ũ` on every field of the term, with its adjoint action on the outer variables `A'_i` (Core
+  `lem:stage-invariance`(ii)).  Maps which fix the outer variables need not exist for a nonabelian
+  `G` and the stages `n₀ < j < n`, where `ũ` moves the `A'_i` with `n₀ ≤ i < j`.
+* Not known: whether they exist for the terms of the run as they are defined here.  The step data
+  choose the component forms freely, and these need not be compatible with `ũ`; and the state of a
+  new term does not record its outer variable (ledger #920), so that the clause on the outer
+  variables does not yet say how the maps move it. -/
 def HasRIntegralsSteps : Prop :=
   ∀ n (hn : n < S.k), (∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn,
@@ -421,8 +438,7 @@ uses that every factor of the density is covariant.  Here the new terms are form
 component form of the step data, an arbitrary choice which need not be compatible with these
 transformations (see `isStepGaugeInvariant_componentForm_historyDensity`), so they need not preserve
 the integrand; whether other maps do is not known.  The component form has to be pinned before the
-Core's argument applies.  Apart from this, the Core's claim (ii) is in doubt for the stages
-`n₀ < j < n` (ledger #517, tentative).
+Core's argument applies.
 
 As for `isStepGaugeInvariant_carriedLoop_of_pos`, the warning is about the construction once
 `Label.StepTermIndex` is restricted (ledger debt).  Under the present definitions the statement
@@ -438,6 +454,16 @@ theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunDa
       (((S.numeratorDensity 𝔇 β x W hW n hn.le).step
         (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).term
           p).IsStagesGaugeInvariant (𝔇.op (n + 1)) := by
+  -- The terms of `T N_n` are those of `T ϱ^h_n` with the factor `⟨W⟩`
+  -- (`Density.step_mulIntegrand`), so with `hrun` the statement follows from the first theorem
+  -- below if every map which `hrun` can give preserves `⟨W⟩`, and from the second if `⟨W⟩` is a
+  -- function of the data and the outer variables invariant under the joint action. Neither is
+  -- stated as a step: `⟨W⟩` reads the variable `A'^out` of the new step, which the state of the
+  -- new term does not record (ledger #920), and `hrun` says nothing about what its maps do to it.
+  -- Once the component form is pinned, the maps are to be constructed, shown to preserve `⟨W⟩`,
+  -- and passed to `CoreTerm.StageGaugeAction.mulIntegrand`.
+  have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand
+  have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp
   sorry
 
 /-- **The terms of `T N_n` satisfy the hypotheses of `lem:r-integrals`** (Core, `lem:r-integrals`;

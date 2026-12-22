@@ -34,8 +34,8 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
   `χ'^{(j)} = 0` where `χ'_j = 0`;
 * `φ_m = χ^{(m+1)}_X 𝟏^{(m+1)}_X` and `ψ_j = χ'_j χ^{(j)}_cpl χ'^{(j)}` (`eq:stage-factors`);
 * `𝒢_j` (`lem:stage-invariance`): the gauge transformations of `T^{(j)}` which are `id` outside
-  `𝖯'_j`, acting on `V_j` and trivially on the other fields; `θ̄_j = ∫_{𝒢_j} (𝗀_j ψ_j)(V^u) du`
-  with the Haar measure of total mass one (`def:r-operation`(i)).
+  `𝖯'_j`, acting on every field by the transformation `ũ` of `T^{(0)}`;
+  `θ̄_j = ∫_{𝒢_j} (𝗀_j ψ_j)(V^u) du` with the Haar measure of total mass one (`def:r-operation`(i)).
 
 ## Main definitions
 
@@ -73,17 +73,15 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
 
 ## Implementation notes
 
-* **The action of `𝒢_j`.**  The Core lets `u ∈ 𝒢_j` act on `V_j` only.  Here it acts on the data
-  by the transformation `ũ` of `T^{(0)}` which the Core uses in `lem:stage-invariance`(i), on every
-  scale through the centres of the cells: on `V_j` it is `V_j^u`, on the scales `i > j` it is
-  trivial, and on the scales `i < j` it is constant on the blocks of `T^{(j)}`.  For `j ≤ n₀` the
-  two actions agree on the bonds of the layers of the label and of the sequences `l ≤ m`.  For
-  `n₀ < j < n` the set `𝖯'_j` meets `X \ Ω_j`, where the stage `j - 1` writes the data of the
-  scale `j`, and the action on `V_j` alone does not commute with the passage to the successive
-  data, which the proof of `lem:r-decomposition` needs; the action by `ũ` does
-  (`stageData_stageGaugeTransform`).  Then `𝒢_i` and `𝒢_j`, `n₀ ≤ i < j < n`, do not commute, but
-  normalise each other preserving the Haar measure.  The deviation ledger records the point
-  (`lem:stage-invariance`, a tentative `source` entry).
+* **The action of `𝒢_j`.**  As in the Core (`lem:stage-invariance`), `u ∈ 𝒢_j` acts on the data by
+  the transformation `ũ` of `T^{(0)}`, on every scale through the centres of the cells: on `V_j` it
+  is `V_j^u`, on the scales `i > j` it is trivial, and on the scales `i < j` it is constant on the
+  blocks of `T^{(j)}`.  An action on `V_j` alone would not do for `n₀ < j < n`: then `𝖯'_j` meets
+  `X \ Ω_j`, where the stage `j - 1` writes the data of the scale `j`, and it would not commute with
+  the passage to the successive data, which the proof of `lem:r-decomposition` needs; the action by
+  `ũ` does (`stageData_stageGaugeTransform`).  The groups `𝒢_i` and `𝒢_j`, `n₀ ≤ i < j < n`, do not
+  commute, but normalise each other preserving the Haar measure.  The action on the outer variables
+  is `Label.stageOuterTransform` (`Core/StageOuterVariables.lean`).
 * **The stage as a function of `V^{(m)}`.**  The functions of the stage `m` are functions of the
   data `W = V^{(m)}` (and of the outer variable `A'_j`); `V^{(m+1)}` is `Label.stageNext` of `W`.
   Composed with `Label.stageData` they are functions of the data of the label.
@@ -161,14 +159,12 @@ through the centres of the cells (`Data.gauge`).  On the scale `j` it is `V_j �
 (`stageGaugeTransform_apply_of_lt`), and on the scales `i < j` it is the transform by `ũ`, constant
 on the blocks of `T^{(j)}`.
 
-The Core lets `𝒢_j` act on `V_j` only.  For `j ≤ n₀` the two agree on the bonds of the layers of
-the label and of the sequences `l ≤ m`.  For `n₀ < j < n` the set `𝖯'_j` meets `X \ Ω_j`, where
-the stage `j - 1` writes the data of the scale `j` from the data of the scale `j - 1`, so that the
-action on `V_j` alone does not commute with the passage to the successive data; the action by `ũ`
-on all scales does, for all `j` (`stageData_gauge`).  For `n₀ ≤ i < j < n` the groups `𝒢_i` and
-`𝒢_j` then no longer commute, but they normalise each other preserving the Haar measure, which is
-what the proof of `lem:r-decomposition` needs in place of their commutation.  This is recorded in
-the deviation ledger (`lem:stage-invariance`, tentative `source` entry). -/
+This is the Core's action, "on `V_i` by its restriction to `T^{(i)}`".  It commutes with the passage
+to the successive data for all `j` (`stageData_gauge`), which an action on `V_j` alone does not for
+`n₀ < j < n`, where the stage `j - 1` writes data of the scale `j` on `𝖯'_j`.  For `n₀ ≤ i < j < n`
+the groups `𝒢_i` and `𝒢_j` do not commute, but they normalise each other preserving the Haar
+measure, which is what the proof of `lem:r-decomposition` uses.  The action on the outer variables,
+which goes with it, is `stageOuterTransform`. -/
 def stageGaugeTransform (j : ℕ) (hj : j < n) (u : ℓ.stageGaugeSites P X j hj → G.carrier)
     (W : Data G C.toScales) : Data G C.toScales :=
   W.gauge (ℓ.stageBlockGauge P X j hj u)
@@ -439,8 +435,9 @@ def stageWeight (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
     hX.stageTestFactor hL 𝔫 m hm W A
 
 /-- **The average `θ̄_j = ∫_{𝒢_j} (𝗀_j ψ_j)(V^u) du` of the stage** (Core, `def:r-operation`(i)),
-with the normalised Haar measure on the values of `u ∈ 𝒢_j` on `𝖯'_j`; `𝒢_j` acts on the data `W`
-and not on the outer variable. -/
+with the normalised Haar measure on the values of `u ∈ 𝒢_j` on `𝖯'_j`.  The outer variable is not
+transformed here; it makes no difference, since `𝗀_j ψ_j` reads the norms of its values only
+(`stageWeight_congr`). -/
 def stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
     (A : Form1 N (C.cellNum (P.oldOrder n + m))) : ℝ :=
   ∫ u, hX.stageWeight hL 𝔫 m hm

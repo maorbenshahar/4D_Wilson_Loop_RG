@@ -58,12 +58,11 @@ states (i) and (iii).
 
 ## Implementation notes
 
-* **The action of `𝒢_j`** is by the transformation `ũ` of `T^{(0)}` on all scales
-  (`Label.stageGaugeTransform`, where the reason is given): with the action on `V_j` alone of the
-  Core, (i) and (iii) appear to fail for `n₀ < j < n` (deviation ledger, tentative).  With it,
-  `𝒢_j` commutes with the passage to the successive data (`Label.stageData_stageGaugeTransform`,
-  proved), so that the functions of the data of the label which read them through `V^{(l)}` are
-  invariant as soon as they are invariant as functions of `V^{(l)}`.
+* **The action of `𝒢_j`** is by the transformation `ũ` of `T^{(0)}` on all scales, as in the Core
+  (`Label.stageGaugeTransform`).  With it, `𝒢_j` commutes with the passage to the successive data
+  (`Label.stageData_stageGaugeTransform`, proved), so that the functions of the data of the label
+  which read them through `V^{(l)}` are invariant as soon as they are invariant as functions of
+  `V^{(l)}`.
 * **`lem:stage-invariance`(ii)** concerns the measure of a term and the terms of its effective
   action at its background.  The group `𝒢_j` acts on the fields of the term, whose space is the
   abstract type `DensityTerm.Field`; the action on it is not defined in Lean, so (ii) is stated

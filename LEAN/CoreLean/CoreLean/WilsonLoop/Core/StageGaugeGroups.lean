@@ -39,10 +39,9 @@ and `𝒢_j` which the proof needs.  The bounds which make the factors of the op
 
 ## Implementation notes
 
-* **Normalisation in place of commutation.**  The proof of `lem:r-decomposition` says that the
-  transformations of two groups `𝒢_i`, `𝒢_j` act on different bonds and commute.  With the action
-  by `ũ` on all scales (`Label.stageGaugeTransform`, where the reason is given) they do not commute
-  for `i < j`: `ũ_j` is constant on the cells of `T^{(i)}`, so that `ṽ ũ = ũ' ṽ` with `u'` the
+* **Normalisation, not commutation.**  With the action by `ũ` on all scales
+  (`Label.stageGaugeTransform`) the transformations of two groups `𝒢_i`, `𝒢_j` do not commute for
+  `i < j`: `ũ_j` is constant on the cells of `T^{(i)}`, so that `ṽ ũ = ũ' ṽ` with `u'` the
   coordinatewise conjugate of `u` by the values of `ṽ` at the centres of these cells.  The
   conjugation preserves the Haar measure of `𝒢_i` (`MeasureTheory.integral_mul_mul_inv_eq_self`),
   which is what the invariance of `θ̄_i` under `𝒢_j` needs; for `i > j` no conjugation of the
@@ -175,11 +174,10 @@ theorem stageBlockGauge_mul_stageBlockGauge_of_lt {i j : ℕ} {hi : i < n} {hj :
 /-- **`𝒢_i` and `𝒢_j`, `i < j`, normalise each other on the data**: `(W^{ũ})^{ṽ} = (W^{ṽ})^{ũ'}`,
 with `u'` the conjugate `stageGaugeConj` of `u` by `v`.
 
-The proof of `lem:r-decomposition` says that the transformations of `𝒢_i` and `𝒢_j` act on
-different bonds and commute.  With the action by `ũ` on all scales they do not commute; they
-normalise each other, and the conjugation preserves the Haar measure of `𝒢_i`
-(`integral_stageGaugeConj`), which is what the invariance of `θ̄_i` under `𝒢_j` needs
-(`IsSmallOld.isStageInvariant_stageGaugeAverage_of_ne`; recorded in the deviation ledger). -/
+The conjugation preserves the Haar measure of `𝒢_i` (`integral_stageGaugeConj`), which is what the
+invariance of `θ̄_i` under `𝒢_j` needs (`IsSmallOld.isStageInvariant_stageGaugeAverage_of_ne`), as
+in the Core's proof of `lem:r-decomposition`: "for `i < j` conjugation by `ũ_j` preserves the lifted
+group at `i` and its Haar measure". -/
 theorem stageGaugeTransform_stageGaugeTransform_of_lt {i j : ℕ} {hi : i < n} {hj : j < n}
     (hij : i < j) (u : ℓ.stageGaugeSites P X i hi → G.carrier)
     (v : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
@@ -239,8 +237,7 @@ theorem isStageInvariant_stageGaugeAverage_self (m : ℕ) (hm : P.oldOrder n + m
 proof), as functions of the data of the label.  For `j < i`, `ũ_i ṽ_j = ṽ'_j ũ_i`
 (`stageGaugeTransform_stageGaugeTransform_of_lt`), and `𝗀_i ψ_i` absorbs `ṽ'`.  For `i < j`,
 `ṽ_j ũ_i = ũ'_i ṽ_j`: the transformation `ṽ` is absorbed by `𝗀_i ψ_i` after the change of
-variables `u ↦ u'` of `𝒢_i`, which preserves its Haar measure (`integral_stageGaugeConj`); the
-Core's commutation of `𝒢_i` and `𝒢_j` is replaced by this normalisation. -/
+variables `u ↦ u'` of `𝒢_i`, which preserves its Haar measure (`integral_stageGaugeConj`). -/
 theorem isStageInvariant_stageGaugeAverage_of_ne {l j : ℕ} {hj : j < n}
     (hl : P.oldOrder n + l < n) (hlj : P.oldOrder n + l ≠ j)
     (A : Form1 N (C.cellNum (P.oldOrder n + l)))
