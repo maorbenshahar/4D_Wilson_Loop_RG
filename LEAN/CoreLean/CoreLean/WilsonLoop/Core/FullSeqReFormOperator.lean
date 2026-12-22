@@ -47,7 +47,8 @@ namespace GaugeGroup.LieSpace
 
 /-- **The real part of `tr X A` for `X ∈ 𝔤` is the scalar product of `X` with the projection of
 `A`**, the elements of `𝔤` being Hermitian (`inner_proj`).  Its home is `GaugeGroup/LieL2.lean`,
-next to `inner_proj`; it is kept here to avoid rebuilding the 293 modules downstream of that file. -/
+next to `inner_proj`; it is kept here to avoid rebuilding the 293 modules downstream of that
+file. -/
 theorem re_ntr_val_mul (X : LieSpace hG) (A : Mat) : (ntr (val X * A)).re = ⟪X, proj hG A⟫ := by
   rw [inner_proj, traceForm_apply, (val_mem X).1]
 

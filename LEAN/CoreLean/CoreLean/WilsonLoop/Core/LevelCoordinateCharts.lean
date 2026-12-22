@@ -393,8 +393,8 @@ theorem levelBondChart_equiv_apply (n m j : ℕ) (hj : j ≤ n)
 
 /-- **The chart of the bonds of the fine lattice of a step is the chart of the bonds of the level
 `j` of the tower** (`towerBondChart`), read on `L · T^{(j+1)}` along `N_j = L N_{j+1}`
-(`levelSize_eq_L_mul_cellNum`, `Site.bondCastEquiv`, `cast_towerTranslationHom`), as the chart of its sites is
-(`levelFineSiteChart`, `AddAction.FundamentalChart.map_prodSnd`). -/
+(`levelSize_eq_L_mul_cellNum`, `Site.bondCastEquiv`, `cast_towerTranslationHom`), as the chart of
+its sites is (`levelFineSiteChart`, `AddAction.FundamentalChart.map_prodSnd`). -/
 theorem levelBondChart_eq_map_towerBondChart (n m j : ℕ) (hj : j ≤ n) :
     letI := P.towerBondAction n m j
     letI := P.levelBondAction n m j
