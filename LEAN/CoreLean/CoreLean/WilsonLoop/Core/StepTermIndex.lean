@@ -1,0 +1,96 @@
+import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
+
+/-!
+# The index of the new terms of a step — `def:step-operation`, `eq:step-term`
+
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-operation`) forms the new terms of a
+step by inserting `1 = Σ_{Λ_{n+1}} 𝟏_{Λ_{n+1}}`, the sum over the unions `Λ_{n+1}` of cubes of
+`𝗋_{n+1}`, where `𝟏_{Λ_{n+1}}(A')` is one if the region of `def:step-regions`(vi) formed with `A'`,
+the final value of the cascade, is `Λ_{n+1}`.  For a union which the cascade gives for no set of
+failing bonds the factor `𝟏_{Λ_{n+1}}` is zero, and so is the term; the label of a term with the
+region `Λ_{n+1}`, on the other hand, exists only for the regions which the cascade does give.  So
+the new terms are indexed by the triples `(Ω_{n+1}, 𝖱, Λ_{n+1})` whose `Λ_{n+1}` is a region of the
+cascade (`CubeSystem.cascadeRegions`, `Core/BoundaryChangeRegion.lean`).
+
+## Main definitions
+
+* `Label.StepTermIndex ℓ hk`: the triples `(Ω_{n+1}, 𝖱, Λ_{n+1})` which index the new terms.
+
+## Main statements
+
+* `Label.StepTermIndex.newΛ_ofCascade`: the region `Λ_{n+1}` of the choice
+  `Label.StepChoice.ofCascade` of an index `(Ω_{n+1}, 𝖱, Λ)` is `Λ`.
+* `Label.sum_stepTermIndex`: a sum over the index is a triple sum, with `Λ_{n+1}` over
+  `cascadeRegions`; `Label.sum_stepTermIndex_eq_sum_univ`: it is the triple sum over all the unions
+  `Λ_{n+1}`, as in `eq:step-term`, for a summand which vanishes at the others.  The new terms do:
+  `CoreTerm.stepTermIntegrand_eq_zero_of_notMem_cascadeRegions` (`Core/StepTermDensity.lean`).
+
+## References
+
+* Core, `def:step-operation` and the remark after it, `def:step-regions`(vi), `eq:step-term`.
+-/
+
+open Finset
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ}
+
+/-- **The indices of the new terms of a step** (Core, `def:step-operation`, `eq:step-term`): the
+regions `Ω_{n+1}` (`newRegions`), the unions `𝖱` of cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`
+(`regionInnerCubes`) and the regions `Λ_{n+1}` which the cascade of `def:step-regions`(vi) gives
+for `Ω_{n+1}`, `𝖱` and some set of failing bonds (`CubeSystem.cascadeRegions`).
+
+The Core's sum runs over all the unions `Λ_{n+1}` of cubes of `𝗋_{n+1}`.  Those which are not
+regions of the cascade are left out: their factor `𝟏_{Λ_{n+1}}`, hence their term, is zero
+(`CoreTerm.stepTermIntegrand_eq_zero_of_notMem_cascadeRegions`), so that the sum is the same
+(`sum_stepTermIndex_eq_sum_univ`), and no label of a step has such a region `Λ_{n+1}`
+(`StepChoice.newΛ_mem_cascadeRegions`).  At every index the label of the new term has the region
+`Λ_{n+1}` of the index (`StepTermIndex.newΛ_ofCascade`). -/
+abbrev StepTermIndex (ℓ : Label C n) (hk : n < C.k) : Type :=
+  Σ Ω : ℓ.newRegions hk, Σ R : (ℓ.regionInnerCubes Ω).powerset, C.cascadeRegions hk Ω R
+
+/-- **The region `Λ_{n+1}` of the choice of an index `(Ω_{n+1}, 𝖱, Λ)` is `Λ`** (Core,
+`def:step-operation`): `Λ` is a region of the cascade. -/
+theorem StepTermIndex.newΛ_ofCascade {ℓ : Label C n} {hk : n < C.k} (q : ℓ.StepTermIndex hk) :
+    (StepChoice.ofCascade q.1 q.2.1 q.2.2).newΛ = q.2.2 :=
+  StepChoice.newΛ_ofCascade_of_mem_cascadeRegions q.2.1.2 q.2.2.2
+
+variable {M : Type*} [AddCommMonoid M] (ℓ : Label C n) (hk : n < C.k)
+  (g : ℓ.newRegions hk → Finset (C.s (n + 1) hk).Idx → Finset (C.r (n + 1) hk).Idx → M)
+
+/-- **The sum over the new terms is a triple sum**, over the regions `Ω_{n+1}`, the sets
+`𝖱 ⊆ Ω^{∼-1}_{n+1}` and the regions `Λ_{n+1}` of their cascade. -/
+theorem sum_stepTermIndex :
+    ∑ q : ℓ.StepTermIndex hk, g q.1 q.2.1 q.2.2 =
+      ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset,
+        ∑ Λ ∈ C.cascadeRegions hk Ω R, g Ω R Λ := by
+  rw [Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun Ω _ ↦ ?_
+  rw [Fintype.sum_sigma, ← Finset.sum_coe_sort (ℓ.regionInnerCubes Ω).powerset]
+  exact Finset.sum_congr rfl fun R _ ↦ Finset.sum_coe_sort (C.cascadeRegions hk Ω R) (g Ω R)
+
+variable {g} in
+/-- **The sum over the new terms is the triple sum of `eq:step-term`**, over the regions
+`Ω_{n+1}`, the sets `𝖱 ⊆ Ω^{∼-1}_{n+1}` and all the unions `Λ_{n+1}` of cubes of `𝗋_{n+1}`, for a
+summand which vanishes at the unions which are not regions of the cascade. -/
+theorem sum_stepTermIndex_eq_sum_univ
+    (hg : ∀ Ω : ℓ.newRegions hk, ∀ R ⊆ ℓ.regionInnerCubes Ω, ∀ Λ ∉ C.cascadeRegions hk Ω R,
+      g Ω R Λ = 0) :
+    ∑ q : ℓ.StepTermIndex hk, g q.1 q.2.1 q.2.2 =
+      ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, ∑ Λ, g Ω R Λ := by
+  rw [sum_stepTermIndex]
+  exact Finset.sum_congr rfl fun Ω _ ↦ Finset.sum_congr rfl fun R hR ↦
+    Finset.sum_subset (subset_univ _) fun Λ _ ↦ hg Ω R (mem_powerset.1 hR) Λ
+
+end Label
+
+end WilsonLoop
+
+end CoreLean

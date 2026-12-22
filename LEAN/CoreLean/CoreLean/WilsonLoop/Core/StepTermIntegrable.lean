@@ -133,21 +133,14 @@ variable {T} {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {t' : �
   {Λ : Finset (C.r (n + 1) hk).Idx} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
   {Vout : ℓ.stepOutBonds Ω → G.carrier}
 
-/-- **For a union outside the start of the cascade the integrand of the new term vanishes**: its
-outer factor carries `𝟏_Λ = 0` (`regionOuterFactor_eq_zero_of_not_subset`). -/
+/-- **For a union outside the start of the cascade the integrand of the new term vanishes**: it is
+not a region of the cascade (`stepTermIntegrand_eq_zero_of_notMem_cascadeRegions`). -/
 theorem stepTermIntegrand_eq_zero_of_not_subset (hΛ : ¬Λ ⊆ C.cascadeStart hk Ω R)
     (Φ : GField G (C.cellNum n) → E)
     (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
-    T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout = 0 := by
-  by_cases hw : w ∈ T.regularSet Ω Vout
-  swap
-  · exact stepTermIntegrand_of_notMem_regularSet hw
-  by_cases hA : Aout ∈ (T.fibreStep (.ofCascade Ω R Λ) w Vout).outerPreDomain Λ
-  swap
-  · exact stepTermIntegrand_of_notMem_outerPreDomain hA
-  exact (stepTermIntegrand_of_mem hw hA).trans (smul_eq_zero_of_left (mul_eq_zero_of_right _
-    ((T.fibreStep (.ofCascade Ω R Λ) w Vout).regionOuterFactor_eq_zero_of_not_subset hΛ _ _ _ _ _))
-    _)
+    T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout = 0 :=
+  stepTermIntegrand_eq_zero_of_notMem_cascadeRegions
+    (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ)
 
 /-- **The integrand of a new term on `𝒜'_out`**: at a field `W ∈ 𝒲`, for a threshold
 `ϑ_n ≤ (π/2) C₁₂ ε_n`, the integrand of the new term is, on `𝒜'_out`, the factors

@@ -163,7 +163,12 @@ it.  `sorry`: on the trivial term the integrand at the trivial field is a positi
 `sec:reference-gas`: "its reference data, the trivial field, lie in the support of all its test
 functions"; Core `thm:inductive`(i)), continuous there; tentative, since the terms of the run are
 the new terms of `Core/StepTermDensity.lean` (debt #920) and the trivial part may be carried by
-several terms. -/
+several terms.
+
+**It is false for the current definition of `CoreTerm.rOperationCoreTerm`** at the orders after one
+at which `exists_stateLocal_componentForm_historyDensity` is false (tentative; see its docstring):
+the density of that order has no step data, so the later densities have no terms and the value is
+`0`. -/
 theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :

@@ -150,7 +150,7 @@ theorem stepAverage_apply_congr_of_notMem_coarse {Vo' : GField G (C.cellNum n)}
       stepAverage C.toScales H.cubeTest.hr n hk Vo μ y := by
   have hU := (ℓ.stepSeq hLR Ω).isUnion_cells (j := n + 1) hk
   rw [Label.stepSeq_Ω_succ] at hU
-  rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ] at hy
+  rw [Label.coarse_stepCoordinateSets] at hy
   exact stepAverage_apply_congr_of_notMem_bondsMeeting H.cubeTest.hr hk hU h hy
 
 /-- **`thm:fluctuation-coordinates`(i) on the torus** (Core, `thm:step-identity`): the average
@@ -198,7 +198,7 @@ theorem dataPlaqField_stepNewData_succ :
   have hc : (μ, y) ∈ (ℓ.stepCoordinateSets hLR Ω).coarse ↔
       (C.cells (n + 1) hk).centre y ∈ (ℓ.stepSeq hLR Ω).Ω (n + 1) ∨
         (C.cells (n + 1) hk).centre (y + unit _ μ) ∈ (ℓ.stepSeq hLR Ω).Ω (n + 1) := by
-    rw [Label.stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
+    rw [Label.coarse_stepCoordinateSets, Label.stepSeq_Ω_succ, Scales.mem_bondsMeeting]
   simp only [dataPlaqField, stepNewData, Data.withStep_self, Data.withStep_succ, stepNewField]
   split_ifs with hy
   · rw [GField.glue_of_mem (hc.2 hy), GField.glue_of_mem (hc.2 hy)]

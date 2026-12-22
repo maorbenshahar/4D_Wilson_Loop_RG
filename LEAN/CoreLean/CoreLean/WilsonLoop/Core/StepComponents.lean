@@ -36,8 +36,13 @@ For the average `M(V_n)` (`lem:average`(ii)):
 
 `mem_bondsMeeting_Z_step_of_mem_outerBonds` is about the outer bonds of a union `Λ` which contains
 the region `Λ_{n+1}` of the choice.  The new terms (`CoreTerm.stepTermField`) take the outer bonds
-of the index `Λ` of the sum of `eq:step-term` and the label of `StepChoice.ofCascade Ω 𝖱 Λ`, whose
-region is `Λ` only if some failing bonds give `Λ` (`StepChoice.newΛ_ofCascade`).
+of a union `Λ` and the label of `StepChoice.ofCascade Ω 𝖱 Λ`.  The terms of a density after a step
+are indexed by the regions `Λ` of the cascade (`Label.StepTermIndex`), and there the two agree:
+the region of the choice is `Λ` (`Label.StepTermIndex.newΛ_ofCascade`).
+
+`stepAverage_apply_congr_of_mem_bondsWithin` is the companion of
+`stepAverage_apply_congr_of_notMem_bondsMeeting` of `Core/LocalAverages.lean`, a file which most of
+the library imports; it is kept here with its user.
 
 ## References
 
@@ -65,13 +70,6 @@ old label, of the scales at most `n`. -/
 theorem relicsAt_step : (ℓ.step σ hLR).relicsAt (n + 1) = ∅ :=
   filter_eq_empty_iff.2 fun r hr hr' ↦ by have := (ℓ.relic_scale r hr).2; omega
 
-/-- **The coarse coordinates of a step are the bonds of `T^{(n+1)}` with an end in `Ω_{n+1}`**
-(Core, `def:unit-form`, `def:step-operation`). -/
-theorem coarse_stepCoordinateSets (Ω : ℓ.newRegions hk) :
-    (ℓ.stepCoordinateSets hLR Ω).coarse =
-      C.bondsMeeting (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) := by
-  rw [stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, stepSeq_Ω_succ]
-
 /-- **The Haar distributed bonds of the label of a step are `𝖼(Ω_{n+1})`** (Core, `def:density`(iv)
 for the new term of `lem:step-term`): the bonds of `T^{(n+1)}` with an end in `Ω_{n+1}`, on which
 the block field of the new term is the field `W`. -/
@@ -94,7 +92,7 @@ theorem step_largeCubes_of_ne {j : ℕ} (hj : j ≤ C.k) (hjn : j ≠ n + 1) :
     (ℓ.step σ hLR).largeCubes j hj = ℓ.largeCubes j hj := by
   rw [largeCubes, largeCubes, step_Z_of_ne σ hLR hjn]
 
-/-- `Z_n ⊆ Z_{n+1}`. -/
+/-- `Z_n ⊆ Z_{n+1}` (Core, `def:step-regions`). -/
 theorem Z_subset_Z_step : ℓ.Z n ⊆ (ℓ.step σ hLR).Z (n + 1) :=
   step_Z_of_ne σ hLR n.lt_succ_self.ne ▸ (ℓ.step σ hLR).Z_mono n.le_succ
 
@@ -118,8 +116,9 @@ theorem mem_bondsWithin_Z_step_of_notMem_stepBonds {b : Fin 4 × Site (C.cellNum
 
 /-- **A bond of the outer variable `A'^{out}` has an end in `Z_{n+1}`** (Core,
 `def:step-operation`): the bonds of `𝖡^out = 𝖻^*(Ω_{n+1}) \ 𝖻^*(Λ)` do not have both ends in `Λ`,
-hence not in `Λ_{n+1} ⊆ Λ`.  In the Core `Λ = Λ_{n+1}`.  Without `Λ_{n+1} ⊆ Λ` it fails: the region
-`Λ_{n+1}` of the choice can be the torus, and then `Z_{n+1} = ∅`. -/
+hence not in `Λ_{n+1} ⊆ Λ`.  In the Core `Λ = Λ_{n+1}`, and so it is at every index of the new terms
+(`Label.StepTermIndex.newΛ_ofCascade`).  Without `Λ_{n+1} ⊆ Λ` it fails: the region `Λ_{n+1}` of the
+choice can be the torus, and then `Z_{n+1} = ∅`. -/
 theorem mem_bondsMeeting_Z_step_of_mem_outerBonds {Λ : Finset (C.r (n + 1) hk).Idx}
     (hΛ : σ.newΛ ⊆ Λ) {b : Fin 4 × Site (C.cellNum n)}
     (hb : C.unitBond n hk b ∈ σ.outerBonds Λ) :

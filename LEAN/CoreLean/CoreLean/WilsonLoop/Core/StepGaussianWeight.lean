@@ -102,7 +102,7 @@ variable {C : CubeSystem}
 
 /-- **`z^{(n)}` of a step is `z^{(n)}_in z^{(n)}_out` at every configuration** (Core,
 `def:step-weights`(iii), the proof of `lem:step-term`: "with `z^{(n)} = z^{(n)}_in z^{(n)}_out`"):
-the product over `𝖼(Ω_{n+1})` (`DomainSeq.coarse_stepCoordinateSets`) of the factors of the
+the product over `𝖼(Ω_{n+1})` (`Label.coarse_stepCoordinateSets`) of the factors of the
 central bonds splits into the bonds with both ends in `Λ` and the others. -/
 theorem centralFactor_coarse_stepCoordinateSets {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) (Λ : Finset (C.r (n + 1) hk).Idx)
@@ -112,8 +112,7 @@ theorem centralFactor_coarse_stepCoordinateSets {n : ℕ} (ℓ : Label C n) {hk 
           ((C.r (n + 1) hk).unionSites Λ) *
         C.centralFactorOut n hk hG r V ((C.r (n + 1) hk).unionSites Ω)
           ((C.r (n + 1) hk).unionSites Λ) := by
-  rw [Scales.centralFactorIn_mul_centralFactorOut, DomainSeq.coarse_stepCoordinateSets,
-    Label.stepSeq_Ω_succ]
+  rw [Scales.centralFactorIn_mul_centralFactorOut, Label.coarse_stepCoordinateSets]
 
 end Label
 

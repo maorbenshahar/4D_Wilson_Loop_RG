@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.StepTermIdentity
+import CoreLean.WilsonLoop.Core.StepTermIndex
 import CoreLean.WilsonLoop.Core.SupportEnlarge
 
 /-!
@@ -15,7 +16,6 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
 
 ## Main definitions
 
-* `Label.StepTermIndex ℓ hk`: the triples `(Ω_{n+1}, 𝖱, Λ_{n+1})` over which `eq:step-term` sums.
 * `CoreTerm.newStepTerm`: the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1})`, defined with no hypothesis;
   it is `CoreTerm.stepTerm` whenever the integrand of the latter is Borel
   (`newStepTerm_eq_stepTerm`), which holds for a term of a density under the hypotheses of
@@ -39,7 +39,9 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   function `φ_{n+1} = Label.cutoff` of their label (Core, `def:density`(i), the proof of
   `thm:step-density`, "The weight of the action").
 * `CoreTerm.StepTermHyp.complexIntegral_eq_sum`: **`eq:step-term`** for one term, with the new
-  terms `newStepTerm` and the sum over `Label.StepTermIndex`.
+  terms `newStepTerm` and the sum over `Label.StepTermIndex` (`Core/StepTermIndex.lean`), the
+  triples `(Ω_{n+1}, 𝖱, Λ_{n+1})` whose `Λ_{n+1}` is a region of the cascade; the terms of the other
+  unions vanish (`CoreTerm.complexIntegral_newStepTerm_eq_zero_of_notMem_cascadeRegions`).
 * `CoreTerm.StepTermHyp.map_toMeasure_eq_sum`: the image of the measure of a positive term under
   the average is the sum of the measures of its new terms (`eq:step-term`, measure form).
 * `Density.StepData.Hyp.toMeasure_step`: **`T ϱ_n` is the image of `ϱ_n` under the average**
@@ -109,28 +111,11 @@ open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-! ### The index of the new terms -/
+/-! ### The support `W⁺` and the regions of a label -/
 
 namespace Label
 
 variable {n : ℕ}
-
-/-- **The indices of the new terms of a step** (Core, `eq:step-term`): the regions `Ω_{n+1}`
-(`newRegions`), the unions `𝖱` of cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` (`regionInnerCubes`) and
-the unions `Λ_{n+1}` of cubes of `𝗋_{n+1}`. -/
-abbrev StepTermIndex (ℓ : Label C n) (hk : n < C.k) : Type :=
-  Σ Ω : ℓ.newRegions hk, (ℓ.regionInnerCubes Ω).powerset × Finset (C.r (n + 1) hk).Idx
-
-/-- **The sum over the new terms is the triple sum of `eq:step-term`**, over the regions
-`Ω_{n+1}`, the sets `𝖱 ⊆ Ω^{∼-1}_{n+1}` and the unions `Λ_{n+1}`. -/
-theorem sum_stepTermIndex {M : Type*} [AddCommMonoid M] (ℓ : Label C n) (hk : n < C.k)
-    (g : ℓ.newRegions hk → Finset (C.s (n + 1) hk).Idx → Finset (C.r (n + 1) hk).Idx → M) :
-    ∑ q : ℓ.StepTermIndex hk, g q.1 q.2.1 q.2.2 =
-      ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, ∑ Λ, g Ω R Λ := by
-  rw [Fintype.sum_sigma]
-  refine Finset.sum_congr rfl fun Ω _ ↦ ?_
-  rw [Fintype.sum_prod_type]
-  exact Finset.sum_coe_sort (ℓ.regionInnerCubes Ω).powerset fun R ↦ ∑ Λ, g Ω R Λ
 
 /-- **`Λ_n ⊆ W⁺`** (Core, the proof of `lem:step-term`: "the support `W⁺`, which contains
 `Ω^∼_{n+1}` and `Λ_n`"): `Λ_n ⊆ Ω_n ⊆ Ω₁ ⊆ W ⊆ W⁺` at the orders `n ≥ 1`, and `W⁺ = 𝕋` at the
@@ -281,6 +266,26 @@ theorem integrand_newStepTerm_of_not_measurable
     (y : (t.newStepTerm c f T hT Ω R t' Λ).Field) :
     (t.newStepTerm c f T hT Ω R t' Λ).integrand y = 0 :=
   congrFun (ite_eq_right hm) y
+
+variable {t c f T hT Ω R t' Λ} in
+/-- **The integrand of the new term of a union `Λ` which is not a region of the cascade vanishes**
+(Core, `def:step-operation`: its factor `𝟏_Λ` is zero). -/
+theorem integrand_newStepTerm_eq_zero_of_notMem_cascadeRegions
+    (hΛ : Λ ∉ C.cascadeRegions hk Ω R) (y : (t.newStepTerm c f T hT Ω R t' Λ).Field) :
+    (t.newStepTerm c f T hT Ω R t' Λ).integrand y = 0 := by
+  rw [integrand_newStepTerm]
+  split_ifs
+  · exact congrFun (stepTermIntegrand_eq_zero_of_notMem_cascadeRegions hΛ) y
+  · rfl
+
+variable {t c f T hT Ω R t' Λ} in
+/-- **The new term of a union `Λ` which is not a region of the cascade does not contribute to
+`eq:step-term`** (Core, `def:step-operation`): its integrand vanishes. -/
+theorem complexIntegral_newStepTerm_eq_zero_of_notMem_cascadeRegions {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (hΛ : Λ ∉ C.cascadeRegions hk Ω R) (F : GField G (C.cellNum (n + 1)) → E) :
+    (t.newStepTerm c f T hT Ω R t' Λ).complexIntegral F = 0 := by
+  simp [ExpansionTerm.complexIntegral, integrand_newStepTerm_eq_zero_of_notMem_cascadeRegions hΛ]
 
 /-- **The label of the new term is the label of the step** of the choice
 `ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`, with no hypothesis. -/
@@ -458,8 +463,10 @@ function `F` of the gauge fields of `T^{(n+1)}`,
 
 `∫ F(M(V_n)) d𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}] = Σ_{(Ω_{n+1}, 𝖱, Λ_{n+1})} ∫ F d T^{(n+1)}`,
 
-the sum over `Label.StepTermIndex`, with the new terms `newStepTerm`
-(`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`). -/
+the sum over `Label.StepTermIndex`, with the new terms `newStepTerm`: the triple sum of
+`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm` over all the unions `Λ_{n+1}`,
+in which the terms of those which are not regions of the cascade vanish
+(`complexIntegral_newStepTerm_eq_zero_of_notMem_cascadeRegions`). -/
 theorem complexIntegral_eq_sum {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F)
     (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     t.complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
@@ -468,8 +475,9 @@ theorem complexIntegral_eq_sum {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : 
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
   rw [h.hasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm h.stateLocal h.integrable
     h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.Λ_subset h.ϑ_le
-    h.threshold_le hF hFb, Label.sum_stepTermIndex t.label hk
-      fun Ω R Λ ↦ (t.newStepTerm c f T hT Ω R t' Λ).complexIntegral (fun V ↦ (F V : ℂ))]
+    h.threshold_le hF hFb, Label.sum_stepTermIndex_eq_sum_univ t.label hk
+      (g := fun Ω R Λ ↦ (t.newStepTerm c f T hT Ω R t' Λ).complexIntegral (fun V ↦ (F V : ℂ)))
+      fun _ _ _ _ hΛ ↦ complexIntegral_newStepTerm_eq_zero_of_notMem_cascadeRegions hΛ _]
   simp_rw [h.newStepTerm_eq hT]
 
 variable (hpos : t.IsPositive)
