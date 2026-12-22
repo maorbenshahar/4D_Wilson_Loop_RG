@@ -91,7 +91,7 @@ namespace ZeroCouplingSetting
 coarse pairs `𝒪 ≠ ℤψ`** (Supplement `S-prop:one-loop-window`, Step 2: "The fields of a level
 decompose under the translations of `T^{(k)}` … each coset of `T^{(k)}` is a union of fibres of
 that level"; the analogue at every level of `sum_blochLevelFunctional_zero_comp_eq_sum`): in the
-regime, on every torus of the chain which admits the step `n + 1`, for a group `H` of translations
+regime, on every torus of the chain, for a group `H` of translations
 read on the top lattice `T^{(n+1)}` through `φ`, a label `θ` of `T^{(n+1)}` and a level `j ≤ n`, the
 sum over the pairs `𝒪 ≠ ℤ(ψ_θ ∘ φ)` of cosets of the characters of `H` of the terms
 `𝒥^{(j)}_𝒪(U(B))` of the current, with the translations read through `φ`, is near `0` the sum of
@@ -109,7 +109,6 @@ coarse pair is the sum of its restrictions to the fine pairs above it
 theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ {H : Type u} [AddCommGroup H] [Fintype H]
           (φ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
           (θ : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
@@ -123,7 +122,8 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
     eventually_levelBlochFunctional_chainLandauConfig_eq,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
-    eventually_analyticAt_chainLandauConfig] with P hFc hFf hR hinv hGF hA n m hm H _ _ φ θ j
+    eventually_analyticAt_chainLandauConfig] with P hFc hFf hR hinv hGF hA n m H _ _ φ θ j
+  have hm := P.admitsStep_chainScales n m
   have h1 := (hA n m).1
   have hV := (hA n m).2
   have hj : (j : ℕ) ≤ n + 1 := Nat.le_succ_of_le j.is_le
@@ -288,21 +288,18 @@ theorem eventually_planeWaveSymbol_windowLevelCurrentTerm_eq_sum [ConnectedSpace
     eventually_windowLevelCurrentTerm_comp_planeWaveAverage_eventuallyEq,
     eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn,
     eventually_hasPlaneWaveFibreSum_windowCurrentTermOn] with P hC hlift hfine hpair n j hj
-  filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-      (h3 := P.three_le_L) (n := n) (e := P.e),
-    (tendsto_add_atTop_nat (n - j)).eventually (Scales.eventually_admitsStep_torusChain (L := L)
-      (hL := P.odd_L) (h3 := P.three_le_L) (n := j) (e := P.e))] with m hm hm' q θ hθ
+  filter_upwards with m q θ hθ
   refine planeWaveSymbol_eq_sum_of_hasPlaneWaveFibreSum_blochPairsAbove_cast
-    (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm hθ (hC n m hm q j hj)
+    (Scales.cellNum_torusChain_add_sub hj (j + 1)).symm hθ (hC n m q j hj)
     ((hlift n m j hj q θ hθ).trans ?_)
-    (hpair j (m + (n - j)) hm' _ (Fin.last j) _ AddChar.blochPairsAbove_nonzeroBlochPairs_subset)
+    (hpair j (m + (n - j)) _ (Fin.last j) _ AddChar.blochPairsAbove_nonzeroBlochPairs_subset)
   -- the coarse coset sum of the chain of the step `j + 1` is its sum over the fine pairs, at the
   -- transported fields, which tend to `0` with `B`
   have ht : Tendsto (fun B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       LieSpace G.lieInput_of_compactSpace ↦
         B ∘ Site.bondCastEquiv (Scales.cellNum_torusChain_add_sub hj (j + 1))) (𝓝 0) (𝓝 0) :=
     (continuous_pi fun _ ↦ continuous_apply _).tendsto' 0 0 rfl
-  filter_upwards [ht.eventually (hfine j (m + (n - j)) hm' (P.levelTranslationHomCast n m j hj)
+  filter_upwards [ht.eventually (hfine j (m + (n - j)) (P.levelTranslationHomCast n m j hj)
     _ (Fin.last j))] with B hB
   exact hB
 
@@ -409,9 +406,7 @@ theorem tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol [ConnectedSpace
     (Nat.succ_le_succ hj) le_rfl q θ hθq (m₀ := m₀) ?_ g hg).neg
   · rw [neg_zero] at h
     refine h.congr' ?_
-    filter_upwards [eventually_ge_atTop m₀, hlev n j hj, (tendsto_add_atTop_nat (n - j)).eventually
-      (Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L) (h3 := P.three_le_L)
-        (n := j) (e := P.e))] with m hm hlevm hstep
+    filter_upwards [eventually_ge_atTop m₀, hlev n j hj] with m hm hlevm
     have e₁ : P.windowLevelCurrentSymbol n m j hj p x =
         planeWaveSymbol (P.windowLevelCurrentTerm n m (q m) j hj) (θ m) := by
       rw [← hθx m hm, ← hq₀, ← hq m hm, windowLevelCurrentSymbol_momentum]
@@ -422,7 +417,7 @@ theorem tendsto_windowLevelCurrentSymbol_sub_currentWindowSymbol [ConnectedSpace
       have h0 : (θ m).cast (e m) ≠ 0 := (Site.castAddEquiv (e m)).map_ne_zero_iff.2 (hθ0 m hm)
       rw [← hθx m hm, ← Site.momentum_cast (e m), currentWindowSymbol, atMomentum_momentum]
       simp only [h0, ↓reduceIte]
-      exact (hwin j (m + (n - j)) hstep ((θ m).cast (e m)) (Fin.last j)).planeWaveSymbol_eq
+      exact (hwin j (m + (n - j)) ((θ m).cast (e m)) (Fin.last j)).planeWaveSymbol_eq
     have hφ := P.levelTranslationHom_of_le (m := m) hj
     have hK : (((P.chainScales j (m + (n - j))).cellNum (j + 1) : ℂ) ^ 4)⁻¹ =
         (((P.chainScales n m).cellNum (j + 1) : ℂ) ^ 4)⁻¹ := by

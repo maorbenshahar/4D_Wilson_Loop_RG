@@ -91,8 +91,8 @@ def levelCurrentFibreIntegrand (n m : ℕ) (q : Site ((P.chainScales n m).cellNu
 /-- **The term of the current on a set of pairs has its one-loop integrand on the characters of
 these pairs as sum over the fibres** (Supplement `S-sec:symbols`, "Symbols", pair by pair: "the
 second-order coefficient in `t` of each quantity of this section, restricted to `X_𝒪`, is
-`Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`", for `𝒥^{(j)}`): in the regime, on every torus of the chain which
-admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, every level `j ≤ n` and every set `s` of
+`Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`", for `𝒥^{(j)}`): in the regime, on every torus of the chain,
+at every label `q` of `T^{(n+1)}`, every level `j ≤ n` and every set `s` of
 pairs `𝒪 ≠ ℤp`, `Σ_{𝒪 ∈ s} 𝒥^{(j)}_𝒪(U(B))` (`windowCurrentTermOn`) is of class `C²` at `0` and
 its symbol at `q` is `K⁻⁴ Σ_χ 𝓜_𝒥(χ)` over the characters `χ` of the pairs of `s`, for
 `𝓜_𝒥 = levelCurrentFibreIntegrand`: it is `log Z^{(j)} - (F_{j+1} - F_j)` on the pairs of `s`
@@ -103,35 +103,33 @@ its sums over the characters of each pair `𝒪 ≠ ℤp` are the symbols of the
 `𝒥^{(j)}` to the pairs. -/
 theorem eventually_hasPlaneWaveFibreSum_windowCurrentTermOn [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
           ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
           HasPlaneWaveFibreSum (P.windowCurrentTermOn n m q j s) q
             ({χ | (planeWave q).blochPair χ ∈ s}.indicator
               (P.levelCurrentFibreIntegrand n m q j)) := by
   filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset,
-    eventually_hasPlaneWaveFibreSum_windowFunctionalOn] with P hZ hF n m hm q j s hs
+    eventually_hasPlaneWaveFibreSum_windowFunctionalOn] with P hZ hF n m q j s hs
   rw [P.windowCurrentTermOn_eq_sum_sub_add n m q j.is_le s]
-  refine (((hZ n m q j s hs).sub (hF n m hm q (j + 1) (by omega) s hs)).add
-    (hF n m hm q j (by omega) s hs)).congr_integrand fun χ _ ↦ ?_
+  refine (((hZ n m q j s hs).sub (hF n m q (j + 1) (by omega) s hs)).add
+    (hF n m q j (by omega) s hs)).congr_integrand fun χ _ ↦ ?_
   simp only [← Set.indicator_sub', ← Set.indicator_add']
   rfl
 
 /-- **The coset sum of the term of the current has its one-loop integrand as sum over the fibres**
 (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`, for `𝒥^{(j)}`):
-in the regime, on every torus of the chain which admits the step `n + 1`, at every label `q` of
+in the regime, on every torus of the chain, at every label `q` of
 `T^{(n+1)}` and every level `j ≤ n`, `𝒥^{(j)}(U(B))` summed over the cosets `𝒪 ≠ ℤp`
 (`windowCurrentTerm`) is of class `C²` at `0` and its symbol at `q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_𝒥(χ)`
 for `𝓜_𝒥 = levelCurrentFibreIntegrand` (`eventually_hasPlaneWaveFibreSum_windowCurrentTermOn` on
 all the pairs `𝒪 ≠ ℤp`). -/
 theorem eventually_hasPlaneWaveFibreSum_windowCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
           HasPlaneWaveFibreSum (P.windowCurrentTerm n m q j) q
             (P.levelCurrentFibreIntegrand n m q j) := by
-  filter_upwards [eventually_hasPlaneWaveFibreSum_windowCurrentTermOn] with P hP n m hm q j
-  exact (hP n m hm q j _ subset_rfl).of_indicator_nonzeroBlochPairs
+  filter_upwards [eventually_hasPlaneWaveFibreSum_windowCurrentTermOn] with P hP n m q j
+  exact (hP n m q j _ subset_rfl).of_indicator_nonzeroBlochPairs
 
 /-- **The integrand of the current has the sums over the fibres of a representative with a
 symbol** (Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local
@@ -254,9 +252,8 @@ theorem exists_isInfiniteVolumeIntegrand_planeWaveSymbol_windowCurrentTerm_eq_to
     hsimple, eventually_hasPlaneWaveFibreSum_windowCurrentTerm] with P hM hF j
   obtain ⟨M, hM, hmean⟩ := hM j
   refine ⟨M, hM, ?_⟩
-  filter_upwards [hmean, Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-    (h3 := P.three_le_L) (n := j) (e := P.e)] with m hm hstep q hq
-  have h := (hF j m hstep q (Fin.last j)).planeWaveSymbol_eq
+  filter_upwards [hmean] with m hm q hq
+  have h := (hF j m q (Fin.last j)).planeWaveSymbol_eq
   rw [hm q hq]
   exact h
 

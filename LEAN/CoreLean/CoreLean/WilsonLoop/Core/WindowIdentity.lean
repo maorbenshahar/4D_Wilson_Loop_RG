@@ -257,17 +257,15 @@ theorem windowCurrentTerm_eq_sum_sub_add (n m : ℕ)
 
 /-! ### Regularity -/
 
-/-- **The Gaussian total is of class `C²` at `0`**, in the regime, on every torus of the chain
-which admits the step `n + 1`: each `log Z^{(j)}(U_{n+1}(e^{iB}))` is
+/-- **The Gaussian total is of class `C²` at `0`**, in the regime, on every torus of the chain:
+each `log Z^{(j)}(U_{n+1}(e^{iB}))` is
 (`contDiffAt_comp_chainMinimiser`, `contDiffAt_levelFunction`), `Z^{(j)}` being gauge invariant at
-the minimal configurations of its level
-(`eventually_levelNormalisation_gauge_levelMinimiser`). -/
+the minimal configurations of its level (`eventually_levelNormalisation_gauge_levelMinimiser`). -/
 theorem contDiffAt_gaussianTotal [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ContDiffAt ℝ 2 (P.gaussianTotal n m) 0 := by
   filter_upwards [contDiffAt_comp_chainMinimiser, contDiffAt_levelFunction]
-    with P hC hf n m h
+    with P hC hf n m
   change ContDiffAt ℝ 2 (fun B ↦ ∑ j : Fin (n + 1),
     Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B))) 0
   refine ContDiffAt.sum fun j _ ↦
@@ -276,8 +274,8 @@ theorem contDiffAt_gaussianTotal [ConnectedSpace G.carrier] :
     fun B' hB' u hu ↦ congrArg Real.log (hB' u hu)
 
 /-- **The functionals of the levels on a set of pairs in closed form near `0`** (Supplement
-`S-sec:symbols`, "Cosets", with `S-eq:two-brackets`): in the regime, on every torus of the chain
-which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, every level `j ≤ n + 1` and every
+`S-sec:symbols`, "Cosets", with `S-eq:two-brackets`): in the regime, on every torus of the chain,
+at every label `q` of `T^{(n+1)}`, every level `j ≤ n + 1` and every
 set `s` of pairs `𝒪 ≠ ℤp`, for `B` near `0`,
 `Σ_{𝒪 ∈ s} F_{j,𝒪}(U(B)) = Σ_{𝒪 ∈ s} (-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j))`, with
 `S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ` on the block `𝒪` at `U(B)` (`levelBlochFeynmanFunctional`): the closed
@@ -286,13 +284,12 @@ over `T_p`, which `T_p` fixes (`fieldEquiv_translation_planeWaveAverage`). -/
 theorem eventually_windowFunctionalOn_eq_sum_levelBlochFeynmanFunctional
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
           P.windowFunctionalOn n m q j s =ᶠ[𝓝 0] fun B ↦ ∑ O ∈ s,
             P.levelBlochFeynmanFunctional n m (P.towerTranslationHom n m) (planeWave q)
               (P.windowConfig n m q B) j O := by
-  filter_upwards [eventually_levelBlochFunctional_chainLandauConfig_eq] with P hP n m h q j hj s hs
+  filter_upwards [eventually_levelBlochFunctional_chainLandauConfig_eq] with P hP n m q j hj s hs
   filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hP n m)] with B hB
   refine Finset.sum_congr rfl fun O hO ↦ ?_
   have := hB (AddMonoidHom.id _) (planeWave q)
@@ -301,28 +298,27 @@ theorem eventually_windowFunctionalOn_eq_sum_levelBlochFeynmanFunctional
   exact this
 
 /-- **The coset sums of the functionals of the levels in closed form near `0`** (Supplement
-`S-sec:symbols`, "Cosets", with `S-eq:two-brackets`): in the regime, on every torus of the chain
-which admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`, for
+`S-sec:symbols`, "Cosets", with `S-eq:two-brackets`): in the regime, on every torus of the chain,
+at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`, for
 `B` near `0`, `F_j(U(B)) = Σ_{𝒪 ≠ ℤp} (-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j))`
 (`eventually_windowFunctionalOn_eq_sum_levelBlochFeynmanFunctional` on all the pairs
 `𝒪 ≠ ℤp`). -/
 theorem eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           P.windowFunctional n m q j =ᶠ[𝓝 0] fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
             P.levelBlochFeynmanFunctional n m (P.towerTranslationHom n m) (planeWave q)
               (P.windowConfig n m q B) j O := by
   filter_upwards [eventually_windowFunctionalOn_eq_sum_levelBlochFeynmanFunctional]
-    with P hP n m h q j hj
-  exact hP n m h q j hj _ subset_rfl
+    with P hP n m q j hj
+  exact hP n m q j hj _ subset_rfl
 
 /-- **The coset sums of the functionals of the levels are of class `C²` at `0`** (Supplement
 `S-sec:symbols`, "Cosets": on a coset `𝒪 ≠ ℤp` the hypotheses `S-eq:linear-setting` persist for the
 `T_p`-invariant backgrounds near `U = 1`, and "the operators are real-analytic functions of the
 link variables", so that `F_{j,𝒪}` is real-analytic at `B = 0`): in the regime, on every torus of
-the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, `F_j(U(B))` is of class
+the chain, at every label `q` of `T^{(n+1)}`, `F_j(U(B))` is of class
 `C²` at `B = 0` for every level `j ≤ n + 1`.  The source states it at the labels `q ≠ 0`, where
 the cosets are formed; the proof needs no condition on `q`.
 
@@ -332,14 +328,13 @@ term is real analytic at `0`, the average over `T_p` being a continuous linear m
 fixed by `T_p` (`eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`). -/
 theorem contDiffAt_windowFunctional [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           ContDiffAt ℝ 2 (P.windowFunctional n m q j) 0 := by
   -- `F_j(U(B))` is the closed form of `S-eq:two-brackets` near `0`, which is analytic at `0`
   filter_upwards [eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional,
     eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig]
-    with P hP hA n m h q j hj
-  refine ContDiffAt.congr_of_eventuallyEq ?_ (hP n m h q j hj)
+    with P hP hA n m q j hj
+  refine ContDiffAt.congr_of_eventuallyEq ?_ (hP n m q j hj)
   refine (Finset.analyticAt_fun_sum _ fun O hO ↦ ?_).contDiffAt
   simpa only [AddMonoidHom.comp_id] using hA n m (planeWaveAverage _ q) (AddMonoidHom.id _)
     (planeWave q) (fun B _ hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO j hj
@@ -347,7 +342,7 @@ theorem contDiffAt_windowFunctional [ConnectedSpace G.carrier] :
 /-- **The coset sums of the terms of the current are of class `C²` at `0`** (Supplement
 `S-sec:symbols`, "Cosets", and `S-eq:current-term`: `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 - (F_{j+1,𝒪} -
 F_{j,𝒪})`, each term real-analytic at `B = 0` on a coset `𝒪 ≠ ℤp`): in the regime, on every torus
-of the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, `𝒥^{(j)}(U(B))` is
+of the chain, at every label `q` of `T^{(n+1)}`, `𝒥^{(j)}(U(B))` is
 of class `C²` at `B = 0` for every level `j ≤ n`.  The source states it at the labels `q ≠ 0`;
 the proof needs no condition on `q`.
 
@@ -357,33 +352,31 @@ logarithms of the normalisations are analytic at `0`
 and the coset sums of the `F_j` are of class `C²` (`contDiffAt_windowFunctional`). -/
 theorem contDiffAt_windowCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
           ∀ j ≤ n, ContDiffAt ℝ 2 (P.windowCurrentTerm n m q j) 0 := by
   filter_upwards [eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig,
-    contDiffAt_windowFunctional] with P hZ hF n m h q j hj
+    contDiffAt_windowFunctional] with P hZ hF n m q j hj
   rw [P.windowCurrentTerm_eq_sum_sub_add n m q hj]
-  refine (ContDiffAt.sub ?_ (hF n m h q (j + 1) (by omega))).add (hF n m h q j (by omega))
+  refine (ContDiffAt.sub ?_ (hF n m q (j + 1) (by omega))).add (hF n m q j (by omega))
   exact (Finset.analyticAt_fun_sum _ fun O hO ↦ hZ n m (planeWaveAverage _ q) j hj _ _ O
     (mem_of_mem_erase hO)).contDiffAt
 
 /-! ### The window identity -/
 
 /-- **The window identity for the functions** (Supplement `S-prop:one-loop-window`, Step 1): in
-the regime, on every torus of the chain which admits the step `n + 1`, at every label `q` of
+the regime, on every torus of the chain, at every label `q` of
 `T^{(n+1)}`, near `B = 0` the Gaussian total at the average of `B` over `T_p` is
 `Σ_j log Z^{(j)}_{ℤp} + F_k - F_0 + 𝒥_k` at `U(B)`: the telescoping on the cosets of `p`
 (`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`) at the
 averaged field, which is invariant under `T_p` (`fieldEquiv_translation_planeWaveAverage`). -/
 theorem eventuallyEq_gaussianTotal_comp_planeWaveAverage [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
           P.gaussianTotal n m ∘ planeWaveAverage _ q =ᶠ[𝓝 0]
             P.windowCosetTerm n m q + P.windowTopFunctional n m q +
               P.windowBareFunctional n m q + P.windowCurrent n m q := by
   filter_upwards [eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional]
-    with P hP n m h q
+    with P hP n m q
   filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hP n m)] with B hB
   have := hB (AddMonoidHom.id _) (planeWave q)
     (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B)
@@ -394,7 +387,7 @@ theorem eventuallyEq_gaussianTotal_comp_planeWaveAverage [ConnectedSpace G.carri
   ring
 
 /-- **The window identity for the symbols** (Supplement `S-eq:window-identity`, divided by
-`|T^{(k)}|`): in the regime, on every torus of the chain which admits the step `n + 1`, at every
+`|T^{(k)}|`): in the regime, on every torus of the chain, at every
 label `q` of `T^{(n+1)}`, the symbol `Π̂(p)` of the Gaussian total at `p = momentum q` is the
 sum of the symbols at the plane wave of `q` of the parts of the window identity,
 `|T^{(k)}|⁻¹ (Π^{(m)}_{ℤp} + Π^{(m)}_{F_k} + Π^{(m)}_{-F_0} + Π^{(m)}_{𝒥_k})`.
@@ -408,7 +401,6 @@ class `C²` at `0` (`contDiffAt_windowFunctional`, `contDiffAt_windowCurrentTerm
 `ℤp` as the difference of the others and of the Gaussian total, `contDiffAt_gaussianTotal`). -/
 theorem polarisationSymbol_gaussianTotal_eq_window [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
           polarisationSymbol (P.gaussianTotal n m) (planeWave q) =
             planeWaveSymbol (P.windowCosetTerm n m q) q +
@@ -417,11 +409,11 @@ theorem polarisationSymbol_gaussianTotal_eq_window [ConnectedSpace G.carrier] :
               planeWaveSymbol (P.windowCurrent n m q) q := by
   filter_upwards [contDiffAt_gaussianTotal, contDiffAt_windowFunctional,
     contDiffAt_windowCurrentTerm, eventuallyEq_gaussianTotal_comp_planeWaveAverage]
-    with P hgT hF hJ hwin n m h q
-  specialize hF n m h q
-  specialize hJ n m h q
+    with P hgT hF hJ hwin n m q
+  specialize hF n m q
+  specialize hJ n m q
   have hgTA : ContDiffAt ℝ 2 (P.gaussianTotal n m ∘ planeWaveAverage _ q) 0 :=
-    ContDiffAt.comp 0 (by rw [map_zero]; exact hgT n m h)
+    ContDiffAt.comp 0 (by rw [map_zero]; exact hgT n m)
       (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).contDiff.contDiffAt
   have htop : ContDiffAt ℝ 2 (P.windowTopFunctional n m q) 0 := hF (n + 1) le_rfl
   have hbare : ContDiffAt ℝ 2 (P.windowBareFunctional n m q) 0 := (hF 0 (Nat.zero_le _)).neg
@@ -429,12 +421,12 @@ theorem polarisationSymbol_gaussianTotal_eq_window [ConnectedSpace G.carrier] :
     ContDiffAt.sum fun j hj ↦ hJ j (Nat.lt_succ_iff.1 (mem_range.1 hj))
   have hZ : ContDiffAt ℝ 2 (P.windowCosetTerm n m q) 0 := by
     refine ((hgTA.sub htop).sub hbare |>.sub hcur).congr_of_eventuallyEq ?_
-    filter_upwards [hwin n m h q] with B hB
+    filter_upwards [hwin n m q] with B hB
     simp only [hB, Pi.add_apply]
     ring
   rw [← planeWaveSymbol_eq_polarisationSymbol
-      (.of_comp_translateBond (gaussianTotal_comp_translateBond P h)),
-    ← planeWaveSymbol_comp_planeWaveAverage (hgT n m h), planeWaveSymbol_congr (hwin n m h q),
+      (.of_comp_translateBond (gaussianTotal_comp_translateBond P)),
+    ← planeWaveSymbol_comp_planeWaveAverage (hgT n m), planeWaveSymbol_congr (hwin n m q),
     planeWaveSymbol_add (F := P.windowCosetTerm n m q + P.windowTopFunctional n m q +
       P.windowBareFunctional n m q) ((hZ.add htop).add hbare) hcur,
     planeWaveSymbol_add (F := P.windowCosetTerm n m q + P.windowTopFunctional n m q)
@@ -488,7 +480,7 @@ theorem currentTermSymbol_zero (j : ℕ) : P.currentTermSymbol j 0 = 0 := by
 
 /-- **The functionals of the levels on a set of pairs have their one-loop integrands on the
 characters of these pairs as sums over the fibres** (Supplement `S-sec:symbols`, "Symbols", pair by
-pair): in the regime, on every torus of the chain which admits the step `n + 1`, at every label `q`
+pair): in the regime, on every torus of the chain, at every label `q`
 of `T^{(n+1)}`, every level `j ≤ n + 1` and every set `s` of pairs `𝒪 ≠ ℤp`,
 `Σ_{𝒪 ∈ s} F_{j,𝒪}(U(B))` is of class `C²` at `0` and its symbol at `q` is `K⁻⁴ Σ_χ 𝓜_j(χ)` over
 the characters `χ` of the pairs of `s`, for `𝓜_j = levelFibreIntegrand`: near `0` it is the closed
@@ -497,29 +489,27 @@ which has these sums (`eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunc
 -/
 theorem eventually_hasPlaneWaveFibreSum_windowFunctionalOn [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
           HasPlaneWaveFibreSum (P.windowFunctionalOn n m q j s) q
             ({χ | (planeWave q).blochPair χ ∈ s}.indicator (P.levelFibreIntegrand n m q j)) := by
   filter_upwards [eventually_windowFunctionalOn_eq_sum_levelBlochFeynmanFunctional,
     eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subset]
-    with P hW hF n m hm q j hj s hs
-  exact (hF n m q j hj s hs).congr (hW n m hm q j hj s hs)
+    with P hW hF n m q j hj s hs
+  exact (hF n m q j hj s hs).congr (hW n m q j hj s hs)
 
 /-- **The coset sums of the functionals of the levels have their one-loop integrands as sums over
 the fibres** (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`): in
-the regime, on every torus of the chain which admits the step `n + 1`, at every label `q` of
+the regime, on every torus of the chain, at every label `q` of
 `T^{(n+1)}` and every level `j ≤ n + 1`, `F_j(U(B))` is of class `C²` at `0` and
 `Π̂_{F_j}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_j(χ)` for `𝓜_j = levelFibreIntegrand`
 (`eventually_hasPlaneWaveFibreSum_windowFunctionalOn` on all the pairs `𝒪 ≠ ℤp`). -/
 theorem eventually_hasPlaneWaveFibreSum_windowFunctional [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           HasPlaneWaveFibreSum (P.windowFunctional n m q j) q (P.levelFibreIntegrand n m q j) := by
-  filter_upwards [eventually_hasPlaneWaveFibreSum_windowFunctionalOn] with P hP n m hm q j hj
-  exact (hP n m hm q j hj _ subset_rfl).of_indicator_nonzeroBlochPairs
+  filter_upwards [eventually_hasPlaneWaveFibreSum_windowFunctionalOn] with P hP n m q j hj
+  exact (hP n m q j hj _ subset_rfl).of_indicator_nonzeroBlochPairs
 
 /-- **The integrand of the split of the top level has uniform symbols** (Supplement
 `S-prop:top-level` (b)–(e); `S-sec:symbols`, "Symbols": "the second-order coefficient in `t` of
@@ -678,12 +668,11 @@ theorem exists_isUniformInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
     hsimple, eventually_hasPlaneWaveFibreSum_windowFunctional] with P ⟨M, hM, hmean⟩ hF
   refine ⟨M, hM, fun n m₀ q hq hq2 ↦ Scales.eventually_atMomentum_eq_of_torusMomentum_eq ?_⟩
   -- at the labels of `T^{(n+1)}` on the later tori with the momentum of `q`
-  filter_upwards [hmean n, Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-    (h3 := P.three_le_L) (n := n) (e := P.e)] with m hm hstep q' hq'
+  filter_upwards [hmean n] with m hm q' hq'
   have hp : momentum q' = momentum q := by
     rw [momentum_eq_ofLp_torusMomentum, hq', momentum_eq_ofLp_torusMomentum]
   have hw := isWindowMomentum_momentum_iff.2 ⟨hq, hq2⟩
-  rw [ite_eq_right (hw.label_ne_zero hp), (hF n m hstep q' (n + 1) le_rfl).planeWaveSymbol_eq,
+  rw [ite_eq_right (hw.label_ne_zero hp), (hF n m q' (n + 1) le_rfl).planeWaveSymbol_eq,
     ← hq', hm q' (hw.label_ne_zero hp) (hw.two_nsmul_label_ne_zero hp)]
 
 /-- **The coset sums of the functional of the top level converge along the chain** (Supplement

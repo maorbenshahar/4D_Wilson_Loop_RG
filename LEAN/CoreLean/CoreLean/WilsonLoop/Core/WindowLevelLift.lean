@@ -295,8 +295,8 @@ end Level
 
 /-- **The term of the current, read on the level `j + 1`, is real analytic at `0`** (Supplement
 `S-prop:current-total`, "The lift"; `S-sec:symbols`, "Cosets": "the operators are real-analytic
-functions of the link variables"): in the regime, on every torus of the chain which admits the step
-`n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`.
+functions of the link variables"): in the regime, on every torus of the chain,
+at every label `q` of `T^{(n+1)}` and every level `j ≤ n`.
 
 Near `0` the configuration `U^L_{j+1}(B')` of the level is that of the last level of the torus
 `𝕋_{m+n-j}` of the chain of the step `j + 1`, which has the same lattice `T^{(j+1)}`, transported
@@ -309,11 +309,10 @@ linear family of fields fixed by `T_p` (`fieldEquiv_translation_kerAverage`), ea
 `0` (`eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig`). -/
 theorem eventually_analyticAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           AnalyticAt ℝ (P.windowLevelCurrentTerm n m q j hj) 0 := by
   filter_upwards [eventually_levelLandauConfig_eq_cast,
-    eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig] with P hL hA n m hm q j hj
+    eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig] with P hL hA n m q j hj
   set E := LieSpace G.lieInput_of_compactSpace
   have hcell := Scales.cellNum_torusChain_add_sub (L := L) (hL := P.odd_L) (h3 := P.three_le_L)
     (e := P.e) (m := m) hj (j + 1)
@@ -353,11 +352,10 @@ twice continuously differentiable near `0`), being real analytic there
 (`eventually_analyticAt_windowLevelCurrentTerm`). -/
 theorem eventually_contDiffAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           ContDiffAt ℝ 2 (P.windowLevelCurrentTerm n m q j hj) 0 := by
-  filter_upwards [eventually_analyticAt_windowLevelCurrentTerm] with P hA n m hm q j hj
-  exact (hA n m hm q j hj).contDiffAt
+  filter_upwards [eventually_analyticAt_windowLevelCurrentTerm] with P hA n m q j hj
+  exact (hA n m q j hj).contDiffAt
 
 @[deprecated (since := "2026-12-18")]
 alias contDiffAt_windowLevelCurrentTerm := eventually_contDiffAt_windowLevelCurrentTerm
@@ -366,7 +364,7 @@ alias contDiffAt_windowLevelCurrentTerm := eventually_contDiffAt_windowLevelCurr
 transformations** (Supplement `S-prop:current-total`, "The lift": "the functional `𝒥^{(j)}` is
 invariant under the gauge transformations with values in `G`"; with step (c) of the proof of
 `S-prop:current-terms`, so that its derivative at `0` vanishes): in the regime, on every torus of
-the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, every level `j ≤ n` and
+the chain, at every label `q` of `T^{(n+1)}`, every level `j ≤ n` and
 every `w ∈ G`, `𝔣_{j+1}(Ad_w B') = 𝔣_{j+1}(B')` for `B'` near `0`.
 
 The average over `T_p` commutes with `Ad_w` (`kerAverage_adField`); the configuration of the
@@ -380,16 +378,16 @@ conjugate to those at `U` by `Ad_w`, which commutes with `T_p`, where the steps 
 general `levelBlochLogNormalisation_gauge`). -/
 theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n)
           (w : G.carrier),
           P.windowLevelCurrentTerm n m q j hj ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
             P.windowLevelCurrentTerm n m q j hj := by
   filter_upwards [eventually_levelLandauConfig_adField,
     eventually_isRealRegime_levelUnitData_levelLandauConfig,
-    eventually_stepTransportsGood_levelLandauConfig] with P hA hR hS n m hm q j hj w
+    eventually_stepTransportsGood_levelLandauConfig] with P hA hR hS n m q j hj w
   have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
     (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
+  have hm := P.admitsStep_chainScales n m
   filter_upwards [hk.eventually (hA n m j hj w), hk.eventually (hR n m hm j hj),
     hk.eventually (hS n m j hj)] with B hB hRB hSB
   rw [Function.comp_apply, windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage_adField, hB]
@@ -400,7 +398,7 @@ theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
 gradients** (Supplement `S-prop:current-total`, "The lift": "its polarisation has the symbol
 `Π^{(j)}_𝒥`, which annihilates the pure gauge fields, by steps (e) and (f)" of the proof of
 `S-prop:current-terms`; `S-lem:level-lift`(iv), the hypothesis `Π_j(dλ, ·) = 0`): in the regime,
-for a simple group, on every torus of the chain which admits the step `n + 1`, at every label `q`
+for a simple group, on every torus of the chain, at every label `q`
 of `T^{(n+1)}` and every level `j ≤ n`.
 
 The proof is that of the bare level (`vanishesOnGradients_bareKerFunctional`): the Ward identity
@@ -414,11 +412,10 @@ invariant under the constant gauge transformations (`windowLevelCurrentTerm_comp
 theorem vanishesOnGradients_windowLevelCurrentTerm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           VanishesOnGradients (P.windowLevelCurrentTerm n m q j hj) := by
   filter_upwards [eventually_contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
-    eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm] with P hC hw hinv n m hm q j hj
+    eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm] with P hC hw hinv n m q j hj
   -- the function is the coset sum of the terms of the current, read on the averages over `T_p`
   set F : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       LieSpace G.lieInput_of_compactSpace) → ℝ := fun B ↦
@@ -428,23 +425,24 @@ theorem vanishesOnGradients_windowLevelCurrentTerm [ConnectedSpace G.carrier]
       (P.levelLandauConfig n m j hj B) j O
   have hF : IsLocallyGaugeInvariantOn G.lieInput_of_compactSpace
       ((planeWave q).ker.map ((P.levelTranslationHom n m j).comp (AddMonoidHom.id _))) F :=
-    IsLocallyGaugeInvariantOn.sum fun O _ ↦ hinv n m hm j hj (AddMonoidHom.id _) (planeWave q) O
+    IsLocallyGaugeInvariantOn.sum fun O _ ↦
+      hinv n m (P.admitsStep_chainScales n m) j hj (AddMonoidHom.id _) (planeWave q) O
   have e : P.windowLevelCurrentTerm n m q j hj = F ∘ fieldMatrixMap _
       (translationAverage ((planeWave q).ker.map
         ((P.levelTranslationHom n m j).comp (AddMonoidHom.id _)))) := by
     funext B
     simp only [F, AddMonoidHom.comp_id]
     rfl
-  have hC' := hC n m hm q j hj
-  have hw' := hw n m hm q j hj
+  have hC' := hC n m q j hj
+  have hw' := hw n m q j hj
   rw [e] at hC' hw' ⊢
   exact vanishesOnGradients_of_isLocallyGaugeInvariantOn hsimple hF hC' hw'
 
 /-- **The coefficients of the term of the current, read on the level `j + 1`, are translation
 invariant** (Supplement `S-prop:one-loop-window`, Step 2: "the fields of a level decompose under
 the translations of `T^{(k)}`", and `S-sec:symbols`, where the polarisation of a level is
-represented by its symbol): in the regime, on every torus of the chain which admits the step
-`n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`, the function `𝔣_{j+1}` is
+represented by its symbol): in the regime, on every torus of the chain,
+at every label `q` of `T^{(n+1)}` and every level `j ≤ n`, the function `𝔣_{j+1}` is
 invariant near `0` under the translations of `T^{(j+1)}`.
 
 The proof is that of the bare level (`isTranslationInvariantCoeff_bareKerFunctional`): the average
@@ -457,14 +455,14 @@ which commute with `T_p`; and the restrictions of `log Z^{(j)}` to the blocks ar
 `levelBlochLogNormalisation_liftTranslate`). -/
 theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           IsTranslationInvariantCoeff (P.windowLevelCurrentTerm n m q j hj) := by
   filter_upwards [levelLandauConfig_translate, eventually_isGField_levelLandauConfig] with
-    P hT hU n m hm q j hj
+    P hT hU n m q j hj
   refine .of_comp_translateBond fun a ↦ ?_
   have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
     (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
+  have hm := P.admitsStep_chainScales n m
   filter_upwards [hk.eventually (hT n m j hj a), hk.eventually (hU n m hm j hj)] with B hB hUB
   rw [← LatticeSymm.fieldEquiv_translation, Function.comp_apply, windowLevelCurrentTerm,
     windowLevelCurrentTerm, kerAverage_fieldEquiv_translation, hB]
@@ -475,19 +473,18 @@ theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.car
 /-- **The term of the current, read on the level `j + 1`, is a function of the level which its
 symbols read** (Supplement `S-prop:current-total`, "The lift", the hypotheses of
 `S-lem:level-lift`(iv); `IsLevelFunction`): in the regime, for a simple group, on every torus of the
-chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`
+chain, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`
 (`eventually_contDiffAt_windowLevelCurrentTerm`, `windowLevelCurrentTerm_comp_adField`,
 `vanishesOnGradients_windowLevelCurrentTerm`,
 `isTranslationInvariantCoeff_windowLevelCurrentTerm`). -/
 theorem isLevelFunction_windowLevelCurrentTerm [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           IsLevelFunction (P.windowLevelCurrentTerm n m q j hj) := by
   filter_upwards [eventually_contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
     vanishesOnGradients_windowLevelCurrentTerm hsimple,
-    isTranslationInvariantCoeff_windowLevelCurrentTerm] with P hC hinv hgrad hT n m hm q j hj
-  exact ⟨hC n m hm q j hj, hinv n m hm q j hj, hgrad n m hm q j hj, hT n m hm q j hj⟩
+    isTranslationInvariantCoeff_windowLevelCurrentTerm] with P hC hinv hgrad hT n m q j hj
+  exact ⟨hC n m q j hj, hinv n m q j hj, hgrad n m q j hj, hT n m q j hj⟩
 
 end ZeroCouplingSetting
 
