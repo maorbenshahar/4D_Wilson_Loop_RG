@@ -1,7 +1,6 @@
-import CoreLean.AxialStraight
 import CoreLean.LocalisedBackgroundArith
 import CoreLean.MovedTransports
-import CoreLean.RetainedAxialStraight
+import CoreLean.WilsonLoop.Core.AxialStraightAverages
 import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 import CoreLean.WilsonLoop.Core.RegularDataPerturbation
@@ -20,7 +19,8 @@ every block size `M_c` beyond a bound.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_mixedData_deviationOnLayersLe`: the data of
   `U_Y` deviate from the averages of `U_{n+1}` by at most `C_s B₃ ε'` on the bonds of the layers
   of `{Ω'_i}` in `Y`, with `C_s` depending on `G`, `r_G` and `L` only (`sorry`:
-  `cor:axial-straight` with the two properties of the lemma).
+  `cor:axial-straight`, `exists_bondDeviation_fieldAverage_straightExt_le`, with the two
+  properties of the lemma).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_mixedDataRegular`: the data of
   `U_Y` are regular, from the regularity of the averages of `U_{n+1}` (`lem:two-minimisers`(i),
   `isRegularData_averages_extend_of_mem_regularFields`), the deviation, and
@@ -91,11 +91,9 @@ No bond of a layer of `{Ω'_i}` with both ends in `Y` has one end in `Ω_{n+1}` 
 unless it is a bond of the layer `n + 1`: the Core multiplies the datum of `U_Y` at such a bond by
 a mean transport of `V_n`, and `mixedData` carries no such factor.
 
-Upstream's `cor:axial-straight` is `AxialStraight.axial_straight` (on a box of the unit lattice)
-and `RetainedAxialStraight.retained_axial_straight` (on the retained torus, for the averages
-`Mpow` of a field in upstream's axial gauge with small plaquettes everywhere); the statement on
-the blocks of a bond, for `fieldAverage`, `straightExt` and `DomainSeq.IsAxialGaugeOn`, is to be
-read from them. -/
+`cor:axial-straight` for `fieldAverage`, `straightExt` and the chains of the mean transports, on
+a union of blocks (here the blocks of the two ends of `c`, which are one block or two), is
+`exists_bondDeviation_fieldAverage_straightExt_le` (`Core/AxialStraightAverages.lean`). -/
 theorem exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ c : ℝ, 0 < c ∧ ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
@@ -111,8 +109,7 @@ theorem exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier] (hr : G.
           K.a₀v K.a₁v V))
         (Cs * (K.B₃ * ε)) := by
   have _ := @LocalisedBackgroundArith.boundary_distance
-  have _ := @AxialStraight.axial_straight.{0, 0}
-  have _ := @RetainedAxialStraight.retained_axial_straight
+  have _ := @exists_bondDeviation_fieldAverage_straightExt_le
   sorry
 
 /-- **The data of `U_Y` are regular** (Core, the proof of `lem:localised-background`): for a
@@ -209,7 +206,7 @@ theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ Q : LocalisedBackgroundConstants,
       K.LocalisedComparison hr hG eMc Q := by
   have _ := @gauged_bound
-  have _ := @AxialStraight.axial_straight.{0, 0}
+  have _ := @exists_mixedData_deviationOnLayersLe
   have _ := @IsMinimalOrbit.exists_mixedDataRegular
   sorry
 
