@@ -234,7 +234,7 @@ hypotheses hold for every `r`: `IsSmallOld.isBoxWeightMeasurable` (`Core/Treated
 derives them from `IsSmallOld` (which gives `1 ≤ n` and `XZ` shorter than the torus), numbers
 `𝔫` in a `HistoryTests.MinimiserSetting` (which makes `𝔫.cubeTest` the
 `K.cubeTestParams` of `prop:free-data` and carries the hypotheses of the sorried
-`CubeTestParams.isFreeMinimiserContinuous` on `XZ`), the constant `c₉` of
+`CubeTestParams.continuousOn_plaqDev_freeMinimiser` on `XZ`), the constant `c₉` of
 `IsCriticalClosedConstants` and `0 ≤ s ≤ c₉ M^{-10}`.
 `CubeTestParams.IsBoxMinimiserMeasurable` asks for the measurability of
 `U^r_0 = U_{n,X}(V^r_Λ)`, which does not give that of `V^r_Λ`. -/
