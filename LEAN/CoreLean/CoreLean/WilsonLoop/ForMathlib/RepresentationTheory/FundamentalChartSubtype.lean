@@ -22,11 +22,24 @@ identification of two lattices of equal sizes.
   equivalence `e : X ≃ X'` which intertwines the actions.
 * `AddAction.FundamentalChart.subtype c p q hpq hvadd`: the chart of the invariant subset
   `{x | p x}` with the cell `{d | q d}`.
+
+## Main statements
+
+* `AddAction.FundamentalChart.ext`: charts are equal when their identifications are.
+* `AddAction.FundamentalChart.map_prodSnd`: the chart of the bonds commutes with `map`.
 -/
 
 namespace AddAction.FundamentalChart
 
 variable {H D D' X : Type*} [AddGroup H] [AddAction H X] (c : FundamentalChart H D X)
+
+/-- **Two fundamental charts with the same identification are equal.** -/
+@[ext]
+theorem ext {c c' : FundamentalChart H D X} (h : ∀ p, c.equiv p = c'.equiv p) : c = c' := by
+  obtain ⟨e, _⟩ := c
+  obtain ⟨e', _⟩ := c'
+  congr
+  exact Equiv.ext h
 
 /-- **A fundamental chart along an equivalence of cells**: `(h, d') ↦ c (h, e⁻¹ d')`. -/
 def congrCell (e : D ≃ D') : FundamentalChart H D' X where
@@ -54,6 +67,14 @@ def map (e : X ≃ X') (he : ∀ (g : H) (x : X), e (g +ᵥ x) = g +ᵥ e x) :
 theorem map_equiv_apply (e : X ≃ X') (he : ∀ (g : H) (x : X), e (g +ᵥ x) = g +ᵥ e x) (h : H)
     (d : D) : (c.map e he).equiv (h, d) = e (c.equiv (h, d)) :=
   rfl
+
+attribute [local instance] AddAction.prodSnd in
+/-- **The chart of the bonds along an equivalence is the chart of the bonds along the equivalence
+of the bonds**: `(c.map e).prodSnd ι = (c.prodSnd ι).map (id × e)`. -/
+theorem map_prodSnd (e : X ≃ X') (he : ∀ (g : H) (x : X), e (g +ᵥ x) = g +ᵥ e x) (ι : Type*) :
+    (c.map e he).prodSnd ι =
+      (c.prodSnd ι).map (Equiv.prodCongr (Equiv.refl ι) e) fun g b ↦ Prod.ext rfl (he g b.2) :=
+  ext fun _ ↦ rfl
 
 end map
 

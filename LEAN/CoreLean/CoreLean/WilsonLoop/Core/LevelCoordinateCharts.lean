@@ -67,6 +67,9 @@ The actions on the bonds and on the star bonds are instances in the scope `Level
   on `T^{(j)}` are `ψ` and `L ψ`.
 * `ZeroCouplingSetting.levelFineSiteChart_isAffineIntChart`: the chart of the fine sites is affine
   in integer coordinates (`AddAction.FundamentalChart.IsAffineIntChart.map_castEquiv`).
+* `ZeroCouplingSetting.levelBondChart_equiv_apply`: the chart of the fine bonds;
+  `ZeroCouplingSetting.levelBondChart_eq_map_towerBondChart`: it is the chart of the bonds of
+  the level `j` of the tower (`towerBondChart`), read on `L · T^{(j+1)}`.
 
 ## References
 
@@ -401,6 +404,22 @@ theorem levelBondChart_equiv_apply (n m j : ℕ) (hj : j ≤ n)
         (blockOffset (L ^ (n + 1 - j)) (d.2 μ) : ZMod _)) :=
   Prod.ext rfl (P.levelFineSiteChart_equiv_apply n m j hj a d.2)
 
+/-- **The chart of the bonds of the fine lattice of a step is the chart of the bonds of the level
+`j` of the tower** (`towerBondChart`), read on `L · T^{(j+1)}` along `N_j = L N_{j+1}`
+(`levelSize_eq_L_mul_cellNum`, `cast_towerTranslationHom`), as the chart of its sites is
+(`levelFineSiteChart`, `AddAction.FundamentalChart.map_prodSnd`). -/
+theorem levelBondChart_eq_map_towerBondChart (n m j : ℕ) (hj : j ≤ n) :
+    letI := P.towerBondAction n m j
+    letI := P.levelBondAction n m j
+    P.levelBondChart n m j hj = (P.towerBondChart n m j (hj.trans n.le_succ)).map
+      (Equiv.prodCongr (Equiv.refl (Fin 4))
+        (Site.castEquiv (P.levelSize_eq_L_mul_cellNum n m j hj))) fun g b ↦ Prod.ext rfl <| by
+        change (P.towerTranslationHom n m j g + b.2).cast _ =
+          P.levelFineSiteHom n m j g + b.2.cast _
+        rw [Site.cast_add, P.cast_towerTranslationHom hj] :=
+  letI := P.levelBondAction n m j
+  FundamentalChart.ext fun _ ↦ rfl
+
 /-- **The action of the top lattice `T^{(n+1)}` on the star bonds `𝖻^*(𝕋)` of the step `j + 1`**:
 `a +ᵥ b = b + L ψ a`, through the reading `ψ` of its translations on `T^{(j+1)}`
 (`levelTranslationHom`, `CoordinateSets.starAddAction`). -/
@@ -414,8 +433,8 @@ abbrev levelStarAction (n m j : ℕ) (hj : j ≤ n) :
 the step `n + 1`, the chart `(a, (μ, t)) ↦ (μ, L ψ a + t - (L^{n+1-j} - 1)/2)` of the action of
 `T^{(n+1)}` (`levelStarAction`), with the cell of the bonds `(μ, t)` of a cell of `T^{(n+1)}` in
 `T^{(j)}` which are not central (`IsCentralCellBond`), independent of `m`: the chart of the bonds
-of the cells (`levelFineSiteChart`, `AddAction.FundamentalChart.prodSnd`) restricted to the star
-bonds (`AddAction.FundamentalChart.subtype`), which are the bonds that are not central
+of the cells (`levelBondChart`) restricted to the star bonds
+(`AddAction.FundamentalChart.subtype`), which are the bonds that are not central
 (`mem_starBonds_levelSets_iff`, `exists_unitCentralBond_eq_iff`). -/
 def levelStarChart (n m j : ℕ) (hj : j ≤ n) :
     @FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1)))
@@ -423,13 +442,12 @@ def levelStarChart (n m j : ℕ) (hj : j ≤ n) :
       (P.levelSets n m j hj).starBonds _ (P.levelStarAction n m j hj) :=
   letI := AddAction.compHom (Site (P.levelFineSize n m j))
     (P.levelFineSiteHom n m j)
-  letI := AddAction.prodSnd (M := Site ((P.chainScales n m).cellNum (n + 1))) (α := Fin 4)
-    (β := Site (P.levelFineSize n m j))
+  letI := P.levelBondAction n m j
   letI := P.levelStarAction n m j hj
-  ((P.levelFineSiteChart n m j hj).prodSnd (Fin 4)).subtype
+  (P.levelBondChart n m j hj).subtype
     (· ∈ (P.levelSets n m j hj).starBonds) (fun d ↦ ¬IsCentralCellBond L _ d)
     (fun a d ↦ by
-      rw [mem_starBonds_levelSets_iff, FundamentalChart.prodSnd_equiv_apply,
+      rw [mem_starBonds_levelSets_iff, levelBondChart, FundamentalChart.prodSnd_equiv_apply,
         levelFineSiteChart_equiv_apply, exists_unitCentralBond_eq_iff]
       rfl)
     (fun g b ↦ Prod.ext rfl <| by

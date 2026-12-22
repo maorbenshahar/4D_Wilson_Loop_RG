@@ -1,0 +1,152 @@
+import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
+import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
+import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
+import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+import CoreLean.WilsonLoop.Core.LieCCompression
+import CoreLean.WilsonLoop.Core.UnitBondGamma
+
+/-!
+# The symbol of the form `Γ(1)` of a step
+
+Supplement `S-sec:symbols`, "Symbols": at `U = 1` the fibres of the local operators of a step are
+their infinite-volume symbols.  The form `Γ(1) = C(1)^* Δ^{(j)}(1) C(1)` of the level `j` acts on
+the `𝔤`-valued functions on the star bonds `𝖻^*(𝕋)` (`UnitFormData.starGamma`), and it is the
+compression to the star bonds of the same operator on all the bonds of the fine lattice
+`L · T^{(j+1)}` of the step (`UnitFormData.bondGamma`, `UnitFormData.piLp_extend_starGamma`,
+`LinearMap.piCompress`).  The bonds are charted by the cells of the top lattice `T^{(n+1)}`
+(`levelBondChart`), and the star bonds are the bonds which are not central, read on
+the cells (`levelStarChart`).  So the symbol of `Γ(1)` on the star bonds is the compression of the
+symbol on all the bonds (`HasFibreSymbol.piCompress`), continuous and periodic with it:
+`exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`.
+
+## Main statements
+
+* `ZeroCouplingSetting.exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`: the fibres of
+  `Γ(1)` on the star bonds have a continuous periodic symbol along the chain.
+
+## The gap (sorried)
+
+* `ZeroCouplingSetting.exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one`: the fibres of
+  `Γ(1)` on all the bonds have a continuous periodic symbol along the chain.
+
+## References
+
+* Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:coercive-step`.
+* Core (`BALABAN_CORE.tex`) `def:unit-form`, `def:unit-walks`(iii).
+-/
+
+open Filter Representation AddAction
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+namespace ZeroCouplingSetting
+
+open GaugeGroup
+open scoped LevelAction LinearMap.ModuleTopology
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+  (P : ZeroCouplingSetting G L)
+
+/-- The real form `PiLp 2 (D → 𝔤)` of the `𝔤^c`-valued functions on `D`. -/
+local notation "cellForm" D =>
+  RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
+
+/-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
+local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
+
+/-! ### The symbol of `Γ(1)` -/
+
+/-- **The fibres of the form `Γ(1)` of a step on all the bonds have a continuous symbol along the
+chain** (Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local
+operators the fibre of each operator at `U = 1` is its infinite-volume symbol"): for every step
+`n + 1` and level `j ≤ n`, the fibres on the cells of `T^{(n+1)}` (`levelBondChart`) of the
+complex extension of `Γ(1) = C(1)^* Δ^{(j)}(1) C(1)` on all the bonds of the fine lattice
+(`UnitFormData.bondGamma`), at the plane waves of all the labels, are on the tori of the chain of
+large side a function `g(p')` of the momentum alone (`HasFibreSymbol`), continuous and periodic on
+the whole torus, `p' ≡ 0` included.
+
+The planned proof: on all the bonds there is no boundary, and `Γ(1)` is formed from local operators
+commuting with the translations of `T^{(n+1)}` (the averages `Q`, `Q'`, the derivatives `D`, the
+Hessian, the embedding of the unit lattice into the layers, `𝐆^{(2)}`, the projection
+`C = 1 - H(L Q)`), whose fibres are eventually the symbols of kernels of finite range
+(`HasLimitKernel.hasFibreSymbol`), and from inverses of operators of the old sequence at `U = 1`
+(`G'`, `(Q' G'² Q'^*)⁻¹`, `G₁ = G`, `(Q G Q^*)⁻¹`), which are invertible on every torus and whose
+symbols are invertible at every momentum, constant fields included (the symbol of `Δ_𝖺(1)` is
+positive definite, `exists_hasFibreSymbol_levelDeltaAOne`), so that the inverse symbols are
+continuous on the whole torus (`ContinuousOn.moduleEnd_ringInverse`); the symbols of composites,
+adjoints and inverses are the composites, adjoints and inverses of the symbols
+(`HasFibreSymbol.comp`, `HasFibreSymbol.adjoint`, `HasFibreSymbol.ringInverse`).
+The current vanishes at `U = 1` (`levelUnitData_one_pair`), so the term of the current of
+`Δ^{(j)}(1)` does too.  The first term `(Q G_1 Q^*)⁻¹ - 𝖺` of `eq:unit-form` is, on the bonds of
+the layer, the operator `levelBlockOperatorOne` of the chain in the units of the levels
+(`compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne`), whose symbol is
+`exists_hasFibreSymbol_levelBlockOperatorOne`.
+
+**Sorried.** -/
+theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj : j ≤ n) :
+    ∃ g : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
+      Continuous g ∧ MomentumPeriodic g ∧
+      HasFibreSymbol atTop (fun m ↦ P.levelBondChart n m j hj)
+        (fun m ↦ P.levelBondChart n m j hj)
+        (fun m ↦ (cellForm (Fin 4 × Site ((P.chainScales n m).L *
+            (P.chainScales n m).cellNum (j + 1)))).extend
+          ((P.levelUnitData n m j hj 1).bondGamma G.lieInput_of_compactSpace)) g := by
+  -- the operators of the old sequence on the torus: the compressed inverses are the inverses of
+  -- the compressions to the `𝔤`- and `𝔤^c`-valued fields
+  have _ := @GaugeGroup.LieSpace.compressL2_cinv_piFun.{0}
+  have _ := @GaugeGroup.LieSpace.compressLieC_Rop_piFun.{0, 0}
+  have _ := @GaugeGroup.LieSpace.compressLieC_Hop_piFun.{0, 0}
+  have _ := @SequenceOperators.cinv_piF1_univ
+  -- the operators of the old sequence at `U = 1` preserve the `𝔤`-valued fields, so that at the
+  -- current `0` the real compression of `(Q G_1 Q^*)⁻¹` is `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹`
+  have _ := @PairConcrete.Data.compressL2_blockFormInverse_one
+  have _ := @PairConcrete.Data.compressLieC_blockFormInverse
+  -- the unit lattice of the level `j` is embedded into the layer `T^{(j)}` of its old sequence,
+  -- which is full, as `a_j⁻¹` times the transport of the sizes read on the bonds of the layer
+  have _ := @projL2_levelUnitData_embed_valForm1L2
+  -- on it the operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of `eq:unit-form` at `U = 1` is `a₀⁻²`
+  -- times the operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the chain in the units of the levels
+  -- (the change of units `a_j² = L^{2j} a₀²`), whose fibres have a continuous periodic symbol
+  have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne
+  have _ := @chainScales_spacing_sq
+  have _ := @exists_hasFibreSymbol_levelBlockOperatorOne
+  sorry
+
+/-- **The fibres of the form `Γ(1)` of a step on the star bonds have a continuous symbol along the
+chain** (Supplement `S-sec:symbols`, "Symbols"): for every step `n + 1` and level `j ≤ n`, the
+fibres on the cells of `T^{(n+1)}` (`levelStarChart`) of the complex extension of `Γ(1)` on the
+star bonds (`UnitFormData.starGamma`) are on the tori of the chain of large side a function `g₀(p')`
+of the momentum alone, continuous and periodic on the whole torus, `p' ≡ 0` included: the
+compression to the bonds which are not central of the symbol of `Γ(1)` on all the bonds
+(`exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one`, `UnitFormData.piLp_extend_starGamma`,
+`HasFibreSymbol.piCompress`). -/
+theorem exists_hasFibreSymbol_extend_starGamma_levelUnitData_one (n j : ℕ) (hj : j ≤ n) :
+    ∃ g₀ : EuclideanSpace ℝ (Fin 4) →
+        Module.End ℂ ({d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+          ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} → 𝔤ᶜ),
+      Continuous g₀ ∧ MomentumPeriodic g₀ ∧
+      HasFibreSymbol atTop (fun m ↦ P.levelStarChart n m j hj) (fun m ↦ P.levelStarChart n m j hj)
+        (fun m ↦ (cellForm (P.levelSets n m j hj).starBonds).extend
+          ((P.levelUnitData n m j hj 1).starGamma G.lieInput_of_compactSpace)) g₀ := by
+  obtain ⟨g, hg, hgp, hs⟩ := P.exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one n j hj
+  let C := LinearMap.piCompress ℂ 𝔤ᶜ 𝔤ᶜ
+    (Subtype.val : {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} → _)
+    (Subtype.val : {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) //
+      ¬IsCentralCellBond L (L ^ (n + 1 - j)) d} → _)
+  refine ⟨C ∘ g, C.continuous_of_finiteDimensional.comp hg, hgp.comp C, ?_⟩
+  have key : ∀ m, (cellForm (P.levelSets n m j hj).starBonds).extend
+      ((P.levelUnitData n m j hj 1).starGamma G.lieInput_of_compactSpace) =
+        LinearMap.piCompress ℂ 𝔤ᶜ 𝔤ᶜ Subtype.val Subtype.val
+          ((cellForm (Fin 4 × Site ((P.chainScales n m).L *
+            (P.chainScales n m).cellNum (j + 1)))).extend
+              ((P.levelUnitData n m j hj 1).bondGamma G.lieInput_of_compactSpace)) := fun m ↦
+    (P.levelUnitData n m j hj 1).piLp_extend_starGamma _
+  simp only [key]
+  exact hs.piCompress
+
+end ZeroCouplingSetting
+
+end CoreLean.WilsonLoop

@@ -1,9 +1,7 @@
-import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
-import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
+import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
-import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
@@ -54,6 +52,9 @@ along the chain, by the trace formula
 
 ## Main statements
 
+* `ZeroCouplingSetting.eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero`: **the
+  fibres of `Γ(1)` have a continuous periodic symbol**, the symbol at `U = 1`
+  (`exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`).
 * `ZeroCouplingSetting.eventually_exists_isVertexFamilyAlong_levelCentralOperator`: **`L q(U(B))`
   is a vertex family**, with the symbol `L⁻³` at `0`.
 * `ZeroCouplingSetting.exists_isTorusSymbolAlong_levelGammaOperator_zero`: **the symbol of `Γ(1)`
@@ -62,12 +63,6 @@ along the chain, by the trace formula
   a vertex family**, with a symbol at `0` invertible at every momentum.
 * `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand`:
   **the integrand of the normalisation of a step has a symbol along the chain**.
-
-## The gap (sorried)
-
-* `eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero`: the fibres of `Γ(1)` at all
-  the labels have a symbol, continuous and periodic on the whole torus; it is coercive by the
-  coercivity of `Γ(1)` (`exists_isTorusSymbolAlong_levelGammaOperator_zero`).
 
 ## References
 
@@ -130,23 +125,10 @@ of `Γ` at `B = 0`, where `U(0) = 1`, at the plane waves of all the labels, are 
 chain of large side a function `g₀(p')` of the momentum alone (`HasFibreSymbol`), continuous and
 periodic on the whole torus, `p' ≡ 0` included.
 
-The planned proof: `Γ(1) = C(1)^* Δ^{(j)}(1) C(1)` is formed from local operators commuting with
-the translations of `T^{(n+1)}` (the averages `Q`, `Q'`, the derivatives `D`, the Hessian, the
-embedding of the unit lattice into the layers, `𝐆^{(2)}`, `C`), whose fibres are eventually the
-symbols of kernels of finite range (`HasLimitKernel.hasFibreSymbol`), and from inverses of operators
-of the old sequence at `U = 1` (`G'`, `(Q' G'² Q'^*)⁻¹`, `G₁ = G`, `(Q G Q^*)⁻¹`), which are
-invertible on every torus and whose symbols are invertible at every momentum, constant fields
-included (the symbol of `Δ_𝖺(1)` is positive definite, `exists_hasFibreSymbol_levelDeltaAOne`), so
-that the inverse symbols are continuous on the whole torus (`ContinuousOn.moduleEnd_ringInverse`);
-the symbols of composites and inverses are the composites and inverses of the symbols
-(`HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse`).
-The current vanishes at `U = 1`, so the term of the current of `Δ^{(j)}(1)` does too.  The
-first term `(Q G_1 Q^*)⁻¹ - 𝖺` of `eq:unit-form` is, on the bonds of the layer, the operator
-`levelBlockOperatorOne` of the chain in the units of the levels
-(`compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne`), whose symbol is the step
-`exists_hasFibreSymbol_levelBlockOperatorOne`.
-
-**Sorried.** -/
+In the regime the configuration in the Landau gauge at `B = 0` is `U(0) = 1`
+(`eventually_analyticAt_chainLandauConfig`), and at `U = 1` the symbol of `Γ(1)` on the star bonds
+is the compression of its symbol on all the bonds
+(`exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`). -/
 theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
@@ -159,26 +141,13 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
           (fun m ↦ P.levelStarChart n m j j.is_le)
           (fun m ↦ (cellForm (P.levelSets n m j j.is_le).starBonds).extend
             (P.levelGammaOperator n m j 0 : _ →ₗ[ℝ] _)) g₀ := by
-  -- the operators of the old sequence on the torus: the compressed inverses are the inverses of
-  -- the compressions to the `𝔤`- and `𝔤^c`-valued fields
-  have _ := @GaugeGroup.LieSpace.compressL2_cinv_piFun.{0}
-  have _ := @GaugeGroup.LieSpace.compressLieC_Rop_piFun.{0, 0}
-  have _ := @GaugeGroup.LieSpace.compressLieC_Hop_piFun.{0, 0}
-  have _ := @SequenceOperators.cinv_piF1_univ
-  -- the operators of the old sequence at `U = 1` preserve the `𝔤`-valued fields, so that at the
-  -- current `0` the real compression of `(Q G_1 Q^*)⁻¹` is `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹`
-  have _ := @PairConcrete.Data.compressL2_blockFormInverse_one
-  have _ := @PairConcrete.Data.compressLieC_blockFormInverse
-  -- the unit lattice of the level `j` is embedded into the layer `T^{(j)}` of its old sequence,
-  -- which is full, as `a_j⁻¹` times the transport of the sizes read on the bonds of the layer
-  have _ := @projL2_levelUnitData_embed_valForm1L2
-  -- on it the operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of `eq:unit-form` at `U = 1` is `a₀⁻²`
-  -- times the operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the chain in the units of the levels
-  -- (the change of units `a_j² = L^{2j} a₀²`), whose fibres have a continuous periodic symbol
-  have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne
-  have _ := @chainScales_spacing_sq
-  have _ := @exists_hasFibreSymbol_levelBlockOperatorOne
-  sorry
+  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n j
+  have key : ∀ m, (P.levelGammaOperator n m j 0).toLinearMap =
+      (P.levelUnitData n m j j.is_le 1).starGamma G.lieInput_of_compactSpace := fun m ↦ by
+    rw [levelGammaOperator, (hA n m).1]
+    rfl
+  simp only [key]
+  exact P.exists_hasFibreSymbol_extend_starGamma_levelUnitData_one n j j.is_le
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus
 uniformly** (Supplement `S-sec:symbols`, "Symbols"; the proof of `S-prop:one-loop-window`: "the

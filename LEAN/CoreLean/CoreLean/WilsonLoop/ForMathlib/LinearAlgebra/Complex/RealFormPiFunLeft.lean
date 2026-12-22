@@ -1,0 +1,90 @@
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
+import Mathlib.Analysis.Normed.Lp.WithLp
+
+/-!
+# Complex extensions of the restrictions and of the extensions by zero of functions
+
+For a real form `E` of `V`, the functions `X → E` are a real form of the functions `X → V`
+(`RealForm.pi`), and so are the `ℓᵖ` functions (`RealForm.piLp`).  The complex extension of a real
+linear map of the `ℓᵖ` functions given by a map of the functions (`LinearMap.withLpMap`) is the
+extension of that map (`RealForm.piLp_extendHom_withLpMap`).  The complex extension of the
+composition with a map `f : X' → X`, `a ↦ a ∘ f` (`LinearMap.funLeft`), is the composition with
+`f` (`RealForm.pi_extendHom_funLeft`), and the complex extension of the extension by zero along
+`f : X → X'` (`Function.ExtendByZero.linearMap`) is the extension by zero
+(`RealForm.pi_extendHom_extendByZero`).  So the compression of an operator to the functions on a
+subset, `a ↦ (T (ext a))|_{X'}` (`LinearMap.piCompress`), extends to the compression of its
+extension (`RealForm.pi_extendHom_piCompress`).  The maps of the `ℓᵖ` functions given by a map of
+the functions are its conjugates by `WithLp.linearEquiv` (`WithLp.linearEquiv_symm_conj`).
+
+## Main statements
+
+* `RealForm.piLp_extendHom_withLpMap`: the extension of a map of the functions, on `ℓᵖ`.
+* `RealForm.pi_extendHom_funLeft`: the extension of the restriction along `f` is the restriction.
+* `RealForm.pi_extendHom_extendByZero`: the extension of the extension by zero is the extension by
+  zero.
+* `RealForm.pi_extendHom_piCompress`: the extension of a compression is the compression of the
+  extension.
+* `WithLp.linearEquiv_symm_conj`: the conjugate by `WithLp.linearEquiv` is `LinearMap.withLpMap`.
+-/
+
+open scoped ENNReal
+
+namespace RealForm
+
+variable {X X' : Type*} {E E' V V' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E']
+  [Module ℝ E'] [AddCommGroup V] [Module ℂ V] [AddCommGroup V'] [Module ℂ V'] (e : RealForm E V)
+  (e' : RealForm E' V')
+
+/-- **The extension of a map of the `ℓᵖ` functions given by a map of the functions** is the
+extension of that map (`RealForm.piLp` is `RealForm.pi` through `WithLp`). -/
+@[simp]
+theorem piLp_extendHom_withLpMap (p : ℝ≥0∞) (T : (X → E) →ₗ[ℝ] X' → E') :
+    (piLp (fun _ : X ↦ e) p).extendHom (piLp (fun _ : X' ↦ e') p) (T.withLpMap p) =
+      (pi fun _ : X ↦ e).extendHom (pi fun _ : X' ↦ e') T :=
+  (eq_extendHom_of_incl _ _ fun a ↦ extendHom_incl _ _ T a.ofLp).symm
+
+/-- **The extension of the restriction along `f`** (`a ↦ a ∘ f`) is the restriction along `f`. -/
+@[simp]
+theorem pi_extendHom_funLeft (f : X' → X) :
+    (pi fun _ : X ↦ e).extendHom (pi fun _ : X' ↦ e) (LinearMap.funLeft ℝ E f) =
+      LinearMap.funLeft ℂ V f :=
+  (eq_extendHom_of_incl _ _ fun _ ↦ rfl).symm
+
+/-- **The extension of the extension by zero along `f`** is the extension by zero along `f`. -/
+@[simp]
+theorem pi_extendHom_extendByZero (f : X → X') :
+    (pi fun _ : X ↦ e).extendHom (pi fun _ : X' ↦ e)
+        (Function.ExtendByZero.linearMap ℝ E f) =
+      Function.ExtendByZero.linearMap ℂ V f := by
+  classical
+  refine (eq_extendHom_of_incl _ _ fun a ↦ funext fun x' ↦ ?_).symm
+  simp only [Function.ExtendByZero.linearMap_apply, pi_incl_apply, Function.extend_def]
+  split_ifs
+  · rfl
+  · exact (map_zero (e.incl)).symm
+
+/-- **The extension of a compression is the compression of the extension**: for the compression
+`a ↦ (T (ext_f a)) ∘ g` (`LinearMap.piCompress`), `(T|_{f, g})~ = T̃|_{f, g}`. -/
+@[simp]
+theorem pi_extendHom_piCompress {Y Y' : Type*} (f : X' → X) (g : Y' → Y)
+    (T : (X → E) →ₗ[ℝ] Y → E') :
+    (pi fun _ : X' ↦ e).extendHom (pi fun _ : Y' ↦ e') (LinearMap.piCompress ℝ E E' f g T) =
+      LinearMap.piCompress ℂ V V' f g ((pi fun _ : X ↦ e).extendHom (pi fun _ : Y ↦ e') T) := by
+  rw [LinearMap.piCompress_apply, LinearMap.piCompress_apply,
+    extendHom_comp _ (pi fun _ : Y ↦ e'), extendHom_comp _ (pi fun _ : X ↦ e),
+    pi_extendHom_funLeft, pi_extendHom_extendByZero]
+
+end RealForm
+
+namespace WithLp
+
+/-- **The conjugate of a linear map by `WithLp.linearEquiv` is its map of the `ℓᵖ` functions**
+(`LinearMap.withLpMap`). -/
+theorem linearEquiv_symm_conj {K V : Type*} [CommSemiring K] [AddCommGroup V] [Module K V]
+    (p : ℝ≥0∞) (f : V →ₗ[K] V) :
+    (WithLp.linearEquiv p K V).symm.conj f = (f.withLpMap p : Module.End K (WithLp p V)) :=
+  rfl
+
+end WithLp

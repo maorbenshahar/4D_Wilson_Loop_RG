@@ -274,6 +274,7 @@ import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.FibreSymbolLandau
 import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
+import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
@@ -300,6 +301,7 @@ import CoreLean.WilsonLoop.Core.FluctuationJacobianAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 import CoreLean.WilsonLoop.Core.FluctuationPolymers
+import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 import CoreLean.WilsonLoop.Core.FormPullback
 import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 import CoreLean.WilsonLoop.Core.FormPullbackL2
@@ -458,6 +460,7 @@ import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
 import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
+import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
 import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
@@ -516,6 +519,7 @@ import CoreLean.WilsonLoop.Core.LevelUnitLattice
 import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.LieFormAnalytic
+import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 import CoreLean.WilsonLoop.Core.LinearAverageOne
 import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 import CoreLean.WilsonLoop.Core.LinearSize
@@ -962,6 +966,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageReal
 import CoreLean.WilsonLoop.Core.UnitAverageSubspace
 import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+import CoreLean.WilsonLoop.Core.UnitBondGamma
 import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
@@ -1289,6 +1294,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ReQuadForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
@@ -1298,6 +1304,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiFunLeft
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd
@@ -1323,6 +1330,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiMapsTo
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
@@ -1418,6 +1426,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreLeibniz
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreSubtype
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussianIsometry
