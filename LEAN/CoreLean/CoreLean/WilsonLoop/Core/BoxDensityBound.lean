@@ -10,7 +10,7 @@ By `prop:box-denominator` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`
 `w^r_X(V^{u_V})/𝒩^r_X` of the law `ν̄^r_X` of a box (`Label.boxDensity`, `eq:box-density`) is
 bounded at the fields `V_n` of the proposition: those at which the test function `χ_{n,Λ}` of the
 box and the test function `χ_n` of the label on the cubes of `X ∩ Ω_n^{∼4}` do not vanish
-(`Label.IsBoxTested`).  The bound does not depend on the field.
+(`Label.IsBoxTested`, `Core/BoxDenominator.lean`).  The bound does not depend on the field.
 
 The operation `𝐑` reads the density at the new field `V_n`, while the integrand of the old term
 carries these tests at the old one, which agrees with it off the boxes.  The tests read the field
@@ -18,7 +18,8 @@ off the box `Λ_X` only, so they do not vanish at the new field either.
 
 ## Main definitions
 
-* `Label.IsBoxTested`: `χ_{n,Λ}` and `χ_n(X ∩ Ω_n^{∼4})` do not vanish at `V_n`.
+* `Label.HasBoxDensityBound`: a number bounds the densities of the boxes at the fields at which the
+  tests of `prop:box-denominator` do not vanish.
 * `CoreTerm.HasStageField`: the block field of a term near a small and old component is the field of
   the last stage.
 * `Label.boxDensityBound`: the number `exp (2 ∑_p ζ_X(p)/g_n² + #(Λ_X ∖ G_r)(…) + c)`.
@@ -27,7 +28,8 @@ off the box `Λ_X` only, so they do not vanish at the new field either.
 
 * `Label.BoxDenominatorProperty.boxDensity_le`: `𝒩^r_X > 0` and `|I^r_X| ≤ c` bound the density of
   the box by `boxDensityBound`.
-* `exists_boxDensity_le`: so the density is bounded in the regime of `prop:box-denominator`.
+* `exists_boxDensity_le`: so the density is bounded in the regime of `prop:box-denominator`;
+  `exists_hasBoxDensityBound`: the densities of several boxes have a common bound there.
 * `Label.RChoice.TreatsSmallOld.isBoxTested`: the tests do not vanish at a field if they do not at
   fields which agree with it off the boxes.
 * `CoreTerm.boxTestFactorAt_ne_zero_of_operationGaugeFactor_ne_zero`: `χ_{n,Λ}` does not vanish at
@@ -102,8 +104,9 @@ variable (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le
 
 /-- **A bound of the density `w^r_X(V^{u_V})/𝒩^r_X` of the box** (Core, `eq:box-density`), for a
 bound `c` of `I^r_X`: the exponential of twice the total weight `∑_p ζ_X(p)` over `g_n²`, of the
-constant `#(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀)` and of `c`.  It does not depend on the field.
--/
+constant `#(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀)` and of `c`.  It is uniform in the field only:
+it grows with the order `n` (with the number of the plaquettes of `T^{(0)}` in `X`) and with
+`1/g_n`, so it does not serve the bounds of `thm:r-operation`(vi). -/
 def boxDensityBound (hG : G.LieInput) (c : ℝ) : ℝ :=
   Real.exp (2 * (∑ x, ∑ μ : Fin 4, ∑ ν : Fin 4,
     if μ < ν then |ℓ.boxActionWeight X (x, μ, ν)| else 0) / 𝔫.g n ^ 2 +
@@ -122,10 +125,8 @@ theorem boxWeightAction_le (V : GField G (C.cellNum n)) :
 theorem BoxDenominatorProperty.boxDensity_le [NeZero N] {s : ℝ} {hG : G.LieInput}
     {V : GField G (C.cellNum n)} {c : ℝ} (h : ℓ.BoxDenominatorProperty P X 𝔫 R s hG V c) :
     ℓ.boxDensity P X 𝔫 R s V ≤ ℓ.boxDensityBound P X 𝔫 R hG c := by
-  have hpos : 0 < (ℓ.boxNormaliser P X 𝔫 R s V).toReal :=
-    ENNReal.toReal_pos h.boxNormaliser_ne_zero (boxNormaliser_ne_top V)
-  rw [boxDensity, div_eq_mul_inv, ← Real.exp_log (inv_pos.2 hpos), Real.log_inv,
-    log_boxNormaliser_eq hG V]
+  rw [boxDensity, div_eq_mul_inv, toReal_boxNormaliser_eq_exp hG h.boxNormaliser_ne_zero,
+    ← Real.exp_neg]
   refine (mul_le_of_le_one_left (Real.exp_pos _).le (boxWeight_mem_Icc _).2).trans
     (Real.exp_le_exp.2 ?_)
   have h₁ := div_le_div_of_nonneg_right
@@ -139,43 +140,16 @@ end Bound
 
 /-! ### The fields of `prop:box-denominator` -/
 
-variable (ℓ : Label C n)
+/-- **The number `k` bounds the densities `w^r_X/𝒩^r_X` of the boxes of `𝒳`** (Core,
+`eq:box-density`, `prop:box-denominator`) at the fields at which the tests of
+`prop:box-denominator` do not vanish (`Label.IsBoxTested`).  Such numbers exist in the regime of
+the proposition (`exists_hasBoxDensityBound`). -/
+def HasBoxDensityBound (ℓ : Label C n) (P : ROperationParams) (𝔫 : StageNumbers C G)
+    (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+    (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (k : ℝ) : Prop :=
+  ∀ X ∈ 𝒳, ∀ V, ℓ.IsBoxTested P X 𝔫 V → ℓ.boxDensity P X 𝔫 (r X) s V ≤ k
 
-/-- **The tests of `prop:box-denominator` do not vanish at `V_n`** (Core, `prop:box-background`):
-`χ_{n,Λ}(V_n) ≠ 0`, and the test function `χ_n` of the label on the cubes of `𝗌_n` in
-`X ∩ Ω_n^{∼4}` does not vanish at `V_n`.  They are the fields of `DenominatorHyp` on `V_n`. -/
-structure IsBoxTested (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-    (𝔫 : StageNumbers C G) (V : GField G (C.cellNum n)) : Prop where
-  /-- `χ_{n,Λ}(V_n) ≠ 0`. -/
-  boxTestFactorAt_ne_zero : ℓ.boxTestFactorAt P X 𝔫 V ≠ 0
-  /-- `χ_n(X ∩ Ω_n^{∼4})(V_n) ≠ 0`. -/
-  testProduct_ne_zero : 𝔫.cubeTest.testProduct n ℓ.ord_le 𝔫.κs (𝔫.ε n)
-    ((C.pi n ℓ.ord_le).unionSites X ∩ (C.r n ℓ.ord_le).unionSites
-      (enlargeIter 4 ((C.r n ℓ.ord_le).inner (ℓ.Ω n)))) V ≠ 0
-
-variable {ℓ} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-
-namespace IsSmallOld
-
-omit [CompactSpace G.carrier] in
-/-- **`X ∩ Ω_n^{∼4}` misses `W_{n-1}^{∼4}`** (Core, `eq:old-component`): `X \ Ω_n = W_{n-1}^{∼8}`,
-so no cube of `𝗋_n` within four layers of `W_{n-1}^{∼4}` lies in `Ω_n`. -/
-theorem inter_enlargeIter_Ω_subset {P : OperationParams} (hX : ℓ.IsSmallOld P X) :
-    (C.pi n ℓ.ord_le).unionSites X ∩ (C.r n ℓ.ord_le).unionSites
-      (enlargeIter 4 ((C.r n ℓ.ord_le).inner (ℓ.Ω n))) ⊆
-        (C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4 := by
-  have h := hX.oldOrder_lt
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  refine fun x hx ↦ mem_sdiff.2 ⟨(mem_inter.1 hx).1, fun hxW ↦ ?_⟩
-  obtain ⟨c, hc, hcx⟩ := mem_enlargeIter.1 (mem_unionSites.1 (mem_inter.1 hx).2)
-  obtain ⟨d, hd, hdx⟩ := mem_enlargeIter.1 ((mem_oldNbhd_iff (Nat.lt_succ_self m)).1 hxW)
-  have hcW : (C.r (m + 1) ℓ.ord_le).centre c ∈ ℓ.oldNbhd X (m + 1 - 1) 8 := by
-    refine (mem_oldNbhd_iff (Nat.lt_succ_self m)).2 (mem_enlargeIter.2 ⟨d, hd, ?_⟩)
-    rw [cubeOf_centre]
-    exact hdx.trans hcx.symm
-  exact disjoint_left.1 (hX.disjoint_oldNbhd_Ω le_rfl) hcW (mem_inner.1 hc (centre_mem_sites c))
-
-end IsSmallOld
+variable {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
 /-- **The tests of `prop:box-denominator` read the field off the boxes only** (Core,
 `lem:box-tests`: "the fields which these factors read are not changed by the operation"), for a
@@ -241,8 +215,10 @@ vanish, on the bonds in a small and old component `X` with no end in `Λ_X`, the
 `V^{(N)}_n`, which is formed from the data of the label by the averages of the stages.
 
 It is an equation between two readings of `V_n`.  The Core forms `V_n` of a new term of a step
-outside `Ω_n` as the average `M(V_{n-1})`, and the operations at the orders between `h` and `n` do
-not change the data near an old component; so the terms of `T ϱ^h_{n-1}` have it
+outside `Ω_n` as the average `M(V_{n-1})`.  An operation at an order `j < n` changes the data of the
+layer `j` only, on bonds which meet the union `𝒵` of its treated components, and enlarges `Ω_i`,
+`i ≤ j`, to `Ω_i ∪ 𝒵`; so the data remain averages off the domains (`CoreTerm.HasAveragedData`),
+and the stages, which put averages on bonds with no end in the domains, do not change them
 (`CoreTerm.HasAveragedData.hasStageField`, `Core/AveragedData.lean`). -/
 def HasStageField : Prop :=
   ∀ x, t.integrand x ≠ 0 → ∀ X, t.label.IsSmallOld P.toOperationParams X →
@@ -277,6 +253,35 @@ theorem exists_boxDensity_le (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     exists_box_density_of_isFreeDataConstants hr hG K hK eMc hMc hc hcrit
   ⟨Cd, Mmin, ρmin, h.mono fun _ _ _ _ _ _ _ _ _ _ _ _ h ↦
     h.toBoxDenominatorProperty.boxDensity_le⟩
+
+/-- **The densities of the boxes of an operation have a common bound in the regime of
+`prop:box-denominator`** (Core, `lem:r-term`, `eq:box-density`; `Label.HasBoxDensityBound`), at the
+fields at which the tests of the proposition do not vanish: the largest of the numbers of
+`exists_boxDensity_le` for the small and old components in `𝒳`.  The numbers `Mmin`, `ρmin`, `γ₀`
+are those of the regime (`MinimiserConstants.HoldsInDenominatorRegime`); the bound depends on the
+system, on the label and on `𝒳`. -/
+theorem exists_hasBoxDensityBound (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
+    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
+    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hcrit : K.IsCriticalClosedConstants hr hG eMc c₉) :
+    ∃ (Mmin : ℕ) (ρmin : ℕ → ℝ), ∀ M ≥ Mmin, ∀ M₀ > (0 : ℝ), ∀ a : AdmissibleConstants,
+      0 < a.p₀ ∨ a.p₀ = 0 ∧ ρmin M ≤ M₀ * a.A₀ → ∃ γ₀ > (0 : ℝ),
+        ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) (n : ℕ)
+          (ℓ : Label S.toCubeSystem n) (P : ROperationParams)
+          (R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4))
+          (𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)), S.M = M → P.M₀ = M₀ →
+          Label.DenominatorNumbers K hr hG eMc a γ₀ S ĝ 𝔫 n →
+          (∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X) →
+            ∃ k, ℓ.HasBoxDensityBound P 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) 𝒳 k := by
+  obtain ⟨Cd, Mmin, ρmin, h⟩ := exists_boxDensity_le hr hG K hK eMc hMc hc hcrit
+  refine ⟨Mmin, ρmin, fun M hM M₀ hM₀ a ha ↦ ?_⟩
+  obtain ⟨γ₀, hγ₀, h⟩ := h M hM M₀ hM₀ a ha
+  refine ⟨γ₀, hγ₀, fun S ĝ 𝔫 n ℓ P R 𝒳 hSM hP h𝔫 h𝒳 ↦ ?_⟩
+  obtain ⟨k, hk⟩ := (𝒳.image fun X ↦
+    ℓ.boxDensityBound P X 𝔫 (R X) hG (Cd * (S.M : ℝ) ^ 5)).exists_le
+  exact ⟨k, fun X hX V hV ↦ (h S ĝ 𝔫 n ℓ P X V hSM hP
+    { toDenominatorNumbers := h𝔫, toIsBoxTested := hV, isSmallOld := h𝒳 X hX } (R X)).trans
+      (hk _ (mem_image_of_mem _ hX))⟩
 
 end Regime
 

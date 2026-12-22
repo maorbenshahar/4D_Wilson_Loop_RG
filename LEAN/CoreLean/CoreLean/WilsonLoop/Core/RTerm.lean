@@ -129,6 +129,15 @@ theorem componentsWeight_le_one (V : GField G (C.cellNum n)) :
   prod_le_one₀ (fun X _ ↦ ℓ.componentWeight_nonneg X H _ V) fun X _ ↦
     (le_abs_self _).trans (ℓ.abs_componentWeight_le_one X H _ V)
 
+variable {𝒳 𝒳₁} in
+/-- The weight of a part is at most the product of the tests of its first class. -/
+theorem componentsWeight_le_prod_componentTest (h : 𝒳₁ ⊆ 𝒳) (V : GField G (C.cellNum n)) :
+    ℓ.componentsWeight 𝒳 𝒳₁ H V ≤ ∏ X ∈ 𝒳₁, ℓ.componentTest X H V := by
+  rw [componentsWeight_eq, inter_eq_right.2 h]
+  have hI (X : Finset (C.pi n ℓ.ord_le).Idx) := ℓ.componentTest_mem_Icc X H V
+  exact mul_le_of_le_one_right (prod_nonneg fun X _ ↦ (hI X).1)
+    (prod_le_one₀ (fun X _ ↦ sub_nonneg.2 (hI X).2) fun X _ ↦ sub_le_self _ (hI X).1)
+
 /-- The weight of a part has absolute value at most one. -/
 theorem abs_componentsWeight_le_one (V : GField G (C.cellNum n)) :
     |ℓ.componentsWeight 𝒳 𝒳₁ H V| ≤ 1 := by

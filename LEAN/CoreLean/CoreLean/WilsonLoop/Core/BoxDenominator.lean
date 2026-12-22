@@ -182,6 +182,14 @@ theorem log_boxNormaliser_eq (hG : G.LieInput) (V : GField G (C.cellNum n)) :
   rw [boxRemainder]
   ring
 
+/-- `𝒩^r_X` as an exponential (`eq:box-denominator`), where it does not vanish. -/
+theorem toReal_boxNormaliser_eq_exp [NeZero N] (hG : G.LieInput) {V : GField G (C.cellNum n)}
+    (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    (ℓ.boxNormaliser P X 𝔫 R s V).toReal =
+      Real.exp (-ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2
+        - ℓ.boxGaussianLog P X 𝔫 R hG - ℓ.boxRemainder P X 𝔫 R s hG V) := by
+  rw [← log_boxNormaliser_eq, Real.exp_log (ENNReal.toReal_pos hN (boxNormaliser_ne_top V))]
+
 /-- **`I^r_X` is a function of the outer field** (Core, `prop:box-denominator`), where `V^r_Λ` is
 defined. -/
 theorem boxRemainder_glue (hG : G.LieInput) {V : GField G (C.cellNum n)}
@@ -246,31 +254,34 @@ theorem boxDensity_glue_eq_boxExpDensity {r : ℝ} {L : ℕ} {K : MinimiserConst
     (v : ℓ.treatedBoxBonds P X → G.carrier) :
     ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V) =
       ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V) := by
-  have hpos : 0 < (ℓ.boxNormaliser P X 𝔫 R s V).toReal :=
-    ENNReal.toReal_pos hN (boxNormaliser_ne_top V)
   rw [boxDensity, boxNormaliser_glue, boxWeight_boxGauge_smul, boxWeightAction_smul hS,
-    boxExpDensity, mul_div_assoc]
-  congr 1
-  conv_lhs => rw [← Real.exp_log hpos]
-  rw [← Real.exp_sub, log_boxNormaliser_eq hG V]
-  congr 1
+    boxExpDensity, mul_div_assoc, toReal_boxNormaliser_eq_exp hG hN, ← Real.exp_sub]
+  congr 2
   ring
 
 end Setting
 
 /-! ### The hypotheses of `prop:box-denominator` -/
 
-/-- **The hypotheses of `prop:box-denominator`** (Core) on the numbers `𝔫` and a field `V_n`, for an
-admissible system `S` with the constants `a` and the reference couplings `ĝ ≤ γ₀`: the numbers `𝔫`
-have the coupling `g_n`, the threshold `ε_n` and the softness `κ_s ≤ 1/4` of the system, in the
-setting of `thm:minimiser`; `X` is small and old; and `χ_{n,Λ}` and the test function `χ_n` of the
-label on the cubes of `𝗌_n` in `X ∩ Ω_n^{∼4}` do not vanish at `V_n` ("let `V_n` be as in
-`prop:box-background`"; `box_background`). -/
-structure DenominatorHyp [NeZero N] {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
+/-- **The tests of `prop:box-denominator` do not vanish at `V_n`** (Core, `prop:box-background`):
+`χ_{n,Λ}(V_n) ≠ 0`, and the test function `χ_n` of the label on the cubes of `𝗌_n` in
+`X ∩ Ω_n^{∼4}` does not vanish at `V_n`. -/
+structure IsBoxTested (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+    (𝔫 : StageNumbers C G) (V : GField G (C.cellNum n)) : Prop where
+  /-- `χ_{n,Λ}(V_n) ≠ 0`. -/
+  boxTestFactorAt_ne_zero : ℓ.boxTestFactorAt P X 𝔫 V ≠ 0
+  /-- `χ_n(X ∩ Ω_n^{∼4})(V_n) ≠ 0`. -/
+  testProduct_ne_zero : 𝔫.cubeTest.testProduct n ℓ.ord_le 𝔫.κs (𝔫.ε n)
+    ((C.pi n ℓ.ord_le).unionSites X ∩ (C.r n ℓ.ord_le).unionSites
+      (Cubes.enlargeIter 4 ((C.r n ℓ.ord_le).inner (ℓ.Ω n)))) V ≠ 0
+
+/-- **The hypotheses of `prop:box-denominator` on the numbers** (Core), for an admissible system `S`
+with the constants `a` and the reference couplings `ĝ ≤ γ₀`: the numbers `𝔫` have the coupling
+`g_n`, the threshold `ε_n` and the softness `κ_s ≤ 1/4` of the system, in the setting of
+`thm:minimiser`. -/
+structure DenominatorNumbers [NeZero N] {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (a : AdmissibleConstants) (γ₀ : ℝ)
-    (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) {n : ℕ}
-    (ℓ : Label S.toCubeSystem n) (P : ROperationParams) (X : Finset (S.pi n ℓ.ord_le).Idx)
-    (V : GField G (S.cellNum n)) : Prop where
+    (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) (n : ℕ) : Prop where
   /-- The system of parameters is admissible (`def:admissible`). -/
   isAdmissible : S.IsAdmissible a ĝ
   /-- The reference couplings are at most `γ₀`. -/
@@ -285,14 +296,19 @@ structure DenominatorHyp [NeZero N] {r : ℝ} {L : ℕ} (K : MinimiserConstants 
   g_eq : 𝔫.g n = S.coupling n
   /-- The threshold of the order `n` is the `ε_n` of the system. -/
   ε_eq : 𝔫.ε n = ENNReal.ofReal (S.ε n)
+
+/-- **The hypotheses of `prop:box-denominator`** (Core) on the numbers `𝔫`
+(`Label.DenominatorNumbers`) and a field `V_n`: `X` is small and old, and `χ_{n,Λ}` and the test
+function `χ_n` of the label on the cubes of `𝗌_n` in `X ∩ Ω_n^{∼4}` do not vanish at `V_n`
+(`Label.IsBoxTested`; "let `V_n` be as in `prop:box-background`"; `box_background`). -/
+structure DenominatorHyp [NeZero N] {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (a : AdmissibleConstants) (γ₀ : ℝ)
+    (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) {n : ℕ}
+    (ℓ : Label S.toCubeSystem n) (P : ROperationParams) (X : Finset (S.pi n ℓ.ord_le).Idx)
+    (V : GField G (S.cellNum n)) : Prop
+    extends DenominatorNumbers K hr hG eMc a γ₀ S ĝ 𝔫 n, ℓ.IsBoxTested P X 𝔫 V where
   /-- `X` is a small and old component (`def:treated-components`). -/
   isSmallOld : ℓ.IsSmallOld P.toOperationParams X
-  /-- `χ_{n,Λ}(V_n) ≠ 0`. -/
-  boxTestFactorAt_ne_zero : ℓ.boxTestFactorAt P X 𝔫 V ≠ 0
-  /-- The test function of the label on the cubes of `X ∩ Ω_n^{∼4}` does not vanish. -/
-  testProduct_ne_zero : 𝔫.cubeTest.testProduct n ℓ.ord_le 𝔫.κs (𝔫.ε n)
-    ((S.pi n ℓ.ord_le).unionSites X ∩ (S.r n ℓ.ord_le).unionSites
-      (Cubes.enlargeIter 4 ((S.r n ℓ.ord_le).inner (ℓ.Ω n)))) V ≠ 0
 
 namespace DenominatorHyp
 

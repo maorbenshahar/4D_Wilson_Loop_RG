@@ -154,6 +154,16 @@ theorem newData_self :
   · rw [newData_self_of_mem h, GField.glue_of_mem h, GField.restrict_apply]
   · rw [newData_self_of_notMem h, GField.glue_of_notMem h]
 
+/-- The new datum of the layer `n` is the field `V_n`, if this agrees with the old datum on the
+bonds with no end in `𝒵`. -/
+theorem newData_self_eq
+    (h : ∀ b ∉ C.bondsMeeting n ℓ.ord_le ρ.region, V n b.1 b.2 = Vn b.1 b.2) :
+    ρ.newData V Vn n = Vn := by
+  funext μ y
+  by_cases hb : (μ, y) ∈ C.bondsMeeting n ℓ.ord_le ρ.region
+  · exact newData_self_of_mem hb
+  · exact (newData_self_of_notMem hb).trans (h _ hb)
+
 end Label.RChoice
 
 /-- **The new data are a measurable function of the old data and of the field `V_n`**

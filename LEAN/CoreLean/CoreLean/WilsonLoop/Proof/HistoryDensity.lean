@@ -250,6 +250,14 @@ theorem hasHistorySupport_term_next {ϱ : Density C G n} {hk : n < C.k}
     (p : (𝔇.next ϱ hk a).Index) : ((𝔇.next ϱ hk a).term p).HasHistorySupport 𝔇.c :=
   Density.hasHistorySupport_term_rOperationMean_mulFactor_stepOpt h a _ p
 
+/-- **The terms of `𝐑 F T ϱ` have averaged data if those of `ϱ` have** (Core, `lem:step-term`,
+`thm:r-operation`(i); `CoreTerm.HasAveragedData`). -/
+theorem hasAveragedData_term_next {ϱ : Density C G n} {hk : n < C.k}
+    (h : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr) (a : ℝ) (p : (𝔇.next ϱ hk a).Index) :
+    ((𝔇.next ϱ hk a).term p).HasAveragedData 𝔇.c.cubeTest.hr :=
+  Density.hasAveragedData_term_rOperationMean
+    (Density.hasAveragedData_term_mulFactor_stepOpt h _ _) _ _ _ _ _ p
+
 /-- **The factor which one step carries to the new terms** ([WL] `eq:carried-step`; Supplement
 `S-prop:ensemble-operation`): the factor of the step (`Density.stepOptFactor`), unchanged by `F`,
 which multiplies the terms of the density and of the numerator alike
@@ -337,9 +345,7 @@ theorem hasAveragedData_run (h₀ : ∀ i, (ϱ₀.term i).HasAveragedData 𝔇.c
     ∀ (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run ϱ₀ a n h).Index),
       ((𝔇.run ϱ₀ a n h).term i).HasAveragedData 𝔇.c.cubeTest.hr
   | 0, _ => h₀
-  | n + 1, h => Density.hasAveragedData_term_rOperationMean
-      (Density.hasAveragedData_term_mulFactor_stepOpt
-        (hasAveragedData_run h₀ n (Nat.le_of_succ_le h)) _ _) _ _ _ _ _
+  | n + 1, h => 𝔇.hasAveragedData_term_next (hasAveragedData_run h₀ n (Nat.le_of_succ_le h)) _
 
 /-- **The factor carried along the run**, from the factor `W₀` on the terms of `ϱ₀`
 (`nextFactor` at every step), with its measurability. -/
@@ -622,10 +628,18 @@ theorem isPositive_historyDensity (n : ℕ) (hn : n ≤ S.k) :
     (S.historyDensity 𝔇 β x n hn).toDensityExpansion.IsPositive :=
   𝔇.isPositive_run _ _ (Density.isPositive_initial _) n hn
 
+/-- **The terms of the densities `ϱ^h_n` have averaged data** (Core, `lem:step-term`,
+`thm:r-operation`(i)): the term of `ϱ₀` has (`Density.hasAveragedData_initial`), and the steps and
+the operations keep them (`RunData.hasAveragedData_run`). -/
+theorem hasAveragedData_historyDensity (n : ℕ) (hn : n ≤ S.k)
+    (i : (S.historyDensity 𝔇 β x n hn).Index) :
+    ((S.historyDensity 𝔇 β x n hn).term i).HasAveragedData 𝔇.c.cubeTest.hr :=
+  𝔇.hasAveragedData_run _ _ (Density.hasAveragedData_initial _ _) n hn i
+
 /-- **The block field of the terms of `F_{n+1} T ϱ^h_n` is that of the last stage** near their
 small and old components (Core, `def:successive-sequences`(ii), `def:density`(iv);
 `CoreTerm.HasStageField`), since their data are averages off the domains
-(`CoreTerm.HasAveragedData.hasStageField`, `RunData.hasAveragedData_run`). -/
+(`CoreTerm.HasAveragedData.hasStageField`, `hasAveragedData_historyDensity`). -/
 theorem hasStageField_term_mulFactor_stepOpt_historyDensity {n : ℕ} (hn : n + 1 ≤ S.k)
     (P : ROperationParams) (g : ℕ → ℝ)
     (i : (((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
@@ -634,7 +648,7 @@ theorem hasStageField_term_mulFactor_stepOpt_historyDensity {n : ℕ} (hn : n + 
       (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).term i).HasStageField P
         (𝔇.c.stageNumbers g) :=
   CoreTerm.HasAveragedData.hasStageField (Density.hasAveragedData_term_mulFactor_stepOpt
-    (𝔇.hasAveragedData_run _ _ (Density.hasAveragedData_initial _ _) n _) _ _ i) P
+    (S.hasAveragedData_historyDensity 𝔇 β x n _) _ _ i) P
 
 /-- **The operation `𝐑` keeps the component forms of the terms along the run of a history** (Core
 `def:density`(iv) for the terms of `𝐑ϱ`, `thm:r-operation`(i), (v)): `CoreTerm.RKeepsStateLocal` for
@@ -686,14 +700,15 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := @MinimiserConstants.IsStageConstant.integral_smul_eq.{0}
   -- The term of the redefinition: its component form is local, it is dominated by its test function
   -- and lives on its history set, in which almost every field at which its test function does not
-  -- vanish lies, with the bound of the densities of the boxes from `prop:box-denominator`.
+  -- vanish lies, with the bound of the densities of the boxes from `prop:box-denominator`, which
+  -- is used at the new field since the data of the term are averages off the domains of its label.
   have _ := @DensityTerm.ComponentForm.ROperationData.stateLocal_rCoreForm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.isBigO_integrand_rCoreTerm
   have _ := S.hasStageField_term_mulFactor_stepOpt_historyDensity 𝔇 β x hn
   have _ := @CoreTerm.HasAveragedData.rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistorySupport_rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
-  have _ := @exists_boxDensity_le
+  have _ := @exists_hasBoxDensityBound
   -- It is positive, and it carries a bounded factor ([WL], `eq:carried-step`).
   have _ := @DensityTerm.ComponentForm.ROperationData.isPositive_rIntegratedTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.measurable_rCarried
