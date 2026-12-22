@@ -1,12 +1,4 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
-import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
-import CoreLean.WilsonLoop.Core.TowerAverageSymbol
-import CoreLean.WilsonLoop.Core.TowerFibres
-import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
-import CoreLean.WilsonLoop.Core.TowerGradientSymbol
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # The symbol of the block operator of a level at `U = 1`
@@ -25,7 +17,7 @@ of `T^{(n+1)}` have a continuous periodic symbol (`exists_hasFibreSymbol_levelBl
 
 * `ZeroCouplingSetting.exists_hasFibreSymbol_levelBlockOperatorOne`: the fibres of the complex
   extension of `levelBlockOperatorOne` on the cells of `T^{(n+1)}` have a continuous symbol,
-  periodic modulo `2πℤ⁴`, along the chain.  **Sorried.**
+  periodic modulo `2πℤ⁴`, along the chain: `(Q̃(p) Δ_𝖺(p)⁻¹ Q̃(p)^*)⁻¹ - L^{-2j}`.
 
 ## References
 
@@ -62,38 +54,25 @@ complex extension of `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` (`levelBlockO
 the chain of large side, a function `g(p)` of the momentum alone (`HasFibreSymbol`), continuous
 and periodic on the whole torus, `p ≡ 0` included.
 
-The planned proof: the operators of the chain at `U = 1` have the symbols of kernels of finite
-range: the steps `Q̃_i(1)` and their composite `Q̃` (`exists_hasFibreSymbol_chainLevelStep_one`,
-`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), the coarse gauge averages `P̃_i(1)`
-(`exists_hasFibreSymbol_chainLevelGaugeAverage_one`, `exists_hasFibreSymbol_seqComp`), the coarse
-gauge action `D̄_0(1)` (`hasFibreSymbol_chainLevelGaugeAction_one`) and the Hessian `h(1)`
-(`exists_hasFibreSymbol_chainGaugeInvariantHessian_one`), with their transposes
-(`HasFibreSymbol.adjoint`); sums and composites have the sums and composites of the symbols.  The
-operators `Δ'_𝖺(1) = D̄_0ᵀD̄_0 + 𝖺_j L^{-2j} P̃ᵀP̃` (`levelDeltaPOne`), `P̃ G'² P̃ᵀ`,
-`Δ_𝖺(1) = h(1) + D̄_0 R(1) D̄_0ᵀ + L^{-2j} Q̃ᵀQ̃` (`levelDeltaAOne`) and `Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ` are
-invertible on every torus (`isUnit_levelDeltaPOne`,
-`isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`, `isUnit_levelDeltaAOne`, and `Q̃` is
-onto), so the fibres of their inverses are the inverses of their symbols
-(`HasFibreSymbol.ringInverse`).  The symbol of `Δ_𝖺(1)` is positive definite at every momentum
-(`exists_hasFibreSymbol_levelDeltaAOne`); with the symbol of `Q̃` onto at every momentum (`Q̃` has
-a right inverse with a symbol, the lift of Supplement `S-sec:symbols`, "Cosets", and the identity
-passes to the symbols, `HasFibreSymbol.surjective_of_comp_eq_id`), `Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ` has an
-invertible symbol at every momentum, so the inverse symbols are continuous on the whole torus
-(`ContinuousOn.moduleEnd_ringInverse`).
+The symbol is `(Q̃(p) Δ_𝖺(p)⁻¹ Q̃(p)^*)⁻¹ - L^{-2j}`, the block operator of the symbols:
+* the symbol `Δ_𝖺(p)` of `Δ_𝖺(1)` is continuous, periodic and positive definite at every momentum
+  (`exists_hasFibreSymbol_levelDeltaAOne`), and the symbol `Q̃(p)` of the composite of the steps
+  is continuous, periodic and onto at every momentum
+  (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), so `Q̃(p) Δ_𝖺(p)⁻¹ Q̃(p)^*` is positive
+  definite (`RealForm.IsPosDef.ringInverse`, `RealForm.IsPosDef.comp_comp_adjoint`) and the
+  inverses are taken at units, continuously
+  (`RealForm.continuous_ringInverse_comp_ringInverse_comp_adjoint`);
+* on every torus `Δ_𝖺(1)` is positive definite (`isPositive_levelDeltaAOne`,
+  `isUnit_levelDeltaAOne`) and `Q̃` is onto (`surjective_seqComp_chainLevelStep_one`), so
+  `Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ` is invertible (`LinearMap.IsPositive.isUnit_comp_ringInverse_comp_adjoint`),
+  and so are the complex extensions (`RealForm.extend_comp_ringInverse_comp_adjoint`); the
+  extensions commute with the translations of `T^{(n+1)}`
+  (`isIntertwiningMap_translation_extend_levelDeltaAOne`), so the fibres of the block operator
+  are the block operator of the symbols
+  (`HasFibreSymbol.ringInverse_comp_ringInverse_comp_realFormAdjoint`).
 
 The statement needs no hypothesis on the setting: at `U = 1` the operators depend on `L` alone,
-and the inverses exist on every torus by a kernel argument (`isUnit_levelDeltaPOne`,
-`isSymmetricProjection_levelROne`, `inner_levelDeltaAOne_pos`):
-* `Δ'_𝖺(1) = DᵀD + 𝖺_j L^{-2j} P̃ᵀP̃` is positive with kernel `ker D ∩ ker P̃ = 0`, the
-  constants not being averaged to `0`.
-* `P̃G'²P̃ᵀ` is invertible, as `P̃P̃ᵀ = 1`.
-* If `⟪A, Δ_𝖺(1) A⟫ = 0`, then `h(1)A = 0`, so `A = Dλ + c` with `c` constant.  Then
-  `Q̃A = D̄_j P̃λ + Q̃c = 0` gives `c = 0` (a constant form is orthogonal to the exact ones) and
-  `P̃λ = κ` constant.  With `μ = λ - κ'` in `ker P̃`, `Δ'_𝖺 μ = DᵀDλ`, and `R` is the projection
-  onto `Δ'_𝖺(ker P̃)`, so `R DᵀDλ = 0` gives `Dλ = 0`, that is `A = 0`.
-* `Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ` is invertible, as `Q̃` is onto.
-
-**Sorried.** -/
+and the inverses exist on every torus by a kernel argument (`inner_levelDeltaAOne_pos`). -/
 theorem exists_hasFibreSymbol_levelBlockOperatorOne (n j : ℕ) (hj : j ≤ n) :
     ∃ g : EuclideanSpace ℝ (Fin 4) →
         Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
@@ -102,24 +81,39 @@ theorem exists_hasFibreSymbol_levelBlockOperatorOne (n j : ℕ) (hj : j ≤ n) :
         (fun m ↦ P.towerBondChart n m j (by omega))
         (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m j))).extend
           (P.levelBlockOperatorOne n m j)) g := by
-  -- the symbols of the operators of the chain at `U = 1`
-  have _ := @exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @exists_hasFibreSymbol_seqComp_chainLevelStep_one
-  have _ := @exists_hasFibreSymbol_chainLevelGaugeAverage_one
-  have _ := @exists_hasFibreSymbol_seqComp.{0, 0, 0, 0, 0}
-  have _ := @hasFibreSymbol_chainLevelGaugeAction_one
-  have _ := @exists_hasFibreSymbol_chainGaugeInvariantHessian_one
-  have _ := @HasFibreSymbol.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.add.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.smul.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.sub.{0, 0, 0, 0, 0, 0, 0}
-  -- the inverses: the symbol of `Δ_𝖺(1)` is positive definite at every momentum
-  have _ := @exists_hasFibreSymbol_levelDeltaAOne
-  have _ := @HasFibreSymbol.ringInverse.{0, 0, 0, 0}
-  have _ := @HasFibreSymbol.surjective_of_comp_eq_id.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @ContinuousOn.moduleEnd_ringInverse.{0, 0, 0}
-  sorry
+  set e₀ := LieSpace.realForm G.lieInput_of_compactSpace
+  -- the symbols of `Δ_𝖺(1)`, positive definite, and of `Q̃`, onto at every momentum
+  obtain ⟨g, hgc, hgp, hgpos, hg⟩ := P.exists_hasFibreSymbol_levelDeltaAOne n j (by omega)
+  obtain ⟨q, hq, hqc, hqp, hqs⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j (by omega)
+  -- so `Q̃(p) Δ_𝖺(p)⁻¹ Q̃(p)^*` is positive definite at every momentum
+  have hM (p : EuclideanSpace ℝ (Fin 4)) := (hgpos p).ringInverse.comp_comp_adjoint
+    (e' := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (hqs p)
+  refine ⟨fun p ↦ Ring.inverse (q p ∘ₗ Ring.inverse (g p) ∘ₗ
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (q p)) -
+      ((((L : ℝ) ^ (2 * j))⁻¹ : ℝ) : ℂ) • LinearMap.id,
+    (RealForm.continuous_ringInverse_comp_ringInverse_comp_adjoint hgc hqc
+      (fun p ↦ (hgpos p).isUnit) fun p ↦ (hM p).isUnit).sub continuous_const,
+    fun ℓ hℓ p ↦ by simp only [hgp ℓ hℓ p, hqp ℓ hℓ p], ?_⟩
+  -- on the tori, `Δ_𝖺(1)` and `Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ` are invertible, and the symbol of the block
+  -- operator is the block operator of the symbols
+  have hb := (hg.ringInverse_comp_ringInverse_comp_realFormAdjoint e₀ hq
+    (.of_forall fun _ ↦ P.isIntertwiningMap_translation_extend_levelDeltaAOne (by omega))
+    (.of_forall fun _ ↦ P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one
+      (by omega))
+    (.of_forall fun m ↦ by
+      rw [← RealForm.extendAlgHom_apply]
+      exact (P.isUnit_levelDeltaAOne (m := m) (by omega)).map _)
+    (.of_forall fun m ↦ by
+      rw [← RealForm.extend_comp_ringInverse_comp_adjoint, ← RealForm.extendAlgHom_apply]
+      exact ((P.isPositive_levelDeltaAOne (m := m) (by omega)).isUnit_comp_ringInverse_comp_adjoint
+        (P.isUnit_levelDeltaAOne (by omega))
+        (P.surjective_seqComp_chainLevelStep_one m (by omega))).map _)).sub
+    ((HasFibreSymbol.id _ _).smul ((((L : ℝ) ^ (2 * j))⁻¹ : ℝ) : ℂ))
+  convert hb using 2 with m
+  rw [levelBlockOperatorOne, RealForm.extend_sub, RealForm.extend_smul, RealForm.extend_id,
+    RealForm.extend_ringInverse,
+    RealForm.extend_comp_ringInverse_comp_adjoint (cellForm (Fin 4 × Site (P.levelSize n m 0)))]
 
 end ZeroCouplingSetting
 

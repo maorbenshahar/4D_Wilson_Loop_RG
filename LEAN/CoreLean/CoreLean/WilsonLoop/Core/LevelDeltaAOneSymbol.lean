@@ -22,6 +22,8 @@ operators at every momentum (`isLandauGaugeSetting_levelSymbols`).
   `Q_j(1)`, `P_j(1)`, `D̄_j(1)` form a setting of the Landau operators at every momentum; at
   `p ≡ 0` through `ZeroCouplingSetting.isLandauGaugeSetting_levelSymbols_zero`, whose conditions
   on the kernels are `ZeroCouplingSetting.landauKernelConditions_levelSymbols_zero`.
+* `ZeroCouplingSetting.isIntertwiningMap_translation_extend_levelDeltaAOne`: the complex
+  extension of `Δ_𝖺(1)` commutes with the translations of the top lattice.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_levelDeltaAOne`: the fibres of the complex extension
   of `Δ_𝖺(1)` have a continuous periodic symbol, positive definite at every momentum.
 
@@ -217,6 +219,23 @@ theorem isLandauGaugeSetting_levelSymbols (n j : ℕ) (hj : j ≤ n + 1)
     LinearMap.add_apply, LinearMap.comp_apply, hk, hk', map_zero, zero_add, map_zero]
 
 /-! ### The symbol of `Δ_𝖺(1)` -/
+
+/-- **The complex extension of `Δ_𝖺(1)` of the level `j` commutes with the translations of the
+top lattice `T^{(n+1)}`** (`Representation.IsIntertwiningMap.realFormLandauOperator`): it is `Δ_𝖺`
+of the extensions (`RealForm.extend_landauOperator`) of `h(1)`, `D̄_0(1)`, `Q_j(1)` and `P_j(1)`,
+which commute with them. -/
+theorem isIntertwiningMap_translation_extend_levelDeltaAOne {n m j : ℕ} (hj : j ≤ n + 1) :
+    (Representation.translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+        (Fin 4 × Site (P.levelSize n m 0))).IsIntertwiningMap
+      (Representation.translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+        (Fin 4 × Site (P.levelSize n m 0)))
+      ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extend (P.levelDeltaAOne n m j)) := by
+  rw [levelDeltaAOne, RealForm.extend_landauOperator _ (cellForm (Site (P.levelSize n m 0)))
+    (cellForm (Site (P.levelSize n m j))) (cellForm (Fin 4 × Site (P.levelSize n m j)))]
+  exact P.isIntertwiningMap_translation_complexChainGaugeInvariantHessian_one.realFormLandauOperator
+    _ (P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one (Nat.zero_le _))
+    (P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj)
+    ((P.isIntertwiningMap_seqComp_chainLevelGaugeAverage_one hj).extendHom_translationL2 _ _) _ _
 
 /-- **The symbol of `Δ_𝖺(1)` of the level `j` is continuous and positive definite at every
 momentum** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"; Core
