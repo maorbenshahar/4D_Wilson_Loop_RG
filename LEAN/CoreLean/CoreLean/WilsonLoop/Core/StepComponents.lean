@@ -15,6 +15,8 @@ the geometry with which these fields are attached to the connected components of
 For the label `ℓ_{n+1}` of a step:
 
 * `Label.haarBonds_step`: its Haar distributed bonds are `𝖼(Ω_{n+1})`, the bonds of `W`;
+* `Label.step_Z_of_ne`, `Label.step_largeCubes_of_ne`: a step keeps the regions `Z_j` of large
+  fields, and their cubes, for `j ≠ n + 1`;
 * `Label.existsUnique_mem_largeComponents_step`: a component of `Z_n` lies in exactly one component
   of `Z_{n+1}`;
 * `Label.mem_bondsWithin_Z_step_of_notMem_stepBonds`: a bond with no end in `Ω_{n+1}`, for instance
@@ -78,10 +80,23 @@ theorem haarBonds_step :
   rw [haarBonds_eq_innerBonds _ (relicsAt_step σ hLR), innerBonds, step_Ω_succ,
     coarse_stepCoordinateSets]
 
+/-- **A step changes the region of large fields only at its new order**: `Z_j` of the new label is
+that of the old one for `j ≠ n + 1`.
+
+This belongs in `Core/StepRegions.lean`, next to `Label.step_Λ_of_ne`; it is kept here because of
+the downstream count of that file. -/
+theorem step_Z_of_ne {j : ℕ} (hj : j ≠ n + 1) : (ℓ.step σ hLR).Z j = ℓ.Z j := by
+  rw [Z, Z, step_Λ_of_ne _ _ hj]
+
+/-- **A step changes the large cubes only at its new order**: the cubes of `π_j` in `Z_j` of the
+new label are those of the old one for `j ≠ n + 1` (`step_Z_of_ne`). -/
+theorem step_largeCubes_of_ne {j : ℕ} (hj : j ≤ C.k) (hjn : j ≠ n + 1) :
+    (ℓ.step σ hLR).largeCubes j hj = ℓ.largeCubes j hj := by
+  rw [largeCubes, largeCubes, step_Z_of_ne σ hLR hjn]
+
 /-- `Z_n ⊆ Z_{n+1}`. -/
-theorem Z_subset_Z_step : ℓ.Z n ⊆ (ℓ.step σ hLR).Z (n + 1) := by
-  have h : (ℓ.step σ hLR).Z n = ℓ.Z n := by rw [Z, step_Λ_of_ne _ _ (by omega), Z]
-  exact h ▸ (ℓ.step σ hLR).Z_mono (Nat.le_succ n)
+theorem Z_subset_Z_step : ℓ.Z n ⊆ (ℓ.step σ hLR).Z (n + 1) :=
+  step_Z_of_ne σ hLR n.lt_succ_self.ne ▸ (ℓ.step σ hLR).Z_mono n.le_succ
 
 /-- **A component of `Z_n` lies in exactly one component of `Z_{n+1}`** (Core, `def:density`(iv) for
 the new term of `lem:step-term`): it is connected and lies in `Z_{n+1}`
