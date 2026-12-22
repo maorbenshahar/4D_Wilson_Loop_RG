@@ -332,6 +332,15 @@ and `𝖼' = 𝖼(𝕋)`, and its form is `Δ^{(n)}(U)` of Core `eq:unit-form`. 
 def torusUnitData (U : Config N S.size) : UnitFormData N S.L (S.cellNum (n + 1)) :=
   (DomainSeq.torus S e he R (n + 1) hn).stepData r n hn U (current (S.spacing 0 : ℂ) hG U)
 
+omit [NeZero N] in
+variable {S e he R r n hn} in
+/-- The coordinate sets of the torus data are those of the step of the torus sequence, whatever
+the configuration. -/
+theorem sets_torusUnitData (U : Config N S.size) :
+    (torusUnitData hG S e he R r n hn U).sets =
+      (DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn :=
+  rfl
+
 /-- **The Gaussian normalisation `Z^{(n)}(U)`** ([WL] `eq:gaussian-normalisation`), the
 normalisation of the step from the scale `n` to the scale `n + 1` ([WL]'s step `n + 1`), at a
 configuration `U` of the fine lattice of the torus:

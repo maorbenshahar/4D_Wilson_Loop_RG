@@ -235,7 +235,7 @@ and a cut-off `χ_j` of the threshold `t_j`: the step functional is
 positive (`analyticAt_gaussianNormalisation`, `gaussianNormalisation_pos`), and the integral is
 analytic (`analyticAt_integral_smul_gaussianOfForm`: the cut-off is supported in the compact set
 `g_j ‖A(b)‖ ≤ t_j`, the exponent is jointly analytic there, `analyticAt_torusExponent`) and
-positive (`torusFluctIntegral_pos`, `integrable_torusFluctIntegrand_of_continuousOn`). -/
+positive (`fluctIntegral_pos`, `integrable_torusFluctIntegrand_of_continuousOn`). -/
 theorem analyticAt_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     (hE : ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : E → GField G S.size}
       {p₀ : E}, GField.AnalyticFamilyAt U p₀ → U p₀ ∈ 𝒰 j →
@@ -250,16 +250,6 @@ theorem analyticAt_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
   have hK : IsCompact K := isCompact_fluctDomain hg (t j)
   have hX (A : TorusFluct hG S e he R j hjk) (hA : A ∈ K) :=
     h𝒲.analyticAt_torusExponent hj hE hW hW₀ hA
-  -- the cut-off is integrable, supported in `K`
-  have hsupp : support (torusCutoff hG S e he R j hjk (χ j) (g j)) ⊆ K :=
-    fun A hA ↦ mem_fluctDomain_of_torusCutoff_ne_zero hG S e he R j hjk hχ hA
-  have hint : Integrable (torusCutoff hG S e he R j hjk (χ j) (g j)) := by
-    refine (integrableOn_iff_integrable_of_support_subset hsupp).1 ?_
-    refine IntegrableOn.of_bound hK.measure_lt_top
-      (measurable_torusCutoff hG S e he R j hjk hχ (g j)).aestronglyMeasurable 1
-      (.of_forall fun A ↦ ?_)
-    rw [Real.norm_of_nonneg (torusCutoff_nonneg hG S e he R j hjk hχ hg.le A)]
-    exact torusCutoff_le_one hG S e he R j hjk hχ hg.le A
   -- the fluctuation integral is analytic in the parameter
   have hI : AnalyticAt ℝ (fun p ↦ torusFluctIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j)
       (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p)) p₀ := by
@@ -267,14 +257,16 @@ theorem analyticAt_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     exact analyticAt_integral_smul_gaussianOfForm (h𝒲.analyticAt_torusGaussForm hj hW hW₀)
       (h𝒲.posDef_torusGaussForm hj hW₀) hK (F := fun p A ↦ Real.exp (torusExponent hr hG S e he R
         a₀v a₁v j hjk (g j) (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p) A))
-      (fun A hA ↦ (hX A hA).rexp) hint hsupp
+      (fun A hA ↦ (hX A hA).rexp) (integrable_fluctCutoff hχ hg)
+      (support_fluctCutoff_subset hχ)
   -- and positive at `p₀`, its exponent being continuous on `K`
   have hcont : ContinuousOn (torusExponent hr hG S e he R a₀v a₁v j hjk (g j)
       (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p₀)) K := fun A hA ↦
     ((hX A hA).continuousAt.comp' (Continuous.prodMk_right p₀).continuousAt).continuousWithinAt
-  have hIpos := torusFluctIntegral_pos hr hG S e he R a₀v a₁v j hjk hχ hg.le
-    (h𝒲.posDef_torusGaussForm hj hW₀)
-    (integrable_torusFluctIntegrand_of_continuousOn hχ hg hcont)
+  have hIpos : 0 < torusFluctIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j)
+      (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p₀) :=
+    fluctIntegral_pos (h𝒲.posDef_torusGaussForm hj hW₀) hχ hg.le
+      (integrable_torusFluctIntegrand_of_continuousOn hχ hg hcont)
   have hZ := (analyticAt_log (h𝒲.gaussianNormalisation_pos hj hW₀)).comp_of_eq
     (h𝒲.analyticAt_gaussianNormalisation hj hW hW₀) rfl
   exact (hZ.add ((analyticAt_log hIpos).comp_of_eq hI rfl)).congr (.of_forall fun _ ↦ rfl)

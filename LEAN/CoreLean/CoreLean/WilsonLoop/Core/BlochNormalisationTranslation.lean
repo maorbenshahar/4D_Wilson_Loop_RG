@@ -152,14 +152,6 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} 
   {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k} [CompactSpace G.carrier]
   (hr : G.IsLogRadius r)
 
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- The coordinate sets of the torus data are those of the step of the torus sequence, whatever
-the configuration. -/
-theorem sets_torusUnitData (U : Config N S.size) :
-    (torusUnitData hG S e he R r n hn U).sets =
-      (DomainSeq.torus S e he R (n + 1) hn).stepCoordinateSets n hn :=
-  rfl
-
 omit [CompactSpace G.carrier] in
 /-- **The pairs of the torus data are transported along the lift of a translation by the
 pull-backs** (`transport_torusUnitData_translate`): at every configuration `U`, the pairs at `U` and

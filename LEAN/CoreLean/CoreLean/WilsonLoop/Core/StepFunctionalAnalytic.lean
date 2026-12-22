@@ -175,28 +175,16 @@ theorem eventually_analyticAt_fluctFunctional [ConnectedSpace G.carrier] :
   have hχ₂ (j : ℕ) : IsStepCutoff (χ j) (t j) ∧ t j ≤ ε₂ :=
     ⟨(hχ j).1, (hχ j).2.trans (min_le_right _ _)⟩
   set hG := G.lieInput_of_compactSpace
-  -- the cut-off is integrable, supported in the compact set `g ‖A(b)‖ ≤ t`
-  have hK := isCompact_fluctDomain (β := (torusStepSets (P.chainScales n m) P.e
-    Scales.le_mT_torusChain P.R n (P.succ_le_k_chainScales n m)).starBonds) (hG := hG) (hg n) (t n)
-  have hsupp : support (torusCutoff hG (P.chainScales n m) P.e Scales.le_mT_torusChain P.R n
-      (P.succ_le_k_chainScales n m) (χ n) (g n)) ⊆ fluctDomain hG (g n) (t n) :=
-    fun A hA ↦ mem_fluctDomain_of_torusCutoff_ne_zero _ _ _ _ _ _ _ (hχ n).1 hA
-  have hint : Integrable (torusCutoff hG (P.chainScales n m) P.e Scales.le_mT_torusChain P.R n
-      (P.succ_le_k_chainScales n m) (χ n) (g n)) := by
-    refine (integrableOn_iff_integrable_of_support_subset hsupp).1 ?_
-    refine IntegrableOn.of_bound hK.measure_lt_top
-      (measurable_torusCutoff _ _ _ _ _ _ _ (hχ n).1 (g n)).aestronglyMeasurable 1
-      (.of_forall fun A ↦ ?_)
-    rw [Real.norm_of_nonneg (torusCutoff_nonneg _ _ _ _ _ _ _ (hχ n).1 (hg n).le A)]
-    exact torusCutoff_le_one _ _ _ _ _ _ _ (hχ n).1 (hg n).le A
   -- the fluctuation integral is analytic in the data
   have hI : AnalyticAt ℝ (fun B ↦ ∫ A, torusCutoff hG (P.chainScales n m) P.e
       Scales.le_mT_torusChain P.R n (P.succ_le_k_chainScales n m) (χ n) (g n) A •
         Real.exp (torusExponent P.isLogRadius hG (P.chainScales n m) P.e Scales.le_mT_torusChain
           P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (g n) (P.stepOldAction g β χ n m)
           (GField.expChart B) A) ∂gaussianOfForm (P.stepGaussForm n m B)) 0 :=
-    analyticAt_integral_smul_gaussianOfForm (hΓ n m hm) (hpd n m hm).self_of_nhds.2 hK
-      (fun A hA ↦ by exact (hX g β χ t hg hχ₁ n m hm A hA).rexp) hint hsupp
+    analyticAt_integral_smul_gaussianOfForm (hΓ n m hm) (hpd n m hm).self_of_nhds.2
+      (isCompact_fluctDomain (hg n) (t n))
+      (fun A hA ↦ by exact (hX g β χ t hg hχ₁ n m hm A hA).rexp)
+      (integrable_fluctCutoff (hχ n).1 (hg n)) (support_fluctCutoff_subset (hχ n).1)
   exact (analyticAt_log (hpos g β χ t hg hχ₂ n m hm).self_of_nhds).comp hI
 
 /-- **The moment of the step functional splits** ([WL] `eq:beta-split` on the tori of the chain):
