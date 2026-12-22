@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Proof.CascadeSmallness
 import CoreLean.WilsonLoop.Proof.RunDataExist
 
 /-!
@@ -310,6 +311,12 @@ theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG :
   have _ := @PreCouplingConstants.exists_ratio_fitsStepConstants
   have _ := @DensityConstants.hasPreCouplingNumbers_ofMinimiser
   have _ := @PreCouplingConstants.eventually_isStepNumbers_runData
+  -- the conditions of `IsHistoryRegularNumbers` on small `γ`
+  have _ := @PreCouplingConstants.eventually_cascadeFactorBounds
+  have _ := @PreCouplingConstants.eventually_cascadeBackgroundThreshold_ref
+  have _ := @PreCouplingConstants.eventually_mul_R_mul_couplingThreshold_ref
+  have _ := @PreCouplingConstants.eventually_le_cascadeFactor
+  have _ := @PreCouplingConstants.eventually_mul_rpow_depth_mul_exp_mul_le
   -- the exponents of `C` are to be those of [WL] `app:constants`, stage 0
   have _ := @ConstructionExponents.wl_conditions
   sorry

@@ -1735,6 +1735,7 @@ import CoreLean.WilsonLoop.Proof.Admissible
 import CoreLean.WilsonLoop.Proof.AxisIntervals
 import CoreLean.WilsonLoop.Proof.BentPath
 import CoreLean.WilsonLoop.Proof.BlockAverage
+import CoreLean.WilsonLoop.Proof.CascadeSmallness
 import CoreLean.WilsonLoop.Proof.CentreSymmetry
 import CoreLean.WilsonLoop.Proof.ChordArc
 import CoreLean.WilsonLoop.Proof.ChordArcBound
