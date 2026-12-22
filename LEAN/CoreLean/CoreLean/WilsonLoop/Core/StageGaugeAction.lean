@@ -38,8 +38,8 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
 
 * `CoreTerm.isStagesGaugeInvariant_of_not_isActive`: the invariance asks nothing at the orders at
   which no component can be small and old.
-* `CoreTerm.IsStageGaugeInvariant.mulIntegrand`, `CoreTerm.IsStagesGaugeInvariant.mulIntegrand`: the
-  invariance of a term with a further factor which the maps preserve;
+* `CoreTerm.isStageGaugeInvariant_mulIntegrand`, `CoreTerm.isStagesGaugeInvariant_mulIntegrand`: the
+  invariance of a term with a further factor, if there are maps of the term which preserve it;
   `CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp`: for a factor which is a function of the
   data and the outer variables invariant under the joint action (`Label.IsStageJointInvariant`).
 * `CoreTerm.StageGaugeAction.integral_smul_eq_integral_average_smul`: a weight may be replaced
@@ -265,32 +265,28 @@ theorem isStageInvariant_operationPartialAverageCofactor [NeZero N] [ConnectedSp
   · rw [hX.stagePartialAverageWeight_of_le hL 𝔫 hkm.le]
     exact hX.isStageInvariant_stageWeight_of_lt hL 𝔫 hm (Nat.add_lt_add_left hkm _) _
 
-open scoped Matrix.Norms.L2Operator in
-/-- The functions of the stages depend on the norms of the values of the outer variable only. -/
-theorem stagePartialAverageWeight_congr (k : ℕ) {m : ℕ} {hm : P.oldOrder n + m < n}
-    (V : Data G C.toScales) {A A' : Form1 N (C.cellNum (P.oldOrder n + m))}
-    (h : ∀ μ y, ‖A μ y‖ = ‖A' μ y‖) :
-    hX.stagePartialAverageWeight hL 𝔫 k m hm V A =
-      hX.stagePartialAverageWeight hL 𝔫 k m hm V A' := by
+/-- The functions of the stages depend on the norms of the outer variable only. -/
+theorem dependsOnNorms_stagePartialAverageWeight (k m : ℕ) (hm : P.oldOrder n + m < n)
+    (V : Data G C.toScales) : DependsOnNorms (hX.stagePartialAverageWeight hL 𝔫 k m hm V) := by
   unfold stagePartialAverageWeight
   split_ifs
-  exacts [hX.stageGaugeAverage_congr hL 𝔫 V h, hX.stageWeight_congr hL 𝔫 V h]
+  exacts [hX.dependsOnNorms_stageGaugeAverage hL 𝔫 m hm V,
+    hX.dependsOnNorms_stageWeight hL 𝔫 m hm V]
 
 /-- **The cofactor of the stage `k` is invariant under the joint action of `𝒢_{h+k}`** on the data
-and the outer variables (`isStageInvariant_operationPartialAverageCofactor` at fixed outer
-variables). -/
+and the outer variables (`isStageJointInvariant_operationProduct`; at fixed outer variables it is
+`isStageInvariant_operationPartialAverageCofactor`). -/
 theorem isStageJointInvariant_operationPartialAverageCofactor [NeZero N]
     [ConnectedSpace G.carrier] {B₃ : ℝ} (H : hX.StageInvarianceSetting hL 𝔫 B₃) {k : ℕ}
     (hk : P.oldOrder n + k < n) (R : SignedPerm (Fin 4)) (s : ℝ) :
     ℓ.IsStageJointInvariant P.toOperationParams X (P.oldOrder n + k) hk
       (hX.operationPartialAverageCofactor hL 𝔫 k R s) :=
-  .of_isStageInvariant (hX.isStageInvariant_operationPartialAverageCofactor hL 𝔫 H hk R s)
-    fun u V A ↦ hX.operationProduct_congr hL 𝔫 (F := fun m hm ↦
-        if m = k then fun _ _ ↦ 1 else hX.stagePartialAverageWeight hL 𝔫 k m hm)
-      (fun m hm V _ _ h ↦ by
-        split_ifs
-        exacts [rfl, hX.stagePartialAverageWeight_congr hL 𝔫 k V h])
-      R s V (Label.norm_stageOuterTransform_apply u A)
+  hX.isStageJointInvariant_operationProduct hL 𝔫
+    (F := fun m hm ↦ if m = k then fun _ _ ↦ 1 else hX.stagePartialAverageWeight hL 𝔫 k m hm)
+    (fun m hm V ↦ by
+      split_ifs
+      exacts [.const 1, hX.dependsOnNorms_stagePartialAverageWeight hL 𝔫 k m hm V])
+    (hX.isStageInvariant_operationPartialAverageCofactor hL 𝔫 H hk R s)
 
 end IsSmallOld
 
@@ -408,9 +404,7 @@ theorem integrand_mul_act {g : t.Field → ℂ} {u} {x : t.Field}
     (hga : t.integrand x ≠ 0 → g (a.act u x) = g x) :
     t.integrand (a.act u x) * g (a.act u x) = t.integrand x * g x := by
   rw [a.integrand_act]
-  rcases eq_or_ne (t.integrand x) 0 with hx | hx
-  · rw [hx, zero_mul, zero_mul]
-  · rw [hga hx]
+  exact mul_eq_mul_left_iff.2 (or_iff_not_imp_right.2 hga)
 
 /-- **The maps of the fields of a term with a further factor of its density** (Core,
 `lem:stage-invariance`(ii); for the carried loop [WL] `def:dressed-loop`(iii)): the maps of `𝒢_j` of
@@ -458,7 +452,8 @@ theorem integral_smul_eq_integral_average_smul
 invariant under `𝒢_j`, `j = h + m`, the weight `𝗀_j ψ_j` of the stage `m` of a small and old
 component may be replaced by its average `θ̄_j` over `𝒢_j`.  The average `θ̄_j` is formed at the
 outer variable `A'_j` itself; the averaging gives it at the transformed one, which is the same,
-since `𝗀_j ψ_j` reads the norms of its values only (`Label.IsSmallOld.stageWeight_congr`). -/
+since `𝗀_j ψ_j` depends on the norms of its values only
+(`Label.IsSmallOld.dependsOnNorms_stageWeight`). -/
 theorem integral_stageWeight_smul_eq {P : ROperationParams}
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : t.label.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {m : ℕ} {hm : P.oldOrder n + m < n}
@@ -477,7 +472,7 @@ theorem integral_stageWeight_smul_eq {P : ROperationParams}
     (fun V A ↦ hX.stageWeight hL 𝔫 m hm
       (t.label.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (A (P.oldOrder n + m))) hΦ hwΦ]
   simp only [Label.stageData_stageGaugeTransform, Label.IsSmallOld.stageGaugeAverage,
-    hX.stageWeight_congr hL 𝔫 _ (Label.norm_stageOuterTransform_apply _ _ _)]
+    (hX.dependsOnNorms_stageWeight hL 𝔫 m hm _).eq (Label.norm_stageOuterTransform_apply _ _ _)]
 
 end StageGaugeAction
 
@@ -488,49 +483,45 @@ section MulIntegrand
 variable {t} {g : t.Field → ℂ} (hg : Measurable g)
 
 /-- **The invariance under `𝒢_j` of a term with a further factor of its density** (Core,
-`lem:stage-invariance`(ii)), if the maps of `𝒢_j` preserve the factor `g` where `F` does not vanish.
-`IsStageGaugeInvariant` asserts only that maps exist, so the hypothesis is on every
-`StageGaugeAction` of the term; where one action is at hand, `StageGaugeAction.mulIntegrand` asks it
-of that action only. -/
-theorem IsStageGaugeInvariant.mulIntegrand {P : OperationParams}
+`lem:stage-invariance`(ii)): there are maps of `𝒢_j` of the term which preserve the factor `g` where
+`F` does not vanish (`StageGaugeAction.mulIntegrand`). -/
+theorem isStageGaugeInvariant_mulIntegrand {P : OperationParams}
     {X : Finset (C.pi n t.label.ord_le).Idx} {j : ℕ} {hj : j < n}
-    (h : t.IsStageGaugeInvariant P X j hj)
-    (hga : ∀ (a : t.StageGaugeAction P X j hj) u x, t.integrand x ≠ 0 → g (a.act u x) = g x) :
+    (h : ∃ a : t.StageGaugeAction P X j hj, ∀ u x, t.integrand x ≠ 0 → g (a.act u x) = g x) :
     (t.mulIntegrand g hg).IsStageGaugeInvariant P X j hj :=
-  h.map fun a ↦ a.mulIntegrand hg (hga a)
-
-namespace IsStagesGaugeInvariant
+  have ⟨a, ha⟩ := h
+  ⟨a.mulIntegrand hg ha⟩
 
 variable {P : ROperationParams}
 
 /-- **The invariance under the groups of all the stages of a term with a further factor of its
 density** (Core, `lem:stage-invariance`(ii); the counterpart for the stages of
-`DensityTerm.ComponentForm.IsStepGaugeInvariant.mulIntegrand`), if the maps of the stages of every
-small and old component preserve the factor where `F` does not vanish
-(`IsStageGaugeInvariant.mulIntegrand`). -/
-theorem mulIntegrand (h : t.IsStagesGaugeInvariant P)
-    (hga : ∀ X, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n)
-      (a : t.StageGaugeAction P.toOperationParams X (P.oldOrder n + m) hm) u x,
+`DensityTerm.ComponentForm.IsStepGaugeInvariant.mulIntegrand`): for every stage of every small and
+old component there are maps of the term which preserve the factor where `F` does not vanish.
+`IsStagesGaugeInvariant` of the term is not enough, as it does not say what its maps do to `g`. -/
+theorem isStagesGaugeInvariant_mulIntegrand
+    (h : ∀ X, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
+      ∃ a : t.StageGaugeAction P.toOperationParams X (P.oldOrder n + m) hm, ∀ u x,
         t.integrand x ≠ 0 → g (a.act u x) = g x) :
     (t.mulIntegrand g hg).IsStagesGaugeInvariant P :=
-  fun X hX m hm ↦ (h X hX m hm).mulIntegrand hg (hga X hX m hm)
+  fun X hX m hm ↦ isStageGaugeInvariant_mulIntegrand hg (h X hX m hm)
 
 /-- **A factor which is a jointly invariant function of the data and the outer variables keeps the
 invariance under the groups of the stages** (Core, `lem:stage-invariance`(ii)): if `g = γ(V, A')`
 where `F` does not vanish, and `γ` is invariant under the joint action of the groups `𝒢_j` of every
-small and old component on the data and the outer variables (`Label.IsStageJointInvariant`).  The
-hypotheses are on the factor alone: every `StageGaugeAction` preserves such a `g`
+small and old component on the data and the outer variables (`Label.IsStageJointInvariant`).  Here
+`IsStagesGaugeInvariant` of the term is enough: every `StageGaugeAction` preserves such a `g`
 (`StageGaugeAction.apply_act`). -/
-theorem mulIntegrand_of_eq_comp (h : t.IsStagesGaugeInvariant P)
+theorem IsStagesGaugeInvariant.mulIntegrand_of_eq_comp (h : t.IsStagesGaugeInvariant P)
     {γ : Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → ℂ}
     (hgγ : ∀ x, t.integrand x ≠ 0 → g x = γ (t.data x) (t.outerVariables x))
     (hγ : ∀ X, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
       t.label.IsStageJointInvariant P.toOperationParams X (P.oldOrder n + m) hm γ) :
     (t.mulIntegrand g hg).IsStagesGaugeInvariant P :=
-  h.mulIntegrand hg fun X hX m hm a u x hx ↦ by
-    rw [hgγ x hx, hgγ _ ((a.integrand_act u x).trans_ne hx), a.apply_act (hγ X hX m hm)]
-
-end IsStagesGaugeInvariant
+  isStagesGaugeInvariant_mulIntegrand hg fun X hX m hm ↦
+    have ⟨a⟩ := h X hX m hm
+    ⟨a, fun u x hx ↦ by
+      rw [hgγ x hx, hgγ _ ((a.integrand_act u x).trans_ne hx), a.apply_act (hγ X hX m hm)]⟩
 
 end MulIntegrand
 

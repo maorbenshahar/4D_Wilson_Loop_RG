@@ -437,7 +437,7 @@ def stageWeight (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
 /-- **The average `θ̄_j = ∫_{𝒢_j} (𝗀_j ψ_j)(V^u) du` of the stage** (Core, `def:r-operation`(i)),
 with the normalised Haar measure on the values of `u ∈ 𝒢_j` on `𝖯'_j`.  The outer variable is not
 transformed here; it makes no difference, since `𝗀_j ψ_j` reads the norms of its values only
-(`stageWeight_congr`). -/
+(`IsSmallOld.dependsOnNorms_stageWeight`). -/
 def stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScales)
     (A : Form1 N (C.cellNum (P.oldOrder n + m))) : ℝ :=
   ∫ u, hX.stageWeight hL 𝔫 m hm

@@ -43,7 +43,8 @@ and the fine sites are coarse-grained to the centres of the cells of `T^{(j)}`. 
   `CoreTerm.measurable_outerVariables`: continuity and measurability.
 * `Scales.latticeForm_adForms`: the rotation `adForms` of the fields of a term induces
   `adLatticeForms` on its outer variables; `Scales.norm_adLatticeForms_apply`: a transformation with
-  values in `G` preserves the norms of the values on the bonds.
+  values in `G` preserves the norms of the values on the bonds; `Measurable.adLatticeForms`: the
+  action is a Borel function of the transformation and the forms together.
 
 ## Implementation notes
 
@@ -159,13 +160,20 @@ theorem adLatticeForms_of_lt (u : Site S.size → GLN) (A : (j : ℕ) → Form1 
     (hj : S.k < j) : S.adLatticeForms u A j = A j := by
   simp [adLatticeForms, Nat.not_le.2 hj]
 
+/-- The action is trivial at a bond at whose starting site `u` is `1`. -/
+theorem adLatticeForms_apply_of_eq_one {u : Site S.size → GLN}
+    (A : (j : ℕ) → Form1 N (S.cellNum j)) {j : ℕ} (hj : j ≤ S.k) {μ : Fin 4}
+    {y : Site (S.cellNum j)} (h : u ((S.cells j hj).centre y) = 1) :
+    S.adLatticeForms u A j μ y = A j μ y := by
+  rw [adLatticeForms_of_le _ _ hj]
+  simp only [AdF1, h, Ad_one]
+
 @[simp]
 theorem adLatticeForms_one (A : (j : ℕ) → Form1 N (S.cellNum j)) : S.adLatticeForms 1 A = A := by
   funext j
   rcases le_or_gt j S.k with hj | hj
-  · rw [adLatticeForms_of_le _ _ hj]
-    funext μ y
-    exact Ad_one _
+  · funext μ y
+    exact adLatticeForms_apply_of_eq_one A hj rfl
   · exact adLatticeForms_of_lt _ _ hj
 
 /-- The transformations act: `(A^v)^u = A^{u v}`. -/
@@ -198,8 +206,27 @@ theorem norm_adLatticeForms_apply {G : GaugeGroup N} (u : Site S.size → G.carr
     ‖S.adLatticeForms (fun x ↦ (u x : GLN)) A j μ y‖ = ‖A j μ y‖ := by
   rcases le_or_gt j S.k with hj | hj
   · rw [adLatticeForms_of_le _ _ hj]
-    exact SmallPlaquettes.norm_Ad_unitary G (u _).2 _
+    exact G.opNorm_Ad (u _).2 _
   · rw [adLatticeForms_of_lt _ _ hj]
+
+/-- **The adjoint action on the outer variables is a Borel function** of the gauge transformation
+and the forms together, for transformations with values in `G`. -/
+@[fun_prop]
+theorem _root_.Measurable.adLatticeForms {G : GaugeGroup N} {α : Type*} [MeasurableSpace α]
+    {u : α → Site S.size → G.carrier} {A : α → (j : ℕ) → Form1 N (S.cellNum j)}
+    (hu : Measurable u) (hA : Measurable A) :
+    Measurable fun a ↦ S.adLatticeForms (fun x ↦ (u a x : GLN)) (A a) := by
+  refine measurable_pi_iff.2 fun j ↦ ?_
+  have hAj : Measurable fun a ↦ A a j := measurable_pi_iff.1 hA j
+  rcases le_or_gt j S.k with hj | hj
+  · simp only [adLatticeForms_of_le _ _ hj]
+    refine measurable_pi_iff.2 fun μ ↦ measurable_pi_iff.2 fun y ↦ ?_
+    have huy : Measurable fun a ↦ u a ((S.cells j hj).centre y) := measurable_pi_iff.1 hu _
+    have hc : Continuous fun w : G.carrier ↦ ((w : GLN) : Matrix (Fin N) (Fin N) ℂ) :=
+      Units.continuous_val.comp continuous_subtype_val
+    exact ((hc.measurable.comp huy).mul
+      (measurable_pi_iff.1 (measurable_pi_iff.1 hAj μ) y)).mul (hc.measurable.comp huy.inv)
+  · simpa only [adLatticeForms_of_lt _ _ hj] using hAj
 
 end Scales
 
