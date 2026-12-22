@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
+import CoreLean.WilsonLoop.Lattice.GaugeHaar
 import CoreLean.WilsonLoop.Lattice.Resample
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
@@ -345,11 +346,10 @@ def boxMeasureAt (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n))
 
 /-- **The Haar measure of the gauge transformations of the points of `T^{(n)}` in `Λ_X`** (Core,
 `def:box-weight`(iii)): the product of the Haar measures at the points in `Λ_X` and of the Dirac
-masses at `1` at the other points. -/
+masses at `1` at the other points (`GaugeTransform.haarOn`). -/
 def boxGaugeHaar (G : GaugeGroup N) [CompactSpace G.carrier] :
     Measure (GaugeTransform G.carrier (C.cellNum n)) :=
-  (Measure.piDiracOn (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n)))ᶜ 1 (haar G)).map
-    GaugeTransform.ofFun
+  GaugeTransform.haarOn G (ℓ.treatedBoxPoints P X)
 
 /-- **The measure `ν̄^r_X`** (Core, `def:box-weight`(iii)) at the outer field `V`: the image of
 `ν^r_X ⊗ Haar(u)` under `(v, u) ↦ u • v`, `u` the gauge transformations of the points in `Λ_X`,
@@ -511,12 +511,8 @@ instance [IsFiniteMeasure τ] : IsFiniteMeasure (ℓ.rPrimeGaugeAt P X 𝔫 R s 
 /-- Almost every gauge transformation of `boxGaugeHaar` is trivial off the points in `Λ_X`. -/
 theorem ae_boxGaugeHaar_mem_trivialOff :
     ∀ᵐ u ∂ℓ.boxGaugeHaar P X G, u ∈ GaugeTransform.trivialOff
-      (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n))) := by
-  unfold boxGaugeHaar
-  refine (ae_map_iff GaugeTransform.measurable_ofFun.aemeasurable
-    (GaugeTransform.measurableSet_trivialOff _)).2 ?_
-  filter_upwards [Measure.ae_piDiracOn _ 1 (haar G)] with u hu
-  exact GaugeTransform.mem_trivialOff.2 fun z hz ↦ hu z hz
+      (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n))) :=
+  GaugeTransform.ae_haarOn_mem_trivialOff G _
 
 /-- The bonds with an end in `Λ_X` contain the bonds at the points of `T^{(n)}` in `Λ_X`. -/
 theorem containsBondsAt_treatedBoxBonds :
