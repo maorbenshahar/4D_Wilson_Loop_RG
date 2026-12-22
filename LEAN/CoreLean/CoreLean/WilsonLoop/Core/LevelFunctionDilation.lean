@@ -27,6 +27,8 @@ step `j + 1` ([WL], the proof of `lem:infinite-volume`: the change of units).
   step `j + 1` on `𝕋_{m+n-j}`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelFunction_eq_comp`: `f_{j+1}` is `F_{m+n-j}` of the
   step `j + 1`, read through the transport of the unit fields.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.abs_sub_le_of_eq_add_sub`: the rate of the convergence
+  along the chain of a step on the tori of a later step.
 
 ## References
 
@@ -124,6 +126,18 @@ theorem levelFunction_eq_comp {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L
   funext B
   rw [levelFunction_apply, P.levelMinimiser_eq_cast h j.is_le, levelNormalisation_cast]
   rfl
+
+/-- **The rate of a step on the tori of a later step** ([WL], the proof of
+`lem:infinite-volume`(i): "applied along the tori which admit the step `j`"): if the numbers `u_m`
+of the tori of the chain of the step `j + 1` approach `b` at the rate
+`C e^{-cellNum (j + 1) / (16 L^e)}`, so do numbers `v_m` of the tori `𝕋_m` of the chain of a later
+step `n + 1` which are those of the same tori, `𝕋_{m+n-j}` in the first chain. -/
+theorem abs_sub_le_of_eq_add_sub {u v : ℕ → ℝ} {b C : ℝ} {n j : ℕ} (hj : j ≤ n)
+    (huv : ∀ m, v m = u (m + (n - j)))
+    (h : ∀ m, |u m - b| ≤
+      C * Real.exp (-((P.chainScales j m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e))) (m : ℕ) :
+    |v m - b| ≤ C * Real.exp (-((P.chainScales n m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e)) := by
+  simpa only [huv, chainScales, Scales.cellNum_torusChain_add_sub hj] using h (m + (n - j))
 
 end ZeroCouplingSetting
 

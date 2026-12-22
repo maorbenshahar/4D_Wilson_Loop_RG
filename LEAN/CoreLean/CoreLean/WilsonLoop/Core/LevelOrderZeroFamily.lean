@@ -1,13 +1,4 @@
-import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.JacobianLevelPassage
-import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
-import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
-import CoreLean.WilsonLoop.Core.LevelRegularFamily
-import CoreLean.WilsonLoop.Core.LogNormalisation
-import CoreLean.WilsonLoop.Core.LevelCubeSystem
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-import CoreLean.WilsonLoop.Core.JacobianDomainTerms
-import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+import CoreLean.WilsonLoop.Core.LevelFamilyChain
 
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`
@@ -21,9 +12,11 @@ which are small in the smaller torus (Core `lem:pair-terms`(iii)).
 
 With the identity at every minimal configuration of the step
 (`ZeroCouplingSetting.IsNormalisationFamily`, `Core/LevelMinimalOrbit.lean`), this file states
-the three results together along the chain as one sorried theorem for the families without the
-covariance of the sum (`ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`,
-`LocalRegularTerms`), derives the covariance from the identity and the symmetry of `Z^{(j)}`
+the three results together along the chain for the families without the covariance of the sum
+(`ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`, `LocalRegularTerms`), as
+the part of order zero of the common statement for the families of the levels
+(`ZeroCouplingSetting.exists_regularTerms_level_chain`, `Core/LevelFamilyChain.lean`, sorried),
+derives the covariance from the identity and the symmetry of `Z^{(j)}`
 (`ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`, our own route; the Supplement proves
 (iv) by the limit of vanishing threshold of the whole family) and so the chain statement for
 families of regular terms
@@ -41,8 +34,8 @@ the minimal configuration of upstream's chart at the trivial pair.
 
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.isLevelFamily`: a family which
   gives the normalisation at the minimal configurations gives the functional of the level.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`
-  (sorried): [WL] `lem:zero-coupling-family` and `lem:infinite-volume`(ii) with Supplement
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`:
+  [WL] `lem:zero-coupling-family` and `lem:infinite-volume`(ii) with Supplement
   `S-lem:zero-order-family`, along the chain, for the properties of `def:regular-terms` other than
   the covariance of the sum.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_normalisationFamily_chain`: the
@@ -160,7 +153,10 @@ Core `thm:small-field-step` and `prop:localised-action`, from which Supplement
 The covariance of the sum (`def:regular-terms`(iv)) follows from the identity and the symmetry of
 `Z^{(j)}` (`IsNormalisationFamily.sumCovariant`), our own route from [WL]
 `eq:zero-coupling-family` (the Supplement proves it by the limit of vanishing threshold of the
-whole family); `exists_regularTerms_normalisationFamily_chain` adds it. -/
+whole family); `exists_regularTerms_normalisationFamily_chain` adds it.
+
+It is the part of order zero of `exists_regularTerms_level_chain`, which asserts it together with
+the families of the fluctuation integral, for the same numbers and constants, and is sorried. -/
 theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
@@ -177,93 +173,8 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
                 (P.levelPairSetting K.A hM n (m + i) j j.is_le)
                 (P.levelPairSetting K.A hM n (m + (i + 1)) j j.is_le) (j + 1) α.α₀ α.α₁
                 (T i).E (T (i + 1)).E := by
-  -- the input for choosing the numbers `A` with `m_c` large: pair settings of every size `m_c`
-  -- with a chart at the trivial pair on the tori of the chain
-  have _ := @exists_good_eventually_pairSetting_zoneChart
-  -- the constant and the terms `𝗓_c` of the family: `log Z^{(j)}` splits into
-  -- `3dN_c log L + Σ_c 𝗓_c + (N/2) log(2π/γ) - ½ tr log(Γ/γ)`, and `𝗓_c` at the complex
-  -- configurations near the real ones is local, bounded, holomorphic, gauge invariant,
-  -- `e^{-𝗓_c} = det (I + E_c)`, and the real `𝗓_c` at the real ones
-  have _ := @ZeroCouplingSetting.log_levelNormalisation_eq
-  have _ := @ZeroCouplingSetting.log_levelNormalisation_eq_sub_trace
-  have _ := @IsNearTrivialWith.isJacobianGauge
-  have _ := @IsRealNearTrivial.exists_isJacobianGauge
-  have _ := @norm_jacobianTerm_le
-  have _ := @IsJacobianGauge.exp_neg_jacobianTerm
-  have _ := @jacobianTerm_congr_config
-  have _ := @exists_differentiableOn_jacobianTerm_moveC
-  have _ := @jacobianTerm_gauge
-  have _ := @IsRealNearTrivial.jacobianTerm_eq_realJacobianTerm
-  -- the determinant terms `𝖤^d(X)` of the family of order zero (Core `lem:determinant-polymers`):
-  -- (iii), the sum `-½ tr log(Γ/γ_r)` of `log Z^{(j)}` as a sum over the polymers, and (ii), the
-  -- bound which gives the clause `bound` of the regular terms
-  have _ := @IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
-  have _ := @IsLogWalks.norm_determinantPolymerTerm_le
-  -- the determinant terms at the pairs (Core `lem:space-admissible`, `lem:pair-terms`(ii)): the
-  -- quadruple `q₁` of a pair of `𝔓_X` and forms of its second entry (which exist with `K` a
-  -- `2`-form) is admissible on `X⁻`, as are the `q_t` (`q_1 = q₁`), and `𝖤^d(X)` at `q₁` does not
-  -- depend on the forms; `𝔓_X` contains the space and is gauge invariant, and a function of the
-  -- polymers which reads the second entry at the interior bonds only gives a family of terms with
-  -- `def:regular-terms`(vii)
-  have _ := @IsPairSpaceRep.exists_isPairSpaceFormsRep
-  have _ := @admissible_pairQuad
-  have _ := @IsWalkStep.toSpaceAdmissibleSetting
-  have _ := @admissible_qXT_pairQuad
-  have _ := @admissible_pairQuadMix
-  have _ := @IsPairSpaceConfigRep.pairQuadMix_one
-  have _ := @WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq
-  have _ := @CubeGrid.innerSites_cast_subset
-  have _ := @pairSpace_subset_pairConditionsSet
-  have _ := @PairOn.gauge_mem_pairConditionsSet
-  have _ := @CubeSystem.domainTerm_eq_of_interior
-  -- the Jacobian terms `𝖹(X) = Σ_{c : X_c = X} 𝗓_c` of the family of order zero (Core
-  -- `lem:pair-terms`, `eq:jacobian-polymer`): the bound `22 d (M + 1)⁴` and the vanishing unless
-  -- `d(X) ≤ 15` of (ii), the locality, the gauge invariance, the holomorphy at the configuration,
-  -- and `Σ_X 𝖹(X) = Σ_c 𝗓_c`
-  have _ := @sum_domains_jacobianPolymerTerm
-  have _ := @norm_jacobianPolymerTerm_le
-  have _ := @jacobianPolymerTerm_eq_zero_of_lt
-  have _ := @jacobianPolymerTerm_gauge
-  have _ := @jacobianPolymerTerm_congr_config
-  have _ := @differentiableOn_jacobianPolymerTerm_moveC
-  -- the terms `𝖹(X; U) = 𝖹(X; M^n(U))` of the fine configurations (Core `lem:pair-terms`(i), (ii)):
-  -- the bound, the sum, the gauge invariance, and the holomorphy at a fixed real part on the
-  -- representatives of the pairs of the space of `X`, from the passage of the pairs of the space of
-  -- `X_c` to the hypotheses of `lem:jacobian-factor` at `c`
-  have _ := @CubeSystem.norm_jacobianLevelTerm_le
-  have _ := @CubeSystem.sum_domains_jacobianLevelTerm
-  have _ := @CubeSystem.jacobianLevelTerm_gauge
-  have _ := @CubeSystem.jacobianLevelTerm_congr
-  have _ := @CubeSystem.exists_differentiableOn_jacobianLevelTerm_moveC
-  -- the terms `𝖹(X; q)` of the pairs on `X` (`lem:pair-terms`(ii)): they read the pair on the bonds
-  -- of `X` only, and are invariant under the gauge transformations of the sites of `X`
-  have _ := @CubeSystem.jacobianPairTerm_gauge
-  have _ := @CubeSystem.jacobianPairTerm_eq_of_eqOnBondsIn
-  have _ := @CubeSystem.jacobianPairTerm_restrict
-  have _ := @CubeSystem.norm_jacobianPairTerm_le
-  have _ := @CubeSystem.jacobianPairTerm_eq_zero_of_lt
-  -- the cube system of the level (`def:parameters`, `def:grids`), and its dictionary with the
-  -- domains of the level: the domains of `𝐃_{j+1}` are the empty or connected unions of cubes of
-  -- its grid `π_{j+1}`, with the same linear size (`def:localisation`(i), (iii), (iv))
-  have _ := @PairSettingNumbers.two_le_of_blockThreshold_le
-  have _ := @ZeroCouplingSetting.levelCubeSystem
-  have _ := @ZeroCouplingSetting.isLocDomain_levelSeqDom_iff
-  have _ := @ZeroCouplingSetting.linearSize_levelSeqDom
-  -- the pairs of upstream's `𝔘^c_{j+1}(X')` on a domain `X'` of the level are pairs of
-  -- `IsPairSpaceConfigRep` on the fine sites of `X'` (`def:pair-space`(i), (ii) and the plaquettes
-  -- of (iii)), for `e^{20 L M B_r α₀} - 1 ≤ r_G`: the hypotheses of the Jacobian terms above
-  have _ := @exists_isPairSpaceConfigRep_of_mem_pairSpace
-  -- the Jacobian terms `𝖹` of the level as a family of terms of upstream on its sequence of
-  -- domains (`lem:pair-terms`(i), (ii) for `def:regular-terms`(i)–(iii), (vii)): the bound, the
-  -- gauge invariance, the independence of the second entry, and the holomorphy, at a fixed real
-  -- part and on the pairs of upstream's space under the strict `eq:space-admissible`
-  have _ := @ZeroCouplingSetting.levelJacobianTerms
-  have _ := @CubeSystem.norm_jacobianDomainTerm_le_mul_exp
-  have _ := @CubeSystem.jacobianDomainTerm_gaugePair
-  have _ := @CubeSystem.jacobianDomainTerm_eq_of_fst_eq
-  have _ := @CubeSystem.exists_differentiableOn_jacobianDomainTerm
-  have _ := @CubeSystem.holomorphicOnPairs_jacobianDomainTerm
-  sorry
+  obtain ⟨K, hB⟩ := exists_regularTerms_level_chain (G := G) hL h49 hsimple
+  exact ⟨K, hB.mono fun P ⟨α, hP, _⟩ ↦ ⟨α, hP⟩⟩
 
 /-- **Along the chain, the families of order zero are regular, give the normalisations of the
 steps, and agree on the small domains** ([WL] `lem:zero-coupling-family`,

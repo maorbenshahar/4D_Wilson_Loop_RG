@@ -472,6 +472,7 @@ import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
+import CoreLean.WilsonLoop.Core.LevelFamilyChain
 import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies

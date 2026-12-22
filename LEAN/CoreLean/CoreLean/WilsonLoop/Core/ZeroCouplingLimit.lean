@@ -26,8 +26,9 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
 * `CoreLean.WilsonLoop.exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le`: the rate of [WL]
   `lem:infinite-volume`(iii), `|β(F_m) - b_{n+1}| ≤ C e^{-ℓ_𝕋/(16 M a_{n+1})}` on the tori of the
   chain which admit the step `n + 1`, from the chain of functions given by regular terms
-  (`exists_regularTermsChain_levelFunction`, which rests on the sorried families of order zero,
-  `exists_localRegularTerms_normalisationFamily_chain`) and Core `cor:infinite-volume-coefficient`
+  (`exists_regularTermsChain_levelFunction`, which rests on the families of order zero,
+  `exists_localRegularTerms_normalisationFamily_chain`, and so on the sorried
+  `exists_regularTerms_level_chain`) and Core `cor:infinite-volume-coefficient`
   for it (`RegularTermsChain.exists_abs_polarisationBeta_sub_le`).
 * `CoreLean.WilsonLoop.RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le`: that rate,
   in the regime, for the coefficients of every chain of functions of the unit fields given by
@@ -35,7 +36,7 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
   `RegularTermsChain.eventually_exists_tendsto_polarisationBeta`: the coefficients of functions
   which form such a chain from every torus which admits the step on converge at that rate.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.tendsto_exp_neg_cellNum_div`: the rate tends to `0` along
-  the chain; `abs_sub_le_of_eq_add_sub`: the rate of a step on the tori of a later step.
+  the chain.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMoment_eq_zeroCouplingMoment`: the moment of the
   level `j + 1` on `𝕋_m` of the step `n + 1` is the moment `β(F_{m+n-j})` of the step `j + 1`, on
   the same torus (the change of units, `Core/LevelFunctionDilation.lean`).
@@ -170,18 +171,6 @@ theorem tendsto_exp_neg_cellNum_div (n i : ℕ) :
   simp_rw [neg_div]
   exact Real.tendsto_exp_neg_atTop_nhds_zero.comp
     ((tendsto_natCast_atTop_atTop.comp (Scales.tendsto_cellNum_torusChain i)).atTop_div_const hL)
-
-/-- **The rate of a step on the tori of a later step** ([WL], the proof of
-`lem:infinite-volume`(i): "applied along the tori which admit the step `j`"): if the numbers `u_m`
-of the tori of the chain of the step `j + 1` approach `b` at the rate
-`C e^{-cellNum (j + 1) / (16 L^e)}`, so do numbers `v_m` of the tori `𝕋_m` of the chain of a later
-step `n + 1` which are those of the same tori, `𝕋_{m+n-j}` in the first chain. -/
-theorem abs_sub_le_of_eq_add_sub {u v : ℕ → ℝ} {b C : ℝ} {n j : ℕ} (hj : j ≤ n)
-    (huv : ∀ m, v m = u (m + (n - j)))
-    (h : ∀ m, |u m - b| ≤
-      C * Real.exp (-((P.chainScales j m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e))) (m : ℕ) :
-    |v m - b| ≤ C * Real.exp (-((P.chainScales n m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e)) := by
-  simpa only [huv, chainScales, Scales.cellNum_torusChain_add_sub hj] using h (m + (n - j))
 
 end ZeroCouplingSetting
 
