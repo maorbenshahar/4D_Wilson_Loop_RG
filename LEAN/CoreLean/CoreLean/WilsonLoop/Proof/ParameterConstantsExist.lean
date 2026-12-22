@@ -434,9 +434,9 @@ no field and no generality. -/
 theorem toParameterConstants_toPreCouplingConstants :
     P.toPreCouplingConstants.toParameterConstants P.γ P.isSmallCoupling_toPreCouplingConstants =
       P := by
-  obtain ⟨⟨⟨⟨β₀, bLow, bUpp, γ, _, _, _, _⟩, _, _, _, _, _, _, _, _, _, _, _, hlow, hupp, _, _, _,
-    _, _, _, _, _, _, _, _, _⟩, _, _, _, _, _, _⟩, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-    _, _, _⟩ := P
+  have hlow := P.bLow_eq
+  have hupp := P.bUpp_eq
+  rcases P with ⟨⟨⟨⟨β₀, bLow, bUpp, γ⟩⟩⟩⟩
   dsimp only at hlow hupp
   subst hlow hupp
   rfl

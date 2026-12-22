@@ -322,12 +322,11 @@ there are constants of the construction, `γ` small, with a tube setting of at l
 has a history (so that neither quantifier below is vacuous), such that every tube setting of them
 has run data of the tube with the hypotheses of `prop:history-regular` for numbers with which it
 holds, and whose numbers satisfy the hypotheses of the step at every order of every history.
-[WL] fixes the constants other than `γ` (Appendix A) and then takes `γ` small in the sense of
-`thm:densities`; `ParameterConstants` holds `γ` with the conditions `eq:gamma-conditions` and
-`eq:gamma-depth` on it, so the constants are asked for together.
 
-The constants other than `γ` are those of `RunData.exists_eventually_isStepNumbers`.  The conditions
-of `ParameterConstants` on `γ` hold for all small `γ`
+[WL] fixes the constants other than `γ` (Appendix A) and then takes `γ` small in the sense of
+`thm:densities`, and the proof follows this order.  The constants other than `γ` are those of
+`RunData.exists_eventually_isStepNumbers`.  The conditions `eq:gamma-conditions` and
+`eq:gamma-depth` of `ParameterConstants` on `γ` hold for all small `γ`
 (`PreCouplingConstants.eventually_exists_toParameterConstants`), and the tube setting with a history
 is `ParameterConstants.exists_tubeSetting_isHistory`. -/
 theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput) {r : ℝ}

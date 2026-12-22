@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Proof.ConditionalWord
+import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 import CoreLean.WilsonLoop.Proof.RunNumbers
 import CoreLean.WilsonLoop.Proof.TermConstants
 
@@ -45,6 +46,8 @@ the conditions under which they are the run data of the construction of [WL]
 * Core `thm:minimiser`, `thm:inductive`, `prop:free-data`, `prop:box-general`, `def:cascade`,
   `thm:collected-step`, `def:other-terms`.
 -/
+
+open scoped Topology
 
 noncomputable section
 
@@ -300,9 +303,17 @@ with this `C_W`, the decrease `A = 2 c ln L`, the block size of `P` and the soft
 least one step which has a history (so that the step numbers are not asserted vacuously), and run
 data of the tubes with the log radius, the numbers of `thm:minimiser` and the transport rule of `P`
 whose numbers satisfy the Core's hypotheses of the steps at every order of every history
-(`ParameterConstants.RunFamily.IsSettingRun`).  `sorry`: as for
+(`ParameterConstants.RunFamily.IsSettingRun`).
+
+The constants but `γ` are chosen first, with the prescribed values, and `γ` small after them ([WL]
+`app:constants`, stage 6): the constants of the construction then exist for all small `γ`
+(`PreCouplingConstants.eventually_exists_toParameterConstants`), and the tube setting with a history
+is `ParameterConstants.exists_tubeSetting_isHistory`.  `sorry` (constants chosen before `γ`, with
+the prescribed values, which have the run data for all small `γ`): as for
 `RunData.exists_eventually_isStepNumbers`, the numbers of `lem:old-tests` and the smallness
-conditions of the steps at the couplings of a tube with `γ` small are not yet derived. -/
+conditions of the steps at the couplings of a tube with `γ` small are not yet derived.  The other
+constants (`M₂`, `A₀`, `A₁`, ...) are to be chosen after those numbers, so they are not fixed
+before the `sorry`. -/
 theorem ParameterConstants.RunFamily.eventually_exists_isSettingRun (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ)
     [NeZero L] :
@@ -313,7 +324,20 @@ theorem ParameterConstants.RunFamily.eventually_exists_isSettingRun (G : GaugeGr
         PC.κs = wlCascadeBeta / 30 ∧
         (∃ S : PC.TubeSetting, 1 ≤ S.k ∧ ∃ x, S.tube.IsHistory S.K S.k x) ∧
         ∃ 𝔇 : PC.RunFamily G, 𝔇.IsSettingRun P := by
-  sorry
+  have := hsimple.neZero
+  have hrun : ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ CW : ℝ, 0 ≤ CW →
+      ∃ C : PreCouplingConstants L, C.CW = CW ∧
+        C.A = 2 * G.oneLoopCoefficient * Real.log L ∧ C.m = P.e ∧ C.κs = wlCascadeBeta / 30 ∧
+        ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ hγ : C.IsSmallCoupling γ,
+          ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G, 𝔇.IsSettingRun P := by
+    sorry
+  filter_upwards [hrun] with P hP CW hCW
+  obtain ⟨C, h₁, h₂, h₃, h₄, hC⟩ := hP CW hCW
+  obtain ⟨γ, hγ, h𝔇⟩ := (C.eventually_exists_toParameterConstants
+    (p := fun PC ↦ ∃ 𝔇 : PC.RunFamily G, 𝔇.IsSettingRun P) hC).exists
+  obtain ⟨S, -, hk, hx⟩ :=
+    (C.toParameterConstants γ hγ).exists_tubeSetting_isHistory (le_refl 1)
+  exact ⟨C.toParameterConstants γ hγ, h₁, h₂, h₃, h₄, ⟨S, hk.ge, hx⟩, h𝔇⟩
 
 /-- **Run data of the construction with the setting `P` exist** ([WL] `def:construction`,
 `app:constants`): as `ParameterConstants.RunFamily.eventually_exists_isSettingRun`, with the Core's
