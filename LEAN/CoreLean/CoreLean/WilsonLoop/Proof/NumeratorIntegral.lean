@@ -88,13 +88,14 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
   - the hypotheses of `lem:r-integrals` for the terms of `T ϱ^h_n` (`HasRIntegralsSteps`, ledger
     #675): they depend on the smallness `s` of the box measures and on the data of the operation,
     which the run data leave free.
-* **The order `0`.**  `StepTermHyp` asks the data of the term to be regular
-  (`StepTermHyp.dataRegular`); the data of the term of `ϱ₀` are the field `V₀`, which need not be
-  regular, and `prop:history-regular` is stated for the orders `m ≥ 1` (ledger #891).  So at the
-  order `0` the step preserving the integral of `N₀` is its own named `sorry`
-  (`complexIntegral_step_numeratorDensity_zero`; in [WL] and the Core `T ϱ` is the image of `ϱ`
-  under the average by definition), while the bound of the carried factor uses only
-  `Density.StepData.FactorHyp`, which holds at the order `0`.
+* **The order `0`.**  The data of the term of `ϱ₀` are the field `V₀`, which need not be regular,
+  and `prop:history-regular` is stated for the orders `m ≥ 1` (ledger #891).  `StepTermHyp` asks the
+  regularity on the support `Ω₁^∼` of a region whose weight does not vanish
+  (`StepTermHyp.dataRegular`), where `lem:old-tests`(i) gives it
+  (`CoreTerm.stepDataRegular_of_ord_zero`).  At the order `0` the step preserving the integral of
+  `N₀` is its own named `sorry` (`complexIntegral_step_numeratorDensity_zero`; in [WL] and the Core
+  `T ϱ` is the image of `ϱ` under the average by definition), while the bound of the carried factor
+  uses only `Density.StepData.FactorHyp`, which holds at the order `0`.
 
 ## References
 
@@ -300,9 +301,8 @@ hypotheses of the steps up to the order `n` and those of `prop:history-regular`
 `Density.StepData.IsConstruction.hyp`, with the bounded factors
 (`stepData_factorHyp_historyDensity`), the clauses of the terms of the run, and the regularity of
 the data from `prop:history-regular`(i) with `δ̄_j ≤ δ̄_n` (`lem:cascade-factor`(i),
-`HasRegularHistories.δ_le`).  At the order `0` the regularity of the data fails (the data `V₀` of
-`ϱ₀` are any field, ledger #891), and the order `0` is treated by
-`complexIntegral_step_numeratorDensity_zero`. -/
+`HasRegularHistories.δ_le`).  The clauses of the terms of the run are stated at the orders `n ≥ 1`;
+the order `0` is treated by `complexIntegral_step_numeratorDensity_zero`. -/
 theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hth : S.HasTermHistories 𝔇 β x) {n : ℕ} (hn : n < S.k)
     (h1 : 1 ≤ n)
@@ -314,7 +314,7 @@ theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHisto
     (hth.hasHistorySupport n hn.le h1 hnum')
     (S.integrable_historyDensity 𝔇 β x hR hx hn.le h1 hnum')
     (S.isStepGaugeInvariant_componentForm_historyDensity 𝔇 β x hR hx hn h1 hnum σ hσ)
-    (hth.hasHistory n hn.le h1 hnum') (hreg.historyRegular hR) h1
+    (hth.hasHistory n hn.le h1 hnum') (hreg.historyRegular hR)
     fun _ hj ↦ hreg.δ_le hR hj
 
 /-- **The carried loop is bounded by the bound of `W_𝒞`** along the run of a history whose numbers
@@ -494,10 +494,10 @@ theorem isRIntegralsSetting_step_numeratorDensity (hR : S.IsRunData 𝔇)
 for the step data of the run of a history, a bounded gauge-invariant `W`, and a bounded Borel `F`.
 `sorry`: in [WL] and the Core `T ϱ` is the image of `ϱ` under the average, and the identity is its
 definition; here `T` is formed with the new terms of `lem:step-term` (`Density.step`), and the
-Lean proof (`StepData.Hyp.complexIntegral_step`) asks the regularity of the data
-(`StepTermHyp.dataRegular`), which fails at the order `0`, where the data `V₀` of `ϱ₀` are any
-field and `prop:history-regular` (`m ≥ 1`) does not apply (ledger #891).  The other hypotheses of
-`lem:step-term` hold for `ϱ₀`.
+identity is `StepData.Hyp.complexIntegral_step` for `ϱ₀` with the factor `W`.  Its hypothesis on the
+regularity of the data `V₀`, which are any field (ledger #891), holds where the step reads them
+(`CoreTerm.stepDataRegular_of_ord_zero`).  What is owed are the other clauses of `lem:step-term` for
+`ϱ₀`, and the invariance of the factor on the fibres.
 
 **The statement is expected to hold for every field `V₀`** (argued on paper; issue #52).  The
 support of the first step to a region `Ω₁` is `Ω₁^∼`, as in the third remark of the Core after
