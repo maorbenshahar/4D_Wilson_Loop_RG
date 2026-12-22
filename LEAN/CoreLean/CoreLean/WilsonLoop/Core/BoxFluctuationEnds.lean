@@ -13,6 +13,8 @@ layers, under which `χ'` does not change.
 
 ## Main results
 
+* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_boxShell_of_mem_succ`: a bond with an end in `P_{q+1}`
+  has its ends in `P_q`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.centre_mem_boxVertices_of_mem`: the ends in `Λ_X` of the
   bonds of `T^r_0` and `𝐁₀` are points of the layers.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationTest_gauge_reference_of_treatedBox`,
@@ -93,93 +95,17 @@ private theorem mem_boxVertices_of_mem_boxShell (hX : ℓ.IsSmallOld P X) {i : �
   exact ℓ.centre_mem_boxVertices P X hj hjh hjn (by rw [hy, hnj]; exact hqin)
     (by rw [hy, hnj]; exact hqout)
 
-private theorem distGE_boxShell_succ (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {q : ℕ}
-    (hq : q ≤ P.depth) :
-    DistGE (C.L ^ (n - q) + 1) (ℓ.boxShell P X (q + 1)) (ℓ.boxShell P X q)ᶜ := by
-  have hN : P.depth < n := hX.isActive.depth_lt
-  have h1 : 1 ≤ P.depth := P.one_le_depth
-  have h2 : P.baseOrder C n + 1 < n := hX.isActive.baseOrder_add_one_lt
-  have hM : C.L ^ 2 ≤ C.M := by
-    rw [CubeSystem.M]
-    exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
-  have hLpos : 0 < C.L := C.L_pos
-  rcases Nat.eq_zero_or_pos q with rfl | hqpos
-  · rw [boxShell_of_pos_of_le ℓ X Nat.one_pos h1, boxShell_zero, Nat.sub_zero,
-      Nat.sub_add_cancel (by omega), hX.reducedRegion_self, Label.treatedBox]
-    have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) (j := P.baseOrder C n) (by omega) 3 1
-    rw [one_mul, hX.M_mul_R_mul_pow_baseOrder_succ_eq] at hd
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hp : 0 < C.L ^ n := pow_pos hLpos n
-    have hM2 : 2 ≤ C.M := (by nlinarith : 2 ≤ C.L ^ 2).trans hM
-    nlinarith
-  rcases hq.lt_or_eq with hqlt | rfl
-  · rw [boxShell_of_pos_of_le ℓ X (Nat.succ_pos q) hqlt, boxShell_of_pos_of_le ℓ X hqpos hqlt.le,
-      show n - (q + 1) + 1 = n - q by omega]
-    have hd := hX.distGE_reducedRegion_succ hL (j := n - q)
-      (by unfold OperationParams.oldOrder; omega) (by omega)
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hp : 0 < C.L ^ (n - q) := pow_pos hLpos _
-    have hM1 : 1 ≤ C.M := (Nat.one_le_pow _ _ hLpos).trans hM
-    nlinarith
-  · rw [boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _), boxShell_of_pos_of_le ℓ X hqpos le_rfl]
-    have hlt : P.oldOrder n < P.oldOrder n + 1 := Nat.lt_succ_self _
-    have hle : P.oldOrder n + 1 ≤ P.baseOrder C n := hX.isActive.oldOrder_lt_baseOrder
-    have heq : n - P.depth + 1 = P.oldOrder n + 1 := rfl
-    rw [heq, reducedRegion_of_le_baseOrder hlt hle (by omega), Nat.add_sub_cancel]
-    have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) (j := P.oldOrder n) (by omega) 1 2
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hR : 1 ≤ C.R (P.oldOrder n + 1) := Nat.one_le_pow _ _ hLpos
-    have hM1 : 1 ≤ C.M := (Nat.one_le_pow _ _ hLpos).trans hM
-    have hpow : C.L ^ (n - P.depth) ≤ C.L ^ (P.oldOrder n + 1) :=
-      Nat.pow_le_pow_right hLpos (by unfold OperationParams.oldOrder; omega)
-    have hp : 0 < C.L ^ (P.oldOrder n + 1) := pow_pos hLpos _
-    have h1' : C.L ^ (P.oldOrder n + 1) ≤
-        C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := by
-      have : 1 ≤ C.M * C.R (P.oldOrder n + 1) := Nat.mul_pos hM1 hR
-      nlinarith
-    omega
-
-private theorem distGE_boxShell_succ_coarse (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {q : ℕ}
-    (hq : q < P.depth) :
-    DistGE (C.L ^ (n - q) + 1) (ℓ.boxShell P X (q + 2)) (ℓ.boxShell P X (q + 1))ᶜ := by
-  have hN : P.depth < n := hX.isActive.depth_lt
-  have h2 : P.baseOrder C n + 1 < n := hX.isActive.baseOrder_add_one_lt
-  have hLpos : 0 < C.L := C.L_pos
-  have hM : C.L ≤ C.M := by
-    rw [CubeSystem.M]
-    exact le_trans (by simp : C.L ≤ C.L ^ 1)
-      (Nat.pow_le_pow_right hLpos (show 1 ≤ C.eM by have := C.eM₂_add_two_le; omega))
-  rcases (show q + 1 ≤ P.depth by omega).lt_or_eq with hq1 | hq1
-  · rw [boxShell_of_pos_of_le ℓ X (by omega) hq1, boxShell_of_pos_of_le ℓ X (by omega) hq1.le,
-      show n - (q + 2) + 1 = n - (q + 1) by omega, show n - (q + 1) + 1 = n - q by omega]
-    have hd := hX.distGE_reducedRegion_succ hL (j := n - (q + 1))
-      (by unfold OperationParams.oldOrder; omega) (by omega)
-    rw [show n - (q + 1) + 1 = n - q by omega] at hd
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hpow : C.L ^ (n - q) = C.L * C.L ^ (n - (q + 1)) := by
-      rw [← pow_succ', show n - (q + 1) + 1 = n - q by omega]
-    rw [hpow]
-    have hp : 0 < C.L ^ (n - (q + 1)) := pow_pos hLpos _
-    nlinarith
-  · rw [show q + 2 = P.depth + 1 by omega, hq1,
-      boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _),
-      boxShell_of_pos_of_le ℓ X P.one_le_depth le_rfl]
-    have hlt : P.oldOrder n < P.oldOrder n + 1 := Nat.lt_succ_self _
-    have hle : P.oldOrder n + 1 ≤ P.baseOrder C n := hX.isActive.oldOrder_lt_baseOrder
-    have heq : n - P.depth + 1 = P.oldOrder n + 1 := rfl
-    rw [heq, reducedRegion_of_le_baseOrder hlt hle (by omega), Nat.add_sub_cancel]
-    have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) (j := P.oldOrder n) (by omega) 1 2
-    refine hd.mono ?_ Subset.rfl Subset.rfl
-    have hR : 1 ≤ C.R (P.oldOrder n + 1) := Nat.one_le_pow _ _ hLpos
-    have hM1 : 1 ≤ C.M := (by omega : 1 ≤ C.L).trans hM
-    have heqn : n - q = P.oldOrder n + 1 := by unfold OperationParams.oldOrder; omega
-    rw [heqn]
-    have hp : 0 < C.L ^ (P.oldOrder n + 1) := pow_pos hLpos _
-    have h1' : C.L ^ (P.oldOrder n + 1) ≤
-        C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := by
-      have : 1 ≤ C.M * C.R (P.oldOrder n + 1) := Nat.mul_pos hM1 hR
-      nlinarith
-    omega
+include hX hL in
+/-- **A bond with an end in `P_{q+1}` has its ends in `P_q`**, for a bond of a scale
+`i ≤ n - q + 1`: the margin of the two sets is longer than the bond (`distGE_boxShell_succ`). -/
+theorem mem_boxShell_of_mem_succ {i q : ℕ} (hi : i ≤ C.k) (hq : q ≤ P.depth)
+    (hiq : i ≤ n - q + 1) {b : Fin 4 × Site (C.cellNum i)} {z w : Site (C.cellNum i)}
+    (hz : z ∈ bondEnds b) (hw : w ∈ bondEnds b)
+    (hwP : (C.cells i hi).centre w ∈ ℓ.boxShell P X (q + 1)) :
+    (C.cells i hi).centre z ∈ ℓ.boxShell P X q := by
+  refine (hX.distGE_boxShell_succ hL hq).symm.mem_of_dinf_le (Nat.succ_pos _) hwP
+    ((CubeGrid.dinf_centre_le_of_mem_bondEnds hz hw).trans ?_)
+  exact (C.cells_side i hi).trans_le ((Nat.pow_le_pow_right C.L_pos hiq).trans (Nat.le_succ _))
 
 /-- **The ends in `Λ_X` of the bonds of `T^r_0` and of `𝐁₀` are points of the layers** (Core,
 `def:box-fluctuation`(i), (iii) and the remark after it): the centre of such an end lies in
@@ -201,17 +127,6 @@ theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i
     (C.cells i hi).centre z ∈ ℓ.boxVertices P X := by
   have hN : P.depth < n := hX.isActive.depth_lt
   have hzb : z ∈ bondEnds b := by rcases hz with rfl | rfl <;> simp [bondEnds]
-  have hd_end : ∀ w ∈ bondEnds b,
-      Blocks.dinf ((C.cells i hi).centre z) ((C.cells i hi).centre w) ≤ C.L ^ i := by
-    intro w hw
-    have hside : (C.cells i hi).side = C.L ^ i := by simp [Scales.cells_side]
-    rw [← hside]
-    have hw' : w = b.2 ∨ w = b.2 + unit _ b.1 := by simpa [bondEnds] using hw
-    rcases hz with rfl | rfl <;> rcases hw' with rfl | rfl
-    · simp
-    · exact (C.cells i hi).dinf_centre_add_unit_le b.2 b.1
-    · rw [Blocks.dinf_comm]; exact (C.cells i hi).dinf_centre_add_unit_le b.2 b.1
-    · simp
   rcases hb with hT | hB
   · by_cases hih : P.oldOrder n ≤ i ∧ i ≤ n
     swap
@@ -221,17 +136,10 @@ theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i
       rw [h.bondEnds_imageBond, Sym2.mem_map]
       exact ⟨z, hzb, rfl⟩
     rcases (mem_boxTree hih.1 hih.2).1 hT with hS | ⟨hin_eq, hR⟩ | ⟨hgt, hR⟩
-    · have hmem : h.site z ∈ ℓ.boxPointsImage P X R i hi (n - i) \
-          ℓ.boxPointsImage P X R i hi (n - i + 1) := by
-        have hzeq : h.site z = (h.imageBond b).2 ∨
-            h.site z = (h.imageBond b).2 + unit _ (h.imageBond b).1 := by
-          simpa [bondEnds] using hzb'
-        rcases hzeq with heq | heq
-        · exact heq ▸ fst_mem_of_mem_shellTree hS
-        · exact heq ▸ add_unit_mem_of_mem_shellTree hS
-      obtain ⟨h1, h2⟩ := mem_sdiff.1 hmem
-      rw [mem_boxPointsImage, h.invSite_site] at h1 h2
-      exact ℓ.centre_mem_boxVertices P X hi hih.1 hih.2 h1 h2
+    · have hz' := mem_sdiff.1 (mem_sdiff_of_mem_pullbackBonds_shellTree h
+        (h.mem_pullbackBonds.2 hS) hzb)
+      exact ℓ.centre_mem_boxVertices P X hi hih.1 hih.2 (mem_boxPoints.1 hz'.1)
+        fun hz2 ↦ hz'.2 (mem_boxPoints.2 hz2)
     · obtain ⟨hb0, hyQ, hymin⟩ := mem_axialRoot.1 hR
       have hni0 : n - i = 0 := by omega
       have hout : (h.imageBond b).2 ∉ ℓ.boxPointsImage P X R i hi (n - i) := by
@@ -253,13 +161,8 @@ theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i
           apply hout
           rw [← hweq, mem_boxPointsImage, h.invSite_site, hni0]
           exact hw0
-        have hznot1 : (C.cells i hi).centre z ∉ ℓ.boxShell P X 1 := by
-          intro hz1
-          have hfar := hX.distGE_boxShell_succ hL (q := 0) (Nat.zero_le _)
-            _ hz1 _ (mem_compl.2 hwout)
-          have hnear := hd_end w hwb
-          rw [Nat.sub_zero, ← hin_eq] at hfar
-          omega
+        have hznot1 : (C.cells i hi).centre z ∉ ℓ.boxShell P X 1 := fun hz1 ↦
+          hwout (hX.mem_boxShell_of_mem_succ hL hi (Nat.zero_le _) (by omega) hwb hzb hz1)
         exact ℓ.centre_mem_boxVertices P X hi hih.1 hih.2
           (by rw [hni0, boxShell_zero]; exact hzΛ)
           (by rw [hni0, zero_add]; exact hznot1)
@@ -285,14 +188,8 @@ theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i
           apply hout
           rw [← heq, mem_boxPointsImage, h.invSite_site]
           exact hzin
-        have hzin : (C.cells i hi).centre z ∈ ℓ.boxShell P X (n - i) := by
-          by_contra hnot
-          have hfar := hX.distGE_boxShell_succ hL (q := n - i) hqlt.le
-            _ hwin _ (mem_compl.2 hnot)
-          have hnear := hd_end w hwb
-          rw [Blocks.dinf_comm] at hfar
-          rw [Nat.sub_sub_self hih.2] at hfar
-          omega
+        have hzin : (C.cells i hi).centre z ∈ ℓ.boxShell P X (n - i) :=
+          hX.mem_boxShell_of_mem_succ hL hi hqlt.le (by omega) hzb hwb hwin
         exact ℓ.centre_mem_boxVertices P X hi hih.1 hih.2 hzin hzout
       · -- `z` is the inner end `∈ P_{n-i+1}`; the other end `w` lies outside `P_{n-i+1}`.
         have hwb' : (h.imageBond b).2 ∈ bondEnds (h.imageBond b) := Sym2.mem_mk_left _ _
@@ -306,13 +203,8 @@ theorem centre_mem_boxVertices_of_mem (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i
         have hzin : (C.cells i hi).centre z ∈ ℓ.boxShell P X (n - i + 1) := by
           have := heq ▸ hyQ
           rwa [mem_boxPointsImage, h.invSite_site] at this
-        have hznot2 : (C.cells i hi).centre z ∉ ℓ.boxShell P X (n - i + 2) := by
-          intro hz2
-          have hfar := hX.distGE_boxShell_succ_coarse hL (q := n - i) hqlt
-            _ hz2 _ (mem_compl.2 hwout)
-          have hnear := hd_end w hwb
-          rw [Nat.sub_sub_self hih.2] at hfar
-          omega
+        have hznot2 : (C.cells i hi).centre z ∉ ℓ.boxShell P X (n - i + 2) := fun hz2 ↦
+          hwout (hX.mem_boxShell_of_mem_succ hL hi hqlt (by omega) hwb hzb hz2)
         -- `z` is a centre of `T^{(i)} ⊆ T^{(i-1)}`, lying in `P_{n-(i-1)} \ P_{n-(i-1)+1}`.
         have hmul : ∀ μ, Blocks.IsMul (C.cells (i - 1) (by omega)).side
             ((C.cells i hi).centre z μ) := fun μ ↦ by
