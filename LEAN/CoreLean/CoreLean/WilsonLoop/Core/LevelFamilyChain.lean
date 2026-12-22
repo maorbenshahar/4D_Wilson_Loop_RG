@@ -1,4 +1,6 @@
 import CoreLean.ZoneFull
+import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
+import CoreLean.WilsonLoop.Core.ChainRegularLevel
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 import CoreLean.WilsonLoop.Core.JacobianDomainTerms
@@ -82,10 +84,22 @@ family, and the agreement of its terms under grid maps (Core `lem:pair-terms`(ii
   `thm:small-field-step`(i) through the density of the averages of the fluctuation field;
 * **an induction hypothesis stronger than the statement**: `IsFamilyOf` gives the function of a
   level near `B = 0`, on a neighbourhood which may depend on the torus, and that is all that the
-  moments read.  The step reads the old functionals at the averages of `U_j(A)` for all the
-  fluctuations `A` with `g_j ‖A(b)‖ < ϑ_j` (`torusOldAction`, `torusExponent`), so the induction has
-  to carry the identity `eq:step-torus-identity` on a set of data whose size does not depend on the
-  torus, as the Core states it (`thm:small-field-step`(iii), at regular data).
+  moments read; `IsNormalisationFamily` has its own `ε` on each torus in the same way.  The step
+  reads the old functionals at the averages of `U_j(A)` for all the fluctuations `A` with
+  `g_j ‖A(b)‖ < ϑ_j` (`torusOldAction`, `torusExponent`), so the induction has to carry the identity
+  `eq:step-torus-identity` on a set which does not shrink with the torus or the depth, as the Core
+  states it (`thm:small-field-step`(iii), at regular data).  The set is that of the regular minimal
+  configurations of the level, `chainRegularLevel n m ρ (j + 1)`, with one constant `ρ` for all the
+  levels.  It closes under the induction: `U_j(A)` is regular at the level `j` with the constant
+  `ρ/L² + C ϑ_j`, `C` independent of the depth, which is at most `ρ` for small thresholds
+  (`eventually_mapsTo_chainRegularLevel`), and the minimal configurations of its averages at the
+  levels `1 ≤ i ≤ j` are regular with the same `ρ`
+  (`exists_chainAverageMinimiser_mem_chainRegularLevel`).  A bound of the data `e^{iB}` of the level
+  does not close in this way: the data of the level below are `e^{iB'}` up to a gauge transformation
+  with `‖B'‖_∞ ≤ C ϑ_j + C' ‖B‖_∞`, and nothing makes `C'` less than `1`.  Near `B = 0` the
+  configurations `U_{j+1}(e^{iB})` are in the set (`eventually_mem_chainRegularLevel_expChart`), so
+  the identity on the set gives the statement; the Core's identity is one of exponentials, whose
+  logarithms agree near `B = 0` up to one constant by continuity.
 
 The change of units is proved: the step functionals, the old actions and the moments of the earlier
 levels on the tori of the step `n + 1` are those of their own chains
@@ -285,6 +299,11 @@ theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) 
   -- the whole old family of a level is the sum of its two parts, with one choice of the constants:
   -- it gives the step functional of the level, the total which the old action reads
   have _ := @HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional
+  -- the set of the induction on the level: the regular minimal configurations with one constant for
+  -- all the levels are kept by the moves of small fluctuations, and by passing to the minimal
+  -- configurations of the averages at the lower levels, at which the old action is read
+  have _ := @eventually_mapsTo_chainRegularLevel
+  have _ := @exists_chainAverageMinimiser_mem_chainRegularLevel
   sorry
 
 /-- **Along the chain, the whole first families of the levels are regular, give the step functionals
