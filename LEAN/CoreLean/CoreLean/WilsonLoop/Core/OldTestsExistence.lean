@@ -1,6 +1,4 @@
-import CoreLean.OldTestsArith
-import CoreLean.WilsonLoop.Core.OldTestsNewData
-import CoreLean.WilsonLoop.Core.OldTestsReference
+import CoreLean.WilsonLoop.Core.OldTestsTestedCube
 
 /-!
 # `lem:old-tests`: the numbers exist
@@ -45,6 +43,7 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   (`eventually_oldTestsHolds`, `eventually_isOldTestsConstants`), and with the bound on `eMc` and
   the numbers themselves, as their users take them (`exists_oldTestsHolds`,
   `exists_isOldTestsConstants`).
+* **The tested cubes**, which the open parts share, are in `Core/OldTestsTestedCube.lean`.
 * **The arithmetic** of the Core's proofs of (i) and (ii) is upstream's `CoreLean.OldTestsArith`;
   the open parts refer to its lemmas.
 
@@ -59,6 +58,8 @@ open Filter
 namespace CoreLean
 
 namespace WilsonLoop
+
+open CubeGrid
 
 variable {N : ℕ}
 
@@ -77,7 +78,8 @@ the tests of the step pass (`OldTestsConstants.PlaquetteTestsHold`).
 
 The Core's proof.  A *tested cube* is a cube `□''` of `𝗌_{n+1}` in `Ω^{∼2}_{n+1}`; its tests give
 `U'' = U_{n+1,□''}(V_{n+1})` with plaquettes at most `(1 + κ_s) ε_{n+1} (a₀/a_{n+1})²` in `□''^∼`,
-and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*`.
+and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*` (`HistoryTests.TestedCube`,
+`eventually_testedCube`).
 * *The plaquettes of the averages* (`prop:regular-averages`(ii)): those of `V^{(n)}_{□''}` are at
   most `α_t = 2 (1 + κ_s) ε_{n+1} L⁻²`, those of `V_{n+1}` at most `2 (1 + κ_s) ε_{n+1}`.
 * *The central bonds* (`eq:old-tests-central`, by `lem:central-bond` and
@@ -100,7 +102,7 @@ and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*`.
 * *The plaquettes* (`cor:moved-plaquette`): `(a_n/a₀)² |U(∂p) - 1| ≤ (1 + κ_s) ε_{n+1} L⁻² + 10 ρ
   ≤ ε_n` for `160 C_c K₀ c₈ ≤ 1` and `C₁₂ ≥ 160 C_c K₁ B₃`.
 
-The arithmetic is upstream's (`OldTestsArith.tested_cube`, `alpha_t_le`, `alpha_d_zero`,
+The arithmetic is upstream's (`OldTestsArith.alpha_t_le`, `alpha_d_zero`,
 `first_term`, `distance_half`, `rate_half`, `layer_distance`, `plaquette_bound`).
 
 The transport rule of the tests is here an abstract rule (`TransportRule`, ledger #117), while
@@ -115,8 +117,8 @@ theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.PlaquetteTestsHold H := by
-  -- the arithmetic of the Core's proof (upstream)
-  have _ := @OldTestsArith.tested_cube
+  -- the tested cubes, and the arithmetic of the Core's proof (upstream)
+  have _ := hK.eventually_testedCube
   have _ := @OldTestsArith.alpha_t_le
   have _ := @OldTestsArith.alpha_d_zero
   have _ := @OldTestsArith.first_term
@@ -139,7 +141,9 @@ determining set of `□''^{∼4}` and `U''` is in the axial gauge, so that
 `V^{(n)}_{□'',𝔱}(y, x) = 1`.  By `lem:moved-transports`(ii), (iii), for the gauge field
 `V^{(n)}_{□''}`, whose plaquettes in `B^1(y)` are at most `α_t` (`prop:regular-averages`(ii)), and
 the form `B''`: `‖V_{n,𝔱}(y, x) - 1‖ ≤ 2^{11} L · 6 ϑ_n ≤ 2^{14} L ϑ_n < ε_n` when
-`2^{14} L c₈ < 1` (`eq:old-tests-transports`; upstream's `OldTestsArith.transports`).
+`2^{14} L c₈ < 1` (`eq:old-tests-transports`; upstream's `OldTestsArith.transports`).  Here all but
+the last step is proved (`HistoryTests.TestedCube`): what is open is `lem:moved-transports`(ii),
+(iii) at the block `B^1(y)`.
 
 **The transport rule.**  The Core's rule `𝔱` is `ax` or `m`, for both of which
 `lem:moved-transports`(ii), (iii) bound the change of the transports under a move.  Here the rule
@@ -155,10 +159,21 @@ theorem IsMinimalOrbit.eventually_transportsHold [ConnectedSpace G.carrier]
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.TransportsHold H := by
+  filter_upwards [hK.eventually_testedCube] with eMc h
+  filter_upwards [h, OldTestsConstants.eventually_mul_c₈_le (2 ^ 15 * L) one_pos]
+    with O h hc₈ C H hL heMc hH
+  refine ⟨fun n hk ℓ σ Vn hnum hT z hz ↦ ?_⟩
+  -- the tested cube of `y`, and its block `B^1(y)`: the transport of `V^{(n)}_{□''}` is trivial,
+  -- `V_n` deviates from it by at most `3 ϑ_n`, and its plaquettes are at most `α_t`
+  have hc := h C H hL heMc hH n hk ℓ σ Vn hnum hT _ (Label.cubeOf_mem_inner_stepTestRegion hz)
+  have h₁ := hc.transport_eq_one_of_mem (z := z) (mem_sites.2 rfl)
+  have h₂ := fun b ↦ hc.bondDeviation_le_of_parent_eq (z := z) (mem_sites.2 rfl) (b := b)
+  have h₃ := fun x μ ν ↦ hc.plaqDev_le_of_parent_eq (z := z) (mem_sites.2 rfl) (x := x) (μ := μ)
+    (ν := ν)
   -- the arithmetic of the Core's proof (upstream)
-  have _ := @OldTestsArith.tested_cube
   have _ := @OldTestsArith.alpha_t_le
   have _ := @OldTestsArith.transports
+  -- open: `lem:moved-transports`(ii), (iii) for the rule `𝔱`
   sorry
 
 /-- **`lem:old-tests`(ii), second and third assertions, from the first one and the transports**
@@ -212,8 +227,8 @@ theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [Connecte
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
           O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
             O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
-  -- the arithmetic of the Core's proof (upstream)
-  have _ := @OldTestsArith.tested_cube
+  -- the tested cubes, and the arithmetic of the Core's proof (upstream)
+  have _ := hK.eventually_testedCube
   have _ := @OldTestsArith.alpha_t_le
   have _ := @OldTestsArith.setting_condition
   have _ := @OldTestsArith.distance_half

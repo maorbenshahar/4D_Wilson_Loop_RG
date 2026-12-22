@@ -365,6 +365,11 @@ theorem OldTestsNumbers.ε_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) : H.ε n
     h.two_mul_ε_le)
 
 omit [CompactSpace G.carrier] in
+/-- Under the hypotheses on the numbers, `ϑ_n` is finite. -/
+theorem OldTestsNumbers.ϑ_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) : H.ϑ n ≠ ⊤ :=
+  ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.ε_ne_top) h.ϑ_le
+
+omit [CompactSpace G.carrier] in
 /-- **The separation `27 < 8 L R_{n+1}` of the step** follows from `R_{n+1} ≥ 50`: it is the
 hypothesis under which a step forms a label (`Label.step`), whose sequence of domains has the
 separation `27` (Core, `def:label`(ii), and the remark after `def:step-regions`, where `Ω_{n+1}` is

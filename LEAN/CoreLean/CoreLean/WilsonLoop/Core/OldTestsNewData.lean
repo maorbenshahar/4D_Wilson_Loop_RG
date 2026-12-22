@@ -114,6 +114,13 @@ namespace HistoryTests
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
   (H : HistoryTests C G) {n : ℕ} {hk : n < C.k}
 
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The thresholds `(1 + κ_s) t` of the tests in `[0, ∞]` and in `ℝ`, for a finite `t`. -/
+theorem ofReal_one_add_κs_mul (hκ : 0 ≤ H.κs) {t : ℝ≥0∞} (ht : t ≠ ⊤) :
+    ENNReal.ofReal ((1 + H.κs) * t.toReal) = (1 + ENNReal.ofReal H.κs) * t := by
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal ht,
+    ENNReal.ofReal_add zero_le_one hκ, ENNReal.ofReal_one]
+
 /-- **The plaquettes of `V_{n+1}` at a tested cube** (Core, the first paragraph of the proof of
 `lem:old-tests`(i), `prop:regular-averages`(ii) with `i = 0` and `j = n + 1` for
 `U'' = U_{n+1,□''}(V_{n+1})`): if the plaquette tests of a step on a set `X` do not vanish at
@@ -134,12 +141,8 @@ theorem plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero
       2 * ((1 + H.κs) * (H.ε (n + 1)).toReal) := by
   have hfac := H.plaquetteTestProduct_ne_zero_iff.1 htest c hcX
   have hlt := (softChi_div_pos_iff hκ hε₀ hε).1 ((softChi_nonneg _ _).lt_of_ne' hfac)
-  have heq : (1 + ENNReal.ofReal H.κs) * H.ε (n + 1) =
-      ENNReal.ofReal ((1 + H.κs) * (H.ε (n + 1)).toReal) := by
-    rw [ENNReal.ofReal_mul (by linarith), ENNReal.ofReal_toReal hε, ENNReal.ofReal_add zero_le_one
-      hκ.le, ENNReal.ofReal_one]
   exact plaqDev_le_two_mul_of_cubeTest_le hM₁ hM₂ hR (by positivity) hc
-    ((heq ▸ hlt).le) hp
+    (hlt.le.trans_eq (H.ofReal_one_add_κs_mul hκ.le hε).symm) hp
 
 end HistoryTests
 
@@ -154,6 +157,14 @@ theorem OldTestsNumbers.ε_succ_ne_zero {O : OldTestsConstants} {n : ℕ}
   have := h.ε_le_two_mul_succ
   rw [h0, mul_zero, nonpos_iff_eq_zero] at this
   exact h.ε_pos.ne' this
+
+/-- **The threshold of the plaquette tests is small**: `(1 + κ_s) ε_{n+1} ≤ (5/4) c₈`, by
+`ε_{n+1} ≤ 2 ε_n ≤ c₈` and `κ_s ≤ ¼`. -/
+theorem OldTestsNumbers.one_add_κs_mul_ε_succ_le {O : OldTestsConstants} {n : ℕ}
+    (h : H.OldTestsNumbers O n) : (1 + H.κs) * (H.ε (n + 1)).toReal ≤ 5 / 4 * O.c₈ := by
+  have hεc : (H.ε (n + 1)).toReal ≤ O.c₈ :=
+    ENNReal.toReal_le_of_le_ofReal O.c₈_pos.le (h.ε_succ_le.trans h.two_mul_ε_le)
+  nlinarith [h.κs_pos, h.κs_le, ENNReal.toReal_nonneg (a := H.ε (n + 1))]
 
 end HistoryTests
 
@@ -188,20 +199,14 @@ theorem newDataRegular_of_c₈_le (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.
   refine Label.isRegularData_stepSeq_afterStep σ.region hold fun p hp _ ↦ ?_
   obtain ⟨hlt, ⟨z, hz, hzΩ⟩, -⟩ := (ℓ.stepSeq hLR σ.region).mem_layerPlaquettes.1 hp
   rw [Label.stepSeq_Ω_succ] at hzΩ
-  -- the numbers
-  have hε := hnum.ε_succ_ne_top
-  have hεc : (H.ε (n + 1)).toReal ≤ O.c₈ :=
-    ENNReal.toReal_le_of_le_ofReal O.c₈_pos.le (hnum.ε_succ_le.trans hnum.two_mul_ε_le)
-  have hκ := hnum.κs_le
-  have hα : (1 + H.κs) * (H.ε (n + 1)).toReal ≤ regAvgSmallConst G H.cubeTest.r C.L := by
-    refine le_trans ?_ hc
-    nlinarith [hnum.κs_pos, ENNReal.toReal_nonneg (a := H.ε (n + 1))]
+  have hα := hnum.one_add_κs_mul_ε_succ_le.trans hc
   -- the tested cube of the corner
   have hcX : (C.s (n + 1) hk).cubeOf z ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ.region) :=
     cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk)
       (Label.unionSites_region_subset_stepTestRegion ℓ σ.region hzΩ)
   exact (H.plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero hM₁ hnum.eMc_le_eM₂
-    (by have := hnum.fifty_le_R; omega) hnum.κs_pos hnum.ε_succ_ne_zero hε hα htest hcX
+    (by have := hnum.fifty_le_R; omega) hnum.κs_pos hnum.ε_succ_ne_zero hnum.ε_succ_ne_top hα
+    htest hcX
     (C.plaqCornerSites_subset_cubeSupport_cubeOf hlt.ne hz)).trans
     (hreg.toOldTestsParams.two_mul_ε_succ_le_newDataConstant hnum)
 

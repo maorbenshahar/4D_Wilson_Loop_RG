@@ -661,6 +661,7 @@ import CoreLean.WilsonLoop.Core.OldTestsHolds
 import CoreLean.WilsonLoop.Core.OldTestsNewData
 import CoreLean.WilsonLoop.Core.OldTestsParts
 import CoreLean.WilsonLoop.Core.OldTestsReference
+import CoreLean.WilsonLoop.Core.OldTestsTestedCube
 import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
