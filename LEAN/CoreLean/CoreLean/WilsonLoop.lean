@@ -323,6 +323,7 @@ import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 import CoreLean.WilsonLoop.Core.FormPullbackL2
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FreeDataRegion
+import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
@@ -737,6 +738,7 @@ import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.Core.RegionBounds
 import CoreLean.WilsonLoop.Core.RegionBoxBonds
 import CoreLean.WilsonLoop.Core.RegularDataBridge
+import CoreLean.WilsonLoop.Core.RegularDataClosed
 import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields

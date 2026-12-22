@@ -96,8 +96,9 @@ the box, the closed graph of the box problem with its Borel observables, proves
   soon as the set where `U_{n,Z}` is defined is closed and the plaquette deviations of `U_{n,Z}`
   are continuous on it (`CubeTestParams.IsFreeMinimiserContinuous`, `lowerSemicontinuous_boxTest`).
   This is the continuity of the minimiser in the data, which the Core asserts ("continuous
-  functions of the data where they are defined (`thm:minimiser`, `thm:background-field`)"); it is
-  owed, as the sorried `CubeTestParams.isFreeMinimiserContinuous`.
+  functions of the data where they are defined (`thm:minimiser`, `thm:background-field`)").  In
+  `CubeTestParams.isFreeMinimiserContinuous` the closedness is proved, and the continuity of the
+  plaquette deviations is owed (`CubeTestParams.continuousOn_plaqDev_freeMinimiser`).
 * **The isometries `r`** are symmetries `h` of the lattice `T^{(n)}` (`LatticeSymm`); the Core's
   `r` are `LatticeSymm.signedPerm σ ε`.  `G_r` is the image under `h⁻¹` of the tree and the root
   bond of `h(Λ)` (`LatticeSymm.bondPerm`).
@@ -423,11 +424,11 @@ theorem isClosed_boxGraph (h : LatticeSymm (C.cellNum n)) : IsClosed (P.boxGraph
     simp only [Set.ofPred_forall]
     exact isClosed_iInter fun b ↦ isClosed_iInter fun _ ↦ isClosed_eq (by fun_prop)
       continuous_const
-  have hΩ : (P.freeSeq n hn Z).Ω (n + 1) = ∅ := by simp [minimalSeq_Ω, minimalΩ]
   have hmin : IsClosed {p : GField G (C.cellNum n) × (GField G (C.cellNum n) × SupportField G Z) |
       (cubeData C P.hr n hn p.2.1, p.2.2) ∈
         minimiserGraph P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v} :=
-    (isClosed_preimage_minimiserGraph (d := fun V ↦ cubeData C P.hr n hn V) hΩ
+    (isClosed_preimage_minimiserGraph (d := fun V ↦ cubeData C P.hr n hn V)
+      (P.freeSeq_Ω_succ n hn Z)
       (fun _ hi ↦ continuous_cubeData_of_le C P.hr hn hi) P.a₀v).preimage continuous_snd
   exact (hext.inter ((C.isClosed_setOf_plaqSmallOn n hn Z s).preimage
     (continuous_fst.comp continuous_snd))).inter (htree.inter hmin)

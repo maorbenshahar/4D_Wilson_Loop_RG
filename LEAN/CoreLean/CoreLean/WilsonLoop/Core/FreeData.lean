@@ -54,8 +54,6 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
 
 * `CoreLean.WilsonLoop.CubeTestParams.freeMinimiser_spec`, `measurable_freeMinimiser`: where it
   is defined `U_{n,Z}` is minimal and in the axial gauge; it is a Borel function of the field.
-* `CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous` (sorried): `U_{n,Z}` is
-  continuous up to gauge where it is defined, under the conclusion of `thm:minimiser` on `Z`.
 * `CoreLean.WilsonLoop.Scales.isClosed_setOf_plaqSmallOn`, `Scales.boxGauges_smul_of_notMem`,
   `Scales.isClosed_smallExtensions`.
 * `CoreLean.WilsonLoop.free_data`: `prop:free-data` (sorried): its numbers `c₉`, `B₈` exist.
@@ -119,6 +117,13 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeT
 abbrev freeSeq : DomainSeq C.toScales P.eMc P.heMc 27 :=
   minimalSeq C.toScales P.eMc P.M₁ Z P.heMc n hn
 
+omit [CompactSpace G.carrier] in
+/-- The minimal sequence of the order `n` of `Z` has no domain of the order `n + 1`, so no layers
+above `n` (Core, `def:minimal-sequence`). -/
+@[simp]
+theorem freeSeq_Ω_succ : (P.freeSeq n hn Z).Ω (n + 1) = ∅ :=
+  minimalΩ_of_lt n.lt_succ_self
+
 /-- **`U_{n,Z}(V_n)` is defined** (Core, `sec:free-data`, as in `def:cube-minimiser`(ii)): the
 data `M^i(Q^{s*}_n V_n)` on the layers of the minimal sequence of `Z` of the order `n` are regular
 on `Z` with the constant `a^v_1`, and a minimal field for them in the axial gauge exists
@@ -167,33 +172,19 @@ theorem measurable_freeMinimiser (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
     (measurable_pi_iff.2 (measurable_cubeData C P.hr n hn))
 
 variable (P 𝔱 n hn Z) in
-/-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`, the
-background being "a continuous function of the data where it is defined", l.14979 in the proof of
-`lem:step-term`): the fields at which `U_{n,Z}` is defined form a closed set, and on it the
+/-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`; the proof of
+`lem:step-term` uses that the background and the terms are "continuous functions of the data where
+they are defined"): the fields at which `U_{n,Z}` is defined form a closed set, and on it the
 plaquette deviations `|U_{n,Z}(V)(∂p) - 1|`, which do not depend on the choice of the minimiser in
 its gauge orbit, are continuous functions of the field.  This is what the tests of the box need
-to be Borel (`lowerSemicontinuous_boxTest`). -/
+to be Borel (`lowerSemicontinuous_boxTest`).  That it holds under the conclusion of `thm:minimiser`
+on `Z` is `isFreeMinimiserContinuous` (`Core/FreeMinimiserContinuity.lean`). -/
 structure IsFreeMinimiserContinuous : Prop where
   /-- The fields at which `U_{n,Z}` is defined form a closed set. -/
   isClosed : IsClosed {V | P.IsFreeDefined 𝔱 n hn Z V}
   /-- The plaquette deviations of `U_{n,Z}` are continuous where it is defined. -/
   continuousOn_plaqDev : ∀ p, ContinuousOn
     (fun V ↦ plaqDev ((P.freeMinimiser 𝔱 n hn Z V).extend 1) p) {V | P.IsFreeDefined 𝔱 n hn Z V}
-
-variable (P 𝔱 n hn Z) in
-/-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`, l.14979),
-under the hypotheses of `measurable_freeMinimiser`: the conclusion `MinimalOrbit` of
-`thm:minimiser` on `Z`, which makes the minimal configuration unique up to gauge where the data
-are regular, so that its gauge invariant plaquette deviations are determined by the data and, the
-minimisers forming a closed graph over a compact set, depend continuously on them. -/
-theorem isFreeMinimiserContinuous [NeZero N] [ConnectedSpace G.carrier]
-    (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc)
-    (hWL : (P.freeSeq n hn Z).ContainsLayerBlocks Z) (hW : (P.freeSeq n hn Z).ContainsΩOneBonds Z)
-    {B₃ : ℝ} (H : MinimalOrbit P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v P.a₁v B₃) (ha₁ : 0 ≤ P.a₁v)
-    (hO : ∀ V, constraintSet P.hr (P.freeSeq n hn Z) Z P.hG P.a₀v V ⊆
-      avgDomainOn P.hr (P.freeSeq n hn Z) Z V) :
-    P.IsFreeMinimiserContinuous 𝔱 n hn Z := by
-  sorry
 
 /-- Where `U_{n,Z}` is defined and continuous up to gauge, its plaquette value
 `(a_n/a₀)² sup_{p ⊂ T} |U_{n,Z}(V)(∂p) - 1|` is a continuous function of the field. -/
