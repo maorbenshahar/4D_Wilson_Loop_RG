@@ -14,12 +14,15 @@ cascade (`CubeSystem.cascadeRegions`, `Core/BoundaryChangeRegion.lean`).
 
 ## Main definitions
 
-* `Label.StepTermIndex ℓ hk`: the triples `(Ω_{n+1}, 𝖱, Λ_{n+1})` which index the new terms.
+* `Label.StepTermIndex ℓ hk`: the triples `(Ω_{n+1}, 𝖱, Λ_{n+1})` which index the new terms, with
+  the components `StepTermIndex.region`, `StepTermIndex.R` and `StepTermIndex.newΛ`.
+* `Label.StepTermIndex.choice`: the choice of the step of the new term, `Label.StepChoice.ofCascade`
+  at the three components.
 
 ## Main statements
 
-* `Label.StepTermIndex.newΛ_ofCascade`: the region `Λ_{n+1}` of the choice
-  `Label.StepChoice.ofCascade` of an index `(Ω_{n+1}, 𝖱, Λ)` is `Λ`.
+* `Label.StepTermIndex.newΛ_choice`, `Label.StepTermIndex.R_choice`: the region `Λ_{n+1}` and the
+  set `𝖱` of the choice of an index are those of the index.
 * `Label.sum_stepTermIndex`: a sum over the index is a triple sum, with `Λ_{n+1}` over
   `cascadeRegions`; `Label.sum_stepTermIndex_eq_sum_univ`: it is the triple sum over all the unions
   `Λ_{n+1}`, as in `eq:step-term`, for a summand which vanishes at the others.  The new terms do:
@@ -52,15 +55,48 @@ regions of the cascade are left out: their factor `𝟏_{Λ_{n+1}}`, hence their
 (`CoreTerm.stepTermIntegrand_eq_zero_of_notMem_cascadeRegions`), so that the sum is the same
 (`sum_stepTermIndex_eq_sum_univ`), and no label of a step has such a region `Λ_{n+1}`
 (`StepChoice.newΛ_mem_cascadeRegions`).  At every index the label of the new term has the region
-`Λ_{n+1}` of the index (`StepTermIndex.newΛ_ofCascade`). -/
+`Λ_{n+1}` of the index (`StepTermIndex.newΛ_choice`). -/
 abbrev StepTermIndex (ℓ : Label C n) (hk : n < C.k) : Type :=
   Σ Ω : ℓ.newRegions hk, Σ R : (ℓ.regionInnerCubes Ω).powerset, C.cascadeRegions hk Ω R
 
-/-- **The region `Λ_{n+1}` of the choice of an index `(Ω_{n+1}, 𝖱, Λ)` is `Λ`** (Core,
-`def:step-operation`): `Λ` is a region of the cascade. -/
-theorem StepTermIndex.newΛ_ofCascade {ℓ : Label C n} {hk : n < C.k} (q : ℓ.StepTermIndex hk) :
-    (StepChoice.ofCascade q.1 q.2.1 q.2.2).newΛ = q.2.2 :=
-  StepChoice.newΛ_ofCascade_of_mem_cascadeRegions q.2.1.2 q.2.2.2
+namespace StepTermIndex
+
+variable {ℓ : Label C n} {hk : n < C.k} (q : ℓ.StepTermIndex hk)
+
+/-- The region `Ω_{n+1}` of an index `(Ω_{n+1}, 𝖱, Λ_{n+1})` of the new terms. -/
+abbrev region : ℓ.newRegions hk := q.1
+
+/-- The set `𝖱` of cubes of `𝗌_{n+1}` of an index `(Ω_{n+1}, 𝖱, Λ_{n+1})` of the new terms. -/
+abbrev R : Finset (C.s (n + 1) hk).Idx := q.2.1
+
+/-- The region `Λ_{n+1}` of an index `(Ω_{n+1}, 𝖱, Λ_{n+1})` of the new terms. -/
+abbrev newΛ : Finset (C.r (n + 1) hk).Idx := q.2.2
+
+/-- The cubes of `𝖱` lie in `Ω^{∼-1}_{n+1}`. -/
+theorem R_subset : q.R ⊆ ℓ.regionInnerCubes q.region :=
+  mem_powerset.1 q.2.1.2
+
+/-- The region `Λ_{n+1}` of an index is a region of the cascade of its `Ω_{n+1}` and `𝖱`. -/
+theorem newΛ_mem_cascadeRegions : q.newΛ ∈ C.cascadeRegions hk q.region q.R :=
+  q.2.2.2
+
+/-- **The choice of the step of the new term of an index** `(Ω_{n+1}, 𝖱, Λ_{n+1})` (Core,
+`def:step-operation`): `StepChoice.ofCascade`. -/
+abbrev choice : ℓ.StepChoice hk := .ofCascade q.region q.R q.newΛ
+
+/-- **The region `Λ_{n+1}` of the choice of an index is that of the index** (Core,
+`def:step-operation`): it is a region of the cascade. -/
+@[simp]
+theorem newΛ_choice : q.choice.newΛ = q.newΛ :=
+  StepChoice.newΛ_ofCascade_of_mem_cascadeRegions q.R_subset q.newΛ_mem_cascadeRegions
+
+/-- The set `𝖱` of the choice of an index is that of the index.  The priority is above that of
+`StepChoice.ofCascade_R`, which would give `𝖱 ∩ Ω^{∼-1}_{n+1}`. -/
+@[simp high]
+theorem R_choice : q.choice.R = q.R :=
+  StepChoice.ofCascade_R_of_subset q.R_subset
+
+end StepTermIndex
 
 variable {M : Type*} [AddCommMonoid M] (ℓ : Label C n) (hk : n < C.k)
   (g : ℓ.newRegions hk → Finset (C.s (n + 1) hk).Idx → Finset (C.r (n + 1) hk).Idx → M)
@@ -68,7 +104,7 @@ variable {M : Type*} [AddCommMonoid M] (ℓ : Label C n) (hk : n < C.k)
 /-- **The sum over the new terms is a triple sum**, over the regions `Ω_{n+1}`, the sets
 `𝖱 ⊆ Ω^{∼-1}_{n+1}` and the regions `Λ_{n+1}` of their cascade. -/
 theorem sum_stepTermIndex :
-    ∑ q : ℓ.StepTermIndex hk, g q.1 q.2.1 q.2.2 =
+    ∑ q : ℓ.StepTermIndex hk, g q.region q.R q.newΛ =
       ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset,
         ∑ Λ ∈ C.cascadeRegions hk Ω R, g Ω R Λ := by
   rw [Fintype.sum_sigma]
@@ -83,7 +119,7 @@ summand which vanishes at the unions which are not regions of the cascade. -/
 theorem sum_stepTermIndex_eq_sum_univ
     (hg : ∀ Ω : ℓ.newRegions hk, ∀ R ⊆ ℓ.regionInnerCubes Ω, ∀ Λ ∉ C.cascadeRegions hk Ω R,
       g Ω R Λ = 0) :
-    ∑ q : ℓ.StepTermIndex hk, g q.1 q.2.1 q.2.2 =
+    ∑ q : ℓ.StepTermIndex hk, g q.region q.R q.newΛ =
       ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, ∑ Λ, g Ω R Λ := by
   rw [sum_stepTermIndex]
   exact Finset.sum_congr rfl fun Ω _ ↦ Finset.sum_congr rfl fun R hR ↦

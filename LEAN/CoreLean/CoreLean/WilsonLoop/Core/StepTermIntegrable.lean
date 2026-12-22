@@ -133,15 +133,6 @@ variable {T} {Ω : ℓ.newRegions hk} {R : Finset (C.s (n + 1) hk).Idx} {t' : �
   {Λ : Finset (C.r (n + 1) hk).Idx} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
   {Vout : ℓ.stepOutBonds Ω → G.carrier}
 
-/-- **For a union outside the start of the cascade the integrand of the new term vanishes**: it is
-not a region of the cascade (`stepTermIntegrand_eq_zero_of_notMem_cascadeRegions`). -/
-theorem stepTermIntegrand_eq_zero_of_not_subset (hΛ : ¬Λ ⊆ C.cascadeStart hk Ω R)
-    (Φ : GField G (C.cellNum n) → E)
-    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
-    T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout = 0 :=
-  stepTermIntegrand_eq_zero_of_notMem_cascadeRegions
-    (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ)
-
 /-- **The integrand of a new term on `𝒜'_out`**: at a field `W ∈ 𝒲`, for a threshold
 `ϑ_n ≤ (π/2) C₁₂ ε_n`, the integrand of the new term is, on `𝒜'_out`, the factors
 `χ_{n+1} e^{E₀} z^{(n)}` times the outer factor times the integral over the inner variable of the
@@ -282,7 +273,8 @@ theorem integrable_stepTermIntegrand {B : BoundaryChangeConstants}
   by_cases hΛ : Λ ⊆ C.cascadeStart hk Ω R
   swap
   · rw [show T.stepTermIntegrand Ω R t' Λ Φ w Vout = 0 from
-      funext fun _ ↦ stepTermIntegrand_eq_zero_of_not_subset hΛ Φ _]
+      funext fun _ ↦ stepTermIntegrand_eq_zero_of_notMem_cascadeRegions
+        (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ)]
     exact integrable_zero _ _ _
   have hS : (T.fibreStep (.ofCascade Ω R Λ) w Vout).Hyp B O :=
     T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ hΛn) hw hP
@@ -338,9 +330,10 @@ theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstan
       T.fluctFactor_eq_zero_of_plaquetteTestProduct_eq_zero Ω hw hP hχ Φ hA, smul_zero]
   by_cases hΛ : Λ ⊆ C.cascadeStart hk Ω R
   swap
-  · rw [T.regionChangeTerm_eq_zero_of_not_subset t' Φ hΛ, smul_zero,
-      integral_eq_zero_of_ae (Filter.Eventually.of_forall fun Aout ↦
-        stepTermIntegrand_eq_zero_of_not_subset hΛ Φ Aout), smul_zero]
+  · have hΛ := CubeSystem.notMem_cascadeRegions_of_not_subset hΛ
+    rw [T.regionChangeTerm_eq_zero_of_notMem_cascadeRegions t' Φ hΛ, smul_zero,
+      integral_eq_zero_of_ae (Filter.Eventually.of_forall fun _ ↦
+        stepTermIntegrand_eq_zero_of_notMem_cascadeRegions hΛ), smul_zero]
   have hS : (T.fibreStep (.ofCascade Ω R Λ) w Vout).Hyp B O :=
     T.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ) (T.boundaryChangeParams hN _ hΛn) hw hP
   have h := T.boundaryChangeHolds hB

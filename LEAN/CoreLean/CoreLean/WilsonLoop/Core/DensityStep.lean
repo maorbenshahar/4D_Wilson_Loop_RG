@@ -471,7 +471,8 @@ theorem complexIntegral_eq_sum {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : 
     (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     t.complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
       ∑ q : t.label.StepTermIndex hk,
-        (t.newStepTerm c f T hT q.1 q.2.1 t' q.2.2).complexIntegral (fun V ↦ (F V : ℂ)) := by
+        (t.newStepTerm c f T hT q.region q.R t' q.newΛ).complexIntegral
+          (fun V ↦ (F V : ℂ)) := by
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
   rw [h.hasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm h.stateLocal h.integrable
     h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.Λ_subset h.ϑ_le
@@ -487,15 +488,15 @@ include hpos
 term: they are positive (`isPositive_newStepTerm`) and their integrands are integrable
 (`HasHistorySupport.integrable_stepTermIntegrand`). -/
 theorem mass_newStepTerm_ne_top (q : t.label.StepTermIndex hk) :
-    (t.newStepTerm c f T hT q.1 q.2.1 t' q.2.2).mass ≠ ∞ := by
+    (t.newStepTerm c f T hT q.region q.R t' q.newΛ).mass ≠ ∞ := by
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
-  have hp := isPositive_newStepTerm (c := c) (f := f) (T := T) (hT := hT) (Ω := q.1)
-    (R := q.2.1) (t' := t') (Λ := q.2.2) hpos
+  have hp := isPositive_newStepTerm (c := c) (f := f) (T := T) (hT := hT) (Ω := q.region)
+    (R := q.R) (t' := t') (Λ := q.newΛ) hpos
   rw [h.newStepTerm_eq hT] at hp ⊢
   exact hp.integrable_iff.1 (h.hasHistorySupport.integrable_stepTermIntegrand h.stateLocal
     h.integrable
     h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.Λ_subset h.ϑ_le
-    h.threshold_le q.1 q.2.1.2 q.2.2)
+    h.threshold_le q.region (mem_powerset.2 q.R_subset) q.newΛ)
 
 /-- **`eq:step-term`, measure form: the image of a positive term under the average is the sum of
 the measures of its new terms** (Core, `lem:step-term`): `M_*(𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}]) =
@@ -503,7 +504,8 @@ the measures of its new terms** (Core, `lem:step-term`): `M_*(𝐓_n[χ_n(Ω_n) 
 of the indicators of Borel sets (`complexIntegral_eq_sum`). -/
 theorem map_toMeasure_eq_sum :
     t.toMeasure.map (stepAverage C.toScales c.hr n hk) =
-      ∑ q : t.label.StepTermIndex hk, (t.newStepTerm c f T hT q.1 q.2.1 t' q.2.2).toMeasure := by
+      ∑ q : t.label.StepTermIndex hk,
+        (t.newStepTerm c f T hT q.region q.R t' q.newΛ).toMeasure := by
   ext s hs
   have hπ := measurable_stepAverage C.toScales c.hr n hk
   rw [Measure.map_apply hπ hs, FunLike.coe_sum, Finset.sum_apply]
@@ -766,7 +768,7 @@ Under `StepData.Hyp` its measure is the image of that of `ϱ_n` under the averag
 def step (σ : ϱ.StepData c hk) : Density C G (n + 1) where
   Index := Σ i : ϱ.Index, (ϱ.term i).label.StepTermIndex hk
   term p := (ϱ.term p.1).newStepTerm c (σ.componentForm p.1) (σ.setting p.1)
-    (σ.hasReferenceFamilies p.1) p.2.1 p.2.2.1 σ.threshold p.2.2.2
+    (σ.hasReferenceFamilies p.1) p.2.region p.2.R σ.threshold p.2.newΛ
   couplings := ϱ.couplings
 
 variable (σ : ϱ.StepData c hk)
@@ -780,7 +782,7 @@ theorem index_step : (ϱ.step σ).Index = Σ i : ϱ.Index, (ϱ.term i).label.Ste
 theorem term_step (i : ϱ.Index) (q : (ϱ.term i).label.StepTermIndex hk) :
     (ϱ.step σ).term ⟨i, q⟩ =
       (ϱ.term i).newStepTerm c (σ.componentForm i) (σ.setting i)
-        (σ.hasReferenceFamilies i) q.1 q.2.1 σ.threshold q.2.2 :=
+        (σ.hasReferenceFamilies i) q.region q.R σ.threshold q.newΛ :=
   rfl
 
 /-- `T ϱ_n` has the couplings of `ϱ_n`. -/
@@ -790,10 +792,10 @@ theorem couplings_step : (ϱ.step σ).couplings = ϱ.couplings :=
 
 /-- **The labels of `T ϱ_n` are those of `ϱ_n` extended by the step** (Core,
 `thm:step-density`(i)): the label of the term `(t, Ω_{n+1}, 𝖱, Λ_{n+1})` is the label of `t`
-extended by the step of the choice `ofCascade Ω_{n+1} 𝖱 Λ_{n+1}`. -/
+extended by the step of the choice of the index (`Label.StepTermIndex.choice`). -/
 theorem label_term_step (i : ϱ.Index) (q : (ϱ.term i).label.StepTermIndex hk) :
     ((ϱ.step σ).term ⟨i, q⟩).label =
-      (ϱ.term i).label.step (.ofCascade q.1 q.2.1 q.2.2) (σ.setting i).hLR :=
+      (ϱ.term i).label.step q.choice (σ.setting i).hLR :=
   rfl
 
 /-- **The cut-off function `φ_{n+1}` of every term of `T ϱ_n` is one of its label** (Core,

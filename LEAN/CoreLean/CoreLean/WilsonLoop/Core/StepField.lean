@@ -33,6 +33,8 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 
 ## Main statements
 
+* `Label.coarse_stepCoordinateSets`: `𝖼(Ω_{n+1})` is the set of the bonds of `T^{(n+1)}` with an end
+  in `Ω_{n+1}`.
 * `Label.stepBonds_subset_haarBonds`: the bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of
   the label (Core, the proof of `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are
   not touched).

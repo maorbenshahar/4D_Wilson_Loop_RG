@@ -50,7 +50,7 @@ the bonds of `X` reads `V_n` in `X` only (`lem:average`(ii)).
   `Y`, or `Label.bondComponent` of the bond, and the form is a function of that of the old term.
 * **The hypothesis `Λ_{n+1} ⊆ Λ`**, for the region `Λ_{n+1}` of the label of the new term, is what
   places the bonds of `A'^{out}` in `Z_{n+1}` (`Label.mem_bondsMeeting_Z_step_of_mem_outerBonds`).
-  It holds at every index of the terms of `T ϱ_n` (`Label.StepTermIndex.newΛ_ofCascade`), so
+  It holds at every index of the terms of `T ϱ_n` (`Label.StepTermIndex.newΛ_choice`), so
   `Density.stepComponentForm` has no hypothesis.
 * **The state of the old term need not be local**: the new term reads the old one at the point
   `fibrePoint φ 1` of the fibre (`CoreTerm.stepTermBase`), a function of `φ`.  So
@@ -503,25 +503,26 @@ variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} {ϱ : Density C G n} {c :
 
 /-- **The component form of a term of `T ϱ_n`** (Core, `def:density`(iv), `thm:step-density`), made
 from the form of the term of `ϱ_n` in the step data: `CoreTerm.newStepTermComponentForm`, whose
-hypothesis holds at every index (`Label.StepTermIndex.newΛ_ofCascade`). -/
+hypothesis holds at every index (`Label.StepTermIndex.newΛ_choice`). -/
 def stepComponentForm : ((ϱ.step σ).term p).ComponentForm :=
   (ϱ.term p.1).newStepTermComponentForm c (σ.componentForm p.1) (σ.setting p.1)
-    p.2.newΛ_ofCascade.le (σ.hasReferenceFamilies p.1) σ.threshold
+    p.2.newΛ_choice.le (σ.hasReferenceFamilies p.1) σ.threshold
 
 theorem split_stepComponentForm :
     (stepComponentForm σ p).split = (ϱ.term p.1).stepTermSplit c (σ.componentForm p.1)
-      (σ.setting p.1) p.2.newΛ_ofCascade.le :=
+      (σ.setting p.1) p.2.newΛ_choice.le :=
   rfl
 
 theorem rest_stepComponentForm :
     (stepComponentForm σ p).rest = (ϱ.term p.1).stepTermRest c (σ.componentForm p.1)
-      (σ.setting p.1) p.2.newΛ_ofCascade.le :=
+      (σ.setting p.1) p.2.newΛ_choice.le :=
   rfl
 
 theorem τ_stepComponentForm (X : ((ϱ.step σ).term p).label.largeComponents) :
     (stepComponentForm σ p).τ X = Measure.pi fun i :
-      {i // (ϱ.term p.1).stepVarComponent c (σ.setting p.1) p.2.1 p.2.2.1 p.2.2.2 i = X} ↦
-        (ϱ.term p.1).stepVarMeasure c (σ.componentForm p.1) p.2.1 p.2.2.1 p.2.2.2 i :=
+      {i // (ϱ.term p.1).stepVarComponent c (σ.setting p.1) p.2.region p.2.R
+        p.2.newΛ i = X} ↦
+        (ϱ.term p.1).stepVarMeasure c (σ.componentForm p.1) p.2.region p.2.R p.2.newΛ i :=
   rfl
 
 /-- **Every term of `T ϱ_n` has a component form whose state off the Haar block reads the fields of

@@ -513,8 +513,9 @@ variable, for every union `Λ`** (Core, `def:step-operation`, `eq:step-operation
 `Λ_{n+1}`"; `eq:step-term` sums over all unions): at the set `𝖱` of the step, the identity of
 `regionChangeIntegral_eq_setIntegral_outerPreDomain` holds with no condition on `Λ`.  For a union
 outside the start of the cascade both sides vanish, by `𝟏_Λ ≡ 0` (#803):
-`regionChangeIntegral_eq_zero_of_not_subset`, and `CubeSystem.regionIndicator_eq_zero_of_not_subset`
-in the outer factor. -/
+`regionChangeIntegral_eq_zero_of_notMem_cascadeRegions`, and
+`CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions` in the outer factor, as such a union
+is not a region of the cascade (`CubeSystem.notMem_cascadeRegions_of_not_subset`). -/
 theorem regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain
     (Λ : Finset (C.r (n + 1) hk).Idx) {t : ℝ≥0∞} (ht : t ≤ H.ϑ n)
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) (t' : ℝ≥0∞)
@@ -529,11 +530,12 @@ theorem regionChangeIntegral_stepR_eq_setIntegral_outerPreDomain
           S.regionInnerIntegral Λ t f Aout := by
   by_cases hΛ : Λ ⊆ C.cascadeStart hk σ.region σ.R
   · exact h.regionChangeIntegral_eq_setIntegral_outerPreDomain hS hΛ ht hϑ t' hX _ hf
-  rw [S.regionChangeIntegral_eq_zero_of_not_subset hΛ, eq_comm]
+  have hΛ := CubeSystem.notMem_cascadeRegions_of_not_subset hΛ
+  rw [S.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions hΛ, eq_comm]
   refine integral_eq_zero_of_ae (ae_of_all _ fun Aout ↦ ?_)
   simp [HistoryTests.BoundaryChangeStep.regionOuterFactor,
     HistoryTests.BoundaryChangeStep.regionChangeWeight,
-    CubeSystem.regionIndicator_eq_zero_of_not_subset hΛ]
+    CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions hΛ]
 
 end BoundaryChangeConstants.Holds
 

@@ -319,12 +319,13 @@ theorem outerFactor_smul_regionChangeTerm_eq {B : BoundaryChangeConstants}
           simp only [Label.StepChoice.ofCascade_region]
           ring
       _ = _ := congrArg _ (congrArg _ key)
-  · have h₁ : T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-      T.regionChangeTerm_eq_zero_of_not_subset t' Φ hΛ
+  · have hΛ := CubeSystem.notMem_cascadeRegions_of_not_subset hΛ
+    have h₁ : T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
+      T.regionChangeTerm_eq_zero_of_notMem_cascadeRegions t' Φ hΛ
     have h₂ : T.regionInnerTerm Ω R t' Λ t c D x w Vout = 0 :=
       smul_eq_zero_of_right _ (integral_eq_zero_of_ae (ae_of_all _ fun Aout ↦
         smul_eq_zero_of_left ((T.fibreStep (.ofCascade Ω R Λ) w
-          Vout).regionOuterFactor_eq_zero_of_not_subset hΛ _ _ _ _ _) _))
+          Vout).regionOuterFactor_eq_zero_of_notMem_cascadeRegions hΛ _ _ _ _ _) _))
     rw [h₁, h₂, smul_zero, smul_zero]
 
 end HistoryTests.StepIdentitySetting
