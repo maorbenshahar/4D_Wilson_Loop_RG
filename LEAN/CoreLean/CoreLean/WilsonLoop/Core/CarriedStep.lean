@@ -173,7 +173,7 @@ theorem StepTermHyp.complexIntegral_mulIntegrand_eq_sum (h : t.StepTermHyp c f T
         (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
       ∑ q : t.label.StepTermIndex hk,
         ((t.mulIntegrand W hW).newStepTerm c (f.mulIntegrand W hW) T hT q.region
-          q.innerCubes t' q.newΛ).complexIntegral (fun V ↦ (F V : ℂ)) :=
+          q.R t' q.newΛ).complexIntegral (fun V ↦ (F V : ℂ)) :=
   StepTermHyp.complexIntegral_eq_sum (t := t.mulIntegrand W hW) hT (h.mulIntegrand hW hWb hWu) hF
     hFb
 
@@ -310,7 +310,7 @@ theorem term_step_mulIntegrand (i : ϱ.Index) (q : (ϱ.term i).label.StepTermInd
     ((ϱ.mulIntegrand W hW).step (σ.mulIntegrand W hW)).term ⟨i, q⟩ =
       ((ϱ.term i).mulIntegrand (W i) (hW i)).newStepTerm c
         ((σ.componentForm i).mulIntegrand (W i) (hW i)) (σ.setting i) (σ.hasReferenceFamilies i)
-        q.region q.innerCubes σ.threshold q.newΛ :=
+        q.region q.R σ.threshold q.newΛ :=
   rfl
 
 end Density

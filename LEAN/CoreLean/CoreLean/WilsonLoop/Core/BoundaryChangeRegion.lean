@@ -123,7 +123,6 @@ def cascadeRegions : Finset (Finset (C.r (ord + 1) hk).Idx) :=
 variable {C hk Ω R}
 
 /-- A union `Λ` is a region of the cascade iff some set of failing bonds gives it. -/
-@[simp]
 theorem mem_cascadeRegions {Λ : Finset (C.r (ord + 1) hk).Idx} :
     Λ ∈ C.cascadeRegions hk Ω R ↔ ∃ F, C.cascadeRegion hk Ω R F = Λ := by
   simp [cascadeRegions]

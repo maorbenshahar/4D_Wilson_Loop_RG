@@ -520,9 +520,9 @@ theorem rest_stepComponentForm :
 
 theorem τ_stepComponentForm (X : ((ϱ.step σ).term p).label.largeComponents) :
     (stepComponentForm σ p).τ X = Measure.pi fun i :
-      {i // (ϱ.term p.1).stepVarComponent c (σ.setting p.1) p.2.region p.2.innerCubes
+      {i // (ϱ.term p.1).stepVarComponent c (σ.setting p.1) p.2.region p.2.R
         p.2.newΛ i = X} ↦
-        (ϱ.term p.1).stepVarMeasure c (σ.componentForm p.1) p.2.region p.2.innerCubes p.2.newΛ i :=
+        (ϱ.term p.1).stepVarMeasure c (σ.componentForm p.1) p.2.region p.2.R p.2.newΛ i :=
   rfl
 
 /-- **Every term of `T ϱ_n` has a component form whose state off the Haar block reads the fields of
