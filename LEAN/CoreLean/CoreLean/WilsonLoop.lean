@@ -112,6 +112,7 @@ import CoreLean.WilsonLoop.Core.BondCurvature
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.BondLocalMap
 import CoreLean.WilsonLoop.Core.BondLoops
+import CoreLean.WilsonLoop.Core.BondRegion
 import CoreLean.WilsonLoop.Core.BondStencilConstantField
 import CoreLean.WilsonLoop.Core.BondStencilVertices
 import CoreLean.WilsonLoop.Core.BondsIn
@@ -623,6 +624,7 @@ import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.MovedAverageDeviation
+import CoreLean.WilsonLoop.Core.MovedAverageLevels
 import CoreLean.WilsonLoop.Core.MovedAverageLoops
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 import CoreLean.WilsonLoop.Core.MovedPairConfig
@@ -1614,6 +1616,7 @@ import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.ConfigFamily
 import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Lattice.ConfigMove
+import CoreLean.WilsonLoop.Lattice.ConfigMoveMove
 import CoreLean.WilsonLoop.Lattice.ConfigTopology
 import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 import CoreLean.WilsonLoop.Lattice.CurrentLie

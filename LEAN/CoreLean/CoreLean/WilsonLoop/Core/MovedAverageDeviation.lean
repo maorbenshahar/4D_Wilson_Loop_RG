@@ -1,9 +1,11 @@
-import CoreLean.P3B10
 import CoreLean.WilsonLoop.Core.AverageOrderMoved
+import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.DeviationTest
-import CoreLean.WilsonLoop.Core.FieldAverageDomain
-import CoreLean.WilsonLoop.Core.MinimalSequence
+import CoreLean.WilsonLoop.Core.FieldAverageLocality
+import CoreLean.WilsonLoop.Core.MovedAverageLevels
 import CoreLean.WilsonLoop.Core.RegularFieldsMove
+import CoreLean.WilsonLoop.Lattice.ConfigMoveMove
+import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
 # The average of a moved field at a bond — `prop:relative-average-order`(vi)
@@ -19,24 +21,34 @@ form of the Core: the hypotheses read the field and the form on the blocks `B^n(
 ## Main statements
 
 * `CoreLean.WilsonLoop.exists_bondDeviation_fieldAverage_move_move_le`:
-  `prop:relative-average-order`(vi) for `fieldAverage` (`sorry`).
+  `prop:relative-average-order`(vi) for `fieldAverage`.
 * `CoreLean.WilsonLoop.exists_bondDeviation_fieldAverage_move_le`: its case `A' = 0`.
+* `CoreLean.GaugeGroup.norm_mul_inv_sub_one_le_of_eq_expU_mul`: the deviation `‖W V⁻¹ - 1‖` of
+  `W = e^{iY}e^{iB}V e^{-iZ}` from a value `V` in the gauge group.
 
 ## Implementation notes
 
 * The bound is linear in the second form alone, so that it is a statement on the pair `(A', A)` of
-  forms.  Upstream's induction over the order for a pair, for its averages of the levels `Mpow` with
-  the hypotheses on a region of the bond, is `RetainedAdmissiblePair.admissiblePair_order_levels`.
-  Upstream's `RetainedRegionalRegularAverages.levels_moved_deviation` and
-  `RetainedVariational.supported_deviation`, and their reading with the hypotheses on the whole
-  torus (`MultiscaleAverages.exists_Mpow_LogM_moveC_eq_expU_mul`), compare the averages of `e^{iX}U`
-  with those of the gauge field `U`, for one form `X`: this is the case `A' = 0`.  The proof is to
-  read the induction for the pair at the blocks `Scales.bondCells` for `fieldAverage`.
+  forms.  Upstream's induction over the order for a pair is
+  `RetainedAdmissiblePair.admissiblePair_order_levels`; `Core/MovedAverageLevels.lean` reads it at
+  the bond (`exists_Mpow_eq_of_move_move`).  Upstream's
+  `RetainedRegionalRegularAverages.levels_moved_deviation` and
+  `RetainedVariational.supported_deviation` compare the averages of `e^{iX}U` with those of the
+  gauge field `U`, for one form `X`; applied to `𝐔` and to `e^{ia_iA}𝐔` they bound the deviation by
+  the sizes of both forms.
+* The averages of the Core are upstream's holomorphic ones at the bond, since the loops below it
+  lie in the ball of `def:average` (`exists_fieldAverage_eq_Mpow_LogM_of_move`, for the two moves
+  written as one, `AverageHolo.moveC_moveC_eq_moveC_psi`).
+* By the locality of the average (`fieldAverage_apply_congr_of_bondCells`) the forms are replaced by
+  their restrictions to the bonds of the blocks (`Form1.restrictOn`), which are small on the whole
+  lattice.  The two lemmas on the values and the size of a restriction belong to
+  `Lattice/Form1SupNorm.lean`; they are here because most of the library is downstream of that file.
 * The plaquettes are measured by `plaqDev` (the norm of `regularFields`).
 
 ## References
 
-* Core, `prop:relative-average-order`(vi), `def:average`, `lem:average-domain`.
+* Core, `prop:relative-average-order`(vi), `eq:average-of-product-order`, `def:average`,
+  `lem:average-domain`, `lem:product`.
 -/
 
 open scoped Matrix.Norms.L2Operator
@@ -45,9 +57,100 @@ noncomputable section
 
 namespace CoreLean
 
+variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- The restriction to the bonds of `X`, extended by zero, of a form with values in `S ∋ 0` on the
+bonds of `X` has values in `S` at every bond. -/
+theorem Form1.ValuedIn.restrictOn_apply_mem {n : ℕ} {S : Set Mat} {P : Site n → Prop}
+    {A : Form1 N n} (hA : ValuedIn P S A) (h₀ : (0 : Mat) ∈ S) (μ : Fin 4) (x : Site n) :
+    restrictOn P A μ x ∈ S := by
+  by_cases h : (μ, x) ∈ bondsIn P
+  · rw [restrictOn_apply_of_mem _ h]
+    exact hA μ x h.1 h.2
+  · rw [restrictOn_apply_of_notMem _ h]
+    exact h₀
+
+/-- The restriction to the bonds of `X`, extended by zero, of a form at most `u ≥ 0` on the bonds of
+`X` is at most `u` at every bond. -/
+theorem Form1.norm_restrictOn_apply_le {n : ℕ} [NeZero n] {P : Site n → Prop} {A : Form1 N n}
+    {u : ℝ} (hu : 0 ≤ u) (hA : ∀ b ∈ bondsIn P, ‖A b.1 b.2‖ ≤ u) (μ : Fin 4) (x : Site n) :
+    ‖restrictOn P A μ x‖ ≤ u :=
+  (norm_apply_le _ _ _).trans ((supNormOn_le_iff hu).2 hA)
+
+/-- **The deviation of `e^{iY}e^{iB}V e^{-iZ}` from `V`** for `V` in a gauge group and matrices
+`Y`, `B`, `Z` at most `s`, `1536 s ≤ 1`: it is at most `12 s` (Core,
+`prop:relative-average-order`(vi) from `eq:average-of-product-order`; the exponent of the deviation
+is at most `6s`, `RetainedAdmissiblePair.rawBase_exp`). -/
+theorem GaugeGroup.norm_mul_inv_sub_one_le_of_eq_expU_mul [NeZero N] (G : GaugeGroup N)
+    {W V : GLN} (hV : V ∈ G.carrier) {Y B Z : Mat} {s : ℝ} (hs : 1536 * s ≤ 1) (hY : ‖Y‖ ≤ s)
+    (hB : ‖B‖ ≤ s) (hZ : ‖Z‖ ≤ s)
+    (hW : W = expU (Complex.I • Y) * (expU (Complex.I • B) * V) * (expU (Complex.I • Z))⁻¹) :
+    ‖((W * V⁻¹ : GLN) : Mat) - 1‖ ≤ 12 * s := by
+  have hs₀ : 0 ≤ s := (norm_nonneg _).trans hY
+  obtain ⟨hE, hEn⟩ := RetainedAdmissiblePair.rawBase_exp G hV hs₀ hY hB hZ hs hW
+  rw [hE, mul_inv_cancel_right]
+  refine (norm_expU_sub_one_le _).1.trans ?_
+  rw [norm_smul, Complex.norm_I, one_mul]
+  linarith [exp_sub_one_le_two_mul' (norm_nonneg _) (hEn.trans (by linarith))]
+
 namespace WilsonLoop
 
-variable {N : ℕ} [NeZero N]
+variable [NeZero N]
+
+/-- **`prop:relative-average-order`(vi) for forms small on the whole lattice** (Core), a step of the
+proof of `exists_bondDeviation_fieldAverage_move_move_le`: there are `c > 0` and `C ≥ 0`, depending
+on `G`, `r` and `h = (L - 1)/2`, such that for a bond `b` of `T^{(n)}`, a gauge field `U` of the
+fine lattice with plaquettes at most `α L^{-2n}` on the blocks of `b`, and forms `X'`, `X` with
+values in `𝔤`, `L^n ‖X'‖ ≤ t'` and `L^n ‖X‖ ≤ t` at every bond, `0 ≤ α, t', t ≤ c`, the deviation
+of `M^n(e^{iX}e^{iX'}U)` from `M^n(e^{iX'}U)` at `b` is at most `C t`.  In
+`exists_bondDeviation_fieldAverage_move_move_le` the forms are small on the blocks of `b` only. -/
+private theorem exists_bondDeviation_fieldAverage_move_move_le_of_forall (G : GaugeGroup N)
+    [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) {h : ℕ} (hh : 1 ≤ h) :
+    ∃ c > (0 : ℝ), ∃ C ≥ (0 : ℝ), ∀ {S : Scales}, S.blockRadius = h → ∀ {n : ℕ} (hn : n ≤ S.k)
+      {U : GField G S.size} (b : Fin 4 × Site (S.cellNum n)) {α t' t : ℝ},
+      0 ≤ α → α ≤ c → 0 ≤ t' → t' ≤ c → 0 ≤ t → t ≤ c →
+      S.PlaqLeOnBlocks hn b U α →
+      ∀ {X' X : Form1 N S.size} (hX' : ∀ μ x, X' μ x ∈ G.lie) (hX : ∀ μ x, X μ x ∈ G.lie),
+        (∀ μ x, (S.L : ℝ) ^ n * ‖X' μ x‖ ≤ t') → (∀ μ x, (S.L : ℝ) ^ n * ‖X μ x‖ ≤ t) →
+        bondDeviation (fieldAverage S hr n hn ((U.move X' hX').move X hX))
+          (fieldAverage S hr n hn (U.move X' hX')) b ≤ ENNReal.ofReal (C * t) := by
+  obtain ⟨c₁, hc₁, K, hK, hlev⟩ := exists_Mpow_eq_of_move_move G hh
+  obtain ⟨c₂, hc₂, havg⟩ := exists_fieldAverage_eq_Mpow_LogM_of_move G hr hh
+  refine ⟨min c₁ (min (c₂ / 3) (1 / (1536 * (K + 1)))), lt_min hc₁ (lt_min (by positivity)
+    (by positivity)), 12 * K, by positivity, ?_⟩
+  intro S hSh n hn U b α t' t hα hαc ht' ht'c ht htc hpl X' X hX' hX hXn' hXn
+  have hc : ∀ {u : ℝ}, u ≤ min c₁ (min (c₂ / 3) (1 / (1536 * (K + 1)))) →
+      u ≤ c₁ ∧ 3 * u ≤ c₂ ∧ 1536 * (K + 1) * u ≤ 1 := fun {u} hu ↦ by
+    obtain ⟨h1, h2, h3⟩ := by simpa only [le_min_iff] using hu
+    rw [le_div_iff₀ (by positivity)] at h2 h3
+    exact ⟨h1, by linarith, by linarith⟩
+  have hLn : (1 : ℝ) ≤ (S.L : ℝ) ^ n := one_le_pow₀ (by exact_mod_cast S.L_pos)
+  have hLn₀ : (0 : ℝ) < (S.L : ℝ) ^ n := by linarith
+  -- the two moves as one move, at most `3 max(t', t) L^{-n}`
+  obtain ⟨-, hs2, hs3⟩ := hc (max_le ht'c htc)
+  set s := max t' t with hs
+  have hs₀ : 0 ≤ s := ht'.trans (le_max_left _ _)
+  have hsum μ x : (S.L : ℝ) ^ n * (‖X μ x‖ + ‖X' μ x‖) ≤ 2 * s := by
+    linarith [(hXn' μ x).trans (le_max_left t' t), (hXn μ x).trans (le_max_right t' t)]
+  obtain ⟨hZ, hZn⟩ := AverageHolo.moveC_moveC_eq_moveC_psi U.toConfig (X' := X') (X := X)
+    fun μ x ↦ (le_mul_of_one_le_left (by positivity) hLn).trans (by nlinarith [hsum μ x])
+  -- the two averages of the Core are the holomorphic ones at the bond
+  have e₁ := havg hSh hn (V := U.move X' hX') b (U.toConfig_move X' hX') hα
+    (by linarith [(hc hαc).2.1]) ht' (by linarith [(hc ht'c).2.1]) hpl fun μ x _ _ ↦ hXn' μ x
+  have e₂ := havg hSh hn (V := (U.move X' hX').move X hX) (t := 3 * s) b hZ hα
+    (by linarith [(hc hαc).2.1]) (by positivity) hs2 hpl fun μ x _ _ ↦
+      (mul_le_mul_of_nonneg_left (hZn μ x) hLn₀.le).trans (by linarith [hsum μ x])
+  obtain ⟨Y, B, Z', hYn, hBn, hZn', hW⟩ := hlev hSh hn (V := U.move X' hX')
+    (W := (U.move X' hX').move X hX) b (U.toConfig_move X' hX')
+    ((U.move X' hX').toConfig_move X hX) hα (hc hαc).1 ht' (hc ht'c).1 ht (hc htc).1 hpl
+    (fun ν x _ _ ↦ hXn' ν x) fun ν x _ _ ↦ hXn ν x
+  rw [← e₁, ← e₂] at hW
+  rw [bondDeviation, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
+  refine ENNReal.ofReal_le_ofReal ((G.norm_mul_inv_sub_one_le_of_eq_expU_mul (Subtype.prop _)
+    (by nlinarith [(hc htc).2.2]) hYn hBn hZn' hW).trans_eq (by ring))
 
 /-- **`prop:relative-average-order`(vi) for the averages of the fields of the fine lattice**
 (Core, with the scales `i = 0`, `j = n`, and forms `A' = 𝓗'`, `A = 𝓗` with values in `𝔤`): there
@@ -63,12 +166,11 @@ The scales `i ≤ j` of the Core are the scales `0` and `n` of the torus whose f
 values in `𝔤^c` of the Core are outside `fieldAverage`, the average of the fields with values in
 `G`.
 
-Not proved yet.  Upstream has the induction over the order for the pair `(A', A)`, for its averages
-of the levels on a region of the bond (`RetainedAdmissiblePair.admissiblePair_order_levels`); what
-remains is to read it for `fieldAverage` on `Scales.bondCells`.  Its
-`RetainedRegionalRegularAverages.levels_moved_deviation` and
-`RetainedVariational.supported_deviation` treat one move of a gauge field only, the case
-`A' = 0`. -/
+The constants come from the induction for the pair `(A', A)` (`exists_Mpow_eq_of_move_move`,
+upstream's `RetainedAdmissiblePair.admissiblePair_order_levels`), applied to the restrictions of the
+forms to the bonds `𝖡^n_b`, on which alone the averages at `b` read the fields.  The hypothesis `hG`
+(`lem:lie-algebra`: `𝔤` is closed under addition and the bracket) belongs to the setting of the
+Core; the proof does not use it. -/
 theorem exists_bondDeviation_fieldAverage_move_move_le {G : GaugeGroup N}
     [CompactSpace G.carrier] (hG : G.LieInput) {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∃ C ≥ (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {n : ℕ} (hn : n ≤ S.k)
@@ -88,11 +190,61 @@ theorem exists_bondDeviation_fieldAverage_move_move_le {G : GaugeGroup N}
               (fieldAverage S hr n hn
                 (U.move ((S.spacing 0 : ℂ) • H') (smul_mem_lie_of_forall hH' _))) b ≤
             ENNReal.ofReal (C * ρ) := by
-  have _ := @RetainedAdmissiblePair.admissiblePair_order_levels
-  have _ := @RetainedRegionalRegularAverages.levels_moved_deviation
-  have _ := @RetainedVariational.supported_deviation
-  have _ := @MultiscaleAverages.exists_Mpow_LogM_moveC_eq_expU_mul
-  sorry
+  have _ := hG
+  -- without a lattice of the side `L` the statement is empty
+  by_cases hL : ∃ S : Scales, S.L = L
+  swap
+  · exact ⟨1, one_pos, 0, le_rfl, fun {S} hS ↦ absurd ⟨S, hS⟩ hL⟩
+  obtain ⟨S₀, rfl⟩ := hL
+  have hh : 1 ≤ S₀.blockRadius := by
+    have := S₀.three_le_L
+    have := S₀.L_eq_two_mul_blockRadius_add_one
+    omega
+  obtain ⟨c, hc, C, hC, hmain⟩ :=
+    exists_bondDeviation_fieldAverage_move_move_le_of_forall G hr hh
+  refine ⟨c, hc, C, hC, ?_⟩
+  intro S hSL n hn U b α₀ α₁ hα₀ hα₁ hpl H' hH' hHn' H hH ρ hHn hρ
+  -- the blocks contain a bond, so that `0 ≤ α₁, ρ`
+  have hx₀ := S.centre_mem_bondCells_left hn b
+  have hx₁ : (S.cells n hn).centre b.2 + unit _ b.1 ∈ S.bondCells hn b :=
+    S.centre_add_unit_mem_bondCells
+  have hnn {A : Form1 N S.size} {u : ℝ} (hA : ∀ μ x, x ∈ S.bondCells hn b →
+      x + unit _ μ ∈ S.bondCells hn b → S.spacing n * ‖A μ x‖ ≤ u) : 0 ≤ u :=
+    (mul_nonneg (S.spacing_pos n).le (norm_nonneg _)).trans (hA _ _ hx₀ hx₁)
+  have hα₁0 := hnn hHn'
+  have hρ0 := hnn hHn
+  -- the restrictions of the forms to the bonds of the blocks have values in `𝔤`
+  have hval {A : Form1 N S.size} (hA : ∀ μ x, A μ x ∈ G.lie) :
+      ∀ μ x, Form1.restrictOn (· ∈ S.bondCells hn b) A μ x ∈ G.lie :=
+    Form1.ValuedIn.restrictOn_apply_mem (fun μ x _ _ ↦ hA μ x) G.zero_mem_lie
+  -- and are small at every bond, as `a_n = L^n a₀`
+  have hsmall {A : Form1 N S.size} {u : ℝ} (hu : 0 ≤ u) (hA : ∀ μ x, x ∈ S.bondCells hn b →
+      x + unit _ μ ∈ S.bondCells hn b → S.spacing n * ‖A μ x‖ ≤ u) (μ : Fin 4) (x : Site S.size) :
+      (S.L : ℝ) ^ n *
+        ‖((S.spacing 0 : ℂ) • Form1.restrictOn (· ∈ S.bondCells hn b) A) μ x‖ ≤ u := by
+    rw [Pi.smul_apply, Pi.smul_apply, norm_smul, Complex.norm_real,
+      Real.norm_of_nonneg (S.spacing_pos 0).le, ← mul_assoc, ← S.spacing_eq_pow_mul n,
+      ← le_div_iff₀' (S.spacing_pos n)]
+    exact Form1.norm_restrictOn_apply_le (div_nonneg hu (S.spacing_pos n).le)
+      (fun b hb ↦ (le_div_iff₀' (S.spacing_pos n)).2 (hA _ _ hb.1 hb.2)) μ x
+  have key := hmain (by unfold Scales.blockRadius; rw [hSL]) hn b (le_max_right α₀ 0)
+    (max_le hα₀ hc.le) hα₁0 hα₁ hρ0 hρ.le
+    (fun x ν κ hx ↦ by
+      have h1 := plaqDev_le_of_forall_mem_plaquettesIn (V := U)
+        (c := max α₀ 0 * (S.spacing 0 / S.spacing n) ^ 2) (by positivity)
+        (fun p hp ↦ (hpl p hp).trans
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))) hx
+      refine (mul_le_mul_of_nonneg_right h1 (by positivity)).trans_eq ?_
+      rw [mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one])
+    (smul_mem_lie_of_forall (hval hH') (S.spacing 0))
+    (smul_mem_lie_of_forall (hval hH) (S.spacing 0))
+    (hsmall hα₁0 hHn') (hsmall hρ0 hHn)
+  -- the averages at `b` read the forms on the bonds of the blocks only
+  refine le_of_eq_of_le (bondDeviation_congr ?_ ?_) key <;>
+    refine fieldAverage_apply_congr_of_bondCells S hr hn b fun μ x hx hx' ↦ Subtype.ext ?_ <;>
+    simp only [GField.coe_move_apply, Pi.smul_apply,
+      Form1.restrictOn_apply_of_mem _ (show (μ, x) ∈ Form1.bondsIn (· ∈ S.bondCells hn b) from
+        ⟨hx, hx'⟩)]
 
 /-- **`prop:relative-average-order`(vi) at a gauge field** (Core, with `A' = 0`): for a bond `b`
 of `T^{(n)}`, a gauge field `U` of the fine lattice whose plaquettes with corners in `B^n(b)` are
