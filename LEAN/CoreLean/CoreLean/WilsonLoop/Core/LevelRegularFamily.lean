@@ -30,14 +30,18 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
 
 * `CoreLean.WilsonLoop.refSeqDom`: a reference sequence of domains with blocking factor `L`, for
   the constants which depend on `L` only.
-* `CoreLean.RetainedSmallField.PairSettingNumbers.IsAdmissible`: the conditions on the numbers of a
-  pair setting and on `κ` under which `prop:polarisation` and `cor:infinite-volume-coefficient`
-  apply.
+* `CoreLean.WilsonLoop.RegularFamilyNumbers`, `CoreLean.WilsonLoop.RegularFamilyConstants`: the
+  numbers of families of regular terms along the chain which are chosen before the regime (good
+  constants `P₀`, admissible numbers `A` of a pair setting for them, `κ`), and the constants
+  `α₀, α₁, E₀` which are chosen in it.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyOf`: a family of terms of a level gives a
   function `f` of the unit fields of the level; `ZeroCouplingSetting.IsLevelFamily`: it gives the
   functional of the level (`eq:zero-coupling-family`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyChain`: families of regular terms on the tori
-  `𝕋_m, 𝕋_{m+1}, …` give functions `f_0, f_1, …` and agree on the small domains.
+  `𝕋_m, 𝕋_{m+1}, …` give functions `f_0, f_1, …` and agree on the small domains;
+  `ZeroCouplingSetting.HasFamilyChain`: functions `f_m` of the unit fields of a level on the tori
+  `𝕋_m` have such families, with given numbers and constants, from every torus which admits the step
+  on.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.familyPresentation`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.familyPairSettingPresentation`: the presentation of `f`
   by regular terms (`RegularTermsPresentation`), from a family which gives it, in a pair setting of
@@ -63,8 +67,16 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
   constants `α₀`, `α₁`, `E₀` in the regime.  The Core's block size `M_c` is the least power of `L`
   for numbers that it takes from its own existential theorems (`def:block-size`), so the family is
   asserted for some numbers, not for all; upstream's pair spaces depend on the numbers through
-  `m_c`.  The bound `κ ≥ κ₁ + 2⁷` is the hypothesis of `prop_polarisation`; the Core's family has
-  `κ ≥ κ₃ = max{10κ₂, 2¹⁵}` (`thm:small-field-step`), above it.
+  `m_c`.  The bound of `κ` is the hypothesis of upstream's `Cover.infinite_volume_coefficient`
+  (`polarisationKappa`).
+* **One common statement for the families of a step.**  The families of order zero and those of the
+  fluctuation integral ([WL] `eq:beta-split`) are asserted by separate theorems, each of the form
+  "there are numbers `K` (`RegularFamilyNumbers`) such that in the regime there are constants `α`
+  (`RegularFamilyConstants`) with …".  The step is an induction whose potentials contain the whole
+  old families `𝐄^{(j)} = 𝐄^{(j)}_0 + 𝐄^{(j)}_fl` at every level, in one pair setting and with one
+  choice of the constants.  Two theorems which each choose their own `K` and `α` cannot be combined:
+  they have to be proved from one common statement, with one `K` before the regime and one `α` in
+  it, for all levels and with both conclusions, of which they are projections.
 * The function is compared with the sum at the minimiser itself, as in `eq:zero-coupling-family`,
   with no condition on its pairs.  The presentation in upstream's language evaluates the terms,
   which `def:regular-terms`(i)–(iii) control on the pair spaces, at the configuration
@@ -151,22 +163,6 @@ theorem exists_eventually_currentPair_zoneE_mem (G : GaugeGroup N) (hG : G.LieIn
         mul_le_mul (by linarith only) hBH.le (norm_nonneg _) (by linarith only [hK0])
     _ = c₁₅ * min α₀ α₁ := mul_div_cancel₀ _ (by linarith only [hK0])
 
-/-- **The numbers `A` of a pair setting and the rate `κ` are admissible** for the coefficients in
-infinite volume (upstream's hypotheses in `prop_polarisation` and `infinite_volume_coefficient`,
-Core `prop:polarisation`, `cor:infinite-volume-coefficient`): the derived constants are good,
-`ϱ ≤ ϱ_b`, `β_d ≤ β_b`, and `κ ≥ κ₁ + 2⁷` with `κ₁ = 2⁹(6 log 2 + 1) + 2`.  The Core's families have
-`κ ≥ κ₃ = max{10κ₂, 2¹⁵}` (`thm:small-field-step`), above the bound. -/
-structure PairSettingNumbers.IsAdmissible {L : ℕ} {P : DerivedConstants hG L}
-    (A : PairSettingNumbers P) (κ : ℝ) : Prop where
-  /-- The derived constants are good. -/
-  good : P.Good
-  /-- `ϱ ≤ ϱ_b`. -/
-  ϱ_le : P.ϱ ≤ A.layer.ϱb
-  /-- `β_d ≤ β_b`. -/
-  βd_le : A.βd ≤ P.βb
-  /-- `κ ≥ κ₁ + 2⁷`. -/
-  le_κ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ
-
 end RetainedSmallField
 
 namespace WilsonLoop
@@ -188,6 +184,42 @@ def refSeqDom (L : ℕ) (hL : Odd L) (h3 : 3 ≤ L) : SeqDom :=
 @[simp]
 theorem refSeqDom_L (hL : Odd L) (h3 : 3 ≤ L) : (refSeqDom L hL h3).L = L :=
   rfl
+
+variable (G L) in
+/-- **The numbers of families of regular terms along the chain which are chosen before the regime**
+(Core `def:regular-terms`, `prop:polarisation`, `cor:infinite-volume-coefficient`): derived
+constants `P₀`, numbers `A` of a pair setting for them, admissible (`P₀` good, `ϱ ≤ ϱ_b`,
+`β_d ≤ β_b`), and a decay rate `κ` above the threshold of Core `cor:infinite-volume-coefficient`.
+They depend on `L` and `G` only. -/
+structure RegularFamilyNumbers where
+  /-- The derived constants. -/
+  P₀ : DerivedConstants G.lieInput_of_compactSpace L
+  /-- The numbers of the pair setting. -/
+  A : PairSettingNumbers P₀
+  /-- The numbers are admissible. -/
+  isAdmissible : A.IsAdmissible
+  /-- The decay rate of the terms. -/
+  κ : ℝ
+  /-- The decay rate is above the threshold. -/
+  le_κ : polarisationKappa ≤ κ
+
+/-- **The constants `α₀, α₁, E₀ > 0` of families of regular terms** (Core `def:regular-terms`),
+which are chosen in the regime, uniformly in the torus and the step. -/
+structure RegularFamilyConstants where
+  /-- The radius of the first entries of the pairs. -/
+  α₀ : ℝ
+  /-- The radius of the second entries of the pairs. -/
+  α₁ : ℝ
+  /-- The bound of the terms. -/
+  E₀ : ℝ
+  α₀_pos : 0 < α₀
+  α₁_pos : 0 < α₁
+  E₀_pos : 0 < E₀
+
+/-- The constants with the radii `min{α₀, a}`, `min{α₁, a}`. -/
+def RegularFamilyConstants.shrink (α : RegularFamilyConstants) {a : ℝ} (ha : 0 < a) :
+    RegularFamilyConstants :=
+  ⟨min α.α₀ a, min α.α₁ a, α.E₀, lt_min α.α₀_pos ha, lt_min α.α₁_pos ha, α.E₀_pos⟩
 
 namespace ZeroCouplingSetting
 
@@ -274,6 +306,21 @@ structure IsFamilyChain {P₀ : DerivedConstants G.lieInput_of_compactSpace L}
     (P.levelPairSetting A hM n (m + i) j j.is_le)
     (P.levelPairSetting A hM n (m + (i + 1)) j j.is_le) (j + 1) α₀ α₁ (T i).E (T (i + 1)).E
 
+/-- **Functions `f_m` of the unit fields of the level `j + 1` on the tori `𝕋_m` of the chain for the
+step `n + 1` are given by families of regular terms along the chain** ([WL]
+`lem:infinite-volume`(ii)), with the numbers `K` and the constants `α`: when the block size `L^e` is
+above the threshold of the numbers, for every torus `𝕋_m` which admits the step there are families
+of regular terms on the tori `𝕋_m, 𝕋_{m+1}, …`, at the scale `j + 1` in the pair settings of the
+numbers (`levelPairSetting`), which give `f_m, f_{m+1}, …` up to constants and agree on the small
+domains of consecutive tori (`IsFamilyChain`). -/
+def HasFamilyChain (K : RegularFamilyNumbers G L) (α : RegularFamilyConstants) {n : ℕ}
+    (j : Fin (n + 1)) (f : ∀ m : ℕ, (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
+      GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ) : Prop :=
+  ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
+    (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∃ (T : ∀ i : ℕ, RegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
+          α.α₀ α.α₁ α.E₀ K.κ) (const : ℕ → ℂ), IsFamilyChain (fun i ↦ f (m + i)) T const
+
 /-! ### Upstream's presentation of a function given by a family -/
 
 variable {R₀ : SeqDom} {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L}
@@ -343,31 +390,57 @@ def familyPresentation [ConnectedSpace G.carrier] (hR₀ : R₀.L = L) (hP₀ : 
   const := const
   eventuallyEq := hT.eventually_eq_polPhi hR₀ hP₀ hm hSame hϱ hM c hc
 
-/-- **A function of the unit fields of a level in the pair setting of the numbers `A`, in upstream's
-language**: `familyPresentation` for the setting of the numbers (`levelPairSetting`), at the
-reference sequence `refSeqDom` and with a chart at the trivial pair (upstream's `zone_chart_univ`),
-for a family of regular terms in it which gives `f`, when the pairs of every chart at the trivial
-pair lie in the pair spaces near `0` (`exists_eventually_currentPair_zoneE_mem`). -/
-def familyPairSettingPresentation [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {A : PairSettingNumbers P₀}
-    (hϱ : P₀.ϱ ≤ A.layer.ϱb) (hβd : A.βd ≤ P₀.βb) (hM : A.blockThreshold ≤ L ^ P.e)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+/-- **The pairs of the charts of the levels lie in the pair spaces near `0`** below a radius: for
+admissible numbers `A` of a pair setting there is `a > 0` such that, at every level of every torus
+of the chain and in the pair setting of the numbers (`levelPairSetting`), the pairs of the
+configurations `e^{ia₀ℋ(ιB)}` of every chart at the trivial pair lie in the pair spaces with the
+constants `min{α₀, a}`, `min{α₁, a}`, for the data near `0`
+(`exists_eventually_currentPair_zoneE_mem`, whose radius depends on `P₀` and `L` only). -/
+theorem exists_eventually_currentPair_levelPairSetting_mem [ConnectedSpace G.carrier] (hL : Odd L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
+    (hA : A.IsAdmissible) :
+    ∃ a : ℝ, 0 < a ∧ ∀ (P : ZeroCouplingSetting G L) (hM : A.blockThreshold ≤ L ^ P.e)
+      {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → ∀ {n m : ℕ} {j : Fin (n + 1)}
+        (c : ZoneChart (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) univ
+          (j + 1) (Nat.succ_le_succ j.is_le)),
+        ∀ᶠ B in 𝓝 0, ∀ X, currentPair _ G.lieInput_of_compactSpace X
+          (zoneE c (dataL G.lieInput_of_compactSpace _ B)) ∈
+            pairSpace₂ (P.levelPairSetting A hM n m j j.is_le) (j + 1) X (min α₀ a) (min α₁ a) := by
+  obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_zoneE_mem G _ G.isClosed_mats
+    G.isConnected_carrier (refSeqDom L hL A.three_le_L) P₀ hA.good
+  exact ⟨a, ha, fun P hM α₀ α₁ h₀ h₁ n m j c ↦ hc (P.levelSeqDom n m j j.is_le)
+    (P.levelPairSetting A hM n m j j.is_le) rfl (.refl _) hA.ϱ_le
+    (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM) c (lt_min h₀ ha) (lt_min h₁ ha)
+    (min_le_right _ _) (min_le_right _ _)⟩
+
+/-- **A function of the unit fields of a level in the pair setting of admissible numbers `A`, in
+upstream's language**: `familyPresentation` for the setting of the numbers (`levelPairSetting`), at
+the reference sequence `refSeqDom` and with a chart at the trivial pair (upstream's
+`zone_chart_univ`), for a family of regular terms in it which gives `f`.  The constants `α₀`, `α₁`
+are shrunk to `min{α₀, a}`, `min{α₁, a}` (`RegularTerms.mono`, which keeps the terms), at which the
+pairs of every chart at the trivial pair lie in the pair spaces near `0`
+(`exists_eventually_currentPair_levelPairSetting_mem`). -/
+def familyPairSettingPresentation [ConnectedSpace G.carrier] (hL : Odd L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
+    (hA : A.IsAdmissible) (hM : A.blockThreshold ≤ L ^ P.e)
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {a : ℝ}
     (hc : ∀ c : ZoneChart (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) univ
         (j + 1) (Nat.succ_le_succ j.is_le),
       ∀ᶠ B in 𝓝 0, ∀ X, currentPair _ G.lieInput_of_compactSpace X
         (zoneE c (dataL G.lieInput_of_compactSpace _ B)) ∈
-          pairSpace₂ (P.levelPairSetting A hM n m j j.is_le) (j + 1) X α₀ α₁)
+          pairSpace₂ (P.levelPairSetting A hM n m j j.is_le) (j + 1) X (min α₀ a) (min α₁ a))
     (T : RegularTerms (P.levelPairSetting A hM n m j j.is_le) (j + 1) α₀ α₁ E₀ κ) (const : ℂ)
     (hT : IsFamilyOf f T.E const) :
-    RegularTermsPresentation G.lieInput_of_compactSpace (refSeqDom L hL h3) P₀ P.e α₀ α₁ E₀ κ
-      (j + 1) f :=
+    RegularTermsPresentation G.lieInput_of_compactSpace (refSeqDom L hL A.three_le_L) P₀ P.e
+      (min α₀ a) (min α₁ a) E₀ κ (j + 1) f :=
   have hMc : 2 * (27 + L) * L ^ (P.levelPairSetting A hM n m j j.is_le).mc ≤ L ^ P.e :=
     A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM
-  let c := (zone_chart_univ _ G.isClosed_mats (refSeqDom L hL h3) P₀ hP₀
-    (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) rfl (.refl _) hϱ hMc
+  let c := (zone_chart_univ _ G.isClosed_mats (refSeqDom L hL A.three_le_L) P₀ hA.good
+    (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) rfl (.refl _) hA.ϱ_le hMc
     (Nat.succ_pos j) (Nat.succ_le_succ j.is_le)).some
-  P.familyPresentation (Q := P.levelPairSetting A hM n m j j.is_le) rfl hP₀ hm (.refl _) hϱ hMc hβd
-    c ((hc c).mono fun _ hB X _ ↦ hB X) T const hT
+  P.familyPresentation (Q := P.levelPairSetting A hM n m j j.is_le) rfl hA.good hm (.refl _) hA.ϱ_le
+    hMc hA.βd_le c ((hc c).mono fun _ hB X _ ↦ hB X) (T.mono (min_le_left _ _) (min_le_left _ _))
+    const hT
 
 end ZeroCouplingSetting
 

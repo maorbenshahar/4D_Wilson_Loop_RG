@@ -67,13 +67,10 @@ The proof of `exists_regularTerms_fluctFunctional_chain` is an induction on `n`,
   (`Scales.cellNum_torusChain_add_sub`), but the dilation covariance is proved for the functional at
   zero coupling only (`levelFunction_eq_comp`).
 
-**One common statement with the order zero.**  The induction needs the whole old families
-`𝐄^{(j)} = 𝐄^{(j)}_0 + 𝐄^{(j)}_fl` at every level `j ≤ n` in one pair setting (`P₀`, `A`, `κ`) and
-with one choice of `(α₀, α₁, E₀)`.  The theorem here and
-`exists_localRegularTerms_normalisationFamily_chain` each choose their own, so they cannot be
-combined as they stand: they have to be proved from one common statement, with one
-`∃ (P₀, A, κ)` before the regime and one `∃` of the constants after `P`, for all levels and with
-both conclusions, of which the two present statements are projections.
+The theorem and the one for the order zero, `exists_localRegularTerms_normalisationFamily_chain`,
+each choose their own numbers and constants, while the induction needs both parts of the old
+families with the same ones.  So the two have to be proved from one common statement: see the
+implementation notes of `Core/LevelRegularFamily.lean`.
 
 ## References
 
@@ -99,17 +96,17 @@ namespace ZeroCouplingSetting
 /-- **Along the chain, the families of the fluctuation integral are regular, give the fluctuation
 part of the step functional, and agree on the small domains** ([WL] `lem:infinite-volume`(ii) for
 `𝐄_fl = 𝖤/N_X`; Core `thm:small-field-step`(i)–(iii)): for `L` odd and at least `49` and `𝔤` simple
-there are derived constants `P₀`, numbers `A` of a pair setting for them and `κ`, admissible
-(`PairSettingNumbers.IsAdmissible`), such that in the regime there are constants `α₀, α₁, E₀ > 0`,
-`γ > 0` and `C > 0` for which the following holds when the block size `L^e` is above the threshold
-of the numbers.  Let `g` and `ϑ` be couplings and thresholds of a small step (`IsStepRegime γ C`:
-`g_j, ϑ_j ≤ γ` and `e^{-(ϑ_j/g_j)²/C} ≤ ϑ_j`, the conditions of Core `thm:small-field-step` on `g`
-and `ε^f`), and let `β_{i+1}` be the limit of the moments of the first family of the step `i + 1`
-for `i < n`.  Then for every torus `𝕋_m` of the chain which admits the step `n + 1` there are
-families of regular terms at the scale `n + 1` on the tori `𝕋_m, 𝕋_{m+1}, …`, with these constants
-in the pair settings of the numbers, which give the functions
-`B ↦ log ∫ χ^{(n)}(A) e^{Σ_Y 𝐕(Y; A)} dμ_C(A)` up to constants (`fluctFunctional`) and agree on the
-small domains (`IsFamilyChain`).
+there are good derived constants `P₀`, admissible numbers `A` of a pair setting for them and a rate
+`κ` (`RegularFamilyNumbers`), such that in the regime there are constants `α₀, α₁, E₀ > 0`
+(`RegularFamilyConstants`), `γ > 0` and `C > 0` for which the following holds.  Let `g` and `ϑ` be
+couplings and thresholds of a small step (`IsStepRegime γ C`: `g_j, ϑ_j ≤ γ` and
+`e^{-(ϑ_j/g_j)²/C} ≤ ϑ_j`, the conditions of Core `thm:small-field-step` on `g` and `ε^f`), and let
+`β_{i+1}` be the limit of the moments of the first family of the step `i + 1` for `i < n`.  Then the
+functions `B ↦ log ∫ χ^{(n)}(A) e^{Σ_Y 𝐕(Y; A)} dμ_C(A)` (`fluctFunctional`) are given by families
+along the chain (`HasFamilyChain`): when the block size `L^e` is above the threshold of the numbers,
+for every torus `𝕋_m` which admits the step `n + 1` there are families of regular terms at the scale
+`n + 1` on the tori `𝕋_m, 𝕋_{m+1}, …`, with these constants in the pair settings of the numbers,
+which give the functions up to constants and agree on the small domains.
 
 The potentials of the step contain the counterterms `β_j A(U)` of the earlier steps, `j ≤ n`.  They
 are local with bounds uniform in the torus only when `β_j` removes the marginal part of `𝐄^{(j)}`:
@@ -123,16 +120,11 @@ order zero (`Core/LevelRegularFamily.lean`).  What the proof needs is in the mod
 -/
 theorem exists_regularTerms_fluctFunctional_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
-    ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
-      A.IsAdmissible κ ∧ ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
-        ∃ α₀ α₁ E₀ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧ ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ),
-          ∀ (hM : A.blockThreshold ≤ L ^ P.e) (ϑ g β : ℕ → ℝ), IsStepRegime γ C ϑ g → ∀ n : ℕ,
-            (∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
-            ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-              ∃ (T : ∀ i : ℕ,
-                  RegularTerms (P.levelPairSetting A hM n (m + i) n le_rfl) (n + 1) α₀ α₁ E₀ κ)
-                (const : ℕ → ℂ), IsFamilyChain (j := Fin.last n)
-                  (fun i ↦ P.fluctFunctional g β (stepCutoff ϑ) n (m + i)) T const := by
+    ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
+      ∃ α : RegularFamilyConstants, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ,
+        IsStepRegime γ C ϑ g → ∀ n : ℕ,
+          (∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
+            P.HasFamilyChain K α (Fin.last n) (P.fluctFunctional g β (stepCutoff ϑ) n) := by
   -- Core `thm:fluctuation-integral` for abstract data: (i), the bound (iii), and the logarithm of
   -- the integral as the sum of the `𝖤(X)`
   have _ := @IsFluctuationIntegralSetting.fluctuation_integral.{0, 0}
@@ -141,34 +133,30 @@ theorem exists_regularTerms_fluctFunctional_chain [ConnectedSpace G.carrier] (hL
 /-- **Along the chain, the fluctuation parts of the step functional are given by regular terms**
 ([WL] `lem:infinite-volume`(ii)): for `L` odd and at least `49` and `𝔤` simple there are a sequence
 of domains `R₀` with blocking factor `L` and good derived constants `P₀` such that in the regime
-there are constants `α₀, α₁, E₀ > 0`, `κ ≥ κ₁ + 2⁷`, `γ > 0` and `C > 0` for which, for couplings
-and thresholds of a small step and coefficients `β_1, …, β_n` which are the limits of the moments of
-the earlier steps, the functions `fluctFunctional` of the step `n + 1` on `𝕋_m, 𝕋_{m+1}, …` form a
-chain of functions given by regular terms (`RegularTermsChain`), for every torus `𝕋_m` of the chain
-which admits the step.  It is `exists_regularTerms_fluctFunctional_chain` read in upstream's
-language (`exists_nonempty_regularTermsChain`). -/
+there are constants `α₀, α₁, E₀ > 0`, `κ ≥ polarisationKappa`, `γ > 0` and `C > 0` for which, for
+couplings and thresholds of a small step and coefficients `β_1, …, β_n` which are the limits of the
+moments of the earlier steps, the functions `fluctFunctional` of the step `n + 1` on
+`𝕋_m, 𝕋_{m+1}, …` form a chain of functions given by regular terms (`RegularTermsChain`), for every
+torus `𝕋_m` of the chain which admits the step.  It is `exists_regularTerms_fluctFunctional_chain`
+read in upstream's language (`RegularFamilyNumbers.eventually_exists_regularTermsChain`). -/
 theorem exists_regularTermsChain_fluctFunctional [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
       ∀ᶠ P in regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
-          2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ ∧ ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ),
+          polarisationKappa ≤ κ ∧ ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ),
           ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g → ∀ n : ℕ,
             (∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
             ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
               Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (n + 1)
                 fun i ↦ P.fluctFunctional g β (stepCutoff ϑ) n (m + i)) := by
-  have h3 : 3 ≤ L := by omega
-  obtain ⟨P₀, A, κ, ⟨hP₀, hϱ, hβd, hκ⟩, hB⟩ :=
-    exists_regularTerms_fluctFunctional_chain (G := G) hL h49 hsimple
-  obtain ⟨a, ha, hchain⟩ := exists_nonempty_regularTermsChain hL h3 hP₀ hϱ hβd
-  refine ⟨refSeqDom L hL h3, P₀, rfl, hP₀, ?_⟩
-  filter_upwards [hB, eventually_blockThreshold_le A] with P hP hM
-  obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, γ, hγ, C, hC, hP⟩ := hP
-  refine ⟨min α₀ a, min α₁ a, E₀, κ, lt_min h₀ ha, lt_min h₁ ha, hE, hκ, γ, hγ, C, hC,
-    fun ϑ g β h n hβ m hm ↦ ?_⟩
-  obtain ⟨T, const, hT⟩ := hP hM ϑ g β h n hβ m hm
-  exact hchain P hM h₀ h₁ hm (Fin.last n) T const hT
+  obtain ⟨K, hB⟩ := exists_regularTerms_fluctFunctional_chain (G := G) hL h49 hsimple
+  refine ⟨refSeqDom L hL K.A.three_le_L, K.P₀, rfl, K.isAdmissible.good, ?_⟩
+  filter_upwards [hB, K.eventually_exists_regularTermsChain hL]
+    with P ⟨α, γ, hγ, C, hC, hP⟩ hchain
+  obtain ⟨α', hchain⟩ := hchain α
+  exact ⟨α'.α₀, α'.α₁, α'.E₀, K.κ, α'.α₀_pos, α'.α₁_pos, α'.E₀_pos, K.le_κ, γ, hγ, C, hC,
+    fun ϑ g β h n hβ m hm ↦ hchain (hP ϑ g β h n hβ) m hm⟩
 
 /-- **The rate of the limit of the moments of the family of the fluctuation integral** (Core
 `cor:infinite-volume-coefficient`, `eq:infinite-volume-coefficient` with `δ_4 = (4M)^{-1}`,

@@ -85,7 +85,8 @@ theorem exists_abs_polarisationKernel_levelFunction_le [ConnectedSpace G.carrier
     ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h49 hsimple
   filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩
   obtain ⟨C, δ, hC, hδ, hb⟩ := exists_polarisationKernel_bounds G.lieInput_of_compactSpace
-    (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀ (by linarith)
+    (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀
+    (RetainedSmallField.le_polarisationKappa.trans hκ)
   refine ⟨C, δ, hC, hδ, fun n m hstep j μ ν ↦ ?_⟩
   obtain ⟨r⟩ := hrep n m hstep j
   exact (hb r μ ν).1
@@ -114,7 +115,8 @@ theorem exists_abs_polarisationKernel_levelFunction_moments_le [ConnectedSpace G
     ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h49 hsimple
   filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩
   obtain ⟨C, δ, hC, hδ, hb⟩ := exists_polarisationKernel_bounds G.lieInput_of_compactSpace
-    (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀ (by linarith)
+    (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀
+    (RetainedSmallField.le_polarisationKappa.trans hκ)
   refine ⟨C, δ, hC, hδ, fun n m hstep j μ ν ↦ ?_⟩
   obtain ⟨r⟩ := hrep n m hstep j
   exact (hb r μ ν).2
