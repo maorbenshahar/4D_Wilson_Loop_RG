@@ -17,10 +17,10 @@ every block size `M_c` beyond a bound.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_mixedData_deviationOnLayersLe`:
-  the data of `U_Y` deviate from the averages of `U_{n+1}` by at most `C_s B₃ ε'` on the bonds of
-  the layers of `{Ω'_i}` in `Y` (`sorry`: `cor:axial-straight` with the two properties of the
-  lemma).
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_mixedData_deviationOnLayersLe`: the data of
+  `U_Y` deviate from the averages of `U_{n+1}` by at most `C_s B₃ ε'` on the bonds of the layers
+  of `{Ω'_i}` in `Y`, with `C_s` depending on `G`, `r_G` and `L` only (`sorry`:
+  `cor:axial-straight` with the two properties of the lemma).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_mixedDataRegular`: the data of
   `U_Y` are regular, from the regularity of the averages of `U_{n+1}` (`lem:two-minimisers`(i),
   `isRegularData_averages_extend_of_mem_regularFields`), the deviation, and
@@ -57,8 +57,8 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : �
 
 /-- **The data of `U_Y` are near the averages of `U_{n+1}`** (Core, the proof of
 `lem:localised-background`, "the function `B`", by `cor:axial-straight`): for a compact connected
-group and numbers `K` at which `thm:minimiser` holds there are numbers `C_s ≥ 1` and `c > 0`,
-depending on `G`, `r_G` and `L` only, such that in every setting of the lemma
+group there are numbers `C_s ≥ 1` and `c > 0`, depending on `G`, `r_G` and `L` only, such that for
+all numbers `K` at which `thm:minimiser` holds, in every setting of the lemma
 (`IsLocalisedBackgroundSetting`) with `B₃ ε' ≤ c`, the data of `U_Y` (`mixedData`) deviate from
 the averages `𝖵_i = M^i(U_{n+1})` of the minimal configuration `U_{n+1}` of the new sequence on `W`
 in the axial gauge of the mean transports (`stepBackgroundField`) by at most `C_s B₃ ε'`, at every
@@ -96,9 +96,10 @@ and `RetainedAxialStraight.retained_axial_straight` (on the retained torus, for 
 `Mpow` of a field in upstream's axial gauge with small plaquettes everywhere); the statement on
 the blocks of a bond, for `fieldAverage`, `straightExt` and `DomainSeq.IsAxialGaugeOn`, is to be
 read from them. -/
-theorem IsMinimalOrbit.exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ c : ℝ, 0 < c ∧ ∀ (eMc : ℕ) ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄
+theorem exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ c : ℝ, 0 < c ∧ ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
+      ∀ (eMc : ℕ) ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄
       ⦃R : ℕ⦄ ⦃D : DomainSeq S e he R⦄ ⦃heMc : eMc ≤ S.mT⦄ ⦃D' : DomainSeq S eMc heMc 27⦄
       ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄
       ⦃W : D.Support K.eM₁ heM₁ K.R₂⦄ ⦃Y : D'.Support K.eM₁ heM₁ K.R₂⦄ ⦃n : ℕ⦄
@@ -109,7 +110,6 @@ theorem IsMinimalOrbit.exists_mixedData_deviationOnLayersLe [ConnectedSpace G.ca
         (Data.averages hr (stepBackgroundField hr D W.sites hG (TransportRule.mean S hr hG)
           K.a₀v K.a₁v V))
         (Cs * (K.B₃ * ε)) := by
-  have _ := hK
   have _ := @LocalisedBackgroundArith.boundary_distance
   have _ := @AxialStraight.axial_straight.{0, 0}
   have _ := @RetainedAxialStraight.retained_axial_straight
@@ -126,8 +126,8 @@ the layers of `{Ω'_i}` are regular on `Y` with the constant `2 L² B₃ ε'`, f
 (`lem:two-minimisers`(i), `isRegularData_averages_extend_of_mem_regularFields`).  *The function
 `B`*: the data `𝖣` of `U_Y` deviate from `𝖵` by at most `C_s B₃ ε'` on the bonds of the layers of
 `{Ω'_i}` in `Y` (`cor:axial-straight` with the two properties of the lemma,
-`exists_mixedData_deviationOnLayersLe`).  *The regularity*: with `ε_⋆ = (2 L² + C_s) B₃ ε'`, the
-data `𝖣` are regular with the constant `C ε_⋆ ≤ a^v_1` (`thm:background-field`(iii),
+`exists_mixedData_deviationOnLayersLe`).  *The regularity*: with `ε_♯ = (2 L² + C_s) B₃ ε'`, the
+data `𝖣` are regular with the constant `C ε_♯ ≤ a^v_1` (`thm:background-field`(iii),
 `exists_isRegularData_of_deviationOnLayersLe`).
 
 The threshold is the least of `c₂ / (L² B₃)`, `c / B₃`, `c' / ((2L² + C_s) B₃)` and
@@ -139,7 +139,7 @@ moved data on a support does not need. -/
 theorem IsMinimalOrbit.exists_mixedDataRegular [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ a : ℝ, 0 < a ∧ K.MixedDataRegular hr eMc a := by
-  obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := hK.exists_mixedData_deviationOnLayersLe
+  obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := exists_mixedData_deviationOnLayersLe hr hG L
   obtain ⟨cA, CA, hcA, hCA, hA⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
   have hL : (0 : ℝ) < L := by exact_mod_cast zero_lt_one.trans K.one_lt_L
   have hB : 0 < K.B₃ := K.B₃_pos
@@ -187,7 +187,7 @@ theorem IsMinimalOrbit.exists_mixedDataRegular [ConnectedSpace G.carrier]
     have := K.one_lt_L
     omega
   exact (hA rfl D' hX.fits'.two_mul_L_le Y (le_trans (by omega) K.two_le_eM₁) hR₂
-    (mul_nonneg hκ₀.le hε₀) h₃ (hV₀.mono hκ₁) ((hdev eMc hX h₂).mono hκ₂ subset_rfl)).mono h₄
+    (mul_nonneg hκ₀.le hε₀) h₃ (hV₀.mono hκ₁) ((hdev K hK eMc hX h₂).mono hκ₂ subset_rfl)).mono h₄
 
 /-- **`lem:localised-background`(i), (ii)** (Core): for a compact connected group and numbers `K`
 at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}` beyond a bound,
