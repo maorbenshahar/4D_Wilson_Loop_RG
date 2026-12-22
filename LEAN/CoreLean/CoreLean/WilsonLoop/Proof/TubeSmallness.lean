@@ -31,6 +31,8 @@ combined by `Filter.Eventually.and`.
 * `ParameterConstants.TubeSetting.eventually_exp_mul_log_rpow_le`: the tails `e^{-δ x}` for every
   `x ≥ ½ log ĝ_n⁻²` beat the powers of `log ĝ_n⁻²`; with `.log_ref_le_two_mul_M₂_mul_R_succ` for the
   exponents of the Core.
+* `PreCouplingConstants.cascadeExponent`, `.cascadeCoeff`: the exponent `r_F` and the coefficient
+  `2^{7+r} L²` of the factor of the cascade, chosen before `γ`.
 * `PreCouplingConstants.eventually_cascadeThreshold_ref`, `.eventually_exp_mul_cascadeFactor_le`:
   the bounds `δ̄_j` of `prop:history-regular` are small, and the tails beat the factor of the
   cascade, for given constants `C` chosen before `γ`.
@@ -146,6 +148,37 @@ namespace PreCouplingConstants
 
 variable {L : ℕ} (C : PreCouplingConstants L)
 
+/-- The exponent `r_F = r log 4 / log L` of the factor of the cascade (Core `lem:cascade-factor`,
+`eq:cascade-factor`), which does not depend on `γ`: it is `AdmissibleConstants.cascadeExponent` for
+every `γ` (`admissibleConstants_cascadeExponent`). -/
+def cascadeExponent : ℝ := C.r * Real.log 4 / Real.log L
+
+/-- The coefficient `2^{7+r} L²` of the factor of the cascade (Core `lem:cascade-factor`,
+`eq:cascade-factor`), which does not depend on `γ`. -/
+def cascadeCoeff : ℝ := 2 ^ (7 + (C.r : ℝ)) * (L : ℝ) ^ 2
+
+/-- `r_F > 0`. -/
+theorem cascadeExponent_pos : 0 < C.cascadeExponent :=
+  div_pos (mul_pos (Nat.cast_pos.2 (two_pos.trans_le C.two_le_r)) (Real.log_pos (by norm_num)))
+    (Real.log_pos (Nat.one_lt_cast.2 (by have := C.three_le_L; omega)))
+
+/-- `2^{7+r} L² ≥ 1`. -/
+theorem one_le_cascadeCoeff : 1 ≤ C.cascadeCoeff :=
+  one_le_mul_of_one_le_of_one_le (Real.one_le_rpow one_le_two (by positivity))
+    (one_le_pow₀ (Nat.one_le_cast.2 C.odd_L.pos))
+
+@[simp]
+theorem admissibleConstants_cascadeExponent {γ : ℝ} (hγ : C.IsSmallCoupling γ) :
+    (C.toParameterConstants γ hγ).admissibleConstants.cascadeExponent L = C.cascadeExponent :=
+  rfl
+
+/-- **The factor of the cascade for constants chosen before `γ`** (Core `eq:cascade-factor`): it is
+`2^{7+r} L² (log ĝ_l⁻²)^{r_F}` with a coefficient and an exponent which do not depend on `γ`. -/
+theorem admissibleConstants_cascadeFactor {γ : ℝ} (hγ : C.IsSmallCoupling γ) (ĝ : ℕ → ℝ) (l : ℕ) :
+    (C.toParameterConstants γ hγ).admissibleConstants.cascadeFactor L ĝ l =
+      C.cascadeCoeff * Real.log (ĝ l ^ (-2 : ℤ)) ^ C.cascadeExponent :=
+  rfl
+
 /-- **The bounds `δ̄_j` of `prop:history-regular` are small for small `γ`** (Core
 `lem:cascade-factor`), for the tube settings of constants chosen before `γ`: a property `Q` of all
 small numbers holds at `δ̄_j`, which is a threshold with the exponent `p₀ + r_F`
@@ -155,7 +188,7 @@ theorem eventually_cascadeThreshold_ref {Q : ℝ → Prop} (hQ : ∀ᶠ x in �
       (S : (C.toParameterConstants γ hγ).TubeSetting) (j : ℕ),
         Q ((C.toParameterConstants γ hγ).admissibleConstants.cascadeThreshold L S.ref j) := by
   filter_upwards [ParameterConstants.TubeSetting.eventually_couplingThreshold_ref
-    (2 ^ (7 + (C.r : ℝ)) * (L : ℝ) ^ 2 * C.A₀) (C.p₀ + C.r * Real.log 4 / Real.log L) hQ]
+    (C.cascadeCoeff * C.A₀) (C.p₀ + C.cascadeExponent) hQ]
     with γ h hγ S j
   rw [AdmissibleConstants.cascadeThreshold_eq_couplingThreshold (S.ref_pos j) (S.ref_lt_one j)]
   exact h _ le_rfl S j
@@ -171,11 +204,10 @@ theorem eventually_exp_mul_cascadeFactor_le {a δ c : ℝ} (ha : 0 ≤ a) (hδ :
         Real.log (S.ref n ^ (-2 : ℤ)) ≤ 2 * x → a * Real.exp (-(δ * x)) *
           (C.toParameterConstants γ hγ).admissibleConstants.cascadeFactor L S.ref n ≤ c := by
   filter_upwards [ParameterConstants.TubeSetting.eventually_exp_mul_log_rpow_le
-    (C.r * Real.log 4 / Real.log L) (a := a * (2 ^ (7 + (C.r : ℝ)) * (L : ℝ) ^ 2)) (by positivity)
-    hδ hc] with γ h hγ S n x hx
+    C.cascadeExponent (a := a * C.cascadeCoeff)
+    (mul_nonneg ha (zero_le_one.trans C.one_le_cascadeCoeff)) hδ hc] with γ h hγ S n x hx
   refine le_of_eq_of_le ?_ (h _ le_rfl S n x hx)
-  simp only [AdmissibleConstants.cascadeFactor, AdmissibleConstants.cascadeExponent,
-    ParameterConstants.admissibleConstants_r, toParameterConstants_r]
+  rw [admissibleConstants_cascadeFactor]
   ring
 
 end PreCouplingConstants
