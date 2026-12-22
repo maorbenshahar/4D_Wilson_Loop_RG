@@ -43,12 +43,13 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 variable [NeZero N]
 
 /-- **`cor:axial-straight` with given data** (Core, as it is applied in the proof of
-`lem:localised-background`): the numbers `C_s`, `c_s` of the corollary
-(`exists_bondDeviation_fieldAverage_straightExt_le`) serve for every field `A` of `T^{(j)}` which
-agrees with `M^j(U)` at the bonds of `T^{(j)}` with both ends in the union `R` of blocks: at the
-bonds of `T^{(i)}` with both ends in `R`, `i ≤ j`, the average `M^i(U)` deviates from
-`M^i(Q^{s*}_j A)` by at most `C_s α`.  The averages of the straight extension read `A` at these
-bonds only (`EqOnBondsIn.straightExt`, `EqOnBondsIn.eqOnBondsUpTo_averages`). -/
+`lem:localised-background`): there are numbers `C_s ≥ 1` and `c_s > 0`, depending on `G`, `r_G` and
+`L` only (in the proof, those of the corollary, `exists_bondDeviation_fieldAverage_straightExt_le`),
+such that for every field `A` of `T^{(j)}` which agrees with `M^j(U)` at the bonds of `T^{(j)}` with
+both ends in the union `R` of blocks, and at the bonds of `T^{(i)}` with both ends in `R`, `i ≤ j`,
+the average `M^i(U)` deviates from `M^i(Q^{s*}_j A)` by at most `C_s α`.  The averages of the
+straight extension read `A` at these bonds only (`EqOnBondsIn.straightExt`,
+`EqOnBondsIn.eqOnBondsUpTo_averages`). -/
 theorem exists_bondDeviation_fieldAverage_straightExt_le_of_eq (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L →

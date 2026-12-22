@@ -16,6 +16,10 @@ every block size `M_c` beyond a bound.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.MinimiserConstants.IsLocalisedBackgroundSetting.mixedData_eqOnLayers`,
+  `….mixedData_eq_of_notMem_collarBonds`: the data of `U_Y` are the averages of `U_{n+1}` at the
+  bonds of the layers of the new sequence in `Y`, and so off the set `S` of the lemma (`B = 0`
+  off `S`).
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_mixedData_deviationOnLayersLe`: the data of
   `U_Y` deviate from the averages of `U_{n+1}` by at most `C_s B₃ ε'` on the bonds of the layers
   of `{Ω'_i}` in `Y`, with `C_s` depending on `G`, `r_G` and `L` only (`cor:axial-straight`,
@@ -144,24 +148,73 @@ theorem centre_mem_Ω_succ_iff
     have := (h' _ h).trans hd
     omega
 
+/-- **The data of `U_Y` are the averages of `U_{n+1}` on the layers of the new sequence** (Core, the
+proof of `lem:localised-background`, "the function `B`"): at every bond `c` with both ends in `Y`
+of a layer `i` of the new sequence, `𝖣(c) = M^i(U_{n+1})(c)`.  As `Y ⊆ Ω_n` and `Ω_{n+2} = ∅`, `c`
+is a bond of the layer `n + 1`, with an end in `Ω_{n+1}`, or of the layer `n`, with no end in
+`Ω_{n+1}`.  In the first case both sides are the datum `V_{n+1}(c)`, in the second `V_n(c)`
+(`thm:minimiser`(i); `lem:chain-transport`(iii), `fieldAverage_straightExt_self`).  The transport
+rule of the axial gauge plays no role. -/
+theorem mixedData_eqOnLayers (hK : K.IsMinimalOrbit hr hG)
+    (hX : K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε) (𝔱 : TransportRule G S) :
+    (mixedData S hr (D.Ω (n + 1)) n hn V' Vn).EqOnLayers D Y.sites
+      (Data.averages hr (stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V)) := by
+  refine ⟨fun i hi c hcL hc hc' ↦ ?_⟩
+  have := hX.neZero
+  have hU := (hK.minimiserHyp hX.fits W).axialMinimiser_mem_constraintSet 𝔱 hX.ε_nonneg
+    hX.ε_le_a₁v hX.isRegularData
+  obtain ⟨hcW, hcΩ⟩ := mem_inter.1 (hX.Y_subset hc)
+  obtain ⟨hcW', -⟩ := mem_inter.1 (hX.Y_subset hc')
+  -- the averages of `U_{n+1}` are the data `V`
+  rw [Data.averages_apply_of_le hr _ hi]
+  refine Eq.trans ?_ (hU.2 i hi c hcL hcW hcW').symm
+  obtain ⟨hcD, hcD₁, hcD₂⟩ := D.mem_layerBonds.1 hcL
+  -- the bond lies in the layer `n + 1` or in the layer `n`
+  have hin : i ≤ n + 1 := not_lt.1 fun h ↦ D.notMem_layerBonds_of_lt hX.Ω_eq_empty hi h c hcL
+  have hni : n ≤ i := not_lt.1 fun h ↦ hcD₁ (D.Ω_anti h hcΩ)
+  obtain rfl | rfl : i = n + 1 ∨ i = n := by omega
+  · exact ((mixedData_of_mem hi (Scales.mem_bondsMeeting.2 hcD)).trans
+      (congrFun₂ (fieldAverage_straightExt_self S hr hi V') c.1 c.2)).trans
+      (hX.eqOnLayer_succ c hcL hcW hcW').symm
+  · exact ((mixedData_of_notMem hi (mt Scales.mem_bondsMeeting.1 (not_or.2 ⟨hcD₁, hcD₂⟩))).trans
+      (congrFun₂ (fieldAverage_straightExt_self S hr hi Vn) c.1 c.2)).trans
+      (hX.eqOnLayer c hcL hcW hcW').symm
+
+/-- **`B = 0` off the set `S`** (Core, `lem:localised-background`(i) and its proof, "the function
+`B`"): at a bond of a layer of `{Ω'_i}` with both ends in `Y` which has no end within
+`20 M_c a_{n+1}` of the complement of `Y` (`DomainSeq.collarBonds`), the data `𝖣` of `U_Y` are the
+averages `𝖵` of `U_{n+1}`: by the first property the bond is a bond of the same layer of the new
+sequence (`mixedData_eqOnLayers`).  The decay in `d'(y, S)` of part (ii) of the lemma rests on
+this. -/
+theorem mixedData_eq_of_notMem_collarBonds (hK : K.IsMinimalOrbit hr hG)
+    (hX : K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε) (𝔱 : TransportRule G S)
+    {i : ℕ} {hi : i ≤ S.k} {c : Fin 4 × Site (S.cellNum i)} (hcL : c ∈ D'.layerBonds i hi)
+    (hc : (S.cells i hi).centre c.2 ∈ Y.sites)
+    (hc' : (S.cells i hi).centre (c.2 + unit _ c.1) ∈ Y.sites)
+    (hcS : c ∉ D'.collarBonds Y.sites (20 * S.L ^ eMc * S.L ^ (n + 1)) i hi) :
+    mixedData S hr (D.Ω (n + 1)) n hn V' Vn i c.1 c.2 =
+      Data.averages hr (stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V) i c.1 c.2 := by
+  refine (hX.mixedData_eqOnLayers hK 𝔱).layer i hi c (by_contra fun hcD ↦ hcS ?_) hc hc'
+  exact DomainSeq.mem_collarBonds.2
+    ⟨hcL, hX.layerBonds_sdiff_subset i hi (mem_sdiff.2 ⟨hcL, hcD⟩)⟩
+
 end IsLocalisedBackgroundSetting
 
 /-- **The data of `U_Y` are near the averages of `U_{n+1}`** (Core, the proof of
-`lem:localised-background`, "the function `B`", by `cor:axial-straight`): for a compact connected
-group there are numbers `C_s ≥ 1` and `c > 0`, depending on `G`, `r_G` and `L` only, such that for
-all numbers `K` at which `thm:minimiser` holds, in every setting of the lemma
+`lem:localised-background`, "the function `B`", by `cor:axial-straight`): for a compact group there
+are numbers `C_s ≥ 1` and `c > 0`, depending on `G`, `r_G` and `L` only, such that for all numbers
+`K` at which `thm:minimiser` holds, in every setting of the lemma
 (`IsLocalisedBackgroundSetting`) with `B₃ ε' ≤ c`, the data of `U_Y` (`mixedData`) deviate from
 the averages `𝖵_i = M^i(U_{n+1})` of the minimal configuration `U_{n+1}` of the new sequence on `W`
 in the axial gauge of the mean transports (`stepBackgroundField`) by at most `C_s B₃ ε'`, at every
 bond of a layer of `{Ω'_i}` with both ends in `Y` (`Data.DeviationOnLayersLe`).  With
-`lem:logarithm`(ii) this is the Core's `𝖣 = e^{iB}𝖵` with `‖B‖_∞ ≤ 2 C_s B₃ ε'`.
+`lem:logarithm`(ii), (iii) this is the Core's `𝖣 = e^{iB}𝖵` with `‖B‖_∞ ≤ 2 C_s B₃ ε'`.
 
 The Core's proof.  Let `c` be a bond of the layer `i` of `{Ω'_i}` with both ends in
 `Y ⊆ W ∩ Ω_n`; `i ≤ n + 1` as `Ω_{n+2} = ∅`.
 * `i = n + 1`: `c` has an end in `Ω'_{n+1} ⊆ Ω_{n+1}`, so it is a bond of the layer `n + 1` of the
-  new sequence, at which `M^{n+1}(U_{n+1})(c)` is the datum `V_{n+1}(c)` (`thm:minimiser`(i),
-  `eqOnLayer_succ`), as is the datum `M^{n+1}(Q^{s*}_{n+1}V_{n+1})(c)` of `U_Y`
-  (`fieldAverage_straightExt_self`).  The deviation is `0`.
+  new sequence, and the deviation is `0`
+  (`IsLocalisedBackgroundSetting.mixedData_eqOnLayers`).
 * `i ≤ n`: the ends lie both in `Ω_{n+1}` or both off it
   (`IsLocalisedBackgroundSetting.centre_mem_Ω_succ_iff`, by the two properties of the lemma), that
   is, both in the layer `Ω_j \ Ω_{j+1}` with `j = n + 1` or both in that with `j = n`, and the
@@ -170,13 +223,12 @@ The Core's proof.  Let `c` be a bond of the layer `i` of `{Ω'_i}` with both end
   `M^j(U_{n+1}) = V_j`; `cor:axial-straight`
   (`exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet`, with the rule `m`)
   bounds the deviation by `C_s B₃ ε'`.  For the bonds of the layer `n` of the new sequence the Core
-  has the deviation `0`, which is not needed here.
+  has the deviation `0`, by the same lemma, which is not needed here.
 
 At a bond with one end in `Ω_{n+1}` and the other off it the Core multiplies the datum of `U_Y` by
 a mean transport of `V_n`, and `mixedData` carries no such factor: such a bond is a bond of the
 layer `n + 1`, where the factor is `1`. -/
-theorem exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+theorem exists_mixedData_deviationOnLayersLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ c : ℝ, 0 < c ∧ ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
       ∀ (eMc : ℕ) ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄
       ⦃R : ℕ⦄ ⦃D : DomainSeq S e he R⦄ ⦃heMc : eMc ≤ S.mT⦄ ⦃D' : DomainSeq S eMc heMc 27⦄
@@ -218,15 +270,12 @@ theorem exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier] (hr : G.
       (not_le.1 h) c hcL
   have hΩ : ∀ x, x ∉ D.Ω (n + 1 + 1) := fun x hx ↦ notMem_empty x (hX.Ω_eq_empty ▸ hx)
   rcases hin.eq_or_lt with rfl | hin
-  · -- a bond of the layer `n + 1` of the new sequence: both data are `V_{n+1}`
-    have hcD' := hcD.imp (fun h ↦ hX.Ω_subset _ h) fun h ↦ hX.Ω_subset _ h
-    have hcm : c ∈ D.layerBonds (n + 1) hi := D.mem_layerBonds.2 ⟨hcD', hΩ _, hΩ _⟩
-    have h₁ : fieldAverage S hr (n + 1) hi (U.extend V.background) c.1 c.2 = V' c.1 c.2 :=
-      (hU.2 _ hi c hcm hcW hcW').trans (hX.eqOnLayer_succ c hcm hcW hcW')
-    have h₂ : mixedData S hr (D.Ω (n + 1)) n hn V' Vn (n + 1) c.1 c.2 = V' c.1 c.2 :=
-      (mixedData_of_mem hi (Scales.mem_bondsMeeting.2 hcD')).trans
-        (congrFun (congrFun (fieldAverage_straightExt_self S hr hi V') c.1) c.2)
-    rw [bondDeviation_congr (h₁.trans h₂.symm) rfl, bondDeviation_self]
+  · -- a bond of the layer `n + 1` of the new sequence: the data agree
+    have hcm : c ∈ D.layerBonds (n + 1) hi := D.mem_layerBonds.2
+      ⟨hcD.imp (fun h ↦ hX.Ω_subset _ h) fun h ↦ hX.Ω_subset _ h, hΩ _, hΩ _⟩
+    have h := (hX.mixedData_eqOnLayers hK (TransportRule.mean S hr hG)).layer _ hi c hcm hc hc'
+    rw [hV] at h
+    rw [bondDeviation_congr h.symm rfl, bondDeviation_self]
     exact zero_le
   have hiff := hX.centre_mem_Ω_succ_iff (Nat.le_of_lt_succ hin) hcL hc hc'
   by_cases h₁ : (S.cells i hi).centre c.2 ∈ D.Ω (n + 1)
@@ -322,8 +371,9 @@ numbers `a_∘`, `C_c`, `C_s`, `C_gm` and `δ₂` at which, in every setting of 
 and (ii) of the lemma hold with the rule `m` of the mean transports (`LocalisedComparison`).
 
 The Core's proof.  The averages `𝖵` of `U_{n+1}` on the layers of `{Ω'_i}` are regular with the
-constant `ε_⋆`, and the data of `U_Y` are `𝖣 = e^{iB}𝖵` with `B = 0` off the set `S` and
-`‖B‖_∞ ≤ 2 C_s B₃ ε'` (`cor:axial-straight`; the proof of `exists_mixedDataRegular`).
+constant `ε_⋆`, and the data of `U_Y` are `𝖣 = e^{iB}𝖵` with `B = 0` off the set `S`
+(`IsLocalisedBackgroundSetting.mixedData_eq_of_notMem_collarBonds`) and `‖B‖_∞ ≤ 2 C_s B₃ ε'`
+(`cor:axial-straight`, `exists_mixedData_deviationOnLayersLe`, with `lem:logarithm`(ii), (iii)).
 *(i)*: `prop:comparison`(ii), (iii) give `𝓗'` with `eq:comparison` and `w` such that
 `(e^{ia₀𝓗'}U_{n+1})^w` is the minimal configuration of `{Ω'_i}` for the data `𝖣` in the axial
 gauge, which is `U_Y` by the uniqueness
@@ -337,6 +387,7 @@ theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
       K.LocalisedComparison hr hG eMc Q := by
   have _ := @gauged_bound
   have _ := @exists_mixedData_deviationOnLayersLe
+  have _ := @IsLocalisedBackgroundSetting.mixedData_eq_of_notMem_collarBonds
   have _ := @IsMinimalOrbit.exists_mixedDataRegular
   sorry
 

@@ -125,6 +125,16 @@ theorem ofRetained_axial : ofRetained S hr hG .axial = ax G S :=
 theorem ofRetained_mean : ofRetained S hr hG .mean = mean S hr hG :=
   rfl
 
+/-- **The Core's two rules are those of upstream's names**: a rule is `ax` or `m` iff it is
+`ofRetained t` for some `t`.  This turns a hypothesis on an abstract rule into one on `t`. -/
+theorem eq_ax_or_eq_mean_iff {𝔱 : TransportRule G S} :
+    𝔱 = ax G S ∨ 𝔱 = mean S hr hG ↔ ∃ t, ofRetained S hr hG t = 𝔱 := by
+  refine ⟨?_, ?_⟩
+  · rintro (rfl | rfl)
+    exacts [⟨.axial, rfl⟩, ⟨.mean, rfl⟩]
+  · rintro ⟨_ | _, rfl⟩
+    exacts [.inl rfl, .inr rfl]
+
 /-- **The Core's two rules transport the trivial field trivially.** -/
 theorem ofRetained_transportsOne (t : RetainedGauge.TransportRule) :
     (ofRetained S hr hG t).TransportsOne := by
