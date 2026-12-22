@@ -10,6 +10,11 @@ iterated integral when `B` is split into two sets.  In the proof of `thm:step-id
 (Balaban Core, `Continuum Limit Drafts/BALABAN_CORE.tex`), with the Haar measure on every bond, this
 is `dV_n = dV^{out}_n dV_n|_{𝖻(Ω_{n+1})}`.
 
+`GField.measurePreserving_splitEquiv` (`Lattice/Glue.lean`) is the splitting of the product of the
+Haar measures over all the bonds, along a set of bonds and its complement, as a map which preserves
+the measures.  Here the bonds which are integrated are themselves a set `B`, the others being fixed,
+and the measures are any σ-finite ones.
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.GField.glue_eq_curry_updateFinset`: gluing is Mathlib's

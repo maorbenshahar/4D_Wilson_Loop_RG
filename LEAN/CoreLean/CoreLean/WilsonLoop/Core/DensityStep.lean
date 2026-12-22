@@ -84,7 +84,8 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   components, `𝔑`, `𝔚`, `𝗃_b` and the factors `𝗓_c` of `lem:jacobian-factor`), and their history
   set does not ask `def:history`(ii)(b),(c).  So no clause of `IsDensity` is claimed for
   `T ϱ_n` here; the measure is the Core's.  `lem:step-term` itself rests on
-  `HistoryTests.integral_labelTest_eq_sum_step` (`thm:step-identity`, `sorry`).
+  `HistoryTests.integral_labelTest_eq_sum_step` (`thm:step-identity`), some steps of whose proof are
+  still `sorry` (`Core/StepIdentityProof.lean`).
 * **The couplings.**  `DensityCouplings` holds the couplings, the coefficients and the families of
   regular terms of all the scales, so the couplings of `T ϱ_n` are those of `ϱ_n`; that its
   families at the scale `n + 1` are `𝐄^{(n+1)}`, `𝐄^{(n+1)}_c` (`thm:step-density`(ii)) is a

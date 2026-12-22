@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.StepTermSum
+import CoreLean.WilsonLoop.Core.StepIdentityProof
 
 /-!
 # The sum over the regions `Λ_{n+1}` outside the integrals over `V^{out}_n` and `W` — `eq:step-term`

@@ -860,6 +860,7 @@ import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
 import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.StepIdentity
+import CoreLean.WilsonLoop.Core.StepIdentityProof
 import CoreLean.WilsonLoop.Core.StepInnerGaussian
 import CoreLean.WilsonLoop.Core.StepInnerIntegral
 import CoreLean.WilsonLoop.Core.StepInnerOuter
