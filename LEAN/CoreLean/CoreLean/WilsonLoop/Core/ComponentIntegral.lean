@@ -54,10 +54,13 @@ owed: that the terms of the construction have such integrals.
   not vanish.  What `def:density`(iv) of the new term asks, "almost every field at which
   `χ_n(Ω_n) ≠ 0` has a history", is that at almost every such field the old history set has
   positive mass.  This clause gives it for every old term with this property, and is necessary for
-  it: where the new test function does not vanish, the old one does not at any old field over `V_n`,
-  almost every such old field is then in the old history set, and the mass of the integral is their
-  measure.  The carrier `S` plays no part in this, since neither the history set nor the test
-  function reads the integrand or `Π^Θ_X`.
+  it at almost every field of the new term: where the new test function does not vanish, the old one
+  does not at any old field over `V_n`, almost every such old field is then in the old history set,
+  and the mass of the integral is their measure.  The clause asks more than that: at almost every
+  field `W` near `X`, for every field `V_n` of the torus which is `W` there.  Only `def:density`(iv)
+  needs it; the exponentiation `eq:r-exponentiation` of the new term does not.  The carrier `S`
+  plays no part in this, since neither the history set nor the test function reads the integrand or
+  `Π^Θ_X`.
   The expected proof of the clause: at such a `V_n` the averages of the minimiser `U_n(V_n)` are
   old fields over `V_n` at which every test of the stages is satisfied with room (`lem:old-tests`),
   and so are the fields near them.
@@ -214,7 +217,11 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 `lem:stage-coordinates`, `thm:r-operation`(v)), for every small and old component `X`: the integral
 is a change of variables on a set which carries the integrand of the term times `Π^Θ_X`; the old
 fields which it gives lie over the field `V_n` on the slab; its masses are bounded; and it does not
-vanish where the test function of a new label in which `X` is of the first class does not. -/
+vanish where the test function of a new label in which `X` is of the first class does not.  Here `𝔫`
+are the numbers of the stages of the operation at the order `n` (the tests, thresholds and
+couplings which `Π^Θ_X` and the test functions read), and `s` is the number of the critical sets
+with which the backgrounds `V^r_Λ` of the boxes in `Π^Θ_X` are formed (`def:box-background`(iii),
+`c₉ M^{-10}` in the Core; `DensityConstants.boxSmallness`). -/
 structure _root_.CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.IsConstruction
     [NeZero N] (D : f.ROperationData P) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ) : Prop where
   /-- `eq:stage-jacobian`, on a set which carries the integrand times `Π^Θ_X`. -/
@@ -226,12 +233,14 @@ structure _root_.CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.Is
   `V_n`. -/
   isOverSlab : ∀ X : t.label.largeComponents, t.label.IsSmallOld P.toOperationParams X →
     (D.integral X).IsOverSlab
-  /-- The masses `∫ J(W, β) dν(β)` are bounded. -/
+  /-- The masses `∫ J(W, β) dν(β)` are bounded.  The bound may depend on the term and on the
+  parameters: it gives the convergence of the integrals, not the bounds of
+  `thm:r-operation`(vi), which are uniform. -/
   exists_mass_le : ∀ X : t.label.largeComponents, t.label.IsSmallOld P.toOperationParams X →
     ∃ m : ℝ≥0, ∀ W, (D.integral X).mass W ≤ m
-  /-- Where the new test function does not vanish, neither does the mass, for almost every field:
-  the old fields over it, almost all of which have a history, have positive measure
-  (`def:density`(iv)). -/
+  /-- Where the new test function does not vanish, neither does the mass, for almost every field
+  near `X`: the old fields over it, almost all of which have a history, have positive measure
+  (`def:density`(iv)); see the implementation notes for what of it is necessary. -/
   mass_ne_zero : ∀ (ρ : t.label.RChoice), ρ.TreatsSmallOld P.toOperationParams →
     ∀ X : t.label.largeComponents, X.1 ∈ ρ.first →
       ∀ᵐ W ∂(Measure.pi fun _ : t.label.offBoxBonds P X ↦ haar G), ∀ V : GField G (C.cellNum n),
