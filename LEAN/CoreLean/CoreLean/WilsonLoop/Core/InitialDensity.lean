@@ -20,6 +20,7 @@ that it is a density of the order `0` (`Core/Density.lean`, `def:density`).
 * `CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm`,
   `CoreLean.WilsonLoop.Density.isDensity_initial`: `ϱ₀` is a density of the order `0`, for every
   choice of numbers and spaces (Core, the proof of `thm:inductive`).
+* `CoreLean.WilsonLoop.Density.initialWeight_smul`: the weight of `ϱ₀` is gauge invariant.
 -/
 
 open MeasureTheory
@@ -50,6 +51,13 @@ theorem norm_initialWeight_le_one [NeZero N] (g₀ : ℝ) (V : GField G (C.cellN
   rw [initialWeight, Complex.norm_exp, Real.exp_le_one_iff, Complex.neg_re, neg_nonpos]
   exact re_plaquetteAction_nonneg (fun _ ↦ inv_nonneg.2 (sq_nonneg _))
     (GField.isGaugeField_toConfig _)
+
+/-- **The weight of `ϱ₀` is gauge invariant** (Core `lem:action`(ii)). -/
+@[simp]
+theorem initialWeight_smul (g₀ : ℝ) (u : GaugeTransform G.carrier (C.cellNum 0))
+    (V : GField G (C.cellNum 0)) : initialWeight g₀ (u • V) = initialWeight g₀ V := by
+  simp only [initialWeight, GField.toConfig_cast, GField.toConfig_smul_eq_gauge,
+    Config.cast_gauge, weightedAction_gauge]
 
 end Density
 

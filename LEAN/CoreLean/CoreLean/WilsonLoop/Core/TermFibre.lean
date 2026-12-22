@@ -143,6 +143,13 @@ theorem toBlock_fibrePoint (φ : f.Fields) (Vj : t.haarBonds → G.carrier) :
     t.toBlock (f.fibrePoint φ Vj) = GField.glue t.haarBonds Vj (f.rest φ) := by
   rw [f.toBlock_eq, split_fibrePoint]
 
+/-- **The block field of the fibre point of `φ` and `V` is `V`**, for the fields `V` of the fibre
+of `φ`, the extensions of `rest φ` into the Haar bonds. -/
+theorem toBlock_fibrePoint_restrict_of_mem_extensions (φ : f.Fields) {V : GField G (C.cellNum n)}
+    (hV : V ∈ GField.extensions t.haarBonds (f.rest φ)) :
+    t.toBlock (f.fibrePoint φ (GField.restrict t.haarBonds V)) = V := by
+  rw [toBlock_fibrePoint, GField.glue_restrict_of_mem_extensions hV]
+
 /-- A field of the term is the fibre point of its fields of the components and of its block field
 on the Haar bonds. -/
 theorem fibrePoint_restrict_toBlock (x : t.Field) :
