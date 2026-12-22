@@ -27,6 +27,8 @@ the forest from the roots (`RootedForest.transform`).
   rooted outside `A`, with its parents, parent bonds and heights.
 * `CoreLean.WilsonLoop.RootedForest.transform`: the gauge transformation, `1` off `A`, which puts
   a field into the gauge of the forest.
+* `CoreLean.WilsonLoop.forestGauge A T`: the same transformation as a function of the sets `A` and
+  `T`, with no forest among its arguments; `1` where `T` is not a forest which spans `A`.
 * `CoreLean.WilsonLoop.RootedForest.comap`: the pull-back of a forest along a permutation of the
   sites and one of the bonds which preserve the ends of the bonds (a symmetry of the lattice).
 * `CoreLean.WilsonLoop.RootedForest.copy`: a forest on sets equal to its own.
@@ -41,6 +43,11 @@ the forest from the roots (`RootedForest.transform`).
   transformation of the points of `A` equals `1` on `T`.
 * `CoreLean.WilsonLoop.RootedForest.existsUnique_mem_orbit_eq_one`: exactly one element of an
   orbit of these transformations equals `1` on `T`.
+* `CoreLean.WilsonLoop.RootedForest.transform_congr`,
+  `CoreLean.WilsonLoop.RootedForest.transform_smul`,
+  `CoreLean.WilsonLoop.RootedForest.measurable_transform`: the transformation reads the field on `T`
+  only, is `u_V w⁻¹` at the gauge transform of `V` by a transformation `w` of the points of `A`, and
+  is measurable in the field.
 
 ## Implementation notes
 
@@ -93,6 +100,13 @@ variable {A : Set (Site n)} {T : Set (Fin 4 × Site n)} (F : RootedForest A T)
 /-- A point of `A` is not its own parent. -/
 theorem parent_ne {x : Site n} (hx : x ∈ A) : F.parent x ≠ x := fun h ↦
   (F.height_lt x hx (h.symm ▸ hx)).ne (by rw [h])
+
+include F in
+/-- **Every bond of the forest has an end in `A`**, the point whose parent bond it is. -/
+theorem exists_mem_bondEnds_of_mem {b : Fin 4 × Site n} (hb : b ∈ T) :
+    ∃ x ∈ bondEnds b, x ∈ A := by
+  obtain ⟨x, hx, rfl⟩ := F.exists_parentBond_eq b hb
+  exact ⟨x, by simp [F.bondEnds_parentBond x hx], hx⟩
 
 /-! ### The gauge of a forest -/
 
@@ -197,6 +211,56 @@ theorem existsUnique_mem_orbit_eq_one :
   rintro _ ⟨⟨⟨u', hu'⟩, rfl⟩, h1⟩
   exact congrArg (· • V) (huniq u' ⟨hu', h1⟩)
 
+/-! ### The transformation as a function of the field -/
+
+variable {V} {V' : Fin 4 → Site n → K}
+
+/-- **The transformation of the forest reads the field on the bonds of the forest only.** -/
+theorem transform_congr (h : ∀ b ∈ T, V b.1 b.2 = V' b.1 b.2) : F.transform V = F.transform V' :=
+  F.eq_transform V' (F.transform_mem_trivialOff V) fun b hb ↦
+    ((GaugeTransform.smul_apply_eq_iff _ V V' b.1 b.2).2 (h b hb)).symm.trans
+      (F.smul_transform_apply_eq_one V hb)
+
+/-- The transformation of the forest is `1` at a field which equals `1` on its bonds. -/
+theorem transform_eq_one (h : ∀ b ∈ T, V b.1 b.2 = 1) : F.transform V = 1 :=
+  (F.eq_transform V (one_mem _) fun b hb ↦ by rw [one_smul, h b hb]).symm
+
+/-- **The transformation of the forest at a gauge transform**: `u_{V^w} = u_V w⁻¹` for a
+transformation `w` of the points of `A`. -/
+theorem transform_smul {w : GaugeTransform K n} (hw : w ∈ GaugeTransform.trivialOff A) :
+    F.transform (w • V) = F.transform V * w⁻¹ :=
+  (F.eq_transform (w • V) (mul_mem (F.transform_mem_trivialOff V) (inv_mem hw)) fun b hb ↦ by
+    rw [mul_smul, inv_smul_smul, F.smul_transform_apply_eq_one V hb]).symm
+
+/-- **The representative of a field in the gauge of the forest is gauge invariant** under the
+transformations of the points of `A`. -/
+theorem transform_smul_smul {w : GaugeTransform K n} (hw : w ∈ GaugeTransform.trivialOff A) :
+    F.transform (w • V) • w • V = F.transform V • V := by
+  rw [F.transform_smul hw, mul_smul, inv_smul_smul]
+
+/-- **The transformation of the forest is a measurable function of the field**: its values are
+products along the paths of the forest of values of the field and their inverses. -/
+theorem measurable_transform [MeasurableSpace K] [MeasurableMul₂ K] [MeasurableInv K] :
+    Measurable fun V : Fin 4 → Site n → K ↦ F.transform V := by
+  suffices ∀ k x, F.height x = k → Measurable fun V : Fin 4 → Site n → K ↦ F.transform V x from
+    GaugeTransform.measurable_ofFun.comp (Measurable.of_eval fun x ↦ this _ x rfl)
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro x hk
+    by_cases hx : x ∈ A
+    · have hstep : Measurable fun V : Fin 4 → Site n → K ↦ F.step V x := by
+        unfold step
+        split_ifs <;> fun_prop
+      simp_rw [F.transform_apply_of_mem _ hx]
+      refine Measurable.mul ?_ hstep
+      by_cases hp : F.parent x ∈ A
+      · exact ih _ (hk ▸ F.height_lt x hx hp) _ rfl
+      · simp_rw [F.transform_apply_of_notMem _ hp]
+        exact measurable_const
+    · simp_rw [F.transform_apply_of_notMem _ hx]
+      exact measurable_const
+
 end Gauge
 
 /-! ### Copies and pull-backs -/
@@ -235,6 +299,58 @@ def comap (e : Site n ≃ Site n) (f : Equiv.Perm (Fin 4 × Site n))
     exact ⟨e.symm y, by simpa using hy, by simp [hyb]⟩
 
 end RootedForest
+
+/-! ### The transformation as a function of the sets `A` and `T` -/
+
+section ForestGauge
+
+variable {A : Set (Site n)} {T : Set (Fin 4 × Site n)} {K : Type*} [Group K]
+
+open Classical in
+/-- **The transformation which puts a field into the gauge of a forest**, as a function of the sets
+`A` and `T`: the gauge transformation of the points of `A` whose gauge transform of `V` equals `1`
+on `T`, if `T` is a forest which spans `A` and is rooted outside `A`, and `1` otherwise.  It does
+not depend on the parents and the heights of the forest (`forestGauge_eq`). -/
+def forestGauge (A : Set (Site n)) (T : Set (Fin 4 × Site n)) (V : Fin 4 → Site n → K) :
+    GaugeTransform K n :=
+  if h : Nonempty (RootedForest A T) then h.some.transform V else 1
+
+/-- `forestGauge` is the transformation of every forest on `A` and `T`. -/
+theorem forestGauge_eq (F : RootedForest A T) (V : Fin 4 → Site n → K) :
+    forestGauge A T V = F.transform V := by
+  have h : Nonempty (RootedForest A T) := ⟨F⟩
+  rw [forestGauge, dite_eq_left h]
+  exact F.eq_transform V (h.some.transform_mem_trivialOff V)
+    fun _ hb ↦ h.some.smul_transform_apply_eq_one V hb
+
+/-- Where `T` is not a forest which spans `A`, `forestGauge` is `1`. -/
+theorem forestGauge_of_isEmpty [h : IsEmpty (RootedForest A T)] (V : Fin 4 → Site n → K) :
+    forestGauge A T V = 1 := by
+  rw [forestGauge, dite_eq_right (not_nonempty_iff.2 h)]
+
+/-- `forestGauge` is a gauge transformation of the points of `A`. -/
+theorem forestGauge_mem_trivialOff (V : Fin 4 → Site n → K) :
+    forestGauge A T V ∈ GaugeTransform.trivialOff A := by
+  unfold forestGauge
+  split_ifs with h
+  · exact h.some.transform_mem_trivialOff V
+  · exact one_mem _
+
+/-- The gauge transform by `forestGauge` equals `1` on the bonds of the forest. -/
+theorem forestGauge_smul_apply_eq_one (F : RootedForest A T) (V : Fin 4 → Site n → K)
+    {b : Fin 4 × Site n} (hb : b ∈ T) : (forestGauge A T V • V) b.1 b.2 = 1 := by
+  rw [forestGauge_eq F]
+  exact F.smul_transform_apply_eq_one V hb
+
+/-- `forestGauge` is a measurable function of the field, whether `T` is a forest or not. -/
+theorem measurable_forestGauge [MeasurableSpace K] [MeasurableMul₂ K] [MeasurableInv K] :
+    Measurable fun V : Fin 4 → Site n → K ↦ forestGauge A T V := by
+  unfold forestGauge
+  split_ifs with h
+  · exact h.some.measurable_transform
+  · exact measurable_const
+
+end ForestGauge
 
 end WilsonLoop
 
