@@ -1,6 +1,5 @@
-import CoreLean.LocalisedBackgroundArith
 import CoreLean.MovedTransports
-import CoreLean.WilsonLoop.Core.AxialStraightAverages
+import CoreLean.WilsonLoop.Core.AxialStraightData
 import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 import CoreLean.WilsonLoop.Core.RegularDataPerturbation
@@ -18,9 +17,9 @@ every block size `M_c` beyond a bound.
 
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_mixedData_deviationOnLayersLe`: the data of
   `U_Y` deviate from the averages of `U_{n+1}` by at most `C_s B₃ ε'` on the bonds of the layers
-  of `{Ω'_i}` in `Y`, with `C_s` depending on `G`, `r_G` and `L` only (`sorry`:
-  `cor:axial-straight`, `exists_bondDeviation_fieldAverage_straightExt_le`, with the two
-  properties of the lemma).
+  of `{Ω'_i}` in `Y`, with `C_s` depending on `G`, `r_G` and `L` only (`cor:axial-straight`,
+  `exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet`, with the two
+  properties of the lemma, `IsLocalisedBackgroundSetting.centre_mem_Ω_succ_iff`).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_mixedDataRegular`: the data of
   `U_Y` are regular, from the regularity of the averages of `U_{n+1}` (`lem:two-minimisers`(i),
   `isRegularData_averages_extend_of_mem_regularFields`), the deviation, and
@@ -55,6 +54,65 @@ namespace MinimiserConstants
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
+/-- **A bond of a layer `i ≤ n` of `{Ω'_i}` in `Y` does not leave `Ω_{n+1}`** (Core, the remark
+after `lem:localised-background`: such a bond "is not a bond of a layer of the new sequence, whose
+layers below `n + 1` lie outside `Ω_{n+1}`; so it lies in `S` by the first property, and the second
+property excludes it"): in the setting of the lemma, of the two ends of a bond of the layer `i ≤ n`
+of `{Ω'_i}` with both ends in `Y`, either both lie in `Ω_{n+1}` or neither does.  If one does, the
+bond has an end within `20 M_c a_{n+1}` of the complement of `Y`, and both ends lie within
+`20 M_c a_{n+1} + a_i ≤ 21 M_c a_{n+1}` of it and within `a_i < 2 a_{n+1}` of each other. -/
+theorem IsLocalisedBackgroundSetting.centre_mem_Ω_succ_iff {eMc : ℕ} {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {heMc : eMc ≤ S.mT}
+    {D' : DomainSeq S eMc heMc 27} {heM₁ : K.eM₁ ≤ S.mT + S.k} {W : D.Support K.eM₁ heM₁ K.R₂}
+    {Y : D'.Support K.eM₁ heM₁ K.R₂} {n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S}
+    {V' : GField G (S.cellNum (n + 1))} {Vn : GField G (S.cellNum n)} {ε : ℝ}
+    (hX : K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε) {i : ℕ} (hin : i ≤ n)
+    {hi : i ≤ S.k} {c : Fin 4 × Site (S.cellNum i)} (hcL : c ∈ D'.layerBonds i hi)
+    (hc : (S.cells i hi).centre c.2 ∈ Y.sites)
+    (hc' : (S.cells i hi).centre (c.2 + unit _ c.1) ∈ Y.sites) :
+    (S.cells i hi).centre c.2 ∈ D.Ω (n + 1) ↔
+      (S.cells i hi).centre (c.2 + unit _ c.1) ∈ D.Ω (n + 1) := by
+  by_contra hne
+  have hanti : D.Ω (n + 1) ⊆ D.Ω (i + 1) := D.Ω_anti (by omega)
+  -- the bond is not a bond of the layer `i` of the new sequence, which does not meet `Ω_{i+1}`
+  have hcD : c ∉ D.layerBonds i hi := fun h ↦ by
+    obtain ⟨-, h₁, h₂⟩ := D.mem_layerBonds.1 h
+    exact hne (iff_of_false (mt (@hanti _) h₁) (mt (@hanti _) h₂))
+  -- its ends lie within `a_i` of each other
+  have hd : Blocks.dinf ((S.cells i hi).centre c.2) ((S.cells i hi).centre (c.2 + unit _ c.1)) ≤
+      S.L ^ (n + 1) :=
+    ((S.cells i hi).dinf_centre_add_unit_le c.2 c.1).trans
+      (Nat.pow_le_pow_right S.L_pos (by omega))
+  have hd' := (Blocks.dinf_comm _ _).trans_le hd
+  have hpow : 0 < S.L ^ (n + 1) := pow_pos S.L_pos _
+  have hMc : S.L ^ (n + 1) ≤ S.L ^ eMc * S.L ^ (n + 1) :=
+    Nat.le_mul_of_pos_left _ (pow_pos S.L_pos _)
+  -- a point within `a_{n+1}` of a point near the complement of `Y` is near it
+  have hnear : ∀ x y : Site S.size, Blocks.dinf x y ≤ S.L ^ (n + 1) →
+      y ∈ siteNbhd Y.sitesᶜ (20 * S.L ^ eMc * S.L ^ (n + 1)) →
+      x ∈ siteNbhd Y.sitesᶜ (21 * S.L ^ eMc * S.L ^ (n + 1)) := fun x y hxy hy ↦ by
+    obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1 hy
+    refine mem_siteNbhd.2 ⟨z, hz, (Blocks.dinf_triangle x y z).trans ?_⟩
+    rw [mul_assoc] at hyz ⊢
+    omega
+  have hself : ∀ x : Site S.size, Blocks.dinf x x ≤ S.L ^ (n + 1) := fun x ↦ by simp
+  obtain ⟨hn₁, hn₂⟩ : (S.cells i hi).centre c.2 ∈
+        siteNbhd Y.sitesᶜ (21 * S.L ^ eMc * S.L ^ (n + 1)) ∧
+      (S.cells i hi).centre (c.2 + unit _ c.1) ∈
+        siteNbhd Y.sitesᶜ (21 * S.L ^ eMc * S.L ^ (n + 1)) := by
+    rcases Scales.mem_bondsMeeting.1
+      (hX.layerBonds_sdiff_subset i hi (mem_sdiff.2 ⟨hcL, hcD⟩)) with h | h
+    · exact ⟨hnear _ _ (hself _) h, hnear _ _ hd' h⟩
+    · exact ⟨hnear _ _ hd h, hnear _ _ (hself _) h⟩
+  -- so the second property puts both ends in `Ω_{n+1}` if one is
+  refine hne ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · refine (hX.mem_or_le_dinf _ hc' hn₂).resolve_right fun h' ↦ ?_
+    have := (h' _ h).trans hd'
+    omega
+  · refine (hX.mem_or_le_dinf _ hc hn₁).resolve_right fun h' ↦ ?_
+    have := (h' _ h).trans hd
+    omega
+
 /-- **The data of `U_Y` are near the averages of `U_{n+1}`** (Core, the proof of
 `lem:localised-background`, "the function `B`", by `cor:axial-straight`): for a compact connected
 group there are numbers `C_s ≥ 1` and `c > 0`, depending on `G`, `r_G` and `L` only, such that for
@@ -67,34 +125,23 @@ bond of a layer of `{Ω'_i}` with both ends in `Y` (`Data.DeviationOnLayersLe`).
 
 The Core's proof.  Let `c` be a bond of the layer `i` of `{Ω'_i}` with both ends in
 `Y ⊆ W ∩ Ω_n`; `i ≤ n + 1` as `Ω_{n+2} = ∅`.
-* *`c` is a bond of the layer `i` of the new sequence.*  Then `i ≥ n`, the ends being in `Ω_n`, and
-  `M^i(U_{n+1})(c)` is the datum `V_i(c)` of the new sequence (`thm:minimiser`(i),
-  `def:support`(ii)), which is `V_{n+1}(c)` or `V_n(c)` (`eqOnLayer_succ`, `eqOnLayer`); the datum
-  of `U_Y` at `c` is `M^{n+1}(Q^{s*}_{n+1}V_{n+1})(c) = V_{n+1}(c)` for `i = n + 1`, when `c` has an
-  end in `Ω_{n+1}`, and `M^n(Q^{s*}_n V_n)(c) = V_n(c)` for `i = n`, when it has none
+* `i = n + 1`: `c` has an end in `Ω'_{n+1} ⊆ Ω_{n+1}`, so it is a bond of the layer `n + 1` of the
+  new sequence, at which `M^{n+1}(U_{n+1})(c)` is the datum `V_{n+1}(c)` (`thm:minimiser`(i),
+  `eqOnLayer_succ`), as is the datum `M^{n+1}(Q^{s*}_{n+1}V_{n+1})(c)` of `U_Y`
   (`fieldAverage_straightExt_self`).  The deviation is `0`.
-* *Otherwise* `c` has an end within `20 M_c a_{n+1}` of the complement of `Y` (the first property,
-  `layerBonds_sdiff_subset`), so both ends lie within `21 M_c a_{n+1}` of it (upstream's
-  `LocalisedBackgroundArith.boundary_distance`), and by the second property (`mem_or_le_dinf`)
-  both lie in `Ω_{n+1}`, or both at a distance of at least `2 a_{n+1}` from it, their distance
-  being `a_i < 2 a_{n+1}`.  In the first case `i ≤ n`, the blocks `B^{n+1}` of the ends lie in
-  `Ω_{n+1} ⊆ W`, where `U_{n+1}` is in the axial gauge of the blocks of `T^{(n+1)}`
-  (`def:axial-gauge`) with plaquettes at most `B₃ ε' (a₀/a_{n+1})²` and
-  `M^{n+1}(U_{n+1}) = V_{n+1}`; `cor:axial-straight` with `j = n + 1` bounds
-  `‖M^i(U_{n+1})(c) - M^i(Q^{s*}_{n+1}V_{n+1})(c)‖` by `C_s B₃ ε'`.  In the second case `i < n`,
-  the blocks `B^n` of the ends lie in `Ω_n \ Ω_{n+1}` and in `W`, where `U_{n+1}` is in the axial
-  gauge of the blocks of `T^{(n)}` with plaquettes at most `B₃ ε' (a₀/a_n)²` and
-  `M^n(U_{n+1}) = V_n`; `cor:axial-straight` with `j = n` gives the same bound for
-  `M^i(Q^{s*}_n V_n)(c)`.
+* `i ≤ n`: the ends lie both in `Ω_{n+1}` or both off it
+  (`IsLocalisedBackgroundSetting.centre_mem_Ω_succ_iff`, by the two properties of the lemma), that
+  is, both in the layer `Ω_j \ Ω_{j+1}` with `j = n + 1` or both in that with `j = n`, and the
+  datum of `U_Y` at `c` is `M^i(Q^{s*}_j V_j)(c)`.  There `U_{n+1}` is in the axial gauge of the
+  blocks of `T^{(j)}` (`def:axial-gauge`) with plaquettes at most `B₃ ε' (a₀/a_j)²`, and
+  `M^j(U_{n+1}) = V_j`; `cor:axial-straight`
+  (`exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet`, with the rule `m`)
+  bounds the deviation by `C_s B₃ ε'`.  For the bonds of the layer `n` of the new sequence the Core
+  has the deviation `0`, which is not needed here.
 
-No bond of a layer of `{Ω'_i}` with both ends in `Y` has one end in `Ω_{n+1}` and the other off it,
-unless it is a bond of the layer `n + 1`: the Core multiplies the datum of `U_Y` at such a bond by
-a mean transport of `V_n`, and `mixedData` carries no such factor.
-
-`cor:axial-straight` for `fieldAverage`, `straightExt` and the chains of a rule `ax` or `m` (here
-the rule `m`, `Or.inr rfl`), on a union of blocks (here the blocks of the two ends of `c`, which
-are one block or two), is `exists_bondDeviation_fieldAverage_straightExt_le`
-(`Core/AxialStraightAverages.lean`). -/
+At a bond with one end in `Ω_{n+1}` and the other off it the Core multiplies the datum of `U_Y` by
+a mean transport of `V_n`, and `mixedData` carries no such factor: such a bond is a bond of the
+layer `n + 1`, where the factor is `1`. -/
 theorem exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ c : ℝ, 0 < c ∧ ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
@@ -109,9 +156,61 @@ theorem exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier] (hr : G.
         (Data.averages hr (stepBackgroundField hr D W.sites hG (TransportRule.mean S hr hG)
           K.a₀v K.a₁v V))
         (Cs * (K.B₃ * ε)) := by
-  have _ := @LocalisedBackgroundArith.boundary_distance
-  have _ := @exists_bondDeviation_fieldAverage_straightExt_le
-  sorry
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
+    exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet hr hG L
+  refine ⟨Cs, hCs, cs, hcs, fun K hK eMc S e he R D heMc D' heM₁ W Y n hn V V' Vn ε hX hε ↦ ?_⟩
+  intro i hi c hcL hc hc'
+  have : NeZero R := ⟨by have := hX.twentySeven_le; omega⟩
+  have hδ : 0 ≤ K.B₃ * ε := mul_nonneg K.B₃_nonneg hX.ε_nonneg
+  -- the minimal configuration `U_{n+1}` of the new sequence
+  obtain ⟨U, hUe⟩ : ∃ U, axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V =
+    U := ⟨_, rfl⟩
+  have hM := hK.minimiserHyp hX.fits W
+  have hreg := hX.isRegularData.mono hX.ε_le_a₁v
+  have hU : U ∈ constraintSet hr D W.sites hG (K.B₃ * ε) V := hUe ▸
+    ⟨hM.axialMinimiser_mem_regularFields _ hX.ε_nonneg hX.ε_le_a₁v hX.isRegularData,
+      (hM.isMinimal_axialMinimiser _ hreg).1.2⟩
+  have hax : D.IsAxialGaugeOn W.sites (TransportRule.mean S hr hG) hr V U :=
+    hUe ▸ hM.isAxialGaugeOn_axialMinimiser _ hreg
+  have hV : Data.averages hr (stepBackgroundField hr D W.sites hG (TransportRule.mean S hr hG)
+      K.a₀v K.a₁v V) i = fieldAverage S hr i hi (U.extend V.background) := by
+    rw [stepBackgroundField, hUe, Data.averages_apply_of_le]
+  have key := H hX.fits.L_eq .mean D W.Ω_one_subset hδ hε U hU
+    hax
+  rw [hV, bondDeviation_comm]
+  -- the two ends of the bond
+  obtain ⟨hcW, hcΩ⟩ := mem_inter.1 (hX.Y_subset hc)
+  obtain ⟨hcW', hcΩ'⟩ := mem_inter.1 (hX.Y_subset hc')
+  obtain ⟨hcD, hcD₁, hcD₂⟩ := D'.mem_layerBonds.1 hcL
+  have hin : i ≤ n + 1 := by
+    by_contra h
+    exact D'.notMem_layerBonds_of_lt (subset_empty.1 (hX.Ω_eq_empty ▸ hX.Ω_subset (n + 2))) hi
+      (not_le.1 h) c hcL
+  have hΩ : ∀ x, x ∉ D.Ω (n + 1 + 1) := fun x hx ↦ notMem_empty x (hX.Ω_eq_empty ▸ hx)
+  rcases hin.eq_or_lt with rfl | hin
+  · -- a bond of the layer `n + 1` of the new sequence: both data are `V_{n+1}`
+    have hcD' := hcD.imp (fun h ↦ hX.Ω_subset _ h) fun h ↦ hX.Ω_subset _ h
+    have hcm : c ∈ D.layerBonds (n + 1) hi := D.mem_layerBonds.2 ⟨hcD', hΩ _, hΩ _⟩
+    have h₁ : fieldAverage S hr (n + 1) hi (U.extend V.background) c.1 c.2 = V' c.1 c.2 :=
+      (hU.2 _ hi c hcm hcW hcW').trans (hX.eqOnLayer_succ c hcm hcW hcW')
+    have h₂ : mixedData S hr (D.Ω (n + 1)) n hn V' Vn (n + 1) c.1 c.2 = V' c.1 c.2 :=
+      (mixedData_of_mem hi (Scales.mem_bondsMeeting.2 hcD')).trans
+        (congrFun (congrFun (fieldAverage_straightExt_self S hr hi V') c.1) c.2)
+    rw [bondDeviation_congr (h₁.trans h₂.symm) rfl, bondDeviation_self]
+    exact zero_le
+  have hiff := hX.centre_mem_Ω_succ_iff (Nat.le_of_lt_succ hin) hcL hc hc'
+  by_cases h₁ : (S.cells i hi).centre c.2 ∈ D.Ω (n + 1)
+  · -- both ends in `Ω_{n+1}`: the corollary with `j = n + 1`
+    exact (bondDeviation_congr rfl (mixedData_of_mem hi
+      (Scales.mem_bondsMeeting.2 (Or.inl h₁)))).trans_le
+      (key hn hX.eqOnLayer_succ hin.le c (mem_inter.2 ⟨hcW, mem_sdiff.2 ⟨h₁, hΩ _⟩⟩)
+        (mem_inter.2 ⟨hcW', mem_sdiff.2 ⟨hiff.1 h₁, hΩ _⟩⟩))
+  · -- both ends off `Ω_{n+1}`: the corollary with `j = n`
+    have h₂ := mt hiff.2 h₁
+    exact (bondDeviation_congr rfl (mixedData_of_notMem hi
+      (mt Scales.mem_bondsMeeting.1 (not_or.2 ⟨h₁, h₂⟩)))).trans_le
+      (key (Nat.le_of_succ_le hn) hX.eqOnLayer (Nat.le_of_lt_succ hin) c
+        (mem_inter.2 ⟨hcW, mem_sdiff.2 ⟨hcΩ, h₁⟩⟩) (mem_inter.2 ⟨hcW', mem_sdiff.2 ⟨hcΩ', h₂⟩⟩))
 
 /-- **The data of `U_Y` are regular** (Core, the proof of `lem:localised-background`): for a
 compact connected group and numbers `K` at which `thm:minimiser` holds, there is, for every block

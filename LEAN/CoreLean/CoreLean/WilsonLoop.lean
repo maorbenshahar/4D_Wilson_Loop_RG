@@ -46,6 +46,7 @@ import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialSmallness
 import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
 import CoreLean.WilsonLoop.Core.AxialStraightAverages
+import CoreLean.WilsonLoop.Core.AxialStraightData
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
