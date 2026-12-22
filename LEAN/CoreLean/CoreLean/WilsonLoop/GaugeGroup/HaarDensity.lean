@@ -330,6 +330,13 @@ theorem haarDensityZero_pos : 0 < haarDensityZero hG := by
     ((volume : Measure (LieSpace hG)).map (equivLieSub hG))
   rwa [haarDensityZero, haarDensity, map_zero]
 
+/-- **The constant `dim 𝔤 log g + log σ₀` of a bond** (Core, `eq:step-constant`,
+`eq:box-denominator`): the logarithm of the factor `g^{dim 𝔤} σ₀` with which the Haar measure of the
+field `V(b) = e^{igA(b)} V₀(b)` of a bond is, at `A = 0`, the Lebesgue measure of the variable
+`A(b)`. -/
+def haarBondConstant (g : ℝ) : ℝ :=
+  Module.finrank ℝ (LieSpace hG) * Real.log g + Real.log (haarDensityZero hG)
+
 variable {hG} in
 /-- **`σ` is positive on the ball `‖X‖ < log 2`** (Core, `lem:haar-density`), from the library's
 `HaarChartDensity.ExpChart.density_pos`. -/

@@ -110,10 +110,18 @@ def boxDensityCutoff (V : GField G (C.cellNum n)) : ℝ :=
 /-- **The constant `#(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀)`** of `eq:box-denominator` and
 `eq:box-density` (Core): the terms with `g_n` and `σ₀` of minus the logarithm of the Gaussian
 integral over the bonds `Λ_X ∖ G_r`, `σ₀` the density of the Haar measure at `1` in the exponential
-coordinates (`haarDensityZero`). -/
+coordinates (`haarDensityZero`).  Per bond it is minus the constant `dim 𝔤 log g_n + log σ₀` of
+`eq:step-constant` (`haarBondConstant`); `boxGaussianLog_eq` is the Core's form. -/
 def boxGaussianLog (hG : G.LieInput) : ℝ :=
-  #(ℓ.boxFreeBonds P X R) * (1 / 2 * Module.finrank ℝ (GaugeGroup.LieSpace hG) *
-    Real.log (𝔫.g n ^ (-2 : ℤ)) - Real.log (haarDensityZero hG))
+  -(#(ℓ.boxFreeBonds P X R) * haarBondConstant hG (𝔫.g n))
+
+/-- The constant of `eq:box-denominator` in the Core's form. -/
+theorem boxGaussianLog_eq (hG : G.LieInput) : ℓ.boxGaussianLog P X 𝔫 R hG =
+    #(ℓ.boxFreeBonds P X R) * (1 / 2 * Module.finrank ℝ (GaugeGroup.LieSpace hG) *
+      Real.log (𝔫.g n ^ (-2 : ℤ)) - Real.log (haarDensityZero hG)) := by
+  rw [boxGaussianLog, haarBondConstant, Real.log_zpow]
+  push_cast
+  ring
 
 /-- **The function `I^r_X`** (Core, `prop:box-denominator`), as the number which
 `eq:box-denominator` determines:
@@ -187,7 +195,9 @@ the bound `c` of `I^r_X` (`c = C₁₄ M⁵`): `𝒩^r_X > 0`, and `|I^r_X| ≤ 
 which `eq:box-denominator` determines (`log_boxNormaliser_eq`). -/
 structure BoxDenominatorProperty (hG : G.LieInput) (V : GField G (C.cellNum n)) (c : ℝ) :
     Prop where
+  /-- `𝒩^r_X > 0`. -/
   boxNormaliser_ne_zero : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0
+  /-- `|I^r_X| ≤ c`. -/
   abs_boxRemainder_le : |ℓ.boxRemainder P X 𝔫 R s hG V| ≤ c
 
 end Remainder
@@ -394,6 +404,7 @@ block size `M_c = L^{eMc}` and the number `c₉` of `prop:free-data`: a bound `C
 (`Label.BoxDenominatorProperty`).  `V^r_Λ` is formed with the small extensions of `prop:free-data`,
 `s = c₉ M^{-10}`. -/
 structure IsBoxDenominatorConstants (c₉ Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ) : Prop where
+  /-- `𝒩^r_X > 0` and `|I^r_X| ≤ Cd M⁵` in the regime of the proposition. -/
   property : K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
     ℓ.BoxDenominatorProperty P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V (Cd * (S.M : ℝ) ^ 5)
 
@@ -419,6 +430,8 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
     ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
       K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
+  -- the function `I` whose bound is claimed is a function of the outer field, as the Core says
+  have _ := @Label.DenominatorHyp.boxRemainder_glue
   sorry
 
 end WilsonLoop

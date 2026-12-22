@@ -455,12 +455,11 @@ variable {G} [CompactSpace G.carrier] (hG : G.LieInput)
 
 /-- **The constant of a step** (Core, `eq:step-constant`):
 `E^{(n)}_0(Ω_{n+1}) = #𝖻^*(Ω_{n+1})(dim 𝔤 log g_n + log σ₀) - (L⁴ - 1)#Ω^{(n+1)}_{n+1} log z_n`,
-with `z_n = z(g_n, ε_n)`, the bonds `𝖻^*(Ω_{n+1})` of the step (`Scales.stepStarBonds`) and the
-points `Ω^{(n+1)}_{n+1}` of `T^{(n+1)}` in `Ω_{n+1}`. -/
+with `z_n = z(g_n, ε_n)`, the constant of a bond (`haarBondConstant`), the bonds `𝖻^*(Ω_{n+1})` of
+the step (`Scales.stepStarBonds`) and the points `Ω^{(n+1)}_{n+1}` of `T^{(n+1)}` in `Ω_{n+1}`. -/
 def stepConstant (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k) (g ε : ℝ) (Ω : Finset (Site S.size)) :
     ℝ :=
-  #(S.stepStarBonds n hn Ω) *
-      (Module.finrank ℝ (LieSpace hG) * Real.log g + Real.log (haarDensityZero hG)) -
+  #(S.stepStarBonds n hn Ω) * haarBondConstant hG g -
     (S.L ^ 4 - 1 : ℕ) * #((S.cells (n + 1) hn).pointsIn Ω) * Real.log (gaugeNormalisation G g ε)
 
 end WilsonLoop
