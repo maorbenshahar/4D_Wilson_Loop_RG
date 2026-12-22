@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
 import CoreLean.WilsonLoop.Core.Scales
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -49,7 +50,12 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
 * `tendsto_couplingThreshold`: `c g (log g⁻²)^p → 0` as `g → 0⁺`.
 * `IsCouplingSequence.log_le_two_mul_log`: `log g_l⁻² ≤ 2 log g_n⁻²` for `l ≤ n` with
   `2 (n - l) ≤ (log g_n⁻²)²` (the proof of `lem:cascade-factor`(ii)).
+* `IsCouplingSequence.couplingThreshold_le_mul_sqrt`: `τ_n ≤ (1 + β₀) (n - l)^{1/2} τ_l` for
+  `l < n`, for a threshold `τ = c g (log g⁻²)^p` (`lem:cascade-factor`(i)).
 * `AdmissibleConstants.one_le_cascadeFactor`: the factor of the cascade is at least one.
+* `AdmissibleConstants.four_pow_le`: `4^m ≤ 4 x^{r_F}` if `L^m ≤ L x^r`.
+* `AdmissibleConstants.cascadeThreshold_eq_couplingThreshold`,
+  `.cascadeBackgroundThreshold_eq_couplingThreshold`: `δ̄_l` and `ε̄_l` are thresholds.
 * `AdmissibleConstants.couplingThreshold_le_cascadeThreshold`,
   `.cascadeThreshold_le_cascadeBackgroundThreshold`, `.cascadeThreshold_le_cascadeThreshold`:
   `ε_l ≤ δ̄_l ≤ ε̄_l`, and `δ̄_i ≤ δ̄_l` for `ĝ_i ≤ ĝ_l ≤ e^{-(p₀ + r_F)}`
@@ -59,6 +65,8 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
   reference couplings are positive, increasing and at most `γ`, and so the couplings are positive.
 * `ParameterSystem.IsAdmissible.log_rpow_le_R`, `.R_le_pow`: `R_j` is the smallest power of `L`
   above `(log ĝ_j⁻²)^r`.
+* `ParameterSystem.IsAdmissible.log_ref_anti`, `.R_le_mul`: `log ĝ_n⁻² ≤ log ĝ_l⁻²` for `l ≤ n`,
+  and `R_j ≤ L (log ĝ_j⁻²)^r`.
 * `ParameterSystem.IsAdmissible.ref_zpow_add_le`: `ĝ_l⁻² ≥ ĝ_n⁻² + c_g (n - l)` for `l ≤ n`
   (the remark after `def:admissible`).
 
@@ -228,6 +236,23 @@ theorem log_le_two_mul_log (hβ₀ : 0 ≤ β₀) (hβ : β₀ ≤ √2 - 1) (hl
     _ ≤ g n ^ (-2 : ℤ) * (g n ^ (-2 : ℤ) * g l ^ 2) := by gcongr
     _ = (g n ^ (-2 : ℤ)) ^ 2 * g l ^ 2 := by ring
 
+/-- **`τ_n ≤ (1 + β₀) (n - l)^{1/2} τ_l`** for `l < n ≤ k` and a threshold `τ = c g (log g⁻²)^p`
+with `c, p ≥ 0`, if `g_l ≤ g_n` and `log g_n⁻² ≥ 0` (Core `lem:cascade-factor`(i), the second
+inequality for each of the three families).  [WL] `lem:tube-thresholds`(ii) for the reference
+couplings of a tube follows from it (`Tube.threshold_le_mul_sqrt`). -/
+theorem couplingThreshold_le_mul_sqrt {c p : ℝ} (hβ₀ : 0 ≤ β₀) (hc : 0 ≤ c) (hp : 0 ≤ p)
+    (hln : l < n) (hn : n ≤ k) (hgl : 0 < g l) (hle : g l ≤ g n)
+    (hy : 0 ≤ Real.log (g n ^ (-2 : ℤ))) :
+    couplingThreshold c p (g n) ≤ (1 + β₀) * √((n : ℝ) - l) * couplingThreshold c p (g l) := by
+  have hlog := Real.log_zpow_le_log_zpow_of_nonpos (n := -2) (by norm_num) hgl hle
+  calc c * g n * Real.log (g n ^ (-2 : ℤ)) ^ p
+      ≤ c * ((1 + β₀) * √((n : ℝ) - l) * g l) * Real.log (g l ^ (-2 : ℤ)) ^ p := by
+        gcongr
+        exact h.le_mul_sqrt_mul l n hln hn
+    _ = (1 + β₀) * √((n : ℝ) - l) * couplingThreshold c p (g l) := by
+        rw [couplingThreshold]
+        ring
+
 end IsCouplingSequence
 
 /-! ### The constants of an admissible system -/
@@ -336,6 +361,28 @@ theorem cascadeExponent_nonneg (L : ℕ) : 0 ≤ a.cascadeExponent L :=
   div_nonneg (mul_nonneg (by linarith [a.two_le_r]) (Real.log_nonneg (by norm_num)))
     (Real.log_natCast_nonneg L)
 
+/-- `r_F ≤ r` for `L ≥ 4` (Core, the proof of `lem:cascade-factor`(ii)). -/
+theorem cascadeExponent_le {L : ℕ} (hL : 4 ≤ L) : a.cascadeExponent L ≤ a.r := by
+  have hL' : (4 : ℝ) ≤ L := by exact_mod_cast hL
+  exact (div_le_iff₀ (Real.log_pos (by linarith))).2
+    (mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num) hL') (by linarith [a.two_le_r]))
+
+/-- **`4^m ≤ 4 x^{r_F}` if `L^m ≤ L x^r`** (Core, the proof of `lem:cascade-factor`(ii), with
+`L^{N₀-1} = R < L x^r`): the power `log 4 / log L` of the inequality. -/
+theorem four_pow_le {L m : ℕ} (hL : 1 < L) {x : ℝ} (hx : 0 ≤ x)
+    (h : (L : ℝ) ^ m ≤ L * x ^ a.r) : (4 : ℝ) ^ m ≤ 4 * x ^ a.cascadeExponent L := by
+  have hL₀ : (0 : ℝ) < L := by exact_mod_cast zero_lt_one.trans hL
+  have h4 : (L : ℝ) ^ (Real.log 4 / Real.log L) = 4 :=
+    Real.rpow_logb hL₀ (by exact_mod_cast hL.ne') (by norm_num)
+  calc (4 : ℝ) ^ m = ((L : ℝ) ^ m) ^ (Real.log 4 / Real.log L) := by
+        rw [← Real.rpow_pow_comm hL₀.le, h4]
+    _ ≤ (L * x ^ a.r) ^ (Real.log 4 / Real.log L) :=
+        Real.rpow_le_rpow (by positivity) h
+          (div_nonneg (Real.log_nonneg (by norm_num)) (Real.log_natCast_nonneg L))
+    _ = 4 * x ^ a.cascadeExponent L := by
+        rw [Real.mul_rpow hL₀.le (Real.rpow_nonneg hx _), h4, ← Real.rpow_mul hx,
+          cascadeExponent, mul_div_assoc]
+
 variable {L : ℕ} {ĝ : ℕ → ℝ} {l : ℕ}
 
 /-- The factor `2^{7+r} L² (log ĝ_l⁻²)^{r_F}` of the cascade is at least one, for `L ≥ 1` and
@@ -354,6 +401,16 @@ theorem cascadeThreshold_eq_couplingThreshold (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
         (ĝ l) := by
   rw [cascadeThreshold, cascadeFactor, couplingThreshold, couplingThreshold,
     Real.rpow_add (Real.log_zpow_neg_two_pos hg hg1)]
+  ring
+
+/-- **`ε̄_l` is a threshold of the form `c ĝ_l (log ĝ_l⁻²)^p`**, with `c = 2^{7+r} L² A₀` and
+`p = p₀ + r_F + 1`. -/
+theorem cascadeBackgroundThreshold_eq_couplingThreshold (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
+    a.cascadeBackgroundThreshold L ĝ l =
+      couplingThreshold (2 ^ (7 + a.r) * (L : ℝ) ^ 2 * a.A₀) (a.p₀ + a.cascadeExponent L + 1)
+        (ĝ l) := by
+  rw [cascadeBackgroundThreshold, cascadeThreshold_eq_couplingThreshold hg hg1, couplingThreshold,
+    couplingThreshold, Real.rpow_add_one (Real.log_zpow_neg_two_pos hg hg1).ne']
   ring
 
 /-- `δ̄_l > 0` at a coupling in `(0, 1)`, for `L ≥ 1`. -/
@@ -505,6 +562,24 @@ theorem ref_zpow_add_le {l n : ℕ} (hln : l ≤ n) (hn : n ≤ P.k) :
     have h2 := h.cg_le n (by omega)
     push_cast
     linarith
+
+/-- `log ĝ_n⁻² ≤ log ĝ_l⁻²` for `l ≤ n ≤ k` (Core, the proof of `lem:cascade-factor`: "these numbers
+do not increase with `l`"). -/
+theorem log_ref_anti {l n : ℕ} (hln : l ≤ n) (hn : n ≤ P.k) :
+    Real.log (ĝ n ^ (-2 : ℤ)) ≤ Real.log (ĝ l ^ (-2 : ℤ)) :=
+  Real.log_zpow_le_log_zpow_of_nonpos (by norm_num) (h.ref_pos (hln.trans hn))
+    (h.ref_mono hln hn)
+
+/-- **`R_j ≤ L (log ĝ_j⁻²)^r`** if `log ĝ_j⁻² ≥ 1`, since `R_j` is the smallest power of `L` which
+is at least `(log ĝ_j⁻²)^r` (`def:admissible`(iii)). -/
+theorem R_le_mul {j : ℕ} (hj : j ≤ P.k) (hy : 1 ≤ Real.log (ĝ j ^ (-2 : ℤ))) :
+    (P.R j : ℝ) ≤ P.L * Real.log (ĝ j ^ (-2 : ℤ)) ^ a.r := by
+  have hL : (1 : ℝ) < P.L := by exact_mod_cast P.one_lt_L
+  obtain ⟨m, hm, hm'⟩ :=
+    exists_nat_pow_near (Real.one_le_rpow hy (by linarith [a.two_le_r] : 0 ≤ a.r)) hL
+  refine (h.R_le_pow hj hm'.le).trans ?_
+  rw [pow_succ']
+  gcongr
 
 end IsAdmissible
 
