@@ -161,10 +161,9 @@ theorem Data.existsUnique_gauge_eq {N : ℕ} {G : GaugeGroup N} {S : Scales} {A 
     {T : Set S.LowBond} (F : EdgeForest Scales.LowBond.ends A T) (W₀ W : Data G S) :
     ∃! u : Site S.size → G.carrier, (∀ x ∉ A, u x = 1) ∧
       ∀ b ∈ T, W.gauge u b.1 b.2.1 b.2.2 = W₀ b.1 b.2.1 b.2.2 := by
-  have F' : EdgeForest (fun b : S.LowBond ↦ s(b.src, b.tgt)) A T := F
   simp only [Data.gauge_apply_lowBond]
-  exact F'.existsUnique_mul_mul_inv_eq (fun b ↦ W b.1 b.2.1 b.2.2) (fun b ↦ W₀ b.1 b.2.1 b.2.2)
-    fun _ ↦ 1
+  exact F.existsUnique_mul_mul_inv_eq (fun _ ↦ rfl) (fun b ↦ W b.1 b.2.1 b.2.2)
+    (fun b ↦ W₀ b.1 b.2.1 b.2.2) fun _ ↦ 1
 
 /-! ### The tree of the layers of nested boxes -/
 
