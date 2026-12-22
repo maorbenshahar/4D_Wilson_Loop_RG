@@ -1435,6 +1435,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiUnitriangular
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Radical
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSum
