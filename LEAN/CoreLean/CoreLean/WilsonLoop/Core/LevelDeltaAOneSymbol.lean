@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
 
 /-!
 # The symbol of `Δ_𝖺(1)` of a level
@@ -70,13 +71,16 @@ being invertible on every torus (`isUnit_levelDeltaPOne`,
 where the symbols are invertible (`ContinuousOn.moduleEnd_ringInverse`), which is everywhere:
 
 * off `p ≡ 0` the symbols form a setting of the Landau operators (`IsLandauGaugeSetting`, over
-  `ℂ`, for the inner product of the complexified fibre).  The identities `h ≥ 0`, `h D = 0`,
-  `Q D = D̄ P`, `P P^* = 1` hold on the tori (`isLandauGaugeSetting_one`), hence on their fibres,
-  and they are closed conditions, which pass from the fibres to the symbol
+  `ℂ`, for the inner product of the complexified fibre, `RealForm.WithInner`, whose adjoint is
+  `RealForm.adjoint` by `RealForm.linearMap_adjoint_arrowCongr`; the transport
+  `LinearEquiv.conj` commutes with `Ring.inverse`, `map_ringInverse`).  The identities `h ≥ 0`,
+  `h D = 0`, `Q D = D̄ P`, `P P^* = 1` hold on the tori (`isLandauGaugeSetting_one`), hence on
+  their fibres, and they are closed conditions, which pass from the fibres to the symbol
   (`HasFibreSymbol.apply_mem_of_isClosed`).  The kernels of `D(p)` and `D̄(p)` are `0`, and a
   harmonic form of the symbol, `h(p)k = 0` and `D(p)^*k = 0`, vanishes, a closed twisted `1`-form
   being a gradient off the periods (Supplement `S-sec:symbols`, "Cosets").  So
-  `IsLandauGaugeSetting.inner_landauOperator_pos` over `ℂ` makes `g(p)` positive definite;
+  `IsLandauGaugeSetting.inner_landauOperator_pos` over `ℂ` makes `g(p)` positive definite in
+  the order `ComplexOrder`, which is `RealForm.IsPosDef` (`RealForm.isPosDef_iff`);
 * at `p ≡ 0` by periodicity and the momentum-`0` fibre: the symbol is that at `p = 0`, the fibre
   of `Δ_𝖺(1)` at the momentum `0` of every torus, the restriction of a positive definite operator
   of the torus (`inner_levelDeltaAOne_pos`) to the constant-momentum fibre.
@@ -84,11 +88,6 @@ where the symbols are invertible (`ContinuousOn.moduleEnd_ringInverse`), which i
 The positivity on every torus holds for every setting and needs no hypothesis
 (`inner_levelDeltaAOne_pos`); the symbol at the momenta which are not those of a torus is not
 determined by it, which is why the conditions on the kernels are needed at every `p`.
-
-The next step is the bridge to Mathlib's inner product spaces on which the abstract statements
-are applied fibrewise: an `InnerProductSpace ℂ` on the complexification of a `RealForm`, with
-`RealForm.adjoint = LinearMap.adjoint`, and `RealForm.IsPosDef` the positive definiteness in the
-order `ComplexOrder`.
 
 **Sorried.** -/
 theorem exists_hasFibreSymbol_levelDeltaAOne (n j : ℕ) (hj : j ≤ n + 1) :
@@ -104,6 +103,10 @@ theorem exists_hasFibreSymbol_levelDeltaAOne (n j : ℕ) (hj : j ≤ n + 1) :
   have _ := @isUnit_levelDeltaPOne
   have _ := @isSymmetricProjection_levelROne
   have _ := @isUnit_levelDeltaAOne
+  -- the inner product of the complexified fibres, its adjoint and positive definiteness
+  have _ := fun T ↦ (cellForm (Fin 4 → Fin (L ^ (n + 1)))).linearMap_adjoint_arrowCongr
+    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) T
+  have _ := fun A ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).isPosDef_iff (A := A)
   sorry
 
 end ZeroCouplingSetting

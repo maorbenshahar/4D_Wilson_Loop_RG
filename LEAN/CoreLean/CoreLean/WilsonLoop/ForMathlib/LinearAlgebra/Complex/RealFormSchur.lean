@@ -40,13 +40,15 @@ inner product spaces: `LinearMap.schurComplement` (on a closed subspace),
 `LinearMap.regularisedSchurComplement` (`M - M D (Dᵀ M D + P)⁻¹ Dᵀ M`, of which
 `RealForm.schurComplement` is the case `P = 0`) and
 `LinearMap.IsPositive.isUnit_comp_comp_add_comp_comp_adjoint`, for Mathlib's
-`LinearMap.IsPositive`.  They do not apply here: the fibres of the complex extensions of the
-operators of the levels are complexifications `V` of real inner product spaces, given by a
-`RealForm` and carrying the extended sesquilinear form `RealForm.sesqExtend`, with no instance
-of `InnerProductSpace ℂ V`, so adjoints and positivity are those of the real form
-(`RealForm.adjoint`, `RealForm.IsPosDef`).  Equipping the
-complexifications with their inner product spaces, so that the two versions become one, is left
-to a later refactor.
+`LinearMap.IsPositive`.  The fibres of the complex extensions of the operators of the levels are
+complexifications `V` of real inner product spaces, given by a `RealForm` and carrying the
+extended sesquilinear form `RealForm.sesqExtend`, so the statements here are written with the
+adjoint and the positivity of the real form (`RealForm.adjoint`, `RealForm.IsPosDef`).  The
+complexifications now carry their inner product spaces (`RealForm.WithInner`,
+`Complex/RealFormInner.lean`), on which `RealForm.adjoint` is `LinearMap.adjoint`
+(`RealForm.linearMap_adjoint_arrowCongr`) and `RealForm.IsPosDef` is positive definiteness
+(`RealForm.isPosDef_iff`, `Complex/RealFormPosDef.lean`); what remains is to derive the results of
+this file from the `LinearMap` versions through `LinearEquiv.conj e.toWithInner`.
 
 ## Main definitions
 
