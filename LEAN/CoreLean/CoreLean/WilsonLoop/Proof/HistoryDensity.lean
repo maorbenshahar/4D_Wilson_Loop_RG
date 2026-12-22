@@ -528,9 +528,17 @@ theorem exists_stateLocal_componentForm_historyDensity (hR : S.IsRunData 𝔇)
   rcases n with _ | n
   · exact ⟨_, Density.stateLocal_initialTerm _⟩
   · -- The planned form of a new term: its variables, grouped by the component of `Z_{n+1}` which
-    -- contains them, and off the Haar block the average of the field in that component.
+    -- contains them (or which their bond meets), and off the Haar block the average of the field
+    -- in that component.
+    -- The universes are explicit: nothing in the attachment fixes them.
     have _ := @measurePreserving_piFiber.{0, 0, 0}
+    have _ := @Label.haarBonds_step
     have _ := @Label.existsUnique_mem_largeComponents_step
+    have _ := @Label.mem_bondsWithin_Z_step_of_notMem_stepBonds
+    have _ := @Label.StepTermIndex.newΛ_ofCascade
+    have _ := @Label.mem_bondsMeeting_Z_step_of_mem_outerBonds
+    have _ := @Label.exists_mem_largeComponents_of_notMem_haarBonds
+    have _ := @Label.eq_of_mem_bondsMeeting_largeComponents
     have _ := @HistoryTests.stepAverage_apply_congr_of_mem_largeComponents_step
     sorry
 
@@ -544,7 +552,10 @@ forms of its terms whose state is local on the fibres
 reference families of `thm:fluctuation-coordinates` on `W⁺` at `ε̂ = max {ε_n, δ̄_n}` are those of
 the case of a step (`MinimiserConstants.IsStepReferenceConstant`), for `ε' = 2 L² (1 + κ_s) ε̂`
 small (`IsStepNumbers.referenceFamily`), on the supports `W⁺` of the sequences of the steps
-(`Label.exists_support_stepSeq_eq_supportPlus`). -/
+(`Label.exists_support_stepSeq_eq_supportPlus`).
+
+It rests on that leaf (`sorry`), and it is false at the orders where the leaf is, for the current
+definition of `CoreTerm.rOperationCoreTerm` (tentative; see the docstring of the leaf). -/
 theorem exists_isConstruction_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling n) :

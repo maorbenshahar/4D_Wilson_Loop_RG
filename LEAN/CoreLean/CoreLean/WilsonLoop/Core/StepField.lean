@@ -170,6 +170,13 @@ sets `𝖼(Ω_{n+1})` and `𝖻(Ω_{n+1})` of the sequence of the region,
 abbrev stepCoordinateSets (Ω : ℓ.newRegions hk) : CoordinateSets C.L (C.cellNum (n + 1)) :=
   (ℓ.stepSeq hLR Ω).stepCoordinateSets n hk
 
+/-- **The coarse coordinates of a step are the bonds of `T^{(n+1)}` with an end in `Ω_{n+1}`**
+(Core, `def:unit-form`, `def:step-operation`). -/
+theorem coarse_stepCoordinateSets (Ω : ℓ.newRegions hk) :
+    (ℓ.stepCoordinateSets hLR Ω).coarse =
+      C.bondsMeeting (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) := by
+  rw [stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets, stepSeq_Ω_succ]
+
 /-- The second set of the coordinates of a step is `𝖻(Ω_{n+1})`, on the unit lattice of
 `T^{(n+1)}`. -/
 theorem fine_stepCoordinateSets (Ω : ℓ.newRegions hk) :
