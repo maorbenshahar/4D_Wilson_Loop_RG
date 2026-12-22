@@ -20,8 +20,10 @@ The facts hold for the unions `Λ` in the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` o
 (`CubeSystem.cascadeStart`), which contains every value of the cascade
 (`CubeSystem.cascadeRegion_subset_cascadeStart`): the Core states them for `Λ_{n+1}` "a value of
 the region of `def:step-regions`(vi) for the given `Ω_{n+1}` and `𝖱`" (`def:boundary-field`). For
-every other union `𝟏_Λ` vanishes (`CubeSystem.regionIndicator_eq_zero_of_not_subset`), and so does
-its term (`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset`, both in
+every other union, which is not a region of the cascade
+(`CubeSystem.notMem_cascadeRegions_of_not_subset`), `𝟏_Λ` vanishes
+(`CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions`), and so does its term
+(`HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions`, all in
 `Core/BoundaryChangeRegion.lean`).
 `Core/StepOuterFactors.lean` draws the consequences for the factors of the term.
 

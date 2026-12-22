@@ -353,7 +353,7 @@ new term. -/
 def stepFactor (σ : ϱ.StepData c hk) (p : (ϱ.step σ).Index) : ((ϱ.step σ).term p).Field → ℂ :=
   ((ϱ.step σ).term p).divIntegrand
     ((ϱ.term p.1).newStepIntegrandMul c (σ.componentForm p.1) (σ.setting p.1)
-      (σ.hasReferenceFamilies p.1) p.2.1 p.2.2.1 σ.threshold p.2.2.2 (W p.1))
+      (σ.hasReferenceFamilies p.1) p.2.region p.2.innerCubes σ.threshold p.2.newΛ (W p.1))
 
 theorem measurable_stepFactor (σ : ϱ.StepData c hk) (p : (ϱ.step σ).Index) :
     Measurable (stepFactor W σ p) :=
@@ -365,7 +365,7 @@ theorem integrand_mul_stepFactor (σ : ϱ.StepData c hk) (p : (ϱ.step σ).Index
     {y : ((ϱ.step σ).term p).Field} (hy : ((ϱ.step σ).term p).integrand y ≠ 0) :
     ((ϱ.step σ).term p).integrand y * stepFactor W σ p y =
       (ϱ.term p.1).newStepIntegrandMul c (σ.componentForm p.1) (σ.setting p.1)
-        (σ.hasReferenceFamilies p.1) p.2.1 p.2.2.1 σ.threshold p.2.2.2 (W p.1) y :=
+        (σ.hasReferenceFamilies p.1) p.2.region p.2.innerCubes σ.threshold p.2.newΛ (W p.1) y :=
   ExpansionTerm.integrand_mul_divIntegrand hy
 
 /-- The factor of the step with optional data (none without data). -/
@@ -395,9 +395,9 @@ theorem norm_stepFactor_le {σ : ϱ.StepData c hk} (h : σ.FactorHyp)
   · have h0 : stepFactor W σ p y = 0 := ExpansionTerm.divIntegrand_of_integrand_eq_zero hy
     rw [h0, norm_zero]
     exact (norm_nonneg _).trans (hWb p.1 (CoreTerm.stepTermBase (ϱ.term p.1) c
-      (σ.componentForm p.1) (σ.setting p.1) p.2.1 p.2.2.1 p.2.2.2 y))
+      (σ.componentForm p.1) (σ.setting p.1) p.2.region p.2.innerCubes p.2.newΛ y))
   · have key := (h p.1).norm_newStepIntegrandMul_le (t' := σ.threshold)
-      (σ.hasReferenceFamilies p.1) (hpos p.1) (hWb p.1) p.2.1 p.2.2.1 p.2.2.2 y
+      (σ.hasReferenceFamilies p.1) (hpos p.1) (hWb p.1) p.2.region p.2.innerCubes p.2.newΛ y
     rw [← integrand_mul_stepFactor W σ p hy, norm_mul, mul_comm (B p.1)] at key
     exact le_of_mul_le_mul_left key (norm_pos_iff.2 hy)
 
@@ -425,7 +425,7 @@ theorem step_mulIntegrand {σ : ϱ.StepData c hk} (h : σ.FactorHyp)
   congr 1
   funext p
   exact CoreTerm.newStepTerm_mulIntegrand (hW p.1) (h p.1) (σ.hasReferenceFamilies p.1) (hpos p.1)
-    (hWb p.1) p.2.1 p.2.2.1 p.2.2.2
+    (hWb p.1) p.2.region p.2.innerCubes p.2.newΛ
 
 end Density
 

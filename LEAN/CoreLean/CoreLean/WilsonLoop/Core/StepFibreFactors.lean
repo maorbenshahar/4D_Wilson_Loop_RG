@@ -112,15 +112,6 @@ theorem regionOuterFactor_eq_zero_of_notMem_cascadeRegions {R : Finset (C.s (n +
   simp [regionOuterFactor, regionChangeWeight,
     CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions hΛ]
 
-/-- **The outer factor of a union outside the start of the cascade vanishes**: it is not a region
-of the cascade. -/
-theorem regionOuterFactor_eq_zero_of_not_subset {R : Finset (C.s (n + 1) hk).Idx}
-    (hΛ : ¬Λ ⊆ C.cascadeStart hk σ.region R) (t t' : ℝ≥0∞)
-    (X : Finset (C.s (n + 1) hk).Idx) (r : ℝ) (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
-    S.regionOuterFactor Λ t t' X R r Aout = 0 :=
-  S.regionOuterFactor_eq_zero_of_notMem_cascadeRegions
-    (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ) t t' X r Aout
-
 /-- **Where the outer factor does not vanish, the outer field lies in the domain**
 `g_n ‖A^out‖_∞ ≤ r`: the outer factor carries its indicator. -/
 theorem mem_fluctDomain_of_regionOuterFactor_ne_zero {t t' : ℝ≥0∞}

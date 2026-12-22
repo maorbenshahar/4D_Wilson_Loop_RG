@@ -214,7 +214,8 @@ theorem centralFactorIn_smul_regionChangeIntegral_stepR_eq (Λ : Finset (C.r (n 
   · rw [smul_comm, h.centralFactorIn_smul_regionInnerIntegral_eq hS hΛ hΓ ht hϑ Θ hF hA]
   · simp [HistoryTests.BoundaryChangeStep.regionOuterFactor,
       HistoryTests.BoundaryChangeStep.regionChangeWeight,
-      CubeSystem.regionIndicator_eq_zero_of_not_subset hΛ]
+      CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions
+        (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ)]
 
 end BoundaryChangeConstants.Holds
 

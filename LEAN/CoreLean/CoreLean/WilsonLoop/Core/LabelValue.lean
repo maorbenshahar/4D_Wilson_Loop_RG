@@ -163,8 +163,8 @@ theorem label_term_step_eq_top_iff {c : DensityConstants C G} {hk : n < C.k}
     (σ : ϱ.StepData c hk) (i : ϱ.Index) (q : (ϱ.term i).label.StepTermIndex hk) :
     ((ϱ.step σ).term ⟨i, q⟩).label = Label.top C (n + 1) hk ↔
       (ϱ.term i).label = Label.top C n (ϱ.term i).label.ord_le ∧
-        (q.2.2 : Finset (C.r (n + 1) hk).Idx) = univ := by
-  rw [label_term_step, Label.step_eq_top_iff, Label.StepTermIndex.newΛ_ofCascade]
+        q.newΛ = univ := by
+  rw [label_term_step, Label.step_eq_top_iff, Label.StepTermIndex.newΛ_choice]
 
 /-- **The terms of `𝐑ϱ` of a term with the label of `ℓ₀` have that label** (`Label.rLabel_eq_top`),
 at every choice of the orientations. -/

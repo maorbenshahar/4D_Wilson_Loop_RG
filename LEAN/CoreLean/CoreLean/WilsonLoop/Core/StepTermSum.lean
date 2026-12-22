@@ -58,9 +58,8 @@ The sum over `Λ` is taken out of the integrals over `W` and `V^{out}_n` in
 * `HistoryTests.StepIdentitySetting.regionChangeTerm_eq_regionChangeIntegral`: the term of
   `(Ω_{n+1}, 𝖱, Λ)` is the integral of the region `Λ` at the step of every choice with the region
   `Ω_{n+1}`, the set `𝖱` and `Λ_{n+1} = Λ`;
-  `StepIdentitySetting.regionChangeTerm_eq_zero_of_notMem_cascadeRegions`,
-  `StepIdentitySetting.regionChangeTerm_eq_zero_of_not_subset`: it vanishes for a `Λ` which is not
-  a region of the cascade, in particular for a `Λ` outside the start of the cascade.
+  `StepIdentitySetting.regionChangeTerm_eq_zero_of_notMem_cascadeRegions`: it vanishes for a `Λ`
+  which is not a region of the cascade.
 * `StepIdentitySetting.norm_fluctIntegrand_le`,
   `StepIdentitySetting.exists_forall_norm_fluctIntegrand_le`,
   `StepIdentitySetting.integrableOn_fluctIntegrand`: the integrand over `A` is bounded uniformly on
@@ -365,16 +364,8 @@ after `def:step-operation`): its indicator `𝟏_Λ` is zero
 the regions of the cascade. -/
 theorem regionChangeTerm_eq_zero_of_notMem_cascadeRegions (h : Λ ∉ C.cascadeRegions hk Ω R) :
     T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-  (T.fibreStep (.ofCascade Ω R Λ) w
-    Vout).regionChangeIntegral_eq_zero_of_notMem_cascadeRegions h ..
-
-/-- **The term of a union `Λ` outside the start of the cascade vanishes** (Core, the remark after
-`def:step-operation`): it is not a region of the cascade
-(`CubeSystem.cascadeRegions_subset_powerset`). -/
-theorem regionChangeTerm_eq_zero_of_not_subset (h : ¬Λ ⊆ C.cascadeStart hk Ω R) :
-    T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
-  T.regionChangeTerm_eq_zero_of_notMem_cascadeRegions t' Φ
-    (CubeSystem.notMem_cascadeRegions_of_not_subset h)
+  HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions
+    (T.fibreStep (.ofCascade Ω R Λ) w Vout) h ..
 
 variable {Φ} in
 /-- **The term of `(Ω_{n+1}, 𝖱, Λ)` vanishes where the other factors of the integrand over `A`
