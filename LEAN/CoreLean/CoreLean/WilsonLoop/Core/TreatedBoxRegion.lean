@@ -112,6 +112,19 @@ theorem MinimiserConstants.IsMinimalOrbit.minimiserHyp_freeSeq {r : ℝ} {L : �
   exact h.minimiserHyp hK (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hK)
     ((K.cubeTestParams hr hG C eMc heMc).freeSeqSupport K.R₂_pos (pow_pos C.L_pos _) hMc hM₂ hZ)
 
+/-- **The hypotheses of `thm:minimiser` hold for `U_{n,Z}` in the setting of the theorem**, for a
+union `Z` of cubes of `π_n` (`MinimiserConstants.IsMinimalOrbit.minimiserHyp_freeSeq`). -/
+theorem HistoryTests.MinimiserSetting.minimiserHyp_freeSeq {C : CubeSystem}
+    {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+    (hS : H.MinimiserSetting K hr hG eMc) {n : ℕ} (hn : n ≤ C.k) {Z : Finset (Site C.size)}
+    (hZ : (C.pi n hn).IsUnion Z) :
+    (H.cubeTest.freeSeq n hn Z).MinimiserHyp H.cubeTest.hr Z H.cubeTest.hG H.cubeTest.a₀v
+      H.cubeTest.a₁v K.B₃ := by
+  rw [hS.cubeTest_eq]
+  exact hS.isMinimalOrbit.minimiserHyp_freeSeq hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le
+    hS.eMc_le_eM₂ hn hZ
+
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined, in the setting of `thm:minimiser`**
 (`CubeTestParams.isFreeMinimiserContinuous`), for every union `Z` of cubes of `π_n`. -/
 theorem HistoryTests.MinimiserSetting.isFreeMinimiserContinuous [ConnectedSpace G.carrier]
@@ -119,11 +132,8 @@ theorem HistoryTests.MinimiserSetting.isFreeMinimiserContinuous [ConnectedSpace 
     {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
     {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (hS : H.MinimiserSetting K hr hG eMc)
     (𝔱 : TransportRule G C.toScales) {n : ℕ} (hn : n ≤ C.k) {Z : Finset (Site C.size)}
-    (hZ : (C.pi n hn).IsUnion Z) : H.cubeTest.IsFreeMinimiserContinuous 𝔱 n hn Z := by
-  rw [hS.cubeTest_eq]
-  exact CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp 𝔱
-    (hS.isMinimalOrbit.minimiserHyp_freeSeq hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le
-      hS.eMc_le_eM₂ hn hZ)
+    (hZ : (C.pi n hn).IsUnion Z) : H.cubeTest.IsFreeMinimiserContinuous 𝔱 n hn Z :=
+  CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp 𝔱 (hS.minimiserHyp_freeSeq hn hZ)
 
 end Setting
 

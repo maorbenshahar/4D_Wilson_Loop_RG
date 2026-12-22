@@ -129,8 +129,10 @@ import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
+import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.BoxStageInvariance
 import CoreLean.WilsonLoop.Core.BoxStencilSymbol
 import CoreLean.WilsonLoop.Core.BoxTests
@@ -821,6 +823,7 @@ import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.Core.StarGammaFactor
+import CoreLean.WilsonLoop.Core.StdGaussianExp
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
@@ -1219,6 +1222,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDete
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
@@ -1408,6 +1412,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDomain
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.SmulSection
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
@@ -1450,8 +1455,10 @@ import CoreLean.WilsonLoop.ForMathlib.Order.Setoid.Basic
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
+import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
@@ -1624,6 +1631,7 @@ import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
+import CoreLean.WilsonLoop.Lattice.GaugeHaar
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Lattice.GlueIntegral
@@ -1633,6 +1641,7 @@ import CoreLean.WilsonLoop.Lattice.ResampleComm
 import CoreLean.WilsonLoop.Lattice.ResampleDensity
 import CoreLean.WilsonLoop.Lattice.ResampleProd
 import CoreLean.WilsonLoop.Lattice.RootedForest
+import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.SitePeriodic
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
