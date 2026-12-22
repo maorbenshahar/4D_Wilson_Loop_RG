@@ -36,8 +36,9 @@ For the average `M(V_n)` (`lem:average`(ii)):
 
 `mem_bondsMeeting_Z_step_of_mem_outerBonds` is about the outer bonds of a union `Λ` which contains
 the region `Λ_{n+1}` of the choice.  The new terms (`CoreTerm.stepTermField`) take the outer bonds
-of the index `Λ` of the sum of `eq:step-term` and the label of `StepChoice.ofCascade Ω 𝖱 Λ`, whose
-region is `Λ` only if some failing bonds give `Λ` (`StepChoice.newΛ_ofCascade`).
+of a union `Λ` and the label of `StepChoice.ofCascade Ω 𝖱 Λ`.  The terms of a density after a step
+are indexed by the regions `Λ` of the cascade (`Label.StepTermIndex`), and there the two agree:
+the region of the choice is `Λ` (`Label.StepTermIndex.newΛ_ofCascade`).
 
 ## References
 
@@ -118,8 +119,9 @@ theorem mem_bondsWithin_Z_step_of_notMem_stepBonds {b : Fin 4 × Site (C.cellNum
 
 /-- **A bond of the outer variable `A'^{out}` has an end in `Z_{n+1}`** (Core,
 `def:step-operation`): the bonds of `𝖡^out = 𝖻^*(Ω_{n+1}) \ 𝖻^*(Λ)` do not have both ends in `Λ`,
-hence not in `Λ_{n+1} ⊆ Λ`.  In the Core `Λ = Λ_{n+1}`.  Without `Λ_{n+1} ⊆ Λ` it fails: the region
-`Λ_{n+1}` of the choice can be the torus, and then `Z_{n+1} = ∅`. -/
+hence not in `Λ_{n+1} ⊆ Λ`.  In the Core `Λ = Λ_{n+1}`, and so it is at every index of the new terms
+(`Label.StepTermIndex.newΛ_ofCascade`).  Without `Λ_{n+1} ⊆ Λ` it fails: the region `Λ_{n+1}` of the
+choice can be the torus, and then `Z_{n+1} = ∅`. -/
 theorem mem_bondsMeeting_Z_step_of_mem_outerBonds {Λ : Finset (C.r (n + 1) hk).Idx}
     (hΛ : σ.newΛ ⊆ Λ) {b : Fin 4 × Site (C.cellNum n)}
     (hb : C.unitBond n hk b ∈ σ.outerBonds Λ) :

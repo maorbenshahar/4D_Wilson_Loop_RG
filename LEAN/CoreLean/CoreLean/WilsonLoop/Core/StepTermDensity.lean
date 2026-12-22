@@ -30,6 +30,9 @@ step, its formation, and the data and background of the new sequence.
 
 ## Main statements
 
+* `HistoryTests.StepIdentitySetting.stepTermIntegrand_eq_zero_of_notMem_cascadeRegions`,
+  `CoreTerm.stepTermIntegrand_eq_zero_of_notMem_cascadeRegions`: the integrand of the new term of a
+  union `Λ` which is not a region of the cascade vanishes.
 * `CoreTerm.measurable_stepTermIntegrand`: the integrand of the new term is Borel, under the
   hypotheses of `prop:boundary-change` (which make `Ψ_{n+1}` differentiable on `𝒜'`).
 * `CoreTerm.label_stepTerm`, `formation_stepTerm`, `data_stepTerm`, `background_stepTerm`, ...: the
@@ -164,6 +167,13 @@ theorem stepTermIntegrand_of_notMem_outerPreDomain
     T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout = 0 := by
   rw [stepTermIntegrand, ite_eq_right fun h ↦ hA h.2]
 
+/-- **The function under the operation of the new term of a union `Λ` which is not a region of the
+cascade vanishes** (Core, `def:step-operation`): its outer factor carries `𝟏_Λ`. -/
+theorem stepTermIntegrand_eq_zero_of_notMem_cascadeRegions (hΛ : Λ ∉ C.cascadeRegions hk Ω R) :
+    T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout = 0 := by
+  simp [stepTermIntegrand, (T.fibreStep (.ofCascade Ω R Λ) w
+    Vout).regionOuterFactor_eq_zero_of_notMem_cascadeRegions hΛ]
+
 /-- **Where the plaquette tests of `Ω^{∼2}_{n+1}` fail at the reference field of the fibre, the
 function under the operation of the new term vanishes**: either `χ_{n+1}(Ω_{n+1}) = 0`, or the
 factors of the integrand over `A` vanish on the domain
@@ -289,6 +299,13 @@ carries every further factor of the integrand (the dressed loop of the numerator
 def stepTermIntegrand (y : t.stepTermField c f T Ω R Λ) : ℂ :=
   (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand Ω R t' Λ
     (f.fibreReducedIntegrand c (stepTermFibre y)) (stepTermW y) (stepTermVout y) (stepTermAout y)
+
+variable {t c f T hT Ω R t' Λ} in
+/-- **The integrand of the new term of a union `Λ` which is not a region of the cascade vanishes**
+(Core, `def:step-operation`). -/
+theorem stepTermIntegrand_eq_zero_of_notMem_cascadeRegions (hΛ : Λ ∉ C.cascadeRegions hk Ω R) :
+    t.stepTermIntegrand c f T hT Ω R t' Λ = 0 :=
+  funext fun _ ↦ StepIdentitySetting.stepTermIntegrand_eq_zero_of_notMem_cascadeRegions hΛ
 
 /-- **The data of the new term** at a field `(φ, V^{out}_n, W, A'^{out})`: the data of the new
 sequence at the fibre (`stepNewData`): the data of the fibre of `φ` below `n`, `V^{out}_n ∪ rest φ`

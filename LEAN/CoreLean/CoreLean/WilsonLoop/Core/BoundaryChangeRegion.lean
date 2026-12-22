@@ -30,10 +30,13 @@ This file builds the layer of one region `Λ`.
   `eq:boundary-change-identity` at `𝟏_Λ F`, with `𝟏_Λ` moved to `A'`.
 
 The next step (the terms of the step summed over `Λ`, `Core/StepTermSum.lean`) takes these at
-the choice `ofCascade Ω R Λ` for every `Λ`.
+the choice `ofCascade Ω R Λ` for every `Λ`; the new terms of a density (`Core/StepTermIndex.lean`)
+are indexed by the `Λ` which some failing bonds give.
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.CubeSystem.cascadeRegions`: the regions `Λ_{n+1}` which the cascade gives
+  for some set of failing bonds.
 * `CoreLean.WilsonLoop.Label.StepChoice.setFail`: a choice with other failing bonds.
 * `CoreLean.WilsonLoop.Label.StepChoice.ofCascade`: the choice with the region `Ω_{n+1}`, the set
   `𝖱 = R ∩ Ω^{∼-1}_{n+1}` and the region `Λ_{n+1} = Λ`.
@@ -45,8 +48,8 @@ the choice `ofCascade Ω R Λ` for every `Λ`.
 ## Main statements
 
 * `CoreLean.WilsonLoop.CubeSystem.regionIndicator_ne_zero_iff`,
-  `CubeSystem.regionIndicator_eq_zero_of_not_exists`: `𝟏_Λ ≠ 0` exactly where the region is `Λ`,
-  and `𝟏_Λ ≡ 0` for a `Λ` which no failing bonds give;
+  `CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions`: `𝟏_Λ ≠ 0` exactly where the region
+  is `Λ`, and `𝟏_Λ ≡ 0` for a `Λ` which is not a region of the cascade;
   `CubeSystem.subset_cascadeStart_of_regionIndicator_ne_zero`,
   `CubeSystem.regionIndicator_eq_zero_of_not_subset`: in particular for a `Λ` outside the start
   `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade.
@@ -55,14 +58,15 @@ the choice `ofCascade Ω R Λ` for every `Λ`.
   `Λ_{n+1}`; `Label.step_ofCascade`.
 * `CoreLean.WilsonLoop.Label.StepChoice.newΛ_ofCascade`,
   `StepChoice.newΛ_ofCascade_of_regionIndicator_ne_zero`: `Λ_{n+1}` of `ofCascade Ω R Λ` is `Λ`
-  where `𝟏_Λ ≢ 0`; `StepChoice.newΛ_ofCascade_self`: it is `Λ_{n+1}` of a choice `σ` at the region,
+  where `𝟏_Λ ≢ 0`; `StepChoice.newΛ_ofCascade_eq_iff`: it is `Λ` exactly for the regions `Λ` of the
+  cascade; `StepChoice.newΛ_ofCascade_self`: it is `Λ_{n+1}` of a choice `σ` at the region,
   the set `𝖱` and `Λ_{n+1}` of `σ`.
 * `CoreLean.WilsonLoop.HistoryTests.stepMinimiser_eq_of_region_eq`,
   `HistoryTests.stepBoundaryChangeField_setFail`, `HistoryTests.stepLocalisedField_setFail`,
   `HistoryTests.stepChange_setFail`, `HistoryTests.stepPreDomain_setFail`: the objects of the
   change of variables at choices with the same `Λ_{n+1}`.
-* `CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_exists`:
-  the integral of a region `Λ` which no failing bonds give vanishes;
+* `HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions`: the
+  integral of a union `Λ` which is not a region of the cascade vanishes;
   `BoundaryChangeStep.regionChangeIntegral_eq_zero_of_not_subset`: in particular for a `Λ` outside
   the start of the cascade.
 * `CoreLean.WilsonLoop.BoundaryChangeConstants.Holds.changeIntegral_regionIndicator_smul`,
@@ -98,9 +102,47 @@ open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ}
 
-/-! ### The indicator of a region -/
+/-! ### The regions of the cascade and the indicator of a region -/
 
 namespace CubeSystem
+
+section CascadeRegions
+
+variable (C : CubeSystem) {ord : ℕ} (hk : ord < C.k) (Ω : Finset (C.r (ord + 1) hk).Idx)
+  (R : Finset (C.s (ord + 1) hk).Idx)
+
+/-- **The regions `Λ_{n+1}` of the cascade** (Core, `def:step-regions`(vi)) for a region
+`Ω = Ω_{n+1}` and a set `𝖱 = R`: its final values `cascadeRegion C hk Ω R F`.  The values are taken
+over all the sets `F` of bonds of `T^{(n)}`, not only those which are the failing bonds of a
+field. -/
+def cascadeRegions : Finset (Finset (C.r (ord + 1) hk).Idx) :=
+  univ.image (C.cascadeRegion hk Ω R)
+
+variable {C hk Ω R}
+
+/-- A union `Λ` is a region of the cascade iff some set of failing bonds gives it. -/
+theorem mem_cascadeRegions {Λ : Finset (C.r (ord + 1) hk).Idx} :
+    Λ ∈ C.cascadeRegions hk Ω R ↔ ∃ F, C.cascadeRegion hk Ω R F = Λ := by
+  simp [cascadeRegions]
+
+variable (C hk Ω R) in
+/-- The final value of the cascade for a set of failing bonds is one of its regions. -/
+theorem cascadeRegion_mem_cascadeRegions (F : Finset (Fin 4 × Site (C.cellNum ord))) :
+    C.cascadeRegion hk Ω R F ∈ C.cascadeRegions hk Ω R :=
+  mem_cascadeRegions.2 ⟨F, rfl⟩
+
+/-- **The regions of the cascade lie in its start** `Ω^{∼-2}_{n+1} \ 𝖱'^∼`
+(`cascadeRegion_subset_cascadeStart`). -/
+theorem cascadeRegions_subset_powerset :
+    C.cascadeRegions hk Ω R ⊆ (C.cascadeStart hk Ω R).powerset :=
+  image_subset_iff.2 fun _ _ ↦ mem_powerset.2 cascadeRegion_subset_cascadeStart
+
+/-- A union outside the start of the cascade is not a region of the cascade. -/
+theorem notMem_cascadeRegions_of_not_subset {Λ : Finset (C.r (ord + 1) hk).Idx}
+    (h : ¬Λ ⊆ C.cascadeStart hk Ω R) : Λ ∉ C.cascadeRegions hk Ω R :=
+  fun hΛ ↦ h (mem_powerset.1 (cascadeRegions_subset_powerset hΛ))
+
+end CascadeRegions
 
 variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 1) hk).Idx}
   {R : Finset (C.s (ord + 1) hk).Idx} {t : ℝ≥0∞} {Λ : Finset (C.r (ord + 1) hk).Idx}
@@ -112,11 +154,11 @@ theorem regionIndicator_ne_zero_iff :
   unfold regionIndicator
   split_ifs with h <;> simp [h]
 
-/-- **`𝟏_Λ ≡ 0` for a region `Λ` which no set of failing bonds gives** (Core, the remark after
+/-- **`𝟏_Λ ≡ 0` for a union `Λ` which is not a region of the cascade** (Core, the remark after
 `def:step-operation`): the sum `1 = Σ_Λ 𝟏_Λ` runs in effect over the regions of the cascade. -/
-theorem regionIndicator_eq_zero_of_not_exists
-    (h : ¬∃ F, C.cascadeRegion hk Ω R F = Λ) : C.regionIndicator hk Ω R t Λ a = 0 :=
-  not_not.1 fun h' ↦ h ⟨_, regionIndicator_ne_zero_iff.1 h'⟩
+theorem regionIndicator_eq_zero_of_notMem_cascadeRegions
+    (h : Λ ∉ C.cascadeRegions hk Ω R) : C.regionIndicator hk Ω R t Λ a = 0 :=
+  not_not.1 fun h' ↦ h (mem_cascadeRegions.2 ⟨_, regionIndicator_ne_zero_iff.1 h'⟩)
 
 /-- **`𝟏_Λ ≠ 0` only for a union `Λ` in the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade**, which
 contains every value of the cascade (`cascadeRegion_subset_cascadeStart`). -/
@@ -124,11 +166,11 @@ theorem subset_cascadeStart_of_regionIndicator_ne_zero (h : C.regionIndicator hk
     Λ ⊆ C.cascadeStart hk Ω R :=
   regionIndicator_ne_zero_iff.1 h ▸ cascadeRegion_subset_cascadeStart
 
-/-- **`𝟏_Λ ≡ 0` for a union `Λ` outside the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade**: no
-failing bonds give it. -/
+/-- **`𝟏_Λ ≡ 0` for a union `Λ` outside the start `Ω^{∼-2}_{n+1} \ 𝖱'^∼` of the cascade**: it is
+not a region of the cascade (`notMem_cascadeRegions_of_not_subset`). -/
 theorem regionIndicator_eq_zero_of_not_subset (hΛ : ¬Λ ⊆ C.cascadeStart hk Ω R) :
     C.regionIndicator hk Ω R t Λ a = 0 :=
-  regionIndicator_eq_zero_of_not_exists fun ⟨_, hF⟩ ↦ hΛ (hF ▸ cascadeRegion_subset_cascadeStart)
+  regionIndicator_eq_zero_of_notMem_cascadeRegions (notMem_cascadeRegions_of_not_subset hΛ)
 
 theorem regionIndicator_nonneg : 0 ≤ C.regionIndicator hk Ω R t Λ a := by
   unfold regionIndicator
@@ -213,10 +255,13 @@ variable (Ω : ℓ.newRegions hk) (R : Finset (C.s (ord + 1) hk).Idx)
 /-- **The choice of the term `(Ω_{n+1}, 𝖱, Λ_{n+1})` of a step** (Core, `def:step-operation`: "fix
 `Ω_{n+1}` and `𝖱`, ... and a union `Λ_{n+1}` of cubes of `𝗋_{n+1}`"): the choice with the region
 `Ω`, the set `𝖱 = R ∩ Ω^{∼-1}` (which is `R` for `R ⊆ Ω^{∼-1}`, `ofCascade_R_of_subset`) and
-failing bonds chosen (`Classical.epsilon`) among those whose cascade gives `Λ`.  Its region
-`Λ_{n+1}` is `Λ` wherever `𝟏_Λ ≢ 0` (`newΛ_ofCascade_of_regionIndicator_ne_zero`), and its label is
-that of every choice with the region `Ω`, the set `𝖱` and `Λ_{n+1} = Λ` (`Label.step_ofCascade`),
-so that "the `Ψ_{n+1}` of `Λ`" is the change of variables of the step of `ofCascade Ω R Λ`. -/
+failing bonds chosen (`Classical.epsilon`) among those whose cascade gives `Λ`.  If there are such
+bonds, in particular wherever `𝟏_Λ ≢ 0`, its region `Λ_{n+1}` is `Λ` (`newΛ_ofCascade`,
+`newΛ_ofCascade_of_regionIndicator_ne_zero`), and its label is that of every choice with the region
+`Ω`, the set `𝖱` and `Λ_{n+1} = Λ` (`Label.step_ofCascade`), so that "the `Ψ_{n+1}` of `Λ`" is the
+change of variables of the step of `ofCascade Ω R Λ`.  If there are none, the failing bonds are
+arbitrary and the region need not be `Λ`; then `𝟏_Λ ≡ 0`, and the new terms of a step are not
+indexed by such a `Λ` (`Label.StepTermIndex`). -/
 def ofCascade : ℓ.StepChoice hk :=
   ⟨Ω, R ∩ C.innerCubes hk Ω, inter_subset_right,
     Classical.epsilon fun F ↦ C.cascadeRegion hk Ω (R ∩ C.innerCubes hk Ω) F = Λ⟩
@@ -260,6 +305,28 @@ theorem newΛ_ofCascade_of_subset_of_regionIndicator_ne_zero (hR : R ⊆ C.inner
 theorem newΛ_ofCascade_self {σ : ℓ.StepChoice hk} (hR : σ.R = R ∩ C.innerCubes hk σ.region) :
     (ofCascade σ.region R σ.newΛ).newΛ = σ.newΛ :=
   newΛ_ofCascade ⟨σ.fail, by rw [← hR]; rfl⟩
+
+/-- **The region `Λ_{n+1}` of a choice is a region of the cascade** of its `Ω_{n+1}` and `𝖱`: its
+failing bonds give it. -/
+theorem newΛ_mem_cascadeRegions (σ : ℓ.StepChoice hk) :
+    σ.newΛ ∈ C.cascadeRegions hk σ.region σ.R :=
+  CubeSystem.cascadeRegion_mem_cascadeRegions C hk σ.region σ.R σ.fail
+
+/-- **`Λ_{n+1}` of `ofCascade Ω R Λ` is `Λ` exactly for the regions `Λ` of the cascade** of `Ω` and
+`𝖱 = R ∩ Ω^{∼-1}_{n+1}`. -/
+theorem newΛ_ofCascade_eq_iff :
+    (ofCascade Ω R Λ).newΛ = Λ ↔ Λ ∈ C.cascadeRegions hk Ω (R ∩ C.innerCubes hk Ω) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ newΛ_ofCascade (CubeSystem.mem_cascadeRegions.1 h)⟩
+  have h' := newΛ_mem_cascadeRegions (ofCascade Ω R Λ)
+  rwa [h] at h'
+
+/-- **`Λ_{n+1}` of `ofCascade Ω R Λ` is `Λ`** for a set `R` of cubes of `Ω^{∼-1}_{n+1}` and a region
+`Λ` of the cascade of `Ω` and `R`: the form in which the indices of the new terms carry them
+(`Label.StepTermIndex`). -/
+@[simp]
+theorem newΛ_ofCascade_of_mem_cascadeRegions (hR : R ∈ (ℓ.regionInnerCubes Ω).powerset)
+    (hΛ : Λ ∈ C.cascadeRegions hk Ω R) : (ofCascade Ω R Λ).newΛ = Λ :=
+  newΛ_ofCascade_eq_iff.2 (by rwa [inter_eq_left.2 (mem_powerset.1 hR)])
 
 end StepChoice
 
@@ -411,25 +478,26 @@ theorem regionChangeIntegral_zero (t t' : ℝ≥0∞) (X R : Finset (C.s (n + 1)
     S.regionChangeIntegral t t' X R Λ (0 : (S.unitBonds → LieSpace S.P.hG) → E) = 0 := by
   simp [regionChangeIntegral, regionChangeIntegrand]
 
-/-- **The integral of a region `Λ` which no failing bonds give vanishes**: its indicator is zero
-(`CubeSystem.regionIndicator_eq_zero_of_not_exists`). -/
-theorem regionChangeIntegral_eq_zero_of_not_exists {R : Finset (C.s (n + 1) hk).Idx}
+/-- **The integral of a union `Λ` which is not a region of the cascade vanishes**: its indicator is
+zero (`CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions`). -/
+theorem regionChangeIntegral_eq_zero_of_notMem_cascadeRegions {R : Finset (C.s (n + 1) hk).Idx}
     {Λ : Finset (C.r (n + 1) hk).Idx}
-    (h : ¬∃ F, C.cascadeRegion hk σ.region R F = Λ) (t t' : ℝ≥0∞)
+    (h : Λ ∉ C.cascadeRegions hk σ.region R) (t t' : ℝ≥0∞)
     (X : Finset (C.s (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
     S.regionChangeIntegral t t' X R Λ F = 0 := by
   simp [regionChangeIntegral, regionChangeIntegrand, regionChangeWeight,
-    CubeSystem.regionIndicator_eq_zero_of_not_exists h]
+    CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions h]
 
-/-- **The integral of a union `Λ` outside the start of the cascade vanishes**: no failing bonds give
-it. So the facts of the split into inner and outer variables (`Core/StepInnerOuter.lean`), which
-hold for the unions in the start, cover every term of the sum over `Λ`. -/
+/-- **The integral of a union `Λ` outside the start of the cascade vanishes**: it is not a region of
+the cascade.  So the facts of the split into inner and outer variables
+(`Core/StepInnerOuter.lean`), which hold for the unions in the start, cover every term of the sum
+over `Λ`. -/
 theorem regionChangeIntegral_eq_zero_of_not_subset {R : Finset (C.s (n + 1) hk).Idx}
     {Λ : Finset (C.r (n + 1) hk).Idx} (hΛ : ¬Λ ⊆ C.cascadeStart hk σ.region R)
     (t t' : ℝ≥0∞) (X : Finset (C.s (n + 1) hk).Idx) (F : (S.unitBonds → LieSpace S.P.hG) → E) :
     S.regionChangeIntegral t t' X R Λ F = 0 :=
-  S.regionChangeIntegral_eq_zero_of_not_exists
-    (fun ⟨_, hF⟩ ↦ hΛ (hF ▸ CubeSystem.cascadeRegion_subset_cascadeStart)) t t' X F
+  S.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions
+    (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ) t t' X F
 
 end HistoryTests.BoundaryChangeStep
 

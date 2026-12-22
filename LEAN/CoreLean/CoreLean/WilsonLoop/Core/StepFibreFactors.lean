@@ -103,13 +103,23 @@ theorem regionInnerIntegral_congr {E : Type*} [NormedAddCommGroup E] [NormedSpac
   · rw [hχ, zero_smul, zero_smul]
   · rw [h Ain hχ]
 
-/-- **The outer factor of a union outside the start of the cascade vanishes**: its indicator
-`𝟏_Λ` is zero (`CubeSystem.regionIndicator_eq_zero_of_not_subset`). -/
+/-- **The outer factor of a union which is not a region of the cascade vanishes**: its indicator
+`𝟏_Λ` is zero (`CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions`). -/
+theorem regionOuterFactor_eq_zero_of_notMem_cascadeRegions {R : Finset (C.s (n + 1) hk).Idx}
+    (hΛ : Λ ∉ C.cascadeRegions hk σ.region R) (t t' : ℝ≥0∞)
+    (X : Finset (C.s (n + 1) hk).Idx) (r : ℝ) (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
+    S.regionOuterFactor Λ t t' X R r Aout = 0 := by
+  simp [regionOuterFactor, regionChangeWeight,
+    CubeSystem.regionIndicator_eq_zero_of_notMem_cascadeRegions hΛ]
+
+/-- **The outer factor of a union outside the start of the cascade vanishes**: it is not a region
+of the cascade. -/
 theorem regionOuterFactor_eq_zero_of_not_subset {R : Finset (C.s (n + 1) hk).Idx}
     (hΛ : ¬Λ ⊆ C.cascadeStart hk σ.region R) (t t' : ℝ≥0∞)
     (X : Finset (C.s (n + 1) hk).Idx) (r : ℝ) (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
-    S.regionOuterFactor Λ t t' X R r Aout = 0 := by
-  simp [regionOuterFactor, regionChangeWeight, CubeSystem.regionIndicator_eq_zero_of_not_subset hΛ]
+    S.regionOuterFactor Λ t t' X R r Aout = 0 :=
+  S.regionOuterFactor_eq_zero_of_notMem_cascadeRegions
+    (CubeSystem.notMem_cascadeRegions_of_not_subset hΛ) t t' X r Aout
 
 /-- **Where the outer factor does not vanish, the outer field lies in the domain**
 `g_n ‖A^out‖_∞ ≤ r`: the outer factor carries its indicator. -/

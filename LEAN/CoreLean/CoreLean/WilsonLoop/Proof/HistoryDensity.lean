@@ -51,8 +51,8 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
 * `RunData.hasHistorySupport_term_next`: the terms of `𝐑 F T ϱ` are carried by their history sets
   if those of `T ϱ` are (Core `lem:box-tests`).
 * `exists_stateLocal_componentForm_historyDensity`: the terms of the run have component forms
-  whose state is local on the fibres (ledger #877; `sorry` at the orders `n ≥ 1`, and false as
-  stated at the order `1`: the index `Label.StepTermIndex` has to be restricted first).
+  whose state is local on the fibres (ledger #877; `sorry` at the orders `n ≥ 1`, and, tentatively,
+  false where the operation `𝐑` is active, until it integrates its first class out).
 * `exists_isConstruction_historyDensity`: the step data of the construction exist along the run.
 * `RunData.isConstruction_of_mem_stepData`, `RunData.IsStepNumbers.factorHyp`: the step data
   chosen by the run are of the construction, and carry bounded factors at a step whose numbers
@@ -507,16 +507,20 @@ off the Haar block the state reads the fields of the components only,
 the terms of a density (ledger #877, a candidate clause of `IsDensityTerm`); the terms of the run
 are formed with the new terms of `Core/StepTermDensity.lean` (debt #920).
 
-**As stated it fails at the order `1`** for a run whose density `ϱ^h_0` has step data
-(`RunData.stepData`) and `𝔤 ≠ 0`.  The new terms are indexed by all the unions `Λ` of cubes of
-`𝗋_{n+1}` (`Label.StepTermIndex`), but the label of `Λ` has the region `Λ_{n+1} = Λ` only if some
-failing bonds give `Λ`.  For `Ω₁ = 𝕋`, `𝖱 = ∅` and `Λ = ∅` its region is the torus, so `Z₁ = ∅` has
-no component, while the outer variable of `Λ` is not trivial and the block field does not read it:
-the term, whose integrand vanishes, has no component form.  Then `ϱ^h_1` has no step data, as these
-contain a component form of every term, so the densities `ϱ^h_n`, `n ≥ 2`, have no terms and the
-statement is empty there.  The index has to be restricted to the regions `Λ` which some failing
-bonds give (in the Core `Λ_{n+1}` is such a region wherever `𝟏_{Λ_{n+1}} ≠ 0`,
-`def:step-operation`) before this can be proved. -/
+The new terms of a step are indexed by the regions `Λ_{n+1}` which some failing bonds give
+(`Label.StepTermIndex`), so that the outer variable of a new term lies on bonds which meet the
+region `Z_{n+1}` of its label (`Label.StepTermIndex.newΛ_ofCascade`,
+`Label.mem_bondsMeeting_Z_step_of_mem_outerBonds`).
+
+**It is false for the current definition of `CoreTerm.rOperationCoreTerm`** at an order `n` at which
+the operation `𝐑` is active (`OperationParams.IsActive`: `n` is greater than the depth `N`, and
+there is an `N₀` with `2 ≤ N₀ < N`, so that `n ≥ 4`), for `𝔤 ≠ 0`, if a term of
+`F_n T ϱ^h_{n-1}` with large fields occurs whose components are all small and old (tentative: that
+such a term occurs in a run is argued on paper only).  The part of `𝐑` which treats them all in the
+first class has a label with no component, but it keeps all the fields of the old term, among them
+the outer variable, which the block field does not read; a term with a component form and no
+component has no such variable.  The Core integrates over the old fields in the first class
+(`def:r-operation`(iv)); the definition has to do so before this can be proved at these orders. -/
 theorem exists_stateLocal_componentForm_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
