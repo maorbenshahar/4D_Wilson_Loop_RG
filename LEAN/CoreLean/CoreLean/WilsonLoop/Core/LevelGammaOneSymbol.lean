@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelFormOperators
+import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitAverageTransfer
@@ -180,7 +181,10 @@ The current vanishes at `U = 1` (`levelUnitData_one_pair`), so the term of the c
 `Δ^{(j)}(1)` does too.  The operator of the first term `(Q G_1 Q^*)⁻¹ - 𝖺` of `eq:unit-form` is
 `L^{2j}` times the block operator `levelBlockOperatorOne` of the chain in the units of the levels
 (`levelReFormOperatorAt_unitFormBlock_one`), with a continuous periodic symbol
-(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one`).
+(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one`).  The operator of the
+gauge-fixing term `𝐆^{(2)}(1)` is `Aᵀ A` (`levelReFormOperatorAt_unitFormGauge_one`), with the
+continuous periodic symbol `σ(p)^* σ(p)`
+(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one`).
 
 **Sorried.** -/
 theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj : j ≤ n) :
@@ -206,6 +210,10 @@ theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj
   -- levels, symmetric, whose fibres have a continuous periodic symbol
   have _ := P.levelReFormOperatorAt_unitFormBlock_one
   have _ := P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one n j hj
+  -- the operator of the gauge-fixing term at `U = 1` is `M_gauge(1) = Aᵀ A`, whose fibres have the
+  -- continuous periodic symbol `σ(p)^* σ(p)`
+  have _ := P.levelReFormOperatorAt_unitFormGauge_one
+  have _ := P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one n j hj
   -- `Γ(1)` on all the bonds commutes with the translations of `T^{(n+1)}`, as the operators of
   -- `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and of the uniqueness of symbols must
   have _ := fun m ↦ P.isIntertwiningMap_extend_bondGamma_levelUnitData_one n m j hj
