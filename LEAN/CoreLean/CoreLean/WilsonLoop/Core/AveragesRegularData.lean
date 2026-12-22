@@ -1,6 +1,4 @@
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
-import CoreLean.WilsonLoop.Core.SequenceSupport
-import CoreLean.WilsonLoop.Core.Variational
 
 /-!
 # The averages of a field with small plaquettes are regular data — `lem:two-minimisers`(i)
@@ -24,6 +22,8 @@ most `α (a₀/a_{j-1})² = L² α (a₀/a_j)²`, and `prop:regular-averages`(ii
 
 * `CoreLean.WilsonLoop.dataPlaqField_averages`: the data on the plaquettes of the layer `Γ_j` of
   the averages of a field `U` are `M^j(U)`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_centre_eq_of_mem_plaqCornerSites`: a corner of a plaquette
+  of `T^{(j)}`, read on the fine lattice, is the centre of a corner of the plaquette.
 * `CoreLean.WilsonLoop.DomainSeq.mem_of_touch_of_mem_of_dinf_le`: a set which contains the
   `2 a₁`-neighbourhood of `Ω₁` contains the cells of `T^{(i+1)}` which touch a cell of `Ω_{i+1}`.
 * `CoreLean.WilsonLoop.isRegularData_averages`: **`lem:two-minimisers`(i)**, for a field of the
@@ -44,9 +44,18 @@ most `α (a₀/a_{j-1})² = L² α (a₀/a_j)²`, and `prop:regular-averages`(ii
   the torus.
 * The case of a torus sequence, where `Ω_j = 𝕋` and the constant is `2α`, is
   `CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_ofLayer_fieldAverage`
-  (`Core/TorusComparison.lean`).  Upstream's counterpart is
-  `CoreLean.P3B8.supported_regular_data_of_plaq` (`CoreLean/P3B8.lean`), for its `SeqDom`,
-  `SupportCollar` and holomorphic averages `Mpow`.
+  (`Core/TorusComparison.lean`).
+* **Upstream's counterpart** is `CoreLean.RetainedVariational.supported_regular_data_of_plaq`
+  (`CoreLean/P3B8.lean`), for its `SeqDom`, the sets with a collar `SupportCollar` and the
+  holomorphic averages `Mpow`, with a threshold which is not named.  `isRegularData_averages` is
+  not derived from it: it holds for every set which contains the `2 a₁`-neighbourhood of `Ω₁`, with
+  the threshold `c₂` of `prop:regular-averages`, and its proof from `prop:regular-averages`(ii) is
+  shorter than the bridge.
+* **The place of the lemmas.**  `dataPlaqField_averages` belongs next to `dataPlaqField`
+  (`Core/Variational.lean`), and `DomainSeq.exists_centre_eq_of_mem_plaqCornerSites` and
+  `DomainSeq.mem_of_touch_of_mem_of_dinf_le` next to `DomainSeq.plaqCornerSites` and
+  `DomainSeq.mem_Ω_of_touch` (`Core/MinimalSequence.lean`); they are here to spare the many
+  dependents of those files a rebuild.
 
 ## References
 
@@ -81,6 +90,20 @@ theorem dataPlaqField_averages (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
       ← fieldAverage_succ S hr hj U, ite_self]
 
 namespace DomainSeq
+
+/-- **A corner of a plaquette of `T^{(j)}`, read on the fine lattice, is the centre of a corner of
+the plaquette**: a point of `plaqCornerSites j hj (y, μ, ν)` is the centre of the cell of a point
+of `plaqCorners y μ ν`.  The converse is `DomainSeq.centre_mem_plaqCornerSites_of_mem`. -/
+theorem exists_centre_eq_of_mem_plaqCornerSites {j : ℕ} {hj : j ≤ S.k} {y : Site (S.cellNum j)}
+    {μ ν : Fin 4} {z : Site S.size} (hz : z ∈ plaqCornerSites j hj (y, μ, ν)) :
+    ∃ q ∈ plaqCorners y μ ν, (S.cells j hj).centre q = z := by
+  simp only [plaqCornerSites, mem_insert, mem_singleton] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  exacts [⟨y, mem_plaqCorners_self y μ ν, rfl⟩,
+    ⟨y + unit _ μ, mem_insert_of_mem (mem_insert_self _ _), rfl⟩,
+    ⟨y + unit _ ν, mem_insert_of_mem (mem_insert_of_mem (mem_insert_self _ _)), rfl⟩,
+    ⟨y + unit _ μ + unit _ ν,
+      mem_insert_of_mem (mem_insert_of_mem (mem_insert_of_mem (mem_singleton_self _))), rfl⟩]
 
 variable (D : DomainSeq S e he R)
 
@@ -136,9 +159,7 @@ theorem isRegularData_averages (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
     obtain ⟨hlt, ⟨z, hz, hzΩ⟩, -⟩ := D.mem_layerPlaquettes.1 hp
     obtain ⟨y, μ, ν⟩ := p
     -- the corner `q` of the plaquette in `Ω_{i+1}`
-    obtain ⟨q, rfl⟩ : ∃ q, (S.cells (i + 1) hj).centre q = z := by
-      simp only [DomainSeq.plaqCornerSites, mem_insert, mem_singleton] at hz
-      rcases hz with rfl | rfl | rfl | rfl <;> exact ⟨_, rfl⟩
+    obtain ⟨q, -, rfl⟩ := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites hz
     -- the cells of `T^{(i+1)}` which touch the cell of `q`
     set X : Finset (Site S.size) :=
       univ.filter fun x ↦ Cubes.Touch ((S.cells (i + 1) hj).cubeOf x) q with hX
@@ -146,20 +167,19 @@ theorem isRegularData_averages (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
       rw [hX, mem_filter] at hx ⊢
       exact ⟨mem_univ _, (CubeGrid.mem_sites.1 hx') ▸ hx.2⟩
     have hpX : DomainSeq.plaqCornerSites (i + 1) hj (y, μ, ν) ⊆ X := fun x hx ↦ by
-      obtain ⟨u, rfl⟩ : ∃ u, (S.cells (i + 1) hj).centre u = x := by
-        simp only [DomainSeq.plaqCornerSites, mem_insert, mem_singleton] at hx
-        rcases hx with rfl | rfl | rfl | rfl <;> exact ⟨_, rfl⟩
-      rw [hX, mem_filter, CubeGrid.cubeOf_centre]
-      exact ⟨mem_univ _, DomainSeq.touch_of_mem_plaqCornerSites hlt.ne hx hz⟩
+      obtain ⟨u, -, rfl⟩ := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites hx
+      rw [hX, mem_filter]
+      exact ⟨mem_univ _, (CubeGrid.cubeOf_centre (g := S.cells (i + 1) hj) u).symm ▸
+        DomainSeq.touch_of_mem_plaqCornerSites hlt.ne hx hz⟩
     have hXW : X ⊆ W ∩ D.Ω i := fun x hx ↦ by
       rw [hX, mem_filter] at hx
       exact mem_inter.2 ⟨D.mem_of_touch_of_mem_of_dinf_le hRM hW hj hzΩ hx.2,
         D.mem_Ω_of_touch hRM hj hzΩ hx.2⟩
     refine plaqDev_fieldAverage_le_two_mul_of_cells S hr hj hXU le_rfl (by positivity) hc
       (fun x ν' ρ hx ↦ ?_) _ hpX
-    rw [mul_comm ((S.L : ℝ) ^ 2), mul_assoc, mul_comm ((S.L : ℝ) ^ 2),
-      S.spacing_zero_div_succ_sq_mul]
-    exact hU i (by omega) x ν' ρ (hx.trans hXW)
+    refine (hU i (by omega) x ν' ρ (hx.trans hXW)).trans_eq ?_
+    rw [← S.spacing_zero_div_succ_sq_mul i]
+    ring
 
 /-- **The averages of a regular field of a larger support are regular data** (Core,
 `lem:two-minimisers`(i)): let `D'` be a sequence of domains with `2L ≤ R'M'` and `W'` a set which

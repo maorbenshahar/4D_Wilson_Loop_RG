@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AveragesRegularData
 import CoreLean.WilsonLoop.Core.FreeData
 
 /-!
@@ -17,9 +18,6 @@ proves it.
   grid of cubes is trivial, or its four corners lie in four cubes, the corners of a plaquette of
   `V`, and it is that plaquette of `V`.
 * `CoreLean.WilsonLoop.plaqDev_gridExt_le`: so its plaquettes are bounded by those of `V`.
-* `CoreLean.WilsonLoop.Data.dataPlaqField_averages`: for the averages of all orders of a field of
-  the fine lattice, the data on the plaquettes of a layer (`dataPlaqField`, `def:regular-data`)
-  are the average of the order of the layer, at every bond.
 * `CoreLean.WilsonLoop.Scales.cubeOf_cellsOn`: the block `B^j(y)` of a point of `T^{(i)}`, read
   on the fine lattice.
 * `CoreLean.WilsonLoop.Scales.PlaqSmallOn.isRegularData_averages_straightExt`,
@@ -147,20 +145,6 @@ section Averages
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
   {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
 
-/-- **The data on the plaquettes of a layer, for the averages of a field** (Core,
-`def:regular-data`): for the data `M^i(U)` of the averages of all orders of a field `U` of the fine
-lattice, the data on the plaquettes of the layer `Γ_j` are `M^j(U)` at every bond, since the
-average `M(M^{j-1}(U))` on the bonds with no end in `Ω_j` is `M^j(U)`. -/
-theorem Data.dataPlaqField_averages (U : GField G S.size) (j : ℕ) (hj : j ≤ S.k) :
-    dataPlaqField hr D (Data.averages hr U) j hj = fieldAverage S hr j hj U := by
-  cases j with
-  | zero => exact Data.averages_apply_of_le hr U hj
-  | succ j =>
-    funext μ y
-    simp only [dataPlaqField, Data.averages_apply_of_le hr U hj,
-      Data.averages_apply_of_le hr U (Nat.le_of_succ_le hj), ← fieldAverage_succ S hr hj U,
-      ite_self]
-
 omit [CompactSpace G.carrier] in
 /-- **The block `B^j(y)` which contains a point of `T^{(i)}`**, `i ≤ j`: the cube of
 `Scales.cellsOn` of a point is the cell of `T^{(j)}` of its centre on the fine lattice. -/
@@ -190,7 +174,7 @@ theorem Scales.PlaqSmallOn.isRegularData_averages_straightExt (hV : S.PlaqSmallO
   rcases Nat.lt_or_ge n j with hnj | hjn
   · obtain ⟨x, -, hx⟩ := (D.mem_layerPlaquettes.1 hp).2.1
     exact absurd (hΩ ▸ D.Ω_anti hnj hx) (notMem_empty x)
-  rw [Data.dataPlaqField_averages, (fieldAverage_straightExt S hr hjn hn V).1]
+  rw [dataPlaqField_averages, (fieldAverage_straightExt S hr hjn hn V).1]
   refine plaqDev_gridExt_le (S.cellsOn hjn hn) hε hV fun y hy ↦ ?_
   have hyW : (S.cells j hj).centre y ∈ W :=
     CubeGrid.mem_pointsIn.1 (Scales.plaqCorners_subset_pointsIn_iff.2 hpW hy)
