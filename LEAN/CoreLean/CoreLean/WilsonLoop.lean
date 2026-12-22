@@ -690,6 +690,7 @@ import CoreLean.WilsonLoop.Core.RDecomposition
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.ROperation
 import CoreLean.WilsonLoop.Core.ROperationDensity
+import CoreLean.WilsonLoop.Core.ROperationForm
 import CoreLean.WilsonLoop.Core.ROperationHistory
 import CoreLean.WilsonLoop.Core.ROperationLift
 import CoreLean.WilsonLoop.Core.ROperationMean
