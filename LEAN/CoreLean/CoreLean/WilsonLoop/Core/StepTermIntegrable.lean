@@ -55,11 +55,9 @@ over the regions of the integrals of the norms of the new integrands by `∫ ‖
 
 * `StepIdentitySetting.stepTermIntegrand` takes `Φ` with values in any real normed space, so that
   the comparison function `‖Φ‖` is real; the new terms use the complex `Φ` of the old term.
-* `Label.IsStepGaugeInvariant.comp` and
-  `DensityTerm.ComponentForm.lintegral_eq_lintegral_fibrePoint` belong next to
-  `Label.IsStepGaugeInvariant` (`Core/StepField.lean`) and
-  `ComponentForm.integral_eq_integral_fibrePoint` (`Core/TermFibre.lean`); they are stated here to
-  keep those widely imported files unchanged.
+* `DensityTerm.ComponentForm.lintegral_eq_lintegral_fibrePoint` belongs next to
+  `ComponentForm.integral_eq_integral_fibrePoint` (`Core/TermFibre.lean`); it is stated here to
+  keep that widely imported file unchanged.
 
 ## References
 
@@ -81,32 +79,6 @@ namespace WilsonLoop
 open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-! ### Functions of an invariant function -/
-
-namespace Label
-
-variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-
-omit [CompactSpace G.carrier] in
-/-- **A function of an invariant function is invariant** under the gauge transformations of
-`thm:step-identity`. -/
-theorem IsStepGaugeInvariant.comp {α β : Type*} {F : GField G (C.cellNum n)}
-    {Φ : GField G (C.cellNum n) → α} (h : ℓ.IsStepGaugeInvariant hk F Φ) (g : α → β) :
-    ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) :=
-  fun u hu V hV ↦ congrArg g (h u hu V hV)
-
-omit [CompactSpace G.carrier] in
-/-- **A function of two invariant functions is invariant** under the gauge transformations of
-`thm:step-identity`: for instance the product `Φ W` of `Φ` and a factor of the integrand ([WL], the
-proof of `prop:step-identity`). -/
-theorem IsStepGaugeInvariant.comp₂ {α β γ : Type*} {F : GField G (C.cellNum n)}
-    {Φ : GField G (C.cellNum n) → α} {Ψ : GField G (C.cellNum n) → β}
-    (h : ℓ.IsStepGaugeInvariant hk F Φ) (h' : ℓ.IsStepGaugeInvariant hk F Ψ) (g : α → β → γ) :
-    ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) (Ψ V) :=
-  fun u hu V hV ↦ congrArg₂ g (h u hu V hV) (h' u hu V hV)
-
-end Label
 
 /-! ### Bounded functions -/
 

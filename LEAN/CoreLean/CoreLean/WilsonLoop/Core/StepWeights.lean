@@ -41,7 +41,8 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
   weight is one, for `ε > 0` by `gaugeNormalisation_pos`: `z(g, ε) > 0`.
 * `CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_le`: the weight is at most
   `z(g, ε)^{-(L⁴-1)#𝖯}`, by `TransportRule.gaugeFixingFunction_nonneg` (`𝐆 ≥ 0`, from
-  `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`.
+  `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`;
+  `TransportRule.axialCutoff_eq_one`: the cutoff is one where the transports are close to `id`.
 * `CoreLean.WilsonLoop.Scales.ofFun_extendOne_mem_trivialOff`: `extendOne u` is a gauge
   transformation of the points of `𝖯'`.
 * `CoreLean.WilsonLoop.CubeGrid.measurable_blockConst`,
@@ -320,6 +321,15 @@ theorem axialCutoff_le_one (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
     (V : GField G (S.cellNum n)) : 𝔱.axialCutoff n hn ε P V ≤ 1 :=
   prod_le_one₀ (fun _ _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _)
     fun _ _ ↦ Set.indicator_le_self' (fun _ _ ↦ zero_le_one) _
+
+/-- `χ_Ax(𝖯, V_n) = 1` where every transport `V_n(y, x)` from the centre of a block of `𝖯` to a
+point `x` of `𝖯'` is within `ε` of `id`. -/
+theorem axialCutoff_eq_one {ε : ℝ} {P : Finset (S.cells (n + 1) hn).Idx}
+    {V : GField G (S.cellNum n)}
+    (h : ∀ z ∈ S.offCentrePoints n hn P,
+      ‖(((𝔱.transport n hn V z : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ < ε) :
+    𝔱.axialCutoff n hn ε P V = 1 :=
+  prod_eq_one fun z hz ↦ Set.indicator_of_mem (h z hz) _
 
 /-- The gauge-fixing function is a Borel function of the field. -/
 theorem measurable_gaugeFixingFunction (P : Finset (S.cells (n + 1) hn).Idx) :
