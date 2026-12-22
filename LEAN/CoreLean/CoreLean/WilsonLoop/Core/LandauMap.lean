@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
 import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
 import CoreLean.WilsonLoop.Core.CurrentBondLocal
 import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
@@ -373,10 +374,12 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityCross (n : ℕ) :
   have _ :=
     @HasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.isTorusFibreSymbolAlong.{0, 0, 0, 0, 0, 0, 0}
-  -- the symbols of the fibres of the composites in `DΠ(0)`, the factors at `0` commuting with the
-  -- translations and the vertices shifting the quasi-momenta
-  have _ := @IsTorusSymbolOn.blochFibre_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- the fibre symbols of the vertices of `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` from those of `Q`, through the
+  -- symbols of the fibres of composites (`IsTorusSymbolOn.blochFibre_comp`)
+  have _ := @HasBlochVertexFibresAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlochVertexFibresAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlochVertexFibresAlong.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlochVertexFibresAlong.const_sub.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag.{0, 0, 0}
   sorry
 
