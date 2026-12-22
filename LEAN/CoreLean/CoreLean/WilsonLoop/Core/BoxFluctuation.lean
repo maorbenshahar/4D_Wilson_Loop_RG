@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
+import CoreLean.WilsonLoop.Core.LayerForest
 import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.Lattice.ShellTree
@@ -54,7 +55,9 @@ box, and `χ'` tests that it is small.  This file defines these objects.
   `CoreLean.WilsonLoop.Label.boxGaugedData_congr`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationTest_congr`: the gauge of (iv) and `χ'` read
   the reference data only on `T^r_0` and `𝐁₀`, whether or not the gauge is unique.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.existsUnique_isBoxTreeGauge` (**`sorry`**): the gauge of
+* `CoreLean.WilsonLoop.Label.IsSmallOld.isLayerBoxes_boxShell`: the sets `P_{N+1} ⊂ … ⊂ P_0` are
+  nested boxes with the margins of `CoreLean.WilsonLoop.Scales.IsLayerBoxes`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.existsUnique_isBoxTreeGauge`: the gauge of
   (iv) exists and is unique if `Λ_X` does not wrap around the torus (which `IsSmallOld` gives,
   `IsSmallOld.inShortBox_treatedBox`), the remark after
   `def:box-fluctuation` that `T^r_0` is a spanning tree of the points of the layers in
@@ -337,6 +340,31 @@ theorem exists_mem_bondEnds_of_mem_boxTree {R : SignedPerm (Fin 4)} {i : ℕ} {h
   · exact (key _ (exists_mem_bondEnds_of_mem_axialRoot hR)).imp fun _ ↦ And.imp_right .inl
   · exact (key _ (exists_mem_bondEnds_of_mem_axialRoot hR)).imp fun _ ↦ And.imp_right .inr
 
+/-! ### `T^r_0` as the tree of the layers of nested boxes -/
+
+variable {ℓ P X} in
+/-- The points of the layers in `P_0 \ P_{N+1}` are those of the layers of the boxes
+`Q_i = P_{n+1-i}` (`Scales.layerPoints`). -/
+theorem layerPoints_boxShell :
+    C.toScales.layerPoints (P.oldOrder n) n (fun i ↦ ℓ.boxShell P X (n + 1 - i)) =
+      ℓ.boxVertices P X := by
+  ext x
+  rw [mem_coe, mem_boxVertices]
+  refine exists_congr fun i ↦ exists_congr fun hi ↦ and_congr_right fun _ ↦
+    and_congr_right fun hin ↦ ?_
+  simp only [Scales.layer, Nat.add_sub_add_right, Nat.sub_add_comm hin]
+  rfl
+
+variable {ℓ P X} in
+/-- `T^r_0` is the tree of the layers of the boxes `Q_i = P_{n+1-i}` (`Scales.layerTree`). -/
+theorem layerTree_boxShell (R : SignedPerm (Fin 4)) {i : ℕ} (hi : i ≤ C.k)
+    (hh : P.oldOrder n ≤ i) (hin : i ≤ n) :
+    C.toScales.layerTree (P.oldOrder n) n (fun i ↦ ℓ.boxShell P X (n + 1 - i))
+      (fun _ ↦ LatticeSymm.ofSignedPerm R) i hi = ℓ.boxTree P X R i hi := by
+  rw [boxTree, ite_eq_left ⟨hh, hin⟩]
+  simp only [Scales.layerTree, Nat.add_sub_add_right, Nat.sub_add_comm hin]
+  rfl
+
 /-! ### The gauge of `def:box-fluctuation`(iv) -/
 
 variable {G : GaugeGroup N}
@@ -544,6 +572,65 @@ namespace IsSmallOld
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
   (hL : 28 ≤ C.L)
 
+include hX hL in
+/-- **The sets `P_{N+1} ⊂ P_N ⊂ … ⊂ P_0` are nested boxes with the margins of the tree of their
+layers** (Core, `def:reduced-regions`, `lem:reduced-regions`(i), (ii)): with `Q_i = P_{n-i+1}`
+for `h ≤ i ≤ n + 1`, `Q_i` is farther than `a_{i+1}` from the complement of `Q_{i+1}`. -/
+theorem isLayerBoxes_boxShell :
+    C.toScales.IsLayerBoxes (P.oldOrder n) n fun i ↦ ℓ.boxShell P X (n + 1 - i) := by
+  have h0 := hX.isActive.oldOrder_lt_baseOrder
+  have h1 := hX.isActive.baseOrder_add_one_lt
+  have hN := hX.isActive.depth_lt
+  have hh : P.oldOrder n + P.depth = n := by unfold OperationParams.oldOrder; omega
+  have hN1 := P.one_le_depth
+  -- the three kinds of boxes
+  have hfirst : ℓ.boxShell P X (n + 1 - P.oldOrder n) = ℓ.oldNbhd X (P.oldOrder n) 1 :=
+    boxShell_of_depth_lt ℓ X (by omega)
+  have hmid : ∀ i, P.oldOrder n < i → i ≤ n →
+      ℓ.boxShell P X (n + 1 - i) = ℓ.reducedRegion P X i := fun i hi hin ↦ by
+    rw [boxShell_of_pos_of_le ℓ X (by omega) (by omega)]
+    congr 1
+    omega
+  have hlast : ℓ.boxShell P X (n + 1 - (n + 1)) = ℓ.treatedBox P X := by
+    rw [Nat.sub_self, boxShell_zero]
+  refine ⟨by omega, ℓ.ord_le, fun i hi hin ↦ ?_, ?_, ?_, fun i hi hin hik ↦ ?_, ?_,
+    fun i hi hin ↦ ?_⟩
+  · rcases hin.eq_or_lt with rfl | hin
+    · simpa only [hlast] using hX.isBox_treatedBox
+    rcases hi.eq_or_lt with rfl | hi
+    · simpa only [hfirst] using hX.isBox_oldNbhd le_rfl (by omega) 1
+    · simpa only [hmid i hi (by omega)] using hX.isBox_reducedRegion hi (by omega)
+  · simpa only [hfirst] using
+      (hX.inter_Z_nonempty le_rfl (by omega)).mono (inter_Z_subset_oldNbhd (by omega) 1)
+  · simpa only [hlast] using hX.inShortBox_treatedBox
+  · rcases hi.eq_or_lt with rfl | hi
+    · simp only [hfirst]
+      exact (isUnion_oldNbhd (by omega) 1).of_dvd
+        ((CubeSystem.cells_side_dvd_pi hik).trans (C.pi_side_dvd_r_of_le (Nat.le_succ _) _))
+    · simp only [hmid i hi hin]
+      exact (hX.isUnion_reducedRegion hi hin).of_dvd (CubeSystem.cells_side_dvd_pi hik)
+  · simp only [hlast]
+    exact hX.isUnion_treatedBox.of_dvd (CubeSystem.cells_side_dvd_pi ℓ.ord_le)
+  · have hLM : C.L ≤ C.M :=
+      Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) C.L
+    rcases hin.eq_or_lt with rfl | hin
+    · simp only [hlast, hmid i (by omega) le_rfl, hX.reducedRegion_self]
+      refine (distGE_oldNbhd (by omega) 3 1).mono ?_ Subset.rfl Subset.rfl
+      rw [hX.M_mul_R_mul_pow_baseOrder_succ_eq, one_mul, pow_succ']
+      exact Nat.mul_le_mul_right _ hLM
+    rcases hi.eq_or_lt with rfl | hi
+    · simp only [hfirst, hmid _ (Nat.lt_succ_self _) hin]
+      rw [reducedRegion_of_le_baseOrder (Nat.lt_succ_self _) h0 hin, Nat.succ_sub_one]
+      refine (distGE_oldNbhd (by omega) 1 2).mono ?_ Subset.rfl Subset.rfl
+      rw [← mul_assoc]
+      refine Nat.le_mul_of_pos_left _ (Nat.mul_pos two_pos (Nat.mul_pos ?_ ?_))
+      exacts [pow_pos C.L_pos _, pow_pos C.L_pos _]
+    · simp only [hmid i hi hin.le, hmid (i + 1) (by omega) hin]
+      refine (hX.distGE_reducedRegion_succ hL hi hin).mono ?_ Subset.rfl Subset.rfl
+      calc C.L ^ (i + 1) = C.L * C.L ^ i := pow_succ' ..
+        _ ≤ C.M * C.L ^ i := Nat.mul_le_mul_right _ hLM
+        _ ≤ 27 * C.M * C.L ^ i + 1 := by rw [mul_assoc]; omega
+
 omit [CompactSpace G.carrier] in
 include hX hL in
 /-- **The gauge of `def:box-fluctuation`(iv) exists and is unique** (Core, the remark after
@@ -555,12 +642,24 @@ The remark "`T^r_0` is a spanning tree" needs that `Λ_X` does not wrap around t
 (`inShortBox_treatedBox`, from our reading of `def:treated-components`(i), ledger #481): on a torus
 of side `2L M a_n`, `L` odd in `[28, 49]`, a `Λ_X` which wrapped around it in one direction would
 give a tree of `(P_0, P_1)` with a full circle of bonds, and `T^r_0` would have no bond at the
-root (an argument on paper and a check by brute force of the rule of `shellTree`).  Not yet
-proved: the tree of `(P, P')` is a tree (`shellTree`), and the bonds `e_q` join the trees of the
-shells. -/
+root (an argument on paper and a check by brute force of the rule of `shellTree`).
+
+The proof: `T^r_0` is the tree of the layers of the nested boxes `P_{N+1} ⊂ … ⊂ P_0`
+(`layerTree_boxShell`, `isLayerBoxes_boxShell`), which is a tree
+(`Scales.IsLayerBoxes.nonempty_edgeForest`) and so fixes the gauge
+(`Data.existsUnique_gauge_eq`). -/
 theorem existsUnique_isBoxTreeGauge (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
     ∃! u, ℓ.IsBoxTreeGauge P X R W₀ W u := by
-  sorry
+  obtain ⟨F⟩ := (hX.isLayerBoxes_boxShell hL).nonempty_edgeForest
+    fun i ↦ LatticeSymm.ofSignedPerm R
+  rw [layerPoints_boxShell] at F
+  refine (existsUnique_congr fun u ↦ and_congr Iff.rfl ⟨fun h i hi b hb ↦ ?_, fun h b hb ↦ ?_⟩).1
+    (Data.existsUnique_gauge_eq F W₀ W)
+  · by_cases hih : P.oldOrder n ≤ i ∧ i ≤ n
+    · exact h ⟨⟨i, hi⟩, b⟩ ⟨hih.1, hih.2, by rwa [layerTree_boxShell R hi hih.1 hih.2]⟩
+    · simp [boxTree_eq_empty_of_not hih] at hb
+  · obtain ⟨hh, hin, hb⟩ := hb
+    exact h b.1 b.1.2 b.2 (by rwa [layerTree_boxShell R _ hh hin] at hb)
 
 include hX hL in
 /-- **The gauge of `def:box-fluctuation`(iv)**: the transformation `boxTreeGauge` is trivial off
