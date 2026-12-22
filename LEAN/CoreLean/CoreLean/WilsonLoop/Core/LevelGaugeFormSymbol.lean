@@ -198,6 +198,7 @@ theorem exists_hasFibreSymbol_extend_levelGaugeFixingMapOne (n j : ℕ) (hj : j 
           (cellForm (↥(blockPtsNonCentre L) × Site (P.levelSize n m (j + 1))))
           (P.levelGaugeFixingMapOne n m j hj)) σ := by
   -- the planned proof (see the docstring) uses these
+  -- (the universes are pinned to `0`, as in the use here, since a `have` cannot generalise them)
   have _ := @exists_hasFibreSymbol_funLeft_comp_stencilOp.{0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @levelFineSiteChart_isAffineIntChart
   have _ := @towerChart_isAffineIntChart

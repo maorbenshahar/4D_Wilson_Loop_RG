@@ -26,6 +26,9 @@ On the torus, the data at the lift of a translation of `T^{(n+1)}` are the trans
   `UnitFormData.IsTranslate.starGamma_lieFormPullbackL2`: the operators of translated data are
   conjugate by the pull-back along the translation.
 * `UnitFormData.IsTranslate.blochLogNormalisation_eq`: so are the restrictions of `log Z`.
+* `UnitFormData.IsTranslate.proj_translateForm`: the projections of translated data commute with
+  the translation.
+* `StraightExtension.translateForm_neg_eq_add_left`: `translateForm (-s) B = B(·, s + ·)`.
 * `isTranslate_torusUnitData_liftTranslation`: the torus data at the lift of a translation.
 
 ## References
@@ -41,6 +44,14 @@ noncomputable section
 namespace CoreLean
 
 variable {N : ℕ}
+
+/-- **The translation of the forms by `-s` reads them at `s + ·`**:
+`translateForm (-s) B = B(·, s + ·)`, the orientation of the translations of the bonds
+(`bondTranslationRep`).  Compare `WilsonLoop.translateForm_neg`, `B(·, · + s)`. -/
+theorem StraightExtension.translateForm_neg_eq_add_left {n : ℕ} (s : Site n) (B : Form1 N n) :
+    translateForm (-s) B = fun μ x ↦ B μ (s + x) := by
+  funext μ x
+  rw [translateForm_apply, sub_neg_eq_add, add_comm]
 
 namespace WilsonLoop
 
@@ -84,6 +95,18 @@ theorem imageBond_mem_starBonds_iff (b : Fin 4 × Site (L * m)) :
     ((LatticeSymm.translation t).scale L).imageBond b ∈ d.sets.starBonds ↔
       b ∈ d'.sets.starBonds := by
   rw [hS.imageBond_mem_starBonds_iff, hd.sets_eq]
+
+/-- **The projections of translated data commute with the translation**
+(`UnitFormData.proj_formPullback`): `C' (B(·, L t + ·)) = (C B)(·, L t + ·)`, the pull-back along
+the translation by `L t` being the translation of the forms (`LatticeSymm.formPullback_translation`,
+`StraightExtension.translateForm_neg_eq_add_left`). -/
+theorem proj_translateForm (hL : Odd L) (B : Form1 N (L * m)) :
+    d'.proj (fun μ x ↦ B μ (scaleSite L t + x)) = fun μ x ↦ d.proj B μ (scaleSite L t + x) := by
+  have h := proj_formPullback hL (isUnitAvgLogCovariant_translation _ _ t) hd.r_eq hd.config_eq
+    (hd.imageBond_mem_coarse_iff hS) B
+  rw [LatticeSymm.scale_translation, LatticeSymm.formPullback_translation] at h
+  simpa only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
+    StraightExtension.translateForm_neg_eq_add_left] using h
 
 variable (hr : G.IsLogRadius d.r) (hL : Odd L) (hV : LatticeKappa.IsGField G d.config)
 include hL hV

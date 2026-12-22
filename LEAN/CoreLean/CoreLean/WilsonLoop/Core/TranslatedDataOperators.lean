@@ -15,7 +15,7 @@ commutes with a translation commutes with it (`compressForm1L2_comp_bondTranslat
 the projections `C, C'` of two data satisfy `C' (B(·, L t + ·)) = (C B)(·, L t + ·)`, the maps of
 the star bonds satisfy `C' ∘ ρ(g) = σ(g) ∘ C`, `ρ` the translations of the star bonds by `L t`
 and `σ` those of the bonds (`lieFormProj_comp_starRep`).  This holds for the data `d'` translated
-from `d` by `t` (`UnitFormData.IsTranslate.proj_translateForm`; `proj_formPullback`).  In the same
+from `d` by `t` (`UnitFormData.IsTranslate.proj_translateForm`, in `UnitDataTranslate`).  In the same
 way, if `β'(B(·, s + ·), B'(·, s + ·)) = β(B, B')` then `M_β' ∘ σ(g) = σ(g) ∘ M_β`, the
 translations preserving the scalar product (`reFormL2Operator_comp_bondTranslationRep`).
 
@@ -32,11 +32,18 @@ translate of the data by `ψ_{j+1} g` (`ZeroCouplingSetting.isTranslate_levelUni
   translation are intertwined by it.
 * `reFormL2Operator_comp_bondTranslationRep`: the operators of two forms carried into each other
   by a translation are intertwined by it.
-* `UnitFormData.IsTranslate.proj_translateForm`: the projections of translated data commute with
-  the translation.
 * `ZeroCouplingSetting.levelUnitDataAt_translate`,
   `ZeroCouplingSetting.isTranslate_levelUnitDataAt_translate`: the data of a step at a translated
   fine configuration.
+
+## Implementation notes
+
+* `GaugeGroup.LieSpace.extendL2_comp_translationL2` belongs with `LieSpace.extendL2`
+  (`GaugeGroup.LieL2Reindex`), and `reFormL2Operator_comp_bondTranslationRep` with
+  `reFormL2Operator` (`StarGammaFactor`); they are stated here because each of those modules has
+  about one hundred and twenty modules downstream, which an addition there would rebuild.
+  `ReFormL2OperatorLinear`, with few modules downstream, does not see the translations of the
+  bonds (`bondTranslationRep`, in `LevelOperators`).
 
 ## References
 
@@ -91,14 +98,6 @@ theorem lieFormProj_comp_starRep {L m : ℕ} [NeZero m] [NeZero (L * m)] (S : Co
     translationL2 ℝ (LieSpace hG) H S.starBonds g from rfl, he, ← LinearMap.comp_assoc]
   exact congrArg (· ∘ₗ _) hc
 
-/-- **The translation of the forms by `-s` reads them at `s + ·`**:
-`translateForm (-s) B = B(·, s + ·)`. -/
-theorem _root_.CoreLean.StraightExtension.translateForm_neg {n : ℕ} (s : Site n)
-    (B : Form1 N n) :
-    StraightExtension.translateForm (-s) B = fun μ x ↦ B μ (s + x) := by
-  funext μ x
-  rw [StraightExtension.translateForm_apply, sub_neg_eq_add, add_comm]
-
 /-- **The operators of two forms carried into each other by a translation are intertwined by it**
 (Supplement `S-sec:symbols`, "Cosets"): if `β'(B(·, φ g + ·), B'(·, φ g + ·)) = β(B, B')` for all
 the `1`-forms, then the operators of their real parts on the `𝔤`-valued `ℓ²` `1`-forms
@@ -121,33 +120,12 @@ theorem reFormL2Operator_comp_bondTranslationRep {n : ℕ} [NeZero n] {H : Type*
   rw [LinearMap.comp_apply, LinearMap.comp_apply, hu.inner_map_map, inner_reFormL2Operator_apply,
     inner_reFormL2Operator_apply, hv, hv, hβ]
 
-namespace UnitFormData
-
-variable {hG} [NeZero N] {L m : ℕ} [NeZero m] [NeZero (L * m)] {d d' : UnitFormData N L m}
-  {t : Site m}
-
-/-- **The projections of translated data commute with the translation**
-(`UnitFormData.proj_formPullback`): for the data `d'` translated from `d` by `t`,
-`C' (B(·, L t + ·)) = (C B)(·, L t + ·)`, the pull-back along the translation by `L t` being the
-translation of the forms (`LatticeSymm.formPullback_translation`). -/
-theorem IsTranslate.proj_translateForm (hd : d.IsTranslate hG d' t)
-    (hS : d.sets.IsTranslationInvariant) (hL : Odd L) (B : Form1 N (L * m)) :
-    d'.proj (fun μ x ↦ B μ (scaleSite L t + x)) = fun μ x ↦ d.proj B μ (scaleSite L t + x) := by
-  have h := proj_formPullback hL (isUnitAvgLogCovariant_translation _ _ t) hd.r_eq hd.config_eq
-    (hd.imageBond_mem_coarse_iff hS) B
-  rw [show (LatticeSymm.translation t).scale L = LatticeSymm.translation (scaleSite L t) from rfl,
-    LatticeSymm.formPullback_translation] at h
-  simpa only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
-    StraightExtension.translateForm_neg] using h
-
-end UnitFormData
-
 namespace ZeroCouplingSetting
 
 variable [NeZero N] [CompactSpace G.carrier] {L : ℕ} (P : ZeroCouplingSetting G L)
 
 /-- **The data of a step at a translated fine configuration are the data at the lift of the
-translation**: for a fine configuration `V`, read on the lattice `T^{(0)}` of the tower, and a
+translation** (Supplement `S-sec:symbols`, "Cosets"): for a fine configuration `V`, read on the lattice `T^{(0)}` of the tower, and a
 translation `g` of `T^{(n+1)}`, the translate `θ_{-ψ_0 g} V` is the lift to the fine lattice of
 the translation by `ψ_{j+1} g` of the lattice of the step `j + 1`
 (`towerConfig_translate_fineTranslationHom`, `translate_neg_fineTranslationHom_eq_act`). -/

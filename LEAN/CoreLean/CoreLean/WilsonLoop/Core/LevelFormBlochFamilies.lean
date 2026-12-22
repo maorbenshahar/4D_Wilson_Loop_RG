@@ -316,11 +316,10 @@ theorem levelReFormOperatorAt_translate
     P.isLogRadius (hn := Nat.succ_le_succ hj)
     ((LatticeKappa.isGField_cast (P.chainScales n m).size_eq_nn.symm).2 hV)
     (P.levelTranslationHom n m j g.toAdd) X X'
-  rw [show (LatticeSymm.translation (P.levelTranslationHom n m j g.toAdd)).scale
-      (P.chainScales n m).L = LatticeSymm.translation (P.levelFineSiteHom n m j g.toAdd) from rfl,
-    LatticeSymm.formPullback_translation] at h
+  rw [LatticeSymm.scale_translation, LatticeSymm.formPullback_translation] at h
   simp only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
-    StraightExtension.translateForm_neg] at h
+    StraightExtension.translateForm_neg_eq_add_left] at h
+  -- `exact`, not `simpa`: the goal's `levelUnitData` is the `torusUnitData` of `h` by unfolding
   exact h
 
 /-! ### The Bloch vertex families of the forms -/
