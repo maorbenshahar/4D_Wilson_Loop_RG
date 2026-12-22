@@ -15,6 +15,13 @@ of a finite product.
 * `MeasureTheory.lintegral_fintype_prod_eq_prod`: `∫⁻ ∏ i, f i (x i) = ∏ i, ∫⁻ f i`.
 * `MeasureTheory.Measure.pi_withDensity`: the product of the measures `f i · μ i` has the density
   `∏ i, f i (x i)` with respect to the product of the measures `μ i`.
+
+## Implementation notes
+
+Two special cases are in the repository: `HaarChartDensity/Charts.lean` has both statements for one
+measure `μ` on one space and, for the second, one density (`lintegral_pi_prod`, `pi_withDensity`),
+and the library `GaussianBlockSpin` has them for measures on `ℝ`
+(`GaussianBlockSpin/ProductDensities.lean`).
 -/
 
 open scoped ENNReal

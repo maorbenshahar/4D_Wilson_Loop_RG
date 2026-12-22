@@ -17,7 +17,7 @@ The map `((a, b), (c, d)) ↦ ((a, c), (b, d))` carries `(μ ⊗ ν) ⊗ (ρ ⊗
 
 A Mathlib candidate: the equivalence for `Mathlib/MeasureTheory/MeasurableSpace/Embedding.lean`,
 the measurable form of `Equiv.prodProdProdComm`, and the statement for
-`Mathlib/MeasureTheory/Measure/Prod.lean`.  Both are composed of the reassociation
+`Mathlib/MeasureTheory/Measure/Prod.lean`, whose proof composes the reassociation
 `MeasurableEquiv.prodAssoc` and the exchange `MeasurableEquiv.prodLeftComm`.
 -/
 
@@ -25,8 +25,14 @@ variable {α β γ δ : Type*} [MeasurableSpace α] [MeasurableSpace β] [Measur
   [MeasurableSpace δ]
 
 /-- **The exchange of the middle factors**, `((a, b), (c, d)) ↦ ((a, c), (b, d))`. -/
-def MeasurableEquiv.prodProdProdComm : (α × β) × γ × δ ≃ᵐ (α × γ) × β × δ :=
-  (prodAssoc.trans ((MeasurableEquiv.refl α).prodCongr prodLeftComm)).trans prodAssoc.symm
+def MeasurableEquiv.prodProdProdComm : (α × β) × γ × δ ≃ᵐ (α × γ) × β × δ where
+  toEquiv := Equiv.prodProdProdComm α β γ δ
+  measurable_toFun := by
+    dsimp [Equiv.prodProdProdComm]
+    fun_prop
+  measurable_invFun := by
+    dsimp [Equiv.prodProdProdComm]
+    fun_prop
 
 @[simp]
 theorem MeasurableEquiv.prodProdProdComm_apply (p : (α × β) × γ × δ) :

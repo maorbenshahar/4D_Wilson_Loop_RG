@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
 /-!
@@ -29,7 +30,9 @@ for families which do not depend on the index (`measurePreserving_arrowProdEquiv
 third for a predicate and its negation (`measurePreserving_piEquivPiSubtypeProd`).
 `MeasurableEquiv.piSplit` takes the two maps, and not an equivalence `κ₁ ⊕ κ₂ ≃ ι`, so that the
 families `X (e₁ a)` and `X (e₂ b)` are read off without unfolding an equivalence; for a family which
-does not depend on the index and an equivalence it is `MeasurableEquiv.piSumSplit`.
+does not depend on the index it is `MeasurableEquiv.piSumSplit`
+(`MeasurableEquiv.piSplit_eq_piSumSplit`).  `MeasurableEquiv.piProd` is the measurable form of
+`Equiv.arrowProdEquivProdArrow`, whose families may depend on the index.
 -/
 
 open Function Set
@@ -40,16 +43,25 @@ variable {ι κ : Type*}
 `∏ i, B i`. -/
 def MeasurableEquiv.piProd (A B : ι → Type*) [∀ i, MeasurableSpace (A i)]
     [∀ i, MeasurableSpace (B i)] : (∀ i, A i × B i) ≃ᵐ (∀ i, A i) × ∀ i, B i where
-  toFun x := (fun i ↦ (x i).1, fun i ↦ (x i).2)
-  invFun y i := (y.1 i, y.2 i)
-  left_inv _ := rfl
-  right_inv _ := rfl
+  toEquiv := Equiv.arrowProdEquivProdArrow ι A B
   measurable_toFun := by
-    change Measurable fun x : ∀ i, A i × B i ↦ (fun i ↦ (x i).1, fun i ↦ (x i).2)
+    dsimp [Equiv.arrowProdEquivProdArrow]
     fun_prop
   measurable_invFun := by
-    change Measurable fun (y : (∀ i, A i) × ∀ i, B i) i ↦ (y.1 i, y.2 i)
+    dsimp [Equiv.arrowProdEquivProdArrow]
     fun_prop
+
+@[simp]
+theorem MeasurableEquiv.piProd_apply {A B : ι → Type*} [∀ i, MeasurableSpace (A i)]
+    [∀ i, MeasurableSpace (B i)] (x : ∀ i, A i × B i) :
+    piProd A B x = (fun i ↦ (x i).1, fun i ↦ (x i).2) :=
+  rfl
+
+@[simp]
+theorem MeasurableEquiv.piProd_symm_apply {A B : ι → Type*} [∀ i, MeasurableSpace (A i)]
+    [∀ i, MeasurableSpace (B i)] (y : (∀ i, A i) × ∀ i, B i) :
+    (piProd A B).symm y = fun i ↦ (y.1 i, y.2 i) :=
+  rfl
 
 /-- **The points of `∏ i, X i` read along two maps of the indices** `e₁`, `e₂`, whose ranges cut the
 indices in two. -/
@@ -63,6 +75,13 @@ noncomputable def MeasurableEquiv.piSplit {κ₁ κ₂ : Type*} (X : ι → Type
 theorem MeasurableEquiv.piSplit_apply {κ₁ κ₂ : Type*} (X : ι → Type*)
     [∀ i, MeasurableSpace (X i)] {e₁ : κ₁ → ι} {e₂ : κ₂ → ι} (h : Bijective (Sum.elim e₁ e₂))
     (x : ∀ i, X i) : piSplit X h x = (fun a ↦ x (e₁ a), fun b ↦ x (e₂ b)) :=
+  rfl
+
+/-- For a family which does not depend on the index, `MeasurableEquiv.piSplit` is
+`MeasurableEquiv.piSumSplit` along the equivalence which the two maps give. -/
+theorem MeasurableEquiv.piSplit_eq_piSumSplit {κ₁ κ₂ α : Type*} [MeasurableSpace α] {e₁ : κ₁ → ι}
+    {e₂ : κ₂ → ι} (h : Bijective (Sum.elim e₁ e₂)) :
+    piSplit (fun _ ↦ α) h = piSumSplit (Equiv.ofBijective _ h) α :=
   rfl
 
 namespace MeasureTheory
