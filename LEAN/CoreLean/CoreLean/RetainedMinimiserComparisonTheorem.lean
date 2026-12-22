@@ -25,13 +25,17 @@ local notation "Torus[" S "]" => Tor (ellT (SeqDom.L S) (SeqDom.mT S))
 local notation "RM[" S "]" => ((SeqDom.R S * SeqDom.L S ^ SeqDom.mM S : ℕ) : ℝ)
 
 /-- The comparison proposition and the two-move lemma on the same
-supported minimiser, with the uniform constants of its moved chart. -/
+supported minimiser, with the uniform constants of its moved chart. The
+cutoff `aV0` may be taken below any `aMax > 0`. The moved chart itself is
+returned on a radius `r' > r`, and for real `B` with `‖B‖ ≤ r` the moved
+data are regular with the uniform constant `ε'` and their critical fields are
+the orbit of one minimiser, which is regular with the constant `B₃ * ε'`. -/
 theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) (mMin : ℕ)
-    {C_d : ℝ} (hC_d : 1 ≤ C_d) :
-    ∃ (m₁ R₁ R₂ : ℕ) (aV0 εMax B₃ r δ B₆ ϱ Ctm : ℝ),
+    {C_d : ℝ} (hC_d : 1 ≤ C_d) {aMax : ℝ} (haMax : 0 < aMax) :
+    ∃ (m₁ R₁ R₂ : ℕ) (aV0 εMax ε' B₃ r δ B₆ ϱ Ctm : ℝ),
       mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * R.L ≤ R₁ ∧ R.L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
-      0 < aV0 ∧ 0 < εMax ∧ 1 ≤ B₃ ∧ 0 < r ∧ 0 < δ ∧ 0 ≤ B₆ ∧ 0 < Ctm ∧
+      0 < aV0 ∧ aV0 ≤ aMax ∧ 0 < εMax ∧ 0 ≤ ε' ∧ 1 ≤ B₃ ∧ 0 < r ∧ 0 < δ ∧ 0 ≤ B₆ ∧ 0 < Ctm ∧
     ∀ (S T : SeqDom), T.L = R.L → (hL : S.L = T.L) → (hk : S.k = T.k) → (hT : S.mT = T.mT) →
       T.mM = m₁ → R₂ ≤ T.R → 10 * T.L ^ T.mM < T.L ^ T.mT → ϱ ≤ RM[T] →
     ∀ (W₁ : Set (Fine[S])) (W₀ : Set (Torus[T])), RetainedSupportWideCollar T m₁ R₂ W₀ →
@@ -52,7 +56,12 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
       RetainedBaseNeighbourhood T m₁ R₁ Ω Z ∧
       C_d * ε ≤ r ∧
       RetainedSupportComparisonAt T hG W₀ W₁' m₁ R₁ Ω hΩ U' U₀ V₀ D F₀ aV0 (B₃ * ε) r δ B₆ ∧
-      RetainedSupportTwoMovesAt hG W Ω hΩ U₀ V₀ D F₀ r δ (B₆ + 48 * Real.exp (4 * δ)) Ctm := by
+      RetainedSupportTwoMovesAt hG W Ω hΩ U₀ V₀ D F₀ r δ (B₆ + 48 * Real.exp (4 * δ)) Ctm ∧
+      (∃ r' > r, RetainedSupportMovedMinimiserAt hG W Ω hΩ U₀ V₀ D F₀ r' aV0 (B₆ + 50)) ∧
+      ∀ B : LBond T → Mat, ‖B‖ ≤ r → (∀ c, B c ∈ G.lie) →
+        SupportedRegularData T W (retainedBackgroundMovedData V₀ B) ε' ∧
+          RetainedSupportedMinimalOrbitAt hG T W (retainedBackgroundMovedData V₀ B) aV0
+            (B₃ * ε') := by
   let L := R.L
   have hL : 3 ≤ L := R.three_le_L
   have hLp : 0 < (L : ℝ) := by exact_mod_cast R.Lpos
@@ -65,9 +74,9 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
   obtain ⟨rData,CData,hrData,hCData,hDataMove⟩ := retained_background_moved_supported_regular G hGc L
   have hCDataPos : 0 < CData := (by norm_num : (0 : ℝ) < 5).trans_le hCData
   have hB₃pos : 0 < B₃ := zero_lt_one.trans_le hB₃
-  let aV0 := min aOld (min a (cRows / (L : ℝ)^2))
+  let aV0 := min (min aOld aMax) (min a (cRows / (L : ℝ)^2))
   let εBar := min rData (min aV1 (aV0 / B₃) / CData)
-  have haV0 : 0 < aV0 := lt_min haOld (lt_min ha (div_pos hcRows (pow_pos hLp _)))
+  have haV0 : 0 < aV0 := lt_min (lt_min haOld haMax) (lt_min ha (div_pos hcRows (pow_pos hLp _)))
   have hεBar : 0 < εBar := lt_min hrData (div_pos (lt_min haV1 (div_pos haV0 hB₃pos)) hCDataPos)
   have hDataCut : CData * εBar ≤ min aV1 (aV0 / B₃) := by
     rw [mul_comm]
@@ -76,14 +85,16 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
     (le_mul_of_one_le_left hεBar.le (by linarith only [hCData])).trans (hDataCut.trans (min_le_left _ _))
   obtain ⟨rMove,hrMove,hrMove₀,hJoin⟩ := retained_support_moved_background_uniform_continued
     hG hGc hconn L hL (lt_min hr₀ hεBar) ht haV0 hB₆
-  obtain ⟨αMax,r,ϱTwo,Ctm,hαMax,hr,_,hCtm,hTwo⟩ :=
+  obtain ⟨αMax,r,ϱTwo,Ctm,hαMax,hr,hrLt,hCtm,hTwo⟩ :=
     retained_support_two_moves_of_minimiser_comparison hG hGc hComplex L hL
       hrMove hδ hB₆ (by positivity : 0 ≤ B₆ + 50)
   let εMax := min (min ε₀ εBar) (min (min rMove (min αMax aV0) / B₃) (r / C_d))
   let ϱ := max ϱBg ϱTwo
   have hεMax : 0 < εMax :=
     lt_min (lt_min hε₀ hεBar) (lt_min (div_pos (lt_min hrMove (lt_min hαMax haV0)) hB₃pos) (div_pos hr hC_dpos))
-  refine ⟨m₁,R₁,R₂,aV0,εMax,B₃,r,δ,B₆,ϱ,Ctm,hm₁,hm₂,hR₁,hR₂,haV0,hεMax,hB₃,hr,hδ,hB₆,hCtm,?_⟩
+  refine ⟨m₁,R₁,R₂,aV0,εMax,CData * εBar,B₃,r,δ,B₆,ϱ,Ctm,hm₁,hm₂,hR₁,hR₂,haV0,
+    (min_le_left _ _).trans (min_le_right _ _),hεMax,(mul_pos hCDataPos hεBar).le,hB₃,hr,hδ,hB₆,
+    hCtm,?_⟩
   intro S T hTL hLST hk hT hM hRT hLarge hϱ W₁ W₀ hW hW₁ hRM₁ hGrid
     U hReg hCrit e W W₁' U' V₀ hNest hSub ε hε hεMax' hData
   have hRgeom : T.L * (20 + 5 * R₁) + 6 ≤ R₂ := by rwa [hTL]
@@ -143,7 +154,7 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
   have hV₀ : ∀ c, V₀ c ∈ G.carrier :=
     hRows T hTL (fun j _ => hSize j) hRM₂ W hCollar U' aV0 haV0.le hCutRows hU' hB'
   have hOrbit₀ := hOrbit T hTL hM hRT hLarge W₀ hW V₀ ε hε hε₁ hV₀ hData
-  have hOrbitBase := hOrbit₀.shrink_cutoff hComplex (min_le_left _ _)
+  have hOrbitBase := hOrbit₀.shrink_cutoff hComplex ((min_le_left _ _).trans (min_le_left _ _))
     (heSmall.trans ((min_le_right _ _).trans (min_le_right _ _)))
   have hDataOn : RegularDataOn T W₀ V₀ ε := by
     intro j i k x hp hCorners
@@ -156,7 +167,9 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
   have hDataBar : SupportedRegularData T W V₀ εBar :=
     fun j i k x hp hCorners => (hData j i k x hp hCorners).trans hεBar'
   have hMovedOrbit (B : LBond T → Mat) (hB : ‖B‖ < rMove) (hLie : ∀ c, B c ∈ G.lie) :
-      ∃ α : ℝ, RetainedSupportedMinimalOrbitAt hG T W (retainedBackgroundMovedData V₀ B) aV0 α := by
+      SupportedRegularData T W (retainedBackgroundMovedData V₀ B) (CData * εBar) ∧
+        RetainedSupportedMinimalOrbitAt hG T W (retainedBackgroundMovedData V₀ B) aV0
+          (B₃ * (CData * εBar)) := by
     have hBbar : ‖B‖ ≤ εBar := hB.le.trans (hrMove₀.trans (min_le_right _ _))
     obtain ⟨hGdata,hMovedData⟩ := hDataMove T hTL hRM₂ W₀ hWideW V₀ εBar hεBar.le
       (min_le_left _ _) hDataBar hV₀ B hBbar hLie
@@ -166,7 +179,7 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
       exact (le_div_iff₀ hB₃pos).1 (hDataCut.trans (min_le_right _ _))
     have H := hOrbit T hTL hM hRT hLarge W₀ hW (retainedBackgroundMovedData V₀ B)
       (CData * εBar) (by positivity) hεcut hGdata hMovedData
-    exact ⟨_,H.shrink_cutoff hComplex (min_le_left _ _) hαcut⟩
+    exact ⟨hMovedData,H.shrink_cutoff hComplex ((min_le_left _ _).trans (min_le_left _ _)) hαcut⟩
   have hChart (Ω : Set (Torus[T])) (Z : Set (Fine[T])) (Q : Cfg[T]) (hΩ : T.IsWide Ω)
       (hCollarΩ : SupportCollar T (T.ef ⁻¹' Ω)) (hΩW : Ω ⊆ W₀)
       (hGridΩ : ∃ C : Set (Torus[T]), C ⊆ Lat (ellT T.L T.mT) (sM T 0) ∧ Ω = ⋃ x ∈ C, cell (sM T 0) x)
@@ -195,13 +208,15 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
         fun B hb hL => hInner.rows B (hb.trans_le hCut) hL⟩
     have hRegQ' := retained_supported_regularField_mono hG T W _ (heSmall.trans (min_le_left _ _)) hRegQ
     exact ⟨D,F₀,hJoin T hTL hSize hRM5 W Ω hΩ hCollar (Set.preimage_mono hΩW)
-      Q V₀ D F₀ δ (1/2) B₆' hQ hRegQ' hSmallInner hMovedOrbit⟩
-  obtain ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,_,_,_,_,hCompare,hMoves⟩ :=
+      Q V₀ D F₀ δ (1/2) B₆' hQ hRegQ' hSmallInner
+      fun B hB hLie => ⟨_,(hMovedOrbit B hB hLie).2⟩⟩
+  obtain ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,_,_,_,hMoved,hCompare,hMoves⟩ :=
     hTwo S T hTL hLST hk hT ((le_max_right _ _).trans hϱ) m₁ R₁ R₂ hm₂ hM hRgeom hSep
       W₁ W₀ hW hW₁ hCollar hGrid U hRM₁ aV0 (B₃*ε) (1/2) B₆' (by positivity)
       (heSmall.trans ((min_le_right _ _).trans (min_le_left _ _)))
       hReg hCrit hNest hSub hOrbitBase hChart
-  exact ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,hCdBall,hCompare,hMoves⟩
+  exact ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,hCdBall,hCompare,hMoves,⟨_,hrLt,hMoved⟩,
+    fun B hB => hMovedOrbit B (hB.trans_lt hrLt)⟩
 
 end
 
