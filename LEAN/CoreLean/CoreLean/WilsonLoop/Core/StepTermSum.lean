@@ -657,8 +657,8 @@ theorem integral_fluctIntegrand_eq_sum_regionChangeTerm {B : BoundaryChangeConst
 /-- **The summand of a region `Λ` of a term of `eq:step-identity`, after the change of variables
 of `Λ`, at every `W ∈ 𝒲`** (Core, `lem:step-term`, "The change of variables"): under the
 hypotheses of `prop:boundary-change` on the numbers (`BoundaryChangeNumbers`, which read no
-choice) and `Λ_n ⊆ W(Ω_{n+1})`, the factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` times the term of
-`(Ω_{n+1}, 𝖱, Λ)` before the change of variables (`regionFluctIntegral`) are these factors times
+choice) and `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, the factors `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` times the term
+of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables (`regionFluctIntegral`) are these factors times
 the term after it (`regionChangeTerm`); with `f`, `mul_smul`.  Where the plaquette tests of
 `Ω^{∼2}_{n+1}` do not vanish at the reference field of the fibre, the hypotheses of the
 proposition hold at the step of the region (`hyp_toBoundaryChangeStep`), and the terms agree
@@ -668,7 +668,8 @@ and both sides are `0`.  The Core fixes the fibres "at which `ζ(Ω^c_{n+1}) χ_
 not vanish". -/
 theorem smul_regionFluctIntegral_eq_smul_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (Ω : ℓ.newRegions hk) (hΛ : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
     (Vout : ℓ.stepOutBonds Ω → G.carrier)

@@ -492,7 +492,8 @@ the factors are Borel in the data of the fibre and its reference field
 `measurable_regionInnerIntegral_comp`). -/
 theorem measurable_domRestrict_stepTermIntegrand {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites) :
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
+    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites) :
     Measurable ((t.stepTermSupport c f T hT Ω R Λ).domRestrict
       (t.stepTermIntegrand c f T hT Ω R t' Λ)) := by
   set P := t.stepTermSupport c f T hT Ω R Λ
@@ -562,12 +563,13 @@ theorem measurable_domRestrict_stepTermIntegrand {B : BoundaryChangeConstants}
 
 /-- **The integrand of the new term is Borel** (Core, implicit in `lem:step-term`: the new term is a
 term of a density), for every term, under the hypotheses of `prop:boundary-change`
-(`IsBoundaryChangeConstants`, `BoundaryChangeNumbers`, `Λ_n ⊆ W(Ω_{n+1})`): it vanishes off its
-support (`stepTermIntegrand_eq_zero_of_notMem`), a Borel set (`measurableSet_stepTermSupport`), on
-which it is Borel (`measurable_domRestrict_stepTermIntegrand`). -/
+(`IsBoundaryChangeConstants`, `BoundaryChangeNumbers`, `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`): it vanishes off
+its support (`stepTermIntegrand_eq_zero_of_notMem`), a Borel set (`measurableSet_stepTermSupport`),
+on which it is Borel (`measurable_domRestrict_stepTermIntegrand`). -/
 theorem measurable_stepTermIntegrand {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites) :
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
+    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites) :
     Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) :=
   measurable_of_restrict_of_restrict_compl (t.measurableSet_stepTermSupport c f T hT Ω R Λ)
     (measurable_domRestrict_stepTermIntegrand hB hN hΛn)

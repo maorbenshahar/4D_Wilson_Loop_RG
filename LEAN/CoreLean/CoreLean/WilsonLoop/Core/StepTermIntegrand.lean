@@ -242,10 +242,10 @@ def regionInnerTerm (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (
 (Core, `lem:step-term` and its proof, "The change of variables" and "The Gaussian weight"): at a
 region `Ω_{n+1}`, a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, a union `Λ` of cubes of `𝗋_{n+1}`, a
 field `V^{out}_n` and a field `W ∈ 𝒲`, under the hypotheses of `prop:boundary-change` on the
-numbers (`BoundaryChangeNumbers`) with `Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`, the coupling
-`g_n` of the density and `Γ` positive definite on the inner fields of `Λ` at the step of the fibre
-when `Λ` lies in the start of the cascade (`InnerFormsPosDef`, `exists_innerFormsPosDef`), for a
-bounded Borel function `Φ` which is `e^{𝒲(U_n(A)) − E}` at the fields `V_n(A)` of the step at
+numbers (`BoundaryChangeNumbers`) with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`, the
+coupling `g_n` of the density and `Γ` positive definite on the inner fields of `Λ` at the step of
+the fibre when `Λ` lies in the start of the cascade (`InnerFormsPosDef`, `exists_innerFormsPosDef`),
+for a bounded Borel function `Φ` which is `e^{𝒲(U_n(A)) − E}` at the fields `V_n(A)` of the step at
 which `χ_n(Ω_n)` does not vanish (`IsExpExponentAtStepField`), every threshold `t'` of the region
 and every function `f` of the gauge fields of `T^{(n+1)}`,
 
@@ -261,7 +261,8 @@ fibre (`hyp_toBoundaryChangeStep`), `z^{(n)} = z^{(n)}_in z^{(n)}_out`
 (`outerFactor_eq_fibreStep`), and `centralFactorIn_smul_regionChangeIntegral_eq`. -/
 theorem outerFactor_smul_regionChangeTerm_eq {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    {Ω : ℓ.newRegions hk} (hΛn : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ T.regularSet Ω Vout) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -447,7 +448,7 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
     (hΓ : ∀ᵐ φ ∂f.componentMeasure, (T.componentFibre hT f φ).InnerFormsPosDef)
     {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hg : T.g ^ 2 = D.coupling n ^ 2) {t' : ℝ≥0∞} (ht' : t' ≤ c.historyTests.ϑ n)
     {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F) (hFb : ∃ c, ∀ V', |F V'| ≤ c) :

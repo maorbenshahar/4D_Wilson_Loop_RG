@@ -367,8 +367,8 @@ variable {𝔇} in
 hypotheses** (`Density.StepData.FactorHyp`), if `Φ` is bounded on every term: the numbers of
 `prop:boundary-change` and `ϑ_n ≤ (π/2) C₁₂ ε_n` are those of the run (`IsStepNumbers`), with
 `ε̂ = max {ε_n, δ̄_n}` and the supports `W⁺ ⊇ Λ_n` of the step data of the construction
-(`isConstruction_of_mem_stepData`, `Label.Λ_subset_supportPlus`).  No regularity of the data is
-asked, so this holds at the order `0` as well. -/
+(`isConstruction_of_mem_stepData`, `Label.boundaryHull_subset_supportPlus`).  No
+regularity of the data is asked, so this holds at the order `0` as well. -/
 theorem IsStepNumbers.factorHyp {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g n) {ϱ : Density C G n}
     {hk : n < C.k} {σ : ϱ.StepData 𝔇.c hk} (hσ : σ ∈ 𝔇.stepData ϱ hk)
     (hb : ∀ i, ∃ M, ∀ x, ‖(ϱ.term i).reducedIntegrand 𝔇.c x‖ ≤ M) : σ.FactorHyp := by
@@ -376,7 +376,8 @@ theorem IsStepNumbers.factorHyp {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g n
   obtain ⟨B, hB, hN⟩ := hnum.boundaryChange
   intro i
   refine ⟨hb i, ⟨B, hO ▸ hB, ?_⟩,
-    fun Ω ↦ (ϱ.term i).label.Λ_subset_supportPlus.trans (hc.support_eq i Ω).ge, hO ▸ hnum.ϑ_le⟩
+    fun Ω ↦ ((ϱ.term i).label.boundaryHull_subset_supportPlus Ω).trans (hc.support_eq i Ω).ge,
+    hO ▸ hnum.ϑ_le⟩
   rw [hc.ε_eq i]
   exact hO ▸ hN
 

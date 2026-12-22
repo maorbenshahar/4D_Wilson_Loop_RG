@@ -301,8 +301,8 @@ under the gauge transformations of the step (`IsStepGaugeInvariant`), and whose 
 on `W⁺` with the constant `ε' = 2 L² (1 + κ_s) ε̂` (`DataRegular`), for a setting `T` of
 `thm:step-identity` with the reference families at every data (`HasReferenceFamilies`) and
 supports in `W⁺`; under the hypotheses of `prop:boundary-change` on the numbers with
-`Λ_n ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions, and a bounded Borel function `F` of the
-gauge fields of `T^{(n+1)}`:
+`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions, and a bounded Borel function `F`
+of the gauge fields of `T^{(n+1)}`:
 
 `∫ F(M(V_n)) d𝐓_n[χ_n(Ω_n) Φ] = ∫ Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}}
   ∫∫ F χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · regionChangeTerm dW dV^{out}_n d∏_X τ_X(φ)`
@@ -327,7 +327,7 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites) {t' : ℝ≥0∞}
+    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F)
     (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     t.complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
@@ -386,7 +386,8 @@ theorem IsDensity.complexIntegral_term_eq_integral_regionChangeSum (hϱ : ϱ.IsD
     (hε : δ n ≤ c.historyTests.newDataConstant T.ε) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : (ϱ.term i).label.newRegions hk, (ϱ.term i).label.Λ n ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω : (ϱ.term i).label.newRegions hk,
+      (ϱ.term i).label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     {t' : ℝ≥0∞} (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ}
     (hF : Measurable F) (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     (ϱ.term i).complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =

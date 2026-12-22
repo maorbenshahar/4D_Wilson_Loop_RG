@@ -249,8 +249,8 @@ end Pointwise
 
 /-- **The integrand of a new term is integrable over the outer variable** (Core, implicit in the
 proof of `lem:step-term`), at a field `W ∈ 𝒲` and a field `V^{out}_n`, under the hypotheses of
-`prop:boundary-change` on the numbers with `Λ_n ⊆ W(Ω_{n+1})` and `ϑ_n ≤ (π/2) C₁₂ ε_n`, for a set
-`𝖱` of cubes of `Ω^{∼-1}_{n+1}` and a bounded Borel function `Φ`: where the plaquette tests of
+`prop:boundary-change` on the numbers with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` and `ϑ_n ≤ (π/2) C₁₂ ε_n`, for
+a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}` and a bounded Borel function `Φ`: where the plaquette tests of
 `Ω^{∼2}_{n+1}` fail, or `Λ` lies outside the start of the cascade, it vanishes; elsewhere it is
 `χ_{n+1} e^{E₀} z^{(n)}` times the integrand over the outer variable of the term of the region on
 `𝒜'_out` (`stepTermIntegrand_eq_indicator`), which is integrable there
@@ -259,7 +259,8 @@ the factors of the integrand over `A` being integrable on the domain
 (`integrableOn_fluctFactor`). -/
 theorem integrable_stepTermIntegrand {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    {Ω : ℓ.newRegions hk} (hΛn : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ T.regularSet Ω Vout) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -291,7 +292,7 @@ theorem integrable_stepTermIntegrand {B : BoundaryChangeConstants}
 /-- **The term of a region of the identity of the step is the integral over the outer variable of
 the integrand of the new term** (Core, the proof of `lem:step-term`, "The change of variables"), at
 a field `W ∈ 𝒲` and a field `V^{out}_n`, under the hypotheses of `prop:boundary-change` on the
-numbers with `Λ_n ⊆ W(Ω_{n+1})` and `ϑ_n ≤ (π/2) C₁₂ ε_n`, for a set `𝖱` of cubes of
+numbers with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` and `ϑ_n ≤ (π/2) C₁₂ ε_n`, for a set `𝖱` of cubes of
 `Ω^{∼-1}_{n+1}`, a bounded Borel function `Φ` and every function `f` of the gauge fields of
 `T^{(n+1)}`:
 
@@ -308,7 +309,8 @@ factor times the integral over the inner variable
 there (`stepTermIntegrand_eq_indicator`). -/
 theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    {Ω : ℓ.newRegions hk} (hΛn : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
     (hw : w ∈ T.regularSet Ω Vout) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -360,7 +362,7 @@ theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstan
 region at `‖Φ‖`** (implicit in the Core; the argument here applies
 `thm:step-identity` to `‖Φ‖`, the norm form of the positivity of the terms (proof of
 `thm:inductive`(i))), at a fibre, under the hypotheses of
-`prop:boundary-change` on the numbers with `Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n` and a
+`prop:boundary-change` on the numbers with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n` and a
 threshold `t' ≤ ϑ_n`, for a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}` and a bounded Borel `Φ`:
 
 `∫⁻∫⁻∫⁻ ‖stepTermIntegrand Φ‖ dA'^{out} dW dV^{out}_n ≤
@@ -373,7 +375,8 @@ integrable over `A'^{out}` (`integrable_stepTermIntegrand`) with integral the te
 (`lintegral_lintegral_indicator_ofReal`). -/
 theorem lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    {Ω : ℓ.newRegions hk} (hΛn : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
     {Φ : GField G (C.cellNum n) → E} (hΦm : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c) :
@@ -422,7 +425,7 @@ these terms are nonnegative, and their sum is the left side of `eq:step-identity
 hypotheses of `thm:step-identity` where `Φ` does. -/
 theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : ℓ.newRegions hk, ℓ.Λ n ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω : ℓ.newRegions hk, ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     {Φ : GField G (C.cellNum n) → E} (hΦm : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
@@ -536,7 +539,7 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) :
     ∑ Ω : t.label.newRegions hk, ∑ R ∈ (t.label.regionInnerCubes Ω).powerset, ∑ Λ,
@@ -571,7 +574,7 @@ theorem HasHistorySupport.integrable_stepTermIntegrand (hs : t.HasHistorySupport
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) (Ω : t.label.newRegions hk) {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ∈ (t.label.regionInnerCubes Ω).powerset) (Λ : Finset (C.r (n + 1) hk).Idx) :

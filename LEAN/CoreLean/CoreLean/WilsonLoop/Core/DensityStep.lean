@@ -48,7 +48,8 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   (Core, `thm:step-density`, "Let `T ϱ_n` be the image of `ϱ_n` under the average", with
   `eq:step-term`).
 * `Density.StepData.Hyp.toMeasure_step_apply_univ`: `T ϱ_n` has the total mass of `ϱ_n`.
-* `Label.Λ_subset_supportPlus`, `Label.unionSites_enlarge_subset_supportPlus`: `Λ_n ⊆ W⁺` and
+* `Label.Λ_subset_supportPlus`, `Label.boundaryHull_subset_supportPlus`,
+  `Label.unionSites_enlarge_subset_supportPlus`: `Λ_n ⊆ W⁺`, `Λ_n ∩ Ω₁^∼ ⊆ W⁺` and
   `Ω^∼_{n+1} ⊆ W⁺` for every label.
 * `Label.supportOfLayers`: `Ω₁^{∼k}`, `k ≥ 1`, is a support of the sequence of the label;
   `Label.exists_support_toDomainSeq_eq_supportPlus`, `Label.exists_support_stepSeq_eq_supportPlus`:
@@ -123,14 +124,16 @@ theorem Λ_subset_supportPlus (ℓ : Label C n) : ℓ.Λ n ⊆ ℓ.supportPlus :
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [ℓ.supportPlus_of_ord_eq_zero rfl]
     exact subset_univ _
-  have hΩ : ∀ j, ℓ.Ω (j + 1) ⊆ ℓ.Ω 1 := by
-    intro j
-    induction j with
-    | zero => exact Subset.rfl
-    | succ j ih => exact (ℓ.Ω_succ_subset _).trans ih
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  exact (ℓ.Λ_subset_Ω _).trans <| (hΩ m).trans <|
+  exact (ℓ.Λ_subset_Ω_one hn).trans <|
     (ℓ.Ω_one_subset_support (by omega)).trans ℓ.support_subset_supportPlus
+
+/-- **`Λ_n ∩ Ω₁^∼ ⊆ W⁺`** for every region `Ω_{n+1}` of a step (`boundaryHull`), by
+`Λ_subset_supportPlus`: a support `W(Ω_{n+1}) = W⁺` satisfies the clause of
+`prop:boundary-change`. -/
+theorem boundaryHull_subset_supportPlus (ℓ : Label C n) {hk : n < C.k}
+    {hLR : 27 < 8 * C.L * C.R (n + 1)} (Ω : ℓ.newRegions hk) :
+    ℓ.boundaryHull hLR Ω ⊆ ℓ.supportPlus :=
+  (boundaryHull_subset Ω).trans ℓ.Λ_subset_supportPlus
 
 /-- **`Ω^∼_{n+1} ⊆ W⁺`** for every region `Ω_{n+1}` of a step (Core, the proof of
 `lem:step-term`): `Ω^∼_{n+1} ⊆ Λ_n` (`unionSites_enlarge_newΩ_subset_Λ`) and
@@ -384,8 +387,8 @@ theorem isPositive_newStepTerm (hpos : t.IsPositive) :
 
 /-- **The hypotheses of `lem:step-term` with which the step carries a bounded factor** ([WL]
 `prop:step-identity`, `eq:carried-step`): `Φ` is bounded, the numbers satisfy the hypotheses of
-`prop:boundary-change`, `Λ_n ⊆ W(Ω_{n+1})` for every region, and `ϑ_n ≤ (π/2) C₁₂ ε_n`.  These are
-the clauses of `StepTermHyp` which the bound `|𝖨⟨F⟩| ≤ sup |F| 𝖨` and the identity
+`prop:boundary-change`, `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` for every region, and `ϑ_n ≤ (π/2) C₁₂ ε_n`.
+These are the clauses of `StepTermHyp` which the bound `|𝖨⟨F⟩| ≤ sup |F| 𝖨` and the identity
 `T(W ϱ) = ⟨F⟩ T ϱ` use (`Core/CarriedFactor.lean`).  They do not ask the regularity of the data
 (`StepTermHyp.dataRegular`), and so they hold at the order `0` as well, where the data `V₀` of
 `ϱ₀` need not be regular (ledger #891). -/
@@ -396,8 +399,10 @@ structure StepFactorHyp : Prop where
   /-- The numbers satisfy the hypotheses of `prop:boundary-change`. -/
   boundaryChange : ∃ B : BoundaryChangeConstants,
     K.IsBoundaryChangeConstants hr hG eMc O B ∧ c.historyTests.BoundaryChangeNumbers B O n T.ε
-  /-- `Λ_n ⊆ W(Ω_{n+1})` for every region. -/
-  Λ_subset : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites
+  /-- `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` for every region (`Label.boundaryHull`): for `n ≥ 1` the clause
+  `Λ_n ⊆ W(Ω_{n+1})` of the Core (`Label.boundaryHull_of_one_le`), for `n = 0` the clause
+  `Ω₁^∼ ⊆ W(Ω₁)`. -/
+  boundaryHull_subset : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites
   /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
   ϑ_le : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
 
@@ -409,7 +414,7 @@ theorem StepFactorHyp.measurable (h : t.StepFactorHyp c T) (hT : T.HasReferenceF
     (Λ : Finset (C.r (n + 1) hk).Idx) :
     Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) :=
   have ⟨_, hB, hN⟩ := h.boundaryChange
-  t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (h.Λ_subset Ω)
+  t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (h.boundaryHull_subset Ω)
 
 /-- **The hypotheses of `lem:step-term` for a term** (Core, `lem:step-term`; the hypotheses of
 `HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`): the integrand of the term is
@@ -420,7 +425,7 @@ of the components (`StateLocal`), its integrand is integrable and its reduced in
 bounded and invariant on the fibres under the gauge transformations of the step; its data are
 regular with `ε' = 2 L² (1 + κ_s) ε̂` on `W⁺`, the supports of the setting lie in `W⁺`, the numbers
 satisfy the hypotheses of `prop:boundary-change` with
-`Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`, and the threshold of the regions is at most `ϑ_n`.
+`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`, and the threshold of the regions is at most `ϑ_n`.
 
 For the terms of a density of an order `n ≥ 1`, `Φ` bounded is
 `IsDensity.exists_norm_reducedIntegrand_le` and the regularity of the data is
@@ -474,7 +479,8 @@ theorem complexIntegral_eq_sum {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : 
           (fun V ↦ (F V : ℂ)) := by
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
   rw [h.hasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm h.stateLocal h.integrable
-    h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.Λ_subset h.ϑ_le
+    h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.boundaryHull_subset
+    h.ϑ_le
     h.threshold_le hF hFb, Label.sum_stepTermIndex_eq_sum_univ t.label hk
       (g := fun Ω R Λ ↦ (t.newStepTerm c f T hT Ω R t' Λ).complexIntegral (fun V ↦ (F V : ℂ)))
       fun _ _ _ _ hΛ ↦ complexIntegral_newStepTerm_eq_zero_of_notMem_cascadeRegions hΛ _]
@@ -494,7 +500,8 @@ theorem mass_newStepTerm_ne_top (q : t.label.StepTermIndex hk) :
   rw [h.newStepTerm_eq hT] at hp ⊢
   exact hp.integrable_iff.1 (h.hasHistorySupport.integrable_stepTermIntegrand h.stateLocal
     h.integrable
-    h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.Λ_subset h.ϑ_le
+    h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.boundaryHull_subset
+    h.ϑ_le
     h.threshold_le q.region (mem_powerset.2 q.R_subset) q.newΛ)
 
 /-- **`eq:step-term`, measure form: the image of a positive term under the average is the sum of
@@ -867,7 +874,7 @@ theorem StepData.IsConstruction.δ_le_newDataConstant (hσ : σ.IsConstruction �
 /-- **The hypotheses of `lem:step-term` for the step data of the construction at an order
 `n ≥ 1`** (Core, `lem:step-term` and its proof), from:
 * the clauses with which the step carries a bounded factor (`CoreTerm.StepFactorHyp`: `Φ` bounded,
-  the hypotheses of `prop:boundary-change`, `Λ_n ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`);
+  the hypotheses of `prop:boundary-change`, `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`);
 * for each term: the integrand is carried by the history set and the support of `χ_n(Ω_n)`, is
   integrable, `Φ` is invariant on the fibres under the gauge transformations of the step (ledger
   #888), and the data at the history set have a history (`def:density`(iv));
@@ -899,7 +906,7 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
 (`StepData.IsConstruction.hyp`), given:
 * `prop:history-regular`(i) with constants `δ̄_j ≤ δ̄_n` for `j ≤ n`;
 * the hypotheses of `prop:boundary-change` on the numbers and `ϑ_n ≤ (π/2) C₁₂ ε_n`
-  (`Λ_n ⊆ W⁺` holds for every label, `Label.Λ_subset_supportPlus`);
+  (`Λ_n ∩ Ω₁^∼ ⊆ W⁺` holds for every label, `Label.boundaryHull_subset_supportPlus`);
 * for each term: the integrand is integrable, and `Φ` is invariant on the fibres under the gauge
   transformations of the step.  The last is assumed (ledger #888); the Core proves it.
 `Φ` bounded is `IsDensity.exists_norm_expExponent_le`, and the data have a
@@ -914,7 +921,8 @@ theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c hk) :
     σ.Hyp :=
   hσ.hyp (fun i ↦ ⟨hϱ.exists_norm_reducedIntegrand_le i, ⟨B, hB, by rwa [hσ.ε_eq i]⟩,
-      fun Ω ↦ (ϱ.term i).label.Λ_subset_supportPlus.trans (hσ.support_eq i Ω).ge, hϑ⟩)
+      fun Ω ↦ ((ϱ.term i).label.boundaryHull_subset_supportPlus Ω).trans (hσ.support_eq i Ω).ge,
+      hϑ⟩)
     (fun i ↦ (hϱ.term i).hasHistorySupport) hint hΦu (fun i ↦ (hϱ.term i).hasHistory_of_mem) hH hn
     hδ
 

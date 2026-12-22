@@ -98,7 +98,8 @@ new term vanishes. -/
 theorem integral_stepTermIntegrand_ae_eq (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
     {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites)
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
+    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (F : GField G (C.cellNum (n + 1)) → ℝ)
@@ -152,7 +153,8 @@ change of variables"), if the integrand of the new term is integrable:
 theorem complexIntegral_stepTerm (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
     {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites)
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
+    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
@@ -172,7 +174,8 @@ the integrand of the new term is (`Integrable.integral_prod_left`,
 theorem integrable_regionChangeFibre (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
     {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites)
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
+    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
@@ -191,8 +194,8 @@ block reads the fields of the components, the integrand is integrable, the reduc
 bounded and invariant on the fibres under the gauge transformations of the step, the data are
 regular with `ε' = 2 L² (1 + κ_s) ε̂` on `W⁺`, the reference families exist at every data, the
 supports lie in `W⁺`, the hypotheses of `prop:boundary-change` on the numbers with
-`Λ_n ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions), with `ϑ_n ≤ (π/2) C₁₂ ε_n`, for every
-bounded Borel function `F` of the gauge fields of `T^{(n+1)}`,
+`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions), with `ϑ_n ≤ (π/2) C₁₂ ε_n`, for
+every bounded Borel function `F` of the gauge fields of `T^{(n+1)}`,
 
 `∫ F(M(V_n)) d𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}] = Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}} ∫ F d T^{(n+1)}`,
 
@@ -216,7 +219,7 @@ theorem HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F)
     (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
