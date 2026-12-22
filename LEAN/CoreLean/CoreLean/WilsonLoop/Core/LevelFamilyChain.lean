@@ -1,14 +1,11 @@
 import CoreLean.ZoneFull
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
-import CoreLean.WilsonLoop.Core.ChainRegularLevel
-import CoreLean.WilsonLoop.Core.ChainRegularPairs
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 import CoreLean.WilsonLoop.Core.JacobianDomainTerms
 import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
-import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
-import CoreLean.WilsonLoop.Core.LevelRegularFamily
+import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 import CoreLean.WilsonLoop.Core.LogNormalisation
 import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
@@ -27,20 +24,27 @@ these are families of regular terms with constants which depend on neither the s
 and [WL] `lem:infinite-volume`(ii) that the families of two tori of the chain `𝔗_∞` agree on the
 domains which are small in the smaller torus, because the earlier steps are made on both tori with
 the same couplings and the same coefficients `β_1, β_2, …`.
-
-This file states both together as one sorried theorem, for all the levels `j + 1 ≤ n + 1` of the
-tori of the chain for a step `n + 1`, with one choice of the numbers of the families before the
-regime and one of their constants in it.  The statements for the two parts are its projections:
-`exists_localRegularTerms_normalisationFamily_chain` (`Core/LevelOrderZeroFamily.lean`) for `𝐄_0`,
-and `exists_regularTerms_fluctFunctional_chain` (`Core/FluctuationFamilyChain.lean`) for `𝐄_fl` at
-the last level.
+ This file states both together (`ZeroCouplingSetting.exists_regularTerms_level_chain`), for all the
+levels `j + 1 ≤ n + 1` of the tori of the chain for a step `n + 1`, with one choice of the numbers
+of the families before the regime and one of their constants in it. It is proved by induction on the
+level from one sorried theorem, the step of the induction
+(`ZeroCouplingSetting.exists_regularTerms_regularLevelSets_step`). The statements for the two parts
+are its projections: `exists_localRegularTerms_normalisationFamily_chain`
+(`Core/LevelOrderZeroFamily.lean`) for `𝐄_0`, and `exists_regularTerms_fluctFunctional_chain`
+(`Core/FluctuationFamilyChain.lean`) for `𝐄_fl` at the last level.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_level_chain` (sorried): along the
-  chain and at every level, the families of order zero and the families of the fluctuation integral
-  are regular with common constants, give the two parts of the step functional, and agree on the
-  small domains.
+* `ZeroCouplingSetting.exists_regularTerms_regularLevelSets_step` (sorried): the families of order
+  zero give the normalisations on the regular minimal configurations of every level; and if the
+  families of the fluctuation integral of the levels below give their integrals on the regular
+  minimal configurations, there are such families for the level.
+* `ZeroCouplingSetting.exists_regularTerms_regularLevelSets`: the same without the hypothesis on the
+  levels below, by strong induction on the level.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_level_chain`: hence, along the chain
+  and at every level, the families of order zero and the families of the fluctuation integral are
+  regular with common constants, give the two parts of the step functional, and agree on the small
+  domains.
 * `ZeroCouplingSetting.HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional`: families of
   the two parts of a level along the chain, with the same numbers, give families of its whole step
   functional, the sums of the two ([WL] `eq:beta-split`).
@@ -63,19 +67,39 @@ the last level.
   are in Core `thm:small-field-step`, whose numbers `κ` and `M ≥ M''(κ, B_r)` are any large ones and
   whose constants `(ᾱ₀, ᾱ₁, E₀)` depend on `κ`, `M`, `B_r`, `L` and `G` only.
 * **The order of the choices** is that of the Core: `K` (with `κ`) before the regime, that is,
-  before `M = L^e`; then `α`, and after it the bounds `γ`, `C` of the couplings and thresholds, all
-  of them before the step `n`, the torus `𝕋_m`, the level `j` and `ϑ`, `g`, `β`.
+  before `M = L^e`; then `α`, then the regular constant `ρ` of the sets, and after it the bounds
+  `γ`, `C` of the couplings and thresholds, all of them before the step `n`, the torus `𝕋_m`, the
+  level `j` and `ϑ`, `g`, `β`.
 * **The coefficients** are a sequence `β` of which the statement assumes, at the level `j + 1`, that
-  `β_{i+1}` is the limit of the moments of the step `i + 1` for `i < j`.  At `j = 0` nothing is
-  assumed: the first step has no old terms (`torusOldAction_zero`) and reads no coefficient.
+  `β_{i+1}` is the limit of the moments of the step `i + 1` for `i < j` (`HasLimitCoefficients`). At
+  `j = 0` nothing is assumed: the first step has no old terms (`torusOldAction_zero`) and reads no
+  coefficient.
+* **What the induction carries.**  The moments read the functional of a level near `B = 0` only, on
+  a neighbourhood which may depend on the torus (`HasFamilyChain`).  The step reads the old
+  functionals at the averages of `U_j(A)` for all the fluctuations `A` with `g_j ‖A(b)‖ < ϑ_j`
+  (`torusOldAction`, `torusExponent`), so the induction carries the identity
+  `eq:step-torus-identity` on a set which does not shrink with the torus or the level, as the Core
+  states it (`thm:small-field-step`(iii), at regular data).  The set is that of the regular minimal
+  configurations of the level, `chainRegularLevel n m ρ (j + 1)`, with one constant `ρ` for all the
+  levels (`regularLevelSets`).
+* **Why the set closes under the induction** (our addition to the argument of the Core, where the
+  old terms are families on the pair spaces and no such relation is stated). For `U` in the set of
+  the level `j + 1`, the moved minimiser `U_j(A)` is regular at the level `j` with the constant
+  `ρ/L² + C_U ϑ_j`, where the constant `C_U` of the moved minimiser does not depend on the level;
+  this is at most `ρ` for small thresholds (`eventually_mapsTo_chainRegularLevel`), which is a
+  condition on `γ` after `ρ`. The minimal configurations of its averages at the levels `1 ≤ i ≤ j`
+  are regular with the same `ρ` (`exists_chainAverageMinimiser_mem_chainRegularLevel`). `C_U` is not
+  the `C` of `IsStepRegime γ C`. A bound of the data `e^{iB}` of the level does not close in this
+  way: the data of the level below are `e^{iB'}` up to a gauge transformation, with
+  `‖B'‖_∞ ≤ C₁ ϑ_j + C₂ ‖B‖_∞`, and nothing makes `C₂` less than `1`.
 
 ## What is owed
 
-The part `𝐄_0` uses the results listed in the proof below.  Upstream has proved the agreement of its
-terms under grid maps (Core `lem:pair-terms`(iii), `PairTerms.pair_terms_iii`) and
+The step.  Its part `𝐄_0` uses the results listed in the proof below.  Upstream has proved the
+agreement of its terms under grid maps (Core `lem:pair-terms`(iii), `PairTerms.pair_terms_iii`) and
 `lem:minimal-sums` (`minimal_sums_complete`) in its own setting `PairTerms.Setting`; what remains is
 the dictionary from that setting to the pair settings of the levels (`levelPairSetting`), and the
-assembly of the terms into one family.  The part `𝐄_fl` is an induction on the level `j`, and needs
+assembly of the terms into one family.  The part `𝐄_fl` needs
 
 * Core `prop:localised-action` (the potentials `𝐕(Y; A)` of the step and their transport by grid
   maps; upstream has (i), `localised_action_i`) and `thm:fluctuation-integral`(ii) at the pairs of
@@ -85,28 +109,7 @@ assembly of the terms into one family.  The part `𝐄_fl` is an induction on th
   which `thm:small-field-step`(ii) and with it the agreement and the covariance
   `def:regular-terms`(v), (vi) follow;
 * the covariance of the sum, `def:regular-terms`(iv), which the Core proves in
-  `thm:small-field-step`(i) through the density of the averages of the fluctuation field;
-* **an induction hypothesis stronger than the statement**: `IsFamilyOf` gives the function of a
-  level near `B = 0`, on a neighbourhood which may depend on the torus, and that is all that the
-  moments read; `IsNormalisationFamily` has its own `ε` on each torus in the same way. The step
-  reads the old functionals at the averages of `U_j(A)` for all the fluctuations `A` with `g_j
-  ‖A(b)‖ < ϑ_j` (`torusOldAction`, `torusExponent`), so the induction has to carry the identity
-  `eq:step-torus-identity` on a set which does not shrink with the torus or the depth, as the Core
-  states it (`thm:small-field-step`(iii), at regular data). The set is that of the regular minimal
-  configurations of the level, `chainRegularLevel n m ρ (j + 1)`, with one constant `ρ` for all the
-  levels. It closes under the induction: `U_j(A)` is regular at the level `j` with the constant
-  `ρ/L² + C ϑ_j`, `C` independent of the depth, which is at most `ρ` for small thresholds
-  (`eventually_mapsTo_chainRegularLevel`), and the minimal configurations of its averages at the
-  levels `1 ≤ i ≤ j` are regular with the same `ρ`
-  (`exists_chainAverageMinimiser_mem_chainRegularLevel`). The pairs of these configurations lie in
-  the pair spaces for `ρ` small against `α₀`
-  (`eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel`). A bound of the data `e^{iB}` of
-  the level does not close in this way: the data of the level below are `e^{iB'}` up to a gauge
-  transformation with `‖B'‖_∞ ≤ C ϑ_j + C' ‖B‖_∞`, and nothing makes `C'` less than `1`. Near `B =
-  0` the configurations `U_{j+1}(e^{iB})` are in the set
-  (`eventually_mem_chainRegularLevel_expChart`), so the identity on the set gives the statement; the
-  Core's identity is one of exponentials, whose logarithms agree near `B = 0` up to one constant by
-  continuity.
+  `thm:small-field-step`(i) through the density of the averages of the fluctuation field.
 
 The change of units is proved: the step functionals, the old actions and the moments of the earlier
 levels on the tori of the step `n + 1` are those of their own chains
@@ -153,53 +156,42 @@ theorem HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional [Connecte
   simp only [levelStepFunctional_eq_add]
   exact h₀.hasFamilyChain_levelFunction.add hfl
 
-/-- **The families of the levels along the chain** ([WL] `lem:infinite-volume`(ii) for the two parts
-of the first family, `eq:beta-split`; Core `thm:small-field-step`(i)–(iii), with
-`lem:pair-terms`(iii); [WL] `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`):
-for `L` odd and at least `49` and `𝔤` simple there are good derived constants `P₀`, admissible
-numbers `A` of a pair setting for them and a rate `κ` (`RegularFamilyNumbers`), such that in the
-regime there are constants `α₀, α₁, E₀ > 0` (`RegularFamilyConstants`) with the following two
-properties.
+/-- **The step of the induction on the levels** (Core `thm:small-field-step`(i)–(iii) with
+`lem:pair-terms`; [WL] `lem:infinite-volume`(ii), `lem:zero-coupling-family` with Supplement
+`S-lem:zero-order-family`): for `L` odd and at least `49` and `𝔤` simple there are numbers `K` of
+families of terms, chosen before the regime, such that in the regime there are constants `α` and a
+regular constant `ρ > 0` with the following two properties.
 
-* **The families of order zero.**  When the block size `L^e` is above the threshold of the numbers,
-  for every torus `𝕋_m` of the chain which admits the step `n + 1` and every level `j + 1 ≤ n + 1`
-  there are on the tori `𝕋_m, 𝕋_{m+1}, …` families with the properties of `def:regular-terms` other
-  than the covariance of the sum (`LocalRegularTerms`), which give the normalisations `Z^{(j)}` at
-  the minimal configurations (`IsNormalisationFamily`) and agree on the small domains
-  (`HasNormalisationFamilyChain`).  This is `exists_localRegularTerms_normalisationFamily_chain`,
-  whose docstring has the details.
+* **The families of order zero.** At every level `j + 1 ≤ n + 1` of every step there are families
+  along the chain which give the normalisation `Z^{(j)}` on the regular minimal configurations of
+  the level with the constant `ρ` (`regularLevelSets`, `HasNormalisationFamilyChainOn`).
 * **The families of the fluctuation integral.**  There are `γ > 0` and `C > 0` such that, for
-  couplings `g` and thresholds `ϑ` of a small step (`IsStepRegime γ C`), for every step `n + 1` and
-  every level `j + 1 ≤ n + 1`, if `β_{i+1}` is the limit of the moments of the first family of the
-  step `i + 1` for `i < j`, then the functions `B ↦ log ∫ χ^{(j)}(A) e^{Σ_Y 𝐕(Y; A)} dμ_C(A)` of the
-  level on the tori of the chain for the step `n + 1` (`levelFluctFunctional`) are given by families
-  of regular terms, with the same numbers and constants, which agree on the small domains
-  (`HasFamilyChain`).  At `j = n` this is `exists_regularTerms_fluctFunctional_chain`.
+  couplings and thresholds of a small step (`IsStepRegime γ C`), at every level `j + 1 ≤ n + 1` of
+  every step, if `β_1, …, β_j` are the limits of the moments (`HasLimitCoefficients`) and the
+  fluctuation integrals of all the levels `i + 1 < j + 1` are given on the regular minimal
+  configurations by families along the chain with the numbers `K` and the constants `α`
+  (`HasFluctFamilyChainOn`), then so is the fluctuation integral of the level `j + 1`.
 
-The numbers are chosen before the regime, the constants `α` in it and before `γ` and `C`, and none
-of them depends on `n`, `m`, `j`, `ϑ`, `g` or `β`: Core `thm:small-field-step` has `κ ≥ κ₃` and
-`B_r` first, then the power `M ≥ M''(κ, B_r)` of `L`, then `(ᾱ₀, ᾱ₁, E₀)`, which are functions of
-these, and then the bound of `ε^f`.  The one `E₀` bounds both parts; it may be larger than the
-Core's, which bounds the whole family.
+None of the choices depends on `n`, `m`, `j`, `ϑ`, `g` or `β`, and the constants `α` and `ρ` of the
+conclusion are those of the hypothesis.  The fluctuation integral is given through its exponential
+and with one constant for each torus, as in Core `eq:step-torus-identity`: the set may be
+disconnected, so that a logarithm could be off by a multiple of `2πi`.  This is enough for the
+hypothesis of the next step, which reads exponentials of differences of the old action
+(`torusExponent_eq`).
 
-The potentials of the step contain the counterterms `β_i A(U)` of the earlier steps, `i ≤ j`.  They
-are local with bounds uniform in the torus only when `β_i` removes the marginal part of `𝐄^{(i)}`:
-Core `thm:small-field-step` asks that `β_i` be a coefficient of `𝐄^{(i)}` with a reference length
-(`def:reference-coefficient`), and in infinite volume these are the limits of the moments ([WL]
-`lem:infinite-volume`(i)).  The limits are taken along the chains of the steps `i + 1`, and are
-those along the chain of the step `n + 1` (`tendsto_levelStepMoment`).
-
-What is missing is Core `prop:activity-locality` and `thm:small-field-step`(ii); see the module
-documentation, also for the induction on the level. -/
-theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
-    (hsimple : G.IsSimple) :
+That the moves of the fluctuations stay in the set, by the relation `ρ/L² + C_U ϑ_j ≤ ρ`, is our
+addition to the argument of the Core; see the module documentation, also for what is missing (Core
+`prop:activity-locality`, `thm:small-field-step`(ii) and the assembly of the terms). -/
+theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL : Odd L)
+    (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
-      ∃ α : RegularFamilyConstants,
-        (∀ (n : ℕ) (j : Fin (n + 1)), P.HasNormalisationFamilyChain K α j) ∧
+      ∃ α : RegularFamilyConstants, ∃ ρ > (0 : ℝ),
+        (∀ (n : ℕ) (j : Fin (n + 1)),
+          P.HasNormalisationFamilyChainOn K α j (P.regularLevelSets ρ j)) ∧
         ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g →
-          ∀ (n : ℕ) (j : Fin (n + 1)),
-            P.HasLimitCoefficients ϑ g β j →
-              P.HasFamilyChain K α j fun m ↦ P.levelFluctFunctional g β (stepCutoff ϑ) n m j := by
+          ∀ (n : ℕ) (j : Fin (n + 1)), P.HasLimitCoefficients ϑ g β j →
+            (∀ i < j, P.HasFluctFamilyChainOn K α g β (stepCutoff ϑ) i (P.regularLevelSets ρ i)) →
+              P.HasFluctFamilyChainOn K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
   -- ### The families of order zero
   -- the input for choosing the numbers `A` with `m_c` large: pair settings of every size `m_c`
   -- with a chart at the trivial pair on the tori of the chain
@@ -303,9 +295,12 @@ theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) 
   have _ := @abs_levelStepMoment_sub_le
   have _ := @tendsto_levelFluctMoment
   have _ := @abs_levelFluctMoment_sub_le
-  -- the whole old family of a level is the sum of its two parts, with one choice of the constants:
-  -- it gives the step functional of the level, the total which the old action reads
+  -- the moments of the levels, whose limits are the `β_{i+1}`, are those of the whole old families:
+  -- near `B = 0` the sums of the two parts give the step functionals
   have _ := @HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional
+  -- the step reads the logarithm of the integral through the exponential of the differences of the
+  -- old action, in which the constants of the old families cancel
+  have _ := @torusExponent_eq
   -- the set of the induction on the level: the regular minimal configurations with one constant for
   -- all the levels are kept by the moves of small fluctuations, and by passing to the minimal
   -- configurations of the averages at the lower levels, at which the old action is read
@@ -314,6 +309,89 @@ theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) 
   -- the pairs of the configurations of the set lie in the pair spaces (`lem:critical-membership`)
   have _ := @eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
   sorry
+
+/-- **The families of the levels on the regular minimal configurations** (Core
+`thm:small-field-step`(i)–(iii), `eq:step-torus-identity`; [WL] `lem:infinite-volume`(ii)): the
+statement of `exists_regularTerms_regularLevelSets_step` without the hypothesis on the levels below,
+by strong induction on the level. -/
+theorem exists_regularTerms_regularLevelSets [ConnectedSpace G.carrier] (hL : Odd L)
+    (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
+    ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
+      ∃ α : RegularFamilyConstants, ∃ ρ > (0 : ℝ),
+        (∀ (n : ℕ) (j : Fin (n + 1)),
+          P.HasNormalisationFamilyChainOn K α j (P.regularLevelSets ρ j)) ∧
+        ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g →
+          ∀ (n : ℕ) (j : Fin (n + 1)), P.HasLimitCoefficients ϑ g β j →
+            P.HasFluctFamilyChainOn K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
+  obtain ⟨K, hK⟩ := exists_regularTerms_regularLevelSets_step (G := G) hL h49 hsimple
+  refine ⟨K, hK.mono fun P ⟨α, ρ, hρ, h₀, γ, hγ, C, hC, hstep⟩ ↦
+    ⟨α, ρ, hρ, h₀, γ, hγ, C, hC, fun ϑ g β h n j ↦ ?_⟩⟩
+  induction j using WellFoundedLT.induction with
+  | ind j ih =>
+    exact fun hβ ↦ hstep ϑ g β h n j hβ fun i hi ↦ ih i hi (hβ.mono (Fin.le_def.1 hi.le))
+
+/-- **The families of the levels along the chain** ([WL] `lem:infinite-volume`(ii) for the two parts
+of the first family, `eq:beta-split`; Core `thm:small-field-step`(i)–(iii), with
+`lem:pair-terms`(iii); [WL] `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`):
+for `L` odd and at least `49` and `𝔤` simple there are good derived constants `P₀`, admissible
+numbers `A` of a pair setting for them and a rate `κ` (`RegularFamilyNumbers`), such that in the
+regime there are constants `α₀, α₁, E₀ > 0` (`RegularFamilyConstants`) with the following two
+properties.
+
+* **The families of order zero.**  When the block size `L^e` is above the threshold of the numbers,
+  for every torus `𝕋_m` of the chain which admits the step `n + 1` and every level `j + 1 ≤ n + 1`
+  there are on the tori `𝕋_m, 𝕋_{m+1}, …` families with the properties of `def:regular-terms` other
+  than the covariance of the sum (`LocalRegularTerms`), which give the normalisations `Z^{(j)}` at
+  the minimal configurations (`IsNormalisationFamily`) and agree on the small domains
+  (`HasNormalisationFamilyChain`).  This is `exists_localRegularTerms_normalisationFamily_chain`,
+  whose docstring has the details.
+* **The families of the fluctuation integral.**  There are `γ > 0` and `C > 0` such that, for
+  couplings `g` and thresholds `ϑ` of a small step (`IsStepRegime γ C`), for every step `n + 1` and
+  every level `j + 1 ≤ n + 1`, if `β_{i+1}` is the limit of the moments of the first family of the
+  step `i + 1` for `i < j`, then the functions `B ↦ log ∫ χ^{(j)}(A) e^{Σ_Y 𝐕(Y; A)} dμ_C(A)` of the
+  level on the tori of the chain for the step `n + 1` (`levelFluctFunctional`) are given by families
+  of regular terms, with the same numbers and constants, which agree on the small domains
+  (`HasFamilyChain`).  At `j = n` this is `exists_regularTerms_fluctFunctional_chain`.
+
+The numbers are chosen before the regime, the constants `α` in it and before `γ` and `C`, and none
+of them depends on `n`, `m`, `j`, `ϑ`, `g` or `β`: Core `thm:small-field-step` has `κ ≥ κ₃` and
+`B_r` first, then the power `M ≥ M''(κ, B_r)` of `L`, then `(ᾱ₀, ᾱ₁, E₀)`, which are functions of
+these, and then the bound of `ε^f`.  The one `E₀` bounds both parts; it may be larger than the
+Core's, which bounds the whole family.
+
+The potentials of the step contain the counterterms `β_i A(U)` of the earlier steps, `i ≤ j`.  They
+are local with bounds uniform in the torus only when `β_i` removes the marginal part of `𝐄^{(i)}`:
+Core `thm:small-field-step` asks that `β_i` be a coefficient of `𝐄^{(i)}` with a reference length
+(`def:reference-coefficient`), and in infinite volume these are the limits of the moments ([WL]
+`lem:infinite-volume`(i)).  The limits are taken along the chains of the steps `i + 1`, and are
+those along the chain of the step `n + 1` (`tendsto_levelStepMoment`).
+ It follows from the families on the regular minimal configurations of the levels
+(`exists_regularTerms_regularLevelSets`), which contain the moved minimisers `U_{j+1}(e^{iB})` for
+`B` near `0`: for the order zero by gauge invariance, at a regular constant for which the pairs of
+the configurations lie in the pair spaces
+(`HasNormalisationFamilyChainOn.hasNormalisationFamilyChain`), and for the fluctuation integral by
+taking the logarithm (`HasFluctFamilyChainOn.hasFamilyChain`). -/
+theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
+    (hsimple : G.IsSimple) :
+    ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
+      ∃ α : RegularFamilyConstants,
+        (∀ (n : ℕ) (j : Fin (n + 1)), P.HasNormalisationFamilyChain K α j) ∧
+        ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g →
+          ∀ (n : ℕ) (j : Fin (n + 1)),
+            P.HasLimitCoefficients ϑ g β j →
+              P.HasFamilyChain K α j fun m ↦ P.levelFluctFunctional g β (stepCutoff ϑ) n m j := by
+  obtain ⟨K, hK⟩ := exists_regularTerms_regularLevelSets (G := G) hL h49 hsimple
+  refine ⟨K, ?_⟩
+  filter_upwards [hK, eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel hL
+    K.isAdmissible] with P ⟨α, ρ, hρ, h₀, γ, hγ, C, hC, hfl⟩ hpair
+  refine ⟨α, fun n j hM ↦ ?_, γ, hγ, C, hC, fun ϑ g β h n j hβ ↦ (hfl ϑ g β h n j hβ).hasFamilyChain
+    hL hρ⟩
+  -- the pairs lie in the spaces at a constant `ρ₀`, and the identity holds at `min{ρ, ρ₀}`
+  obtain ⟨ρ₀, hρ₀, hpair⟩ := hpair hM _ α.α₀_pos
+  refine HasNormalisationFamilyChainOn.hasNormalisationFamilyChain hL (lt_min hρ hρ₀)
+    (fun _ m _ U hU ↦ hpair n m j j.is_le U
+      (regularLevelSets_mono (min_le_right ρ ρ₀) j m hU) α.α₁ α.α₁_pos)
+    ((h₀ n j).mono (regularLevelSets_mono (min_le_left ρ ρ₀) j)) hM
 
 /-- **Along the chain, the whole first families of the levels are regular, give the step functionals
 and agree on the small domains** ([WL] `lem:infinite-volume`(ii) for `𝐄^{(j+1)}`; Core
