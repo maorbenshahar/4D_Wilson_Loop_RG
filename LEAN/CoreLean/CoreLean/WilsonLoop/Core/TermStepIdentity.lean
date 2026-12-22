@@ -343,7 +343,7 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
   filter_upwards [hΦu] with φ hφ
   refine Eq.trans ?_ (integral_labelTest_eq_sum_regionChangeTerm (T.componentFibre hT f φ) hB hN
     hΛ ht' (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
-    ⟨M, fun _ ↦ hM _⟩ hφ (fun σ Vj hne ↦ ?_) hF ⟨cF, hcF⟩)
+    ⟨M, fun _ ↦ hM _⟩ hφ (fun σ Vj hne _ ↦ ?_) hF ⟨cF, hcF⟩)
   · refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)
     simp only [StepIdentitySetting.withData_F, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]
     exact (mul_comm _ _).trans (mul_assoc _ _ _).symm

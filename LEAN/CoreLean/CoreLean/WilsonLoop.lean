@@ -859,6 +859,7 @@ import CoreLean.WilsonLoop.Core.StepBoundaryChange
 import CoreLean.WilsonLoop.Core.StepBoxTests
 import CoreLean.WilsonLoop.Core.StepCascade
 import CoreLean.WilsonLoop.Core.StepChangeMeasurability
+import CoreLean.WilsonLoop.Core.StepChangeOfVariables
 import CoreLean.WilsonLoop.Core.StepComponentForm
 import CoreLean.WilsonLoop.Core.StepComponents
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
@@ -885,8 +886,10 @@ import CoreLean.WilsonLoop.Core.StepGammaCosets
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
+import CoreLean.WilsonLoop.Core.StepGrouping
 import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.StepIdentity
+import CoreLean.WilsonLoop.Core.StepIdentityProof
 import CoreLean.WilsonLoop.Core.StepInnerGaussian
 import CoreLean.WilsonLoop.Core.StepInnerIntegral
 import CoreLean.WilsonLoop.Core.StepInnerOuter
@@ -1460,6 +1463,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum

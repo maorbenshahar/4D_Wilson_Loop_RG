@@ -27,6 +27,8 @@ them use: the distance of a neighbourhood of a set (`siteNbhd`), the ends of the
   `T^{(j)}` with an end in a set lie within `a_j` of it.
 * `CoreLean.WilsonLoop.CubeSystem.pow_le_r_side`, `CubeSystem.pow_le_m_side`: `a_m` is at most the
   sides of the cubes of `𝗋_j` and `𝗆_j` for `m ≤ j`.
+* `CoreLean.WilsonLoop.Label.distGE_D₂_Z`: the region `D₂` of a step, where the gauge is fixed, is
+  five cubes of `𝗋_{n+1}` from `Z_n`.
 * `CoreLean.WilsonLoop.Label.distGE_step_Ω_succ_compl_Λ`,
   `CoreLean.WilsonLoop.Label.distGE_step_Λ_succ_compl_Ω_succ`: the two margins of a step.
 * `CoreLean.WilsonLoop.Label.mem_step_Λ_of_dinf_le`,
@@ -130,6 +132,15 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
   {hLR : 27 < 8 * C.L * C.R (n + 1)}
+
+variable (ℓ hk) in
+/-- **`D₂` is five cubes of `𝗋_{n+1}` from `Z_n`** (Core, `def:step-regions`(ii)):
+`D₂ ⊆ 𝕋 \ Z'^{∼5}_n`, and `Z_n` lies in `Z'_n`. -/
+theorem distGE_D₂_Z {P : Finset (C.s (n + 1) hk).Idx} :
+    DistGE (5 * (C.r (n + 1) hk).side) ((C.r (n + 1) hk).unionSites (ℓ.D₂ hk P)) (ℓ.Z n) :=
+  ((C.r (n + 1) hk).distGE_unionSites (Y := ℓ.Zp hk) fun _ hc c' hc' hn ↦
+    mem_compl.1 hc (mem_union_right _ (mem_enlargeIter.2 ⟨c', hc', hn.symm⟩))).mono le_rfl
+      Subset.rfl (ℓ.Z_subset_unionSites_Zp hk)
 
 /-- **`Ω_{n+1}` is eight cubes of `𝗋_{n+1}` from `Z_n`** (Core, the remark after
 `def:step-regions`): for the label formed by a step, the new domain `Ω_{n+1}` is at the distance

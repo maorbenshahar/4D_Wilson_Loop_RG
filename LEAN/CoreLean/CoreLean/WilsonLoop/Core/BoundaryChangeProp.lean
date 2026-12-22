@@ -46,7 +46,8 @@ and consequently the identity `eq:boundary-change-identity` holds.
 * `HistoryTests.FluctuationScaleHyp.stepRadius_lt`, `.stepRadius_le`, `.mul_stepRadius_le`,
   `.fluctDomain_subset_boundaryDomain`: `(π/2) C₁₂ ε_n < 1/160` and `≤ a_8`, so that the
   fluctuations of `thm:step-identity` lie in `𝒜` (the last claim of (ii)) and in the domain of
-  `thm:fluctuation-coordinates`.
+  `thm:fluctuation-coordinates`; `.exists_radius`: the coordinates have a positive radius `a` with
+  `(π/2) C₁₂ ε_n ≤ a/4`, although `a_8 > 0` is not asked.
 * `BoundaryChangeConstants.Holds.integral_eq`: `eq:boundary-change-identity`.
 
 The existence of the numbers,
@@ -230,6 +231,27 @@ theorem mul_stepRadius_le :
       le_antisymm hle (mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg)
     rw [stepRadius, h0, mul_zero, mul_zero]
     exact (unitFixedRadius_pos H.cubeTest.hr.pos C.L_pos).le
+
+/-- **A positive radius of the coordinates** (Core, the proof of `thm:step-identity`:
+"`(π/2) C₁₂ ε_n ≤ a_8/4`"): some `a > 0` satisfies the condition `(2 + 4 L³ C_ul) a ≤ a_7` of
+`eq:coordinates-constant` and `(π/2) C₁₂ ε_n ≤ a/4`.  The number `a_8` of the hypotheses has these
+properties if it is positive, which they do not ask; the largest `a` with the first property,
+`a_7 / (2 + 4 L³ C_ul)`, has them always. -/
+theorem exists_radius :
+    ∃ a, 0 < a ∧ (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤
+      unitFixedRadius H.cubeTest.r C.L ∧ H.stepRadius O n ≤ a / 4 := by
+  have hc : 0 < 2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L := by
+    have := unitConst_pos H.cubeTest.hr.pos C.L_pos
+    positivity
+  have ha := div_pos (unitFixedRadius_pos H.cubeTest.hr.pos C.L_pos) hc
+  refine ⟨_, ha, (mul_div_cancel₀ _ hc.ne').le, ?_⟩
+  have hε : O.C₁₂ * (H.ε n).toReal ≤ unitFixedRadius H.cubeTest.r C.L /
+      (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) / 8 :=
+    h.C₁₂_mul_toReal_ε_le.trans (max_le (div_le_div_of_nonneg_right
+      ((le_div_iff₀' hc).2 h.a₈_le) (by norm_num)) (by positivity))
+  have h0 : 0 ≤ O.C₁₂ * (H.ε n).toReal := mul_nonneg O.C₁₂_nonneg ENNReal.toReal_nonneg
+  rw [stepRadius]
+  nlinarith [Real.pi_lt_four]
 
 /-- **`𝒜` contains the functions `A` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`** (Core,
 `prop:boundary-change`(ii), last claim). -/
