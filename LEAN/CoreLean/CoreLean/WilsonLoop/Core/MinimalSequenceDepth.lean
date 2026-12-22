@@ -27,9 +27,9 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   `subset_minimalSeq_Ω_of_distGE_two_mul` (and `subset_minimalDomain_of_distGE_two_mul`): `Ω_m(X)`
   contains every point of `X` at a distance of at least `2 (27 + L) M_c a_{m-1}` from `Xᶜ` (the
   remark after `def:minimal-sequence`).
+* `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: `t_m ≤ 20 M_c a_m` for `M₁ ≤ M_c`.
 * `CoreLean.WilsonLoop.minimalDepth_add_pow_le`: `t_m + a_m ≤ 2 L² M_c a_m`, the margin which a
-  step of the Core leaves between the boundary of its new domain and `Λ_{n+1}`
-  (`Label.distGE_step_Ω_sdiff_boundarySeq`).
+  step of the Core leaves between the boundary of its new domain and `Λ_{n+1}`.
 
 ## Implementation notes
 
@@ -207,12 +207,27 @@ theorem subset_minimalSeq_Ω_of_distGE_two_mul (hM₁ : M₁ ≤ S.L ^ eMc) {heM
   subset_minimalSeq_Ω_of_distGE hmn (h.mono (minimalDepth_le_two_mul hM₁ m) Subset.rfl
     Subset.rfl)
 
+/-- **The depth of `Ω_m(X)` is at most `20 M_c a_m`**, for `M₁ ≤ M_c`
+(`minimalDepth_le_two_mul`: `t_m ≤ 2 (27 + L) M_c a_{m-1}`, and `2 (27 + L) ≤ 20 L` as
+`L ≥ 3`). -/
+theorem minimalDepth_le_twenty_mul (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
+    minimalDepth S eMc M₁ m ≤ 20 * S.L ^ eMc * S.L ^ m := by
+  obtain _ | m := m
+  · simp
+  have h := minimalDepth_le_two_mul (S := S) (eMc := eMc) hM₁ (m + 1)
+  have h3 := S.three_le_L
+  rw [Nat.add_sub_cancel] at h
+  calc minimalDepth S eMc M₁ (m + 1) ≤ 2 * (27 + S.L) * S.L ^ eMc * S.L ^ m := h
+    _ ≤ 20 * S.L * S.L ^ eMc * S.L ^ m :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
+    _ = 20 * S.L ^ eMc * S.L ^ (m + 1) := by ring
+
 /-- **The margin of a step**: for `M₁ ≤ M_c`, `t_m + a_m ≤ 2 L² M_c a_m`.  In a step of the Core
 the boundary of the new domain `Ω_{n+1}` lies at the distance `2 M R_{n+1} a_{n+1}` from
-`Λ_{n+1}`, and `M ≥ L² M_c` (`eq:block-size`): this is what makes the domain `Ω_{n+1}(𝖸)` of the
-localised sequence reach the boundary of `Ω_{n+1}` with the margin `a_{n+1}`
-(`Label.distGE_step_Ω_sdiff_boundarySeq`).  The condition `M₁ ≤ M_c` follows from the first
-condition `M_c ≥ L R₂ M₁` of `eq:layer-condition`, and is stronger than needed. -/
+`Λ_{n+1}`, and `M ≥ L² M_c` (`eq:block-size`).  Against the other part of the complement of `𝖸`, at
+the distance `M R_{n+1} a_{n+1}`, it is `CubeSystem.minimalDepth_le_r_side`.  The condition
+`M₁ ≤ M_c` follows from the first condition `M_c ≥ L R₂ M₁` of `eq:layer-condition`, and is
+stronger than needed. -/
 theorem minimalDepth_add_pow_le (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
     minimalDepth S eMc M₁ m + S.L ^ m ≤ 2 * S.L ^ (eMc + 2) * S.L ^ m := by
   have h := sub_one_mul_minimalDepth_le (S := S) (eMc := eMc) (M₁ := M₁) hM₁ m

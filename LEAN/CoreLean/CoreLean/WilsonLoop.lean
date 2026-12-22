@@ -410,6 +410,7 @@ import CoreLean.WilsonLoop.Core.Label
 import CoreLean.WilsonLoop.Core.LabelBackground
 import CoreLean.WilsonLoop.Core.LabelBoundaryCovariance
 import CoreLean.WilsonLoop.Core.LabelBoundaryField
+import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 import CoreLean.WilsonLoop.Core.LabelComponents
 import CoreLean.WilsonLoop.Core.LabelCutoff
 import CoreLean.WilsonLoop.Core.LabelNoLargeFields

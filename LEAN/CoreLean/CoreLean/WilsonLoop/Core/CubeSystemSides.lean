@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 import CoreLean.WilsonLoop.Core.Scales
 
 /-!
@@ -17,10 +18,13 @@ them, for the margins of the steps: `L` cubes of `𝗌_j` fit in the side of a c
   and `c ≤ R_j`.
 * `CoreLean.WilsonLoop.CubeSystem.margin_add_s_side_add_m_side_le_r_side`: the margin of a step,
   `(2 M₂ R_j + 21 M_c + 3) a_j + (s - 1)/2 + 2 m ≤ M R_j a_j`.
+* `CoreLean.WilsonLoop.CubeSystem.minimalDepth_le_r_side`: the depth `t_j` of the domain `Ω_j(X)`
+  of a minimal sequence is at most `M R_j a_j`.
 
 ## References
 
-* Core, `def:parameters`, the proof of `prop:boundary-change`(i).
+* Core, `def:parameters`, `def:minimal-sequence` and the remark after it, the proof of
+  `prop:boundary-change`(i).
 -/
 
 namespace CoreLean
@@ -77,6 +81,38 @@ theorem margin_add_s_side_add_m_side_le_r_side (hj : j ≤ C.k) {e : ℕ} (he : 
   have e₁ : 2 * C.M₂ * C.R j * C.L ^ j = 2 * (C.m j hj).side := by rw [hm]; ring
   have e₂ : 21 * C.L ^ e * C.L ^ j = 21 * (C.L ^ e * C.L ^ j) := Nat.mul_assoc ..
   omega
+
+/-- **The depth of `Ω_j(X)` is at most a cube of `𝗋_j`** (Core, the remark after
+`def:minimal-sequence`, `eq:block-size`): the depth `t_j ≤ 20 M_c a_j` (`minimalDepth`) of the
+domain `Ω_j(X)` of a minimal sequence with `M₁ ≤ M_c = L^e` is at most `M R_j a_j`, for
+`M ≥ L² M_c` and the condition `8 L R_j > 27` of a step to the scale `j`: `20 ≤ L² R_j`, as for
+`L = 3` the condition gives `R_j ≥ 3`. -/
+theorem minimalDepth_le_r_side (hj : j ≤ C.k) {e M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ e)
+    (he : e + 2 ≤ C.eM) (hLR : 27 < 8 * C.L * C.R j) :
+    minimalDepth C.toScales e M₁ j ≤ (C.r j hj).side := by
+  refine (minimalDepth_le_twenty_mul (S := C.toScales) hM₁ j).trans ?_
+  rw [C.r_side hj]
+  refine Nat.mul_le_mul_right _ ?_
+  have hM : C.L ^ e * C.L ^ 2 ≤ C.M := by
+    rw [← pow_add]
+    exact Nat.pow_le_pow_right C.L_pos he
+  have key : 20 ≤ C.L ^ 2 * C.R j := by
+    have hR : 1 ≤ C.R j := pow_pos C.L_pos _
+    rcases Nat.lt_or_ge C.L 5 with h | h
+    · obtain ⟨q, hq⟩ := C.odd_L
+      have h3 := C.three_le_L
+      have hL : C.L = 3 := by omega
+      have hR' : C.R j = 3 ^ C.eR j := by rw [CubeSystem.R, hL]
+      rw [hL] at hLR ⊢
+      rcases Nat.eq_zero_or_pos (C.eR j) with h0 | h0
+      · rw [hR', h0] at hLR
+        omega
+      · have : 3 ^ 1 ≤ C.R j := hR' ▸ Nat.pow_le_pow_right (by norm_num) h0
+        omega
+    · nlinarith [Nat.mul_le_mul h h]
+  calc 20 * C.L ^ e ≤ C.L ^ 2 * C.R j * C.L ^ e := Nat.mul_le_mul_right _ key
+    _ = C.L ^ e * C.L ^ 2 * C.R j := by ring
+    _ ≤ C.M * C.R j := Nat.mul_le_mul_right _ hM
 
 end CubeSystem
 
