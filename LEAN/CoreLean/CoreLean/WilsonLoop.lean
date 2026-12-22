@@ -304,6 +304,7 @@ import CoreLean.WilsonLoop.Core.FormPullbackL2
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
+import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 import CoreLean.WilsonLoop.Core.FullSeqLayers
 import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
 import CoreLean.WilsonLoop.Core.FurtherPotentials
@@ -429,6 +430,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
+import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
@@ -480,6 +482,7 @@ import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
 import CoreLean.WilsonLoop.Core.LevelOperators
 import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelOperatorsCast
+import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
 import CoreLean.WilsonLoop.Core.LevelOperatorsDilation
 import CoreLean.WilsonLoop.Core.LevelOperatorsGauge

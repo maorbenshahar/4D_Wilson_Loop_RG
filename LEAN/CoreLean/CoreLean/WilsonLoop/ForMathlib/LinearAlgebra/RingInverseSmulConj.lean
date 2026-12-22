@@ -18,7 +18,8 @@ equivalence (`LinearEquiv.ringInverse_conj`, from `map_ringInverse` for the ring
 * `LinearEquiv.ringInverse_conj`: `Ring.inverse (e.conj f) = e.conj (Ring.inverse f)`.
 * `LinearMap.comp_smul_comp_ringInverse_comp_smul_comp`: `G Q^*(Q G² Q^*)⁻¹ Q G` does not change
   when `Q` and `Q^*` are composed with a linear equivalence and its inverse and multiplied by
-  nonzero scalars.
+  nonzero scalars, and `LinearMap.smul_comp_comp_ringInverse_comp_comp_smul`: nor when `G` is
+  multiplied by a nonzero scalar.
 -/
 
 /-- **`Ring.inverse` is homogeneous of degree `-1`**: in an algebra over a field, the inverse of
@@ -58,5 +59,18 @@ theorem LinearMap.comp_smul_comp_ringInverse_comp_smul_comp {𝕜 U V W : Type*}
   ext x
   simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_coe, map_smul,
     LinearEquiv.symm_apply_apply, smul_smul]
+  convert one_smul 𝕜 _ using 2
+  field_simp
+
+/-- **`G Q^*(Q G² Q^*)⁻¹ Q G` is invariant under the scalings of `G`**: replacing `G` by `c • G`
+for a nonzero scalar `c` does not change it (`Ring.inverse_smul`). -/
+theorem LinearMap.smul_comp_comp_ringInverse_comp_comp_smul {𝕜 U V : Type*} [Field 𝕜]
+    [AddCommGroup U] [Module 𝕜 U] [AddCommGroup V] [Module 𝕜 V]
+    (G : Module.End 𝕜 U) (Q : U →ₗ[𝕜] V) (Qs : V →ₗ[𝕜] U) {c : 𝕜} (hc : c ≠ 0) :
+    (c • G) ∘ₗ Qs ∘ₗ Ring.inverse (Q ∘ₗ (c • G) ∘ₗ (c • G) ∘ₗ Qs) ∘ₗ Q ∘ₗ (c • G) =
+      G ∘ₗ Qs ∘ₗ Ring.inverse (Q ∘ₗ G ∘ₗ G ∘ₗ Qs) ∘ₗ Q ∘ₗ G := by
+  simp only [LinearMap.comp_smul, LinearMap.smul_comp, smul_smul]
+  rw [Ring.inverse_smul (mul_ne_zero hc hc)]
+  simp only [LinearMap.comp_smul, LinearMap.smul_comp, smul_smul]
   convert one_smul 𝕜 _ using 2
   field_simp

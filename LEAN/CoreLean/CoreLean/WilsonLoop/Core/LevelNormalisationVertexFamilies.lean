@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
-import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
+import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
 import CoreLean.WilsonLoop.Core.LieCCompression
@@ -139,7 +139,11 @@ coercive uniformly in the torus, constant fields included, so that their symbols
 on the whole torus with continuous inverses (`HasFibreSymbol.ringInverse_extend_of_coercive`,
 `HasFibreSymbol.continuous_ringInverse_of_coercive`); the symbols of composites and inverses are
 the composites and inverses of the symbols (`HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse`).
-The current vanishes at `U = 1`, so the term of the current of `Δ^{(j)}(1)` does too.
+The current vanishes at `U = 1`, so the term of the current of `Δ^{(j)}(1)` does too.  The
+first term `(Q G_1 Q^*)⁻¹ - 𝖺` of `eq:unit-form` is, on the bonds of the layer, the operator
+`levelBlockOperatorOne` of the chain in the units of the levels
+(`compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne`), whose symbol is the step
+`exists_hasFibreSymbol_levelBlockOperatorOne`.
 
 **Sorried.** -/
 theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
@@ -154,9 +158,6 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
           (fun m ↦ P.levelStarChart n m j j.is_le)
           (fun m ↦ (cellForm (P.levelSets n m j j.is_le).starBonds).extend
             (P.levelGammaOperator n m j 0 : _ →ₗ[ℝ] _)) g₀ := by
-  -- the rules for the inverses of the coercive operators of the old sequence
-  have _ := @HasFibreSymbol.ringInverse_extend_of_coercive.{0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.continuous_ringInverse_of_coercive.{0, 0, 0, 0, 0}
   -- the operators of the old sequence on the torus: the compressed inverses are the inverses of
   -- the compressions to the `𝔤`- and `𝔤^c`-valued fields
   have _ := @GaugeGroup.LieSpace.compressL2_cinv_piFun.{0}
@@ -164,29 +165,18 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
   have _ := @GaugeGroup.LieSpace.compressLieC_Hop_piFun.{0, 0}
   have _ := @SequenceOperators.cinv_piF1_univ
   -- the operators of the old sequence at `U = 1` preserve the `𝔤`-valued fields, so that at the
-  -- current `0` the real compression of `(Q G_1 Q^*)⁻¹` is `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹`; next, these
-  -- real operators are identified with the operators of the levels at `U = 1`
+  -- current `0` the real compression of `(Q G_1 Q^*)⁻¹` is `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹`
   have _ := @PairConcrete.Data.compressL2_blockFormInverse_one
   have _ := @PairConcrete.Data.compressLieC_blockFormInverse
-  -- the old sequence of the step `p` on the torus is full of the order `p`: its averages are
-  -- those of the levels, `Q_ℝ = L^{-2p} Q̃_{p-1}(1) ⋯ Q̃_0(1)` and `Q^*_ℝ = (a_p / a_0)⁴ Q_ℝᵀ`, and
-  -- in the same way `Q'_ℝ = L^{-2p} P̃_{p-1}(1) ⋯ P̃_0(1)` and `Q'^*_ℝ = (a_p / a_0)⁴ Q'_ℝᵀ`
-  have _ := @WilsonLoop.DomainSeq.isFull_oldSeq_torus
-  have _ := @Lattices.SeqDom.IsFull.compressL2_Qseq_one
-  have _ := @Lattices.SeqDom.IsFull.compressL2_QseqStar_one
-  have _ := @Lattices.SeqDom.IsFull.compressL2_Qpseq_one
-  have _ := @Lattices.SeqDom.IsFull.compressL2_QpseqStar_one
-  -- so the real operators of the old sequence at `U = 1` are composites of the operators of the
-  -- levels at `U = 1`: `Δ'_𝖺 = a₀⁻² DᵀD + 𝖺_p a_p⁻² P̃ᵀP̃`, `R = 1 - G'P̃ᵀ(P̃G'²P̃ᵀ)⁻¹P̃G'` and
-  -- `Δ_𝖺 = a₀⁻² 𝐇 + a₀⁻² D R Dᵀ + 𝖺 a_p⁻² Q̃ᵀQ̃`
-  have _ := @SequenceOperators.compressL2_Gp_one
-  have _ := @Lattices.SeqDom.IsFull.compressL2_DeltaP_one_eq_levels
-  have _ := @Lattices.SeqDom.IsFull.compressL2_Rs_one_eq_levels
-  have _ := @Lattices.SeqDom.IsFull.compressL2_DeltaA_one_eq_levels
-  -- and the operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of `eq:unit-form` of the level `j` at
-  -- `U = 1` is `(Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹ - a_j⁻²` on the bonds of `T^{(j)}`
-  have _ := @Lattices.SeqDom.IsFull.compressL2_blockOperator_one
-  have _ := @compressL2_blockOperator_levelUnitData_one
+  -- the unit lattice of the level `j` is embedded into the layer `T^{(j)}` of its old sequence,
+  -- which is full, as `a_j⁻¹` times the transport of the sizes read on the bonds of the layer
+  have _ := @projL2_levelUnitData_embed_valForm1L2
+  -- on it the operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of `eq:unit-form` at `U = 1` is `a₀⁻²`
+  -- times the operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the chain in the units of the levels
+  -- (the change of units `a_j² = L^{2j} a₀²`), whose fibres have a continuous periodic symbol
+  have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne
+  have _ := @chainScales_spacing_sq
+  have _ := @exists_hasFibreSymbol_levelBlockOperatorOne
   sorry
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus
