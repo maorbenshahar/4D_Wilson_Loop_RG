@@ -20,8 +20,8 @@ are close to `1` for a rule whose transports of close fields are close
   `‖V_{n,𝔱}(y, x) - 1‖ ≤ 48 π L · 3 ϑ_n` in a tested cube (`eq:old-tests-transports`).
 * `MinimiserConstants.IsMinimalOrbit.eventually_transportsHold_of_hasCloseTransports`: the statement
   for every rule with close transports.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_transportsHold_ofRetained`:
-  the statement for the Core's two rules.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_transportsHold`: the
+  statement for the Core's two rules, a part of the lemma.
 
 ## Implementation notes
 
@@ -126,13 +126,13 @@ theorem IsMinimalOrbit.eventually_transportsHold_of_hasCloseTransports
   have hLϑ : 0 ≤ C.L * (H.ϑ n).toReal := mul_nonneg (by positivity) ENNReal.toReal_nonneg
   nlinarith [Real.pi_lt_four]
 
-/-- **`lem:old-tests`(i), second statement, for the Core's transport rules** (Core): for a compact
+/-- **`lem:old-tests`(i), second statement** (Core, `eq:old-tests-transports`): for a compact
 group `G` and numbers `K` at which `thm:minimiser` holds, for every large block size
 `M_c = L^{eMc}`, at all small numbers `O`, for the tests of every cube system with the numbers `K`
 and `M_c` whose transport rule `𝔱` is `ax` or `m` (`def:transports`; `TransportRule.ofRetained`,
 `HistoryTests.UsesMinimiserConstants.exists_ofRetained_eq_iff`), `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for
 `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and `x ∈ B^1(y)`, where the tests of the step pass. -/
-theorem IsMinimalOrbit.eventually_transportsHold_ofRetained (hK : K.IsMinimalOrbit hr hG) :
+theorem IsMinimalOrbit.eventually_transportsHold (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.TransportsHold H := by

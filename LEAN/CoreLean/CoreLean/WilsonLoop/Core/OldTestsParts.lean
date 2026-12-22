@@ -91,11 +91,11 @@ cubes of `Ω^{∼2}_{n+1}` do not vanish (`HistoryTests.StepTestsPass`),
 `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for the points `x` of `T^{(n)}` whose block of order one has its
 centre `y` in `Ω^∼_{n+1}`, for the transport rule `𝔱` of the tests.
 
-The rule of the tests is an abstract `TransportRule` (ledger #117), while the Core's is `ax` or
-`m`.  Tentative: the statement is probably false for an abstract rule, one whose transports carry
-a central factor which jumps with the field; a debt of the ledger.  The fix is to add to
-`transport_lt` the property of the rule which the Core's proof uses, the bounds of
-`lem:moved-transports`(ii), (iii), which hold for `ax` and `m`. -/
+The rule of the tests is here any `TransportRule`.  The lemma has the statement for the Core's two
+rules, `ax` and `m` (`MinimiserConstants.IsMinimalOrbit.eventually_transportsHold`,
+`Core/OldTestsTransports.lean`), whose transports of close fields are close
+(`lem:close-transports`, `lem:moved-transports`(ii), (iii)): the numbers of the lemma are those for
+the tests with one of these rules (`MinimiserConstants.IsOldTestsConstants`). -/
 structure TransportsHold (O : OldTestsConstants) (H : HistoryTests C G) : Prop where
   /-- `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and `x ∈ B^1(y)`. -/
   transport_lt : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)

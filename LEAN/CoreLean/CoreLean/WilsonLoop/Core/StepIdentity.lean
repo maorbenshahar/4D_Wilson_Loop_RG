@@ -610,6 +610,7 @@ include T in
 /-- The conclusion of `lem:old-tests` holds in the setting. -/
 theorem holds : O.Holds H K.eM₁ K.R₂ K.B₃ :=
   T.minimiserSetting.holds T.isOldTestsConstants
+    (T.minimiserSetting.exists_ofRetained_eq (T.oldTestsParams default).usesMeanTransports)
 
 /-- **The support of the new sequence of a choice**: that of its region, `W(Ω_{n+1})`. -/
 def support (σ : ℓ.StepChoice hk) :

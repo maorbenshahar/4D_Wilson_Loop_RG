@@ -194,10 +194,11 @@ include hS
 
 /-- **`lem:old-tests` in the setting**: numbers of the lemma for `K` and `M_c`
 (`MinimiserConstants.IsOldTestsConstants`) give its conclusion for the tests, with the numbers
-`M₁`, `R₂`, `B₃` of `K`. -/
-theorem holds {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O) :
-    O.Holds H K.eM₁ K.R₂ K.B₃ :=
-  hO.holds C H hS.toUsesMinimiserConstants
+`M₁`, `R₂`, `B₃` of `K`, if their transport rule is one of the Core's, `ax` or `m`; tests which use
+the mean transports have it (`UsesMinimiserConstants.exists_ofRetained_eq`). -/
+theorem holds {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O)
+    (h𝔱 : ∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) : O.Holds H K.eM₁ K.R₂ K.B₃ :=
+  hO.holds C H hS.toUsesMinimiserConstants h𝔱
 
 /-- `M₁ ≤ L^{m_𝕋 + k}`: by `R₂ M₁ ≤ M_c ≤ L^{m_𝕋}`. -/
 theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=

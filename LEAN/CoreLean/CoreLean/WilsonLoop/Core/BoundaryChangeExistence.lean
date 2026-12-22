@@ -399,9 +399,12 @@ theorem exists_isBoundaryChangeConstants (hO : K.IsOldTestsConstants hr hG eMc O
     (le_max_right _ _).trans (le_max_right _ _)⟩
   refine ⟨δ, hδ, hle, B, fun C H hS ↦ ?_⟩
   obtain ⟨hi, hE⟩ := hC₀ B (le_max_left _ _) C H hS
-  refine ⟨hi, fun n _ _ _ S hS' ↦ ?_, BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
-    ((hS.holds hO).mono (OldTestsConstants.withδ₂_le hle)) hi hE
-    ((hS.localisedFieldEqOfNotMem hO).mono (OldTestsConstants.withδ₂_le hle))⟩
+  -- (iii) at a step, where the rule of the tests is `m`
+  refine ⟨hi, fun n _ _ _ S hS' ↦ ?_, fun _ _ _ _ S hS' ↦
+    BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
+      ((hS.holds hO (hS.exists_ofRetained_eq hS'.usesMeanTransports)).mono
+        (OldTestsConstants.withδ₂_le hle)) hi hE
+      ((hS.localisedFieldEqOfNotMem hO).mono (OldTestsConstants.withδ₂_le hle)) S hS'⟩
   -- (ii) from (i) and `exists_isDiffeomorphOn_boundaryChange`
   have hη := B.fieldBound_nonneg (O.withδ₂ δ hδ) C (n + 1) hS'.ε_pos.le
   refine hK' hS'.g_pos hS'.toReal_ϑ_pos hS'.toReal_ϑ_le (fun t ht ↦ hi S hS' _ ht) ?_

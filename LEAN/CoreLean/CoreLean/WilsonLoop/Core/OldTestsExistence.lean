@@ -8,9 +8,10 @@ Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
 (`OldTestsConstants.holds_iff`; `Core/OldTestsParts.lean`), each of which holds at all small
 numbers for every block size `M_c` beyond a bound, so that they hold together.  The first claim of
 (iii) and the first assertion of (ii) are proved (`Core/OldTestsReference.lean`,
-`Core/OldTestsNewData.lean`).  The two statements of (i) are stated here, with the proofs of the
-Core as their docstrings, and are open.  The other two assertions of (ii) follow from the first one
-and the second statement of (i), by a step which is stated here and is open.
+`Core/OldTestsNewData.lean`), and so is the second statement of (i)
+(`Core/OldTestsTransports.lean`).  The first statement of (i) is stated here, with the proof of the
+Core as its docstring, and is open.  The other two assertions of (ii) follow from the first one and
+the second statement of (i), by a step which is stated here and is open.
 
 All small numbers are then numbers of the lemma (`MinimiserConstants.IsOldTestsConstants`), with
 the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ L² c₈ ≤ a^v_1` and
@@ -18,9 +19,10 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_plaquetteTestsHold`,
-  `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_transportsHold`: the two
-  statements of (i) (open).
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_plaquetteTestsHold`: the first
+  statement of (i) (open).
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_transportsHold`
+  (`Core/OldTestsTransports.lean`): the second statement of (i).
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_newDataRegular`
   (`Core/OldTestsNewData.lean`): the first assertion of (ii).
 * `MinimiserConstants.IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular`: the other two
@@ -44,9 +46,11 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   the numbers themselves, as their users take them (`exists_oldTestsHolds`,
   `exists_isOldTestsConstants`).
 * **The tested cubes**, which the open parts share, are in `Core/OldTestsTestedCube.lean`.
-* **The transports.**  The second statement of (i) is proved for the Core's transport rules `ax` and
-  `m` (`Core/OldTestsTransports.lean`); it is open for the abstract rule of the tests, for which it
-  is probably false (`eventually_transportsHold`).
+* **The transport rule** of the tests is one of the Core's, `ax` or `m` (`def:transports`), in the
+  form `∃ t, TransportRule.ofRetained _ hr hG t = H.𝔱`: a hypothesis of the lemma and of the two
+  statements of (i).  The other parts do not state it: (iii) and the last two assertions of (ii)
+  have the rule `m` among their hypotheses (`OldTestsParams.usesMeanTransports`), and the first
+  assertion of (ii) holds for every rule.
 * **The arithmetic** of the Core's proofs of (i) and (ii) is upstream's `CoreLean.OldTestsArith`;
   the open parts refer to its lemmas.
 
@@ -74,8 +78,9 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 /-- **`lem:old-tests`(i), first statement** (Core): for a compact connected group `G` and numbers
 `K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all small
 numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube system
-with the numbers `K` and `M_c`, `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where
-the tests of the step pass (`OldTestsConstants.PlaquetteTestsHold`).
+with the numbers `K` and `M_c` and one of the Core's transport rules, `f_□(V_n) ≤ ε_n` for the
+cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where the tests of the step pass
+(`OldTestsConstants.PlaquetteTestsHold`).
 
 The Core's proof.  A *tested cube* is a cube `□''` of `𝗌_{n+1}` in `Ω^{∼2}_{n+1}`; its tests give
 `U'' = U_{n+1,□''}(V_{n+1})` with plaquettes at most `(1 + κ_s) ε_{n+1} (a₀/a_{n+1})²` in `□''^∼`,
@@ -106,18 +111,13 @@ and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*` 
 The arithmetic is upstream's (`OldTestsArith.alpha_t_le`, `alpha_d_zero`,
 `first_term`, `distance_half`, `rate_half`, `layer_distance`, `plaquette_bound`).
 
-The transport rule of the tests is here an abstract rule (`TransportRule`, ledger #117), while
-the Core's is `ax` or `m`, and its proof uses the rule through `cor:axial-straight`.  The
-statement is expected not to depend on the rule: `f_□` is gauge-invariant, and so are the
-deviations of the tests under a common gauge transformation of the two fields, so that the
-minimisers of the two cubes are to be brought to the axial gauge of the rule `m` before
-`cor:axial-straight` is applied.  This is not checked.  Only the second statement of (i) is to
-have its rule pinned (`eventually_transportsHold`). -/
+The transport rule of the tests is `ax` or `m` (`TransportRule.ofRetained`), as the Core's; the
+proof uses this through `cor:axial-straight`. -/
 theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        O.PlaquetteTestsHold H := by
+        (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.PlaquetteTestsHold H := by
   -- the tested cubes, and the arithmetic of the Core's proof (upstream)
   have _ := hK.eventually_testedCube
   have _ := @OldTestsArith.alpha_t_le
@@ -127,40 +127,6 @@ theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
   have _ := @OldTestsArith.rate_half
   have _ := @OldTestsArith.layer_distance
   have _ := @OldTestsArith.plaquette_bound
-  sorry
-
-/-- **`lem:old-tests`(i), second statement** (Core): for a compact connected group `G` and numbers
-`K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all small
-numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube system
-with the numbers `K` and `M_c`, `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and
-`x ∈ B^1(y)`, where the tests of the step pass (`OldTestsConstants.TransportsHold`).
-
-The Core's proof ("The transports").  The cube `□''` of `𝗌_{n+1}` which contains `y` is a tested
-cube, and the bonds of `B^1(y)`, none of them central, belong to `(□''^{∼2})^*`: on them
-`V_n = e^{iB''} V^{(n)}_{□''}` with `‖B''‖_∞ ≤ 6 ϑ_n`.  The point `y` is in the top layer of the
-determining set of `□''^{∼4}` and `U''` is in the axial gauge, so that
-`V^{(n)}_{□'',𝔱}(y, x) = 1`.  By `lem:moved-transports`(ii), (iii), for the gauge field
-`V^{(n)}_{□''}`, whose plaquettes in `B^1(y)` are at most `α_t` (`prop:regular-averages`(ii)), and
-the form `B''`: `‖V_{n,𝔱}(y, x) - 1‖ ≤ 2^{11} L · 6 ϑ_n ≤ 2^{14} L ϑ_n < ε_n` when
-`2^{14} L c₈ < 1` (`eq:old-tests-transports`; upstream's `OldTestsArith.transports`).
-
-**The transport rule.**  The Core's rule `𝔱` is `ax` or `m`.  For these two the statement is proved,
-`eventually_transportsHold_ofRetained` (`Core/OldTestsTransports.lean`), and more generally for
-the rules whose transports of close fields are close (`TransportRule.HasCloseTransports`,
-`lem:close-transports`).  Here the rule of the tests is an abstract `TransportRule` (ledger #117),
-which need not be continuous in the field.  Tentative: the statement is probably false for an
-abstract rule, one whose transports carry a central factor which jumps with the field (the mean
-transports times a central element where the block has a nontrivial plaquette); a debt of the
-ledger.  The fix is to add to `OldTestsConstants.TransportsHold` that the rule is `ax` or `m`, or
-that it has close transports, after which this statement is the proved one.  Until then the
-statement is kept in the generality of `OldTestsConstants.Holds`. -/
-theorem IsMinimalOrbit.eventually_transportsHold [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        O.TransportsHold H := by
-  -- the statement for the rules `ax` and `m`
-  have _ := hK.eventually_transportsHold_ofRetained
   sorry
 
 /-- **`lem:old-tests`(ii), second and third assertions, from the first one and the transports**
@@ -242,14 +208,21 @@ theorem IsMinimalOrbit.eventually_newBackgroundHolds [ConnectedSpace G.carrier]
   filter_upwards [K.eventually_newDataRegular hr hG, hK.eventually_transportsHold,
     hK.eventually_newBackgroundHolds_of_newDataRegular] with eMc h₁ h₂ h₃
   filter_upwards [h₁, h₂, h₃] with O h₁ h₂ h₃ C H hU
-  exact h₃ C H hU (h₁ C H hU) (h₂ C H hU)
+  -- at the steps in question the rule of the tests is `m`
+  have h (h𝔱 : H.UsesMeanTransports) : O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ :=
+    h₃ C H hU (h₁ C H hU) (h₂ C H hU (hU.exists_ofRetained_eq h𝔱))
+  exact ⟨fun n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg ↦
+      (h hreg.usesMeanTransports).hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg,
+    fun n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg ↦
+      (h hreg.usesMeanTransports).bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg⟩
 
 /-! ### The lemma -/
 
 /-- **`lem:old-tests`, at all small numbers** (Core): for a compact connected group `G` and numbers
 `K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, the conclusion of
 the lemma holds at all small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`) for the
-tests of every cube system with the numbers `K` and `M_c`.
+tests of every cube system with the numbers `K` and `M_c` whose transport rule is `ax` or `m`
+(`def:transports`).
 
 The conclusion is the conjunction of its parts (`OldTestsConstants.holds_iff`): the two statements
 of (i) (`eventually_plaquetteTestsHold`, `eventually_transportsHold`), the first assertion of (ii)
@@ -262,20 +235,20 @@ theorem IsMinimalOrbit.eventually_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        O.Holds H K.eM₁ K.R₂ K.B₃ := by
+        (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.Holds H K.eM₁ K.R₂ K.B₃ := by
   filter_upwards [hK.eventually_plaquetteTestsHold, hK.eventually_transportsHold,
     K.eventually_newDataRegular hr hG, hK.eventually_newBackgroundHolds,
     hK.eventually_referenceFieldHolds] with eMc h₁ h₂ h₃ h₄ h₅
-  filter_upwards [h₁, h₂, h₃, h₄, h₅] with O h₁ h₂ h₃ h₄ h₅ C H hU
-  exact OldTestsConstants.holds_iff.2 ⟨h₁ C H hU, h₂ C H hU, h₃ C H hU,
+  filter_upwards [h₁, h₂, h₃, h₄, h₅] with O h₁ h₂ h₃ h₄ h₅ C H hU h𝔱
+  exact OldTestsConstants.holds_iff.2 ⟨h₁ C H hU h𝔱, h₂ C H hU h𝔱, h₃ C H hU,
     h₄ C H hU, h₅ C H hU⟩
 
 /-- **`lem:old-tests`** (Core): for a compact connected group `G` and numbers `K` of
 `thm:minimiser` at which its conclusion holds (`MinimiserConstants.IsMinimalOrbit`), there are, for
 every block size `M_c = L^{eMc}` of the minimal sequences of the cubes beyond a bound, numbers
 `c₈ > 0`, `C₁₂ ≥ 0` and the rate `δ₂ > 0` at which the conclusion of the lemma holds for the tests
-of every cube system with the numbers `K` and `M_c`: it holds at all small numbers
-(`eventually_oldTestsHolds`).  The numbers depend on `G`, `r_G`, `L`, `K` and `M_c` only.
+of every cube system with the numbers `K` and `M_c` and the rule `ax` or `m`: it holds at all small
+numbers (`eventually_oldTestsHolds`).  The numbers depend on `G`, `r_G`, `L`, `K` and `M_c` only.
 
 The numbers `a^v_0`, `a^v_1` of the tests are those of `K`: the "smaller `a^v_1` if necessary" of
 `thm:background-field` is absorbed by the choice of `c₈`.  If the proof needs a smaller `a^v_1` in
@@ -284,7 +257,7 @@ theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        O.Holds H K.eM₁ K.R₂ K.B₃ :=
+        (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.Holds H K.eM₁ K.R₂ K.B₃ :=
   eventually_atTop.1 (hK.eventually_oldTestsHolds.mono fun _ h ↦ h.exists)
 
 /-! ### The numbers with the Core's choice of `c₈` -/

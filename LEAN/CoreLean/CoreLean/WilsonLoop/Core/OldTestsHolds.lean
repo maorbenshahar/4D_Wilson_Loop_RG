@@ -179,8 +179,14 @@ the tests of every cube system which are formed with `K` and `M_c`
 (`HistoryTests.UsesMinimiserConstants`: the scale factor `L`, the radius `r_G`, the block size
 `M_c` and the numbers `M₁`, `a^v_0`, `a^v_1`), with the numbers `M₁`, `R₂` of the supports and `B₃`
 of `K`.  The numbers are uniform in the cube system
-(its `k`, the size of the torus, `M`, `M₂` and `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` and
-the rule `𝔱` of the tests.
+(its `k`, the size of the torus, `M`, `M₂` and `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` of the
+tests.
+
+The rule `𝔱` of the tests is one of the Core's two, `ax` or `m` (`def:transports`), in the form
+`∃ t, TransportRule.ofRetained _ hr hG t = H.𝔱`; tests which use the mean transports have it
+(`HistoryTests.UsesMinimiserConstants.exists_ofRetained_eq`).  The type `TransportRule` has other
+rules, and the second statement of (i) is not expected for all of them: the transports of a rule
+need not depend continuously on the field.
 
 The number `c₈` is moreover the Core's choice in the proof of the lemma
 (`MinimiserConstants.IsC₈Choice`), by which `thm:minimiser` applies to the data of the new sequence
@@ -191,9 +197,9 @@ structure IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius
   localised data of the steps are regular. -/
   isC₈Choice : K.IsC₈Choice hr hG eMc O
   /-- The conclusion of the lemma holds at `O` for the tests of every cube system with the numbers
-  `K` and `M_c`. -/
+  `K` and `M_c` and one of the Core's transport rules. -/
   holds : ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-    O.Holds H K.eM₁ K.R₂ K.B₃
+    (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.Holds H K.eM₁ K.R₂ K.B₃
 
 end MinimiserConstants
 
@@ -309,7 +315,7 @@ theorem IsOldTestsConstants.mono {O' : OldTestsConstants}
     (hO : K.IsOldTestsConstants hr hG eMc O) (hle : O' ≤ O) :
     K.IsOldTestsConstants hr hG eMc O' where
   isC₈Choice := hO.isC₈Choice.mono hle
-  holds C H hU := (hO.holds C H hU).mono hle
+  holds C H hU h𝔱 := (hO.holds C H hU h𝔱).mono hle
 
 end MinimiserConstants
 
