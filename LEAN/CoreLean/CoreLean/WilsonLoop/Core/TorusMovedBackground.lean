@@ -358,7 +358,7 @@ theorem exists_backgroundField_isMinimal [ConnectedSpace G.carrier] :
           ∃ w : Site S.size → G.carrier,
             IsMinimal hr D Finset.univ hG K.a₀v (Data.expMul hG B V)
               (SupportField.restrict Finset.univ
-                ((U.move ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w)) := by
+                (U.spacingMove hH w)) := by
   obtain ⟨Mc, aV0, -, B₃', -, B₆, hB₆, B₆', -, δ₂, -, -, Cd, hCd, Cd', hCd', hbg⟩ :=
     exists_isBackgroundFieldOn hG L (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num) one_pos
   refine ⟨Mc, B₆ + 1, by linarith, Cd, hCd, Cd', by linarith, fun {r} hr {K} h ↦ ?_⟩
@@ -435,8 +435,7 @@ theorem exists_torusBackground_move_eq_gauge [ConnectedSpace G.carrier] :
           H (S.spacing p) (B₆ * ‖B‖) ∧
         ∃ w : Site S.size → G.carrier,
           torusBackground hr hG S e he R K.a₀v K.a₁v p hp (W.move B hB) =
-            ((torusBackground hr hG S e he R K.a₀v K.a₁v p hp W).move
-              ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w := by
+            (torusBackground hr hG S e he R K.a₀v K.a₁v p hp W).spacingMove hH w := by
   obtain ⟨Mc, B₆, hB₆, Cd, hCd, Cd', hCd', hgen⟩ := exists_backgroundField_isMinimal hG L
   refine ⟨Mc, B₆, hB₆, fun {r} hr {K} h ↦ ?_⟩
   obtain ⟨c, hc, hgen⟩ := hgen hr h
@@ -472,7 +471,7 @@ theorem exists_torusBackground_move_eq_gauge [ConnectedSpace G.carrier] :
     (torusBackground hr hG S e he R K.a₀v K.a₁v p hp (W.move B hB)) 1
   simp only at hg
   rw [← hg] at e1
-  rw [← e1, ← GField.gauge_gauge, Subgroup.smul_def, ← SupportField.restrict_smul,
+  rw [← e1, ← GField.gauge_spacingMove, Subgroup.smul_def, ← SupportField.restrict_smul,
     SupportField.extend_restrict_univ, GField.smul_eq_gauge]
   rfl
 

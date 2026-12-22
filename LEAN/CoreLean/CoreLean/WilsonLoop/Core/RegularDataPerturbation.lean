@@ -43,6 +43,7 @@ data on the bonds of the layers with both ends in the support only
   `CoreLean.WilsonLoop.Data.deviationOnLayersLe_expMul`: data within `δ ≤ r_G` of `V₀` are
   `e^{iB} V₀` at the bonds of the layers in the support, with `‖B‖_∞ ≤ (π/2) δ`
   (`lem:logarithm`(ii)); the data `e^{iB} V₀` are within `‖B‖` of `V₀`.
+* `CoreLean.WilsonLoop.Data.EqOnLayers.expMul_mask`: `B` may be taken `0` where the data agree.
 * `CoreLean.WilsonLoop.exists_isRegularData_of_deviationOnLayersLe`: data near regular data are
   regular.
 
@@ -232,6 +233,24 @@ theorem Data.deviationOnLayersLe_expMul (hG : G.LieInput)
   refine (bondDeviation_le_of_apply_eq_expChart_mul e).trans (ENNReal.ofReal_le_ofReal ?_)
   rw [abs_one, one_mul]
   exact hB j hj b hb h₁ h₂
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The function `B` may be taken `0` where the data agree** (Core, the proof of
+`lem:localised-background`, "so `B = 0` there"): if `V = e^{iB}V₀` on the layers in `W`, and
+`V = V₀` at the bonds without the property `P`, then `V = e^{iB'}V₀` with `B' = B` at the bonds with
+the property `P` and `B' = 0` at the others. -/
+theorem Data.EqOnLayers.expMul_mask {hG : G.LieInput}
+    {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG}
+    (h : V.EqOnLayers D W (Data.expMul hG B V₀)) (P : (j : ℕ) → Fin 4 × Site (S.cellNum j) → Prop)
+    [∀ j b, Decidable (P j b)]
+    (hP : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W →
+      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W → ¬ P j b → V j b.1 b.2 = V₀ j b.1 b.2) :
+    V.EqOnLayers D W (Data.expMul hG (fun j b ↦ if P j b then B j b else 0) V₀) :=
+  ⟨fun j hj b hb h₁ h₂ ↦ by
+    by_cases hPb : P j b
+    · rw [h.layer j hj b hb h₁ h₂, Data.expMul_apply, Data.expMul_apply, ite_eq_left hPb]
+    · rw [hP j hj b hb h₁ h₂ hPb, Data.expMul_apply, ite_eq_right hPb, LieSpace.expChart_zero,
+        one_mul]⟩
 
 namespace Data.DeviationOnLayersLe
 

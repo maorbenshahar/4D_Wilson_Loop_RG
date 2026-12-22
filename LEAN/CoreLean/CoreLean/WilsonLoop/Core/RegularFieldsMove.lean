@@ -29,6 +29,9 @@ fields of a torus are stable under such moves, `𝔘(α) ∋ U ↦ e^{ia₀A}U �
 * `CoreLean.WilsonLoop.MoveBound a₀ U A a ρ`: the form `A` has the size `ρ` at `U` in the units of
   the spacing `a` (the norm of `eq:background-bounds` at one spacing).
 
+* `CoreLean.WilsonLoop.GField.spacingMove V hH w`: the moved configuration `(e^{ia₀𝓗}V)^w`
+  (`eq:moved-minimiser`).
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.plaqDev_move_le`, `CoreLean.WilsonLoop.norm_current_move_le`: the plaquettes
@@ -114,6 +117,30 @@ theorem GField.toConfig_move_smul_eq_move (V : GField G n) {A : Form1 N n}
     (V.move ((a : ℂ) • A) (smul_mem_lie_of_forall hA a)).toConfig =
       MovedPlaquette.move V.toConfig A a :=
   rfl
+
+/-- **The moved configuration `(e^{ia₀𝓗}V)^w`** (Core, `eq:moved-minimiser`): the move of a field
+`V` of the fine lattice by a form `𝓗` with values in `𝔤`, in the units of the fine spacing `a₀`,
+followed by the gauge transformation `w`. -/
+def GField.spacingMove {S : Scales} (V : GField G S.size) {H : Form1 N S.size}
+    (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site S.size → G.carrier) : GField G S.size :=
+  (V.move ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w
+
+omit [NeZero N] in
+/-- A gauge transform of the moved configuration is a moved configuration. -/
+theorem GField.gauge_spacingMove {S : Scales} (V : GField G S.size) {H : Form1 N S.size}
+    (hH : ∀ μ x, H μ x ∈ G.lie) (w u : Site S.size → G.carrier) :
+    (V.spacingMove hH w).gauge u = V.spacingMove hH (u * w) :=
+  GField.gauge_gauge _ _ _
+
+omit [NeZero N] in
+/-- The moved configuration `(e^{ia₀𝓗}V)^w` on the bonds of a set reads `V` on these bonds only. -/
+theorem GField.restrict_spacingMove_congr {S : Scales} {V V' : GField G S.size}
+    {W : Finset (Site S.size)} (hV : ∀ b ∈ bondsIn W, V b.1 b.2 = V' b.1 b.2) {H : Form1 N S.size}
+    (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site S.size → G.carrier) :
+    SupportField.restrict W (V.spacingMove hH w) =
+      SupportField.restrict W (V'.spacingMove hH w) := by
+  funext b
+  simp only [SupportField.restrict, GField.spacingMove, GField.gauge, GField.move, hV b.1 b.2]
 
 /-- **The plaquettes of a moved gauge field** (Core, `cor:moved-plaquette`; upstream's
 `CoreLean.MovedPlaquette.moved_plaquette`): if the form `A` with values in `𝔤` has the size `ρ` at

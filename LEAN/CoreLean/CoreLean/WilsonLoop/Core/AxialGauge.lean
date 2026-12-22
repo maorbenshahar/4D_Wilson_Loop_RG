@@ -64,6 +64,8 @@ gauge.  This file formalises these statements.
   `CoreLean.RetainedGauge.InAxialGauge.inAxialGauge_iff`: the axial gauge of a field in the axial
   gauge is the axial gauge, for our fields and for upstream's configurations; upstream's relation
   "in the axial gauge of" is an equivalence (`InAxialGauge.refl`, `.symm`, `.trans`).
+* `CoreLean.WilsonLoop.DomainSeq.IsAxialGauge.of_Ω_subset`: a field in the axial gauge of a
+  sequence is in that of every sequence with smaller domains.
 * `CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGauge`,
   `CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGaugeOf`: the gauges are Borel conditions.
 
@@ -495,6 +497,17 @@ theorem IsAxialGauge.isAxialGaugeOf_iff {F₀ F : GField G S.size} (h₀ : D.IsA
     D.IsAxialGaugeOf 𝔱 hr F₀ F ↔ D.IsAxialGauge 𝔱 hr F := by
   simp only [IsAxialGaugeOf, IsAxialGauge, HasChainSteps] at h₀ ⊢
   exact forall_congr' fun x ↦ forall₂_congr fun n hn ↦ by rw [h₀ x n hn]
+
+variable {D 𝔱 hr} in
+/-- **A field in the axial gauge of a sequence is in that of a sequence with smaller domains**
+(Core, the proof of `lem:localised-background`: "the blocks of this sequence are blocks of the new
+one or lie in them with the beginnings of their chains"): if `Ω'_j ⊆ Ω_j` for all `j`, the chain
+of a site for `{Ω'_j}` is the beginning of its chain for `{Ω_j}`. -/
+theorem IsAxialGauge.of_Ω_subset
+    {F : GField G S.size} (h : D.IsAxialGauge 𝔱 hr F) {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ}
+    {D' : DomainSeq S e' he' R'} (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) : D'.IsAxialGauge 𝔱 hr F :=
+  fun x m hm ↦ h x m
+    (hm.trans_le ((D.toDomSeq.mem_iff _ _).1 (hΩ _ ((D'.toDomSeq.mem_iff _ _).2 le_rfl))))
 
 /-- **The trivial field is in the axial gauge** of every rule which transports the trivial field
 trivially (`TransportRule.TransportsOne`), such as the mean and the axial rules: its averages are

@@ -27,6 +27,8 @@ file reads it at the fine sites of our sequences of domains.
 * `CoreLean.WilsonLoop.DomainSeq.dinf_div_pow_le_siteDist`: for a sequence whose domains above
   `m` are empty the weights are at least `a_m⁻¹`, so that `|x - x'|_∞ / L^m ≤ d(x, x')`
   (upstream's `SeqDom.dF_ge_dinf`).
+* `CoreLean.WilsonLoop.DomainSeq.siteDist_le_of_sc_eq_zero`: near a site of the scale `0`,
+  `d(x, x') ≤ 4 |x - x'|_∞`.
 
 ## References
 
@@ -77,6 +79,23 @@ theorem dinf_div_pow_le_siteDist {m : ℕ} (hm : D.Ω (m + 1) = ∅) (x x' : Sit
   have h := D.toSeqDom.dF_ge_dinf (m := m) (by rw [toSeqDom_Ω, hm]; exact Scales.toTorus_empty)
     (x.cast D.size_eq_N0) (x'.cast D.size_eq_N0)
   rwa [Blocks.dinf_cast] at h
+
+/-- **The weighted distance near a site of the scale `0`** (Core, `def:distance`) is at most the
+`ℓ¹`-distance of the fine lattice: if `|x - y|_∞ ≤ c` and `(c + 1) L ≤ RM`, then `d(x, y) ≤ 4c`.
+From upstream's `SeqDom.dF_le_near`. -/
+theorem siteDist_le_of_sc_eq_zero {c : ℕ} (hRM : (c + 1) * S.L ≤ R * S.L ^ e) {x y : Site S.size}
+    (hx : D.toDomSeq.sc x = 0) (hxy : Blocks.dinf x y ≤ c) : D.siteDist x y ≤ 4 * c := by
+  have h := D.toSeqDom.dF_le_near (c := c + 1) (by exact_mod_cast hRM) (x.cast D.size_eq_N0)
+    (y.cast D.size_eq_N0) (by
+      rw [D.sc_toSeqDom_cast, hx, Blocks.dinf_cast]
+      have : (Blocks.dinf x y : ℝ) ≤ c := by exact_mod_cast hxy
+      simp; linarith)
+  rw [D.sc_toSeqDom_cast, hx] at h
+  refine h.trans ?_
+  simp only [zero_tsub, pow_zero, div_one]
+  have h1 := D.toSeqDom.d1_le_four_dinf (x.cast D.size_eq_N0) (y.cast D.size_eq_N0)
+  rw [Blocks.dinf_cast] at h1
+  exact_mod_cast h1.trans (by omega)
 
 end DomainSeq
 

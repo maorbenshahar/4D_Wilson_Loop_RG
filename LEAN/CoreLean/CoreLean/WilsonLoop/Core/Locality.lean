@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.AverageLocality
+public import CoreLean.CubicNorms
 public import CoreLean.DivergenceConversion
 public import CoreLean.LatticePaths
 public import CoreLean.WilsonLoop.Core.Pairs
@@ -26,7 +27,9 @@ of `X` (`def:local-divergence-form`, `def:pair-space`).  This file collects thes
   than the period.
 * `CoreLean.WilsonLoop.Config.hol_congr`, `Ds2_congr`, `D0_congr`, `Dfw_congr`: transports and
   differences read the configuration on the bonds of `X` (`EqOnBondsIn`, with the plaquettes,
-  `plaq_congr_of_bondsIn`, in `Core/RegularFields.lean`).
+  `plaq_congr_of_bondsIn`, in `Core/RegularFields.lean`); `Lap_congr`, `Ds2_D1_congr`: the
+  covariant Laplacian at a point reads it at the neighbours, and the second differences
+  `D^*_U D_U A` within the distance `2`.
 * `CoreLean.WilsonLoop.boxHull_pair`: the box hull of two points is their order interval;
   `CoreLean.LatticePaths.inBox_iff_mem_Icc` relates upstream's boxes to order intervals.
 -/
@@ -187,6 +190,42 @@ theorem Dfw_congr (a : ℂ) {U U' : Config N n} {X : Finset (Site n)} (hU : EqOn
     (μ : Fin 4) (f : Form0 N n) {x : Site n} (hx : x ∈ X) (hxμ : x + unit n μ ∈ X) :
     Dfw a U μ f x = Dfw a U' μ f x := by
   simp only [Dfw, hU (μ, x) (mem_bondsIn.2 ⟨hx, hxμ⟩)]
+
+/-- The covariant Laplacian of a function at `x` reads `U` on the bonds of `X` only, if `x` and its
+neighbours lie in `X`. -/
+theorem Lap_congr (a : ℂ) {U U' : Config N n} {X : Finset (Site n)} (hU : EqOnBondsIn X U U')
+    (f : Form0 N n) {x : Site n} (hx : x ∈ X) (hx₁ : ∀ μ, x + unit n μ ∈ X)
+    (hx₂ : ∀ μ, x - unit n μ ∈ X) : Lap a U f x = Lap a U' f x := by
+  have h (μ : Fin 4) : x - unit n μ + unit n μ ∈ X := by rwa [sub_add_cancel]
+  refine Finset.sum_congr rfl fun μ _ ↦ ?_
+  simp only [Dbw, Config.val, Bool.false_eq_true, ↓reduceIte]
+  rw [hU (μ, x - unit _ μ) (mem_bondsIn.2 ⟨hx₂ μ, h μ⟩), Dfw_congr a hU μ f (hx₂ μ) (h μ),
+    Dfw_congr a hU μ f hx (hx₁ μ)]
+
+/-- The second differences `D^*_U D_U A` of a form at `x` read `U` on the bonds of `X` only, if the
+sites within the `ℓ^∞`-distance `2` of `x` lie in `X`. -/
+theorem Ds2_D1_congr (a : ℂ) {U U' : Config N n} {X : Finset (Site n)}
+    (hU : EqOnBondsIn X U U') (A : Form1 N n) (μ : Fin 4) {x : Site n}
+    (hx : ∀ y, Blocks.dinf x y ≤ 2 → y ∈ X) :
+    Ds2 a U (D1 a U A) μ x = Ds2 a U' (D1 a U' A) μ x := by
+  have h₁ (y : Site n) (κ : Fin 4) : Blocks.dinf y (y + unit n κ) ≤ 1 :=
+    (Blocks.dinf_comm _ _).trans_le (dinf_add_unit y κ)
+  have h₂ (y : Site n) (κ : Fin 4) : Blocks.dinf y (y - unit n κ) ≤ 1 :=
+    (Blocks.dinf_comm _ _).trans_le (dinf_sub_unit y κ)
+  have hx₀ : x ∈ X := hx x (by simp)
+  have hF (y : Site n) (κ : Fin 4) (hy : y ∈ X) (hκ : y + unit _ κ ∈ X) (hμ : y + unit _ μ ∈ X) :
+      D1 a U A κ μ y = D1 a U' A κ μ y := by
+    rw [D1, D1, Dfw_congr _ hU _ _ hy hκ, Dfw_congr _ hU _ _ hy hμ]
+  simp only [Ds2]
+  refine Finset.sum_congr rfl fun κ _ ↦ ?_
+  split_ifs with hκ
+  · have hk := hx _ ((h₂ x κ).trans one_le_two)
+    simp only [Dbw, Config.val, Bool.false_eq_true, ↓reduceIte]
+    rw [hU (κ, x - unit _ κ) (mem_bondsIn.2 ⟨hk, by rwa [sub_add_cancel]⟩),
+      hF _ κ hk (by rwa [sub_add_cancel])
+        (hx _ ((Blocks.dinf_triangle _ _ _).trans (add_le_add (h₂ x κ) (h₁ _ μ)))),
+      hF _ κ hx₀ (hx _ ((h₁ x κ).trans one_le_two)) (hx _ ((h₁ x μ).trans one_le_two))]
+  · rfl
 
 /-! ### Bonds of the covering space -/
 

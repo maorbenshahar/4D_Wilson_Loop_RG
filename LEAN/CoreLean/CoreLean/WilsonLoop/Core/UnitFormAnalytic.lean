@@ -330,16 +330,10 @@ theorem vectorBlockSpacing_oldSeq_cast_le {S : Scales} {e : ℕ} {he : e ≤ S.m
     [NeZero R] (D : DomainSeq S e he R) (n : ℕ) (x : Site S.size) :
     WalkLocal.vectorBlockSpacing (oldSeq D.toSeqDom n) (x.cast D.size_eq_N0) ≤
       S.spacing (min (D.toDomSeq.sc x) n) := by
-  have hsc : D.toSeqDom.toDomSeq.sc (x.cast D.size_eq_N0) = D.toDomSeq.sc x := by
-    unfold Blocks.DomSeq.sc
-    congr 1
-    ext j
-    rw [mem_toSeqDom_toDomSeq_Ω, Site.cast_cast, Site.cast_rfl]
-    rfl
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
   set m := min (D.toDomSeq.sc x) n
   have hm : (oldSeq D.toSeqDom n).toDomSeq.sc (x.cast D.size_eq_N0) ≤ m :=
-    le_min ((sc_oldSeq_le _ n _).trans hsc.le) (sc_oldSeq_le_n _ n _)
+    le_min ((sc_oldSeq_le _ n _).trans (D.sc_toSeqDom_cast x).le) (sc_oldSeq_le_n _ n _)
   have hsp : S.spacing m = S.spacing 0 * (S.L : ℝ) ^ m := by
     have h := S.spacing_div_spacing m 0
     rw [div_eq_iff (S.spacing_pos 0).ne', Nat.cast_zero, sub_zero, zpow_natCast] at h

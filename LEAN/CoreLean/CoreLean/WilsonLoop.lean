@@ -2183,6 +2183,7 @@ public import CoreLean.WilsonLoop.Lattice.ConfigMoveMove
 public import CoreLean.WilsonLoop.Lattice.ConfigTopology
 public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 public import CoreLean.WilsonLoop.Lattice.CurrentLie
+public import CoreLean.WilsonLoop.Lattice.DifferenceBound
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
 public import CoreLean.WilsonLoop.Lattice.FieldVariationGauge
 public import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues

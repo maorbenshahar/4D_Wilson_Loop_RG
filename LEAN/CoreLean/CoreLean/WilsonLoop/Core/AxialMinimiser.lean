@@ -139,6 +139,10 @@ theorem apply_eq_one_of_mem_detGauges {u : GaugeTransform G.carrier S.size}
   have h := hu 0 (Nat.zero_le _) _ hmem
   rwa [Scales.centre_cubeOf_zero] at h
 
+/-- If every bond with an end in `Ω₁` is a bond of `W`, then `Ω₁ ⊆ W`. -/
+theorem ContainsΩOneBonds.Ω_one_subset (hW : D.ContainsΩOneBonds W) : D.Ω 1 ⊆ W :=
+  fun x hx ↦ (mem_bondsIn.1 (hW (0, x) (Or.inl hx))).1
+
 /-- If every bond with an end in `Ω₁` is a bond of `W`, a transformation of `𝒢_𝐁` acts on the
 continuation of a field on `W` by any background as on the field. -/
 theorem ContainsΩOneBonds.extend_gauge (hW : D.ContainsΩOneBonds W)
@@ -615,6 +619,20 @@ theorem axialMinimiser_mem_constraintSet (H : D.MinimiserUniquenessHyp hr W hG a
     axialMinimiser hr D W hG 𝔱 a₀v a₁v V ∈ constraintSet hr D W hG (B₃ * ε₁) V := by
   have h := H.axialMinimiser_mem 𝔱 hε₁ hV
   rwa [max_eq_left hε₁₀] at h
+
+/-- **The minimiser is critical at every cutoff above its own bound** (Core, `thm:minimiser`(i),
+(ii)): if the data are regular on `W` with a constant `0 ≤ ε₁ ≤ a^v_1` and `B₃ε₁ ≤ a₀`, the
+minimiser in the axial gauge at the numbers `a^v_0`, `a^v_1`, `B₃` lies in `𝔘_W(B₃ε₁)`, hence is a
+critical field of the class `𝔘_W(a₀)`, whichever of `a₀` and `a^v_0` is the larger. -/
+theorem isCritical_axialMinimiser_of_le
+    (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃)
+    (𝔱 : TransportRule G S) {V : Data G S} {ε₁ a₀ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v)
+    (hV : IsRegularData hr D W V ε₁) (ha₀ : B₃ * ε₁ ≤ a₀) :
+    IsCritical hr D W hG a₀ V (axialMinimiser hr D W hG 𝔱 a₀v a₁v V) := by
+  have hcr := H.minimalOrbit.isCritical_of_isMinimal H.a₁v_nonneg le_rfl (hV.mono hε₁)
+    (H.isMinimal_axialMinimiser 𝔱 (hV.mono hε₁))
+  exact ⟨⟨regularFields_mono ha₀ (H.axialMinimiser_mem_regularFields 𝔱 hε₁₀ hε₁ hV),
+    hcr.1.2⟩, hcr.2⟩
 
 end DomainSeq.MinimiserUniquenessHyp
 

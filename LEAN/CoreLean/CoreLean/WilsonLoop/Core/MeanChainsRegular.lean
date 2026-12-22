@@ -256,6 +256,17 @@ theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
   rw [CubeGrid.parent_cubeOf (S.cells_side_dvd_cells _ _ n.le_succ)]
   exact ((D.isUnion_cells hj).of_dvd (S.cells_side_dvd_cells _ hj hn)).mem_iff_centre x |>.1 hx
 
+/-- **The chains of a field regular on a set `W ⊇ Ω₁` are mean chains**: the chains of the
+determining set read the field on `Ω₁` only (`meanChains_of_plaqDev_le`). -/
+theorem meanChains_of_restrict_mem_regularFields {W : Finset (Site S.size)}
+    (hW : D.Ω 1 ⊆ W) {hG : G.LieInput} {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
+    {F : GField G S.size} (hF : SupportField.restrict W F ∈ regularFields D W hG a) :
+    D.MeanChains hr F :=
+  meanChains_of_plaqDev_le ha hc fun i hi hik x ν κ hx ↦ by
+    have h := plaqDev_extend_le_of_mem_regularFields D hG ha hF F hik
+      (Finset.subset_inter ((hx.trans (D.Ω_anti hi)).trans hW) hx)
+    rwa [SupportField.extend_restrict] at h
+
 end DomainSeq
 
 end WilsonLoop

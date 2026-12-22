@@ -655,6 +655,27 @@ theorem toSeqDom_toDomSeq : D.toSeqDom.toDomSeq = D.toDomSeq.cast D.size_eq_N0 :
     rfl
   · rw [Blocks.DomSeq.cast_RM]; rfl
 
+/-- The scale `j(x)` of a site in `D.toSeqDom` is that in `D`. -/
+theorem sc_toSeqDom_cast (x : Site S.size) :
+    D.toSeqDom.toDomSeq.sc (x.cast D.size_eq_N0) = D.toDomSeq.sc x := by
+  have h : ∀ {n n' : ℕ} (h : n = n') (T : Blocks.DomSeq n) (x : Site n),
+      (T.cast h).sc (x.cast h) = T.sc x := by
+    intro n n' h T x
+    subst h
+    rfl
+  rw [D.toSeqDom_toDomSeq, h]
+
+/-- The centre of the block of the determining set of a site in `D.toSeqDom` is that in `D`. -/
+theorem bc_toSeqDom_cast (x : Site S.size) :
+    SmallFieldBlocks.bc D.toSeqDom.toDomSeq (x.cast D.size_eq_N0) =
+      (SmallFieldBlocks.bc D.toDomSeq x).cast D.size_eq_N0 := by
+  have h : ∀ {n n' : ℕ} [NeZero n] [NeZero n'] (h : n = n') (T : Blocks.DomSeq n) (x : Site n),
+      SmallFieldBlocks.bc (T.cast h) (x.cast h) = (SmallFieldBlocks.bc T x).cast h := by
+    intro n n' _ _ h T x
+    subst h
+    rfl
+  rw [D.toSeqDom_toDomSeq, h]
+
 /-! ### The supports on upstream's fine lattice -/
 
 variable {W : Finset (Site S.size)}

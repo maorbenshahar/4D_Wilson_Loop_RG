@@ -230,8 +230,7 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
           ((P.chainScales n m).spacing j) (C * t) ∧
         ∃ w : Site (P.chainScales n m).size → G.carrier,
           P.chainMovedMinimiser n m j hj g U A =
-            ((P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U).move
-              (((P.chainScales n m).spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w := by
+            (P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U).spacingMove hH w := by
   obtain ⟨Mc, B₆, hB₆, hbg⟩ :=
     MinimiserConstants.exists_torusBackground_move_eq_gauge G.lieInput_of_compactSpace L
   filter_upwards [eventually_le_pow_e G L Mc] with P hMc
@@ -296,7 +295,7 @@ theorem eventually_chainMovedMinimiser_mem_chainRegularLevel [ConnectedSpace G.c
     ?_⟩
   obtain ⟨H, hH, hHb, w, hw⟩ :=
     hmove n m j hj g t hg ht (htc.trans hc₂') U (torusRegularLevel_mono hc₂' _ hU) A hA
-  rw [hw, SupportField.restrict_gauge, mul_assoc]
+  rw [hw, GField.spacingMove, SupportField.restrict_gauge, mul_assoc]
   refine gauge_mem_regularFields ?_ w
   refine restrict_move_mem_regularFields_torus G.carrier_le_complexified _ hbase hH hHb hα
     (hαc.trans hcκ) ?_

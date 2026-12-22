@@ -33,6 +33,7 @@ upstream's moved minimiser as ours, and bounds the rows of a move.
   `CoreLean.WilsonLoop.MinimalOrbit.isBackgroundBase_of_isBackgroundBase`: upstream's minimal
   configuration for its numbers is ours, and ours is a base for upstream's numbers.
 * `CoreLean.WilsonLoop.GField.cast_toConfig_gauge_move`,
+  `CoreLean.WilsonLoop.GField.cast_toConfig_gauge_spacing_move`,
   `CoreLean.WilsonLoop.MinimalOrbit.isMinimal_gauge_move_of_minimalField`: our moved configuration
   `(e^{iA}U)^w` is upstream's `(AverageHolo.moveC U A)^w`, and minimal in our class when it is in
   upstream's.
@@ -210,12 +211,29 @@ theorem GField.cast_toConfig_gauge_move {n n' : ℕ} (h : n = n') (U : GField G 
   subst h
   rfl
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The moved configuration `(e^{ia₀𝓗}U)^w` is upstream's**, for a form `𝓗` with values in `𝔤`,
+the fine spacing `a₀`, and a transformation `w` of upstream's fine sites with values in `G`
+(`GField.cast_toConfig_gauge_move` with `DomainSeq.a0_toSeqDom`). -/
+theorem GField.cast_toConfig_gauge_spacing_move (D : DomainSeq S e he R) (U : GField G S.size)
+    {Hf : Form1 N S.size} (hHf : ∀ μ x, Hf μ x ∈ G.lie)
+    {w : Site (SequenceAverages.N0 D.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hw : ∀ x, w x ∈ G.carrier) :
+    (U.spacingMove hHf fun y ↦ ⟨w (y.cast D.size_eq_N0), hw _⟩).toConfig.cast D.size_eq_N0 =
+        (AverageHolo.moveC (U.toConfig.cast D.size_eq_N0)
+          (PairConcrete.aC D.toSeqDom • Form1.cast D.size_eq_N0 Hf)).gauge w := by
+  rw [GField.spacingMove, GField.cast_toConfig_gauge_move, Form1.cast_smul, PairConcrete.aC,
+    D.a0_toSeqDom]
+  congr 1
+  funext y
+  simp only [Site.cast_cast_symm]
+
 /-- **Upstream's moved minimiser is ours** (Core, `eq:moved-minimiser`, `def:minimal`): at
 numbers at which `thm:minimiser` holds on the torus, for data `V` regular with `0 ≤ ε ≤ a^v_1` and
 `B₃ε ≤ a'_0`, if upstream's configuration `(e^{ia₀𝓗}U)^w` (`AverageHolo.moveC`, for a form `𝓗`
 with values in `𝔤` and `w` with values in `G`) is minimal in upstream's class `𝔘(a'_0) ∩ 𝔙(V)`
 and lies in `𝔘(a^v_0)`, then the gauge field `(e^{ia₀𝓗}U)^w` is minimal in our
-`𝔘(a^v_0) ∩ 𝔙(V)` (`GField.cast_toConfig_gauge_move`,
+`𝔘(a^v_0) ∩ 𝔙(V)` (`GField.cast_toConfig_gauge_spacing_move`,
 `MinimalOrbit.isMinimal_of_minimalField`). -/
 theorem MinimalOrbit.isMinimal_gauge_move_of_minimalField (hRM : 2 * S.L ≤ R * S.L ^ e)
     (H : MinimalOrbit hr D Finset.univ hG a₀v a₁v B₃) (hB₃ : 0 ≤ B₃) (ha₀ : 0 ≤ a₀v)
@@ -231,16 +249,8 @@ theorem MinimalOrbit.isMinimal_gauge_move_of_minimalField (hRM : 2 * S.L ≤ R *
       ((AverageHolo.moveC (U.toConfig.cast D.size_eq_N0)
         (PairConcrete.aC D.toSeqDom • Form1.cast D.size_eq_N0 Hf)).gauge w) a₀v) :
     IsMinimal hr D Finset.univ hG a₀v V (restrict Finset.univ
-      ((U.move ((S.spacing 0 : ℂ) • Hf) (smul_mem_lie_of_forall hHf _)).gauge
-        fun y ↦ ⟨w (y.cast D.size_eq_N0), hw _⟩)) := by
-  have e : ((U.move ((S.spacing 0 : ℂ) • Hf) (smul_mem_lie_of_forall hHf _)).gauge
-      fun y ↦ ⟨w (y.cast D.size_eq_N0), hw _⟩).toConfig.cast D.size_eq_N0 =
-        (AverageHolo.moveC (U.toConfig.cast D.size_eq_N0)
-          (PairConcrete.aC D.toSeqDom • Form1.cast D.size_eq_N0 Hf)).gauge w := by
-    rw [GField.cast_toConfig_gauge_move, Form1.cast_smul, PairConcrete.aC, D.a0_toSeqDom]
-    congr 1
-    funext y
-    simp only [Site.cast_cast_symm]
+      (U.spacingMove hHf fun y ↦ ⟨w (y.cast D.size_eq_N0), hw _⟩)) := by
+  have e := GField.cast_toConfig_gauge_spacing_move D U hHf hw
   exact H.isMinimal_of_minimalField hRM hB₃ ha₀ hc₀ hε hεa hV hBa (e ▸ hmin) (e ▸ hreg)
 
 end CoreLean.WilsonLoop

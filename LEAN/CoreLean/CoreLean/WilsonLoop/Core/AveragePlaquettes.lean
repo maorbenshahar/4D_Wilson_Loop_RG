@@ -42,6 +42,11 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
 * `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le_of_cells`: a fine field whose plaquettes
   on a union `W` of cells of `T^{(J)}` are at most `a (a₀/a_{J-1})²`, `a ≤ c₂`, lies in the domain
   `fineAvgDomainOn W J` of the averages read on `W` (`lem:average-domain`(i) with (ii)).
+* `CoreLean.WilsonLoop.DomainSeq.mem_layerAvgDomain_of_plaqDev_le`: a field whose plaquettes in
+  `W ∩ Ω_j` are at most `a (a₀/a_j)²`, `a ≤ c₂`, lies in `layerAvgDomain D X`, for a sequence with
+  `2L ≤ RM`, if `W` contains the blocks of the bonds of the layers with both ends in `X`;
+  `CoreLean.WilsonLoop.DomainSeq.mem_layerAvgDomain_univ_of_plaqDev_le`: for a support `W` and all
+  bonds of the layers.
 * `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain`: a field of
   `𝔘_W(a)`, `a ≤ c₂`, continued by any background, lies in `layerAvgDomain D W`, for a sequence
   with `2L ≤ RM` and a set `W` which contains the blocks of the bonds of the layers it reads (a
@@ -606,33 +611,67 @@ theorem mem_fineAvgDomainOn_of_plaqDev_le_of_cells {W : Finset (Site S.size)} {J
       plaqDev_fieldAverage_le_two_mul_of_le S hr hJ hW (n := J - 1) (by omega) ha hc hV
         (by omega) p hp
 
-/-- **The regular fields lie in the domain of the averages read by the constraints** (Core, the
-remark after `def:average` and the remark after `def:support`, with `lem:average-domain`(i),
-`prop:regular-averages`(ii) and `def:regular-fields`(i)): let `D` be a sequence of domains with
-`2L ≤ R M`, and `W` a set which contains the blocks of the bonds of the layers with both ends in
-`W` (`CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks`: a support of `def:support`, the torus,
-the support of a cube).  A field `U ∈ 𝔘_W(a)` with `0 ≤ a ≤ c₂`, continued off `W` by any
-background, lies in `layerAvgDomain D W`: for every bond `c` of a layer `Γ_i` with both ends in
-`W`, the averages of the orders `l + 1 ≤ i` take the first branch of `eq:average` on the blocks
-`B^i(c₋) ∪ B^i(c₊)`.
+/-- **A field with small plaquettes on a set lies in the domain of the averages of the layers**
+(Core, the remark after `def:average`, `lem:average-domain`(i), `prop:regular-averages`(ii)): let
+`D` be a sequence of domains with `2L ≤ R M`, and `X`, `W` sets such that `W` contains the blocks of
+every bond of a layer of an order `≥ 1` with both ends in `X`.  A field whose plaquettes in
+`W ∩ Ω_j` are at most `a (a₀/a_j)²` for every `j`, `0 ≤ a ≤ c₂`, lies in `layerAvgDomain D X`: for
+every bond `c` of a layer `Γ_i` with both ends in `X`, the averages of the orders `l + 1 ≤ i` take
+the first branch of `eq:average` on the blocks `B^i(c₋) ∪ B^i(c₊)`.  The order `0` has no average.
 
-The condition on `a` does not depend on `W`.  The blocks lie in `W ∩ Ω_{i-1}`
-(`CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`), where the plaquettes of `U` are at
-most `a (a₀/a_{i-1})²`; by `prop:regular-averages`(ii) the plaquettes of `M^l(U)`, `l < i`, there
-are at most `2a`, and `√N · 4L² · 2a ≤ r_G` puts the loops of the averages of order `l + 1` in the
-ball (`lem:average-domain`(i)). -/
+The condition on `a` does not depend on the sets.  The blocks lie in `W ∩ Ω_{i-1}`
+(`CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`), where the plaquettes of the field are at
+most `a (a₀/a_{i-1})²`; by `prop:regular-averages`(ii) those of its averages of the orders `l < i`
+there are at most `2a`, and `√N · 4L² · 2a ≤ r_G` puts the loops of the averages of order `l + 1` in
+the ball (`lem:average-domain`(i)). -/
+theorem DomainSeq.mem_layerAvgDomain_of_plaqDev_le {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    (D : DomainSeq S e he R) (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {W X : Finset (Site S.size)}
+    (hX : ∀ i (hi : i ≤ S.k), 1 ≤ i → ∀ b ∈ D.layerBonds i hi, (S.cells i hi).centre b.2 ∈ X →
+      (S.cells i hi).centre (b.2 + unit _ b.1) ∈ X → S.bondCells hi b ⊆ W)
+    {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
+    (hV : ∀ j ≤ S.k, ∀ x ν ρ, plaqCorners x ν ρ ⊆ W ∩ D.Ω j →
+      (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing j) ^ 2) :
+    V ∈ layerAvgDomain hr D X := by
+  intro i hi b hb hb₁ hb₂
+  rcases i.eq_zero_or_pos with rfl | hi₁
+  · rw [fineAvgDomainOn_zero]
+    exact Set.mem_univ _
+  · exact mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hi (S.isUnion_bondCells hi b) ha hc
+      fun x ν ρ hx ↦ hV (i - 1) (by omega) x ν ρ (hx.trans
+        (Finset.subset_inter (hX i hi hi₁ b hb hb₁ hb₂) (D.bondCells_subset_Ω_pred hRM hi hb)))
+
+/-- **A field with small plaquettes on a support lies in the domain of the averages of all the
+layers** (Core, the remark after `def:support`): `DomainSeq.mem_layerAvgDomain_of_plaqDev_le` for a
+set `W` which contains the sites within the distance `2 a₁` of `Ω₁`.  The averages at all bonds of
+the layers take the first branch, also at those which are not in `W`: the blocks of a bond of a
+layer of an order `≥ 1` lie in `W` (`DomainSeq.bondCells_subset_of_mem_of_dinf_le`). -/
+theorem DomainSeq.mem_layerAvgDomain_univ_of_plaqDev_le {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+    {R : ℕ} (D : DomainSeq S e he R) (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {W : Finset (Site S.size)}
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {V : GField G S.size} {a : ℝ}
+    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
+    (hV : ∀ j ≤ S.k, ∀ x ν ρ, plaqCorners x ν ρ ⊆ W ∩ D.Ω j →
+      (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing j) ^ 2) :
+    V ∈ layerAvgDomain hr D Finset.univ :=
+  D.mem_layerAvgDomain_of_plaqDev_le hr hRM (fun _ hi hi₁ _ hb _ _ ↦
+    D.bondCells_subset_of_mem_of_dinf_le hRM hW hi hi₁ le_rfl
+      (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)) ha hc hV
+
+/-- **The regular fields lie in the domain of the averages read by the constraints** (Core, the
+remark after `def:average` and the remark after `def:support`, with `def:regular-fields`(i)):
+`DomainSeq.mem_layerAvgDomain_of_plaqDev_le` for a set `W` which contains the blocks of the bonds of
+the layers with both ends in `W` (`CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks`: a support of
+`def:support`, the torus, the support of a cube) and a field `U ∈ 𝔘_W(a)`, `0 ≤ a ≤ c₂`, continued
+off `W` by any background. -/
 theorem DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain {S : Scales} {e : ℕ}
     {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
     (hW : D.ContainsLayerBlocks W) (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hG : G.LieInput) {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
     {U : SupportField G W} (hU : U ∈ regularFields D W hG a) (B : GField G S.size) :
-    U.extend B ∈ layerAvgDomain hr D W := by
-  intro i hi b hb hb1 hb2
-  have hXW : S.bondCells hi b ⊆ W := hW i hi b hb hb1 hb2
-  have hXΩ : S.bondCells hi b ⊆ D.Ω (i - 1) := D.bondCells_subset_Ω_pred hRM hi hb
-  exact mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hi (S.isUnion_bondCells hi b) ha hc
-    fun x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields D hG ha hU B (by omega)
-      (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))
+    U.extend B ∈ layerAvgDomain hr D W :=
+  D.mem_layerAvgDomain_of_plaqDev_le hr hRM (fun i hi _ ↦ hW i hi) ha hc
+    fun _ hj _ _ _ hx ↦ plaqDev_extend_le_of_mem_regularFields D hG ha hU B hj hx
 
 /-- **The plaquettes of `M^n(V)` in the blocks of a bond of `T^{(n+1)}`** (Core,
 `prop:regular-averages`(ii), read near one bond): if the plaquettes of a fine field `V` with

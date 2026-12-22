@@ -30,7 +30,8 @@ on the block `Δ(y)` times the spacing `a₀a_y`.
 ## Main statements
 
 * `mem_blockOf_blockPoint`, `mem_blockTilde_blockPoint`: a site lies in the block and in the
-  enlarged block of its point of `𝐁`.
+  enlarged block of its point of `𝐁`; `exists_mem_Δy_blockPoint`: the same block in upstream's
+  enumeration `SequenceIndex.BPt` of the points of `𝐁`.
 * `retainedBlockNorm_field_nonneg`, `retainedBlockNorm_field_add_le`,
   `retainedBlockNorm_field_smul`, `continuous_retainedBlockNorm_field`: `N_y` is a seminorm,
   continuous in the configuration.
@@ -92,6 +93,19 @@ theorem mem_blockTilde_blockPoint (x : Fine) : x ∈ blockTilde (blockPoint x) :
   change Blocks.dinf x (bc S.toDomSeq x) < S.L ^ S.toDomSeq.sc (bc S.toDomSeq x)
   rw [sc_bc]
   exact SmallFieldBlocks.dinf_bc_lt S.toDomSeq x
+
+/-- **The point of `𝐁` of a site in the enumeration `BPt`** (Core, the remark after `def:sequence`):
+the site lies in the cell of a point `p` of the enumeration of its scale, and `blockPoint x` is the
+point of `𝐁` at the centre of that cell. -/
+theorem exists_mem_Δy_blockPoint (x : Fine) : ∃ p : SequenceIndex.BPt S, S.ef x ∈ S.Δy p.val ∧
+    p.val.1 = S.toDomSeq.sc x ∧ ∀ y : Bp S, S.ef y.val = p.val.2 → y = blockPoint x := by
+  obtain ⟨y, hy, hsc, hx⟩ :=
+    RetainedGauge.determiningBlock_fine_centre S (RetainedGauge.determiningBlockOfFine S x)
+  have hxy := hx x (RetainedGauge.mem_determiningBlockOfFine S x)
+  refine ⟨_, RetainedGauge.mem_determiningBlockOfFine S x, ?_, fun y' hy' ↦ Subtype.ext ?_⟩
+  · rw [← hsc, ← hxy, sc_bc]
+  · exact ((crd_zero_emb S _).symm.trans ((congrArg (crd S 0) (hy'.trans hy.symm)).trans
+      (crd_zero_emb S _))).trans hxy.symm
 
 /-! ### The norms of the fields -/
 
