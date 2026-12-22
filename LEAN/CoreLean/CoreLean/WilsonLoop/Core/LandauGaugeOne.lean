@@ -21,9 +21,11 @@ single layer of the torus sequence (`DomainSeq.Qpseq_torus_eq_zero`).  The proje
 ## Main statements
 
 * `ZeroCouplingSetting.isRegularStep_Mpow_one`: `1` is regular at every step of the chain.
-* `ZeroCouplingSetting.chainGaugeAverageOne_comp_adjoint`: `P_{n+1}(1) P_{n+1}(1)ᵀ = 1`.
-* `ZeroCouplingSetting.chainAverageOne_comp_chainLevelGaugeAction_one`:
-  `Q_{n+1}(1) D = D̄_{n+1}(1) P_{n+1}(1)`.
+* `ZeroCouplingSetting.seqComp_chainLevelGaugeAverage_one_comp_adjoint`,
+  `ZeroCouplingSetting.chainGaugeAverageOne_comp_adjoint`: `P_j(1) P_j(1)ᵀ = 1`, `j ≤ n + 1`.
+* `ZeroCouplingSetting.seqComp_chainLevelStep_one_comp_chainLevelGaugeAction`,
+  `ZeroCouplingSetting.chainAverageOne_comp_chainLevelGaugeAction_one`:
+  `Q_j(1) D = D̄_j(1) P_j(1)`, `j ≤ n + 1`.
 * `ZeroCouplingSetting.chainGaugeAverageKerProjOne_eq_starProjection`: `Π' = 1 - PᵀP` is the
   orthogonal projection onto `ker P_{n+1}(1)`.
 * `ZeroCouplingSetting.chainGaugeAverageOne_apply_eq_zero_iff`: the kernel of `P_{n+1}(1)`.
@@ -69,25 +71,41 @@ theorem isRegularStep_Mpow_one {n i : ℕ} (m : ℕ) (hi : i ≤ n + 1) :
   exact (eventually_isRegularStep_nhds_one G G.isClosed_mats P.isLogRadius.pos _ _ _ i).self_of_nhds
     fun _ _ ↦ G.carrier.one_mem
 
-/-- **`P_{n+1}(1) P_{n+1}(1)ᵀ = 1`** (Supplement `S-eq:linear-setting`): the trivial configuration
-is regular at every step (`isRegularStep_Mpow_one`), so `seqComp_levelGaugeAverage_comp_adjoint`
-applies. -/
-theorem chainGaugeAverageOne_comp_adjoint (n m : ℕ) :
-    P.chainGaugeAverageOne n m ∘ₗ (P.chainGaugeAverageOne n m).adjoint = LinearMap.id := by
-  rw [chainGaugeAverageOne, chainLevelGaugeAverage_one]
-  exact seqComp_levelGaugeAverage_comp_adjoint (P.le_chainScales_k m le_rfl) fun i hi ↦
-    P.isRegularStep_Mpow_one m hi.le
+/-- **`P_j(1) P_j(1)ᵀ = 1`** at every level `j ≤ n + 1` of the chain (Supplement
+`S-eq:linear-setting`): the trivial configuration is regular at every step
+(`isRegularStep_Mpow_one`), so `seqComp_levelGaugeAverage_comp_adjoint` applies. -/
+theorem seqComp_chainLevelGaugeAverage_one_comp_adjoint {n j : ℕ} (m : ℕ) (hj : j ≤ n + 1) :
+    seqComp (P.chainLevelGaugeAverage n m 1) j ∘ₗ
+        (seqComp (P.chainLevelGaugeAverage n m 1) j).adjoint = LinearMap.id := by
+  rw [chainLevelGaugeAverage_one]
+  exact seqComp_levelGaugeAverage_comp_adjoint (P.le_chainScales_k m hj) fun i hi ↦
+    P.isRegularStep_Mpow_one m (by omega)
 
-/-- **`Q_{n+1}(1) D = D̄_{n+1}(1) P_{n+1}(1)`** (Supplement `S-eq:covariance-of-average`) on the
-torus of the chain: the trivial configuration is regular at every step (`isRegularStep_Mpow_one`),
-so `seqComp_levelStep_comp_levelGaugeAction` applies. -/
-theorem chainAverageOne_comp_chainLevelGaugeAction_one (n m : ℕ) :
-    P.chainAverageOne n m ∘ₗ P.chainLevelGaugeAction n m 1 0 =
-      P.chainLevelGaugeAction n m 1 (n + 1) ∘ₗ P.chainGaugeAverageOne n m := by
-  refine seqComp_levelStep_comp_levelGaugeAction (P.le_chainScales_k m le_rfl) (fun i hi ↦ ?_)
+/-- **`P_{n+1}(1) P_{n+1}(1)ᵀ = 1`** (Supplement `S-eq:linear-setting`;
+`seqComp_chainLevelGaugeAverage_one_comp_adjoint` at the level `n + 1`). -/
+theorem chainGaugeAverageOne_comp_adjoint (n m : ℕ) :
+    P.chainGaugeAverageOne n m ∘ₗ (P.chainGaugeAverageOne n m).adjoint = LinearMap.id :=
+  P.seqComp_chainLevelGaugeAverage_one_comp_adjoint m le_rfl
+
+/-- **`Q_j(1) D = D̄_j(1) P_j(1)`** at every level `j ≤ n + 1` of the chain (Supplement
+`S-eq:covariance-of-average`): the trivial configuration is regular at every step
+(`isRegularStep_Mpow_one`), so `seqComp_levelStep_comp_levelGaugeAction` applies. -/
+theorem seqComp_chainLevelStep_one_comp_chainLevelGaugeAction {n j : ℕ} (m : ℕ)
+    (hj : j ≤ n + 1) :
+    seqComp (P.chainLevelStep n m 1) j ∘ₗ P.chainLevelGaugeAction n m 1 0 =
+      P.chainLevelGaugeAction n m 1 j ∘ₗ seqComp (P.chainLevelGaugeAverage n m 1) j := by
+  refine seqComp_levelStep_comp_levelGaugeAction (P.le_chainScales_k m hj) (fun i hi ↦ ?_)
     fun _ _ ↦ rfl
   rw [towerConfig, Config.cast_one]
-  exact P.isRegularStep_Mpow_one m hi.le
+  exact P.isRegularStep_Mpow_one m (by omega)
+
+/-- **`Q_{n+1}(1) D = D̄_{n+1}(1) P_{n+1}(1)`** (Supplement `S-eq:covariance-of-average`) on the
+torus of the chain (`seqComp_chainLevelStep_one_comp_chainLevelGaugeAction` at the level
+`n + 1`). -/
+theorem chainAverageOne_comp_chainLevelGaugeAction_one (n m : ℕ) :
+    P.chainAverageOne n m ∘ₗ P.chainLevelGaugeAction n m 1 0 =
+      P.chainLevelGaugeAction n m 1 (n + 1) ∘ₗ P.chainGaugeAverageOne n m :=
+  P.seqComp_chainLevelStep_one_comp_chainLevelGaugeAction m le_rfl
 
 /-- **`Π' = 1 - PᵀP` is the orthogonal projection onto `ker P_{n+1}(1)`**: `PPᵀ = 1`
 (`chainGaugeAverageOne_comp_adjoint`), so `1 - PᵀP = 1 - Pᵀ(PPᵀ)⁻¹P`

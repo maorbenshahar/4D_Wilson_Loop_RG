@@ -1,10 +1,12 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
+import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.TowerGaugeAverageSymbol
 import CoreLean.WilsonLoop.Core.TowerGradientSymbol
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # The symbol of the block operator of a level at `U = 1`
@@ -16,8 +18,8 @@ levels, the operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the chain
 `ZeroCouplingSetting.compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne`).  It is
 formed from the operators of the chain at `U = 1`, which commute with the translations of the top
 lattice `T^{(n+1)}` and whose fibres are the symbols of kernels of finite range, and from the
-inverses of operators which are coercive uniformly in the torus; so its fibres on the cells of
-`T^{(n+1)}` have a continuous periodic symbol (`exists_hasFibreSymbol_levelBlockOperatorOne`).
+inverses of operators whose symbols are invertible at every momentum; so its fibres on the cells
+of `T^{(n+1)}` have a continuous periodic symbol (`exists_hasFibreSymbol_levelBlockOperatorOne`).
 
 ## Main statements
 
@@ -69,15 +71,19 @@ gauge action `D̄_0(1)` (`hasFibreSymbol_chainLevelGaugeAction_one`) and the Hes
 (`HasFibreSymbol.adjoint`); sums and composites have the sums and composites of the symbols.  The
 operators `Δ'_𝖺(1) = D̄_0ᵀD̄_0 + 𝖺_j L^{-2j} P̃ᵀP̃` (`levelDeltaPOne`), `P̃ G'² P̃ᵀ`,
 `Δ_𝖺(1) = h(1) + D̄_0 R(1) D̄_0ᵀ + L^{-2j} Q̃ᵀQ̃` (`levelDeltaAOne`) and `Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ` are
-coercive uniformly in the torus, constant fields included (the averages do not vanish on the
-constants, `R(1)` is a projection, and `Q̃` is onto with the symbol onto at every momentum: Core
-`thm:propagators`, the proof of Supplement `S-lem:coercive-step`), so the symbols of their inverses
-are the inverses of their symbols, continuous on the whole torus
-(`HasFibreSymbol.ringInverse_extend_of_coercive`,
-`HasFibreSymbol.continuous_ringInverse_of_coercive`).
+invertible on every torus (`isUnit_levelDeltaPOne`,
+`isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`, `isUnit_levelDeltaAOne`, and `Q̃` is
+onto), so the fibres of their inverses are the inverses of their symbols
+(`HasFibreSymbol.ringInverse`).  The symbol of `Δ_𝖺(1)` is positive definite at every momentum
+(`exists_hasFibreSymbol_levelDeltaAOne`); with the symbol of `Q̃` onto at every momentum (`Q̃` has
+a right inverse with a symbol, the lift of Supplement `S-sec:symbols`, "Cosets", and the identity
+passes to the symbols, `HasFibreSymbol.surjective_of_comp_eq_id`), `Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ` has an
+invertible symbol at every momentum, so the inverse symbols are continuous on the whole torus
+(`ContinuousOn.moduleEnd_ringInverse`).
 
 The statement needs no hypothesis on the setting: at `U = 1` the operators depend on `L` alone,
-and the inverses exist on every torus by a kernel argument.
+and the inverses exist on every torus by a kernel argument (`isUnit_levelDeltaPOne`,
+`isSymmetricProjection_levelROne`, `inner_levelDeltaAOne_pos`):
 * `Δ'_𝖺(1) = DᵀD + 𝖺_j L^{-2j} P̃ᵀP̃` is positive with kernel `ker D ∩ ker P̃ = 0`, the
   constants not being averaged to `0`.
 * `P̃G'²P̃ᵀ` is invertible, as `P̃P̃ᵀ = 1`.
@@ -108,9 +114,11 @@ theorem exists_hasFibreSymbol_levelBlockOperatorOne (n j : ℕ) (hj : j ≤ n) :
   have _ := @HasFibreSymbol.add.{0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.smul.{0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.sub.{0, 0, 0, 0, 0, 0, 0}
-  -- the inverses of the coercive operators
-  have _ := @HasFibreSymbol.ringInverse_extend_of_coercive.{0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.continuous_ringInverse_of_coercive.{0, 0, 0, 0, 0}
+  -- the inverses: the symbol of `Δ_𝖺(1)` is positive definite at every momentum
+  have _ := @exists_hasFibreSymbol_levelDeltaAOne
+  have _ := @HasFibreSymbol.ringInverse.{0, 0, 0, 0}
+  have _ := @HasFibreSymbol.surjective_of_comp_eq_id.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @ContinuousOn.moduleEnd_ringInverse.{0, 0, 0}
   sorry
 
 end ZeroCouplingSetting

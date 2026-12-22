@@ -1,6 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 
 /-!
 # The exact decomposition of the one-loop factor into the functionals of the levels
@@ -304,29 +305,20 @@ theorem adjoint_comp_self_residualGauge (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ]
   (compress_adjoint_comp_self D (ker P)).symm
 
 /-- **The setting of the exact decomposition** (Supplement `S-eq:linear-setting`,
-`S-eq:covariance-of-average`): `D` and `D̄` are injective, `h` is symmetric and nonnegative with
-`h D = 0` and positive definite on `(ran D)^⊥`, `Q` is onto, `P Pᵀ = 1`, and `Q D = D̄ P`. -/
+`S-eq:covariance-of-average`): the identities `h ≥ 0`, `h D = 0`, `P Pᵀ = 1` and `Q D = D̄ P`
+(`IsLinearGaugeIdentities`), with `D` and `D̄` injective, `h` positive definite on `(ran D)^⊥`,
+and `Q` onto. -/
 structure IsLinearGaugeSetting (D : Y →ₗ[ℝ] X) (h : X →ₗ[ℝ] X) (Q : X →ₗ[ℝ] Z) (P : Y →ₗ[ℝ] Ybar)
-    (Dbar : Ybar →ₗ[ℝ] Z) : Prop where
+    (Dbar : Ybar →ₗ[ℝ] Z) : Prop extends IsLinearGaugeIdentities D h Q P Dbar where
   injective_D : Injective D
   injective_Dbar : Injective Dbar
-  isPositive_h : h.IsPositive
-  h_comp_D : h ∘ₗ D = 0
   inner_pos : ∀ x ∈ (range D)ᗮ, x ≠ 0 → 0 < ⟪x, h x⟫
   surjective_Q : Surjective Q
-  P_comp_adjoint : P ∘ₗ P.adjoint = LinearMap.id
-  Q_comp_D : Q ∘ₗ D = Dbar ∘ₗ P
 
 namespace IsLinearGaugeSetting
 
 variable {D : Y →ₗ[ℝ] X} {h : X →ₗ[ℝ] X} {Q : X →ₗ[ℝ] Z} {P : Y →ₗ[ℝ] Ybar}
   {Dbar : Ybar →ₗ[ℝ] Z}
-
-omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] in
-/-- The restriction to the coarse sites is onto, since `P Pᵀ = 1` (Supplement
-`S-eq:linear-setting`; used in the proof of `S-cor:one-step`). -/
-theorem surjective_P (hS : IsLinearGaugeSetting D h Q P Dbar) : Surjective P := fun y ↦
-  ⟨P.adjoint y, LinearMap.congr_fun hS.P_comp_adjoint y⟩
 
 omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z] in
 /-- The residual gauge action `D_0 = D|_{Y_0}` is injective. -/

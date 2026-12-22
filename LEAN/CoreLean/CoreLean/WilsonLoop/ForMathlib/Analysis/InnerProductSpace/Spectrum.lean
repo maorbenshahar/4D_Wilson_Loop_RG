@@ -4,10 +4,11 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 /-!
 # Positive definite operators: positive eigenvalues and determinant
 
-A positive invertible operator `A` on a finite-dimensional real inner product space (`A.IsPositive`
-and `IsUnit A`) has positive eigenvalues, hence positive determinant.  An operator with
-`0 < ⟪x, A x⟫` for all `x ≠ 0` is invertible, and positive if it is symmetric: this is how positive
-definite quadratic forms give positive invertible operators.
+An operator `A` of a finite-dimensional inner product space over `𝕜 = ℝ` or `ℂ` with
+`0 < ⟪x, A x⟫` for all `x ≠ 0` (over `ℂ` in the order `ComplexOrder`) is invertible.  Over `ℝ`, it
+is positive if it is symmetric, and a positive invertible operator (`A.IsPositive` and `IsUnit A`)
+has positive eigenvalues, hence positive determinant: this is how positive definite quadratic
+forms give positive invertible operators.
 
 ## Main statements
 
@@ -25,6 +26,24 @@ open Module
 open scoped RealInnerProductSpace
 
 namespace LinearMap
+
+section RCLike
+
+open scoped ComplexOrder
+
+variable {𝕜 F : Type*} [RCLike 𝕜] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
+  [FiniteDimensional 𝕜 F]
+
+/-- **An operator with `0 < ⟪x, A x⟫` for all `x ≠ 0` is invertible**, over `𝕜 = ℝ` or `ℂ` (over
+`ℂ` in the order `ComplexOrder`, so that `⟪x, A x⟫` is real and positive). -/
+theorem isUnit_of_forall_inner_self_pos {A : F →ₗ[𝕜] F}
+    (h : ∀ x, x ≠ 0 → 0 < inner 𝕜 x (A x)) : IsUnit A :=
+  (isUnit_iff_ker_eq_bot A).2 <| ker_eq_bot'.2 fun x hx ↦
+    by_contra fun hx0 ↦ (h x hx0).ne' (by rw [hx, inner_zero_right])
+
+end RCLike
+
+section Real
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {A : E →ₗ[ℝ] E}
@@ -44,11 +63,6 @@ theorem IsPositive.det_pos (hA : A.IsPositive) (hA' : IsUnit A) : 0 < LinearMap.
   rw [hA.isSymmetric.det_eq_prod_eigenvalues rfl]
   exact Finset.prod_pos fun i _ ↦ by simpa using hA.eigenvalues_pos hA' rfl i
 
-/-- An operator with `0 < ⟪x, A x⟫` for all `x ≠ 0` is invertible. -/
-theorem isUnit_of_forall_inner_self_pos (h : ∀ x, x ≠ 0 → 0 < ⟪x, A x⟫) : IsUnit A :=
-  (isUnit_iff_ker_eq_bot A).2 <| ker_eq_bot'.2 fun x hx ↦
-    by_contra fun hx0 ↦ (h x hx0).ne' (by rw [hx, inner_zero_right])
-
 omit [FiniteDimensional ℝ E] in
 /-- A symmetric operator with `0 < ⟪x, A x⟫` for all `x ≠ 0` is positive. -/
 theorem IsSymmetric.isPositive_of_forall_inner_self_pos (hA : A.IsSymmetric)
@@ -57,5 +71,7 @@ theorem IsSymmetric.isPositive_of_forall_inner_self_pos (hA : A.IsSymmetric)
   rcases eq_or_ne x 0 with rfl | hx
   · simp
   · simpa [real_inner_comm] using (h x hx).le
+
+end Real
 
 end LinearMap

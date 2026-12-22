@@ -170,6 +170,7 @@ import CoreLean.WilsonLoop.Core.ConeAveragesInBall
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.ConfigFamily
 import CoreLean.WilsonLoop.Core.ConfigLog
+import CoreLean.WilsonLoop.Core.ConstantFieldsOne
 import CoreLean.WilsonLoop.Core.ConstraintLocality
 import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
@@ -393,6 +394,7 @@ import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LandauMap
+import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
@@ -441,6 +443,8 @@ import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
+import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
@@ -508,6 +512,7 @@ import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.LieFormAnalytic
 import CoreLean.WilsonLoop.Core.LinearAverageOne
+import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.LinearSizeBounds
 import CoreLean.WilsonLoop.Core.LinearSizeCard
@@ -1424,6 +1429,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartSubtype
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Invariants
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic

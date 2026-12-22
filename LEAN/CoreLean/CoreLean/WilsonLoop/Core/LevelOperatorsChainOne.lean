@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
+import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 import CoreLean.WilsonLoop.Core.LevelUnitLattice
@@ -33,7 +34,9 @@ old sequence, in the absolute units of the chain (`a₀ = L^{-k}`), are `a₀⁻
   `ZeroCouplingSetting.levelDeltaAOne`, `ZeroCouplingSetting.levelBlockOperatorOne`: the operators
   `D̄_0ᵀD̄_0 + 𝖺_j L^{-2j} P̃ᵀP̃`, `1 - G'P̃ᵀ(P̃G'²P̃ᵀ)⁻¹P̃G'`,
   `h + D̄_0 R D̄_0ᵀ + L^{-2j} Q̃ᵀQ̃` and `(Q̃ Δ⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the chain at `U = 1` in the
-  units of the levels, with `Q̃ = Q̃_{j-1}(1) ⋯ Q̃_0(1)` and `P̃ = P̃_{j-1}(1) ⋯ P̃_0(1)`.
+  units of the levels, with `Q̃ = Q̃_{j-1}(1) ⋯ Q̃_0(1)` and `P̃ = P̃_{j-1}(1) ⋯ P̃_0(1)`; the
+  first three are the abstract operators `constraintLaplacian`, `landauProjection` and
+  `landauOperator` of these maps (`Core/LandauOperatorPositive.lean`).
 
 ## Main statements
 
@@ -165,22 +168,16 @@ action `D̄_0(1)` of the level `0` and the composite `P̃ = P̃_{j-1}(1) ⋯ P̃
 averages, `D̄_0ᵀD̄_0` being the Laplacian `chainLaplacianOne`: `a₀⁻²` times it is `Δ'_𝖺(1)`
 (`compressL2_DeltaP_levelSeq_one`). -/
 def levelDeltaPOne (n m j : ℕ) : Module.End ℝ (LieSpace.L2 hG (Site (P.levelSize n m 0))) :=
-  P.chainLaplacianOne n m +
-    (aseq 1 L j / (L : ℝ) ^ (2 * j)) •
-      ((seqComp (P.chainLevelGaugeAverage n m 1) j).adjoint ∘ₗ
-        seqComp (P.chainLevelGaugeAverage n m 1) j)
+  constraintLaplacian (P.chainLevelGaugeAction n m 1 0) (seqComp (P.chainLevelGaugeAverage n m 1) j)
+    (aseq 1 L j / (L : ℝ) ^ (2 * j))
 
 /-- **`R(1) = 1 - G'P̃ᵀ(P̃G'²P̃ᵀ)⁻¹P̃G'` of the level `j`** (Core `def:operators`(iii)) in the
 operators of the chain at `U = 1`, with `G' = Δ'_𝖺(1)⁻¹` in the units of the levels
 (`levelDeltaPOne`); `R` does not depend on the units
 (`LinearMap.smul_comp_comp_ringInverse_comp_comp_smul`). -/
 def levelROne (n m j : ℕ) : Module.End ℝ (LieSpace.L2 hG (Site (P.levelSize n m 0))) :=
-  LinearMap.id - Ring.inverse (P.levelDeltaPOne n m j) ∘ₗ
-    (seqComp (P.chainLevelGaugeAverage n m 1) j).adjoint ∘ₗ
-    Ring.inverse (seqComp (P.chainLevelGaugeAverage n m 1) j ∘ₗ
-      Ring.inverse (P.levelDeltaPOne n m j) ∘ₗ Ring.inverse (P.levelDeltaPOne n m j) ∘ₗ
-      (seqComp (P.chainLevelGaugeAverage n m 1) j).adjoint) ∘ₗ
-    seqComp (P.chainLevelGaugeAverage n m 1) j ∘ₗ Ring.inverse (P.levelDeltaPOne n m j)
+  landauProjection (P.chainLevelGaugeAction n m 1 0) (seqComp (P.chainLevelGaugeAverage n m 1) j)
+    (aseq 1 L j / (L : ℝ) ^ (2 * j))
 
 /-- **`Δ_𝖺(1) = h(1) + D̄_0 R(1) D̄_0ᵀ + L^{-2j} Q̃ᵀQ̃` of the level `j` in the units of the
 levels** (Core `def:operators`(iv)) in the operators of the chain at `U = 1`, with `𝖺 = 1`, the
@@ -189,11 +186,9 @@ gauge invariant Hessian `h(1) = 𝐇(1)`, `R(1)` (`levelROne`) and the composite
 (`compressL2_DeltaA_levelSeq_one`). -/
 def levelDeltaAOne (n m j : ℕ) :
     Module.End ℝ (LieSpace.L2 hG (Fin 4 × Site (P.levelSize n m 0))) :=
-  P.chainGaugeInvariantHessian n m 1 +
-    P.chainLevelGaugeAction n m 1 0 ∘ₗ P.levelROne n m j ∘ₗ
-      (P.chainLevelGaugeAction n m 1 0).adjoint +
-    ((L : ℝ) ^ (2 * j))⁻¹ •
-      ((seqComp (P.chainLevelStep n m 1) j).adjoint ∘ₗ seqComp (P.chainLevelStep n m 1) j)
+  landauOperator (P.chainGaugeInvariantHessian n m 1) (P.chainLevelGaugeAction n m 1 0)
+    (seqComp (P.chainLevelStep n m 1) j) (seqComp (P.chainLevelGaugeAverage n m 1) j)
+    (aseq 1 L j / (L : ℝ) ^ (2 * j)) ((L : ℝ) ^ (2 * j))⁻¹
 
 /-- **The block operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the level `j` in the units of the
 levels** (Core `eq:unit-form`) in the operators of the chain at `U = 1`, on the bonds of
@@ -215,9 +210,10 @@ theorem compressL2_DeltaP_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
       ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaPOne n m j := by
   rw [(P.isFull_levelSeq n m j hj).compressL2_DeltaP_one_eq_levels hG Average.logU_one,
     covariantDerivative_levelSeq_one, levelGaugeAverage_levelSeq_one, a0_levelSeq, sp_levelSeq,
-    levelDeltaPOne, chainLaplacianOne, smul_add, smul_smul]
+    levelDeltaPOne, constraintLaplacian, smul_add, smul_smul]
   congr 2
-  rw [div_eq_mul_inv, P.inv_chainScales_spacing_sq n m j, div_eq_mul_inv]
+  rw [div_eq_mul_inv, P.inv_chainScales_spacing_sq n m j, div_eq_mul_inv,
+    RCLike.ofReal_real_eq_id, id]
   change aseq 1 L j * _ = _
   ring
 
@@ -253,7 +249,7 @@ theorem compressL2_DeltaA_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
   rw [(P.isFull_levelSeq n m j hj).compressL2_DeltaA_one_eq_levels hG Average.logU_one,
     compressL2_Rs_levelSeq_one, covariantDerivative_levelSeq_one, levelHessian_levelSeq_one,
     levelStep_levelSeq_one, a0_levelSeq, sp_levelSeq, one_div, P.inv_chainScales_spacing_sq n m j,
-    levelDeltaAOne, smul_add, smul_add, smul_smul]
+    levelDeltaAOne, landauOperator, smul_add, smul_add, smul_smul]
   rfl
 
 /-- **The inverse of `Δ_𝖺(1)` of the old sequence of the level `j` is `a₀²` times that of

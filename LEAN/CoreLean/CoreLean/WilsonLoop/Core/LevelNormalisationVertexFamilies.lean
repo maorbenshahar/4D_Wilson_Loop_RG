@@ -135,10 +135,11 @@ the translations of `T^{(n+1)}` (the averages `Q`, `Q'`, the derivatives `D`, th
 embedding of the unit lattice into the layers, `𝐆^{(2)}`, `C`), whose fibres are eventually the
 symbols of kernels of finite range (`HasLimitKernel.hasFibreSymbol`), and from inverses of operators
 of the old sequence at `U = 1` (`G'`, `(Q' G'² Q'^*)⁻¹`, `G₁ = G`, `(Q G Q^*)⁻¹`), which are
-coercive uniformly in the torus, constant fields included, so that their symbols are invertible
-on the whole torus with continuous inverses (`HasFibreSymbol.ringInverse_extend_of_coercive`,
-`HasFibreSymbol.continuous_ringInverse_of_coercive`); the symbols of composites and inverses are
-the composites and inverses of the symbols (`HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse`).
+invertible on every torus and whose symbols are invertible at every momentum, constant fields
+included (the symbol of `Δ_𝖺(1)` is positive definite, `exists_hasFibreSymbol_levelDeltaAOne`), so
+that the inverse symbols are continuous on the whole torus (`ContinuousOn.moduleEnd_ringInverse`);
+the symbols of composites and inverses are the composites and inverses of the symbols
+(`HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse`).
 The current vanishes at `U = 1`, so the term of the current of `Δ^{(j)}(1)` does too.  The
 first term `(Q G_1 Q^*)⁻¹ - 𝖺` of `eq:unit-form` is, on the bonds of the layer, the operator
 `levelBlockOperatorOne` of the chain in the units of the levels
