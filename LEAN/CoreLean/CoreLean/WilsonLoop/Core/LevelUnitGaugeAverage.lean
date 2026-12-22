@@ -264,8 +264,8 @@ end ZeroCouplingSetting
 
 /-- **The hypotheses of the gauge fixing at the configurations of the levels at `U(B)`**
 (Supplement `S-prop:current-terms`(b); Core `def:unit-form`, `lem:group-mean`,
-`prop:relative-average`): in the regime, on every torus of the chain which admits the step
-`n + 1`, for every label `q` of `T^{(n+1)}` and the fields `U(B)` of the cosets of `q` with `B`
+`prop:relative-average`): in the regime, on every torus of the chain,
+for every label `q` of `T^{(n+1)}` and the fields `U(B)` of the cosets of `q` with `B`
 near `0` (`windowConfig`), the configuration `V^{(j)} = M^j(U(B))` of the data of every level
 `j ≤ n` is regular on the blocks of its unit lattice (`Config.IsBlockRegular`): the hypotheses of
 the Gram formulas of the gauge fixing
@@ -275,14 +275,13 @@ are regular at their steps near `B = 0` (`eventually_isRegularStep_Mpow_chainLan
 the average over the translations of `T_p` is continuous. -/
 theorem eventually_isBlockRegular_levelUnitData_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ᶠ B in 𝓝 0, ∀ j (hj : j ≤ n),
           (P.levelUnitData n m j hj (P.windowConfig n m q B)).config.IsBlockRegular G
             (P.chainScales n m).L Finset.univ := by
-  filter_upwards [eventually_isRegularStep_Mpow_chainLandauConfig] with P hP n m hm q
+  filter_upwards [eventually_isRegularStep_Mpow_chainLandauConfig] with P hP n m q
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
-  filter_upwards [ht.eventually (hP n m hm)] with B hB j hj
+  filter_upwards [ht.eventually (hP n m)] with B hB j hj
   exact P.isBlockRegular_levelUnitData_config hj (hB j hj)
 
 end WilsonLoop

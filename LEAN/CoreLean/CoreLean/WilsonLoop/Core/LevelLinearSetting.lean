@@ -227,7 +227,7 @@ end ZeroCouplingSetting
 /-- **The averaged configurations of `U(B)` are regular at their steps for `B` near `0`** (Core
 `prop:relative-average`, `def:average`, `lem:average-domain`(ii); the paragraph before Supplement
 `S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k(0) = 0`): in the regime, on every torus of
-the chain which admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, every
+the chain, for the real fields `B` of `T^{(n+1)}` near `0`, every
 averaged configuration `M^j(U(B))`, `j ≤ n`, is regular at its step (`IsRegularStep`).  The
 averaged configurations tend to `1` as `B → 0` (`eventually_tendsto_Mpow_chainLandauConfig`),
 the configurations with values in `G` near `1` are regular at their steps
@@ -236,14 +236,14 @@ with values in `G` have values in `G` (`isGField_Mpow_inBall`), as `U(B)` has
 (`eventually_isGField_levelLandauConfig`). -/
 theorem eventually_isRegularStep_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ j ≤ n,
           IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius j
             (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
               (Average.InBall P.r) Average.logU
               (P.towerConfig n m (P.chainLandauConfig n m B)) j) := by
   filter_upwards [eventually_isGField_levelLandauConfig, eventually_tendsto_Mpow_chainLandauConfig]
-    with P hG hM n m hm
+    with P hG hM n m
+  have hm := P.admitsStep_chainScales n m
   filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun j : Fin (n + 1) ↦
     (hM n m j (by omega)).eventually (eventually_isRegularStep_nhds_one G G.isClosed_mats
       P.isLogRadius.pos _ _ _ j)] with B hGB hB j hj
@@ -253,7 +253,7 @@ theorem eventually_isRegularStep_Mpow_chainLandauConfig [ConnectedSpace G.carrie
 /-- **The coarse gauge actions at `U(B)` are injective on the cosets `𝒪 ≠ ℤp`** (Supplement
 `S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are injective … so for
 `T_p`-invariant `U` near `1` these properties persist"; the hypotheses "`D`, `D̄` injective" of
-`S-eq:linear-setting`): in the regime, on every torus of the chain which admits the step `n + 1`,
+`S-eq:linear-setting`): in the regime, on every torus of the chain,
 for the real fields `B` of `T^{(n+1)}` near `0`, for every finite group `H` acting on `T^{(n+1)}` by
 the translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`, on every block
 `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, the coarse gauge action `D̄_j`, `j ≤ n + 1`, at `U(B)` is injective
@@ -272,7 +272,6 @@ intersection over `j ≤ n + 1`. -/
 theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
           (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
           (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
@@ -280,7 +279,7 @@ theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
               Set.InjOn (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j)
                 ((siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
                   G.lieInput_of_compactSpace).blochBlock ψ₀ O) := by
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m _
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
   -- the coarse gauge action at `U = 1`, the limit of those at `U(B)`
   let D₁ : ∀ j : ℕ, LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j)) →ₗ[ℝ]
       LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) := fun j ↦
@@ -304,7 +303,7 @@ theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
 `𝒪 ≠ ℤp`** (Supplement `S-sec:symbols`, "Cosets": "`h` is positive on `(ran D)^⊥`, since its
 kernel there consists of harmonic `1`-forms, which are constant. … so for `T_p`-invariant `U` near
 `1` these properties persist"; the hypothesis "`h > 0` on `(ran D)^⊥`" of `S-eq:linear-setting`):
-in the regime, on every torus of the chain which admits the step `n + 1`, for the real fields `B`
+in the regime, on every torus of the chain, for the real fields `B`
 of `T^{(n+1)}` near `0`, for every finite group `H` acting on `T^{(n+1)}` by the translations `θ`
 and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`, on every block `O = {𝒪, -𝒪}` with
 `𝒪 ≠ ℤp`, `⟪x, h(U(B)) x⟫ > 0` for every nonzero `1`-form `x` of the block orthogonal to
@@ -326,7 +325,6 @@ positivity of `𝐇(U(B))` on `K ∩ (ran D(U(B)))ᗮ` holds for `B` near `0`
 theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
           (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
           (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
@@ -338,7 +336,7 @@ theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
                   ⟪P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) 0 y, x⟫ = 0) → x ≠ 0 →
                   0 < ⟪x, P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B) x⟫ := by
   filter_upwards [eventually_tendsto_Mpow_chainLandauConfig,
-    eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig] with P hM hint n m hm
+    eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig] with P hM hint n m
   -- the Hessian and the gauge action of the fine lattice at `U(B)` tend to those at `U = 1`
   have hV := hM n m 0 (Nat.zero_le _)
   have hH : ∀ f, Tendsto (fun B ↦ levelHessian G.lieInput_of_compactSpace
@@ -353,7 +351,7 @@ theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
     rw [pow_zero] at h
     exact h
   filter_upwards [LinearMap.eventually_inner_apply_pos_of_tendsto hH hD
-    (isPositive_levelHessian_one _), hint n m hm] with B hB hBint H _ _ θ ψ₀ hθ O hO x hx hxD hx0
+    (isPositive_levelHessian_one _), hint n m] with B hB hBint H _ _ θ ψ₀ hθ O hO x hx hxD hx0
   -- `x` is orthogonal to the range of `D`, where `h` has the form of the Hessian
   have hxD' := ((hBint θ ψ₀ hθ).2.2 0 (Nat.zero_le _)).mem_orthogonal_range_of_mem_blochBlock
     isUnitary_bondTranslationRep hx hxD
@@ -368,7 +366,7 @@ theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
 
 /-- **The `j`-fold averages at `U(B)` are onto for `B` near `0`** (Supplement
 `S-eq:linear-setting`, "`Q` is onto", claimed on the cosets in `S-sec:symbols`, "Cosets"): in the
-regime, on every torus of the chain which admits the step `n + 1`, for the real fields `B` of
+regime, on every torus of the chain, for the real fields `B` of
 `T^{(n+1)}` near `0`, the composite `Q_j = Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is
 onto, `j ≤ n + 1`.  At `U = 1` it is onto on every torus
 (`ZeroCouplingSetting.surjective_seqComp_chainLevelStep_one`); the steps at
@@ -378,10 +376,9 @@ surjectivity is an open condition (`LinearMap.eventually_surjective_of_tendsto`)
 theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1,
           Function.Surjective (seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j) := by
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m _
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
   -- the steps at `U(B)` tend to those at the trivial configuration
   have hk : n + 1 ≤ (P.chainScales n m).k := P.le_chainScales_k m le_rfl
   have hstep : ∀ i ≤ n, ∀ f, Tendsto (fun B ↦ P.chainLevelStep n m (P.chainLandauConfig n m B) i f)
@@ -411,7 +408,7 @@ theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
 
 /-- **The hypotheses `S-eq:linear-setting` on the cosets `𝒪 ≠ ℤp` at `U(B)`** (Supplement
 `S-sec:symbols`, "Cosets": "the hypotheses (`S-eq:linear-setting`) hold on `𝒪` with
-`Y = Y_𝒪`"): in the regime, on every torus of the chain which admits the step `n + 1`, for the real
+`Y = Y_𝒪`"): in the regime, on every torus of the chain, for the real
 fields `B` of `T^{(n+1)}` near `0`, for every finite group `H` acting on `T^{(n+1)}` by the
 translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`, on every block
 `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp` and at every level `j ≤ n + 1`, the blocks of `D = D̄_0`, `h`,
@@ -423,7 +420,6 @@ are those of the source (`eventually_injOn_chainLevelGaugeAction_blochBlock_chai
 `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`). -/
 theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
           (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
           (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
@@ -436,9 +432,9 @@ theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carr
     eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig,
     eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig,
     eventually_surjective_seqComp_chainLevelStep_chainLandauConfig]
-    with P hinv hint hreg hinj hpos hsurj n m hm
-  filter_upwards [hinv n m n le_rfl, hint n m hm, hreg n m hm, hinj n m hm, hpos n m hm,
-    hsurj n m hm] with B hB hBint hBreg hBinj hBpos hBsurj H _ _ θ ψ₀ hθ O hO j hj
+    with P hinv hint hreg hinj hpos hsurj n m
+  filter_upwards [hinv n m n le_rfl, hint n m, hreg n m, hinj n m, hpos n m,
+    hsurj n m] with B hB hBint hBreg hBinj hBpos hBsurj H _ _ θ ψ₀ hθ O hO j hj
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)
   obtain ⟨hh, hQ, hD⟩ := hBint θ ψ₀ hθ
@@ -463,8 +459,8 @@ theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carr
 
 /-- **The term of the current is the defect of the one-loop factor at `U(B)`** (Supplement
 `S-eq:current-term` with `S-cor:one-step`, on the cosets as in Step 1 of
-`S-prop:one-loop-window`): in the regime, on every torus of the chain which admits the step
-`n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, for every finite group `H` acting on
+`S-prop:one-loop-window`): in the regime, on every torus of the chain,
+for the real fields `B` of `T^{(n+1)}` near `0`, for every finite group `H` acting on
 `T^{(n+1)}` by the translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`,
 on every block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp` and at every level `j ≤ n`,
 `𝒥^{(j)}_𝒪(U(B)) = log Z^{(j)}_𝒪(U(B)) - log Z^{(j)}[h]_𝒪(U(B))`, the term of the current
@@ -475,7 +471,6 @@ formed with the operators of the levels at `U(B)` and the translations of the to
 theorem eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
           (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
           (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
@@ -491,8 +486,8 @@ theorem eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor
   filter_upwards [eventually_act_levelLandauConfig_eq_self,
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig,
     eventually_isLinearGaugeSetting_chainLandauConfig]
-    with P hinv hint hset n m hm
-  filter_upwards [hinv n m n le_rfl, hint n m hm, hset n m hm]
+    with P hinv hint hset n m
+  filter_upwards [hinv n m n le_rfl, hint n m, hset n m]
     with B hB hBint hBset H _ _ θ ψ₀ hθ O hO j hj
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)

@@ -95,27 +95,28 @@ end GaugeField
 /-! ### At `U = 1` -/
 
 /-- **At `U = 1` the data of every level are in the real regime**, in the regime, on every torus of
-the chain which admits the step `n + 1`: `1` is the moved minimiser `U_{j+1}(e^{i0})`
+the chain: `1` is the moved minimiser `U_{j+1}(e^{i0})`
 (`levelMinimiser_zero`), at which the data are in the real regime near `B = 0`
 (`eventually_isRealRegime_levelUnitData_levelMinimiser`). -/
 theorem eventually_isRealRegime_levelUnitData_one [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j (hj : j ≤ n), (P.levelUnitData n m j hj 1).IsRealRegime G.lieInput_of_compactSpace := by
-  filter_upwards [eventually_isRealRegime_levelUnitData_levelMinimiser] with P hR n m hm j hj
+  filter_upwards [eventually_isRealRegime_levelUnitData_levelMinimiser] with P hR n m j hj
+  have hm := P.admitsStep_chainScales n m
   have h := (hR n m hm j hj).self_of_nhds
   rwa [P.levelMinimiser_zero hm hj] at h
 
 /-- **`Γ^{(j)}(1, 0) = Γ^{(j)}(1)`** (Supplement `S-prop:current-terms`(c): "`𝒫^* Δ^{(k)}(1, 0) 𝒫 =
-C^{(k)}(1)⁻¹`"), in the regime, on every torus of the chain which admits the step `n + 1`, at every
+C^{(k)}(1)⁻¹`"), in the regime, on every torus of the chain, at every
 level `j ≤ n`: the current of `1` is `J(1) = 0` (`levelUnitData_one_J`), so that the form of the
 step at the current `0` is that at the current `J(1)`, the form of the unit lattice
 (`UnitFormData.stepGamma_current`), the inverses of Core `def:landau-operators`(iv) existing at `1`
 (`landauInvertible_levelUnitData_one`). -/
 theorem eventually_stepGamma_zero_levelUnitData_one [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j (hj : j ≤ n), (P.levelUnitData n m j hj 1).stepGamma G.lieInput_of_compactSpace 0 =
         (P.levelUnitData n m j hj 1).starGamma G.lieInput_of_compactSpace := by
-  filter_upwards with P n m _ j hj
+  filter_upwards with P n m j hj
   have h := UnitFormData.stepGamma_current
     (levelUnitData_U_mem_complexified hj (fun _ _ ↦ G.carrier.one_mem))
     (P.levelUnitData_J n m j hj 1) (P.landauInvertible_levelUnitData_one n m j hj)
@@ -123,13 +124,13 @@ theorem eventually_stepGamma_zero_levelUnitData_one [ConnectedSpace G.carrier] :
 
 /-- **The form of `Γ^{(j)}(1, 0)` is positive definite on every block** (Supplement
 `S-prop:current-terms`(c): "`𝒫^* Δ^{(k)}(1, 0) 𝒫 = C^{(k)}(1)⁻¹` is invertible"), in the regime, on
-every torus of the chain which admits the step `n + 1`, at every level `j ≤ n`, for every finite
+every torus of the chain, at every level `j ≤ n`, for every finite
 group `H` acting by the translations `φ` of `T^{(j+1)}`, every character `ψ₀` of `H` and every
 block `O`: `Γ^{(j)}(1, 0)` is the operator `Γ` of the form of the unit lattice
 (`eventually_stepGamma_zero_levelUnitData_one`), positive and invertible in the real regime
 (`eventually_isRealRegime_levelUnitData_one`, `UnitFormData.isPositive_starGamma`). -/
 theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j (hj : j ≤ n) {H : Type*} [AddCommGroup H] [Fintype H]
         (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
         (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)),
@@ -137,10 +138,10 @@ theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one [ConnectedSpac
           (LieSpace G.lieInput_of_compactSpace)).IsBlochPosDef ψ₀
           ((P.levelUnitData n m j hj 1).stepGamma G.lieInput_of_compactSpace 0) O := by
   filter_upwards [eventually_stepGamma_zero_levelUnitData_one,
-    eventually_isRealRegime_levelUnitData_one] with P hΓ hR n m hm j hj H _ _ φ ψ₀ O
-  rw [hΓ n m hm j hj]
-  exact (UnitFormData.isPositive_starGamma (hR n m hm j hj).posDef).isBlochPosDef
-    (UnitFormData.isUnit_starGamma (hR n m hm j hj).posDef) O
+    eventually_isRealRegime_levelUnitData_one] with P hΓ hR n m j hj H _ _ φ ψ₀ O
+  rw [hΓ n m j hj]
+  exact (UnitFormData.isPositive_starGamma (hR n m j hj).posDef).isBlochPosDef
+    (UnitFormData.isUnit_starGamma (hR n m j hj).posDef) O
 
 /-! ### Near `U = 1`, on the cosets `𝒪 ≠ ℤp` -/
 
@@ -149,7 +150,7 @@ theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one [ConnectedSpac
 … The spaces are finite-dimensional, a `T_p`-invariant background preserves them, and the
 operators are real-analytic functions of the link variables"; `S-prop:current-terms`(c): "On
 `X_𝒪`, `𝓕` is real-analytic in `(t, j)` near `(0, 0)`"), in the regime, on every torus of the
-chain which admits the step `n + 1`: for every continuous linear map `ℓ` into the fields of
+chain: for every continuous linear map `ℓ` into the fields of
 `T^{(n+1)}`, every finite group `H` acting on `T^{(n+1)}` by the translations `θ` and every
 character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x`, on every block `O = {𝒪, -𝒪}` with
 `𝒪 ≠ ℤp` and at every level `j ≤ n`, the block on `O` of `Γ^{(j)}(U(ℓ x), 0)`
@@ -160,7 +161,7 @@ This is `eventually_analyticAt_levelStepGamma_chainLandauConfig` at the current 
 the block of an operator sees it only on the block (`analyticAt_blochBlockMap_apply_of_mem`). -/
 theorem eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig
     [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
         (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace))
@@ -179,14 +180,14 @@ theorem eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLa
               ψ₀ ((P.levelUnitData n m j hj (P.chainLandauConfig n m (ℓ x))).stepGamma
                 G.lieInput_of_compactSpace 0) O w) 0 := by
   filter_upwards [eventually_analyticAt_levelStepGamma_chainLandauConfig]
-    with P h n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj w
+    with P h n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj w
   refine analyticAt_blochBlockMap_apply_of_mem (fun v hv ↦ ?_) w
   simpa only [zero_apply, levelStepGamma_zero] using
-    h n m hm ℓ θ ψ₀ hℓ O hO j hj 0 (fun _ _ _ _ _ ↦ rfl) v hv
+    h n m ℓ θ ψ₀ hℓ O hO j hj 0 (fun _ _ _ _ _ ↦ rfl) v hv
 
 /-- **The form of `Γ^{(j)}(U(B), 0)` is positive definite on the cosets `𝒪 ≠ ℤp` near `B = 0`**
 (Supplement `S-sec:symbols`, "Cosets", with `S-prop:current-terms`(c)), in the regime, on every
-torus of the chain which admits the step `n + 1`: for every continuous linear map `ℓ` into the
+torus of the chain: for every continuous linear map `ℓ` into the
 fields of `T^{(n+1)}`, every finite group `H` acting on `T^{(n+1)}` by the translations `θ` and
 every character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x`, on every block `O = {𝒪, -𝒪}`
 with `𝒪 ≠ ℤp` and at every level `j ≤ n`, the form of `Γ^{(j)}(U(ℓ x), 0)` is positive definite
@@ -198,7 +199,7 @@ positive definiteness on a block is an open condition
 (`Representation.IsBlochPosDef.eventually_nhds_of_blochBlockMap`). -/
 theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_chainLandauConfig
     [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
         (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace))
@@ -215,11 +216,11 @@ theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_chainLandauConfig
     [eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig,
       eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one,
       eventually_analyticAt_chainLandauConfig]
-    with P hA h1 hU n m hm F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
+    with P hA h1 hU n m F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
   refine IsBlochPosDef.eventually_nhds_of_blochBlockMap ?_ fun w ↦
-    (hA n m hm ℓ θ ψ₀ hθ O hO j hj w).continuousAt
+    (hA n m ℓ θ ψ₀ hθ O hO j hj w).continuousAt
   rw [map_zero, (hU n m).1]
-  exact h1 n m hm j hj _ ψ₀ O
+  exact h1 n m j hj _ ψ₀ O
 
 end ZeroCouplingSetting
 

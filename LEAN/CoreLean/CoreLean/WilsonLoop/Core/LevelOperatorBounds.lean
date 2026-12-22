@@ -90,7 +90,7 @@ namespace ZeroCouplingSetting
 /-- **The matrix elements of the map of the central bonds extend holomorphically, uniformly in the
 torus, the level and the step** (Supplement `S-lem:top-taylor`(ii) for the averages, by its method;
 Core `lem:unit-average-bond`(i)): in the regime there are a radius `ρ > 0` and a bound `M` such that
-for every step `n + 1`, on every torus `𝕋_m` of the chain which admits the step, at every level
+for every step `n + 1`, on every torus `𝕋_m` of the chain, at every level
 `j + 1 ≤ n + 1`, the matrix elements `t ↦ ⟪u, L q(tB) w⟫`, `‖B‖_∞, ‖u‖, ‖w‖ ≤ 1`, of the map of the
 central bonds at `U(tB)` (`levelCentralOperator`) extend holomorphically to the disc `|t| < ρ` with
 the bound `M` (`HasBoundedHolomorphicMatrixElements`).
@@ -110,14 +110,14 @@ construction (see the module docstring). -/
 theorem exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∃ ρ > (0 : ℝ), ∃ M : ℝ, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+      ∀ j : Fin (n + 1),
         HasBoundedHolomorphicMatrixElements (P.levelCentralOperator n m j) 0 ρ M := by
   -- the complex lines `A(τ)` through the fields `B`, on a uniform disc
   obtain ⟨ρ₀, hρ₀, B₆, hB₆, hline⟩ := exists_isLandauLine (G := G) (L := L)
   filter_upwards [hline] with P hP
   -- the maps `L q_c` of the levels along the lines, holomorphic and bounded on a uniform disc
   obtain ⟨ρ, hρ, -, hq⟩ := P.exists_forall_isLandauLine_analyticAt_smul_unitQc_and_norm_le hρ₀ hB₆
-  refine ⟨ρ, hρ, N * (5 / (4 * L ^ 3)), fun n m _ j ↦ ?_⟩
+  refine ⟨ρ, hρ, N * (5 / (4 * L ^ 3)), fun n m j ↦ ?_⟩
   -- the extensions are the forms `Σ_c ntr(u_c^* L q_c(τ) w_c)` along the line
   refine GaugeGroup.LieSpace.hasBoundedHolomorphicMatrixElements_of_compress (by positivity)
     fun B hB ↦ ?_
@@ -136,7 +136,7 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator
 /-- **The matrix elements of the form `Γ` extend holomorphically, uniformly in the torus, the level
 and the step** (Supplement `S-lem:top-taylor`(ii), by its method; Core `thm:unit-lattice`(ii),
 (iii)): in the regime there are a radius `ρ > 0` and a bound `M` such that for every step `n + 1`,
-on every torus `𝕋_m` of the chain which admits the step, at every level `j + 1 ≤ n + 1`, the matrix
+on every torus `𝕋_m` of the chain, at every level `j + 1 ≤ n + 1`, the matrix
 elements `t ↦ ⟪u, Γ(tB) w⟫`, `‖B‖_∞, ‖u‖, ‖w‖ ≤ 1`, of the form `Γ = C^* Δ^{(j)} C` at `U(tB)`
 (`levelGammaOperator`) extend holomorphically to the disc `|t| < ρ` with the bound `M`
 (`HasBoundedHolomorphicMatrixElements`).
@@ -167,7 +167,7 @@ The radius and the bound depend on the setting only (see the module docstring). 
 theorem exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∃ ρ > (0 : ℝ), ∃ M : ℝ, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+      ∀ j : Fin (n + 1),
         HasBoundedHolomorphicMatrixElements (P.levelGammaOperator n m j) 0 ρ M := by
   -- the complex lines `A(τ)` through the fields `B`, on a uniform disc
   obtain ⟨ρ₀, hρ₀, B₆, hB₆, hline⟩ := exists_isLandauLine (G := G) (L := L)
@@ -178,7 +178,7 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator
     hB₆ ha
   filter_upwards [hline, hGam, eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV]
     with P hP hPG hPre
-  refine ⟨ρ, hρ, W, fun n m hm j ↦ ?_⟩
+  refine ⟨ρ, hρ, W, fun n m j ↦ ?_⟩
   -- upstream's indices of the coordinates
   have hk : (j : ℕ) + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ j.is_le
   set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
@@ -202,7 +202,7 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator
   · -- bounded by `W` on the disc
     exact (Matrix.l2_opNorm_submatrix_le _ hι hι).trans (hPG n m j (A z) (hmemA z hz)).2
   · -- at the real points, the real parts are the matrix elements of `Γ(tB)`
-    filter_upwards [hPre n m hm j hA] with t ht p q
+    filter_upwards [hPre n m j hA] with t ht p q
     rw [Matrix.submatrix_apply, Pi.orthonormalBasis_apply, Pi.orthonormalBasis_apply, zero_add]
     exact (ht p.1 q.1 (ι p) (ι q) rfl rfl).symm
 
@@ -210,7 +210,7 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator
 
 /-- **The first two derivatives of the operators of the levels at `B = 0` are bounded uniformly in
 the torus, the level and the step**: in the regime there is a constant `C` such that for every step
-`n + 1`, on every torus `𝕋_m` of the chain which admits the step, at every level `j + 1 ≤ n + 1`,
+`n + 1`, on every torus `𝕋_m` of the chain, at every level `j + 1 ≤ n + 1`,
 the first derivative and the polarisation (the second derivative) at `0` of the map of the central
 bonds and of the form `Γ`, as functions of the field `B` of `T^{(n+1)}` with the supremum norm into
 the operators on `ℓ²`, have norm at most `C` (`LevelOperatorBounds`).
@@ -231,7 +231,7 @@ setting only, as the source's constants depend on `L`, `G` and the constants of 
 Supplement `S-prop:top-level` needs this uniformity in the step. -/
 theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∃ C : ℝ, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+      ∀ j : Fin (n + 1),
         P.LevelOperatorBounds n m j C := by
   filter_upwards [exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator,
     exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator,
@@ -240,12 +240,12 @@ theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
   obtain ⟨ρ₁, hρ₁, M₁, h₁⟩ := hq
   obtain ⟨ρ₂, hρ₂, M₂, h₂⟩ := hΓ
   refine ⟨max (max (M₁ / ρ₁) (4 * M₁ / ρ₁ ^ 2)) (max (M₂ / ρ₂) (4 * M₂ / ρ₂ ^ 2)),
-    fun n m hm j ↦ ⟨?_, ?_, ?_, ?_⟩⟩
-  · exact ((h₁ n m hm j).norm_fderiv_le hρ₁).trans ((le_max_left _ _).trans (le_max_left _ _))
-  · exact ((h₁ n m hm j).norm_fderiv_fderiv_le (hAq n m hm j).contDiffAt hρ₁).trans
+    fun n m j ↦ ⟨?_, ?_, ?_, ?_⟩⟩
+  · exact ((h₁ n m j).norm_fderiv_le hρ₁).trans ((le_max_left _ _).trans (le_max_left _ _))
+  · exact ((h₁ n m j).norm_fderiv_fderiv_le (hAq n m j).contDiffAt hρ₁).trans
       ((le_max_right _ _).trans (le_max_left _ _))
-  · exact ((h₂ n m hm j).norm_fderiv_le hρ₂).trans ((le_max_left _ _).trans (le_max_right _ _))
-  · exact ((h₂ n m hm j).norm_fderiv_fderiv_le (hAΓ n m hm j).contDiffAt hρ₂).trans
+  · exact ((h₂ n m j).norm_fderiv_le hρ₂).trans ((le_max_left _ _).trans (le_max_right _ _))
+  · exact ((h₂ n m j).norm_fderiv_fderiv_le (hAΓ n m j).contDiffAt hρ₂).trans
       ((le_max_right _ _).trans (le_max_right _ _))
 
 end ZeroCouplingSetting

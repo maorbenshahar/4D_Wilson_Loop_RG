@@ -29,7 +29,7 @@ Bloch waves of the top lattice.
   depend on all the averages `M^i(U)`, `i ≤ j`, and on the current `J(U)` of the fine
   configuration.  It is a function of the fine configuration (`levelGammaOperator_eq_configFamily`,
   `levelGammaAt`), so the chain rule along the logarithm `Φ` of `U(B)` applies, the bare map
-  `z ↦ Γ(e^{iz})` being analytic at `0` on the tori which admit the step
+  `z ↦ Γ(e^{iz})` being analytic at `0`
   (`eventually_analyticAt_bareMapFamily_levelGammaAt`).
 
 ## Main definitions
@@ -194,7 +194,7 @@ theorem analyticAt_bareMapFamily_levelCentralMapAt (n m j : ℕ) (hj : j ≤ n) 
     (P.chainScales n m).odd_L ((analyticFamilyAt_expField _ 1 0).cast _)
     (by rw [expField_zero, GField.toConfig_one, Config.cast_one]) _
 
-/-- **The bare form `Γ` is analytic at `0` on the tori which admit the step**
+/-- **The bare form `Γ` is analytic at `0` along the chain**
 (`eventually_analyticAt_starGamma_levelUnitData`): the configurations `e^{iz}` of the fine lattice
 have their values in `G`, are real analytic in `z` (`analyticFamilyAt_expField`), and are `1` at
 `z = 0`. -/
@@ -202,9 +202,8 @@ theorem eventually_analyticAt_bareMapFamily_levelGammaAt [ConnectedSpace G.carri
     ∀ᶠ P in regime G L, ∀ n j (hj : j ≤ n), ∀ᶠ m in atTop,
       AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j hj)) 0 := by
   filter_upwards [eventually_analyticAt_starGamma_levelUnitData] with P hΓ n j hj
-  filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-    (h3 := P.three_le_L) (n := n) (e := P.e)] with m hm
-  exact hΓ n m hm j hj (fun z ↦ ((expField G.lieInput_of_compactSpace 1 z).toConfig).cast
+  filter_upwards with m
+  exact hΓ n m j hj (fun z ↦ ((expField G.lieInput_of_compactSpace 1 z).toConfig).cast
       (P.chainScales n m).size_eq_nn.symm) 0
     (Eventually.of_forall fun z σ w ↦ by
       simp only [Config.cast_apply]
@@ -484,8 +483,8 @@ on the cells of `T^{(n+1)}` (`levelStarChart`) which are, on the tori of the cha
 functions of the momenta alone, periodic and continuous off their singular points
 (`HasVertexSymbolsAlong`).  `Γ(U(B))` is the bare form `G(z) = Γ(e^{iz})` at the logarithm
 `z = Φ(B)` of `U(B)` (`levelGammaOperator_eq_configFamily`,
-`eventually_towerConfig_chainLandauConfig_eq_expField`), analytic at `0` on the tori which admit
-the step (`eventually_analyticAt_bareMapFamily_levelGammaAt`), so the chain rule
+`eventually_towerConfig_chainLandauConfig_eq_expField`), analytic at `0`
+(`eventually_analyticAt_bareMapFamily_levelGammaAt`), so the chain rule
 (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) gives the symbols from those of the
 Taylor coefficients of `Φ` (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`) and of the
 vertices of `G` (`eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma`). -/

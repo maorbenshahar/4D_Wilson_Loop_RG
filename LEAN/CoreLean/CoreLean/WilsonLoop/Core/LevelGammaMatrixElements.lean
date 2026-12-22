@@ -261,7 +261,7 @@ theorem exists_forall_isLandauLine_mem_pairDomain {ρ₀ B₆ a : ℝ} (hρ₀ :
 /-- **Along a complex line, the matrix elements of `Γ` are the real parts of the entries of
 `levelGamV`** (Core `def:unit-form`(iii), `def:unit-walks`(iii); Supplement `S-lem:top-taylor`(ii):
 the operators at `U(τ)` are those of the unit lattice at the pair `(U(τ), J(τ))`): in the regime, on
-every torus `𝕋_m` of the chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`, for a
+every torus `𝕋_m` of the chain, at every level `j + 1 ≤ n + 1`, for a
 complex line `A(τ)` through `B` (`IsLandauLine`), at the real `t` near `0`, the matrix element
 `⟪δ_b e_a, Γ(tB) δ_{b'} e_{a'}⟫` of the form of the level at `U(tB)` between the vectors of the
 orthonormal basis of `ℓ²(𝖻^*(𝕋), 𝔤)` is the real part of the entry of `levelGamV (A t)` at
@@ -273,7 +273,7 @@ At the real `t` near `0` the configuration `U(tB)` is the gauge field `e^{ia₀A
 there (`DomainSeq.exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV`). -/
 theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
     [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ (j : Fin (n + 1))
         {B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace}
@@ -290,7 +290,7 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
           (P.levelGamV n m j (A t) i i').re := by
   filter_upwards [eventually_isGField_levelLandauConfig, eventually_analyticAt_chainLandauConfig,
     eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ h ↦ h⟩]
-    with P hGF hA hL n m hm j B ρ B₆ A hline
+    with P hGF hA hL n m j B ρ B₆ A hline
   obtain ⟨a, ha, hre⟩ := DomainSeq.exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV
     P.isLogRadius G.lieInput_of_compactSpace L
   have hk : (j : ℕ) + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ j.is_le
@@ -301,7 +301,7 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
   have hl : Tendsto (fun t : ℝ ↦ t • B) (𝓝 0) (𝓝 0) :=
     Continuous.tendsto' (by fun_prop) 0 0 (by simp)
   have hUG : ∀ᶠ t in 𝓝 (0 : ℝ), LatticeKappa.IsGField G (Uc t) :=
-    hl.eventually (hGF n m hm n le_rfl)
+    hl.eventually (hGF n m (P.admitsStep_chainScales n m) n le_rfl)
   classical
   let V : ℝ → GField G (P.chainScales n m).size := fun t ↦
     if h : LatticeKappa.IsGField G (Uc t) then GField.ofConfig (Uc t) h else 1

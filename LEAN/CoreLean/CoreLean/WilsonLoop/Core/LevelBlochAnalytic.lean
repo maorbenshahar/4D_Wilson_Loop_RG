@@ -90,7 +90,7 @@ theorem eventually_analyticAt_towerConfig_chainLandauConfig [ConnectedSpace G.ca
 
 /-- **The closed form of the functional of a level on a coset is real analytic at `U(B)`**
 (Supplement `S-prop:one-loop-window`, Step 1, with `S-eq:two-brackets`): in the regime, on every
-torus of the chain which admits the step `n + 1`, along every continuous real linear family
+torus of the chain, along every continuous real linear family
 `x ↦ ℓ x` of fields of `T^{(n+1)}`, for every finite group `H` acting on `T^{(n+1)}` by the
 translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x`, on every
 block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp` and at every level `j ≤ n + 1`,
@@ -108,7 +108,6 @@ closed form is analytic (`analyticAt_feynmanLevelFunctional`). -/
 theorem eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
           (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
             LieSpace G.lieInput_of_compactSpace))
@@ -122,7 +121,7 @@ theorem eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig
   filter_upwards [eventually_analyticAt_towerConfig_chainLandauConfig,
     eventually_isLinearGaugeSetting_chainLandauConfig, eventually_act_levelLandauConfig_eq_self,
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig]
-    with P hA hset hinv hint n m hm F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
+    with P hA hset hinv hint n m F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
   have hℓ : Tendsto ℓ (𝓝 0) (𝓝 0) := ℓ.continuous.tendsto' 0 0 (map_zero ℓ)
   -- the configuration `U(ℓ x)` read on the tower: analytic, `1` at `0`
   set U : F → Config N (P.levelSize n m 0) := fun x ↦
@@ -146,7 +145,7 @@ theorem eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig
   -- at `0`: the setting `S-eq:linear-setting` on the block
   have hS : P.IsLevelBlochLinearSetting n m (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
       (P.chainLandauConfig n m (ℓ 0)) j O :=
-    (hℓ.eventually (hset n m hm)).self_of_nhds θ ψ₀ (hθ 0) O hO j hj
+    (hℓ.eventually (hset n m)).self_of_nhds θ ψ₀ (hθ 0) O hO j hj
   -- near `0`: the operators commute with `T_p`, so the block of `h` is analytic
   have hint' : ∀ᶠ x in 𝓝 0,
       (siteTranslationRep ((P.towerTranslationHom n m 0).comp θ)
@@ -157,7 +156,7 @@ theorem eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig
         G.lieInput_of_compactSpace).IsKerIntertwining
         (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace) ψ₀
         (levelHessian G.lieInput_of_compactSpace (U x)) := by
-    filter_upwards [hℓ.eventually (hinv n m n le_rfl), hℓ.eventually (hint n m hm)]
+    filter_upwards [hℓ.eventually (hinv n m n le_rfl), hℓ.eventually (hint n m)]
       with x hxinv hxint
     refine ⟨(hxint θ ψ₀ (hθ x)).2.2 0 (Nat.zero_le _), isIntertwiningMap_levelHessian _ fun k ↦
       P.translate_towerConfig_towerTranslationHom (hxinv _ (hθ x _ (Multiplicative.toAdd k).2))⟩

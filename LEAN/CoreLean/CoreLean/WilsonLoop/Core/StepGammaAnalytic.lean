@@ -69,7 +69,7 @@ namespace ZeroCouplingSetting
 … The spaces are finite-dimensional, a `T_p`-invariant background preserves them, and the
 operators are real-analytic functions of the link variables"; `S-prop:current-terms`(c): "On
 `X_𝒪`, `𝓕` is real-analytic in `(t, j)` near `(0, 0)`"), in the regime, on every torus of the
-chain which admits the step `n + 1`: for continuous linear maps `ℓ` into the fields of `T^{(n+1)}`
+chain: for continuous linear maps `ℓ` into the fields of `T^{(n+1)}`
 and `κ` into the currents of the level `j ≤ n`, a finite group `H` acting on `T^{(n+1)}` by the
 translations `θ` and a character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x` and every
 `κ x`, and every block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, the operator `Γ^{(j)}(U(ℓ x), κ x)`
@@ -88,7 +88,7 @@ finite-dimensional subspace is analytic where its matrix elements are
 (`AnalyticAt.of_inner_of_eventually_mem`). -/
 theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
     [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
         (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace))
@@ -108,7 +108,8 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
   filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_isCosetAnalyticForm_stepUnitForm G L]
-    with P hP hPG hPR hF n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv
+    with P hP hPG hPR hF n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv
+  have hm := P.admitsStep_chainScales n m
   -- near `0`, `Γ^{(j)}(U(ℓ x), κ x)` commutes with the translations of `T_p`, so it preserves the
   -- Bloch blocks (`IsKerIntertwining.mem_blochBlock`)
   have hint : ∀ᶠ x in 𝓝 (0 : F),
@@ -126,7 +127,7 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
       fun y hy ↦ LieSpace.translateForm_valForm1L2_eq_self (hκ x y hy)
   -- the matrix elements on the block are the real parts of the form of the step on the chart
   refine AnalyticAt.of_inner_of_eventually_mem (hint.mono fun x hx ↦ hx.mem_blochBlock hv)
-    fun w hw ↦ (hF n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).congr (Eventually.of_forall
+    fun w hw ↦ (hF n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).congr (Eventually.of_forall
       fun x ↦ ?_)
   beta_reduce
   rw [real_inner_comm]
@@ -134,15 +135,14 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
 
 /-- **The blocks of `Γ^{(j)}(U(B), c)` on a coset `𝒪 ≠ ℤp` are real analytic in `(B, c)` at `0`
 along the currents invariant under `T_p`** (Supplement `S-prop:current-terms`(c): "On `X_𝒪`, `𝓕`
-is real-analytic in `(t, j)` near `(0, 0)`"), in the regime, on every torus of the chain which
-admits the step `n + 1`, at every level `j ≤ n`, every label `q` and every coset `𝒪 ≠ ℤp` of `q`:
+is real-analytic in `(t, j)` near `(0, 0)`"), in the regime, on every torus of the chain,
+at every level `j ≤ n`, every label `q` and every coset `𝒪 ≠ ℤp` of `q`:
 `eventually_analyticAt_levelStepGamma_chainLandauConfig` along the average over `T_p`
 (`planeWaveAverage`), whose values are fixed by `T_p`, and along the invariant currents
 (`mem_invariantLevelCurrents`). -/
 theorem eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ O ∈ (planeWave q).nonzeroBlochPairs,
             ∀ w : ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
@@ -158,9 +158,9 @@ theorem eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig
                 (planeWave q)
                 (P.levelStepGamma n m j hj (P.windowConfig n m q p.1) p.2) O w) 0 := by
   filter_upwards [eventually_analyticAt_levelStepGamma_chainLandauConfig]
-    with P h n m hm j hj q O hO w
+    with P h n m j hj q O hO w
   set C := P.invariantLevelCurrents n m j hj q
-  have h' := h n m hm ((planeWaveAverage _ q).comp (ContinuousLinearMap.fst ℝ _ C))
+  have h' := h n m ((planeWaveAverage _ q).comp (ContinuousLinearMap.fst ℝ _ C))
     (AddMonoidHom.id _) (planeWave q) (fun p _ hy ↦ fieldEquiv_translation_planeWaveAverage hy p.1)
     O hO j hj (C.subtypeL.comp (ContinuousLinearMap.snd ℝ _ C))
     (fun p y hy μ z ↦ P.mem_invariantLevelCurrents.1 p.2.2 y hy μ z)

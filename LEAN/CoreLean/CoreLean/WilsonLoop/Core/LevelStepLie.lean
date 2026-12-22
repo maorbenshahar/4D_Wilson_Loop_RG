@@ -239,7 +239,7 @@ theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le [ConnectedSpace G.c
 /-- **The composite of the steps of the levels at `U(B)` is the compression of `L^{2j} Q_j(U(B))`,
 for `B` near `0`** (Core `eq:composite-linear-part`, Supplement `S-sec:symbols`, "The operators", at
 the configuration `U(τ)` of Step 1 of `S-prop:one-loop-window`): in the regime, on every torus of
-the chain which admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, the
+the chain, for the real fields `B` of `T^{(n+1)}` near `0`, the
 composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is the compression of
 `L^{2j} Q_j(U(B))`, `j ≤ n + 1`: `U(B)` has its values in `G`
 (`eventually_isGField_levelLandauConfig`) and the plaquettes of its averages are near `1`
@@ -247,7 +247,6 @@ composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is the comp
 `𝔤`-valued forms (`ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep`). -/
 theorem eventually_seqComp_chainLevelStep_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1, seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j =
           LieSpace.compressForm1L2 G.lieInput_of_compactSpace
             ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ (2 * j) •
@@ -256,7 +255,8 @@ theorem eventually_seqComp_chainLevelStep_chainLandauConfig [ConnectedSpace G.ca
                   (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
   obtain ⟨c, hc, hseq⟩ := ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep (G := G) (L := L)
   filter_upwards [eventually_isGField_levelLandauConfig,
-    eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hG hplaq n m hm
+    eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hG hplaq n m
+  have hm := P.admitsStep_chainScales n m
   filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun i : Fin (n + 1) ↦
     hplaq n m i (by omega) c hc] with B hGB hB j hj
   exact hseq P n m _ hGB j hj fun i hi ↦ hB ⟨i, by omega⟩

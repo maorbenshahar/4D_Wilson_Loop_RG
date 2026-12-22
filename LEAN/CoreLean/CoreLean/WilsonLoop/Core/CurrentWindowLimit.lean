@@ -112,7 +112,7 @@ theorem eventually_hasPlaneWaveFibreSum_windowCurrentTermOn [ConnectedSpace G.ca
   filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset,
     eventually_hasPlaneWaveFibreSum_windowFunctionalOn] with P hZ hF n m hm q j s hs
   rw [P.windowCurrentTermOn_eq_sum_sub_add n m q j.is_le s]
-  refine (((hZ n m hm q j s hs).sub (hF n m hm q (j + 1) (by omega) s hs)).add
+  refine (((hZ n m q j s hs).sub (hF n m hm q (j + 1) (by omega) s hs)).add
     (hF n m hm q j (by omega) s hs)).congr_integrand fun χ _ ↦ ?_
   simp only [← Set.indicator_sub', ← Set.indicator_add']
   rfl

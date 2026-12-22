@@ -45,7 +45,7 @@ namespace ZeroCouplingSetting
 /-- **The term of the current on a coset is real analytic at `U(B)`** (Supplement
 `S-eq:current-term` on the cosets, `S-prop:one-loop-window`, Step 1; `S-sec:symbols`, "Cosets":
 "the operators are real-analytic functions of the link variables"): in the regime, on every torus
-of the chain which admits the step `n + 1`, along every continuous real linear family `x ↦ ℓ x`
+of the chain, along every continuous real linear family `x ↦ ℓ x`
 of fields of `T^{(n+1)}`, for every finite group `H` acting on `T^{(n+1)}` by the translations `θ`
 and every character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x`, on every block
 `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, at every level `j ≤ n` and for every family `φ` of translations of
@@ -60,7 +60,6 @@ which are analytic (`eventually_analyticAt_levelBlochFeynmanFunctional_chainLand
 theorem eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
           (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
             LieSpace G.lieInput_of_compactSpace))
@@ -75,18 +74,18 @@ theorem eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig
   filter_upwards [eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig,
     eventually_levelBlochFunctional_chainLandauConfig_eq,
     eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig]
-    with P hZ hF hA n m hm F _ _ ℓ H _ _ φ θ ψ₀ hθ O hO j hj
+    with P hZ hF hA n m F _ _ ℓ H _ _ φ θ ψ₀ hθ O hO j hj
   have hℓ : Tendsto ℓ (𝓝 0) (𝓝 0) := ℓ.continuous.tendsto' 0 0 (map_zero ℓ)
   -- near `0` the functionals of the levels `j`, `j + 1` are their closed forms
   have hF' : ∀ i ≤ n + 1, (fun x ↦ P.levelBlochFunctional n m
       (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ (P.chainLandauConfig n m (ℓ x)) i O) =ᶠ[𝓝 0]
       fun x ↦ P.levelBlochFeynmanFunctional n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀
         (P.chainLandauConfig n m (ℓ x)) i O := fun i hi ↦
-    (hℓ.eventually (hF n m hm)).mono fun x hx ↦ hx θ ψ₀ (hθ x) O hO i hi
+    (hℓ.eventually (hF n m)).mono fun x hx ↦ hx θ ψ₀ (hθ x) O hO i hi
   simp only [P.levelBlochCurrentTerm_eq _ _ _ _ hj]
-  exact (hZ n m hm ℓ j hj (φ j) ψ₀ O (Finset.mem_of_mem_erase hO)).sub
-    (((hA n m hm ℓ θ ψ₀ hθ O hO (j + 1) (by omega)).congr (hF' (j + 1) (by omega)).symm).sub
-      ((hA n m hm ℓ θ ψ₀ hθ O hO j (by omega)).congr (hF' j (by omega)).symm))
+  exact (hZ n m ℓ j hj (φ j) ψ₀ O (Finset.mem_of_mem_erase hO)).sub
+    (((hA n m ℓ θ ψ₀ hθ O hO (j + 1) (by omega)).congr (hF' (j + 1) (by omega)).symm).sub
+      ((hA n m ℓ θ ψ₀ hθ O hO j (by omega)).congr (hF' j (by omega)).symm))
 
 end ZeroCouplingSetting
 

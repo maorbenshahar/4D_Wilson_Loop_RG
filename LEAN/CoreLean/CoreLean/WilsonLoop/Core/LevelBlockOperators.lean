@@ -197,10 +197,11 @@ theorem levelBlochLogNormalisation_chainLandauConfig (n m : ℕ) (j : Fin (n + 1
 `analyticAt_unitQcLie_levelUnitData`, and `U(B)` is analytic, `1` at `0`,
 `eventually_analyticAt_chainLandauConfig`; `analyticAt_unitCentralMap_of_forall`). -/
 theorem eventually_analyticAt_levelCentralOperator [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelCentralOperator n m j) 0 := by
   filter_upwards [analyticAt_unitQcLie_levelUnitData, eventually_isGField_levelLandauConfig,
-    eventually_analyticAt_chainLandauConfig] with P hq hG hA n m hm j
+    eventually_analyticAt_chainLandauConfig] with P hq hG hA n m j
+  have hm := P.admitsStep_chainScales n m
   exact analyticAt_unitCentralMap_of_forall
     (hq n m j j.is_le (P.chainLandauConfig n m) 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦
       hB σ w) (hA n m).1 (hA n m).2)
@@ -208,12 +209,12 @@ theorem eventually_analyticAt_levelCentralOperator [ConnectedSpace G.carrier] :
 open scoped Matrix.Norms.L2Operator in
 /-- **The form `Γ` of the level is analytic along the families of configurations through `1`**
 (Core `thm:unit-lattice`(iii): the form is analytic in the configuration near `1`,
-`analyticAt_unitRealForm_levelUnitData`): in the regime, on the tori which admit the step, along a
+`analyticAt_unitRealForm_levelUnitData`): in the regime, on the tori of the chain, along a
 family `U(p)` of configurations with values in `G` near `p₀`, analytic at `p₀`, with `U(p₀) = 1`,
 `p ↦ Γ_{U(p)}` is analytic at `p₀`: `Γ` is symmetric, and its quadratic form is the form of the
 level (`UnitFormData.inner_toLp_starGamma_toLp`, `analyticAt_iff_inner_of_isSymmetric`). -/
 theorem eventually_analyticAt_starGamma_levelUnitData [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
         (U : E → Config N (P.chainScales n m).size) (p₀ : E),
         (∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.carrier) → U p₀ = 1 →
@@ -224,10 +225,11 @@ theorem eventually_analyticAt_starGamma_levelUnitData [ConnectedSpace G.carrier]
                 LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
                 PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
                   LieSpace G.lieInput_of_compactSpace)) p₀ := by
-  filter_upwards [analyticAt_unitRealForm_levelUnitData] with P hΓ n m hm j hj E _ _ U p₀ hUG h1 hU
+  filter_upwards [analyticAt_unitRealForm_levelUnitData] with P hΓ n m j hj E _ _ U p₀ hUG h1 hU
   refine (analyticAt_iff_inner_of_isSymmetric ?_).2 fun v ↦ ?_
   · exact Eventually.of_forall fun _ ↦ UnitFormData.isSymmetric_starGamma
   · -- the quadratic form of `Γ` is the form of the level
+    have hm := P.admitsStep_chainScales n m
     exact (hΓ n m hm j hj U p₀ hUG h1 hU v.ofLp).congr (Eventually.of_forall fun p ↦
       (UnitFormData.inner_toLp_starGamma_toLp (d := P.levelUnitData n m j hj (U p)) v.ofLp).symm)
 
@@ -235,12 +237,13 @@ theorem eventually_analyticAt_starGamma_levelUnitData [ConnectedSpace G.carrier]
 is analytic, `1` at `0`, with values in `G` near `0` (`eventually_analyticAt_chainLandauConfig`,
 `eventually_isGField_levelLandauConfig`; `eventually_analyticAt_starGamma_levelUnitData`). -/
 theorem eventually_analyticAt_levelGammaOperator [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelGammaOperator n m j) 0 := by
   filter_upwards [eventually_analyticAt_starGamma_levelUnitData,
     eventually_isGField_levelLandauConfig, eventually_analyticAt_chainLandauConfig]
-    with P hΓ hG hA n m hm j
-  exact hΓ n m hm j j.is_le _ 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦ hB σ w) (hA n m).1
+    with P hΓ hG hA n m j
+  have hm := P.admitsStep_chainScales n m
+  exact hΓ n m j j.is_le _ 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦ hB σ w) (hA n m).1
     (hA n m).2
 
 /-! ### The operators at `B = 0` -/
@@ -248,9 +251,9 @@ theorem eventually_analyticAt_levelGammaOperator [ConnectedSpace G.carrier] :
 /-- **At `B = 0` the map of the central bonds of every level is `L⁻³`**
 (`UnitFormData.centralMap_eq_smul_one`): `U(0) = 1`, whose average is trivial. -/
 theorem eventually_levelCentralOperator_zero [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j : Fin (n + 1), P.levelCentralOperator n m j 0 = ((L : ℝ) ^ 3)⁻¹ • 1 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m hm j
+  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m j
   -- the configuration `U(0) = 1` is generalised, its type depending on it
   have key : ∀ U, U = 1 → LinearMap.toContinuousLinearMap
       ((P.levelUnitData n m j j.is_le U).centralMap G.lieInput_of_compactSpace) =
@@ -269,13 +272,13 @@ theorem eventually_levelCentralOperator_zero [ConnectedSpace G.carrier] :
 `γ₀ ‖v‖² ≤ ⟪v, Γ v⟫` with `γ₀ > 0` depending on `L` and `G` only. -/
 theorem exists_mul_sq_le_inner_levelGammaOperator_zero [ConnectedSpace G.carrier] :
     ∃ γ₀ > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1)) v,
+      ∀ (j : Fin (n + 1)) v,
         γ₀ * ‖v‖ ^ 2 ≤ ⟪v, P.levelGammaOperator n m j 0 v⟫ := by
   obtain ⟨γ₀, hγ₀, h⟩ := exists_eventually_mul_sum_norm_sq_le_unitRealForm (G := G) (L := L)
   refine ⟨γ₀, hγ₀, ?_⟩
-  filter_upwards [h, eventually_analyticAt_chainLandauConfig] with P hP hA n m hm j v
+  filter_upwards [h, eventually_analyticAt_chainLandauConfig] with P hP hA n m j v
   have h0 := (hP n m j j.is_le).self_of_nhds
-  rw [P.levelMinimiser_zero hm j.is_le] at h0
+  rw [P.levelMinimiser_zero (P.admitsStep_chainScales n m) j.is_le] at h0
   -- the configuration `U(0) = 1` is generalised, its type depending on it
   have key : ∀ U, U = 1 → γ₀ * ‖v‖ ^ 2 ≤
       ⟪v, (P.levelUnitData n m j j.is_le U).starGamma G.lieInput_of_compactSpace v⟫ := by
@@ -287,11 +290,11 @@ theorem exists_mul_sq_le_inner_levelGammaOperator_zero [ConnectedSpace G.carrier
 (`eventually_isRealRegime_levelUnitData_chainLandauConfig`), where the form is positive
 definite. -/
 theorem eventually_isPositive_levelGammaOperator [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j : Fin (n + 1), ∀ᶠ B in 𝓝 0,
         (P.levelGammaOperator n m j B).toLinearMap.IsPositive := by
-  filter_upwards [eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hR n m hm j
-  filter_upwards [hR n m hm j] with B hB
+  filter_upwards [eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hR n m j
+  filter_upwards [hR n m (P.admitsStep_chainScales n m) j] with B hB
   exact UnitFormData.isPositive_starGammaOf hB.posDef
 
 /-! ### The bounds of the derivatives of the families -/

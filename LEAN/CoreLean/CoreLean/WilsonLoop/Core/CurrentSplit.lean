@@ -206,8 +206,8 @@ def currentStepSymbol (j : ℕ) (θ : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) �
 
 /-- **The term of the current is the determinant of the step, up to a constant, on each coset**
 (Supplement `S-prop:current-terms`(b), `S-eq:current-term-determinant`: "on each coset
-`𝒪 ≠ ℤp`, `𝒥^{(k)}(U) = 𝓕(U, J(U)) + const`"): in the regime, on every torus of the chain which
-admits the step `n + 1`, at every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset
+`𝒪 ≠ ℤp`, `𝒥^{(k)}(U) = 𝓕(U, J(U)) + const`"): in the regime, on every torus of the chain,
+at every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset
 `𝒪 ≠ ℤp` of `q`, the term `𝒥^{(j)}_𝒪(U(B))` of the current (`levelBlochCurrentTerm`) is
 `𝓕_𝒪(U(B), J(U(B)))` plus a constant, near `B = 0`.
 
@@ -224,7 +224,6 @@ and `log Z_𝒪[Δ^{(k)}(U, 0)]` is `log Z_𝒪[h]` up to a constant
 `S-lem:top-representation` and the Faddeev–Popov determinant of the axial slice). -/
 theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ c : ℝ,
             (fun B ↦ P.levelBlochCurrentTerm n m (P.levelTranslationHom n m)
@@ -237,13 +236,14 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig,
     eventually_landauInvertible_levelUnitData_chainLandauConfig,
     eventually_isRealRegime_levelUnitData_chainLandauConfig, eventually_isGField_levelLandauConfig]
-    with P hT hc hpos hL hR hU n m hm j hj q O hO
-  obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 (hc n m hm j hj q O hO)
+    with P hT hc hpos hL hR hU n m j hj q O hO
+  have hm := P.admitsStep_chainScales n m
+  obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 (hc n m j hj q O hO)
   refine ⟨c, ?_⟩
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
   let i : Fin (n + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
-  filter_upwards [ht.eventually (hT n m hm), hc, hpos n m hm j hj q O hO,
+  filter_upwards [ht.eventually (hT n m), hc, hpos n m j hj q O hO,
     ht.eventually (hL n m hm i), ht.eventually (hR n m hm i), ht.eventually (hU n m hm n le_rfl)]
     with B hTB hcB hposB hLB hRB hUB
   -- the term of the current is `log Z_𝒪 - log Z_𝒪[h]` on the coset, `U(B)` being fixed by `T_p`
@@ -269,18 +269,17 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
   ring
 
 /-- **`S-eq:current-term-determinant` summed over the cosets**: in the regime, on every torus of
-the chain which admits the step `n + 1`, at every level `j ≤ n` and every label `q`, the term of
+the chain, at every level `j ≤ n` and every label `q`, the term of
 the current read on the fields of the cosets of `q` (`windowCurrentTerm`) is
 `Σ_{𝒪 ≠ ℤp} 𝓕_𝒪(U(B), J(U(B)))` (`windowCurrentLogDet`) plus a constant, near `B = 0`
 (`eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add`). -/
 theorem eventually_windowCurrentTerm_eq_windowCurrentLogDet_add [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))), ∃ c : ℝ,
           P.windowCurrentTerm n m q j =ᶠ[𝓝 0] fun B ↦ P.windowCurrentLogDet n m j hj q B + c := by
   filter_upwards [eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add]
-    with P hP n m hm j hj q
-  choose! c hc using hP n m hm j hj q
+    with P hP n m j hj q
+  choose! c hc using hP n m j hj q
   refine ⟨∑ O ∈ (planeWave q).nonzeroBlochPairs, c O, ?_⟩
   filter_upwards [(eventually_all_finset _).2 hc] with B hB
   simp only [windowCurrentTerm, windowCurrentTermOn, windowCurrentLogDet, ← sum_add_distrib]
@@ -441,7 +440,7 @@ theorem eventually_windowCurrentLeg_eq_hessLin [ConnectedSpace G.carrier] :
 (Supplement `S-prop:current-terms`(c): "On `X_𝒪`, `𝓕` is real-analytic in `(t, j)` near `(0, 0)`,
 because the minimum in (b) is a Schur complement of a form which is positive on `ker Q` at
 `(1, 0)`, where it is `G(1)⁻¹`, and `𝒫^*Δ^{(k)}(1, 0)𝒫 = C^{(k)}(1)⁻¹` is invertible";
-`S-lem:coercive-step`): in the regime, on every torus of the chain which admits the step `n + 1`,
+`S-lem:coercive-step`): in the regime, on every torus of the chain,
 at every level `j ≤ n`, every label `q` and every coset `𝒪 ≠ ℤp` of `q`, for the currents `c`
 invariant under `T_p` (`invariantLevelCurrents`).
 
@@ -457,7 +456,6 @@ determinants (`AnalyticAt.linearMap_det`), which are positive at `0`, where both
 (`eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`). -/
 theorem eventually_analyticAt_levelCurrentLogDet_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ O ∈ (planeWave q).nonzeroBlochPairs,
             AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
@@ -466,14 +464,14 @@ theorem eventually_analyticAt_levelCurrentLogDet_windowConfig [ConnectedSpace G.
                 (P.windowConfig n m q p.1) p.2) 0 := by
   filter_upwards [eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig,
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig]
-    with P h hpos n m hm j hj q O hO
+    with P h hpos n m j hj q O hO
   set C := P.invariantLevelCurrents n m j hj q
   set ρ := (P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
     (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace)
   -- at `0` the block is that of `Γ(1, 0)`, whose determinant is positive
   have hpos₀ : 0 < LinearMap.det (Representation.blochBlockMap ρ ρ (planeWave q)
       (P.levelStepGamma n m j hj (P.windowConfig n m q 0) 0) O) := by
-    have hp := (hpos n m hm j hj q O hO).self_of_nhds
+    have hp := (hpos n m j hj q O hO).self_of_nhds
     rw [levelStepGamma_zero]
     exact (Representation.isPositive_blochBlockMap_of_isBlochPosDef
       (UnitFormData.isSymmetric_stepGamma _) hp).det_pos
@@ -481,7 +479,7 @@ theorem eventually_analyticAt_levelCurrentLogDet_windowConfig [ConnectedSpace G.
   have hld : AnalyticAt ℝ (fun p : _ × C ↦ Real.log (LinearMap.det
       (Representation.blochBlockMap ρ ρ (planeWave q)
         (P.levelStepGamma n m j hj (P.windowConfig n m q p.1) p.2) O))) 0 :=
-    (analyticAt_log hpos₀).comp_of_eq (AnalyticAt.linearMap_det (h n m hm j hj q O hO)) rfl
+    (analyticAt_log hpos₀).comp_of_eq (AnalyticAt.linearMap_det (h n m j hj q O hO)) rfl
   have hld₀ : AnalyticAt ℝ (fun p : _ × C ↦ Real.log (LinearMap.det
       (Representation.blochBlockMap ρ ρ (planeWave q)
         (P.levelStepGamma n m j hj (P.windowConfig n m q p.1) 0) O))) 0 :=
@@ -492,8 +490,8 @@ theorem eventually_analyticAt_levelCurrentLogDet_windowConfig [ConnectedSpace G.
 
 /-- **The part of the second order** (Supplement `S-prop:current-terms`(c): "since `𝓕(U, 0) = 0`
 and `J(1) = 0`, the part of second order of `𝒥^{(k)}` is
-`⟨j₂, Θ(1)⟩ + ⟨j₁, Θ₁ B⟩ + ½ 𝓕_{jj}[j₁, j₁]`"): in the regime, on every torus of the chain which
-admits the step `n + 1`, at every level `j ≤ n` and every label `q`, the polarisation at `0` of
+`⟨j₂, Θ(1)⟩ + ⟨j₁, Θ₁ B⟩ + ½ 𝓕_{jj}[j₁, j₁]`"): in the regime, on every torus of the chain,
+at every level `j ≤ n` and every label `q`, the polarisation at `0` of
 `B ↦ Σ_{𝒪 ≠ ℤp} 𝓕_𝒪(U(B), J(U(B)))` is that of the sum of the vertex `⟨j₁ B, Θ(U(B))⟩`, the loop
 `½ 𝓕_{jj}[j₁ B, j₁ B]` and the drift `⟨J(U(B)), Θ(1)⟩`.
 
@@ -507,14 +505,13 @@ for `(B, c) ↦ 𝓕_𝒪(U(B), c)` on the invariant currents, which is real ana
 derivatives in `c` are the pairings with `Θ` (`levelCurrentPairing_levelCurrentGradient`). -/
 theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           polarisation (P.windowCurrentLogDet n m j hj q) =
             polarisation fun B ↦ P.windowCurrentVertex n m j hj q B +
               P.windowCurrentLoop n m j hj q B + P.windowCurrentDrift n m j hj q B := by
   filter_upwards [eventually_analyticAt_levelCurrentLogDet_windowConfig,
     eventually_analyticAt_levelCurrent_windowConfig, eventually_analyticAt_chainLandauConfig,
-    eventually_coe_windowLevelCurrent] with P hF hJ hU hcoe n m hm j hj q
+    eventually_coe_windowLevelCurrent] with P hF hJ hU hcoe n m j hj q
   have hU0 : P.windowConfig n m q 0 = 1 := by simpa [windowConfig] using (hU n m).1
   -- `B ↦ J(U(B))` as an invariant current: of class `C²` at `0`, where it vanishes
   set C := P.invariantLevelCurrents n m j hj q
@@ -543,7 +540,7 @@ theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
       (planeWave q) O U c with hF_def
     set H := fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
       LieSpace G.lieInput_of_compactSpace) × C ↦ F (P.windowConfig n m q p.1) p.2 with hH_def
-    have hH : ContDiffAt ℝ 3 H 0 := (hF n m hm j hj q O hO).contDiffAt
+    have hH : ContDiffAt ℝ 3 H 0 := (hF n m j hj q O hO).contDiffAt
     have hH2 : ContDiffAt ℝ 2 H 0 := hH.of_le (by norm_num)
     have hH0 : ∀ᶠ B in 𝓝 0, H (B, 0) = 0 :=
       Eventually.of_forall fun B ↦ P.levelCurrentLogDet_zero n m j hj _ _ O _
@@ -604,7 +601,7 @@ theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
 `currentStepSymbol j` at every level, from `S-eq:current-term-determinant`
 (`eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`), the part of the second order
 (`eventually_polarisation_windowCurrentLogDet`) and `Θ(1) = 0`
-(`levelCurrentGradient_one`), on the tori of the chain which admit the step. -/
+(`levelCurrentGradient_one`). -/
 theorem eventually_currentTermSymbol_eq_currentStepSymbol [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j, P.currentTermSymbol j = P.currentStepSymbol j := by
@@ -612,17 +609,16 @@ theorem eventually_currentTermSymbol_eq_currentStepSymbol [ConnectedSpace G.carr
     eventually_polarisation_windowCurrentLogDet] with P hJ hpol j
   funext θ
   refine congrArg lim (Filter.map_congr ?_)
-  filter_upwards [Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-    (h3 := P.three_le_L) (n := j) (e := P.e)] with m hm
+  filter_upwards with m
   refine congrArg (atMomentum · θ) (funext fun q ↦ ?_)
   split_ifs with hq
   · rfl
-  obtain ⟨c, hc⟩ := hJ j m hm j le_rfl q
+  obtain ⟨c, hc⟩ := hJ j m j le_rfl q
   have hdrift : P.windowCurrentDrift j m j le_rfl q = 0 := by
     funext B
     simp [windowCurrentDrift, P.levelCurrentGradient_one hsimple, levelCurrentPairing]
   rw [planeWaveSymbol_congr hc, planeWaveSymbol_add_const,
-    planeWaveSymbol_congr_polarisation (hpol j m hm j le_rfl q), hdrift]
+    planeWaveSymbol_congr_polarisation (hpol j m j le_rfl q), hdrift]
   simp
 
 end ZeroCouplingSetting

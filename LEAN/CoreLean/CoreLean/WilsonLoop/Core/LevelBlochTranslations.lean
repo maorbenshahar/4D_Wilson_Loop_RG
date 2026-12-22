@@ -373,8 +373,8 @@ end ZeroCouplingSetting
 /-- **The operators of the levels at `U(B)` commute with the translations which fix `B`**
 (Supplement `S-prop:one-loop-window`, Step 1: "The configuration `U(τ)` is invariant under the
 translations of `T^{(k)}` which fix `B`, so that every operator in these factors commutes with
-them"; `S-sec:symbols`, "Cosets"): in the regime, on every torus of the chain which admits the step
-`n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, for every group `H` acting on
+them"; `S-sec:symbols`, "Cosets"): in the regime, on every torus of the chain,
+for the real fields `B` of `T^{(n+1)}` near `0`, for every group `H` acting on
 `T^{(n+1)}` by the translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`,
 the operators `h(U(B))`, `Q̃_j(U(B))`, `j ≤ n`, and `D̄_j(U(B))`, `j ≤ n + 1`, intertwine the
 translations `ψ_j ∘ θ` of the levels restricted to `T_p`: `U(B)` is invariant under the lifts of
@@ -382,7 +382,6 @@ these translations (`eventually_act_levelLandauConfig_eq_self`). -/
 theorem eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H]
           (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
           (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
@@ -401,7 +400,7 @@ theorem eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig
               (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
                 G.lieInput_of_compactSpace) ψ₀
               (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j) := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hP n m hm
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hP n m
   filter_upwards [hP n m n le_rfl] with B hB H _ θ ψ₀ hθ
   have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
     fun y hy ↦ hB (θ y) (hθ y hy)
@@ -414,7 +413,7 @@ theorem eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig
 /-- **The sum over the levels of `log Z^{(j)}(U_{n+1}(e^{iB}))` telescopes at the operators of the
 levels at `U(B)`** (Supplement `S-prop:one-loop-window`, Step 1, the left side of
 `S-eq:window-identity` before the coefficients of the second order are taken): in the regime, on
-every torus of the chain which admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near
+every torus of the chain, for the real fields `B` of `T^{(n+1)}` near
 `0`, for every finite group `H` acting on `T^{(n+1)}` by the translations `θ` and every character
 `ψ₀` of `H` whose kernel `T_p` fixes `B`, `Σ_{j ≤ n} log Z^{(j)}(U_{n+1}(e^{iB}))` is
 `Σ_{j ≤ n} log Z^{(j)}_{ℤp}(U(B)) + F_{n+1} - F_0 + 𝒥_{n+1}`, with
@@ -427,7 +426,6 @@ lattice: `φ_j ∘ θ` (`levelTranslationHom`) for the normalisations and `ψ_j 
 theorem eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
           (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
           (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
@@ -446,8 +444,8 @@ theorem eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFu
                     P.levelBlochCurrentTerm n m (fun j ↦ (P.levelTranslationHom n m j).comp θ)
                       (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
                       (P.chainLandauConfig n m B) j O) := by
-  filter_upwards [eventually_sum_log_levelNormalisation_chainMinimiser_eq_add] with P hP n m hm
-  filter_upwards [hP n m hm] with B hB H _ _ θ ψ₀ hθ
+  filter_upwards [eventually_sum_log_levelNormalisation_chainMinimiser_eq_add] with P hP n m
+  filter_upwards [hP n m (P.admitsStep_chainScales n m)] with B hB H _ _ θ ψ₀ hθ
   exact hB (fun j ↦ (P.levelTranslationHom n m j).comp θ) ψ₀
     (fun j y ↦ P.centre_levelTranslationHom_eq_centre_last n m j (θ y))
     (fun y hy ↦ by
