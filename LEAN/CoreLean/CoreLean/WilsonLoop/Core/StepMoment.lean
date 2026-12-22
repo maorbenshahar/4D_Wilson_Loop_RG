@@ -18,7 +18,8 @@ are in `Core/StepBeta.lean`.
   `def:construction`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.stepMoment`, `fluctMoment`: the moments
   `β(𝐄^{(n+1)}_m)` and `β(𝐄^{(n+1)}_{fl,m})` on the torus `𝕋_m` of the chain, for given
-  coefficients of the earlier steps.
+  coefficients of the earlier steps; `levelStepMoment`, `levelFluctMoment`: the moments of the level
+  `j + 1` on the torus `𝕋_m` of the chain for a later step `n + 1`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsStepRegime γ C ϑ g`: couplings and thresholds small,
   with the condition `e^{-(ϑ/g)²/C} ≤ ϑ` of Core `thm:small-field-step`;
   `exists_isStepRegime`: there are such.
@@ -110,6 +111,27 @@ def stepMoment (β : ℕ → ℝ) (n m : ℕ) : ℝ :=
 (`fluctFunctional`). -/
 def fluctMoment (β : ℕ → ℝ) (n m : ℕ) : ℝ :=
   polarisationBeta (d := 2) (P.fluctFunctional g β (stepCutoff ϑ) n m)
+
+/-- **The moment `β(𝐄^{(j+1)})` of the first family of the step `j + 1` on the torus `𝕋_m` of the
+chain for the step `n + 1`** ([WL] `eq:polarisation-coefficient`), in the units of `a_{j+1}`, with
+the cut-offs of the construction at the thresholds `ϑ`.  At the last level it is `stepMoment`. -/
+def levelStepMoment (β : ℕ → ℝ) (n m : ℕ) (j : Fin (n + 1)) : ℝ :=
+  polarisationBeta (d := 2) (P.levelStepFunctional g β (stepCutoff ϑ) n m j)
+
+/-- **The moment `β(𝐄^{(j+1)}_fl)` on the torus `𝕋_m` of the chain for the step `n + 1`** ([WL]
+`eq:beta-split`), as `levelStepMoment`.  At the last level it is `fluctMoment`. -/
+def levelFluctMoment (β : ℕ → ℝ) (n m : ℕ) (j : Fin (n + 1)) : ℝ :=
+  polarisationBeta (d := 2) (P.levelFluctFunctional g β (stepCutoff ϑ) n m j)
+
+@[simp]
+theorem levelStepMoment_last (β : ℕ → ℝ) (n m : ℕ) :
+    P.levelStepMoment ϑ g β n m (Fin.last n) = P.stepMoment ϑ g β n m :=
+  rfl
+
+@[simp]
+theorem levelFluctMoment_last (β : ℕ → ℝ) (n m : ℕ) :
+    P.levelFluctMoment ϑ g β n m (Fin.last n) = P.fluctMoment ϑ g β n m :=
+  rfl
 
 /-! ### Small couplings and thresholds -/
 

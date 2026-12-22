@@ -17,8 +17,8 @@ are (`TransportRule.isDilation_mean`), the data `e^{iB}` are the transported dat
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Data.ofLayer_cast`, `CoreLean.WilsonLoop.Data.expLayer_cast`: the data of
-  one layer, and the data `e^{iB}`, of a transported field are the transported data.
+* `CoreLean.WilsonLoop.Data.expLayer_cast`: the data `e^{iB}` of a transported field are the
+  transported data.
 * `CoreLean.WilsonLoop.DomainSeq.stepBackground_cast`: the configuration `U_{n+1}` of the torus is
   the same in the two readings.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiser_eq_cast`: the minimiser of the level
@@ -45,15 +45,6 @@ variable {N : ℕ}
 namespace Data
 
 variable {G : GaugeGroup N} {S S' : Scales} (h : S.IsDilation S')
-
-/-- **The data of one layer of a transported field are the transported data.** -/
-theorem ofLayer_cast (j : ℕ) (V : GField G (S.cellNum j)) :
-    ofLayer (S := S') j (V.cast (h.cellNum_eq j)) = (ofLayer j V).cast h := by
-  funext i
-  rw [cast_apply]
-  rcases eq_or_ne i j with rfl | hi
-  · rw [ofLayer_same, ofLayer_same]
-  · rw [ofLayer_of_ne _ hi, ofLayer_of_ne _ hi, GField.cast_one]
 
 /-- **The data `e^{iB}` of a transported unit field are the transported data** (Core,
 `def:polarisation`, the data of the layer `Γ_j`). -/
