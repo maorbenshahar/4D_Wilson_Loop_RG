@@ -207,6 +207,7 @@ import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 import CoreLean.WilsonLoop.Core.CubeSystemSides
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
+import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentBracketVertices
 import CoreLean.WilsonLoop.Core.CurrentContinuity
@@ -625,6 +626,7 @@ import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.NormsContinuous
 import CoreLean.WilsonLoop.Core.OldTests
 import CoreLean.WilsonLoop.Core.OldTestsExistence
+import CoreLean.WilsonLoop.Core.OldTestsNewData
 import CoreLean.WilsonLoop.Core.OldTestsParts
 import CoreLean.WilsonLoop.Core.OldTestsReference
 import CoreLean.WilsonLoop.Core.OmittedFibres

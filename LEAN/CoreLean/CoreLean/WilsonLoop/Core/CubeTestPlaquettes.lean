@@ -1,0 +1,219 @@
+import CoreLean.WilsonLoop.Core.AveragePlaquettes
+import CoreLean.WilsonLoop.Core.CubeTest
+import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
+import CoreLean.WilsonLoop.Core.StepInnerOuter
+
+/-!
+# The plaquettes of a field at a cube with a small plaquette test
+
+Let `□` be a cube of `𝗌_j` and `V_j` a gauge field of `T^{(j)}` whose plaquette test is small,
+`f_□(V_j) ≤ α` (Core `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:cube-minimiser`(ii),
+`eq:plaquette-test`).  Then the configuration `U = U_{j,□}(V_j)` has
+`|U(∂p) - 1| ≤ α (a₀/a_j)²` for the plaquettes `p` of `T^{(0)}` in `□^∼`, its average of the
+order `j` is `V_j` on the bonds of the top layer of the minimal sequence of `□^{∼4}`, and
+`prop:regular-averages`(ii) with `i = 0` bounds the plaquettes of `V_j` whose corners lie in
+`□^∼` by `2α`.  This is the first paragraph of the Core's proof of `lem:old-tests`(i)
+("by the same proposition with `i = 0` and `j = n + 1`, the plaquettes of `V_{n+1}` on `T^{(n+1)}`
+whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"), which the proofs of
+(i) and of the first assertion of (ii) use at the tested cubes.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.CubeSystem.plaqDev_extend_le_of_plaqTestValue_le`: a bound on the
+  plaquette value `(a_n/a₀)² sup_{p ⊂ T} |U(∂p) - 1|` of a field bounds its plaquettes in `T`, of
+  either orientation.
+* `CoreLean.WilsonLoop.cubeSupport_subset_cubeSeq_Ω`: for `M₁ ≤ M_c ≤ M₂` and `R_j ≥ 20`, the
+  set `□^{∼l}`, `l ≤ 3`, lies in the top domain `Ω_j` of the minimal sequence of `□^{∼4}` of the
+  order `j`.
+* `CoreLean.WilsonLoop.exists_mem_fiberArgmin_cubeTestValue_le`: where the test is finite, it has
+  a minimiser, at which the plaquette value is at most the test.
+* `CoreLean.WilsonLoop.fieldAverage_extend_eq_of_mem_cubeConstraintSet`: the average of the order
+  `j` of a field of the constraint set of the cube is `V_j` on the bonds with both ends in `Ω_j`.
+* `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_cubeTest_le`: **`prop:regular-averages`(ii) at the
+  minimiser of a cube**: `f_□(V_j) ≤ α ≤ c₂` bounds the plaquettes of `V_j` with corners in `□^∼`
+  by `2α`.
+
+## Implementation notes
+
+* **No minimal orbit.**  The test of a cube is the largest plaquette value over all the minimisers
+  of the problem of the cube (`cubeTest`), so that any minimiser serves; one exists by
+  compactness (`SetRel.fiberArgmin_nonempty_iff`).  The statement needs neither `thm:minimiser`
+  nor the identification of the test with that of the Core (`cubeTest_eq_of_isMinimal`).
+* **The top layer.**  The Core says that the bonds of `T^{(j)}` in `□^{∼2}` are bonds of the top
+  layer of the determining set of `□^{∼4}`.  Here `□^{∼l}`, `l ≤ 3`, is at the distance
+  `(4 - l) M₂ R_j a_j ≥ M₂ R_j a_j` from the complement of `□^{∼4}`, and the depth of `Ω_j` is at
+  most `20 M_c a_j ≤ M₂ R_j a_j` (`minimalDepth_le_twenty_mul`), for `M₁ ≤ M_c ≤ M₂` and
+  `R_j ≥ 20`; the Core's parameters have `R_j ≥ 50` at the steps (`lem:old-tests`).
+
+## References
+
+* Core, `prop:regular-averages`(ii), `def:cube-minimiser`(ii), `eq:plaquette-test`,
+  `def:minimal-sequence` and the remark after it, the proof of `lem:old-tests`(i), first paragraph.
+-/
+
+open Finset
+
+open scoped ENNReal
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+open Blocks Cubes
+
+variable {N : ℕ}
+
+/-! ### The plaquette value bounds the plaquettes -/
+
+namespace CubeSystem
+
+variable {G : GaugeGroup N} (C : CubeSystem) (n : ℕ) {Z T : Finset (Site C.size)}
+
+/-- **A bound on the plaquette value bounds the plaquettes** (Core, `eq:plaquette-test`): if
+`(a_n/a₀)² sup_{p ⊂ T} |U(∂p) - 1| ≤ α` for a field `U` on `Z ⊇ T`, then
+`|U(∂p) - 1| ≤ α (a₀/a_n)²` for the plaquettes of `T^{(0)}` with corners in `T`, of either
+orientation and whatever the background by which `U` is continued. -/
+theorem plaqDev_extend_le_of_plaqTestValue_le (hT : T ⊆ Z) {U : SupportField G Z} {α : ℝ}
+    (hα : 0 ≤ α) (h : C.plaqTestValue n T U ≤ ENNReal.ofReal α) (B : GField G C.size)
+    {x : Site C.size} {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ T) :
+    (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α * (C.spacing 0 / C.spacing n) ^ 2 := by
+  have h0 := C.spacing_pos 0
+  have hn := C.spacing_pos n
+  rw [plaqTestValue, ENNReal.ofReal_le_ofReal_iff hα, plaqValue] at h
+  have hsup : (U.plaqSup T : ℝ) ≤ α * (C.spacing 0 / C.spacing n) ^ 2 := by
+    have e : (C.spacing n / C.spacing 0) ^ 2 * (C.spacing 0 / C.spacing n) ^ 2 = 1 := by
+      rw [← mul_pow, div_mul_div_cancel₀ h0.ne', div_self hn.ne', one_pow]
+    calc (U.plaqSup T : ℝ)
+        = (C.spacing n / C.spacing 0) ^ 2 * U.plaqSup T * (C.spacing 0 / C.spacing n) ^ 2 := by
+          rw [mul_comm _ (U.plaqSup T : ℝ), mul_assoc, e, mul_one]
+      _ ≤ α * (C.spacing 0 / C.spacing n) ^ 2 :=
+          mul_le_mul_of_nonneg_right h (by positivity)
+  refine plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (fun p hp ↦ ?_) hx
+  rw [SupportField.plaqDev_extend_congr B 1 U (plaquettesIn_mono hT hp)]
+  exact (NNReal.coe_le_coe.2 (le_sup (f := plaqDev (U.extend 1)) hp)).trans hsup
+
+end CubeSystem
+
+/-! ### The cube in the top domain of its minimal sequence -/
+
+section Cube
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (C : CubeSystem)
+  (hr : G.IsLogRadius r) {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj : j ≤ C.k}
+  {c : (C.s j hj).Idx} {hG : G.LieInput} {a₀v a₁v : ℝ}
+
+omit [CompactSpace G.carrier] in
+/-- **`□^{∼l}` lies in the top domain of the minimal sequence of `□^{∼4}`** (Core, the proof of
+`lem:old-tests`(i): "the bonds of `T^{(n+1)}` in `□''^{∼2}`, which are bonds of the top layer of
+its determining set"), for `l ≤ 3`, `M₁ ≤ M_c ≤ M₂` and `R_j ≥ 20`: `□^{∼l}` is at the distance
+`(4 - l) M₂ R_j a_j` from the complement of `□^{∼4}` (`CubeGrid.distGE_unionSites_enlargeIter`),
+and the depth of `Ω_j` is at most `20 M_c a_j` (`minimalDepth_le_twenty_mul`). -/
+theorem cubeSupport_subset_cubeSeq_Ω (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
+    (hR : 20 ≤ C.R j) {l : ℕ} (hl : l ≤ 3) :
+    cubeSupport C j hj c l ⊆ (cubeSeq C eMc M₁ heMc j hj c).Ω j := by
+  refine subset_minimalSeq_Ω_of_distGE le_rfl ?_
+  have hd : DistGE ((4 - l) * (C.m j hj).side) (cubeSupport C j hj c l)
+      (cubeSupport C j hj c 4)ᶜ := by
+    have h := (C.m j hj).distGE_unionSites_enlargeIter
+      (CubeGrid.refine (C.m j hj) (C.s j hj) {c}) l (4 - l)
+    rwa [Nat.add_sub_cancel' (by omega)] at h
+  refine (hd.mono ?_ Subset.rfl Subset.rfl).symm
+  have hMc : C.L ^ eMc ≤ C.M₂ := Nat.pow_le_pow_right C.L_pos hM₂
+  have hdepth := minimalDepth_le_twenty_mul (S := C.toScales) hM₁ j
+  have h20 : 20 * C.L ^ eMc ≤ C.M₂ * C.R j := by
+    rw [Nat.mul_comm 20]
+    exact Nat.mul_le_mul hMc hR
+  have hside : 20 * C.L ^ eMc * C.L ^ j ≤ (4 - l) * (C.m j hj).side := by
+    rw [C.m_side hj]
+    calc 20 * C.L ^ eMc * C.L ^ j ≤ C.M₂ * C.R j * C.L ^ j := Nat.mul_le_mul_right _ h20
+      _ ≤ (4 - l) * (C.M₂ * C.R j * C.L ^ j) := Nat.le_mul_of_pos_left _ (by omega)
+  exact hdepth.trans hside
+
+/-! ### A minimiser of the problem of the cube -/
+
+variable {C hr}
+
+/-- **Where the plaquette test of a cube is finite, it has a minimiser** (Core,
+`def:cube-minimiser`(ii)): the data are regular and the fibre of the closed graph of the problem
+over `V_j` is nonempty (`isRegularCubeData_of_cubeTest_ne_top`), so that the continuous action
+attains its infimum on it, the fields on `□^{∼4}` forming a compact space; at a minimiser the
+plaquette value `φ` is at most the test (`cubeTestValue_le_cubeTest`). -/
+theorem exists_mem_fiberArgmin_cubeTestValue_le {V : GField G (C.cellNum j)}
+    (h : cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≠ ⊤) :
+    ∃ U ∈ SetRel.fiberArgmin (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
+        (fun U ↦ (SupportField.action U : EReal)) V,
+      cubeTestValue C j hj c U ≤ cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V := by
+  obtain ⟨hreg, hne⟩ := isRegularCubeData_of_cubeTest_ne_top h
+  obtain ⟨U, hU⟩ := (SetRel.fiberArgmin_nonempty_iff (isClosed_cubeGraph C hr eMc M₁ heMc j hj c hG
+    a₀v) (continuous_coe_real_ereal.comp SupportField.continuous_action).lowerSemicontinuous).2 hne
+  exact ⟨U, hU, cubeTestValue_le_cubeTest hreg hU⟩
+
+/-- **The average of the order `j` of a field of the constraint set of a cube is `V_j`** on the
+bonds of `T^{(j)}` with both ends in `□^{∼4}` and in the top domain `Ω_j` of its minimal
+sequence (Core, `def:cube-minimiser`(ii)): these are bonds of the top layer `Γ_j`, the sequence
+having no domain of the order `j + 1`, where the constraint `𝔙_W(V_□)` fixes the average to the
+datum `M^j(Q^{s*}_j V_j) = V_j` (`cubeData_self`). -/
+theorem fieldAverage_extend_eq_of_mem_cubeConstraintSet {α : ℝ} {V : GField G (C.cellNum j)}
+    {U : SupportField G (cubeSupport C j hj c 4)}
+    (hU : U ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG α V) {b : Fin 4 × Site (C.cellNum j)}
+    (h₁ : (C.cells j hj).centre b.2 ∈
+      cubeSupport C j hj c 4 ∩ (cubeSeq C eMc M₁ heMc j hj c).Ω j)
+    (h₂ : (C.cells j hj).centre (b.2 + unit _ b.1) ∈
+      cubeSupport C j hj c 4 ∩ (cubeSeq C eMc M₁ heMc j hj c).Ω j) :
+    fieldAverage C.toScales hr j hj (U.extend (cubeData C hr j hj V).background) b.1 b.2 =
+      V b.1 b.2 := by
+  rw [mem_inter] at h₁ h₂
+  have hb : b ∈ (cubeSeq C eMc M₁ heMc j hj c).layerBonds j hj := by
+    rw [DomainSeq.mem_layerBonds, cubeSeq_Ω_succ]
+    exact ⟨Or.inl h₁.2, notMem_empty _, notMem_empty _⟩
+  rw [hU.2 j hj b hb h₁.1 h₂.1, cubeData_self]
+
+/-! ### `prop:regular-averages`(ii) at the minimiser of a cube -/
+
+variable [NeZero N]
+
+/-- **The plaquettes of `V_j` near a cube with a small plaquette test** (Core,
+`prop:regular-averages`(ii) with `i = 0` for `U_{j,□}(V_j)`, the first paragraph of the proof of
+`lem:old-tests`(i)): for a cube `□` of `𝗌_j`, `M₁ ≤ M_c ≤ M₂` and `R_j ≥ 20`, if
+`f_□(V_j) ≤ α` with `0 ≤ α ≤ c₂`, then `|V_j(∂p') - 1| ≤ 2α` for the plaquettes `p'` of
+`T^{(j)}` whose corners lie in `□^∼`, that is, whose blocks lie in `□^∼`.
+
+A minimiser `U` of the problem of the cube has `|U(∂p) - 1| ≤ α (a₀/a_j)²` for the plaquettes of
+`T^{(0)}` in `□^∼` (`exists_mem_fiberArgmin_cubeTestValue_le`), so that the plaquettes of
+`M^j(U)` with corners in `□^∼` are at most `2α` (`plaqDev_fieldAverage_le_two_mul_of_cells`, `□^∼`
+being a union of cells of `T^{(j)}`); and `M^j(U) = V_j` on the bonds of these plaquettes, which
+are bonds of the top layer (`cubeSupport_subset_cubeSeq_Ω`,
+`fieldAverage_extend_eq_of_mem_cubeConstraintSet`). -/
+theorem plaqDev_le_two_mul_of_cubeTest_le (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
+    (hR : 20 ≤ C.R j) {V : GField G (C.cellNum j)} {α : ℝ} (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r C.L)
+    (h : cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≤ ENNReal.ofReal α)
+    {p : Site (C.cellNum j) × Fin 4 × Fin 4}
+    (hp : DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj c 1) :
+    (plaqDev V p : ℝ) ≤ 2 * α := by
+  obtain ⟨U, hU, hφ⟩ := exists_mem_fiberArgmin_cubeTestValue_le
+    (ne_top_of_le_ne_top ENNReal.ofReal_ne_top h)
+  set F := U.extend (cubeData C hr j hj V).background with hF
+  -- the plaquettes of `M^j(U)` with corners in `□^∼`
+  have hM := plaqDev_fieldAverage_le_two_mul_of_cells C.toScales hr hj
+    (isUnion_cubeSupport C j hj c 1) le_rfl hα hc (V := F)
+    (fun x ν ρ hx ↦ C.plaqDev_extend_le_of_plaqTestValue_le j
+      (cubeSupport_one_subset_four C j hj c) hα (hφ.trans h) _ hx) p hp
+  -- `M^j(U) = V_j` on the bonds of the plaquette
+  refine (le_of_eq ?_).trans hM
+  refine congrArg NNReal.toReal (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))
+  have hΩ : cubeSupport C j hj c 1 ⊆ cubeSupport C j hj c 4 ∩ (cubeSeq C eMc M₁ heMc j hj c).Ω j :=
+    subset_inter (cubeSupport_one_subset_four C j hj c)
+      (cubeSupport_subset_cubeSeq_Ω C hM₁ hM₂ hR (by norm_num))
+  obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+  exact (fieldAverage_extend_eq_of_mem_cubeConstraintSet hU.1.1
+    (hΩ (hp (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h₁)))
+    (hΩ (hp (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h₂)))).symm
+
+end Cube
+
+end WilsonLoop
+
+end CoreLean

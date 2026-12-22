@@ -1,4 +1,5 @@
 import CoreLean.OldTestsArith
+import CoreLean.WilsonLoop.Core.OldTestsNewData
 import CoreLean.WilsonLoop.Core.OldTestsReference
 
 /-!
@@ -8,8 +9,8 @@ Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
 `OldTestsConstants.Holds`, `Core/OldTests.lean`) is proved here from its five parts
 (`OldTestsConstants.holds_iff`, `Core/OldTestsParts.lean`), each of which holds at all small
 numbers for every block size `M_c` beyond a bound; the numbers of the lemma are the infimum of
-those of the parts.  The first claim of (iii) is proved from `lem:localised-background`
-(`Core/OldTestsReference.lean`).  The two statements of (i) and the first assertion of (ii) are
+those of the parts.  The first claim of (iii) and the first assertion of (ii) are proved
+(`Core/OldTestsReference.lean`, `Core/OldTestsNewData.lean`).  The two statements of (i) are
 stated here, with the proofs of the Core as their docstrings, and are open.  The other two
 assertions of (ii) follow from the first one and the second statement of (i), by a step which is
 stated here and is open.
@@ -23,8 +24,8 @@ and `3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of numbers of `lem:localis
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_plaquetteTestsHold`,
   `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_transportsHold`: the two statements
   of (i) (open).
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_newDataRegular`: the first
-  assertion of (ii) (open).
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_newDataRegular` (`Core/OldTestsNewData.lean`):
+  the first assertion of (ii).
 * `MinimiserConstants.IsMinimalOrbit.exists_newBackgroundHolds_of_newDataRegular`: the other two
   assertions of (ii) under the first one and the second statement of (i) (open);
   `IsMinimalOrbit.exists_newBackgroundHolds`: these assertions, from it.
@@ -153,33 +154,6 @@ theorem IsMinimalOrbit.exists_transportsHold [ConnectedSpace G.carrier]
   have _ := @OldTestsArith.transports
   sorry
 
-/-- **`lem:old-tests`(ii), first assertion** (Core): for a compact connected group `G` and numbers
-`K` at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}` beyond a
-bound, numbers `O₀` such that at all numbers `O ≤ O₀`, for the tests of every cube system with the
-numbers `K` and `M_c`, the data of the new sequence of a step are regular with the constant
-`ε' = 2 L² (1 + κ_s) ε̂` on `W`, where the plaquette tests of the step do not vanish and the data
-of the label are regular (`OldTestsConstants.NewDataRegular`).
-
-The Core's proof ("The data").  The layers below `n` of the new sequence are those of the old
-one, with the same data.  A plaquette of the data of its layer `n` is a plaquette of `T^{(n)}`
-with a corner in `Ω_n` and none in `Ω_{n+1}`, a plaquette of the data of the layer `n` of the old
-label, with the same bonds.  A plaquette of the data of the layer `n + 1` is a plaquette of
-`T^{(n+1)}` with a corner in `Ω_{n+1}`; on its bonds the datum is `V_{n+1}` or the average
-`M(V_n) = V_{n+1}` of the data of the layer `n`.  It lies within `a_{n+1}` of a tested cube `□''`,
-the blocks of its corners lie in `□''^∼`, and its variable is at most
-`2 (1 + κ_s) ε_{n+1} ≤ 2 L² (1 + κ_s) ε_n ≤ ε'` away from `1` (`prop:regular-averages`(ii) for
-`U'' = U_{n+1,□''}(V_{n+1})`, whose average of the order `n + 1` is `V_{n+1}` on the bonds in
-`□''^{∼2}`; upstream's `OldTestsArith.new_data`).  This uses only the tests of
-`def:step-regions`(i). -/
-theorem IsMinimalOrbit.exists_newDataRegular [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.NewDataRegular H K.eM₁ K.R₂ := by
-  -- the arithmetic of the Core's proof (upstream)
-  have _ := @OldTestsArith.new_data
-  sorry
-
 /-- **`lem:old-tests`(ii), second and third assertions, from the first one and the transports**
 (Core): for a compact connected group `G` and numbers `K` at which `thm:minimiser` holds, there
 are, for every block size `M_c = L^{eMc}` beyond a bound, numbers `O₀` such that at all numbers
@@ -191,8 +165,9 @@ has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, an
 data of the label are regular (`OldTestsConstants.NewBackgroundHolds`).
 
 The Core's proof, with the notation of that of (i).  The new data are regular with `ε'` (the
-first assertion of (ii)) and `4 B₃ ε' ≤ 10 B₃ L² c₈ ≤ a^v_1` (upstream's
-`OldTestsArith.setting_condition`), so that `U_{n+1} ∈ 𝔘_W(B₃ ε')` (`thm:minimiser`(i)).
+first assertion of (ii), `MinimiserConstants.exists_newDataRegular`) and
+`4 B₃ ε' ≤ 10 B₃ L² c₈ ≤ a^v_1` (upstream's `OldTestsArith.setting_condition`), so that
+`U_{n+1} ∈ 𝔘_W(B₃ ε')` (`thm:minimiser`(i)).
 * *The sequence on a neighbourhood of a cube.*  For a cube `□'` of `𝗌_{n+1}` in `Ω_{n+1}` and
   `Y' = □'^{∼2} ⊆ Ω^∼_{n+1}`, the domains `Ω_l ∩ Ω_l(Y')` form a sequence with the block size
   `M_c`, the separation `27` and the support `Y'` (as in `def:localised-sequence`), and the
@@ -247,7 +222,8 @@ with the numbers `K` and `M_c`, the minimal configuration `U_{n+1}` of the new d
 `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})`, where the tests of the step pass and the
 data of the label are regular (`OldTestsConstants.NewBackgroundHolds`).
 
-The Core proves them from the first assertion of (ii) (`exists_newDataRegular`) and the bound of
+The Core proves them from the first assertion of (ii)
+(`MinimiserConstants.exists_newDataRegular`) and the bound of
 the transports of (i) (`exists_transportsHold`): the step is
 `exists_newBackgroundHolds_of_newDataRegular`, at the infimum of the three systems of numbers. -/
 theorem IsMinimalOrbit.exists_newBackgroundHolds [ConnectedSpace G.carrier]
@@ -256,7 +232,7 @@ theorem IsMinimalOrbit.exists_newBackgroundHolds [ConnectedSpace G.carrier]
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
           O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
-  obtain ⟨e₀, h⟩ := OldTestsConstants.exists_forall_le_and hK.exists_newDataRegular
+  obtain ⟨e₀, h⟩ := OldTestsConstants.exists_forall_le_and (K.exists_newDataRegular hr hG)
     (OldTestsConstants.exists_forall_le_and hK.exists_transportsHold
       hK.exists_newBackgroundHolds_of_newDataRegular)
   refine ⟨e₀, fun eMc he ↦ ?_⟩
@@ -281,12 +257,12 @@ the tests, the statement must change.
 
 The conclusion is the conjunction of its parts (`OldTestsConstants.holds_iff`), each of which
 holds at all small numbers: the two statements of (i) (`exists_plaquetteTestsHold`,
-`exists_transportsHold`), the first assertion of (ii) (`exists_newDataRegular`), its other two
-assertions (`exists_newBackgroundHolds`, from the first one and the second statement of (i)), and
-the first claim of (iii) (`exists_referenceFieldHolds`, by `lem:localised-background`(iii) with
-`Y = □'^{∼4}`).  The
-numbers are the infimum of those of the parts, "`c₈` so small and `C₁₂` so large that the
-inequalities which are used hold", and the bound on `M_c` the largest of theirs. -/
+`exists_transportsHold`), the first assertion of (ii) (`MinimiserConstants.exists_newDataRegular`),
+its other two assertions (`exists_newBackgroundHolds`, from the first one and the second statement
+of (i)), and the first claim of (iii) (`exists_referenceFieldHolds`, by
+`lem:localised-background`(iii) with `Y = □'^{∼4}`).  The numbers are the infimum of those of
+the parts, "`c₈` so small and `C₁₂` so large that the inequalities which are used hold", and the
+bound on `M_c` the largest of theirs. -/
 theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants,
@@ -294,7 +270,7 @@ theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃ := by
   obtain ⟨e₀, h⟩ := OldTestsConstants.exists_forall_le_and hK.exists_plaquetteTestsHold
     (OldTestsConstants.exists_forall_le_and hK.exists_transportsHold
-      (OldTestsConstants.exists_forall_le_and hK.exists_newDataRegular
+      (OldTestsConstants.exists_forall_le_and (K.exists_newDataRegular hr hG)
         (OldTestsConstants.exists_forall_le_and hK.exists_newBackgroundHolds
           hK.exists_referenceFieldHolds)))
   refine ⟨e₀, fun eMc he ↦ ?_⟩
