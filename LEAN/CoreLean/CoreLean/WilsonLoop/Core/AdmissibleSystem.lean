@@ -48,9 +48,7 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
   (the proof of `lem:cascade-factor`(i)).
 * `tendsto_couplingThreshold`: `c g (log g⁻²)^p → 0` as `g → 0⁺`.
 * `IsCouplingSequence.log_le_two_mul_log`: `log g_l⁻² ≤ 2 log g_n⁻²` for `l ≤ n` with
-  `2 (n - l) ≤ (log g_n⁻²)²`.
-* `IsCouplingSequence.couplingThreshold_le`: `τ_n ≤ (1 + β₀) (n - l)^{1/2} τ_l` for `l < n`, for a
-  threshold `τ = c g (log g⁻²)^p` (`lem:cascade-factor`(i)).
+  `2 (n - l) ≤ (log g_n⁻²)²` (the proof of `lem:cascade-factor`(ii)).
 * `AdmissibleConstants.one_le_cascadeFactor`: the factor of the cascade is at least one.
 * `AdmissibleConstants.couplingThreshold_le_cascadeThreshold`,
   `.cascadeThreshold_le_cascadeBackgroundThreshold`, `.cascadeThreshold_le_cascadeThreshold`:
@@ -200,7 +198,8 @@ variable {β₀ : ℝ} {k : ℕ} {g : ℕ → ℝ} (h : IsCouplingSequence β₀
 include h
 
 /-- **`log g_l⁻² ≤ 2 log g_n⁻²` for `l ≤ n` with `2 (n - l) ≤ (log g_n⁻²)²`**, if
-`(1 + β₀)² ≤ 2`: with `y = log g_n⁻²`, `g_n² ≤ 2 (n - l) g_l² ≤ y² g_l² ≤ e^y g_l² = g_n⁻² g_l²`. -/
+`(1 + β₀)² ≤ 2` (Core, the step `x ≤ 2 y_l` in the proof of `lem:cascade-factor`(ii)): with
+`y = log g_n⁻²`, `g_n² ≤ 2 (n - l) g_l² ≤ y² g_l² ≤ e^y g_l² = g_n⁻² g_l²`. -/
 theorem log_le_two_mul_log (hβ₀ : 0 ≤ β₀) (hβ : β₀ ≤ √2 - 1) (hln : l ≤ n) (hn : n ≤ k)
     (hgl : 0 < g l) (hgn : 0 < g n) (hy : 0 ≤ Real.log (g n ^ (-2 : ℤ)))
     (hs : 2 * ((n - l : ℕ) : ℝ) ≤ Real.log (g n ^ (-2 : ℤ)) ^ 2) :
@@ -221,30 +220,13 @@ theorem log_le_two_mul_log (hβ₀ : 0 ≤ β₀) (hβ : β₀ ≤ √2 - 1) (hl
       _ ≤ g n ^ (-2 : ℤ) * g l ^ 2 := by
           gcongr
           exact hs.trans hexp
-  have hinv (x : ℝ) : x ^ (-2 : ℤ) = (x ^ 2)⁻¹ := by
-    rw [zpow_neg]
-    norm_cast
   refine (Real.log_le_log (y := (g n ^ (-2 : ℤ)) ^ 2) (zpow_pos hgl _) ?_).trans_eq
     (by rw [Real.log_pow, Nat.cast_ofNat])
-  rw [hinv, inv_le_iff_one_le_mul₀ (by positivity)]
-  calc (1 : ℝ) = g n ^ (-2 : ℤ) * g n ^ 2 := by rw [hinv, inv_mul_cancel₀ (by positivity)]
+  rw [zpow_neg (g l), zpow_ofNat, inv_le_iff_one_le_mul₀ (by positivity)]
+  calc (1 : ℝ) = g n ^ (-2 : ℤ) * g n ^ 2 := by
+        rw [zpow_neg, zpow_ofNat, inv_mul_cancel₀ (by positivity)]
     _ ≤ g n ^ (-2 : ℤ) * (g n ^ (-2 : ℤ) * g l ^ 2) := by gcongr
     _ = (g n ^ (-2 : ℤ)) ^ 2 * g l ^ 2 := by ring
-
-/-- **`τ_n ≤ (1 + β₀) (n - l)^{1/2} τ_l`** for `l < n ≤ k` and a threshold `τ = c g (log g⁻²)^p`
-with `c, p ≥ 0`, if `g_l ≤ g_n` and `log g_n⁻² ≥ 0` (Core `lem:cascade-factor`(i), the second
-inequality for each of the three families). -/
-theorem couplingThreshold_le {c p : ℝ} (hβ₀ : 0 ≤ β₀) (hc : 0 ≤ c) (hp : 0 ≤ p) (hln : l < n)
-    (hn : n ≤ k) (hgl : 0 < g l) (hle : g l ≤ g n) (hy : 0 ≤ Real.log (g n ^ (-2 : ℤ))) :
-    couplingThreshold c p (g n) ≤ (1 + β₀) * √((n : ℝ) - l) * couplingThreshold c p (g l) := by
-  have hlog := Real.log_zpow_neg_two_le_log_zpow_neg_two hgl hle
-  calc c * g n * Real.log (g n ^ (-2 : ℤ)) ^ p
-      ≤ c * ((1 + β₀) * √((n : ℝ) - l) * g l) * Real.log (g l ^ (-2 : ℤ)) ^ p := by
-        gcongr
-        exact h.le_mul_sqrt_mul l n hln hn
-    _ = (1 + β₀) * √((n : ℝ) - l) * couplingThreshold c p (g l) := by
-        rw [couplingThreshold]
-        ring
 
 end IsCouplingSequence
 
