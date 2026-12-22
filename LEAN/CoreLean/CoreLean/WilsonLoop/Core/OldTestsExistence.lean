@@ -6,8 +6,8 @@ import CoreLean.WilsonLoop.Core.OldTestsReference
 # `lem:old-tests`: the numbers exist
 
 Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
-`OldTestsConstants.Holds`, `Core/OldTests.lean`) is proved here from its five parts
-(`OldTestsConstants.holds_iff`, `Core/OldTestsParts.lean`), each of which holds at all small
+`OldTestsConstants.Holds`, `Core/OldTestsHolds.lean`) is proved here from its five parts
+(`OldTestsConstants.holds_iff`; `Core/OldTestsParts.lean`), each of which holds at all small
 numbers for every block size `M_c` beyond a bound; the numbers of the lemma are the infimum of
 those of the parts.  The first claim of (iii) and the first assertion of (ii) are proved
 (`Core/OldTestsReference.lean`, `Core/OldTestsNewData.lean`).  The two statements of (i) are
@@ -140,7 +140,7 @@ of the tests is an abstract `TransportRule` (ledger #117), which need not be con
 field.  Tentative: the statement is probably false for an abstract rule, one whose transports
 carry a central factor which jumps with the field (the mean transports times a central element
 where the block has a nontrivial plaquette); a debt of the ledger.  The fix is to add to
-`OldTestsConstants.Holds.transport_lt` the property of the rule which this proof uses, the bounds
+`OldTestsConstants.TransportsHold` the property of the rule which this proof uses, the bounds
 of `lem:moved-transports`(ii), (iii), which hold for `ax` and `m`.  Until then the statement is
 kept in the generality of `OldTestsConstants.Holds`. -/
 theorem IsMinimalOrbit.exists_transportsHold [ConnectedSpace G.carrier]

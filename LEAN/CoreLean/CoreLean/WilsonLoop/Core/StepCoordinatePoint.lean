@@ -272,7 +272,7 @@ under the hypotheses of `lem:old-tests`(ii)** (Core, `thm:step-identity`, `lem:o
 `thm:fluctuation-coordinates`): for `V_n` which carries the fixed fields of the setting, passes
 the plaquette tests of `Ω^∼_{n+1}` (`plaquetteTestProduct ≠ 0`) and has regular data of the label
 on the support of the region (`oldTestsRegular`), the data after the step are regular with the
-constant `ε'` (the first assertion of `lem:old-tests`(ii), `OldTestsConstants.Holds.isRegularData`,
+constant `ε'` (the first assertion of `lem:old-tests`(ii), `OldTestsConstants.NewDataRegular`,
 which holds in the setting), and `isCoordinateStep_toBoundaryChangeStep` applies. -/
 theorem isCoordinateStep_toBoundaryChangeStep_of_oldTestsRegular (σ : ℓ.StepChoice hk)
     {Vn : GField G (C.cellNum n)} (hVn : Vn ∈ GField.extensions ℓ.haarBonds T.F)

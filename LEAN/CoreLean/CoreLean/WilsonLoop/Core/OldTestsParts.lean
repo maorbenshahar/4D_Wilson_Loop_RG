@@ -3,8 +3,8 @@ import CoreLean.WilsonLoop.Core.OldTests
 /-!
 # The parts of `lem:old-tests`
 
-Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
-`OldTestsConstants.Holds`, `Core/OldTests.lean`) has three parts, which are here five statements:
+Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; its hypotheses are in
+`Core/OldTests.lean`) has three parts, which are here five statements:
 
 * (i), first statement: the old plaquette tests pass on the new region, `f_□(V_n) ≤ ε_n`.  The
   Core compares, on `□^{∼2}`, the minimiser of a cube of `𝗌_n` with that of the cube of `𝗌_{n+1}`
@@ -22,7 +22,9 @@ Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
 
 This file states each of them as a property of the numbers and the tests, so that they can be
 proved apart.  Each holds at all smaller numbers when it holds at some, so that the numbers of the
-parts can be combined at their infimum (`OldTestsConstants.instSemilatticeInf`).
+parts can be combined at their infimum (`OldTestsConstants.instSemilatticeInf`).  The conclusion of
+the lemma is their conjunction, `OldTestsConstants.Holds` (`Core/OldTestsHolds.lean`), which extends
+the five structures.
 
 ## Main definitions
 
@@ -36,17 +38,8 @@ parts can be combined at their infimum (`OldTestsConstants.instSemilatticeInf`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.OldTestsConstants.holds_iff`: the conclusion of the lemma is the
-  conjunction of the five.
-* `CoreLean.WilsonLoop.OldTestsConstants.exists_forall_le_and`: statements which hold at all
-  small numbers, for every block size beyond a bound, hold together.
 * `OldTestsConstants.PlaquetteTestsHold.mono`, `TransportsHold.mono`, `NewDataRegular.mono`,
   `NewBackgroundHolds.mono`, `ReferenceFieldHolds.mono`: each part holds at smaller numbers.
-
-## Implementation notes
-
-The fields of the structures are those of `OldTestsConstants.Holds`, with their names, and `Holds`
-is their conjunction (`holds_iff`); `Holds` is to extend them.
 
 ## References
 
@@ -82,7 +75,7 @@ cube system: for every step `n + 1` of a label `ℓ` of the order `n`, with the 
 every gauge field `V_n` of `T^{(n)}` under the hypotheses on the numbers (`OldTestsNumbers`), at
 which the factors of the tests of `def:step-regions`(i) and (iii) for the cubes of `Ω^{∼2}_{n+1}`
 do not vanish (`HistoryTests.StepTestsPass`), `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in
-`Ω^∼_{n+1}`.  This is the first field of `OldTestsConstants.Holds`. -/
+`Ω^∼_{n+1}`. -/
 structure PlaquetteTestsHold (O : OldTestsConstants) (H : HistoryTests C G) : Prop where
   /-- `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`. -/
   plaquetteTest_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
@@ -95,8 +88,7 @@ cube system: at every step and every gauge field `V_n` under the hypotheses on t
 (`OldTestsNumbers`), at which the factors of the tests of `def:step-regions`(i) and (iii) for the
 cubes of `Ω^{∼2}_{n+1}` do not vanish (`HistoryTests.StepTestsPass`),
 `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for the points `x` of `T^{(n)}` whose block of order one has its
-centre `y` in `Ω^∼_{n+1}`, for the transport rule `𝔱` of the tests.  This is the second field of
-`OldTestsConstants.Holds`.
+centre `y` in `Ω^∼_{n+1}`, for the transport rule `𝔱` of the tests.
 
 The rule of the tests is an abstract `TransportRule` (ledger #117), while the Core's is `ax` or
 `m`.  Tentative: the statement is probably false for an abstract rule, one whose transports carry
@@ -116,10 +108,11 @@ structure TransportsHold (O : OldTestsConstants) (H : HistoryTests C G) : Prop w
 cube system and the numbers `M₁ = L^{eM₁}` and `R₂` of the supports: at every step under the
 hypotheses on the numbers (`OldTestsNumbers`) and on the data of the label (`OldTestsRegular`), if
 the factors of the tests of `def:step-regions`(i) do not vanish, the data of the new sequence are
-regular with the constant `ε'` on `W`.  This is the third field of `OldTestsConstants.Holds`. -/
+regular with the constant `ε'` on `W`. -/
 structure NewDataRegular (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ) :
     Prop where
-  /-- The data of the new sequence are regular with the constant `ε'` on `W`. -/
+  /-- The data of the new sequence are regular with the constant `ε'` on `W`.  The tests of
+  `def:step-regions`(iii) are not needed. -/
   isRegularData : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
     (heM₁ : eM₁ ≤ C.mT + C.k) (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε : ℝ),
@@ -134,8 +127,7 @@ structure NewDataRegular (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R
 data of the label (`OldTestsRegular`), if the factors of the tests of `def:step-regions`(i) and
 (iii) do not vanish (`HistoryTests.StepTestsPass`), the minimal configuration `U_{n+1}` of the new
 data has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, and
-`‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})`.  These are the fourth and fifth fields of
-`OldTestsConstants.Holds`. -/
+`‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})`. -/
 structure NewBackgroundHolds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ)
     (B₃ : ℝ) : Prop where
   /-- Second assertion: `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`. -/
@@ -159,12 +151,16 @@ system and the numbers `M₁ = L^{eM₁}` and `R₂` of the supports: at every s
 on the numbers (`OldTestsNumbers`), at which the factors of the tests of `def:step-regions`(i) do
 not vanish, and under the regularity of the new data (`OldTestsNewRegular`), for a cube `□'` of
 `𝗌_{n+1}` with `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`,
-`‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂`.  This is the last field of
-`OldTestsConstants.Holds`. -/
+`‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂`. -/
 structure ReferenceFieldHolds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ) :
     Prop where
   /-- `‖V^{(n)}(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂` for the cubes `□'` of
-  `𝗌_{n+1}` with `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`. -/
+  `𝗌_{n+1}` with `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`.  The tests of `def:step-regions`(iii)
+  are not needed, and of the regularity only that of the new data (`OldTestsNewRegular`), as the
+  Core says in the proofs of (iii) and of `lem:step-term`.  The tests (i) are a hypothesis of the
+  Core's lemma, kept here; the proof does not use them
+  (`MinimiserConstants.IsLocalisedBackgroundConstants.bondDeviation_cubeReferenceField_le`,
+  `Core/OldTestsReference.lean`, is the bound without them). -/
   bondDeviation_cubeReferenceField_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n)
     (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n))
     (V : Data G C.toScales) (heM₁ : eM₁ ≤ C.mT + C.k)
@@ -180,18 +176,6 @@ structure ReferenceFieldHolds (O : OldTestsConstants) (H : HistoryTests C G) (eM
           ENNReal.ofReal (O.tailBound C (n + 1) * ε)
 
 variable {O : OldTestsConstants} {H : HistoryTests C G} {eM₁ R₂ : ℕ} {B₃ : ℝ}
-
-/-- **The conclusion of `lem:old-tests` is its parts**: the two statements of (i), the first
-assertion of (ii), its other two assertions, and the first claim of (iii). -/
-theorem holds_iff :
-    O.Holds H eM₁ R₂ B₃ ↔
-      O.PlaquetteTestsHold H ∧ O.TransportsHold H ∧ O.NewDataRegular H eM₁ R₂ ∧
-        O.NewBackgroundHolds H eM₁ R₂ B₃ ∧ O.ReferenceFieldHolds H eM₁ R₂ :=
-  ⟨fun h ↦ ⟨⟨h.plaquetteTest_le⟩, ⟨h.transport_lt⟩, ⟨h.isRegularData⟩,
-      ⟨h.hasSmallPlaquettes, h.bondDeviation_le⟩, ⟨h.bondDeviation_cubeReferenceField_le⟩⟩,
-    fun h ↦ ⟨h.1.plaquetteTest_le, h.2.1.transport_lt, h.2.2.1.isRegularData,
-      h.2.2.2.1.hasSmallPlaquettes, h.2.2.2.1.bondDeviation_le,
-      h.2.2.2.2.bondDeviation_cubeReferenceField_le⟩⟩
 
 /-! ### Statements at all small numbers -/
 
