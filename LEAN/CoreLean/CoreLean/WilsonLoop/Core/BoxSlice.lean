@@ -30,8 +30,8 @@ the box is then shorter than the torus.
   `CoreLean.WilsonLoop.Label.IsSmallOld.smulAverage_boxHaar`: the first assertion of
   `lem:box-slice`, the bijection and the Haar measures.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxMeasureGaugeAt_eq_withDensity`: the second assertion,
-  the density of `ν̄^r_X`; `Label.boxMeasureGaugeAt_eq_withDensity_of_measurable` for a weight which
-  is Borel at the given outer field.
+  the density of `ν̄^r_X`; `Label.IsSmallOld.boxMeasureGaugeAt_eq_withDensity_of_measurable` for a
+  weight which is Borel at the given outer field.
 * `CoreLean.WilsonLoop.Label.boxMeasureAt_eq_withDensity`: `boxDensity` is on the slice the density
   of `ν^r_X`.
 
@@ -351,15 +351,26 @@ theorem smulAverage_boxHaar :
 
 variable {𝔫 : StageNumbers C G} {R} {s : ℝ} [NeZero N]
 
-/-- **`lem:box-slice`, the second assertion** (Core), for a small and old `X`: at every outer field
-`V`, `ν̄^r_X` has the density `V' ↦ w^r_X(V'^{u_{V'}})/𝒩^r_X` with respect to the Haar measure of
-the field on the bonds with an end in `Λ_X`. -/
+/-- **`lem:box-slice`, the second assertion** (Core), for a small and old `X`: `ν̄^r_X` has the
+density `V' ↦ w^r_X(V'^{u_{V'}})/𝒩^r_X` with respect to the Haar measure of the field on the bonds
+with an end in `Λ_X`, at an outer field `V` at which the weight is a Borel function of the field on
+these bonds. -/
+theorem boxMeasureGaugeAt_eq_withDensity_of_measurable {V : GField G (C.cellNum n)}
+    (hw : Measurable fun v : ℓ.treatedBoxBonds P X → G.carrier ↦
+      ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V)) :
+    ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
+      (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
+        fun v ↦ ENNReal.ofReal (ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V)) :=
+  Label.boxMeasureGaugeAt_eq_withDensity_of_measurable (hX.boxGaugeForest R) hw
+
+/-- **`lem:box-slice`, the second assertion** (Core), for a small and old `X`, at every outer field
+`V`, under `IsBoxWeightMeasurable` (`IsSmallOld.boxMeasureGaugeAt_eq_withDensity_of_measurable`). -/
 theorem boxMeasureGaugeAt_eq_withDensity (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
     (V : GField G (C.cellNum n)) :
     ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
       (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
         fun v ↦ ENNReal.ofReal (ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V)) :=
-  Label.boxMeasureGaugeAt_eq_withDensity (hX.boxGaugeForest R) H V
+  hX.boxMeasureGaugeAt_eq_withDensity_of_measurable (measurable_boxWeight_glue_left H V)
 
 end IsSmallOld
 

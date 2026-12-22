@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.OneLoopWindow
+import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.StepBeta
 import CoreLean.WilsonLoop.Proof.RunFamily
 import CoreLean.WilsonLoop.Statement
@@ -705,6 +706,9 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
   -- (`TubeSetting.HasRIntegralsSteps`, ledger #675).
   have _ := @RunData.HasCoreNumbers.isBoxWeightMeasurable
+  -- The clause `𝒩^r_X ≠ 0` of the same hypotheses is `prop:box-denominator`, here with the density
+  -- `eq:box-density` of the laws of the boxes, for the constants of the construction (ledger #818).
+  have _ := @exists_box_density
   -- The condition `E^c_0 γ^{κ₀ - 4} ≤ E₀` of the constants of the terms holds for small `γ`.
   have _ := @TermConstants.eventually_Ec_le_E₀
   sorry

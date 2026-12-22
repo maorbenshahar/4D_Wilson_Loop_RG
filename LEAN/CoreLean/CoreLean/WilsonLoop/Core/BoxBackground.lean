@@ -51,7 +51,8 @@ the box, the closed graph of the box problem with its Borel observables, proves
 
 * `CoreLean.WilsonLoop.CubeTestParams.boxBackground_spec`, `boxBackground_eq_of_mem`,
   `boxBackground_mem_extensions`: `V^r_Λ` is the critical small extension equal to `1` on `G_r`
-  where there is exactly one; it extends `V_n`.
+  where there is exactly one; it extends `V_n`.  `CubeTestParams.boxBackground_glue`: it is a
+  function of the outer field.
 * `CoreLean.WilsonLoop.CubeTestParams.HasFreeCriticalOrbit.hasBoxBackground`,
   `HasFreeCriticalOrbit.hasBoxBackground_of_eq_box`, `BoxBackgroundProperty.hasBoxBackground`:
   where the critical orbit exists there is exactly one (the remark after `def:box-background`).
@@ -194,6 +195,21 @@ theorem boxBackground_mem_extensions :
   · exact (boxBackground_spec hV).1.1.1
   · rw [boxBackground_of_not_hasBoxBackground hV]
     exact GField.self_mem_extensions _ V
+
+/-- **`V^r_Λ` is a function of the outer field** (Core, `def:box-background`(iii)), where it is
+defined: its critical small extensions are those of every field which agrees with `V` off the
+bonds with an end in `Λ`. -/
+theorem boxBackground_glue {V : GField G (C.cellNum n)} (hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V)
+    (v : C.bondsMeeting n hn Λ → G.carrier) :
+    P.boxBackground 𝔱 n hn Z Λ s h (GField.glue _ v V) = P.boxBackground 𝔱 n hn Z Λ s h V := by
+  have key (W : GField G (C.cellNum n)) :
+      (GField.glue _ v V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h ↔
+        (V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h := by
+    simp only [boxCriticalGraph, freeCriticalSet, Scales.smallExtensions, Set.mem_ofPred_eq,
+      GField.extensions_eq_of_mem (GField.glue_mem_extensions _ v V)]
+  have hV' : P.HasBoxBackground 𝔱 n hn Z Λ s h (GField.glue _ v V) :=
+    (existsUnique_congr key).2 hV
+  exact boxBackground_eq_of_mem hV' ((key _).2 (boxBackground_spec hV))
 
 /-- **Where the critical orbit exists, exactly one critical small extension equals `1` on `G_r`**
 (Core, the remark after `def:box-background`, used in the proof of `prop:box-general`(i)), as soon
