@@ -284,7 +284,9 @@ the numbers `O` of `lem:old-tests`, at the step of the label `ℓ` with the choi
 `thm:fluctuation-coordinates`: those on the scale of the fluctuation (`FluctuationScaleHyp`), those
 of `lem:old-tests` on the parameters with `ε̂` (`OldTestsParams`), those on the numbers
 (`BoundaryChangeNumbers`: `ϑ_n ≤ c_bc`, `(L + 9) M₂ ≤ M`, `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` and
-`12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`), and `Λ_n ⊆ W`.
+`12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`), and `𝖸 ⊆ W` for the region
+`𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` of the boundary field, for `n ≥ 1` the Core's clause `Λ_n ⊆ W`
+(`LocalisedBackgroundHyp`).
 None of them reads the field `V_n` or the data: the Core's `lem:step-term` asks them once for the
 parameters ("whose hypotheses on the parameters are among ours"), and they move between the
 choices with the same region (`BoundaryChangeParams.of_region_eq`). -/
@@ -294,8 +296,8 @@ structure BoundaryChangeParams (B : BoundaryChangeConstants) (O : OldTestsConsta
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε g a₈ : ℝ) : Prop
     extends H.FluctuationScaleHyp O n g a₈, H.OldTestsParams O ℓ σ hLR W ε,
       H.BoundaryChangeNumbers B O n ε where
-  /-- The support contains `Λ_n`. -/
-  Λ_subset : ℓ.Λ n ⊆ W.sites
+  /-- The support contains the region `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` of the boundary field. -/
+  boundaryRegion_subset : (ℓ.step σ hLR).boundaryRegion n ⊆ W.sites
 
 /-- **The hypotheses of `prop:boundary-change`** (Core) for the numbers `B` and the numbers `O` of
 `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the field `V_n`, the data `V`
@@ -303,7 +305,7 @@ of the label, the support `W` of the new sequence, the number `ε̂`, the coupli
 number `a_8` of `thm:fluctuation-coordinates`: those on the parameters (`BoundaryChangeParams`),
 those which the proof of (i) reads (`LocalisedBackgroundHyp`: the regularity of the data of the new
 sequence with the constant `ε'` on `W`, which the Core's proofs of `lem:old-tests`(iii) and of the
-proposition use, with the hypotheses of `lem:old-tests` and `Λ_n ⊆ W`, which both parents share),
+proposition use, with the hypotheses of `lem:old-tests` and `𝖸 ⊆ W`, which both parents share),
 and the non-vanishing plaquette tests of `def:step-regions`(i) on `Ω^{∼2}_{n+1}`. -/
 structure BoundaryChangeHyp (B : BoundaryChangeConstants) (O : OldTestsConstants)
     (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1))
@@ -323,13 +325,16 @@ variable {H} {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ : ℕ}
 omit [CompactSpace G.carrier] in
 /-- **The hypotheses on the parameters read a choice through its region and a support through its
 sites** (`OldTestsParams.of_region_eq`): they move between two choices of the step with the same
-region, such as `σ` and `σ.setR R`, and two supports of them with the same sites. -/
+region, such as `σ` and `σ.setR R`, and two supports of them with the same sites.  The clause
+`𝖸 ⊆ W` moves although `𝖸` reads `Λ_{n+1}`, as `Ω^∼_{n+1} ⊆ W`
+(`Label.boundaryRegion_step_subset_iff`). -/
 theorem of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region = σ'.region)
     {W' : (ℓ.step σ' hLR).toDomainSeq.Support eM₁ heM₁ R₂} (hW : W.sites = W'.sites)
     (h : H.BoundaryChangeParams B O ℓ σ hLR W ε g a₈) :
     H.BoundaryChangeParams B O ℓ σ' hLR W' ε g a₈ :=
   { h.toFluctuationScaleHyp, h.toOldTestsParams.of_region_eq hσ hW, h.toBoundaryChangeNumbers with
-    Λ_subset := hW ▸ h.Λ_subset }
+    boundaryRegion_subset := Label.boundaryRegion_step_subset.trans <|
+      hσ ▸ hW ▸ (Label.boundaryRegion_step_subset_iff h.enlarge_subset).1 h.boundaryRegion_subset }
 
 variable (h : H.BoundaryChangeParams B O ℓ σ hLR W ε g a₈)
 include h

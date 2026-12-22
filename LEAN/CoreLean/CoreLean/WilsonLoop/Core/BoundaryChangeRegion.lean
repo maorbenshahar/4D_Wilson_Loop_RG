@@ -9,8 +9,8 @@ forms the terms of the new density from a term of `eq:step-identity` in three mo
 1. it inserts `1 = Σ_Λ 𝟏_Λ` over the unions `Λ` of cubes of `𝗋_{n+1}`, where `𝟏_Λ(A)` is one if
    the region `Λ_{n+1}` of `def:step-regions`(vi) formed with the fluctuation `A` is `Λ`;
 2. in each summand it changes variables by the map `Ψ_{n+1}` of `def:boundary-field`(iv), which
-   reads `Λ_{n+1}` through the new label (the set `𝖸 = Λ_n \ Λ_{n+1}` of the boundary field), so
-   that the summand of `Λ` is changed by the `Ψ_{n+1}` of `Λ`;
+   reads `Λ_{n+1}` through the new label (the set `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` of the
+   boundary field), so that the summand of `Λ` is changed by the `Ψ_{n+1}` of `Λ`;
 3. it moves `𝟏_Λ` from `A = Ψ_{n+1}(A')` to `A'` by `prop:boundary-change`(iii).
 
 This file builds the layer of one region `Λ`.

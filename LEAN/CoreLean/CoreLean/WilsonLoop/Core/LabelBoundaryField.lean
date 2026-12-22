@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoundaryField
+import CoreLean.WilsonLoop.Core.CubeSystemSides
 import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
-import CoreLean.WilsonLoop.Core.StepRegionDistance
+import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
 /-!
@@ -29,8 +29,8 @@ in `Core/LabelBoundaryCovariance.lean`.
   the plaquette tests (`CubeTestParams`) with the transport rule `𝔱` and the Core's conditions
   `M ≥ L² M_c` and `M₁ ≤ M_c`; `CubeTestParams.toBoundaryNumbers`,
   `BoundaryParams.toBoundaryNumbers`: the numbers of a step for the sequence of a label.
-* `CoreLean.WilsonLoop.Label.boundaryRegion`: `𝖸 = cl(Λ_n \ Λ_{n+1})` (`def:boundary-field`(i)).
-* `CoreLean.WilsonLoop.Label.boundarySeq`: the sequence of a label localised to `𝖸`, of the order
+* `CoreLean.WilsonLoop.Label.boundarySeq`: the sequence of a label localised to the region `𝖸` of
+  `def:boundary-field`(i) (`Label.boundaryRegion`, `Core/LabelBoundaryRegion.lean`), of the order
   `n + 1`; `Label.boundaryData`: the mixed data of a configuration.
 * `CoreLean.WilsonLoop.Label.stepBoundaryField`: `𝐇^{(n)}(𝐔)` of a label of the order `≥ n + 1`,
   recorded on the bonds `𝖲 = Label.boundaryBonds (n + 1)` as a form of the fine lattice.
@@ -55,14 +55,15 @@ in `Core/LabelBoundaryCovariance.lean`.
   `eq:covariant-boundary-field` where that lies in `𝔤`.
 * `CoreLean.WilsonLoop.Label.distGE_compl_boundaryRegion_of_subset_siteNbhd`,
   `Label.mem_boundaryRegion_inter_minimalDomain_of_dinf_le`: the sites near the boundary of the
-  new domain `Ω_{n+1}` of a step lie deep in `𝖸`, in the domains `Ω_m(𝖸)`, `m ≤ n + 1`, of its
-  minimal sequence.
+  new domain `Ω_{n+1}` of a step lie deep in `𝖸`, in the domains `Ω_m(𝖸)` of its minimal sequence
+  whose depth is at most a cube of `𝗋_{n+1}`, such as `m = n + 1`
+  (`CubeSystem.minimalDepth_le_r_side`).
 * `CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq`: the localised sequence reaches the
   boundary of `Ω_{n+1}` (the remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.Label.mem_step_Ω_iff_of_dinf_le`: near the boundary of `Ω_{n+1}`, two close
   sites outside the localised domain lie on one side of it.
 * `CoreLean.WilsonLoop.Label.mem_boundaryRegion_of_mem_step_Ω`: the pairs of sites across the
-  boundary of `Ω_{n+1}` within `2 M R_{n+1} a_{n+1}` of each other lie in `𝖸`.
+  boundary of `Ω_{n+1}` within `M R_{n+1} a_{n+1}` of each other lie in `𝖸`.
 * `CoreLean.WilsonLoop.Label.boundaryData_gauge`: the mixed data at `𝐔^w` are those of the
   transformed averages.
 
@@ -151,29 +152,6 @@ end BoundaryParams
 namespace Label
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {ord : ℕ}
-
-/-- **The set `𝖸 = cl(Λ_n \ Λ_{n+1})`** (Core, `def:boundary-field`(i)) of a label, as a set of fine
-sites: the sites of `Λ_n` not in `Λ_{n+1}` (a closed union of cells, so the closure is the set
-itself).  For `n = 0`, `Λ₀ = 𝕋`. -/
-def boundaryRegion (ℓ : Label C ord) (n : ℕ) : Finset (Site C.size) := ℓ.Λ n \ ℓ.Λ (n + 1)
-
-@[simp]
-theorem mem_boundaryRegion {ℓ : Label C ord} {n : ℕ} {x : Site C.size} :
-    x ∈ ℓ.boundaryRegion n ↔ x ∈ ℓ.Λ n ∧ x ∉ ℓ.Λ (n + 1) :=
-  mem_sdiff
-
-/-- `𝖸 = Z_{n+1} \ Z_n`, with the regions of large fields `Z_j = Λ_jᶜ` (`Label.Z`). -/
-theorem boundaryRegion_eq_Z_sdiff (ℓ : Label C ord) (n : ℕ) :
-    ℓ.boundaryRegion n = ℓ.Z (n + 1) \ ℓ.Z n := by
-  ext x
-  simp [Z, and_comm]
-
-theorem boundaryRegion_subset (ℓ : Label C ord) (n : ℕ) : ℓ.boundaryRegion n ⊆ ℓ.Λ n :=
-  sdiff_subset
-
-theorem disjoint_boundaryRegion (ℓ : Label C ord) (n : ℕ) :
-    Disjoint (ℓ.boundaryRegion n) (ℓ.Λ (n + 1)) :=
-  sdiff_disjoint
 
 variable (P : BoundaryParams C G) (ℓ : Label C ord) (n : ℕ) (hn : n + 1 ≤ C.k)
 
@@ -282,58 +260,43 @@ omit [CompactSpace G.carrier] in
 /-- **The collar of the new domain of a step lies deep in `𝖸`** (Core, `def:step-regions` and the
 remark after it, as in the proofs of `lem:boundary-covariance`(i) and `prop:boundary-change`(iii)):
 for a label formed by a step, a set of sites within `d` of `Ω_{n+1}` and within `d'` of its
-complement is at the distance `D` from the complement of `𝖸 = Λ_n \ Λ_{n+1}`, if
-`D + d ≤ 8 M R_{n+1} a_{n+1}` and `D + d' ≤ 2 M R_{n+1} a_{n+1}`.  The new domain `Ω_{n+1}` is at
-the distance `8 M R_{n+1} a_{n+1}` from `Z_n = Λ_nᶜ` (`distGE_step_Ω_succ_compl_Λ`), and
-`Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` at the distance `2 M R_{n+1} a_{n+1}` from the complement of `Ω_{n+1}`
-(`distGE_step_Λ_succ_compl_Ω_succ`). -/
+complement is at the distance `D` from the complement of `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}`, if
+`D + d ≤ M R_{n+1} a_{n+1}` and `D + d' ≤ 2 M R_{n+1} a_{n+1}`.  The new domain `Ω_{n+1}` is at
+the distance `M R_{n+1} a_{n+1}` from the complement of `Λ_n ∩ Ω₁^∼`
+(`distGE_compl_boundaryRegion_step`), and `Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` at the distance
+`2 M R_{n+1} a_{n+1}` from the complement of `Ω_{n+1}` (`distGE_step_Λ_succ_compl_Ω_succ`). -/
 theorem distGE_compl_boundaryRegion_of_subset_siteNbhd {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {D d d' : ℕ}
-    (hd : D + d ≤ 8 * (C.r (n + 1) hk).side) (hd' : D + d' ≤ 2 * (C.r (n + 1) hk).side)
+    (hd : D + d ≤ (C.r (n + 1) hk).side) (hd' : D + d' ≤ 2 * (C.r (n + 1) hk).side)
     {A : Finset (Site C.size)} (hA : A ⊆ siteNbhd ((ℓ₀.step σ hLR).Ω (n + 1)) d)
     (hA' : A ⊆ siteNbhd ((ℓ₀.step σ hLR).Ω (n + 1))ᶜ d') :
-    DistGE D ((ℓ₀.step σ hLR).boundaryRegion n)ᶜ A := by
-  have h₁ : DistGE D A ((ℓ₀.step σ hLR).Λ n)ᶜ :=
-    (distGE_step_Ω_succ_compl_Λ.mono hd Subset.rfl Subset.rfl).siteNbhd.mono le_rfl hA
-      Subset.rfl
-  have h₂ : DistGE D A ((ℓ₀.step σ hLR).Λ (n + 1)) :=
-    (distGE_step_Λ_succ_compl_Ω_succ.symm.mono hd' Subset.rfl Subset.rfl).siteNbhd.mono le_rfl
-      hA' Subset.rfl
-  rw [boundaryRegion, compl_sdiff]
-  exact distGE_union_left.2 ⟨h₂.symm, h₁.symm⟩
+    DistGE D ((ℓ₀.step σ hLR).boundaryRegion n)ᶜ A :=
+  distGE_compl_boundaryRegion_step hd hA
+    ((distGE_step_Λ_succ_compl_Ω_succ.symm.mono hd' Subset.rfl Subset.rfl).siteNbhd.mono le_rfl
+      hA' Subset.rfl)
 
 omit [CompactSpace G.carrier] in
 /-- **The collar of the new domain of a step lies in the domains of the minimal sequence of `𝖸`**
-(Core, the remark after `def:minimal-sequence`, with `eq:block-size` and `def:step-regions`(vi)):
-for a label formed by a step, numbers `M₁ ≤ M_c` with `M ≥ L² M_c`, and `m ≤ n + 1`, a site within
-`d ≤ 6 M R_{n+1} a_{n+1}` of `Ω_{n+1}` and within `d' ≤ a_m` of its complement lies in
-`𝖸 ∩ Ω_m(𝖸)`.  It is at the distance `2 M R_{n+1} a_{n+1} - d'` from `𝖸ᶜ`
-(`distGE_compl_boundaryRegion_of_subset_siteNbhd`), which is at least the depth `t_m` of `Ω_m(𝖸)`
-(`mem_minimalDomain_of_distGE`), as `t_m + a_m ≤ 2 L² M_c a_m` (`minimalDepth_add_pow_le`). -/
+(Core, the remark after `def:minimal-sequence`, with `def:step-regions`(vi)): for a label formed by
+a step, a site within `d` of `Ω_{n+1}` and within `d'` of its complement lies in `𝖸 ∩ Ω_m(𝖸)`, if
+the depth `t_m` of `Ω_m(𝖸)` satisfies `t_m + d ≤ M R_{n+1} a_{n+1}` and
+`t_m + d' ≤ 2 M R_{n+1} a_{n+1}`: it is at the distance `t_m` from `𝖸ᶜ`
+(`distGE_compl_boundaryRegion_of_subset_siteNbhd`, `mem_minimalDomain_of_distGE`). -/
 theorem mem_boundaryRegion_inter_minimalDomain_of_dinf_le {ℓ₀ : Label C n} {hk : n < C.k}
-    {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {eMc M₁ : ℕ}
-    (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {m : ℕ} (hm : m ≤ n + 1) {d d' : ℕ}
-    (hd : d ≤ 6 * (C.r (n + 1) hk).side) (hd' : d' ≤ C.L ^ m) {x y y' : Site C.size}
-    (hy : y ∈ (ℓ₀.step σ hLR).Ω (n + 1)) (hyx : Blocks.dinf y x ≤ d)
+    {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {eMc M₁ m : ℕ}
+    (hm : eMc + m ≤ C.mT + C.k) {d d' : ℕ}
+    (hd : minimalDepth C.toScales eMc M₁ m + d ≤ (C.r (n + 1) hk).side)
+    (hd' : minimalDepth C.toScales eMc M₁ m + d' ≤ 2 * (C.r (n + 1) hk).side)
+    {x y y' : Site C.size} (hy : y ∈ (ℓ₀.step σ hLR).Ω (n + 1)) (hyx : Blocks.dinf y x ≤ d)
     (hy' : y' ∉ (ℓ₀.step σ hLR).Ω (n + 1)) (hy'x : Blocks.dinf y' x ≤ d') :
     x ∈ (ℓ₀.step σ hLR).boundaryRegion n ∩
       minimalDomain C.toScales eMc M₁ ((ℓ₀.step σ hLR).boundaryRegion n) m := by
-  -- the margin `t_m + a_m ≤ 2 L² M_c a_m ≤ 2 M R_{n+1} a_{n+1}`
-  have hmargin : minimalDepth C.toScales eMc M₁ m + C.L ^ m ≤ 2 * (C.r (n + 1) hk).side := by
-    refine (minimalDepth_add_pow_le hM₁ m).trans ?_
-    rw [C.r_side (j := n + 1) hk, CubeSystem.M, CubeSystem.R, mul_assoc, mul_assoc]
-    refine Nat.mul_le_mul_left 2 (Nat.mul_le_mul (Nat.pow_le_pow_right C.L_pos heMc) ?_)
-    exact (Nat.pow_le_pow_right C.L_pos hm).trans (Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _))
-  have hside := C.pow_le_r_side hm hk
-  have hpos := (C.r (n + 1) hk).side_pos
-  have h := distGE_compl_boundaryRegion_of_subset_siteNbhd (A := {x}) (d := d) (d' := d')
-    (D := 2 * (C.r (n + 1) hk).side - d') (by omega) (by omega)
-    (singleton_subset_iff.2 (mem_siteNbhd.2 ⟨y, hy, by rwa [Blocks.dinf_comm]⟩))
-    (singleton_subset_iff.2 (mem_siteNbhd.2 ⟨y', mem_compl.2 hy', by rwa [Blocks.dinf_comm]⟩))
-  refine mem_inter.2 ⟨?_, mem_minimalDomain_of_distGE (by have := C.eM_le_mT; omega)
-    (h.mono (by omega) Subset.rfl Subset.rfl)⟩
-  by_contra hxY
-  exact disjoint_left.1 (h.disjoint (by omega)) (mem_compl.2 hxY) (mem_singleton_self x)
+  refine mem_inter.2 ⟨?_, mem_minimalDomain_of_distGE hm <|
+    distGE_compl_boundaryRegion_of_subset_siteNbhd hd hd'
+      (singleton_subset_iff.2 (mem_siteNbhd.2 ⟨y, hy, by rwa [Blocks.dinf_comm]⟩))
+      (singleton_subset_iff.2 (mem_siteNbhd.2 ⟨y', mem_compl.2 hy', by rwa [Blocks.dinf_comm]⟩))⟩
+  exact mem_boundaryRegion_step_of_dinf_le hy (by rw [Blocks.dinf_comm]; omega)
+    (notMem_step_Λ_succ_of_dinf_le hy' (by rw [Blocks.dinf_comm]; omega))
 
 omit [CompactSpace G.carrier] in
 variable (P) in
@@ -350,9 +313,8 @@ This is the geometry on which the proof of `lem:boundary-covariance`(i) rests ("
 scales `n + 1` and `n`, which the localised sequence has away from the boundary of `𝖸`").
 
 The Core's argument: a point of `Ω_{n+1}` within `a_{n+1}` of its complement lies deep in `𝖸`, at
-the depth `t_{n+1}` of `Ω_{n+1}(𝖸)`, since `M₁ ≤ M_c`, `M ≥ L² M_c` and `R_{n+1} ≥ 1`
-(`mem_boundaryRegion_inter_minimalDomain_of_dinf_le`; the condition `hLR` is only that of
-`Label.step`). -/
+the depth `t_{n+1}` of `Ω_{n+1}(𝖸)`, since `M₁ ≤ M_c`, `M ≥ L² M_c` and `8 L R_{n+1} > 27`
+(`mem_boundaryRegion_inter_minimalDomain_of_dinf_le`, `CubeSystem.minimalDepth_le_r_side`). -/
 theorem distGE_step_Ω_sdiff_boundarySeq {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} :
     DistGE (C.L ^ (n + 1))
@@ -362,9 +324,12 @@ theorem distGE_step_Ω_sdiff_boundarySeq {ℓ₀ : Label C n} {hk : n < C.k}
   rw [mem_sdiff, boundarySeq_Ω, minimalΩ_of_le le_rfl, mem_inter, not_and] at hx
   obtain ⟨hxΩ, hxY⟩ := hx
   by_contra hlt
-  refine hxY hxΩ (mem_inter.1 (mem_boundaryRegion_inter_minimalDomain_of_dinf_le P.M₁_le
-    P.eMc_add_two_le le_rfl (Nat.zero_le _) (d' := Blocks.dinf x y) (by omega) hxΩ
-    (Blocks.dinf_self x).le (mem_compl.1 hy) (Blocks.dinf_comm y x).le)).2
+  have hdepth := C.minimalDepth_le_r_side (j := n + 1) hk P.M₁_le P.eMc_add_two_le hLR
+  have hside := C.pow_le_r_side (le_refl (n + 1)) hk
+  refine hxY hxΩ (mem_inter.1 (mem_boundaryRegion_inter_minimalDomain_of_dinf_le
+    (by have := P.eMc_add_two_le; have := C.eM_le_mT; omega) (d := 0) (d' := Blocks.dinf x y)
+    (by omega) (by omega) hxΩ (Blocks.dinf_self x).le (mem_compl.1 hy)
+    (Blocks.dinf_comm y x).le)).2
 
 omit [CompactSpace G.carrier] in
 variable (P) in
@@ -394,19 +359,20 @@ theorem mem_step_Ω_iff_of_dinf_le {ℓ₀ : Label C n} {hk : n < C.k} {σ : ℓ
 omit [CompactSpace G.carrier] in
 /-- **The bonds across the boundary of `Ω_{n+1}` lie in `𝖸`** (Core, `def:step-regions`, as in the
 proof of `lem:boundary-covariance`(i)): for a label formed by a step, a site of `Ω_{n+1}` and a site
-outside it at the `ℓ^∞`-distance at most `2 M R_{n+1} a_{n+1}` both lie in `𝖸 = Λ_n \ Λ_{n+1}`.
-The new domain `Ω_{n+1}` is at the distance `8 M R_{n+1} a_{n+1}` from `Z_n = Λ_nᶜ`
-(`mem_step_Λ_of_dinf_le`), and `Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` at the distance `2 M R_{n+1} a_{n+1}`
-from the complement of `Ω_{n+1}` (`notMem_step_Λ_succ_of_dinf_le`). -/
+outside it at the `ℓ^∞`-distance at most `M R_{n+1} a_{n+1}` both lie in
+`𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}`.  The new domain `Ω_{n+1}` is at the distance `M R_{n+1} a_{n+1}` from
+the complement of `Λ_n ∩ Ω₁^∼` (`mem_boundaryRegion_step_of_dinf_le`), and
+`Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` at the distance `2 M R_{n+1} a_{n+1}` from the complement of `Ω_{n+1}`
+(`notMem_step_Λ_succ_of_dinf_le`). -/
 theorem mem_boundaryRegion_of_mem_step_Ω {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {x x' : Site C.size}
     (hx : x ∈ (ℓ₀.step σ hLR).Ω (n + 1)) (hx' : x' ∉ (ℓ₀.step σ hLR).Ω (n + 1))
-    (hd : Blocks.dinf x x' ≤ 2 * (C.r (n + 1) hk).side) :
+    (hd : Blocks.dinf x x' ≤ (C.r (n + 1) hk).side) :
     x ∈ (ℓ₀.step σ hLR).boundaryRegion n ∧ x' ∈ (ℓ₀.step σ hLR).boundaryRegion n :=
-  ⟨mem_boundaryRegion.2
-      ⟨(ℓ₀.step σ hLR).Ω_succ_subset_Λ n hx, notMem_step_Λ_succ_of_dinf_le hx' hd⟩,
-    mem_boundaryRegion.2 ⟨mem_step_Λ_of_dinf_le hx (by rw [Blocks.dinf_comm]; omega),
-      fun h ↦ hx' ((ℓ₀.step σ hLR).Λ_subset_Ω _ h)⟩⟩
+  ⟨mem_boundaryRegion_step_of_dinf_le hx (by rw [Blocks.dinf_self]; omega)
+      (notMem_step_Λ_succ_of_dinf_le hx' (by omega)),
+    mem_boundaryRegion_step_of_dinf_le hx (by rwa [Blocks.dinf_comm])
+      fun h ↦ hx' ((ℓ₀.step σ hLR).Λ_subset_Ω _ h)⟩
 
 /-! #### The set `𝖲` and the boundary field with values in `𝔤` -/
 

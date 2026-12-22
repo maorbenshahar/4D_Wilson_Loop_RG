@@ -11,7 +11,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) proves `prop:boundary-change`(i), the bound
 `‖𝐇^{(n)}(b)‖ ≤ C₁₃ ε̂ e^{-δ₂ M₂ R_{n+1}}` on the bonds `𝖲` of a step, from three facts about the
 background `U_{n+1}` of the step (`lem:old-tests`(ii)) and the minimiser `U_𝖸` of the sequence
-localised to `𝖸 = cl(Λ_n \ Λ_{n+1})` (`def:boundary-field`(i)):
+localised to the region `𝖸` of `def:boundary-field`(i) (`Label.boundaryRegion`):
 
 * the transports `τ_x(U_{n+1})` of `eq:covariant-boundary-field` are trivial, the background being
   in the axial gauge (`lem:boundary-covariance`(ii), second statement), so that the boundary field
@@ -50,9 +50,8 @@ and derives from the first the identity `e^{i 𝐇^{(n)}(b)} V^{(n)}_𝖸(b) = V
   deviation is within `r_G`.
 * `HistoryTests.BoundaryChangeStep.fieldAverage_background_eq_evaluationField`:
   `V^{(n)} = M^n(U_{n+1})` at the log radius of the boundary field.
-* `CoreLean.WilsonLoop.Label.isUnion_grid_boundaryRegion`: `𝖸` is a union of cubes of the grids
-  finer than `π_n`; `HistoryTests.MinimiserSetting.minimiserHyp_boundarySeq`: the hypotheses of
-  `thm:minimiser` hold for the localised sequence on `𝖸`.
+* `HistoryTests.MinimiserSetting.minimiserHyp_boundarySeq`: the hypotheses of `thm:minimiser` hold
+  for the localised sequence on `𝖸`.
 * `HistoryTests.BoundaryChangeStep.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds`:
   the ends of the bonds of the tests of the deviation off `Ω_{n+1}` lie deep in `𝖸`.
 * `HistoryTests.MinimiserSetting.backgroundTransportsTrivial`: the first fact, in the setting of
@@ -197,15 +196,17 @@ theorem norm_val_boundaryField_le {b : Fin 4 × Site (C.cellNum n)}
 omit [CompactSpace G.carrier] in
 /-- **The ends of the bonds of the tests of the deviation with no end in `Ω_{n+1}` lie deep in `𝖸`**
 (Core, the proof of `prop:boundary-change`(iii)): such a bond has its ends within
-`(s - 1)/2 + 2 m + a_n ≤ 4 M R_{n+1} a_{n+1}` of the centre of a cube `□''` of `𝗌_{n+1}` in
-`S_{n+1} ⊆ Ω_{n+1}` (`dinf_centre_le_of_mem_deviationBonds`), and outside `Ω_{n+1}`.  As
-`Ω_{n+1}` lies eight cubes of `𝗋_{n+1}` from `Z_n` and `Λ_{n+1} ⊂ Ω^{∼-2}_{n+1}` two cubes of
-`𝗋_{n+1}` from `Ω_{n+1}ᶜ`, they lie in `𝖸 = Λ_n \ Λ_{n+1}` at the distance `2 M R_{n+1} a_{n+1}`
-from its complement, which exceeds the depth `t_n ≤ 2 L² M_c a_n` of the domain `Ω_n(𝖸)` of the
-minimal sequence of `𝖸` (`M₁ ≤ M_c`, `L² M_c ≤ M`;
-`Label.mem_boundaryRegion_inter_minimalDomain_of_dinf_le`).  The hypotheses of the
+`(s - 1)/2 + 2 m + a_n` of the centre of a cube `□''` of `𝗌_{n+1}` in `S_{n+1} ⊆ Ω_{n+1}`
+(`dinf_centre_le_of_mem_deviationBonds`), and outside `Ω_{n+1}`.  As `Ω_{n+1}` lies a cube of
+`𝗋_{n+1}` from the complement of `Λ_n ∩ Ω₁^∼` and `Λ_{n+1} ⊂ Ω^{∼-2}_{n+1}` two cubes of `𝗋_{n+1}`
+from `Ω_{n+1}ᶜ`, they lie in `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` at the distance
+`M R_{n+1} a_{n+1} - ((s - 1)/2 + 2 m + a_n)` from its complement.  For `M_c ≤ M₂` and
+`R_{n+1} ≥ 50` this exceeds the depth `t_n ≤ 20 M_c a_n` of the domain `Ω_n(𝖸)` of the minimal
+sequence of `𝖸` (`CubeSystem.margin_add_s_side_add_m_side_le_r_side`,
+`Label.mem_boundaryRegion_inter_minimalDomain_of_dinf_le`).  The other hypotheses of the
 proposition are not needed. -/
 theorem mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds
+    (hP : S.P.eMc ≤ C.eM₂) (hR : 50 ≤ C.R (n + 1))
     {c : (C.s (n + 1) hk).Idx} (hc : c ∈ S.testCubes) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ deviationBonds n hk c) (hbΩ : b ∉ C.stepBonds hk σ.region) {x : Site C.size}
     (hx : x ∈ ({(C.cells n hk.le).centre b.2, (C.cells n hk.le).centre (b.2 + unit _ b.1)} :
@@ -222,21 +223,20 @@ theorem mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds
     rcases mem_insert.1 hx with rfl | hx
     · exact hbΩ.1
     · exact mem_singleton.1 hx ▸ hbΩ.2
-  -- `x` is the centre of an end of `b`, within `(s - 1)/2 + 2 m + a_n ≤ 4 M R_{n+1} a_{n+1}` of
-  -- the centre of `□''`
+  -- `x` is the centre of an end of `b`, within `(s - 1)/2 + 2 m + a_n` of the centre of
+  -- `□''`
   obtain ⟨y, hyb, rfl⟩ : ∃ y ∈ bondEnds b, (C.cells n hk.le).centre y = x := by
     rcases mem_insert.1 hx with rfl | hx
     exacts [⟨_, Sym2.mem_mk_left _ _, rfl⟩, ⟨_, Sym2.mem_mk_right _ _, (mem_singleton.1 hx).symm⟩]
   have hd := dinf_centre_le_of_mem_deviationBonds hb hyb
-  have hs : (C.s (n + 1) hk).side ≤ (C.r (n + 1) hk).side :=
-    Nat.le_of_dvd (C.r (n + 1) hk).side_pos (C.s_side_dvd_r hk)
-  have hm : (C.m (n + 1) hk).side ≤ (C.s (n + 1) hk).side :=
-    Nat.le_of_dvd (C.s (n + 1) hk).side_pos (C.m_side_dvd_s hk)
-  have hLn := C.pow_le_m_side (Nat.le_add_right n 1) hk
-  have hs2 : ((C.s (n + 1) hk).side - 1) / 2 ≤ (C.s (n + 1) hk).side :=
-    (Nat.div_le_self _ _).trans (Nat.sub_le _ _)
-  exact Label.mem_boundaryRegion_inter_minimalDomain_of_dinf_le S.P.M₁_le S.P.eMc_add_two_le
-    n.le_succ (by omega) (Nat.zero_le (C.L ^ n)) hy hd hxΩ (Blocks.dinf_self _).le
+  have hmar := C.margin_add_s_side_add_m_side_le_r_side (j := n + 1) hk hP hR
+  have hn : C.L ^ n ≤ C.L ^ (n + 1) := Nat.pow_le_pow_right C.L_pos n.le_succ
+  have hdepth : minimalDepth C.toScales S.P.eMc S.P.M₁ n ≤ 21 * C.L ^ S.P.eMc * C.L ^ (n + 1) :=
+    (minimalDepth_le_twenty_mul (S := C.toScales) S.P.M₁_le n).trans
+      (Nat.mul_le_mul (Nat.mul_le_mul_right _ (by norm_num)) hn)
+  exact Label.mem_boundaryRegion_inter_minimalDomain_of_dinf_le
+    (by have := S.P.eMc_add_two_le; have := C.eM_le_mT; omega) (by omega) (d' := 0) (by omega)
+    hy hd hxΩ (Blocks.dinf_self _).le
 
 end BoundaryChangeStep
 
@@ -307,20 +307,6 @@ end OldTestsConstants
 
 /-! ### The localised sequence of a step in the setting of `thm:minimiser` -/
 
-namespace Label
-
-variable {C : CubeSystem} {ord : ℕ}
-
-/-- **`𝖸 = Λ_n \ Λ_{n+1}` is a union of cubes** of every grid finer than `π_n` (Core,
-`def:boundary-field`(i)): `Λ_n` is a union of cubes of `π_n` and `Λ_{n+1}` of `π_{n+1}`. -/
-theorem isUnion_grid_boundaryRegion (ℓ : Label C ord) {n : ℕ} (hn : n + 1 ≤ ord) {e : ℕ}
-    (he : e ≤ C.mT + C.k) (hle : e ≤ C.eM + n) :
-    (C.grid e he).IsUnion (ℓ.boundaryRegion n) :=
-  (((ℓ.isUnion_Λ n (by omega)).sdiff ((ℓ.isUnion_Λ (n + 1) hn).of_dvd
-    (Scales.grid_side_dvd _ _ (by omega)))).of_dvd (Scales.grid_side_dvd _ _ hle))
-
-end Label
-
 namespace HistoryTests.MinimiserSetting
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
@@ -336,8 +322,8 @@ theorem boundaryParams_eMc_eq (hS : H.MinimiserSetting K hr hG eMc) {P : Boundar
 /-- **`𝖸` as a support of the localised sequence** (Core, the remark after
 `def:minimal-sequence` and `def:localised-sequence`, `def:boundary-field`(i)): in the setting of
 `thm:minimiser` for the tests, for numbers `P` of the boundary field which extend those of the
-tests, `𝖸 = Λ_n \ Λ_{n+1}`, a union of cubes of `π_n` (`Label.isUnion_grid_boundaryRegion`), is a
-support of the sequence localised to it of a label of an order above `n`
+tests, `𝖸`, a union of cubes of the grids finer than `π_n` (`Label.isUnion_grid_boundaryRegion`),
+is a support of the sequence localised to it of a label of an order above `n`
 (`MinimiserSetting.localisedSupport`), for the numbers `M₁`, `R₂` of `K`. -/
 def boundarySupport (hS : H.MinimiserSetting K hr hG eMc) {ord : ℕ} (ℓ : Label C ord) {n : ℕ}
     (hn : n + 1 ≤ ord) {hnk : n + 1 ≤ C.k} {P : BoundaryParams C G}
@@ -361,8 +347,8 @@ theorem boundarySupport_sites (hS : H.MinimiserSetting K hr hG eMc) {ord : ℕ} 
 `def:boundary-field`(i): `U_𝖸` is the minimal configuration of the localised sequence on the
 support `𝖸`, by `thm:support`): in the setting of `thm:minimiser` for the tests, for numbers `P`
 of the boundary field which extend those of the tests, the sequence localised to
-`𝖸 = Λ_n \ Λ_{n+1}` of a label of an order above `n` fits the numbers `K`, and `𝖸` is a support of
-it (`boundarySupport`). -/
+`𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` of a label of an order above `n` fits the numbers `K`, and `𝖸` is a
+support of it (`boundarySupport`). -/
 theorem minimiserHyp_boundarySeq (hS : H.MinimiserSetting K hr hG eMc) {ord : ℕ}
     (ℓ : Label C ord) {n : ℕ} (hn : n + 1 ≤ ord) {hnk : n + 1 ≤ C.k} {P : BoundaryParams C G}
     (hP : P.toCubeTestParams = H.cubeTest) :

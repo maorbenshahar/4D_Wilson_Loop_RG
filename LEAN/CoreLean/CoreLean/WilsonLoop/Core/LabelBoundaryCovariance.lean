@@ -226,7 +226,7 @@ theorem background_boundaryData_gauge_of_notMem {ℓ₀ : Label C n} {hk : n < C
         fun z ↦ w ((ℓ₀.step σ hLR).toDomainSeq.stepCentre n hk z)).background b.1 b.2 := by
   rw [boundaryData_gauge]
   refine DomainSeq.background_boundaryData_gauge_apply _ _ w ?_
-  have hd : Blocks.dinf b.2 (b.2 + unit _ b.1) ≤ 2 * (C.r (n + 1) hk).side := by
+  have hd : Blocks.dinf b.2 (b.2 + unit _ b.1) ≤ (C.r (n + 1) hk).side := by
     rw [Blocks.dinf_comm]
     exact (dinf_add_unit _ _).trans (by have := (C.r (n + 1) hk).side_pos; omega)
   by_contra hne

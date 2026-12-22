@@ -12,7 +12,7 @@ of domains `{Ω_n}` with a block size `M ≥ M_c` and a separation `R ≥ 27` to
 with the domains `Ω_n(X)` of the minimal sequence of `X` (`def:minimal-sequence`).  It is a
 sequence of domains with the block size `M_c`, the separation `27`, and the support `X`.  The
 boundary fields of a step (`def:boundary-field`(i)) are formed with the minimiser of the sequence
-of the new label localised to `𝖸 = cl(Λ_n \ Λ_{n+1})`.
+of the new label localised to `𝖸 = cl(Λ_n \ Λ_{n+1})` (at the order `n = 0`, its part in `Ω₁^∼`).
 
 The localised sequence is the pointwise intersection (`DomainSeq.inter`, `Core/Sequence.lean`) of
 the given sequence with the minimal sequence of `X` of the order `p`, which is a sequence of

@@ -558,7 +558,9 @@ hypotheses of the proposition on the numbers (`BoundaryChangeNumbers`), which re
 theorem boundaryChangeParams {B : BoundaryChangeConstants} (hN : H.BoundaryChangeNumbers B O n T.ε)
     (σ : ℓ.StepChoice hk) (hΛ : ℓ.Λ n ⊆ (T.W σ.region).sites) :
     H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
-  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with Λ_subset := hΛ }
+  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with
+    boundaryRegion_subset := Label.boundaryRegion_step_subset.trans
+      ((Label.boundaryHull_subset _).trans hΛ) }
 
 /-- **The step of the fibre of `(W, V^{out}_n)`** (Core, the proof of `lem:step-term`, "The change
 of variables"): the step of `prop:boundary-change` at a choice `σ` and the reference field of the
