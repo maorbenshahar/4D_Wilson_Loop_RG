@@ -37,16 +37,22 @@ namespace CubeGrid
 
 variable {n : ℕ} [NeZero n] (g : CubeGrid n)
 
+-- The home of the next two lemmas is next to `CubeGrid.meeting` (`Core/SiteNeighbourhood.lean`);
+-- they are here to spare the many dependents of that file a rebuild.
 variable {g} in
-/-- The cubes which meet a union of cubes of the grid are the cubes of this union.  Its home is next
-to `CubeGrid.meeting` (`Core/SiteNeighbourhood.lean`); it is here to spare the many dependents of
-that file a rebuild. -/
+/-- The cubes which meet a union of cubes of the grid are the cubes of this union. -/
 @[simp]
 theorem meeting_unionSites (Y : Finset g.Idx) : g.meeting (g.unionSites Y) = Y := by
   ext c
   rw [mem_meeting_iff_exists_cubeOf_eq]
   exact ⟨fun ⟨x, hx, hxc⟩ ↦ hxc ▸ mem_unionSites.1 hx,
     fun hc ↦ ⟨g.centre c, mem_unionSites.2 (by rwa [cubeOf_centre]), cubeOf_centre c⟩⟩
+
+variable {g} in
+/-- The cubes which meet a union `X` of cubes of the grid are the cubes in `X`. -/
+theorem IsUnion.meeting_eq_inner {X : Finset (Site n)} (h : g.IsUnion X) :
+    g.meeting X = g.inner X := by
+  conv_lhs => rw [← h.unionSites_inner, meeting_unionSites]
 
 /-- **`X^{∼k}` for a set `X` of sites** (Core, `def:localisation`(ii)): the union of the cubes of
 the grid within `k` layers of the cubes which meet `X`. -/
@@ -66,6 +72,11 @@ theorem subset_enlargeSites (k : ℕ) (X : Finset (Site n)) : X ⊆ g.enlargeSit
 theorem enlargeSites_mono (k : ℕ) {X Y : Finset (Site n)} (h : X ⊆ Y) :
     g.enlargeSites k X ⊆ g.enlargeSites k Y :=
   unionSites_mono (Cubes.enlargeIter_mono (meeting_mono h) k)
+
+@[gcongr]
+theorem enlargeSites_mono_left {k l : ℕ} (hkl : k ≤ l) (X : Finset (Site n)) :
+    g.enlargeSites k X ⊆ g.enlargeSites l X :=
+  unionSites_mono (Cubes.enlargeIter_mono_left hkl _)
 
 theorem isUnion_enlargeSites (k : ℕ) (X : Finset (Site n)) : g.IsUnion (g.enlargeSites k X) :=
   isUnion_unionSites _
