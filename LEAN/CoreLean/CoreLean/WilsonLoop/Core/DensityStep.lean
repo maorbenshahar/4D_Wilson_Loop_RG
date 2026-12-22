@@ -359,8 +359,7 @@ theorem isPositive_newStepTerm (hpos : t.IsPositive) :
 `prop:boundary-change`, `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` for every region, and `ϑ_n ≤ (π/2) C₁₂ ε_n`.
 These are the clauses of `StepTermHyp` which the bound `|𝖨⟨F⟩| ≤ sup |F| 𝖨` and the identity
 `T(W ϱ) = ⟨F⟩ T ϱ` use (`Core/CarriedFactor.lean`).  They do not ask the regularity of the data
-(`StepTermHyp.dataRegular`), and so they hold at the order `0` as well, where the data `V₀` of
-`ϱ₀` need not be regular (ledger #891). -/
+(`StepTermHyp.dataRegular`). -/
 structure StepFactorHyp : Prop where
   /-- `Φ` is bounded.  Assumed; the Core proves it (the proof of `lem:step-term`, "The identity of
   the step"; ledger #922; for a density, `IsDensity.exists_norm_reducedIntegrand_le`). -/
@@ -393,14 +392,14 @@ density, `IsDensityTerm.hasHistorySupport`, or one with a further factor in its 
 terms of the numerator of [WL] `eq:carried-step`), its state off the Haar block reads the fields
 of the components (`StateLocal`), its integrand is integrable and its reduced integrand `Φ` is
 bounded and invariant on the fibres under the gauge transformations of the step; its data are
-regular with `ε' = 2 L² (1 + κ_s) ε̂` on `W⁺`, the supports of the setting lie in `W⁺`, the numbers
-satisfy the hypotheses of `prop:boundary-change` with
+regular with `ε' = 2 L² (1 + κ_s) ε̂` on the support `W(Ω_{n+1})` of every region whose weight does
+not vanish (`StepDataRegular`), the numbers satisfy the hypotheses of `prop:boundary-change` with
 `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n`, and the threshold of the regions is at most `ϑ_n`.
 
 For the terms of a density of an order `n ≥ 1`, `Φ` bounded is
 `IsDensity.exists_norm_reducedIntegrand_le` and the regularity of the data is
-`prop:history-regular`(i)
-(`IsDensity.complexIntegral_term_eq_integral_regionChangeSum`). -/
+`prop:history-regular`(i), on supports in `W⁺` (`DataRegular.stepDataRegular`,
+`IsDensity.complexIntegral_term_eq_integral_regionChangeSum`). -/
 structure StepTermHyp : Prop extends t.StepFactorHyp c T where
   /-- The integrand is carried by the history set and the support of `χ_n(Ω_n)` (`def:density`). -/
   hasHistorySupport : t.HasHistorySupport c
@@ -411,12 +410,11 @@ structure StepTermHyp : Prop extends t.StepFactorHyp c T where
   /-- `Φ` is invariant on almost every fibre under the gauge transformations of the step.
   Assumed; the Core proves it (the proof of `lem:step-term`; ledger #888). -/
   gaugeInvariant : f.IsStepGaugeInvariant c hk
-  /-- The data are regular with `ε' = 2 L² (1 + κ_s) ε̂` on `W⁺`.  Assumed; the Core proves it
-  from `prop:history-regular`(i) (ledger #889; for a density of an order `n ≥ 1`,
-  `IsDensityTerm.dataRegular`). -/
-  dataRegular : t.DataRegular c (c.historyTests.newDataConstant T.ε)
-  /-- The supports `W(Ω_{n+1})` of the setting lie in `W⁺`. -/
-  support_subset : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus
+  /-- The data are regular with `ε' = 2 L² (1 + κ_s) ε̂` on the support `W(Ω_{n+1})` of the setting,
+  for every region whose weight does not vanish.  Assumed; the Core proves it from
+  `prop:history-regular`(i) (ledger #889; for a density of an order `n ≥ 1`,
+  `IsDensityTerm.dataRegular` with `DataRegular.stepDataRegular`). -/
+  dataRegular : t.StepDataRegular c T
   /-- The threshold of the regions is at most `ϑ_n`. -/
   threshold_le : t' ≤ c.historyTests.ϑ n
 
@@ -449,8 +447,7 @@ theorem complexIntegral_eq_sum {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : 
           (fun V ↦ (F V : ℂ)) := by
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
   rw [h.hasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm h.stateLocal h.integrable
-    h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.boundaryHull_subset
-    h.ϑ_le
+    h.bounded h.gaugeInvariant T hT h.dataRegular hB hN h.boundaryHull_subset h.ϑ_le
     h.threshold_le hF hFb, Label.sum_stepTermIndex_eq_sum_univ t.label hk
       (g := fun Ω R Λ ↦ (t.newStepTerm c f T hT Ω R t' Λ).complexIntegral (fun V ↦ (F V : ℂ)))
       fun _ _ _ _ hΛ ↦ complexIntegral_newStepTerm_eq_zero_of_notMem_cascadeRegions hΛ _]
@@ -469,9 +466,7 @@ theorem mass_newStepTerm_ne_top (q : t.label.StepTermIndex hk) :
     (R := q.R) (t' := t') (Λ := q.newΛ) hpos
   rw [h.newStepTerm_eq hT] at hp ⊢
   exact hp.integrable_iff.1 (h.hasHistorySupport.integrable_stepTermIntegrand h.stateLocal
-    h.integrable
-    h.bounded h.gaugeInvariant T hT h.dataRegular h.support_subset hB hN h.boundaryHull_subset
-    h.ϑ_le
+    h.integrable h.bounded h.gaugeInvariant T hT h.dataRegular hB hN h.boundaryHull_subset h.ϑ_le
     h.threshold_le q.region (mem_powerset.2 q.R_subset) q.newΛ)
 
 /-- **`eq:step-term`, measure form: the image of a positive term under the average is the sum of
@@ -759,10 +754,8 @@ theorem StepData.IsConstruction.δ_le_newDataConstant (hσ : σ.IsConstruction �
     δ n ≤ c.historyTests.newDataConstant (σ.setting i).ε := by
   rw [hσ.ε_eq i]
   have hκ : 0 < c.historyTests.κs := (σ.setting i).hyp.numbers.κs_pos
-  have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
   have h0 : 0 ≤ max (c.ε n).toReal (δ n) := le_max_of_le_left ENNReal.toReal_nonneg
-  simp only [HistoryTests.newDataConstant]
-  exact (le_max_right _ _).trans (le_mul_of_one_le_left h0 (by nlinarith))
+  exact (le_max_right _ _).trans (c.historyTests.le_newDataConstant hκ.le h0)
 
 /-- **The hypotheses of `lem:step-term` for the step data of the construction at an order
 `n ≥ 1`** (Core, `lem:step-term` and its proof), from:
@@ -789,10 +782,10 @@ theorem StepData.IsConstruction.hyp (hσ : σ.IsConstruction δ)
     stateLocal := hσ.stateLocal i
     integrable := hint i
     gaugeInvariant := hΦu i
-    dataRegular := (CoreTerm.dataRegular_of_hasHistory (hσ.stateLocal i) (hhist i) hH hn hδ).mono
-      (hσ.δ_le_newDataConstant i)
-    support_subset := fun Ω ↦
-      (hσ.support_eq i Ω).subset.trans ((ϱ.term i).label.stepSupport_subset_supportPlus Ω)
+    dataRegular :=
+      ((CoreTerm.dataRegular_of_hasHistory (hσ.stateLocal i) (hhist i) hH hn hδ).mono
+        (hσ.δ_le_newDataConstant i)).stepDataRegular fun Ω ↦
+          (hσ.support_eq i Ω).subset.trans ((ϱ.term i).label.stepSupport_subset_supportPlus Ω)
     threshold_le := σ.threshold_le }
 
 /-- **The hypotheses of `lem:step-term` hold for a density of an order `n ≥ 1`** (Core,

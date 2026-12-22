@@ -443,8 +443,7 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
     (hΦu : f.IsStepGaugeInvariant c hk) (hax : t.HasAxialBackground c c.historyTests.𝔱)
     (hhist : f.IsHistoryComplete c)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
-    (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus)
+    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T)
     (hΓ : ∀ᵐ φ ∂f.componentMeasure, (T.componentFibre hT f φ).InnerFormsPosDef)
     {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
@@ -467,7 +466,7 @@ theorem IsDensityTerm.complexIntegral_eq_integral_regionInnerTerm
           ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
   obtain ⟨M, hM⟩ := hΦb
   rw [ht.hasHistorySupport.complexIntegral_eq_integral_regionChangeSum hf hint
-    (by rw [ht.reducedIntegrand_eq]; exact ⟨M, hM⟩) hΦu T hT hreg hW hB hN hΛ ht' hF hFb,
+    (by rw [ht.reducedIntegrand_eq]; exact ⟨M, hM⟩) hΦu T hT hreg hB hN hΛ ht' hF hFb,
     ht.fibreReducedIntegrand_eq f]
   refine integral_congr_ae ?_
   filter_upwards [hhist, hΓ] with φ hφ hΓφ

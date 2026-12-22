@@ -192,10 +192,11 @@ identity of the step for a term (`HasHistorySupport.complexIntegral_eq_integral_
 the integrand is carried by the history set and the support of `χ_n(Ω_n)`, the state off the Haar
 block reads the fields of the components, the integrand is integrable, the reduced integrand `Φ` is
 bounded and invariant on the fibres under the gauge transformations of the step, the data are
-regular with `ε' = 2 L² (1 + κ_s) ε̂` on `W⁺`, the reference families exist at every data, the
-supports lie in `W⁺`, the hypotheses of `prop:boundary-change` on the numbers with
-`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions), with `ϑ_n ≤ (π/2) C₁₂ ε_n`, for
-every bounded Borel function `F` of the gauge fields of `T^{(n+1)}`,
+regular with `ε' = 2 L² (1 + κ_s) ε̂` on the support of every region whose weight does not vanish
+(`StepDataRegular`), the reference families exist at every data, the hypotheses of
+`prop:boundary-change` on the numbers with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the
+regions), with `ϑ_n ≤ (π/2) C₁₂ ε_n`, for every bounded Borel function `F` of the gauge fields of
+`T^{(n+1)}`,
 
 `∫ F(M(V_n)) d𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}] = Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}} ∫ F d T^{(n+1)}`,
 
@@ -215,8 +216,7 @@ theorem HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm
     (hs : t.HasHistorySupport c) (hf : f.StateLocal) (hint : Integrable t.integrand t.measure)
     (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M) (hΦu : f.IsStepGaugeInvariant c hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
-    (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
+    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
     (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
@@ -228,13 +228,13 @@ theorem HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm
         (t.stepTerm c f T hT Ω R t' Λ
           (t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (hΛ Ω))).complexIntegral
           (fun V ↦ (F V : ℂ)) := by
-  rw [hs.complexIntegral_eq_integral_regionChangeSum hf hint hΦb hΦu T hT hreg hW hB hN hΛ ht' hF
+  rw [hs.complexIntegral_eq_integral_regionChangeSum hf hint hΦb hΦu T hT hreg hB hN hΛ ht' hF
     hFb]
   have hI : ∀ Ω, ∀ R ∈ (t.label.regionInnerCubes Ω).powerset, ∀ Λ,
       Integrable (t.regionChangeFibre c f T hT Ω R t' Λ F) f.componentMeasure :=
     fun Ω R hR Λ ↦ integrable_regionChangeFibre hΦb hB hN (hΛ Ω) (mem_powerset.1 hR) hϑ
       (t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (hΛ Ω))
-      (hs.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hW hB hN hΛ hϑ ht' Ω hR Λ) hF hFb
+      (hs.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hB hN hΛ hϑ ht' Ω hR Λ) hF hFb
   calc ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreReducedIntegrand c φ)
           ∂f.componentMeasure
       = ∫ φ, ∑ Ω : t.label.newRegions hk, ∑ R ∈ (t.label.regionInnerCubes Ω).powerset, ∑ Λ,
@@ -249,7 +249,7 @@ theorem HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm
     _ = _ := Finset.sum_congr rfl fun Ω _ ↦ Finset.sum_congr rfl fun R hR ↦
         Finset.sum_congr rfl fun Λ _ ↦ (complexIntegral_stepTerm hΦb hB hN (hΛ Ω)
           (mem_powerset.1 hR) hϑ _
-          (hs.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hW hB hN hΛ hϑ ht' Ω hR Λ) hF
+          (hs.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hB hN hΛ hϑ ht' Ω hR Λ) hF
           hFb).symm
 
 end CoreTerm

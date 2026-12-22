@@ -413,8 +413,8 @@ theorem lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
 integral of the norm of `χ_n(Ω_n) Φ`** (implicit in the Core; the argument here applies
 `thm:step-identity` to `‖Φ‖`, the norm form of the positivity of the terms (proof of
 `thm:inductive`(i))), under the hypotheses of `integral_labelTest_eq_sum_regionChangeTerm` with
-`ϑ_n ≤ (π/2) C₁₂ ε_n` and with the regularity of the data in the form of the Core, for a bounded
-Borel `Φ`:
+`ϑ_n ≤ (π/2) C₁₂ ε_n`, with the regularity of the data asked where the weight of the region does
+not vanish, for a bounded Borel `Φ`:
 
 `Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}} ∫⁻∫⁻∫⁻ ‖stepTermIntegrand Φ‖ dA'^{out} dW dV^{out}_n ≤
   ∫⁻ ‖χ_n(Ω_n) Φ(V_n)‖ dV_n`.
@@ -431,6 +431,7 @@ theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
       H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
         IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
           (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε)) :
     ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, ∑ Λ,
@@ -457,7 +458,7 @@ theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     rw [ENNReal.ofReal_sum_of_nonneg fun R _ ↦ sum_nonneg fun Λ _ ↦ hI Ω R Λ]
     exact Finset.sum_congr rfl fun R _ ↦ (ENNReal.ofReal_sum_of_nonneg fun Λ _ ↦ hI Ω R Λ).symm
   have hid := integral_labelTest_eq_sum_regionChangeTerm T hB hN hΛ ht' hΨm hΨb (hΦu.comp _)
-    (fun σ Vj hne _ ↦ hreg σ Vj (smul_ne_zero (left_ne_zero_of_smul hne)
+    (fun σ Vj hne ↦ hreg σ Vj (smul_ne_zero (left_ne_zero_of_smul hne)
       (norm_ne_zero_iff.1 (right_ne_zero_of_smul hne)))) (f := fun _ ↦ 1) measurable_const
     ⟨1, fun _ ↦ by simp⟩
   refine (sum_le_sum fun Ω _ ↦ sum_le_sum fun R hR ↦ sum_le_sum fun Λ _ ↦
@@ -535,8 +536,7 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
     (hf : f.StateLocal) (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
     (hΦu : f.IsStepGaugeInvariant c hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
-    (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
+    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
     (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
@@ -556,7 +556,7 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
   simp_rw [hs.integrand_fibrePoint f]
   exact (T.componentFibre hT f φ).sum_lintegral_enorm_stepTermIntegrand_le hB hN hΛ hϑ ht'
     (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable ⟨M, fun _ ↦ hM _⟩ hφ
-    fun σ Vj hne ↦ hreg.isRegularData_fibre hs hf (hW σ.region) φ Vj hne
+    fun σ Vj hne hσ ↦ hreg.isRegularData_fibre hs hf φ Vj hne σ.region hσ
 
 /-- **The integrand of each new term is integrable** (Core, `lem:step-term`, `def:density`(iv) and
 `thm:inductive`(i) with its proof, "The positivity of the terms": the new terms are terms of
@@ -570,8 +570,7 @@ theorem HasHistorySupport.integrable_stepTermIntegrand (hs : t.HasHistorySupport
     (hf : f.StateLocal) (hint : Integrable t.integrand t.measure)
     (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M) (hΦu : f.IsStepGaugeInvariant c hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
-    (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
+    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
     (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
@@ -582,7 +581,7 @@ theorem HasHistorySupport.integrable_stepTermIntegrand (hs : t.HasHistorySupport
   refine ⟨(t.measurable_stepTermIntegrand c f T hT Ω R t' Λ hB hN (hΛ Ω)).aestronglyMeasurable,
     lt_of_le_of_lt ?_ hint.2⟩
   refine le_trans ?_
-    (hs.sum_lintegral_enorm_stepTermIntegrand_le hf hΦb hΦu T hT hreg hW hB hN hΛ hϑ ht')
+    (hs.sum_lintegral_enorm_stepTermIntegrand_le hf hΦb hΦu T hT hreg hB hN hΛ hϑ ht')
   refine le_trans ?_ (single_le_sum (fun _ _ ↦ (zero_le : (0 : ℝ≥0∞) ≤ _)) (mem_univ Ω))
   refine le_trans ?_ (single_le_sum (fun _ _ ↦ (zero_le : (0 : ℝ≥0∞) ≤ _)) hR)
   exact single_le_sum (f := fun Λ ↦ ∫⁻ y, ‖t.stepTermIntegrand c f T hT Ω R t' Λ y‖ₑ

@@ -134,6 +134,17 @@ def stepRegionWeight (Ω : Finset (C.r (n + 1) hk).Idx) (g : ℝ) (Vn : GField G
       ((C.cells (n + 1) hk).pointsIn ((C.r (n + 1) hk).unionSites Ω)) Vn *
     H.stepZeta ℓ hk g Ω Vn (stepAverage C.toScales H.cubeTest.hr n hk Vn)
 
+variable {H ℓ} in
+/-- **The tests of the step pass where the weight of the region does not vanish**: the tests
+`χ_{n+1}(Ω)` and `χ'_n(Ω)` and the factor `ζ(Ω^c)`, which has the tests of the cubes off `Ω`, are
+factors of the weight (`stepTestsPass_of_deviationTestProduct_ne_zero`). -/
+theorem stepTestsPass_of_stepRegionWeight_ne_zero {σ : ℓ.StepChoice hk} {g : ℝ}
+    {Vn : GField G (C.cellNum n)} (h : H.stepRegionWeight ℓ σ.region g Vn ≠ 0) :
+    H.StepTestsPass ℓ σ Vn := by
+  rw [stepRegionWeight, mul_ne_zero_iff, mul_ne_zero_iff, mul_ne_zero_iff] at h
+  obtain ⟨⟨⟨hχ, hχ'⟩, -⟩, hζ⟩ := h
+  exact stepTestsPass_of_deviationTestProduct_ne_zero (mul_ne_zero hχ hζ) hχ'
+
 /-- **The factors of a region when the old tests are removed** (Core, the proof of
 `thm:step-identity`, "The old test functions"), for a set `Ω` of cubes of `𝗋_{n+1}`, at a gauge
 field `V_n`:
@@ -515,17 +526,13 @@ theorem isNearReference_of_stepReducedWeight_smul_ne_zero
   obtain ⟨hw, hΦ0⟩ := smul_ne_zero_iff.1 hne
   rw [← T.holds.labelTest_mul_stepRegionWeight T.hyp.numbers Ω T.g Vn] at hw
   obtain ⟨hl, hw⟩ := mul_ne_zero_iff.1 hw
-  have hw₀ := hw
-  rw [stepRegionWeight, mul_ne_zero_iff, mul_ne_zero_iff, mul_ne_zero_iff] at hw
-  obtain ⟨⟨⟨hχ, hχ'⟩, -⟩, hζ⟩ := hw
   have hF : Vn ∈ GField.extensions ℓ.haarBonds T.F := fun b hb ↦
     (hVn b fun h ↦ hb (ℓ.stepBonds_subset_haarBonds Ω h)).trans
       (GField.glue_mem_extensions _ Vout T.F b fun h ↦ hb (ℓ.mem_stepOutBonds.1 h).1)
   have hreg' := hreg σ (GField.restrict ℓ.haarBonds Vn)
   rw [GField.glue_restrict_of_mem_extensions hF] at hreg'
-  exact T.isNearReference σ hVn
-    (stepTestsPass_of_deviationTestProduct_ne_zero (mul_ne_zero hχ hζ) hχ')
-    (hreg' (smul_ne_zero hl hΦ0) hw₀)
+  exact T.isNearReference σ hVn (stepTestsPass_of_stepRegionWeight_ne_zero hw)
+    (hreg' (smul_ne_zero hl hΦ0) hw)
 
 /-- **The change of variables on `𝖻(Ω_{n+1})`** (Core, the proof of `thm:step-identity`, "The
 change of variables"; `thm:fluctuation-coordinates`(ii), (iii), `lem:old-tests`(ii),
