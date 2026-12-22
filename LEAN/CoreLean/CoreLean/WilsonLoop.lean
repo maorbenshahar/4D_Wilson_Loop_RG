@@ -625,6 +625,8 @@ import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.NormsContinuous
 import CoreLean.WilsonLoop.Core.OldTests
 import CoreLean.WilsonLoop.Core.OldTestsExistence
+import CoreLean.WilsonLoop.Core.OldTestsParts
+import CoreLean.WilsonLoop.Core.OldTestsReference
 import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
