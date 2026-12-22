@@ -1,7 +1,7 @@
 import CoreLean.RetainedCloseTransports
 import CoreLean.RetainedDataExtension
 import CoreLean.WilsonLoop.Core.AxialSmallness
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 
 /-!
@@ -45,9 +45,8 @@ rule, such as `lem:old-tests`(i), take it as a hypothesis on the rule.
   fields and reads no transport of one field: a rule with the factors of a function with values in
   the centre of `G` at the points off the centres has it with the rule itself.  A statement on the
   Core's rules is one on `TransportRule.ofRetained t`.
-* **Homes.**  `Scales.meanDomain_of_close` belongs next to `Scales.meanDomain_of_plaqBoundHS`
-  (`Core/MeanTransport.lean`), and `norm_expU_I_smul_sub_one_le` next to `CoreLean.expU`; they are
-  here because these files have many dependents.
+* **Home.**  `Scales.meanDomain_of_close` belongs next to `Scales.meanDomain_of_plaqBoundHS`
+  (`Core/MeanTransport.lean`); it is here because that file has many dependents.
 
 ## References
 
@@ -66,16 +65,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- `‖e^{iZ} - 1‖ ≤ ‖Z‖` for a Hermitian matrix `Z` (Core, the proof of `lem:old-tests`(i), "The
-transports": "since `‖e^{iX} - 1‖ ≤ ‖X‖` for Hermitean `X`"). -/
-theorem norm_expU_I_smul_sub_one_le {Z : Mat} (hZ : Z.IsHermitian) :
-    ‖((expU (Complex.I • Z) : GLN) : Mat) - 1‖ ≤ ‖Z‖ := by
-  rw [expU_val]
-  refine (NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint ?_).trans_eq
-    (by rw [norm_smul, Complex.norm_I, one_mul])
-  rw [skewAdjoint.mem_iff, star_smul, show star Z = Z from hZ]
-  simp
 
 namespace WilsonLoop
 

@@ -151,6 +151,7 @@ import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.CarriedStep
 import CoreLean.WilsonLoop.Core.CellCentreDistance
+import CoreLean.WilsonLoop.Core.CentralBondEquation
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.CentralJacobian
@@ -1322,6 +1323,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Par
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.ReindexOver
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SumSMul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
@@ -1623,6 +1625,7 @@ import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
 import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 import CoreLean.WilsonLoop.GaugeGroup.Connected
 import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
+import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
 import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
@@ -1654,6 +1657,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 import CoreLean.WilsonLoop.GaugeGroup.LogChartContinuity
 import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+import CoreLean.WilsonLoop.GaugeGroup.LogarithmLipschitz
 import CoreLean.WilsonLoop.GaugeGroup.NearOne
 import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 import CoreLean.WilsonLoop.GaugeGroup.Polish
