@@ -223,7 +223,7 @@ the scales `0` and `n` (`exists_bondDeviation_fieldAverage_move_le`) applies for
 and `ρ < c'_4`. -/
 theorem IsMinimalOrbit.exists_movedAverageLe (hK : K.IsMinimalOrbit hr hG) :
     ∃ C₃' : ℝ, 0 ≤ C₃' ∧ ∃ c : ℝ, 0 < c ∧ ∀ eMc : ℕ, K.MovedAverageLe hr hG eMc c c C₃' := by
-  obtain ⟨c, hc, C, hC, h⟩ := exists_bondDeviation_fieldAverage_move_le hG hr L
+  obtain ⟨c, hc, C, hC, h⟩ := exists_bondDeviation_fieldAverage_move_le hr L
   have hB := K.one_le_B₃
   have hB₀ : 0 < K.B₃ := by linarith
   refine ⟨C, hC, min (c / K.B₃) (c / 2), lt_min (by positivity) (by positivity), fun eMc ↦ ?_⟩
