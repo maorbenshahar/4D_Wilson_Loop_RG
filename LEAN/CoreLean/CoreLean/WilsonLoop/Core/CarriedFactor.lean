@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.StepBoxTests
 import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Core.StepTermMonotone
+import CoreLean.WilsonLoop.Core.TermQuotient
 
 /-!
 # The factor which the step and the `𝐑`-operation carry — [WL] `eq:carried-step`
@@ -27,8 +28,6 @@ It also chooses the step data of the construction for a density, when there are 
 
 ## Main definitions
 
-* `ExpansionTerm.divIntegrand`: the quotient of a function of the fields of a term by its
-  integrand.
 * `Density.empty`, `Density.constructionStepData`, `Density.stepOpt`: the density without terms,
   the step data of the construction chosen for a density, and the step with optional data.
 * `Density.stepFactor`, `Density.stepOptFactor`: the factor which the step carries to the new
@@ -66,9 +65,10 @@ It also chooses the step data of the construction for a density, when there are 
 
 ## Implementation notes
 
-* **The quotient.**  `divIntegrand` is `F/F_ℓ`, which is `0` where `F_ℓ` vanishes (`div_zero`); on
-  the support of the term the integrand times the quotient is `F` (`integrand_mul_divIntegrand`),
-  and off it `F` vanishes as well for the new terms of a step (`newStepIntegrandMul_eq_zero`).
+* **The quotient.**  `ExpansionTerm.divIntegrand` (`Core/TermQuotient.lean`) is `F/F_ℓ`, which is
+  `0` where `F_ℓ` vanishes (`div_zero`); on the support of the term the integrand times the quotient
+  is `F` (`integrand_mul_divIntegrand`), and off it `F` vanishes as well for the new terms of a step
+  (`newStepIntegrandMul_eq_zero`).
 * **The premise of `lem:box-tests`.**  The new test function `χ_n(Ω'_n)` of a part of `𝐑` tests
   every cube of `𝗌_n` in a component `X` of the first class, and those outside `X^{∼-6}` in one of
   the second class; the cubes of `X \ (Ω_n ∪ X^{∼-6})` are tested by no factor of the integrand of
@@ -101,42 +101,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-/-! ### The quotient of a function by the integrand -/
-
-namespace ExpansionTerm
-
-variable {V : Type*} [MeasurableSpace V] (u : ExpansionTerm V) (F : u.Field → ℂ)
-
-/-- **The quotient of a function of the fields of a term by its integrand** ([WL], the factor
-`⟨F⟩` of `eq:carried-step`, the quotient of the inner integral with the carried factor by the inner
-integral): `F/F_ℓ`, which is `0` where the integrand `F_ℓ` vanishes. -/
-def divIntegrand (x : u.Field) : ℂ :=
-  F x / u.integrand x
-
-variable {u F}
-
-theorem divIntegrand_of_integrand_eq_zero {x : u.Field} (h : u.integrand x = 0) :
-    u.divIntegrand F x = 0 := by
-  rw [divIntegrand, h, div_zero]
-
-/-- On the support of the term, the integrand times the quotient is `F`. -/
-theorem integrand_mul_divIntegrand {x : u.Field} (h : u.integrand x ≠ 0) :
-    u.integrand x * u.divIntegrand F x = F x :=
-  mul_div_cancel₀ _ h
-
-/-- **The term multiplied by the quotient of `F` by its integrand has the integrand `F`**, if `F`
-vanishes where the integrand does. -/
-theorem integrand_mul_divIntegrand_eq (h : ∀ x, u.integrand x = 0 → F x = 0) (x : u.Field) :
-    u.integrand x * u.divIntegrand F x = F x := by
-  by_cases hx : u.integrand x = 0
-  · rw [hx, zero_mul, h x hx]
-  · exact integrand_mul_divIntegrand hx
-
-theorem measurable_divIntegrand (hF : Measurable F) : Measurable (u.divIntegrand F) :=
-  hF.div u.measurable_integrand
-
-end ExpansionTerm
 
 /-! ### The invariance of the step with a factor -/
 
@@ -390,16 +354,12 @@ hypotheses with which the step carries a factor
 is `0`). -/
 theorem norm_stepFactor_le {σ : ϱ.StepData c hk} (h : σ.FactorHyp)
     (hpos : ϱ.toDensityExpansion.IsPositive) {B : ϱ.Index → ℝ} (hWb : ∀ i x, ‖W i x‖ ≤ B i)
-    (p : (ϱ.step σ).Index) (y : ((ϱ.step σ).term p).Field) : ‖stepFactor W σ p y‖ ≤ B p.1 := by
-  by_cases hy : ((ϱ.step σ).term p).integrand y = 0
-  · have h0 : stepFactor W σ p y = 0 := ExpansionTerm.divIntegrand_of_integrand_eq_zero hy
-    rw [h0, norm_zero]
-    exact (norm_nonneg _).trans (hWb p.1 (CoreTerm.stepTermBase (ϱ.term p.1) c
-      (σ.componentForm p.1) (σ.setting p.1) p.2.region p.2.R p.2.newΛ y))
-  · have key := (h p.1).norm_newStepIntegrandMul_le (t' := σ.threshold)
-      (σ.hasReferenceFamilies p.1) (hpos p.1) (hWb p.1) p.2.region p.2.R p.2.newΛ y
-    rw [← integrand_mul_stepFactor W σ p hy, norm_mul, mul_comm (B p.1)] at key
-    exact le_of_mul_le_mul_left key (norm_pos_iff.2 hy)
+    (p : (ϱ.step σ).Index) (y : ((ϱ.step σ).term p).Field) : ‖stepFactor W σ p y‖ ≤ B p.1 :=
+  ExpansionTerm.norm_divIntegrand_le
+    ((norm_nonneg _).trans (hWb p.1 (CoreTerm.stepTermBase (ϱ.term p.1) c
+      (σ.componentForm p.1) (σ.setting p.1) p.2.region p.2.R p.2.newΛ y)))
+    ((h p.1).norm_newStepIntegrandMul_le (t' := σ.threshold) (σ.hasReferenceFamilies p.1)
+      (hpos p.1) (hWb p.1) p.2.region p.2.R p.2.newΛ y)
 
 /-- **The factor of the step with optional data is bounded by the bound of the factor**, if the
 data satisfy the hypotheses with which the step carries a factor (`norm_stepFactor_le`). -/

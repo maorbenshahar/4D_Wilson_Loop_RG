@@ -693,6 +693,11 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistorySupport_rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
   have _ := @exists_boxDensity_le
+  -- It is positive, and it carries a bounded factor ([WL], `eq:carried-step`).
+  have _ := @DensityTerm.ComponentForm.ROperationData.isPositive_rIntegratedTerm
+  have _ := @DensityTerm.ComponentForm.ROperationData.measurable_rCarried
+  have _ := @DensityTerm.ComponentForm.ROperationData.integrand_mul_rCarried
+  have _ := @DensityTerm.ComponentForm.ROperationData.norm_rCarried_le
   sorry
 
 /-- **The terms of the run of a history have component forms whose state is local on the fibres**

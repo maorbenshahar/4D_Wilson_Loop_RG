@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Core.RIntegratedFields
 import CoreLean.WilsonLoop.Core.RTerm
+import CoreLean.WilsonLoop.Core.TermQuotient
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
 
 /-!
 # The part of `𝐑` on a term, the first class integrated out
@@ -235,37 +237,52 @@ omit hm hF
 
 /-! ### The carried factor -/
 
-variable (hL 𝔫 r s) in
-/-- **The carried factor `W` after the operation** ([WL], `eq:carried-step` for the operation `𝐑`):
-the quotient of the integral over the old fields of the first class with the factor `W` by the one
-without it. -/
-def rCarried (W : t.Field → ℂ) : f.RSpace P hL ρ → ℂ :=
-  fun y ↦ D.rIntegrand hL 𝔫 r s (fun x ↦ t.integrand x * W x) y /
-    D.rIntegrand hL 𝔫 r s t.integrand y
+section Carried
 
-theorem measurable_rCarried {W : t.Field → ℂ} (hW : Measurable W) :
-    Measurable (D.rCarried hL 𝔫 r s (ρ := ρ) W) :=
-  (D.measurable_rIntegrand hL 𝔫 r s ρ (t.measurable_integrand.mul hW)).div
-    (D.measurable_rIntegrand hL 𝔫 r s ρ t.measurable_integrand)
+open scoped ComplexOrder
+
+/-- The function under the integral over the first class is nonnegative, if `F` is. -/
+theorem mul_rWeight_nonneg [NeZero N] (hF : ∀ x, 0 ≤ F x) (y : f.RSpace P hL ρ) (β : D.RCoord ρ) :
+    0 ≤ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) :=
+  mul_nonneg (hF _) (Complex.zero_le_real.2 (D.rWeight_nonneg hL 𝔫 r s y β))
+
+/-- The new integrand of `F W` as the integral of the function of `F` with the factor `W`. -/
+theorem rIntegrand_mul (W : t.Field → ℂ) :
+    D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y =
+      ∫ β, (F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) • W (D.oldPoint y β) ∂D.rν ρ :=
+  integral_congr_ae (.of_forall fun _ ↦ mul_right_comm ..)
 
 /-- Where the integral of a nonnegative function over the first class converges and vanishes, so
 does the integral of its product with any factor. -/
-theorem rIntegrand_mul_eq_zero [NeZero N] (h0 : ∀ x, 0 ≤ (F x).re ∧ (F x).im = 0)
+theorem rIntegrand_mul_eq_zero [NeZero N] (hF : ∀ x, 0 ≤ F x)
     (hint : Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ))
     (h : D.rIntegrand hL 𝔫 r s F y = 0) (W : t.Field → ℂ) :
-    D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y = 0 := by
-  have hre (β : D.RCoord ρ) : (F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)).re =
-      (F (D.oldPoint y β)).re * D.rWeight hL 𝔫 r s y β := Complex.re_mul_ofReal ..
-  have hae := (integral_eq_zero_iff_of_nonneg (fun β ↦ (mul_nonneg (h0 _).1
-    (D.rWeight_nonneg hL 𝔫 r s y β)).trans_eq (hre β).symm) hint.re).1
-      ((integral_re hint).trans ((congrArg Complex.re h).trans Complex.zero_re))
-  refine integral_eq_zero_of_ae (hae.mono fun β hβ ↦ ?_)
-  have h1 : F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) = 0 :=
-    Complex.ext hβ (by simp [(h0 _).2])
-  change F (D.oldPoint y β) * W _ * (D.rWeight hL 𝔫 r s y β : ℂ) = 0
-  rw [mul_right_comm, h1, zero_mul]
+    D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y = 0 :=
+  (D.rIntegrand_mul W).trans
+    (integral_smul_eq_zero_of_nonneg (D.mul_rWeight_nonneg hF y) hint h _)
 
-open scoped ComplexOrder in
+/-- **The new integrand of `F W`, `F ≥ 0` and `‖W‖ ≤ M`**, is at most `M` times that of `F`, where
+the integral over the first class converges. -/
+theorem norm_rIntegrand_mul_le [NeZero N] (hF : ∀ x, 0 ≤ F x)
+    (hint : Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ))
+    {W : t.Field → ℂ} {M : ℝ} (hW : ∀ x, ‖W x‖ ≤ M) :
+    ‖D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y‖ ≤ M * ‖D.rIntegrand hL 𝔫 r s F y‖ :=
+  (congrArg _ (D.rIntegrand_mul W)).trans_le
+    (norm_integral_smul_le_of_nonneg (D.mul_rWeight_nonneg hF y) hint fun _ ↦ hW _)
+
+variable (hL 𝔫 r s) in
+/-- **The carried factor `W` after the operation** ([WL], `eq:carried-step` for the operation `𝐑`):
+the quotient of the integral over the old fields of the first class with the factor `W` by the
+integrand of the new term. -/
+def rCarried (W : t.Field → ℂ) : f.RSpace P hL ρ → ℂ :=
+  (D.rIntegratedTerm hL 𝔫 r s ρ).divIntegrand
+    (D.rIntegrand hL 𝔫 r s fun x ↦ t.integrand x * W x)
+
+theorem measurable_rCarried {W : t.Field → ℂ} (hW : Measurable W) :
+    Measurable (D.rCarried hL 𝔫 r s (ρ := ρ) W) :=
+  ExpansionTerm.measurable_divIntegrand
+    (D.measurable_rIntegrand hL 𝔫 r s ρ (t.measurable_integrand.mul hW))
+
 /-- **The new integrand times the carried factor is the new integrand of `F W`** ([WL],
 `eq:carried-step`), for a positive term, where the integral over the first class converges. -/
 theorem integrand_mul_rCarried [NeZero N] (ht : t.IsPositive) (W : t.Field → ℂ)
@@ -274,36 +291,23 @@ theorem integrand_mul_rCarried [NeZero N] (ht : t.IsPositive) (W : t.Field → �
     D.rIntegrand hL 𝔫 r s t.integrand y * D.rCarried hL 𝔫 r s W y =
       D.rIntegrand hL 𝔫 r s (fun x ↦ t.integrand x * W x) y := by
   by_cases h : D.rIntegrand hL 𝔫 r s t.integrand y = 0
-  · rw [h, zero_mul, D.rIntegrand_mul_eq_zero (fun x ↦ ?_) hint h W]
-    exact (Complex.nonneg_iff.1 (ht x)).imp id Eq.symm
-  · exact mul_div_cancel₀ _ h
+  · rw [h, zero_mul, D.rIntegrand_mul_eq_zero ht hint h W]
+  · exact ExpansionTerm.integrand_mul_divIntegrand
+      (u := (D.rIntegratedTerm hL 𝔫 r s ρ).toExpansionTerm) (x := y) h
 
-open scoped ComplexOrder in
 /-- **The carried factor keeps its bound** ([WL], `eq:carried-step`), for a positive term: it is a
 mean of the values of `W` at the old fields over the new one. -/
 theorem norm_rCarried_le [NeZero N] (ht : t.IsPositive) {W : t.Field → ℂ} {M : ℝ} (hM : 0 ≤ M)
     (hWM : ∀ x, ‖W x‖ ≤ M) (y : f.RSpace P hL ρ) :
     ‖D.rCarried hL 𝔫 r s W y‖ ≤ M := by
-  by_cases h : D.rIntegrand hL 𝔫 r s t.integrand y = 0
-  · rwa [rCarried, h, div_zero, norm_zero]
-  have hint : Integrable (fun β ↦ t.integrand (D.oldPoint y β) *
-      (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ) := by
-    by_contra hn
-    exact h (integral_undef hn)
-  have hnn (β : D.RCoord ρ) : 0 ≤ t.integrand (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) :=
-    mul_nonneg (ht _) (Complex.zero_le_real.2 (D.rWeight_nonneg hL 𝔫 r s y β))
-  rw [rCarried, norm_div, div_le_iff₀ (norm_pos_iff.2 h)]
-  have hnorm : ‖D.rIntegrand hL 𝔫 r s t.integrand y‖ =
-      ∫ β, ‖t.integrand (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)‖ ∂D.rν ρ := by
-    have h1 : D.rIntegrand hL 𝔫 r s t.integrand y =
-        ((∫ β, ‖t.integrand (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)‖ ∂D.rν ρ : ℝ) : ℂ) := by
-      rw [← integral_complex_ofReal]
-      exact integral_congr_ae (.of_forall fun β ↦ (RCLike.norm_of_nonneg' (hnn β)).symm)
-    rw [h1, Complex.norm_real, Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
-  rw [hnorm, ← integral_const_mul]
-  refine norm_integral_le_of_norm_le (hint.norm.const_mul M) (.of_forall fun β ↦ ?_)
-  rw [mul_right_comm, norm_mul, mul_comm]
-  exact mul_le_mul_of_nonneg_right (hWM _) (norm_nonneg _)
+  by_cases hint : Integrable (fun β ↦ t.integrand (D.oldPoint y β) *
+      (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ)
+  · exact ExpansionTerm.norm_divIntegrand_le hM (D.norm_rIntegrand_mul_le ht hint hWM)
+  · have h0 : D.rCarried hL 𝔫 r s W y = 0 := ExpansionTerm.divIntegrand_of_integrand_eq_zero
+      (u := (D.rIntegratedTerm hL 𝔫 r s ρ).toExpansionTerm) (x := y) (integral_undef hint)
+    rwa [h0, norm_zero]
+
+end Carried
 
 end DensityTerm.ComponentForm.ROperationData
 

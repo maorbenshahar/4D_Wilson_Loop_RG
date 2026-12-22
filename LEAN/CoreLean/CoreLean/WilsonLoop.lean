@@ -1030,6 +1030,7 @@ import CoreLean.WilsonLoop.Core.TermConstruction
 import CoreLean.WilsonLoop.Core.TermExpansion
 import CoreLean.WilsonLoop.Core.TermExponent
 import CoreLean.WilsonLoop.Core.TermFibre
+import CoreLean.WilsonLoop.Core.TermQuotient
 import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity

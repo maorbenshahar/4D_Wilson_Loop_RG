@@ -23,6 +23,10 @@ probability measure, or for countable families.
   (`MeasureTheory.integral_le_toReal_lintegral_ofReal`, and `..._mul` for `f ≤ gA`): bounds of
   integrals by numbers which are
   only known to be measurable after the fact.
+* For `f ≥ 0` with values in `𝕜`, `‖∫ f‖ = ∫ ‖f‖` (`MeasureTheory.norm_integral_of_nonneg`), so
+  that the integral of `f • W` with `‖W‖ ≤ M` is at most `M ‖∫ f‖`
+  (`MeasureTheory.norm_integral_smul_le_of_nonneg`): a mean of `W` keeps the bound of `W`.  If
+  `∫ f = 0`, then `∫ f • W = 0` for every `W` (`MeasureTheory.integral_smul_eq_zero_of_nonneg`).
 * A series of functions continuous on a set `s` of a second countable space, converging at every
   point of `s`, has only countably many terms which do not vanish on `s`
   (`exists_countable_forall_eq_zero_of_continuousOn`), so that it can be integrated term by term
@@ -41,7 +45,7 @@ index sets of the families are arbitrary.
 
 Mathlib candidates: the first in `Mathlib/Analysis/LocallyConvex/WithSeminorms.lean` or next to
 `norm_integral_le_integral_norm`, the second in
-`Mathlib/MeasureTheory/Integral/Bochner/ContinuousLinearMap.lean`, the last two in
+`Mathlib/MeasureTheory/Integral/Bochner/ContinuousLinearMap.lean`, the others in
 `Mathlib/MeasureTheory/Integral/DominatedConvergence.lean`.
 -/
 
@@ -154,6 +158,39 @@ theorem integral_le_toReal_lintegral_ofReal_mul {f g : X → ℝ} {A : ℝ} (hA 
   have := integral_le_toReal_lintegral_ofReal
     (by rw [h]; exact ENNReal.mul_ne_top hg ENNReal.ofReal_ne_top) hfg
   rwa [h, ENNReal.toReal_mul, ENNReal.toReal_ofReal hA] at this
+
+section Nonneg
+
+open scoped ComplexOrder
+
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
+  {f : X → 𝕜}
+
+/-- **The norm of the integral of a nonnegative function is the integral of the norm.** -/
+theorem norm_integral_of_nonneg (hf : ∀ x, 0 ≤ f x) : ‖∫ x, f x ∂μ‖ = ∫ x, ‖f x‖ ∂μ := by
+  have h : ∫ x, f x ∂μ = ((∫ x, ‖f x‖ ∂μ : ℝ) : 𝕜) := by
+    rw [← integral_ofReal]
+    exact integral_congr_ae (.of_forall fun x ↦ (RCLike.norm_of_nonneg' (hf x)).symm)
+  rw [h, RCLike.norm_ofReal, abs_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
+
+/-- **A bounded factor under the integral of a nonnegative function**: if `f ≥ 0` is integrable and
+`‖W‖ ≤ M`, then `‖∫ f • W‖ ≤ M ‖∫ f‖`. -/
+theorem norm_integral_smul_le_of_nonneg (hf : ∀ x, 0 ≤ f x) (hfi : Integrable f μ) {W : X → E}
+    {M : ℝ} (hW : ∀ x, ‖W x‖ ≤ M) : ‖∫ x, f x • W x ∂μ‖ ≤ M * ‖∫ x, f x ∂μ‖ := by
+  rw [norm_integral_of_nonneg hf, ← integral_const_mul]
+  refine norm_integral_le_of_norm_le (hfi.norm.const_mul M) (.of_forall fun x ↦ ?_)
+  rw [norm_smul, mul_comm]
+  exact mul_le_mul_of_nonneg_right (hW x) (norm_nonneg _)
+
+/-- **If the integral of a nonnegative integrable function vanishes, so does the integral of its
+product with any factor**: the function vanishes almost everywhere. -/
+theorem integral_smul_eq_zero_of_nonneg (hf : ∀ x, 0 ≤ f x) (hfi : Integrable f μ)
+    (h : ∫ x, f x ∂μ = 0) (W : X → E) : ∫ x, f x • W x ∂μ = 0 := by
+  have hae := (integral_eq_zero_iff_of_nonneg (fun _ ↦ norm_nonneg _) hfi.norm).1
+    ((norm_integral_of_nonneg hf).symm.trans (by rw [h, norm_zero]))
+  exact integral_eq_zero_of_ae (hae.mono fun x hx ↦ by simp [norm_eq_zero.1 hx])
+
+end Nonneg
 
 end MeasureTheory
 
