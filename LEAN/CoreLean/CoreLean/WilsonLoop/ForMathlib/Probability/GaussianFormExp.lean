@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Radical
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
 /-!
-# The Gaussian integral of the exponential of a quadratic form of low rank
+# Gaussian integrals of the exponential of a linear or a quadratic form of low rank
 
 Let `Q` be a positive definite quadratic form on a finite-dimensional real space `E`, `μ_Q` its
 Gaussian probability measure `Z⁻¹ e^{-Q/2} dx` (`ProbabilityTheory.gaussianOfForm`), and `K` a
@@ -14,10 +14,13 @@ the bound depends on the rank of `K` and not on the dimension of `E`.  The Balab
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) uses it in the step E of the proof of
 `lem:activity-term`, for the standard Gaussian measure of all the fields and a form which reads a
 field through its source on a few cubes; the statements for the standard Gaussian measure are in
-`CoreLean/WilsonLoop/Core/StdGaussianExp.lean`.
+`CoreLean/WilsonLoop/Core/StdGaussianExp.lean`.  For a linear functional `ℓ` in the exponent the
+integral is explicit, `∫ e^{-Q/2 + ℓ} dx = e^{½⟨ℓ, Q⁻¹ℓ⟩} ∫ e^{-Q/2} dx`.
 
 ## Main statements
 
+* `QuadraticMap.PosDef.integral_exp_neg_half_add`: **the Gaussian integral with a linear term**, for
+  every additive Haar measure; `QuadraticMap.PosDef.integrable_exp_neg_half_add`: it converges.
 * `ProbabilityTheory.integral_exp_neg_half_sub_le`:
   `∫ e^{-(Q - K)/2} dμ ≤ (1-θ)^{-r/2} ∫ e^{-Q/2} dμ` for every additive Haar measure `μ`;
   `integrable_exp_neg_half_sub`: the integral converges.
@@ -66,6 +69,29 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 section Haar
 
 variable [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
+
+/-- **The Gaussian integral with a linear term**:
+`∫ e^{-Q/2 + ℓ} dμ = e^{½⟨ℓ, Q⁻¹ℓ⟩} ∫ e^{-Q/2} dμ`, the exponential moments of the Gaussian measure
+of `Q` (`integral_exp_associated_gaussianOfForm`) for the functional `ℓ = Q(·, Q⁻¹ℓ)`. -/
+theorem _root_.QuadraticMap.PosDef.integral_exp_neg_half_add (hQ : Q.PosDef)
+    (ℓ : StrongDual ℝ E) : ∫ x, Real.exp (-Q x / 2 + ℓ x) ∂μ =
+      Real.exp (1 / 2 * Q.invBilinDual ℓ ℓ) * ∫ x, Real.exp (-Q x / 2) ∂μ := by
+  let _ : MeasureSpace E := ⟨μ⟩
+  have h := hQ.nondegenerate_associated
+  have hw := integral_exp_associated_gaussianOfForm hQ (Q.associatedInv ℓ)
+  simp_rw [QuadraticMap.associated_isSymm ℝ Q _ (Q.associatedInv ℓ),
+    QuadraticMap.associated_associatedInv h] at hw
+  rw [← tilted_eq_gaussianOfForm μ, integral_exp_tilted,
+    div_eq_iff (hQ.integral_exp_neg_half_pos μ).ne'] at hw
+  rw [QuadraticMap.invBilinDual_apply_self h, one_div_mul_eq_div]
+  exact hw
+
+/-- `e^{-Q/2 + ℓ}` is integrable for a positive definite form `Q` and a linear functional `ℓ`. -/
+theorem _root_.QuadraticMap.PosDef.integrable_exp_neg_half_add (hQ : Q.PosDef)
+    (ℓ : StrongDual ℝ E) : Integrable (fun x ↦ Real.exp (-Q x / 2 + ℓ x)) μ := by
+  refine .of_integral_ne_zero ?_
+  rw [hQ.integral_exp_neg_half_add μ ℓ]
+  exact (mul_pos (Real.exp_pos _) (hQ.integral_exp_neg_half_pos μ)).ne'
 
 /-- `e^{-(Q - K)/2}` is integrable for `Q` positive definite and `K ≤ θ Q`, `θ < 1`. -/
 theorem integrable_exp_neg_half_sub (hQ : Q.PosDef) (hθ : θ < 1) (hK : ∀ x, K x ≤ θ * Q x) :
