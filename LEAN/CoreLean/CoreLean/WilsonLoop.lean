@@ -795,6 +795,7 @@ import CoreLean.WilsonLoop.Core.SiteGraph
 import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.SmallCubeAverages
+import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.SmallOn
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
@@ -862,6 +863,7 @@ import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.Core.StepLocalisationField
 import CoreLean.WilsonLoop.Core.StepLocalisationWords
 import CoreLean.WilsonLoop.Core.StepMeanTransports
+import CoreLean.WilsonLoop.Core.StepMoment
 import CoreLean.WilsonLoop.Core.StepMoveField
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Core.StepOperators
@@ -1527,6 +1529,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.TendstoOfTails
 import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
