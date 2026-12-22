@@ -17,6 +17,8 @@ its values only (`χ^{(j)}_cpl`), and these do not change under the adjoint acti
 * `CoreLean.WilsonLoop.Label.stageOuterTransform`: the action of `u ∈ 𝒢_j` on the outer variables.
 * `CoreLean.WilsonLoop.Label.IsStageJointInvariant`: a function of the data and the outer variables
   is invariant under the joint action of `𝒢_j`.
+* `CoreLean.WilsonLoop.DependsOnNorms`: a function of a `1`-form depends on the norms of its values
+  only.
 
 ## Main statements
 
@@ -24,9 +26,8 @@ its values only (`χ^{(j)}_cpl`), and these do not change under the adjoint acti
   is trivial on `A'_i`, `i > j`, and at the bonds at whose starting site `ũ` is `1`.
 * `Label.IsStageJointInvariant.of_isStageInvariant`: a function invariant in the data at fixed outer
   variables, and in the outer variables at fixed data, is jointly invariant.
-* `Label.IsSmallOld.stageWeight_congr`, `.stageGaugeAverage_congr`, `.operationProduct_congr`:
-  `𝗀_j ψ_j`, `θ̄_j` and the products of the operation depend on the norms of the values of the outer
-  variables only.
+* `Label.IsSmallOld.dependsOnNorms_stageWeight`, `.dependsOnNorms_stageGaugeAverage`: `𝗀_j ψ_j` and
+  `θ̄_j` depend on the norms of the outer variable only.
 * `Label.IsSmallOld.isStageJointInvariant_operationProduct`,
   `.isStageJointInvariant_operationGaugeProduct_of_ne`,
   `.isStageJointInvariant_operationAverageProduct_of_ne`: the products of the operation in a
@@ -60,6 +61,33 @@ variable {N : ℕ}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
+/-! ### Functions of the norms of a form -/
+
+/-- **A function of a `1`-form depends on the norms of its values only**: it takes the same value at
+forms whose values have the same norms bond by bond.  This is how the factors of the operation read
+the outer variables (Core, `def:preparatory-tests`(iv)), and the adjoint action of `G` does not
+change such a function (Core, the proof of `lem:stage-invariance`(iii): "the norms in
+`χ_cpl^{(i)}` are unchanged"). -/
+def DependsOnNorms {m : ℕ} {α : Type*} (F : Form1 N m → α) : Prop :=
+  F.FactorsThrough fun A μ y ↦ ‖A μ y‖
+
+namespace DependsOnNorms
+
+variable {m : ℕ} {α : Type*} {F : Form1 N m → α}
+
+theorem of_forall (h : ∀ A A' : Form1 N m, (∀ μ y, ‖A μ y‖ = ‖A' μ y‖) → F A = F A') :
+    DependsOnNorms F :=
+  fun A A' hA ↦ h A A' fun μ y ↦ congrFun₂ hA μ y
+
+protected theorem eq (h : DependsOnNorms F) {A A' : Form1 N m} (hA : ∀ μ y, ‖A μ y‖ = ‖A' μ y‖) :
+    F A = F A' :=
+  h (funext₂ hA)
+
+theorem const (a : α) : DependsOnNorms fun _ : Form1 N m ↦ a :=
+  fun _ _ _ ↦ rfl
+
+end DependsOnNorms
+
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {G : GaugeGroup N} (P : OperationParams)
@@ -81,9 +109,8 @@ variable {ℓ P X} {j : ℕ} {hj : j < n}
 theorem stageOuterTransform_apply_of_eq_one {u : ℓ.stageGaugeSites P X j hj → G.carrier}
     (A : (i : ℕ) → Form1 N (C.cellNum i)) {i : ℕ} (hi : i ≤ C.k) {μ : Fin 4}
     {y : Site (C.cellNum i)} (h : ℓ.stageBlockGauge P X j hj u ((C.cells i hi).centre y) = 1) :
-    ℓ.stageOuterTransform P X j hj u A i μ y = A i μ y := by
-  rw [stageOuterTransform, Scales.adLatticeForms_of_le _ _ hi]
-  simp only [AdF1, h, OneMemClass.coe_one, Ad_one]
+    ℓ.stageOuterTransform P X j hj u A i μ y = A i μ y :=
+  Scales.adLatticeForms_apply_of_eq_one A hi (congrArg Subtype.val h)
 
 /-- **On the scales `i > j` the action is trivial.** -/
 theorem stageOuterTransform_apply_of_lt (u : ℓ.stageGaugeSites P X j hj → G.carrier)
@@ -116,6 +143,15 @@ theorem norm_stageOuterTransform_apply (u : ℓ.stageGaugeSites P X j hj → G.c
     ‖ℓ.stageOuterTransform P X j hj u A i μ y‖ = ‖A i μ y‖ :=
   Scales.norm_adLatticeForms_apply _ A i μ y
 
+/-- **The action of `𝒢_j` on the outer variables is a Borel function** of `u ∈ 𝒢_j` and the outer
+variables together. -/
+@[fun_prop]
+theorem _root_.Measurable.stageOuterTransform {α : Type*} [MeasurableSpace α]
+    {u : α → ℓ.stageGaugeSites P X j hj → G.carrier} {A : α → (i : ℕ) → Form1 N (C.cellNum i)}
+    (hu : Measurable u) (hA : Measurable A) :
+    Measurable fun a ↦ ℓ.stageOuterTransform P X j hj (u a) (A a) :=
+  ((measurable_stageBlockGauge (ℓ := ℓ) (P := P) (X := X) j hj).comp hu).adLatticeForms hA
+
 /-! ### Joint invariance -/
 
 variable (ℓ P X) in
@@ -143,6 +179,16 @@ theorem isStageJointInvariant_iff_isStageInvariant {α : Type*} {F : Data G C.to
     ℓ.IsStageJointInvariant P X j hj (fun V _ ↦ F V) ↔ ℓ.IsStageInvariant P X j hj F :=
   ⟨fun h u V ↦ h u V 0, fun h u V _ ↦ h u V⟩
 
+theorem isStageJointInvariant_const {α : Type*} (a : α) :
+    ℓ.IsStageJointInvariant P X (G := G) j hj fun _ _ ↦ a :=
+  fun _ _ _ ↦ rfl
+
+theorem IsStageJointInvariant.comp {α β : Type*}
+    {F : Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → α}
+    (h : ℓ.IsStageJointInvariant P X j hj F) (g : α → β) :
+    ℓ.IsStageJointInvariant P X j hj fun V A ↦ g (F V A) :=
+  fun u V A ↦ congrArg g (h u V A)
+
 /-- A function of two jointly invariant functions is jointly invariant. -/
 theorem IsStageJointInvariant.comp₂ {α β γ : Type*}
     {F : Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → α}
@@ -151,59 +197,71 @@ theorem IsStageJointInvariant.comp₂ {α β γ : Type*}
     (g : α → β → γ) : ℓ.IsStageJointInvariant P X j hj fun V A ↦ g (F V A) (F' V A) :=
   fun u V A ↦ by simp only [h u V A, h' u V A]
 
+theorem IsStageJointInvariant.mul {α : Type*} [Mul α]
+    {F F' : Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → α}
+    (h : ℓ.IsStageJointInvariant P X j hj F) (h' : ℓ.IsStageJointInvariant P X j hj F') :
+    ℓ.IsStageJointInvariant P X j hj (F * F') :=
+  h.comp₂ h' (· * ·)
+
+/-- A finite product of jointly invariant functions is jointly invariant. -/
+theorem IsStageJointInvariant.finset_prod {ι α : Type*} [CommMonoid α] (s : Finset ι)
+    {F : ι → Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → α}
+    (h : ∀ i ∈ s, ℓ.IsStageJointInvariant P X j hj (F i)) :
+    ℓ.IsStageJointInvariant P X j hj fun V A ↦ ∏ i ∈ s, F i V A :=
+  fun u V A ↦ prod_congr rfl fun i hi ↦ h i hi u V A
+
 /-! ### The factors of the operation read the norms of the outer variables -/
 
-/-- `χ^{(j)}_cpl` depends on the norms of the values of the outer variable only. -/
-theorem stageOuterTest_congr [CompactSpace G.carrier] {𝔫 : StageNumbers C G}
-    {A A' : Form1 N (C.cellNum j)} (h : ∀ μ y, ‖A μ y‖ = ‖A' μ y‖) :
-    ℓ.stageOuterTest X 𝔫 j hj A = ℓ.stageOuterTest X 𝔫 j hj A' := by
-  simp only [stageOuterTest, h]
+/-- `χ^{(j)}_cpl` depends on the norms of the outer variable only. -/
+theorem dependsOnNorms_stageOuterTest [CompactSpace G.carrier] {𝔫 : StageNumbers C G} :
+    DependsOnNorms (ℓ.stageOuterTest X 𝔫 j hj) :=
+  .of_forall fun A A' h ↦ by simp only [stageOuterTest, h]
 
 namespace IsSmallOld
 
 variable [CompactSpace G.carrier] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
 
-/-- **`𝗀_j ψ_j` depends on the norms of the values of the outer variable only.** -/
-theorem stageWeight_congr {m : ℕ} {hm : P.oldOrder n + m < n} (V : Data G C.toScales)
-    {A A' : Form1 N (C.cellNum (P.oldOrder n + m))} (h : ∀ μ y, ‖A μ y‖ = ‖A' μ y‖) :
-    hX.stageWeight hL 𝔫 m hm V A = hX.stageWeight hL 𝔫 m hm V A' := by
-  simp only [stageWeight, stageTestFactor, stageOuterTest_congr h]
+/-- **`𝗀_j ψ_j` depends on the norms of the outer variable only.** -/
+theorem dependsOnNorms_stageWeight (m : ℕ) (hm : P.oldOrder n + m < n) (V : Data G C.toScales) :
+    DependsOnNorms (hX.stageWeight hL 𝔫 m hm V) :=
+  .of_forall fun A A' h ↦ by
+    simp only [stageWeight, stageTestFactor, dependsOnNorms_stageOuterTest.eq h]
 
-/-- **`θ̄_j` depends on the norms of the values of the outer variable only.**  So the average over
-`𝒢_j` of `𝗀_j ψ_j` at the transformed fields may be formed at the outer variable itself, as
+/-- **`θ̄_j` depends on the norms of the outer variable only.**  So the average over `𝒢_j` of
+`𝗀_j ψ_j` at the transformed fields may be formed at the outer variable itself, as
 `stageGaugeAverage` is. -/
-theorem stageGaugeAverage_congr {m : ℕ} {hm : P.oldOrder n + m < n} (V : Data G C.toScales)
-    {A A' : Form1 N (C.cellNum (P.oldOrder n + m))} (h : ∀ μ y, ‖A μ y‖ = ‖A' μ y‖) :
-    hX.stageGaugeAverage hL 𝔫 m hm V A = hX.stageGaugeAverage hL 𝔫 m hm V A' := by
-  simp only [stageGaugeAverage, hX.stageWeight_congr hL 𝔫 _ h]
+theorem dependsOnNorms_stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n)
+    (V : Data G C.toScales) : DependsOnNorms (hX.stageGaugeAverage hL 𝔫 m hm V) :=
+  .of_forall fun A A' h ↦ by
+    simp only [stageGaugeAverage, (hX.dependsOnNorms_stageWeight hL 𝔫 m hm _).eq h]
 
-/-- **A product of the operation depends on the norms of the values of the outer variables only**,
-if its functions of the stages do. -/
-theorem operationProduct_congr
+/-- **A product of the operation does not change under the action of `𝒢_j` on the outer variables**,
+if its functions of the stages depend on the norms of the outer variables only; `Y` is the component
+of the group. -/
+theorem operationProduct_stageOuterTransform {Y : Finset (C.pi n ℓ.ord_le).Idx}
     {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
       Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
-    (hF : ∀ m hm V A A', (∀ μ y, ‖A μ y‖ = ‖A' μ y‖) → F m hm V A = F m hm V A')
-    (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScales)
-    {A A' : (i : ℕ) → Form1 N (C.cellNum i)} (h : ∀ i μ y, ‖A i μ y‖ = ‖A' i μ y‖) :
-    hX.operationProduct hL 𝔫 F R s V A = hX.operationProduct hL 𝔫 F R s V A' := by
+    (hF : ∀ m hm V, DependsOnNorms (F m hm V)) (R : SignedPerm (Fin 4)) (s : ℝ)
+    (u : ℓ.stageGaugeSites P.toOperationParams Y j hj → G.carrier) (V : Data G C.toScales)
+    (A : (i : ℕ) → Form1 N (C.cellNum i)) :
+    hX.operationProduct hL 𝔫 F R s V (ℓ.stageOuterTransform P.toOperationParams Y j hj u A) =
+      hX.operationProduct hL 𝔫 F R s V A := by
   simp only [operationProduct]
   congr 2
-  exact prod_congr rfl fun m _ ↦ congrArg _ (hF _ _ _ _ _ (h _))
+  exact prod_congr rfl fun m _ ↦
+    congrArg _ ((hF _ _ _).eq (norm_stageOuterTransform_apply u A _))
 
 /-- **A product of the operation of a component is invariant under the joint action of a group
 `𝒢_j`, if it is invariant in the data at fixed outer variables and its functions of the stages
-depend on the norms of the values of the outer variables only**; `Y` is the component of the group.
--/
+depend on the norms of the outer variables only**; `Y` is the component of the group. -/
 theorem isStageJointInvariant_operationProduct {Y : Finset (C.pi n ℓ.ord_le).Idx}
     {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
       Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
-    (hF : ∀ m hm V A A', (∀ μ y, ‖A μ y‖ = ‖A' μ y‖) → F m hm V A = F m hm V A')
-    {R : SignedPerm (Fin 4)} {s : ℝ}
+    (hF : ∀ m hm V, DependsOnNorms (F m hm V)) {R : SignedPerm (Fin 4)} {s : ℝ}
     (h : ∀ A, ℓ.IsStageInvariant P.toOperationParams Y j hj (hX.operationProduct hL 𝔫 F R s · A)) :
     ℓ.IsStageJointInvariant P.toOperationParams Y j hj (hX.operationProduct hL 𝔫 F R s) :=
-  .of_isStageInvariant h fun u V A ↦
-    hX.operationProduct_congr hL 𝔫 hF R s V (norm_stageOuterTransform_apply u A)
+  .of_isStageInvariant h fun u V A ↦ hX.operationProduct_stageOuterTransform hL 𝔫 hF R s u V A
 
 variable {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
@@ -215,7 +273,7 @@ theorem isStageJointInvariant_operationGaugeProduct_of_ne
     (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) (R : SignedPerm (Fin 4)) (s : ℝ) :
     ℓ.IsStageJointInvariant P.toOperationParams X j hj (hY.operationGaugeProduct hL 𝔫 R s) :=
   hY.isStageJointInvariant_operationProduct hL 𝔫 (F := hY.stageWeight hL 𝔫)
-    (fun _ _ V _ _ h ↦ hY.stageWeight_congr hL 𝔫 V h)
+    (hY.dependsOnNorms_stageWeight hL 𝔫)
     (hX.isStageInvariant_operationGaugeProduct_of_ne hL 𝔫 hY hXY R s)
 
 include hX in
@@ -226,7 +284,7 @@ theorem isStageJointInvariant_operationAverageProduct_of_ne
     (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) (R : SignedPerm (Fin 4)) (s : ℝ) :
     ℓ.IsStageJointInvariant P.toOperationParams X j hj (hY.operationAverageProduct hL 𝔫 R s) :=
   hY.isStageJointInvariant_operationProduct hL 𝔫 (F := hY.stageGaugeAverage hL 𝔫)
-    (fun _ _ V _ _ h ↦ hY.stageGaugeAverage_congr hL 𝔫 V h)
+    (hY.dependsOnNorms_stageGaugeAverage hL 𝔫)
     (hX.isStageInvariant_operationAverageProduct_of_ne hL 𝔫 hY hXY R s)
 
 end IsSmallOld

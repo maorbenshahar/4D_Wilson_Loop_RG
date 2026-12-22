@@ -399,22 +399,10 @@ of `lem:r-decomposition` (#826, #817), the stage invariance (#477), the integrab
 (#825) and `𝒩^r_X ≠ 0` where `Π_X` does not vanish (#818, Core `prop:box-denominator`, whose
 smallness conditions read `M₀`).
 
-*The stage invariance* (`CoreTerm.IsStagesGaugeInvariant`) asks for maps of the fields of every
-term, for every stage of every small and old component, which move the data and the outer variables
-together (`CoreTerm.StageGaugeAction`).
-* Proved: at the orders at which no component can be small and old it asks nothing
-  (`CoreTerm.isStagesGaugeInvariant_of_not_isActive`); at the others, the factors of the operation
-  which have to be invariant under such maps are
-  (`Label.IsSmallOld.isStageJointInvariant_operationAverageProduct_of_ne`,
-  `.isStageJointInvariant_operationPartialAverageCofactor`).
-* On paper only: that the maps exist for the terms of the Core.  They are the gauge transformation
-  `ũ` on every field of the term, with its adjoint action on the outer variables `A'_i` (Core
-  `lem:stage-invariance`(ii)).  Maps which fix the outer variables need not exist for a nonabelian
-  `G` and the stages `n₀ < j < n`, where `ũ` moves the `A'_i` with `n₀ ≤ i < j`.
-* Not known: whether they exist for the terms of the run as they are defined here.  The step data
-  choose the component forms freely, and these need not be compatible with `ũ`; and the state of a
-  new term does not record its outer variable (ledger #920), so that the clause on the outer
-  variables does not yet say how the maps move it. -/
+The stage invariance asks nothing at the orders at which no component can be small and old
+(`CoreTerm.isStagesGaugeInvariant_of_not_isActive`); at the others the existence of the maps is
+argued on paper only, for the terms of the Core (`lem:stage-invariance`(ii)), and is not known for
+the terms of the run as they are defined here. -/
 def HasRIntegralsSteps : Prop :=
   ∀ n (hn : n < S.k), (∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn,
@@ -455,14 +443,13 @@ theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunDa
         (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).term
           p).IsStagesGaugeInvariant (𝔇.op (n + 1)) := by
   -- The terms of `T N_n` are those of `T ϱ^h_n` with the factor `⟨W⟩`
-  -- (`Density.step_mulIntegrand`), so with `hrun` the statement follows from the first theorem
-  -- below if every map which `hrun` can give preserves `⟨W⟩`, and from the second if `⟨W⟩` is a
-  -- function of the data and the outer variables invariant under the joint action. Neither is
-  -- stated as a step: `⟨W⟩` reads the variable `A'^out` of the new step, which the state of the
-  -- new term does not record (ledger #920), and `hrun` says nothing about what its maps do to it.
-  -- Once the component form is pinned, the maps are to be constructed, shown to preserve `⟨W⟩`,
-  -- and passed to `CoreTerm.StageGaugeAction.mulIntegrand`.
-  have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand
+  -- (`Density.step_mulIntegrand`), so the statement follows from the first theorem below once maps
+  -- of the terms of `T ϱ^h_n` are constructed which preserve `⟨W⟩`, which needs the component form
+  -- to be pinned; and with `hrun` from the second, if `⟨W⟩` is a function of the data and the outer
+  -- variables invariant under the joint action. Neither is stated as a step: `hrun` says nothing
+  -- about what its maps do to `⟨W⟩`, and `⟨W⟩` reads the variable `A'^out` of the new step, which
+  -- the state of the new term does not record (ledger #920).
+  have _ := @CoreTerm.isStagesGaugeInvariant_mulIntegrand
   have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp
   sorry
 
@@ -510,7 +497,15 @@ definition; here `T` is formed with the new terms of `lem:step-term` (`Density.s
 Lean proof (`StepData.Hyp.complexIntegral_step`) asks the regularity of the data
 (`StepTermHyp.dataRegular`), which fails at the order `0`, where the data `V₀` of `ϱ₀` are any
 field and `prop:history-regular` (`m ≥ 1`) does not apply (ledger #891).  The other hypotheses of
-`lem:step-term` hold for `ϱ₀`. -/
+`lem:step-term` hold for `ϱ₀`.
+
+**False with the present `Density.StepData.IsConstruction.support_eq`** (issue #52), by an argument
+which is only in part in Lean.  At the order `0` that clause takes the whole torus as the support of
+a step, so that the new terms vanish at every field with a large plaquette of the layer `0`, and
+`T ϱ₀` loses the mass of these fields; for `W` the indicator of the fields all of whose plaquettes
+are large the left side is `0` and the right side need not be.  The Core takes `Ω₁^∼`, formed with
+the cubes of `𝗋₁` (the third remark after `lem:old-tests`).  The statement is that of the sources
+and stays; the definition of the support is to be corrected. -/
 theorem complexIntegral_step_numeratorDensity_zero (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hk : 0 < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
