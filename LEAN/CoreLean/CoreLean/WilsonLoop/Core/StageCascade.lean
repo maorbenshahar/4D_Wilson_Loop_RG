@@ -50,6 +50,8 @@ the room which the removal of the previous one consumes.  This file defines thes
 * `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_mem_Icc`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.measurable_cascadeFunction`: `χ^{(m)}_X ∈ [0, 1]`, and it
   is a Borel function of the data.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_congr`: `χ^{(m)}_X` reads the data through
+  those of `U^{(m)}_{n,X}` only.
 
 ## Implementation notes
 
@@ -306,6 +308,23 @@ theorem cascadeFunction_mem_Icc (m : ℕ) (W : Data G C.toScales) :
     hX.cascadeFunction hL 𝔫 m W ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨prod_nonneg fun _ _ ↦ (softProduct_mem_Icc ..).1,
     prod_le_one₀ (fun _ _ ↦ (softProduct_mem_Icc ..).1) fun _ _ ↦ (softProduct_mem_Icc ..).2⟩
+
+/-- **The functions of the cascade read the data through those of `U^{(m)}_{n,X}` only** (Core,
+`def:cascade`): they are functions of `U^{(m)}_{n,X}` and of the regularity of its data. -/
+theorem cascadeFunction_congr {l : ℕ} {W W' : Data G C.toScales}
+    (h : hX.stageLocalData hL 𝔫 l W = hX.stageLocalData hL 𝔫 l W') :
+    hX.cascadeFunction hL 𝔫 l W = hX.cascadeFunction hL 𝔫 l W' := by
+  have hreg : hX.IsStageRegular hL 𝔫 l W ↔ hX.IsStageRegular hL 𝔫 l W' := by
+    rw [IsStageRegular, IsStageRegular, h]
+  have hU : hX.stageMinimiser hL 𝔫 l W = hX.stageMinimiser hL 𝔫 l W' := by
+    rw [stageMinimiser, stageMinimiser, h]
+  have key (i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx) :
+      hX.cascadeTest hL 𝔫 l i hi c W = hX.cascadeTest hL 𝔫 l i hi c W' := by
+    by_cases hr : hX.IsStageRegular hL 𝔫 l W'
+    · simp only [cascadeTest, hreg.2 hr, hr, hU, ↓reduceIte]
+    · rw [hX.cascadeTest_of_not_isStageRegular hL 𝔫 hr,
+        hX.cascadeTest_of_not_isStageRegular hL 𝔫 (mt hreg.1 hr)]
+  simp only [cascadeFunction, key]
 
 /-- **The tests of the cascade are Borel functions of the data.** -/
 theorem measurable_cascadeTest (m i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx) :
