@@ -218,18 +218,9 @@ variable (G)
 
 /-- **Every constants of the construction have a tube setting**: the tube of the target `(0, γ₀)`
 at the cutoff `0`, of order `0`, on a torus which the grid of the scale `0` fits. -/
-theorem nonempty_tubeSetting : Nonempty PC.TubeSetting := by
-  let T := ConstructionConstants.tube (C := PC.toConstructionConstants) PC.γ₀_pos le_rfl
-  exact ⟨{ tube := T
-           K := 0
-           k := 0
-           mT := PC.m + (PC.stoppingDataOf T).cubeExp T.gbar 0 + 1
-           le_cutoff := le_rfl
-           one_le_mT := by omega
-           fits := by
-             intro j hj
-             obtain rfl : j = 0 := Nat.le_zero.1 hj
-             simp }⟩
+theorem nonempty_tubeSetting : Nonempty PC.TubeSetting :=
+  let ⟨S, _⟩ := PC.exists_tubeSetting_isHistory (le_refl 0)
+  ⟨S⟩
 
 end ParameterConstants
 

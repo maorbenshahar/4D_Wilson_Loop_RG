@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
 import CoreLean.WilsonLoop.Core.OldTestsExistence
 import CoreLean.WilsonLoop.Proof.HistoryDensity
+import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 
 /-!
 # Data with a history are regular along the run of a tube — `prop:history-regular`
@@ -30,8 +31,11 @@ existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOl
 
 * `MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`: **`prop:history-regular`**,
   the numbers exist (`sorry`).
-* `RunData.exists_isStepNumbers`: there are constants of the construction whose tubes have run
-  data with the numbers of the steps and the hypotheses of `prop:history-regular` (`sorry`).
+* `RunData.exists_eventually_isStepNumbers`: there are constants of the construction chosen before
+  `γ` whose tubes, for all small `γ`, have run data with the numbers of the steps and the
+  hypotheses of `prop:history-regular` (`sorry`).
+* `RunData.exists_isStepNumbers`: there are constants of the construction whose tubes have such run
+  data, with a tube setting which has a history; proved from the previous statement.
 * `ParameterConstants.TubeSetting.IsHistoryRegularNumbers.δ_le`: **`lem:cascade-factor`(i)** along
   the run, `δ̄_j ≤ δ̄_n` for `j ≤ n`.
 * `ParameterConstants.TubeSetting.HasRegularHistories.historyRegular`: the data with a history of
@@ -77,7 +81,7 @@ existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOl
   `def:history`(iii)(c).
 -/
 
-open scoped ENNReal
+open scoped ENNReal Topology
 
 noncomputable section
 
@@ -264,20 +268,21 @@ theorem HasRegularHistories.δ_le (hR : S.IsRunData 𝔇) (h : S.HasRegularHisto
 
 end ParameterConstants.TubeSetting
 
-/-- **Run data whose numbers satisfy the Core's hypotheses of the steps and of
-`prop:history-regular` exist** (non-vacuity of `RunData.IsStepNumbers` and of
-`TubeSetting.HasRegularHistories`; [WL] `prop:construction-admissible`, `thm:densities`,
-Appendix A; Core `thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`,
-`prop:boundary-change`, `thm:fluctuation-coordinates`, `prop:history-regular`): for a gauge group
-with the Lie input and a log radius (Core `lem:lie-algebra`, `lem:logarithm`), connected (the case
-of a step of `thm:fluctuation-coordinates`, `HistoryTests.exists_isStepReferenceFamily`, asks it),
-there are constants of the construction, `γ` small, with a tube setting of at least one step which
-has a history (so that neither quantifier below is vacuous), such that every tube setting of them
-has run data of the tube with the hypotheses of `prop:history-regular` for numbers with which it
-holds, and whose numbers satisfy the hypotheses of the step at every order of every history.
-[WL] fixes the constants other than `γ` (Appendix A) and then takes `γ` small in the sense of
-`thm:densities`; `ParameterConstants` holds `γ` with the conditions `eq:gamma-conditions` and
-`eq:gamma-depth` on it, so the constants are asked for together.
+/-- **For constants chosen before `γ`, run data with the Core's hypotheses of the steps and of
+`prop:history-regular` exist for all small `γ`** ([WL] `prop:construction-admissible`,
+`thm:densities`, `app:constants`, stage 6; Core `thm:inductive` with `thm:minimiser`,
+`lem:old-tests`, `thm:step-identity`, `prop:boundary-change`, `thm:fluctuation-coordinates`,
+`prop:history-regular`): for a gauge group as in `RunData.exists_isStepNumbers` there are constants
+`C` of the construction chosen before `γ` (`PreCouplingConstants`) such that, for every small `γ`
+which satisfies the conditions `eq:gamma-conditions` and `eq:gamma-depth` for them, every tube
+setting of the constants with this `γ` has run data of the tube with the hypotheses of
+`prop:history-regular` for numbers with which it holds, and whose numbers satisfy the hypotheses of
+the step at every order of every history.
+
+This is an interim form, for one choice of `C`.  It is to be proved from a statement for every `C`
+which satisfies named conditions against the numbers of the Core, so that
+`ParameterConstants.RunFamily.eventually_exists_isSettingRun`, which prescribes `L`, `C_W`, `A`, `m`
+and `κ_s`, follows from the same statement.
 
 `sorry`: the numbers of `thm:minimiser` and `lem:old-tests` for the group, the numbers of
 `prop:history-regular` (`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`,
@@ -290,6 +295,41 @@ tube with `γ` small, are not yet derived.  The numbers of `prop:boundary-change
 `lem:old-tests` with the rate `δ₂` lowered to its `δ` (`OldTestsConstants.withδ₂`): the numbers
 of the run are to be chosen with that rate, and `HistoryTests.BoundaryChangeNumbers` asks the
 smallness of `ε̂_n` against them. -/
+theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput)
+    {r : ℝ} (hr : G.IsLogRadius r) :
+    ∃ (L' : ℕ) (C : PreCouplingConstants L'), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
+      ∀ (hγ : C.IsSmallCoupling γ) (S' : (C.toParameterConstants γ hγ).TubeSetting),
+        ∃ 𝔇 : RunData S'.cubeSystem G, S'.IsRunData 𝔇 ∧ S'.HasRegularHistories 𝔇 ∧
+          ∀ x, S'.tube.IsHistory S'.K S'.k x →
+            ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n := by
+  -- `HasRegularHistories` takes its numbers from `prop:history-regular`
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
+  -- `IsRunData.isOldTestsConstants` takes its numbers from `lem:old-tests`
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants
+  -- `IsStepNumbers.boundaryChange` takes its numbers from `prop:boundary-change`
+  have _ := @MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants
+  -- The exponents of `C` are to be those of [WL] `app:constants`, stage 0
+  have _ := @ConstructionExponents.wl_conditions
+  sorry
+
+/-- **Run data whose numbers satisfy the Core's hypotheses of the steps and of
+`prop:history-regular` exist** (non-vacuity of `RunData.IsStepNumbers` and of
+`TubeSetting.HasRegularHistories`; [WL] `prop:construction-admissible`, `thm:densities`,
+Appendix A; Core `thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`,
+`prop:boundary-change`, `thm:fluctuation-coordinates`, `prop:history-regular`): for a gauge group
+with the Lie input and a log radius (Core `lem:lie-algebra`, `lem:logarithm`), connected (the case
+of a step of `thm:fluctuation-coordinates`, `HistoryTests.exists_isStepReferenceFamily`, asks it),
+there are constants of the construction, `γ` small, with a tube setting of at least one step which
+has a history (so that neither quantifier below is vacuous), such that every tube setting of them
+has run data of the tube with the hypotheses of `prop:history-regular` for numbers with which it
+holds, and whose numbers satisfy the hypotheses of the step at every order of every history.
+
+[WL] fixes the constants other than `γ` (Appendix A) and then takes `γ` small in the sense of
+`thm:densities`, and the proof follows this order.  The constants other than `γ` are those of
+`RunData.exists_eventually_isStepNumbers`.  The conditions `eq:gamma-conditions` and
+`eq:gamma-depth` of `ParameterConstants` on `γ` hold for all small `γ`
+(`PreCouplingConstants.eventually_exists_toParameterConstants`), and the tube setting with a history
+is `ParameterConstants.exists_tubeSetting_isHistory`. -/
 theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput) {r : ℝ}
     (hr : G.IsLogRadius r) :
     ∃ (L' : ℕ) (PC' : ParameterConstants L'),
@@ -298,13 +338,14 @@ theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput
         S'.HasRegularHistories 𝔇 ∧
         ∀ x, S'.tube.IsHistory S'.K S'.k x →
           ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n := by
-  -- `HasRegularHistories` takes its numbers from `prop:history-regular`
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
-  -- `IsRunData.isOldTestsConstants` takes its numbers from `lem:old-tests`
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants
-  -- `IsStepNumbers.boundaryChange` takes its numbers from `prop:boundary-change`
-  have _ := @MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants
-  sorry
+  obtain ⟨L', C, hC⟩ := RunData.exists_eventually_isStepNumbers hG hr
+  obtain ⟨γ, hγ, hrun⟩ := (C.eventually_exists_toParameterConstants
+    (p := fun PC ↦ ∀ S' : PC.TubeSetting, ∃ 𝔇 : RunData S'.cubeSystem G, S'.IsRunData 𝔇 ∧
+      S'.HasRegularHistories 𝔇 ∧ ∀ x, S'.tube.IsHistory S'.K S'.k x →
+        ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n) hC).exists
+  obtain ⟨S', -, hk, hx⟩ :=
+    (C.toParameterConstants γ hγ).exists_tubeSetting_isHistory (le_refl 1)
+  exact ⟨L', C.toParameterConstants γ hγ, ⟨S', hk.ge, hx⟩, hrun⟩
 
 end WilsonLoop
 
