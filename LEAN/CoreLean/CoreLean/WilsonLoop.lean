@@ -749,6 +749,7 @@ import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
 import CoreLean.WilsonLoop.Core.RIntegratedFields
+import CoreLean.WilsonLoop.Core.RIntegratedLaw
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.RLabelComponents
 import CoreLean.WilsonLoop.Core.ROperation
@@ -1501,11 +1502,13 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
