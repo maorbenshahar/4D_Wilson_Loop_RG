@@ -1,8 +1,6 @@
 import CoreLean.PolarisationDef
-import CoreLean.RegularTermsMono
 import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
-import CoreLean.WilsonLoop.Core.LevelRegularFamily
-import CoreLean.WilsonLoop.Core.LocalRegularTerms
+import CoreLean.WilsonLoop.Core.LocalFamilyChain
 
 /-!
 # Sums of families of regular terms
@@ -161,14 +159,16 @@ theorem HasFamilyChain.add {K : RegularFamilyNumbers G L} {α α' : RegularFamil
       GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ}
     (h : P.HasFamilyChain K α j f) (h' : P.HasFamilyChain K α' j f') :
     P.HasFamilyChain K (α.add α') j (f + f') := by
+  -- both families at the common radii
+  have h₁ := h.mono (α' := ⟨min α.α₀ α'.α₀, min α.α₁ α'.α₁, α.E₀, (α.add α').α₀_pos,
+    (α.add α').α₁_pos, α.E₀_pos⟩) (min_le_left _ _) (min_le_left _ _) le_rfl
+  have h₂ := h'.mono (α' := ⟨min α.α₀ α'.α₀, min α.α₁ α'.α₁, α'.E₀, (α.add α').α₀_pos,
+    (α.add α').α₁_pos, α'.E₀_pos⟩) (min_le_right _ _) (min_le_right _ _) le_rfl
   intro hM m hm
-  obtain ⟨T, const, hT⟩ := h hM m hm
-  obtain ⟨T', const', hT'⟩ := h' hM m hm
-  exact ⟨fun i ↦ ((T i).mono (min_le_left _ _) (min_le_left _ _)).add
-      ((T' i).mono (min_le_right _ _) (min_le_right _ _)), const + const',
-    fun i ↦ (hT.isFamilyOf i).add (hT'.isFamilyOf i),
-    fun i ↦ ((hT.agree i).mono (min_le_left _ _) (min_le_left _ _)).add
-      ((hT'.agree i).mono (min_le_right _ _) (min_le_right _ _))⟩
+  obtain ⟨T, const, hT⟩ := h₁ hM m hm
+  obtain ⟨T', const', hT'⟩ := h₂ hM m hm
+  exact ⟨fun i ↦ (T i).add (T' i), const + const',
+    fun i ↦ (hT.isFamilyOf i).add (hT'.isFamilyOf i), fun i ↦ (hT.agree i).add (hT'.agree i)⟩
 
 end ZeroCouplingSetting
 

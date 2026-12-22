@@ -589,6 +589,7 @@ import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.LocalDensity
 import CoreLean.WilsonLoop.Core.LocalDeviationTest
 import CoreLean.WilsonLoop.Core.LocalFactor
+import CoreLean.WilsonLoop.Core.LocalFamilyChain
 import CoreLean.WilsonLoop.Core.LocalRegularTerms
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisationExpansion

@@ -191,7 +191,7 @@ theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) 
         (∀ (n : ℕ) (j : Fin (n + 1)), P.HasNormalisationFamilyChain K α j) ∧
         ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g →
           ∀ (n : ℕ) (j : Fin (n + 1)),
-            (∀ i < (j : ℕ), Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
+            P.HasLimitCoefficients ϑ g β j →
               P.HasFamilyChain K α j fun m ↦ P.levelFluctFunctional g β (stepCutoff ϑ) n m j := by
   -- ### The families of order zero
   -- the input for choosing the numbers `A` with `m_c` large: pair settings of every size `m_c`
@@ -321,7 +321,7 @@ theorem exists_regularTerms_levelStepFunctional_chain [ConnectedSpace G.carrier]
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
       ∃ α : RegularFamilyConstants, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ,
         IsStepRegime γ C ϑ g → ∀ (n : ℕ) (j : Fin (n + 1)),
-          (∀ i < (j : ℕ), Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
+          P.HasLimitCoefficients ϑ g β j →
             P.HasFamilyChain K α j fun m ↦ P.levelStepFunctional g β (stepCutoff ϑ) n m j := by
   obtain ⟨K, hB⟩ := exists_regularTerms_level_chain (G := G) hL h49 hsimple
   exact ⟨K, hB.mono fun P ⟨α, h₀, γ, hγ, C, hC, hfl⟩ ↦ ⟨α.add α, γ, hγ, C, hC,

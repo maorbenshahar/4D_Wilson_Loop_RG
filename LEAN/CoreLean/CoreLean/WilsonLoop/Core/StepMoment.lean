@@ -20,6 +20,8 @@ are in `Core/StepBeta.lean`.
   `β(𝐄^{(n+1)}_m)` and `β(𝐄^{(n+1)}_{fl,m})` on the torus `𝕋_m` of the chain, for given
   coefficients of the earlier steps; `levelStepMoment`, `levelFluctMoment`: the moments of the level
   `j + 1` on the torus `𝕋_m` of the chain for a later step `n + 1`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.HasLimitCoefficients ϑ g β n`: the coefficients
+  `β_1, …, β_n` are the limits of the moments of the steps `1, …, n`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsStepRegime γ C ϑ g`: couplings and thresholds small,
   with the condition `e^{-(ϑ/g)²/C} ≤ ϑ` of Core `thm:small-field-step`;
   `exists_isStepRegime`: there are such.
@@ -132,6 +134,20 @@ theorem levelStepMoment_last (β : ℕ → ℝ) (n m : ℕ) :
 theorem levelFluctMoment_last (β : ℕ → ℝ) (n m : ℕ) :
     P.levelFluctMoment ϑ g β n m (Fin.last n) = P.fluctMoment ϑ g β n m :=
   rfl
+
+/-- **The coefficients `β_1, …, β_n` are the limits of the moments of the first families of the
+steps `1, …, n`** ([WL] `eq:beta-definition`): `β_{i+1} = lim_m β(𝐄^{(i+1)}_m)` for `i < n`, the
+moments being formed with the same coefficients (`stepMoment`).  It is the condition on the
+coefficients of the counterterms in the step `n + 1`, which in infinite volume are the reference
+coefficients of Core `def:reference-coefficient`. -/
+def HasLimitCoefficients (β : ℕ → ℝ) (n : ℕ) : Prop :=
+  ∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))
+
+variable {P ϑ g} in
+/-- The condition on the coefficients of a step contains that of every earlier step. -/
+theorem HasLimitCoefficients.mono {β : ℕ → ℝ} {i n : ℕ} (h : P.HasLimitCoefficients ϑ g β n)
+    (hi : i ≤ n) : P.HasLimitCoefficients ϑ g β i :=
+  fun k hk ↦ h k (hk.trans_le hi)
 
 /-! ### Small couplings and thresholds -/
 
