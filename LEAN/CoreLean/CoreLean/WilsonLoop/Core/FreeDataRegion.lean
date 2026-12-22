@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FreeData
+import CoreLean.WilsonLoop.Core.GaugeTree
 import CoreLean.WilsonLoop.Core.ReducedRegions
 
 /-!
@@ -199,6 +200,16 @@ theorem exists_pointsIn_eq_box (h : C.IsFreeDataRegion n hn Z Λ) :
       (C.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv :=
   let ⟨x₀, ℓv, hℓ, _, hbox⟩ := h.exists_pointsIn_eq_box_le
   ⟨x₀, ℓv, hℓ, hbox⟩
+
+/-- **The gauge tree of the box of a region of `prop:free-data` is a forest** which spans the points
+of `T^{(n)}` in `Λ` and is rooted outside them (Core, `def:box-background`(ii) and the remark after
+it), in the coordinates of every symmetry `S` of the lattice. -/
+theorem nonempty_gaugeTreeForest (h : C.IsFreeDataRegion n hn Z Λ)
+    (S : LatticeSymm (C.cellNum n)) :
+    Nonempty (RootedForest (↑((C.cells n hn).pointsIn Λ) : Set (C.cells n hn).Idx)
+      (gaugeTree S ((C.cells n hn).pointsIn Λ) : Set (Fin 4 × Site (C.cellNum n)))) := by
+  obtain ⟨x₀, ℓv, hℓ, hbox⟩ := h.exists_pointsIn_eq_box
+  exact ⟨(gaugeTreeForest S x₀ hℓ).copy (by rw [hbox]; rfl) (by rw [hbox])⟩
 
 end CubeSystem.IsFreeDataRegion
 

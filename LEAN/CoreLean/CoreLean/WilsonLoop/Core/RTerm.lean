@@ -41,9 +41,10 @@ and the test functions are read at the new field.
   well defined.  The laws of the box are total here (`Label.boxKernelAt`), and `eq:r-term` holds for
   them with no hypothesis; the hypothesis enters where the laws are used as probability measures
   (`lem:r-integrals`, `Label.sum_complexIntegral_rComponentsTerm`).
-* The second statement of `lem:r-term`, the densities `eq:box-density` of `ν̄^r_X` and `ν^r_Y`
-  with respect to the Haar measures, rests on `lem:box-slice` and `prop:box-denominator` and is not
-  formalised here.
+* The second statement of `lem:r-term`, the explicit form `eq:box-density` of the densities of
+  `ν̄^r_X` and `ν^r_Y` with respect to the Haar measures, is not formalised here.  The density of
+  `ν̄^r_X` is `Label.boxDensity` (`lem:box-slice`, `Core/BoxSlice.lean`); its explicit form rests on
+  `prop:box-denominator`.
 
 ## References
 
