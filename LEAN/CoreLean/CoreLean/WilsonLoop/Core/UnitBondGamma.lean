@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 import CoreLean.WilsonLoop.Core.UnitDataTranslation
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.WithLp
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiFunLeft
 
 /-!
@@ -94,14 +95,14 @@ variable (hG) {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m)
 /-- **The operator `Γ_β = C^* β C` on all the bonds**: the operator of the real quadratic form
 `B ↦ Re β(C B, C B)` (`bondQuadForm`, `C = d.proj`) on the `ℓ²` functions on all the bonds of the
 unit lattice.  The operator `Γ_β` on the star bonds is its compression
-(`starGammaOf_eq_comp_bondGammaOf`). -/
+(`starGammaOf_eq_piCompress_bondGammaOf`). -/
 def bondGammaOf (β : LinearMap.BilinForm ℂ (Form1 N (L * m))) :
     Module.End ℝ (PiLp 2 fun _ : Fin 4 × Site (L * m) ↦ LieSpace hG) :=
   (WithLp.linearEquiv 2 ℝ (Fin 4 × Site (L * m) → LieSpace hG)).symm.conj
     (formOperator (bondQuadForm hG β d.proj))
 
 /-- **The operator `Γ = C^* Δ C` on all the bonds**: `bondGammaOf` at the form of the unit lattice,
-whose compression to the star bonds is `starGamma` (`starGamma_eq_comp_bondGamma`). -/
+whose compression to the star bonds is `starGamma` (`starGamma_eq_piCompress_bondGamma`). -/
 def bondGamma [NeZero N] : Module.End ℝ (PiLp 2 fun _ : Fin 4 × Site (L * m) ↦ LieSpace hG) :=
   d.bondGammaOf hG (unitForm hG d)
 

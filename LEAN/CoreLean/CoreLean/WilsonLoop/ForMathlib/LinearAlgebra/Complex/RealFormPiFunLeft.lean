@@ -15,8 +15,7 @@ composition with a map `f : X' → X`, `a ↦ a ∘ f` (`LinearMap.funLeft`), is
 `f : X → X'` (`Function.ExtendByZero.linearMap`) is the extension by zero
 (`RealForm.pi_extendHom_extendByZero`).  So the compression of an operator to the functions on a
 subset, `a ↦ (T (ext a))|_{X'}` (`LinearMap.piCompress`), extends to the compression of its
-extension (`RealForm.pi_extendHom_piCompress`).  The maps of the `ℓᵖ` functions given by a map of
-the functions are its conjugates by `WithLp.linearEquiv` (`WithLp.linearEquiv_symm_conj`).
+extension (`RealForm.pi_extendHom_piCompress`).
 
 ## Main statements
 
@@ -26,7 +25,6 @@ the functions are its conjugates by `WithLp.linearEquiv` (`WithLp.linearEquiv_sy
   zero.
 * `RealForm.pi_extendHom_piCompress`: the extension of a compression is the compression of the
   extension.
-* `WithLp.linearEquiv_symm_conj`: the conjugate by `WithLp.linearEquiv` is `LinearMap.withLpMap`.
 -/
 
 open scoped ENNReal
@@ -77,14 +75,3 @@ theorem pi_extendHom_piCompress {Y Y' : Type*} (f : X' → X) (g : Y' → Y)
     pi_extendHom_funLeft, pi_extendHom_extendByZero]
 
 end RealForm
-
-namespace WithLp
-
-/-- **The conjugate of a linear map by `WithLp.linearEquiv` is its map of the `ℓᵖ` functions**
-(`LinearMap.withLpMap`). -/
-theorem linearEquiv_symm_conj {K V : Type*} [CommSemiring K] [AddCommGroup V] [Module K V]
-    (p : ℝ≥0∞) (f : V →ₗ[K] V) :
-    (WithLp.linearEquiv p K V).symm.conj f = (f.withLpMap p : Module.End K (WithLp p V)) :=
-  rfl
-
-end WithLp

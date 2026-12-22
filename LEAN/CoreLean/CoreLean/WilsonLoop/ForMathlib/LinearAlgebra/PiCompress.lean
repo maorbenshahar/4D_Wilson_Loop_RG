@@ -8,7 +8,8 @@ For maps `f : ι' → ι` and `g : κ' → κ`, a linear map `T : (ι → M) →
 (`Function.ExtendByZero.linearMap`), apply `T`, and restrict along `g` (`LinearMap.funLeft`).
 For the inclusions of subsets it is the block of `T` on the subsets, and its matrix entries are
 those of `T` (`LinearMap.piCompress_apply_single`).  The compression is linear in `T`, and it is
-the identity on the identity along an injective map (`LinearMap.piCompress_id`).  The extensions by
+the identity on the identity along an injective map (`LinearMap.piCompress_id`,
+`LinearMap.funLeft_comp_extendByZero`).  The extensions by
 zero compose along injective maps (`Function.ExtendByZero.linearMap_comp`).
 
 ## Main definitions
@@ -18,6 +19,8 @@ zero compose along injective maps (`Function.ExtendByZero.linearMap_comp`).
 ## Main statements
 
 * `LinearMap.piCompress_apply`, `LinearMap.piCompress_apply_apply`: its values.
+* `LinearMap.funLeft_comp_extendByZero`: restricting the extension by zero along an injective map
+  gives back the function.
 * `LinearMap.piCompress_id`: the compression of the identity along an injective map.
 * `LinearMap.piCompress_apply_single`: the matrix entries of the compression.
 * `Function.ExtendByZero.linearMap_comp`: the extensions by zero along injective maps compose.
@@ -26,6 +29,18 @@ zero compose along injective maps (`Function.ExtendByZero.linearMap_comp`).
 open Function
 
 namespace LinearMap
+
+section Semiring
+
+variable (R M : Type*) {ι ι' : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+
+/-- **Restricting the extension by zero along an injective map gives back the function**:
+`funLeft f ∘ ext_f = id`. -/
+theorem funLeft_comp_extendByZero {f : ι' → ι} (hf : Injective f) :
+    funLeft R M f ∘ₗ ExtendByZero.linearMap R M f = LinearMap.id :=
+  LinearMap.ext fun a ↦ funext fun i ↦ hf.extend_apply a 0 i
+
+end Semiring
 
 variable {R M N ι ι' κ κ' : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
   [AddCommMonoid N] [Module R N]
@@ -49,11 +64,12 @@ theorem piCompress_apply_apply (f : ι' → ι) (g : κ' → κ) (T : (ι → M)
     (k : κ') : piCompress R M N f g T a k = T (extend f a 0) (g k) :=
   rfl
 
-/-- **The compression of the identity along an injective map is the identity.** -/
+/-- **The compression of the identity along an injective map is the identity**
+(`LinearMap.funLeft_comp_extendByZero`). -/
 @[simp]
 theorem piCompress_id {f : ι' → ι} (hf : Injective f) :
     piCompress R M M f f LinearMap.id = LinearMap.id :=
-  LinearMap.ext fun a ↦ funext fun i ↦ hf.extend_apply a 0 i
+  funLeft_comp_extendByZero R M hf
 
 /-- **The matrix entries of the compression are those of the map**: along an injective `f`,
 `(T̃ δ_i x)(k) = (T δ_{f i} x)(g k)`. -/

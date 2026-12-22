@@ -1,5 +1,5 @@
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
 import Mathlib.Algebra.Module.Equiv.Basic
-import Mathlib.LinearAlgebra.Pi
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
@@ -99,10 +99,10 @@ theorem extendByZero_subtypeVal_apply {p : η → Prop} [DecidablePred p] (g : {
 
 variable (R M)
 
-/-- For injective `f`, restricting the extension by zero along `f` gives back the function. -/
+/-- For injective `f`, restricting the extension by zero along `f` gives back the function
+(`LinearMap.funLeft_comp_extendByZero`). -/
 theorem funLeft_comp_extendByZero {f : ι → η} (hf : f.Injective) :
-    funLeft R M f ∘L extendByZero R M f = ContinuousLinearMap.id R (ι → M) := by
-  ext g i
-  simp [hf]
+    funLeft R M f ∘L extendByZero R M f = ContinuousLinearMap.id R (ι → M) :=
+  ContinuousLinearMap.coe_injective (LinearMap.funLeft_comp_extendByZero R M hf)
 
 end ContinuousLinearMap

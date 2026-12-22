@@ -1207,6 +1207,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongrLeft
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.WithLp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
