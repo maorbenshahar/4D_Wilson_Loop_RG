@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.AxialTransport
+import CoreLean.WilsonLoop.Core.CascadeInvariant
 import CoreLean.WilsonLoop.Core.DeviationTest
-import CoreLean.WilsonLoop.Core.FillingComponents
 import CoreLean.WilsonLoop.Core.StepRegions
 
 /-!
@@ -58,8 +58,10 @@ Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label onl
   made for sets of failing bonds, and for the sets `failingBonds a t` of magnitudes `a` of the
   bonds, of which the Core's `g_n ‖A(b)‖` is one (`Core/StepTests.lean`).  The magnitudes form the
   more general hypothesis of (iv): the Core asks that `Ã(b) = A(b)` or that both fail.
-* (vi) is sorried: it is the induction on the stages of the cascade with the extent of the
-  filled boxes.
+* (vi) is the translation to sites and failing bonds of
+  `Cubes.exists_near_or_near_bad_of_notMem_cascadeLimit` (`Core/CascadeInvariant.lean`), the
+  induction on the stages of the cascade for an arbitrary function `bad`.  The proof gives
+  `101 s` for the distance from an end of a failing bond, the Core `102 s`.
 
 ## References
 
@@ -354,13 +356,19 @@ theorem dinf_le_of_mem_cascadeStart_sdiff_cascadeRegion {x : Site C.size}
         Blocks.dinf x ((C.cells ord hk.le).centre b.2) ≤ 102 * (C.r (ord + 1) hk).side ∨
           Blocks.dinf x ((C.cells ord hk.le).centre (b.2 + unit _ b.1)) ≤
             102 * (C.r (ord + 1) hk).side := by
-  -- planned: the induction on the stages of the cascade from the components of the complement of
-  -- a filling, and the distance of the sites of near cubes
-  have _ := @componentsMeet_compl_fill
-  have _ := @exists_mem_components_of_notMem_fill
-  have _ := @SimpleGraph.ComponentsMeet.of_sdiff_subset.{0}
-  have _ := @dinf_lt_of_mem_hull
-  sorry
+  obtain ⟨-, hxΛ⟩ := mem_sdiff.1 hx
+  rw [mem_unionSites] at hxΛ
+  rcases exists_near_or_near_bad_of_notMem_cascadeLimit (by norm_num) hxΛ with
+    ⟨p, hp, hxp⟩ | ⟨i, q, hq, hxq⟩
+  · refine Or.inl ⟨(C.r (ord + 1) hk).centre p, by rwa [mem_unionSites, cubeOf_centre], ?_⟩
+    rw [← cubeOf_centre p] at hxp
+    exact (dinf_lt_of_near_cubeOf hxp).le
+  · obtain ⟨b, hb, hbq⟩ := Scales.mem_endCubes.1 hq
+    have key : ∀ y, (C.r (ord + 1) hk).cubeOf y = q →
+        Blocks.dinf x y ≤ 102 * (C.r (ord + 1) hk).side := fun y hy ↦ by
+      rw [← hy] at hxq
+      exact (dinf_lt_of_near_cubeOf hxq).le.trans (Nat.mul_le_mul_right _ (by norm_num))
+    exact Or.inr ⟨i, b, hb, hbq.imp (key _) (key _)⟩
 
 end CubeSystem
 
