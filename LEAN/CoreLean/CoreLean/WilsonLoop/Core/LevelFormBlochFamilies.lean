@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelFormOperators
+import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
@@ -59,10 +60,16 @@ bonds):
   `exists_transport_torusUnitData_liftTranslation`), hence so are `β`
   (`isLiftTranslationCovariantForm_unitFormSum`) and `Δ`
   (`isLiftTranslationCovariantForm_unitForm`).
+* `ZeroCouplingSetting.HasLevelFormFibreSymbol.of_hasFibreSymbol`: a continuous periodic symbol of
+  the fibres of `M_β(1)` is a fibre symbol at `0`.
 * `ZeroCouplingSetting.IsLevelBlochForm.add`, `sub`, `const_smul`, `flip`, `congr`,
   `of_isLiftTranslationCovariantForm`.
+* `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormBlock`: the fibre symbol of the first term
+  at `0`, that of the block operator of the level.
 * `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormCurrent`: the fibre symbol of the second
   term at `0` is `0` (`levelReFormOperatorAt_unitFormCurrent_one`).
+* `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormGauge`: the fibre symbol of the
+  gauge-fixing term at `0`, `σ(p)^* σ(p)` with the symbol `σ` of the gauge-fixing map.
 * `ZeroCouplingSetting.isLevelFormContDiff_unitFormGauge`: the bare operators of the gauge-fixing
   term are analytic at `0`.
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
@@ -72,8 +79,7 @@ bonds):
 
 * `ZeroCouplingSetting.levelReFormOperatorAt_translate`: the operator of a form so carried is
   covariant at the gauge fields.
-* For the first two terms their smoothness at `0`; for the first and the third the fibre symbol
-  at `0`; for all three the symbols of the vertices.
+* For the first two terms their smoothness at `0`; for all three the symbols of the vertices.
 
 ## References
 
@@ -375,6 +381,25 @@ def IsLevelBlochForm : Prop :=
 
 variable {P β} {β' : UnitFormData.FormFamily N}
 
+/-- **A continuous periodic symbol of the fibres of `M_β(1)` is a fibre symbol at `0`**
+(Supplement `S-sec:symbols`, "Symbols"): the value at `0` of the bare family of `M_β` is `M_β(1)`
+(`bareMapFamily_zero`), and the fibres of an operator along the chain with a continuous periodic
+symbol are those of a torus symbol near `0`
+(`HasFibreSymbol.isTorusSymbolAlong_of_continuousOn`). -/
+theorem HasLevelFormFibreSymbol.of_hasFibreSymbol
+    (h : ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ g : EuclideanSpace ℝ (Fin 4) →
+        Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
+      Continuous g ∧ MomentumPeriodic g ∧
+      HasFibreSymbol atTop (fun m ↦ P.levelBondChart n m j j.is_le)
+        (fun m ↦ P.levelBondChart n m j j.is_le)
+        (fun m ↦ (cellForm (Fin 4 × Site (P.levelFineSize n m j))).extend
+          (P.levelReFormOperatorAt β n m j j.is_le 1)) g) :
+    P.HasLevelFormFibreSymbol β := fun n j ↦ by
+  obtain ⟨g, hg, hgp, hs⟩ := h n j
+  refine ⟨g, (hs.isTorusSymbolAlong_of_continuousOn hgp {0} hg.continuousOn).congr
+    (fun m _ _ ↦ ?_) fun _ _ ↦ rfl⟩
+  rw [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap, RealForm.extendHom_self]
+
 /-- **The assembly** (`isBlochVertexFamilyAlong_bareMapFamily`): a form carried by the lifts of
 the translations (`levelReFormOperatorAt_translate`), whose bare operators are of class `C²` at
 `0`, with a fibre symbol at `0` and symbols of their vertices, has Bloch vertex families of bare
@@ -484,18 +509,9 @@ operator of the form `(Q G₁ Q^*)⁻¹ - 𝖺` at `U = 1` is `L^{2j}` times the
 level (`levelReFormOperatorAt_unitFormBlock_one`), whose fibres have a continuous periodic symbol
 (`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one`). -/
 theorem hasLevelFormFibreSymbol_unitFormBlock (P : ZeroCouplingSetting G L) :
-    P.HasLevelFormFibreSymbol (unitFormBlock G.lieInput_of_compactSpace) := fun n j ↦ by
-  obtain ⟨g, hg, hgp, hs⟩ :=
+    P.HasLevelFormFibreSymbol (unitFormBlock G.lieInput_of_compactSpace) :=
+  .of_hasFibreSymbol fun n j ↦
     P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one n j j.is_le
-  refine ⟨g, (hs.isTorusSymbolAlong_of_continuousOn hgp {0} hg.continuousOn).congr
-    (fun m _ _ ↦ ?_) fun _ _ ↦ rfl⟩
-  rw [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap, RealForm.extendHom_self]
-
-/-- **The fibre symbol of the first term at `0`**, in the regime
-(`hasLevelFormFibreSymbol_unitFormBlock`). -/
-theorem eventually_hasLevelFormFibreSymbol_unitFormBlock :
-    ∀ᶠ P in regime G L, P.HasLevelFormFibreSymbol (unitFormBlock G.lieInput_of_compactSpace) :=
-  .of_forall hasLevelFormFibreSymbol_unitFormBlock
 
 /-- **The fibre symbol of the second term at `0` is `0`**: at `U = 1` the current vanishes
 (`current_one`), and with it the operator of the term
@@ -508,17 +524,14 @@ theorem hasLevelFormFibreSymbol_unitFormCurrent (P : ZeroCouplingSetting G L) :
       ContinuousLinearMap.toLinearMap_zero, map_zero, blochFibre_zero]) fun _ _ ↦ rfl⟩
 
 /-- **The fibre symbol of the gauge-fixing term at `0`** (Supplement `S-sec:symbols`, "Symbols";
-Core `eq:unit-gauge-fixing`): at `U = 1` the transports of the blocks are trivial, and `𝐆^{(2)}(1)`
-is a quadratic form commuting with the translations of `T^{(j+1)}`, read in the charts of the
-bonds of `T^{(j)}`.
-
-**Sorried.**  The planned proof: `𝐆^{(2)}(1)` is a stencil with constant coefficients in the
-charts of the tower (`towerBondChart_isAffineIntOver`), whose fibres are its symbol. -/
-theorem eventually_hasLevelFormFibreSymbol_unitFormGauge [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L,
-      P.HasLevelFormFibreSymbol unitFormGauge := by
-  have _ := @towerBondChart_isAffineIntOver
-  sorry
+Core `eq:unit-gauge-fixing`): at `U = 1` the operator of `𝐆^{(2)}` is `Aᵀ A`, with the
+gauge-fixing map `A(1)` of the level (`levelReFormOperatorAt_unitFormGauge_one`), whose fibres have
+a continuous periodic symbol
+(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one`). -/
+theorem hasLevelFormFibreSymbol_unitFormGauge (P : ZeroCouplingSetting G L) :
+    P.HasLevelFormFibreSymbol unitFormGauge :=
+  .of_hasFibreSymbol fun n j ↦
+    P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one n j j.is_le
 
 /-- **The symbols of the vertices of the first term** (Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`; Core `eq:unit-form`).
@@ -582,9 +595,9 @@ theorem eventually_hasLevelFormVertexSymbols_unitFormGauge [ConnectedSpace G.car
 theorem eventually_isLevelBlochForm_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelBlochForm (unitFormBlock G.lieInput_of_compactSpace) := by
   filter_upwards [eventually_isLevelFormContDiff_unitFormBlock,
-    eventually_hasLevelFormFibreSymbol_unitFormBlock,
-    eventually_hasLevelFormVertexSymbols_unitFormBlock] with P hC h₀ h
-  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormBlock hC h₀ h
+    eventually_hasLevelFormVertexSymbols_unitFormBlock] with P hC h
+  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormBlock hC
+    P.hasLevelFormFibreSymbol_unitFormBlock h
 
 /-- **The second term `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` of `Δ^{(j)}` gives Bloch vertex families**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",
@@ -602,10 +615,9 @@ theorem eventually_isLevelBlochForm_unitFormCurrent [ConnectedSpace G.carrier] :
 theorem eventually_isLevelBlochForm_unitFormGauge [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L,
       P.IsLevelBlochForm unitFormGauge := by
-  filter_upwards [eventually_hasLevelFormFibreSymbol_unitFormGauge,
-    eventually_hasLevelFormVertexSymbols_unitFormGauge] with P h₀ h
+  filter_upwards [eventually_hasLevelFormVertexSymbols_unitFormGauge] with P h
   exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormGauge
-    P.isLevelFormContDiff_unitFormGauge h₀ h
+    P.isLevelFormContDiff_unitFormGauge P.hasLevelFormFibreSymbol_unitFormGauge h
 
 /-- **The sum `β` of the terms of `Δ^{(j)}` gives Bloch vertex families** (Core `eq:unit-form`):
 `β = block - 2 current + 𝐆^{(2)}` (`unitFormSum`), by the rules for differences, real multiples
