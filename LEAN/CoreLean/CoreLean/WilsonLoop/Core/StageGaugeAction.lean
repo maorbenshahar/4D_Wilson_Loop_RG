@@ -33,6 +33,8 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
 
 ## Main statements
 
+* `CoreTerm.isStagesGaugeInvariant_of_not_isActive`: the invariance asks nothing at the orders at
+  which no component can be small and old.
 * `CoreTerm.StageGaugeAction.integral_smul_eq_integral_average_smul`: a weight may be replaced
   by its average over `𝒢_j` under the integral of an invariant function.
 * `CoreTerm.StageGaugeAction.integral_stageWeight_smul_eq`: `∫ 𝗀_j ψ_j • Φ = ∫ θ̄_j • Φ` for every
@@ -300,6 +302,13 @@ through which (ii) enters; the chain which constructs the terms is to prove it (
 def IsStagesGaugeInvariant (P : ROperationParams) : Prop :=
   ∀ X, t.label.IsSmallOld P.toOperationParams X → ∀ m (hm : P.oldOrder n + m < n),
     t.IsStageGaugeInvariant P.toOperationParams X (P.oldOrder n + m) hm
+
+/-- **At the orders at which no component can be small and old, every term is invariant under the
+groups of its stages** (Core, `def:treated-components`, the last sentence;
+`OperationParams.IsActive`): there are no stages. -/
+theorem isStagesGaugeInvariant_of_not_isActive {P : ROperationParams} (h : ¬P.IsActive C n) :
+    t.IsStagesGaugeInvariant P :=
+  fun _ hX ↦ absurd hX.isActive h
 
 namespace StageGaugeAction
 

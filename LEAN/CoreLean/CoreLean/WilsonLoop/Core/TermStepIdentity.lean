@@ -35,6 +35,8 @@ at the fibre.
 * `HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies`: the reference families
   exist for every data and fixed field when `ε' = 2 L² (1 + κ_s) ε̂` is small
   (`exists_isStepReferenceFamily`).
+* `DensityTerm.ComponentForm.isStepGaugeInvariant_of_ord_zero`: at the order `0` a gauge-invariant
+  function of the block field is invariant on every fibre, in every component form.
 * `CoreTerm.HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`: **the identity of the
   step for a term** whose integrand is carried by its history set and the support of `χ_n(Ω_n)`
   (a term of a density, or one with a further factor in its integrand, as the numerator of [WL]
@@ -216,6 +218,25 @@ a history set which differs from that set by a null set which is not gauge invar
 fields the invariance need not hold (see the module docstring). -/
 def IsStepGaugeInvariant (hk : n < C.k) : Prop :=
   ∀ᵐ φ ∂f.componentMeasure, t.label.IsStepGaugeInvariant hk (f.rest φ) (f.fibreReducedIntegrand c φ)
+
+/-- **At the order `0` an integrand which is a gauge-invariant function of the block field is
+invariant on every fibre under the gauge transformations of the step** ([WL], the proof of
+`prop:step-identity`, at `k = 0`: "the word is the product of the Wilson loops of `V_0`, which is
+invariant under every gauge transformation"), in every component form: every bond is a Haar bond
+(`DensityTerm.haarBonds_of_ord_zero`), so every block field is in the fibre, and the test function
+is one (`CoreTerm.testFunction_of_ord_zero`). -/
+theorem isStepGaugeInvariant_of_ord_zero {t : CoreTerm C G 0} (f : t.ComponentForm)
+    (c : DensityConstants C G) (hk : 0 < C.k) {F : GField G (C.cellNum 0) → ℂ}
+    (hF : ∀ x, t.integrand x = F (t.toBlock x))
+    (hFu : ∀ (u : GaugeTransform G.carrier (C.cellNum 0)) V, F (u • V) = F V) :
+    f.IsStepGaugeInvariant c hk := by
+  refine .of_forall fun φ ↦ Label.IsStepGaugeInvariant.of_forall fun u V ↦ ?_
+  have key : ∀ V, f.fibreReducedIntegrand c φ V = F V := fun V ↦ by
+    have hV : V ∈ GField.extensions t.haarBonds (f.rest φ) := fun b hb ↦
+      absurd (by rw [haarBonds_of_ord_zero]; exact Finset.mem_univ b) hb
+    rw [fibreReducedIntegrand, CoreTerm.reducedIntegrand, CoreTerm.testFunction_of_ord_zero,
+      Complex.ofReal_one, div_one, hF, toBlock_fibrePoint_restrict_of_mem_extensions φ hV]
+  rw [key, key, hFu]
 
 end DensityTerm.ComponentForm
 

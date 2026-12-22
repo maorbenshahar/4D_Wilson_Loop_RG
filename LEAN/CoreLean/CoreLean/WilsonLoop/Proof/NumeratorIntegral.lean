@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.DensityComplexIntegral
+import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -50,7 +50,10 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
   `prop:history-regular` (`HasRegularHistories`).
 * `ParameterConstants.TubeSetting.isStepGaugeInvariant_carriedLoop`,
   `isRIntegralsSetting_step_numeratorDensity`: the hypotheses of `prop:step-identity` and of
-  `lem:r-integrals` (from those of the terms of `T ϱ^h_n`) along the run (`sorry`).
+  `lem:r-integrals` (from those of the terms of `T ϱ^h_n`) along the run, from the named `sorry`s
+  `isStepGaugeInvariant_carriedLoop_of_pos` (the orders `n ≥ 1`) and
+  `isStagesGaugeInvariant_step_numeratorDensity_of_isActive` (the orders at which a component can be
+  small and old); see the warnings in their docstrings.
 * `ParameterConstants.TubeSetting.complexIntegral_step_numeratorDensity_zero` (`sorry`),
   `complexIntegral_step_numeratorDensity`: `∫ F d(T N_n) = ∫ F ∘ M dN_n`.
 * `ParameterConstants.TubeSetting.complexIntegral_numeratorDensity_succ_of_isFlow`:
@@ -261,7 +264,16 @@ of `lem:step-term`; `DensityTerm.ComponentForm.IsStepGaugeInvariant`), for the c
 the step data of the run of a history, at the orders `n ≥ 1`.  `sorry`: the Core proves it for the
 terms of a density, for the axial background and the fields whose data have a history (ledger
 #888, #893: the claim is tentative for the component forms which the step data choose); the run is
-formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  Tentative. -/
+formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  Tentative.
+
+**Warning: this statement is not decided by its hypotheses** (by an argument on paper, not
+formalised).  The component form of the step data is an arbitrary choice, restricted, beyond the
+structure `DensityTerm.ComponentForm`, only by `DensityTerm.ComponentForm.StateLocal`
+(`Density.StepData.IsConstruction`).  `StateLocal` does not see the outer variable `A'^out` of a
+step, which is not in the state (ledger #877, #920).  So a shift of `A'^out` by a Borel function of
+the field on the Haar bonds turns a component form into another admissible one, and if that function
+is not gauge invariant, `Φ` need not be invariant on the fibres of the new form.  The component form
+has to be pinned before this can be proved. -/
 theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k) (h1 : 1 ≤ n)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
@@ -318,12 +330,42 @@ theorem norm_carriedLoop_le {n : ℕ} (hn : n ≤ S.k)
       hnum l (hl.trans_lt hj)) i y
 
 /-- **`Φ` times the carried loop is invariant on the fibres under the gauge transformations of the
+step, at the orders `n ≥ 1`** ([WL], the proof of `prop:step-identity`: "We show that
+`𝒲_k(V_k^u) = 𝒲_k(V_k)` for these `u`"): the open case of `isStepGaugeInvariant_carriedLoop`, whose
+case `n = 0` is proved.  `sorry`: [WL] derives it from the covariance of the factors of a dressed
+loop (`def:dressed-loop`(iii)); that the carried loop is a dressed loop is [WL]
+`thm:inductive-step`, and the invariance of `Φ` is Core `lem:step-term`, "The identity of the step"
+(ledger #888).
+
+**Warning: this statement is not decided by its hypotheses** (by an argument on paper, not
+formalised), for the reason given at `isStepGaugeInvariant_componentForm_historyDensity`: the
+component form of the step data is an arbitrary choice, restricted, beyond the structure
+`DensityTerm.ComponentForm`, only by `DensityTerm.ComponentForm.StateLocal`, which does not see the
+outer variable of a step.  The component form has to be pinned before this can be proved.
+
+The warning is about the construction once the index `Label.StepTermIndex` of the new terms is
+restricted to the regions which some failing bonds give (ledger debt).  Under the present
+definitions the statement looks vacuous: for `𝔤 ≠ 0` a term of `ϱ^h_1` has no component form, so
+`ϱ^h_1` has no step data, and the densities of the orders `n ≥ 2` have no terms.  It must not be
+closed in this way. -/
+theorem isStepGaugeInvariant_carriedLoop_of_pos (hR : S.IsRunData 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k) (h1 : 1 ≤ n)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (hflow : ∀ j < n, historyCoeff β x j = 0)
+    (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
+    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ i,
+      ((σ.componentForm i).mulIntegrand (S.carriedLoop 𝔇 β x W hW n hn.le i)
+        (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
+  sorry
+
+/-- **`Φ` times the carried loop is invariant on the fibres under the gauge transformations of the
 step** ([WL], the proof of `prop:step-identity`: "We show that `𝒲_k(V_k^u) = 𝒲_k(V_k)` for these
 `u`"; at `k = 0` "the word is the product of the Wilson loops of `V_0`, which is invariant under
 every gauge transformation"), along a flow, for a gauge-invariant `W`, at the step data of the run.
-`sorry`: [WL] derives it from the covariance of the factors of a dressed loop
-(`def:dressed-loop`(iii)); that the carried loop is a dressed loop is [WL] `thm:inductive-step`,
-and the invariance of `Φ` is ledger #888.  Tentative. -/
+At the order `0` it holds in every component form
+(`DensityTerm.ComponentForm.isStepGaugeInvariant_of_ord_zero`): the integrand is `W` times the
+weight of `ϱ₀`, both gauge invariant.  At the orders `n ≥ 1` it rests on the tentative named `sorry`
+`isStepGaugeInvariant_carriedLoop_of_pos`. -/
 theorem isStepGaugeInvariant_carriedLoop (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     {n : ℕ} (hn : n < S.k) (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0)
@@ -331,7 +373,11 @@ theorem isStepGaugeInvariant_carriedLoop (hR : S.IsRunData 𝔇) (hx : S.tube.Is
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ i,
       ((σ.componentForm i).mulIntegrand (S.carriedLoop 𝔇 β x W hW n hn.le i)
         (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
-  sorry
+  rcases Nat.eq_zero_or_pos n with rfl | h1
+  · exact fun σ _ i ↦ DensityTerm.ComponentForm.isStepGaugeInvariant_of_ord_zero _ _ _
+      (F := fun V ↦ Density.initialWeight ((S.parameterSystem x).coupling 0) V * W V)
+      (fun _ ↦ rfl) fun u V ↦ by rw [Density.initialWeight_smul, hWu]
+  · exact S.isStepGaugeInvariant_carriedLoop_of_pos 𝔇 β x W hW hR hx hn h1 hnum hflow hWu
 
 /-- **The terms of the steps of the run satisfy the hypotheses of `lem:r-integrals`** (Core,
 `lem:r-integrals`, whose hypothesis on the boxes is `prop:box-denominator`; `thm:inductive`(i) and
@@ -358,15 +404,53 @@ def HasRIntegralsSteps : Prop :=
       ((S.historyDensity 𝔇 β x n hn.le).step σ).IsRIntegralsSetting (𝔇.op (n + 1)) 𝔇.hL
         (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n hn.le).couplings.coupling) 𝔇.s
 
+/-- **The terms of `T N_n` are invariant under the groups of their stages, at the orders at which a
+component can be small and old** (`OperationParams.IsActive`; Core `lem:stage-invariance`(ii),
+`CoreTerm.IsStagesGaugeInvariant`; for the carried loop [WL] `def:dressed-loop`(iii), Supplement
+`S-prop:ensemble-operation`), along a flow, for a bounded gauge-invariant `W`, at the step data of
+the run: the open case of `isRIntegralsSetting_step_numeratorDensity`, whose other hypotheses are
+proved; at the other orders there are no stages
+(`CoreTerm.isStagesGaugeInvariant_of_not_isActive`).  `sorry`: `HasRIntegralsSteps` gives maps of
+the fields which preserve the terms of `T ϱ^h_n` (ledger #477), not that they preserve the factor
+`⟨W⟩` of the terms of `T N_n`.
+
+**Warning: the Core's argument does not prove this statement, and it may not be decided by its
+hypotheses.**  The conclusion is only the existence of maps of the fields with the properties of
+`CoreTerm.StageGaugeAction`.  The Core takes the gauge transformations of the fields of the term and
+uses that every factor of the density is covariant.  Here the new terms are formed with the
+component form of the step data, an arbitrary choice which need not be compatible with these
+transformations (see `isStepGaugeInvariant_componentForm_historyDensity`), so they need not preserve
+the integrand; whether other maps do is not known.  The component form has to be pinned before the
+Core's argument applies.  Apart from this, the Core's claim (ii) is in doubt for the stages
+`n₀ < j < n` (ledger #517, tentative).
+
+As for `isStepGaugeInvariant_carriedLoop_of_pos`, the warning is about the construction once
+`Label.StepTermIndex` is restricted (ledger debt).  Under the present definitions the statement
+looks vacuous at the orders `n ≥ 1`, for the reason given there, and must not be closed in this
+way. -/
+theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunData 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n < S.k)
+    (hact : (𝔇.op (n + 1)).IsActive S.cubeSystem (n + 1))
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (hflow : ∀ j < n, historyCoeff β x j = 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
+    (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
+    ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ p,
+      (((S.numeratorDensity 𝔇 β x W hW n hn.le).step
+        (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).term
+          p).IsStagesGaugeInvariant (𝔇.op (n + 1)) := by
+  sorry
+
 /-- **The terms of `T N_n` satisfy the hypotheses of `lem:r-integrals`** (Core, `lem:r-integrals`;
 [WL] `sec:two-integrals`: the `𝐑`-operation preserves the integral "for complex measures as well"),
 at every choice of the orientations, with the stages of the couplings of the run, along a flow,
 for a bounded gauge-invariant `W`, at the step data of the run (`Density.IsRIntegralsSetting`),
-when the terms of `T ϱ^h_n` do (`HasRIntegralsSteps`).  `sorry`: the terms of `T N_n` are those
-of `T ϱ^h_n` with the factor `⟨W⟩`, so they have the same labels, boxes and test functions; the
-factor is bounded, which keeps the integrability, and must be invariant under the stages of the
-operation (the stage invariance of the carried loop, [WL] `def:dressed-loop`(iii), Supplement
-`S-prop:ensemble-operation`), which needs `W` gauge invariant.  Tentative. -/
+when the terms of `T ϱ^h_n` do (`HasRIntegralsSteps`).  The terms of `T N_n` are those
+of `T ϱ^h_n` with the factor `⟨W⟩`, so they have the same labels, boxes and test functions, and the
+factor is bounded, which keeps the integrability (`Density.IsRIntegralsSetting.step_mulIntegrand`).
+Their invariance under the stages of the operation (Core `lem:stage-invariance`(ii)) asks nothing at
+the orders at which no component can be small and old
+(`CoreTerm.isStagesGaugeInvariant_of_not_isActive`); at the others it rests on the tentative named
+`sorry` `isStagesGaugeInvariant_step_numeratorDensity_of_isActive`. -/
 theorem isRIntegralsSetting_step_numeratorDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -377,7 +461,17 @@ theorem isRIntegralsSetting_step_numeratorDensity (hR : S.IsRunData 𝔇)
         (σ.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le))).IsRIntegralsSetting
         (𝔇.op (n + 1)) 𝔇.hL
         (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n hn.le).couplings.coupling) 𝔇.s := by
-  sorry
+  intro σ hσ
+  have ⟨B, hB⟩ := hWb
+  refine (hrun n hn hnum σ hσ).step_mulIntegrand
+    (S.stepData_factorHyp_historyDensity 𝔇 β x hn hnum σ hσ)
+    (S.isPositive_historyDensity 𝔇 β x n hn.le) _
+    (fun i ↦ ⟨B, S.norm_carriedLoop_le 𝔇 β x W hW hn.le (fun j hj ↦ hnum j hj.le) hB i⟩)
+    fun p ↦ ?_
+  by_cases hact : (𝔇.op (n + 1)).IsActive S.cubeSystem (n + 1)
+  · exact S.isStagesGaugeInvariant_step_numeratorDensity_of_isActive 𝔇 β x W hW hR hx hrun hn hact
+      hnum hflow hWb hWu σ hσ p
+  · exact CoreTerm.isStagesGaugeInvariant_of_not_isActive _ hact
 
 /-! ### The step preserves the integral of the numerator -/
 
