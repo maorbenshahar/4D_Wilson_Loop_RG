@@ -843,6 +843,7 @@ import CoreLean.WilsonLoop.Core.StraightAverages
 import CoreLean.WilsonLoop.Core.SuccessiveSequences
 import CoreLean.WilsonLoop.Core.SummationNumbers
 import CoreLean.WilsonLoop.Core.SupportBridge
+import CoreLean.WilsonLoop.Core.SupportEnlarge
 import CoreLean.WilsonLoop.Core.SupportFieldCast
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
