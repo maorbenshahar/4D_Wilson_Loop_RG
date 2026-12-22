@@ -29,7 +29,8 @@ joined by one link to a tree of lower rank or to a vertex outside all of them
 * `EdgeForest.edgeGraph e T`: the simple graph on the vertices whose adjacent pairs are the ends of
   the edges of `T`.
 * `EdgeForest.transport`: the solution of the equations of the edges, built from the roots.
-* `EdgeForest.map`: the image of a forest under injective maps of the vertices and of the edges.
+* `EdgeForest.map`: the image of a forest under an injective map of the vertices and a map of the
+  edges which respects the ends.
 
 ## Main statements
 
