@@ -27,8 +27,9 @@ extension (`RealForm.pi_extendHom_piCompress`).
   zero.
 * `RealForm.pi_extendHom_piCompress`: the extension of a compression is the compression of the
   extension.
-* `RealForm.piLp_extendHom_piLpCongrLeft`: the extension of a relabelling of the `ℓᵖ` functions
-  is the relabelling.
+* `RealForm.piLp_extendHom_piLpCongrLeft`, `RealForm.piLp_extend_conj_piLpCongrLeft`: the
+  extension of a relabelling of the `ℓᵖ` functions is the relabelling, and that of a relabelled
+  operator is the relabelled extension.
 -/
 
 open scoped ENNReal
@@ -88,5 +89,20 @@ theorem piLp_extendHom_piLpCongrLeft {E : Type*} [SeminormedAddCommGroup E] [Mod
       LinearMap.funLeft ℂ V σ.symm :=
   (piLp_extendHom_withLpMap e e p (LinearMap.funLeft ℝ E σ.symm)).trans
     (pi_extendHom_funLeft e σ.symm)
+
+/-- **The extension of an operator relabelled along an equivalence** `σ : X ≃ X'` of the `ℓᵖ`
+functions (the conjugate by `LinearIsometryEquiv.piLpCongrLeft`) is the relabelled extension
+`funLeft σ⁻¹ ∘ T̃ ∘ funLeft σ` (`piLp_extendHom_piLpCongrLeft`). -/
+theorem piLp_extend_conj_piLpCongrLeft {E : Type*} [SeminormedAddCommGroup E] [Module ℝ E]
+    (e : RealForm E V) [Fintype X] [Fintype X'] (p : ℝ≥0∞) [Fact (1 ≤ p)] (σ : X ≃ X')
+    (T : Module.End ℝ (PiLp p fun _ : X ↦ E)) :
+    (piLp (fun _ : X' ↦ e) p).extend
+        ((LinearIsometryEquiv.piLpCongrLeft p ℝ E σ).toLinearEquiv.conj T) =
+      LinearMap.funLeft ℂ V σ.symm ∘ₗ (piLp (fun _ : X ↦ e) p).extend T ∘ₗ
+        LinearMap.funLeft ℂ V σ := by
+  rw [LinearEquiv.conj_apply, ← extendHom_self, extendHom_comp _ (piLp (fun _ : X ↦ e) p),
+    extendHom_comp _ (piLp (fun _ : X ↦ e) p), extendHom_self, piLp_extendHom_piLpCongrLeft,
+    ← LinearIsometryEquiv.toLinearEquiv_symm, LinearIsometryEquiv.piLpCongrLeft_symm,
+    piLp_extendHom_piLpCongrLeft, Equiv.symm_symm, LinearMap.comp_assoc]
 
 end RealForm

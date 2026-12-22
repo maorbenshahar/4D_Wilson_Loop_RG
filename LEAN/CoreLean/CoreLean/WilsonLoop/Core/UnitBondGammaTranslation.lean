@@ -139,8 +139,8 @@ theorem bondGamma_commute_bondTranslationRep {H : Type*} [AddCommGroup H]
 /-! ### On the star bonds -/
 
 /-- **`Γ_β` commutes with the translations under which the data and `β` are invariant**
-(Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`): for a form `β` of the unit
-lattice invariant under the pull-back `k^*_V` of the translation, `k = (translation a).scale L`,
+(Supplement `S-sec:symbols`, "Cosets"; cf. Core `lem:permuted-grid-maps`): for a form `β` of the
+unit lattice invariant under the pull-back `k^*_V` of the translation, `k = (translation a).scale L`,
 `Γ_β` commutes with the translation by `L a` of the functions on the star bonds.  `Γ_β` is the
 compression to the star bonds of `Γ_β` on all the bonds (`starGammaOf_eq_piCompress_bondGammaOf`),
 which commutes with the translation (`bondGammaOf_commute_bondTranslationRep`), and the star bonds

@@ -532,7 +532,6 @@ import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.LieFormAnalytic
 import CoreLean.WilsonLoop.Core.LieFormExtendByZero
-import CoreLean.WilsonLoop.Core.LimitKernelSymbol
 import CoreLean.WilsonLoop.Core.LinearAverageOne
 import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
 import CoreLean.WilsonLoop.Core.LinearSize

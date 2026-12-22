@@ -1,6 +1,7 @@
 import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The real quadratic form of a complex bilinear form along a real linear map
@@ -20,7 +21,9 @@ maps `ι`.
 
 * `LinearMap.BilinForm.reQuadForm_apply`: its values.
 * `LinearMap.BilinForm.reQuadForm_comp`: `(reQuadForm β ι) ∘ f = reQuadForm β (ι ∘ f)`.
-* `LinearMap.BilinForm.associated_reQuadForm`: its polar form, for a symmetric `β`.
+* `LinearMap.BilinForm.associated_reQuadForm`: its polar form, the real part of the
+  symmetrisation of `β`; `LinearMap.BilinForm.associated_reQuadForm_of_isSymm`: for a symmetric
+  `β`, `Re β(ι x, ι y)`.
 -/
 
 namespace LinearMap.BilinForm
@@ -44,15 +47,23 @@ theorem reQuadForm_comp (β : LinearMap.BilinForm ℂ V) (ι : E →ₗ[ℝ] V) 
     (β.reQuadForm ι).comp f = β.reQuadForm (ι ∘ₗ f) :=
   rfl
 
+/-- **The polar form of the real quadratic form of a bilinear form**: the real part of the
+symmetrisation, `(x, y) ↦ ½ (Re β(ι x, ι y) + Re β(ι y, ι x))`. -/
+theorem associated_reQuadForm (β : LinearMap.BilinForm ℂ V) (ι : E →ₗ[ℝ] V) (x y : E) :
+    QuadraticMap.associated (β.reQuadForm ι) x y =
+      (2 : ℝ)⁻¹ * ((β (ι x) (ι y)).re + (β (ι y) (ι x)).re) := by
+  have h := LinearMap.congr_fun₂ (QuadraticMap.two_nsmul_associated ℝ (β.reQuadForm ι)) x y
+  simp only [LinearMap.smul_apply, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar,
+    reQuadForm_apply, map_add, LinearMap.add_apply, Complex.add_re, nsmul_eq_mul,
+    Nat.cast_ofNat] at h
+  linear_combination (2 : ℝ)⁻¹ * h
+
 /-- **The polar form of the real quadratic form of a symmetric bilinear form**:
 `(x, y) ↦ Re β(ι x, ι y)`. -/
-theorem associated_reQuadForm {β : LinearMap.BilinForm ℂ V}
-    (hβ : LinearMap.BilinForm.IsSymm β) (ι : E →ₗ[ℝ] V) (x y : E) :
+theorem associated_reQuadForm_of_isSymm {β : LinearMap.BilinForm ℂ V} (hβ : β.IsSymm)
+    (ι : E →ₗ[ℝ] V) (x y : E) :
     QuadraticMap.associated (β.reQuadForm ι) x y = (β (ι x) (ι y)).re := by
-  rw [reQuadForm, QuadraticMap.associated_left_inverse ℝ fun x y ↦ ?_]
-  · rfl
-  · simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply,
-      LinearMap.restrictScalars₁₂_apply_apply]
-    rw [← hβ.eq (ι x) (ι y)]
+  rw [associated_reQuadForm, ← hβ.eq (ι x) (ι y)]
+  ring
 
 end LinearMap.BilinForm

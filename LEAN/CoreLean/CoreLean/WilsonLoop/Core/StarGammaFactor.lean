@@ -22,7 +22,7 @@ the star bonds (`UnitFormData.starGammaOf`, `lieQuadForm`).  This file writes it
 
 Where `P` maps the `𝔤`-valued forms `lieForm T B̃` to `𝔤`-valued forms, as the projection `C` of
 the Core does in a real setting (`IsRealUnitAverage.unitProj_apply_mem_lie`), the projection onto
-`𝔤` changes nothing and `Γ_β = Cᵀ M_β C` for a symmetric `β`
+`𝔤` changes nothing and `Γ_β = Cᵀ ½(M_β + M_βᵀ) C`, `Cᵀ M_β C` for a symmetric `β`
 (`conj_formOperator_lieQuadForm_eq`, `UnitFormData.starGammaOf_eq_adjoint_comp`).  Each factor
 is a family of maps of `ℓ²` spaces of fields, so that the rules of the symbols of the vertices of
 composites and transposes (`HasBlochVertexSymbolsAlong.comp`, `HasBlochVertexSymbolsAlong.adjoint`)
@@ -38,15 +38,16 @@ apply to `Γ` (Supplement `S-sec:symbols`, "Symbols").
 
 * `CoreLean.WilsonLoop.inner_reFormL2Operator_apply`: `⟪M_β f, f'⟫ = Re β(f, f')`.
 * `CoreLean.WilsonLoop.conj_formOperator_reQuadForm_eq`: **the operator of `B ↦ Re β(ι B, ι B)`
-  is `ιᵀ M_β ι`** for every real linear map `ι` of `ℓ²` spaces into the `ℓ²` `1`-forms and every
-  symmetric `β`.
+  is `ιᵀ ½(M_β + M_βᵀ) ι`** for every real linear map `ι` of `ℓ²` spaces into the `ℓ²` `1`-forms;
+  `ιᵀ M_β ι` for a symmetric `β` (`conj_formOperator_reQuadForm_eq_of_isSymm`).
 * `CoreLean.WilsonLoop.adjoint_lieFormProj`: `Cᵀ` is the restriction to `T` after the transpose
   of the compression.
 * `CoreLean.WilsonLoop.conj_formOperator_lieQuadForm_eq`: **the operator of
-  `B̃ ↦ Re β(P B̃, P B̃)` is `Cᵀ M_β C`** where `P` preserves `𝔤`, for a symmetric `β`.
-* `CoreLean.WilsonLoop.UnitFormData.starGammaOf_eq_adjoint_comp`,
-  `CoreLean.WilsonLoop.UnitFormData.starGamma_eq_adjoint_comp`: **`Γ_β = Cᵀ M_β C`** at data with a
-  real invertible average.
+  `B̃ ↦ Re β(P B̃, P B̃)` is `Cᵀ ½(M_β + M_βᵀ) C`** where `P` preserves `𝔤`; `Cᵀ M_β C` for a
+  symmetric `β` (`conj_formOperator_lieQuadForm_eq_of_isSymm`).
+* `CoreLean.WilsonLoop.UnitFormData.starGammaOf_eq_adjoint_comp`: **`Γ_β = Cᵀ ½(M_β + M_βᵀ) C`**
+  at data with a real invertible average; `UnitFormData.starGammaOf_eq_adjoint_comp_of_isSymm`,
+  `UnitFormData.starGamma_eq_adjoint_comp`: `Γ_β = Cᵀ M_β C` for a symmetric `β`, and `Γ`.
 
 ## References
 
@@ -107,25 +108,42 @@ theorem isSymmetric_reFormL2Operator {β : LinearMap.BilinForm ℂ (Form1 N n)} 
   rw [inner_reFormL2Operator_apply, real_inner_comm, inner_reFormL2Operator_apply, hβ.eq]
 
 variable {hG} in
-/-- **The operator of `Re β` along a map into the `ℓ²` `1`-forms is `ιᵀ M_β ι`** (Core
-`def:unit-walks`(iii), `Γ = C^* Δ C`): for a symmetric complex bilinear form `β` of the `1`-forms
-and a real linear map `ι` of the `𝔤`-valued `ℓ²` functions on a finite type `T` into the `ℓ²`
-`1`-forms, the operator (`formOperator`) of the quadratic form `B ↦ Re β(ι B, ι B)` of the functions
-(`LinearMap.BilinForm.reQuadForm`), read on `ℓ²`, is `ιᵀ M_β ι`, with the operator `M_β` of `Re β`
-(`reFormL2Operator`): both have the polar form `Re β(ι B, ι B')` (`associated_reQuadForm`,
-`inner_reFormL2Operator_apply`). -/
+/-- **The operator of `Re β` along a map into the `ℓ²` `1`-forms is `ιᵀ ½(M_β + M_βᵀ) ι`** (Core
+`def:unit-walks`(iii), `Γ = C^* Δ C`): for a complex bilinear form `β` of the `1`-forms and a real
+linear map `ι` of the `𝔤`-valued `ℓ²` functions on a finite type `T` into the `ℓ²` `1`-forms, the
+operator (`formOperator`) of the quadratic form `B ↦ Re β(ι B, ι B)` of the functions
+(`LinearMap.BilinForm.reQuadForm`), read on `ℓ²`, is `ιᵀ ½(M_β + M_βᵀ) ι`, with the operator `M_β`
+of `Re β` (`reFormL2Operator`): both have the polar form `½ Re (β(ι B, ι B') + β(ι B', ι B))`
+(`associated_reQuadForm`, `inner_reFormL2Operator_apply`).  For a symmetric `β`, `M_β` is
+symmetric and the operator is `ιᵀ M_β ι` (`conj_formOperator_reQuadForm_eq_of_isSymm`). -/
 theorem conj_formOperator_reQuadForm_eq {T : Type*} [Fintype T]
+    (β : LinearMap.BilinForm ℂ (Form1 N n))
+    (ι : LieSpace.L2 hG T →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n)) :
+    (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj
+        (formOperator (β.reQuadForm (valForm1L2 hG n ∘ₗ ι ∘ₗ
+          (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.toLinearMap))) =
+      ι.adjoint ∘ₗ ((2 : ℝ)⁻¹ • (reFormL2Operator hG β + (reFormL2Operator hG β).adjoint)) ∘ₗ
+        ι := by
+  refine LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.adjoint_inner_left,
+    LinearMap.smul_apply, LinearMap.add_apply, real_inner_smul_left, inner_add_left,
+    LinearMap.adjoint_inner_left, inner_reFormL2Operator_apply,
+    real_inner_comm (reFormL2Operator hG β (ι f')), inner_reFormL2Operator_apply]
+  exact (fluctPairing_apply_eq_inner _ _).symm.trans <| (fluctPairing_formOperator _ _ _).trans <|
+    LinearMap.BilinForm.associated_reQuadForm β _ f.ofLp f'.ofLp
+
+variable {hG} in
+/-- **The operator of `Re β` along a map into the `ℓ²` `1`-forms is `ιᵀ M_β ι` for a symmetric
+`β`** (`conj_formOperator_reQuadForm_eq`, `isSymmetric_reFormL2Operator`). -/
+theorem conj_formOperator_reQuadForm_eq_of_isSymm {T : Type*} [Fintype T]
     {β : LinearMap.BilinForm ℂ (Form1 N n)} (hβ : β.IsSymm)
     (ι : LieSpace.L2 hG T →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n)) :
     (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj
         (formOperator (β.reQuadForm (valForm1L2 hG n ∘ₗ ι ∘ₗ
           (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.toLinearMap))) =
       ι.adjoint ∘ₗ reFormL2Operator hG β ∘ₗ ι := by
-  refine LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.adjoint_inner_left,
-    inner_reFormL2Operator_apply]
-  exact (fluctPairing_apply_eq_inner _ _).symm.trans <| (fluctPairing_formOperator _ _ _).trans <|
-    LinearMap.BilinForm.associated_reQuadForm hβ _ f.ofLp f'.ofLp
+  rw [conj_formOperator_reQuadForm_eq, (isSymmetric_reFormL2Operator hG hβ).adjoint_eq,
+    ← two_smul ℝ (reFormL2Operator hG β), smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
 
 /-! ### The map `C` -/
 
@@ -180,21 +198,35 @@ theorem valForm1L2_lieFormProj {P : Form1 N n →ₗ[ℂ] Form1 N n} {T : Finset
     valForm1L2_extendL2]
   exact valForm1L2_projForm1L2_of_mem (hP f.ofLp)
 
-/-! ### `Γ_β = Cᵀ M_β C` -/
+/-! ### `Γ_β = Cᵀ ½(M_β + M_βᵀ) C` -/
 
-/-- **The operator of `B̃ ↦ Re β(P B̃, P B̃)` is `Cᵀ M_β C`** (Core `def:unit-walks`(iii),
-`Γ = C^* Δ C`): for a symmetric complex bilinear form `β` of the `1`-forms and a complex linear map
-`P` of the forms which maps the forms `lieForm T B̃` to `𝔤`-valued forms, the operator of the
-quadratic form `lieQuadForm β P T` for the `ℓ²` scalar product (`formOperator`), read on the `ℓ²`
-functions, is `Cᵀ M_β C` with `C = lieFormProj P T` and `M_β = reFormL2Operator β` the operator of
+/-- **The operator of `B̃ ↦ Re β(P B̃, P B̃)` is `Cᵀ ½(M_β + M_βᵀ) C`** (Core `def:unit-walks`(iii),
+`Γ = C^* Δ C`): for a complex bilinear form `β` of the `1`-forms and a complex linear map `P` of
+the forms which maps the forms `lieForm T B̃` to `𝔤`-valued forms, the operator of the quadratic
+form `lieQuadForm β P T` for the `ℓ²` scalar product (`formOperator`), read on the `ℓ²` functions,
+is `Cᵀ ½(M_β + M_βᵀ) C` with `C = lieFormProj P T` and `M_β = reFormL2Operator β` the operator of
 `Re β`: on the functions `lieQuadForm β P T` is the form of `Re β` along `C`
 (`valForm1L2_lieFormProj`), and `conj_formOperator_reQuadForm_eq` applies. -/
-theorem conj_formOperator_lieQuadForm_eq {β : LinearMap.BilinForm ℂ (Form1 N n)} (hβ : β.IsSymm)
+theorem conj_formOperator_lieQuadForm_eq (β : LinearMap.BilinForm ℂ (Form1 N n))
     {P : Form1 N n →ₗ[ℂ] Form1 N n} {T : Finset (Fin 4 × Site n)}
     (hP : ∀ B : T → LieSpace hG, ∀ μ x, P (lieForm hG T B) μ x ∈ G.lie) :
     (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj (formOperator (lieQuadForm hG β P T)) =
+      (lieFormProj hG P T).adjoint ∘ₗ
+        ((2 : ℝ)⁻¹ • (reFormL2Operator hG β + (reFormL2Operator hG β).adjoint)) ∘ₗ
+          lieFormProj hG P T := by
+  rw [← conj_formOperator_reQuadForm_eq]
+  congr 2
+  exact QuadraticMap.ext fun B ↦ congrArg (fun X ↦ (β X X).re)
+    (valForm1L2_lieFormProj hP (WithLp.toLp 2 B)).symm
+
+/-- **The operator of `B̃ ↦ Re β(P B̃, P B̃)` is `Cᵀ M_β C` for a symmetric `β`**
+(`conj_formOperator_lieQuadForm_eq`, `conj_formOperator_reQuadForm_eq_of_isSymm`). -/
+theorem conj_formOperator_lieQuadForm_eq_of_isSymm {β : LinearMap.BilinForm ℂ (Form1 N n)}
+    (hβ : β.IsSymm) {P : Form1 N n →ₗ[ℂ] Form1 N n} {T : Finset (Fin 4 × Site n)}
+    (hP : ∀ B : T → LieSpace hG, ∀ μ x, P (lieForm hG T B) μ x ∈ G.lie) :
+    (WithLp.linearEquiv 2 ℝ (T → LieSpace hG)).symm.conj (formOperator (lieQuadForm hG β P T)) =
       (lieFormProj hG P T).adjoint ∘ₗ reFormL2Operator hG β ∘ₗ lieFormProj hG P T := by
-  rw [← conj_formOperator_reQuadForm_eq hβ]
+  rw [← conj_formOperator_reQuadForm_eq_of_isSymm hβ]
   congr 2
   exact QuadraticMap.ext fun B ↦ congrArg (fun X ↦ (β X X).re)
     (valForm1L2_lieFormProj hP (WithLp.toLp 2 B)).symm
@@ -205,26 +237,37 @@ variable {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m)
 
 variable (hG)
 
-/-- **`Γ_β = Cᵀ M_β C` at data with a real invertible average** (Core `def:unit-walks`(iii)): the
-projection `C` of the data maps the `𝔤`-valued forms to `𝔤`-valued forms
-(`IsRealUnitAverage.unitProj_apply_mem_lie`), so the form `Γ_β` of a symmetric form `β` is the
-composite of the map `C` of the star bonds (`lieFormProj`), of the operator of `Re β`
-(`reFormL2Operator`) and of the transpose of `C` (`conj_formOperator_lieQuadForm_eq`). -/
-theorem starGammaOf_eq_adjoint_comp {β : LinearMap.BilinForm ℂ (Form1 N (L * m))} (hβ : β.IsSymm)
+/-- **`Γ_β = Cᵀ ½(M_β + M_βᵀ) C` at data with a real invertible average** (Core
+`def:unit-walks`(iii)): the projection `C` of the data maps the `𝔤`-valued forms to `𝔤`-valued
+forms (`IsRealUnitAverage.unitProj_apply_mem_lie`), so the form `Γ_β` of a complex bilinear form
+`β` is the composite of the map `C` of the star bonds (`lieFormProj`), of the symmetrisation of the
+operator of `Re β` (`reFormL2Operator`) and of the transpose of `C`
+(`conj_formOperator_lieQuadForm_eq`). -/
+theorem starGammaOf_eq_adjoint_comp (β : LinearMap.BilinForm ℂ (Form1 N (L * m)))
     (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
     d.starGammaOf hG β = (lieFormProj hG d.proj d.sets.starBonds).adjoint ∘ₗ
+      ((2 : ℝ)⁻¹ • (reFormL2Operator hG β + (reFormL2Operator hG β).adjoint)) ∘ₗ
+        lieFormProj hG d.proj d.sets.starBonds :=
+  conj_formOperator_lieQuadForm_eq β fun B ↦
+    hV.unitProj_apply_mem_lie hG (lieForm_apply_mem B)
+
+/-- **`Γ_β = Cᵀ M_β C` for a symmetric `β`** (`starGammaOf_eq_adjoint_comp`,
+`conj_formOperator_lieQuadForm_eq_of_isSymm`). -/
+theorem starGammaOf_eq_adjoint_comp_of_isSymm {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    (hβ : β.IsSymm) (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
+    d.starGammaOf hG β = (lieFormProj hG d.proj d.sets.starBonds).adjoint ∘ₗ
       reFormL2Operator hG β ∘ₗ lieFormProj hG d.proj d.sets.starBonds :=
-  conj_formOperator_lieQuadForm_eq hβ fun B ↦
+  conj_formOperator_lieQuadForm_eq_of_isSymm hβ fun B ↦
     hV.unitProj_apply_mem_lie hG (lieForm_apply_mem B)
 
 /-- **`Γ = Cᵀ M_Δ C` at data with a real invertible average** (Core `def:unit-walks`(iii),
-`Γ = C^* Δ^{(n)} C`): `starGammaOf_eq_adjoint_comp` at the form of the unit lattice, which is
-symmetric (`isSymm_unitForm`). -/
+`Γ = C^* Δ^{(n)} C`): `starGammaOf_eq_adjoint_comp_of_isSymm` at the form of the unit lattice,
+which is symmetric (`isSymm_unitForm`). -/
 theorem starGamma_eq_adjoint_comp [NeZero N]
     (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
     d.starGamma hG = (lieFormProj hG d.proj d.sets.starBonds).adjoint ∘ₗ
       reFormL2Operator hG (unitForm hG d) ∘ₗ lieFormProj hG d.proj d.sets.starBonds :=
-  d.starGammaOf_eq_adjoint_comp hG isSymm_unitForm hV
+  d.starGammaOf_eq_adjoint_comp_of_isSymm hG isSymm_unitForm hV
 
 end UnitFormData
 

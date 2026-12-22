@@ -105,7 +105,7 @@ theorem hasFibreSymbol_map_iff {X' Y' : ι → Type*} [∀ m, AddAction (Fin d �
     {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} :
     HasFibreSymbol l (fun m ↦ (c m).map (e m) (he m)) (fun m ↦ (c' m).map (e' m) (he' m)) T s ↔
       HasFibreSymbol l c c' (fun m ↦ LinearMap.funLeft ℂ W (e' m) ∘ₗ T m ∘ₗ
-        LinearMap.funLeft ℂ V (e m).symm) s :=
-  Iff.rfl
+        LinearMap.funLeft ℂ V (e m).symm) s := by
+  simp only [HasFibreSymbol, blochFibre_map]
 
 end CoreLean.WilsonLoop

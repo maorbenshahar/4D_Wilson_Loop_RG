@@ -4,7 +4,6 @@ import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LieCCompression
-import CoreLean.WilsonLoop.Core.LimitKernelSymbol
 import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation

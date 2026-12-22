@@ -24,7 +24,7 @@ pairing of the layers is `a_j⁴` times the scalar product, the embedding of the
 The chart of the bonds of the unit lattice is the chart of the bonds of `T^{(j)}` read along the
 equality of the sizes (`levelBondChart_eq_map_towerBondChart`), and `U` is that reading, so the
 fibres of `M_block(1)` are `L^{2j}` times those of `B̃` (`hasFibreSymbol_map_iff`,
-`RealForm.piLp_extendHom_piLpCongrLeft`): its symbol is continuous and periodic with that of `B̃`
+`RealForm.piLp_extend_conj_piLpCongrLeft`): its symbol is continuous and periodic with that of `B̃`
 (`exists_hasFibreSymbol_levelBlockOperatorOne`).
 
 ## Main statements
@@ -86,11 +86,6 @@ theorem levelReFormOperatorAt_unitFormBlock_one (n m j : ℕ) (hj : j ≤ n) :
       (P.levelUnitData n m j hj 1).pair) f f').trans ?_
   rw [P.compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne n m j hj,
     P.sp_levelSeq n m j hj, P.chainScales_spacing_sq n m j]
-  have hU (x : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)))
-      (y : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j))) :
-      ⟪(P.levelUnitForm1L2 n m j hj).symm x, y⟫ = ⟪x, P.levelUnitForm1L2 n m j hj y⟫ := by
-    rw [← LinearIsometryEquiv.inner_map_map (P.levelUnitForm1L2 n m j hj),
-      LinearIsometryEquiv.apply_symm_apply]
   have hR : ⟪(((L : ℝ) ^ (2 * j)) • (P.levelUnitForm1L2 n m j hj).symm.toLinearEquiv.conj
       (P.levelBlockOperatorOne n m j)) f, f'⟫ = (L : ℝ) ^ (2 * j) *
         ⟪P.levelUnitForm1L2 n m j hj f,
@@ -98,7 +93,8 @@ theorem levelReFormOperatorAt_unitFormBlock_one (n m j : ℕ) (hj : j ≤ n) :
     rw [LinearMap.smul_apply, real_inner_smul_left, LinearEquiv.conj_apply_apply]
     simp only [LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.toLinearEquiv_symm,
       LinearEquiv.symm_symm]
-    exact congrArg _ ((hU _ _).trans (P.isSymmetric_levelBlockOperatorOne (by omega) _ _))
+    exact congrArg _ (((P.levelUnitForm1L2 n m j hj).symm.inner_map_eq_flip _ _).trans
+      (P.isSymmetric_levelBlockOperatorOne (by omega) _ _))
   -- the change of units of the bonds of the layer, in which `(Q G_1 Q^*)⁻¹ - 𝖺` is `a₀⁻² B̃`
   have key {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
       [InnerProductSpace ℝ F] (e : E ≃ₗᵢ[ℝ] F) (K : Module.End ℝ F) (c a : ℝ) (ha : a ≠ 0)
@@ -129,16 +125,8 @@ theorem exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one (n 
           (P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj 1)) g := by
   obtain ⟨g, hg, hgp, hs⟩ := P.exists_hasFibreSymbol_levelBlockOperatorOne n j hj
   refine ⟨fun p ↦ ((L : ℂ) ^ (2 * j)) • g p, hg.const_smul ((L : ℂ) ^ (2 * j)), hgp.comp _, ?_⟩
-  have hc : (fun m ↦ P.levelBondChart n m j hj) = fun m ↦
-      letI := P.towerBondAction n m j
-      letI := P.levelBondAction n m j
-      (P.towerBondChart n m j (hj.trans n.le_succ)).map
-        (Site.bondCastEquiv (P.levelSize_eq_L_mul_cellNum n m j hj)) fun g b ↦ Prod.ext rfl <| by
-          change (P.towerTranslationHom n m j g + b.2).cast _ =
-            P.levelFineSiteHom n m j g + b.2.cast _
-          rw [Site.cast_add, P.cast_towerTranslationHom hj] :=
-    funext fun m ↦ P.levelBondChart_eq_map_towerBondChart n m j hj
-  rw [hc, hasFibreSymbol_map_iff]
+  rw [show (fun m ↦ P.levelBondChart n m j hj) = _ from
+    funext fun m ↦ P.levelBondChart_eq_map_towerBondChart n m j hj, hasFibreSymbol_map_iff]
   have key (m : ℕ) :
       LinearMap.funLeft ℂ 𝔤ᶜ (Site.bondCastEquiv (P.levelSize_eq_L_mul_cellNum n m j hj)) ∘ₗ
       (cellForm (Fin 4 × Site (P.levelFineSize n m j))).extend
@@ -146,19 +134,12 @@ theorem exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one (n 
       LinearMap.funLeft ℂ 𝔤ᶜ (Site.bondCastEquiv (P.levelSize_eq_L_mul_cellNum n m j hj)).symm =
         ((L : ℂ) ^ (2 * j)) • (cellForm (Fin 4 × Site (P.levelSize n m j))).extend
           (P.levelBlockOperatorOne n m j) := by
-    rw [levelReFormOperatorAt_unitFormBlock_one, RealForm.extend_smul, LinearEquiv.conj_apply,
-      ← RealForm.extendHom_self,
-      RealForm.extendHom_comp _ (cellForm (Fin 4 × Site (P.levelSize n m j))),
-      RealForm.extendHom_comp _ (cellForm (Fin 4 × Site (P.levelSize n m j)))]
-    simp only [levelUnitForm1L2, castForm1L2, ← LinearIsometryEquiv.toLinearEquiv_symm,
-      LinearIsometryEquiv.piLpCongrLeft_symm, RealForm.piLp_extendHom_piLpCongrLeft,
-      RealForm.extendHom_self, Equiv.symm_symm, LinearMap.comp_smul, LinearMap.smul_comp,
-      LinearMap.comp_assoc]
-    have hrefl (h : P.levelSize n m j = P.levelSize n m j) : Site.bondCastEquiv h = Equiv.refl _ :=
-      rfl
-    rw [← LinearMap.comp_assoc, ← LinearMap.funLeft_comp, ← LinearMap.funLeft_comp,
-      ← Equiv.coe_trans, ← Equiv.coe_trans]
-    simp only [Site.bondCastEquiv_symm, Site.bondCastEquiv_trans, hrefl, Equiv.coe_refl]
+    rw [levelReFormOperatorAt_unitFormBlock_one, RealForm.extend_smul]
+    simp only [levelUnitForm1L2, castForm1L2, LinearIsometryEquiv.piLpCongrLeft_symm,
+      RealForm.piLp_extend_conj_piLpCongrLeft, LinearMap.comp_smul, LinearMap.smul_comp,
+      ← LinearMap.comp_assoc, ← LinearMap.funLeft_comp]
+    simp only [LinearMap.comp_assoc, ← LinearMap.funLeft_comp, Site.bondCastEquiv_symm,
+      ← Equiv.coe_trans, Site.bondCastEquiv_trans, Site.bondCastEquiv_rfl, Equiv.coe_refl]
     push_cast
     rfl
   simp only [key]

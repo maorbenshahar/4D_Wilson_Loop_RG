@@ -19,10 +19,11 @@ extensions (`UnitFormData.piLp_extend_starGammaOf`).
 On all the bonds the operator is formed from operators which commute with the translations of the
 lattice, with no boundary: the symbols of Supplement `S-sec:symbols` are read on it, and the
 symbols on the star bonds are their compressions (`HasFibreSymbol.piCompress`).  For a `P` which
-preserves the `𝔤`-valued forms and a symmetric `β`, the operator of `Re β(P B, P B)` is
-`P_ℝᵀ M_β P_ℝ`, with the compression `P_ℝ` of `P` and the operator `M_β` of `Re β`
-(`conj_formOperator_bondQuadForm_eq`, a case of `conj_formOperator_reQuadForm_eq`).  So in a real
-average `Γ_β = C_ℝᵀ M_β C_ℝ` (`UnitFormData.bondGammaOf_eq_adjoint_comp`), as on the star bonds
+preserves the `𝔤`-valued forms, the operator of `Re β(P B, P B)` is `P_ℝᵀ ½(M_β + M_βᵀ) P_ℝ`, with
+the compression `P_ℝ` of `P` and the operator `M_β` of `Re β`, and `P_ℝᵀ M_β P_ℝ` for a symmetric
+`β` (`conj_formOperator_bondQuadForm_eq`, a case of `conj_formOperator_reQuadForm_eq`).  So in a
+real average `Γ_β = C_ℝᵀ ½(M_β + M_βᵀ) C_ℝ` (`UnitFormData.bondGammaOf_eq_adjoint_comp`), as on
+the star bonds
 (`UnitFormData.starGammaOf_eq_adjoint_comp`), and the symbol of `Γ` is read from those of `C` and
 of `M_Δ`, itself a combination of the operators of the terms of `eq:unit-form`
 (`UnitFormData.reFormL2Operator_unitForm`).
@@ -40,13 +41,14 @@ of `M_Δ`, itself a combination of the operators of the terms of `eq:unit-form`
 * `CoreLean.WilsonLoop.bondQuadForm_comp_extendByZero`: `lieQuadForm` is the restriction of
   `bondQuadForm`.
 * `CoreLean.WilsonLoop.conj_formOperator_bondQuadForm_eq`: the operator of `Re β(P B, P B)` is
-  `P_ℝᵀ M_β P_ℝ`.
+  `P_ℝᵀ ½(M_β + M_βᵀ) P_ℝ`; `P_ℝᵀ M_β P_ℝ` for a symmetric `β`.
 * `CoreLean.WilsonLoop.UnitFormData.starGammaOf_eq_piCompress_bondGammaOf`,
   `UnitFormData.piLp_extend_starGammaOf`: `Γ_β` and its complex extension are the compressions of
   the operator on all the bonds; `UnitFormData.starGamma_eq_piCompress_bondGamma`,
   `UnitFormData.piLp_extend_starGamma`: so are `Γ` and its complex extension.
-* `CoreLean.WilsonLoop.UnitFormData.bondGammaOf_eq_adjoint_comp`,
-  `UnitFormData.bondGamma_eq_adjoint_comp`: `Γ_β = C_ℝᵀ M_β C_ℝ` in a real average;
+* `CoreLean.WilsonLoop.UnitFormData.bondGammaOf_eq_adjoint_comp`: `Γ_β = C_ℝᵀ ½(M_β + M_βᵀ) C_ℝ`
+  in a real average; `UnitFormData.bondGammaOf_eq_adjoint_comp_of_isSymm`,
+  `UnitFormData.bondGamma_eq_adjoint_comp`: `Γ_β = C_ℝᵀ M_β C_ℝ` for a symmetric `β`, and `Γ`;
   `UnitFormData.lieFormProj_proj`: the map `C` of a set of bonds is `C_ℝ` after the extension by
   zero.
 
@@ -113,19 +115,30 @@ theorem bondQuadForm_eq_reQuadForm_compressForm1L2 (β : LinearMap.BilinForm ℂ
   QuadraticMap.ext fun B ↦ congrArg (fun X ↦ (β X X).re)
     (valForm1L2_compressForm1L2_of_mapsTo (T := P.restrictScalars ℝ) hP (WithLp.toLp 2 B)).symm
 
-/-- **The operator of `Re β(P B, P B)` on all the bonds is `P_ℝᵀ M_β P_ℝ`** (Core
-`def:unit-walks`(iii): `Γ_β = C^* β C`): for a symmetric `β` and a `P` which maps the `𝔤`-valued
-forms to `𝔤`-valued forms, the operator of `bondQuadForm hG β P` on `ℓ²` is the operator `M_β` of
-`Re β` (`reFormL2Operator`) between the compression `P_ℝ` of `P` (`compressForm1L2`) and its
+/-- **The operator of `Re β(P B, P B)` on all the bonds is `P_ℝᵀ ½(M_β + M_βᵀ) P_ℝ`** (Core
+`def:unit-walks`(iii): `Γ_β = C^* β C`): for a `P` which maps the `𝔤`-valued forms to `𝔤`-valued
+forms, the operator of `bondQuadForm hG β P` on `ℓ²` is the symmetrisation of the operator `M_β`
+of `Re β` (`reFormL2Operator`) between the compression `P_ℝ` of `P` (`compressForm1L2`) and its
 transpose (`bondQuadForm_eq_reQuadForm_compressForm1L2`, `conj_formOperator_reQuadForm_eq`). -/
-theorem conj_formOperator_bondQuadForm_eq [NeZero n] {β : LinearMap.BilinForm ℂ (Form1 N n)}
-    (hβ : β.IsSymm) {P : Form1 N n →ₗ[ℂ] Form1 N n}
+theorem conj_formOperator_bondQuadForm_eq [NeZero n] (β : LinearMap.BilinForm ℂ (Form1 N n))
+    {P : Form1 N n →ₗ[ℂ] Form1 N n} (hP : ∀ f μ x, P (valForm1L2 hG n f) μ x ∈ G.lie) :
+    (WithLp.linearEquiv 2 ℝ (Fin 4 × Site n → LieSpace hG)).symm.conj
+        (formOperator (bondQuadForm hG β P)) =
+      (compressForm1L2 hG (P.restrictScalars ℝ)).adjoint ∘ₗ
+        ((2 : ℝ)⁻¹ • (reFormL2Operator hG β + (reFormL2Operator hG β).adjoint)) ∘ₗ
+          compressForm1L2 hG (P.restrictScalars ℝ) := by
+  rw [bondQuadForm_eq_reQuadForm_compressForm1L2 β hP, conj_formOperator_reQuadForm_eq]
+
+/-- **The operator of `Re β(P B, P B)` on all the bonds is `P_ℝᵀ M_β P_ℝ` for a symmetric `β`**
+(`conj_formOperator_bondQuadForm_eq`, `conj_formOperator_reQuadForm_eq_of_isSymm`). -/
+theorem conj_formOperator_bondQuadForm_eq_of_isSymm [NeZero n]
+    {β : LinearMap.BilinForm ℂ (Form1 N n)} (hβ : β.IsSymm) {P : Form1 N n →ₗ[ℂ] Form1 N n}
     (hP : ∀ f μ x, P (valForm1L2 hG n f) μ x ∈ G.lie) :
     (WithLp.linearEquiv 2 ℝ (Fin 4 × Site n → LieSpace hG)).symm.conj
         (formOperator (bondQuadForm hG β P)) =
       (compressForm1L2 hG (P.restrictScalars ℝ)).adjoint ∘ₗ reFormL2Operator hG β ∘ₗ
         compressForm1L2 hG (P.restrictScalars ℝ) := by
-  rw [bondQuadForm_eq_reQuadForm_compressForm1L2 β hP, conj_formOperator_reQuadForm_eq hβ]
+  rw [bondQuadForm_eq_reQuadForm_compressForm1L2 β hP, conj_formOperator_reQuadForm_eq_of_isSymm hβ]
 
 namespace UnitFormData
 
@@ -215,24 +228,35 @@ theorem lieFormProj_proj (T : Finset (Fin 4 × Site (L * m))) :
       d.bondProj hG ∘ₗ LieSpace.extendL2 hG ((↑) : T → Fin 4 × Site (L * m)) :=
   rfl
 
-/-- **`Γ_β = C_ℝᵀ M_β C_ℝ` on all the bonds** (Core `def:unit-walks`(iii): `Γ_β = C^* β C`): in
-a real average, `C` maps the `𝔤`-valued forms to `𝔤`-valued forms, and for a symmetric `β` the
-operator `Γ_β` is the operator `M_β` of `Re β` (`reFormL2Operator`) between the projection `C_ℝ`
-(`bondProj`) and its transpose (`conj_formOperator_bondQuadForm_eq`), as on the star bonds
-(`starGammaOf_eq_adjoint_comp`). -/
-theorem bondGammaOf_eq_adjoint_comp {β : LinearMap.BilinForm ℂ (Form1 N (L * m))} (hβ : β.IsSymm)
+/-- **`Γ_β = C_ℝᵀ ½(M_β + M_βᵀ) C_ℝ` on all the bonds** (Core `def:unit-walks`(iii):
+`Γ_β = C^* β C`): in a real average, `C` maps the `𝔤`-valued forms to `𝔤`-valued forms, and for
+every complex bilinear form `β` the operator `Γ_β` is the symmetrisation of the operator `M_β` of
+`Re β` (`reFormL2Operator`) between the projection `C_ℝ` (`bondProj`) and its transpose
+(`conj_formOperator_bondQuadForm_eq`), as on the star bonds (`starGammaOf_eq_adjoint_comp`); the
+transpose `M_βᵀ` is the operator of the transposed form (`reFormL2Operator_flip`). -/
+theorem bondGammaOf_eq_adjoint_comp (β : LinearMap.BilinForm ℂ (Form1 N (L * m)))
     (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
+    d.bondGammaOf hG β = (d.bondProj hG).adjoint ∘ₗ
+      ((2 : ℝ)⁻¹ • (reFormL2Operator hG β + (reFormL2Operator hG β).adjoint)) ∘ₗ d.bondProj hG :=
+  conj_formOperator_bondQuadForm_eq β fun f ↦
+    hV.unitProj_apply_mem_lie hG (valForm1L2_apply_mem f)
+
+/-- **`Γ_β = C_ℝᵀ M_β C_ℝ` on all the bonds for a symmetric `β`**
+(`bondGammaOf_eq_adjoint_comp`, `conj_formOperator_bondQuadForm_eq_of_isSymm`). -/
+theorem bondGammaOf_eq_adjoint_comp_of_isSymm {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    (hβ : β.IsSymm) (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
     d.bondGammaOf hG β = (d.bondProj hG).adjoint ∘ₗ reFormL2Operator hG β ∘ₗ d.bondProj hG :=
-  conj_formOperator_bondQuadForm_eq hβ fun f ↦ hV.unitProj_apply_mem_lie hG (valForm1L2_apply_mem f)
+  conj_formOperator_bondQuadForm_eq_of_isSymm hβ fun f ↦
+    hV.unitProj_apply_mem_lie hG (valForm1L2_apply_mem f)
 
 /-- **`Γ = C_ℝᵀ M_Δ C_ℝ` on all the bonds** (Core `def:unit-walks`(iii), `Γ = C^* Δ^{(n)} C`):
-`bondGammaOf_eq_adjoint_comp` at the form of the unit lattice, which is symmetric
+`bondGammaOf_eq_adjoint_comp_of_isSymm` at the form of the unit lattice, which is symmetric
 (`isSymm_unitForm`). -/
 theorem bondGamma_eq_adjoint_comp [NeZero N]
     (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) :
     d.bondGamma hG =
       (d.bondProj hG).adjoint ∘ₗ reFormL2Operator hG (unitForm hG d) ∘ₗ d.bondProj hG :=
-  d.bondGammaOf_eq_adjoint_comp isSymm_unitForm hV
+  d.bondGammaOf_eq_adjoint_comp_of_isSymm isSymm_unitForm hV
 
 end UnitFormData
 

@@ -38,8 +38,9 @@ operators of `Core/LandauOperatorPositive.lean` for `D = D̄_0(1)`, `D̄ = D̄_j
   form a setting of the Landau operators.
 * `ZeroCouplingSetting.isUnit_levelDeltaPOne`: `Δ'_𝖺(1)` is invertible.
 * `ZeroCouplingSetting.isSymmetricProjection_levelROne`: `R(1)` is an orthogonal projection.
-* `ZeroCouplingSetting.inner_levelDeltaAOne_pos`, `ZeroCouplingSetting.isUnit_levelDeltaAOne`:
-  **`Δ_𝖺(1)` is positive definite and invertible.**
+* `ZeroCouplingSetting.isPositive_levelDeltaAOne`, `ZeroCouplingSetting.inner_levelDeltaAOne_pos`,
+  `ZeroCouplingSetting.isUnit_levelDeltaAOne`: **`Δ_𝖺(1)` is positive, positive definite and
+  invertible.**
 * `ZeroCouplingSetting.isSymmetric_levelDeltaAOne`,
   `ZeroCouplingSetting.isSymmetric_levelBlockOperatorOne`: `Δ_𝖺(1)` and the block operator
   `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` are symmetric.
@@ -212,13 +213,17 @@ theorem isUnit_levelDeltaAOne (hj : j ≤ n + 1) : IsUnit (P.levelDeltaAOne n m 
   (P.isLandauGaugeSetting_one hj).isUnit_landauOperator (P.aseq_div_L_pow_pos j)
     (inv_pos.2 (P.L_pow_pos _))
 
+/-- **`Δ_𝖺(1)` of the level `j ≤ n + 1` is positive** (Core `def:operators`(iv);
+`IsLandauGaugeSetting.isPositive_landauOperator`). -/
+theorem isPositive_levelDeltaAOne (hj : j ≤ n + 1) : (P.levelDeltaAOne n m j).IsPositive :=
+  (P.isLandauGaugeSetting_one hj).isPositive_landauOperator (P.aseq_div_L_pow_pos j)
+    (inv_pos.2 (P.L_pow_pos _)).le
+
 /-! ### Symmetry -/
 
-/-- **`Δ_𝖺(1)` of the level `j ≤ n + 1` is symmetric** (`isSymmetric_landauOperator`): `h(1)` is
-positive and `R(1)` is an orthogonal projection. -/
+/-- **`Δ_𝖺(1)` of the level `j ≤ n + 1` is symmetric** (`isPositive_levelDeltaAOne`). -/
 theorem isSymmetric_levelDeltaAOne (hj : j ≤ n + 1) : (P.levelDeltaAOne n m j).IsSymmetric :=
-  isSymmetric_landauOperator (P.isPositive_chainGaugeInvariantHessian_one n m).isSymmetric
-    (P.isSymmetricProjection_levelROne hj).isSymmetric
+  (P.isPositive_levelDeltaAOne hj).isSymmetric
 
 /-- **The block operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the level `j ≤ n + 1` is symmetric**
 (Core `eq:unit-form`): `Δ_𝖺(1)` is (`isSymmetric_levelDeltaAOne`), and so are the inverses and the

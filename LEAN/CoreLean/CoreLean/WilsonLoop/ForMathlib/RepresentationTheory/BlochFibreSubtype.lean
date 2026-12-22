@@ -125,7 +125,9 @@ theorem blochFibre_map (e : X ≃ X') (he : ∀ (g : H) (x : X), e (g +ᵥ x) = 
     (T : (X' → V) →ₗ[k] (Y' → W)) :
     blochFibre (c.map e he) (c'.map e' he') χ T =
       blochFibre c c' χ (LinearMap.funLeft k W e' ∘ₗ T ∘ₗ LinearMap.funLeft k V e.symm) :=
-  rfl
+  LinearMap.ext fun v ↦ by
+    rw [blochFibre_apply, blochFibre_apply, blochWave_map, blochRestrict_map]
+    rfl
 
 end map
 
