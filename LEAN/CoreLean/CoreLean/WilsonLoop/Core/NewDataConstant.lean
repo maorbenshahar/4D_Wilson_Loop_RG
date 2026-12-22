@@ -1,3 +1,4 @@
+import CoreLean.OldTestsArith
 import CoreLean.WilsonLoop.Core.OldTests
 
 /-!
@@ -29,7 +30,9 @@ above and below.  This file gives the arithmetic of `ε̂ ↦ ε'`: it is multip
 * `HistoryTests.newDataConstant_div_eq`, `HistoryTests.newDataConstant_surjective`: `ε'` takes
   every value, at `ε̂ = ε/(2L²(1 + κ_s))`.
 * `HistoryTests.OldTestsParams.newDataConstant_le`: `ε' ≤ 3 L² c₈` under the hypotheses of
-  `lem:old-tests`(ii), (iii); `MinimiserConstants.IsC₈Choice.four_mul_B₃_mul_newDataConstant_le`,
+  `lem:old-tests`(ii), (iii); `HistoryTests.OldTestsParams.two_mul_ε_succ_le_newDataConstant`:
+  `2 (1 + κ_s) ε_{n+1} ≤ ε'`, the bound of the plaquettes of the layer `n + 1` in the first
+  assertion of (ii); `MinimiserConstants.IsC₈Choice.four_mul_B₃_mul_newDataConstant_le`,
   `IsC₈Choice.newDataConstant_le_a₁v`: `4 B₃ ε' ≤ a^v_1` and `ε' ≤ a^v_1` at the Core's choice of
   `c₈`, by which `thm:minimiser` applies to the data of the new sequence.
 
@@ -166,6 +169,26 @@ theorem OldTestsParams.newDataConstant_le (hnum : H.OldTestsNumbers O n)
   calc H.newDataConstant ε ≤ H.newDataConstant O.c₈ :=
         H.newDataConstant_mono (by linarith [hnum.κs_pos]) h.le_c₈
     _ ≤ 3 * C.L ^ 2 * O.c₈ := by rw [newDataConstant]; nlinarith
+
+/-- **`2 (1 + κ_s) ε_{n+1} ≤ ε'`** (Core, the proof of `lem:old-tests`(ii), "The data";
+upstream's `OldTestsArith.new_data`): `ε_{n+1} ≤ 2 ε_n ≤ L² ε_n` and `ε_n ≤ ε̂`. -/
+theorem OldTestsParams.two_mul_ε_succ_le_newDataConstant {O' : OldTestsConstants}
+    (hnum : H.OldTestsNumbers O' n) (h : H.OldTestsParams O ℓ σ hLR W ε) :
+    2 * ((1 + H.κs) * (H.ε (n + 1)).toReal) ≤ H.newDataConstant ε := by
+  have hε₀ := h.pos hnum
+  have hεn : (H.ε n).toReal ≤ ε := ENNReal.toReal_le_of_le_ofReal hε₀.le h.ε_le
+  have hsucc : (H.ε (n + 1)).toReal ≤ 2 * (H.ε n).toReal := by
+    rw [← ENNReal.toReal_ofNat, ← ENNReal.toReal_mul]
+    exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hnum.ε_ne_top)
+      hnum.ε_succ_le
+  have hL : (3 : ℝ) ≤ C.L := by exact_mod_cast C.three_le_L
+  have hκ := hnum.κs_pos.le
+  have h1 := OldTestsArith.new_data hκ hL hsucc ENNReal.toReal_nonneg
+  have h2 : 2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * (H.ε n).toReal ≤
+      2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * ε :=
+    mul_le_mul_of_nonneg_left hεn (by positivity)
+  rw [HistoryTests.newDataConstant]
+  linarith
 
 end HistoryTests
 

@@ -866,6 +866,7 @@ import CoreLean.WilsonLoop.Core.StepReferenceFamily
 import CoreLean.WilsonLoop.Core.StepRegionDistance
 import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
+import CoreLean.WilsonLoop.Core.StepSeqLayers
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.StepStencil
 import CoreLean.WilsonLoop.Core.StepTermBound

@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
 import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 import CoreLean.WilsonLoop.Core.StepIdentity
+import CoreLean.WilsonLoop.Core.StepSeqLayers
 
 /-!
 # The step identity and the change of variables at the boundary
@@ -205,8 +206,9 @@ theorem dataPlaqField_stepNewData_succ :
 
 /-- **The regularity of the new data reads `V^{out}_n` off `𝖻(Ω_{n+1})` only** (Core, the proof
 of `thm:step-identity`): the plaquettes of the data of the layers up to `n` have no corner in
-`Ω_{n+1}`, those of the layer `n + 1` read `W` and `M(V^{out}_n)` off `𝖼(Ω_{n+1})`
-(`dataPlaqField_stepNewData_succ`), and the layers above have no plaquettes. -/
+`Ω_{n+1}` (`Label.notMem_unionSites_of_mem_layerPlaquettes_stepSeq`), those of the layer `n + 1`
+read `W` and `M(V^{out}_n)` off `𝖼(Ω_{n+1})` (`dataPlaqField_stepNewData_succ`), and the layers
+above have no plaquettes (`Label.layerPlaquettes_stepSeq_eq_empty`). -/
 theorem isRegularData_stepNewData_iff {ε₁ : ℝ} :
     IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W (H.stepNewData ℓ hLR Ω V w Vo') ε₁ ↔
       IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W (H.stepNewData ℓ hLR Ω V w Vo) ε₁ := by
@@ -217,16 +219,15 @@ theorem isRegularData_stepNewData_iff {ε₁ : ℝ} :
     rcases (Nat.lt_succ_iff.1 hjn).lt_or_eq with hjn | rfl
     · rw [stepNewData, stepNewData, Data.withStep_of_lt hjn, Data.withStep_of_lt hjn]
     rw [stepNewData, stepNewData, Data.withStep_self, Data.withStep_self]
-    have hp' := ((ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp).2.2
-    rw [Label.stepSeq_Ω_succ] at hp'
     rw [mem_bondsIn] at hb
     exact h b (Scales.mem_bondsMeeting.not.2 (not_or.2
-      ⟨hp' _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.1),
-        hp' _ (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.2)⟩))
+      ⟨Label.notMem_unionSites_of_mem_layerPlaquettes_stepSeq Ω hp
+          (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.1),
+        Label.notMem_unionSites_of_mem_layerPlaquettes_stepSeq Ω hp
+          (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb.2)⟩))
   · rw [H.dataPlaqField_stepNewData_succ h]
-  · obtain ⟨-, ⟨x, -, hx⟩, -⟩ := (ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp
-    rw [Label.stepSeq_Ω_of_ne Ω hjn.ne', ℓ.Ω_of_lt j (by omega)] at hx
-    exact absurd hx (notMem_empty x)
+  · rw [Label.layerPlaquettes_stepSeq_eq_empty Ω hjn] at hp
+    exact absurd hp (notMem_empty p)
 
 /-- **The new data agree where the problem of the new sequence reads them** (Core, the proof of
 `thm:step-identity`; `Data.EqOnProblem`), on a support which contains the bonds with an end in

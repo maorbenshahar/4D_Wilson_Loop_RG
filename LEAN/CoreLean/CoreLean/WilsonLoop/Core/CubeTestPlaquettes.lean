@@ -1,4 +1,6 @@
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
+import CoreLean.WilsonLoop.Core.CellCentreDistance
+import CoreLean.WilsonLoop.Core.CubeSystemSides
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
 import CoreLean.WilsonLoop.Core.StepInnerOuter
@@ -22,6 +24,12 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
 * `CoreLean.WilsonLoop.CubeSystem.plaqDev_extend_le_of_plaqTestValue_le`: a bound on the
   plaquette value `(a_n/a₀)² sup_{p ⊂ T} |U(∂p) - 1|` of a field bounds its plaquettes in `T`, of
   either orientation.
+* `CoreLean.WilsonLoop.DomainSeq.dinf_le_of_mem_plaqCornerSites`: the corners of a plaquette of
+  `T^{(j)}` are at the `ℓ^∞`-distance `a_j`.
+* `CoreLean.WilsonLoop.CubeSystem.plaqCornerSites_subset_cubeSupport_cubeOf`: the corners of a
+  plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any one of them;
+  `CubeGrid.cubeOf_mem_inner_unionSites`: the cube of a finer grid of a point lies in every union
+  of cubes of a coarser grid which contains the point.
 * `CoreLean.WilsonLoop.cubeSupport_subset_cubeSeq_Ω`: for `M₁ ≤ M_c ≤ M₂` and `R_j ≥ 20`, the
   set `□^{∼l}`, `l ≤ 3`, lies in the top domain `Ω_j` of the minimal sequence of `□^{∼4}` of the
   order `j`.
@@ -61,7 +69,7 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-open Blocks Cubes
+open Blocks Cubes CubeGrid
 
 variable {N : ℕ}
 
@@ -96,6 +104,68 @@ theorem plaqDev_extend_le_of_plaqTestValue_le (hT : T ⊆ Z) {U : SupportField G
 
 end CubeSystem
 
+/-! ### The corners of a plaquette and the cubes of the tests -/
+
+namespace DomainSeq
+
+/-- **The corners of a plaquette of `T^{(j)}` are at the `ℓ^∞`-distance `a_j`** on the fine
+lattice: they are the centres of points of `T^{(j)}` which touch (`touch_of_mem_plaqCornerSites`,
+`Scales.dinf_centre_cells`). -/
+theorem dinf_le_of_mem_plaqCornerSites {S : Scales} {j : ℕ} {hj : j ≤ S.k}
+    {y : Site (S.cellNum j)} {μ ν : Fin 4} (hμν : μ ≠ ν) {x z : Site S.size}
+    (hx : x ∈ plaqCornerSites j hj (y, μ, ν)) (hz : z ∈ plaqCornerSites j hj (y, μ, ν)) :
+    dinf x z ≤ S.L ^ j := by
+  have key : ∀ w ∈ plaqCornerSites j hj (y, μ, ν), ∃ u, (S.cells j hj).centre u = w := by
+    intro w hw
+    simp only [plaqCornerSites, mem_insert, mem_singleton] at hw
+    rcases hw with rfl | rfl | rfl | rfl <;> exact ⟨_, rfl⟩
+  obtain ⟨u, rfl⟩ := key x hx
+  obtain ⟨v, rfl⟩ := key z hz
+  refine (Scales.dinf_centre_cells hj u v).trans_le ?_
+  have h := dinf_le_iff.2 (near_iff.1 (touch_of_mem_plaqCornerSites hμν hx hz))
+  simpa using Nat.mul_le_mul_left (S.L ^ j) h
+
+end DomainSeq
+
+namespace CubeGrid
+
+variable {n : ℕ} [NeZero n] {g G : CubeGrid n}
+
+/-- **The cube of a finer grid of a point of a union of cubes of a coarser grid is inner to that
+union**: for `g` refining `G` (`g.side ∣ G.side`), the cube of `G` which contains the cube of `g` of
+a point is the cube of `G` of the point (`CubeGrid.parent_cubeOf`). -/
+theorem cubeOf_mem_inner_unionSites (h : g.side ∣ G.side) {X : Finset G.Idx} {z : Site n}
+    (hz : z ∈ G.unionSites X) : g.cubeOf z ∈ g.inner (G.unionSites X) := by
+  rw [inner_unionSites_of_dvd h, mem_refine, parent_cubeOf h]
+  exact mem_unionSites.1 hz
+
+end CubeGrid
+
+namespace CubeSystem
+
+variable (C : CubeSystem) {j : ℕ} {hj : j ≤ C.k}
+
+/-- **The corners of a plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any of
+its corners** (Core, the proof of `lem:old-tests`(ii): a plaquette of the layer `n + 1` "lies within
+`a_{n+1}` of a tested cube `□''`, the blocks of its corners lie in `□''^∼`"): the corners are within
+`a_j` of each other (`DomainSeq.dinf_le_of_mem_plaqCornerSites`), the corner `z` within
+`(s - 1)/2` of the centre of its cube, and `a_j` is at most the side `M₂ R_j a_j` of `𝗆_j`. -/
+theorem plaqCornerSites_subset_cubeSupport_cubeOf {p : Site (C.cellNum j) × Fin 4 × Fin 4}
+    (hp : p.2.1 ≠ p.2.2) {z : Site C.size} (hz : z ∈ DomainSeq.plaqCornerSites j hj p) :
+    DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj ((C.s j hj).cubeOf z) 1 := by
+  obtain ⟨y, μ, ν⟩ := p
+  intro x hx
+  rw [mem_cubeSupport_iff, one_mul]
+  have hxz := DomainSeq.dinf_le_of_mem_plaqCornerSites hp hx hz
+  have hzc : dinf z ((C.s j hj).centre ((C.s j hj).cubeOf z)) ≤ ((C.s j hj).side - 1) / 2 := by
+    simpa using (C.s j hj).dinf_centre_le (x := z) (r := 0)
+      (near_iff.1 (near_refl 0 ((C.s j hj).cubeOf z)))
+  have hm := C.pow_le_m_side le_rfl hj
+  have := dinf_triangle x z ((C.s j hj).centre ((C.s j hj).cubeOf z))
+  omega
+
+end CubeSystem
+
 /-! ### The cube in the top domain of its minimal sequence -/
 
 section Cube
@@ -120,16 +190,10 @@ theorem cubeSupport_subset_cubeSeq_Ω (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc 
       (CubeGrid.refine (C.m j hj) (C.s j hj) {c}) l (4 - l)
     rwa [Nat.add_sub_cancel' (by omega)] at h
   refine (hd.mono ?_ Subset.rfl Subset.rfl).symm
-  have hMc : C.L ^ eMc ≤ C.M₂ := Nat.pow_le_pow_right C.L_pos hM₂
-  have hdepth := minimalDepth_le_twenty_mul (S := C.toScales) hM₁ j
-  have h20 : 20 * C.L ^ eMc ≤ C.M₂ * C.R j := by
-    rw [Nat.mul_comm 20]
-    exact Nat.mul_le_mul hMc hR
-  have hside : 20 * C.L ^ eMc * C.L ^ j ≤ (4 - l) * (C.m j hj).side := by
-    rw [C.m_side hj]
-    calc 20 * C.L ^ eMc * C.L ^ j ≤ C.M₂ * C.R j * C.L ^ j := Nat.mul_le_mul_right _ h20
-      _ ≤ (4 - l) * (C.M₂ * C.R j * C.L ^ j) := Nat.le_mul_of_pos_left _ (by omega)
-  exact hdepth.trans hside
+  refine (minimalDepth_le_twenty_mul (S := C.toScales) hM₁ j).trans ?_
+  calc 20 * C.L ^ eMc * C.L ^ j = 20 * (C.L ^ eMc * C.L ^ j) := Nat.mul_assoc ..
+    _ ≤ (C.m j hj).side := C.mul_pow_mul_pow_le_m_side hj hM₂ hR
+    _ ≤ (4 - l) * (C.m j hj).side := Nat.le_mul_of_pos_left _ (by omega)
 
 /-! ### A minimiser of the problem of the cube -/
 

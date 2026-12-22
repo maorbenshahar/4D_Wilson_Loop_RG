@@ -1,8 +1,7 @@
-import CoreLean.OldTestsArith
-import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.OldTestsParts
+import CoreLean.WilsonLoop.Core.StepSeqLayers
 
 /-!
 # `lem:old-tests`(ii), first assertion: the data of the new sequence are regular
@@ -25,12 +24,6 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.dinf_le_of_mem_plaqCornerSites`: the corners of a plaquette of
-  `T^{(j)}` are at the `ℓ^∞`-distance `a_j`.
-* `CoreLean.WilsonLoop.CubeSystem.plaqCornerSites_subset_cubeSupport_cubeOf`: the corners of a
-  plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any one of them;
-  `CubeSystem.cubeOf_mem_inner_unionSites`: that cube lies in every union of cubes of `𝗋_j` which
-  contains the corner.
 * `CoreLean.WilsonLoop.Label.isRegularData_stepSeq_afterStep`: the data after a step are regular
   on the sequence of the step if the data of the label with `V_n` are regular on its sequence and
   the plaquettes of `M(V_n)` with a corner in `Ω_{n+1}` are small.
@@ -75,65 +68,6 @@ open Blocks Cubes CubeGrid
 
 variable {N : ℕ}
 
-/-! ### The corners of a plaquette and the cubes of the tests -/
-
-namespace DomainSeq
-
-/-- **The corners of a plaquette of `T^{(j)}` are at the `ℓ^∞`-distance `a_j`** on the fine
-lattice: they are the centres of points of `T^{(j)}` which touch (`touch_of_mem_plaqCornerSites`,
-`Scales.dinf_centre_cells`). -/
-theorem dinf_le_of_mem_plaqCornerSites {S : Scales} {j : ℕ} {hj : j ≤ S.k}
-    {y : Site (S.cellNum j)} {μ ν : Fin 4} (hμν : μ ≠ ν) {x z : Site S.size}
-    (hx : x ∈ plaqCornerSites j hj (y, μ, ν)) (hz : z ∈ plaqCornerSites j hj (y, μ, ν)) :
-    dinf x z ≤ S.L ^ j := by
-  have key : ∀ w ∈ plaqCornerSites j hj (y, μ, ν), ∃ u, (S.cells j hj).centre u = w := by
-    intro w hw
-    simp only [plaqCornerSites, mem_insert, mem_singleton] at hw
-    rcases hw with rfl | rfl | rfl | rfl <;> exact ⟨_, rfl⟩
-  obtain ⟨u, rfl⟩ := key x hx
-  obtain ⟨v, rfl⟩ := key z hz
-  refine (Scales.dinf_centre_cells hj u v).trans_le ?_
-  have h := dinf_le_iff.2 (near_iff.1 (touch_of_mem_plaqCornerSites hμν hx hz))
-  simpa using Nat.mul_le_mul_left (S.L ^ j) h
-
-end DomainSeq
-
-namespace CubeSystem
-
-variable (C : CubeSystem) {j : ℕ} {hj : j ≤ C.k}
-
-/-- **The corners of a plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any of
-its corners** (Core, the proof of `lem:old-tests`(ii): a plaquette of the layer `n + 1` "lies within
-`a_{n+1}` of a tested cube `□''`, the blocks of its corners lie in `□''^∼`"): the corners are within
-`a_j` of each other (`DomainSeq.dinf_le_of_mem_plaqCornerSites`), the corner `z` within
-`(s - 1)/2` of the centre of its cube, and `a_j` is at most the side `M₂ R_j a_j` of `𝗆_j`. -/
-theorem plaqCornerSites_subset_cubeSupport_cubeOf {p : Site (C.cellNum j) × Fin 4 × Fin 4}
-    (hp : p.2.1 ≠ p.2.2) {z : Site C.size} (hz : z ∈ DomainSeq.plaqCornerSites j hj p) :
-    DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj ((C.s j hj).cubeOf z) 1 := by
-  obtain ⟨y, μ, ν⟩ := p
-  intro x hx
-  rw [mem_cubeSupport_iff, one_mul]
-  have hxz := DomainSeq.dinf_le_of_mem_plaqCornerSites hp hx hz
-  have hzc : dinf z ((C.s j hj).centre ((C.s j hj).cubeOf z)) ≤ ((C.s j hj).side - 1) / 2 := by
-    simpa using (C.s j hj).dinf_centre_le (x := z) (r := 0)
-      (near_iff.1 (near_refl 0 ((C.s j hj).cubeOf z)))
-  have hm : C.L ^ j ≤ (C.m j hj).side := by
-    rw [C.m_side hj]
-    exact Nat.le_mul_of_pos_left _ (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _ : 0 < C.R j))
-  have := dinf_triangle x z ((C.s j hj).centre ((C.s j hj).cubeOf z))
-  omega
-
-/-- **The cube of `𝗌_j` of a point of a union of cubes of `𝗋_j` lies in that union**: the grid
-`𝗌_j` refines `𝗋_j`, and the cube of `𝗋_j` which contains the cube of `𝗌_j` of a point is the
-cube of `𝗋_j` of the point (`CubeGrid.parent_cubeOf`). -/
-theorem cubeOf_mem_inner_unionSites {X : Finset (C.r j hj).Idx} {z : Site C.size}
-    (hz : z ∈ (C.r j hj).unionSites X) :
-    (C.s j hj).cubeOf z ∈ (C.s j hj).inner ((C.r j hj).unionSites X) := by
-  rw [inner_unionSites_of_dvd (C.s_side_dvd_r hj), mem_refine, parent_cubeOf (C.s_side_dvd_r hj)]
-  exact mem_unionSites.1 hz
-
-end CubeSystem
-
 /-! ### The data of the new sequence -/
 
 namespace Label
@@ -160,39 +94,16 @@ theorem isRegularData_stepSeq_afterStep (Ω : ℓ.newRegions hk) {W : Finset (Si
     IsRegularData hr (ℓ.stepSeq hLR Ω) W (Data.afterStep hr n hk V Vn) ε₁ := by
   intro j hj p hp hpW
   rcases lt_trichotomy j (n + 1) with hjn | rfl | hjn
-  · -- the layers up to `n`: the data and the domains of the label
-    have hΩ : ∀ i ≤ n, (ℓ.stepSeq hLR Ω).Ω i = ℓ.toDomainSeq.Ω i := fun i hi ↦
-      stepSeq_Ω_of_ne Ω (by omega)
-    have hdata : ∀ i ≤ n, Data.afterStep hr n hk V Vn i = Function.update V n Vn i :=
-      fun i hi ↦ Data.afterStep_of_ne_succ (by omega)
-    have heq : dataPlaqField hr (ℓ.stepSeq hLR Ω) (Data.afterStep hr n hk V Vn) j hj =
-        dataPlaqField hr ℓ.toDomainSeq (Function.update V n Vn) j hj := by
-      cases j with
-      | zero => exact hdata 0 (Nat.zero_le _)
-      | succ i =>
-        simp only [dataPlaqField, hΩ (i + 1) (by omega), hdata (i + 1) (by omega),
-          hdata i (by omega)]
-    obtain ⟨hlt, hcorner, hnot⟩ := (ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp
-    refine heq ▸ hold j hj p (ℓ.toDomainSeq.mem_layerPlaquettes.2 ⟨hlt, ?_, fun x hx ↦ ?_⟩) hpW
-    · rwa [← hΩ j (by omega)]
-    · rcases (Nat.lt_succ_iff.1 hjn).lt_or_eq with hjn' | rfl
-      · rw [← hΩ (j + 1) (by omega)]
-        exact hnot x hx
-      · change x ∉ ℓ.Ω (j + 1)
-        rw [ℓ.Ω_of_lt _ (by omega)]
-        exact notMem_empty x
+  · -- the layers up to `n`: the plaquettes and the data of the label
+    rw [Data.dataPlaqField_afterStep_of_le hr _ (Nat.le_of_lt_succ hjn),
+      Label.dataPlaqField_stepSeq_of_le Ω hr _ (Nat.le_of_lt_succ hjn)]
+    exact hold j hj p (layerPlaquettes_stepSeq_subset Ω (Nat.le_of_lt_succ hjn) hj hp) hpW
   · -- the layer `n + 1`: the data are `M(V_n)`
-    have heq : dataPlaqField hr (ℓ.stepSeq hLR Ω) (Data.afterStep hr n hk V Vn) (n + 1) hj =
-        stepAverage C.toScales hr n hk Vn := by
-      funext μ y
-      simp only [dataPlaqField, Data.afterStep_succ, Data.afterStep_self]
-      split_ifs <;> rfl
-    rw [heq]
+    rw [Data.dataPlaqField_afterStep_succ]
     exact hnew p hp hpW
   · -- no layers above `n + 1`
-    obtain ⟨-, ⟨x, -, hx⟩, -⟩ := (ℓ.stepSeq hLR Ω).mem_layerPlaquettes.1 hp
-    rw [stepSeq_Ω_of_ne Ω hjn.ne', ℓ.Ω_of_lt j (by omega)] at hx
-    exact absurd hx (notMem_empty x)
+    rw [layerPlaquettes_stepSeq_eq_empty Ω hjn] at hp
+    exact absurd hp (notMem_empty p)
 
 end Label
 
@@ -230,36 +141,21 @@ theorem plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero
 
 end HistoryTests
 
-/-! ### The first assertion of `lem:old-tests`(ii) -/
-
 namespace HistoryTests
 
 variable {G : GaugeGroup N} {C : CubeSystem} {H : HistoryTests C G}
 
-/-- **`2 (1 + κ_s) ε_{n+1} ≤ ε'`** (Core, the proof of `lem:old-tests`(ii), "The data";
-upstream's `OldTestsArith.new_data`): `ε_{n+1} ≤ 2 ε_n ≤ L² ε_n` and `ε_n ≤ ε̂`. -/
-theorem OldTestsParams.two_mul_ε_succ_le_newDataConstant
-    {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
-    {hLR : 27 < 8 * C.L * C.R (n + 1)} {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
-    {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ} {O O' : OldTestsConstants}
-    (hnum : H.OldTestsNumbers O' n) (h : H.OldTestsParams O ℓ σ hLR W ε) :
-    2 * ((1 + H.κs) * (H.ε (n + 1)).toReal) ≤ H.newDataConstant ε := by
-  have hε₀ := h.pos hnum
-  have hεn : (H.ε n).toReal ≤ ε := ENNReal.toReal_le_of_le_ofReal hε₀.le h.ε_le
-  have hsucc : (H.ε (n + 1)).toReal ≤ 2 * (H.ε n).toReal := by
-    rw [← ENNReal.toReal_ofNat, ← ENNReal.toReal_mul]
-    exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hnum.ε_ne_top)
-      hnum.ε_succ_le
-  have hL : (3 : ℝ) ≤ C.L := by exact_mod_cast C.three_le_L
-  have hκ := hnum.κs_pos.le
-  have h1 := OldTestsArith.new_data hκ hL hsucc ENNReal.toReal_nonneg
-  have h2 : 2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * (H.ε n).toReal ≤
-      2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * ε :=
-    mul_le_mul_of_nonneg_left hεn (by positivity)
-  rw [HistoryTests.newDataConstant]
-  linarith
+/-- Under the hypotheses on the numbers, `ε_{n+1}` does not vanish: `0 < ε_n ≤ 2 ε_{n+1}`. -/
+theorem OldTestsNumbers.ε_succ_ne_zero {O : OldTestsConstants} {n : ℕ}
+    (h : H.OldTestsNumbers O n) : H.ε (n + 1) ≠ 0 := by
+  intro h0
+  have := h.ε_le_two_mul_succ
+  rw [h0, mul_zero, nonpos_iff_eq_zero] at this
+  exact h.ε_pos.ne' this
 
 end HistoryTests
+
+/-! ### The first assertion of `lem:old-tests`(ii) -/
 
 namespace OldTestsConstants
 
@@ -274,7 +170,7 @@ the constant `ε'` on `W` (`OldTestsConstants.NewDataRegular`), wherever the dat
 
 The layers up to `n` are those of the label (`Label.isRegularData_stepSeq_afterStep`).  A
 plaquette of the data of the layer `n + 1` has a corner `z` in `Ω_{n+1}`, whose cube `□''` of
-`𝗌_{n+1}` lies in `Ω_{n+1} ⊆ Ω^{∼2}_{n+1}` (`CubeSystem.cubeOf_mem_inner_unionSites`) and contains
+`𝗌_{n+1}` lies in `Ω_{n+1} ⊆ Ω^{∼2}_{n+1}` (`CubeGrid.cubeOf_mem_inner_unionSites`) and contains
 the corners of the plaquette in `□''^∼` (`CubeSystem.plaqCornerSites_subset_cubeSupport_cubeOf`),
 so that the plaquette is at most `2 (1 + κ_s) ε_{n+1}`
 (`HistoryTests.plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero`, with
@@ -292,11 +188,6 @@ theorem newDataRegular_of_c₈_le (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.
   rw [Label.stepSeq_Ω_succ] at hzΩ
   -- the numbers
   have hε := hnum.ε_succ_ne_top
-  have hε₀ : H.ε (n + 1) ≠ 0 := by
-    intro h0
-    have := hnum.ε_le_two_mul_succ
-    rw [h0, mul_zero, nonpos_iff_eq_zero] at this
-    exact hnum.ε_pos.ne' this
   have hεc : (H.ε (n + 1)).toReal ≤ O.c₈ :=
     ENNReal.toReal_le_of_le_ofReal O.c₈_pos.le (hnum.ε_succ_le.trans hnum.two_mul_ε_le)
   have hκ := hnum.κs_le
@@ -305,9 +196,10 @@ theorem newDataRegular_of_c₈_le (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.
     nlinarith [hnum.κs_pos, ENNReal.toReal_nonneg (a := H.ε (n + 1))]
   -- the tested cube of the corner
   have hcX : (C.s (n + 1) hk).cubeOf z ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ.region) :=
-    C.cubeOf_mem_inner_unionSites (Label.unionSites_region_subset_stepTestRegion ℓ σ.region hzΩ)
+    cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk)
+      (Label.unionSites_region_subset_stepTestRegion ℓ σ.region hzΩ)
   exact (H.plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero hM₁ hnum.eMc_le_eM₂
-    (by have := hnum.fifty_le_R; omega) hnum.κs_pos hε₀ hε hα htest hcX
+    (by have := hnum.fifty_le_R; omega) hnum.κs_pos hnum.ε_succ_ne_zero hε hα htest hcX
     (C.plaqCornerSites_subset_cubeSupport_cubeOf hlt.ne hz)).trans
     (hreg.toOldTestsParams.two_mul_ε_succ_le_newDataConstant hnum)
 
@@ -348,8 +240,7 @@ theorem exists_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRadius
   · rw [hH]
     exact Nat.pow_le_pow_right C.L_pos he
   · rw [hH]
-    have h := hO.1
-    change O.c₈ ≤ 4 / 5 * regAvgSmallConst G r C.L at h
+    have h : O.c₈ ≤ 4 / 5 * regAvgSmallConst G r C.L := (OldTestsConstants.le_def.1 hO).1
     change 5 / 4 * O.c₈ ≤ regAvgSmallConst G r C.L
     linarith
 
