@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AveragedData
 import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.RIntegratedBound
 import CoreLean.WilsonLoop.Core.ROperationForm
@@ -51,6 +52,9 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
 * `historyDensity_zero`, `historyDensity_succ`: `ϱ^h_0 = e^{−x₀ A}` and
   `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n`; `historyDensity_succ_of_isFlow`: for a flow the factor is one;
   `isPositive_historyDensity`: `ϱ^h_n` is positive.
+* `RunData.hasAveragedData_run`, `hasStageField_term_mulFactor_stepOpt_historyDensity`: the data of
+  the terms of a run are averages off the domains, so the block field of a term of
+  `F_{n+1} T ϱ^h_n` is that of the last stage (Core `def:successive-sequences`(ii)).
 * `RunData.hasHistorySupport_term_next`: the terms of `𝐑 F T ϱ` are carried by their history sets
   if those of `T ϱ` are (Core `lem:box-tests`).
 * `exists_stateLocal_componentForm_historyDensity`: the terms of the run have component forms
@@ -325,6 +329,16 @@ theorem isPositive_run (h₀ : ϱ₀.toDensityExpansion.IsPositive) :
     ∀ (n : ℕ) (h : n ≤ C.k), (𝔇.run ϱ₀ a n h).toDensityExpansion.IsPositive
   | 0, _ => h₀
   | n + 1, h => 𝔇.isPositive_next (isPositive_run h₀ n (Nat.le_of_succ_le h)) h (a n)
+
+/-- **The terms of the densities of a run have averaged data** (Core, `lem:step-term`,
+`thm:r-operation`(i); `CoreTerm.HasAveragedData`) if those of `ϱ₀` have. -/
+theorem hasAveragedData_run (h₀ : ∀ i, (ϱ₀.term i).HasAveragedData 𝔇.c.cubeTest.hr) :
+    ∀ (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run ϱ₀ a n h).Index),
+      ((𝔇.run ϱ₀ a n h).term i).HasAveragedData 𝔇.c.cubeTest.hr
+  | 0, _ => h₀
+  | n + 1, h => Density.hasAveragedData_term_rOperationMean
+      (Density.hasAveragedData_term_mulFactor_stepOpt
+        (hasAveragedData_run h₀ n (Nat.le_of_succ_le h)) _ _) _ _ _ _ _
 
 /-- **The factor carried along the run**, from the factor `W₀` on the terms of `ϱ₀`
 (`nextFactor` at every step), with its measurability. -/
@@ -607,6 +621,20 @@ theorem isPositive_historyDensity (n : ℕ) (hn : n ≤ S.k) :
     (S.historyDensity 𝔇 β x n hn).toDensityExpansion.IsPositive :=
   𝔇.isPositive_run _ _ (Density.isPositive_initial _) n hn
 
+/-- **The block field of the terms of `F_{n+1} T ϱ^h_n` is that of the last stage** near their
+small and old components (Core, `def:successive-sequences`(ii), `def:density`(iv);
+`CoreTerm.HasStageField`), since their data are averages off the domains
+(`CoreTerm.HasAveragedData.hasStageField`, `RunData.hasAveragedData_run`). -/
+theorem hasStageField_term_mulFactor_stepOpt_historyDensity {n : ℕ} (hn : n + 1 ≤ S.k)
+    (P : ROperationParams) (g : ℕ → ℝ)
+    (i : (((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
+      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).Index) :
+    ((((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
+      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).term i).HasStageField P
+        (𝔇.c.stageNumbers g) :=
+  CoreTerm.HasAveragedData.hasStageField (Density.hasAveragedData_term_mulFactor_stepOpt
+    (𝔇.hasAveragedData_run _ _ (Density.hasAveragedData_initial _ _) n _) _ _ i) P
+
 /-- **The operation `𝐑` keeps the component forms of the terms along the run of a history** (Core
 `def:density`(iv) for the terms of `𝐑ϱ`, `thm:r-operation`(i), (v)): `CoreTerm.RKeepsStateLocal` for
 the terms of `F_{n+1} T ϱ^h_n`, with the data of the operation of the order `n + 1`.
@@ -657,6 +685,8 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   -- vanish lies, with the bound of the densities of the boxes from `prop:box-denominator`.
   have _ := @DensityTerm.ComponentForm.ROperationData.stateLocal_rCoreForm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.isBigO_integrand_rCoreTerm
+  have _ := S.hasStageField_term_mulFactor_stepOpt_historyDensity 𝔇 β x hn
+  have _ := @CoreTerm.HasAveragedData.rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistorySupport_rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
   have _ := @exists_boxDensity_le
