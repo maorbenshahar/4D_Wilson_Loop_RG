@@ -311,6 +311,7 @@ import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 import CoreLean.WilsonLoop.Core.FormPullbackL2
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FreeDataRegion
+import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
@@ -588,6 +589,8 @@ import CoreLean.WilsonLoop.Core.MeanTransportsOne
 import CoreLean.WilsonLoop.Core.MidpointPhase
 import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
 import CoreLean.WilsonLoop.Core.MinimalOrbit
+import CoreLean.WilsonLoop.Core.MinimalOrbitGauge
+import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
 import CoreLean.WilsonLoop.Core.MinimalSequence
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth

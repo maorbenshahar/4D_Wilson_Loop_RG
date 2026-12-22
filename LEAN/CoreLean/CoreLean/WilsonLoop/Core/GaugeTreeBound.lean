@@ -1,3 +1,4 @@
+import CoreLean.BlockHolonomies
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.GaugeTree
 
@@ -21,9 +22,14 @@ coordinates of `r`".  This file proves `lem:box-gauges`(i) for the tree `G_r` of
   plaquette are the images of its corners.
 * `CoreLean.WilsonLoop.LatticeSymm.plaqDev_pullback_le_of_forall_mem_plaquettesIn`: a bound on the
   plaquettes of `U` in `h(D)` is a bound on the plaquettes of `hU` in `D`.
+* `CoreLean.WilsonLoop.GField.hs_sub_one_le_of_eq_one_on_pullbackBonds_axialTree`,
+  `CoreLean.WilsonLoop.GField.norm_sub_one_le_of_eq_one_on_pullbackBonds_axialTree`:
+  `lem:box-gauges`(i) in the coordinates of a symmetry of the lattice, for a field equal to `1`
+  on the tree of `lem:axial-poincare` in these coordinates.
 * `CoreLean.WilsonLoop.GField.hs_sub_one_le_of_eq_one_on_gaugeTree`,
-  `CoreLean.WilsonLoop.GField.norm_sub_one_le_of_eq_one_on_gaugeTree`: `lem:box-gauges`(i) in the
-  coordinates of a symmetry of the lattice.
+  `CoreLean.WilsonLoop.GField.norm_sub_one_le_of_eq_one_on_gaugeTree`: the same for a field equal
+  to `1` on the gauge tree `G_r` (`pullbackBonds_axialTree_subset_gaugeTree`), which has the root
+  bond in addition.
 
 ## References
 
@@ -79,11 +85,7 @@ theorem hs_pullback_sub_one (V : GField G m) (b : Fin 4 × Site m) :
   rw [pullback_apply]
   split_ifs
   · rfl
-  · have h1 : ((1 : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := by
-      rw [Units.val_one]
-      exact one_mem _
-    simpa using
-      SupportCont.hs_inv_sub_inv (G.unitary _ (V (h.imageBond b).1 (h.imageBond b).2).2) h1
+  · exact BlockHolonomies.hs_inv_sub_one (G.unitary _ (V (h.imageBond b).1 (h.imageBond b).2).2)
 
 omit [NeZero m] in
 /-- `‖(hU)(b) - 1‖ = ‖U(h_* b) - 1‖` on a positive bond, in the operator norm. -/
@@ -137,11 +139,12 @@ end LatticeSymm
 
 /-! ### `lem:box-gauges`(i) in the coordinates of a symmetry -/
 
-private theorem GField.sub_one_le_of_eq_one_on_gaugeTree (h : LatticeSymm m) {V : GField G m}
-    {x₀ : Site m} {ℓv : Fin 4 → ℕ} {ℓ : ℕ} (hℓm : ∀ μ, ℓv μ < m) (hℓ : ∀ μ, ℓv μ ≤ ℓ) {ε : ℝ}
-    (hε : 0 ≤ ε) (hplaq : ∀ p ∈ plaquettesIn (Cubes.box x₀ ℓv), (plaqDev V p : ℝ) ≤ ε)
-    (htree : ∀ b ∈ gaugeTree h (Cubes.box x₀ ℓv), V b.1 b.2 = 1) {b : Fin 4 × Site m}
-    (hb : b ∈ bondsIn (Cubes.box x₀ ℓv)) :
+private theorem GField.sub_one_le_of_eq_one_on_pullbackBonds_axialTree (h : LatticeSymm m)
+    {V : GField G m} {x₀ : Site m} {ℓv : Fin 4 → ℕ} {ℓ : ℕ} (hℓm : ∀ μ, ℓv μ < m)
+    (hℓ : ∀ μ, ℓv μ ≤ ℓ) {ε : ℝ} (hε : 0 ≤ ε)
+    (hplaq : ∀ p ∈ plaquettesIn (Cubes.box x₀ ℓv), (plaqDev V p : ℝ) ≤ ε)
+    (htree : ∀ b ∈ h.pullbackBonds (axialTree ((Cubes.box x₀ ℓv).image h.site)), V b.1 b.2 = 1)
+    {b : Fin 4 × Site m} (hb : b ∈ bondsIn (Cubes.box x₀ ℓv)) :
     hs ((((V b.1 b.2 : G.carrier) : GLN) : Mat) - 1) ≤ 3 * ℓ * ε ∧
       ‖(((V b.1 b.2 : G.carrier) : GLN) : Mat) - 1‖ ≤ 3 * Real.sqrt N * ℓ * ε := by
   -- the field in the coordinates of `h`
@@ -157,9 +160,8 @@ private theorem GField.sub_one_le_of_eq_one_on_gaugeTree (h : LatticeSymm m) {V 
   have hplaqW : ∀ p ∈ plaquettesIn ((Cubes.box x₀ ℓv).image h.site), (plaqDev W p : ℝ) ≤ ε :=
     fun p hp ↦ h⁻¹.plaqDev_pullback_le_of_forall_mem_plaquettesIn hε (himg.symm ▸ hplaq) hp
   have htreeW : ∀ c ∈ axialTree ((Cubes.box x₀ ℓv).image h.site), W c.1 c.2 = 1 := fun c hc ↦
-    (h⁻¹.pullback_apply_eq_one_iff V c).2 <| htree _ <| mem_gaugeTree.2 <| by
-      rw [hinv']
-      exact mem_union_left _ hc
+    (h⁻¹.pullback_apply_eq_one_iff V c).2 <| htree _ <| h.mem_pullbackBonds.2 <| by
+      rwa [hinv']
   have hbW : h.imageBond b ∈ bondsIn ((Cubes.box x₀ ℓv).image h.site) :=
     h.imageBond_mem_bondsIn hb
   rw [hbox] at hplaqW htreeW hbW
@@ -174,27 +176,63 @@ private theorem GField.sub_one_le_of_eq_one_on_gaugeTree (h : LatticeSymm m) {V 
 /-- **`lem:box-gauges`(i) in the coordinates of a symmetry of the lattice** (Core, the proof of
 `prop:box-general`(i): "by `lem:box-gauges`(i), in the coordinates of `r`").  On a box
 `P = {x₀ + t | 0 ≤ t_μ < ℓ_μ}` with sides shorter than the torus and at most `ℓ` points on a
-side, a gauge field which equals `1` on the tree `G_r` of `def:box-background`(ii)
-(`gaugeTree h P`) and whose plaquettes in `P` are at most `ε` satisfies `|V(b) - 1| ≤ 3ℓε` on the
-bonds `b` with both ends in `P`. -/
+side, a gauge field which equals `1` on the tree of `lem:axial-poincare` formed in the
+coordinates which `h` carries to the standard ones (the pull-back along `h` of the tree of
+`h(P)`) and whose plaquettes in `P` are at most `ε` satisfies `|V(b) - 1| ≤ 3ℓε` on the bonds `b`
+with both ends in `P`.  As in the lemma, the root bond of `G_r` is not used. -/
+theorem GField.hs_sub_one_le_of_eq_one_on_pullbackBonds_axialTree (h : LatticeSymm m)
+    {V : GField G m} {x₀ : Site m} {ℓv : Fin 4 → ℕ} {ℓ : ℕ} (hℓm : ∀ μ, ℓv μ < m)
+    (hℓ : ∀ μ, ℓv μ ≤ ℓ) {ε : ℝ} (hε : 0 ≤ ε)
+    (hplaq : ∀ p ∈ plaquettesIn (Cubes.box x₀ ℓv), (plaqDev V p : ℝ) ≤ ε)
+    (htree : ∀ b ∈ h.pullbackBonds (axialTree ((Cubes.box x₀ ℓv).image h.site)), V b.1 b.2 = 1)
+    {b : Fin 4 × Site m} (hb : b ∈ bondsIn (Cubes.box x₀ ℓv)) :
+    hs ((((V b.1 b.2 : G.carrier) : GLN) : Mat) - 1) ≤ 3 * ℓ * ε :=
+  (sub_one_le_of_eq_one_on_pullbackBonds_axialTree h hℓm hℓ hε hplaq htree hb).1
+
+/-- **`lem:box-gauges`(i) in the coordinates of a symmetry of the lattice** (Core), in the
+operator norm: under the hypotheses of
+`GField.hs_sub_one_le_of_eq_one_on_pullbackBonds_axialTree`, `‖V(b) - 1‖ ≤ 3√N ℓε` on the bonds
+`b` with both ends in the box. -/
+theorem GField.norm_sub_one_le_of_eq_one_on_pullbackBonds_axialTree (h : LatticeSymm m)
+    {V : GField G m} {x₀ : Site m} {ℓv : Fin 4 → ℕ} {ℓ : ℕ} (hℓm : ∀ μ, ℓv μ < m)
+    (hℓ : ∀ μ, ℓv μ ≤ ℓ) {ε : ℝ} (hε : 0 ≤ ε)
+    (hplaq : ∀ p ∈ plaquettesIn (Cubes.box x₀ ℓv), (plaqDev V p : ℝ) ≤ ε)
+    (htree : ∀ b ∈ h.pullbackBonds (axialTree ((Cubes.box x₀ ℓv).image h.site)), V b.1 b.2 = 1)
+    {b : Fin 4 × Site m} (hb : b ∈ bondsIn (Cubes.box x₀ ℓv)) :
+    ‖(((V b.1 b.2 : G.carrier) : GLN) : Mat) - 1‖ ≤ 3 * Real.sqrt N * ℓ * ε :=
+  (sub_one_le_of_eq_one_on_pullbackBonds_axialTree h hℓm hℓ hε hplaq htree hb).2
+
+/-! ### The gauge tree `G_r` -/
+
+/-- The tree of `lem:axial-poincare` in the coordinates of `h` is part of the gauge tree `G_r`
+(Core, `def:box-background`(ii)), which has the root bond in addition. -/
+theorem pullbackBonds_axialTree_subset_gaugeTree (h : LatticeSymm m) (Q : Finset (Site m)) :
+    h.pullbackBonds (axialTree (Q.image h.site)) ⊆ gaugeTree h Q := fun _ hb ↦
+  mem_gaugeTree.2 (mem_union_left _ (h.mem_pullbackBonds.1 hb))
+
+/-- **A field equal to `1` on the gauge tree `G_r` of a box is close to `1` on the bonds of the
+box** (Core, the proof of `prop:box-general`(i)): `|V(b) - 1| ≤ 3ℓε`, by
+`GField.hs_sub_one_le_of_eq_one_on_pullbackBonds_axialTree`. -/
 theorem GField.hs_sub_one_le_of_eq_one_on_gaugeTree (h : LatticeSymm m) {V : GField G m}
     {x₀ : Site m} {ℓv : Fin 4 → ℕ} {ℓ : ℕ} (hℓm : ∀ μ, ℓv μ < m) (hℓ : ∀ μ, ℓv μ ≤ ℓ) {ε : ℝ}
     (hε : 0 ≤ ε) (hplaq : ∀ p ∈ plaquettesIn (Cubes.box x₀ ℓv), (plaqDev V p : ℝ) ≤ ε)
     (htree : ∀ b ∈ gaugeTree h (Cubes.box x₀ ℓv), V b.1 b.2 = 1) {b : Fin 4 × Site m}
     (hb : b ∈ bondsIn (Cubes.box x₀ ℓv)) :
     hs ((((V b.1 b.2 : G.carrier) : GLN) : Mat) - 1) ≤ 3 * ℓ * ε :=
-  (sub_one_le_of_eq_one_on_gaugeTree h hℓm hℓ hε hplaq htree hb).1
+  hs_sub_one_le_of_eq_one_on_pullbackBonds_axialTree h hℓm hℓ hε hplaq
+    (fun c hc ↦ htree c (pullbackBonds_axialTree_subset_gaugeTree h _ hc)) hb
 
-/-- **`lem:box-gauges`(i) in the coordinates of a symmetry of the lattice** (Core), in the
-operator norm: under the hypotheses of `GField.hs_sub_one_le_of_eq_one_on_gaugeTree`,
-`‖V(b) - 1‖ ≤ 3√N ℓε` on the bonds `b` with both ends in the box. -/
+/-- **A field equal to `1` on the gauge tree `G_r` of a box is close to `1` on the bonds of the
+box** (Core, the proof of `prop:box-general`(i)), in the operator norm: `‖V(b) - 1‖ ≤ 3√N ℓε`, by
+`GField.norm_sub_one_le_of_eq_one_on_pullbackBonds_axialTree`. -/
 theorem GField.norm_sub_one_le_of_eq_one_on_gaugeTree (h : LatticeSymm m) {V : GField G m}
     {x₀ : Site m} {ℓv : Fin 4 → ℕ} {ℓ : ℕ} (hℓm : ∀ μ, ℓv μ < m) (hℓ : ∀ μ, ℓv μ ≤ ℓ) {ε : ℝ}
     (hε : 0 ≤ ε) (hplaq : ∀ p ∈ plaquettesIn (Cubes.box x₀ ℓv), (plaqDev V p : ℝ) ≤ ε)
     (htree : ∀ b ∈ gaugeTree h (Cubes.box x₀ ℓv), V b.1 b.2 = 1) {b : Fin 4 × Site m}
     (hb : b ∈ bondsIn (Cubes.box x₀ ℓv)) :
     ‖(((V b.1 b.2 : G.carrier) : GLN) : Mat) - 1‖ ≤ 3 * Real.sqrt N * ℓ * ε :=
-  (sub_one_le_of_eq_one_on_gaugeTree h hℓm hℓ hε hplaq htree hb).2
+  norm_sub_one_le_of_eq_one_on_pullbackBonds_axialTree h hℓm hℓ hε hplaq
+    (fun c hc ↦ htree c (pullbackBonds_axialTree_subset_gaugeTree h _ hc)) hb
 
 end WilsonLoop
 

@@ -103,16 +103,6 @@ theorem mem_bondsMeeting_of_mem_bondEnds {Λ : Finset (Site S.size)}
   rcases hy with rfl | rfl
   exacts [mem_bondsMeeting.2 (.inl hyΛ), mem_bondsMeeting.2 (.inr hyΛ)]
 
-/-- The bonds `bondsWithin Λ` are the bonds of the points of `T^{(n)}` in `Λ`. -/
-theorem mem_bondsWithin_iff_mem_bondsIn {Λ : Finset (Site S.size)}
-    {b : Fin 4 × Site (S.cellNum n)} :
-    b ∈ S.bondsWithin n hn Λ ↔ b ∈ bondsIn (n := S.cellNum n) ((S.cells n hn).pointsIn Λ) := by
-  rw [S.bondsWithin_eq_bondsIn]
-  refine (mem_bondsIn (n := S.cellNum n)).trans
-    (Iff.trans ?_ (mem_bondsIn (n := S.cellNum n) (D := (S.cells n hn).pointsIn Λ)).symm)
-  simp only [mem_filter, mem_univ, true_and]
-  exact and_congr CubeGrid.mem_pointsIn.symm CubeGrid.mem_pointsIn.symm
-
 /-- Two fields which agree on the bonds of `T^{(n)}` in `Z` agree on the bonds `bondsWithin Z`. -/
 theorem apply_eq_of_eqOnBondsIn {Z : Finset (Site S.size)} {V V' : GField G (S.cellNum n)}
     (h : EqOnBondsIn (n := S.cellNum n) ((S.cells n hn).pointsIn Z) V V')

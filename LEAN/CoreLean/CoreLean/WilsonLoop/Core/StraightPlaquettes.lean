@@ -197,17 +197,23 @@ theorem Scales.PlaqSmallOn.isRegularData_averages_straightExt (hV : S.PlaqSmallO
   rw [Scales.cubeOf_cellsOn]
   exact CubeGrid.mem_pointsIn.2 (hW _ hyW (CubeGrid.centre_mem_sites _))
 
+end Averages
+
+section CubeData
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+  {C : CubeSystem} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (D : DomainSeq C.toScales e he R) {n : ℕ}
+  {hn : n ≤ C.k} {W : Finset (Site C.size)} {V : GField G (C.cellNum n)} {ε : ℝ}
+
 /-- **The data of `U_{n,Z}(V)` are regular with the constant of the plaquettes of `V`** (Core, the
 proof of `prop:box-general`(i)): `Scales.PlaqSmallOn.isRegularData_averages_straightExt` for the
 data `cubeData` of a system of grids. -/
-theorem Scales.PlaqSmallOn.isRegularData_cubeData {C : CubeSystem} {e : ℕ} {he : e ≤ C.mT}
-    {R : ℕ} (D : DomainSeq C.toScales e he R) {n : ℕ} {hn : n ≤ C.k}
-    {W : Finset (Site C.size)} {V : GField G (C.cellNum n)} {ε : ℝ}
-    (hV : C.PlaqSmallOn n hn W ε V) (hε : 0 ≤ ε) (hW : (C.cells n hn).IsUnion W)
-    (hΩ : D.Ω (n + 1) = ∅) : IsRegularData hr D W (cubeData C hr n hn V) ε :=
+theorem Scales.PlaqSmallOn.isRegularData_cubeData (hV : C.PlaqSmallOn n hn W ε V) (hε : 0 ≤ ε)
+    (hW : (C.cells n hn).IsUnion W) (hΩ : D.Ω (n + 1) = ∅) :
+    IsRegularData hr D W (cubeData C hr n hn V) ε :=
   hV.isRegularData_averages_straightExt hr D hε hW hΩ
 
-end Averages
+end CubeData
 
 end WilsonLoop
 

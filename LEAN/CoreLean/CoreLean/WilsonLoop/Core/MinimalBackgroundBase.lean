@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.MinimalOrbit
+import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 
@@ -9,9 +9,10 @@ import CoreLean.WilsonLoop.Core.TorusProblemBridge
 
 At numbers at which `thm:minimiser` holds on the torus (`MinimalOrbit`, Core
 `Continuum Limit Drafts/BALABAN_CORE.tex`), a minimal configuration `U` of data `V` regular with a
-constant `ε` lies in `𝔘(B₃ε)` (`thm:minimiser`(i), with the orbit (i′)), and is critical.  On the
-torus our problem is upstream's (`Core/TorusProblemBridge.lean`), so the configuration of `U` is
-upstream's regular field (`RetainedGauge.RegularField`), minimal field
+constant `ε` lies in `𝔘(B₃ε)` (`thm:minimiser`(i), with the orbit (i′):
+`MinimalOrbit.mem_regularFields_of_isMinimal`, `Core/MinimalOrbitRegular.lean`), and is critical.
+On the torus our problem is upstream's (`Core/TorusProblemBridge.lean`), so the configuration of
+`U` is upstream's regular field (`RetainedGauge.RegularField`), minimal field
 (`RetainedVariational.MinimalField`) and critical field (`RetainedVariational.CriticalField`), and
 `(V, U)` is a base of upstream's background field (`RetainedVariational.IsBackgroundBase`).  These
 are read both at the background `U_{n+1}` of a step (`Core/StepDataBridge.lean`) and at the base
@@ -19,8 +20,6 @@ of the background field (`Core/BackgroundBaseBridge.lean`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimalOrbit.mem_regularFields_of_isMinimal`: a minimal configuration of
-  regular data with the constant `ε` lies in `𝔘(B₃ε)` (`thm:minimiser`(i), with (i′)).
 * `CoreLean.WilsonLoop.MinimalOrbit.regularField_of_isMinimal`,
   `CoreLean.WilsonLoop.MinimalOrbit.criticalField_of_isMinimal`: a minimal configuration of the
   torus is upstream's regular field with the constant `B₃ε` and upstream's critical field.
@@ -41,19 +40,6 @@ open SupportField _root_.CoreLean.GaugeGroup
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
   [NeZero R] {D : DomainSeq S e he R} {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ}
-
-omit [NeZero N] in
-/-- **A minimal configuration of regular data lies in `𝔘(B₃ε)`** (Core, `thm:minimiser`(i), with
-the orbit (i′) of the minimal configurations): the minimiser of `CriticalOrbit` lies in
-`𝔘(B₃ε)`, every minimal configuration is a gauge transform of it, and `𝔘(B₃ε)` is gauge
-invariant (`gauge_mem_regularFields`). -/
-theorem MinimalOrbit.mem_regularFields_of_isMinimal (H : MinimalOrbit hr D W hG a₀v a₁v B₃)
-    {V : Data G S} {ε : ℝ} (hε : 0 ≤ ε) (hεa : ε ≤ a₁v) (hV : IsRegularData hr D W V ε)
-    {U : SupportField G W} (hU : IsMinimal hr D W hG a₀v V U) :
-    U ∈ regularFields D W hG (B₃ * ε) := by
-  obtain ⟨U₀, hU₀, hmin₀, -⟩ := H.criticalOrbit V ε hε hεa hV
-  obtain ⟨g, rfl⟩ := H.isMinimal_orbit V ε hε hεa hV U₀ U hmin₀ hU
-  exact gauge_mem_regularFields hU₀ _
 
 omit [NeZero N] in
 /-- **A minimal configuration of the torus is upstream's regular field with the constant `B₃ε`**

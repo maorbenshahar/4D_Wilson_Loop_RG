@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.ReducedRegions
-import CoreLean.WilsonLoop.Core.SequenceSupport
 
 /-!
 # The box of a small and old component is a region of `prop:free-data`
@@ -12,8 +11,7 @@ critical orbit of `prop:free-data` for `Z = X`, `Λ = Λ_X` which equals `1` on 
 This file proves that `(X, Λ_X)` is a pair of regions of `prop:free-data`
 (`CubeSystem.IsFreeDataRegion`), the first step of the proof of `prop:box-general`(i), and what
 that proof reads off such a pair: the points of `T^{(n)}` in the box form a box which does not
-wrap around the torus, with at most `100 M` points on a side, and `thm:minimiser` holds on the
-minimal sequence of `Z`.
+wrap around the torus, with at most `100 M` points on a side.
 
 ## Main statements
 
@@ -24,10 +22,8 @@ minimal sequence of `Z`.
   `CubeSystem.IsFreeDataRegion.exists_pointsIn_eq_box`: the points of `T^{(n)}` in the box `Λ` of
   such a pair form a box shorter than the torus `T^{(n)}`, with at most `100 M` points on a side
   (`Λ` lies in a cube of side `100 M a_n`).
-* `MinimiserConstants.exists_support_freeSeq`,
-  `MinimiserConstants.IsMinimalOrbit.minimalOrbit_freeSeq`: a union `Z` of cubes of `π_n` is a
-  support of its minimal sequence of the order `n` (the remark after `def:minimal-sequence`), so
-  that `thm:minimiser` holds on it at numbers at which it holds.
+* `Scales.mem_bondsWithin_iff_mem_bondsIn`: the bonds of `T^{(n)}` with both ends in `Λ` are the
+  bonds of the points of `T^{(n)}` in `Λ`.
 
 ## Implementation notes
 
@@ -41,7 +37,7 @@ minimal sequence of `Z`.
 ## References
 
 * Core, `def:treated-components`, `def:reduced-regions`, `lem:reduced-regions`, `prop:free-data`,
-  `def:box-background`, `prop:box-general`, `def:minimal-sequence`, `thm:minimiser`.
+  `def:box-background`, `prop:box-general`.
 -/
 
 open Finset
@@ -51,6 +47,21 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
+
+/-! ### The bonds of the points of `T^{(n)}` in a set -/
+
+-- `Scales.mem_bondsWithin_iff_mem_bondsIn` belongs in `Core/RegularFields.lean`, next to
+-- `Scales.bondsWithin_eq_bondsIn`; it is here only to avoid rebuilding its downstream modules.
+
+/-- The bonds `bondsWithin Λ` are the bonds of the points of `T^{(n)}` in `Λ`. -/
+theorem Scales.mem_bondsWithin_iff_mem_bondsIn {S : Scales} {n : ℕ} {hn : n ≤ S.k}
+    {Λ : Finset (Site S.size)} {b : Fin 4 × Site (S.cellNum n)} :
+    b ∈ S.bondsWithin n hn Λ ↔ b ∈ bondsIn (n := S.cellNum n) ((S.cells n hn).pointsIn Λ) := by
+  rw [S.bondsWithin_eq_bondsIn]
+  refine (mem_bondsIn (n := S.cellNum n)).trans
+    (Iff.trans ?_ (mem_bondsIn (n := S.cellNum n) (D := (S.cells n hn).pointsIn Λ)).symm)
+  simp only [mem_filter, mem_univ, true_and]
+  exact and_congr CubeGrid.mem_pointsIn.symm CubeGrid.mem_pointsIn.symm
 
 /-! ### Boxes of cubes -/
 
@@ -263,53 +274,6 @@ theorem isFreeDataRegion :
       nlinarith [Nat.zero_le (C.M * C.L ^ n)]) Subset.rfl Subset.rfl
 
 end Label.IsSmallOld
-
-/-! ### `thm:minimiser` on the minimal sequence of a union of cubes of `π_n` -/
-
-namespace MinimiserConstants
-
-variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
-
-/-- **A union of cubes of `π_n` is a support of its minimal sequence of the order `n`** (Core, the
-remark after `def:minimal-sequence`), which fits the numbers `K` of `thm:minimiser`, for a block
-size `M_c` with `R₂ M₁ ≤ M_c ≤ M₂`: `Z` is a union of cubes of `π^{M₁}_0` and of `π^{M_c}_1`,
-since `M ≥ L² M_c`. -/
-theorem exists_support_freeSeq (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) {C : CubeSystem} (hL : C.L = L) {eMc : ℕ} (heMc : eMc ≤ C.mT)
-    (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) {n : ℕ} (hn : n ≤ C.k)
-    {Z : Finset (Site C.size)} (hZ : (C.pi n hn).IsUnion Z) :
-    K.Fits ((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z) ∧
-      ∃ (heM₁ : K.eM₁ ≤ C.mT + C.k)
-        (W : ((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z).Support K.eM₁ heM₁ K.R₂),
-        W.sites = Z := by
-  have hK : K.Fits ((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z) :=
-    fits_of_le hL heMc hMc (by norm_num) le_rfl _
-  subst hL
-  have he : K.eM₁ ≤ eMc := K.eM₁_le_of_mul_le hMc
-  have := C.eM₂_add_two_le
-  have := C.eM_le_mT
-  have hgn : C.eM + n ≤ C.mT + C.k := by omega
-  have hP : (K.cubeTestParams hr hG C eMc heMc).eMc = eMc := rfl
-  exact ⟨hK, by omega,
-    minimalSeqSupport (hZ.of_dvd (Scales.grid_side_dvd _ hgn (by omega))) (hg := by omega)
-      (fun _ ↦ hZ.of_dvd (Scales.grid_side_dvd _ hgn (by omega))) (pow_pos C.L_pos _) hMc, rfl⟩
-
-/-- **`thm:minimiser` holds on the minimal sequence of a union of cubes of `π_n`**, with the
-support `Z` (Core, the proof of `prop:box-general`(i): "by `thm:minimiser`(i) on the support
-`X`"), at numbers `K` at which `thm:minimiser` holds, for a block size `M_c` with
-`R₂ M₁ ≤ M_c ≤ M₂` (`exists_support_freeSeq`). -/
-theorem IsMinimalOrbit.minimalOrbit_freeSeq (h : K.IsMinimalOrbit hr hG) {C : CubeSystem}
-    (hL : C.L = L) {eMc : ℕ} (heMc : eMc ≤ C.mT) (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc)
-    (hM₂ : eMc ≤ C.eM₂) {n : ℕ} (hn : n ≤ C.k) {Z : Finset (Site C.size)}
-    (hZ : (C.pi n hn).IsUnion Z) :
-    MinimalOrbit hr ((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z) Z hG K.a₀v K.a₁v
-      K.B₃ := by
-  obtain ⟨hK, heM₁, W, hW⟩ := K.exists_support_freeSeq hr hG hL heMc hMc hM₂ hn hZ
-  have H := h.minimalOrbit hK W
-  rwa [hW] at H
-
-end MinimiserConstants
 
 end WilsonLoop
 

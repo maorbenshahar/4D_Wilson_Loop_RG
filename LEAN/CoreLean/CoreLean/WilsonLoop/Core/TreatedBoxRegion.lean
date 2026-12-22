@@ -98,7 +98,7 @@ theorem CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp [ConnectedSpace
 /-- **The hypotheses of `thm:minimiser` hold on the minimal sequence of a union of cubes of
 `π_n`**, with the support `Z` (the remark after `def:minimal-sequence`), at numbers `K` at which
 `thm:minimiser` holds, for a block size `M_c` with `R₂ M₁ ≤ M_c ≤ M₂`: the sequence fits `K`
-and `Z` is a support of it (`MinimiserConstants.exists_support_freeSeq`). -/
+and `Z` is a support of it (`MinimiserConstants.fits_freeSeq`, `CubeTestParams.freeSeqSupport`). -/
 theorem MinimiserConstants.IsMinimalOrbit.minimiserHyp_freeSeq {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
     (h : K.IsMinimalOrbit hr hG) {C : CubeSystem} (hL : C.L = L) {eMc : ℕ} (heMc : eMc ≤ C.mT)
@@ -106,9 +106,11 @@ theorem MinimiserConstants.IsMinimalOrbit.minimiserHyp_freeSeq {r : ℝ} {L : �
     {Z : Finset (Site C.size)} (hZ : (C.pi n hn).IsUnion Z) :
     ((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z).MinimiserHyp hr Z hG K.a₀v K.a₁v
       K.B₃ := by
-  obtain ⟨hK, heM₁, W, hW⟩ := K.exists_support_freeSeq hr hG hL heMc hMc hM₂ hn hZ
-  have H := h.minimiserHyp hK W
-  rwa [hW] at H
+  have hK := MinimiserConstants.fits_freeSeq (hr := hr) (hG := hG) (heMc := heMc) (hn := hn)
+    (Z := Z) hL hMc
+  subst hL
+  exact h.minimiserHyp hK (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hK)
+    ((K.cubeTestParams hr hG C eMc heMc).freeSeqSupport K.R₂_pos (pow_pos C.L_pos _) hMc hM₂ hZ)
 
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined, in the setting of `thm:minimiser`**
 (`CubeTestParams.isFreeMinimiserContinuous`), for every union `Z` of cubes of `π_n`. -/
