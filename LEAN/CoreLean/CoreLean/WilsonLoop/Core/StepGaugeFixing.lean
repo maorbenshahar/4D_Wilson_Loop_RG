@@ -22,7 +22,8 @@ the average of the field, which is invariant because `u` is `id` at the points o
 
 * `CoreLean.WilsonLoop.stepAverage_gauge_of_eq_one`: `M(V^u) = M(V)` if `u = id` at the points
   of `T^{(n+1)}`, from the covariance `CoreLean.WilsonLoop.stepAverage_gauge_scaleSite`
-  (`lem:average`(iii)); `stepAverage_gauge_extendOne`: so for every `u ∈ 𝒰`.
+  (`lem:average`(iii)); `stepAverage_gauge_extendOne`: so for every `u ∈ 𝒰`;
+  `isGaugeInvariantOn_comp_stepAverage`: a function of `M(V_n)` is invariant under `𝒰`.
 * `CoreLean.WilsonLoop.TransportRule.integral_eq_integral_gaugeFixingWeight_smul`: the gauge
   fixing in the integral of an invariant function, with the normalised weight
   `z(g, ε)^{-(L⁴-1)#𝖯} χ_Ax(𝖯, V_n) e^{-g^{-2}𝐆(𝖯, V_n)}` (`TransportRule.gaugeFixingWeight`);
@@ -83,6 +84,18 @@ theorem stepAverage_gauge_extendOne (V : GField G (S.cellNum n))
     {P : Finset (S.cells (n + 1) hn).Idx} (u : S.offCentrePoints n hn P → G.carrier) :
     stepAverage S hr n hn (V.gauge (S.extendOne n hn P u)) = stepAverage S hr n hn V :=
   stepAverage_gauge_of_eq_one hr S hn V (Scales.extendOne_centreChild u)
+
+/-- **A function of the average `M(V_n)` is invariant under the gauge transformations which are
+`id` outside `𝖯'`** (Core, `thm:step-identity`, proof, for `f(M(V_n))`; `lem:average`(iii)), on
+every set of fields: they are `id` at the centres of the blocks. -/
+theorem isGaugeInvariantOn_comp_stepAverage {α : Type*} (f : GField G (S.cellNum (n + 1)) → α)
+    (P : Finset (S.cells (n + 1) hn).Idx) (s : Set (GField G (S.cellNum n))) :
+    GField.IsGaugeInvariantOn (S.offCentrePoints n hn P : Set (Site (S.cellNum n))) s
+      fun V ↦ f (stepAverage S hr n hn V) := by
+  refine fun u hu V _ ↦ congrArg f (stepAverage_gauge_of_eq_one hr S hn V fun y ↦
+    GaugeTransform.mem_trivialOff.1 hu _ fun hy ↦ ?_)
+  rw [mem_coe, ← Scales.parent_centreChild hn y, ← Scales.blockCentre_eq_centreChild] at hy
+  exact Scales.blockCentre_notMem_offCentrePoints _ _ hy
 
 /-! ### The insertion of the gauge fixing into the integral of an invariant function -/
 

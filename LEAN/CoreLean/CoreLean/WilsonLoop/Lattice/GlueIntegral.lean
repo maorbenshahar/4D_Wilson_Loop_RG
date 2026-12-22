@@ -1,0 +1,77 @@
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
+import CoreLean.WilsonLoop.Lattice.Glue
+
+/-!
+# Fubini for the integral over the values on a set of bonds
+
+The integral of a function of the field glued from the values `v` on a set `B` of bonds and a
+fixed field `V` (`GField.glue`), over a product of σ-finite measures on the gauge group, is an
+iterated integral when `B` is split into two sets.  In the proof of `thm:step-identity`
+(Balaban Core, `Continuum Limit Drafts/BALABAN_CORE.tex`), with the Haar measure on every bond, this
+is `dV_n = dV^{out}_n dV_n|_{𝖻(Ω_{n+1})}`.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.GField.glue_eq_curry_updateFinset`: gluing is Mathlib's
+  `Function.updateFinset` of the field, read as a function on the bonds.
+* `CoreLean.WilsonLoop.GField.integral_glue_union`,
+  `CoreLean.WilsonLoop.GField.integral_glue_eq_integral_sdiff`: Fubini for a disjoint union of
+  bonds, and for a subset of the bonds and its complement in them.
+
+## References
+
+* Balaban Core, `thm:step-identity` (proof, "The change of variables").
+-/
+
+open MeasureTheory
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+namespace GField
+
+variable {N m : ℕ} {G : GaugeGroup N}
+
+/-- Gluing `v` on `B` into `V` is `Function.updateFinset` for the field read as a function on the
+bonds. -/
+theorem glue_eq_curry_updateFinset (B : Finset (Fin 4 × Site m)) (v : B → G.carrier)
+    (V : GField G m) :
+    glue B v V =
+      Function.curry (Function.updateFinset (π := fun _ ↦ G.carrier) (Function.uncurry V) B v) :=
+  rfl
+
+variable (μ : Fin 4 × Site m → Measure G.carrier) [∀ b, SigmaFinite (μ b)]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- **Fubini for the values on a disjoint union of sets of bonds**
+(`MeasureTheory.integral_updateFinset_union`). -/
+theorem integral_glue_union {B₁ B₂ : Finset (Fin 4 × Site m)} (hB : Disjoint B₁ B₂)
+    (V : GField G m) {Φ : GField G m → E}
+    (hΦ : Integrable (fun v ↦ Φ (glue (B₁ ∪ B₂) v V))
+      (Measure.pi fun b : ↥(B₁ ∪ B₂) ↦ μ b)) :
+    ∫ v, Φ (glue (B₁ ∪ B₂) v V) ∂(Measure.pi fun b : ↥(B₁ ∪ B₂) ↦ μ b) =
+      ∫ v₁, ∫ v₂, Φ (glue B₂ v₂ (glue B₁ v₁ V)) ∂(Measure.pi fun b : B₂ ↦ μ b)
+        ∂(Measure.pi fun b : B₁ ↦ μ b) := by
+  simp only [glue_eq_curry_updateFinset] at hΦ ⊢
+  exact integral_updateFinset_union μ hB (fun W ↦ Φ (Function.curry W)) (Function.uncurry V) hΦ
+
+/-- **Fubini for the values on a set `B` of bonds and a subset `B'`** (Core, the proof of
+`thm:step-identity`: "`dV_n = dV^{out}_n dV_n|_{𝖻(Ω_{n+1})}` by Fubini's theorem"): the integral
+over the values on `B` is the integral over the values on `B \ B'` of the integral over the values
+on `B'` (`MeasureTheory.integral_updateFinset_eq_integral_sdiff`). -/
+theorem integral_glue_eq_integral_sdiff {B B' : Finset (Fin 4 × Site m)} (hB : B' ⊆ B)
+    (V : GField G m) {Φ : GField G m → E}
+    (hΦ : Integrable (fun v ↦ Φ (glue B v V)) (Measure.pi fun b : B ↦ μ b)) :
+    ∫ v, Φ (glue B v V) ∂(Measure.pi fun b : B ↦ μ b) =
+      ∫ v₁, ∫ v₂, Φ (glue B' v₂ (glue (B \ B') v₁ V)) ∂(Measure.pi fun b : B' ↦ μ b)
+        ∂(Measure.pi fun b : ↥(B \ B') ↦ μ b) := by
+  simp only [glue_eq_curry_updateFinset] at hΦ ⊢
+  exact integral_updateFinset_eq_integral_sdiff μ hB (fun W ↦ Φ (Function.curry W))
+    (Function.uncurry V) hΦ
+
+end GField
+
+end WilsonLoop
+
+end CoreLean

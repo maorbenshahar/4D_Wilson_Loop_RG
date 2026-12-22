@@ -37,7 +37,8 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
   the label (Core, the proof of `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are
   not touched).
 * `Label.IsStepGaugeInvariant.gauge_extendOne`: the invariance which the gauge fixing of the step
-  (`TransportRule.integral_eq_integral_gaugeFixingWeight_smul`) asks.
+  (`TransportRule.integral_eq_integral_gaugeFixingWeight_smul`) asks; `.comp`, `.comp₂`: a function
+  of one or two invariant functions is invariant.
 * `HistoryTests.stepReference_apply_of_mem_fine`, `stepReference_apply_of_notMem_fine`,
   `restrict_fine_stepReference`: the reference field on and off `𝖻(Ω_{n+1})`.
 * `HistoryTests.stepField_apply_of_notMem`, `stepField_apply_of_mem_regionUnitBonds`,
@@ -228,6 +229,22 @@ theorem IsStepGaugeInvariant.gauge_extendOne {α : Type*} {F : GField G (C.cellN
     Φ (V.gauge (C.extendOne n hk (ℓ.gaugePoints hk P) u)) = Φ V :=
   h.gauge_eq (fun _ hz ↦ Scales.extendOne_apply_of_notMem u fun hz' ↦
     hz (Scales.offCentrePoints_mono (ℓ.gaugePoints_subset_gaugePoints_empty P) hz')) hV
+
+/-- **A function of an invariant function is invariant** under the gauge transformations of
+`thm:step-identity`. -/
+theorem IsStepGaugeInvariant.comp {α β : Type*} {F : GField G (C.cellNum n)}
+    {Φ : GField G (C.cellNum n) → α} (h : ℓ.IsStepGaugeInvariant hk F Φ) (g : α → β) :
+    ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) :=
+  GField.IsGaugeInvariantOn.comp h g
+
+/-- **A function of two invariant functions is invariant** under the gauge transformations of
+`thm:step-identity`: for instance the product `Φ W` of `Φ` and a factor of the integrand ([WL], the
+proof of `prop:step-identity`). -/
+theorem IsStepGaugeInvariant.comp₂ {α β γ : Type*} {F : GField G (C.cellNum n)}
+    {Φ : GField G (C.cellNum n) → α} {Ψ : GField G (C.cellNum n) → β}
+    (h : ℓ.IsStepGaugeInvariant hk F Φ) (h' : ℓ.IsStepGaugeInvariant hk F Ψ) (g : α → β → γ) :
+    ℓ.IsStepGaugeInvariant hk F fun V ↦ g (Φ V) (Ψ V) :=
+  GField.IsGaugeInvariantOn.comp₂ h h' g
 
 end Label
 
