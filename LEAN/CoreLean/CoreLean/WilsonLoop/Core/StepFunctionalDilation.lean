@@ -32,11 +32,6 @@ Everything the step functional reads is of degree `0` in the units:
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.unitFluctIntegral`: the fluctuation integral of a step in the terms of the
-  data of the unit lattice, the reference field and the functions of the field of `T^{(n)}` it
-  reads.
-* `CoreLean.WilsonLoop.torusFieldExponent`: the terms of the exponent of a step which read the field
-  of `T^{(n)}`.
 * `CoreLean.WilsonLoop.Scales.TorusMinimiserHyp`: the statement of Core `thm:minimiser` for the
   torus sequences of the orders up to that of a step.
 
@@ -44,8 +39,8 @@ Everything the step functional reads is of degree `0` in the units:
 
 * `Scales.IsDilation.torusBackground_cast`, `torusReference_cast`, `gaugeFixingFunction_cast`: the
   minimal configurations, the reference field and the gauge-fixing function in the two readings.
-* `unitFluctIntegral_cast`, `UnitFormData.IsDilation.unitFluctIntegral_eq`: the integral under the
-  transport of the block lattice and under a dilation of the data.
+* `UnitFormData.IsDilation.unitFluctIntegral_eq`: the integral of the unit lattice under a dilation
+  of the data.
 * `Scales.IsDilation.torusFluctFunctional_cast`, `torusStepFunctional_cast`,
   `torusOldAction_cast`: **the fluctuation part, the step functional and the old action are the same
   in the two readings**; the functional of a level (`torusLevelFunctional`) is the step functional
@@ -54,17 +49,9 @@ Everything the step functional reads is of degree `0` in the units:
 ## Implementation notes
 
 The fluctuation fields of the two readings are functions on bonds of lattices whose sizes agree
-only propositionally.  The integral is therefore first written as a function of the numbers
-`L`, `m` of the unit lattice and of what it reads there (`torusFluctIntegral_eq`), where the sizes
-are variables and the transport is a substitution.
-
-This makes `unitFluctIntegral` a second encoding of the integral `torusFluctIntegral`, and
-`torusFieldExponent` one of a part of its exponent: `torusMovedExponent` is `torusFieldExponent` at
-the moved field, the logarithm of the Jacobian ratio, half the form `Γ` and a constant
-(`torusMovedExponent_eq_add`).  `torusFluctIntegral` should be *defined* as the integral of the unit
-lattice; its integrand `torusFluctIntegrand` is read by the measurability and the bounds of the step
-(`Core/TorusOldActionBound.lean`, `Core/TorusOldActionMeasurable.lean`), which would then be stated
-for the unit lattice too.
+only propositionally.  The integral of the torus is by definition the one of the unit lattice
+(`unitFluctIntegral`, `Core/UnitFluctIntegral.lean`), where the sizes are variables and the
+transport is a substitution (`unitFluctIntegral_cast`).
 
 ## References
 
@@ -89,36 +76,7 @@ open _root_.CoreLean.GaugeGroup
 section Unit
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] (hG : G.LieInput)
-  {L L' m m' : ℕ} [NeZero (L * m)] [NeZero (L' * m')]
-
-/-- **The fluctuation integral of a step in the data of its unit lattice** (Core,
-`eq:step-torus-identity`, `eq:localised-action`, `eq:fluctuation-weight`): for the data `d` of the
-form of the unit lattice, the reference field `V`, a function `K` of the fields of the unit lattice
-and a constant `c`,
-
-`∫ ∏_b χ(g ‖A(b)‖) exp(K(e^{iB'(gA)} V) + log(𝒥(gA) / 𝒥(0)) + ½ ⟨A, Γ A⟩ - c) dμ_Γ(A)`.
-
-For a torus, `K` is `-g⁻² (A(U_n(·)) + 𝐆) + E(U_n(·))` and `c` is `E(U_{n+1}) - g⁻² A(U_{n+1})`
-(`torusFluctIntegral_eq`).  The sizes `L`, `m` of the lattices are variables here, so that the
-transport along equalities of sizes is a substitution (`unitFluctIntegral_cast`). -/
-def unitFluctIntegral (d : UnitFormData N L m) (V : GField G (L * m)) (g : ℝ) (χ : ℝ → ℝ)
-    (K : GField G (L * m) → ℝ) (c : ℝ) : ℝ :=
-  ∫ A : d.sets.starBonds → LieSpace hG, (∏ b, χ (g * ‖LieSpace.val (A b)‖)) *
-    Real.exp (K (GField.glue d.sets.fine (fluctCoord hG d.r L d.sets V (g • A)) V) +
-      Real.log (fluctJacobian hG d.r L d.sets V.toConfig (g • A) /
-        fluctJacobian hG d.r L d.sets V.toConfig 0) +
-      unitRealForm hG d d.sets.starBonds A / 2 - c)
-    ∂gaussianOfForm (unitRealForm hG d d.sets.starBonds)
-
-/-- **The fluctuation integral is invariant under the transport of the block lattice** along
-equalities of sizes (`UnitFormData.cast`). -/
-theorem unitFluctIntegral_cast (eL : L = L') (e : m = m') (h : L * m = L' * m')
-    (d : UnitFormData N L m) (V : GField G (L * m)) (g : ℝ) (χ : ℝ → ℝ)
-    (K : GField G (L' * m') → ℝ) (c : ℝ) :
-    unitFluctIntegral hG (d.cast eL e) (V.cast h) g χ K c =
-      unitFluctIntegral hG d V g χ (fun Y ↦ K (Y.cast h)) c := by
-  subst eL e
-  simp only [UnitFormData.cast_rfl, GField.cast_rfl]
+  {L m : ℕ} [NeZero (L * m)]
 
 /-- **The fluctuation integral is invariant under a dilation of the data** (Core,
 `eq:step-torus-identity`; [WL], the proof of `lem:infinite-volume`: the change of units): it reads
@@ -127,7 +85,7 @@ which are the same (`UnitFormData.IsDilation.unitRealForm_eq`). -/
 theorem UnitFormData.IsDilation.unitFluctIntegral_eq {d d' : UnitFormData N L m}
     (hd : d.IsDilation d') (V : GField G (L * m)) (g : ℝ) (χ : ℝ → ℝ) (K : GField G (L * m) → ℝ)
     (c : ℝ) : unitFluctIntegral hG d' V g χ K c = unitFluctIntegral hG d V g χ K c := by
-  unfold unitFluctIntegral
+  unfold unitFluctIntegral unitFluctIntegrand unitFluctExponent
   rw [hd.unitRealForm_eq hG, hd.r_eq, hd.sets_eq]
 
 end Unit
@@ -136,7 +94,6 @@ section Torus
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
   (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
-  (n : ℕ) (hn : n + 1 ≤ S.k)
 
 variable {e} in
 /-- **The statement of `thm:minimiser` (`DomainSeq.MinimiserHyp`) for the torus sequences**
@@ -153,53 +110,6 @@ theorem Scales.TorusMinimiserHyp.mono {B₃ : ℝ} {q q' : ℕ}
     (H : S.TorusMinimiserHyp hr hG he R a₀v a₁v B₃ q) (hq : q' ≤ q) :
     S.TorusMinimiserHyp hr hG he R a₀v a₁v B₃ q' :=
   fun p hp h1 hpq ↦ H p hp h1 (hpq.trans hq)
-
-/-- **The terms of the exponent of a step which read the field `V_n` of `T^{(n)}`** (Core,
-`eq:fluctuation-weight`, `eq:localised-action`), for the coupling `g` and the old action `E`:
-`-g⁻² (A(U_n(V_n)) + 𝐆(Γ_{n+1}, V_n)) + E(U_n(V_n))`. -/
-def torusFieldExponent (g : ℝ) (E : GField G S.size → ℝ) (V : GField G (S.cellNum n)) : ℝ :=
-  -(g ^ 2)⁻¹ * ((CoreLean.action
-      (torusBackground hr hG S e he R a₀v a₁v n (by omega) V).toConfig).re +
-      (TransportRule.mean S hr hG).gaugeFixingFunction n hn univ V) +
-    E (torusBackground hr hG S e he R a₀v a₁v n (by omega) V)
-
-/-- **The moved exponent of a step** (`torusMovedExponent`: the exponent of the fluctuation integral
-without the old action at the background) is `torusFieldExponent` at the moved field
-`e^{iB'(gA)} V^{(n)}`, the logarithm of the Jacobian ratio, `½ ⟨A, Γ A⟩` and the constant
-`g⁻² A(U_{n+1})`. -/
-theorem torusMovedExponent_eq_add (g : ℝ) (E : GField G S.size → ℝ)
-    (W : GField G (S.cellNum (n + 1))) (A : TorusFluct hG S e he R n hn) :
-    torusMovedExponent hr hG S e he R a₀v a₁v n hn g E W A =
-      torusFieldExponent hr hG S e he R a₀v a₁v n hn g E
-          (torusMovedField hr hG S e he R a₀v a₁v n hn g W A) +
-        Real.log (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g W A) +
-        torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2 +
-        (g ^ 2)⁻¹ *
-          (CoreLean.action (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).re := by
-  rw [torusMovedExponent, torusRemainder, torusGaugeFixing, torusFieldExponent]
-  ring
-
-/-- **The fluctuation integral of the torus in the data of the unit lattice**
-(`unitFluctIntegral`): the function of the field `e^{iB'(gA)} V^{(n)}` is `torusFieldExponent`, and
-the constant collects the terms at `U_{n+1}`. -/
-theorem torusFluctIntegral_eq (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
-    (W : GField G (S.cellNum (n + 1))) :
-    torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W =
-      unitFluctIntegral hG (torusUnitData hG S e he R r n hn
-          (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig)
-        (torusReference hr hG S e he R a₀v a₁v n hn W) g χ
-        (fun Y ↦ torusFieldExponent hr hG S e he R a₀v a₁v n hn g E
-          (Y.cast (S.L_mul_cellNum_succ (by omega))))
-        (E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W) - (g ^ 2)⁻¹ *
-          (CoreLean.action (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).re) := by
-  refine integral_congr_ae (.of_forall fun A ↦ congrArg (_ * Real.exp ·) ?_)
-  change torusExponent hr hG S e he R a₀v a₁v n hn g E W A =
-    torusFieldExponent hr hG S e he R a₀v a₁v n hn g E
-        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A) +
-      Real.log (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g W A) +
-      torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2 - _
-  rw [torusExponent_eq_sub, torusMovedExponent_eq_add]
-  ring
 
 end Torus
 
@@ -267,6 +177,16 @@ theorem torusFieldExponent_cast (hE : ∀ U, E' (U.cast h.size_eq) = E U)
     h.gaugeFixingFunction_cast (TransportRule.isDilation_mean h hr hG) hn hn', hE,
     GField.toConfig_cast, action_cast]
 
+/-- **The terms of the exponent at the background `U_{n+1}` are the same in the two readings**, for
+old actions which are. -/
+theorem torusBackgroundExponent_cast (hE : ∀ U, E' (U.cast h.size_eq) = E U)
+    (H : S'.TorusMinimiserHyp hr hG he' R a₀v a₁v B₃ (n + 1))
+    (W : GField G (S.cellNum (n + 1))) :
+    torusBackgroundExponent hr hG S' e he' R a₀v a₁v n hn' g₀ E' (W.cast (h.cellNum_eq (n + 1))) =
+      torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g₀ E W := by
+  rw [torusBackgroundExponent, torusBackgroundExponent,
+    h.torusBackground_cast hr hG he he' R hn hn' le_rfl H, hE, GField.toConfig_cast, action_cast]
+
 /-- **The fluctuation integral of a step is the same in the two readings** (Core,
 `eq:step-torus-identity`; [WL], the proof of `lem:infinite-volume`: the change of units), with the
 same coupling and cut-off and with old actions which are the same. -/
@@ -275,9 +195,10 @@ theorem torusFluctIntegral_cast (hE : ∀ U, E' (U.cast h.size_eq) = E U)
     (W : GField G (S.cellNum (n + 1))) :
     torusFluctIntegral hr hG S' e he' R a₀v a₁v n hn' g₀ χ₀ E' (W.cast (h.cellNum_eq (n + 1))) =
       torusFluctIntegral hr hG S e he R a₀v a₁v n hn g₀ χ₀ E W := by
-  rw [torusFluctIntegral_eq, torusFluctIntegral_eq,
-    h.torusBackground_cast hr hG he he' R hn hn' le_rfl H, hE, GField.toConfig_cast,
-    action_cast, h.torusReference_cast hr hG he he' R hn hn' H,
+  rw [torusFluctIntegral, torusFluctIntegral,
+    h.torusBackgroundExponent_cast hr hG he he' R hn hn' g₀ hE H,
+    h.torusBackground_cast hr hG he he' R hn hn' le_rfl H, GField.toConfig_cast,
+    h.torusReference_cast hr hG he he' R hn hn' H,
     (h.isDilation_torusUnitData hG he he' R r hn hn' _).unitFluctIntegral_eq hG,
     unitFluctIntegral_cast]
   congr 1

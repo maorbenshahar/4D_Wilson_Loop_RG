@@ -290,8 +290,9 @@ theorem measurable_domRestrict_torusExponent {s : Set (TorusFluct hG S e he R n 
     (hP : Measurable (s.domRestrict (torusRemainder hr hG S e he R a₀v a₁v n hn g W)))
     (hE : Measurable (s.domRestrict fun A ↦ E (torusBackground hr hG S e he R a₀v a₁v n
       (by omega) (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)))) :
-    Measurable (s.domRestrict (torusExponent hr hG S e he R a₀v a₁v n hn g E W)) :=
-  (hP.add hE).sub_const _
+    Measurable (s.domRestrict (torusExponent hr hG S e he R a₀v a₁v n hn g E W)) := by
+  rw [funext (torusExponent_eq hr hG S e he R a₀v a₁v n hn g E W)]
+  exact (hP.add hE).sub_const _
 
 end Torus
 

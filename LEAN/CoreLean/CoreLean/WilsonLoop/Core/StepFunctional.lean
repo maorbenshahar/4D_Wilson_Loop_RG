@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.FluctuationIntegral
-import CoreLean.WilsonLoop.Core.FluctuationJacobian
 import CoreLean.WilsonLoop.Core.StepWeights
 import CoreLean.WilsonLoop.Core.TorusComparison
+import CoreLean.WilsonLoop.Core.UnitFluctIntegral
 import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 
 /-!
@@ -36,9 +36,11 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
 * For the step `n → n + 1` on a torus, at a field `W` of `T^{(n+1)}` (the data of the torus
   setting) and a fluctuation `A` on `𝖻^*(𝕋)`: `torusMovedField` (`e^{iB'(gA)} V^{(n)}`),
   `torusGaussForm` (`Γ = C^* Δ^{(n)} C`), `torusJacobianRatio`, `torusGaugeFixing`,
-  `torusRemainder` (`𝐏^{(n)}(g; A)`), `torusExponent` (`Σ_Y 𝐕(Y; A)` for an old action `E`),
-  `torusCutoff` (`χ^{(n)}(A)`), `torusFluctIntegrand`, `torusFluctIntegral`, and
-  `torusFluctData`, the data of `def:fluctuation-data` of the integral.
+  `torusRemainder` (`𝐏^{(n)}(g; A)`), `torusFieldExponent` and `torusBackgroundExponent` (the terms
+  of the exponent which read the field of `T^{(n)}`, and those at the background `U_{n+1}`),
+  `torusExponent` (`Σ_Y 𝐕(Y; A)` for an old action `E`), `torusCutoff` (`χ^{(n)}(A)`),
+  `torusFluctIntegrand`, `torusFluctIntegral`, and `torusFluctData`, the data of
+  `def:fluctuation-data` of the integral.
 * `CoreLean.WilsonLoop.torusFluctFunctional`, `CoreLean.WilsonLoop.torusStepFunctional`: the
   logarithm of the fluctuation integral, and that plus `log Z^{(n)}(U_{n+1})`.
 * `CoreLean.WilsonLoop.torusOldAction`: **the old action** `Σ_τ 𝐄_τ` of the torus setting of the
@@ -64,6 +66,8 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
   near `B = 0` (`ZeroCouplingSetting.eventually_isRealUnitAverage_posDef_stepGaussForm`, and
   `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand` in
   `Core/StepFluctIntegrable.lean`).
+* `torusExponent_eq`: the exponent through the remainder,
+  `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + E(U_n(A)) - E(U_{n+1})` (`eq:localised-action`).
 * `torusReference_eq_fieldAverage`: the reference field `V^{(n)}` is the average of the order `n` of
   `U_{n+1}(W)`.
 * `torusFluctIntegral_pos`: the fluctuation integral is positive when it converges
@@ -110,6 +114,10 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
   explicit formula `eq:fluctuation-remainder` has no Lean yet.  This is the third encoding of
   `𝐏^{(n)}`, beside that one and upstream's `RetainedUnit.fluctRemainder` (`RemP.lean`), to be
   unified at the level of the setting of a step.
+* **The exponent, the integrand and the integral** are those of the unit lattice
+  (`Core/UnitFluctIntegral.lean`) at the data of the torus.  There the sizes of the lattices are
+  variables, so that the transport between two readings of the same lattice is a substitution
+  (`Core/StepFunctionalDilation.lean`).
 * **The fluctuation integral** is the integral of `eq:data-integral` (`FluctuationData.integral`)
   of the data `torusFluctData`, with one potential `Σ_Y 𝐕(Y; A)` and no marked factors
   (`ofReal_torusFluctIntegral`); the potentials `𝐕(Y; A)` of `prop:localised-action`, which split
@@ -358,36 +366,104 @@ def torusRemainder (g : ℝ) (W : GField G (S.cellNum (n + 1)))
     Real.log (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g W A) +
     torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2
 
-/-- **The exponent `Σ_Y 𝐕(Y; A)` of the fluctuation integral** for an old action `E` (Core,
-`eq:localised-action`): `𝐏^{(n)}(g; A) + E(U_n(A)) - E(U_{n+1})`, `E(U) = Σ_τ 𝐄_τ(U)` the total of
-the old terms (`torusOldAction`). -/
-def torusExponent (g : ℝ) (E : GField G S.size → ℝ) (W : GField G (S.cellNum (n + 1)))
-    (A : TorusFluct hG S e he R n hn) : ℝ :=
-  torusRemainder hr hG S e he R a₀v a₁v n hn g W A +
-    E (torusBackground hr hG S e he R a₀v a₁v n (by omega)
-      (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)) -
+/-- **The terms of the exponent of a step which read the field `V_n` of `T^{(n)}`** (Core,
+`eq:fluctuation-weight`, `eq:localised-action`), for the coupling `g` and the old action `E`:
+`-g⁻² (A(U_n(V_n)) + 𝐆(Γ_{n+1}, V_n)) + E(U_n(V_n))`. -/
+def torusFieldExponent (g : ℝ) (E : GField G S.size → ℝ) (V : GField G (S.cellNum n)) : ℝ :=
+  -(g ^ 2)⁻¹ * ((CoreLean.action
+      (torusBackground hr hG S e he R a₀v a₁v n (by omega) V).toConfig).re +
+      (TransportRule.mean S hr hG).gaugeFixingFunction n hn Finset.univ V) +
+    E (torusBackground hr hG S e he R a₀v a₁v n (by omega) V)
+
+/-- **The terms of the exponent of a step at the background `U_{n+1}`** (Core,
+`eq:fluctuation-weight`, `eq:localised-action`), which the exponent subtracts:
+`-g⁻² A(U_{n+1}) + E(U_{n+1})`.  They do not read the fluctuation. -/
+def torusBackgroundExponent (g : ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) : ℝ :=
+  -(g ^ 2)⁻¹ *
+      (CoreLean.action (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig).re +
     E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W)
 
+/-- **The exponent `Σ_Y 𝐕(Y; A)` of the fluctuation integral** for an old action `E` (Core,
+`eq:localised-action`): `𝐏^{(n)}(g; A) + E(U_n(A)) - E(U_{n+1})`, `E(U) = Σ_τ 𝐄_τ(U)` the total of
+the old terms (`torusOldAction`).  This formula is `torusExponent_eq`.  The definition is the
+exponent of the unit lattice (`unitFluctExponent`) at the data of the torus, in which the terms are
+grouped by the field they read: `torusFieldExponent` at the moved field, the Jacobian ratio and
+half the form `Γ`, less `torusBackgroundExponent`. -/
+def torusExponent (g : ℝ) (E : GField G S.size → ℝ) (W : GField G (S.cellNum (n + 1)))
+    (A : TorusFluct hG S e he R n hn) : ℝ :=
+  unitFluctExponent hG (torusUnitData hG S e he R r n hn
+      (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig)
+    (torusReference hr hG S e he R a₀v a₁v n hn W) g
+    (fun Y ↦ torusFieldExponent hr hG S e he R a₀v a₁v n hn g E
+      (Y.cast (S.L_mul_cellNum_succ (by omega))))
+    (torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g E W) A
+
+/-- **The exponent of the fluctuation integral through the remainder** (Core,
+`eq:localised-action`): `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + E(U_n(A)) - E(U_{n+1})`. -/
+theorem torusExponent_eq (g : ℝ) (E : GField G S.size → ℝ) (W : GField G (S.cellNum (n + 1)))
+    (A : TorusFluct hG S e he R n hn) :
+    torusExponent hr hG S e he R a₀v a₁v n hn g E W A =
+      torusRemainder hr hG S e he R a₀v a₁v n hn g W A +
+        E (torusBackground hr hG S e he R a₀v a₁v n (by omega)
+          (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)) -
+        E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W) := by
+  change torusFieldExponent hr hG S e he R a₀v a₁v n hn g E
+        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A) +
+      Real.log (torusJacobianRatio hr hG S e he R a₀v a₁v n hn g W A) +
+      torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2 -
+      torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g E W = _
+  rw [torusFieldExponent, torusBackgroundExponent, torusRemainder, torusGaugeFixing]
+  ring
+
 /-- **The cut-off `χ^{(n)}(A) = ∏_b χ(g ‖A(b)‖)`** of the fluctuation (Core,
-`thm:small-field-step`(iii)), over the bonds of `𝖻^*(𝕋)`. -/
+`thm:small-field-step`(iii)), over the bonds of `𝖻^*(𝕋)` (`fluctCutoff`). -/
 def torusCutoff (χ : ℝ → ℝ) (g : ℝ) (A : TorusFluct hG S e he R n hn) : ℝ :=
-  ∏ b, χ (g * ‖LieSpace.val (A b)‖)
+  fluctCutoff hG χ g A
 
 /-- **The integrand of the fluctuation integral of the torus**,
-`χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A))` (Core, `eq:step-torus-identity`). -/
+`χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A))` (Core, `eq:step-torus-identity`; `torusFluctIntegrand_eq`): the
+integrand of the unit lattice (`unitFluctIntegrand`) at the data of the torus. -/
 def torusFluctIntegrand (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) (A : TorusFluct hG S e he R n hn) : ℝ :=
-  torusCutoff hG S e he R n hn χ g A *
-    Real.exp (torusExponent hr hG S e he R a₀v a₁v n hn g E W A)
+  unitFluctIntegrand hG (torusUnitData hG S e he R r n hn
+      (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig)
+    (torusReference hr hG S e he R a₀v a₁v n hn W) g χ
+    (fun Y ↦ torusFieldExponent hr hG S e he R a₀v a₁v n hn g E
+      (Y.cast (S.L_mul_cellNum_succ (by omega))))
+    (torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g E W) A
+
+/-- The integrand of the fluctuation integral of the torus is `χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A))` (Core,
+`eq:step-torus-identity`). -/
+theorem torusFluctIntegrand_eq (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) (A : TorusFluct hG S e he R n hn) :
+    torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W A =
+      torusCutoff hG S e he R n hn χ g A *
+        Real.exp (torusExponent hr hG S e he R a₀v a₁v n hn g E W A) :=
+  rfl
 
 /-- **The fluctuation integral of the torus**, `∫ χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A)) dμ_{C^{(n)}(𝕋)}(A)`
-(Core, `eq:step-torus-identity`), against the Gaussian measure of `Γ` (`gaussianOfForm`): the
-integral `FluctuationData.integral` of `eq:data-integral` of the data `torusFluctData`, with one
-potential and no marked factors (`ofReal_torusFluctIntegral`). -/
+(Core, `eq:step-torus-identity`), against the Gaussian measure of `Γ`
+(`torusFluctIntegral_eq_integral`): the integral of the unit lattice (`unitFluctIntegral`) at the
+data of the torus.  It is the integral `FluctuationData.integral` of `eq:data-integral` of the data
+`torusFluctData`, with one potential and no marked factors (`ofReal_torusFluctIntegral`). -/
 def torusFluctIntegral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) : ℝ :=
-  ∫ A, torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W A
-    ∂gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W)
+  unitFluctIntegral hG (torusUnitData hG S e he R r n hn
+      (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W).toConfig)
+    (torusReference hr hG S e he R a₀v a₁v n hn W) g χ
+    (fun Y ↦ torusFieldExponent hr hG S e he R a₀v a₁v n hn g E
+      (Y.cast (S.L_mul_cellNum_succ (by omega))))
+    (torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g E W)
+
+/-- The fluctuation integral of the torus is the integral of `torusFluctIntegrand` against the
+Gaussian measure of `Γ` (Core, `eq:step-torus-identity`). -/
+theorem torusFluctIntegral_eq_integral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) :
+    torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W =
+      ∫ A, torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W A
+        ∂gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W) :=
+  rfl
 
 /-- **The data of the fluctuation integral of the torus** (Core, `def:fluctuation-data`): the
 cut-offs `χ(g ‖A(b)‖)` of the bonds, one potential `Σ_Y 𝐕(Y; A)` (`torusExponent`), no
@@ -409,10 +485,10 @@ theorem ofReal_torusFluctIntegral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.s
       (torusFluctData hr hG S e he R a₀v a₁v n hn g χ E W).integral
         (ContinuousMultilinearMap.constOfIsEmpty ℂ (fun _ : Empty ↦ ℂ) (1 : ℂ))
         (torusGaussForm hr hG S e he R a₀v a₁v n hn W) () := by
-  rw [torusFluctIntegral, ← integral_complex_ofReal, FluctuationData.integral]
+  rw [torusFluctIntegral_eq_integral, ← integral_complex_ofReal, FluctuationData.integral]
   refine integral_congr_ae (Eventually.of_forall fun A ↦ ?_)
-  simp [FluctuationData.integrand, torusFluctData, torusFluctIntegrand, torusCutoff,
-    Complex.ofReal_exp]
+  simp [FluctuationData.integrand, torusFluctData, torusFluctIntegrand_eq, torusCutoff,
+    fluctCutoff, Complex.ofReal_exp]
 
 /-- **The fluctuation part of the step functional**: the logarithm of the fluctuation integral,
 the total of the family `𝐄_fl = 𝖤 / N_X` of the fluctuation integral proper ([WL]
@@ -478,7 +554,7 @@ theorem torusFluctIntegral_pos {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutof
     simpa [LieSpace.val] using div_pos hχ.pos two_pos
   have hsupp : O ⊆ Function.support (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W) :=
     fun A hA ↦ by
-      rw [Function.mem_support, torusFluctIntegrand,
+      rw [Function.mem_support, torusFluctIntegrand_eq,
         torusCutoff_eq_one hG S e he R n hn hχ hg fun b ↦ (hA b).le, one_mul]
       exact (Real.exp_pos _).ne'
   have hvol : volume O ≠ 0 := (hO.measure_pos volume ⟨0, h0⟩).ne'
@@ -526,8 +602,8 @@ theorem torusStepFunctional_eq_log {χ : ℝ → ℝ} {t g : ℝ} {E : GField G 
   change (∫ A, Real.exp (-torusGaussForm hr hG S e he R a₀v a₁v n hn W A / 2)) *
     torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W = _
   have hZg := (hΓ.integral_exp_neg_half_pos volume).ne'
-  rw [torusFluctIntegral, integral_gaussianOfForm]
-  simp_rw [smul_eq_mul, div_mul_eq_mul_div, integral_div, torusFluctIntegrand, Real.exp_add]
+  rw [torusFluctIntegral_eq_integral, integral_gaussianOfForm]
+  simp_rw [smul_eq_mul, div_mul_eq_mul_div, integral_div, torusFluctIntegrand_eq, Real.exp_add]
   rw [mul_div_cancel₀ _ hZg]
   exact integral_congr_ae (Eventually.of_forall fun A ↦ by ring)
 

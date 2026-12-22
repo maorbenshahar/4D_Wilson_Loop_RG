@@ -224,6 +224,7 @@ theorem analyticAt_torusExponent {j : ℕ} (hj : j + 1 ≤ n)
     (h𝒲.movedMinimiser_mem hj hW₀ hA)
   have hbg := hE ((h𝒲.analyticFamilyAt_torusBackground hj hW hW₀).comp_fst A)
     (h𝒲.torusBackground_mem hj hW₀)
+  simp only [torusExponent_eq]
   exact ((h𝒲.analyticAt_torusRemainder hj hW hW₀ hA).add hmov).sub hbg
 
 /-- **The step functional of the level `j + 1` is analytic along the analytic families of data
@@ -261,15 +262,16 @@ theorem analyticAt_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     exact torusCutoff_le_one hG S e he R j hjk hχ hg.le A
   -- the fluctuation integral is analytic in the parameter
   have hI : AnalyticAt ℝ (fun p ↦ torusFluctIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j)
-      (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p)) p₀ :=
-    analyticAt_integral_smul_gaussianOfForm (h𝒲.analyticAt_torusGaussForm hj hW hW₀)
+      (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p)) p₀ := by
+    simp only [torusFluctIntegral_eq_integral, torusFluctIntegrand_eq]
+    exact analyticAt_integral_smul_gaussianOfForm (h𝒲.analyticAt_torusGaussForm hj hW hW₀)
       (h𝒲.posDef_torusGaussForm hj hW₀) hK (F := fun p A ↦ Real.exp (torusExponent hr hG S e he R
         a₀v a₁v j hjk (g j) (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p) A))
       (fun A hA ↦ (hX A hA).rexp) hint hsupp
   -- and positive at `p₀`, its exponent being continuous on `K`
   have hcont : ContinuousOn (torusExponent hr hG S e he R a₀v a₁v j hjk (g j)
       (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p₀)) K := fun A hA ↦
-    ((hX A hA).continuousAt.comp (Continuous.prodMk_right p₀).continuousAt).continuousWithinAt
+    ((hX A hA).continuousAt.comp' (Continuous.prodMk_right p₀).continuousAt).continuousWithinAt
   have hIpos := torusFluctIntegral_pos hr hG S e he R a₀v a₁v j hjk hχ hg.le
     (h𝒲.posDef_torusGaussForm hj hW₀)
     (integrable_torusFluctIntegrand_of_continuousOn hχ hg hcont)
