@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LieCCompression
-import CoreLean.WilsonLoop.Core.UnitBondGamma
+import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 
 /-!
 # The symbol of the form `Γ(1)` of a step
@@ -21,6 +21,11 @@ symbol on all the bonds (`HasFibreSymbol.piCompress`), continuous and periodic w
 
 ## Main statements
 
+* `ZeroCouplingSetting.isInvariant_levelUnitData_one`: at `U = 1` the data of a level are invariant
+  under all the translations of the block lattice.
+* `ZeroCouplingSetting.isIntertwiningMap_bondGamma_levelUnitData_one`,
+  `ZeroCouplingSetting.isIntertwiningMap_extend_bondGamma_levelUnitData_one`: `Γ(1)` on all the
+  bonds, and its complex extension, commute with the translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`: the fibres of
   `Γ(1)` on the star bonds have a continuous periodic symbol along the chain.
 
@@ -56,6 +61,48 @@ local notation "cellForm" D =>
 /-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
 local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 
+/-! ### `Γ(1)` on all the bonds commutes with the translations -/
+
+/-- **At `U = 1` the data of a level are invariant under all the translations of the block
+lattice** (`isInvariant_torusUnitData_liftTranslation`): the configuration `1` is fixed by the
+lifts of the translations. -/
+theorem isInvariant_levelUnitData_one (n m j : ℕ) (hj : j ≤ n)
+    (b : Site ((P.chainScales n m).cellNum (j + 1))) :
+    (P.levelUnitData n m j hj 1).IsInvariant G.lieInput_of_compactSpace
+      (LatticeSymm.translation b) :=
+  isInvariant_torusUnitData_liftTranslation G.lieInput_of_compactSpace P.isLogRadius
+    (fun _ _ ↦ G.carrier.one_mem) (funext fun _ ↦ funext fun _ ↦ Config.val_one _)
+
+/-- **`Γ(1)` on all the bonds commutes with the translations of the top lattice** (Supplement
+`S-sec:symbols`, "Cosets"): the translations `a +ᵥ (μ, x) = (μ, L ψ a + x)` of `T^{(n+1)}` on the
+bonds of the fine lattice of a step (`levelFineSiteHom`) are translations by `L` times
+translations of the block lattice, under which the data at `U = 1` are invariant
+(`isInvariant_levelUnitData_one`, `UnitFormData.bondGamma_commute_bondTranslationRep`). -/
+theorem isIntertwiningMap_bondGamma_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
+    (bondTranslationRep (P.levelFineSiteHom n m j) G.lieInput_of_compactSpace).IsIntertwiningMap
+      (bondTranslationRep (P.levelFineSiteHom n m j) G.lieInput_of_compactSpace)
+      ((P.levelUnitData n m j hj 1).bondGamma G.lieInput_of_compactSpace) :=
+  Representation.isIntertwiningMap_iff_commute.2 fun _ ↦
+    UnitFormData.bondGamma_commute_bondTranslationRep (P.isTranslationInvariant_levelSets n m j hj)
+      (P.chainScales n m).odd_L (P.isInvariant_levelUnitData_one n m j hj _) _ rfl
+
+/-- **The complex extension of `Γ(1)` on all the bonds commutes with the translations of the top
+lattice** (`isIntertwiningMap_bondGamma_levelUnitData_one`,
+`RealForm.IsComplexification.isIntertwiningMap_extend`): the hypothesis on the operators of
+`HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and of the uniqueness of the symbols. -/
+theorem isIntertwiningMap_extend_bondGamma_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
+    (Representation.translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+      (Fin 4 × Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)))
+      ).IsIntertwiningMap
+      (Representation.translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
+        (Fin 4 × Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))))
+      ((cellForm (Fin 4 × Site ((P.chainScales n m).L *
+          (P.chainScales n m).cellNum (j + 1)))).extend
+        ((P.levelUnitData n m j hj 1).bondGamma G.lieInput_of_compactSpace)) :=
+  (RealForm.isComplexification_translationL2 _ _
+    (LieSpace.realForm G.lieInput_of_compactSpace)).isIntertwiningMap_extend
+    (P.isIntertwiningMap_bondGamma_levelUnitData_one n m j hj)
+
 /-! ### The symbol of `Γ(1)` -/
 
 /-- **The fibres of the form `Γ(1)` of a step on all the bonds have a continuous symbol along the
@@ -67,8 +114,10 @@ complex extension of `Γ(1) = C(1)^* Δ^{(j)}(1) C(1)` on all the bonds of the f
 large side a function `g(p')` of the momentum alone (`HasFibreSymbol`), continuous and periodic on
 the whole torus, `p' ≡ 0` included.
 
-The planned proof: on all the bonds there is no boundary, and `Γ(1)` is formed from local operators
-commuting with the translations of `T^{(n+1)}` (the averages `Q`, `Q'`, the derivatives `D`, the
+`Γ(1)` on all the bonds commutes with the translations of `T^{(n+1)}`
+(`isIntertwiningMap_extend_bondGamma_levelUnitData_one`).  The planned proof: on all the bonds
+there is no boundary, and `Γ(1)` is formed from local operators commuting with the translations of
+`T^{(n+1)}` (the averages `Q`, `Q'`, the derivatives `D`, the
 Hessian, the embedding of the unit lattice into the layers, `𝐆^{(2)}`, the projection
 `C = 1 - H(L Q)`), whose fibres are eventually the symbols of kernels of finite range
 (`HasLimitKernel.hasFibreSymbol`), and from inverses of operators of the old sequence at `U = 1`
@@ -112,6 +161,9 @@ theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj
   have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne
   have _ := @chainScales_spacing_sq
   have _ := @exists_hasFibreSymbol_levelBlockOperatorOne
+  -- `Γ(1)` on all the bonds commutes with the translations of `T^{(n+1)}`, as the operators of
+  -- `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and of the uniqueness of symbols must
+  have _ := fun m ↦ P.isIntertwiningMap_extend_bondGamma_levelUnitData_one n m j hj
   sorry
 
 /-- **The fibres of the form `Γ(1)` of a step on the star bonds have a continuous symbol along the

@@ -967,6 +967,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageSubspace
 import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 import CoreLean.WilsonLoop.Core.UnitBondGamma
+import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
