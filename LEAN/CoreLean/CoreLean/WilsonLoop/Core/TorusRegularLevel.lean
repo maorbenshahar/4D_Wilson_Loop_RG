@@ -54,15 +54,15 @@ torus and the level:
 
 ## Implementation notes
 
-* **The pairs of the configurations.**  `torusRegularLevel` is the set of the critical
-  configurations of `𝔘(α)`, whose pairs `(U, J(U))` lie in `𝔘^c_j` by `lem:critical-membership`
-  (not formalised); cf. `pairSpace`.  That lemma takes the representative `A' = 0`: the condition
-  (ii) of `def:pair-space` is empty, (iii) is the bound of the plaquettes of (i) and that of the
-  current, and (iv) holds since a critical configuration is its own derived configuration.  It
-  assumes the gauges of (i) on the boxes of the covering space (`HasGaugeOn`), which the regular
-  fields have by `prop:landau-variants`; they are not part of the definition, the properties of
-  this file not reading them, and the configurations are not given as elements of `pairSpace`,
-  whose cube system and numbers the torus sequences do not carry.
+* **The pairs of the configurations.** `torusRegularLevel` is the set of the critical configurations
+  of `𝔘(α)`, whose pairs `(U, J(U))` lie in `𝔘^c_j` by `lem:critical-membership`
+  (`Core/ChainRegularPairs.lean`, on the tori of the chain); cf. `pairSpace`. That lemma takes the
+  representative `A' = 0`: the condition (ii) of `def:pair-space` is empty, (iii) is the bound of
+  the plaquettes of (i) and that of the current, and (iv) holds since a critical configuration is
+  its own derived configuration. It assumes the gauges of (i) on the boxes of the covering space
+  (`HasGaugeOn`), which the regular fields have by `prop:landau-variants`; they are not part of the
+  definition, the properties of this file not reading them, and the configurations are not given as
+  elements of `pairSpace`, whose cube system and numbers the torus sequences do not carry.
 * **The numbers.**  `γ₀` and `M_c` of the coercivity depend on `L` and `G` only, the other numbers
   on `L`, `G` and `r`; none depends on the torus or the level.  The block size enters through
   `M α ≤ a₉` only, so that a regular constant `α` can be chosen for every setting of the regime.
@@ -125,7 +125,7 @@ in the set `𝔘(α)` of the torus sequence of the order `p`: `|U(∂p') - 1| �
 plaquettes `p'` and `‖J(U)(b)‖ ≤ α a_p⁻³` for the bonds `b` of the torus.
 
 These are the critical configurations of `𝔘(α)`, whose pairs `(U, J(U))` lie in
-`𝔘^c_p(𝕋; α, α₁)` for every `α₁ > 0` by `lem:critical-membership` (not formalised), with the
+`𝔘^c_p(𝕋; α, α₁)` for every `α₁ > 0` by `lem:critical-membership`, with the
 representative `A' = 0`; cf. `pairSpace`.  That lemma assumes the gauges of `def:pair-space`(i) on
 the boxes of the covering space, given at the regular fields by `prop:landau-variants`; they are not
 part of this definition. -/

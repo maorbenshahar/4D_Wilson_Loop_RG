@@ -1,6 +1,7 @@
 import CoreLean.ZoneFull
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.ChainRegularLevel
+import CoreLean.WilsonLoop.Core.ChainRegularPairs
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 import CoreLean.WilsonLoop.Core.JacobianDomainTerms
@@ -70,13 +71,16 @@ the last level.
 
 ## What is owed
 
-The part `𝐄_0` uses the results listed in the proof below; what remains is their assembly into one
-family, and the agreement of its terms under grid maps (Core `lem:pair-terms`(iii)).  The part
-`𝐄_fl` is an induction on the level `j`, and needs
+The part `𝐄_0` uses the results listed in the proof below.  Upstream has proved the agreement of its
+terms under grid maps (Core `lem:pair-terms`(iii), `PairTerms.pair_terms_iii`) and
+`lem:minimal-sums` (`minimal_sums_complete`) in its own setting `PairTerms.Setting`; what remains is
+the dictionary from that setting to the pair settings of the levels (`levelPairSetting`), and the
+assembly of the terms into one family.  The part `𝐄_fl` is an induction on the level `j`, and needs
 
 * Core `prop:localised-action` (the potentials `𝐕(Y; A)` of the step and their transport by grid
-  maps) and `thm:fluctuation-integral`(ii) at the pairs of the spaces `𝔘^c_{j+1}`; the theorem for
-  abstract data is `IsFluctuationIntegralSetting.fluctuation_integral`;
+  maps; upstream has (i), `localised_action_i`) and `thm:fluctuation-integral`(ii) at the pairs of
+  the spaces `𝔘^c_{j+1}`; the theorem for abstract data is
+  `IsFluctuationIntegralSetting.fluctuation_integral`;
 * Core `prop:activity-locality`, the transport of the activities and of `𝖤(X)` by grid maps, from
   which `thm:small-field-step`(ii) and with it the agreement and the covariance
   `def:regular-terms`(v), (vi) follow;
@@ -84,22 +88,25 @@ family, and the agreement of its terms under grid maps (Core `lem:pair-terms`(ii
   `thm:small-field-step`(i) through the density of the averages of the fluctuation field;
 * **an induction hypothesis stronger than the statement**: `IsFamilyOf` gives the function of a
   level near `B = 0`, on a neighbourhood which may depend on the torus, and that is all that the
-  moments read; `IsNormalisationFamily` has its own `ε` on each torus in the same way.  The step
-  reads the old functionals at the averages of `U_j(A)` for all the fluctuations `A` with
-  `g_j ‖A(b)‖ < ϑ_j` (`torusOldAction`, `torusExponent`), so the induction has to carry the identity
+  moments read; `IsNormalisationFamily` has its own `ε` on each torus in the same way. The step
+  reads the old functionals at the averages of `U_j(A)` for all the fluctuations `A` with `g_j
+  ‖A(b)‖ < ϑ_j` (`torusOldAction`, `torusExponent`), so the induction has to carry the identity
   `eq:step-torus-identity` on a set which does not shrink with the torus or the depth, as the Core
-  states it (`thm:small-field-step`(iii), at regular data).  The set is that of the regular minimal
+  states it (`thm:small-field-step`(iii), at regular data). The set is that of the regular minimal
   configurations of the level, `chainRegularLevel n m ρ (j + 1)`, with one constant `ρ` for all the
-  levels.  It closes under the induction: `U_j(A)` is regular at the level `j` with the constant
+  levels. It closes under the induction: `U_j(A)` is regular at the level `j` with the constant
   `ρ/L² + C ϑ_j`, `C` independent of the depth, which is at most `ρ` for small thresholds
   (`eventually_mapsTo_chainRegularLevel`), and the minimal configurations of its averages at the
   levels `1 ≤ i ≤ j` are regular with the same `ρ`
-  (`exists_chainAverageMinimiser_mem_chainRegularLevel`).  A bound of the data `e^{iB}` of the level
-  does not close in this way: the data of the level below are `e^{iB'}` up to a gauge transformation
-  with `‖B'‖_∞ ≤ C ϑ_j + C' ‖B‖_∞`, and nothing makes `C'` less than `1`.  Near `B = 0` the
-  configurations `U_{j+1}(e^{iB})` are in the set (`eventually_mem_chainRegularLevel_expChart`), so
-  the identity on the set gives the statement; the Core's identity is one of exponentials, whose
-  logarithms agree near `B = 0` up to one constant by continuity.
+  (`exists_chainAverageMinimiser_mem_chainRegularLevel`). The pairs of these configurations lie in
+  the pair spaces for `ρ` small against `α₀`
+  (`eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel`). A bound of the data `e^{iB}` of
+  the level does not close in this way: the data of the level below are `e^{iB'}` up to a gauge
+  transformation with `‖B'‖_∞ ≤ C ϑ_j + C' ‖B‖_∞`, and nothing makes `C'` less than `1`. Near `B =
+  0` the configurations `U_{j+1}(e^{iB})` are in the set
+  (`eventually_mem_chainRegularLevel_expChart`), so the identity on the set gives the statement; the
+  Core's identity is one of exponentials, whose logarithms agree near `B = 0` up to one constant by
+  continuity.
 
 The change of units is proved: the step functionals, the old actions and the moments of the earlier
 levels on the tori of the step `n + 1` are those of their own chains
@@ -304,6 +311,8 @@ theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) 
   -- configurations of the averages at the lower levels, at which the old action is read
   have _ := @eventually_mapsTo_chainRegularLevel
   have _ := @exists_chainAverageMinimiser_mem_chainRegularLevel
+  -- the pairs of the configurations of the set lie in the pair spaces (`lem:critical-membership`)
+  have _ := @eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
   sorry
 
 /-- **Along the chain, the whole first families of the levels are regular, give the step functionals
