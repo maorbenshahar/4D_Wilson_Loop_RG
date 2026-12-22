@@ -242,6 +242,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
   have _ := @Density.toMeasure_rOperationMean_apply_univ
   have _ := @Label.rPrimeAt_apply_univ
+  -- the gauge of the fluctuation field of the box exists, and the gauge transformations at the
+  -- points of the layers do not change `χ'` (`def:box-fluctuation`(iv)): inputs of
+  -- `lem:box-tree-values`, `lem:box-test-action` and `def:component-measure`, not yet stated
+  have _ := @Label.IsSmallOld.isBoxTreeGauge_boxTreeGauge
+  have _ := @Label.IsSmallOld.boxFluctuationTest_gauge_reference
   -- (β) eq:beta-definition: the moment of the step functional on the tori of the chain, from which
   -- `β_{k+1}` is the limit (`Core/StepBeta.lean`, planned), splits as in eq:beta-split.
   have _ := @ZeroCouplingSetting.eventually_polarisationBeta_stepFunctional

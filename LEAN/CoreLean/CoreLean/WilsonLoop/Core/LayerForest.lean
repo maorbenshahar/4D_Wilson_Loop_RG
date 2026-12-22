@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.GridCounts
+import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.ShellForest
 import CoreLean.WilsonLoop.Core.ShortBox
 import CoreLean.WilsonLoop.Core.VariationalCovariance
@@ -177,7 +177,10 @@ variable {S : Scales}
 torus, which are unions of cells, such that the layer of the scale `i` lies in `Q (i + 1) \ Q i`.
 In the notation of the Core `Q i = P_{n-i+1}`. -/
 structure IsLayerBoxes (S : Scales) (h n : ℕ) (Q : ℕ → Finset (Site S.size)) : Prop where
+  /-- There is a layer. -/
   le : h ≤ n
+  /-- The scales of the layers are scales of the torus: the points of `T^{(i)}`, `i ≤ k`, have
+  centres among the fine sites. -/
   le_k : n ≤ S.k
   /-- The sets are products of intervals. -/
   isBox : ∀ i, h ≤ i → i ≤ n + 1 → Cubes.IsBox (Q i)
@@ -265,7 +268,7 @@ theorem isUnion_outer {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) (hik : i ≤ S.k)
   rcases hin.eq_or_lt with rfl | hlt
   · exact H.isUnion_last
   · exact (H.isUnion_inner (i + 1) (by omega) hlt (hlt.trans_le H.le_k)).of_dvd
-      (S.cells_side_dvd_cells _ _ (Nat.le_succ i))
+      (pow_dvd_pow _ (Nat.le_succ i))
 
 theorem isInteriorIn {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) (hik : i ≤ S.k) :
     IsInteriorIn ((S.cells i hik).pointsIn (Q i)) ((S.cells i hik).pointsIn (Q (i + 1))) :=
@@ -279,49 +282,57 @@ theorem le_of_mem_layer {i j : ℕ} {hi : i ≤ S.k} {hj : j ≤ S.k} (hh : h �
   by_contra! hlt
   exact (mem_layer.1 hx).2.2 (H.mono (by omega) hlt (by omega) (mem_layer.1 hx').2.1)
 
-/-- **The bond at the root of the tree of the outermost layer** leaves the outermost box. -/
-theorem exists_root_eq (R : LatticeSymm (S.cellNum n)) :
+/-- **The bond at the root of the box `Q (i + 1)`, at the scale `j = i` or `j = i + 1`** (Core,
+`def:box-fluctuation`(iii)), is one bond, which joins a point of the layer of the scale `i` to a
+point outside `Q (i + 1)`.  For `i = j = n` it is the bond which joins the tree of the outermost
+layer to the outside; for `j = i + 1` it is the bond `e_q`, `q = n - i`, whose end in `Q (i + 1)`
+is a point of `T^{(i+1)}`, hence of `T^{(i)}`, and lies outside `Q i` by the margin
+`IsLayerBoxes.sep`. -/
+theorem exists_rootBond_eq {i j : ℕ} (hi : h ≤ i) (hij : i ≤ j) (hji : j ≤ i + 1) (hjn : j ≤ n)
+    (hj : j ≤ S.k) (R : LatticeSymm (S.cellNum j)) :
     ∃ b, R.pullbackBonds
-        (axialRoot (((S.cells n H.le_k).pointsIn (Q (n + 1))).image R.site)) = {b} ∧
-      ∃ x ∈ S.layer Q n H.le_k, ∃ y ∉ Q (n + 1),
-        LowBond.ends (S := S) ⟨⟨n, H.le_k⟩, b⟩ = s(x, y) := by
-  have hU := H.isUnion_last
+        (axialRoot (((S.cells j hj).pointsIn (Q (i + 1))).image R.site)) = {b} ∧
+      ∃ x ∈ S.layer Q i (hij.trans hj), ∃ y ∉ Q (i + 1),
+        LowBond.ends (S := S) ⟨⟨j, hj⟩, b⟩ = s(x, y) := by
+  have hU : (S.cells j hj).IsUnion (Q (i + 1)) := by
+    rcases hij.eq_or_lt with rfl | hlt
+    · exact H.isUnion_outer hi hjn hj
+    · obtain rfl : j = i + 1 := by omega
+      exact H.isUnion_inner _ (by omega) hjn hj
   obtain ⟨b, hb, x, hx, y, hy, hbe⟩ := exists_pullbackBonds_axialRoot_eq R
-    (hU.isBox_pointsIn (H.isBox _ (H.le.trans (Nat.le_succ n)) le_rfl))
-    (hU.inShortBox_pointsIn H.inShortBox)
-    (hU.pointsIn_nonempty (H.nonempty_of_le (H.le.trans (Nat.le_succ n)) le_rfl))
-  refine ⟨b, hb, _, ⟨x, mem_coe.2 (mem_sdiff.2 ⟨hx, fun hxB ↦ hy ?_⟩), rfl⟩, _,
-    fun h ↦ hy (CubeGrid.mem_pointsIn.2 h), LowBond.ends_mk_of_eq _ hbe⟩
-  exact H.isInteriorIn H.le le_rfl H.le_k b x (hbe ▸ Sym2.mem_mk_left _ _) hxB y
-    (hbe ▸ Sym2.mem_mk_right _ _)
+    (hU.isBox_pointsIn (H.isBox _ (by omega) (by omega)))
+    (hU.inShortBox_pointsIn (H.inShortBox_of_le (by omega) (by omega)))
+    (hU.pointsIn_nonempty (H.nonempty_of_le (by omega) (by omega)))
+  have hyQ : (S.cells j hj).centre y ∉ Q (i + 1) := fun h ↦ hy (CubeGrid.mem_pointsIn.2 h)
+  refine ⟨b, hb, _, mem_layer.2 ⟨CubeGrid.centre_cubeOf_centre (pow_dvd_pow _ hij) x,
+    CubeGrid.mem_pointsIn.1 hx, fun hxQ ↦ hyQ ?_⟩, _, hyQ, LowBond.ends_mk_of_eq _ hbe⟩
+  refine (H.sep i hi (hij.trans hjn)).symm.mem_of_dinf_le (pow_pos S.L_pos _) hxQ
+    ((CubeGrid.dinf_centre_le_of_mem_bondEnds (hbe ▸ Sym2.mem_mk_right _ _)
+      (hbe ▸ Sym2.mem_mk_left _ _)).trans ?_)
+  exact (S.cells_side j hj).trans_le (Nat.pow_le_pow_right S.L_pos hji)
 
-/-- **The bond which links the tree of the layer of the scale `i` to that of the scale `i + 1`**
-(the bonds `e_q` of `def:box-fluctuation`(iii)): it is a bond of the scale `i + 1`, one end of which
-is a point of the layer of this scale, and the other end a point of the layer of the scale `i`. -/
-theorem exists_link_eq {i : ℕ} (hi : h ≤ i) (hin : i < n) (R : LatticeSymm (S.cellNum (i + 1))) :
-    ∃ b, R.pullbackBonds (axialRoot
-        (((S.cells (i + 1) (hin.trans_le H.le_k)).pointsIn (Q (i + 1))).image R.site)) = {b} ∧
-      ∃ x ∈ S.layer Q i (hin.le.trans H.le_k),
-        ∃ y ∈ S.layer Q (i + 1) (hin.trans_le H.le_k),
-          LowBond.ends (S := S) ⟨⟨i + 1, hin.trans_le H.le_k⟩, b⟩ = s(x, y) := by
-  have hi' : h ≤ i + 1 := by omega
-  have hk : i + 1 ≤ S.k := hin.trans_le H.le_k
-  have hU := H.isUnion_inner (i + 1) hi' hin hk
-  obtain ⟨b, hb, x, hx, y, hy, hbe⟩ := exists_pullbackBonds_axialRoot_eq R
-    (hU.isBox_pointsIn (H.isBox _ hi' (by omega)))
-    (hU.inShortBox_pointsIn (H.inShortBox_of_le hi' (by omega)))
-    (hU.pointsIn_nonempty (H.nonempty_of_le hi' (by omega)))
-  have hxb : x ∈ bondEnds b := hbe ▸ Sym2.mem_mk_left _ _
-  have hyb : y ∈ bondEnds b := hbe ▸ Sym2.mem_mk_right _ _
-  refine ⟨b, hb, _, mem_layer.2 ⟨Scales.centre_cubeOf_centre _ hk (Nat.le_succ i) x, ?_, ?_⟩, _,
-    ⟨y, mem_coe.2 (mem_sdiff.2 ⟨H.isInteriorIn hi' hin hk b x hxb hx y hyb, hy⟩), rfl⟩,
-    LowBond.ends_mk_of_eq _ hbe⟩
-  · exact CubeGrid.mem_pointsIn.1 hx
-  · have hyA : (S.cells (i + 1) hk).centre y ∉ Q (i + 1) := fun h ↦
-      hy (CubeGrid.mem_pointsIn.2 h)
-    refine (H.sep i hi hin.le).notMem_of_dinf_le (mem_compl.2 hyA)
-      (fun h ↦ hyA (H.mono hi (Nat.le_succ i) (by omega) h)) ?_
-    exact CubeGrid.dinf_centre_le_of_mem_bondEnds hxb hyb
+/-- **The bond which links the tree of the layer of the scale `i` to the rest** (Core,
+`def:box-fluctuation`(iii)): the one bond at the root of `Q (i + 1)`, of the scale `i + 1` for
+`i < n` (the bond `e_q`, `q = n - i`) and of the scale `n` for `i = n`.  It joins a point of the
+layer to a point outside `Q (i + 1)`. -/
+theorem exists_link (R : ∀ i, LatticeSymm (S.cellNum i)) {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) :
+    ∃ l : S.LowBond,
+      (∀ b : S.LowBond, b = l ↔ b.1.1 = min (i + 1) n ∧ b.2 ∈ (R b.1).pullbackBonds
+        (axialRoot (((S.cells b.1 b.1.2).pointsIn (Q (i + 1))).image (R b.1).site))) ∧
+      ∃ x ∈ S.layer Q i (hin.trans H.le_k), ∃ y ∉ Q (i + 1), l.ends = s(x, y) := by
+  have hk : min (i + 1) n ≤ S.k := (min_le_right _ _).trans H.le_k
+  obtain ⟨b, hb, x, hx, y, hy, hbe⟩ := H.exists_rootBond_eq hi (le_min (Nat.le_succ i) hin)
+    (min_le_left _ _) (min_le_right _ _) hk (R _)
+  refine ⟨⟨⟨_, hk⟩, b⟩, ?_, x, hx, y, hy, hbe⟩
+  rintro ⟨⟨j, hj⟩, c⟩
+  constructor
+  · rintro ⟨⟩
+    exact ⟨rfl, hb ▸ mem_singleton_self _⟩
+  · rintro ⟨h1, h2⟩
+    dsimp only at h1 h2
+    subst h1
+    rw [hb, mem_singleton] at h2
+    rw [h2]
 
 /-- **The tree of one layer**, in the fine sites: the bonds of `shellTree` for the points of
 `T^{(i)}` in `Q (i + 1)` and `Q i` form a tree which spans the layer of the scale `i`. -/
@@ -353,49 +364,10 @@ theorem nonempty_edgeForest (R : ∀ i, LatticeSymm (S.cellNum i)) :
   have : Finite ι := Set.finite_Icc h n
   have hk (i : ι) : i.1 ≤ S.k := i.2.2.trans H.le_k
   choose r hr F using fun i : ι ↦ H.exists_edgeForest_layer i.2.1 i.2.2 (hk i) (R i)
-  -- the bond which joins the tree of the layer `i` to the outside or to the layer `i + 1`
-  have hlink : ∀ i : ι, ∃ l : S.LowBond,
-      (∀ b : S.LowBond, b = l ↔
-        (b.1.1 = n ∧ i.1 = n ∧ b.2 ∈ (R b.1).pullbackBonds
-          (axialRoot (((S.cells b.1 b.1.2).pointsIn (Q (b.1 + 1))).image (R b.1).site))) ∨
-        (b.1.1 = i.1 + 1 ∧ i.1 < n ∧ b.2 ∈ (R b.1).pullbackBonds
-          (axialRoot (((S.cells b.1 b.1.2).pointsIn (Q b.1)).image (R b.1).site)))) ∧
-      ∃ x ∈ S.layer Q i (hk i), ∃ y, l.ends = s(x, y) ∧
-        ∀ j : ι, y ∈ S.layer Q j (hk j) → n - j.1 < n - i.1 := by
-    rintro ⟨i, hi, hin⟩
-    rcases hin.eq_or_lt with rfl | hlt
-    · obtain ⟨b, hb, x, hx, y, hy, hbe⟩ := H.exists_root_eq (R i)
-      refine ⟨⟨⟨i, H.le_k⟩, b⟩, ?_, x, hx, y, hbe, fun j hyj ↦ absurd ?_ hy⟩
-      · rintro ⟨⟨j, hj⟩, c⟩
-        constructor
-        · rintro ⟨⟩
-          exact Or.inl ⟨rfl, rfl, hb ▸ mem_singleton_self _⟩
-        · rintro (⟨h1, -, h3⟩ | ⟨-, h2, -⟩)
-          · dsimp only at h1 h3
-            subst h1
-            rw [hb, mem_singleton] at h3
-            rw [h3]
-          · exact absurd h2 (lt_irrefl _)
-      · exact H.mono (j.2.1.trans (Nat.le_succ _)) (Nat.succ_le_succ j.2.2) le_rfl
-          (mem_layer.1 hyj).2.1
-    · obtain ⟨b, hb, x, hx, y, hy, hbe⟩ := H.exists_link_eq hi hlt (R (i + 1))
-      refine ⟨⟨⟨i + 1, hlt.trans_le H.le_k⟩, b⟩, ?_, x, hx, y, hbe, fun j hyj ↦ ?_⟩
-      · rintro ⟨⟨j, hj⟩, c⟩
-        constructor
-        · rintro ⟨⟩
-          exact Or.inr ⟨rfl, hlt, hb ▸ mem_singleton_self _⟩
-        · rintro (⟨-, h2, -⟩ | ⟨h1, -, h3⟩)
-          · exact absurd h2 hlt.ne
-          · dsimp only at h1 h3
-            subst h1
-            rw [hb, mem_singleton] at h3
-            rw [h3]
-      · have := H.le_of_mem_layer j.2.1 hlt hy hyj
-        dsimp only
-        omega
-  choose l hl hlends using hlink
+  choose l hl x hx y hy hly using fun i : ι ↦ H.exists_link R i.2.1 i.2.2
   have key := EdgeForest.nonempty_iUnion (e := LowBond.ends) (S := fun i : ι ↦ S.layer Q i (hk i))
-    (fun i ↦ (F i).some) hr (fun i ↦ Set.toFinite _) ?_ ?_ l (fun i ↦ n - i.1) hlends
+    (fun i ↦ (F i).some) hr (fun i ↦ Set.toFinite _) ?_ ?_ l (fun i ↦ n - i.1)
+    fun i ↦ ⟨x i, hx i, y i, hly i, fun j hyj ↦ ?_⟩
   · convert key using 2
     · ext x
       simp only [layerPoints, Set.mem_ofPred_eq, Set.mem_iUnion]
@@ -406,13 +378,16 @@ theorem nonempty_edgeForest (R : ∀ i, LatticeSymm (S.cellNum i)) :
       constructor
       · rintro ⟨hi, hin, hb | ⟨rfl, hb⟩ | ⟨hlt, hb⟩⟩
         · exact ⟨⟨i, hi, hin⟩, Or.inr ⟨b, hb, rfl⟩⟩
-        · exact ⟨⟨i, hi, hin⟩, Or.inl (Or.inl ⟨rfl, rfl, hb⟩)⟩
-        · exact ⟨⟨i - 1, by omega, by omega⟩, Or.inl (Or.inr
-            ⟨by dsimp only; omega, by dsimp only; omega, hb⟩)⟩
-      · rintro ⟨⟨j, hj, hjn⟩, (⟨rfl, -, hb⟩ | ⟨h1, h2, hb⟩) | ⟨c, hc, hcb⟩⟩
-        · exact ⟨H.le, le_rfl, Or.inr (Or.inl ⟨rfl, hb⟩)⟩
-        · dsimp only at h1 h2
-          exact ⟨by omega, by omega, Or.inr (Or.inr ⟨by omega, hb⟩)⟩
+        · exact ⟨⟨i, hi, hin⟩, Or.inl ⟨by simp, hb⟩⟩
+        · obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
+          exact ⟨⟨i, by omega, by omega⟩, Or.inl ⟨(min_eq_left hin).symm, hb⟩⟩
+      · rintro ⟨⟨j, hj, hjn⟩, ⟨h1, hb⟩ | ⟨c, hc, hcb⟩⟩
+        · dsimp only at h1 hb
+          rcases hjn.eq_or_lt with rfl | hlt
+          · obtain rfl : i = j := by omega
+            exact ⟨hj, le_rfl, Or.inr (Or.inl ⟨rfl, hb⟩)⟩
+          · obtain rfl : i = j + 1 := by omega
+            exact ⟨by omega, hlt, Or.inr (Or.inr ⟨by omega, hb⟩)⟩
         · cases hcb
           exact ⟨hj, hjn, Or.inl hc⟩
   · intro i j hij
@@ -422,6 +397,9 @@ theorem nonempty_edgeForest (R : ∀ i, LatticeSymm (S.cellNum i)) :
     rw [LowBond.ends_mk (hk i)] at hx
     obtain ⟨y, hy, rfl⟩ := Sym2.mem_map.1 hx
     exact ⟨y, mem_sdiff_of_mem_pullbackBonds_shellTree _ (mem_coe.1 hb) hy, rfl⟩
+  · by_contra! hle
+    have := i.2.2
+    exact hy i (H.mono (j.2.1.trans (Nat.le_succ _)) (by omega) (by omega) (mem_layer.1 hyj).2.1)
 
 end IsLayerBoxes
 

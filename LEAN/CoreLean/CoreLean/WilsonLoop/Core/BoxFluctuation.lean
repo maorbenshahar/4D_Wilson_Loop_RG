@@ -55,6 +55,8 @@ box, and `χ'` tests that it is small.  This file defines these objects.
   `CoreLean.WilsonLoop.Label.boxGaugedData_congr`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.boxFluctuationTest_congr`: the gauge of (iv) and `χ'` read
   the reference data only on `T^r_0` and `𝐁₀`, whether or not the gauge is unique.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.distGE_boxShell_succ`: `P_{q+1}` is farther than the
+  length of a bond of the scale `n - q + 1` from the complement of `P_q`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isLayerBoxes_boxShell`: the sets `P_{N+1} ⊂ … ⊂ P_0` are
   nested boxes with the margins of `CoreLean.WilsonLoop.Scales.IsLayerBoxes`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.existsUnique_isBoxTreeGauge`: the gauge of
@@ -573,8 +575,53 @@ variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.Is
   (hL : 28 ≤ C.L)
 
 include hX hL in
+/-- **The margins of consecutive sets `P_q`** (Core, `def:reduced-regions` and
+`lem:reduced-regions`(i), (iii)): for `0 ≤ q ≤ N` the set `P_{q+1}` is farther than `a_{n-q+1}`,
+the length of a bond of the next scale after that of the layer `P_q \ P_{q+1}`, from the
+complement of `P_q`.  For `q = 0` and `q = N` one or two layers of cubes separate the sets, for
+`0 < q < N` this is the separation of the reduced domains (`distGE_reducedRegion_succ`). -/
+theorem distGE_boxShell_succ {q : ℕ} (hq : q ≤ P.depth) :
+    DistGE (C.L ^ (n - q + 1) + 1) (ℓ.boxShell P X (q + 1)) (ℓ.boxShell P X q)ᶜ := by
+  have h0 := hX.isActive.oldOrder_lt_baseOrder
+  have h1 := hX.isActive.baseOrder_add_one_lt
+  have hN := hX.isActive.depth_lt
+  have hN1 := P.one_le_depth
+  have hh : P.oldOrder n + P.depth = n := by unfold OperationParams.oldOrder; omega
+  have hM : 2 * C.L ≤ C.M := by
+    have : C.L ^ 2 ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
+    nlinarith
+  have hp (i : ℕ) : 0 < C.L ^ i := pow_pos C.L_pos i
+  have hpow (i : ℕ) : 2 * C.L ^ (i + 1) ≤ C.M * C.L ^ i := by
+    rw [pow_succ']
+    nlinarith [hp i]
+  rcases Nat.eq_zero_or_pos q with rfl | hq0
+  · rw [boxShell_of_pos_of_le ℓ X Nat.one_pos hN1, boxShell_zero, Nat.sub_zero,
+      Nat.sub_add_cancel (by omega), hX.reducedRegion_self]
+    refine (distGE_oldNbhd (by omega) 3 1).mono ?_ Subset.rfl Subset.rfl
+    rw [hX.M_mul_R_mul_pow_baseOrder_succ_eq, one_mul]
+    have := hpow n
+    have := hp (n + 1)
+    omega
+  rcases hq.lt_or_eq with hq | rfl
+  · rw [boxShell_of_pos_of_le ℓ X (Nat.succ_pos q) hq, boxShell_of_pos_of_le ℓ X hq0 hq.le,
+      show n - (q + 1) + 1 = n - q by omega]
+    refine (hX.distGE_reducedRegion_succ hL (j := n - q) (by omega) (by omega)).mono ?_
+      Subset.rfl Subset.rfl
+    have := hpow (n - q)
+    rw [mul_assoc]
+    omega
+  · rw [boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _), boxShell_of_pos_of_le ℓ X hq0 le_rfl,
+      show n - P.depth + 1 = P.oldOrder n + 1 by omega,
+      reducedRegion_of_le_baseOrder (Nat.lt_succ_self _) h0 (by omega), Nat.succ_sub_one]
+    refine (distGE_oldNbhd (by omega) 1 2).mono ?_ Subset.rfl Subset.rfl
+    have h3 : 0 < C.M * C.R (P.oldOrder n + 1) :=
+      Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+    have := hp (P.oldOrder n + 1)
+    nlinarith
+
+include hX hL in
 /-- **The sets `P_{N+1} ⊂ P_N ⊂ … ⊂ P_0` are nested boxes with the margins of the tree of their
-layers** (Core, `def:reduced-regions`, `lem:reduced-regions`(i), (ii)): with `Q_i = P_{n-i+1}`
+layers** (Core, `def:reduced-regions`, `lem:reduced-regions`(i)–(iii)): with `Q_i = P_{n-i+1}`
 for `h ≤ i ≤ n + 1`, `Q_i` is farther than `a_{i+1}` from the complement of `Q_{i+1}`. -/
 theorem isLayerBoxes_boxShell :
     C.toScales.IsLayerBoxes (P.oldOrder n) n fun i ↦ ℓ.boxShell P X (n + 1 - i) := by
@@ -611,25 +658,9 @@ theorem isLayerBoxes_boxShell :
       exact (hX.isUnion_reducedRegion hi hin).of_dvd (CubeSystem.cells_side_dvd_pi hik)
   · simp only [hlast]
     exact hX.isUnion_treatedBox.of_dvd (CubeSystem.cells_side_dvd_pi ℓ.ord_le)
-  · have hLM : C.L ≤ C.M :=
-      Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) C.L
-    rcases hin.eq_or_lt with rfl | hin
-    · simp only [hlast, hmid i (by omega) le_rfl, hX.reducedRegion_self]
-      refine (distGE_oldNbhd (by omega) 3 1).mono ?_ Subset.rfl Subset.rfl
-      rw [hX.M_mul_R_mul_pow_baseOrder_succ_eq, one_mul, pow_succ']
-      exact Nat.mul_le_mul_right _ hLM
-    rcases hi.eq_or_lt with rfl | hi
-    · simp only [hfirst, hmid _ (Nat.lt_succ_self _) hin]
-      rw [reducedRegion_of_le_baseOrder (Nat.lt_succ_self _) h0 hin, Nat.succ_sub_one]
-      refine (distGE_oldNbhd (by omega) 1 2).mono ?_ Subset.rfl Subset.rfl
-      rw [← mul_assoc]
-      refine Nat.le_mul_of_pos_left _ (Nat.mul_pos two_pos (Nat.mul_pos ?_ ?_))
-      exacts [pow_pos C.L_pos _, pow_pos C.L_pos _]
-    · simp only [hmid i hi hin.le, hmid (i + 1) (by omega) hin]
-      refine (hX.distGE_reducedRegion_succ hL hi hin).mono ?_ Subset.rfl Subset.rfl
-      calc C.L ^ (i + 1) = C.L * C.L ^ i := pow_succ' ..
-        _ ≤ C.M * C.L ^ i := Nat.mul_le_mul_right _ hLM
-        _ ≤ 27 * C.M * C.L ^ i + 1 := by rw [mul_assoc]; omega
+  · have key := hX.distGE_boxShell_succ hL (q := n - i) (by omega)
+    rw [Nat.sub_sub_self hin, ← Nat.sub_add_comm hin, ← Nat.add_sub_add_right n 1 i] at key
+    exact key.mono (Nat.le_succ _) Subset.rfl Subset.rfl
 
 omit [CompactSpace G.carrier] in
 include hX hL in
