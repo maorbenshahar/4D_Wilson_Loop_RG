@@ -29,6 +29,9 @@ and the fine sites are coarse-grained to the centres of the cells of `T^{(j)}`. 
 * `CoreLean.WilsonLoop.TermState.outerVariables`, `CoreLean.WilsonLoop.CoreTerm.outerVariables`:
   the family `(A'_j)_j` of the outer variables of the steps, at a state and at a field of a term,
   in the form which the products of the operation take (`Label.IsSmallOld.operationProduct`).
+* `CoreLean.WilsonLoop.Scales.adLatticeForms`: the gauge transformations of `T^{(0)}` on families of
+  `1`-forms on the lattices `T^{(j)}`, by the adjoint action at the starting site of every bond
+  (Core, `lem:stage-invariance`).
 
 ## Main statements
 
@@ -38,6 +41,9 @@ and the fine sites are coarse-grained to the centres of the cells of `T^{(j)}`. 
 * `Scales.continuous_latticeForm`, `Scales.measurable_latticeForm`,
   `TermState.measurable_outerVariables`,
   `CoreTerm.measurable_outerVariables`: continuity and measurability.
+* `Scales.latticeForm_adForms`: the rotation `adForms` of the fields of a term induces
+  `adLatticeForms` on its outer variables; `Scales.norm_adLatticeForms_apply`: a transformation with
+  values in `G` preserves the norms of the values on the bonds.
 
 ## Implementation notes
 
@@ -52,7 +58,7 @@ and the fine sites are coarse-grained to the centres of the cells of `T^{(j)}`. 
 
 * Core, `def:step-operation` and the remark after it, `def:preparatory-tests`(iv), the remark after
   `prop:preparatory`, `def:other-terms`(ii) (the fields of the scale `i` on the bonds of
-  `T^{(i-1)}`), `def:density`(iv), `def:r-operation`(i).
+  `T^{(i-1)}`), `def:density`(iv), `def:r-operation`(i), `lem:stage-invariance`.
 -/
 
 open MeasureTheory
@@ -64,6 +70,8 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
+
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace Scales
 
@@ -128,6 +136,70 @@ theorem measurable_latticeForm :
     fun_prop
   · simp only [latticeForm, hj, dite_false]
     exact measurable_const
+
+/-! ### The gauge transformations on the outer variables -/
+
+variable (S) in
+/-- **The adjoint action of a gauge transformation `u` of `T^{(0)}` on the outer variables** (Core,
+`lem:stage-invariance`: "on `A'_i` by its adjoint action at the starting site"): on a family `A` of
+`1`-forms on the lattices `T^{(j)}`, `(A^u)_j(b) = Ad_{u(b₋)} A_j(b)`, with the value of `u` at the
+centre of the cell of the starting site `b₋` of the positive bond `b`, as `Data.gauge` acts on the
+fields of the scale `j`; `A_j` is kept for `j > k`.  It is the action which the rotation of the
+fields of a term (`adForms`) induces on its outer variables (`latticeForm_adForms`). -/
+def adLatticeForms (u : Site S.size → GLN) (A : (j : ℕ) → Form1 N (S.cellNum j)) (j : ℕ) :
+    Form1 N (S.cellNum j) :=
+  if hj : j ≤ S.k then AdF1 (fun y ↦ u ((S.cells j hj).centre y)) (A j) else A j
+
+theorem adLatticeForms_of_le (u : Site S.size → GLN) (A : (j : ℕ) → Form1 N (S.cellNum j)) {j : ℕ}
+    (hj : j ≤ S.k) :
+    S.adLatticeForms u A j = AdF1 (fun y ↦ u ((S.cells j hj).centre y)) (A j) := by
+  simp [adLatticeForms, hj]
+
+theorem adLatticeForms_of_lt (u : Site S.size → GLN) (A : (j : ℕ) → Form1 N (S.cellNum j)) {j : ℕ}
+    (hj : S.k < j) : S.adLatticeForms u A j = A j := by
+  simp [adLatticeForms, Nat.not_le.2 hj]
+
+@[simp]
+theorem adLatticeForms_one (A : (j : ℕ) → Form1 N (S.cellNum j)) : S.adLatticeForms 1 A = A := by
+  funext j
+  rcases le_or_gt j S.k with hj | hj
+  · rw [adLatticeForms_of_le _ _ hj]
+    funext μ y
+    exact Ad_one _
+  · exact adLatticeForms_of_lt _ _ hj
+
+/-- The transformations act: `(A^v)^u = A^{u v}`. -/
+theorem adLatticeForms_adLatticeForms (u v : Site S.size → GLN)
+    (A : (j : ℕ) → Form1 N (S.cellNum j)) :
+    S.adLatticeForms u (S.adLatticeForms v A) = S.adLatticeForms (u * v) A := by
+  funext j
+  rcases le_or_gt j S.k with hj | hj
+  · simp only [adLatticeForms_of_le _ _ hj]
+    funext μ y
+    exact (Ad_mul _ _ _).symm
+  · simp only [adLatticeForms_of_lt _ _ hj]
+
+/-- **The rotation of the fields of all the scales by `u` acts on their forms on the lattices by the
+adjoint action at the starting sites.** -/
+theorem latticeForm_adForms (u : Site S.size → GLN) (F : ScaleForms N S.size) :
+    S.latticeForm (adForms u F) = S.adLatticeForms u (S.latticeForm F) := by
+  funext j
+  rcases le_or_gt j S.k with hj | hj
+  · funext μ y
+    rw [adLatticeForms_of_le _ _ hj, latticeForm_apply hj]
+    simp only [adForms, AdF1, latticeForm_apply hj]
+  · rw [adLatticeForms_of_lt _ _ hj, latticeForm_of_lt hj, latticeForm_of_lt hj]
+
+open scoped Matrix.Norms.L2Operator in
+/-- **A gauge transformation with values in `G` preserves the norms of the values of the outer
+variables**, which are unitarily conjugated. -/
+theorem norm_adLatticeForms_apply {G : GaugeGroup N} (u : Site S.size → G.carrier)
+    (A : (j : ℕ) → Form1 N (S.cellNum j)) (j : ℕ) (μ : Fin 4) (y : Site (S.cellNum j)) :
+    ‖S.adLatticeForms (fun x ↦ (u x : GLN)) A j μ y‖ = ‖A j μ y‖ := by
+  rcases le_or_gt j S.k with hj | hj
+  · rw [adLatticeForms_of_le _ _ hj]
+    exact SmallPlaquettes.norm_Ad_unitary G (u _).2 _
+  · rw [adLatticeForms_of_lt _ _ hj]
 
 end Scales
 

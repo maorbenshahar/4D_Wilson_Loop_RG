@@ -58,7 +58,7 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
   (`ExpansionTerm.integrable_smul_comp_toBlock`); the image measures follow for the positive terms.
 * **The hypotheses.**  (ii) of `lem:stage-invariance` is the hypothesis
   `CoreTerm.IsStagesGaugeInvariant` (the action of `𝒢_j` on the fields of a term is not defined in
-  Lean; deviation ledger #477, #518).  The hypotheses of `thm:minimiser` on the stages (#817) and
+  Lean; deviation ledger #477).  The hypotheses of `thm:minimiser` on the stages (#817) and
   the measurability of the factor of the box (#629) are bundled in
   `Label.IsSmallOld.RDecompositionSetting`, in each component, and `Label.IsRDecompositionSetting`
   for all of them.  The invariance of the factors of the other components is proved
@@ -127,15 +127,15 @@ variable {t} {P : ROperationParams} (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (a : t.StageGaugeAction P.toOperationParams X j hj)
 
 /-- **A product of the operation on the fields is invariant under the maps of `𝒢_j` if it is
-invariant as a function of the data.** -/
+invariant under the joint action of `𝒢_j` on the data and the outer variables.** -/
 theorem operationFactor_act
     (F : (Y : Finset (C.pi n t.label.ord_le).Idx) → t.label.IsSmallOld P.toOperationParams Y →
       (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
         Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ)
     {Y : Finset (C.pi n t.label.ord_le).Idx} {R : SignedPerm (Fin 4)} {s : ℝ}
-    (hF : ∀ (hY : t.label.IsSmallOld P.toOperationParams Y) A,
-      t.label.IsStageInvariant P.toOperationParams X j hj fun V ↦
-        hY.operationProduct hL 𝔫 (F Y hY) R s V A)
+    (hF : ∀ hY : t.label.IsSmallOld P.toOperationParams Y,
+      t.label.IsStageJointInvariant P.toOperationParams X j hj
+        (hY.operationProduct hL 𝔫 (F Y hY) R s))
     (u) (x : t.Field) :
     t.operationFactor P hL 𝔫 F Y R s (a.act u x) = t.operationFactor P hL 𝔫 F Y R s x := by
   by_cases hY : t.label.IsSmallOld P.toOperationParams Y
@@ -146,23 +146,23 @@ theorem operationFactor_act
 /-- **`Π^Θ_Y` of a small and old component `Y ≠ X` is invariant under the maps of the groups
 `𝒢_j` of `X`, for every `j < n`** (Core, the proof of `lem:r-decomposition`: "the groups of
 different components acting on different bonds";
-`Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`). -/
+`Label.IsSmallOld.isStageJointInvariant_operationGaugeProduct_of_ne`). -/
 theorem operationGaugeFactor_act_of_ne (hX : t.label.IsSmallOld P.toOperationParams X)
     {Y : Finset (C.pi n t.label.ord_le).Idx} (hXY : X ≠ Y)
     (R : SignedPerm (Fin 4)) (s : ℝ) (u) (x : t.Field) :
     t.operationGaugeFactor P hL 𝔫 Y R s (a.act u x) = t.operationGaugeFactor P hL 𝔫 Y R s x :=
   a.operationFactor_act hL 𝔫 (fun _ hY ↦ hY.stageWeight hL 𝔫)
-    (fun hY A ↦ hX.isStageInvariant_operationGaugeProduct_of_ne hL 𝔫 hY hXY R s A) u x
+    (fun hY ↦ hX.isStageJointInvariant_operationGaugeProduct_of_ne hL 𝔫 hY hXY R s) u x
 
 /-- **`P_Y` of a small and old component `Y ≠ X` is invariant under the maps of the groups
 `𝒢_j` of `X`, for every `j < n`** (Core, the proof of `lem:r-decomposition`;
-`Label.IsSmallOld.isStageInvariant_operationAverageProduct_of_ne`). -/
+`Label.IsSmallOld.isStageJointInvariant_operationAverageProduct_of_ne`). -/
 theorem operationAverageFactor_act_of_ne (hX : t.label.IsSmallOld P.toOperationParams X)
     {Y : Finset (C.pi n t.label.ord_le).Idx} (hXY : X ≠ Y)
     (R : SignedPerm (Fin 4)) (s : ℝ) (u) (x : t.Field) :
     t.operationAverageFactor P hL 𝔫 Y R s (a.act u x) = t.operationAverageFactor P hL 𝔫 Y R s x :=
   a.operationFactor_act hL 𝔫 (fun _ hY ↦ hY.stageGaugeAverage hL 𝔫)
-    (fun hY A ↦ hX.isStageInvariant_operationAverageProduct_of_ne hL 𝔫 hY hXY R s A) u x
+    (fun hY ↦ hX.isStageJointInvariant_operationAverageProduct_of_ne hL 𝔫 hY hXY R s) u x
 
 end StageGaugeAction
 
