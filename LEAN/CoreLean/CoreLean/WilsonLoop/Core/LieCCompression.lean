@@ -63,6 +63,9 @@ real operators and of their inverses, whose symbols are composites and inverses 
   on the maps which preserve `𝔤`.
 * `GaugeGroup.LieSpace.extendHom_compressL2_eq_compressLieC`: for a map preserving the
   `𝔤`-valued functions, the complex extension of its real compression is its compression to `𝔤^c`.
+* `GaugeGroup.LieSpace.coe_extendHom_compressL2_apply`,
+  `GaugeGroup.LieSpace.coe_extendHom_compressForm1L2_apply`: so it acts as the map on the
+  `𝔤^c`-valued functions, and on the `𝔤^c`-valued `1`-forms.
 * `GaugeGroup.LieSpace.cinv_piFun_valL2`, `GaugeGroup.LieSpace.compressL2_cinv_piFun`: for such a
   map `T`, `cinv π T` is the inverse of the real compression of `T` on the `𝔤`-valued functions.
 * `GaugeGroup.LieSpace.compressL2_Mop_cinv_piFun`, `compressL2_Xop_piFun`, `compressL2_Rop_piFun`:
@@ -413,6 +416,30 @@ theorem extendHom_compressL2_eq_compressLieC {T : (ι → Mat) →ₗ[ℂ] (κ �
       RelativeAverage.piProj_self hG
         (hT.preservesLieC.apply_mem (A := valLieC hG ι F) (fun i ↦ (F i).2) k)]
     rfl
+
+/-- **The complex extension of the real compression of a map preserving `𝔤` acts as the map on the
+`𝔤^c`-valued functions** (`extendHom_compressL2_eq_compressLieC`). -/
+theorem coe_extendHom_compressL2_apply {T : (ι → Mat) →ₗ[ℂ] (κ → Mat)} (hT : PreservesLie G T)
+    (F : ι → G.lieCSubmodule hG) (k : κ) :
+    ((RealForm.piLp (fun _ ↦ realForm hG) 2).extendHom (RealForm.piLp (fun _ ↦ realForm hG) 2)
+      (compressL2 hG (T.restrictScalars ℝ)) F k : Mat) = T (valLieC hG ι F) k := by
+  rw [extendHom_compressL2_eq_compressLieC hG hT, compressLieC_apply, coe_projLieC_apply,
+    RelativeAverage.piProj_self hG
+      (hT.preservesLieC.apply_mem (A := valLieC hG ι F) (fun i ↦ (F i).2) k)]
+
+/-- **The complex extension of the compression of a complex linear map of `1`-forms which preserves
+the `𝔤`-valued forms acts as the map on the `𝔤^c`-valued forms**
+(`coe_extendHom_compressL2_apply`, read through the currying of upstream's `Form1`). -/
+theorem coe_extendHom_compressForm1L2_apply {n n' : ℕ} {T : Form1 N n →ₗ[ℂ] Form1 N n'}
+    (hT : ∀ B : Form1 N n, (∀ μ x, B μ x ∈ G.lie) → ∀ μ x, T B μ x ∈ G.lie)
+    (F : Fin 4 × Site n → G.lieCSubmodule hG) (b : Fin 4 × Site n') :
+    ((RealForm.piLp (fun _ ↦ realForm hG) 2).extendHom (RealForm.piLp (fun _ ↦ realForm hG) 2)
+      (compressForm1L2 hG (T.restrictScalars ℝ)) F b : Mat) =
+      T (fun μ x ↦ F (μ, x)) b.1 b.2 :=
+  coe_extendHom_compressL2_apply hG
+    (T := (LinearEquiv.curry ℂ _ (Fin 4) (Site n')).symm.toLinearMap ∘ₗ T ∘ₗ
+      (LinearEquiv.curry ℂ _ (Fin 4) (Site n)).toLinearMap)
+    (preservesLie_iff.2 fun _ hA _ ↦ hT _ (fun μ x ↦ hA (μ, x)) _ _) F b
 
 variable [Finite ι]
 

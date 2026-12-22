@@ -1063,6 +1063,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 import CoreLean.WilsonLoop.Core.UnitBondGamma
 import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
+import CoreLean.WilsonLoop.Core.UnitBondProjOne
 import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
@@ -1095,6 +1096,7 @@ import CoreLean.WilsonLoop.Core.UnitLatticePairBound
 import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
+import CoreLean.WilsonLoop.Core.UnitProjOne
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
 import CoreLean.WilsonLoop.Core.UnitTransportGauge

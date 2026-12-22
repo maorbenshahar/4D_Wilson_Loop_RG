@@ -114,15 +114,6 @@ theorem isIntertwiningMap_extend_bondGamma_levelUnitData_one (n m j : ℕ) (hj :
 
 /-! ### `Γ(1) = C_ℝᵀ M_Δ(1) C_ℝ` -/
 
-/-- **At `U = 1` the average of the data of a level is real and invertible** on its coarse bonds
-(`isRealUnitAverage_one`): the average is `1` (`config_levelUnitData_one`). -/
-theorem isRealUnitAverage_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
-    IsRealUnitAverage G P.r (P.chainScales n m).L (P.levelUnitData n m j hj 1).config
-      (P.levelSets n m j hj).coarse := by
-  rw [P.config_levelUnitData_one n m j hj]
-  exact isRealUnitAverage_one G.lieInput_of_compactSpace P.isLogRadius (P.chainScales n m).odd_L
-    ((P.chainScales n m).two_le_cellNum _) _
-
 /-- **`Γ(1)` on all the bonds is `C_ℝᵀ M_Δ(1) C_ℝ`** (Core `def:unit-walks`(iii),
 `Γ = C^* Δ^{(j)} C`): at `U = 1` the average of the data is real
 (`isRealUnitAverage_levelUnitData_one`), so that `Γ(1)` is the operator `M_Δ(1)` of

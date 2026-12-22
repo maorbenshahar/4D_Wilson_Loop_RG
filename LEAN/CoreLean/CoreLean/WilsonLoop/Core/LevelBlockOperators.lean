@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.PolarisationSum
+import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
+import CoreLean.WilsonLoop.Core.UnitProjOne
 
 /-!
 # The operators of the levels as families in the field of the top level
@@ -49,6 +51,8 @@ The dimensions of the blocks of the cosets `ℤp` are counted in `Core.LevelBloc
 ## Main statements
 
 * `unitQcLie_one`: `L q_c = L⁻³` at the trivial field.
+* `ZeroCouplingSetting.isRealUnitAverage_levelUnitData_one`: at `U = 1` the average of the data of
+  a level is real and invertible.
 * `ZeroCouplingSetting.levelBlochLogNormalisation_chainLandauConfig`: `log Z^{(j)}_𝒪(U(B))` in
   terms of the two families.
 
@@ -78,21 +82,19 @@ section Trivial
 variable {G : GaugeGroup N} (hG : G.LieInput) {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)]
 
 /-- **`L q_c = L⁻³` at the trivial field** (Core, the remark before `lem:unit-average-bond`;
-`unitQc_one`): for an odd `L`, a block lattice with at least two points per side and `r > 0`,
+`smul_unitQc_one`): for an odd `L`, a block lattice with at least two points per side and `r > 0`,
 the real map `L q_c` of `𝔤` at `V = 1` is `L⁻³` times the identity. -/
 theorem unitQcLie_one (hr : 0 < r) (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Site m) :
     unitQcLie hG r L (1 : Config N (L * m)) c = ((L : ℝ) ^ 3)⁻¹ • 1 := by
-  have hL0 : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hL.pos.ne'
   have h : (((L : ℂ) • unitQc r L (1 : Config N (L * m)) c).toLinearMap.restrictScalars ℝ) =
       ((L : ℝ) ^ 3)⁻¹ • (1 : Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ) := by
     ext1 Z
-    rw [unitQc_one hr hL hm c]
+    rw [smul_unitQc_one hr hL hm c]
     simp only [LinearMap.restrictScalars_apply, ContinuousLinearMap.coe_coe, smul_apply,
-      one_apply_eq_self, LinearMap.smul_apply, smul_smul]
+      one_apply_eq_self, LinearMap.smul_apply]
     rw [← Complex.coe_smul]
-    congr 1
     push_cast
-    field_simp
+    rfl
   rw [unitQcLie, h, LieSpace.compress_smul, LieSpace.compress_one]
 
 end Trivial
@@ -151,6 +153,15 @@ def levelGammaOperator (n m : ℕ) (j : Fin (n + 1))
 theorem config_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
     (P.levelUnitData n m j hj 1).config = 1 :=
   DomainSeq.config_stepData_one _ _ _ _ _
+
+/-- **At `U = 1` the average of the data of a level is real and invertible** on its coarse bonds
+(`isRealUnitAverage_one`): the average is `1` (`config_levelUnitData_one`). -/
+theorem isRealUnitAverage_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
+    IsRealUnitAverage G P.r (P.chainScales n m).L (P.levelUnitData n m j hj 1).config
+      (P.levelSets n m j hj).coarse := by
+  rw [P.config_levelUnitData_one n m j hj]
+  exact isRealUnitAverage_one G.lieInput_of_compactSpace P.isLogRadius (P.chainScales n m).odd_L
+    ((P.chainScales n m).two_le_cellNum _) _
 
 /-- The sets of the coordinates of a level are invariant under the translations of its lattice. -/
 theorem isTranslationInvariant_levelSets (n m j : ℕ) (hj : j ≤ n) :

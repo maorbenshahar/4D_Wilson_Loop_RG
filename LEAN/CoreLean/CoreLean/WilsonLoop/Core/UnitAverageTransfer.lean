@@ -24,6 +24,8 @@ The derivative is transferred by the restriction to the box read on the other to
 
 ## Main definitions
 
+* `RelativeAverage.offsetForm h y'`: the form of a torus with given values at the integer offsets of
+  the box of `y'`, and `0` off the box.
 * `RelativeAverage.boxTransport h y y'`: the form of `T'` with the values of a form of `T` on the
   box of `y`, read from `y'`, and `0` off the box; on upstream's reference torus it is `refForm`
   (`RelativeAverage.refForm_eq_boxTransport`).
@@ -105,17 +107,48 @@ theorem forall_inR_moveC (hA : Agree h V B y V' B' y') (v : Fin 4 → ℤ) (hv :
 
 /-! ### The transport of a form to the box of another torus -/
 
+/-- **The form with given values at the integer offsets of a box**: the form of `T'` whose value at
+the bond `(ν, y' + v)` of the box `[-h, 3h + 1]⁴` from `y'` (`InR`) is `F(ν, v)`, and `0` off the
+box; `v` is the representative of the site in the box (`AxialReference.rep`). -/
+def offsetForm (h : ℕ) (y' : Site n') : (Fin 4 × (Fin 4 → ℤ) → Mat) →ₗ[ℂ] Form1 N n' where
+  toFun F ν z := if InR h (rep y' h z) then F (ν, rep y' h z) else 0
+  map_add' F F' := funext₂ fun ν z ↦ by by_cases hz : InR h (rep y' h z) <;> simp [hz]
+  map_smul' a F := funext₂ fun ν z ↦ by by_cases hz : InR h (rep y' h z) <;> simp [hz]
+
+omit [NeZero n'] in
+theorem offsetForm_apply (F : Fin 4 × (Fin 4 → ℤ) → Mat) (ν : Fin 4) (z : Site n') :
+    offsetForm h y' F ν z = if InR h (rep y' h z) then F (ν, rep y' h z) else 0 :=
+  rfl
+
+omit [NeZero n'] in
+/-- **The form with given values in the box reads the box only.** -/
+theorem dependsOn_offsetForm (h : ℕ) (y' : Site n') :
+    DependsOn (offsetForm (N := N) h y') {b | InR h b.2} := fun F F' hF ↦ funext₂ fun ν z ↦ by
+  rw [offsetForm_apply, offsetForm_apply]
+  split_ifs with hz
+  · exact hF (ν, rep y' h z) hz
+  · rfl
+
+/-- **The offset `h e_μ` lies in the box `[-h, 3h + 1]⁴`**: for `L = 2h + 1` it is the offset of
+the central bond of a bond `c` in the direction `μ` from `L c₋`
+(`WilsonLoop.unitCentralBond_snd_add_nsmul`). -/
+theorem inR_single (h : ℕ) (μ : Fin 4) : InR h (Pi.single μ (h : ℤ)) := fun σ ↦ by
+  by_cases hσ : σ = μ
+  · subst hσ
+    simp only [Pi.single_eq_same]
+    omega
+  · simp only [Pi.single_eq_of_ne hσ]
+    omega
+
 /-- **The transport of the forms to the box of another torus**: the form of `T'` whose value at
 the bond `(ν, y' + v)` of the box `[-h, 3h + 1]⁴` from `y'` (`InR`) is the value of `B` at
-`(ν, y + v)`, and `0` off the box. -/
+`(ν, y + v)`, and `0` off the box (`offsetForm`). -/
 def boxTransport (h : ℕ) (y : Site n) (y' : Site n') :
     Form1 N n →L[ℂ] Form1 N n' :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun B ν z ↦ if InR h (rep y' h z) then B ν (ofs y (rep y' h z)) else 0
-      map_add' := fun B B' ↦ funext₂ fun ν z ↦ by
-        by_cases hz : InR h (rep y' h z) <;> simp [hz]
-      map_smul' := fun a B ↦ funext₂ fun ν z ↦ by
-        by_cases hz : InR h (rep y' h z) <;> simp [hz] }
+  LinearMap.toContinuousLinearMap <| offsetForm h y' ∘ₗ
+    { toFun := fun B b ↦ B b.1 (ofs y b.2)
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
 
 omit [NeZero n'] in
 theorem boxTransport_apply (B : Form1 N n) (ν : Fin 4) (z : Site n') :
@@ -254,16 +287,9 @@ theorem unitQc_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m') {V 
     have e := unitCentralBond_snd_add_nsmul (L := L) (μ, x) 0
     rw [zero_smul, add_zero, add_zero] at e
     exact Prod.ext rfl e
-  have hv : InR (L / 2) (Pi.single μ ((L / 2 : ℕ) : ℤ)) := fun σ ↦ by
-    by_cases hσ : σ = μ
-    · subst hσ
-      simp only [Pi.single_eq_same]
-      omega
-    · simp only [Pi.single_eq_of_ne hσ]
-      omega
   ext1 Z
   rw [unitQc_apply, unitQc_apply, unitQ_apply_eq_of_forall_inR hL hm hm' μ hV, hb, hb,
-    boxTransport_single hn hn' hv]
+    boxTransport_single hn hn' (inR_single _ μ)]
 
 end WilsonLoop
 
