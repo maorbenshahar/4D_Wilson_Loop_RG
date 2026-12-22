@@ -155,8 +155,7 @@ theorem PlaqWith.plaqLeOnRegion (hP : PlaqWith G S n Q U0 A'' α α₁) (hn : n 
   have h1 := img_mem_of_blocks S hn hy hy' h1
   have h2 := img_mem_of_blocks S hn hy hy' h2
   have h3 := img_mem_of_blocks S hn hy hy' h3
-  rw [img_add_single'] at h1 h2 h3
-  rw [img_add_single'] at h3
+  simp only [img_add_single'] at h1 h2 h3
   rw [← L_eq S]
   exact hP.1 ν ρ _ (img_mem_of_blocks S hn hy hy' h0) h1 h2 h3
 

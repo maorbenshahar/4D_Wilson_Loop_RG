@@ -60,6 +60,16 @@ def NormLeOnRegion (h m k : ℕ) (c : Fin 4 → ℤ) (n : ℕ) (μ : Fin 4) (A :
 
 variable {h m k n : ℕ} {c : Fin 4 → ℤ} {μ : Fin 4}
 
+/-- A bound of the plaquettes on the region gives every larger one. -/
+theorem PlaqLeOnRegion.mono {U : Config N (nn h m k 0)} {b b' : ℝ}
+    (hU : PlaqLeOnRegion h m k c n μ U b) (hb : b ≤ b') : PlaqLeOnRegion h m k c n μ U b' :=
+  fun ν κ x h₀ h₁ h₂ h₃ ↦ (hU ν κ x h₀ h₁ h₂ h₃).trans hb
+
+/-- A bound of a form on the region gives every larger one. -/
+theorem NormLeOnRegion.mono {A : Form1 N (nn h m k 0)} {b b' : ℝ}
+    (hA : NormLeOnRegion h m k c n μ A b) (hb : b ≤ b') : NormLeOnRegion h m k c n μ A b' :=
+  fun ρ x h₀ h₁ ↦ (hA ρ x h₀ h₁).trans hb
+
 /-- The form `0` is at most `b ≥ 0`. -/
 theorem NormLeOnRegion.zero {b : ℝ} (hb : 0 ≤ b) :
     NormLeOnRegion h m k c n μ (0 : Form1 N (nn h m k 0)) b :=

@@ -1,5 +1,4 @@
 import CoreLean.P3B9
-import CoreLean.RetainedAdmissiblePairLevels
 import CoreLean.RetainedUnitCircCompare
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
@@ -27,9 +26,6 @@ averages agree.
 
 ## Main statements
 
-* `AverageHolo.exists_moveC_moveC_eq`: two small moves of a configuration are one small move.
-* `GaugeGroup.norm_mul_inv_sub_one_le_of_eq_expU_mul`: the deviation `‖W V⁻¹ - 1‖` of
-  `W = e^{iY}e^{iB}V e^{-iZ}` from a value `V` in the gauge group.
 * `MultiscaleAverages.exists_Mpow_LogM_moveC_eq_expU_mul`: Core `prop:relative-average-order`(vi)
   at `i = 0` for the holomorphic averages, at every bond of `T^{(j)}`, `j ≤ k`, for a gauge
   field with small plaquettes.
@@ -73,41 +69,6 @@ theorem norm_expU_sub_one_le (X : Mat) :
   · simpa [expU_val] using BakerCampbellHausdorff.norm_exp_sub_one_le ℂ X
   · rw [expU_inv, expU_val]
     simpa using BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (-X)
-
-/-! ### Two moves, and the deviation at a bond -/
-
-/-- **Two small moves are one move**: for forms `X'`, `X` at most `s ≤ 1/256`,
-`e^{iX}e^{iX'}U = e^{iZ}U` with a form `Z` at most `3s`, the product `Ψ(X, X')` of
-Baker, Campbell and Hausdorff at every bond (`RelativeAverage.expU_mul_psi`). -/
-theorem AverageHolo.exists_moveC_moveC_eq {n : ℕ} (U : Config N n) {X' X : Form1 N n} {s : ℝ}
-    (hs : 256 * s ≤ 1) (hX' : ∀ μ x, ‖X' μ x‖ ≤ s) (hX : ∀ μ x, ‖X μ x‖ ≤ s) :
-    ∃ Z : Form1 N n, moveC (moveC U X') X = moveC U Z ∧ ∀ μ x, ‖Z μ x‖ ≤ 3 * s := by
-  have h μ x := RelativeAverage.expU_mul_psi (G := X μ x) (S := X' μ x)
-    ((hX μ x).trans (by linarith)) ((hX' μ x).trans (by linarith))
-  refine ⟨fun μ x ↦ psi (X μ x) (X' μ x), ?_, fun μ x ↦ (h μ x).2.trans ?_⟩
-  · funext μ x
-    simp only [moveC, ← (h μ x).1, mul_assoc]
-  · have hs₀ : 0 ≤ s := (norm_nonneg _).trans (hX μ x)
-    have h1 : 256 * ‖X μ x‖ * ‖X' μ x‖ ≤ 1 * s :=
-      mul_le_mul ((mul_le_mul_of_nonneg_left (hX μ x) (by norm_num)).trans hs) (hX' μ x)
-        (norm_nonneg _) zero_le_one
-    linarith [hX μ x, hX' μ x]
-
-/-- **The deviation of `e^{iY}e^{iB}V e^{-iZ}` from `V`** for `V` in a gauge group and matrices
-`Y`, `B`, `Z` at most `s`, `1536 s ≤ 1`: it is at most `12 s` (Core,
-`prop:relative-average-order`(vi) from `eq:average-of-product-order`; the exponent of the deviation
-is at most `6s`, `RetainedAdmissiblePair.rawBase_exp`). -/
-theorem GaugeGroup.norm_mul_inv_sub_one_le_of_eq_expU_mul [NeZero N] (G : GaugeGroup N)
-    {W V : GLN} (hV : V ∈ G.carrier) {Y B Z : Mat} {s : ℝ} (hs : 1536 * s ≤ 1) (hY : ‖Y‖ ≤ s)
-    (hB : ‖B‖ ≤ s) (hZ : ‖Z‖ ≤ s)
-    (hW : W = expU (Complex.I • Y) * (expU (Complex.I • B) * V) * (expU (Complex.I • Z))⁻¹) :
-    ‖((W * V⁻¹ : GLN) : Mat) - 1‖ ≤ 12 * s := by
-  have hs₀ : 0 ≤ s := (norm_nonneg _).trans hY
-  obtain ⟨hE, hEn⟩ := RetainedAdmissiblePair.rawBase_exp G hV hs₀ hY hB hZ hs hW
-  rw [hE, mul_inv_cancel_right]
-  refine (norm_expU_sub_one_le _).1.trans ?_
-  rw [norm_smul, Complex.norm_I, one_mul]
-  linarith [exp_sub_one_le_two_mul (norm_nonneg _) hEn (by linarith)]
 
 namespace Config
 

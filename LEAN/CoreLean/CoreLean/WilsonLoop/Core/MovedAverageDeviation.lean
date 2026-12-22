@@ -24,13 +24,14 @@ form of the Core: the hypotheses read the field and the form on the blocks `B^n(
 
 ## Implementation notes
 
-* Upstream proves the proposition for its averages of the levels `Mpow` on the lattices `ℤ⁴`
-  with the hypotheses on a region of the bond
-  (`RetainedRegionalRegularAverages.levels_moved_deviation`,
-  `RetainedVariational.supported_deviation`), and `Core/AverageOrderMoved.lean` reads it with the
-  hypotheses on the whole torus (`MultiscaleAverages.exists_Mpow_LogM_moveC_eq_expU_mul`).  The
-  statement here is their local form for `fieldAverage`; its proof is to transport upstream's
-  region of the bond to `Scales.bondCells`.
+* The bound is linear in the second form alone, so that it is a statement on the pair `(A', A)` of
+  forms.  Upstream's induction over the order for a pair, for its averages of the levels `Mpow` with
+  the hypotheses on a region of the bond, is `RetainedAdmissiblePair.admissiblePair_order_levels`.
+  Upstream's `RetainedRegionalRegularAverages.levels_moved_deviation` and
+  `RetainedVariational.supported_deviation`, and their reading with the hypotheses on the whole
+  torus (`MultiscaleAverages.exists_Mpow_LogM_moveC_eq_expU_mul`), compare the averages of `e^{iX}U`
+  with those of the gauge field `U`, for one form `X`: this is the case `A' = 0`.  The proof is to
+  read the induction for the pair at the blocks `Scales.bondCells` for `fieldAverage`.
 * The plaquettes are measured by `plaqDev` (the norm of `regularFields`).
 
 ## References
@@ -62,11 +63,12 @@ The scales `i ≤ j` of the Core are the scales `0` and `n` of the torus whose f
 values in `𝔤^c` of the Core are outside `fieldAverage`, the average of the fields with values in
 `G`.
 
-Upstream proves the proposition for its averages of the levels on a region of the bond
-(`RetainedRegionalRegularAverages.levels_moved_deviation`,
-`RetainedVariational.supported_deviation`), read on the torus in
-`MultiscaleAverages.exists_Mpow_LogM_moveC_eq_expU_mul`; the transport of the local form to
-`fieldAverage` and `Scales.bondCells` is not done. -/
+Not proved yet.  Upstream has the induction over the order for the pair `(A', A)`, for its averages
+of the levels on a region of the bond (`RetainedAdmissiblePair.admissiblePair_order_levels`); what
+remains is to read it for `fieldAverage` on `Scales.bondCells`.  Its
+`RetainedRegionalRegularAverages.levels_moved_deviation` and
+`RetainedVariational.supported_deviation` treat one move of a gauge field only, the case
+`A' = 0`. -/
 theorem exists_bondDeviation_fieldAverage_move_move_le {G : GaugeGroup N}
     [CompactSpace G.carrier] (hG : G.LieInput) {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∃ C ≥ (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {n : ℕ} (hn : n ≤ S.k)
@@ -86,6 +88,7 @@ theorem exists_bondDeviation_fieldAverage_move_move_le {G : GaugeGroup N}
               (fieldAverage S hr n hn
                 (U.move ((S.spacing 0 : ℂ) • H') (smul_mem_lie_of_forall hH' _))) b ≤
             ENNReal.ofReal (C * ρ) := by
+  have _ := @RetainedAdmissiblePair.admissiblePair_order_levels
   have _ := @RetainedRegionalRegularAverages.levels_moved_deviation
   have _ := @RetainedVariational.supported_deviation
   have _ := @MultiscaleAverages.exists_Mpow_LogM_moveC_eq_expU_mul
