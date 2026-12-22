@@ -33,7 +33,8 @@ extensions have symbols along the chain, continuous and periodic: `q(p)`
 (`criticalitySymbol`, `hasFibreSymbol_chainCriticalityOne`, `qq^*` being invertible as `q(p)` is
 onto) and `(1 - g^*g) d^*d d^*` (`landauGaugeSymbol`, `hasFibreSymbol_chainLandauGaugeOne`), with
 `h`, `d` the symbols of `𝐇(1)`, `D(1)`, and `g` that of `P_{n+1}(1)`
-(`exists_hasFibreSymbol_chainGaugeAverageOne`).
+(`exists_hasFibreSymbol_chainGaugeAverageOne`; `P_j(1)` of every level `j ≤ n + 1`,
+`exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one`).
 
 The normal equations of the system, and the symbol of their Gram operator, are in
 `Core/LandauSymbolsKernel.lean`.
@@ -55,7 +56,8 @@ The normal equations of the system, and the symbol of their Gram operator, are i
 
 * `ZeroCouplingSetting.isIntertwiningMap_chainCriticalityOne`, … : the operators commute with the
   translations of the top lattice.
-* `ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeAverageOne`,
+* `ZeroCouplingSetting.exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one`,
+  `ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeAverageOne`,
   `ZeroCouplingSetting.hasFibreSymbol_chainCriticalityOne`,
   `ZeroCouplingSetting.hasFibreSymbol_chainLandauGaugeOne`: their symbols
   (`exists_hasFibreSymbol_chainCriticalityOne`, `exists_hasFibreSymbol_chainLandauGaugeOne`).
@@ -265,13 +267,20 @@ theorem isIntertwiningMap_chainLevelGaugeAverage_one {j : ℕ} (hj : j ≤ n) :
       fun k ↦ P.translate_Mpow_towerTranslationHom _ _ (P.isTopTranslationInvariant_one n m _)
         (Nat.le_succ_of_le hj)
 
-/-- **`P_{n+1}(1)` commutes with the translations of the top lattice**
+/-- **`P_j(1)` commutes with the translations of the top lattice**, `j ≤ n + 1`
 (`isIntertwiningMap_chainLevelGaugeAverage_one`, `isIntertwiningMap_seqComp`). -/
+theorem isIntertwiningMap_seqComp_chainLevelGaugeAverage_one {j : ℕ} (hj : j ≤ n + 1) :
+    (P.levelSiteRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
+      (P.levelSiteRep n m (AddMonoidHom.id _) j) (seqComp (P.chainLevelGaugeAverage n m 1) j) :=
+  isIntertwiningMap_seqComp (ρ := fun j ↦ P.levelSiteRep n m (AddMonoidHom.id _) j)
+    fun _ hi ↦ P.isIntertwiningMap_chainLevelGaugeAverage_one (by omega)
+
+/-- **`P_{n+1}(1)` commutes with the translations of the top lattice**
+(`isIntertwiningMap_seqComp_chainLevelGaugeAverage_one`). -/
 theorem isIntertwiningMap_chainGaugeAverageOne :
     (P.levelSiteRep n m (AddMonoidHom.id _) 0).IsIntertwiningMap
       (P.levelSiteRep n m (AddMonoidHom.id _) (n + 1)) (P.chainGaugeAverageOne n m) :=
-  isIntertwiningMap_seqComp (ρ := fun j ↦ P.levelSiteRep n m (AddMonoidHom.id _) j)
-    fun _ hi ↦ P.isIntertwiningMap_chainLevelGaugeAverage_one (by omega)
+  P.isIntertwiningMap_seqComp_chainLevelGaugeAverage_one le_rfl
 
 /-- **`𝐇(1)` commutes with the translations of the top lattice**: it is `h(1)`
 (`chainGaugeInvariantHessian_one_eq_levelHessian`,
@@ -410,7 +419,7 @@ theorem hasFibreSymbol_chainCriticalityOne (n : ℕ)
     (P.isIntertwiningMap_levelHessian_one (n := n) (m := m)).extendHom_translationL2
       (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
   -- the symbols `q^*` of `Qᵀ`, `qq^*` of `QQᵀ` and `(qq^*)⁻¹` of `(QQᵀ)⁻¹`
-  have hQa := hq.adjoint _ _ (.of_forall hQi) (.of_forall hQai)
+  have hQa := hq.adjoint _ _ (.of_forall hQi)
   have hQQ := hQa.comp hq (.of_forall hQai)
   have hM := hQQ.ringInverse (.of_forall fun m ↦ (hQi m).comp (hQai m)) (.of_forall fun m ↦ by
     rw [← RealForm.extendHom_comp, RealForm.extendHom_self]
@@ -473,23 +482,23 @@ theorem exists_hasFibreSymbol_chainCriticalityOne (n : ℕ) :
   exact ⟨_, P.hasFibreSymbol_chainCriticalityOne n hq hc hper hsurj hh
     (continuous_kernelSymbol S κ) fun ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice S κ p hℓ⟩
 
-/-- **The coarse gauge average `P_{n+1}(1)` has a symbol along the chain** (Supplement
-`S-sec:symbols`, "Symbols": at `U = 1` the fibre of each operator is its infinite-volume symbol):
-the fibres of its complex extension at the plane waves, from the cells of the sites of the fine
-lattice to the one-point cells of the top lattice, are eventually `g(p)` at the momenta, with `g`
-continuous and periodic modulo `2πℤ^4`.  Each step `P̃_j(1)` is the block mean of the `0`-forms, a
-decimated stencil with the symbol of a kernel of finite range
+/-- **The coarse gauge average `P_j(1)` has a symbol along the chain** (Supplement
+`S-sec:symbols`, "Symbols": at `U = 1` the fibre of each operator is its infinite-volume symbol),
+for every `j ≤ n + 1`: the fibres of its complex extension at the plane waves, from the cells of
+the sites of the fine lattice to those of the level `j`, are eventually `g(p)` at the momenta,
+with `g` continuous and periodic modulo `2πℤ^4`.  Each step `P̃_i(1)` is the block mean of the
+`0`-forms, a decimated stencil with the symbol of a kernel of finite range
 (`exists_hasFibreSymbol_chainLevelGaugeAverage_one`), and commutes with the translations
 (`isIntertwiningMap_chainLevelGaugeAverage_one`); the composite has the composite symbol
 (`exists_hasFibreSymbol_seqComp`). -/
-theorem exists_hasFibreSymbol_chainGaugeAverageOne (n : ℕ) :
+theorem exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one (n j : ℕ) (hj : j ≤ n + 1) :
     ∃ g : EuclideanSpace ℝ (Fin 4) →
-        ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ),
+        ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
       HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerChart n m (n + 1) le_rfl)
+        (fun m ↦ P.towerChart n m j hj)
         (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
-          (cellForm (Site (P.levelSize n m (n + 1)))) (P.chainGaugeAverageOne n m)) g ∧
-      Continuous g ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, g (p + ℓ) = g p := by
+          (cellForm (Site (P.levelSize n m j))) (seqComp (P.chainLevelGaugeAverage n m 1) j)) g ∧
+      Continuous g ∧ MomentumPeriodic g := by
   choose S κ _ h using fun i (hi : i < n + 1) ↦
     P.exists_hasFibreSymbol_chainLevelGaugeAverage_one n i (Nat.le_of_lt_succ hi)
   have hT : ∀ᶠ m in atTop, ∀ i < n + 1,
@@ -500,8 +509,21 @@ theorem exists_hasFibreSymbol_chainGaugeAverageOne (n : ℕ) :
     (LieSpace.realForm G.lieInput_of_compactSpace) (T := fun m i ↦ P.chainLevelGaugeAverage n m 1 i)
     (c := fun m i hi ↦ P.towerChart n m i hi) hT (fun i hi ↦ kernelSymbol (S i hi) (κ i hi)) h
     (fun i hi ↦ continuous_kernelSymbol (S i hi) (κ i hi))
-    (fun i hi ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice (S i hi) (κ i hi) p hℓ) (n + 1) le_rfl
+    (fun i hi ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice (S i hi) (κ i hi) p hℓ) j hj
   exact ⟨g, hg, hc, hper⟩
+
+/-- **The coarse gauge average `P_{n+1}(1)` has a symbol along the chain**, from the cells of the
+sites of the fine lattice to the one-point cells of the top lattice, continuous and periodic
+(`exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one` at `j = n + 1`). -/
+theorem exists_hasFibreSymbol_chainGaugeAverageOne (n : ℕ) :
+    ∃ g : EuclideanSpace ℝ (Fin 4) →
+        ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ),
+      HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerChart n m (n + 1) le_rfl)
+        (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
+          (cellForm (Site (P.levelSize n m (n + 1)))) (P.chainGaugeAverageOne n m)) g ∧
+      Continuous g ∧ MomentumPeriodic g :=
+  P.exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one n (n + 1) le_rfl
 
 /-- **The symbol `(1 - g^*g) d^*d d^*` of the operator of the Landau gauge `E₃ = Π' Δ Dᵀ`**, for a
 symbol `g` of `P_{n+1}(1)`, with `d = levelGaugeSymbol` the symbol of the gradient `D̄_0(1)`, for
@@ -543,16 +565,13 @@ theorem hasFibreSymbol_chainLandauGaugeOne (n : ℕ)
   have hPi (m : ℕ) :=
     (P.isIntertwiningMap_chainGaugeAverageOne (n := n) (m := m)).extendHom_translationL2
       (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
-  have hPai (m : ℕ) :=
-    (P.isIntertwiningMap_chainGaugeAverageOne (n := n) (m := m)).extendHom_adjoint_translationL2
-      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
   have hDi (m : ℕ) :=
     P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one (m := m) (Nat.zero_le (n + 1))
   have hDai (m : ℕ) := P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one
     (m := m) (Nat.zero_le (n + 1))
   -- the symbols of `Π' = 1 - PᵀP`, `Δ = DᵀD` and `E₃ = Π'ΔDᵀ`
   have hproj := (HasFibreSymbol.id atTop _).sub
-    (hg.comp (hg.adjoint _ _ (.of_forall hPi) (.of_forall hPai)) (.of_forall hPi))
+    (hg.comp (hg.adjoint _ _ (.of_forall hPi)) (.of_forall hPi))
   have hd := P.hasFibreSymbol_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
   have hda := P.hasFibreSymbol_adjoint_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
   have h := hda.comp ((hd.comp hda (.of_forall hDi)).comp hproj

@@ -376,9 +376,6 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
   have hQi (m : ℕ) :=
     (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_translationL2
       (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
-  have hQai (m : ℕ) :=
-    (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_adjoint_translationL2
-      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
   refine ⟨fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extend (P.chainLandauGramOne n m),
     fun m ↦ (c : ℂ) • ((cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendHom
       (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainAverageOne n m).adjoint ∘ₗ
@@ -389,7 +386,7 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
         LinearMap.funLeft ℂ 𝔤ᶜ fun d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) ↦ (d.1, ())),
     hs, ?_, hsu, hsper, fun ℓ hℓ p ↦ ?_, hsc, ?_, ?_⟩
   · exact ((P.hasFibreSymbol_complexTopFieldCast n).comp
-      (hq.adjoint _ _ (.of_forall hQi) (.of_forall hQai))
+      (hq.adjoint _ _ (.of_forall hQi))
       (.of_forall (P.isIntertwiningMap_translation_complexTopFieldCast n))).smul (c : ℂ)
   · simp only [hqper ℓ hℓ]
   · exact ((((RealForm.continuous_adjoint _ _).comp hqc).linearMap_comp

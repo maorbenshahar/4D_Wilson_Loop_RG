@@ -251,7 +251,7 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
   have hca : Continuous fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (q p) :=
     (RealForm.continuous_adjoint _ _).comp hc
-  have hQa := (hq.adjoint _ _ (.of_forall hQi) (.of_forall hQai)).isTorusSymbolAlong
+  have hQa := (hq.adjoint _ _ (.of_forall hQi)).isTorusSymbolAlong
     (K := fun m ↦ (P.chainScales n m).cellNum (n + 1)) (fun ℓ hℓ p ↦ by simp only [hper ℓ hℓ])
     hca.continuousOn
   -- the symbol `F⁻¹` of `Δ̃(1)⁻¹`

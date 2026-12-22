@@ -272,6 +272,7 @@ import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
+import CoreLean.WilsonLoop.Core.FibreSymbolLandau
 import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
@@ -395,6 +396,7 @@ import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LandauMap
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
+import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
 import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar

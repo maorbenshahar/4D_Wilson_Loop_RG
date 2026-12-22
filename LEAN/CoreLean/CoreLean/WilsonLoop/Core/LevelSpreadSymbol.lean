@@ -192,9 +192,6 @@ theorem exists_hasFibreSymbol_chainLevelSpread (n j : ℕ) (hj : j ≤ n) :
     (.of_forall fun _ ↦
       (P.isIntertwiningMap_chainLevelSpread (AddMonoidHom.id _) hj).extendHom_adjoint_translationL2
         _ _)
-    (.of_forall fun _ ↦ by
-      simpa only [LinearMap.adjoint_adjoint] using
-        P.isIntertwiningMap_translation_complexChainLevelSpread hj)
 
 end ZeroCouplingSetting
 

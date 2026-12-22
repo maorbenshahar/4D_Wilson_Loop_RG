@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
+import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.HessianNearOne
 import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
@@ -39,6 +40,10 @@ of the divergence at `p ≢ 0` vanishes.
 * `extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one`: `𝐇(1) + D(1) D(1)ᵀ` is the
   Laplacian of the components, on every torus.
 * `ZeroCouplingSetting.isPosDef_levelFeynmanSymbol`: the symbol is positive definite at `p ≢ 0`.
+* `ZeroCouplingSetting.hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint`,
+  `ZeroCouplingSetting.add_comp_adjoint_levelGaugeSymbol_eq_levelFeynmanSymbol`: it is the symbol
+  of `𝐇(1) + D(1) D(1)ᵀ` along the chain, and `h(p) + σ(p) σ(p)^*` for every continuous periodic
+  symbol `h` of `𝐇(1)`.
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one`: it is
   the symbol of the Feynman operator of the cosets at `U = 1` along the chain.
 
@@ -193,14 +198,68 @@ theorem continuous_levelFeynmanSymbol (n : ℕ)
   exact (IsModuleTopology.continuous_of_linearMap (LinearMap.prodSndMap ℂ (Fin 4))).comp
     (P.continuous_levelLaplacianSymbol n 0)
 
+/-- **The symbol of `𝐇(1) + D(1) D(1)ᵀ` is the Laplacian of the components** (Supplement
+`S-eq:feynman-functional`: "At `U = 1` both `𝐇 + D_U D_Uᵀ` and `D_Uᵀ D_U` are the lattice
+Laplacian"; `S-sec:symbols`, "Symbols"): along the chain, the fibres of the complex extension of
+`h(1) + D̄_0(1) D̄_0(1)ᵀ` in the charts of the bonds are eventually `levelFeynmanSymbol`.  It is the
+Laplacian `D(1)ᵀ D(1)` of the components
+(`extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one`), whose fibres are those of
+`D(1)ᵀ D(1)` on each component (`blochFibre_prodSndMap`), namely `σ(p)^* σ(p)`
+(`hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one`). -/
+theorem hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint (n : ℕ) :
+    HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extend
+        (P.chainGaugeInvariantHessian n m 1 +
+          P.chainLevelGaugeAction n m 1 0 ∘ₗ (P.chainLevelGaugeAction n m 1 0).adjoint))
+      (P.levelFeynmanSymbol n) := by
+  filter_upwards [P.hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one n 0 (Nat.zero_le _)]
+    with m hm q
+  have hD : P.chainLevelGaugeAction n m 1 0 =
+      covariantDerivative G.lieInput_of_compactSpace 1 1 := by
+    rw [P.chainLevelGaugeAction_one (Nat.zero_le _)]
+    simp
+  rw [P.chainGaugeInvariantHessian_one_eq_levelHessian, hD,
+    extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one, ← hD, towerBondChart,
+    blochFibre_prodSndMap, hm q]
+  rfl
+
+/-- **`h(p) + σ(p) σ(p)^*` is the Laplacian of the components** at every momentum (Supplement
+`S-eq:feynman-functional`, `S-sec:symbols`, "Symbols"): for a continuous periodic symbol `h` of
+`h(1)` along the chain, with `σ = levelGaugeSymbol` the symbol of `D̄_0(1)`, the symbol
+`h(p) + σ(p) σ(p)^*` of `h(1) + D̄_0(1) D̄_0(1)ᵀ` is `levelFeynmanSymbol`: both are continuous
+periodic symbols of the same operators
+(`hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint`), and such a symbol is unique
+(`HasFibreSymbol.unique`). -/
+theorem add_comp_adjoint_levelGaugeSymbol_eq_levelFeynmanSymbol (n : ℕ)
+    {sh : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
+    (hh : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.complexChainGaugeInvariantHessian n m 1) sh)
+    (hhc : Continuous sh) (hhp : MomentumPeriodic sh) (p : EuclideanSpace ℝ (Fin 4)) :
+    sh p + P.levelGaugeSymbol n 0 p ∘ₗ (cellForm (Fin 4 → Fin (L ^ (n + 1)))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) (P.levelGaugeSymbol n 0 p) =
+        P.levelFeynmanSymbol n p := by
+  have hD := P.hasFibreSymbol_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
+  have hDa := P.hasFibreSymbol_adjoint_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
+  have h₁ := hh.add (hDa.comp hD (.of_forall fun _ ↦
+    P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one (Nat.zero_le _)))
+  simp only [complexChainGaugeInvariantHessian, complexChainLevelGaugeAction,
+    ← RealForm.extendHom_comp, RealForm.extendHom_self, ← RealForm.extend_add] at h₁
+  refine congrFun (h₁.unique (P.tendsto_chainScales_cellNum n (n + 1))
+    (P.hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint n)
+    (hhc.add ((P.continuous_levelGaugeSymbol n 0).linearMap_comp
+      (P.continuous_adjoint_levelGaugeSymbol n 0)))
+    (P.continuous_levelFeynmanSymbol n) (fun ℓ hℓ q ↦ ?_)
+    fun ℓ hℓ q ↦ P.levelFeynmanSymbol_add_of_mem_cubicLattice n q hℓ) p
+  simp only [hhp ℓ hℓ q, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 q hℓ]
+
 /-- **The symbol of the Feynman operator of the cosets at `U = 1`** (Supplement
 `S-eq:feynman-functional`, `S-sec:symbols`, "Cosets", "Symbols"): along the chain, the fibre of
 the complex extension of `Δ̃(1) = 𝐇(1) + D(1) D(1)ᵀ + Q₀` (`chainCosetFeynmanOperator`,
 `cosetFeynmanOperator_one`) at the plane wave of a label `q' ∉ ℤq` is eventually
-`levelFeynmanSymbol`: `𝐇(1) + D(1) D(1)ᵀ` is the Laplacian `D(1)ᵀ D(1)` of the components
-(`extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one`), whose fibres in the charts
-of the bonds are those of `D(1)ᵀ D(1)` on each component (`blochFibre_prodSndMap`), namely
-`σ(p')^* σ(p')` (`hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one`), and the projection `Q₀`
+`levelFeynmanSymbol`: `𝐇(1) + D(1) D(1)ᵀ` has that symbol
+(`hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint`), and the projection `Q₀`
 onto the coset `ℤq` vanishes on the fibre (`blochFibre_extend_realBlochProj_blochPair_zero`). -/
 theorem isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one (n : ℕ) :
     IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
@@ -213,7 +272,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one (n : 
   periodic_right _ _ _ _ := rfl
   continuousOn := ((P.continuous_levelFeynmanSymbol n).comp continuous_fst).continuousOn
   eventually_apply_torusMomentum := by
-    filter_upwards [P.hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one n 0 (Nat.zero_le _)]
+    filter_upwards [P.hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint n]
       with m hm q _ q' hq'
     have h₀ := blochFibre_extend_realBlochProj_blochPair_zero
       (P.towerBondChart n m 0 (Nat.zero_le _))
@@ -225,10 +284,9 @@ theorem isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one (n : 
       rw [P.chainLevelGaugeAction_one (Nat.zero_le _)]
       simp
     rw [chainCosetFeynmanOperator, towerConfig, Config.cast_one, cosetFeynmanOperator_one,
-      cosetFeynmanGaugeOperator, RealForm.extend_add, blochFibre_add, h₀, add_zero,
-      extend_levelHessian_one_add_covariantDerivative_comp_adjoint_one, ← hD, towerBondChart,
-      blochFibre_prodSndMap, hm q']
-    rfl
+      cosetFeynmanGaugeOperator, RealForm.extend_add, blochFibre_add, h₀, add_zero, ← hD,
+      ← P.chainGaugeInvariantHessian_one_eq_levelHessian]
+    exact (hm q').symm
 
 end ZeroCouplingSetting
 

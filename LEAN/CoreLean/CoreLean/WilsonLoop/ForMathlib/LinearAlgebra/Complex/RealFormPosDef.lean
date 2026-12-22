@@ -10,10 +10,14 @@ inner product space `RealForm.WithInner e` (`Complex/RealFormInner.lean`), the p
 operators of the real form (`RealForm.IsPosDef`: self-adjoint for `RealForm.adjoint` and
 `Re b(A v, v) > 0` for `v ≠ 0`) are the operators with `0 < ⟪v, A v⟫` for `v ≠ 0` in the order
 `ComplexOrder` (`RealForm.isPosDef_iff`), and they are positive (`RealForm.IsPosDef.isPositive`).
+The positive operators of the inner product space are those self-adjoint for `RealForm.adjoint`
+with `Re b(A v, v) ≥ 0` (`RealForm.isPositive_conj_iff`).
 
 ## Main statements
 
 * `RealForm.isPosDef_iff`: `e.IsPosDef A ↔ ∀ v ≠ 0, 0 < ⟪v, A v⟫`.
+* `RealForm.isPositive_conj_iff`: `A` is `LinearMap.IsPositive` in `RealForm.WithInner e` exactly
+  when it is self-adjoint and `Re b(A v, v) ≥ 0`.
 * `RealForm.IsPosDef.isPositive`: a positive definite operator is `LinearMap.IsPositive`.
 
 ## References
@@ -50,14 +54,25 @@ theorem isPosDef_iff {A : Module.End ℂ V} :
   · rw [← inner_conj_apply]
     exact (Complex.pos_iff.1 (h _ (e.toWithInner.map_ne_zero_iff.2 hv))).1
 
+/-- **The positive operators of the complex inner product space** are the operators of the
+complexification self-adjoint for the extended inner product with `Re b(A v, v) ≥ 0`. -/
+theorem isPositive_conj_iff {A : Module.End ℂ V} :
+    (e.toWithInner.conj A).IsPositive ↔
+      e.adjoint e A = A ∧ ∀ v, 0 ≤ (e.sesqExtend (innerₗ E) (A v) v).re := by
+  refine and_congr e.isSymmetric_conj_iff ⟨fun h v ↦ ?_, fun h x ↦ ?_⟩
+  · rw [← inner_conj_apply, ← RCLike.re_to_complex, ← inner_re_symm]
+    exact h _
+  · obtain ⟨v, rfl⟩ := e.toWithInner.surjective x
+    rw [inner_re_symm, RCLike.re_to_complex, inner_conj_apply]
+    exact h v
+
 /-- **A positive definite operator of a complexification is positive** in the complex inner
 product space. -/
 theorem IsPosDef.isPositive {A : Module.End ℂ V} (hA : e.IsPosDef A) :
-    (e.toWithInner.conj A).IsPositive := by
-  refine ⟨e.isSymmetric_conj_iff.2 hA.1, fun v ↦ ?_⟩
-  obtain rfl | hv := eq_or_ne v 0
-  · simp
-  · rw [← inner_re_symm]
-    exact (Complex.pos_iff.1 (e.isPosDef_iff.1 hA v hv)).1.le
+    (e.toWithInner.conj A).IsPositive :=
+  e.isPositive_conj_iff.2 ⟨hA.1, fun v ↦ by
+    obtain rfl | hv := eq_or_ne v 0
+    · simp
+    · exact (hA.2 v hv).le⟩
 
 end RealForm

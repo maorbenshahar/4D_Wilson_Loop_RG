@@ -10,12 +10,13 @@ import Mathlib.Tactic.FieldSimp
 degree `-1` under the nonzero scalars of a field over which the ring is an algebra
 (`Ring.inverse_smul`), and it commutes with the conjugation of endomorphisms by a linear
 equivalence (`LinearEquiv.ringInverse_conj`, from `map_ringInverse` for the ring isomorphism
-`LinearEquiv.conj`).
+`LinearEquiv.conj`), which preserves and reflects the units (`LinearEquiv.isUnit_conj_iff`).
 
 ## Main statements
 
 * `Ring.inverse_smul`: `Ring.inverse (c • x) = c⁻¹ • Ring.inverse x` for `c ≠ 0`.
 * `LinearEquiv.ringInverse_conj`: `Ring.inverse (e.conj f) = e.conj (Ring.inverse f)`.
+* `LinearEquiv.isUnit_conj_iff`: `e.conj f` is a unit exactly when `f` is.
 * `LinearMap.comp_smul_comp_ringInverse_comp_smul_comp`: `G Q^*(Q G² Q^*)⁻¹ Q G` does not change
   when `Q` and `Q^*` are composed with a linear equivalence and its inverse and multiplied by
   nonzero scalars, and `LinearMap.smul_comp_comp_ringInverse_comp_comp_smul`: nor when `G` is
@@ -38,6 +39,13 @@ theorem LinearEquiv.ringInverse_conj {R M M' : Type*} [CommSemiring R] [AddCommM
     [Module R M] [AddCommMonoid M'] [Module R M'] (e : M ≃ₗ[R] M') (f : Module.End R M) :
     Ring.inverse (e.conj f) = e.conj (Ring.inverse f) :=
   (map_ringInverse e.conjRingEquiv f).symm
+
+/-- **The conjugation by a linear equivalence preserves and reflects the units**: `e.conj` is a
+ring isomorphism of the endomorphism rings (`LinearEquiv.conjRingEquiv`). -/
+theorem LinearEquiv.isUnit_conj_iff {R M M' : Type*} [CommSemiring R] [AddCommMonoid M]
+    [Module R M] [AddCommMonoid M'] [Module R M'] (e : M ≃ₗ[R] M') {f : Module.End R M} :
+    IsUnit (e.conj f) ↔ IsUnit f :=
+  isUnit_map_iff e.conjRingEquiv f
 
 /-- **`G Q^*(Q G² Q^*)⁻¹ Q G` is invariant under the equivalences and the scalars**: replacing `Q`
 by `b • (e ∘ Q)` and `Q^*` by `a • (Q^* ∘ e⁻¹)`, for a linear equivalence `e` and nonzero scalars

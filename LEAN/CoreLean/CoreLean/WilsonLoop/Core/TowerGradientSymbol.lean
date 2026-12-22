@@ -194,7 +194,6 @@ theorem hasFibreSymbol_adjoint_chainLevelGaugeAction_one (n j : ℕ) (hj : j ≤
         (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (P.levelGaugeSymbol n j p) :=
   (P.hasFibreSymbol_chainLevelGaugeAction_one n j hj).adjoint _ _
     (.of_forall fun _ ↦ P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one hj)
-    (.of_forall fun _ ↦ P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one hj)
 
 /-- **The fibres of the Laplacian `D̄_j(1)ᵀ D̄_j(1)` of the level are `σ(p)^* σ(p)`** (Supplement
 `S-sec:symbols`, "Symbols"; the operator `Γ₀(1) = D̄_jᵀ D̄_j + P₀` of the cosets off the coset `ℤp`,
