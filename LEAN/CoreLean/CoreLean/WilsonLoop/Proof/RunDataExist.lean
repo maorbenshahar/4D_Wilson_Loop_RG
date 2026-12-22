@@ -32,10 +32,10 @@ data of every tube setting formed with the Core's numbers satisfy the hypotheses
 
 ## Implementation notes
 
-* The conditions of `prop:history-regular` on the run (`TubeSetting.HasRegularHistories`) are not
-  treated here.  They read the run data through the parameters of the tube, the numbers of
-  `RunData.HasPreCouplingNumbers` and the numbers `M₀`, `a_⋆` of the operations
-  (`DensityConstants.HasOperationNumbers`).
+* The conditions of `prop:history-regular` on the run (`TubeSetting.HasRegularHistories`) are proved
+  in `Proof/HistoryRegularRun.lean` (`PreCouplingConstants.eventually_hasRegularHistories`), for run
+  data with the numbers of `RunData.HasPreCouplingNumbers` whose operations have numbers `M₀`,
+  `a_⋆` fixed before `γ` (`DensityConstants.HasOperationNumbers`).
 * All numbers which enter the densities are arguments: those which no condition here reads are free
   in `eventually_isStepNumbers_runData`, and no value of them is chosen in this file, apart from the
   bounds of the families of terms in `DensityConstants.ofMinimiser`.
