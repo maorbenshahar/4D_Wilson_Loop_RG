@@ -123,7 +123,7 @@ theorem exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one (n 
       HasFibreSymbol atTop (fun m ↦ P.levelBondChart n m j hj) (fun m ↦ P.levelBondChart n m j hj)
         (fun m ↦ (cellForm (Fin 4 × Site (P.levelFineSize n m j))).extend
           (P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj 1)) g := by
-  obtain ⟨g, hg, hgp, hs⟩ := P.exists_hasFibreSymbol_levelBlockOperatorOne n j hj
+  obtain ⟨g, hg, hgp, -, hs⟩ := P.exists_hasFibreSymbol_levelBlockOperatorOne n j hj
   refine ⟨fun p ↦ ((L : ℂ) ^ (2 * j)) • g p, hg.const_smul ((L : ℂ) ^ (2 * j)), hgp.comp _, ?_⟩
   rw [show (fun m ↦ P.levelBondChart n m j hj) = _ from
     funext fun m ↦ P.levelBondChart_eq_map_towerBondChart n m j hj, hasFibreSymbol_map_iff]

@@ -64,8 +64,8 @@ variable {H X Y Yb Z E₀ V₀ : Type*} [AddCommGroup H] [AddAction H X] [AddAct
 /-- The real form `PiLp 2 (X → E₀)` of the `V₀`-valued fields on `X`. -/
 local notation "ℓ²[" X "]" => RealForm.piLp (fun _ : X ↦ e₀) 2
 
-/-- **`Δ'_𝖺 = D^*D + a P^*P` commutes with the translations** if `D` and `P` do: so do their
-adjoints (`IsIntertwiningMap.realFormAdjoint_translation`). -/
+/-- **`Δ'_𝖺 = D^*D + a P^*P` commutes with the translations** (Core `def:operators`(ii)) if `D`
+and `P` do: so do their adjoints (`IsIntertwiningMap.realFormAdjoint_translation`). -/
 theorem realFormConstraintLaplacian
     (hD : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H X) D)
     (hP : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H Yb) P) (a : ℝ) :
@@ -74,8 +74,9 @@ theorem realFormConstraintLaplacian
   ((hD.realFormAdjoint_translation e₀ e₀).comp hD).add
     (((hP.realFormAdjoint_translation e₀ e₀).comp hP).smul _)
 
-/-- **`R = 1 - G'P^*(PG'²P^*)⁻¹PG'` commutes with the translations** if `D` and `P` do: so do the
-inverses of the operators commuting with them (`IsIntertwiningMap.ringInverse`). -/
+/-- **`R = 1 - G'P^*(PG'²P^*)⁻¹PG'` commutes with the translations** (Core `def:operators`(iii))
+if `D` and `P` do: so do the inverses of the operators commuting with them
+(`IsIntertwiningMap.ringInverse`). -/
 theorem realFormLandauProjection
     (hD : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H X) D)
     (hP : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H Yb) P) (a : ℝ) :
@@ -86,8 +87,8 @@ theorem realFormLandauProjection
   exact (isIntertwiningMap_id _).sub (hG.comp (hPa.comp
     ((hP.comp (hG.comp (hG.comp hPa))).ringInverse.comp (hP.comp hG))))
 
-/-- **`Δ_𝖺 = h + D R D^* + b Q^*Q` commutes with the translations** if `h`, `D`, `Q` and `P`
-do. -/
+/-- **`Δ_𝖺 = h + D R D^* + b Q^*Q` commutes with the translations** (Core `def:operators`(iv)) if
+`h`, `D`, `Q` and `P` do. -/
 theorem realFormLandauOperator
     (hh : (translation ℂ V₀ H X).IsIntertwiningMap (translation ℂ V₀ H X) h)
     (hD : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H X) D)
@@ -201,9 +202,10 @@ theorem HasFibreSymbol.realFormLandauOperator (hh : HasFibreSymbol l cX cX h sh)
 
 /-- **The symbol of the block operator `(Q Δ⁻¹ Q^*)⁻¹` is the block operator of the symbols**
 (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"; Core `eq:unit-form`,
-the first term `(Q G_1 Q^*)⁻¹` with `G_1 = Δ_𝖺⁻¹`): if `Δ_m` and `Q_m` commute with the
-translations and have the symbols `Δ(p)`, `Q(p)`, and `Δ_m` and `Q_m Δ_m⁻¹ Q_m^*` are eventually
-invertible on the tori, then `(Q_m Δ_m⁻¹ Q_m^*)⁻¹` has the symbol `(Q(p) Δ(p)⁻¹ Q(p)^*)⁻¹`
+the first term `(Q G_1 Q^*)⁻¹`, `G_1 = Δ_𝖺⁻¹` at `U = 1` (`J = 0`)): if `Δ_m` and `Q_m` commute
+with the translations and have the symbols `Δ(p)`, `Q(p)`, and `Δ_m` and `Q_m Δ_m⁻¹ Q_m^*` are
+eventually invertible on the tori, then `(Q_m Δ_m⁻¹ Q_m^*)⁻¹` has the symbol
+`(Q(p) Δ(p)⁻¹ Q(p)^*)⁻¹`
 (`HasFibreSymbol.realFormAdjoint`, `HasFibreSymbol.ringInverse`). -/
 theorem HasFibreSymbol.ringInverse_comp_ringInverse_comp_realFormAdjoint
     {Δ : ∀ m, Module.End ℂ (X m → V₀)} {sΔ : EuclideanSpace ℝ (Fin d) → Module.End ℂ (DX → V₀)}

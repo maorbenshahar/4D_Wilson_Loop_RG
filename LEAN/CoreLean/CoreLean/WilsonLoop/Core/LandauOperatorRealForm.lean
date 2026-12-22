@@ -319,8 +319,9 @@ theorem extend_landauOperator (h : Module.End ℝ EX) (D : EY →ₗ[ℝ] EX) (Q
   rfl
 
 /-- **The extension of `Q Δ⁻¹ Q^*` is `Q Δ⁻¹ Q^*` of the extensions** (Core `eq:unit-form`: the
-first term is the inverse `(Q G_1 Q^*)⁻¹` of this operator for `G_1 = Δ_𝖺⁻¹`, and the extension
-commutes with the inverse, `RealForm.extend_ringInverse`; `RealForm.adjoint_extendHom`). -/
+first term at `U = 1` (`J = 0`), where `G_1 = Δ_𝖺⁻¹`, is the inverse `(Q G_1 Q^*)⁻¹` of this
+operator, and the extension commutes with the inverse, `RealForm.extend_ringInverse`;
+`RealForm.adjoint_extendHom`). -/
 theorem extend_comp_ringInverse_comp_adjoint (Δ : Module.End ℝ EX) (Q : EX →ₗ[ℝ] EZ) :
     eZ.extend (Q ∘ₗ Ring.inverse Δ ∘ₗ Q.adjoint) =
       eX.extendHom eZ Q ∘ₗ Ring.inverse (eX.extend Δ) ∘ₗ eX.adjoint eZ (eX.extendHom eZ Q) := by

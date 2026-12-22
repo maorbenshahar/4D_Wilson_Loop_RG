@@ -221,7 +221,8 @@ theorem isLandauGaugeSetting_levelSymbols (n j : ℕ) (hj : j ≤ n + 1)
 /-! ### The symbol of `Δ_𝖺(1)` -/
 
 /-- **The complex extension of `Δ_𝖺(1)` of the level `j` commutes with the translations of the
-top lattice `T^{(n+1)}`** (`Representation.IsIntertwiningMap.realFormLandauOperator`): it is `Δ_𝖺`
+top lattice `T^{(n+1)}`** (Core `def:operators`(ii)–(iv) at `U = 1`;
+`Representation.IsIntertwiningMap.realFormLandauOperator`): it is `Δ_𝖺`
 of the extensions (`RealForm.extend_landauOperator`) of `h(1)`, `D̄_0(1)`, `Q_j(1)` and `P_j(1)`,
 which commute with them. -/
 theorem isIntertwiningMap_translation_extend_levelDeltaAOne {n m j : ℕ} (hj : j ≤ n + 1) :
