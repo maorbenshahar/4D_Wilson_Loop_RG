@@ -2,6 +2,8 @@ import CoreLean.WilsonLoop.Core.BoundaryChangeProp
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.MinimiserSetting
+import CoreLean.WilsonLoop.Core.StepGrouping
+import CoreLean.WilsonLoop.Core.StepRegionDistance
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 
 /-!
@@ -35,9 +37,11 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 
 * `Label.coarse_stepCoordinateSets`: `𝖼(Ω_{n+1})` is the set of the bonds of `T^{(n+1)}` with an end
   in `Ω_{n+1}`.
-* `Label.stepBonds_subset_haarBonds`: the bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of
-  the label (Core, the proof of `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are
-  not touched).
+* `Label.bondsMeeting_subset_haarBonds_of_distGE`: the bonds with an end in a set which keeps the
+  length of a bond from `Z_n` are Haar distributed bonds of the label; so are those of
+  `𝖻(Ω_{n+1})` (`Label.stepBonds_subset_haarBonds`) and those with an end in the points `𝖯'¹` of
+  the gauge fixing (`Label.containsBondsAt_haarBonds_offCentrePoints`; Core, the proof of
+  `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are not touched).
 * `Label.IsStepGaugeInvariant.gauge_extendOne`: the invariance which the gauge fixing of the step
   (`TransportRule.integral_eq_integral_gaugeFixingWeight_smul`) asks; `.comp`, `.comp₂`: a function
   of one or two invariant functions is invariant.
@@ -124,46 +128,62 @@ theorem mem_stepBonds_of_unitBond_mem_regionUnitBonds {Ω : ℓ.newRegions hk}
     b ∈ C.stepBonds hk Ω :=
   (Scales.mem_stepStarBonds.1 (Scales.mem_unitStarBonds.1 hb)).1
 
+/-- **The bonds with an end in a set `X` which keeps from `Z_n` a distance of the length `a_n` of a
+bond of `T^{(n)}` are Haar distributed bonds of the label** (Core, the proof of
+`thm:step-identity`, "The gauge fixing"): a bond which is not Haar distributed has an end in `Z_n`
+(`Label.mem_bondsMeeting_Z_of_notMem_haarBonds`), so that both its ends lie within `a_n` of
+`Z_n`. -/
+theorem bondsMeeting_subset_haarBonds_of_distGE {X : Finset (Site C.size)} {d : ℕ}
+    (hX : DistGE d X (ℓ.Z n)) (hd : C.L ^ n ≤ d) :
+    C.bondsMeeting n ℓ.ord_le X ⊆ ℓ.haarBonds := by
+  intro b hb
+  by_contra hbH
+  have hXZ : Disjoint X (ℓ.Z n) := hX.disjoint ((pow_pos C.L_pos n).trans_le hd)
+  -- the ends of the bond lie within `a_n` of `Z_n`
+  have key (y) (hy : y ∈ bondEnds b) : (C.cells n ℓ.ord_le).centre y ∉ X := by
+    obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1
+      (Scales.centre_mem_siteNbhd_of_mem_bondsMeeting
+        (mem_bondsMeeting_Z_of_notMem_haarBonds hbH) hy)
+    exact hX.notMem_of_dinf_le hz (disjoint_right.1 hXZ hz) (hyz.trans hd)
+  exact (Scales.mem_bondsMeeting.1 hb).elim (key _ (Sym2.mem_mk_left ..))
+    (key _ (Sym2.mem_mk_right ..))
+
 /-- **The bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of the label** (Core, the proof of
-`thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are not touched): the region lies in
-`Λ_n ⊆ Ω_n` (`Label.unionSites_subset_Λ_of_mem_newRegions`), and its distance
-`8 M R_{n+1} a_{n+1}` from `Z_n`, which contains the relic regions of the scale `n` (they are
-disjoint from `Λ_n`), exceeds the length `a_n` of a bond. -/
+`thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are not touched): the distance
+`8 M R_{n+1} a_{n+1}` of the region from `Z_n` (`Label.distGE_Z_of_mem_newRegions`) is at least the
+length `a_n` of a bond. -/
 theorem stepBonds_subset_haarBonds (Ω : ℓ.newRegions hk) :
     C.stepBonds hk Ω ⊆ ℓ.haarBonds := by
-  intro b hb
-  have hΛ := unionSites_subset_Λ_of_mem_newRegions Ω.2
-  refine ℓ.mem_haarBonds.2 ⟨Scales.bondsMeeting_mono (hΛ.trans (ℓ.Λ_subset_Ω n)) hb, fun hr ↦ ?_⟩
-  obtain ⟨p, hp, hpn, hbp⟩ := ℓ.mem_relicBonds.1 hr
-  -- the relic region lies in `Z_n`
-  have hZ : p.2 ⊆ ℓ.Z n := fun x hx ↦ mem_compl.2 fun h ↦
-    Finset.disjoint_left.1 (ℓ.relic_disjoint_Λ p hp) hx (hpn ▸ h)
-  have hd := distGE_Z_of_mem_newRegions Ω.2
-  have hside : (C.cells n hk.le).side = C.L ^ n := C.cells_side n hk.le
-  have hlt : C.L ^ n < 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) := by
-    have := C.L_pos
-    have hM : 1 ≤ C.M := Nat.one_le_iff_ne_zero.2 (by simp [CubeSystem.M]; omega)
-    have hR : 1 ≤ C.R (n + 1) := Nat.one_le_iff_ne_zero.2 (by simp [CubeSystem.R]; omega)
-    calc C.L ^ n < C.L ^ (n + 1) :=
-          Nat.pow_lt_pow_right (by have := C.three_le_L; omega) n.lt_succ_self
-      _ ≤ 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) := Nat.le_mul_of_pos_left _ (by positivity)
-  have hnear : Blocks.dinf ((C.cells n hk.le).centre b.2)
-      ((C.cells n hk.le).centre (b.2 + unit (C.cellNum n) b.1)) ≤ C.L ^ n :=
-    hside ▸ (C.cells n hk.le).dinf_centre_add_unit_le b.2 b.1
-  have hpos : 0 < 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) := by omega
-  rcases Scales.mem_bondsMeeting.1 hb with h₁ | h₁ <;>
-    rcases Scales.mem_bondsMeeting.1 hbp with h₂ | h₂
-  · have := hd _ h₁ _ (hZ h₂)
-    rw [Blocks.dinf_self] at this
-    omega
-  · have := hd _ h₁ _ (hZ h₂)
-    omega
-  · have := hd _ h₁ _ (hZ h₂)
-    rw [Blocks.dinf_comm] at this
-    omega
-  · have := hd _ h₁ _ (hZ h₂)
-    rw [Blocks.dinf_self] at this
-    omega
+  refine ℓ.bondsMeeting_subset_haarBonds_of_distGE (distGE_Z_of_mem_newRegions Ω.2)
+    ((C.pow_le_r_side n.le_succ hk).trans ?_)
+  rw [C.r_side hk, mul_assoc (8 * C.M), mul_assoc 8, ← mul_assoc C.M]
+  exact Nat.le_mul_of_pos_left _ (by norm_num)
+
+/-- **The points `𝖯'¹ = ⋃_{y ∈ 𝖯¹} B¹(y) \ {y}` of the gauge fixing lie in `D₂`** (Core, the proof
+of `thm:step-identity`, "The gauge fixing"): `D₂` is a union of cubes of `𝗋_{n+1}`, in which the
+blocks `B¹(y)` are nested. -/
+theorem centre_mem_unionSites_D₂_of_mem_offCentrePoints {P : Finset (C.s (n + 1) hk).Idx}
+    {z : Site (C.cellNum n)} (hz : z ∈ C.offCentrePoints n hk (ℓ.gaugePoints hk P)) :
+    (C.cells n ℓ.ord_le).centre z ∈ (C.r (n + 1) hk).unionSites (ℓ.D₂ hk P) := by
+  have h := (Scales.mem_offCentrePoints.1 hz).1
+  rw [gaugePoints_eq_pointsIn, pointsIn_unionSites (C.cells_side_dvd_r hk), mem_refine] at h
+  rw [mem_unionSites, ← parent_cubeOf (C.cells_side_dvd_r hk)]
+  exact (cubeOf_centre_eq_parent (Scales.cells_side_dvd_cells ℓ.ord_le hk n.le_succ) z).symm ▸ h
+
+/-- **The gauge transformations of the gauge fixing act on Haar distributed bonds only** (Core, the
+proof of `thm:step-identity`, "The gauge fixing": they "do not touch the bonds with an end in a
+relic region `(Y, n) ⊂ Z_n`"): for every set `𝖯` of cubes of `𝗌_{n+1}`, each bond of `T^{(n)}` with
+an end in `𝖯'¹` is a Haar distributed bond of the label.  The points `𝖯'¹` lie in
+`D₂ ⊆ 𝕋 \ Z'^{∼5}_n`, at a distance of five cubes of `𝗋_{n+1}` from `Z_n`.  This is the hypothesis
+on the bonds in `TransportRule.integral_eq_integral_gaugeFixingWeight_smul`. -/
+theorem containsBondsAt_haarBonds_offCentrePoints (P : Finset (C.s (n + 1) hk).Idx) :
+    GField.ContainsBondsAt ℓ.haarBonds
+      (C.offCentrePoints n hk (ℓ.gaugePoints hk P) : Set (Site (C.cellNum n))) := by
+  refine GField.containsBondsAt_iff.2 fun b hb ↦
+    ℓ.bondsMeeting_subset_haarBonds_of_distGE (ℓ.distGE_D₂_Z hk (P := P)) ?_
+      (Scales.mem_bondsMeeting.2 (hb.imp ℓ.centre_mem_unionSites_D₂_of_mem_offCentrePoints
+        ℓ.centre_mem_unionSites_D₂_of_mem_offCentrePoints))
+  exact (C.pow_le_r_side n.le_succ hk).trans (Nat.le_mul_of_pos_left _ (by norm_num))
 
 variable (hLR : 27 < 8 * C.L * C.R (n + 1))
 

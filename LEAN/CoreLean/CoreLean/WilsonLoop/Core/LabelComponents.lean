@@ -36,8 +36,6 @@ For a label of the order `n`:
 * `Label.bondComponent_eq_iff`, `Label.bondComponent_mem_largeComponents_iff`,
   `Label.bondComponent_eq_empty_iff`: `Label.bondComponent` is the component which the bond meets,
   and it is empty for a bond with no end in `Z_n`;
-* `Label.mem_bondsWithin_Z_of_notMem_bondsMeeting_Ω`: a bond with no end in `Ω_j` has both ends in
-  `Z_j`;
 * `Label.exists_mem_largeComponents_of_notMem_haarBonds`: a bond which is not Haar distributed
   meets a component.
 
@@ -223,25 +221,6 @@ theorem eq_of_mem_bondsMeeting_largeComponents {j : ℕ} (hj : j ≤ n)
   · exact key (hin (Scales.mem_bondsWithin.2 ⟨hZX h, hZY h'⟩)).2 h'
   · exact key (hin (Scales.mem_bondsWithin.2 ⟨hZY h', hZX h⟩)).1 h'
   · exact key h h'
-
-/-- **A bond with no end in `Ω_j` has both ends in `Z_j`**, as `𝕋 \ Ω_j ⊆ Z_j`. -/
-theorem mem_bondsWithin_Z_of_notMem_bondsMeeting_Ω {i : ℕ} {hi : i ≤ C.k} (j : ℕ)
-    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∉ C.bondsMeeting i hi (ℓ.Ω j)) :
-    b ∈ C.bondsWithin i hi (ℓ.Z j) := by
-  rw [Scales.mem_bondsMeeting, not_or] at hb
-  exact Scales.mem_bondsWithin.2
-    ⟨ℓ.compl_Ω_subset_Z j (mem_compl.2 hb.1), ℓ.compl_Ω_subset_Z j (mem_compl.2 hb.2)⟩
-
-/-- **A bond of `T^{(n)}` which is not Haar distributed has an end in `Z_n`** (Core,
-`def:density`(iv)): it has no end in `Ω_n`, or it meets a relic region, which lies in `Z_n`. -/
-theorem mem_bondsMeeting_Z_of_notMem_haarBonds {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∉ ℓ.haarBonds) : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.Z n) := by
-  by_cases hi : b ∈ ℓ.innerBonds
-  · obtain ⟨r, hr, hrn, hbr⟩ := ℓ.mem_relicBonds.1 (not_not.1 fun h ↦
-      hb (ℓ.mem_haarBonds.2 ⟨hi, h⟩))
-    refine Scales.bondsMeeting_mono (fun x hx ↦ mem_compl.2 fun h ↦ ?_) hbr
-    exact disjoint_left.1 (ℓ.relic_disjoint_Λ r hr) hx (hrn ▸ h)
-  · exact Scales.bondsWithin_subset_bondsMeeting _ (mem_bondsWithin_Z_of_notMem_bondsMeeting_Ω n hi)
 
 /-- **A bond of `T^{(n)}` which is not Haar distributed meets a component of `Z_n`** (Core,
 `def:density`(iv)), the only one which it meets (`eq_of_mem_bondsMeeting_largeComponents`).  So it

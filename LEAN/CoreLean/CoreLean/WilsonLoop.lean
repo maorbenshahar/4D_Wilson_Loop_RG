@@ -858,6 +858,7 @@ import CoreLean.WilsonLoop.Core.StepGammaCosets
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
+import CoreLean.WilsonLoop.Core.StepGrouping
 import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.StepIdentity
 import CoreLean.WilsonLoop.Core.StepIdentityProof

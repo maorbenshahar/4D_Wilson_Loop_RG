@@ -42,7 +42,8 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
 * `CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_le`: the weight is at most
   `z(g, ε)^{-(L⁴-1)#𝖯}`, by `TransportRule.gaugeFixingFunction_nonneg` (`𝐆 ≥ 0`, from
   `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`;
-  `TransportRule.axialCutoff_eq_one`: the cutoff is one where the transports are close to `id`.
+  `TransportRule.axialCutoff_eq_one`: the cutoff is one where the transports are close to `id`;
+  `TransportRule.gaugeFixingWeight_union`: the weight is multiplicative in the set of points.
 * `CoreLean.WilsonLoop.Scales.ofFun_extendOne_mem_trivialOff`: `extendOne u` is a gauge
   transformation of the points of `𝖯'`.
 * `CoreLean.WilsonLoop.CubeGrid.measurable_blockConst`,
@@ -123,6 +124,18 @@ theorem mem_offCentrePoints_iff_mem_refine {P : Finset (S.cells (n + 1) hn).Idx}
 theorem offCentrePoints_mono {P Q : Finset (S.cells (n + 1) hn).Idx} (h : P ⊆ Q) :
     S.offCentrePoints n hn P ⊆ S.offCentrePoints n hn Q := fun _ hz ↦
   mem_offCentrePoints.2 ⟨h (mem_offCentrePoints.1 hz).1, (mem_offCentrePoints.1 hz).2⟩
+
+/-- The points of `𝖯'` for a union `𝖯 ∪ 𝖰` are those for `𝖯` and those for `𝖰`. -/
+theorem offCentrePoints_union (P Q : Finset (S.cells (n + 1) hn).Idx) :
+    S.offCentrePoints n hn (P ∪ Q) = S.offCentrePoints n hn P ∪ S.offCentrePoints n hn Q := by
+  ext z
+  simp only [mem_offCentrePoints, mem_union, or_and_right]
+
+/-- The points of `𝖯'` for disjoint sets are disjoint. -/
+theorem disjoint_offCentrePoints {P Q : Finset (S.cells (n + 1) hn).Idx} (h : Disjoint P Q) :
+    Disjoint (S.offCentrePoints n hn P) (S.offCentrePoints n hn Q) :=
+  disjoint_left.2 fun _ hz hz' ↦
+    disjoint_left.1 h (mem_offCentrePoints.1 hz).1 (mem_offCentrePoints.1 hz').1
 
 /-- The centres of the blocks are not points of `𝖯'`. -/
 theorem blockCentre_notMem_offCentrePoints (P : Finset (S.cells (n + 1) hn).Idx)
@@ -412,6 +425,18 @@ theorem gaugeFixingWeight_le (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
     zero_le_one).trans_eq (one_mul 1)
   exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (by positivity))
     (𝔱.gaugeFixingFunction_nonneg ..)
+
+/-- **The weight of the gauge fixing is multiplicative in the set of points**: the weight of a
+disjoint union `𝖯 ∪ 𝖰` is the product of the weights of `𝖯` and `𝖰`, for all `g` and `ε` (Core, the
+proof of `thm:step-identity`, "The grouping by the new region"). -/
+theorem gaugeFixingWeight_union (g ε : ℝ) {P Q : Finset (S.cells (n + 1) hn).Idx}
+    (h : Disjoint P Q) (V : GField G (S.cellNum n)) :
+    𝔱.gaugeFixingWeight n hn g ε (P ∪ Q) V =
+      𝔱.gaugeFixingWeight n hn g ε P V * 𝔱.gaugeFixingWeight n hn g ε Q V := by
+  have h' := Scales.disjoint_offCentrePoints h
+  simp only [gaugeFixingWeight, axialCutoff, gaugeFixingFunction, Scales.offCentrePoints_union,
+    prod_union h', sum_union h', card_union_of_disjoint h, mul_add, pow_add, Real.exp_add, mul_inv]
+  ring
 
 /-- The weight of the gauge fixing is a Borel function of the field. -/
 theorem measurable_gaugeFixingWeight (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) :

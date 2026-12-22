@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
+import CoreLean.WilsonLoop.Core.StepGrouping
 import CoreLean.WilsonLoop.Core.StepTestsPass
 import CoreLean.WilsonLoop.Lattice.GlueIntegral
 
@@ -7,8 +8,8 @@ import CoreLean.WilsonLoop.Lattice.GlueIntegral
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) proves `thm:step-identity` in five steps, which
 this file states as theorems on the objects of the setting (`StepIdentitySetting`,
-`Core/StepIdentity.lean`); the identity is derived from them.  The steps 3 and 5 are proved, the
-steps 1, 2 and 4 are `sorry`.
+`Core/StepIdentity.lean`); the identity is derived from them.  The steps 1, 2, 3 and 5 are proved,
+the step 4 is `sorry`.
 
 ## Main definitions
 
@@ -24,11 +25,12 @@ The weights of `V_n` which the steps pass through:
 
 ## Main statements
 
-1. `HistoryTests.StepIdentitySetting.integral_eq_integral_sum_stepPairWeight_smul` (`sorry`; "The
+1. `HistoryTests.StepIdentitySetting.integral_eq_integral_sum_stepPairWeight_smul` ("The
    plaquettes of the new field", "The gauge fixing", "The deviation from the reference field"): the
    integral of an invariant function `Ψ` is that of `Σ_𝖯 Σ_𝖰 (weight of (𝖯, 𝖰)) Ψ`.
-2. `HistoryTests.sum_stepPairWeight_eq_sum_stepRegionWeight` (`sorry`; "The grouping by the new
-   region"): the sum over the pairs is the sum over the regions, at every field.
+2. `HistoryTests.sum_stepPairWeight_eq_sum_stepRegionWeight` ("The grouping by the new region"):
+   the sum over the pairs is the sum over the regions, at every field, from the splitting of the
+   factors of a pair (`HistoryTests.stepPairWeight_eq_mul_zetaTerm`).
 3. `OldTestsConstants.Holds.labelTest_mul_stepRegionWeight` ("The old test functions",
    `lem:old-tests`(i)): `χ_n(Ω_n)` times the weight of a region is its reduced weight, at every
    field.
@@ -180,6 +182,32 @@ theorem measurable_stepReducedWeight [NeZero N] {r : ℝ} {L : ℕ} {K : Minimis
 
 /-! ### The grouping by the new region -/
 
+/-- **The factors of a pair `(𝖯, 𝖰)` at a region `Ω`** (Core, the proof of `thm:step-identity`, "The
+grouping by the new region"), for a set `Ω ⊆ D₃` of cubes of `𝗋_{n+1}` whose cubes of `𝗌_{n+1}` are
+not in `𝖰`: the factors of the cubes and of the points in `Ω`, which do not depend on the pair,
+times the term `zetaTerm` of the pair in `ζ(Ω^c)`, at every field `V_n`. -/
+theorem stepPairWeight_eq_mul_zetaTerm (g : ℝ) {P Q : Finset (C.s (n + 1) hk).Idx}
+    {Ω : Finset (C.r (n + 1) hk).Idx} (hΩ : Ω ⊆ ℓ.D₃ hk P)
+    (hQ : Disjoint (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) Q) (Vn : GField G (C.cellNum n)) :
+    H.stepPairWeight ℓ hk g P Q Vn =
+      H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+          (stepAverage C.toScales H.cubeTest.hr n hk Vn) *
+        H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω) Vn *
+        H.𝔱.gaugeFixingWeight n hk g (H.ε n).toReal
+          ((C.cells (n + 1) hk).pointsIn ((C.r (n + 1) hk).unionSites Ω)) Vn *
+        H.zetaTerm ℓ hk g Ω P Q Vn (stepAverage C.toScales H.cubeTest.hr n hk Vn) := by
+  have hΩ₂ := hΩ.trans (ℓ.D₃_subset_D₂ hk)
+  have hP : Disjoint (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) P :=
+    disjoint_left.2 fun c hc ↦ Label.notMem_of_parent_mem_D₂ (hΩ₂ (mem_refine.1 hc))
+  rw [stepPairWeight,
+    softTerm_eq_softProduct_mul_softTerm_sdiff _ _ _
+      (refine_mono (hΩ₂.trans (ℓ.D₂_subset_D₁ hk))) hP,
+    softTerm_eq_softProduct_mul_softTerm_sdiff _ _ _ (refine_mono hΩ) hQ,
+    ℓ.gaugePoints_eq_union hk hΩ₂,
+    H.𝔱.gaugeFixingWeight_union _ _ (ℓ.disjoint_pointsIn_gaugePointsOff hk),
+    regionTest_succ_unionSites, deviationTestProduct_unionSites, zetaTerm_eq]
+  ring
+
 /-- **The grouping by the new region** (Core, the proof of `thm:step-identity`, "The grouping by
 the new region", `eq:new-omega`, `def:step-weights`(i)): at every field `V_n`, the sum over the
 pairs `(𝖯, 𝖰)`, `𝖯` a union of cubes of `𝗌_{n+1}` in `D₁` and `𝖰` one in `D₃(𝖯)`, of the inserted
@@ -196,11 +224,19 @@ theorem sum_stepPairWeight_eq_sum_stepRegionWeight (hk : n < C.k) (g : ℝ)
         ∑ Q ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P)).powerset,
           H.stepPairWeight ℓ hk g P Q Vn =
       ∑ Ω : ℓ.newRegions hk, H.stepRegionWeight ℓ Ω g Vn := by
-  -- The cubes of `𝗌_{n+1}` in `Ω(𝖯, 𝖰)` are in `D₃`, and not in `𝖯` or `𝖰`.
-  have _ := @Label.enlargeIter_two_newΩ_subset_D₃
-  have _ := @Label.notMem_of_parent_mem_D₂
-  have _ := @Label.notMem_of_parent_mem_enlargeIter_two_newΩ
-  sorry
+  rw [sum_coe_sort (ℓ.newRegions hk) (H.stepRegionWeight ℓ · g Vn)]
+  simp only [stepRegionWeight, stepZeta, mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun P hP ↦ ?_
+  -- The pairs with a given `𝖯`, grouped by their regions.
+  rw [← sum_fiberwise_of_maps_to fun Q hQ ↦
+    ℓ.newΩ_mem_newRegions hk (mem_powerset.1 hP) (mem_powerset.1 hQ)]
+  refine sum_congr rfl fun Ω _ ↦ sum_congr rfl fun Q hQ ↦ ?_
+  obtain rfl := (mem_filter.1 hQ).2
+  -- The cubes of `𝗌_{n+1}` in `Ω(𝖯, 𝖰)` are in `D₃`, and not in `𝖰`.
+  exact H.stepPairWeight_eq_mul_zetaTerm ℓ g (ℓ.newΩ_subset_D₃ hk) (disjoint_left.2 fun c hc ↦
+    Label.notMem_of_parent_mem_enlargeIter_two_newΩ
+      (subset_enlargeIter 2 _ (mem_refine.1 hc))) Vn
 
 end HistoryTests
 
@@ -313,6 +349,29 @@ theorem IsStepGaugeInvariant.mul_labelTest_smul {E : Type*} [SMul ℝ E]
 
 end Label
 
+/-! ### The deviation tests of a pair -/
+
+namespace HistoryTests
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
+  {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
+
+/-- **The sum over `𝖰` of the factors inserted for `(𝖯, 𝖰)` is the product of the term `𝖯` of the
+decomposition by the plaquette tests and of the gauge fixing on `𝖯¹`** (Core, the proof of
+`thm:step-identity`, "The deviation from the reference field"): the factors of the deviation tests
+sum to one (`def:soft-test`, `sum_powerset_softTerm`). -/
+theorem sum_powerset_stepPairWeight (g : ℝ) (P : Finset (C.s (n + 1) hk).Idx)
+    (Vn : GField G (C.cellNum n)) :
+    ∑ Q ∈ (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P)).powerset,
+        H.stepPairWeight ℓ hk g P Q Vn =
+      softTerm H.κs (H.ε (n + 1))
+          (fun c ↦ H.cubeTest.test (n + 1) hk c (stepAverage C.toScales H.cubeTest.hr n hk Vn))
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk)) P *
+        H.𝔱.gaugeFixingWeight n hk g (H.ε n).toReal (ℓ.gaugePoints hk P) Vn := by
+  simp only [stepPairWeight, ← mul_sum, sum_powerset_softTerm, mul_one]
+
+end HistoryTests
+
 /-! ### The steps in the setting -/
 
 /-- The product `a b Φ` of two bounded real functions and a bounded function is bounded. -/
@@ -365,9 +424,51 @@ theorem integral_eq_integral_sum_stepPairWeight_smul {Ψ : GField G (C.cellNum n
             H.stepPairWeight ℓ hk T.g P Q (GField.glue ℓ.haarBonds Vj T.F)) •
           Ψ (GField.glue ℓ.haarBonds Vj T.F)
         ∂(Measure.pi fun _ ↦ haar G) := by
+  have hε : 0 < (H.ε n).toReal :=
+    ENNReal.toReal_pos T.hyp.numbers.ε_pos.ne' T.hyp.numbers.ε_ne_top
+  set D := refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk)
+  -- The term `𝖯` of the decomposition by the plaquette tests, a function of `M(V_n)`.
+  set s : Finset (C.s (n + 1) hk).Idx → GField G (C.cellNum (n + 1)) → ℝ := fun P W ↦
+    softTerm H.κs (H.ε (n + 1)) (fun c ↦ H.cubeTest.test (n + 1) hk c W) D P with hs
+  set M := stepAverage (G := G) C.toScales H.cubeTest.hr n hk
+  have hglue := GField.measurable_glue_left (G := G) (B := ℓ.haarBonds) T.F
+  have hsm (P) : Measurable fun V ↦ s P (M V) :=
+    (measurable_softTerm (fun c ↦ H.cubeTest.measurable_test (n + 1) hk c) _ _).comp
+      (measurable_stepAverage C.toScales H.cubeTest.hr n hk)
+  have hint : Integrable (fun Vj : ℓ.haarBonds → G.carrier ↦ Ψ (GField.glue ℓ.haarBonds Vj T.F))
+      (Measure.pi fun _ ↦ haar G) :=
+    .of_bound (hΨ.comp_measurable hglue).aestronglyMeasurable hΨb.choose
+      (.of_forall fun _ ↦ hΨb.choose_spec _)
+  have hints (P) : Integrable (fun Vj : ℓ.haarBonds → G.carrier ↦
+      s P (M (GField.glue ℓ.haarBonds Vj T.F)) • Ψ (GField.glue ℓ.haarBonds Vj T.F))
+      (Measure.pi fun _ ↦ haar G) :=
+    hint.smul_of_mem_Icc ((hsm P).comp hglue).aestronglyMeasurable
+      (.of_forall fun _ ↦ softTerm_mem_Icc ..)
   -- The gauge fixing on the points `𝖯¹` of a fixed `𝖯`.
-  have _ := @TransportRule.integral_eq_integral_gaugeFixingWeight_smul_of_pos (E := E)
-  sorry
+  have hfix (P) := H.𝔱.integral_eq_integral_gaugeFixingWeight_smul_of_pos T.g hε
+    (ℓ.gaugePoints hk P) (ℓ.containsBondsAt_haarBonds_offCentrePoints P) T.F
+    (Φ := fun V ↦ s P (M V) • Ψ V) (fun u W hW ↦ Label.IsStepGaugeInvariant.gauge_extendOne
+      (.comp₂ (isGaugeInvariantOn_comp_stepAverage H.cubeTest.hr C.toScales hk (s P) _ _) hΨu
+        (· • ·)) P u hW) (hints P)
+  have hintw (P) : Integrable (fun Vj : ℓ.haarBonds → G.carrier ↦
+      H.𝔱.gaugeFixingWeight n hk T.g (H.ε n).toReal (ℓ.gaugePoints hk P)
+        (GField.glue ℓ.haarBonds Vj T.F) •
+          s P (M (GField.glue ℓ.haarBonds Vj T.F)) • Ψ (GField.glue ℓ.haarBonds Vj T.F))
+      (Measure.pi fun _ ↦ haar G) :=
+    (hints P).smul_of_mem_Icc
+      ((H.𝔱.measurable_gaugeFixingWeight T.g _ _).comp hglue).aestronglyMeasurable
+      (.of_forall fun _ ↦ ⟨H.𝔱.gaugeFixingWeight_nonneg .., H.𝔱.gaugeFixingWeight_le ..⟩)
+  calc
+    _ = ∫ Vj : ℓ.haarBonds → G.carrier, ∑ P ∈ D.powerset,
+          s P (M (GField.glue ℓ.haarBonds Vj T.F)) • Ψ (GField.glue ℓ.haarBonds Vj T.F)
+          ∂(Measure.pi fun _ ↦ haar G) := by
+      simp only [hs, ← sum_smul, sum_powerset_softTerm, one_smul]
+    _ = _ := by
+      rw [integral_finsetSum _ fun P _ ↦ hints P, sum_congr rfl fun P _ ↦ hfix P,
+        ← integral_finsetSum _ fun P _ ↦ hintw P]
+      refine integral_congr_ae (.of_forall fun Vj ↦ ?_)
+      simp only [sum_powerset_stepPairWeight, sum_smul]
+      exact sum_congr rfl fun P _ ↦ by rw [smul_smul, mul_comm]
 
 /-! ### The change of variables -/
 
