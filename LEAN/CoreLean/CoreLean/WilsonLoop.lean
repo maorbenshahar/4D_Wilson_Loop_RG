@@ -778,6 +778,7 @@ import CoreLean.WilsonLoop.Core.SiteGraph
 import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.SmallCubeAverages
+import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.SmallOn
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds

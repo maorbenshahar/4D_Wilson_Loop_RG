@@ -1,5 +1,7 @@
 import CoreLean.CoverTerms
 import CoreLean.DD2
+import CoreLean.WilsonLoop.Core.ChainPairSetting
+import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 
 /-!
@@ -8,30 +10,39 @@ import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 [WL] `lem:zero-coupling-family` says that the functional `f_{j+1}(B) = log Z^{(j)}(U_{j+1}(e^{iB}))`
 of the level `j + 1` is, up to a constant, the sum `Σ_z 𝐄^{(j+1)}_0(U_{j+1}(e^{iB}), z)` of the
 family of order zero of the step `j + 1` (`eq:zero-coupling-family`), and Supplement
-`S-lem:zero-order-family` that this family is a family of regular terms at the scale `j + 1`.  This
-file says what it means for a family of regular terms to give the functional of a level
-(`ZeroCouplingSetting.IsLevelFamily`); the families of order zero which do are in
-`Core/LevelOrderZeroFamily.lean`.  It then reads such a family in upstream's language of
-`prop_polarisation` (`ZeroCouplingSetting.levelPresentation`), which proves the bridges of
+`S-lem:zero-order-family` that this family is a family of regular terms at the scale `j + 1`.  The
+functionals of the other families of a step are given in the same way by theirs, for instance that
+of the fluctuation integral ([WL] `eq:beta-split`).  This file says what it means for a family of
+regular terms of a level to give a function `f` of the unit fields of the level
+(`ZeroCouplingSetting.IsFamilyOf`), and the functional of the level
+(`ZeroCouplingSetting.IsLevelFamily`, the case `f = f_{j+1}`); the families of order zero which do
+are in `Core/LevelOrderZeroFamily.lean`.  It then reads such a family in upstream's language of
+`prop_polarisation` (`ZeroCouplingSetting.familyPresentation`), which proves the bridges of
 `Core/LevelRegularTerms.lean`: with the chart of
 `thm:background-field`(iii) at the trivial pair, our minimiser of the level is a gauge transform of
 upstream's `e^{ia₀ℋ(ιB)}` (`eventually_levelMinimiser_eq_gauge_zoneE`), whose pairs lie in the pair
 spaces near `0` (`exists_eventually_currentPair_zoneE_mem`), and the gauge transformation is
 absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
 `RegularTerms.regularSumAt_gauge`), so that the sum at the minimiser is upstream's `Φ(ιB)`
-(`IsLevelFamily.eventually_eq_polPhi`).
+(`IsFamilyOf.eventually_eq_polPhi`).
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.refSeqDom`: a reference sequence of domains with blocking factor `L`, for
   the constants which depend on `L` only.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsLevelFamily`: a family of regular terms of a level
-  gives its functional (`eq:zero-coupling-family`).
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelPresentation`,
-  `CoreLean.WilsonLoop.ZeroCouplingSetting.levelPairSettingPresentation`: the presentation of the
-  functional of a level by regular terms (`RegularTermsPresentation`), from a family which gives
-  it, in a pair setting of `prop_polarisation` with a chart at the trivial pair, or in the pair
-  setting of numbers fixed before the regime.
+* `CoreLean.RetainedSmallField.PairSettingNumbers.IsAdmissible`: the conditions on the numbers of a
+  pair setting and on `κ` under which `prop:polarisation` and `cor:infinite-volume-coefficient`
+  apply.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyOf`: a family of terms of a level gives a
+  function `f` of the unit fields of the level; `ZeroCouplingSetting.IsLevelFamily`: it gives the
+  functional of the level (`eq:zero-coupling-family`).
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyChain`: families of regular terms on the tori
+  `𝕋_m, 𝕋_{m+1}, …` give functions `f_0, f_1, …` and agree on the small domains.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.familyPresentation`,
+  `CoreLean.WilsonLoop.ZeroCouplingSetting.familyPairSettingPresentation`: the presentation of `f`
+  by regular terms (`RegularTermsPresentation`), from a family which gives it, in a pair setting of
+  `prop_polarisation` with a chart at the trivial pair, or in the pair setting of numbers fixed
+  before the regime.
 
 ## Main statements
 
@@ -40,8 +51,8 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
   whose pairs lie in the pair spaces (`def:regular-terms`(ii)).
 * `CoreLean.RetainedSmallField.exists_eventually_currentPair_zoneE_mem`: the pairs of the
   configuration `e^{ia₀ℋ(ιB)}` of a chart lie in the pair spaces for `B` near `0`.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsLevelFamily.eventually_eq_polPhi`: a family which
-  gives the functional of a level gives it as upstream's `Φ ∘ ι + const` near `0`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyOf.eventually_eq_polPhi`: a family which gives
+  `f` gives it as upstream's `Φ ∘ ι + const` near `0`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.isCover_levelSeqDom`,
   `thirtyTwo_mul_pow_mul_sp_le_ellT`: the tori of the chain cover each other `L` times per side,
   and a torus which admits the step has the side at least `32 M a_{j+1}`.
@@ -54,13 +65,13 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
   asserted for some numbers, not for all; upstream's pair spaces depend on the numbers through
   `m_c`.  The bound `κ ≥ κ₁ + 2⁷` is the hypothesis of `prop_polarisation`; the Core's family has
   `κ ≥ κ₃ = max{10κ₂, 2¹⁵}` (`thm:small-field-step`), above it.
-* The functional is compared with the sum at the minimiser itself, as in `eq:zero-coupling-family`,
+* The function is compared with the sum at the minimiser itself, as in `eq:zero-coupling-family`,
   with no condition on its pairs.  The presentation in upstream's language evaluates the terms,
   which `def:regular-terms`(i)–(iii) control on the pair spaces, at the configuration
   `e^{ia₀ℋ(ιB)}` of a chart; its pairs lie in the pair spaces near `0` for `α₀, α₁` below a radius
   from upstream's `field_pair_mem` (`exists_eventually_currentPair_zoneE_mem`), and the bridges of
-  `Core/LevelRegularTerms.lean` shrink `α₀, α₁` below it (`RegularTerms.mono`,
-  `IsLevelFamily.mono`).
+  `Core/LevelRegularTerms.lean` shrink `α₀, α₁` below it (`RegularTerms.mono`, which keeps the
+  terms).
 * `𝔤` is simple, the standing assumption of Core `thm:small-field-step` and
   `prop:localised-action`, from which Supplement `S-lem:zero-order-family` takes the family.
 
@@ -70,7 +81,7 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
 * Supplement `S-lem:zero-order-family`.
 * Core `def:regular-terms`, `thm:small-field-step`, `prop:localised-action`,
   `thm:background-field`(iii), `prop:near-derivatives`, `prop:polarisation`, `def:block-size`,
-  `lem:pair-terms`(iii).
+  `lem:pair-terms`(iii), `lem:polarisation-covering`, `eq:small-domain-agreement`.
 -/
 
 open Set Filter
@@ -140,6 +151,22 @@ theorem exists_eventually_currentPair_zoneE_mem (G : GaugeGroup N) (hG : G.LieIn
         mul_le_mul (by linarith only) hBH.le (norm_nonneg _) (by linarith only [hK0])
     _ = c₁₅ * min α₀ α₁ := mul_div_cancel₀ _ (by linarith only [hK0])
 
+/-- **The numbers `A` of a pair setting and the rate `κ` are admissible** for the coefficients in
+infinite volume (upstream's hypotheses in `prop_polarisation` and `infinite_volume_coefficient`,
+Core `prop:polarisation`, `cor:infinite-volume-coefficient`): the derived constants are good,
+`ϱ ≤ ϱ_b`, `β_d ≤ β_b`, and `κ ≥ κ₁ + 2⁷` with `κ₁ = 2⁹(6 log 2 + 1) + 2`.  The Core's families have
+`κ ≥ κ₃ = max{10κ₂, 2¹⁵}` (`thm:small-field-step`), above the bound. -/
+structure PairSettingNumbers.IsAdmissible {L : ℕ} {P : DerivedConstants hG L}
+    (A : PairSettingNumbers P) (κ : ℝ) : Prop where
+  /-- The derived constants are good. -/
+  good : P.Good
+  /-- `ϱ ≤ ϱ_b`. -/
+  ϱ_le : P.ϱ ≤ A.layer.ϱb
+  /-- `β_d ≤ β_b`. -/
+  βd_le : A.βd ≤ P.βb
+  /-- `κ ≥ κ₁ + 2⁷`. -/
+  le_κ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ
+
 end RetainedSmallField
 
 namespace WilsonLoop
@@ -197,57 +224,81 @@ theorem thirtyTwo_mul_pow_mul_sp_le_ellT {n m j : ℕ} (hj : j ≤ n)
   rw [← mul_assoc, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
   nlinarith [pow_pos hL (P.e + m + 1), pow_pos hL (n + 1)]
 
-/-! ### Families which give the functional of a level -/
+/-! ### Families which give a function of the unit fields of a level -/
 
 variable {n m : ℕ} {j : Fin (n + 1)}
   {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le)} {α₀ α₁ E₀ κ : ℝ}
 
 variable {P} in
-/-- **A family of regular terms of a level gives its functional** ([WL] `eq:zero-coupling-family`):
-for the real fields `B` of `T^{(j+1)}` near `0`, the functional of the level is
-`f_{j+1}(B) = Σ_y 𝐄(U, y) + const` at the moved minimiser `U = U_{j+1}(e^{iB})`
-(`levelMinimiser`), the sum over the points `y` of `T^{(j+1)}` of the sums `𝐄(U, y)` of the terms
-over the domains containing `y` (`regularSumAt`, Core `eq:regular-sum`). -/
-def IsLevelFamily (T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ) (const : ℂ) : Prop :=
-  ∀ᶠ B in 𝓝 (0 : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
-      GaugeGroup.LieSpace G.lieInput_of_compactSpace),
-    (P.levelFunction n m j B : ℂ) =
+/-- **A family of terms of a level gives the function `f`** of the unit fields of the level: for the
+real fields `B` of `T^{(j+1)}` near `0`, `f(B) = Σ_y 𝐄(U, y) + const` at the moved minimiser
+`U = U_{j+1}(e^{iB})` (`levelMinimiser`), the sum over the points `y` of `T^{(j+1)}` of the sums
+`𝐄(U, y)` of the terms over the domains containing `y` (`regularSumAt`, Core `eq:regular-sum`).  So
+`f` is, up to a constant, the function whose second derivatives at `0` are the polarisation of the
+family (Core `def:polarisation`, [WL] `eq:polarisation-coefficient`). -/
+def IsFamilyOf (f : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
+      GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ)
+    (E : TermFamily (N := N) (P.levelSeqDom n m j j.is_le)) (const : ℂ) : Prop :=
+  ∀ᶠ B in 𝓝 0, (f B : ℂ) =
       ∑ y : Site (nn (hS (P.levelSeqDom n m j j.is_le))
           (P.levelSeqDom n m j j.is_le).mT (P.levelSeqDom n m j j.is_le).k (j + 1)),
-        regularSumAt G.lieInput_of_compactSpace (j + 1) T.E
+        regularSumAt G.lieInput_of_compactSpace (j + 1) E
           ((P.levelMinimiser n m j j.is_le B).cast (P.size_eq_N0_levelSeqDom j.is_le))
           (levelPoint _ (j + 1) y) + const
 
 variable {P} in
-/-- A family which gives the functional of a level gives it with smaller constants `α₀, α₁`
-(`RegularTerms.mono`, the same terms). -/
-theorem IsLevelFamily.mono {T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ} {const : ℂ}
-    (hT : IsLevelFamily T const) {α₀' α₁' : ℝ} (h0 : α₀' ≤ α₀) (h1 : α₁' ≤ α₁) :
-    IsLevelFamily (T.mono h0 h1) const :=
-  hT
+/-- **A family of regular terms of a level gives its functional** ([WL] `eq:zero-coupling-family`):
+for the real fields `B` of `T^{(j+1)}` near `0`, the functional of the level is
+`f_{j+1}(B) = Σ_y 𝐄(U, y) + const` at the moved minimiser `U = U_{j+1}(e^{iB})`, the case
+`f = f_{j+1}` of `IsFamilyOf`. -/
+def IsLevelFamily (T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ) (const : ℂ) : Prop :=
+  IsFamilyOf (P.levelFunction n m j) T.E const
 
-/-! ### Upstream's presentation of the functional of a level -/
+variable {P} in
+/-- **Families along the chain which give the functions `f_i` and agree on the small domains**
+([WL] `lem:infinite-volume`(ii)): on the tori `𝕋_m, 𝕋_{m+1}, …`, families of regular terms `𝐄_i` of
+the level `j + 1` in the pair settings of the numbers `A` (`levelPairSetting`), with one set of
+constants, and constants such that `𝐄_i` gives the function `f_i` of the unit fields of `𝕋_{m+i}`
+(`IsFamilyOf`) and the families of two consecutive tori agree on the small domains
+(`Cover.AgreeOnSmallDomains`). -/
+structure IsFamilyChain {P₀ : DerivedConstants G.lieInput_of_compactSpace L}
+    {A : PairSettingNumbers P₀} {hM : A.blockThreshold ≤ L ^ P.e}
+    (f : ∀ i : ℕ, (Fin 4 × Site ((P.chainScales n (m + i)).cellNum (j + 1)) →
+      GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ)
+    (T : ∀ i : ℕ, RegularTerms (P.levelPairSetting A hM n (m + i) j j.is_le) (j + 1) α₀ α₁ E₀ κ)
+    (const : ℕ → ℂ) : Prop where
+  /-- The family `𝐄_i` gives the function `f_i`. -/
+  isFamilyOf : ∀ i, IsFamilyOf (f i) (T i).E (const i)
+  /-- The families of consecutive tori agree on the small domains. -/
+  agree : ∀ i, AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
+    (P.levelPairSetting A hM n (m + i) j j.is_le)
+    (P.levelPairSetting A hM n (m + (i + 1)) j j.is_le) (j + 1) α₀ α₁ (T i).E (T (i + 1)).E
+
+/-! ### Upstream's presentation of a function given by a family -/
 
 variable {R₀ : SeqDom} {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L}
 
+variable {f : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
+  GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ}
+
 variable {P} in
-/-- **A family which gives the functional of a level gives it as upstream's `Φ ∘ ι + const`**
-(Core `def:polarisation`): for a pair setting `Q` of `prop_polarisation` at good constants `P₀` on
-the sequence of the level and a chart `c` at its trivial pair whose pairs lie in the pair spaces
-near `0` (`exists_eventually_currentPair_zoneE_mem`), `f_{j+1} = Φ ∘ ι + const` near `0`.  The
-minimiser is a gauge transform of the configuration `e^{ia₀ℋ(ιB)}` of the chart
+/-- **A family which gives a function `f` of the unit fields of a level gives it as upstream's
+`Φ ∘ ι + const`** (Core `def:polarisation`): for a pair setting `Q` of `prop_polarisation` at good
+constants `P₀` on the sequence of the level and a chart `c` at its trivial pair whose pairs lie in
+the pair spaces near `0` (`exists_eventually_currentPair_zoneE_mem`), `f = Φ ∘ ι + const` near `0`.
+The minimiser is a gauge transform of the configuration `e^{ia₀ℋ(ιB)}` of the chart
 (`eventually_levelMinimiser_eq_gauge_zoneE`), and the gauge transformation is absorbed by the
 gauge invariance of the terms (`RegularTerms.regularSumAt_gauge`). -/
-theorem IsLevelFamily.eventually_eq_polPhi [ConnectedSpace G.carrier]
+theorem IsFamilyOf.eventually_eq_polPhi [ConnectedSpace G.carrier]
     {T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ} {const : ℂ}
-    (hT : IsLevelFamily T const) (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
+    (hT : IsFamilyOf f T.E const) (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
     (c : ZoneChart (P.levelSeqDom n m j j.is_le) Q univ (j + 1) (Nat.succ_le_succ j.is_le))
     (hc : ∀ᶠ B in 𝓝 0, ∀ X, IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
       currentPair _ G.lieInput_of_compactSpace X
         (zoneE c (dataL G.lieInput_of_compactSpace _ B)) ∈ pairSpace₂ Q (j + 1) X α₀ α₁) :
-    ∀ᶠ B in 𝓝 0, (P.levelFunction n m j B : ℂ) =
+    ∀ᶠ B in 𝓝 0, (f B : ℂ) =
       polPhi _ c T.E (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B) +
         const := by
   have hc' := (tendsto_zoneField Q _ (P.nn_levelSeqDom j.is_le)).eventually hc
@@ -260,23 +311,22 @@ theorem IsLevelFamily.eventually_eq_polPhi [ConnectedSpace G.carrier]
   exact T.regularSumAt_gauge G.isClosed_mats G.isConnected_carrier hB hw
     (levelPoint_mem_lattice _ (Nat.succ_le_succ j.is_le) y)
 
-/-- **The functional of a level given by regular terms, in upstream's language** (Core
-`prop:polarisation`, `def:polarisation`): a family `T` of regular terms at the scale `j + 1` in a
-pair setting `Q` of `prop_polarisation` at good constants `P₀` on the sequence of the level, which
-gives the functional (`IsLevelFamily`), presents it as `Φ ∘ ι + const` near `0`
-(`IsLevelFamily.eventually_eq_polPhi`), with every chart `c` at the trivial pair whose pairs lie in
-the pair spaces near `0` (one exists: upstream's `zone_chart_univ`, with
+/-- **A function of the unit fields of a level given by regular terms, in upstream's language**
+(Core `prop:polarisation`, `def:polarisation`): a family `T` of regular terms at the scale `j + 1`
+in a pair setting `Q` of `prop_polarisation` at good constants `P₀` on the sequence of the level,
+which gives `f` (`IsFamilyOf`), presents it as `Φ ∘ ι + const` near `0`
+(`IsFamilyOf.eventually_eq_polPhi`), with every chart `c` at the trivial pair whose pairs lie in the
+pair spaces near `0` (one exists: upstream's `zone_chart_univ`, with
 `exists_eventually_currentPair_zoneE_mem`). -/
-def levelPresentation [ConnectedSpace G.carrier] (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
+def familyPresentation [ConnectedSpace G.carrier] (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) (hβd : Q.βd ≤ Q.P.βb)
     (c : ZoneChart (P.levelSeqDom n m j j.is_le) Q univ (j + 1) (Nat.succ_le_succ j.is_le))
     (hc : ∀ᶠ B in 𝓝 0, ∀ X, IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
       currentPair _ G.lieInput_of_compactSpace X
         (zoneE c (dataL G.lieInput_of_compactSpace _ B)) ∈ pairSpace₂ Q (j + 1) X α₀ α₁)
-    (T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ) (const : ℂ) (hT : IsLevelFamily T const) :
-    RegularTermsPresentation G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1)
-      (P.levelFunction n m j) where
+    (T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ) (const : ℂ) (hT : IsFamilyOf f T.E const) :
+    RegularTermsPresentation G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1) f where
   S := P.levelSeqDom n m j j.is_le
   Q := Q
   L_eq := hR₀.symm
@@ -293,12 +343,12 @@ def levelPresentation [ConnectedSpace G.carrier] (hR₀ : R₀.L = L) (hP₀ : P
   const := const
   eventuallyEq := hT.eventually_eq_polPhi hR₀ hP₀ hm hSame hϱ hM c hc
 
-/-- **The functional of a level in the pair setting of the numbers `A`, in upstream's language**:
-`levelPresentation` for the setting of the numbers (`levelPairSetting`), at the reference sequence
-`refSeqDom` and with a chart at the trivial pair (upstream's `zone_chart_univ`), for a family of
-regular terms in it which gives the functional, when the pairs of every chart at the trivial pair
-lie in the pair spaces near `0` (`exists_eventually_currentPair_zoneE_mem`). -/
-def levelPairSettingPresentation [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L)
+/-- **A function of the unit fields of a level in the pair setting of the numbers `A`, in upstream's
+language**: `familyPresentation` for the setting of the numbers (`levelPairSetting`), at the
+reference sequence `refSeqDom` and with a chart at the trivial pair (upstream's `zone_chart_univ`),
+for a family of regular terms in it which gives `f`, when the pairs of every chart at the trivial
+pair lie in the pair spaces near `0` (`exists_eventually_currentPair_zoneE_mem`). -/
+def familyPairSettingPresentation [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {A : PairSettingNumbers P₀}
     (hϱ : P₀.ϱ ≤ A.layer.ϱb) (hβd : A.βd ≤ P₀.βb) (hM : A.blockThreshold ≤ L ^ P.e)
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
@@ -308,15 +358,15 @@ def levelPairSettingPresentation [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3
         (zoneE c (dataL G.lieInput_of_compactSpace _ B)) ∈
           pairSpace₂ (P.levelPairSetting A hM n m j j.is_le) (j + 1) X α₀ α₁)
     (T : RegularTerms (P.levelPairSetting A hM n m j j.is_le) (j + 1) α₀ α₁ E₀ κ) (const : ℂ)
-    (hT : IsLevelFamily T const) :
+    (hT : IsFamilyOf f T.E const) :
     RegularTermsPresentation G.lieInput_of_compactSpace (refSeqDom L hL h3) P₀ P.e α₀ α₁ E₀ κ
-      (j + 1) (P.levelFunction n m j) :=
+      (j + 1) f :=
   have hMc : 2 * (27 + L) * L ^ (P.levelPairSetting A hM n m j j.is_le).mc ≤ L ^ P.e :=
     A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM
   let c := (zone_chart_univ _ G.isClosed_mats (refSeqDom L hL h3) P₀ hP₀
     (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) rfl (.refl _) hϱ hMc
     (Nat.succ_pos j) (Nat.succ_le_succ j.is_le)).some
-  P.levelPresentation (Q := P.levelPairSetting A hM n m j j.is_le) rfl hP₀ hm (.refl _) hϱ hMc hβd
+  P.familyPresentation (Q := P.levelPairSetting A hM n m j j.is_le) rfl hP₀ hm (.refl _) hϱ hMc hβd
     c ((hc c).mono fun _ hB X _ ↦ hB X) T const hT
 
 end ZeroCouplingSetting

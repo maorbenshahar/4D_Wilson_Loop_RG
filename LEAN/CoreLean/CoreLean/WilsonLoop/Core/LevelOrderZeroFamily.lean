@@ -130,19 +130,20 @@ the normalisations of the steps, and agree on the small domains** ([WL] `lem:zer
 `eq:zero-coupling-family` and `lem:infinite-volume`(ii), with Supplement `S-lem:zero-order-family`
 and Core `lem:pair-terms`(ii), (iii)): for `L` odd and at least `49` and `𝔤` simple there are good
 derived constants `P₀`, numbers `A` of a pair setting for them with `ϱ ≤ ϱ_b` and `β_d ≤ β_b`, and
-`κ ≥ κ₁ + 2⁷`, `κ₁ = 2⁹(6 log 2 + 1) + 2`, such that in the regime there are constants
-`α₀, α₁, E₀ > 0` for which, when the block size `L^e` is above the threshold of the numbers, for
-every torus `𝕋_m` of the chain which admits the step `n + 1` and every level `j + 1 ≤ n + 1`,
-there are on each torus `𝕋_{m+i}` a family `𝐄_i` with the properties of `def:regular-terms` other
-than the covariance of the sum (`LocalRegularTerms`) at the scale `j + 1`, with these constants in
-the pair setting of the numbers (`levelPairSetting`), and a constant, such that
+`κ ≥ κ₁ + 2⁷`, `κ₁ = 2⁹(6 log 2 + 1) + 2` (`IsAdmissible`), such that in the regime there are
+constants `α₀, α₁, E₀ > 0` for which, when the block size `L^e` is above the threshold of the
+numbers, for every torus `𝕋_m` of the chain which admits the step `n + 1` and every level
+`j + 1 ≤ n + 1`, there are on each torus `𝕋_{m+i}` a family `𝐄_i` with the properties of
+`def:regular-terms` other than the covariance of the sum (`LocalRegularTerms`) at the scale `j + 1`,
+with these constants in the pair setting of the numbers (`levelPairSetting`), and a constant, such
+that
 
 * `𝐄_i` gives the normalisation `Z^{(j)}` of the step on `𝕋_{m+i}` at the minimal configurations
   (`IsNormalisationFamily`, `eq:zero-coupling-family`);
 * the families of two consecutive tori agree on the domains `X'` of `𝕋_{m+i+1}` small in
-  `𝕋_{m+i}`: `πX'` is a domain, and `𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the covering
-  map `π` (`isCover_levelSeqDom`) and the pair `q'` pulled back from `q`, when both pairs lie in
-  the pair spaces.
+  `𝕋_{m+i}` (`AgreeOnSmallDomains`): `πX'` is a domain, and `𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')`
+  for the covering map `π` (`isCover_levelSeqDom`) and the pair `q'` pulled back from `q`, when both
+  pairs lie in the pair spaces.
 
 The family is the family of order zero `𝐄^{(j+1)}_0 = (𝖤^d + 𝖹)/N_X` of the step and the
 constant is `3dN_c log L + (N/2) log(2π/γ_r)` (`eq:zero-coupling-family`, in the source's
@@ -163,9 +164,7 @@ whole family); `exists_regularTerms_normalisationFamily_chain` adds it. -/
 theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
-      P₀.Good ∧ P₀.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P₀.βb ∧
-      2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ ∧
-      ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
+      A.IsAdmissible κ ∧ ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
         ∃ α₀ α₁ E₀ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
           ∀ (hM : A.blockThreshold ≤ L ^ P.e) (n m : ℕ),
             (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
@@ -174,25 +173,10 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
               (const : ℕ → ℂ),
               (∀ i, IsNormalisationFamily (P.levelPairSetting A hM n (m + i) j j.is_le) (T i).E
                 (const i)) ∧
-              ∀ (i : ℕ) (X' : Set (Tor (ellT (P.levelSeqDom n (m + (i + 1)) j j.is_le).L
-                  (P.levelSeqDom n (m + (i + 1)) j j.is_le).mT))),
-                IsLocDomain (P.levelSeqDom n (m + (i + 1)) j j.is_le) (j + 1) X' →
-                SmallIn (ellT (P.levelSeqDom n (m + (i + 1)) j j.is_le).L
-                    (P.levelSeqDom n (m + (i + 1)) j j.is_le).mT)
-                  (ellT (P.levelSeqDom n (m + i) j j.is_le).L
-                    (P.levelSeqDom n (m + i) j j.is_le).mT) X' →
-                IsLocDomain (P.levelSeqDom n (m + i) j j.is_le) (j + 1)
-                    (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X') ∧
-                  ∀ z' ∈ (P.levelSeqDom n (m + (i + 1)) j j.is_le).TL (j + 1) ∩ X',
-                  ∀ q ∈ pairSpace₂ (P.levelPairSetting A hM n (m + i) j j.is_le) (j + 1)
-                    (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X') α₀ α₁,
-                  pullPair (P.isCover_levelSeqDom n (m + i) j j.is_le) X' q ∈
-                      pairSpace₂ (P.levelPairSetting A hM n (m + (i + 1)) j j.is_le) (j + 1) X'
-                        α₀ α₁ →
-                    (T (i + 1)).E X' (pullPair (P.isCover_levelSeqDom n (m + i) j j.is_le) X' q)
-                        z' =
-                      (T i).E (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X')
-                        q (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) z') := by
+              ∀ i, AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
+                (P.levelPairSetting A hM n (m + i) j j.is_le)
+                (P.levelPairSetting A hM n (m + (i + 1)) j j.is_le) (j + 1) α₀ α₁
+                (T i).E (T (i + 1)).E := by
   -- the input for choosing the numbers `A` with `m_c` large: pair settings of every size `m_c`
   -- with a chart at the trivial pair on the tori of the chain
   have _ := @exists_good_eventually_pairSetting_zoneChart
@@ -291,9 +275,7 @@ are families of regular terms (`LocalRegularTerms.toRegularTerms`). -/
 theorem exists_regularTerms_normalisationFamily_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
-      P₀.Good ∧ P₀.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P₀.βb ∧
-      2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ ∧
-      ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
+      A.IsAdmissible κ ∧ ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
         ∃ α₀ α₁ E₀ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
           ∀ (hM : A.blockThreshold ≤ L ^ P.e) (n m : ℕ),
             (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
@@ -302,34 +284,19 @@ theorem exists_regularTerms_normalisationFamily_chain [ConnectedSpace G.carrier]
               (const : ℕ → ℂ),
               (∀ i, IsNormalisationFamily (P.levelPairSetting A hM n (m + i) j j.is_le) (T i).E
                 (const i)) ∧
-              ∀ (i : ℕ) (X' : Set (Tor (ellT (P.levelSeqDom n (m + (i + 1)) j j.is_le).L
-                  (P.levelSeqDom n (m + (i + 1)) j j.is_le).mT))),
-                IsLocDomain (P.levelSeqDom n (m + (i + 1)) j j.is_le) (j + 1) X' →
-                SmallIn (ellT (P.levelSeqDom n (m + (i + 1)) j j.is_le).L
-                    (P.levelSeqDom n (m + (i + 1)) j j.is_le).mT)
-                  (ellT (P.levelSeqDom n (m + i) j j.is_le).L
-                    (P.levelSeqDom n (m + i) j j.is_le).mT) X' →
-                IsLocDomain (P.levelSeqDom n (m + i) j j.is_le) (j + 1)
-                    (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X') ∧
-                  ∀ z' ∈ (P.levelSeqDom n (m + (i + 1)) j j.is_le).TL (j + 1) ∩ X',
-                  ∀ q ∈ pairSpace₂ (P.levelPairSetting A hM n (m + i) j j.is_le) (j + 1)
-                    (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X') α₀ α₁,
-                  pullPair (P.isCover_levelSeqDom n (m + i) j j.is_le) X' q ∈
-                      pairSpace₂ (P.levelPairSetting A hM n (m + (i + 1)) j j.is_le) (j + 1) X'
-                        α₀ α₁ →
-                    (T (i + 1)).E X' (pullPair (P.isCover_levelSeqDom n (m + i) j j.is_le) X' q)
-                        z' =
-                      (T i).E (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X')
-                        q (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) z') := by
+              ∀ i, AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
+                (P.levelPairSetting A hM n (m + i) j j.is_le)
+                (P.levelPairSetting A hM n (m + (i + 1)) j j.is_le) (j + 1) α₀ α₁
+                (T i).E (T (i + 1)).E := by
   have h3 : 3 ≤ L := by omega
-  obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
+  obtain ⟨P₀, A, κ, hA, hB⟩ :=
     exists_localRegularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
-  refine ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB.mono fun P hP ↦ ?_⟩
+  refine ⟨P₀, A, κ, hA, hB.mono fun P hP ↦ ?_⟩
   obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
   refine ⟨α₀, α₁, E₀, h₀, h₁, hE, fun hM n m hm j ↦ ?_⟩
   obtain ⟨T, const, hT, hagree⟩ := hP hM n m hm j
-  exact ⟨fun i ↦ (T i).toRegularTerms ((hT i).sumCovariant (R₀ := refSeqDom L hL h3) rfl hP₀
-      (hm.torusChain_mono (Nat.le_add_right m i)) (.refl _) hϱ
+  exact ⟨fun i ↦ (T i).toRegularTerms ((hT i).sumCovariant (R₀ := refSeqDom L hL h3) rfl hA.good
+      (hm.torusChain_mono (Nat.le_add_right m i)) (.refl _) hA.ϱ_le
       (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM)),
     const, hT, hagree⟩
 
@@ -352,23 +319,21 @@ statement into its part on one torus and the agreement. -/
 theorem exists_regularTerms_levelFunction [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
     (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
-      P₀.Good ∧ P₀.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P₀.βb ∧
-      2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ ∧
-      ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
+      A.IsAdmissible κ ∧ ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
         ∃ α₀ α₁ E₀ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
           ∀ (hM : A.blockThreshold ≤ L ^ P.e) (n m : ℕ),
             (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             ∃ (T : RegularTerms (P.levelPairSetting A hM n m j j.is_le) (j + 1) α₀ α₁ E₀ κ)
               (const : ℂ), IsLevelFamily T const := by
   have h3 : 3 ≤ L := by omega
-  obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
+  obtain ⟨P₀, A, κ, hA, hB⟩ :=
     exists_regularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
-  refine ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB.mono fun P hP ↦ ?_⟩
+  refine ⟨P₀, A, κ, hA, hB.mono fun P hP ↦ ?_⟩
   obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
   refine ⟨α₀, α₁, E₀, h₀, h₁, hE, fun hM n m hm j ↦ ?_⟩
   obtain ⟨T, const, hT, -⟩ := hP hM n m hm j
-  exact ⟨T 0, const 0, (hT 0).isLevelFamily (R₀ := refSeqDom L hL h3) rfl hP₀ hm (.refl _) hϱ
-    (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM)⟩
+  exact ⟨T 0, const 0, (hT 0).isLevelFamily (R₀ := refSeqDom L hL h3) rfl hA.good hm (.refl _)
+    hA.ϱ_le (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM)⟩
 
 /-- **Along the chain the functionals of the levels are sums of regular terms which agree on the
 small domains** ([WL] `lem:zero-coupling-family`, `eq:zero-coupling-family` and
@@ -376,52 +341,31 @@ small domains** ([WL] `lem:zero-coupling-family`, `eq:zero-coupling-family` and
 `lem:pair-terms`(iii)): as `exists_regularTerms_levelFunction`, with one family `𝐄_i` and one
 constant on each torus `𝕋_{m+i}` of the chain from a torus `𝕋_m` which admits the step `n + 1`,
 such that the families of two consecutive tori agree on the domains `X'` of `𝕋_{m+i+1}` small in
-`𝕋_{m+i}`: `πX'` is a domain, and `𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the covering map
-`π` (`isCover_levelSeqDom`) and the pair `q'` pulled back from `q`, when both pairs lie in the
-pair spaces.
+`𝕋_{m+i}` (`IsFamilyChain`): `πX'` is a domain, and `𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the
+covering map `π` (`isCover_levelSeqDom`) and the pair `q'` pulled back from `q`, when both pairs lie
+in the pair spaces.
 
 It is `exists_regularTerms_normalisationFamily_chain` at the moved minimisers of the tori
 (`IsNormalisationFamily.isLevelFamily`). -/
 theorem exists_regularTerms_levelFunction_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
-      P₀.Good ∧ P₀.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P₀.βb ∧
-      2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ ∧
-      ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
+      A.IsAdmissible κ ∧ ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
         ∃ α₀ α₁ E₀ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
           ∀ (hM : A.blockThreshold ≤ L ^ P.e) (n m : ℕ),
             (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             ∃ (T : ∀ i : ℕ,
                 RegularTerms (P.levelPairSetting A hM n (m + i) j j.is_le) (j + 1) α₀ α₁ E₀ κ)
-              (const : ℕ → ℂ), (∀ i, IsLevelFamily (T i) (const i)) ∧
-              ∀ (i : ℕ) (X' : Set (Tor (ellT (P.levelSeqDom n (m + (i + 1)) j j.is_le).L
-                  (P.levelSeqDom n (m + (i + 1)) j j.is_le).mT))),
-                IsLocDomain (P.levelSeqDom n (m + (i + 1)) j j.is_le) (j + 1) X' →
-                SmallIn (ellT (P.levelSeqDom n (m + (i + 1)) j j.is_le).L
-                    (P.levelSeqDom n (m + (i + 1)) j j.is_le).mT)
-                  (ellT (P.levelSeqDom n (m + i) j j.is_le).L
-                    (P.levelSeqDom n (m + i) j j.is_le).mT) X' →
-                IsLocDomain (P.levelSeqDom n (m + i) j j.is_le) (j + 1)
-                    (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X') ∧
-                  ∀ z' ∈ (P.levelSeqDom n (m + (i + 1)) j j.is_le).TL (j + 1) ∩ X',
-                  ∀ q ∈ pairSpace₂ (P.levelPairSetting A hM n (m + i) j j.is_le) (j + 1)
-                    (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X') α₀ α₁,
-                  pullPair (P.isCover_levelSeqDom n (m + i) j j.is_le) X' q ∈
-                      pairSpace₂ (P.levelPairSetting A hM n (m + (i + 1)) j j.is_le) (j + 1) X'
-                        α₀ α₁ →
-                    (T (i + 1)).E X' (pullPair (P.isCover_levelSeqDom n (m + i) j j.is_le) X' q)
-                        z' =
-                      (T i).E (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X')
-                        q (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) z') := by
+              (const : ℕ → ℂ), IsFamilyChain (fun i ↦ P.levelFunction n (m + i) j) T const := by
   have h3 : 3 ≤ L := by omega
-  obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
+  obtain ⟨P₀, A, κ, hA, hB⟩ :=
     exists_regularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
-  refine ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB.mono fun P hP ↦ ?_⟩
+  refine ⟨P₀, A, κ, hA, hB.mono fun P hP ↦ ?_⟩
   obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
   refine ⟨α₀, α₁, E₀, h₀, h₁, hE, fun hM n m hm j ↦ ?_⟩
   obtain ⟨T, const, hT, hagree⟩ := hP hM n m hm j
-  exact ⟨T, const, fun i ↦ (hT i).isLevelFamily (R₀ := refSeqDom L hL h3) rfl hP₀
-    (hm.torusChain_mono (Nat.le_add_right m i)) (.refl _) hϱ
+  exact ⟨T, const, fun i ↦ (hT i).isLevelFamily (R₀ := refSeqDom L hL h3) rfl hA.good
+    (hm.torusChain_mono (Nat.le_add_right m i)) (.refl _) hA.ϱ_le
     (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM),
     hagree⟩
 

@@ -36,6 +36,9 @@ derived here, as two separate theorems, from the families of order zero
 * `RegularTermsChain.exists_abs_polarisationBeta_sub_le`: Core `cor:infinite-volume-coefficient`
   for our coefficient `β(f_i)` along a chain, at a rate `¼ min{δ, M⁻¹}` with `δ` independent of the
   block size `M`, from upstream's `Cover.infinite_volume_coefficient`.
+* `ZeroCouplingSetting.exists_nonempty_regularTermsChain`: families of regular terms of a level on
+  the tori of the chain which give functions of the unit fields and agree on the small domains make
+  these functions a chain of functions given by regular terms.
 * `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`: for `L` odd and
   at least `49` and `𝔤` simple, there are a sequence of domains `R₀` with blocking factor `L` and
   good derived constants `P₀`
@@ -59,7 +62,7 @@ derived here, as two separate theorems, from the families of order zero
     tori of the chain, at one `P₀` fixed before the regime: `SameNumbers P₀`, `ϱ ≤ ϱ_b`, the block
     size `2(27 + L)L^{m_c} ≤ L^e`, `β_d ≤ β_b`.  This part is proved for the pair settings of
     numbers fixed before the regime (`ZeroCouplingSetting.levelPairSetting`), with a chart at the
-    trivial pair (`ZeroCouplingSetting.levelPairSettingPresentation`); such numbers exist with
+    trivial pair (`ZeroCouplingSetting.familyPairSettingPresentation`); such numbers exist with
     `m_c` as large as wanted (`ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart`).
 * `R₀` and `P₀` are chosen before the setting of the chain, as in the source (the constants of
   Core `thm:minimiser` and `def:derived-minimiser` depend on `L` and `G` only): upstream's rate `δ`
@@ -79,7 +82,8 @@ derived here, as two separate theorems, from the families of order zero
 * [WL] `lem:zero-coupling-family`, `eq:zero-coupling-family`, `lem:infinite-volume`(ii).
 * Supplement `S-lem:zero-order-family`.
 * Core `def:regular-terms`, `thm:small-field-step`, `thm:background-field`(iii),
-  `prop:polarisation`, `lem:polarisation-covering`, `cor:infinite-volume-coefficient`.
+  `prop:polarisation`, `lem:polarisation-covering`, `eq:small-domain-agreement`,
+  `cor:infinite-volume-coefficient`.
 -/
 
 open Set
@@ -98,9 +102,8 @@ open Classical in
 `Cover.infinite_volume_coefficient`, Core `cor:infinite-volume-coefficient`): functions `f i` given
 by regular terms at the scale `j` (`RegularTermsPresentation`) on tori `𝕋_i`, each covering the
 previous one `L` times per side (`IsCover … 1`), with `32 M a_j ≤ ℓ_{𝕋_0}`, and with families which
-agree on the domains `X'` of
-`𝕋_{i+1}` small in `𝕋_i`: `𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the covering map `π` and the
-pair `q'` pulled back from `q` ([WL] `lem:infinite-volume`(ii)). -/
+agree on the domains of `𝕋_{i+1}` small in `𝕋_i` (`AgreeOnSmallDomains`, [WL]
+`lem:infinite-volume`(ii)). -/
 structure RegularTermsChain (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (m₀ : ℕ)
     (α₀ α₁ E₀ κ : ℝ) (j : ℕ) {c : ℕ → ℕ}
     (f : ∀ i, (Fin 4 × Site (c i) → GaugeGroup.LieSpace hG) → ℝ) where
@@ -112,16 +115,8 @@ structure RegularTermsChain (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) 
   thirtyTwo_le : 32 * ((rep 0).S.L : ℝ) ^ (rep 0).S.mM * sp (rep 0).S.L (rep 0).S.k j ≤
     ellT (rep 0).S.L (rep 0).S.mT
   /-- The families agree on the small domains. -/
-  agree : ∀ i, ∀ X' : Set (Tor (ellT (rep (i + 1)).S.L (rep (i + 1)).S.mT)),
-    IsLocDomain (rep (i + 1)).S j X' →
-    SmallIn (ellT (rep (i + 1)).S.L (rep (i + 1)).S.mT) (ellT (rep i).S.L (rep i).S.mT) X' →
-    IsLocDomain (rep i).S j (torCovT (coverMul (isCover i)) '' X') ∧
-    ∀ z' ∈ (rep (i + 1)).S.TL j ∩ X',
-    ∀ q ∈ pairSpace₂ (rep i).Q j (torCovT (coverMul (isCover i)) '' X') α₀ α₁,
-      pullPair (isCover i) X' q ∈ pairSpace₂ (rep (i + 1)).Q j X' α₀ α₁ →
-      (rep (i + 1)).terms.E X' (pullPair (isCover i) X' q) z' =
-        (rep i).terms.E (torCovT (coverMul (isCover i)) '' X') q
-          (torCovT (coverMul (isCover i)) z')
+  agree : ∀ i, AgreeOnSmallDomains (isCover i) (rep i).Q (rep (i + 1)).Q j α₀ α₁ (rep i).terms.E
+    (rep (i + 1)).terms.E
 
 /-- **Core `cor:infinite-volume-coefficient` for our coefficient, along a chain of functions given
 by regular terms**: for the sequence of domains `R₀` and the good derived constants `P₀` there is a
@@ -199,6 +194,43 @@ theorem ZeroCouplingSetting.eventually_regime_of_odd {p : ZeroCouplingSetting G 
   · exact h hL.1 hL.2
   · exact Filter.Eventually.of_forall fun P ↦ absurd ⟨P.odd_L, P.fortyNine_le_L⟩ hL
 
+/-- **Families along the chain which agree on the small domains give a chain of functions given by
+regular terms** (Core `prop:polarisation`, `eq:small-domain-agreement`): for good derived constants
+`P₀` and numbers `A` of a pair setting for them with `ϱ ≤ ϱ_b` and `β_d ≤ β_b` there is a radius
+`a > 0` such that, in every setting whose block size `L^e` is above the threshold of the numbers,
+for every torus `𝕋_m` of the chain which admits the step `n + 1` and every level `j + 1 ≤ n + 1`,
+families of regular terms `𝐄_i` of the level on the tori `𝕋_{m+i}`, in the pair settings of the
+numbers (`levelPairSetting`), which give functions `f_i` of the unit fields and agree on the small
+domains of consecutive tori (`IsFamilyChain`), make `f_0, f_1, …` a chain of functions given by
+regular terms (`RegularTermsChain`), with the constants `min{α₀, a}`, `min{α₁, a}`, `E₀`, `κ`.  The
+radius is that at which the pairs of the charts lie in the pair spaces
+near `0` (`exists_eventually_currentPair_zoneE_mem`). -/
+theorem ZeroCouplingSetting.exists_nonempty_regularTermsChain [ConnectedSpace G.carrier]
+    (hL : Odd L) (h3 : 3 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good)
+    {A : PairSettingNumbers P₀} (hϱ : P₀.ϱ ≤ A.layer.ϱb) (hβd : A.βd ≤ P₀.βb) :
+    ∃ a : ℝ, 0 < a ∧ ∀ (P : ZeroCouplingSetting G L) (hM : A.blockThreshold ≤ L ^ P.e)
+      {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → ∀ {n m : ℕ},
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1))
+        {f : ∀ i : ℕ, (Fin 4 × Site ((P.chainScales n (m + i)).cellNum (j + 1)) →
+          GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ}
+        (T : ∀ i : ℕ,
+          RegularTerms (P.levelPairSetting A hM n (m + i) j j.is_le) (j + 1) α₀ α₁ E₀ κ)
+        (const : ℕ → ℂ), IsFamilyChain f T const →
+        Nonempty (RegularTermsChain G.lieInput_of_compactSpace (refSeqDom L hL h3) P₀ P.e
+          (min α₀ a) (min α₁ a) E₀ κ (j + 1) f) := by
+  obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_zoneE_mem G _ G.isClosed_mats
+    G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
+  refine ⟨a, ha, fun P hM α₀ α₁ E₀ κ h₀ h₁ n m hm j f T const hT ↦ ⟨{
+    rep := fun i ↦ P.familyPairSettingPresentation hL h3 hP₀ hϱ hβd hM
+      (hm.torusChain_mono (Nat.le_add_right m i))
+      (fun c ↦ hc (P.levelSeqDom n (m + i) j j.is_le) (P.levelPairSetting A hM n (m + i) j j.is_le)
+        rfl (.refl _) hϱ (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM) c
+        (lt_min h₀ ha) (lt_min h₁ ha) (min_le_right _ _) (min_le_right _ _))
+      ((T i).mono (min_le_left _ _) (min_le_left _ _)) (const i) (hT.isFamilyOf i)
+    isCover := fun i ↦ P.isCover_levelSeqDom n (m + i) j j.is_le
+    thirtyTwo_le := P.thirtyTwo_mul_pow_mul_sp_le_ellT j.is_le hm
+    agree := fun i ↦ (hT.agree i).mono (min_le_left _ _) (min_le_left _ _) }⟩⟩
+
 /-- **Along the chain, the functionals of the levels are given by regular terms** ([WL]
 `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`, and [WL]
 `lem:infinite-volume`(ii) for the agreement): for `𝔤` simple there are a sequence of domains `R₀`
@@ -218,7 +250,7 @@ input of the rate of the coefficients at zero coupling, through upstream's
 `Cover.infinite_volume_coefficient`.  It is derived from the families of order zero along the
 chain, in the pair settings of numbers fixed before the regime
 (`exists_regularTerms_levelFunction_chain`), read in upstream's language by
-`levelPairSettingPresentation`.
+`exists_nonempty_regularTermsChain`.
 The hypotheses `L` odd and `L ≥ 49` are the assumptions of the Core on the blocking factor:
 `L` odd and `L ≥ 3` (`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
 `SeqDom.three_le_L`; without them there is no sequence `R₀` with blocking factor `L`), and
@@ -237,29 +269,15 @@ theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpa
             Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1)
               fun i ↦ P.levelFunction n (m + i) j) := by
   have h3 : 3 ≤ L := by omega
-  obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
+  obtain ⟨P₀, A, κ, ⟨hP₀, hϱ, hβd, hκ⟩, hB⟩ :=
     ZeroCouplingSetting.exists_regularTerms_levelFunction_chain (G := G) hL h49 hsimple
-  obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_zoneE_mem G _ G.isClosed_mats
-    G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
+  obtain ⟨a, ha, hchain⟩ := ZeroCouplingSetting.exists_nonempty_regularTermsChain hL h3 hP₀ hϱ hβd
   refine ⟨refSeqDom L hL h3, P₀, rfl, hP₀, ?_⟩
   filter_upwards [hB, ZeroCouplingSetting.eventually_blockThreshold_le A] with P hP hM
   obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
   refine ⟨min α₀ a, min α₁ a, E₀, κ, lt_min h₀ ha, lt_min h₁ ha, hE, hκ, fun n m hm j ↦ ?_⟩
-  obtain ⟨T, const, hT, hagree⟩ := hP hM n m hm j
-  have h0 : min α₀ a ≤ α₀ := min_le_left _ _
-  have h1 : min α₁ a ≤ α₁ := min_le_left _ _
-  exact ⟨{
-    rep := fun i ↦ P.levelPairSettingPresentation hL h3 hP₀ hϱ hβd hM
-      (hm.torusChain_mono (Nat.le_add_right m i))
-      (fun c ↦ hc (P.levelSeqDom n (m + i) j j.is_le) (P.levelPairSetting A hM n (m + i) j j.is_le)
-        rfl (.refl _) hϱ (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM) c
-        (lt_min h₀ ha) (lt_min h₁ ha) (min_le_right _ _) (min_le_right _ _))
-      ((T i).mono h0 h1) (const i) ((hT i).mono h0 h1)
-    isCover := fun i ↦ P.isCover_levelSeqDom n (m + i) j j.is_le
-    thirtyTwo_le := P.thirtyTwo_mul_pow_mul_sp_le_ellT j.is_le hm
-    agree := fun i X' hX' hsm ↦ ⟨(hagree i X' hX' hsm).1, fun z' hz' q hq hq' ↦
-      (hagree i X' hX' hsm).2 z' hz' q (RetainedSmallField.pairSpace_mono h0 h1 hq)
-        (RetainedSmallField.pairSpace_mono h0 h1 hq')⟩ }⟩
+  obtain ⟨T, const, hT⟩ := hP hM n m hm j
+  exact hchain P hM h₀ h₁ hm j T const hT
 
 /-- **The functionals of the levels are given by regular terms** ([WL]
 `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`): for `𝔤` simple there are a
@@ -278,7 +296,7 @@ the chain of `exists_regularTermsChain_levelFunction` (`RegularTermsChain.rep`),
 so that Core `prop:polarisation` for the levels does not need the agreement of the families
 along the chain in its statement.  It is derived from the family of order zero, in the pair setting
 of numbers fixed before the regime (`exists_regularTerms_levelFunction`), read in upstream's
-language by `levelPairSettingPresentation`.
+language by `familyPairSettingPresentation`.
 The hypotheses `L` odd and `L ≥ 49` are the assumptions of the Core on the blocking factor:
 `L` odd and `L ≥ 3` (`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
 `SeqDom.three_le_L`; without them there is no sequence `R₀` with blocking factor `L`), and
@@ -297,7 +315,7 @@ theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
             Nonempty (RegularTermsPresentation G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ
               (j + 1) (P.levelFunction n m j)) := by
   have h3 : 3 ≤ L := by omega
-  obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
+  obtain ⟨P₀, A, κ, ⟨hP₀, hϱ, hβd, hκ⟩, hB⟩ :=
     ZeroCouplingSetting.exists_regularTerms_levelFunction (G := G) hL h49 hsimple
   obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_zoneE_mem G _ G.isClosed_mats
     G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
@@ -306,10 +324,10 @@ theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
   obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
   refine ⟨min α₀ a, min α₁ a, E₀, κ, lt_min h₀ ha, lt_min h₁ ha, hE, hκ, fun n m hm j ↦ ?_⟩
   obtain ⟨T, const, hT⟩ := hP hM n m hm j
-  exact ⟨P.levelPairSettingPresentation hL h3 hP₀ hϱ hβd hM hm
+  exact ⟨P.familyPairSettingPresentation hL h3 hP₀ hϱ hβd hM hm
     (fun c ↦ hc (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) rfl
       (.refl _) hϱ (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM) c (lt_min h₀ ha)
       (lt_min h₁ ha) (min_le_right _ _) (min_le_right _ _))
-    (T.mono (min_le_left _ _) (min_le_left _ _)) const (hT.mono _ _)⟩
+    (T.mono (min_le_left _ _) (min_le_left _ _)) const hT⟩
 
 end CoreLean.WilsonLoop

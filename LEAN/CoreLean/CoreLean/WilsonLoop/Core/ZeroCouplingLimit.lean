@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 import CoreLean.WilsonLoop.Core.LevelRegularTerms
 
@@ -24,10 +25,17 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
 * `CoreLean.WilsonLoop.exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le`: the rate of [WL]
   `lem:infinite-volume`(iii), `|β(F_m) - b_{n+1}| ≤ C e^{-ℓ_𝕋/(16 M a_{n+1})}` on the tori of the
   chain which admit the step `n + 1`, from the chain of functions given by regular terms
-  (`exists_regularTermsChain_levelFunction`, sorried) and Core `cor:infinite-volume-coefficient`
+  (`exists_regularTermsChain_levelFunction`, which rests on the sorried families of order zero,
+  `exists_localRegularTerms_normalisationFamily_chain`) and Core `cor:infinite-volume-coefficient`
   for it (`RegularTermsChain.exists_abs_polarisationBeta_sub_le`).
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.tendsto_zeroCouplingMoment_of_abs_sub_le`: moments which
-  approach a number at that rate converge to it.
+* `CoreLean.WilsonLoop.RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le`: that rate,
+  in the regime, for the coefficients of every chain of functions of the unit fields given by
+  regular terms on the tori of the step `n + 1`, with one constant for all the chains;
+  `RegularTermsChain.eventually_exists_tendsto_polarisationBeta`: the coefficients of functions
+  which form such a chain from every torus which admits the step on converge at that rate.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.tendsto_exp_neg_cellNum_div`: the rate tends to `0` along
+  the chain; `tendsto_of_abs_sub_le_exp_neg_cellNum`: numbers which approach `b` at that rate
+  converge to `b`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMoment_eq_zeroCouplingMoment`: the moment of the
   level `j + 1` on `𝕋_m` of the step `n + 1` is the moment `β(F_{m+n-j})` of the step `j + 1`, on
   the same torus (the change of units, `Core/LevelFunctionDilation.lean`).
@@ -153,25 +161,133 @@ theorem exp_neg_cellNum_div_le {n m i : ℕ} (hi : i ≤ n + 1) :
   calc (L : ℝ) ^ (m + 1) / 8 * (16 * L ^ P.e) = 2 * L ^ (P.e + m + 1) := by ring
     _ ≤ _ := hle
 
-/-- **The moments converge at the rate of the chain**: if `β(F_m)` is within
-`C e^{-cellNum (n + 1) / (16 L^e)}` of `b` on all tori `𝕋_m` of the chain from some `m` on, then
-`β(F_m) → b`, the bound being at most `C e^{-L^{m+1}/8}` (`exp_neg_cellNum_div_le`). -/
-theorem tendsto_zeroCouplingMoment_of_abs_sub_le {n : ℕ} {b C : ℝ} (hC : 0 ≤ C)
-    (h : ∀ᶠ m in atTop, |zeroCouplingMoment P n m - b| ≤
-      C * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e))) :
-    Tendsto (zeroCouplingMoment P n) atTop (𝓝 b) := by
-  have hL : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by have := P.three_le_L; omega)
-  have hexp : Tendsto (fun m : ℕ ↦ C * Real.exp (-((L : ℝ) ^ (m + 1) / 8))) atTop (𝓝 0) := by
-    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp <|
-      ((tendsto_pow_atTop_atTop_of_one_lt hL).comp (tendsto_add_atTop_nat 1)).atTop_div_const
-        (by norm_num : (0 : ℝ) < 8)).const_mul C)
-  refine tendsto_iff_dist_tendsto_zero.2 <| squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg)
-    ?_ hexp
-  filter_upwards [h] with m hm
-  rw [Real.dist_eq]
-  exact hm.trans (mul_le_mul_of_nonneg_left (P.exp_neg_cellNum_div_le le_rfl) hC)
+/-- **The factor of the rate tends to `0` along the chain**: `e^{-cellNum i / (16 L^e)} → 0` for
+every lattice `T^{(i)}`, whose side tends to infinity (`Scales.tendsto_cellNum_torusChain`). -/
+theorem tendsto_exp_neg_cellNum_div (n i : ℕ) :
+    Tendsto (fun m ↦ Real.exp (-((P.chainScales n m).cellNum i : ℝ) / (16 * L ^ P.e))) atTop
+      (𝓝 0) := by
+  have hL : (0 : ℝ) < 16 * L ^ P.e := by have := P.odd_L.pos; positivity
+  simp_rw [neg_div]
+  exact Real.tendsto_exp_neg_atTop_nhds_zero.comp
+    ((tendsto_natCast_atTop_atTop.comp (Scales.tendsto_cellNum_torusChain i)).atTop_div_const hL)
+
+/-- **Numbers on the tori of the chain converge at the rate of the chain**: if `u_m` is within
+`C e^{-cellNum i / (16 L^e)}` of `b` on all tori `𝕋_m` of the chain from some `m` on, then
+`u_m → b` (`tendsto_exp_neg_cellNum_div`). -/
+theorem tendsto_of_abs_sub_le_exp_neg_cellNum {n i : ℕ} {u : ℕ → ℝ} {b C : ℝ}
+    (h : ∀ᶠ m in atTop, |u m - b| ≤
+      C * Real.exp (-((P.chainScales n m).cellNum i : ℝ) / (16 * L ^ P.e))) :
+    Tendsto u atTop (𝓝 b) :=
+  tendsto_iff_norm_sub_tendsto_zero.2 <| squeeze_zero' (.of_forall fun _ ↦ norm_nonneg _) h <| by
+    simpa using (P.tendsto_exp_neg_cellNum_div n i).const_mul C
+
+/-- `tendsto_of_abs_sub_le_exp_neg_cellNum` for a bound on the tori `𝕋_m, 𝕋_{m+1}, …`. -/
+theorem tendsto_of_abs_sub_le_exp_neg_cellNum_add {n i : ℕ} (m : ℕ) {u : ℕ → ℝ} {b C : ℝ}
+    (h : ∀ k, |u (m + k) - b| ≤
+      C * Real.exp (-((P.chainScales n (m + k)).cellNum i : ℝ) / (16 * L ^ P.e))) :
+    Tendsto u atTop (𝓝 b) :=
+  P.tendsto_of_abs_sub_le_exp_neg_cellNum <| eventually_atTop.2 ⟨m, fun m' hm' ↦ by
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm'
+    exact h k⟩
+
+/-- **The numbers which the chains from different tori approach are the same**: if from every torus
+`𝕋_m` which admits the step `n + 1` on, the numbers `u_m, u_{m+1}, …` approach some number at the
+rate `C e^{-cellNum (n + 1) / (16 L^e)}`, then `u_m` converges to a number `b`, and is within that
+rate of `b` on every torus which admits the step.  Some torus does
+(`Scales.eventually_admitsStep_torusChain`). -/
+theorem exists_tendsto_of_abs_sub_le_exp_neg_cellNum_add {n : ℕ} {u : ℕ → ℝ} {C : ℝ}
+    (h : ∀ m, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∃ b, ∀ k, |u (m + k) - b| ≤
+      C * Real.exp (-((P.chainScales n (m + k)).cellNum (n + 1) : ℝ) / (16 * L ^ P.e))) :
+    ∃ b, Tendsto u atTop (𝓝 b) ∧ ∀ m, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      |u m - b| ≤ C * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
+  obtain ⟨m₀, hm₀⟩ := (Scales.eventually_admitsStep_torusChain (hL := P.odd_L)
+    (h3 := P.three_le_L) (n := n) (e := P.e)).exists
+  obtain ⟨b, hb⟩ := h m₀ hm₀
+  have hlim := P.tendsto_of_abs_sub_le_exp_neg_cellNum_add m₀ hb
+  refine ⟨b, hlim, fun m hm ↦ ?_⟩
+  obtain ⟨b', hb'⟩ := h m hm
+  obtain rfl := tendsto_nhds_unique (P.tendsto_of_abs_sub_le_exp_neg_cellNum_add m hb') hlim
+  exact hb' 0
 
 end ZeroCouplingSetting
+
+open Lattices RetainedSmallField in
+/-- **The rate along the chain in the regime** (Core `cor:infinite-volume-coefficient`,
+`eq:infinite-volume-coefficient` with `δ_4 = (4M)^{-1}`, `M = L^e`): for good derived constants `P₀`
+at a sequence of domains `R₀` with blocking factor `L`, in the regime, for all constants
+`α₀, α₁, E₀ > 0`, `κ ≥ κ₁ + 2⁷` there is a number `C ≥ 0` such that, for every step `n + 1` and
+every torus `𝕋_m` of its chain, the coefficients `β(f_i)` of a chain of functions `f_i` of the unit
+fields of the step on `𝕋_{m+i}` given by regular terms with these constants (`RegularTermsChain`)
+approach a number `b` at the rate `|β(f_i) - b| ≤ C e^{-cellNum (n + 1) / (16 M)}`.  It is
+`RegularTermsChain.exists_abs_polarisationBeta_sub_le`, whose rate `δ₄ = ¼ min{δ, M⁻¹}` is `(4M)⁻¹`
+in the regime, since `δ` depends on `R₀`, `P₀` only. -/
+theorem RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) {R₀ : SeqDom} (hR₀ : R₀.L = L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → 0 < E₀ →
+      2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ →
+      ∃ C : ℝ, 0 ≤ C ∧ ∀ {n m : ℕ}
+        {f : ∀ i : ℕ, (Fin 4 × Site ((P.chainScales n (m + i)).cellNum (n + 1)) →
+          GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ},
+        RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (n + 1)
+          (c := fun i ↦ (P.chainScales n (m + i)).cellNum (n + 1)) f →
+        ∃ b : ℝ, ∀ i, |polarisationBeta (d := 2) (f i) - b| ≤
+          C * Real.exp
+            (-((P.chainScales n (m + i)).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
+  obtain ⟨δ, hδ, hcoeff⟩ := RegularTermsChain.exists_abs_polarisationBeta_sub_le
+    G.lieInput_of_compactSpace (_root_.CoreLean.GaugeGroup.isClosed_mats G) G.isConnected_carrier
+    hsimple R₀ P₀ hP₀
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2
+    ⟨1, one_pos, ⌈δ⁻¹⌉₊, fun _ _ h ↦ h⟩] with P hδM α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ
+  obtain ⟨C, hC, hcoeff⟩ := hcoeff P.e hα₀ hα₁ hE₀ hκ
+  -- `δ₄ = ¼ min{δ, M⁻¹} = (4M)⁻¹`, since `δ` depends on `R₀`, `P₀` only and `M = L^e ≥ δ⁻¹`
+  have hmin : min δ ((L : ℝ) ^ P.e)⁻¹ = ((L : ℝ) ^ P.e)⁻¹ := min_eq_right <|
+    inv_le_of_inv_le₀ hδ <| (Nat.le_ceil _).trans (by exact_mod_cast hδM)
+  refine ⟨C, hC, fun {n m f} r ↦ ?_⟩
+  obtain ⟨b, hb⟩ := hcoeff r
+  refine ⟨b, fun i ↦ ?_⟩
+  have h : |polarisationBeta (d := 2) (f i) - b| ≤ C * Real.exp
+      (-(((L : ℝ) ^ P.e)⁻¹ / 4) * (P.chainScales n (m + i)).cellNum (n + 1) / 4) := by
+    have h := hb i
+    rwa [hR₀, hmin] at h
+  refine h.trans_eq (congrArg (C * Real.exp ·) ?_)
+  field_simp
+  ring
+
+open Lattices RetainedSmallField in
+/-- **The limit along the chain and its rate, in the regime** (Core
+`cor:infinite-volume-coefficient`, `eq:infinite-volume-coefficient` with `δ_4 = (4M)^{-1}`,
+`M = L^e`): for good derived constants `P₀` at a sequence of domains `R₀` with blocking factor `L`,
+in the regime, for all constants `α₀, α₁, E₀ > 0`, `κ ≥ κ₁ + 2⁷` there is a number `C ≥ 0` such that
+the following holds for every step `n + 1`.  Let `f_m` be functions of the unit fields of the step
+on the tori `𝕋_m` of its chain such that, from every torus `𝕋_m` which admits the step on,
+`f_m, f_{m+1}, …` is a chain of functions given by regular terms with these constants
+(`RegularTermsChain`).  Then the coefficients `β(f_m)` converge to a number `b`, and
+`|β(f_m) - b| ≤ C e^{-cellNum (n + 1) / (16 M)}` on every torus which admits the step.
+
+On the chain from one torus this is
+`RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le`; the chains from two tori have the
+same limit (`ZeroCouplingSetting.exists_tendsto_of_abs_sub_le_exp_neg_cellNum_add`). -/
+theorem RegularTermsChain.eventually_exists_tendsto_polarisationBeta [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) {R₀ : SeqDom} (hR₀ : R₀.L = L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → 0 < E₀ →
+      2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ →
+      ∃ C : ℝ, 0 ≤ C ∧ ∀ {n : ℕ}
+        {f : ∀ m : ℕ, (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ},
+        (∀ m, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+          Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (n + 1)
+            (c := fun i ↦ (P.chainScales n (m + i)).cellNum (n + 1)) fun i ↦ f (m + i))) →
+        ∃ b : ℝ, Tendsto (fun m ↦ polarisationBeta (d := 2) (f m)) atTop (𝓝 b) ∧
+          ∀ m, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+            |polarisationBeta (d := 2) (f m) - b| ≤
+              C * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
+  filter_upwards [RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le hsimple hR₀ hP₀]
+    with P hcoeff α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ
+  obtain ⟨C, hC, hcoeff⟩ := hcoeff hα₀ hα₁ hE₀ hκ
+  exact ⟨C, hC, fun hf ↦ P.exists_tendsto_of_abs_sub_le_exp_neg_cellNum_add fun m hm ↦
+    (hf m hm).elim hcoeff⟩
 
 /-- **The rate of the limit `b_{n+1}`** ([WL] `lem:infinite-volume`(iii) for the family of order
 zero, with Supplement `S-lem:zero-order-family`, Core `cor:infinite-volume-coefficient` and
@@ -188,11 +304,10 @@ shift of the chain drops only tori of side at most `2L^e < 64 L^e` in the units 
 admit no step.  The Lie algebra is simple, as in the Core; the polarisation coefficient of Lean
 may make this unnecessary (`Core/ZeroCouplingLimit.lean`, implementation notes).
 
-The proof: the functionals `F_{m+i}` of the tori from `𝕋_m` on form a chain of functions given by
-regular terms (`exists_regularTermsChain_levelFunction`), whose coefficients approach a number `b`
-at the rate `C e^{-δ₄ c_i/4}` (`RegularTermsChain.exists_abs_polarisationBeta_sub_le`, Core
-`cor:infinite-volume-coefficient`); in the regime `δ₄ = (4M)⁻¹`, and `b = b_{n+1}` since the
-moments converge to it (`tendsto_zeroCouplingMoment_of_abs_sub_le`). -/
+The proof: the functionals `F_m, F_{m+1}, …` of the tori from `𝕋_m` on form a chain of functions
+given by regular terms (`exists_regularTermsChain_levelFunction`), so their coefficients converge at
+that rate (`RegularTermsChain.eventually_exists_tendsto_polarisationBeta`, Core
+`cor:infinite-volume-coefficient`), and the limit is `b_{n+1}`. -/
 theorem exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∀ n m : ℕ,
@@ -202,35 +317,15 @@ theorem exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le [ConnectedSpace G
   refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h49 ↦ ?_
   obtain ⟨R₀, P₀, hR₀, hP₀, hchain⟩ :=
     ZeroCouplingSetting.exists_regularTermsChain_levelFunction (G := G) hL h49 hsimple
-  obtain ⟨δ, hδ, hcoeff⟩ := RegularTermsChain.exists_abs_polarisationBeta_sub_le
-    G.lieInput_of_compactSpace (_root_.CoreLean.GaugeGroup.isClosed_mats G) G.isConnected_carrier
-    hsimple R₀ P₀ hP₀
-  filter_upwards [hchain, ZeroCouplingSetting.eventually_regime_iff.2
-    ⟨1, one_pos, ⌈δ⁻¹⌉₊, fun _ _ h ↦ h⟩] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hchain⟩ hδM
-  obtain ⟨C, hC, hcoeff⟩ := hcoeff P.e hα₀ hα₁ hE₀ hκ
-  -- `δ₄ = ¼ min{δ, M⁻¹} = (4M)⁻¹`, since `δ` depends on `R₀`, `P₀` only and `M = L^e ≥ δ⁻¹`
-  have hmin : min δ ((L : ℝ) ^ P.e)⁻¹ = ((L : ℝ) ^ P.e)⁻¹ := min_eq_right <|
-    inv_le_of_inv_le₀ hδ <| (Nat.le_ceil _).trans (by exact_mod_cast hδM)
-  refine ⟨C, hC, fun n m hm ↦ ?_⟩
-  -- the functionals `F_{m+i}` form a chain of functions given by regular terms; their
-  -- coefficients `β(F_{m+i})` approach a number `b`, which is therefore `b_{n+1}`
-  obtain ⟨r⟩ := hchain n m hm (Fin.last n)
-  obtain ⟨b, hb⟩ := hcoeff r
-  have key (i : ℕ) : |zeroCouplingMoment P n (m + i) - b| ≤
-      C * Real.exp (-((P.chainScales n (m + i)).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
-    have h : |zeroCouplingMoment P n (m + i) - b| ≤ C * Real.exp
-        (-(((L : ℝ) ^ P.e)⁻¹ / 4) * (P.chainScales n (m + i)).cellNum (n + 1) / 4) := by
-      have h := hb i
-      rwa [hR₀, hmin] at h
-    refine h.trans_eq (congrArg (C * Real.exp ·) ?_)
-    field_simp
-    ring
-  obtain rfl : zeroCouplingCoeff P n = b :=
-    zeroCouplingCoeff_eq_of_tendsto <| P.tendsto_zeroCouplingMoment_of_abs_sub_le hC <|
-      eventually_atTop.2 ⟨m, fun m' hm' ↦ by
-        obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hm'
-        exact key i⟩
-  simpa only [add_zero] using key 0
+  filter_upwards [hchain,
+    RegularTermsChain.eventually_exists_tendsto_polarisationBeta hsimple hR₀ hP₀]
+    with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hchain⟩ hcoeff
+  obtain ⟨C, hC, hcoeff⟩ := hcoeff hα₀ hα₁ hE₀ hκ
+  refine ⟨C, hC, fun n ↦ ?_⟩
+  obtain ⟨b, hlim, hb⟩ := hcoeff (f := fun m ↦ P.levelFunction n m (Fin.last n))
+    fun m hm ↦ hchain n m hm (Fin.last n)
+  obtain rfl : zeroCouplingCoeff P n = b := zeroCouplingCoeff_eq_of_tendsto hlim
+  exact hb
 
 /-- **The rate of the limit `b_{j+1}` at every level** of the tori of the chain for the step
 `n + 1` which admit that step:
@@ -274,14 +369,14 @@ theorem exists_abs_levelMoment_sub_zeroCouplingCoeff_le_uniform [ConnectedSpace 
 
 /-- **The moments `β(F_m)` converge to `b_{n+1}`** along the chain, in the regime
 ([WL] `lem:infinite-volume`(iii)): the rate
-`exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le`, at most `C e^{-L^{m+1}/8}`, on the tori
-which admit the step, which are eventually all (`Scales.eventually_admitsStep_torusChain`). -/
+`exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le` tends to `0`, and holds on the tori which
+admit the step, which are eventually all (`Scales.eventually_admitsStep_torusChain`). -/
 theorem tendsto_zeroCouplingMoment [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
       Tendsto (zeroCouplingMoment P n) atTop (𝓝 (zeroCouplingCoeff P n)) := by
   filter_upwards [exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le hsimple] with
-    P ⟨C, hC, h⟩ n
-  exact P.tendsto_zeroCouplingMoment_of_abs_sub_le hC <|
+    P ⟨C, _, h⟩ n
+  exact P.tendsto_of_abs_sub_le_exp_neg_cellNum <|
     Scales.eventually_admitsStep_torusChain.mono fun m hm ↦ h n m hm
 
 /-- **The limit `b_{n+1}` exists** ([WL] `lem:infinite-volume`(iii)), in the regime: the moments
