@@ -103,10 +103,9 @@ theorem measurable_nearFields (X : t.label.largeComponents) : Measurable (f.near
 /-- **The integral `𝐓'_n(X)` over the old fields of a component** `X` (Core, `thm:r-operation`(v),
 `lem:stage-coordinates`), as data: coordinates `β` with a σ-finite measure `ν`, the old fields of
 `X` as a function `point (W, β)` of the field `W` on the bonds of `X` off its box and of `β`, and a
-density `dens (W, β)`, the Jacobian on the domain of the coordinates and `0` off it.  The value
-`base` of the old fields of `X` is the one at which the parts of the state which the new label does
-not read are evaluated.  What makes it the integral of the Core is
-`ComponentIntegral.IsChangeOfVariables`. -/
+density `dens (W, β)`, the Jacobian on the domain of the coordinates and `0` off it.  What makes it
+the integral of the Core is `ComponentIntegral.IsChangeOfVariables`, with
+`ComponentIntegral.IsOverSlab`. -/
 structure ComponentIntegral (X : t.label.largeComponents) where
   /-- The coordinates of the old fields of `X`. -/
   Coord : Type
@@ -120,8 +119,6 @@ structure ComponentIntegral (X : t.label.largeComponents) where
   /-- The density of the integral: the Jacobian, and `0` off the domain of the coordinates. -/
   dens : (t.label.offBoxBonds P X → G.carrier) × Coord → ℝ≥0
   measurable_dens : Measurable dens
-  /-- A value of the old fields of `X`. -/
-  base : f.Φ X
 
 attribute [instance] ComponentIntegral.measurableSpace ComponentIntegral.sigmaFinite
 
@@ -133,6 +130,35 @@ construction is `ROperationData.IsConstruction`. -/
 structure ROperationData where
   /-- The integral over the old fields of the component `X`. -/
   integral : ∀ X : t.label.largeComponents, f.ComponentIntegral P X
+  /-- Values of the old fields.  Those of the first class are the values at which the parts of the
+  state which the new label does not read are evaluated. -/
+  base : f.Fields
+
+/-- The integral `0`, without coordinates. -/
+instance (X : t.label.largeComponents) : Inhabited (f.ComponentIntegral P X) where
+  default :=
+    { Coord := Empty
+      ν := 0
+      point := fun p ↦ p.2.elim
+      measurable_point := measurable_of_empty _
+      dens := fun p ↦ p.2.elim
+      measurable_dens := measurable_of_empty _ }
+
+open Classical in
+/-- **The data of the operation from integrals at the small and old components**: the operation
+integrates over the old fields of these components only, so the integral at the others is `0`. -/
+def ROperationData.ofSmallOld (K : ∀ X : t.label.largeComponents,
+    t.label.IsSmallOld P.toOperationParams X → f.ComponentIntegral P X) (base : f.Fields) :
+    f.ROperationData P where
+  integral X := if h : t.label.IsSmallOld P.toOperationParams X then K X h else default
+  base := base
+
+variable {f P} in
+theorem ROperationData.integral_ofSmallOld {K : ∀ X : t.label.largeComponents,
+    t.label.IsSmallOld P.toOperationParams X → f.ComponentIntegral P X} {base : f.Fields}
+    {X : t.label.largeComponents} (h : t.label.IsSmallOld P.toOperationParams X) :
+    (ROperationData.ofSmallOld f P K base).integral X = K X h :=
+  dite_eq_left h
 
 namespace ComponentIntegral
 
@@ -167,14 +193,12 @@ def IsOverSlab : Prop :=
 /-- **The integral is a change of variables on the set `S`** (Core, `lem:stage-coordinates`(iii),
 `eq:stage-jacobian`): the measure `J(W, β) dW dν(β)`, `dW` the Haar measure of the field on the
 bonds of `X` off its box, is carried by `(W, β) ↦ (W, φ_X(W, β))` to the Haar measure of the old
-Haar field near `X` times `τ_X`, restricted to `S`; and the old fields lie over `W`
-(`IsOverSlab`). -/
+Haar field near `X` times `τ_X`, restricted to `S`. -/
 structure IsChangeOfVariables (S : Set (f.NearFields P X)) : Prop where
   measurableSet : MeasurableSet S
   map_oldFields : (((Measure.pi fun _ ↦ haar G).prod K.ν).withDensity
     fun p ↦ (K.dens p : ℝ≥0∞)).map K.oldFields =
       ((Measure.pi fun _ ↦ haar G).prod (f.τ X)).restrict S
-  isOverSlab : K.IsOverSlab
 
 end ComponentIntegral
 
@@ -188,9 +212,9 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 
 /-- **The properties of the integrals of a term of the construction** (Core,
 `lem:stage-coordinates`, `thm:r-operation`(v)), for every small and old component `X`: the integral
-is a change of variables on a set which carries the integrand of the term times `Π^Θ_X`; its masses
-are bounded; and it does not vanish where the test function of a new label in which `X` is of the
-first class does not. -/
+is a change of variables on a set which carries the integrand of the term times `Π^Θ_X`; the old
+fields which it gives lie over the field `V_n` on the slab; its masses are bounded; and it does not
+vanish where the test function of a new label in which `X` is of the first class does not. -/
 structure _root_.CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.IsConstruction
     [NeZero N] (D : f.ROperationData P) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ) : Prop where
   /-- `eq:stage-jacobian`, on a set which carries the integrand times `Π^Θ_X`. -/
@@ -198,6 +222,10 @@ structure _root_.CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.Is
     t.label.IsSmallOld P.toOperationParams X →
       ∃ S, (D.integral X).IsChangeOfVariables S ∧ ∀ x, t.integrand x ≠ 0 →
         ∀ R, t.operationGaugeFactor P hL 𝔫 X R s x ≠ 0 → f.nearFields P X x ∈ S
+  /-- `eq:preparatory-field` on the slab: the old fields which the integral gives lie over the field
+  `V_n`. -/
+  isOverSlab : ∀ X : t.label.largeComponents, t.label.IsSmallOld P.toOperationParams X →
+    (D.integral X).IsOverSlab
   /-- The masses `∫ J(W, β) dν(β)` are bounded. -/
   exists_mass_le : ∀ X : t.label.largeComponents, t.label.IsSmallOld P.toOperationParams X →
     ∃ m : ℝ≥0, ∀ W, (D.integral X).mass W ≤ m

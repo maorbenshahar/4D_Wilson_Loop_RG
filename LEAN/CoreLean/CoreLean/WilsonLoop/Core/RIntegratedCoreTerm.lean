@@ -322,14 +322,16 @@ theorem mass_ne_zero_of_mem_rHistory {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n)
 /-- **Almost every field of the new term at which its test function does not vanish lies in its
 history set** (Core, `def:density`(iv), the last sentence, for the terms of `𝐑ϱ`), for a term `τ_t`
 with this property, a choice which treats small and old components, integrals over the first class
-which are changes of variables, and which do not vanish at almost every field at which the new test
-function does not.  At every old field over such a field, where the density of the integrals does
-not vanish, the old `χ_n(Ω_n)` does not vanish (`HistoryTests.labelTest_ne_zero_of_rLabel`), so
-almost every one lies in the history set of `τ_t` (`ae_ae_oldPoint`), and they have positive measure
-because the integrals do not vanish.  Neither the integrand of `τ_t` nor the factors of the
-operation are read, and the sets of the changes of variables are arbitrary. -/
+which are changes of variables, whose old fields lie over `V_n` on the slabs, and which do not
+vanish at almost every field at which the new test function does not.  At every old field over such
+a field, where the density of the integrals does not vanish, the old `χ_n(Ω_n)` does not vanish
+(`HistoryTests.labelTest_ne_zero_of_rLabel`), so almost every one lies in the history set of `τ_t`
+(`ae_ae_oldPoint`), and they have positive measure because the integrals do not vanish.  Neither the
+integrand of `τ_t` nor the factors of the operation are read, and the sets of the changes of
+variables are arbitrary. -/
 theorem ae_history_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hD : ∀ X : ρ.first, ∃ S, (D.first X.2).IsChangeOfVariables S)
+    (hO : ∀ X : ρ.first, (D.first X.2).IsOverSlab)
     (hae : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history)
     (hmass : ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 → ∀ X : ρ.first,
@@ -352,8 +354,7 @@ theorem ae_history_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
   by_contra hne
   have hd : D.rDens (D.rBlock y) β ≠ 0 := fun h ↦ hne (by simp [h])
   have hχ' : t.testFunction c (D.oldPoint y β) ≠ 0 :=
-    c.historyTests.labelTest_ne_zero_of_rLabel hρ _ (fun b hb ↦ (D.toBlock_oldPoint_eq
-      (fun X ↦ let ⟨_, hS⟩ := hD X; hS.isOverSlab) y β hd
+    c.historyTests.labelTest_ne_zero_of_rLabel hρ _ (fun b hb ↦ (D.toBlock_oldPoint_eq hO y β hd
         fun X hX hbX ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX)).symm) hχ
   exact hβ0 ⟨⟨hβ hd hχ', hχ'⟩, hd⟩
 

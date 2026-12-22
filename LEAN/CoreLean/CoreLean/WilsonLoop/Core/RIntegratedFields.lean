@@ -182,7 +182,7 @@ the untreated ones, the old field `V_n`, a function of the old fields of the com
 def rRest (φ : f.RFields P hLR ρ) : GField G (C.cellNum n) := fun μ x ↦
   if h : ∃ Y : (t.label.rLabel ρ hLR).largeComponents, (μ, x) ∈ ρ.fieldBonds P Y.1 then
     (φ h.choose).2 ⟨_, h.choose_spec⟩
-  else f.rest (φ.join fun _ hX ↦ (D.first hX).base) μ x
+  else f.rest (φ.join fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩) μ x
 
 theorem measurable_rRest : Measurable (D.rRest hLR (ρ := ρ)) := by
   refine measurable_pi_iff.2 fun μ ↦ measurable_pi_iff.2 fun x ↦ ?_
@@ -212,7 +212,7 @@ variable {hLR ρ D} in
 theorem rRest_of_forall_notMem (φ : f.RFields P hLR ρ) {b : Fin 4 × Site (C.cellNum n)}
     (hb : ∀ Y : (t.label.rLabel ρ hLR).largeComponents, b ∉ ρ.fieldBonds P Y.1) :
     D.rRest hLR φ b.1 b.2 =
-      f.rest (φ.join fun _ hX ↦ (D.first hX).base) b.1 b.2 :=
+      f.rest (φ.join fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩) b.1 b.2 :=
   dite_eq_right (not_exists.2 hb)
 
 /-- **On the bonds of a component of the new label the new field `V_n` is a function of the fields
@@ -282,7 +282,7 @@ variable {hLR ρ} in
 /-- **The field of `τ_t` at which the state of the new term is read**: that over the field of the
 new term with the base values in the components of the first class. -/
 def basePoint (y : f.RSpace P hLR ρ) : t.Field :=
-  f.fibrePoint (y.2.join fun _ hX ↦ (D.first hX).base)
+  f.fibrePoint (y.2.join fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩)
     (GField.restrict t.haarBonds (D.rBlock y))
 
 theorem measurable_oldPoint :
