@@ -20,13 +20,12 @@ scales); in the new label of a component of the first class it is a Haar distrib
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Label.regionBonds`: the bonds of `T^{(n)}` which meet a component.
-* `CoreLean.WilsonLoop.Label.outerBonds`: those with no end in the box `Λ_X`.
-* `CoreLean.WilsonLoop.Label.slabBonds`, `CoreLean.WilsonLoop.Label.nearHaarBonds`: the outer bonds
-  which are not, and those which are, Haar distributed in the old label.
-* `CoreLean.WilsonLoop.Label.RChoice.fieldBonds`: the bonds of a component of the new label on which
-  the field `V_n` is a new field of the component: for a treated component all its bonds off the
-  slab, for an untreated one none.
+* `CoreLean.WilsonLoop.Label.offBoxBonds`: the bonds which meet a component
+  (`Label.regionBonds`) and have no end in its box `Λ_X`.
+* `CoreLean.WilsonLoop.Label.slabBonds`: those of them which are not Haar distributed in the old
+  label.
+* `CoreLean.WilsonLoop.Label.RChoice.fieldBonds`: the bonds on which the field `V_n` is a new field
+  of a treated component: all its bonds off the slab; for an untreated component none.
 
 ## Main statements
 
@@ -37,6 +36,10 @@ scales); in the new label of a component of the first class it is a Haar distrib
   the second class.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.disjoint_treatedBoxBonds_haarBonds`: no bond with an end in
   the box of a small and old component is Haar distributed in the old label.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.regionBonds_eq`,
+  `CoreLean.WilsonLoop.Label.RChoice.fieldBonds_eq`: the bonds of a small and old component are
+  those of the box, of the slab and the old Haar distributed ones near it, and the bonds with a new
+  field are the first and the last of these.
 
 ## References
 
@@ -58,39 +61,24 @@ open Cubes CubeGrid
 
 namespace Cubes
 
-variable {m : ℕ} [NeZero m] {X : Finset (Fin 4 → ZMod m)} {F : Finset (Finset (Fin 4 → ZMod m))}
+variable {m : ℕ} {X : Finset (Fin 4 → ZMod m)} {F : Finset (Finset (Fin 4 → ZMod m))}
+
+/-- **The components of `X` without the components `F` are the components of `X` not in `F`**
+(`SimpleGraph.parts_componentsIn_sdiff_sup` in the graph of the walls). -/
+theorem components_sdiff_biUnion (hF : F ⊆ components X) :
+    components (X \ F.biUnion id) = components X \ F := by
+  rw [components_eq_parts_componentsIn] at hF ⊢
+  rw [← sup_eq_biUnion, components_eq_parts_componentsIn]
+  exact SimpleGraph.parts_componentsIn_sdiff_sup hF
 
 /-- **Removing components keeps the others**: a cube which lies in none of the components `F` of `X`
 has the same component in `X` and in `X` without the components `F`. -/
 theorem component_sdiff_biUnion (hF : F ⊆ components X) {c : Fin 4 → ZMod m}
     (hc : c ∈ X \ F.biUnion id) : component (X \ F.biUnion id) c = component X c := by
   obtain ⟨hcX, hcF⟩ := mem_sdiff.1 hc
-  refine subset_antisymm (fun d hd ↦ ?_) ?_
-  · exact mem_component.2 ⟨(mem_sdiff.1 (mem_component.1 hd).1).1,
-      (mem_component.1 hd).2.mono sdiff_subset⟩
-  · refine (isConn_component hcX).subset_component (fun d hd ↦ mem_sdiff.2
-      ⟨component_subset _ _ hd, fun hdF ↦ hcF ?_⟩) (self_mem_component hcX)
-    obtain ⟨Y, hY, hdY⟩ := mem_biUnion.1 hdF
-    refine mem_biUnion.2 ⟨Y, hY, ?_⟩
-    rw [id, ← (component_eq_iff (hF hY)).2 hdY, component_eq_of_mem hd]
-    exact self_mem_component hcX
-
-/-- **The components of `X` without the components `F` are the components of `X` not in `F`.** -/
-theorem components_sdiff_biUnion (hF : F ⊆ components X) :
-    components (X \ F.biUnion id) = components X \ F := by
-  ext Y
-  simp only [mem_components, mem_sdiff (s := components X)]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    rw [component_sdiff_biUnion hF hc]
-    have hcX := (mem_sdiff.1 hc).1
-    exact ⟨⟨c, hcX, rfl⟩, fun h ↦ (mem_sdiff.1 hc).2
-      (mem_biUnion.2 ⟨_, h, self_mem_component hcX⟩)⟩
-  · rintro ⟨⟨c, hcX, rfl⟩, hY⟩
-    have hc : c ∈ X \ F.biUnion id := mem_sdiff.2 ⟨hcX, fun h ↦ by
-      obtain ⟨Y, hYF, hcY⟩ := mem_biUnion.1 h
-      exact hY ((component_eq_iff (hF hYF)).2 hcY ▸ hYF)⟩
-    exact ⟨c, hc, component_sdiff_biUnion hF hc⟩
+  have h : component X c ∈ components X \ F := mem_sdiff.2 ⟨mem_components.2 ⟨c, hcX, rfl⟩,
+    fun h ↦ hcF (mem_biUnion.2 ⟨_, h, self_mem_component hcX⟩)⟩
+  exact (component_eq_iff (components_sdiff_biUnion hF ▸ h)).2 (self_mem_component hcX)
 
 end Cubes
 
@@ -139,56 +127,41 @@ end Components
 section Bonds
 
 variable (ℓ) in
-/-- **The bonds of `T^{(n)}` which meet a component** `X` (Core, `def:density`(iv)). -/
-abbrev regionBonds (X : Finset (C.pi n ℓ.ord_le).Idx) : Finset (Fin 4 × Site (C.cellNum n)) :=
-  C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-
-variable (ℓ) in
-/-- **The outer bonds of a component** `X` (Core, `def:box-weight`(iv), `lem:stage-coordinates`):
-the bonds of `T^{(n)}` which meet `X` and have no end in its box `Λ_X`.  The field `V_n` on them is
-what the integral `𝐓'_n(X)` over the old fields of `X` reads. -/
-def outerBonds (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
+/-- **The bonds of a component off its box** (Core, `def:box-weight`(iv), `lem:stage-coordinates`):
+the bonds of `T^{(n)}` which meet `X` and have no end in its box `Λ_X`. -/
+def offBoxBonds (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
     Finset (Fin 4 × Site (C.cellNum n)) :=
   ℓ.regionBonds X \ ℓ.treatedBoxBonds P X
 
 variable (ℓ) in
-/-- **The slab of a component** `X`: the outer bonds which are not Haar distributed in the label.
-On them the field `V_n` of a term is a function of the fields of `X` (`def:density`(iv)). -/
+/-- **The slab of a component** `X`: the bonds of the component (`Label.componentBonds`), which are
+not Haar distributed in the label, off its box.  On them the field `V_n` of a term is a function of
+the fields of `X` (`def:density`(iv)). -/
 def slabBonds (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
     Finset (Fin 4 × Site (C.cellNum n)) :=
-  ℓ.outerBonds P X \ ℓ.haarBonds
-
-variable (ℓ) in
-/-- **The Haar distributed bonds near a component** `X`: the outer bonds which are not in the slab.
--/
-def nearHaarBonds (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
-    Finset (Fin 4 × Site (C.cellNum n)) :=
-  ℓ.outerBonds P X ∩ ℓ.haarBonds
+  ℓ.componentBonds X \ ℓ.treatedBoxBonds P X
 
 variable {P : ROperationParams} {X Y : Finset (C.pi n ℓ.ord_le).Idx}
   {b : Fin 4 × Site (C.cellNum n)}
 
-theorem mem_outerBonds :
-    b ∈ ℓ.outerBonds P X ↔ b ∈ ℓ.regionBonds X ∧ b ∉ ℓ.treatedBoxBonds P X :=
+theorem mem_offBoxBonds :
+    b ∈ ℓ.offBoxBonds P X ↔ b ∈ ℓ.regionBonds X ∧ b ∉ ℓ.treatedBoxBonds P X :=
   mem_sdiff
 
-theorem mem_slabBonds : b ∈ ℓ.slabBonds P X ↔ b ∈ ℓ.outerBonds P X ∧ b ∉ ℓ.haarBonds :=
-  mem_sdiff
+theorem mem_slabBonds : b ∈ ℓ.slabBonds P X ↔ b ∈ ℓ.offBoxBonds P X ∧ b ∉ ℓ.haarBonds := by
+  rw [slabBonds, mem_sdiff, mem_componentBonds, mem_offBoxBonds, and_right_comm]
 
-theorem mem_nearHaarBonds : b ∈ ℓ.nearHaarBonds P X ↔ b ∈ ℓ.outerBonds P X ∧ b ∈ ℓ.haarBonds :=
-  mem_inter
-
-theorem nearHaarBonds_subset_outerBonds : ℓ.nearHaarBonds P X ⊆ ℓ.outerBonds P X :=
-  inter_subset_left
-
-theorem nearHaarBonds_subset_haarBonds : ℓ.nearHaarBonds P X ⊆ ℓ.haarBonds :=
-  inter_subset_right
-
-theorem outerBonds_subset_regionBonds : ℓ.outerBonds P X ⊆ ℓ.regionBonds X :=
+theorem offBoxBonds_subset_regionBonds : ℓ.offBoxBonds P X ⊆ ℓ.regionBonds X :=
   sdiff_subset
 
-theorem slabBonds_subset_outerBonds : ℓ.slabBonds P X ⊆ ℓ.outerBonds P X :=
-  sdiff_subset
+theorem slabBonds_subset_offBoxBonds : ℓ.slabBonds P X ⊆ ℓ.offBoxBonds P X :=
+  fun _ h ↦ (mem_slabBonds.1 h).1
+
+theorem disjoint_slabBonds_haarBonds : Disjoint (ℓ.slabBonds P X) ℓ.haarBonds :=
+  disjoint_left.2 fun _ h ↦ (mem_slabBonds.1 h).2
+
+theorem disjoint_treatedBoxBonds_slabBonds : Disjoint (ℓ.treatedBoxBonds P X) (ℓ.slabBonds P X) :=
+  disjoint_sdiff
 
 /-- The bonds with an end in the box of a small and old component meet the component. -/
 theorem IsSmallOld.treatedBoxBonds_subset_regionBonds
@@ -211,6 +184,23 @@ theorem IsSmallOld.disjoint_treatedBoxBonds_haarBonds (hX : ℓ.IsSmallOld P.toO
   rcases Scales.mem_bondsMeeting.1 (ℓ.haarBonds_subset_innerBonds hb') with h' | h'
   exacts [mem_compl.1 hw.1 h', mem_compl.1 hw.2 h']
 
+/-- **The bonds of a small and old component are those of its box, its slab and the old Haar
+distributed bonds near it** (Core, `def:density`(iv), `def:box-weight`(iv)).  The three sets are
+disjoint: `disjoint_treatedBoxBonds_slabBonds`, `IsSmallOld.disjoint_treatedBoxBonds_haarBonds`,
+`disjoint_slabBonds_haarBonds`. -/
+theorem IsSmallOld.regionBonds_eq (hX : ℓ.IsSmallOld P.toOperationParams X) :
+    ℓ.regionBonds X =
+      ℓ.treatedBoxBonds P X ∪ ℓ.slabBonds P X ∪ ℓ.regionBonds X ∩ ℓ.haarBonds := by
+  refine subset_antisymm (fun b hb ↦ ?_) (union_subset (union_subset
+    hX.treatedBoxBonds_subset_regionBonds
+    (slabBonds_subset_offBoxBonds.trans offBoxBonds_subset_regionBonds)) inter_subset_left)
+  by_cases hbox : b ∈ ℓ.treatedBoxBonds P X
+  · exact mem_union_left _ (mem_union_left _ hbox)
+  by_cases hbh : b ∈ ℓ.haarBonds
+  · exact mem_union_right _ (mem_inter.2 ⟨hb, hbh⟩)
+  · exact mem_union_left _ (mem_union_right _
+      (mem_slabBonds.2 ⟨mem_offBoxBonds.2 ⟨hb, hbox⟩, hbh⟩))
+
 /-- A bond meets at most one component of `Z_n`. -/
 theorem eq_of_mem_regionBonds (hX : X ∈ ℓ.largeComponents) (hY : Y ∈ ℓ.largeComponents)
     (hbX : b ∈ ℓ.regionBonds X) (hbY : b ∈ ℓ.regionBonds Y) : X = Y :=
@@ -226,6 +216,21 @@ theorem RChoice.mem_bondsMeeting_region :
     b ∈ C.bondsMeeting n ℓ.ord_le ρ.region ↔ ∃ X ∈ ρ.treated, b ∈ ℓ.regionBonds X := by
   simp only [Scales.mem_bondsMeeting, ρ.mem_region, ← exists_or, ← and_or_left]
 
+/-- **The bonds of the relic regions of the new label** (Core, the new label after
+`lem:r-integrals`): those which meet a component of the second class, and those which meet an old
+relic region of the scale `n` which is not in a treated component. -/
+theorem mem_relicBonds_rLabel :
+    b ∈ (ℓ.rLabel ρ hLR).relicBonds ↔ (∃ Y ∈ ρ.treated \ ρ.first, b ∈ ℓ.regionBonds Y) ∨
+      ∃ r ∈ ℓ.relics, r.1 = n ∧ ¬r.2 ⊆ ρ.region ∧ b ∈ C.bondsMeeting n ℓ.ord_le r.2 := by
+  rw [mem_relicBonds]
+  constructor
+  · rintro ⟨r, hr, hrn, hb⟩
+    rcases (mem_rLabel_relics ρ hLR).1 hr with ⟨Y, hY, rfl⟩ | ⟨hr, hrρ⟩
+    exacts [.inl ⟨Y, hY, hb⟩, .inr ⟨r, hr, hrn, hrρ, hb⟩]
+  · rintro (⟨Y, hY, hb⟩ | ⟨r, hr, hrn, hrρ, hb⟩)
+    exacts [⟨_, (mem_rLabel_relics ρ hLR).2 (.inl ⟨Y, hY, rfl⟩), rfl, hb⟩,
+      ⟨r, (mem_rLabel_relics ρ hLR).2 (.inr ⟨hr, hrρ⟩), hrn, hb⟩]
+
 /-- **The Haar distributed bonds of the new label** (Core, `def:density`(iv) for the new label after
 `lem:r-integrals`): the old ones and the bonds which meet a treated component, without those which
 meet a component of the second class, a relic region of the new label. -/
@@ -233,34 +238,17 @@ theorem mem_haarBonds_rLabel :
     b ∈ (ℓ.rLabel ρ hLR).haarBonds ↔
       (b ∈ ℓ.haarBonds ∨ ∃ X ∈ ρ.treated, b ∈ ℓ.regionBonds X) ∧
         ∀ Y ∈ ρ.treated \ ρ.first, b ∉ ℓ.regionBonds Y := by
-  have hrel : b ∈ (ℓ.rLabel ρ hLR).relicBonds ↔ (∃ Y ∈ ρ.treated \ ρ.first, b ∈ ℓ.regionBonds Y) ∨
-      ∃ r ∈ ℓ.relics, r.1 = n ∧ ¬ r.2 ⊆ ρ.region ∧ b ∈ C.bondsMeeting n ℓ.ord_le r.2 := by
-    rw [mem_relicBonds]
-    constructor
-    · rintro ⟨r, hr, hrn, hb⟩
-      rcases (mem_rLabel_relics ρ hLR).1 hr with ⟨Y, hY, rfl⟩ | ⟨hr, hrρ⟩
-      exacts [.inl ⟨Y, hY, hb⟩, .inr ⟨r, hr, hrn, hrρ, hb⟩]
-    · rintro (⟨Y, hY, hb⟩ | ⟨r, hr, hrn, hrρ, hb⟩)
-      exacts [⟨_, (mem_rLabel_relics ρ hLR).2 (.inl ⟨Y, hY, rfl⟩), rfl, hb⟩,
-        ⟨r, (mem_rLabel_relics ρ hLR).2 (.inr ⟨hr, hrρ⟩), hrn, hb⟩]
+  -- an old relic region met by a bond which meets a treated component lies in a treated component
   have hkey {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) (hbX : b ∈ ℓ.regionBonds X)
       {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics)
       (hbr : b ∈ C.bondsMeeting n ℓ.ord_le r.2) : r.2 ⊆ ρ.region := by
     refine (ρ.relic_subset_or_disjoint hr).resolve_right fun hd ↦ ?_
-    have hrZ : r.2 ⊆ ℓ.Z n := fun x hx ↦ ℓ.Z_mono (ℓ.relic_scale r hr).2
-      (mem_compl.2 fun h ↦ disjoint_left.1 (ℓ.relic_disjoint_Λ r hr) hx h)
-    have hXZ := unionSites_subset_Z_of_mem_largeComponents (ρ.treated_subset hX)
-    have hXρ := ρ.unionSites_subset_region hX
-    have hin (h : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.Z n)) := Scales.mem_bondsWithin.1
-      (mem_bondsWithin_unionSites_of_mem_largeComponents le_rfl (ρ.treated_subset hX) h hbX)
-    rcases Scales.mem_bondsMeeting.1 hbX with h | h <;>
-      rcases Scales.mem_bondsMeeting.1 hbr with h' | h'
-    · exact disjoint_left.1 hd h' (hXρ h)
-    · exact disjoint_left.1 hd h' (hXρ (hin (Scales.mem_bondsWithin.2 ⟨hXZ h, hrZ h'⟩)).2)
-    · exact disjoint_left.1 hd h' (hXρ (hin (Scales.mem_bondsWithin.2 ⟨hrZ h', hXZ h⟩)).1)
-    · exact disjoint_left.1 hd h' (hXρ h)
-  rw [mem_haarBonds, mem_haarBonds, rLabel_innerBonds, mem_union, ρ.mem_bondsMeeting_region, hrel,
-    mem_relicBonds]
+    exact not_disjoint_unionSites_of_mem_bondsMeeting le_rfl (ρ.treated_subset hX)
+      (fun x hx ↦ ℓ.Z_mono (ℓ.relic_scale r hr).2
+        (mem_compl.2 fun h ↦ disjoint_left.1 (ℓ.relic_disjoint_Λ r hr) hx h)) hbX hbr
+      (hd.symm.mono_left (ρ.unionSites_subset_region hX))
+  rw [mem_haarBonds, mem_haarBonds, rLabel_innerBonds, mem_union, ρ.mem_bondsMeeting_region,
+    mem_relicBonds_rLabel, mem_relicBonds]
   constructor
   · rintro ⟨h, hn⟩
     refine ⟨?_, fun Y hY hb ↦ hn (.inl ⟨Y, hY, hb⟩)⟩
@@ -302,13 +290,21 @@ theorem exists_mem_regionBonds_of_notMem_haarBonds_rLabel (hb : b ∈ ℓ.haarBo
 
 /-! ### The bonds with a new field of a component -/
 
-open Classical in
 variable (P ρ) in
-/-- **The bonds on which `V_n` becomes a field of the component** `Y` of the new label (Core,
+/-- **The bonds on which `V_n` becomes a field of a treated component** `Y` (Core,
 `thm:r-operation`(v): "the measure of `Y` in the new term [is] a measure on the field `V_n` on the
 bonds with an end in `Y` and on the pending variables"): for a treated `Y` the bonds which meet `Y`
-off its slab, on which `V_n` is a function of the old fields of `Y`, that is the bonds with an end
-in the box and the old Haar distributed bonds near `Y`; for an untreated `Y` there are none. -/
+off its slab, that is the bonds with an end in the box and the old Haar distributed bonds near `Y`
+(`RChoice.fieldBonds_eq`); for an untreated `Y` there are none.
+
+The Core has `V_n` Haar distributed on all bonds of `Y` with no end in the box, the slab included,
+and the old fields of `Y` integrated out.  Here the old fields of `Y` are kept, and on the slab
+`V_n` is a function of them, so the slab is left out.  The two agree through
+`lem:stage-coordinates`(iii), which has no statement here yet.
+
+The set is used for the components of the second class.  It is nonempty also for a component of the
+first class with a nonempty box, but this one is not a component of the new label
+(`largeComponents_rLabel`). -/
 def RChoice.fieldBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Finset (Fin 4 × Site (C.cellNum n)) :=
   if Y ∈ ρ.treated then ℓ.regionBonds Y \ ℓ.slabBonds P Y else ∅
 
@@ -318,6 +314,22 @@ theorem RChoice.mem_fieldBonds :
   split_ifs with h
   · simp [h]
   · simp [h]
+
+/-- **The bonds with a new field of a treated component are those of its box and the old Haar
+distributed bonds near it.** -/
+theorem RChoice.fieldBonds_eq (hYt : Y ∈ ρ.treated) (hY : ℓ.IsSmallOld P.toOperationParams Y) :
+    ρ.fieldBonds P Y = ℓ.treatedBoxBonds P Y ∪ ℓ.regionBonds Y ∩ ℓ.haarBonds := by
+  ext b
+  rw [mem_fieldBonds, mem_union, mem_inter]
+  constructor
+  · rintro ⟨-, hb, hs⟩
+    by_cases hbox : b ∈ ℓ.treatedBoxBonds P Y
+    · exact .inl hbox
+    · exact .inr ⟨hb, by_contra fun hbh ↦ hs (mem_slabBonds.2 ⟨mem_offBoxBonds.2 ⟨hb, hbox⟩, hbh⟩)⟩
+  · rintro (hbox | ⟨hb, hbh⟩)
+    · exact ⟨hYt, hY.treatedBoxBonds_subset_regionBonds hbox,
+        disjoint_left.1 disjoint_treatedBoxBonds_slabBonds hbox⟩
+    · exact ⟨hYt, hb, fun hs ↦ disjoint_left.1 disjoint_slabBonds_haarBonds hs hbh⟩
 
 /-- The bonds with a new field of `Y` meet `Y`. -/
 theorem RChoice.fieldBonds_subset_regionBonds : ρ.fieldBonds P Y ⊆ ℓ.regionBonds Y :=
