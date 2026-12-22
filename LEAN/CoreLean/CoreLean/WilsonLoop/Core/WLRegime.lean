@@ -361,7 +361,8 @@ theorem frequently_not_layerCondition_regime [ConnectedSpace G.carrier] (hL : Od
   let K' : MinimiserConstants G P₀.r L :=
     { P₀.K with
       R₂ := P₀.K.R₂ + L ^ P₀.e
-      twentyOne_mul_le_R₂ := le_trans P₀.K.twentyOne_mul_le_R₂ (Nat.le_add_right _ _) }
+      twentyOne_mul_le_R₂ := le_trans P₀.K.twentyOne_mul_le_R₂ (Nat.le_add_right _ _)
+      minimiserFloors_snd_le := le_trans P₀.K.minimiserFloors_snd_le (Nat.le_add_right _ _) }
   let P : ZeroCouplingSetting G L :=
     { P₀ with
       K := K'

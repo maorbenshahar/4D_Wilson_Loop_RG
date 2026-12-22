@@ -43,8 +43,8 @@ every block size `M_c` beyond a bound.
   `CoreLean.WilsonLoop.MinimiserConstants`: parts (i), (ii) of the lemma, if
   `prop:comparison` holds at the block size and the width of the numbers of `thm:minimiser`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_localisedComparison`: parts (i),
-  (ii) of the lemma (`sorry`: the numbers `M₁`, `R₂` are to be taken beyond those of
-  `prop:comparison`, `exists_hasRestrictionComparison`).
+  (ii) of the lemma, since `prop:comparison` holds at the numbers of `thm:minimiser`
+  (`MinimiserConstants.hasRestrictionComparison`).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_movedAverageLe`:
   `prop:relative-average-order`(vi) in the setting, from the proposition for `fieldAverage`
   (`exists_bondDeviation_fieldAverage_move_le`) and the regularity of `U_{n+1}`
@@ -603,20 +603,17 @@ every block size `M_c = L^{eMc}` beyond a bound, in every setting of the lemma, 
 of the lemma hold with the rule `m` of the mean transports (`LocalisedComparison`).  The numbers do
 not depend on `M_c`, as in the Core.
 
-The lemma is proved where `prop:comparison` holds at the block size `M₁` and the width `R₂` of `K`
-(`exists_localisedComparison_of_hasRestrictionComparison`).  The proposition holds at some numbers
-which depend on `G` and `L` only, and at all larger ones (`exists_hasRestrictionComparison`,
-`HasRestrictionComparison.mono`).  What is missing is that `M₁` and `R₂` of `K` are at least these.
-The Core asserts the proposition at the `M₁`, `R₂` of `thm:minimiser`, and its theorem asks of them
-only that `M₁` be that of `thm:propagators`, `R₂ ≥ R₁` and `R₂M₁ ≥ ϱ_b`; lower bounds for the
-proposition would be an addition of ours to `MinimiserConstants`. -/
+The lemma holds where `prop:comparison` does
+(`exists_localisedComparison_of_hasRestrictionComparison`), and the proposition holds at the block
+size `M₁` and the width `R₂` of `K` (`MinimiserConstants.hasRestrictionComparison`).  The Core
+asserts the proposition at the `M₁`, `R₂` of `thm:minimiser`, of which its theorem asks only that
+`M₁` be that of `thm:propagators`, `R₂ ≥ R₁` and `R₂M₁ ≥ ϱ_b`; that they are large enough for the
+proposition is an addition of ours to the theorem (`minimiserFloors`). -/
 theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →
-      K.LocalisedComparison hr hG eMc Q := by
-  have _ := @exists_hasRestrictionComparison
-  have _ := @IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
-  sorry
+      K.LocalisedComparison hr hG eMc Q :=
+  hK.exists_localisedComparison_of_hasRestrictionComparison (K.hasRestrictionComparison hG hr)
 
 /-- **`prop:relative-average-order`(vi) in the setting of `lem:localised-background`** (Core): for
 numbers `K` at which `thm:minimiser` holds there are numbers `C'_3 ≥ 0` and `c > 0` such that, in
