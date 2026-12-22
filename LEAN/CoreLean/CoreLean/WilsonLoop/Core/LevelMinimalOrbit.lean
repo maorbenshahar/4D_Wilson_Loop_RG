@@ -31,6 +31,10 @@ up to a constant at the minimal configurations (`IsNormalisationFamily`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily`: the sum of a family at every
   minimal configuration for small real data is `log Z^{(j)}` up to a constant ([WL]
   `eq:zero-coupling-family`).
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamilyChain`: families of terms on the
+  tori `𝕋_m, 𝕋_{m+1}, …` with this property, which agree on the small domains;
+  `ZeroCouplingSetting.HasNormalisationFamilyChain`: a level has such families, with given numbers
+  and constants, from every torus which admits the step on.
 
 ## Main statements
 
@@ -48,7 +52,8 @@ up to a constant at the minimal configurations (`IsNormalisationFamily`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`: the covariance of
   the sum of such a family.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.isLevelFamily`: such a family gives
-  the functional of the level; `hasFamilyChain_levelFunction`: the same along the chain.
+  the functional of the level; `HasNormalisationFamilyChain.hasFamilyChain_levelFunction`: the same
+  along the chain.
 
 ## References
 
@@ -229,6 +234,44 @@ def IsNormalisationFamily {P : ZeroCouplingSetting G L} {n m j : ℕ} {hj : j �
         regularSumAt G.lieInput_of_compactSpace (j + 1) E
           (U.cast (P.size_eq_N0_levelSeqDom hj)) z =
       (Real.log (P.levelNormalisation n m j hj U) : ℂ) - const
+
+/-- **Families of order zero along the chain** ([WL] `lem:zero-coupling-family` with
+`lem:infinite-volume`(ii)): on the tori `𝕋_m, 𝕋_{m+1}, …`, families `𝐄_i` of the level `j + 1` with
+the properties of `def:regular-terms` other than the covariance of the sum (`LocalRegularTerms`) in
+the pair settings of the numbers `A` (`levelPairSetting`), with one set of constants, and constants
+such that `𝐄_i` gives the normalisation `Z^{(j)}` of the step on `𝕋_{m+i}` at the minimal
+configurations (`IsNormalisationFamily`) and the families of two consecutive tori agree on the small
+domains (`Cover.AgreeOnSmallDomains`).  It is the counterpart of `IsFamilyChain` for the identity at
+the minimal configurations. -/
+structure IsNormalisationFamilyChain {P : ZeroCouplingSetting G L} {n m : ℕ} {j : Fin (n + 1)}
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
+    {hM : A.blockThreshold ≤ L ^ P.e} {α₀ α₁ E₀ κ : ℝ}
+    (T : ∀ i : ℕ,
+      LocalRegularTerms (P.levelPairSetting A hM n (m + i) j j.is_le) (j + 1) α₀ α₁ E₀ κ)
+    (const : ℕ → ℂ) : Prop where
+  /-- The family `𝐄_i` gives the normalisation of the step at the minimal configurations. -/
+  isNormalisationFamily : ∀ i, IsNormalisationFamily
+    (P.levelPairSetting A hM n (m + i) j j.is_le) (T i).E (const i)
+  /-- The families of consecutive tori agree on the small domains. -/
+  agree : ∀ i, Cover.AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
+    (P.levelPairSetting A hM n (m + i) j j.is_le)
+    (P.levelPairSetting A hM n (m + (i + 1)) j j.is_le) (j + 1) α₀ α₁ (T i).E (T (i + 1)).E
+
+/-- **The normalisations of the level `j + 1` on the tori of the chain for the step `n + 1` are
+given by families of terms along the chain** ([WL] `lem:zero-coupling-family` with
+`lem:infinite-volume`(ii)), with the numbers `K` and the constants `α`: when the block size `L^e` is
+above the threshold of the numbers, for every torus `𝕋_m` which admits the step there are families
+with the local properties of regular terms on the tori `𝕋_m, 𝕋_{m+1}, …`, at the scale `j + 1` in
+the pair settings of the numbers (`levelPairSetting`), which give `Z^{(j)}` at the minimal
+configurations up to constants and agree on the small domains of consecutive tori
+(`IsNormalisationFamilyChain`).  It is the counterpart of `HasFamilyChain`, which it implies for the
+functionals of the level (`HasNormalisationFamilyChain.hasFamilyChain_levelFunction`). -/
+def HasNormalisationFamilyChain (P : ZeroCouplingSetting G L) (K : RegularFamilyNumbers G L)
+    (α : RegularFamilyConstants) {n : ℕ} (j : Fin (n + 1)) : Prop :=
+  ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
+    (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+      ∃ (T : ∀ i : ℕ, LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
+          α.α₀ α.α₁ α.E₀ K.κ) (const : ℕ → ℂ), IsNormalisationFamilyChain T const
 
 /-! ### The orbit of the minimal configurations -/
 
@@ -593,40 +636,28 @@ theorem IsNormalisationFamily.isLevelFamily [ConnectedSpace G.carrier]
   exact (sum_levelPoint _ (Nat.succ_le_succ j.is_le) _).symm
 
 /-- **Families of order zero along the chain give the functionals of the level** ([WL]
-`lem:zero-coupling-family`, `lem:infinite-volume`(ii)): if from every torus `𝕋_m` which admits the
-step `n + 1` on there are families with the local clauses of `def:regular-terms`
-(`LocalRegularTerms`), with the numbers `K` and the constants `α`, which give the normalisation
-`Z^{(j)}` at the minimal configurations (`IsNormalisationFamily`) and agree on the small domains,
-then the functionals `f_{j+1}(B) = log Z^{(j)}(U_{j+1}(e^{iB}))` of the level are given by families
-of regular terms along the chain, with the same numbers and constants (`HasFamilyChain`).  The
-families are the given ones: the sum is covariant (`IsNormalisationFamily.sumCovariant`), and the
-moved minimiser is a minimal configuration (`IsNormalisationFamily.isLevelFamily`). -/
-theorem hasFamilyChain_levelFunction [ConnectedSpace G.carrier] {K : RegularFamilyNumbers G L}
-    {α : RegularFamilyConstants}
-    (h : ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∃ (T : ∀ i : ℕ,
-            LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
-              α.α₀ α.α₁ α.E₀ K.κ)
-          (const : ℕ → ℂ),
-          (∀ i, IsNormalisationFamily (P.levelPairSetting K.A hM n (m + i) j j.is_le) (T i).E
-            (const i)) ∧
-          ∀ i, Cover.AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
-            (P.levelPairSetting K.A hM n (m + i) j j.is_le)
-            (P.levelPairSetting K.A hM n (m + (i + 1)) j j.is_le) (j + 1) α.α₀ α.α₁
-            (T i).E (T (i + 1)).E) :
+`lem:zero-coupling-family`, `lem:infinite-volume`(ii)): if the normalisations of the level `j + 1`
+are given by families along the chain with the numbers `K` and the constants `α`
+(`HasNormalisationFamilyChain`), then the functionals `f_{j+1}(B) = log Z^{(j)}(U_{j+1}(e^{iB}))` of
+the level are given by families of regular terms along the chain, with the same numbers and
+constants (`HasFamilyChain`).  The families are the given ones: the sum is covariant
+(`IsNormalisationFamily.sumCovariant`), and the moved minimiser is a minimal configuration
+(`IsNormalisationFamily.isLevelFamily`). -/
+theorem HasNormalisationFamilyChain.hasFamilyChain_levelFunction [ConnectedSpace G.carrier]
+    {K : RegularFamilyNumbers G L} {α : RegularFamilyConstants}
+    (h : P.HasNormalisationFamilyChain K α j) :
     P.HasFamilyChain K α j fun m ↦ P.levelFunction n m j := by
   intro hM m hm
-  obtain ⟨T, const, hT, hagree⟩ := h hM m hm
+  obtain ⟨T, const, hT⟩ := h hM m hm
   have hm' (i : ℕ) : (P.chainScales n (m + i)).AdmitsStep (L ^ P.e) (n + 1) :=
     hm.torusChain_mono (Nat.le_add_right m i)
   have hM' (i : ℕ) := K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM
-  exact ⟨fun i ↦ (T i).toRegularTerms ((hT i).sumCovariant
+  exact ⟨fun i ↦ (T i).toRegularTerms ((hT.isNormalisationFamily i).sumCovariant
       (R₀ := refSeqDom L P.odd_L K.A.three_le_L) rfl K.isAdmissible.good (hm' i) (.refl _)
       K.isAdmissible.ϱ_le (hM' i)), const,
     fun i ↦ IsNormalisationFamily.isLevelFamily (T := (T i).toRegularTerms _)
-      (R₀ := refSeqDom L P.odd_L K.A.three_le_L) (hT i) rfl K.isAdmissible.good (hm' i) (.refl _)
-      K.isAdmissible.ϱ_le (hM' i), hagree⟩
+      (R₀ := refSeqDom L P.odd_L K.A.three_le_L) (hT.isNormalisationFamily i) rfl
+      K.isAdmissible.good (hm' i) (.refl _) K.isAdmissible.ϱ_le (hM' i), hT.agree⟩
 
 end ZeroCouplingSetting
 
