@@ -399,9 +399,10 @@ structure StepFactorHyp : Prop where
   /-- The numbers satisfy the hypotheses of `prop:boundary-change`. -/
   boundaryChange : ∃ B : BoundaryChangeConstants,
     K.IsBoundaryChangeConstants hr hG eMc O B ∧ c.historyTests.BoundaryChangeNumbers B O n T.ε
-  /-- `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` for every region (`Label.boundaryHull`): for `n ≥ 1` the clause
-  `Λ_n ⊆ W(Ω_{n+1})` of the Core (`Label.boundaryHull_of_one_le`), for `n = 0` the clause
-  `Ω₁^∼ ⊆ W(Ω₁)`. -/
+  /-- `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` for every region (`Label.boundaryHull`): the Core's clause
+  `Λ_n ⊆ W(Ω_{n+1})` for `n ≥ 1`, and no condition for `n = 0` (`Label.boundaryHull_subset_iff`),
+  where `Λ₀ = 𝕋` cannot lie in a support on which a field `V₀` with large plaquettes is regular (see
+  `Label.boundaryRegion`). -/
   boundaryHull_subset : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites
   /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
   ϑ_le : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
