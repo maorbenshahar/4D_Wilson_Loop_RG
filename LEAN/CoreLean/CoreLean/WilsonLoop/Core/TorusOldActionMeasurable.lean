@@ -298,8 +298,11 @@ theorem measurable_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     (W := fun W : 𝒲 (j + 1) ↦ (W : GField G (S.cellNum (j + 1)))) hF
   have hZ := measurable_gaussianNormalisation_torusBackground hU
     (fun W ↦ h𝒲.isCoordinateSetting hj W.2) (fun W ↦ h𝒲.isRealUnitAverage hj W.2) hΓ
-  exact (Real.measurable_log.comp hZ).add (Real.measurable_log.comp
-    (Measurable.integral_gaussianOfForm hΓ hint))
+  have hI : Measurable fun W : 𝒲 (j + 1) ↦ torusFluctIntegral hr hG S e he R a₀v a₁v j
+      (hj.trans hnk) (g j) (χ j) (torusOldAction hr hG S e he R a₀v a₁v g β χ j) W := by
+    simp only [torusFluctIntegral_eq_integral]
+    exact Measurable.integral_gaussianOfForm hΓ hint
+  exact (Real.measurable_log.comp hZ).add (Real.measurable_log.comp hI)
 
 /-- **The old action of every level is Borel on the configurations whose averages lie in the
 chain** (Core, `thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`), for couplings

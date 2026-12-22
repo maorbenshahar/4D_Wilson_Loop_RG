@@ -218,7 +218,7 @@ theorem analyticAt_torusRemainder (g : ℝ) {A : TorusFluct hG S e he R n hn}
     (QuadraticForm.analyticAt_uncurry_of_forall hΓ A).div_const
   exact (((analyticAt_const (v := -(g ^ 2)⁻¹)).mul
     ((hU.analyticAt_re_action.sub hAb).add hGF)).add hJ).add hQ |>.congr
-    (.of_forall fun q ↦ rfl)
+    (.of_forall fun q ↦ (torusRemainder_eq hr hG S e he R a₀v a₁v n hn g (W q.1) q.2).symm)
 
 end Torus
 

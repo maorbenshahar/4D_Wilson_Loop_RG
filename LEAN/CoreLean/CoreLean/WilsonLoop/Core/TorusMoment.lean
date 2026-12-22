@@ -39,8 +39,8 @@ coefficients `β(𝐄^{(k+1)}_{c,m})` (`eq:beta-definition`), and bounds it by
 ## Implementation notes
 
 * **The configurations `U(B)` are an argument.**  The Core reads the family at the minimal
-  configurations `U_j(e^{iB})` of the torus sequence (`ZeroCouplingSetting.torusBackground` of
-  `Core/StepFunctional.lean` at the data `e^{iB}`); the definitions here take any map `U` from the
+  configurations `U_j(e^{iB})` of the torus sequence (`torusBackground` of
+  `Core/TorusBackground.lean` at the data `e^{iB}`); the definitions here take any map `U` from the
   unit fields to the configurations, and the coefficient of the Core is the one at that map.
 * **The units.**  The moments are taken in the units of the lattice of the unit fields, as
   `polarisationBeta`; for the unit fields of `T^{(j)}` these are the units `a_j` of

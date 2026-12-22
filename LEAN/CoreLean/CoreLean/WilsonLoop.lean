@@ -240,6 +240,8 @@ import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.CurvaturePairing
+import CoreLean.WilsonLoop.Core.CutoffIntegral
+import CoreLean.WilsonLoop.Core.CutoffIntegralBound
 import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge
 import CoreLean.WilsonLoop.Core.DataLocality
@@ -965,6 +967,7 @@ import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
+import CoreLean.WilsonLoop.Core.TorusBackground
 import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.TorusCharacters
@@ -972,6 +975,7 @@ import CoreLean.WilsonLoop.Core.TorusComparison
 import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 import CoreLean.WilsonLoop.Core.TorusDilation
 import CoreLean.WilsonLoop.Core.TorusFibreSymbol
+import CoreLean.WilsonLoop.Core.TorusFluctIntegral
 import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
 import CoreLean.WilsonLoop.Core.TorusIsometryCells
 import CoreLean.WilsonLoop.Core.TorusLatticeVectors

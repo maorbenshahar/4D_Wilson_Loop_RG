@@ -85,7 +85,7 @@ which are the same (`UnitFormData.IsDilation.unitRealForm_eq`). -/
 theorem UnitFormData.IsDilation.unitFluctIntegral_eq {d d' : UnitFormData N L m}
     (hd : d.IsDilation d') (V : GField G (L * m)) (g : ℝ) (χ : ℝ → ℝ) (K : GField G (L * m) → ℝ)
     (c : ℝ) : unitFluctIntegral hG d' V g χ K c = unitFluctIntegral hG d V g χ K c := by
-  unfold unitFluctIntegral unitFluctIntegrand unitFluctExponent
+  unfold unitFluctIntegral unitFluctExponent
   rw [hd.unitRealForm_eq hG, hd.r_eq, hd.sets_eq]
 
 end Unit
@@ -195,8 +195,8 @@ theorem torusFluctIntegral_cast (hE : ∀ U, E' (U.cast h.size_eq) = E U)
     (W : GField G (S.cellNum (n + 1))) :
     torusFluctIntegral hr hG S' e he' R a₀v a₁v n hn' g₀ χ₀ E' (W.cast (h.cellNum_eq (n + 1))) =
       torusFluctIntegral hr hG S e he R a₀v a₁v n hn g₀ χ₀ E W := by
-  rw [torusFluctIntegral, torusFluctIntegral,
-    h.torusBackgroundExponent_cast hr hG he he' R hn hn' g₀ hE H,
+  change unitFluctIntegral hG _ _ g₀ χ₀ _ _ = unitFluctIntegral hG _ _ g₀ χ₀ _ _
+  rw [h.torusBackgroundExponent_cast hr hG he he' R hn hn' g₀ hE H,
     h.torusBackground_cast hr hG he he' R hn hn' le_rfl H, GField.toConfig_cast,
     h.torusReference_cast hr hG he he' R hn hn' H,
     (h.isDilation_torusUnitData hG he he' R r hn hn' _).unitFluctIntegral_eq hG,

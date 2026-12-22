@@ -218,6 +218,7 @@ theorem measurable_torusRemainder
       (CoreLean.continuous_action.comp GField.continuous_toConfig).measurable
   have hfix : Measurable fun x ↦ torusGaugeFixing hr hG S e he R a₀v a₁v n hn g (W x) (A x) :=
     ((TransportRule.mean S hr hG).measurable_gaugeFixingFunction n hn Finset.univ).comp hmov
+  simp only [torusRemainder_eq]
   exact ((measurable_const.mul (((hre.comp (hU.comp hmov)).sub
     (hre.comp h.measurable_background)).add hfix)).add
     (Real.measurable_log.comp (h.measurable_torusJacobianRatio ha₈'))).add (hΓ.div_const 2)
