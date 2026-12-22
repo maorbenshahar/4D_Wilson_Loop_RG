@@ -61,6 +61,8 @@ the bonds of `X` reads `V_n` in `X` only (`lem:average`(ii)).
   the like): the types of the two sides, the fields `Φ X` of the form and the families of variables,
   are equal by unfolding only, so that after such a rewriting `simp` does not match the lemmas on
   `CoreTerm.stepTermSplit`.  These apply to a form by `exact`.
+* `GField.glue_piCongrLeft_equivOfEq` belongs next to `GField.glue_glue` in `Lattice/Glue.lean`; it
+  is kept here because of the downstream count of that file.
 
 ## References
 
@@ -177,7 +179,7 @@ theorem stepVarComponent_inl_eq_iff {Y : t.label.largeComponents}
       (hX' : X' ∈ (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents)
       (h : (C.pi n t.label.ord_le).unionSites Y ⊆ (C.pi (n + 1) hk).unionSites X') :
       t.stepVarComponent c T Ω R Λ (.inl Y) = X' :=
-    Label.touchingPart_eq_of_subset hX' ⟨x, hx, h hx⟩ fun _ hy _ ↦ h hy
+    (Label.touchingPart_eq_iff hX').2 ⟨⟨x, hx, h hx⟩, fun _ hy _ ↦ h hy⟩
   refine ⟨?_, key hX⟩
   rintro rfl
   obtain ⟨X', ⟨hX', h⟩, -⟩ :=

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CarriedFactor
+import CoreLean.WilsonLoop.Core.ROperationForm
 import CoreLean.WilsonLoop.Core.StepComponentForm
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
 
@@ -396,25 +397,15 @@ theorem Density.exists_stateLocal_mulFactor_stepOpt {n : ℕ} {ϱ : Density C G 
       (CoreTerm.measurable_historyFactor _ _)⟩
 
 /-- **The terms of `𝐑 F T ϱ` have component forms whose state is local on the fibres if the
-operation `𝐑` keeps such forms of the terms of `F T ϱ`** (Core `def:density`(iv),
-`thm:r-operation`(i), (v)): the terms of `F T ϱ` have them
-(`Density.exists_stateLocal_mulFactor_stepOpt`), and the weights of the mean over the orientations
-keep them (`DensityTerm.ComponentForm.StateLocal.mulIntegrand`). -/
+operation `𝐑` keeps such forms of the terms of `F T ϱ`** (`CoreTerm.RKeepsStateLocal`; Core
+`def:density`(iv), `thm:r-operation`(i), (v)), which have them
+(`Density.exists_stateLocal_mulFactor_stepOpt`, `Density.exists_stateLocal_rOperationMean`). -/
 theorem RunData.exists_stateLocal_next (𝔇 : RunData C G) {n : ℕ} {ϱ : Density C G n} {hk : n < C.k}
     {a : ℝ}
-    (h : ∀ (i : ((ϱ.stepOpt (𝔇.stepData ϱ hk)).mulFactor a).Index)
-      (f : (((ϱ.stepOpt (𝔇.stepData ϱ hk)).mulFactor a).term i).ComponentForm), f.StateLocal →
-      ∀ (r : (((ϱ.stepOpt (𝔇.stepData ϱ hk)).mulFactor a).term i).label.Orientations
-          (𝔇.op (n + 1)).toOperationParams)
-        (ρ : (((ϱ.stepOpt (𝔇.stepData ϱ hk)).mulFactor a).term i).label.SmallOldChoice
-          (𝔇.op (n + 1)).toOperationParams),
-      ∃ g : ((((ϱ.stepOpt (𝔇.stepData ϱ hk)).mulFactor a).term i).rOperationCoreTerm
-        (𝔇.op (n + 1)) 𝔇.hL (𝔇.c.stageNumbers ϱ.couplings.coupling) r.extend 𝔇.s 𝔇.c 𝔇.c.𝔱
-        ρ.choice).ComponentForm, g.StateLocal)
-    (p : (𝔇.next ϱ hk a).Index) : ∃ f : ((𝔇.next ϱ hk a).term p).ComponentForm, f.StateLocal := by
-  obtain ⟨f, hf⟩ := Density.exists_stateLocal_mulFactor_stepOpt (𝔇.stepData ϱ hk) a p.1
-  obtain ⟨g, hg⟩ := h p.1 f hf p.2.1 p.2.2
-  exact ⟨_, hg.mulIntegrand _ measurable_const⟩
+    (h : ∀ i, (((ϱ.stepOpt (𝔇.stepData ϱ hk)).mulFactor a).term i).RKeepsStateLocal (𝔇.op (n + 1))
+      𝔇.hL (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c 𝔇.c.𝔱) (p : (𝔇.next ϱ hk a).Index) :
+    ∃ f : ((𝔇.next ϱ hk a).term p).ComponentForm, f.StateLocal :=
+  Density.exists_stateLocal_rOperationMean (Density.exists_stateLocal_mulFactor_stepOpt _ a) h p
 
 /-! ### The densities of a history of a tube -/
 
@@ -539,15 +530,13 @@ theorem isPositive_historyDensity (n : ℕ) (hn : n ≤ S.k) :
   𝔇.isPositive_run _ _ (Density.isPositive_initial _) n hn
 
 /-- **The operation `𝐑` keeps the component forms of the terms along the run of a history** (Core
-`def:density`(iv) for the terms of `𝐑ϱ`, `thm:r-operation`(i), (v)): if a term of `F_{n+1} T ϱ^h_n`
-has a component form whose state off the Haar block reads the fields of the components only
-(`DensityTerm.ComponentForm.StateLocal`), so has every part of `𝐑` on it, at every choice `r` of the
-orientations and `ρ` of the treated components and of those of the first class.
+`def:density`(iv) for the terms of `𝐑ϱ`, `thm:r-operation`(i), (v)): `CoreTerm.RKeepsStateLocal` for
+the terms of `F_{n+1} T ϱ^h_n`, with the data of the operation of the order `n + 1`.
 
-`sorry`.  The conclusion does not mention the form `f`, and every term of `F_{n+1} T ϱ^h_n` has one
-(`Density.exists_stateLocal_mulFactor_stepOpt`), so the statement is equivalent to
-`exists_stateLocal_componentForm_historyDensity` at the orders `n + 1`; `f` is the input which the
-planned proof uses.
+`sorry`.  The conclusion of `CoreTerm.RKeepsStateLocal` does not mention the form `f` of the old
+term, and every term of `F_{n+1} T ϱ^h_n` has one (`Density.exists_stateLocal_mulFactor_stepOpt`),
+so the statement is equivalent to `exists_stateLocal_componentForm_historyDensity` at the orders
+`n + 1`; `f` is the input which the planned proof uses.
 
 **It is false for the current definition of `CoreTerm.rOperationCoreTerm`** (tentative: that the
 terms below occur in a run, and that their measures are not zero, is argued on paper only), for
@@ -574,20 +563,12 @@ for every term with a component form, since for these it would be false with no 
 theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
     (i : (((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
-      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).Index)
-    (f : ((((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
-      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).term i).ComponentForm) (hf : f.StateLocal)
-    (r : ((((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
-      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).term i).label.Orientations
-        (𝔇.op (n + 1)).toOperationParams)
-    (ρ : ((((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
-      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).term i).label.SmallOldChoice
-        (𝔇.op (n + 1)).toOperationParams) :
-    ∃ g : ((((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
-      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).term i |>.rOperationCoreTerm
+      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).Index) :
+    ((((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
+      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).term i).RKeepsStateLocal
         (𝔇.op (n + 1)) 𝔇.hL
         (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).couplings.coupling)
-        r.extend 𝔇.s 𝔇.c 𝔇.c.𝔱 ρ.choice).ComponentForm, g.StateLocal := by
+        𝔇.s 𝔇.c 𝔇.c.𝔱 := by
   sorry
 
 /-- **The terms of the run of a history have component forms whose state is local on the fibres**
