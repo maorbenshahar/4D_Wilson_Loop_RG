@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 
 /-!
@@ -23,6 +24,8 @@ the box is then shorter than the torus.
   component, as a forest.
 * `CoreLean.WilsonLoop.Label.boxGauge`: the transformation `u_V`.
 * `CoreLean.WilsonLoop.Label.boxDensity`: the density `w^r_X(V^{u_V})/𝒩^r_X`.
+* `CoreLean.WilsonLoop.Label.rBoxDensity`: the product of the densities of several boxes, a Borel
+  function without hypotheses.
 
 ## Main statements
 
@@ -373,6 +376,56 @@ theorem boxMeasureGaugeAt_eq_withDensity (H : ℓ.IsBoxWeightMeasurable P X 𝔫
   hX.boxMeasureGaugeAt_eq_withDensity_of_measurable (measurable_boxWeight_glue_left H V)
 
 end IsSmallOld
+
+end Label
+
+/-! ### The densities of several boxes -/
+
+namespace Label
+
+open Finset
+
+variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] (ℓ : Label C n)
+  (P : ROperationParams) (𝔫 : StageNumbers C G)
+  (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+
+/-- **The product of the densities of the boxes** `∏_{X ∈ 𝒳} w^r_X(V^{u_V})/𝒩^r_X` (Core,
+`lem:box-slice`, `lem:r-term`), each replaced by `0` if it is not a Borel function, so that the
+product is one without hypotheses; under `IsBoxWeightMeasurable` it is the product of the densities
+(`rBoxDensity_eq`). -/
+def rBoxDensity (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (V : GField G (C.cellNum n)) : ℝ :=
+  ∏ X ∈ 𝒳, measurableOrConst (ℓ.boxDensity P X 𝔫 (r X) s) 0 V
+
+variable (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
+
+@[fun_prop]
+theorem measurable_rBoxDensity : Measurable (ℓ.rBoxDensity P 𝔫 r s 𝒳) :=
+  Finset.measurable_fun_prod _ fun _ _ ↦ measurable_measurableOrConst _ _
+
+theorem rBoxDensity_nonneg [NeZero N] (V : GField G (C.cellNum n)) :
+    0 ≤ ℓ.rBoxDensity P 𝔫 r s 𝒳 V :=
+  prod_nonneg fun X _ ↦ measurableOrConst_mem (f := ℓ.boxDensity P X 𝔫 (r X) s) (s := Set.Ici 0)
+    (fun V ↦ boxDensity_nonneg V) Set.self_mem_Ici V
+
+variable {ℓ P 𝔫 r s 𝒳}
+
+theorem rBoxDensity_eq [NeZero N] (H : ∀ X ∈ 𝒳, ℓ.IsBoxWeightMeasurable P X 𝔫 (r X) s)
+    (V : GField G (C.cellNum n)) :
+    ℓ.rBoxDensity P 𝔫 r s 𝒳 V = ∏ X ∈ 𝒳, ℓ.boxDensity P X 𝔫 (r X) s V :=
+  prod_congr rfl fun X hX ↦ congrFun
+    (measurableOrConst_of_measurable (measurable_boxDensity (H X hX)) 0) V
+
+/-- A bound of the density of every box bounds their product. -/
+theorem rBoxDensity_le [NeZero N] {k : ℝ} (hk : 0 ≤ k) {V : GField G (C.cellNum n)}
+    (h : ∀ X ∈ 𝒳, ℓ.boxDensity P X 𝔫 (r X) s V ≤ k) : ℓ.rBoxDensity P 𝔫 r s 𝒳 V ≤ k ^ #𝒳 := by
+  rw [← prod_const]
+  refine prod_le_prod₀ (fun X _ ↦ ?_) fun X hX ↦ ?_
+  · exact measurableOrConst_mem (f := ℓ.boxDensity P X 𝔫 (r X) s) (s := Set.Ici 0)
+      (fun V ↦ boxDensity_nonneg V) Set.self_mem_Ici V
+  · by_cases hm : Measurable (ℓ.boxDensity P X 𝔫 (r X) s)
+    · rw [measurableOrConst_of_measurable hm]
+      exact h X hX
+    · rwa [measurableOrConst_of_not_measurable hm]
 
 end Label
 

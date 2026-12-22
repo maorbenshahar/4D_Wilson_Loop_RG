@@ -84,7 +84,7 @@ theorem rBoxDensity_le_of_ne_zero (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (ht : t.HasStageField P 𝔫)
     (hD : ∀ X : ρ.first, (D.first X.2).IsOverSlab) (hk₀ : 0 ≤ k)
     (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.treated k)
-    {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ} {β : D.RCoord ρ}
+    {y : f.RSpace P hL ρ} {β : D.RCoord ρ}
     (hβ : D.rDens (D.rBlock y) β ≠ 0) (hΦ : t.integrand (D.oldPoint y β) ≠ 0)
     (htest : t.freshTest c P.toOperationParams (D.oldPoint y β) ≠ 0)
     (hw₁ : t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) ≠ 0) :
@@ -122,7 +122,7 @@ theorem isBigO_integrand_rCoreTerm (h : t.integrand =O[⊤] t.freshTest c P.toOp
   set K := max k 0 ^ #ρ.treated
   have hK : 0 ≤ K := pow_nonneg (le_max_right _ _) _
   refine isBigO_top.2 ⟨M * B * K * m ^ #ρ.first,
-    fun (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) ↦ ?_⟩
+    fun (y : f.RSpace P hL ρ) ↦ ?_⟩
   set χ := c.historyTests.labelTest (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)) (D.rBlock y)
   have hχ : 0 ≤ χ := (c.historyTests.labelTest_mem_Icc _ _).1
   have hB₀ : 0 ≤ B := (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treated (D.basePoint y)).trans
@@ -215,7 +215,7 @@ theorem IsConstruction.ae_history_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
       (hρ X (ρ.first_subset X.2))
     exact ⟨S, hS⟩
   · have h (X : ρ.first) := (D.quasiMeasurePreserving_restrict_offBoxBonds
-      (hLR := C.lt_L_mul_R_of_le_L hL n) (r := r) hρ X.2).ae
+      (hL := hL) (r := r) hρ X.2).ae
         (hc.mass_ne_zero ρ hρ ⟨X, ρ.first_subset_largeComponents X.2⟩ X.2)
     filter_upwards [ae_all_iff.2 h] with y hy hχ X
     exact hy X _ rfl (by rwa [h𝔫])

@@ -771,6 +771,7 @@ import CoreLean.WilsonLoop.Core.RIntegratedLaw
 import CoreLean.WilsonLoop.Core.RIntegratedTerm
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.RLabelComponents
+import CoreLean.WilsonLoop.Core.RLabelVariables
 import CoreLean.WilsonLoop.Core.ROperation
 import CoreLean.WilsonLoop.Core.ROperationDensity
 import CoreLean.WilsonLoop.Core.ROperationForm

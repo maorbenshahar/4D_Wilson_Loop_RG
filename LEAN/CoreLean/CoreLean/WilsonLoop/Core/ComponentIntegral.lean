@@ -88,7 +88,7 @@ variable {t : DensityTerm C G n} (f : t.ComponentForm) (P : ROperationParams)
 and have no end in its box (for a small and old component no Haar distributed bond has one,
 `Label.IsSmallOld.disjoint_treatedBoxBonds_haarBonds`), and the fields of `X`. -/
 abbrev NearFields (X : Finset (C.pi n t.label.ord_le).Idx) : Type :=
-  (↥(t.label.offBoxBonds P X ∩ t.label.haarBonds) → G.carrier) × f.Φ X
+  (t.label.nearHaarBonds P X → G.carrier) × f.Φ X
 
 /-- The old fields near a component as a function of the fields of the term. -/
 def nearFields (X : t.label.largeComponents) (x : t.Field) : f.NearFields P X :=

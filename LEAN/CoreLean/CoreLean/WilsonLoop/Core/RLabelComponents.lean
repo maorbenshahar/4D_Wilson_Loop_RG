@@ -24,6 +24,7 @@ scales); in the new label of a component of the first class it is a Haar distrib
   (`Label.regionBonds`) and have no end in its box `Λ_X`.
 * `CoreLean.WilsonLoop.Label.slabBonds`: those of them which are not Haar distributed in the old
   label.
+* `CoreLean.WilsonLoop.Label.nearHaarBonds`: those which are.
 * `CoreLean.WilsonLoop.Label.RChoice.fieldBonds`: the bonds on which the field `V_n` is a new field
   of a treated component: all its bonds off the slab; for an untreated component none.
 
@@ -141,6 +142,14 @@ def slabBonds (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
     Finset (Fin 4 × Site (C.cellNum n)) :=
   ℓ.componentBonds X \ ℓ.treatedBoxBonds P X
 
+variable (ℓ) in
+/-- **The old Haar distributed bonds near a component** `X` (Core, `def:density`(iv)): the bonds off
+its box on which the field `V_n` of a term is Haar distributed.  For a small and old component no
+Haar distributed bond has an end in the box (`IsSmallOld.nearHaarBonds_eq`). -/
+def nearHaarBonds (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) :
+    Finset (Fin 4 × Site (C.cellNum n)) :=
+  ℓ.offBoxBonds P X ∩ ℓ.haarBonds
+
 variable {P : ROperationParams} {X Y : Finset (C.pi n ℓ.ord_le).Idx}
   {b : Fin 4 × Site (C.cellNum n)}
 
@@ -150,6 +159,9 @@ theorem mem_offBoxBonds :
 
 theorem mem_slabBonds : b ∈ ℓ.slabBonds P X ↔ b ∈ ℓ.offBoxBonds P X ∧ b ∉ ℓ.haarBonds := by
   rw [slabBonds, mem_sdiff, mem_componentBonds, mem_offBoxBonds, and_right_comm]
+
+theorem mem_nearHaarBonds : b ∈ ℓ.nearHaarBonds P X ↔ b ∈ ℓ.offBoxBonds P X ∧ b ∈ ℓ.haarBonds :=
+  mem_inter
 
 theorem offBoxBonds_subset_regionBonds : ℓ.offBoxBonds P X ⊆ ℓ.regionBonds X :=
   sdiff_subset
@@ -183,6 +195,14 @@ theorem IsSmallOld.disjoint_treatedBoxBonds_haarBonds (hX : ℓ.IsSmallOld P.toO
   have hw := Scales.mem_bondsWithin.1 (h hb)
   rcases Scales.mem_bondsMeeting.1 (ℓ.haarBonds_subset_innerBonds hb') with h' | h'
   exacts [mem_compl.1 hw.1 h', mem_compl.1 hw.2 h']
+
+/-- **The Haar distributed bonds near a small and old component** are those which meet it. -/
+theorem IsSmallOld.nearHaarBonds_eq (hX : ℓ.IsSmallOld P.toOperationParams X) :
+    ℓ.nearHaarBonds P X = ℓ.regionBonds X ∩ ℓ.haarBonds := by
+  ext b
+  rw [mem_nearHaarBonds, mem_offBoxBonds, mem_inter]
+  exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, fun hb ↦
+    disjoint_left.1 hX.disjoint_treatedBoxBonds_haarBonds hb h.2⟩, h.2⟩⟩
 
 /-- **The bonds of a small and old component are those of its box, its slab and the old Haar
 distributed bonds near it** (Core, `def:density`(iv), `def:box-weight`(iv)).  The three sets are

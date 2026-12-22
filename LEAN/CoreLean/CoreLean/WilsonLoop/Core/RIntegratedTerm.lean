@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.RIntegratedFields
 import CoreLean.WilsonLoop.Core.RTerm
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 
 /-!
 # The part of `𝐑` on a term, the first class integrated out
@@ -43,8 +42,8 @@ Let `D` be the integrals over the old fields of the components, for a component 
 
 * **Measurability.**  `w^r_X(V^{u_V})/𝒩^r_X` (`Label.boxDensity`) is a Borel function under
   hypotheses (`Label.measurable_boxDensity`), which hold for the terms of the construction.  The
-  term is defined for all numbers, so it takes `measurableOrConst` of this density (`rBoxDensity`),
-  equal to it under these hypotheses (`rBoxDensity_eq`).
+  term is defined for all numbers, so it takes `Label.rBoxDensity`, which is `0` in the place of a
+  density which is not Borel (`Label.rBoxDensity_eq`).
 * The factor of the box of a component of the second class has the same formula: on the slice of
   `G_r`, which carries the measure of the new fields, `u_V = 1`.
 
@@ -66,51 +65,6 @@ namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-! ### The densities of the boxes -/
-
-namespace Label
-
-variable (ℓ : Label C n) (P : ROperationParams) (𝔫 : StageNumbers C G)
-  (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
-
-/-- **The product of the densities of the boxes** `∏_{X ∈ 𝒳} w^r_X(V^{u_V})/𝒩^r_X` (Core,
-`lem:box-slice`, `lem:r-term`), each replaced by `0` if it is not a Borel function. -/
-def rBoxDensity (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (V : GField G (C.cellNum n)) : ℝ :=
-  ∏ X ∈ 𝒳, measurableOrConst (ℓ.boxDensity P X 𝔫 (r X) s) 0 V
-
-variable (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
-
-@[fun_prop]
-theorem measurable_rBoxDensity : Measurable (ℓ.rBoxDensity P 𝔫 r s 𝒳) :=
-  Finset.measurable_fun_prod _ fun _ _ ↦ measurable_measurableOrConst _ _
-
-theorem rBoxDensity_nonneg [NeZero N] (V : GField G (C.cellNum n)) :
-    0 ≤ ℓ.rBoxDensity P 𝔫 r s 𝒳 V :=
-  prod_nonneg fun X _ ↦ measurableOrConst_mem (f := ℓ.boxDensity P X 𝔫 (r X) s) (s := Set.Ici 0)
-    (fun V ↦ boxDensity_nonneg V) Set.self_mem_Ici V
-
-variable {ℓ P 𝔫 r s 𝒳}
-
-theorem rBoxDensity_eq [NeZero N] (H : ∀ X ∈ 𝒳, ℓ.IsBoxWeightMeasurable P X 𝔫 (r X) s)
-    (V : GField G (C.cellNum n)) :
-    ℓ.rBoxDensity P 𝔫 r s 𝒳 V = ∏ X ∈ 𝒳, ℓ.boxDensity P X 𝔫 (r X) s V :=
-  prod_congr rfl fun X hX ↦ congrFun
-    (measurableOrConst_of_measurable (measurable_boxDensity (H X hX)) 0) V
-
-/-- A bound of the density of every box bounds their product. -/
-theorem rBoxDensity_le [NeZero N] {k : ℝ} (hk : 0 ≤ k) {V : GField G (C.cellNum n)}
-    (h : ∀ X ∈ 𝒳, ℓ.boxDensity P X 𝔫 (r X) s V ≤ k) : ℓ.rBoxDensity P 𝔫 r s 𝒳 V ≤ k ^ #𝒳 := by
-  rw [← prod_const]
-  refine prod_le_prod₀ (fun X _ ↦ ?_) fun X hX ↦ ?_
-  · exact measurableOrConst_mem (f := ℓ.boxDensity P X 𝔫 (r X) s) (s := Set.Ici 0)
-      (fun V ↦ boxDensity_nonneg V) Set.self_mem_Ici V
-  · by_cases hm : Measurable (ℓ.boxDensity P X 𝔫 (r X) s)
-    · rw [measurableOrConst_of_measurable hm]
-      exact h X hX
-    · rwa [measurableOrConst_of_not_measurable hm]
-
-end Label
-
 namespace DensityTerm.ComponentForm.ROperationData
 
 -- The unifier must not unfold the new label in the types of the fields.
@@ -126,42 +80,39 @@ variable {ρ} in
 /-- **The factors of the operation** at a field of the new term and the coordinates of the integrals
 over the first class (Core, `lem:r-term`): the tests of the two classes and the densities of the
 boxes at the new field `V_n`, and the factors `Π^Θ_X`, `1 - P_X` of `τ_{t,𝒳}` at the old fields. -/
-def rFactor (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) (β : D.RCoord ρ) : ℝ :=
+def rFactor (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : ℝ :=
   t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
     t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
       t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β)
 
-theorem measurable_rFactor : Measurable fun p : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ ×
-    D.RCoord ρ ↦ D.rFactor hL 𝔫 r s p.1 p.2 := by
-  have hV : Measurable fun p : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ × D.RCoord ρ ↦
-    D.rBlock p.1 := (D.measurable_rBlock _ ρ).comp measurable_fst
+@[fun_prop]
+theorem measurable_rFactor :
+    Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rFactor hL 𝔫 r s p.1 p.2 := by
+  have hV : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rBlock p.1 := by fun_prop
   have h₁ := (t.label.measurable_componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests).comp hV
   have h₂ := (t.label.measurable_rBoxDensity P 𝔫 r s ρ.treated).comp hV
   have h₃ := (t.measurable_rDecompositionWeight P hL 𝔫 r s ρ.treated).comp
-    (D.measurable_oldPoint (C.lt_L_mul_R_of_le_L hL n) ρ)
+    (D.measurable_oldPoint hL ρ)
   exact (h₁.mul h₂).mul h₃
 
 variable {ρ} in
-theorem rFactor_nonneg [NeZero N] (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ)
+theorem rFactor_nonneg [NeZero N] (y : f.RSpace P hL ρ)
     (β : D.RCoord ρ) : 0 ≤ D.rFactor hL 𝔫 r s y β :=
   mul_nonneg (mul_nonneg (t.label.componentsWeight_nonneg ..) (t.label.rBoxDensity_nonneg ..))
     (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treated _)
 
 variable {ρ} in
 /-- **The density of the operation**: its factors times the Jacobians of the integrals. -/
-def rWeight (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) (β : D.RCoord ρ) : ℝ :=
+def rWeight (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : ℝ :=
   D.rFactor hL 𝔫 r s y β * D.rDens (D.rBlock y) β
 
-theorem measurable_rWeight : Measurable fun p : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ ×
-    D.RCoord ρ ↦ D.rWeight hL 𝔫 r s p.1 p.2 := by
-  have hV : Measurable fun p : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ × D.RCoord ρ ↦
-    D.rBlock p.1 := (D.measurable_rBlock _ ρ).comp measurable_fst
-  have h := measurable_coe_nnreal_real.comp
-    ((D.measurable_rDens ρ).comp (hV.prodMk measurable_snd))
-  exact (D.measurable_rFactor hL 𝔫 r s ρ).mul h
+@[fun_prop]
+theorem measurable_rWeight :
+    Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rWeight hL 𝔫 r s p.1 p.2 :=
+  (D.measurable_rFactor hL 𝔫 r s ρ).mul (D.measurable_rDens_rBlock hL ρ).coe_nnreal_real
 
 variable {ρ} in
-theorem rWeight_nonneg [NeZero N] (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ)
+theorem rWeight_nonneg [NeZero N] (y : f.RSpace P hL ρ)
     (β : D.RCoord ρ) : 0 ≤ D.rWeight hL 𝔫 r s y β :=
   mul_nonneg (D.rFactor_nonneg hL 𝔫 r s y β) (NNReal.coe_nonneg _)
 
@@ -169,7 +120,7 @@ variable {ρ} in
 /-- **The new integrand** formed from a function `F` of the old fields (Core, `lem:r-term`,
 `thm:r-operation`(v)): the integral over the old fields of the first class of `F` times the density
 of the operation. -/
-def rIntegrand (F : t.Field → ℂ) (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) : ℂ :=
+def rIntegrand (F : t.Field → ℂ) (y : f.RSpace P hL ρ) : ℂ :=
   ∫ β, F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ∂D.rν ρ
 
 theorem measurable_rIntegrand {F : t.Field → ℂ} (hF : Measurable F) :
@@ -182,8 +133,8 @@ theorem measurable_rIntegrand {F : t.Field → ℂ} (hF : Measurable F) :
 /-- **The part `(𝒳, 𝒳₁)` of `𝐑` on a term, the first class integrated out** (Core,
 `def:r-operation`, `lem:r-term`, `thm:r-operation`(i), (v)). -/
 def rIntegratedTerm : DensityTerm C G n where
-  Field := f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ
-  measure := f.rMeasure P (C.lt_L_mul_R_of_le_L hL n) ρ r
+  Field := f.RSpace P hL ρ
+  measure := f.rMeasure P hL ρ r
   toBlock := D.rBlock
   measurable_toBlock := D.measurable_rBlock _ ρ
   integrand := D.rIntegrand hL 𝔫 r s t.integrand
@@ -217,7 +168,6 @@ theorem isPositive_rIntegratedTerm [NeZero N] (ht : t.IsPositive) :
 
 variable {hL 𝔫 r s ρ}
 
-variable (P) in
 /-- The integral of the density of the integrals over the first class is finite if their masses are
 bounded. -/
 theorem lintegral_rDens_le {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m)
@@ -232,17 +182,17 @@ theorem integrable_rDens {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.first X
     ((D.measurable_rDens ρ).comp measurable_prodMk_left)).aestronglyMeasurable, ?_⟩
   simp only [hasFiniteIntegral_iff_eNorm, Real.eNorm_eq_ofReal NNReal.zero_le_coe,
     ENNReal.ofReal_coe_nnreal]
-  exact (D.lintegral_rDens_le P hm V).trans_lt ENNReal.coe_lt_top
+  exact (D.lintegral_rDens_le hm V).trans_lt ENNReal.coe_lt_top
 
 theorem integral_rDens_le {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m)
     (V : GField G (C.cellNum n)) : ∫ β, (D.rDens V β : ℝ) ∂D.rν ρ ≤ m ^ #ρ.first := by
   rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ NNReal.zero_le_coe)
     (D.integrable_rDens hm V).1]
   simp only [ENNReal.ofReal_coe_nnreal]
-  exact ENNReal.toReal_le_of_le_ofReal (by positivity) ((D.lintegral_rDens_le P hm V).trans_eq
+  exact ENNReal.toReal_le_of_le_ofReal (by positivity) ((D.lintegral_rDens_le hm V).trans_eq
     (by rw [← NNReal.coe_pow, ENNReal.ofReal_coe_nnreal]))
 
-variable {F : t.Field → ℂ} {B : ℝ} {m : ℝ≥0} {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ}
+variable {F : t.Field → ℂ} {B : ℝ} {m : ℝ≥0} {y : f.RSpace P hL ρ}
 
 variable (hm : ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m)
   (hF : ∀ β, D.rDens (D.rBlock y) β ≠ 0 → ‖F (D.oldPoint y β)‖ * D.rFactor hL 𝔫 r s y β ≤ B)
@@ -289,7 +239,7 @@ variable (hL 𝔫 r s) in
 /-- **The carried factor `W` after the operation** ([WL], `eq:carried-step` for the operation `𝐑`):
 the quotient of the integral over the old fields of the first class with the factor `W` by the one
 without it. -/
-def rCarried (W : t.Field → ℂ) : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ → ℂ :=
+def rCarried (W : t.Field → ℂ) : f.RSpace P hL ρ → ℂ :=
   fun y ↦ D.rIntegrand hL 𝔫 r s (fun x ↦ t.integrand x * W x) y /
     D.rIntegrand hL 𝔫 r s t.integrand y
 
@@ -332,7 +282,7 @@ open scoped ComplexOrder in
 /-- **The carried factor keeps its bound** ([WL], `eq:carried-step`), for a positive term: it is a
 mean of the values of `W` at the old fields over the new one. -/
 theorem norm_rCarried_le [NeZero N] (ht : t.IsPositive) {W : t.Field → ℂ} {M : ℝ} (hM : 0 ≤ M)
-    (hWM : ∀ x, ‖W x‖ ≤ M) (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) :
+    (hWM : ∀ x, ‖W x‖ ≤ M) (y : f.RSpace P hL ρ) :
     ‖D.rCarried hL 𝔫 r s W y‖ ≤ M := by
   by_cases h : D.rIntegrand hL 𝔫 r s t.integrand y = 0
   · rwa [rCarried, h, div_zero, norm_zero]
