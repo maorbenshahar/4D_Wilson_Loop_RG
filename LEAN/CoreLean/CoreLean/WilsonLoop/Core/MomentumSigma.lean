@@ -239,7 +239,7 @@ theorem Del0_mul_sum_alias_le (r : ℕ) (μ : Fin 4) {p : Fin 4 → ℝ} (hp : �
   calc Del0 p * ∑ m ∈ (box r).erase 0, _
       ≤ (∑ ν, p ν ^ 2) * ∑ m ∈ box r, (∏ ν, 4 / (1 + |(m ν : ℝ)|) ^ 2) / 4 := by
         gcongr ?_ * ?_
-        · exact sum_nonneg fun m _ ↦ phiTerm_nonneg r μ p m
+        · exact sum_nonneg fun m _ ↦ phiTerm_nonneg r μ m p
         · exact (sum_le_sum hterm).trans (sum_le_sum_of_subset_of_nonneg (erase_subset _ _)
             fun _ _ _ ↦ div_nonneg (prod_nonneg fun _ _ ↦ by positivity) (by norm_num))
     _ ≤ (∑ ν, p ν ^ 2) * ((4 * (Real.pi ^ 2 / 3 - 1)) ^ 4 / 4) := by
@@ -301,7 +301,7 @@ theorem abs_Del0_mul_phi_sub_one_le (r : ℕ) (μ : Fin 4) {p : Fin 4 → ℝ}
     field_simp
   have hrest := Del0_mul_sum_alias_le r μ hp
   have hrest0 : 0 ≤ Del0 p * ∑ m ∈ (box r).erase 0, phiTerm r μ m p :=
-    mul_nonneg hD0 (sum_nonneg fun m _ ↦ phiTerm_nonneg r μ p m)
+    mul_nonneg hD0 (sum_nonneg fun m _ ↦ phiTerm_nonneg r μ m p)
   rw [hphi, add_sub_right_comm]
   refine (abs_add_le _ _).trans ?_
   rw [abs_of_nonneg hrest0]

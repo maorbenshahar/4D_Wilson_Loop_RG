@@ -322,8 +322,8 @@ theorem norm_walkParam_le {m n : ℕ} (hL : 28 ≤ S.L)
     (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (S.L : ℝ) ^ m)
     (hs : ∀ c ∈ paramCubes (S := S) m n Yc, ‖s c‖ ≤ Real.exp κ) (ω : RWalk hD RW) (y y' : Fine) :
     ‖walkParam m n Yc s ω‖ ≤ Real.exp (16 * κ) * Real.exp (δ / 2 * ω.dist y y') := by
-  set T := (finite_walkParamCubes m n Yc ω).toFinset
-  have hT : ∀ c ∈ T, c ∈ walkParamCubes m n Yc ω := fun c hc ↦ (Set.Finite.mem_toFinset _).1 hc
+  set T := (finite_meetCells m n Yc ω).toFinset
+  have hT : ∀ c ∈ T, c ∈ meetCells m n Yc ω := fun c hc ↦ (Set.Finite.mem_toFinset _).1 hc
   rw [norm_walkParam]
   rcases le_or_gt (m + n) (S.mT + S.k) with hmn | hmn
   · -- the grid `π_n` of side `Ma_n`, in the units of the torus

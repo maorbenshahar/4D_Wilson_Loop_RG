@@ -163,7 +163,7 @@ theorem analyticAt_walkParam {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ
     {s : X → Tor (ellT S.L S.mT) → ℂ} {x : X} (hs : ∀ c, AnalyticAt ℂ (fun x ↦ s x c) x)
     (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT))) (ω : RWalk hD RW) :
     AnalyticAt ℂ (fun x ↦ walkParam m n Yc (s x) ω) x := by
-  simp_rw [walkParam_eq_prod_walkParamCubes]
+  simp_rw [walkParam_eq_prod_meetCells]
   exact Finset.analyticAt_fun_prod _ fun c _ ↦ hs c
 
 end CoreLean.WalkFamilies

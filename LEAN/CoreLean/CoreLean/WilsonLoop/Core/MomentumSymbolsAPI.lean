@@ -196,7 +196,7 @@ theorem phi_eq_sum_phiTerm (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) :
   rfl
 
 /-- The terms of `φ_μ` are nonnegative. -/
-theorem phiTerm_nonneg (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (m : Fin 4 → ℤ) :
+theorem phiTerm_nonneg (r : ℕ) (μ : Fin 4) (m : Fin 4 → ℤ) (p : Fin 4 → ℝ) :
     0 ≤ phiTerm r μ m p :=
   div_nonneg (by positivity) (by unfold Del; positivity)
 
