@@ -337,6 +337,10 @@ The Core's families have `κ ≥ κ₃ = max{10κ₂, 2¹⁵}` (`thm:small-field
 related to the rate `PairSettingNumbers.κ₁` of `def:block-size`. -/
 def polarisationKappa : ℝ := 2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7
 
+/-- The threshold is above that of Core `prop:polarisation` (upstream's `prop_polarisation`). -/
+theorem le_polarisationKappa : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ polarisationKappa :=
+  le_add_of_nonneg_right (by positivity)
+
 /-- **Admissible numbers with `M_c ≥ L^m` exist** for good constants and `L ≥ 3`, for every `m`: the
 conditions of upstream's `prop_polarisation` on the numbers, with a block size `M_c` as large as
 wanted.  The free numbers are chosen as `1`, except `ϱ_b = max{ϱ, 27 L^m}` (then `ϱ_b ≤ 27 M_c`

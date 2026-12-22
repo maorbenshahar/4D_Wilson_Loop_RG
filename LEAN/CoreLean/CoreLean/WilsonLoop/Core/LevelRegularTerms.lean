@@ -147,7 +147,7 @@ theorem RegularTermsChain.exists_abs_polarisationBeta_sub_le (hG : G.LieInput)
     infinite_volume_coefficient G hG hGc hconn R₀ P₀ hP₀ (hsimple.simpleLie hG)
   refine ⟨δ, hδ, fun m₀ α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ ↦ ?_⟩
   set M : ℝ := (R₀.L : ℝ) ^ m₀ with hM_def
-  have hκ' : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ := by unfold polarisationKappa at hκ; linarith
+  have hκ' : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ := le_polarisationKappa.trans hκ
   set K₁ := polarisationMomentConst a₆ C₂₀ δ Ct α₀ α₁ E₀ M
   set K₂ := polC9 a₆ C₂₀ δ Ct α₀ α₁ E₀ M
   have hK₁ : 0 ≤ K₁ := polarisationMomentConst_nonneg hδ.le (by positivity) hCt.le hE₀.le

@@ -165,7 +165,7 @@ theorem polarisation_levelFunction_bondGradient [ConnectedSpace G.carrier]
   filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩ n m hstep j l B
   obtain ⟨r⟩ := hrep n m hstep j
   exact r.polarisation_bondGradient_eq_zero (isClosed_mats G) G.isConnected_carrier hsimple hP₀
-    hα₀ hα₁ hE₀ (by linarith) l B
+    hα₀ hα₁ hE₀ (RetainedSmallField.le_polarisationKappa.trans hκ) l B
 
 /-- **The polarisations of the levels annihilate the gradients** (the proof of Supplement
 `S-prop:gaussian-total`, "The symbols", the first two relations `S-eq:level-symbols` for `Π_{j+1}`):
