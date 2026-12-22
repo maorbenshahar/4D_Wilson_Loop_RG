@@ -435,6 +435,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
 import CoreLean.WilsonLoop.Core.LandauSymbolsKernel
 import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LandauSystemOneKernel
+import CoreLean.WilsonLoop.Core.LandauSystemTranslation
 import CoreLean.WilsonLoop.Core.LandauTrivialField
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldAd
 import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
@@ -1516,6 +1517,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHomStarProjection
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ProdSndMap
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil

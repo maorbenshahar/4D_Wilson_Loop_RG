@@ -52,6 +52,8 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
 
 ## Main statements
 
+* `LieSpace.projForm1L2_translateForm`: the projection onto `𝔤` of the `ℓ²` `1`-forms commutes
+  with the translations through any `φ`.
 * `isIntertwiningMap_compressL2`, `isIntertwiningMap_compressForm1L2`,
   `isIntertwiningMap_compressForm0L2`, `isIntertwiningMap_compressForm01L2`: the compression of a
   map which commutes with the translations commutes with them.
@@ -182,6 +184,31 @@ theorem ofLp_siteTranslationRep_apply (g : Multiplicative H) (f : LieSpace.L2 hG
 theorem ofLp_bondTranslationRep_apply (g : Multiplicative H) (f : LieSpace.L2 hG (Fin 4 × Site n))
     (b : Fin 4 × Site n) : (bondTranslationRep φ hG g f).ofLp b = f.ofLp (b.1, φ g.toAdd + b.2) :=
   rfl
+
+/-- The translations of the `ℓ²` `1`-forms are the translations `Representation.translation` of the
+underlying functions of the bonds. -/
+theorem ofLp_bondTranslationRep (g : Multiplicative H) (f : LieSpace.L2 hG (Fin 4 × Site n)) :
+    (bondTranslationRep φ hG g f).ofLp =
+      letI := bondAddAction φ
+      Representation.translation ℝ (LieSpace hG) H (Fin 4 × Site n) g f.ofLp :=
+  rfl
+
+@[simp]
+theorem bondTranslationRep_toLp (g : Multiplicative H) (f : Fin 4 × Site n → LieSpace hG) :
+    bondTranslationRep φ hG g (WithLp.toLp 2 f) =
+      letI := bondAddAction φ
+      WithLp.toLp 2 (Representation.translation ℝ (LieSpace hG) H (Fin 4 × Site n) g f) :=
+  rfl
+
+/-- **The projection onto `𝔤` of the `ℓ²` `1`-forms commutes with the translations**:
+`proj(θ_{-φ g} B) = ψ(g) proj(B)`, `ψ` the translations through `φ` (`bondTranslationRep`). -/
+theorem _root_.CoreLean.GaugeGroup.LieSpace.projForm1L2_translateForm (g : Multiplicative H)
+    (B : Form1 N n) :
+    LieSpace.projForm1L2 hG n (translateForm (-φ g.toAdd) B) =
+      bondTranslationRep φ hG g (LieSpace.projForm1L2 hG n B) :=
+  PiLp.ext fun b ↦ by
+    rw [LieSpace.ofLp_projForm1L2_apply, ofLp_bondTranslationRep_apply,
+      LieSpace.ofLp_projForm1L2_apply, translateForm_apply, sub_neg_eq_add, add_comm]
 
 theorem isUnitary_siteTranslationRep [NeZero n] :
     Representation.IsUnitary (𝕜 := ℝ) (V := LieSpace.L2 hG (Site n)) (siteTranslationRep φ hG) :=

@@ -43,6 +43,9 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
   and `ψ_j = L φ_j`.
 * `ZeroCouplingSetting.towerTranslationHom_zero`: on the fine lattice, `ψ_0 a` is the centre of
   the cell of `a`.
+* `ZeroCouplingSetting.isUnitary_levelBondRep`, `isComplexification_levelBondRep`: the
+  translations of the top lattice on the fields of the levels are unitary, and complexify to those
+  of the complex fields.
 * `ZeroCouplingSetting.isTopTranslationInvariant_iff_translate`,
   `ZeroCouplingSetting.translate_Mpow_towerTranslationHom`: the averaged configurations of an
   invariant configuration are invariant.
@@ -262,6 +265,17 @@ theorem isUnitary_levelSiteRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m
 theorem isUnitary_levelBondRep (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
     (j : ℕ) : (P.levelBondRep n m θ j).IsUnitary :=
   isUnitary_bondTranslationRep
+
+/-- **The translations of the top lattice on the `ℓ²` fields of the level `j` complexify to the
+translations of the complex fields** (`isComplexification_bondTranslationRep`). -/
+theorem isComplexification_levelBondRep (n m : ℕ)
+    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    (RealForm.piLp (fun _ : Fin 4 × Site (P.levelSize n m j) ↦
+        LieSpace.realForm G.lieInput_of_compactSpace) 2).IsComplexification
+      (P.levelBondRep n m θ j)
+      (complexBondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+        G.lieInput_of_compactSpace) :=
+  isComplexification_bondTranslationRep _ _
 
 end Reps
 

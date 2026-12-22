@@ -2,7 +2,14 @@ import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!
-# The complex second derivative of an application at a zero of the argument
+# The calculus of the complex second derivative
+
+The complex second derivative at `0` (`complexFDeriv₂`) is additive on the maps of class `C²`
+(`complexFDeriv₂_add`), vanishes on continuous linear maps (`complexFDeriv₂_continuousLinearMap`),
+and is composed on the left with the complex extension of a continuous linear map applied after
+the map (`complexFDeriv₂_clm_comp`).  These are the cases of the second-order Leibniz rule for
+an application `x ↦ A(x)(J(x))` (`complexFDeriv₂_clm_apply`) that the Landau map
+`F = E₁ᵀF₁ + E₂ᵀF₂ + E₃ᵀE₃` of the Landau system needs.
 
 For a family `A : Z → W' →L[ℝ] W` of operators and a map `J : Z → W'`, both of class `C²` at `0`,
 with `J(0) = 0`, the second derivative at `0` of `x ↦ A(x)(J(x))` is
@@ -19,6 +26,8 @@ Landau system, `J(0) = 0` being the current of the trivial configuration (Supple
 
 ## Main statements
 
+* `complexFDeriv₂_add`, `complexFDeriv₂_clm_comp`, `complexFDeriv₂_continuousLinearMap`: sums,
+  continuous linear maps on the left, and continuous linear maps.
 * `complexFDeriv₂_clm_apply`: `(A J)~₂ = Ã(0) J̃₂ + (DA[·]DJ[·] + its flip + D²A[·, ·]J(0))~`.
 * `complexFDeriv₂_clm_apply_of_apply_eq_zero`: `(A J)~₂ = Ã(0) J̃₂ + (DA[·]DJ[·] + its flip)~`
   where `J(0) = 0`.
@@ -76,5 +85,32 @@ theorem complexFDeriv₂_clm_apply_of_apply_eq_zero {A : Z → W' →L[ℝ] W} {
     simp
   rw [complexFDeriv₂_clm_apply ez ew ew' hA hJ, hJ₀, map_zero,
     ContinuousLinearMap.toLinearMap_zero, h0, add_zero]
+
+/-- **The complex second derivative is additive** on the maps of class `C²` at `0`
+(`fderiv_fderiv_add`). -/
+theorem complexFDeriv₂_add {F G : Z → W} (hF : ContDiffAt ℝ 2 F 0) (hG : ContDiffAt ℝ 2 G 0) :
+    complexFDeriv₂ ez ew (fun x ↦ F x + G x) = complexFDeriv₂ ez ew F + complexFDeriv₂ ez ew G := by
+  refine ez.ext_incl fun a ↦ ez.ext_incl fun b ↦ ?_
+  rw [LinearMap.add_apply, LinearMap.add_apply, complexFDeriv₂_incl_incl, complexFDeriv₂_incl_incl,
+    complexFDeriv₂_incl_incl, fderiv_fderiv_add hF hG, ← map_add]
+  rfl
+
+/-- **The complex second derivative of a map followed by a continuous linear map** is the complex
+second derivative followed by the complex extension of the map (`complexFDeriv₂_clm_apply` for a
+constant family). -/
+theorem complexFDeriv₂_clm_comp (T : W' →L[ℝ] W) {F : Z → W'} (hF : ContDiffAt ℝ 2 F 0) :
+    complexFDeriv₂ ez ew (fun x ↦ T (F x)) =
+      (complexFDeriv₂ ez ew' F).compr₂ (ew'.extendHom ew (T : W' →ₗ[ℝ] W)) := by
+  rw [complexFDeriv₂_clm_apply ez ew ew' (A := fun _ ↦ T) contDiffAt_const hF]
+  convert add_zero _
+  refine ez.ext_incl fun a ↦ ez.ext_incl fun b ↦ ?_
+  simp
+
+/-- **A continuous linear map has the complex second derivative `0`.** -/
+@[simp]
+theorem complexFDeriv₂_continuousLinearMap (T : Z →L[ℝ] W) :
+    complexFDeriv₂ ez ew T = 0 :=
+  have h : fderiv ℝ T = fun _ ↦ T := funext fun _ ↦ T.fderiv
+  ez.ext_incl fun a ↦ ez.ext_incl fun b ↦ by simp [h]
 
 end CoreLean.WilsonLoop

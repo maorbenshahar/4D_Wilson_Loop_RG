@@ -43,8 +43,11 @@ This is the covariance which Supplement `S-lem:top-taylor`(i) and `S-sec:symbols
   the averages of the `0`-forms commute with the translations.
 * `CoreLean.SequenceAverages.Qseq_translate`, `CoreLean.PairConcrete.remMap_translate`,
   `CoreLean.RemainderLink.Cseq_translate`, `CoreLean.RetainedGauge.relativeAverage_translate`.
+  As functions of the bonds: `SequenceAverages.Qseq_translate_eq_rowsTranslate`,
+  `RetainedGauge.relativeAverage_translate_eq_rowsTranslate` (`eq_rowsTranslate_iff`).
 * `CoreLean.RetainedVariational.criticalField_translate`: the translate of a critical configuration
   with values in `G^c` is critical.
+* `CoreLean.RelativeAverage.translate_oneC`: the trivial configuration is invariant.
 * `CoreLean.RetainedSmallField.SignedPerm.seqIso_idPerm_oneC`: the conditions of upstream's
   transports hold at the trivial configuration for the translations.
 * `CoreLean.RetainedGauge.inLandauGauge_oneC_translate`: the translate of a form in the Landau gauge
@@ -241,6 +244,13 @@ theorem rowsTranslate_apply_lbEquiv (Y : LBond S → Mat) (c : LBond S) :
     rowsTranslate hd Y (idPerm.lbEquiv S hd c) = Y c := by
   simp
 
+/-- **A function of the bonds is the translate of `Y`** iff it takes at the image `θc` of every
+bond `c` the value of `Y` at `c`. -/
+theorem eq_rowsTranslate_iff {Y Y' : LBond S → Mat} :
+    Y' = rowsTranslate hd Y ↔ ∀ c, Y' (idPerm.lbEquiv S hd c) = Y c := by
+  rw [rowsTranslate_apply, Equiv.eq_comp_symm]
+  exact funext_iff
+
 /-- **The transport `lbTransport` of the functions on the bonds of the layers along a translation
 is the translation of the rows**: its weights are trivial for a translation, at every family of
 configurations of the levels. -/
@@ -326,6 +336,13 @@ theorem SequenceAverages.Qseq_translate (U : Config N (SequenceAverages.N0 S))
   rw [hμ, hy, key, translateForm_apply, add_sub_cancel_right]
   rfl
 
+/-- **The average of the `1`-forms of a sequence commutes with its translations**, as functions of
+the bonds: `Q(θU)(θA) = θ(Q(U)A)` (`SequenceAverages.Qseq_translate`). -/
+theorem SequenceAverages.Qseq_translate_eq_rowsTranslate (U : Config N (SequenceAverages.N0 S))
+    (A : Form1 N (SequenceAverages.N0 S)) :
+    Qseq S inN log (translate U t) (translateForm t A) = rowsTranslate hd (Qseq S inN log U A) :=
+  (eq_rowsTranslate_iff hd).2 (Qseq_translate hd inN log U A)
+
 /-- **The dimensionless forms of a sequence commute with its translations**
 (`def:relative-average-order`): `B^{(j)}(θU, a₀θA)(θc) = B^{(j)}(U, a₀A)(c)`
 (`PairConcrete.Bseq_translate`). -/
@@ -371,15 +388,29 @@ theorem RetainedGauge.relativeAverage_translate (U₀ : Config N (SequenceAverag
     RemainderLink.Cseq_translate hd]
   rfl
 
+/-- **The relative average of a sequence commutes with its translations**, as functions of the
+bonds: `X(θA) = θ(X(A))` relative to the translated configuration
+(`RetainedGauge.relativeAverage_translate`). -/
+theorem RetainedGauge.relativeAverage_translate_eq_rowsTranslate
+    (U₀ : Config N (SequenceAverages.N0 S)) (A : Form1 N (SequenceAverages.N0 S)) :
+    RetainedGauge.relativeAverage S (translate U₀ t) (translateForm t A) =
+      rowsTranslate hd (RetainedGauge.relativeAverage S U₀ A) :=
+  (eq_rowsTranslate_iff hd).2 (relativeAverage_translate hd U₀ A)
+
+/-- The trivial configuration is invariant under the translations. -/
+@[simp]
+theorem RelativeAverage.translate_oneC {n : ℕ} (t : Site n) :
+    translate (RelativeAverage.oneC : Config N n) t = RelativeAverage.oneC :=
+  rfl
+
 /-! ### Upstream's transports at the trivial configuration -/
 
 namespace RetainedSmallField.SignedPerm
 
-/-- The trivial configuration is invariant under the translations. -/
+/-- The trivial configuration is invariant under upstream's transports along the translations. -/
 theorem config_idPerm_oneC {n : ℕ} [NeZero n] (t : Site n) :
     idPerm.config t (RelativeAverage.oneC : Config N n) = RelativeAverage.oneC := by
-  rw [idPerm_config_eq_translate]
-  rfl
+  rw [idPerm_config_eq_translate, RelativeAverage.translate_oneC]
 
 /-- The conditions `BondIso` of upstream's transports hold at the trivial configuration for the
 translations. -/

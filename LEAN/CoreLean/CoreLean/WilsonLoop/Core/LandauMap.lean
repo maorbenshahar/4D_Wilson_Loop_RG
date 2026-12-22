@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BondLocalMap
 import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
+import CoreLean.WilsonLoop.Core.LandauSystemTranslation
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
 
@@ -26,13 +27,19 @@ along the lift `Φ` it is linear, `F(Φ(B)) = L^{n+1}E₁ᵀB` near `0`
 (`eventually_chainLandauMap_formCast_landauLift`).  So `Φ` solves `F ∘ Φ = Ψ` with `Ψ` linear, the
 form in which the symbol of the coefficient of second order of `Φ` is read off the fibre of `A` at
 the momentum `0` (`isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq_continuousLinearMap`,
-`eventually_blochFibre_zero_extendHom_fderiv_chainLandauMap`).  The remaining input, the bilinear
-symbol of `D²F(0)` at the Bloch waves, is `exists_hasBlochSymbol₂Along_chainLandauMap`
-(**sorried**).
+`eventually_blochFibre_zero_extendHom_fderiv_chainLandauMap`).  The remaining input is the
+bilinear symbol of `D²F(0)` at the Bloch waves (`exists_hasBlochSymbol₂Along_chainLandauMap`).
+`D²F(0) = E₁ᵀD²F₁(0) + E₂ᵀD²F₂(0)` (`complexFDeriv₂_chainLandauMap`), where `D²F₁(0)` and
+`D²F₂(0)` commute with the translations of the top lattice, `F₁` and `F₂` being equivariant
+(`isEquivariantNear_chainConstraintMap`, `isEquivariantNear_chainCriticalityMap`), so that the
+transposes act through their fibres at the trivial character; what is left are the bilinear
+symbols of `D²F₁(0)` and `D²F₂(0)` (`exists_hasBlochSymbol₂Along_chainConstraintMap`,
+`exists_hasBlochSymbol₂Along_chainCriticalityMap`, **sorried**).
 
 ## Main definitions
 
 * `ZeroCouplingSetting.chainLandauMap P n m`: the Landau map `F`, valued in the `ℓ²` fields.
+* `ZeroCouplingSetting.chainLandauGaugeTerm P n m`: its Landau gauge term `X ↦ E₃ᵀE₃X`.
 
 ## Main statements
 
@@ -43,8 +50,13 @@ symbol of `D²F(0)` at the Bloch waves, is `exists_hasBlochSymbol₂Along_chainL
   `ZeroCouplingSetting.eventually_blochFibre_zero_extendHom_fderiv_chainLandauMap`: `DF(0)~ = Ã`,
   whose fibre at the trivial character is the symbol of `A` at `0`.
 * `ZeroCouplingSetting.eventually_chainLandauMap_formCast_landauLift`: `F(Φ(B)) = L^{n+1}E₁ᵀB`.
-* `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainLandauMap`: `D²F(0)` has a bilinear symbol
-  at the Bloch waves (**sorried**).
+* `ZeroCouplingSetting.chainLandauMap_eq`: `F = E₁ᵀ ∘ F₁ + E₂ᵀ ∘ F₂ + E₃ᵀE₃`, by continuous linear
+  maps (`chainLandauGaugeTerm`).
+* `ZeroCouplingSetting.complexFDeriv₂_chainLandauMap`: `D²F(0) = E₁ᵀD²F₁(0) + E₂ᵀD²F₂(0)`.
+* `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainConstraintMap`,
+  `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainCriticalityMap`: `D²F₁(0)` and `D²F₂(0)`
+  have bilinear symbols at the Bloch waves (**sorried**).
+* `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainLandauMap`: so does `D²F(0)`.
 
 ## References
 
@@ -63,8 +75,6 @@ namespace ZeroCouplingSetting
 
 open GaugeGroup
 open scoped TowerAction
-
-attribute [local instance] AddAction.prodSnd
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
@@ -119,16 +129,41 @@ def chainLandauMap (n m : ℕ)
     (P.chainCriticalityOne n m).adjoint (P.chainCriticalityMap n m X) +
       (P.chainLandauGaugeOne n m).adjoint (P.chainLandauGaugeOne n m (WithLp.toLp 2 X))
 
+variable (n m) in
+/-- **The Landau gauge term `X ↦ E₃ᵀE₃X` of `F`**, on the plain fields of the fine lattice, as a
+continuous linear map. -/
+def chainLandauGaugeTerm :
+    (Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) →L[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) :=
+  LinearMap.toContinuousLinearMap ((P.chainLandauGaugeOne n m).adjoint ∘ₗ
+    P.chainLandauGaugeOne n m ∘ₗ (WithLp.linearEquiv 2 ℝ (Fin 4 × Site (P.levelSize n m 0) →
+      LieSpace G.lieInput_of_compactSpace)).symm.toLinearMap)
+
+@[simp]
+theorem chainLandauGaugeTerm_apply
+    (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
+    P.chainLandauGaugeTerm n m X =
+      (P.chainLandauGaugeOne n m).adjoint (P.chainLandauGaugeOne n m (WithLp.toLp 2 X)) :=
+  rfl
+
+open _root_.LinearMap (toContinuousLinearMap) in
+/-- **`F = E₁ᵀ ∘ F₁ + E₂ᵀ ∘ F₂ + E₃ᵀE₃`**, the transposes and the Landau gauge term as continuous
+linear maps (`chainLandauGaugeTerm`). -/
+theorem chainLandauMap_eq (n m : ℕ) :
+    P.chainLandauMap n m = fun X ↦
+      toContinuousLinearMap (P.chainAverageOne n m).adjoint (P.chainConstraintMap n m X) +
+        toContinuousLinearMap (P.chainCriticalityOne n m).adjoint (P.chainCriticalityMap n m X) +
+          P.chainLandauGaugeTerm n m X :=
+  rfl
+
 /-- **`F` is real analytic at `0`** (`analyticAt_chainConstraintMap`,
 `analyticAt_chainCriticalityMap`; the other factors are linear). -/
-theorem analyticAt_chainLandauMap (n m : ℕ) : AnalyticAt ℝ (P.chainLandauMap n m) 0 :=
-  ((((LinearMap.toContinuousLinearMap (P.chainAverageOne n m).adjoint).analyticAt _).comp
+theorem analyticAt_chainLandauMap (n m : ℕ) : AnalyticAt ℝ (P.chainLandauMap n m) 0 := by
+  rw [chainLandauMap_eq]
+  exact ((((LinearMap.toContinuousLinearMap _).analyticAt _).comp
     (P.analyticAt_chainConstraintMap n m)).add
-    (((LinearMap.toContinuousLinearMap (P.chainCriticalityOne n m).adjoint).analyticAt _).comp
-      (P.analyticAt_chainCriticalityMap n m))).add
-    ((LinearMap.toContinuousLinearMap ((P.chainLandauGaugeOne n m).adjoint ∘ₗ
-      P.chainLandauGaugeOne n m ∘ₗ (WithLp.linearEquiv 2 ℝ (Fin 4 × Site (P.levelSize n m 0) →
-        LieSpace G.lieInput_of_compactSpace)).symm.toLinearMap)).analyticAt 0)
+    (((LinearMap.toContinuousLinearMap _).analyticAt _).comp
+      (P.analyticAt_chainCriticalityMap n m))).add ((P.chainLandauGaugeTerm n m).analyticAt 0)
 
 /-- `F` is of class `C²` at `0`, as `isTorusSymbolAlong_complexFieldDeriv₂_of_comp_eq` asks. -/
 theorem contDiffAt_chainLandauMap (n m : ℕ) : ContDiffAt ℝ 2 (P.chainLandauMap n m) 0 :=
@@ -147,10 +182,7 @@ theorem hasFDerivAt_chainLandauMap (n m : ℕ) :
     (P.hasFDerivAt_chainConstraintMap n m)).add
     ((LinearMap.toContinuousLinearMap (P.chainCriticalityOne n m).adjoint).hasFDerivAt.comp 0
       (P.hasFDerivAt_chainCriticalityMap n m))).add
-    (LinearMap.toContinuousLinearMap ((P.chainLandauGaugeOne n m).adjoint ∘ₗ
-      P.chainLandauGaugeOne n m ∘ₗ (WithLp.linearEquiv 2 ℝ (Fin 4 × Site (P.levelSize n m 0) →
-        LieSpace G.lieInput_of_compactSpace)).symm.toLinearMap)).hasFDerivAt).congr_fderiv
-    (ContinuousLinearMap.ext fun _ ↦ rfl)
+    (P.chainLandauGaugeTerm n m).hasFDerivAt).congr_fderiv (ContinuousLinearMap.ext fun _ ↦ rfl)
 
 /-- **`DF(0)~ = Ã`**: the complex extension of the derivative of `F` at `0` is that of the Gram
 operator (`hasFDerivAt_chainLandauMap`), the plain and the `ℓ²` fields extending alike
@@ -196,35 +228,82 @@ theorem eventually_chainLandauMap_formCast_landauLift [ConnectedSpace G.carrier]
 
 /-! ### The bilinear symbol of the second derivative -/
 
-/-- **The second derivative of the Landau map has a bilinear symbol at the Bloch waves**
+open _root_.LinearMap (toContinuousLinearMap) in
+/-- **`D²F(0) = E₁ᵀD²F₁(0) + E₂ᵀD²F₂(0)`** on the complex fields (Supplement `S-lem:top-taylor`
+(i)): the Landau gauge `E₃ᵀE₃` is linear and has no second derivative, and the transposes act
+through their complex extensions (`complexFDeriv₂_add`, `complexFDeriv₂_clm_comp`,
+`complexFDeriv₂_continuousLinearMap`). -/
+theorem complexFDeriv₂_chainLandauMap (n m : ℕ) :
+    complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
+        (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainLandauMap n m) =
+      (complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
+          (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.chainConstraintMap n m)).compr₂
+          ((cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendHom
+            (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainAverageOne n m).adjoint) +
+        (complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
+          (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCriticalityMap n m)).compr₂
+          ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+            (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCriticalityOne n m).adjoint) := by
+  have h₁ := (P.analyticAt_chainConstraintMap n m).contDiffAt (n := 2)
+  have h₂ := (P.analyticAt_chainCriticalityMap n m).contDiffAt (n := 2)
+  have h₁' : ContDiffAt ℝ 2 (fun X ↦ toContinuousLinearMap (P.chainAverageOne n m).adjoint
+      (P.chainConstraintMap n m X)) 0 := (toContinuousLinearMap _).contDiff.contDiffAt.comp _ h₁
+  have h₂' : ContDiffAt ℝ 2 (fun X ↦ toContinuousLinearMap (P.chainCriticalityOne n m).adjoint
+      (P.chainCriticalityMap n m X)) 0 := (toContinuousLinearMap _).contDiff.contDiffAt.comp _ h₂
+  rw [chainLandauMap_eq,
+    complexFDeriv₂_add _ _ (h₁'.add h₂') (P.chainLandauGaugeTerm n m).contDiff.contDiffAt,
+    complexFDeriv₂_continuousLinearMap, add_zero, complexFDeriv₂_add _ _ h₁' h₂',
+    complexFDeriv₂_clm_comp _ _ (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) _ h₁,
+    complexFDeriv₂_clm_comp _ _ (cellForm (Fin 4 × Site (P.levelSize n m 0))) _ h₂]
+  rfl
+
+/-- **The second derivative of the constraint map has a bilinear symbol at the Bloch waves**
+(Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for every step `n + 1`, there is
+`f₁(p)`, bilinear from the values on a cell of the fine lattice to those on a cell of the top
+lattice, such that on the tori of the chain the values on the cells of `D²F₁(0)~[ψ_{-q}u, ψ_q u']`
+have the symbol `f₁(p)[u, u']` (`HasBlochSymbol₂Along`).
+
+**Sorried.**  The planned proof: `F₁(X) = L^{2(n+1)} a₀ R(a₀⁻¹X)`, read on the bonds of the top
+lattice, with `R` the relative average at `1`, a bond-local map of the fine lattice decimated to the
+top lattice, whose second derivative has a bilinear symbol
+(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`). -/
+theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
+    ∃ f₁ : EuclideanSpace ℝ (Fin 4) →
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+            (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ),
+      HasBlochSymbol₂Along atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
+        (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
+          (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.chainConstraintMap n m)) f₁ := by
+  -- the tool of the planned proof: the symbols of bond-local maps
+  have _ :=
+    @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  sorry
+
+/-- **The second derivative of the criticality map has a bilinear symbol at the Bloch waves**
 (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for every step `n + 1`, there is
 `f₂(p)`, bilinear on the values on a cell of the fine lattice, such that on the tori of the chain
-the values on the cells of `D²F(0)~[ψ_{-q}u, ψ_q u']` at the Bloch waves of `-q` and `q` with the
-values `u`, `u'` have the symbol `f₂(p)[u, u']` (`HasBlochSymbol₂Along`).
+the values on the cells of `D²F₂(0)~[ψ_{-q}u, ψ_q u']` have the symbol `f₂(p)[u, u']`
+(`HasBlochSymbol₂Along`).
 
-**Sorried.**  The planned proof: `D²F(0) = E₁ᵀD²F₁(0) + E₂ᵀD²F₂(0)`, `E₃` being linear, and
-`HasBlochSymbol₂Along.sum`.
+**Sorried.**  The planned proof: `D²F₂(0) = D²(ΠJ)(0)`, with `J(0) = 0`, is
+`Π(0)D²J(0)[a, b] + DΠ(0)[a]DJ(0)[b] + DΠ(0)[b]DJ(0)[a]` (`complexFDeriv₂_chainCriticalityMap`):
+`D²J(0)` is bond-local (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`), and near
+`0` `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` (`eventually_starProjection_ker_chainAverageAt_eq`), where
+only `QQᵀ` is inverted.  Its derivative
+`DΠ(0)[a] = -Π(0)(DQ(0)[a])ᵀ(QQᵀ)⁻¹Q - Qᵀ(QQᵀ)⁻¹DQ(0)[a]Π(0)`
+(`fderiv_starProjection_ker_chainAverageAt_apply`) has symbols by the calculus of the families of
+operators (composites, adjoints, and the inverse of the symbol of `Q(1)Q(1)ᵀ`); the terms are
+bilinear maps composed on the right with linear operators commuting with the translations
+(`HasBlochSymbol₂Along.compl₁₂`), and on the left with `Π(0)` (`HasBlochSymbol₂Along.compr₂`).
 
-* `D²F₁(0)` is the second derivative of the relative average at `1`, a bond-local map of the fine
-  lattice read on the bonds of the top lattice
-  (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
-* `D²F₂(0) = D²(ΠJ)(0)`, with `J(0) = 0`, is
-  `Π(0)D²J(0)[a, b] + DΠ(0)[a]DJ(0)[b] + DΠ(0)[b]DJ(0)[a]` (`complexFDeriv₂_chainCriticalityMap`):
-  `D²J(0)` is bond-local, and near `0` `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)`
-  (`eventually_starProjection_ker_chainAverageAt_eq`), where only `QQᵀ` is inverted.  Its
-  derivative `DΠ(0)[a] = -Π(0)(DQ(0)[a])ᵀ(QQᵀ)⁻¹Q - Qᵀ(QQᵀ)⁻¹DQ(0)[a]Π(0)`
-  (`fderiv_starProjection_ker_chainAverageAt_apply`) has symbols by the calculus of
-  the families of operators (composites, adjoints, and the inverse of the symbol of `Q(1)Q(1)ᵀ`,
-  invertible at every momentum); the terms are bilinear maps composed on the right with linear
-  operators commuting with the translations (`HasBlochSymbol₂Along.compl₁₂`).
-* The transposes `E₁ᵀ`, `E₂ᵀ` act through their fibres at the trivial character
-  (`HasBlochSymbol₂Along.compr₂`).  This needs `D²F₁(0)~` and `D²F₂(0)~` to commute with the
-  translations of the top lattice, which follows from the equivariance of `F₁` and `F₂`
-  (`isIntertwiningMap_complexFDeriv₂`).  That equivariance is the next piece of infrastructure:
-  its ingredients, the translation covariance of the averages, of the relative average and of
-  the current (`SequenceAverages.Qseq_translate`, `RetainedGauge.relativeAverage_translate`,
-  `current_translate`), exist, but no `IsEquivariantNear` statement for `F₁`, `F₂` does. -/
-theorem exists_hasBlochSymbol₂Along_chainLandauMap (n : ℕ) :
+The statement is true because the Gram symbol `q(p)q(p)^*`, `q` the symbol of `Q(1)`, is
+invertible at every real momentum `p`: each fine `μ`-bond of a cell enters exactly one bond of the
+top cell, its `μ`-bond, with a positive weight, so that the rows of `q(p)` have disjoint supports
+and none vanishes, and `q(p)` is surjective.  That is the hypothesis which the rule for the symbol
+of the inverse (`ringInverse`) is to discharge. -/
+theorem exists_hasBlochSymbol₂Along_chainCriticalityMap (n : ℕ) :
     ∃ f₂ : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
           (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -232,7 +311,7 @@ theorem exists_hasBlochSymbol₂Along_chainLandauMap (n : ℕ) :
       HasBlochSymbol₂Along atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
-          (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainLandauMap n m)) f₂ := by
+          (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCriticalityMap n m)) f₂ := by
   -- the tools of the planned proof: the projection near `0`, the symbols of bond-local maps,
   -- and the calculus of the bilinear symbols
   have _ := @eventually_starProjection_ker_chainAverageAt_eq
@@ -243,8 +322,50 @@ theorem exists_hasBlochSymbol₂Along_chainLandauMap (n : ℕ) :
   have _ := @HasBlochSymbol₂Along.sum.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlochSymbol₂Along.compr₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlochSymbol₂Along.compl₁₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @isIntertwiningMap_complexFDeriv₂.{0, 0, 0, 0, 0}
   sorry
+
+/-- **The second derivative of the Landau map has a bilinear symbol at the Bloch waves**
+(Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for every step `n + 1`, there is
+`f(p)`, bilinear on the values on a cell of the fine lattice, such that on the tori of the chain
+the values on the cells of `D²F(0)~[ψ_{-q}u, ψ_q u']` at the Bloch waves of `-q` and `q` with the
+values `u`, `u'` have the symbol `f(p)[u, u']` (`HasBlochSymbol₂Along`).
+
+`D²F(0) = E₁ᵀD²F₁(0) + E₂ᵀD²F₂(0)` (`complexFDeriv₂_chainLandauMap`), where `D²F₁(0)` and
+`D²F₂(0)` have bilinear symbols `f₁`, `f₂` (`exists_hasBlochSymbol₂Along_chainConstraintMap`,
+`exists_hasBlochSymbol₂Along_chainCriticalityMap`) and commute with the translations of the top
+lattice, `F₁` and `F₂` being equivariant (`isEquivariantNear_chainConstraintMap`,
+`isEquivariantNear_chainCriticalityMap`, `isIntertwiningMap_complexFDeriv₂`).  So the transposes
+act through their fibres at the trivial character (`HasBlochSymbol₂Along.compr₂`), the adjoints
+`q(0)^*`, `e₂(0)^*` of the symbols of `E₁` and `E₂` (`HasFibreSymbol.adjoint`), and
+`f(p) = q(0)^* f₁(p) + e₂(0)^* f₂(p)`. -/
+theorem exists_hasBlochSymbol₂Along_chainLandauMap (n : ℕ) :
+    ∃ f : EuclideanSpace ℝ (Fin 4) →
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+            (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ),
+      HasBlochSymbol₂Along atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
+          (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainLandauMap n m)) f := by
+  obtain ⟨f₁, hf₁⟩ := P.exists_hasBlochSymbol₂Along_chainConstraintMap n
+  obtain ⟨f₂, hf₂⟩ := P.exists_hasBlochSymbol₂Along_chainCriticalityMap n
+  obtain ⟨q, hq, -⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
+  obtain ⟨e₂, he₂, -⟩ := P.exists_hasFibreSymbol_chainCriticalityOne n
+  have hE₁ (m : ℕ) := P.isIntertwiningMap_chainAverageOne (n := n) (m := m)
+  have hE₂ (m : ℕ) := P.isIntertwiningMap_chainCriticalityOne (n := n) (m := m)
+  have hq' := hq.adjoint _ _ (.of_forall fun m ↦ (hE₁ m).extendHom_translationL2 _ _)
+  have he₂' := he₂.adjoint _ _ (.of_forall fun m ↦ (hE₂ m).extendHom_translationL2 _ _)
+  have hz (m : ℕ) := RealForm.isComplexification_translation (Site ((P.chainScales n m).cellNum
+    (n + 1))) (Fin 4 × Site (P.levelSize n m 0)) (LieSpace.realForm G.lieInput_of_compactSpace)
+  have hB₁ := hf₁.compr₂ (.of_forall fun m ↦ isIntertwiningMap_complexFDeriv₂ (hz m)
+    (P.isComplexification_levelBondRep n m (.id _) (n + 1))
+    (P.isEquivariantNear_chainConstraintMap 0))
+    hq'.eventually_blochFibre_zero
+  have hB₂ := hf₂.compr₂ (.of_forall fun m ↦ isIntertwiningMap_complexFDeriv₂ (hz m)
+    (P.isComplexification_levelBondRep n m (.id _) 0) (P.isEquivariantNear_chainCriticalityMap 0))
+    he₂'.eventually_blochFibre_zero
+  exact ⟨_, (hB₁.add hB₂).congr' (.of_forall fun m ↦ P.complexFDeriv₂_chainLandauMap n m)
+    fun _ ↦ rfl⟩
 
 end ZeroCouplingSetting
 

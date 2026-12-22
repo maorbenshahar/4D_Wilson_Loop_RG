@@ -22,6 +22,8 @@ field `B` of `T^{(p)}` are those of `B` moved along the translation of the bonds
   translation is `StraightExtension.translateForm`.
 * `CoreLean.WilsonLoop.DomainSeq.lbondSite_lbEquiv_idPerm`: a translation of the sequence moves the
   first end `y` of a bond of the layer `Γ_j` to `y + t_j`.
+* `CoreLean.WilsonLoop.DomainSeq.lbEquiv_idPerm_toLBond`: it moves the bond `(μ, y)` of the layer
+  `Γ_j` to `(μ, y + t_j)`.
 * `CoreLean.WilsonLoop.DomainSeq.layerRows_fieldEquiv_translation`: the rows of the translate
   `θ_a B` of a field of `T^{(j)}` are the rows of `B` moved along the translation of the bonds,
   when the translation of the level `j` is `a`.
@@ -120,6 +122,21 @@ theorem lbondSite_lbEquiv_idPerm (c : LBond D.toSeqDom) :
   change (crd D.toSeqDom c.1.1 (idPerm.lbEquiv D.toSeqDom hd c).1.2.1).cast _ = _
   rw [(lbEquiv_idPerm_coords hd c).2]
   exact Site.cast_add _ _ _
+
+/-- **A translation of the sequence moves the bond `(μ, y)` of the layer `Γ_j` to `(μ, y + t_j)`**,
+`t_j` the translation of the level `j` (`levelTrans`), read on `T^{(j)}`
+(`lbondSite_lbEquiv_idPerm`). -/
+theorem lbEquiv_idPerm_toLBond {j : ℕ} (hj : j ≤ S.k) (b : Fin 4 × Site (S.cellNum j))
+    (hb : b ∈ D.layerBonds j hj)
+    (hb' : (b.1, b.2 + (levelTrans D.toSeqDom j t).cast
+      (Scales.cellNum_eq_nn hj).symm) ∈ D.layerBonds j hj) :
+    idPerm.lbEquiv D.toSeqDom hd (D.toLBond hj b hb) = D.toLBond hj _ hb' := by
+  have hs := lbondSite_lbEquiv_idPerm hd (D.toLBond hj b hb)
+  rw [lbondSite_toLBond] at hs
+  have hμ := (lbEquiv_idPerm_coords hd (D.toLBond hj b hb)).1
+  refine Subtype.ext (Prod.ext rfl (Prod.ext ?_ hμ))
+  rw [← D.emb_centre_lbondSite (idPerm.lbEquiv D.toSeqDom hd (D.toLBond hj b hb))]
+  exact congrArg (fun y ↦ S.emb ((S.cells j hj).centre y)) hs
 
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
