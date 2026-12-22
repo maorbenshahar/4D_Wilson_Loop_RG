@@ -1,7 +1,4 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
-import CoreLean.WilsonLoop.Core.OldTestsExistence
-import CoreLean.WilsonLoop.Proof.HistoryDensity
-import CoreLean.WilsonLoop.Proof.TubeSmallness
+import CoreLean.WilsonLoop.Proof.StepNumbers
 
 /-!
 # Data with a history are regular along the run of a tube — `prop:history-regular`
@@ -192,6 +189,16 @@ def MinimiserConstants.IsHistoryRegularConstants {r : ℝ} {L : ℕ} (K : Minimi
     HEq 𝔇.c.minimiser K → 𝔇.c.eMc = eMc → 𝔇.O = O → S.IsRunData 𝔇 →
       S.IsHistoryRegularNumbers 𝔇 Hc → 𝔇.c.historyNumbers.HistoryRegular 𝔇.δ
 
+/-- Numbers of `prop:history-regular` for `K`, `M_c` and `O` are numbers of the proposition for the
+numbers of run data which have them (`RunData.HasPreCouplingNumbers`). -/
+theorem RunData.HasPreCouplingNumbers.isHistoryRegularConstants {C : CubeSystem}
+    {𝔇 : RunData C G} {r : ℝ} {K : MinimiserConstants G r C.L} {eMc : ℕ} {O : OldTestsConstants}
+    (h : 𝔇.HasPreCouplingNumbers K eMc O) {Hc : HistoryRegularConstants}
+    (hHc : K.IsHistoryRegularConstants eMc O Hc) :
+    𝔇.c.minimiser.IsHistoryRegularConstants 𝔇.c.eMc 𝔇.O Hc :=
+  h.transport (p := fun _ _ K eMc O ↦ K.IsHistoryRegularConstants eMc O Hc)
+    (hr := h.r_eq ▸ 𝔇.c.hr) hHc
+
 /-- **`prop:history-regular`** (Core, "Data with a History Are Regular in the Layers", (i)): for a
 compact connected group, numbers `K` of `thm:minimiser` at which its conclusion holds, a block size
 `M_c = L^{eMc}` and numbers `O` of `lem:old-tests` for them, there are numbers `c_h > 0`, `C₃₄`,
@@ -280,18 +287,14 @@ which satisfies named conditions against the numbers of the Core, so that
 `ParameterConstants.RunFamily.eventually_exists_isSettingRun`, which prescribes `L`, `C_W`, `A`, `m`
 and `κ_s`, follows from the same statement.
 
-`sorry`: the numbers of `thm:minimiser` and `lem:old-tests` for the group, the numbers of
-`prop:history-regular` (`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`,
-itself `sorry`) with the smallness of the numbers of the run against them
-(`TubeSetting.IsHistoryRegularNumbers`), and the smallness of `ε̂_n` against `c₈`, of the tail
-`C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂_n` against `ϑ_n`, of the numbers of `prop:boundary-change` and of
-`ε' = 2 L² (1 + κ_s) ε̂_n` against the number of the reference families, at the couplings of a
-tube with `γ` small, are not yet derived.  The numbers of `prop:boundary-change` come from
-`MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`, at the numbers of
-`lem:old-tests` with the rate `δ₂` lowered to its `δ` (`OldTestsConstants.withδ₂`): the numbers
-of the run are to be chosen with that rate, and `HistoryTests.BoundaryChangeNumbers` asks the
-smallness of `ε̂_n` against them.  That the thresholds and the tails are small at the couplings of a
-tube with `γ` small is in `Proof/TubeSmallness.lean`. -/
+`sorry`: the conditions of the steps hold for all small `γ`, for run data with numbers chosen before
+`γ` (`PreCouplingConstants.eventually_isStepNumbers`), and the numbers of the Core on a step exist
+(`MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants`, which rests on the open
+steps of `lem:old-tests`).  There remain: constants `C` which fit these numbers
+(`PreCouplingConstants.FitsStepConstants`); run data of the tubes with them; the
+numbers of `prop:history-regular`
+(`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`, itself `sorry`); and the
+smallness of the numbers of the run against them (`TubeSetting.IsHistoryRegularNumbers`). -/
 theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput)
     {r : ℝ} (hr : G.IsLogRadius r) :
     ∃ (L' : ℕ) (C : PreCouplingConstants L'), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
@@ -301,20 +304,13 @@ theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG :
             ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n := by
   -- `HasRegularHistories` takes its numbers from `prop:history-regular`
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
-  -- `IsRunData.isOldTestsConstants` takes its numbers from `lem:old-tests`
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants
-  -- `IsStepNumbers.boundaryChange` takes its numbers from `prop:boundary-change`
-  have _ := @MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants
+  have _ := @RunData.HasPreCouplingNumbers.isHistoryRegularConstants
+  -- the numbers of `lem:old-tests`, `prop:boundary-change` and the reference families
+  have _ := @MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants
   -- The exponents of `C` are to be those of [WL] `app:constants`, stage 0
   have _ := @ConstructionExponents.wl_conditions
-  -- `γ` small makes the thresholds and the tails of these hypotheses small along the tubes
-  have _ := @PreCouplingConstants.eventually_cascadeThreshold_ref
-  have _ := @PreCouplingConstants.eventually_exp_mul_cascadeFactor_le
-  have _ := @ParameterConstants.TubeSetting.log_ref_le_two_mul_M₂_mul_R_succ
-  have _ := @ParameterConstants.TubeSetting.eventually_le_R
-  -- `ε_n ≤ 2 ε_{n+1}` and `ε_{n+1} ≤ 2 ε_n` (`HistoryTests.OldTestsNumbers`)
-  have _ := @ParameterConstants.TubeSetting.couplingThreshold_ref_le_two_mul_succ
-  have _ := @ParameterConstants.TubeSetting.couplingThreshold_ref_succ_le_two_mul
+  -- `IsStepNumbers` for small `γ`, for run data with these numbers
+  have _ := @PreCouplingConstants.eventually_isStepNumbers
   sorry
 
 /-- **Run data whose numbers satisfy the Core's hypotheses of the steps and of

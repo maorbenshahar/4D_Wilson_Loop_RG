@@ -472,6 +472,13 @@ theorem ν_nonneg : 0 ≤ C.ν := le_trans (by positivity) C.two_mul_r_le_ν
 
 theorem ν_le_pstar : C.ν ≤ C.pstar := C.nu_le_pstar
 
+/-- `p₀ ≤ p^*`: the exponent of the thresholds `ε_j` is at most the bound on the exponents. -/
+theorem p₀_le_pstar : C.p₀ ≤ C.pstar := by
+  have := C.nu_le_pstar
+  have := C.q₁_nonneg
+  have : (0 : ℝ) ≤ C.r := Nat.cast_nonneg _
+  linarith
+
 section Target
 
 variable {C} {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ C.γ₀)

@@ -561,6 +561,10 @@ theorem L_mul_R₂_mul_M₁_le : C.L * c.minimiser.R₂ * c.minimiser.M₁ ≤ C
   (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
     c.L_mul_R₂_add_one_mul_M₁_le
 
+/-- `M_c ≥ R₂ M₁`, from `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`). -/
+theorem R₂_mul_M₁_le : c.minimiser.R₂ * c.minimiser.M₁ ≤ C.L ^ c.eMc :=
+  (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ C.L_pos)).trans c.L_mul_R₂_mul_M₁_le
+
 /-- `M₁ ≤ M_c`, from `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`). -/
 theorem M₁_le : c.minimiser.M₁ ≤ C.L ^ c.eMc :=
   (Nat.le_mul_of_pos_left _ (Nat.mul_pos C.L_pos c.minimiser.R₂_pos)).trans c.L_mul_R₂_mul_M₁_le

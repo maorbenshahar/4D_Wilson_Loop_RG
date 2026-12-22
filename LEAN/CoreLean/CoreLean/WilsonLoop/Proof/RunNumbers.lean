@@ -279,10 +279,8 @@ theorem isStepNumbers_withCoreNumbers_iff {g : ℕ → ℝ} {n : ℕ} :
 `thm:minimiser` have its conclusion: the numbers of the box exist
 (`MinimiserConstants.IsMinimalOrbit.nonempty_boxConstants`). -/
 theorem nonempty_boxConstants [ConnectedSpace G.carrier]
-    (hK : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG) : Nonempty 𝔇.BoxConstants := by
-  refine hK.nonempty_boxConstants (le_trans ?_ 𝔇.c.L_mul_R₂_mul_M₁_le)
-  rw [mul_assoc]
-  exact Nat.le_mul_of_pos_left _ C.L_pos
+    (hK : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG) : Nonempty 𝔇.BoxConstants :=
+  hK.nonempty_boxConstants 𝔇.c.R₂_mul_M₁_le
 
 variable {𝔇}
 
