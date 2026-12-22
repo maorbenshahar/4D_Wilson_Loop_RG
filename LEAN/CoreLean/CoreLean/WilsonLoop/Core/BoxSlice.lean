@@ -385,8 +385,8 @@ namespace Label
 
 open Finset
 
-variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] (ℓ : Label C n)
-  (P : ROperationParams) (𝔫 : StageNumbers C G)
+variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
+  (ℓ : Label C n) (P : ROperationParams) (𝔫 : StageNumbers C G)
   (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
 
 /-- **The product of the densities of the boxes** `∏_{X ∈ 𝒳} w^r_X(V^{u_V})/𝒩^r_X` (Core,
