@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.EnlargeSites
+import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 import CoreLean.WilsonLoop.Core.SupportEnlarge
 
 /-!
@@ -24,6 +25,11 @@ of them.
 
 ## Main statements
 
+* `Label.Λ_subset_supportPlus`, `Label.unionSites_enlarge_subset_supportPlus`: `Λ_n ⊆ W⁺` and
+  `Ω^∼_{n+1} ⊆ W⁺`.
+* `Label.exists_support_toDomainSeq_eq_supportPlus`,
+  `Label.exists_support_stepSeq_eq_supportPlus_of_one_le`: `W⁺` is a support of the sequence of the
+  label, and of that of a step at the orders `n ≥ 1`.
 * `Label.exists_support_stepSeq_eq_stepSupport`: `stepSupport` is a support of the sequence of the
   step (`def:support`), for the numbers of a density; at the orders `n ≥ 1` since `W⁺` is a support
   of the sequence of the label (`Label.exists_support_toDomainSeq_eq_supportPlus`), which has the
@@ -31,7 +37,10 @@ of them.
 * `Label.unionSites_enlarge_subset_stepSupport`, `Label.Λ_subset_stepSupport`: it contains
   `Ω^∼_{n+1}`, and `Λ_n` at the orders `n ≥ 1`: the clauses of `lem:old-tests` and of
   `prop:boundary-change`.
+* `Label.boundaryHull_subset_stepSupport`: it contains `Λ_n ∩ Ω₁^∼`, the region of the boundary
+  field; at the order `0` the two are equal (`Label.boundaryHull_eq_stepSupport`).
 * `Label.stepSupport_subset_supportPlus`: it lies in `W⁺`.
+* `Label.supportPlus_step_subset_stepSupport`: it contains the support `W⁺` of the new label.
 * `Label.stepSupport_zero_eq_empty`: the support of the first step to the region `Ω₁ = ∅`
   (`Label.empty_mem_newRegions`) is empty.
 
@@ -209,6 +218,45 @@ support (`Label.boundaryHull_subset_iff`).  At the order `0` it fails unless `Ω
 theorem Λ_subset_stepSupport (ℓ : Label C n) (hn : 1 ≤ n) (Ω : ℓ.newRegions hk) :
     ℓ.Λ n ⊆ ℓ.stepSupport Ω :=
   ℓ.Λ_subset_supportPlus.trans (ℓ.stepSupport_of_one_le hn Ω).superset
+
+/-- **`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`** for every region `Ω_{n+1}` of a step (`Label.boundaryHull`): the
+support of a step satisfies the clause of `prop:boundary-change`
+(`unionSites_enlarge_subset_stepSupport`, `Λ_subset_stepSupport`). -/
+theorem boundaryHull_subset_stepSupport (ℓ : Label C n) {hLR : 27 < 8 * C.L * C.R (n + 1)}
+    (Ω : ℓ.newRegions hk) : ℓ.boundaryHull hLR Ω ⊆ ℓ.stepSupport Ω :=
+  (boundaryHull_subset_iff (ℓ.unionSites_enlarge_subset_stepSupport Ω)).2 fun hn ↦
+    ℓ.Λ_subset_stepSupport hn Ω
+
+/-- **At the order `0` the region `Λ₀ ∩ Ω₁^∼` of the boundary field is the support of the step**:
+both are `Ω₁^∼`. -/
+theorem boundaryHull_eq_stepSupport {hk : 0 < C.k} (ℓ : Label C 0)
+    {hLR : 27 < 8 * C.L * C.R (0 + 1)} (Ω : ℓ.newRegions hk) :
+    ℓ.boundaryHull hLR Ω = ℓ.stepSupport Ω :=
+  (boundaryHull_zero Ω).trans (ℓ.stepSupport_zero Ω).symm
+
+/-- **The support of a step contains the support `W⁺` of the new label**, on which the background of
+the new term lives, for `R_{n+1} ≥ 2`.  At the orders `n ≥ 1` the two are equal, since the step
+keeps `Ω₁`.  At the order `0` it is the inclusion `W⁺ ⊆ Ω₁^∼` (Core, the proof of
+`prop:history-regular`, "The first step": "This set contains `W⁺`, the side of the cubes of `𝗋₁`
+being at least `2 M a₁`"). -/
+theorem supportPlus_step_subset_stepSupport (ℓ : Label C n) {hLR : 27 < 8 * C.L * C.R (n + 1)}
+    (hR : 2 ≤ C.R (n + 1)) (σ : ℓ.StepChoice hk) :
+    (ℓ.step σ hLR).supportPlus ⊆ ℓ.stepSupport σ.region := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have hpr : 2 * (C.pi 1 hk).side ≤ (C.r (0 + 1) hk).side := by
+      rw [C.r_side, C.pi_side]
+      calc 2 * (C.M * C.L ^ 1) ≤ C.R (0 + 1) * (C.M * C.L ^ 1) := Nat.mul_le_mul_right _ hR
+        _ = _ := by ring
+    have hdvd : (C.pi 1 hk).side ∣ (C.r (0 + 1) hk).side := CubeSystem.pi_side_dvd_r hk
+    rw [stepSupport_zero, supportPlus_of_one_le _ (by omega), step_Ω_succ,
+      inner_unionSites_of_dvd hdvd, unionSites_enlargeIter_refine hdvd]
+    intro x hx
+    obtain ⟨Q, hQ, hx⟩ := mem_biUnion.1 hx
+    rw [mem_unionSites, mem_enlarge]
+    refine ⟨Q, hQ, Near.symm (near_cubeOf_iff_dinf_centre_le.2 ((mem_siteBox.1 hx).trans ?_))⟩
+    omega
+  · rw [ℓ.stepSupport_of_one_le hn, supportPlus_of_one_le _ (by omega),
+      supportPlus_of_one_le _ hn, step_Ω_of_ne _ _ (by omega)]
 
 /-- **The support of a step is a support of its sequence** (Core, `def:support`,
 `thm:step-identity`), for the numbers of a density.  At the orders `n ≥ 1` it is `W⁺`

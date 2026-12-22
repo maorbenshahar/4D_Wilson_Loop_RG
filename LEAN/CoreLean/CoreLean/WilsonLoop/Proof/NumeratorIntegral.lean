@@ -539,8 +539,10 @@ The identity holds for every field `V₀` (ledger #891).  The support of the fir
 `Ω₁` is `Ω₁^∼`, as in the third remark of the Core after `lem:old-tests`
 (`Density.StepData.IsConstruction.support_eq`, `Label.stepSupport`).  Where the weight of the region
 does not vanish its tests pass, and `lem:old-tests`(i) gives from them the regularity of `V₀` on
-`Ω₁^∼`, which is what `thm:step-identity` reads.  The region `Ω₁ = ∅` has the empty support and asks
-nothing of `V₀`: its term carries the fields with large plaquettes everywhere. -/
+`Ω₁^∼`, which is what `thm:step-identity` reads (`CoreTerm.StepDataRegular`; the regularity on the
+torus `W⁺` may fail).  The region `Ω₁ = ∅` has the empty support
+(`Density.StepData.IsConstruction.sites_eq_empty`) and asks nothing of `V₀`: its term carries the
+fields with large plaquettes everywhere. -/
 theorem complexIntegral_step_numeratorDensity_zero (hk : 0 < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
