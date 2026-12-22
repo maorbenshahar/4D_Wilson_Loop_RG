@@ -323,6 +323,7 @@ import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 import CoreLean.WilsonLoop.Core.GaugeParameterBridge
 import CoreLean.WilsonLoop.Core.GaugeParameterOne
 import CoreLean.WilsonLoop.Core.GaugeTree
+import CoreLean.WilsonLoop.Core.GaugeTreeBound
 import CoreLean.WilsonLoop.Core.GaugeWard
 import CoreLean.WilsonLoop.Core.GaussianConditioning
 import CoreLean.WilsonLoop.Core.GaussianConditioningPi
@@ -880,6 +881,7 @@ import CoreLean.WilsonLoop.Core.StepWalksUpstream
 import CoreLean.WilsonLoop.Core.StepWeights
 import CoreLean.WilsonLoop.Core.StepWordExpansion
 import CoreLean.WilsonLoop.Core.StraightAverages
+import CoreLean.WilsonLoop.Core.StraightPlaquettes
 import CoreLean.WilsonLoop.Core.SuccessiveSequences
 import CoreLean.WilsonLoop.Core.SummationNumbers
 import CoreLean.WilsonLoop.Core.SupportBridge
