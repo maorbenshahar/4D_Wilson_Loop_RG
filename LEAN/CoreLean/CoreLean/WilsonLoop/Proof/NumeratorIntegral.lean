@@ -17,11 +17,10 @@ This file proves `eq:numerator-integral` for the numerator `N_n` of a history of
 induction on `n`: one step is `N_{n+1} = 𝐑 T N_n` (`complexIntegral_numeratorDensity_succ`, the
 factor `F_{n+1}` being one along a flow), the operation `𝐑` preserves the integral
 (`Density.complexIntegral_rOperationMean`) and so does the step (`eq:step-term` for the density
-with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n ≥ 1`, and a named
-`sorry` at the order `0`).  The carried loop stays bounded by the bound of `W_𝒞` along the run
-(`RunData.norm_carriedFactor_le`: the factor which a step carries is an expectation of the factor,
-`Density.norm_stepFactor_le`), at every order, the order `0` included
-(`stepData_factorHyp_historyDensity`).
+with the factor: `Density.StepData.Hyp.complexIntegral_step`).  The carried loop stays bounded by
+the bound of `W_𝒞` along the run (`RunData.norm_carriedFactor_le`: the factor which a step carries
+is an expectation of the factor, `Density.norm_stepFactor_le`), at every order, the order `0`
+included (`stepData_factorHyp_historyDensity`).
 
 ## Main definitions
 
@@ -54,8 +53,11 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
   `isStepGaugeInvariant_carriedLoop_of_pos` (the orders `n ≥ 1`) and
   `isStagesGaugeInvariant_step_numeratorDensity_of_isActive` (the orders at which a component can be
   small and old); see the warnings in their docstrings.
-* `ParameterConstants.TubeSetting.complexIntegral_step_numeratorDensity_zero` (`sorry`),
-  `complexIntegral_step_numeratorDensity`: `∫ F d(T N_n) = ∫ F ∘ M dN_n`.
+* `RunData.IsStepNumbers.stepData_hyp_initial`: the hypotheses of `lem:step-term` for the step data
+  of `ϱ₀`, for every field `V₀`.
+* `ParameterConstants.TubeSetting.complexIntegral_step_numeratorDensity_zero`,
+  `complexIntegral_step_numeratorDensity`: `∫ F d(T N_n) = ∫ F ∘ M dN_n`, at the order `0` and at
+  every order.
 * `ParameterConstants.TubeSetting.complexIntegral_numeratorDensity_succ_of_isFlow`:
   `∫ N_{n+1} = ∫ N_n` at a step of a flow, given the step and the hypotheses of
   `lem:r-integrals`.
@@ -92,10 +94,10 @@ with the factor: `Density.StepData.Hyp.complexIntegral_step` at the orders `n �
   and `prop:history-regular` is stated for the orders `m ≥ 1` (ledger #891).  `StepTermHyp` asks the
   regularity on the support `Ω₁^∼` of a region whose weight does not vanish
   (`StepTermHyp.dataRegular`), where `lem:old-tests`(i) gives it
-  (`CoreTerm.stepDataRegular_of_ord_zero`).  At the order `0` the step preserving the integral of
-  `N₀` is its own named `sorry` (`complexIntegral_step_numeratorDensity_zero`; in [WL] and the Core
-  `T ϱ` is the image of `ϱ` under the average by definition), while the bound of the carried factor
-  uses only `Density.StepData.FactorHyp`, which holds at the order `0`.
+  (`CoreTerm.stepDataRegular_of_ord_zero`).  So at the order `0` the hypotheses of `lem:step-term`
+  hold for every field `V₀` (`RunData.IsStepNumbers.stepData_hyp_initial`), and the step is treated
+  on its own (`complexIntegral_step_numeratorDensity_zero`), without the hypotheses on the terms of
+  the run.  The bound of the carried factor uses only `Density.StepData.FactorHyp`, at every order.
 
 ## References
 
@@ -164,6 +166,29 @@ theorem isBigO_integrand_run
         CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
           (isBigO_integrand_run h₀ n _ (fun j hj ↦ hnum j (hj.trans n.lt_succ_self)) i))
       _ _ _ _ _ _ p
+
+/-! #### The first step -/
+
+variable {𝔇} in
+/-- **The step data of the construction for `ϱ₀` satisfy the hypotheses of `lem:step-term`** (Core,
+`lem:step-term` at `n = 0`), under the Core's hypotheses on the numbers of the step
+(`IsStepNumbers`), with no hypothesis on the field `V₀`.  `ϱ₀` has one term, whose test function is
+`1` (`CoreTerm.testFunction_of_ord_zero`) and whose weight is bounded by `1` and gauge invariant;
+the data `V₀` are regular where the step reads them, by `lem:old-tests`(i)
+(`CoreTerm.stepDataRegular_of_ord_zero`).  Such step data exist
+(`IsStepNumbers.exists_isConstruction_initial`). -/
+theorem IsStepNumbers.stepData_hyp_initial {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g 0)
+    {hk : 0 < C.k} : ∀ σ ∈ 𝔇.stepData (Density.initial g) hk, σ.Hyp := fun σ hσ ↦
+  have hc := (𝔇.isConstruction_of_mem_stepData hσ).2.2
+  hc.hyp_of_stepDataRegular
+    (hnum.factorHyp hσ fun _ ↦ ⟨1, Density.norm_reducedIntegrand_initialTerm_le_one _ _⟩)
+    (fun i x _ ↦ ⟨Set.mem_univ x, by
+      rw [CoreTerm.testFunction_of_ord_zero]
+      exact one_ne_zero⟩)
+    (fun _ ↦ Density.integrable_initialWeight _)
+    (fun i ↦ (σ.componentForm i).isStepGaugeInvariant_of_ord_zero _ _ (fun _ ↦ rfl)
+      (Density.initialWeight_smul _))
+    hc.stepDataRegular_of_ord_zero
 
 end RunData
 
@@ -358,13 +383,28 @@ theorem isStepGaugeInvariant_carriedLoop_of_pos (hR : S.IsRunData 𝔇)
         (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
   sorry
 
+/-- **`W` times `Φ` is invariant on the fibres under the gauge transformations of the first step**
+([WL], the proof of `prop:step-identity`, at `k = 0`: "the word is the product of the Wilson loops
+of `V_0`, which is invariant under every gauge transformation"), for a gauge-invariant `W`, in every
+component form of the term of `ϱ₀`
+(`DensityTerm.ComponentForm.isStepGaugeInvariant_of_ord_zero`): the integrand is `W` times the
+weight of `ϱ₀`, both gauge invariant. -/
+theorem isStepGaugeInvariant_carriedLoop_zero (hk : 0 < S.k)
+    (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V)
+    (σ : (S.historyDensity 𝔇 β x 0 hk.le).StepData 𝔇.c hk)
+    (i : (S.historyDensity 𝔇 β x 0 hk.le).Index) :
+    ((σ.componentForm i).mulIntegrand (S.carriedLoop 𝔇 β x W hW 0 hk.le i)
+      (S.measurable_carriedLoop 𝔇 β x W hW 0 hk.le i)).IsStepGaugeInvariant 𝔇.c hk :=
+  DensityTerm.ComponentForm.isStepGaugeInvariant_of_ord_zero _ _ _
+    (F := fun V ↦ Density.initialWeight ((S.parameterSystem x).coupling 0) V * W V)
+    (fun _ ↦ rfl) fun u V ↦ by rw [Density.initialWeight_smul, hWu]
+
 /-- **`Φ` times the carried loop is invariant on the fibres under the gauge transformations of the
 step** ([WL], the proof of `prop:step-identity`: "We show that `𝒲_k(V_k^u) = 𝒲_k(V_k)` for these
 `u`"; at `k = 0` "the word is the product of the Wilson loops of `V_0`, which is invariant under
 every gauge transformation"), along a flow, for a gauge-invariant `W`, at the step data of the run.
-At the order `0` it holds in every component form
-(`DensityTerm.ComponentForm.isStepGaugeInvariant_of_ord_zero`): the integrand is `W` times the
-weight of `ϱ₀`, both gauge invariant.  At the orders `n ≥ 1` it rests on the tentative named `sorry`
+At the order `0` it holds in every component form (`isStepGaugeInvariant_carriedLoop_zero`).
+At the orders `n ≥ 1` it rests on the tentative named `sorry`
 `isStepGaugeInvariant_carriedLoop_of_pos`. -/
 theorem isStepGaugeInvariant_carriedLoop (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     {n : ℕ} (hn : n < S.k) (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -374,9 +414,7 @@ theorem isStepGaugeInvariant_carriedLoop (hR : S.IsRunData 𝔇) (hx : S.tube.Is
       ((σ.componentForm i).mulIntegrand (S.carriedLoop 𝔇 β x W hW n hn.le i)
         (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
   rcases Nat.eq_zero_or_pos n with rfl | h1
-  · exact fun σ _ i ↦ DensityTerm.ComponentForm.isStepGaugeInvariant_of_ord_zero _ _ _
-      (F := fun V ↦ Density.initialWeight ((S.parameterSystem x).coupling 0) V * W V)
-      (fun _ ↦ rfl) fun u V ↦ by rw [Density.initialWeight_smul, hWu]
+  · exact fun σ _ i ↦ S.isStepGaugeInvariant_carriedLoop_zero 𝔇 β x W hW hn hWu σ i
   · exact S.isStepGaugeInvariant_carriedLoop_of_pos 𝔇 β x W hW hR hx hn h1 hnum hflow hWu
 
 /-- **The terms of the steps of the run satisfy the hypotheses of `lem:r-integrals`** (Core,
@@ -479,22 +517,18 @@ theorem isRIntegralsSetting_step_numeratorDensity (hR : S.IsRunData 𝔇)
 `sec:two-integrals`: "the block averaging `T` does [preserve the integral], because
 `∫ δ(Ū(c) V(c)⁻¹) dV(c) = 1` for the Haar measure"; Core `thm:step-density`, `lem:step-term`),
 for the step data of the run of a history, a bounded gauge-invariant `W`, and a bounded Borel `F`.
-`sorry`: in [WL] and the Core `T ϱ` is the image of `ϱ` under the average, and the identity is its
+In [WL] and the Core `T ϱ` is the image of `ϱ` under the average, and the identity is its
 definition; here `T` is formed with the new terms of `lem:step-term` (`Density.step`), and the
-identity is `StepData.Hyp.complexIntegral_step` for `ϱ₀` with the factor `W`.  Its hypothesis on the
-regularity of the data `V₀`, which are any field (ledger #891), holds where the step reads them
-(`CoreTerm.stepDataRegular_of_ord_zero`).  What is owed are the other clauses of `lem:step-term` for
-`ϱ₀`, and the invariance of the factor on the fibres.
+identity is `StepData.Hyp.complexIntegral_step` for `ϱ₀` with the factor `W`
+(`RunData.IsStepNumbers.stepData_hyp_initial`, `isStepGaugeInvariant_carriedLoop_zero`).
 
-**The statement is expected to hold for every field `V₀`** (argued on paper; issue #52).  The
-support of the first step to a region `Ω₁` is `Ω₁^∼`, as in the third remark of the Core after
-`lem:old-tests` (`Density.StepData.IsConstruction.support_eq`, `Label.stepSupport`).  Where the
-weight of the region does not vanish its tests pass, and `lem:old-tests`(i) gives from them the
-regularity of `V₀` on `Ω₁^∼`, which is what `thm:step-identity` reads.  The region `Ω₁ = ∅` has the
-empty support and asks nothing of `V₀`: its term carries the fields with large plaquettes
-everywhere. -/
-theorem complexIntegral_step_numeratorDensity_zero (hR : S.IsRunData 𝔇)
-    (hx : S.tube.IsHistory S.K S.k x) (hk : 0 < S.k)
+The identity holds for every field `V₀` (ledger #891).  The support of the first step to a region
+`Ω₁` is `Ω₁^∼`, as in the third remark of the Core after `lem:old-tests`
+(`Density.StepData.IsConstruction.support_eq`, `Label.stepSupport`).  Where the weight of the region
+does not vanish its tests pass, and `lem:old-tests`(i) gives from them the regularity of `V₀` on
+`Ω₁^∼`, which is what `thm:step-identity` reads.  The region `Ω₁ = ∅` has the empty support and asks
+nothing of `V₀`: its term carries the fields with large plaquettes everywhere. -/
+theorem complexIntegral_step_numeratorDensity_zero (hk : 0 < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V) :
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x 0 hk.le) hk,
@@ -504,9 +538,11 @@ theorem complexIntegral_step_numeratorDensity_zero (hR : S.IsRunData 𝔇)
             (fun V ↦ (F V : ℂ)) =
           (S.numeratorDensity 𝔇 β x W hW 0 hk.le).complexIntegral
             (fun V ↦ (F (stepAverage S.cubeSystem.toScales 𝔇.c.hr 0 hk V) : ℂ)) := by
-  -- The step data of the construction exist for `ϱ₀`, with the empty support at `Ω₁ = ∅`.
-  have _ := @RunData.IsStepNumbers.exists_isConstruction_initial
-  sorry
+  intro σ hσ F hF hFb
+  obtain ⟨B, hB⟩ := hWb
+  have hb (i) : ∃ B, ∀ y, ‖S.carriedLoop 𝔇 β x W hW 0 hk.le i y‖ ≤ B := ⟨B, fun _ ↦ hB _⟩
+  exact (Density.StepData.Hyp.mulIntegrand σ (hnum.stepData_hyp_initial σ hσ) hb
+    (S.isStepGaugeInvariant_carriedLoop_zero 𝔇 β x W hW hk hWu σ)).complexIntegral_step hF hFb
 
 /-- **`eq:step-term` for the numerator: `∫ F d(T N_n) = ∫ F ∘ M dN_n`** ([WL] `sec:two-integrals`,
 after `prop:step-identity`: "the proposition gives `∫ (T N_k) dV_{k+1} = ∫ N_k dV_k`"), along a
@@ -531,8 +567,8 @@ theorem complexIntegral_step_numeratorDensity (hR : S.IsRunData 𝔇)
             (fun V ↦ (F (stepAverage S.cubeSystem.toScales 𝔇.c.hr n hn V) : ℂ)) := by
   intro σ hσ F hF hFb
   rcases Nat.eq_zero_or_pos n with rfl | h1
-  · exact S.complexIntegral_step_numeratorDensity_zero 𝔇 β x W hW hR hx hn (hnum 0 le_rfl) hWb
-      hWu σ hσ hF hFb
+  · exact S.complexIntegral_step_numeratorDensity_zero 𝔇 β x W hW hn (hnum 0 le_rfl) hWb hWu σ hσ
+      hF hFb
   obtain ⟨B, hB⟩ := hWb
   exact (Density.StepData.Hyp.mulIntegrand σ
     (S.stepData_hyp_historyDensity 𝔇 β x hR hx hreg hth hn h1 hnum σ hσ)

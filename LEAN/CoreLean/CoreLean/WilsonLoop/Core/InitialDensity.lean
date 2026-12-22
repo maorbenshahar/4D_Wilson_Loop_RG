@@ -52,6 +52,12 @@ theorem norm_initialWeight_le_one [NeZero N] (g₀ : ℝ) (V : GField G (C.cellN
   exact re_plaquetteAction_nonneg (fun _ ↦ inv_nonneg.2 (sq_nonneg _))
     (GField.isGaugeField_toConfig _)
 
+/-- The weight of `ϱ₀` is integrable for the product of the Haar measures: it is bounded. -/
+theorem integrable_initialWeight [CompactSpace G.carrier] [NeZero N] (g₀ : ℝ) :
+    Integrable (initialWeight (C := C) (G := G) g₀) (haarField G (C.cellNum 0)) :=
+  .of_bound (measurable_initialWeight g₀).aestronglyMeasurable 1
+    (.of_forall (norm_initialWeight_le_one g₀))
+
 /-- **The weight of `ϱ₀` is gauge invariant** (Core `lem:action`(ii)). -/
 @[simp]
 theorem initialWeight_smul (g₀ : ℝ) (u : GaugeTransform G.carrier (C.cellNum 0))
