@@ -259,7 +259,7 @@ the factors of the integrand over `A` being integrable on the domain
 (`integrableOn_fluctFactor`). -/
 theorem integrable_stepTermIntegrand {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
@@ -309,7 +309,7 @@ factor times the integral over the inner variable
 there (`stepTermIntegrand_eq_indicator`). -/
 theorem outerFactor_smul_regionChangeTerm_eq_integral {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) (t' : ℝ≥0∞) (Λ : Finset (C.r (n + 1) hk).Idx)
     {Vout : ℓ.stepOutBonds Ω → G.carrier} {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
@@ -375,7 +375,7 @@ integrable over `A'^{out}` (`integrable_stepTermIntegrand`) with integral the te
 (`lintegral_lintegral_indicator_ofReal`). -/
 theorem lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    {Ω : ℓ.newRegions hk} (hΛn : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {Ω : ℓ.newRegions hk} (hΛn : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
@@ -425,7 +425,7 @@ these terms are nonnegative, and their sum is the left side of `eq:step-identity
 hypotheses of `thm:step-identity` where `Φ` does. -/
 theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : ℓ.newRegions hk, ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     {Φ : GField G (C.cellNum n) → E} (hΦm : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
@@ -539,7 +539,7 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) :
     ∑ Ω : t.label.newRegions hk, ∑ R ∈ (t.label.regionInnerCubes Ω).powerset, ∑ Λ,
@@ -574,7 +574,7 @@ theorem HasHistorySupport.integrable_stepTermIntegrand (hs : t.HasHistorySupport
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) (Ω : t.label.newRegions hk) {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ∈ (t.label.regionInnerCubes Ω).powerset) (Λ : Finset (C.r (n + 1) hk).Idx) :

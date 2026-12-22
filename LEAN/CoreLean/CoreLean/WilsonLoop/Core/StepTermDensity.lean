@@ -493,7 +493,7 @@ the factors are Borel in the data of the fibre and its reference field
 theorem measurable_domRestrict_stepTermIntegrand {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites) :
+    (hΛn : T.ContainsBoundaryHull Ω) :
     Measurable ((t.stepTermSupport c f T hT Ω R Λ).domRestrict
       (t.stepTermIntegrand c f T hT Ω R t' Λ)) := by
   set P := t.stepTermSupport c f T hT Ω R Λ
@@ -569,7 +569,7 @@ on which it is Borel (`measurable_domRestrict_stepTermIntegrand`). -/
 theorem measurable_stepTermIntegrand {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites) :
+    (hΛn : T.ContainsBoundaryHull Ω) :
     Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ) :=
   measurable_of_restrict_of_restrict_compl (t.measurableSet_stepTermSupport c f T hT Ω R Λ)
     (measurable_domRestrict_stepTermIntegrand hB hN hΛn)
