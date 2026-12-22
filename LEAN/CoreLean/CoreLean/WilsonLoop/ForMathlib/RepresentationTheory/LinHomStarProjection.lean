@@ -13,7 +13,8 @@ makes the projection `Π(x)` onto the kernel of a covariant family `x ↦ A(x)` 
 
 ## Main statements
 
-* `Representation.ker_linHom_apply`: `ker (σ(g) A ρ(g)⁻¹) = ρ(g) (ker A)`, over any field.
+* `Representation.ker_linHom_apply`: `ker (σ(g) A ρ(g)⁻¹) = ρ(g) (ker A)`, over any commutative
+  ring.
 * `Representation.IsUnitary.starProjection_map_apply`: `Π_{ρ(g) K} ρ(g) = ρ(g) Π_K`, for unitary
   `ρ`.
 * `Representation.IsUnitary.starProjection_ker_linHom_apply`: `Π_{ker σ(g) A ρ(g)⁻¹} ρ(g) =
@@ -26,9 +27,9 @@ A Mathlib candidate, next to `Representation.linHom` and `Submodule.starProjecti
 
 namespace Representation
 
-section Field
+section CommRing
 
-variable {k G E F : Type*} [Field k] [Group G] [AddCommGroup E] [Module k E] [AddCommGroup F]
+variable {k G E F : Type*} [CommRing k] [Group G] [AddCommGroup E] [Module k E] [AddCommGroup F]
   [Module k F] {ρ : Representation k G E} {σ : Representation k G F}
 
 /-- **The kernel of a conjugate map is the image of the kernel**:
@@ -44,7 +45,7 @@ theorem ker_linHom_apply (g : G) (A : E →ₗ[k] F) :
   · rintro ⟨y, hy, rfl⟩
     simp_all [linHom_apply]
 
-end Field
+end CommRing
 
 variable {𝕜 G E F : Type*} [RCLike 𝕜] [Group G] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
   [AddCommGroup F] [Module 𝕜 F] {ρ : Representation 𝕜 G E} {σ : Representation 𝕜 G F}

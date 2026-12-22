@@ -38,7 +38,8 @@ kernel among them is that of its compression.
 
 * `ZeroCouplingSetting.chainConfigAt P n m X`: `e^{iX}` on the fine lattice of the torus sequence.
 * `ZeroCouplingSetting.chainAverageAt P n m X`: the linearised average `Q(e^{iX})`, compressed to
-  `𝔤` and read on the tower.
+  `𝔤` and read on the tower; `ZeroCouplingSetting.chainAverageAtL P n m X`, the same as a
+  continuous operator.
 * `ZeroCouplingSetting.chainCurrentAt P n m X`: the current of `e^{iX}` at the spacing `1`.
 * `ZeroCouplingSetting.chainCriticalityMap P n m`: the criticality map `F₂`.
 
@@ -47,6 +48,7 @@ kernel among them is that of its compression.
 * `RetainedVariational.CriticalField.pairForm1_one_current_eq_zero`: criticality for the current at
   the spacing `1`.
 * `ZeroCouplingSetting.chainAverageAt_zero`: `Q(1) = L^{-2(n+1)} Q_{n+1}(1)`.
+* `ZeroCouplingSetting.analyticAt_chainAverageAtL`: `X ↦ Q(X)` is analytic at `0`.
 * `ZeroCouplingSetting.hasFDerivAt_chainCurrentAt`: `DJ(0) = 𝐇(1)`.
 * `ZeroCouplingSetting.eventually_starProjection_ker_chainAverageAt_eq`:
   `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` near `0`.
@@ -148,6 +150,27 @@ theorem chainAverageAt_apply (n m : ℕ)
         (fun W ↦ LogM (W : Mat)) (P.chainConfigAt n m X) (P.chainFineForm n m A.ofLp)) :=
   rfl
 
+/-- **The linearised average as a continuous operator** (`chainAverageAt`): the form in which the
+family `X ↦ Q(X)` is analytic (`analyticAt_chainAverageAtL`) and differentiated. -/
+def chainAverageAtL (n m : ℕ)
+    (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
+    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →L[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m (n + 1))) :=
+  LinearMap.toContinuousLinearMap (P.chainAverageAt n m X)
+
+@[simp]
+theorem coe_chainAverageAtL (n m : ℕ)
+    (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
+    (P.chainAverageAtL n m X : _ →ₗ[ℝ] _) = P.chainAverageAt n m X :=
+  rfl
+
+@[simp]
+theorem chainAverageAtL_apply (n m : ℕ)
+    (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace)
+    (A : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
+    P.chainAverageAtL n m X A = P.chainAverageAt n m X A :=
+  rfl
+
 /-- **`Q(1) = L^{-2(n+1)} Q_{n+1}(1)`** (`chainAverageOne_toLp`): at `X = 0` the linearised
 average is the average of the tower, up to the normalisation of its steps. -/
 theorem chainAverageAt_zero (n m : ℕ) :
@@ -193,6 +216,11 @@ theorem analyticAt_chainAverageAt_apply (n m : ℕ)
   simp_rw [chainAverageAt_apply, chainConfigAt_eq_cfgX]
   exact ((P.chainTopRows n m).analyticAt _).comp
     (AnalyticAt.comp_of_eq hQ.restrictScalars ((P.chainFineForm n m).analyticAt 0) (map_zero _))
+
+/-- **The linearised averages are real analytic in the field**, as a family of continuous operators
+(`analyticAt_chainAverageAt_apply`, `analyticAt_toContinuousLinearMap_iff`). -/
+theorem analyticAt_chainAverageAtL (n m : ℕ) : AnalyticAt ℝ (P.chainAverageAtL n m) 0 :=
+  analyticAt_toContinuousLinearMap_iff.2 (P.analyticAt_chainAverageAt_apply n m)
 
 /-- **The current of `e^{iX}` at the spacing `1`** (Core `def:current`(ii), `eq:current`), on the
 fine lattice of the tower, projected onto `𝔤`.  It vanishes at `X = 0` and its derivative there is
@@ -241,10 +269,7 @@ def chainCriticalityMap (n m : ℕ)
 /-- **The projections onto the kernels of the linearised averages are analytic**
 (`AnalyticAt.starProjection_ker`; `Q(1)` is onto, `surjective_chainAverageAt_zero`). -/
 theorem analyticAt_starProjection_ker_chainAverageAt (n m : ℕ) :
-    AnalyticAt ℝ (fun X ↦ LinearMap.toContinuousLinearMap
-      ((LinearMap.ker (P.chainAverageAt n m X)).starProjection :
-        Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)))))
-      0 :=
+    AnalyticAt ℝ (fun X ↦ (P.chainAverageAt n m X).ker.starProjection) 0 :=
   analyticAt_toContinuousLinearMap_iff.2 fun v ↦ AnalyticAt.starProjection_ker
     (P.analyticAt_chainAverageAt_apply n m) (P.surjective_chainAverageAt_zero n m) v
 

@@ -193,6 +193,8 @@ theorem ofLp_bondTranslationRep (g : Multiplicative H) (f : LieSpace.L2 hG (Fin 
       Representation.translation ℝ (LieSpace hG) H (Fin 4 × Site n) g f.ofLp :=
   rfl
 
+/-- The translations of the `ℓ²` `1`-forms of a function of the bonds are the translations of the
+function. -/
 @[simp]
 theorem bondTranslationRep_toLp (g : Multiplicative H) (f : Fin 4 × Site n → LieSpace hG) :
     bondTranslationRep φ hG g (WithLp.toLp 2 f) =

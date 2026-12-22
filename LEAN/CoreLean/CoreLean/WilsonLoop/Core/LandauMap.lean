@@ -129,10 +129,9 @@ def chainLandauMap (n m : ℕ)
     (P.chainCriticalityOne n m).adjoint (P.chainCriticalityMap n m X) +
       (P.chainLandauGaugeOne n m).adjoint (P.chainLandauGaugeOne n m (WithLp.toLp 2 X))
 
-variable (n m) in
 /-- **The Landau gauge term `X ↦ E₃ᵀE₃X` of `F`**, on the plain fields of the fine lattice, as a
 continuous linear map. -/
-def chainLandauGaugeTerm :
+def chainLandauGaugeTerm (n m : ℕ) :
     (Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) →L[ℝ]
       LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) :=
   LinearMap.toContinuousLinearMap ((P.chainLandauGaugeOne n m).adjoint ∘ₗ
@@ -140,7 +139,7 @@ def chainLandauGaugeTerm :
       LieSpace G.lieInput_of_compactSpace)).symm.toLinearMap)
 
 @[simp]
-theorem chainLandauGaugeTerm_apply
+theorem chainLandauGaugeTerm_apply {n m : ℕ}
     (X : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
     P.chainLandauGaugeTerm n m X =
       (P.chainLandauGaugeOne n m).adjoint (P.chainLandauGaugeOne n m (WithLp.toLp 2 X)) :=

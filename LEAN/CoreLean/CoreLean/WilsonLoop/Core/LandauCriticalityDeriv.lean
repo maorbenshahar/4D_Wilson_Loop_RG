@@ -22,9 +22,8 @@ maps, and `Q(0)`, `G` and `Π(0)` commute with the translations of the top latti
 
 ## Main statements
 
-* `ZeroCouplingSetting.analyticAt_chainAverageAt`: `X ↦ Q(X)` is analytic at `0`, as a family of
-  continuous operators.
-* `ZeroCouplingSetting.contDiffAt_starProjection_ker_chainAverageAt`: so is `X ↦ Π(X)`.
+* `ZeroCouplingSetting.contDiffAt_starProjection_ker_chainAverageAt`: `X ↦ Π(X)` is of class `C²`
+  at `0`.
 * `ZeroCouplingSetting.fderiv_starProjection_ker_chainAverageAt_apply`: `DΠ(0)[a]`.
 * `ZeroCouplingSetting.complexFDeriv₂_chainCriticalityMap`:
   `F̃₂₂ = Π̃(0)J̃₂ + (DΠ[·]DJ[·] + flip)~`.
@@ -36,7 +35,6 @@ maps, and `Q(0)`, `G` and `Π(0)` commute with the translations of the top latti
 -/
 
 open Filter
-open LinearMap (toContinuousLinearMap)
 open ContinuousLinearMap (adjoint)
 open scoped Topology
 
@@ -60,12 +58,6 @@ local notation "fieldForm " D:max =>
 local notation "cellForm " D:max =>
   RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
-/-- **The linearised averages are real analytic in the field**, as a family of continuous operators
-(`analyticAt_chainAverageAt_apply`, `analyticAt_toContinuousLinearMap_iff`). -/
-theorem analyticAt_chainAverageAt (n m : ℕ) :
-    AnalyticAt ℝ (fun X ↦ toContinuousLinearMap (P.chainAverageAt n m X)) 0 :=
-  analyticAt_toContinuousLinearMap_iff.2 (P.analyticAt_chainAverageAt_apply n m)
-
 /-- **The projections onto the kernels of the linearised averages are of class `C²` at `0`**
 (`analyticAt_starProjection_ker_chainAverageAt`). -/
 theorem contDiffAt_starProjection_ker_chainAverageAt (n m : ℕ) :
@@ -74,21 +66,18 @@ theorem contDiffAt_starProjection_ker_chainAverageAt (n m : ℕ) :
 
 /-- **`DΠ(0)[a] = -(Π(0)(DQ(0)[a])ᵀG⁻¹Q(0) + Q(0)ᵀG⁻¹DQ(0)[a]Π(0))`**, `G = Q(0)Q(0)ᵀ`
 (`fderiv_starProjection_ker_apply`): the linearised average is analytic and onto at `0`
-(`analyticAt_chainAverageAt`, `surjective_chainAverageAt_zero`). -/
+(`analyticAt_chainAverageAtL`, `surjective_chainAverageAt_zero`). -/
 theorem fderiv_starProjection_ker_chainAverageAt_apply (n m : ℕ)
     (a : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
     fderiv ℝ (fun X ↦ (P.chainAverageAt n m X).ker.starProjection) 0 a =
       -((P.chainAverageAt n m 0).ker.starProjection ∘L
-          adjoint (fderiv ℝ (fun X ↦ toContinuousLinearMap (P.chainAverageAt n m X)) 0 a) ∘L
-          Ring.inverse (toContinuousLinearMap (P.chainAverageAt n m 0) ∘L
-            adjoint (toContinuousLinearMap (P.chainAverageAt n m 0))) ∘L
-          toContinuousLinearMap (P.chainAverageAt n m 0) +
-        adjoint (toContinuousLinearMap (P.chainAverageAt n m 0)) ∘L
-          Ring.inverse (toContinuousLinearMap (P.chainAverageAt n m 0) ∘L
-            adjoint (toContinuousLinearMap (P.chainAverageAt n m 0))) ∘L
-          fderiv ℝ (fun X ↦ toContinuousLinearMap (P.chainAverageAt n m X)) 0 a ∘L
-          (P.chainAverageAt n m 0).ker.starProjection) :=
-  fderiv_starProjection_ker_apply (P.analyticAt_chainAverageAt n m).differentiableAt
+          adjoint (fderiv ℝ (P.chainAverageAtL n m) 0 a) ∘L
+          Ring.inverse (P.chainAverageAtL n m 0 ∘L adjoint (P.chainAverageAtL n m 0)) ∘L
+          P.chainAverageAtL n m 0 +
+        adjoint (P.chainAverageAtL n m 0) ∘L
+          Ring.inverse (P.chainAverageAtL n m 0 ∘L adjoint (P.chainAverageAtL n m 0)) ∘L
+          fderiv ℝ (P.chainAverageAtL n m) 0 a ∘L (P.chainAverageAt n m 0).ker.starProjection) :=
+  fderiv_starProjection_ker_apply (P.analyticAt_chainAverageAtL n m).differentiableAt
     (P.surjective_chainAverageAt_zero n m) a
 
 /-- **The second derivative of the criticality map on the complex fields** (Supplement
