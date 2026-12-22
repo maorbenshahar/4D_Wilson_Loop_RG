@@ -66,11 +66,14 @@ variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G
 namespace DensityTerm.ComponentForm
 
 variable {t : DensityTerm C G n} (f : t.ComponentForm) (P : ROperationParams)
-  (hLR : 27 < C.L * C.R n) (ρ : t.label.RChoice)
+  (hL : 28 ≤ C.L) (ρ : t.label.RChoice)
   (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4))
 
 -- The unifier must not unfold the new label in the types of the fields.
 attribute [local irreducible] Label.rLabel
+
+/-- The new label of the operation. -/
+local notation "ℓ⁺" => Label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)
 
 /-! ### The fields and their measure -/
 
@@ -91,55 +94,55 @@ instance (Y : Finset (C.pi n t.label.ord_le).Idx) : SigmaFinite (f.rτ P ρ r Y)
 
 /-- The fields of the components of the new label. -/
 abbrev RFields : Type :=
-  ∀ Y : (t.label.rLabel ρ hLR).largeComponents, f.RField P ρ Y
+  ∀ Y : ℓ⁺.largeComponents, f.RField P ρ Y
 
 /-- **The fields of the new term**: the Haar distributed field `V_n` and the fields of the
 components of the new label (Core, `def:density`(iv)). -/
 abbrev RSpace : Type :=
-  ((t.label.rLabel ρ hLR).haarBonds → G.carrier) × f.RFields P hLR ρ
+  (ℓ⁺.haarBonds → G.carrier) × f.RFields P hL ρ
 
 /-- **The measure of the fields of the new term** (Core, `def:density`(iv), `thm:r-operation`(v)).
 -/
-def rMeasure : Measure (f.RSpace P hLR ρ) :=
+def rMeasure : Measure (f.RSpace P hL ρ) :=
   (Measure.pi fun _ ↦ haar G).prod
-    (Measure.pi fun Y : (t.label.rLabel ρ hLR).largeComponents ↦ f.rτ P ρ r Y)
+    (Measure.pi fun Y : ℓ⁺.largeComponents ↦ f.rτ P ρ r Y)
 
-instance : SigmaFinite (f.rMeasure P hLR ρ r) := by
+instance : SigmaFinite (f.rMeasure P hL ρ r) := by
   unfold rMeasure
   infer_instance
 
-variable {f P hLR ρ}
+variable {f P hL ρ}
 
 /-- The fields of a component `X` of the old label which is not of the first class, from the fields
 of the components of the new label. -/
-def RFields.keptField (φ : f.RFields P hLR ρ) (X : Finset (C.pi n t.label.ord_le).Idx)
+def RFields.keptField (φ : f.RFields P hL ρ) (X : Finset (C.pi n t.label.ord_le).Idx)
     (hX : X ∈ t.label.largeComponents) (h : X ∉ ρ.first) : f.RField P ρ X :=
   φ ⟨X, Label.mem_largeComponents_rLabel.2 ⟨hX, h⟩⟩
 
 open Classical in
 /-- The old fields of a component `X`: those which the new label keeps, and `ψ` in the first
 class. -/
-def RFields.joinAt (φ : f.RFields P hLR ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X)
+def RFields.joinAt (φ : f.RFields P hL ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X)
     (X : Finset (C.pi n t.label.ord_le).Idx) (hX : X ∈ t.label.largeComponents) : f.Φ X :=
   if h : X ∈ ρ.first then ψ X h else (φ.keptField X hX h).1
 
 /-- **The old fields of the components**: those which the new label keeps, and `ψ` in the first
 class. -/
-def RFields.join (φ : f.RFields P hLR ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X) : f.Fields :=
+def RFields.join (φ : f.RFields P hL ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X) : f.Fields :=
   fun X ↦ φ.joinAt ψ X.1 X.2
 
-theorem RFields.joinAt_of_mem (φ : f.RFields P hLR ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X)
+theorem RFields.joinAt_of_mem (φ : f.RFields P hL ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X)
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ t.label.largeComponents)
     (h : X ∈ ρ.first) : φ.joinAt ψ X hX = ψ X h :=
   dite_eq_left h
 
-theorem RFields.joinAt_of_notMem (φ : f.RFields P hLR ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X)
+theorem RFields.joinAt_of_notMem (φ : f.RFields P hL ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X)
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ t.label.largeComponents)
     (h : X ∉ ρ.first) : φ.joinAt ψ X hX = (φ.keptField X hX h).1 :=
   dite_eq_right h
 
 /-- On the bonds of a component `X` the old field `V_n` is a function of the old fields of `X`. -/
-theorem RFields.rest_join_congr {φ φ' : f.RFields P hLR ρ} {ψ ψ' : ∀ X ∈ ρ.first, f.Φ X}
+theorem RFields.rest_join_congr {φ φ' : f.RFields P hL ρ} {ψ ψ' : ∀ X ∈ ρ.first, f.Φ X}
     {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ t.label.largeComponents)
     (h : φ.joinAt ψ X hX = φ'.joinAt ψ' X hX) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ t.componentBonds X) :
@@ -147,7 +150,7 @@ theorem RFields.rest_join_congr {φ φ' : f.RFields P hLR ρ} {ψ ψ' : ∀ X �
   f.rest_congr ⟨X, hX⟩ _ _ h b hb
 
 @[fun_prop]
-theorem _root_.Measurable.rFields_join {α : Type*} [MeasurableSpace α] {φ : α → f.RFields P hLR ρ}
+theorem _root_.Measurable.rFields_join {α : Type*} [MeasurableSpace α] {φ : α → f.RFields P hL ρ}
     {ψ : α → ∀ X ∈ ρ.first, f.Φ X} (hφ : Measurable φ)
     (hψ : ∀ X hX, Measurable fun a ↦ ψ a X hX) : Measurable fun a ↦ (φ a).join (ψ a) := by
   refine measurable_pi_iff.2 fun ⟨X, hX⟩ ↦ ?_
@@ -160,7 +163,7 @@ theorem _root_.Measurable.rFields_join {α : Type*} [MeasurableSpace α] {φ : �
     have hk : Measurable fun a ↦ (φ a).keptField X hX h := (measurable_pi_apply _).comp hφ
     exact he ▸ hk.fst
 
-variable (hLR ρ)
+variable (hL ρ)
 
 namespace ROperationData
 
@@ -179,12 +182,13 @@ open Classical in
 /-- **The new field `V_n` off the Haar distributed bonds of the new label**: the new fields of the
 components of the second class, and elsewhere, on the slabs of these components and on the bonds of
 the untreated ones, the old field `V_n`, a function of the old fields of the component. -/
-def rRest (φ : f.RFields P hLR ρ) : GField G (C.cellNum n) := fun μ x ↦
-  if h : ∃ Y : (t.label.rLabel ρ hLR).largeComponents, (μ, x) ∈ ρ.fieldBonds P Y.1 then
+def rRest (φ : f.RFields P hL ρ) : GField G (C.cellNum n) := fun μ x ↦
+  if h : ∃ Y : ℓ⁺.largeComponents, (μ, x) ∈ ρ.fieldBonds P Y.1 then
     (φ h.choose).2 ⟨_, h.choose_spec⟩
   else f.rest (φ.join fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩) μ x
 
-theorem measurable_rRest : Measurable (D.rRest hLR (ρ := ρ)) := by
+@[fun_prop]
+theorem measurable_rRest : Measurable (D.rRest hL (ρ := ρ)) := by
   refine measurable_pi_iff.2 fun μ ↦ measurable_pi_iff.2 fun x ↦ ?_
   unfold rRest
   split_ifs with h
@@ -192,40 +196,40 @@ theorem measurable_rRest : Measurable (D.rRest hLR (ρ := ρ)) := by
   · exact (measurable_pi_apply x).comp ((measurable_pi_apply μ).comp (f.measurable_rest.comp
       (measurable_id.rFields_join fun _ _ ↦ measurable_const)))
 
-variable {hLR ρ D} in
+variable {hL ρ D} in
 /-- On a bond with a new field of the component `Y`, the new field `V_n` is this field. -/
-theorem rRest_of_mem (φ : f.RFields P hLR ρ) (Y : (t.label.rLabel ρ hLR).largeComponents)
+theorem rRest_of_mem (φ : f.RFields P hL ρ) (Y : ℓ⁺.largeComponents)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ ρ.fieldBonds P Y.1) :
-    D.rRest hLR φ b.1 b.2 = (φ Y).2 ⟨b, hb⟩ := by
-  have h : ∃ Y : (t.label.rLabel ρ hLR).largeComponents, (b.1, b.2) ∈ ρ.fieldBonds P Y.1 := ⟨Y, hb⟩
+    D.rRest hL φ b.1 b.2 = (φ Y).2 ⟨b, hb⟩ := by
+  have h : ∃ Y : ℓ⁺.largeComponents, (b.1, b.2) ∈ ρ.fieldBonds P Y.1 := ⟨Y, hb⟩
   have hY : h.choose = Y := Subtype.ext <| Label.eq_of_mem_regionBonds
     (Label.mem_largeComponents_rLabel.1 h.choose.2).1 (Label.mem_largeComponents_rLabel.1 Y.2).1
     (ρ.fieldBonds_subset_regionBonds h.choose_spec) (ρ.fieldBonds_subset_regionBonds hb)
-  have key : ∀ (Y' : (t.label.rLabel ρ hLR).largeComponents) (hY' : Y' = Y)
+  have key : ∀ (Y' : ℓ⁺.largeComponents) (hY' : Y' = Y)
       (h' : (b.1, b.2) ∈ ρ.fieldBonds P Y'.1), (φ Y').2 ⟨_, h'⟩ = (φ Y).2 ⟨b, hb⟩ := by
     rintro _ rfl _
     rfl
   exact (dite_eq_left h).trans (key _ hY _)
 
-variable {hLR ρ D} in
+variable {hL ρ D} in
 /-- On a bond without a new field of a component, the new field `V_n` is the old one. -/
-theorem rRest_of_forall_notMem (φ : f.RFields P hLR ρ) {b : Fin 4 × Site (C.cellNum n)}
-    (hb : ∀ Y : (t.label.rLabel ρ hLR).largeComponents, b ∉ ρ.fieldBonds P Y.1) :
-    D.rRest hLR φ b.1 b.2 =
+theorem rRest_of_forall_notMem (φ : f.RFields P hL ρ) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : ∀ Y : ℓ⁺.largeComponents, b ∉ ρ.fieldBonds P Y.1) :
+    D.rRest hL φ b.1 b.2 =
       f.rest (φ.join fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩) b.1 b.2 :=
   dite_eq_right (not_exists.2 hb)
 
 /-- **On the bonds of a component of the new label the new field `V_n` is a function of the fields
 of the component** (Core, `def:density`(iv)). -/
-theorem rRest_congr (Y : (t.label.rLabel ρ hLR).largeComponents) {φ φ' : f.RFields P hLR ρ}
+theorem rRest_congr (Y : ℓ⁺.largeComponents) {φ φ' : f.RFields P hL ρ}
     (h : φ Y = φ' Y) {b : Fin 4 × Site (C.cellNum n)} (hbY : b ∈ t.label.regionBonds Y.1)
-    (hb : b ∉ (t.label.rLabel ρ hLR).haarBonds) :
-    D.rRest hLR φ b.1 b.2 = D.rRest hLR φ' b.1 b.2 := by
+    (hb : b ∉ ℓ⁺.haarBonds) :
+    D.rRest hL φ b.1 b.2 = D.rRest hL φ' b.1 b.2 := by
   obtain ⟨hY, hYf⟩ := Label.mem_largeComponents_rLabel.1 Y.2
   by_cases hbY' : b ∈ ρ.fieldBonds P Y.1
   · exact (rRest_of_mem φ Y hbY').trans ((congrFun (congrArg Prod.snd h) _).trans
       (rRest_of_mem φ' Y hbY').symm)
-  have hn : ∀ Y' : (t.label.rLabel ρ hLR).largeComponents, b ∉ ρ.fieldBonds P Y'.1 :=
+  have hn : ∀ Y' : ℓ⁺.largeComponents, b ∉ ρ.fieldBonds P Y'.1 :=
     fun Y' hb' ↦ hbY' (Label.eq_of_mem_regionBonds (Label.mem_largeComponents_rLabel.1 Y'.2).1 hY
       (ρ.fieldBonds_subset_regionBonds hb') hbY ▸ hb')
   rw [rRest_of_forall_notMem φ hn, rRest_of_forall_notMem φ' hn]
@@ -234,15 +238,16 @@ theorem rRest_congr (Y : (t.label.rLabel ρ hLR).largeComponents) {φ φ' : f.RF
     hbY' (Label.RChoice.mem_fieldBonds_of_mem_haarBonds hY hbY hbh hb)⟩)
   rw [RFields.joinAt_of_notMem _ _ hY hYf, RFields.joinAt_of_notMem _ _ hY hYf, hk]
 
-variable {hLR ρ} in
+variable {hL ρ} in
 /-- **The new field `V_n`** (Core, `def:density`(iv)): the identity on the Haar distributed bonds of
 the new label, and `rRest` on the others. -/
-def rBlock (y : f.RSpace P hLR ρ) : GField G (C.cellNum n) :=
-  GField.glue (t.label.rLabel ρ hLR).haarBonds y.1 (D.rRest hLR y.2)
+def rBlock (y : f.RSpace P hL ρ) : GField G (C.cellNum n) :=
+  GField.glue ℓ⁺.haarBonds y.1 (D.rRest hL y.2)
 
-theorem measurable_rBlock : Measurable (D.rBlock (hLR := hLR) (ρ := ρ)) :=
-  (GField.measurable_glue _).comp (f := fun y : f.RSpace P hLR ρ ↦ (y.1, D.rRest hLR y.2))
-    (measurable_fst.prodMk ((D.measurable_rRest hLR ρ).comp measurable_snd))
+@[fun_prop]
+theorem measurable_rBlock : Measurable (D.rBlock (hL := hL) (ρ := ρ)) :=
+  (GField.measurable_glue _).comp (f := fun y : f.RSpace P hL ρ ↦ (y.1, D.rRest hL y.2))
+    (measurable_fst.prodMk ((D.measurable_rRest hL ρ).comp measurable_snd))
 
 /-! ### The old fields over a new field -/
 
@@ -264,39 +269,41 @@ def rArg (X : ρ.first) (V : GField G (C.cellNum n)) (β : D.RCoord ρ) :
     (t.label.offBoxBonds P X → G.carrier) × (D.first X.2).Coord :=
   (GField.restrict (t.label.offBoxBonds P X) V, β X)
 
+@[fun_prop]
 theorem measurable_rArg (X : ρ.first) :
     Measurable fun p : GField G (C.cellNum n) × D.RCoord ρ ↦ D.rArg X p.1 p.2 :=
   ((GField.measurable_restrict _).comp measurable_fst).prodMk
     ((measurable_pi_apply X).comp measurable_snd)
 
-variable {hLR ρ} in
+variable {hL ρ} in
 /-- **The field of `τ_t` over a field of the new term** and the coordinates of the integrals over
 the first class: `V_n` on the old Haar distributed bonds is the new one, the kept components have
 their fields, and the fields of `X ∈ 𝒳₁` are those which the coordinates give (Core,
 `eq:preparatory-field`). -/
-def oldPoint (y : f.RSpace P hLR ρ) (β : D.RCoord ρ) : t.Field :=
+def oldPoint (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : t.Field :=
   f.fibrePoint (y.2.join fun X hX ↦ (D.first hX).point (D.rArg ⟨X, hX⟩ (D.rBlock y) β))
     (GField.restrict t.haarBonds (D.rBlock y))
 
-variable {hLR ρ} in
+variable {hL ρ} in
 /-- **The field of `τ_t` at which the state of the new term is read**: that over the field of the
 new term with the base values in the components of the first class. -/
-def basePoint (y : f.RSpace P hLR ρ) : t.Field :=
+def basePoint (y : f.RSpace P hL ρ) : t.Field :=
   f.fibrePoint (y.2.join fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩)
     (GField.restrict t.haarBonds (D.rBlock y))
 
+@[fun_prop]
 theorem measurable_oldPoint :
-    Measurable fun p : f.RSpace P hLR ρ × D.RCoord ρ ↦ D.oldPoint p.1 p.2 := by
-  have hV : Measurable fun p : f.RSpace P hLR ρ × D.RCoord ρ ↦ D.rBlock p.1 :=
-    (D.measurable_rBlock hLR ρ).comp measurable_fst
+    Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.oldPoint p.1 p.2 := by
+  have hV : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rBlock p.1 := by fun_prop
   refine f.split.symm.measurable.comp (((GField.measurable_restrict _).comp hV).prodMk
     ((measurable_snd.comp measurable_fst).rFields_join fun X hX ↦ ?_))
   exact (D.first hX).measurable_point.comp
     ((D.measurable_rArg ρ ⟨X, hX⟩).comp (hV.prodMk measurable_snd))
 
-theorem measurable_basePoint : Measurable (D.basePoint (hLR := hLR) (ρ := ρ)) :=
+@[fun_prop]
+theorem measurable_basePoint : Measurable (D.basePoint (hL := hL) (ρ := ρ)) :=
   f.split.symm.measurable.comp (((GField.measurable_restrict _).comp
-    (D.measurable_rBlock hLR ρ)).prodMk (measurable_snd.rFields_join fun _ _ ↦ measurable_const))
+    (D.measurable_rBlock hL ρ)).prodMk (measurable_snd.rFields_join fun _ _ ↦ measurable_const))
 
 variable {ρ} in
 /-- **The density of the integrals over the first class**, the product of the Jacobians
@@ -304,10 +311,19 @@ variable {ρ} in
 def rDens (V : GField G (C.cellNum n)) (β : D.RCoord ρ) : ℝ≥0 :=
   ∏ X : ρ.first, (D.first X.2).dens (D.rArg X V β)
 
+@[fun_prop]
 theorem measurable_rDens :
     Measurable fun p : GField G (C.cellNum n) × D.RCoord ρ ↦ D.rDens p.1 p.2 :=
   Finset.measurable_fun_prod _ fun X _ ↦
     (D.first X.2).measurable_dens.comp (D.measurable_rArg ρ X)
+
+/-- The density of the integrals over the first class is a measurable function of the field of the
+new term and of the coordinates. -/
+theorem measurable_rDens_rBlock : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
+    D.rDens (D.rBlock p.1) p.2 := by
+  have hV : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rBlock p.1 := by fun_prop
+  have h := (D.measurable_rDens ρ).comp (hV.prodMk measurable_snd)
+  simpa only [Function.comp_def] using h
 
 variable {ρ} in
 /-- **The total mass of the integrals over the first class** is the product of their masses. -/
@@ -320,11 +336,11 @@ theorem lintegral_rDens (V : GField G (C.cellNum n)) :
     fun X ↦ measurable_coe_nnreal_ennreal.comp
       ((D.first X.2).measurable_dens.comp measurable_prodMk_left)
 
-variable {hLR ρ} in
+variable {hL ρ} in
 /-- **The old field `V_n` over a field of the new term**, for any values `ψ` of the old fields of
 the first class: off the boxes of the treated components it is the new one, on the slabs of the
 first class if `ψ` is over it there. -/
-theorem toBlock_fibrePoint_join_eq (y : f.RSpace P hLR ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X)
+theorem toBlock_fibrePoint_join_eq (y : f.RSpace P hL ρ) (ψ : ∀ X ∈ ρ.first, f.Φ X)
     {b : Fin 4 × Site (C.cellNum n)} (hb : ∀ X ∈ ρ.treated, b ∉ t.label.treatedBoxBonds P X)
     (hψ : ∀ X ∈ ρ.first, b ∈ t.label.slabBonds P X →
       f.rest (y.2.join ψ) b.1 b.2 = D.rBlock y b.1 b.2) :
@@ -339,34 +355,34 @@ theorem toBlock_fibrePoint_join_eq (y : f.RSpace P hLR ρ) (ψ : ∀ X ∈ ρ.fi
   by_cases hXf : X ∈ ρ.first
   · exact hψ X hXf (Label.mem_slabBonds.2
       ⟨Label.mem_offBoxBonds.2 ⟨hbX, hb X (ρ.first_subset hXf)⟩, hbh⟩)
-  · have hbn : b ∉ (t.label.rLabel ρ hLR).haarBonds := fun h ↦ by
-      obtain ⟨h, h'⟩ := (Label.mem_haarBonds_rLabel ρ hLR).1 h
+  · have hbn : b ∉ ℓ⁺.haarBonds := fun h ↦ by
+      obtain ⟨h, h'⟩ := (Label.mem_haarBonds_rLabel ρ _).1 h
       obtain ⟨X', hX', hbX'⟩ := h.resolve_left hbh
       obtain rfl := Label.eq_of_mem_regionBonds hX (ρ.treated_subset hX') hbX hbX'
       exact h' X (mem_sdiff.2 ⟨hX', hXf⟩) hbX
-    have hbf : ∀ Y : (t.label.rLabel ρ hLR).largeComponents, b ∉ ρ.fieldBonds P Y.1 := fun Y h ↦ by
+    have hbf : ∀ Y : ℓ⁺.largeComponents, b ∉ ρ.fieldBonds P Y.1 := fun Y h ↦ by
       obtain ⟨hY, hbY, hbs⟩ := Label.RChoice.mem_fieldBonds.1 h
       exact hbs (Label.mem_slabBonds.2 ⟨Label.mem_offBoxBonds.2 ⟨hbY, hb _ hY⟩, hbh⟩)
     refine Eq.trans ?_ ((GField.glue_of_notMem hbn).trans (rRest_of_forall_notMem _ hbf)).symm
     refine RFields.rest_join_congr hX ?_ (mem_sdiff.2 ⟨hbX, hbh⟩)
     rw [RFields.joinAt_of_notMem _ _ hX hXf, RFields.joinAt_of_notMem _ _ hX hXf]
 
-variable {hLR ρ} in
+variable {hL ρ} in
 /-- **Off the boxes of the treated components the old field `V_n` is the new one**, wherever the
 densities of the integrals do not vanish (Core, `def:box-weight`(iv), `eq:preparatory-field`), if
 the old fields of the first class lie over `V_n` there (`ComponentIntegral.IsOverSlab`). -/
 theorem toBlock_oldPoint_eq (hD : ∀ X : ρ.first, (D.first X.2).IsOverSlab)
-    (y : f.RSpace P hLR ρ) (β : D.RCoord ρ) (hβ : D.rDens (D.rBlock y) β ≠ 0)
+    (y : f.RSpace P hL ρ) (β : D.RCoord ρ) (hβ : D.rDens (D.rBlock y) β ≠ 0)
     {b : Fin 4 × Site (C.cellNum n)} (hb : ∀ X ∈ ρ.treated, b ∉ t.label.treatedBoxBonds P X) :
     t.toBlock (D.oldPoint y β) b.1 b.2 = D.rBlock y b.1 b.2 :=
   D.toBlock_fibrePoint_join_eq y _ hb fun X hXf hbs ↦
     hD ⟨X, hXf⟩ _ (Finset.prod_ne_zero_iff.1 hβ ⟨X, hXf⟩ (mem_univ _)) _
       (RFields.joinAt_of_mem _ _ (ρ.first_subset_largeComponents hXf) hXf) b hbs
 
-variable {hLR ρ} in
+variable {hL ρ} in
 /-- **On the bonds which meet no treated component the old field `V_n` is the new one**, at the
 field at which the state is read. -/
-theorem toBlock_basePoint_eq (y : f.RSpace P hLR ρ) {b : Fin 4 × Site (C.cellNum n)}
+theorem toBlock_basePoint_eq (y : f.RSpace P hL ρ) {b : Fin 4 × Site (C.cellNum n)}
     (hb : ∀ X ∈ ρ.treated, b ∉ t.label.regionBonds X)
     (hb' : ∀ X ∈ ρ.treated, b ∉ t.label.treatedBoxBonds P X) :
     t.toBlock (D.basePoint y) b.1 b.2 = D.rBlock y b.1 b.2 :=

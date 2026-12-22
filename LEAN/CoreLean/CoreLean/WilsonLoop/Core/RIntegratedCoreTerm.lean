@@ -83,21 +83,18 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 /-- The fields of the new term and the coordinates of the integrals over the first class at which
 the old field lies in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0`, and the density of the integrals
 does not vanish. -/
-def rHistoryPairs : Set (f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ × D.RCoord ρ) :=
+def rHistoryPairs : Set (f.RSpace P hL ρ × D.RCoord ρ) :=
   {p | (D.oldPoint p.1 p.2 ∈ t.history ∧ t.testFunction c (D.oldPoint p.1 p.2) ≠ 0) ∧
     D.rDens (D.rBlock p.1) p.2 ≠ 0}
 
 theorem measurableSet_rHistoryPairs : MeasurableSet (D.rHistoryPairs hL c ρ) := by
-  have hV : Measurable fun p : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ × D.RCoord ρ ↦
-    D.rBlock p.1 := (D.measurable_rBlock _ ρ).comp measurable_fst
-  have h := (D.measurable_rDens ρ).comp (hV.prodMk measurable_snd)
   exact ((D.measurable_oldPoint _ ρ) (t.measurableSet_history.inter
     (t.measurable_testFunction c (measurableSet_singleton 0).compl))).inter
-      (h (measurableSet_singleton 0).compl)
+      (D.measurable_rDens_rBlock hL ρ (measurableSet_singleton 0).compl)
 
 /-- **The history set of the new term** (Core, `def:history`(iii)(a)): the fields over which the old
 fields in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` have positive measure. -/
-def rHistory : Set (f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) :=
+def rHistory : Set (f.RSpace P hL ρ) :=
   {y | D.rν ρ {β | (y, β) ∈ D.rHistoryPairs hL c ρ} ≠ 0}
 
 theorem measurableSet_rHistory : MeasurableSet (D.rHistory hL c ρ) :=
@@ -108,7 +105,7 @@ variable {D hL c ρ} in
 /-- **Over a field of the history set of the new term there is an old field of the history set of
 `τ_t`** with `χ_n(Ω_n) ≠ 0`, at coordinates where the density of the integrals does not vanish
 (Core, `def:history`(iii)(a)). -/
-theorem exists_oldPoint_mem_history {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ}
+theorem exists_oldPoint_mem_history {y : f.RSpace P hL ρ}
     (hy : y ∈ D.rHistory hL c ρ) : ∃ β, (D.oldPoint y β ∈ t.history ∧
       t.testFunction c (D.oldPoint y β) ≠ 0) ∧ D.rDens (D.rBlock y) β ≠ 0 :=
   nonempty_of_measure_ne_zero hy
@@ -162,7 +159,7 @@ theorem formation_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).formation =
 theorem action_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).action = t.action :=
   rfl
 
-variable (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ)
+variable (y : f.RSpace P hL ρ)
 
 theorem toBlock_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).toBlock y = D.rBlock y :=
   rfl
@@ -243,12 +240,12 @@ components only, if the state of `τ_t` does so in `f`, for a choice which treat
 components. -/
 theorem stateLocal_rCoreForm (hρ : ρ.TreatsSmallOld P.toOperationParams) (hf : f.StateLocal) :
     (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).StateLocal := by
-  have hsplit {y y' : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ} (h : y.2 = y'.2) :
+  have hsplit {y y' : f.RSpace P hL ρ} (h : y.2 = y'.2) :
       (f.split (D.basePoint y)).2 = (f.split (D.basePoint y')).2 := by
     simp only [basePoint, split_fibrePoint, h]
-  refine ⟨fun (y y' : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) (h : y.2 = y'.2) ↦ ?_,
-    fun (y y' : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) (h : y.2 = y'.2) ↦ ?_,
-    fun (y y' : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) (h : y.2 = y'.2) ↦ ?_⟩
+  refine ⟨fun (y y' : f.RSpace P hL ρ) (h : y.2 = y'.2) ↦ ?_,
+    fun (y y' : f.RSpace P hL ρ) (h : y.2 = y'.2) ↦ ?_,
+    fun (y y' : f.RSpace P hL ρ) (h : y.2 = y'.2) ↦ ?_⟩
   rotate_left
   · rw [fluct_rCoreTerm, fluct_rCoreTerm, hf.fluct_eq _ _ (hsplit h)]
   · rw [pending_rCoreTerm, pending_rCoreTerm, hf.pending_eq _ _ (hsplit h)]
@@ -270,7 +267,7 @@ omit [NeZero N] in
 /-- The coordinates at which a term of the new integrand does not vanish have positive measure where
 the new integrand does not vanish. -/
 theorem measure_ne_zero_of_rIntegrand_ne_zero {F : t.Field → ℂ}
-    {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ} (h : D.rIntegrand hL 𝔫 r s F y ≠ 0) :
+    {y : f.RSpace P hL ρ} (h : D.rIntegrand hL 𝔫 r s F y ≠ 0) :
     D.rν ρ {β | F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ≠ 0} ≠ 0 := fun h0 ↦
   h (integral_eq_zero_of_ae h0)
 
@@ -284,7 +281,7 @@ theorem hasHistorySupport_rCoreTerm (h : t.HasHistorySupport c)
     (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hD : ∀ X : ρ.first, (D.first X.2).IsOverSlab) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistorySupport c := by
-  intro (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) hy
+  intro (y : f.RSpace P hL ρ) hy
   have hm := measure_ne_zero_of_rIntegrand_ne_zero (D := D) (F := t.integrand) hy
   have key {β : D.RCoord ρ}
       (hβ : t.integrand (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ≠ 0) :
@@ -308,11 +305,10 @@ theorem hasHistorySupport_rCoreTerm (h : t.HasHistorySupport c)
 
 /-- **The integrals over the first class do not vanish at a field of the new history set**: the
 clause on the masses in `ae_history_rCoreTerm` is necessary. -/
-theorem mass_ne_zero_of_mem_rHistory {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ}
+theorem mass_ne_zero_of_mem_rHistory {y : f.RSpace P hL ρ}
     (hy : y ∈ D.rHistory hL c ρ) (X : ρ.first) :
     (D.first X.2).mass (GField.restrict (t.label.offBoxBonds P X) (D.rBlock y)) ≠ 0 := by
-  have hV : Measurable fun β : D.RCoord ρ ↦ (D.rBlock y, β) := measurable_prodMk_left
-  have hm := (D.measurable_rDens ρ).comp hV
+  have hm : Measurable fun β : D.RCoord ρ ↦ D.rDens (D.rBlock y) β := by fun_prop
   have h : ∫⁻ β, D.rDens (D.rBlock y) β ∂D.rν ρ ≠ 0 := fun h0 ↦
     hy (measure_mono_null (fun β hβ ↦ ENNReal.coe_ne_zero.2 hβ.2)
       (ae_iff.1 ((lintegral_eq_zero_iff hm.coe_nnreal_ennreal).1 h0)))
@@ -340,11 +336,11 @@ theorem ae_history_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
     ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
         y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history := by
-  have hold : ∀ᵐ y ∂f.rMeasure P (C.lt_L_mul_R_of_le_L hL n) ρ r, ∀ᵐ β ∂D.rν ρ,
+  have hold : ∀ᵐ y ∂f.rMeasure P hL ρ r, ∀ᵐ β ∂D.rν ρ,
       D.rDens (D.rBlock y) β ≠ 0 → t.testFunction c (D.oldPoint y β) ≠ 0 →
         D.oldPoint y β ∈ t.history :=
     D.ae_ae_oldPoint (p := fun x ↦ t.testFunction c x ≠ 0 → x ∈ t.history) hρ hD hae
-  filter_upwards [hold, hmass] with (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) hy hm hχ
+  filter_upwards [hold, hmass] with (y : f.RSpace P hL ρ) hy hm hχ
   have hpos : ∫⁻ β, D.rDens (D.rBlock y) β ∂D.rν ρ ≠ 0 := by
     rw [lintegral_rDens]
     exact prod_ne_zero_iff.2 fun X _ ↦ hm hχ X
