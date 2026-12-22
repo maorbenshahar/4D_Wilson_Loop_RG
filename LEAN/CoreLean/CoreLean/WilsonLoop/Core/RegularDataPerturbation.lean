@@ -38,6 +38,11 @@ data on the bonds of the layers with both ends in the support only
   `R₂ > 5` is upstream's wide domain.
 * `CoreLean.WilsonLoop.exists_isRegularData_expMul`: **`thm:background-field`(iii), the
   regularity of `V_B`**, on a support.
+* `CoreLean.WilsonLoop.Data.DeviationOnLayersLe.trans`: the triangle inequality of the deviations.
+* `CoreLean.WilsonLoop.Data.DeviationOnLayersLe.exists_eqOnLayers_expMul`,
+  `CoreLean.WilsonLoop.Data.deviationOnLayersLe_expMul`: data within `δ ≤ r_G` of `V₀` are
+  `e^{iB} V₀` at the bonds of the layers in the support, with `‖B‖_∞ ≤ (π/2) δ`
+  (`lem:logarithm`(ii)); the data `e^{iB} V₀` are within `‖B‖` of `V₀`.
 * `CoreLean.WilsonLoop.exists_isRegularData_of_deviationOnLayersLe`: data near regular data are
   regular.
 
@@ -49,10 +54,18 @@ data on the bonds of the layers with both ends in the support only
   asks for its wide domains `SeqDom.IsWide` (the points within `5 a₁` of `Ω₁`), and the bridge to
   upstream's regular data (`DomainSeq.Support.isRegularData_iff`) for a union of cells of
   `T^{(1)}`.  The torus is such a support (`DomainSeq.Support.univ`).
-* **`DomainSeq.Support.isWide`** repeats the argument of upstream's
-  `CoreLean.RetainedSmallField.isWide_of_wideCollar` (`CoreLean/LP5k.lean`), a file of the chain of
-  `lem:layer-pair` which the modules of the variational problem do not import; upstream repeats
-  the argument at its other uses.
+* **`DomainSeq.Support.isWide`** is upstream's
+  `CoreLean.RetainedSmallField.isWide_of_wideCollar` (`CoreLean/LP5k.lean`) for our supports,
+  restated with its short argument to avoid importing `LP5k`, a file of the chain of
+  `lem:layer-pair` which the modules of the variational problem do not import.
+* **The place of the lemmas.**  `Data.EqOnLayers.isRegularData_iff` belongs next to
+  `isRegularData_congr_on` (`Core/MinimiserLocality.lean`), and `Data.DeviationOnLayersLe` with its
+  lemmas next to `Data.EqOnLayers` (`Core/ConstraintLocality.lean`) and `bondDeviation`
+  (`Core/DeviationTest.lean`); they are here to spare the many dependents of those files a
+  rebuild.
+* **No symmetry.**  The deviation is symmetric in the two data (`bondDeviation_comm`,
+  `Core/LocalisedBackgroundStep.lean`); `Data.DeviationOnLayersLe.symm` is not stated here, that
+  file not being among the imports of this one.
 * **The constants.**  The thresholds and constants depend on `G`, `r_G` and `L` only.  The Core
   has `‖B‖_∞ ≤ C_d ε₁` with `C_d ≤ 1`; upstream's statement and these take `‖B‖_∞ ≤ ε₁`.
 
@@ -103,15 +116,8 @@ theorem Data.EqOnLayers.isRegularData_iff {hr : G.IsLogRadius r} {D : DomainSeq 
   obtain ⟨y, μ, ν⟩ := p
   obtain ⟨hlt, ⟨z, hz, hzΩ⟩, hno⟩ := D.mem_layerPlaquettes.1 hp
   obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
-  have hcorner : ∀ u ∈ plaqCorners y μ ν,
-      (S.cells j hj).centre u ∈ DomainSeq.plaqCornerSites j hj (y, μ, ν) := fun u hu ↦ by
-    simp only [plaqCorners, mem_insert, mem_singleton] at hu
-    simp only [DomainSeq.plaqCornerSites, mem_insert, mem_singleton]
-    rcases hu with rfl | rfl | rfl | rfl
-    exacts [Or.inl rfl, Or.inr (Or.inl rfl), Or.inr (Or.inr (Or.inl rfl)),
-      Or.inr (Or.inr (Or.inr rfl))]
-  have hc₁ := hcorner _ hb₁
-  have hc₂ := hcorner _ hb₂
+  have hc₁ := DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₁
+  have hc₂ := DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₂
   by_cases hbΩ : (S.cells j hj).centre b.2 ∈ D.Ω j ∨
       (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j
   · rw [dataPlaqField_apply_of_mem hr D V hj hbΩ, dataPlaqField_apply_of_mem hr D V' hj hbΩ]
@@ -119,9 +125,7 @@ theorem Data.EqOnLayers.isRegularData_iff {hr : G.IsLogRadius r} {D : DomainSeq 
   · cases j with
     | zero => exact absurd (Or.inl (by rw [D.Ω_zero]; exact mem_univ _)) hbΩ
     | succ i =>
-      obtain ⟨q, rfl⟩ : ∃ q, (S.cells (i + 1) hj).centre q = z := by
-        simp only [DomainSeq.plaqCornerSites, mem_insert, mem_singleton] at hz
-        rcases hz with rfl | rfl | rfl | rfl <;> exact ⟨_, rfl⟩
+      obtain ⟨q, -, rfl⟩ := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites hz
       have ht₁ : Cubes.Touch b.2 q := DomainSeq.touch_of_mem_plaqCornerSites hlt.ne hc₁ hz
       have ht₂ : Cubes.Touch (b.2 + unit _ b.1) q :=
         DomainSeq.touch_of_mem_plaqCornerSites hlt.ne hc₂ hz
@@ -238,21 +242,23 @@ theorem exists_isRegularData_expMul (hr : G.IsLogRadius r) (hG : G.LieInput) (L 
 `‖V(c) V₀(c)⁻¹ - 1‖ ≤ δ` (`bondDeviation`) at the bonds `c` of the layers of `D` with both ends
 in `W`, the bonds at which the problem on `W` reads the data (Core, `def:regular-fields`(ii),
 `def:support`(ii)).  For `δ = 0` the data agree there (`Data.EqOnLayers`).  Such data are
-`e^{iB} V₀` with `‖B‖_∞ ≤ (π/2) δ` at these bonds, for small `δ` (`lem:logarithm`(ii)). -/
+`e^{iB} V₀` with `‖B‖_∞ ≤ (π/2) δ` at these bonds, for `δ ≤ r_G` (`lem:logarithm`(ii),
+`Data.DeviationOnLayersLe.exists_eqOnLayers_expMul`), and the data `e^{iB} V₀` deviate from `V₀`
+by at most `‖B‖_∞` (`Data.deviationOnLayersLe_expMul`). -/
 def Data.DeviationOnLayersLe (D : DomainSeq S e he R) (W : Finset (Site S.size))
     (V V₀ : Data G S) (δ : ℝ) : Prop :=
   ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W →
     (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W →
     bondDeviation (V j) (V₀ j) b ≤ ENNReal.ofReal δ
 
-namespace Data.DeviationOnLayersLe
+section DeviationOnLayersLe
 
-variable {D : DomainSeq S e he R} {W W' : Finset (Site S.size)} {V V₀ : Data G S} {δ δ' : ℝ}
+variable {D : DomainSeq S e he R} {W W' : Finset (Site S.size)} {V V₁ V₀ : Data G S} {δ δ' : ℝ}
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- The bound `δ ≥ 0` in terms of the real numbers `‖V(c) V₀(c)⁻¹ - 1‖`
 (`bondDeviation_le_ofReal_iff`). -/
-theorem _root_.CoreLean.WilsonLoop.Data.deviationOnLayersLe_iff (hδ : 0 ≤ δ) :
+theorem Data.deviationOnLayersLe_iff (hδ : 0 ≤ δ) :
     V.DeviationOnLayersLe D W V₀ δ ↔
       ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W →
         (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W →
@@ -260,20 +266,89 @@ theorem _root_.CoreLean.WilsonLoop.Data.deviationOnLayersLe_iff (hδ : 0 ≤ δ)
   forall₄_congr fun _ _ _ _ ↦ forall₂_congr fun _ _ ↦ bondDeviation_le_ofReal_iff hδ
 
 omit [CompactSpace G.carrier] [NeZero N] in
+/-- Data which agree at the bonds of the layers with both ends in `W` deviate by `0` there. -/
+theorem Data.EqOnLayers.deviationOnLayersLe (h : V.EqOnLayers D W V₀) :
+    V.DeviationOnLayersLe D W V₀ δ :=
+  fun j hj b hb h₁ h₂ ↦ by
+    rw [bondDeviation_congr (h.layer j hj b hb h₁ h₂) rfl, bondDeviation_self]
+    exact zero_le
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The data `e^{iB} V₀` deviate from `V₀` by at most `‖B‖`** (Core, `lem:logarithm`(i):
+`‖e^{iB} - 1‖ ≤ ‖B‖`): if `‖B‖ ≤ δ` at the bonds of the layers with both ends in `W`, the data
+`e^{iB} V₀` (`Data.expMul`) deviate from `V₀` by at most `δ` there.  The converse, for `δ ≤ r_G`,
+is `Data.DeviationOnLayersLe.exists_eqOnLayers_expMul`. -/
+theorem Data.deviationOnLayersLe_expMul (hG : G.LieInput)
+    {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG} (V₀ : Data G S)
+    (hB : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W →
+      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W → ‖LieSpace.val (B j b)‖ ≤ δ) :
+    (Data.expMul hG B V₀).DeviationOnLayersLe D W V₀ δ := fun j hj b hb h₁ h₂ ↦ by
+  have e : Data.expMul hG B V₀ j b.1 b.2 =
+      LieSpace.expChart ((1 : ℝ) • B j b) * V₀ j b.1 b.2 := by
+    rw [one_smul]
+    rfl
+  refine (bondDeviation_le_of_apply_eq_expChart_mul e).trans (ENNReal.ofReal_le_ofReal ?_)
+  rw [abs_one, one_mul]
+  exact hB j hj b hb h₁ h₂
+
+namespace Data.DeviationOnLayersLe
+
+omit [CompactSpace G.carrier] [NeZero N] in
 /-- The bound is monotone in `δ` and antitone in the set. -/
 theorem mono (h : V.DeviationOnLayersLe D W V₀ δ) (hδ : δ ≤ δ') (hW : W' ⊆ W) :
     V.DeviationOnLayersLe D W' V₀ δ' :=
   fun j hj b hb h₁ h₂ ↦ (h j hj b hb (hW h₁) (hW h₂)).trans (ENNReal.ofReal_le_ofReal hδ)
 
-end Data.DeviationOnLayersLe
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The triangle inequality of the deviations** (`bondDeviation_le_add`): if `V` deviates from
+`V₁` by at most `δ ≥ 0` and `V₁` from `V₀` by at most `δ' ≥ 0`, at the bonds of the layers with
+both ends in `W`, then `V` deviates from `V₀` by at most `δ + δ'` there. -/
+theorem trans (h : V.DeviationOnLayersLe D W V₁ δ) (h' : V₁.DeviationOnLayersLe D W V₀ δ')
+    (hδ : 0 ≤ δ) (hδ' : 0 ≤ δ') : V.DeviationOnLayersLe D W V₀ (δ + δ') :=
+  fun j hj b hb h₁ h₂ ↦ (bondDeviation_le_add (V j) (V₁ j) (V₀ j) b).trans
+    ((add_le_add (h j hj b hb h₁ h₂) (h' j hj b hb h₁ h₂)).trans_eq
+      (ENNReal.ofReal_add hδ hδ').symm)
 
 omit [CompactSpace G.carrier] [NeZero N] in
-/-- Data which agree at the bonds of the layers with both ends in `W` deviate by `0` there. -/
-theorem Data.EqOnLayers.deviationOnLayersLe {D : DomainSeq S e he R} {W : Finset (Site S.size)}
-    {V V₀ : Data G S} (h : V.EqOnLayers D W V₀) {δ : ℝ} : V.DeviationOnLayersLe D W V₀ δ :=
-  fun j hj b hb h₁ h₂ ↦ by
-    rw [bondDeviation_congr (h.layer j hj b hb h₁ h₂) rfl, bondDeviation_self]
-    exact zero_le
+/-- **Data near the data `V₀` are `e^{iB} V₀`** (Core, `lem:logarithm`(ii); the proof of
+`lem:localised-background`, "the function `B`"): if the data `V` deviate from `V₀` by at most
+`0 ≤ δ ≤ r_G` at the bonds of the layers with both ends in `W`, there is a function `B` on the
+bonds with values in `𝔤` and `‖B‖_∞ ≤ (π/2) δ` such that `V = e^{iB} V₀` at these bonds:
+`B = (1/i) log(V V₀⁻¹)` there (`LieSpace.logChart`), and `B = 0` at the other bonds.  The converse
+is `Data.deviationOnLayersLe_expMul`. -/
+theorem exists_eqOnLayers_expMul (h : V.DeviationOnLayersLe D W V₀ δ) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (hδ : 0 ≤ δ) (hδr : δ ≤ r) :
+    ∃ B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG,
+      V.EqOnLayers D W (Data.expMul hG B V₀) ∧
+        ∀ j b, ‖LieSpace.val (B j b)‖ ≤ Real.pi / 2 * δ := by
+  classical
+  rw [Data.deviationOnLayersLe_iff hδ] at h
+  let B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG := fun j b ↦
+    if ∃ hj : j ≤ S.k, b ∈ D.layerBonds j hj ∧ (S.cells j hj).centre b.2 ∈ W ∧
+        (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W then
+      LieSpace.logChart hG (V j b.1 b.2 * (V₀ j b.1 b.2)⁻¹) else 0
+  have hB : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W →
+      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W →
+      B j b = LieSpace.logChart hG (V j b.1 b.2 * (V₀ j b.1 b.2)⁻¹) := fun j hj b hb h₁ h₂ ↦ by
+    have hcond : ∃ hj : j ≤ S.k, b ∈ D.layerBonds j hj ∧ (S.cells j hj).centre b.2 ∈ W ∧
+        (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W := ⟨hj, hb, h₁, h₂⟩
+    simp only [B, hcond, ↓reduceIte]
+  refine ⟨B, ⟨fun j hj b hb h₁ h₂ ↦ ?_⟩, fun j b ↦ ?_⟩
+  · have e : Data.expMul hG B V₀ j b.1 b.2 = LieSpace.expChart (B j b) * V₀ j b.1 b.2 := rfl
+    rw [e, hB j hj b hb h₁ h₂,
+      LieSpace.expChart_logChart hG hr ((h j hj b hb h₁ h₂).trans hδr), inv_mul_cancel_right]
+  · by_cases hcond : ∃ hj : j ≤ S.k, b ∈ D.layerBonds j hj ∧ (S.cells j hj).centre b.2 ∈ W ∧
+        (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W
+    · obtain ⟨hj, hb, h₁, h₂⟩ := hcond
+      rw [hB j hj b hb h₁ h₂]
+      have hd := h j hj b hb h₁ h₂
+      exact (LieSpace.norm_val_logChart_le hG hr (hd.trans hδr)).trans (by gcongr)
+    · simp only [B, hcond, ↓reduceIte, map_zero, norm_zero]
+      positivity
+
+end Data.DeviationOnLayersLe
+
+end DeviationOnLayersLe
 
 /-- **Data near regular data are regular** (Core, `thm:background-field`(iii) with
 `lem:logarithm`(ii)): there are numbers `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L`
@@ -284,7 +359,7 @@ layers with both ends in `W` (`Data.DeviationOnLayersLe`) are regular on `W` wit
 `C ε₁`.
 
 On these bonds `V = e^{iB} V₀` with `B = (1/i) log(V V₀⁻¹)`, `‖B‖ ≤ (π/2) ε₁ ≤ 2 ε₁`
-(`LieSpace.expChart_logChart`, `LieSpace.norm_val_logChart_le`); the data `e^{iB} V₀` are regular
+(`Data.DeviationOnLayersLe.exists_eqOnLayers_expMul`); the data `e^{iB} V₀` are regular
 with the constant `2 C'_d ε₁` (`exists_isRegularData_expMul`), and the regularity on `W` reads the
 data on these bonds only (`Data.EqOnLayers.isRegularData_iff`). -/
 theorem exists_isRegularData_of_deviationOnLayersLe (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -297,31 +372,12 @@ theorem exists_isRegularData_of_deviationOnLayersLe (hr : G.IsLogRadius r) (hG :
   obtain ⟨c, C, hc, hC, h⟩ := exists_isRegularData_expMul hr hG L
   refine ⟨min (c / 2) r, C * 2, lt_min (by positivity) hr.pos, by linarith, ?_⟩
   intro S hS e he R _ D hRM eM₁ heM₁ R₂ W heM₁1 hR₂ V₀ V ε₁ hε hεc hV₀ hV
-  have hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W.sites := fun x y hy hxy ↦
-    W.mem_of_dinf_le_two_mul
-      (le_trans (by omega) (Nat.le_mul_of_pos_right R₂ (pow_pos S.L_pos eM₁))) hy hxy
   -- the exponent `B = (1/i) log(V V₀⁻¹)`
-  let B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG := fun j b ↦
-    LieSpace.logChart hG (V j b.1 b.2 * (V₀ j b.1 b.2)⁻¹)
-  rw [Data.deviationOnLayersLe_iff hε] at hV
-  have hdev : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W.sites →
-      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W.sites →
-      ‖(((V j b.1 b.2 * (V₀ j b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ r :=
-    fun j hj b hb h₁ h₂ ↦ (hV j hj b hb h₁ h₂).trans (hεc.trans (min_le_right _ _))
-  have hBn : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W.sites →
-      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W.sites → ‖LieSpace.val (B j b)‖ ≤ 2 * ε₁ :=
-    fun j hj b hb h₁ h₂ ↦ by
-      have hd := hV j hj b hb h₁ h₂
-      refine (LieSpace.norm_val_logChart_le hG hr (hdev j hj b hb h₁ h₂)).trans ?_
-      nlinarith [Real.pi_le_four, norm_nonneg
-        ((((V j b.1 b.2 * (V₀ j b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1)]
-  have heq : V.EqOnLayers D W.sites (Data.expMul hG B V₀) := ⟨fun j hj b hb h₁ h₂ ↦ by
-    rw [Data.expMul_apply]
-    exact ((congrArg (· * V₀ j b.1 b.2)
-      (LieSpace.expChart_logChart hG hr (hdev j hj b hb h₁ h₂))).trans
-      (inv_mul_cancel_right _ _)).symm⟩
-  rw [heq.isRegularData_iff hRM hW, mul_assoc]
-  refine h hS D hRM W heM₁1 hR₂ (by positivity) ?_ (hV₀.mono (by linarith)) B hBn
+  obtain ⟨B, heq, hB⟩ := hV.exists_eqOnLayers_expMul hr hG hε (hεc.trans (min_le_right _ _))
+  rw [heq.isRegularData_iff hRM fun x y hy hxy ↦ W.mem_of_dinf_le_two_mul
+    (le_trans (by omega) (Nat.le_mul_of_pos_right R₂ (pow_pos S.L_pos eM₁))) hy hxy, mul_assoc]
+  refine h hS D hRM W heM₁1 hR₂ (by positivity) ?_ (hV₀.mono (by linarith)) B
+    fun j _ b _ _ _ ↦ (hB j b).trans (by nlinarith [Real.pi_le_four])
   have := hεc.trans (min_le_left _ _)
   linarith
 
