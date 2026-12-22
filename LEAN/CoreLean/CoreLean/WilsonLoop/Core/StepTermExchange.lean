@@ -85,11 +85,12 @@ variable (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 /-- **The summand of a region `Λ` after the change of variables, at every `W ∈ 𝒲`** (Core,
 `lem:step-term`, "The change of variables"): the outer factors `f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}`
 times the terms of `(Ω_{n+1}, 𝖱, Λ)` before and after the change of variables agree, under the
-hypotheses of `prop:boundary-change` on the numbers and `Λ_n ⊆ W(Ω_{n+1})`
+hypotheses of `prop:boundary-change` on the numbers and `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`
 (`smul_regionFluctIntegral_eq_smul_regionChangeTerm`, `mul_smul`). -/
 theorem outerFactor_smul_regionFluctIntegral_eq {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (Ω : ℓ.newRegions hk) (hΛ : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
     (f : GField G (C.cellNum (n + 1)) → ℝ) (Vout : ℓ.stepOutBonds Ω → G.carrier)
@@ -121,12 +122,13 @@ theorem integrableOn_smul_regionFluctIntegral (Ω : ℓ.newRegions hk)
 
 /-- **The summand of a region `Λ` after the change of variables is integrable on `T₂`** (Core,
 tacit in the proof of `lem:step-term`), under the hypotheses of `prop:boundary-change` on the
-numbers and `Λ_n ⊆ W(Ω_{n+1})`, for bounded Borel functions `Φ` and `f`: on `T₂` it is the summand
-before the change of variables (`outerFactor_smul_regionFluctIntegral_eq`), which is integrable
-there (`integrableOn_smul_regionFluctIntegral`). -/
+numbers and `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, for bounded Borel functions `Φ` and `f`: on `T₂` it is the
+summand before the change of variables (`outerFactor_smul_regionFluctIntegral_eq`), which is
+integrable there (`integrableOn_smul_regionFluctIntegral`). -/
 theorem integrableOn_smul_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (Ω : ℓ.newRegions hk) (hΛ : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
@@ -177,8 +179,8 @@ theorem term_eq_sum_integral_regionFluctIntegral (Ω : ℓ.newRegions hk)
 over `Λ` outside the integrals** (Core, `lem:step-term` and its proof, "The change of variables",
 "We insert `1 = Σ_{Λ_{n+1}} 𝟏_{Λ_{n+1}}`"; the sum over `Λ_{n+1}` of `eq:step-term`): at a region
 `Ω_{n+1}` and a set `𝖱` of cubes of `Ω^{∼-1}_{n+1}`, under the hypotheses of `prop:boundary-change`
-on the numbers (`BoundaryChangeNumbers`) and `Λ_n ⊆ W(Ω_{n+1})`, for a threshold `t' ≤ ϑ_n` of the
-regions and bounded Borel functions `Φ` and `f`,
+on the numbers (`BoundaryChangeNumbers`) and `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, for a threshold `t' ≤ ϑ_n`
+of the regions and bounded Borel functions `Φ` and `f`,
 
 `term(Ω_{n+1}, 𝖱) = Σ_Λ ∫∫ f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · regionChangeTerm dW dV^{out}_n`,
 
@@ -186,7 +188,8 @@ the sum over the unions `Λ` of cubes of `𝗋_{n+1}`: `term_eq_sum_integral_reg
 at every fibre, `outerFactor_smul_regionFluctIntegral_eq`. -/
 theorem term_eq_sum_integral_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.Λ n ⊆ (T.W Ω).sites) {R : Finset (C.s (n + 1) hk).Idx}
+    (Ω : ℓ.newRegions hk) (hΛ : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
@@ -208,8 +211,8 @@ end StepIdentitySetting
 `def:step-operation`): under the hypotheses of `thm:step-identity`
 (`integral_labelTest_eq_sum_step`, with the regularity of the data asked only where the weight of
 the region does not vanish) and those of `prop:boundary-change` on the numbers
-(`BoundaryChangeNumbers`) with `Λ_n ⊆ W(Ω_{n+1})` at every region, taken once, for a threshold
-`t' ≤ ϑ_n` of the regions,
+(`BoundaryChangeNumbers`) with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` at every region, taken once, for a
+threshold `t' ≤ ϑ_n` of the regions,
 
 `∫ f(M(V_n)) χ_n(Ω_n) Φ(V_n) dV_n = Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}}
   ∫∫ f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · regionChangeTerm dW dV^{out}_n`,
@@ -223,7 +226,8 @@ integrals rests on the integrability of each summand, which is proved
 `𝐓_{n+1}` and the exponent `𝒩` of `eq:step-term` are later steps. -/
 theorem integral_labelTest_eq_sum_regionChangeTerm (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
     {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : H.BoundaryChangeNumbers B O n T.ε) (hΛ : ∀ Ω : ℓ.newRegions hk, ℓ.Λ n ⊆ (T.W Ω).sites)
+    (hN : H.BoundaryChangeNumbers B O n T.ε)
+    (hΛ : ∀ Ω : ℓ.newRegions hk, ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
     {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)

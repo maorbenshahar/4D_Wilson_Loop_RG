@@ -224,7 +224,7 @@ theorem StepFactorHyp.isBigO_integrand_newStepTerm_of_stepZeta_le {r : ℝ} {L :
       HistoryTests.StepIdentitySetting.stepTermIntegrand_eq_zero_of_plaquetteTestProduct_eq_zero hP,
       norm_zero]
   have hS := T'.hyp_toBoundaryChangeStep (.ofCascade Ω R Λ)
-    (T'.boundaryChangeParams hN _ (h.Λ_subset Ω)) hw hP
+    (T'.boundaryChangeParams hN _ (h.boundaryHull_subset Ω)) hw hP
   refine (HistoryTests.StepIdentitySetting.norm_stepTermIntegrand_le_mul hw h.ϑ_le
     (fun V ↦ hΦ _) (hJ T' _ _ hw) hcD (hD _ hS) (fun V ↦ hF V _) (stepTermAout y')).trans
     (mul_le_mul_of_nonneg_left ?_ hM0)
