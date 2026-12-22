@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.FluctCoordRadius
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 import CoreLean.WilsonLoop.Core.TorusOldActionBound
 
@@ -54,39 +55,6 @@ theorem norm_lieForm_smul_le_of_mem_fluctDomain {G : GaugeGroup N} {hG : G.LieIn
     [NeZero m] {T : Finset (Fin 4 × Site m)} {g a : ℝ} (hg : 0 ≤ g) (ha : 0 ≤ a)
     {A : T → LieSpace hG} (hA : A ∈ fluctDomain hG g a) : ‖lieForm hG T (g • A)‖ ≤ a :=
   (norm_lieForm_le_iff ha).2 fun b ↦ norm_val_smul_le_of_mem_fluctDomain hg hA b
-
-/-! ### The radius of the coordinates of the fluctuation -/
-
-section Radius
-
-variable (r : ℝ) (L : ℕ)
-
-/-- **The radius `a₈` of the coordinates of the fluctuation** (Core,
-`thm:fluctuation-coordinates`): `a₇/(2 + 4 L³ C_ul)`, the largest radius with
-`(2 + 4 L³ C_ul) a₈ ≤ a₇`, the hypothesis on `a₈` of the coordinates
-(`Core/FluctuationCoordinates.lean`), for the radius `a₇` (`unitFixedRadius`) and the constant
-`C_ul` (`unitConst`) of `lem:unit-average-bond`. -/
-noncomputable def fluctCoordRadius : ℝ :=
-  unitFixedRadius r L / (2 + 4 * L ^ 3 * unitConst r L)
-
-variable {r L}
-
-theorem fluctCoordRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < fluctCoordRadius r L :=
-  div_pos (unitFixedRadius_pos hr hL) (by have := unitConst_pos hr hL; positivity)
-
-/-- `(2 + 4 L³ C_ul) a₈ ≤ a₇`, the hypothesis of `thm:fluctuation-coordinates`. -/
-theorem mul_fluctCoordRadius_le (hr : 0 < r) (hL : 0 < L) :
-    (2 + 4 * L ^ 3 * unitConst r L) * fluctCoordRadius r L ≤ unitFixedRadius r L :=
-  (mul_div_cancel₀ _ (by have := unitConst_pos hr hL; positivity)).le
-
-theorem fluctCoordRadius_le_unitFixedRadius (hr : 0 < r) (hL : 0 < L) :
-    fluctCoordRadius r L ≤ unitFixedRadius r L :=
-  (le_mul_of_one_le_left (fluctCoordRadius_pos hr hL).le
-    (by have := unitConst_pos hr hL; nlinarith [pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3,
-      mul_nonneg (pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3) this.le])).trans
-    (mul_fluctCoordRadius_le hr hL)
-
-end Radius
 
 section Torus
 
