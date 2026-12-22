@@ -1,5 +1,6 @@
 import CoreLean.RetainedAxialSmallness
 import CoreLean.WilsonLoop.Core.MeanTransportBridge
+import CoreLean.WilsonLoop.Core.RetainedTransportRule
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
 /-!
@@ -13,29 +14,22 @@ two blocks, and whose averages at `c̃` are within `α₁` of each other.  Then
 
 This file states and proves the case of the bonds with both ends in one block, for which the
 Core's proof reads the two fields in that block only, in the notions of this library: the blocks
-of order one of the lattices of `Scales` and the rules `TransportRule.ax` and `TransportRule.mean`.
+of order one of the lattices of `Scales` and the rules `TransportRule.ax` and `TransportRule.mean`,
+as the rules `TransportRule.ofRetained` of upstream's two names (`Core/RetainedTransportRule.lean`).
 It is read from upstream's `RetainedAxialSmallness.retained_axial_smallness_one_block`, which is
 stated on a periodic lattice for the points at the offsets `|m_σ| ≤ h` from a site and for
 upstream's two rules `RetainedGauge.blockTransport`.
 
 ## Main statements
 
-* `CoreLean.RetainedCloseTransports.block_eq_regB`, `CoreLean.RetainedGauge.blockTransport_axial`:
-  upstream's block of the one-block estimate is the block `RegB` of the holonomies; its axial
-  transport is the value on the staircase path of the increasing order.
+* `CoreLean.RetainedCloseTransports.block_eq_regB`: upstream's block of the one-block estimate is
+  the block `RegB` of the holonomies.
 * `CoreLean.WilsonLoop.Scales.axialOffset_add_unit`: the offsets of the two ends of a bond in one
   block of order one differ by the unit vector of the bond.
 * `CoreLean.WilsonLoop.Scales.plaqBoundHS_regB_blockCentre_of_parent_eq`: the plaquettes of
   upstream's block of the centre of a block of order one are plaquettes with corners in the block.
 * `CoreLean.WilsonLoop.Scales.sqrt_mul_le_of_mul_le`: at plaquettes `α L⁻²` with
   `(3/2) √N α ≤ ρ` the quotients of the paths of a block lie within `ρ`.
-* `CoreLean.WilsonLoop.TransportRule.ax_transport_eq_blockTransport`: the rule `ax` is upstream's
-  rule `.axial`; `CoreLean.WilsonLoop.TransportRule.exists_transport_eq_blockTransport`: each of
-  the rules `ax` and `m` is one of upstream's rules on the domain of the mean;
-  `CoreLean.WilsonLoop.TransportRule.exists_transport_ofs_blockCentre_eq_blockTransport`: hence at
-  the points of upstream's block of the centre of a block with small plaquettes, and
-  `CoreLean.WilsonLoop.TransportRule.exists_blockTransport_centreChild_congr`: two fields with
-  small plaquettes and equal transports in a block have equal transports in upstream's form.
 * `CoreLean.WilsonLoop.exists_norm_mul_inv_sub_one_le_of_transport_eq`: **`lem:axial-smallness`
   for the bonds in one block**, with the Core's constant `C_ax = 59 √N`.
 
@@ -55,11 +49,9 @@ upstream's two rules `RetainedGauge.blockTransport`.
   `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`
   (`Core/AxialSmallnessBetween.lean`), read from upstream's
   `RetainedAxialSmallness.retained_axial_smallness` in the same way.
-* **Homes.**  `Scales.blockCentre_centreChild` belongs to `Core/AxialGauge.lean`, next to
-  `Scales.blockCentre_blockCentre`, `Scales.axialOffset_add_unit` to `Core/AxialTransport.lean`, and
-  `Scales.plaqBoundHS_regB_blockCentre_of_parent_eq` and the lemmas on
-  `RetainedGauge.blockTransport` to `Core/MeanTransport.lean`; they are here because those files
-  have many dependents.
+* **Homes.**  `Scales.axialOffset_add_unit` belongs to `Core/AxialTransport.lean`, and
+  `Scales.plaqBoundHS_regB_blockCentre_of_parent_eq` to `Core/MeanTransport.lean`; they are here
+  because those files have many dependents.
 
 ## References
 
@@ -94,20 +86,6 @@ theorem block_eq_regB {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) : block y h = 
 
 end RetainedCloseTransports
 
-namespace RetainedGauge
-
-variable {n : ℕ} [NeZero n]
-
-/-- **Upstream's axial transport is the value on the staircase path of the increasing order**
-(Core, `def:transports`, the rule `ax`): the coordinates with offset `0` contribute no bonds. -/
-theorem blockTransport_axial (V : Config N n) (y : Site n) (h : ℕ) (x : Pts h) :
-    blockTransport .axial V y h x = V.hol (stair y (offP h x) [0, 1, 2, 3] 0) := by
-  change holG V y h x (suppOrd h x) = _
-  rw [holG, stair_ordG]
-  exact congrArg V.hol (stair_filter y (offP h x) [0, 1, 2, 3] 0).symm
-
-end RetainedGauge
-
 namespace WilsonLoop
 
 open CubeGrid
@@ -117,12 +95,6 @@ open CubeGrid
 namespace Scales
 
 variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
-
-/-- The centre of the block of order one of a point of `T^{(n+1)}` is the centre of its own
-block. -/
-theorem blockCentre_centreChild (y : Site (S.cellNum (n + 1))) :
-    S.blockCentre n hn (S.centreChild n hn y) = S.centreChild n hn y :=
-  congrArg (S.centreChild n hn) (S.parent_centreChild hn y)
 
 /-- **The offsets of the two ends of a bond in one block of order one** differ by the unit vector
 of the bond: if `z + e_ρ` lies in the block of order one of `z`, its offsets from the centre of the
@@ -187,116 +159,18 @@ theorem sqrt_mul_le_of_mul_le {ρ α : ℝ} (hα : 0 ≤ α) (h : 3 / 2 * (Real.
 
 end Scales
 
-/-! ### The rules `ax` and `m` and upstream's rules -/
-
-namespace TransportRule
-
-variable {G : GaugeGroup N} {S : Scales}
-
-/-- **The rule `ax` is upstream's rule `.axial`** (Core, `def:transports`): the axial transport of
-a gauge field of `T^{(n)}` to a point `z` is upstream's `RetainedGauge.blockTransport .axial` from
-the centre of the block of order one of `z` to the point `Scales.blockPt` of upstream's block. -/
-theorem ax_transport_eq_blockTransport {n : ℕ} (hn : n + 1 ≤ S.k) (V : GField G (S.cellNum n))
-    (z : Site (S.cellNum n)) :
-    (((ax G S).transport n hn V z : G.carrier) : GLN) =
-      RetainedGauge.blockTransport .axial V.toConfig (S.blockCentre n hn z) ((S.L - 1) / 2)
-        (S.blockPt hn z) := by
-  rw [RetainedGauge.blockTransport_axial, S.offP_blockPt]
-  rfl
-
-/-- **The rules `ax` and `m` are upstream's rules on the domain of the mean** (Core,
-`def:transports`): a rule `𝔱 ∈ {ax, m}` is one of upstream's two rules `t` of
-`RetainedGauge.blockTransport`, at every gauge field and every point in the domain of the mean of
-the Core's radius `ϱ_m` (off this domain the rule `TransportRule.mean` is `ax`, and upstream's
-`.mean` is upstream's choice). -/
-theorem exists_transport_eq_blockTransport [CompactSpace G.carrier] {r : ℝ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {𝔱 : TransportRule G S}
-    (h𝔱 : 𝔱 = ax G S ∨ 𝔱 = mean S hr hG) :
-    ∃ t : RetainedGauge.TransportRule, ∀ ⦃n : ℕ⦄ (hn : n + 1 ≤ S.k) (V : GField G (S.cellNum n))
-      (z : Site (S.cellNum n)), S.MeanDomain hn (GaugeGroup.meanRadiusOf r) V.toConfig z →
-      ((𝔱.transport n hn V z : G.carrier) : GLN) =
-        RetainedGauge.blockTransport t V.toConfig (S.blockCentre n hn z) ((S.L - 1) / 2)
-          (S.blockPt hn z) := by
-  rcases h𝔱 with rfl | rfl
-  · exact ⟨.axial, fun n hn V z _ ↦ ax_transport_eq_blockTransport hn V z⟩
-  · exact ⟨.mean, fun n hn V z hV ↦ mean_transport_of_meanDomain hr hG hn hV⟩
-
-/-- **The transports of the rules `ax` and `m` to the points of upstream's block** (Core,
-`def:transports`; the proof of `lem:axial-smallness`): a rule `𝔱 ∈ {ax, m}` is one of upstream's
-two rules `t` at every point `x` of upstream's block of the centre `y` of a block of order one, for
-every gauge field whose plaquettes with corners in the block are at most `α` with
-`√N · 6h² α ≤ ϱ_m`, `h = (L - 1)/2`: such a field lies in the domain of the mean at the points of
-the block (`Scales.meanDomain_of_plaqBoundHS`). -/
-theorem exists_transport_ofs_blockCentre_eq_blockTransport [CompactSpace G.carrier] {r : ℝ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {𝔱 : TransportRule G S}
-    (h𝔱 : 𝔱 = ax G S ∨ 𝔱 = mean S hr hG) :
-    ∃ t : RetainedGauge.TransportRule, ∀ ⦃n : ℕ⦄ (hn : n + 1 ≤ S.k) (V : GField G (S.cellNum n))
-      (z : Site (S.cellNum n)) ⦃α : ℝ⦄, 0 ≤ α →
-      PlaqBoundHS V.toConfig (RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) α →
-      Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * α) ≤ GaugeGroup.meanRadiusOf r →
-      ∀ x : Pts ((S.L - 1) / 2),
-        ((𝔱.transport n hn V (ofs (S.blockCentre n hn z) (offP _ x)) : G.carrier) : GLN) =
-          RetainedGauge.blockTransport t V.toConfig (S.blockCentre n hn z) ((S.L - 1) / 2) x := by
-  obtain ⟨t, ht⟩ := exists_transport_eq_blockTransport hr hG h𝔱
-  refine ⟨t, fun n hn V z α hα hV hρ x ↦ ?_⟩
-  have hx : ∀ μ, (offP _ x μ).natAbs ≤ (S.L - 1) / 2 := fun μ ↦ by
-    have := offP_inM _ x μ
-    omega
-  have hc := S.blockCentre_ofs_blockCentre hn (z := z) hx
-  have h := ht hn V (ofs (S.blockCentre n hn z) (offP _ x))
-    (S.meanDomain_of_plaqBoundHS hn V.isGaugeField_toConfig (hc.symm ▸ hV) hα hρ
-      ((GaugeGroup.meanRadiusOf_le_inv_1024 r).trans (by norm_num)))
-  rwa [hc, S.blockPt_ofs_blockCentre] at h
-
-/-- **Equal transports in upstream's form** (Core, hypothesis (ii) of `lem:axial-smallness`): a rule
-`𝔱 ∈ {ax, m}` is one of upstream's two rules `t` in the following sense.  Let `y` be a point of
-`T^{(n+1)}`, and let `V`, `V₀` be gauge fields of `T^{(n)}` whose plaquettes in the block of `y`
-are at most `α` with `√N · 6h² α ≤ ϱ_m`, `h = (L - 1)/2`.  If the transports by `𝔱` from `y` to the
-points of the block agree for `V` and `V₀`, so do upstream's transports by `t` from the centre of
-the block. -/
-theorem exists_blockTransport_centreChild_congr [CompactSpace G.carrier] {r : ℝ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {𝔱 : TransportRule G S}
-    (h𝔱 : 𝔱 = ax G S ∨ 𝔱 = mean S hr hG) :
-    ∃ t : RetainedGauge.TransportRule, ∀ ⦃n : ℕ⦄ (hn : n + 1 ≤ S.k)
-      ⦃V V₀ : GField G (S.cellNum n)⦄ (y : Site (S.cellNum (n + 1))) ⦃α : ℝ⦄, 0 ≤ α →
-      PlaqBoundHS V.toConfig (RegB (S.centreChild n hn y) ((S.L - 1) / 2)) α →
-      PlaqBoundHS V₀.toConfig (RegB (S.centreChild n hn y) ((S.L - 1) / 2)) α →
-      Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * α) ≤ GaugeGroup.meanRadiusOf r →
-      (∀ z : Site (S.cellNum n),
-          parent (S.cells n (by omega)) (S.cells (n + 1) hn) z = y →
-        𝔱.transport n hn V z = 𝔱.transport n hn V₀ z) →
-      ∀ x : Pts ((S.L - 1) / 2),
-        RetainedGauge.blockTransport t V.toConfig (S.centreChild n hn y) ((S.L - 1) / 2) x =
-          RetainedGauge.blockTransport t V₀.toConfig (S.centreChild n hn y) ((S.L - 1) / 2) x := by
-  obtain ⟨t, ht⟩ := exists_transport_ofs_blockCentre_eq_blockTransport hr hG h𝔱
-  refine ⟨t, fun n hn V V₀ y α hα hV hV₀ hρ htr x ↦ ?_⟩
-  have hc := S.blockCentre_centreChild hn y
-  have e := fun (W : GField G (S.cellNum n)) (hW : PlaqBoundHS W.toConfig
-      (RegB (S.centreChild n hn y) ((S.L - 1) / 2)) α) ↦
-    ht hn W (S.centreChild n hn y) hα (hc.symm ▸ hW) hρ x
-  rw [hc] at e
-  have hpar : parent (S.cells n (by omega)) (S.cells (n + 1) hn)
-      (ofs (S.centreChild n hn y) (offP _ x)) = y := by
-    rw [← hc]
-    exact (S.parent_ofs_blockCentre hn fun μ ↦ by
-      have := offP_inM _ x μ
-      omega).trans (S.parent_centreChild hn y)
-  exact (e V hV).symm.trans
-    ((congrArg (fun g : G.carrier ↦ (g : GLN)) (htr _ hpar)).trans (e V₀ hV₀))
-
-end TransportRule
-
 /-! ### `lem:axial-smallness`, the bonds in one block -/
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
 /-- **`lem:axial-smallness` at the bonds in one block** (Core, the case "Bonds in one block" of the
 proof, for the rules `ax` and `m`): there is a number `c_ax > 0`, depending on `G`, `r_G` and `L`
-only, such that for a rule `𝔱` which is `ax` or `m`, all gauge fields `V₀`, `V` of `T^{(i)}`,
-`i + 1 ≤ k`, every `0 ≤ α₀ ≤ c_ax` and every point `ỹ` of `T^{(i+1)}`: if the plaquettes of `V₀`
-and of `V` with corners in the block `B¹(ỹ)` are at most `α₀ L⁻²` (hypothesis (i)) and the
-transports `V_𝔱(ỹ, z) = V₀_𝔱(ỹ, z)` to the points `z` of the block agree (hypothesis (ii)), then
-`‖V(b) V₀(b)⁻¹ - 1‖ ≤ 59 √N α₀` for every bond `b` of `T^{(i)}` with both ends in the block.
+only, such that for each of the two rules `𝔱` (`TransportRule.ofRetained`), all gauge fields `V₀`,
+`V` of `T^{(i)}`, `i + 1 ≤ k`, every `0 ≤ α₀ ≤ c_ax` and every point `ỹ` of `T^{(i+1)}`: if the
+plaquettes of `V₀` and of `V` with corners in the block `B¹(ỹ)` are at most `α₀ L⁻²` (hypothesis
+(i)) and the transports `V_𝔱(ỹ, z) = V₀_𝔱(ỹ, z)` to the points `z` of the block agree (hypothesis
+(ii)), then `‖V(b) V₀(b)⁻¹ - 1‖ ≤ 59 √N α₀` for every bond `b` of `T^{(i)}` with both ends in the
+block.
 
 For such a bond the Core's proof uses the hypotheses (i) and (ii) on the one block only, and
 neither (iii) (the averages at the bond `c̃`) nor the neighbouring block; the bound is the Core's
@@ -304,8 +178,8 @@ without `α₁`.  It is upstream's `RetainedAxialSmallness.retained_axial_smalln
 centre of the block. -/
 theorem exists_norm_mul_inv_sub_one_le_of_transport_eq (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L → ∀ 𝔱 : TransportRule G S,
-      𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG → ∀ ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L →
+      ∀ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
       (V₀ V : GField G (S.cellNum i)) ⦃α₀ : ℝ⦄, 0 ≤ α₀ → α₀ ≤ c → ∀ y₁ : Site (S.cellNum (i + 1)),
       (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
           parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁) →
@@ -315,7 +189,8 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq (hr : G.IsLogRadius r) (h
         (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
       (∀ z : Site (S.cellNum i),
           parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
-        𝔱.transport i hi V z = 𝔱.transport i hi V₀ z) →
+        (TransportRule.ofRetained S hr hG t).transport i hi V z =
+          (TransportRule.ofRetained S hr hG t).transport i hi V₀ z) →
       ∀ (ρ : Fin 4) (z : Site (S.cellNum i)),
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) (z + unit _ ρ) = y₁ →
@@ -327,8 +202,7 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq (hr : G.IsLogRadius r) (h
   have hsN : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
   have hϱ : 0 < GaugeGroup.meanRadiusOf r := GaugeGroup.meanRadiusOf_pos hr.pos
   refine ⟨min cax (GaugeGroup.meanRadiusOf r / (2 * Real.sqrt N)), lt_min hcax (by positivity), ?_⟩
-  rintro S rfl 𝔱 h𝔱 i hi V₀ V α₀ hα₀ hα y₁ hP₀ hP htr ρ z hz hz'
-  obtain ⟨t, ht⟩ := TransportRule.exists_blockTransport_centreChild_congr hr hG h𝔱
+  rintro S rfl t i hi V₀ V α₀ hα₀ hα y₁ hP₀ hP htr ρ z hz hz'
   have hα' : α₀ / ((2 * ((S.L - 1) / 2) + 1 : ℕ) : ℝ) ^ 2 = α₀ * ((S.L : ℝ) ^ 2)⁻¹ := by
     rw [show 2 * ((S.L - 1) / 2) + 1 = S.L from S.L_eq_two_mul_blockRadius_add_one.symm,
       div_eq_mul_inv]
@@ -350,8 +224,9 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq (hr : G.IsLogRadius r) (h
   have hAx : ∀ x : Pts ((S.L - 1) / 2),
       RetainedGauge.blockTransport t V.toConfig (S.blockCentre i hi z) ((S.L - 1) / 2) x =
         RetainedGauge.blockTransport t V₀.toConfig (S.blockCentre i hi z) ((S.L - 1) / 2) x :=
-    ht hi (parent (S.cells i (by omega)) (S.cells (i + 1) hi) z) (by positivity) (hB V hP)
-      (hB V₀ hP₀) hρ fun w hw ↦ htr w (hw.trans hz)
+    TransportRule.blockTransport_centreChild_congr hr hG t hi
+      (parent (S.cells i (by omega)) (S.cells (i + 1) hi) z) (by positivity) (hB V hP) (hB V₀ hP₀)
+      hρ fun w hw ↦ htr w (hw.trans hz)
   -- the offsets of the two ends of the bond
   have hm' := S.inM_axialOffset hi (z + unit _ ρ)
   rw [S.axialOffset_add_unit hi (hz'.trans hz.symm)] at hm'

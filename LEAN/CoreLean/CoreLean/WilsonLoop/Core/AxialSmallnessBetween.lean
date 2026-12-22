@@ -45,9 +45,9 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallness.lean`
 
 ## Implementation notes
 
-* **The rules** `𝔱 ∈ {ax, m}` enter as `𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG`,
-  and are read as upstream's two rules on small fields by
-  `TransportRule.exists_blockTransport_centreChild_congr` (`Core/AxialSmallness.lean`).
+* **The rules** `𝔱 ∈ {ax, m}` are the rules `TransportRule.ofRetained S hr hG t` of upstream's two
+  names `t`, and are read as upstream's on small fields by
+  `TransportRule.blockTransport_centreChild_congr` (`Core/RetainedTransportRule.lean`).
 * **The two blocks** are the set `Scales.bondPts`, the points of `T^{(i)}` in `Scales.bondCells`;
   the hypotheses and the conclusion are stated on it.
 * **The average.**  `stepAverage` has the logarithm of the group and upstream's `avgM` the series;
@@ -216,9 +216,9 @@ end Scales
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
 /-- **`lem:axial-smallness`** (Core, for the rules `ax` and `m`): there is a number `c_ax > 0`,
-depending on `G`, `r_G` and `L` only, such that for a rule `𝔱` which is `ax` or `m`, all gauge
-fields `V₀`, `V` of `T^{(i)}`, `i + 1 ≤ k`, all `α₀ ≥ 0` and `α₁` with `α₀ + α₁ ≤ c_ax` and every
-bond `c̃ = (ρ, ỹ)` of `T^{(i+1)}`: if
+depending on `G`, `r_G` and `L` only, such that for each of the two rules `𝔱`
+(`TransportRule.ofRetained`), all gauge fields `V₀`, `V` of `T^{(i)}`, `i + 1 ≤ k`, all `α₀ ≥ 0` and
+`α₁` with `α₀ + α₁ ≤ c_ax` and every bond `c̃ = (ρ, ỹ)` of `T^{(i+1)}`: if
 
 * (i) the plaquettes of `V₀` and of `V` with corners in `B¹(ỹ) ∪ B¹(ỹ + e_ρ)` are at most
   `α₀ L⁻²`,
@@ -230,8 +230,8 @@ two blocks.  It is upstream's `RetainedAxialSmallness.retained_axial_smallness` 
 the block of `ỹ`. -/
 theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L → ∀ 𝔱 : TransportRule G S,
-      𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG → ∀ ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L →
+      ∀ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
       (V₀ V : GField G (S.cellNum i)) ⦃α₀ α₁ : ℝ⦄, 0 ≤ α₀ → α₀ + α₁ ≤ c →
       ∀ (ρ : Fin 4) (y₁ : Site (S.cellNum (i + 1))),
       (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
@@ -239,7 +239,8 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.Is
       (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
         (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
       (∀ z ∈ S.bondPts hi (ρ, y₁),
-        𝔱.transport i hi V z = 𝔱.transport i hi V₀ z) →
+        (TransportRule.ofRetained S hr hG t).transport i hi V z =
+          (TransportRule.ofRetained S hr hG t).transport i hi V₀ z) →
       ‖(((stepAverage S hr i hi V ρ y₁ * (stepAverage S hr i hi V₀ ρ y₁)⁻¹ : G.carrier) : GLN) :
           Mat) - 1‖ ≤ α₁ →
       ∀ (σ : Fin 4), ∀ z ∈ S.bondPts hi (ρ, y₁), z + unit _ σ ∈ S.bondPts hi (ρ, y₁) →
@@ -252,8 +253,7 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.Is
   have hsN : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
   have hϱ : 0 < GaugeGroup.meanRadiusOf r := GaugeGroup.meanRadiusOf_pos hr.pos
   refine ⟨min cax (GaugeGroup.meanRadiusOf r / (2 * Real.sqrt N)), lt_min hcax (by positivity), ?_⟩
-  rintro S rfl 𝔱 h𝔱 i hi V₀ V α₀ α₁ hα₀ hα ρ y₁ hP₀ hP htr hM σ z hz hz'
-  obtain ⟨t, ht⟩ := TransportRule.exists_blockTransport_centreChild_congr hr hG h𝔱
+  rintro S rfl t i hi V₀ V α₀ α₁ hα₀ hα ρ y₁ hP₀ hP htr hM σ z hz hz'
   have hα₁ : 0 ≤ α₁ := (norm_nonneg _).trans hM
   have hα₀' : α₀ ≤ GaugeGroup.meanRadiusOf r / (2 * Real.sqrt N) :=
     (le_add_of_nonneg_right hα₁).trans (hα.trans (min_le_right _ _))
@@ -302,7 +302,8 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.Is
       ∀ x : Pts ((S.L - 1) / 2),
       RetainedGauge.blockTransport t V.toConfig (S.centreChild i hi y) ((S.L - 1) / 2) x =
         RetainedGauge.blockTransport t V₀.toConfig (S.centreChild i hi y) ((S.L - 1) / 2) x :=
-    fun y hy hsub ↦ ht hi y hq ((hB V hP).mono hsub le_rfl) ((hB V₀ hP₀).mono hsub le_rfl) hρ
+    fun y hy hsub ↦ TransportRule.blockTransport_centreChild_congr hr hG t hi y hq
+      ((hB V hP).mono hsub le_rfl) ((hB V₀ hP₀).mono hsub le_rfl) hρ
       fun z hz ↦ htr z (Scales.mem_bondPts.2 (hy.imp hz.trans hz.trans))
   -- the averages at the bond
   have hAvg : ‖((avgM V.toConfig (S.centreChild i hi y₁) ρ ((S.L - 1) / 2) *

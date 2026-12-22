@@ -55,9 +55,10 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
 ## Implementation notes
 
 * **The rules.**  The Core states the lemma and the corollary for `𝔱 ∈ {ax, m}`
-  (`def:transports`).  They are stated here for a rule `𝔱 : TransportRule G S` with
-  `𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG`: a general `TransportRule` carries
-  the covariance and the locality only.  The induction uses the rule through the two forms of
+  (`def:transports`).  They are stated here for the rules `TransportRule.ofRetained S hr hG t`,
+  that is, `TransportRule.ax` and `TransportRule.mean`, with a quantifier over upstream's names
+  `t : RetainedGauge.TransportRule` of the two; a general `TransportRule` carries the covariance
+  and the locality only.  The induction uses the rule through the two forms of
   `lem:axial-smallness` and `TransportRule.chainStep_centre_self` only.
 * **A union of blocks.**  The Core's corollary is for the two blocks `B^j(c')` of a bond `c'` of
   `T^{(j)}`.  Its proof bounds each bond of `T^{(i)}` through the blocks of its two ends, so the
@@ -308,13 +309,13 @@ theorem plaqDev_fieldAverage_straightExt_eq_zero {S : Scales} (hr : G.IsLogRadiu
     (Scales.cubeOf_cellsOn i.le_succ hi w).trans (CubeGrid.cubeOf_centre_eq_parent hdvd w)
   exact mem_insert.2 ((hz w hw).imp hc.trans fun h ↦ mem_singleton.2 (hc.trans h))
 
-/-- **`lem:axial-smallness` at the bonds in one block, with the trivial reference field** (Core,
-the case "Bonds in one block" of the proof, for the rules `ax` and `m`): there is a number
-`c_ax > 0`, depending on `G`, `r_G` and `L` only, such that for a rule `𝔱` which is
-`ax` or `m`, every gauge field `V` of `T^{(i)}`, `i + 1 ≤ k`, every `0 ≤ α₀ ≤ c_ax` and every
-point `ỹ` of `T^{(i+1)}`: if the plaquettes of `V` with corners in the block `B¹(ỹ)` are at most
-`α₀ L⁻²` and the transports `V_𝔱(ỹ, z)` to the points `z` of the block are `1`, then
-`‖V(b) - 1‖ ≤ 59 √N α₀` for every bond `b` of `T^{(i)}` with both ends in the block.
+/-- **`lem:axial-smallness` at the bonds in one block, with the trivial reference field** (Core, the
+case "Bonds in one block" of the proof, for the rules `ax` and `m`): there is a number `c_ax > 0`,
+depending on `G`, `r_G` and `L` only, such that for a rule `𝔱` (`TransportRule.ofRetained`) which is
+`ax` or `m`, every gauge field `V` of `T^{(i)}`, `i + 1 ≤ k`, every `0 ≤ α₀ ≤ c_ax` and every point
+`ỹ` of `T^{(i+1)}`: if the plaquettes of `V` with corners in the block `B¹(ỹ)` are at most `α₀ L⁻²`
+and the transports `V_𝔱(ỹ, z)` to the points `z` of the block are `1`, then `‖V(b) - 1‖ ≤ 59 √N α₀`
+for every bond `b` of `T^{(i)}` with both ends in the block.
 
 For a bond with both ends in one block, the Core's proof compares `V` with the reference field
 through the transports and the plaquettes in that block only: it uses the hypotheses (i) and (ii)
@@ -326,39 +327,36 @@ It is `exists_norm_mul_inv_sub_one_le_of_transport_eq`, the same case for two fi
 at `V₀ = 1`. -/
 theorem exists_norm_sub_one_le_of_transport_eq_one (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L → ∀ 𝔱 : TransportRule G S,
-      𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG → ∀ ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L →
+      ∀ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
       (V : GField G (S.cellNum i)) ⦃α₀ : ℝ⦄, 0 ≤ α₀ → α₀ ≤ c → ∀ y₁ : Site (S.cellNum (i + 1)),
       (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
           parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁) →
         (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
       (∀ z : Site (S.cellNum i),
           parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
-        𝔱.transport i hi V z = 1) →
+        (TransportRule.ofRetained S hr hG t).transport i hi V z = 1) →
       ∀ (ρ : Fin 4) (z : Site (S.cellNum i)),
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) (z + unit _ ρ) = y₁ →
         ‖(((V ρ z : G.carrier) : GLN) : Mat) - 1‖ ≤
           59 * Real.sqrt N * α₀ := by
   obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq hr hG L
-  refine ⟨c, hc, fun S hS 𝔱 h𝔱 i hi V α₀ hα₀ hα y₁ hP htr ρ z hz hz' ↦ ?_⟩
-  have h1 : ∀ z : Site (S.cellNum i), 𝔱.transport i hi 1 z = 1 := by
-    rcases h𝔱 with rfl | rfl
-    · exact TransportRule.ax_transport_one hi
-    · exact TransportRule.mean_transport_one hr hG hi
-  have h := H hS 𝔱 h𝔱 hi 1 V hα₀ hα y₁
+  refine ⟨c, hc, fun S hS t i hi V α₀ hα₀ hα y₁ hP htr ρ z hz hz' ↦ ?_⟩
+  have h := H hS t hi 1 V hα₀ hα y₁
     (fun z μ ν _ ↦ by rw [plaqDev_one, NNReal.coe_zero]; positivity) hP
-    (fun z hz ↦ (htr z hz).trans (h1 z).symm) ρ z hz hz'
+    (fun z hz ↦ (htr z hz).trans
+      (TransportRule.ofRetained_transportsOne hr hG t i hi z).symm) ρ z hz hz'
   simpa using h
 
 /-- **`lem:axial-smallness` between two blocks, with the reference field of `cor:axial-straight`**
 (Core, the case "Bonds between the blocks" of the proof, for the rules `ax` and `m`): there is a
 number `c_ax > 0`, depending on `G`, `r_G` and `L` only, such that for a rule `𝔱`
-which is `ax` or `m`, every gauge field `V` of `T^{(i)}`, `i + 1 ≤ k`, every `0 ≤ α₀ ≤ c_ax` and
-every bond `c̃ = (ρ, ỹ)` of `T^{(i+1)}`: if the plaquettes of `V` with corners in
-`B¹(ỹ) ∪ B¹(ỹ + e_ρ)` are at most `α₀ L⁻²` and the transports `V_𝔱` from `ỹ` and from `ỹ + e_ρ` to
-the points of their blocks are `1`, then `‖V(b) - M(V)(c̃)‖ ≤ 59 √N α₀` for every bond `b` of
-`T^{(i)}` from `B¹(ỹ)` to `B¹(ỹ + e_ρ)`.
+(`TransportRule.ofRetained`) which is `ax` or `m`, every gauge field `V` of `T^{(i)}`, `i + 1 ≤ k`,
+every `0 ≤ α₀ ≤ c_ax` and every bond `c̃ = (ρ, ỹ)` of `T^{(i+1)}`: if the plaquettes of `V` with
+corners in `B¹(ỹ) ∪ B¹(ỹ + e_ρ)` are at most `α₀ L⁻²` and the transports `V_𝔱` from `ỹ` and from `ỹ
++ e_ρ` to the points of their blocks are `1`, then `‖V(b) - M(V)(c̃)‖ ≤ 59 √N α₀` for every bond `b`
+of `T^{(i)}` from `B¹(ỹ)` to `B¹(ỹ + e_ρ)`.
 
 It is the lemma (`exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`) with `α₁ = 0` and
 the field `V₀` which is `1` on the bonds inside the blocks of order one and `M(V)` on the bonds
@@ -367,14 +365,14 @@ two blocks are trivial (`plaqDev_fieldAverage_straightExt_eq_zero`), its transpo
 trivial field, and `M(V₀) = M(V)` (`fieldAverage_straightExt_self`). -/
 theorem exists_norm_sub_stepAverage_le_of_transport_eq_one (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L → ∀ 𝔱 : TransportRule G S,
-      𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG → ∀ ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
+    ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L →
+      ∀ (t : RetainedGauge.TransportRule) ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
       (V : GField G (S.cellNum i)) ⦃α₀ : ℝ⦄, 0 ≤ α₀ → α₀ ≤ c →
       ∀ (ρ : Fin 4) (y₁ : Site (S.cellNum (i + 1))),
       (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
         (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
       (∀ z ∈ S.bondPts hi (ρ, y₁),
-        𝔱.transport i hi V z = 1) →
+        (TransportRule.ofRetained S hr hG t).transport i hi V z = 1) →
       ∀ z : Site (S.cellNum i),
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) (z + unit _ ρ) =
@@ -383,26 +381,24 @@ theorem exists_norm_sub_stepAverage_le_of_transport_eq_one (hr : G.IsLogRadius r
           (((stepAverage S hr i hi V ρ y₁ : G.carrier) : GLN) : Mat)‖ ≤
           59 * Real.sqrt N * α₀ := by
   obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage hr hG L
-  refine ⟨c, hc, fun S hS 𝔱 h𝔱 i hi V α₀ hα₀ hα ρ y₁ hP htr z hz hz' ↦ ?_⟩
-  have h𝔱1 : 𝔱.TransportsOne := by
-    rcases h𝔱 with rfl | rfl
-    · exact TransportRule.ax_transportsOne
-    · exact TransportRule.mean_transportsOne hr hG
+  refine ⟨c, hc, fun S hS t i hi V α₀ hα₀ hα ρ y₁ hP htr z hz hz' ↦ ?_⟩
   -- the reference field: the average of the straight extension of `M(V)`
   obtain ⟨W, hW⟩ : ∃ W, stepAverage S hr i hi V = W := ⟨_, rfl⟩
   obtain ⟨V₀, hV₀⟩ : ∃ V₀, fieldAverage S hr i (by omega) (straightExt S (i + 1) hi W) = V₀ :=
     ⟨_, rfl⟩
   have hM : stepAverage S hr i hi V₀ = W := by
     rw [← hV₀, ← fieldAverage_succ_eq_stepAverage, fieldAverage_straightExt_self]
-  have htr₀ : ∀ w : Site (S.cellNum i), 𝔱.transport i hi V₀ w = 1 := fun w ↦
-    (𝔱.transport_congr i hi V₀ 1 w ((S.eqOnBlock_iff hi).2 fun σ u hu hu' ↦ by
+  have htr₀ : ∀ w : Site (S.cellNum i),
+      (TransportRule.ofRetained S hr hG t).transport i hi V₀ w = 1 := fun w ↦
+    ((TransportRule.ofRetained S hr hG t).transport_congr i hi V₀ 1 w
+      ((S.eqOnBlock_iff hi).2 fun σ u hu hu' ↦ by
       rw [← hV₀]
       exact fieldAverage_straightExt_eq_one_of_parent_eq hr le_rfl hi W (hu'.trans hu.symm))).trans
-      (h𝔱1 i hi w)
+      (TransportRule.ofRetained_transportsOne hr hG t i hi w)
   have hval : V₀ ρ z = W ρ y₁ := by
     rw [← hV₀, ← fieldAverage_succ_straightExt_eq_of_parent_eq hr le_rfl hi W hz hz',
       fieldAverage_straightExt_self]
-  have h := H hS 𝔱 h𝔱 hi V₀ V (α₁ := 0) hα₀ (by rwa [add_zero]) ρ y₁
+  have h := H hS t hi V₀ V (α₁ := 0) hα₀ (by rwa [add_zero]) ρ y₁
     (fun w μ ν hw ↦ by
       rw [← hV₀, plaqDev_fieldAverage_straightExt_eq_zero hr hi W _ _
         fun u hu ↦ Scales.mem_bondPts.1 (hw hu)]
@@ -441,13 +437,13 @@ plaquettes of `M^i(U)` being at most `2 α L^{-2(j-i)}` by `prop:regular-average
 the chains (`TransportRule.chainStep_centre_self`). -/
 theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L → ∀ 𝔱 : TransportRule G S,
-      𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG → ∀ ⦃j : ℕ⦄ (hj : j ≤ S.k)
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L →
+      ∀ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄ (hj : j ≤ S.k)
       ⦃R : Finset (Site S.size)⦄, (S.cells j hj).IsUnion R → ∀ (U : GField G S.size) ⦃α : ℝ⦄,
       0 ≤ α → α ≤ cs →
       (∀ x ν ρ, plaqCorners x ν ρ ⊆ R →
         (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) →
-      (∀ x ∈ R, ∀ n < j, 𝔱.chainStep hr U n x = 1) →
+      (∀ x ∈ R, ∀ n < j, (TransportRule.ofRetained S hr hG t).chainStep hr U n x = 1) →
       ∀ ⦃i : ℕ⦄ (hij : i ≤ j) (ρ : Fin 4) (y : Site (S.cellNum i)),
         (S.cells i (hij.trans hj)).centre y ∈ R →
         (S.cells i (hij.trans hj)).centre (y + unit _ ρ) ∈ R →
@@ -467,7 +463,7 @@ theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG :
   · exact ⟨1, le_rfl, 1, one_pos, fun S hS ↦ absurd S.three_le_L (by omega)⟩
   refine ⟨max 1 (4 * C), le_max_left _ _, min (regAvgSmallConst G r L) (c₀ / 2),
     lt_min (regAvgSmallConst_pos G hr.pos (by omega)) (half_pos hc₀), ?_⟩
-  intro S hS 𝔱 h𝔱 j hj R hR U α hα hαc hplaq hchain i hij ρ y hy hy'
+  intro S hS t j hj R hR U α hα hαc hplaq hchain i hij ρ y hy hy'
   subst hS
   obtain ⟨q, hq⟩ : ∃ q : ℝ, q = ((S.L : ℝ) ^ 2)⁻¹ := ⟨_, rfl⟩
   have hL3 : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
@@ -517,8 +513,10 @@ theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG :
             exact hz w hw).trans_eq (by rw [hk, hα₀e, hq, pow_succ]; ring)
       -- the transports of `M^i(U)` in `R`, by the axial gauge
       have htr : ∀ z : Site (S.cellNum i), (S.cells i (hij.trans hj)).centre z ∈ R →
-          𝔱.transport i hik (fieldAverage S hr i (hij.trans hj) U) z = 1 :=
-        fun z hz ↦ (𝔱.chainStep_centre_self hr U hik z).symm.trans (hchain _ hz i (by omega))
+          (TransportRule.ofRetained S hr hG t).transport i hik
+            (fieldAverage S hr i (hij.trans hj) U) z = 1 := fun z hz ↦
+        ((TransportRule.ofRetained S hr hG t).chainStep_centre_self hr U hik z).symm.trans
+          (hchain _ hz i (by omega))
       obtain ⟨y₁, hy₁⟩ : ∃ y₁ : Site (S.cellNum (i + 1)),
           parent (S.cells i (hij.trans hj)) (S.cells (i + 1) hik) y = y₁ := ⟨_, rfl⟩
       have hy₁R : (S.cells (i + 1) hik).centre y₁ ∈ R := (hdown y y₁ hy₁).1 hy
@@ -526,7 +524,7 @@ theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG :
       rw [AxialStraight.sigma, ← hq]
       rcases CubeGrid.parent_add_unit hdvd y ρ with hp | hp
       · -- both ends in one block of order one: `s = 1`
-        have h := H₁ rfl 𝔱 h𝔱 hik (fieldAverage S hr i (hij.trans hj) U) hα₀ (hα₀c.trans h₁c) y₁
+        have h := H₁ rfl t hik (fieldAverage S hr i (hij.trans hj) U) hα₀ (hα₀c.trans h₁c) y₁
           (fun z μ ν hz ↦ hpl z μ ν fun w hw ↦ (hdown w y₁ (hz w hw)).2 hy₁R)
           (fun z hz ↦ htr z ((hdown z y₁ hz).2 hy₁R)) ρ y hy₁ (hp.trans hy₁)
         rw [fieldAverage_straightExt_eq_one_of_parent_eq hr hi hj W hp, OneMemClass.coe_one,
@@ -541,7 +539,7 @@ theorem exists_norm_fieldAverage_sub_straightExt_le (hr : G.IsLogRadius r) (hG :
           hp.trans (congrArg (· + unit (S.cellNum (i + 1)) ρ) hy₁)
         have hy₁R' : (S.cells (i + 1) hik).centre (y₁ + unit (S.cellNum (i + 1)) ρ) ∈ R :=
           (hdown _ _ hp').1 hy'
-        have h := H₂ rfl 𝔱 h𝔱 hik (fieldAverage S hr i (hij.trans hj) U) hα₀ (hα₀c.trans h₂c) ρ y₁
+        have h := H₂ rfl t hik (fieldAverage S hr i (hij.trans hj) U) hα₀ (hα₀c.trans h₂c) ρ y₁
           (fun z μ ν hz ↦ hpl z μ ν fun w hw ↦ (Scales.mem_bondPts.1 (hz hw)).elim
             (fun h ↦ (hdown w _ h).2 hy₁R) fun h ↦ (hdown w _ h).2 hy₁R')
           (fun z hz ↦ htr z ((Scales.mem_bondPts.1 hz).elim (fun h ↦ (hdown z _ h).2 hy₁R)
@@ -563,13 +561,13 @@ deviates from `M^i(Q^{s*}_j M^j(U))` by at most `C_s α` at the bonds of `T^{(i)
 in `R`, `i ≤ j`. -/
 theorem exists_bondDeviation_fieldAverage_straightExt_le (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L → ∀ 𝔱 : TransportRule G S,
-      𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG → ∀ ⦃j : ℕ⦄ (hj : j ≤ S.k)
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ ⦃S : Scales⦄, S.L = L →
+      ∀ (t : RetainedGauge.TransportRule) ⦃j : ℕ⦄ (hj : j ≤ S.k)
       ⦃R : Finset (Site S.size)⦄, (S.cells j hj).IsUnion R → ∀ (U : GField G S.size) ⦃α : ℝ⦄,
       0 ≤ α → α ≤ cs →
       (∀ x ν ρ, plaqCorners x ν ρ ⊆ R →
         (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) →
-      (∀ x ∈ R, ∀ n < j, 𝔱.chainStep hr U n x = 1) →
+      (∀ x ∈ R, ∀ n < j, (TransportRule.ofRetained S hr hG t).chainStep hr U n x = 1) →
       ∀ ⦃i : ℕ⦄ (hij : i ≤ j) (c : Fin 4 × Site (S.cellNum i)),
         (S.cells i (hij.trans hj)).centre c.2 ∈ R →
         (S.cells i (hij.trans hj)).centre (c.2 + unit _ c.1) ∈ R →
@@ -577,9 +575,9 @@ theorem exists_bondDeviation_fieldAverage_straightExt_le (hr : G.IsLogRadius r) 
           (fieldAverage S hr i (hij.trans hj) (straightExt S j hj (fieldAverage S hr j hj U))) c ≤
           ENNReal.ofReal (Cs * α) := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_fieldAverage_sub_straightExt_le hr hG L
-  exact ⟨Cs, hCs, cs, hcs, fun S hS 𝔱 h𝔱 j hj R hR U α hα hαc hplaq hchain i hij c hc hc' ↦
+  exact ⟨Cs, hCs, cs, hcs, fun S hS t j hj R hR U α hα hαc hplaq hchain i hij c hc hc' ↦
     (bondDeviation_le_ofReal_iff_norm_sub_le (mul_nonneg (zero_le_one.trans hCs) hα)).2
-      (H hS 𝔱 h𝔱 hj hR U hα hαc hplaq hchain hij c.1 c.2 hc hc')⟩
+      (H hS t hj hR U hα hαc hplaq hchain hij c.1 c.2 hc hc')⟩
 
 end WilsonLoop
 

@@ -769,6 +769,7 @@ import CoreLean.WilsonLoop.Core.RetainedLayerInverse
 import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 import CoreLean.WilsonLoop.Core.RetainedSupportUniv
 import CoreLean.WilsonLoop.Core.RetainedTildeNeg
+import CoreLean.WilsonLoop.Core.RetainedTransportRule
 import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 import CoreLean.WilsonLoop.Core.RetainedVariationalData
 import CoreLean.WilsonLoop.Core.SFCovBridge
