@@ -21,8 +21,6 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamil
   `CoreLean/WilsonLoop/Core/GaussianConditioning.lean`).  The shift of the Schur complement
   (`QuadraticForm.schurShift`, `ForMathlib/LinearAlgebra/QuadraticForm/SchurComplement.lean`) is
   built from the same inverse, `LinearMap.BilinForm.toDual`, in the algebraic setting.
-* `QuadraticMap.invBilinDual_comp_equiv`: the inverse form is invariant under a linear change of
-  variables, `⟨ℓ ∘ e, (Q ∘ e)⁻¹(ℓ' ∘ e)⟩ = ⟨ℓ, Q⁻¹ℓ'⟩`.
 * `QuadraticMap.PosDef.exists_mul_norm_sq_le`: a positive definite real quadratic form on a
   finite-dimensional normed space is coercive, `c ‖x‖² ≤ Q x` for some `c > 0`.
 * `Matrix.abs_dotProduct_mulVec_le`: `|y ⬝ᵥ A *ᵥ y| ≤ (Σ_{ij} |A_{ij}|) ‖y‖²`.
@@ -161,36 +159,6 @@ theorem invBilinDual_apply_self (h : (associated Q).Nondegenerate) (ℓ : Strong
 theorem invBilinDual_associatedCLM (h : (associated Q).Nondegenerate) (v w : E) :
     Q.invBilinDual (Q.associatedCLM v) (Q.associatedCLM w) = associated Q v w := by
   rw [invBilinDual_apply, associatedInv_associatedCLM h, associatedCLM_apply]
-
-section Equiv
-
-variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [FiniteDimensional 𝕜 E']
-
-/-- **The inverse of the polar map under a linear change of variables** `e : E ≃ E'`:
-`(Q ∘ e)⁻¹(ℓ ∘ e) = e⁻¹(Q⁻¹ℓ)`.  No hypothesis on `Q`: both sides are `0` when its polar form is
-degenerate. -/
-theorem associatedInv_comp_equiv (Q : QuadraticForm 𝕜 E') (e : E ≃L[𝕜] E')
-    (ℓ : StrongDual 𝕜 E') :
-    (Q.comp (e.toLinearEquiv : E →ₗ[𝕜] E')).associatedInv (ℓ ∘L e.toContinuousLinearMap) =
-      e.symm (Q.associatedInv ℓ) := by
-  have hiff : (associated (Q.comp (e.toLinearEquiv : E →ₗ[𝕜] E'))).Nondegenerate ↔
-      (associated Q).Nondegenerate := by
-    rw [associated_comp]
-    exact LinearMap.BilinForm.nondegenerate_congr_iff (B := associated Q) e.toLinearEquiv.symm
-  by_cases h : (associated Q).Nondegenerate
-  · refine (associatedInv_eq_iff (hiff.2 h)).2 fun x ↦ ?_
-    simp [associated_comp, associated_associatedInv h]
-  · simp [associatedInv_of_not_nondegenerate h, associatedInv_of_not_nondegenerate (mt hiff.1 h)]
-
-/-- **The inverse form is invariant under a linear change of variables** `e : E ≃ E'`:
-`⟨ℓ ∘ e, (Q ∘ e)⁻¹(ℓ' ∘ e)⟩ = ⟨ℓ, Q⁻¹ℓ'⟩`.  No hypothesis on `Q`. -/
-theorem invBilinDual_comp_equiv (Q : QuadraticForm 𝕜 E') (e : E ≃L[𝕜] E')
-    (ℓ ℓ' : StrongDual 𝕜 E') :
-    (Q.comp (e.toLinearEquiv : E →ₗ[𝕜] E')).invBilinDual (ℓ ∘L e.toContinuousLinearMap)
-      (ℓ' ∘L e.toContinuousLinearMap) = Q.invBilinDual ℓ ℓ' := by
-  simp [associatedInv_comp_equiv]
-
-end Equiv
 
 end Polar
 

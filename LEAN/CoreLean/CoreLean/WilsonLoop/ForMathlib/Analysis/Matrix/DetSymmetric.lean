@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Matrix.PosDef
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 
 /-!
 # The determinant of a complex symmetric matrix against a real positive definite one
@@ -8,7 +9,7 @@ If `A` is a complex symmetric matrix and `R` a real positive definite one with
 `|⟨x, A x⟩| ≤ κ ⟨x, R x⟩` for the real vectors `x`, then `|det A| ≤ κⁿ det R`
 (`Matrix.norm_det_le_pow_mul_det`).  An eigenvalue `μ` of `R⁻¹ A` with the eigenvector
 `z = x + i y` satisfies `μ (⟨x, R x⟩ + ⟨y, R y⟩) = ⟨x, A x⟩ + ⟨y, A y⟩`, by the symmetry of `A`
-(`Matrix.star_dotProduct_mulVec_of_isSymm`), so that `|μ| ≤ κ`.
+(`Matrix.star_dotProduct_mulVec_eq_add_re_im`), so that `|μ| ≤ κ`.
 
 ## References
 
@@ -20,28 +21,7 @@ open Matrix Complex
 
 namespace Matrix
 
-variable {ι : Type*} [Fintype ι]
-
-/-- **The Hermitian form of a complex symmetric matrix**: `z̄ ⬝ S z = x ⬝ S x + y ⬝ S y` for
-`z = x + i y`, `x` and `y` real, the mixed terms cancelling. -/
-theorem star_dotProduct_mulVec_of_isSymm {S : Matrix ι ι ℂ} (hS : S.IsSymm) (z : ι → ℂ) :
-    star z ⬝ᵥ (S *ᵥ z) =
-      (fun i ↦ ((z i).re : ℂ)) ⬝ᵥ (S *ᵥ fun i ↦ ((z i).re : ℂ)) +
-        (fun i ↦ ((z i).im : ℂ)) ⬝ᵥ (S *ᵥ fun i ↦ ((z i).im : ℂ)) := by
-  set x : ι → ℂ := fun i ↦ (z i).re
-  set y : ι → ℂ := fun i ↦ (z i).im
-  have hz : z = x + I • y := funext fun i ↦ by
-    simp [x, y, mul_comm I, Complex.re_add_im]
-  have hz' : star z = x - I • y := funext fun i ↦ by
-    apply Complex.ext <;> simp [x, y]
-  have hxy : x ⬝ᵥ (S *ᵥ y) = y ⬝ᵥ (S *ᵥ x) := by
-    rw [dotProduct_mulVec, ← mulVec_transpose, hS.eq, dotProduct_comm]
-  rw [hz', hz]
-  simp only [mulVec_add, mulVec_smul, dotProduct_add, sub_dotProduct, dotProduct_smul,
-    smul_dotProduct, smul_eq_mul, hxy]
-  linear_combination (-(y ⬝ᵥ (S *ᵥ y))) * I_sq
-
-variable [DecidableEq ι]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **The determinant of a complex symmetric matrix against a real positive definite one**: if
 `|⟨x, A x⟩| ≤ κ ⟨x, R x⟩` for every real `x`, then `|det A| ≤ κⁿ det R`. -/
@@ -59,6 +39,8 @@ theorem norm_det_le_pow_mul_det {A : Matrix ι ι ℂ} (hA : A.IsSymm) {R : Matr
   have hq : ∀ x : ι → ℝ, (fun i ↦ (x i : ℂ)) ⬝ᵥ (Rc *ᵥ fun i ↦ (x i : ℂ)) =
       ((x ⬝ᵥ (R *ᵥ x) : ℝ) : ℂ) := fun x ↦ by
     simp [Rc, dotProduct, mulVec]
+  have hstar : ∀ x : ι → ℝ, star (fun i ↦ (x i : ℂ)) = fun i ↦ (x i : ℂ) := fun x ↦
+    funext fun i ↦ by simp
   have key := (toLin' (Rc⁻¹ * A)).norm_algebraMap_det_le_pow (Ω := ℂ) (r := κ) fun μ hμ ↦ by
     rw [Algebra.algebraMap_self, Polynomial.map_id] at hμ
     obtain ⟨z, hz⟩ := ((Module.End.hasEigenvalue_iff_isRoot_charpoly _ μ).2
@@ -68,8 +50,8 @@ theorem norm_det_le_pow_mul_det {A : Matrix ι ι ℂ} (hA : A.IsSymm) {R : Matr
       rw [toLin'_apply, ← mulVec_mulVec] at h1
       rw [← mulVec_smul, ← h1, mulVec_mulVec, mul_nonsing_inv _ hRc, one_mulVec]
     have h2 := congrArg (star z ⬝ᵥ ·) hAz
-    simp only [dotProduct_smul, smul_eq_mul, star_dotProduct_mulVec_of_isSymm hA,
-      star_dotProduct_mulVec_of_isSymm hsymm, hq] at h2
+    simp only [dotProduct_smul, smul_eq_mul, star_dotProduct_mulVec_eq_add_re_im hA,
+      star_dotProduct_mulVec_eq_add_re_im hsymm, hstar, hq] at h2
     have hpos : 0 < (fun i ↦ (z i).re) ⬝ᵥ (R *ᵥ fun i ↦ (z i).re) +
         (fun i ↦ (z i).im) ⬝ᵥ (R *ᵥ fun i ↦ (z i).im) := by
       have h0 : ∀ x : ι → ℝ, 0 ≤ x ⬝ᵥ (R *ᵥ x) := fun x ↦ by
