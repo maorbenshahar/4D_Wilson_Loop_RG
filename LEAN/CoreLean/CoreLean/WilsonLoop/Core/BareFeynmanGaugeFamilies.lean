@@ -101,7 +101,7 @@ theorem bareFeynmanGaugeFactorFamily_eq (q : Site K) :
   have hR : ((Ring.inverse (bareGhostFamily hG q b) : L2S →L[ℝ] L2S) : L2S →ₗ[ℝ] L2S) =
       Ring.inverse (cosetGhostOperator hG (AddMonoidHom.id _) (planeWave q)
         (expField hG 1 b).toConfig) :=
-    map_ringInverse (Module.End.toContinuousLinearMap L2S).symm _
+    ContinuousLinearMap.coe_ringInverse _
   refine ContinuousLinearMap.coe_injective ?_
   rw [ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_comp,
     ContinuousLinearMap.toLinearMap_comp, hR, add_comm]

@@ -2,6 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # The Moore–Penrose pseudo-inverse of a linear map
@@ -27,7 +28,8 @@ it is the solution `(T^* T)⁻¹ T^*` of the normal equations (`pinv_eq_of_injec
 * `LinearMap.pinv_eq_adjoint_comp_ringInverse`: `T⁺ = T^*(T T^*)⁻¹` for `T T^*` invertible, and
   `LinearMap.id_sub_adjoint_comp_ringInverse_comp_eq_starProjection`: `1 - T^*(T T^*)⁻¹ T` is then
   the orthogonal projection onto `ker T`; `LinearMap.starProjection_ker_eq_of_surjective` for `T`
-  onto.
+  onto, and `ContinuousLinearMap.starProjection_ker_eq_of_surjective` as continuous operators,
+  with `ContinuousLinearMap.isUnit_self_comp_adjoint`.
 * `LinearMap.pinv_eq_of_injective`: `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`, and
   `LinearMap.pinv_eq_drazinInverse_comp_adjoint`: `T⁺ = (T^* T)ᴰ T^*` for every `T`, with the
   Drazin inverse (`Module.End.drazinInverse`).
@@ -235,3 +237,36 @@ theorem starProjection_ker_eq_of_surjective {T : E →ₗ[𝕜] F} (hT : Functio
 end FiniteDimensional
 
 end LinearMap
+
+namespace ContinuousLinearMap
+
+variable {𝕜 V W : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V]
+  [FiniteDimensional 𝕜 V] [CompleteSpace V] [NormedAddCommGroup W] [InnerProductSpace 𝕜 W]
+  [FiniteDimensional 𝕜 W] [CompleteSpace W] {T : V →L[𝕜] W}
+
+/-- **For `T` surjective, `T T^*` is invertible**, as a continuous operator: `T^*` is injective
+(`LinearMap.injective_adjoint_iff`), so `T T^* = T^{**} T^*` is invertible
+(`LinearMap.isUnit_adjoint_comp_self`). -/
+theorem isUnit_self_comp_adjoint (hT : Function.Surjective T) : IsUnit (T ∘L adjoint T) := by
+  have h := (LinearMap.isUnit_adjoint_comp_self
+    (LinearMap.injective_adjoint_iff.2 (show Function.Surjective (T : V →ₗ[𝕜] W) from hT))).map
+    (Module.End.toContinuousLinearMap W)
+  convert h using 1
+  ext w
+  simp [adjoint_toLinearMap]
+  rfl
+
+/-- **The orthogonal projection onto the kernel of a surjective map is `1 - T^*(T T^*)⁻¹T`**, as
+a continuous operator (`LinearMap.starProjection_ker_eq_of_surjective`). -/
+theorem starProjection_ker_eq_of_surjective (hT : Function.Surjective T) :
+    T.ker.starProjection = 1 - adjoint T ∘L Ring.inverse (T ∘L adjoint T) ∘L T := by
+  have hG : ((Ring.inverse (T ∘L adjoint T) : W →L[𝕜] W) : W →ₗ[𝕜] W) =
+      Ring.inverse ((T : V →ₗ[𝕜] W) ∘ₗ LinearMap.adjoint (T : V →ₗ[𝕜] W)) := by
+    rw [coe_ringInverse, toLinearMap_comp, adjoint_toLinearMap]
+  ext v
+  have h := LinearMap.congr_fun (LinearMap.starProjection_ker_eq_of_surjective
+    (T := (T : V →ₗ[𝕜] W)) hT) v
+  rw [← hG] at h
+  simpa [adjoint_toLinearMap, -coe_ringInverse] using h
+
+end ContinuousLinearMap

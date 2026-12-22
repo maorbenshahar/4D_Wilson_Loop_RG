@@ -207,11 +207,11 @@ theorem IsTranslationCovariant.isCovariantNear_bareFamily [NeZero N] [NeZero K]
   hA.isCovariantNear_bareMapFamily hG
 
 /-- **The inverse of the value at `b = 0` of a family is the inverse of `A(1)`**, as a linear map
-(`bareFamily_zero`; `Module.End.toContinuousLinearMap` is an algebra equivalence). -/
+(`bareFamily_zero`, `ContinuousLinearMap.coe_ringInverse`). -/
 theorem coe_ringInverse_bareFamily_zero (A : Config N K → Module.End ℝ V) :
     ((Ring.inverse (bareFamily hG A 0) : V →L[ℝ] V) : V →ₗ[ℝ] V) = Ring.inverse (A 1) := by
   rw [bareFamily_zero]
-  exact map_ringInverse (Module.End.toContinuousLinearMap V).symm _
+  exact ContinuousLinearMap.coe_ringInverse _
 
 /-- **The inverse of the value at `b = 0` of a family commutes with the translations if `A(1)`
 does** (`coe_ringInverse_bareFamily_zero`, `IsIntertwiningMap.ringInverse`); for a covariant

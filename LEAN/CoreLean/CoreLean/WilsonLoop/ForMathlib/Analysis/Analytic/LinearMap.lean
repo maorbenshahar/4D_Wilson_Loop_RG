@@ -45,8 +45,6 @@ renormalisation group, and their determinants, are formed from the configuration
 * `AnalyticAt.starProjection_ker`: the projections onto the kernels of an analytic family, onto at
   `t₀`, are analytic; near `t₀` they are `1 - f^*(f f^*)⁻¹ f`
   (`AnalyticAt.eventually_starProjection_ker_eq`).
-* `ContinuousAt.eventually_starProjection_ker_eq`: near a point `t₀` where a continuous family
-  of linear maps is onto, the projections onto the kernels are `1 - f^*(f f^*)⁻¹ f`.
 
 ## Implementation notes
 
@@ -99,13 +97,10 @@ theorem AnalyticAt.linearMap_ringInverse [FiniteDimensional 𝕜 V] {f : E → M
     (hf : ∀ v, AnalyticAt 𝕜 (fun t ↦ f t v) t₀) (hu : IsUnit (f t₀)) (v : V) :
     AnalyticAt 𝕜 (fun t ↦ (f t)⁻¹ʳ v) t₀ := by
   have := FiniteDimensional.completeSpace 𝕜 V
-  let e := Module.End.toContinuousLinearMap (𝕜 := 𝕜) V
-  have h : AnalyticAt 𝕜 (fun t ↦ (e (f t))⁻¹ʳ) t₀ :=
-    (analyticAt_toContinuousLinearMap_iff.2 hf).ringInverse (hu.map e)
-  have he : ∀ t, (f t)⁻¹ʳ v = (e (f t))⁻¹ʳ v := fun t ↦ by
-    rw [← map_ringInverse e]
-    rfl
-  simp only [he]
+  have h : AnalyticAt 𝕜 (fun t ↦ (LinearMap.toContinuousLinearMap (f t))⁻¹ʳ) t₀ :=
+    (analyticAt_toContinuousLinearMap_iff.2 hf).ringInverse
+      (hu.map (Module.End.toContinuousLinearMap V))
+  simp only [← LinearMap.toContinuousLinearMap_ringInverse] at h
   exact h.clm_apply analyticAt_const
 
 /-- **An analytic family of operators invertible at a point is invertible near it**: the family is
@@ -235,27 +230,18 @@ theorem AnalyticAt.starProjection_ker {f : E → V →ₗ[ℝ] W}
   exact analyticAt_const.sub (AnalyticAt.starProjection_range (AnalyticAt.linearMap_adjoint hf)
     (LinearMap.injective_adjoint_iff.2 hsurj) v)
 
-/-- **Near a point where a continuous family of linear maps is onto, the projections onto the
-kernels are `1 - f^*(f f^*)⁻¹ f`**: the family is onto near `t₀`
-(`ContinuousAt.eventually_surjective`), where the projection is
-`LinearMap.starProjection_ker_eq_of_surjective`.  This is the form in which the derivatives of the
-projections are computed. -/
-theorem ContinuousAt.eventually_starProjection_ker_eq {X : Type*} [TopologicalSpace X]
-    {f : X → V →L[ℝ] W} {t₀ : X} (hf : ContinuousAt f t₀) (hsurj : Function.Surjective (f t₀)) :
-    ∀ᶠ t in nhds t₀, ((ker (f t : V →ₗ[ℝ] W)).starProjection : V →ₗ[ℝ] V) =
-      LinearMap.id - (f t : V →ₗ[ℝ] W).adjoint ∘ₗ
-        Ring.inverse ((f t : V →ₗ[ℝ] W) ∘ₗ (f t : V →ₗ[ℝ] W).adjoint) ∘ₗ (f t : V →ₗ[ℝ] W) := by
-  filter_upwards [hf.eventually_surjective hsurj] with t ht
-  exact LinearMap.starProjection_ker_eq_of_surjective ht
-
 /-- **Near a point where an analytic family of linear maps is onto, the projections onto the
-kernels are `1 - f^*(f f^*)⁻¹ f`** (`ContinuousAt.eventually_starProjection_ker_eq`, the family
-being continuous as a family of continuous linear maps, `analyticAt_toContinuousLinearMap_iff`). -/
+kernels are `1 - f^*(f f^*)⁻¹ f`**: the family is continuous as a family of continuous linear maps
+(`analyticAt_toContinuousLinearMap_iff`), so onto near `t₀` (`ContinuousAt.eventually_surjective`),
+where the projection is `LinearMap.starProjection_ker_eq_of_surjective`.  The form with continuous
+linear maps is `ContinuousAt.eventually_starProjection_ker_eq`. -/
 theorem AnalyticAt.eventually_starProjection_ker_eq {f : E → V →ₗ[ℝ] W}
     (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀) (hsurj : Function.Surjective (f t₀)) :
     ∀ᶠ t in nhds t₀, ((ker (f t)).starProjection : V →ₗ[ℝ] V) =
-      LinearMap.id - (f t).adjoint ∘ₗ Ring.inverse (f t ∘ₗ (f t).adjoint) ∘ₗ f t :=
-  (analyticAt_toContinuousLinearMap_iff.2 hf).continuousAt.eventually_starProjection_ker_eq hsurj
+      LinearMap.id - (f t).adjoint ∘ₗ Ring.inverse (f t ∘ₗ (f t).adjoint) ∘ₗ f t := by
+  filter_upwards [(analyticAt_toContinuousLinearMap_iff.2 hf).continuousAt.eventually_surjective
+    hsurj] with t ht
+  exact LinearMap.starProjection_ker_eq_of_surjective ht
 
 /-- **The compressions `(1 - Π) A (1 - Π)` of an analytic family of operators by the projections
 `1 - Π` onto the orthogonal complements of the ranges of an analytic family of linear maps are

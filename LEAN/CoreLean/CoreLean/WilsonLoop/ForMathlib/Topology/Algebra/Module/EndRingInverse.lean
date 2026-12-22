@@ -1,5 +1,6 @@
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Algebra.Module.ModuleTopology
 import Mathlib.Topology.Instances.Matrix
 
@@ -23,6 +24,8 @@ of the operators of a lattice on the functions on a cell, carry only their modul
 * `Module.End.continuousAt_ringInverse`: `Ring.inverse` is continuous at the units.
 * `ContinuousOn.moduleEnd_ringInverse`: so `x ↦ f(x)⁻¹` is continuous on a set where `f` is
   continuous and invertible (`ContinuousOn.ringInverse`, for any monoid with zero).
+* `ContinuousLinearMap.coe_ringInverse`, `LinearMap.toContinuousLinearMap_ringInverse`: in finite
+  dimension the inverse of a continuous endomorphism is its inverse as an endomorphism.
 -/
 
 namespace Module.End
@@ -74,3 +77,22 @@ theorem ContinuousOn.moduleEnd_ringInverse {K M X : Type*} [Field K] [Topologica
     {s : Set X} (hf : ContinuousOn f s) (hu : ∀ x ∈ s, IsUnit (f x)) :
     ContinuousOn (fun x ↦ Ring.inverse (f x)) s :=
   hf.ringInverse fun x hx ↦ Module.End.continuousAt_ringInverse (hu x hx)
+
+/-- **The inverse of a continuous endomorphism of a finite-dimensional space is its inverse as an
+endomorphism**: `Module.End.toContinuousLinearMap` is an algebra isomorphism, which commutes with
+`Ring.inverse` (`map_ringInverse`). -/
+@[simp, norm_cast]
+theorem ContinuousLinearMap.coe_ringInverse {𝕜 V : Type*} [NontriviallyNormedField 𝕜]
+    [CompleteSpace 𝕜] [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+    (a : V →L[𝕜] V) : ((Ring.inverse a : V →L[𝕜] V) : V →ₗ[𝕜] V) = Ring.inverse (a : V →ₗ[𝕜] V) :=
+  map_ringInverse (Module.End.toContinuousLinearMap V).symm a
+
+/-- **The inverse of an endomorphism of a finite-dimensional space, as a continuous endomorphism**,
+is the inverse of the continuous endomorphism (`map_ringInverse` for
+`Module.End.toContinuousLinearMap`). -/
+theorem LinearMap.toContinuousLinearMap_ringInverse {𝕜 V : Type*} [NontriviallyNormedField 𝕜]
+    [CompleteSpace 𝕜] [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+    (f : Module.End 𝕜 V) :
+    LinearMap.toContinuousLinearMap (Ring.inverse f) =
+      Ring.inverse (LinearMap.toContinuousLinearMap f) :=
+  map_ringInverse (Module.End.toContinuousLinearMap V) f

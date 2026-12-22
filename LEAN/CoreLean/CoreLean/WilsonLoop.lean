@@ -165,6 +165,7 @@ import CoreLean.WilsonLoop.Core.CollectedFamily
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
 import CoreLean.WilsonLoop.Core.ComplexDerivLinear
+import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
@@ -411,6 +412,7 @@ import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
 import CoreLean.WilsonLoop.Core.LandauConstraintMap
 import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
+import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
 import CoreLean.WilsonLoop.Core.LandauCriticalityMap
 import CoreLean.WilsonLoop.Core.LandauFamilyMap
 import CoreLean.WilsonLoop.Core.LandauFieldLinear
@@ -1194,6 +1196,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.StarProjection
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv

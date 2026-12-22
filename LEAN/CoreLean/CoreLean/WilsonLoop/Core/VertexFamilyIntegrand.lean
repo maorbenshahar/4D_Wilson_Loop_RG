@@ -131,7 +131,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
   have hcoe (a : α) (q : Site (K a)) :
       ((Ring.inverse (A a q 0) : V a →L[ℝ] V a) : V a →ₗ[ℝ] V a) =
         Ring.inverse (A a q 0 : V a →ₗ[ℝ] V a) :=
-    map_ringInverse (Module.End.toContinuousLinearMap (V a)).symm _
+    ContinuousLinearMap.coe_ringInverse _
   have hf : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c a) (planeWave q')
       ((e a).extend (A a q 0 : V a →ₗ[ℝ] V a))) fun p' _ ↦ s.f₀ p' := by
     simpa only [RealForm.extendHom_self] using h.symbol_zero

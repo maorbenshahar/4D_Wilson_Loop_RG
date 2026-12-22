@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BondLocalMap
-import CoreLean.WilsonLoop.Core.LandauCriticalityMap
+import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
@@ -209,10 +209,11 @@ values `u`, `u'` have the symbol `f₂(p)[u, u']` (`HasBlochSymbol₂Along`).
   lattice read on the bonds of the top lattice
   (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
 * `D²F₂(0) = D²(ΠJ)(0)`, with `J(0) = 0`, is
-  `Π(0)D²J(0)[a, b] + DΠ(0)[a]DJ(0)[b] + DΠ(0)[b]DJ(0)[a]`: `D²J(0)` is bond-local, and near `0`
-  `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` (`eventually_starProjection_ker_chainAverageAt_eq`), where
-  only `QQᵀ` is inverted.  Its derivative
-  `DΠ(0)[a] = -Π(0)(DQ(0)[a])ᵀ(QQᵀ)⁻¹Q - Qᵀ(QQᵀ)⁻¹DQ(0)[a]Π(0)` has symbols by the calculus of
+  `Π(0)D²J(0)[a, b] + DΠ(0)[a]DJ(0)[b] + DΠ(0)[b]DJ(0)[a]` (`complexFDeriv₂_chainCriticalityMap`):
+  `D²J(0)` is bond-local, and near `0` `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)`
+  (`eventually_starProjection_ker_chainAverageAt_eq`), where only `QQᵀ` is inverted.  Its
+  derivative `DΠ(0)[a] = -Π(0)(DQ(0)[a])ᵀ(QQᵀ)⁻¹Q - Qᵀ(QQᵀ)⁻¹DQ(0)[a]Π(0)`
+  (`fderiv_starProjection_ker_chainAverageAt_apply`) has symbols by the calculus of
   the families of operators (composites, adjoints, and the inverse of the symbol of `Q(1)Q(1)ᵀ`,
   invertible at every momentum); the terms are bilinear maps composed on the right with linear
   operators commuting with the translations (`HasBlochSymbol₂Along.compl₁₂`).
@@ -235,6 +236,8 @@ theorem exists_hasBlochSymbol₂Along_chainLandauMap (n : ℕ) :
   -- the tools of the planned proof: the projection near `0`, the symbols of bond-local maps,
   -- and the calculus of the bilinear symbols
   have _ := @eventually_starProjection_ker_chainAverageAt_eq
+  have _ := @complexFDeriv₂_chainCriticalityMap
+  have _ := @fderiv_starProjection_ker_chainAverageAt_apply
   have _ :=
     @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlochSymbol₂Along.sum.{0, 0, 0, 0, 0, 0, 0, 0}
