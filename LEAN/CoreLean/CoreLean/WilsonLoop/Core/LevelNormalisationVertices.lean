@@ -3,7 +3,6 @@ import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
-import CoreLean.WilsonLoop.Core.StarProjTranslation
 import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
@@ -52,7 +51,7 @@ Bloch waves of the top lattice.
   `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelGammaOperator`: **the vertices
   of `L q(U(B))` and of `Γ(U(B))` have symbols along the chain**.
 * `ZeroCouplingSetting.levelStarProjAt_translate`: `C` is covariant at the gauge fields
-  (`lieFormProj_comp_starRep`, in `CoreLean.WilsonLoop.Core.StarProjTranslation`).
+  (`lieFormProj_comp_starRep`, in `CoreLean.WilsonLoop.Core.TranslatedDataOperators`).
 
 * `ZeroCouplingSetting.eventually_isRealUnitAverage_levelUnitDataAt_expField`: the average of the
   data at `e^{iz}` is real and invertible for `z` near `0`, the plaquettes of `e^{iz}` being small.

@@ -6,11 +6,11 @@ import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
-import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
 import CoreLean.WilsonLoop.Core.TowerChartAffine
+import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 import CoreLean.WilsonLoop.Core.UnitDataTranslate
 
 /-!
@@ -60,6 +60,8 @@ bonds):
   `exists_transport_torusUnitData_liftTranslation`), hence so are `β`
   (`isLiftTranslationCovariantForm_unitFormSum`) and `Δ`
   (`isLiftTranslationCovariantForm_unitForm`).
+* `ZeroCouplingSetting.levelReFormOperatorAt_translate`: the operator of a form so carried is
+  covariant at the gauge fields (`reFormL2Operator_comp_bondTranslationRep`).
 * `ZeroCouplingSetting.HasLevelFormFibreSymbol.of_hasFibreSymbol`: a continuous periodic symbol of
   the fibres of `M_β(1)` is a fibre symbol at `0`.
 * `ZeroCouplingSetting.IsLevelBlochForm.add`, `sub`, `const_smul`, `flip`, `congr`,
@@ -77,8 +79,6 @@ bonds):
 
 ## The gaps (sorried)
 
-* `ZeroCouplingSetting.levelReFormOperatorAt_translate`: the operator of a form so carried is
-  covariant at the gauge fields.
 * For the first two terms their smoothness at `0`; for all three the symbols of the vertices.
 
 ## References
@@ -298,22 +298,30 @@ configuration `V` with values in `G`, `M_β(θ_{-ψ_0 g} V) = σ(g) M_β(V) σ(g
 (`IsGaugeTranslationCovariant`), `σ` the translations of the bonds of `T^{(j)}`
 (`levelFineBondRep`).
 
-**Sorried.**  The planned proof, as for the map `C` of the star bonds
-(`levelStarProjAt_translate`): the translate `θ_{-ψ_0 g} V` is the lift of the translation by
-`ψ_{j+1} g` (`translate_neg_fineTranslationHom_eq_act`), at which `β` is the pull-back of `β` at
-`V` along the translation of the forms (`LatticeSymm.formPullback_translation`), an isometry, so
-the real parts and their operators are conjugate; on the bonds of `T^{(j)}` the translations are
-`levelBondRep`, read along `N_j = L N_{j+1}` as `levelFineBondRep`
-(`isIntertwiningMap_castForm1L2_levelBondRep`). -/
+The translate `θ_{-ψ_0 g} V` is the lift of the translation by `ψ_{j+1} g`
+(`levelUnitDataAt_translate`), at which `β` is the pull-back of `β` at `V` along the translation of
+the forms by `L ψ_{j+1} g` (`LatticeSymm.formPullback_translation`); so the operators of the real
+parts are intertwined by the translations of the bonds (`reFormL2Operator_comp_bondTranslationRep`).
+-/
 theorem levelReFormOperatorAt_translate
     {β : UnitFormData.FormFamily N}
     (hβ : IsLiftTranslationCovariantForm G β) (n m j : ℕ) (hj : j ≤ n) :
     IsGaugeTranslationCovariant G (P.towerTranslationHom n m 0) (P.levelFineBondRep n m j)
       (P.levelFineBondRep n m j) (P.levelReFormOperatorAt β n m j hj) := by
-  have _ := @isIntertwiningMap_castForm1L2_levelBondRep
-  have _ := @translate_neg_fineTranslationHom_eq_act
-  have _ := @LatticeSymm.formPullback_translation
-  sorry
+  refine ⟨fun g V hV ↦ ?_⟩
+  rw [levelReFormOperatorAt_def, levelReFormOperatorAt_def, eq_linHom_apply_iff,
+    levelUnitDataAt_translate]
+  refine reFormL2Operator_comp_bondTranslationRep _ _ g fun X X' ↦ ?_
+  have h := hβ (S := P.chainScales n m) (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R)
+    P.isLogRadius (hn := Nat.succ_le_succ hj)
+    ((LatticeKappa.isGField_cast (P.chainScales n m).size_eq_nn.symm).2 hV)
+    (P.levelTranslationHom n m j g.toAdd) X X'
+  rw [show (LatticeSymm.translation (P.levelTranslationHom n m j g.toAdd)).scale
+      (P.chainScales n m).L = LatticeSymm.translation (P.levelFineSiteHom n m j g.toAdd) from rfl,
+    LatticeSymm.formPullback_translation] at h
+  simp only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
+    StraightExtension.translateForm_neg] at h
+  exact h
 
 /-! ### The Bloch vertex families of the forms -/
 
