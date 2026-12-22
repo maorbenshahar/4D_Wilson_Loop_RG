@@ -18,7 +18,7 @@ is the form in which the bilinear symbol of `D²F₁(0)` is read off
 
 ## Main statements
 
-* `ZeroCouplingSetting.exists_isDecimatedBondLocalMap_chainConstraintMap`: `F₁` has one stencil
+* `ZeroCouplingSetting.exists_isStencilOf_chainConstraintMap`: `F₁` has one stencil
   for all the tori of the chain, analytic at `0` and vanishing there.
 
 ## References
@@ -46,53 +46,39 @@ attribute [local instance] AddAction.prodSnd
 
 /-- **The constraint map is a decimated bond-local map** (Supplement `S-sec:symbols`, "Symbols";
 Core `prop:relative-average`(viii), "One function for all scales"): for the step `n + 1` there is
-a stencil `σ` (`BondLocalStencil`), of class `C^ω` at `0` and vanishing there, such that on every
+a stencil `σ` (`BondLocalMapStencil`), of class `C^ω` at `0` and vanishing there, such that on every
 torus `𝕋_m` of the chain, `F₁(X)` at the bond `(μ, y)` of `T^{(n+1)}` is
 `C_μ((X(κ_j, ι(y) + w_j))_j)`, with `ι` scaling the integer offsets by `L^{n+1}` and fixing the
-origin (`BondLocalStencil.IsStencilOf`).
+origin (`BondLocalMapStencil.IsStencilOf`).
 
 At a bond of the top layer the relative average at `1` is `a_c⁻¹ B^{(n+1)}`
 (`RetainedGauge.scaledRelativeAverage_eq_remMap`), and `B^{(n+1)}` has one stencil for all the
-tori (`isStencilOf_bseqStencil`).  The
-factors `a₀` of the fine form cancel, the bond of the top layer is read at its own coordinates
-(`DomainSeq.crd_emb_centre`), and the coefficients are
-`C_μ(Z) = L^{2(n+1)} Π_𝔤(a₀ a_c⁻¹ C^B_μ(Z))`, those `C^B` of `B^{(n+1)}` read on the values in
-`M_N(ℂ)` of the fields of `𝔤`. -/
-theorem exists_isDecimatedBondLocalMap_chainConstraintMap (n : ℕ) :
-    ∃ σ : BondLocalStencil (Fin 4 × Unit) (LieSpace G.lieInput_of_compactSpace)
+tori (`isStencilOf_bseqStencil`).  The factors `a₀` of the fine form cancel, the bond of the top
+layer is read at its own coordinates (`DomainSeq.crd_emb_centre`), and the stencil is that of
+`B^{(n+1)}` after the values in `M_N(ℂ)` of the fields of `𝔤` (`BondLocalMapStencil.precomp`),
+followed by `v ↦ L^{2(n+1)} Π_𝔤(a₀ a_c⁻¹ v)` (`BondLocalMapStencil.map`). -/
+theorem exists_isStencilOf_chainConstraintMap (n : ℕ) :
+    ∃ σ : BondLocalMapStencil (Fin 4 × Unit) (LieSpace G.lieInput_of_compactSpace)
       (LieSpace G.lieInput_of_compactSpace),
       σ.IsRegular ⊤ ∧ ∀ m, σ.IsStencilOf ((L ^ (n + 1) : ℕ) : ℤ) (P.chainConstraintMap n m) := by
-  set σ := bseqStencil (N := N) ((L - 1) / 2) (n + 1)
-  have hσ : σ.IsRegular ⊤ := isRegular_bseqStencil _ _
   set c₂ : ℂ := ((Lattices.eta L (n + 1) : ℝ) : ℂ) * ((Lattices.sp L (n + 1) (n + 1) : ℝ) : ℂ)⁻¹
-  refine ⟨⟨σ.J, σ.κ, σ.w, fun d Z ↦ (((L ^ (2 * (n + 1)) : ℕ) : ℝ)) •
-    LieSpace.proj G.lieInput_of_compactSpace (c₂ • σ.C d fun j ↦ LieSpace.val (Z j))⟩,
-    ⟨fun d ↦ ?_, fun d ↦ ?_⟩, fun m ↦ ?_⟩
-  · have hv : ContDiff ℝ ⊤ fun Z : σ.J → LieSpace G.lieInput_of_compactSpace ↦
-        fun j ↦ LieSpace.val (Z j) :=
-      contDiff_pi.2 fun j ↦ LieSpace.valL.contDiff.comp (contDiff_apply ℝ _ j)
-    have h₀ : (fun j ↦ LieSpace.val ((0 : σ.J → LieSpace G.lieInput_of_compactSpace) j)) = 0 :=
-      funext fun j ↦ by simp
-    have h₁ : ContDiffAt ℝ ⊤ (fun Z : σ.J → LieSpace G.lieInput_of_compactSpace ↦
-        σ.C d fun j ↦ LieSpace.val (Z j)) 0 :=
-      ContDiffAt.comp (0 : σ.J → LieSpace G.lieInput_of_compactSpace)
-        (by rw [h₀]; exact hσ.contDiffAt d) hv.contDiffAt
-    have hp := (LinearMap.toContinuousLinearMap (LieSpace.proj G.lieInput_of_compactSpace)).contDiff
-      (n := ⊤)
-    exact (hp.contDiffAt.comp _ (h₁.const_smul c₂)).const_smul _
-  · have h₀ : (fun j ↦ LieSpace.val ((0 : σ.J → LieSpace G.lieInput_of_compactSpace) j)) = 0 :=
-      funext fun j ↦ by simp
-    simp only [h₀, hσ.map_zero, smul_zero, map_zero]
+  -- the map `v ↦ L^{2(n+1)} Π_𝔤(c₂ v)` of the values of `B^{(n+1)}`
+  set φ : Matrix (Fin N) (Fin N) ℂ → LieSpace G.lieInput_of_compactSpace :=
+    fun v ↦ (((L ^ (2 * (n + 1)) : ℕ) : ℝ)) • LieSpace.proj G.lieInput_of_compactSpace (c₂ • v)
+  have hφ : ContDiff ℝ ⊤ φ :=
+    (((LinearMap.toContinuousLinearMap (LieSpace.proj G.lieInput_of_compactSpace)).contDiff).comp
+      (contDiff_const_smul c₂)).const_smul _
+  refine ⟨((bseqStencil ((L - 1) / 2) (n + 1)).precomp LieSpace.valL).map φ,
+    ((isRegular_bseqStencil _ _).precomp _).map hφ.contDiffAt (by simp [φ]), fun m ↦ ?_⟩
   obtain ⟨ι, hι, hι₀, hF⟩ :=
-    isStencilOf_bseqStencil (N := N) ((L - 1) / 2) (m := (P.chainScales n m).mT) (n + 1) le_rfl
+    ((isStencilOf_bseqStencil (N := N) ((L - 1) / 2) (m := (P.chainScales n m).mT) (n + 1)
+      le_rfl).precomp LieSpace.valL).map φ
   refine ⟨ι, ?_, hι₀, fun X y d ↦ ?_⟩
   · have hL : 2 * ((L - 1) / 2) + 1 = L :=
       (SequenceAverages.L_eq (P.chainTorus n m).toSeqDom).symm
     rwa [hL] at hι
-  have hb : PairConcrete.Bseq ((L - 1) / 2) (P.chainScales n m).mT (n + 1) (fun _ ↦ True)
-      (fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) RelativeAverage.oneC (P.chainFineForm n m X)
-      (n + 1) d.1 y = σ.C d fun j ↦ LieSpace.val (X (σ.κ j, ι y + fun i ↦ (σ.w j i : ZMod _))) :=
-    hF (fun p ↦ P.chainFineForm n m X p.1 p.2) y d
+  -- at a bond of the top layer, `F₁(X)` is `φ` of `B^{(n+1)}` at the matrices of `X`
+  refine Eq.trans ?_ (hF X y d)
   simp only [FundamentalChart.prodSnd_equiv_apply, FundamentalChart.self_equiv_apply]
   set c := (P.chainTorus n m).toLBond (P.le_chainScales_k m le_rfl)
     (d.1, y.cast (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)).symm)
@@ -104,8 +90,7 @@ theorem exists_isDecimatedBondLocalMap_chainConstraintMap (n : ℕ) :
     mul_inv_cancel₀ (PairConcrete.aC_ne _), one_smul]
   dsimp only [c, DomainSeq.toLBond]
   rw [DomainSeq.crd_emb_centre, Site.cast_cast, smul_smul]
-  exact congrArg (fun v ↦ (((L ^ (2 * (n + 1)) : ℕ) : ℝ)) •
-    LieSpace.proj G.lieInput_of_compactSpace (c₂ • v)) hb
+  rfl
 
 end ZeroCouplingSetting
 

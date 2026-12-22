@@ -99,6 +99,7 @@ import CoreLean.WilsonLoop.Core.BlochVertexCalculus
 import CoreLean.WilsonLoop.Core.BlochVertexComap
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
+import CoreLean.WilsonLoop.Core.BlochVertexFibres
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
@@ -956,6 +957,7 @@ import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TorusComparison
 import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 import CoreLean.WilsonLoop.Core.TorusDilation
+import CoreLean.WilsonLoop.Core.TorusFibreSymbol
 import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
 import CoreLean.WilsonLoop.Core.TorusIsometryCells
 import CoreLean.WilsonLoop.Core.TorusLatticeVectors

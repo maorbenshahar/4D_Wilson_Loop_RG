@@ -2,7 +2,8 @@ import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
 import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauSystemTranslation
-import CoreLean.WilsonLoop.Core.TowerChart
+import CoreLean.WilsonLoop.Core.TowerChartAffine
+import CoreLean.WilsonLoop.Core.IsScalingIntCast
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
 
 /-!
@@ -256,18 +257,20 @@ theorem complexFDeriv₂_chainLandauMap (n m : ℕ) :
     complexFDeriv₂_clm_comp _ _ (cellForm (Fin 4 × Site (P.levelSize n m 0))) _ h₂]
   rfl
 
+attribute [local instance] AddAction.prodSnd in
 /-- **The second derivative of the constraint map has a bilinear symbol at the Bloch waves**
 (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for every step `n + 1`, there is
 `f₁(p)`, bilinear from the values on a cell of the fine lattice to those on a cell of the top
 lattice, such that on the tori of the chain the values on the cells of `D²F₁(0)~[ψ_{-q}u, ψ_q u']`
 have the symbol `f₁(p)[u, u']` (`HasBlochSymbol₂Along`).
 
-**Sorried.**  `F₁` is a bond-local map of the fine lattice decimated to the top lattice, with
-coefficients independent of the torus (`exists_isDecimatedBondLocalMap_chainConstraintMap`: at `1`
-the relative average at a bond of the top layer is `a_c⁻¹` times the `(n + 1)`-fold composite of the
-relative averages of one step).  The planned proof of the rest: the charts of the tower are affine
-over the charts of the bonds, and the second derivative of a decimated bond-local map has a
-bilinear symbol (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`). -/
+`F₁` is a bond-local map of the fine lattice decimated to the top lattice, with one stencil for
+all the tori (`exists_isStencilOf_chainConstraintMap`: at `1` the relative average at a
+bond of the top layer is `a_c⁻¹` times the `(n + 1)`-fold composite of the relative averages of one
+step); the charts of the tower are affine over the charts of the bonds of the levels
+(`towerBondChart_isAffineIntOver`), and the second derivatives of maps with one regular stencil
+have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`, which rests
+on the sorried `eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`). -/
 theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
     ∃ f₁ : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -277,12 +280,13 @@ theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
         (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
           (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.chainConstraintMap n m)) f₁ := by
-  -- `F₁` is a decimated bond-local map, with one stencil for all the tori
-  obtain ⟨σ, hσ, hF⟩ := P.exists_isDecimatedBondLocalMap_chainConstraintMap n
-  -- the tool of the rest: the symbols of decimated bond-local maps
-  have _ :=
-    @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  obtain ⟨σ, hσ, hF⟩ := P.exists_isStencilOf_chainConstraintMap n
+  exact ⟨_, BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf (hσ.of_le le_top)
+    (P.tendsto_chainScales_cellNum n (n + 1))
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
+    (fun m ↦ P.towerBondChart_isAffineIntOver n m (n + 1) le_rfl)
+    (fun m ↦ P.towerBondChart_isAffineIntOver n m 0 (Nat.zero_le _)) hF
+    (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)⟩
 
 /-- **The second derivative of the criticality map has a bilinear symbol at the Bloch waves**
 (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for every step `n + 1`, there is

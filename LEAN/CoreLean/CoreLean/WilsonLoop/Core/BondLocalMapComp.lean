@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.BondLocalMap
+import CoreLean.WilsonLoop.Core.IsScalingIntCast
 
 /-!
 # Composites of decimated bond-local maps
@@ -19,16 +20,21 @@ decimated bond-local map: `G(F(b))` reads `b` at the slots
 
 This is how the relative average of the chain at `1`, the composite of the relative averages of
 one step, is seen to be bond-local, the form in which the bilinear symbols of its second derivative
-are read off (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
+are read off (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).  The slots and
+the coefficients are bundled in a stencil (`BondLocalMapStencil`), one for the maps of all the
+tori, closed under composites and pointwise maps; the second derivatives of maps with a regular
+stencil have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`).
 
 ## Main definitions
 
 * `bondLocalCompCoeff C' C κ'`: the coefficients of the composite.
-* `BondLocalStencil`: the slots and the coefficients of a decimated bond-local map, one for all
-  the tori; `BondLocalStencil.IsStencilOf σ k F`: the map `F` has the stencil `σ` after a map
-  scaling the offsets by `k` and fixing the origin; `BondLocalStencil.IsRegular σ k`: its
+* `BondLocalMapStencil`: the slots and the coefficients of a decimated bond-local map, one for all
+  the tori; `BondLocalMapStencil.IsStencilOf σ k F`: the map `F` has the stencil `σ` after a map
+  scaling the offsets by `k` and fixing the origin; `BondLocalMapStencil.IsRegular σ k`: its
   coefficients are of class `C^k` at `0` and vanish there.
-* `BondLocalStencil.id`, `BondLocalStencil.comp`: the stencils of the identity and of composites.
+* `BondLocalMapStencil.id`, `BondLocalMapStencil.comp`, `BondLocalMapStencil.map`,
+  `BondLocalMapStencil.precomp`: the stencils of the identity, of composites, and of the pointwise
+  maps of the values and of the fields.
 
 ## Main statements
 
@@ -38,15 +44,17 @@ are read off (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMa
   values and of the fields, and sums.
 * `contDiffAt_bondLocalCompCoeff`, `contDiffAt_bondLocalCompCoeff_zero`, `bondLocalCompCoeff_zero`:
   the coefficients of the composite are of class `C^k`, and at `0`.
-* `BondLocalStencil.IsStencilOf.comp`, `BondLocalStencil.IsRegular.comp`: composites of maps with
-  stencils.
+* `BondLocalMapStencil.IsStencilOf.comp`, `BondLocalMapStencil.IsRegular.comp`, and `.map`,
+  `.precomp`: composites and pointwise maps of maps with stencils.
+* `BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`: the second derivatives of maps with
+  one regular stencil have its bilinear symbol at the Bloch waves.
 
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-lem:top-taylor` (i).
 -/
 
-open AddAction Function
+open AddAction Filter Function
 
 noncomputable section
 
@@ -190,9 +198,14 @@ end Comp
 `prop:relative-average`(viii), "One function for all scales"): finitely many slots `j ∈ J`, each a
 direction `κ_j` and an integer offset `w_j`, and the coefficients `C_d`, functions of the values
 at the slots.  A map has the stencil when it reads, at the bond `(μ, y)`, the field at the slots
-`(κ_j, ι(y) + w_j)` through `C_{(μ, ())}` (`BondLocalStencil.IsStencilOf`); one stencil serves the
-maps of all the tori of a sequence. -/
-structure BondLocalStencil (D E W : Type*) where
+`(κ_j, ι(y) + w_j)` through `C_{(μ, ())}` (`BondLocalMapStencil.IsStencilOf`); one stencil serves
+the maps of all the tori of a sequence.
+
+The type `J` of the slots lives in `Type`, so that the stencils of the composites
+(`BondLocalMapStencil.comp`) stay in the same universe.  Not to be confused with
+`IsBondLocalStencil`, the predicate on the families of linear operators whose coefficients are
+bond-local. -/
+structure BondLocalMapStencil (D E W : Type*) where
   /-- The slots. -/
   J : Type
   [fintype : Fintype J]
@@ -203,38 +216,40 @@ structure BondLocalStencil (D E W : Type*) where
   /-- The coefficients, functions of the values at the slots. -/
   C : D → (J → E) → W
 
-attribute [instance] BondLocalStencil.fintype
+attribute [instance] BondLocalMapStencil.fintype
 
-namespace BondLocalStencil
+namespace BondLocalMapStencil
 
 section Basic
 
-variable {D D'' E E' W : Type*}
+variable {D D'' E E' E₀ W W' : Type*}
 
 /-- **A stencil of a map decimated by `k`**: `F` reads the field `b` of the bonds of `(ℤ/n)^4` at
 the bond `(μ, y)` of `(ℤ/n')^4` at the slots `(κ_j, ι(y) + w_j)` through `C_{(μ, ())}`, for a map
 `ι` which scales the integer offsets by `k` (`IsScaling`) and fixes the origin. -/
-def IsStencilOf (σ : BondLocalStencil (Fin 4 × Unit) E W) (k : ℤ) {n n' : ℕ}
+def IsStencilOf (σ : BondLocalMapStencil (Fin 4 × Unit) E W) (k : ℤ) {n n' : ℕ}
     (F : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Fin 4 × Site n' ↦ W)) : Prop :=
   ∃ ι : Site n' → Site n, IsScaling k ι ∧ ι 0 = 0 ∧
     IsDecimatedBondLocalMap ((FundamentalChart.self (Site n')).prodSnd (Fin 4)) ι σ.κ σ.w σ.C F
 
 /-- **The stencil of the identity**: one slot per direction, at offset `0`. -/
-protected def id (E : Type*) : BondLocalStencil (Fin 4 × Unit) E E where
+protected def id (E : Type*) : BondLocalMapStencil (Fin 4 × Unit) E E where
   J := Fin 4
   κ := _root_.id
   w := 0
   C d Z := Z d.1
 
+/-- **The identity of the fields of the bonds has the stencil of the identity**, undecimated
+(`isDecimatedBondLocalMap_id`). -/
 theorem isStencilOf_id {n : ℕ} :
-    (BondLocalStencil.id E).IsStencilOf 1 fun b : Fin 4 × Site n → E ↦ WithLp.toLp 2 b :=
+    (BondLocalMapStencil.id E).IsStencilOf 1 fun b : Fin 4 × Site n → E ↦ WithLp.toLp 2 b :=
   ⟨_root_.id, fun z w ↦ by simp, rfl, isDecimatedBondLocalMap_id⟩
 
 /-- **The stencil of a composite** (`IsDecimatedBondLocalMap.comp`): the slots `(i, j)`, read at
 `(κ_j, L w'_i + w_j)`, with the coefficients `C'_{d''}(C_{κ'_i}(Z_{i, ·}))_i`
 (`bondLocalCompCoeff`). -/
-def comp (σ' : BondLocalStencil D'' E' W) (σ : BondLocalStencil (Fin 4 × Unit) E E') (L : ℤ) :
-    BondLocalStencil D'' E W where
+def comp (σ' : BondLocalMapStencil D'' E' W) (σ : BondLocalMapStencil (Fin 4 × Unit) E E')
+    (L : ℤ) : BondLocalMapStencil D'' E W where
   J := σ'.J × σ.J
   κ p := σ.κ p.2
   w p μ := L * σ'.w p.1 μ + σ.w p.2 μ
@@ -242,8 +257,8 @@ def comp (σ' : BondLocalStencil D'' E' W) (σ : BondLocalStencil (Fin 4 × Unit
 
 /-- **The composite of maps with stencils** has the composite stencil, decimated by the product of
 the scales. -/
-theorem IsStencilOf.comp {σ' : BondLocalStencil (Fin 4 × Unit) E' W}
-    {σ : BondLocalStencil (Fin 4 × Unit) E E'} {L L' : ℤ} {n n' n'' : ℕ}
+theorem IsStencilOf.comp {σ' : BondLocalMapStencil (Fin 4 × Unit) E' W}
+    {σ : BondLocalMapStencil (Fin 4 × Unit) E E'} {L L' : ℤ} {n n' n'' : ℕ}
     {F : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Fin 4 × Site n' ↦ E')}
     {G : (Fin 4 × Site n' → E') → PiLp 2 (fun _ : Fin 4 × Site n'' ↦ W)}
     (hF : σ.IsStencilOf L F) (hG : σ'.IsStencilOf L' G) :
@@ -252,32 +267,139 @@ theorem IsStencilOf.comp {σ' : BondLocalStencil (Fin 4 × Unit) E' W}
   obtain ⟨ι', hι', hι'₀, hG⟩ := hG
   exact ⟨ι ∘ ι', hι.comp hι', by simp [hι'₀, hι₀], hF.comp hι hG⟩
 
+/-- **The stencil followed by a map of the values**: the coefficients `φ ∘ C_d`. -/
+def map (σ : BondLocalMapStencil D E W) (φ : W → W') : BondLocalMapStencil D E W' where
+  J := σ.J
+  κ := σ.κ
+  w := σ.w
+  C d Z := φ (σ.C d Z)
+
+/-- **The stencil after a map of the values of the fields**: the coefficients `C_d(ψ ∘ ·)`. -/
+def precomp (σ : BondLocalMapStencil D E W) (ψ : E₀ → E) : BondLocalMapStencil D E₀ W where
+  J := σ.J
+  κ := σ.κ
+  w := σ.w
+  C d Z := σ.C d (ψ ∘ Z)
+
+variable {σ : BondLocalMapStencil (Fin 4 × Unit) E W} {k : ℤ} {n n' : ℕ}
+  {F : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Fin 4 × Site n' ↦ W)}
+
+/-- **A map with a stencil, followed by a pointwise map of its values**, has the stencil followed
+by the map (`IsDecimatedBondLocalMap.map`). -/
+theorem IsStencilOf.map (hF : σ.IsStencilOf k F) (φ : W → W') :
+    (σ.map φ).IsStencilOf k fun b ↦ WithLp.toLp 2 fun y ↦ φ ((F b).ofLp y) := by
+  obtain ⟨ι, hι, hι₀, hF⟩ := hF
+  exact ⟨ι, hι, hι₀, hF.map φ⟩
+
+/-- **A map with a stencil, after a pointwise map of the fields**, has the stencil after the map
+(`IsDecimatedBondLocalMap.precomp`). -/
+theorem IsStencilOf.precomp (hF : σ.IsStencilOf k F) (ψ : E₀ → E) :
+    (σ.precomp ψ).IsStencilOf k fun b ↦ F (ψ ∘ b) := by
+  obtain ⟨ι, hι, hι₀, hF⟩ := hF
+  exact ⟨ι, hι, hι₀, hF.precomp ψ⟩
+
 end Basic
 
 section Regular
 
-variable {D D'' E E' W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E']
-  [NormedSpace ℝ E'] [NormedAddCommGroup W] [NormedSpace ℝ W]
+variable {D D'' E E' E₀ W W' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [NormedAddCommGroup E₀] [NormedSpace ℝ E₀]
+  [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedAddCommGroup W'] [NormedSpace ℝ W']
+  {k k' : WithTop ℕ∞}
 
 /-- **A regular stencil**: its coefficients are of class `C^k` at `0` and vanish there. -/
-structure IsRegular (σ : BondLocalStencil D E W) (k : WithTop ℕ∞) : Prop where
+structure IsRegular (σ : BondLocalMapStencil D E W) (k : WithTop ℕ∞) : Prop where
+  /-- The coefficients are of class `C^k` at `0`. -/
   contDiffAt (d : D) : ContDiffAt ℝ k (σ.C d) 0
+  /-- The coefficients vanish at `0`. -/
   map_zero (d : D) : σ.C d 0 = 0
 
-theorem isRegular_id {k : WithTop ℕ∞} : (BondLocalStencil.id E).IsRegular k where
+/-- **A stencil regular of class `C^k`** is regular of every lower class. -/
+theorem IsRegular.of_le {σ : BondLocalMapStencil D E W} (hσ : σ.IsRegular k) (hk : k' ≤ k) :
+    σ.IsRegular k' where
+  contDiffAt d := (hσ.contDiffAt d).of_le hk
+  map_zero := hσ.map_zero
+
+/-- **The stencil of the identity is regular** of every class: its coefficients are the
+coordinate projections. -/
+theorem isRegular_id : (BondLocalMapStencil.id E).IsRegular k where
   contDiffAt d :=
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ E) d.1).contDiff.contDiffAt
   map_zero _ := rfl
 
-theorem IsRegular.comp {σ' : BondLocalStencil D'' E' W} {σ : BondLocalStencil (Fin 4 × Unit) E E'}
-    {k : WithTop ℕ∞} (hσ' : σ'.IsRegular k) (hσ : σ.IsRegular k) (L : ℤ) :
-    (σ'.comp σ L).IsRegular k where
+/-- **The stencil of a composite of regular stencils is regular**
+(`contDiffAt_bondLocalCompCoeff_zero`, `bondLocalCompCoeff_zero`). -/
+theorem IsRegular.comp {σ' : BondLocalMapStencil D'' E' W}
+    {σ : BondLocalMapStencil (Fin 4 × Unit) E E'} (hσ' : σ'.IsRegular k) (hσ : σ.IsRegular k)
+    (L : ℤ) : (σ'.comp σ L).IsRegular k where
   contDiffAt d := contDiffAt_bondLocalCompCoeff_zero (hσ'.contDiffAt d)
     (fun _ ↦ hσ.contDiffAt _) fun _ ↦ hσ.map_zero _
   map_zero d := (bondLocalCompCoeff_zero (fun _ ↦ hσ.map_zero _) d).trans (hσ'.map_zero d)
 
+/-- **A regular stencil followed by a map of class `C^k` at `0` fixing `0`** is regular. -/
+theorem IsRegular.map {σ : BondLocalMapStencil D E W} (hσ : σ.IsRegular k) {φ : W → W'}
+    (hφ : ContDiffAt ℝ k φ 0) (hφ₀ : φ 0 = 0) : (σ.map φ).IsRegular k where
+  contDiffAt d := ((hσ.map_zero d).symm ▸ hφ).comp 0 (hσ.contDiffAt d)
+  map_zero d := (congrArg φ (hσ.map_zero d)).trans hφ₀
+
+/-- **A regular stencil after a continuous linear map of the values of the fields** is regular. -/
+theorem IsRegular.precomp {σ : BondLocalMapStencil D E W} (hσ : σ.IsRegular k) (ψ : E₀ →L[ℝ] E) :
+    (σ.precomp ψ).IsRegular k where
+  contDiffAt d := by
+    have hψ : ContDiff ℝ k fun Z : σ.J → E₀ ↦ ψ ∘ Z :=
+      contDiff_pi.2 fun j ↦ ψ.contDiff.comp (contDiff_apply ℝ _ j)
+    have h₀ : ψ ∘ (0 : σ.J → E₀) = 0 := funext fun _ ↦ ψ.map_zero
+    exact (h₀.symm ▸ hσ.contDiffAt d : ContDiffAt ℝ k (σ.C d) (ψ ∘ 0)).comp 0 hψ.contDiffAt
+  map_zero d := by
+    have h₀ : ψ ∘ (0 : σ.J → E₀) = 0 := funext fun _ ↦ ψ.map_zero
+    exact (congrArg (σ.C d) h₀).trans (hσ.map_zero d)
+
 end Regular
 
-end BondLocalStencil
+/-! ### The bilinear symbols of the second derivatives -/
+
+section Symbol
+
+variable {α : Type*} {l : Filter α} {K N N' : α → ℕ} [∀ a, NeZero (K a)] [∀ a, NeZero (N a)]
+  [∀ a, NeZero (N' a)] {Dc' Dz E E' W₀ W' : Type*} [Fintype Dz] [Finite Dc']
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [AddCommGroup E']
+  [Module ℂ E'] [FiniteDimensional ℂ E'] [NormedAddCommGroup W₀] [NormedSpace ℝ W₀]
+  [AddCommGroup W'] [Module ℂ W'] [∀ a, AddAction (Site (K a)) (Fin 4 × Site (N' a))]
+  [∀ a, AddAction (Site (K a)) (Site (N a))]
+
+/-- **The second derivatives of maps with a regular stencil have bilinear symbols** (Supplement
+`S-sec:symbols`, "Symbols", `S-lem:top-taylor` (i)): if on the tori `(ℤ/N_a)^4` of the bonds,
+`N_a = s_z K_a`, `K_a → ∞`, the maps `F_a` have one stencil `σ` of class `C²` at `0`, decimated by
+`L` (`IsStencilOf`), and the charts `c'`, `cz` of the translations of the coarse tori on the bonds
+are affine over the charts of the bonds of the tori, then the complex second derivatives at `0`
+have the bilinear symbol `bondMapSymbol₂` of the stencil at the Bloch waves of `-q` and `q`
+(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`, the decimations mapping the
+residue of `z ∈ ℤ⁴` to that of `L z` by `IsScaling.apply_intCast`).
+
+The stencil is asked of every `F_a`, not only eventually along `l`, since the decimations are
+asked of every `a` in `hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`. -/
+theorem hasBlochSymbol₂Along_of_isStencilOf {σ : BondLocalMapStencil (Fin 4 × Unit) E W₀}
+    (hσ : σ.IsRegular 2) (hK : Tendsto K l atTop) {sz s' L : ℕ} (hN : ∀ a, sz * K a = N a)
+    {c' : ∀ a, FundamentalChart (Site (K a)) Dc' (Fin 4 × Site (N' a))}
+    {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Fin 4 × Site (N a))}
+    {o' : Dc' → Fin 4 → ℤ} {π' : Dc' → Fin 4 × Unit} {oz : Dz → Fin 4 → ℤ}
+    {πz : Dz → Fin 4 × Unit}
+    (hc' : ∀ a, (c' a).IsAffineIntOver
+      ((AddAction.FundamentalChart.self (Site (N' a))).prodSnd (Fin 4)) s' o' π')
+    (hcz : ∀ a, (cz a).IsAffineIntOver
+      ((AddAction.FundamentalChart.self (Site (N a))).prodSnd (Fin 4)) sz oz πz)
+    {F : ∀ a, (Fin 4 × Site (N a) → E) → PiLp 2 (fun _ : Fin 4 × Site (N' a) ↦ W₀)}
+    (hF : ∀ a, σ.IsStencilOf L (F a)) (eE : RealForm E E') (e₀' : RealForm W₀ W') :
+    HasBlochSymbol₂Along l cz c'
+      (fun a ↦ complexFDeriv₂ (RealForm.pi fun _ : Fin 4 × Site (N a) ↦ eE)
+        (RealForm.piLp (fun _ : Fin 4 × Site (N' a) ↦ e₀') 2) (F a))
+      (bondMapSymbol₂ eE e₀' π' σ.C (stencilSlots sz oz πz (fun b' μ ↦ L * o' b' μ) σ.κ σ.w)) := by
+  choose ι hι hι₀ hF using hF
+  exact hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap hK hN hc' hcz
+    (fun a ↦ (hι a).apply_intCast (hι₀ a)) hσ.contDiffAt (.of_forall hF) eE e₀'
+
+end Symbol
+
+end BondLocalMapStencil
 
 end CoreLean.WilsonLoop

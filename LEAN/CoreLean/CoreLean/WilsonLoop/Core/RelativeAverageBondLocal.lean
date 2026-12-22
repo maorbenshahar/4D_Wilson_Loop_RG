@@ -24,7 +24,7 @@ The dimensionless forms `B^{(j)}` of the sequence at `1` (upstream's `PairConcre
 composites of `j` such steps, read at the images of `up : (ℤ/nn_{i+1})^4 → (ℤ/nn_i)^4`, which
 scales the integer offsets by `2h + 1` (`MultiscaleAverages.isScaling_up`).  They are therefore
 decimated bond-local maps of the fine form, with one stencil for all the tori (`bseqStencil`),
-analytic at `0` (`isStencilOf_bseqStencil`, through `BondLocalStencil.IsStencilOf.comp`).
+analytic at `0` (`isStencilOf_bseqStencil`, through `BondLocalMapStencil.IsStencilOf.comp`).
 
 ## Main definitions
 
@@ -132,7 +132,7 @@ theorem contDiffAt_relLogOneCoeff {k : WithTop ℕ∞} (d : Fin 4 × Unit) :
 "One function for all scales"): the slots are the bonds `(ν, z)` of the reference torus, read at
 `(ν, z̃)`, and the coefficients are the relative averages of the reference torus
 (`relLogOneCoeff`). -/
-def relLogStencil : BondLocalStencil (Fin 4 × Unit) Mat Mat where
+def relLogStencil : BondLocalMapStencil (Fin 4 × Unit) Mat Mat where
   J := Fin 4 × Site (4 * h + 2)
   κ := Prod.fst
   w j := AxialReference.rep (0 : Site (4 * h + 2)) h j.2
@@ -181,15 +181,15 @@ theorem _root_.CoreLean.PairConcrete.Bseq_oneC_succ_apply {m k : ℕ} (B₀ : Fo
 
 /-- **The stencil of the dimensionless form `B^{(j)}` of the sequence at `1`**: the composite of
 `j` stencils of the relative average of one step (`relLogStencil`), the `i`-th decimated by
-`L^i`, `L = 2h + 1` (`BondLocalStencil.comp`). -/
-def bseqStencil : ℕ → BondLocalStencil (Fin 4 × Unit) Mat Mat
-  | 0 => BondLocalStencil.id Mat
+`L^i`, `L = 2h + 1` (`BondLocalMapStencil.comp`). -/
+def bseqStencil : ℕ → BondLocalMapStencil (Fin 4 × Unit) Mat Mat
+  | 0 => BondLocalMapStencil.id Mat
   | j + 1 => (relLogStencil h).comp (bseqStencil j) (((2 * h + 1) ^ j : ℕ) : ℤ)
 
 /-- The stencil of `B^{(j)}` at `1` is analytic at `0` and vanishes there. -/
 theorem isRegular_bseqStencil {k : WithTop ℕ∞} (j : ℕ) : (bseqStencil (N := N) h j).IsRegular k :=
   match j with
-  | 0 => BondLocalStencil.isRegular_id
+  | 0 => BondLocalMapStencil.isRegular_id
   | j + 1 => (isRegular_relLogStencil h).comp (isRegular_bseqStencil j) _
 
 /-- **The dimensionless forms of the sequence at `1` are bond-local maps of the fine field, with
@@ -197,13 +197,13 @@ one stencil for all the tori** (Core `prop:relative-average`(viii), "One functio
 Supplement `S-sec:symbols`, "Symbols"): on every torus of the sequences of the scale `h`, `m` and
 length `k ≥ j`, the map `B^{(0)} ↦ B^{(j)}` at `1` has the stencil `bseqStencil h j`, after the
 decimation `y ↦ L^j y`, `L = 2h + 1`.  By induction on `j`, through the relative averages of one
-step (`isStencilOf_relLogOneStep`) and their composites (`BondLocalStencil.IsStencilOf.comp`). -/
+step (`isStencilOf_relLogOneStep`) and their composites (`BondLocalMapStencil.IsStencilOf.comp`). -/
 theorem isStencilOf_bseqStencil {m k : ℕ} (j : ℕ) (hjk : j ≤ k) :
     (bseqStencil (N := N) h j).IsStencilOf (((2 * h + 1) ^ j : ℕ) : ℤ)
       fun b ↦ WithLp.toLp 2 fun c : Fin 4 × Site (nn h m k j) ↦ PairConcrete.Bseq h m k
         (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) oneC (fun ν x ↦ b (ν, x)) j c.1 c.2 := by
   induction j with
-  | zero => exact BondLocalStencil.isStencilOf_id
+  | zero => exact BondLocalMapStencil.isStencilOf_id
   | succ j ih =>
     have hj : j < k := Nat.lt_of_succ_le hjk
     have e : (fun b : Fin 4 × Site (nn h m k 0) → Mat ↦
