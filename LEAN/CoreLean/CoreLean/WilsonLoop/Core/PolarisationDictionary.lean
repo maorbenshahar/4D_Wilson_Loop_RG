@@ -34,8 +34,9 @@ This file is the dictionary between the two.
 ## Main statements
 
 * `GaugeGroup.IsSimple.simpleLie`: our simplicity of `𝔤` gives upstream's `SimpleLie`.
-* `RegularTermsPresentation.contDiffAt_polPhi`: `Φ` is holomorphic at `0` (upstream's
-  `polarisation_ward_data`).
+* `RetainedSmallField.RegularTerms.contDiffAt_polPhi`: `Φ` is holomorphic at `0` for a family of
+  regular terms in a setting of `prop_polarisation` (upstream's `polarisation_ward_data`);
+  `RegularTermsPresentation.contDiffAt_polPhi`: for a presentation.
 * `RegularTermsPresentation.ofReal_polarisation`: `Π_f(B₁, B₂) = Π(ι B₁, ι B₂)`, upstream's
   `polForm`.
 * `RegularTermsPresentation.polarisationKernel_eq`: our kernel is `N Re Π_{μν}(x)`, `N` times the
@@ -220,23 +221,23 @@ structure RegularTermsPresentation (R₀ : SeqDom) (P₀ : DerivedConstants hG R
   eventuallyEq : ∀ᶠ B in 𝓝 0,
     (f B : ℂ) = polPhi S chart terms.E (zoneField S Q le_k nn_eq B) + const
 
-namespace RegularTermsPresentation
-
-variable {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {m₀ : ℕ} {α₀ α₁ E₀ κ : ℝ}
-  {f : (Fin 4 × Site c → GaugeGroup.LieSpace hG) → ℝ}
-  (r : RegularTermsPresentation hG R₀ P₀ m₀ α₀ α₁ E₀ κ j f)
-
-/-- **`Φ` is holomorphic at `0`**: it is a finite sum of the terms of `prop:near-derivatives`,
-holomorphic at `0` (upstream's `polarisation_ward_data`, for the family with the constants
-`min{α_i, a₆}`, `RegularTerms.mono`, and `polPhi_eq_sum`). -/
-theorem contDiffAt_polPhi (hGc : IsClosed G.mats)
+/-- **`Φ` is holomorphic at `0`** for a family of regular terms in a setting of `prop_polarisation`:
+it is a finite sum of the terms of `prop:near-derivatives`, holomorphic at `0` (upstream's
+`polarisation_ward_data`, for the family with the constants `min{α_i, a₆}`, `RegularTerms.mono`, and
+`polPhi_eq_sum`). -/
+theorem _root_.CoreLean.RetainedSmallField.RegularTerms.contDiffAt_polPhi
+    {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {S : SeqDom} {Q : PairSetting hG S} {j : ℕ}
+    {α₀ α₁ E₀ κ : ℝ} {hj : j ≤ S.k} (T : RegularTerms Q j α₀ α₁ E₀ κ) (c : ZoneChart S Q univ j hj)
+    (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hP₀ : P₀.Good)
+    (hL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
+    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) (hj1 : 1 ≤ j)
     (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
-    ContDiffAt ℂ 2 (polPhi r.S r.chart r.terms.E) 0 := by
+    ContDiffAt ℂ 2 (polPhi S c T.E) 0 := by
   obtain ⟨a₆, c₂₀, ha₆, hc₂₀, hWD⟩ := polarisation_ward_data G hG hGc hconn R₀ P₀ hP₀
-  obtain ⟨hAn, -⟩ := hWD r.S r.Q r.L_eq r.sameNumbers r.ϱ_le r.blockSize_le r.βd_le r.one_le
-    r.le_k r.chart (lt_min hα₀ ha₆) (lt_min hα₁ ha₆) (min_le_right _ _) (min_le_right _ _)
-    (r.terms.mono (min_le_left _ _) (min_le_left _ _))
+  obtain ⟨hAn, -⟩ := hWD S Q hL hSame hϱ hM hβd hj1
+    hj c (lt_min hα₀ ha₆) (lt_min hα₁ ha₆) (min_le_right _ _) (min_le_right _ _)
+    (T.mono (min_le_left _ _) (min_le_left _ _))
   have hpos : 0 < 2 * c₂₀ * min (min α₀ a₆) (min α₁ a₆) := by
     have := lt_min (lt_min hα₀ ha₆) (lt_min hα₁ ha₆)
     positivity
@@ -244,6 +245,21 @@ theorem contDiffAt_polPhi (hGc : IsClosed G.mats)
   refine AnalyticAt.contDiffAt (Finset.analyticAt_fun_sum _ fun y _ ↦
     Finset.analyticAt_fun_sum _ fun X hX ↦ ?_)
   simpa using hAn y X hX 0 (by rwa [norm_zero])
+
+namespace RegularTermsPresentation
+
+variable {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {m₀ : ℕ} {α₀ α₁ E₀ κ : ℝ}
+  {f : (Fin 4 × Site c → GaugeGroup.LieSpace hG) → ℝ}
+  (r : RegularTermsPresentation hG R₀ P₀ m₀ α₀ α₁ E₀ κ j f)
+
+/-- **`Φ` is holomorphic at `0`** for the family of the presentation
+(`RegularTerms.contDiffAt_polPhi`). -/
+theorem contDiffAt_polPhi (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hP₀ : P₀.Good)
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
+    ContDiffAt ℂ 2 (polPhi r.S r.chart r.terms.E) 0 :=
+  r.terms.contDiffAt_polPhi r.chart hGc hconn hP₀ r.L_eq r.sameNumbers r.ϱ_le r.blockSize_le
+    r.βd_le r.one_le hα₀ hα₁
 
 /-- **The polarisation of `f` is upstream's polarisation of the family** (Core
 `def:polarisation`): `Π_f(B₁, B₂) = Π(ι B₁, ι B₂)` for the real fields `B₁`, `B₂`, with `ι` the

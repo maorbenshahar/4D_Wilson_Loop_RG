@@ -502,6 +502,7 @@ import CoreLean.WilsonLoop.Core.LevelCurrents
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 import CoreLean.WilsonLoop.Core.LevelFamilyChain
+import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
@@ -1352,6 +1353,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic

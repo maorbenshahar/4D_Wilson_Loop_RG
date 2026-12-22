@@ -1,6 +1,7 @@
 import CoreLean.CoverTerms
 import CoreLean.DD2
 import CoreLean.WilsonLoop.Core.ChainPairSetting
+import CoreLean.WilsonLoop.Core.LocalRegularTerms
 import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 
@@ -34,6 +35,9 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
   numbers of families of regular terms along the chain which are chosen before the regime (good
   constants `P₀`, admissible numbers `A` of a pair setting for them, `κ`), and the constants
   `α₀, α₁, E₀` which are chosen in it.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelTotal`: the sum `Σ_z 𝐄(U, z)` of a family of terms
+  of a level over the points `z` of the lattice of the level, at a configuration of a torus of the
+  chain.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyOf`: a family of terms of a level gives a
   function `f` of the unit fields of the level; `ZeroCouplingSetting.IsLevelFamily`: it gives the
   functional of the level (`eq:zero-coupling-family`).
@@ -50,13 +54,16 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
 
 ## Main statements
 
-* `CoreLean.RetainedSmallField.RegularTerms.regularSumAt_gauge`: the sum of regular terms at a point
-  of `T^{(j)}` is invariant under the gauge transformations with values in `G` at a configuration
+* `CoreLean.WilsonLoop.LocalRegularTerms.regularSumAt_gauge`,
+  `CoreLean.RetainedSmallField.RegularTerms.regularSumAt_gauge`: the sum of the terms at a point of
+  `T^{(j)}` is invariant under the gauge transformations with values in `G` at a configuration
   whose pairs lie in the pair spaces (`def:regular-terms`(ii)).
 * `CoreLean.RetainedSmallField.exists_eventually_currentPair_zoneE_mem`: the pairs of the
   configuration `e^{ia₀ℋ(ιB)}` of a chart lie in the pair spaces for `B` near `0`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyOf.eventually_eq_polPhi`: a family which gives
   `f` gives it as upstream's `Φ ∘ ι + const` near `0`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.continuousAt_levelTotal_levelMinimiser`: the sum of
+  regular terms at the moved minimiser `U_{j+1}(e^{iB})` is continuous at `B = 0`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.isCover_levelSeqDom`,
   `thirtyTwo_mul_pow_mul_sp_le_ellT`: the tori of the chain cover each other `L` times per side,
   and a torus which admits the step has the side at least `32 M a_{j+1}`.
@@ -111,11 +118,13 @@ open Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom}
   {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ}
 
-/-- **The sum of regular terms is gauge invariant** (Core `def:regular-terms`(ii)): at a point `z`
-of `T^{(j)}`, the sum `𝐄(U, z)` of the terms over the domains containing `z` is invariant under the
-gauge transformations with values in `G`, at a configuration `U` whose pairs `(U|_X, J(U)|_X)` lie
-in the pair spaces `𝔘^c_j(X; α₀, α₁)`. -/
-theorem RegularTerms.regularSumAt_gauge (T : RegularTerms Q j α₀ α₁ E₀ κ) (hGc : IsClosed G.mats)
+/-- **The sum of the terms is gauge invariant** (Core `def:regular-terms`(ii)): for a family with
+the clauses of `def:regular-terms` which concern one term at a time, at a point `z` of `T^{(j)}`,
+the sum `𝐄(U, z)` of the terms over the domains containing `z` is invariant under the gauge
+transformations with values in `G`, at a configuration `U` whose pairs `(U|_X, J(U)|_X)` lie in the
+pair spaces `𝔘^c_j(X; α₀, α₁)`. -/
+theorem _root_.CoreLean.WilsonLoop.LocalRegularTerms.regularSumAt_gauge
+    (T : WilsonLoop.LocalRegularTerms Q j α₀ α₁ E₀ κ) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     {U : Config N (SequenceAverages.N0 S)}
     (hU : ∀ X, IsLocDomain S j X → currentPair S hG X U ∈ pairSpace₂ Q j X α₀ α₁)
@@ -125,6 +134,16 @@ theorem RegularTerms.regularSumAt_gauge (T : RegularTerms Q j α₀ α₁ E₀ �
   refine finsum_congr fun X ↦ finsum_congr fun hX ↦ ?_
   rw [← currentPair_gauge S hG X U w fun x ↦ AverageHolo.carrier_le_complexified G hGc hconn (hw x)]
   exact T.gauge_inv X hX.1 z ⟨hz, hX.2⟩ _ (hU X hX.1) w hw
+
+/-- The sum of regular terms is gauge invariant (`LocalRegularTerms.regularSumAt_gauge`). -/
+theorem RegularTerms.regularSumAt_gauge (T : RegularTerms Q j α₀ α₁ E₀ κ) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    {U : Config N (SequenceAverages.N0 S)}
+    (hU : ∀ X, IsLocDomain S j X → currentPair S hG X U ∈ pairSpace₂ Q j X α₀ α₁)
+    {w : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : ∀ x, w x ∈ G.carrier)
+    {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j) :
+    regularSumAt hG j T.E (U.gauge w) z = regularSumAt hG j T.E U z :=
+  T.toLocalRegularTerms.regularSumAt_gauge hGc hconn hU hw hz
 
 /-- **The pairs of a chart lie in the pair spaces near `0`** (Core `prop:near-derivatives`, the
 function of the field): for good derived constants `P₀` there is a radius `a > 0` such that, in
@@ -259,6 +278,16 @@ theorem thirtyTwo_mul_pow_mul_sp_le_ellT {n m j : ℕ} (hj : j ≤ n)
 
 /-! ### Families which give a function of the unit fields of a level -/
 
+/-- **The sum `Σ_z 𝐄(U, z)` of a family of terms of the level `j + 1`** over the points `z` of
+`T^{(j+1)}` (Core `eq:regular-sum`), at a configuration `U` of the torus `𝕋_m` of the chain, read on
+the sequence of domains of the level. -/
+def levelTotal (n m j : ℕ) (hj : j ≤ n)
+    (E : TermFamily (N := N) (P.levelSeqDom n m j hj)) (U : Config N (P.chainScales n m).size) :
+    ℂ :=
+  ∑ᶠ (z : Tor (ellT (P.levelSeqDom n m j hj).L (P.levelSeqDom n m j hj).mT))
+    (_ : z ∈ (P.levelSeqDom n m j hj).TL (j + 1)),
+    regularSumAt G.lieInput_of_compactSpace (j + 1) E (U.cast (P.size_eq_N0_levelSeqDom hj)) z
+
 variable {n m : ℕ} {j : Fin (n + 1)}
   {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le)} {α₀ α₁ E₀ κ : ℝ}
 
@@ -330,13 +359,51 @@ variable {f : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
   GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ}
 
 variable {P} in
+/-- The sum over the sites `y` of the level, as it stands in `IsFamilyOf`, is `levelTotal`. -/
+theorem sum_regularSumAt_levelPoint_eq_levelTotal
+    (E : TermFamily (N := N) (P.levelSeqDom n m j j.is_le))
+    (U : Config N (P.chainScales n m).size) :
+    ∑ y : Site (nn (hS (P.levelSeqDom n m j j.is_le))
+        (P.levelSeqDom n m j j.is_le).mT (P.levelSeqDom n m j j.is_le).k (j + 1)),
+      regularSumAt G.lieInput_of_compactSpace (j + 1) E
+        (U.cast (P.size_eq_N0_levelSeqDom j.is_le)) (levelPoint _ (j + 1) y) =
+      P.levelTotal n m j j.is_le E U :=
+  sum_levelPoint _ (Nat.succ_le_succ j.is_le) _
+
+variable {P} in
+/-- **The sum of the terms at the moved minimiser is upstream's `Φ ∘ ι`** (Core `def:polarisation`):
+for a pair setting `Q` of `prop_polarisation` at good constants `P₀` on the sequence of the level
+and a chart `c` at its trivial pair whose pairs lie in the pair spaces near `0`
+(`exists_eventually_currentPair_zoneE_mem`), `Σ_z 𝐄(U_{j+1}(e^{iB}), z) = Φ(ιB)` for `B` near `0`.
+The minimiser is a gauge transform of the configuration `e^{ia₀ℋ(ιB)}` of the chart
+(`eventually_levelMinimiser_eq_gauge_zoneE`), and the gauge transformation is absorbed by the gauge
+invariance of the terms (`LocalRegularTerms.regularSumAt_gauge`). -/
+theorem eventually_levelTotal_levelMinimiser_eq_polPhi [ConnectedSpace G.carrier]
+    (T : LocalRegularTerms Q (j + 1) α₀ α₁ E₀ κ) (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
+    (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
+    (c : ZoneChart (P.levelSeqDom n m j j.is_le) Q univ (j + 1) (Nat.succ_le_succ j.is_le))
+    (hc : ∀ᶠ B in 𝓝 0, ∀ X, IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
+      currentPair _ G.lieInput_of_compactSpace X
+        (zoneE c (dataL G.lieInput_of_compactSpace _ B)) ∈ pairSpace₂ Q (j + 1) X α₀ α₁) :
+    ∀ᶠ B in 𝓝 0, P.levelTotal n m j j.is_le T.E (P.levelMinimiser n m j j.is_le B) =
+      polPhi _ c T.E (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B) := by
+  have hc' := (tendsto_zoneField Q _ (P.nn_levelSeqDom j.is_le)).eventually hc
+  filter_upwards [P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ hm j.is_le Q hSame hϱ
+    hM c, hc'] with B hU hB
+  obtain ⟨w, hw, hU⟩ := hU
+  rw [← sum_regularSumAt_levelPoint_eq_levelTotal]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  rw [hU]
+  exact T.regularSumAt_gauge G.isClosed_mats G.isConnected_carrier hB hw
+    (levelPoint_mem_lattice _ (Nat.succ_le_succ j.is_le) y)
+
+variable {P} in
 /-- **A family which gives a function `f` of the unit fields of a level gives it as upstream's
 `Φ ∘ ι + const`** (Core `def:polarisation`): for a pair setting `Q` of `prop_polarisation` at good
 constants `P₀` on the sequence of the level and a chart `c` at its trivial pair whose pairs lie in
-the pair spaces near `0` (`exists_eventually_currentPair_zoneE_mem`), `f = Φ ∘ ι + const` near `0`.
-The minimiser is a gauge transform of the configuration `e^{ia₀ℋ(ιB)}` of the chart
-(`eventually_levelMinimiser_eq_gauge_zoneE`), and the gauge transformation is absorbed by the
-gauge invariance of the terms (`RegularTerms.regularSumAt_gauge`). -/
+the pair spaces near `0` (`exists_eventually_currentPair_zoneE_mem`), `f = Φ ∘ ι + const` near `0`
+(`eventually_levelTotal_levelMinimiser_eq_polPhi`). -/
 theorem IsFamilyOf.eventually_eq_polPhi [ConnectedSpace G.carrier]
     {T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ} {const : ℂ}
     (hT : IsFamilyOf f T.E const) (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
@@ -349,15 +416,10 @@ theorem IsFamilyOf.eventually_eq_polPhi [ConnectedSpace G.carrier]
     ∀ᶠ B in 𝓝 0, (f B : ℂ) =
       polPhi _ c T.E (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B) +
         const := by
-  have hc' := (tendsto_zoneField Q _ (P.nn_levelSeqDom j.is_le)).eventually hc
-  filter_upwards [P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ hm j.is_le Q hSame hϱ
-    hM c, hT, hc'] with B hU hf hB
-  obtain ⟨w, hw, hU⟩ := hU
-  rw [hf]
-  refine congrArg (· + const) (Finset.sum_congr rfl fun y _ ↦ ?_)
-  rw [hU]
-  exact T.regularSumAt_gauge G.isClosed_mats G.isConnected_carrier hB hw
-    (levelPoint_mem_lattice _ (Nat.succ_le_succ j.is_le) y)
+  filter_upwards [eventually_levelTotal_levelMinimiser_eq_polPhi T.toLocalRegularTerms hR₀ hP₀ hm
+    hSame hϱ hM c hc, hT] with B hU hf
+  rw [hf, sum_regularSumAt_levelPoint_eq_levelTotal]
+  exact congrArg (· + const) hU
 
 /-- **A function of the unit fields of a level given by regular terms, in upstream's language**
 (Core `prop:polarisation`, `def:polarisation`): a family `T` of regular terms at the scale `j + 1`
@@ -413,6 +475,36 @@ theorem exists_eventually_currentPair_levelPairSetting_mem [ConnectedSpace G.car
     (P.levelPairSetting A hM n m j j.is_le) rfl (.refl _) hA.ϱ_le
     (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM) c (lt_min h₀ ha) (lt_min h₁ ha)
     (min_le_right _ _) (min_le_right _ _)⟩
+
+variable {P} in
+/-- **The sum of regular terms at the moved minimiser is continuous at `B = 0`**: for a family of
+regular terms of the level `j + 1` in the pair setting of admissible numbers (`levelPairSetting`),
+`B ↦ Σ_z 𝐄(U_{j+1}(e^{iB}), z)` is continuous at `0`.  Near `0` it is `Φ(ιB)`
+(`eventually_levelTotal_levelMinimiser_eq_polPhi`, at the radii `min{α₀, a}`, `min{α₁, a}` of
+`exists_eventually_currentPair_levelPairSetting_mem`, which keep the terms), and `Φ` is holomorphic
+at `0` (`RegularTerms.contDiffAt_polPhi`). -/
+theorem continuousAt_levelTotal_levelMinimiser [ConnectedSpace G.carrier] (hL : Odd L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
+    (hA : A.IsAdmissible) (hM : A.blockThreshold ≤ L ^ P.e)
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (T : RegularTerms (P.levelPairSetting A hM n m j j.is_le) (j + 1) α₀ α₁ E₀ κ) :
+    ContinuousAt (fun B ↦ P.levelTotal n m j j.is_le T.E (P.levelMinimiser n m j j.is_le B)) 0 := by
+  obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_levelPairSetting_mem hL hA
+  have hMc : 2 * (27 + L) * L ^ (P.levelPairSetting A hM n m j j.is_le).mc ≤ L ^ P.e :=
+    A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM
+  let c := (zone_chart_univ _ G.isClosed_mats (refSeqDom L hL A.three_le_L) P₀ hA.good
+    (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) rfl (.refl _) hA.ϱ_le hMc
+    (Nat.succ_pos j) (Nat.succ_le_succ j.is_le)).some
+  -- at the radii `min{α_i, a}` the pairs of the chart lie in the spaces, with the same terms
+  have h := eventually_levelTotal_levelMinimiser_eq_polPhi (R₀ := refSeqDom L hL A.three_le_L)
+    (T.mono (min_le_left α₀ a) (min_le_left α₁ a)).toLocalRegularTerms rfl hA.good hm (.refl _)
+    hA.ϱ_le hMc c ((hc P hM hα₀ hα₁ c).mono fun _ hB X _ ↦ hB X)
+  refine ContinuousAt.congr ?_ (h.mono fun _ ↦ Eq.symm)
+  have hΦ := (T.contDiffAt_polPhi (R₀ := refSeqDom L hL A.three_le_L) c G.isClosed_mats
+    G.isConnected_carrier hA.good rfl (.refl _) hA.ϱ_le hMc hA.βd_le (Nat.succ_pos j) hα₀
+    hα₁).continuousAt
+  exact ContinuousAt.comp' (g := polPhi _ c T.E) (by rwa [map_zero])
+    (ContinuousLinearMap.continuous _).continuousAt
 
 /-- **A function of the unit fields of a level in the pair setting of admissible numbers `A`, in
 upstream's language**: `familyPresentation` for the setting of the numbers (`levelPairSetting`), at
