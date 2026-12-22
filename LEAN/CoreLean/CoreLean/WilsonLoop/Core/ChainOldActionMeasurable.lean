@@ -140,11 +140,11 @@ constants of that statement, a regular configuration of a level `p` lies in
 `torusAveragesIn (chainRegularData α) p`. -/
 theorem exists_mem_torusAveragesIn_chainRegularData :
     ∃ α₀ > (0 : ℝ), ∀ α, 0 ≤ α → α ≤ α₀ → ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ p (hp : p ≤ (P.chainScales n m).k), ∀ U ∈ P.chainRegularLevel n m α p hp,
         U ∈ torusAveragesIn P.isLogRadius (P.chainScales n m) (P.chainRegularData n m α) p := by
   obtain ⟨α₀, hα₀, h⟩ := P.exists_chainAverageMinimiser_mem_chainRegularLevel
-  refine ⟨α₀, hα₀, fun α hα hαα₀ n m hm p hp U hU i hi hip ↦ ?_⟩
+  refine ⟨α₀, hα₀, fun α hα hαα₀ n m p hp U hU i hi hip ↦ ?_⟩
+  have hm := P.admitsStep_chainScales n m
   obtain ⟨hmem, hav⟩ := h α hα hαα₀ n m hm p hp (i + 1) hip (Nat.le_add_left 1 i) U hU
   exact ⟨hi, _, hmem, hav⟩
 
@@ -237,9 +237,9 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
         P.K.a₀v P.K.a₁v (j + 1) hj (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) =
         U := hU.1
     rw [e]
-    exact torusAveragesIn_anti (Nat.le_succ j) (hav α hα.le hαα₃ n m hm (j + 1) hj U hU)
+    exact torusAveragesIn_anti (Nat.le_succ j) (hav α hα.le hαα₃ n m (j + 1) hj U hU)
   · obtain ⟨U, hU, rfl⟩ := hdata hj hW
-    exact hav α hα.le hαα₃ n m hm j _ _ (hmaps n m hm j hj (g j) (t j) (hg j)
+    exact hav α hα.le hαα₃ n m j _ _ (hmaps n m hm j hj (g j) (t j) (hg j)
       ((ht j).trans (min_le_left _ _)) U hU A hA)
 
 end ZeroCouplingSetting
