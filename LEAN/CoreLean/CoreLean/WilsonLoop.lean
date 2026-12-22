@@ -918,6 +918,7 @@ import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
 import CoreLean.WilsonLoop.Core.StepSeqLayers
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.StepStencil
+import CoreLean.WilsonLoop.Core.StepSupport
 import CoreLean.WilsonLoop.Core.StepTermBound
 import CoreLean.WilsonLoop.Core.StepTermDensity
 import CoreLean.WilsonLoop.Core.StepTermExchange
