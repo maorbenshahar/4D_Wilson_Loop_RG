@@ -37,6 +37,7 @@ import CoreLean.WilsonLoop.Core.AverageOrderMoved
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.AverageRowContinuity
 import CoreLean.WilsonLoop.Core.AverageTranslation
+import CoreLean.WilsonLoop.Core.AveragedData
 import CoreLean.WilsonLoop.Core.AveragesRegularData
 import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.AxialGauge

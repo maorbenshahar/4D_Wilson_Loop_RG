@@ -37,7 +37,8 @@ off the box `Λ_X` only, so they do not vanish at the new field either.
 
 The factor `φ_Λ` of the operation reads `χ_{n,Λ}` at the field `V^{(N)}_n` of the last stage
 (`Label.stageData`), and the operation keeps the block field `V_n` of the term off the boxes.  That
-the two agree near `X` is the hypothesis `CoreTerm.HasStageField` on the term.
+the two agree near `X` is the hypothesis `CoreTerm.HasStageField` on the term, which holds for the
+terms of the construction (`Core/AveragedData.lean`).
 
 ## References
 
@@ -241,8 +242,8 @@ vanish, on the bonds in a small and old component `X` with no end in `Λ_X`, the
 
 It is an equation between two readings of `V_n`.  The Core forms `V_n` of a new term of a step
 outside `Ω_n` as the average `M(V_{n-1})`, and the operations at the orders between `h` and `n` do
-not change the data near an old component; so the terms of `T ϱ^h_{n-1}` have it.  It is not proved
-here. -/
+not change the data near an old component; so the terms of `T ϱ^h_{n-1}` have it
+(`CoreTerm.HasAveragedData.hasStageField`, `Core/AveragedData.lean`). -/
 def HasStageField : Prop :=
   ∀ x, t.integrand x ≠ 0 → ∀ X, t.label.IsSmallOld P.toOperationParams X →
     ∀ b ∈ C.bondsWithin n t.label.ord_le ((C.pi n t.label.ord_le).unionSites X),
