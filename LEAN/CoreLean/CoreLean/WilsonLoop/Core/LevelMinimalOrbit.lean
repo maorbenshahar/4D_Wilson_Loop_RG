@@ -47,6 +47,8 @@ up to a constant at the minimal configurations (`IsNormalisationFamily`).
   `e^{iι(rB)}`; `exists_isSmallMinimal_isometryConfig`: the form used for the covariance.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`: the covariance of
   the sum of such a family.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.isLevelFamily`: such a family gives
+  the functional of the level; `hasFamilyChain_levelFunction`: the same along the chain.
 
 ## References
 
@@ -558,6 +560,73 @@ theorem IsNormalisationFamily.sumCovariant [ConnectedSpace G.carrier]
       G.lieInput_of_compactSpace (j + 1) (Nat.succ_le_succ hj) Q.P.aV0 ε₂) (hUU U)) hU)
     rw [hUU] at h
     rw [h]
+
+/-! ### The functional of the level -/
+
+variable {P : ZeroCouplingSetting G L} {n m : ℕ} {j : Fin (n + 1)}
+
+variable {α₀ α₁ E₀ κ : ℝ} {R₀ : SeqDom} {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L}
+  {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le)}
+
+/-- **A family which gives the normalisation at the minimal configurations gives the functional
+of the level** ([WL] `eq:zero-coupling-family` at `U = U_{j+1}(e^{iB})`): in a pair setting `Q`
+of `prop:polarisation` at good constants `P₀` on the sequence of the level, a family of regular
+terms which gives the normalisation of the step at the minimal configurations
+(`IsNormalisationFamily`) gives `f_{j+1}(B) = log Z^{(j)}(U_{j+1}(e^{iB}))` near `0`
+(`IsLevelFamily`): the moved minimiser is a minimal configuration for the data `e^{iιB}`
+(`eventually_minimalField_levelMinimiser`), and `ιB → 0` with `B`. -/
+theorem IsNormalisationFamily.isLevelFamily [ConnectedSpace G.carrier]
+    {T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ} {const : ℂ} (hT : IsNormalisationFamily Q T.E const)
+    (hR₀ : R₀.L = L) (hP₀ : P₀.Good) (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+    (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
+    (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
+    IsLevelFamily T const := by
+  obtain ⟨ε, hε, hT⟩ := hT
+  filter_upwards [P.eventually_minimalField_levelMinimiser hR₀ hP₀ hm j.is_le hSame hϱ hM,
+    eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom j.is_le) hε] with B hU hB
+  have hBε : ∀ c, ‖dataL G.lieInput_of_compactSpace _
+      (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B)
+      ((zoneFullBond _ Q (Nat.succ_le_succ j.is_le)).symm c)‖ ≤ ε := fun c ↦
+    (norm_le_pi_norm _ _).trans hB.le
+  rw [levelFunction_apply, ← sub_eq_iff_eq_add,
+    ← hT _ ⟨_, fun _ ↦ GaugeGroup.LieSpace.val_mem _, hBε, hU⟩]
+  exact (sum_levelPoint _ (Nat.succ_le_succ j.is_le) _).symm
+
+/-- **Families of order zero along the chain give the functionals of the level** ([WL]
+`lem:zero-coupling-family`, `lem:infinite-volume`(ii)): if from every torus `𝕋_m` which admits the
+step `n + 1` on there are families with the local clauses of `def:regular-terms`
+(`LocalRegularTerms`), with the numbers `K` and the constants `α`, which give the normalisation
+`Z^{(j)}` at the minimal configurations (`IsNormalisationFamily`) and agree on the small domains,
+then the functionals `f_{j+1}(B) = log Z^{(j)}(U_{j+1}(e^{iB}))` of the level are given by families
+of regular terms along the chain, with the same numbers and constants (`HasFamilyChain`).  The
+families are the given ones: the sum is covariant (`IsNormalisationFamily.sumCovariant`), and the
+moved minimiser is a minimal configuration (`IsNormalisationFamily.isLevelFamily`). -/
+theorem hasFamilyChain_levelFunction [ConnectedSpace G.carrier] {K : RegularFamilyNumbers G L}
+    {α : RegularFamilyConstants}
+    (h : ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∃ (T : ∀ i : ℕ,
+            LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
+              α.α₀ α.α₁ α.E₀ K.κ)
+          (const : ℕ → ℂ),
+          (∀ i, IsNormalisationFamily (P.levelPairSetting K.A hM n (m + i) j j.is_le) (T i).E
+            (const i)) ∧
+          ∀ i, Cover.AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
+            (P.levelPairSetting K.A hM n (m + i) j j.is_le)
+            (P.levelPairSetting K.A hM n (m + (i + 1)) j j.is_le) (j + 1) α.α₀ α.α₁
+            (T i).E (T (i + 1)).E) :
+    P.HasFamilyChain K α j fun m ↦ P.levelFunction n m j := by
+  intro hM m hm
+  obtain ⟨T, const, hT, hagree⟩ := h hM m hm
+  have hm' (i : ℕ) : (P.chainScales n (m + i)).AdmitsStep (L ^ P.e) (n + 1) :=
+    hm.torusChain_mono (Nat.le_add_right m i)
+  have hM' (i : ℕ) := K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM
+  exact ⟨fun i ↦ (T i).toRegularTerms ((hT i).sumCovariant
+      (R₀ := refSeqDom L P.odd_L K.A.three_le_L) rfl K.isAdmissible.good (hm' i) (.refl _)
+      K.isAdmissible.ϱ_le (hM' i)), const,
+    fun i ↦ IsNormalisationFamily.isLevelFamily (T := (T i).toRegularTerms _)
+      (R₀ := refSeqDom L P.odd_L K.A.three_le_L) (hT i) rfl K.isAdmissible.good (hm' i) (.refl _)
+      K.isAdmissible.ϱ_le (hM' i), hagree⟩
 
 end ZeroCouplingSetting
 

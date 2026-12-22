@@ -741,6 +741,7 @@ import CoreLean.WilsonLoop.Core.RegularFieldsMove
 import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
 import CoreLean.WilsonLoop.Core.RegularStepNearOne
+import CoreLean.WilsonLoop.Core.RegularTermsAdd
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 import CoreLean.WilsonLoop.Core.RelativeAverageReference

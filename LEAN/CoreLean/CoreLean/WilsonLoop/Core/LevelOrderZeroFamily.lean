@@ -32,8 +32,6 @@ the minimal configuration of upstream's chart at the trivial pair.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.isLevelFamily`: a family which
-  gives the normalisation at the minimal configurations gives the functional of the level.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`:
   [WL] `lem:zero-coupling-family` and `lem:infinite-volume`(ii) with Supplement
   `S-lem:zero-order-family`, along the chain, for the properties of `def:regular-terms` other than
@@ -86,35 +84,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace ZeroCouplingSetting
-
-variable {P : ZeroCouplingSetting G L} {n m : ℕ} {j : Fin (n + 1)}
-
-variable {α₀ α₁ E₀ κ : ℝ} {R₀ : SeqDom} {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L}
-  {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le)}
-
-/-- **A family which gives the normalisation at the minimal configurations gives the functional
-of the level** ([WL] `eq:zero-coupling-family` at `U = U_{j+1}(e^{iB})`): in a pair setting `Q`
-of `prop:polarisation` at good constants `P₀` on the sequence of the level, a family of regular
-terms which gives the normalisation of the step at the minimal configurations
-(`IsNormalisationFamily`) gives `f_{j+1}(B) = log Z^{(j)}(U_{j+1}(e^{iB}))` near `0`
-(`IsLevelFamily`): the moved minimiser is a minimal configuration for the data `e^{iιB}`
-(`eventually_minimalField_levelMinimiser`), and `ιB → 0` with `B`. -/
-theorem IsNormalisationFamily.isLevelFamily [ConnectedSpace G.carrier]
-    {T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ} {const : ℂ} (hT : IsNormalisationFamily Q T.E const)
-    (hR₀ : R₀.L = L) (hP₀ : P₀.Good) (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
-    (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
-    (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
-    IsLevelFamily T const := by
-  obtain ⟨ε, hε, hT⟩ := hT
-  filter_upwards [P.eventually_minimalField_levelMinimiser hR₀ hP₀ hm j.is_le hSame hϱ hM,
-    eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom j.is_le) hε] with B hU hB
-  have hBε : ∀ c, ‖dataL G.lieInput_of_compactSpace _
-      (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B)
-      ((zoneFullBond _ Q (Nat.succ_le_succ j.is_le)).symm c)‖ ≤ ε := fun c ↦
-    (norm_le_pi_norm _ _).trans hB.le
-  rw [levelFunction_apply, ← sub_eq_iff_eq_add,
-    ← hT _ ⟨_, fun _ ↦ GaugeGroup.LieSpace.val_mem _, hBε, hU⟩]
-  exact (sum_levelPoint _ (Nat.succ_le_succ j.is_le) _).symm
 
 /-! ### The families of order zero -/
 
@@ -253,22 +222,17 @@ that the families of two consecutive tori agree on the domains `X'` of `𝕋_{m+
 `𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the covering map `π` (`isCover_levelSeqDom`) and the
 pair `q'` pulled back from `q`, when both pairs lie in the pair spaces.
 
-It is `exists_regularTerms_normalisationFamily_chain` at the moved minimisers of the tori
-(`IsNormalisationFamily.isLevelFamily`). -/
+It is `exists_localRegularTerms_normalisationFamily_chain` at the moved minimisers of the tori
+(`hasFamilyChain_levelFunction`). -/
 theorem exists_regularTerms_levelFunction_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
       ∃ α : RegularFamilyConstants, ∀ {n : ℕ} (j : Fin (n + 1)),
         P.HasFamilyChain K α j fun m ↦ P.levelFunction n m j := by
   obtain ⟨K, hB⟩ :=
-    exists_regularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
-  refine ⟨K, hB.mono fun P ⟨α, hP⟩ ↦ ⟨α, ?_⟩⟩
-  refine fun {n} j hM m hm ↦ ?_
-  obtain ⟨T, const, hT, hagree⟩ := hP hM n m hm j
-  exact ⟨T, const, fun i ↦ (hT i).isLevelFamily (R₀ := refSeqDom L hL K.A.three_le_L) rfl
-    K.isAdmissible.good (hm.torusChain_mono (Nat.le_add_right m i)) (.refl _) K.isAdmissible.ϱ_le
-    (K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM),
-    hagree⟩
+    exists_localRegularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
+  exact ⟨K, hB.mono fun P ⟨α, hP⟩ ↦
+    ⟨α, fun j ↦ hasFamilyChain_levelFunction fun hM m hm ↦ hP hM _ m hm j⟩⟩
 
 end ZeroCouplingSetting
 
