@@ -21,8 +21,6 @@ depend on the fields:
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: the depth `t_m` of `Ω_m(X)` is at most
-  `20 M_c a_m`.
 * `CoreLean.WilsonLoop.DomainSeq.layerBonds_localisedSeq_sdiff_subset`: the first property.
 * `CoreLean.WilsonLoop.DomainSeq.collarDistGE_of_distGE`, `DomainSeq.IsDeep.of_distGE`: a point of
   a sequence of order at most `n + 1` at the `ℓ^∞`-distance `(d + 2) a_{n+1} + r` from the
@@ -43,21 +41,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 open Blocks
-
-/-- **The depth of `Ω_m(X)` is at most `20 M_c a_m`**, for `M₁ ≤ M_c`
-(`minimalDepth_le_two_mul`: `t_m ≤ 2 (27 + L) M_c a_{m-1}`, and `2 (27 + L) ≤ 20 L` as
-`L ≥ 3`).  Its home is next to `minimalDepth_le_two_mul` (`Core/MinimalSequenceDepth.lean`). -/
-theorem minimalDepth_le_twenty_mul {S : Scales} {eMc M₁ : ℕ} (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
-    minimalDepth S eMc M₁ m ≤ 20 * S.L ^ eMc * S.L ^ m := by
-  obtain _ | m := m
-  · simp
-  have h := minimalDepth_le_two_mul (S := S) (eMc := eMc) hM₁ (m + 1)
-  have h3 := S.three_le_L
-  rw [Nat.add_sub_cancel] at h
-  calc minimalDepth S eMc M₁ (m + 1) ≤ 2 * (27 + S.L) * S.L ^ eMc * S.L ^ m := h
-    _ ≤ 20 * S.L * S.L ^ eMc * S.L ^ m :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
-    _ = 20 * S.L ^ eMc * S.L ^ (m + 1) := by ring
 
 namespace DomainSeq
 
