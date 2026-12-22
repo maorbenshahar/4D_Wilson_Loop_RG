@@ -748,8 +748,10 @@ import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
+import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
 import CoreLean.WilsonLoop.Core.RIntegratedFields
 import CoreLean.WilsonLoop.Core.RIntegratedLaw
+import CoreLean.WilsonLoop.Core.RIntegratedTerm
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.RLabelComponents
 import CoreLean.WilsonLoop.Core.ROperation

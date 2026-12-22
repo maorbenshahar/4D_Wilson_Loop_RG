@@ -1,0 +1,364 @@
+import CoreLean.WilsonLoop.Core.RIntegratedLaw
+import CoreLean.WilsonLoop.Core.RIntegratedTerm
+import CoreLean.WilsonLoop.Core.ROperationLift
+import CoreLean.WilsonLoop.Core.StepBoxTests
+
+/-!
+# The state and the histories of a part of `𝐑`, the first class integrated out
+
+The part `(𝒳, 𝒳₁)` of the operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
+`def:r-operation`) on a term `τ_t` is, the old fields of the first class integrated out, the term
+`DensityTerm.ComponentForm.ROperationData.rIntegratedTerm` of `Core/RIntegratedTerm.lean`.  This
+file gives it the label, the data and the background of `thm:r-operation`(i) and the formation of
+`def:history`(iii), as `CoreTerm.rOperationCoreTerm` does for the form of the part which keeps the
+old fields.
+
+## Main definitions
+
+Let `D` be the integrals over the old fields of the components, for a component form `f` of `τ_t`.
+
+* `DensityTerm.ComponentForm.ROperationData.rHistory`: the history set of the new term.
+* `DensityTerm.ComponentForm.ROperationData.rCoreTerm`: the new term with its state, its formation
+  and its history set.
+* `DensityTerm.ComponentForm.ROperationData.rCoreForm`: its component form.
+
+## Main statements
+
+* `DensityTerm.ComponentForm.ROperationData.stateLocal_rCoreForm`: the state of the new term is
+  local in its component form if that of `τ_t` is in `f`.
+* `DensityTerm.ComponentForm.ROperationData.data_eq_toBlock_rCoreTerm`: the datum `V_n` on the bonds
+  with an end in the new `Ω_n` is the block field.
+* `DensityTerm.ComponentForm.ROperationData.hasHistorySupport_rCoreTerm`: the integrand of the new
+  term lives on its history set, where its test function does not vanish.
+* `DensityTerm.ComponentForm.ROperationData.ae_history_rCoreTerm`: almost every field at which the
+  new test function does not vanish lies in the new history set, if `τ_t` has this property and the
+  integrals over the first class do not vanish at almost every such field;
+  `DensityTerm.ComponentForm.ROperationData.mass_ne_zero_of_mem_rHistory`: they do not vanish on
+  the new history set.
+* `DensityTerm.ComponentForm.ROperationData.exists_oldPoint_mem_history`: over a field of the new
+  history set there is an old field in the old history set.
+
+## Implementation notes
+
+* **The state of `τ_t` is read at one old field** (`basePoint`), which has the base values in the
+  first class.  The new label does not read the old data on the layers `j < n` in `𝒵` nor the
+  pending variables of the first class, and on the bonds of the layer `n` with an end in `𝒵` the new
+  data are the new field `V_n` (`Label.RChoice.newData`).
+* **The history set.**  Many old fields lie over a field of the new term, those which the
+  coordinates of the integrals over the first class give.  The new field has a history if the old
+  history is satisfied, with `χ_n(Ω_n) ≠ 0`, on a set of coordinates of positive measure at which
+  the density of the integrals does not vanish.  "For some old field", which is what
+  `def:history`(iii)(a) reads, is a projection, which is not a Borel set in general.
+
+## References
+
+* Core, `def:r-operation`, the text after `lem:r-integrals`, `thm:r-operation`(i),
+  `def:history`(iii), `def:density`(i), (iv).
+-/
+
+open Finset MeasureTheory
+
+open scoped ENNReal NNReal
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+
+namespace DensityTerm.ComponentForm.ROperationData
+
+-- The unifier must not unfold the new label in the types of the fields.
+attribute [local irreducible] Label.rLabel
+
+variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
+  (D : f.ROperationData P) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+  (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+  (c : DensityConstants C G) (𝔱 : TransportRule G C.toScales) (ρ : t.label.RChoice)
+
+/-! ### The history set -/
+
+/-- The fields of the new term and the coordinates of the integrals over the first class at which
+the old field lies in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0`, and the density of the integrals
+does not vanish. -/
+def rHistoryPairs : Set (f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ × D.RCoord ρ) :=
+  {p | (D.oldPoint p.1 p.2 ∈ t.history ∧ t.testFunction c (D.oldPoint p.1 p.2) ≠ 0) ∧
+    D.rDens (D.rBlock p.1) p.2 ≠ 0}
+
+theorem measurableSet_rHistoryPairs : MeasurableSet (D.rHistoryPairs hL c ρ) := by
+  have hV : Measurable fun p : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ × D.RCoord ρ ↦
+    D.rBlock p.1 := (D.measurable_rBlock _ ρ).comp measurable_fst
+  have h := (D.measurable_rDens ρ).comp (hV.prodMk measurable_snd)
+  exact ((D.measurable_oldPoint _ ρ) (t.measurableSet_history.inter
+    (t.measurable_testFunction c (measurableSet_singleton 0).compl))).inter
+      (h (measurableSet_singleton 0).compl)
+
+/-- **The history set of the new term** (Core, `def:history`(iii)(a)): the fields over which the old
+fields in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` have positive measure. -/
+def rHistory : Set (f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) :=
+  {y | D.rν ρ {β | (y, β) ∈ D.rHistoryPairs hL c ρ} ≠ 0}
+
+theorem measurableSet_rHistory : MeasurableSet (D.rHistory hL c ρ) :=
+  measurable_measure_prodMk_left (D.measurableSet_rHistoryPairs hL c ρ)
+    (measurableSet_singleton 0).compl
+
+variable {D hL c ρ} in
+/-- **Over a field of the history set of the new term there is an old field of the history set of
+`τ_t`** with `χ_n(Ω_n) ≠ 0`, at coordinates where the density of the integrals does not vanish
+(Core, `def:history`(iii)(a)). -/
+theorem exists_oldPoint_mem_history {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ}
+    (hy : y ∈ D.rHistory hL c ρ) : ∃ β, (D.oldPoint y β ∈ t.history ∧
+      t.testFunction c (D.oldPoint y β) ≠ 0) ∧ D.rDens (D.rBlock y) β ≠ 0 :=
+  nonempty_of_measure_ne_zero hy
+
+/-! ### The term -/
+
+/-- **The part `(𝒳, 𝒳₁)` of `𝐑` on a term `τ_t`, the first class integrated out, with its new label,
+data and background** (Core, `thm:r-operation`(i), with the text after `lem:r-integrals` and the
+formation of `def:history`(iii)): the labelled term `rIntegratedTerm`, with the new data
+(`Label.RChoice.newData`) of the data of `τ_t` at `basePoint` and of the new field `V_n`, the
+background of the new label at the new data and the boundary fields of the new formation at it, the
+formation of the new label by the operation, and the history set `rHistory`.  The action, the
+fluctuation fields and the pending variables are those of `τ_t` at `basePoint`, as in
+`CoreTerm.rOperationCoreTerm`: the action of `thm:r-operation`(ii)–(iv) is not formed here. -/
+def rCoreTerm : CoreTerm C G n :=
+  let T := D.rIntegratedTerm hL 𝔫 r s ρ
+  let base : T.Field → t.Field := D.basePoint
+  have hbase : Measurable base := D.measurable_basePoint _ ρ
+  let data : T.Field → Data G C.toScales := fun y ↦ ρ.newData (t.data (base y)) (T.toBlock y)
+  have hdata : Measurable data :=
+    (t.measurable_data.comp hbase).rChoice_newData ρ T.measurable_toBlock
+  CoreTerm.ofComponents T t.Pending t.action data
+    (fun y ↦ T.label.background c.cubeTest 𝔱 (data y)) (fun y ↦ t.fluct (base y))
+    (fun y ↦ t.pending (base y))
+    (fun y ↦ (t.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n)).boundaryFields
+      c.boundaryParams (T.label.backgroundField c.cubeTest 𝔱 (data y)))
+    hdata ((T.label.measurable_background _ _).comp hdata) (t.measurable_fluct.comp hbase)
+    (t.measurable_pending.comp hbase)
+    ((Label.Formation.measurable_boundaryFields _).comp
+      ((T.label.measurable_backgroundField _ _).comp hdata))
+    (t.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n))
+    (D.rHistory hL c ρ) (D.measurableSet_rHistory hL c ρ)
+
+theorem toDensityTerm_rCoreTerm :
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).toDensityTerm = D.rIntegratedTerm hL 𝔫 r s ρ :=
+  rfl
+
+theorem label_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).label =
+    t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n) :=
+  rfl
+
+/-- The integrand of the new term is the integral over the old fields of the first class. -/
+theorem integrand_rCoreTerm :
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand = D.rIntegrand hL 𝔫 r s t.integrand :=
+  rfl
+
+theorem formation_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).formation =
+    t.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n) :=
+  rfl
+
+theorem action_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).action = t.action :=
+  rfl
+
+variable (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ)
+
+theorem toBlock_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).toBlock y = D.rBlock y :=
+  rfl
+
+/-- The data of the new term are the new data of the old data at `basePoint` and of the new field
+`V_n`. -/
+theorem data_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).data y =
+    ρ.newData (t.data (D.basePoint y)) (D.rBlock y) :=
+  rfl
+
+/-- The state of the new term: the new data, the background of the new label at them, the
+fluctuation fields and the pending variables of `τ_t` at `basePoint`, and the boundary fields of the
+new formation at the background. -/
+theorem state_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).state y =
+    ⟨(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).data y, (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).background y,
+      t.fluct (D.basePoint y), t.pending (D.basePoint y),
+      (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).boundaryField y⟩ :=
+  rfl
+
+/-- The fluctuation fields of the new term are those of `τ_t` at `basePoint`. -/
+theorem fluct_rCoreTerm :
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).fluct y = t.fluct (D.basePoint y) :=
+  (CoreTerm.fluct_apply _ _).trans (congrArg (·.fluct) (D.state_rCoreTerm hL 𝔫 r s c 𝔱 ρ y))
+
+/-- The pending variables of the new term are those of `τ_t` at `basePoint`. -/
+theorem pending_rCoreTerm :
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).pending y = t.pending (D.basePoint y) :=
+  (CoreTerm.pending_apply _ _).trans (congrArg (·.pending) (D.state_rCoreTerm hL 𝔫 r s c 𝔱 ρ y))
+
+/-- **The background of the new term is that of its label at its data** (Core,
+`thm:r-operation`(i)). -/
+theorem hasAxialBackground_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasAxialBackground c 𝔱 :=
+  fun _ _ ↦ rfl
+
+/-- The boundary fields of the new term are those of its formation at its background (Core,
+`def:other-terms`(ii)). -/
+theorem boundaryField_rCoreTerm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).boundaryField y =
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).formation.boundaryFields c.boundaryParams
+      ((D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).backgroundField y) :=
+  rfl
+
+/-! ### The component form and the locality of the state -/
+
+/-- **The component form of the new term** (Core, `def:density`(iv), `thm:r-operation`(v)). -/
+def rCoreForm : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).ComponentForm :=
+  D.rComponentForm hL 𝔫 r s ρ
+
+variable {D hL 𝔫 r s c 𝔱 ρ}
+
+omit [NeZero N] in
+/-- On the bonds with no end in `𝒵` the old field `V_n` at `basePoint` is the new one. -/
+theorem toBlock_basePoint_eq_of_notMem_region {b : Fin 4 × Site (C.cellNum n)}
+    (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    (hb : b ∉ C.bondsMeeting n t.label.ord_le ρ.region) :
+    t.toBlock (D.basePoint y) b.1 b.2 = D.rBlock y b.1 b.2 :=
+  D.toBlock_basePoint_eq y
+    (fun _ hX hbX ↦ hb (ρ.mem_bondsMeeting_region.2 ⟨_, hX, hbX⟩))
+    fun _ hX hbX ↦ hb ((hρ _ hX).treatedBoxBonds_subset_bondsMeeting_region hX hbX)
+
+/-- **The datum `V_n` of the new term on the bonds with an end in the new `Ω_n` is the block field**
+(Core, `def:density`(iv)), for a choice which treats small and old components and a term with this
+property. -/
+theorem data_eq_toBlock_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    (ht : ∀ x, ∀ b ∈ t.innerBonds, t.data x n b.1 b.2 = t.toBlock x b.1 b.2)
+    {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).innerBonds) :
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).data y n b.1 b.2 = D.rBlock y b.1 b.2 := by
+  rw [data_rCoreTerm]
+  by_cases hZ : b ∈ C.bondsMeeting n t.label.ord_le ρ.region
+  · exact Label.RChoice.newData_self_of_mem hZ
+  · rw [Label.rLabel_innerBonds] at hb
+    rw [Label.RChoice.newData_self_of_notMem hZ, ht _ _ ((mem_union.1 hb).resolve_right hZ)]
+    exact toBlock_basePoint_eq_of_notMem_region (hL := hL) y hρ hZ
+
+/-- **The state of the new term is local in its component form** (Core, `def:density`(iv),
+`thm:r-operation`(i), (v)): off the Haar distributed field `V_n` it reads the fields of the
+components only, if the state of `τ_t` does so in `f`, for a choice which treats small and old
+components. -/
+theorem stateLocal_rCoreForm (hρ : ρ.TreatsSmallOld P.toOperationParams) (hf : f.StateLocal) :
+    (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).StateLocal := by
+  have hsplit {y y' : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ} (h : y.2 = y'.2) :
+      (f.split (D.basePoint y)).2 = (f.split (D.basePoint y')).2 := by
+    simp only [basePoint, split_fibrePoint, h]
+  refine ⟨fun (y y' : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) (h : y.2 = y'.2) ↦ ?_,
+    fun (y y' : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) (h : y.2 = y'.2) ↦ ?_,
+    fun (y y' : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) (h : y.2 = y'.2) ↦ ?_⟩
+  rotate_left
+  · rw [fluct_rCoreTerm, fluct_rCoreTerm, hf.fluct_eq _ _ (hsplit h)]
+  · rw [pending_rCoreTerm, pending_rCoreTerm, hf.pending_eq _ _ (hsplit h)]
+  rw [data_rCoreTerm, data_rCoreTerm, toBlock_rCoreTerm]
+  funext j
+  rcases eq_or_ne j n with rfl | hj
+  · rw [Function.update_self]
+    funext μ x
+    by_cases hZ : (μ, x) ∈ C.bondsMeeting j t.label.ord_le ρ.region
+    · exact Label.RChoice.newData_self_of_mem hZ
+    · rw [Label.RChoice.newData_self_of_notMem hZ, hf.data_self]
+      exact toBlock_basePoint_eq_of_notMem_region (hL := hL) y hρ hZ
+  · rw [Function.update_of_ne hj, Label.RChoice.newData_of_ne hj, Label.RChoice.newData_of_ne hj,
+      hf.data_eq _ _ (hsplit h), Function.update_of_ne hj]
+
+/-! ### The support of the integrand -/
+
+omit [NeZero N] in
+/-- The coordinates at which a term of the new integrand does not vanish have positive measure where
+the new integrand does not vanish. -/
+theorem measure_ne_zero_of_rIntegrand_ne_zero {F : t.Field → ℂ}
+    {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ} (h : D.rIntegrand hL 𝔫 r s F y ≠ 0) :
+    D.rν ρ {β | F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ≠ 0} ≠ 0 := fun h0 ↦
+  h (integral_eq_zero_of_ae h0)
+
+/-- **The integrand of the new term lives on its history set, where its test function does not
+vanish** (Core, `def:density`(iv), `lem:box-tests`), for a term `τ_t` with this property whose
+integrand carries the tests of `lem:box-tests`, a choice which treats small and old components, the
+stages reading the tests of the constants, and integrals over the first class whose old fields lie
+over `V_n` on the slabs (`ComponentIntegral.IsOverSlab`). -/
+theorem hasHistorySupport_rCoreTerm (h : t.HasHistorySupport c)
+    (hb : t.HasBoxTests c P.toOperationParams) (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    (hD : ∀ X : ρ.first, (D.first X.2).IsOverSlab) :
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistorySupport c := by
+  intro (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) hy
+  have hm := measure_ne_zero_of_rIntegrand_ne_zero (D := D) (F := t.integrand) hy
+  have key {β : D.RCoord ρ}
+      (hβ : t.integrand (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ≠ 0) :
+      t.integrand (D.oldPoint y β) ≠ 0 ∧ D.rFactor hL 𝔫 r s y β ≠ 0 ∧
+        D.rDens (D.rBlock y) β ≠ 0 := by
+    obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.1 hβ
+    obtain ⟨h₂, h₃⟩ := mul_ne_zero_iff.1 (Complex.ofReal_ne_zero.1 h₂)
+    exact ⟨h₁, h₂, NNReal.coe_ne_zero.1 h₃⟩
+  refine ⟨fun h0 ↦ hm (measure_mono_null (fun β hβ ↦ ?_) h0), ?_⟩
+  · obtain ⟨h₁, -, h₃⟩ := key hβ
+    exact ⟨h _ h₁, h₃⟩
+  obtain ⟨β, hβ⟩ := nonempty_of_measure_ne_zero hm
+  obtain ⟨h₁, h₂, h₃⟩ := key hβ
+  refine c.historyTests.labelTest_rLabel_ne_zero hρ _ (fun b hb ↦ (D.toBlock_oldPoint_eq hD y β h₃
+    fun X hX hbX ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX)).symm)
+    (h _ h₁).2 (fun X hX ↦ hb _ h₁ X (hρ X hX)) fun X hX ↦ ?_
+  have := prod_ne_zero_iff.1 (left_ne_zero_of_mul (left_ne_zero_of_mul h₂)) X (ρ.first_subset hX)
+  rwa [decide_eq_true hX, Label.componentWeight_true, h𝔫] at this
+
+/-! ### Almost every field has a history -/
+
+/-- **The integrals over the first class do not vanish at a field of the new history set**: the
+clause on the masses in `ae_history_rCoreTerm` is necessary. -/
+theorem mass_ne_zero_of_mem_rHistory {y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ}
+    (hy : y ∈ D.rHistory hL c ρ) (X : ρ.first) :
+    (D.first X.2).mass (GField.restrict (t.label.offBoxBonds P X) (D.rBlock y)) ≠ 0 := by
+  have hV : Measurable fun β : D.RCoord ρ ↦ (D.rBlock y, β) := measurable_prodMk_left
+  have hm := (D.measurable_rDens ρ).comp hV
+  have h : ∫⁻ β, D.rDens (D.rBlock y) β ∂D.rν ρ ≠ 0 := fun h0 ↦
+    hy (measure_mono_null (fun β hβ ↦ ENNReal.coe_ne_zero.2 hβ.2)
+      (ae_iff.1 ((lintegral_eq_zero_iff hm.coe_nnreal_ennreal).1 h0)))
+  rw [lintegral_rDens] at h
+  exact prod_ne_zero_iff.1 h X (mem_univ X)
+
+/-- **Almost every field of the new term at which its test function does not vanish lies in its
+history set** (Core, `def:density`(iv), the last sentence, for the terms of `𝐑ϱ`), for a term `τ_t`
+with this property, a choice which treats small and old components, integrals over the first class
+which are changes of variables, and which do not vanish at almost every field at which the new test
+function does not.  At every old field over such a field, where the density of the integrals does
+not vanish, the old `χ_n(Ω_n)` does not vanish (`HistoryTests.labelTest_ne_zero_of_rLabel`), so
+almost every one lies in the history set of `τ_t` (`ae_ae_oldPoint`), and they have positive measure
+because the integrals do not vanish.  Neither the integrand of `τ_t` nor the factors of the
+operation are read, and the sets of the changes of variables are arbitrary. -/
+theorem ae_history_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    (hD : ∀ X : ρ.first, ∃ S, (D.first X.2).IsChangeOfVariables S)
+    (hae : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history)
+    (hmass : ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
+      (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 → ∀ X : ρ.first,
+        (D.first X.2).mass (GField.restrict (t.label.offBoxBonds P X)
+          ((D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).toBlock y)) ≠ 0) :
+    ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
+      (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
+        y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history := by
+  have hold : ∀ᵐ y ∂f.rMeasure P (C.lt_L_mul_R_of_le_L hL n) ρ r, ∀ᵐ β ∂D.rν ρ,
+      D.rDens (D.rBlock y) β ≠ 0 → t.testFunction c (D.oldPoint y β) ≠ 0 →
+        D.oldPoint y β ∈ t.history :=
+    D.ae_ae_oldPoint (p := fun x ↦ t.testFunction c x ≠ 0 → x ∈ t.history) hρ hD hae
+  filter_upwards [hold, hmass] with (y : f.RSpace P (C.lt_L_mul_R_of_le_L hL n) ρ) hy hm hχ
+  have hpos : ∫⁻ β, D.rDens (D.rBlock y) β ∂D.rν ρ ≠ 0 := by
+    rw [lintegral_rDens]
+    exact prod_ne_zero_iff.2 fun X _ ↦ hm hχ X
+  refine fun h0 ↦ hpos (lintegral_eq_zero_of_ae_eq_zero ?_)
+  have h0' : ∀ᵐ β ∂D.rν ρ, (y, β) ∉ D.rHistoryPairs hL c ρ := ae_iff.2 (by simpa using h0)
+  filter_upwards [hy, h0'] with β hβ hβ0
+  by_contra hne
+  have hd : D.rDens (D.rBlock y) β ≠ 0 := fun h ↦ hne (by simp [h])
+  have hχ' : t.testFunction c (D.oldPoint y β) ≠ 0 :=
+    c.historyTests.labelTest_ne_zero_of_rLabel hρ _ (fun b hb ↦ (D.toBlock_oldPoint_eq
+      (fun X ↦ let ⟨_, hS⟩ := hD X; hS.isOverSlab) y β hd
+        fun X hX hbX ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX)).symm) hχ
+  exact hβ0 ⟨⟨hβ hd hχ', hχ'⟩, hd⟩
+
+end DensityTerm.ComponentForm.ROperationData
+
+end WilsonLoop
+
+end CoreLean
