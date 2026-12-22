@@ -1,27 +1,33 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 import CoreLean.WilsonLoop.Core.CutoffIntegral
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 
 /-!
-# The support of the cut-off of the fluctuation integral
+# Measurability, bounds and analyticity of the fluctuation integral with a cut-off
 
 The cut-off `∏_b χ(g ‖A(b)‖)` of the fluctuation integral of a step (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:small-field-step`(iii), `eq:step-torus-identity`;
 `fluctIntegral`, `Core/CutoffIntegral.lean`) vanishes off the set `g ‖A(b)‖ ≤ t` (`fluctDomain`),
-which is compact for `g > 0`.  So the integrand reads its exponent `X` on this set only.  The
-statements hold for every finite set of bonds and every exponent.
+which is compact for `g > 0`.  So the integral reads its exponent `X` on this set only: it is
+Borel, bounded or analytic in a parameter as soon as the exponent is on this set.  The statements
+hold for every finite set of bonds, every form and every exponent.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.support_fluctCutoff_subset`: the support of the cut-off.
-* `CoreLean.WilsonLoop.integrable_fluctCutoff`: the cut-off is integrable for `g > 0`.
-* `CoreLean.WilsonLoop.measurable_fluctCutoff_mul_exp`, `CoreLean.WilsonLoop.fluctIntegrand_le`: the
-  integrand is Borel, or bounded, where the exponent is on the set `g ‖A(b)‖ ≤ t`.
+* `CoreLean.WilsonLoop.integrable_fluctIntegrand_of_bddAbove`: the integrand is integrable against
+  a finite measure when the exponent is Borel and bounded above on `g ‖A(b)‖ ≤ t`;
+  `integrable_fluctIntegrand_of_continuousOn`: when it is continuous there.
 * `CoreLean.WilsonLoop.integral_exp_mul_fluctIntegral_le`: the integral times `∫ e^{-Q/2} dA` is at
   most `e^C |{g ‖A(b)‖ ≤ t}|`, `C` a bound of `X - Q/2`.
+* `CoreLean.WilsonLoop.measurable_fluctIntegral`, `CoreLean.WilsonLoop.analyticAt_fluctIntegral`:
+  the integral is Borel, or real analytic, in a parameter of the form and of the exponent (Core,
+  `thm:fluctuation-integral`(ii)).
 
 ## References
 
-* Core `thm:small-field-step`(iii), `eq:step-torus-identity`.
+* Core `thm:small-field-step`(i), (iii), `thm:fluctuation-integral`, `eq:step-torus-identity`.
 -/
 
 open Filter Function MeasureTheory ProbabilityTheory
@@ -77,7 +83,24 @@ theorem measurable_fluctCutoff_mul_exp (hχ : IsStepCutoff χ t) {α : Type*} [M
   rw [h0]
   exact measurable_const
 
-/-! ### Bounds -/
+/-- **The integrand is Borel** where the exponent is Borel on the set `g ‖A(b)‖ ≤ t` which carries
+the cut-off. -/
+theorem measurable_fluctIntegrand (hχ : IsStepCutoff χ t) {X : (β → LieSpace hG) → ℝ}
+    (hX : Measurable ((fluctDomain hG g t).domRestrict X)) :
+    Measurable (fluctIntegrand χ g X) :=
+  measurable_fluctCutoff_mul_exp hχ measurable_id hX
+
+/-- **The fluctuation integral is Borel in a parameter** of the form and of the exponent, when the
+form is Borel and the exponent is Borel on the set `g ‖A(b)‖ ≤ t` which carries the cut-off, jointly
+in the parameter and the fluctuation. -/
+theorem measurable_fluctIntegral (hχ : IsStepCutoff χ t) {α : Type*} [MeasurableSpace α]
+    {Q : α → QuadraticForm ℝ (β → LieSpace hG)}
+    (hQ : Measurable fun p : α × (β → LieSpace hG) ↦ Q p.1 p.2) {X : α → (β → LieSpace hG) → ℝ}
+    (hX : Measurable ((Prod.snd ⁻¹' fluctDomain hG g t).domRestrict fun p ↦ X p.1 p.2)) :
+    Measurable fun x ↦ fluctIntegral (Q x) χ g (X x) :=
+  hQ.integral_gaussianOfForm (measurable_fluctCutoff_mul_exp hχ measurable_snd hX)
+
+/-! ### Bounds and integrability -/
 
 /-- **The integrand is at most `e^C`** where the exponent is at most `C` on the set
 `g ‖A(b)‖ ≤ t` which carries the cut-off. -/
@@ -89,6 +112,28 @@ theorem fluctIntegrand_le (hχ : IsStepCutoff χ t) (hg : 0 ≤ g) {X : (β → 
       (Real.exp_le_exp.2 (hC A hA))
   · rw [fluctIntegrand_eq_zero_of_notMem hχ X hA]
     positivity
+
+/-- **The integrand of the fluctuation integral is integrable** (Core,
+`thm:fluctuation-integral`, `thm:small-field-step`(iii)) against a finite measure, such as the
+Gaussian measure of a form, as soon as the exponent is Borel on the set `g ‖A(b)‖ ≤ t` which
+carries the cut-off and bounded above there. -/
+theorem integrable_fluctIntegrand_of_bddAbove (hχ : IsStepCutoff χ t) (hg : 0 ≤ g)
+    {μ : Measure (β → LieSpace hG)} [IsFiniteMeasure μ] {X : (β → LieSpace hG) → ℝ}
+    (hX : Measurable ((fluctDomain hG g t).domRestrict X))
+    (hb : BddAbove (X '' fluctDomain hG g t)) : Integrable (fluctIntegrand χ g X) μ := by
+  obtain ⟨C, hC⟩ := hb
+  refine .of_bound (measurable_fluctIntegrand hχ hX).aestronglyMeasurable (Real.exp C)
+    (.of_forall fun A ↦ ?_)
+  rw [Real.norm_of_nonneg (fluctIntegrand_nonneg hχ hg X A)]
+  exact fluctIntegrand_le hχ hg (fun A hA ↦ hC (Set.mem_image_of_mem _ hA)) A
+
+/-- **The integrand is integrable when its exponent is continuous on the set `g ‖A(b)‖ ≤ t`**, a
+compact set for `g > 0`. -/
+theorem integrable_fluctIntegrand_of_continuousOn (hχ : IsStepCutoff χ t) (hg : 0 < g)
+    {μ : Measure (β → LieSpace hG)} [IsFiniteMeasure μ] {X : (β → LieSpace hG) → ℝ}
+    (hX : ContinuousOn X (fluctDomain hG g t)) : Integrable (fluctIntegrand χ g X) μ :=
+  integrable_fluctIntegrand_of_bddAbove hχ hg.le hX.domRestrict.measurable
+    ((isCompact_fluctDomain hg t).bddAbove_image hX)
 
 /-- **The product of `∫ e^{-Q/2} dA` and the fluctuation integral is at most `e^C |𝒜|`**, `C` a
 bound of `X - Q/2` on the set `𝒜 = {g ‖A(b)‖ ≤ t}`: the density `e^{-Q/2}` of the Gaussian measure
@@ -114,5 +159,23 @@ theorem integral_exp_mul_fluctIntegral_le (hχ : IsStepCutoff χ t) (hg : 0 < g)
     exact fluctIntegrand_le hχ hg.le hC' A
   · rw [Set.indicator_of_notMem hA]
     exact (fluctIntegrand_eq_zero_of_notMem hχ _ hA).le
+
+/-! ### Analyticity -/
+
+/-- **The fluctuation integral is real analytic in a parameter** of the form and of the exponent
+(Core, `thm:fluctuation-integral`(ii)): when the form is analytic at `p₀` and positive definite
+there, and the exponent is jointly analytic in the parameter and the fluctuation at the points
+`(p₀, A)` of the compact set `g ‖A(b)‖ ≤ t` which carries the cut-off
+(`analyticAt_integral_smul_gaussianOfForm`). -/
+theorem analyticAt_fluctIntegral (hχ : IsStepCutoff χ t) (hg : 0 < g) {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {Q : E → QuadraticForm ℝ (β → LieSpace hG)} {p₀ : E}
+    (hQ : ∀ A, AnalyticAt ℝ (fun p ↦ Q p A) p₀) (hQ₀ : (Q p₀).PosDef)
+    {X : E → (β → LieSpace hG) → ℝ}
+    (hX : ∀ A ∈ fluctDomain hG g t, AnalyticAt ℝ (fun q : E × (β → LieSpace hG) ↦ X q.1 q.2)
+      (p₀, A)) :
+    AnalyticAt ℝ (fun p ↦ fluctIntegral (Q p) χ g (X p)) p₀ :=
+  analyticAt_integral_smul_gaussianOfForm hQ hQ₀ (isCompact_fluctDomain hg t)
+    (F := fun p A ↦ Real.exp (X p A)) (fun A hA ↦ (hX A hA).rexp) (integrable_fluctCutoff hχ hg)
+    (support_fluctCutoff_subset hχ)
 
 end CoreLean.WilsonLoop

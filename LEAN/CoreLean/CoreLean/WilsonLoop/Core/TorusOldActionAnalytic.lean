@@ -1,5 +1,4 @@
 import CoreLean.WilsonLoop.Core.TorusOldActionBound
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 
 /-!
@@ -33,8 +32,6 @@ at `p₀` for every family `U` analytic at `p₀` with `U(p₀)` in the set.
 
 ## Main statements
 
-* `integrable_torusFluctIntegrand_of_continuousOn`: the integrand of the fluctuation integral is
-  integrable when its exponent is continuous on the support `g ‖A(b)‖ ≤ t` of the cut-off.
 * `IsOldActionAnalyticChain.analyticAt_torusLevelFunctional`: the step functional of the level
   `j + 1` is analytic along the analytic families through the data of `𝒲_{j+1}`, when the old
   action `E_j` is analytic along those through the configurations of `𝒰_j`.
@@ -52,10 +49,10 @@ at `p₀` for every family `U` analytic at `p₀` with `U(p₀)` in the set.
   analytic (`analyticFamilyAt_fieldAverage`).  For the tori of the chain they are the regular
   configurations of the levels `≥ j`.
 * **The integral.**  The fluctuation integral is analytic in the data by
-  `analyticAt_integral_smul_gaussianOfForm`: its cut-off is supported in the compact set
+  `analyticAt_fluctIntegral`: its cut-off is supported in the compact set
   `g ‖A(b)‖ ≤ t` (`isCompact_fluctDomain`), its exponent is jointly analytic at the points of that
   set, and `Γ` is analytic in the data and positive definite.  It is positive, its integrand being
-  integrable (`integrable_torusFluctIntegrand_of_continuousOn`).
+  integrable (`integrable_fluctIntegrand_of_continuousOn`).
 * **Universes.**  The families are taken over real normed spaces of one universe `u`; the
   induction reads the moved minimisers over `E × TorusFluct`, of the universe of `E`.
 
@@ -84,21 +81,6 @@ section Torus
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {a₀v a₁v : ℝ}
-
-/-! ### The integrability of the integrand -/
-
-/-- **The integrand of the fluctuation integral is integrable when its exponent is continuous on
-the support of the cut-off**: the set `g ‖A(b)‖ ≤ t` is compact for `g > 0`
-(`isCompact_fluctDomain`), so the exponent is Borel and bounded above on it
-(`integrable_torusFluctIntegrand_of_bddAbove`). -/
-theorem integrable_torusFluctIntegrand_of_continuousOn {n : ℕ} {hn : n + 1 ≤ S.k} {χ : ℝ → ℝ}
-    {t g : ℝ} (hχ : IsStepCutoff χ t) (hg : 0 < g) {E : GField G S.size → ℝ}
-    {W : GField G (S.cellNum (n + 1))}
-    (hX : ContinuousOn (torusExponent hr hG S e he R a₀v a₁v n hn g E W) (fluctDomain hG g t)) :
-    Integrable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W)
-      (gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W)) :=
-  integrable_torusFluctIntegrand_of_bddAbove hr hG S e he R a₀v a₁v n hn hχ hg.le
-    hX.domRestrict.measurable ((isCompact_fluctDomain hg t).bddAbove_image hX)
 
 /-! ### Chains of data for the analyticity of the old action -/
 
@@ -233,9 +215,9 @@ old action `E_j` is analytic along the analytic families through `𝒰_j`, for a
 and a cut-off `χ_j` of the threshold `t_j`: the step functional is
 `log Z^{(j)}(U_{j+1}) + log ∫ χ_j(A) e^{X(W, A)} dμ_{Γ_W}(A)`; the normalisation is analytic and
 positive (`analyticAt_gaussianNormalisation`, `gaussianNormalisation_pos`), and the integral is
-analytic (`analyticAt_integral_smul_gaussianOfForm`: the cut-off is supported in the compact set
+analytic (`analyticAt_fluctIntegral`: the cut-off is supported in the compact set
 `g_j ‖A(b)‖ ≤ t_j`, the exponent is jointly analytic there, `analyticAt_torusExponent`) and
-positive (`fluctIntegral_pos`, `integrable_torusFluctIntegrand_of_continuousOn`). -/
+positive (`fluctIntegral_pos`, `integrable_fluctIntegrand_of_continuousOn`). -/
 theorem analyticAt_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     (hE : ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : E → GField G S.size}
       {p₀ : E}, GField.AnalyticFamilyAt U p₀ → U p₀ ∈ 𝒰 j →
@@ -246,27 +228,22 @@ theorem analyticAt_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     AnalyticAt ℝ (fun p ↦ torusLevelFunctional hr hG S e he R a₀v a₁v j (hj.trans hnk) g β χ
       (W p)) p₀ := by
   set hjk := hj.trans hnk
-  set K := fluctDomain hG (β := (torusStepSets S e he R j hjk).starBonds) (g j) (t j)
-  have hK : IsCompact K := isCompact_fluctDomain hg (t j)
-  have hX (A : TorusFluct hG S e he R j hjk) (hA : A ∈ K) :=
+  have hX (A : TorusFluct hG S e he R j hjk) (hA : A ∈ fluctDomain hG (g j) (t j)) :=
     h𝒲.analyticAt_torusExponent hj hE hW hW₀ hA
   -- the fluctuation integral is analytic in the parameter
   have hI : AnalyticAt ℝ (fun p ↦ torusFluctIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j)
-      (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p)) p₀ := by
-    simp only [torusFluctIntegral_eq_integral, torusFluctIntegrand_eq]
-    exact analyticAt_integral_smul_gaussianOfForm (h𝒲.analyticAt_torusGaussForm hj hW hW₀)
-      (h𝒲.posDef_torusGaussForm hj hW₀) hK (F := fun p A ↦ Real.exp (torusExponent hr hG S e he R
-        a₀v a₁v j hjk (g j) (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p) A))
-      (fun A hA ↦ (hX A hA).rexp) (integrable_fluctCutoff hχ hg)
-      (support_fluctCutoff_subset hχ)
-  -- and positive at `p₀`, its exponent being continuous on `K`
+      (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p)) p₀ :=
+    analyticAt_fluctIntegral hχ hg (h𝒲.analyticAt_torusGaussForm hj hW hW₀)
+      (h𝒲.posDef_torusGaussForm hj hW₀) hX
+  -- and positive at `p₀`, its exponent being continuous on the set `g_j ‖A(b)‖ ≤ t_j`
   have hcont : ContinuousOn (torusExponent hr hG S e he R a₀v a₁v j hjk (g j)
-      (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p₀)) K := fun A hA ↦
-    ((hX A hA).continuousAt.comp' (Continuous.prodMk_right p₀).continuousAt).continuousWithinAt
+      (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p₀)) (fluctDomain hG (g j) (t j)) :=
+    fun A hA ↦
+      ((hX A hA).continuousAt.comp' (Continuous.prodMk_right p₀).continuousAt).continuousWithinAt
   have hIpos : 0 < torusFluctIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j)
       (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p₀) :=
     fluctIntegral_pos (h𝒲.posDef_torusGaussForm hj hW₀) hχ hg.le
-      (integrable_torusFluctIntegrand_of_continuousOn hχ hg hcont)
+      (integrable_fluctIntegrand_of_continuousOn hχ hg hcont)
   have hZ := (analyticAt_log (h𝒲.gaussianNormalisation_pos hj hW₀)).comp_of_eq
     (h𝒲.analyticAt_gaussianNormalisation hj hW hW₀) rfl
   exact (hZ.add ((analyticAt_log hIpos).comp_of_eq hI rfl)).congr (.of_forall fun _ ↦ rfl)

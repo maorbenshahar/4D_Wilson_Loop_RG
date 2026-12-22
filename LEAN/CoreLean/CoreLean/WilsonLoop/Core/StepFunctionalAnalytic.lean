@@ -21,7 +21,7 @@ form `Γ_B` of the cut-off `χ^{(n)}(A)`, which vanishes off the compact set `g 
 analytic in `B` and positive definite at `0` (`analyticAt_stepGaussForm`,
 `eventually_isRealUnitAverage_posDef_stepGaussForm`), so the integral is analytic in `B` as soon
 as `X` is jointly analytic at the points `(0, A)` of the compact set
-(`analyticAt_integral_smul_gaussianOfForm`); it is positive at `0`
+(`analyticAt_fluctIntegral`); it is positive at `0`
 (`eventually_pos_stepFluctIntegral`), and its logarithm is analytic.
 
 ## Main statements
@@ -159,7 +159,7 @@ The fluctuation integral is the integral against `μ_{Γ_B}` of the cut-off, sup
 set `g ‖A(b)‖ ≤ t`, times `e^{X(B, A)}`, with `Γ_B` analytic in `B` and positive definite at `0`
 (`analyticAt_stepGaussForm`) and the exponent `X` jointly analytic on that set
 (`eventually_analyticAt_stepExponent`), so it is analytic in `B`
-(`analyticAt_integral_smul_gaussianOfForm`); it is positive at `0`
+(`analyticAt_fluctIntegral`); it is positive at `0`
 (`eventually_pos_stepFluctIntegral`). -/
 theorem eventually_analyticAt_fluctFunctional [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
@@ -176,15 +176,9 @@ theorem eventually_analyticAt_fluctFunctional [ConnectedSpace G.carrier] :
     ⟨(hχ j).1, (hχ j).2.trans (min_le_right _ _)⟩
   set hG := G.lieInput_of_compactSpace
   -- the fluctuation integral is analytic in the data
-  have hI : AnalyticAt ℝ (fun B ↦ ∫ A, torusCutoff hG (P.chainScales n m) P.e
-      Scales.le_mT_torusChain P.R n (P.succ_le_k_chainScales n m) (χ n) (g n) A •
-        Real.exp (torusExponent P.isLogRadius hG (P.chainScales n m) P.e Scales.le_mT_torusChain
-          P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) (g n) (P.stepOldAction g β χ n m)
-          (GField.expChart B) A) ∂gaussianOfForm (P.stepGaussForm n m B)) 0 :=
-    analyticAt_integral_smul_gaussianOfForm (hΓ n m hm) (hpd n m hm).self_of_nhds.2
-      (isCompact_fluctDomain (hg n) (t n))
-      (fun A hA ↦ by exact (hX g β χ t hg hχ₁ n m hm A hA).rexp)
-      (integrable_fluctCutoff (hχ n).1 (hg n)) (support_fluctCutoff_subset (hχ n).1)
+  have hI : AnalyticAt ℝ (P.stepFluctIntegral g β χ n m) 0 :=
+    analyticAt_fluctIntegral (hχ n).1 (hg n) (hΓ n m hm) (hpd n m hm).self_of_nhds.2
+      (hX g β χ t hg hχ₁ n m hm)
   exact (analyticAt_log (hpos g β χ t hg hχ₂ n m hm).self_of_nhds).comp hI
 
 /-- **The moment of the step functional splits** ([WL] `eq:beta-split` on the tori of the chain):

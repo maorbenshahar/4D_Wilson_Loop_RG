@@ -249,7 +249,7 @@ the configurations with averages in the chain: the Gaussian normalisation is
 (`measurable_gaussianNormalisation_torusBackground`), and the fluctuation integral is the integral
 against the Gaussian measures of the Borel family of forms `Γ` of an integrand Borel jointly in the
 datum and the fluctuation (`Measurable.integral_gaussianOfForm`): it vanishes off the set
-`g_j ‖A(b)‖ ≤ t_j` (`measurable_uncurry_torusFluctIntegrand`), and its exponent is Borel on it
+`g_j ‖A(b)‖ ≤ t_j` (`measurable_fluctIntegral`), and its exponent is Borel on it
 (`measurable_torusMovedExponent`). -/
 theorem measurable_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     (hE : Measurable ((torusAveragesIn hr S 𝒲 j).domRestrict
@@ -294,14 +294,11 @@ theorem measurable_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
       funext fun p ↦ torusExponent_eq_sub hr hG S e he R a₀v a₁v j _ _ _ _ _
     rw [key]
     exact hexp.sub (hEU.comp (measurable_fst.comp hs))
-  have hint := measurable_uncurry_torusFluctIntegrand hr hG S e he R a₀v a₁v j (hj.trans hnk) hχ
-    (W := fun W : 𝒲 (j + 1) ↦ (W : GField G (S.cellNum (j + 1)))) hF
   have hZ := measurable_gaussianNormalisation_torusBackground hU
     (fun W ↦ h𝒲.isCoordinateSetting hj W.2) (fun W ↦ h𝒲.isRealUnitAverage hj W.2) hΓ
   have hI : Measurable fun W : 𝒲 (j + 1) ↦ torusFluctIntegral hr hG S e he R a₀v a₁v j
-      (hj.trans hnk) (g j) (χ j) (torusOldAction hr hG S e he R a₀v a₁v g β χ j) W := by
-    simp only [torusFluctIntegral_eq_integral]
-    exact Measurable.integral_gaussianOfForm hΓ hint
+      (hj.trans hnk) (g j) (χ j) (torusOldAction hr hG S e he R a₀v a₁v g β χ j) W :=
+    measurable_fluctIntegral hχ (by with_reducible exact hΓ) hF
   exact (Real.measurable_log.comp hZ).add (Real.measurable_log.comp hI)
 
 /-- **The old action of every level is Borel on the configurations whose averages lie in the

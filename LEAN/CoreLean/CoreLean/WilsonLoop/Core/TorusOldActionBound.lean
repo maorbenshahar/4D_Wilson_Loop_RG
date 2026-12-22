@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.CutoffIntegralBound
 import CoreLean.WilsonLoop.Core.StepFunctional
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 
 /-!
 # The old action of a torus at the minimal configurations of its averages
@@ -45,9 +44,6 @@ the fluctuations of the step `j → j + 1`.
 
 ## Main statements
 
-* `integrable_torusFluctIntegrand_of_bddAbove`: **the integrand of the fluctuation integral is
-  integrable** against the Gaussian measure of `Γ` as soon as the exponent is Borel on the set
-  `g ‖A(b)‖ ≤ t` which carries the cut-off and bounded above there.
 * `torusFluctIntegral_eq_exp_mul`: the fluctuation integral is `e^{-E(U_{n+1})}` times the moved
   integral; `gaussianNormalisation_mul_torusMovedIntegral_le`: `Z^{(n)}` times the moved integral is
   at most `z e^C |𝒜|`, `C` a bound of the moved exponent less `⟨A, Γ A⟩/2` on the set
@@ -99,50 +95,7 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : 
   (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
   (n : ℕ) (hn : n + 1 ≤ S.k)
 
-/-! ### The integrability -/
-
-/-- **The integrand is Borel jointly in a parameter of the field and in the fluctuation** where the
-exponent is Borel on the set `g ‖A(b)‖ ≤ t` which carries the cut-off
-(`measurable_fluctCutoff_mul_exp`). -/
-theorem measurable_uncurry_torusFluctIntegrand {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t)
-    {α : Type*} [MeasurableSpace α] {E : GField G S.size → ℝ}
-    {W : α → GField G (S.cellNum (n + 1))}
-    (hE : Measurable ((Prod.snd ⁻¹' fluctDomain hG g t).domRestrict
-      fun p : α × TorusFluct hG S e he R n hn ↦
-        torusExponent hr hG S e he R a₀v a₁v n hn g E (W p.1) p.2)) :
-    Measurable (Function.uncurry fun x ↦
-      torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E (W x)) := by
-  simp only [Function.uncurry_def, torusFluctIntegrand_eq]
-  exact measurable_fluctCutoff_mul_exp hχ measurable_snd hE
-
-/-- **The integrand is Borel** where the exponent is Borel on the set `g ‖A(b)‖ ≤ t` which carries
-the cut-off (`measurable_fluctCutoff_mul_exp`). -/
-theorem measurable_torusFluctIntegrand {χ : ℝ → ℝ} {t g : ℝ} (hχ : IsStepCutoff χ t)
-    {E : GField G S.size → ℝ} {W : GField G (S.cellNum (n + 1))}
-    (hE : Measurable ((fluctDomain hG g t).domRestrict
-      (torusExponent hr hG S e he R a₀v a₁v n hn g E W))) :
-    Measurable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W) :=
-  measurable_fluctCutoff_mul_exp hχ measurable_id hE
-
-/-- **The integrand of the fluctuation integral is integrable** (Core,
-`thm:fluctuation-integral`, `thm:small-field-step`(iii)) against the Gaussian measure of `Γ`, a
-finite measure, as soon as the exponent `Σ_Y 𝐕(Y; A)` is Borel on the set `g ‖A(b)‖ ≤ t` which
-carries the cut-off and bounded above there: the integrand is then Borel and at most `e^C`, `C` a
-bound of the exponent there. -/
-theorem integrable_torusFluctIntegrand_of_bddAbove {χ : ℝ → ℝ} {t g : ℝ}
-    (hχ : IsStepCutoff χ t) (hg : 0 ≤ g) {E : GField G S.size → ℝ}
-    {W : GField G (S.cellNum (n + 1))}
-    (hE : Measurable ((fluctDomain hG g t).domRestrict
-      (torusExponent hr hG S e he R a₀v a₁v n hn g E W)))
-    (hb : BddAbove (torusExponent hr hG S e he R a₀v a₁v n hn g E W '' fluctDomain hG g t)) :
-    Integrable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W)
-      (gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W)) := by
-  obtain ⟨C, hC⟩ := hb
-  refine Integrable.of_bound
-    (measurable_torusFluctIntegrand hr hG S e he R a₀v a₁v n hn hχ hE).aestronglyMeasurable
-    (Real.exp C) (Eventually.of_forall fun A ↦ ?_)
-  exact (Real.norm_of_nonneg (fluctIntegrand_nonneg hχ hg _ A)).trans_le
-    (fluctIntegrand_le hχ hg (fun A hA ↦ hC (Set.mem_image_of_mem _ hA)) A)
+/-! ### The moved integral -/
 
 /-- **The form `Γ` is bounded on the set `g ‖A(b)‖ ≤ t`**, a compact set for `g > 0`
 (`isCompact_fluctDomain`), `Γ` being continuous. -/
@@ -151,8 +104,6 @@ theorem bddAbove_torusGaussForm_image {g : ℝ} (hg : 0 < g) (t : ℝ)
     BddAbove (torusGaussForm hr hG S e he R a₀v a₁v n hn W '' fluctDomain hG g t) :=
   (isCompact_fluctDomain hg t).bddAbove_image
     (QuadraticMap.continuous_of_finiteDimensional _).continuousOn
-
-/-! ### The moved integral -/
 
 /-- **The moved exponent** `𝐏^{(n)}(g; A) + E(U_n(A))` (`torusMovedExponent_eq`): the exponent
 `Σ_Y 𝐕(Y; A)` of the fluctuation integral (`torusExponent`, Core `eq:localised-action`) without its
@@ -350,7 +301,7 @@ families on the spaces of pairs, `def:regular-terms`), for cut-offs `χ_j` of th
 and couplings `g_j > 0`: by induction on the levels, through the cancellation
 (`torusOldAction_succ_eq_log`).  At a configuration `U` of `𝒰_{j+1}` the moved exponent is bounded
 by the bounds of the remainder, of `Γ` on a compact set and of `E_j` on `𝒰_j`, so the fluctuation
-integral converges and is positive (`integrable_torusFluctIntegrand_of_bddAbove`,
+integral converges and is positive (`integrable_fluctIntegrand_of_bddAbove`,
 `fluctIntegral_pos`); `Z^{(j)}` times the moved integral is at most `z e^C |𝒜|`
 (`gaussianNormalisation_mul_torusMovedIntegral_le`), `C` the sum of the bounds of `𝐏 - ⟨A, Γ A⟩/2`
 and of `E_j`; and the term `-β_{j+1} A(U)` is bounded, the action being bounded
@@ -397,8 +348,8 @@ theorem IsOldActionChain.bddAbove_image_torusOldAction {hnk : n ≤ S.k}
         (torusExponent hr hG S e he R a₀v a₁v j hjk (g j) E W)) := by
       rw [funext (torusExponent_eq_sub hr hG S e he R a₀v a₁v j hjk (g j) E W)]
       exact hE'.sub_const _
-    have hint := integrable_torusFluctIntegrand_of_bddAbove hr hG S e he R a₀v a₁v j hjk hχj
-      hgj.le hE
+    have hint := integrable_fluctIntegrand_of_bddAbove hχj hgj.le
+      (μ := gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v j hjk W)) hE
       ⟨CP + Cj + CΓ / 2 - E (torusBackground hr hG S e he R a₀v a₁v (j + 1) hjk W),
         Set.forall_mem_image.2 fun A hA ↦ by
           rw [torusExponent_eq_sub]

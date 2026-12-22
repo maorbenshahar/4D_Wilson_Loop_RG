@@ -14,7 +14,8 @@ Gaussian measure of a quadratic form `Q`, with a cut-off `χ` of the fluctuation
 `X(A) = Σ_Y 𝐕(Y; A)`.  This file defines it for every finite set of bonds, every form and every
 exponent, and gives what does not read the lattice of the step: the relation to the integral of
 `eq:data-integral`, the constants of the exponent, the form with the Lebesgue measure and the
-positivity.  What reads the support of the cut-off is in `Core/CutoffIntegralBound.lean`.
+positivity.  The measurability, the bounds and the analyticity are in
+`Core/CutoffIntegralBound.lean`.
 
 ## Main definitions
 
