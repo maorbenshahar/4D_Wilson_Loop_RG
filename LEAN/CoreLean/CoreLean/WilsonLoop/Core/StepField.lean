@@ -453,8 +453,8 @@ setting of the coordinates with the fixed field, and has the averages `W` on `�
 `thm:step-identity` asks "the hypotheses of `thm:fluctuation-coordinates` and
 `thm:background-field` for the parameters"; here they are this statement at each region and each
 field `V^{out}_n`, the form in which `coarseAverage_glue_fluctCoord`, `exists_fluctCoord_eq` and
-`integral_eq_integral_fluctCoord` take them.  It follows from the Core's conditions on `ε̂`, in the
-setting of `thm:minimiser` with the mean transports (`UsesMeanTransports`), by
+`integral_smul_eq_integral_fluctCoord` take them.  It follows from the Core's conditions on `ε̂`, in
+the setting of `thm:minimiser` with the mean transports (`UsesMeanTransports`), by
 `HistoryTests.exists_isStepReferenceFamily` (`Core/StepReferenceFamily.lean`). -/
 def IsStepReferenceFamily (ε : ℝ) (Vo : GField G (C.cellNum n)) : Prop :=
   IsReferenceFamily H.cubeTest.hr (ℓ.stepCoordinateSets hLR Ω)

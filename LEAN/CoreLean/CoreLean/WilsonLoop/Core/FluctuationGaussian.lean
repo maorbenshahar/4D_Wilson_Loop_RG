@@ -55,8 +55,8 @@ finite-dimensional real inner product space `F` (the Core's case is `F = 𝔤`,
 
 * **The functions `T → F`** carry the supremum norm and the product of the Lebesgue measures of
   `F`, as the integration variables of `thm:fluctuation-coordinates` do
-  (`CoreLean.WilsonLoop.integral_eq_integral_fluctCoord`); the Euclidean structure of the Core is
-  the separate bilinear form `fluctPairing`.  The Gaussian measure `μ_Q` is
+  (`CoreLean.WilsonLoop.integral_smul_eq_integral_fluctCoord`); the Euclidean structure of the Core
+  is the separate bilinear form `fluctPairing`.  The Gaussian measure `μ_Q` is
   `ProbabilityTheory.gaussianOfForm Q`; it does not depend on the normalisation of the Lebesgue
   measure.
 * **Quadratic forms.**  The Core's forms are quadratic forms `B̃ ↦ ⟨C B̃, Δ^{(n)} C B̃⟩`; their
