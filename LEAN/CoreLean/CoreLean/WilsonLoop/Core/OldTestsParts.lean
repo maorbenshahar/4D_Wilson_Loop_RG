@@ -4,30 +4,28 @@ import CoreLean.WilsonLoop.Core.OldTests
 # The parts of `lem:old-tests`
 
 Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
-`OldTestsConstants.Holds`, `Core/OldTests.lean`) has three parts, whose proofs fall into five
-independent arguments:
+`OldTestsConstants.Holds`, `Core/OldTests.lean`) has three parts, which are here five statements:
 
 * (i), first statement: the old plaquette tests pass on the new region, `f_□(V_n) ≤ ε_n`.  The
   Core compares, on `□^{∼2}`, the minimiser of a cube of `𝗌_n` with that of the cube of `𝗌_{n+1}`
   which contains it.
 * (i), second statement: `‖V_{n,𝔱}(y, x) - 1‖ < ε_n`, from the deviation tests and the continuity
-  of the transports (`lem:moved-transports`).
+  of the transports (`lem:moved-transports`(ii), (iii)).
 * (ii), first assertion: the data of the new sequence are regular, from the plaquette tests of the
   step alone.
 * (ii), second and third assertions: the minimal configuration `U_{n+1}` of the new data has small
   plaquettes on `Ω_{n+1}`, and `V^{(n)}` is close to `V_n` on `𝖻(Ω_{n+1})`.  The Core compares
-  `U_{n+1}` with the minimisers of the cubes of `Ω_{n+1}`, as in (i).
+  `U_{n+1}` with the minimisers of the cubes of `Ω_{n+1}`, as in (i); its proof uses the first
+  assertion of (ii) and the second statement of (i).
 * (iii), first claim: `V^{(n)}` is close to the reference fields `V^{(n)}_{□'}` of the cubes with
   `□'^{∼4} ⊂ Ω_{n+1}`: this is `lem:localised-background`(iii) with `Y = □'^{∼4}`.
 
 This file states each of them as a property of the numbers and the tests, so that they can be
-proved apart, and the numbers of the parts can be combined: they form a semilattice.
+proved apart.  Each holds at all smaller numbers when it holds at some, so that the numbers of the
+parts can be combined at their infimum (`OldTestsConstants.instSemilatticeInf`).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.OldTestsConstants.instSemilatticeInf`: the infimum `O ⊓ O'` of two systems
-  of numbers (the smaller `c₈` and `δ₂`, the larger `C₁₂`), at which whatever holds at all smaller
-  numbers than `O` or than `O'` holds.
 * `CoreLean.WilsonLoop.OldTestsConstants.PlaquetteTestsHold`,
   `CoreLean.WilsonLoop.OldTestsConstants.TransportsHold`: the two statements of (i) at the numbers.
 * `CoreLean.WilsonLoop.OldTestsConstants.NewDataRegular`,
@@ -40,12 +38,15 @@ proved apart, and the numbers of the parts can be combined: they form a semilatt
 
 * `CoreLean.WilsonLoop.OldTestsConstants.holds_iff`: the conclusion of the lemma is the
   conjunction of the five.
+* `CoreLean.WilsonLoop.OldTestsConstants.exists_forall_le_and`: statements which hold at all
+  small numbers, for every block size beyond a bound, hold together.
+* `OldTestsConstants.PlaquetteTestsHold.mono`, `TransportsHold.mono`, `NewDataRegular.mono`,
+  `NewBackgroundHolds.mono`, `ReferenceFieldHolds.mono`: each part holds at smaller numbers.
 
 ## Implementation notes
 
 The fields of the structures are those of `OldTestsConstants.Holds`, with their names, and `Holds`
-is their conjunction (`holds_iff`); `Holds` is to extend them.  The semilattice of the numbers
-belongs with their order in `Core/OldTests.lean`.
+is their conjunction (`holds_iff`); `Holds` is to extend them.
 
 ## References
 
@@ -72,35 +73,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace OldTestsConstants
 
-/-! ### The infimum of the numbers -/
-
-/-- **The numbers of `lem:old-tests` form a semilattice**: the infimum of `O` and `O'` has the
-smaller `c₈`, the smaller rate `δ₂` and the larger `C₁₂`.  A statement which holds at all numbers
-below `O` and another which holds at all numbers below `O'` both hold at `O ⊓ O'`: so are the
-numbers of the parts of the lemma combined ("`c₈` is taken so small and `C₁₂` so large that the
-inequalities which are used hold"). -/
-instance instSemilatticeInf : SemilatticeInf OldTestsConstants :=
-  { (inferInstance : PartialOrder OldTestsConstants) with
-    inf := fun O O' ↦
-      { c₈ := min O.c₈ O'.c₈
-        C₁₂ := max O.C₁₂ O'.C₁₂
-        δ₂ := min O.δ₂ O'.δ₂
-        c₈_pos := lt_min O.c₈_pos O'.c₈_pos
-        C₁₂_nonneg := O.C₁₂_nonneg.trans (le_max_left _ _)
-        δ₂_pos := lt_min O.δ₂_pos O'.δ₂_pos }
-    inf_le_left := fun _ _ ↦ ⟨min_le_left _ _, min_le_left _ _, le_max_left _ _⟩
-    inf_le_right := fun _ _ ↦ ⟨min_le_right _ _, min_le_right _ _, le_max_right _ _⟩
-    le_inf := fun _ _ _ h h' ↦ ⟨le_min h.1 h'.1, le_min h.2.1 h'.2.1, max_le h.2.2 h'.2.2⟩ }
-
-@[simp]
-theorem inf_c₈ (O O' : OldTestsConstants) : (O ⊓ O').c₈ = min O.c₈ O'.c₈ := rfl
-
-@[simp]
-theorem inf_C₁₂ (O O' : OldTestsConstants) : (O ⊓ O').C₁₂ = max O.C₁₂ O'.C₁₂ := rfl
-
-@[simp]
-theorem inf_δ₂ (O O' : OldTestsConstants) : (O ⊓ O').δ₂ = min O.δ₂ O'.δ₂ := rfl
-
 /-! ### The parts -/
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
@@ -124,7 +96,13 @@ cube system: at every step and every gauge field `V_n` under the hypotheses on t
 cubes of `Ω^{∼2}_{n+1}` do not vanish (`HistoryTests.StepTestsPass`),
 `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for the points `x` of `T^{(n)}` whose block of order one has its
 centre `y` in `Ω^∼_{n+1}`, for the transport rule `𝔱` of the tests.  This is the second field of
-`OldTestsConstants.Holds`. -/
+`OldTestsConstants.Holds`.
+
+The rule of the tests is an abstract `TransportRule` (ledger #117), while the Core's is `ax` or
+`m`.  Tentative: the statement is probably false for an abstract rule, one whose transports carry
+a central factor which jumps with the field; a debt of the ledger.  The fix is to add to
+`transport_lt` the property of the rule which the Core's proof uses, the bounds of
+`lem:moved-transports`(ii), (iii), which hold for `ax` and `m`. -/
 structure TransportsHold (O : OldTestsConstants) (H : HistoryTests C G) : Prop where
   /-- `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and `x ∈ B^1(y)`. -/
   transport_lt : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
@@ -214,6 +192,62 @@ theorem holds_iff :
     fun h ↦ ⟨h.1.plaquetteTest_le, h.2.1.transport_lt, h.2.2.1.isRegularData,
       h.2.2.2.1.hasSmallPlaquettes, h.2.2.2.1.bondDeviation_le,
       h.2.2.2.2.bondDeviation_cubeReferenceField_le⟩⟩
+
+/-! ### Statements at all small numbers -/
+
+/-- **Two statements which hold at all small numbers hold together**: if for every block size
+`M_c = L^e` beyond a bound each of two statements holds at all numbers of `lem:old-tests` below
+some numbers, then so do both, at the infimum of the numbers and the larger of the bounds.  The
+parts of `lem:old-tests` are stated in this form ("`c₈` so small and `C₁₂` so large that the
+inequalities which are used hold") and combined by this. -/
+theorem exists_forall_le_and {p q : ℕ → OldTestsConstants → Prop}
+    (hp : ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀, p e O)
+    (hq : ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀, q e O) :
+    ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀, p e O ∧ q e O := by
+  obtain ⟨e₁, h₁⟩ := hp
+  obtain ⟨e₂, h₂⟩ := hq
+  refine ⟨max e₁ e₂, fun e he ↦ ?_⟩
+  obtain ⟨O₁, hO₁⟩ := h₁ e (le_of_max_le_left he)
+  obtain ⟨O₂, hO₂⟩ := h₂ e (le_of_max_le_right he)
+  exact ⟨O₁ ⊓ O₂, fun O hO ↦ ⟨hO₁ O (hO.trans inf_le_left), hO₂ O (hO.trans inf_le_right)⟩⟩
+
+/-! ### The parts at smaller numbers -/
+
+variable {O' : OldTestsConstants}
+
+/-- The first statement of `lem:old-tests`(i) holds at smaller numbers, at which the hypotheses
+on the numbers are stronger (`HistoryTests.OldTestsNumbers.mono`). -/
+theorem PlaquetteTestsHold.mono (h : O.PlaquetteTestsHold H) (hle : O' ≤ O) :
+    O'.PlaquetteTestsHold H where
+  plaquetteTest_le n hk ℓ σ Vn hnum := h.plaquetteTest_le n hk ℓ σ Vn (hnum.mono hle)
+
+/-- The second statement of `lem:old-tests`(i) holds at smaller numbers. -/
+theorem TransportsHold.mono (h : O.TransportsHold H) (hle : O' ≤ O) : O'.TransportsHold H where
+  transport_lt n hk ℓ σ Vn hnum := h.transport_lt n hk ℓ σ Vn (hnum.mono hle)
+
+/-- The first assertion of `lem:old-tests`(ii) holds at smaller numbers. -/
+theorem NewDataRegular.mono (h : O.NewDataRegular H eM₁ R₂) (hle : O' ≤ O) :
+    O'.NewDataRegular H eM₁ R₂ where
+  isRegularData n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg :=
+    h.isRegularData n hk ℓ σ hLR Vn V heM₁ W ε (hnum.mono hle) hP (hreg.mono hle)
+
+/-- The second and third assertions of `lem:old-tests`(ii) hold at smaller numbers, with their
+larger `C₁₂`. -/
+theorem NewBackgroundHolds.mono (h : O.NewBackgroundHolds H eM₁ R₂ B₃) (hle : O' ≤ O) :
+    O'.NewBackgroundHolds H eM₁ R₂ B₃ where
+  hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg :=
+    h.hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε (hnum.mono hle) hT (hreg.mono hle)
+  bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg b hb :=
+    (h.bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε (hnum.mono hle) hT (hreg.mono hle) b hb).trans
+      (mul_le_mul_left (ENNReal.ofReal_le_ofReal hle.2.2) _)
+
+/-- The first claim of `lem:old-tests`(iii) holds at smaller numbers, at which its bound is larger
+(`OldTestsConstants.ofReal_tailBound_mul_le_of_le`). -/
+theorem ReferenceFieldHolds.mono (h : O.ReferenceFieldHolds H eM₁ R₂) (hle : O' ≤ O) :
+    O'.ReferenceFieldHolds H eM₁ R₂ where
+  bondDeviation_cubeReferenceField_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hP hreg c hc b hb :=
+    (h.bondDeviation_cubeReferenceField_le n hk ℓ σ hLR Vn V heM₁ W ε (hnum.mono hle) hP
+      (hreg.mono hle) c hc b hb).trans (ofReal_tailBound_mul_le_of_le hle C (n + 1) ε)
 
 end OldTestsConstants
 

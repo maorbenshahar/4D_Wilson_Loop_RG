@@ -267,6 +267,33 @@ variable {O}
 theorem le_def {O' : OldTestsConstants} : O' ≤ O ↔ O'.c₈ ≤ O.c₈ ∧ O'.δ₂ ≤ O.δ₂ ∧ O.C₁₂ ≤ O'.C₁₂ :=
   Iff.rfl
 
+/-- **The numbers of `lem:old-tests` form a semilattice**: the infimum of `O` and `O'` has the
+smaller `c₈`, the smaller rate `δ₂` and the larger `C₁₂`.  A statement which holds at all numbers
+below `O` and another which holds at all numbers below `O'` both hold at `O ⊓ O'`: so are the
+numbers of the parts of the lemma combined ("`c₈` is taken so small and `C₁₂` so large that the
+inequalities which are used hold"). -/
+instance instSemilatticeInf : SemilatticeInf OldTestsConstants :=
+  { (inferInstance : PartialOrder OldTestsConstants) with
+    inf := fun O O' ↦
+      { c₈ := min O.c₈ O'.c₈
+        C₁₂ := max O.C₁₂ O'.C₁₂
+        δ₂ := min O.δ₂ O'.δ₂
+        c₈_pos := lt_min O.c₈_pos O'.c₈_pos
+        C₁₂_nonneg := O.C₁₂_nonneg.trans (le_max_left _ _)
+        δ₂_pos := lt_min O.δ₂_pos O'.δ₂_pos }
+    inf_le_left := fun _ _ ↦ ⟨min_le_left _ _, min_le_left _ _, le_max_left _ _⟩
+    inf_le_right := fun _ _ ↦ ⟨min_le_right _ _, min_le_right _ _, le_max_right _ _⟩
+    le_inf := fun _ _ _ h h' ↦ ⟨le_min h.1 h'.1, le_min h.2.1 h'.2.1, max_le h.2.2 h'.2.2⟩ }
+
+@[simp]
+theorem inf_c₈ (O O' : OldTestsConstants) : (O ⊓ O').c₈ = min O.c₈ O'.c₈ := rfl
+
+@[simp]
+theorem inf_C₁₂ (O O' : OldTestsConstants) : (O ⊓ O').C₁₂ = max O.C₁₂ O'.C₁₂ := rfl
+
+@[simp]
+theorem inf_δ₂ (O O' : OldTestsConstants) : (O ⊓ O').δ₂ = min O.δ₂ O'.δ₂ := rfl
+
 /-- The numbers with a smaller rate are smaller. -/
 theorem withδ₂_le {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂) : O.withδ₂ δ hδ ≤ O :=
   ⟨le_rfl, hle, le_rfl⟩
@@ -631,7 +658,9 @@ structure Holds (O : OldTestsConstants) (H : HistoryTests C G) (eM₁ R₂ : ℕ
   the cubes `□'` of `𝗌_{n+1}` with `□'^{∼4} ⊂ Ω_{n+1}` and `b ∈ (□'^{∼2})^*`.  The tests of
   `def:step-regions`(iii) are not needed, and of the regularity only that of the new data
   (`OldTestsNewRegular`), as the Core says in the proofs of (iii) and of `lem:step-term`.  The
-  tests (i) are needed: the proof takes the cube minimiser `U'` of `eq:old-tests-regular`. -/
+  tests (i) are a hypothesis of the Core's lemma, kept here; the proof does not use them
+  (`MinimiserConstants.IsLocalisedBackgroundConstants.bondDeviation_cubeReferenceField_le`,
+  `Core/OldTestsReference.lean`, is the bound without them). -/
   bondDeviation_cubeReferenceField_le : ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n)
     (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n))
     (V : Data G C.toScales) (heM₁ : eM₁ ≤ C.mT + C.k)

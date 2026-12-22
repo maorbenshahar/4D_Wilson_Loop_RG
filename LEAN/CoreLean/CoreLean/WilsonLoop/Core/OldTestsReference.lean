@@ -90,8 +90,7 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e h
 /-- **The sequence localised to a set `X ⊆ Ω_p` is the minimal sequence of `X`** (Core,
 `def:localised-sequence`, and the proof of `lem:old-tests`(iii): "the minimal sequence of `W'` of
 the order `n + 1`, whose domains are contained in `W' ⊂ Ω_{n+1}` and hence in those of the new
-sequence"): the domains `Ω_i(X)`, `1 ≤ i ≤ p`, lie in `X ⊆ Ω_p ⊆ Ω_i`.  Its home is next to
-`DomainSeq.localisedSeq` (`Core/LocalisedSequence.lean`). -/
+sequence"): the domains `Ω_i(X)`, `1 ≤ i ≤ p`, lie in `X ⊆ Ω_p ⊆ Ω_i`. -/
 theorem localisedSeq_eq_minimalSeq (hX : X ⊆ D.Ω p) :
     D.localisedSeq eMc M₁ X heMc heMc_le hR p hp = minimalSeq S eMc M₁ X heMc p hp := by
   refine DomainSeq.ext (funext fun i ↦ ?_)
@@ -295,7 +294,7 @@ The sequence and the minimal sequence of `□'^{∼4}` form a setting of the lem
 theorem IsLocalisedBackgroundConstants.bondDeviation_cubeMinimiser_le
     (hQ : K.IsLocalisedBackgroundConstants hr hG eMc Q) (hL : C.L = L) {heMc : eMc ≤ C.mT}
     (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) {e : ℕ} {he : e ≤ C.mT} {R : ℕ}
-    [NeZero R] {D : DomainSeq C.toScales e he R} (hfits : K.Fits D) (heMc_le : eMc ≤ e)
+    {D : DomainSeq C.toScales e he R} (hfits : K.Fits D) (heMc_le : eMc ≤ e)
     (hR : 27 ≤ R) {heM₁ : K.eM₁ ≤ C.mT + C.k} {W : D.Support K.eM₁ heM₁ K.R₂} {n : ℕ}
     {hk : n < C.k} (hD : D.Ω (n + 2) = ∅) (hR50 : 50 ≤ C.R (n + 1)) {V : Data G C.toScales}
     {V' : GField G (C.cellNum (n + 1))} {Vn : GField G (C.cellNum n)} {ε : ℝ}
@@ -310,6 +309,7 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_cubeMinimiser_le
         (evaluationField hr (cubeSeq C eMc K.M₁ heMc (n + 1) hk c)
           (cubeSupport C (n + 1) hk c 4) hG 𝔱 K.a₀v K.a₁v n hk (cubeData C hr (n + 1) hk V')) b ≤
       ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * ε) ((C.M₂ * C.R (n + 1) : ℕ) : ℝ)) := by
+  have : NeZero R := ⟨by omega⟩
   have hM₁ : K.M₁ ≤ C.L ^ eMc := (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hMc
   have hfits' := fits_cubeSeq (K := K) (heMc := heMc) (hj := hk) (c := c) hL hMc
   subst hL
@@ -363,6 +363,10 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_cubeReferenceField_le
     Label.step_Ω_succ σ hLR
   have hcW : cubeSupport C (n + 1) hk c 4 ⊆ W.sites :=
     (hc.trans (CubeGrid.unionSites_mono (Cubes.subset_enlarge _))).trans hreg.enlarge_subset
+  -- The tests `H.cubeTest` occur in the types of the terms of the goal (its radius
+  -- `H.cubeTest.hr` and Lie input, in the data, the minimisers and the reference field), so that
+  -- rewriting with `hH` fails on the motive: the goal is stated for tests `T` equal to those of
+  -- `K`, and the equality is substituted.
   have key : ∀ T : CubeTestParams C G, T = K.cubeTestParams hr hG C eMc heMc →
       ∀ 𝔱 : TransportRule G C.toScales, 𝔱 = TransportRule.mean C.toScales T.hr T.hG →
       IsRegularData T.hr (ℓ.step σ hLR).toDomainSeq W.sites (Data.afterStep T.hr n hk V Vn)
