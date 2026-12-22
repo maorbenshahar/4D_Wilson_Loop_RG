@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.MinimalOrbitGauge
 import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
+import CoreLean.WilsonLoop.Core.PairSpaceGauge
 import CoreLean.WilsonLoop.Core.SequenceSupport
 import CoreLean.WilsonLoop.Core.StraightPlaquettes
 
@@ -36,6 +37,10 @@ the two properties of it which the proof of `prop:box-general`(i) reads from `th
 * `CoreLean.WilsonLoop.CubeTestParams.exists_freeMinimiser_gauge_eq`,
   `CubeTestParams.exists_freeMinimiser_smul_eq`: `U_{n,Z}(V^u) = U_{n,Z}(V)^w` for a gauge
   transformation `w`, where both are defined.
+* `CoreLean.WilsonLoop.CubeTestParams.isFreeDefined_smul_iff`,
+  `CubeTestParams.plaqDev_freeMinimiser_smul`: under the hypotheses of `thm:minimiser`
+  (`DomainSeq.MinimiserHyp`), `U_{n,Z}` is defined at `V^u` iff it is at `V`, and its plaquettes in
+  `Z` are gauge invariant.
 
 ## Implementation notes
 
@@ -180,6 +185,45 @@ theorem exists_freeMinimiser_smul_eq
     ∃ w : Site C.size → G.carrier,
       P.freeMinimiser 𝔱 n hn Z (u • V) = (P.freeMinimiser 𝔱 n hn Z V).gauge w :=
   exists_freeMinimiser_gauge_eq H ha u hd hd'
+
+/-! ### The gauge invariance of `U_{n,Z}` -/
+
+variable [NeZero N]
+
+/-- **`U_{n,Z}(V)` is defined iff the data of `V` are regular** with the constant `a^v_1`, under the
+hypotheses of `thm:minimiser` (`DomainSeq.MinimiserHyp`), which gives the minimal field. -/
+theorem isFreeDefined_iff_isRegularData
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) {V : GField G (C.cellNum n)} :
+    P.IsFreeDefined 𝔱 n hn Z V ↔
+      IsRegularData P.hr (P.freeSeq n hn Z) Z (cubeData C P.hr n hn V) P.a₁v :=
+  ⟨And.left, fun h ↦ ⟨h, _, axialMinimiser_isMinimal_isAxialGaugeOn H.two_mul_L_le
+    H.containsLayerBlocks H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg h⟩⟩
+
+/-- **`U_{n,Z}` is defined at `V^u` iff it is defined at `V`**, under the hypotheses of
+`thm:minimiser`: the regularity of the data is gauge invariant (Core, `lem:problem-covariance`). -/
+theorem isFreeDefined_smul_iff
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (u : GaugeTransform G.carrier (C.cellNum n)) {V : GField G (C.cellNum n)} :
+    P.IsFreeDefined 𝔱 n hn Z (u • V) ↔ P.IsFreeDefined 𝔱 n hn Z V := by
+  rw [isFreeDefined_iff_isRegularData H, isFreeDefined_iff_isRegularData H]
+  have h : cubeData C P.hr n hn (u • V) = _ := cubeData_gauge _ _ _ _ V u
+  rw [h, isRegularData_gauge_iff]
+
+/-- **The plaquettes of `U_{n,Z}` in `Z` are gauge invariant**: `|U_{n,Z}(V^u)(∂p) - 1|` is
+`|U_{n,Z}(V)(∂p) - 1|`, under the hypotheses of `thm:minimiser`, the two configurations being
+gauge transforms of each other (`exists_freeMinimiser_smul_eq`). -/
+theorem plaqDev_freeMinimiser_smul
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (u : GaugeTransform G.carrier (C.cellNum n)) (V : GField G (C.cellNum n))
+    {p : Site C.size × Fin 4 × Fin 4} (hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ Z) :
+    plaqDev ((P.freeMinimiser 𝔱 n hn Z (u • V)).extend 1) p =
+      plaqDev ((P.freeMinimiser 𝔱 n hn Z V).extend 1) p := by
+  by_cases h : P.IsFreeDefined 𝔱 n hn Z V
+  · obtain ⟨w, hw⟩ := exists_freeMinimiser_smul_eq H.minimalOrbit H.a₁v_nonneg u h
+      ((isFreeDefined_smul_iff H u).2 h)
+    rw [hw, plaqDev_extend_gauge_of_subset _ hp]
+  · rw [freeMinimiser_of_not_isFreeDefined h,
+      freeMinimiser_of_not_isFreeDefined ((isFreeDefined_smul_iff H u).not.2 h)]
 
 end CubeTestParams
 

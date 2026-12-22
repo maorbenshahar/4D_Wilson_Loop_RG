@@ -71,6 +71,8 @@ theorem extend_val_eq_piEquivPiSubtypeProd_symm [DecidablePred p] (w : {i // p i
   · rw [Function.extend_val_apply' hi]
     simp [MeasurableEquiv.piEquivPiSubtypeProd, hi]
 
+variable {p}
+
 /-- The extension by `a` of the points on the coordinates in a subtype is measurable. -/
 theorem measurable_extend_val :
     Measurable fun w : {i // p i} → M ↦ Function.extend Subtype.val w fun _ ↦ a := by
@@ -199,7 +201,7 @@ theorem lintegral_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] [Decid
     (f : (ι → M) → ℝ≥0∞) :
     ∫⁻ x, f x ∂piDiracOn T a μ = ∫⁻ w, f (Function.extend Subtype.val w fun _ ↦ a)
       ∂Measure.pi fun _ : {i // i ∉ T} ↦ μ := by
-  rw [piDiracOn_eq_map T a μ fun _ ↦ Iff.rfl, (measurableEmbedding_extend_val a _).lintegral_map]
+  rw [piDiracOn_eq_map T a μ fun _ ↦ Iff.rfl, (measurableEmbedding_extend_val a).lintegral_map]
 
 /-- **The integral of a function against `piDiracOn T a μ`** is the integral, against the product
 of copies of `μ` over the coordinates off `T`, of its value at the extension by `a`. -/
@@ -207,7 +209,7 @@ theorem integral_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] [Decida
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : (ι → M) → E) :
     ∫ x, f x ∂piDiracOn T a μ = ∫ w, f (Function.extend Subtype.val w fun _ ↦ a)
       ∂Measure.pi fun _ : {i // i ∉ T} ↦ μ := by
-  rw [piDiracOn_eq_map T a μ fun _ ↦ Iff.rfl, (measurableEmbedding_extend_val a _).integral_map]
+  rw [piDiracOn_eq_map T a μ fun _ ↦ Iff.rfl, (measurableEmbedding_extend_val a).integral_map]
 
 /-- **Almost every point equals `a` on `T`.** -/
 theorem ae_piDiracOn [SigmaFinite μ] [MeasurableSingletonClass M] :

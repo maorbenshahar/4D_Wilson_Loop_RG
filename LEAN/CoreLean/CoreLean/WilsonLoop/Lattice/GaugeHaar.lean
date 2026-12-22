@@ -74,7 +74,7 @@ theorem map_extend_pi_haar (A : Finset (Site m)) :
     (Measure.pi fun _ : A ↦ haar G).map
       (fun u ↦ ofFun (Function.extend Subtype.val u 1)) = haarOn G (A : Set (Site m)) := by
   rw [haarOn, Measure.piDiracOn_eq_map _ 1 (haar G) (p := (· ∈ A)) (by simp)]
-  exact (Measure.map_map measurable_ofFun (measurable_extend_val 1 _)).symm
+  exact (Measure.map_map measurable_ofFun (measurable_extend_val 1)).symm
 
 /-- Almost every gauge transformation of the points of `A` is trivial off `A`. -/
 theorem ae_haarOn_mem_trivialOff : ∀ᵐ u ∂haarOn G A, u ∈ trivialOff A := by

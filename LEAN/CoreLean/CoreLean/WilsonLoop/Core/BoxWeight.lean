@@ -40,7 +40,8 @@ had the mean `ν_X = (1/384) ∑_r ν^r_X`).  So every object here is at a fixed
 
 * `CoreLean.WilsonLoop.Label.treatedBoxBonds`, `Label.boxGaugeTreeAt`, `Label.boxBackgroundAt`:
   the bonds with an end in `Λ_X`, `G_r` and `V^r_Λ`.
-* `CoreLean.WilsonLoop.Label.boxWeight`: `w^r_X`.
+* `CoreLean.WilsonLoop.Label.boxWeight`: `w^r_X`; `Label.boxWeightCutoffOn`: its cut-off factor, `0`
+  where the weight is not defined.
 * `CoreLean.WilsonLoop.Label.boxHaar`: the Haar measure of the fields on the bonds with an end in
   `Λ_X` which equal `1` on `G_r`; `Label.boxWeightedHaar`: the measure `w^r_X · boxHaar`.
 * `CoreLean.WilsonLoop.Label.boxNormaliser`, `Label.boxMeasureAt`: `𝒩^r_X` and `ν^r_X`.
@@ -191,14 +192,17 @@ def boxWeightAction (V : GField G (C.cellNum n)) : ℝ :=
     ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) V).extend
       1).toConfig).re
 
-open Classical in
+/-- The cut-off factor of the weight where the weight is defined (`IsBoxWeightDefined`), and `0`
+elsewhere: the factor of `w^r_X` other than the exponential (`boxWeight`), which is also the factor
+`k^r_X` of `eq:box-density` in the gauge of `G_r` (`boxDensityCutoff`). -/
+def boxWeightCutoffOn (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : ℝ :=
+  {V | ℓ.IsBoxWeightDefined P X 𝔫 R s V}.indicator (ℓ.boxWeightCutoff P X 𝔫 R s) V
+
 /-- **The weight of the box `w^r_X`** (Core, `def:box-weight`(i), `eq:box-weight`):
 `∏_b χ̄(‖(1/i) log V'(b)‖/(M₀ ε_n)) exp(-A(ζ_X, U_{n,X}(V_n))/g_n²)` where it is defined
-(`IsBoxWeightDefined`), and `0` elsewhere. -/
+(`IsBoxWeightDefined`), and `0` elsewhere (`boxWeightCutoffOn`). -/
 def boxWeight (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : ℝ :=
-  if ℓ.IsBoxWeightDefined P X 𝔫 R s V then
-    ℓ.boxWeightCutoff P X 𝔫 R s V * Real.exp (-ℓ.boxWeightAction X 𝔫 V / 𝔫.g n ^ 2)
-  else 0
+  ℓ.boxWeightCutoffOn P X 𝔫 R s V * Real.exp (-ℓ.boxWeightAction X 𝔫 V / 𝔫.g n ^ 2)
 
 /-- **The hypotheses under which the weight `w^r_X` and the measure `ν^r_X` of the box are Borel**
 in the field, for one isometry `r`: `U_{n,X}` is continuous where it is defined
@@ -253,29 +257,30 @@ theorem boxWeightCutoff_mem_Icc (V : GField G (C.cellNum n)) :
     ℓ.boxWeightCutoff P X 𝔫 R s V ∈ Set.Icc (0 : ℝ) 1 :=
   unitInterval.prod_mem fun _ _ ↦ ⟨softChiReal_nonneg _ _, softChiReal_le_one _ _⟩
 
+/-- The cut-off factor, `0` where the weight is not defined, lies in `[0, 1]`. -/
+theorem boxWeightCutoffOn_mem_Icc (V : GField G (C.cellNum n)) :
+    ℓ.boxWeightCutoffOn P X 𝔫 R s V ∈ Set.Icc (0 : ℝ) 1 := by
+  classical
+  rw [boxWeightCutoffOn, Set.indicator_apply]
+  split_ifs
+  exacts [boxWeightCutoff_mem_Icc V, ⟨le_rfl, zero_le_one⟩]
+
 /-- **`w^r_X ∈ [0, 1]`.** -/
 theorem boxWeight_mem_Icc [NeZero N] (V : GField G (C.cellNum n)) :
-    ℓ.boxWeight P X 𝔫 R s V ∈ Set.Icc (0 : ℝ) 1 := by
-  classical
-  unfold boxWeight
-  split_ifs
-  · refine unitInterval.mul_mem (boxWeightCutoff_mem_Icc V) ⟨(Real.exp_pos _).le, ?_⟩
-    exact Real.exp_le_one_iff.2
-      (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (boxWeightAction_nonneg V)) (sq_nonneg _))
-  · exact ⟨le_rfl, zero_le_one⟩
+    ℓ.boxWeight P X 𝔫 R s V ∈ Set.Icc (0 : ℝ) 1 :=
+  unitInterval.mul_mem (boxWeightCutoffOn_mem_Icc V) ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2
+    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (boxWeightAction_nonneg V)) (sq_nonneg _))⟩
 
 variable {V : GField G (C.cellNum n)}
 
 theorem boxWeight_of_isBoxWeightDefined (h : ℓ.IsBoxWeightDefined P X 𝔫 R s V) :
     ℓ.boxWeight P X 𝔫 R s V =
       ℓ.boxWeightCutoff P X 𝔫 R s V * Real.exp (-ℓ.boxWeightAction X 𝔫 V / 𝔫.g n ^ 2) := by
-  classical
-  simp [boxWeight, h]
+  rw [boxWeight, boxWeightCutoffOn, Set.indicator_of_mem (by exact h)]
 
 theorem boxWeight_of_not_isBoxWeightDefined (h : ¬ℓ.IsBoxWeightDefined P X 𝔫 R s V) :
     ℓ.boxWeight P X 𝔫 R s V = 0 := by
-  classical
-  simp [boxWeight, h]
+  rw [boxWeight, boxWeightCutoffOn, Set.indicator_of_notMem (by exact h), zero_mul]
 
 /-- **Where the weight of the box does not vanish**: where it is defined and its cut-off factor
 does not vanish, the exponential of the action being positive. -/
@@ -600,6 +605,14 @@ theorem measurable_boxWeight_glue [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 
   ENNReal.measurable_ofReal.comp ((measurable_boxWeight H).comp
     ((GField.measurable_glue _).comp measurable_swap))
 
+/-- The weight of the field glued from the values `v` on the bonds with an end in `Λ_X` and a fixed
+outer field `V` is a Borel function of `v`, under `IsBoxWeightMeasurable`. -/
+theorem measurable_boxWeight_glue_left [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    (V : GField G (C.cellNum n)) :
+    Measurable fun v : ℓ.treatedBoxBonds P X → G.carrier ↦
+      ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V) :=
+  (measurable_boxWeight H).comp (GField.measurable_glue_left V)
+
 variable (ℓ P X 𝔫 R s) in
 /-- **`w^r_X · boxHaar` as a kernel** from the outer field to the values on the bonds with an end
 in `Λ_X`: the kernel with the density `(V, v) ↦ w^r_X(glue v V)` with respect to the constant
@@ -642,7 +655,7 @@ theorem toReal_boxNormaliser [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 
       ∫ v, ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V) ∂ℓ.boxHaar P X G R := by
   rw [boxNormaliser_eq_lintegral]
   exact (integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ (boxWeight_mem_Icc _).1)
-    ((measurable_boxWeight H).comp (GField.measurable_glue_left V)).aestronglyMeasurable).symm
+    (measurable_boxWeight_glue_left H V).aestronglyMeasurable).symm
 
 /-- **`ν^r_X` is measurable in the outer field**, under `IsBoxWeightMeasurable`. -/
 theorem measurable_boxMeasureAt [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
