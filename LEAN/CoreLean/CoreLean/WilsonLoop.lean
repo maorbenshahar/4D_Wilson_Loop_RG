@@ -350,6 +350,7 @@ import CoreLean.WilsonLoop.Core.FluctuationJacobian
 import CoreLean.WilsonLoop.Core.FluctuationJacobianAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
+import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
 import CoreLean.WilsonLoop.Core.FluctuationPolymers
 import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 import CoreLean.WilsonLoop.Core.FormPullback

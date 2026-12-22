@@ -52,4 +52,15 @@ theorem fluctCoordRadius_le_unitFixedRadius (hr : 0 < r) (hL : 0 < L) :
       mul_nonneg (pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3) this.le])).trans
     (mul_fluctCoordRadius_le hr hL)
 
+/-- `a₈` is at most the radius `r` of the logarithm. -/
+theorem fluctCoordRadius_le (hr : 0 < r) (hL : 0 < L) : fluctCoordRadius r L ≤ r := by
+  have hu := unitRadius_pos hr hL
+  have hL₁ : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
+  calc fluctCoordRadius r L
+      ≤ unitFixedRadius r L := fluctCoordRadius_le_unitFixedRadius hr hL
+    _ ≤ unitRadius r L / 2 := unitFixedRadius_le_unitRadius_div_two hr hL
+    _ ≤ unitRadius r L := half_le_self hu.le
+    _ ≤ r / (64 * L) := unitRadius_le hL
+    _ ≤ r := div_le_self hr.le (by linarith)
+
 end CoreLean.WilsonLoop

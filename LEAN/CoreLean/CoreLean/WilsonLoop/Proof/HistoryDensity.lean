@@ -681,8 +681,9 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   -- at a time, in the coordinates of `lem:stage-coordinates`.
   have _ := @MinimiserConstants.exists_isStageReferenceConstant
   have _ := @MinimiserConstants.IsStageReferenceConstant.isReferenceFamily
-  have _ := @MinimiserConstants.exists_isStageFieldConstant
-  have _ := @MinimiserConstants.IsStageFieldConstant.integral_smul_eq.{0}
+  have _ := @MinimiserConstants.exists_isStageConstant
+  have _ := @Label.IsSmallOld.val_stageScaledCoordinate
+  have _ := @MinimiserConstants.IsStageConstant.integral_smul_eq.{0}
   -- The term of the redefinition: its component form is local, it is dominated by its test function
   -- and lives on its history set, in which almost every field at which its test function does not
   -- vanish lies, with the bound of the densities of the boxes from `prop:box-denominator`.
