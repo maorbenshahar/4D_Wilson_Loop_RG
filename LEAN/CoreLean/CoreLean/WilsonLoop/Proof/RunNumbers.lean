@@ -60,7 +60,9 @@ This file names these numbers and the predicate which pins them in run data.
   `c₉ = min {1/(4L⁴), r_G/4, r_G/(32πL⁴(2 + K₁)), 1/(π²L⁴(C_Ψ + 4))}` of `lem:central-bond`,
   which bounds the small extensions.  Its admissible values are closed downwards, so the pin
   `s = c₉ M^{-10}` fixes only `0 < s ≤ c_max M^{-10}`, for the largest admissible `c_max`, not the
-  Core's value of `s`.  Pinning `c₉` to the explicit formula waits for `lem:central-bond`.
+  Core's value of `s`.  The lemma is `exists_norm_unitCentralBond_sub_one_le`
+  (`Core/CentralBondAverage.lean`); its `c₉` too is given by an existence statement, so that it does
+  not pin the number to the explicit formula.
 * **`β = 3/80` is the `β` of the cascade.**  [WL] `app:constants` (stage 0) fixes the constant of
   the layer factors `1 - β(1 - 2^{-(j-n)})` of the pairs of several scales (Core
   `def:evaluation-pairs`) to `3/80`; the Core's table of constants (`sec:constants`) lists this `β`

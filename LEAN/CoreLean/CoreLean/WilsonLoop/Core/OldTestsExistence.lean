@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.CentralBondEquation
+import CoreLean.WilsonLoop.Core.CentralBondAverage
 import CoreLean.WilsonLoop.Core.OldTestsTransports
 
 /-!
@@ -119,8 +119,8 @@ theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.PlaquetteTestsHold H := by
-  -- the matrix equation of `lem:central-bond`, for `eq:old-tests-central`
-  have _ := @GaugeGroup.IsLogRadius.exists_norm_sub_one_le_of_meanLog.{0}
+  -- `lem:central-bond`, for `eq:old-tests-central`
+  have _ := @exists_norm_unitCentralBond_sub_one_le
   -- the tested cubes, and the arithmetic of the Core's proof (upstream)
   have _ := hK.eventually_testedCube
   have _ := @OldTestsArith.alpha_t_le
