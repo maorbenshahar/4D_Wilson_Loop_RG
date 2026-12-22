@@ -31,9 +31,8 @@ them use: the distance of a neighbourhood of a set (`siteNbhd`), the ends of the
   five cubes of `𝗋_{n+1}` from `Z_n`.
 * `CoreLean.WilsonLoop.Label.distGE_step_Ω_succ_compl_Λ`,
   `CoreLean.WilsonLoop.Label.distGE_step_Λ_succ_compl_Ω_succ`: the two margins of a step.
-* `CoreLean.WilsonLoop.Label.mem_step_Λ_of_dinf_le`,
-  `CoreLean.WilsonLoop.Label.notMem_step_Λ_succ_of_dinf_le`: the sites within `8 M R_{n+1} a_{n+1}`
-  of `Ω_{n+1}` lie in `Λ_n`, those within `2 M R_{n+1} a_{n+1}` of `Ω_{n+1}ᶜ` outside `Λ_{n+1}`.
+* `CoreLean.WilsonLoop.Label.notMem_step_Λ_succ_of_dinf_le`: the sites within
+  `2 M R_{n+1} a_{n+1}` of `Ω_{n+1}ᶜ` lie outside `Λ_{n+1}`.
 
 ## Implementation notes
 
@@ -161,14 +160,6 @@ theorem distGE_step_Λ_succ_compl_Ω_succ :
   refine ((C.r (n + 1) hk).distGE_unionSites (r := 2) ?_).mono le_rfl
     (unionSites_mono σ.newΛ_subset_shrink_two) Subset.rfl
   exact fun c hc c' hc' hn ↦ mem_compl.1 hc' (mem_shrink.1 hc c' hn)
-
-/-- **The sites near `Ω_{n+1}` lie in `Λ_n`** (Core, the remark after `def:step-regions`): for the
-label formed by a step, a site within the `ℓ^∞`-distance `8 M R_{n+1} a_{n+1}` of a site of
-`Ω_{n+1}` lies in `Λ_n` (`distGE_step_Ω_succ_compl_Λ`). -/
-theorem mem_step_Λ_of_dinf_le {x z : Site C.size} (hx : x ∈ (ℓ.step σ hLR).Ω (n + 1))
-    (hd : dinf z x ≤ 8 * (C.r (n + 1) hk).side) : z ∈ (ℓ.step σ hLR).Λ n :=
-  distGE_step_Ω_succ_compl_Λ.symm.mem_of_dinf_le
-    (by have := (C.r (n + 1) hk).side_pos; omega) hx hd
 
 /-- **The sites near the complement of `Ω_{n+1}` lie outside `Λ_{n+1}`** (Core,
 `def:step-regions`(vi)): for the label formed by a step, a site within the `ℓ^∞`-distance

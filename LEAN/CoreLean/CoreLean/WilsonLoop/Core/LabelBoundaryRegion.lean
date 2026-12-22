@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.CubeLayers
+import CoreLean.WilsonLoop.Core.EnlargeSites
 import CoreLean.WilsonLoop.Core.StepRegionDistance
 
 /-!
@@ -47,7 +47,7 @@ complement is far from `Ω_{n+1}`.  The rest is `Z_n`, at eight cubes, and the c
 
 ## Implementation notes
 
-* `Ω₁^∼` is formed with the cubes of `𝗋₁` which meet `Ω₁` (`CubeGrid.meeting`).  The domain `Ω₁` of
+* `Ω₁^∼` is formed with the cubes of `𝗋₁` which meet `Ω₁` (`CubeGrid.enlargeSites`).  The domain `Ω₁` of
   a step is a union of cubes of `𝗋₁`, and there it is the enlargement of this union
   (`CubeSystem.enlargeROne_unionSites`); a general `Label` records `Ω₁` as a union of cubes of `π₁`
   only.
@@ -70,48 +70,38 @@ open Blocks Cubes CubeGrid
 
 /-! ### The enlargement with the cubes of `𝗋₁` -/
 
-/-- The cubes which meet a union of cubes of the grid are the cubes of this union.  Its home is next
-to `CubeGrid.meeting` (`Core/SiteNeighbourhood.lean`); it is here to spare the many dependents of
-that file a rebuild. -/
-@[simp]
-theorem CubeGrid.meeting_unionSites {n : ℕ} [NeZero n] {g : CubeGrid n} (Y : Finset g.Idx) :
-    g.meeting (g.unionSites Y) = Y := by
-  ext c
-  rw [mem_meeting_iff_exists_cubeOf_eq]
-  exact ⟨fun ⟨x, hx, hxc⟩ ↦ hxc ▸ mem_unionSites.1 hx,
-    fun hc ↦ ⟨g.centre c, mem_unionSites.2 (by rwa [cubeOf_centre]), cubeOf_centre c⟩⟩
-
 namespace CubeSystem
 
 variable (C : CubeSystem)
 
 /-- **`X^∼` with the cubes of `𝗋₁`** (Core, `def:localisation`(ii)): the union of the cubes of `𝗋₁`
-which meet the set `X` and of the cubes which touch these; the torus if there is no scale `1`. -/
+which meet the set `X` and of the cubes which touch these (`CubeGrid.enlargeSites`); the torus if
+there is no scale `1`. -/
 noncomputable def enlargeROne (X : Finset (Site C.size)) : Finset (Site C.size) :=
-  if h : 1 ≤ C.k then (C.r 1 h).unionSites (enlarge ((C.r 1 h).meeting X)) else univ
+  if h : 1 ≤ C.k then (C.r 1 h).enlargeSites 1 X else univ
 
 variable {C}
 
 theorem enlargeROne_of_one_le (h : 1 ≤ C.k) (X : Finset (Site C.size)) :
-    C.enlargeROne X = (C.r 1 h).unionSites (enlarge ((C.r 1 h).meeting X)) :=
+    C.enlargeROne X = (C.r 1 h).enlargeSites 1 X :=
   dite_eq_left h
 
 theorem subset_enlargeROne (X : Finset (Site C.size)) : X ⊆ C.enlargeROne X := by
   unfold enlargeROne
   split_ifs
-  · exact (subset_unionSites_meeting X).trans (unionSites_mono (subset_enlarge _))
+  · exact subset_enlargeSites _ 1 X
   · exact subset_univ _
 
 /-- `X^∼` is a union of cubes of `𝗋₁`. -/
 theorem isUnion_enlargeROne (h : 1 ≤ C.k) (X : Finset (Site C.size)) :
     (C.r 1 h).IsUnion (C.enlargeROne X) := by
   rw [enlargeROne_of_one_le h]
-  exact isUnion_unionSites _
+  exact isUnion_enlargeSites _ 1 X
 
 /-- For a union of cubes of `𝗋₁`, `X^∼` is the enlargement of this union. -/
 theorem enlargeROne_unionSites (h : 1 ≤ C.k) (Y : Finset (C.r 1 h).Idx) :
     C.enlargeROne ((C.r 1 h).unionSites Y) = (C.r 1 h).unionSites (enlarge Y) := by
-  rw [enlargeROne_of_one_le h, meeting_unionSites]
+  rw [enlargeROne_of_one_le h, enlargeSites_unionSites, enlargeIter_one]
 
 end CubeSystem
 

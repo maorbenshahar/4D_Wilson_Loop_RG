@@ -266,6 +266,7 @@ import CoreLean.WilsonLoop.Core.DomainTerms
 import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveActionBound
 import CoreLean.WilsonLoop.Core.EffectiveTerms
+import CoreLean.WilsonLoop.Core.EnlargeSites
 import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.EvaluationReference
 import CoreLean.WilsonLoop.Core.EvaluationRoots
