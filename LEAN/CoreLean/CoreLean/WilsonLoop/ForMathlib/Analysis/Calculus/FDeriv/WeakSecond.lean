@@ -32,6 +32,7 @@ derivative `0` (`Asymptotics.IsBigO.fderiv_fderiv_eq_zero`).
   `O(‖y - x‖ⁿ)`, `n > 2`, have the same second derivative at `x`.
 * `WeaklyContDiffAt.fderiv_fderiv_bilin_of_right_eq_zero`: the Leibniz rule of second order at a
   zero of second order of the right factor, for the linear forms.
+* `WeaklyHasSecondFDerivAt.unique`: the second derivative, weakly, is unique.
 * `WeaklyHasSecondFDerivAt.map`, `.add`, `.sub`, `.neg`, `.sum`, `.const_smul`, `.smul_const`,
   `.congr_of_eventuallyEq`, `.comp_neg`, `weaklyHasSecondFDerivAt_const`,
   `weaklyHasSecondFDerivAt_pi`: closure properties.
@@ -55,18 +56,18 @@ section Field
 variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f g : E → F} {x : E}
 
-/-- The second derivative of the negative of a function of class `C²` at `x`. -/
-theorem fderiv_fderiv_neg (hf : ContDiffAt 𝕜 2 f x) :
+/-- The second derivative of the negative of a function. -/
+theorem fderiv_fderiv_neg :
     fderiv 𝕜 (fderiv 𝕜 fun y ↦ -f y) x = -fderiv 𝕜 (fderiv 𝕜 f) x := by
-  ext u v
-  simpa using (-(ContinuousLinearMap.id 𝕜 F)).fderiv_fderiv_comp_left_apply hf u v
+  have h : (fderiv 𝕜 fun y ↦ -f y) = fun y ↦ -fderiv 𝕜 f y := funext fun y ↦ fderiv_fun_neg
+  rw [h, fderiv_fun_neg]
 
 /-- The second derivative of a difference of two functions of class `C²` at `x`. -/
 theorem fderiv_fderiv_sub (hf : ContDiffAt 𝕜 2 f x) (hg : ContDiffAt 𝕜 2 g x) :
     fderiv 𝕜 (fderiv 𝕜 fun y ↦ f y - g y) x =
       fderiv 𝕜 (fderiv 𝕜 f) x - fderiv 𝕜 (fderiv 𝕜 g) x := by
   have hsub : (fun y ↦ f y - g y) = fun y ↦ f y + -g y := funext fun y ↦ sub_eq_add_neg _ _
-  rw [hsub, fderiv_fderiv_add hf hg.neg, fderiv_fderiv_neg hg, sub_eq_add_neg]
+  rw [hsub, fderiv_fderiv_add hf hg.neg, fderiv_fderiv_neg, sub_eq_add_neg]
 
 end Field
 
@@ -151,6 +152,12 @@ theorem weaklyHasSecondFDerivAt_const (c : M) :
 namespace WeaklyHasSecondFDerivAt
 
 variable {T : X → X → M}
+
+/-- **The second derivative, weakly, is unique**: the linear forms separate the points. -/
+theorem unique {T' : X → X → M} (hf : WeaklyHasSecondFDerivAt 𝕜 f T x)
+    (hf' : WeaklyHasSecondFDerivAt 𝕜 f T' x) (u v : X) : T u v = T' u v := by
+  refine sub_eq_zero.1 ((Module.forall_dual_apply_eq_zero_iff 𝕜 _).1 fun φ ↦ ?_)
+  rw [map_sub, ← hf.fderiv_fderiv_apply, ← hf'.fderiv_fderiv_apply, sub_self]
 
 theorem map (hf : WeaklyHasSecondFDerivAt 𝕜 f T x) (L : M →ₗ[𝕜] N) :
     WeaklyHasSecondFDerivAt 𝕜 (fun y ↦ L (f y)) (fun u v ↦ L (T u v)) x :=

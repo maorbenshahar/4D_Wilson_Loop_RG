@@ -16,9 +16,9 @@ integrals with one propagator of `S-lem:infrared` (last assertion), follows
 
 ## Main statements
 
-* `weaklyContDiff_stencilSymbol`, `weaklyContDiff_bondStencilVertexSymbol`,
-  `weaklyContDiff_bondStencilVertexSymbol₂`: the symbols of a stencil and of the vertices of a
-  bond-local stencil are smooth.
+* `weaklyContDiff_stencilSymbol`, `weaklyContDiff_scalarStencilSymbol`,
+  `weaklyContDiff_bondStencilVertexSymbol`, `weaklyContDiff_bondStencilVertexSymbol₂`: the
+  symbols of a stencil and of the vertices of a bond-local stencil are smooth.
 * `isContDiff_bareCovariantDerivativeSymbols`, `isContDiff_bareAdjointCovariantDerivativeSymbols`,
   `isContDiff_bareLevelHessianSymbols`, `isContDiff_bareFeynmanGaugeSymbols`,
   `isContDiff_bareGhostSymbols`: the symbols of the families are smooth
@@ -56,6 +56,13 @@ theorem weaklyContDiff_stencilSymbol (v : P → Fin d → ℤ) (A : P → ι' �
     WeaklyContDiff ℂ n (stencilSymbol v A) := by
   unfold stencilSymbol
   exact WeaklyContDiff.sum fun r _ ↦ ContDiff.weaklyContDiff_smul_const (by fun_prop) _
+
+omit [Fintype ι] in
+/-- **The scalar symbol of a stencil is smooth**: its entries are trigonometric polynomials. -/
+theorem weaklyContDiff_scalarStencilSymbol [Finite ι'] [Finite ι] (v : P → Fin d → ℤ)
+    (c : P → ι' → ι → ℝ) : WeaklyContDiff ℂ n (scalarStencilSymbol v c) :=
+  weaklyContDiff_pi.2 fun i' ↦ weaklyContDiff_pi.2 fun i ↦
+    ContDiff.weaklyContDiff (by simp only [scalarStencilSymbol_apply]; fun_prop)
 
 end Stencil
 

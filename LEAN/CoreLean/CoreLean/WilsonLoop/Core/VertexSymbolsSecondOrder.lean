@@ -28,6 +28,12 @@ the one-loop integrand.
   vanishes at `b = 0`, on the left, with a family whose symbols are `C¹` at `p'`.
 * `VertexSymbols.VanishesToSecondOrderAtZeroMomentum.withSymbolZero_comp`: the symbol at the field
   `0` of the left factor may be replaced by one equal to it near `p'`.
+* `VertexSymbols.eventually_withSymbolZero_comp_s₁`, `eventually_withSymbolZero_comp_s₁'`,
+  `withSymbolZero_comp_s₂`: near `p = 0` the symbols of `(σ.withSymbolZero g₀).comp ρ` are those
+  of `σ.comp ρ`.
+* `VertexSymbols.IsContDiffOff.weaklyContDiffAt_s₁_zero_right`,
+  `weaklyContDiffAt_s₁'_add_zero_right`: the vertices of first order of the bubble are regular in
+  `p` at `p = 0`.
 * `weaklyHasZeroFDerivAt_oneLoopTadpoleNumerator`: the tadpole of vertices of second order with
   the derivative `0` in `p` has the derivative `0` in `p`.
 * `weaklyHasZeroFDerivAt_oneLoopBubbleNumerator`: the bubble of vertices of first order which
@@ -49,6 +55,46 @@ namespace VertexSymbols
 
 variable {E D V' D' W' D'' U' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W']
   [Module ℂ W'] [AddCommGroup U'] [Module ℂ U']
+
+/-! ### The composite with the symbol at the field `0` replaced near the internal momentum -/
+
+section WithSymbolZero
+
+variable {σ : VertexSymbols E D' W' D'' U'} (ρ : VertexSymbols E D V' D' W')
+  {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')} {p' : EuclideanSpace ℝ (Fin 4)}
+
+/-- If `g₀` agrees with `σ.f₀` near `p'`, then near `p = 0` the symbols at the plane waves of the
+composite of `σ`, with the symbol at the field `0` replaced by `g₀`, with `ρ` are those of
+`σ ρ`: they read the symbol at the field `0` at `p' + p`. -/
+theorem eventually_withSymbolZero_comp_s₁ (hg : g₀ =ᶠ[𝓝 p'] σ.f₀) (ν : Fin 4) (X : E) :
+    (fun p ↦ ((σ.withSymbolZero g₀).comp ρ).s₁ p' p ν X) =ᶠ[𝓝 0]
+      fun p ↦ (σ.comp ρ).s₁ p' p ν X := by
+  have hgadd : ∀ᶠ p in 𝓝 (0 : EuclideanSpace ℝ (Fin 4)), g₀ (p' + p) = σ.f₀ (p' + p) :=
+    ((continuous_const.add continuous_id).tendsto' 0 p' (add_zero p')).eventually hg
+  filter_upwards [hgadd] with p hp
+  simp only [comp_s₁, withSymbolZero_s₁, withSymbolZero_f₀, hp]
+
+/-- If `g₀` agrees with `σ.f₀` near `p'`, then near `p = 0` the symbols at the conjugate plane
+waves of the composite of `σ`, with the symbol at the field `0` replaced by `g₀`, with `ρ` are
+those of `σ ρ`: they read the symbol at the field `0` at `p' - p`. -/
+theorem eventually_withSymbolZero_comp_s₁' (hg : g₀ =ᶠ[𝓝 p'] σ.f₀) (μ : Fin 4) (X : E) :
+    (fun p ↦ ((σ.withSymbolZero g₀).comp ρ).s₁' p' p μ X) =ᶠ[𝓝 0]
+      fun p ↦ (σ.comp ρ).s₁' p' p μ X := by
+  have hgsub : ∀ᶠ p in 𝓝 (0 : EuclideanSpace ℝ (Fin 4)), g₀ (p' - p) = σ.f₀ (p' - p) :=
+    ((continuous_const.sub continuous_id).tendsto' 0 p' (sub_zero p')).eventually hg
+  filter_upwards [hgsub] with p hp
+  simp only [comp_s₁', withSymbolZero_s₁', withSymbolZero_f₀, hp]
+
+/-- If `g₀ (p') = σ.f₀ (p')`, the symbols of second order of the composite of `σ`, with the
+symbol at the field `0` replaced by `g₀`, with `ρ` are those of `σ ρ`: they read the symbol at
+the field `0` at `p'` only. -/
+theorem withSymbolZero_comp_s₂ (hg : g₀ p' = σ.f₀ p') (p : EuclideanSpace ℝ (Fin 4))
+    (μ ν : Fin 4) (X : E) :
+    ((σ.withSymbolZero g₀).comp ρ).s₂ p' p μ ν X = (σ.comp ρ).s₂ p' p μ ν X := by
+  simp only [comp_s₂, withSymbolZero_s₂, withSymbolZero_s₁, withSymbolZero_s₁',
+    withSymbolZero_f₀, hg]
+
+end WithSymbolZero
 
 /-- **The symbols vanish to the second order at zero external momentum** at the momentum `p'` of
 the fibre: they vanish at zero external momentum (`VanishesAtZeroMomentum`), and the symbols
@@ -211,24 +257,41 @@ theorem withSymbolZero_comp {σ : VertexSymbols E D' W' D'' U'} {ρ : VertexSymb
     (h : (σ.comp ρ).VanishesToSecondOrderAtZeroMomentum p')
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')} (hg : g₀ =ᶠ[𝓝 p'] σ.f₀) :
     ((σ.withSymbolZero g₀).comp ρ).VanishesToSecondOrderAtZeroMomentum p' := by
-  have hgadd : ∀ᶠ p in 𝓝 (0 : EuclideanSpace ℝ (Fin 4)), g₀ (p' + p) = σ.f₀ (p' + p) :=
-    ((continuous_const.add continuous_id).tendsto' 0 p' (add_zero p')).eventually hg
-  have hgsub : ∀ᶠ p in 𝓝 (0 : EuclideanSpace ℝ (Fin 4)), g₀ (p' - p) = σ.f₀ (p' - p) :=
-    ((continuous_const.sub continuous_id).tendsto' 0 p' (sub_zero p')).eventually hg
   refine ⟨h.toVanishesAtZeroMomentum.withSymbolZero_comp hg.eq_of_nhds, fun ν X ↦ ?_,
     fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
-  · refine (h.weaklyHasZeroFDerivAt_s₁ ν X).congr_of_eventuallyEq ?_
-    filter_upwards [hgadd] with p hp
-    simp only [comp_s₁, withSymbolZero_s₁, withSymbolZero_f₀, hp]
-  · refine (h.weaklyHasZeroFDerivAt_s₁' μ X).congr_of_eventuallyEq ?_
-    filter_upwards [hgsub] with p hp
-    simp only [comp_s₁', withSymbolZero_s₁', withSymbolZero_f₀, hp]
-  · refine (h.weaklyHasZeroFDerivAt_s₂ μ ν X).congr_of_eventuallyEq
-      (Eventually.of_forall fun p ↦ ?_)
-    simp only [comp_s₂, withSymbolZero_s₂, withSymbolZero_s₁, withSymbolZero_s₁',
-      withSymbolZero_f₀, hg.eq_of_nhds]
+  · exact (h.weaklyHasZeroFDerivAt_s₁ ν X).congr_of_eventuallyEq
+      (eventually_withSymbolZero_comp_s₁ ρ hg ν X)
+  · exact (h.weaklyHasZeroFDerivAt_s₁' μ X).congr_of_eventuallyEq
+      (eventually_withSymbolZero_comp_s₁' ρ hg μ X)
+  · exact (h.weaklyHasZeroFDerivAt_s₂ μ ν X).congr_of_eventuallyEq
+      (.of_forall fun p ↦ withSymbolZero_comp_s₂ ρ hg.eq_of_nhds p μ ν X)
 
 end VanishesToSecondOrderAtZeroMomentum
+
+/-! ### The vertices of first order near zero external momentum -/
+
+namespace IsContDiffOff
+
+variable {σ : VertexSymbols E D V' D' W'} {S : Set (EuclideanSpace ℝ (Fin 4))}
+  {q : EuclideanSpace ℝ (Fin 4)} {n : WithTop ℕ∞}
+
+/-- The symbols of the vertices of first order at the plane waves of symbols `C^n` off `S`, at a
+fibre `q ∉ S`, are `C^n` in the external momentum `p` at `p = 0`. -/
+theorem weaklyContDiffAt_s₁_zero_right (hσ : σ.IsContDiffOff n S) (hq : q ∉ S) (ν : Fin 4)
+    (X : E) : WeaklyContDiffAt ℂ n (fun p ↦ σ.s₁ q p ν X) 0 :=
+  (hσ.weaklyContDiffAt_s₁ ν X q 0 hq (by rwa [add_zero])).comp_contDiffAt_of_eq
+    (contDiffAt_const.prodMk contDiffAt_id) rfl
+
+/-- The symbols of the vertices of first order at the conjugate plane waves of symbols `C^n` off
+`S`, read at the shifted fibre `q + p` of the bubble with `q ∉ S`, are `C^n` in the external
+momentum `p` at `p = 0`. -/
+theorem weaklyContDiffAt_s₁'_add_zero_right (hσ : σ.IsContDiffOff n S) (hq : q ∉ S) (μ : Fin 4)
+    (X : E) : WeaklyContDiffAt ℂ n (fun p ↦ σ.s₁' (q + p) p μ X) 0 :=
+  (hσ.weaklyContDiffAt_s₁' μ X (q + 0) 0 (by rwa [add_zero])
+    (by rwa [sub_zero, add_zero])).comp_contDiffAt_of_eq
+      ((contDiffAt_const.add contDiffAt_id).prodMk contDiffAt_id) rfl
+
+end IsContDiffOff
 
 end VertexSymbols
 
@@ -277,15 +340,10 @@ derivative `0` in `p` at `p = 0`** (`weaklyHasZeroFDerivAt_oneLoopBubbleNumerato
 `p = 0`. -/
 theorem weaklyHasZeroFDerivAt_oneLoopBubbleNumerator (hσ : σ.IsContDiffOff 1 S) (hq : q ∉ S)
     (h₁ : ∀ ν X, σ.s₁ q 0 ν X = 0) (h₁' : ∀ μ X, σ.s₁' q 0 μ X = 0) :
-    WeaklyHasZeroFDerivAt ℂ (oneLoopBubbleNumerator σ.s₁ σ.s₁' q) 0 := by
-  have hqadd : q + 0 ∉ S := by rwa [add_zero]
-  refine CoreLean.WilsonLoop.weaklyHasZeroFDerivAt_oneLoopBubbleNumerator (fun ν X ↦ ?_)
-    (fun μ X ↦ ?_) h₁ fun μ X ↦ by rw [add_zero]; exact h₁' μ X
-  · exact (hσ.weaklyContDiffAt_s₁ ν X q 0 hq hqadd).comp_contDiffAt_of_eq
-      (contDiffAt_const.prodMk contDiffAt_id) rfl
-  · exact (hσ.weaklyContDiffAt_s₁' μ X (q + 0) 0 hqadd
-      (by rwa [sub_zero])).comp_contDiffAt_of_eq
-        ((contDiffAt_const.add contDiffAt_id).prodMk contDiffAt_id) rfl
+    WeaklyHasZeroFDerivAt ℂ (oneLoopBubbleNumerator σ.s₁ σ.s₁' q) 0 :=
+  CoreLean.WilsonLoop.weaklyHasZeroFDerivAt_oneLoopBubbleNumerator
+    (hσ.weaklyContDiffAt_s₁_zero_right hq) (hσ.weaklyContDiffAt_s₁'_add_zero_right hq) h₁
+    fun μ X ↦ by rw [add_zero]; exact h₁' μ X
 
 end VertexSymbols.IsContDiffOff
 

@@ -26,6 +26,8 @@ of the vertex of second order minus the bubble of the vertices of first order
 * `vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`: the symbols of `𝐇 D`
   vanish to the second order at zero external momentum, from the symbol form of
   `S-eq:hessian-defect` (`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`).
+* `bareSchurHessianSymbols_f₀_eventuallyEq`: near a momentum off `2πℤ⁴` the symbol at the field
+  `0` of `𝐇_S` is that of `𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`.
 * `vanishesToSecondOrderAtZeroMomentum_bareSchurHessianSymbols_comp`,
   `vanishesToSecondOrderAtZeroMomentum_bareFeynmanGaugeFactorSymbols_comp`: so do those of
   `𝐇_S D` and of the factor family, off `2πℤ⁴`.
@@ -71,12 +73,31 @@ theorem vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp
   rw [bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols]
   exact vanishesToSecondOrderAtZeroMomentum_bareCurrentBracketSymbols_comp hG p'
 
+/-- **Near a momentum off `2πℤ⁴` the symbol at the field `0` of `𝐇_S` is that of
+`𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`**: both vanish there (`hessianSymbol_comp_bareSchurInternalLineSymbols_f₀`),
+`2πℤ⁴` being closed. -/
+theorem bareSchurHessianSymbols_f₀_eventuallyEq {p' : EuclideanSpace ℝ (Fin 4)}
+    (hp : p' ∉ cubicLattice (Fin 4) π) :
+    (bareSchurHessianSymbols hG).f₀ =ᶠ[𝓝 p'] (bareLevelHessianSymbols hG -
+      (bareLevelHessianSymbols hG).comp (bareSchurInternalLineSymbols hG)).f₀ := by
+  filter_upwards [isClosed_cubicLattice.isOpen_compl.mem_nhds hp] with q hq
+  rw [bareSchurHessianSymbols_f₀, VertexSymbols.sub_f₀, Pi.sub_apply, VertexSymbols.comp_f₀,
+    bareLevelHessianSymbols_f₀,
+    hessianSymbol_comp_bareSchurInternalLineSymbols_f₀ hG (ofReal_Del0_ofLp_ne_zero hq)]
+  exact (sub_self (hessianSymbol hG q)).symm
+
 /-- **The symbols of `𝐇_S D` vanish to the second order at zero external momentum** off
 `2πℤ⁴` (Supplement `S-prop:bare-polarisation`, Step 2): `𝐇_S D = 𝐇 D - 𝐇 (Π h_⊥⁻¹ Π 𝐇 D)` near
 `p'`, both terms ending with `𝐇 D`, whose symbols vanish to the second order
 (`vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`), with factors smooth off
 `2πℤ⁴` on the left; the symbol `0` of `𝐇_S` at the field `0` is `𝐇₀ - 𝐇₀ Π s⁻¹ Π 𝐇₀` on the open
-set off `2πℤ⁴` (`hessianSymbol_comp_bareSchurInternalLineSymbols_f₀`). -/
+set off `2πℤ⁴` (`hessianSymbol_comp_bareSchurInternalLineSymbols_f₀`).
+
+The same chain with the parts of second order is
+`exists_hasSecondOrderPartAtZeroMomentum_bareSchurHessianSymbols_comp`, which gives this statement
+again.  This one is kept, with its proof: it needs the symbols of the factors `C¹` only, and the
+statements of first order of this file (the derivative `0` of the tadpole) come before the
+calculus of the parts of second order in the import order. -/
 theorem vanishesToSecondOrderAtZeroMomentum_bareSchurHessianSymbols_comp
     {p' : EuclideanSpace ℝ (Fin 4)} (hp : p' ∉ cubicLattice (Fin 4) π) :
     ((bareSchurHessianSymbols hG).comp
@@ -92,13 +113,10 @@ theorem vanishesToSecondOrderAtZeroMomentum_bareSchurHessianSymbols_comp
     exact ((hHD.comp_left hR hp).comp_left (isContDiffOff_bareCosetFeynmanInverseSymbols hG)
       hp).comp_left hR hp
   rw [bareSchurHessianSymbols]
-  refine VertexSymbols.VanishesToSecondOrderAtZeroMomentum.withSymbolZero_comp ?_ ?_
-  · rw [VertexSymbols.sub_comp, VertexSymbols.comp_assoc]
-    exact hHD.sub (hID.comp_left hH hp)
-  · filter_upwards [isClosed_cubicLattice.isOpen_compl.mem_nhds hp] with q hq
-    rw [VertexSymbols.sub_f₀, Pi.sub_apply, VertexSymbols.comp_f₀, bareLevelHessianSymbols_f₀,
-      hessianSymbol_comp_bareSchurInternalLineSymbols_f₀ hG (ofReal_Del0_ofLp_ne_zero hq), sub_self,
-      Pi.zero_apply]
+  refine VertexSymbols.VanishesToSecondOrderAtZeroMomentum.withSymbolZero_comp ?_
+    (bareSchurHessianSymbols_f₀_eventuallyEq hG hp)
+  rw [VertexSymbols.sub_comp, VertexSymbols.comp_assoc]
+  exact hHD.sub (hID.comp_left hH hp)
 
 /-- **The symbols of the factor family vanish to the second order at zero external momentum**
 off `2πℤ⁴` (Supplement `S-prop:bare-polarisation`, Step 2): those of `Γ̃⁻¹ Γ̃⁻¹ Dᵀ 𝐇̃_S D`, which

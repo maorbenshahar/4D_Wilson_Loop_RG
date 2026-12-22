@@ -46,6 +46,7 @@ times `⁅X₀, ·⁆` (`bareQuadraticVertexSymbols_f₀`).  The scalar is `2π`
 * `bareQuadraticVertexSymbols_f₀`: the symbol at `b = 0` is `Φ(k, μ) ⁅X₀, ·⁆`.
 * `hasLineDerivAt_trace_bareQuadraticVertexSymbols_f₀`: the vertex at the constant field is the
   derivative of the potential, under the trace.
+* `bareQuadraticTadpole_smul`: the tadpole is linear in the matrix of the bracket.
 * `nonempty_quadraticInfraredDivergence_bareQuadraticTadpole`: the tadpole is a sum of total
   derivatives of periodic potentials of degree `-3`.
 
@@ -128,6 +129,28 @@ def bareQuadraticVertexSymbols (k : Matrix (Fin 4) (Fin 4) ℂ) (μ : Fin 4) (X�
       (bareCovariantEndSumSymbols hG))
 
 variable (k : Matrix (Fin 4) (Fin 4) ℂ) (μ : Fin 4) (X₀ : LieSpace hG)
+
+/-- The vertices at the plane waves of the factor family at a constant bracket are linear in the
+matrix of the bracket. -/
+theorem bareQuadraticVertexSymbols_smul_s₁ (c : ℂ) (p' p : EuclideanSpace ℝ (Fin 4)) (ν : Fin 4)
+    (X : LieSpace hG) :
+    (bareQuadraticVertexSymbols hG (c • k) μ X₀).s₁ p' p ν X =
+      c • (bareQuadraticVertexSymbols hG k μ X₀).s₁ p' p ν X := by
+  simp only [bareQuadraticVertexSymbols, VertexSymbols.comp_s₁, VertexSymbols.comp_f₀,
+    VertexSymbols.const_f₀, VertexSymbols.const_s₁, bondBracketSymbol_smul, Pi.zero_apply,
+    LinearMap.zero_comp, zero_add, smul_comm (2 : ℂ)⁻¹ c, LinearMap.smul_comp,
+    LinearMap.comp_smul, smul_add]
+
+/-- The vertices at the conjugate plane waves of the factor family at a constant bracket are
+linear in the matrix of the bracket. -/
+theorem bareQuadraticVertexSymbols_smul_s₁' (c : ℂ) (p' p : EuclideanSpace ℝ (Fin 4))
+    (ν : Fin 4) (X : LieSpace hG) :
+    (bareQuadraticVertexSymbols hG (c • k) μ X₀).s₁' p' p ν X =
+      c • (bareQuadraticVertexSymbols hG k μ X₀).s₁' p' p ν X := by
+  simp only [bareQuadraticVertexSymbols, VertexSymbols.comp_s₁', VertexSymbols.comp_f₀,
+    VertexSymbols.const_f₀, VertexSymbols.const_s₁', bondBracketSymbol_smul, Pi.zero_apply,
+    LinearMap.zero_comp, zero_add, smul_comm (2 : ℂ)⁻¹ c, LinearMap.smul_comp,
+    LinearMap.comp_smul, smul_add]
 
 /-- The symbols of the factor family at a constant bracket are smooth off `2πℤ⁴`. -/
 theorem isContDiffOff_bareQuadraticVertexSymbols {n : WithTop ℕ∞} :
@@ -286,6 +309,15 @@ def bareQuadraticTadpole (ℓ : EuclideanSpace ℝ (Fin 4)) : Matrix (Fin 4) (Fi
         (bareQuadraticVertexSymbols hG k μ (stdOrthonormalBasis ℝ (LieSpace hG) a)).s₁ ℓ 0 ν
           (stdOrthonormalBasis ℝ (LieSpace hG) a))
 
+/-- The tadpole of the vertices at the constant fields is linear in the matrix of the bracket. -/
+theorem bareQuadraticTadpole_smul (c : ℂ) (ℓ : EuclideanSpace ℝ (Fin 4)) :
+    bareQuadraticTadpole hG (c • k) ℓ = c • bareQuadraticTadpole hG k ℓ := by
+  ext μ ν
+  simp only [bareQuadraticTadpole, Matrix.of_apply, Matrix.smul_apply,
+    bareQuadraticVertexSymbols_smul_s₁, bareQuadraticVertexSymbols_smul_s₁', ← smul_add, map_smul,
+    smul_eq_mul, ← Finset.mul_sum]
+  ring
+
 /-- The entries of `Σ_i Σ_μ f(μ, i) (E_{μi} + E_{iμ})`. -/
 private theorem sum_sum_smul_single_add_single_apply (f : Fin 4 → Fin 4 → ℂ) (μ ν : Fin 4) :
     (∑ i, ∑ ρ, f ρ i • (Matrix.single ρ i (1 : ℂ) + Matrix.single i ρ 1) :
@@ -329,14 +361,14 @@ theorem nonempty_quadraticInfraredDivergence_bareQuadraticTadpole
     (fun ξ ℓ hℓ h0 ↦ ?_)⟩
   · rw [quadraticInfraredScalar_add (κ ξ) j.2 ℓ i]
   · have key := hasLineDerivAt_quadraticInfraredScalar_mul_trace hG (κ ξ) j.2 (b j.1)
-      (notMem_cubicLattice_of_mem_cube Real.pi_pos hℓ h0) i
+      (notMem_cubicLattice_of_mem_cube hℓ h0) i
     rw [ht]
     refine (HasDerivAt.const_mul (-Complex.I * c₀) key).congr_deriv ?_
     rw [← mul_assoc, hI]
   · exact continuousOn_const.mul fun ℓ hℓ ↦
       ((isContDiffOff_bareQuadraticVertexSymbols hG (κ ξ) j.2 (b j.1)
         (n := 0)).continuousAt_s₁_zero_right
-        (notMem_cubicLattice_of_mem_cube Real.pi_pos hℓ.1 hℓ.2) i (b j.1)
+        (notMem_cubicLattice_of_mem_cube hℓ.1 hℓ.2) i (b j.1)
         (LinearMap.trace ℂ _)).continuousWithinAt
   · have h₁ := norm_quadraticInfraredScalar_le (κ ξ) j.2 hℓ h0
     have h₂ : ∑ ρ, ‖κ ξ ρ j.2‖ ≤ 4 * |c| * ‖ξ‖ ^ 2 :=
@@ -353,7 +385,7 @@ theorem nonempty_quadraticInfraredDivergence_bareQuadraticTadpole
           rw [h₃]
           ring
   · subst hb
-    have hℓ' := notMem_cubicLattice_of_mem_cube Real.pi_pos hℓ h0
+    have hℓ' := notMem_cubicLattice_of_mem_cube hℓ h0
     ext μ ν
     simp only [Fintype.sum_prod_type]
     rw [Finset.sum_comm, Matrix.sum_apply]

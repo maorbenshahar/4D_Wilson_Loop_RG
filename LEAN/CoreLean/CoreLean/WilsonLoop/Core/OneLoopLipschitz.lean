@@ -257,7 +257,7 @@ theorem exists_mem_cube_momentumDist_pos [Nonempty ι] :
   set q : EuclideanSpace ℝ ι := WithLp.toLp 2 fun _ ↦ π with hq
   have hmem : q ∈ cube ι π := fun i ↦ by simp [hq, abs_of_pos Real.pi_pos]
   refine ⟨q, hmem, momentumDist_pos_iff.2
-    (notMem_cubicLattice_of_mem_cube Real.pi_pos hmem fun h0 ↦ ?_)⟩
+    (notMem_cubicLattice_of_mem_cube hmem fun h0 ↦ ?_)⟩
   have h1 := congrArg (fun x : EuclideanSpace ℝ ι ↦ x (Classical.arbitrary ι)) h0
   simp [hq, Real.pi_ne_zero] at h1
 

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.HessianDefectSymbols
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
 import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
@@ -12,10 +13,14 @@ quadratic form `k(ξ) = ½ D² 𝐇₀(0)(ξ, ξ)`.
 
 ## Main definitions
 
+* `hessianSymbolSecondFDeriv u v`: the matrix `D² 𝐇₀(0)(u, v)`.
 * `hessianSymbolQuadraticPart ξ`: the matrix `k(ξ) = ½ D² 𝐇₀(0)(ξ, ξ)`.
 
 ## Main statements
 
+* `contDiff_scalarStencilSymbol`: the scalar symbol of a stencil is smooth.
+* `weaklyHasSecondFDerivAt_scalarStencilSymbol_hessShift_hessCoeff`: `𝐇₀` has the second
+  derivative `hessianSymbolSecondFDeriv` at `0`.
 * `exists_norm_hessianSymbolQuadraticPart_apply_le`: its entries are `O(|ξ|²)`.
 
 ## References
@@ -29,14 +34,41 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+/-- **The scalar symbol of a stencil is smooth** as a map into the matrices with the operator
+norm (`weaklyContDiff_scalarStencilSymbol`). -/
+theorem contDiff_scalarStencilSymbol {P ι' ι : Type*} [Fintype P] [Fintype ι'] [Fintype ι]
+    [DecidableEq ι] {d : ℕ} (v : P → Fin d → ℤ) (c : P → ι' → ι → ℝ) {n : WithTop ℕ∞} :
+    ContDiff ℝ n (scalarStencilSymbol v c) :=
+  (weaklyContDiff_scalarStencilSymbol v c).contDiff
+
+/-- **The second derivative at `0` of the scalar symbol of the Hessian**: the matrix
+`D² 𝐇₀(0)(u, v)`, `𝐇₀(p)` the scalar symbol of `𝐇(1) = ∂ᵀ ∂`
+(`scalarStencilSymbol hessShift hessCoeff`), which vanishes at `p = 0` with its derivative
+(Supplement `S-prop:bare-polarisation`, Step 2: "`Ĵ₁(ξ) = 𝐇₀(ξ) b̂ = O(|ξ|²)`"; its value on the
+diagonal is twice the symbol of the constant current `j` of Step 3). -/
+def hessianSymbolSecondFDeriv (u v : EuclideanSpace ℝ (Fin 4)) : Matrix (Fin 4) (Fin 4) ℂ :=
+  fderiv ℝ (fderiv ℝ (scalarStencilSymbol (ι' := Fin 4) (ι := Fin 4) hessShift hessCoeff)) 0 u v
+
+/-- The scalar symbol of the Hessian has the second derivative `hessianSymbolSecondFDeriv` at
+`0`. -/
+theorem weaklyHasSecondFDerivAt_scalarStencilSymbol_hessShift_hessCoeff :
+    WeaklyHasSecondFDerivAt ℂ (scalarStencilSymbol (ι' := Fin 4) (ι := Fin 4) hessShift hessCoeff)
+      hessianSymbolSecondFDeriv 0 :=
+  (contDiff_scalarStencilSymbol (n := 2) hessShift hessCoeff).contDiffAt.weaklyHasSecondFDerivAt
+
 /-- **The part of second order of the symbol of the Hessian at `0`**: the matrix
 `k(ξ) = ½ D² 𝐇₀(0)(ξ, ξ)`, `𝐇₀(p)` the scalar symbol of `𝐇(1) = ∂ᵀ ∂`
 (`scalarStencilSymbol hessShift hessCoeff`), which vanishes at `p = 0` with its derivative
 (Supplement `S-prop:bare-polarisation`, Step 2: "`Ĵ₁(ξ) = 𝐇₀(ξ) b̂ = O(|ξ|²)`"; Step 3: the
 constant current `j` of size `C|ξ|²`). -/
 def hessianSymbolQuadraticPart (ξ : EuclideanSpace ℝ (Fin 4)) : Matrix (Fin 4) (Fin 4) ℂ :=
-  (2 : ℝ)⁻¹ • fderiv ℝ (fderiv ℝ (scalarStencilSymbol (ι' := Fin 4) (ι := Fin 4) hessShift
-    hessCoeff)) 0 ξ ξ
+  (2 : ℝ)⁻¹ • hessianSymbolSecondFDeriv ξ ξ
+
+/-- The part of second order of the symbol of the Hessian is half its second derivative at `0`
+on the diagonal. -/
+theorem hessianSymbolQuadraticPart_eq (ξ : EuclideanSpace ℝ (Fin 4)) :
+    hessianSymbolQuadraticPart ξ = (2 : ℝ)⁻¹ • hessianSymbolSecondFDeriv ξ ξ :=
+  rfl
 
 /-- The entries of the part of second order of the symbol of the Hessian are `O(|ξ|²)`. -/
 theorem exists_norm_hessianSymbolQuadraticPart_apply_le :
@@ -57,7 +89,7 @@ theorem exists_norm_hessianSymbolQuadraticPart_apply_le :
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num), sq, ← mul_assoc]
     exact (mul_le_of_le_one_left (norm_nonneg _) (by norm_num)).trans (L.le_opNorm₂ ξ ξ)
   calc ‖hessianSymbolQuadraticPart ξ ρ μ‖ = ‖e ρ μ ((2 : ℝ)⁻¹ • L ξ ξ)‖ := by
-        rw [he, hL, hessianSymbolQuadraticPart]
+        rw [he, hL, hessianSymbolQuadraticPart, hessianSymbolSecondFDeriv]
     _ ≤ ‖e ρ μ‖ * ‖(2 : ℝ)⁻¹ • L ξ ξ‖ := (e ρ μ).le_opNorm _
     _ ≤ ‖e ρ μ‖ * (‖L‖ * ‖ξ‖ ^ 2) := by gcongr
     _ = ‖e ρ μ‖ * ‖L‖ * ‖ξ‖ ^ 2 := by ring

@@ -123,6 +123,11 @@ def bondBracketSymbol (c : Matrix (Fin 4) (Fin 4) ℂ) (ν : Fin 4) (X : LieSpac
 theorem bondBracketSymbol_zero (ν : Fin 4) (X : LieSpace hG) : bondBracketSymbol hG 0 ν X = 0 := by
   simp [bondBracketSymbol]
 
+/-- The bracket with a current along one direction is linear in the matrix of coefficients. -/
+theorem bondBracketSymbol_smul (a : ℂ) (c : Matrix (Fin 4) (Fin 4) ℂ) (ν : Fin 4)
+    (X : LieSpace hG) : bondBracketSymbol hG (a • c) ν X = a • bondBracketSymbol hG c ν X := by
+  simp only [bondBracketSymbol, Matrix.smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum]
+
 /-- **The bracket with a current whose coefficients have the derivative `0` has the derivative
 `0`**: `bondBracketSymbol` is linear in the coefficients. -/
 theorem weaklyHasZeroFDerivAt_bondBracketSymbol {c : EuclideanSpace ℝ (Fin 4) →

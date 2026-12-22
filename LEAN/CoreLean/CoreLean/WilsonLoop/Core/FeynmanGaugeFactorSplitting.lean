@@ -1,11 +1,9 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorOuter
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorQuadratic
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrderPart
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
-import CoreLean.WilsonLoop.Core.HessianSymbolQuadraticPart
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 
@@ -46,7 +44,7 @@ source:
 * the part of second order in `ξ` is a sum of total derivatives of periodic potentials of degree
   `3` (`nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol`): it is the
   tadpole of the vertices at the constant fields of the factor family with the current of symbol
-  `½ D² 𝐇₀(0)(ξ, ξ)` (`fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero`, **sorried**), and
+  `½ D² 𝐇₀(0)(ξ, ξ)` (`fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero`), and
   that tadpole is a sum of total derivatives by the gauge covariance of `D_U` at a constant
   background, in the form of the Ward identity of the vertex symbols
   (`nonempty_quadraticInfraredDivergence_bareQuadraticTadpole`).
@@ -390,25 +388,40 @@ vertices of first order of `1 + A 𝐇_S D`, `A = (Dᵀ D)⁻² Dᵀ` (`oneLoopS
 (`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`) and `M = Π s⁻¹ Π`.  The vertices
 of `𝒩` are `O(|ξ|²)` (`vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`), with
 the parts of second order `½ ⁅k(ξ)·, ·⁆ ∘ (D + 2ι)` at the first order and
-`½ ⁅k(ξ)·, ·⁆ ∘ (D + 2ι)₁(ℓ, 0)` at the second, so that:
+`½ ⁅k(ξ)·, ·⁆ ∘ (D + 2ι)₁(ℓ, 0)` at the second
+(`hasSecondOrderPartAtZeroMomentum_bareLevelHessianSymbols_comp`), so that:
 
-* the bubble, a product of two vertices of first order, is `O(|ξ|⁴)`;
-* in the vertex of second order of `A 𝒩`, by the Leibniz rule, the part of second order in `ξ`
+* the bubble, a product of two vertices of first order, is `O(|ξ|⁴)`
+  (`weaklyHasSecondFDerivAt_oneLoopBubbleNumerator_bareFeynmanGaugeFactorSymbols`);
+* in the vertex of second order of `A 𝒩`, by the Leibniz rule of second order
+  (`VertexSymbols.HasSecondOrderPartAtZeroMomentum.comp_left`), the part of second order in `ξ`
   is the vertex of `bareQuadraticTadpole`: one field in the current, the other in `A` or in
   `D + 2ι` at zero external momentum;
-* the term `A 𝐇 M 𝒩` has no part of second order: `A₀ 𝐇₀ = 0`
-  (`backwardDifferenceSymbol_comp_hessianSymbol`), and the vertices of `Dᵀ 𝐇` at the constant
-  fields vanish, `D_Uᵀ 𝐇(U) = 0` at the constant fields `U` along one direction, which are flat.
+* the term `A 𝐇 M 𝒩` has no part of second order: the symbols of `A 𝐇` vanish at zero external
+  momentum (`vanishesAtZeroMomentum_bareGhostInverseSqAdjointSymbols_comp`), as
+  `D_Uᵀ 𝐇(U) = 0` at the constant fields `U` along one direction, which are flat
+  (`adjoint_covariantDerivative_levelHessian_of_plaq_eq_one`).
 
-**Sorried**: the calculus of the parts of second order of the vertex symbols at zero external
-momentum (the expansion to second order of `VertexSymbols.comp`), and the vanishing of the
-vertices of `Dᵀ 𝐇` at the constant fields, are not formalised. -/
+The three steps are assembled in
+`weaklyHasSecondFDerivAt_oneLoopTadpoleNumerator_bareFeynmanGaugeFactorSymbols`. -/
 theorem fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero
     {ℓ : EuclideanSpace ℝ (Fin 4)} (hℓ : ℓ ∉ EuclideanSpace.cubicLattice (Fin 4) π)
     (ξ : EuclideanSpace ℝ (Fin 4)) :
     (2 : ℝ)⁻¹ • fderiv ℝ (fderiv ℝ (feynmanGaugeFactorIntegrandSymbol hG ℓ)) 0 ξ ξ =
       (1 / 2 : ℝ) • bareQuadraticTadpole hG (hessianSymbolQuadraticPart ξ) ℓ := by
-  sorry
+  have hT := weaklyHasSecondFDerivAt_oneLoopTadpoleNumerator_bareFeynmanGaugeFactorSymbols hG hℓ
+  have hB := weaklyHasSecondFDerivAt_oneLoopBubbleNumerator_bareFeynmanGaugeFactorSymbols hG hℓ
+  have he : feynmanGaugeFactorIntegrandSymbol hG ℓ = fun ξ ↦ (2 : ℂ)⁻¹ •
+      (oneLoopTadpoleNumerator (bareFeynmanGaugeFactorSymbols hG).s₂ ℓ ξ -
+        oneLoopBubbleNumerator (bareFeynmanGaugeFactorSymbols hG).s₁
+          (bareFeynmanGaugeFactorSymbols hG).s₁' ℓ ξ) :=
+    funext fun ξ ↦ by
+      rw [feynmanGaugeFactorIntegrandSymbol, oneLoopSymbol_one, ← Complex.coe_smul]
+      norm_num
+  rw [he, ((hT.sub hB).const_smul _).fderiv_fderiv_apply_eq ξ ξ, sub_zero,
+    hessianSymbolQuadraticPart_eq, ← Complex.coe_smul (2 : ℝ)⁻¹ (hessianSymbolSecondFDeriv ξ ξ),
+    bareQuadraticTadpole_smul, ← Complex.coe_smul, ← Complex.coe_smul, smul_smul, smul_smul]
+  norm_num
 
 /-- **The part of second order in `ξ` is a sum of total derivatives** (Supplement
 `S-prop:bare-polarisation`, Step 3: "It remains to bound the contribution of `θ₁(ℓ, 0)[β, j]`,
@@ -420,7 +433,7 @@ with periodic potentials, `‖Φ_μ(ξ, ℓ)‖ ≤ C |ξ|² |ℓ|⁻³` (`Quadr
 
 The part of second order is `θ₁(ℓ, 0)[b̂, j]` with the constant `j = ½ D² Ĵ₁(0)(ξ, ξ)`, of size
 `C |ξ|²`: the tadpole of the vertices at the constant fields of the factor family with the
-current of symbol `k(ξ)` (`fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero`, sorried).  To
+current of symbol `k(ξ)` (`fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero`).  To
 first order in `β`, `U_β = (e^{iβ_μ})` is the gauge transform of `1` by `g(x) = e^{-iβ·x}`, and
 the commutators with the coordinates `x_μ` have the symbols `i ∂_{ℓ_μ}`: here, by the Ward
 identity of the vertex symbols at the plane waves (`VertexSymbols.HasWardIdentityAt`), the
@@ -435,7 +448,7 @@ theorem nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol :
   obtain ⟨c, hc⟩ := exists_norm_hessianSymbolQuadraticPart_apply_le
   obtain ⟨h⟩ := nonempty_quadraticInfraredDivergence_bareQuadraticTadpole (hG := hG) hc
   exact ⟨h.congr fun ξ ℓ hℓ h0 ↦ fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero hG
-    (EuclideanSpace.notMem_cubicLattice_of_mem_cube Real.pi_pos hℓ h0) ξ⟩
+    (EuclideanSpace.notMem_cubicLattice_of_mem_cube hℓ h0) ξ⟩
 
 end Properties
 

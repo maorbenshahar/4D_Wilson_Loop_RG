@@ -67,6 +67,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorOuter
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorQuadratic
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrderPart
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
@@ -1029,6 +1030,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
+import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrderPart
 import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsWard
 import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
