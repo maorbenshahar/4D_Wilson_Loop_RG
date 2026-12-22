@@ -8,12 +8,11 @@ import CoreLean.WilsonLoop.Core.OldTestsReference
 Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
 `OldTestsConstants.Holds`, `Core/OldTestsHolds.lean`) is proved here from its five parts
 (`OldTestsConstants.holds_iff`; `Core/OldTestsParts.lean`), each of which holds at all small
-numbers for every block size `M_c` beyond a bound; the numbers of the lemma are the infimum of
-those of the parts.  The first claim of (iii) and the first assertion of (ii) are proved
-(`Core/OldTestsReference.lean`, `Core/OldTestsNewData.lean`).  The two statements of (i) are
-stated here, with the proofs of the Core as their docstrings, and are open.  The other two
-assertions of (ii) follow from the first one and the second statement of (i), by a step which is
-stated here and is open.
+numbers for every block size `M_c` beyond a bound, so that they hold together.  The first claim of
+(iii) and the first assertion of (ii) are proved (`Core/OldTestsReference.lean`,
+`Core/OldTestsNewData.lean`).  The two statements of (i) are stated here, with the proofs of the
+Core as their docstrings, and are open.  The other two assertions of (ii) follow from the first one
+and the second statement of (i), by a step which is stated here and is open.
 
 The numbers of the lemma (`MinimiserConstants.IsOldTestsConstants`) then exist with `c₈` lowered
 to the choice in the proof of the lemma (`MinimiserConstants.IsC₈Choice`): `10 B₃ L² c₈ ≤ a^v_1`
@@ -21,14 +20,14 @@ and `3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of numbers of `lem:localis
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_plaquetteTestsHold`,
-  `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_transportsHold`: the two statements
-  of (i) (open).
-* `CoreLean.WilsonLoop.MinimiserConstants.exists_newDataRegular` (`Core/OldTestsNewData.lean`):
-  the first assertion of (ii).
-* `MinimiserConstants.IsMinimalOrbit.exists_newBackgroundHolds_of_newDataRegular`: the other two
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_plaquetteTestsHold`,
+  `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_transportsHold`: the two
+  statements of (i) (open).
+* `CoreLean.WilsonLoop.MinimiserConstants.eventually_newDataRegular`
+  (`Core/OldTestsNewData.lean`): the first assertion of (ii).
+* `MinimiserConstants.IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular`: the other two
   assertions of (ii) under the first one and the second statement of (i) (open);
-  `IsMinimalOrbit.exists_newBackgroundHolds`: these assertions, from it.
+  `IsMinimalOrbit.eventually_newBackgroundHolds`: these assertions, from it.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_oldTestsHolds`: `lem:old-tests`,
   from its parts.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants`: the numbers
@@ -36,10 +35,13 @@ and `3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of numbers of `lem:localis
 
 ## Implementation notes
 
-* **The form of the parts.**  Each part is stated at all numbers `O ≤ O₀` below some numbers `O₀`
-  (a smaller `c₈`, a smaller rate `δ₂`, a larger `C₁₂`): the Core takes "`c₈` so small and `C₁₂`
-  so large that the inequalities which are used hold".  The parts are then combined at the
-  infimum of their numbers (`OldTestsConstants.exists_forall_le_and`).
+* **The form of the parts.**  Each part is stated for every large block size `M_c = L^{eMc}` at all
+  small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`): the Core takes "`c₈` so small
+  and `C₁₂` so large that the inequalities which are used hold".  In Lean this is
+  `∀ᶠ eMc in atTop, ∀ᶠ O in atBot, …`, for the order of `OldTestsConstants`, so that the parts are
+  combined by the calculus of filters.  The lemma and its numbers (`exists_oldTestsHolds`,
+  `exists_isOldTestsConstants`) are stated with the bound on `eMc` and the numbers themselves, as
+  their users take them.
 * **The arithmetic** of the Core's proofs of (i) and (ii) is upstream's `CoreLean.OldTestsArith`;
   the open parts refer to its lemmas.
 
@@ -48,6 +50,8 @@ and `3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of numbers of `lem:localis
 * Core, `lem:old-tests` with its proofs of (i) and of (ii), (iii), and the choice of `c₈` in them;
   `lem:localised-background`, `eq:a-star`.
 -/
+
+open Filter
 
 namespace CoreLean
 
@@ -63,10 +67,10 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 /-! ### The parts which are open -/
 
 /-- **`lem:old-tests`(i), first statement** (Core): for a compact connected group `G` and numbers
-`K` at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}` beyond a
-bound, numbers `O₀` such that at all numbers `O ≤ O₀`, for the tests of every cube system with the
-numbers `K` and `M_c`, `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where the tests
-of the step pass (`OldTestsConstants.PlaquetteTestsHold`).
+`K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all small
+numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube system
+with the numbers `K` and `M_c`, `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where
+the tests of the step pass (`OldTestsConstants.PlaquetteTestsHold`).
 
 The Core's proof.  A *tested cube* is a cube `□''` of `𝗌_{n+1}` in `Ω^{∼2}_{n+1}`; its tests give
 `U'' = U_{n+1,□''}(V_{n+1})` with plaquettes at most `(1 + κ_s) ε_{n+1} (a₀/a_{n+1})²` in `□''^∼`,
@@ -102,10 +106,10 @@ statement is expected not to depend on the rule: `f_□` is gauge-invariant, and
 deviations of the tests under a common gauge transformation of the two fields, so that the
 minimisers of the two cubes are to be brought to the axial gauge of the rule `m` before
 `cor:axial-straight` is applied.  This is not checked.  Only the second statement of (i) is to
-have its rule pinned (`exists_transportsHold`). -/
-theorem IsMinimalOrbit.exists_plaquetteTestsHold [ConnectedSpace G.carrier]
+have its rule pinned (`eventually_transportsHold`). -/
+theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.PlaquetteTestsHold H := by
   -- the arithmetic of the Core's proof (upstream)
@@ -120,9 +124,9 @@ theorem IsMinimalOrbit.exists_plaquetteTestsHold [ConnectedSpace G.carrier]
   sorry
 
 /-- **`lem:old-tests`(i), second statement** (Core): for a compact connected group `G` and numbers
-`K` at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}` beyond a
-bound, numbers `O₀` such that at all numbers `O ≤ O₀`, for the tests of every cube system with the
-numbers `K` and `M_c`, `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and
+`K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all small
+numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube system
+with the numbers `K` and `M_c`, `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and
 `x ∈ B^1(y)`, where the tests of the step pass (`OldTestsConstants.TransportsHold`).
 
 The Core's proof ("The transports").  The cube `□''` of `𝗌_{n+1}` which contains `y` is a tested
@@ -143,9 +147,9 @@ where the block has a nontrivial plaquette); a debt of the ledger.  The fix is t
 `OldTestsConstants.TransportsHold` the property of the rule which this proof uses, the bounds
 of `lem:moved-transports`(ii), (iii), which hold for `ax` and `m`.  Until then the statement is
 kept in the generality of `OldTestsConstants.Holds`. -/
-theorem IsMinimalOrbit.exists_transportsHold [ConnectedSpace G.carrier]
+theorem IsMinimalOrbit.eventually_transportsHold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.TransportsHold H := by
   -- the arithmetic of the Core's proof (upstream)
@@ -155,9 +159,9 @@ theorem IsMinimalOrbit.exists_transportsHold [ConnectedSpace G.carrier]
   sorry
 
 /-- **`lem:old-tests`(ii), second and third assertions, from the first one and the transports**
-(Core): for a compact connected group `G` and numbers `K` at which `thm:minimiser` holds, there
-are, for every block size `M_c = L^{eMc}` beyond a bound, numbers `O₀` such that at all numbers
-`O ≤ O₀`, for the tests of every cube system with the numbers `K` and `M_c` at which the first
+(Core): for a compact connected group `G` and numbers `K` at which `thm:minimiser` holds, for
+every large block size `M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`, a small rate `δ₂`,
+a large `C₁₂`), for the tests of every cube system with the numbers `K` and `M_c` at which the first
 assertion of (ii) and the second statement of (i) hold (`OldTestsConstants.NewDataRegular`,
 `OldTestsConstants.TransportsHold`), the minimal configuration `U_{n+1}` of the new data of a step
 has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, and
@@ -165,7 +169,7 @@ has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, an
 data of the label are regular (`OldTestsConstants.NewBackgroundHolds`).
 
 The Core's proof, with the notation of that of (i).  The new data are regular with `ε'` (the
-first assertion of (ii), `MinimiserConstants.exists_newDataRegular`) and
+first assertion of (ii), `MinimiserConstants.eventually_newDataRegular`) and
 `4 B₃ ε' ≤ 10 B₃ L² c₈ ≤ a^v_1` (upstream's `OldTestsArith.setting_condition`), so that
 `U_{n+1} ∈ 𝔘_W(B₃ ε')` (`thm:minimiser`(i)).
 * *The sequence on a neighbourhood of a cube.*  For a cube `□'` of `𝗌_{n+1}` in `Ω_{n+1}` and
@@ -198,9 +202,9 @@ first assertion of (ii), `MinimiserConstants.exists_newDataRegular`) and
 
 The rule of the tests is here the rule `m` (`OldTestsParams.usesMeanTransports`), that of
 `lem:gauged-bound`. -/
-theorem IsMinimalOrbit.exists_newBackgroundHolds_of_newDataRegular [ConnectedSpace G.carrier]
+theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
           O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
@@ -215,30 +219,26 @@ theorem IsMinimalOrbit.exists_newBackgroundHolds_of_newDataRegular [ConnectedSpa
   sorry
 
 /-- **`lem:old-tests`(ii), second and third assertions** (Core): for a compact connected group `G`
-and numbers `K` at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}`
-beyond a bound, numbers `O₀` such that at all numbers `O ≤ O₀`, for the tests of every cube system
-with the numbers `K` and `M_c`, the minimal configuration `U_{n+1}` of the new data of a step has
-`|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, and
+and numbers `K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all
+small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube
+system with the numbers `K` and `M_c`, the minimal configuration `U_{n+1}` of the new data of a step
+has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, and
 `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})`, where the tests of the step pass and the
 data of the label are regular (`OldTestsConstants.NewBackgroundHolds`).
 
 The Core proves them from the first assertion of (ii)
-(`MinimiserConstants.exists_newDataRegular`) and the bound of
-the transports of (i) (`exists_transportsHold`): the step is
-`exists_newBackgroundHolds_of_newDataRegular`, at the infimum of the three systems of numbers. -/
-theorem IsMinimalOrbit.exists_newBackgroundHolds [ConnectedSpace G.carrier]
+(`MinimiserConstants.eventually_newDataRegular`) and the bound of
+the transports of (i) (`eventually_transportsHold`): the step is
+`eventually_newBackgroundHolds_of_newDataRegular`, at the numbers at which the three hold. -/
+theorem IsMinimalOrbit.eventually_newBackgroundHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
           O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
-  obtain ⟨e₀, h⟩ := OldTestsConstants.exists_forall_le_and (K.exists_newDataRegular hr hG)
-    (OldTestsConstants.exists_forall_le_and hK.exists_transportsHold
-      hK.exists_newBackgroundHolds_of_newDataRegular)
-  refine ⟨e₀, fun eMc he ↦ ?_⟩
-  obtain ⟨O₀, hO₀⟩ := h eMc he
-  refine ⟨O₀, fun O hO C H hL heMc hH ↦ ?_⟩
-  obtain ⟨h₁, h₂, h₃⟩ := hO₀ O hO
+  filter_upwards [K.eventually_newDataRegular hr hG, hK.eventually_transportsHold,
+    hK.eventually_newBackgroundHolds_of_newDataRegular] with eMc h₁ h₂ h₃
+  filter_upwards [h₁, h₂, h₃] with O h₁ h₂ h₃ C H hL heMc hH
   exact h₃ C H hL heMc hH (h₁ C H hL heMc hH) (h₂ C H hL heMc hH)
 
 /-! ### The lemma -/
@@ -256,28 +256,26 @@ The numbers `a^v_0`, `a^v_1` of the tests are those of `K`: the "smaller `a^v_1`
 the tests, the statement must change.
 
 The conclusion is the conjunction of its parts (`OldTestsConstants.holds_iff`), each of which
-holds at all small numbers: the two statements of (i) (`exists_plaquetteTestsHold`,
-`exists_transportsHold`), the first assertion of (ii) (`MinimiserConstants.exists_newDataRegular`),
-its other two assertions (`exists_newBackgroundHolds`, from the first one and the second statement
-of (i)), and the first claim of (iii) (`exists_referenceFieldHolds`, by
-`lem:localised-background`(iii) with `Y = □'^{∼4}`).  The numbers are the infimum of those of
-the parts, "`c₈` so small and `C₁₂` so large that the inequalities which are used hold", and the
-bound on `M_c` the largest of theirs. -/
+holds for every large block size at all small numbers: the two statements of (i)
+(`eventually_plaquetteTestsHold`, `eventually_transportsHold`), the first assertion of (ii)
+(`MinimiserConstants.eventually_newDataRegular`), its other two assertions
+(`eventually_newBackgroundHolds`, from the first one and the second statement of (i)), and the first
+claim of (iii) (`eventually_referenceFieldHolds`, by `lem:localised-background`(iii) with
+`Y = □'^{∼4}`).  The numbers are small enough for all of them, "`c₈` so small and `C₁₂` so large
+that the inequalities which are used hold". -/
 theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants,
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃ := by
-  obtain ⟨e₀, h⟩ := OldTestsConstants.exists_forall_le_and hK.exists_plaquetteTestsHold
-    (OldTestsConstants.exists_forall_le_and hK.exists_transportsHold
-      (OldTestsConstants.exists_forall_le_and (K.exists_newDataRegular hr hG)
-        (OldTestsConstants.exists_forall_le_and hK.exists_newBackgroundHolds
-          hK.exists_referenceFieldHolds)))
-  refine ⟨e₀, fun eMc he ↦ ?_⟩
-  obtain ⟨O, hO⟩ := h eMc he
-  obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := hO O le_rfl
-  exact ⟨O, fun C H hL heMc hH ↦ OldTestsConstants.holds_iff.2 ⟨h₁ C H hL heMc hH,
-    h₂ C H hL heMc hH, h₃ C H hL heMc hH, h₄ C H hL heMc hH, h₅ C H hL heMc hH⟩⟩
+  refine eventually_atTop.1 ?_
+  filter_upwards [hK.eventually_plaquetteTestsHold, hK.eventually_transportsHold,
+    K.eventually_newDataRegular hr hG, hK.eventually_newBackgroundHolds,
+    hK.eventually_referenceFieldHolds] with eMc h₁ h₂ h₃ h₄ h₅
+  refine Eventually.exists (f := atBot) ?_
+  filter_upwards [h₁, h₂, h₃, h₄, h₅] with O h₁ h₂ h₃ h₄ h₅ C H hL heMc hH
+  exact ⟨h₁ C H hL heMc hH, h₂ C H hL heMc hH, h₃ C H hL heMc hH, h₄ C H hL heMc hH,
+    h₅ C H hL heMc hH⟩
 
 /-! ### The numbers with the Core's choice of `c₈` -/
 

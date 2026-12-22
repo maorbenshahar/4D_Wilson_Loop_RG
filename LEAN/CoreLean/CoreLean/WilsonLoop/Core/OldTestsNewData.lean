@@ -32,15 +32,15 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
   in `□^∼` are at most `2 (1 + κ_s) ε_{n+1}`.
 * `CoreLean.WilsonLoop.OldTestsConstants.newDataRegular_of_c₈_le`: the first assertion of (ii)
   (`OldTestsConstants.NewDataRegular`) at numbers with `(5/4) c₈ ≤ c₂`.
-* `CoreLean.WilsonLoop.MinimiserConstants.exists_newDataRegular`: it holds at all numbers below
-  some numbers, for every block size `M_c` beyond a bound.
+* `CoreLean.WilsonLoop.MinimiserConstants.eventually_newDataRegular`: it holds at all small
+  numbers, for every large block size `M_c`.
 
 ## Implementation notes
 
 * **No minimiser theorem.**  The assertion uses neither `thm:minimiser` nor the identification of
   the tests with those of the Core: the plaquette test of a cube is the largest plaquette value
   over all the minimisers of its problem, and any minimiser gives the bound
-  (`plaqDev_le_two_mul_of_cubeTest_le`).  So `exists_newDataRegular` takes numbers `K` of
+  (`plaqDev_le_two_mul_of_cubeTest_le`).  So `eventually_newDataRegular` takes numbers `K` of
   `thm:minimiser` for the numbers `M₁`, `a^v_0`, `a^v_1` of the tests, not the theorem.
 * **The numbers.**  `prop:regular-averages`(ii) asks `(1 + κ_s) ε_{n+1} ≤ c₂`; by
   `ε_{n+1} ≤ 2 ε_n ≤ c₈` and `κ_s ≤ ¼` this is `(5/4) c₈ ≤ c₂`, one of the inequalities "which are
@@ -53,6 +53,8 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
 * Core, `lem:old-tests` and its proof of (ii), "The data", and the first paragraph of its proof of
   (i); `prop:regular-averages`(ii), `def:regular-data`, `def:step-regions`(i).
 -/
+
+open Filter (atBot atTop eventually_ge_atTop eventually_le_atBot)
 
 open Finset
 
@@ -211,19 +213,18 @@ namespace MinimiserConstants
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
 
-/-- **`lem:old-tests`(ii), first assertion** (Core): for numbers `K` of `thm:minimiser`, there
-are, for every block size `M_c = L^{eMc}` beyond a bound, numbers `O₀` such that at all numbers
-`O ≤ O₀`, for the tests of every cube system with the numbers `K` and `M_c`, the data of the new
-sequence of a step are regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on `W`, where the
-plaquette tests of the step do not vanish and the data of the label are regular
-(`OldTestsConstants.NewDataRegular`).
+/-- **`lem:old-tests`(ii), first assertion** (Core): for numbers `K` of `thm:minimiser`, for
+every large block size `M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`), for the tests of
+every cube system with the numbers `K` and `M_c`, the data of the new sequence of a step are
+regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on `W`, where the plaquette tests of the step do
+not vanish and the data of the label are regular (`OldTestsConstants.NewDataRegular`).
 
-The bound is `M_c ≥ M₁`, and the numbers `O₀` are `c₈ = (4/5) c₂`, `C₁₂ = 0` and `δ₂ = 1`
+The bound is `M_c ≥ M₁`, and the numbers are those below `c₈ = (4/5) c₂`, `C₁₂ = 0` and `δ₂ = 1`
 (`OldTestsConstants.newDataRegular_of_c₈_le`): the assertion reads neither `C₁₂` nor `δ₂`.  It
 does not use `thm:minimiser` (`K.IsMinimalOrbit`): the numbers `K` enter through the tests only. -/
-theorem exists_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
+theorem eventually_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.NewDataRegular H K.eM₁ K.R₂ := by
   have hc₂ := regAvgSmallConst_pos G hr.pos (L := L) (by have := K.one_lt_L; omega)
@@ -234,7 +235,8 @@ theorem exists_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRadius
       c₈_pos := by positivity
       C₁₂_nonneg := le_rfl
       δ₂_pos := one_pos }
-  refine ⟨K.eM₁, fun eMc he ↦ ⟨O₀, fun O hO C H hL heMc hH ↦ ?_⟩⟩
+  filter_upwards [eventually_ge_atTop K.eM₁] with eMc he
+  filter_upwards [eventually_le_atBot O₀] with O hO C H hL heMc hH
   subst hL
   refine OldTestsConstants.newDataRegular_of_c₈_le ?_ ?_ K.eM₁ K.R₂
   · rw [hH]

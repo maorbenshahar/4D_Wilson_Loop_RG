@@ -242,7 +242,8 @@ theorem le_def {O' : OldTestsConstants} : O' ≤ O ↔ O'.c₈ ≤ O.c₈ ∧ O'
 smaller `c₈`, the smaller rate `δ₂` and the larger `C₁₂`.  A statement which holds at all numbers
 below `O` and another which holds at all numbers below `O'` both hold at `O ⊓ O'`: so are the
 numbers of the parts of the lemma combined ("`c₈` is taken so small and `C₁₂` so large that the
-inequalities which are used hold"). -/
+inequalities which are used hold").  A statement which holds at all small numbers is written
+`∀ᶠ O in atBot, …`. -/
 instance instSemilatticeInf : SemilatticeInf OldTestsConstants :=
   { (inferInstance : PartialOrder OldTestsConstants) with
     inf := fun O O' ↦
@@ -255,6 +256,11 @@ instance instSemilatticeInf : SemilatticeInf OldTestsConstants :=
     inf_le_left := fun _ _ ↦ ⟨min_le_left _ _, min_le_left _ _, le_max_left _ _⟩
     inf_le_right := fun _ _ ↦ ⟨min_le_right _ _, min_le_right _ _, le_max_right _ _⟩
     le_inf := fun _ _ _ h h' ↦ ⟨le_min h.1 h'.1, le_min h.2.1 h'.2.1, max_le h.2.2 h'.2.2⟩ }
+
+/-- There are numbers `c₈ > 0`, `C₁₂ ≥ 0` and `δ₂ > 0`; with the infimum, the filter `atBot` of all
+small numbers is then proper (`Filter.atBot_neBot`). -/
+instance : Inhabited OldTestsConstants :=
+  ⟨{ c₈ := 1, C₁₂ := 0, δ₂ := 1, c₈_pos := one_pos, C₁₂_nonneg := le_rfl, δ₂_pos := one_pos }⟩
 
 @[simp]
 theorem inf_c₈ (O O' : OldTestsConstants) : (O ⊓ O').c₈ = min O.c₈ O'.c₈ := rfl

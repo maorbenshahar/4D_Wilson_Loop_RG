@@ -21,10 +21,11 @@ Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; its hypotheses 
   `□'^{∼4} ⊂ Ω_{n+1}`: this is `lem:localised-background`(iii) with `Y = □'^{∼4}`.
 
 This file states each of them as a property of the numbers and the tests, so that they can be
-proved apart.  Each holds at all smaller numbers when it holds at some, so that the numbers of the
-parts can be combined at their infimum (`OldTestsConstants.instSemilatticeInf`).  The conclusion of
-the lemma is their conjunction, `OldTestsConstants.Holds` (`Core/OldTestsHolds.lean`), which extends
-the five structures.
+proved apart.  Each holds at all smaller numbers when it holds at some, so that the parts can be
+combined: numbers at which each part holds are proved to exist in the form "at all small numbers"
+(`∀ᶠ O in atBot, …`, for the order of `OldTestsConstants`).  The conclusion of the lemma is their
+conjunction, `OldTestsConstants.Holds` (`Core/OldTestsHolds.lean`), which extends the five
+structures.
 
 ## Main definitions
 
@@ -176,24 +177,6 @@ structure ReferenceFieldHolds (O : OldTestsConstants) (H : HistoryTests C G) (eM
           ENNReal.ofReal (O.tailBound C (n + 1) * ε)
 
 variable {O : OldTestsConstants} {H : HistoryTests C G} {eM₁ R₂ : ℕ} {B₃ : ℝ}
-
-/-! ### Statements at all small numbers -/
-
-/-- **Two statements which hold at all small numbers hold together**: if for every block size
-`M_c = L^e` beyond a bound each of two statements holds at all numbers of `lem:old-tests` below
-some numbers, then so do both, at the infimum of the numbers and the larger of the bounds.  The
-parts of `lem:old-tests` are stated in this form ("`c₈` so small and `C₁₂` so large that the
-inequalities which are used hold") and combined by this. -/
-theorem exists_forall_le_and {p q : ℕ → OldTestsConstants → Prop}
-    (hp : ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀, p e O)
-    (hq : ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀, q e O) :
-    ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ O₀ : OldTestsConstants, ∀ O ≤ O₀, p e O ∧ q e O := by
-  obtain ⟨e₁, h₁⟩ := hp
-  obtain ⟨e₂, h₂⟩ := hq
-  refine ⟨max e₁ e₂, fun e he ↦ ?_⟩
-  obtain ⟨O₁, hO₁⟩ := h₁ e (le_of_max_le_left he)
-  obtain ⟨O₂, hO₂⟩ := h₂ e (le_of_max_le_right he)
-  exact ⟨O₁ ⊓ O₂, fun O hO ↦ ⟨hO₁ O (hO.trans inf_le_left), hO₂ O (hO.trans inf_le_right)⟩⟩
 
 /-! ### The parts at smaller numbers -/
 
