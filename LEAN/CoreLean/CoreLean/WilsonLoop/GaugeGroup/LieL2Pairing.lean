@@ -12,9 +12,16 @@ for the `ℓ²` scalar product is `a⁴` times the gradient for the pairing.
 ## Main statements
 
 * `CoreLean.pair1_eq_pow_mul_pair1_one`: `⟨A, A'⟩_a = a⁴ ⟨A, A'⟩_1`.
+* `CoreLean.ConcretePairing.pairForm1_eq_wpair_uncurry`: the pairing of the `1`-forms is the
+  weighted pairing of the uncurried forms.
 * `CoreLean.GaugeGroup.LieSpace.inner_eq_re_pair1_one`: `⟪f, f'⟫ = Re ⟨val f, val f'⟩_1`.
 * `CoreLean.GaugeGroup.LieSpace.re_pairForm1_valForm1L2`: `Re ⟨val f, val f'⟩_a = a⁴ ⟪f, f'⟫`
   for a real spacing `a`.
+* `CoreLean.GaugeGroup.LieSpace.re_wpair_const_valL2`: `Re Σ_i w tr(f(i) g(i)) = w ⟪f, g⟫` for the
+  weighted pairing with a constant real weight.
+* `CoreLean.GaugeGroup.LieSpace.compressL2_restrictScalars_eq_smul_adjoint`: the real compression
+  of the transpose of `T` for the pairings with constant weights `a`, `b` is `b / a` times the
+  adjoint of that of `T`.
 
 ## References
 
@@ -29,6 +36,14 @@ variable {N : ℕ}
 theorem pair1_eq_pow_mul_pair1_one {n : ℕ} [NeZero n] (a : ℂ) (A A' : Form1 N n) :
     pair1 a A A' = a ^ 4 * pair1 1 A A' := by
   simp only [pair1, pair0, one_pow, one_mul, Finset.mul_sum]
+
+/-- **The pairing of the `1`-forms is the weighted pairing of the uncurried forms**, with the
+constant weight `a⁴` on the bonds `(μ, x)`. -/
+theorem ConcretePairing.pairForm1_eq_wpair_uncurry {n : ℕ} [NeZero n] (a : ℂ) (A A' : Form1 N n) :
+    pairForm1 a A A' =
+      wpair (fun _ : Fin 4 × Site n ↦ a ^ 4) (Function.uncurry A) (Function.uncurry A') := by
+  rw [pairForm1_apply', wpair_apply, Fintype.sum_prod_type]
+  rfl
 
 namespace GaugeGroup.LieSpace
 
@@ -47,6 +62,42 @@ theorem re_pairForm1_valForm1L2 (a : ℝ) (f f' : L2 hG (Fin 4 × Site n)) :
       a ^ 4 * inner ℝ f f' := by
   rw [ConcretePairing.pairForm1_apply, pair1_eq_pow_mul_pair1_one, ← Complex.ofReal_pow,
     Complex.re_ofReal_mul, inner_eq_re_pair1_one]
+
+/-- **The weighted trace pairing of `𝔤`-valued functions with a constant real weight `w` is `w`
+times their `ℓ²` scalar product**: `Re Σ_i w tr(f(i) g(i)) = w ⟪f, g⟫` (the values are
+Hermitian). -/
+theorem re_wpair_const_valL2 {ι : Type*} [Fintype ι] (w : ℝ) (f g : L2 hG ι) :
+    (ConcretePairing.wpair (fun _ ↦ (w : ℂ)) (valL2 hG ι f) (valL2 hG ι g)).re =
+      w * inner ℝ f g := by
+  rw [ConcretePairing.wpair_apply, Complex.re_sum, PiLp.inner_apply, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Complex.re_ofReal_mul, inner_def, traceForm_apply, valL2_apply, valL2_apply,
+    (isHermitian_val _).eq]
+
+/-- **The compressions of transposes for constant weights**: if `T'` is the transpose of `T` for
+the weighted trace pairings `Σ_i a tr` and `Σ_k b tr` with constant real weights, `a ≠ 0`, and both
+preserve the `𝔤`-valued functions, then the real compression of `T'` is `b / a` times the adjoint of
+that of `T` (`re_wpair_const_valL2`). -/
+theorem compressL2_restrictScalars_eq_smul_adjoint {ι κ : Type*} [Fintype ι] [Fintype κ]
+    {T : (ι → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (κ → Matrix (Fin N) (Fin N) ℂ)}
+    {T' : (κ → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (ι → Matrix (Fin N) (Fin N) ℂ)}
+    (hT : ∀ f k, T (valL2 hG ι f) k ∈ G.lie) (hT' : ∀ g i, T' (valL2 hG κ g) i ∈ G.lie)
+    {a b : ℝ} (ha : a ≠ 0)
+    (h : ∀ g f, ConcretePairing.wpair (fun _ ↦ (a : ℂ)) (T' g) f =
+      ConcretePairing.wpair (fun _ ↦ (b : ℂ)) g (T f)) :
+    compressL2 hG (T'.restrictScalars ℝ) =
+      (b / a) • (compressL2 hG (T.restrictScalars ℝ)).adjoint := by
+  rw [← star_trivial (b / a), ← starRingEnd_apply, ← map_smulₛₗ LinearMap.adjoint,
+    LinearMap.eq_adjoint_iff]
+  intro g f
+  have hX : valL2 hG ι (compressL2 hG (T'.restrictScalars ℝ) g) = T' (valL2 hG κ g) :=
+    valL2_compressL2_of_mapsTo hT' g
+  have hY : valL2 hG κ (compressL2 hG (T.restrictScalars ℝ) f) = T (valL2 hG ι f) :=
+    valL2_compressL2_of_mapsTo hT f
+  have key := congrArg Complex.re (h (valL2 hG κ g) (valL2 hG ι f))
+  rw [← hX, ← hY, re_wpair_const_valL2, re_wpair_const_valL2] at key
+  rw [LinearMap.smul_apply, real_inner_smul_right, div_mul_eq_mul_div, eq_div_iff ha, mul_comm,
+    key]
 
 end GaugeGroup.LieSpace
 

@@ -65,6 +65,11 @@ real operators and of their inverses, whose symbols are composites and inverses 
   `𝔤`-valued functions, the complex extension of its real compression is its compression to `𝔤^c`.
 * `GaugeGroup.LieSpace.cinv_piFun_valL2`, `GaugeGroup.LieSpace.compressL2_cinv_piFun`: for such a
   map `T`, `cinv π T` is the inverse of the real compression of `T` on the `𝔤`-valued functions.
+* `GaugeGroup.LieSpace.compressL2_Mop_cinv_piFun`, `compressL2_Xop_piFun`, `compressL2_Rop_piFun`:
+  the real compressions of upstream's composites `Q'G'²Q'^*`, `P` and `R` of maps preserving `𝔤`
+  are the same composites of the real compressions and of their inverses.
+* `GaugeGroup.LieSpace.compressL2_add`, `compressL2_sub`, `compressL2_smul`: the real compression
+  is linear in the map.
 
 ## References
 
@@ -159,6 +164,42 @@ theorem compressL2_restrictScalars_comp (T : (κ → Mat) →ₗ[ℂ] (ν → Ma
       compressL2 hG (T.restrictScalars ℝ) ∘ₗ compressL2 hG (T'.restrictScalars ℝ) := by
   rw [LinearMap.restrictScalars_comp]
   exact compressL2_comp_of_preservesLie hG (T.restrictScalars ℝ) hT'
+
+/-- **The real compression is additive.** -/
+theorem compressL2_add (T T' : (ι → Mat) →ₗ[ℝ] (κ → Mat)) :
+    compressL2 hG (T + T') = compressL2 hG T + compressL2 hG T' := by
+  rw [compressL2, compressL2, compressL2, LinearMap.add_comp, LinearMap.comp_add]
+
+/-- **The real compression commutes with the differences.** -/
+theorem compressL2_sub (T T' : (ι → Mat) →ₗ[ℝ] (κ → Mat)) :
+    compressL2 hG (T - T') = compressL2 hG T - compressL2 hG T' := by
+  rw [compressL2, compressL2, compressL2, LinearMap.sub_comp, LinearMap.comp_sub]
+
+/-- **The real compression is homogeneous under the real scalars.** -/
+theorem compressL2_smul (r : ℝ) (T : (ι → Mat) →ₗ[ℝ] (κ → Mat)) :
+    compressL2 hG (r • T) = r • compressL2 hG T := by
+  rw [compressL2, compressL2, LinearMap.smul_comp, LinearMap.comp_smul]
+
+/-- **The real compression of a real multiple of a complex linear map** is the real multiple of
+its real compression. -/
+theorem compressL2_restrictScalars_ofReal_smul (r : ℝ) (T : (ι → Mat) →ₗ[ℂ] (κ → Mat)) :
+    compressL2 hG (((r : ℂ) • T).restrictScalars ℝ) = r • compressL2 hG (T.restrictScalars ℝ) := by
+  rw [← compressL2_smul]
+  congr 1
+
+/-- **The real compression of the `1`-forms is homogeneous under the real scalars.** -/
+theorem compressForm1L2_smul {n n' : ℕ} (r : ℝ) (T : Form1 N n →ₗ[ℝ] Form1 N n') :
+    compressForm1L2 hG (r • T) = r • compressForm1L2 hG T := by
+  rw [compressForm1L2, compressForm1L2, LinearMap.smul_comp, LinearMap.comp_smul]
+
+/-- **The real compression of the `1`-forms of a real multiple of a complex linear map** is the
+real multiple of its real compression. -/
+theorem compressForm1L2_restrictScalars_ofReal_smul {n n' : ℕ} (r : ℝ)
+    (T : Form1 N n →ₗ[ℂ] Form1 N n') :
+    compressForm1L2 hG (((r : ℂ) • T).restrictScalars ℝ) =
+      r • compressForm1L2 hG (T.restrictScalars ℝ) := by
+  rw [← compressForm1L2_smul]
+  congr 1
 
 /-- **The maps preserving `𝔤^c`, through the inclusion of the `𝔤^c`-valued functions.** -/
 theorem preservesLieC_iff_valLieC {T : (ι → Mat) → (κ → Mat)} :
@@ -425,6 +466,86 @@ theorem compressL2_cinv_piFun {T : Module.End ℂ (ι → Mat)} (hT : PreservesL
       Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) :=
   LinearMap.ext fun f ↦ by
     rw [compressL2_apply, LinearMap.restrictScalars_apply, cinv_piFun_valL2 hT, projL2_valL2]
+
+omit [Finite ι] in
+/-- **The real compression of `π` is the identity**: `π` fixes the `𝔤`-valued functions. -/
+@[simp]
+theorem compressL2_piFun : compressL2 hG ((piFun hG ι).restrictScalars ℝ) = LinearMap.id :=
+  LinearMap.ext fun f ↦ by
+    rw [compressL2_apply, LinearMap.restrictScalars_apply,
+      show piFun hG ι (valL2 hG ι f) = valL2 hG ι f from funext fun i ↦
+        RelativeAverage.piProj_self hG (G.lie_subset_lieC (valL2_apply_mem f i)),
+      projL2_valL2, LinearMap.id_apply]
+
+section RealComposites
+
+variable [Finite κ] {T : Module.End ℂ (ι → Matrix (Fin N) (Fin N) ℂ)}
+  {Q : (ι → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (κ → Matrix (Fin N) (Fin N) ℂ)}
+  {Qs : (κ → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (ι → Matrix (Fin N) (Fin N) ℂ)}
+
+omit [Finite κ] in
+/-- **The real compression of `Q'G'²Q'^*`** (`CompressedInverse.Mop`) for `G' = cinv π T` and
+maps `T`, `Q'^*` preserving `𝔤`: the same composite of the real compressions, `G'` becoming the
+inverse of the compression of `T` (`compressL2_cinv_piFun`). -/
+theorem compressL2_Mop_cinv_piFun (hT : PreservesLie G T) (hQs : PreservesLie G Qs) :
+    compressL2 hG ((Mop (cinv (piFun hG ι) T) Q Qs).restrictScalars ℝ) =
+      compressL2 hG (Q.restrictScalars ℝ) ∘ₗ Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) ∘ₗ
+        Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) ∘ₗ
+          compressL2 hG (Qs.restrictScalars ℝ) := by
+  have hGp := hT.cinv_piFun hG
+  have h₁ : PreservesLie G (cinv (piFun hG ι) T ∘ₗ Qs) := hGp.comp hQs
+  have h₂ : PreservesLie G (cinv (piFun hG ι) T ∘ₗ cinv (piFun hG ι) T ∘ₗ Qs) := hGp.comp h₁
+  rw [Mop, compressL2_restrictScalars_comp hG _ h₂, compressL2_restrictScalars_comp hG _ h₁,
+    compressL2_restrictScalars_comp hG _ hQs, compressL2_cinv_piFun hG hT]
+
+/-- **The real compression of `P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'`** (`CompressedInverse.Xop`) for
+`G' = cinv π T`, the compression `π` on both spaces and maps `T`, `Q'`, `Q'^*` preserving `𝔤`:
+the same composite of the real compressions, the compressed inverses becoming inverses
+(`compressL2_cinv_piFun`, `compressL2_Mop_cinv_piFun`); the real form of
+`compressLieC_Xop_piFun`. -/
+theorem compressL2_Xop_piFun (hT : PreservesLie G T) (hQ : PreservesLie G Q)
+    (hQs : PreservesLie G Qs) :
+    compressL2 hG ((Xop (piFun hG κ) (cinv (piFun hG ι) T) Q Qs).restrictScalars ℝ) =
+      Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) ∘ₗ
+        compressL2 hG (Qs.restrictScalars ℝ) ∘ₗ
+        Ring.inverse (compressL2 hG (Q.restrictScalars ℝ) ∘ₗ
+          Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) ∘ₗ
+          Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) ∘ₗ
+          compressL2 hG (Qs.restrictScalars ℝ)) ∘ₗ
+        compressL2 hG (Q.restrictScalars ℝ) ∘ₗ
+          Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) := by
+  have hGp := hT.cinv_piFun hG
+  have hM : PreservesLie G (Mop (cinv (piFun hG ι) T) Q Qs) := hQ.comp (hGp.comp (hGp.comp hQs))
+  have h₁ : PreservesLie G (Q ∘ₗ cinv (piFun hG ι) T) := hQ.comp hGp
+  have h₂ : PreservesLie G (cinv (piFun hG κ) (Mop (cinv (piFun hG ι) T) Q Qs) ∘ₗ Q ∘ₗ
+      cinv (piFun hG ι) T) := (hM.cinv_piFun hG).comp h₁
+  have h₃ : PreservesLie G (Qs ∘ₗ cinv (piFun hG κ) (Mop (cinv (piFun hG ι) T) Q Qs) ∘ₗ Q ∘ₗ
+      cinv (piFun hG ι) T) := hQs.comp h₂
+  rw [Xop, compressL2_restrictScalars_comp hG _ h₃, compressL2_restrictScalars_comp hG _ h₂,
+    compressL2_restrictScalars_comp hG _ h₁, compressL2_restrictScalars_comp hG _ hGp,
+    compressL2_cinv_piFun hG hM, compressL2_Mop_cinv_piFun hG hT hQs, compressL2_cinv_piFun hG hT]
+
+/-- **The real compression of `R = π - P`** (`CompressedInverse.Rop`) for `G' = cinv π T`, the
+compression `π` on both spaces and maps `T`, `Q'`, `Q'^*` preserving `𝔤`
+(`compressL2_Xop_piFun`); the real form of `compressLieC_Rop_piFun`. -/
+theorem compressL2_Rop_piFun (hT : PreservesLie G T) (hQ : PreservesLie G Q)
+    (hQs : PreservesLie G Qs) :
+    compressL2 hG ((Rop (piFun hG ι) (piFun hG κ) (cinv (piFun hG ι) T) Q Qs).restrictScalars ℝ) =
+      LinearMap.id - Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) ∘ₗ
+        compressL2 hG (Qs.restrictScalars ℝ) ∘ₗ
+        Ring.inverse (compressL2 hG (Q.restrictScalars ℝ) ∘ₗ
+          Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) ∘ₗ
+          Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) ∘ₗ
+          compressL2 hG (Qs.restrictScalars ℝ)) ∘ₗ
+        compressL2 hG (Q.restrictScalars ℝ) ∘ₗ
+          Ring.inverse (compressL2 hG (T.restrictScalars ℝ)) := by
+  rw [Rop, show (piFun hG ι - Xop (piFun hG κ) (cinv (piFun hG ι) T) Q Qs).restrictScalars ℝ =
+      (piFun hG ι).restrictScalars ℝ -
+        (Xop (piFun hG κ) (cinv (piFun hG ι) T) Q Qs).restrictScalars ℝ from rfl,
+    compressL2_sub, compressL2_piFun,
+    compressL2_Xop_piFun hG hT hQ hQs]
+
+end RealComposites
 
 end GaugeGroup.LieSpace
 

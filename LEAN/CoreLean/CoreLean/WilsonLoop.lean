@@ -302,6 +302,10 @@ import CoreLean.WilsonLoop.Core.FormPullback
 import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 import CoreLean.WilsonLoop.Core.FormPullbackL2
 import CoreLean.WilsonLoop.Core.FreeData
+import CoreLean.WilsonLoop.Core.FullSeqAverageOne
+import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
+import CoreLean.WilsonLoop.Core.FullSeqLayers
+import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
 import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
@@ -424,6 +428,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
+import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
@@ -480,6 +485,7 @@ import CoreLean.WilsonLoop.Core.LevelOperatorsDilation
 import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.LevelOperatorsOne
+import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
@@ -1180,6 +1186,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongrLeft
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
@@ -1283,6 +1290,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RestrictScalars
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
@@ -1310,6 +1318,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiUnitriangular
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSum
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
+import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
 import CoreLean.WilsonLoop.Core.LieCCompression
@@ -167,6 +168,25 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
   -- real operators are identified with the operators of the levels at `U = 1`
   have _ := @PairConcrete.Data.compressL2_blockFormInverse_one
   have _ := @PairConcrete.Data.compressLieC_blockFormInverse
+  -- the old sequence of the step `p` on the torus is full of the order `p`: its averages are
+  -- those of the levels, `Q_ℝ = L^{-2p} Q̃_{p-1}(1) ⋯ Q̃_0(1)` and `Q^*_ℝ = (a_p / a_0)⁴ Q_ℝᵀ`, and
+  -- in the same way `Q'_ℝ = L^{-2p} P̃_{p-1}(1) ⋯ P̃_0(1)` and `Q'^*_ℝ = (a_p / a_0)⁴ Q'_ℝᵀ`
+  have _ := @WilsonLoop.DomainSeq.isFull_oldSeq_torus
+  have _ := @Lattices.SeqDom.IsFull.compressL2_Qseq_one
+  have _ := @Lattices.SeqDom.IsFull.compressL2_QseqStar_one
+  have _ := @Lattices.SeqDom.IsFull.compressL2_Qpseq_one
+  have _ := @Lattices.SeqDom.IsFull.compressL2_QpseqStar_one
+  -- so the real operators of the old sequence at `U = 1` are composites of the operators of the
+  -- levels at `U = 1`: `Δ'_𝖺 = a₀⁻² DᵀD + 𝖺_p a_p⁻² P̃ᵀP̃`, `R = 1 - G'P̃ᵀ(P̃G'²P̃ᵀ)⁻¹P̃G'` and
+  -- `Δ_𝖺 = a₀⁻² 𝐇 + a₀⁻² D R Dᵀ + 𝖺 a_p⁻² Q̃ᵀQ̃`
+  have _ := @SequenceOperators.compressL2_Gp_one
+  have _ := @Lattices.SeqDom.IsFull.compressL2_DeltaP_one_eq_levels
+  have _ := @Lattices.SeqDom.IsFull.compressL2_Rs_one_eq_levels
+  have _ := @Lattices.SeqDom.IsFull.compressL2_DeltaA_one_eq_levels
+  -- and the operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of `eq:unit-form` of the level `j` at
+  -- `U = 1` is `(Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹ - a_j⁻²` on the bonds of `T^{(j)}`
+  have _ := @Lattices.SeqDom.IsFull.compressL2_blockOperator_one
+  have _ := @compressL2_blockOperator_levelUnitData_one
   sorry
 
 /-- **The form `Γ(1)` of a step has a symbol along the chain, coercive on the whole torus

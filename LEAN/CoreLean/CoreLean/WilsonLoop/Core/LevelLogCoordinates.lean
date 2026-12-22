@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelCosetOperators
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
+import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.VertexCalculusSmul
 import CoreLean.WilsonLoop.Core.VertexChainRule
@@ -47,8 +48,6 @@ the Bloch waves of the top lattice have symbols, by the chain rule
 
 ## Main statements
 
-* `covariantDerivative_ofReal_eq_inv_smul`: `D_U` at the real spacing `a` is `a⁻¹ D_U` at the
-  spacing `1`.
 * `ZeroCouplingSetting.chainLevelGaugeAction_eq_smul`: `D̄_j(U) = L^{-j} D_{M^j(U)}(1)`.
 * `ZeroCouplingSetting.analyticAt_chainLevelLogField`,
   `ZeroCouplingSetting.chainLevelLogField_zero`: `Φ_j` is real analytic at `0`, where it vanishes.
@@ -76,39 +75,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The covariant derivative at the spacing of a level -/
-
-section Scaling
-
-variable {G : GaugeGroup N} (hG : G.LieInput)
-
-/-- **The covariant derivative scales as the inverse of the spacing** (Core `def:differences`:
-`(D_U λ)_μ(x) = a⁻¹(Ad(U_μ(x)) λ(x + e_μ) - λ(x))`): at a real spacing `a`, `D_U` is `a⁻¹` times
-the covariant derivative at the spacing `1`; the compression to `𝔤` of upstream's
-`SFBounds.D0L_scale`, the factor being real. -/
-theorem covariantDerivative_ofReal_eq_inv_smul {n : ℕ} [NeZero n] (a : ℝ) (U : Config N n) :
-    covariantDerivative hG (a : ℂ) U = a⁻¹ • covariantDerivative hG 1 U := by
-  rw [covariantDerivative, covariantDerivative, SFBounds.D0L_scale]
-  refine LinearMap.ext fun f ↦ ?_
-  simp only [LieSpace.compressForm01L2, LinearMap.comp_apply, LinearMap.smul_apply,
-    LinearMap.restrictScalars_apply, ← map_smul]
-  congr 1
-  simp [← Complex.coe_smul]
-
-/-- **The coarse gauge action of the level `j` is `L^{-j}` times the covariant derivative at the
-spacing `1`** (Supplement `S-eq:linear-setting`, `S-sec:symbols`;
-`covariantDerivative_ofReal_eq_inv_smul`): `D̄_j(U) = a_j⁻¹ D_{M^j(U)}(1)`, `a_j = L^j`,
-`L = 2h + 1`. -/
-theorem levelGaugeAction_eq_smul [NeZero N] (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
-    (U : Config N (nn h m k 0)) (j : ℕ) :
-    levelGaugeAction hG h m k inN log U j =
-      (((2 * h + 1 : ℕ) : ℝ) ^ j)⁻¹ • covariantDerivative hG 1 (Mpow h m k inN log U j) := by
-  rw [levelGaugeAction, ← covariantDerivative_ofReal_eq_inv_smul]
-  push_cast
-  rfl
-
-end Scaling
 
 namespace ZeroCouplingSetting
 

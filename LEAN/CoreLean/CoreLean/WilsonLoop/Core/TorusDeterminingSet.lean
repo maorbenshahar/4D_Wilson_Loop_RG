@@ -1,6 +1,6 @@
 import CoreLean.ZoneFull
 import CoreLean.WilsonLoop.Core.DeterminingSetBridge
-import CoreLean.WilsonLoop.Core.SequenceTruncate
+import CoreLean.WilsonLoop.Core.FullSeqLayers
 
 /-!
 # The determining set of the torus sequence
@@ -68,28 +68,13 @@ variable (S : SeqDom) {p : ℕ} (hp : p ≤ S.k)
 /-- **The determining set of `fullSeq S p` is `T^{(p)}`**, at the scale `p`: its only layer is
 `Γ_p = T^{(p)}`. -/
 theorem mem_detSet_fullSeq_iff {q : ℕ × Tor (ellT S.L S.mT)} :
-    q ∈ (fullSeq S p hp).detSet ↔ q.1 = p ∧ q.2 ∈ S.TL p := by
-  obtain ⟨i, y⟩ := q
-  change (i ≤ S.k ∧ (y ∈ (if i ≤ p then univ else ∅) ∧ y ∈ S.TL i) ∧
-    y ∉ (if i + 1 ≤ p then univ else ∅)) ↔ _
-  constructor
-  · rintro ⟨-, ⟨h₁, h₂⟩, h₃⟩
-    obtain rfl : i = p := by
-      split_ifs at h₁ h₃ <;> simp_all
-      omega
-    exact ⟨rfl, h₂⟩
-  · rintro ⟨rfl, hy⟩
-    simp [hp, hy]
+    q ∈ (fullSeq S p hp).detSet ↔ q.1 = p ∧ q.2 ∈ S.TL p :=
+  (isFull_fullSeq S hp).mem_detSet_iff
 
 /-- **The bonds of the layers of `fullSeq S p` are bonds of `T^{(p)}`**: their scale is `p`. -/
 theorem _root_.CoreLean.SequenceIndex.LBond.scale_fullSeq {S : SeqDom} {p : ℕ} {hp : p ≤ S.k}
-    (c : LBond (fullSeq S p hp)) : c.scale = p := by
-  obtain ⟨⟨i, y, μ⟩, -, -, h₁, h₂, -⟩ := c
-  change i = p
-  change y ∈ (if i ≤ p then univ else ∅) ∨ _ ∈ (if i ≤ p then univ else ∅) at h₁
-  change y ∉ (if i + 1 ≤ p then univ else ∅) at h₂
-  split_ifs at h₁ h₂ <;> simp_all
-  omega
+    (c : LBond (fullSeq S p hp)) : c.scale = p :=
+  (isFull_fullSeq S hp).scale_eq c
 
 /-- **`FixesDetermining` on `fullSeq S p`**: a function of the fine sites fixes the determining set
 if and only if it is `1` at the points of `T^{(p)}`. -/
@@ -169,14 +154,11 @@ theorem mem_torus_detGauges_iff {G : GaugeGroup N} {p : ℕ} {hp : p ≤ S.k}
   · exact hu c
   · simp [torus_layer_of_ne hi h] at hc
 
-/-- **The points of `𝐁` of the torus sequence of the order `p` have the scale `p`**: its only
-layer is `Γ_p` (`torus_layer_of_ne`, `centre_bptSite_mem`). -/
+/-- **The points of `𝐁` of the torus sequence of the order `p` have the scale `p`**: the torus
+sequence is full of the order `p` (`isFull_toSeqDom_torus`, `Lattices.SeqDom.IsFull.bpt_scale`). -/
 theorem torus_bpt_scale [NeZero R] {p : ℕ} {hp : p ≤ S.k} (y : BPt (torus S e he R p hp).toSeqDom) :
-    y.1.1 = p := by
-  by_contra h
-  have hy := (mem_layer _).2 ((torus S e he R p hp).centre_bptSite_mem y)
-  rw [torus_layer_of_ne y.2.1 h] at hy
-  exact Finset.notMem_empty _ hy
+    y.1.1 = p :=
+  (isFull_toSeqDom_torus hp).bpt_scale y
 
 variable [NeZero R] (D : DomainSeq S e he R)
 

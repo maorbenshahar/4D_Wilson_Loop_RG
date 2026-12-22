@@ -10,6 +10,10 @@ linear isometric equivalence, is a real continuous linear equivalence
 of `x ↦ A(x)^*` is the adjoint of the derivative of `A`
 (`ContinuousLinearEquiv.comp_fderiv`).
 
+The adjoints of scaled composites with a linear isometry are the scaled composites of the
+adjoints, the adjoint of the isometry being its inverse (`LinearIsometryEquiv.adjoint_smul_comp`,
+`LinearMap.smul_adjoint_comp_comp_smul_symm_comp`).
+
 ## Main definitions
 
 * `ContinuousLinearMap.realAdjoint`: the adjoint `(V →L[ℝ] W) ≃L[ℝ] (W →L[ℝ] V)`.
@@ -18,6 +22,8 @@ of `x ↦ A(x)^*` is the adjoint of the derivative of `A`
 
 * `ContDiffAt.adjoint`, `ContDiff.adjoint`, …: the adjoint of a `C^n` family of operators is
   `C^n`.
+* `LinearIsometryEquiv.adjoint_smul_comp`: `(r • (e ∘ X))ᵀ = r • (Xᵀ ∘ e⁻¹)`.
+* `LinearMap.smul_adjoint_comp_comp_smul_symm_comp`: `(r • (Xᵀ ∘ e))(s • (e⁻¹ ∘ X)) = r s XᵀX`.
 -/
 
 namespace ContinuousLinearMap
@@ -72,3 +78,26 @@ theorem _root_.ContDiff.adjoint (hA : ContDiff ℝ n A) : ContDiff ℝ n (fun y 
 end ContDiff
 
 end ContinuousLinearMap
+
+/-- **`(r • (e ∘ X))ᵀ = r • (Xᵀ ∘ e⁻¹)`** for a linear isometry `e`: the adjoint of `e` is its
+inverse (`LinearIsometryEquiv.adjoint_toLinearMap_eq_symm`). -/
+theorem LinearIsometryEquiv.adjoint_smul_comp {U V W : Type*}
+    [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
+    (e : V ≃ₗᵢ[ℝ] W) (X : U →ₗ[ℝ] V) (r : ℝ) :
+    (r • (e.toLinearEquiv.toLinearMap ∘ₗ X)).adjoint =
+      r • (X.adjoint ∘ₗ e.symm.toLinearEquiv.toLinearMap) := by
+  rw [LinearEquiv.map_smulₛₗ, starRingEnd_apply, star_trivial, LinearMap.adjoint_comp,
+    LinearIsometryEquiv.adjoint_toLinearMap_eq_symm]
+
+/-- **`(r • (Xᵀ ∘ e))(s • (e⁻¹ ∘ X)) = r s XᵀX`** for a linear equivalence `e`. -/
+theorem LinearMap.smul_adjoint_comp_comp_smul_symm_comp {U V W : Type*}
+    [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    [AddCommGroup W] [Module ℝ W] (e : W ≃ₗ[ℝ] V) (X : U →ₗ[ℝ] V)
+    (r s : ℝ) :
+    (r • (X.adjoint ∘ₗ e.toLinearMap)) ∘ₗ (s • (e.symm.toLinearMap ∘ₗ X)) =
+      (r * s) • (X.adjoint ∘ₗ X) := by
+  ext x
+  simp [smul_smul]
