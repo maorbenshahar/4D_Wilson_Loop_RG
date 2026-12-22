@@ -177,6 +177,7 @@ import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 import CoreLean.WilsonLoop.Core.ComponentForm
+import CoreLean.WilsonLoop.Core.ComponentIntegral
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 import CoreLean.WilsonLoop.Core.CompressedDrazin
 import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
@@ -747,6 +748,7 @@ import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
+import CoreLean.WilsonLoop.Core.RIntegratedFields
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.RLabelComponents
 import CoreLean.WilsonLoop.Core.ROperation
@@ -1467,6 +1469,7 @@ import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.ContinuousOn
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
