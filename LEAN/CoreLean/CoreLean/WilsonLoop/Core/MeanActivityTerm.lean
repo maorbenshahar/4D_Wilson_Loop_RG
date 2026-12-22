@@ -243,8 +243,9 @@ property of `lem:activity-term`); the numbers enter as there. -/
 theorem exists_isMeanTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB Cν : ℝ) :
     ∃ cA₀ Cm, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
       IsMeanTermConstants.{u} c γf CB Cν cA CA Cm := by
-  -- The step E of `exists_isActivityTermConstants` at `w = B(s)X + iQ(s)ν₀`: the integral
-  -- over `X` of the part of the exponent in `B(s)X`.
+  -- The step E of `exists_isActivityTermConstants` at `w = B(s)X + iQ(s)ν₀`: the bound of `𝓔(w)`
+  -- with `‖w‖² ≤ 2‖B(s)X‖² + 2‖iQ(s)ν₀‖²`, and the integral over `X` of the part in `B(s)X`.
+  have _ := @ContinuousLinearMap.half_invBilinDual_re_sub_half_re_complexInvForm_le.{0}
   have _ := @integral_exp_half_comp_stdGaussian_le.{0, 0}
   have _ := @integrable_exp_half_comp_stdGaussian.{0, 0}
   have _ := @Real.one_sub_rpow_neg_le_exp
