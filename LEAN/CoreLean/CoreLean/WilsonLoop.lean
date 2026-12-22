@@ -77,6 +77,7 @@ import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
 import CoreLean.WilsonLoop.Core.BareSchurHessianSandwich
 import CoreLean.WilsonLoop.Core.BareSchurHessianVertices
+import CoreLean.WilsonLoop.Core.BareSymbolsWard
 import CoreLean.WilsonLoop.Core.BareVertexFamily
 import CoreLean.WilsonLoop.Core.BasePhaseSignedPerm
 import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
@@ -1026,6 +1027,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbolsContinuous
 import CoreLean.WilsonLoop.Core.VertexSymbolsJetBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsSecondOrder
 import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
+import CoreLean.WilsonLoop.Core.VertexSymbolsWard
 import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Core.WalkFamilyIntegral

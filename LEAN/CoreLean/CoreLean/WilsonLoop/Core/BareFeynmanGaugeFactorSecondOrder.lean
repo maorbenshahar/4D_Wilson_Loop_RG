@@ -71,11 +71,6 @@ theorem vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp
   rw [bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols]
   exact vanishesToSecondOrderAtZeroMomentum_bareCurrentBracketSymbols_comp hG p'
 
-/-- The lattice `2πℤ⁴` of the zeros of `s(p') = Σ_μ |e^{ip'_μ} - 1|²` is where `s` vanishes. -/
-private theorem Del0_ofLp_ne_zero {p' : EuclideanSpace ℝ (Fin 4)}
-    (hp : p' ∉ cubicLattice (Fin 4) π) : (Del0 p'.ofLp : ℂ) ≠ 0 :=
-  Complex.ofReal_ne_zero.2 (Del0_ofLp_pos (momentumDist_pos_iff.2 hp)).ne'
-
 /-- **The symbols of `𝐇_S D` vanish to the second order at zero external momentum** off
 `2πℤ⁴` (Supplement `S-prop:bare-polarisation`, Step 2): `𝐇_S D = 𝐇 D - 𝐇 (Π h_⊥⁻¹ Π 𝐇 D)` near
 `p'`, both terms ending with `𝐇 D`, whose symbols vanish to the second order
@@ -102,7 +97,7 @@ theorem vanishesToSecondOrderAtZeroMomentum_bareSchurHessianSymbols_comp
     exact hHD.sub (hID.comp_left hH hp)
   · filter_upwards [isClosed_cubicLattice.isOpen_compl.mem_nhds hp] with q hq
     rw [VertexSymbols.sub_f₀, Pi.sub_apply, VertexSymbols.comp_f₀, bareLevelHessianSymbols_f₀,
-      hessianSymbol_comp_bareSchurInternalLineSymbols_f₀ hG (Del0_ofLp_ne_zero hq), sub_self,
+      hessianSymbol_comp_bareSchurInternalLineSymbols_f₀ hG (ofReal_Del0_ofLp_ne_zero hq), sub_self,
       Pi.zero_apply]
 
 /-- **The symbols of the factor family vanish to the second order at zero external momentum**
@@ -139,7 +134,8 @@ theorem weaklyHasZeroFDerivAt_oneLoopBubbleNumerator_bareFeynmanGaugeFactorSymbo
     {p' : EuclideanSpace ℝ (Fin 4)} (hp : p' ∉ cubicLattice (Fin 4) π) :
     WeaklyHasZeroFDerivAt ℂ (oneLoopBubbleNumerator (bareFeynmanGaugeFactorSymbols hG).s₁
       (bareFeynmanGaugeFactorSymbols hG).s₁' p') 0 := by
-  have h := vanishesAtZeroMomentum_bareFeynmanGaugeFactorSymbols_comp hG (Del0_ofLp_ne_zero hp)
+  have h := vanishesAtZeroMomentum_bareFeynmanGaugeFactorSymbols_comp hG
+    (ofReal_Del0_ofLp_ne_zero hp)
   refine VertexSymbols.IsContDiffOff.weaklyHasZeroFDerivAt_oneLoopBubbleNumerator
       (isContDiffOff_bareFeynmanGaugeFactorSymbols hG) hp (fun ν X ↦ ?_) fun μ X ↦ ?_
   · rw [bareFeynmanGaugeFactorSymbols_s₁]

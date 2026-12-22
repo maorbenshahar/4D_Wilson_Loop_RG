@@ -41,6 +41,12 @@ open _root_.CoreLean.GaugeGroup
 
 variable {n : WithTop ℕ∞}
 
+/-- **`s(p) ≠ 0` off the lattice `2πℤ⁴`**, as a complex number (`Del0_ofLp_pos`): the form in
+which the propagators `s(p)⁻¹` of the symbols are inverted. -/
+theorem ofReal_Del0_ofLp_ne_zero {p : EuclideanSpace ℝ (Fin 4)}
+    (hp : p ∉ cubicLattice (Fin 4) π) : (Del0 p.ofLp : ℂ) ≠ 0 :=
+  Complex.ofReal_ne_zero.2 (Del0_ofLp_pos (momentumDist_pos_iff.2 hp)).ne'
+
 /-- **The propagator `s(p)⁻¹ c` is smooth off the lattice `2πℤ⁴`**, where `s(p) > 0`
 (`Del0_ofLp_pos`). -/
 theorem weaklyContDiffAt_inv_Del0_smul {V W : Type*} [AddCommGroup V] [Module ℂ V]
@@ -49,8 +55,7 @@ theorem weaklyContDiffAt_inv_Del0_smul {V W : Type*} [AddCommGroup V] [Module �
     WeaklyContDiffAt ℂ n (fun p : EuclideanSpace ℝ (Fin 4) ↦ ((Del0 p.ofLp : ℂ))⁻¹ • c) p := by
   have hs : ContDiff ℝ n fun p : EuclideanSpace ℝ (Fin 4) ↦ (Del0 p.ofLp : ℂ) :=
     Complex.contDiff_ofReal.comp (contDiff_Del0.comp (PiLp.contDiff_ofLp (p := 2)))
-  refine (hs.contDiffAt.inv ?_).weaklyContDiffAt_smul_const c
-  exact Complex.ofReal_ne_zero.2 (Del0_ofLp_pos (momentumDist_pos_iff.2 hp)).ne'
+  exact (hs.contDiffAt.inv (ofReal_Del0_ofLp_ne_zero hp)).weaklyContDiffAt_smul_const c
 
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 
