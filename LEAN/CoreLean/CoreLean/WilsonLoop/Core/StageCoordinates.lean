@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.StageCoordinateSets
+import CoreLean.WilsonLoop.Core.StageInvariance
 
 /-!
 # The coordinates of a stage of the operation `𝐑`
@@ -33,7 +33,8 @@ of the old fields over it is `lem:stage-coordinates`(iii), one stage at a time.
   are regular with a constant `ε₁`, `CoreLean.WilsonLoop.Label.IsSmallOld.stageFactorSet`: the set
   `𝒲`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageReference`: the reference field `V^ref_W`, `V^{(j)}_X`
-  on `𝖻(D_j)` completed by `V^{(m)}_j`.
+  on `𝖻(D_j)` completed by `V^{(m)}_j`; `CoreLean.WilsonLoop.Label.stageVariableBonds`: the bonds
+  of `𝖻(D_j)` as bonds of the data, the variables of the integral.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageReferenceConstant`: `c` is a number for which
   `lem:stage-coordinates`(i) holds if `2 a_⋆ ≤ c`.
 
@@ -41,9 +42,11 @@ of the old fields over it is `lem:stage-coordinates`(iii), one stage at a time.
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageFactor_ne_zero_iff`: `φ_m ≠ 0` iff the averages of
   `V^{(m)}_j` lie in `𝒲`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_stageNewData_congr`,
-  `.stageFactorSet_congr`, `.stageReference_congr`: `𝒲` and `V^ref_W` do not depend on the values of
-  `V^{(m)}_j` on `𝖻(D_j)`, the variables of the integral.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.dependsOnBonds_stageLocalData_stageNewData`,
+  `.dependsOnBonds_stageFactorSet`, `.dependsOnBonds_stageReference`: `𝒲` and `V^ref_W` do not
+  read the values of `V^{(m)}_j` on `𝖻(D_j)`, the variables of the integral.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.stageReference_eq_evaluationReference`: `V^ref_W` is the
+  reference field `evaluationReference` of the sequence of `U^{(m+1)}_{n,X}`.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isStageReferenceConstant`,
   `CoreLean.WilsonLoop.MinimiserConstants.IsStageReferenceConstant.isReferenceFamily`:
   `lem:stage-coordinates`(i).
@@ -125,6 +128,37 @@ theorem continuous_stageNewData (V : Data G C.toScales) :
   continuous_const.update _ (GField.continuous_glue_left _ _)
 
 end NewData
+
+/-! ### The variables of the integral -/
+
+section VariableBonds
+
+variable (ℓ) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+
+/-- **The bonds of `𝖻(D_j)` as bonds of the data** (Core, `lem:stage-coordinates`): the bonds of the
+scale `j` at which the data are the variables of the integral of the stage. -/
+def stageVariableBonds (j : ℕ) (hj : j < n) : Set C.toScales.Bond :=
+  Sigma.mk j '' (ℓ.stageFineBonds P X j hj : Set (Fin 4 × Site (C.cellNum j)))
+
+variable {ℓ P X} {j : ℕ} {hj : j < n}
+
+@[simp]
+theorem mk_mem_stageVariableBonds {b : Fin 4 × Site (C.cellNum j)} :
+    (⟨j, b⟩ : C.toScales.Bond) ∈ ℓ.stageVariableBonds P X j hj ↔ b ∈ ℓ.stageFineBonds P X j hj :=
+  sigma_mk_injective.mem_set_image.trans mem_coe
+
+theorem mk_notMem_stageVariableBonds {i : ℕ} (hi : i ≠ j) (b : Fin 4 × Site (C.cellNum i)) :
+    (⟨i, b⟩ : C.toScales.Bond) ∉ ℓ.stageVariableBonds P X j hj := by
+  rintro ⟨_, _, h⟩
+  exact hi (congrArg Sigma.fst h).symm
+
+/-- Data which agree off the bonds of `𝖻(D_j)` agree on the scales other than `j`. -/
+theorem apply_eq_of_eqOn_compl_stageVariableBonds {V V' : Data G C.toScales}
+    (h : Set.EqOn V.toBond V'.toBond (ℓ.stageVariableBonds P X j hj)ᶜ) {i : ℕ} (hi : i ≠ j) :
+    V i = V' i :=
+  funext fun μ ↦ funext fun y ↦ h (mk_notMem_stageVariableBonds hi (μ, y))
+
+end VariableBonds
 
 /-! ### The objects of the lemma -/
 
@@ -208,24 +242,24 @@ theorem stageReference_coarseAverage_apply_of_mem
 
 /-! ### The variables of the integral are not read -/
 
-/-- **The data of `U^{(m+1)}_{n,X}` with `W` on `𝖼(D_j)` do not depend on `V_j` on `𝖻(D_j)`** (Core,
+/-- **The data of `U^{(m+1)}_{n,X}` with `W` on `𝖼(D_j)` do not read `V_j` on `𝖻(D_j)`** (Core,
 `lem:stage-coordinates`: "the fields other than `V^{(m)}_j` on `𝖻(D_j)` are fixed"): the bonds of
 `𝖻(D_j)` are not bonds of `𝐁^{(m+1)}` (`stageFineBonds_eq`). -/
-theorem stageLocalData_stageNewData_congr (h : ∀ i, i ≠ P.oldOrder n + m → V i = V' i)
-    (h' : ∀ b ∉ ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m) hm,
-      V (P.oldOrder n + m) b.1 b.2 = V' (P.oldOrder n + m) b.1 b.2)
+theorem dependsOnBonds_stageLocalData_stageNewData
     (w : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse → G.carrier) :
-    hX.stageLocalData hL 𝔫 (m + 1)
-        (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w) =
-      hX.stageLocalData hL 𝔫 (m + 1)
-        (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V' w) := by
+    Data.DependsOnBonds (fun V ↦ hX.stageLocalData hL 𝔫 (m + 1)
+        (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w))
+      (ℓ.stageVariableBonds P.toOperationParams X (P.oldOrder n + m) hm)ᶜ := by
+  intro V V' h
   have key : ∀ i, i ≠ P.oldOrder n + m →
       ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w i =
         ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V' w i := fun i hi ↦ by
     rcases eq_or_ne i (P.oldOrder n + m + 1) with rfl | hi'
-    · rw [stageNewData_succ, stageNewData_succ, h _ hi]
-    · rw [stageNewData_of_ne hi', stageNewData_of_ne hi', h i hi]
+    · rw [stageNewData_succ, stageNewData_succ, apply_eq_of_eqOn_compl_stageVariableBonds h hi]
+    · rw [stageNewData_of_ne hi', stageNewData_of_ne hi',
+        apply_eq_of_eqOn_compl_stageVariableBonds h hi]
   funext i μ y
+  dsimp only
   by_cases hi : i ≤ C.k
   swap
   · rw [stageLocalData_of_not_le _ _ _ hi, stageLocalData_of_not_le _ _ _ hi]
@@ -233,34 +267,32 @@ theorem stageLocalData_stageNewData_congr (h : ∀ i, i ≠ P.oldOrder n + m →
   · rw [stageLocalData_of_mem _ _ _ hi hb, stageLocalData_of_mem _ _ _ hi hb]
     rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
     · rw [stageNewData_of_ne (Nat.lt_succ_self _).ne, stageNewData_of_ne (Nat.lt_succ_self _).ne]
-      refine h' (μ, y) fun hb' ↦ ?_
+      refine h (x := ⟨_, μ, y⟩) (mk_mem_stageVariableBonds.not.2 fun hb' ↦ ?_)
       rw [hX.stageFineBonds_eq hL] at hb'
       exact (mem_sdiff.1 hb').2 hb
     · rw [key i hij]
   · rw [stageLocalData_of_notMem _ _ _ hi hb, stageLocalData_of_notMem _ _ _ hi hb, key n hm.ne']
 
-/-- **`𝒲` does not depend on `V_j` on `𝖻(D_j)`** (Core, `lem:stage-coordinates`). -/
-theorem stageFactorSet_congr (h : ∀ i, i ≠ P.oldOrder n + m → V i = V' i)
-    (h' : ∀ b ∉ ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m) hm,
-      V (P.oldOrder n + m) b.1 b.2 = V' (P.oldOrder n + m) b.1 b.2) :
-    hX.stageFactorSet hL 𝔫 m hm V = hX.stageFactorSet hL 𝔫 m hm V' := by
+/-- **`𝒲` does not read `V_j` on `𝖻(D_j)`** (Core, `lem:stage-coordinates`). -/
+theorem dependsOnBonds_stageFactorSet :
+    Data.DependsOnBonds (hX.stageFactorSet hL 𝔫 m hm)
+      (ℓ.stageVariableBonds P.toOperationParams X (P.oldOrder n + m) hm)ᶜ := fun V V' h ↦ by
   ext w
-  have e := hX.stageLocalData_stageNewData_congr hL 𝔫 h h' w
+  have e := hX.dependsOnBonds_stageLocalData_stageNewData hL 𝔫 w h
   simp only [stageFactorSet, stageRegularSet, Set.mem_inter_iff, Set.mem_ofPred_eq,
     hX.cascadeFunction_congr hL 𝔫 e, e]
 
-/-- **`V^ref_W` does not depend on `V_j` on `𝖻(D_j)`** (Core, `lem:stage-coordinates`). -/
-theorem stageReference_congr (h : ∀ i, i ≠ P.oldOrder n + m → V i = V' i)
-    (h' : ∀ b ∉ ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m) hm,
-      V (P.oldOrder n + m) b.1 b.2 = V' (P.oldOrder n + m) b.1 b.2) :
-    hX.stageReference hL 𝔫 m hm V = hX.stageReference hL 𝔫 m hm V' := by
+/-- **`V^ref_W` does not read `V_j` on `𝖻(D_j)`** (Core, `lem:stage-coordinates`). -/
+theorem dependsOnBonds_stageReference :
+    Data.DependsOnBonds (hX.stageReference hL 𝔫 m hm)
+      (ℓ.stageVariableBonds P.toOperationParams X (P.oldOrder n + m) hm)ᶜ := fun V V' h ↦ by
   funext w μ y
+  have e := hX.dependsOnBonds_stageLocalData_stageNewData hL 𝔫 w h
   by_cases hb : (μ, y) ∈ (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine
-  · simp only [stageReference, GField.glue_of_mem hb, stageEvaluationField, stageMinimiser,
-      hX.stageLocalData_stageNewData_congr hL 𝔫 h h' w]
+  · simp only [stageReference, GField.glue_of_mem hb, stageEvaluationField, stageMinimiser, e]
   · rw [stageReference, stageReference, GField.glue_of_notMem hb, GField.glue_of_notMem hb,
       GField.cast_apply_eq, GField.cast_apply_eq]
-    refine h' (μ, y.cast _) fun hb' ↦ hb ?_
+    refine h (x := ⟨_, μ, y.cast _⟩) (mk_mem_stageVariableBonds.not.2 fun hb' ↦ hb ?_)
     rw [hX.fine_stageCoordinateSets, mem_map_equiv]
     exact hb'
 
@@ -301,29 +333,23 @@ theorem continuous_stageLocalData_stageNewData (V : Data G C.toScales) {i : ℕ}
   exact (GField.continuous_glue _).comp (((GField.continuous_restrict _).comp (hnew i)).prodMk
     ((continuous_cubeData_of_le C 𝔫.cubeTest.hr ℓ.ord_le hin).comp (hnew n)))
 
-/-- **The reference field `V^ref_W` is formed from the minimiser of every data which agree with
-those of `U^{(m+1)}_{n,X}` on the scales `i ≤ n`** (Core, `def:preparatory-tests`(iii),
-`lem:average`(ii)), under the hypotheses of `thm:minimiser` on the localised sequence. -/
-theorem stageReference_eq_glue_evaluationField [NeZero N] {B₃ : ℝ}
+/-- **The reference field `V^ref_W` of a stage is formed from the axial minimiser**
+(`evaluationReference`; Core, `def:preparatory-tests`(iii)) of the sequence of `U^{(m+1)}_{n,X}` for
+its data, under the hypotheses of `thm:minimiser` on the localised sequence. -/
+theorem stageReference_eq_evaluationReference [NeZero N] {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
-    {w : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse → G.carrier}
-    {d : Data G C.toScales} (hd : ∀ i ≤ n, d i = hX.stageLocalData hL 𝔫 (m + 1)
-      (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w) i) :
+    (w : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse → G.carrier) :
     hX.stageReference hL 𝔫 m hm V w =
-      GField.glue (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine
-        (GField.restrict _ ((evaluationField 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-          ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
-            (P.oldOrder n + m) (hm.trans_le ℓ.ord_le) d).cast (ℓ.cellNum_eq_of_lt hm)))
-        ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) := by
-  have hdd : d.EqOnBondsUpTo n ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1)
-      (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w)) :=
-    Data.eqOnBondsUpTo_iff.2 fun i _ hin b _ ↦ by rw [hd i hin]
-  rw [stageReference, stageEvaluationField, hX.stageMinimiser_eq hL 𝔫 H, evaluationField,
-    stepBackgroundField, hdd.axialMinimiser_eq (D := hX.stageLocalSeq hL 𝔫 (m + 1)) ℓ.ord_le
-      ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
-      DomainSeq.localisedSeq_Ω_one_subset (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self),
-    Data.background, Data.background, hd 0 (Nat.zero_le n)]
+      evaluationReference 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
+        ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
+        (P.oldOrder n + m) (hm.trans_le ℓ.ord_le)
+        (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm)
+        ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm))
+        (hX.stageLocalData hL 𝔫 (m + 1)
+          (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w)) := by
+  rw [stageReference, stageEvaluationField, hX.stageMinimiser_eq hL 𝔫 H]
+  rfl
 
 end IsSmallOld
 
@@ -389,60 +415,30 @@ part of a step of the order `j` of the `(m+1)`-th sequence localised to `X`
 (`IsSmallOld.isPartOfStep_stageLocalSeq`), for which `X` is a support
 (`HistoryTests.MinimiserSetting.stageSupport`), and the data of `U^{(m+1)}_{n,X}` depend
 continuously on `W` up to the scale `n`, above which they are not read
-(`IsMinimalOrbit.exists_isReferenceFamily_evaluationField`). -/
+(`MinimiserConstants.exists_isReferenceFamily_evaluationReference`). -/
 theorem exists_isStageReferenceConstant [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), K.IsStageReferenceConstant hr hG c := by
-  by_cases hK : K.IsMinimalOrbit hr hG
-  swap
-  · exact ⟨1, one_pos, fun 𝔫 hS ↦ absurd hS.isMinimalOrbit hK⟩
-  obtain ⟨c, hc, hfam⟩ := hK.exists_isReferenceFamily_evaluationField
+  obtain ⟨c, hc, hfam⟩ := K.exists_isReferenceFamily_evaluationReference hr hG
   refine ⟨c, hc, fun {eMc C} 𝔫 hS h𝔱 {n ℓ P X} hX hL {m} hm V ↦ ?_⟩
-  have hK' : K.Fits (hX.stageLocalSeq hL 𝔫 (m + 1)) := MinimiserConstants.fits_of_le hS.L_eq
-    hS.eMc_le_mT hS.R₂_mul_M₁_le (by norm_num) hS.eMc_eq.ge _
   -- the bonds of `𝖿'` and of `𝖼(D_j)` are bonds of the layers `j` and `j + 1` of `𝐁^{(m+1)}`
   have hpart := hX.isPartOfStep_stageSeq hL hm
   have hlayer {b} (hb : b ∈ (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m)
       hm).fixedBonds) := (hX.stageSeq hL (m + 1)).mem_layerBonds_of_mem_fixedBonds
-    (hm.trans_le ℓ.ord_le) (hS.fits (by norm_num) (hX.stageSeq hL (m + 1))).two_mul_L_le
-      (hpart.fixedBonds_subset hb)
-  -- the data of `U^{(m+1)}_{n,X}` up to the scale `n`, which are continuous in `W`
-  set d : _ → Data G C.toScales := fun w i ↦ if i ≤ n then hX.stageLocalData hL 𝔫 (m + 1)
-    (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w) i else 1 with hd
-  have hdn (w) (i) (hin : i ≤ n) : d w i = hX.stageLocalData hL 𝔫 (m + 1)
-      (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w) i := ite_eq_left hin
-  have hdcont : Continuous d := continuous_pi fun i ↦ by
-    by_cases hin : i ≤ n
-    · simpa only [hd, hin, ↓reduceIte] using hX.continuous_stageLocalData_stageNewData hL 𝔫 V hin
-    · simpa only [hd, hin, ↓reduceIte] using continuous_const
-  -- the numbers and the rule of the tests are those of `K`
-  have key : ∀ (T : CubeTestParams C G) (heMc : eMc ≤ C.mT) (𝔱 : TransportRule G C.toScales),
-      T = K.cubeTestParams hr hG C eMc heMc → 𝔱 = TransportRule.mean C.toScales T.hr T.hG →
-      ∀ {𝒲}, MeasurableSet 𝒲 → (∀ w ∈ 𝒲, IsRegularData T.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-        ((C.pi n ℓ.ord_le).unionSites X) (d w) c) →
-      IsReferenceFamily T.hr (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm)
-        ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) 𝒲 fun w ↦ GField.glue
-          (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine
-          (GField.restrict _ ((evaluationField T.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
-            ((C.pi n ℓ.ord_le).unionSites X) T.hG 𝔱 T.a₀v T.a₁v
-              (P.oldOrder n + m) (hm.trans_le ℓ.ord_le) (d w)).cast (ℓ.cellNum_eq_of_lt hm)))
-          ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) := by
-    rintro _ heMc _ rfl rfl 𝒲 h𝒲 hreg
-    refine hfam (hX.stageLocalSeq hL 𝔫 (m + 1)) hK' (hS.stageSupport hX hL (m + 1))
-      (hm.trans_le ℓ.ord_le) (hX.isPartOfStep_stageLocalSeq hL 𝔫 hm) h𝒲 hdcont.continuousOn hreg
-      (fun w _ b hb ↦ ?_) fun w _ b ↦ ?_
-    · rw [GField.cast_apply_eq, GField.cast_apply_eq, hdn w _ hm.le,
-        stageLocalData_of_mem _ _ _ _ (hlayer hb), stageNewData_of_ne (Nat.lt_succ_self _).ne]
-    · rw [hdn w _ hm, stageLocalData_of_mem _ _ _ _ (hpart.coarse_subset b.2), stageNewData_succ,
-        GField.glue_of_mem b.2]
+    (hm.trans_le ℓ.ord_le)
+    (hS.fits hS.eMc_le_eM (by norm_num) (hX.stageSeq hL (m + 1))).two_mul_L_le
+    (hpart.fixedBonds_subset hb)
   rw [show hX.stageReference hL 𝔫 m hm V = _ from funext fun w ↦
-    hX.stageReference_eq_glue_evaluationField hL 𝔫 (hS.minimiserHyp_stageLocalSeq hX hL (m + 1))
-      (hdn w)]
-  refine key _ hS.eMc_le_mT _ hS.cubeTest_eq h𝔱 (hX.measurableSet_stageRegularSet hL 𝔫 c)
-    fun w hw ↦ ?_
-  refine (Data.EqOnBondsUpTo.isRegularData_iff (Data.eqOnBondsUpTo_iff.2 fun i _ hin b _ ↦ ?_)
-    ℓ.ord_le ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)).2 hw
-  rw [hdn w i hin]
+    hX.stageReference_eq_evaluationReference hL 𝔫 (hS.minimiserHyp_stageLocalSeq hX hL (m + 1)) w]
+  refine hfam 𝔫.toHistoryTests hS h𝔱 hS.eMc_eq.ge (hX.stageLocalSeq hL 𝔫 (m + 1))
+    (hS.stageSupport hX hL (m + 1)) (hm.trans_le ℓ.ord_le) hm
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) (hX.isPartOfStep_stageLocalSeq hL 𝔫 hm)
+    (hX.measurableSet_stageRegularSet hL 𝔫 c)
+    (fun i hi ↦ (hX.continuous_stageLocalData_stageNewData hL 𝔫 V hi).continuousOn)
+    (fun _ hw ↦ hw) (fun w _ b hb ↦ ?_) fun w _ b ↦ ?_
+  · rw [GField.cast_apply_eq, GField.cast_apply_eq, stageLocalData_of_mem _ _ _ _ (hlayer hb),
+      stageNewData_of_ne (Nat.lt_succ_self _).ne]
+  · rw [stageLocalData_of_mem _ _ _ _ (hpart.coarse_subset b.2), stageNewData_succ,
+      GField.glue_of_mem b.2]
 
 end MinimiserConstants
 

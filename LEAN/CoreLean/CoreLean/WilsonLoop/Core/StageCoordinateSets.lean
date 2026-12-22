@@ -15,14 +15,13 @@ domain of the scale `j + 1` grows by `D_j`, to `Ω''_{j+1} = Ω_{j+1} ∪ D_j`
 the domain `Ω''_{j+1}`, but for those which meet `Ω_{j+1}`; and the blocks of the bonds of `𝖼(D_j)`
 do not meet `Ω_{j+1}`.  A stage is thus a part of a step of the order `j` of the `(m+1)`-th sequence
 (`DomainSeq.IsPartOfStep`), and of this sequence localised to `X`, since
-`D_j ⊂ W_j^{∼8} ⊂ Ω_{j+1}(X)`.
+`D_j ⊂ W_j^{∼8} ⊂ Ω_{j+1}(X)`.  That `X` is a support of the localised sequences is
+`HistoryTests.MinimiserSetting.stageSupport` (`Core/StageInvariance.lean`).
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.stageCoordinateSets`: the sets `𝖼(D_j)`, `𝖻(D_j)`, on the unit lattice
   of `T^{(j+1)}`.
-* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.stageSupport`: `X` as a support of the
-  localised sequences of the stages.
 
 ## Main statements
 
@@ -206,50 +205,6 @@ theorem isPartOfStep_stageLocalSeq (hL : 28 ≤ C.L) {G : GaugeGroup N} (𝔫 : 
 end IsSmallOld
 
 end Label
-
-/-! ### The component as a support -/
-
-namespace HistoryTests.MinimiserSetting
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
-  {𝔫 : StageNumbers C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
-  {hG : G.LieInput} {eMc : ℕ} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
-  {X : Finset (C.pi n ℓ.ord_le).Idx}
-
-/-- **`X` as a support of the localised sequences of the stages** (Core, the remark after
-`def:minimal-sequence` and `def:localised-sequence`, `def:successive-sequences`(iii)): in the
-setting of `thm:minimiser` for the tests, `X`, a union of cubes of `π_n`, is a support of the `m`-th
-sequence localised to it (`DomainSeq.localisedSeqSupport`), for the numbers `M₁`, `R₂` of `K`. -/
-def stageSupport (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
-    (m : ℕ) : (hX.stageLocalSeq hL 𝔫 m).Support K.eM₁ hS.eM₁_le K.R₂ :=
-  have hK₁ : K.eM₁ ≤ eMc := K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)
-  have hX' : ∀ {e : ℕ} (he : e ≤ C.mT + C.k), e ≤ C.eM →
-      (C.grid e he).IsUnion ((C.pi n ℓ.ord_le).unionSites X) := fun he h ↦
-    (CubeGrid.isUnion_unionSites X).of_dvd
-      (Scales.grid_side_dvd _ _ (h.trans (Nat.le_add_right ..)))
-  have hg : 𝔫.cubeTest.eMc + 1 ≤ C.eM := (Nat.le_succ _).trans 𝔫.eMc_add_two_le
-  DomainSeq.localisedSeqSupport (hX' _ (hK₁.trans hS.eMc_le_eM))
-    (hg := hg.trans (C.eM_le_mT.trans (Nat.le_add_right ..))) (fun _ ↦ hX' _ hg)
-    (show 0 < 𝔫.cubeTest.M₁ by rw [hS.cubeTest_eq]; exact K.M₁_pos)
-    (by rw [hS.eMc_eq, hS.L_eq]; exact hS.L_eq ▸ hS.R₂_mul_M₁_le)
-
-/-- The sites of the support `stageSupport` are those of `X`. -/
-@[simp]
-theorem stageSupport_sites (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X)
-    (hL : 28 ≤ C.L) (m : ℕ) :
-    (hS.stageSupport hX hL m).sites = (C.pi n ℓ.ord_le).unionSites X :=
-  rfl
-
-/-- **The hypotheses of `thm:minimiser` hold for the localised sequences of the stages on `X`**
-(Core, `def:successive-sequences`(iii), `thm:support`), in the setting of `thm:minimiser` for the
-tests: `U^{(m)}_{n,X}` is the minimiser of its data (`Label.IsSmallOld.stageMinimiser_eq`). -/
-theorem minimiserHyp_stageLocalSeq (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X)
-    (hL : 28 ≤ C.L) (m : ℕ) :
-    (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
-      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v K.B₃ :=
-  hS.minimiserHyp hS.eMc_eq.ge _ (hS.stageSupport hX hL m)
-
-end HistoryTests.MinimiserSetting
 
 end WilsonLoop
 

@@ -305,8 +305,8 @@ theorem stepReference_eq :
         (GField.restrict _ ((H.stepEvaluationField ℓ σ S.hLR S.W.sites S.V S.Vn).cast
           (C.L_mul_cellNum_succ (by have := hk; omega)).symm))
         (S.Vn.cast (C.L_mul_cellNum_succ (by have := hk; omega)).symm) := by
-  rw [stepReference, coarseField, HistoryTests.stepReference,
-    stepEvaluationFieldAt_restrict_stepAverage]
+  rw [← stepEvaluationFieldAt_restrict_stepAverage]
+  rfl
 
 variable (Λ)
 

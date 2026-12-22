@@ -29,7 +29,8 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
 * `CoreLean.WilsonLoop.Label.IsRDecompositionSetting`: the hypotheses of `lem:r-decomposition` on
   the small and old components of a label, `Label.IsSmallOld.RDecompositionSetting` in each:
   those of `thm:minimiser` on the localised sequences of the stages, and the measurability of the
-  factor of the box.
+  factor of the box.  The first hold in the setting of `thm:minimiser` for the tests
+  (`HistoryTests.MinimiserSetting.isRDecompositionSetting`).
 
 ## Main statements
 
@@ -100,6 +101,18 @@ def IsRDecompositionSetting (ℓ : Label C n) (P : ROperationParams) (hL : 28 �
   ∀ X (hX : ℓ.IsSmallOld P.toOperationParams X), hX.RDecompositionSetting hL 𝔫 (r X) s B₃
 
 end Label
+
+/-- **The hypotheses of `lem:r-decomposition` hold in the setting of `thm:minimiser` for the tests**
+(Core), at the number `B₃` of the theorem, if the factors of the boxes are Borel functions of the
+data (`HistoryTests.MinimiserSetting.rDecompositionSetting` in every component). -/
+theorem HistoryTests.MinimiserSetting.isRDecompositionSetting {G : GaugeGroup N}
+    [CompactSpace G.carrier] [NeZero N] {C : CubeSystem} {𝔫 : StageNumbers C G} {r₀ : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r₀ L} {hr : G.IsLogRadius r₀} {hG : G.LieInput} {eMc : ℕ}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    (hL : 28 ≤ C.L) {r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+    (hB : ∀ X, ℓ.IsSmallOld P.toOperationParams X → ℓ.IsBoxMeasurable P X 𝔫 (r X) s) :
+    ℓ.IsRDecompositionSetting P hL 𝔫 r s K.B₃ :=
+  fun X hX ↦ hS.rDecompositionSetting hX hL (hB X hX)
 
 namespace CoreTerm
 

@@ -122,10 +122,8 @@ of `thm:minimiser`. -/
 theorem measurable_stepReference_comp (hV : Measurable V) (hw : Measurable w)
     (hVo : Measurable Vo) :
     Measurable fun a ↦ H.stepReference ℓ hLR Ω W.sites (V a) (w a) (Vo a) :=
-  (GField.measurable_glue _).comp
-    (((GField.measurable_restrict _).comp ((GField.continuous_cast _).measurable.comp
-      (H.measurable_stepEvaluationFieldAt_comp hS W hV hw hVo))).prodMk
-      ((GField.continuous_cast _).measurable.comp hVo))
+  measurable_evaluationReference (hS.measurable_axialMinimiser (ℓ.stepSeq hLR Ω) W)
+    ((GField.continuous_cast _).measurable.comp hVo) (H.measurable_stepNewData_comp hV hw hVo)
 
 variable {ε : ℝ} (hfam : ∀ a, H.IsStepReferenceFamily ℓ hLR Ω W.sites (V a) ε (Vo a))
   (hwt : ∀ a, w a ∈ H.stepRegularSet ℓ hLR Ω W.sites (V a) ε (Vo a))

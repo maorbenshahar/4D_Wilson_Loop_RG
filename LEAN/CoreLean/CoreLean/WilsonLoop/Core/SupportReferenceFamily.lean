@@ -1,7 +1,9 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
+import CoreLean.WilsonLoop.Core.EvaluationReference
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+import CoreLean.WilsonLoop.Core.MeanTransportTests
+import CoreLean.WilsonLoop.Core.MinimiserLocality
 import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 
@@ -38,8 +40,19 @@ such that the other bonds of the blocks of `𝖼'` do not meet `Ω_{n+1}`.  The 
   order.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.continuousOn_restrict_evaluationField`:
   `V^{(n)}` on the bonds which meet `Ω_{n+1}` is continuous in the data where the minimiser is.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isReferenceFamily_evaluationField`:
-  the fields `V^{(n)}`, completed by the fixed field, are a reference family.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_isReferenceFamily_evaluationReference`: in the
+  setting of `thm:minimiser` for tests which use the mean transports, the fields `V^{(n)}`,
+  completed by the fixed field (`evaluationReference`), are a reference family;
+  `IsMinimalOrbit.exists_isReferenceFamily_evaluationReference`: the statement at the numbers of
+  `thm:minimiser`.
+
+## Implementation notes
+
+The data are asked to be continuous up to the order `p` with `Ω_{p+1} = ∅` only, and no condition
+on the support is needed for this: the minimiser does not read them above `p`
+(`axialMinimiser_congr_of_forall_le`).  For a step `p = n + 1`; for a stage `p` is the order of
+the label, and above it the data are averages of the field of the order `p`, which need not be
+continuous.
 
 ## References
 
@@ -153,35 +166,32 @@ theorem IsMinimalOrbit.continuousOn_restrict_evaluationField (h : K.IsMinimalOrb
           (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))
   · simp only [GField.restrict_apply, GField.cast_apply_eq]
 
-/-- **The hypotheses of `thm:fluctuation-coordinates` for the averages of minimal configurations**
-(Core, `thm:fluctuation-coordinates`, the case of a step and its proof, `lem:stage-coordinates`(i)
-and its proof): for a connected `G`, at numbers `K` at which `thm:minimiser` holds, there is a
-number `c > 0`, depending on `K` only, with the following property.  Let `W` be a support of a
-sequence of domains which fits `K`, and `𝔖` the sets of the coordinates of a part of a step of the
-order `n` (`DomainSeq.IsPartOfStep`).  Let `w ↦ V_w` be data which depend continuously on the field
-`w` on `𝖼'` in a Borel set `𝒲`, regular on `W` with the constant `c`, equal to a field `F` on `𝖿'`
-and to `w` on `𝖼'`.  Then the averages `V^{(n)}_w = M^n(U)` of the minimal configurations of the
-data `V_w`, in the axial gauge of the mean transports, on `𝖻'`, completed by `F`, are a reference
-family (`IsReferenceFamily`) on `𝒲`.
+/-- **The hypotheses of `thm:fluctuation-coordinates` for the averages of minimal configurations, at
+the numbers of `thm:minimiser`** (Core, `thm:fluctuation-coordinates`, the case of a step and its
+proof, `lem:stage-coordinates`(i) and its proof): for a connected `G`, at numbers `K` at which
+`thm:minimiser` holds, there is a number `c > 0`, depending on `K` only, with the property of
+`exists_isReferenceFamily_evaluationReference`, which states it at the numbers of tests, for every
+sequence of domains which fits `K`, the minimisers being in the axial gauge of the mean
+transports.
 
 The number `c` stands for the Core's conditions on the constant `ε₁` of the data:
 `thm:background-field` holds for `ε₁` and `ε₁ ≤ a^v_1`, with `2 B_3 a^v_1 ≤ α_ul`
 (`prop:unit-linearising`(iv)). -/
-theorem IsMinimalOrbit.exists_isReferenceFamily_evaluationField [ConnectedSpace G.carrier]
+theorem IsMinimalOrbit.exists_isReferenceFamily_evaluationReference [ConnectedSpace G.carrier]
     (h : K.IsMinimalOrbit hr hG) :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
       (D : DomainSeq S e he R), K.Fits D → ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k}
-      (W : D.Support K.eM₁ heM₁ K.R₂) ⦃n : ℕ⦄ (hn : n + 1 ≤ S.k)
-      ⦃𝔖 : CoordinateSets S.L (S.cellNum (n + 1))⦄, D.IsPartOfStep hn 𝔖 →
+      (W : D.Support K.eM₁ heM₁ K.R₂) ⦃n p : ℕ⦄ (hn : n + 1 ≤ S.k), n + 1 ≤ p → D.Ω (p + 1) = ∅ →
+      ∀ ⦃𝔖 : CoordinateSets S.L (S.cellNum (n + 1))⦄, D.IsPartOfStep hn 𝔖 →
       ∀ {F : GField G (S.L * S.cellNum (n + 1))} {𝒲 : Set (𝔖.coarse → G.carrier)}
-        {V : (𝔖.coarse → G.carrier) → Data G S}, MeasurableSet 𝒲 → ContinuousOn V 𝒲 →
+        {V : (𝔖.coarse → G.carrier) → Data G S}, MeasurableSet 𝒲 →
+        (∀ i ≤ p, ContinuousOn (fun w ↦ V w i) 𝒲) →
         (∀ w ∈ 𝒲, IsRegularData hr D W.sites (V w) c) →
         (∀ w ∈ 𝒲, ∀ b ∈ 𝔖.fixedBonds,
           (V w n).cast (S.L_mul_cellNum_succ (by omega)).symm b.1 b.2 = F b.1 b.2) →
         (∀ w ∈ 𝒲, ∀ c : 𝔖.coarse, V w (n + 1) c.1.1 c.1.2 = w c) →
-        IsReferenceFamily hr 𝔖 F 𝒲 fun w ↦ GField.glue 𝔖.fine (GField.restrict 𝔖.fine
-          ((evaluationField hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v n hn
-            (V w)).cast (S.L_mul_cellNum_succ (by omega)).symm)) F := by
+        IsReferenceFamily hr 𝔖 F 𝒲 fun w ↦ evaluationReference hr D W.sites hG
+          (TransportRule.mean S hr hG) K.a₀v K.a₁v n hn 𝔖 F (V w) := by
   obtain ⟨c₀, hc₀, hcont⟩ := h.exists_continuousOn_axialMinimiser
   obtain ⟨β, hβ, hset⟩ := DomainSeq.exists_isCoordinateSetting_fieldAverage G r L
   set c := min (min K.a₁v (β / K.B₃)) c₀ with hc_def
@@ -189,7 +199,24 @@ theorem IsMinimalOrbit.exists_isReferenceFamily_evaluationField [ConnectedSpace 
   have hca : c ≤ K.a₁v := (min_le_left _ _).trans (min_le_left _ _)
   have hcβ : K.B₃ * max c 0 ≤ β := (le_div_iff₀' K.B₃_pos).1
     (max_le ((min_le_left _ _).trans (min_le_right _ _)) (div_nonneg hβ.le K.B₃_nonneg))
-  refine ⟨c, hc, fun S e he R _ D hK heM₁ W n hn 𝔖 h𝔖 F 𝒲 V h𝒲 hV hreg hF hw ↦ ?_⟩
+  refine ⟨c, hc, fun S e he R _ D hK heM₁ W n p hn hnp hΩ 𝔖 h𝔖 F 𝒲 V' h𝒲 hV' hreg' hF hw ↦ ?_⟩
+  -- the data above the order `p` are not read, and may be replaced by `1`
+  obtain ⟨V, hVV', hV⟩ : ∃ V : (𝔖.coarse → G.carrier) → Data G S,
+      (∀ w, ∀ i ≤ p, V w i = V' w i) ∧ ContinuousOn V 𝒲 := by
+    refine ⟨fun w i ↦ if i ≤ p then V' w i else 1, fun w i hi ↦ ite_eq_left hi,
+      continuousOn_pi.2 fun i ↦ ?_⟩
+    by_cases hi : i ≤ p
+    · simpa only [hi, ↓reduceIte] using hV' i hi
+    · simpa only [hi, ↓reduceIte] using continuousOn_const
+  have hreg : ∀ w ∈ 𝒲, IsRegularData hr D W.sites (V w) c := fun w hw' ↦
+    (isRegularData_congr_of_forall_le (hVV' w) hΩ).2 (hreg' w hw')
+  have e : (fun w ↦ evaluationReference hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v n
+      hn 𝔖 F (V' w)) = fun w ↦ evaluationReference hr D W.sites hG (TransportRule.mean S hr hG)
+        K.a₀v K.a₁v n hn 𝔖 F (V w) := funext fun w ↦ evaluationReference_congr (by
+    rw [evaluationField, evaluationField, stepBackgroundField, stepBackgroundField,
+      axialMinimiser_congr_of_forall_le (hVV' w) hΩ, Data.background, Data.background,
+      hVV' w 0 p.zero_le]) fun _ _ ↦ rfl
+  rw [e]
   have hL := hK.L_eq
   have hRM := hK.two_mul_L_le
   have hcells : ∀ b ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)), S.bondCells hn b ⊆ W.sites :=
@@ -206,16 +233,61 @@ theorem IsMinimalOrbit.exists_isReferenceFamily_evaluationField [ConnectedSpace 
       (s := {V | IsRegularData hr D W.sites V c}) (fun _ hV ↦ hV)
       ((hcont D hK W).mono fun V hV ↦ IsRegularData.mono hV (min_le_right _ _))).comp hV hreg
   · -- `prop:unit-linearising`(iv)
-    exact (hset hr hL D hRM hn hcells hG (mul_nonneg K.B₃_nonneg (le_max_right _ _)) hcβ
+    refine (hset hr hL D hRM hn hcells hG (mul_nonneg K.B₃_nonneg (le_max_right _ _)) hcβ
       (hmem w hw').1 (hmem w hw').2).mono h𝔖.coarse_subset_coarse h𝔖.fixedBonds_subset
-        fun b hb ↦ congrArg Subtype.val (hF w hw' b hb)
+        fun b hb ↦ congrArg Subtype.val ?_
+    rw [hVV' w n (by omega)]
+    exact hF w hw' b hb
   · -- the data of the layer `n + 1`
     have hb := h𝔖.coarse_subset b.2
     have hbW := hcells _ (h𝔖.coarse_subset_coarse b.2)
     have := (hmem w hw').2 (n + 1) hn b hb (hbW (S.centre_mem_bondCells_left hn b))
       (hbW (S.centre_mem_bondCells_right hn b))
-    rw [fieldAverage_succ, hw w hw'] at this
+    rw [fieldAverage_succ, hVV' w _ hnp, hw w hw'] at this
     exact this
+
+variable (K hr hG) in
+/-- **The hypotheses of `thm:fluctuation-coordinates` for the averages of minimal configurations**
+(Core, `thm:fluctuation-coordinates`, the case of a step and its proof, `lem:stage-coordinates`(i)
+and its proof): for a connected `G` and numbers `K` of `thm:minimiser` there is a number `c > 0`,
+depending on `K` only, with the following property.  Let `H` be tests in the setting of
+`thm:minimiser` (`HistoryTests.MinimiserSetting`) with the mean transports, and `W` a support of a
+sequence of domains with a block size at least `M_c` and `Ω_{p+1} = ∅`: a sequence of a label, or a
+localised sequence.  Let `𝔖` be the sets of the coordinates of a part of a step of an order `n < p`
+(`DomainSeq.IsPartOfStep`), and `w ↦ V_w` data which depend continuously on the field `w` on `𝖼'` in
+a Borel set `𝒲` up to the order `p`, above which they are not read, are regular on `W` with the
+constant `c`, and are equal to a field `F` on `𝖿'` and to `w` on `𝖼'`.  Then the averages
+`V^{(n)}_w = M^n(U)` of the minimal configurations of the data `V_w` on `𝖻'`, completed by `F`
+(`evaluationReference`), are a reference family (`IsReferenceFamily`) on `𝒲`.
+
+The users are the case of a step (`HistoryTests.exists_isStepReferenceFamily`) and that of a stage
+(`exists_isStageReferenceConstant`). -/
+theorem exists_isReferenceFamily_evaluationReference [ConnectedSpace G.carrier] :
+    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} (H : HistoryTests C G),
+      H.MinimiserSetting K hr hG eMc → H.UsesMeanTransports →
+      ∀ {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R], eMc ≤ e → ∀ (D : DomainSeq C.toScales e he R)
+      {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) {n p : ℕ} (hn : n + 1 ≤ C.k),
+      n + 1 ≤ p → D.Ω (p + 1) = ∅ →
+      ∀ {𝔖 : CoordinateSets C.L (C.cellNum (n + 1))}, D.IsPartOfStep hn 𝔖 →
+      ∀ {F : GField G (C.L * C.cellNum (n + 1))} {𝒲 : Set (𝔖.coarse → G.carrier)}
+        {V : (𝔖.coarse → G.carrier) → Data G C.toScales}, MeasurableSet 𝒲 →
+        (∀ i ≤ p, ContinuousOn (fun w ↦ V w i) 𝒲) →
+        (∀ w ∈ 𝒲, IsRegularData H.cubeTest.hr D W.sites (V w) c) →
+        (∀ w ∈ 𝒲, ∀ b ∈ 𝔖.fixedBonds,
+          (V w n).cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 = F b.1 b.2) →
+        (∀ w ∈ 𝒲, ∀ c : 𝔖.coarse, V w (n + 1) c.1.1 c.1.2 = w c) →
+        IsReferenceFamily H.cubeTest.hr 𝔖 F 𝒲 fun w ↦ evaluationReference H.cubeTest.hr D W.sites
+          H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v n hn 𝔖 F (V w) := by
+  by_cases hK : K.IsMinimalOrbit hr hG
+  swap
+  · exact ⟨1, one_pos, fun H hS ↦ absurd hS.isMinimalOrbit hK⟩
+  obtain ⟨c, hc, hfam⟩ := hK.exists_isReferenceFamily_evaluationReference
+  refine ⟨c, hc, fun {eMc C} H hS hm e he R _ hle D heM₁ W n p hn hnp hΩ 𝔖 h𝔖 F 𝒲 V ↦ ?_⟩
+  -- the numbers and the rule of the tests are those of `K`
+  obtain ⟨T, κs, ε, ϑ, 𝔱⟩ := H
+  obtain ⟨heMc, rfl⟩ : ∃ h, T = K.cubeTestParams hr hG C eMc h := ⟨hS.eMc_le_mT, hS.cubeTest_eq⟩
+  obtain rfl : 𝔱 = TransportRule.mean C.toScales hr hG := hm
+  exact hfam D (hS.fits hle (Nat.pos_of_ne_zero (NeZero.ne R)) D) W hn hnp hΩ h𝔖
 
 end MinimiserConstants
 

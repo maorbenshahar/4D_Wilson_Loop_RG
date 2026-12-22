@@ -338,19 +338,16 @@ theorem boundaryParams_eMc_eq (hS : H.MinimiserSetting K hr hG eMc) {P : Boundar
 `thm:minimiser` for the tests, for numbers `P` of the boundary field which extend those of the
 tests, `𝖸 = Λ_n \ Λ_{n+1}`, a union of cubes of `π_n` (`Label.isUnion_grid_boundaryRegion`), is a
 support of the sequence localised to it of a label of an order above `n`
-(`DomainSeq.localisedSeqSupport`), for the numbers `M₁`, `R₂` of `K`. -/
+(`MinimiserSetting.localisedSupport`), for the numbers `M₁`, `R₂` of `K`. -/
 def boundarySupport (hS : H.MinimiserSetting K hr hG eMc) {ord : ℕ} (ℓ : Label C ord) {n : ℕ}
     (hn : n + 1 ≤ ord) {hnk : n + 1 ≤ C.k} {P : BoundaryParams C G}
     (hP : P.toCubeTestParams = H.cubeTest) :
     (ℓ.boundarySeq P n hnk).Support K.eM₁ hS.eM₁_le K.R₂ :=
-  have hPe := hS.boundaryParams_eMc_eq hP
-  have hK₁ : K.eM₁ ≤ P.eMc := hPe ▸ K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)
-  have hg : P.eMc + 1 ≤ C.mT + C.k := by have := P.eMc_add_two_le; have := C.eM_le_mT; omega
-  DomainSeq.localisedSeqSupport (heMc_le := P.eMc_le_eM) (hR := le_rfl)
-    (ℓ.isUnion_grid_boundaryRegion hn hS.eM₁_le (by have := P.eMc_add_two_le; omega)) (hg := hg)
-    (fun _ ↦ ℓ.isUnion_grid_boundaryRegion hn hg (by have := P.eMc_add_two_le; omega))
-    (show 0 < P.M₁ by rw [congrArg CubeTestParams.M₁ (hP.trans hS.cubeTest_eq)]; exact K.M₁_pos)
-    (by rw [hPe, hS.L_eq]; exact hS.L_eq ▸ hS.R₂_mul_M₁_le)
+  hS.localisedSupport (heMc'_le := P.eMc_le_eM) (hR := le_rfl) (hS.boundaryParams_eMc_eq hP).ge
+    (show 0 < P.M₁ from congrArg CubeTestParams.M₁ hP ▸ hS.cubeTest_M₁_pos)
+    (ℓ.isUnion_grid_boundaryRegion hn
+      (by have := P.eMc_add_two_le; have := C.eM_le_mT; omega)
+      (by have := P.eMc_add_two_le; omega))
 
 /-- The sites of the support `boundarySupport` are `𝖸`. -/
 @[simp]

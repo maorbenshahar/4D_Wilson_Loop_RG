@@ -39,6 +39,9 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
   integrable `Φ` invariant under `𝒢_j` (the proof of `lem:r-decomposition`, one stage).
 * `CoreTerm.integral_operationGaugeProduct_smul_eq`: `∫ Π^Θ_X • Φ = ∫ P_X • Φ` for every integrable
   `Φ` invariant under the groups of `X` (the proof of `lem:r-decomposition`, one component).
+* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.stageInvarianceSetting`,
+  `.rDecompositionSetting`: the hypotheses in one component hold in the setting of `thm:minimiser`
+  for the tests, the second if the factor of the box is a Borel function.
 
 ## Implementation notes
 
@@ -209,9 +212,12 @@ variable [NeZero N]
 the factors `χ^{(0)}_X`, `φ_m`, `φ_Λ` and `θ̄_j` of the operation are invariant under the groups of
 `X` (`isStageInvariant_operationProduct`, `isStageInvariant_stageGaugeAverage`): the hypotheses of
 `thm:minimiser` on the localised sequences of the stages (`StagesMinimal`), at a constant `B₃`
-(Core, l.5611; deviation ledger #817: of the kind of `MinimalOrbit`, carried by all the Core
-files).  The invariance of `φ_Λ` needs neither the hypotheses of `thm:minimiser` on the sequence of
-the box nor that `Λ_X` does not wrap around the torus (`isStageInvariant_boxFactor`). -/
+(Core, l.5611; deviation ledger #817).  They hold in the setting of `thm:minimiser` for the tests
+(`HistoryTests.MinimiserSetting.stageInvarianceSetting`), and so do those of
+`lem:r-decomposition` but for the measurability of the factor of the box
+(`HistoryTests.MinimiserSetting.rDecompositionSetting`).  The invariance of `φ_Λ` needs neither the
+hypotheses of `thm:minimiser` on the sequence of the box nor that `Λ_X` does not wrap around the
+torus (`isStageInvariant_boxFactor`). -/
 structure StageInvarianceSetting (B₃ : ℝ) : Prop where
   /-- The hypotheses of `thm:minimiser` on the localised sequences of the stages (#817). -/
   stagesMinimal : hX.StagesMinimal hL 𝔫 B₃
@@ -251,6 +257,31 @@ theorem isStageInvariant_operationPartialAverageCofactor [NeZero N] [ConnectedSp
 end IsSmallOld
 
 end Label
+
+namespace HistoryTests.MinimiserSetting
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
+  {𝔫 : StageNumbers C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {eMc : ℕ} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+  {X : Finset (C.pi n ℓ.ord_le).Idx}
+
+/-- **The hypotheses of `lem:stage-invariance`(iii) hold in every small and old component in the
+setting of `thm:minimiser` for the tests** (Core), at the number `B₃` of the theorem
+(`stagesMinimal`). -/
+theorem stageInvarianceSetting (hS : 𝔫.MinimiserSetting K hr hG eMc)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) :
+    hX.StageInvarianceSetting hL 𝔫 K.B₃ :=
+  ⟨hS.stagesMinimal hX hL⟩
+
+/-- **The hypotheses of `lem:r-decomposition` in a small and old component hold in the setting of
+`thm:minimiser` for the tests** (Core), at the number `B₃` of the theorem, if the factor of the box
+is a Borel function of the data. -/
+theorem rDecompositionSetting (hS : 𝔫.MinimiserSetting K hr hG eMc)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) {R : SignedPerm (Fin 4)} {s : ℝ}
+    (hB : ℓ.IsBoxMeasurable P X 𝔫 R s) : hX.RDecompositionSetting hL 𝔫 R s K.B₃ :=
+  ⟨hS.stageInvarianceSetting hX hL, hB⟩
+
+end HistoryTests.MinimiserSetting
 
 /-! ### `lem:stage-invariance`(ii) on the fields of a term -/
 

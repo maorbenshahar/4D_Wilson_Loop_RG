@@ -36,8 +36,9 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
   support of a sequence of a label, the minimiser and the field `V^{(n)}` are Borel functions of
   the data.
 * `HistoryTests.MinimiserSetting.minimiserHyp`: the hypotheses of `thm:minimiser` on the supports of
-  every sequence with a block size at least `M_c`; `.axialMinimiser_mem`: the minimiser for
-  regular data is regular and has the data.
+  every sequence with a block size at least `M_c`; `.localisedSupport`,
+  `.minimiserHyp_localisedSeq`: the case of the localised sequences; `.axialMinimiser_mem`: the
+  minimiser for regular data is regular and has the data.
 * `HistoryTests.MinimiserSetting.isAxialGauge_stepBackgroundField`: for regular data the background
   is in the axial gauge; `.stepEvaluationField_apply_of_mem_layerBonds`: `V^{(n)} = V_n` on the
   layer `Γ_n` of the new sequence of a step.
@@ -180,9 +181,12 @@ theorem eMc_add_two_le : eMc + 2 ≤ C.eM :=
 theorem eMc_le_eM : eMc ≤ C.eM :=
   (Nat.le_add_right _ 2).trans hS.eMc_add_two_le
 
-/-- The sequences of domains with the block size of the labels fit the numbers `K`. -/
-theorem fits {R : ℕ} (hR : 0 < R) (D : DomainSeq C.toScales C.eM C.eM_le_mT R) : K.Fits D :=
-  MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le hR hS.eMc_le_eM D
+/-- **The sequences of domains with a block size at least `M_c` fit the numbers `K`**
+(`MinimiserConstants.fits_of_le`): the sequences of the labels (`M ≥ M_c`,
+`MinimiserSetting.eMc_le_eM`) and the localised sequences (`M_c`) are cases. -/
+theorem fits {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (hle : eMc ≤ e) (hR : 0 < R)
+    (D : DomainSeq C.toScales e he R) : K.Fits D :=
+  MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le hR hle D
 
 /-- **The minimisers of the cubes of the tests are Borel functions of their data**, the hypothesis
 of `CubeTestParams.measurable_deviationTest` and `HistoryTests.measurable_stepZeta`. -/
@@ -214,15 +218,58 @@ theorem measurable_stepZeta {n : ℕ} (ℓ : Label C n) (hk : n < C.k) (g : ℝ)
 
 /-- **The hypotheses of `thm:minimiser` hold on the supports of the sequences with a block size
 at least `M_c`**, at the numbers of the tests (`IsMinimalOrbit.minimiserHyp`): such sequences fit
-`K` (`MinimiserConstants.fits_of_le`).  The sequences of the labels (`M ≥ M_c`,
-`MinimiserSetting.eMc_le_eM`) and the localised sequences (`minimiserHyp_boundarySeq`) are
+`K` (`MinimiserSetting.fits`).  The sequences of the labels (`M ≥ M_c`,
+`MinimiserSetting.eMc_le_eM`) and the localised sequences (`minimiserHyp_localisedSeq`) are
 cases. -/
 theorem minimiserHyp {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] (hle : eMc ≤ e)
     (D : DomainSeq C.toScales e he R) {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     D.MinimiserHyp H.cubeTest.hr W.sites H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ := by
   rw [hS.cubeTest_eq]
-  exact hS.isMinimalOrbit.minimiserHyp (MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT
-    hS.R₂_mul_M₁_le (Nat.pos_of_ne_zero (NeZero.ne R)) hle D) W
+  exact hS.isMinimalOrbit.minimiserHyp (hS.fits hle (Nat.pos_of_ne_zero (NeZero.ne R)) D) W
+
+/-! #### The localised sequences -/
+
+section Localised
+
+variable {e : ℕ} {he : e ≤ C.mT} {R : ℕ} {D : DomainSeq C.toScales e he R} {eMc' M₁ : ℕ}
+  {heMc' : eMc' ≤ C.mT} {heMc'_le : eMc' ≤ e} {hR : 27 ≤ R} {p : ℕ} {hp : p ≤ C.k}
+  {X : Finset (Site C.size)}
+
+/-- **A union `X` of cubes of the side `L M_c'`, `M_c' ≥ M_c`, is a support of the sequences
+localised to it with the block size `M_c'`** (Core, the remark after `def:minimal-sequence` and
+`def:localised-sequence`; `DomainSeq.localisedSeqSupport`), for the numbers `M₁`, `R₂` of `K`; the
+distance `M₁ > 0` of the localised sequence is arbitrary.  Cases are the support `𝖸` of a boundary
+field (`MinimiserSetting.boundarySupport`) and a component as a support of the localised sequences
+of its stages (`MinimiserSetting.stageSupport`). -/
+def localisedSupport (hle : eMc ≤ eMc') (hM₁ : 0 < M₁) {hg : eMc' + 1 ≤ C.mT + C.k}
+    (hX : (C.grid (eMc' + 1) hg).IsUnion X) :
+    (D.localisedSeq eMc' M₁ X heMc' heMc'_le hR p hp).Support K.eM₁ hS.eM₁_le K.R₂ :=
+  DomainSeq.localisedSeqSupport
+    (hX.of_dvd (Scales.grid_side_dvd _ _
+      (((K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans hle).trans (Nat.le_succ _))))
+    (fun _ ↦ hX) hM₁
+    (le_trans (by rw [hS.L_eq]; exact hS.L_eq ▸ hS.R₂_mul_M₁_le)
+      (Nat.pow_le_pow_right C.L_pos hle))
+
+/-- The sites of the support `localisedSupport` are `X`. -/
+@[simp]
+theorem localisedSupport_sites (hle : eMc ≤ eMc') (hM₁ : 0 < M₁) {hg : eMc' + 1 ≤ C.mT + C.k}
+    (hX : (C.grid (eMc' + 1) hg).IsUnion X) :
+    (hS.localisedSupport (D := D) (heMc' := heMc') (heMc'_le := heMc'_le) (hR := hR) (hp := hp)
+      hle hM₁ hX).sites = X :=
+  rfl
+
+/-- **The hypotheses of `thm:minimiser` hold for the localised sequences on their supports** (Core,
+`def:localised-sequence`, `thm:support`), at the numbers of the tests: for a union `X` of cubes of
+the side `L M_c'`, `M_c' ≥ M_c`, and the sequences localised to it with the block size `M_c'`
+(`localisedSupport`). -/
+theorem minimiserHyp_localisedSeq (hle : eMc ≤ eMc') (hM₁ : 0 < M₁) {hg : eMc' + 1 ≤ C.mT + C.k}
+    (hX : (C.grid (eMc' + 1) hg).IsUnion X) :
+    (D.localisedSeq eMc' M₁ X heMc' heMc'_le hR p hp).MinimiserHyp H.cubeTest.hr X H.cubeTest.hG
+      H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ :=
+  hS.minimiserHyp hle _ (hS.localisedSupport hle hM₁ hX)
+
+end Localised
 
 /-- **The minimiser on a support of a sequence of a label is a Borel function of the data**, at
 the numbers of the tests (`MinimiserSetting.minimiserHyp`). -/
@@ -289,6 +336,9 @@ theorem r_eq : H.cubeTest.r = r := by rw [hS.cubeTest_eq]; rfl
 
 /-- The block size `M_c = L^{eMc}` of the tests is that of the setting. -/
 theorem eMc_eq : H.cubeTest.eMc = eMc := by rw [hS.cubeTest_eq]; rfl
+
+/-- The distance `M₁` of the tests is that of `K`, a positive number. -/
+theorem cubeTest_M₁_pos : 0 < H.cubeTest.M₁ := by rw [hS.cubeTest_eq]; exact K.M₁_pos
 
 /-- The number `a^v_0` of the tests is that of `K`. -/
 theorem a₀v_eq : H.cubeTest.a₀v = K.a₀v := by rw [hS.cubeTest_eq]; rfl
