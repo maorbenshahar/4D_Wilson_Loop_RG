@@ -2,6 +2,7 @@ import CoreLean.ClusterGrid
 import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 import CoreLean.WilsonLoop.Core.ConditionedActivities
 import CoreLean.WilsonLoop.Core.StdGaussianExp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 
 /-!
 # The bound of a term of an activity — `lem:activity-term`
@@ -778,14 +779,25 @@ dimension of `F`, `γ_f`, `C_B` and `c_dom`), and `C_A` enters them through
 in `c_A`, so the statement is for all small `c_A`.  The pairing of every `FibrePairing` is the
 restriction `form (incl X) Z` of a complex bilinear form (the Core's `tr` on `𝔤^c`), so that `Q(s)`
 is holomorphic where `Γ₀(s)` is; over a pairing which is only real bilinear the statement would be
-false (with `pair X Z = X Z̄` on `F = ℝ`, `W = ℂ`, the term is antiholomorphic in `s`). -/
+false (with `pair X Z = X Z̄` on `F = ℝ`, `W = ℂ`, the term is antiholomorphic in `s`).
+
+In the step D the Core bounds `𝖬_𝐃(A)` by Cauchy's estimate on the circles `|τ(Y)| = R_Y`, which
+gives the factors `R_Y/(R_Y - 1)² ≤ 4/R_Y`.  Here that estimate is replaced by the product form
+`𝖬_𝐃 = Π_Y (e^{𝐕(Y)} - 1)` (`FluctuationData.mayerTerm_eq_prod`) and the inequality
+`|e^z - 1| ≤ e^{R|z|}/R` for `R ≥ 1` (`Complex.norm_exp_sub_one_le_exp_mul_div`) at `R = R_Y`: the
+exponent `Σ_Y R_Y |𝐕(Y; A)|` is the Core's, with the factor `1/R_Y` in the place of `4/R_Y`. -/
 theorem exists_isActivityTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB : ℝ) :
     ∃ cA₀, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
       IsActivityTermConstants.{u} c γf CB cA CA := by
+  -- Step D, the Mayer factors: `𝖬_𝐃 = Π_Y (e^{𝐕(Y)} - 1)` and `|e^z - 1| ≤ e^{R|z|}/R` at `R = R_Y`:
+  have _ := @FluctuationData.mayerTerm_eq_prod.{0, 0, 0, 0, 0, 0}
+  have _ := @Complex.norm_exp_sub_one_le_exp_mul_div
   -- Step E, the bound of the conditioned integral `𝖦(X) = Ψ_Q[B(s)X; Φ]` in the Euclidean norm of
   -- `S₀ → 𝔤` (`e = WithLp.toLp 2`, `q = γ_f/4`, `v = B(s)X`): its integral converges, and it is at
-  -- most the determinant factor `|det Q|^{1/2} det(Q₁ - α')^{-1/2} ≤ e^{4 dim E₁ (α' + η) γ_f⁻¹}`
-  -- (`norm_complexGaussianRoot_mul_integral_le`) times `e^{𝓔(v)}`:
+  -- most `W e^{𝓔(v)}` times the determinant factor
+  -- `|det Q|^{1/2} det(Q₁ - α')^{-1/2} ≤ e^{4 dim E₁ (α' + η) γ_f⁻¹}`
+  -- (`norm_complexGaussianRoot_mul_integral_eq`, `norm_complexGaussianRoot_mul_integral_le`),
+  -- where `‖Φ(A)‖ ≤ W e^{α'‖A‖²/2}` is the bound of the step D:
   have _ := @ComplexGaussianIntegrable.of_norm_le_exp_equiv.{0, 0, 0}
   have _ := @norm_complexGaussianTiltedIntegral_le.{0, 0, 0}
   -- the integral over `X` of `e^{𝓔(B(s)X)}`, a form in `(Re B(s)X, Im B(s)X)`, of rank at most
