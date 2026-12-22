@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.CascadeSmallness
 import CoreLean.WilsonLoop.Proof.RunDataExist
+import CoreLean.WilsonLoop.Proof.RunNumbers
 
 /-!
 # Data with a history are regular along the run of a tube — `prop:history-regular`
@@ -11,7 +12,8 @@ regular in every layer `j` with the constant `δ̄_j` of `lem:cascade-factor`, a
 with `p₀ ≥ 0` and `γ ≤ γ_Φ`, the hypotheses of `lem:old-tests` on the numbers, `R₁ ≥ 2`, the
 conditions `eq:join-room` and `eq:relic-data-room`, and the hypotheses of `prop:box-background`.
 This file states these hypotheses for the run of a tube, and the proposition in the form of the
-existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOldTestsConstants`).
+existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOldTestsConstants`),
+and proves that the runs of the construction have the hypotheses for all small `γ`.
 
 ## Main definitions
 
@@ -29,11 +31,13 @@ existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOl
 
 * `MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`: **`prop:history-regular`**,
   the numbers exist (`sorry`).
-* `RunData.exists_eventually_isStepNumbers`: there are constants of the construction chosen before
-  `γ` whose tubes, for all small `γ`, have run data with the numbers of the steps and the
-  hypotheses of `prop:history-regular` (`sorry`).
+* `PreCouplingConstants.eventually_isHistoryRegularNumbers`: for constants chosen before `γ` which
+  fit the numbers of the Core, the hypotheses of the proposition on the numbers hold for all small
+  `γ`; so the runs have them for numbers with which the proposition holds
+  (`PreCouplingConstants.eventually_hasRegularHistories`).
 * `RunData.exists_isStepNumbers`: there are constants of the construction whose tubes have such run
-  data, with a tube setting which has a history; proved from the previous statement.
+  data, with a tube setting which has a history.  The run data of the construction of [WL] itself
+  are obtained in `Proof/RunFamily.lean` (`PreCouplingConstants.eventually_exists_isWLRun`).
 * `ParameterConstants.TubeSetting.IsHistoryRegularNumbers.δ_le`: **`lem:cascade-factor`(i)** along
   the run, `δ̄_j ≤ δ̄_n` for `j ≤ n`.
 * `ParameterConstants.TubeSetting.HasRegularHistories.historyRegular`: the data with a history of
@@ -53,14 +57,16 @@ existence of its numbers, as `lem:old-tests` is stated (`MinimiserConstants.IsOl
   conclusions of (ii), the bounds `eq:cascade-factor-bounds` at the orders at which `N₀(n)` is
   defined (`AdmissibleConstants.CascadeFactorBounds`), are the hypothesis
   `IsHistoryRegularNumbers.cascadeFactorBounds`, which the proof of the proposition reads at the
-  operations.  `L₀ = 2`, as in the Core.
+  operations.  `L₀ = 2`, as in the Core.  That both hold along the tubes for small `γ` is part of
+  `PreCouplingConstants.eventually_isHistoryRegularNumbers`.
 * **The orders.**  The hypotheses are asked at the orders of the tube, `n ≤ k` (`n < k` for those of
   a step); the Core asks the third condition of `eq:join-room` and those of `prop:box-background`
   at the orders at which the depth `N(n)` is defined, which is every order here
   (`CubeSystem.depth`).
-* **The run.**  `RunData.exists_isStepNumbers` asserts `HasRegularHistories` for the run data it
-  gives, from `exists_isHistoryRegularConstants`; the results along a run which need the regularity
-  take `HasRegularHistories` as a hypothesis (ledger #889).
+* **The run.**  The results along a run which need the regularity take `HasRegularHistories` as a
+  hypothesis (ledger #889).  The run data of the construction have it, by
+  `exists_isHistoryRegularConstants` and the smallness of `γ`
+  (`PreCouplingConstants.eventually_exists_isWLRun`).
 * **The operations.**  `Label.Formation.HasHistory` asks the treated components of an operation
   of the order `n` to be small and old for the data `op n` of the run (Core `def:history`(iii),
   `Label.RChoice.TreatsSmallOld`), as `prop:box-background` does.  So a relic region `(Y, n)` is
@@ -218,8 +224,7 @@ relic region being a small and old component (`Label.RChoice.TreatsSmallOld`, al
 (`Label.IsSmallOld.inShortBox`).
 Before the two clauses were part of `Label.Formation.HasHistory` the statement was false (ledger
 #253: a datum `g ≠ 1` on one bond deep in a relic box kept a history, also when the box was
-empty).  It is used by the run through
-`RunData.exists_isStepNumbers`.
+empty).  It is used by the runs through `PreCouplingConstants.eventually_hasRegularHistories`.
 
 `sorry`: the Core's proof is an induction on the formation of the label, through the steps
 (`lem:old-tests`, `lem:step-plaquettes`) and the operations (`prop:box-background`,
@@ -272,54 +277,109 @@ theorem HasRegularHistories.δ_le (hR : S.IsRunData 𝔇) (h : S.HasRegularHisto
 
 end ParameterConstants.TubeSetting
 
-/-- **For constants chosen before `γ`, run data with the Core's hypotheses of the steps and of
-`prop:history-regular` exist for all small `γ`** ([WL] `prop:construction-admissible`,
-`thm:densities`, `app:constants`, stage 6; Core `thm:inductive` with `thm:minimiser`,
-`lem:old-tests`, `thm:step-identity`, `prop:boundary-change`, `thm:fluctuation-coordinates`,
-`prop:history-regular`): for a gauge group as in `RunData.exists_isStepNumbers` there are constants
-`C` of the construction chosen before `γ` (`PreCouplingConstants`) such that, for every small `γ`
-which satisfies the conditions `eq:gamma-conditions` and `eq:gamma-depth` for them, every tube
-setting of the constants with this `γ` has run data of the tube with the hypotheses of
-`prop:history-regular` for numbers with which it holds, and whose numbers satisfy the hypotheses of
-the step at every order of every history.
+namespace PreCouplingConstants
 
-This is an interim form, for one choice of `C`.  Without `HasRegularHistories` the statement is
-proved for every `C` which satisfies the named conditions
-`PreCouplingConstants.FitsStepConstants` against the numbers of the Core
-(`PreCouplingConstants.eventually_isStepNumbers_runData`).  The hypotheses of
-`prop:history-regular` are to be proved for the same run data, and `RunData.exists_isStepNumbers` is
-then to be derived from the two.
+variable {L : ℕ} {C : PreCouplingConstants L} {rG : ℝ} {K : MinimiserConstants G rG L}
+  {hrG : G.IsLogRadius rG} {hG : G.LieInput} {eMc : ℕ} {Q : StepConstants}
 
-`sorry`: the numbers of `prop:history-regular` for the numbers of the Core on a step
-(`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`, itself `sorry`), and the
-smallness of the numbers of the run against them for small `γ`
-(`TubeSetting.IsHistoryRegularNumbers`), which gives `HasRegularHistories`, are not yet derived. -/
-theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput)
-    {r : ℝ} (hr : G.IsLogRadius r) :
-    ∃ (L' : ℕ) (C : PreCouplingConstants L'), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
-      ∀ (hγ : C.IsSmallCoupling γ) (S' : (C.toParameterConstants γ hγ).TubeSetting),
-        ∃ 𝔇 : RunData S'.cubeSystem G, S'.IsRunData 𝔇 ∧ S'.HasRegularHistories 𝔇 ∧
-          ∀ x, S'.tube.IsHistory S'.K S'.k x →
-            ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n := by
-  -- `HasRegularHistories` takes its numbers from `prop:history-regular`
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
-  have _ := @RunData.HasPreCouplingNumbers.isHistoryRegularConstants
-  -- the numbers of `thm:minimiser`, and those of the results on a step for them
-  have _ := @exists_isMinimalOrbit
-  have _ := @MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants
-  -- `C` is to fit these numbers, and then the run data satisfy `IsStepNumbers` for all small `γ`
-  have _ := @PreCouplingConstants.exists_ratio_fitsStepConstants
-  have _ := @DensityConstants.hasPreCouplingNumbers_ofMinimiser
-  have _ := @PreCouplingConstants.eventually_isStepNumbers_runData
-  -- the conditions of `IsHistoryRegularNumbers` on small `γ`
-  have _ := @PreCouplingConstants.eventually_cascadeFactorBounds
-  have _ := @PreCouplingConstants.eventually_cascadeBackgroundThreshold_ref
-  have _ := @PreCouplingConstants.eventually_mul_R_mul_couplingThreshold_ref
-  have _ := @PreCouplingConstants.eventually_le_cascadeFactor
-  have _ := @PreCouplingConstants.eventually_mul_rpow_depth_mul_exp_mul_le
-  -- the exponents of `C` are to be those of [WL] `app:constants`, stage 0
-  have _ := @ConstructionExponents.wl_conditions
-  sorry
+open ParameterConstants.TubeSetting in
+/-- **The hypotheses of `prop:history-regular` on the numbers hold for small `γ`** ([WL]
+`app:constants`, stage 6: `γ` "small in terms of everything before it"; Core `prop:history-regular`,
+`lem:cascade-factor`).  Let the numbers `K` of `thm:minimiser`, the block size `M_c`, the numbers
+`Q` of the results of the Core on a step, the constants `C` with `FitsStepConstants`, any numbers
+`Hc` (whether or not `prop:history-regular` holds with them) and the numbers `M₀`, `a_⋆ > 0` of the
+operation be chosen before `γ`.  Then for all small `γ` and all tube settings of the constants with
+this `γ`, run data of the tube with these numbers (`RunData.HasPreCouplingNumbers`,
+`DensityConstants.HasOperationNumbers`) satisfy the hypotheses of the proposition with the numbers
+`Hc` (`IsHistoryRegularNumbers`).
+
+The hypotheses of `lem:old-tests` and the second condition of `eq:join-room` are among those of a
+step (`eventually_isStepNumbers`), every tube setting having a history; the others are conditions
+on `γ` (`Proof/CascadeSmallness.lean`). -/
+theorem eventually_isHistoryRegularNumbers (hQ : K.IsStepConstants hrG hG eMc Q)
+    (hC : C.FitsStepConstants eMc Q) (Hc : HistoryRegularConstants) (M₀ : ℝ) {aStar : ℝ}
+    (ha : 0 < aStar) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+      (S : (C.toParameterConstants γ hγ).TubeSetting) (𝔇 : RunData S.cubeSystem G),
+      S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
+        𝔇.c.HasOperationNumbers M₀ aStar → S.IsHistoryRegularNumbers 𝔇 Hc := by
+  have hc₁₀ := Hc.c₁₀_pos aStar ha
+  have hbox : ∀ᶠ x : ℝ in 𝓝 0, ((L : ℝ) ^ C.m) ^ 16 * x ≤ Hc.c₁₀ aStar :=
+    ((continuous_const_mul _).tendsto' 0 0 (mul_zero _)).eventually_le_const hc₁₀
+  filter_upwards [eventually_isStepNumbers hQ hC,
+    eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds
+      (Real.exp_pos (-(C.p₀ + C.cascadeExponent + 1)))),
+    C.eventually_cascadeFactorBounds,
+    eventually_le_R (max 2 L),
+    C.eventually_cascadeBackgroundThreshold_ref (eventually_le_nhds Hc.ch_pos),
+    C.eventually_mul_rpow_depth_mul_exp_mul_le
+      (4 * Hc.C₃₅ * (Hc.Kb K.B₃ + K.B₃)) (by norm_num : (0 : ℝ) ≤ 5 / 2)
+      (div_pos Q.O.δ₂_pos (by norm_num : (0 : ℝ) < 4)),
+    eventually_couplingThreshold_ref C.A₀ C.p₀ hbox,
+    C.eventually_mul_R_mul_couplingThreshold_ref C.p₀ (a := ((L : ℝ) ^ C.m) ^ 5)
+      (by positivity) C.A₀_pos.le hc₁₀,
+    C.eventually_le_cascadeFactor
+      (5 * Hc.B₈ * ((L : ℝ) ^ C.m) ^ 6 + 4 * (1 + C.κs) * M₀)]
+    with γ hstep hexp hcascade hR hεbar hjoin hbox₁ hbox₂ hrelic hγ S 𝔇 h𝔇 hnum hop
+  -- the constants of the construction with this `γ`
+  let PC := C.toParameterConstants γ hγ
+  have hM : (S.cubeSystem.M : ℝ) = (L : ℝ) ^ C.m := Nat.cast_pow L C.m
+  have hκ : 𝔇.c.κs = C.κs := h𝔇.κs_eq
+  have hB₃ : 𝔇.c.minimiser.B₃ = K.B₃ :=
+    congrArg (fun σ : Σ r, MinimiserConstants G r L ↦ σ.2.B₃) hnum.minimiser_eq
+  have hR (j : ℕ) : 2 ≤ S.cubeSystem.R j ∧ L ≤ S.cubeSystem.R j := by
+    have h := max_le_iff.1 (hR PC le_rfl S j)
+    exact ⟨by exact_mod_cast h.1, by exact_mod_cast h.2⟩
+  -- the numbers of the steps, at a history of the tube
+  obtain ⟨x, hx⟩ := S.exists_isHistory
+  have hstep := hstep hγ S 𝔇 h𝔇 hnum x hx
+  exact
+    { γ_le := hexp
+      cascadeFactorBounds := fun n hn hact ↦ hcascade hγ S (le_trans (by norm_num) 𝔇.hL) _
+        (hκ.trans_le C.κs_le_one) n hn _ hact (h𝔇.depth_eq n)
+      usesMeanTransports := hnum.usesMeanTransports
+      oldTestsNumbers := fun n hn ↦
+        let ⟨_, h⟩ := (hstep n hn).stepIdentityHyp
+        h.numbers
+      two_le_R_one := (hR 1).1
+      join_room_one := fun n _ ↦ hεbar hγ S n
+      join_room_two := fun n hn ↦ (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+        (le_max_right _ _) (𝔇.O.tailBound_nonneg _ _))).trans (hstep n hn).tail_le
+      join_room_three := fun n hn ↦ by
+        rw [h𝔇.toReal_ε, h𝔇.depth_eq, hB₃, hnum.O_eq, mul_assoc Q.O.δ₂, neg_div,
+          mul_div_right_comm Q.O.δ₂]
+        exact hjoin hγ S n hn _ (S.log_ref_le_two_mul_M_mul_R n)
+      L_le_R := fun n _ ↦ (hR n).2
+      box_smallness_one := fun n _ ↦ by
+        rw [h𝔇.toReal_ε, (hop n).2, hM]
+        exact hbox₁ PC le_rfl S n
+      box_smallness_two := fun n _ ↦ by
+        rw [h𝔇.toReal_ε, (hop n).2, hM]
+        exact hbox₂ hγ S n
+      relic_data_room := fun n _ ↦ by
+        rw [hκ, (hop n).1, hM]
+        exact hrelic hγ S n }
+
+/-- **The runs of the construction have the hypotheses of `prop:history-regular` for small `γ`**
+([WL] `app:constants`, stage 6; Core `prop:history-regular`): for a connected group and constants
+chosen before `γ` as in `eventually_isHistoryRegularNumbers`, for all small `γ`, run data of the
+tube with these numbers satisfy the hypotheses of the proposition for numbers with which it holds
+(`TubeSetting.HasRegularHistories`).  The numbers of the proposition are chosen after those of
+`lem:old-tests` and before `γ`; they exist by
+`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants` (`sorry`). -/
+theorem eventually_hasRegularHistories [ConnectedSpace G.carrier]
+    (hQ : K.IsStepConstants hrG hG eMc Q) (hC : C.FitsStepConstants eMc Q) (M₀ : ℝ) {aStar : ℝ}
+    (ha : 0 < aStar) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+      (S : (C.toParameterConstants γ hγ).TubeSetting) (𝔇 : RunData S.cubeSystem G),
+      S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
+        𝔇.c.HasOperationNumbers M₀ aStar → S.HasRegularHistories 𝔇 := by
+  obtain ⟨Hc, hHc⟩ :=
+    hQ.isMinimalOrbit.exists_isHistoryRegularConstants eMc hQ.isOldTestsConstants
+  filter_upwards [eventually_isHistoryRegularNumbers hQ hC Hc M₀ ha] with γ h hγ S 𝔇 h𝔇 hnum hop
+  exact ⟨Hc, hnum.isHistoryRegularConstants hHc, h hγ S 𝔇 h𝔇 hnum hop⟩
+
+end PreCouplingConstants
 
 /-- **Run data whose numbers satisfy the Core's hypotheses of the steps and of
 `prop:history-regular` exist** (non-vacuity of `RunData.IsStepNumbers` and of
@@ -333,12 +393,19 @@ has a history (so that neither quantifier below is vacuous), such that every tub
 has run data of the tube with the hypotheses of `prop:history-regular` for numbers with which it
 holds, and whose numbers satisfy the hypotheses of the step at every order of every history.
 
-[WL] fixes the constants other than `γ` (Appendix A) and then takes `γ` small in the sense of
-`thm:densities`, and the proof follows this order.  The constants other than `γ` are those of
-`RunData.exists_eventually_isStepNumbers`.  The conditions `eq:gamma-conditions` and
-`eq:gamma-depth` of `ParameterConstants` on `γ` hold for all small `γ`
+The constants are chosen in the order of [WL] `app:constants`: the numbers of `thm:minimiser` for
+`L = 29`, the block size `M_c` and the numbers of the Core on a step
+(`MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants`); then the exponents of [WL],
+`M₂ = M_c`, `M = L² M_c` and `κ_s = 1/4` (`PreCouplingConstants.witness`), and `A₁ / A₀`
+(`PreCouplingConstants.withRatio`); and `γ` last.  This is
+`PreCouplingConstants.eventually_isStepNumbers_runData` and
+`PreCouplingConstants.eventually_hasRegularHistories` at one `γ`; the conditions of
+`ParameterConstants` on `γ` hold for all small `γ`
 (`PreCouplingConstants.eventually_exists_toParameterConstants`), and the tube setting with a history
-is `ParameterConstants.exists_tubeSetting_isHistory`. -/
+is `ParameterConstants.exists_tubeSetting_isHistory`.  The other numbers are not the Core's, but
+the value `1` (`PreCouplingConstants.witness`, `DensityConstants.ofMinimiser`,
+`ROperationParams.witness`).  The run data of the construction, with every number prescribed, are
+those of `PreCouplingConstants.eventually_exists_isWLRun`. -/
 theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput) {r : ℝ}
     (hr : G.IsLogRadius r) :
     ∃ (L' : ℕ) (PC' : ParameterConstants L'),
@@ -347,14 +414,27 @@ theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput
         S'.HasRegularHistories 𝔇 ∧
         ∀ x, S'.tube.IsHistory S'.K S'.k x →
           ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n := by
-  obtain ⟨L', C, hC⟩ := RunData.exists_eventually_isStepNumbers hG hr
+  obtain ⟨K, -, -, -, hK⟩ := exists_isMinimalOrbit hr hG (L := 29) (by norm_num) 0 0
+    (fun _ _ ↦ 1) (fun _ _ ↦ one_pos)
+  obtain ⟨eMc, Q, hQ⟩ := hK.eventually_exists_isStepConstants.exists
+  let C := (PreCouplingConstants.witness (by decide : Odd 29) (by norm_num) (le_refl (eMc + 2))
+    (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num)).withRatio Q.min_c₈_C₁₂_pos
+  have hC : C.FitsStepConstants eMc Q :=
+    PreCouplingConstants.fitsStepConstants_withRatio _ le_rfl Q.min_c₈_C₁₂_pos le_rfl le_rfl
   obtain ⟨γ, hγ, hrun⟩ := (C.eventually_exists_toParameterConstants
     (p := fun PC ↦ ∀ S' : PC.TubeSetting, ∃ 𝔇 : RunData S'.cubeSystem G, S'.IsRunData 𝔇 ∧
       S'.HasRegularHistories 𝔇 ∧ ∀ x, S'.tube.IsHistory S'.K S'.k x →
-        ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n) hC).exists
+        ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n) (by
+    filter_upwards [PreCouplingConstants.eventually_isStepNumbers_runData (by norm_num) hQ hC,
+      PreCouplingConstants.eventually_hasRegularHistories hQ hC 1 one_pos] with γ hstep hreg hγ S'
+    have hc₀ := DensityConstants.hasPreCouplingNumbers_ofMinimiser (C := S'.cubeSystem) hr hG K eMc
+      le_rfl hQ.L_mul_R₂_add_one_mul_M₁_le 1 .witness
+      (fun _ ↦ .witness 3 le_rfl one_pos) 1
+    obtain ⟨hR, hsteps⟩ := hstep hγ S' _ hc₀ le_rfl
+    exact ⟨_, hR, hreg hγ S' _ hR (hc₀.runData _ _ _) fun _ ↦ ⟨rfl, rfl⟩, hsteps⟩)).exists
   obtain ⟨S', -, hk, hx⟩ :=
     (C.toParameterConstants γ hγ).exists_tubeSetting_isHistory (le_refl 1)
-  exact ⟨L', C.toParameterConstants γ hγ, ⟨S', hk.ge, hx⟩, hrun⟩
+  exact ⟨29, C.toParameterConstants γ hγ, ⟨S', hk.ge, hx⟩, hrun⟩
 
 end WilsonLoop
 

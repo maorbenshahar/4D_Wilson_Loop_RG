@@ -81,8 +81,8 @@ included (`stepData_factorHyp_historyDensity`).
   free with the present definitions, and are named hypotheses of the main statement (debts)
   rather than leaves:
   - the regularity of the data of the terms comes from `prop:history-regular`, with the numbers of
-    the run (`HasRegularHistories`, ledger #889), which `RunData.exists_isStepNumbers` asserts for
-    the run data it gives;
+    the run (`HasRegularHistories`, ledger #889).  The run data of the construction have it for
+    small `γ` (`PreCouplingConstants.eventually_exists_isWLRun`, `Proof/RunFamily.lean`);
   - the history sets of the terms (`HasTermHistories`, ledgers #921 and #887): the new terms of a
     step have the history set `{W ∈ 𝒲}`, for which the clauses fail (#921), and the history sets
     of the terms of the operation do not yet carry the tests (iii)(c) of the relic regions, which
@@ -635,10 +635,10 @@ those of `prop:history-regular` (`HasRegularHistories`), whose terms have their 
 (`HasRIntegralsSteps`), and a bounded gauge-invariant observable `W`, the integral of the
 numerator of the order `n` is that of `W ϱ₀`.  The three hypotheses on the run are debts:
 `HasRegularHistories` (ledger #889; `prop:history-regular`,
-`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`, which
-`RunData.exists_isStepNumbers` asserts for the run data it gives), `HasTermHistories`
-(ledger #921, the history set `B′`) and `HasRIntegralsSteps` (ledger #675, the smallness `s` and
-the data of the operation).  By induction on `n`
+`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`; the run data of the
+construction have it for small `γ`, `PreCouplingConstants.eventually_exists_isWLRun`),
+`HasTermHistories` (ledger #921, the history set `B′`) and `HasRIntegralsSteps` (ledger #675, the
+smallness `s` and the data of the operation).  By induction on `n`
 (`complexIntegral_numeratorDensity_succ_of_isFlow`), with the step data of
 `exists_isConstruction_historyDensity`, which carry bounded factors
 (`stepData_factorHyp_historyDensity`), the carried loop bounded by the bound of `W`

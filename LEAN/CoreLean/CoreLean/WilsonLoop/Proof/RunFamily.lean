@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Proof.ConditionalWord
-import CoreLean.WilsonLoop.Proof.RunDataExist
-import CoreLean.WilsonLoop.Proof.RunNumbers
+import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 import CoreLean.WilsonLoop.Proof.TermConstants
 
 /-!
@@ -41,8 +40,8 @@ the conditions under which they are the run data of the construction of [WL]
   stages, by constants which fit the numbers of the Core.
 * `PreCouplingConstants.eventually_exists_isWLRun`: for all constants chosen before `γ` which fit
   the numbers of the Core, and all prescribed values of the numbers which enter the densities, run
-  data of the construction with these numbers and the bounds of the families of terms exist for all
-  small `γ`.
+  data of the construction with these numbers, the bounds of the families of terms and the
+  hypotheses of `prop:history-regular` exist for all small `γ`.
 
 ## References
 
@@ -406,7 +405,8 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
 /-- **Run data of the construction with the setting `P` exist for all small `γ`** ([WL]
 `def:construction`, `prop:construction-admissible`, `thm:densities`, `app:constants`; Core
 `thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`, `prop:boundary-change`,
-`prop:box-general`, `thm:collected-step`).  Let the following be chosen before `γ`:
+`prop:history-regular`, `prop:box-general`, `thm:collected-step`).  Let the following be chosen
+before `γ`:
 
 * numbers `Q` of the results of the Core on a step for the numbers of `thm:minimiser` of `P` and a
   block size `M_c`, and constants `C` which fit them
@@ -423,7 +423,10 @@ may depend on the tube setting (`RunNumbers`), there are run data of the tubes s
 * their families of terms have the bounds of `T` (`RunFamily.HasTermBounds`);
 * on every tube setting they have the numbers which are given: `M_c` and the numbers `Q.O` of
   `lem:old-tests` (`RunData.HasPreCouplingNumbers`), those of `R` (`RunData.HasRunNumbers`), and
-  `a_⋆`, `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and `s = c₉ M^{-10}` for `b`.
+  `a_⋆`, `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and `s = c₉ M^{-10}` for `b`;
+* on every tube setting they satisfy the hypotheses of `prop:history-regular` for numbers with which
+  it holds (`TubeSetting.HasRegularHistories`), so the data with a history are regular in the layers
+  (`TubeSetting.HasRegularHistories.historyRegular`).
 
 Every number which enters the densities is thus an argument or a parameter of the tube
 (`TubeSetting.IsRunData`), and a user gives it the value of the sources.
@@ -436,13 +439,10 @@ The construction of [WL] is asked for all small `γ`, with the constants of the 
 (`ZeroCouplingSetting.ExistsWLConstruction`).  The conditions `IsSmallCoupling` hold for all small
 `γ` (`PreCouplingConstants.eventually_exists_toParameterConstants`), and every choice of constants
 has a tube setting with a history (`ParameterConstants.exists_tubeSetting_isHistory`), so the
-conditions of the steps are not empty.
-
-The hypotheses of `prop:history-regular` on the numbers of the run
-(`ParameterConstants.TubeSetting.HasRegularHistories`) are not asserted here. -/
+conditions of the steps are not empty. -/
 theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZero N]
-    [CompactSpace G.carrier] {L : ℕ} {P : ZeroCouplingSetting G L} {C : PreCouplingConstants L}
-    {eMc : ℕ} {Q : StepConstants}
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} {P : ZeroCouplingSetting G L}
+    {C : PreCouplingConstants L} {eMc : ℕ} {Q : StepConstants}
     (hQ : P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q)
     (hC : C.FitsStepConstants eMc Q)
     (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) {aStar : ℝ}
@@ -453,9 +453,12 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
         ∀ S, (𝔇.runData S).HasPreCouplingNumbers P.K eMc Q.O ∧
           (𝔇.runData S).HasRunNumbers (R S) ∧
           (𝔇.runData S).c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
-          (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) := by
+          (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
+          S.HasRegularHistories (𝔇.runData S) := by
   have hL := P.twentyEight_le_L
-  filter_upwards [eventually_isStepNumbers_runData hL hQ hC] with γ hstep hγ T R
+  filter_upwards [eventually_isStepNumbers_runData hL hQ hC,
+    eventually_hasRegularHistories hQ hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) ha]
+    with γ hstep hreg hγ T R
   -- the constants of the densities, with the bounds of the families of terms
   let c₀ (S : (C.toParameterConstants γ hγ).TubeSetting) : DensityConstants S.cubeSystem G :=
     (DensityConstants.ofMinimiser (C := S.cubeSystem) P.isLogRadius G.lieInput_of_compactSpace
@@ -470,9 +473,14 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
     ⟨fun S ↦ S.runData (c₀ S) Q.O (R S).Km hL, fun S ↦ (hrun S).1⟩
   have h𝔇₀ : 𝔇₀.IsSettingRun P :=
     ⟨fun S ↦ (hc₀ S).minimiser_eq, fun S ↦ (hc₀ S).usesMeanTransports, fun S ↦ (hrun S).2⟩
-  exact ⟨𝔇₀.withCoreNumbers fun _ ↦ b, h𝔇₀.isWLRun_withCoreNumbers _,
+  let 𝔇 := 𝔇₀.withCoreNumbers fun _ ↦ b
+  have hnum S : (𝔇.runData S).HasPreCouplingNumbers P.K eMc Q.O := ⟨⟨rfl, rfl, rfl⟩, rfl⟩
+  have hop S : (𝔇.runData S).c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar :=
+    fun _ ↦ ⟨rfl, rfl⟩
+  exact ⟨𝔇, h𝔇₀.isWLRun_withCoreNumbers _,
     (ParameterConstants.RunFamily.HasTermBounds.of_runData fun _ ↦ rfl).withCoreNumbers _,
-    fun _ ↦ ⟨⟨⟨rfl, rfl, rfl⟩, rfl⟩, ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, fun _ ↦ ⟨rfl, rfl⟩, rfl⟩⟩
+    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, hop S, rfl,
+      hreg hγ S _ (𝔇.isRunData S) (hnum S) (hop S)⟩⟩
 
 end WilsonLoop
 
