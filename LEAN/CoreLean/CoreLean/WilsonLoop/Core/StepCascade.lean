@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.DeviationTest
+import CoreLean.WilsonLoop.Core.FillingComponents
 import CoreLean.WilsonLoop.Core.StepRegions
 
 /-!
@@ -353,6 +354,12 @@ theorem dinf_le_of_mem_cascadeStart_sdiff_cascadeRegion {x : Site C.size}
         Blocks.dinf x ((C.cells ord hk.le).centre b.2) ≤ 102 * (C.r (ord + 1) hk).side ∨
           Blocks.dinf x ((C.cells ord hk.le).centre (b.2 + unit _ b.1)) ≤
             102 * (C.r (ord + 1) hk).side := by
+  -- planned: the induction on the stages of the cascade from the components of the complement of
+  -- a filling, and the distance of the sites of near cubes
+  have _ := @componentsMeet_compl_fill
+  have _ := @exists_mem_components_of_notMem_fill
+  have _ := @SimpleGraph.ComponentsMeet.of_sdiff_subset.{0}
+  have _ := @dinf_lt_of_mem_hull
   sorry
 
 end CubeSystem

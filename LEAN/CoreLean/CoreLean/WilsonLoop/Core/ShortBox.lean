@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxDiameter
 import CoreLean.WilsonLoop.Core.CubeLayers
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 
@@ -296,15 +297,9 @@ theorem subset_shrinkSites_of_distGE {A S : Finset (Site n)} {r : ℕ}
   intro x hx
   refine mem_unionSites.2 (Cubes.mem_shrink.2 fun c' hc' ↦ mem_inner.2 fun y hy ↦ ?_)
   by_contra hyS
-  have h₁ := near_cubeOf_iff_dinf_centre_le.1 hc'
-  have h₂ := mem_siteBox.1 (sites_subset_siteBox c' hy)
-  have htri := dinf_triangle x (g.centre c') y
-  rw [dinf_comm (g.centre c') y] at htri
-  have hD := h x hx y (mem_compl.2 hyS)
-  rw [add_mul, one_mul, mul_comm r] at hD
-  obtain ⟨a, ha⟩ := g.odd_side
-  generalize g.side * r = sr at h₁ hD
-  omega
+  refine (h x hx y (mem_compl.2 hyS)).not_gt
+    ((Nat.sub_le _ _).trans_lt (dinf_lt_of_near_cubeOf ?_))
+  rwa [mem_sites.1 hy]
 
 end CubeGrid
 

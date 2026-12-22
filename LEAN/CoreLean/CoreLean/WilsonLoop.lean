@@ -129,6 +129,7 @@ import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
+import CoreLean.WilsonLoop.Core.BoxDiameter
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxStageInvariance
 import CoreLean.WilsonLoop.Core.BoxStencilSymbol
@@ -292,6 +293,7 @@ import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.FieldSize
 import CoreLean.WilsonLoop.Core.Filling
+import CoreLean.WilsonLoop.Core.FillingComponents
 import CoreLean.WilsonLoop.Core.FineLiftCritical
 import CoreLean.WilsonLoop.Core.FineMinimiser
 import CoreLean.WilsonLoop.Core.FineMinimiserCritical
@@ -1315,6 +1317,7 @@ import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilie
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
+import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInMono
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold

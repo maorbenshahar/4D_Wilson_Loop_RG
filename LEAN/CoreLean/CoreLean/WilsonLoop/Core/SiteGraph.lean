@@ -1,6 +1,4 @@
-import CoreLean.WilsonLoop.Core.Filling
-import CoreLean.WilsonLoop.Core.SiteSets
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+import CoreLean.WilsonLoop.Core.BoxDiameter
 
 /-!
 # The neighbour graph of the sites; sets which a gap cannot split
@@ -295,36 +293,13 @@ theorem isDinfPreconnected_unionSites_of_isConn {B : Finset g.Idx} (hB : Cubes.I
   exact hr.lift Subtype.val fun u v huv ↦ ⟨u.2, v.2, huv⟩
 
 /-- **The union of the cubes of a box is preconnected** (the box `c + t`, `0 ≤ t_μ < l_μ`, of
-`Cubes.box`): a cube of the box other than its corner `c` touches the cube one step closer to the
-corner. -/
+`Cubes.box`), since the box is connected (`Cubes.isConn_box`) or empty. -/
 theorem isDinfPreconnected_unionSites_box (c : g.Idx) (l : Fin 4 → ℕ) :
     IsDinfPreconnected (g.unionSites (Cubes.box c l)) := by
-  refine g.isDinfPreconnected_unionSites_of_descent c (fun d ↦ ∑ μ, (d μ - c μ).val)
-    fun d hd hdc ↦ ?_
-  obtain ⟨μ, hμ⟩ := Function.ne_iff.1 hdc
-  have hμ' : d μ - c μ ≠ 0 := sub_ne_zero.2 hμ
-  have hd' := Cubes.mem_box.1 hd
-  refine ⟨d - Pi.single μ 1, Cubes.mem_box.2 fun ν ↦ ?_, ?_, ?_⟩
-  · rw [Cubes.mem_arc]
-    rcases eq_or_ne ν μ with rfl | hν
-    · rw [Pi.sub_apply, Pi.single_eq_same, sub_right_comm]
-      exact (ZMod.val_sub_one_lt hμ').trans (Cubes.mem_arc.1 (hd' ν))
-    · rw [Pi.sub_apply, Pi.single_eq_of_ne hν, sub_zero]
-      exact Cubes.mem_arc.1 (hd' ν)
-  · refine Finset.sum_lt_sum (fun ν _ ↦ ?_) ⟨μ, mem_univ _, ?_⟩
-    · rcases eq_or_ne ν μ with rfl | hν
-      · rw [Pi.sub_apply, Pi.single_eq_same, sub_right_comm]
-        exact (ZMod.val_sub_one_lt hμ').le
-      · rw [Pi.sub_apply, Pi.single_eq_of_ne hν, sub_zero]
-    · rw [Pi.sub_apply, Pi.single_eq_same, sub_right_comm]
-      exact ZMod.val_sub_one_lt hμ'
-  · refine Cubes.near_iff.2 fun ν ↦ ?_
-    rw [Pi.sub_apply, sub_sub_cancel]
-    rcases eq_or_ne ν μ with rfl | hν
-    · rw [Pi.single_eq_same]
-      exact Cubes.cd_one_le
-    · rw [Pi.single_eq_of_ne hν, cd_zero]
-      exact zero_le_one
+  rcases (Cubes.box c l).eq_empty_or_nonempty with h | h
+  · rintro ⟨x, hx⟩
+    simp [h] at hx
+  · exact g.isDinfPreconnected_unionSites_of_isConn (Cubes.isConn_box h)
 
 end CubeGrid
 
