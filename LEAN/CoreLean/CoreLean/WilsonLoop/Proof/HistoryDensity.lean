@@ -1,4 +1,6 @@
 import CoreLean.WilsonLoop.Core.CarriedFactor
+import CoreLean.WilsonLoop.Core.StepComponents
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
 
 /-!
@@ -49,7 +51,8 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
 * `RunData.hasHistorySupport_term_next`: the terms of `𝐑 F T ϱ` are carried by their history sets
   if those of `T ϱ` are (Core `lem:box-tests`).
 * `exists_stateLocal_componentForm_historyDensity`: the terms of the run have component forms
-  whose state is local on the fibres (ledger #877; `sorry` at the orders `n ≥ 1`).
+  whose state is local on the fibres (ledger #877; `sorry` at the orders `n ≥ 1`, and false as
+  stated at the order `1`: the index `Label.StepTermIndex` has to be restricted first).
 * `exists_isConstruction_historyDensity`: the step data of the construction exist along the run.
 * `RunData.isConstruction_of_mem_stepData`, `RunData.IsStepNumbers.factorHyp`: the step data
   chosen by the run are of the construction, and carry bounded factors at a step whose numbers
@@ -502,14 +505,30 @@ off the Haar block the state reads the fields of the components only,
 `DensityTerm.ComponentForm.StateLocal`).  At the order `0` the term of `ϱ₀` has one
 (`Density.stateLocal_initialTerm`).  `sorry` at the orders `n ≥ 1`: the Core takes it tacitly for
 the terms of a density (ledger #877, a candidate clause of `IsDensityTerm`); the terms of the run
-are formed with the new terms of `Core/StepTermDensity.lean` (debt #920).  Tentative. -/
+are formed with the new terms of `Core/StepTermDensity.lean` (debt #920).
+
+**As stated it fails at the order `1`** for a run whose density `ϱ^h_0` has step data
+(`RunData.stepData`) and `𝔤 ≠ 0`.  The new terms are indexed by all the unions `Λ` of cubes of
+`𝗋_{n+1}` (`Label.StepTermIndex`), but the label of `Λ` has the region `Λ_{n+1} = Λ` only if some
+failing bonds give `Λ`.  For `Ω₁ = 𝕋`, `𝖱 = ∅` and `Λ = ∅` its region is the torus, so `Z₁ = ∅` has
+no component, while the outer variable of `Λ` is not trivial and the block field does not read it:
+the term, whose integrand vanishes, has no component form.  Then `ϱ^h_1` has no step data, as these
+contain a component form of every term, so the densities `ϱ^h_n`, `n ≥ 2`, have no terms and the
+statement is empty there.  The index has to be restricted to the regions `Λ` which some failing
+bonds give (in the Core `Λ_{n+1}` is such a region wherever `𝟏_{Λ_{n+1}} ≠ 0`,
+`def:step-operation`) before this can be proved. -/
 theorem exists_stateLocal_componentForm_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
     ∃ f : ((S.historyDensity 𝔇 β x n hn).term i).ComponentForm, f.StateLocal := by
   rcases n with _ | n
   · exact ⟨_, Density.stateLocal_initialTerm _⟩
-  · sorry
+  · -- The planned form of a new term: its variables, grouped by the component of `Z_{n+1}` which
+    -- contains them, and off the Haar block the average of the field in that component.
+    have _ := @measurePreserving_piFiber.{0, 0, 0}
+    have _ := @Label.existsUnique_mem_largeComponents_step
+    have _ := @HistoryTests.stepAverage_apply_congr_of_mem_largeComponents_step
+    sorry
 
 /-- **The step data of the construction exist along the run of a history** (Core,
 `thm:inductive`, `lem:step-term`; [WL] `prop:construction-admissible`, `thm:densities`): for a
