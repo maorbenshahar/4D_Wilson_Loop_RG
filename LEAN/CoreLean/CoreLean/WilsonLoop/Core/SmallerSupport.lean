@@ -32,7 +32,8 @@ and support, and proves (iii) from (i), (ii) and `prop:relative-average-order`(v
 * `CoreLean.WilsonLoop.DomainSeq.collarBonds`: the set `S` of the lemma, the bonds of the layers of
   a sequence with an end within a distance of the complement of a set.
 * `CoreLean.WilsonLoop.DomainSeq.CollarDistGE`: `d'(y, S) ≥ d` in the weighted distance of the
-  sequence.
+  sequence; `CoreLean.WilsonLoop.DomainSeq.RowDistGE`: the same for the set of the bonds on which a
+  function `B` does not vanish (`eq:comparison`).
 * `CoreLean.WilsonLoop.DomainSeq.IsDeep`: the points at which (ii) and (iii) hold.
 * `CoreLean.WilsonLoop.DomainSeq.EqOnLayer`: two fields of `T^{(j)}` agree at the bonds of the
   layer `j` with both ends in `W` (`Data.eqOnLayers_iff`, `mem_fieldsWithData_iff`).
@@ -238,6 +239,42 @@ def CollarDistGE (d : ℝ) (y : Site S.size) : Prop :=
 
 variable {D Y r}
 
+/-- **`d'(y, S) ≥ d` for the set `S` of the bonds on which a function `B` does not vanish** (Core,
+`prop:comparison`(ii), after `eq:comparison`): the weighted distance of the sequence from the site
+`y` to the first end of every bond `c'` of the layers with `B(c') ≠ 0` is at least `d`.  The Core's
+`d'(y, S)` is the least distance to both ends of these bonds, so `d'(y, S) ≥ d` gives this. -/
+def RowDistGE {X : Type*} [Zero X] (D : DomainSeq S e he R)
+    (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → X) (d : ℝ) (y : Site S.size) : Prop :=
+  ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, B j b ≠ 0 →
+    d ≤ D.siteDist y ((S.cells j hj).centre b.2)
+
+section RowDistGE
+
+variable {X : Type*} [Zero X] {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → X}
+
+theorem RowDistGE.mono {d d' : ℝ} {y : Site S.size} (h : D.RowDistGE B d y) (hd : d' ≤ d) :
+    D.RowDistGE B d' y :=
+  fun j hj b hb hB ↦ hd.trans (h j hj b hb hB)
+
+/-- The weighted distance is nonnegative: `d'(y, S) ≥ d` implies `d'(y, S) ≥ max d 0`. -/
+theorem RowDistGE.max_zero {d : ℝ} {y : Site S.size} (h : D.RowDistGE B d y) :
+    D.RowDistGE B (max d 0) y :=
+  fun j hj b hb hB ↦ max_le (h j hj b hb hB) (D.siteDist_nonneg _ _)
+
+/-- `d'(y', S) ≥ d - d(y, y')`, by the triangle inequality. -/
+theorem RowDistGE.of_siteDist_le {d t : ℝ} {y y' : Site S.size} (h : D.RowDistGE B d y)
+    (ht : D.siteDist y y' ≤ t) : D.RowDistGE B (d - t) y' := fun j hj b hb hB ↦ by
+  linarith [h j hj b hb hB, D.siteDist_triangle y y' ((S.cells j hj).centre b.2)]
+
+/-- If `B` vanishes on the bonds of the layers off the set `S` of `collarBonds`, the distance to `S`
+bounds that to the bonds on which `B` does not vanish. -/
+theorem CollarDistGE.rowDistGE {d : ℝ} {y : Site S.size} (h : D.CollarDistGE Y r d y)
+    (hB : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, B j b ≠ 0 → b ∈ D.collarBonds Y r j hj) :
+    D.RowDistGE B d y :=
+  fun j hj b hb hb₀ ↦ h j hj b (hB j hj b hb hb₀) b.2 (Sym2.mem_mk_left _ _)
+
+end RowDistGE
+
 theorem CollarDistGE.mono {d d' : ℝ} {y : Site S.size} (h : D.CollarDistGE Y r d y)
     (hd : d' ≤ d) : D.CollarDistGE Y r d' y :=
   fun j hj b hb z hz ↦ hd.trans (h j hj b hb z hz)
@@ -421,6 +458,51 @@ theorem mul_norm_le_localisedFieldSize {G : GaugeGroup N} {S : Scales} (U : GFie
       ‖Ds2 (S.spacing 0 : ℂ) U.toConfig (D1 (S.spacing 0 : ℂ) U.toConfig H) μ'' x‖ := by
     positivity
   linarith
+
+/-- **The left side of `eq:comparison`** (Core, `prop:comparison`(ii)) at a site `x`, in the unit
+`a`: `a‖𝓗(x)‖ + a²‖(∇_U𝓗)(x)‖ + a³‖(D^*_U D_U𝓗)(x)‖ + a³‖(Δ_U𝓗)(x)‖`, the norms being the
+suprema over the components (`def:norms`).  `localisedFieldSize` (`lem:localised-background`(ii))
+is its variant for components, with two units and without the last term
+(`localisedFieldSize_le_comparisonFieldSize`). -/
+def comparisonFieldSize {G : GaugeGroup N} {S : Scales} (U : GField G S.size) (H : Form1 N S.size)
+    (a : ℝ) (x : Site S.size) : ℝ :=
+  a * ‖fun i ↦ H i x‖ + a ^ 2 * ‖fun i : Fin 4 × Fin 4 ↦
+      Dfw (S.spacing 0 : ℂ) U.toConfig i.1 (H i.2) x‖ +
+    (a ^ 3 * ‖fun i ↦ Ds2 (S.spacing 0 : ℂ) U.toConfig (D1 (S.spacing 0 : ℂ) U.toConfig H) i x‖ +
+      a ^ 3 * ‖fun i ↦ Lap (S.spacing 0 : ℂ) U.toConfig (H i) x‖)
+
+section ComparisonFieldSize
+
+variable {G : GaugeGroup N} {S : Scales} (U : GField G S.size) (H : Form1 N S.size)
+
+theorem comparisonFieldSize_nonneg {a : ℝ} (ha : 0 ≤ a) (x : Site S.size) :
+    0 ≤ comparisonFieldSize U H a x := by
+  rw [comparisonFieldSize]
+  positivity
+
+/-- The first term of `comparisonFieldSize` is at most the whole. -/
+theorem mul_norm_le_comparisonFieldSize {a : ℝ} (ha : 0 ≤ a) (x : Site S.size) (μ : Fin 4) :
+    a * ‖H μ x‖ ≤ comparisonFieldSize U H a x := by
+  refine (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ H i x) μ) ha).trans ?_
+  rw [comparisonFieldSize, add_assoc]
+  exact le_add_of_nonneg_right (by positivity)
+
+/-- **The left side of `eq:localised-field` is at most that of `eq:comparison`**, for units
+`0 ≤ a ≤ a'`. -/
+theorem localisedFieldSize_le_comparisonFieldSize {a a' : ℝ} (ha : 0 ≤ a) (haa' : a ≤ a')
+    (x : Site S.size) (μ ν μ' μ'' : Fin 4) :
+    localisedFieldSize U H a a' x μ ν μ' μ'' ≤ comparisonFieldSize U H a' x := by
+  have ha' := ha.trans haa'
+  rw [localisedFieldSize, comparisonFieldSize]
+  refine (add_le_add (add_le_add (mul_le_mul haa' (norm_le_pi_norm (fun i ↦ H i x) μ)
+      (norm_nonneg _) ha') (mul_le_mul (pow_le_pow_left₀ ha haa' 2)
+      (norm_le_pi_norm (fun i : Fin 4 × Fin 4 ↦
+        Dfw (S.spacing 0 : ℂ) U.toConfig i.1 (H i.2) x) (ν, μ')) (norm_nonneg _) (by positivity)))
+    (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ Ds2 (S.spacing 0 : ℂ) U.toConfig
+      (D1 (S.spacing 0 : ℂ) U.toConfig H) i x) μ'') (by positivity))).trans ?_
+  exact add_le_add le_rfl (le_add_of_nonneg_right (by positivity))
+
+end ComparisonFieldSize
 
 namespace MinimiserConstants
 

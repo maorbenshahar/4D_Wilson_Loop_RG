@@ -2,7 +2,7 @@ module
 
 public import CoreLean.MovedTransports
 public import CoreLean.WilsonLoop.Core.AxialStraightData
-public import CoreLean.WilsonLoop.Core.MinimiserComparison
+public import CoreLean.WilsonLoop.Core.ComparisonMove
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
@@ -378,6 +378,8 @@ theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
   have _ := @IsMinimalOrbit.exists_mixedDataRegular
   have _ := @DomainSeq.MeanChains.isAxialGaugeOf_iff_inAxialGauge
   have _ := @exists_hasRestrictionComparison
+  have _ := @HasRestrictionComparison.exists_isComparisonMove
+  have _ := @IsComparisonMove.axialMinimiser_eq
   sorry
 
 /-- **`prop:relative-average-order`(vi) in the setting of `lem:localised-background`** (Core): for

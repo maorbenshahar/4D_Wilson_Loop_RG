@@ -249,6 +249,13 @@ theorem Ds2_D1_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form
   subst h
   rfl
 
+/-- The Laplacian of the components of transported forms along a transported configuration is the
+transported Laplacian. -/
+theorem Lap_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ : Fin 4)
+    (x : Site n) : Lap a (U.cast h) (Form1.cast h A μ) (x.cast h) = Lap a U (A μ) x := by
+  subst h
+  rfl
+
 section FineSet
 
 variable [NeZero n] {S' : SeqDom} {h : n = SequenceAverages.N0 S'} {X : Finset (Site n)}
