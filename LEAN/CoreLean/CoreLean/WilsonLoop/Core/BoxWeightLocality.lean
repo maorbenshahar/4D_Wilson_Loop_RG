@@ -154,8 +154,7 @@ where this is the definition), for every union `Z` of cells of `T^{(n)}`: the da
 there only (`Data.EqOnBondsUpTo.axialMinimiser_eq`). -/
 theorem isFreeLocal (hZ : (C.cells n hn).IsUnion Z) : P.IsFreeLocal 𝔱 n hn Z := by
   have hΩ1 : (P.freeSeq n hn Z).Ω 1 ⊆ Z := minimalSeq_Ω_one_subset
-  have hΩ : (P.freeSeq n hn Z).Ω (n + 1) = ∅ := by
-    rw [minimalSeq_Ω, minimalΩ_of_lt n.lt_succ_self]
+  have hΩ : (P.freeSeq n hn Z).Ω (n + 1) = ∅ := P.freeSeq_Ω_succ n hn Z
   exact ⟨fun _ _ h ↦ (h.eqOnBondsUpTo_cubeData P.hr hZ).isAxialMinimiserDefined_iff hn hZ hΩ1 hΩ,
     fun _ _ h ↦ (h.eqOnBondsUpTo_cubeData P.hr hZ).axialMinimiser_eq hn hZ hΩ1 hΩ⟩
 

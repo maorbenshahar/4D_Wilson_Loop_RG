@@ -14,12 +14,19 @@ condition on `U ∈ 𝔘_W(ε₀)` alone, closed on the small fields
 (`RetainedVariational.exists_isClosed_inter_setOf_supportedCriticalField`,
 `Core/SupportedCriticalClosed.lean`).
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.regularCriticalFields`: the fields of `𝔘_W(ε₀)` whose supported
+  configuration is upstream's `SupportedCriticalField`, the part of the definition of the critical
+  fields which does not involve the data.
+
 ## Main statements
 
+* `CoreLean.WilsonLoop.isClosed_regularCriticalFields_of_le`: if these fields form a closed set
+  for one constant, they do for every smaller one.
 * `CoreLean.WilsonLoop.exists_isClosed_setOf_supportedCriticalField`: for `ε₀` below a number
-  depending on `L` and `G` only, the fields of `𝔘_W(ε₀)` whose supported configuration is
-  upstream's `SupportedCriticalField` form a closed set, on every set `W` with upstream's
-  `SupportCollar`.
+  depending on `L` and `G` only, `regularCriticalFields D W hG ε₀` is closed, on every set `W` with
+  upstream's `SupportCollar`.
 * `CoreLean.WilsonLoop.exists_isClosed_setOf_isCritical`: the critical pairs `(V, U)` form a
   closed set, for `ε₀` below a number depending on `L`, `G` and the log radius `r`.
 * `CoreLean.WilsonLoop.DomainSeq.Support.exists_isClosed_setOf_isCritical`: the same on the
@@ -49,7 +56,56 @@ namespace WilsonLoop
 
 open RetainedVariational
 
-variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+variable {N : ℕ} {G : GaugeGroup N}
+
+section RegularCriticalFields
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+
+/-- **The regular critical fields**: the fields `U ∈ 𝔘_W(ε₀)` whose current `J_W(U)` annihilates the
+real `1`-forms of `W` in the kernel of `Q(U)` (Core, `def:minimal`(i), `def:support`(iii);
+upstream's `SupportedCriticalField` of the supported configuration of `U`).  The Core defines the
+critical fields for given data `V`; they are the regular critical fields in `𝔙_W(V)`
+(`isCritical_iff_mem_regularCriticalFields`), so this set is the part of the definition which does
+not involve the data. -/
+def regularCriticalFields (D : DomainSeq S e he R) (W : Finset (Site S.size)) (hG : G.LieInput)
+    (ε₀ : ℝ) : Set (SupportField G W) :=
+  {U | U ∈ regularFields D W hG ε₀ ∧
+    SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+      (U.toSupported D.toSeqDom D.size_eq_N0)}
+
+variable {D : DomainSeq S e he R} {W : Finset (Site S.size)} {hG : G.LieInput} {ε ε₀ : ℝ}
+
+/-- Unfolding `regularCriticalFields`: the bounds of `𝔘_W(ε₀)` and upstream's
+`SupportedCriticalField`. -/
+theorem mem_regularCriticalFields_iff {U : SupportField G W} :
+    U ∈ regularCriticalFields D W hG ε₀ ↔ U ∈ regularFields D W hG ε₀ ∧
+      SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+        (U.toSupported D.toSeqDom D.size_eq_N0) :=
+  Iff.rfl
+
+/-- **The critical fields for the data `V` are the regular critical fields in `𝔙_W(V)`** (Core,
+`def:minimal`(i), `def:support`(iii)). -/
+theorem isCritical_iff_mem_regularCriticalFields [CompactSpace G.carrier] {r : ℝ}
+    {hr : G.IsLogRadius r} {V : Data G S} {U : SupportField G W} :
+    IsCritical hr D W hG ε₀ V U ↔
+      U ∈ regularCriticalFields D W hG ε₀ ∧ U ∈ fieldsWithData hr D W V :=
+  and_right_comm
+
+/-- **If the regular critical fields form a closed set for one constant, they do for every smaller
+one**: the condition of criticality does not depend on the constant, and `𝔘_W(ε)` is closed
+(`isClosed_regularFields`). -/
+theorem isClosed_regularCriticalFields_of_le (h : ε ≤ ε₀)
+    (hC : IsClosed (regularCriticalFields D W hG ε₀)) :
+    IsClosed (regularCriticalFields D W hG ε) := by
+  have : regularCriticalFields D W hG ε =
+      regularFields D W hG ε ∩ regularCriticalFields D W hG ε₀ :=
+    Set.ext fun _ ↦ ⟨fun hU ↦ ⟨hU.1, regularFields_mono h hU.1, hU.2⟩, fun hU ↦ ⟨hU.1, hU.2.2⟩⟩
+  exact this ▸ (isClosed_regularFields D W hG ε).inter hC
+
+end RegularCriticalFields
+
+variable [CompactSpace G.carrier] [NeZero N]
 
 /-- **The critical condition is closed on small regular fields** (Core, `def:minimal`(i),
 `def:support`(iii), with the surjectivity of `Q(U)` on the real forms of
@@ -58,7 +114,7 @@ depending on `L` and `G` only, such that for every sequence of domains with the 
 and `RM ≥ 4L`, every set `W` of fine sites with upstream's `SupportCollar` and every
 `0 ≤ ε₀ ≤ c`, the fields `U ∈ 𝔘_W(ε₀)` whose supported configuration is upstream's
 `SupportedCriticalField` (the current annihilates the real forms of `W` in the kernel of `Q(U)`)
-form a closed set.
+form a closed set (`regularCriticalFields`).
 
 The Core does not state it; it is the closedness on which the continuity of the minimiser
 (`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`) rests.  It is upstream's
@@ -71,9 +127,7 @@ theorem exists_isClosed_setOf_supportedCriticalField (hG : G.LieInput) (L : ℕ)
       ∀ ⦃W : Finset (Site S.size)⦄,
         SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) →
       ∀ ⦃ε₀ : ℝ⦄, 0 ≤ ε₀ → ε₀ ≤ c →
-        IsClosed {U : SupportField G W | U ∈ regularFields D W hG ε₀ ∧
-          SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
-            (U.toSupported D.toSeqDom D.size_eq_N0)} := by
+        IsClosed (regularCriticalFields D W hG ε₀) := by
   obtain ⟨c, hc, H⟩ := exists_isClosed_inter_setOf_supportedCriticalField hG G.isClosed_mats L
   refine ⟨c, hc, fun S e he R _ D hSL hRM W hW ε₀ hε hεc ↦ ?_⟩
   -- the regular fields, as upstream's supported configurations: a compact set of small fields
@@ -85,14 +139,13 @@ theorem exists_isClosed_setOf_supportedCriticalField (hG : G.LieInput) (L : ℕ)
     rintro _ ⟨U, hU, rfl⟩
     exact ⟨SupportField.toSupported_mem _ _ U,
       ((supportedRegularField_toSupported_iff hG ε₀ U hε).2 hU).supportedChartPlaquettes⟩
-  have e : {U : SupportField G W | U ∈ regularFields D W hG ε₀ ∧
-      SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
-        (U.toSupported D.toSeqDom D.size_eq_N0)} =
+  have e : regularCriticalFields D W hG ε₀ =
       SupportField.toSupported D.toSeqDom D.size_eq_N0 ⁻¹'
         (s ∩ {V | SupportedCriticalField D.toSeqDom hG
           (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) V}) := by
     ext U
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_inter_iff, s,
+    simp only [mem_regularCriticalFields_iff, Set.mem_ofPred_eq, Set.mem_preimage,
+      Set.mem_inter_iff, s,
       (SupportField.toSupported_injective _ _).mem_set_image]
   rw [e]
   exact (H D.toSeqDom hSL hRM _ hW hε hεc hs hsmall).preimage
@@ -126,13 +179,10 @@ theorem exists_isClosed_setOf_isCritical (hr : G.IsLogRadius r)
     (DomainSeq.containsLayerBlocks_of_supportCollar hRM₂ hW) hε
     (hSL ▸ hc.trans (min_le_right _ _))
   have e : {p : Data G S × SupportField G W | IsCritical hr D W hG ε₀ p.1 p.2} =
-      minimiserGraph hr D W hG ε₀ ∩ Prod.snd ⁻¹' {U : SupportField G W |
-        U ∈ regularFields D W hG ε₀ ∧ SupportedCriticalField D.toSeqDom hG
-          (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) (U.toSupported D.toSeqDom
-            D.size_eq_N0)} := by
+      minimiserGraph hr D W hG ε₀ ∩ Prod.snd ⁻¹' regularCriticalFields D W hG ε₀ := by
     ext ⟨V, U⟩
     simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage,
-      mk_mem_minimiserGraph_iff (hO V), isCritical_iff]
+      mk_mem_minimiserGraph_iff (hO V), isCritical_iff, mem_regularCriticalFields_iff]
     exact ⟨fun h ↦ ⟨h.1, h.1.1, h.2⟩, fun h ↦ ⟨h.1, h.2.2⟩⟩
   rw [e]
   exact (isClosed_minimiserGraph hr D W hG ε₀).inter

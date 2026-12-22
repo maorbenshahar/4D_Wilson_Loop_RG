@@ -27,8 +27,6 @@ the two properties of it which the proof of `prop:box-general`(i) reads from `th
   `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.minimalOrbit_freeSeq`: the minimal
   sequence with free data fits the numbers of `thm:minimiser`, which holds on it with the support
   `Z`.
-* `CoreLean.WilsonLoop.CubeTestParams.freeSeq_Ω_succ`: the minimal sequence of the order `n` has
-  no domain of the order `n + 1`.
 * `CoreLean.WilsonLoop.CubeTestParams.isRegularData_cubeData_freeSeq`: the data of `U_{n,Z}(V)`
   are regular on `Z` with the constant of the plaquettes of `V` in `Z`.
 * `CoreLean.WilsonLoop.CubeTestParams.freeMinimiser_mem_regularFields`:
@@ -127,14 +125,6 @@ namespace CubeTestParams
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {P : CubeTestParams C G}
   {𝔱 : TransportRule G C.toScales} {n : ℕ} {hn : n ≤ C.k} {Z : Finset (Site C.size)}
   {V : GField G (C.cellNum n)} {B₃ : ℝ}
-
-variable (P n hn Z) in
-omit [CompactSpace G.carrier] in
-/-- The minimal sequence of `Z` of the order `n` has no domain of the order `n + 1` (Core,
-`def:minimal-sequence`). -/
-@[simp]
-theorem freeSeq_Ω_succ : (P.freeSeq n hn Z).Ω (n + 1) = ∅ :=
-  minimalΩ_of_lt (Nat.lt_succ_self n)
 
 variable (P) in
 /-- **The data of `U_{n,Z}(V)` are regular with the constant of the plaquettes of `V`** (Core, the
