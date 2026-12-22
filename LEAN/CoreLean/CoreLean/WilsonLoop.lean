@@ -152,6 +152,7 @@ import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.CarriedStep
 import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CentralBondAverage
+import CoreLean.WilsonLoop.Core.CentralBondClose
 import CoreLean.WilsonLoop.Core.CentralBondEquation
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
@@ -1677,6 +1678,7 @@ import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 import CoreLean.WilsonLoop.Lattice.ActionBound
 import CoreLean.WilsonLoop.Lattice.AxialGauge
+import CoreLean.WilsonLoop.Lattice.BondEnds
 import CoreLean.WilsonLoop.Lattice.ClosedForms
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic

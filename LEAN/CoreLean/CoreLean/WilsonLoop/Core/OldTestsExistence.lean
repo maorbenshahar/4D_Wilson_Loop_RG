@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.CentralBondAverage
+import CoreLean.WilsonLoop.Core.CentralBondClose
 import CoreLean.WilsonLoop.Core.OldTestsTransports
 
 /-!
@@ -90,7 +90,8 @@ and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*` 
 * *The plaquettes of the averages* (`prop:regular-averages`(ii)): those of `V^{(n)}_{□''}` are at
   most `α_t = 2 (1 + κ_s) ε_{n+1} L⁻²`, those of `V_{n+1}` at most `2 (1 + κ_s) ε_{n+1}`.
 * *The central bonds* (`eq:old-tests-central`, by `lem:central-bond` and
-  `prop:relative-average-order`(vi)): `‖V_n(b₀) V^{(n)}_{□''}(b₀)⁻¹ - 1‖ ≤ K₀ ϑ_n`.
+  `prop:relative-average-order`(vi), `exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq`):
+  `‖V_n(b₀) V^{(n)}_{□''}(b₀)⁻¹ - 1‖ ≤ K₀ ϑ_n`.
 * *The plaquettes of `V_n`* (`eq:old-tests-data`): at most `α_d = α_t + (9 + K₀) ϑ_n`; for `n = 0`
   this is the statement.
 * *The cubes*, `n ≥ 1`: a cube `□` of `𝗌_n` in `Ω^∼_{n+1}` lies in a tested cube `□'`, and the
@@ -119,8 +120,9 @@ theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.PlaquetteTestsHold H := by
-  -- `lem:central-bond`, for `eq:old-tests-central`
-  have _ := @exists_norm_unitCentralBond_sub_one_le
+  -- `lem:central-bond` for two close fields with the same average, for `eq:old-tests-central`
+  have _ := @exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq
+  have _ := @Scales.centralBondAt_mem_bondsWithin_bondCells_iff
   -- the tested cubes, and the arithmetic of the Core's proof (upstream)
   have _ := hK.eventually_testedCube
   have _ := @OldTestsArith.alpha_t_le
