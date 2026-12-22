@@ -1211,6 +1211,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDete
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -1432,6 +1433,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDom
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamily
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
@@ -1587,6 +1589,7 @@ import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 import CoreLean.WilsonLoop.Proof.Normalisation
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.Observable
+import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 import CoreLean.WilsonLoop.Proof.Parameters
 import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 import CoreLean.WilsonLoop.Proof.PlaquetteTest

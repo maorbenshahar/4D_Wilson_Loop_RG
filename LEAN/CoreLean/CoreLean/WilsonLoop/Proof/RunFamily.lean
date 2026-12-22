@@ -300,9 +300,9 @@ with this `C_W`, the decrease `A = 2 c ln L`, the block size of `P` and the soft
 least one step which has a history (so that the step numbers are not asserted vacuously), and run
 data of the tubes with the log radius, the numbers of `thm:minimiser` and the transport rule of `P`
 whose numbers satisfy the Core's hypotheses of the steps at every order of every history
-(`ParameterConstants.RunFamily.IsSettingRun`).  `sorry`: as for `RunData.exists_isStepNumbers`, the
-numbers of `lem:old-tests` and the smallness conditions of the steps at the couplings of a tube with
-`γ` small are not yet derived. -/
+(`ParameterConstants.RunFamily.IsSettingRun`).  `sorry`: as for
+`RunData.exists_eventually_isStepNumbers`, the numbers of `lem:old-tests` and the smallness
+conditions of the steps at the couplings of a tube with `γ` small are not yet derived. -/
 theorem ParameterConstants.RunFamily.eventually_exists_isSettingRun (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ)
     [NeZero L] :
