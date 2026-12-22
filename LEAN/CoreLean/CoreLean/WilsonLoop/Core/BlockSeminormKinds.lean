@@ -429,7 +429,7 @@ theorem fieldLapKind_isLocallyUniform (β : ℝ) :
     (fieldLapKind (N := N) (S := S) β).IsLocallyUniform :=
   (fieldLapKind_isBlockSeminorm β).isLocallyUniform_of_continuous
     (fun u y ↦ (continuous_retainedBlockNorm_field β (fun _ ↦ u) y).add (continuous_const.mul
-      (continuous_supSet (fun _ x ↦ continuous_Lap _ u x) _)))
+      (continuous_supSet _ (fun _ x ↦ continuous_Lap _ u x) _)))
     (fieldLapKind_isUniformlyDominating β)
 
 /-- **The block norms of the sources in divergence form have locally uniform constants**: only
@@ -438,12 +438,12 @@ theorem divKind_isLocallyUniform (β : ℝ) : (divKind (N := N) (S := S) β).IsL
   (divKind_isBlockSeminorm β).isLocallyUniform_of_continuous
     (fun s y ↦ by
       simp only [divKind_blk]
-      have hK := continuous_localHolder β
-        (F := fun (_ : Config N (SequenceAverages.N0 S)) (i : Fin 4 × Fin 4) ↦ s.1 i.1 i.2)
-        (fun _ _ ↦ continuous_const) y
-      have hψ := continuous_localHolder β
-        (F := fun (_ : Config N (SequenceAverages.N0 S)) (_ : Unit) ↦ s.2.1)
-        (fun _ _ ↦ continuous_const) y
+      have hK := continuous_localHolder β y _ continuous_id
+        (fun (_ : Config N (SequenceAverages.N0 S)) (i : Fin 4 × Fin 4) ↦ s.1 i.1 i.2)
+        fun _ _ ↦ continuous_const
+      have hψ := continuous_localHolder β y _ continuous_id
+        (fun (_ : Config N (SequenceAverages.N0 S)) (_ : Unit) ↦ s.2.1)
+        fun _ _ ↦ continuous_const
       exact continuous_const.add (continuous_const.mul
         (((continuous_const.add hK).add continuous_const).add hψ)))
     (divKind_isUniformlyDominating β)
