@@ -33,6 +33,8 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallness.lean`
   lattice along an equality of sizes.
 * `CoreLean.WilsonLoop.Scales.centreChild_add_unit`: the centre of the block of the second end of
   a bond of `T^{(n+1)}` is the centre of the first shifted by `L e_μ`.
+* `CoreLean.WilsonLoop.Scales.bondPts`: the points of `T^{(n)}` in the two blocks of order one of
+  a bond of `T^{(n+1)}`, with `CoreLean.WilsonLoop.Scales.mem_bondPts`.
 * `CoreLean.WilsonLoop.Scales.mem_twoBlocks_centreChild_iff`: **upstream's two blocks of a bond
   are the two blocks of order one of its ends.**
 * `CoreLean.WilsonLoop.Scales.coe_stepAverage_eq_avgM_centreChild`: at small plaquettes in the two
@@ -40,6 +42,21 @@ which needs neither (iii) nor the second block, is in `Core/AxialSmallness.lean`
   first block.
 * `CoreLean.WilsonLoop.exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`:
   **`lem:axial-smallness`**, with the Core's constant `C_ax = 59 √N`.
+
+## Implementation notes
+
+* **The rules** `𝔱 ∈ {ax, m}` enter as `𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG`,
+  and are read as upstream's two rules on small fields by
+  `TransportRule.exists_blockTransport_centreChild_congr` (`Core/AxialSmallness.lean`).
+* **The two blocks** are the set `Scales.bondPts`, the points of `T^{(i)}` in `Scales.bondCells`;
+  the hypotheses and the conclusion are stated on it.
+* **The average.**  `stepAverage` has the logarithm of the group and upstream's `avgM` the series;
+  they agree at a bond when the loops of the average are near `1`, which the smallness constant
+  gives (`Scales.coe_stepAverage_eq_avgM_centreChild`).
+* **Homes.**  `Scales.centreChild_add_unit` belongs to `Core/AxialGauge.lean`,
+  `RelativeAverage.avgM_cast` to `Core/MultiscaleBridge.lean`, and `Scales.bondPts` next to
+  `Scales.bondCells` (`Core/MinimalSequence.lean`); they are here because those files have many
+  dependents.
 
 ## References
 
@@ -81,11 +98,25 @@ namespace Scales
 
 variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
 
-/-- The centre of the block of order one of a point of `T^{(n+1)}` is the centre of its own
-block. -/
-theorem blockCentre_centreChild (y : Site (S.cellNum (n + 1))) :
-    S.blockCentre n hn (S.centreChild n hn y) = S.centreChild n hn y :=
-  congrArg (S.centreChild n hn) (S.parent_centreChild hn y)
+variable (S) in
+/-- **The two blocks of order one of a bond** (Core, `def:bonds`, `B¹(c)`): the points of `T^{(n)}`
+in the blocks of order one of the two ends `c₋`, `c₊` of a bond `c` of `T^{(n+1)}`, that is, the
+points of `T^{(n)}` in the set `B^{n+1}(c)` of sites of `T_η` (`Scales.bondCells`). -/
+def bondPts (c : Fin 4 × Site (S.cellNum (n + 1))) : Finset (Site (S.cellNum n)) :=
+  (S.cells n (by omega)).pointsIn (S.bondCells hn c)
+
+variable {hn} in
+/-- A point of `T^{(n)}` lies in the two blocks of a bond iff its point of `T^{(n+1)}` is an end of
+the bond. -/
+theorem mem_bondPts {c : Fin 4 × Site (S.cellNum (n + 1))} {z : Site (S.cellNum n)} :
+    z ∈ S.bondPts hn c ↔
+      parent (S.cells n (by omega)) (S.cells (n + 1) hn) z = c.2 ∨
+      parent (S.cells n (by omega)) (S.cells (n + 1) hn) z =
+        c.2 + unit (S.cellNum (n + 1)) c.1 := by
+  have h := CubeGrid.cubeOf_centre_eq_parent
+    (S.cells_side_dvd_cells (Nat.le_of_succ_le hn) hn n.le_succ) z
+  exact mem_pointsIn.trans (mem_bondCells.trans
+    (or_congr ⟨h.symm.trans, h.trans⟩ ⟨h.symm.trans, h.trans⟩))
 
 /-- **The centres of the two blocks of a bond of `T^{(n+1)}`**: the centre of the block of
 `y + e_μ` is the centre of the block of `y` shifted by `L e_μ`. -/
@@ -99,13 +130,14 @@ theorem centreChild_add_unit (y : Site (S.cellNum (n + 1))) (μ : Fin 4) :
 /-- **Upstream's two blocks of a bond are the two blocks of order one of its ends** (Core,
 `def:bonds`, `B¹(c)`): a point of `T^{(n)}` lies in upstream's box
 `RetainedAxialSmallness.twoBlocks` at the centre of the block of the point `y` of `T^{(n+1)}`, in
-the direction `μ`, iff it lies in the block of order one of `y` or of `y + e_μ`. -/
+the direction `μ`, iff it lies in the two blocks of order one of the bond `(μ, y)`. -/
 theorem mem_twoBlocks_centreChild_iff {μ : Fin 4} {y : Site (S.cellNum (n + 1))}
     {z : Site (S.cellNum n)} :
     z ∈ RetainedAxialSmallness.twoBlocks (S.centreChild n hn y) ((S.L - 1) / 2) μ ↔
-      parent (S.cells n (by omega)) (S.cells (n + 1) hn) z = y ∨
-      parent (S.cells n (by omega)) (S.cells (n + 1) hn) z = y + unit (S.cellNum (n + 1)) μ := by
+      z ∈ S.bondPts hn (μ, y) := by
   have hL : 2 * ((S.L - 1) / 2) + 1 = S.L := S.L_eq_two_mul_blockRadius_add_one.symm
+  refine Iff.trans ?_ mem_bondPts.symm
+  dsimp only
   constructor
   · rintro ⟨v, hv, rfl⟩
     have hvμ := hv μ
@@ -156,26 +188,16 @@ theorem coe_stepAverage_eq_avgM_centreChild (hr : G.IsLogRadius r)
     {V : GField G (S.cellNum n)} {α : ℝ} (hα : 0 ≤ α)
     (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r) (ρ : Fin 4)
     (y : Site (S.cellNum (n + 1)))
-    (hP : ∀ (z : Site (S.cellNum n)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
-        parent (S.cells n (by omega)) (S.cells (n + 1) hn) w = y ∨
-        parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-          y + unit (S.cellNum (n + 1)) ρ) →
+    (hP : ∀ (z : Site (S.cellNum n)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hn (ρ, y) →
       (plaqDev V (z, μ, ν) : ℝ) ≤ α) :
     ((stepAverage S hr n hn V ρ y : G.carrier) : GLN) =
       avgM V.toConfig (S.centreChild n hn y) ρ ((S.L - 1) / 2) := by
-  have hdvd := S.cells_side_dvd_cells (Nat.le_of_succ_le hn) hn n.le_succ
   have hh : S.L / 2 = (S.L - 1) / 2 := S.L_div_two
   have hloops : (V.cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig.AvgLoopsAt r S.L ρ y := by
-    refine S.avgLoopsAt_of_plaqDev_le hn
-      (((S.cells (n + 1) hn).isUnion_sites y).union
-        ((S.cells (n + 1) hn).isUnion_sites (y + unit (S.cellNum (n + 1)) ρ))) le_rfl hα hsmall ρ y
-      (Finset.mem_union_left _ (CubeGrid.mem_sites.2 (CubeGrid.cubeOf_centre _)))
-      (Finset.mem_union_right _ (CubeGrid.mem_sites.2 (CubeGrid.cubeOf_centre _)))
-      fun p hp ↦ hP p.1 p.2.1 p.2.2 fun w hw ↦ ?_
-    have hc := CubeGrid.cubeOf_centre_eq_parent hdvd w
-    exact (Finset.mem_union.1 (hp (DomainSeq.centre_mem_plaqCornerSites_of_mem _ hw))).imp
-      (fun h ↦ hc.symm.trans (CubeGrid.mem_sites.1 h))
-      fun h ↦ hc.symm.trans (CubeGrid.mem_sites.1 h)
+    exact S.avgLoopsAt_of_plaqDev_le hn (S.isUnion_bondCells hn (ρ, y)) le_rfl hα hsmall ρ y
+      (S.centre_mem_bondCells_left hn (ρ, y)) (S.centre_mem_bondCells_right hn (ρ, y))
+      fun p hp ↦ hP p.1 p.2.1 p.2.2 fun w hw ↦
+        mem_pointsIn.2 (hp (DomainSeq.centre_mem_plaqCornerSites_of_mem _ hw))
   calc ((stepAverage S hr n hn V ρ y : G.carrier) : GLN)
       = (stepAverage S hr n hn V).toConfig ρ y := rfl
     _ = (V.cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig.blockAverage r S.L ρ y := by
@@ -212,30 +234,15 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.Is
       𝔱 = TransportRule.ax G S ∨ 𝔱 = TransportRule.mean S hr hG → ∀ ⦃i : ℕ⦄ (hi : i + 1 ≤ S.k)
       (V₀ V : GField G (S.cellNum i)) ⦃α₀ α₁ : ℝ⦄, 0 ≤ α₀ → α₀ + α₁ ≤ c →
       ∀ (ρ : Fin 4) (y₁ : Site (S.cellNum (i + 1))),
-      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁ ∨
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w =
-            y₁ + unit (S.cellNum (i + 1)) ρ) →
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
         (plaqDev V₀ (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
-      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁ ∨
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w =
-            y₁ + unit (S.cellNum (i + 1)) ρ) →
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
         (plaqDev V (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
-      (∀ z : Site (S.cellNum i),
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ ∨
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) z =
-            y₁ + unit (S.cellNum (i + 1)) ρ →
+      (∀ z ∈ S.bondPts hi (ρ, y₁),
         𝔱.transport i hi V z = 𝔱.transport i hi V₀ z) →
       ‖(((stepAverage S hr i hi V ρ y₁ * (stepAverage S hr i hi V₀ ρ y₁)⁻¹ : G.carrier) : GLN) :
           Mat) - 1‖ ≤ α₁ →
-      ∀ (σ : Fin 4) (z : Site (S.cellNum i)),
-        (parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ ∨
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) z =
-            y₁ + unit (S.cellNum (i + 1)) ρ) →
-        (parent (S.cells i (by omega)) (S.cells (i + 1) hi) (z + unit _ σ) = y₁ ∨
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) (z + unit _ σ) =
-            y₁ + unit (S.cellNum (i + 1)) ρ) →
+      ∀ (σ : Fin 4), ∀ z ∈ S.bondPts hi (ρ, y₁), z + unit _ σ ∈ S.bondPts hi (ρ, y₁) →
         ‖(((V σ z * (V₀ σ z)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤
           59 * Real.sqrt N * α₀ + α₁ := by
   rcases lt_or_ge L 3 with hL | hL
@@ -246,7 +253,7 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.Is
   have hϱ : 0 < GaugeGroup.meanRadiusOf r := GaugeGroup.meanRadiusOf_pos hr.pos
   refine ⟨min cax (GaugeGroup.meanRadiusOf r / (2 * Real.sqrt N)), lt_min hcax (by positivity), ?_⟩
   rintro S rfl 𝔱 h𝔱 i hi V₀ V α₀ α₁ hα₀ hα ρ y₁ hP₀ hP htr hM σ z hz hz'
-  obtain ⟨t, ht⟩ := TransportRule.exists_transport_ofs_blockCentre_eq_blockTransport hr hG h𝔱
+  obtain ⟨t, ht⟩ := TransportRule.exists_blockTransport_centreChild_congr hr hG h𝔱
   have hα₁ : 0 ≤ α₁ := (norm_nonneg _).trans hM
   have hα₀' : α₀ ≤ GaugeGroup.meanRadiusOf r / (2 * Real.sqrt N) :=
     (le_add_of_nonneg_right hα₁).trans (hα.trans (min_le_right _ _))
@@ -267,22 +274,18 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.Is
       S.centreChild i hi (y₁ + unit (S.cellNum (i + 1)) ρ) := by
     rw [RetainedAxialSmallness.nextCentre, hLn, S.centreChild_add_unit]
   have hB : ∀ W : GField G (S.cellNum i),
-      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), (∀ w ∈ plaqCorners z μ ν,
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = y₁ ∨
-          parent (S.cells i (by omega)) (S.cells (i + 1) hi) w =
-            y₁ + unit (S.cellNum (i + 1)) ρ) →
+      (∀ (z : Site (S.cellNum i)) (μ ν : Fin 4), plaqCorners z μ ν ⊆ S.bondPts hi (ρ, y₁) →
         (plaqDev W (z, μ, ν) : ℝ) ≤ α₀ * ((S.L : ℝ) ^ 2)⁻¹) →
       PlaqBoundHS W.toConfig
         (RetainedAxialSmallness.twoBlocks (S.centreChild i hi y₁) ((S.L - 1) / 2) ρ)
         (α₀ * ((S.L : ℝ) ^ 2)⁻¹) := by
     intro W hW μ ν x ⟨h1, h2, h3, h4⟩
-    refine hW x μ ν fun w hw ↦ ?_
+    refine hW x μ ν fun w hw ↦ (S.mem_twoBlocks_centreChild_iff hi).1 ?_
     simp only [plaqCorners, Finset.mem_insert, Finset.mem_singleton] at hw
-    rcases hw with rfl | rfl | rfl | rfl
-    exacts [(S.mem_twoBlocks_centreChild_iff hi).1 h1, (S.mem_twoBlocks_centreChild_iff hi).1 h2,
-      (S.mem_twoBlocks_centreChild_iff hi).1 h3, (S.mem_twoBlocks_centreChild_iff hi).1 h4]
+    rcases hw with rfl | rfl | rfl | rfl <;> assumption
   -- the radius of the mean and of the averages
-  have hρ := S.sqrt_mul_le_of_le_div hα₀ hα₀'
+  have hρ := S.sqrt_mul_le_of_mul_le (N := N) (ρ := GaugeGroup.meanRadiusOf r) hα₀
+    (by linarith [mul_nonneg hsN.le hα₀])
   have hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * (α₀ * ((S.L : ℝ) ^ 2)⁻¹)) ≤ r := by
     have h8 := GaugeGroup.meanRadiusOf_le_div_eight r
     have hr0 := hr.pos
@@ -298,23 +301,9 @@ theorem exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage (hr : G.Is
         RetainedAxialSmallness.twoBlocks (S.centreChild i hi y₁) ((S.L - 1) / 2) ρ →
       ∀ x : Pts ((S.L - 1) / 2),
       RetainedGauge.blockTransport t V.toConfig (S.centreChild i hi y) ((S.L - 1) / 2) x =
-        RetainedGauge.blockTransport t V₀.toConfig (S.centreChild i hi y) ((S.L - 1) / 2) x := by
-    intro y hy hsub x
-    have hc := S.blockCentre_centreChild hi y
-    have hx : ∀ μ, (offP _ x μ).natAbs ≤ (S.L - 1) / 2 := fun μ ↦ by
-      have := offP_inM _ x μ
-      omega
-    have e := fun (W : GField G (S.cellNum i)) (hW : PlaqBoundHS W.toConfig
-        (RetainedAxialSmallness.twoBlocks (S.centreChild i hi y₁) ((S.L - 1) / 2) ρ)
-        (α₀ * ((S.L : ℝ) ^ 2)⁻¹)) ↦
-      ht hi W (S.centreChild i hi y) hq (hc.symm ▸ hW.mono hsub le_rfl) hρ x
-    rw [hc] at e
-    have hpar : parent (S.cells i (by omega)) (S.cells (i + 1) hi)
-        (ofs (S.centreChild i hi y) (offP _ x)) = y := by
-      rw [← hc]
-      exact (S.parent_ofs_blockCentre hi hx).trans (S.parent_centreChild hi y)
-    exact (e V (hB V hP)).symm.trans ((congrArg (fun g : G.carrier ↦ (g : GLN))
-      (htr _ (hpar.symm ▸ hy))).trans (e V₀ (hB V₀ hP₀)))
+        RetainedGauge.blockTransport t V₀.toConfig (S.centreChild i hi y) ((S.L - 1) / 2) x :=
+    fun y hy hsub ↦ ht hi y hq ((hB V hP).mono hsub le_rfl) ((hB V₀ hP₀).mono hsub le_rfl) hρ
+      fun z hz ↦ htr z (Scales.mem_bondPts.2 (hy.imp hz.trans hz.trans))
   -- the averages at the bond
   have hAvg : ‖((avgM V.toConfig (S.centreChild i hi y₁) ρ ((S.L - 1) / 2) *
       (avgM V₀.toConfig (S.centreChild i hi y₁) ρ ((S.L - 1) / 2))⁻¹ : GLN) : Mat) - 1‖ ≤ α₁ := by
