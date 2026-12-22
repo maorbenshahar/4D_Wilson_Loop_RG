@@ -194,7 +194,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
 `eq:localised-background`): in the setting of `thm:minimiser` for the tests, the bound of (iii)
 (`MinimiserConstants.IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le`) for the
 minimisers at the numbers of the tests, which are those of `K`
-(`MinimiserSetting.cubeTest_eq`). -/
+(`UsesMinimiserConstants.cubeTest_eq`). -/
 theorem bondDeviation_fieldAverage_le (hS : H.MinimiserSetting K hr hG eMc) {e' : ℕ}
     {Q : LocalisedBackgroundConstants} (hQ : K.IsLocalisedBackgroundConstants hr hG e' Q)
     {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales e he R}

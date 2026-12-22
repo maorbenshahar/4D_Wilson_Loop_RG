@@ -230,17 +230,15 @@ does not use `thm:minimiser` (`K.IsMinimalOrbit`): the numbers `K` enter through
 theorem eventually_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.NewDataRegular H K.eM₁ K.R₂ := by
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
+        O.NewDataRegular H K.eM₁ K.R₂ := by
   have hc₂ := regAvgSmallConst_pos G hr.pos (L := L) (by have := K.one_lt_L; omega)
   filter_upwards [eventually_ge_atTop K.eM₁] with eMc he
-  filter_upwards [OldTestsConstants.eventually_mul_c₈_le (5 / 4) hc₂] with O hO C H hL heMc hH
-  subst hL
+  filter_upwards [OldTestsConstants.eventually_mul_c₈_le (5 / 4) hc₂] with O hO C H hU
   refine OldTestsConstants.newDataRegular_of_c₈_le ?_ ?_ K.eM₁ K.R₂
-  · rw [hH]
-    exact Nat.pow_le_pow_right C.L_pos he
-  · rw [hH]
-    exact hO
+  · rw [hU.M₁_eq, hU.eMc_eq, hU.L_eq]
+    exact Nat.pow_le_pow_right (by have := K.one_lt_L; omega) he
+  · rwa [hU.r_eq, hU.L_eq]
 
 end MinimiserConstants
 

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MinimiserTests
 import CoreLean.WilsonLoop.Core.OldTestsParts
 import CoreLean.WilsonLoop.Core.SmallerSupport
 
@@ -174,10 +175,10 @@ theorem IsC₈Choice.mono {O' : OldTestsConstants} (h : K.IsC₈Choice hr hG eMc
 
 /-- **The numbers of `lem:old-tests` for the numbers `K` of `thm:minimiser` and the block size
 `M_c = L^{eMc}`** (Core): the conclusion of the lemma (`OldTestsConstants.Holds`) holds at `O` for
-the tests of every cube system with the scale factor `L` whose plaquette tests are those of `K`
-and `M_c` (`H.cubeTest = K.cubeTestParams hr hG C eMc heMc`: the radius `r_G`, the block size
-`M_c` and the numbers `M₁`, `a^v_0`, `a^v_1`, `MinimiserConstants.eq_cubeTestParams_iff`), with
-the numbers `M₁`, `R₂` of the supports and `B₃` of `K`.  The numbers are uniform in the cube system
+the tests of every cube system which are formed with `K` and `M_c`
+(`HistoryTests.UsesMinimiserConstants`: the scale factor `L`, the radius `r_G`, the block size
+`M_c` and the numbers `M₁`, `a^v_0`, `a^v_1`), with the numbers `M₁`, `R₂` of the supports and `B₃`
+of `K`.  The numbers are uniform in the cube system
 (its `k`, the size of the torus, `M`, `M₂` and `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` and
 the rule `𝔱` of the tests.
 
@@ -191,8 +192,8 @@ structure IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius
   isC₈Choice : K.IsC₈Choice hr hG eMc O
   /-- The conclusion of the lemma holds at `O` for the tests of every cube system with the numbers
   `K` and `M_c`. -/
-  holds : ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-    H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃
+  holds : ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
+    O.Holds H K.eM₁ K.R₂ K.B₃
 
 end MinimiserConstants
 
@@ -308,7 +309,7 @@ theorem IsOldTestsConstants.mono {O' : OldTestsConstants}
     (hO : K.IsOldTestsConstants hr hG eMc O) (hle : O' ≤ O) :
     K.IsOldTestsConstants hr hG eMc O' where
   isC₈Choice := hO.isC₈Choice.mono hle
-  holds C H hL heMc hP := (hO.holds C H hL heMc hP).mono hle
+  holds C H hU := (hO.holds C H hU).mono hle
 
 end MinimiserConstants
 

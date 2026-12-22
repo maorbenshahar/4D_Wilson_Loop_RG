@@ -127,7 +127,7 @@ def boundaryParams (hS : H.MinimiserSetting K hr hG eMc) : BoundaryParams C G wh
   toCubeTestParams := H.cubeTest
   𝔱 := H.𝔱
   eMc_add_two_le := hS.cubeTest_eq ▸ hS.eMc_add_two_le
-  M₁_le := hS.cubeTest_eq ▸ (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hS.R₂_mul_M₁_le
+  M₁_le := hS.M₁_le
 
 end MinimiserSetting
 

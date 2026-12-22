@@ -115,8 +115,8 @@ have its rule pinned (`eventually_transportsHold`). -/
 theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.PlaquetteTestsHold H := by
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
+        O.PlaquetteTestsHold H := by
   -- the tested cubes, and the arithmetic of the Core's proof (upstream)
   have _ := hK.eventually_testedCube
   have _ := @OldTestsArith.alpha_t_le
@@ -157,15 +157,15 @@ kept in the generality of `OldTestsConstants.Holds`. -/
 theorem IsMinimalOrbit.eventually_transportsHold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.TransportsHold H := by
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
+        O.TransportsHold H := by
   filter_upwards [hK.eventually_testedCube] with eMc h
   filter_upwards [h, OldTestsConstants.eventually_mul_c₈_le (2 ^ 15 * L) one_pos]
-    with O h hc₈ C H hL heMc hH
+    with O h hc₈ C H hU
   refine ⟨fun n hk ℓ σ Vn hnum hT z hz ↦ ?_⟩
   -- the tested cube of `y`, and its block `B^1(y)`: the transport of `V^{(n)}_{□''}` is trivial,
   -- `V_n` deviates from it by at most `3 ϑ_n`, and its plaquettes are at most `α_t`
-  have hc := h C H hL heMc hH n hk ℓ σ Vn hnum hT _ (Label.cubeOf_mem_inner_stepTestRegion hz)
+  have hc := h C H hU n hk ℓ σ Vn hnum hT _ (Label.cubeOf_mem_inner_stepTestRegion hz)
   have h₁ := hc.transport_eq_one_of_mem (z := z) (mem_sites.2 rfl)
   have h₂ := fun b ↦ hc.bondDeviation_le_of_parent_eq (z := z) (mem_sites.2 rfl) (b := b)
   have h₃ := fun x μ ν ↦ hc.plaqDev_le_of_parent_eq (z := z) (mem_sites.2 rfl) (x := x) (μ := μ)
@@ -223,8 +223,7 @@ The rule of the tests is here the rule `m` (`OldTestsParams.usesMeanTransports`)
 theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
           O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
             O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
   -- the tested cubes, and the arithmetic of the Core's proof (upstream)
@@ -251,13 +250,12 @@ the transports of (i) (`eventually_transportsHold`): the step is
 theorem IsMinimalOrbit.eventually_newBackgroundHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
           O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
   filter_upwards [K.eventually_newDataRegular hr hG, hK.eventually_transportsHold,
     hK.eventually_newBackgroundHolds_of_newDataRegular] with eMc h₁ h₂ h₃
-  filter_upwards [h₁, h₂, h₃] with O h₁ h₂ h₃ C H hL heMc hH
-  exact h₃ C H hL heMc hH (h₁ C H hL heMc hH) (h₂ C H hL heMc hH)
+  filter_upwards [h₁, h₂, h₃] with O h₁ h₂ h₃ C H hU
+  exact h₃ C H hU (h₁ C H hU) (h₂ C H hU)
 
 /-! ### The lemma -/
 
@@ -276,14 +274,14 @@ the inequalities which are used hold". -/
 theorem IsMinimalOrbit.eventually_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃ := by
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
+        O.Holds H K.eM₁ K.R₂ K.B₃ := by
   filter_upwards [hK.eventually_plaquetteTestsHold, hK.eventually_transportsHold,
     K.eventually_newDataRegular hr hG, hK.eventually_newBackgroundHolds,
     hK.eventually_referenceFieldHolds] with eMc h₁ h₂ h₃ h₄ h₅
-  filter_upwards [h₁, h₂, h₃, h₄, h₅] with O h₁ h₂ h₃ h₄ h₅ C H hL heMc hH
-  exact OldTestsConstants.holds_iff.2 ⟨h₁ C H hL heMc hH, h₂ C H hL heMc hH, h₃ C H hL heMc hH,
-    h₄ C H hL heMc hH, h₅ C H hL heMc hH⟩
+  filter_upwards [h₁, h₂, h₃, h₄, h₅] with O h₁ h₂ h₃ h₄ h₅ C H hU
+  exact OldTestsConstants.holds_iff.2 ⟨h₁ C H hU, h₂ C H hU, h₃ C H hU,
+    h₄ C H hU, h₅ C H hU⟩
 
 /-- **`lem:old-tests`** (Core): for a compact connected group `G` and numbers `K` of
 `thm:minimiser` at which its conclusion holds (`MinimiserConstants.IsMinimalOrbit`), there are, for
@@ -298,8 +296,8 @@ the tests, the statement must change. -/
 theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃ :=
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
+        O.Holds H K.eM₁ K.R₂ K.B₃ :=
   eventually_atTop.1 (hK.eventually_oldTestsHolds.mono fun _ h ↦ h.exists)
 
 /-! ### The numbers with the Core's choice of `c₈` -/

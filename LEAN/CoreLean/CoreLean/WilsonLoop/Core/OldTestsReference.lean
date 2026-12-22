@@ -201,15 +201,6 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : �
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {Q : LocalisedBackgroundConstants} {C : CubeSystem}
 
-/-- **`R₂ M₁ ≤ M_c` beyond a bound**: `R₂ M₁ = R₂ L^{eM₁} ≤ L^{eMc}` for `eMc ≥ eM₁ + R₂`, as
-`R₂ ≤ L^{R₂}`.  The Core takes `M_c ≥ L R₂ M₁` (`eq:layer-condition`). -/
-theorem R₂_mul_M₁_le_pow (K : MinimiserConstants G r L) {eMc : ℕ} (h : K.eM₁ + K.R₂ ≤ eMc) :
-    K.R₂ * K.M₁ ≤ L ^ eMc :=
-  calc K.R₂ * K.M₁ ≤ L ^ K.R₂ * L ^ K.eM₁ :=
-        Nat.mul_le_mul_right _ (Nat.lt_pow_self K.one_lt_L).le
-    _ = L ^ (K.eM₁ + K.R₂) := by rw [← pow_add, Nat.add_comm]
-    _ ≤ L ^ eMc := Nat.pow_le_pow_right (by have := K.one_lt_L; omega) h
-
 /-- **`lem:localised-background`(iii) with `Y = □'^{∼4}`** (Core, the proof of `lem:old-tests`(iii),
 `eq:localised-background` with `d = M₂ R_{n+1}`): at numbers `Q` of the lemma, for a sequence of
 domains `D` of the order `n + 1` of a cube system with a support `W` and data regular on `W` with
@@ -277,8 +268,8 @@ whose domain `Ω_{n+1}` is the region of the choice and whose support contains `
 its data `V_n` and `V_{n+1} = M(V_n)` (`Data.afterStep`); the rule of the tests is the rule `m`
 (`OldTestsParams.usesMeanTransports`). -/
 theorem IsLocalisedBackgroundConstants.bondDeviation_cubeReferenceField_le
-    (hQ : K.IsLocalisedBackgroundConstants hr hG eMc Q) (hL : C.L = L) {heMc : eMc ≤ C.mT}
-    (hH : H.cubeTest = K.cubeTestParams hr hG C eMc heMc) (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc)
+    (hQ : K.IsLocalisedBackgroundConstants hr hG eMc Q)
+    (hU : H.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc)
     (hnum : H.OldTestsNumbers O n) (hreg : H.OldTestsNewRegular O ℓ σ hLR Vn V W ε)
     (h4 : 4 * K.B₃ * H.newDataConstant ε ≤ K.a₁v) (hεQ : H.newDataConstant ε ≤ Q.aCirc)
     {c : (C.s (n + 1) hk).Idx}
@@ -288,9 +279,8 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_cubeReferenceField_le
         (H.cubeTest.cubeReferenceField H.𝔱 n hk c
           (stepAverage C.toScales H.cubeTest.hr n hk Vn)) b ≤
       ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * H.newDataConstant ε) ((C.M₂ * C.R (n + 1) : ℕ) : ℝ)) := by
-  have hM₂ : eMc ≤ C.eM₂ := by
-    have h := hnum.eMc_le_eM₂
-    rwa [hH] at h
+  have hM₂ : eMc ≤ C.eM₂ := hU.eMc_eq ▸ hnum.eMc_le_eM₂
+  obtain ⟨hL, heMc, hH⟩ := hU
   have heM : eMc ≤ C.eM := hM₂.trans ((Nat.le_add_right _ 2).trans C.eM₂_add_two_le)
   have hΩ : (ℓ.step σ hLR).Ω (n + 1) = (C.r (n + 1) hk).unionSites σ.region :=
     Label.step_Ω_succ σ hLR
@@ -335,11 +325,11 @@ theorem IsLocalisedBackgroundConstants.referenceFieldHolds
     (hQ : K.IsLocalisedBackgroundConstants hr hG eMc Q)
     (h10 : 10 * K.B₃ * L ^ 2 * O.c₈ ≤ K.a₁v) (h3 : 3 * (L : ℝ) ^ 2 * O.c₈ ≤ Q.aCirc)
     (hδ : O.δ₂ ≤ 2 * Q.δ₂) (hC : 10 * Q.K₃ * Q.Cc * Q.Cs * K.B₃ * L ^ 2 ≤ O.C₁₂)
-    (hL : C.L = L) {heMc : eMc ≤ C.mT} (hH : H.cubeTest = K.cubeTestParams hr hG C eMc heMc)
-    (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) : O.ReferenceFieldHolds H K.eM₁ K.R₂ := by
+    (hU : H.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) :
+    O.ReferenceFieldHolds H K.eM₁ K.R₂ := by
   refine ⟨fun n hk ℓ σ hLR Vn V heM₁ W ε hnum _ hreg c hc b hb ↦ ?_⟩
   have hO : K.IsC₈Choice hr hG eMc O := ⟨h10, Q, hQ, h3⟩
-  have hLR' : (C.L : ℝ) = L := by exact_mod_cast hL
+  have hLR' : (C.L : ℝ) = L := by exact_mod_cast hU.L_eq
   have hε₀ : 0 ≤ ε := (hreg.toOldTestsParams.pos hnum).le
   have hB : 0 ≤ K.B₃ := K.B₃_nonneg
   have hCB : 0 ≤ Q.K₃ * (4 * Q.Cc * Q.Cs * K.B₃) :=
@@ -350,8 +340,8 @@ theorem IsLocalisedBackgroundConstants.referenceFieldHolds
     have h0 : 0 ≤ (L : ℝ) ^ 2 * ε := by positivity
     rw [HistoryTests.newDataConstant, hLR']
     nlinarith [mul_le_mul_of_nonneg_left hκ h0]
-  refine (hQ.bondDeviation_cubeReferenceField_le hL hH hMc hnum hreg
-    (hO.four_mul_B₃_mul_newDataConstant_le hL hnum hreg.toOldTestsParams)
+  refine (hQ.bondDeviation_cubeReferenceField_le hU hMc hnum hreg
+    (hO.four_mul_B₃_mul_newDataConstant_le hU.L_eq hnum hreg.toOldTestsParams)
     ((hreg.toOldTestsParams.newDataConstant_le hnum).trans (hLR' ▸ h3)) hc hb).trans
     (ENNReal.ofReal_le_ofReal ?_)
   have hMR : (0 : ℝ) ≤ C.M₂ * C.R (n + 1) := by positivity
@@ -386,8 +376,8 @@ the bound on `M_c` is that of these numbers, and `R₂ M₁ ≤ M_c` (`R₂_mul_
 theorem IsMinimalOrbit.eventually_referenceFieldHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.ReferenceFieldHolds H K.eM₁ K.R₂ := by
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
+        O.ReferenceFieldHolds H K.eM₁ K.R₂ := by
   obtain ⟨e₀, h₀⟩ := hK.exists_isLocalisedBackgroundConstants
   filter_upwards [eventually_ge_atTop e₀, eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc he₀ he
   obtain ⟨Q, hQ⟩ := h₀ eMc he₀
@@ -395,9 +385,9 @@ theorem IsMinimalOrbit.eventually_referenceFieldHolds [ConnectedSpace G.carrier]
     OldTestsConstants.eventually_mul_c₈_le (3 * L ^ 2) Q.aCirc_pos,
     OldTestsConstants.eventually_δ₂_le Q.δ₂_pos,
     OldTestsConstants.eventually_le_C₁₂ (10 * Q.K₃ * Q.Cc * Q.Cs * K.B₃ * (L : ℝ) ^ 2)]
-    with O hB hQc hδ₂ hC₁₂ C H hCL heMc hH
-  exact hQ.referenceFieldHolds hB hQc (hδ₂.trans (by linarith [Q.δ₂_pos])) hC₁₂ hCL hH
-    (hCL ▸ K.R₂_mul_M₁_le_pow he)
+    with O hB hQc hδ₂ hC₁₂ C H hU
+  exact hQ.referenceFieldHolds hB hQc (hδ₂.trans (by linarith [Q.δ₂_pos])) hC₁₂ hU
+    (hU.L_eq ▸ K.R₂_mul_M₁_le_pow he)
 
 end MinimiserConstants
 
