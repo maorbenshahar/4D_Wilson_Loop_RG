@@ -1,5 +1,6 @@
 import CoreLean.AxialStraight
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
+import CoreLean.WilsonLoop.Core.AxialSmallness
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.GridParentCentre
 import CoreLean.WilsonLoop.Core.MeanTransport
@@ -40,9 +41,10 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
 * `CoreLean.WilsonLoop.exists_norm_sub_one_le_of_transport_eq_one`,
   `CoreLean.WilsonLoop.exists_norm_sub_stepAverage_le_of_transport_eq_one`:
   **`lem:axial-smallness`** for the rules `ax` and `m`, at the bonds in one block with the
-  reference field `1`, and at the bonds between two blocks with the reference field of
-  `cor:axial-straight` (`sorry`: upstream's `AxialReference.axial_one_block_id` and
-  `AxialReference.axial_between_V0`, on the unit lattice in its coordinates).
+  reference field `1` (from `exists_norm_mul_inv_sub_one_le_of_transport_eq` of
+  `Core/AxialSmallness.lean`), and at the bonds between two blocks with the reference field of
+  `cor:axial-straight` (`sorry`: upstream's `AxialReference.axial_between_V0`, on the unit
+  lattice in its coordinates).
 * `CoreLean.WilsonLoop.exists_norm_fieldAverage_sub_straightExt_le`: **`cor:axial-straight`** for
   the rules `ax` and `m`, on a union of blocks;
   `CoreLean.WilsonLoop.exists_bondDeviation_fieldAverage_straightExt_le`: the same in the
@@ -271,11 +273,8 @@ of the lemma on the one block, and neither (iii) nor the neighbouring block.  Th
 with the reference field `1`, whose plaquettes and transports are trivial.  The Core's `C_ax` is
 `59 √N`.
 
-Upstream proves it on a lattice in the coordinates of the offsets from `ỹ`, for a mean of the
-holonomies of a family of paths of `𝐆(ỹ, z)`: `AxialReference.axial_one_block_id`.  It is to be
-read for `TransportRule.mean` (`TransportRule.mean_transport_of_meanDomain`, the plaquettes in the
-block being small; off the domain of the mean the rule is `ax`) and for `TransportRule.ax` (the
-family of the one path of increasing coordinates). -/
+It is `exists_norm_mul_inv_sub_one_le_of_transport_eq`, the same case for two fields `V₀` and `V`,
+at `V₀ = 1`. -/
 theorem exists_norm_sub_one_le_of_transport_eq_one (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L → ∀ 𝔱 : TransportRule G S,
@@ -291,8 +290,17 @@ theorem exists_norm_sub_one_le_of_transport_eq_one (hr : G.IsLogRadius r) (hG : 
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) z = y₁ →
         parent (S.cells i (by omega)) (S.cells (i + 1) hi) (z + unit _ ρ) = y₁ →
         ‖(((V ρ z : G.carrier) : GLN) : Mat) - 1‖ ≤ C * α₀ := by
-  have _ := @AxialReference.axial_one_block_id
-  sorry
+  obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq hr hG L
+  refine ⟨59 * Real.sqrt N, by positivity, c, hc,
+    fun S hS 𝔱 h𝔱 i hi V α₀ hα₀ hα y₁ hP htr ρ z hz hz' ↦ ?_⟩
+  have h1 : ∀ z : Site (S.cellNum i), 𝔱.transport i hi 1 z = 1 := by
+    rcases h𝔱 with rfl | rfl
+    · exact TransportRule.ax_transport_one hi
+    · exact TransportRule.mean_transport_one hr hG hi
+  have h := H hS 𝔱 h𝔱 hi 1 V hα₀ hα y₁
+    (fun z μ ν _ ↦ by rw [plaqDev_one, NNReal.coe_zero]; positivity) hP
+    (fun z hz ↦ (htr z hz).trans (h1 z).symm) ρ z hz hz'
+  simpa using h
 
 /-- **`lem:axial-smallness` between two blocks, with the reference field of `cor:axial-straight`**
 (Core, the case "Bonds between the blocks" of the proof, for the rules `ax` and `m`): there are

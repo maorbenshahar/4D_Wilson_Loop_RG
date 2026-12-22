@@ -43,6 +43,7 @@ import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
+import CoreLean.WilsonLoop.Core.AxialSmallness
 import CoreLean.WilsonLoop.Core.AxialStraightAverages
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.AxialTree
