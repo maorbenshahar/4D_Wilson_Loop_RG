@@ -22,7 +22,8 @@ decimation, such as the block averages, are covered.
 The gradient of the `0`-forms is the first example (`boxGradientSymbol`):
 `(σ(p) w)(μ, t) = a⁻¹ (e^{ip_μ [t_μ = s - 1]} w(t + e_μ mod s) - w(t))`, the forward difference in
 the box with the phase `e^{ip_μ}` where it wraps; it is injective at the momenta `p ∉ 2πℤ^d`
-(`boxGradientSymbol_injective`), whose phases `e^{ip_μ}` are not all `1`.
+(`boxGradientSymbol_injective`), whose phases `e^{ip_μ}` are not all `1`, and at the periods its
+kernel is the constants (`ker_boxGradientSymbol_of_mem`).
 
 ## Main definitions
 
@@ -45,6 +46,7 @@ the box with the phase `e^{ip_μ}` where it wraps; it is injective at the moment
   forward difference inside the box, with the phase `e^{ip_μ}` at the wrap.
 * `boxGradientSymbol_injective`, `boxGradientSymbol_injective_iff`: it is injective exactly at
   `p ∉ 2πℤ^d`, for `a ≠ 0`.
+* `ker_boxGradientSymbol_of_mem`: at `p ∈ 2πℤ^d` its kernel is the constants.
 * `EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one`: the periods are the momenta whose
   phases `e^{ip_μ}` are `1`.
 
@@ -314,12 +316,27 @@ theorem EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one {ι : Type*}
     push_cast
     linear_combination -hn
 
+/-- **A function in the kernel of the gradient symbol is constant along every direction inside
+the box**: `σ(p) w = 0` makes the forward differences of `w` along `μ` vanish inside the box
+(`boxGradientSymbol_apply_of_lt`). -/
+theorem apply_update_eq_of_boxGradientSymbol_eq_zero {a : ℂ} (ha : a ≠ 0)
+    {p : EuclideanSpace ℝ (Fin d)} {w : (Fin d → Fin s) → V} (hw : boxGradientSymbol s a p w = 0)
+    (μ : Fin d) (t : Fin d → Fin s) (r : ℕ) (hr : r < s) :
+    w (Function.update t μ ⟨r, hr⟩) =
+      w (Function.update t μ ⟨0, Nat.pos_of_ne_zero (NeZero.ne s)⟩) := by
+  induction r with
+  | zero => rfl
+  | succ r ih =>
+    have := congrFun hw (μ, Function.update t μ ⟨r, by omega⟩)
+    rw [boxGradientSymbol_apply_of_lt a p w (by simpa using hr), Pi.zero_apply,
+      smul_eq_zero] at this
+    simpa [ha, sub_eq_zero, ih (by omega)] using this
+
 /-- **The gradient symbol is injective off the periods** (Supplement `S-sec:symbols`: the
 propagators of the levels are the inverses of `σ(p)^* σ(p)` off `p ≡ 0`): if `σ(p) w = 0`, `w` is
-constant along every direction `μ` of the box, and equal to `e^{ip_μ}` times itself where the
-direction wraps; at `p ∉ 2πℤ^d` some `e^{ip_μ} ≠ 1`
-(`EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one`),
-so `w = 0`. -/
+constant along every direction `μ` of the box (`apply_update_eq_of_boxGradientSymbol_eq_zero`),
+and equal to `e^{ip_μ}` times itself where the direction wraps; at `p ∉ 2πℤ^d` some
+`e^{ip_μ} ≠ 1` (`EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one`), so `w = 0`. -/
 theorem boxGradientSymbol_injective {a : ℂ} (ha : a ≠ 0) {p : EuclideanSpace ℝ (Fin d)}
     (hp : p ∉ EuclideanSpace.cubicLattice (Fin d) Real.pi) :
     Function.Injective (boxGradientSymbol (V := V) s a p) := by
@@ -327,20 +344,11 @@ theorem boxGradientSymbol_injective {a : ℂ} (ha : a ≠ 0) {p : EuclideanSpace
   intro w hw
   obtain ⟨μ, hμ⟩ := not_forall.1 (mt EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one.2 hp)
   have hs : 0 < s := Nat.pos_of_ne_zero (NeZero.ne s)
-  have h (t : Fin d → Fin s) : boxGradientSymbol s a p w (μ, t) = 0 := by rw [hw]; rfl
-  -- `w` is constant along `μ`
-  have hconst (t : Fin d → Fin s) (r : ℕ) (hr : r < s) :
-      w (Function.update t μ ⟨r, hr⟩) = w (Function.update t μ ⟨0, hs⟩) := by
-    induction r with
-    | zero => rfl
-    | succ r ih =>
-      have := h (Function.update t μ ⟨r, by omega⟩)
-      rw [boxGradientSymbol_apply_of_lt a p w (by simpa using hr), smul_eq_zero] at this
-      simpa [ha, sub_eq_zero, ih (by omega)] using this
-  -- and `e^{ip_μ}` times itself where it wraps
+  have hconst := apply_update_eq_of_boxGradientSymbol_eq_zero ha hw μ
+  -- `w` is `e^{ip_μ}` times itself where it wraps
   have hwrap (t : Fin d → Fin s) : w (Function.update t μ ⟨0, hs⟩) = 0 := by
-    have := h (Function.update t μ ⟨s - 1, by omega⟩)
-    rw [boxGradientSymbol_apply_of_eq a p w (by simp; omega), smul_eq_zero] at this
+    have := congrFun hw (μ, Function.update t μ ⟨s - 1, by omega⟩)
+    rw [boxGradientSymbol_apply_of_eq a p w (by simp; omega), Pi.zero_apply, smul_eq_zero] at this
     simp only [inv_eq_zero, ha, false_or, Function.update_idem,
       hconst t (s - 1) (by omega), sub_eq_zero] at this
     have h1 : (Complex.exp (Complex.I * p μ) - 1) • w (Function.update t μ ⟨0, hs⟩) = 0 := by
@@ -350,23 +358,58 @@ theorem boxGradientSymbol_injective {a : ℂ} (ha : a ≠ 0) {p : EuclideanSpace
   have := hconst t (t μ) (t μ).isLt
   rwa [Fin.eta, Function.update_eq_self, hwrap] at this
 
+/-- **At the periods the gradient symbol vanishes on the constants**: all the phases are `1`
+(`EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one`). -/
+theorem boxGradientSymbol_const_of_mem {p : EuclideanSpace ℝ (Fin d)}
+    (hp : p ∈ EuclideanSpace.cubicLattice (Fin d) Real.pi) (a : ℂ) (v : V) :
+    boxGradientSymbol s a p (fun _ ↦ v) = 0 := by
+  funext ⟨μ, t⟩
+  rcases Nat.lt_or_eq_of_le (Nat.succ_le_of_lt (t μ).isLt) with hlt | heq
+  · simp [boxGradientSymbol_apply_of_lt a p _ hlt]
+  · simp [boxGradientSymbol_apply_of_eq a p _ heq,
+      EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one.1 hp μ]
+
 /-- **The gradient symbol is injective exactly off the periods**, for nonzero values: at
-`p ∈ 2πℤ^d` all the phases are `1` and the constants are in its kernel
-(`boxGradientSymbol_injective`). -/
+`p ∈ 2πℤ^d` the constants are in its kernel (`boxGradientSymbol_const_of_mem`,
+`boxGradientSymbol_injective`). -/
 theorem boxGradientSymbol_injective_iff [Nontrivial V] {a : ℂ} (ha : a ≠ 0)
     {p : EuclideanSpace ℝ (Fin d)} :
     Function.Injective (boxGradientSymbol (V := V) s a p) ↔
       p ∉ EuclideanSpace.cubicLattice (Fin d) Real.pi := by
   refine ⟨fun h hp ↦ ?_, boxGradientSymbol_injective ha⟩
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
-  have hw : boxGradientSymbol s a p (fun _ ↦ v) = 0 := by
-    funext ⟨μ, t⟩
-    rcases Nat.lt_or_eq_of_le (Nat.succ_le_of_lt (t μ).isLt) with hlt | heq
-    · simp [boxGradientSymbol_apply_of_lt a p _ hlt]
-    · simp [boxGradientSymbol_apply_of_eq a p _ heq,
-        EuclideanSpace.mem_cubicLattice_pi_iff_forall_exp_eq_one.1 hp μ]
-  exact hv (congrFun (h (hw.trans (map_zero _).symm))
+  exact hv (congrFun (h ((boxGradientSymbol_const_of_mem hp a v).trans (map_zero _).symm))
     fun _ ↦ ⟨0, Nat.pos_of_ne_zero (NeZero.ne s)⟩)
+
+/-- **At the periods the kernel of the gradient symbol is the constants**, for nonzero values
+(Supplement `S-sec:symbols`, "Cosets": the gradient is injective except on the constants): a
+function in the kernel is constant along every direction of the box
+(`apply_update_eq_of_boxGradientSymbol_eq_zero`), so constant, and the constants are in the kernel
+(`boxGradientSymbol_const_of_mem`). -/
+theorem ker_boxGradientSymbol_of_mem {a : ℂ} (ha : a ≠ 0) {p : EuclideanSpace ℝ (Fin d)}
+    (hp : p ∈ EuclideanSpace.cubicLattice (Fin d) Real.pi) :
+    LinearMap.ker (boxGradientSymbol (V := V) s a p) =
+      LinearMap.range (LinearMap.pi fun _ : Fin d → Fin s ↦ (LinearMap.id : V →ₗ[ℂ] V)) := by
+  ext w
+  simp only [LinearMap.mem_ker, LinearMap.mem_range]
+  refine ⟨fun hw ↦ ⟨w 0, ?_⟩, ?_⟩
+  · -- `w` takes the same values at points which agree off a finite set of directions
+    have key (S : Finset (Fin d)) : ∀ t t' : Fin d → Fin s, (∀ ν ∉ S, t ν = t' ν) → w t = w t' := by
+      induction S using Finset.induction_on with
+      | empty => exact fun t t' h ↦ congrArg w (funext fun ν ↦ h ν (Finset.notMem_empty ν))
+      | insert μ S _ ih =>
+        intro t t' h
+        have hμ := apply_update_eq_of_boxGradientSymbol_eq_zero ha hw μ t
+        rw [← Function.update_eq_self μ t, ← Fin.eta (t μ) (t μ).isLt, hμ, ← hμ (t' μ) (t' μ).isLt,
+          Fin.eta]
+        refine ih _ _ fun ν hν ↦ ?_
+        rcases eq_or_ne ν μ with rfl | hνμ
+        · simp
+        · rw [Function.update_of_ne hνμ]
+          exact h ν (by simp [hνμ, hν])
+    exact funext fun t ↦ key Finset.univ 0 t (by simp)
+  · rintro ⟨v, rfl⟩
+    exact boxGradientSymbol_const_of_mem hp a v
 
 end Gradient
 

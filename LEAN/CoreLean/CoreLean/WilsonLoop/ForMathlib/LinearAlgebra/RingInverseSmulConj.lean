@@ -42,6 +42,7 @@ theorem LinearEquiv.ringInverse_conj {R M M' : Type*} [CommSemiring R] [AddCommM
 
 /-- **The conjugation by a linear equivalence preserves and reflects the units**: `e.conj` is a
 ring isomorphism of the endomorphism rings (`LinearEquiv.conjRingEquiv`). -/
+@[simp]
 theorem LinearEquiv.isUnit_conj_iff {R M M' : Type*} [CommSemiring R] [AddCommMonoid M]
     [Module R M] [AddCommMonoid M'] [Module R M'] (e : M ≃ₗ[R] M') {f : Module.End R M} :
     IsUnit (e.conj f) ↔ IsUnit f :=

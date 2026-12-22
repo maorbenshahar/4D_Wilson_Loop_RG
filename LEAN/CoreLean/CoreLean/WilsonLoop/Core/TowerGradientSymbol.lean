@@ -28,6 +28,7 @@ the cosets off `ℤp`.
 * `ZeroCouplingSetting.hasFibreSymbol_chainLevelGaugeAction_one`: `D̄_j(1)` has the fibre symbol
   `levelGaugeSymbol` along the chain.
 * `ZeroCouplingSetting.levelGaugeSymbol_injective`: it is injective at `p ≢ 0`.
+* `ZeroCouplingSetting.ker_levelGaugeSymbol_zero`: at `p = 0` its kernel is the constants.
 * `ZeroCouplingSetting.hasFibreSymbol_adjoint_chainLevelGaugeAction_one`,
   `ZeroCouplingSetting.hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one`: `D̄_j(1)ᵀ` and
   `D̄_j(1)ᵀ D̄_j(1)` have the symbols `σ(p)^*` and `σ(p)^* σ(p)`.
@@ -101,6 +102,19 @@ theorem levelGaugeSymbol_injective (n j : ℕ) {p : EuclideanSpace ℝ (Fin 4)}
   haveI := P.neZero_pow (n + 1 - j)
   boxGradientSymbol_injective (Complex.ofReal_ne_zero.2 (pow_ne_zero _
     (Nat.cast_ne_zero.2 P.odd_L.pos.ne'))) hp
+
+/-- **At `p = 0` the kernel of the symbol of `D̄_j(1)` is the constants** (Supplement
+`S-sec:symbols`, "Cosets"; `ker_boxGradientSymbol_of_mem`): the symbol is injective only off the
+periods (`levelGaugeSymbol_injective`), and the conditions on the kernels of a setting of the
+Landau operators at `p = 0` hold without injectivity
+(`landauKernelConditions_levelSymbols_zero`). -/
+theorem ker_levelGaugeSymbol_zero (n j : ℕ) :
+    LinearMap.ker (P.levelGaugeSymbol n j 0) =
+      LinearMap.range (LinearMap.pi fun _ : Fin 4 → Fin (L ^ (n + 1 - j)) ↦
+        (LinearMap.id : G.lieCSubmodule G.lieInput_of_compactSpace →ₗ[ℂ] _)) :=
+  haveI := P.neZero_pow (n + 1 - j)
+  ker_boxGradientSymbol_of_mem (Complex.ofReal_ne_zero.2 (pow_ne_zero _
+    (Nat.cast_ne_zero.2 P.odd_L.pos.ne'))) (zero_mem _)
 
 /-- **The symbol of `D̄_j(1)` is the symbol of the limit kernel of the gradient** of the level
 (`kernelSymbol_stencilKernel_eq_boxStencilSymbol`, `boxStencilSymbol_unitShift_d0Coeff`), in the

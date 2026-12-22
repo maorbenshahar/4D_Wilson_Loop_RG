@@ -391,6 +391,9 @@ import CoreLean.WilsonLoop.Core.LandauFieldLinear
 import CoreLean.WilsonLoop.Core.LandauGaugeComponents
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
+import CoreLean.WilsonLoop.Core.LandauKernelConditions
+import CoreLean.WilsonLoop.Core.LandauKernelConditionsBloch
+import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
 import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates

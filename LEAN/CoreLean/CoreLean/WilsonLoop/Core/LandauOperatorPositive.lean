@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ExactDecomposition
+import CoreLean.WilsonLoop.Core.LandauKernelConditions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
@@ -109,10 +110,10 @@ def landauOperator (h : Module.End 𝕜 X) (D : Y →ₗ[𝕜] X) (Q : X →ₗ[
 
 /-- **The setting of the Landau operators** (Core `thm:propagators`(i) at `U = 1`; Supplement
 `S-sec:symbols`, "Cosets"): the identities of the linear setting (`IsLinearGaugeIdentities`), with
-the conditions on the kernels which make `Δ_𝖺` positive definite: a harmonic form (`h k = 0`,
-`Dᵀ k = 0`) whose average is exact vanishes, the kernel of `D̄` is contained in `P(ker D)`, and
-`D` and `P` have no common kernel.  At `U = 1` the kernel of `D` is the constants, the harmonic
-forms are constant, and their averages are not exact.
+the conditions on the kernels which make `Δ_𝖺` positive definite (`LandauKernelConditions`, for
+`Dₐ = Dᵀ`): a harmonic form (`h k = 0`, `Dᵀ k = 0`) whose average is exact vanishes, the kernel of
+`D̄` is contained in `P(ker D)`, and `D` and `P` have no common kernel.  At `U = 1` the kernel of
+`D` is the constants, the harmonic forms are constant, and their averages are not exact.
 
 The positivity of `Δ_𝖺` uses of `P` only that it is onto.  The setting bundles `P Pᵀ = 1` instead,
 as `IsLinearGaugeIdentities` does: it is a closed condition, which passes from the fibres of the
@@ -120,10 +121,8 @@ operators of the tori to their symbols at every momentum, where the setting is a
 (Supplement `S-sec:symbols`, "Symbols"), while surjectivity is not. -/
 structure IsLandauGaugeSetting (D : Y →ₗ[𝕜] X) (h : X →ₗ[𝕜] X) (Q : X →ₗ[𝕜] Z)
     (P : Y →ₗ[𝕜] Ybar) (Dbar : Ybar →ₗ[𝕜] Z) : Prop
-    extends IsLinearGaugeIdentities D h Q P Dbar where
-  eq_zero_of_harmonic : ∀ k, h k = 0 → D.adjoint k = 0 → Q k ∈ range Dbar → k = 0
-  ker_Dbar_le : ker Dbar ≤ (ker D).map P
-  eq_zero_of_ker_D_ker_P : ∀ y, D y = 0 → P y = 0 → y = 0
+    extends IsLinearGaugeIdentities D h Q P Dbar,
+      LandauKernelConditions D D.adjoint h Q P Dbar
 
 variable {h : Module.End 𝕜 X} {D : Y →ₗ[𝕜] X} {Q : X →ₗ[𝕜] Z} {P : Y →ₗ[𝕜] Ybar}
   {Dbar : Ybar →ₗ[𝕜] Z} {a b : ℝ}

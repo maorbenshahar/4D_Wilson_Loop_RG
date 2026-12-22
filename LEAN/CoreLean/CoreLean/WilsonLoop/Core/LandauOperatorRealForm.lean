@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
@@ -23,7 +24,7 @@ and relates them to the abstract operators in two ways:
 * transported to the complex inner product spaces `RealForm.WithInner`, they are the operators of
   `Core/LandauOperatorPositive.lean` of the transported maps
   (`RealForm.toWithInner_conj_landauOperator`), so that in a setting of the Landau operators
-  `Δ_𝖺` is positive definite (`RealForm.isPosDef_landauOperator`);
+  `Δ_𝖺` is positive definite (`RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`);
 * the complex extensions of the operators of real inner product spaces are the operators of the
   extensions (`RealForm.extend_landauOperator`).
 
@@ -39,10 +40,9 @@ and relates them to the abstract operators in two ways:
   `RealForm.toWithInner_conj_landauOperator`: the transports are the abstract operators.
 * `RealForm.isLinearGaugeIdentities_iff`: the identities of a setting, read on the maps of the
   complexifications.
-* `RealForm.isLandauGaugeSetting_of_isLinearGaugeIdentities`: a setting, from the identities and
-  the conditions on the kernels of the maps of the complexifications.
-* `RealForm.isPosDef_landauOperator`: **`Δ_𝖺` is positive definite** where the transported maps
-  form a setting of the Landau operators.
+* `RealForm.isLandauGaugeSetting_iff`: a setting, read on the maps of the complexifications.
+* `RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`: **`Δ_𝖺` is positive definite** where
+  the transported maps form a setting of the Landau operators.
 * `RealForm.extend_constraintLaplacian`, `RealForm.extend_landauProjection`,
   `RealForm.extend_landauOperator`: the extensions of the real operators.
 * `RealForm.continuous_landauOperator`: `Δ_𝖺` depends continuously on the maps where the inverses
@@ -156,9 +156,12 @@ def IsLinearGaugeIdentities (eX : RealForm EX VX) (eY : RealForm EY VY) (eYb : R
 /-- **A setting of the Landau operators in complexifications** (Core `thm:propagators`(i); the
 symbols of the operators of the levels at a momentum): the maps transported to the complex inner
 product spaces `RealForm.WithInner` form a setting `IsLandauGaugeSetting`.  Then `Δ_𝖺` is
-positive definite (`RealForm.isPosDef_landauOperator`) and the inverses in it are taken at units
-(`RealForm.isUnit_constraintLaplacian`,
-`RealForm.isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`). -/
+positive definite (`RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`) and the inverses in it
+are taken at units (`RealForm.IsLandauGaugeSetting.isUnit_constraintLaplacian`,
+`RealForm.IsLandauGaugeSetting.isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`).  It is the
+identities of a setting and the conditions on the kernels of the maps of the complexifications
+(`RealForm.isLandauGaugeSetting_iff`, `RealForm.IsLandauGaugeSetting.isLinearGaugeIdentities`,
+`RealForm.IsLandauGaugeSetting.landauKernelConditions`). -/
 def IsLandauGaugeSetting (eX : RealForm EX VX) (eY : RealForm EY VY) (eYb : RealForm EYb VYb)
     (eZ : RealForm EZ VZ) (D : VY →ₗ[ℂ] VX) (h : Module.End ℂ VX) (Q : VX →ₗ[ℂ] VZ)
     (P : VY →ₗ[ℂ] VYb) (Dbar : VYb →ₗ[ℂ] VZ) : Prop :=
@@ -195,47 +198,44 @@ theorem isLinearGaugeIdentities_iff {h : Module.End ℂ VX} {D : VY →ₗ[ℂ] 
   · exact ⟨eX.isPositive_conj_iff.2 ⟨hh, hpos⟩, hD.2 h₁, hP.2 h₂, hQ.2 h₃⟩
 
 omit [FiniteDimensional ℝ EZ] in
-/-- **A setting of the Landau operators, from the maps of the complexifications**: the identities
-of a setting, with the conditions on the kernels read on the maps `D`, `h`, `Q`, `P`, `D̄` of the
-complexifications and the adjoint `D^*` for the extended inner products (`RealForm.adjoint`,
-`RealForm.linearMap_adjoint_arrowCongr`). -/
-theorem isLandauGaugeSetting_of_isLinearGaugeIdentities {h : Module.End ℂ VX} {D : VY →ₗ[ℂ] VX}
-    {Q : VX →ₗ[ℂ] VZ} {P : VY →ₗ[ℂ] VYb} {Dbar : VYb →ₗ[ℂ] VZ}
-    (hI : eX.IsLinearGaugeIdentities eY eYb eZ D h Q P Dbar)
-    (harm : ∀ k, h k = 0 → eY.adjoint eX D k = 0 → Q k ∈ LinearMap.range Dbar → k = 0)
-    (hker : LinearMap.ker Dbar ≤ (LinearMap.ker D).map P)
-    (hDP : ∀ y, D y = 0 → P y = 0 → y = 0) :
-    eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar := by
-  unfold IsLandauGaugeSetting
-  exact
-  { toIsLinearGaugeIdentities := hI
-    eq_zero_of_harmonic k hk hDk hQk := by
-      rw [linearMap_adjoint_arrowCongr] at hDk
-      rw [LinearEquiv.conj] at hk
-      simp only [LinearEquiv.arrowCongr_apply, LinearEquiv.map_eq_zero_iff] at hk hDk
-      obtain ⟨w, hw⟩ := hQk
-      rw [LinearEquiv.arrowCongr_apply, LinearEquiv.arrowCongr_apply,
-        eZ.toWithInner.injective.eq_iff] at hw
-      exact eX.toWithInner.symm.map_eq_zero_iff.1 (harm _ hk hDk ⟨_, hw⟩)
-    ker_Dbar_le y hy := by
-      rw [mem_ker, LinearEquiv.arrowCongr_apply, LinearEquiv.map_eq_zero_iff] at hy
-      obtain ⟨x, hx, hxy⟩ := hker hy
-      refine ⟨eY.toWithInner x, ?_, ?_⟩
-      · rw [SetLike.mem_coe, mem_ker, LinearEquiv.arrowCongr_apply, LinearEquiv.symm_apply_apply,
-          mem_ker.1 hx, map_zero]
-      · rw [LinearEquiv.arrowCongr_apply, LinearEquiv.symm_apply_apply, hxy,
-          LinearEquiv.apply_symm_apply]
-    eq_zero_of_ker_D_ker_P y hDy hPy := by
-      simp only [LinearEquiv.arrowCongr_apply, LinearEquiv.map_eq_zero_iff] at hDy hPy
-      exact eY.toWithInner.symm.map_eq_zero_iff.1 (hDP _ hDy hPy) }
+/-- **A setting of the Landau operators, read in complexifications**: the identities of a
+setting, with the conditions on the kernels of the maps `D`, `h`, `Q`, `P`, `D̄` of the
+complexifications and the adjoint `D^*` for the extended inner products
+(`LandauKernelConditions.arrowCongr_iff`, `RealForm.linearMap_adjoint_arrowCongr`). -/
+theorem isLandauGaugeSetting_iff {h : Module.End ℂ VX} {D : VY →ₗ[ℂ] VX} {Q : VX →ₗ[ℂ] VZ}
+    {P : VY →ₗ[ℂ] VYb} {Dbar : VYb →ₗ[ℂ] VZ} :
+    eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar ↔
+      eX.IsLinearGaugeIdentities eY eYb eZ D h Q P Dbar ∧
+        CoreLean.WilsonLoop.LandauKernelConditions D (eY.adjoint eX D) h Q P Dbar := by
+  unfold IsLandauGaugeSetting IsLinearGaugeIdentities
+  rw [← CoreLean.WilsonLoop.LandauKernelConditions.arrowCongr_iff eX.toWithInner eY.toWithInner
+    eYb.toWithInner eZ.toWithInner, ← linearMap_adjoint_arrowCongr]
+  exact ⟨fun hS ↦ ⟨hS.toIsLinearGaugeIdentities, hS.toLandauKernelConditions⟩,
+    fun hS ↦ { hS.1, hS.2 with }⟩
+
+namespace IsLandauGaugeSetting
+
+variable {h : Module.End ℂ VX} {D : VY →ₗ[ℂ] VX} {Q : VX →ₗ[ℂ] VZ} {P : VY →ₗ[ℂ] VYb}
+  {Dbar : VYb →ₗ[ℂ] VZ}
+
+omit [FiniteDimensional ℝ EZ] in
+/-- **A setting satisfies the identities of a setting** (`RealForm.isLandauGaugeSetting_iff`). -/
+theorem isLinearGaugeIdentities (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) :
+    eX.IsLinearGaugeIdentities eY eYb eZ D h Q P Dbar :=
+  (isLandauGaugeSetting_iff.1 hS).1
+
+omit [FiniteDimensional ℝ EZ] in
+/-- **A setting satisfies the conditions on the kernels** of the maps of the complexifications,
+with the adjoint `D^*` for the extended inner products (`RealForm.isLandauGaugeSetting_iff`). -/
+theorem landauKernelConditions (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) :
+    CoreLean.WilsonLoop.LandauKernelConditions D (eY.adjoint eX D) h Q P Dbar :=
+  (isLandauGaugeSetting_iff.1 hS).2
 
 /-- **`Δ_𝖺` of a complexification is positive definite** (Core `thm:propagators`(i)) in a setting
 of the Landau operators, for `a, b > 0` (`IsLandauGaugeSetting.inner_landauOperator_pos`,
 `RealForm.isPosDef_iff`). -/
-theorem isPosDef_landauOperator {h : Module.End ℂ VX} {D : VY →ₗ[ℂ] VX} {Q : VX →ₗ[ℂ] VZ}
-    {P : VY →ₗ[ℂ] VYb} {Dbar : VYb →ₗ[ℂ] VZ}
-    (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    eX.IsPosDef (eX.landauOperator eY eYb eZ h D Q P a b) :=
+theorem isPosDef_landauOperator (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) {a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b) : eX.IsPosDef (eX.landauOperator eY eYb eZ h D Q P a b) :=
   eX.isPosDef_iff.2 fun _ hx ↦ by
     rw [toWithInner_conj_landauOperator]
     exact CoreLean.WilsonLoop.IsLandauGaugeSetting.inner_landauOperator_pos hS ha hb hx
@@ -243,28 +243,27 @@ theorem isPosDef_landauOperator {h : Module.End ℂ VX} {D : VY →ₗ[ℂ] VX} 
 omit [FiniteDimensional ℝ EZ] in
 /-- **`Δ'_𝖺` of a complexification is invertible** in a setting of the Landau operators, for
 `a > 0` (`IsLandauGaugeSetting.isUnit_constraintLaplacian`). -/
-theorem isUnit_constraintLaplacian {h : Module.End ℂ VX} {D : VY →ₗ[ℂ] VX} {Q : VX →ₗ[ℂ] VZ}
-    {P : VY →ₗ[ℂ] VYb} {Dbar : VYb →ₗ[ℂ] VZ}
-    (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) {a : ℝ} (ha : 0 < a) :
-    IsUnit (eY.constraintLaplacian eX eYb D P a) := by
+theorem isUnit_constraintLaplacian (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) {a : ℝ}
+    (ha : 0 < a) : IsUnit (eY.constraintLaplacian eX eYb D P a) := by
   rw [← eY.toWithInner.isUnit_conj_iff, toWithInner_conj_constraintLaplacian]
   exact CoreLean.WilsonLoop.IsLandauGaugeSetting.isUnit_constraintLaplacian hS ha
 
 omit [FiniteDimensional ℝ EZ] in
 /-- **`P G'² P^*` of a complexification is invertible** in a setting of the Landau operators, for
 `a > 0` (`isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`). -/
-theorem isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint {h : Module.End ℂ VX}
-    {D : VY →ₗ[ℂ] VX} {Q : VX →ₗ[ℂ] VZ} {P : VY →ₗ[ℂ] VYb} {Dbar : VYb →ₗ[ℂ] VZ}
+theorem isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint
     (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) {a : ℝ} (ha : 0 < a) :
     IsUnit (P ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb D P a) ∘ₗ
       Ring.inverse (eY.constraintLaplacian eX eYb D P a) ∘ₗ eY.adjoint eYb P) := by
   rw [← eYb.toWithInner.isUnit_conj_iff]
   have h := CoreLean.WilsonLoop.isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint
     (CoreLean.WilsonLoop.IsLandauGaugeSetting.isUnit_constraintLaplacian hS ha)
-    (CoreLean.WilsonLoop.IsLandauGaugeSetting.toIsLinearGaugeIdentities hS).surjective_P
+    (CoreLean.WilsonLoop.IsLinearGaugeIdentities.surjective_P hS.isLinearGaugeIdentities)
   rw [← toWithInner_conj_constraintLaplacian, LinearEquiv.ringInverse_conj,
     linearMap_adjoint_arrowCongr] at h
   exact h
+
+end IsLandauGaugeSetting
 
 end WithInner
 

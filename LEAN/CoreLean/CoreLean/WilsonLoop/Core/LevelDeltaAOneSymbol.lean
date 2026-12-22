@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolLandau
+import CoreLean.WilsonLoop.Core.LandauKernelConditionsBloch
 import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 import CoreLean.WilsonLoop.Core.TowerFeynmanSymbol
@@ -20,10 +21,7 @@ operators at every momentum (`isLandauGaugeSetting_levelSymbols`).
 * `ZeroCouplingSetting.isLandauGaugeSetting_levelSymbols`: the symbols of `D̄_0(1)`, `h(1)`,
   `Q_j(1)`, `P_j(1)`, `D̄_j(1)` form a setting of the Landau operators at every momentum; at
   `p ≡ 0` through `ZeroCouplingSetting.isLandauGaugeSetting_levelSymbols_zero`, whose conditions
-  on the kernels (`ZeroCouplingSetting.eq_zero_of_harmonic_levelSymbols_zero`,
-  `ZeroCouplingSetting.ker_levelGaugeSymbol_le_map_ker_levelSymbols_zero`,
-  `ZeroCouplingSetting.eq_zero_of_levelGaugeSymbol_eq_zero_of_levelSymbols_zero`) are
-  **sorried**.
+  on the kernels are `ZeroCouplingSetting.landauKernelConditions_levelSymbols_zero`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_levelDeltaAOne`: the fibres of the complex extension
   of `Δ_𝖺(1)` have a continuous periodic symbol, positive definite at every momentum.
 
@@ -56,21 +54,27 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 
 /-! ### The symbols form a setting of the Landau operators -/
 
-/-- **At the momentum `0` a harmonic form of the symbols vanishes** (Core `thm:propagators`(i) at
-`U = 1`; Supplement `S-sec:symbols`, "Cosets"): for symbols `h`, `Q` of `h(1)`, `Q_j(1)` along the
-chain, a field `k` of the cell with `h(0) k = 0` and `D̄_0(0)^* k = 0` whose image `Q(0) k` lies in
-the range of `D̄_j(0)` vanishes.  The momentum `0` is a momentum of every torus, so `h(0)`, `Q(0)`
-are the fibres of the operators at the plane wave `1`: the operators restricted to the fields
-invariant under the translations of the top lattice, the fields of the cell torus
-`(ℤ/L^{n+1})^4`; the condition holds on every torus (`isLandauGaugeSetting_one`) and restricts to
-the invariant fields.
+/-- **At the momentum `0` the symbols have the kernels of a setting of the Landau operators**
+(Core `thm:propagators`(i) at `U = 1`; Supplement `S-sec:symbols`, "Cosets"): for symbols `h`,
+`Q`, `P` of `h(1)`, `Q_j(1)`, `P_j(1)` along the chain, the maps `D̄_0(0)`, `D̄_0(0)^*`, `h(0)`,
+`Q(0)`, `P(0)`, `D̄_j(0)` satisfy the conditions on the kernels (`LandauKernelConditions`): a
+harmonic form with exact image vanishes, `ker D̄_j(0) ≤ P(0)(ker D̄_0(0))`, and `D̄_0(0)`, `P(0)`
+have no common kernel.  Here `D̄_0(0)` and `D̄_j(0)` are not injective: their kernels are the
+constants (`ker_levelGaugeSymbol_zero`), unlike at `p ≢ 0`.
 
-**Sorried**: the fibre at the momentum `0` as the restriction to the invariant fields is not yet
-formalised. -/
-theorem eq_zero_of_harmonic_levelSymbols_zero (n j : ℕ) (hj : j ≤ n + 1)
+The momentum `0` is a momentum of every torus, so the symbols at `0` are the fibres of the
+operators at the plane wave `1`: the operators restricted to the fields invariant under the
+translations of the top lattice, read on the cells.  The operators of every torus satisfy the
+conditions (`isLandauGaugeSetting_one`), and so do their complex extensions
+(`LandauKernelConditions.extendHom`) and the fibres of these, which commute with the translations
+(`LandauKernelConditions.blochFibre`: the witness of `ker D̄ ≤ P(ker D)` is averaged over the
+translations). -/
+theorem landauKernelConditions_levelSymbols_zero (n j : ℕ) (hj : j ≤ n + 1)
     {sh : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
     {sQ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
+    {sP : EuclideanSpace ℝ (Fin 4) → ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
     (hh : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.complexChainGaugeInvariantHessian n m 1) sh)
@@ -78,59 +82,42 @@ theorem eq_zero_of_harmonic_levelSymbols_zero (n j : ℕ) (hj : j ≤ n + 1)
       (fun m ↦ P.towerBondChart n m j hj)
       (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m j))) (seqComp (P.chainLevelStep n m 1) j)) sQ)
-    (k : Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) (hk : sh 0 k = 0)
-    (hDk : (cellForm (Fin 4 → Fin (L ^ (n + 1)))).adjoint
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) (P.levelGaugeSymbol n 0 0) k = 0)
-    (hQk : sQ 0 k ∈ LinearMap.range (P.levelGaugeSymbol n j 0)) : k = 0 :=
-  sorry
-
-/-- **At the momentum `0` the kernel of `D̄_j(0)` lies in `P(0)(ker D̄_0(0))`** (Core
-`thm:propagators`(i) at `U = 1`; Supplement `S-sec:symbols`, "Cosets"), for a symbol `P` of
-`P_j(1)` along the chain: the condition holds on every torus (`isLandauGaugeSetting_one`) and
-passes to the fields invariant under the translations, the fibres at the plane wave `1`, by
-averaging over the translations a field of `ker D̄_0` which witnesses it.
-
-**Sorried**: the fibre at the momentum `0` as the restriction to the invariant fields is not yet
-formalised. -/
-theorem ker_levelGaugeSymbol_le_map_ker_levelSymbols_zero (n j : ℕ) (hj : j ≤ n + 1)
-    {sP : EuclideanSpace ℝ (Fin 4) → ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
     (hP : HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerChart n m j hj)
       (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
         (cellForm (Site (P.levelSize n m j))) (seqComp (P.chainLevelGaugeAverage n m 1) j)) sP) :
-    LinearMap.ker (P.levelGaugeSymbol n j 0) ≤
-      (LinearMap.ker (P.levelGaugeSymbol n 0 0)).map (sP 0) :=
-  sorry
-
-/-- **At the momentum `0`, `D̄_0(0)` and `P(0)` have no common kernel** (Core
-`thm:propagators`(i) at `U = 1`; Supplement `S-sec:symbols`, "Cosets"), for a symbol `P` of
-`P_j(1)` along the chain: the condition holds on every torus (`isLandauGaugeSetting_one`) and
-restricts to the fields invariant under the translations, the fibres at the plane wave `1`.
-Unlike at `p ≢ 0`, `D̄_0(0)` is not injective: its kernel is the constants.
-
-**Sorried**: the fibre at the momentum `0` as the restriction to the invariant fields is not yet
-formalised. -/
-theorem eq_zero_of_levelGaugeSymbol_eq_zero_of_levelSymbols_zero (n j : ℕ) (hj : j ≤ n + 1)
-    {sP : EuclideanSpace ℝ (Fin 4) → ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
-      ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
-    (hP : HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.towerChart n m j hj)
-      (fun m ↦ (cellForm (Site (P.levelSize n m 0))).extendHom
-        (cellForm (Site (P.levelSize n m j))) (seqComp (P.chainLevelGaugeAverage n m 1) j)) sP)
-    (y : (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) (hDy : P.levelGaugeSymbol n 0 0 y = 0)
-    (hPy : sP 0 y = 0) : y = 0 :=
-  sorry
+    LandauKernelConditions (P.levelGaugeSymbol n 0 0)
+      ((cellForm (Fin 4 → Fin (L ^ (n + 1)))).adjoint
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) (P.levelGaugeSymbol n 0 0))
+      (sh 0) (sQ 0) (sP 0) (P.levelGaugeSymbol n j 0) := by
+  have hD := P.hasFibreSymbol_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
+  have hDa := P.hasFibreSymbol_adjoint_chainLevelGaugeAction_one n 0 (Nat.zero_le _)
+  have hDb := P.hasFibreSymbol_chainLevelGaugeAction_one n j hj
+  obtain ⟨m, hhm, hQm, hPm, hDm, hDam, hDbm⟩ :=
+    (hh.and (hQ.and (hP.and (hD.and (hDa.and hDb))))).exists
+  have : NeZero (Fintype.card (Site ((P.chainScales n m).cellNum (n + 1))) : ℂ) :=
+    ⟨Nat.cast_ne_zero.2 Fintype.card_ne_zero⟩
+  have hC := (((P.isLandauGaugeSetting_one (m := m) hj).toLandauKernelConditions.extendHom
+    (cellForm (Fin 4 × Site (P.levelSize n m 0))) (cellForm (Site (P.levelSize n m 0)))
+    (cellForm (Site (P.levelSize n m j))) (cellForm (Fin 4 × Site (P.levelSize n m j)))).blochFibre
+    (cX := P.towerBondChart n m 0 (Nat.zero_le _)) (cY := P.towerChart n m 0 (Nat.zero_le _))
+    (cYb := P.towerChart n m j hj) (cZ := P.towerBondChart n m j hj)
+    (P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one (Nat.zero_le _))
+    (P.isIntertwiningMap_translation_complexAdjointChainLevelGaugeAction_one (Nat.zero_le _))
+    P.isIntertwiningMap_translation_complexChainGaugeInvariantHessian_one
+    (P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj)
+    ((P.isIntertwiningMap_seqComp_chainLevelGaugeAverage_one hj).extendHom_translationL2 _ _)
+    (P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one hj) (planeWave 0))
+  rw [hDm 0, hDam 0, hhm 0, hQm 0, hPm 0, hDbm 0, torusMomentum_zero] at hC
+  exact hC
 
 /-- **At the momentum `0` the symbols form a setting of the Landau operators** (Core
 `thm:propagators`(i) at `U = 1`; Supplement `S-sec:symbols`, "Cosets"): for symbols `h`, `Q`, `P`
 of `h(1)`, `Q_j(1)`, `P_j(1)` along the chain, if their values at `p = 0` together with those
 `D̄_0(0)`, `D̄_j(0)` of the gradients satisfy the identities of a setting
 (`RealForm.IsLinearGaugeIdentities`; in `isLandauGaugeSetting_levelSymbols` they do, by
-`HasFibreSymbol.isLinearGaugeIdentities`), they form a setting (`RealForm.IsLandauGaugeSetting`).
-The conditions on the kernels are `eq_zero_of_harmonic_levelSymbols_zero`,
-`ker_levelGaugeSymbol_le_map_ker_levelSymbols_zero` and
-`eq_zero_of_levelGaugeSymbol_eq_zero_of_levelSymbols_zero`. -/
+`HasFibreSymbol.isLinearGaugeIdentities`), they form a setting (`RealForm.IsLandauGaugeSetting`):
+the conditions on the kernels hold at `0` (`landauKernelConditions_levelSymbols_zero`). -/
 theorem isLandauGaugeSetting_levelSymbols_zero (n j : ℕ) (hj : j ≤ n + 1)
     {sh : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
     {sQ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -156,10 +143,8 @@ theorem isLandauGaugeSetting_levelSymbols_zero (n j : ℕ) (hj : j ≤ n + 1)
       (cellForm (Fin 4 → Fin (L ^ (n + 1)))) (cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (P.levelGaugeSymbol n 0 0) (sh 0)
       (sQ 0) (sP 0) (P.levelGaugeSymbol n j 0) :=
-  RealForm.isLandauGaugeSetting_of_isLinearGaugeIdentities hI
-    (P.eq_zero_of_harmonic_levelSymbols_zero n j hj hh hQ)
-    (P.ker_levelGaugeSymbol_le_map_ker_levelSymbols_zero n j hj hP)
-    (P.eq_zero_of_levelGaugeSymbol_eq_zero_of_levelSymbols_zero n j hj hP)
+  RealForm.isLandauGaugeSetting_iff.2
+    ⟨hI, P.landauKernelConditions_levelSymbols_zero n j hj hh hQ hP⟩
 
 /-- **The symbols of the level `j` form a setting of the Landau operators at every momentum**
 (Core `thm:propagators`(i) at `U = 1`; Supplement `S-sec:symbols`, "Symbols", "Cosets"): for
@@ -175,7 +160,7 @@ symbols `D̄_0`, `D̄_j` of the gradients (`levelGaugeSymbol`), the maps `D̄_0(
   Laplacian of the components (`add_comp_adjoint_levelGaugeSymbol_eq_levelFeynmanSymbol`), positive
   definite there (`isPosDef_levelFeynmanSymbol`).
 * At `p ≡ 0` the symbols are those at `0` (periodicity), the fibres at the momentum `0`
-  (`isLandauGaugeSetting_levelSymbols_zero`, whose conditions on the kernels are sorried). -/
+  (`isLandauGaugeSetting_levelSymbols_zero`). -/
 theorem isLandauGaugeSetting_levelSymbols (n j : ℕ) (hj : j ≤ n + 1)
     {sh : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ)}
     {sQ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -224,9 +209,9 @@ theorem isLandauGaugeSetting_levelSymbols (n j : ℕ) (hj : j ≤ n + 1)
     exact P.isLandauGaugeSetting_levelSymbols_zero n j hj hh hQ hP (hI 0)
   -- off `p ≡ 0` the gradients are injective, and a harmonic form vanishes: `h(p) + D(p) D(p)^*`
   -- is the Laplacian of the components, positive definite
-  refine RealForm.isLandauGaugeSetting_of_isLinearGaugeIdentities (hI p) (fun k hk hk' _ ↦ ?_)
-    (by rw [LinearMap.ker_eq_bot.2 (P.levelGaugeSymbol_injective n j hp)]; exact bot_le)
-    fun y hy _ ↦ (injective_iff_map_eq_zero _).1 (P.levelGaugeSymbol_injective n 0 hp) y hy
+  refine RealForm.isLandauGaugeSetting_iff.2 ⟨hI p, fun k hk hk' _ ↦ ?_,
+    by rw [LinearMap.ker_eq_bot.2 (P.levelGaugeSymbol_injective n j hp)]; exact bot_le,
+    fun y hy _ ↦ (injective_iff_map_eq_zero _).1 (P.levelGaugeSymbol_injective n 0 hp) y hy⟩
   refine (P.isPosDef_levelFeynmanSymbol n (momentumDist_pos_iff.2 hp)).injective ?_
   rw [← P.add_comp_adjoint_levelGaugeSymbol_eq_levelFeynmanSymbol n hh hhc hhp p,
     LinearMap.add_apply, LinearMap.comp_apply, hk, hk', map_zero, zero_add, map_zero]
@@ -250,10 +235,9 @@ The symbol is `Δ_𝖺` of the symbols (`RealForm.landauOperator`): `h(1)`, `D =
 `P_j G'² P_jᵀ`, invertible on every torus (`isUnit_levelDeltaPOne`,
 `isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`), have the inverse symbols
 (`HasFibreSymbol.realFormLandauOperator`).  At every momentum the symbols form a setting of the
-Landau operators (`isLandauGaugeSetting_levelSymbols`, whose case `p ≡ 0` rests on sorried
-conditions on the kernels), so the inverses of the symbols are taken at units, continuously
-(`RealForm.continuous_landauOperator`), and `g(p)` is positive definite
-(`RealForm.isPosDef_landauOperator`).
+Landau operators (`isLandauGaugeSetting_levelSymbols`), so the inverses of the symbols are taken
+at units, continuously (`RealForm.continuous_landauOperator`), and `g(p)` is positive definite
+(`RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`).
 
 The positivity on every torus (`inner_levelDeltaAOne_pos`) does not determine the symbol at the
 momenta which are not those of a torus, which is why the conditions on the kernels are needed at
@@ -277,9 +261,9 @@ theorem exists_hasFibreSymbol_levelDeltaAOne (n j : ℕ) (hj : j ≤ n + 1) :
   have ha := P.aseq_div_L_pow_pos j
   have hb : 0 < ((L : ℝ) ^ (2 * j))⁻¹ := inv_pos.2 (P.L_pow_pos _)
   refine ⟨_, RealForm.continuous_landauOperator hhc (P.continuous_levelGaugeSymbol n 0) hQc hPc
-    (fun p ↦ RealForm.isUnit_constraintLaplacian (hS p) ha)
-    (fun p ↦ RealForm.isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint (hS p) ha) _,
-    fun ℓ hℓ p ↦ ?_, fun p ↦ RealForm.isPosDef_landauOperator (hS p) ha hb, ?_⟩
+    (fun p ↦ (hS p).isUnit_constraintLaplacian ha)
+    (fun p ↦ (hS p).isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint ha) _,
+    fun ℓ hℓ p ↦ ?_, fun p ↦ (hS p).isPosDef_landauOperator ha hb, ?_⟩
   · simp only [hhp ℓ hℓ p, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ, hQp ℓ hℓ p,
       hPp ℓ hℓ p]
   -- the symbol of `Δ_𝖺(1)`, by the symbols of the operators
