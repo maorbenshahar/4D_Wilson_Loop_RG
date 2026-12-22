@@ -68,10 +68,10 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_oldTestsHolds`: `lem:old-tests`
-  (sorried); `IsMinimalOrbit.exists_isOldTestsConstants` (`Core/OldTestsExistence.lean`): the
-  numbers of the lemma with the Core's choice of `c₈`, proved from it and the numbers of
-  `lem:localised-background`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_oldTestsHolds`: `lem:old-tests`,
+  and `IsMinimalOrbit.exists_isOldTestsConstants`: the numbers of the lemma with the Core's choice
+  of `c₈`, proved from it and the numbers of `lem:localised-background` (both in
+  `Core/OldTestsExistence.lean`, from the parts of `Core/OldTestsParts.lean`).
 * `OldTestsConstants.Holds.plaquetteTest_le`, `Holds.transport_lt`: (i);
   `Holds.softChi_plaquetteTest_eq_one`: the factors of `χ_n` equal one on the cubes of
   `Ω^∼_{n+1}`.
@@ -711,32 +711,6 @@ structure IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius
   `K` and `M_c`. -/
   holds : ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
     H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃
-
-/-- **`lem:old-tests`** (Core): for a compact connected group `G` and numbers `K` of
-`thm:minimiser` at which its conclusion holds (`MinimiserConstants.IsMinimalOrbit`), there are, for
-every block size `M_c = L^{eMc}` of the minimal sequences of the cubes beyond a bound, numbers
-`c₈ > 0`, `C₁₂ ≥ 0` and the rate `δ₂ > 0` at which the conclusion of the lemma holds for the tests
-of every cube system with the numbers `K` and `M_c`.  The numbers depend on `G`, `r_G`, `L`, `K`
-and `M_c` only.  The conclusion holds at every smaller numbers (`OldTestsConstants.Holds.mono`),
-so that `c₈` can be lowered to the Core's choice (`exists_isOldTestsConstants`).
-
-The numbers `a^v_0`, `a^v_1` of the tests are those of `K`: the "smaller `a^v_1` if necessary" of
-`thm:background-field` is absorbed by the choice of `c₈`.  If the proof needs a smaller `a^v_1` in
-the tests, the statement must change.
-
-The Core's proof: (i) compares, on `□^{∼2}`, the minimiser of a cube `□` of `𝗌_n` with that of the
-cube of `𝗌_{n+1}` containing it (`prop:comparison`, `lem:two-minimisers`), after bounding the
-deviation of `V_n` on the central bonds (`lem:central-bond`, `prop:relative-average-order`(vi))
-and the plaquettes of `V_n` (`prop:regular-averages`(ii)); the transports are bounded by
-`lem:moved-transports`(ii), (iii).  (ii) compares `U_{n+1}` with the minimisers of the cubes of
-`Ω_{n+1}` in the same way (`prop:comparison`, `cor:axial-straight`, `cor:moved-plaquette`,
-`lem:gauged-bound`), and (iii) is `lem:localised-background`(iii) with `Y = □'^{∼4}`. -/
-theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃ := by
-  sorry
 
 end MinimiserConstants
 
