@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
@@ -213,17 +214,16 @@ the complex extension of `S̃_j(1) = Q_j(1) Δ̃(1)⁻¹ Q_j(1)ᵀ` (`cosetLevel
 waves of the labels `q' ∉ ℤq` are a function `s(p')` of the momentum alone, periodic and
 continuous off `p' ≡ 0`, and `s(p')` is positive definite at `p' ≢ 0`.
 
-The proof: `s = q F⁻¹ q^*`, with `q` the symbol of the composite `Q_j(1)` of the steps
-(`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), `q^*` that of `Q_j(1)ᵀ`
-(`HasFibreSymbol.adjoint`), and `F` the symbol of the Feynman operator of the cosets `Δ̃(1)` off
-the coset `ℤq`: at `U = 1` it is `𝐇(1) + D(1) D(1)ᵀ + Q₀`, the Laplacian of the components off
-`ℤq`, with the symbol `σ₀^* σ₀` on each component (`levelFeynmanSymbol`,
-`isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one`), positive definite at
-`p ≢ 0` (`isPosDef_levelFeynmanSymbol`), so that `F⁻¹` is the symbol of `Δ̃(1)⁻¹`
-(`IsTorusSymbolAlong.blochFibre_ringInverse`).  The symbol of the composite is the composite of
-the symbols (`IsTorusSymbolAlong.blochFibre_comp`), and `q F⁻¹ q^* = (q^*)^* F⁻¹ q^*` is positive
-definite since `q(p)` is onto (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), so that
-`q(p)^*` is injective (`RealForm.IsPosDef.adjoint_comp_comp`). -/
+The proof: `s = q F⁻¹ q^*` (`RealForm.averageCovariance`), with `q` the symbol of the composite
+`Q_j(1)` of the steps (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`) and `F` the symbol of
+the Feynman operator of the cosets `Δ̃(1)` off the coset `ℤq`: at `U = 1` it is `𝐇(1) + D(1) D(1)ᵀ
++ Q₀`, the Laplacian of the components off `ℤq`, with the symbol `σ₀^* σ₀` on each component
+(`levelFeynmanSymbol`, `isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one`),
+positive definite at `p ≢ 0` (`isPosDef_levelFeynmanSymbol`), so that `F⁻¹` is the symbol of
+`Δ̃(1)⁻¹` (`IsTorusSymbolAlong.blochFibre_ringInverse`). The symbol of the covariance of the
+average is that of the symbols (`IsTorusSymbolAlong.blochFibre_realFormAverageCovariance`), and it
+is positive definite since `q(p)` is onto (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`,
+`RealForm.IsPosDef.averageCovariance`). -/
 theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j ≤ n + 1) :
     ∃ s : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
       IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
@@ -237,49 +237,24 @@ theorem exists_isTorusSymbolAlong_cosetLevelCovariance_one (n j : ℕ) (hj : j �
   have hreg (x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
       (hx : x ∈ torusSymbolRegularSet {0}) : 0 < momentumDist x.1 :=
     momentumDist_fst_pos_of_mem_torusSymbolRegularSet (Finset.mem_singleton_self 0) hx
-  -- the operators commute with the translations
-  have hQi (m : ℕ) :=
-    P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj (m := m)
-  have hQai (m : ℕ) :=
-    P.isIntertwiningMap_translation_complexAdjointSeqComp_chainLevelStep_one hj (m := m)
+  -- the Feynman operator commutes with the translations
   have hFi (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :=
     isIntertwiningMap_chainCosetFeynmanOperator_one (P := P) (m := m) (AddMonoidHom.id _)
       (planeWave q)
-  -- the symbols `q` of `Q_j(1)` and `q^*` of `Q_j(1)ᵀ`
-  have hQ := hq.isTorusSymbolAlong (K := fun m ↦ (P.chainScales n m).cellNum (n + 1)) hper
-    hc.continuousOn
-  have hca : Continuous fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (q p) :=
-    (RealForm.continuous_adjoint _ _).comp hc
-  have hQa := (hq.adjoint _ _ (.of_forall hQi)).isTorusSymbolAlong
-    (K := fun m ↦ (P.chainScales n m).cellNum (n + 1)) (fun ℓ hℓ p ↦ by simp only [hper ℓ hℓ])
-    hca.continuousOn
-  -- the symbol `F⁻¹` of `Δ̃(1)⁻¹`
-  have hFinv := ((P.isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one n
-    ).blochFibre_ringInverse
+  -- the symbol `q F⁻¹ q^*` of `S̃_j(1) = Q_j(1) Δ̃(1)⁻¹ Q_j(1)ᵀ`
+  have hS := IsTorusSymbolAlong.blochFibre_realFormAverageCovariance
+    (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+    (P.isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one n)
     (fun m q ↦ (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extend (hFi m q))
     (.of_forall fun m q ↦ (P.isUnit_chainCosetFeynmanOperator_one _ _).map
       (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendAlgHom)
-    fun x hx ↦ P.isUnit_levelFeynmanSymbol n (hreg x hx)).congr
-    (fun m q' q ↦ by rw [← RealForm.extend_ringInverse]) fun _ _ ↦ rfl
-  -- the symbol `q F⁻¹ q^*` of `S̃_j(1) = Q_j(1) Δ̃(1)⁻¹ Q_j(1)ᵀ`
-  have h₁ := hFinv.blochFibre_comp_of_isIntertwiningMap (.of_forall fun m q ↦
-    (isComplexification_bondTranslationRep _ _).isIntertwiningMap_extend (hFi m q).ringInverse) hQ
-  have h₂ := hQa.blochFibre_comp_of_isIntertwiningMap (.of_forall fun m _ ↦ hQai m) h₁
-  refine ⟨fun p ↦ q p ∘ₗ Ring.inverse (P.levelFeynmanSymbol n p) ∘ₗ
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (q p),
-    (h₂.mono (S' := {0}) (by decide)).congr (fun m q' q ↦ ?_) fun p' p ↦ ?_, fun p hp ↦ ?_⟩
-  · simp only [cosetLevelCovariance, ← RealForm.extendHom_self, ← RealForm.extendHom_comp,
-      LinearMap.comp_assoc]
-  · simp only [LinearMap.comp_assoc]
-    rfl
-  · have h := (P.isPosDef_levelFeynmanSymbol n hp).ringInverse.adjoint_comp_comp
-      (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))))
-      (RealForm.injective_adjoint_of_surjective
-        (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))))
-        (e' := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (hsurj p))
-    rwa [RealForm.adjoint_adjoint] at h
+    (fun x hx ↦ P.isUnit_levelFeynmanSymbol n (hreg x hx)) hq
+    (.of_forall fun m ↦
+      P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj (m := m)) hc hper
+  exact ⟨_, (hS.mono (S' := {0}) (by decide)).congr
+    (fun m q' q ↦ by rw [cosetLevelCovariance, RealForm.extend_averageCovariance
+      (cellForm (Fin 4 × Site (P.levelSize n m 0)))]) fun _ _ ↦ rfl,
+    fun p hp ↦ (P.isPosDef_levelFeynmanSymbol n hp).averageCovariance (hsurj p)⟩
 
 /-! ### The symbol of the ghost operator -/
 

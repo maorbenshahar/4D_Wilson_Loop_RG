@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.TowerFibres
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 
 /-!
@@ -106,14 +107,14 @@ abbrev chainCosetGhostOperator (n m : ℕ) (θ : H →+ Site ((P.chainScales n m
 /-- **The covariance of the cosets of the level `j`** (Supplement `S-eq:two-brackets`, the
 covariance `S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ` of the average, on the cosets as in `S-sec:symbols`):
 `S̃_j(U) = Q_j Δ̃(U)⁻¹ Q_jᵀ`, with the Feynman operator of the cosets `Δ̃`
-(`chainCosetFeynmanOperator`) and the composite `Q_j` of the steps of the levels at `U`.  On the
-blocks `𝒪 ≠ ℤp` it is `S` (`blochBlockMap_cosetLevelCovariance`), and it is invertible at `U = 1`
+(`chainCosetFeynmanOperator`) and the composite `Q_j` of the steps of the levels at `U`
+(`LinearMap.averageCovariance`).  On the blocks `𝒪 ≠ ℤp` it is `S`
+(`blochBlockMap_cosetLevelCovariance`), and it is invertible at `U = 1`
 (`isUnit_cosetLevelCovariance_one`). -/
 def cosetLevelCovariance (n m : ℕ) (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
     (ψ₀ : AddChar H ℂ) (U : Config N (P.chainScales n m).size) (j : ℕ) :
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j))) :=
-  seqComp (P.chainLevelStep n m U) j ∘ₗ (P.chainCosetFeynmanOperator n m θ ψ₀ U)⁻¹ʳ ∘ₗ
-    (seqComp (P.chainLevelStep n m U) j).adjoint
+  averageCovariance (P.chainCosetFeynmanOperator n m θ ψ₀ U) (seqComp (P.chainLevelStep n m U) j)
 
 /-- **The ghost operator of the cosets of the level `j`** (Supplement `S-eq:two-brackets`, the
 operator `D̄_jᵀ S⁻¹ D̄_j`, on the cosets as in `S-sec:symbols`):
@@ -185,7 +186,7 @@ positive (`isPositive_cosetFeynmanOperator_one`). -/
 theorem isPositive_cosetLevelCovariance_one (j : ℕ) :
     (P.cosetLevelCovariance n m θ ψ₀ 1 j).IsPositive := by
   rw [cosetLevelCovariance, chainCosetFeynmanOperator, towerConfig, Config.cast_one]
-  exact (isPositive_cosetFeynmanOperator_one _ _ ψ₀).ringInverse.conj_adjoint _
+  exact (isPositive_cosetFeynmanOperator_one _ _ ψ₀).averageCovariance _
 
 variable (θ ψ₀) in
 /-- **The Feynman operator of the cosets of the chain is invertible at `U = 1`**

@@ -25,9 +25,8 @@ unique (`HasFibreSymbol.unique`), so every such symbol is onto
 
 ## Main statements
 
-* `ZeroCouplingSetting.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one`,
-  `ZeroCouplingSetting.isIntertwiningMap_translation_complexAdjointSeqComp_chainLevelStep_one`: the
-  complex extensions of `Q_j(1)` and `Q_j(1)ᵀ` commute with the translations of `T^{(n+1)}`.
+* `ZeroCouplingSetting.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one`: the
+  complex extension of `Q_j(1)` commutes with the translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.exists_rightInverse_chainLevelStep_one`: a step has a right
   inverse commuting with the translations, with a continuous periodic symbol.
 * `ZeroCouplingSetting.surjective_of_hasFibreSymbol_chainLevelStep_one`: so a continuous periodic
@@ -89,18 +88,6 @@ theorem isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one {j : ℕ
       ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m j))) (seqComp (P.chainLevelStep n m 1) j)) :=
   (P.isIntertwiningMap_seqComp_chainLevelStep_one hj).extendHom_translationL2 _ _
-
-/-- **The complex extension of `Q_j(1)ᵀ` commutes with the translations of `T^{(n+1)}`.** -/
-theorem isIntertwiningMap_translation_complexAdjointSeqComp_chainLevelStep_one {j : ℕ}
-    (hj : j ≤ n + 1) :
-    (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
-        (Fin 4 × Site (P.levelSize n m j))).IsIntertwiningMap
-      (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
-        (Fin 4 × Site (P.levelSize n m 0)))
-      ((cellForm (Fin 4 × Site (P.levelSize n m j))).extendHom
-        (cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (seqComp (P.chainLevelStep n m 1) j).adjoint) :=
-  (P.isIntertwiningMap_seqComp_chainLevelStep_one hj).extendHom_adjoint_translationL2 _ _
 
 end Translations
 
