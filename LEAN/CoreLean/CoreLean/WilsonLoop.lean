@@ -172,6 +172,7 @@ import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
 import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 import CoreLean.WilsonLoop.Core.ComplexGaussian
+import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 import CoreLean.WilsonLoop.Core.CompressedDrazin
@@ -1282,6 +1283,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigens
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 import CoreLean.WilsonLoop.ForMathlib.Analysis.MeanInequalities
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.Exponential

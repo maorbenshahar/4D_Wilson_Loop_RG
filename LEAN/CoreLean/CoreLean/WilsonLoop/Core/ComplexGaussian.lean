@@ -37,7 +37,8 @@ in `CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
   invertibility of `Q` is `ContinuousLinearMap.isInvertible_complexDualMap`.
 * `lem:complex-gaussian`(ii): `integrable_cexp_neg_half_sub_smul`,
   `ComplexGaussianIntegrable.of_norm_le` and `complexGaussian_bound`
-  (`eq:complex-gaussian-bound`).
+  (`eq:complex-gaussian-bound`); the bound without a basis, and that of its factors, are in
+  `CoreLean/WilsonLoop/Core/ComplexGaussianBound.lean`.
 * `lem:complex-gaussian`(iii): `differentiableAt_complexGaussianIntegral`,
   `differentiableOn_complexGaussianIntegral`, and `DifferentiableOn.complexGaussianIntegral` for
   holomorphic families of forms and functionals.
