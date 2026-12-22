@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoxWeightLocality
 import CoreLean.WilsonLoop.Core.DataLocality
+import CoreLean.WilsonLoop.Core.GridParentCentre
 import CoreLean.WilsonLoop.Core.StageTests
 
 /-!
@@ -61,9 +62,10 @@ The separation of `X` and `Y` is only that distinct components are disjoint
 * `TransportRule.gaugeFixingFunction_congr`, `TransportRule.axialCutoff_congr`,
   `TransportRule.gaugeFixingWeight_congr_of_transport`: the gauge fixing reads the transports only;
   `TransportRule.gaugeFixingWeight_congr`: so it reads the field on the blocks of `𝖯'` only.
-* `CubeGrid.IsUnion.centre_mem_iff_centre_parent_mem`, `SupportField.fieldAverage_extend_apply_eq`:
-  the pieces of these functions read their arguments locally (with `bondDeviation_congr`,
-  `bondsDeviation_congr`, `bondLog_congr` of `Core/DeviationTest.lean`).
+* `SupportField.fieldAverage_extend_apply_eq`: the pieces of these functions read their arguments
+  locally (with `bondDeviation_congr`, `bondsDeviation_congr`, `bondLog_congr` of
+  `Core/DeviationTest.lean`, and `CubeGrid.IsUnion.centre_mem_iff_centre_parent_mem` of
+  `Core/GridParentCentre.lean`).
 
 ## Implementation notes
 
@@ -340,13 +342,6 @@ end Label
 section Congruences
 
 variable {G : GaugeGroup N}
-
-/-- **The centre of a cell lies in a union of cells of a coarser grid iff the centre of its parent
-does.**  Belongs next to `CubeGrid.IsUnion.mem_iff_centre` (`Core/SiteSets.lean`). -/
-theorem CubeGrid.IsUnion.centre_mem_iff_centre_parent_mem {m : ℕ} [NeZero m] {g g' : CubeGrid m}
-    {Z : Finset (Site m)} (hZ : g'.IsUnion Z) (h : g.side ∣ g'.side) (c : g.Idx) :
-    g.centre c ∈ Z ↔ g'.centre (CubeGrid.parent g g' c) ∈ Z := by
-  rw [hZ.mem_iff_centre, CubeGrid.cubeOf_centre_eq_parent h]
 
 /-- **The gauge-fixing function `𝐆(𝖯, V)` reads the transports `V(y, x)`, `x ∈ 𝖯'`, only** (Core,
 `eq:gauge-fixing-function`).  Belongs next to `TransportRule.gaugeFixingFunction`
