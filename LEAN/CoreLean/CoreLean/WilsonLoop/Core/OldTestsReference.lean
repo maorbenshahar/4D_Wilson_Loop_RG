@@ -60,7 +60,7 @@ order `n + 1`".  This file carries that proof out, from the lemma
   `def:cube-minimiser`, `def:step-regions`(iii).
 -/
 
-open Filter (atBot atTop eventually_ge_atTop eventually_le_atBot)
+open Filter (atBot atTop eventually_ge_atTop)
 
 open Finset
 
@@ -379,8 +379,8 @@ theorem IsLocalisedBackgroundConstants.referenceFieldHolds
 lemma (`OldTestsConstants.ReferenceFieldHolds`) holds at all small numbers `O` (a small `c₈`, a
 small rate `δ₂`, a large `C₁₂`) for the tests of every cube system with the numbers `K` and `M_c`.
 
-The numbers are those below `c₈ = min(a^v_1/(10 B₃ L²), a_∘/(3 L²))`,
-`C₁₂ = 10 K₃ C_c C_s B₃ L²` and the rate `δ₂` of numbers of `lem:localised-background`
+The numbers are those with `10 B₃ L² c₈ ≤ a^v_1`, `3 L² c₈ ≤ a_∘`, `10 K₃ C_c C_s B₃ L² ≤ C₁₂` and a
+rate at most the rate `δ₂` of numbers of `lem:localised-background`
 (`exists_isLocalisedBackgroundConstants`, `IsLocalisedBackgroundConstants.referenceFieldHolds`);
 the bound on `M_c` is that of these numbers, and `R₂ M₁ ≤ M_c` (`R₂_mul_M₁_le_pow`). -/
 theorem IsMinimalOrbit.eventually_referenceFieldHolds [ConnectedSpace G.carrier]
@@ -391,30 +391,13 @@ theorem IsMinimalOrbit.eventually_referenceFieldHolds [ConnectedSpace G.carrier]
   obtain ⟨e₀, h₀⟩ := hK.exists_isLocalisedBackgroundConstants
   filter_upwards [eventually_ge_atTop e₀, eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc he₀ he
   obtain ⟨Q, hQ⟩ := h₀ eMc he₀
-  have hL : (0 : ℝ) < L := by have := K.one_lt_L; positivity
-  have hB := K.one_le_B₃
-  have hB' : (0 : ℝ) < 10 * K.B₃ * L ^ 2 := by positivity
-  have hL' : (0 : ℝ) < 3 * L ^ 2 := by positivity
-  have hC₀ : 0 ≤ 10 * Q.K₃ * Q.Cc * Q.Cs * K.B₃ * (L : ℝ) ^ 2 := by
-    have h := mul_nonneg Q.K₃_nonneg (mul_nonneg Q.four_mul_Cc_mul_Cs_nonneg K.B₃_nonneg)
-    nlinarith [mul_nonneg h (sq_nonneg (L : ℝ))]
-  let O₀ : OldTestsConstants :=
-    { c₈ := min (K.a₁v / (10 * K.B₃ * L ^ 2)) (Q.aCirc / (3 * L ^ 2))
-      C₁₂ := 10 * Q.K₃ * Q.Cc * Q.Cs * K.B₃ * (L : ℝ) ^ 2
-      δ₂ := Q.δ₂
-      c₈_pos := lt_min (div_pos K.a₁v_pos hB') (div_pos Q.aCirc_pos hL')
-      C₁₂_nonneg := hC₀
-      δ₂_pos := Q.δ₂_pos }
-  filter_upwards [eventually_le_atBot O₀] with O hO C H hCL heMc hH
-  obtain ⟨hc₈, hδ₂, hC₁₂⟩ := hO
-  refine hQ.referenceFieldHolds ?_ ?_ (hδ₂.trans (by linarith [Q.δ₂_pos])) hC₁₂ hCL hH
+  filter_upwards [OldTestsConstants.eventually_mul_c₈_le (10 * K.B₃ * L ^ 2) K.a₁v_pos,
+    OldTestsConstants.eventually_mul_c₈_le (3 * L ^ 2) Q.aCirc_pos,
+    OldTestsConstants.eventually_δ₂_le Q.δ₂_pos,
+    OldTestsConstants.eventually_le_C₁₂ (10 * Q.K₃ * Q.Cc * Q.Cs * K.B₃ * (L : ℝ) ^ 2)]
+    with O hB hQc hδ₂ hC₁₂ C H hCL heMc hH
+  exact hQ.referenceFieldHolds hB hQc (hδ₂.trans (by linarith [Q.δ₂_pos])) hC₁₂ hCL hH
     (hCL ▸ K.R₂_mul_M₁_le_pow he)
-  · have h := hc₈.trans (min_le_left _ _)
-    rw [le_div_iff₀ hB'] at h
-    linarith
-  · have h := hc₈.trans (min_le_right _ _)
-    rw [le_div_iff₀ hL'] at h
-    linarith
 
 end MinimiserConstants
 

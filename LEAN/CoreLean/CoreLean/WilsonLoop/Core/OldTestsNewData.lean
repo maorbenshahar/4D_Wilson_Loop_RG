@@ -54,7 +54,7 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
   (i); `prop:regular-averages`(ii), `def:regular-data`, `def:step-regions`(i).
 -/
 
-open Filter (atBot atTop eventually_ge_atTop eventually_le_atBot)
+open Filter (atBot atTop eventually_ge_atTop)
 
 open Finset
 
@@ -219,7 +219,7 @@ every cube system with the numbers `K` and `M_c`, the data of the new sequence o
 regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on `W`, where the plaquette tests of the step do
 not vanish and the data of the label are regular (`OldTestsConstants.NewDataRegular`).
 
-The bound is `M_c ≥ M₁`, and the numbers are those below `c₈ = (4/5) c₂`, `C₁₂ = 0` and `δ₂ = 1`
+The bound is `M_c ≥ M₁`, and the numbers are those with `(5/4) c₈ ≤ c₂`
 (`OldTestsConstants.newDataRegular_of_c₈_le`): the assertion reads neither `C₁₂` nor `δ₂`.  It
 does not use `thm:minimiser` (`K.IsMinimalOrbit`): the numbers `K` enter through the tests only. -/
 theorem eventually_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
@@ -228,23 +228,14 @@ theorem eventually_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRa
       ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
         H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.NewDataRegular H K.eM₁ K.R₂ := by
   have hc₂ := regAvgSmallConst_pos G hr.pos (L := L) (by have := K.one_lt_L; omega)
-  let O₀ : OldTestsConstants :=
-    { c₈ := 4 / 5 * regAvgSmallConst G r L
-      C₁₂ := 0
-      δ₂ := 1
-      c₈_pos := by positivity
-      C₁₂_nonneg := le_rfl
-      δ₂_pos := one_pos }
   filter_upwards [eventually_ge_atTop K.eM₁] with eMc he
-  filter_upwards [eventually_le_atBot O₀] with O hO C H hL heMc hH
+  filter_upwards [OldTestsConstants.eventually_mul_c₈_le (5 / 4) hc₂] with O hO C H hL heMc hH
   subst hL
   refine OldTestsConstants.newDataRegular_of_c₈_le ?_ ?_ K.eM₁ K.R₂
   · rw [hH]
     exact Nat.pow_le_pow_right C.L_pos he
   · rw [hH]
-    have h : O.c₈ ≤ 4 / 5 * regAvgSmallConst G r C.L := (OldTestsConstants.le_def.1 hO).1
-    change 5 / 4 * O.c₈ ≤ regAvgSmallConst G r C.L
-    linarith
+    exact hO
 
 end MinimiserConstants
 

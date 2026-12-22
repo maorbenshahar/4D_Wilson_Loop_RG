@@ -42,10 +42,9 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 * `CoreLean.WilsonLoop.CubeTestParams.plaquetteTest`: `f_□(V_j)` of `eq:plaquette-test` at every
   scale, with the Core's convention at `j = 0`.
 * `CoreLean.WilsonLoop.OldTestsConstants`: the numbers `c₈`, `C₁₂` and the rate `δ₂`;
-  `OldTestsConstants.tailBound`: `C₁₂ e^{-¼ δ₂ M₂ R_j}`; `OldTestsConstants.withδ₂`,
-  `OldTestsConstants.withc₈`: the numbers with another rate or another `c₈`; the order of the
-  numbers (`O' ≤ O`: smaller `c₈` and `δ₂`, larger `C₁₂`), at which the hypotheses of the lemma are
-  weaker and its conclusion stronger.
+  `OldTestsConstants.tailBound`: `C₁₂ e^{-¼ δ₂ M₂ R_j}`; `OldTestsConstants.withδ₂`: the
+  numbers with another rate; the order of the numbers (`O' ≤ O`: smaller `c₈` and `δ₂`, larger
+  `C₁₂`), at which the hypotheses of the lemma are stronger and its conclusion weaker.
 * `CoreLean.WilsonLoop.HistoryTests.OldTestsNumbers`: the hypotheses of the lemma on the numbers
   (with `OldTestsParams`, the hypotheses "for the parameters" which `thm:step-identity` asks).
 * `CoreLean.WilsonLoop.HistoryTests.newDataConstant`: `ε' = 2 L² (1 + κ_s) ε̂`;
@@ -68,6 +67,9 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
   hypotheses: the hypotheses of the lemma are weaker at larger numbers.
 * `CoreLean.WilsonLoop.OldTestsConstants.tailBound_le_of_le`: the factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` is
   larger at smaller numbers.
+* `CoreLean.WilsonLoop.OldTestsConstants.eventually_mul_c₈_le`, `eventually_δ₂_le`,
+  `eventually_le_C₁₂`: "`c₈` is taken so small and `C₁₂` so large that the inequalities which are
+  used hold": each such inequality holds at all small numbers (`∀ᶠ O in atBot, …`).
 
 ## Implementation notes
 
@@ -112,9 +114,11 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
   `prop:boundary-change`.
 -/
 
+open Filter (atBot eventually_le_atBot)
+
 open Finset
 
-open scoped ENNReal Matrix.Norms.L2Operator
+open scoped ENNReal
 
 noncomputable section
 
@@ -125,10 +129,6 @@ namespace WilsonLoop
 open Cubes CubeGrid
 
 variable {N : ℕ}
-
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### The plaquette test at every scale -/
 
@@ -210,13 +210,6 @@ theorem tailBound_le_tailBound {C C' : CubeSystem} {j j' : ℕ}
 def withδ₂ (δ : ℝ) (hδ : 0 < δ) : OldTestsConstants :=
   { O with δ₂ := δ, δ₂_pos := hδ }
 
-/-- **The numbers with another `c₈`**: `C₁₂` and `δ₂` with the number `c` in place of `c₈`. -/
-def withc₈ (c : ℝ) (hc : 0 < c) : OldTestsConstants :=
-  { O with c₈ := c, c₈_pos := hc }
-
-@[simp]
-theorem withc₈_c₈ (c : ℝ) (hc : 0 < c) : (O.withc₈ c hc).c₈ = c := rfl
-
 @[simp]
 theorem withδ₂_δ₂ (δ : ℝ) (hδ : 0 < δ) : (O.withδ₂ δ hδ).δ₂ = δ := rfl
 
@@ -275,9 +268,34 @@ theorem inf_δ₂ (O O' : OldTestsConstants) : (O ⊓ O').δ₂ = min O.δ₂ O'
 theorem withδ₂_le {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂) : O.withδ₂ δ hδ ≤ O :=
   ⟨le_rfl, hle, le_rfl⟩
 
-/-- The numbers with a smaller `c₈` are smaller. -/
-theorem withc₈_le {c : ℝ} {hc : 0 < c} (hle : c ≤ O.c₈) : O.withc₈ c hc ≤ O :=
-  ⟨hle, le_rfl, le_rfl⟩
+/-! ### The choice of small numbers -/
+
+/-- **"`c₈` is taken so small that `a c₈ ≤ b`"**, for `b > 0`: this holds at all small numbers.
+With `eventually_δ₂_le` and `eventually_le_C₁₂` it is how the numbers of the lemma are chosen:
+each of the finitely many inequalities which are used holds at all small numbers, and they are
+combined by `filter_upwards`. -/
+theorem eventually_mul_c₈_le (a : ℝ) {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ O : OldTestsConstants in atBot, a * O.c₈ ≤ b := by
+  have ha : 0 < |a| + 1 := by positivity
+  filter_upwards [eventually_le_atBot
+    { (default : OldTestsConstants) with c₈ := b / (|a| + 1), c₈_pos := div_pos hb ha }] with O hO
+  have h := (le_div_iff₀' ha).1 hO.1
+  nlinarith [le_abs_self a, O.c₈_pos]
+
+/-- The rate `δ₂` is at most a given positive number at all small numbers. -/
+theorem eventually_δ₂_le {δ : ℝ} (hδ : 0 < δ) : ∀ᶠ O : OldTestsConstants in atBot, O.δ₂ ≤ δ := by
+  filter_upwards [eventually_le_atBot
+    { (default : OldTestsConstants) with δ₂ := δ, δ₂_pos := hδ }] with O hO
+  exact hO.2.1
+
+/-- **"`C₁₂` is taken so large that `c ≤ C₁₂`"**: this holds at all small numbers. -/
+theorem eventually_le_C₁₂ (c : ℝ) : ∀ᶠ O : OldTestsConstants in atBot, c ≤ O.C₁₂ := by
+  filter_upwards [eventually_le_atBot
+    { (default : OldTestsConstants) with C₁₂ := max c 0, C₁₂_nonneg := le_max_right _ _ }]
+    with O hO
+  exact (le_max_left _ _).trans hO.2.2
+
+/-! ### The factor of the tails at smaller numbers -/
 
 /-- **The factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` is larger at smaller numbers.** -/
 theorem tailBound_le_of_le {O' : OldTestsConstants} (h : O' ≤ O) (C : CubeSystem) (j : ℕ) :
