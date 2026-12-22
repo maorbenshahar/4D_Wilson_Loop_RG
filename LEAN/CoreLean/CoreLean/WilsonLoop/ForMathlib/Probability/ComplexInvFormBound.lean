@@ -16,10 +16,6 @@ step E) the bound of a conditioned Gaussian integral has the exponent
 `𝓔(v) = ½⟨v₁, (Re Q - α)⁻¹v₁⟩ - ½ Re⟨v, Q⁻¹v⟩`, `v = v₁ + iv₂`, which is small with `α`,
 `‖Im Q‖` and `v₂`.
 
-## Main definitions
-
-* `ContinuousLinearMap.reForm Q`: the real part `x ↦ Re Q(x, x)`, a real quadratic form.
-
 ## Main statements
 
 * `ContinuousLinearMap.complexInvForm_sub_complexInvForm`: **the resolvent identity**
@@ -55,26 +51,6 @@ noncomputable section
 namespace ContinuousLinearMap
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-! ### The real part of a complex form -/
-
-/-- **The real part `Re Q`** of a complex form `Q`, the real quadratic form `x ↦ Re Q(x, x)`. -/
-def reForm (Q : E →L[ℝ] E →L[ℝ] ℂ) : QuadraticForm ℝ E :=
-  LinearMap.BilinMap.toQuadraticMap (compL ℝ E ℂ ℝ reCLM ∘L Q).toBilinForm
-
-@[simp]
-theorem reForm_apply (Q : E →L[ℝ] E →L[ℝ] ℂ) (x : E) : Q.reForm x = (Q x x).re :=
-  rfl
-
-/-- The polar form of `Re Q` is `Re Q(x, y)`, for a symmetric form `Q`. -/
-theorem IsSymmForm.associated_reForm {Q : E →L[ℝ] E →L[ℝ] ℂ} (hQ : Q.IsSymmForm) (x y : E) :
-    QuadraticMap.associated Q.reForm x y = (Q x y).re := by
-  rw [reForm, QuadraticMap.associated_left_inverse _ fun x y ↦ by simp [hQ x y]]
-  rfl
-
-/-- A form with positive definite real part, in terms of `reForm`. -/
-theorem IsRePosDef.posDef_reForm {Q : E →L[ℝ] E →L[ℝ] ℂ} (hQ : Q.IsRePosDef) :
-    Q.reForm.PosDef := hQ
 
 /-! ### Two forms -/
 
