@@ -41,6 +41,10 @@ takes as the definition (`sec:free-data`).
   `CoreLean.WilsonLoop.EqOnBondsIn.eqOnBondsUpTo_averages`,
   `CoreLean.WilsonLoop.EqOnBondsIn.eqOnBondsUpTo_cubeData`: the straight extension and the
   averages read the field in a union of cells only, and so do the data of a cube.
+* `CoreLean.WilsonLoop.mixedData_eqOnBondsUpTo_averages`,
+  `CoreLean.WilsonLoop.axialMinimiser_mixedData_eq_of_subset`: on a set in `Ω` the data of the
+  localised minimiser (`mixedData`) are the averages of the straight extension of `V_{n+1}`, and
+  so is its minimiser that of these data.
 
 ## Implementation notes
 
@@ -296,6 +300,43 @@ theorem EqOnBondsIn.eqOnBondsUpTo_cubeData {G : GaugeGroup N} [CompactSpace G.ca
     (hZ : (C.cells n hn).IsUnion Z) :
     (cubeData C hr n hn V).EqOnBondsUpTo n Z (cubeData C hr n hn V') :=
   (h.straightExt hZ).eqOnBondsUpTo_averages hr hZ
+
+/-! ### The data of the localised minimiser on a set in `Ω` -/
+
+section MixedData
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {hr : G.IsLogRadius r}
+  {Ω X : Finset (Site S.size)} {n : ℕ} {hn : n + 1 ≤ S.k} {V' : GField G (S.cellNum (n + 1))}
+  {Vn : GField G (S.cellNum n)}
+
+/-- **On a set in `Ω` the data of the localised minimiser are the averages of the straight
+extension of `V_{n+1}`** (Core, the proof of `lem:old-tests`(iii): "its data in that lemma
+consists of the averages of the straight extension of `V_{n+1}`, every bond of `W'` having its
+ends in `Ω_{n+1}`"): the data `mixedData` agree with them, up to every order, on the bonds in a
+set `X ⊆ Ω`. -/
+theorem mixedData_eqOnBondsUpTo_averages (hX : X ⊆ Ω) (m : ℕ) :
+    (mixedData S hr Ω n hn V' Vn).EqOnBondsUpTo m X
+      (Data.averages hr (straightExt S (n + 1) hn V')) :=
+  Data.eqOnBondsUpTo_iff.2 fun i hi _ b hb ↦ by
+    rw [mixedData_of_mem hi (Scales.mem_bondsMeeting.2
+      (.inl (hX (CubeGrid.mem_pointsIn.1 (mem_bondsIn.1 hb).1)))), Data.averages_apply_of_le]
+
+variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {hG : G.LieInput}
+  {𝔱 : TransportRule G S} {a₀v a₁v : ℝ}
+
+/-- **The localised minimiser on a set in `Ω` is the minimiser for the averages of the straight
+extension of `V_{n+1}`** (Core, the proof of `lem:old-tests`(iii): "so that `U_{W'} = U'`"): for
+a sequence of the order `n + 1` whose first domain lies in a union `X ⊆ Ω` of cells of
+`T^{(n+1)}`, the minimiser on `X` in the axial gauge reads the data on the bonds in `X` only
+(`Data.EqOnBondsUpTo.axialMinimiser_eq`), where the data `mixedData` are those averages
+(`mixedData_eqOnBondsUpTo_averages`). -/
+theorem axialMinimiser_mixedData_eq_of_subset (hX : X ⊆ Ω)
+    (hXu : (S.cells (n + 1) hn).IsUnion X) (hΩ1 : D.Ω 1 ⊆ X) (hD : D.Ω (n + 2) = ∅) :
+    axialMinimiser hr D X hG 𝔱 a₀v a₁v (mixedData S hr Ω n hn V' Vn) =
+      axialMinimiser hr D X hG 𝔱 a₀v a₁v (Data.averages hr (straightExt S (n + 1) hn V')) :=
+  (mixedData_eqOnBondsUpTo_averages hX (n + 1)).axialMinimiser_eq hn hXu hΩ1 hD
+
+end MixedData
 
 end WilsonLoop
 

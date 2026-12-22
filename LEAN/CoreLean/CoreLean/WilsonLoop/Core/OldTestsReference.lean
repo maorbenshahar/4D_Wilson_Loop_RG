@@ -20,11 +20,6 @@ order `n + 1`".  This file carries that proof out, from the lemma
 
 ## Main statements
 
-* `DomainSeq.localisedSeq_eq_minimalSeq`: the sequence localised to a set in `Ω_p` is the minimal
-  sequence of the set.
-* `mixedData_eqOnBondsUpTo_averages`, `axialMinimiser_mixedData_eq_of_subset`: on a set in `Ω` the
-  data of the localised minimiser are the averages of the straight extension of `V_{n+1}`, and so
-  is its minimiser that of these data ("so that `U_{W'} = U'`").
 * `MinimiserConstants.isLocalisedBackgroundSetting_minimalSeq`: a sequence of the order `n + 1`
   and the minimal sequence of a set `X ⊆ Ω_{n+1}`, with a support in `X`, form a setting of
   `lem:localised-background`.
@@ -78,70 +73,6 @@ namespace WilsonLoop
 open Blocks Cubes CubeGrid GaugeGroup
 
 variable {N : ℕ}
-
-/-! ### The sequence localised to a set in `Ω_p` -/
-
-namespace DomainSeq
-
-variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {eMc M₁ : ℕ}
-  {X : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {heMc_le : eMc ≤ e} {hR : 27 ≤ R} {p : ℕ}
-  {hp : p ≤ S.k}
-
-/-- **The sequence localised to a set `X ⊆ Ω_p` is the minimal sequence of `X`** (Core,
-`def:localised-sequence`, and the proof of `lem:old-tests`(iii): "the minimal sequence of `W'` of
-the order `n + 1`, whose domains are contained in `W' ⊂ Ω_{n+1}` and hence in those of the new
-sequence"): the domains `Ω_i(X)`, `1 ≤ i ≤ p`, lie in `X ⊆ Ω_p ⊆ Ω_i`. -/
-theorem localisedSeq_eq_minimalSeq (hX : X ⊆ D.Ω p) :
-    D.localisedSeq eMc M₁ X heMc heMc_le hR p hp = minimalSeq S eMc M₁ X heMc p hp := by
-  refine DomainSeq.ext (funext fun i ↦ ?_)
-  rw [localisedSeq_Ω, minimalSeq_Ω, inter_eq_right]
-  obtain _ | i := i
-  · rw [D.Ω_zero]
-    exact subset_univ _
-  rcases Nat.lt_or_ge p (i + 1) with hi | hi
-  · rw [minimalΩ_of_lt hi]
-    exact empty_subset _
-  · rw [minimalΩ_of_le hi]
-    exact (minimalDomain_subset (Nat.succ_pos i)).trans (hX.trans (D.Ω_anti hi))
-
-end DomainSeq
-
-/-! ### The data of the localised minimiser on a set in `Ω` -/
-
-section MixedData
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {hr : G.IsLogRadius r}
-  {Ω X : Finset (Site S.size)} {n : ℕ} {hn : n + 1 ≤ S.k} {V' : GField G (S.cellNum (n + 1))}
-  {Vn : GField G (S.cellNum n)}
-
-/-- **On a set in `Ω` the data of the localised minimiser are the averages of the straight
-extension of `V_{n+1}`** (Core, the proof of `lem:old-tests`(iii): "its data in that lemma
-consists of the averages of the straight extension of `V_{n+1}`, every bond of `W'` having its
-ends in `Ω_{n+1}`"): the data `mixedData` agree with them, up to every order, on the bonds in a
-set `X ⊆ Ω`. -/
-theorem mixedData_eqOnBondsUpTo_averages (hX : X ⊆ Ω) (m : ℕ) :
-    (mixedData S hr Ω n hn V' Vn).EqOnBondsUpTo m X
-      (Data.averages hr (straightExt S (n + 1) hn V')) :=
-  Data.eqOnBondsUpTo_iff.2 fun i hi _ b hb ↦ by
-    rw [mixedData_of_mem hi (Scales.mem_bondsMeeting.2
-      (.inl (hX (CubeGrid.mem_pointsIn.1 (mem_bondsIn.1 hb).1)))), Data.averages_apply_of_le]
-
-variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {hG : G.LieInput}
-  {𝔱 : TransportRule G S} {a₀v a₁v : ℝ}
-
-/-- **The localised minimiser on a set in `Ω` is the minimiser for the averages of the straight
-extension of `V_{n+1}`** (Core, the proof of `lem:old-tests`(iii): "so that `U_{W'} = U'`"): for
-a sequence of the order `n + 1` whose first domain lies in a union `X ⊆ Ω` of cells of
-`T^{(n+1)}`, the minimiser on `X` in the axial gauge reads the data on the bonds in `X` only
-(`Data.EqOnBondsUpTo.axialMinimiser_eq`), where the data `mixedData` are those averages
-(`mixedData_eqOnBondsUpTo_averages`). -/
-theorem axialMinimiser_mixedData_eq_of_subset (hX : X ⊆ Ω)
-    (hXu : (S.cells (n + 1) hn).IsUnion X) (hΩ1 : D.Ω 1 ⊆ X) (hD : D.Ω (n + 2) = ∅) :
-    axialMinimiser hr D X hG 𝔱 a₀v a₁v (mixedData S hr Ω n hn V' Vn) =
-      axialMinimiser hr D X hG 𝔱 a₀v a₁v (Data.averages hr (straightExt S (n + 1) hn V')) :=
-  (mixedData_eqOnBondsUpTo_averages hX (n + 1)).axialMinimiser_eq hn hXu hΩ1 hD
-
-end MixedData
 
 /-! ### The minimal sequence of a set in `Ω_{n+1}` as a setting of the lemma -/
 
