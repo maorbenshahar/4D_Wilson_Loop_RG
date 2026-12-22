@@ -715,6 +715,7 @@ import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.Core.RegionBoxBonds
 import CoreLean.WilsonLoop.Core.RegularDataBridge
+import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields
 import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
