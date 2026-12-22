@@ -64,8 +64,8 @@ the subject of the files which follow.
   depend on the inner fluctuation `A^in` of `def:step-operation` for `Λ ⊆ Ω^{∼-1}_{n+1}`; the
   weight of the gauge fixing stays under the integral over `A^in`
   (`HistoryTests.stepFieldWeight_stepField_innerOuterFluct`, `Core/StepFieldLocality.lean`).  The
-  integral over `W` is over `𝒲`, as in the Core's proof (and in `integral_eq_integral_fluctCoord`);
-  the field `V^{(n)}_W` of the Core is defined there only.
+  integral over `W` is over `𝒲`, as in the Core's proof (and in
+  `integral_smul_eq_integral_fluctCoord`); the field `V^{(n)}_W` of the Core is defined there only.
 * **The test functions of the order `n`.**  `χ_n(Ω_n)` and `χ_n(Ω_n \ Ω^∼_{n+1})` are those of
   `def:density`: they omit the cubes of `𝗌_n` in the sets `Y^{∼-6}` of the relic regions `(Y, n)`
   of the label (`labelTest`, `Label.densityTestRegion`).  These cubes lie in `Ω_n \ Ω^∼_{n+1}`
@@ -829,7 +829,7 @@ at the field `V_n` of `eq:step-field` (`stepField`).
 The proof (Core) inserts the decompositions of unity of the plaquette tests, the gauge fixing and
 the decomposition of the deviation tests, groups the terms by the region, removes the old test
 functions by `lem:old-tests`(i), changes the variables on `𝖻(Ω_{n+1})`
-(`integral_eq_integral_fluctCoord`), and inserts the decomposition of the tests of the
+(`integral_smul_eq_integral_fluctCoord`), and inserts the decomposition of the tests of the
 fluctuation with `lem:old-tests`(iii). -/
 theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
@@ -848,6 +848,9 @@ theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
       ∑ Ω : ℓ.newRegions hk,
         ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset,
           T.term Ω R f Φ := by
+  -- The change of variables on `𝖻(Ω_{n+1})`, at a fixed region and a fixed field `V^{out}_n`, for
+  -- functions with values in `E`.  The other steps of the proof are not stated yet.
+  have _ := @integral_smul_eq_integral_fluctCoord (E := E)
   sorry
 
 end HistoryTests
