@@ -11,24 +11,23 @@ step `j + 1` the sum `Σ_z 𝐄^{(j+1)}_0(U, z)` of the family of order zero of 
 which are small in the smaller torus (Core `lem:pair-terms`(iii)).
 
 With the identity at every minimal configuration of the step
-(`ZeroCouplingSetting.IsNormalisationFamily`, `Core/LevelMinimalOrbit.lean`), this file states
-the three results together along the chain for the families without the covariance of the sum
-(`ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`, `LocalRegularTerms`), as
-the part of order zero of the common statement for the families of the levels
-(`ZeroCouplingSetting.exists_regularTerms_level_chain`, `Core/LevelFamilyChain.lean`, sorried),
-derives the covariance from the identity and the symmetry of `Z^{(j)}`
-(`ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`, our own route; the Supplement proves
-(iv) by the limit of vanishing threshold of the whole family) and so the chain statement for
-families of regular terms
-(`ZeroCouplingSetting.exists_regularTerms_normalisationFamily_chain`), and derives from it the
-families which give the functionals of the levels
-(`ZeroCouplingSetting.exists_regularTerms_levelFunction`,
-`ZeroCouplingSetting.exists_regularTerms_levelFunction_chain`), read in upstream's language in
-`Core/LevelRegularTerms.lean`.  The identity at the moved minimiser `U_{j+1}(e^{iB})` near `0`
-(`IsLevelFamily`) is the identity at one minimal configuration: for `B` near `0` the moved
-minimiser is upstream's minimal field of the sequence `Ω_1 = ⋯ = Ω_{j+1} = 𝕋` (`fullSeq`) for the
-data `e^{iιB}` (`ZeroCouplingSetting.eventually_minimalField_levelMinimiser`), a gauge transform of
-the minimal configuration of upstream's chart at the trivial pair.
+(`ZeroCouplingSetting.IsNormalisationFamily`, `Core/LevelMinimalOrbit.lean`), this file states the
+three results together along the chain for the families without the covariance of the sum
+(`ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`,
+`ZeroCouplingSetting.HasNormalisationFamilyChain`), as the part of order zero of the common
+statement for the families of the levels (`ZeroCouplingSetting.exists_regularTerms_level_chain`,
+`Core/LevelFamilyChain.lean`, sorried).  It derives from it the families of regular terms which give
+the functionals of the levels, along the chain
+(`ZeroCouplingSetting.exists_regularTerms_levelFunction_chain`) and on one torus
+(`ZeroCouplingSetting.exists_regularTerms_levelFunction`), read in upstream's language in
+`Core/LevelRegularTerms.lean`.  The covariance of the sum comes from the identity and the symmetry
+of `Z^{(j)}` (`ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`, our own route; the
+Supplement proves (iv) by the limit of vanishing threshold of the whole family).  The identity at
+the moved minimiser `U_{j+1}(e^{iB})` near `0` (`IsLevelFamily`) is the identity at one minimal
+configuration: for `B` near `0` the moved minimiser is upstream's minimal field of the sequence
+`Ω_1 = ⋯ = Ω_{j+1} = 𝕋` (`fullSeq`) for the data `e^{iιB}`
+(`ZeroCouplingSetting.eventually_minimalField_levelMinimiser`), a gauge transform of the minimal
+configuration of upstream's chart at the trivial pair.
 
 ## Main statements
 
@@ -36,11 +35,9 @@ the minimal configuration of upstream's chart at the trivial pair.
   [WL] `lem:zero-coupling-family` and `lem:infinite-volume`(ii) with Supplement
   `S-lem:zero-order-family`, along the chain, for the properties of `def:regular-terms` other than
   the covariance of the sum.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_normalisationFamily_chain`: the
-  same with families of regular terms.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_levelFunction`,
-  `exists_regularTerms_levelFunction_chain`: the functionals of the levels are sums of regular
-  terms, on one torus and along the chain with the agreement on the small domains.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_levelFunction_chain`,
+  `exists_regularTerms_levelFunction`: the functionals of the levels are sums of regular terms,
+  along the chain with the agreement on the small domains, and on one torus.
 
 ## Implementation notes
 
@@ -95,10 +92,10 @@ derived constants `P₀`, admissible numbers `A` of a pair setting for them and 
 threshold `polarisationKappa` (`RegularFamilyNumbers`), such that in the regime there are constants
 `α₀, α₁, E₀ > 0` (`RegularFamilyConstants`) for which, when the block size `L^e` is above the
 threshold of the numbers, for every torus `𝕋_m` of the chain which admits the step `n + 1` and every
-level `j + 1 ≤ n + 1`, there are on each torus `𝕋_{m+i}` a family `𝐄_i` with the properties of
-`def:regular-terms` other than the covariance of the sum (`LocalRegularTerms`) at the scale `j + 1`,
-with these constants in the pair setting of the numbers (`levelPairSetting`), and a constant, such
-that
+level `j + 1 ≤ n + 1`, there are on each torus `𝕋_{m+i}` (`HasNormalisationFamilyChain`) a family
+`𝐄_i` with the properties of `def:regular-terms` other than the covariance of the sum
+(`LocalRegularTerms`) at the scale `j + 1`, with these constants in the pair setting of the numbers
+(`levelPairSetting`), and a constant, such that
 
 * `𝐄_i` gives the normalisation `Z^{(j)}` of the step on `𝕋_{m+i}` at the minimal configurations
   (`IsNormalisationFamily`, `eq:zero-coupling-family`);
@@ -122,7 +119,7 @@ Core `thm:small-field-step` and `prop:localised-action`, from which Supplement
 The covariance of the sum (`def:regular-terms`(iv)) follows from the identity and the symmetry of
 `Z^{(j)}` (`IsNormalisationFamily.sumCovariant`), our own route from [WL]
 `eq:zero-coupling-family` (the Supplement proves it by the limit of vanishing threshold of the
-whole family); `exists_regularTerms_normalisationFamily_chain` adds it.
+whole family); `HasNormalisationFamilyChain.hasFamilyChain_levelFunction` adds it.
 
 It is the part of order zero of `exists_regularTerms_level_chain`, which asserts it together with
 the families of the fluctuation integral, for the same numbers and constants, and is sorried. -/
@@ -130,53 +127,32 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
       ∃ α : RegularFamilyConstants,
-        ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (n m : ℕ),
-          (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
-            ∃ (T : ∀ i : ℕ,
-                LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
-                  α.α₀ α.α₁ α.E₀ K.κ)
-              (const : ℕ → ℂ),
-              (∀ i, IsNormalisationFamily (P.levelPairSetting K.A hM n (m + i) j j.is_le) (T i).E
-                (const i)) ∧
-              ∀ i, AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
-                (P.levelPairSetting K.A hM n (m + i) j j.is_le)
-                (P.levelPairSetting K.A hM n (m + (i + 1)) j j.is_le) (j + 1) α.α₀ α.α₁
-                (T i).E (T (i + 1)).E := by
+        ∀ (n : ℕ) (j : Fin (n + 1)), P.HasNormalisationFamilyChain K α j := by
   obtain ⟨K, hB⟩ := exists_regularTerms_level_chain (G := G) hL h49 hsimple
   exact ⟨K, hB.mono fun P ⟨α, hP, _⟩ ↦ ⟨α, hP⟩⟩
 
-/-- **Along the chain, the families of order zero are regular, give the normalisations of the
-steps, and agree on the small domains** ([WL] `lem:zero-coupling-family`,
-`eq:zero-coupling-family` and `lem:infinite-volume`(ii), with Supplement `S-lem:zero-order-family`
-and Core `lem:pair-terms`(ii), (iii)): `exists_localRegularTerms_normalisationFamily_chain`, whose
-families have the covariance of the sum (`def:regular-terms`(iv)) because they give the
-normalisations at the minimal configurations (`IsNormalisationFamily.sumCovariant`), so that they
-are families of regular terms (`LocalRegularTerms.toRegularTerms`). -/
-theorem exists_regularTerms_normalisationFamily_chain [ConnectedSpace G.carrier] (hL : Odd L)
+/-- **Along the chain the functionals of the levels are sums of regular terms which agree on the
+small domains** ([WL] `lem:zero-coupling-family`, `eq:zero-coupling-family` and
+`lem:infinite-volume`(ii), with Supplement `S-lem:zero-order-family` and Core
+`lem:pair-terms`(iii)): with the choices of `exists_localRegularTerms_normalisationFamily_chain`
+there are on each torus `𝕋_{m+i}` of the chain, from a torus `𝕋_m` which admits the step `n + 1`
+on, a family `𝐄_i` of regular terms and a constant with
+`f_{j+1}(B) = Σ_y 𝐄_i(U_{j+1}(e^{iB}), y) + const_i` for the real fields `B` near `0`, such that the
+families of two consecutive tori agree on the domains `X'` of `𝕋_{m+i+1}` small in `𝕋_{m+i}` (`HasFamilyChain`, `IsFamilyChain`): `πX'` is a
+domain, and `𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the covering map `π`
+(`isCover_levelSeqDom`) and the pair `q'` pulled back from `q`, when both pairs lie in the pair
+spaces.
+
+It is `exists_localRegularTerms_normalisationFamily_chain` at the moved minimisers of the tori
+(`HasNormalisationFamilyChain.hasFamilyChain_levelFunction`). -/
+theorem exists_regularTerms_levelFunction_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
-      ∃ α : RegularFamilyConstants,
-        ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (n m : ℕ),
-          (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
-            ∃ (T : ∀ i : ℕ,
-                RegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
-                  α.α₀ α.α₁ α.E₀ K.κ)
-              (const : ℕ → ℂ),
-              (∀ i, IsNormalisationFamily (P.levelPairSetting K.A hM n (m + i) j j.is_le) (T i).E
-                (const i)) ∧
-              ∀ i, AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
-                (P.levelPairSetting K.A hM n (m + i) j j.is_le)
-                (P.levelPairSetting K.A hM n (m + (i + 1)) j j.is_le) (j + 1) α.α₀ α.α₁
-                (T i).E (T (i + 1)).E := by
+      ∃ α : RegularFamilyConstants, ∀ {n : ℕ} (j : Fin (n + 1)),
+        P.HasFamilyChain K α j fun m ↦ P.levelFunction n m j := by
   obtain ⟨K, hB⟩ :=
     exists_localRegularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
-  refine ⟨K, hB.mono fun P ⟨α, hP⟩ ↦ ⟨α, ?_⟩⟩
-  refine fun hM n m hm j ↦ ?_
-  obtain ⟨T, const, hT, hagree⟩ := hP hM n m hm j
-  exact ⟨fun i ↦ (T i).toRegularTerms ((hT i).sumCovariant (R₀ := refSeqDom L hL K.A.three_le_L) rfl
-      K.isAdmissible.good (hm.torusChain_mono (Nat.le_add_right m i)) (.refl _) K.isAdmissible.ϱ_le
-      (K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM)),
-    const, hT, hagree⟩
+  exact ⟨K, hB.mono fun P ⟨α, hP⟩ ↦ ⟨α, fun j ↦ (hP _ j).hasFamilyChain_levelFunction⟩⟩
 
 /-- **The functionals of the levels are sums of regular terms** ([WL] `lem:zero-coupling-family`,
 `eq:zero-coupling-family`, with Supplement `S-lem:zero-order-family`): for `L` odd and at least `49`
@@ -189,11 +165,10 @@ constants in the pair setting of the numbers (`levelPairSetting`), and a constan
 `f_{j+1}(B) = Σ_y 𝐄(U_{j+1}(e^{iB}), y) + const` for the real fields `B` near `0`, the sum over the
 points of `T^{(j+1)}` (`IsLevelFamily`).
 
-It is the first torus of `exists_regularTerms_normalisationFamily_chain`, at the moved minimiser
-(`IsNormalisationFamily.isLevelFamily`).  Its proof therefore rests for now on the whole chain
-statement, the agreement of the families on the small domains included, which this statement does
-not need; the dependence is temporary and goes once the concrete family of order zero splits that
-statement into its part on one torus and the agreement. -/
+It is the first torus of `exists_regularTerms_levelFunction_chain`.  Its proof therefore rests for
+now on the whole chain statement, the agreement of the families on the small domains included, which
+this statement does not need; the dependence is temporary and goes once the concrete family of order
+zero splits that statement into its part on one torus and the agreement. -/
 theorem exists_regularTerms_levelFunction [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
     (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
@@ -203,36 +178,10 @@ theorem exists_regularTerms_levelFunction [ConnectedSpace G.carrier] (hL : Odd L
             ∃ (T : RegularTerms (P.levelPairSetting K.A hM n m j j.is_le) (j + 1)
                   α.α₀ α.α₁ α.E₀ K.κ)
               (const : ℂ), IsLevelFamily T const := by
-  obtain ⟨K, hB⟩ :=
-    exists_regularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
-  refine ⟨K, hB.mono fun P ⟨α, hP⟩ ↦ ⟨α, ?_⟩⟩
-  refine fun hM n m hm j ↦ ?_
-  obtain ⟨T, const, hT, -⟩ := hP hM n m hm j
-  exact ⟨T 0, const 0, (hT 0).isLevelFamily (R₀ := refSeqDom L hL K.A.three_le_L) rfl
-    K.isAdmissible.good hm (.refl _) K.isAdmissible.ϱ_le
-    (K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM)⟩
-
-/-- **Along the chain the functionals of the levels are sums of regular terms which agree on the
-small domains** ([WL] `lem:zero-coupling-family`, `eq:zero-coupling-family` and
-`lem:infinite-volume`(ii), with Supplement `S-lem:zero-order-family` and Core
-`lem:pair-terms`(iii)): as `exists_regularTerms_levelFunction`, with one family `𝐄_i` and one
-constant on each torus `𝕋_{m+i}` of the chain from a torus `𝕋_m` which admits the step `n + 1`, such
-that the families of two consecutive tori agree on the domains `X'` of `𝕋_{m+i+1}` small in
-`𝕋_{m+i}` (`HasFamilyChain`, `IsFamilyChain`): `πX'` is a domain, and
-`𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the covering map `π` (`isCover_levelSeqDom`) and the
-pair `q'` pulled back from `q`, when both pairs lie in the pair spaces.
-
-It is `exists_localRegularTerms_normalisationFamily_chain` at the moved minimisers of the tori
-(`hasFamilyChain_levelFunction`). -/
-theorem exists_regularTerms_levelFunction_chain [ConnectedSpace G.carrier] (hL : Odd L)
-    (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
-    ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
-      ∃ α : RegularFamilyConstants, ∀ {n : ℕ} (j : Fin (n + 1)),
-        P.HasFamilyChain K α j fun m ↦ P.levelFunction n m j := by
-  obtain ⟨K, hB⟩ :=
-    exists_localRegularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
-  exact ⟨K, hB.mono fun P ⟨α, hP⟩ ↦
-    ⟨α, fun j ↦ hasFamilyChain_levelFunction fun hM m hm ↦ hP hM _ m hm j⟩⟩
+  obtain ⟨K, hB⟩ := exists_regularTerms_levelFunction_chain (G := G) hL h49 hsimple
+  refine ⟨K, hB.mono fun P ⟨α, hP⟩ ↦ ⟨α, fun hM n m hm j ↦ ?_⟩⟩
+  obtain ⟨T, const, hT⟩ := hP j hM m hm
+  exact ⟨T 0, const 0, hT.isFamilyOf 0⟩
 
 end ZeroCouplingSetting
 

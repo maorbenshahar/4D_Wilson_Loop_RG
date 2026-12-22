@@ -38,6 +38,9 @@ the last level.
   chain and at every level, the families of order zero and the families of the fluctuation integral
   are regular with common constants, give the two parts of the step functional, and agree on the
   small domains.
+* `ZeroCouplingSetting.HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional`: families of
+  the two parts of a level along the chain, with the same numbers, give families of its whole step
+  functional, the sums of the two ([WL] `eq:beta-split`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_levelStepFunctional_chain`: hence the
   same for the whole first families and the step functionals of the levels.
 
@@ -46,12 +49,12 @@ the last level.
 * **One statement for the two parts and all levels.**  The potentials of the step `j + 1` contain
   the whole families `𝐄^{(i)}` of the earlier levels (Core `def:old-terms`), so the proof for the
   part `𝐄_fl` needs both parts of the old families, in one pair setting and with one choice of the
-  constants (`HasFamilyChain.add`).  Two theorems which each choose their own cannot be combined.
-  And families of regular terms are not transported between the units of two steps
-  (`def:regular-terms` is stated in the units of a sequence of domains), so the old families are
-  needed on the tori of the one chain of the step `n + 1`: hence every level `j`, as the family of
-  order zero has it.  The Core states `thm:small-field-step` in this way, at every `n < k` for the
-  spacings `a_0, …, a_k` of a torus.
+  constants (`HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional`).  Two theorems which
+  each choose their own cannot be combined.  And families of regular terms are not transported
+  between the units of two steps (`def:regular-terms` is stated in the units of a sequence of
+  domains), so the old families are needed on the tori of the one chain of the step `n + 1`: hence
+  every level `j`, as the family of order zero has it.  The Core states `thm:small-field-step` in
+  this way, at every `n < k` for the spacings `a_0, …, a_k` of a torus.
 * **What it says beyond its two projections**: the numbers `K` and the constants `α` are the same
   for both parts, and the part `𝐄_fl` is given at every level and not at the last one only.  Both
   are in Core `thm:small-field-step`, whose numbers `κ` and `M ≥ M''(κ, B_r)` are any large ones and
@@ -112,6 +115,23 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 namespace ZeroCouplingSetting
 
+/-- **The whole first families of a level along the chain, from their two parts** ([WL]
+`eq:beta-split`, Core `eq:step-family`): if families along the chain give the normalisations
+`Z^{(j)}` of the level `j + 1` at the minimal configurations, with the numbers `K` and the constants
+`α` (`HasNormalisationFamilyChain`, the families `𝐄_0` of order zero), and families along the chain
+with the same numbers and constants `α'` give the logarithms of the fluctuation integrals of the
+level (`HasFamilyChain`, the families `𝐄_fl`), then the sums `𝐄 = 𝐄_0 + 𝐄_fl` are families along
+the chain which give the step functionals of the level (`levelStepFunctional`), with the numbers `K`
+and the constants `α.add α'`. -/
+theorem HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional [ConnectedSpace G.carrier]
+    {P : ZeroCouplingSetting G L} {K : RegularFamilyNumbers G L} {α α' : RegularFamilyConstants}
+    {n : ℕ} {j : Fin (n + 1)} {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ}
+    (h₀ : P.HasNormalisationFamilyChain K α j)
+    (hfl : P.HasFamilyChain K α' j fun m ↦ P.levelFluctFunctional g β χ n m j) :
+    P.HasFamilyChain K (α.add α') j fun m ↦ P.levelStepFunctional g β χ n m j := by
+  simp only [levelStepFunctional_eq_add]
+  exact h₀.hasFamilyChain_levelFunction.add hfl
+
 /-- **The families of the levels along the chain** ([WL] `lem:infinite-volume`(ii) for the two parts
 of the first family, `eq:beta-split`; Core `thm:small-field-step`(i)–(iii), with
 `lem:pair-terms`(iii); [WL] `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`):
@@ -125,8 +145,8 @@ properties.
   there are on the tori `𝕋_m, 𝕋_{m+1}, …` families with the properties of `def:regular-terms` other
   than the covariance of the sum (`LocalRegularTerms`), which give the normalisations `Z^{(j)}` at
   the minimal configurations (`IsNormalisationFamily`) and agree on the small domains
-  (`AgreeOnSmallDomains`).  This is `exists_localRegularTerms_normalisationFamily_chain`, whose
-  docstring has the details.
+  (`HasNormalisationFamilyChain`).  This is `exists_localRegularTerms_normalisationFamily_chain`,
+  whose docstring has the details.
 * **The families of the fluctuation integral.**  There are `γ > 0` and `C > 0` such that, for
   couplings `g` and thresholds `ϑ` of a small step (`IsStepRegime γ C`), for every step `n + 1` and
   every level `j + 1 ≤ n + 1`, if `β_{i+1}` is the limit of the moments of the first family of the
@@ -154,18 +174,7 @@ theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) 
     (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
       ∃ α : RegularFamilyConstants,
-        (∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (n m : ℕ),
-          (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
-            ∃ (T : ∀ i : ℕ,
-                LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
-                  α.α₀ α.α₁ α.E₀ K.κ)
-              (const : ℕ → ℂ),
-              (∀ i, IsNormalisationFamily (P.levelPairSetting K.A hM n (m + i) j j.is_le) (T i).E
-                (const i)) ∧
-              ∀ i, AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
-                (P.levelPairSetting K.A hM n (m + i) j j.is_le)
-                (P.levelPairSetting K.A hM n (m + (i + 1)) j j.is_le) (j + 1) α.α₀ α.α₁
-                (T i).E (T (i + 1)).E) ∧
+        (∀ (n : ℕ) (j : Fin (n + 1)), P.HasNormalisationFamilyChain K α j) ∧
         ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g →
           ∀ (n : ℕ) (j : Fin (n + 1)),
             (∀ i < (j : ℕ), Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
@@ -275,9 +284,7 @@ theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) 
   have _ := @abs_levelFluctMoment_sub_le
   -- the whole old family of a level is the sum of its two parts, with one choice of the constants:
   -- it gives the step functional of the level, the total which the old action reads
-  have _ := @hasFamilyChain_levelFunction
-  have _ := @HasFamilyChain.add
-  have _ := @levelStepFunctional_eq_add
+  have _ := @HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional
   sorry
 
 /-- **Along the chain, the whole first families of the levels are regular, give the step functionals
@@ -288,7 +295,8 @@ of `exists_regularTerms_level_chain`, the step functionals
 `j + 1 ≤ n + 1` on the tori of the chain for the step `n + 1` (`levelStepFunctional`), whose moments
 define the coefficients `β_{j+1}`, are given by families of regular terms which agree on the small
 domains (`HasFamilyChain`).  The families are the sums `𝐄 = 𝐄_0 + 𝐄_fl` of the two parts ([WL]
-`eq:beta-split`, `HasFamilyChain.add`), so the bound is twice that of the parts. -/
+`eq:beta-split`, `HasNormalisationFamilyChain.hasFamilyChain_levelStepFunctional`), so the bound is
+twice that of the parts. -/
 theorem exists_regularTerms_levelStepFunctional_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
@@ -297,10 +305,8 @@ theorem exists_regularTerms_levelStepFunctional_chain [ConnectedSpace G.carrier]
           (∀ i < (j : ℕ), Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
             P.HasFamilyChain K α j fun m ↦ P.levelStepFunctional g β (stepCutoff ϑ) n m j := by
   obtain ⟨K, hB⟩ := exists_regularTerms_level_chain (G := G) hL h49 hsimple
-  refine ⟨K, hB.mono fun P ⟨α, h₀, γ, hγ, C, hC, hfl⟩ ↦
-    ⟨α.add α, γ, hγ, C, hC, fun ϑ g β h n j hβ ↦ ?_⟩⟩
-  simp only [levelStepFunctional_eq_add]
-  exact (hasFamilyChain_levelFunction fun hM m hm ↦ h₀ hM n m hm j).add (hfl ϑ g β h n j hβ)
+  exact ⟨K, hB.mono fun P ⟨α, h₀, γ, hγ, C, hC, hfl⟩ ↦ ⟨α.add α, γ, hγ, C, hC,
+    fun ϑ g β h n j hβ ↦ (h₀ n j).hasFamilyChain_levelStepFunctional (hfl ϑ g β h n j hβ)⟩⟩
 
 end ZeroCouplingSetting
 
