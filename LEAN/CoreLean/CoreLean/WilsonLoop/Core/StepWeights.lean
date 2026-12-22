@@ -44,6 +44,8 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
   `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`;
   `TransportRule.axialCutoff_eq_one`: the cutoff is one where the transports are close to `id`;
   `TransportRule.gaugeFixingWeight_union`: the weight is multiplicative in the set of points.
+* `CoreLean.WilsonLoop.exp_stepConstant`: `e^{E₀} = g^{dim 𝔤 #𝖻^*} σ₀^{#𝖻^*} z(g, ε)^{-(L⁴-1)#Γ}`,
+  with the points `Γ` of `T^{(n+1)}` in `Ω_{n+1}`.
 * `CoreLean.WilsonLoop.Scales.ofFun_extendOne_mem_trivialOff`: `extendOne u` is a gauge
   transformation of the points of `𝖯'`.
 * `CoreLean.WilsonLoop.CubeGrid.measurable_blockConst`,
@@ -487,6 +489,18 @@ def stepConstant (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k) (g ε : ℝ) (Ω : 
   #(S.stepStarBonds n hn Ω) *
       (Module.finrank ℝ (LieSpace hG) * Real.log g + Real.log (haarDensityZero hG)) -
     (S.L ^ 4 - 1 : ℕ) * #((S.cells (n + 1) hn).pointsIn Ω) * Real.log (gaugeNormalisation G g ε)
+
+/-- **The exponential of the constant of a step** (Core, `eq:step-constant`), for `g > 0` and
+`z(g, ε) > 0`: `e^{E₀} = g^{dim 𝔤 #𝖻^*(Ω)} σ₀^{#𝖻^*(Ω)} z(g, ε)^{-(L⁴-1)#Ω^{(n+1)}}`. -/
+theorem exp_stepConstant (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k) {g ε : ℝ} (hg : 0 < g)
+    (hz : 0 < gaugeNormalisation G g ε) (Ω : Finset (Site S.size)) :
+    Real.exp (stepConstant hG S n hn g ε Ω) =
+      g ^ (#(S.stepStarBonds n hn Ω) * Module.finrank ℝ (LieSpace hG)) *
+        haarDensityZero hG ^ #(S.stepStarBonds n hn Ω) *
+        (gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #((S.cells (n + 1) hn).pointsIn Ω)))⁻¹ := by
+  rw [stepConstant, Real.exp_sub, div_eq_mul_inv, Real.exp_nat_mul, Real.exp_add, Real.exp_nat_mul,
+    Real.exp_log hg, Real.exp_log (haarDensityZero_pos hG), mul_pow, ← pow_mul, ← Nat.cast_mul,
+    Real.exp_nat_mul, Real.exp_log hz, mul_comm (Module.finrank ℝ (LieSpace hG))]
 
 end WilsonLoop
 

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
+import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.Glue
 
 /-!
@@ -15,6 +16,11 @@ Haar measures over all the bonds, along a set of bonds and its complement, as a 
 the measures.  Here the bonds which are integrated are themselves a set `B`, the others being fixed,
 and the measures are any σ-finite ones.
 
+The integral over the values on `B` is also that over the values on the set of bonds which
+corresponds to `B` along an equality of the numbers of sites per side (`GField.cast`).  In the same
+proof the bonds of `𝖻(Ω_{n+1})` are read on `T^{(n)}` and on the unit lattice of `T^{(n+1)}`, whose
+sizes `cellNum n` and `L · cellNum (n + 1)` are equal only propositionally.
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.GField.glue_eq_curry_updateFinset`: gluing is Mathlib's
@@ -22,6 +28,9 @@ and the measures are any σ-finite ones.
 * `CoreLean.WilsonLoop.GField.integral_glue_union`,
   `CoreLean.WilsonLoop.GField.integral_glue_eq_integral_sdiff`: Fubini for a disjoint union of
   bonds, and for a subset of the bonds and its complement in them.
+* `CoreLean.WilsonLoop.GField.integral_glue_cast`,
+  `CoreLean.WilsonLoop.GField.integrable_glue_cast_iff`: the integral over the values on a set of
+  bonds, and the integrability, along an equality of sizes.
 
 ## References
 
@@ -74,6 +83,35 @@ theorem integral_glue_eq_integral_sdiff {B B' : Finset (Fin 4 × Site m)} (hB : 
   simp only [glue_eq_curry_updateFinset] at hΦ ⊢
   exact integral_updateFinset_eq_integral_sdiff μ hB (fun W ↦ Φ (Function.curry W))
     (Function.uncurry V) hΦ
+
+section Cast
+
+variable {n n' : ℕ} (h : n = n') {B : Finset (Fin 4 × Site n)} {B' : Finset (Fin 4 × Site n')}
+  (hB : ∀ b, (b.1, b.2.cast h) ∈ B' ↔ b ∈ B) (μ : Measure G.carrier) {E : Type*}
+  [NormedAddCommGroup E]
+include hB
+
+/-- **The integral over the values on a set of bonds along an equality of sizes**: if `B'` is the
+set of the bonds of `B` transported along `n = n'`, the integral over the values on `B` of a
+function of the field glued into `V` is that over the values on `B'`, of the function of the field
+glued into the transported field and transported back. -/
+theorem integral_glue_cast [NormedSpace ℝ E] (Φ : GField G n → E) (V : GField G n) :
+    ∫ v, Φ (glue B v V) ∂(Measure.pi fun _ ↦ μ) =
+      ∫ v, Φ ((glue B' v (V.cast h)).cast h.symm) ∂(Measure.pi fun _ ↦ μ) := by
+  subst h
+  obtain rfl : B' = B := Finset.ext fun b ↦ hB b
+  rfl
+
+/-- **The integrability of a function of the values on a set of bonds along an equality of sizes**,
+in the situation of `integral_glue_cast`. -/
+theorem integrable_glue_cast_iff (Φ : GField G n → E) (V : GField G n) :
+    Integrable (fun v ↦ Φ (glue B v V)) (Measure.pi fun _ ↦ μ) ↔
+      Integrable (fun v ↦ Φ ((glue B' v (V.cast h)).cast h.symm)) (Measure.pi fun _ ↦ μ) := by
+  subst h
+  obtain rfl : B' = B := Finset.ext fun b ↦ hB b
+  rfl
+
+end Cast
 
 end GField
 

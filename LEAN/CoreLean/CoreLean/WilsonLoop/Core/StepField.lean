@@ -213,6 +213,13 @@ theorem starBonds_stepCoordinateSets (Ω : ℓ.newRegions hk) :
     (ℓ.stepCoordinateSets hLR Ω).starBonds = ℓ.regionUnitBonds Ω := by
   rw [stepCoordinateSets, DomainSeq.starBonds_stepCoordinateSets, stepSeq_Ω_succ, regionUnitBonds]
 
+/-- The number of the star bonds of the sets of the coordinates of a step is `#𝖻^*(Ω_{n+1})`. -/
+theorem card_starBonds_stepCoordinateSets (Ω : ℓ.newRegions hk) :
+    Fintype.card (ℓ.stepCoordinateSets hLR Ω).starBonds =
+      (C.stepStarBonds n hk ((C.r (n + 1) hk).unionSites Ω)).card := by
+  rw [Fintype.card_coe, ℓ.starBonds_stepCoordinateSets hLR Ω, regionUnitBonds,
+    Scales.unitStarBonds, Finset.card_map]
+
 /-- **A bond of `T^{(n)}` is, on the unit lattice of `T^{(n+1)}`, a fine bond of the sets of the
 coordinates of a step iff it meets `Ω_{n+1}`.** -/
 theorem unitBond_mem_fine_stepCoordinateSets_iff (Ω : ℓ.newRegions hk)

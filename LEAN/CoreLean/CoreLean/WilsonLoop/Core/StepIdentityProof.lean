@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.StepChangeOfVariables
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGrouping
 import CoreLean.WilsonLoop.Core.StepTestsPass
@@ -8,8 +9,7 @@ import CoreLean.WilsonLoop.Lattice.GlueIntegral
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) proves `thm:step-identity` in five steps, which
 this file states as theorems on the objects of the setting (`StepIdentitySetting`,
-`Core/StepIdentity.lean`); the identity is derived from them.  The steps 1, 2, 3 and 5 are proved,
-the step 4 is `sorry`.
+`Core/StepIdentity.lean`); the identity is derived from them.
 
 ## Main definitions
 
@@ -34,10 +34,10 @@ The weights of `V_n` which the steps pass through:
 3. `OldTestsConstants.Holds.labelTest_mul_stepRegionWeight` ("The old test functions",
    `lem:old-tests`(i)): `χ_n(Ω_n)` times the weight of a region is its reduced weight, at every
    field.
-4. `HistoryTests.StepIdentitySetting.integral_stepReducedWeight_smul_eq` (`sorry`; "The change of
+4. `HistoryTests.StepIdentitySetting.integral_stepReducedWeight_smul_eq` ("The change of
    variables", `lem:old-tests`(ii), `thm:fluctuation-coordinates`(iii)): the integral over the
    values on `𝖻(Ω_{n+1})` at a fixed region and a fixed field `V^{out}_n` is the integral over
-   `W ∈ 𝒲` and over the fluctuations `A`.
+   `W ∈ 𝒲` and over the fluctuations `A` (from `Core/StepChangeOfVariables.lean`).
 5. `OldTestsConstants.Holds.sum_stepFluctWeight_eq_deviationTestProduct`,
    `HistoryTests.StepIdentitySetting.regionTest_smul_sum_fluctIntegrand` ("The fluctuation",
    `lem:old-tests`(iii)): `Σ_𝖱 χ^{(n)}(Ω^{∼-1} \ 𝖱) χ^{(n)c}(𝖱) χ'_n(S_{n+1}) = χ'_n(Ω_{n+1})` where
@@ -490,6 +490,36 @@ theorem integrable_stepReducedWeight_smul (hΦ : StronglyMeasurable Φ)
       hΦ |>.comp_measurable (GField.measurable_glue_left (B := B) F)).aestronglyMeasurable c
     (.of_forall fun _ ↦ hc _)
 
+/-- **Where the integrand does not vanish the field is near the reference field** (Core, the proof
+of `thm:step-identity`, "The change of variables": "Where the integrand does not vanish, the
+hypotheses of Lemma `lem:old-tests` hold"), at a field `V_n` which is `V^{out}_n` off `𝖻(Ω_{n+1})`:
+if the reduced weight of `Ω_{n+1}` and `Φ` do not vanish at `V_n`, neither does `χ_n(Ω_n)`
+(`OldTestsConstants.Holds.labelTest_mul_stepRegionWeight`), so that the hypothesis of
+`thm:step-identity` on the regularity of the data applies, and the tests of the step pass; then
+`lem:old-tests`(ii) applies (`StepIdentitySetting.isNearReference`). -/
+theorem isNearReference_of_stepReducedWeight_smul_ne_zero
+    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
+      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+        IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
+          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
+    {Ω : ℓ.newRegions hk} {Vout : ℓ.stepOutBonds Ω → G.carrier} {Vn : GField G (C.cellNum n)}
+    (hVn : Vn ∈ GField.extensions (C.stepBonds hk Ω) (T.outField Ω Vout))
+    (hne : H.stepReducedWeight ℓ Ω T.g Vn • Φ Vn ≠ 0) : T.IsNearReference Ω Vout Vn := by
+  let σ : ℓ.StepChoice hk := ⟨Ω, ∅, empty_subset _, ∅⟩
+  obtain ⟨hw, hΦ0⟩ := smul_ne_zero_iff.1 hne
+  rw [← T.holds.labelTest_mul_stepRegionWeight T.hyp.numbers Ω T.g Vn] at hw
+  obtain ⟨hl, hw⟩ := mul_ne_zero_iff.1 hw
+  rw [stepRegionWeight, mul_ne_zero_iff, mul_ne_zero_iff, mul_ne_zero_iff] at hw
+  obtain ⟨⟨⟨hχ, hχ'⟩, -⟩, hζ⟩ := hw
+  have hF : Vn ∈ GField.extensions ℓ.haarBonds T.F := fun b hb ↦
+    (hVn b fun h ↦ hb (ℓ.stepBonds_subset_haarBonds Ω h)).trans
+      (GField.glue_mem_extensions _ Vout T.F b fun h ↦ hb (ℓ.mem_stepOutBonds.1 h).1)
+  have hreg' := hreg σ (GField.restrict ℓ.haarBonds Vn)
+  rw [GField.glue_restrict_of_mem_extensions hF] at hreg'
+  exact T.isNearReference σ hVn
+    (stepTestsPass_of_deviationTestProduct_ne_zero (mul_ne_zero hχ hζ) hχ')
+    (hreg' (smul_ne_zero hl hΦ0))
+
 /-- **The change of variables on `𝖻(Ω_{n+1})`** (Core, the proof of `thm:step-identity`, "The
 change of variables"; `thm:fluctuation-coordinates`(ii), (iii), `lem:old-tests`(ii),
 `eq:step-constant`), at a fixed region `Ω_{n+1}` and a fixed field `V^{out}_n`: for bounded Borel
@@ -505,12 +535,14 @@ on the left `V_n` being `V^{out}_n` off `𝖻(Ω_{n+1})`, on the right the field
 The proof (Core).  Where the integrand on the left does not vanish, `χ_n(Ω_n)` does not either
 (`OldTestsConstants.Holds.labelTest_mul_stepRegionWeight`), so that the hypothesis on the regularity
 applies, the tests of the step pass, and `lem:old-tests`(ii) puts `M(V_n)` in `𝒲` and
-`V_n V^{(n)⁻¹}` within `C₁₂ ε_n ≤ r_G` of `1` on `𝖻(Ω_{n+1})`: the integrand vanishes outside the
-image of the coordinates (`exists_fluctCoord_eq`).  The change of variables
-(`integral_smul_eq_integral_fluctCoord`, for functions with values in `E`) with `B̃ = g_n A` gives
-the Jacobian `𝒥(W, g_n A) g_n^{dim 𝔤 #𝖻^*(Ω_{n+1})}`; the integrand vanishes unless
-`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`; and `𝒥|_{A=0} = σ₀^{#𝖻^*(Ω_{n+1})} z^{(n)}` with the factor
-`z_n^{-(L⁴-1)#Γ_{n+1}}` of the reduced weight gives `e^{E₀} z^{(n)} 𝒥 / 𝒥|_{A=0}`. -/
+`V_n V^{(n)⁻¹}` within `C₁₂ ε_n ≤ r_G` of `1` on `𝖻(Ω_{n+1})`
+(`isNearReference_of_stepReducedWeight_smul_ne_zero`): the integrand vanishes outside the image of
+the coordinates (`StepIdentitySetting.IsNearReference.exists_fluctCoord_eq`).  The change of
+variables with `B̃ = g_n A` gives the Jacobian `𝒥(W, g_n A) g_n^{dim 𝔤 #𝖻^*(Ω_{n+1})}`, and the
+integrand vanishes unless `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` (`StepIdentitySetting.integral_stepBonds_eq`,
+for functions with values in `E`); and `𝒥|_{A=0} = σ₀^{#𝖻^*(Ω_{n+1})} z^{(n)}` with the factor
+`z_n^{-(L⁴-1)#Γ_{n+1}}` of the reduced weight gives `e^{E₀} z^{(n)} 𝒥 / 𝒥|_{A=0}`
+(`exp_stepConstant_mul_centralFactor_mul_stepJacobianRatio`). -/
 theorem integral_stepReducedWeight_smul_eq (hΦ : StronglyMeasurable Φ)
     (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
@@ -531,12 +563,29 @@ theorem integral_stepReducedWeight_smul_eq (hΦ : StronglyMeasurable Φ)
               (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) •
             T.fluctFactor Ω Φ A w (T.outField Ω Vout))
         ∂(Measure.pi fun _ ↦ haar G) := by
-  -- The change of variables on `𝖻(Ω_{n+1})` for functions with values in `E`.
-  have _ := @integral_smul_eq_integral_fluctCoord (E := E)
-  -- The image of the coordinates: `exists_fluctCoord_eq` asks for `a₈ > 0`, which is not a field of
-  -- the setting; it is to be used at `unitFixedRadius / (2 + 4 L³ C_ul)` in the place of `a₈`.
-  have _ := @exists_fluctCoord_eq
-  sorry
+  -- the change of variables, for the integrand of the left side
+  rw [T.integral_stepBonds_eq Ω Vout
+    (Ψ := fun Vn ↦ (f (stepAverage C.toScales H.cubeTest.hr n hk Vn) *
+      H.stepReducedWeight ℓ Ω T.g Vn) • Φ Vn)
+    (T.integrable_stepReducedWeight_smul hΦ hΦb hf hfb Ω _ _) fun Vn hVn hne ↦ ?_]
+  · -- the constants
+    refine setIntegral_congr_fun (T.isStepReferenceFamily Ω Vout).measurableSet fun w hw ↦
+      Eq.trans ?_ (integral_smul _ _)
+    refine setIntegral_congr_fun (measurableSet_fluctDomain _ _) fun A hA ↦ ?_
+    have hp := T.isStepCoordinatePoint_stepRadius hw
+    have hM := H.stepAverage_stepField hp (T.norm_lieForm_stepScaledFluct_le Ω hA)
+    have hc := H.exp_stepConstant_mul_centralFactor_mul_stepJacobianRatio hp T.hyp.g_pos
+      (ENNReal.toReal_pos T.hyp.numbers.ε_pos.ne' T.hyp.numbers.ε_ne_top) A
+    simp only [stepReducedWeight, stepFluctFactor, stepOuterFactor, stepOuterWeight, smul_smul, hM]
+    set Vn := H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)
+    set Vn' := H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)
+    congr 1
+    linear_combination (-(f Vn' * H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) Vn' *
+      H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω) Vn *
+      H.stepFieldWeight ℓ Ω T.g Vn Vn')) * hc
+  · -- where the integrand does not vanish the field is near the reference field
+    rw [mul_smul] at hne
+    exact T.isNearReference_of_stepReducedWeight_smul_ne_zero hreg hVn (right_ne_zero_of_smul hne)
 
 /-! ### The tests of the fluctuation -/
 
