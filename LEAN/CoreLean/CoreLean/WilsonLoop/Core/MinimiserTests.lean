@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.MeanTransport
+import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.Minimiser
+import CoreLean.WilsonLoop.Core.RetainedTransportRule
 
 /-!
 # Tests of a history at the numbers of `thm:minimiser`
@@ -19,6 +20,12 @@ cube system with the numbers `K` and `M_c`" quantify over it: `lem:old-tests` an
 * `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants`: the scale factor of the cube system is
   `L`, and the plaquette tests are those of `K` and `M_c`
   (`MinimiserConstants.cubeTestParams`).
+
+## Main statements
+
+* `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants.exists_ofRetained_eq_iff`: the transport
+  rule of such tests is one of the Core's two rules, `TransportRule.ofRetained t`, iff it is `ax` or
+  the tests use the mean transports.
 
 ## References
 
@@ -85,6 +92,19 @@ theorem mean_eq :
     TransportRule.mean C.toScales H.cubeTest.hr H.cubeTest.hG =
       TransportRule.mean C.toScales hr hG := by
   rw [h.cubeTest_eq]; rfl
+
+/-- **The Core's two transport rules for the tests** (Core, `def:transports`: `𝔱 ∈ {ax, m}`): the
+rule of the tests is `TransportRule.ofRetained t` for some `t`, at the radius and the Lie input of
+`K`, iff it is `ax` or the tests use the mean transports (`UsesMeanTransports`). -/
+theorem exists_ofRetained_eq_iff :
+    (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) ↔
+      H.𝔱 = TransportRule.ax G C.toScales ∨ H.UsesMeanTransports := by
+  rw [← TransportRule.eq_ax_or_eq_mean_iff, UsesMeanTransports, h.mean_eq]
+
+/-- Tests which use the mean transports have one of the Core's two rules. -/
+theorem exists_ofRetained_eq (h𝔱 : H.UsesMeanTransports) :
+    ∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱 :=
+  h.exists_ofRetained_eq_iff.2 (.inr h𝔱)
 
 end UsesMinimiserConstants
 

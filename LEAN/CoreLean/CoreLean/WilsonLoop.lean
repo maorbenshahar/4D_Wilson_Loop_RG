@@ -162,6 +162,7 @@ import CoreLean.WilsonLoop.Core.ChainRegularLevel
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.ChangeTerms
 import CoreLean.WilsonLoop.Core.ChartAverage
+import CoreLean.WilsonLoop.Core.CloseTransports
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
@@ -663,6 +664,7 @@ import CoreLean.WilsonLoop.Core.OldTestsNewData
 import CoreLean.WilsonLoop.Core.OldTestsParts
 import CoreLean.WilsonLoop.Core.OldTestsReference
 import CoreLean.WilsonLoop.Core.OldTestsTestedCube
+import CoreLean.WilsonLoop.Core.OldTestsTransports
 import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart

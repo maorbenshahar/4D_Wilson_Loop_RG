@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.OldTestsTestedCube
+import CoreLean.WilsonLoop.Core.OldTestsTransports
 
 /-!
 # `lem:old-tests`: the numbers exist
@@ -44,6 +44,9 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   the numbers themselves, as their users take them (`exists_oldTestsHolds`,
   `exists_isOldTestsConstants`).
 * **The tested cubes**, which the open parts share, are in `Core/OldTestsTestedCube.lean`.
+* **The transports.**  The second statement of (i) is proved for the Core's transport rules `ax` and
+  `m` (`Core/OldTestsTransports.lean`); it is open for the abstract rule of the tests, for which it
+  is probably false (`eventually_transportsHold`).
 * **The arithmetic** of the Core's proofs of (i) and (ii) is upstream's `CoreLean.OldTestsArith`;
   the open parts refer to its lemmas.
 
@@ -58,8 +61,6 @@ open Filter
 namespace CoreLean
 
 namespace WilsonLoop
-
-open CubeGrid
 
 variable {N : ℕ}
 
@@ -141,39 +142,25 @@ determining set of `□''^{∼4}` and `U''` is in the axial gauge, so that
 `V^{(n)}_{□'',𝔱}(y, x) = 1`.  By `lem:moved-transports`(ii), (iii), for the gauge field
 `V^{(n)}_{□''}`, whose plaquettes in `B^1(y)` are at most `α_t` (`prop:regular-averages`(ii)), and
 the form `B''`: `‖V_{n,𝔱}(y, x) - 1‖ ≤ 2^{11} L · 6 ϑ_n ≤ 2^{14} L ϑ_n < ε_n` when
-`2^{14} L c₈ < 1` (`eq:old-tests-transports`; upstream's `OldTestsArith.transports`).  Here all but
-the last step is proved (`HistoryTests.TestedCube`): what is open is `lem:moved-transports`(ii),
-(iii) at the block `B^1(y)`.
+`2^{14} L c₈ < 1` (`eq:old-tests-transports`; upstream's `OldTestsArith.transports`).
 
-**The transport rule.**  The Core's rule `𝔱` is `ax` or `m`, for both of which
-`lem:moved-transports`(ii), (iii) bound the change of the transports under a move.  Here the rule
-of the tests is an abstract `TransportRule` (ledger #117), which need not be continuous in the
-field.  Tentative: the statement is probably false for an abstract rule, one whose transports
-carry a central factor which jumps with the field (the mean transports times a central element
-where the block has a nontrivial plaquette); a debt of the ledger.  The fix is to add to
-`OldTestsConstants.TransportsHold` the property of the rule which this proof uses, the bounds
-of `lem:moved-transports`(ii), (iii), which hold for `ax` and `m`.  Until then the statement is
-kept in the generality of `OldTestsConstants.Holds`. -/
+**The transport rule.**  The Core's rule `𝔱` is `ax` or `m`.  For these two the statement is proved,
+`eventually_transportsHold_ofRetained` (`Core/OldTestsTransports.lean`), and more generally for
+the rules whose transports of close fields are close (`TransportRule.HasCloseTransports`,
+`lem:close-transports`).  Here the rule of the tests is an abstract `TransportRule` (ledger #117),
+which need not be continuous in the field.  Tentative: the statement is probably false for an
+abstract rule, one whose transports carry a central factor which jumps with the field (the mean
+transports times a central element where the block has a nontrivial plaquette); a debt of the
+ledger.  The fix is to add to `OldTestsConstants.TransportsHold` that the rule is `ax` or `m`, or
+that it has close transports, after which this statement is the proved one.  Until then the
+statement is kept in the generality of `OldTestsConstants.Holds`. -/
 theorem IsMinimalOrbit.eventually_transportsHold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.TransportsHold H := by
-  filter_upwards [hK.eventually_testedCube] with eMc h
-  filter_upwards [h, OldTestsConstants.eventually_mul_c₈_le (2 ^ 15 * L) one_pos]
-    with O h hc₈ C H hU
-  refine ⟨fun n hk ℓ σ Vn hnum hT z hz ↦ ?_⟩
-  -- the tested cube of `y`, and its block `B^1(y)`: the transport of `V^{(n)}_{□''}` is trivial,
-  -- `V_n` deviates from it by at most `3 ϑ_n`, and its plaquettes are at most `α_t`
-  have hc := h C H hU n hk ℓ σ Vn hnum hT _ (Label.cubeOf_mem_inner_stepTestRegion hz)
-  have h₁ := hc.transport_eq_one_of_mem (z := z) (mem_sites.2 rfl)
-  have h₂ := fun b ↦ hc.bondDeviation_le_of_parent_eq (z := z) (mem_sites.2 rfl) (b := b)
-  have h₃ := fun x μ ν ↦ hc.plaqDev_le_of_parent_eq (z := z) (mem_sites.2 rfl) (x := x) (μ := μ)
-    (ν := ν)
-  -- the arithmetic of the Core's proof (upstream)
-  have _ := @OldTestsArith.alpha_t_le
-  have _ := @OldTestsArith.transports
-  -- open: `lem:moved-transports`(ii), (iii) for the rule `𝔱`
+  -- the statement for the rules `ax` and `m`
+  have _ := hK.eventually_transportsHold_ofRetained
   sorry
 
 /-- **`lem:old-tests`(ii), second and third assertions, from the first one and the transports**
