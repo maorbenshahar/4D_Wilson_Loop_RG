@@ -41,7 +41,8 @@ Let `D` be the integrals over the old fields of the components, for a component 
 ## Implementation notes
 
 * **The state of `τ_t` is read at one old field** (`basePoint`), which has the base values in the
-  first class.  The new label does not read the old data on the layers `j < n` in `𝒵` nor the
+  first class.  This is right if off `𝒵` the state does not depend on the fields of the first class
+  (see `rCoreTerm`).  The new label does not read the old data on the layers `j < n` in `𝒵` nor the
   pending variables of the first class, and on the bonds of the layer `n` with an end in `𝒵` the new
   data are the new field `V_n` (`Label.RChoice.newData`).
 * **The history set.**  Many old fields lie over a field of the new term, those which the
@@ -87,13 +88,16 @@ def rHistoryPairs : Set (f.RSpace P hL ρ × D.RCoord ρ) :=
   {p | (D.oldPoint p.1 p.2 ∈ t.history ∧ t.testFunction c (D.oldPoint p.1 p.2) ≠ 0) ∧
     D.rDens (D.rBlock p.1) p.2 ≠ 0}
 
-theorem measurableSet_rHistoryPairs : MeasurableSet (D.rHistoryPairs hL c ρ) := by
-  exact ((D.measurable_oldPoint _ ρ) (t.measurableSet_history.inter
+theorem measurableSet_rHistoryPairs : MeasurableSet (D.rHistoryPairs hL c ρ) :=
+  ((D.measurable_oldPoint _ ρ) (t.measurableSet_history.inter
     (t.measurable_testFunction c (measurableSet_singleton 0).compl))).inter
       (D.measurable_rDens_rBlock hL ρ (measurableSet_singleton 0).compl)
 
 /-- **The history set of the new term** (Core, `def:history`(iii)(a)): the fields over which the old
-fields in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` have positive measure. -/
+fields in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` have positive measure.  The clause
+`def:history`(iii)(c), on the fields of the components of the second class, is not imposed yet: the
+test `1 - χ_n(Y^{∼-6})` and the weight of the box of such a component `Y` are factors of the
+integrand here, not of the measure of its fields. -/
 def rHistory : Set (f.RSpace P hL ρ) :=
   {y | D.rν ρ {β | (y, β) ∈ D.rHistoryPairs hL c ρ} ≠ 0}
 
@@ -119,7 +123,12 @@ formation of `def:history`(iii)): the labelled term `rIntegratedTerm`, with the 
 background of the new label at the new data and the boundary fields of the new formation at it, the
 formation of the new label by the operation, and the history set `rHistory`.  The action, the
 fluctuation fields and the pending variables are those of `τ_t` at `basePoint`, as in
-`CoreTerm.rOperationCoreTerm`: the action of `thm:r-operation`(ii)–(iv) is not formed here. -/
+`CoreTerm.rOperationCoreTerm`: the action of `thm:r-operation`(ii)–(iv) is not formed here.
+
+`basePoint` has the base values in the first class, not the old fields over which the integrand is
+integrated.  So the state read there is that of the old fields over the new field only if off `𝒵` it
+does not depend on the fields of the first class.  This locality is not a consequence of
+`StateLocal`; it is a debt, a property which the terms of the construction are to carry. -/
 def rCoreTerm : CoreTerm C G n :=
   let T := D.rIntegratedTerm hL 𝔫 r s ρ
   let base : T.Field → t.Field := D.basePoint
