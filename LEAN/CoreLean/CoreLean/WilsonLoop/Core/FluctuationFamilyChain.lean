@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
-import CoreLean.WilsonLoop.Core.StepMoment
+import CoreLean.WilsonLoop.Core.StepMomentDilation
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 
 /-!
@@ -61,14 +61,20 @@ The proof of `exists_regularTerms_fluctFunctional_chain` is an induction on `n`,
 * the covariance of the sum, `def:regular-terms`(iv), which the Core proves in
   `thm:small-field-step`(i) through the density of the averages of the fluctuation field;
 * the change of units: `β_j` is the limit along the chain of the step `j`, and the theorem uses it
-  on the tori of the chain of the step `n + 1`.  These are the same tori in other units
-  (`Scales.cellNum_torusChain_add_sub`), but the dilation covariance is proved for the functional at
-  zero coupling only (`levelFunction_eq_comp`).
+  on the tori of the chain of the step `n + 1`, which are the same tori in other units.  It is
+  proved for the totals (`levelStepFunctional_eq_comp`, `levelFluctFunctional_eq_comp`), the old
+  actions (`torusOldAction_chainScales_cast`), and the moments with their limits and rates
+  (`tendsto_levelStepMoment`, `abs_levelStepMoment_sub_le`), in `Core/StepMomentDilation.lean`.
+  Families of regular terms are not transported between the readings: `def:regular-terms` is stated
+  in the units of a sequence of domains, and no Lean says that its spaces of pairs and its bounds
+  are the same in the two.
 
 The theorem and the one for the order zero, `exists_localRegularTerms_normalisationFamily_chain`,
 each choose their own numbers and constants, while the induction needs both parts of the old
-families with the same ones.  So the two have to be proved from one common statement: see the
-implementation notes of `Core/LevelRegularFamily.lean`.
+families with the same ones.  So the two have to be proved from one common statement (the
+implementation notes of `Core/LevelRegularFamily.lean`).  Since families are not transported, the
+common statement has to be made at every level `j` of the one chain of the step `n + 1`, and proved
+by induction on the level.
 
 ## References
 
@@ -126,6 +132,18 @@ theorem exists_regularTerms_fluctFunctional_chain [ConnectedSpace G.carrier] (hL
   -- Core `thm:fluctuation-integral` for abstract data: (i), the bound (iii), and the logarithm of
   -- the integral as the sum of the `𝖤(X)`
   have _ := @IsFluctuationIntegralSetting.fluctuation_integral.{0, 0}
+  -- the change of units: on the tori of the chain of the step `n + 1` the steps `i + 1 ≤ n` have
+  -- the step functionals and the old actions of their own chains, hence the limits `β_{i+1}`, which
+  -- the counterterms `β_{i+1} A(U)` of the potentials need there
+  have _ := @levelStepFunctional_eq_comp
+  have _ := @torusOldAction_chainScales_cast
+  have _ := @tendsto_levelStepMoment
+  -- the marginal part of the family of the level `i + 1` less its counterterm `β_{i+1} A(U)`: the
+  -- distance of its moment on a torus of the step `n + 1` to `β_{i+1}`; the same for the
+  -- fluctuation part, when the parts of [WL] `eq:beta-split` are bounded one by one
+  have _ := @abs_levelStepMoment_sub_le
+  have _ := @tendsto_levelFluctMoment
+  have _ := @abs_levelFluctMoment_sub_le
   sorry
 
 /-- **Along the chain, the fluctuation parts of the step functional are given by regular terms**

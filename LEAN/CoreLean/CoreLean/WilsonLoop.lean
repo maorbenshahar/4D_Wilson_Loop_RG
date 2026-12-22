@@ -490,7 +490,6 @@ import CoreLean.WilsonLoop.Core.LevelLogCoordinates
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserData
-import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
@@ -829,6 +828,7 @@ import CoreLean.WilsonLoop.Core.StepFormCovariance
 import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 import CoreLean.WilsonLoop.Core.StepFunctional
 import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
+import CoreLean.WilsonLoop.Core.StepFunctionalDilation
 import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 import CoreLean.WilsonLoop.Core.StepGammaCosets
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
@@ -846,6 +846,7 @@ import CoreLean.WilsonLoop.Core.StepLocalisationField
 import CoreLean.WilsonLoop.Core.StepLocalisationWords
 import CoreLean.WilsonLoop.Core.StepMeanTransports
 import CoreLean.WilsonLoop.Core.StepMoment
+import CoreLean.WilsonLoop.Core.StepMomentDilation
 import CoreLean.WilsonLoop.Core.StepMoveField
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Core.StepOperators
