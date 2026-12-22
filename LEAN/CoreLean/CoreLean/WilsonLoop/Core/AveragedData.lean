@@ -121,9 +121,14 @@ namespace CoreTerm
 variable {κ : ℝ} (hr : G.IsLogRadius κ) (t : CoreTerm C G n)
 
 /-- **The data of a term are averages off the domains of its label**, and the datum of the layer `n`
-is the block field `V_n`. -/
+is the block field `V_n`.  The second clause is on all bonds; `IsDensityTerm.data_eq_toBlock` asks
+it on the bonds with an end in `Ω_n` only, and it holds for a term with a component form whose state
+is local (`DensityTerm.ComponentForm.StateLocal.data_self`).  It is a clause here since a step and
+the operation `𝐑` keep it with no hypothesis on the component form of the old term. -/
 structure HasAveragedData : Prop where
+  /-- The data at every field of the term are averages off the domains (`def:step-regions`). -/
   hasAveragedData : ∀ x, t.label.HasAveragedData hr (t.data x)
+  /-- The datum of the layer `n` is the block field, on every bond. -/
   data_self : ∀ x, t.data x n = t.toBlock x
 
 variable {hr t}
@@ -161,13 +166,9 @@ theorem HasAveragedData.rOperationCoreTerm [NeZero N] (h : t.HasAveragedData hr)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).HasAveragedData hr := by
   refine ⟨fun x ↦ (h.hasAveragedData _).newData ρ (C.lt_L_mul_R_of_le_L hL n) _, fun x ↦ ?_⟩
-  funext μ y
   rw [data_rOperationCoreTerm]
-  by_cases hb : (μ, y) ∈ C.bondsMeeting n t.label.ord_le ρ.region
-  · exact Label.RChoice.newData_self_of_mem hb
-  · rw [Label.RChoice.newData_self_of_notMem hb, h.data_self]
-    exact (toBlock_rOperationTerm_of_forall_notMem x fun X hX hbX ↦
-      hb ((hρ X hX).treatedBoxBonds_subset_bondsMeeting_region hX hbX)).symm
+  exact Label.RChoice.newData_self_eq fun b hb ↦ (congrFun₂ (h.data_self _) b.1 b.2).trans
+    (toBlock_rOperationTerm_of_notMem hρ x hb).symm
 
 /-- **The parts of the operation with the first class integrated out have averaged data** (Core,
 `thm:r-operation`(i), (v)), if the old term has, for a choice which treats small and old
@@ -179,13 +180,8 @@ theorem HasAveragedData.rCoreTerm [NeZero N] (h : t.HasAveragedData hr) {P : ROp
     (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasAveragedData hr := by
   refine ⟨fun x ↦ (h.hasAveragedData _).newData ρ (C.lt_L_mul_R_of_le_L hL n) _, fun x ↦ ?_⟩
-  funext μ y
-  change ρ.newData (t.data (D.basePoint x)) (D.rBlock x) n μ y = D.rBlock x μ y
-  by_cases hb : (μ, y) ∈ C.bondsMeeting n t.label.ord_le ρ.region
-  · exact Label.RChoice.newData_self_of_mem hb
-  · rw [Label.RChoice.newData_self_of_notMem hb, h.data_self]
-    exact DensityTerm.ComponentForm.ROperationData.toBlock_basePoint_eq_of_notMem_region
-      (hL := hL) x hρ (b := (μ, y)) hb
+  exact (congrFun (D.data_rCoreTerm ..) n).trans <| Label.RChoice.newData_self_eq fun b hb ↦
+    (congrFun₂ (h.data_self _) b.1 b.2).trans (D.toBlock_basePoint_eq_of_notMem_region x hρ hb)
 
 /-- **A term with averaged data has the block field of the last stage** at all its fields. -/
 theorem HasAveragedData.hasStageField {𝔫 : StageNumbers C G}

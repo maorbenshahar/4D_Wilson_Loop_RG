@@ -53,6 +53,7 @@ set off which `def:history`(iii)(b) asks the new data to be the old ones.
   the same for all the boxes of an operation, and `Label.RChoice.eqOnBondsIn_cubeSupport`: the
   fields before and after the operation agree where these tests read them.
 * `Label.IsSmallOld.oldNbhd_subset_shrinkSites`: `W_{n-1}^{∼4} ⊂ X^{∼-6}` for every component.
+* `Label.IsSmallOld.inter_enlargeIter_Ω_subset`: `X ∩ Ω_n^{∼4} ⊂ X \ W_{n-1}^{∼4}`.
 * The regions of the last step in `X` (the proof of `lem:box-tests`):
   `Label.mem_oldNbhd_iff`: a site lies in `W_j^{∼k}` exactly when its cube of `𝗋_{j+1}` lies in
   the enlargement of `W_j`;
@@ -366,6 +367,24 @@ end IsSmallOld
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
 variable {P : OperationParams} {ρ : ℓ.RChoice}
+
+/-- **`X ∩ Ω_n^{∼4}` misses `W_{n-1}^{∼4}`** (Core, `eq:old-component`): `X \ Ω_n = W_{n-1}^{∼8}`,
+so no cube of `𝗋_n` within four layers of `W_{n-1}^{∼4}` lies in `Ω_n`. -/
+theorem IsSmallOld.inter_enlargeIter_Ω_subset {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) :
+    (C.pi n ℓ.ord_le).unionSites X ∩ (C.r n ℓ.ord_le).unionSites
+      (enlargeIter 4 ((C.r n ℓ.ord_le).inner (ℓ.Ω n))) ⊆
+        (C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4 := by
+  have h := hX.oldOrder_lt
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  refine fun x hx ↦ mem_sdiff.2 ⟨(mem_inter.1 hx).1, fun hxW ↦ ?_⟩
+  obtain ⟨c, hc, hcx⟩ := mem_enlargeIter.1 (mem_unionSites.1 (mem_inter.1 hx).2)
+  obtain ⟨d, hd, hdx⟩ := mem_enlargeIter.1 ((mem_oldNbhd_iff (Nat.lt_succ_self m)).1 hxW)
+  have hcW : (C.r (m + 1) ℓ.ord_le).centre c ∈ ℓ.oldNbhd X (m + 1 - 1) 8 := by
+    refine (mem_oldNbhd_iff (Nat.lt_succ_self m)).2 (mem_enlargeIter.2 ⟨d, hd, ?_⟩)
+    rw [cubeOf_centre]
+    exact hdx.trans hcx.symm
+  exact disjoint_left.1 (hX.disjoint_oldNbhd_Ω le_rfl) hcW (mem_inner.1 hc (centre_mem_sites c))
 
 namespace RChoice.TreatsSmallOld
 

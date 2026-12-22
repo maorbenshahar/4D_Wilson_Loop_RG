@@ -11,13 +11,8 @@ term `rCoreTerm` of `Core/RIntegratedCoreTerm.lean`.  If the integrand of `τ_t`
 tests of a fresh density (`CoreTerm.freshTest`), the new integrand is dominated by the new test
 function `χ_n(Ω'_n)` ("`Φ` is bounded" at the next order, `def:density`(iv)).  The new integrand
 contains the densities `w^r_X/𝒩^r_X` of the boxes, which are bounded only at the fields of
-`prop:box-denominator` (`Label.HasBoxDensityBound`, from `exists_boxDensity_le`); where the old
+`prop:box-denominator` (`Label.HasBoxDensityBound`, `exists_hasBoxDensityBound`); where the old
 integrand and the factors `Π^Θ_X` do not vanish, the new field is such a field.
-
-## Main definitions
-
-* `Label.HasBoxDensityBound`: a number bounds the densities of the boxes at the fields at which the
-  tests of `prop:box-denominator` do not vanish.
 
 ## Main statements
 
@@ -47,25 +42,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
-
-/-- **The number `k` bounds the densities `w^r_X/𝒩^r_X` of the boxes of `𝒳`** (Core,
-`eq:box-density`, `prop:box-denominator`) at the fields at which the tests of
-`prop:box-denominator` do not vanish.  Such numbers exist for the numbers of the construction
-(`exists_boxDensity_le`). -/
-def Label.HasBoxDensityBound (ℓ : Label C n) (P : ROperationParams) (𝔫 : StageNumbers C G)
-    (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
-    (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (k : ℝ) : Prop :=
-  ∀ X ∈ 𝒳, ∀ V, ℓ.IsBoxTested P X 𝔫 V → ℓ.boxDensity P X 𝔫 (r X) s V ≤ k
-
-omit [NeZero N] in
-/-- The weight of a part is at most the product of the tests of its first class. -/
-theorem Label.componentsWeight_le_prod_componentTest (ℓ : Label C n) (H : HistoryTests C G)
-    {𝒳 𝒳₁ : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h : 𝒳₁ ⊆ 𝒳) (V : GField G (C.cellNum n)) :
-    ℓ.componentsWeight 𝒳 𝒳₁ H V ≤ ∏ X ∈ 𝒳₁, ℓ.componentTest X H V := by
-  rw [componentsWeight_eq, inter_eq_right.2 h]
-  have hI (X : Finset (C.pi n ℓ.ord_le).Idx) := ℓ.componentTest_mem_Icc X H V
-  exact mul_le_of_le_one_right (prod_nonneg fun X _ ↦ (hI X).1)
-    (prod_le_one₀ (fun X _ ↦ sub_nonneg.2 (hI X).2) fun X _ ↦ sub_le_self _ (hI X).1)
 
 namespace DensityTerm.ComponentForm.ROperationData
 
