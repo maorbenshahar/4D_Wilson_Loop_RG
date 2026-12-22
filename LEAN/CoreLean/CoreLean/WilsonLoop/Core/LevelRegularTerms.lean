@@ -19,7 +19,7 @@ functionals of the levels are given by regular terms (`RegularTermsPresentation`
 chain they form a chain of covers with families agreeing on the small domains
 (`RegularTermsChain`), the hypotheses of upstream's `Cover.infinite_volume_coefficient`.  Both are
 derived here, as two separate theorems, from the families of order zero
-(`Core/LevelOrderZeroFamily.lean`, which rests on the sorried common statement
+(`Core/LevelOrderZeroFamily.lean`, which rests on the common statement
 `exists_regularTerms_level_chain` of `Core/LevelFamilyChain.lean`): the first gives Core
 `prop:polarisation`(i), (iii), (iv) for the levels (`Core/RegularTermsPolarisation.lean`,
 `Core/LevelPolarisation.lean`), the second is for the rate of the coefficients at zero coupling

@@ -44,8 +44,9 @@ cut-offs of the construction and the conditions on a small step are in `Core/Ste
   on the step, from the agreement of the families of two tori on their small domains
   (`exists_regularTerms_fluctFunctional_chain`, `Core/FluctuationFamilyChain.lean`) and, through
   the moments of the earlier steps, from the families of order zero
-  (`exists_localRegularTerms_normalisationFamily_chain`), two projections of the sorried
-  `exists_regularTerms_level_chain` (`Core/LevelFamilyChain.lean`).
+  (`exists_localRegularTerms_normalisationFamily_chain`), two projections of
+  `exists_regularTerms_level_chain` (`Core/LevelFamilyChain.lean`), which rests on the sorried step
+  of an induction on the levels.
 
 ## Implementation notes
 
@@ -217,8 +218,9 @@ moments of the fluctuation part converge, hence those of the step
 It rests on the families of the fluctuation integral (`exists_regularTerms_fluctFunctional_chain`)
 and, through the limit `b_{i+1}` of the moments at zero coupling (`tendsto_zeroCouplingMoment`) at
 the earlier steps, on the families of order zero
-(`exists_localRegularTerms_normalisationFamily_chain`): two projections of one sorried theorem,
-`exists_regularTerms_level_chain`. -/
+(`exists_localRegularTerms_normalisationFamily_chain`): two projections of
+`exists_regularTerms_level_chain`, which rests on the sorried
+`exists_regularTerms_regularLevelSets_step`. -/
 theorem eventually_exists_tendsto_fluctMoment [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g : ℕ → ℝ,
       IsStepRegime γ C ϑ g → ∀ n : ℕ,
