@@ -1389,6 +1389,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity
