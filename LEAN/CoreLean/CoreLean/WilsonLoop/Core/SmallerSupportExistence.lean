@@ -389,6 +389,7 @@ theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
   have _ := @exists_mixedData_deviationOnLayersLe
   have _ := @IsLocalisedBackgroundSetting.mixedData_eq_of_notMem_collarBonds
   have _ := @IsMinimalOrbit.exists_mixedDataRegular
+  have _ := @DomainSeq.MeanChains.isAxialGaugeOf_iff_inAxialGauge
   sorry
 
 /-- **`prop:relative-average-order`(vi) in the setting of `lem:localised-background`** (Core): for

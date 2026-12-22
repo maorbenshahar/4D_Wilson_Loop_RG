@@ -230,7 +230,7 @@ theorem IsStepSetting.meanChains_stepBackgroundField
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (hc : B₃ * ε₁ ≤ regAvgSmallConst G r S.L) (𝔱 : TransportRule G S) :
     D.MeanChains hr (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) :=
-  meanChains_of_plaqDev_le (mul_nonneg hB₃ hset.nonneg) hc fun _ ↦
+  meanChains_of_plaqDev_le (mul_nonneg hB₃ hset.nonneg) hc fun _ _ ↦
     hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ 𝔱
 
 /-- **The background of a step is in upstream's axial gauge of the mean transports** (Core,
@@ -241,15 +241,14 @@ are used, 𝔱 = m"; `def:axial-gauge`): in the setting of a step with
 `CoreLean.RetainedGaugedBound.AxialOnBlock` on every block of the determining set: it is in our
 axial gauge of the mean rule (`IsStepSetting.isAxialGauge_stepBackgroundField`), the averages and
 the mean transports are defined along its chains (`IsStepSetting.meanChains_stepBackgroundField`),
-and `DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_meanChains`. -/
+and `DomainSeq.MeanChains.isAxialGauge_iff_axialOnBlock`. -/
 theorem IsStepSetting.axialOnBlock_stepBackground
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (hc : B₃ * ε₁ ≤ regAvgSmallConst G r S.L) (p : BPt D.toSeqDom) :
     AxialOnBlock D.toSeqDom p
       ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0) :=
-  axialOnBlock_of_isAxialGauge_mean_of_meanChains
-    (hset.isAxialGauge_stepBackgroundField hLMc hε₁ _)
-    (hset.meanChains_stepBackgroundField hLMc hB₃ hε₁ hc _) p
+  (hset.meanChains_stepBackgroundField hLMc hB₃ hε₁ hc _).isAxialGauge_iff_axialOnBlock.1
+    (hset.isAxialGauge_stepBackgroundField hLMc hε₁ _) p
 
 /-- **The mean chains at the steps with small regular data** (Core, `def:axial-gauge`,
 `def:step-setting`): there is a number `α > 0`, depending on `L`, `G` and `r`
