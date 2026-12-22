@@ -1,29 +1,45 @@
 import CoreLean.WilsonLoop.Core.Density
+import CoreLean.WilsonLoop.Core.EnlargeSites
 import CoreLean.WilsonLoop.Core.SupportEnlarge
 
 /-!
-# The support `W⁺` of a label and of a step — `def:density`(i), `lem:step-term`
+# The support of a step — `lem:step-term`, `thm:step-identity`
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) applies `thm:step-identity` to a term of `ϱ_n`
 with a support `W(Ω_{n+1})` of the sequence of each region `Ω_{n+1}` of the step.  In the proof of
 `lem:step-term` it is the support `W⁺ = Ω₁^{∼2}` of the label (`def:density`(i)), on which the data
 are regular by `prop:history-regular`(i) and "which contains `Ω^∼_{n+1}` and `Λ_n`".
 
+At the order `0` the label has no domain `Ω₁` and `W⁺ = 𝕋`, while the data are the field `V₀` of
+`ϱ₀`, which is regular only where the tests of the step pass.  There the Core takes `W = Ω₁^∼`,
+"formed with the cubes of `𝗋₁`", on which `V₀` is regular by `lem:old-tests`(i) (the third remark
+after that lemma, which adds that this set is larger than the support of the new label).  It is
+empty for `Ω₁ = ∅`, the region of the fields none of whose tests need pass, so that nothing is asked
+of them.
+
 ## Main definitions
 
 * `Label.supportOfLayers`: `Ω₁^{∼k}`, `k ≥ 1`, as a support of the sequence of the label.
+* `Label.stepSupport`: the set `W(Ω_{n+1})`: `Ω₁^∼` at the order `0` and `W⁺` at the orders `n ≥ 1`.
 
 ## Main statements
 
-* `Label.Λ_subset_supportPlus`, `Label.unionSites_enlarge_subset_supportPlus`: `Λ_n ⊆ W⁺` and
-  `Ω^∼_{n+1} ⊆ W⁺` for every label.
-* `Label.exists_support_toDomainSeq_eq_supportPlus`, `Label.exists_support_stepSeq_eq_supportPlus`:
-  `W⁺` is a support of the sequence of the label and of the sequence of a step.
+* `Label.exists_support_stepSeq_eq_stepSupport`: `stepSupport` is a support of the sequence of the
+  step (`def:support`), for the numbers of a density; at the orders `n ≥ 1` since `W⁺` is a support
+  of the sequence of the label (`Label.exists_support_toDomainSeq_eq_supportPlus`), which has the
+  domain `Ω₁` of the step.
+* `Label.unionSites_enlarge_subset_stepSupport`, `Label.Λ_subset_stepSupport`: it contains
+  `Ω^∼_{n+1}`, and `Λ_n` at the orders `n ≥ 1`: the clauses of `lem:old-tests` and of
+  `prop:boundary-change`.
+* `Label.stepSupport_subset_supportPlus`: it lies in `W⁺`.
+* `Label.stepSupport_zero_eq_empty`: the support of the first step to the region `Ω₁ = ∅`
+  (`Label.empty_mem_newRegions`) is empty.
 
 ## References
 
-* Core, `lem:step-term` and its proof, `thm:step-identity`, `def:support`, `def:density`(i),
-  `def:label`, `eq:layer-condition`, `eq:block-size`.
+* Core, `lem:step-term` and its proof ("The identity of the step"), `thm:step-identity`,
+  `def:support`, `def:density`(i), `def:label`, `prop:boundary-change`, `lem:old-tests`,
+  `eq:layer-condition`, `eq:block-size`.
 -/
 
 open Finset
@@ -143,16 +159,77 @@ theorem exists_support_stepSeq_eq_supportPlus_of_one_le (ℓ : Label C n) (hn : 
   let ⟨W, hW⟩ := ℓ.exists_support_toDomainSeq_eq_supportPlus c
   ⟨W.ofΩOneSubset (Label.stepSeq_Ω_of_ne Ω (by omega)).subset, hW⟩
 
-/-- **`W⁺` is a support of the sequence of a step**, for the numbers of a density: at the order
-`0`, `W⁺ = 𝕋` (`DomainSeq.Support.univ`); at the orders `n ≥ 1`,
-`Label.exists_support_stepSeq_eq_supportPlus_of_one_le`. -/
-theorem exists_support_stepSeq_eq_supportPlus (ℓ : Label C n)
+/-! ### The support of a step -/
+
+/-- **The support `W(Ω_{n+1})` of a step** of a label of the order `n` to a region `Ω_{n+1}`:
+`Ω₁^∼`, formed with the cubes of `𝗋₁`, at the order `n = 0`, and the support `W⁺` of the label at
+the orders `n ≥ 1` (Core, the proof of `lem:step-term`: "the support `W⁺`, which contains
+`Ω^∼_{n+1}` and `Λ_n`"; for `n = 0` the third remark after `lem:old-tests`: the regularity of the
+data "concerns the plaquettes of `V₀` in `W`, and by (i) it holds on `W = Ω₁^∼`, formed with the
+cubes of `𝗋₁`").  At the order `0` the set `W⁺` is the torus, on which `V₀` need not be regular. -/
+def stepSupport (ℓ : Label C n) (Ω : ℓ.newRegions hk) : Finset (Site C.size) :=
+  if 1 ≤ n then ℓ.supportPlus
+  else (C.r (n + 1) hk).enlargeSites 1 ((C.r (n + 1) hk).unionSites Ω)
+
+/-- The support of a step of an order `n ≥ 1` is `W⁺`. -/
+theorem stepSupport_of_one_le (ℓ : Label C n) (hn : 1 ≤ n) (Ω : ℓ.newRegions hk) :
+    ℓ.stepSupport Ω = ℓ.supportPlus :=
+  ite_eq_left hn
+
+/-- The support of the first step is `Ω₁^∼`. -/
+theorem stepSupport_zero {hk : 0 < C.k} (ℓ : Label C 0) (Ω : ℓ.newRegions hk) :
+    ℓ.stepSupport Ω =
+      (C.r (0 + 1) hk).unionSites (Cubes.enlarge (Ω : Finset (C.r (0 + 1) hk).Idx)) :=
+  (enlargeSites_unionSites _ 1 _).trans (by rw [enlargeIter_one])
+
+/-- **The support of the first step to the region `Ω₁ = ∅` is empty.** -/
+theorem stepSupport_zero_eq_empty {hk : 0 < C.k} (ℓ : Label C 0) {Ω : ℓ.newRegions hk}
+    (hΩ : (Ω : Finset (C.r (0 + 1) hk).Idx) = ∅) : ℓ.stepSupport Ω = ∅ := by
+  simp [stepSupport_zero, hΩ]
+
+/-- The support of a step lies in `W⁺`. -/
+theorem stepSupport_subset_supportPlus (ℓ : Label C n) (Ω : ℓ.newRegions hk) :
+    ℓ.stepSupport Ω ⊆ ℓ.supportPlus := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact (ℓ.stepSupport_zero Ω).trans_subset (ℓ.unionSites_enlarge_subset_supportPlus Ω)
+  · exact (ℓ.stepSupport_of_one_le hn Ω).subset
+
+/-- **`Ω^∼_{n+1} ⊆ W(Ω_{n+1})`**, the clause of `lem:old-tests` on the support
+(`HistoryTests.OldTestsParams`); an equality at the order `0`. -/
+theorem unionSites_enlarge_subset_stepSupport (ℓ : Label C n) (Ω : ℓ.newRegions hk) :
+    (C.r (n + 1) hk).unionSites (Cubes.enlarge (Ω : Finset (C.r (n + 1) hk).Idx)) ⊆
+      ℓ.stepSupport Ω := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact (ℓ.stepSupport_zero Ω).superset
+  · exact (ℓ.unionSites_enlarge_subset_supportPlus Ω).trans
+      (ℓ.stepSupport_of_one_le hn Ω).superset
+
+/-- **`Λ_n ⊆ W(Ω_{n+1})` at the orders `n ≥ 1`**, the clause of `prop:boundary-change` (Core) on the
+support (`Label.boundaryHull_subset_iff`).  At the order `0` it fails unless `Ω₁^∼ = 𝕋`. -/
+theorem Λ_subset_stepSupport (ℓ : Label C n) (hn : 1 ≤ n) (Ω : ℓ.newRegions hk) :
+    ℓ.Λ n ⊆ ℓ.stepSupport Ω :=
+  ℓ.Λ_subset_supportPlus.trans (ℓ.stepSupport_of_one_le hn Ω).superset
+
+/-- **The support of a step is a support of its sequence** (Core, `def:support`,
+`thm:step-identity`), for the numbers of a density.  At the orders `n ≥ 1` it is `W⁺`
+(`exists_support_stepSeq_eq_supportPlus_of_one_le`).  At the order `0` it is `Ω₁^∼` with the cubes
+of `𝗋₁`, which are unions of cubes of `π₁`, so that one layer is as wide as the collar
+(`DomainSeq.Support.ofEnlargeIter`, `DensityConstants.R₂_mul_pow_eM₁_mul_L_le`); for `Ω₁ = ∅` the
+empty set is a support, since the sequence has no domain. -/
+theorem exists_support_stepSeq_eq_stepSupport (ℓ : Label C n)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) :
     ∃ W : (ℓ.stepSeq hLR Ω).Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
-      W.sites = ℓ.supportPlus := by
+      W.sites = ℓ.stepSupport Ω := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.supportPlus_of_ord_eq_zero rfl).symm⟩
-  · exact ℓ.exists_support_stepSeq_eq_supportPlus_of_one_le c hn hLR Ω
+  · have hπ : (C.pi (0 + 1) hk).side ∣ (C.r (0 + 1) hk).side := CubeSystem.pi_side_dvd_r hk
+    refine ⟨.ofEnlargeIter (C.r (0 + 1) hk) ((Scales.grid_side_dvd _ _ ?_).trans hπ)
+      (subset_unionSites_meeting ((ℓ.stepSeq hLR Ω).Ω 1)) 1 ?_, ?_⟩
+    · have := c.eM₁_le_eMc; have := c.eMc_add_two_le; omega
+    · rw [mul_one]
+      exact c.R₂_mul_pow_eM₁_mul_L_le.trans (Nat.le_of_dvd (C.r (0 + 1) hk).side_pos hπ)
+    · exact congrArg ((C.r (0 + 1) hk).enlargeSites 1) (stepSeq_Ω_succ Ω)
+  · obtain ⟨W, hW⟩ := ℓ.exists_support_stepSeq_eq_supportPlus_of_one_le c hn hLR Ω
+    exact ⟨W, hW.trans (ℓ.stepSupport_of_one_le hn Ω).symm⟩
 
 end Label
 

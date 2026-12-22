@@ -59,6 +59,10 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   `Density.exists_stateLocal_mulFactor_stepOpt` (`F T`) and `RunData.exists_stateLocal_next`
   (`𝐑 F T`, from the statement for `𝐑`).
 * `exists_isConstruction_historyDensity`: the step data of the construction exist along the run.
+* `RunData.IsStepNumbers.exists_isConstruction`,
+  `RunData.IsStepNumbers.exists_isConstruction_initial`: the step data of the construction exist at
+  a step whose numbers satisfy the Core's hypotheses; for `ϱ₀` with no hypothesis on its term, the
+  support of the region `Ω₁ = ∅` being empty.
 * `RunData.isConstruction_of_mem_stepData`, `RunData.IsStepNumbers.factorHyp`: the step data
   chosen by the run are of the construction, and carry bounded factors at a step whose numbers
   satisfy the Core's hypotheses.
@@ -79,8 +83,8 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
   the numbers `O` (numbers of `lem:old-tests` for the constants) and `K_m ≥ 1` are pinned by
   `IsRunData`; the step data are
   chosen among those of the construction with these `O` and `K_m`
-  (`Density.StepData.IsConstruction`: coupling `g_n`, supports `W⁺`, `ε̂ = max {ε_n, δ̄_n}`,
-  component forms whose state is local on the fibres); the
+  (`Density.StepData.IsConstruction`: coupling `g_n`, supports `Label.stepSupport`,
+  `ε̂ = max {ε_n, δ̄_n}`, component forms whose state is local on the fibres); the
   coupling `g` of the stages of the operation is that of the density.  Still free, each a debt: the
   other numbers of the constants (`thm:minimiser`, the bounds of the families), the transport rule
   `𝔱` of the constants (ledger #117), the range `r_m` of the mean ([WL] `def:construction`, Core
@@ -169,7 +173,8 @@ abbrev s : ℝ := 𝔇.c.boxSmallness
 
 /-- **The step data of the construction for a density** (Core, `lem:step-term`; [WL]
 `def:construction`): step data with the numbers `O` and `K_m` of the run, the coupling `g_n`, the
-supports `W⁺` and `ε̂ = max {ε_n, δ̄_n}` (`Density.constructionStepData`), if there are any. -/
+supports `Label.stepSupport` and `ε̂ = max {ε_n, δ̄_n}` (`Density.constructionStepData`), if there
+are any. -/
 def stepData (ϱ : Density C G n) (hk : n < C.k) : Option (ϱ.StepData 𝔇.c hk) :=
   ϱ.constructionStepData 𝔇.c hk 𝔇.O 𝔇.Km 𝔇.δ
 
@@ -366,8 +371,8 @@ variable {𝔇} in
 /-- **The step data of the run carry a bounded factor at a step whose numbers satisfy the Core's
 hypotheses** (`Density.StepData.FactorHyp`), if `Φ` is bounded on every term: the numbers of
 `prop:boundary-change` and `ϑ_n ≤ (π/2) C₁₂ ε_n` are those of the run (`IsStepNumbers`), with
-`ε̂ = max {ε_n, δ̄_n}` and the supports `W⁺ ⊇ Λ_n` of the step data of the construction
-(`isConstruction_of_mem_stepData`, `Label.boundaryHull_subset_supportPlus`).  No
+`ε̂ = max {ε_n, δ̄_n}` and the supports `W(Ω_{n+1}) ⊇ Λ_n ∩ Ω₁^∼` of the step data of the
+construction (`isConstruction_of_mem_stepData`, `Label.boundaryHull_subset_stepSupport`).  No
 regularity of the data is asked, so this holds at the order `0` as well. -/
 theorem IsStepNumbers.factorHyp {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g n) {ϱ : Density C G n}
     {hk : n < C.k} {σ : ϱ.StepData 𝔇.c hk} (hσ : σ ∈ 𝔇.stepData ϱ hk)
@@ -376,10 +381,53 @@ theorem IsStepNumbers.factorHyp {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g n
   obtain ⟨B, hB, hN⟩ := hnum.boundaryChange
   intro i
   refine ⟨hb i, ⟨B, hO ▸ hB, ?_⟩,
-    fun Ω ↦ ((ϱ.term i).label.boundaryHull_subset_supportPlus Ω).trans (hc.support_eq i Ω).ge,
+    fun Ω ↦ ((ϱ.term i).label.boundaryHull_subset_stepSupport Ω).trans (hc.support_eq i Ω).superset,
     hO ▸ hnum.ϑ_le⟩
   rw [hc.ε_eq i]
   exact hO ▸ hN
+
+variable {𝔇} in
+/-- **The step data of the construction exist at a step whose numbers satisfy the Core's
+hypotheses** (`IsStepNumbers`; `Density.StepData.exists_isConstruction`), at every order `n`, for a
+density with the coupling `g_n` whose terms have component forms with the state local on the fibres,
+and numbers `O` of `lem:old-tests` and `K_m ≥ 1`.  The reference families of
+`thm:fluctuation-coordinates` are those of the case of a step
+(`MinimiserConstants.IsStepReferenceConstant`), for `ε' = 2 L² (1 + κ_s) ε̂` small
+(`IsStepNumbers.referenceFamily`), on the supports `W(Ω_{n+1})` of the sequences of the steps
+(`Label.exists_support_stepSeq_eq_stepSupport`). -/
+theorem IsStepNumbers.exists_isConstruction {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g n)
+    (hO : 𝔇.c.minimiser.IsOldTestsConstants 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc 𝔇.O) (hKm : 1 ≤ 𝔇.Km)
+    (hk : n < C.k) {ϱ : Density C G n} (hg : ϱ.couplings.coupling n = g n)
+    (hcf : ∀ i, ∃ f : (ϱ.term i).ComponentForm, f.StateLocal) :
+    ∃ σ : ϱ.StepData 𝔇.c hk, σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ := by
+  obtain ⟨a₈, hyp⟩ := hnum.stepIdentityHyp
+  rw [← hg] at hyp
+  exact Density.StepData.exists_isConstruction _ _ hk hcf 𝔇.O hKm 𝔇.δ hnum.minimiserSetting hO hyp
+    hnum.le_c₈ hnum.tail_le hnum.usesMeanTransports fun i V _ Ω _ ↦ by
+      obtain ⟨c, hc, hε⟩ := hnum.referenceFamily
+      obtain ⟨W, hW⟩ := (ϱ.term i).label.exists_support_stepSeq_eq_stepSupport 𝔇.c
+        hyp.numbers.lt_eight_mul_L_mul_R Ω
+      rw [← hW]
+      exact hc _ hnum.minimiserSetting hnum.usesMeanTransports _ _ Ω W V _ hε
+
+variable {𝔇} in
+/-- **The step data of the construction exist for `ϱ₀`, with the empty support at the region
+`Ω₁ = ∅`** (Core, `lem:step-term` at `n = 0`): at the order `0` the hypotheses are the numbers of
+the step only, the term of `ϱ₀` having a component form whose state is local on the fibres
+(`Density.stateLocal_initialTerm`).  The empty set is a region `Ω₁` of the step
+(`Label.empty_mem_newRegions`), that of the fields none of whose tests need pass; the setting, its
+support and its reference families exist for it as for every region, and its support is empty.  So
+the hypotheses of `thm:step-identity` can be met at the region which carries the fields `V₀` with no
+regular plaquette. -/
+theorem IsStepNumbers.exists_isConstruction_initial {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g 0)
+    (hO : 𝔇.c.minimiser.IsOldTestsConstants 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc 𝔇.O) (hKm : 1 ≤ 𝔇.Km)
+    (hk : 0 < C.k) :
+    ∃ σ : (Density.initial g).StepData 𝔇.c hk,
+      (σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ) ∧
+        ∀ i, ((σ.setting i).W ⟨∅, Label.empty_mem_newRegions _ hk⟩).sites = ∅ := by
+  obtain ⟨σ, hσ⟩ := hnum.exists_isConstruction hO hKm hk (ϱ := Density.initial g) rfl
+    fun _ ↦ ⟨_, Density.stateLocal_initialTerm _⟩
+  exact ⟨σ, hσ, fun i ↦ (hσ.2.2.support_eq i _).trans (Label.stepSupport_zero_eq_empty _ rfl)⟩
 
 end RunData
 
@@ -607,11 +655,8 @@ history of the tube, run data of the tube whose numbers satisfy the Core's hypot
 (`RunData.IsStepNumbers`), the density `ϱ^h_n`, `n < k`, has step data of the construction with
 the numbers `O` and `K_m` of the run (`Density.StepData.exists_isConstruction`), from component
 forms of its terms whose state is local on the fibres
-(`exists_stateLocal_componentForm_historyDensity`, ledger #877) and the numbers of the step.  The
-reference families of `thm:fluctuation-coordinates` on `W⁺` at `ε̂ = max {ε_n, δ̄_n}` are those of
-the case of a step (`MinimiserConstants.IsStepReferenceConstant`), for `ε' = 2 L² (1 + κ_s) ε̂`
-small (`IsStepNumbers.referenceFamily`), on the supports `W⁺` of the sequences of the steps
-(`Label.exists_support_stepSeq_eq_supportPlus`).
+(`exists_stateLocal_componentForm_historyDensity`, ledger #877) and the numbers of the step
+(`RunData.IsStepNumbers.exists_isConstruction`).
 
 It rests on that leaf (`sorry`), and it is false at the orders where the leaf is, for the current
 definition of `CoreTerm.rOperationCoreTerm` (tentative; see the docstring of the leaf). -/
@@ -619,18 +664,10 @@ theorem exists_isConstruction_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling n) :
     ∃ σ : (S.historyDensity 𝔇 β x n hn.le).StepData 𝔇.c hn,
-      σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ := by
-  obtain ⟨a₈, hyp⟩ := hnum.stepIdentityHyp
-  rw [← S.coupling_historyDensity 𝔇 β x n hn.le] at hyp
-  exact Density.StepData.exists_isConstruction _ _ hn
-    (S.exists_stateLocal_componentForm_historyDensity 𝔇 β x hR hx hn.le) 𝔇.O hR.one_le_Km 𝔇.δ
-    hnum.minimiserSetting hR.isOldTestsConstants hyp hnum.le_c₈ hnum.tail_le
-    hnum.usesMeanTransports fun i V _ Ω _ ↦ by
-      obtain ⟨c, hc, hε⟩ := hnum.referenceFamily
-      obtain ⟨W, hW⟩ := ((S.historyDensity 𝔇 β x n hn.le).term i).label
-        |>.exists_support_stepSeq_eq_supportPlus 𝔇.c hyp.numbers.lt_eight_mul_L_mul_R Ω
-      rw [← hW]
-      exact hc _ hnum.minimiserSetting hnum.usesMeanTransports _ _ Ω W V _ hε
+      σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ :=
+  hnum.exists_isConstruction hR.isOldTestsConstants hR.one_le_Km hn
+    (congrFun (S.coupling_historyDensity 𝔇 β x n hn.le) n)
+    (S.exists_stateLocal_componentForm_historyDensity 𝔇 β x hR hx hn.le)
 
 variable (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W)
 
