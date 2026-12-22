@@ -554,12 +554,12 @@ theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
 `lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
 ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with the
 hypotheses of the proposition on the numbers (`BoundaryChangeNumbers`), which read no choice, and
-`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` (`Label.boundaryHull`), which gives `𝖸 ⊆ W(Ω_{n+1})`. -/
+`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` (`Label.boundaryHull`), which reads the region of the choice only. -/
 theorem boundaryChangeParams {B : BoundaryChangeConstants} (hN : H.BoundaryChangeNumbers B O n T.ε)
     (σ : ℓ.StepChoice hk) (hΛ : ℓ.boundaryHull T.hLR σ.region ⊆ (T.W σ.region).sites) :
     H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
   { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with
-    boundaryRegion_subset := Label.boundaryRegion_step_subset.trans hΛ }
+    boundaryHull_subset := hΛ }
 
 /-- **The step of the fibre of `(W, V^{out}_n)`** (Core, the proof of `lem:step-term`, "The change
 of variables"): the step of `prop:boundary-change` at a choice `σ` and the reference field of the

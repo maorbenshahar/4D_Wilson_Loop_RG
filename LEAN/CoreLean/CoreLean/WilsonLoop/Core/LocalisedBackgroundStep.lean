@@ -239,6 +239,11 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
 theorem P_eMc_eq_cubeTest_eMc : S.P.eMc = H.cubeTest.eMc :=
   congrArg CubeTestParams.eMc S.toCubeTestParams_eq
 
+/-- `M_c ≤ M₂` for the block size of the numbers of the boundary field of a step, under the
+hypotheses of `lem:old-tests` on the numbers. -/
+theorem P_eMc_le_eM₂ (hnum : H.OldTestsNumbers O n) : S.P.eMc ≤ C.eM₂ :=
+  S.P_eMc_eq_cubeTest_eMc.trans_le hnum.eMc_le_eM₂
+
 /-- In the setting of `thm:minimiser` for the tests, the block size of the numbers of the boundary
 field of a step is that of the setting. -/
 theorem P_eMc_eq (hS : H.MinimiserSetting K hr hG eMc) : S.P.eMc = eMc :=
@@ -254,7 +259,8 @@ sequence localised to `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` with the support 
 
 * `4 B₃ ε' ≤ a^v_1` by the choice of `c₈`
   (`MinimiserConstants.IsC₈Choice.four_mul_B₃_mul_newDataConstant_le`).
-* `𝖸 ⊆ W` is a hypothesis, and `𝖸 ⊆ Λ_n ⊆ Ω_n`.
+* `𝖸 ⊆ W` by the hypothesis on the support (`LocalisedBackgroundHyp.boundaryRegion_subset`), and
+  `𝖸 ⊆ Λ_n ⊆ Ω_n`.
 * The first property is that of a localised sequence
   (`DomainSeq.layerBonds_localisedSeq_sdiff_subset`), the second holds "because
   `Λ_{n+1} ⊂ Ω^{∼-2}_{n+1}` and `Ω_{n+1}` lies eight cubes of `𝗋_{n+1}` from `Z_n`", here one cube
@@ -274,7 +280,7 @@ theorem isLocalisedBackgroundSetting (hS : H.MinimiserSetting K hr hG eMc)
   have hdata := mem_fieldsWithData_iff.1
     (hS.axialMinimiser_mem _ S.W H.𝔱 (hS.newDataConstant_le_a₁v hO hB) hB.isRegularData).2
   have hmar := C.margin_add_s_side_add_m_side_le_r_side (j := n + 1) hk (e := S.P.eMc)
-    (S.P_eMc_eq_cubeTest_eMc ▸ hB.numbers.eMc_le_eM₂) hB.numbers.fifty_le_R
+    (S.P_eMc_le_eM₂ hB.numbers) hB.numbers.fifty_le_R
   exact
     { fits := hS.fits hS.eMc_le_eM (by norm_num) _
       fits' := hS.fits (S.P_eMc_eq hS).ge (by norm_num) _
@@ -394,7 +400,7 @@ theorem bondDeviation_evaluationField_localisedField_le (hS : H.MinimiserSetting
   exact hS.bondDeviation_fieldAverage_le (S.P_eMc_eq hS ▸ hQ) hB.usesMeanTransports
     (S.isLocalisedBackgroundSetting hS hO hB) hε (SupportField.restrict_extend _ _)
     fun z hz ↦ Label.isDeep_of_mem_stepBoundaryBonds S.P
-      (S.P_eMc_eq_cubeTest_eMc ▸ hB.numbers.eMc_le_eM₂) hB.numbers.fifty_le_R hb hz
+      (S.P_eMc_le_eM₂ hB.numbers) hB.numbers.fifty_le_R hb hz
 
 /-- **`V^{(n)}_𝖸 = V^{(n)}` on the layer `Γ_n` of the localised sequence off `Ω_{n+1}`** (Core,
 `def:boundary-field`(i), `thm:minimiser`(ii), `lem:chain-transport`(iii)): in the setting of
@@ -448,7 +454,7 @@ theorem localisedFieldEqOfNotMem (hS : H.MinimiserSetting K hr hG eMc)
   intro n ℓ hk σ S hB c hc b hb hbΩ
   have hx := fun x hx ↦ mem_inter.1
     (S.mem_boundaryRegion_inter_minimalDomain_of_mem_deviationBonds
-      (S.P_eMc_eq_cubeTest_eMc ▸ hB.numbers.eMc_le_eM₂) hB.numbers.fifty_le_R hc hb hbΩ (x := x) hx)
+      (S.P_eMc_le_eM₂ hB.numbers) hB.numbers.fifty_le_R hc hb hbΩ (x := x) hx)
   obtain ⟨h₁, h₁'⟩ := hx _ (mem_insert_self _ _)
   obtain ⟨h₂, -⟩ := hx _ (mem_insert_of_mem (mem_singleton_self _))
   -- the ends are in `𝖸 ⊆ W`, in `Ω_n` and not in `Ω_{n+1}`

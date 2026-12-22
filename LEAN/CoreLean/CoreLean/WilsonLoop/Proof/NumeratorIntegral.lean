@@ -484,7 +484,15 @@ definition; here `T` is formed with the new terms of `lem:step-term` (`Density.s
 Lean proof (`StepData.Hyp.complexIntegral_step`) asks the regularity of the data
 (`StepTermHyp.dataRegular`), which fails at the order `0`, where the data `V₀` of `ϱ₀` are any
 field and `prop:history-regular` (`m ≥ 1`) does not apply (ledger #891).  The other hypotheses of
-`lem:step-term` hold for `ϱ₀`. -/
+`lem:step-term` hold for `ϱ₀`.
+
+**False with the present `Density.StepData.IsConstruction.support_eq`** (issue #52), by an argument
+which is only in part in Lean.  At the order `0` that clause takes the whole torus as the support of
+a step, so that the new terms vanish at every field with a large plaquette of the layer `0`, and
+`T ϱ₀` loses the mass of these fields; for `W` the indicator of the fields all of whose plaquettes
+are large the left side is `0` and the right side need not be.  The Core takes `Ω₁^∼`, formed with
+the cubes of `𝗋₁` (the third remark after `lem:old-tests`).  The statement is that of the sources
+and stays; the definition of the support is to be corrected. -/
 theorem complexIntegral_step_numeratorDensity_zero (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hk : 0 < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)

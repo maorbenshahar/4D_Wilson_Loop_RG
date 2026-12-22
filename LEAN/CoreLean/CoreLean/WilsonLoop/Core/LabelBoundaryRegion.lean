@@ -8,8 +8,9 @@ The boundary field of a step of the Core (`Continuum Limit Drafts/BALABAN_CORE.t
 `def:boundary-field`(i)) is formed with the minimal configuration on the region
 `𝖸 = cl(Λ_n \ Λ_{n+1})`, between the new region `Λ_{n+1}` of small fluctuation fields and the
 region `Z_n = Λ_nᶜ` of large fields.  At the orders `n ≥ 1` this region lies in `Ω₁`, where the data
-are regular.  At the order `n = 0` it is `𝕋 \ Λ₁`, and the field `V₀` is not regular there: the
-tests of the first step say something about `Ω₁^∼` only.  This file forms the region with the
+are regular.  At the order `n = 0` it is `𝕋 \ Λ₁`, and the field `V₀` need not be regular there: the
+tests of the first step run over the cubes of `Ω₁^{∼2}`, and `lem:old-tests`(i) gives from them the
+regularity of `V₀` on `Ω₁^∼`.  This file forms the region with the
 part of `Λ_n` in `Ω₁^∼`, for the cubes of `𝗋₁`:
 
 `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}`.
@@ -36,9 +37,9 @@ complement is far from `Ω_{n+1}`.  The rest is `Z_n`, at eight cubes, and the c
   `Λ_n` for `n ≥ 1` and `Ω₁^∼` for `n = 0`.
 * `CoreLean.WilsonLoop.Label.boundaryRegion_step`: for the label formed by a step, `𝖸` is
   `boundaryHull` without `Λ_{n+1}`.
-* `CoreLean.WilsonLoop.Label.boundaryRegion_step_subset_iff`: for a set which contains
-  `Ω^∼_{n+1}`, it is the same to contain `𝖸` and to contain `boundaryHull`, for `n ≥ 1` the set
-  `Λ_n` (`Label.boundaryRegion_step_subset_iff_of_one_le`).
+* `CoreLean.WilsonLoop.Label.boundaryHull_subset_iff`: a set which contains `Ω^∼_{n+1}` contains
+  `boundaryHull` iff it contains `Λ_n` or `n = 0`; `Label.boundaryRegion_step_subset_iff`: it is
+  the same to contain `𝖸`.
 * `CoreLean.WilsonLoop.Label.distGE_step_Ω_succ_compl_boundaryHull`,
   `Label.distGE_step_Ω_succ_compl_boundaryRegion_sdiff`: `Ω_{n+1}` is a cube of `𝗋_{n+1}` from the
   complement of `Λ_n ∩ Ω₁^∼`, and so from the complement of `𝖸` outside `Λ_{n+1}`.
@@ -47,8 +48,8 @@ complement is far from `Ω_{n+1}`.  The rest is `Z_n`, at eight cubes, and the c
 
 ## Implementation notes
 
-* `Ω₁^∼` is formed with the cubes of `𝗋₁` which meet `Ω₁` (`CubeGrid.enlargeSites`).  The domain `Ω₁` of
-  a step is a union of cubes of `𝗋₁`, and there it is the enlargement of this union
+* `Ω₁^∼` is formed with the cubes of `𝗋₁` which meet `Ω₁` (`CubeGrid.enlargeSites`).  The domain
+  `Ω₁` of a step is a union of cubes of `𝗋₁`, and there it is the enlargement of this union
   (`CubeSystem.enlargeROne_unionSites`); a general `Label` records `Ω₁` as a union of cubes of `π₁`
   only.
 * The clause "the support contains `𝖸`" of `prop:boundary-change` is stated for the region
@@ -122,9 +123,10 @@ theorem Λ_subset_Ω_one (ℓ : Label C ord) {n : ℕ} (hn : 1 ≤ n) : ℓ.Λ n
 of cells, so that the closure in the Core is the set itself).
 
 For `n ≥ 1` this is `cl(Λ_n \ Λ_{n+1})` as in the Core (`boundaryRegion_of_one_le`).  For `n = 0`
-the Core's region is `𝕋 \ Λ₁`, on which `prop:boundary-change` would ask that the field `V₀` be
-regular; no test of the first step gives this off `Ω₁^∼`.  With the part of `Λ₀ = 𝕋` in `Ω₁^∼` the
-proposition reads `V₀` only where the tests bound it. -/
+it is a tentative correction of the Core, whose region is `𝕋 \ Λ₁`: there `prop:boundary-change`
+would ask that the field `V₀` be regular on the torus, while the tests of the first step, on the
+cubes of `Ω₁^{∼2}`, give its regularity on `Ω₁^∼` (`lem:old-tests`(i)).  With the part of `Λ₀ = 𝕋`
+in `Ω₁^∼` the proposition reads `V₀` only there. -/
 noncomputable def boundaryRegion (ℓ : Label C ord) (n : ℕ) : Finset (Site C.size) :=
   (ℓ.Λ n ∩ C.enlargeROne (ℓ.Ω 1)) \ ℓ.Λ (n + 1)
 
@@ -214,6 +216,17 @@ theorem boundaryHull_zero {ℓ : Label C 0} {hk : 0 < C.k} {hLR : 27 < 8 * C.L *
   rw [boundaryHull, ℓ.Λ_zero, univ_inter]
   exact (congrArg C.enlargeROne (stepSeq_Ω_succ Ω)).trans (CubeSystem.enlargeROne_unionSites hk _)
 
+/-- **For a set `W ⊇ Ω^∼_{n+1}` the clause `Λ_n ∩ Ω₁^∼ ⊆ W` is the clause `Λ_n ⊆ W`** of
+`prop:boundary-change` (Core) at the orders `n ≥ 1`, and has no content at the order `0`, where
+`Λ₀ ∩ Ω₁^∼ = Ω₁^∼`. -/
+theorem boundaryHull_subset_iff {Ω : ℓ.newRegions hk} {W : Finset (Site C.size)}
+    (hW : (C.r (n + 1) hk).unionSites (enlarge (Ω : Finset (C.r (n + 1) hk).Idx)) ⊆ W) :
+    ℓ.boundaryHull hLR Ω ⊆ W ↔ (1 ≤ n → ℓ.Λ n ⊆ W) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact iff_of_true ((boundaryHull_zero Ω).trans_subset hW) fun h ↦ absurd h (by omega)
+  · rw [boundaryHull_of_one_le hn]
+    exact ⟨fun h _ ↦ h, fun h ↦ h hn⟩
+
 variable {σ : ℓ.StepChoice hk}
 
 /-- **The region `𝖸` of a step** is `Λ_n ∩ Ω₁^∼` without the new region `Λ_{n+1}`. -/
@@ -238,13 +251,6 @@ theorem boundaryRegion_step_subset_iff {W : Finset (Site C.size)}
   refine ((ℓ.step σ hLR).Λ_subset_Ω _).trans ?_
   rw [step_Ω_succ]
   exact (unionSites_mono (subset_enlarge _)).trans hW
-
-/-- **For `n ≥ 1` the clause `𝖸 ⊆ W` is the clause `Λ_n ⊆ W`** of `prop:boundary-change` (Core), for
-a set `W ⊇ Ω^∼_{n+1}`. -/
-theorem boundaryRegion_step_subset_iff_of_one_le (hn : 1 ≤ n) {W : Finset (Site C.size)}
-    (hW : (C.r (n + 1) hk).unionSites (enlarge (σ.region : Finset (C.r (n + 1) hk).Idx)) ⊆ W) :
-    (ℓ.step σ hLR).boundaryRegion n ⊆ W ↔ ℓ.Λ n ⊆ W := by
-  rw [boundaryRegion_step_subset_iff hW, boundaryHull_of_one_le hn]
 
 /-! ### The distance from the new domain -/
 
