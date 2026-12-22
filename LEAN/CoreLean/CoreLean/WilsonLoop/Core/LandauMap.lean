@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BondLocalMap
+import CoreLean.WilsonLoop.Core.BondLocalMapComp
 import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauSystemTranslation
@@ -265,7 +265,10 @@ have the symbol `f₁(p)[u, u']` (`HasBlochSymbol₂Along`).
 **Sorried.**  The planned proof: `F₁(X) = L^{2(n+1)} a₀ R(a₀⁻¹X)`, read on the bonds of the top
 lattice, with `R` the relative average at `1`, a bond-local map of the fine lattice decimated to the
 top lattice, whose second derivative has a bilinear symbol
-(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`). -/
+(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).  At `1`, `R(A)(c)` at a bond of
+the top layer is `a⁻¹` times the `(n + 1)`-fold composite of the relative averages of one step, each
+of which is bond-local (upstream's `RelativeAverage.relAvg_reference`), so that `R` is bond-local
+(`IsDecimatedBondLocalMap.comp`, `contDiffAt_bondLocalCompCoeff`). -/
 theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
     ∃ f₁ : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -275,9 +278,12 @@ theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
         (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
           (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.chainConstraintMap n m)) f₁ := by
-  -- the tool of the planned proof: the symbols of bond-local maps
+  -- the tools of the planned proof: the symbols of bond-local maps, and the composites of
+  -- bond-local maps, `F₁` being the composite of the relative averages of the `n + 1` steps
   have _ :=
     @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsDecimatedBondLocalMap.comp.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @contDiffAt_bondLocalCompCoeff.{0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The second derivative of the criticality map has a bilinear symbol at the Bloch waves**

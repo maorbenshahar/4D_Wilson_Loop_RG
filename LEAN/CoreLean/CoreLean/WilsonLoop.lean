@@ -113,6 +113,7 @@ import CoreLean.WilsonLoop.Core.BlocksPatches
 import CoreLean.WilsonLoop.Core.BondCurvature
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.BondLocalMap
+import CoreLean.WilsonLoop.Core.BondLocalMapComp
 import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.WilsonLoop.Core.BondRegion
 import CoreLean.WilsonLoop.Core.BondStencilConstantField
