@@ -1,7 +1,7 @@
 import CoreLean.ClusterGrid
+import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 import CoreLean.WilsonLoop.Core.ConditionedActivities
 import CoreLean.WilsonLoop.Core.StdGaussianExp
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
 
 /-!
 # The bound of a term of an activity — `lem:activity-term`
@@ -782,8 +782,12 @@ false (with `pair X Z = X Z̄` on `F = ℝ`, `W = ℂ`, the term is antiholomorp
 theorem exists_isActivityTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB : ℝ) :
     ∃ cA₀, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
       IsActivityTermConstants.{u} c γf CB cA CA := by
-  -- Step E, the exponent `𝓔(v)` of the conditioned integral at `v = B(s)X`, with `q = γ_f/4`:
-  have _ := @ContinuousLinearMap.half_invBilinDual_re_sub_half_re_complexInvForm_le.{0}
+  -- Step E, the bound of the conditioned integral `𝖦(X) = Ψ_Q[B(s)X; Φ]` in the Euclidean norm of
+  -- `S₀ → 𝔤` (`e = WithLp.toLp 2`, `q = γ_f/4`, `v = B(s)X`): its integral converges, and it is at
+  -- most the determinant factor `|det Q|^{1/2} det(Q₁ - α')^{-1/2} ≤ e^{4 dim E₁ (α' + η) γ_f⁻¹}`
+  -- (`norm_complexGaussianRoot_mul_integral_le`) times `e^{𝓔(v)}`:
+  have _ := @ComplexGaussianIntegrable.of_norm_le_exp_equiv.{0, 0, 0}
+  have _ := @norm_complexGaussianTiltedIntegral_le.{0, 0, 0}
   -- the integral over `X` of `e^{𝓔(B(s)X)}`, a form in `(Re B(s)X, Im B(s)X)`, of rank at most
   -- `2 dim E₁`, by `(1 - θ)^{-dim E₁} ≤ e^{2θ dim E₁}`:
   have _ := @integral_exp_half_comp_stdGaussian_le.{0, 0}
