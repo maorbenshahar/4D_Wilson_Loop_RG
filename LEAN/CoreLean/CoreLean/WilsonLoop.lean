@@ -713,6 +713,7 @@ import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
 import CoreLean.WilsonLoop.Core.RLabel
+import CoreLean.WilsonLoop.Core.RLabelComponents
 import CoreLean.WilsonLoop.Core.ROperation
 import CoreLean.WilsonLoop.Core.ROperationDensity
 import CoreLean.WilsonLoop.Core.ROperationForm
