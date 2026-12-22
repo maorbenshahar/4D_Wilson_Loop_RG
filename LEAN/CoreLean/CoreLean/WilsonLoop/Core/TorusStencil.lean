@@ -116,6 +116,11 @@ theorem IsAffineIntOver.equiv_intCast (hc : cc.IsAffineIntOver cf s o π) (hN : 
   push_cast
   linear_combination (s : ℤ) * hm
 
+/-- **The origin of the coarse chart**: `cc(0, b) = cf(o(b), π(b))`. -/
+theorem IsAffineIntOver.equiv_zero (hc : cc.IsAffineIntOver cf s o π) (b : Dc) :
+    cc.equiv (0, b) = cf.equiv ((fun μ ↦ ((o b μ : ℤ) : ZMod N)), π b) := by
+  simp [hc 0 b]
+
 /-- **An affine chart of a torus is affine over the chart of the torus itself**
 (`FundamentalChart.self`). -/
 theorem IsAffineIntChart.isAffineIntOver_self [AddAction (Fin d → ZMod K) (Fin d → ZMod N)]

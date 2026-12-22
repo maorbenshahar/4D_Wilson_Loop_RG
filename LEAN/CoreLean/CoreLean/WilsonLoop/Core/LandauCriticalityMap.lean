@@ -47,7 +47,8 @@ kernel among them is that of its compression.
 
 * `RetainedVariational.CriticalField.pairForm1_one_current_eq_zero`: criticality for the current at
   the spacing `1`.
-* `ZeroCouplingSetting.chainAverageAt_zero`: `Q(1) = L^{-2(n+1)} Q_{n+1}(1)`.
+* `ZeroCouplingSetting.chainAverageAt_zero`: `Q(1) = L^{-2(n+1)} Q_{n+1}(1)`;
+  `starProjection_ker_chainAverageAt_zero`: `Π(0) = 1 - Qᵀ(QQᵀ)⁻¹Q`, `Q = Q_{n+1}(1)`.
 * `ZeroCouplingSetting.analyticAt_chainAverageAtL`: `X ↦ Q(X)` is analytic at `0`.
 * `ZeroCouplingSetting.hasFDerivAt_chainCurrentAt`: `DJ(0) = 𝐇(1)`.
 * `ZeroCouplingSetting.eventually_starProjection_ker_chainAverageAt_eq`:
@@ -189,6 +190,13 @@ theorem ker_chainAverageAt_zero (n m : ℕ) :
   rw [chainAverageAt_zero, LinearMap.ker_smul _ _ (inv_ne_zero (Nat.cast_ne_zero.2
     (pow_ne_zero _ (P.chainScales n m).L_pos.ne')))]
 
+/-- **The projection `Π(0)` onto the kernel of `Q(0)` is `Π = 1 - Qᵀ(QQᵀ)⁻¹Q`**, `Q = Q_{n+1}(1)`
+(`ker_chainAverageAt_zero`, `chainAverageKerProjOne_eq_starProjection`). -/
+theorem starProjection_ker_chainAverageAt_zero (n m : ℕ) :
+    ((LinearMap.ker (P.chainAverageAt n m 0)).starProjection : Module.End ℝ _) =
+      P.chainAverageKerProjOne n m := by
+  rw [ker_chainAverageAt_zero, chainAverageKerProjOne_eq_starProjection]
+
 /-- **`Q(1)` is onto** (`surjective_seqComp_chainLevelStep_one`, `chainAverageAt_zero`). -/
 theorem surjective_chainAverageAt_zero (n m : ℕ) :
     Function.Surjective (P.chainAverageAt n m 0) := by
@@ -296,7 +304,7 @@ theorem analyticAt_chainCriticalityMap (n m : ℕ) :
 /-- **`DF₂(0) = E₂ = Π𝐇(1)`** (Core `prop:fixed-points`; Supplement `S-lem:alias-summability`(i)):
 `J(0) = 0`, so the derivative of `Π(X)J(X)` at `0` is `Π(0) DJ(0)`, with `DJ(0) = 𝐇(1)`
 (`hasFDerivAt_chainCurrentAt`) and `Π(0)` the projection onto the kernel of the average of the
-tower (`ker_chainAverageAt_zero`, `chainAverageKerProjOne_eq_starProjection`). -/
+tower, `Π(0) = 1 - Qᵀ(QQᵀ)⁻¹Q` (`starProjection_ker_chainAverageAt_zero`). -/
 theorem hasFDerivAt_chainCriticalityMap (n m : ℕ) :
     HasFDerivAt (P.chainCriticalityMap n m)
       (LinearMap.toContinuousLinearMap (P.chainCriticalityOne n m ∘ₗ
@@ -305,8 +313,8 @@ theorem hasFDerivAt_chainCriticalityMap (n m : ℕ) :
   have h := (P.analyticAt_starProjection_ker_chainAverageAt n m).differentiableAt.hasFDerivAt
     |>.clm_apply (P.hasFDerivAt_chainCurrentAt n m)
   refine h.congr_fderiv (ContinuousLinearMap.ext fun X ↦ ?_)
-  rw [chainCurrentAt_zero, map_zero, add_zero, ker_chainAverageAt_zero, chainCriticalityOne,
-    chainAverageKerProjOne_eq_starProjection]
+  rw [chainCurrentAt_zero, map_zero, add_zero, chainCriticalityOne,
+    ← starProjection_ker_chainAverageAt_zero]
   rfl
 
 /-- **`F₂(Φ(B)) = 0` near `0`** (Core `thm:background-field`(ii), `def:minimal`(i)): in the regime,

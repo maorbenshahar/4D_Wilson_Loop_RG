@@ -193,8 +193,8 @@ theorem inf_ker_chainLandauSymbols_eq_bot (n : ℕ)
   rw [SetLike.mem_coe, LinearMap.mem_ker] at hv₁ hv₂ hv₃
   rw [Submodule.mem_bot]
   -- `e₂v = 0`: `hv` is in the range of `q^*`, so `v = dω`
-  rw [criticalitySymbol, LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply,
-    sub_eq_zero] at hv₂
+  rw [criticalitySymbol, averageKerProjSymbol, LinearMap.comp_apply, LinearMap.sub_apply,
+    LinearMap.id_apply, sub_eq_zero] at hv₂
   obtain ⟨ω, rfl⟩ := P.mem_range_levelGaugeSymbol_of_sesqExtend_hessian_eq_zero n hh hhc hhper hp
     (RealForm.sesqExtend_inner_eq_zero_of_mem_range_adjoint hv₁ ⟨_, hv₂.symm⟩)
   -- `qv = 0`: `d̄gω = qdω = 0`, so `gω = 0`

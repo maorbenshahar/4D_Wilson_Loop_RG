@@ -58,7 +58,9 @@ the slots (`IsDecimatedBondLocalStencil.complexDerivMap_apply`,
   the points of integer coordinates.
 * `FundamentalChart.IsAffineIntOver.blochWave_planeWave_apply_add`,
   `FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_zsmul`: at the shifts and at the
-  slots.
+  slots; `FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave`,
+  `FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_neg`: at the slots, at `q` and
+  at `-q`.
 * `IsDecimatedBondLocalStencil.complexDerivMap_apply`,
   `IsDecimatedBondLocalStencil.complexDeriv₂Map_apply`: the vertices of a decimated bond-local
   stencil at complex fields.
@@ -136,11 +138,6 @@ theorem IsAffineIntOver.blochWave_apply_intCast [Fintype Dc] [DecidableEq D] [Ne
           fun μ ↦ (z μ : ZMod N) from funext fun μ ↦ by
         rw [Int.mul_ediv_cancel' (hb'.2 μ), sub_add_cancel], hb'.1])
     exact (Prod.ext_iff.1 (cc.equiv.injective (h.trans he.symm))).2
-
-/-- **The origin of the coarse chart**: `cc(0, b) = cf(o(b), π(b))`. -/
-theorem IsAffineIntOver.equiv_zero (hc : cc.IsAffineIntOver cf s o π) (b : Dc) :
-    cc.equiv (0, b) = cf.equiv ((fun μ ↦ ((o b μ : ℤ) : ZMod N)), π b) := by
-  simp [hc 0 b]
 
 omit [AddAction (Fin d → ZMod N) Y] in
 /-- **A chart is affine over itself**, with the scale `1`, the offsets `0` and the identity of the

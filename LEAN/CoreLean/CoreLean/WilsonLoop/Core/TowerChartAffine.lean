@@ -1,4 +1,5 @@
-import CoreLean.WilsonLoop.Core.TowerChart
+import CoreLean.WilsonLoop.Core.BondLocalMapComp
+import CoreLean.WilsonLoop.Core.TowerFibres
 
 /-!
 # The charts of the tower are affine over the charts of the levels
@@ -25,6 +26,9 @@ bond-local maps are read off on the tower
   chart of `T^{(j)}` acting on itself, with the scale `L^{n+1-j}` and the offsets of the cell.
 * `ZeroCouplingSetting.towerBondChart_isAffineIntOver`: the chart of the bonds of the level `j` is
   affine over the chart of the bonds of `T^{(j)}`.
+* `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_of_isStencilOf`: the second derivatives of the
+  maps with one regular stencil from the bonds of `T^{(0)}` to those of `T^{(j)}` have a bilinear
+  symbol at the Bloch waves of the top lattice.
 
 ## References
 
@@ -91,6 +95,38 @@ theorem towerBondChart_isAffineIntOver (n m j : ℕ) (hj : j ≤ n + 1) :
       (towerBondOffset L n j) (towerBondComp L n j) :=
   letI := P.towerSiteAction n m j
   (P.towerChart_isAffineIntChart n m j hj).prodSnd_isAffineIntOver (Fin 4)
+
+open scoped TowerAction in
+/-- **The second derivatives of the maps of the tower with one regular stencil have a bilinear
+symbol at the Bloch waves** (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): if the
+maps `F_m` from the fields of the bonds of `T^{(0)}` to the `ℓ²` fields of the bonds of the level
+`j ≤ n + 1` of the tori of the chain have one stencil `σ` of class `C²` at `0`, decimated by
+`L^j` (`BondLocalMapStencil.IsStencilOf`), then there is `f(p)`, bilinear from the values on a cell
+of `T^{(0)}` to those on a cell of `T^{(j)}`, such that the values on the cells of
+`D²F_m(0)~[ψ_{-q}u, ψ_q u']` have the symbol `f(p)[u, u']` (`HasBlochSymbol₂Along`): the charts of
+the tower are affine over the charts of the bonds of the levels (`towerBondChart_isAffineIntOver`,
+`BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`). -/
+theorem exists_hasBlochSymbol₂Along_of_isStencilOf {E E' W₀ W' : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [AddCommGroup E'] [Module ℂ E'] [FiniteDimensional ℂ E']
+    [NormedAddCommGroup W₀] [NormedSpace ℝ W₀] [AddCommGroup W'] [Module ℂ W'] (n j : ℕ)
+    (hj : j ≤ n + 1) {σ : BondLocalMapStencil (Fin 4 × Unit) E W₀} (hσ : σ.IsRegular 2)
+    {F : ∀ m, (Fin 4 × Site (P.levelSize n m 0) → E) →
+      PiLp 2 (fun _ : Fin 4 × Site (P.levelSize n m j) ↦ W₀)}
+    (hF : ∀ m, σ.IsStencilOf ((L ^ j : ℕ) : ℤ) (F m)) (eE : RealForm E E')
+    (e₀' : RealForm W₀ W') :
+    ∃ f : EuclideanSpace ℝ (Fin 4) →
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → E') →ₗ[ℂ]
+          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → E') →ₗ[ℂ]
+            (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → W'),
+      HasBlochSymbol₂Along Filter.atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m j hj)
+        (fun m ↦ complexFDeriv₂ (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ eE)
+          (RealForm.piLp (fun _ : Fin 4 × Site (P.levelSize n m j) ↦ e₀') 2) (F m)) f :=
+  ⟨_, BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf hσ
+    (P.tendsto_chainScales_cellNum n (n + 1))
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
+    (fun m ↦ P.towerBondChart_isAffineIntOver n m j hj)
+    (fun m ↦ P.towerBondChart_isAffineIntOver n m 0 (Nat.zero_le _)) (.of_forall hF) eE e₀'⟩
 
 end ZeroCouplingSetting
 

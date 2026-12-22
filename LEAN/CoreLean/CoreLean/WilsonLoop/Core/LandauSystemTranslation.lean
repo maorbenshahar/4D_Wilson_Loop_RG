@@ -30,8 +30,8 @@ field:
   (`RetainedGauge.relativeAverage_translate_eq_rowsTranslate`).
 
 As germs at every point these are `isEquivariantNear_chainConstraintMap`,
-`isEquivariantNear_chainCriticalityMap`, the forms in which the second derivatives at `0` commute
-with the translations (`isIntertwiningMap_complexFDeriv₂`).
+`isEquivariantNear_chainCriticalityMap`, `isEquivariantNear_chainCurrentAt`, the forms in which
+the second derivatives at `0` commute with the translations (`isIntertwiningMap_complexFDeriv₂`).
 
 ## Main definitions
 
@@ -45,7 +45,8 @@ with the translations (`isIntertwiningMap_complexFDeriv₂`).
 * `ZeroCouplingSetting.chainAverageAt_translation`, `chainCurrentAt_translation`,
   `chainCriticalityMap_translation`, `chainConstraintMap_translation`.
 * `ZeroCouplingSetting.isEquivariantNear_chainConstraintMap`,
-  `ZeroCouplingSetting.isEquivariantNear_chainCriticalityMap`.
+  `ZeroCouplingSetting.isEquivariantNear_chainCriticalityMap`,
+  `ZeroCouplingSetting.isEquivariantNear_chainCurrentAt`.
 
 ## Implementation notes
 
@@ -240,6 +241,11 @@ theorem isEquivariantNear_chainConstraintMap (X₀ : 𝐗) :
 theorem isEquivariantNear_chainCriticalityMap (X₀ : 𝐗) :
     (τ).IsEquivariantNear (ψ[0]) (P.chainCriticalityMap n m) X₀ :=
   fun g ↦ .of_forall (P.chainCriticalityMap_translation g)
+
+/-- **The current is equivariant near every field** (`chainCurrentAt_translation`). -/
+theorem isEquivariantNear_chainCurrentAt (X₀ : 𝐗) :
+    (τ).IsEquivariantNear (ψ[0]) (P.chainCurrentAt n m) X₀ :=
+  fun g ↦ .of_forall (P.chainCurrentAt_translation g)
 
 end ZeroCouplingSetting
 

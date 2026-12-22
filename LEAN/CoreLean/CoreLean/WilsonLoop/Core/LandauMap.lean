@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
+import CoreLean.WilsonLoop.Core.CurrentBondLocal
 import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauSystemTranslation
@@ -35,11 +36,12 @@ bilinear symbol of `D²F(0)` at the Bloch waves (`exists_hasBlochSymbol₂Along_
 (`isEquivariantNear_chainConstraintMap`, `isEquivariantNear_chainCriticalityMap`), so that the
 transposes act through their fibres at the trivial character; what is left are the bilinear
 symbols of `D²F₁(0)` and `D²F₂(0)` (`exists_hasBlochSymbol₂Along_chainConstraintMap`,
-`exists_hasBlochSymbol₂Along_chainCriticalityMap`).  The symbol of `D²F₁(0)` is proved; that
-of `D²F₂(0)` rests on two sorried steps, the two terms `Π(0)D²J(0)` and
-`DΠ(0)[a](DJ(0)b) + DΠ(0)[b](DJ(0)a)` of `D²F₂(0)`
-(`exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`,
-`exists_hasBlochSymbol₂Along_chainCriticalityCross`).
+`exists_hasBlochSymbol₂Along_chainCriticalityMap`).  The symbol of `D²F₁(0)` is proved, and so is
+that of the term `Π(0)D²J(0)` of `D²F₂(0)`
+(`exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`) up to the sorried stencil of the
+current (`exists_isStencilOf_current`); the cross terms
+`DΠ(0)[a](DJ(0)b) + DΠ(0)[b](DJ(0)a)` of `D²F₂(0)` are a sorried step
+(`exists_hasBlochSymbol₂Along_chainCriticalityCross`).
 
 ## Main definitions
 
@@ -60,7 +62,7 @@ of `D²F₂(0)` rests on two sorried steps, the two terms `Π(0)D²J(0)` and
 * `ZeroCouplingSetting.complexFDeriv₂_chainLandauMap`: `D²F(0) = E₁ᵀD²F₁(0) + E₂ᵀD²F₂(0)`.
 * `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`,
   `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainCriticalityCross`: the two terms of
-  `D²F₂(0)` have bilinear symbols at the Bloch waves (**sorried**).
+  `D²F₂(0)` have bilinear symbols at the Bloch waves (the second **sorried**).
 * `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainConstraintMap`,
   `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainCriticalityMap`: `D²F₁(0)` and `D²F₂(0)`
   have bilinear symbols at the Bloch waves.
@@ -276,7 +278,7 @@ all the tori (`exists_isStencilOf_chainConstraintMap`: at `1` the relative avera
 bond of the top layer is `a_c⁻¹` times the `(n + 1)`-fold composite of the relative averages of one
 step); the charts of the tower are affine over the charts of the bonds of the levels
 (`towerBondChart_isAffineIntOver`), and the second derivatives of maps with one regular stencil
-have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`, from the
+have its bilinear symbol (`exists_hasBlochSymbol₂Along_of_isStencilOf`, from the
 values of the second derivatives at the Bloch waves on the large tori,
 `eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`). -/
 theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
@@ -289,23 +291,21 @@ theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
           (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.chainConstraintMap n m)) f₁ := by
   obtain ⟨σ, hσ, hF⟩ := P.exists_isStencilOf_chainConstraintMap n
-  exact ⟨_, BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf (hσ.of_le le_top)
-    (P.tendsto_chainScales_cellNum n (n + 1))
-    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
-    (fun m ↦ P.towerBondChart_isAffineIntOver n m (n + 1) le_rfl)
-    (fun m ↦ P.towerBondChart_isAffineIntOver n m 0 (Nat.zero_le _)) (.of_forall hF)
-    (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)⟩
+  exact P.exists_hasBlochSymbol₂Along_of_isStencilOf n (n + 1) le_rfl (hσ.of_le le_top) hF _ _
 
 /-- **The term `Π(0)D²J(0)` of the second derivative of the criticality map has a bilinear
-symbol at the Bloch waves** (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i);
-**sorried**): for every step `n + 1`, the second derivative at `0` of the current `J` of the fine
-lattice, followed by the projection `Π(0)` onto the kernel of the average of the tower, has a
-bilinear symbol on the cells of the fine lattice (`HasBlochSymbol₂Along`).
+symbol at the Bloch waves** (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for
+every step `n + 1`, the second derivative at `0` of the current `J` of the fine lattice, followed
+by the projection `Π(0)` onto the kernel of the average of the tower, has a bilinear symbol on the
+cells of the fine lattice (`HasBlochSymbol₂Along`).
 
-The planned proof: `D²J(0)` is bond-local
-(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`), and `Π(0) = 1 - Qᵀ(QQᵀ)⁻¹Q`
-has the fibre symbol of the composites, adjoints and inverse of the symbol of `Q = Q(1)`, whose
-Gram symbol is invertible at every momentum (`HasBlochSymbol₂Along.compr₂`). -/
+`D²J(0)` has a bilinear symbol, the current being bond-local
+(`exists_hasBlochSymbol₂Along_chainCurrentAt`), and commutes with the translations of the top
+lattice, the current being equivariant (`isEquivariantNear_chainCurrentAt`,
+`isIntertwiningMap_complexFDeriv₂`).  So `Π(0)` acts through its fibre at the trivial character
+(`HasBlochSymbol₂Along.compr₂`): `Π(0) = 1 - Qᵀ(QQᵀ)⁻¹Q` (`starProjection_ker_chainAverageAt_zero`)
+has the fibre symbol `1 - q^*(qq^*)⁻¹q` of the symbol `q` of `Q = Q_{n+1}(1)`
+(`exists_hasFibreSymbol_chainAverageKerProjOne`). -/
 theorem exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent (n : ℕ) :
     ∃ f : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -319,11 +319,18 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent (n : ℕ) :
             (cellForm (Fin 4 × Site (P.levelSize n m 0)))
             ((P.chainAverageAt n m 0).ker.starProjection : Module.End ℝ
               (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)))))) f := by
-  -- the symbols of the bond-local maps and the calculus of the bilinear symbols
-  have _ :=
-    @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlochSymbol₂Along.compr₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  obtain ⟨f, hf⟩ := P.exists_hasBlochSymbol₂Along_chainCurrentAt n
+  obtain ⟨e, he, -⟩ := P.exists_hasFibreSymbol_chainAverageKerProjOne n
+  have hz (m : ℕ) := RealForm.isComplexification_translation (Site ((P.chainScales n m).cellNum
+    (n + 1))) (Fin 4 × Site (P.levelSize n m 0)) (LieSpace.realForm G.lieInput_of_compactSpace)
+  refine ⟨_, hf.compr₂ (.of_forall fun m ↦ isIntertwiningMap_complexFDeriv₂ (hz m)
+    (P.isComplexification_levelBondRep n m (.id _) 0) (P.isEquivariantNear_chainCurrentAt 0))
+    (T := fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+      (cellForm (Fin 4 × Site (P.levelSize n m 0)))
+      ((P.chainAverageAt n m 0).ker.starProjection : Module.End ℝ
+        (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)))))
+    (t₀ := e 0) ?_⟩
+  simpa only [starProjection_ker_chainAverageAt_zero] using he.eventually_blochFibre_zero
 
 /-- **The cross terms of the second derivative of the criticality map have a bilinear symbol at
 the Bloch waves** (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i); **sorried**): for
@@ -378,7 +385,7 @@ the values on the cells of `D²F₂(0)~[ψ_{-q}u, ψ_q u']` have the symbol `f�
 It is the sum of the term `Π(0)D²J(0)` and of the cross terms
 `DΠ(0)[a]DJ(0)[b] + DΠ(0)[b]DJ(0)[a]` (`complexFDeriv₂_chainCriticalityMap`, `J(0) = 0`), which have
 bilinear symbols (`exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`,
-`exists_hasBlochSymbol₂Along_chainCriticalityCross`, both sorried).
+`exists_hasBlochSymbol₂Along_chainCriticalityCross`, the second sorried).
 
 The statement is true because the Gram symbol `q(p)q(p)^*`, `q` the symbol of `Q(1)`, is
 invertible at every real momentum `p`: each fine `μ`-bond of a cell enters exactly one bond of the

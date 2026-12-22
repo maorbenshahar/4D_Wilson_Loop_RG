@@ -51,7 +51,8 @@ in `p`, the same on all the large tori (`bondMapSymbol₂`,
 * `eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`: on the large tori the values on the
   cell of the second derivative at the Bloch waves are the symbol, the values of the Bloch waves
   at the slots being phases times their values on the cell
-  (`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave`).
+  (`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_neg`,
+  `FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave`).
 * `hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`: the second derivatives of a
   family of bond-local maps have the bilinear symbol `bondMapSymbol₂` (`HasBlochSymbol₂Along`).
 

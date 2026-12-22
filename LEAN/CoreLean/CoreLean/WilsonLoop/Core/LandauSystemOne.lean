@@ -30,9 +30,11 @@ On the tori of the chain these are the operators `E₁ = Q_{n+1}(1)` (`chainAver
 fields of the tower, which commute with the translations of the top lattice.  Their complex
 extensions have symbols along the chain, continuous and periodic: `q(p)`
 (`exists_hasFibreSymbol_seqComp_chainLevelStep_one`), `(1 - q^*(qq^*)⁻¹q) h(p)`
-(`criticalitySymbol`, `hasFibreSymbol_chainCriticalityOne`, `qq^*` being invertible as `q(p)` is
-onto) and `(1 - g^*g) d^*d d^*` (`landauGaugeSymbol`, `hasFibreSymbol_chainLandauGaugeOne`), with
-`h`, `d` the symbols of `𝐇(1)`, `D(1)`, and `g` that of `P_{n+1}(1)`
+(`criticalitySymbol`, `hasFibreSymbol_chainCriticalityOne`, after the symbol `1 - q^*(qq^*)⁻¹q` of
+the projection `Π` onto `ker Q_{n+1}(1)`, `averageKerProjSymbol`,
+`hasFibreSymbol_chainAverageKerProjOne`, `qq^*` being invertible as `q(p)` is onto) and
+`(1 - g^*g) d^*d d^*` (`landauGaugeSymbol`, `hasFibreSymbol_chainLandauGaugeOne`), with `h`, `d`
+the symbols of `𝐇(1)`, `D(1)`, and `g` that of `P_{n+1}(1)`
 (`exists_hasFibreSymbol_chainGaugeAverageOne`; `P_j(1)` of every level `j ≤ n + 1`,
 `exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one`).
 
@@ -47,6 +49,7 @@ The normal equations of the system, and the symbol of their Gram operator, are i
 * `ZeroCouplingSetting.chainLandauGaugeOne`: `E₃ = (1 - PᵀP) DᵀD Dᵀ`.
 * `ZeroCouplingSetting.chainLandauGramOne`: `A = E₁ᵀE₁ + E₂ᵀE₂ + E₃ᵀE₃`.
 * `ZeroCouplingSetting.complexChainAverageOne`, … : the complex extensions of the operators.
+* `averageKerProjSymbol`: the symbol `1 - q^*(qq^*)⁻¹q` of `Π = 1 - Qᵀ(QQᵀ)⁻¹Q`.
 * `criticalitySymbol`, `ZeroCouplingSetting.landauGaugeSymbol`: the symbols
   `(1 - q^*(qq^*)⁻¹q) h` of `E₂` and `(1 - g^*g) d^*d d^*` of `E₃`.
 * `ZeroCouplingSetting.topFieldCast`: the fields of the top lattice as fields of the level `n + 1`
@@ -58,9 +61,11 @@ The normal equations of the system, and the symbol of their Gram operator, are i
   translations of the top lattice.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one`,
   `ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeAverageOne`,
+  `ZeroCouplingSetting.hasFibreSymbol_chainAverageKerProjOne`,
   `ZeroCouplingSetting.hasFibreSymbol_chainCriticalityOne`,
   `ZeroCouplingSetting.hasFibreSymbol_chainLandauGaugeOne`: their symbols
-  (`exists_hasFibreSymbol_chainCriticalityOne`, `exists_hasFibreSymbol_chainLandauGaugeOne`).
+  (`exists_hasFibreSymbol_chainAverageKerProjOne`, `exists_hasFibreSymbol_chainCriticalityOne`,
+  `exists_hasFibreSymbol_chainLandauGaugeOne`).
 * `ZeroCouplingSetting.chainAverageOne_toLp_formCast`: `Q_{n+1}(1) = L^{2(n+1)} Q_{n+1}` on the
   fields of the fine lattice of the torus, and the kernels agree
   (`chainAverageOne_toLp_formCast_eq_zero_iff`).
@@ -97,24 +102,40 @@ local notation "cellForm " D:max =>
 /-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
 local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 
+/-- **The symbol `1 - q^*(qq^*)⁻¹q` of the projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` onto `ker Q_{n+1}(1)`**
+(Supplement `S-sec:symbols`, "Symbols": "inverses, projections ... are taken fibrewise"), for a
+symbol `q` of `Q_{n+1}(1)`: the projection taken fibrewise, `1 - P` with `P` the projection
+onto the range of `q(p)^*` (`RealForm.rangeProj`), for the extended inner products of the cells
+(`RealForm.adjoint`). -/
+def averageKerProjSymbol {D D' : Type} [Fintype D] [Fintype D']
+    (q : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)) (p : EuclideanSpace ℝ (Fin 4)) :
+    Module.End ℂ (D → 𝔤ᶜ) :=
+  LinearMap.id - (cellForm D').rangeProj (cellForm D) ((cellForm D).adjoint (cellForm D') (q p))
+
+/-- **The symbol of the projection onto `ker Q_{n+1}(1)` is `1 - q^*(qq^*)⁻¹q`**
+(`RealForm.adjoint_adjoint`). -/
+theorem averageKerProjSymbol_eq {D D' : Type} [Fintype D] [Fintype D']
+    (q : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)) (p : EuclideanSpace ℝ (Fin 4)) :
+    averageKerProjSymbol q p = LinearMap.id - (cellForm D).adjoint (cellForm D') (q p) ∘ₗ
+      Ring.inverse (q p ∘ₗ (cellForm D).adjoint (cellForm D') (q p)) ∘ₗ q p := by
+  rw [averageKerProjSymbol, RealForm.rangeProj, RealForm.adjoint_adjoint]
+
 /-- **The symbol `(1 - q^*(qq^*)⁻¹q) h` of the criticality operator `E₂ = Π 𝐇(1)`**, for symbols
-`q` of `Q_{n+1}(1)` and `h` of `𝐇(1)`: the projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` taken fibrewise,
-`1 - P` with `P` the projection onto the range of `q(p)^*` (`RealForm.rangeProj`), for the extended
-inner products of the cells (`RealForm.adjoint`). -/
+`q` of `Q_{n+1}(1)` and `h` of `𝐇(1)`: the symbol of the projection `Π` onto `ker Q_{n+1}(1)`
+(`averageKerProjSymbol`) after `h`. -/
 def criticalitySymbol {D D' : Type} [Fintype D] [Fintype D']
     (q : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ))
     (h : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → 𝔤ᶜ)) (p : EuclideanSpace ℝ (Fin 4)) :
     Module.End ℂ (D → 𝔤ᶜ) :=
-  (LinearMap.id - (cellForm D').rangeProj (cellForm D) ((cellForm D).adjoint (cellForm D') (q p)))
-    ∘ₗ h p
+  averageKerProjSymbol q p ∘ₗ h p
 
-/-- **The criticality symbol is `(1 - q^*(qq^*)⁻¹q) h`** (`RealForm.adjoint_adjoint`). -/
+/-- **The criticality symbol is `(1 - q^*(qq^*)⁻¹q) h`** (`averageKerProjSymbol_eq`). -/
 theorem criticalitySymbol_eq {D D' : Type} [Fintype D] [Fintype D']
     (q : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ))
     (h : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → 𝔤ᶜ)) (p : EuclideanSpace ℝ (Fin 4)) :
     criticalitySymbol q h p = (LinearMap.id - (cellForm D).adjoint (cellForm D') (q p) ∘ₗ
       Ring.inverse (q p ∘ₗ (cellForm D).adjoint (cellForm D') (q p)) ∘ₗ q p) ∘ₗ h p := by
-  rw [criticalitySymbol, RealForm.rangeProj, RealForm.adjoint_adjoint]
+  rw [criticalitySymbol, averageKerProjSymbol_eq]
 
 end CriticalitySymbol
 
@@ -229,6 +250,12 @@ abbrev complexChainCriticalityOne (n m : ℕ) :
     Module.End ℂ (Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ) :=
   (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
     (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCriticalityOne n m)
+
+/-- The complex extension of the projection `Π` onto `ker Q_{n+1}(1)` (`chainAverageKerProjOne`). -/
+abbrev complexChainAverageKerProjOne (n m : ℕ) :
+    Module.End ℂ (Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ) :=
+  (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+    (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainAverageKerProjOne n m)
 
 /-- The complex extension of the operator of the Landau gauge `E₃` (`chainLandauGaugeOne`). -/
 abbrev complexChainLandauGaugeOne (n m : ℕ) :
@@ -381,11 +408,80 @@ theorem chainCriticalityOne_eq_zero_iff {n m : ℕ}
 
 /-! ### The symbols -/
 
+/-- **The symbol of the projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` onto `ker Q_{n+1}(1)`** (Supplement
+`S-sec:symbols`, "Symbols": "inverses, projections ... are taken fibrewise"): along the chain, for
+symbols `q` of `Q_{n+1}(1)`, continuous, periodic and onto at every momentum, the complex extension
+of `Π` has the symbol `1 - q(p)^*(q(p)q(p)^*)⁻¹q(p)` (`averageKerProjSymbol`), continuous, since
+`q(p)q(p)^*` is invertible at every `p`, and periodic. -/
+theorem hasFibreSymbol_chainAverageKerProjOne (n : ℕ)
+    {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
+    (hq : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m (n + 1) le_rfl) (fun m ↦ P.complexChainAverageOne n m) q)
+    (hc : Continuous q) (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
+      q (p + ℓ) = q p) (hsurj : ∀ p, Function.Surjective (q p)) :
+    HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.complexChainAverageKerProjOne n m)
+        (averageKerProjSymbol q) ∧
+      Continuous (averageKerProjSymbol q) ∧
+      ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
+        averageKerProjSymbol q (p + ℓ) = averageKerProjSymbol q p := by
+  simp only [funext (averageKerProjSymbol_eq q)]
+  -- the complex extensions commute with the translations
+  have hQi (m : ℕ) :=
+    (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  have hQai (m : ℕ) :=
+    (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_adjoint_translationL2
+      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  -- the symbols `q^*` of `Qᵀ`, `qq^*` of `QQᵀ` and `(qq^*)⁻¹` of `(QQᵀ)⁻¹`
+  have hQa := hq.adjoint _ _ (.of_forall hQi)
+  have hQQ := hQa.comp hq (.of_forall hQai)
+  have hM := hQQ.ringInverse (.of_forall fun m ↦ (hQi m).comp (hQai m)) (.of_forall fun m ↦ by
+    rw [← RealForm.extendHom_comp, RealForm.extendHom_self]
+    simpa only [RealForm.extendAlgHom_apply] using (P.isUnit_chainAverageOne_comp_adjoint n m).map
+      (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendAlgHom)
+  have hK := (HasFibreSymbol.id atTop _).sub ((hq.comp hM (.of_forall hQi)).comp hQa
+    (.of_forall fun m ↦ ((hQi m).comp (hQai m)).ringInverse.comp (hQi m)))
+  -- `q(p)q(p)^*` is invertible
+  have hu (p : EuclideanSpace ℝ (Fin 4)) : IsUnit (q p ∘ₗ
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) := by
+    have := (RealForm.isUnit_adjoint_comp_self_iff
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))))
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) _).2
+      (RealForm.injective_adjoint_of_surjective
+        (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))))
+        (e' := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (hsurj p))
+    rwa [RealForm.adjoint_adjoint] at this
+  have hqa : Continuous fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) :=
+    (RealForm.continuous_adjoint _ _).comp hc
+  refine ⟨?_, ?_, fun ℓ hℓ p ↦ ?_⟩
+  · convert hK using 2 with m
+    rw [complexChainAverageKerProjOne, chainAverageKerProjOne, RealForm.extendHom_self,
+      RealForm.extend_sub, RealForm.extend_id,
+      ← RealForm.extendHom_self (f := LinearMap.adjoint _ ∘ₗ _),
+      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))),
+      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))),
+      RealForm.extendHom_self (f := Ring.inverse _), RealForm.extend_ringInverse,
+      ← RealForm.extendHom_self (f := _ ∘ₗ _),
+      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0)))]
+  · have hqq := hc.linearMap_comp hqa
+    have hinv : Continuous fun p ↦ Ring.inverse (q p ∘ₗ
+        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
+          (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) :=
+      continuous_iff_continuousAt.2 fun p ↦
+        ContinuousAt.comp (x := p) (Module.End.continuousAt_ringInverse (hu p)) hqq.continuousAt
+    exact continuous_const.sub (hqa.linearMap_comp (hinv.linearMap_comp hc))
+  · simp only [hper ℓ hℓ]
+
 /-- **The symbol of the criticality operator `E₂ = Π 𝐇(1)`** (Supplement `S-sec:symbols`,
 "Symbols": "inverses, projections ... are taken fibrewise"): along the chain, for symbols `q` of
 `Q_{n+1}(1)`, onto at every momentum, and `h` of `𝐇(1)`, continuous and periodic, the complex
-extension of `E₂` has the symbol `(1 - q(p)^*(q(p)q(p)^*)⁻¹q(p)) h(p)`, continuous, since
-`q(p)q(p)^*` is invertible at every `p`, and periodic. -/
+extension of `E₂` has the symbol `(1 - q(p)^*(q(p)q(p)^*)⁻¹q(p)) h(p)`, continuous and periodic:
+the symbol of the projection `Π` (`hasFibreSymbol_chainAverageKerProjOne`) after `h`. -/
 theorem hasFibreSymbol_chainCriticalityOne (n : ℕ)
     {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))) → 𝔤ᶜ)}
@@ -407,62 +503,29 @@ theorem hasFibreSymbol_chainCriticalityOne (n : ℕ)
       Continuous (criticalitySymbol q h) ∧
       ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p,
         criticalitySymbol q h (p + ℓ) = criticalitySymbol q h p := by
-  simp only [funext (criticalitySymbol_eq q h)]
-  -- the complex extensions commute with the translations
-  have hQi (m : ℕ) :=
-    (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_translationL2
-      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
-  have hQai (m : ℕ) :=
-    (P.isIntertwiningMap_chainAverageOne (n := n) (m := m)).extendHom_adjoint_translationL2
-      (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  obtain ⟨hK, hKc, hKper⟩ := P.hasFibreSymbol_chainAverageKerProjOne n hq hc hper hsurj
   have hHi (m : ℕ) :=
     (P.isIntertwiningMap_levelHessian_one (n := n) (m := m)).extendHom_translationL2
       (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
-  -- the symbols `q^*` of `Qᵀ`, `qq^*` of `QQᵀ` and `(qq^*)⁻¹` of `(QQᵀ)⁻¹`
-  have hQa := hq.adjoint _ _ (.of_forall hQi)
-  have hQQ := hQa.comp hq (.of_forall hQai)
-  have hM := hQQ.ringInverse (.of_forall fun m ↦ (hQi m).comp (hQai m)) (.of_forall fun m ↦ by
-    rw [← RealForm.extendHom_comp, RealForm.extendHom_self]
-    simpa only [RealForm.extendAlgHom_apply] using (P.isUnit_chainAverageOne_comp_adjoint n m).map
-      (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendAlgHom)
-  have hE := hh.comp ((HasFibreSymbol.id atTop _).sub ((hq.comp hM (.of_forall hQi)).comp hQa
-    (.of_forall fun m ↦ ((hQi m).comp (hQai m)).ringInverse.comp (hQi m))))
-    (.of_forall hHi)
-  -- `q(p)q(p)^*` is invertible
-  have hu (p : EuclideanSpace ℝ (Fin 4)) : IsUnit (q p ∘ₗ
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) := by
-    have := (RealForm.isUnit_adjoint_comp_self_iff
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1))))))
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) _).2
-      (RealForm.injective_adjoint_of_surjective
-        (e := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))))
-        (e' := cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (hsurj p))
-    rwa [RealForm.adjoint_adjoint] at this
-  have hqa : Continuous fun p ↦ (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p) :=
-    (RealForm.continuous_adjoint _ _).comp hc
-  refine ⟨?_, ?_, fun ℓ hℓ p ↦ ?_⟩
-  · convert hE using 2 with m
-    rw [complexChainCriticalityOne, chainCriticalityOne, chainAverageKerProjOne,
-      RealForm.extendHom_self,
-      RealForm.extend_comp, RealForm.extend_sub, RealForm.extend_id,
-      ← RealForm.extendHom_self (f := levelHessian _ _),
-      ← RealForm.extendHom_self (f := LinearMap.adjoint _ ∘ₗ _),
-      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))),
-      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))),
-      RealForm.extendHom_self (f := Ring.inverse _), RealForm.extend_ringInverse,
-      ← RealForm.extendHom_self (f := _ ∘ₗ _),
-      RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0)))]
-  · have hqq := hc.linearMap_comp hqa
-    have hinv : Continuous fun p ↦ Ring.inverse (q p ∘ₗ
-        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).adjoint
-          (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - (n + 1)))))) (q p)) :=
-      continuous_iff_continuousAt.2 fun p ↦
-        ContinuousAt.comp (x := p) (Module.End.continuousAt_ringInverse (hu p)) hqq.continuousAt
-    exact (continuous_const.sub (hqa.linearMap_comp (hinv.linearMap_comp hc))).linearMap_comp
-      hhc
-  · simp only [hper ℓ hℓ, hhper ℓ hℓ]
+  refine ⟨?_, hKc.linearMap_comp hhc, fun ℓ hℓ p ↦ ?_⟩
+  · convert hh.comp hK (.of_forall hHi) using 2 with m
+    · rw [complexChainCriticalityOne, chainCriticalityOne,
+        RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0)))]
+    · rfl
+  · simp only [criticalitySymbol, hKper ℓ hℓ, hhper ℓ hℓ]
+
+/-- **The projection `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` onto `ker Q_{n+1}(1)` has a symbol along the chain**,
+continuous and periodic (`hasFibreSymbol_chainAverageKerProjOne`, with the symbol `q` of
+`Q_{n+1}(1)` of `exists_hasFibreSymbol_seqComp_chainLevelStep_one`). -/
+theorem exists_hasFibreSymbol_chainAverageKerProjOne (n : ℕ) :
+    ∃ e : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ),
+      HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.complexChainAverageKerProjOne n m) e ∧
+      Continuous e ∧ ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, e (p + ℓ) = e p := by
+  obtain ⟨q, hq, hc, hper, hsurj⟩ :=
+    P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n (n + 1) le_rfl
+  exact ⟨_, P.hasFibreSymbol_chainAverageKerProjOne n hq hc hper hsurj⟩
 
 /-- **The criticality operator `E₂ = Π 𝐇(1)` has a symbol along the chain**, continuous and
 periodic (`hasFibreSymbol_chainCriticalityOne`, with the symbol `q` of `Q_{n+1}(1)` of

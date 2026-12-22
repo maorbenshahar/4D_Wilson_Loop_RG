@@ -221,6 +221,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 import CoreLean.WilsonLoop.Core.CubeUnion
+import CoreLean.WilsonLoop.Core.CurrentBondLocal
 import CoreLean.WilsonLoop.Core.CurrentBracketVertices
 import CoreLean.WilsonLoop.Core.CurrentContinuity
 import CoreLean.WilsonLoop.Core.CurrentDerivative
