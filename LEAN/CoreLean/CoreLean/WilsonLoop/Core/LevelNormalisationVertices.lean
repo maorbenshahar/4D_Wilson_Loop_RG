@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
+import CoreLean.WilsonLoop.Core.StarProjTranslation
 import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
@@ -50,6 +51,8 @@ Bloch waves of the top lattice.
 * `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`,
   `ZeroCouplingSetting.eventually_exists_hasVertexSymbolsAlong_levelGammaOperator`: **the vertices
   of `L q(U(B))` and of `Γ(U(B))` have symbols along the chain**.
+* `ZeroCouplingSetting.levelStarProjAt_translate`: `C` is covariant at the gauge fields
+  (`lieFormProj_comp_starRep`, in `CoreLean.WilsonLoop.Core.StarProjTranslation`).
 
 * `ZeroCouplingSetting.eventually_isRealUnitAverage_levelUnitDataAt_expField`: the average of the
   data at `e^{iz}` is real and invertible for `z` near `0`, the plaquettes of `e^{iz}` being small.
@@ -64,7 +67,6 @@ Bloch waves of the top lattice.
 
 ## The gaps (sorried)
 
-* `ZeroCouplingSetting.levelStarProjAt_translate`: `C` is covariant at the gauge fields.
 * `ZeroCouplingSetting.eventually_contDiffAt_bareLevelStarProjAt`: the bare map `C` is of class
   `C²` at `0`.
 * `ZeroCouplingSetting.exists_blochVertexSymbols_bareLevelStarProjAt`: the symbols of the fibres of
@@ -311,24 +313,20 @@ translation-covariant function of the background"): for every step `n + 1`, leve
 `G`, `C(θ_{-ψ_0 g} V) = σ(g) C(V) ρ(g)⁻¹` (`IsGaugeTranslationCovariant`), `ρ` the translations
 of the star bonds (`levelStarRep`) and `σ` those of the bonds of `T^{(j)}` (`levelFineBondRep`).
 
-**Sorried.**  The planned proof: the translate `θ_{-ψ_0 g} V` is the lift of the translation by
-`ψ_{j+1} g` (`translate_neg_fineTranslationHom_eq_act`), at which the data of the step are the
-translate of the data (`isTranslate_torusUnitData_liftTranslation`), whose projections `C` are
-conjugate by the pull-back of the forms along the translation (`UnitFormData.proj_formPullback`),
-the translation of the forms (`LatticeSymm.formPullback_translation`); on the bonds of `T^{(j)}`
-these are the translations `levelBondRep` of the level `j` of the tower, read along
-`N_j = L N_{j+1}` as `levelFineBondRep` (`isIntertwiningMap_castForm1L2_levelBondRep`). -/
+The translate `θ_{-ψ_0 g} V` is the lift of the translation by `ψ_{j+1} g`, at which the data of
+the step are the translate of the data (`isTranslate_levelUnitDataAt_translate`), whose projections
+`C` commute with the translation of the forms by `L ψ_{j+1} g`
+(`UnitFormData.IsTranslate.proj_translateForm`); so the maps of the star bonds are intertwined by
+the translations (`lieFormProj_comp_starRep`). -/
 theorem levelStarProjAt_translate (n m j : ℕ) (hj : j ≤ n) :
     IsGaugeTranslationCovariant G (P.towerTranslationHom n m 0)
       (P.levelStarRep n m j hj (P.levelTranslationHom n m j)) (P.levelFineBondRep n m j)
       (P.levelStarProjAt n m j hj) := by
-  -- `levelFineBondRep` is the representation `levelBondRep` of the level `j` of the tower
-  have _ := @isIntertwiningMap_castForm1L2_levelBondRep
-  have _ := @translate_neg_fineTranslationHom_eq_act
-  have _ := @isTranslate_torusUnitData_liftTranslation
-  have _ := @UnitFormData.proj_formPullback
-  have _ := @LatticeSymm.formPullback_translation
-  sorry
+  refine ⟨fun g V hV ↦ ?_⟩
+  rw [levelStarProjAt_def, levelStarProjAt_def, eq_linHom_apply_iff]
+  exact lieFormProj_comp_starRep _ _ _ _ g
+    ((P.isTranslate_levelUnitDataAt_translate n m j hj g.toAdd hV).proj_translateForm
+      (P.isTranslationInvariant_levelSets n m j hj) (P.chainScales n m).odd_L)
 
 /-- **The bare map `C` of the star bonds is of class `C²` at `0`** (Core `thm:unit-lattice`(iii),
 `lem:unit-average-bond`(i): the data of the step are analytic in the configuration near `1`): in

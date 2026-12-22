@@ -811,6 +811,7 @@ import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.Core.StarGammaFactor
+import CoreLean.WilsonLoop.Core.StarProjTranslation
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
