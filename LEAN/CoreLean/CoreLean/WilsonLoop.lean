@@ -613,6 +613,7 @@ import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.MovedAverageDeviation
+import CoreLean.WilsonLoop.Core.MovedAverageLoops
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 import CoreLean.WilsonLoop.Core.MovedPairConfig
 import CoreLean.WilsonLoop.Core.MovedPairForms
@@ -712,6 +713,7 @@ import CoreLean.WilsonLoop.Core.RealRegimeGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.ReducedRegions
+import CoreLean.WilsonLoop.Core.RegionBounds
 import CoreLean.WilsonLoop.Core.RegionBoxBonds
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
@@ -1258,6 +1260,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant

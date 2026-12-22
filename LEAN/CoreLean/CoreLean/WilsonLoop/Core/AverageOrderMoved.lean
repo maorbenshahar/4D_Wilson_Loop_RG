@@ -1,4 +1,6 @@
 import CoreLean.P3B9
+import CoreLean.RetainedAdmissiblePairLevels
+import CoreLean.RetainedUnitCircCompare
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
@@ -11,11 +13,13 @@ import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 Core `prop:relative-average-order`(vi) (`Continuum Limit Drafts/BALABAN_CORE.tex`) bounds the
 quotient `M^n(e^{ia_iA}𝐔)(c) M^n(𝐔)(c)⁻¹ - 1` by `C'_3 ‖a_jA‖_∞`, with constants which do not
-depend on `n`.  Upstream proves it for its holomorphic averages (`Mpow` with the domain `True` and
-the series `LogM`) at the level `i = 0`, in the form `M^n(e^{iX}U)(c) = e^{iA'} M^n(U)(c)` with
-`‖A'‖ ≤ K_o t`, under hypotheses on a region of the bond `c`
-(`RetainedRegionalRegularAverages.levels_moved_deviation`).  This file reads it at every bond of
-every level of the sequence, and transfers it to the Core's averages (`Mpow` with the domain
+depend on `n`, for `𝐔 = e^{ia_iA'}U` with a gauge field `U` and a second small form `A'`.  Upstream
+proves the case `A' = 0` for its holomorphic averages (`Mpow` with the domain `True` and the series
+`LogM`) at the level `i = 0`, in the form `M^n(e^{iX}U)(c) = e^{iY} M^n(U)(c)` with `‖Y‖ ≤ K_o t`,
+under hypotheses on a region of the bond `c`
+(`RetainedRegionalRegularAverages.levels_moved_deviation`); the pair `(A', A)` is upstream's
+`RetainedAdmissiblePair.admissiblePair_order_levels`.  This file reads the case `A' = 0` at every
+bond of every level of the sequence, and transfers it to the Core's averages (`Mpow` with the domain
 `Average.InBall r` and the logarithm `Average.logU`, both branches of `eq:average`) at the
 trivial background: when the links of every level lie near `1`, so do the loops of every bond
 (they have at most `6L` links), the averages take the first branch of `eq:average`, and the two
@@ -23,6 +27,9 @@ averages agree.
 
 ## Main statements
 
+* `AverageHolo.exists_moveC_moveC_eq`: two small moves of a configuration are one small move.
+* `GaugeGroup.norm_mul_inv_sub_one_le_of_eq_expU_mul`: the deviation `‖W V⁻¹ - 1‖` of
+  `W = e^{iY}e^{iB}V e^{-iZ}` from a value `V` in the gauge group.
 * `MultiscaleAverages.exists_Mpow_LogM_moveC_eq_expU_mul`: Core `prop:relative-average-order`(vi)
   at `i = 0` for the holomorphic averages, at every bond of `T^{(j)}`, `j ≤ k`, for a gauge
   field with small plaquettes.
@@ -66,6 +73,41 @@ theorem norm_expU_sub_one_le (X : Mat) :
   · simpa [expU_val] using BakerCampbellHausdorff.norm_exp_sub_one_le ℂ X
   · rw [expU_inv, expU_val]
     simpa using BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (-X)
+
+/-! ### Two moves, and the deviation at a bond -/
+
+/-- **Two small moves are one move**: for forms `X'`, `X` at most `s ≤ 1/256`,
+`e^{iX}e^{iX'}U = e^{iZ}U` with a form `Z` at most `3s`, the product `Ψ(X, X')` of
+Baker, Campbell and Hausdorff at every bond (`RelativeAverage.expU_mul_psi`). -/
+theorem AverageHolo.exists_moveC_moveC_eq {n : ℕ} (U : Config N n) {X' X : Form1 N n} {s : ℝ}
+    (hs : 256 * s ≤ 1) (hX' : ∀ μ x, ‖X' μ x‖ ≤ s) (hX : ∀ μ x, ‖X μ x‖ ≤ s) :
+    ∃ Z : Form1 N n, moveC (moveC U X') X = moveC U Z ∧ ∀ μ x, ‖Z μ x‖ ≤ 3 * s := by
+  have h μ x := RelativeAverage.expU_mul_psi (G := X μ x) (S := X' μ x)
+    ((hX μ x).trans (by linarith)) ((hX' μ x).trans (by linarith))
+  refine ⟨fun μ x ↦ psi (X μ x) (X' μ x), ?_, fun μ x ↦ (h μ x).2.trans ?_⟩
+  · funext μ x
+    simp only [moveC, ← (h μ x).1, mul_assoc]
+  · have hs₀ : 0 ≤ s := (norm_nonneg _).trans (hX μ x)
+    have h1 : 256 * ‖X μ x‖ * ‖X' μ x‖ ≤ 1 * s :=
+      mul_le_mul ((mul_le_mul_of_nonneg_left (hX μ x) (by norm_num)).trans hs) (hX' μ x)
+        (norm_nonneg _) zero_le_one
+    linarith [hX μ x, hX' μ x]
+
+/-- **The deviation of `e^{iY}e^{iB}V e^{-iZ}` from `V`** for `V` in a gauge group and matrices
+`Y`, `B`, `Z` at most `s`, `1536 s ≤ 1`: it is at most `12 s` (Core,
+`prop:relative-average-order`(vi) from `eq:average-of-product-order`; the exponent of the deviation
+is at most `6s`, `RetainedAdmissiblePair.rawBase_exp`). -/
+theorem GaugeGroup.norm_mul_inv_sub_one_le_of_eq_expU_mul [NeZero N] (G : GaugeGroup N)
+    {W V : GLN} (hV : V ∈ G.carrier) {Y B Z : Mat} {s : ℝ} (hs : 1536 * s ≤ 1) (hY : ‖Y‖ ≤ s)
+    (hB : ‖B‖ ≤ s) (hZ : ‖Z‖ ≤ s)
+    (hW : W = expU (Complex.I • Y) * (expU (Complex.I • B) * V) * (expU (Complex.I • Z))⁻¹) :
+    ‖((W * V⁻¹ : GLN) : Mat) - 1‖ ≤ 12 * s := by
+  have hs₀ : 0 ≤ s := (norm_nonneg _).trans hY
+  obtain ⟨hE, hEn⟩ := RetainedAdmissiblePair.rawBase_exp G hV hs₀ hY hB hZ hs hW
+  rw [hE, mul_inv_cancel_right]
+  refine (norm_expU_sub_one_le _).1.trans ?_
+  rw [norm_smul, Complex.norm_I, one_mul]
+  linarith [exp_sub_one_le_two_mul (norm_nonneg _) hEn (by linarith)]
 
 namespace Config
 
@@ -114,10 +156,10 @@ theorem four_mul_add_four_le_nn {h m k l : ℕ} (hh : 1 ≤ h) (hm : 1 ≤ m) (h
   omega
 
 /-- **The holomorphic averages of `e^{iX}U` at every bond** (Core
-`prop:relative-average-order`(vi) at the level `i = 0` with `A' = 0`, for upstream's holomorphic
-averages): for a gauge group `G` with `G.mats` closed and `L = 2h + 1 ≥ 3` there are numbers
-`c > 0` and `K_o ≥ 0`, depending on `G` and `h` only, such that for every lattice of the sequence
-(`m ≥ 1`), every level `j ≤ k`, every `G`-field `U` whose plaquettes satisfy
+`prop:relative-average-order`(vi) at the level `i = 0`, only for `A' = 0`, for upstream's
+holomorphic averages): for a gauge group `G` with `G.mats` closed and `L = 2h + 1 ≥ 3` there are
+numbers `c > 0` and `K_o ≥ 0`, depending on `G` and `h` only, such that for every lattice of the
+sequence (`m ≥ 1`), every level `j ≤ k`, every `G`-field `U` whose plaquettes satisfy
 `|U(∂p) - 1| ≤ α L^{-2j}`, `α ≤ c`, and every complex `1`-form `X` with `L^j |X(b)| ≤ t ≤ c`,
 at every bond `(μ, y)` of `T^{(j)}`, `M^j(e^{iX}U)(μ, y) = e^{iA'} M^j(U)(μ, y)` with
 `‖A'‖ ≤ K_o t`.
@@ -147,9 +189,7 @@ theorem exists_Mpow_LogM_moveC_eq_expU_mul [NeZero N] (G : GaugeGroup N) (hG : I
     hU hα ht hαc htc (fun ν κ x _ _ _ _ _ ↦ hpl ν κ _) fun ρ x _ _ _ ↦ by
       rw [← div_eq_mul_inv, le_div_iff₀ hL, mul_comm]
       exact hX ρ _
-  have hy : baseOf h m k (fun σ ↦ ((y σ).val : ℤ)) j j = y := by
-    funext σ
-    simp [baseOf]
+  have hy : baseOf h m k (fun σ ↦ ((y σ).val : ℤ)) j j = y := RetainedUnit.baseOf_top h m k j y
   exact ⟨A', hy ▸ hA', hA'n⟩
 
 variable {h m k j : ℕ}
@@ -198,13 +238,6 @@ theorem exists_Mpow_LogM_moveC_one_eq_expU {h : ℕ} (hh : 1 ≤ h) :
   rw [Mpow_one (by rw [Units.val_one, LogM_one]), Pi.one_apply, Pi.one_apply, mul_one] at hA'
   exact ⟨A', hA', hn⟩
 
-/-- `e^x - 1 ≤ 2x` for `0 ≤ x ≤ 1`. -/
-private theorem exp_sub_one_le_two_mul {x : ℝ} (hx₀ : 0 ≤ x) (hx₁ : x ≤ 1) :
-    Real.exp x - 1 ≤ 2 * x := by
-  have h := Real.abs_exp_sub_one_le (x := x) (by rwa [abs_of_nonneg hx₀])
-  rw [abs_of_nonneg hx₀] at h
-  exact (le_abs_self _).trans h
-
 /-- **The Core's averages of `e^{iX}` lie near `1`, uniformly in the level** (Core
 `prop:relative-average-order`(vi) at the level `i = 0`, the gauge field `U = 1` and `A' = 0`,
 at every bond of `T^{(j)}`): for `r > 0` and `L = 2h + 1 ≥ 3` there are numbers `δ > 0` and
@@ -215,10 +248,10 @@ at every bond of `T^{(j)}`): for `r > 0` and `L = 2h + 1 ≥ 3` there are number
 
 In the Core's normalisation `X = a₀A`, so that `L^j|X| = a_j|A|`: (vi) reads
 `‖M^n(e^{ia_0A})(c) - 1‖ ≤ C'_3 ‖a_jA‖_∞` for `‖a_jA‖_∞ < c'_4`, and "the constants do not depend on
-`n`".  Upstream's `RetainedRegionalRegularAverages.levels_moved_deviation` proves (vi) for its
-holomorphic averages (`Mpow` with the domain `True` and the series `LogM`) at every bond of every
-level, in the form `M^j(e^{iX}U) = e^{iA'} M^j(U)` with `‖A'‖ ≤ K_o t`, for gauge fields with
-small plaquettes (`exists_Mpow_LogM_moveC_one_eq_expU` at `U = 1`).  At every level `i < j` the
+`n`".  Upstream's `RetainedRegionalRegularAverages.levels_moved_deviation` proves (vi) with `A' = 0`
+for its holomorphic averages (`Mpow` with the domain `True` and the series `LogM`) at every bond of
+every level, in the form `M^j(e^{iX}U) = e^{iY} M^j(U)` with `‖Y‖ ≤ K_o t`, for gauge fields `U`
+with small plaquettes (`exists_Mpow_LogM_moveC_one_eq_expU` at `U = 1`).  At every level `i < j` the
 links of `M^i(e^{iX})` are then within `e^{K_o t} - 1` of `1`, so that the loops of every bond
 lie in the ball of radius `r` for small `t`, and the holomorphic averages are the Core's
 (`Mpow_LogM_eq_inBall_of_norm_sub_one_le_exp`). -/
@@ -258,10 +291,10 @@ theorem exists_norm_Mpow_inBall_moveC_one_sub_one_le {r : ℝ} (hr : 0 < r) {h :
     rw [hA']
     exact ⟨h1.trans he, h2.trans he⟩
   have heq := Mpow_LogM_eq_inBall_of_norm_sub_one_le_exp (U := moveC 1 X) hj hKt₀ (r := r)
-    ((exp_sub_one_le_two_mul (by positivity) (hKt.trans (min_le_left _ _))).trans
+    ((exp_sub_one_le_two_mul' (by positivity) (hKt.trans (min_le_left _ _))).trans
       (by linarith [min_le_right (1 : ℝ) (r / 4)])) fun i hi ↦ hlev i hi.le
   rw [← heq]
-  refine (hlev j le_rfl μ y).1.trans ((exp_sub_one_le_two_mul hKt₀ ?_).trans_eq (by ring))
+  refine (hlev j le_rfl μ y).1.trans ((exp_sub_one_le_two_mul' hKt₀ ?_).trans_eq (by ring))
   nlinarith [min_le_left (1 : ℝ) (r / 4)]
 
 end MultiscaleAverages
