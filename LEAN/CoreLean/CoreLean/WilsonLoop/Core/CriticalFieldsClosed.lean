@@ -22,6 +22,8 @@ condition on `U ∈ 𝔘_W(ε₀)` alone, closed on the small fields
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.isClosed_regularCriticalFields_of_le`: if these fields form a closed set
+  for one constant, they do for every smaller one.
 * `CoreLean.WilsonLoop.isClosed_setOf_isCritical_and_mem_regularFields`: if the regular critical
   fields of `𝔘_W(ε₀)` form a closed set, so do the pairs of a parameter `x` and a field of `𝔘_W(ε₀)`
   critical in `𝔘_W(α) ∩ 𝔙_W(d x)`, for data `d x` continuous in `x`.
@@ -75,7 +77,7 @@ def regularCriticalFields (D : DomainSeq S e he R) (W : Finset (Site S.size)) (h
     SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
       (U.toSupported D.toSeqDom D.size_eq_N0)}
 
-variable {D : DomainSeq S e he R} {W : Finset (Site S.size)} {hG : G.LieInput} {ε₀ : ℝ}
+variable {D : DomainSeq S e he R} {W : Finset (Site S.size)} {hG : G.LieInput} {ε ε₀ : ℝ}
 
 /-- Unfolding `regularCriticalFields`: the bounds of `𝔘_W(ε₀)` and upstream's
 `SupportedCriticalField`. -/
@@ -92,6 +94,23 @@ theorem isCritical_iff_mem_regularCriticalFields [CompactSpace G.carrier] {r : �
     IsCritical hr D W hG ε₀ V U ↔
       U ∈ regularCriticalFields D W hG ε₀ ∧ U ∈ fieldsWithData hr D W V :=
   and_right_comm
+
+/-- **If the regular critical fields form a closed set for one constant, they do for every smaller
+one**: the condition of criticality does not depend on the constant, and `𝔘_W(ε)` is closed
+(`isClosed_regularFields`).
+
+It is the way to the hypothesis `hC` of `isClosed_setOf_isCritical_and_mem_regularFields` and of the
+continuity of the minimiser up to gauge (`Core/FreeMinimiserContinuity.lean`), together with
+`exists_isClosed_setOf_supportedCriticalField`: that theorem gives a number `c > 0`, depending on
+`L` and `G` only, at which the critical fields of `𝔘_W(c)` form a closed set, and this one passes to
+the constant of the application, for instance `B₃ a^v_1 ≤ c`. -/
+theorem isClosed_regularCriticalFields_of_le (h : ε ≤ ε₀)
+    (hC : IsClosed (regularCriticalFields D W hG ε₀)) :
+    IsClosed (regularCriticalFields D W hG ε) := by
+  have : regularCriticalFields D W hG ε =
+      regularFields D W hG ε ∩ regularCriticalFields D W hG ε₀ :=
+    Set.ext fun _ ↦ ⟨fun hU ↦ ⟨hU.1, regularFields_mono h hU.1, hU.2⟩, fun hU ↦ ⟨hU.1, hU.2.2⟩⟩
+  exact this ▸ (isClosed_regularFields D W hG ε).inter hC
 
 /-- **The critical pairs form a closed set if the regular critical fields do** (Core,
 `def:minimal`(i), `def:support`(iii)): let the data `d x` depend continuously on a parameter `x` at
