@@ -46,8 +46,8 @@ old sequence, in the absolute units of the chain (`a₀ = L^{-k}`), are `a₀⁻
 * `ZeroCouplingSetting.compressL2_DeltaP_levelSeq_one`, `compressL2_Rs_levelSeq_one`,
   `compressL2_DeltaA_levelSeq_one`: `Δ'_𝖺(1)`, `R(1)` and `Δ_𝖺(1)` of the level are
   `a₀⁻² levelDeltaPOne`, `levelROne` and `a₀⁻² levelDeltaAOne`;
-  `ringInverse_compressL2_DeltaP_levelSeq_one`, `ringInverse_compressL2_DeltaA_levelSeq_one`: the
-  inverses are `a₀²` times those of `levelDeltaPOne` and `levelDeltaAOne`.
+  `ringInverse_compressL2_DeltaP_levelSeq_one`: the inverse of `Δ'_𝖺(1)` is `a₀²` times that of
+  `levelDeltaPOne`.
 * `ZeroCouplingSetting.projL2_levelUnitData_embed_valForm1L2`: the embedding of the unit lattice
   of the level into the layer `T^{(j)}` is `a_j⁻¹` times `levelUnitForm1L2` read on the bonds.
 * `ZeroCouplingSetting.chainScales_spacing_sq`: `a_i² = L^{2i} a₀²`, the change of units.
@@ -191,14 +191,14 @@ def levelDeltaAOne (n m j : ℕ) :
     (aseq 1 L j / (L : ℝ) ^ (2 * j)) ((L : ℝ) ^ (2 * j))⁻¹
 
 /-- **The block operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the level `j` in the units of the
-levels** (Core `eq:unit-form`) in the operators of the chain at `U = 1`, on the bonds of
-`T^{(j)}`, with `Δ_𝖺(1)` the operator `levelDeltaAOne` and `Q̃ = Q̃_{j-1}(1) ⋯ Q̃_0(1)`:
+levels** (Core `eq:unit-form`; `LinearMap.blockFormInverse`) in the operators of the chain at
+`U = 1`, on the bonds of `T^{(j)}`, with `Δ_𝖺(1)` the operator `levelDeltaAOne` and
+`Q̃ = Q̃_{j-1}(1) ⋯ Q̃_0(1)`:
 `a₀⁻²` times it is `(Q G_1 Q^*)⁻¹ - 𝖺`
 (`compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne`). -/
 def levelBlockOperatorOne (n m j : ℕ) :
     Module.End ℝ (LieSpace.L2 hG (Fin 4 × Site (P.levelSize n m j))) :=
-  Ring.inverse (seqComp (P.chainLevelStep n m 1) j ∘ₗ Ring.inverse (P.levelDeltaAOne n m j) ∘ₗ
-      (seqComp (P.chainLevelStep n m 1) j).adjoint) -
+  LinearMap.blockFormInverse (P.levelDeltaAOne n m j) (seqComp (P.chainLevelStep n m 1) j) -
     ((L : ℝ) ^ (2 * j))⁻¹ • LinearMap.id
 
 /-- **`Δ'_𝖺(1)` of the old sequence of the level `j` is `a₀⁻²` times `levelDeltaPOne`** (Core
@@ -252,17 +252,6 @@ theorem compressL2_DeltaA_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     levelDeltaAOne, landauOperator, smul_add, smul_add, smul_smul]
   rfl
 
-/-- **The inverse of `Δ_𝖺(1)` of the old sequence of the level `j` is `a₀²` times that of
-`levelDeltaAOne`** (`compressL2_DeltaA_levelSeq_one`, `Ring.inverse_smul`). -/
-theorem ringInverse_compressL2_DeltaA_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
-    Ring.inverse (compressL2 hG (((curryF (SequenceAverages.N0 (P.levelSeq n m j hj))).symm.conj
-      (DeltaA (P.levelSeq n m j hj) hG (Average.InBall P.r) Average.logU 1 1 Set.univ
-        (aC_ne _))).restrictScalars ℝ)) =
-      (P.chainScales n m).spacing 0 ^ 2 • Ring.inverse (P.levelDeltaAOne n m j) := by
-  rw [P.compressL2_DeltaA_levelSeq_one n m j hj]
-  exact (Ring.inverse_smul (inv_ne_zero (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne'))
-    _).trans (congrArg (· • _) (inv_inv _))
-
 /-- **The block operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the level `j` at `U = 1` is `a₀⁻²` times
 `levelBlockOperatorOne`** (Core `eq:unit-form`), read on the bonds of the layer `T^{(j)}`
 (`lbondL2`): `compressL2_blockOperator_levelUnitData_one`, with the operators of the old sequence
@@ -274,17 +263,11 @@ theorem compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne (n m
         (P.levelUnitData n m j hj 1).pair).restrictScalars ℝ) =
       ((P.isFull_levelSeq n m j hj).lbondL2 hG).symm.toLinearEquiv.conj
         (((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelBlockOperatorOne n m j) := by
-  have hc := pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne'
   rw [compressL2_blockOperator_levelUnitData_one, levelStep_levelSeq_one, sp_levelSeq,
-    P.inv_chainScales_spacing_sq n m j, ringInverse_compressL2_DeltaA_levelSeq_one]
-  have key : Ring.inverse (seqComp (P.chainLevelStep n m 1) j ∘ₗ
-        ((P.chainScales n m).spacing 0 ^ 2 • Ring.inverse (P.levelDeltaAOne n m j)) ∘ₗ
-        (seqComp (P.chainLevelStep n m 1) j).adjoint) -
-      (((P.chainScales n m).spacing 0 ^ 2)⁻¹ * ((L : ℝ) ^ (2 * j))⁻¹) • LinearMap.id =
-      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelBlockOperatorOne n m j := by
-    rw [LinearMap.smul_comp, LinearMap.comp_smul, Ring.inverse_smul hc, levelBlockOperatorOne,
-      smul_sub, smul_smul]
-  exact congrArg _ key
+    P.inv_chainScales_spacing_sq n m j, P.compressL2_DeltaA_levelSeq_one n m j hj,
+    levelBlockOperatorOne, smul_sub, smul_smul]
+  exact congrArg (fun T ↦ LinearEquiv.conj _ (T - _)) (LinearMap.blockFormInverse_smul
+    (inv_ne_zero (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne')) _ _)
 
 end ZeroCouplingSetting
 

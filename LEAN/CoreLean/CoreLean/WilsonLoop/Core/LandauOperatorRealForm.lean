@@ -44,12 +44,9 @@ and relates them to the abstract operators in two ways:
 * `RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`: **`Δ_𝖺` is positive definite** where
   the transported maps form a setting of the Landau operators.
 * `RealForm.extend_constraintLaplacian`, `RealForm.extend_landauProjection`,
-  `RealForm.extend_landauOperator`: the extensions of the real operators;
-  `RealForm.extend_comp_ringInverse_comp_adjoint`: the extension of `Q Δ⁻¹ Q^*`, whose inverse is
-  the block operator of Core `eq:unit-form`.
-* `RealForm.continuous_landauOperator`: `Δ_𝖺` depends continuously on the maps where the inverses
-  are taken at units; `RealForm.continuous_ringInverse_comp_ringInverse_comp_adjoint`: so does
-  the block operator `(Q Δ⁻¹ Q^*)⁻¹`.
+  `RealForm.extend_landauOperator`: the extensions of the real operators.
+* `ContinuousOn.realFormLandauOperator`, `Continuous.realFormLandauOperator`: `Δ_𝖺` depends
+  continuously on the maps where the inverses are taken at units.
 
 ## References
 
@@ -285,7 +282,7 @@ theorem extend_constraintLaplacian (D : EY →ₗ[ℝ] EX) (P : EY →ₗ[ℝ] E
   exact congrArg _ (by rw [← extend_smul]; rfl)
 
 /-- **The extension of `P G'² P^*` is `P G'² P^*` of the extensions**, `G' = Δ'_𝖺⁻¹`
-(`RealForm.extend_ringInverse`). -/
+(`RealForm.extend_comp_comp_adjoint` with `G'²` in the middle, `RealForm.extend_ringInverse`). -/
 theorem extend_comp_ringInverse_comp_ringInverse_comp_adjoint (D : EY →ₗ[ℝ] EX)
     (P : EY →ₗ[ℝ] EYb) (a : ℝ) :
     eYb.extend (P ∘ₗ Ring.inverse (CoreLean.WilsonLoop.constraintLaplacian D P a) ∘ₗ
@@ -294,8 +291,8 @@ theorem extend_comp_ringInverse_comp_ringInverse_comp_adjoint (D : EY →ₗ[ℝ
         Ring.inverse (eY.constraintLaplacian eX eYb (eY.extendHom eX D) (eY.extendHom eYb P) a) ∘ₗ
         Ring.inverse (eY.constraintLaplacian eX eYb (eY.extendHom eX D) (eY.extendHom eYb P) a) ∘ₗ
         eY.adjoint eYb (eY.extendHom eYb P) := by
-  rw [← extend_constraintLaplacian, adjoint_extendHom, ← extend_ringInverse]
-  simp only [← extendHom_self, ← extendHom_comp]
+  rw [← extend_constraintLaplacian, ← extend_ringInverse]
+  exact (eY.extend_comp_comp_adjoint eYb (_ ∘ₗ _) P).trans (by rw [extend_comp]; rfl)
 
 /-- **The extension of `R` is `R` of the extensions** (`RealForm.extend_ringInverse`,
 `RealForm.extend_comp_ringInverse_comp_ringInverse_comp_adjoint`). -/
@@ -318,16 +315,6 @@ theorem extend_landauOperator (h : Module.End ℝ EX) (D : EY →ₗ[ℝ] EX) (Q
     ← extendHom_comp, ← extendHom_comp, ← extendHom_comp, extendHom_self, extendHom_self]
   rfl
 
-/-- **The extension of `Q Δ⁻¹ Q^*` is `Q Δ⁻¹ Q^*` of the extensions** (Core `eq:unit-form`: the
-first term at `U = 1` (`J = 0`), where `G_1 = Δ_𝖺⁻¹`, is the inverse `(Q G_1 Q^*)⁻¹` of this
-operator, and the extension commutes with the inverse, `RealForm.extend_ringInverse`;
-`RealForm.adjoint_extendHom`). -/
-theorem extend_comp_ringInverse_comp_adjoint (Δ : Module.End ℝ EX) (Q : EX →ₗ[ℝ] EZ) :
-    eZ.extend (Q ∘ₗ Ring.inverse Δ ∘ₗ Q.adjoint) =
-      eX.extendHom eZ Q ∘ₗ Ring.inverse (eX.extend Δ) ∘ₗ eX.adjoint eZ (eX.extendHom eZ Q) := by
-  rw [adjoint_extendHom, ← extend_ringInverse, ← extendHom_self eX, ← extendHom_comp,
-    ← extendHom_comp, extendHom_self]
-
 end Extend
 
 /-! ### Continuity -/
@@ -340,49 +327,43 @@ variable {eX : RealForm EX VX} {eY : RealForm EY VY} {eYb : RealForm EYb VYb}
   {eZ : RealForm EZ VZ} {T : Type*} [TopologicalSpace T] {h : T → Module.End ℂ VX}
   {D : T → VY →ₗ[ℂ] VX} {Q : T → VX →ₗ[ℂ] VZ} {P : T → VY →ₗ[ℂ] VYb}
 
-/-- **`Δ_𝖺` depends continuously on the maps** where `Δ'_𝖺` and `P G'² P^*` are invertible, in the
-module topologies of the spaces of linear maps: the adjoint is continuous
+/-- **`Δ_𝖺` depends continuously on the maps** on a set where `Δ'_𝖺` and `P G'² P^*` are
+invertible, in the module topologies of the spaces of linear maps: the adjoint is continuous
 (`RealForm.continuous_adjoint`), and so is `Ring.inverse` at the units
 (`ContinuousOn.moduleEnd_ringInverse`).  For the symbols of the operators of a lattice, functions
 of the momentum, `Δ_𝖺` of continuous symbols is continuous where the inverses are taken. -/
-theorem continuous_landauOperator (hh : Continuous h) (hD : Continuous D) (hQ : Continuous Q)
-    (hP : Continuous P) {a : ℝ}
-    (hΔ : ∀ t, IsUnit (eY.constraintLaplacian eX eYb (D t) (P t) a))
-    (hM : ∀ t, IsUnit (P t ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ
+theorem _root_.ContinuousOn.realFormLandauOperator {s : Set T} (hh : ContinuousOn h s)
+    (hD : ContinuousOn D s) (hQ : ContinuousOn Q s) (hP : ContinuousOn P s) {a : ℝ}
+    (hΔ : ∀ t ∈ s, IsUnit (eY.constraintLaplacian eX eYb (D t) (P t) a))
+    (hM : ∀ t ∈ s, IsUnit (P t ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ
       Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ eY.adjoint eYb (P t)))
-    (b : ℝ) : Continuous fun t ↦ eX.landauOperator eY eYb eZ (h t) (D t) (Q t) (P t) a b := by
+    (b : ℝ) :
+    ContinuousOn (fun t ↦ eX.landauOperator eY eYb eZ (h t) (D t) (Q t) (P t) a b) s := by
   have := eX.finiteDimensional_complex
   have := eY.finiteDimensional_complex
   have := eYb.finiteDimensional_complex
   have := eZ.finiteDimensional_complex
-  have hDa := (continuous_adjoint eY eX).comp hD
-  have hPa := (continuous_adjoint eY eYb).comp hP
-  have hQa := (continuous_adjoint eX eZ).comp hQ
-  have hΔc : Continuous fun t ↦ eY.constraintLaplacian eX eYb (D t) (P t) a :=
-    (hDa.linearMap_comp hD).add ((hPa.linearMap_comp hP).const_smul (a : ℂ) :)
-  have hG := continuousOn_univ.1 (hΔc.continuousOn.moduleEnd_ringInverse fun t _ ↦ hΔ t)
-  have hMinv := continuousOn_univ.1 ((hP.linearMap_comp (hG.linearMap_comp
-    (hG.linearMap_comp hPa))).continuousOn.moduleEnd_ringInverse fun t _ ↦ hM t)
-  have hR : Continuous fun t ↦ eY.landauProjection eX eYb (D t) (P t) a :=
-    continuous_const.sub (hG.linearMap_comp (hPa.linearMap_comp (hMinv.linearMap_comp
-      (hP.linearMap_comp hG))))
-  exact (hh.add (hD.linearMap_comp (hR.linearMap_comp hDa))).add
-    ((hQa.linearMap_comp hQ).const_smul (b : ℂ) :)
+  have hDa := (continuous_adjoint eY eX).comp_continuousOn hD
+  have hPa := (continuous_adjoint eY eYb).comp_continuousOn hP
+  have hQa := (continuous_adjoint eX eZ).comp_continuousOn hQ
+  have hG := ((hDa.linearMap_comp hD).add
+    ((hPa.linearMap_comp hP).const_smul (a : ℂ))).moduleEnd_ringInverse hΔ
+  have hMinv := (hP.linearMap_comp (hG.linearMap_comp
+    (hG.linearMap_comp hPa))).moduleEnd_ringInverse hM
+  exact (hh.add (hD.linearMap_comp ((continuousOn_const.sub (hG.linearMap_comp
+    (hPa.linearMap_comp (hMinv.linearMap_comp (hP.linearMap_comp hG))))).linearMap_comp
+      hDa))).add ((hQa.linearMap_comp hQ).const_smul (b : ℂ))
 
-/-- **The block operator `(Q Δ⁻¹ Q^*)⁻¹` depends continuously on the maps** where `Δ` and
-`Q Δ⁻¹ Q^*` are invertible (Core `eq:unit-form`; `RealForm.continuous_adjoint`,
-`ContinuousOn.moduleEnd_ringInverse`).  For `Δ` positive definite and `Q` onto, `Q Δ⁻¹ Q^*` is
-positive definite (`RealForm.IsPosDef.ringInverse`, `RealForm.IsPosDef.comp_comp_adjoint`), so
-invertible. -/
-theorem continuous_ringInverse_comp_ringInverse_comp_adjoint {Δ : T → Module.End ℂ VX}
-    (hΔc : Continuous Δ) (hQ : Continuous Q) (hΔ : ∀ t, IsUnit (Δ t))
-    (hM : ∀ t, IsUnit (Q t ∘ₗ Ring.inverse (Δ t) ∘ₗ eX.adjoint eZ (Q t))) :
-    Continuous fun t ↦ Ring.inverse (Q t ∘ₗ Ring.inverse (Δ t) ∘ₗ eX.adjoint eZ (Q t)) := by
-  have := eX.finiteDimensional_complex
-  have := eZ.finiteDimensional_complex
-  have hG := continuousOn_univ.1 (hΔc.continuousOn.moduleEnd_ringInverse fun t _ ↦ hΔ t)
-  exact continuousOn_univ.1 ((hQ.linearMap_comp (hG.linearMap_comp
-    ((continuous_adjoint eX eZ).comp hQ))).continuousOn.moduleEnd_ringInverse fun t _ ↦ hM t)
+/-- **`Δ_𝖺` depends continuously on the maps** where `Δ'_𝖺` and `P G'² P^*` are invertible
+everywhere (`ContinuousOn.realFormLandauOperator`). -/
+theorem _root_.Continuous.realFormLandauOperator (hh : Continuous h) (hD : Continuous D)
+    (hQ : Continuous Q) (hP : Continuous P) {a : ℝ}
+    (hΔ : ∀ t, IsUnit (eY.constraintLaplacian eX eYb (D t) (P t) a))
+    (hM : ∀ t, IsUnit (P t ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ
+      Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ eY.adjoint eYb (P t)))
+    (b : ℝ) : Continuous fun t ↦ eX.landauOperator eY eYb eZ (h t) (D t) (Q t) (P t) a b :=
+  continuousOn_univ.1 (hh.continuousOn.realFormLandauOperator hD.continuousOn hQ.continuousOn
+    hP.continuousOn (fun t _ ↦ hΔ t) (fun t _ ↦ hM t) b)
 
 end Continuity
 

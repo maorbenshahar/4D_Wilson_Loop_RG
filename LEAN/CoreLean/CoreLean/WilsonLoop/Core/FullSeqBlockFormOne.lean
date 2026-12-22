@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 
 /-!
 # The block form of a full sequence at `U = 1` in terms of the operators of the levels
@@ -78,13 +79,12 @@ theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.�
     (hlog : d.log 1 = 0) :
     compressL2 hG ((blockFormInverse hG S d).restrictScalars ℝ) =
       (h.lbondL2 hG).symm.toLinearEquiv.conj
-        (Ring.inverse (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p ∘ₗ
-          Ring.inverse (compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
-            (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ)) ∘ₗ
-          (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p).adjoint)) := by
+        (LinearMap.blockFormInverse (compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
+            (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ))
+          (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p)) := by
   rw [PairConcrete.Data.compressL2_blockFormInverse_one hG hU hJ hΩ hlog,
     h.compressL2_Qseq_one hG hlog, h.compressL2_QseqStar_one_eq_smul_adjoint_comp hG hlog,
-    ← LinearEquiv.ringInverse_conj]
+    LinearMap.blockFormInverse, LinearMap.averageCovariance, ← LinearEquiv.ringInverse_conj]
   simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
     mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
   rfl
@@ -114,10 +114,9 @@ theorem compressL2_blockOperator_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.ΩD 
     (hlog : d.log 1 = 0) :
     compressL2 hG ((blockOperator hG S d).restrictScalars ℝ) =
       (h.lbondL2 hG).symm.toLinearEquiv.conj
-        (Ring.inverse (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p ∘ₗ
-          Ring.inverse (compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
-            (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ)) ∘ₗ
-          (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p).adjoint) -
+        (LinearMap.blockFormInverse (compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.conj
+            (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ))
+          (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p) -
           (d.aa / sp S.L S.k p ^ 2) • LinearMap.id) := by
   rw [blockOperator, show (blockFormInverse hG S d - constraintMul S d).restrictScalars ℝ =
       (blockFormInverse hG S d).restrictScalars ℝ - (constraintMul S d).restrictScalars ℝ from rfl,

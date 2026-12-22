@@ -298,6 +298,7 @@ import CoreLean.WilsonLoop.Core.FeynmanVertexSymbols
 import CoreLean.WilsonLoop.Core.FibreMinimiser
 import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.FibreSymbolLandau
 import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
@@ -438,6 +439,7 @@ import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LandauMap
+import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
 import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
@@ -1271,6 +1273,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
@@ -1397,6 +1400,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ReQuadForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlockFormInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
@@ -1548,6 +1552,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv

@@ -226,11 +226,11 @@ theorem isSymmetric_levelDeltaAOne (hj : j ≤ n + 1) : (P.levelDeltaAOne n m j)
   (P.isPositive_levelDeltaAOne hj).isSymmetric
 
 /-- **The block operator `(Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the level `j ≤ n + 1` is symmetric**
-(Core `eq:unit-form`): `Δ_𝖺(1)` is (`isSymmetric_levelDeltaAOne`), and so are the inverses and the
-congruences of symmetric operators. -/
+(Core `eq:unit-form`): `Δ_𝖺(1)` is (`isSymmetric_levelDeltaAOne`), and so are the operators
+`(Q T⁻¹ Qᵀ)⁻¹` of symmetric `T` (`LinearMap.IsSymmetric.blockFormInverse`). -/
 theorem isSymmetric_levelBlockOperatorOne (hj : j ≤ n + 1) :
     (P.levelBlockOperatorOne n m j).IsSymmetric :=
-  (((P.isSymmetric_levelDeltaAOne hj).ringInverse.conj_adjoint _).ringInverse).sub
+  ((P.isSymmetric_levelDeltaAOne hj).blockFormInverse _).sub
     (LinearMap.IsSymmetric.id.smul (conj_trivial _))
 
 end ZeroCouplingSetting

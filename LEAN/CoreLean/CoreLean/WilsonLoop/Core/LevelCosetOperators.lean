@@ -204,12 +204,12 @@ theorem isUnit_chainCosetGhostOperator_one : IsUnit (P.chainCosetGhostOperator n
 variable (θ ψ₀) in
 /-- **The covariance of the cosets is invertible at `U = 1` where `Q_j(1)` is onto**: `Δ̃(1)` is
 positive definite (`isPositive_cosetFeynmanOperator_one`, `isUnit_cosetFeynmanOperator_one`), and
-so is `Q_j Δ̃(1)⁻¹ Q_jᵀ` (`LinearMap.IsPositive.isUnit_comp_ringInverse_comp_adjoint`). -/
+so is `Q_j Δ̃(1)⁻¹ Q_jᵀ` (`LinearMap.IsPositive.isUnit_averageCovariance`). -/
 theorem isUnit_cosetLevelCovariance_one_of_surjective {j : ℕ}
     (hQ : Function.Surjective (seqComp (P.chainLevelStep n m 1) j)) :
     IsUnit (P.cosetLevelCovariance n m θ ψ₀ 1 j) := by
   rw [cosetLevelCovariance, chainCosetFeynmanOperator, towerConfig, Config.cast_one]
-  exact (isPositive_cosetFeynmanOperator_one _ _ ψ₀).isUnit_comp_ringInverse_comp_adjoint
+  exact (isPositive_cosetFeynmanOperator_one _ _ ψ₀).isUnit_averageCovariance
     (isUnit_cosetFeynmanOperator_one _ _ ψ₀) hQ
 
 variable (θ ψ₀) in

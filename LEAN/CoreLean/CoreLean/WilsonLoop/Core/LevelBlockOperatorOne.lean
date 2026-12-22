@@ -58,16 +58,13 @@ theorem compressL2_blockOperator_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) 
     compressL2 G.lieInput_of_compactSpace ((blockOperator G.lieInput_of_compactSpace
         (P.levelSeq n m j hj) (P.levelUnitData n m j hj 1).pair).restrictScalars ℝ) =
       ((P.isFull_levelSeq n m j hj).lbondL2 G.lieInput_of_compactSpace).symm.toLinearEquiv.conj
-        (Ring.inverse (seqComp (levelStep G.lieInput_of_compactSpace (hS (P.levelSeq n m j hj))
-            (P.levelSeq n m j hj).mT (P.levelSeq n m j hj).k (Average.InBall P.r) Average.logU 1)
-            j ∘ₗ
-          Ring.inverse (compressL2 G.lieInput_of_compactSpace
+        (LinearMap.blockFormInverse (compressL2 G.lieInput_of_compactSpace
             (((curryF (SequenceAverages.N0 (P.levelSeq n m j hj))).symm.conj
               (DeltaA (P.levelSeq n m j hj) G.lieInput_of_compactSpace (Average.InBall P.r)
-                Average.logU 1 1 Set.univ (aC_ne _))).restrictScalars ℝ)) ∘ₗ
+                Average.logU 1 1 Set.univ (aC_ne _))).restrictScalars ℝ))
           (seqComp (levelStep G.lieInput_of_compactSpace (hS (P.levelSeq n m j hj))
             (P.levelSeq n m j hj).mT (P.levelSeq n m j hj).k (Average.InBall P.r) Average.logU 1)
-            j).adjoint) -
+            j) -
           (sp (P.levelSeq n m j hj).L (P.levelSeq n m j hj).k j ^ 2)⁻¹ • LinearMap.id) := by
   rw [levelUnitData_one_pair, (P.isFull_levelSeq n m j hj).compressL2_blockOperator_one
     G.lieInput_of_compactSpace rfl rfl rfl Average.logU_one,

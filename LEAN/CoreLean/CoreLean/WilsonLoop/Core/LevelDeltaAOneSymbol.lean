@@ -222,7 +222,7 @@ theorem isLandauGaugeSetting_levelSymbols (n j : ℕ) (hj : j ≤ n + 1)
 
 /-- **The complex extension of `Δ_𝖺(1)` of the level `j` commutes with the translations of the
 top lattice `T^{(n+1)}`** (Core `def:operators`(ii)–(iv) at `U = 1`;
-`Representation.IsIntertwiningMap.realFormLandauOperator`): it is `Δ_𝖺`
+`Representation.IsIntertwiningMap.realFormLandauOperator_translation`): it is `Δ_𝖺`
 of the extensions (`RealForm.extend_landauOperator`) of `h(1)`, `D̄_0(1)`, `Q_j(1)` and `P_j(1)`,
 which commute with them. -/
 theorem isIntertwiningMap_translation_extend_levelDeltaAOne {n m j : ℕ} (hj : j ≤ n + 1) :
@@ -233,8 +233,9 @@ theorem isIntertwiningMap_translation_extend_levelDeltaAOne {n m j : ℕ} (hj : 
       ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extend (P.levelDeltaAOne n m j)) := by
   rw [levelDeltaAOne, RealForm.extend_landauOperator _ (cellForm (Site (P.levelSize n m 0)))
     (cellForm (Site (P.levelSize n m j))) (cellForm (Fin 4 × Site (P.levelSize n m j)))]
-  exact P.isIntertwiningMap_translation_complexChainGaugeInvariantHessian_one.realFormLandauOperator
-    _ (P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one (Nat.zero_le _))
+  exact P.isIntertwiningMap_translation_complexChainGaugeInvariantHessian_one
+    |>.realFormLandauOperator_translation _
+      (P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one (Nat.zero_le _))
     (P.isIntertwiningMap_translation_complexSeqComp_chainLevelStep_one hj)
     ((P.isIntertwiningMap_seqComp_chainLevelGaugeAverage_one hj).extendHom_translationL2 _ _) _ _
 
@@ -256,7 +257,7 @@ The symbol is `Δ_𝖺` of the symbols (`RealForm.landauOperator`): `h(1)`, `D =
 `isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`), have the inverse symbols
 (`HasFibreSymbol.realFormLandauOperator`).  At every momentum the symbols form a setting of the
 Landau operators (`isLandauGaugeSetting_levelSymbols`), so the inverses of the symbols are taken
-at units, continuously (`RealForm.continuous_landauOperator`), and `g(p)` is positive definite
+at units, continuously (`Continuous.realFormLandauOperator`), and `g(p)` is positive definite
 (`RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`).
 
 The positivity on every torus (`inner_levelDeltaAOne_pos`) does not determine the symbol at the
@@ -280,7 +281,7 @@ theorem exists_hasFibreSymbol_levelDeltaAOne (n j : ℕ) (hj : j ≤ n + 1) :
   have hS := P.isLandauGaugeSetting_levelSymbols n j hj hh hQ hP hhc hQc hPc hhp hQp hPp
   have ha := P.aseq_div_L_pow_pos j
   have hb : 0 < ((L : ℝ) ^ (2 * j))⁻¹ := inv_pos.2 (P.L_pow_pos _)
-  refine ⟨_, RealForm.continuous_landauOperator hhc (P.continuous_levelGaugeSymbol n 0) hQc hPc
+  refine ⟨_, hhc.realFormLandauOperator (P.continuous_levelGaugeSymbol n 0) hQc hPc
     (fun p ↦ (hS p).isUnit_constraintLaplacian ha)
     (fun p ↦ (hS p).isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint ha) _,
     fun ℓ hℓ p ↦ ?_, fun p ↦ (hS p).isPosDef_landauOperator ha hb, ?_⟩

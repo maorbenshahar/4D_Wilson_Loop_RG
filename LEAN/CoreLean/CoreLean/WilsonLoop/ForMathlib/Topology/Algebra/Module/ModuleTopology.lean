@@ -30,7 +30,8 @@ proofs, for the auxiliary spaces of maps.
 ## Main statements
 
 * `LinearMap.continuous_uncurry_comp`: `(g, f) ↦ g ∘ₗ f` is continuous.
-* `Continuous.linearMap_comp`: the composite of continuous families of linear maps is continuous.
+* `Continuous.linearMap_comp`, `ContinuousOn.linearMap_comp`: the composite of continuous families
+  of linear maps is continuous.
 * `IsModuleTopology.t2Space`: a finite projective module with its module topology is Hausdorff;
   `LinearMap.ModuleTopology.t2Space` (scoped instance): so are the linear maps between
   finite-dimensional spaces.
@@ -100,6 +101,14 @@ theorem Continuous.linearMap_comp [Module.Finite R (N →ₗ[R] P)] {X : Type*} 
     {g : X → N →ₗ[R] P} {f : X → M →ₗ[R] N} (hg : Continuous g) (hf : Continuous f) :
     Continuous fun x ↦ g x ∘ₗ f x :=
   LinearMap.continuous_uncurry_comp.comp (hg.prodMk hf)
+
+/-- **The composite of families of linear maps continuous on a set is continuous on it**, in the
+module topologies (`Continuous.linearMap_comp`). -/
+@[fun_prop]
+theorem ContinuousOn.linearMap_comp [Module.Finite R (N →ₗ[R] P)] {X : Type*} [TopologicalSpace X]
+    {g : X → N →ₗ[R] P} {f : X → M →ₗ[R] N} {s : Set X} (hg : ContinuousOn g s)
+    (hf : ContinuousOn f s) : ContinuousOn (fun x ↦ g x ∘ₗ f x) s :=
+  LinearMap.continuous_uncurry_comp.comp_continuousOn (hg.prodMk hf)
 
 end Comp
 

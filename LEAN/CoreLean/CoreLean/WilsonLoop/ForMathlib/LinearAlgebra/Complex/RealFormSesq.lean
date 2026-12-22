@@ -246,6 +246,13 @@ theorem adjoint_extendHom (f : E →ₗ[ℝ] E') :
   (e.eq_adjoint_of_isAdjointPair e' (e.isAdjointPair_extendHom e' fun a c ↦ by
     simp [LinearMap.adjoint_inner_right])).symm
 
+/-- **The extension of `Q A Q^*` is `Q A Q^*` of the extensions** (`RealForm.adjoint_extendHom`,
+`RealForm.extendHom_comp`). -/
+theorem extend_comp_comp_adjoint (A : Module.End ℝ E) (Q : E →ₗ[ℝ] E') :
+    e'.extend (Q ∘ₗ A ∘ₗ Q.adjoint) =
+      e.extendHom e' Q ∘ₗ e.extend A ∘ₗ e.adjoint e' (e.extendHom e' Q) := by
+  rw [adjoint_extendHom, ← extendHom_self e, ← extendHom_comp, ← extendHom_comp, extendHom_self]
+
 /-- **The extension of the transpose of a continuous linear map is the adjoint of its
 extension** (`adjoint_extendHom`). -/
 theorem extendHom_adjoint_continuousLinearMap (f : E →L[ℝ] E') :
