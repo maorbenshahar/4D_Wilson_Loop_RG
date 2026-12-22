@@ -44,6 +44,7 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * `SimpleGraph.parts_componentsIn_eq_iff`: the components of `s` are a family `S` iff `S` is a
   family of components with union `s`; `SimpleGraph.componentsInEquiv`: the bijection between
   finite sets and families of components.
+* `SimpleGraph.parts_componentsIn_sdiff_sup`: removing components keeps the others.
 * `SimpleGraph.sum_parts_componentsIn_univ`, `SimpleGraph.sum_parts_componentsIn`: a sum over the
   finite sets by their components is a sum over the families of components (all of them, or those
   whose members belong to a given family `P`).
@@ -216,6 +217,22 @@ theorem parts_componentsIn_eq_iff {S : Finset (Finset α)} :
 theorem parts_componentsIn_sup {S : Finset (Finset α)} (hS : Γ.IsComponentFamily S) :
     (Γ.componentsIn (S.sup id)).parts = S :=
   parts_componentsIn_eq_iff.2 ⟨rfl, hS⟩
+
+/-- **The components of `s` without some of its components `F` are the components of `s` which are
+not in `F`.** -/
+theorem parts_componentsIn_sdiff_sup {F : Finset (Finset α)} (hF : F ⊆ (Γ.componentsIn s).parts) :
+    (Γ.componentsIn (s \ F.sup id)).parts = (Γ.componentsIn s).parts \ F := by
+  refine parts_componentsIn_eq_iff.2
+    ⟨?_, (isComponentFamily_parts_componentsIn s).subset sdiff_subset⟩
+  ext a
+  simp only [mem_sup, mem_sdiff, id]
+  constructor
+  · rintro ⟨C, ⟨hC, hCF⟩, ha⟩
+    refine ⟨(Γ.componentsIn s).le hC ha, fun ⟨C', hC', ha'⟩ ↦ hCF ?_⟩
+    rwa [(Γ.componentsIn s).eq_of_mem_parts hC (hF hC') ha ha']
+  · rintro ⟨ha, h⟩
+    exact ⟨_, ⟨(Γ.componentsIn s).part_mem.2 ha,
+      fun h' ↦ h ⟨_, h', (Γ.componentsIn s).mem_part ha⟩⟩, (Γ.componentsIn s).mem_part ha⟩
 
 /-- A connected set is its only component. -/
 theorem parts_componentsIn_eq_singleton (h : (Γ.induce (s : Set α)).Connected) :

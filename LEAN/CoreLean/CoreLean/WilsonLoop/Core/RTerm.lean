@@ -439,9 +439,12 @@ the density `eq:box-density` (`boxExpDensity`) with respect to the Haar measure 
 bonds with an end in `Λ_X`, `ν^r_X` with respect to the Haar measure of its slice. -/
 structure BoxDensityProperty (hG : G.LieInput) (V : GField G (C.cellNum n)) (c : ℝ) : Prop extends
     ℓ.BoxDenominatorProperty P X 𝔫 R s hG V c where
+  /-- `ν̄^r_X` has the density `eq:box-density` with respect to the Haar measure of the field on the
+  bonds with an end in `Λ_X`. -/
   boxMeasureGaugeAt_eq : ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
     (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
       fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V))
+  /-- `ν^r_X` has the density `eq:box-density` with respect to the Haar measure of its slice. -/
   boxMeasureAt_eq : ℓ.boxMeasureAt P X 𝔫 R s V = (ℓ.boxHaar P X G R).withDensity
     fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V))
 
@@ -484,13 +487,30 @@ theorem box_density {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
       Label.measurable_boxWeight_glue_left (hV.isSmallOld.isBoxWeightMeasurable
         hV.minimiserSetting hcrit (mul_nonneg hc₉ (by positivity)) le_rfl R) V
 
+/-- **`lem:r-term`, `eq:box-density`, at given numbers `c₉`, `B₈` of `prop:free-data`** (Core): at
+numbers `K` of `thm:minimiser` at which its conclusion holds, a block size `M_c ≥ R₂ M₁`, and
+numbers `c₉`, `B₈` of `prop:free-data` at which the critical small fields form a closed set, there
+are numbers `Cd`, `Mmin`, `ρmin` of `prop:box-denominator` (owed: `box_denominator`), and in the
+regime of that proposition the laws of the box have the density `eq:box-density`, with `𝒩^r_X > 0`
+and `|I^r_X| ≤ Cd M⁵` (`box_density`).  The numbers `c₉`, `B₈` are given and not asserted to exist,
+so that the statement applies to numbers of a run which are already chosen. -/
+theorem exists_box_density_of_isFreeDataConstants (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
+    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
+    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hcrit : K.IsCriticalClosedConstants hr hG eMc c₉) :
+    ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
+      K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
+        ℓ.BoxDensityProperty P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V (Cd * (S.M : ℝ) ^ 5) :=
+  let ⟨Cd, Mmin, ρmin, hd⟩ := box_denominator hr hG K hK eMc hMc hc
+  ⟨Cd, Mmin, ρmin, box_density hc.pos.le hcrit hd⟩
+
 /-- **`lem:r-term`, `eq:box-density`, with the numbers of `prop:free-data` and
 `prop:box-denominator`** (Core): at numbers `K` of `thm:minimiser` at which its conclusion holds and
 a block size `M_c ≥ R₂ M₁`, there are numbers `c₉`, `B₈` of `prop:free-data` at which the critical
 small fields form a closed set (owed: `exists_isFreeDataConstants_isCriticalClosedConstants`) and
 numbers `Cd`, `Mmin`, `ρmin` of `prop:box-denominator` for them (owed: `box_denominator`), and in
 the regime of that proposition the laws of the box have the density `eq:box-density`, with
-`𝒩^r_X > 0` and `|I^r_X| ≤ Cd M⁵` (`box_density`). -/
+`𝒩^r_X > 0` and `|I^r_X| ≤ Cd M⁵` (`exists_box_density_of_isFreeDataConstants`). -/
 theorem exists_box_density (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
     (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
@@ -500,8 +520,9 @@ theorem exists_box_density (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
         ℓ.BoxDensityProperty P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V (Cd * (S.M : ℝ) ^ 5) := by
   obtain ⟨c₉, B₈, hc, hcrit⟩ :=
     exists_isFreeDataConstants_isCriticalClosedConstants hr hG K hK eMc hMc
-  obtain ⟨Cd, Mmin, ρmin, hd⟩ := box_denominator hr hG K hK eMc hMc hc
-  exact ⟨c₉, B₈, Cd, Mmin, ρmin, hc, hcrit, box_density hc.pos.le hcrit hd⟩
+  obtain ⟨Cd, Mmin, ρmin, hd⟩ :=
+    exists_box_density_of_isFreeDataConstants hr hG K hK eMc hMc hc hcrit
+  exact ⟨c₉, B₈, Cd, Mmin, ρmin, hc, hcrit, hd⟩
 
 end Regime
 

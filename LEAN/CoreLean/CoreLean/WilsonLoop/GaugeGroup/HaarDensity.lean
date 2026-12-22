@@ -330,6 +330,20 @@ theorem haarDensityZero_pos : 0 < haarDensityZero hG := by
     ((volume : Measure (LieSpace hG)).map (equivLieSub hG))
   rwa [haarDensityZero, haarDensity, map_zero]
 
+/-- **The constant `dim 𝔤 log g + log σ₀` of a bond** (Core, `eq:step-constant`,
+`eq:box-denominator`): the logarithm of the factor `g^{dim 𝔤} σ₀` with which the Haar measure of the
+field `V(b) = e^{igA(b)} V₀(b)` of a bond is, at `A = 0`, the Lebesgue measure of the variable
+`A(b)`. -/
+def haarBondConstant (g : ℝ) : ℝ :=
+  Module.finrank ℝ (LieSpace hG) * Real.log g + Real.log (haarDensityZero hG)
+
+/-- The exponential of the constant of a bond is the factor `g^{dim 𝔤} σ₀`, for `g > 0`. -/
+theorem exp_haarBondConstant {g : ℝ} (hg : 0 < g) :
+    Real.exp (haarBondConstant hG g) =
+      g ^ Module.finrank ℝ (LieSpace hG) * haarDensityZero hG := by
+  rw [haarBondConstant, Real.exp_add, Real.exp_nat_mul, Real.exp_log hg,
+    Real.exp_log (haarDensityZero_pos hG)]
+
 variable {hG} in
 /-- **`σ` is positive on the ball `‖X‖ < log 2`** (Core, `lem:haar-density`), from the library's
 `HaarChartDensity.ExpChart.density_pos`. -/

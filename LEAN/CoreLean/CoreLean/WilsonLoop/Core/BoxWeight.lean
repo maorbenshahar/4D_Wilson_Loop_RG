@@ -198,6 +198,20 @@ elsewhere: the factor of `w^r_X` other than the exponential (`boxWeight`), which
 def boxWeightCutoffOn (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : ℝ :=
   {V | ℓ.IsBoxWeightDefined P X 𝔫 R s V}.indicator (ℓ.boxWeightCutoff P X 𝔫 R s) V
 
+variable {ℓ P X 𝔫} in
+/-- Where the weight is defined, `boxWeightCutoffOn` is the cut-off factor. -/
+theorem boxWeightCutoffOn_of_isBoxWeightDefined {R : SignedPerm (Fin 4)} {s : ℝ}
+    {V : GField G (C.cellNum n)} (h : ℓ.IsBoxWeightDefined P X 𝔫 R s V) :
+    ℓ.boxWeightCutoffOn P X 𝔫 R s V = ℓ.boxWeightCutoff P X 𝔫 R s V :=
+  Set.indicator_of_mem h _
+
+variable {ℓ P X 𝔫} in
+/-- Where the weight is not defined, `boxWeightCutoffOn` is `0`. -/
+theorem boxWeightCutoffOn_of_not_isBoxWeightDefined {R : SignedPerm (Fin 4)} {s : ℝ}
+    {V : GField G (C.cellNum n)} (h : ¬ℓ.IsBoxWeightDefined P X 𝔫 R s V) :
+    ℓ.boxWeightCutoffOn P X 𝔫 R s V = 0 :=
+  Set.indicator_of_notMem h _
+
 /-- **The weight of the box `w^r_X`** (Core, `def:box-weight`(i), `eq:box-weight`):
 `∏_b χ̄(‖(1/i) log V'(b)‖/(M₀ ε_n)) exp(-A(ζ_X, U_{n,X}(V_n))/g_n²)` where it is defined
 (`IsBoxWeightDefined`), and `0` elsewhere (`boxWeightCutoffOn`). -/
@@ -260,10 +274,11 @@ theorem boxWeightCutoff_mem_Icc (V : GField G (C.cellNum n)) :
 /-- The cut-off factor, `0` where the weight is not defined, lies in `[0, 1]`. -/
 theorem boxWeightCutoffOn_mem_Icc (V : GField G (C.cellNum n)) :
     ℓ.boxWeightCutoffOn P X 𝔫 R s V ∈ Set.Icc (0 : ℝ) 1 := by
-  classical
-  rw [boxWeightCutoffOn, Set.indicator_apply]
-  split_ifs
-  exacts [boxWeightCutoff_mem_Icc V, ⟨le_rfl, zero_le_one⟩]
+  by_cases h : ℓ.IsBoxWeightDefined P X 𝔫 R s V
+  · rw [boxWeightCutoffOn_of_isBoxWeightDefined h]
+    exact boxWeightCutoff_mem_Icc V
+  · rw [boxWeightCutoffOn_of_not_isBoxWeightDefined h]
+    exact ⟨le_rfl, zero_le_one⟩
 
 /-- **`w^r_X ∈ [0, 1]`.** -/
 theorem boxWeight_mem_Icc [NeZero N] (V : GField G (C.cellNum n)) :
@@ -276,11 +291,11 @@ variable {V : GField G (C.cellNum n)}
 theorem boxWeight_of_isBoxWeightDefined (h : ℓ.IsBoxWeightDefined P X 𝔫 R s V) :
     ℓ.boxWeight P X 𝔫 R s V =
       ℓ.boxWeightCutoff P X 𝔫 R s V * Real.exp (-ℓ.boxWeightAction X 𝔫 V / 𝔫.g n ^ 2) := by
-  rw [boxWeight, boxWeightCutoffOn, Set.indicator_of_mem (by exact h)]
+  rw [boxWeight, boxWeightCutoffOn_of_isBoxWeightDefined h]
 
 theorem boxWeight_of_not_isBoxWeightDefined (h : ¬ℓ.IsBoxWeightDefined P X 𝔫 R s V) :
     ℓ.boxWeight P X 𝔫 R s V = 0 := by
-  rw [boxWeight, boxWeightCutoffOn, Set.indicator_of_notMem (by exact h), zero_mul]
+  rw [boxWeight, boxWeightCutoffOn_of_not_isBoxWeightDefined h, zero_mul]
 
 /-- **Where the weight of the box does not vanish**: where it is defined and its cut-off factor
 does not vanish, the exponential of the action being positive. -/

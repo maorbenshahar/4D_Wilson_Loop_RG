@@ -15,8 +15,9 @@ two terms ("the same measures on the same fields"), so the component measures ar
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DensityTerm.componentBonds`: the bonds of `T^{(n)}` which meet a union `X`
-  of cubes and are not Haar distributed (they have no end in `Ω_n`, or meet a relic region of the
+* `CoreLean.WilsonLoop.Label.regionBonds`: the bonds of `T^{(n)}` which meet a union `X` of cubes.
+* `CoreLean.WilsonLoop.Label.componentBonds`, `CoreLean.WilsonLoop.DensityTerm.componentBonds`:
+  those which are not Haar distributed (they have no end in `Ω_n`, or meet a relic region of the
   scale `n`).
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm`: the product structure of `def:density`(iv) over
   the components of `Z_n`.
@@ -58,20 +59,43 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-namespace DensityTerm
+namespace Label
 
-variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} (t : DensityTerm C G n)
+variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
+
+/-- **The bonds of `T^{(n)}` which meet a component** `X` (Core, `def:density`(iv)), or any union
+`X` of cubes of `π_n`. -/
+abbrev regionBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+  C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
 
 /-- **The bonds of a component** (Core, `def:density`(iv)): the bonds of `T^{(n)}` which meet the
 union `X` of cubes of `π_n` and are not among the Haar distributed bonds `haarBonds` (ledger #79):
 those which have no end in `Ω_n`, and those which meet a relic region of the scale `n`. -/
-def componentBonds (X : Finset (C.pi n t.label.ord_le).Idx) :
+def componentBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+  ℓ.regionBonds X \ ℓ.haarBonds
+
+variable {ℓ X} in
+theorem mem_componentBonds {b : Fin 4 × Site (C.cellNum n)} :
+    b ∈ ℓ.componentBonds X ↔ b ∈ ℓ.regionBonds X ∧ b ∉ ℓ.haarBonds :=
+  mem_sdiff
+
+theorem componentBonds_disjoint_haarBonds : Disjoint (ℓ.componentBonds X) ℓ.haarBonds :=
+  sdiff_disjoint
+
+end Label
+
+namespace DensityTerm
+
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} (t : DensityTerm C G n)
+
+/-- **The bonds of a component** `X` in a term: those of its label (`Label.componentBonds`). -/
+abbrev componentBonds (X : Finset (C.pi n t.label.ord_le).Idx) :
     Finset (Fin 4 × Site (C.cellNum n)) :=
-  C.bondsMeeting n t.label.ord_le ((C.pi n t.label.ord_le).unionSites X) \ t.haarBonds
+  t.label.componentBonds X
 
 theorem componentBonds_disjoint_haarBonds (X : Finset (C.pi n t.label.ord_le).Idx) :
     Disjoint (t.componentBonds X) t.haarBonds :=
-  sdiff_disjoint
+  t.label.componentBonds_disjoint_haarBonds X
 
 /-- At the order `0` every bond is a Haar bond: `Ω₀ = 𝕋` and there are no relic regions. -/
 theorem haarBonds_of_ord_zero (t : DensityTerm C G 0) : t.haarBonds = univ := by

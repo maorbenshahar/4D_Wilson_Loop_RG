@@ -29,7 +29,8 @@ For a label of the order `n`:
   `T^{(j)}`, `j ≤ n`, with both ends in `Z_n` (`Label.componentAt_eq_of_mem_bondsWithin`);
 * `Label.exists_mem_largeComponents_of_mem_bondsMeeting_Z`,
   `Label.eq_of_mem_bondsMeeting_largeComponents`: a bond of `T^{(j)}`, `j ≤ n`, with an end in
-  `Z_n` meets exactly one component;
+  `Z_n` meets exactly one component; `Label.not_disjoint_unionSites_of_mem_bondsMeeting`: a
+  component and a part of `Z_n` which one bond meets have a common site;
 * `Label.touchingPart_eq_biUnion`: `Label.touchingPart` is the union of the components of the sites;
   `Label.touchingPart_eq_iff`: it is a component iff the set meets this component and has no site in
   the others;
@@ -200,31 +201,38 @@ theorem exists_mem_largeComponents_of_mem_bondsMeeting_Z {j : ℕ} {hj : j ≤ C
     obtain ⟨X, hX, h⟩ := ℓ.exists_mem_largeComponents_of_mem_Z h
   exacts [⟨X, hX, Scales.mem_bondsMeeting.2 (.inl h)⟩, ⟨X, hX, Scales.mem_bondsMeeting.2 (.inr h)⟩]
 
-/-- **A bond of `T^{(j)}`, `j ≤ n`, meets at most one component of `Z_n`**: if its ends lie in two
-components, both ends are in `Z_n`, and
+/-- **A component of `Z_n` and a part `T` of `Z_n` which one bond of `T^{(j)}`, `j ≤ n`, meets have
+a common site**: if the bond has an end in each, both ends are in `Z_n`, and
 `mem_bondsWithin_unionSites_of_mem_largeComponents` applies. -/
+theorem not_disjoint_unionSites_of_mem_bondsMeeting {j : ℕ} (hj : j ≤ n)
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents) {T : Finset (Site C.size)}
+    (hT : T ⊆ ℓ.Z n) {b : Fin 4 × Site (C.cellNum j)}
+    (hbX : b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites X))
+    (hbT : b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) T) :
+    ¬Disjoint ((C.pi n ℓ.ord_le).unionSites X) T := by
+  have hin (hb : b ∈ C.bondsWithin j (hj.trans ℓ.ord_le) (ℓ.Z n)) :=
+    Scales.mem_bondsWithin.1 (mem_bondsWithin_unionSites_of_mem_largeComponents hj hX hb hbX)
+  have hXZ := unionSites_subset_Z_of_mem_largeComponents hX
+  refine not_disjoint_iff.2 ?_
+  rcases Scales.mem_bondsMeeting.1 hbX with h | h <;>
+    rcases Scales.mem_bondsMeeting.1 hbT with h' | h'
+  exacts [⟨_, h, h'⟩, ⟨_, (hin (Scales.mem_bondsWithin.2 ⟨hXZ h, hT h'⟩)).2, h'⟩,
+    ⟨_, (hin (Scales.mem_bondsWithin.2 ⟨hT h', hXZ h⟩)).1, h'⟩, ⟨_, h, h'⟩]
+
+/-- **A bond of `T^{(j)}`, `j ≤ n`, meets at most one component of `Z_n`**
+(`not_disjoint_unionSites_of_mem_bondsMeeting`). -/
 theorem eq_of_mem_bondsMeeting_largeComponents {j : ℕ} (hj : j ≤ n)
     {X Y : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents) (hY : Y ∈ ℓ.largeComponents)
     {b : Fin 4 × Site (C.cellNum j)}
     (hbX : b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites X))
     (hbY : b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites Y)) : X = Y := by
-  have key {x : Site C.size} (h : x ∈ (C.pi n ℓ.ord_le).unionSites X)
-      (h' : x ∈ (C.pi n ℓ.ord_le).unionSites Y) : X = Y :=
-    ((componentAt_eq_iff hX).2 h).symm.trans ((componentAt_eq_iff hY).2 h')
-  have hin (hb : b ∈ C.bondsWithin j (hj.trans ℓ.ord_le) (ℓ.Z n)) :=
-    Scales.mem_bondsWithin.1 (mem_bondsWithin_unionSites_of_mem_largeComponents hj hX hb hbX)
-  have hZX := unionSites_subset_Z_of_mem_largeComponents hX
-  have hZY := unionSites_subset_Z_of_mem_largeComponents hY
-  rcases Scales.mem_bondsMeeting.1 hbX with h | h <;>
-    rcases Scales.mem_bondsMeeting.1 hbY with h' | h'
-  · exact key h h'
-  · exact key (hin (Scales.mem_bondsWithin.2 ⟨hZX h, hZY h'⟩)).2 h'
-  · exact key (hin (Scales.mem_bondsWithin.2 ⟨hZY h', hZX h⟩)).1 h'
-  · exact key h h'
+  obtain ⟨x, h, h'⟩ := not_disjoint_iff.1 (not_disjoint_unionSites_of_mem_bondsMeeting hj hX
+    (unionSites_subset_Z_of_mem_largeComponents hY) hbX hbY)
+  exact ((componentAt_eq_iff hX).2 h).symm.trans ((componentAt_eq_iff hY).2 h')
 
 /-- **A bond of `T^{(n)}` which is not Haar distributed meets a component of `Z_n`** (Core,
 `def:density`(iv)), the only one which it meets (`eq_of_mem_bondsMeeting_largeComponents`).  So it
-is a bond of one component (`DensityTerm.componentBonds`). -/
+is a bond of one component (`Label.componentBonds`). -/
 theorem exists_mem_largeComponents_of_notMem_haarBonds {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∉ ℓ.haarBonds) :
     ∃ Y ∈ ℓ.largeComponents, b ∈ C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y) :=
