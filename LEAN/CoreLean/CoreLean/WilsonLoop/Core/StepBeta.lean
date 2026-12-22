@@ -42,9 +42,10 @@ cut-offs of the construction and the conditions on a small step are in `Core/Ste
 * `eventually_exists_tendsto_fluctMoment`: the moments of the family of the fluctuation integral
   converge ([WL] `lem:infinite-volume`(iii); Core `cor:infinite-volume-coefficient`), by induction
   on the step, from the agreement of the families of two tori on their small domains
-  (`exists_regularTerms_fluctFunctional_chain`, `Core/FluctuationFamilyChain.lean`, sorried)
-  and, through the moments of the earlier steps, from the families of order zero
-  (`exists_localRegularTerms_normalisationFamily_chain`, sorried).
+  (`exists_regularTerms_fluctFunctional_chain`, `Core/FluctuationFamilyChain.lean`) and, through
+  the moments of the earlier steps, from the families of order zero
+  (`exists_localRegularTerms_normalisationFamily_chain`), two projections of the sorried
+  `exists_regularTerms_level_chain` (`Core/LevelFamilyChain.lean`).
 
 ## Implementation notes
 
@@ -213,10 +214,11 @@ moments of the fluctuation part converge, hence those of the step
 (`tendsto_stepMoment_stepBeta`); so the coefficients satisfy the hypothesis of the step `n + 1`
 (`eventually_exists_tendsto_fluctMoment_of_tendsto_stepMoment`).
 
-It rests on two sorried theorems: the families of the fluctuation integral
-(`exists_regularTerms_fluctFunctional_chain`), and, through the limit `b_{i+1}` of the moments at
-zero coupling (`tendsto_zeroCouplingMoment`) at the earlier steps, the families of order zero
-(`exists_localRegularTerms_normalisationFamily_chain`). -/
+It rests on the families of the fluctuation integral (`exists_regularTerms_fluctFunctional_chain`)
+and, through the limit `b_{i+1}` of the moments at zero coupling (`tendsto_zeroCouplingMoment`) at
+the earlier steps, on the families of order zero
+(`exists_localRegularTerms_normalisationFamily_chain`): two projections of one sorried theorem,
+`exists_regularTerms_level_chain`. -/
 theorem eventually_exists_tendsto_fluctMoment [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g : ℕ → ℝ,
       IsStepRegime γ C ϑ g → ∀ n : ℕ,

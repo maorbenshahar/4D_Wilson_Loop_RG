@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
+import CoreLean.WilsonLoop.Core.LevelFamilyChain
 import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
 import CoreLean.WilsonLoop.Core.StepMomentDilation
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
@@ -16,15 +16,15 @@ minimal configurations is the logarithm of the fluctuation integral of the step
 
 [WL] `lem:infinite-volume`(ii) says that the families of two tori of the chain `𝔗_∞` agree on the
 domains which are small in the smaller torus, because the steps up to `n` are made on both tori with
-the same couplings and the same coefficients `β_1, …, β_n`.  This is stated here for `𝐄_fl` as one
-sorried theorem, in the form of the theorem for the families of order zero
-(`ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`).  The convergence of the
-moments of the step `n + 1`, given the coefficients of the earlier steps, is derived from it; the
-recursion on the steps is in `Core/StepBeta.lean`.
+the same couplings and the same coefficients `β_1, …, β_n`.  This is stated here for `𝐄_fl`, as
+the last level of the common statement for the families of the levels
+(`ZeroCouplingSetting.exists_regularTerms_level_chain`, `Core/LevelFamilyChain.lean`, sorried).
+The convergence of the moments of the step `n + 1`, given the coefficients of the earlier steps, is
+derived from it; the recursion on the steps is in `Core/StepBeta.lean`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_fluctFunctional_chain` (sorried):
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTerms_fluctFunctional_chain`:
   along the chain, `B ↦ log ∫ χ^{(n)} e^{Σ_Y 𝐕} dμ_C` is given by families of regular terms which
   agree on the small domains, when `β_1, …, β_n` are the limits of the moments of the earlier steps.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_regularTermsChain_fluctFunctional`: hence these
@@ -47,34 +47,7 @@ recursion on the steps is in `Core/StepBeta.lean`.
   `thm:small-field-step`) and for `𝐄_0` (`lem:pair-terms`); for `𝐄_fl` they follow from
   `thm:fluctuation-integral`(ii), (iii) with `prop:activity-locality`, or for the difference
   `𝐄 - 𝐄_0`.
-
-## What is owed
-
-The proof of `exists_regularTerms_fluctFunctional_chain` is an induction on `n`, and needs
-
-* Core `prop:localised-action` (the potentials `𝐕(Y; A)` of the step and their transport by grid
-  maps) and `thm:fluctuation-integral`(ii) at the pairs of the spaces `𝔘^c_{n+1}`; the theorem for
-  abstract data is `IsFluctuationIntegralSetting.fluctuation_integral`;
-* Core `prop:activity-locality`, the transport of the activities and of `𝖤(X)` by grid maps, from
-  which `thm:small-field-step`(ii) and with it the agreement and the covariance
-  `def:regular-terms`(v), (vi) follow;
-* the covariance of the sum, `def:regular-terms`(iv), which the Core proves in
-  `thm:small-field-step`(i) through the density of the averages of the fluctuation field;
-* the change of units: `β_j` is the limit along the chain of the step `j`, and the theorem uses it
-  on the tori of the chain of the step `n + 1`, which are the same tori in other units.  It is
-  proved for the totals (`levelStepFunctional_eq_comp`, `levelFluctFunctional_eq_comp`), the old
-  actions (`torusOldAction_chainScales_cast`), and the moments with their limits and rates
-  (`tendsto_levelStepMoment`, `abs_levelStepMoment_sub_le`), in `Core/StepMomentDilation.lean`.
-  Families of regular terms are not transported between the readings: `def:regular-terms` is stated
-  in the units of a sequence of domains, and no Lean says that its spaces of pairs and its bounds
-  are the same in the two.
-
-The theorem and the one for the order zero, `exists_localRegularTerms_normalisationFamily_chain`,
-each choose their own numbers and constants, while the induction needs both parts of the old
-families with the same ones.  So the two have to be proved from one common statement (the
-implementation notes of `Core/LevelRegularFamily.lean`).  Since families are not transported, the
-common statement has to be made at every level `j` of the one chain of the step `n + 1`, and proved
-by induction on the level.
+* **What is owed** for the proof is in the module documentation of `Core/LevelFamilyChain.lean`.
 
 ## References
 
@@ -120,8 +93,10 @@ Core `thm:small-field-step` asks that `β_j` be a coefficient of `𝐄^{(j)}` wi
 
 In the source the constant is `0` modulo `2πi`, `exp Σ_X 𝖤(X)` being the fluctuation integral, and
 `κ ≥ κ₃` is arbitrary; here the numbers and `κ` are chosen before the regime, as for the families of
-order zero (`Core/LevelRegularFamily.lean`).  What the proof needs is in the module documentation.
--/
+order zero (`Core/LevelRegularFamily.lean`).
+
+It is the last level of the second part of `exists_regularTerms_level_chain`, which is sorried; what
+the proof needs is in the module documentation of `Core/LevelFamilyChain.lean`. -/
 theorem exists_regularTerms_fluctFunctional_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
@@ -129,22 +104,9 @@ theorem exists_regularTerms_fluctFunctional_chain [ConnectedSpace G.carrier] (hL
         IsStepRegime γ C ϑ g → ∀ n : ℕ,
           (∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
             P.HasFamilyChain K α (Fin.last n) (P.fluctFunctional g β (stepCutoff ϑ) n) := by
-  -- Core `thm:fluctuation-integral` for abstract data: (i), the bound (iii), and the logarithm of
-  -- the integral as the sum of the `𝖤(X)`
-  have _ := @IsFluctuationIntegralSetting.fluctuation_integral.{0, 0}
-  -- the change of units: on the tori of the chain of the step `n + 1` the steps `i + 1 ≤ n` have
-  -- the step functionals and the old actions of their own chains, hence the limits `β_{i+1}`, which
-  -- the counterterms `β_{i+1} A(U)` of the potentials need there
-  have _ := @levelStepFunctional_eq_comp
-  have _ := @torusOldAction_chainScales_cast
-  have _ := @tendsto_levelStepMoment
-  -- the marginal part of the family of the level `i + 1` less its counterterm `β_{i+1} A(U)`: the
-  -- distance of its moment on a torus of the step `n + 1` to `β_{i+1}`; the same for the
-  -- fluctuation part, when the parts of [WL] `eq:beta-split` are bounded one by one
-  have _ := @abs_levelStepMoment_sub_le
-  have _ := @tendsto_levelFluctMoment
-  have _ := @abs_levelFluctMoment_sub_le
-  sorry
+  obtain ⟨K, hB⟩ := exists_regularTerms_level_chain (G := G) hL h49 hsimple
+  exact ⟨K, hB.mono fun P ⟨α, _, γ, hγ, C, hC, hP⟩ ↦
+    ⟨α, γ, hγ, C, hC, fun ϑ g β h n ↦ hP ϑ g β h n (Fin.last n)⟩⟩
 
 /-- **Along the chain, the fluctuation parts of the step functional are given by regular terms**
 ([WL] `lem:infinite-volume`(ii)): for `L` odd and at least `49` and `𝔤` simple there are a sequence

@@ -70,13 +70,14 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
   `m_c`.  The bound of `κ` is the hypothesis of upstream's `Cover.infinite_volume_coefficient`
   (`polarisationKappa`).
 * **One common statement for the families of a step.**  The families of order zero and those of the
-  fluctuation integral ([WL] `eq:beta-split`) are asserted by separate theorems, each of the form
-  "there are numbers `K` (`RegularFamilyNumbers`) such that in the regime there are constants `α`
-  (`RegularFamilyConstants`) with …".  The step is an induction whose potentials contain the whole
-  old families `𝐄^{(j)} = 𝐄^{(j)}_0 + 𝐄^{(j)}_fl` at every level, in one pair setting and with one
-  choice of the constants.  Two theorems which each choose their own `K` and `α` cannot be combined:
-  they have to be proved from one common statement, with one `K` before the regime and one `α` in
-  it, for all levels and with both conclusions, of which they are projections.
+  fluctuation integral ([WL] `eq:beta-split`) are asserted by one theorem of the form "there are
+  numbers `K` (`RegularFamilyNumbers`) such that in the regime there are constants `α`
+  (`RegularFamilyConstants`) with …", for all levels and with both conclusions
+  (`exists_regularTerms_level_chain`, `Core/LevelFamilyChain.lean`), of which the statements for the
+  two parts are projections.  The step is an induction whose potentials contain the whole old
+  families `𝐄^{(j)} = 𝐄^{(j)}_0 + 𝐄^{(j)}_fl` at every level, in one pair setting and with one
+  choice of the constants, and two theorems which each choose their own `K` and `α` cannot be
+  combined.
 * The function is compared with the sum at the minimiser itself, as in `eq:zero-coupling-family`,
   with no condition on its pairs.  The presentation in upstream's language evaluates the terms,
   which `def:regular-terms`(i)–(iii) control on the pair spaces, at the configuration

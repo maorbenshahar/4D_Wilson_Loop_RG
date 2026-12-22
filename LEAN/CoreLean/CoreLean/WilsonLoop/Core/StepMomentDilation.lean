@@ -1,5 +1,5 @@
+import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 import CoreLean.WilsonLoop.Core.StepMoment
-import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 
 /-!
 # The functional and the moments of a step on the tori of a later step
