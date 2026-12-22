@@ -843,6 +843,7 @@ import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.Core.StepLocalisationField
 import CoreLean.WilsonLoop.Core.StepLocalisationWords
 import CoreLean.WilsonLoop.Core.StepMeanTransports
+import CoreLean.WilsonLoop.Core.StepMoment
 import CoreLean.WilsonLoop.Core.StepMoveField
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Core.StepOperators
