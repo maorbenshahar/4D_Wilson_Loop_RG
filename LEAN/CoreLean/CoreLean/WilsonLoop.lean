@@ -802,6 +802,7 @@ import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.Core.StarGammaFactor
+import CoreLean.WilsonLoop.Core.StdGaussianExp
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
@@ -1190,6 +1191,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDete
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
@@ -1419,6 +1421,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd

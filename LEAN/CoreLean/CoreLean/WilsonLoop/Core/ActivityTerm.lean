@@ -1,5 +1,6 @@
 import CoreLean.ClusterGrid
 import CoreLean.WilsonLoop.Core.ConditionedActivities
+import CoreLean.WilsonLoop.Core.StdGaussianExp
 
 /-!
 # The bound of a term of an activity — `lem:activity-term`
@@ -780,6 +781,11 @@ false (with `pair X Z = X Z̄` on `F = ℝ`, `W = ℂ`, the term is antiholomorp
 theorem exists_isActivityTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB : ℝ) :
     ∃ cA₀, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
       IsActivityTermConstants.{u} c γf CB cA CA := by
+  -- Step E, the integral over `X` of `e^{𝓔(B(s)X)}`, a form in `(Re B(s)X, Im B(s)X)`, of rank
+  -- at most `2 dim E₁`, by `(1 - θ)^{-dim E₁} ≤ e^{2θ dim E₁}`:
+  have _ := @integral_exp_half_comp_stdGaussian_le.{0, 0}
+  have _ := @integrable_exp_half_comp_stdGaussian.{0, 0}
+  have _ := @Real.one_sub_rpow_neg_le_exp
   sorry
 
 namespace IsActivityTermConstants
