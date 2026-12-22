@@ -138,10 +138,10 @@ small domains** ([WL] `lem:zero-coupling-family`, `eq:zero-coupling-family` and
 there are on each torus `𝕋_{m+i}` of the chain, from a torus `𝕋_m` which admits the step `n + 1`
 on, a family `𝐄_i` of regular terms and a constant with
 `f_{j+1}(B) = Σ_y 𝐄_i(U_{j+1}(e^{iB}), y) + const_i` for the real fields `B` near `0`, such that the
-families of two consecutive tori agree on the domains `X'` of `𝕋_{m+i+1}` small in `𝕋_{m+i}` (`HasFamilyChain`, `IsFamilyChain`): `πX'` is a
-domain, and `𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the covering map `π`
-(`isCover_levelSeqDom`) and the pair `q'` pulled back from `q`, when both pairs lie in the pair
-spaces.
+families of two consecutive tori agree on the domains `X'` of `𝕋_{m+i+1}` small in `𝕋_{m+i}`
+(`HasFamilyChain`, `IsFamilyChain`): `πX'` is a domain, and
+`𝐄_{i+1}(X', q', z') = 𝐄_i(πX', q, πz')` for the covering map `π` (`isCover_levelSeqDom`) and the
+pair `q'` pulled back from `q`, when both pairs lie in the pair spaces.
 
 It is `exists_localRegularTerms_normalisationFamily_chain` at the moved minimisers of the tori
 (`HasNormalisationFamilyChain.hasFamilyChain_levelFunction`). -/
