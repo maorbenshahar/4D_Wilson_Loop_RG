@@ -48,9 +48,10 @@ configuration `U_p(V)` itself (`restrict_stepBackgroundField_torus_fieldAverage_
   (and a first one with a support `W₁ ⊇ W`); here both problems are posed on the torus, the case
   used by the torus settings of the steps.  The criticality transfers through upstream's
   `retained_comparison_restrict_critical` (`CriticalField.of_Ω_subset`,
-  `Core/SeqDomComparison.lean`), which upstream states on supports `W ⊆ W₁`; the version on a
-  support, with upstream's `retained_comparison_base_in_orbit`, is to follow.  The two sequences
-  share the scales and may differ in the block size `L^e` and the separation `R`.
+  `Core/SeqDomComparison.lean`), which upstream states on supports `W ⊆ W₁`.  The version on a
+  support is `IsRestrictionComparison.isMinimal` (`Core/MinimiserComparison.lean`), for block
+  sizes and separations beyond a bound.  The two sequences share the scales and may differ in the
+  block size `L^e` and the separation `R`.
 * **The data of the second sequence.**  The Core takes `V'_0 = M^j(U)` on the layers of the second
   sequence; `IsCritical.of_Ω_subset` takes any data `V'` with `U ∈ 𝔙'(V')`, and on the torus
   sequence of the order `j` the data are `Data.ofLayer j (M^j U)`
@@ -161,8 +162,8 @@ data `V'` of `D'` which it has (in the Core, its averages `V'_0 = M^j(U)` on the
 The forms of the kernel of the averages of `D'` lie in that of `D`
 (`DomainSeq.criticalField_of_Ω_subset`), and the bounds of `D'` are read on fewer plaquettes and
 bonds (`DomainSeq.regularFields_subset_of_Ω_subset`).  The Core states it for a second sequence
-with a support; that version, from upstream's `retained_comparison_restrict_critical` and
-`retained_comparison_base_in_orbit`, is to follow. -/
+with a support; that version is `IsRestrictionComparison.isMinimal`
+(`Core/MinimiserComparison.lean`). -/
 theorem IsCritical.of_Ω_subset (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hRM' : 2 * S.L ≤ R' * S.L ^ e')
     (h : IsCritical hr D Finset.univ hG α V (restrict Finset.univ U))

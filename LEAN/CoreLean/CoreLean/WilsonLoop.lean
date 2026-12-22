@@ -650,6 +650,7 @@ public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 public import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 public import CoreLean.WilsonLoop.Core.LandauMap
+public import CoreLean.WilsonLoop.Core.LandauMoveFamily
 public import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
 public import CoreLean.WilsonLoop.Core.LandauOperatorCLM
 public import CoreLean.WilsonLoop.Core.LandauOperatorFamilies
@@ -891,6 +892,7 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbolContinuous
 public import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
+public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.MinimiserDilation
 public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds
