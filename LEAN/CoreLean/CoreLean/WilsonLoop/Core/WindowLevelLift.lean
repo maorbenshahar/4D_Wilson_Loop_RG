@@ -332,7 +332,7 @@ theorem eventually_analyticAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] 
         (fun i ↦ (P.towerTranslationHom j (m + (n - j)) i).comp
           (P.levelTranslationHomCast n m j hj)) (planeWave q)
         (P.chainLandauConfig j (m + (n - j)) (ℓ B)) j O) 0 :=
-    Finset.analyticAt_fun_sum _ fun O hO ↦ hA j (m + (n - j)) (hm.torusChain_add_sub hj) ℓ
+    Finset.analyticAt_fun_sum _ fun O hO ↦ hA j (m + (n - j)) ℓ
       (fun i ↦ (P.levelTranslationHom j (m + (n - j)) i).comp (P.levelTranslationHomCast n m j hj))
       (P.levelTranslationHomCast n m j hj) (planeWave q)
       (fun x y hy ↦ fieldEquiv_translation_kerAverage hy _) O hO j le_rfl

@@ -129,7 +129,7 @@ def levelSplitIntegrand (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 
 
 /-- **The coset sum of the functional of a level has the one-loop integrand of the split as sum
 over the fibres** (Supplement `S-prop:top-level` (a), `S-eq:top-split`, and `S-sec:symbols`,
-"Symbols"): in the regime, on every torus of the chain which admits the step `n + 1`, at every
+"Symbols"): in the regime, on every torus of the chain, at every
 label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`, `B ↦ Σ_{𝒪 ≠ ℤp} F_{j,𝒪}(U(P_q B))` has the
 symbol `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)` at `q` for `𝓜 = levelSplitIntegrand`.
 
@@ -140,7 +140,6 @@ over the fibres (`hasPlaneWaveFibreSum_sum_log_det_configFamily`). -/
 theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
             P.levelBlochFeynmanFunctional n m
@@ -149,7 +148,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split
                 (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) j O) q
             (P.levelSplitIntegrand n m q j) := by
   filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self]
-    with P hA hinv n m _ q j hj
+    with P hA hinv n m q j hj
   set θ := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
   have h1 := (hA n m).1
   have hV := (hA n m).2
@@ -214,20 +213,19 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split
   exact Finset.sum_congr rfl fun O _ ↦ by ring
 
 /-- **The integrands of the two representatives have the same sums over the fibres**
-(Supplement `S-prop:top-level` (a)): in the regime, on every torus of the chain which admits the
-step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`, the sums over the
+(Supplement `S-prop:top-level` (a)): in the regime, on every torus of the chain,
+at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`, the sums over the
 fibres `χ ∉ ℤψ_q` of the integrand `levelSplitIntegrand` of `S-eq:top-split` and of the integrand
 `levelFibreIntegrand` of `S-eq:two-brackets` agree: both are sums over the fibres of the coset sum
 of the functional of the level `j` (`HasPlaneWaveFibreSum.sum_eq`). -/
 theorem eventually_sum_levelSplitIntegrand_eq_sum_levelFibreIntegrand [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), P.levelSplitIntegrand n m q j χ =
             ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), P.levelFibreIntegrand n m q j χ := by
   filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split,
-    eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional] with P hs hf n m hm q j hj
-  exact (hs n m hm q j hj).sum_eq (hf n m hm q j hj)
+    eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional] with P hs hf n m q j hj
+  exact (hs n m q j hj).sum_eq (hf n m q j hj)
 
 end ZeroCouplingSetting
 

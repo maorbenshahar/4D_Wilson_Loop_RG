@@ -148,7 +148,7 @@ def levelFibreIntegrand (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 
 the characters of these pairs as sum over the fibres** (Supplement `S-sec:symbols`, "Symbols", pair
 by pair: "the second-order coefficient in `t` of each quantity of this section, restricted to
 `X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`", for the functionals of the levels of
-`S-eq:two-brackets`): in the regime, on every torus of the chain which admits the step `n + 1`, at
+`S-eq:two-brackets`): in the regime, on every torus of the chain, at
 every label `q` of `T^{(n+1)}`, every level `j ≤ n + 1` and every set `s` of pairs `𝒪 ≠ ℤp`,
 `B ↦ Σ_{𝒪 ∈ s} F_{j,𝒪}(U(P_q B))`, with `F_{j,𝒪}` in the closed form
 `-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j)` (`levelBlochFeynmanFunctional`), is of class `C²` at
@@ -163,7 +163,6 @@ characters of the pairs of `s` as sums over the fibres
 theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subset
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
           HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ s,
@@ -173,7 +172,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subse
                 (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) j O) q
             ({χ | (planeWave q).blochPair χ ∈ s}.indicator (P.levelFibreIntegrand n m q j)) := by
   filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self]
-    with P hA hinv n m _ q j hj s hs
+    with P hA hinv n m q j hj s hs
   set θ := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
   have h1 := (hA n m).1
   have hV := (hA n m).2
@@ -223,8 +222,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subse
 
 /-- **The coset sum of the functional of a level has its one-loop integrand as sum over the
 fibres** (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`, for the
-functionals of the levels of `S-eq:two-brackets`): in the regime, on every torus of the chain which
-admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`,
+functionals of the levels of `S-eq:two-brackets`): in the regime, on every torus of the chain,
+at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`,
 `B ↦ Σ_{𝒪 ≠ ℤp} F_{j,𝒪}(U(P_q B))`, with `F_{j,𝒪}` in the closed form
 `-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j)` (`levelBlochFeynmanFunctional`), is of class `C²` at
 `0` and its symbol at `q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_j(χ)` for `𝓜_j = levelFibreIntegrand`
@@ -233,7 +232,6 @@ admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j �
 theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
           HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
             P.levelBlochFeynmanFunctional n m
@@ -242,8 +240,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional
                 (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) j O) q
             (P.levelFibreIntegrand n m q j) := by
   filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subset]
-    with P hP n m hm q j hj
-  exact (hP n m hm q j hj _ subset_rfl).of_indicator_nonzeroBlochPairs
+    with P hP n m q j hj
+  exact (hP n m q j hj _ subset_rfl).of_indicator_nonzeroBlochPairs
 
 end ZeroCouplingSetting
 

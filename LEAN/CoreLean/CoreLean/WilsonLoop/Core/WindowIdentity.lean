@@ -293,7 +293,7 @@ theorem eventually_windowFunctionalOn_eq_sum_levelBlochFeynmanFunctional
             P.levelBlochFeynmanFunctional n m (P.towerTranslationHom n m) (planeWave q)
               (P.windowConfig n m q B) j O := by
   filter_upwards [eventually_levelBlochFunctional_chainLandauConfig_eq] with P hP n m h q j hj s hs
-  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hP n m h)] with B hB
+  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hP n m)] with B hB
   refine Finset.sum_congr rfl fun O hO ↦ ?_
   have := hB (AddMonoidHom.id _) (planeWave q)
     (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O (hs hO) j hj
@@ -341,7 +341,7 @@ theorem contDiffAt_windowFunctional [ConnectedSpace G.carrier] :
     with P hP hA n m h q j hj
   refine ContDiffAt.congr_of_eventuallyEq ?_ (hP n m h q j hj)
   refine (Finset.analyticAt_fun_sum _ fun O hO ↦ ?_).contDiffAt
-  simpa only [AddMonoidHom.comp_id] using hA n m h (planeWaveAverage _ q) (AddMonoidHom.id _)
+  simpa only [AddMonoidHom.comp_id] using hA n m (planeWaveAverage _ q) (AddMonoidHom.id _)
     (planeWave q) (fun B _ hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO j hj
 
 /-- **The coset sums of the terms of the current are of class `C²` at `0`** (Supplement
@@ -364,7 +364,7 @@ theorem contDiffAt_windowCurrentTerm [ConnectedSpace G.carrier] :
     contDiffAt_windowFunctional] with P hZ hF n m h q j hj
   rw [P.windowCurrentTerm_eq_sum_sub_add n m q hj]
   refine (ContDiffAt.sub ?_ (hF n m h q (j + 1) (by omega))).add (hF n m h q j (by omega))
-  exact (Finset.analyticAt_fun_sum _ fun O hO ↦ hZ n m h (planeWaveAverage _ q) j hj _ _ O
+  exact (Finset.analyticAt_fun_sum _ fun O hO ↦ hZ n m (planeWaveAverage _ q) j hj _ _ O
     (mem_of_mem_erase hO)).contDiffAt
 
 /-! ### The window identity -/
@@ -384,7 +384,7 @@ theorem eventuallyEq_gaussianTotal_comp_planeWaveAverage [ConnectedSpace G.carri
               P.windowBareFunctional n m q + P.windowCurrent n m q := by
   filter_upwards [eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional]
     with P hP n m h q
-  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hP n m h)] with B hB
+  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hP n m)] with B hB
   have := hB (AddMonoidHom.id _) (planeWave q)
     (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B)
   simp only [AddMonoidHom.comp_id] at this
@@ -505,7 +505,7 @@ theorem eventually_hasPlaneWaveFibreSum_windowFunctionalOn [ConnectedSpace G.car
   filter_upwards [eventually_windowFunctionalOn_eq_sum_levelBlochFeynmanFunctional,
     eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_of_subset]
     with P hW hF n m hm q j hj s hs
-  exact (hF n m hm q j hj s hs).congr (hW n m hm q j hj s hs)
+  exact (hF n m q j hj s hs).congr (hW n m hm q j hj s hs)
 
 /-- **The coset sums of the functionals of the levels have their one-loop integrands as sums over
 the fibres** (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`): in
@@ -615,10 +615,9 @@ theorem exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand
     eventually_sum_levelSplitIntegrand_eq_sum_levelFibreIntegrand]
     with P ⟨g, M, hM, hg, hgs⟩ hsum
   refine ⟨g, M, hM, hg, fun n ↦ ?_⟩
-  filter_upwards [hgs n, Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-    (h3 := P.three_le_L) (n := n) (e := P.e)] with m hm hstep q hq hq2
+  filter_upwards [hgs n] with m hm q hq hq2
   rw [Finset.sum_congr rfl fun χ hχ ↦ hm q hq hq2 χ (Finset.mem_filter.1 hχ).2]
-  exact hsum n m hstep q (n + 1) le_rfl
+  exact hsum n m q (n + 1) le_rfl
 
 /-- **The sums over the fibres of the integrand of the top level are means over the momenta of
 one integrand** (Supplement `S-sec:symbols`, "Symbols": "We put

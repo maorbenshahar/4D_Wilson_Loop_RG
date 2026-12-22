@@ -93,7 +93,7 @@ theorem eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand
   have hU₁ : ∀ᶠ a : P.StepTorus n in atTop.comap Subtype.val,
       ∀ _ : Site ((P.chainScales n a).cellNum (n + 1)),
         IsUnit (P.levelCentralOperator n a j 0) := .of_forall fun a _ ↦ by
-    rw [h0 n a a.2 j, ← Algebra.algebraMap_eq_smul_one]
+    rw [h0 n a j, ← Algebra.algebraMap_eq_smul_one]
     exact (Units.mk0 _ (inv_ne_zero (pow_ne_zero 3
       (Nat.cast_ne_zero.2 P.odd_L.pos.ne')))).isUnit.map _
   have hU₂ : ∀ᶠ a : P.StepTorus n in atTop.comap Subtype.val,

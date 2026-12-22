@@ -132,7 +132,7 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
   have ht := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) θ
   -- near `0`: the closed forms of the functionals, the real regime, the invariance under `T_θ`,
   -- and the invertibility of the operators of the fine cosets
-  filter_upwards [ht.eventually (hFc n m hm), ht.eventually (hFf n m hm),
+  filter_upwards [ht.eventually (hFc n m), ht.eventually (hFf n m),
     ht.eventually (hR n m hm j), ht.eventually (hGF n m hm n le_rfl),
     eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hinv n m n le_rfl) θ,
     eventually_isUnit_comp_planeWaveAverage

@@ -205,7 +205,7 @@ on the characters of these pairs as sum over the fibres** (Supplement `S-sec:sym
 pair by pair: "the second-order coefficient in `t` of each quantity of this section, restricted to
 `X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`", for the restrictions `log Z^{(j)}_𝒪` of the
 normalisations to the cosets, `S-prop:one-loop-window`, Step 1): in the regime, on every torus of
-the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, every level
+the chain, at every label `q` of `T^{(n+1)}`, every level
 `j + 1 ≤ n + 1` and every set `s` of pairs `𝒪 ≠ ℤp`, `B ↦ Σ_{𝒪 ∈ s} log Z^{(j)}_𝒪(U(P_q B))`
 (`levelBlochLogNormalisation`) is of class `C²` at `0` and its symbol at `q` is `K⁻⁴ Σ_χ 𝓜(χ)`
 over the characters `χ` of the pairs of `s`, for `𝓜 = levelNormalisationFibreIntegrand`.
@@ -220,7 +220,6 @@ characters of the pairs of `s` as sums over the fibres
 theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
           ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
           HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ s,
@@ -233,7 +232,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
     eventually_analyticAt_levelGammaOperator, eventually_isPositive_levelGammaOperator,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig]
-    with P hC hΓ hpos hR hinv hG n m hm q j s hs
+    with P hC hΓ hpos hR hinv hG n m q j s hs
+  have hm := P.admitsStep_chainScales n m
   have ht := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) q
   -- at `U(P_q B)`, `B` near `0`: the data are in the real regime and the operators commute with
   -- `T_p`
@@ -265,18 +265,18 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
     ((P.levelSets n m j j.is_le).isComplexification_coarseRep
       (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
       G.lieInput_of_compactSpace)
-    (hC n m hm j).contDiffAt (hk.mono fun _ h ↦ h.2.1) huC hs
+    (hC n m j).contDiffAt (hk.mono fun _ h ↦ h.2.1) huC hs
   have hSΓ := hasPlaneWaveFibreSum_sum_log_det_of_isUnit_of_subset
     ((P.levelSets n m j j.is_le).isComplexification_starRep
       (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
       G.lieInput_of_compactSpace)
-    (hΓ n m hm j).contDiffAt (hk.mono fun _ h ↦ h.2.2) huΓ hs
+    (hΓ n m j).contDiffAt (hk.mono fun _ h ↦ h.2.2) huΓ hs
   refine (((hSC.neg.add (hSΓ.const_mul (-1 / 2))).add_const
     (∑ O ∈ s, (Module.finrank ℝ
       ((P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j)).blochBlock (planeWave q) O) :
         ℝ) / 2 * Real.log (2 * Real.pi))).congr ?_).congr_integrand fun χ _ ↦ ?_
   · -- near `0`, `log Z_𝒪 = -log det (L q)_𝒪 + (dim X_𝒪 / 2) log 2π - ½ log det Γ_𝒪`
-    filter_upwards [hk, ht.eventually (hpos n m hm j)] with B ⟨hRB, _, hΓB⟩ hposB
+    filter_upwards [hk, ht.eventually (hpos n m j)] with B ⟨hRB, _, hΓB⟩ hposB
     simp only [Pi.add_apply, Pi.neg_apply, ← sum_neg_distrib, mul_sum, ← sum_add_distrib]
     refine sum_congr rfl fun O _ ↦ ?_
     rw [levelBlochLogNormalisation_chainLandauConfig, log_blochGaussianIntegral_eq_of_isUnit
@@ -289,7 +289,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
 /-- **The coset sum of the normalisation of a step has its one-loop integrand as sum over the
 fibres** (Supplement `S-sec:symbols`, "Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`, for the
 restrictions `log Z^{(j)}_𝒪` of the normalisations to the cosets, `S-prop:one-loop-window`,
-Step 1): in the regime, on every torus of the chain which admits the step `n + 1`, at every label
+Step 1): in the regime, on every torus of the chain, at every label
 `q` of `T^{(n+1)}` and every level `j + 1 ≤ n + 1`, `B ↦ Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪(U(P_q B))`
 (`levelBlochLogNormalisation`) is of class `C²` at `0` and its symbol at `q` is
 `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)` for `𝓜 = levelNormalisationFibreIntegrand`
@@ -298,7 +298,6 @@ Step 1): in the regime, on every torus of the chain which admits the step `n + 1
 theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
           HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
             P.levelBlochLogNormalisation n m j j.is_le (P.levelTranslationHom n m j) (planeWave q)
@@ -306,8 +305,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation
                 (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) O) q
             (P.levelNormalisationFibreIntegrand n m q j) := by
   filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset]
-    with P hP n m hm q j
-  exact (hP n m hm q j _ subset_rfl).of_indicator_nonzeroBlochPairs
+    with P hP n m q j
+  exact (hP n m q j _ subset_rfl).of_indicator_nonzeroBlochPairs
 
 end ZeroCouplingSetting
 

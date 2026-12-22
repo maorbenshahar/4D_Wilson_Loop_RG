@@ -17,11 +17,12 @@ Landau gauge (`levelCentralOperator`, `levelGammaOperator`) are vertex families
 (`IsVertexFamilyAlong`), read on the charts of the bonds `𝖼(𝕋)` and of the star bonds `𝖻^*(𝕋)`
 by the cells of the top lattice (`levelCoarseChart`, `levelStarChart`).
 
-The families are analytic at `B = 0` only on the tori which admit the step
-(`eventually_analyticAt_levelCentralOperator`, `eventually_analyticAt_levelGammaOperator`), so the
-vertex families are indexed by these tori (`ZeroCouplingSetting.StepTorus`), along the pull-back
-of `atTop` (`ZeroCouplingSetting.range_val_stepTorus_mem_atTop`); the symbols they give are read
-back on all the tori by `IsTorusSymbolAlong.of_comap`.
+The families are analytic at `B = 0` (`eventually_analyticAt_levelCentralOperator`,
+`eventually_analyticAt_levelGammaOperator`).  They are indexed by the tori which admit the step
+(`ZeroCouplingSetting.StepTorus`), which are all the tori of the chain
+(`ZeroCouplingSetting.admitsStep_chainScales`), along the pull-back of `atTop`
+(`ZeroCouplingSetting.range_val_stepTorus_mem_atTop`); the symbols they give are read back on the
+chain by `IsTorusSymbolAlong.of_comap`.
 
 They are covariant near `B = 0` (`eventually_isCovariantNear_levelCentralOperator`,
 `eventually_isCovariantNear_levelGammaOperator`, `Core/LevelNormalisationCovariance.lean`) and
@@ -102,7 +103,8 @@ local notation "cellInner" D => RealForm.sesqExtend (cellForm D)
 /-! ### The tori which admit the step -/
 
 /-- **The tori of the chain for the step `n + 1` which admit the step**, the indices of the
-vertex families of the operators of the steps, which are analytic in the field only there. -/
+vertex families of the operators of the steps: all the tori of the chain
+(`admitsStep_chainScales`). -/
 abbrev StepTorus (n : ℕ) : Type :=
   {m : ℕ // (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)}
 
@@ -187,25 +189,22 @@ theorem exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedSpace G.carr
   filter_upwards [eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero, hcoer,
     eventually_isCovariantNear_levelGammaOperator] with P hs hcoer hcov n j
   obtain ⟨g₀, hc, hper, hg₀⟩ := hs n j
-  -- on the tori which admit the step, `Γ(1)` is coercive and commutes with the translations
-  have hstep := Scales.eventually_admitsStep_torusChain (L := L) (hL := P.odd_L)
-    (h3 := P.three_le_L) (n := n) (e := P.e)
+  -- `Γ(1)` is coercive and commutes with the translations
   have hS : ∀ᶠ m in atTop, (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
       (P.levelSets n m j j.is_le).starBonds).IsIntertwiningMap
       (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
         (P.levelSets n m j j.is_le).starBonds)
       ((cellForm (P.levelSets n m j j.is_le).starBonds).extend
         (P.levelGammaOperator n m j 0 : _ →ₗ[ℝ] _)) := by
-    filter_upwards [hstep] with m (hm : (P.chainScales n m).AdmitsStep _ _)
+    filter_upwards with m
     exact ((P.levelSets n m j j.is_le).isComplexification_starRep
       (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
       G.lieInput_of_compactSpace).isIntertwiningMap_extend
-        (hcov n m hm j).isIntertwiningMap_apply_zero
+        (hcov n m j).isIntertwiningMap_apply_zero
   refine ⟨g₀, hg₀.isTorusSymbolAlong_of_continuous hc hper, fun p ↦
     hg₀.mul_re_sesqExtend_le_re_sesqExtend_apply _ (P.tendsto_chainScales_cellNum n (n + 1)) hc
       hper hS ?_ p⟩
-  filter_upwards [hstep] with m hm
-  exact hcoer n m hm j
+  exact .of_forall fun m ↦ hcoer n m j
 
 /-! ### The vertex families -/
 
@@ -244,10 +243,10 @@ theorem eventually_exists_isVertexFamilyAlong_levelCentralOperator [ConnectedSpa
       isComplexification_right := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_coarseRep
         (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
         G.lieInput_of_compactSpace
-      isCovariantNear := .of_forall fun a _ ↦ hcov n a a.2 j
-      contDiffAt := .of_forall fun a _ ↦ (han n a a.2 j).contDiffAt
+      isCovariantNear := .of_forall fun a _ ↦ hcov n a j
+      contDiffAt := .of_forall fun a _ ↦ (han n a j).contDiffAt
       symbol_zero := (IsTorusSymbolAlong.const {0} _).congr (fun a q' _ ↦ by
-        simp only [h0 n a a.2 j, RealForm.extendHom_self, ContinuousLinearMap.toLinearMap_smul,
+        simp only [h0 n a j, RealForm.extendHom_self, ContinuousLinearMap.toLinearMap_smul,
           ContinuousLinearMap.toLinearMap_one, RealForm.extend_smul, Module.End.one_eq_id,
           RealForm.extend_id, blochFibre_smul, blochFibre_id]
         rfl) fun _ _ ↦ rfl
@@ -288,8 +287,8 @@ theorem eventually_exists_isVertexFamilyAlong_levelGammaOperator [ConnectedSpace
       isComplexification_right := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_starRep
         (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
         G.lieInput_of_compactSpace
-      isCovariantNear := .of_forall fun a _ ↦ hcov n a a.2 j
-      contDiffAt := .of_forall fun a _ ↦ (han n a a.2 j).contDiffAt
+      isCovariantNear := .of_forall fun a _ ↦ hcov n a j
+      contDiffAt := .of_forall fun a _ ↦ (han n a j).contDiffAt
       symbol_zero := by
         simpa only [RealForm.extendHom_self] using
           (hg₀.mono (Finset.empty_subset {0})).comap Subtype.val

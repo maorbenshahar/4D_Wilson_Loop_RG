@@ -105,7 +105,7 @@ private theorem finrank_le_of_mul_card_eq {f M Z X d a n : ℕ} (hf : f * M ^ 4 
 /-- **The blocks of the cosets `ℤp` have dimension at most a constant times the number of the
 fibres** (Supplement `S-prop:one-loop-window`, Step 2: "its fibres are the points of `ℤp₀` modulo
 `2π`, whose number does not depend on `m`"): for every step `n + 1` there is a constant `C` such
-that on every torus `𝕋_m` of the chain which admits the step, at every level `j + 1 ≤ n + 1`, for
+that on every torus `𝕋_m` of the chain, at every level `j + 1 ≤ n + 1`, for
 the translations of `T^{(n+1)}` acting on the level (`levelTranslationHom`) and every label `q`,
 the real Bloch blocks of the coset `ℤψ_q` of the bonds `𝖼(𝕋)` and of the star bonds `𝖻^*(𝕋)` have
 dimension at most `C` times the number of the characters of `ℤψ_q`.
@@ -115,7 +115,7 @@ The translations act freely on the bonds of the level, so that the block has the
 `CoordinateSets.finrank_blochBlock_starRep_mul_card`), and `|X| / |T^{(n+1)}| ≤ 4 L^{4(n+1)}`.
 The constant is `C = 4 L^{4(n+1)} dim 𝔤`; it does not depend on the torus. -/
 theorem exists_finrank_levelBlock_le (n : ℕ) :
-    ∃ C : ℝ, ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∃ C : ℝ, ∀ m : ℕ,
       ∀ (j : Fin (n + 1)) (q : Site ((P.chainScales n m).cellNum (n + 1))),
         (finrank ℝ ((P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j)).blochBlock
             (planeWave q) ((planeWave q).blochPair 0)) : ℝ) ≤
@@ -124,7 +124,7 @@ theorem exists_finrank_levelBlock_le (n : ℕ) :
             (planeWave q) ((planeWave q).blochPair 0)) : ℝ) ≤
           C * Nat.card (AddSubgroup.zmultiples (planeWave q)) := by
   refine ⟨((4 * L ^ (4 * (n + 1)) * finrank ℝ (LieSpace G.lieInput_of_compactSpace) : ℕ) : ℝ),
-    fun m _ j q ↦ ?_⟩
+    fun m j q ↦ ?_⟩
   have hL : 0 < L := P.chainScales_L n m ▸ (P.chainScales n m).odd_L.pos
   have hM : (P.chainScales n m).cellNum (j + 1) =
       L ^ (n - j) * (P.chainScales n m).cellNum (n + 1) := by

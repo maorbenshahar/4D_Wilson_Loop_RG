@@ -203,7 +203,7 @@ def HasBlochGaugeFixedParametrisation (n m j : ℕ) (hj : j ≤ n) {H : Type*} [
 (Supplement `S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are
 injective … for `T_p`-invariant `U` near `1` these properties persist", with
 `S-prop:current-terms`(c): "`𝒫^* Δ^{(k)}(1, 0) 𝒫 = C^{(k)}(1)⁻¹` is invertible"): in the regime, on
-every torus of the chain which admits the step `n + 1`, at every level `j ≤ n`, every label `q` of
+every torus of the chain, at every level `j ≤ n`, every label `q` of
 `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, the form of `Γ^{(j)}(U(B), 0)` is positive definite
 on the block `X_𝒪` of the star bonds (`Representation.IsBlochPosDef`) for the fields `U(B)` of the
 cosets of `q` near `B = 0`, which are invariant under `T_p`.
@@ -226,7 +226,6 @@ an open condition (`Representation.IsBlochPosDef.eventually_nhds_of_blochBlockMa
 theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∀ᶠ B in 𝓝 0,
             ((P.levelUnitData n m j hj (P.windowConfig n m q B)).sets.starRep
@@ -235,8 +234,8 @@ theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig
               ((P.levelUnitData n m j hj (P.windowConfig n m q B)).stepGamma
                 G.lieInput_of_compactSpace 0) O := by
   filter_upwards [eventually_isBlochPosDef_stepGamma_zero_levelUnitData_chainLandauConfig]
-    with P h n m hm j hj q O hO
-  exact h n m hm (planeWaveAverage _ q) (AddMonoidHom.id _) (planeWave q)
+    with P h n m j hj q O hO
+  exact h n m (planeWaveAverage _ q) (AddMonoidHom.id _) (planeWave q)
     (fun B _ hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO j hj
 
 /-- **The form of the step at the current `0` is the gauge-fixed form of the level on the kernel
@@ -248,7 +247,7 @@ at real `V^{(k)}`; so the Gaussian integral over these directions against `e^{-�
 constant, the axial slice has the Faddeev–Popov determinant one, and the integral
 `∫ δ(Q̃B') exp[-½ ⟨B', Δ^{(k)}(U, 0) B'⟩] dB'`, which carries the same Jacobian `𝔧(U)`, is
 `Z^{(k)}[h]` up to a constant"; the factor `i` of the shift is a source error, see (v) below):
-in the regime, on every torus of the chain which admits the step `n + 1`, at every level `j ≤ n`,
+in the regime, on every torus of the chain, at every level `j ≤ n`,
 every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`,
 there is a number `c` such that for the fields `U(B)` of the cosets of `q` near `B = 0`, the block
 `Γ^{(j)}(U(B), 0)_O` (`levelBlochStepGamma`) has a gauge-fixed parametrisation
@@ -334,7 +333,6 @@ the unit lattice and the operators of the levels, on the block:
 theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ c : ℝ, ∀ᶠ B in 𝓝 0,
             P.HasBlochGaugeFixedParametrisation n m j hj (P.towerTranslationHom n m)
@@ -370,7 +368,7 @@ gives `⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')` … so 
 directions against `e^{-½ 𝐆^{(2)}}` is a constant, the axial slice has the Faddeev–Popov
 determinant one, and the integral `∫ δ(Q̃B') exp[-½ ⟨B', Δ^{(k)}(U, 0) B'⟩] dB'`, which carries the
 same Jacobian `𝔧(U)`, is `Z^{(k)}[h]` up to a constant"): in the regime, on every torus of the
-chain which admits the step `n + 1`, at every level `j ≤ n`, every label `q` of `T^{(n+1)}` and
+chain, at every level `j ≤ n`, every label `q` of `T^{(n+1)}` and
 every coset `𝒪 ≠ ℤp` of `q`, `log Z^{(j)}_𝒪[Δ^{(j)}(U(B), 0)] - log Z^{(j)}[h]_𝒪(U(B))`
 (`levelStepBlochLogNormalisation`, `levelBlochOneLoopFactor`) is constant near `B = 0`.
 
@@ -386,7 +384,6 @@ translations of the kernel of the plane wave (`eventually_act_levelLandauConfig_
 theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ O ∈ (planeWave q).nonzeroBlochPairs,
             EventuallyConst (fun B ↦ P.levelStepBlochLogNormalisation n m j hj
@@ -398,8 +395,8 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
     eventually_act_levelLandauConfig_eq_self,
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig.{0},
     eventually_isLinearGaugeSetting_chainLandauConfig.{0}]
-    with P hgap hpos hinv hint hset n m hm j hj q O hO
-  obtain ⟨c, hc⟩ := hgap n m hm j hj q O hO
+    with P hgap hpos hinv hint hset n m j hj q O hO
+  obtain ⟨c, hc⟩ := hgap n m j hj q O hO
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
   refine eventuallyConst_iff_exists_eventuallyEq.2 ⟨(Module.finrank ℝ
@@ -407,8 +404,8 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
         (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace)).blochBlock
           (planeWave q) O) : ℝ) / 2 *
       Real.log (2 * Real.pi) - c / 2, ?_⟩
-  filter_upwards [hc, hpos n m hm j hj q O hO, ht.eventually (hinv n m n le_rfl),
-    ht.eventually (hint n m hm), ht.eventually (hset n m hm)]
+  filter_upwards [hc, hpos n m j hj q O hO, ht.eventually (hinv n m n le_rfl),
+    ht.eventually (hint n m), ht.eventually (hset n m)]
     with B hcB hposB hinvB hintB hsetB
   obtain ⟨C, A, hC, hJ⟩ := hcB
   have hθ (y) (hy : y ∈ (planeWave q).ker) :

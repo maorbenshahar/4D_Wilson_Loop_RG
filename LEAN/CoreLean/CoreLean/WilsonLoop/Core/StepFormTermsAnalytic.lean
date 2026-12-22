@@ -112,7 +112,7 @@ universe u v
 
 /-- **A family of forms of the steps is analytic on the Bloch cosets** (Supplement
 `S-sec:symbols`, "Cosets"; `S-prop:current-terms`(c): "On `X_𝒪`, `𝓕` is real-analytic in `(t, j)`
-near `(0, 0)`"): on every torus of the chain which admits the step `n + 1`, for continuous linear
+near `(0, 0)`"): on every torus of the chain, for continuous linear
 maps `ℓ` into the fields of `T^{(n+1)}` and `κ` into the currents of the level `j ≤ n`, a finite
 group `H` acting on `T^{(n+1)}` by the translations `θ` and a character `ψ₀` of `H` whose kernel
 `T_p` fixes every `ℓ x` and every `κ x`, every block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp` and `v`, `w` in
@@ -123,8 +123,7 @@ data (`UnitFormData.proj`). -/
 def IsCosetAnalyticForm (P : ZeroCouplingSetting G L)
     (β : ∀ {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m),
       Form1 N (SequenceAverages.N0 d.S) → LinearMap.BilinForm ℂ (Form1 N (L * m))) : Prop :=
-  ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-    ∀ {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  ∀ n m : ℕ, ∀ {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
       (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
         LieSpace G.lieInput_of_compactSpace))
       {H : Type v} [AddCommGroup H] [Fintype H]
@@ -158,8 +157,7 @@ reads on the coset spaces; the source has no such notion. -/
 def IsCosetEventuallyEq (P : ZeroCouplingSetting G L)
     (β β' : ∀ {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m),
       Form1 N (SequenceAverages.N0 d.S) → LinearMap.BilinForm ℂ (Form1 N (L * m))) : Prop :=
-  ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-    ∀ {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  ∀ n m : ℕ, ∀ {F : Type u} [NormedAddCommGroup F] [NormedSpace ℝ F]
       (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
         LieSpace G.lieInput_of_compactSpace))
       {H : Type v} [AddCommGroup H] [Fintype H]
@@ -197,47 +195,47 @@ variable {P : ZeroCouplingSetting G L}
 theorem congr (h : P.IsCosetAnalyticForm.{u, v} β)
     (hβ : ∀ {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m) c, β d c = β' d c) :
     P.IsCosetAnalyticForm.{u, v} β' := by
-  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
-  simpa only [hβ] using h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  simpa only [hβ] using h n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
 
 /-- Analyticity on the cosets passes to a family which agrees with the first on the cosets near
 `0`. -/
 theorem congr_isCosetEventuallyEq (h : P.IsCosetAnalyticForm.{u, v} β)
     (hβ : P.IsCosetEventuallyEq.{u, v} β β') : P.IsCosetAnalyticForm.{u, v} β' := by
-  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
-  refine (h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).congr ?_
-  filter_upwards [hβ n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw] with x hx
+  intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  refine (h n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).congr ?_
+  filter_upwards [hβ n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw] with x hx
   rw [hx]
 
 /-- The sum of two families analytic on the cosets is analytic on the cosets. -/
 theorem add (h : P.IsCosetAnalyticForm.{u, v} β) (h' : P.IsCosetAnalyticForm.{u, v} β') :
     P.IsCosetAnalyticForm.{u, v} fun d c ↦ β d c + β' d c := by
-  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
   simpa only [LinearMap.add_apply, Complex.add_re] using
-    (h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).fun_add
-      (h' n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw)
+    (h n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).fun_add
+      (h' n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw)
 
 /-- The difference of two families analytic on the cosets is analytic on the cosets. -/
 theorem sub (h : P.IsCosetAnalyticForm.{u, v} β) (h' : P.IsCosetAnalyticForm.{u, v} β') :
     P.IsCosetAnalyticForm.{u, v} fun d c ↦ β d c - β' d c := by
-  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
   simpa only [LinearMap.sub_apply, Complex.sub_re] using
-    (h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).fun_sub
-      (h' n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw)
+    (h n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw).fun_sub
+      (h' n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw)
 
 /-- A real multiple of a family analytic on the cosets is analytic on the cosets. -/
 theorem ofReal_smul (h : P.IsCosetAnalyticForm.{u, v} β) (r : ℝ) :
     P.IsCosetAnalyticForm.{u, v} fun d c ↦ (r : ℂ) • β d c := by
-  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
   simpa only [LinearMap.smul_apply, smul_eq_mul, Complex.re_ofReal_mul] using
-    analyticAt_const.fun_mul (h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw)
+    analyticAt_const.fun_mul (h n m ℓ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw)
 
 /-- The transposes of a family analytic on the cosets are analytic on the cosets: the two vectors
 range over the same block. -/
 theorem flip (h : P.IsCosetAnalyticForm.{u, v} β) :
     P.IsCosetAnalyticForm.{u, v} fun d c ↦ (β d c).flip := by
-  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
-  simpa only [LinearMap.BilinForm.flip_apply] using h n m hm ℓ θ ψ₀ hℓ O hO j hj κ hκ w hw v hv
+  intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  simpa only [LinearMap.BilinForm.flip_apply] using h n m ℓ θ ψ₀ hℓ O hO j hj κ hκ w hw v hv
 
 end IsCosetAnalyticForm
 
@@ -261,8 +259,8 @@ theorem eventually_analyticAt_chainLandauConfig_comp [ConnectedSpace G.carrier] 
   exact ⟨by rw [h0, (hU n m).1], fun σ w ↦ ((hU n m).2 σ w).comp_of_eq hf h0⟩
 
 /-- **A family of forms analytic along the analytic families of configurations through `1` is
-analytic on the cosets**, in the regime: if, on every torus of the chain which admits the step
-`n + 1` and at every level `j ≤ n`, along every family `U(p)` of configurations of the torus whose
+analytic on the cosets**, in the regime: if, on every torus of the chain
+and at every level `j ≤ n`, along every family `U(p)` of configurations of the torus whose
 values on the positive bonds are real analytic at `0` with `U(0) = 1` and values in `G^c` near `0`,
 and every family `c(p)` of currents real analytic at `0` with `c(0) = 0`, the values
 `β(U(p), c(p))(C B, C B')` of the forms at the data of the level are real analytic at `0` for all
@@ -273,7 +271,7 @@ in `x`, so that `κ 0 = 0`; no invariance and no Bloch block is used. -/
 theorem eventually_isCosetAnalyticForm_of_analyticAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ β : ∀ {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m),
         Form1 N (SequenceAverages.N0 d.S) → LinearMap.BilinForm ℂ (Form1 N (L * m)),
-      (∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n)
+      (∀ n m : ℕ, ∀ j (hj : j ≤ n)
         {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
         {U : E → Config N (P.chainScales n m).size},
         (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -288,7 +286,8 @@ theorem eventually_isCosetAnalyticForm_of_analyticAt [ConnectedSpace G.carrier] 
       P.IsCosetAnalyticForm.{u, v} β := by
   filter_upwards [eventually_analyticAt_chainLandauConfig_comp,
     eventually_isGField_levelLandauConfig] with P hU hG β hβ
-  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  have hm := P.admitsStep_chainScales n m
   obtain ⟨h1, hA⟩ := hU n m (ℓ.analyticAt 0) (map_zero ℓ)
   have hGc : ∀ᶠ x in 𝓝 (0 : F), ∀ σ w,
       P.chainLandauConfig n m (ℓ x) σ w ∈ G.complexified := by
@@ -301,7 +300,7 @@ theorem eventually_isCosetAnalyticForm_of_analyticAt [ConnectedSpace G.carrier] 
       (SequenceAverages.N0 (P.levelSeq n m j hj))).toContinuousLinearMap.analyticAt _).comp
         (κ.analyticAt 0)
   exact (Complex.reCLM.analyticAt _).comp
-    (hβ n m hm j hj hA h1 hGc hc (by rw [map_zero, map_zero]) _ _)
+    (hβ n m j hj hA h1 hGc hc (by rw [map_zero, map_zero]) _ _)
 
 /-- **The operator `H₁` of the pair of a level is real analytic in the configuration near `1`**
 (Core `def:landau-operators`(iv), `thm:landau-operators`(i); Supplement `S-prop:current-terms`(d):
@@ -454,7 +453,7 @@ theorem eventually_isCosetAnalyticForm_stepCurrentForm [ConnectedSpace G.carrier
     ∀ᶠ P in regime G L, P.IsCosetAnalyticForm.{u, v} fun d c ↦
       unitFormCurrentWith d (d.pair.stepH1 G.lieInput_of_compactSpace d.J) c := by
   filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt] with P hP
-  exact hP _ fun n m _ j hj _ _ _ _ hU h1 hUc _ hc _ ↦
+  exact hP _ fun n m j hj _ _ _ _ hU h1 hUc _ hc _ ↦
     P.analyticAt_currentForm_levelUnitData n m j hj hU h1 hUc hc
 
 variable (G L) in
@@ -466,7 +465,7 @@ theorem eventually_isCosetAnalyticForm_unitGaugeForm [ConnectedSpace G.carrier] 
     ∀ᶠ P in regime G L, P.IsCosetAnalyticForm.{u, v} fun {L _} _ d _ ↦
       unitGaugeForm L d.config d.gaugeSites := by
   filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt] with P hP
-  exact hP _ fun n m _ j hj _ _ _ _ hU h1 _ _ _ _ ↦
+  exact hP _ fun n m j hj _ _ _ _ hU h1 _ _ _ _ ↦
     P.analyticAt_unitGaugeForm_proj_levelUnitData n m j hj hU h1
 
 variable (G L) in
@@ -483,7 +482,7 @@ theorem eventually_isCosetAnalyticForm_stepBlockFormReg [ConnectedSpace G.carrie
         (d.pair.stepG1With G.lieInput_of_compactSpace
           (d.pair.gaugeParameterReg G.lieInput_of_compactSpace) c)) := by
   filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt] with P hP
-  exact hP _ fun n m _ j hj _ _ _ _ hU h1 _ _ hc hc0 ↦
+  exact hP _ fun n m j hj _ _ _ _ hU h1 _ _ hc hc0 ↦
     analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData hj hU h1 hc hc0
 
 variable (G L) in
@@ -513,8 +512,9 @@ theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [Connected
   filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_analyticAt_chainLandauConfig_comp] with P hP hPG hPR hA
-  intro n m hm F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
+  intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
   classical
+  have hm := P.admitsStep_chainScales n m
   obtain ⟨h1, hU⟩ := hA n m (ℓ.analyticAt 0) (map_zero ℓ)
   have hc : AnalyticAt ℝ (fun x ↦ LieSpace.valForm1L2 G.lieInput_of_compactSpace
       (SequenceAverages.N0 (P.levelSeq n m j hj)) (κ x)) 0 :=
