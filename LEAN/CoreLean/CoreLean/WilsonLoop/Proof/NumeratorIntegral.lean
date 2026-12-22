@@ -499,13 +499,13 @@ Lean proof (`StepData.Hyp.complexIntegral_step`) asks the regularity of the data
 field and `prop:history-regular` (`m ≥ 1`) does not apply (ledger #891).  The other hypotheses of
 `lem:step-term` hold for `ϱ₀`.
 
-**False with the present `Density.StepData.IsConstruction.support_eq`** (issue #52), by an argument
-which is only in part in Lean.  At the order `0` that clause takes the whole torus as the support of
-a step, so that the new terms vanish at every field with a large plaquette of the layer `0`, and
-`T ϱ₀` loses the mass of these fields; for `W` the indicator of the fields all of whose plaquettes
-are large the left side is `0` and the right side need not be.  The Core takes `Ω₁^∼`, formed with
-the cubes of `𝗋₁` (the third remark after `lem:old-tests`).  The statement is that of the sources
-and stays; the definition of the support is to be corrected. -/
+**The statement is expected to hold for every field `V₀`** (argued on paper; issue #52).  The
+support of the first step to a region `Ω₁` is `Ω₁^∼`, as in the third remark of the Core after
+`lem:old-tests` (`Density.StepData.IsConstruction.support_eq`, `Label.stepSupport`).  Where the
+weight of the region does not vanish its tests pass, and `lem:old-tests`(i) gives from them the
+regularity of `V₀` on `Ω₁^∼`, which is what `thm:step-identity` reads.  The region `Ω₁ = ∅` has the
+empty support and asks nothing of `V₀`: its term carries the fields with large plaquettes
+everywhere. -/
 theorem complexIntegral_step_numeratorDensity_zero (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hk : 0 < S.k)
     (hnum : 𝔇.IsStepNumbers (S.parameterSystem x).coupling 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
@@ -517,6 +517,8 @@ theorem complexIntegral_step_numeratorDensity_zero (hR : S.IsRunData 𝔇)
             (fun V ↦ (F V : ℂ)) =
           (S.numeratorDensity 𝔇 β x W hW 0 hk.le).complexIntegral
             (fun V ↦ (F (stepAverage S.cubeSystem.toScales 𝔇.c.hr 0 hk V) : ℂ)) := by
+  -- The step data of the construction exist for `ϱ₀`, with the empty support at `Ω₁ = ∅`.
+  have _ := @RunData.IsStepNumbers.exists_isConstruction_initial
   sorry
 
 /-- **`eq:step-term` for the numerator: `∫ F d(T N_n) = ∫ F ∘ M dN_n`** ([WL] `sec:two-integrals`,

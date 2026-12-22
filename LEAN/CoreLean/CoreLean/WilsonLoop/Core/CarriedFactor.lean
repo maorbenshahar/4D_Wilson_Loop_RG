@@ -280,7 +280,7 @@ variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} (ϱ : Density C G n)
 open Classical in
 /-- **The step data of the construction chosen for a density** (Core, `lem:step-term`; [WL]
 `def:construction`): step data with the numbers `O` of `lem:old-tests` and the factor `K_m` of the
-second threshold, the coupling `g_n`, the supports `W⁺` and `ε̂ = max {ε_n, δ̄_n}`
+second threshold, the coupling `g_n`, the supports `Label.stepSupport` and `ε̂ = max {ε_n, δ̄_n}`
 (`StepData.IsConstruction`), if there are any (`StepData.exists_isConstruction` gives them under
 the Core's hypotheses), and none otherwise.  The measure of the step does not depend on the choice
 (`StepData.Hyp.toMeasure_step`). -/

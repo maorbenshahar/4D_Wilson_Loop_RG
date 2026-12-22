@@ -32,7 +32,7 @@ collects them.
   `𝗋_{n+1}` within two cubes of `Ω(𝖯, 𝖰)` lie in `D₃` and off `𝖰'`;
   `Label.notMem_of_parent_mem_enlargeIter_two_newΩ`: a cube of `𝗌_{n+1}` in `Ω(𝖯, 𝖰)^{∼2}` is not
   a cube of `𝖰`; `Label.notMem_of_parent_mem_D₂`: a cube of `𝗌_{n+1}` in `D₂` is not a cube of
-  `𝖯`.
+  `𝖯`; `Label.empty_mem_newRegions`: the empty set is a region of every step.
 * `Label.StepChoice.inner_newS`: the cubes of `S_{n+1}`.
 * `HistoryTests.stepZeta_eq_zero_of_deviationTestProduct_eq_zero`: the deviation tests of the
   cubes of `Ω^{∼2} \ Ω` are factors of `ζ(Ω^c)`;
@@ -129,6 +129,20 @@ theorem notMem_of_parent_mem_D₂ {c : (C.s (ord + 1) hk).Idx}
     (hc : parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ ℓ.D₂ hk P) : c ∉ P := fun hcP ↦ by
   rw [D₂, mem_compl] at hc
   exact hc (mem_union_left _ (subset_enlarge _ (mem_refine.1 (subset_refine_meet P hcP))))
+
+variable (ℓ hk) in
+/-- **The empty set is a region of every step** (Core, `def:step-regions`, `eq:new-omega`): that of
+the pair `(𝖯, 𝖰)` with every cube of `𝗌_{n+1}` in `D₁` in `𝖯`, for which `D₂ = ∅`. -/
+theorem empty_mem_newRegions : ∅ ∈ ℓ.newRegions hk := by
+  refine mem_newRegions.2
+    ⟨_, Subset.rfl, ∅, empty_subset _, eq_empty_of_forall_notMem fun R hR ↦ ?_⟩
+  -- the cube of `𝗌_{n+1}` at the centre of a cube `R` of the region lies in `D₁`, so it is in `𝖯`
+  have hR₂ := ℓ.newΩ_subset_D₂ hk hR
+  have hc : parent (C.s (ord + 1) hk) (C.r (ord + 1) hk)
+      ((C.s (ord + 1) hk).cubeOf ((C.r (ord + 1) hk).centre R)) = R := by
+    rw [parent_cubeOf (C.s_side_dvd_r hk), cubeOf_centre]
+  exact notMem_of_parent_mem_D₂ (hc.symm ▸ hR₂)
+    (mem_refine.2 (hc.symm ▸ ℓ.D₂_subset_D₁ hk hR₂))
 
 namespace StepChoice
 
