@@ -102,7 +102,7 @@ theorem exists_regularTerms_fluctFunctional_chain [ConnectedSpace G.carrier] (hL
     ∃ K : RegularFamilyNumbers G L, ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L,
       ∃ α : RegularFamilyConstants, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ,
         IsStepRegime γ C ϑ g → ∀ n : ℕ,
-          (∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
+          P.HasLimitCoefficients ϑ g β n →
             P.HasFamilyChain K α (Fin.last n) (P.fluctFunctional g β (stepCutoff ϑ) n) := by
   obtain ⟨K, hB⟩ := exists_regularTerms_level_chain (G := G) hL h49 hsimple
   exact ⟨K, hB.mono fun P ⟨α, _, γ, hγ, C, hC, hP⟩ ↦
@@ -124,7 +124,7 @@ theorem exists_regularTermsChain_fluctFunctional [ConnectedSpace G.carrier] (hL 
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
           polarisationKappa ≤ κ ∧ ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ),
           ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g → ∀ n : ℕ,
-            (∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
+            P.HasLimitCoefficients ϑ g β n →
             ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
               Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (n + 1)
                 fun i ↦ P.fluctFunctional g β (stepCutoff ϑ) n (m + i)) := by
@@ -152,7 +152,7 @@ theorem eventually_exists_abs_fluctMoment_sub_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ K : ℝ, 0 ≤ K ∧ ∀ ϑ g β : ℕ → ℝ,
       IsStepRegime γ C ϑ g → ∀ n : ℕ,
-        (∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
+        P.HasLimitCoefficients ϑ g β n →
           ∃ f, Tendsto (P.fluctMoment ϑ g β n) atTop (𝓝 f) ∧
             ∀ m, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
               |P.fluctMoment ϑ g β n m - f| ≤
@@ -175,7 +175,7 @@ theorem eventually_exists_tendsto_fluctMoment_of_tendsto_stepMoment [ConnectedSp
     (hsimple : G.IsSimple) :
     ∀ᶠ P in regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ,
       IsStepRegime γ C ϑ g → ∀ n : ℕ,
-        (∀ i < n, Tendsto (P.stepMoment ϑ g β i) atTop (𝓝 (β (i + 1)))) →
+        P.HasLimitCoefficients ϑ g β n →
           ∃ f, Tendsto (P.fluctMoment ϑ g β n) atTop (𝓝 f) := by
   filter_upwards [eventually_exists_abs_fluctMoment_sub_le hsimple] with P ⟨γ, hγ, C, hC, K, _, h⟩
   exact ⟨γ, hγ, C, hC, fun ϑ g β hs n hβ ↦ (h ϑ g β hs n hβ).imp fun _ hf ↦ hf.1⟩
