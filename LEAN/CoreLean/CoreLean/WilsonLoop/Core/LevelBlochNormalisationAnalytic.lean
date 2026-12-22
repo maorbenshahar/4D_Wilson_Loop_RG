@@ -138,7 +138,7 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
       LieSpace G.lieInput_of_compactSpace), AnalyticAt ℝ
         (fun p (c : (P.levelSets n m j hj).coarse) ↦ unitQcLie G.lieInput_of_compactSpace P.r
           (P.chainScales n m).L (P.levelUnitData n m j hj (U p)).config c (f.ofLp c)) p₀ :=
-    fun f ↦ analyticAt_pi_iff.2 fun c ↦ hq n m hm j hj U p₀ hUG h1 hU c c.2 (f.ofLp c)
+    fun f ↦ analyticAt_pi_iff.2 fun c ↦ hq n m j hj U p₀ hUG h1 hU c c.2 (f.ofLp c)
   have hdet := AnalyticAt.linearMap_det (analyticAt_blochBlockMap_apply (ρ := ρc) (σ := ρc)
     (ψ₀ := ψ₀) (f := fun p ↦ (P.levelUnitData n m j hj (U p)).centralMap G.lieInput_of_compactSpace)
     (fun f ↦ (((PiLp.continuousLinearEquiv 2 ℝ fun _ : (P.levelSets n m j hj).coarse ↦

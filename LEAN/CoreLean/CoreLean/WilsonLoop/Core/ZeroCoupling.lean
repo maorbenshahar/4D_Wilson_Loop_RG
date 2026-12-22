@@ -496,9 +496,9 @@ theorem two_mul_B₃_mul_a₁v_pos : 0 < 2 * P.K.B₃ * P.K.a₁v :=
 
 /-- **Every torus of the chain of a setting admits the step**: `64 L^e ≤ 2L^{e+m+1}`, the number of
 points per side of `T^{(n+1)}` on `𝕋_m`, because `L ≥ 49` and the chain is shifted by `e + 1`
-(`Scales.torusChain`).  So the hypothesis `AdmitsStep` in the statements about the tori of the chain
-(`fitsBlock_of_admitsStep`, `levelMinimiser_zero` and others) always holds for the block size
-`L^e`; it records where the source asks for it. -/
+(`Scales.torusChain`).  So the statements about the tori of the chain need no hypothesis
+`AdmitsStep` for the block size `L^e`, which the source asks for; where a lemma still has it
+(`fitsBlock_of_admitsStep`, `levelMinimiser_zero` and others), it always holds. -/
 theorem admitsStep_chainScales (n m : ℕ) : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) := by
   have h49 := P.fortyNine_le_L
   rw [Scales.AdmitsStep, chainScales, Scales.cellNum_succ_torusChain]
@@ -614,11 +614,10 @@ theorem levelMinimiserField_zero {n m j : ℕ}
   GField.toConfig_injective <| by
     rw [toConfig_levelMinimiserField, P.levelMinimiser_zero h hj, GField.toConfig_one]
 
-/-- **`U_{n+1}(e^{i0}) = 1`** on a torus of the chain which admits the step, as a gauge field: the
+/-- **`U_{n+1}(e^{i0}) = 1`** on a torus of the chain, as a gauge field: the
 last level of `levelMinimiserField_zero`. -/
-theorem chainMinimiserField_zero {n m : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) : P.chainMinimiserField n m 0 = 1 :=
-  P.levelMinimiserField_zero h le_rfl
+theorem chainMinimiserField_zero {n m : ℕ} : P.chainMinimiserField n m 0 = 1 :=
+  P.levelMinimiserField_zero (P.admitsStep_chainScales n m) le_rfl
 
 end ZeroCouplingSetting
 

@@ -66,33 +66,31 @@ namespace ZeroCouplingSetting
 variable (P : ZeroCouplingSetting G L)
 
 /-- **The moved minimiser is critical** (Core `thm:minimiser`(ii), `def:minimal`(i)): on a torus
-of the chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`, for `B` near `0`,
+of the chain, at every level `j + 1 ≤ n + 1`, for `B` near `0`,
 `U_{j+1}(e^{iB})` read on the fine lattice of the torus sequence is a critical field of upstream's
 variational problem (`RetainedVariational.CriticalField`): it is the background of a step
 (`exists_eventually_isStepSetting_levelStepPoint`), which is critical
 (`DomainSeq.IsStepSetting.criticalField_stepBackground`). -/
-theorem eventually_criticalField_levelMinimiser {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+theorem eventually_criticalField_levelMinimiser {n m j : ℕ} (hj : j ≤ n) :
     ∀ᶠ B in 𝓝 0, RetainedVariational.CriticalField
       (P.levelTorus n m j hj).toSeqDom G.lieInput_of_compactSpace
       ((P.levelMinimiser n m j hj B).cast (DomainSeq.size_eq_N0 _)) := by
-  obtain ⟨ε, hεa, hset⟩ := P.exists_eventually_isStepSetting_levelStepPoint hm hj
+  obtain ⟨ε, hεa, hset⟩ := P.exists_eventually_isStepSetting_levelStepPoint hj
   filter_upwards [hset] with B hB
   exact DomainSeq.IsStepSetting.criticalField_stepBackground hB P.le_pow_e hεa
     (TransportRule.mean (P.chainScales n m) P.isLogRadius G.lieInput_of_compactSpace)
 
-/-- **The lift to the level `n + 1` is the identity near `0`**: on a torus of the chain which
-admits the step `n + 1`, `B'_{n+1}(B) = (1/i) log M^{n+1}(U_{n+1}(e^{iB})) = (1/i) log e^{iB} = B`
+/-- **The lift to the level `n + 1` is the identity near `0`**: on a torus of the chain,
+`B'_{n+1}(B) = (1/i) log M^{n+1}(U_{n+1}(e^{iB})) = (1/i) log e^{iB} = B`
 for `B` near `0` (`eventually_fieldAverage_levelMinimiserField`, `LieSpace.logChart_expChart`). -/
-theorem levelLift_last_eventuallyEq {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) :
+theorem levelLift_last_eventuallyEq {n m : ℕ} :
     P.levelLift n m (Fin.last n) =ᶠ[𝓝 0] id := by
   have hball : ∀ c : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)),
       ∀ᶠ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
           LieSpace G.lieInput_of_compactSpace in 𝓝 0, ‖LieSpace.val (B c)‖ < Real.pi := fun c ↦
     (LieSpace.continuous_norm_val_apply c).continuousAt.eventually_lt continuousAt_const
       (by simpa using Real.pi_pos)
-  filter_upwards [P.eventually_fieldAverage_levelMinimiserField hm le_rfl,
+  filter_upwards [P.eventually_fieldAverage_levelMinimiserField le_rfl,
     eventually_all.2 hball] with B hB hπ
   funext c
   rw [levelLift_apply]
@@ -126,14 +124,13 @@ end ZeroCouplingSetting
 
 /-- **The derivative of the fine lift inverts the average up to a gradient** (Supplement
 `S-lem:level-lift`(ii),(iii) at the level `n + 1`: `a_{n+1} Q_{n+1} H_{n+1} = id`, from
-`Q_k H_k B = B`): in the regime, on every torus of the chain which admits the step `n + 1`, there
+`Q_k H_k B = B`): in the regime, on every torus of the chain, there
 is a linear map `Λ` from the fields of the fine lattice to the `0`-forms of `T^{(n+1)}` with
 `(L^{n+1} Q_{n+1} - dΛ) ∘ D B'_0(0) = id`.  The lift to the level `n + 1` is the identity near `0`
 (`ZeroCouplingSetting.levelLift_last_eventuallyEq`), and its derivative is
 `(L^{n+1} Q_{n+1} - dΛ) ∘ D B'_0(0)` (`exists_hasFDerivAt_levelLift`). -/
 theorem exists_levelAverage_comp_fderiv_fineLift_eq [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∃ Λ : (Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
             (Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace),
           ((((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ) •
@@ -141,12 +138,12 @@ theorem exists_levelAverage_comp_fderiv_fineLift_eq [ConnectedSpace G.carrier] :
                   ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) -
               bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ) ∘ₗ
             (fderiv ℝ (P.fineLift n m) 0 : _ →ₗ[ℝ] _) = LinearMap.id := by
-  filter_upwards [exists_hasFDerivAt_levelLift] with P hP n m hm
-  obtain ⟨Λ, hΛ⟩ := hP n m hm (Fin.last n)
+  filter_upwards [exists_hasFDerivAt_levelLift] with P hP n m
+  obtain ⟨Λ, hΛ⟩ := hP n m (Fin.last n)
   refine ⟨Λ, ?_⟩
   have hid := (hasFDerivAt_id (𝕜 := ℝ) (0 : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
     LieSpace G.lieInput_of_compactSpace)).congr_of_eventuallyEq
-      (P.levelLift_last_eventuallyEq hm)
+      P.levelLift_last_eventuallyEq
   exact congrArg ContinuousLinearMap.toLinearMap (hΛ.unique hid)
 
 /-! ### The criticality -/
@@ -224,8 +221,8 @@ theorem ZeroCouplingSetting.curvaturePairing_fderiv_eq_zero_of_criticalField
 
 /-- **The derivative of the fine lift takes its values among the critical fields of the average**
 (Supplement `S-lem:level-lift`(ii) with `S-lem:alias-summability`(i); Core `def:minimal`(i),
-`thm:minimiser`(ii), `lem:current-expansion`): in the regime, on every torus of the chain which
-admits the step `n + 1`, for every field `B` of `T^{(n+1)}` and every field `δ` of the fine
+`thm:minimiser`(ii), `lem:current-expansion`): in the regime, on every torus of the chain,
+for every field `B` of `T^{(n+1)}` and every field `δ` of the fine
 lattice with values in `𝔤` and `Q_{n+1} δ = 0`, `⟨∂ D B'_0(0) B, ∂δ⟩ = 0` (`curvaturePairing`).
 
 The source: `D B'_0(0) = a₀ H_{n+1} - dΩ` (`S-lem:level-lift`(ii) and the gauge transformation
@@ -243,7 +240,6 @@ whose layers are those of `T^{(n+1)}`, if `Q_{n+1} δ = 0`
 (`DomainSeq.Qseq_oneC_eq_zero_of_levelAverage_eq_zero`). -/
 theorem curvaturePairing_fderiv_fineLift_eq_zero [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
             LieSpace G.lieInput_of_compactSpace)
           (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace),
@@ -251,10 +247,10 @@ theorem curvaturePairing_fderiv_fineLift_eq_zero [ConnectedSpace G.carrier] :
               ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0 →
             curvaturePairing (LieSpace G.lieInput_of_compactSpace)
               (fderiv ℝ (P.fineLift n m) 0 B) δ = 0 := by
-  filter_upwards [analyticAt_fineLift, eventually_expField_fineLift] with P hA hE n m hm
-  refine P.curvaturePairing_fderiv_eq_zero_of_criticalField (hA n m hm).differentiableAt
-    (P.fineLift_zero hm) ?_
-  filter_upwards [P.eventually_criticalField_levelMinimiser hm le_rfl, hE n m hm] with B hc he
+  filter_upwards [analyticAt_fineLift, eventually_expField_fineLift] with P hA hE n m
+  refine P.curvaturePairing_fderiv_eq_zero_of_criticalField (hA n m).differentiableAt
+    P.fineLift_zero ?_
+  filter_upwards [P.eventually_criticalField_levelMinimiser le_rfl, hE n m] with B hc he
   rwa [he]
 
 end CoreLean.WilsonLoop

@@ -69,7 +69,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 `𝐄^{(j+1)}_0` of order zero, a family of regular terms with the constants of Core
 `thm:small-field-step` by Supplement `S-lem:zero-order-family`; [WL] `lem:zero-coupling-family`
 identifies its sum with the functional of the level up to a constant): in the regime there are
-numbers `C ≥ 0` and `δ > 0` such that on every torus of the chain which admits the step `n + 1`, at
+numbers `C ≥ 0` and `δ > 0` such that on every torus of the chain, at
 every level `j + 1 ≤ n + 1`, `|Π_{μν}(x)| ≤ C e^{-δ|x̃|_∞}` (`IsExpDecay`), with the coordinates
 `x̃ ∈ (-ℓ/2, ℓ/2]^4` of `x` in the units of `T^{(j+1)}`.  The source's numbers are `C = C_9 E_0` and
 `δ = δ_4`, which depend on the constants of the construction only; `|x̃|_∞` is at most the distance
@@ -77,7 +77,6 @@ of the torus of the source. -/
 theorem exists_abs_polarisationKernel_levelFunction_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C δ : ℝ, 0 ≤ C ∧ 0 < δ ∧ ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (j : Fin (n + 1)) (μ ν : Fin 4),
           IsExpDecay C δ (polarisationKernel (P.levelFunction n m j) μ ν) := by
   refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h49 ↦ ?_
@@ -87,14 +86,14 @@ theorem exists_abs_polarisationKernel_levelFunction_le [ConnectedSpace G.carrier
   obtain ⟨C, δ, hC, hδ, hb⟩ := exists_polarisationKernel_bounds G.lieInput_of_compactSpace
     (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀
     (RetainedSmallField.le_polarisationKappa.trans hκ)
-  refine ⟨C, δ, hC, hδ, fun n m hstep j μ ν ↦ ?_⟩
-  obtain ⟨r⟩ := hrep n m hstep j
+  refine ⟨C, δ, hC, hδ, fun n m j μ ν ↦ ?_⟩
+  obtain ⟨r⟩ := hrep n m (P.admitsStep_chainScales n m) j
   exact (hb r μ ν).1
 
 /-- **The moments of the kernels of the levels** (Core `prop:polarisation`(iv),
 `eq:polarisation-moments`, for the family `𝐄^{(j+1)}_0` of order zero, Supplement
 `S-lem:zero-order-family`): in the regime there are numbers `C ≥ 0` and `δ > 0` such that on every
-torus of the chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`, the moments of the
+torus of the chain, at every level `j + 1 ≤ n + 1`, the moments of the
 kernel `Π_{μν}` of the orders `0`, `1`, `2` are `0`, `0` and `β T_{μνκλ}`, with the coefficient
 `β = β(f_{j+1})` of the level (`levelMoment`) and the tensor `T` (`polarisationTensor`), each up to
 `C e^{-δ ℓ/4}`, with the side `ℓ` of the torus in the units of `T^{(j+1)}`.  The source's numbers
@@ -102,7 +101,7 @@ are `C = C_9 E_0` and `δ = δ_4`. -/
 theorem exists_abs_polarisationKernel_levelFunction_moments_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C δ : ℝ, 0 ≤ C ∧ 0 < δ ∧ ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : Fin (n + 1)) (μ ν : Fin 4),
+      ∀ (j : Fin (n + 1)) (μ ν : Fin 4),
         |∑ x, polarisationKernel (P.levelFunction n m j) μ ν x| ≤
             C * Real.exp (-δ * (P.chainScales n m).cellNum (j + 1) / 4) ∧
           (∀ κ, |∑ x, polarisationKernel (P.levelFunction n m j) μ ν x * ((x κ).valMinAbs : ℝ)| ≤
@@ -117,8 +116,8 @@ theorem exists_abs_polarisationKernel_levelFunction_moments_le [ConnectedSpace G
   obtain ⟨C, δ, hC, hδ, hb⟩ := exists_polarisationKernel_bounds G.lieInput_of_compactSpace
     (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀
     (RetainedSmallField.le_polarisationKappa.trans hκ)
-  refine ⟨C, δ, hC, hδ, fun n m hstep j μ ν ↦ ?_⟩
-  obtain ⟨r⟩ := hrep n m hstep j
+  refine ⟨C, δ, hC, hδ, fun n m j μ ν ↦ ?_⟩
+  obtain ⟨r⟩ := hrep n m (P.admitsStep_chainScales n m) j
   exact (hb r μ ν).2
 
 /-- `cellNum (j + 1) ≥ 2 L^{m+1}` on the torus `𝕋_m` of the chain, so that the errors
@@ -164,17 +163,17 @@ theorem exists_abs_zeroCouplingCoeff_le [ConnectedSpace G.carrier] (hsimple : G.
     tendsto_zeroCouplingMoment hsimple] with P ⟨C, δ, hC, hδ, hK⟩ hlim
   refine ⟨C * expMoment 4 2 δ, mul_nonneg hC (expMoment_nonneg 2 δ), fun j ↦ ?_⟩
   refine le_of_tendsto (hlim j).abs ?_
-  filter_upwards [Scales.eventually_admitsStep_torusChain] with m hm
+  filter_upwards with m
   rw [← P.levelMoment_last, ZeroCouplingSetting.levelMoment, polarisationBeta,
     polarisationMoment_eq_sum]
-  exact abs_sum_mul_valMinAbs_mul_valMinAbs_le hδ (hK j m hm (Fin.last j) 0 1) 0 1
+  exact abs_sum_mul_valMinAbs_mul_valMinAbs_le hδ (hK j m (Fin.last j) 0 1) 0 1
 
 /-! ### The symbols of the levels -/
 
 /-- **The symbols of the polarisations of the levels at small momenta** (the proof of Supplement
 `S-prop:gaussian-total`, "The symbols", for the part `Π_{j+1}`): in the regime there are a number
 `C ≥ 0` and numbers `ε(m) ≥ 0`, `ε(m) → 0` along the chain, such that on every torus `𝕋_m` of the
-chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1` and every momentum `θ` of
+chain, at every level `j + 1 ≤ n + 1` and every momentum `θ` of
 `T^{(j+1)}`, `‖Π̂_{j+1}(θ) - β_{j+1}(|θ|² δ_{μν} - θ_μ θ_ν)‖ ≤ C|θ|³ + ε(m)`, with the coefficient
 `β_{j+1}` of the level (`levelMoment`).  The expansion of `e^{iθ·x̃}` to the second order
 (`norm_sum_mul_planeWave_sub_le_of_moments`), with the decay and the moments of the kernel
@@ -185,7 +184,6 @@ theorem exists_norm_polarisationSymbol_levelFunction_sub_le [ConnectedSpace G.ca
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∃ ε : ℕ → ℝ,
       Tendsto ε atTop (𝓝 0) ∧ (∀ m, 0 ≤ ε m) ∧ ∀ n m : ℕ,
-        (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
           ∀ (j : Fin (n + 1)) (θ : Site ((P.chainScales n m).cellNum (j + 1))),
             ‖polarisationSymbol (P.levelFunction n m j) (planeWave θ) -
                 (P.levelMoment n m j : ℂ) • transverseSymbol (momentum θ)‖ ≤
@@ -198,8 +196,9 @@ theorem exists_norm_polarisationSymbol_levelFunction_sub_le [ConnectedSpace G.ca
   have hS := expMoment_nonneg (d := 4) 3 δ₁
   refine ⟨4 * (C₁ * 8 * expMoment 4 3 δ₁ / 6), by positivity,
     fun m ↦ 4 * (c * (C₂ * Real.exp (-δ₂ * (L : ℝ) ^ (m + 1) / 2))), ?_,
-    fun m ↦ by positivity, fun n m h j θ ↦ ?_⟩
+    fun m ↦ by positivity, fun n m j θ ↦ ?_⟩
   · simpa using ((P.tendsto_exp_neg_mul_pow_div_two hδ₂).const_mul C₂).const_mul c |>.const_mul 4
+  have h := P.admitsStep_chainScales n m
   set p := momentum θ
   set s := ∑ i, |p i|
   set ρ := ∑ μ, p μ ^ 2
@@ -224,9 +223,9 @@ theorem exists_norm_polarisationSymbol_levelFunction_sub_le [ConnectedSpace G.ca
           (P.levelMoment n m j : ℂ) • transverseSymbol p) μ ν‖ ≤
         C₁ * 8 * expMoment 4 3 δ₁ / 6 * ρ ^ (3 / 2 : ℝ) +
           c * (C₂ * Real.exp (-δ₂ * (L : ℝ) ^ (m + 1) / 2)) := by
-    obtain ⟨h₀, h₁, h₂⟩ := hM n m h j μ ν
+    obtain ⟨h₀, h₁, h₂⟩ := hM n m j μ ν
     have key := norm_sum_mul_planeWave_sub_le_of_moments (A := fun κ l ↦
-        P.levelMoment n m j * polarisationTensor μ ν κ l) hδ₁ (hK n m h j μ ν) h₀ h₁
+        P.levelMoment n m j * polarisationTensor μ ν κ l) hδ₁ (hK n m j μ ν) h₀ h₁
       (fun κ l ↦ by rw [← polarisationMoment_eq_sum]; exact h₂ κ l) θ
     have e : (polarisationSymbol (P.levelFunction n m j) (planeWave θ) -
         (P.levelMoment n m j : ℂ) • transverseSymbol p) μ ν =

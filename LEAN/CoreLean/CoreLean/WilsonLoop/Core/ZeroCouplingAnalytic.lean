@@ -13,7 +13,7 @@ torus `𝕋_m` of the chain for the step `n + 1` (`ZeroCouplingSetting.levelFunc
 `F_m`, has the polarisation coefficients which define the coefficients `b_{n+1}` at zero coupling
 ([WL] `eq:beta-split`, `lem:zero-coupling-family`), and whose polarisations enter the proof of
 Supplement `S-prop:gaussian-total`, are analytic at `B = 0`, in the regime of the settings and on
-every torus of the chain which admits the step.  This file proves it from three analytic inputs of
+every torus of the chain.  This file proves it from three analytic inputs of
 the Core, stated here at every level as named theorems about the defined objects, all three
 proved:
 
@@ -340,7 +340,7 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
 /-- **The maps `L q_c` of `𝔤` of the step are analytic in the configuration near `1`** (Core,
 `lem:unit-average-bond`(i): `F(B)(c)`, hence its linear part `L Q̃`, is holomorphic in the
 configuration; `L q_c = L Q̃ ∘ δ_{b_0(c)}` at `V^{(j)} = M^j(U)`), in the regime, at every level
-`j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`: along a family `U(p)`
+`j + 1 ≤ n + 1` of every torus of the chain: along a family `U(p)`
 of configurations of the torus, with values in `G` near `p₀`, whose values on the positive bonds
 are analytic at `p₀`, with `U(p₀) = 1`, the real linear maps `L q_c` of `𝔤` (`unitQcLie`) at the
 average `V^{(j)}` of the data of the step at `U(p)` are analytic at `p₀`, at every bond `c` of
@@ -351,7 +351,7 @@ This is the case of the data of the step on the torus of the chain of
 regime, the step, the values in `G` and `c ∈ 𝖼(𝕋)` are not needed; they are kept so that the
 statement has the form of the other inputs of `analyticAt_levelNormalisation_levelMinimiser`. -/
 theorem analyticAt_unitQcLie_levelUnitData :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
         (U : E → Config N (P.chainScales n m).size) (p₀ : E),
         (∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.carrier) →
@@ -359,7 +359,7 @@ theorem analyticAt_unitQcLie_levelUnitData :
         ∀ c ∈ (P.levelSets n m j hj).coarse, ∀ X : LieSpace G.lieInput_of_compactSpace,
           AnalyticAt ℝ (fun p ↦ unitQcLie G.lieInput_of_compactSpace P.r (P.chainScales n m).L
             (P.levelUnitData n m j hj (U p)).config c X) p₀ :=
-  Eventually.of_forall fun P n m _ j hj _ _ _ _ _ _ h1 hU c _ X ↦
+  Eventually.of_forall fun P n m j hj _ _ _ _ _ _ h1 hU c _ X ↦
     (P.levelTorus n m j hj).analyticAt_unitQcLie_config_stepData (Nat.succ_le_succ hj) _
         P.isLogRadius.pos P.isLogRadius.lt_one.le hU h1 c X
 
@@ -368,8 +368,8 @@ end ZeroCouplingSetting
 /-! ### `Z^{(j)}(U_{j+1}(e^{iB}))` and its logarithm -/
 
 /-- **`B ↦ Z^{(j)}(U_{j+1}(e^{iB}))` is analytic at `0`** ([WL] `lem:zero-coupling-family`), in
-the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1` (`analyticAt_gaussianNormalisation_of_isRealUnitAverage`): for `B` near `0`,
+the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain
+(`analyticAt_gaussianNormalisation_of_isRealUnitAverage`): for `B` near `0`,
 `Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` at `U_{j+1}(e^{iB})`
 (`ZeroCouplingSetting.levelNormalisation_eq` in the real setting of
 `eventually_isRealUnitAverage_posDef_levelMinimiser`).  The determinants are analytic in `B`
@@ -381,24 +381,24 @@ integral is analytic in the form, positive definite at `0`
 `ZeroCouplingSetting.analyticAt_unitRealForm_levelUnitData`). -/
 theorem analyticAt_levelNormalisation_levelMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         AnalyticAt ℝ (fun B ↦ P.levelNormalisation n m j hj (P.levelMinimiser n m j hj B)) 0 := by
   filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser,
     ZeroCouplingSetting.analyticAt_unitRealForm_levelUnitData,
     ZeroCouplingSetting.analyticAt_unitQcLie_levelUnitData,
-    eventually_isRealUnitAverage_posDef_levelMinimiser] with P hU hΓ hq hR n m hm j hj
+    eventually_isRealUnitAverage_posDef_levelMinimiser] with P hU hΓ hq hR n m j hj
+  have hm := P.admitsStep_chainScales n m
   have h1 := P.levelMinimiser_zero hm hj
   have hG : ∀ B σ w, P.levelMinimiser n m j hj B σ w ∈ G.carrier := fun _ _ _ ↦
     DomainSeq.stepBackground_apply_mem ..
   exact analyticAt_gaussianNormalisation_of_isRealUnitAverage G.lieInput_of_compactSpace
     (Nat.succ_le_succ hj) ((hR n m hm j hj).mono fun _ h ↦ h.1) (hR n m hm j hj).self_of_nhds.2
     (hΓ n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
-    (hq n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
+    (hq n m j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
 
 /-- **The functionals of the levels are analytic at `0`** ([WL] `lem:zero-coupling-family`, whose
 polarisation reads the second derivatives of the functional at `0`), in the regime, at every level
-`j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`:
-`B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` is analytic at `0`
+`j + 1 ≤ n + 1` of every torus of the chain: `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` is analytic at `0`
 (`analyticAt_levelNormalisation_levelMinimiser`: the closed form
 `Z^{(j)} = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` of `lem:zero-coupling-family` near `0`, with the
 moved minimiser analytic in `B` (Core `thm:background-field`(iii)) and `Γ`, `L q_c` analytic along
@@ -409,35 +409,33 @@ the analytic families of gauge fields through `1` (Core `thm:unit-lattice`(iii),
 (`contDiffAt_levelFunction`). -/
 theorem analyticAt_levelFunction [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelFunction n m j) 0 := by
   filter_upwards [analyticAt_levelNormalisation_levelMinimiser,
-    eventually_pos_gaussianNormalisation_torusMovedMinimiser] with P hZ hpos n m hm j
-  exact (analyticAt_log (hpos n m hm j j.is_le).self_of_nhds).comp
+    eventually_pos_gaussianNormalisation_torusMovedMinimiser] with P hZ hpos n m j
+  exact (analyticAt_log (hpos n m j j.is_le).self_of_nhds).comp
     (f := fun B ↦ P.levelNormalisation n m j j.is_le (P.levelMinimiser n m j j.is_le B))
-    (hZ n m hm j j.is_le)
+    (hZ n m j j.is_le)
 
 /-- The functionals of the levels are of class `C²` at `0`, in the regime, at every level of every
-torus of the chain which admits the step (`analyticAt_levelFunction`): the hypothesis of the API of
+torus of the chain (`analyticAt_levelFunction`): the hypothesis of the API of
 the polarisation (`polarisation_eq_deriv_deriv`, `polarisationBeta_add`). -/
 theorem contDiffAt_levelFunction [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j : Fin (n + 1), ContDiffAt ℝ 2 (P.levelFunction n m j) 0 :=
-  analyticAt_levelFunction.mono fun _ h n m hm j ↦ (h n m hm j).contDiffAt
+  analyticAt_levelFunction.mono fun _ h n m j ↦ (h n m j).contDiffAt
 
-/-- **`F_m` is analytic at `0`**, in the regime, on every torus of the chain which admits the step
-`n + 1`: the last level of `analyticAt_levelFunction`. -/
+/-- **`F_m` is analytic at `0`**, in the regime, on every torus of the chain:
+the last level of `analyticAt_levelFunction`. -/
 theorem analyticAt_zeroCouplingFunction [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → AnalyticAt ℝ (P.chainFunction n m) 0 :=
-  analyticAt_levelFunction.mono fun _ h n m hm ↦ h n m hm (Fin.last n)
+      AnalyticAt ℝ (P.chainFunction n m) 0 :=
+  analyticAt_levelFunction.mono fun _ h n m ↦ h n m (Fin.last n)
 
 /-- `F_m` is of class `C²` at `0`, in the regime, on every torus of the chain which admits the
 step: the last level of `contDiffAt_levelFunction`. -/
 theorem contDiffAt_zeroCouplingFunction [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ContDiffAt ℝ 2 (P.chainFunction n m) 0 :=
-  contDiffAt_levelFunction.mono fun _ h n m hm ↦ h n m hm (Fin.last n)
+  contDiffAt_levelFunction.mono fun _ h n m _ ↦ h n m (Fin.last n)
 
 end CoreLean.WilsonLoop

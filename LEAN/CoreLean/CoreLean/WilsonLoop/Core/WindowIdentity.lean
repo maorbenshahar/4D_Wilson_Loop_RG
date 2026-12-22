@@ -271,8 +271,8 @@ theorem contDiffAt_gaussianTotal [ConnectedSpace G.carrier] :
   change ContDiffAt ℝ 2 (fun B ↦ ∑ j : Fin (n + 1),
     Real.log (P.levelNormalisation n m j j.is_le (P.chainMinimiser n m B))) 0
   refine ContDiffAt.sum fun j _ ↦
-    hC n m h j (fun U ↦ Real.log (P.levelNormalisation n m j j.is_le U)) ?_ (hf n m h j)
-  exact (P.eventually_levelNormalisation_gauge_levelMinimiser h j).mono
+    hC n m j (fun U ↦ Real.log (P.levelNormalisation n m j j.is_le U)) ?_ (hf n m j)
+  exact (P.eventually_levelNormalisation_gauge_levelMinimiser j).mono
     fun B' hB' u hu ↦ congrArg Real.log (hB' u hu)
 
 /-- **The functionals of the levels on a set of pairs in closed form near `0`** (Supplement

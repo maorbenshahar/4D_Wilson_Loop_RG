@@ -87,23 +87,24 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 /-- **`e^{iB'_{j+1}(B)} = M^{j+1}(U_{n+1}(e^{iB}))` near `B = 0`** (the definition of the lift,
 Supplement `S-lem:level-lift`, inverted by `lem:logarithm`(ii)): in the regime, on every torus of
-the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, the data `e^{iB'}` of
+the chain and at every level `j + 1 ≤ n + 1`, the data `e^{iB'}` of
 the lift `B' = B'_{j+1}(B)` (`levelLift`) are the averages of the order `j + 1` of the moved
 minimiser, which lie in the ball of the logarithm near `B = 0` (`analyticAt_levelMinimiser`,
 `analyticAt_fieldAverage_apply`, `expField_logField`). -/
 theorem eventually_expField_levelLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+      ∀ j : Fin (n + 1),
         ∀ᶠ B in 𝓝 0, expField G.lieInput_of_compactSpace 1 (P.levelLift n m j B) =
           fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (P.succ_le_chainScales_k m j)
             (P.chainMinimiserField n m B) := by
-  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m h j
-  have h1 := P.chainMinimiserField_zero h
+  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m j
+  have h1 := P.chainMinimiserField_zero (n := n) (m := m)
   have hnear (μ : Fin 4) (x : Site ((P.chainScales n m).cellNum (j + 1))) :
       ∀ᶠ B in 𝓝 0, ‖((fieldAverage (P.chainScales n m) P.isLogRadius (j + 1)
         (P.succ_le_chainScales_k m j) (P.chainMinimiserField n m B) μ x :
           (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ P.r := by
-    refine (((analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m h n le_rfl σ w) h1
+    have hm := P.admitsStep_chainScales n m
+    refine (((analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m hm n le_rfl σ w) h1
       _ μ x).continuousAt.sub continuousAt_const).norm.eventually (Iic_mem_nhds ?_))
     change ‖((fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (P.succ_le_chainScales_k m j)
       (P.chainMinimiserField n m 0) μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -118,7 +119,7 @@ theorem eventually_expField_levelLift [ConnectedSpace G.carrier] :
 
 /-- **`U_{n+1}(e^{iB})` is a gauge transform of `U_{j+1}(e^{iB'_{j+1}(B)})`** (Core
 `lem:minimal-sums`(ii); Supplement `S-lem:level-lift`(i), its second assertion): in the regime, on
-every torus of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, for the
+every torus of the chain and at every level `j + 1 ≤ n + 1`, for the
 real fields `B` of `T^{(n+1)}` near `0` there is a gauge transformation `u` of the fine lattice
 with values in `G` such that the moved minimiser `U_{n+1}(e^{iB})` (`chainMinimiser`) is the
 transform by `u` of the moved minimiser `U_{j+1}(e^{iB'})` of the level (`levelMinimiser`) at the
@@ -135,14 +136,15 @@ of the moved minimiser, for which the passage through Core `lem:problem-covarian
 needed. -/
 theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
+      ∀ j : Fin (n + 1),
         ∀ᶠ B in 𝓝 (0 : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
             LieSpace G.lieInput_of_compactSpace),
           ∃ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
             (∀ x, u x ∈ G.carrier) ∧
               P.chainMinimiser n m B =
                 (P.levelMinimiser n m j j.is_le (P.levelLift n m j B)).gauge u := by
-  filter_upwards [eventually_expField_levelLift] with P hexp n m hm j
+  filter_upwards [eventually_expField_levelLift] with P hexp n m j
+  have hm := P.admitsStep_chainScales n m
   have hB₃ := P.K.one_le_B₃
   have ha₁ := P.K.a₁v_pos
   have ha₀ : 2 * P.K.B₃ * P.K.a₁v ≤ regAvgSmallConst G P.r L :=
@@ -153,7 +155,7 @@ theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace
     P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))
   have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
-  filter_upwards [hexp n m hm j, Data.eventually_isRegularData_expLayer (hr := P.isLogRadius)
+  filter_upwards [hexp n m j, Data.eventually_isRegularData_expLayer (hr := P.isLogRadius)
     (D := P.chainTorus n m) (W := Finset.univ) G.lieInput_of_compactSpace (n + 1)
     (by positivity : 0 < P.K.a₁v / (2 * P.K.B₃))]
     with B hexpB hreg

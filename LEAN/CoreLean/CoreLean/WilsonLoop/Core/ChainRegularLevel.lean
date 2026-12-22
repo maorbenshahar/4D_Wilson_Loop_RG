@@ -403,7 +403,7 @@ theorem eventually_mem_chainRegularLevel_expChart {n m j : ℕ}
           (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) (Nat.succ_le_succ hj)
             (GField.expChart B)) = GField.expChart B := by
-  filter_upwards [P.eventually_fieldAverage_levelMinimiserField hm hj,
+  filter_upwards [P.eventually_fieldAverage_levelMinimiserField hj,
     P.eventually_mem_regularFields_levelMinimiserField hm hj hα] with B hW hreg
   rw [← P.levelMinimiserField_eq_torusBackground n m j hj]
   have hW' : fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (Nat.succ_le_succ hj)
