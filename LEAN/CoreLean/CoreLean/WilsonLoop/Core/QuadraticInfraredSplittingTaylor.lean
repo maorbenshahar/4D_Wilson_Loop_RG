@@ -108,6 +108,60 @@ theorem integrableOn_potDeriv (μ : Fin (n + 1)) (ξ : EuclideanSpace ℝ (Fin (
     (singleton_subset_iff.2 (mem_ball_self hρ)))).integrableOn_compact hK).mono_set
     (sdiff_subset_sdiff_right (ball_subset_closedBall.trans closedBall_subset_cube))
 
+/-- The structure depends on `Q` on the zone off `0` only. -/
+def congr {Q' : EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1)) → V}
+    (hQ : ∀ ξ, ∀ ℓ ∈ cube (Fin (n + 1)) π, ℓ ≠ 0 → Q' ℓ ξ = Q ℓ ξ) :
+    QuadraticInfraredDivergence Q' :=
+  { h with eq_sum := fun ξ ℓ hℓ h0 ↦ (hQ ξ ℓ hℓ h0).trans (h.eq_sum ξ ℓ hℓ h0) }
+
+/-- **Total derivatives of scalar potentials with fixed coefficients**: a constructor of
+`QuadraticInfraredDivergence` from finitely many complex potentials `φ_{ij}(ξ, ·)`, periodic in
+the direction `e_i`, with partial derivatives `ψ_{ij}(ξ, ·)` continuous on the zone off `0` and
+bounds `|φ_{ij}(ξ, ℓ)| ≤ c_j |ξ|² |ℓ|^{1-d}`, and vectors `S_{ij}`: if
+`Q(ℓ, ξ) = Σ_i Σ_j ψ_{ij}(ξ, ℓ) S_{ij}` on the zone off `0`, then `Q` is the sum of the partial
+derivatives of the potentials `Φ_i(ξ, ℓ) = Σ_j φ_{ij}(ξ, ℓ) S_{ij}`.  The source's form
+`Σ_{μν} C_{μν} ∂_{ℓ_μ} Φ_ν` of Supplement `S-prop:bare-polarisation`, Step 3, with scalar `Φ_ν`
+and matrices `C_{μν}`. -/
+def ofSumSMul [NormedSpace ℂ V] [IsScalarTower ℝ ℂ V] {J : Type*} [Fintype J]
+    (φ ψ : Fin (n + 1) → J → EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1)) → ℂ)
+    (S : Fin (n + 1) → J → V) (c : J → ℝ) (hc : ∀ j, 0 ≤ c j)
+    (hadd : ∀ i j ξ ℓ, φ i j ξ (ℓ + (2 * π) • EuclideanSpace.single i 1) = φ i j ξ ℓ)
+    (hderiv : ∀ i j ξ, ∀ ℓ ∈ cube (Fin (n + 1)) π, ℓ ≠ 0 →
+      HasLineDerivAt ℝ (φ i j ξ) (ψ i j ξ ℓ) ℓ (EuclideanSpace.single i 1))
+    (hcont : ∀ i j ξ, ContinuousOn (ψ i j ξ) (cube (Fin (n + 1)) π \ {0}))
+    (hnorm : ∀ i j ξ, ∀ ℓ ∈ cube (Fin (n + 1)) π, ℓ ≠ 0 →
+      ‖φ i j ξ ℓ‖ ≤ c j * ‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-(n : ℝ)))
+    (hQ : ∀ ξ, ∀ ℓ ∈ cube (Fin (n + 1)) π, ℓ ≠ 0 → Q ℓ ξ = ∑ i, ∑ j, ψ i j ξ ℓ • S i j) :
+    QuadraticInfraredDivergence Q where
+  const := ∑ i, ∑ j, c j * ‖S i j‖
+  const_nonneg := Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun j _ ↦
+    mul_nonneg (hc j) (norm_nonneg _)
+  pot i ξ ℓ := ∑ j, φ i j ξ ℓ • S i j
+  potDeriv i ξ ℓ := ∑ j, ψ i j ξ ℓ • S i j
+  pot_add i ξ ℓ := Finset.sum_congr rfl fun j _ ↦ by rw [hadd]
+  hasLineDerivAt_pot i ξ ℓ hℓ h0 :=
+    HasDerivAt.fun_sum fun j _ ↦ HasDerivAt.smul_const (hderiv i j ξ ℓ hℓ h0) (S i j)
+  continuousOn_potDeriv i ξ :=
+    continuousOn_finsetSum _ fun j _ ↦ (hcont i j ξ).smul continuousOn_const
+  norm_pot_le i ξ ℓ hℓ h0 := by
+    have h₁ : ∑ j, ‖φ i j ξ ℓ • S i j‖ ≤
+        ∑ j, c j * ‖S i j‖ * (‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-(n : ℝ))) := Finset.sum_le_sum fun j _ ↦ by
+      rw [norm_smul]
+      calc ‖φ i j ξ ℓ‖ * ‖S i j‖ ≤ c j * ‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-(n : ℝ)) * ‖S i j‖ := by
+            gcongr
+            exact hnorm i j ξ ℓ hℓ h0
+        _ = c j * ‖S i j‖ * (‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-(n : ℝ))) := by ring
+    have h₂ : ∑ j, c j * ‖S i j‖ ≤ ∑ i, ∑ j, c j * ‖S i j‖ :=
+      Finset.single_le_sum (f := fun i ↦ ∑ j, c j * ‖S i j‖)
+        (fun _ _ ↦ Finset.sum_nonneg fun j _ ↦ mul_nonneg (hc j) (norm_nonneg _))
+        (Finset.mem_univ i)
+    rw [← Finset.sum_mul] at h₁
+    calc ‖∑ j, φ i j ξ ℓ • S i j‖ ≤ ∑ j, ‖φ i j ξ ℓ • S i j‖ := norm_sum_le _ _
+      _ ≤ (∑ j, c j * ‖S i j‖) * (‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-(n : ℝ))) := h₁
+      _ ≤ (∑ i, ∑ j, c j * ‖S i j‖) * (‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-(n : ℝ))) := by gcongr
+      _ = (∑ i, ∑ j, c j * ‖S i j‖) * ‖ξ‖ ^ 2 * ‖ℓ‖ ^ (-(n : ℝ)) := (mul_assoc _ _ _).symm
+  eq_sum := hQ
+
 end QuadraticInfraredDivergence
 
 /-! ### The splitting from the Taylor expansion -/

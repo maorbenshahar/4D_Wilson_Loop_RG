@@ -20,8 +20,9 @@ Here it is read off the explicit symbols (`bareCovariantDerivativeSymbols`,
 `bareAdjointCovariantDerivativeSymbols`), and carried to the ghost family `Dᵀ D`, to its inverses
 off the zeros `2πℤ⁴` of the lattice Laplacian, and to `D + 2ι`, by the calculus of the identity.
 At zero external momentum it gives the vertices at the constant fields as the derivatives of the
-symbols at `U = 1` in the loop momentum (`hasLineDerivAt_bareGhostInverseSymbols_f₀`, …), the
-form in which Step 3 uses the gauge covariance at a constant background.
+symbols at `U = 1` in the loop momentum
+(`VertexSymbols.IsContDiffOff.hasLineDerivAt_f₀_comp_single`), the form in which Step 3 uses the
+gauge covariance at a constant background.
 
 ## Main definitions
 
@@ -36,7 +37,9 @@ form in which Step 3 uses the gauge covariance at a constant background.
 * `hasWardIdentityAt_bareGhostInverseSymbols`: the Ward identity of `(Dᵀ D)⁻¹`, at the momenta
   whose internal lines avoid `2πℤ⁴`; `eventually_hasWardIdentityAt_bareGhostInverseSymbols` near
   zero external momentum.
-* `hasLineDerivAt_bareGhostInverseSymbols_f₀`: `∂_μ s(p')⁻¹ ⁅X, ·⁆ = i (Dᵀ D)⁻¹_1(p', 0)_{μX}`.
+* `cellAd_realForm_incl_comp`, `fderiv_adField_expChart_zero_apply`: the bracket on a cell is the
+  complex extension of the derivative of the constant gauge transformations `Ad(e^{iβ})` of the
+  fields at `β = 0`.
 
 ## References
 
@@ -66,6 +69,44 @@ def cellAd (D : Type*) (X : LieSpace hG) : Module.End ℂ (D → G.lieCSubmodule
 theorem cellAd_apply {D : Type*} (X : LieSpace hG) (u : D → G.lieCSubmodule hG) (d : D) :
     cellAd hG D X u d = extendAd hG X (u d) :=
   rfl
+
+/-- On the real fields the bracket on a cell is the bracket of `𝔤` at each point. -/
+theorem cellAd_realForm_incl_comp {D : Type*} (X : LieSpace hG) (B : D → LieSpace hG) :
+    cellAd hG D X (fun d ↦ (LieSpace.realForm hG).incl (B d)) =
+      fun d ↦ (LieSpace.realForm hG).incl ⁅X, B d⁆ :=
+  funext fun d ↦ by rw [cellAd_apply, extendAd_realForm_incl]
+
+/-- **The bracket on a cell is the complex extension of the derivative of the adjoint action**
+at each point: `cellAd X = (D Ad(e^{i·})(0)[X])^c` on the values
+(`extendHom_fderiv_adExp_zero`). -/
+theorem cellAd_eq_compLeft_extendHom_fderiv_adExp (D : Type*) (X : LieSpace hG) :
+    cellAd hG D X = ((LieSpace.realForm hG).extendHom (LieSpace.realForm hG)
+      (fderiv ℝ (LieSpace.adExp hG) 0 X : LieSpace hG →ₗ[ℝ] LieSpace hG)).compLeft D := by
+  rw [extendHom_fderiv_adExp_zero, cellAd]
+
+/-- **The bracket is the derivative of the constant gauge transformations** (Core
+`lem:covariance`; Supplement `S-prop:bare-polarisation`, Step 3): the derivative at `β = 0`, in
+the direction `X`, of the constant gauge transformation `B ↦ Ad(e^{iβ}) ∘ B` of the real fields
+on a cell (`adField`) is `B ↦ ⁅X, B ·⁆`, whose complex extension is `cellAd hG D X`
+(`cellAd_realForm_incl_comp`).  So the Ward identity at zero external momentum
+(`VertexSymbols.HasWardIdentityAt.f₀_comp_eq_comp_f₀`) is the covariance under the constant gauge
+transformations to first order. -/
+theorem fderiv_adField_expChart_zero_apply {D : Type*} [Finite D] (X : LieSpace hG)
+    (B : D → LieSpace hG) :
+    fderiv ℝ (fun β : LieSpace hG ↦ adField hG D (LieSpace.expChart β) B) 0 X =
+      fun d ↦ ⁅X, B d⁆ := by
+  have := Fintype.ofFinite D
+  have hd (d : D) : HasFDerivAt (fun β : LieSpace hG ↦ LieSpace.adExp hG β (B d))
+      ((ContinuousLinearMap.apply ℝ (LieSpace hG) (B d)).comp (fderiv ℝ (LieSpace.adExp hG) 0))
+      0 :=
+    (ContinuousLinearMap.apply ℝ (LieSpace hG) (B d)).hasFDerivAt.comp (0 : LieSpace hG)
+      ((LieSpace.contDiffAt_adExp (n := 1) 0).differentiableAt one_ne_zero).hasFDerivAt
+  have h : HasFDerivAt (fun β : LieSpace hG ↦ adField hG D (LieSpace.expChart β) B)
+      (ContinuousLinearMap.pi fun d ↦ (ContinuousLinearMap.apply ℝ (LieSpace hG) (B d)).comp
+        (fderiv ℝ (LieSpace.adExp hG) 0)) 0 := hasFDerivAt_pi.2 hd
+  rw [h.fderiv]
+  funext d
+  simp [LieSpace.fderiv_adExp_zero_apply]
 
 /-! ### The Ward identity of `D`, `Dᵀ` and `Dᵀ D` -/
 
@@ -224,18 +265,6 @@ theorem eventually_hasWardIdentityAt_bareGhostInverseSymbols (X : LieSpace hG)
   exact hasWardIdentityAt_bareGhostInverseSymbols hG X
     (ofReal_Del0_ofLp_ne_zero hp) (ofReal_Del0_ofLp_ne_zero h₁)
     (ofReal_Del0_ofLp_ne_zero h₂)
-
-/-- **The vertex of `(Dᵀ D)⁻¹` at a constant field is the derivative of the propagator in the
-loop momentum** (Supplement `S-prop:bare-polarisation`, Step 3: "`[x_μ, P]` has the symbol
-`i ∂_{ℓ_μ} P`"), at a fibre off `2πℤ⁴`: weakly,
-`∂_μ (s(p')⁻¹ ⁅X, ·⁆) = i (Dᵀ D)⁻¹_1(p', 0)_{μX}`
-(`VertexSymbols.IsContDiffOff.hasLineDerivAt_f₀_comp_single`). -/
-theorem hasLineDerivAt_bareGhostInverseSymbols_f₀ (hp : p' ∉ cubicLattice (Fin 4) π) (μ : Fin 4)
-    (X : LieSpace hG) (φ : Module.End ℂ (Unit → G.lieCSubmodule hG) →ₗ[ℂ] ℂ) :
-    HasLineDerivAt ℝ (fun q ↦ φ ((bareGhostInverseSymbols hG).f₀ q ∘ₗ cellAd hG Unit X))
-      (Complex.I * φ ((bareGhostInverseSymbols hG).s₁ p' 0 μ X)) p' (EuclideanSpace.single μ 1) :=
-  (isContDiffOff_bareGhostInverseSymbols hG).hasLineDerivAt_f₀_comp_single hp
-    (eventually_hasWardIdentityAt_bareGhostInverseSymbols hG X hp) μ φ
 
 end ZeroMomentum
 

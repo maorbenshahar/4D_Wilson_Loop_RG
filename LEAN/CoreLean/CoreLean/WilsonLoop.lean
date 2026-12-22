@@ -65,6 +65,7 @@ import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannels
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorOuter
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorQuadratic
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorZeroMomentum
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFamilies
@@ -347,6 +348,7 @@ import CoreLean.WilsonLoop.Core.HessianNearOne
 import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
 import CoreLean.WilsonLoop.Core.HessianPlaquetteVertex
 import CoreLean.WilsonLoop.Core.HessianStencil
+import CoreLean.WilsonLoop.Core.HessianSymbolQuadraticPart
 import CoreLean.WilsonLoop.Core.HessianTranslation
 import CoreLean.WilsonLoop.Core.HessianVertexBlock
 import CoreLean.WilsonLoop.Core.History

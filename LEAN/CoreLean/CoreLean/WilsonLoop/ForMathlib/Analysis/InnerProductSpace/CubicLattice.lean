@@ -39,6 +39,8 @@ singularities of the symbols.
   `EuclideanSpace.isCompact_cube`, `EuclideanSpace.volume_cube`: it is compact, of volume
   `(2a)^#ι`; `EuclideanSpace.interior_cube`, `EuclideanSpace.volume_frontier_cube`: its interior
   is the open cube and its boundary is a null set.
+* `EuclideanSpace.eq_zero_of_mem_cube_of_mem_cubicLattice`: for `a > 0` the only point of the
+  lattice in the cube is `0`.
 * `EuclideanSpace.two_mul_abs_le_norm_of_mem_cubicLattice`,
   `EuclideanSpace.two_mul_abs_le_infDist_of_mem_cubicLattice`: the nonzero points of the lattice
   have norm at least `2|a|`, and a point of the lattice off a subgroup `L` of it is at distance at
@@ -145,6 +147,26 @@ theorem mem_cubeIco {x : EuclideanSpace ℝ ι} : x ∈ cubeIco ι a ↔ ∀ i, 
 
 theorem cubeIco_subset_cube : cubeIco ι a ⊆ cube ι a := fun _ hx i ↦
   abs_le.2 ⟨(hx i).1, (hx i).2.le⟩
+
+/-- **The only point of the lattice `2a ℤ^ι` in the cube `[-a, a]^ι` is `0`**, for `a > 0`: a
+coordinate `2na` with `|2na| ≤ a` has `n = 0`. -/
+theorem eq_zero_of_mem_cube_of_mem_cubicLattice (ha : 0 < a) {x : EuclideanSpace ℝ ι}
+    (hx : x ∈ cube ι a) (hx' : x ∈ cubicLattice ι a) : x = 0 := by
+  ext i
+  obtain ⟨n, hn⟩ := mem_cubicLattice.1 hx' i
+  have hi := hx i
+  rw [← hn, abs_mul, abs_of_pos (by positivity : 0 < 2 * a)] at hi
+  have hn₁ : |(n : ℝ)| < 1 := by
+    by_contra! h
+    nlinarith
+  have hn₀ : n = 0 := Int.abs_lt_one_iff.1 (by exact_mod_cast hn₁)
+  simp [← hn, hn₀]
+
+/-- A point of the cube `[-a, a]^ι` other than `0` is off the lattice `2a ℤ^ι`, for `a > 0`
+(`eq_zero_of_mem_cube_of_mem_cubicLattice`). -/
+theorem notMem_cubicLattice_of_mem_cube (ha : 0 < a) {x : EuclideanSpace ℝ ι}
+    (hx : x ∈ cube ι a) (h0 : x ≠ 0) : x ∉ cubicLattice ι a :=
+  fun h ↦ h0 (eq_zero_of_mem_cube_of_mem_cubicLattice ha hx h)
 
 /-- The lattice `2a ℤ^ι` is countable. -/
 instance countable_cubicLattice [Finite ι] : Countable (cubicLattice ι a) := by

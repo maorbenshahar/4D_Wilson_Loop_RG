@@ -25,7 +25,7 @@ of the vertex of second order minus the bubble of the vertices of first order
 
 * `vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`: the symbols of `𝐇 D`
   vanish to the second order at zero external momentum, from the symbol form of
-  `S-eq:hessian-defect` (`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`, sorried).
+  `S-eq:hessian-defect` (`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`).
 * `vanishesToSecondOrderAtZeroMomentum_bareSchurHessianSymbols_comp`,
   `vanishesToSecondOrderAtZeroMomentum_bareFeynmanGaugeFactorSymbols_comp`: so do those of
   `𝐇_S D` and of the factor family, off `2πℤ⁴`.

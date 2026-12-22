@@ -34,9 +34,9 @@ derivative of the symbol in the momentum of the fibre**,
 
 `∂_v (f₀ ρ(X))(p') = i Σ_ν v_ν s₁(p', 0)_{νX}`
 
-(`VertexSymbols.HasWardIdentityAt.hasLineDerivAt_s₁`), the symbol `i ∂_{ℓ_μ} P` of the commutator
-`[x_μ, P]`.  No differentiability of `f₀` is assumed: the identity gives it, from the continuity
-of the vertices in `p`.
+(`VertexSymbols.HasWardIdentityAt.hasLineDerivAt_f₀_comp`), the symbol `i ∂_{ℓ_μ} P` of the
+commutator `[x_μ, P]`.  No differentiability of `f₀` is assumed: the identity gives it, from the
+continuity of the vertices in `p`.
 
 The identity is stable under the operations of `VertexSymbols`: sums, composites
 (`HasWardIdentityAt.comp`) and inverses (`HasWardIdentityAt.inverse`), so it passes from the
@@ -51,9 +51,13 @@ symbols of `D` and `Dᵀ` to those of `(Dᵀ D)⁻¹` and of the products of Ste
 ## Main statements
 
 * `HasWardIdentityAt.comp`, `HasWardIdentityAt.inverse`, `HasWardIdentityAt.add`, …: the calculus.
-* `HasWardIdentityAt.comp_eq_comp`: at `p = 0` the symbol at `b = 0` intertwines the actions.
-* `HasWardIdentityAt.hasLineDerivAt_s₁`, `HasWardIdentityAt.hasLineDerivAt_s₁'`: the vertices at
-  the constant fields are the derivatives of the symbol at `b = 0` in the momentum of the fibre.
+* `HasWardIdentityAt.f₀_comp_eq_comp_f₀`: at `p = 0` the symbol at `b = 0` intertwines the
+  actions.
+* `HasWardIdentityAt.hasLineDerivAt_f₀_comp`, `HasWardIdentityAt.hasLineDerivAt_f₀_comp'`: the
+  vertices at the constant fields are the derivatives of the symbol at `b = 0` in the momentum of
+  the fibre.
+* `IsContDiffOff.continuousAt_s₁_comp`, `IsContDiffOff.continuousAt_s₁'_comp`: the vertices are
+  weakly continuous along the curves whose internal lines avoid the singular set.
 * `IsContDiffOff.hasLineDerivAt_f₀_comp_single`, `IsContDiffOff.hasLineDerivAt_f₀_comp_single'`:
   the same along the coordinate `μ`, for symbols continuous off a closed set `S`.
 
@@ -213,7 +217,7 @@ theorem inverse (h : σ.HasWardIdentityAt X r r' p' p)
 
 /-- **At zero external momentum the symbol at `b = 0` intertwines the actions**: the Ward
 identity at `p = 0`, the covariance under the constant gauge transformations. -/
-theorem comp_eq_comp (h : σ.HasWardIdentityAt X r r' p' 0) :
+theorem f₀_comp_eq_comp_f₀ (h : σ.HasWardIdentityAt X r r' p' 0) :
     σ.f₀ p' ∘ₗ r = r' ∘ₗ σ.f₀ p' := by
   have := h.s₁
   simp only [PiLp.zero_apply, Complex.ofReal_zero, mul_zero, Complex.exp_zero, sub_self,
@@ -236,7 +240,7 @@ the fibre** (Supplement `S-prop:bare-polarisation`, Step 3: "`[x_μ, P]` has the
 
 The differentiability of `f₀` is a conclusion: by the identity,
 `f₀(p' + tv) r = r' f₀(p') + Σ_ν (e^{itv_ν} - 1) s₁(p', tv)_{νX}`. -/
-theorem hasLineDerivAt_s₁ {v : EuclideanSpace ℝ (Fin 4)}
+theorem hasLineDerivAt_f₀_comp {v : EuclideanSpace ℝ (Fin 4)}
     (h : ∀ᶠ t : ℝ in 𝓝 0, σ.HasWardIdentityAt X r r' p' (t • v))
     (φ : ((D → V') →ₗ[ℂ] (D' → W')) →ₗ[ℂ] ℂ)
     (hc : ∀ ν, ContinuousAt (fun t : ℝ ↦ φ (σ.s₁ p' (t • v) ν X)) 0) :
@@ -257,10 +261,10 @@ theorem hasLineDerivAt_s₁ {v : EuclideanSpace ℝ (Fin 4)}
   simp only [zero_smul, mul_comm]
 
 /-- **The vertices at the constant fields are the derivatives of the symbol in the momentum of
-the fibre**, at the conjugate plane waves: the twin of `hasLineDerivAt_s₁`, with the derivative
-`i Σ_μ v_μ s₁'(p', 0)_{μX}` along `v`.  By the identity,
+the fibre**, at the conjugate plane waves: the twin of `hasLineDerivAt_f₀_comp`, with the
+derivative `i Σ_μ v_μ s₁'(p', 0)_{μX}` along `v`.  By the identity,
 `f₀(p' - tv) r = r' f₀(p') + Σ_μ (e^{-itv_μ} - 1) s₁'(p', tv)_{μX}`. -/
-theorem hasLineDerivAt_s₁' {v : EuclideanSpace ℝ (Fin 4)}
+theorem hasLineDerivAt_f₀_comp' {v : EuclideanSpace ℝ (Fin 4)}
     (h : ∀ᶠ t : ℝ in 𝓝 0, σ.HasWardIdentityAt X r r' p' (t • v))
     (φ : ((D → V') →ₗ[ℂ] (D' → W')) →ₗ[ℂ] ℂ)
     (hc : ∀ μ, ContinuousAt (fun t : ℝ ↦ φ (σ.s₁' p' (t • v) μ X)) 0) :
@@ -302,62 +306,71 @@ private theorem eventually_smul {P : EuclideanSpace ℝ (Fin 4) → Prop}
   ((continuous_id.smul continuous_const).tendsto' (0 : ℝ) (0 : EuclideanSpace ℝ (Fin 4))
     (zero_smul ℝ v)).eventually h
 
+/-- **The vertices at the plane waves are weakly continuous along the curves whose internal lines
+avoid `S`**: for `q`, `p` continuous at `t` with `q(t)`, `q(t) + p(t) ∉ S`, the vertex
+`s₁(q(·), p(·))_{νX}` is weakly continuous at `t`.  The joint continuity of `s₁`
+(`IsContDiffOff.weaklyContDiffAt_s₁`), in the form in which it is used: along a line of external
+momenta at a fixed fibre, or along the fibres at a fixed external momentum. -/
+theorem continuousAt_s₁_comp {T : Type*} [TopologicalSpace T] (hσ : σ.IsContDiffOff 0 S)
+    {q p : T → EuclideanSpace ℝ (Fin 4)} {t : T} (hq : ContinuousAt q t) (hp : ContinuousAt p t)
+    (hqt : q t ∉ S) (hqp : q t + p t ∉ S) (ν : Fin 4) (X : E)
+    (φ : ((D → V') →ₗ[ℂ] (D' → W')) →ₗ[ℂ] ℂ) :
+    ContinuousAt (fun t ↦ φ (σ.s₁ (q t) (p t) ν X)) t :=
+  ContinuousAt.comp_of_eq
+    (g := fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ φ (σ.s₁ x.1 x.2 ν X))
+    (hσ.weaklyContDiffAt_s₁ ν X _ _ hqt hqp φ).continuousAt (hq.prodMk hp) rfl
+
+/-- **The vertices at the conjugate plane waves are weakly continuous along the curves whose
+internal lines avoid `S`**: the twin of `continuousAt_s₁_comp`, with `q(t)`, `q(t) - p(t) ∉ S`. -/
+theorem continuousAt_s₁'_comp {T : Type*} [TopologicalSpace T] (hσ : σ.IsContDiffOff 0 S)
+    {q p : T → EuclideanSpace ℝ (Fin 4)} {t : T} (hq : ContinuousAt q t) (hp : ContinuousAt p t)
+    (hqt : q t ∉ S) (hqp : q t - p t ∉ S) (μ : Fin 4) (X : E)
+    (φ : ((D → V') →ₗ[ℂ] (D' → W')) →ₗ[ℂ] ℂ) :
+    ContinuousAt (fun t ↦ φ (σ.s₁' (q t) (p t) μ X)) t :=
+  ContinuousAt.comp_of_eq
+    (g := fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ φ (σ.s₁' x.1 x.2 μ X))
+    (hσ.weaklyContDiffAt_s₁' μ X _ _ hqt hqp φ).continuousAt (hq.prodMk hp) rfl
+
 /-- **The vertices at the constant fields are weakly continuous in the fibre** off `S`: the
-restriction of the joint continuity of `s₁` to zero external momentum. -/
+restriction of the joint continuity of `s₁` to zero external momentum
+(`continuousAt_s₁_comp`). -/
 theorem continuousAt_s₁_zero_right (hσ : σ.IsContDiffOff 0 S) (hp' : p' ∉ S) (ν : Fin 4) (X : E)
     (φ : ((D → V') →ₗ[ℂ] (D' → W')) →ₗ[ℂ] ℂ) :
-    ContinuousAt (fun q ↦ φ (σ.s₁ q 0 ν X)) p' := by
-  have h₀ := (hσ.weaklyContDiffAt_s₁ ν X p' 0 hp' (by rwa [add_zero]) φ).continuousAt
-  have hg : ContinuousAt (fun q : EuclideanSpace ℝ (Fin 4) ↦
-      (q, (0 : EuclideanSpace ℝ (Fin 4)))) p' := by fun_prop
-  exact ContinuousAt.comp_of_eq
-    (g := fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ φ (σ.s₁ x.1 x.2 ν X))
-    h₀ hg rfl
+    ContinuousAt (fun q ↦ φ (σ.s₁ q 0 ν X)) p' :=
+  hσ.continuousAt_s₁_comp continuousAt_id continuousAt_const hp' (by rwa [add_zero]) ν X φ
 
 /-- **The vertex at the constant field of the direction `μ` is the derivative of the symbol in
 the coordinate `μ` of the momentum of the fibre** (Supplement `S-prop:bare-polarisation`, Step 3:
 "`[x_μ, P]` has the symbol `i ∂_{ℓ_μ} P`"), for symbols weakly continuous off `S`, at a fibre
 `p' ∉ S` at which the Ward identity holds at the small external momenta:
-`∂_μ (f₀ r)(p') = i s₁(p', 0)_{μX}`, weakly (`HasWardIdentityAt.hasLineDerivAt_s₁`). -/
+`∂_μ (f₀ r)(p') = i s₁(p', 0)_{μX}`, weakly (`HasWardIdentityAt.hasLineDerivAt_f₀_comp`). -/
 theorem hasLineDerivAt_f₀_comp_single (hσ : σ.IsContDiffOff 0 S) (hp' : p' ∉ S)
     (h : ∀ᶠ p in 𝓝 0, σ.HasWardIdentityAt X r r' p' p) (μ : Fin 4)
     (φ : ((D → V') →ₗ[ℂ] (D' → W')) →ₗ[ℂ] ℂ) :
     HasLineDerivAt ℝ (fun q ↦ φ (σ.f₀ q ∘ₗ r)) (Complex.I * φ (σ.s₁ p' 0 μ X)) p'
       (EuclideanSpace.single μ 1) := by
-  have hc (ν : Fin 4) : ContinuousAt (fun t : ℝ ↦ φ (σ.s₁ p' (t • EuclideanSpace.single μ 1) ν X))
-      0 := by
-    have h₀ := (hσ.weaklyContDiffAt_s₁ ν X p' 0 hp' (by rwa [add_zero]) φ).continuousAt
-    have hg : ContinuousAt (fun t : ℝ ↦ (p', t • (EuclideanSpace.single μ 1 :
-        EuclideanSpace ℝ (Fin 4)))) 0 := by fun_prop
-    exact ContinuousAt.comp_of_eq
-      (g := fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ φ (σ.s₁ x.1 x.2 ν X))
-      h₀ hg (by rw [zero_smul])
-  convert HasWardIdentityAt.hasLineDerivAt_s₁ (eventually_smul h _) φ hc using 1
+  convert HasWardIdentityAt.hasLineDerivAt_f₀_comp (eventually_smul h _) φ fun ν ↦
+    hσ.continuousAt_s₁_comp (p := fun t : ℝ ↦ t • EuclideanSpace.single μ 1) continuousAt_const
+      (by fun_prop) hp' (by rwa [zero_smul, add_zero]) ν X φ using 1
   simp [apply_ite, ite_mul]
 
 /-- The twin of `hasLineDerivAt_f₀_comp_single` at the conjugate plane waves:
-`∂_μ (f₀ r)(p') = i s₁'(p', 0)_{μX}`, weakly (`HasWardIdentityAt.hasLineDerivAt_s₁'`). -/
+`∂_μ (f₀ r)(p') = i s₁'(p', 0)_{μX}`, weakly (`HasWardIdentityAt.hasLineDerivAt_f₀_comp'`). -/
 theorem hasLineDerivAt_f₀_comp_single' (hσ : σ.IsContDiffOff 0 S) (hp' : p' ∉ S)
     (h : ∀ᶠ p in 𝓝 0, σ.HasWardIdentityAt X r r' p' p) (μ : Fin 4)
     (φ : ((D → V') →ₗ[ℂ] (D' → W')) →ₗ[ℂ] ℂ) :
     HasLineDerivAt ℝ (fun q ↦ φ (σ.f₀ q ∘ₗ r)) (Complex.I * φ (σ.s₁' p' 0 μ X)) p'
       (EuclideanSpace.single μ 1) := by
-  have hc (ν : Fin 4) : ContinuousAt (fun t : ℝ ↦ φ (σ.s₁' p' (t • EuclideanSpace.single μ 1) ν X))
-      0 := by
-    have h₀ := (hσ.weaklyContDiffAt_s₁' ν X p' 0 hp' (by rwa [sub_zero]) φ).continuousAt
-    have hg : ContinuousAt (fun t : ℝ ↦ (p', t • (EuclideanSpace.single μ 1 :
-        EuclideanSpace ℝ (Fin 4)))) 0 := by fun_prop
-    exact ContinuousAt.comp_of_eq
-      (g := fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ φ (σ.s₁' x.1 x.2 ν X))
-      h₀ hg (by rw [zero_smul])
-  convert HasWardIdentityAt.hasLineDerivAt_s₁' (eventually_smul h _) φ hc using 1
+  convert HasWardIdentityAt.hasLineDerivAt_f₀_comp' (eventually_smul h _) φ fun ν ↦
+    hσ.continuousAt_s₁'_comp (p := fun t : ℝ ↦ t • EuclideanSpace.single μ 1) continuousAt_const
+      (by fun_prop) hp' (by rwa [zero_smul, sub_zero]) ν X φ using 1
   simp [apply_ite, ite_mul]
 
 /-- **The vertices at the constant fields at the plane waves and at their conjugates agree**, under
 every linear form: at the momentum `0` the plane wave and its conjugate are the same constant
 field, and both vertices are the derivative of the symbol at `b = 0`
 (`hasLineDerivAt_f₀_comp_single`, `hasLineDerivAt_f₀_comp_single'`). -/
-theorem apply_s₁_zero_right_eq (hσ : σ.IsContDiffOff 0 S) (hp' : p' ∉ S)
+theorem apply_s₁_zero_right_eq_apply_s₁' (hσ : σ.IsContDiffOff 0 S) (hp' : p' ∉ S)
     (h : ∀ᶠ p in 𝓝 0, σ.HasWardIdentityAt X r r' p' p) (μ : Fin 4)
     (φ : ((D → V') →ₗ[ℂ] (D' → W')) →ₗ[ℂ] ℂ) :
     φ (σ.s₁ p' 0 μ X) = φ (σ.s₁' p' 0 μ X) :=

@@ -1,9 +1,11 @@
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorContDiff
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorInner
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorOuter
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorQuadratic
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorSecondOrder
 import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.FeynmanGaugeIntegrand
+import CoreLean.WilsonLoop.Core.HessianSymbolQuadraticPart
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 
@@ -34,16 +36,20 @@ source:
   (`feynmanGaugeFactorIntegrandSymbol_zero_right`, proved from the vanishing of the vertices of
   the factor at `ξ = 0`, where `𝐇 D = 0`, without `Tr ad = 0`) and of its derivative in `ξ` at
   `ξ = 0` (`hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero`: the bubble from the same
-  vanishing, the tadpole from `|Ĵ₁| ≤ C|ξ|²`, through the **sorried**
+  vanishing, the tadpole from `|Ĵ₁| ≤ C|ξ|²`, through
   `vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`);
 * the bound `C |ℓ|⁻⁵` of the third derivative in `ξ`
   (`exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le`): "a derivative in `ξ` costs
   at most one factor `a⁻¹`", from the jet bounds of the integrand on the outer region
-  (`isBigOJet_feynmanGaugeFactorIntegrandSymbol_outer`, through the **sorried** bounds of the
-  derivatives of the vertices of `S_D 𝒲`);
+  (`isBigOJet_feynmanGaugeFactorIntegrandSymbol_outer`, through the bounds of the derivatives of
+  the vertices of `S_D 𝒲`, `isBigOJet_bareFeynmanGaugeFactorSymbols_s₁_outer` and its twins);
 * the part of second order in `ξ` is a sum of total derivatives of periodic potentials of degree
-  `3` (`nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol`, **sorried**), by
-  the gauge covariance of `D_U` and `𝒩_U(j)` at a constant background.
+  `3` (`nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol`): it is the
+  tadpole of the vertices at the constant fields of the factor family with the current of symbol
+  `½ D² 𝐇₀(0)(ξ, ξ)` (`fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero`, **sorried**), and
+  that tadpole is a sum of total derivatives by the gauge covariance of `D_U` at a constant
+  background, in the form of the Ward identity of the vertex symbols
+  (`nonempty_quadraticInfraredDivergence_bareQuadraticTadpole`).
 
 ## Main definitions
 
@@ -287,7 +293,7 @@ which vanish at `ξ = 0` and are smooth there
 (`weaklyHasZeroFDerivAt_oneLoopBubbleNumerator_bareFeynmanGaugeFactorSymbols`); the tadpole has
 the derivative `0` because the vertex of second order has, as the symbols of `𝐇 D` vanish to the
 second order at zero external momentum
-(`weaklyHasZeroFDerivAt_oneLoopTadpoleNumerator_bareFeynmanGaugeFactorSymbols`, from the sorried
+(`weaklyHasZeroFDerivAt_oneLoopTadpoleNumerator_bareFeynmanGaugeFactorSymbols`, from
 `vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`: `Ĵ₁(ξ) = O(|ξ|²)` and the
 vanishing of `J₂` on one direction of `𝔤`). -/
 theorem hasFDerivAt_feynmanGaugeFactorIntegrandSymbol_zero {ℓ : EuclideanSpace ℝ (Fin 4)}
@@ -356,8 +362,7 @@ derivative (`isBigOJet_feynmanGaugeFactorIntegrandSymbol_outer`): the third deri
 is `O(|ℓ|⁻² |ℓ|⁻³)`.  The source counts the degrees on the pieces `I_quad` and `I_lin` of the
 integrand; here they are counted on the vertices of `S_D 𝒲`, through the tadpole and the bubble,
 which holds for every small `η` and needs no restriction `|η| ≤ r`.  The jet bounds of the
-vertices are sorried (`isBigO_iteratedFDeriv_bareFeynmanGaugeFactorSymbols_s₁_outer` and its
-twins). -/
+vertices are `isBigO_iteratedFDeriv_bareFeynmanGaugeFactorSymbols_s₁_outer` and its twins. -/
 theorem exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le :
     ∃ r > 0, ∃ C, ∀ ℓ ∈ EuclideanSpace.cube (Fin 4) π, ∀ η : EuclideanSpace ℝ (Fin 4),
       2 * ‖η‖ < ‖ℓ‖ → ‖η‖ ≤ r →
@@ -369,6 +374,42 @@ theorem exists_norm_iteratedFDeriv_feynmanGaugeFactorIntegrandSymbol_le :
     show (-5 : ℝ) = -((2 + 3 : ℕ) : ℝ) by norm_num, Real.rpow_neg (norm_nonneg _),
     Real.rpow_natCast, inv_pow]
 
+/-- **The part of second order in `ξ` of the integrand of the factor family is the tadpole of the
+vertices at the constant fields, with the current of symbol `k(ξ)`** (Supplement
+`S-prop:bare-polarisation`, Steps 2 and 3: "the `|ξ|²`-coefficient … is `θ₁(ℓ, 0)[b̂, j]`, the
+integrand for a constant background and a constant `j`"): at `ℓ ∉ 2πℤ⁴`,
+
+`½ D²_ξ ½ 𝓜(ℓ, 0)(ξ, ξ) = ½ T(k(ξ))(ℓ)`,
+
+`T` the tadpole `bareQuadraticTadpole` and `k(ξ) = ½ D² 𝐇₀(0)(ξ, ξ)`
+(`hessianSymbolQuadraticPart`).
+
+The integrand is half the tadpole of the vertex of second order minus half the bubble of the
+vertices of first order of `1 + A 𝐇_S D`, `A = (Dᵀ D)⁻² Dᵀ` (`oneLoopSymbol_one`).  Off `2πℤ⁴`,
+`𝐇_S D = 𝒩 - 𝐇 M 𝒩` with `𝒩 = 𝐇 D = ½⁅J, ·⁆ ∘ (D + 2ι)`
+(`bareLevelHessianSymbols_comp_bareCovariantDerivativeSymbols`) and `M = Π s⁻¹ Π`.  The vertices
+of `𝒩` are `O(|ξ|²)` (`vanishesToSecondOrderAtZeroMomentum_bareLevelHessianSymbols_comp`), with
+the parts of second order `½ ⁅k(ξ)·, ·⁆ ∘ (D + 2ι)` at the first order and
+`½ ⁅k(ξ)·, ·⁆ ∘ (D + 2ι)₁(ℓ, 0)` at the second, so that:
+
+* the bubble, a product of two vertices of first order, is `O(|ξ|⁴)`;
+* in the vertex of second order of `A 𝒩`, by the Leibniz rule, the part of second order in `ξ`
+  is the vertex of `bareQuadraticTadpole`: one field in the current, the other in `A` or in
+  `D + 2ι` at zero external momentum;
+* the term `A 𝐇 M 𝒩` has no part of second order: `A₀ 𝐇₀ = 0`
+  (`backwardDifferenceSymbol_comp_hessianSymbol`), and the vertices of `Dᵀ 𝐇` at the constant
+  fields vanish, `D_Uᵀ 𝐇(U) = 0` at the constant fields `U` along one direction, which are flat.
+
+**Sorried**: the calculus of the parts of second order of the vertex symbols at zero external
+momentum (the expansion to second order of `VertexSymbols.comp`), and the vanishing of the
+vertices of `Dᵀ 𝐇` at the constant fields, are not formalised. -/
+theorem fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero
+    {ℓ : EuclideanSpace ℝ (Fin 4)} (hℓ : ℓ ∉ EuclideanSpace.cubicLattice (Fin 4) π)
+    (ξ : EuclideanSpace ℝ (Fin 4)) :
+    (2 : ℝ)⁻¹ • fderiv ℝ (fderiv ℝ (feynmanGaugeFactorIntegrandSymbol hG ℓ)) 0 ξ ξ =
+      (1 / 2 : ℝ) • bareQuadraticTadpole hG (hessianSymbolQuadraticPart ξ) ℓ := by
+  sorry
+
 /-- **The part of second order in `ξ` is a sum of total derivatives** (Supplement
 `S-prop:bare-polarisation`, Step 3: "It remains to bound the contribution of `θ₁(ℓ, 0)[β, j]`,
 the integrand for a constant background `β` and a constant `j` … `θ₁(ℓ, 0)[β, j] =
@@ -378,17 +419,23 @@ the integrand for a constant background `β` and a constant `j` … `θ₁(ℓ, 
 with periodic potentials, `‖Φ_μ(ξ, ℓ)‖ ≤ C |ξ|² |ℓ|⁻³` (`QuadraticInfraredDivergence`).
 
 The part of second order is `θ₁(ℓ, 0)[b̂, j]` with the constant `j = ½ D² Ĵ₁(0)(ξ, ξ)`, of size
-`C |ξ|²` (the parts `I_quad = O(|ξ|⁴)` and `θ₁(ℓ, ξ) - θ₁(ℓ, 0)` against `Ĵ₁ = O(|ξ|²)` do not
-contribute to it).  To first order in `β`, `U_β = (e^{iβ_μ})` is the gauge transform of `1` by
-`g(x) = e^{-iβ·x}`, the commutators with the coordinates `x_μ` have the symbols `i ∂_{ℓ_μ}`, and
-the terms with `ad [β_μ, j]` vanish after the fibre trace.
-
-**Sorried**: the covariance of `D_U` and `𝒩_U(j)` under the gauge transformations at a constant
-background, and the symbols of the commutators with the coordinates, are not formalised. -/
+`C |ξ|²`: the tadpole of the vertices at the constant fields of the factor family with the
+current of symbol `k(ξ)` (`fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero`, sorried).  To
+first order in `β`, `U_β = (e^{iβ_μ})` is the gauge transform of `1` by `g(x) = e^{-iβ·x}`, and
+the commutators with the coordinates `x_μ` have the symbols `i ∂_{ℓ_μ}`: here, by the Ward
+identity of the vertex symbols at the plane waves (`VertexSymbols.HasWardIdentityAt`), the
+vertices at the constant fields are the derivatives in `ℓ` of the symbols at `U = 1`, and the
+tadpole is a sum of total derivatives of the potentials `s⁻² · ½ Σ_ρ conj(e^{iℓ_ρ} - 1)
+(e^{iℓ_ρ} + 1) k_{ρμ}(ξ)` (`nonempty_quadraticInfraredDivergence_bareQuadraticTadpole`).  Each
+vertex carries one direction `X` of `𝔤` for both fields, so the terms with `ad [β_μ, j]` of the
+source do not occur. -/
 theorem nonempty_quadraticInfraredDivergence_feynmanGaugeFactorIntegrandSymbol :
     Nonempty (QuadraticInfraredDivergence (n := 3) fun ℓ ξ ↦
       (2 : ℝ)⁻¹ • fderiv ℝ (fderiv ℝ (feynmanGaugeFactorIntegrandSymbol hG ℓ)) 0 ξ ξ) := by
-  sorry
+  obtain ⟨c, hc⟩ := exists_norm_hessianSymbolQuadraticPart_apply_le
+  obtain ⟨h⟩ := nonempty_quadraticInfraredDivergence_bareQuadraticTadpole (hG := hG) hc
+  exact ⟨h.congr fun ξ ℓ hℓ h0 ↦ fderiv_fderiv_feynmanGaugeFactorIntegrandSymbol_zero hG
+    (EuclideanSpace.notMem_cubicLattice_of_mem_cube Real.pi_pos hℓ h0) ξ⟩
 
 end Properties
 
