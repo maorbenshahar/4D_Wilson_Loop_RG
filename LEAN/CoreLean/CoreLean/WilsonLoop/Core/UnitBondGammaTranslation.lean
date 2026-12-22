@@ -15,9 +15,9 @@ lattice and `β` is invariant under the pull-back along it
 translation is the translation of the forms (`LatticeSymm.formPullback_translation`,
 `valForm1L2_bondTranslationRep`), the projection `C` commutes with it
 (`UnitFormData.proj_formPullback`), so the quadratic form `B ↦ Re β(C B, C B)` is invariant, and
-its operator commutes with the unitary translations
-(`Representation.IsUnitary.commute_of_inner_map_map`).  This is the statement on the star bonds
-(`UnitFormData.starGammaOf_commute_starRep`) without the compression.
+its operator commutes with the translations, which preserve the pairing (`formOperator_map`).
+This is the statement on the star bonds (`UnitFormData.starGammaOf_commute_starRep`) without the
+compression.
 
 ## Main statements
 
@@ -25,13 +25,17 @@ its operator commutes with the unitary translations
   bonds, read as forms, is the pull-back along the translation.
 * `CoreLean.WilsonLoop.UnitFormData.inner_bondGammaOf_toLp_eq_associated`: `⟪Γ_β B, B'⟫` is the
   polar form of `bondQuadForm`.
-* `CoreLean.WilsonLoop.UnitFormData.bondGammaOf_commute_bondTranslationRep`: `Γ_β` on all the bonds
-  commutes with the translations which fix the data and `β`.
+* `CoreLean.WilsonLoop.UnitFormData.bondQuadForm_bondTranslationRep`: the form
+  `B ↦ Re β(C B, C B)` is invariant under the translations which fix the data and `β`.
+* `CoreLean.WilsonLoop.UnitFormData.bondGammaOf_commute_bondTranslationRep`,
+  `UnitFormData.bondGamma_commute_bondTranslationRep`: `Γ_β` and `Γ` on all the bonds commute with
+  the translations which fix the data and `β`.
 
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets").
-* Core (`BALABAN_CORE.tex`) `def:unit-walks`(iii), `lem:permuted-grid-maps`.
+* Core (`BALABAN_CORE.tex`) `def:unit-walks`(iii), `def:grid-maps`(iii) (the transports of the
+  forms), `lem:permuted-grid-maps`.
 -/
 
 noncomputable section
@@ -45,7 +49,8 @@ open GaugeGroup
 variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
 
 /-- **The translation of the `ℓ²` functions on the bonds is the pull-back of the forms along the
-translation** (`LatticeSymm.formPullback_translation`), at every configuration: for `φ g = s`,
+translation** (Core `def:grid-maps`(iii), the transport of the `1`-forms by a translation;
+`LatticeSymm.formPullback_translation`), at every configuration: for `φ g = s`,
 the function `B(μ, s + ·)`, read as a form, is `(θ_s)^*_V` of the form of `B`. -/
 theorem valForm1L2_bondTranslationRep {n : ℕ} {H : Type*} [AddCommGroup H] (φ : H →+ Site n)
     {g : Multiplicative H} {s : Site n} (hg : φ g.toAdd = s) (V : Config N n)
@@ -77,7 +82,8 @@ variable [NeZero m] {d} {a : Site m} (hS : d.sets.IsTranslationInvariant) (hL : 
 include hS hL ha
 
 /-- **The form `B ↦ Re β(C B, C B)` on all the bonds is invariant under the translations which fix
-the data and `β`**: for `φ g = L a`, it takes the same value at `B` and at `B(μ, L a + ·)` (the
+the data and `β`** (Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`,
+`def:grid-maps`(iii)): for `φ g = L a`, it takes the same value at `B` and at `B(μ, L a + ·)` (the
 pull-back along the translation, `valForm1L2_bondTranslationRep`; `C` commutes with it,
 `proj_formPullback`). -/
 theorem bondQuadForm_bondTranslationRep {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
@@ -98,8 +104,9 @@ theorem bondQuadForm_bondTranslationRep {β : LinearMap.BilinForm ℂ (Form1 N (
 (Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`): for data invariant under the
 translation by `a` of the block lattice and a form `β` invariant under the pull-back along it,
 `Γ_β` commutes with the translation by `L a` of the `ℓ²` functions on the bonds.  Its form is
-invariant (`bondQuadForm_bondTranslationRep`, `inner_bondGammaOf_toLp_eq_associated`) and the
-translations are unitary.  Neither a real setting nor the symmetry of `β` is needed. -/
+invariant (`bondQuadForm_bondTranslationRep`) and the translations preserve the pairing, so the
+operator of the form commutes with them (`formOperator_map`).  Neither a real setting nor the
+symmetry of `β` is needed. -/
 theorem bondGammaOf_commute_bondTranslationRep {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
     (hβa : ∀ X X' : Form1 N (L * m),
       β (((LatticeSymm.translation a).scale L).formPullback d.config X)
@@ -107,19 +114,14 @@ theorem bondGammaOf_commute_bondTranslationRep {β : LinearMap.BilinForm ℂ (Fo
     {H : Type*} [AddCommGroup H] (φ : H →+ Site (L * m)) {g : Multiplicative H}
     (hg : φ g.toAdd = scaleSite L a) :
     Commute (d.bondGammaOf hG β) (bondTranslationRep φ hG g) := by
-  let τ : (Fin 4 × Site (L * m) → LieSpace hG) →ₗ[ℝ] Fin 4 × Site (L * m) → LieSpace hG :=
-    (WithLp.linearEquiv 2 ℝ _).toLinearMap ∘ₗ bondTranslationRep φ hG g ∘ₗ
-      (WithLp.linearEquiv 2 ℝ _).symm.toLinearMap
-  have hQ : (bondQuadForm hG β d.proj).comp τ = bondQuadForm hG β d.proj :=
-    QuadraticMap.ext fun x ↦ bondQuadForm_bondTranslationRep hS hL ha hβa φ hg (WithLp.toLp 2 x)
-  refine isUnitary_bondTranslationRep.commute_of_inner_map_map fun v w ↦ ?_
-  obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = v := ⟨v.ofLp, WithLp.toLp_ofLp 2 v⟩
-  obtain ⟨y, rfl⟩ : ∃ y, WithLp.toLp 2 y = w := ⟨w.ofLp, WithLp.toLp_ofLp 2 w⟩
-  have hx : bondTranslationRep φ hG g (WithLp.toLp 2 x) = WithLp.toLp 2 (τ x) := rfl
-  have hy : bondTranslationRep φ hG g (WithLp.toLp 2 y) = WithLp.toLp 2 (τ y) := rfl
-  rw [hx, hy, inner_bondGammaOf_toLp_eq_associated, inner_bondGammaOf_toLp_eq_associated]
-  conv_rhs => rw [← hQ]
-  rw [QuadraticMap.associated_comp, LinearMap.compl₁₂_apply]
+  let e : (Fin 4 × Site (L * m) → LieSpace hG) ≃ₗ[ℝ] _ :=
+    (WithLp.linearEquiv 2 ℝ _).symm ≪≫ₗ
+      ((isUnitary_bondTranslationRep (φ := φ)).linearIsometryEquiv g).toLinearEquiv ≪≫ₗ
+      WithLp.linearEquiv 2 ℝ _
+  refine LinearMap.ext fun v ↦ congrArg (WithLp.toLp 2) (formOperator_map e (fun B B' ↦ ?_)
+    (fun B ↦ bondQuadForm_bondTranslationRep hS hL ha hβa φ hg (WithLp.toLp 2 B)) v.ofLp)
+  rw [fluctPairing_apply_eq_inner, fluctPairing_apply_eq_inner]
+  exact isUnitary_bondTranslationRep.inner_map_map g _ _
 
 /-- **`Γ` on all the bonds commutes with the translations which fix the data**
 (`bondGammaOf_commute_bondTranslationRep` at the form of the data, invariant by

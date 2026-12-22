@@ -64,8 +64,9 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 /-! ### `Γ(1)` on all the bonds commutes with the translations -/
 
 /-- **At `U = 1` the data of a level are invariant under all the translations of the block
-lattice** (`isInvariant_torusUnitData_liftTranslation`): the configuration `1` is fixed by the
-lifts of the translations. -/
+lattice** (Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`,
+`def:grid-maps`(iii); `isInvariant_torusUnitData_liftTranslation`): the configuration `1` is fixed
+by the lifts of the translations. -/
 theorem isInvariant_levelUnitData_one (n m j : ℕ) (hj : j ≤ n)
     (b : Site ((P.chainScales n m).cellNum (j + 1))) :
     (P.levelUnitData n m j hj 1).IsInvariant G.lieInput_of_compactSpace
@@ -88,8 +89,9 @@ theorem isIntertwiningMap_bondGamma_levelUnitData_one (n m j : ℕ) (hj : j ≤ 
 
 /-- **The complex extension of `Γ(1)` on all the bonds commutes with the translations of the top
 lattice** (`isIntertwiningMap_bondGamma_levelUnitData_one`,
-`RealForm.IsComplexification.isIntertwiningMap_extend`): the hypothesis on the operators of
-`HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and of the uniqueness of the symbols. -/
+`RealForm.IsComplexification.isIntertwiningMap_extend`).  This is the commutation hypothesis
+that `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and the uniqueness of symbols require of
+their operators. -/
 theorem isIntertwiningMap_extend_bondGamma_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
     (Representation.translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
       (Fin 4 × Site ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)))

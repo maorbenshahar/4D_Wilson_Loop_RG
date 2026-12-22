@@ -19,6 +19,7 @@ namespace WithLp
 
 /-- **The conjugate of a linear map by `WithLp.linearEquiv` is its map of `WithLp`**
 (`LinearMap.withLpMap`). -/
+@[simp]
 theorem linearEquiv_symm_conj {K V : Type*} [CommSemiring K] [AddCommGroup V] [Module K V]
     (p : ℝ≥0∞) (f : V →ₗ[K] V) :
     (WithLp.linearEquiv p K V).symm.conj f = (f.withLpMap p : Module.End K (WithLp p V)) :=
