@@ -44,9 +44,12 @@ and relates them to the abstract operators in two ways:
 * `RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`: **`Δ_𝖺` is positive definite** where
   the transported maps form a setting of the Landau operators.
 * `RealForm.extend_constraintLaplacian`, `RealForm.extend_landauProjection`,
-  `RealForm.extend_landauOperator`: the extensions of the real operators.
+  `RealForm.extend_landauOperator`: the extensions of the real operators;
+  `RealForm.extend_comp_ringInverse_comp_adjoint`: the extension of `Q Δ⁻¹ Q^*`, whose inverse is
+  the block operator of Core `eq:unit-form`.
 * `RealForm.continuous_landauOperator`: `Δ_𝖺` depends continuously on the maps where the inverses
-  are taken at units.
+  are taken at units; `RealForm.continuous_ringInverse_comp_ringInverse_comp_adjoint`: so does
+  the block operator `(Q Δ⁻¹ Q^*)⁻¹`.
 
 ## References
 
@@ -315,6 +318,15 @@ theorem extend_landauOperator (h : Module.End ℝ EX) (D : EY →ₗ[ℝ] EX) (Q
     ← extendHom_comp, ← extendHom_comp, ← extendHom_comp, extendHom_self, extendHom_self]
   rfl
 
+/-- **The extension of `Q Δ⁻¹ Q^*` is `Q Δ⁻¹ Q^*` of the extensions** (Core `eq:unit-form`: the
+first term is the inverse `(Q G_1 Q^*)⁻¹` of this operator for `G_1 = Δ_𝖺⁻¹`, and the extension
+commutes with the inverse, `RealForm.extend_ringInverse`; `RealForm.adjoint_extendHom`). -/
+theorem extend_comp_ringInverse_comp_adjoint (Δ : Module.End ℝ EX) (Q : EX →ₗ[ℝ] EZ) :
+    eZ.extend (Q ∘ₗ Ring.inverse Δ ∘ₗ Q.adjoint) =
+      eX.extendHom eZ Q ∘ₗ Ring.inverse (eX.extend Δ) ∘ₗ eX.adjoint eZ (eX.extendHom eZ Q) := by
+  rw [adjoint_extendHom, ← extend_ringInverse, ← extendHom_self eX, ← extendHom_comp,
+    ← extendHom_comp, extendHom_self]
+
 end Extend
 
 /-! ### Continuity -/
@@ -355,6 +367,21 @@ theorem continuous_landauOperator (hh : Continuous h) (hD : Continuous D) (hQ : 
       (hP.linearMap_comp hG))))
   exact (hh.add (hD.linearMap_comp (hR.linearMap_comp hDa))).add
     ((hQa.linearMap_comp hQ).const_smul (b : ℂ) :)
+
+/-- **The block operator `(Q Δ⁻¹ Q^*)⁻¹` depends continuously on the maps** where `Δ` and
+`Q Δ⁻¹ Q^*` are invertible (Core `eq:unit-form`; `RealForm.continuous_adjoint`,
+`ContinuousOn.moduleEnd_ringInverse`).  For `Δ` positive definite and `Q` onto, `Q Δ⁻¹ Q^*` is
+positive definite (`RealForm.IsPosDef.ringInverse`, `RealForm.IsPosDef.comp_comp_adjoint`), so
+invertible. -/
+theorem continuous_ringInverse_comp_ringInverse_comp_adjoint {Δ : T → Module.End ℂ VX}
+    (hΔc : Continuous Δ) (hQ : Continuous Q) (hΔ : ∀ t, IsUnit (Δ t))
+    (hM : ∀ t, IsUnit (Q t ∘ₗ Ring.inverse (Δ t) ∘ₗ eX.adjoint eZ (Q t))) :
+    Continuous fun t ↦ Ring.inverse (Q t ∘ₗ Ring.inverse (Δ t) ∘ₗ eX.adjoint eZ (Q t)) := by
+  have := eX.finiteDimensional_complex
+  have := eZ.finiteDimensional_complex
+  have hG := continuousOn_univ.1 (hΔc.continuousOn.moduleEnd_ringInverse fun t _ ↦ hΔ t)
+  exact continuousOn_univ.1 ((hQ.linearMap_comp (hG.linearMap_comp
+    ((continuous_adjoint eX eZ).comp hQ))).continuousOn.moduleEnd_ringInverse fun t _ ↦ hM t)
 
 end Continuity
 

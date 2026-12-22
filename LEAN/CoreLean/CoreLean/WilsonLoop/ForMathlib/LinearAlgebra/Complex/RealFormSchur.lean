@@ -10,8 +10,9 @@ of a complex linear map (`RealForm.adjoint`).
 
 An operator `A` of `V` is *positive definite* (`RealForm.IsPosDef`) when it is self-adjoint and
 `Re b(A v, v) > 0` for `v ≠ 0`.  It is then invertible (`RealForm.IsPosDef.isUnit`), its inverse
-is positive definite (`RealForm.IsPosDef.ringInverse`), and so is `T^* A T` for every injective
-`T` (`RealForm.IsPosDef.adjoint_comp_comp`).
+is positive definite (`RealForm.IsPosDef.ringInverse`), and so are `T^* A T` for every injective
+`T` (`RealForm.IsPosDef.adjoint_comp_comp`) and `T A T^*` for every surjective `T`
+(`RealForm.IsPosDef.comp_comp_adjoint`).
 
 The *Schur complement* of `A` on the range of `T : V → V'` is
 `A_T = A - A T (T^* A T)⁻¹ T^* A` (`RealForm.schurComplement`), with `Ring.inverse` for the
@@ -59,7 +60,7 @@ this file from the `LinearMap` versions through `LinearEquiv.conj e.toWithInner`
 ## Main statements
 
 * `RealForm.IsPosDef.isUnit`, `RealForm.IsPosDef.ringInverse`,
-  `RealForm.IsPosDef.adjoint_comp_comp`.
+  `RealForm.IsPosDef.adjoint_comp_comp`, `RealForm.IsPosDef.comp_comp_adjoint`.
 * `RealForm.isUnit_compl_schurComplement_compl_add_rangeProj`: `(1 - R) A_T (1 - R) + R` is
   invertible.
 * `RealForm.extend_ringInverse`: `(S⁻¹)~ = (S̃)⁻¹`; `RealForm.extend_sub`.
@@ -154,6 +155,13 @@ theorem adjoint_comp_comp {A : Module.End ℂ V'} (hA : e'.IsPosDef A) {T : V �
       ← e.isAdjointPair_adjoint e' T, e'.conj_sesqExtend_inner]
   rw [hb]
   exact hA.2 _ fun h ↦ hv (hT (by rw [h, map_zero]))
+
+/-- **`T A T^*` is positive definite for `A` positive definite and `T` onto**: `T^*` is injective
+(`injective_adjoint_of_surjective`) and `T = (T^*)^*` (`IsPosDef.adjoint_comp_comp`). -/
+theorem comp_comp_adjoint (hA : e.IsPosDef A) {T : V →ₗ[ℂ] V'} (hT : Surjective T) :
+    e'.IsPosDef (T ∘ₗ A ∘ₗ e.adjoint e' T) := by
+  have h := hA.adjoint_comp_comp (e := e') (injective_adjoint_of_surjective (e := e) (e' := e') hT)
+  rwa [adjoint_adjoint] at h
 
 end IsPosDef
 

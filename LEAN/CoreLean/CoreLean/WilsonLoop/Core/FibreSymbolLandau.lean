@@ -18,7 +18,15 @@ products of the cells:
 * `Δ'_𝖺 = D^*D + a P^*P` has the symbol `D(p)^*D(p) + a P(p)^*P(p)`
   (`HasFibreSymbol.realFormConstraintLaplacian`);
 * `Δ_𝖺 = h + D R D^* + b Q^*Q` has the symbol `Δ_𝖺(p)` of the symbols, where `Δ'_𝖺` and
-  `P G'² P^*` are invertible on the tori (`HasFibreSymbol.realFormLandauOperator`).
+  `P G'² P^*` are invertible on the tori (`HasFibreSymbol.realFormLandauOperator`);
+* the block operator `(Q Δ⁻¹ Q^*)⁻¹` of an operator `Δ` commuting with the translations has the
+  symbol `(Q(p) Δ(p)⁻¹ Q(p)^*)⁻¹`, where `Δ` and `Q Δ⁻¹ Q^*` are invertible on the tori
+  (`HasFibreSymbol.ringInverse_comp_ringInverse_comp_realFormAdjoint`).
+
+The operators `Δ'_𝖺`, `R` and `Δ_𝖺` of maps commuting with the translations commute with them
+(`Representation.IsIntertwiningMap.realFormConstraintLaplacian`,
+`Representation.IsIntertwiningMap.realFormLandauProjection`,
+`Representation.IsIntertwiningMap.realFormLandauOperator`).
 
 If the operators are the complex extensions of real operators which satisfy the identities of a
 setting of the Landau operators (`IsLinearGaugeIdentities`) on the tori, their continuous periodic
@@ -26,18 +34,72 @@ symbols satisfy them at every momentum (`HasFibreSymbol.isLinearGaugeIdentities`
 
 ## Main statements
 
-* `HasFibreSymbol.realFormConstraintLaplacian`, `HasFibreSymbol.realFormLandauOperator`.
+* `Representation.IsIntertwiningMap.realFormLandauOperator`: `Δ_𝖺` commutes with the
+  translations.
+* `HasFibreSymbol.realFormConstraintLaplacian`, `HasFibreSymbol.realFormLandauOperator`,
+  `HasFibreSymbol.ringInverse_comp_ringInverse_comp_realFormAdjoint`.
 * `HasFibreSymbol.isLinearGaugeIdentities`: the identities of a setting pass to the symbols.
 
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:linear-setting`.
-* Core `def:operators`.
+* Core `def:operators`, `eq:unit-form`.
 -/
 
 open Filter Representation AddAction
 
 noncomputable section
+
+/-! ### The Landau operators of maps commuting with the translations -/
+
+namespace Representation.IsIntertwiningMap
+
+variable {H X Y Yb Z E₀ V₀ : Type*} [AddCommGroup H] [AddAction H X] [AddAction H Y]
+  [AddAction H Yb] [AddAction H Z] [Fintype X] [Fintype Y] [Fintype Yb] [Fintype Z]
+  [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀] [FiniteDimensional ℝ E₀]
+  [AddCommGroup V₀] [Module ℂ V₀] (e₀ : RealForm E₀ V₀)
+  {h : Module.End ℂ (X → V₀)} {D : (Y → V₀) →ₗ[ℂ] (X → V₀)} {Q : (X → V₀) →ₗ[ℂ] (Z → V₀)}
+  {P : (Y → V₀) →ₗ[ℂ] (Yb → V₀)}
+
+/-- The real form `PiLp 2 (X → E₀)` of the `V₀`-valued fields on `X`. -/
+local notation "ℓ²[" X "]" => RealForm.piLp (fun _ : X ↦ e₀) 2
+
+/-- **`Δ'_𝖺 = D^*D + a P^*P` commutes with the translations** if `D` and `P` do: so do their
+adjoints (`IsIntertwiningMap.realFormAdjoint_translation`). -/
+theorem realFormConstraintLaplacian
+    (hD : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H X) D)
+    (hP : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H Yb) P) (a : ℝ) :
+    (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H Y)
+      ((ℓ²[Y]).constraintLaplacian (ℓ²[X]) (ℓ²[Yb]) D P a) :=
+  ((hD.realFormAdjoint_translation e₀ e₀).comp hD).add
+    (((hP.realFormAdjoint_translation e₀ e₀).comp hP).smul _)
+
+/-- **`R = 1 - G'P^*(PG'²P^*)⁻¹PG'` commutes with the translations** if `D` and `P` do: so do the
+inverses of the operators commuting with them (`IsIntertwiningMap.ringInverse`). -/
+theorem realFormLandauProjection
+    (hD : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H X) D)
+    (hP : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H Yb) P) (a : ℝ) :
+    (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H Y)
+      ((ℓ²[Y]).landauProjection (ℓ²[X]) (ℓ²[Yb]) D P a) := by
+  have hG := (hD.realFormConstraintLaplacian e₀ hP a).ringInverse
+  have hPa := hP.realFormAdjoint_translation e₀ e₀
+  exact (isIntertwiningMap_id _).sub (hG.comp (hPa.comp
+    ((hP.comp (hG.comp (hG.comp hPa))).ringInverse.comp (hP.comp hG))))
+
+/-- **`Δ_𝖺 = h + D R D^* + b Q^*Q` commutes with the translations** if `h`, `D`, `Q` and `P`
+do. -/
+theorem realFormLandauOperator
+    (hh : (translation ℂ V₀ H X).IsIntertwiningMap (translation ℂ V₀ H X) h)
+    (hD : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H X) D)
+    (hQ : (translation ℂ V₀ H X).IsIntertwiningMap (translation ℂ V₀ H Z) Q)
+    (hP : (translation ℂ V₀ H Y).IsIntertwiningMap (translation ℂ V₀ H Yb) P) (a b : ℝ) :
+    (translation ℂ V₀ H X).IsIntertwiningMap (translation ℂ V₀ H X)
+      ((ℓ²[X]).landauOperator (ℓ²[Y]) (ℓ²[Yb]) (ℓ²[Z]) h D Q P a b) :=
+  (hh.add (hD.comp ((hD.realFormLandauProjection e₀ hP a).comp
+    (hD.realFormAdjoint_translation e₀ e₀)))).add
+    (((hQ.realFormAdjoint_translation e₀ e₀).comp hQ).smul _)
+
+end Representation.IsIntertwiningMap
 
 namespace CoreLean.WilsonLoop
 
@@ -114,11 +176,7 @@ theorem HasFibreSymbol.realFormLandauOperator (hh : HasFibreSymbol l cX cX h sh)
   have hDa := hD.realFormAdjoint e₀ e₀ hDi
   have hPa := hP.realFormAdjoint e₀ e₀ hPi
   have hQa := hQ.realFormAdjoint e₀ e₀ hQi
-  have hΔi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
-      (translation ℂ V₀ (Fin d → ZMod (K m)) (Y m))
-      ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a) := by
-    filter_upwards [hDi, hDai, hPi, hPai] with m h₁ h₂ h₃ h₄
-    exact (h₂.comp h₁).add ((h₄.comp h₃).smul _)
+  have hΔi := (hDi.and hPi).mono fun _ h ↦ h.1.realFormConstraintLaplacian e₀ h.2 a
   have hG := (hD.realFormConstraintLaplacian e₀ hP hDi hPi a).ringInverse hΔi hΔ
   have hGi := hΔi.mono fun _ h ↦ h.ringInverse
   -- `M = P G' G' P^*` and its inverse
@@ -136,14 +194,34 @@ theorem HasFibreSymbol.realFormLandauOperator (hh : HasFibreSymbol l cX cX h sh)
   have hMPGi := (hMi.and hPGi).mono fun _ h ↦ h.1.ringInverse.comp h.2
   have hR := (HasFibreSymbol.id l cY).sub ((((hG.comp hP hGi).comp hMinv hPGi).comp hPa
     hMPGi).comp hG ((hPai.and hMPGi).mono fun _ h ↦ h.1.comp h.2))
-  have hRi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
-      (translation ℂ V₀ (Fin d → ZMod (K m)) (Y m))
-      ((ℓ²[Y m]).landauProjection (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a) := by
-    filter_upwards [hGi, hPai, hMPGi] with m h₁ h₂ h₃
-    exact (isIntertwiningMap_id _).sub (h₁.comp (h₂.comp h₃))
+  have hRi := (hDi.and hPi).mono fun _ h ↦ h.1.realFormLandauProjection e₀ h.2 a
   -- `Δ_𝖺 = h + D R D^* + b Q^*Q`
   exact (hh.add ((hDa.comp hR hDai).comp hD ((hRi.and hDai).mono fun _ h ↦ h.1.comp h.2))).add
     ((hQ.comp hQa hQi).smul _)
+
+/-- **The symbol of the block operator `(Q Δ⁻¹ Q^*)⁻¹` is the block operator of the symbols**
+(Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"; Core `eq:unit-form`,
+the first term `(Q G_1 Q^*)⁻¹` with `G_1 = Δ_𝖺⁻¹`): if `Δ_m` and `Q_m` commute with the
+translations and have the symbols `Δ(p)`, `Q(p)`, and `Δ_m` and `Q_m Δ_m⁻¹ Q_m^*` are eventually
+invertible on the tori, then `(Q_m Δ_m⁻¹ Q_m^*)⁻¹` has the symbol `(Q(p) Δ(p)⁻¹ Q(p)^*)⁻¹`
+(`HasFibreSymbol.realFormAdjoint`, `HasFibreSymbol.ringInverse`). -/
+theorem HasFibreSymbol.ringInverse_comp_ringInverse_comp_realFormAdjoint
+    {Δ : ∀ m, Module.End ℂ (X m → V₀)} {sΔ : EuclideanSpace ℝ (Fin d) → Module.End ℂ (DX → V₀)}
+    (hΔ : HasFibreSymbol l cX cX Δ sΔ) (hQ : HasFibreSymbol l cX cZ Q sQ)
+    (hΔi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
+      (translation ℂ V₀ (Fin d → ZMod (K m)) (X m)) (Δ m))
+    (hQi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
+      (translation ℂ V₀ (Fin d → ZMod (K m)) (Z m)) (Q m))
+    (hΔu : ∀ᶠ m in l, IsUnit (Δ m))
+    (hM : ∀ᶠ m in l, IsUnit (Q m ∘ₗ Ring.inverse (Δ m) ∘ₗ (ℓ²[X m]).adjoint (ℓ²[Z m]) (Q m))) :
+    HasFibreSymbol l cZ cZ
+      (fun m ↦ Ring.inverse (Q m ∘ₗ Ring.inverse (Δ m) ∘ₗ (ℓ²[X m]).adjoint (ℓ²[Z m]) (Q m)))
+      fun p ↦ Ring.inverse (sQ p ∘ₗ Ring.inverse (sΔ p) ∘ₗ (ℓ²[DX]).adjoint (ℓ²[DZ]) (sQ p)) := by
+  have hQai := hQi.mono fun _ h ↦ h.realFormAdjoint_translation e₀ e₀
+  have hGi := hΔi.mono fun _ h ↦ h.ringInverse
+  have hGQai := (hGi.and hQai).mono fun _ h ↦ h.1.comp h.2
+  exact (((hQ.realFormAdjoint e₀ e₀ hQi).comp (hΔ.ringInverse hΔi hΔu) hQai).comp hQ
+    hGQai).ringInverse ((hQi.and hGQai).mono fun _ h ↦ h.1.comp h.2) hM
 
 /-! ### The identities of a setting pass to the symbols -/
 
