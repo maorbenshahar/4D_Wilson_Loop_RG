@@ -32,10 +32,14 @@ The Core proves the same statement in the other direction: it computes the field
 the order of the points enters only through the existence, the uniqueness and the measurability of
 `u_v`.
 
-## Main definitions
+## Main statements
 
-* `CoreLean.WilsonLoop.forestGauge A T V`: the transformation `u_V` as a function of the sets `A`
-  and `T`, with no forest among its arguments; `1` where `T` is not a forest which spans `A`.
+* `CoreLean.WilsonLoop.RootedForest.bijOn_smul`: `(v, u) ↦ u • v` is a bijection of the pairs of a
+  field of the slice and a transformation onto the fields on `B`.
+* `CoreLean.WilsonLoop.RootedForest.smulAverage_piDiracOn_haarOn`: it carries the product of the
+  Haar measures to the Haar measure.
+* `CoreLean.WilsonLoop.RootedForest.smulAverage_withDensity_piDiracOn_haarOn`: the density of the
+  average of a measure with a density on the slice.
 
 ## Implementation notes
 
@@ -61,127 +65,6 @@ namespace WilsonLoop
 
 namespace RootedForest
 
-/-! ### The transformation of a forest as a function of the field -/
-
-section Transform
-
-variable {n : ℕ} {A : Set (Site n)} {T : Set (Fin 4 × Site n)} (F : RootedForest A T)
-
-include F in
-/-- **Every bond of the forest has an end in `A`**, the point whose parent bond it is. -/
-theorem mem_or_mem_of_mem {b : Fin 4 × Site n} (hb : b ∈ T) : b.2 ∈ A ∨ b.2 + unit n b.1 ∈ A := by
-  obtain ⟨x, hx, rfl⟩ := F.exists_parentBond_eq b hb
-  have h : x ∈ bondEnds (F.parentBond x) := by simp [F.bondEnds_parentBond x hx]
-  rcases Sym2.mem_iff.1 h with h | h
-  · exact .inl (h ▸ hx)
-  · exact .inr (h ▸ hx)
-
-variable {K : Type*} [Group K] {V V' : Fin 4 → Site n → K}
-
-/-- **The transformation of the forest reads the field on the bonds of the forest only.** -/
-theorem transform_congr (h : ∀ b ∈ T, V b.1 b.2 = V' b.1 b.2) : F.transform V = F.transform V' :=
-  F.eq_transform V' (F.transform_mem_trivialOff V) fun b hb ↦
-    ((GaugeTransform.smul_apply_eq_iff _ V V' b.1 b.2).2 (h b hb)).symm.trans
-      (F.smul_transform_apply_eq_one V hb)
-
-/-- The transformation of the forest is `1` at a field which equals `1` on its bonds. -/
-theorem transform_eq_one (h : ∀ b ∈ T, V b.1 b.2 = 1) : F.transform V = 1 :=
-  (F.eq_transform V (one_mem _) fun b hb ↦ by rw [one_smul, h b hb]).symm
-
-/-- **The transformation of the forest at a gauge transform**: `u_{V^w} = u_V w⁻¹` for a
-transformation `w` of the points of `A`. -/
-theorem transform_smul {w : GaugeTransform K n} (hw : w ∈ GaugeTransform.trivialOff A) :
-    F.transform (w • V) = F.transform V * w⁻¹ :=
-  (F.eq_transform (w • V) (mul_mem (F.transform_mem_trivialOff V) (inv_mem hw)) fun b hb ↦ by
-    rw [mul_smul, inv_smul_smul, F.smul_transform_apply_eq_one V hb]).symm
-
-/-- **The representative of a field in the gauge of the forest is gauge invariant** under the
-transformations of the points of `A`. -/
-theorem transform_smul_smul {w : GaugeTransform K n} (hw : w ∈ GaugeTransform.trivialOff A) :
-    F.transform (w • V) • w • V = F.transform V • V := by
-  rw [F.transform_smul hw, mul_smul, inv_smul_smul]
-
-/-- **The transformation of the forest is a measurable function of the field**: its values are
-products along the paths of the forest of values of the field and their inverses. -/
-theorem measurable_transform [MeasurableSpace K] [MeasurableMul₂ K] [MeasurableInv K] :
-    Measurable fun V : Fin 4 → Site n → K ↦ F.transform V := by
-  suffices ∀ k x, F.height x = k → Measurable fun V : Fin 4 → Site n → K ↦ F.transform V x from
-    GaugeTransform.measurable_ofFun.comp (Measurable.of_eval fun x ↦ this _ x rfl)
-  intro k
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    intro x hk
-    by_cases hx : x ∈ A
-    · have hstep : Measurable fun V : Fin 4 → Site n → K ↦ F.step V x := by
-        unfold step
-        split_ifs <;> fun_prop
-      simp_rw [F.transform_apply_of_mem _ hx]
-      refine Measurable.mul ?_ hstep
-      by_cases hp : F.parent x ∈ A
-      · exact ih _ (hk ▸ F.height_lt x hx hp) _ rfl
-      · simp_rw [F.transform_apply_of_notMem _ hp]
-        exact measurable_const
-    · simp_rw [F.transform_apply_of_notMem _ hx]
-      exact measurable_const
-
-end Transform
-
-end RootedForest
-
-/-! ### The transformation as a function of the sets `A` and `T` -/
-
-section ForestGauge
-
-variable {n : ℕ} {A : Set (Site n)} {T : Set (Fin 4 × Site n)} {K : Type*} [Group K]
-
-open Classical in
-/-- **The transformation which puts a field into the gauge of a forest**, as a function of the sets
-`A` and `T`: the gauge transformation of the points of `A` whose gauge transform of `V` equals `1`
-on `T`, if `T` is a forest which spans `A` and is rooted outside `A`, and `1` otherwise.  It does
-not depend on the parents and the heights of the forest (`forestGauge_eq`). -/
-def forestGauge (A : Set (Site n)) (T : Set (Fin 4 × Site n)) (V : Fin 4 → Site n → K) :
-    GaugeTransform K n :=
-  if h : Nonempty (RootedForest A T) then h.some.transform V else 1
-
-/-- `forestGauge` is the transformation of every forest on `A` and `T`. -/
-theorem forestGauge_eq (F : RootedForest A T) (V : Fin 4 → Site n → K) :
-    forestGauge A T V = F.transform V := by
-  have h : Nonempty (RootedForest A T) := ⟨F⟩
-  rw [forestGauge, dite_eq_left h]
-  exact F.eq_transform V (h.some.transform_mem_trivialOff V)
-    fun _ hb ↦ h.some.smul_transform_apply_eq_one V hb
-
-/-- Where `T` is not a forest which spans `A`, `forestGauge` is `1`. -/
-theorem forestGauge_of_isEmpty [h : IsEmpty (RootedForest A T)] (V : Fin 4 → Site n → K) :
-    forestGauge A T V = 1 := by
-  rw [forestGauge, dite_eq_right (not_nonempty_iff.2 h)]
-
-/-- `forestGauge` is a gauge transformation of the points of `A`. -/
-theorem forestGauge_mem_trivialOff (V : Fin 4 → Site n → K) :
-    forestGauge A T V ∈ GaugeTransform.trivialOff A := by
-  unfold forestGauge
-  split_ifs with h
-  · exact h.some.transform_mem_trivialOff V
-  · exact one_mem _
-
-/-- The gauge transform by `forestGauge` equals `1` on the bonds of the forest. -/
-theorem forestGauge_smul_apply_eq_one (F : RootedForest A T) (V : Fin 4 → Site n → K)
-    {b : Fin 4 × Site n} (hb : b ∈ T) : (forestGauge A T V • V) b.1 b.2 = 1 := by
-  rw [forestGauge_eq F]
-  exact F.smul_transform_apply_eq_one V hb
-
-/-- `forestGauge` is a measurable function of the field, whether `T` is a forest or not. -/
-theorem measurable_forestGauge [MeasurableSpace K] [MeasurableMul₂ K] [MeasurableInv K] :
-    Measurable fun V : Fin 4 → Site n → K ↦ forestGauge A T V := by
-  unfold forestGauge
-  split_ifs with h
-  · exact h.some.measurable_transform
-  · exact measurable_const
-
-end ForestGauge
-
-namespace RootedForest
-
 /-! ### The slice in the fields on a finite set of bonds -/
 
 section Slice
@@ -192,8 +75,11 @@ variable {N m : ℕ} {G : GaugeGroup N} {A : Set (Site m)} {T : Set (Fin 4 × Si
 include F in
 /-- The bonds of the forest lie in every set of bonds which contains the bonds at `A`. -/
 theorem mem_of_containsBondsAt (hB : GField.ContainsBondsAt B A) {b : Fin 4 × Site m}
-    (hb : b ∈ T) : b ∈ B :=
-  GField.containsBondsAt_iff.1 hB b (F.mem_or_mem_of_mem hb)
+    (hb : b ∈ T) : b ∈ B := by
+  obtain ⟨x, hx, hxA⟩ := F.exists_mem_bondEnds_of_mem hb
+  refine GField.containsBondsAt_iff.1 hB b ?_
+  rcases Sym2.mem_iff.1 hx with rfl | rfl
+  exacts [.inl hxA, .inr hxA]
 
 /-- **The transformation of the field glued from `v` on `B` and `W` reads `v` only**, and only on
 the bonds of the forest. -/
@@ -288,8 +174,8 @@ theorem map_transform_smul_pi_haar (hB : GField.ContainsBondsAt B A) (W : GField
     · exact (measurePreserving_pi (fun _ ↦ haar G) (fun _ ↦ haar G) fun b : {b // b ∉ S} ↦
         (measurePreserving_mul_right (haar G) (u t (b.1.1.2 + unit m b.1.1.1))⁻¹).comp
           (measurePreserving_mul_left (haar G) (u t b.1.1.2))).map_eq
-  rw [Measure.piDiracOn_eq_map, ← (hc.comp he).map_eq,
-    Measure.map_map (Measure.measurableEmbedding_extend_val S 1).measurable (hc.comp he).measurable]
+  rw [Measure.piDiracOn_eq_map S 1 (haar G) fun _ ↦ Iff.rfl, ← (hc.comp he).map_eq,
+    Measure.map_map (measurable_extend_val 1 _) (hc.comp he).measurable]
   congr 1
   funext v b
   by_cases hb : b ∈ S
