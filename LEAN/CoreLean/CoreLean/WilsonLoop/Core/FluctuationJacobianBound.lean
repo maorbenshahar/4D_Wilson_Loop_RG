@@ -87,17 +87,17 @@ variable {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {S : CoordinateSets L m}
 
 /-- **`B'_W(0) = 0`** (Core, `eq:fluctuation-coordinates`): the linearised form vanishes at
 `B̃ = 0`, by the quadratic bound `‖D̃(B)(c)‖ ≤ C_ul ‖B‖²` of `prop:unit-linearising`(ii). -/
-theorem IsCoordinateSetting.linearisedForm_zero [NeZero m] {F V : Config N (L * m)}
-    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hS : IsCoordinateSetting G r S F V) :
-    linearisedForm hG r L S V 0 = 0 := by
-  have h0 : ∀ c ∈ S.coarse, unitD r L V 0 c.1 c.2 = (0 : Form1 N m) c.1 c.2 := fun c hc ↦ by
+theorem IsCoordinateSetting.linearisedForm_zero {F₀ W : Config N (L * m)}
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hS : IsCoordinateSetting G r S F₀ W) :
+    linearisedForm hG r L S W 0 = 0 := by
+  have h0 : ∀ c ∈ S.coarse, unitD r L W 0 c.1 c.2 = (0 : Form1 N m) c.1 c.2 := fun c hc ↦ by
     simpa using hS.norm_unitD_apply_le hr hL hm (B := 0)
       (by simpa using (unitFixedRadius_pos hr.pos hL.pos).le) hc
   rw [linearisedForm, map_zero, map_zero, unitLinearising_apply, unitH_congr h0, map_zero, sub_zero]
 
 /-- **`Ψ(V, 0) = V` on `𝖻'`** (Core, `thm:fluctuation-coordinates`): at `B̃ = 0` the coordinates
 are the reference field. -/
-theorem IsCoordinateSetting.fluctCoord_zero [NeZero m] (hr : G.IsLogRadius r) (hL : Odd L)
+theorem IsCoordinateSetting.fluctCoord_zero (hr : G.IsLogRadius r) (hL : Odd L)
     (hm : 2 ≤ m) (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) :
     fluctCoord hG r L S V 0 = GField.restrict S.fine V := by
   funext b
@@ -155,8 +155,7 @@ theorem IsCoordinateSetting.fluctJacobian_zero (hr : G.IsLogRadius r) (hL : Odd 
       haarDensityZero hG ^ Fintype.card S.starBonds * centralFactor hG r L V.toConfig S.coarse := by
   have : NeZero m := ⟨by omega⟩
   -- neither side depends on the fixed field, which may be `V` itself
-  replace hS : IsCoordinateSetting G r S V.toConfig V.toConfig :=
-    ⟨fun b _ ↦ (V b.1 b.2).2, fun _ _ ↦ rfl, hS.near⟩
+  replace hS := hS.self
   have ha : (2 + 4 * (L : ℝ) ^ 3 * unitConst r L) * 0 ≤ unitFixedRadius r L := by
     rw [mul_zero]; exact (unitFixedRadius_pos hr.pos hL.pos).le
   rw [hS.fluctJacobian_eq_mul_centralFactor hr hL hm ha (by rw [map_zero, norm_zero]),
