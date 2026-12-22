@@ -105,13 +105,9 @@ theorem IsMinimalOrbit.eventually_transportsHold_of_hasCloseTransports
   have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
   rw [← hU.L_eq] at hc₈
   -- `ε_n ≤ ½ c₈`, `ϑ_n ≤ c₈ ε_n` and `(1 + κ_s) ε_{n+1} ≤ (5/4) c₈`
-  have hε : 0 < (H.ε n).toReal := ENNReal.toReal_pos hnum.ε_pos.ne' hnum.ε_ne_top
-  have hεc : 2 * (H.ε n).toReal ≤ O.c₈ := by
-    have h := ENNReal.toReal_le_of_le_ofReal hc₀.le hnum.two_mul_ε_le
-    rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
-  have hϑ : (H.ϑ n).toReal ≤ O.c₈ * (H.ε n).toReal := by
-    have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hnum.ε_ne_top) hnum.ϑ_le
-    rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hc₀.le] at h
+  have hε := hnum.toReal_ε_pos
+  have hεc := hnum.two_mul_toReal_ε_le
+  have hϑ := hnum.toReal_ϑ_le
   have hε' := hnum.one_add_κs_mul_ε_succ_le
   have hα : 2 * (1 + H.κs) * (H.ε (n + 1)).toReal / (C.L : ℝ) ^ 2 ≤ t := by
     refine (div_le_self ?_ (one_le_pow₀ hL)).trans (by linarith)
@@ -129,17 +125,18 @@ theorem IsMinimalOrbit.eventually_transportsHold_of_hasCloseTransports
 /-- **`lem:old-tests`(i), second statement** (Core, `eq:old-tests-transports`): for a compact
 group `G` and numbers `K` at which `thm:minimiser` holds, for every large block size
 `M_c = L^{eMc}`, at all small numbers `O`, for the tests of every cube system with the numbers `K`
-and `M_c` whose transport rule `𝔱` is `ax` or `m` (`def:transports`; `TransportRule.ofRetained`,
-`HistoryTests.UsesMinimiserConstants.exists_ofRetained_eq_iff`), `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for
+and `M_c` whose transport rule `𝔱` is `ax` or `m` (`def:transports`;
+`HistoryTests.UsesAxialOrMeanTransports`), `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for
 `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and `x ∈ B^1(y)`, where the tests of the step pass. -/
 theorem IsMinimalOrbit.eventually_transportsHold (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.TransportsHold H := by
+        H.UsesAxialOrMeanTransports → O.TransportsHold H := by
   obtain ⟨c, hc, hm⟩ := TransportRule.exists_hasCloseTransports hr hG
-    (L := L) (by have := K.one_lt_L; omega)
+    K.L_pos
   filter_upwards [hK.eventually_transportsHold_of_hasCloseTransports hc] with eMc h
-  filter_upwards [h] with O h C H hU ⟨t, ht⟩
+  filter_upwards [h] with O h C H hU h𝔱
+  obtain ⟨t, ht⟩ := hU.exists_ofRetained_eq h𝔱
   exact h C H hU (ht ▸ hm C.toScales hU.L_eq t)
 
 end MinimiserConstants

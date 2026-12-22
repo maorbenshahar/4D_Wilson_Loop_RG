@@ -299,9 +299,9 @@ theorem IsMinimalOrbit.exists_mixedDataRegular [ConnectedSpace G.carrier]
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ a : ℝ, 0 < a ∧ K.MixedDataRegular hr eMc a := by
   obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := exists_mixedData_deviationOnLayersLe hr hG L
   obtain ⟨cA, CA, hcA, hCA, hA⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
-  have hL : (0 : ℝ) < L := by exact_mod_cast zero_lt_one.trans K.one_lt_L
+  have hL : (0 : ℝ) < L := by exact_mod_cast K.L_pos
   have hB : 0 < K.B₃ := K.B₃_pos
-  have hc₂ := regAvgSmallConst_pos G hr.pos (zero_lt_one.trans K.one_lt_L)
+  have hc₂ := regAvgSmallConst_pos G hr.pos K.L_pos
   set κ : ℝ := (2 * (L : ℝ) ^ 2 + Cs) * K.B₃ with hκ
   have hκ₀ : 0 < κ := by positivity
   have ha₁ := K.a₁v_pos

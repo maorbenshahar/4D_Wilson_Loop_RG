@@ -192,7 +192,10 @@ theorem one_lt_L (K : MinimiserConstants G r L) : 1 < L := by
   have := K.ten_le_pow_eM₁
   omega
 
-theorem M₁_pos : 0 < K.M₁ := pow_pos (by have := K.one_lt_L; omega) _
+/-- `L > 0`. -/
+theorem L_pos (K : MinimiserConstants G r L) : 0 < L := zero_lt_one.trans K.one_lt_L
+
+theorem M₁_pos : 0 < K.M₁ := pow_pos K.L_pos _
 
 /-- `R₂ > 0`. -/
 theorem R₂_pos : 0 < K.R₂ := by

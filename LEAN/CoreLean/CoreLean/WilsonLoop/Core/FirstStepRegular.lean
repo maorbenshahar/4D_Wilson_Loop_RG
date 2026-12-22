@@ -51,7 +51,7 @@ theorem Scales.plaqCornerSites_zero_cast (S : Scales) (hj : 0 ≤ S.k) (x : Site
 
 /-- **A plaquette at a site of a cube `□` of `𝗌₀` is at most the test `f_□(V₀)`** of the scale `0`,
 the supremum of `|V₀(∂p) - 1|` over the plaquettes in `□^∼`
-(`CubeTestParams.plaquetteTest_zero`): a plaquette with a corner in `□` lies in `□^∼`. -/
+(`CubeTestParams.plaquetteTest_zero_le_iff`): a plaquette with a corner in `□` lies in `□^∼`. -/
 theorem CubeTestParams.plaqDev_le_plaquetteTest_zero (P : CubeTestParams C G) (hj : 0 ≤ C.k)
     (V : GField G (C.cellNum 0)) {p : Site (C.cellNum 0) × Fin 4 × Fin 4} (hp : p.2.1 < p.2.2)
     {z : Site C.size} (hz : z ∈ DomainSeq.plaqCornerSites 0 hj p) :
@@ -60,13 +60,8 @@ theorem CubeTestParams.plaqDev_le_plaquetteTest_zero (P : CubeTestParams C G) (h
   obtain ⟨q, μ, ν⟩ := p
   obtain ⟨x, rfl⟩ : ∃ x : Site C.size, x.cast C.cellNum_zero.symm = q :=
     ⟨q.cast C.cellNum_zero, Site.cast_cast_symm C.cellNum_zero.symm q⟩
-  rw [plaquetteTest_zero]
-  have hdev := plaqDev_cast_apply_cast C.cellNum_zero V (x.cast C.cellNum_zero.symm) μ ν
-  rw [Site.cast_cast_symm C.cellNum_zero x] at hdev
-  rw [← hdev]
-  refine plaqDev_le_plaqTest (D := fun c ↦ cubeSupport C 0 hj c 1)
-    (mem_plaquettesIn.2 ⟨hp, fun y hy ↦ hsub ?_⟩)
-  exact (C.plaqCornerSites_zero_cast hj x μ ν).superset hy
+  exact (P.plaquetteTest_zero_le_iff _ V).1 le_rfl x μ ν hp fun y hy ↦
+    hsub ((C.plaqCornerSites_zero_cast hj x μ ν).superset hy)
 
 variable {H : HistoryTests C G} {O : OldTestsConstants}
 

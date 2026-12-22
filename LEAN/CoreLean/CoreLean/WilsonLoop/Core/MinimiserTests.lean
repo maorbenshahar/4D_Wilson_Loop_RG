@@ -26,8 +26,8 @@ cube system with the numbers `K` and `M_c`" quantify over it: `lem:old-tests` an
 * `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants.r_eq` and the other `_eq` lemmas of the
   namespace: the numbers and the rule of the tests are those of `K`, for rewriting and substituting.
 * `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants.exists_ofRetained_eq_iff`: the transport
-  rule of such tests is one of the Core's two rules, `TransportRule.ofRetained t`, iff it is `ax` or
-  the tests use the mean transports.
+  rule of such tests is one of the Core's two rules, `TransportRule.ofRetained t`, iff the tests use
+  `ax` or `m` (`HistoryTests.UsesAxialOrMeanTransports`).
 
 ## References
 
@@ -79,10 +79,10 @@ theorem M₁_eq : H.cubeTest.M₁ = K.M₁ := by rw [h.cubeTest_eq]; rfl
 /-- The distance `M₁` of the tests is positive. -/
 theorem cubeTest_M₁_pos : 0 < H.cubeTest.M₁ := h.M₁_eq ▸ K.M₁_pos
 
-/-- `M₁ ≤ M_c` for the numbers of the tests, if `R₂ M₁ ≤ M_c`. -/
-theorem M₁_le (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc := by
-  rw [h.M₁_eq, h.eMc_eq]
-  exact (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hMc
+/-- `M₁ ≤ M_c` for the numbers of the tests, if `eM₁ ≤ eMc`. -/
+theorem M₁_le (he : K.eM₁ ≤ eMc) : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc := by
+  rw [h.M₁_eq, h.eMc_eq, h.L_eq]
+  exact Nat.pow_le_pow_right K.L_pos he
 
 /-- The number `a^v_0` of the tests is that of `K`. -/
 theorem a₀v_eq : H.cubeTest.a₀v = K.a₀v := by rw [h.cubeTest_eq]; rfl
@@ -102,16 +102,16 @@ theorem 𝔱_eq (h𝔱 : H.UsesMeanTransports) : H.𝔱 = TransportRule.mean C.t
 
 /-- **The Core's two transport rules for the tests** (Core, `def:transports`: `𝔱 ∈ {ax, m}`): the
 rule of the tests is `TransportRule.ofRetained t` for some `t`, at the radius and the Lie input of
-`K`, iff it is `ax` or the tests use the mean transports (`UsesMeanTransports`). -/
+`K`, iff it is `ax` or `m` (`UsesAxialOrMeanTransports`). -/
 theorem exists_ofRetained_eq_iff :
-    (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) ↔
-      H.𝔱 = TransportRule.ax G C.toScales ∨ H.UsesMeanTransports := by
-  rw [← TransportRule.eq_ax_or_eq_mean_iff, UsesMeanTransports, h.mean_eq]
+    (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) ↔ H.UsesAxialOrMeanTransports := by
+  rw [← TransportRule.eq_ax_or_eq_mean_iff, UsesAxialOrMeanTransports, UsesMeanTransports,
+    h.mean_eq]
 
-/-- Tests which use the mean transports have one of the Core's two rules. -/
-theorem exists_ofRetained_eq (h𝔱 : H.UsesMeanTransports) :
+/-- Tests which use `ax` or `m` have the rule `TransportRule.ofRetained t` for some `t`. -/
+theorem exists_ofRetained_eq (h𝔱 : H.UsesAxialOrMeanTransports) :
     ∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱 :=
-  h.exists_ofRetained_eq_iff.2 (.inr h𝔱)
+  h.exists_ofRetained_eq_iff.2 h𝔱
 
 end UsesMinimiserConstants
 

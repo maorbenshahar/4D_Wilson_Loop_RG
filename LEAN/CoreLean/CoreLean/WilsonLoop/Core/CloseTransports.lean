@@ -18,7 +18,8 @@ Core's two rules `ax` and `m`.
 
 A rule `CoreLean.WilsonLoop.TransportRule` need not have the property: the structure asks no
 continuity in the field.  The statements which compare the transports of two fields for an abstract
-rule, such as `lem:old-tests`(i), take it as a hypothesis on the rule.
+rule take it as a hypothesis on the rule: for `lem:old-tests`(i) this is
+`MinimiserConstants.IsMinimalOrbit.eventually_transportsHold_of_hasCloseTransports`.
 
 ## Main definitions
 

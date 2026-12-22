@@ -289,7 +289,7 @@ theorem exists_isBackgroundFieldOn [ConnectedSpace G.carrier] {βd δMax : ℝ} 
   -- the threshold
   set m := min (min aV1 K.a₁v) (min (avgDomainConst N r L) (min aV0 K.a₀v))
   have hm : 0 < m := lt_min (lt_min haV1 K.a₁v_pos)
-    (lt_min (avgDomainConst_pos hr.pos (zero_lt_one.trans K.one_lt_L)) (lt_min haV0 K.a₀v_pos))
+    (lt_min (avgDomainConst_pos hr.pos K.L_pos) (lt_min haV0 K.a₀v_pos))
   refine ⟨m / (Cd' * K.B₃ * B₃'), div_pos hm (by have := K.B₃_pos; positivity),
     fun {S e he R} _ D hfit hMc hR {V ε} hε hV {U} hU {ρ} hρ0 hρ ↦ ?_⟩
   set ε₁ := max ε (ρ / Cd)

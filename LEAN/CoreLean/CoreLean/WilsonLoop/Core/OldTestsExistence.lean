@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AxialStraightAverages
 import CoreLean.WilsonLoop.Core.CentralBondClose
 import CoreLean.WilsonLoop.Core.OldTestsTransports
 
@@ -47,11 +48,11 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   the numbers themselves, as their users take them (`exists_oldTestsHolds`,
   `exists_isOldTestsConstants`).
 * **The tested cubes**, which the open parts share, are in `Core/OldTestsTestedCube.lean`.
-* **The transport rule** of the tests is one of the Core's, `ax` or `m` (`def:transports`), in the
-  form `∃ t, TransportRule.ofRetained _ hr hG t = H.𝔱`: a hypothesis of the lemma and of the two
-  statements of (i).  The other parts do not state it: (iii) and the last two assertions of (ii)
-  have the rule `m` among their hypotheses (`OldTestsParams.usesMeanTransports`), and the first
-  assertion of (ii) holds for every rule.
+* **The transport rule** of the tests is one of the Core's, `ax` or `m` (`def:transports`,
+  `HistoryTests.UsesAxialOrMeanTransports`): a hypothesis of the lemma and of the two statements of
+  (i).  The other parts do not state it: (iii) and the last two assertions of (ii) have the rule
+  `m` among their hypotheses (`OldTestsParams.usesMeanTransports`), and the first assertion of (ii)
+  holds for every rule, as its proof uses no property of the rule.
 * **The arithmetic** of the Core's proofs of (i) and (ii) is upstream's `CoreLean.OldTestsArith`;
   the open parts refer to its lemmas.
 
@@ -113,13 +114,15 @@ and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*` 
 The arithmetic is upstream's (`OldTestsArith.alpha_t_le`, `alpha_d_zero`,
 `first_term`, `distance_half`, `rate_half`, `layer_distance`, `plaquette_bound`).
 
-The transport rule of the tests is `ax` or `m` (`TransportRule.ofRetained`), as the Core's; the
-proof uses this through `cor:axial-straight`. -/
+The transport rule of the tests is `ax` or `m`, as the Core's; the proof uses this through
+`cor:axial-straight`. -/
 theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.PlaquetteTestsHold H := by
+        H.UsesAxialOrMeanTransports → O.PlaquetteTestsHold H := by
+  -- `cor:axial-straight`, for `eq:old-tests-boundary`
+  have _ := @exists_norm_fieldAverage_sub_straightExt_le
   -- `lem:central-bond` for two close fields with the same average, for `eq:old-tests-central`
   have _ := @exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq
   have _ := @Scales.centralBondAt_mem_bondsWithin_bondCells_iff
@@ -214,12 +217,8 @@ theorem IsMinimalOrbit.eventually_newBackgroundHolds [ConnectedSpace G.carrier]
     hK.eventually_newBackgroundHolds_of_newDataRegular] with eMc h₁ h₂ h₃
   filter_upwards [h₁, h₂, h₃] with O h₁ h₂ h₃ C H hU
   -- at the steps in question the rule of the tests is `m`
-  have h (h𝔱 : H.UsesMeanTransports) : O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ :=
-    h₃ C H hU (h₁ C H hU) (h₂ C H hU (hU.exists_ofRetained_eq h𝔱))
-  exact ⟨fun n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg ↦
-      (h hreg.usesMeanTransports).hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg,
-    fun n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg ↦
-      (h hreg.usesMeanTransports).bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg⟩
+  exact .of_usesMeanTransports fun h𝔱 ↦
+    h₃ C H hU (h₁ C H hU) (h₂ C H hU h𝔱.usesAxialOrMeanTransports)
 
 /-! ### The lemma -/
 
@@ -240,7 +239,7 @@ theorem IsMinimalOrbit.eventually_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.Holds H K.eM₁ K.R₂ K.B₃ := by
+        H.UsesAxialOrMeanTransports → O.Holds H K.eM₁ K.R₂ K.B₃ := by
   filter_upwards [hK.eventually_plaquetteTestsHold, hK.eventually_transportsHold,
     K.eventually_newDataRegular hr hG, hK.eventually_newBackgroundHolds,
     hK.eventually_referenceFieldHolds] with eMc h₁ h₂ h₃ h₄ h₅
@@ -262,7 +261,7 @@ theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ O : OldTestsConstants,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.Holds H K.eM₁ K.R₂ K.B₃ :=
+        H.UsesAxialOrMeanTransports → O.Holds H K.eM₁ K.R₂ K.B₃ :=
   eventually_atTop.1 (hK.eventually_oldTestsHolds.mono fun _ h ↦ h.exists)
 
 /-! ### The numbers with the Core's choice of `c₈` -/

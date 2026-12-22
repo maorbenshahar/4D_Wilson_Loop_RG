@@ -81,11 +81,11 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
   formalised): `IsMinimalOrbit.exists_isOldTestsConstants` gives the numbers for every `eMc`
   beyond a bound.
   The numbers are then uniform in the scales (the cube system `C`, its `k`, the size of the torus
-  and the parameters `M`, `M₂`, `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` and the rule `𝔱` of
-  the tests.  The rate `δ₂` of `thm:background-field` (`prop:linearising`), which enters the
-  hypotheses and (iii), is not formalised; it is a third number of `OldTestsConstants`, so that
-  the statements which use the lemma can name it; the lemma holds with every smaller rate
-  (`Holds.mono`, `withδ₂_le`).
+  and the parameters `M`, `M₂`, `R_j`), in the numbers `κ_s`, `ε_j`, `ϑ_j` of the tests and in the
+  rule `𝔱 ∈ {ax, m}` (`HistoryTests.UsesAxialOrMeanTransports`).  The rate `δ₂` of
+  `thm:background-field` (`prop:linearising`), which enters the hypotheses and (iii), is not
+  formalised; it is a third number of `OldTestsConstants`, so that the statements which use the
+  lemma can name it; the lemma holds with every smaller rate (`Holds.mono`, `withδ₂_le`).
 * **The standing conditions** of a system of parameters (`def:parameters`) which the lemma reads
   and which `CubeSystem` and `HistoryTests` do not carry are hypotheses of `OldTestsNumbers`:
   `M_c ≤ M₂`, `κ_s > 0`, `ε_n > 0` and `ϑ_n > 0`.  The numbers `ε_j`, `ϑ_j` are in `[0, ∞]`, as in
@@ -154,6 +154,24 @@ theorem plaquetteTest_zero {hj : 0 ≤ C.k} (c : (C.s 0 hj).Idx) (V : GField G (
     P.plaquetteTest 0 hj c V =
       plaqTest (fun c ↦ cubeSupport C 0 hj c 1) (V.cast C.cellNum_zero) c :=
   dite_eq_left rfl
+
+/-- **The plaquette test at the scale `0` is at most `t`** exactly when every plaquette of the fine
+lattice with its corners in `□^∼` is, read on `T^{(0)}` (`plaquetteTest_zero`). -/
+theorem plaquetteTest_zero_le_iff {hj : 0 ≤ C.k} (c : (C.s 0 hj).Idx)
+    (V : GField G (C.cellNum 0)) {t : ℝ≥0∞} :
+    P.plaquetteTest 0 hj c V ≤ t ↔ ∀ (x : Site C.size) (μ ν : Fin 4), μ < ν →
+      plaqCorners x μ ν ⊆ cubeSupport C 0 hj c 1 →
+        (plaqDev V (x.cast C.cellNum_zero.symm, μ, ν) : ℝ≥0∞) ≤ t := by
+  rw [plaquetteTest_zero, plaqTest, ENNReal.coe_finset_sup, Finset.sup_le_iff]
+  refine ⟨fun h x μ ν hμν hx ↦ ?_, fun h ⟨x, μ, ν⟩ hp ↦ ?_⟩
+  · have := h (x, μ, ν) (mem_plaquettesIn.2 ⟨hμν, hx⟩)
+    rw [plaqDev_cast] at this
+    rwa [Site.cast_eq_natCast_val]
+  · obtain ⟨hμν, hx⟩ := mem_plaquettesIn.1 hp
+    rw [plaqDev_cast]
+    dsimp only
+    rw [← Site.cast_eq_natCast_val C.cellNum_zero.symm]
+    exact h x μ ν hμν hx
 
 /-- At the scales `j ≥ 1` the plaquette test is the test of the minimiser of the cube. -/
 @[simp]
@@ -376,6 +394,32 @@ omit [CompactSpace G.carrier] in
 /-- Under the hypotheses on the numbers, `ϑ_n` is finite. -/
 theorem OldTestsNumbers.ϑ_ne_top {n : ℕ} (h : H.OldTestsNumbers O n) : H.ϑ n ≠ ⊤ :=
   ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.ε_ne_top) h.ϑ_le
+
+omit [CompactSpace G.carrier] in
+/-- `ε_n > 0`, in `ℝ`. -/
+theorem OldTestsNumbers.toReal_ε_pos {n : ℕ} (h : H.OldTestsNumbers O n) : 0 < (H.ε n).toReal :=
+  ENNReal.toReal_pos h.ε_pos.ne' h.ε_ne_top
+
+omit [CompactSpace G.carrier] in
+/-- `2 ε_n ≤ c₈`, in `ℝ`. -/
+theorem OldTestsNumbers.two_mul_toReal_ε_le {n : ℕ} (h : H.OldTestsNumbers O n) :
+    2 * (H.ε n).toReal ≤ O.c₈ := by
+  have h := ENNReal.toReal_le_of_le_ofReal O.c₈_pos.le h.two_mul_ε_le
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
+
+omit [CompactSpace G.carrier] in
+/-- `ε_{n+1} ≤ 2 ε_n`, in `ℝ`. -/
+theorem OldTestsNumbers.toReal_ε_succ_le {n : ℕ} (h : H.OldTestsNumbers O n) :
+    (H.ε (n + 1)).toReal ≤ 2 * (H.ε n).toReal := by
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofNat_ne_top h.ε_ne_top) h.ε_succ_le
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
+
+omit [CompactSpace G.carrier] in
+/-- `ϑ_n ≤ c₈ ε_n`, in `ℝ`. -/
+theorem OldTestsNumbers.toReal_ϑ_le {n : ℕ} (h : H.OldTestsNumbers O n) :
+    (H.ϑ n).toReal ≤ O.c₈ * (H.ε n).toReal := by
+  have h' := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top h.ε_ne_top) h.ϑ_le
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal O.c₈_pos.le] at h'
 
 omit [CompactSpace G.carrier] in
 /-- **The separation `27 < 8 L R_{n+1}` of the step** follows from `R_{n+1} ≥ 50`: it is the

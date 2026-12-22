@@ -312,7 +312,7 @@ theorem IsMinimalOrbit.eventually_testedCube (hK : K.IsMinimalOrbit hr hG) :
           ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
             (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
               ∀ c ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion σ.region), H.TestedCube hk c Vn := by
-  have hc₂ := regAvgSmallConst_pos G hr.pos (L := L) (by have := K.one_lt_L; omega)
+  have hc₂ := regAvgSmallConst_pos G hr.pos K.L_pos
   filter_upwards [eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc he
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (5 / 4) hc₂]
     with O hO C H hU n hk ℓ σ Vn hnum hT c hc

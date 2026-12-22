@@ -147,6 +147,16 @@ structure NewBackgroundHolds (O : OldTestsConstants) (H : HistoryTests C G) (eM�
       bondDeviation Vn (H.stepEvaluationField ℓ σ hLR W.sites V Vn) b ≤
         ENNReal.ofReal O.C₁₂ * H.ε n
 
+/-- The last two assertions of (ii) are for tests with the rule `m` (`OldTestsParams`), so that
+they may be proved under this hypothesis on the tests. -/
+theorem NewBackgroundHolds.of_usesMeanTransports {O : OldTestsConstants} {H : HistoryTests C G}
+    {eM₁ R₂ : ℕ} {B₃ : ℝ} (h : H.UsesMeanTransports → O.NewBackgroundHolds H eM₁ R₂ B₃) :
+    O.NewBackgroundHolds H eM₁ R₂ B₃ where
+  hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg :=
+    (h hreg.usesMeanTransports).hasSmallPlaquettes n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg
+  bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg :=
+    (h hreg.usesMeanTransports).bondDeviation_le n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg
+
 /-- **`lem:old-tests`(iii), first claim, at the numbers `O`** (Core), for the tests `H` of a cube
 system and the numbers `M₁ = L^{eM₁}` and `R₂` of the supports: at every step under the hypotheses
 on the numbers (`OldTestsNumbers`), at which the factors of the tests of `def:step-regions`(i) do

@@ -157,8 +157,7 @@ theorem OldTestsNumbers.ε_succ_ne_zero {O : OldTestsConstants} {n : ℕ}
 `ε_{n+1} ≤ 2 ε_n ≤ c₈` and `κ_s ≤ ¼`. -/
 theorem OldTestsNumbers.one_add_κs_mul_ε_succ_le {O : OldTestsConstants} {n : ℕ}
     (h : H.OldTestsNumbers O n) : (1 + H.κs) * (H.ε (n + 1)).toReal ≤ 5 / 4 * O.c₈ := by
-  have hεc : (H.ε (n + 1)).toReal ≤ O.c₈ :=
-    ENNReal.toReal_le_of_le_ofReal O.c₈_pos.le (h.ε_succ_le.trans h.two_mul_ε_le)
+  have hεc := h.toReal_ε_succ_le.trans h.two_mul_toReal_ε_le
   nlinarith [h.κs_pos, h.κs_le, ENNReal.toReal_nonneg (a := H.ε (n + 1))]
 
 end HistoryTests
@@ -227,12 +226,11 @@ theorem eventually_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRa
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.NewDataRegular H K.eM₁ K.R₂ := by
-  have hc₂ := regAvgSmallConst_pos G hr.pos (L := L) (by have := K.one_lt_L; omega)
+  have hc₂ := regAvgSmallConst_pos G hr.pos K.L_pos
   filter_upwards [eventually_ge_atTop K.eM₁] with eMc he
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (5 / 4) hc₂] with O hO C H hU
   refine OldTestsConstants.newDataRegular_of_c₈_le ?_ ?_ K.eM₁ K.R₂
-  · rw [hU.M₁_eq, hU.eMc_eq, hU.L_eq]
-    exact Nat.pow_le_pow_right (by have := K.one_lt_L; omega) he
+  · exact hU.M₁_le he
   · rwa [hU.r_eq, hU.L_eq]
 
 end MinimiserConstants

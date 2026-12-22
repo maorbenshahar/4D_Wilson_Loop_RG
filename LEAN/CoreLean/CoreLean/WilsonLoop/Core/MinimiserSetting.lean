@@ -30,7 +30,8 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
   the data, also for the problem of a cube (`IsMinimalOrbit.minimiserHyp_cubeSeq`).
 * `MinimiserConstants.IsMinimalOrbit.minimiserSetting`: the setting for every large block size.
 * `HistoryTests.MinimiserSetting.holds`: in the setting, the numbers of `lem:old-tests`
-  (`MinimiserConstants.IsOldTestsConstants`) give its conclusion for the tests.
+  (`MinimiserConstants.IsOldTestsConstants`) give its conclusion for the tests, if their transport
+  rule is `ax` or `m` (`HistoryTests.UsesAxialOrMeanTransports`).
 * `HistoryTests.MinimiserSetting.isAxialMinimiserDefined_of_test_ne_top`,
   `.test_eq_cubeTestValue_axialMinimiser`: where the plaquette test of a cube is finite, its minimal
   configuration in the axial gauge is defined, and the test is its plaquette value.
@@ -142,7 +143,7 @@ theorem R₂_mul_M₁_le_pow (K : MinimiserConstants G r L) {eMc : ℕ} (h : K.e
   calc K.R₂ * K.M₁ ≤ L ^ K.R₂ * L ^ K.eM₁ :=
         Nat.mul_le_mul_right _ (Nat.lt_pow_self K.one_lt_L).le
     _ = L ^ (K.eM₁ + K.R₂) := by rw [← pow_add, Nat.add_comm]
-    _ ≤ L ^ eMc := Nat.pow_le_pow_right (by have := K.one_lt_L; omega) h
+    _ ≤ L ^ eMc := Nat.pow_le_pow_right K.L_pos h
 
 end MinimiserConstants
 
@@ -192,10 +193,9 @@ include hS
 
 /-- **`lem:old-tests` in the setting**: numbers of the lemma for `K` and `M_c`
 (`MinimiserConstants.IsOldTestsConstants`) give its conclusion for the tests, with the numbers
-`M₁`, `R₂`, `B₃` of `K`, if their transport rule is one of the Core's, `ax` or `m`; tests which use
-the mean transports have it (`UsesMinimiserConstants.exists_ofRetained_eq`). -/
+`M₁`, `R₂`, `B₃` of `K`, if their transport rule is one of the Core's, `ax` or `m`. -/
 theorem holds {O : OldTestsConstants} (hO : K.IsOldTestsConstants hr hG eMc O)
-    (h𝔱 : ∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) : O.Holds H K.eM₁ K.R₂ K.B₃ :=
+    (h𝔱 : H.UsesAxialOrMeanTransports) : O.Holds H K.eM₁ K.R₂ K.B₃ :=
   hO.holds C H hS.toUsesMinimiserConstants h𝔱
 
 /-- `M₁ ≤ L^{m_𝕋 + k}`: by `R₂ M₁ ≤ M_c ≤ L^{m_𝕋}`. -/
@@ -204,7 +204,7 @@ theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=
 
 /-- `M₁ ≤ M_c` for the numbers of the tests: by `R₂ M₁ ≤ M_c`. -/
 theorem M₁_le : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc :=
-  hS.toUsesMinimiserConstants.M₁_le hS.R₂_mul_M₁_le
+  hS.toUsesMinimiserConstants.M₁_le (K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le))
 
 /-- `M ≥ L² M_c` (Core, `eq:block-size`): by `M_c ≤ M₂` and `M ≥ L² M₂`. -/
 theorem eMc_add_two_le : eMc + 2 ≤ C.eM :=

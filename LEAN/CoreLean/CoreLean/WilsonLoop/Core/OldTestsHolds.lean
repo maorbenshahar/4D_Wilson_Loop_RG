@@ -199,7 +199,7 @@ structure IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius
   /-- The conclusion of the lemma holds at `O` for the tests of every cube system with the numbers
   `K` and `M_c` and one of the Core's transport rules. -/
   holds : ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-    (∃ t, TransportRule.ofRetained C.toScales hr hG t = H.𝔱) → O.Holds H K.eM₁ K.R₂ K.B₃
+    H.UsesAxialOrMeanTransports → O.Holds H K.eM₁ K.R₂ K.B₃
 
 end MinimiserConstants
 

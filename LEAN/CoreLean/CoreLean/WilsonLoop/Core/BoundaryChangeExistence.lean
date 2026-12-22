@@ -402,7 +402,7 @@ theorem exists_isBoundaryChangeConstants (hO : K.IsOldTestsConstants hr hG eMc O
   -- (iii) at a step, where the rule of the tests is `m`
   refine ⟨hi, fun n _ _ _ S hS' ↦ ?_, fun _ _ _ _ S hS' ↦
     BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
-      ((hS.holds hO (hS.exists_ofRetained_eq hS'.usesMeanTransports)).mono
+      ((hS.holds hO hS'.usesMeanTransports.usesAxialOrMeanTransports).mono
         (OldTestsConstants.withδ₂_le hle)) hi hE
       ((hS.localisedFieldEqOfNotMem hO).mono (OldTestsConstants.withδ₂_le hle)) S hS'⟩
   -- (ii) from (i) and `exists_isDiffeomorphOn_boundaryChange`
