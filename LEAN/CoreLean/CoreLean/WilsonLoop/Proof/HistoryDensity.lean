@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CarriedFactor
+import CoreLean.WilsonLoop.Core.RIntegratedBound
 import CoreLean.WilsonLoop.Core.ROperationForm
 import CoreLean.WilsonLoop.Core.StepComponentForm
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
@@ -646,6 +647,19 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
         (𝔇.op (n + 1)) 𝔇.hL
         (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).couplings.coupling)
         𝔇.s 𝔇.c 𝔇.c.𝔱 := by
+  -- The use comes after the redefinition of `CoreTerm.rOperationCoreTerm`: the measure of the old
+  -- fields of a component of the first class is then disintegrated over the block field, one stage
+  -- at a time, in the coordinates of `lem:stage-coordinates`.
+  have _ := @MinimiserConstants.exists_isStageReferenceConstant
+  have _ := @MinimiserConstants.IsStageReferenceConstant.isReferenceFamily
+  -- The term of the redefinition: its component form is local, it is dominated by its test function
+  -- and lives on its history set, in which almost every field at which its test function does not
+  -- vanish lies, with the bound of the densities of the boxes from `prop:box-denominator`.
+  have _ := @DensityTerm.ComponentForm.ROperationData.stateLocal_rCoreForm
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.isBigO_integrand_rCoreTerm
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistorySupport_rCoreTerm
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
+  have _ := @exists_boxDensity_le
   sorry
 
 /-- **The terms of the run of a history have component forms whose state is local on the fibres**
