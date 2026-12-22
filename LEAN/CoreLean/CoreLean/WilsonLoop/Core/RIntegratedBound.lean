@@ -166,12 +166,11 @@ theorem isBigO_integrand_rCoreTerm (h : t.integrand =O[⊤] t.freshTest c P.toOp
 
 /-! ### For the integrals of the construction -/
 
-/-- The integrals of the construction lie over the field `V_n` on the slabs. -/
-theorem IsConstruction.isOverSlab (h : D.IsConstruction hL 𝔫 s)
+/-- The old fields which the integrals of the construction over the first class give lie over the
+field `V_n` on the slabs. -/
+theorem IsConstruction.isOverSlab_first (h : D.IsConstruction hL 𝔫 s)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (X : ρ.first) : (D.first X.2).IsOverSlab :=
-  let ⟨_, hS, _⟩ := h.exists_isChangeOfVariables ⟨X, ρ.first_subset_largeComponents X.2⟩
-    (hρ X (ρ.first_subset X.2))
-  hS.isOverSlab
+  h.isOverSlab ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρ X (ρ.first_subset X.2))
 
 /-- One number bounds the masses of the integrals of the construction over a first class. -/
 theorem IsConstruction.exists_forall_mass_le (h : D.IsConstruction hL 𝔫 s)
@@ -191,7 +190,7 @@ theorem IsConstruction.isBigO_integrand_rCoreTerm (hc : D.IsConstruction hL 𝔫
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c :=
   let ⟨_, hm⟩ := hc.exists_forall_mass_le hρ
-  D.isBigO_integrand_rCoreTerm h h𝔫 hρ ht (hc.isOverSlab hρ) hk hm
+  D.isBigO_integrand_rCoreTerm h h𝔫 hρ ht (hc.isOverSlab_first hρ) hk hm
 
 /-- **The part of `𝐑` on a term of the construction lives on its history set, where its test
 function does not vanish**: `hasHistorySupport_rCoreTerm` for the integrals of the construction. -/
@@ -199,7 +198,7 @@ theorem IsConstruction.hasHistorySupport_rCoreTerm (hc : D.IsConstruction hL �
     (h : t.HasHistorySupport c) (hb : t.HasBoxTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistorySupport c :=
-  D.hasHistorySupport_rCoreTerm h hb h𝔫 hρ (hc.isOverSlab hρ)
+  D.hasHistorySupport_rCoreTerm h hb h𝔫 hρ (hc.isOverSlab_first hρ)
 
 /-- **Almost every field of the part of `𝐑` on a term of the construction at which its test function
 does not vanish lies in its history set** (Core, `def:density`(iv), the last sentence):
@@ -211,7 +210,7 @@ theorem IsConstruction.ae_history_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
     ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
         y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history := by
-  refine D.ae_history_rCoreTerm hρ (fun X ↦ ?_) hae ?_
+  refine D.ae_history_rCoreTerm hρ (fun X ↦ ?_) (hc.isOverSlab_first hρ) hae ?_
   · obtain ⟨S, hS, -⟩ := hc.exists_isChangeOfVariables ⟨X, ρ.first_subset_largeComponents X.2⟩
       (hρ X (ρ.first_subset X.2))
     exact ⟨S, hS⟩
