@@ -15,8 +15,8 @@ commutes with a translation commutes with it (`compressForm1L2_comp_bondTranslat
 the projections `C, C'` of two data satisfy `C' (B(·, L t + ·)) = (C B)(·, L t + ·)`, the maps of
 the star bonds satisfy `C' ∘ ρ(g) = σ(g) ∘ C`, `ρ` the translations of the star bonds by `L t`
 and `σ` those of the bonds (`lieFormProj_comp_starRep`).  This holds for the data `d'` translated
-from `d` by `t` (`UnitFormData.IsTranslate.proj_translateForm`, in `UnitDataTranslate`).  In the same
-way, if `β'(B(·, s + ·), B'(·, s + ·)) = β(B, B')` then `M_β' ∘ σ(g) = σ(g) ∘ M_β`, the
+from `d` by `t` (`UnitFormData.IsTranslate.proj_translateForm`, in `UnitDataTranslate`).  In the
+same way, if `β'(B(·, s + ·), B'(·, s + ·)) = β(B, B')` then `M_β' ∘ σ(g) = σ(g) ∘ M_β`, the
 translations preserving the scalar product (`reFormL2Operator_comp_bondTranslationRep`).
 
 On the torus, the translate of a fine configuration by the reading `ψ_0 g` of a translation of
@@ -125,10 +125,10 @@ namespace ZeroCouplingSetting
 variable [NeZero N] [CompactSpace G.carrier] {L : ℕ} (P : ZeroCouplingSetting G L)
 
 /-- **The data of a step at a translated fine configuration are the data at the lift of the
-translation** (Supplement `S-sec:symbols`, "Cosets"): for a fine configuration `V`, read on the lattice `T^{(0)}` of the tower, and a
-translation `g` of `T^{(n+1)}`, the translate `θ_{-ψ_0 g} V` is the lift to the fine lattice of
-the translation by `ψ_{j+1} g` of the lattice of the step `j + 1`
-(`towerConfig_translate_fineTranslationHom`, `translate_neg_fineTranslationHom_eq_act`). -/
+translation** (Supplement `S-sec:symbols`, "Cosets"): for a fine configuration `V`, read on the
+lattice `T^{(0)}` of the tower, and a translation `g` of `T^{(n+1)}`, the translate `θ_{-ψ_0 g} V`
+is the lift to the fine lattice of the translation by `ψ_{j+1} g` of the lattice of the step
+`j + 1` (`towerConfig_translate_fineTranslationHom`, `translate_neg_fineTranslationHom_eq_act`). -/
 theorem levelUnitDataAt_translate (n m j : ℕ) (hj : j ≤ n)
     (g : Site ((P.chainScales n m).cellNum (n + 1))) (V : Config N (P.levelSize n m 0)) :
     P.levelUnitDataAt n m j hj (StraightExtension.translate V (-P.towerTranslationHom n m 0 g)) =
