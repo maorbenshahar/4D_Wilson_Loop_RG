@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.CarriedFactor
-import CoreLean.WilsonLoop.Core.StepComponents
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
+import CoreLean.WilsonLoop.Core.ROperationForm
+import CoreLean.WilsonLoop.Core.StepComponentForm
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
 
 /-!
@@ -51,8 +51,12 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
 * `RunData.hasHistorySupport_term_next`: the terms of `𝐑 F T ϱ` are carried by their history sets
   if those of `T ϱ` are (Core `lem:box-tests`).
 * `exists_stateLocal_componentForm_historyDensity`: the terms of the run have component forms
-  whose state is local on the fibres (ledger #877; `sorry` at the orders `n ≥ 1`, and, tentatively,
-  false where the operation `𝐑` is active, until it integrates its first class out).
+  whose state is local on the fibres (ledger #877).  It is proved for `T` (`Density.step`) and `F`,
+  and for `𝐑` rests on `exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity`
+  (`sorry`, and, tentatively, false where the operation `𝐑` treats a component in its first class,
+  for its current definition; see the docstring there).  For any density:
+  `Density.exists_stateLocal_mulFactor_stepOpt` (`F T`) and `RunData.exists_stateLocal_next`
+  (`𝐑 F T`, from the statement for `𝐑`).
 * `exists_isConstruction_historyDensity`: the step data of the construction exist along the run.
 * `RunData.isConstruction_of_mem_stepData`, `RunData.IsStepNumbers.factorHyp`: the step data
   chosen by the run are of the construction, and carry bounded factors at a step whose numbers
@@ -377,6 +381,32 @@ theorem IsStepNumbers.factorHyp {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g n
 
 end RunData
 
+/-! ### The component forms of the terms of one step -/
+
+/-- **The terms of `F T ϱ` have component forms whose state is local on the fibres** (Core
+`def:density`(iv), `lem:step-term`), for optional step data: those of `T ϱ` have
+(`Density.stateLocal_stepComponentForm`), the factor `F` keeps them, and without step data there are
+no terms. -/
+theorem Density.exists_stateLocal_mulFactor_stepOpt {n : ℕ} {ϱ : Density C G n}
+    {c : DensityConstants C G} {hk : n < C.k} (σ : Option (ϱ.StepData c hk)) (a : ℝ)
+    (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
+    ∃ f : (((ϱ.stepOpt σ).mulFactor a).term i).ComponentForm, f.StateLocal := by
+  cases σ with
+  | none => exact i.elim
+  | some σ => exact ⟨_, (Density.stateLocal_stepComponentForm σ i).mulIntegrand _
+      (CoreTerm.measurable_historyFactor _ _)⟩
+
+/-- **The terms of `𝐑 F T ϱ` have component forms whose state is local on the fibres if the
+operation `𝐑` keeps such forms of the terms of `F T ϱ`** (`CoreTerm.RKeepsStateLocal`; Core
+`def:density`(iv), `thm:r-operation`(i), (v)), which have them
+(`Density.exists_stateLocal_mulFactor_stepOpt`, `Density.exists_stateLocal_rOperationMean`). -/
+theorem RunData.exists_stateLocal_next (𝔇 : RunData C G) {n : ℕ} {ϱ : Density C G n} {hk : n < C.k}
+    {a : ℝ}
+    (h : ∀ i, (((ϱ.stepOpt (𝔇.stepData ϱ hk)).mulFactor a).term i).RKeepsStateLocal (𝔇.op (n + 1))
+      𝔇.hL (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c 𝔇.c.𝔱) (p : (𝔇.next ϱ hk a).Index) :
+    ∃ f : ((𝔇.next ϱ hk a).term p).ComponentForm, f.StateLocal :=
+  Density.exists_stateLocal_rOperationMean (Density.exists_stateLocal_mulFactor_stepOpt _ a) h p
+
 /-! ### The densities of a history of a tube -/
 
 namespace ParameterConstants.TubeSetting
@@ -499,48 +529,70 @@ theorem isPositive_historyDensity (n : ℕ) (hn : n ≤ S.k) :
     (S.historyDensity 𝔇 β x n hn).toDensityExpansion.IsPositive :=
   𝔇.isPositive_run _ _ (Density.isPositive_initial _) n hn
 
+/-- **The operation `𝐑` keeps the component forms of the terms along the run of a history** (Core
+`def:density`(iv) for the terms of `𝐑ϱ`, `thm:r-operation`(i), (v)): `CoreTerm.RKeepsStateLocal` for
+the terms of `F_{n+1} T ϱ^h_n`, with the data of the operation of the order `n + 1`.
+
+`sorry`.  The conclusion of `CoreTerm.RKeepsStateLocal` does not mention the form `f` of the old
+term, and every term of `F_{n+1} T ϱ^h_n` has one (`Density.exists_stateLocal_mulFactor_stepOpt`),
+so the statement is equivalent to `exists_stateLocal_componentForm_historyDensity` at the orders
+`n + 1`; `f` is the input which the planned proof uses.
+
+**It is false for the current definition of `CoreTerm.rOperationCoreTerm`** (tentative: that the
+terms below occur in a run, and that their measures are not zero, is argued on paper only), for
+`𝔤 ≠ 0`, at an order `n + 1` at which the operation `𝐑` is active (`OperationParams.IsActive`: the
+order is greater than the depth `N`, and there is an `N₀` with `2 ≤ N₀ < N`, so that it is at least
+`4`), at the parts of `𝐑` with a component in the first class, for two reasons.
+
+* *The bonds of the boxes.*  In the measure of such a part (`CoreTerm.rOperationTerm`) the field on
+  the bonds with an end in the box `Λ_X` of a component `X` of the first class has the law
+  `ν̄^r_X(·; V)` (`ExpansionTerm.resample`, `Label.boxMeasureGaugeAt`), which the cut-off of the
+  weight `w^r_X` restricts to fields close to the background up to gauge.  These bonds are among the
+  Haar distributed bonds of the new label (`Label.haarBonds`, `Label.rLabel`): they lie in `X`,
+  which is in the domain `Ω_{n+1}` of the new label and meets none of its relic regions.  A
+  component form asks for the Haar measure there, independent of the other fields.
+* *The old fields.*  The term keeps all the fields of the old term, among them the outer variable,
+  which the block field does not read.  If all the components are treated in the first class, the
+  new label has no component to which they could belong, and there is no form.
+
+The definition has to integrate over the old fields in the first class, as the Core does
+(`def:r-operation`(iv)), and to put the Haar measure on the bonds of the boxes, with the density of
+`ν̄^r_X` (`lem:box-slice`: `w^r_X/𝒩^r_X` at the field in the gauge of the tree) in the integrand
+(`lem:r-term`), before this can be proved at these orders.  It is stated for the terms of a run, not
+for every term with a component form, since for these it would be false with no such reservation. -/
+theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : S.IsRunData 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (i : (((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
+      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).Index) :
+    ((((S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).stepOpt
+      (𝔇.stepData _ hn)).mulFactor (historyCoeff β x n)).term i).RKeepsStateLocal
+        (𝔇.op (n + 1)) 𝔇.hL
+        (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).couplings.coupling)
+        𝔇.s 𝔇.c 𝔇.c.𝔱 := by
+  sorry
+
 /-- **The terms of the run of a history have component forms whose state is local on the fibres**
 (Core `def:density`(iv), the proof of `lem:step-term`, "The integrand as a function of `V_n`":
 off the Haar block the state reads the fields of the components only,
-`DensityTerm.ComponentForm.StateLocal`).  At the order `0` the term of `ϱ₀` has one
-(`Density.stateLocal_initialTerm`).  `sorry` at the orders `n ≥ 1`: the Core takes it tacitly for
-the terms of a density (ledger #877, a candidate clause of `IsDensityTerm`); the terms of the run
-are formed with the new terms of `Core/StepTermDensity.lean` (debt #920).
+`DensityTerm.ComponentForm.StateLocal`; the Core takes it tacitly for the terms of a density,
+ledger #877, a candidate clause of `IsDensityTerm`).  At the order `0` the term of `ϱ₀` has one
+(`Density.stateLocal_initialTerm`).  At the order `n + 1` the terms of `T ϱ^h_n` have one
+(`Density.stepComponentForm`), the factor `F_{n+1}` and the weights of the mean over the
+orientations keep it (`DensityTerm.ComponentForm.StateLocal.mulIntegrand`), and for the operation
+`𝐑` it rests on `exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity` (`sorry`).
+That the state of the terms of `ϱ^h_n` is local is not used, since a new term reads the old state at
+the point `fibrePoint φ 1` of the fibre (`CoreTerm.stepTermBase`).
 
-The new terms of a step are indexed by the regions `Λ_{n+1}` which some failing bonds give
-(`Label.StepTermIndex`), so that the outer variable of a new term lies on bonds which meet the
-region `Z_{n+1}` of its label (`Label.StepTermIndex.newΛ_ofCascade`,
-`Label.mem_bondsMeeting_Z_step_of_mem_outerBonds`).
-
-**It is false for the current definition of `CoreTerm.rOperationCoreTerm`** at an order `n` at which
-the operation `𝐑` is active (`OperationParams.IsActive`: `n` is greater than the depth `N`, and
-there is an `N₀` with `2 ≤ N₀ < N`, so that `n ≥ 4`), for `𝔤 ≠ 0`, if a term of
-`F_n T ϱ^h_{n-1}` with large fields occurs whose components are all small and old (tentative: that
-such a term occurs in a run is argued on paper only).  The part of `𝐑` which treats them all in the
-first class has a label with no component, but it keeps all the fields of the old term, among them
-the outer variable, which the block field does not read; a term with a component form and no
-component has no such variable.  The Core integrates over the old fields in the first class
-(`def:r-operation`(iv)); the definition has to do so before this can be proved at these orders. -/
+**It is false for the current definition of `CoreTerm.rOperationCoreTerm`** at the orders and for
+the terms at which that statement is (tentative; see its docstring). -/
 theorem exists_stateLocal_componentForm_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
     ∃ f : ((S.historyDensity 𝔇 β x n hn).term i).ComponentForm, f.StateLocal := by
   rcases n with _ | n
   · exact ⟨_, Density.stateLocal_initialTerm _⟩
-  · -- The planned form of a new term: its variables, grouped by the component of `Z_{n+1}` which
-    -- contains them (or which their bond meets), and off the Haar block the average of the field
-    -- in that component.
-    -- The universes are explicit: nothing in the attachment fixes them.
-    have _ := @measurePreserving_piFiber.{0, 0, 0}
-    have _ := @Label.haarBonds_step
-    have _ := @Label.existsUnique_mem_largeComponents_step
-    have _ := @Label.mem_bondsWithin_Z_step_of_notMem_stepBonds
-    have _ := @Label.StepTermIndex.newΛ_ofCascade
-    have _ := @Label.mem_bondsMeeting_Z_step_of_mem_outerBonds
-    have _ := @Label.exists_mem_largeComponents_of_notMem_haarBonds
-    have _ := @Label.eq_of_mem_bondsMeeting_largeComponents
-    have _ := @HistoryTests.stepAverage_apply_congr_of_mem_largeComponents_step
-    sorry
+  · exact 𝔇.exists_stateLocal_next
+      (S.exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity 𝔇 β x hR hx hn) i
 
 /-- **The step data of the construction exist along the run of a history** (Core,
 `thm:inductive`, `lem:step-term`; [WL] `prop:construction-admissible`, `thm:densities`): for a
