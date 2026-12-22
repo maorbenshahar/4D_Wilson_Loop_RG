@@ -48,8 +48,7 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
 * `Density.StepData.Hyp.toMeasure_step_apply_univ`: `T ϱ_n` has the total mass of `ϱ_n`.
 * `Label.Λ_subset_supportPlus`, `Label.unionSites_enlarge_subset_supportPlus`: `Λ_n ⊆ W⁺` and
   `Ω^∼_{n+1} ⊆ W⁺` for every label.
-* `Label.supportOfLayers`: `Ω₁^{∼k}`, `k ≥ 1`, is a support of every sequence whose first domain
-  lies in the domain `Ω₁` of the label;
+* `Label.supportOfLayers`: `Ω₁^{∼k}`, `k ≥ 1`, is a support of the sequence of the label;
   `Label.exists_support_toDomainSeq_eq_supportPlus`, `Label.exists_support_stepSeq_eq_supportPlus`:
   `W⁺` is a support of the sequence of the label and of the sequence of a step;
   `Density.StepData.exists_isConstruction`: the step data of the construction exist under the
@@ -557,50 +556,52 @@ theorem _root_.CoreLean.WilsonLoop.DensityConstants.R₂_mul_pow_eM₁_mul_L_le 
     _ ≤ C.L ^ (C.eM + 1) :=
         Nat.pow_le_pow_right C.L_pos (by have := c.eMc_add_two_le; omega)
 
-/-- **`Ω₁^{∼k}`, `k ≥ 1`, is a support of every sequence whose first domain lies in the domain `Ω₁`
-of a label** of an order `n ≥ 1`, for the numbers of a density (Core, `def:support`, by the argument
-of `def:label` for `W = Ω₁^∼`): `DomainSeq.Support.ofEnlargeIter` for the grid `π₁`.  A union of
-cubes of `π₁` is one of cubes of `π^{M₁}_0` (`DensityConstants.eM₁_le_eMc`,
-`DensityConstants.eMc_add_two_le`), and one layer is as wide as the collar
-(`DensityConstants.R₂_mul_pow_eM₁_mul_L_le`).  `W` is the case `k = 1` and `W⁺` the case `k = 2`. -/
-def _root_.CoreLean.WilsonLoop.Label.supportOfLayers (ℓ : Label C n) (hn : 1 ≤ n) {e R : ℕ}
-    {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R} (hD : D.Ω 1 ⊆ ℓ.Ω 1) {k : ℕ} (hk : 1 ≤ k) :
-    D.Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂ :=
+/-- **`Ω₁^{∼k}`, `k ≥ 1`, is a support of the sequence of a label** of an order `n ≥ 1`, for the
+numbers of a density (Core, `def:support`, by the argument of `def:label` for `W = Ω₁^∼`):
+`DomainSeq.Support.ofEnlargeIter` for the grid `π₁`.  A union of cubes of `π₁` is one of cubes of
+`π^{M₁}_0` (`DensityConstants.eM₁_le_eMc`, `DensityConstants.eMc_add_two_le`), and one layer is as
+wide as the collar (`DensityConstants.R₂_mul_pow_eM₁_mul_L_le`).  `W` is the case `k = 1` and `W⁺`
+the case `k = 2`.  For a sequence whose first domain lies in `Ω₁`, such as that of a step, use
+`DomainSeq.Support.ofΩOneSubset`. -/
+def _root_.CoreLean.WilsonLoop.Label.supportOfLayers (ℓ : Label C n) (hn : 1 ≤ n) {k : ℕ}
+    (hk : 1 ≤ k) : ℓ.toDomainSeq.Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂ :=
   .ofEnlargeIter (C.pi 1 (hn.trans ℓ.ord_le))
     (Scales.grid_side_dvd _ _ (by have := c.eM₁_le_eMc; have := c.eMc_add_two_le; omega))
-    (hD.trans_eq (ℓ.isUnion_Ω 1 hn).unionSites_inner.symm) k
+    (ℓ.isUnion_Ω 1 hn).unionSites_inner.superset k
     (c.R₂_mul_pow_eM₁_mul_L_le.trans (Nat.le_mul_of_pos_right _ hk))
 
 @[simp]
 theorem _root_.CoreLean.WilsonLoop.Label.supportOfLayers_sites (ℓ : Label C n) (hn : 1 ≤ n)
-    {e R : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R} (hD : D.Ω 1 ⊆ ℓ.Ω 1) {k : ℕ}
-    (hk : 1 ≤ k) :
-    (ℓ.supportOfLayers c hn hD hk).sites = (C.pi 1 (hn.trans ℓ.ord_le)).unionSites
+    {k : ℕ} (hk : 1 ≤ k) :
+    (ℓ.supportOfLayers c hn hk).sites = (C.pi 1 (hn.trans ℓ.ord_le)).unionSites
       (Cubes.enlargeIter k ((C.pi 1 (hn.trans ℓ.ord_le)).inner (ℓ.Ω 1))) :=
   rfl
 
 /-- **`W⁺` is a support of the sequence of the label** (Core, `def:density`(i), "which is a support
 of the sequence of the label as well"), for the numbers of a density: at the order `0`, `W⁺ = 𝕋`;
-at the orders `n ≥ 1`, `W⁺ = Ω₁^{∼2}` (`Label.supportOfLayers`). -/
+at the orders `n ≥ 1`, `W⁺ = Ω₁^{∼2}` (`Label.supportOfLayers`).  The Core takes on it the minimal
+configuration on `W⁺` of `def:density`(i); here the supports of the sequences of a step at the
+orders `n ≥ 1` come from it (`Label.exists_support_stepSeq_eq_supportPlus_of_one_le`). -/
 theorem _root_.CoreLean.WilsonLoop.Label.exists_support_toDomainSeq_eq_supportPlus
     (ℓ : Label C n) :
     ∃ W : ℓ.toDomainSeq.Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
       W.sites = ℓ.supportPlus := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact ⟨DomainSeq.Support.univ _ _ _ _, (ℓ.supportPlus_of_ord_eq_zero rfl).symm⟩
-  · exact ⟨ℓ.supportOfLayers c hn Subset.rfl one_le_two, (ℓ.supportPlus_of_one_le hn).symm⟩
+  · exact ⟨ℓ.supportOfLayers c hn one_le_two, (ℓ.supportPlus_of_one_le hn).symm⟩
 
 variable {hk} in
 /-- **`W⁺` is a support of the sequence of a step at the orders `n ≥ 1`** (Core, `def:support`,
 `def:density`(i); the proof of `lem:step-term` takes the backgrounds and the regularity "on the
-support `W⁺`"), for the numbers of a density: the step keeps the domain `Ω₁` of the label
-(`Label.stepSeq_Ω_of_ne`), and `W⁺ = Ω₁^{∼2}` (`Label.supportOfLayers`). -/
+support `W⁺`"), for the numbers of a density: `W⁺` is a support of the sequence of the label
+(`Label.exists_support_toDomainSeq_eq_supportPlus`), and the step keeps the domain `Ω₁` of the label
+(`Label.stepSeq_Ω_of_ne`). -/
 theorem _root_.CoreLean.WilsonLoop.Label.exists_support_stepSeq_eq_supportPlus_of_one_le
     (ℓ : Label C n) (hn : 1 ≤ n) (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) :
     ∃ W : (ℓ.stepSeq hLR Ω).Support c.minimiser.eM₁ c.eM₁_le c.minimiser.R₂,
       W.sites = ℓ.supportPlus :=
-  ⟨ℓ.supportOfLayers c hn (Label.stepSeq_Ω_of_ne Ω (by omega)).subset one_le_two,
-    (ℓ.supportPlus_of_one_le hn).symm⟩
+  let ⟨W, hW⟩ := ℓ.exists_support_toDomainSeq_eq_supportPlus c
+  ⟨W.ofΩOneSubset (Label.stepSeq_Ω_of_ne Ω (by omega)).subset, hW⟩
 
 variable {hk} in
 /-- **`W⁺` is a support of the sequence of a step**, for the numbers of a density: at the order
