@@ -1,8 +1,8 @@
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Proof.ConditionalWord
-import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 import CoreLean.WilsonLoop.Proof.RunNumbers
 import CoreLean.WilsonLoop.Proof.TermConstants
+import CoreLean.WilsonLoop.Proof.TubeSmallness
 
 /-!
 # The run data of the construction of [WL] on its tube settings
@@ -303,7 +303,9 @@ decrease `A = 2 c ln L`, the block size of `P` and the softness `κ_s = β/30`, 
 (`ParameterConstants.RunFamily.IsSettingRun`).
 
 `sorry`: as for `RunData.exists_eventually_isStepNumbers`, the numbers of `lem:old-tests` and the
-smallness conditions of the steps at the couplings of a tube with `γ` small are not yet derived.
+smallness conditions of the steps are not yet derived.  The latter are to follow from the
+smallness of the thresholds and the tails at the couplings of a tube with `γ` small
+(`Proof/TubeSmallness.lean`).
 The constants which the statement does not prescribe (`M₂`, `A₀`, `A₁`, ...) are to be chosen after
 those numbers, so they are part of what it asserts and are not fixed before it. -/
 theorem ParameterConstants.RunFamily.eventually_exists_preCouplingConstants_isSettingRun
@@ -315,6 +317,14 @@ theorem ParameterConstants.RunFamily.eventually_exists_preCouplingConstants_isSe
         C.A = 2 * G.oneLoopCoefficient * Real.log L ∧ C.m = P.e ∧ C.κs = wlCascadeBeta / 30 ∧
         ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ hγ : C.IsSmallCoupling γ,
           ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G, 𝔇.IsSettingRun P := by
+  -- `γ` small makes the thresholds and the tails of the hypotheses of the steps small
+  have _ := @PreCouplingConstants.eventually_cascadeThreshold_ref
+  have _ := @PreCouplingConstants.eventually_exp_mul_cascadeFactor_le
+  have _ := @ParameterConstants.TubeSetting.log_ref_le_two_mul_M₂_mul_R_succ
+  have _ := @ParameterConstants.TubeSetting.eventually_le_R
+  -- `ε_n ≤ 2 ε_{n+1}` and `ε_{n+1} ≤ 2 ε_n` (`HistoryTests.OldTestsNumbers`)
+  have _ := @ParameterConstants.TubeSetting.couplingThreshold_ref_le_two_mul_succ
+  have _ := @ParameterConstants.TubeSetting.couplingThreshold_ref_succ_le_two_mul
   sorry
 
 /-- **Run data with the setting `P` exist** (refines `RunData.exists_isStepNumbers`, relative to the

@@ -37,6 +37,12 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
 * `Tube.couplingThreshold_ref`: the thresholds of the system are those of `Tube.threshold`, to
   which [WL] `lem:tube-thresholds` applies.
 * `TubeSetting.isAdmissible_parameterSystem`: **[WL] `prop:construction-admissible`**.
+* `TubeSetting.isAdmissible_upper`: so the reference couplings of a tube are those of an admissible
+  system, and have the properties of these.
+* `TubeSetting.log_ref_le_two_mul_log_ref_succ`, `.couplingThreshold_ref_le_two_mul_succ`,
+  `.couplingThreshold_ref_succ_le_two_mul`: the logarithms `log ĝ_n⁻²` and the thresholds at two
+  consecutive scales are comparable; `TubeSetting.log_ref_le_two_mul_M₂_mul_R_succ`:
+  `log ĝ_n⁻² ≤ 2 M₂ R_{n+1}`.
 * `TubeSetting.depth_cubeSystem`: the depth of the Core at the order `j` is `N_j` of
   [WL] `def:depth`.
 * `TubeSetting.pow_stoppingIndex_sub_eq`: the stopping index in the cubes of the system
@@ -424,6 +430,85 @@ theorem pow_stoppingIndex_sub_eq (q : ℕ)
     show S.K - (S.K - (C.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q - 1) =
       (C.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q + 1 by omega]
   rfl
+
+/-! ### The logarithms, the cube sizes and the thresholds at consecutive scales -/
+
+/-- `log ĝ_j⁻² ≥ 2` ([WL], the proof of `lem:tube-couplings`). -/
+theorem two_le_log_ref (j : ℕ) : 2 ≤ Real.log (S.ref j ^ (-2 : ℤ)) := by
+  rw [S.ref_zpow]
+  exact C.two_le_log_gamma.trans (Real.log_le_log (zpow_pos C.γ_pos _)
+    ((S.tube.gamma_le_lower _).trans (S.tube.lower_le_upper _)))
+
+variable {S} in
+/-- The reference couplings increase along the tube: `ĝ_j ≤ ĝ_n` for `j ≤ n`. -/
+theorem ref_le_ref {j n : ℕ} (hjn : j ≤ n) : S.ref j ≤ S.ref n :=
+  S.tube.ref_anti (Nat.sub_le_sub_left hjn S.K)
+
+/-- The system of parameters of the upper ends of the window, which form a history, is admissible.
+So the results on the reference couplings of an admissible system hold for those of the tube. -/
+theorem isAdmissible_upper :
+    (S.parameterSystem fun j ↦ S.tube.upper (S.K - j)).IsAdmissible C.admissibleConstants S.ref :=
+  S.isAdmissible_parameterSystem ((S.tube.isHistory_upper S.K).mono S.le_cutoff)
+
+/-- `log ĝ_n⁻² ≤ 2 log ĝ_{n+1}⁻²` for `n < k` (`IsCouplingSequence.log_le_two_mul_log` for
+consecutive scales). -/
+theorem log_ref_le_two_mul_log_ref_succ {n : ℕ} (hn : n < S.k) :
+    Real.log (S.ref n ^ (-2 : ℤ)) ≤ 2 * Real.log (S.ref (n + 1) ^ (-2 : ℤ)) := by
+  refine S.isAdmissible_upper.isCouplingSequence_ref.log_le_two_mul_log C.β₀_pos.le C.β₀_le
+    n.le_succ hn (S.ref_pos n) (S.ref_pos _) (zero_le_two.trans (S.two_le_log_ref _)) ?_
+  rw [Nat.add_sub_cancel_left, Nat.cast_one]
+  nlinarith [S.two_le_log_ref (n + 1)]
+
+/-- `log ĝ_j⁻² ≤ R_j`, since `(log ĝ_j⁻²)^r ≤ R_j` and `r ≥ 1` ([WL] `def:tube-parameters`(i)). -/
+theorem log_ref_le_R (j : ℕ) : Real.log (S.ref j ^ (-2 : ℤ)) ≤ S.cubeSystem.R j := by
+  refine le_trans ?_ (S.isLeast_R j).1.2
+  exact Real.self_le_rpow_of_one_le (by linarith [S.two_le_log_ref j])
+    (by exact_mod_cast C.one_le_r)
+
+/-- `log ĝ_n⁻² ≤ 2 M₂ R_{n+1}` for `n < k`: the exponent of the tails of `lem:old-tests` and
+`prop:boundary-change` (Core), and of the second condition of `eq:join-room`. -/
+theorem log_ref_le_two_mul_M₂_mul_R_succ {n : ℕ} (hn : n < S.k) :
+    Real.log (S.ref n ^ (-2 : ℤ)) ≤ 2 * (S.cubeSystem.M₂ * S.cubeSystem.R (n + 1)) := by
+  have hM₂ : (1 : ℝ) ≤ S.cubeSystem.M₂ :=
+    Nat.one_le_cast.2 (Nat.one_le_pow _ _ S.cubeSystem.L_pos)
+  exact (S.log_ref_le_two_mul_log_ref_succ hn).trans (mul_le_mul_of_nonneg_left
+    ((S.log_ref_le_R (n + 1)).trans (le_mul_of_one_le_left (Nat.cast_nonneg _) hM₂)) zero_le_two)
+
+/-- A threshold `c ĝ_j (log ĝ_j⁻²)^p` with `c ≥ 0` is nonnegative. -/
+theorem couplingThreshold_ref_nonneg {c : ℝ} (hc : 0 ≤ c) (p : ℝ) (j : ℕ) :
+    0 ≤ couplingThreshold c p (S.ref j) :=
+  couplingThreshold_nonneg hc (S.ref_pos j).le (zero_le_two.trans (S.two_le_log_ref j))
+
+/-- **`τ_n ≤ 2 τ_{n+1}`** for `n < k` and a threshold `τ = c ĝ (log ĝ⁻²)^p` with `c ≥ 0` and
+`p ∈ [0, p^*]` ([WL] `lem:tube-thresholds`(ii), the second and third inequalities of
+`eq:tube-two-eight` for consecutive scales, and `1 + β₀ ≤ 2`). -/
+theorem couplingThreshold_ref_le_two_mul_succ {c p : ℝ} (hc : 0 ≤ c) (hp : 0 ≤ p)
+    (hp' : p ≤ C.pstar) {n : ℕ} (hn : n < S.k) :
+    couplingThreshold c p (S.ref n) ≤ 2 * couplingThreshold c p (S.ref (n + 1)) := by
+  have hβ : (1 + C.β₀) * ((1 : ℕ) : ℝ) ^ C.β₀ ≤ 2 := by
+    simpa using (by linarith [C.β₀_le_one] : 1 + C.β₀ ≤ 2)
+  have hpos : 0 ≤ S.tube.threshold p (S.K - (n + 1)) :=
+    mul_nonneg (S.tube.ref_pos _).le
+      (Real.rpow_nonneg (Real.log_nonneg (S.tube.one_le_upper C.γ_lt_one.le _)) p)
+  have h := S.tube.threshold_add_le C.pstar_div_le hp hp' (by linarith [C.one_le_pstar])
+    (S.K - (n + 1)) 1
+  rw [ref, ref, show S.K - n = S.K - (n + 1) + 1 by have := S.le_cutoff; omega,
+    Tube.couplingThreshold_ref, Tube.couplingThreshold_ref, mul_left_comm]
+  exact mul_le_mul_of_nonneg_left (h.trans (mul_le_mul_of_nonneg_right
+    ((S.tube.one_add_rpow_le C.bUpp_mul_sq_le _ le_rfl).trans hβ) hpos)) hc
+
+/-- **`τ_{n+1} ≤ 2 τ_n`** for `n < k` and a threshold `τ = c ĝ (log ĝ⁻²)^p` with `c ≥ 0` and `p ≥ 0`
+([WL] `lem:tube-thresholds`(ii), the first inequality of `eq:tube-two-eight` for consecutive
+scales, by `IsCouplingSequence.couplingThreshold_le`, and `1 + β₀ ≤ 2`). -/
+theorem couplingThreshold_ref_succ_le_two_mul {c p : ℝ} (hc : 0 ≤ c) (hp : 0 ≤ p) {n : ℕ}
+    (hn : n < S.k) :
+    couplingThreshold c p (S.ref (n + 1)) ≤ 2 * couplingThreshold c p (S.ref n) := by
+  have h := S.isAdmissible_upper.isCouplingSequence_ref.couplingThreshold_le C.β₀_pos.le hc hp
+    n.lt_add_one hn (S.ref_pos n) (ref_le_ref n.le_succ)
+    (zero_le_two.trans (S.two_le_log_ref (n + 1)))
+  rw [Nat.cast_add_one, add_sub_cancel_left, Real.sqrt_one, mul_one] at h
+  exact h.trans (mul_le_mul_of_nonneg_right
+    (by linarith [C.β₀_le_one] : 1 + C.β₀ ≤ 2) (S.couplingThreshold_ref_nonneg hc p n))
 
 /-! ### The depth ([WL] `def:depth`) -/
 
