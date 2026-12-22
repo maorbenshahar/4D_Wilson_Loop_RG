@@ -299,8 +299,9 @@ off its slab, that is the bonds with an end in the box and the old Haar distribu
 
 The Core has `V_n` Haar distributed on all bonds of `Y` with no end in the box, the slab included,
 and the old fields of `Y` integrated out.  Here the old fields of `Y` are kept, and on the slab
-`V_n` is a function of them, so the slab is left out.  The two agree through
-`lem:stage-coordinates`(iii), which has no statement here yet.
+`V_n` is a function of them, so the slab is left out.  The two agree through the changes of
+variables of the stages, `lem:stage-coordinates`(iii) (`Core/StageChangeOfVariables.lean`, for one
+stage); this is not proved here.
 
 The set is used for the components of the second class.  It is nonempty also for a component of the
 first class with a nonempty box, but this one is not a component of the new label
