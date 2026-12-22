@@ -410,7 +410,8 @@ theorem lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
 integral of the norm of `χ_n(Ω_n) Φ`** (implicit in the Core; the argument here applies
 `thm:step-identity` to `‖Φ‖`, the norm form of the positivity of the terms (proof of
 `thm:inductive`(i))), under the hypotheses of `integral_labelTest_eq_sum_regionChangeTerm` with
-`ϑ_n ≤ (π/2) C₁₂ ε_n`, for a bounded Borel `Φ`:
+`ϑ_n ≤ (π/2) C₁₂ ε_n` and with the regularity of the data in the form of the Core, for a bounded
+Borel `Φ`:
 
 `Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}} ∫⁻∫⁻∫⁻ ‖stepTermIntegrand Φ‖ dA'^{out} dW dV^{out}_n ≤
   ∫⁻ ‖χ_n(Ω_n) Φ(V_n)‖ dV_n`.
@@ -453,7 +454,7 @@ theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     rw [ENNReal.ofReal_sum_of_nonneg fun R _ ↦ sum_nonneg fun Λ _ ↦ hI Ω R Λ]
     exact Finset.sum_congr rfl fun R _ ↦ (ENNReal.ofReal_sum_of_nonneg fun Λ _ ↦ hI Ω R Λ).symm
   have hid := integral_labelTest_eq_sum_regionChangeTerm T hB hN hΛ ht' hΨm hΨb (hΦu.comp _)
-    (fun σ Vj hne ↦ hreg σ Vj (smul_ne_zero (left_ne_zero_of_smul hne)
+    (fun σ Vj hne _ ↦ hreg σ Vj (smul_ne_zero (left_ne_zero_of_smul hne)
       (norm_ne_zero_iff.1 (right_ne_zero_of_smul hne)))) (f := fun _ ↦ 1) measurable_const
     ⟨1, fun _ ↦ by simp⟩
   refine (sum_le_sum fun Ω _ ↦ sum_le_sum fun R hR ↦ sum_le_sum fun Λ _ ↦

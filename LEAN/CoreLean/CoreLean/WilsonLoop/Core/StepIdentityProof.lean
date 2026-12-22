@@ -57,8 +57,13 @@ The weights of `V_n` which the steps pass through:
   the cutoff `χ_Ax(Γ_{n+1})` is a factor of the left side only: where the other factors do not
   vanish it is one, by `lem:old-tests`(i).
 * **Where the regularity of the data is used.**  Only the step 4 takes the hypothesis on the
-  regularity, at fields where `χ_n(Ω_n) Φ ≠ 0`; where its integrand does not vanish `χ_n(Ω_n)` does
-  not either, by the step 3.  The step 5 takes the regularity of the new data from `W ∈ 𝒲`
+  regularity.  Where its integrand does not vanish, `χ_n(Ω_n) Φ` and the weight of the region
+  `Ω_{n+1}` (`stepRegionWeight`) do not either, by the step 3.  So the theorem asks the regularity
+  on the support of a region only at the fields where the weight of this region does not vanish,
+  while the Core asks it at every field with `χ_n(Ω_n) Φ ≠ 0`, before the tests of the step are
+  inserted.  The Core's hypothesis implies this one.  For the density of the order `0`, where
+  `χ_0(Ω_0) = 1` and `Φ` vanishes nowhere, the Core's would ask that every field be regular, which
+  fails.  The step 5 takes the regularity of the new data from `W ∈ 𝒲`
   (`StepIdentitySetting.oldTestsNewRegular_stepField`), as the Core says in the proof of
   `lem:step-term`.
 * **Integrability.**  Every integrand is a bounded Borel function on a space of finite measure, so
@@ -493,13 +498,14 @@ theorem integrable_stepReducedWeight_smul (hΦ : StronglyMeasurable Φ)
 /-- **Where the integrand does not vanish the field is near the reference field** (Core, the proof
 of `thm:step-identity`, "The change of variables": "Where the integrand does not vanish, the
 hypotheses of Lemma `lem:old-tests` hold"), at a field `V_n` which is `V^{out}_n` off `𝖻(Ω_{n+1})`:
-if the reduced weight of `Ω_{n+1}` and `Φ` do not vanish at `V_n`, neither does `χ_n(Ω_n)`
-(`OldTestsConstants.Holds.labelTest_mul_stepRegionWeight`), so that the hypothesis of
-`thm:step-identity` on the regularity of the data applies, and the tests of the step pass; then
-`lem:old-tests`(ii) applies (`StepIdentitySetting.isNearReference`). -/
+if the reduced weight of `Ω_{n+1}` and `Φ` do not vanish at `V_n`, neither do `χ_n(Ω_n)` and the
+weight of `Ω_{n+1}` (`OldTestsConstants.Holds.labelTest_mul_stepRegionWeight`), so that the
+hypothesis of `integral_labelTest_eq_sum_step` on the regularity of the data applies, and the tests
+of the step pass; then `lem:old-tests`(ii) applies (`StepIdentitySetting.isNearReference`). -/
 theorem isNearReference_of_stepReducedWeight_smul_ne_zero
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
       H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
         IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
           (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
     {Ω : ℓ.newRegions hk} {Vout : ℓ.stepOutBonds Ω → G.carrier} {Vn : GField G (C.cellNum n)}
@@ -509,6 +515,7 @@ theorem isNearReference_of_stepReducedWeight_smul_ne_zero
   obtain ⟨hw, hΦ0⟩ := smul_ne_zero_iff.1 hne
   rw [← T.holds.labelTest_mul_stepRegionWeight T.hyp.numbers Ω T.g Vn] at hw
   obtain ⟨hl, hw⟩ := mul_ne_zero_iff.1 hw
+  have hw₀ := hw
   rw [stepRegionWeight, mul_ne_zero_iff, mul_ne_zero_iff, mul_ne_zero_iff] at hw
   obtain ⟨⟨⟨hχ, hχ'⟩, -⟩, hζ⟩ := hw
   have hF : Vn ∈ GField.extensions ℓ.haarBonds T.F := fun b hb ↦
@@ -518,12 +525,13 @@ theorem isNearReference_of_stepReducedWeight_smul_ne_zero
   rw [GField.glue_restrict_of_mem_extensions hF] at hreg'
   exact T.isNearReference σ hVn
     (stepTestsPass_of_deviationTestProduct_ne_zero (mul_ne_zero hχ hζ) hχ')
-    (hreg' (smul_ne_zero hl hΦ0))
+    (hreg' (smul_ne_zero hl hΦ0) hw₀)
 
 /-- **The change of variables on `𝖻(Ω_{n+1})`** (Core, the proof of `thm:step-identity`, "The
 change of variables"; `thm:fluctuation-coordinates`(ii), (iii), `lem:old-tests`(ii),
 `eq:step-constant`), at a fixed region `Ω_{n+1}` and a fixed field `V^{out}_n`: for bounded Borel
-functions `Φ` and `f` and under the hypothesis of `thm:step-identity` on the regularity of the data,
+functions `Φ` and `f` and under the hypothesis of `integral_labelTest_eq_sum_step` on the
+regularity of the data,
 
 `∫ f(M(V_n)) (reduced weight of Ω_{n+1})(V_n) Φ(V_n) dV_n|_{𝖻(Ω_{n+1})} =
   ∫_𝒲 f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} ∫ χ'_n(Ω_{n+1}) ·
@@ -532,10 +540,10 @@ functions `Φ` and `f` and under the hypothesis of `thm:step-identity` on the re
 on the left `V_n` being `V^{out}_n` off `𝖻(Ω_{n+1})`, on the right the field `eq:step-field`
 (`stepField`), with `W ∈ 𝒲` and `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`.
 
-The proof (Core).  Where the integrand on the left does not vanish, `χ_n(Ω_n)` does not either
-(`OldTestsConstants.Holds.labelTest_mul_stepRegionWeight`), so that the hypothesis on the regularity
-applies, the tests of the step pass, and `lem:old-tests`(ii) puts `M(V_n)` in `𝒲` and
-`V_n V^{(n)⁻¹}` within `C₁₂ ε_n ≤ r_G` of `1` on `𝖻(Ω_{n+1})`
+The proof (Core).  Where the integrand on the left does not vanish, `χ_n(Ω_n)` and the weight of
+`Ω_{n+1}` do not either (`OldTestsConstants.Holds.labelTest_mul_stepRegionWeight`), so that the
+hypothesis on the regularity applies, the tests of the step pass, and `lem:old-tests`(ii) puts
+`M(V_n)` in `𝒲` and `V_n V^{(n)⁻¹}` within `C₁₂ ε_n ≤ r_G` of `1` on `𝖻(Ω_{n+1})`
 (`isNearReference_of_stepReducedWeight_smul_ne_zero`): the integrand vanishes outside the image of
 the coordinates (`StepIdentitySetting.IsNearReference.exists_fluctCoord_eq`).  The change of
 variables with `B̃ = g_n A` gives the Jacobian `𝒥(W, g_n A) g_n^{dim 𝔤 #𝖻^*(Ω_{n+1})}`, and the
@@ -547,6 +555,7 @@ theorem integral_stepReducedWeight_smul_eq (hΦ : StronglyMeasurable Φ)
     (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
       H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
         IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
           (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c)
@@ -694,10 +703,12 @@ of the theorem (`StepIdentitySetting`: the setting of `thm:minimiser`, the numbe
 the label, the fixed field `F`, and the case of a step of `thm:fluctuation-coordinates`), let `Φ`
 be a bounded Borel function of the gauge fields of `T^{(n)}`, with values in a real normed space,
 invariant under the gauge transformations of `Label.IsStepGaugeInvariant` on the extensions of `F`
-into the Haar distributed bonds, such that at every field `V_n` at which `χ_n(Ω_n) Φ(V_n) ≠ 0` the
-data of the label with `V_n` satisfy the hypothesis of `lem:old-tests` on their regularity (they
-are regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on the support of the region of every
-choice of the step; with the hypotheses on the parameters of the setting, this is
+into the Haar distributed bonds, such that for every choice of the step, at every field `V_n` at
+which `χ_n(Ω_n) Φ(V_n) ≠ 0` and the weight of the region `Ω_{n+1}` of the choice does not vanish
+(`stepRegionWeight`: the tests of the step, the gauge fixing and `ζ(Ω^c_{n+1})`; the Core asks this
+without the second condition), the data of the label with `V_n` satisfy the hypothesis of
+`lem:old-tests` on their regularity (they are regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on
+the support of the region; with the hypotheses on the parameters of the setting, this is
 `OldTestsRegular`, `StepIdentitySetting.oldTestsRegular`), and `f` a bounded Borel function of the
 gauge fields of `T^{(n+1)}`.  Then
 
@@ -729,6 +740,7 @@ theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
       H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
         IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
           (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :

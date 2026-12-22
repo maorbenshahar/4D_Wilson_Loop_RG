@@ -206,7 +206,8 @@ end StepIdentitySetting
 /-- **`eq:step-identity` followed by the change of variables of every region `Λ`, in the form of
 `eq:step-term`** (Core, `lem:step-term` and its proof, "The change of variables", the remark after
 `def:step-operation`): under the hypotheses of `thm:step-identity`
-(`integral_labelTest_eq_sum_step`) and those of `prop:boundary-change` on the numbers
+(`integral_labelTest_eq_sum_step`, with the regularity of the data asked only where the weight of
+the region does not vanish) and those of `prop:boundary-change` on the numbers
 (`BoundaryChangeNumbers`) with `Λ_n ⊆ W(Ω_{n+1})` at every region, taken once, for a threshold
 `t' ≤ ϑ_n` of the regions,
 
@@ -228,6 +229,7 @@ theorem integral_labelTest_eq_sum_regionChangeTerm (T : H.StepIdentitySetting O 
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
     (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
       H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
         IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
           (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :

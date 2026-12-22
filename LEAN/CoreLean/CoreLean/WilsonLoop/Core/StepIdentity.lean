@@ -106,11 +106,13 @@ steps of the Core's proof are in `Core/StepIdentityProof.lean`
   `OldTestsParams`, a field of the setting at every choice of the step (`oldTestsParams`).  The
   reading which attaches the where-clause to the hypothesis on the regularity differs from this
   one only if `χ_n(Ω_n) Φ` vanishes at every field (ledger #646).  The hypothesis on the regularity
-  of the data is the Core's, at the fields where `χ_n(Ω_n) Φ ≠ 0`.  At
-  the passage to `χ'_n(S_{n+1})` the Core applies `lem:old-tests`(iii) where that regularity may
-  fail; its proof uses only the regularity of the layers below `n` and of the layer `n` of the new
-  sequence, which the step's `W ∈ 𝒲` gives (the Core says so in the proof of `lem:step-term`), so
-  the passage holds as written (`StepIdentitySetting.regionTest_smul_sum_fluctIntegrand`,
+  of the data is weaker than the Core's: the Core asks it at the fields where `χ_n(Ω_n) Φ ≠ 0`, the
+  theorem only at those of them where the weight of the region does not vanish
+  (`Core/StepIdentityProof.lean`).  At the passage to `χ'_n(S_{n+1})` the Core applies
+  `lem:old-tests`(iii) where that regularity may fail; its proof uses only the regularity of the
+  layers below `n` and of the layer `n` of the new sequence, which the step's `W ∈ 𝒲` gives (the
+  Core says so in the proof of `lem:step-term`), so the passage holds as written
+  (`StepIdentitySetting.regionTest_smul_sum_fluctIntegrand`,
   `Core/StepIdentityProof.lean`).
 
 ## References
