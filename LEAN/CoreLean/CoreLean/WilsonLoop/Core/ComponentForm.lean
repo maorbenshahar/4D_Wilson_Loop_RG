@@ -63,8 +63,8 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
 
-/-- **The bonds of `T^{(n)}` which meet a component** `X` (Core, `def:density`(iv)), or any union `X`
-of cubes of `π_n`. -/
+/-- **The bonds of `T^{(n)}` which meet a component** `X` (Core, `def:density`(iv)), or any union
+`X` of cubes of `π_n`. -/
 abbrev regionBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
   C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
 

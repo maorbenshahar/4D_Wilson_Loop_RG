@@ -29,8 +29,8 @@ For a label of the order `n`:
   `T^{(j)}`, `j ≤ n`, with both ends in `Z_n` (`Label.componentAt_eq_of_mem_bondsWithin`);
 * `Label.exists_mem_largeComponents_of_mem_bondsMeeting_Z`,
   `Label.eq_of_mem_bondsMeeting_largeComponents`: a bond of `T^{(j)}`, `j ≤ n`, with an end in
-  `Z_n` meets exactly one component; `Label.not_disjoint_unionSites_of_mem_bondsMeeting`: a component
-  and a part of `Z_n` which one bond meets have a common site;
+  `Z_n` meets exactly one component; `Label.not_disjoint_unionSites_of_mem_bondsMeeting`: a
+  component and a part of `Z_n` which one bond meets have a common site;
 * `Label.touchingPart_eq_biUnion`: `Label.touchingPart` is the union of the components of the sites;
   `Label.touchingPart_eq_iff`: it is a component iff the set meets this component and has no site in
   the others;
@@ -203,8 +203,8 @@ theorem exists_mem_largeComponents_of_mem_bondsMeeting_Z {j : ℕ} {hj : j ≤ C
     obtain ⟨X, hX, h⟩ := ℓ.exists_mem_largeComponents_of_mem_Z h
   exacts [⟨X, hX, Scales.mem_bondsMeeting.2 (.inl h)⟩, ⟨X, hX, Scales.mem_bondsMeeting.2 (.inr h)⟩]
 
-/-- **A component of `Z_n` and a part `T` of `Z_n` which one bond of `T^{(j)}`, `j ≤ n`, meets have a
-common site**: if the bond has an end in each, both ends are in `Z_n`, and
+/-- **A component of `Z_n` and a part `T` of `Z_n` which one bond of `T^{(j)}`, `j ≤ n`, meets have
+a common site**: if the bond has an end in each, both ends are in `Z_n`, and
 `mem_bondsWithin_unionSites_of_mem_largeComponents` applies. -/
 theorem not_disjoint_unionSites_of_mem_bondsMeeting {j : ℕ} (hj : j ≤ n)
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents) {T : Finset (Site C.size)}
