@@ -150,7 +150,6 @@ theorem StepTermHyp.mulIntegrand (h : t.StepTermHyp c f T t') (hWb : ∃ B, ∀ 
             exact mul_le_mul (hM x) (hB x) (norm_nonneg _) ((norm_nonneg _).trans (hM x))⟩
       gaugeInvariant := hWu
       dataRegular := h.dataRegular
-      support_subset := h.support_subset
       boundaryChange := h.boundaryChange
       boundaryHull_subset := h.boundaryHull_subset
       ϑ_le := h.ϑ_le

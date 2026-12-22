@@ -29,6 +29,8 @@ at the fibre.
   integrals over `V^{out}_n` and `W ∈ 𝒲` of the terms of `(Ω_{n+1}, 𝖱, Λ_{n+1})`.
 * `DensityTerm.ComponentForm.IsStepGaugeInvariant`: `Φ` is invariant on almost every fibre under
   the gauge transformations of `thm:step-identity` (a named property).
+* `CoreTerm.StepDataRegular`: the data of a term are regular on the support `W(Ω_{n+1})` of each
+  region of the step at the fields at which its weight does not vanish.
 
 ## Main statements
 
@@ -41,7 +43,10 @@ at the fibre.
   step for a term** whose integrand is carried by its history set and the support of `χ_n(Ω_n)`
   (a term of a density, or one with a further factor in its integrand, as the numerator of [WL]
   `eq:carried-step`), at almost every fibre, under the hypotheses of `thm:step-identity` on the
-  reduced integrand `Φ` (bounded, gauge invariant) and on the data (regular on `W⁺`).
+  reduced integrand `Φ` (bounded, gauge invariant) and on the data (regular on the support of
+  every region whose weight does not vanish, `CoreTerm.StepDataRegular`).
+* `CoreTerm.DataRegular.stepDataRegular`: data regular on `W⁺` are regular on the supports of the
+  regions, for supports in `W⁺`.
 * `CoreTerm.dataRegular_of_hasHistory`, `CoreTerm.IsDensityTerm.dataRegular`: the data of a term
   of an order `n ≥ 1` whose data have a history (a term of a density) are regular on `W⁺` by
   `prop:history-regular`(i).
@@ -73,8 +78,8 @@ at the fibre.
 * **`prop:history-regular`(i)** is the named property `HistoryNumbers.HistoryRegular`
   (`Core/HistoryRegular.lean`); its hypotheses are not formalised.  The proposition is stated for
   the orders `m ≥ 1`; at `n = 0` the Core's proof of `lem:step-term` gives no argument for the
-  regularity of the data `V₀` (ledger, `source`, tentative), and the term-level identity takes it
-  as the hypothesis `DataRegular`.
+  regularity of the data `V₀` (ledger, `source`, tentative), which fails on `W⁺ = 𝕋`.  The
+  term-level identity takes the regularity as the hypothesis `StepDataRegular`, region by region.
 * **`Φ` bounded** for the terms of a density is `Density.IsDensity.exists_norm_reducedIntegrand_le`
   (`Core/DensityExponentBound.lean`): the regular families of a density are bounded on their sets;
   for a term alone the regular families of the couplings are unconstrained, and the term-level
@@ -82,7 +87,8 @@ at the fibre.
   families are in their classes (`CoreTerm.IsDensityTerm.exists_norm_expExponent_le`).
 * **The supports.**  The Core reads the regularity "on the support `W⁺`, which contains
   `Ω^∼_{n+1}` and `Λ_n`"; `thm:step-identity` asks it on the supports `W(Ω_{n+1})` of the setting,
-  so these are asked to lie in `W⁺` (`hW`).
+  and only where the weight of the region does not vanish, which is what `StepDataRegular` says.
+  Regularity on `W⁺` gives it for supports in `W⁺` (`DataRegular.stepDataRegular`).
 
 ## References
 
@@ -247,25 +253,61 @@ open DensityTerm.ComponentForm HistoryTests
 variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G}
   {D : DensityCouplings N C} {S : DensitySpaces N C}
 
-/-- **The data of a fibre are regular where `χ_n(Ω_n) Φ` does not vanish** (Core, the proof of
-`lem:step-term`, "The identity of the step"): if the data of the term are regular on `W⁺` with the
-constant `ε₁` (`DataRegular`) and the state reads the fields of the components only
-(`StateLocal`), and its integrand is carried by the history set (`HasHistorySupport`), then at
-every field `V_n = V_j ∪ rest φ` of the fibre of `φ` at which `χ_n(Ω_n) Φ ≠ 0` the data
-`fibreData φ` with `V_n` on the layer `n` are regular with `ε₁` on every subset of `W⁺`: the
-hypothesis of `thm:step-identity` on the regularity. -/
-theorem DataRegular.isRegularData_fibre {ε₁ : ℝ} (h : t.DataRegular c ε₁)
-    (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal)
-    {W : Finset (Site C.size)} (hW : W ⊆ t.label.supportPlus) (φ : f.Fields)
+variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
+
+variable (t c) in
+/-- **The data of a term are regular on the support of each region of the step** (Core, the proof of
+`lem:step-term`, "The identity of the step"; the hypothesis of `lem:old-tests` on the data), for a
+setting `T` of `thm:step-identity`: at a field `x` of the history set with `χ_n(Ω_n) ≠ 0`, for
+every region `Ω_{n+1}` of the step whose weight `HistoryTests.stepRegionWeight` does not vanish at
+the block field `V_n` of `x`, the data are regular with `ε' = 2 L² (1 + κ_s) ε̂` on the support
+`W(Ω_{n+1})` of the setting.
+
+The weight is the factor of the region in the step identity, in which the integrand is
+`Σ_{Ω_{n+1}} χ_n(Ω_n) · stepRegionWeight · Φ`
+(`HistoryTests.sum_stepPairWeight_eq_sum_stepRegionWeight`): where it vanishes the region does not
+contribute, and nothing is asked of the data. At the orders `n ≥ 1` this follows from the regularity
+on `W⁺` (`DataRegular.stepDataRegular`); at the order `0`, where the data `V₀` need not be regular,
+from the tests of the step, which are factors of the weight. -/
+def StepDataRegular (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk) : Prop :=
+  ∀ x ∈ t.history, t.testFunction c x ≠ 0 → ∀ Ω : t.label.newRegions hk,
+    c.historyTests.stepRegionWeight t.label Ω T.g (t.toBlock x) ≠ 0 →
+      IsRegularData c.hr t.label.toDomainSeq (T.W Ω).sites (t.data x)
+        (c.historyTests.newDataConstant T.ε)
+
+/-- **Data regular on `W⁺` are regular on the support of each region of the step**, for a setting
+whose supports lie in `W⁺` (Core, the proof of `lem:step-term`: "regular with the constant
+`δ̄_n ≤ 2 L² (1 + κ_s) ε̂` on the support `W⁺`"). -/
+theorem DataRegular.stepDataRegular
+    {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk}
+    (h : t.DataRegular c (c.historyTests.newDataConstant T.ε))
+    (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) : t.StepDataRegular c T :=
+  fun x hx hχ Ω _ ↦ (h x hx hχ).mono_set (hW Ω)
+
+/-- **The data of a fibre are regular on the support of a region where `χ_n(Ω_n) Φ` and the weight
+of the region do not vanish** (Core, the proof of `lem:step-term`, "The identity of the step"): if
+the data of the term are regular on the supports of the regions (`StepDataRegular`), the state reads
+the fields of the components only (`StateLocal`), and the integrand is carried by the history set
+(`HasHistorySupport`), then at every field `V_n = V_j ∪ rest φ` of the fibre of `φ` at which
+`χ_n(Ω_n) Φ` and the weight of `Ω` do not vanish the data `fibreData φ` with `V_n` on the layer `n`
+are regular with `ε'` on `W(Ω)`: the hypothesis of `thm:step-identity` on the regularity. -/
+theorem StepDataRegular.isRegularData_fibre
+    {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} (h : t.StepDataRegular c T)
+    (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal) (φ : f.Fields)
     (Vj : t.haarBonds → G.carrier)
     (hne : c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
-      f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0) :
-    IsRegularData c.hr t.label.toDomainSeq W
-      (Function.update (f.fibreData φ) n (GField.glue t.haarBonds Vj (f.rest φ))) ε₁ := by
+      f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0)
+    (Ω : t.label.newRegions hk)
+    (hΩ : c.historyTests.stepRegionWeight t.label Ω T.g
+      (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0) :
+    IsRegularData c.hr t.label.toDomainSeq (T.W Ω).sites
+      (Function.update (f.fibreData φ) n (GField.glue t.haarBonds Vj (f.rest φ)))
+      (c.historyTests.newDataConstant T.ε) := by
   rw [fibreReducedIntegrand_glue] at hne
   obtain ⟨hx, hχ⟩ := hs.mem_history_of_reducedIntegrand_ne_zero (right_ne_zero_of_smul hne)
   rw [← hf.data_fibrePoint]
-  exact (h _ hx hχ).mono_set hW
+  exact h _ hx hχ Ω (by rwa [toBlock_fibrePoint])
 
 /-- **The data of a term of an order `n ≥ 1` whose data have a history are regular on `W⁺` with
 the constant `δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of the step", from
@@ -287,9 +329,6 @@ theorem IsDensityTerm.dataRegular (ht : t.IsDensityTerm c D S) {f : t.ComponentF
     t.DataRegular c (δ n) :=
   dataRegular_of_hasHistory hf ht.hasHistory_of_mem h hn hδ
 
-variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
-  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
-
 /-- **The identity of the step for a term of a density** (Core, `lem:step-term` and its proof,
 "The integrand as a function of `V_n`", "The identity of the step", "The change of variables"):
 for a term whose integrand is carried by its history set and the support of `χ_n(Ω_n)`
@@ -298,11 +337,11 @@ a further factor in its integrand, `HasHistorySupport.mulIntegrand`), whose stat
 block reads the fields of the components only (`StateLocal`), with an integrable integrand, at
 which the reduced integrand `Φ` is bounded and invariant on the fibres
 under the gauge transformations of the step (`IsStepGaugeInvariant`), and whose data are regular
-on `W⁺` with the constant `ε' = 2 L² (1 + κ_s) ε̂` (`DataRegular`), for a setting `T` of
-`thm:step-identity` with the reference families at every data (`HasReferenceFamilies`) and
-supports in `W⁺`; under the hypotheses of `prop:boundary-change` on the numbers with
-`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions, and a bounded Borel function `F`
-of the gauge fields of `T^{(n+1)}`:
+with the constant `ε' = 2 L² (1 + κ_s) ε̂` on the supports of the regions whose weights do not
+vanish (`StepDataRegular`), for a setting `T` of `thm:step-identity` with the reference families at
+every data (`HasReferenceFamilies`); under the hypotheses of `prop:boundary-change` on the numbers
+with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, a threshold `t' ≤ ϑ_n` of the regions, and a bounded Borel function
+`F` of the gauge fields of `T^{(n+1)}`:
 
 `∫ F(M(V_n)) d𝐓_n[χ_n(Ω_n) Φ] = ∫ Σ_{Ω_{n+1}} Σ_𝖱 Σ_{Λ_{n+1}}
   ∫∫ F χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · regionChangeTerm dW dV^{out}_n d∏_X τ_X(φ)`
@@ -323,8 +362,7 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
     (hint : Integrable t.integrand t.measure) (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
     (hΦu : f.IsStepGaugeInvariant c hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
-    (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
+    (hT : T.HasReferenceFamilies) (hreg : t.StepDataRegular c T) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
     (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω) {t' : ℝ≥0∞}
@@ -343,11 +381,11 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
   filter_upwards [hΦu] with φ hφ
   refine Eq.trans ?_ (integral_labelTest_eq_sum_regionChangeTerm (T.componentFibre hT f φ) hB hN
     hΛ ht' (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
-    ⟨M, fun _ ↦ hM _⟩ hφ (fun σ Vj hne _ ↦ ?_) hF ⟨cF, hcF⟩)
+    ⟨M, fun _ ↦ hM _⟩ hφ (fun σ Vj hne hσ ↦ ?_) hF ⟨cF, hcF⟩)
   · refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)
     simp only [StepIdentitySetting.withData_F, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]
     exact (mul_comm _ _).trans (mul_assoc _ _ _).symm
-  · exact hreg.isRegularData_fibre hs hf (hW σ.region) φ Vj hne
+  · exact hreg.isRegularData_fibre hs hf φ Vj hne σ.region hσ
 
 end CoreTerm
 
@@ -375,7 +413,7 @@ cites `prop:history-regular`(i), which holds for the orders `m ≥ 1` only; at `
 `χ₀ = 1`, the data `V₀` need not be regular on the supports, and the Core gives no other argument
 (ledger, `source`, tentative).  The term-level identity
 `HasHistorySupport.complexIntegral_eq_integral_regionChangeSum` covers `n = 0` under the hypothesis
-`DataRegular`. -/
+`StepDataRegular`. -/
 theorem IsDensity.complexIntegral_term_eq_integral_regionChangeSum (hϱ : ϱ.IsDensity c S)
     (i : ϱ.Index) {f : (ϱ.term i).ComponentForm} (hf : f.StateLocal)
     (hint : Integrable (ϱ.term i).integrand (ϱ.term i).measure)
@@ -393,8 +431,8 @@ theorem IsDensity.complexIntegral_term_eq_integral_regionChangeSum (hϱ : ϱ.IsD
       ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreReducedIntegrand c φ)
         ∂f.componentMeasure :=
   (hϱ.term i).hasHistorySupport.complexIntegral_eq_integral_regionChangeSum hf hint
-    (hϱ.exists_norm_reducedIntegrand_le i) hΦu T hT (((hϱ.term i).dataRegular hf hH hn hδ).mono hε)
-    hW hB hN hΛ ht' hF hFb
+    (hϱ.exists_norm_reducedIntegrand_le i) hΦu T hT
+    ((((hϱ.term i).dataRegular hf hH hn hδ).mono hε).stepDataRegular hW) hB hN hΛ ht' hF hFb
 
 end Density
 
