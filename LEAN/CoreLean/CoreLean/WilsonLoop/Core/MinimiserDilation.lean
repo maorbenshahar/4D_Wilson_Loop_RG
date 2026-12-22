@@ -38,7 +38,8 @@ the step "the minimiser is the same field in both readings" of the dilation cova
 * `CoreLean.WilsonLoop.axialMinimiser_cast`: **the minimiser of the transported data is the
   transported minimiser**, under the hypotheses of `thm:minimiser` in the second reading;
   `DomainSeq.MinimiserHyp.axialMinimiser_cast`: the same under the bundled hypotheses;
-  `stepBackgroundField_cast`: the same for the configuration `U_{n+1}` of a step.
+  `stepBackgroundField_cast`, `DomainSeq.MinimiserHyp.stepBackgroundField_cast`: the same for the
+  configuration `U_{n+1}` of a step.
 
 ## Implementation notes
 
@@ -393,6 +394,18 @@ theorem stepBackgroundField_cast [NeZero R'] (hD : D.IsDilation h D') (h𝔱 : �
       (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V).cast h.size_eq := by
   rw [stepBackgroundField, stepBackgroundField, axialMinimiser_cast hr hD h𝔱 hW hG hRM hWL hWΩ H
     ha₁, Data.background_cast, SupportField.extend_cast]
+
+/-- **The configuration `U_{n+1}` is the same field in the two readings**
+(`stepBackgroundField_cast`), under the hypotheses of `thm:minimiser` in the second reading bundled
+as `DomainSeq.MinimiserHyp`. -/
+theorem DomainSeq.MinimiserHyp.stepBackgroundField_cast [NeZero N] [NeZero R'] {a₀v a₁v B₃ : ℝ}
+    {hG : G.LieInput} (H : D'.MinimiserHyp hr W' hG a₀v a₁v B₃) (hD : D.IsDilation h D')
+    (h𝔱 : 𝔱.IsDilation h 𝔱') (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding)
+    (V : Data G S) :
+    stepBackgroundField hr D' W' hG 𝔱' a₀v a₁v (V.cast h) =
+      (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V).cast h.size_eq :=
+  WilsonLoop.stepBackgroundField_cast hr hD h𝔱 hW hG H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg V
 
 end Minimiser
 

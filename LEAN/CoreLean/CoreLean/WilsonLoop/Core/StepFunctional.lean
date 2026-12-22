@@ -45,12 +45,15 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
   step `n + 1`, by recursion on the steps; `torusLevelFunctional`: the step functional of a level
   with the old action of the earlier levels.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.stepFunctional`: on the torus `𝕋_m` of the chain for the
-  step `n + 1`, `B ↦` the step functional at `e^{iB}`; `fluctFunctional`: its fluctuation part.
+  step `n + 1`, `B ↦` the step functional at `e^{iB}`; `fluctFunctional`: its fluctuation part;
+  `levelStepFunctional`, `levelFluctFunctional`: the same at every level `j + 1 ≤ n + 1` of that
+  torus.
 
 ## Main statements
 
 * `ZeroCouplingSetting.stepFunctional_eq_add`: **the split of [WL] `eq:beta-split` on a torus**,
-  `stepFunctional = F_m + fluctFunctional`, `F_m = chainFunction`;
+  `stepFunctional = F_m + fluctFunctional`, `F_m = chainFunction`, and at every level
+  (`ZeroCouplingSetting.levelStepFunctional_eq_add`);
   `ZeroCouplingSetting.polarisationBeta_stepFunctional`: the moment of the step functional is the
   moment at zero coupling (`zeroCouplingMoment`) plus that of the fluctuation part.
 * `ZeroCouplingSetting.stepFunctional_congr`: the functional of the step `n + 1` reads the couplings
@@ -61,6 +64,8 @@ proper, the total of the family `𝐄_fl = 𝖤 / N_X` of [WL] `eq:beta-split`.
   near `B = 0` (`ZeroCouplingSetting.eventually_isRealUnitAverage_posDef_stepGaussForm`, and
   `ZeroCouplingSetting.eventually_integrable_stepFluctIntegrand` in
   `Core/StepFluctIntegrable.lean`).
+* `torusReference_eq_fieldAverage`: the reference field `V^{(n)}` is the average of the order `n` of
+  `U_{n+1}(W)`.
 * `torusFluctIntegral_pos`: the fluctuation integral is positive when it converges
   (`ZeroCouplingSetting.eventually_pos_stepFluctIntegral`, `Core/StepFluctIntegrable.lean`: it is
   positive near `B = 0`).
@@ -193,6 +198,13 @@ theorem GField.expChart_apply {G : GaugeGroup N} {hG : G.LieInput} {n : ℕ}
     GField.expChart B μ x = LieSpace.expChart (B (μ, x)) :=
   rfl
 
+/-- The field `e^{iB}` of a transported field `B` is the transported field `e^{iB}`. -/
+theorem GField.cast_expChart_comp_bondCastEquiv {G : GaugeGroup N} {hG : G.LieInput} {n n' : ℕ}
+    (e : n = n') (B : Fin 4 × Site n' → LieSpace hG) :
+    (GField.expChart (B ∘ Site.bondCastEquiv e)).cast e = GField.expChart B := by
+  subst e
+  rfl
+
 section Torus
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
@@ -278,6 +290,16 @@ def torusReference (W : GField G (S.cellNum (n + 1))) : GField G (S.L * S.cellNu
   (evaluationField hr (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG
     (TransportRule.mean S hr hG) a₀v a₁v n hn (Data.ofLayer (n + 1) W)).cast
     (S.L_mul_cellNum_succ (by omega)).symm
+
+omit [NeZero N] [NeZero R] in
+/-- **The reference field `V^{(n)}` is the average of the order `n` of `U_{n+1}(W)`** (Core,
+`def:step-setting`(iii), `eq:evaluation-field`), read on the unit lattice of `T^{(n+1)}`. -/
+theorem torusReference_eq_fieldAverage (W : GField G (S.cellNum (n + 1))) :
+    torusReference hr hG S e he R a₀v a₁v n hn W =
+      (fieldAverage S hr n (by omega) (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W)).cast
+        (S.L_mul_cellNum_succ (by omega)).symm := by
+  rw [torusReference, evaluationField,
+    torusBackground_of_ne_zero hr hG S e he R a₀v a₁v hn n.succ_ne_zero]
 
 /-- **The field `e^{iB'(gA)} V^{(n)}` of a fluctuation** (Core, `eq:fluctuation-coordinates`,
 `eq:fluctuation-weight`): the coordinates `Ψ(W, gA)` at the reference field `V^{(n)}`
@@ -663,15 +685,55 @@ def stepFunctional (n m : ℕ)
     Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n (P.succ_le_k_chainScales n m) g β χ
     (GField.expChart B)
 
+/-- **The step functional of the level `j + 1`** on the torus `𝕋_m` of the chain for the step
+`n + 1` (`torusLevelFunctional` at the data `e^{iB}`): up to a constant, the total of the first
+family `𝐄^{(j+1)}` of an earlier step on the tori of the step `n + 1`, for the couplings `g`, the
+coefficients `β` and the cut-offs `χ` of the steps.  At the last level it is `stepFunctional`. -/
+def levelStepFunctional (n m : ℕ) (j : Fin (n + 1))
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    ℝ :=
+  torusLevelFunctional P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.succ_le_succ j.is_le) g β χ
+    (GField.expChart B)
+
+/-- **The fluctuation part of the step functional of the level `j + 1`** on the torus `𝕋_m` of the
+chain for the step `n + 1` (`torusFluctFunctional`), the total of `𝐄^{(j+1)}_fl` up to a constant
+([WL] `eq:beta-split`).  At the last level it is `fluctFunctional`. -/
+def levelFluctFunctional (n m : ℕ) (j : Fin (n + 1))
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    ℝ :=
+  torusFluctFunctional P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.succ_le_succ j.is_le) (g j) (χ j)
+    (torusOldAction P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+      Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v g β χ j) (GField.expChart B)
+
+@[simp]
+theorem levelStepFunctional_last (n m : ℕ) :
+    P.levelStepFunctional g β χ n m (Fin.last n) = P.stepFunctional g β χ n m :=
+  rfl
+
+@[simp]
+theorem levelFluctFunctional_last (n m : ℕ) :
+    P.levelFluctFunctional g β χ n m (Fin.last n) = P.fluctFunctional g β χ n m :=
+  rfl
+
+/-- **The split of [WL] `eq:beta-split` at a level**: the step functional is
+`log Z^{(j)}(U_{j+1}(e^{iB}))` (`levelFunction`) plus the fluctuation part. -/
+theorem levelStepFunctional_eq_add (n m : ℕ) (j : Fin (n + 1)) :
+    P.levelStepFunctional g β χ n m j =
+      P.levelFunction n m j + P.levelFluctFunctional g β χ n m j := by
+  funext B
+  exact congrArg (fun U ↦ Real.log (P.levelNormalisation n m j j.is_le U) +
+    P.levelFluctFunctional g β χ n m j B)
+      (toConfig_torusBackground_expChart _ _ _ _ _ _ _ _ j (Nat.succ_le_succ j.is_le) B)
+
 /-- **The split of [WL] `eq:beta-split` on a torus of the chain**: the step functional is
 `F_m(B) = log Z^{(n)}(U_{n+1}(e^{iB}))` (`chainFunction`, whose moment is that of the family of
-order zero by [WL] `lem:zero-coupling-family`) plus the fluctuation part. -/
+order zero by [WL] `lem:zero-coupling-family`) plus the fluctuation part; the last level of
+`levelStepFunctional_eq_add`. -/
 theorem stepFunctional_eq_add (n m : ℕ) :
-    P.stepFunctional g β χ n m = P.chainFunction n m + P.fluctFunctional g β χ n m := by
-  funext B
-  simp only [stepFunctional, torusLevelFunctional, torusStepFunctional, Pi.add_apply]
-  rw [toConfig_torusBackground_expChart]
-  rfl
+    P.stepFunctional g β χ n m = P.chainFunction n m + P.fluctFunctional g β χ n m :=
+  P.levelStepFunctional_eq_add g β χ n m (Fin.last n)
 
 /-- **The moment of the step functional** is the moment at zero coupling plus the moment of the
 fluctuation part ([WL] `eq:beta-split` on a torus: `β(𝐄_m) = β(𝐄_{0,m}) + β(𝐄_{fl,m})`), when both

@@ -35,7 +35,7 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
   `RegularTermsChain.eventually_exists_tendsto_polarisationBeta`: the coefficients of functions
   which form such a chain from every torus which admits the step on converge at that rate.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.tendsto_exp_neg_cellNum_div`: the rate tends to `0` along
-  the chain.
+  the chain; `abs_sub_le_of_eq_add_sub`: the rate of a step on the tori of a later step.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMoment_eq_zeroCouplingMoment`: the moment of the
   level `j + 1` on `𝕋_m` of the step `n + 1` is the moment `β(F_{m+n-j})` of the step `j + 1`, on
   the same torus (the change of units, `Core/LevelFunctionDilation.lean`).
@@ -170,6 +170,18 @@ theorem tendsto_exp_neg_cellNum_div (n i : ℕ) :
   simp_rw [neg_div]
   exact Real.tendsto_exp_neg_atTop_nhds_zero.comp
     ((tendsto_natCast_atTop_atTop.comp (Scales.tendsto_cellNum_torusChain i)).atTop_div_const hL)
+
+/-- **The rate of a step on the tori of a later step** ([WL], the proof of
+`lem:infinite-volume`(i): "applied along the tori which admit the step `j`"): if the numbers `u_m`
+of the tori of the chain of the step `j + 1` approach `b` at the rate
+`C e^{-cellNum (j + 1) / (16 L^e)}`, so do numbers `v_m` of the tori `𝕋_m` of the chain of a later
+step `n + 1` which are those of the same tori, `𝕋_{m+n-j}` in the first chain. -/
+theorem abs_sub_le_of_eq_add_sub {u v : ℕ → ℝ} {b C : ℝ} {n j : ℕ} (hj : j ≤ n)
+    (huv : ∀ m, v m = u (m + (n - j)))
+    (h : ∀ m, |u m - b| ≤
+      C * Real.exp (-((P.chainScales j m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e))) (m : ℕ) :
+    |v m - b| ≤ C * Real.exp (-((P.chainScales n m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e)) := by
+  simpa only [huv, chainScales, Scales.cellNum_torusChain_add_sub hj] using h (m + (n - j))
 
 end ZeroCouplingSetting
 
@@ -307,15 +319,9 @@ theorem exists_abs_levelMoment_sub_zeroCouplingCoeff_le [ConnectedSpace G.carrie
         |P.levelMoment n m j - zeroCouplingCoeff P j| ≤
           C * Real.exp (-((P.chainScales n m).cellNum (j + 1) : ℝ) / (16 * L ^ P.e)) := by
   filter_upwards [exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le hsimple] with P ⟨C, hC, h⟩
-  refine ⟨C, hC, fun n m hm j ↦ ?_⟩
-  have hcell := Scales.cellNum_torusChain_add_sub (hL := P.odd_L) (h3 := P.three_le_L) (e := P.e)
-    (m := m) j.is_le (j + 1)
-  have hj : (P.chainScales j (m + (n - j))).AdmitsStep (L ^ P.e) (j + 1) := by
-    unfold Scales.AdmitsStep
-    rw [hcell]
-    exact hm.of_le (Nat.succ_le_succ j.is_le)
-  rw [P.levelMoment_eq_zeroCouplingMoment hm j]
-  simpa only [hcell] using h j (m + (n - j)) hj
+  exact ⟨C, hC, fun n m _ j ↦ P.abs_sub_le_of_eq_add_sub j.is_le
+    (fun m ↦ P.levelMoment_eq_zeroCouplingMoment (P.admitsStep_chainScales n m) j)
+    (fun m ↦ h j m (P.admitsStep_chainScales j m)) m⟩
 
 /-- **The rate of the limit `b_{j+1}`, uniformly in the step and the level**: the bound of
 `exists_abs_levelMoment_sub_zeroCouplingCoeff_le` is at most `C e^{-L^{m+1}/8}` on the torus `𝕋_m`

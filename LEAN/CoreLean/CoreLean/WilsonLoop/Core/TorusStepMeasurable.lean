@@ -116,16 +116,6 @@ theorem measurable_torusBackground {p : ℕ} (hp : p ≤ S.k) (hRM : 2 * S.L ≤
 variable (n : ℕ) (hn : n + 1 ≤ S.k)
 
 omit [NeZero N] [NeZero R] in
-/-- **The reference field `V^{(n)}` is the average of the order `n` of `U_{n+1}(W)`** (Core,
-`def:step-setting`(iii), `eq:evaluation-field`), read on the unit lattice of `T^{(n+1)}`. -/
-theorem torusReference_eq_fieldAverage (W : GField G (S.cellNum (n + 1))) :
-    torusReference hr hG S e he R a₀v a₁v n hn W =
-      (fieldAverage S hr n (by omega) (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W)).cast
-        (S.L_mul_cellNum_succ (by omega)).symm := by
-  rw [torusReference, evaluationField,
-    torusBackground_of_ne_zero hr hG S e he R a₀v a₁v hn n.succ_ne_zero]
-
-omit [NeZero N] [NeZero R] in
 /-- **The reference field `V^{(n)}` is Borel along a family of fields** whose minimal
 configurations `U_{n+1}(W)` are Borel (`torusReference_eq_fieldAverage`). -/
 theorem measurable_torusReference_comp {α : Type*} [MeasurableSpace α]

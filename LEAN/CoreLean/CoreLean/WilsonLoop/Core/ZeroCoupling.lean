@@ -59,6 +59,8 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_regime_iff`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.regime_neBot`: what `∀ᶠ P in regime G L` says, and the
   existence of settings (`exists_isMinimalOrbit`).
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.admitsStep_chainScales`: every torus of the chain of a
+  setting admits the step.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.fitsBlock_of_admitsStep`: on a torus of the chain which
   admits the step, the sequences of domains fit the numbers of `thm:minimiser` of the setting.
 * `CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero`,
@@ -491,6 +493,20 @@ theorem levelFunction_last (n m : ℕ) : P.levelFunction n m (Fin.last n) = P.ch
 /-- `2 B₃ a^v_1 > 0`. -/
 theorem two_mul_B₃_mul_a₁v_pos : 0 < 2 * P.K.B₃ * P.K.a₁v :=
   mul_pos (mul_pos two_pos P.K.B₃_pos) P.K.a₁v_pos
+
+/-- **Every torus of the chain of a setting admits the step**: `64 L^e ≤ 2L^{e+m+1}`, the number of
+points per side of `T^{(n+1)}` on `𝕋_m`, because `L ≥ 49` and the chain is shifted by `e + 1`
+(`Scales.torusChain`).  So the hypothesis `AdmitsStep` in the statements about the tori of the chain
+(`fitsBlock_of_admitsStep`, `levelMinimiser_zero` and others) always holds for the block size
+`L^e`; it records where the source asks for it. -/
+theorem admitsStep_chainScales (n m : ℕ) : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) := by
+  have h49 := P.fortyNine_le_L
+  rw [Scales.AdmitsStep, chainScales, Scales.cellNum_succ_torusChain]
+  calc 64 * L ^ P.e = 2 * (L ^ P.e * 32) := by ring
+    _ ≤ 2 * (L ^ P.e * L ^ (m + 1)) := by
+      gcongr
+      exact (by omega : 32 ≤ L).trans (Nat.le_self_pow m.succ_ne_zero L)
+    _ = 2 * L ^ (P.e + m + 1) := by ring
 
 /-- **The sequences of domains of a torus of the chain fit the numbers of `thm:minimiser`** of
 the setting (`DomainSeq.FitsBlock`, `MinimiserConstants.Fits`) when the torus admits the step:

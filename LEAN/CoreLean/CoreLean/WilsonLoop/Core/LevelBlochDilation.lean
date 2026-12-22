@@ -36,8 +36,6 @@ So the terms of the current of the two readings agree exactly.
 
 * `Scales.IsDilation.cellCentreHom_cast`: the centres of the cells are read alike in the two
   readings of a torus.
-* `Scales.AdmitsStep.torusChain_add_sub`: the torus of the chain of the step `j + 1` admits that
-  step.
 * `planeWaveAverage_comp_bondCastEquiv`, `kerAverage_comp_bondCastEquiv`: the averages over `T_θ`
   and over `φ(ker ψ₀)` are transported with the sites.
 * `ZeroCouplingSetting.levelSize_add_sub`, `ZeroCouplingSetting.towerConfig_cast`: the lattices
@@ -84,16 +82,6 @@ theorem cellCentreHom_cast {i j : ℕ} (hji : j ≤ i) (hi : i ≤ S.k) (hi' : i
     h.centre_cells_cast hi hi', centre_cellCentreHom]
 
 end Scales.IsDilation
-
-/-- **The torus of the chain of the step `j + 1` admits that step** when the torus `𝕋_m` of the
-chain of the step `n + 1` admits its step, `j ≤ n`: the lattice `T^{(j+1)}` of `𝕋_{m+n-j}` is that
-of `𝕋_m` (`Scales.cellNum_torusChain_add_sub`), which is finer than `T^{(n+1)}`. -/
-theorem Scales.AdmitsStep.torusChain_add_sub {L : ℕ} {hL : Odd L} {h3 : 3 ≤ L} {n e m M j : ℕ}
-    (h : (Scales.torusChain L hL h3 n e m).AdmitsStep M (n + 1)) (hj : j ≤ n) :
-    (Scales.torusChain L hL h3 j e (m + (n - j))).AdmitsStep M (j + 1) := by
-  unfold Scales.AdmitsStep
-  rw [Scales.cellNum_torusChain_add_sub hj]
-  exact h.of_le (by omega)
 
 /-! ### The averages over `T_θ` on lattices of the same size -/
 
