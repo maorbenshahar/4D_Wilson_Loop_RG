@@ -120,6 +120,7 @@ abbrev freeSeq : DomainSeq C.toScales P.eMc P.heMc 27 :=
 omit [CompactSpace G.carrier] in
 /-- The minimal sequence of the order `n` of `Z` has no domain of the order `n + 1`, so no layers
 above `n` (Core, `def:minimal-sequence`). -/
+@[simp]
 theorem freeSeq_Ω_succ : (P.freeSeq n hn Z).Ω (n + 1) = ∅ :=
   minimalΩ_of_lt n.lt_succ_self
 

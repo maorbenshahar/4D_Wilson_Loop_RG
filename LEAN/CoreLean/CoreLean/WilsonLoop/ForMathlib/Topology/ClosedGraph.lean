@@ -17,10 +17,19 @@ values satisfy the closed condition, so they are the value.  Its measurable twin
 
 ## Main statements
 
-* `SetRel.continuousOn_of_isClosed_of_forall_mem_eq`: an observable constant on the fibres of a
+* `IsClosed.continuousOn_of_forall_mem_eq`: an observable constant on the fibres of a
   closed relation into a compact space is continuous.
 * `continuousOn_of_unique_mem_isClosed`: a function into a compact space whose values over `s` are
   the only points of the fibres of a closed set is continuous on `s`.
+
+## Implementation notes
+
+In the language of set-valued maps, the fibres `x ↦ {y | (x, y) ∈ R}` of a closed relation into a
+compact space form an upper hemicontinuous map (Mathlib's `UpperHemicontinuousOn`), and so do their
+images under `φ`; where these are the singletons `{f x}`, upper hemicontinuity is the continuity of
+`f` (`upperHemicontinuousOn_singleton_iff`).  This closed graph theorem for set-valued maps, the
+last step of Berge's maximum theorem, is the general form of the two statements.  They are proved
+here directly from the preimages of closed sets.
 -/
 
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
@@ -32,7 +41,7 @@ continuous**: if `R ⊆ X × Y` is closed, `Y` is compact, `φ` is continuous on
 continuous on `s`.  The preimage under `f` of a closed set `t` is, on `s`, the closed set of the
 points whose fibre meets `φ ⁻¹' t` (Mathlib's `IsClosed.relPreimage_of_isCompact`).  No separation
 of `X`, `Y` or `Z` is needed. -/
-theorem SetRel.continuousOn_of_isClosed_of_forall_mem_eq {R : SetRel X Y} (hR : IsClosed R)
+theorem IsClosed.continuousOn_of_forall_mem_eq {R : SetRel X Y} (hR : IsClosed R)
     {φ : Y → Z} (hφ : Continuous φ) {f : X → Z} {s : Set X} (hs : s ⊆ R.dom)
     (h : ∀ x ∈ s, ∀ y, (x, y) ∈ R → φ y = f x) : ContinuousOn f s := by
   refine continuousOn_iff_isClosed.2 fun t ht ↦
@@ -46,10 +55,10 @@ theorem SetRel.continuousOn_of_isClosed_of_forall_mem_eq {R : SetRel X Y} (hR : 
 /-- **A function into a compact space is continuous on a set over which its values are the only
 points of the fibres of a closed set**: if `C ⊆ X × Y` is closed, `(x, f x) ∈ C` for `x ∈ s`, and
 `(x, y) ∈ C` with `x ∈ s` forces `y = f x`, then `f` is continuous on `s`.  This is
-`SetRel.continuousOn_of_isClosed_of_forall_mem_eq` for the observable `φ = id`.  The measurable
+`IsClosed.continuousOn_of_forall_mem_eq` for the observable `φ = id`.  The measurable
 twin, for standard Borel spaces, is `measurable_of_unique_mem_measurableSet`. -/
 theorem continuousOn_of_unique_mem_isClosed {f : X → Y} {s : Set X} {C : Set (X × Y)}
     (hC : IsClosed C) (hf : ∀ x ∈ s, (x, f x) ∈ C)
     (huniq : ∀ x ∈ s, ∀ y, (x, y) ∈ C → y = f x) : ContinuousOn f s :=
-  SetRel.continuousOn_of_isClosed_of_forall_mem_eq (R := C) hC continuous_id
+  IsClosed.continuousOn_of_forall_mem_eq (R := C) hC continuous_id
     (fun x hx ↦ ⟨f x, hf x hx⟩) huniq

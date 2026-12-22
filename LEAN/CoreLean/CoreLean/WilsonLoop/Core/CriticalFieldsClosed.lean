@@ -22,8 +22,9 @@ condition on `U ∈ 𝔘_W(ε₀)` alone, closed on the small fields
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.isClosed_regularCriticalFields_of_le`: if these fields form a closed set
-  for one constant, they do for every smaller one.
+* `CoreLean.WilsonLoop.isClosed_setOf_isCritical_and_mem_regularFields`: if the regular critical
+  fields of `𝔘_W(ε₀)` form a closed set, so do the pairs of a parameter `x` and a field of `𝔘_W(ε₀)`
+  critical in `𝔘_W(α) ∩ 𝔙_W(d x)`, for data `d x` continuous in `x`.
 * `CoreLean.WilsonLoop.exists_isClosed_setOf_supportedCriticalField`: for `ε₀` below a number
   depending on `L` and `G` only, `regularCriticalFields D W hG ε₀` is closed, on every set `W` with
   upstream's `SupportCollar`.
@@ -74,7 +75,7 @@ def regularCriticalFields (D : DomainSeq S e he R) (W : Finset (Site S.size)) (h
     SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
       (U.toSupported D.toSeqDom D.size_eq_N0)}
 
-variable {D : DomainSeq S e he R} {W : Finset (Site S.size)} {hG : G.LieInput} {ε ε₀ : ℝ}
+variable {D : DomainSeq S e he R} {W : Finset (Site S.size)} {hG : G.LieInput} {ε₀ : ℝ}
 
 /-- Unfolding `regularCriticalFields`: the bounds of `𝔘_W(ε₀)` and upstream's
 `SupportedCriticalField`. -/
@@ -92,16 +93,29 @@ theorem isCritical_iff_mem_regularCriticalFields [CompactSpace G.carrier] {r : �
       U ∈ regularCriticalFields D W hG ε₀ ∧ U ∈ fieldsWithData hr D W V :=
   and_right_comm
 
-/-- **If the regular critical fields form a closed set for one constant, they do for every smaller
-one**: the condition of criticality does not depend on the constant, and `𝔘_W(ε)` is closed
-(`isClosed_regularFields`). -/
-theorem isClosed_regularCriticalFields_of_le (h : ε ≤ ε₀)
-    (hC : IsClosed (regularCriticalFields D W hG ε₀)) :
-    IsClosed (regularCriticalFields D W hG ε) := by
-  have : regularCriticalFields D W hG ε =
-      regularFields D W hG ε ∩ regularCriticalFields D W hG ε₀ :=
-    Set.ext fun _ ↦ ⟨fun hU ↦ ⟨hU.1, regularFields_mono h hU.1, hU.2⟩, fun hU ↦ ⟨hU.1, hU.2.2⟩⟩
-  exact this ▸ (isClosed_regularFields D W hG ε).inter hC
+/-- **The critical pairs form a closed set if the regular critical fields do** (Core,
+`def:minimal`(i), `def:support`(iii)): let the data `d x` depend continuously on a parameter `x` at
+the orders `i ≤ j`, `Ω_{j+1} = ∅`, and let the constraint sets `𝔘_W(α) ∩ 𝔙_W(V)` lie in the domain
+`𝒪_W` of the averages (`constraintSet_subset_avgDomainOn`).  If the critical fields of `𝔘_W(ε₀)`
+form a closed set (`regularCriticalFields`), then so do the pairs `(x, U)` with `U ∈ 𝔘_W(ε₀)`
+critical in `𝔘_W(α) ∩ 𝔙_W(d x)`: they are the pairs of the closed graph of the variational problem
+(`isClosed_preimage_minimiserGraph`) with `U` a regular critical field.  The two constants differ in
+the applications: the problem has `α = a^v_0`, and the minimisers lie in the smaller
+`𝔘_W(B₃ a^v_1)`. -/
+theorem isClosed_setOf_isCritical_and_mem_regularFields [CompactSpace G.carrier] {r : ℝ}
+    {hr : G.IsLogRadius r} {α : ℝ}
+    (hO : ∀ V, constraintSet hr D W hG α V ⊆ avgDomainOn hr D W V)
+    (hC : IsClosed (regularCriticalFields D W hG ε₀)) {X : Type*} [TopologicalSpace X]
+    {d : X → Data G S} {j : ℕ} (hΩ : D.Ω (j + 1) = ∅) (hd : ∀ i ≤ j, Continuous fun x ↦ d x i) :
+    IsClosed {p : X × SupportField G W |
+      IsCritical hr D W hG α (d p.1) p.2 ∧ p.2 ∈ regularFields D W hG ε₀} := by
+  convert (isClosed_preimage_minimiserGraph (hr := hr) (hG := hG) hΩ hd α).inter
+    (hC.preimage continuous_snd) using 1
+  ext ⟨x, U⟩
+  refine Iff.trans ?_ (and_congr_left' (mk_mem_minimiserGraph_iff (hO (d x)))).symm
+  exact ⟨fun h ↦ ⟨h.1.mem_constraintSet,
+      (isCritical_iff_mem_regularCriticalFields.1 (h.1.of_mem_regularFields h.2)).1⟩,
+    fun h ↦ ⟨⟨h.1, h.2.2⟩, h.2.1⟩⟩
 
 end RegularCriticalFields
 
@@ -157,10 +171,10 @@ variable {r : ℝ}
 compact `G` and every `L` there is a number `c > 0`, depending on `L`, `G` and the log radius
 `r`, such that for every sequence of domains with the scale factor `L` and `RM ≥ 4L`, every set
 `W` of fine sites with upstream's `SupportCollar` and every `0 ≤ ε₀ ≤ c`, the pairs `(V, U)` with
-`U` critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` form a closed set.  For `ε₀ ≤ c₂` the constraint set is the
-fibre of the closed graph of the variational problem (`isClosed_minimiserGraph`,
-`mk_mem_minimiserGraph_iff`, `constraintSet_subset_avgDomainOn`), and the condition on the forms
-is closed by `exists_isClosed_setOf_supportedCriticalField`. -/
+`U` critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` form a closed set.  It is
+`isClosed_setOf_isCritical_and_mem_regularFields` for the data themselves and one constant: the
+constraint sets lie in `𝒪_W` for `ε₀ ≤ c₂` (`constraintSet_subset_avgDomainOn`), and the regular
+critical fields form a closed set by `exists_isClosed_setOf_supportedCriticalField`. -/
 theorem exists_isClosed_setOf_isCritical (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
@@ -178,15 +192,10 @@ theorem exists_isClosed_setOf_isCritical (hr : G.IsLogRadius r)
   have hO := constraintSet_subset_avgDomainOn (hr := hr) (hG := hG) hRM₂
     (DomainSeq.containsLayerBlocks_of_supportCollar hRM₂ hW) hε
     (hSL ▸ hc.trans (min_le_right _ _))
-  have e : {p : Data G S × SupportField G W | IsCritical hr D W hG ε₀ p.1 p.2} =
-      minimiserGraph hr D W hG ε₀ ∩ Prod.snd ⁻¹' regularCriticalFields D W hG ε₀ := by
-    ext ⟨V, U⟩
-    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage,
-      mk_mem_minimiserGraph_iff (hO V), isCritical_iff, mem_regularCriticalFields_iff]
-    exact ⟨fun h ↦ ⟨h.1, h.1.1, h.2⟩, fun h ↦ ⟨h.1, h.2.2⟩⟩
-  rw [e]
-  exact (isClosed_minimiserGraph hr D W hG ε₀).inter
-    ((H D hSL hRM hW hε (hc.trans (min_le_left _ _))).preimage continuous_snd)
+  convert isClosed_setOf_isCritical_and_mem_regularFields hO
+    (H D hSL hRM hW hε (hc.trans (min_le_left _ _))) (d := id)
+    (D.Ω_eq_empty _ S.k.lt_succ_self) (fun i _ ↦ continuous_apply i) using 3
+  exact (and_iff_left_of_imp fun h ↦ h.mem_constraintSet.1).symm
 
 /-- **The critical fields on a support form a closed set** (`exists_isClosed_setOf_isCritical` on
 the supports of `def:support` with `R₂ M₁ ≥ 2`, which have upstream's collar,

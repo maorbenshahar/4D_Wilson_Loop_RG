@@ -32,16 +32,16 @@ consequence from the uniqueness of `thm:minimiser`(ii), by the closed-graph argu
   minimiser; a function into a compact space with such a graph is continuous
   (`continuousOn_of_unique_mem_isClosed`).  The Core's statement is not weakened: the theorem
   states continuity, as before; the holomorphy is a further statement of (iii).
-* **The closedness.**  The critical pairs form a closed set
-  (`DomainSeq.Support.exists_isClosed_setOf_isCritical`, `Core/CriticalFieldsClosed.lean`, whose
-  condition on the forms is owed).  The axial gauge of the mean transports is a condition on the
-  transports of the averages, which are continuous on the domain of the mean
-  (`Scales.continuousOn_meanTrans`), where the averages of small fields lie
-  (`Scales.meanDomain_fieldAverage_of_plaqDev_le`), for `ε ≤ c₂`:
+* **The closedness.**  The pairs of data and a field of `𝔘_W(B₃ c)` critical for them in
+  `𝔘_W(a^v_0)` form a closed set (`isClosed_setOf_isCritical_and_mem_regularFields`, with
+  `exists_isClosed_setOf_supportedCriticalField`, `Core/CriticalFieldsClosed.lean`).  The axial
+  gauge of the mean transports is a condition on the transports of the averages, which are
+  continuous on the domain of the mean (`Scales.continuousOn_meanTrans`), where the averages of
+  small fields lie (`Scales.meanDomain_fieldAverage_of_plaqDev_le`), for `ε ≤ c₂`:
   `DomainSeq.isClosed_setOf_isAxialGaugeOn` (`Core/AxialGaugeClosed.lean`).
 * **The constant.**  The Core has `c = a^v_1 / C'_d`; here `c = min {a^v_1, c'/B₃}`, with the
-  number `c'` of `DomainSeq.Support.exists_isClosed_setOf_isCritical` (depending on `L`, `G` and
-  the log radius `r`), so that the minimiser lies in `𝔘_W(B₃ c)` below that
+  number `c'` of `exists_isClosed_setOf_supportedCriticalField` (depending on `L` and `G` only), so
+  that the minimiser lies in `𝔘_W(B₃ c)` below that
   threshold; `B₃ c < a^v_0 ≤ c₂` puts it below the threshold of the axial gauge.
 
 ## References
@@ -74,18 +74,23 @@ at numbers `K` at which `thm:minimiser` holds, there is a number `c > 0` such th
 support of every sequence of domains which fits `K`, the minimiser in the axial gauge of the mean
 transports is continuous on the data which are regular with the constant `c`.  The Core has
 `c = a^v_1 / C'_d`, with `C'_d` depending on `L` and `G` only; here `c = min {a^v_1, c'/B₃}`, `c'`
-the threshold of `DomainSeq.Support.exists_isClosed_setOf_isCritical`, depending on `L`, `G` and
-the log radius `r`.
+the threshold of `exists_isClosed_setOf_supportedCriticalField`, depending on `L` and `G` only.
 
 The Core derives it from (iii), which also gives the formula
 `U(B) = (e^{i a₀ 𝓗(𝔟_B)} U₀)^{w_B}` for the minimiser of the moved data and its holomorphy in `B`;
 these are not stated here, and the proof uses the uniqueness only.  For data regular with `c`,
-the minimiser lies
-in `𝔘_W(B₃ c)` (`axialMinimiser_mem_regularFields`), is critical there (`isCritical_of_isMinimal`)
-and in the axial gauge; these conditions form a closed set of pairs
-(`DomainSeq.isClosed_setOf_isAxialGaugeOn`, `B₃ c < a^v_0 ≤ c₂`), and a field which satisfies
-them for regular data is the minimiser (`eq_axialMinimiser_of_isCritical`, `B₃ c < a^v_0`).  The
-field space is compact, so the minimiser is continuous (`continuousOn_of_unique_mem_isClosed`). -/
+the minimiser lies in `𝔘_W(B₃ c)` (`axialMinimiser_mem_regularFields`), is critical in
+`𝔘_W(a^v_0)` (`MinimalOrbit.isCritical_of_isMinimal`) and in the axial gauge; these conditions form
+a closed set of pairs (`isClosed_setOf_isCritical_and_mem_regularFields`,
+`DomainSeq.isClosed_setOf_isAxialGaugeOn`, `B₃ c < a^v_0 ≤ c₂`), and a field which satisfies them
+for regular data is the minimiser (`eq_axialMinimiser_of_isCritical`).  The field space is compact,
+so the minimiser is continuous (`continuousOn_of_unique_mem_isClosed`).
+
+For the functions of the minimiser invariant under `𝒢_𝐁`,
+`continuousOn_comp_axialMinimiser_of_isClosed` (`Core/FreeMinimiserContinuity.lean`) gives the
+continuity for every rule of transports and on all the data regular with `a^v_1`, if the critical
+fields of `𝔘_W(B₃ a^v_1)` form a closed set.  It does not need the axial gauge to be a closed
+condition, which is known here for the mean transports. -/
 theorem IsMinimalOrbit.exists_continuousOn_axialMinimiser (h : K.IsMinimalOrbit hr hG)
     [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
@@ -93,7 +98,7 @@ theorem IsMinimalOrbit.exists_continuousOn_axialMinimiser (h : K.IsMinimalOrbit 
       (W : D.Support K.eM₁ heM₁ K.R₂),
       ContinuousOn (axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v)
         {V | IsRegularData hr D W.sites V c} := by
-  obtain ⟨c₁, hc₁, hcrit⟩ := DomainSeq.Support.exists_isClosed_setOf_isCritical hr hG L
+  obtain ⟨c₁, hc₁, hcrit⟩ := exists_isClosed_setOf_supportedCriticalField hG L
   have hB₃ := K.B₃_pos
   set c := min K.a₁v (c₁ / K.B₃) with hc_def
   have hc : 0 < c := lt_min K.a₁v_pos (div_pos hc₁ hB₃)
@@ -102,27 +107,30 @@ theorem IsMinimalOrbit.exists_continuousOn_axialMinimiser (h : K.IsMinimalOrbit 
     rw [mul_comm, ← le_div_iff₀ hB₃]
     exact min_le_right _ _
   refine ⟨c, hc, fun S e he R _ D hK heM₁ W ↦ ?_⟩
-  have hL := hK.L_eq
   have hRM := hK.two_mul_L_le
   have hWL := W.containsLayerBlocks hRM hK.two_le_R₂_mul
   have hW := W.containsΩOneBonds K.R₂_pos
   have H := h.minimalOrbit hK W
   have hε : 0 ≤ K.B₃ * c := mul_nonneg hB₃.le hc.le
+  have hO := constraintSet_subset_avgDomainOn (hr := hr) (hG := hG) hRM hWL K.a₀v_pos.le
+    hK.a₀v_le_regAvgSmallConst
   refine continuousOn_of_unique_mem_isClosed
-    ((hcrit D hL hK.four_mul_L_le W hK.two_le_R₂_mul hε hcB).inter
+    ((isClosed_setOf_isCritical_and_mem_regularFields hO
+      (hcrit D hK.L_eq hK.four_mul_L_le (W.supportCollar hK.two_le_R₂_mul) hε hcB) (d := id)
+      (D.Ω_eq_empty _ S.k.lt_succ_self) fun i _ ↦ continuous_apply i).inter
       (D.isClosed_setOf_isAxialGaugeOn hr hG W.Ω_one_subset hε
         ((K.B₃_mul_lt_a₀v hca).le.trans hK.a₀v_le_regAvgSmallConst))) (fun V hV ↦ ?_)
-    fun V hV U ⟨hUc, hUr, hUax⟩ ↦ ?_
-  · -- the minimiser is critical in `𝔘_W(B₃ c)`, and in the axial gauge
+    fun V hV U ⟨⟨hUc, _⟩, _, hUax⟩ ↦ ?_
+  · -- the minimiser is critical, in `𝔘_W(B₃ c)`, and in the axial gauge
     have hV' : IsRegularData hr D W.sites V K.a₁v := IsRegularData.mono hV hca
     have hUr := axialMinimiser_mem_regularFields (𝔱 := TransportRule.mean S hr hG) hRM hWL hW H
       hc.le hca hV
-    refine ⟨((isCritical_of_isMinimal (K := K) hK W hca
-      (isMinimal_axialMinimiser hRM hWL hW H K.a₁v_pos.le hV') hUr).of_mem_regularFields hUr),
+    exact ⟨⟨H.isCritical_of_isMinimal K.a₁v_pos.le le_rfl hV'
+      (isMinimal_axialMinimiser hRM hWL hW H K.a₁v_pos.le hV'), hUr⟩,
       hUr, isAxialGaugeOn_axialMinimiser hRM hWL hW H K.a₁v_pos.le hV'⟩
-  · -- a critical field in `𝔘_W(B₃ c)` in the axial gauge is the minimiser
+  · -- a critical field in the axial gauge is the minimiser
     exact eq_axialMinimiser_of_isCritical hRM hWL hW H K.a₁v_pos.le (IsRegularData.mono hV hca)
-      (hUc.mono (K.B₃_mul_lt_a₀v hca).le) hUax
+      hUc hUax
 
 end MinimiserConstants
 
