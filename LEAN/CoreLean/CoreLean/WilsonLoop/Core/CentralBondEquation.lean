@@ -373,13 +373,13 @@ theorem inBall_mul_inv_of_norm_le (hr : G.IsLogRadius r)
   change ‖((w i * k⁻¹ : GLN) : Mat) - 1‖ ≤ r
   linarith [h.norm_expU_meanLog_sub_one_le hr hq]
 
-/-- **The equation of the central bond** (Core, the matrix part of `lem:central-bond`): for
-`0 < q ≤ 1` there is a number `c > 0`, which depends on `G`, `r_G` and `q` only, with the following
-property.  Let `w_ℓ ∈ G`, `ℓ ∈ T`, lie within `c` of `1`, let `p_ℓ ≥ 0` be weights of the sum
-`1 - q`, and let `k ∈ G` be any element (`Average.IsCentralEquationData`).  Put `M = e^{iβ} k`,
-`β = Σ_ℓ p_ℓ (1/i) log (w_ℓ k⁻¹)`, if all `w_ℓ k⁻¹` lie in the ball of radius `r_G`, and `M = k`
-otherwise, as in `eq:average`; and `β̃ = Σ_ℓ p_ℓ (1/i) log w_ℓ`.  If `‖M e^{-iβ̃} - 1‖ ≤ c`, then
-`‖k - 1‖ ≤ (π/q) ‖M e^{-iβ̃} - 1‖`. -/
+/-- **The equation of the central bond** (Core, the matrix part of `lem:central-bond`): for `0 < q`
+(`q ≤ 1` follows from the data) there is a number `c > 0`, which depends on `G`, `r_G` and `q` only,
+with the following property.  Let `w_ℓ ∈ G`, `ℓ ∈ T`, lie within `c` of `1`, let `p_ℓ ≥ 0` be
+weights of the sum `1 - q`, and let `k ∈ G` be any element (`Average.IsCentralEquationData`).  Put
+`M = e^{iβ} k`, `β = Σ_ℓ p_ℓ (1/i) log (w_ℓ k⁻¹)`, if all `w_ℓ k⁻¹` lie in the ball of radius `r_G`,
+and `M = k` otherwise, as in `eq:average`; and `β̃ = Σ_ℓ p_ℓ (1/i) log w_ℓ`.  If
+`‖M e^{-iβ̃} - 1‖ ≤ c`, then `‖k - 1‖ ≤ (π/q) ‖M e^{-iβ̃} - 1‖`. -/
 theorem exists_norm_sub_one_le_of_meanLog (hr : G.IsLogRadius r) (hq : 0 < q) :
     ∃ c > 0, c ≤ r ∧ ∀ {ι : Type*} (T : Finset ι) (p : ι → ℝ) (w : ι → GLN) (k : GLN),
       IsCentralEquationData G r q c T p w k → ∀ M : GLN,

@@ -1,4 +1,3 @@
-import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
 import CoreLean.WilsonLoop.Core.CentralBondEquation
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
@@ -267,16 +266,17 @@ theorem EqOffBZero.hol_segZ_of_not_line {x : Pts h} (hx : ¬ ∀ σ, σ ≠ μ �
       V'.hol (segZ μ (ofs y (offP h x)) ((2 * h + 1 : ℕ) : ℤ)) := by
   push Not at hx
   obtain ⟨σ, hσ, hσ0⟩ := hx
-  refine StraightExtension.hol_congr_of _ fun t ht ↦ ?_
-  have hb := (StraightExtension.paths_in hn μ (offP_inM h x) [] List.nodup_nil).2.2 t ht
-  rw [RegularAverages.segZ_nat] at ht
-  obtain ⟨i, hi, rfl⟩ := mem_seg_true _ _ _ ht
-  simp only [Config.val, ↓reduceIte]
-  refine hV μ _ hb.1 (by simpa only [Bond.plus, ↓reduceIte] using hb.2) fun e ↦ hσ0 ?_
   -- the coordinates `σ ≠ μ` of the sites of the path are those of `x`
-  have e₁ : ofs (ofs y (offP h x)) (Pi.single μ (i : ℤ)) = ofs y (Pi.single μ (h : ℤ)) :=
-    congrArg Prod.snd e
-  rw [ofs_ofs] at e₁
+  have key : ∀ i ≤ 2 * h + 1, ofs y (offP h x) + i • dvec μ true ≠ zc y μ h := fun i hi e ↦ hσ0 ?_
+  · refine StraightExtension.hol_congr_of _ fun t ht ↦ ?_
+    have hb := (StraightExtension.paths_in hn μ (offP_inM h x) [] List.nodup_nil).2.2 t ht
+    rw [RegularAverages.segZ_nat] at ht
+    obtain ⟨i, hi, hs, hp⟩ := mem_seg_iff ht
+    exact val_eq_of_pos (S := fun z ↦ (Bm y h z ∨ Bp y h μ z) ∧ z ≠ zc y μ h)
+      (fun τ z hz hz' ↦ hV τ z hz.1 hz'.1 fun e ↦ hz.2 (congrArg Prod.snd e)) t
+      ⟨hb.1, hs ▸ key i hi.le⟩ ⟨hb.2, hp ▸ key (i + 1) hi⟩
+  have e₁ : ofs y (offP h x + Pi.single μ (i : ℤ)) = ofs y (Pi.single μ (h : ℤ)) := by
+    rw [ofs_add_single]; exact (congrArg _ (nsmul_dvec μ true i)).symm.trans e
   have hlt : ∀ τ, |(offP h x + Pi.single μ (i : ℤ) : Fin 4 → ℤ) τ -
       (Pi.single μ (h : ℤ) : Fin 4 → ℤ) τ| < n := fun τ ↦ by
     have := offP_inM h x τ
