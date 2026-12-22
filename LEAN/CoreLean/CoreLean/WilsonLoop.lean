@@ -887,6 +887,7 @@ import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 import CoreLean.WilsonLoop.Core.StepChangeOfVariables
 import CoreLean.WilsonLoop.Core.StepComponentForm
 import CoreLean.WilsonLoop.Core.StepComponents
+import CoreLean.WilsonLoop.Core.StepConstants
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
@@ -1797,6 +1798,7 @@ import CoreLean.WilsonLoop.Proof.SmallLoops
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 import CoreLean.WilsonLoop.Proof.SquareProperties
 import CoreLean.WilsonLoop.Proof.StepFactor
+import CoreLean.WilsonLoop.Proof.StepNumbers
 import CoreLean.WilsonLoop.Proof.StoppingEstimates
 import CoreLean.WilsonLoop.Proof.StoppingIndex
 import CoreLean.WilsonLoop.Proof.StoppingTerms

@@ -1,8 +1,8 @@
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Proof.ConditionalWord
 import CoreLean.WilsonLoop.Proof.RunNumbers
+import CoreLean.WilsonLoop.Proof.StepNumbers
 import CoreLean.WilsonLoop.Proof.TermConstants
-import CoreLean.WilsonLoop.Proof.TubeSmallness
 
 /-!
 # The run data of the construction of [WL] on its tube settings
@@ -302,10 +302,13 @@ decrease `A = 2 c ln L`, the block size of `P` and the softness `κ_s = β/30`, 
 `γ` have run data of the tubes with the setting `P`
 (`ParameterConstants.RunFamily.IsSettingRun`).
 
-`sorry`: as for `RunData.exists_eventually_isStepNumbers`, the numbers of `lem:old-tests` and the
-smallness conditions of the steps are not yet derived.  The latter are to follow from the
-smallness of the thresholds and the tails at the couplings of a tube with `γ` small
-(`Proof/TubeSmallness.lean`).
+`sorry`: the conditions of the steps hold for all small `γ`, for run data with numbers chosen before
+`γ` (`PreCouplingConstants.eventually_isStepNumbers`), and the numbers of the Core on a step exist
+for the numbers of `thm:minimiser` of `P`
+(`MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants`, which rests on the open
+steps of `lem:old-tests`).  There remain: that the block size of `P` has room for theirs; constants
+`C` with the prescribed values which fit these numbers (`PreCouplingConstants.FitsStepConstants`);
+and run data of the tubes with them.
 The constants which the statement does not prescribe (`M₂`, `A₀`, `A₁`, ...) are to be chosen after
 those numbers, so they are part of what it asserts and are not fixed before it. -/
 theorem ParameterConstants.RunFamily.eventually_exists_preCouplingConstants_isSettingRun
@@ -317,14 +320,10 @@ theorem ParameterConstants.RunFamily.eventually_exists_preCouplingConstants_isSe
         C.A = 2 * G.oneLoopCoefficient * Real.log L ∧ C.m = P.e ∧ C.κs = wlCascadeBeta / 30 ∧
         ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ hγ : C.IsSmallCoupling γ,
           ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G, 𝔇.IsSettingRun P := by
-  -- `γ` small makes the thresholds and the tails of the hypotheses of the steps small
-  have _ := @PreCouplingConstants.eventually_cascadeThreshold_ref
-  have _ := @PreCouplingConstants.eventually_exp_mul_cascadeFactor_le
-  have _ := @ParameterConstants.TubeSetting.log_ref_le_two_mul_M₂_mul_R_succ
-  have _ := @ParameterConstants.TubeSetting.eventually_le_R
-  -- `ε_n ≤ 2 ε_{n+1}` and `ε_{n+1} ≤ 2 ε_n` (`HistoryTests.OldTestsNumbers`)
-  have _ := @ParameterConstants.TubeSetting.couplingThreshold_ref_le_two_mul_succ
-  have _ := @ParameterConstants.TubeSetting.couplingThreshold_ref_succ_le_two_mul
+  -- the numbers of the Core on a step, before `A₁ / A₀` is chosen
+  have _ := @MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants
+  -- `IsSettingRun.isStepNumbers` for small `γ`, for run data with these numbers
+  have _ := @PreCouplingConstants.eventually_isStepNumbers
   sorry
 
 /-- **Run data with the setting `P` exist** (refines `RunData.exists_isStepNumbers`, relative to the

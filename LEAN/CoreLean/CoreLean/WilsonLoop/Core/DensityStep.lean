@@ -49,6 +49,7 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
   (Core, `thm:step-density`, "Let `T ϱ_n` be the image of `ϱ_n` under the average", with
   `eq:step-term`).
 * `Density.StepData.Hyp.toMeasure_step_apply_univ`: `T ϱ_n` has the total mass of `ϱ_n`.
+* `DensityConstants.minimiserSetting`: the setting of `thm:minimiser` for constants of densities.
 * `Density.StepData.exists_isConstruction`: the step data of the construction exist under the
   Core's hypotheses on the numbers.
 * `Density.StepData.IsConstruction.sites_eq_empty`: at the order `0` the support of the region
@@ -508,6 +509,19 @@ namespace Density
 open CoreTerm
 
 variable [NeZero N] {n : ℕ} (ϱ : Density C G n) (c : DensityConstants C G) (hk : n < C.k)
+
+/-- **The setting of `thm:minimiser` for constants of densities** (`HistoryTests.MinimiserSetting`):
+if the theorem holds at the numbers of the constants, only `M_c ≤ M₂` (Core `def:parameters`) is to
+be asked, since `M_c ≥ L (R₂ + 1) M₁` is a condition of the constants. -/
+theorem _root_.CoreLean.WilsonLoop.DensityConstants.minimiserSetting
+    (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (h : c.eMc ≤ C.eM₂) :
+    c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc where
+  isMinimalOrbit := hK
+  L_eq := rfl
+  eMc_le_mT := c.heMc
+  cubeTest_eq := c.cubeTest_eq_cubeTestParams
+  R₂_mul_M₁_le := c.R₂_mul_M₁_le
+  eMc_le_eM₂ := h
 
 /-- **The data of the step on a density** (Core, `thm:step-density`, `lem:step-term`).  The
 numbers of `thm:minimiser`, the log radius and `M_c` are those of the density constants `c`.

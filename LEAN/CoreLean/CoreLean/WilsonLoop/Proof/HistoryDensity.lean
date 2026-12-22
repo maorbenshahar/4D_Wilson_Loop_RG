@@ -342,8 +342,11 @@ coupling `g n` and `ε̂ = max {ε_n, δ̄_n}`): the setting of `thm:minimiser`,
 `prop:boundary-change`, `ϑ_n ≤ (π/2) C₁₂ ε_n`, and the smallness of `ε' = 2 L² (1 + κ_s) ε̂` for
 the reference families of `thm:fluctuation-coordinates`.  The Core and [WL]
 (`prop:construction-admissible`, `prop:coefficients`) assert them for the constants of the
-construction and `γ` small; that the constants of a run of a tube satisfy them is not yet derived
-(a debt: the constants of the densities are not yet pinned to those of the construction). -/
+construction and `γ` small.  For run data of the tubes whose numbers are chosen before `γ` and
+satisfy the inequalities between them, the conditions which `γ` has to meet hold for all small `γ`
+(`PreCouplingConstants.eventually_isStepNumbers`, `Proof/StepNumbers.lean`); that run data with such
+numbers exist is not yet derived (a debt: the constants of the densities are not yet pinned to those
+of the construction). -/
 structure IsStepNumbers (g : ℕ → ℝ) (n : ℕ) : Prop where
   /-- The setting of `thm:minimiser`. -/
   minimiserSetting : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc

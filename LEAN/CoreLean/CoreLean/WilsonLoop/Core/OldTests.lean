@@ -194,6 +194,13 @@ variable (O : OldTestsConstants)
 def tailBound (C : CubeSystem) (j : ℕ) : ℝ :=
   O.C₁₂ * Real.exp (-(O.δ₂ * C.M₂ * C.R j) / 4)
 
+/-- `C₁₂ e^{-¼ δ₂ M₂ R_j}` as a tail with the rate `δ₂ / 4` at `M₂ R_j`. -/
+theorem tailBound_eq_mul_exp_neg_mul (C : CubeSystem) (j : ℕ) :
+    O.tailBound C j = O.C₁₂ * Real.exp (-(O.δ₂ / 4 * (C.M₂ * C.R j))) := by
+  rw [tailBound]
+  congr 2
+  ring
+
 theorem tailBound_nonneg (C : CubeSystem) (j : ℕ) : 0 ≤ O.tailBound C j :=
   mul_nonneg O.C₁₂_nonneg (Real.exp_pos _).le
 
