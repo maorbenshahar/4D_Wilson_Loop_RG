@@ -3,6 +3,7 @@ import CoreLean.UnitInverseReal
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.MeanTransport
+import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.UnitFormBridge
 import CoreLean.WilsonLoop.Core.UnitFormLie
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
@@ -66,6 +67,8 @@ axial slice of the source, the `ω` which vanish at the centres, it is `a⁻² �
   step at the points of `Ω_{n+1}` (upstream's `exists_Btil_mem_of_regularField`).
 * `CoreLean.WilsonLoop.unitGaugeForm_valForm1L2`: **`𝐆^{(2)}(B, B') = ⟨A B, A B'⟩`** where the
   transports preserve `𝔤`, and `unitGaugeForm_valForm1L2_self`: `𝐆^{(2)}(B) = |A B|²`.
+* `CoreLean.WilsonLoop.reFormL2Operator_unitGaugeForm`: **`M_gauge = Aᵀ A`** where the transports
+  preserve `𝔤`: the operator of the real part of `𝐆^{(2)}` is the Gram operator of `A`.
 * `CoreLean.Config.hasBlockTransportsIn_of_norm_quotG_sub_one_le`: the transports of a field with
   values in `G` whose quotients of the paths of the blocks lie within the Core's radius of the mean
   `ϱ_m` of `1` lie in `G`.
@@ -248,6 +251,17 @@ theorem unitGaugeForm_valForm1L2_self (hV : UnitTransportsPreserveLie G L V ys)
     unitGaugeForm L V ys (LieSpace.valForm1L2 hG _ f) (LieSpace.valForm1L2 hG _ f) =
       ((‖unitGaugeFixingMap hG L V ys f‖ ^ 2 : ℝ) : ℂ) := by
   rw [unitGaugeForm_valForm1L2 hG hV, real_inner_self_eq_norm_sq]
+
+/-- **`M_gauge = Aᵀ A`** (Core `eq:unit-gauge-fixing`): where the transports of the blocks preserve
+`𝔤`, the operator of the real part of the gauge-fixing form `𝐆^{(2)}` on the `𝔤`-valued `ℓ²`
+`1`-forms (`reFormL2Operator`) is the Gram operator of the gauge-fixing map `A`
+(`unitGaugeForm_valForm1L2`). -/
+theorem reFormL2Operator_unitGaugeForm [NeZero (L * m)] (hV : UnitTransportsPreserveLie G L V ys) :
+    reFormL2Operator hG (unitGaugeForm L V ys) =
+      (unitGaugeFixingMap hG L V ys).adjoint ∘ₗ unitGaugeFixingMap hG L V ys :=
+  LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ by
+    rw [inner_reFormL2Operator_apply, unitGaugeForm_valForm1L2 hG hV, Complex.ofReal_re,
+      LinearMap.comp_apply, LinearMap.adjoint_inner_left]
 
 /-! ### Transports in `G` -/
 

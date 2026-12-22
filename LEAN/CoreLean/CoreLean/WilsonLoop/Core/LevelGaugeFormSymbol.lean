@@ -1,8 +1,6 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
-import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
 
 /-!
 # The symbol of the gauge-fixing term of the form of a level at `U = 1`
@@ -22,7 +20,7 @@ the pairs `(x, y)` of a non-central point of a block and a site of the level `j 
 translation by `L ψ a` (`valForm1L2_bondTranslationRep`), which the transports carry to the
 translation of the sites by `ψ a` (`unitTransportLin_pullback_translation`).  So the fibres of
 `M_gauge(1) = Aᵀ A` have the symbol `σ(p)^* σ(p)`, with the symbol `σ` of `A`
-(`HasFibreSymbol.adjoint_comp`), continuous and periodic with `σ`
+(`HasFibreSymbol.exists_adjoint_comp_self`), continuous and periodic with `σ`
 (`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one`).
 
 ## Main definitions
@@ -31,7 +29,6 @@ translation of the sites by `ψ a` (`unitTransportLin_pullback_translation`).  S
 
 ## Main statements
 
-* `reFormL2Operator_unitGaugeForm`: `M_gauge = Aᵀ A` where the transports preserve `𝔤`.
 * `ZeroCouplingSetting.levelReFormOperatorAt_unitFormGauge_one`: `M_gauge(1) = Aᵀ A` on the level.
 * `ZeroCouplingSetting.isIntertwiningMap_levelGaugeFixingMapOne`: `A` commutes with the
   translations of `T^{(n+1)}`.
@@ -39,6 +36,12 @@ translation of the sites by `ψ a` (`unitTransportLin_pullback_translation`).  S
   have a continuous periodic symbol (**sorried**).
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one`: the
   fibres of `M_gauge(1)` have a continuous periodic symbol.
+
+## Implementation notes
+
+* `AverageHolo.act_one_config`, `T(1) = 1` for the maps `T` of the bonds, belongs with
+  `AverageHolo.act` in `AverageLatticeSymm`; it is stated here because that module has about two
+  hundred modules downstream, which an addition there would rebuild.
 
 ## References
 
@@ -56,42 +59,12 @@ namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup _root_.CoreLean.GaugeGroup.LieSpace
 
-/-- **The Gram operator does not see an isometry of the target**: `(e A)ᵀ (e A) = Aᵀ A` for a
-linear isometric equivalence `e`. -/
-theorem _root_.LinearIsometryEquiv.adjoint_comp_self_toLinearMap_comp {𝕜 E F F' : Type*} [RCLike 𝕜]
-    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E] [NormedAddCommGroup F]
-    [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F] [NormedAddCommGroup F']
-    [InnerProductSpace 𝕜 F'] [FiniteDimensional 𝕜 F'] (e : F ≃ₗᵢ[𝕜] F') (A : E →ₗ[𝕜] F) :
-    (e.toLinearEquiv.toLinearMap ∘ₗ A).adjoint ∘ₗ (e.toLinearEquiv.toLinearMap ∘ₗ A) =
-      A.adjoint ∘ₗ A := by
-  rw [LinearMap.adjoint_comp, LinearIsometryEquiv.adjoint_toLinearMap_eq_symm]
-  ext x
-  simp
-
 /-- **The trivial configuration is fixed by the maps of the bonds**: `T(1) = 1`. -/
 @[simp]
 theorem _root_.CoreLean.AverageHolo.act_one_config {N n : ℕ} [NeZero n] (T : Bond n → Bond n) :
     AverageHolo.act T (1 : Config N n) = 1 := by
   funext μ x
   simp [AverageHolo.act, Config.val]
-
-section Generic
-
-variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)]
-  {V : Config N (L * m)} {ys : Finset (Site m)}
-
-/-- **`M_gauge = Aᵀ A`** (Core `eq:unit-gauge-fixing`): where the transports of the blocks preserve
-`𝔤`, the operator of the real part of the gauge-fixing form `𝐆^{(2)}` on the `𝔤`-valued `ℓ²`
-`1`-forms (`reFormL2Operator`) is the Gram operator of the gauge-fixing map `A`
-(`unitGaugeForm_valForm1L2`). -/
-theorem reFormL2Operator_unitGaugeForm (hV : UnitTransportsPreserveLie G L V ys) :
-    reFormL2Operator hG (unitGaugeForm L V ys) =
-      (unitGaugeFixingMap hG L V ys).adjoint ∘ₗ unitGaugeFixingMap hG L V ys :=
-  LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ by
-    rw [inner_reFormL2Operator_apply, unitGaugeForm_valForm1L2 hG hV, Complex.ofReal_re,
-      LinearMap.comp_apply, LinearMap.adjoint_inner_left]
-
-end Generic
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
@@ -157,7 +130,7 @@ theorem levelReFormOperatorAt_unitFormGauge_one (n m j : ℕ) (hj : j ≤ n) :
     reFormL2Operator_unitGaugeForm (V := 1) _
       (unitTransportsPreserveLie_oneC G.lieInput_of_compactSpace),
     levelGaugeFixingMapOne]
-  exact (LinearIsometryEquiv.adjoint_comp_self_toLinearMap_comp _ _).symm
+  exact (LinearIsometryEquiv.adjoint_comp_self_comp _ _).symm
 
 attribute [local instance] AddAction.prodSnd in
 /-- **The gauge-fixing map of the level at `U = 1` commutes with the translations of the top
@@ -207,11 +180,14 @@ function of the momentum alone, continuous and periodic.
 
 **Sorried.**  The planned proof: at `U = 1` the transport `B̃(y, x)` is the mean of the sums of `B`
 along the paths from `L y` to `L y + x` in the block (`unitTransportLin_oneC`), a linear map of
-the values of `B` on the bonds of the box of `L y`; so `A(1)` is a decimation following a stencil
-with integer shifts and constant coefficients (`eq_funLeft_comp_stencilOp_of_dependsOn`), whose
-fibres have a continuous periodic symbol in the affine charts of the tower
-(`levelFineSiteChart_isAffineIntChart`, `towerChart_isAffineIntChart`,
-`exists_hasFibreSymbol_funLeft_comp_stencilOp`). -/
+the values of `B` on the bonds of the box of `L y`; so `A(1)` is the decimation `y ↦ L y` of a
+stencil with integer shifts and constant coefficients (a lemma writing a map which depends on a
+finite window as such a stencil is still to be written).  The fibres of such a decimated stencil,
+with values on the pairs `blockPtsNonCentre L × Site`, have a continuous periodic symbol in the
+affine charts of the tower (`exists_hasFibreSymbol_funLeft_comp_stencilOp`, with
+`levelFineSiteChart_isAffineIntChart` on the source and `towerChart_isAffineIntChart` for the
+points of the target), as in `exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp` for
+the step of the chain. -/
 theorem exists_hasFibreSymbol_extend_levelGaugeFixingMapOne (n j : ℕ) (hj : j ≤ n) :
     ∃ σ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
         (↥(blockPtsNonCentre L) × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ),
@@ -221,6 +197,10 @@ theorem exists_hasFibreSymbol_extend_levelGaugeFixingMapOne (n j : ℕ) (hj : j 
         (fun m ↦ (cellForm (Fin 4 × Site (P.levelFineSize n m j))).extendHom
           (cellForm (↥(blockPtsNonCentre L) × Site (P.levelSize n m (j + 1))))
           (P.levelGaugeFixingMapOne n m j hj)) σ := by
+  -- the planned proof (see the docstring) uses these
+  have _ := @exists_hasFibreSymbol_funLeft_comp_stencilOp.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @levelFineSiteChart_isAffineIntChart
+  have _ := @towerChart_isAffineIntChart
   sorry
 
 attribute [local instance] AddAction.prodSnd in
@@ -230,8 +210,8 @@ attribute [local instance] AddAction.prodSnd in
 operator of the gauge-fixing term of the form of the level at `U = 1` are on the tori of the chain
 of large side a function of the momentum alone, continuous and periodic: `σ(p)^* σ(p)`, with the
 symbol `σ` of the gauge-fixing map `A(1)` (`levelReFormOperatorAt_unitFormGauge_one`,
-`exists_hasFibreSymbol_extend_levelGaugeFixingMapOne`, `HasFibreSymbol.adjoint_comp`), which
-commutes with the translations (`isIntertwiningMap_levelGaugeFixingMapOne`). -/
+`exists_hasFibreSymbol_extend_levelGaugeFixingMapOne`, `HasFibreSymbol.exists_adjoint_comp_self`),
+which commutes with the translations (`isIntertwiningMap_levelGaugeFixingMapOne`). -/
 theorem exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one (n j : ℕ)
     (hj : j ≤ n) :
     ∃ g : EuclideanSpace ℝ (Fin 4) →
@@ -241,17 +221,9 @@ theorem exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one (n 
         (fun m ↦ (cellForm (Fin 4 × Site (P.levelFineSize n m j))).extend
           (P.levelReFormOperatorAt unitFormGauge n m j hj 1)) g := by
   obtain ⟨σ, hσ, hσp, hs⟩ := P.exists_hasFibreSymbol_extend_levelGaugeFixingMapOne n j hj
-  -- the intertwining hypotheses are given after `hs`, which fixes the actions they are stated for
-  have h := HasFibreSymbol.adjoint_comp _ _ _ hs hs ?_ ?_
-  rotate_left
-  iterate 2 exact .of_forall fun m ↦ P.isIntertwiningMap_levelGaugeFixingMapOne n m j hj
-  -- the symbol is fixed by `h`, so the claim on the operator is proved first
-  refine ⟨?g, ?_, ?_, ?_⟩
-  rotate_left 3
-  · convert h using 2 with m
-    rw [P.levelReFormOperatorAt_unitFormGauge_one n m j hj, RealForm.extendHom_self]
-  · exact ((RealForm.continuous_adjoint _ _).comp hσ).linearMap_comp hσ
-  · exact hσp.comp fun s ↦ _ ∘ₗ s
+  simpa only [P.levelReFormOperatorAt_unitFormGauge_one n _ j hj] using
+    hs.exists_adjoint_comp_self _ _ hσ hσp
+      (.of_forall fun m ↦ P.isIntertwiningMap_levelGaugeFixingMapOne n m j hj)
 
 end ZeroCouplingSetting
 
