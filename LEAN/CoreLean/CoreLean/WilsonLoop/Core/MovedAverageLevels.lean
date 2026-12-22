@@ -161,23 +161,24 @@ end Scales
 
 /-- A gauge field which is a move of a gauge field is the move of it on every lattice of the same
 size. -/
-theorem toConfig_cast_of_eq_moveC {n n' : ℕ} (h : n = n') {U V : GField G n} {X : Form1 N n}
+theorem GField.toConfig_cast_of_eq_moveC {n n' : ℕ} (h : n = n') {U V : GField G n} {X : Form1 N n}
     (hV : V.toConfig = moveC U.toConfig X) :
     (V.cast h).toConfig = moveC (U.cast h).toConfig (Form1.cast h X) := by
   subst h
   exact hV
 
 /-- **The loops of the averages of a small move of a regular gauge field lie in a ball** (Core, the
-domain part of `lem:average-domain`(ii), at the order `l`): there are numbers `c > 0` and `K ≥ 0`,
-depending on `G` and `h = (L - 1)/2`, such that for a bond `(κ, y)` of `T^{(l+1)}`, a gauge field
-`U` of the fine lattice with plaquettes at most `α L^{-2(l+1)}` on the blocks of the bond, and a
-gauge field `V = e^{iX}U` with `L^{l+1} ‖X‖ ≤ t` on the bonds of these blocks, `0 ≤ α, t ≤ c`, the
-loops of the bond at the holomorphic average `M^l(V)` lie in the ball of radius `e^{K(α + t)} - 1`.
+domain part of `lem:average-domain`(ii), at the order `l`): for a gauge group `G` with `G.mats`
+closed there are numbers `c > 0` and `K ≥ 0`, depending on `G` and `h = (L - 1)/2`, such that for a
+bond `(κ, y)` of `T^{(l+1)}`, a gauge field `U` of the fine lattice with plaquettes at most
+`α L^{-2(l+1)}` on the blocks of the bond, and a gauge field `V = e^{iX}U` with `L^{l+1} ‖X‖ ≤ t` on
+the bonds of these blocks, `0 ≤ α, t ≤ c`, the loops of the bond at the holomorphic average `M^l(V)`
+lie in the ball of radius `e^{K(α + t)} - 1`.
 
 This is `MultiscaleAverages.exists_loopsIn_inBall_Mpow_moveC` on the lattices of a run, where the
 region of the bond is the set of its blocks. -/
-theorem exists_loopsIn_Mpow_of_move [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
-    {h : ℕ} (hh : 1 ≤ h) :
+theorem exists_loopsIn_Mpow_of_move [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) {h : ℕ}
+    (hh : 1 ≤ h) :
     ∃ c > (0 : ℝ), ∃ K ≥ (0 : ℝ), ∀ {S : Scales}, S.blockRadius = h → ∀ {l : ℕ} (hl : l + 1 ≤ S.k)
       {U V : GField G S.size} {X : Form1 N S.size} (κ : Fin 4) (y : Site (S.cellNum (l + 1)))
       {α t : ℝ}, V.toConfig = moveC U.toConfig X → 0 ≤ α → α ≤ c → 0 ≤ t → t ≤ c →
@@ -185,13 +186,13 @@ theorem exists_loopsIn_Mpow_of_move [NeZero N] (G : GaugeGroup N) [CompactSpace 
       LoopsIn (Average.InBall (Real.exp (K * (α + t)) - 1))
         (Mpow S.blockRadius S.mT S.k (fun _ ↦ True) loga (V.cast S.size_eq_nn).toConfig l)
         (up S.blockRadius S.mT S.k l (y.cast (Scales.cellNum_eq_nn hl))) κ S.blockRadius := by
-  obtain ⟨c, hc, K, hK, hloops⟩ := exists_loopsIn_inBall_Mpow_moveC G G.isClosed_mats hh
+  obtain ⟨c, hc, K, hK, hloops⟩ := exists_loopsIn_inBall_Mpow_moveC G hG hh
   refine ⟨c, hc, K, hK, ?_⟩
   intro S hSh l hl U V X κ y α t hV hα hαc ht htc hpl hX
   have key := hloops (S := S.torusSeqDom) hSh κ hl (fun σ ↦ ((y σ).val : ℤ))
     (GField.isGField_toConfig (U.cast S.size_eq_nn)) hα hαc ht htc
     hpl.plaqLeOnRegion hX.normLeOnRegion
-  rw [← S.baseOf_val_eq_up hl, toConfig_cast_of_eq_moveC _ hV]
+  rw [← S.baseOf_val_eq_up hl, GField.toConfig_cast_of_eq_moveC _ hV]
   exact key
 
 /-- **The Core's average is the holomorphic one where the holomorphic loops lie in the ball**
@@ -253,7 +254,7 @@ theorem exists_fieldAverage_eq_Mpow_LogM_of_move [NeZero N] (G : GaugeGroup N)
       ((fieldAverage S hr n hn V b.1 b.2 : G.carrier) : GLN) =
         Mpow S.blockRadius S.mT S.k (fun _ ↦ True) loga (V.cast S.size_eq_nn).toConfig n b.1
           (b.2.cast (Scales.cellNum_eq_nn hn)) := by
-  obtain ⟨c₀, hc₀, K, hK, hloops⟩ := exists_loopsIn_Mpow_of_move G hh
+  obtain ⟨c₀, hc₀, K, hK, hloops⟩ := exists_loopsIn_Mpow_of_move G G.isClosed_mats hh
   obtain ⟨c₁, hc₁, hrad⟩ := Real.exists_pos_forall_exp_mul_sub_one_le hK hr.pos
   refine ⟨min c₀ (c₁ / 2), lt_min hc₀ (half_pos hc₁), ?_⟩
   intro S hSh n hn U V X b α t hV hα hαc ht htc hpl hX
@@ -266,12 +267,13 @@ theorem exists_fieldAverage_eq_Mpow_LogM_of_move [NeZero N] (G : GaugeGroup N)
 
 /-- **The averages of two moves of a gauge field at a bond** (Core,
 `prop:relative-average-order`(vi) with `eq:average-of-product-order`):
-`MultiscaleAverages.exists_Mpow_moveC_moveC_eq` on the lattices of a run.  For gauge fields
-`V = e^{iX'}U` and `W = e^{iX}V` with `U`, `X'`, `X` small on the blocks of a bond `b` of `T^{(n)}`
-(`PlaqLeOnBlocks`, `NormLeOnBlocks`), with the numbers `0 ≤ α, t', t ≤ c`, the holomorphic averages
-satisfy `M^n(W)(b) = e^{iY}e^{iB} M^n(V)(b) e^{-iZ}` with `‖Y‖, ‖B‖, ‖Z‖ ≤ K t`. -/
-theorem exists_Mpow_eq_of_move_move [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
-    {h : ℕ} (hh : 1 ≤ h) :
+`MultiscaleAverages.exists_Mpow_moveC_moveC_eq` on the lattices of a run, for a gauge group
+with `G.mats` closed.  For gauge fields `V = e^{iX'}U` and `W = e^{iX}V` with `U`, `X'`, `X` small
+on the blocks of a bond `b` of `T^{(n)}` (`PlaqLeOnBlocks`, `NormLeOnBlocks`), with the numbers
+`0 ≤ α, t', t ≤ c`, the holomorphic averages satisfy
+`M^n(W)(b) = e^{iY}e^{iB} M^n(V)(b) e^{-iZ}` with `‖Y‖, ‖B‖, ‖Z‖ ≤ K t`. -/
+theorem exists_Mpow_eq_of_move_move [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) {h : ℕ}
+    (hh : 1 ≤ h) :
     ∃ c > (0 : ℝ), ∃ K ≥ (0 : ℝ), ∀ {S : Scales}, S.blockRadius = h → ∀ {n : ℕ} (hn : n ≤ S.k)
       {U V W : GField G S.size} {X' X : Form1 N S.size} (b : Fin 4 × Site (S.cellNum n))
       {α t' t : ℝ}, V.toConfig = moveC U.toConfig X' → W.toConfig = moveC V.toConfig X →
@@ -283,13 +285,14 @@ theorem exists_Mpow_eq_of_move_move [NeZero N] (G : GaugeGroup N) [CompactSpace 
           expU (Complex.I • Y) * (expU (Complex.I • B) *
             Mpow S.blockRadius S.mT S.k (fun _ ↦ True) loga (V.cast S.size_eq_nn).toConfig n b.1
               (b.2.cast (Scales.cellNum_eq_nn hn))) * (expU (Complex.I • Z))⁻¹ := by
-  obtain ⟨c, hc, K, hK, hlev⟩ := exists_Mpow_moveC_moveC_eq G G.isClosed_mats hh
+  obtain ⟨c, hc, K, hK, hlev⟩ := exists_Mpow_moveC_moveC_eq G hG hh
   refine ⟨c, hc, K, hK, ?_⟩
   intro S hSh n hn U V W X' X b α t' t hV hW hα hαc ht' ht'c ht htc hpl hX' hX
   have key := hlev (S := S.torusSeqDom) hSh b.1 hn (fun σ ↦ ((b.2 σ).val : ℤ))
     (GField.isGField_toConfig (U.cast S.size_eq_nn)) hα hαc ht' ht'c ht htc
     hpl.plaqLeOnRegion hX'.normLeOnRegion hX.normLeOnRegion
-  rw [toConfig_cast_of_eq_moveC _ hW, toConfig_cast_of_eq_moveC _ hV, ← S.baseOf_val_self hn]
+  rw [GField.toConfig_cast_of_eq_moveC _ hW, GField.toConfig_cast_of_eq_moveC _ hV,
+    ← S.baseOf_val_self hn]
   exact key
 
 end WilsonLoop

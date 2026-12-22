@@ -43,6 +43,10 @@ are `0` or `e_μ`.
   corners in `bondCells`.
 * `Scales.PlaqLeOnBlocks.plaqLeOnRegion`, `Scales.NormLeOnBlocks.normLeOnRegion`: the bounds on the
   blocks give the hypotheses of upstream's regional theorems (`PlaqLeOnRegion`, `NormLeOnRegion`).
+* `Scales.plaqLeOnBlocks_iff`, `Scales.plaqLeOnBlocks_iff_forall_mem_plaquettesIn`,
+  `Scales.normLeOnBlocks_spacing_smul_iff`: the bounds on the blocks in the units of the Core,
+  `|U(∂p) - 1| ≤ α (a₀/a_n)²` for the plaquettes of the blocks and `a_n ‖A‖ ≤ t` for the exponent
+  `a₀ A` of a move.
 
 ## Implementation notes
 
@@ -274,6 +278,64 @@ def NormLeOnBlocks (b : Fin 4 × Site (S.cellNum n)) (X : Form1 N S.size) (t : �
   ∀ ν x, x ∈ S.bondCells hn b → x + unit _ ν ∈ S.bondCells hn b → (S.L : ℝ) ^ n * ‖X ν x‖ ≤ t
 
 variable {S}
+
+/-- **The bound of the plaquettes in the units of the Core** (`prop:regular-averages`,
+`prop:relative-average-order`): `PlaqLeOnBlocks` says that the plaquettes with their corners in the
+blocks of the bond deviate from `1` by at most `α (a₀/a_n)²`. -/
+theorem plaqLeOnBlocks_iff {G : GaugeGroup N} {U : GField G S.size} {α : ℝ}
+    {b : Fin 4 × Site (S.cellNum n)} :
+    S.PlaqLeOnBlocks hn b U α ↔ ∀ x ν κ, plaqCorners x ν κ ⊆ S.bondCells hn b →
+      (plaqDev U (x, ν, κ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2 := by
+  have hL : (0 : ℝ) < ((S.L : ℝ) ^ 2) ^ n := by
+    have : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
+    positivity
+  simp only [PlaqLeOnBlocks, eq_inv_of_mul_eq_one_left (S.spacing_zero_div_sq_mul_pow n),
+    ← div_eq_mul_inv, le_div_iff₀ hL]
+
+/-- The bound of the plaquettes on the blocks as a bound on `plaquettesIn`, which has the plaquettes
+`(x, ν, κ)` with `ν < κ`.  `PlaqLeOnBlocks` is on all the pairs `ν`, `κ`, among them the degenerate
+ones `ν = κ`, for which `α ≥ 0` is used. -/
+theorem plaqLeOnBlocks_iff_forall_mem_plaquettesIn {G : GaugeGroup N} {U : GField G S.size}
+    {α : ℝ} {b : Fin 4 × Site (S.cellNum n)} (hα : 0 ≤ α) :
+    S.PlaqLeOnBlocks hn b U α ↔ ∀ p ∈ plaquettesIn (S.bondCells hn b),
+      (plaqDev U p : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2 :=
+  plaqLeOnBlocks_iff.trans ⟨fun h p hp ↦ h p.1 p.2.1 p.2.2 (mem_plaquettesIn.1 hp).2,
+    fun h _ _ _ hx ↦ plaqDev_le_of_forall_mem_plaquettesIn (by positivity) h hx⟩
+
+/-- **The bound of a form in the units of the Core** (`prop:relative-average-order`): for the
+exponent `a₀ A` of the move `e^{ia₀A}`, `NormLeOnBlocks` says that `a_n ‖A‖ ≤ t` on the bonds with
+both ends in the blocks of the bond. -/
+theorem normLeOnBlocks_spacing_smul_iff {A : Form1 N S.size} {t : ℝ}
+    {b : Fin 4 × Site (S.cellNum n)} :
+    S.NormLeOnBlocks hn b ((S.spacing 0 : ℂ) • A) t ↔ ∀ ν x, x ∈ S.bondCells hn b →
+      x + unit _ ν ∈ S.bondCells hn b → S.spacing n * ‖A ν x‖ ≤ t := by
+  have h : (S.L : ℝ) ^ n * S.spacing 0 = S.spacing n := by
+    simpa using ((div_eq_iff (S.spacing_pos 0).ne').1 (S.spacing_div_spacing n 0)).symm
+  simp only [NormLeOnBlocks, Pi.smul_apply, norm_smul, Complex.norm_real,
+    Real.norm_of_nonneg (S.spacing_pos 0).le, ← mul_assoc, h]
+
+/-- A bound of the plaquettes on the blocks gives every larger one. -/
+theorem PlaqLeOnBlocks.mono {G : GaugeGroup N} {U : GField G S.size} {α α' : ℝ}
+    {b : Fin 4 × Site (S.cellNum n)} (hU : S.PlaqLeOnBlocks hn b U α) (hα : α ≤ α') :
+    S.PlaqLeOnBlocks hn b U α' :=
+  fun x ν κ hx ↦ (hU x ν κ hx).trans hα
+
+/-- A bound of a form on the blocks gives every larger one. -/
+theorem NormLeOnBlocks.mono {X : Form1 N S.size} {t t' : ℝ} {b : Fin 4 × Site (S.cellNum n)}
+    (hX : S.NormLeOnBlocks hn b X t) (ht : t ≤ t') : S.NormLeOnBlocks hn b X t' :=
+  fun ν x hx hx' ↦ (hX ν x hx hx').trans ht
+
+/-- The form `0` is at most `t L^{-n}` for `t ≥ 0`. -/
+theorem NormLeOnBlocks.zero {t : ℝ} (ht : 0 ≤ t) (b : Fin 4 × Site (S.cellNum n)) :
+    S.NormLeOnBlocks hn b (0 : Form1 N S.size) t :=
+  fun _ _ _ _ ↦ by simpa using ht
+
+/-- A bound of a form on the blocks of a bond is nonnegative, as the blocks contain a bond of the
+fine lattice. -/
+theorem NormLeOnBlocks.nonneg {X : Form1 N S.size} {t : ℝ} {b : Fin 4 × Site (S.cellNum n)}
+    (hX : S.NormLeOnBlocks hn b X t) : 0 ≤ t :=
+  (by positivity : (0 : ℝ) ≤ _).trans
+    (hX _ _ (S.centre_mem_bondCells_left hn b) S.centre_add_unit_mem_bondCells)
 
 /-- The bound of the plaquettes of the order `n` holds at the bonds of the orders `l ≤ n` whose
 blocks lie in those of the bond. -/

@@ -36,9 +36,11 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- **The product of two exponentials of small matrices** (Core, `lem:product`, with
-`eq:product-lipschitz` at `(0, 0)`): for `‖X‖ + ‖Y‖ ≤ 1/256`, `e^{iX}e^{iY} = e^{iΨ(X,Y)}` with
-`‖Ψ(X, Y)‖ ≤ (5/4)(‖X‖ + ‖Y‖)`. -/
+/-- **The product of two exponentials of small matrices**, a corollary of Core `lem:product`
+(`eq:product-lipschitz` at `(0, 0)`): for `‖X‖ + ‖Y‖ ≤ 1/256`, `e^{iX}e^{iY} = e^{iΨ(X,Y)}` with
+`‖Ψ(X, Y)‖ ≤ (5/4)(‖X‖ + ‖Y‖)`.  The range is narrower than that of the lemma (norms below `1/4`,
+and at most `1/8` for the estimate), and the matrices are arbitrary, where the lemma has them in
+`𝔤^c`. -/
 theorem LatticeKappa.expU_mul_expU_of_add_le {X Y : Mat} (h : ‖X‖ + ‖Y‖ ≤ 1 / 256) :
     expU (Complex.I • X) * expU (Complex.I • Y) = expU (Complex.I • psi X Y) ∧
       ‖psi X Y‖ ≤ 5 / 4 * (‖X‖ + ‖Y‖) := by

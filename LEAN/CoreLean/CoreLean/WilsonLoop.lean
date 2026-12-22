@@ -1621,6 +1621,7 @@ import CoreLean.WilsonLoop.Lattice.ConfigTopology
 import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 import CoreLean.WilsonLoop.Lattice.CurrentLie
 import CoreLean.WilsonLoop.Lattice.FieldVariation
+import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 import CoreLean.WilsonLoop.Lattice.Form1Single
 import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import CoreLean.WilsonLoop.Lattice.GField
