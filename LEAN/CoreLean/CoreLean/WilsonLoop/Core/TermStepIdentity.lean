@@ -77,9 +77,11 @@ at the fibre.
   ask (ledger, `ours/assumed`).
 * **`prop:history-regular`(i)** is the named property `HistoryNumbers.HistoryRegular`
   (`Core/HistoryRegular.lean`); its hypotheses are not formalised.  The proposition is stated for
-  the orders `m ≥ 1`; at `n = 0` the Core's proof of `lem:step-term` gives no argument for the
-  regularity of the data `V₀` (ledger, `source`, tentative), which fails on `W⁺ = 𝕋`.  The
-  term-level identity takes the regularity as the hypothesis `StepDataRegular`, region by region.
+  the orders `m ≥ 1`.  At `n = 0` the data `V₀` need not be regular on `W⁺ = 𝕋`; there the Core
+  takes the support `Ω₁^∼`, formed with the cubes of `𝗋₁`, on which they are regular by
+  `lem:old-tests`(i) (the third remark after that lemma; `CoreTerm.stepDataRegular_of_ord_zero`).
+  The term-level identity takes the regularity as the hypothesis `StepDataRegular`, region by
+  region.
 * **`Φ` bounded** for the terms of a density is `Density.IsDensity.exists_norm_reducedIntegrand_le`
   (`Core/DensityExponentBound.lean`): the regular families of a density are bounded on their sets;
   for a term alone the regular families of the couplings are unconstrained, and the term-level
@@ -409,11 +411,11 @@ under `δ̄_j ≤ δ̄_n` for `j ≤ n` and `δ̄_n ≤ 2 L² (1 + κ_s) ε̂` (
 constant `δ̄_n ≤ 2 L² (1 + κ_s) ε̂` on the support `W⁺`", with `ε̂ = max {ε_n, δ̄_n}`).
 
 The Core states `lem:step-term` for every order `n`, the step from `ϱ₀` included, but its proof
-cites `prop:history-regular`(i), which holds for the orders `m ≥ 1` only; at `n = 0`, where
-`χ₀ = 1`, the data `V₀` need not be regular on the supports, and the Core gives no other argument
-(ledger, `source`, tentative).  The term-level identity
-`HasHistorySupport.complexIntegral_eq_integral_regionChangeSum` covers `n = 0` under the hypothesis
-`StepDataRegular`. -/
+cites `prop:history-regular`(i), which holds for the orders `m ≥ 1` only.  At `n = 0`, where
+`χ₀ = 1`, the regularity of `V₀` on the support `Ω₁^∼` is `lem:old-tests`(i) (the third remark after
+that lemma): the term-level identity `HasHistorySupport.complexIntegral_eq_integral_regionChangeSum`
+covers `n = 0` under the hypothesis `StepDataRegular`, which holds there
+(`CoreTerm.stepDataRegular_of_ord_zero`). -/
 theorem IsDensity.complexIntegral_term_eq_integral_regionChangeSum (hϱ : ϱ.IsDensity c S)
     (i : ϱ.Index) {f : (ϱ.term i).ComponentForm} (hf : f.StateLocal)
     (hint : Integrable (ϱ.term i).integrand (ϱ.term i).measure)

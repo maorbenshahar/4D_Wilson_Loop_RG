@@ -416,9 +416,10 @@ variable {𝔇} in
 the step only, the term of `ϱ₀` having a component form whose state is local on the fibres
 (`Density.stateLocal_initialTerm`).  The empty set is a region `Ω₁` of the step
 (`Label.empty_mem_newRegions`), that of the fields none of whose tests need pass; the setting, its
-support and its reference families exist for it as for every region, and its support is empty.  So
-the hypotheses of `thm:step-identity` can be met at the region which carries the fields `V₀` with no
-regular plaquette. -/
+support and its reference families exist for it as for every region, and its support is empty, as
+for all such step data (`Density.StepData.IsConstruction.sites_eq_empty`). The role of the statement
+is that the hypotheses of `thm:step-identity` can be met at `n = 0`, also at the region which
+carries the fields `V₀` with no regular plaquette. -/
 theorem IsStepNumbers.exists_isConstruction_initial {g : ℕ → ℝ} (hnum : 𝔇.IsStepNumbers g 0)
     (hO : 𝔇.c.minimiser.IsOldTestsConstants 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc 𝔇.O) (hKm : 1 ≤ 𝔇.Km)
     (hk : 0 < C.k) :
@@ -427,7 +428,7 @@ theorem IsStepNumbers.exists_isConstruction_initial {g : ℕ → ℝ} (hnum : �
         ∀ i, ((σ.setting i).W ⟨∅, Label.empty_mem_newRegions _ hk⟩).sites = ∅ := by
   obtain ⟨σ, hσ⟩ := hnum.exists_isConstruction hO hKm hk (ϱ := Density.initial g) rfl
     fun _ ↦ ⟨_, Density.stateLocal_initialTerm _⟩
-  exact ⟨σ, hσ, fun i ↦ (hσ.2.2.support_eq i _).trans (Label.stepSupport_zero_eq_empty _ rfl)⟩
+  exact ⟨σ, hσ, fun i ↦ hσ.2.2.sites_eq_empty i rfl⟩
 
 end RunData
 
