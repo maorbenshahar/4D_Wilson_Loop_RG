@@ -1311,6 +1311,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
@@ -1752,6 +1753,7 @@ import CoreLean.WilsonLoop.Proof.TermPolarisation
 import CoreLean.WilsonLoop.Proof.TorusDist
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.TubeCubes
+import CoreLean.WilsonLoop.Proof.TubeSmallness
 import CoreLean.WilsonLoop.Proof.TubeThresholds
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
 import CoreLean.WilsonLoop.Proof.WLConstruction

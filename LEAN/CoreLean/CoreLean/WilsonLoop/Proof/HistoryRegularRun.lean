@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
 import CoreLean.WilsonLoop.Core.OldTestsExistence
 import CoreLean.WilsonLoop.Proof.HistoryDensity
-import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
+import CoreLean.WilsonLoop.Proof.TubeSmallness
 
 /-!
 # Data with a history are regular along the run of a tube — `prop:history-regular`
@@ -238,10 +238,6 @@ def HasRegularHistories : Prop :=
 
 variable {S 𝔇} {Hc : HistoryRegularConstants}
 
-/-- The reference couplings increase along the tube: `ĝ_j ≤ ĝ_n` for `j ≤ n`. -/
-theorem ref_le_ref {j n : ℕ} (hjn : j ≤ n) : S.ref j ≤ S.ref n :=
-  S.tube.ref_anti (Nat.sub_le_sub_left hjn S.K)
-
 /-- **`δ̄_j ≤ δ̄_n` for `j ≤ n` along the run** (Core `lem:cascade-factor`(i), for the family `δ̄`):
 the reference couplings increase (`ref_le_ref`) and are at most `γ ≤ e^{-(p₀ + r_F)}`
 (`AdmissibleConstants.cascadeThreshold_le_cascadeThreshold`). -/
@@ -294,7 +290,8 @@ tube with `γ` small, are not yet derived.  The numbers of `prop:boundary-change
 `MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`, at the numbers of
 `lem:old-tests` with the rate `δ₂` lowered to its `δ` (`OldTestsConstants.withδ₂`): the numbers
 of the run are to be chosen with that rate, and `HistoryTests.BoundaryChangeNumbers` asks the
-smallness of `ε̂_n` against them. -/
+smallness of `ε̂_n` against them.  That the thresholds and the tails are small at the couplings of a
+tube with `γ` small is in `Proof/TubeSmallness.lean`. -/
 theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput)
     {r : ℝ} (hr : G.IsLogRadius r) :
     ∃ (L' : ℕ) (C : PreCouplingConstants L'), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
@@ -310,6 +307,14 @@ theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG :
   have _ := @MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants
   -- The exponents of `C` are to be those of [WL] `app:constants`, stage 0
   have _ := @ConstructionExponents.wl_conditions
+  -- `γ` small makes the thresholds and the tails of these hypotheses small along the tubes
+  have _ := @PreCouplingConstants.eventually_cascadeThreshold_ref
+  have _ := @PreCouplingConstants.eventually_exp_mul_cascadeFactor_le
+  have _ := @ParameterConstants.TubeSetting.log_ref_le_two_mul_M₂_mul_R_succ
+  have _ := @ParameterConstants.TubeSetting.eventually_le_R
+  -- `ε_n ≤ 2 ε_{n+1}` and `ε_{n+1} ≤ 2 ε_n` (`HistoryTests.OldTestsNumbers`)
+  have _ := @ParameterConstants.TubeSetting.couplingThreshold_ref_le_two_mul_succ
+  have _ := @ParameterConstants.TubeSetting.couplingThreshold_ref_succ_le_two_mul
   sorry
 
 /-- **Run data whose numbers satisfy the Core's hypotheses of the steps and of
