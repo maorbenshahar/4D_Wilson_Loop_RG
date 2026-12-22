@@ -225,7 +225,7 @@ theorem norm_polarisation_levelBlochLogNormalisation_le (P : ZeroCouplingSetting
 /-- **The polarisation of the term of the cosets `ℤp` is at most a constant times the number of
 the fibres** (Supplement `S-prop:one-loop-window`, Step 2, the argument of the source): in the
 regime, for every step `n + 1` there is a constant `C` such that for every momentum `p`, every
-torus `𝕋_m` of the chain which admits the step and every label `q` of momentum `p`, the second
+torus `𝕋_m` of the chain and every label `q` of momentum `p`, the second
 derivative at `0` of `windowCosetTerm`, with the supremum norm of the fields, is at most `C` times
 the number of the fibres (the order of `p` modulo `2π`, `card_zmultiples_planeWave`).  The source
 takes `p ≢ 0` modulo `2π`; the argument does not use it.  The constant does not depend on `p`: the
@@ -246,8 +246,7 @@ derivatives of the operators are bounded in this norm by the source's proof of
 `S-lem:top-taylor`(ii), which uses only the supremum norm of the field. -/
 theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ p : Fin 4 → ℝ,
-      ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
+      ∀ m : ℕ, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
           ‖polarisation (P.windowCosetTerm n m q)‖ ≤
             C * addOrderOf (fun i ↦ (p i : Real.Angle)) := by
   obtain ⟨γ₀, hγ₀, hcoer⟩ := exists_mul_sq_le_inner_levelGammaOperator_zero (G := G) (L := L)
@@ -259,7 +258,7 @@ theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
   obtain ⟨C₁, hC₁⟩ := hC₁
   obtain ⟨C₃, hC₃⟩ := P.exists_finrank_levelBlock_le n
   refine ⟨(n + 1) * (C₃ * ((L : ℝ) ^ 3 * C₁ + ((L : ℝ) ^ 3) ^ 2 * C₁ ^ 2 +
-    (γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2))), fun p m hm q hq ↦ ?_⟩
+    (γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2))), fun p m q hq ↦ ?_⟩
   have hN : (Nat.card (AddSubgroup.zmultiples (planeWave q)) : ℝ) =
       addOrderOf (fun i ↦ (p i : Real.Angle)) := by
     rw [card_zmultiples_planeWave, hq]
@@ -305,8 +304,8 @@ theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
 "the block of the cosets `ℤp₀` is regular, its fibres are the points of `ℤp₀` modulo `2π`, whose
 number does not depend on `m`, and its polarisation divided by `|T^{(k)}|` is at most a constant
 times this number divided by `ℓ_{𝕋_m}^4`"): in the regime, for every step `n + 1` there is a
-constant `C` such that for every momentum `p`, every torus `𝕋_m` of the chain which admits the
-step, every label `q` of momentum `p` and every `c`, the polarisation of
+constant `C` such that for every momentum `p`, every torus `𝕋_m` of the chain,
+every label `q` of momentum `p` and every `c`, the polarisation of
 `windowCosetTerm` at the plane wave `B = c e^{ip·y}` is at most `C` times the number of the fibres
 (the order of `p` modulo `2π`, `card_zmultiples_planeWave`) times `|c|²`.  Divided by
 `|T^{(k)}| = K^4`, `K` the side of the top lattice, which is `ℓ_{𝕋_m}` in the units of `T^{(k)}`,
@@ -320,14 +319,13 @@ uniformity in `m` is what the convergence of the term to zero needs
 `2π`; the argument does not use it. -/
 theorem exists_windowCosetTerm_polarisationForm_le [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ p : Fin 4 → ℝ,
-      ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
+      ∀ m : ℕ, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
           ‖polarisationForm (P.windowCosetTerm n m q) (planeWaveField q c)‖ ≤
             C * addOrderOf (fun i ↦ (p i : Real.Angle)) * nsq c := by
   filter_upwards [exists_norm_polarisation_windowCosetTerm_le (L := L)] with P hP n
   obtain ⟨C, hC⟩ := hP n
-  refine ⟨4 * C, fun p m hm q hq c ↦ ?_⟩
-  have hC' := hC p m hm q hq
+  refine ⟨4 * C, fun p m q hq c ↦ ?_⟩
+  have hC' := hC p m q hq
   calc _ ≤ 4 * ‖polarisation (P.windowCosetTerm n m q)‖ * ‖planeWaveField q c‖ ^ 2 :=
         norm_polarisationForm_le _ _
     _ ≤ 4 * (C * addOrderOf (fun i ↦ (p i : Real.Angle))) * nsq c :=
@@ -342,17 +340,16 @@ then the symbol is at most `ε(m) |c|²` with `ε(m) = C N_p / K_m^4 → 0`, `K_
 lattice of `𝕋_m`, which grows along the chain (`tendsto_chainScales_cellNum`). -/
 theorem exists_windowCosetTerm_symbol_le_of_polarisationForm_le (P : ZeroCouplingSetting G L)
     {n : ℕ} {p : Fin 4 → ℝ} {C : ℝ}
-    (hC : ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+    (hC : ∀ m : ℕ,
       ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
         ‖polarisationForm (P.windowCosetTerm n m q) (planeWaveField q c)‖ ≤
           C * addOrderOf (fun i ↦ (p i : Real.Angle)) * nsq c) :
     ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
+      ∀ m : ℕ, ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
           ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCosetTerm n m q) q *ᵥ c)‖ ≤ ε m * nsq c := by
   set K : ℕ → ℕ := fun m ↦ (P.chainScales n m).cellNum (n + 1)
   refine ⟨fun m ↦ C * addOrderOf (fun i ↦ (p i : Real.Angle)) / (K m : ℝ) ^ 4, ?_,
-    fun m hm q hq c ↦ ?_⟩
+    fun m q hq c ↦ ?_⟩
   · have hK : Tendsto (fun m ↦ (K m : ℝ) ^ 4) atTop atTop :=
       (tendsto_pow_atTop (by norm_num)).comp
         (tendsto_natCast_atTop_atTop.comp (P.tendsto_chainScales_cellNum n (n + 1)))
@@ -361,7 +358,7 @@ theorem exists_windowCosetTerm_symbol_le_of_polarisationForm_le (P : ZeroCouplin
     have hK : (0 : ℝ) < (K m : ℝ) ^ 4 := pow_pos (Nat.cast_pos.2 (NeZero.pos _)) 4
     rw [star_dotProduct_planeWaveSymbol_mulVec, norm_mul, norm_inv, norm_pow, Complex.norm_natCast,
       inv_mul_le_iff₀ hK]
-    calc _ ≤ C * addOrderOf (fun i ↦ (p i : Real.Angle)) * nsq c := hC m hm q hq c
+    calc _ ≤ C * addOrderOf (fun i ↦ (p i : Real.Angle)) * nsq c := hC m q hq c
       _ = _ := by field_simp
 
 end ZeroCouplingSetting
