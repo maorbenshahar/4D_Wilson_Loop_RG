@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Proof.StepNumbers
+import CoreLean.WilsonLoop.Proof.RunDataExist
 
 /-!
 # Data with a history are regular along the run of a tube — `prop:history-regular`
@@ -282,19 +282,17 @@ setting of the constants with this `γ` has run data of the tube with the hypoth
 `prop:history-regular` for numbers with which it holds, and whose numbers satisfy the hypotheses of
 the step at every order of every history.
 
-This is an interim form, for one choice of `C`.  It is to be proved from a statement for every `C`
-which satisfies named conditions against the numbers of the Core, so that
-`ParameterConstants.RunFamily.eventually_exists_isSettingRun`, which prescribes `L`, `C_W`, `A`, `m`
-and `κ_s`, follows from the same statement.
+This is an interim form, for one choice of `C`.  Without `HasRegularHistories` the statement is
+proved for every `C` which satisfies the named conditions
+`PreCouplingConstants.FitsStepConstants` against the numbers of the Core
+(`PreCouplingConstants.eventually_isStepNumbers_runData`).  The hypotheses of
+`prop:history-regular` are to be proved for the same run data, and `RunData.exists_isStepNumbers` is
+then to be derived from the two.
 
-`sorry`: the conditions of the steps hold for all small `γ`, for run data with numbers chosen before
-`γ` (`PreCouplingConstants.eventually_isStepNumbers`), and the numbers of the Core on a step exist
-(`MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants`, which rests on the open
-steps of `lem:old-tests`).  There remain: constants `C` which fit these numbers
-(`PreCouplingConstants.FitsStepConstants`); run data of the tubes with them; the
-numbers of `prop:history-regular`
-(`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`, itself `sorry`); and the
-smallness of the numbers of the run against them (`TubeSetting.IsHistoryRegularNumbers`). -/
+`sorry`: the numbers of `prop:history-regular` for the numbers of the Core on a step
+(`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`, itself `sorry`), and the
+smallness of the numbers of the run against them for small `γ`
+(`TubeSetting.IsHistoryRegularNumbers`), which gives `HasRegularHistories`, are not yet derived. -/
 theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput)
     {r : ℝ} (hr : G.IsLogRadius r) :
     ∃ (L' : ℕ) (C : PreCouplingConstants L'), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
@@ -305,12 +303,15 @@ theorem RunData.exists_eventually_isStepNumbers [ConnectedSpace G.carrier] (hG :
   -- `HasRegularHistories` takes its numbers from `prop:history-regular`
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
   have _ := @RunData.HasPreCouplingNumbers.isHistoryRegularConstants
-  -- the numbers of `lem:old-tests`, `prop:boundary-change` and the reference families
+  -- the numbers of `thm:minimiser`, and those of the results on a step for them
+  have _ := @exists_isMinimalOrbit
   have _ := @MinimiserConstants.IsMinimalOrbit.eventually_exists_isStepConstants
-  -- The exponents of `C` are to be those of [WL] `app:constants`, stage 0
+  -- `C` is to fit these numbers, and then the run data satisfy `IsStepNumbers` for all small `γ`
+  have _ := @PreCouplingConstants.exists_ratio_fitsStepConstants
+  have _ := @DensityConstants.hasPreCouplingNumbers_ofMinimiser
+  have _ := @PreCouplingConstants.eventually_isStepNumbers_runData
+  -- the exponents of `C` are to be those of [WL] `app:constants`, stage 0
   have _ := @ConstructionExponents.wl_conditions
-  -- `IsStepNumbers` for small `γ`, for run data with these numbers
-  have _ := @PreCouplingConstants.eventually_isStepNumbers
   sorry
 
 /-- **Run data whose numbers satisfy the Core's hypotheses of the steps and of

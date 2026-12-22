@@ -44,8 +44,9 @@ identity `N_{n+1} = 𝐑 F T N_n` (`complexIntegral_numeratorDensity_succ`); tha
 
 ## Main statements
 
-* `ParameterConstants.TubeSetting.exists_isRunData`: the parameters of the tube can be the data of
-  a run.
+* `ParameterConstants.TubeSetting.isRunData_runData`,
+  `ParameterConstants.TubeSetting.exists_isRunData`: the parameters of the tube can be the data of
+  a run, with any other data (`ParameterConstants.TubeSetting.runData`).
 * `historyDensity_zero`, `historyDensity_succ`: `ϱ^h_0 = e^{−x₀ A}` and
   `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n`; `historyDensity_succ_of_isFlow`: for a flow the factor is one;
   `isPositive_historyDensity`: `ϱ^h_n` is positive.
@@ -344,9 +345,9 @@ the reference families of `thm:fluctuation-coordinates`.  The Core and [WL]
 (`prop:construction-admissible`, `prop:coefficients`) assert them for the constants of the
 construction and `γ` small.  For run data of the tubes whose numbers are chosen before `γ` and
 satisfy the inequalities between them, the conditions which `γ` has to meet hold for all small `γ`
-(`PreCouplingConstants.eventually_isStepNumbers`, `Proof/StepNumbers.lean`); that run data with such
-numbers exist is not yet derived (a debt: the constants of the densities are not yet pinned to those
-of the construction). -/
+(`PreCouplingConstants.eventually_isStepNumbers`, `Proof/StepNumbers.lean`), and `runData` below
+forms run data with such numbers (`PreCouplingConstants.eventually_isStepNumbers_runData`,
+`Proof/RunDataExist.lean`). -/
 structure IsStepNumbers (g : ℕ → ℝ) (n : ℕ) : Prop where
   /-- The setting of `thm:minimiser`. -/
   minimiserSetting : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc
@@ -491,33 +492,55 @@ structure IsRunData (𝔇 : RunData S.cubeSystem G) : Prop where
   isOldTestsConstants : 𝔇.c.minimiser.IsOldTestsConstants 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc 𝔇.O
   one_le_Km : 1 ≤ 𝔇.Km
 
+/-- **Run data of a tube from constants of the densities** `c₀`, numbers `O` of `lem:old-tests`, the
+factor `K_m` and `L ≥ 28`: the thresholds `ε_j`, `ϑ_j`, the radii `α_{0,j}`, `α_{1,j}` and the
+softness `κ_s` of `c₀`, and the depth and the thresholds `δ'_i` of its operations, are replaced by
+the parameters of the tube, and the constants `δ̄_j` are those of the tube.  The other data are
+those of `c₀`, among them the width, `β`, `M₀` and `a_⋆` of the operations and the number `s` of the
+box backgrounds.  The conditions `TubeSetting.IsRunData` hold if `O` are numbers of the lemma for
+`c₀` and `K_m ≥ 1` (`isRunData_runData`). -/
+@[simps]
+def runData (c₀ : DensityConstants S.cubeSystem G) (O : OldTestsConstants) (Km : ℝ≥0∞)
+    (hL : 28 ≤ L) : RunData S.cubeSystem G where
+  c := { c₀ with
+    ε := fun j ↦ ENNReal.ofReal (couplingThreshold PC.A₀ PC.p₀ (S.ref j))
+    ϑ := fun j ↦ ENNReal.ofReal (PC.A₁ / PC.A₀ * couplingThreshold PC.A₀ PC.p₀ (S.ref j))
+    κs := PC.κs
+    α₀ := fun j ↦ couplingThreshold PC.Cα₀ PC.q₀ (S.ref j)
+    α₁ := fun j ↦ couplingThreshold PC.Cα₁ PC.q₁ (S.ref j)
+    op := fun j ↦ { c₀.op j with
+      depth := S.cubeSystem.depth PC.admissibleConstants S.ref j
+      one_le_depth := le_trans (Nat.le_add_left 1 _) CubeSystem.depthStart_succ_le_depth
+      δ' := PC.admissibleConstants.opThreshold S.ref
+      δ'_pos := fun i ↦ S.couplingThreshold_ref_pos PC.A₁_pos _ i } }
+  δ := PC.admissibleConstants.cascadeThreshold L S.ref
+  O := O
+  Km := Km
+  hL := hL
+
+/-- The run data `runData` are run data of the tube. -/
+theorem isRunData_runData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsConstants}
+    (hO : c₀.minimiser.IsOldTestsConstants c₀.hr c₀.hG c₀.eMc O) {Km : ℝ≥0∞} (hKm : 1 ≤ Km)
+    (hL : 28 ≤ L) : S.IsRunData (S.runData c₀ O Km hL) where
+  ε_eq _ := rfl
+  ϑ_eq _ := rfl
+  κs_eq := rfl
+  α₀_eq _ := rfl
+  α₁_eq _ := rfl
+  depth_eq _ := rfl
+  δ'_eq _ := rfl
+  δ_eq _ := rfl
+  isOldTestsConstants := hO
+  one_le_Km := hKm
+
 /-- **The run data of a tube exist** (non-vacuity of `IsRunData`): any constants of the densities
 with numbers `O` of `lem:old-tests` (`MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants`)
-and any data of the operation can be modified to the parameters of the tube, the depth `N_j ≥ 1`
-and the thresholds `δ'_j > 0` being admissible data of the operation. -/
+can be modified to the parameters of the tube (`runData`), the depth `N_j ≥ 1` and the thresholds
+`δ'_j > 0` being admissible data of the operation. -/
 theorem exists_isRunData (c₀ : DensityConstants S.cubeSystem G) {O : OldTestsConstants}
-    (hO : c₀.minimiser.IsOldTestsConstants c₀.hr c₀.hG c₀.eMc O) (P₀ : ROperationParams)
-    (hL : 28 ≤ L) (s : ℝ) : ∃ 𝔇 : RunData S.cubeSystem G, S.IsRunData 𝔇 := by
-  refine ⟨{ c := { c₀ with
-                ε := fun j ↦ ENNReal.ofReal (couplingThreshold PC.A₀ PC.p₀ (S.ref j))
-                ϑ := fun j ↦
-                  ENNReal.ofReal (PC.A₁ / PC.A₀ * couplingThreshold PC.A₀ PC.p₀ (S.ref j))
-                κs := PC.κs
-                α₀ := fun j ↦ couplingThreshold PC.Cα₀ PC.q₀ (S.ref j)
-                α₁ := fun j ↦ couplingThreshold PC.Cα₁ PC.q₁ (S.ref j)
-                op := fun j ↦ { P₀ with
-                  depth := S.cubeSystem.depth PC.admissibleConstants S.ref j
-                  one_le_depth :=
-                    le_trans (Nat.le_add_left 1 _) CubeSystem.depthStart_succ_le_depth
-                  δ' := PC.admissibleConstants.opThreshold S.ref
-                  δ'_pos := fun i ↦ S.couplingThreshold_ref_pos PC.A₁_pos _ i }
-                boxSmallness := s }
-            δ := PC.admissibleConstants.cascadeThreshold L S.ref
-            O := O
-            Km := 1
-            hL := hL }, ?_⟩
-  exact ⟨fun _ ↦ rfl, fun _ ↦ rfl, rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl,
-    fun _ ↦ rfl, hO, le_rfl⟩
+    (hO : c₀.minimiser.IsOldTestsConstants c₀.hr c₀.hG c₀.eMc O) (hL : 28 ≤ L) :
+    ∃ 𝔇 : RunData S.cubeSystem G, S.IsRunData 𝔇 :=
+  ⟨_, S.isRunData_runData c₀ hO le_rfl hL⟩
 
 /-- **The coefficient `c_{j+1}(h)` of the factor of the step `j + 1`** ([WL] `eq:history-factor`):
 `x_j − x_{j+1} − β_{j+1}(h) − β^c_{j+1}(h)`, with `β j x` the sum of the coefficients of the two
