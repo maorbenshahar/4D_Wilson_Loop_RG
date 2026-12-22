@@ -354,9 +354,9 @@ theorem exists_norm_sub_one_le_of_transport_eq_one (hr : G.IsLogRadius r) (hG : 
 number `c_ax > 0`, depending on `G`, `r_G` and `L` only, such that for a rule `𝔱`
 (`TransportRule.ofRetained`) which is `ax` or `m`, every gauge field `V` of `T^{(i)}`, `i + 1 ≤ k`,
 every `0 ≤ α₀ ≤ c_ax` and every bond `c̃ = (ρ, ỹ)` of `T^{(i+1)}`: if the plaquettes of `V` with
-corners in `B¹(ỹ) ∪ B¹(ỹ + e_ρ)` are at most `α₀ L⁻²` and the transports `V_𝔱` from `ỹ` and from `ỹ
-+ e_ρ` to the points of their blocks are `1`, then `‖V(b) - M(V)(c̃)‖ ≤ 59 √N α₀` for every bond `b`
-of `T^{(i)}` from `B¹(ỹ)` to `B¹(ỹ + e_ρ)`.
+corners in `B¹(ỹ) ∪ B¹(ỹ + e_ρ)` are at most `α₀ L⁻²` and the transports `V_𝔱` from `ỹ` and from
+`ỹ + e_ρ` to the points of their blocks are `1`, then `‖V(b) - M(V)(c̃)‖ ≤ 59 √N α₀` for every bond
+`b` of `T^{(i)}` from `B¹(ỹ)` to `B¹(ỹ + e_ρ)`.
 
 It is the lemma (`exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`) with `α₁ = 0` and
 the field `V₀` which is `1` on the bonds inside the blocks of order one and `M(V)` on the bonds
