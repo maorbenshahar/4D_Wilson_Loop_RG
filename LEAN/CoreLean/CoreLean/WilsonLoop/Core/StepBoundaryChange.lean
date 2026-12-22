@@ -31,6 +31,8 @@ variables `Ψ_{n+1}`.  This file makes that composition.
 * `HistoryTests.StepIdentitySetting.fibreStep`: the step of `prop:boundary-change` at a choice and
   the reference field of the fibre of `(W, V^{out}_n)`, the step at which the terms of a region are
   formed (`StepIdentitySetting.regionChangeTerm`).
+* `HistoryTests.StepIdentitySetting.ContainsBoundaryHull`: the clause `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` on
+  the support of a region, for `n ≥ 1` the Core's `Λ_n ⊆ W`.
 * `HistoryTests.StepIdentitySetting.fluctFactor`: the factor `stepFluctFactor` (`StepIdentity.lean`)
   in the setting: the function `F` of `eq:boundary-change-identity`.
 
@@ -550,13 +552,21 @@ theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
       (T.support σ) T.ε :=
   T.oldTestsNewRegular_stepField σ hw (zero_mem_fluctDomain (H.stepRadius_nonneg O n))
 
+/-- **The support of a region contains `Λ_n ∩ Ω₁^∼`**, the clause `Λ_n ⊆ W(Ω_{n+1})` of
+`prop:boundary-change` (Core) for the support of the setting, with `Label.boundaryHull` in place of
+`Λ_n`.  It is the Core's clause at the orders `n ≥ 1` and has no content at the order `0`, as
+`Ω^∼_{n+1} ⊆ W(Ω_{n+1})` in the setting (`Label.boundaryHull_subset_iff`).  The supports of the
+construction satisfy it (`Label.boundaryHull_subset_stepSupport`). -/
+def ContainsBoundaryHull (Ω : ℓ.newRegions hk) : Prop :=
+  ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites
+
 /-- **The hypotheses of `prop:boundary-change` on the parameters in the setting** (Core,
 `lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
 ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with the
 hypotheses of the proposition on the numbers (`BoundaryChangeNumbers`), which read no choice, and
-`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` (`Label.boundaryHull`), which reads the region of the choice only. -/
+`Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})` (`ContainsBoundaryHull`), which reads the region of the choice only. -/
 theorem boundaryChangeParams {B : BoundaryChangeConstants} (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (σ : ℓ.StepChoice hk) (hΛ : ℓ.boundaryHull T.hLR σ.region ⊆ (T.W σ.region).sites) :
+    (σ : ℓ.StepChoice hk) (hΛ : T.ContainsBoundaryHull σ.region) :
     H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
   { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with
     boundaryHull_subset := hΛ }

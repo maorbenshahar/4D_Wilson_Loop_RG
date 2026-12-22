@@ -327,7 +327,7 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites) {t' : ℝ≥0∞}
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F)
     (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     t.complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
@@ -386,8 +386,7 @@ theorem IsDensity.complexIntegral_term_eq_integral_regionChangeSum (hϱ : ϱ.IsD
     (hε : δ n ≤ c.historyTests.newDataConstant T.ε) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : (ϱ.term i).label.newRegions hk,
-      (ϱ.term i).label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     {t' : ℝ≥0∞} (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ}
     (hF : Measurable F) (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
     (ϱ.term i).complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =

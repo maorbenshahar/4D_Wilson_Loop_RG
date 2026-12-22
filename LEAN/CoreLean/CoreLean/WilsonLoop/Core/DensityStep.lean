@@ -372,7 +372,7 @@ structure StepFactorHyp : Prop where
   `Λ_n ⊆ W(Ω_{n+1})` for `n ≥ 1`, and no condition for `n = 0` (`Label.boundaryHull_subset_iff`),
   where `Λ₀ = 𝕋` cannot lie in a support on which a field `V₀` with large plaquettes is regular (see
   `Label.boundaryRegion`). -/
-  boundaryHull_subset : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites
+  boundaryHull_subset : ∀ Ω, T.ContainsBoundaryHull Ω
   /-- `ϑ_n ≤ (π/2) C₁₂ ε_n`. -/
   ϑ_le : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)
 

@@ -89,7 +89,7 @@ hypotheses of `prop:boundary-change` on the numbers and `Λ_n ∩ Ω₁^∼ ⊆ 
 (`smul_regionFluctIntegral_eq_smul_regionChangeTerm`, `mul_smul`). -/
 theorem outerFactor_smul_regionFluctIntegral_eq {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (Ω : ℓ.newRegions hk) (hΛ : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)
@@ -127,7 +127,7 @@ summand before the change of variables (`outerFactor_smul_regionFluctIntegral_eq
 integrable there (`integrableOn_smul_regionFluctIntegral`). -/
 theorem integrableOn_smul_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (Ω : ℓ.newRegions hk) (hΛ : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
@@ -188,7 +188,7 @@ the sum over the unions `Λ` of cubes of `𝗋_{n+1}`: `term_eq_sum_integral_reg
 at every fibre, `outerFactor_smul_regionFluctIntegral_eq`. -/
 theorem term_eq_sum_integral_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (Ω : ℓ.newRegions hk) (hΛ : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
@@ -227,7 +227,7 @@ integrals rests on the integrability of each summand, which is proved
 theorem integral_labelTest_eq_sum_regionChangeTerm (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
     {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : ℓ.newRegions hk, ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)

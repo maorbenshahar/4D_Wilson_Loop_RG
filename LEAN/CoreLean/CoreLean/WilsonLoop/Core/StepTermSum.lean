@@ -668,7 +668,7 @@ and both sides are `0`.  The Core fixes the fibres "at which `ζ(Ω^c_{n+1}) χ_
 not vanish". -/
 theorem smul_regionFluctIntegral_eq_smul_regionChangeTerm {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (Ω : ℓ.newRegions hk) (hΛ : ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (Ω : ℓ.newRegions hk) (hΛ : T.ContainsBoundaryHull Ω)
     {R : Finset (C.s (n + 1) hk).Idx}
     (hR : R ⊆ ℓ.regionInnerCubes Ω) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     (Λ : Finset (C.r (n + 1) hk).Idx) (Φ : GField G (C.cellNum n) → E)

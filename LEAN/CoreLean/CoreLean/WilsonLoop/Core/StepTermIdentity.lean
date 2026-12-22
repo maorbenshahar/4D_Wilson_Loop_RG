@@ -99,7 +99,7 @@ theorem integral_stepTermIntegrand_ae_eq (hΦb : ∃ M, ∀ x, ‖t.reducedInteg
     {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛn : T.ContainsBoundaryHull Ω)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (F : GField G (C.cellNum (n + 1)) → ℝ)
@@ -154,7 +154,7 @@ theorem complexIntegral_stepTerm (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x
     {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛn : T.ContainsBoundaryHull Ω)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
@@ -175,7 +175,7 @@ theorem integrable_regionChangeFibre (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand
     {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛn : t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛn : T.ContainsBoundaryHull Ω)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hm : Measurable (t.stepTermIntegrand c f T hT Ω R t' Λ))
@@ -219,7 +219,7 @@ theorem HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm
     (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω, T.ContainsBoundaryHull Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F)
     (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
