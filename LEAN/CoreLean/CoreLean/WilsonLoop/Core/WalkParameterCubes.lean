@@ -1,3 +1,4 @@
+import CoreLean.DetSetup
 import CoreLean.WalkProductDist
 
 /-!
@@ -20,8 +21,8 @@ and `s_ω` a `finprod`.  This file gives them their basic API.
 ## Main statements
 
 * `WalkFamilies.finite_lat_piSide`, `WalkFamilies.finite_paramCubes`: the grid `π_n` has finitely
-  many cubes (its side `L^{m+n}η` is a multiple of the fine spacing `η`).
-* `WalkFamilies.walkParam_eq_prod`, `WalkFamilies.walkParam_ne_zero_iff`,
+  many cubes (its side `L^{m+n}η` is a multiple of the fine spacing `η`, upstream's `piSide_eq`).
+* `WalkFamilies.walkParam_eq_prod_walkParamCubes`, `WalkFamilies.walkParam_ne_zero_iff`,
   `WalkFamilies.norm_walkParam`: `s_ω` is the finite product of the `s(Δ)`, `Δ` meeting `X(ω)`;
   it vanishes iff one of them does.
 * `WalkFamilies.norm_walkParam_le_prod_max`: `|s_ω| ≤ Π_{Δ ∈ σ₀} max(1, |s(Δ)|)` for every walk.
@@ -53,22 +54,10 @@ variable {N : ℕ} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 /-! ### The cubes of `π_n` -/
 
-/-- The side `Ma_n = L^m a_n` of the cubes of `π_n` is `L^{m+n}` times the fine spacing `η`. -/
-theorem piSide_eq (m n : ℕ) :
-    piSide (S := S) m n = ((S.L ^ (m + n) : ℕ) : ℝ) * sp S.L S.k 0 := by
-  simp only [piSide, RetainedSmallField.gridSide, sp, pow_zero, one_mul, pow_add]
-  push_cast
-  ring
-
-theorem piSide_pos (m n : ℕ) : 0 < piSide (S := S) m n := by
-  rw [piSide_eq]
-  have := Lattices.sp_pos (k := S.k) S.Lpos 0
-  have : (0 : ℝ) < ((S.L ^ (m + n) : ℕ) : ℝ) := by exact_mod_cast pow_pos S.Lpos _
-  positivity
-
 /-- **The grid `π_n` has finitely many cubes**: its centres lie in the fine lattice `T^{(0)}`. -/
 theorem finite_lat_piSide (m n : ℕ) : (Lat (ellT S.L S.mT) (piSide (S := S) m n)).Finite :=
-  (S.finite_TL (Nat.zero_le _)).subset (lat_subset (piSide_eq m n))
+  (S.finite_TL (Nat.zero_le _)).subset
+    (lat_subset (q := S.L ^ (m + n)) (by simp [piSide_eq, sp]))
 
 /-- **`σ₀` is finite.** -/
 theorem finite_paramCubes (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT))) :
@@ -97,8 +86,10 @@ theorem walkParam_eq_finprod (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT)))
     walkParam m n Yc s ω = ∏ᶠ c ∈ walkParamCubes m n Yc ω, s c :=
   rfl
 
-/-- **`s_ω` is a finite product**: `s_ω = Π_{Δ ∈ σ₀, Δ ∩ X(ω) ≠ ∅} s(Δ)`. -/
-theorem walkParam_eq_prod (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT)))
+/-- **`s_ω` is a finite product**: `s_ω = Π_{Δ ∈ σ₀, Δ ∩ X(ω) ≠ ∅} s(Δ)`, for all `m` and `n`.
+Upstream's `walkParam_eq_prod` is the case `m + n ≤ m_𝕋 + k` (`Ma_n` divides the side of the
+torus). -/
+theorem walkParam_eq_prod_walkParamCubes (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT)))
     (s : Tor (ellT S.L S.mT) → ℂ) (ω : RWalk hD RW) :
     walkParam m n Yc s ω = ∏ c ∈ (finite_walkParamCubes m n Yc ω).toFinset, s c :=
   finprod_mem_eq_finite_toFinset_prod _ _
@@ -107,7 +98,7 @@ theorem walkParam_eq_prod (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT)))
 theorem norm_walkParam (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT)))
     (s : Tor (ellT S.L S.mT) → ℂ) (ω : RWalk hD RW) :
     ‖walkParam m n Yc s ω‖ = ∏ c ∈ (finite_walkParamCubes m n Yc ω).toFinset, ‖s c‖ := by
-  rw [walkParam_eq_prod, norm_prod]
+  rw [walkParam_eq_prod_walkParamCubes, norm_prod]
 
 /-- **`|s_ω|` is bounded uniformly in the walk**: `|s_ω| ≤ Π_{Δ ∈ σ₀} max(1, |s(Δ)|)`, `σ₀` being
 finite. -/
@@ -124,7 +115,7 @@ theorem norm_walkParam_le_prod_max (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT)))
 theorem walkParam_ne_zero_iff {m n : ℕ} {Yc : Set (Tor (ellT S.L S.mT))}
     {s : Tor (ellT S.L S.mT) → ℂ} {ω : RWalk hD RW} :
     walkParam m n Yc s ω ≠ 0 ↔ ∀ c ∈ walkParamCubes m n Yc ω, s c ≠ 0 := by
-  rw [walkParam_eq_prod, Finset.prod_ne_zero_iff]
+  rw [walkParam_eq_prod_walkParamCubes, Finset.prod_ne_zero_iff]
   simp only [Set.Finite.mem_toFinset]
 
 /-- **At the parameters `1`, every walk has the parameter `1`** (Core,

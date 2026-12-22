@@ -85,7 +85,7 @@ theorem Del_shift_nsmul (n : ℕ) (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) :
 /-- **The terms of `φ_μ` are periodic in the alias**: the term at `m + (2r + 1) k` is the term
 at `m`. -/
 theorem phiTerm_add_nsmul (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (m k : Fin 4 → ℤ) :
-    phiTerm r μ p (m + ((2 * r + 1 : ℕ) : ℤ) • k) = phiTerm r μ p m := by
+    phiTerm r μ (m + ((2 * r + 1 : ℕ) : ℤ) • k) p = phiTerm r μ m p := by
   have hodd : Odd (2 * r + 1) := odd_two_mul_add_one r
   have hv : vs (2 * r + 1) (shift (shift p m) (((2 * r + 1 : ℕ) : ℤ) • k) μ) =
       vs (2 * r + 1) (shift p m μ) := by
@@ -99,7 +99,7 @@ theorem phi_shift (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (l : Fin 4 → ℤ)
     phi r μ (shift p l) = phi r μ p := by
   simp only [phi_eq_sum_phiTerm, phiTerm, ← shift_add]
   simp_rw [add_comm l]
-  exact sum_box_add_of_periodic r (F := phiTerm r μ p) (phiTerm_add_nsmul r μ p) l
+  exact sum_box_add_of_periodic r (F := (phiTerm r μ · p)) (phiTerm_add_nsmul r μ p) l
 
 /-- `e^{i(x + 2πm)} = e^{ix}`. -/
 theorem exp_I_mul_shift (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) (μ : Fin 4) :
