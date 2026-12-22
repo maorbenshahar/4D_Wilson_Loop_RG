@@ -115,6 +115,7 @@ import CoreLean.WilsonLoop.Core.BondCurvature
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.BondLocalMap
 import CoreLean.WilsonLoop.Core.BondLocalMapComp
+import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.WilsonLoop.Core.BondRegion
 import CoreLean.WilsonLoop.Core.BondStencilConstantField
@@ -230,6 +231,7 @@ import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.CurrentLocality
+import CoreLean.WilsonLoop.Core.CurrentOffsets
 import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 import CoreLean.WilsonLoop.Core.CurrentTaylor
@@ -707,6 +709,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
+import CoreLean.WilsonLoop.Core.PlaquetteBonds
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
 import CoreLean.WilsonLoop.Core.PolarisationComp

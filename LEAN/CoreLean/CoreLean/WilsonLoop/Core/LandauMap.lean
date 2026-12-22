@@ -38,8 +38,8 @@ transposes act through their fibres at the trivial character; what is left are t
 symbols of `D²F₁(0)` and `D²F₂(0)` (`exists_hasBlochSymbol₂Along_chainConstraintMap`,
 `exists_hasBlochSymbol₂Along_chainCriticalityMap`).  The symbol of `D²F₁(0)` is proved, and so is
 that of the term `Π(0)D²J(0)` of `D²F₂(0)`
-(`exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`) up to the sorried stencil of the
-current (`exists_isStencilOf_current`); the cross terms
+(`exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`), the current being a bond-local map
+(`exists_isStencilOf_current`); the cross terms
 `DΠ(0)[a](DJ(0)b) + DΠ(0)[b](DJ(0)a)` of `D²F₂(0)` are a sorried step
 (`exists_hasBlochSymbol₂Along_chainCriticalityCross`).
 

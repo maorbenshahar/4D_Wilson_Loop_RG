@@ -1,6 +1,7 @@
 import CoreLean.CubicGradient
 import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 import CoreLean.WilsonLoop.Core.LevelOperators
+import CoreLean.WilsonLoop.Core.PlaquetteBonds
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
 
 /-!
@@ -20,19 +21,18 @@ through the bond (`sum_plaqRestrict_single1`), so that
 `p = p_{μν}(y - o_k)`,
 
 with `o_k`, `dir_k` the offsets and the directions of the four bonds of `p_{μν}(0)`
-(`plaqOffset`, `plaqDir`), and `C_{kl}(u)` the operator of `𝔤` of the bilinear form
-`(v, w) ↦ Re q(u; v e_l, w e_k)` (`plaqHessOp`).  At `U = e^{ib}` the family
-`b ↦ 𝐇(e^{ib})` is therefore a bond-local stencil (`IsBondLocalStencil`): its shifts are the
-differences `o_l - o_k` of the bonds of a plaquette, its slots the bonds of the plaquettes through
-the site, and its coefficients `levelHessianCoeff`, real analytic functions of the field on the
-slots, which do not depend on the torus (`isBondLocalStencil_bareLevelHessianFamily`,
+(`plaqOffset`, `plaqDir`, in `CoreLean.WilsonLoop.Core.PlaquetteBonds`), and `C_{kl}(u)` the
+operator of `𝔤` of the bilinear form `(v, w) ↦ Re q(u; v e_l, w e_k)` (`plaqHessOp`).  At
+`U = e^{ib}` the family `b ↦ 𝐇(e^{ib})` is therefore a bond-local stencil
+(`IsBondLocalStencil`): its shifts are the differences `o_l - o_k` of the bonds of a plaquette,
+its slots the bonds of the plaquettes through the site, and its coefficients
+`levelHessianCoeff`, real analytic functions of the field on the slots, which do not depend on the
+torus (`isBondLocalStencil_bareLevelHessianFamily`,
 `contDiffAt_levelHessianCoeff`).  Its vertices have the symbols of the bond-local stencils,
 trigonometric polynomials in the momenta (`hasVertexSymbols_bareLevelHessianFamily`).
 
 ## Main definitions
 
-* `plaqDir`, `plaqOffset`, `plaqRestrict`: the four bonds of a plaquette and the restriction of a
-  field to them.
 * `plaqHessForm u`: the summand of the quadratic form of the Hessian at one plaquette, as a
   bilinear form of the values of two `1`-forms on its bonds, at the values `u` of the
   configuration.
@@ -77,110 +77,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### The bonds of a plaquette -/
-
-section Bonds
-
-/-- The directions of the four bonds of the plaquette `p_{μν}(x)`, in the order of upstream's
-`pexp`: `(μ, x)`, `(ν, x + e_μ)`, `(μ, x + e_ν)`, `(ν, x)`. -/
-def plaqDir (μ ν : Fin 4) : Fin 4 → Fin 4 := ![μ, ν, μ, ν]
-
-/-- The offsets of the base points of the four bonds of the plaquette `p_{μν}(x)` from `x`:
-`0`, `e_μ`, `e_ν`, `0`. -/
-def plaqOffset (μ ν : Fin 4) (k : Fin 4) : Fin 4 → ℤ :=
-  unitShift 1 (![none, some μ, some ν, none] k)
-
-@[simp]
-theorem plaqDir_zero (μ ν : Fin 4) : plaqDir μ ν 0 = μ :=
-  rfl
-
-@[simp]
-theorem plaqDir_one (μ ν : Fin 4) : plaqDir μ ν 1 = ν :=
-  rfl
-
-@[simp]
-theorem plaqDir_two (μ ν : Fin 4) : plaqDir μ ν 2 = μ :=
-  rfl
-
-@[simp]
-theorem plaqDir_three (μ ν : Fin 4) : plaqDir μ ν 3 = ν :=
-  rfl
-
-@[simp]
-theorem plaqOffset_zero (μ ν : Fin 4) : plaqOffset μ ν 0 = 0 :=
-  rfl
-
-@[simp]
-theorem plaqOffset_one (μ ν : Fin 4) : plaqOffset μ ν 1 = Pi.single μ 1 :=
-  rfl
-
-@[simp]
-theorem plaqOffset_two (μ ν : Fin 4) : plaqOffset μ ν 2 = Pi.single ν 1 :=
-  rfl
-
-@[simp]
-theorem plaqOffset_three (μ ν : Fin 4) : plaqOffset μ ν 3 = 0 :=
-  rfl
-
-variable {X : Type*} {n : ℕ}
-
-variable (n) in
-/-- The offset `o_k ∈ (ℤ/n)^4` of the base point of the bond `k` of the plaquette `p_{μν}(x)` from
-`x` (`plaqOffset`). -/
-def plaqSite (μ ν k : Fin 4) : Site n := fun i ↦ (plaqOffset μ ν k i : ZMod n)
-
-/-- **The restriction of a field on the bonds to the plaquette** `p_{μν}(x)`: its values on the
-four bonds of the plaquette, in the order of `plaqDir`. -/
-def plaqRestrict (F : Fin 4 → Site n → X) (μ ν : Fin 4) (x : Site n) : Fin 4 → X :=
-  fun k ↦ F (plaqDir μ ν k) (x + plaqSite n μ ν k)
-
-private theorem intCast_single_one (μ : Fin 4) :
-    (fun i ↦ ((Pi.single μ 1 : Fin 4 → ℤ) i : ZMod n)) = unit n μ := by
-  funext i
-  by_cases h : i = μ
-  · subst h; simp [unit]
-  · simp [unit, Pi.single_eq_of_ne h]
-
-@[simp]
-theorem plaqSite_zero (μ ν : Fin 4) : plaqSite n μ ν 0 = 0 := by
-  funext i
-  simp [plaqSite, plaqOffset, unitShift]
-
-@[simp]
-theorem plaqSite_one (μ ν : Fin 4) : plaqSite n μ ν 1 = unit n μ := by
-  rw [← intCast_single_one]
-  rfl
-
-@[simp]
-theorem plaqSite_two (μ ν : Fin 4) : plaqSite n μ ν 2 = unit n ν := by
-  rw [← intCast_single_one]
-  rfl
-
-@[simp]
-theorem plaqSite_three (μ ν : Fin 4) : plaqSite n μ ν 3 = 0 := by
-  funext i
-  simp [plaqSite, plaqOffset, unitShift]
-
-variable (F : Fin 4 → Site n → X) (μ ν : Fin 4) (x : Site n)
-
-@[simp]
-theorem plaqRestrict_zero : plaqRestrict F μ ν x 0 = F μ x := by
-  simp [plaqRestrict, plaqDir]
-
-@[simp]
-theorem plaqRestrict_one : plaqRestrict F μ ν x 1 = F ν (x + unit n μ) := by
-  simp [plaqRestrict, plaqDir]
-
-@[simp]
-theorem plaqRestrict_two : plaqRestrict F μ ν x 2 = F μ (x + unit n ν) := by
-  simp [plaqRestrict, plaqDir]
-
-@[simp]
-theorem plaqRestrict_three : plaqRestrict F μ ν x 3 = F ν x := by
-  simp [plaqRestrict, plaqDir]
-
-end Bonds
-
 /-! ### The quadratic form of the Hessian on a plaquette -/
 
 section Form
@@ -194,9 +90,6 @@ def plaqD1 (u : Fin 4 → GLN) (α : Fin 4 → Mat) : Mat :=
 /-- **The exponents of a plaquette**: upstream's `pexp` from the values on the bonds. -/
 def plaqExp (u : Fin 4 → GLN) (α : Fin 4 → Mat) : Fin 4 → Mat :=
   ![α 0, Ad (u 0) (α 1), Ad (u 3) (-α 2), -α 3]
-
-/-- **The holonomy of a plaquette** `U(∂p) = u₀ u₁ u₂⁻¹ u₃⁻¹` from the values on its bonds. -/
-def plaqHol (u : Fin 4 → GLN) : GLN := u 0 * u 1 * (u 2)⁻¹ * (u 3)⁻¹
 
 theorem plaqD1_add (u : Fin 4 → GLN) (α α' : Fin 4 → Mat) :
     plaqD1 u (α + α') = plaqD1 u α + plaqD1 u α' := by
@@ -282,10 +175,6 @@ omit [NeZero n] in
 theorem pexp_eq_plaqExp (U : Config N n) (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
     pexp A U μ ν x = plaqExp (plaqRestrict U μ ν x) (plaqRestrict A μ ν x) := by
   simp [pexp, plaqExp]
-
-theorem plaq_eq_plaqHol (U : Config N n) (μ ν : Fin 4) (x : Site n) :
-    plaq U μ ν x = plaqHol (plaqRestrict U μ ν x) := by
-  simp [plaq_eq, plaqHol]
 
 /-- **The quadratic form of the Hessian is a sum over the plaquettes** (Core `def:hessian`,
 `eq:hessian-form`): at the spacing `a`,
