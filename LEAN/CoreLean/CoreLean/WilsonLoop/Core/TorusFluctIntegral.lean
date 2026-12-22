@@ -54,8 +54,8 @@ logarithm.  The old action of the earlier steps is in `Core/StepFunctional.lean`
   fluctuation integral without old action.
 * **The integrand, the integral and its data** are those of `Core/CutoffIntegral.lean`
   (`fluctIntegrand`, `fluctIntegral`, `fluctData`), for every exponent and every form; the
-  positivity (`fluctIntegral_pos`) and the properties of the cut-off are proved there and in
-  `Core/CutoffIntegralBound.lean`.
+  positivity (`fluctIntegral_pos`), the measurability, the bounds and the analyticity are proved
+  there and in `Core/CutoffIntegralBound.lean`.
 * **The exponent** is that of the unit lattice (`unitFluctExponent`,
   `Core/UnitFluctIntegral.lean`) at the data of the torus.  There the sizes of the lattices are
   variables, so that the transport between two readings of the same lattice is a substitution

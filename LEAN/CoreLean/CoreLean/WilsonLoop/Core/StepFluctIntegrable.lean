@@ -10,7 +10,7 @@ The right side of `eq:step-torus-identity` (Core, `Continuum Limit Drafts/BALABA
 Gaussian measure `μ_{C^{(n)}}`, which converges (`thm:fluctuation-integral`): the cut-off keeps the
 fluctuation in the compact set `g ‖A(b)‖ ≤ t`, where the exponent is a Borel function bounded
 above.  The convergence follows from these two properties of the exponent
-(`integrable_torusFluctIntegrand_of_bddAbove`, `Core/TorusOldActionBound.lean`).  This file proves
+(`integrable_fluctIntegrand_of_bddAbove`, `Core/CutoffIntegralBound.lean`).  This file proves
 them for the remainder `𝐏^{(n)}` of the fluctuation, the part of the exponent which the step itself
 defines, and reduces them for the other part, the old action read at the moved minimiser `U_n(A)`,
 to the existence of a chain of configurations for the old action (`IsOldActionChain`).
@@ -543,7 +543,7 @@ couplings `g_j > 0`, all coefficients `β_j` and all cut-offs `χ_j` of threshol
 (`IsStepCutoff`), on every torus of the chain which admits the step `n + 1`, the integrand of the
 fluctuation integral of the step is integrable against `μ_Γ` for `B` near `0`.  The cut-off keeps
 `g ‖A(b)‖ ≤ t`, a compact set, where the exponent `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + E(U_n(A)) -
-E(U_{n+1})` is Borel and bounded above (`integrable_torusFluctIntegrand_of_bddAbove`): the
+E(U_{n+1})` is Borel and bounded above (`integrable_fluctIntegrand_of_bddAbove`): the
 remainder by `eventually_measurable_bddAbove_stepRemainder`, the old action at the moved
 minimisers by `eventually_measurable_bddAbove_stepMovedOldAction`, and `E(U_{n+1})` is a
 constant. -/
@@ -560,9 +560,7 @@ theorem eventually_integrable_stepFluctIntegrand [ConnectedSpace G.carrier] :
   filter_upwards [hP n m hm, hE g β χ t hg hχ₂ n m hm] with B hB ⟨hEm, C₂, hC₂⟩
   obtain ⟨hPm, C₁, hC₁⟩ := hB (g n) (t n) (hg n) (hχ n).1.pos.le
     ((hχ n).2.trans (min_le_left _ _))
-  refine integrable_torusFluctIntegrand_of_bddAbove P.isLogRadius G.lieInput_of_compactSpace
-    (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n
-    (P.succ_le_k_chainScales n m) (hχ n).1 (hg n).le
+  refine integrable_fluctIntegrand_of_bddAbove (hχ n).1 (hg n).le
     (measurable_domRestrict_torusExponent P.isLogRadius G.lieInput_of_compactSpace
       (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n
       (P.succ_le_k_chainScales n m) hPm hEm) ⟨C₁ + C₂ - P.stepOldAction g β χ n m
