@@ -42,6 +42,8 @@ the slots (`IsDecimatedBondLocalStencil.complexDerivMap_apply`,
 
 * `blochValue s o π z d₀ p`: the value at `(z, d₀)` of the Bloch wave of momentum `p`, as a
   function of its values on the cell.
+* `slotValues`, `bondSlots`: the values of a complex or real field on the bonds at the slots of a
+  site.
 * `stencilReading`, `stencilSlots`: the values of the Bloch waves at the shifts and at the slots
   of a stencil.
 * `stencilBlochSymbol`, `stencilBlochSymbol₂`: the symbols of the vertices of a bond-local stencil
@@ -55,7 +57,8 @@ the slots (`IsDecimatedBondLocalStencil.complexDerivMap_apply`,
   `FundamentalChart.IsAffineIntOver.blochWave_planeWave_zsmul_apply_intCast`: the Bloch waves at
   the points of integer coordinates.
 * `FundamentalChart.IsAffineIntOver.blochWave_planeWave_apply_add`,
-  `FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave`: at the shifts and at the slots.
+  `FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_zsmul`: at the shifts and at the
+  slots.
 * `IsDecimatedBondLocalStencil.complexDerivMap_apply`,
   `IsDecimatedBondLocalStencil.complexDeriv₂Map_apply`: the vertices of a decimated bond-local
   stencil at complex fields.
@@ -133,6 +136,11 @@ theorem IsAffineIntOver.blochWave_apply_intCast [Fintype Dc] [DecidableEq D] [Ne
           fun μ ↦ (z μ : ZMod N) from funext fun μ ↦ by
         rw [Int.mul_ediv_cancel' (hb'.2 μ), sub_add_cancel], hb'.1])
     exact (Prod.ext_iff.1 (cc.equiv.injective (h.trans he.symm))).2
+
+/-- **The origin of the coarse chart**: `cc(0, b) = cf(o(b), π(b))`. -/
+theorem IsAffineIntOver.equiv_zero (hc : cc.IsAffineIntOver cf s o π) (b : Dc) :
+    cc.equiv (0, b) = cf.equiv ((fun μ ↦ ((o b μ : ℤ) : ZMod N)), π b) := by
+  simp [hc 0 b]
 
 omit [AddAction (Fin d → ZMod N) Y] in
 /-- **A chart is affine over itself**, with the scale `1`, the offsets `0` and the identity of the
@@ -233,6 +241,28 @@ theorem slotValues_apply (κ : J → Fin 4) (w : J → Fin 4 → ℤ) (x : Site 
     slotValues κ w x Z j = Z (κ j, x + fun i ↦ (w j i : ZMod n)) :=
   rfl
 
+/-- The values of a real field on the bonds at the slots `(κ_j, x + w_j)` of the site `x`, a
+continuous linear map; `slotValues` is its complex extension (`slotValues_incl`). -/
+def bondSlots (κ : J → Fin 4) (w : J → Fin 4 → ℤ) (x : Site n) :
+    (Fin 4 × Site n → E) →L[ℝ] (J → E) :=
+  ContinuousLinearMap.pi fun j ↦ ContinuousLinearMap.proj (κ j, x + fun i ↦ (w j i : ZMod n))
+
+omit [Fintype J] [NeZero n] in
+@[simp]
+theorem bondSlots_apply (κ : J → Fin 4) (w : J → Fin 4 → ℤ) (x : Site n)
+    (b : Fin 4 × Site n → E) (j : J) :
+    bondSlots κ w x b j = b (κ j, x + fun i ↦ (w j i : ZMod n)) :=
+  rfl
+
+omit [Fintype J] [NeZero n] in
+/-- The values at the slots of the complex extension of a real field are the complex extensions
+of its values at the slots. -/
+theorem slotValues_incl (κ : J → Fin 4) (w : J → Fin 4 → ℤ) (x : Site n)
+    (b : Fin 4 × Site n → E) :
+    slotValues κ w x ((RealForm.pi fun _ : Fin 4 × Site n ↦ eE).incl b) =
+      (RealForm.pi fun _ : J ↦ eE).incl (bondSlots κ w x b) :=
+  rfl
+
 variable [AddAction (Site n') Y'] {c' : AddAction.FundamentalChart (Site n') D' Y'}
   {ι₀ : Site n' → Site n₀} {ι : Site n' → Site n}
 
@@ -267,9 +297,8 @@ theorem IsDecimatedBondLocalStencil.complexDerivMap_apply
         rw [ContinuousLinearMap.coe_coe, hA.ofLp_fderiv_apply hC, Fintype.sum_prod_type]
         rfl), Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
-    rw [show slotValues κ w (ι y) ((RealForm.pi fun _ ↦ eE).incl z) =
-      (RealForm.pi fun _ : J ↦ eE).incl fun j ↦ z (κ j, ι y + fun i ↦ (w j i : ZMod n)) from rfl,
-      complexDerivMap_incl]
+    rw [slotValues_incl, complexDerivMap_incl]
+    rfl
   simpa [T, T'] using LinearMap.congr_fun h Z
 
 /-- **The vertex of second order of a decimated bond-local stencil at complex fields** `Z`, `Z'`:
@@ -306,13 +335,8 @@ theorem IsDecimatedBondLocalStencil.complexDeriv₂Map_apply
           rw [ContinuousLinearMap.coe_coe, hA.ofLp_fderiv_fderiv_apply hC, Fintype.sum_prod_type]
           rfl), Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
-      rw [show slotValues κ w (ι y) ((RealForm.pi fun _ ↦ eE).incl z) =
-          (RealForm.pi fun _ : J ↦ eE).incl fun j ↦ z (κ j, ι y + fun i ↦ (w j i : ZMod n))
-          from rfl,
-        show slotValues κ w (ι y) ((RealForm.pi fun _ ↦ eE).incl z') =
-          (RealForm.pi fun _ : J ↦ eE).incl fun j ↦ z' (κ j, ι y + fun i ↦ (w j i : ZMod n))
-          from rfl,
-        complexDeriv₂Map_incl_incl]
+      rw [slotValues_incl, slotValues_incl, complexDeriv₂Map_incl_incl]
+      rfl
   have := LinearMap.congr_fun (LinearMap.congr_fun h Z) Z'
   simpa [T, T'] using this
 
@@ -496,7 +520,7 @@ theorem _root_.AddAction.FundamentalChart.IsAffineIntOver.blochWave_planeWave_ap
 than twice the distances of the slots `o'(b') + w_j` from the offsets `oz(b)`, the values at the
 slots of the Bloch wave of the plane wave of `εq` with the values `u` on the cell are
 `stencilSlots` at the momentum `εp`, `p` that of `q`. -/
-theorem _root_.AddAction.FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave
+theorem _root_.AddAction.FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_zsmul
     [AddAction (Site K) (Site N)] {cz : AddAction.FundamentalChart (Site K) Dz (Fin 4 × Site N)}
     {oz : Dz → Fin 4 → ℤ} {πz : Dz → Fin 4 × Unit}
     (hcz : cz.IsAffineIntOver ((AddAction.FundamentalChart.self (Site N)).prodSnd (Fin 4)) s oz πz)
@@ -514,6 +538,34 @@ theorem _root_.AddAction.FundamentalChart.IsAffineIntOver.slotValues_blochWave_p
     fun μ ↦ ((o' b' + w j) μ : ZMod N) from funext fun μ ↦ by
       simp only [Pi.add_apply, Int.cast_add]]
   exact h
+
+/-- **The Bloch wave of the plane wave of `q` on the bonds at the slots of a stencil** is
+`stencilSlots` at the momentum `p` of `q`
+(`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_zsmul` at `ε = 1`). -/
+theorem _root_.AddAction.FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave
+    [AddAction (Site K) (Site N)] {cz : AddAction.FundamentalChart (Site K) Dz (Fin 4 × Site N)}
+    {oz : Dz → Fin 4 → ℤ} {πz : Dz → Fin 4 × Unit}
+    (hcz : cz.IsAffineIntOver ((AddAction.FundamentalChart.self (Site N)).prodSnd (Fin 4)) s oz πz)
+    (hN : s * K = N) (o' : Dc' → Fin 4 → ℤ) (κ : J → Fin 4) (w : J → Fin 4 → ℤ)
+    (hz : ∀ b' j b μ, 2 * |o' b' μ + w j μ - oz b μ| < N) (q : Site K) (u : Dz → E')
+    (b' : Dc') :
+    slotValues κ w (fun μ ↦ ((o' b' μ : ℤ) : ZMod N)) (blochWave cz (planeWave q) u) =
+      stencilSlots s oz πz o' κ w (torusMomentum q) u b' := by
+  simpa only [one_smul] using hcz.slotValues_blochWave_planeWave_zsmul hN o' κ w hz 1 q u b'
+
+/-- **The Bloch wave of the plane wave of `-q` on the bonds at the slots of a stencil** is
+`stencilSlots` at the momentum `-p`, `p` that of `q`
+(`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_zsmul` at `ε = -1`). -/
+theorem _root_.AddAction.FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_neg
+    [AddAction (Site K) (Site N)] {cz : AddAction.FundamentalChart (Site K) Dz (Fin 4 × Site N)}
+    {oz : Dz → Fin 4 → ℤ} {πz : Dz → Fin 4 × Unit}
+    (hcz : cz.IsAffineIntOver ((AddAction.FundamentalChart.self (Site N)).prodSnd (Fin 4)) s oz πz)
+    (hN : s * K = N) (o' : Dc' → Fin 4 → ℤ) (κ : J → Fin 4) (w : J → Fin 4 → ℤ)
+    (hz : ∀ b' j b μ, 2 * |o' b' μ + w j μ - oz b μ| < N) (q : Site K) (u : Dz → E')
+    (b' : Dc') :
+    slotValues κ w (fun μ ↦ ((o' b' μ : ℤ) : ZMod N)) (blochWave cz (planeWave (-q)) u) =
+      stencilSlots s oz πz o' κ w (-torusMomentum q) u b' := by
+  simpa only [neg_one_zsmul] using hcz.slotValues_blochWave_planeWave_zsmul hN o' κ w hz (-1) q u b'
 
 end Readings
 
@@ -643,7 +695,7 @@ label `q` (`0` included), at the Bloch waves of `εq`, and at every plane wave `
 the vertex is the decimated stencil of the vertices of the coefficients at the values of the
 Bloch wave on the slots (`IsDecimatedBondLocalStencil.complexDerivMap_apply`), which are phases
 times values on the cell on the large tori
-(`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave`,
+(`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_zsmul`,
 `FundamentalChart.IsAffineIntOver.blochWave_planeWave_apply_add`). -/
 theorem eventually_blochFibre_complexDerivMap_eq_stencilBlochSymbol
     (hC : ∀ r d' d, ContDiffAt ℝ 1 (C r d' d) 0)
@@ -666,13 +718,9 @@ theorem eventually_blochFibre_complexDerivMap_eq_stencilBlochSymbol
       L * o' x.1 x.2.2.2 + w x.2.1 x.2.2.2 - oz x.2.2.1 x.2.2.2, hG, hι₀, hι]
     with a h₀ h hGa hι₀a hιa ε q q' u
   refine LinearMap.ext fun X ↦ funext fun b' ↦ ?_
-  have hpt : (c' a).equiv (0, b') =
-      (c'f a).equiv ((fun μ ↦ ((o' b' μ : ℤ) : ZMod (N' a))), π' b') := by
-    rw [hc' a]
-    simp
-  rw [blochFibre_apply, blochRestrict_apply, hpt,
+  rw [blochFibre_apply, blochRestrict_apply, (hc' a).equiv_zero,
     IsDecimatedBondLocalStencil.complexDerivMap_apply eE e₀ e₀' (hGa q) hC, hι₀a, hιa,
-    (hcz a).slotValues_blochWave_planeWave (hN a) (fun b' μ ↦ L * o' b' μ) κ w
+    (hcz a).slotValues_blochWave_planeWave_zsmul (hN a) (fun b' μ ↦ L * o' b' μ) κ w
       (fun b' j b μ ↦ h (b', j, b, μ)) ε q u b']
   simp only [stencilBlochSymbol, LinearMap.comp_apply, LinearMap.lcomp_apply,
     stencilContract, LinearMap.mk₂_apply]
@@ -708,18 +756,12 @@ theorem eventually_blochFibre_complexDeriv₂Map_eq_stencilBlochSymbol₂
       L * o' x.1 x.2.2.2 + w x.2.1 x.2.2.2 - oz x.2.2.1 x.2.2.2, hG, hι₀, hι]
     with a h₀ h hGa hι₀a hιa q q' u u'
   refine LinearMap.ext fun X ↦ funext fun b' ↦ ?_
-  have hpt : (c' a).equiv (0, b') =
-      (c'f a).equiv ((fun μ ↦ ((o' b' μ : ℤ) : ZMod (N' a))), π' b') := by
-    rw [hc' a]
-    simp
-  have hslot (ε : ℤ) (u : Dz → E') :=
-    (hcz a).slotValues_blochWave_planeWave (hN a) (fun b' μ ↦ L * o' b' μ) κ w
-      (fun b' j b μ ↦ h (b', j, b, μ)) ε q u b'
-  have hm := hslot (-1) u
-  have hp := hslot 1 u'
-  simp only [neg_one_zsmul, one_smul] at hm hp
-  rw [blochFibre_apply, blochRestrict_apply, hpt,
-    IsDecimatedBondLocalStencil.complexDeriv₂Map_apply eE e₀ e₀' (hGa q) hC, hι₀a, hιa, hm, hp]
+  have hz : ∀ b' j b μ, 2 * |L * o' b' μ + w j μ - oz b μ| < N a :=
+    fun b' j b μ ↦ h (b', j, b, μ)
+  rw [blochFibre_apply, blochRestrict_apply, (hc' a).equiv_zero,
+    IsDecimatedBondLocalStencil.complexDeriv₂Map_apply eE e₀ e₀' (hGa q) hC, hι₀a, hιa,
+    (hcz a).slotValues_blochWave_planeWave_neg (hN a) (fun b' μ ↦ L * o' b' μ) κ w hz,
+    (hcz a).slotValues_blochWave_planeWave (hN a) (fun b' μ ↦ L * o' b' μ) κ w hz]
   simp only [stencilBlochSymbol₂, LinearMap.compr₂_apply, LinearMap.compl₁₂_apply,
     LinearMap.lcomp_apply, LinearMap.comp_apply, stencilContract₂, LinearMap.mk₂_apply,
     LinearMap.pi_apply, LinearMap.sum_apply, LinearMap.coe_proj, Function.eval]

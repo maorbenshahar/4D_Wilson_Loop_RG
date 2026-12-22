@@ -42,12 +42,16 @@ in `p`, the same on all the large tori (`bondMapSymbol₂`,
 
 ## Main statements
 
+* `IsDecimatedBondLocalMap.contDiffAt`, `IsDecimatedBondLocalMap.ofLp_fderiv_fderiv_apply`,
+  `IsDecimatedBondLocalMap.complexFDeriv₂_apply`: a bond-local map with coefficients of class `C²`
+  is of class `C²`, and its (complex) second derivative at `0` is that of its coefficients at the
+  slots.
 * `continuous_bondMapSymbol₂_apply`, `bondMapSymbol₂_add_of_mem_cubicLattice`: the symbol is
   continuous and periodic.
-* `eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂` (**sorried**): on the large tori the
-  values on the cell of the second derivative at the Bloch waves are the symbol.  Its proof is the
-  case `q' = 0` of the explicit fibres of the vertices of a decimated bond-local stencil, read at
-  the stencil of multiplication by the coefficients.
+* `eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`: on the large tori the values on the
+  cell of the second derivative at the Bloch waves are the symbol, the values of the Bloch waves
+  at the slots being phases times their values on the cell
+  (`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave`).
 * `hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`: the second derivatives of a
   family of bond-local maps have the bilinear symbol `bondMapSymbol₂` (`HasBlochSymbol₂Along`).
 
@@ -84,6 +88,78 @@ def IsDecimatedBondLocalMap (c' : FundamentalChart (Site n') D' Y') (ι : Site n
   ∀ b y d', (F b).ofLp (c'.equiv (y, d')) = C d' fun j ↦ b (κ j, ι y + fun i ↦ (w j i : ZMod n))
 
 end Def
+
+/-! ### The second derivatives of a bond-local map -/
+
+namespace IsDecimatedBondLocalMap
+
+variable {D' J E E' W₀ W' : Type*} [Fintype J] [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [AddCommGroup E'] [Module ℂ E'] [NormedAddCommGroup W₀] [NormedSpace ℝ W₀] [AddCommGroup W']
+  [Module ℂ W'] {n n' : ℕ} [NeZero n] {Y' : Type*} [Fintype Y'] [AddAction (Site n') Y']
+  {c' : FundamentalChart (Site n') D' Y'} {ι : Site n' → Site n} {κ : J → Fin 4}
+  {w : J → Fin 4 → ℤ} {C : D' → (J → E) → W₀} {F : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Y' ↦ W₀)}
+
+/-- **A bond-local map with coefficients of class `Cᵏ` at `0` is of class `Cᵏ` at `0`**: its
+values at the points are the coefficients at the slots (`contDiffAt_piLp`). -/
+theorem contDiffAt {k : WithTop ℕ∞} (hF : IsDecimatedBondLocalMap c' ι κ w C F)
+    (hC : ∀ d', ContDiffAt ℝ k (C d') 0) : ContDiffAt ℝ k F 0 := by
+  rw [contDiffAt_piLp]
+  intro y'
+  obtain ⟨⟨y, d'⟩, rfl⟩ := c'.equiv.surjective y'
+  have h := hC d'
+  rw [← map_zero (bondSlots (E := E) κ w (ι y))] at h
+  have h' : ContDiffAt ℝ k (fun b ↦ C d' (bondSlots κ w (ι y) b)) 0 :=
+    h.comp 0 (bondSlots (E := E) κ w (ι y)).contDiff.contDiffAt
+  exact h'.congr_of_eventuallyEq (.of_forall fun b ↦ hF b y d')
+
+-- `Fintype Y'` enters the statement only through the `Prop`-valued instances behind the norm of
+-- `PiLp 2 _` (the linter's `Finite` does not elaborate).
+set_option linter.unusedFintypeInType false in
+/-- **The second derivative of a bond-local map at `0` is the second derivative of its
+coefficients at the slots**: `D²F(0)[h, h'](y, d') = D²C_{d'}(0)[(h(κ_j, ι(y) + w_j))_j,
+(h'(κ_j, ι(y) + w_j))_j]`. -/
+theorem ofLp_fderiv_fderiv_apply (hF : IsDecimatedBondLocalMap c' ι κ w C F)
+    (hC : ∀ d', ContDiffAt ℝ 2 (C d') 0) (h h' : Fin 4 × Site n → E) (y : Site n') (d' : D') :
+    (fderiv ℝ (fderiv ℝ F) 0 h h').ofLp (c'.equiv (y, d')) =
+      fderiv ℝ (fderiv ℝ (C d')) 0 (bondSlots κ w (ι y) h) (bondSlots κ w (ι y) h') := by
+  set L := bondSlots (E := E) κ w (ι y)
+  set P := PiLp.proj (𝕜 := ℝ) 2 (fun _ : Y' ↦ W₀) (c'.equiv (y, d'))
+  have h₀ : ContDiffAt ℝ 2 (C d') (L 0) := by
+    rw [map_zero]
+    exact hC d'
+  have h₂ : (fun b ↦ P (F b)) = fun b ↦ C d' (L b) := funext fun b ↦ hF b y d'
+  calc (fderiv ℝ (fderiv ℝ F) 0 h h').ofLp (c'.equiv (y, d'))
+      = P (fderiv ℝ (fderiv ℝ F) 0 h h') := rfl
+    _ = fderiv ℝ (fderiv ℝ fun b ↦ P (F b)) 0 h h' :=
+      (P.fderiv_fderiv_comp_left_apply (hF.contDiffAt hC) h h').symm
+    _ = fderiv ℝ (fderiv ℝ fun b ↦ C d' (L b)) 0 h h' := by rw [h₂]
+    _ = fderiv ℝ (fderiv ℝ (C d')) 0 (L h) (L h') := by
+      rw [L.fderiv_fderiv_comp_right_apply h₀, map_zero]
+
+/-- **The complex second derivative of a bond-local map at `0`** at complex fields `Z`, `Z'` is
+the complex second derivative of its coefficients at the values of `Z` and `Z'` on the slots,
+`F̃₂[Z, Z'](y, d') = C̃²_{d'}[(Z(κ_j, ι(y) + w_j))_j, (Z'(κ_j, ι(y) + w_j))_j]`
+(`ofLp_fderiv_fderiv_apply`; both sides are complex bilinear and agree on the real fields,
+`RealForm.ext_incl`). -/
+theorem complexFDeriv₂_apply (hF : IsDecimatedBondLocalMap c' ι κ w C F)
+    (hC : ∀ d', ContDiffAt ℝ 2 (C d') 0) (eE : RealForm E E') (e₀' : RealForm W₀ W')
+    (Z Z' : Fin 4 × Site n → E') (y : Site n') (d' : D') :
+    complexFDeriv₂ (RealForm.pi fun _ : Fin 4 × Site n ↦ eE) (RealForm.piLp (fun _ : Y' ↦ e₀') 2)
+        F Z Z' (c'.equiv (y, d')) =
+      complexFDeriv₂ (RealForm.pi fun _ : J ↦ eE) e₀' (C d') (slotValues κ w (ι y) Z)
+        (slotValues κ w (ι y) Z') := by
+  have h : (complexFDeriv₂ (RealForm.pi fun _ : Fin 4 × Site n ↦ eE)
+      (RealForm.piLp (fun _ : Y' ↦ e₀') 2) F).compr₂ (LinearMap.proj (c'.equiv (y, d'))) =
+      (complexFDeriv₂ (RealForm.pi fun _ : J ↦ eE) e₀' (C d')).compl₁₂ (slotValues κ w (ι y))
+        (slotValues κ w (ι y)) :=
+    RealForm.ext_incl (RealForm.pi fun _ : Fin 4 × Site n ↦ eE) fun z ↦
+      RealForm.ext_incl (RealForm.pi fun _ : Fin 4 × Site n ↦ eE) fun z' ↦ by
+        rw [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, complexFDeriv₂_incl_incl,
+          LinearMap.coe_proj, Function.eval, RealForm.piLp_incl_apply, slotValues_incl,
+          slotValues_incl, complexFDeriv₂_incl_incl, hF.ofLp_fderiv_fderiv_apply hC]
+  exact LinearMap.congr_fun (LinearMap.congr_fun h Z) Z'
+
+end IsDecimatedBondLocalMap
 
 /-! ### The bilinear symbol -/
 
@@ -156,15 +232,16 @@ section Main
 attribute [local instance] AddAction.prodSnd
 
 variable {α : Type*} {l : Filter α} {K N N' : α → ℕ} [∀ a, NeZero (K a)] [∀ a, NeZero (N a)]
-  [∀ a, NeZero (N' a)] {Dc' D' Dz J E E' W₀ W' : Type*} [Fintype Dz] [Fintype J] [Finite Dc']
-  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [AddCommGroup E']
+  {Dc' D' Dz J E E' W₀ W' : Type*} [Fintype Dz] [Fintype J] [Finite Dc']
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [AddCommGroup E']
   [Module ℂ E'] [FiniteDimensional ℂ E'] [NormedAddCommGroup W₀] [NormedSpace ℝ W₀]
   [AddCommGroup W'] [Module ℂ W'] {Y' : α → Type*} [∀ a, Fintype (Y' a)]
   [∀ a, AddAction (Site (K a)) (Y' a)] [∀ a, AddAction (Site (N' a)) (Y' a)]
   [∀ a, AddAction (Site (K a)) (Site (N a))]
 
+omit [FiniteDimensional ℂ E'] in
 /-- **The second derivative of a bond-local map at the Bloch waves, read on a cell** (Supplement
-`S-sec:symbols`, "Symbols"; **sorried**): on the tori `(ℤ/N_a)^4` of the bonds, `N_a = s_z K_a`,
+`S-sec:symbols`, "Symbols"): on the tori `(ℤ/N_a)^4` of the bonds, `N_a = s_z K_a`,
 `K_a → ∞`, let `F_a` be, eventually along `l`, bond-local maps with fixed slots and coefficients
 of class `C²` at `0` (`IsDecimatedBondLocalMap`) in the fine chart `c'f` of the target torus
 `(ℤ/N'_a)^4`, read on the bonds through decimations `ι_a` which map, eventually along `l`, the
@@ -172,14 +249,13 @@ residue of `z ∈ ℤ⁴` to that of `L z`, and let the charts `c'`, `cz` of the
 coarse tori on the values and on the bonds be affine over the fine charts
 (`FundamentalChart.IsAffineIntOver`).  Then on the
 large tori the values on the cell of `F̃₂[ψ_{-q} u, ψ_q u']` are `bondMapSymbol₂` at the momentum
-of `q`, with the values of the Bloch waves at the slots `(κ_j, L o'(b') + w_j)` (`stencilSlots`).
-
-The planned proof: `F_a(b)` is the decimated bond-local stencil of multiplication by the
-coefficients applied to the constant field `1`, a Bloch wave of the trivial character, and the
-values on the cell are the fibre at `q' = 0` of its vertex of second order, given explicitly on
-the large tori at every pair of labels by the fibres of the vertices of decimated bond-local
-stencils; `HasBlochVertexSymbolsAlong` gives them only at `q' ∉ ℤq`, so the explicit form is
-needed. -/
+of `q`, with the values of the Bloch waves at the slots `(κ_j, L o'(b') + w_j)` (`stencilSlots`):
+the value at the point `(o'(b'), π'(b'))` of the fine chart is the second derivative of the
+coefficient at the values of the Bloch waves on the slots
+(`IsDecimatedBondLocalMap.complexFDeriv₂_apply`), and on the large tori these are the values of
+the Bloch waves on the cell times phases
+(`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_neg`,
+`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave`). -/
 theorem eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂ (hK : Tendsto K l atTop)
     {sz s' L : ℕ} (hN : ∀ a, sz * K a = N a)
     {c'f : ∀ a, FundamentalChart (Site (N' a)) D' (Y' a)}
@@ -203,11 +279,15 @@ theorem eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂ (hK : Tend
           (blochWave (cz a) (planeWave q) u')) =
         bondMapSymbol₂ eE e₀' π' C (stencilSlots sz oz πz (fun b' μ ↦ L * o' b' μ) κ w)
           (torusMomentum q) u u' := by
-  -- the planned route: the explicit fibres of the vertices of decimated bond-local stencils at
-  -- every pair of labels, read at `q' = 0`
-  have _ := @hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_forall_two_mul_abs_lt hK hN fun x : Dc' × J × Dz × Fin 4 ↦
+      L * o' x.1 x.2.2.2 + w x.2.1 x.2.2.2 - oz x.2.2.1 x.2.2.2, hF, hι] with a h hFa hιa q u u'
+  funext b'
+  have hz : ∀ b' j b μ, 2 * |L * o' b' μ + w j μ - oz b μ| < N a :=
+    fun b' j b μ ↦ h (b', j, b, μ)
+  rw [blochRestrict_apply, (hc' a).equiv_zero, IsDecimatedBondLocalMap.complexFDeriv₂_apply hFa hC,
+    hιa, (hcz a).slotValues_blochWave_planeWave_neg (hN a) (fun b' μ ↦ L * o' b' μ) κ w hz,
+    (hcz a).slotValues_blochWave_planeWave (hN a) (fun b' μ ↦ L * o' b' μ) κ w hz,
+    bondMapSymbol₂_apply, bondMapContract₂_apply]
 
 /-- **The second derivatives of bond-local maps have bilinear symbols** (Supplement
 `S-sec:symbols`, "Symbols", `S-lem:top-taylor` (i)): under the hypotheses of

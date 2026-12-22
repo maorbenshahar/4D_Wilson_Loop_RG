@@ -362,7 +362,7 @@ section Symbol
 
 variable {α : Type*} {l : Filter α} {K N N' : α → ℕ} [∀ a, NeZero (K a)] [∀ a, NeZero (N a)]
   [∀ a, NeZero (N' a)] {Dc' Dz E E' W₀ W' : Type*} [Fintype Dz] [Finite Dc']
-  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [AddCommGroup E']
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [AddCommGroup E']
   [Module ℂ E'] [FiniteDimensional ℂ E'] [NormedAddCommGroup W₀] [NormedSpace ℝ W₀]
   [AddCommGroup W'] [Module ℂ W'] [∀ a, AddAction (Site (K a)) (Fin 4 × Site (N' a))]
   [∀ a, AddAction (Site (K a)) (Site (N a))]

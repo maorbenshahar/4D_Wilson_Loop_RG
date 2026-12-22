@@ -35,10 +35,9 @@ bilinear symbol of `D²F(0)` at the Bloch waves (`exists_hasBlochSymbol₂Along_
 (`isEquivariantNear_chainConstraintMap`, `isEquivariantNear_chainCriticalityMap`), so that the
 transposes act through their fibres at the trivial character; what is left are the bilinear
 symbols of `D²F₁(0)` and `D²F₂(0)` (`exists_hasBlochSymbol₂Along_chainConstraintMap`,
-`exists_hasBlochSymbol₂Along_chainCriticalityMap`).  These rest on three sorried steps: the
-symbols of the second derivatives of the bond-local maps on the large tori
-(`eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`), and the two terms `Π(0)D²J(0)`
-and `DΠ(0)[a](DJ(0)b) + DΠ(0)[b](DJ(0)a)` of `D²F₂(0)`
+`exists_hasBlochSymbol₂Along_chainCriticalityMap`).  The symbol of `D²F₁(0)` is proved; that
+of `D²F₂(0)` rests on two sorried steps, the two terms `Π(0)D²J(0)` and
+`DΠ(0)[a](DJ(0)b) + DΠ(0)[b](DJ(0)a)` of `D²F₂(0)`
 (`exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`,
 `exists_hasBlochSymbol₂Along_chainCriticalityCross`).
 
@@ -277,8 +276,9 @@ all the tori (`exists_isStencilOf_chainConstraintMap`: at `1` the relative avera
 bond of the top layer is `a_c⁻¹` times the `(n + 1)`-fold composite of the relative averages of one
 step); the charts of the tower are affine over the charts of the bonds of the levels
 (`towerBondChart_isAffineIntOver`), and the second derivatives of maps with one regular stencil
-have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`, which rests
-on the sorried `eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`). -/
+have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`, from the
+values of the second derivatives at the Bloch waves on the large tori,
+`eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`). -/
 theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
     ∃ f₁ : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
