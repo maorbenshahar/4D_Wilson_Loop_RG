@@ -197,8 +197,8 @@ def stepBoundaryChangeField : Fin 4 × Site (C.cellNum n) → LieSpace P.hG :=
   (ℓ.step σ hLR).stepBoundaryFieldLie P n hk (H.stepMinimiser ℓ σ hLR W V Vn)
 
 /-- **The field `V^{(n)}_𝖸` of a step** (Core, `def:boundary-field`(i)): the field
-`DomainSeq.localisedField` of the new sequence localised to `𝖸 = Λ_n \ Λ_{n+1}`, at the averages
-`M^{n+1}(U_{n+1})` and `M^n(U_{n+1})` of the minimal configuration. -/
+`DomainSeq.localisedField` of the new sequence localised to `𝖸` (`Label.boundaryRegion`), at the
+averages `M^{n+1}(U_{n+1})` and `M^n(U_{n+1})` of the minimal configuration. -/
 def stepLocalisedField : GField G (C.cellNum n) :=
   (ℓ.step σ hLR).toDomainSeq.localisedField P.toBoundaryNumbers ((ℓ.step σ hLR).boundaryRegion n)
     n hk (fieldAverage C.toScales P.hr (n + 1) hk (H.stepMinimiser ℓ σ hLR W V Vn))

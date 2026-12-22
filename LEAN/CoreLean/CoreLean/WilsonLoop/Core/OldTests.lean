@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.StepBonds
@@ -561,9 +562,12 @@ variable (O)
 numbers `O` of `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the field `V_n`,
 the data `V` of the label, the support `W` of the new sequence and the number `ε̂`: the regularity
 of the data of the new sequence with the constant `ε' = 2 L² (1 + κ_s) ε̂` on `W`
-(`OldTestsNewRegular`), the hypotheses of `lem:old-tests` on the numbers, and `Λ_n ⊆ W`.  They
-read neither the numbers of `prop:boundary-change` nor the coupling; `BoundaryChangeHyp` extends
-them. -/
+(`OldTestsNewRegular`), the hypotheses of `lem:old-tests` on the numbers, and `𝖸 ⊆ W` for the
+region `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` of the boundary field (`Label.boundaryRegion`).  The Core asks
+`Λ_n ⊆ W`; for `n ≥ 1` this is the same, as `Ω^∼_{n+1} ⊆ W`
+(`Label.boundaryRegion_step_subset_iff_of_one_le`), and for `n = 0` it is weaker, and holds for
+`W = Ω₁^∼`.  They read neither the numbers of `prop:boundary-change` nor the coupling;
+`BoundaryChangeHyp` extends them. -/
 structure LocalisedBackgroundHyp {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) (Vn : GField G (C.cellNum n)) (V : Data G C.toScales)
     {eM₁ : ℕ} {heM₁ : eM₁ ≤ C.mT + C.k} {R₂ : ℕ}
@@ -571,8 +575,8 @@ structure LocalisedBackgroundHyp {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ 
     extends H.OldTestsNewRegular O ℓ σ hLR Vn V W ε where
   /-- The hypotheses of `lem:old-tests` on the numbers. -/
   numbers : H.OldTestsNumbers O n
-  /-- The support contains `Λ_n`. -/
-  Λ_subset : ℓ.Λ n ⊆ W.sites
+  /-- The support contains the region `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` of the boundary field. -/
+  boundaryRegion_subset : (ℓ.step σ hLR).boundaryRegion n ⊆ W.sites
 
 variable {H O}
 
@@ -583,7 +587,7 @@ theorem LocalisedBackgroundHyp.mono {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
     {W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂} {ε : ℝ} {O' : OldTestsConstants}
     (h : H.LocalisedBackgroundHyp O' ℓ σ hLR Vn V W ε) (hle : O' ≤ O) :
     H.LocalisedBackgroundHyp O ℓ σ hLR Vn V W ε :=
-  ⟨h.toOldTestsNewRegular.mono hle, h.numbers.mono hle, h.Λ_subset⟩
+  ⟨h.toOldTestsNewRegular.mono hle, h.numbers.mono hle, h.boundaryRegion_subset⟩
 
 end HistoryTests
 

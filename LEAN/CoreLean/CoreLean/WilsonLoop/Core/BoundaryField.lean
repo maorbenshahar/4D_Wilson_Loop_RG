@@ -13,8 +13,9 @@ the bonds `𝖲` near the set `S_{n+1}`, the field `V^{(n)}` of `eq:evaluation-f
 corresponding field of a minimiser determined by the fields in the complement of `Λ_{n+1}`, and
 the difference is the *boundary field*:
 
-* (i) `𝖸 = cl(Λ_n \ Λ_{n+1})`, and `U_𝖸` is the minimal configuration, on the support `𝖸` and in
-  the axial gauge, of the sequence `{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}` of the new label localised to `𝖸`
+* (i) `𝖸 = cl(Λ_n \ Λ_{n+1})` (at the order `n = 0`, its part in `Ω₁^∼`: `Label.boundaryRegion`),
+  and `U_𝖸` is the minimal configuration, on the support `𝖸` and in the axial gauge, of
+  the sequence `{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}` of the new label localised to `𝖸`
   (`def:localised-sequence`), for the data which on the bonds of the layer `i` are
   `M^i(Q^{s*}_{n+1} V_{n+1})` in `Ω_{n+1}` and `M^i(Q^{s*}_n V_n)` elsewhere;
   `V^{(n)}_𝖸 = M^n(U_𝖸)`;
