@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.BondLocalMapComp
 import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
+import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauSystemTranslation
 import CoreLean.WilsonLoop.Core.TowerChart
@@ -262,13 +262,12 @@ theorem complexFDeriv₂_chainLandauMap (n m : ℕ) :
 lattice, such that on the tori of the chain the values on the cells of `D²F₁(0)~[ψ_{-q}u, ψ_q u']`
 have the symbol `f₁(p)[u, u']` (`HasBlochSymbol₂Along`).
 
-**Sorried.**  The planned proof: `F₁(X) = L^{2(n+1)} a₀ R(a₀⁻¹X)`, read on the bonds of the top
-lattice, with `R` the relative average at `1`, a bond-local map of the fine lattice decimated to the
-top lattice, whose second derivative has a bilinear symbol
-(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).  At `1`, `R(A)(c)` at a bond of
-the top layer is `a⁻¹` times the `(n + 1)`-fold composite of the relative averages of one step, each
-of which is bond-local (upstream's `RelativeAverage.relAvg_reference`), so that `R` is bond-local
-(`IsDecimatedBondLocalMap.comp`, `contDiffAt_bondLocalCompCoeff`). -/
+**Sorried.**  `F₁` is a bond-local map of the fine lattice decimated to the top lattice, with
+coefficients independent of the torus (`exists_isDecimatedBondLocalMap_chainConstraintMap`: at `1`
+the relative average at a bond of the top layer is `a_c⁻¹` times the `(n + 1)`-fold composite of the
+relative averages of one step).  The planned proof of the rest: the charts of the tower are affine
+over the charts of the bonds, and the second derivative of a decimated bond-local map has a
+bilinear symbol (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`). -/
 theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
     ∃ f₁ : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -278,12 +277,11 @@ theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
         (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
           (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.chainConstraintMap n m)) f₁ := by
-  -- the tools of the planned proof: the symbols of bond-local maps, and the composites of
-  -- bond-local maps, `F₁` being the composite of the relative averages of the `n + 1` steps
+  -- `F₁` is a decimated bond-local map, with one stencil for all the tori
+  obtain ⟨σ, hσ, hF⟩ := P.exists_isDecimatedBondLocalMap_chainConstraintMap n
+  -- the tool of the rest: the symbols of decimated bond-local maps
   have _ :=
     @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsDecimatedBondLocalMap.comp.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @contDiffAt_bondLocalCompCoeff.{0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The second derivative of the criticality map has a bilinear symbol at the Bloch waves**

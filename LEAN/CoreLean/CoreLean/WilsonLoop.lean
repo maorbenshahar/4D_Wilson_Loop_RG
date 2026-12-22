@@ -411,6 +411,7 @@ import CoreLean.WilsonLoop.Core.LabelShift
 import CoreLean.WilsonLoop.Core.LabelValue
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
+import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
 import CoreLean.WilsonLoop.Core.LandauConstraintMap
 import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
 import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
@@ -752,6 +753,7 @@ import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
 import CoreLean.WilsonLoop.Core.RegularStepNearOne
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
+import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 import CoreLean.WilsonLoop.Core.RelativeAverageReference
 import CoreLean.WilsonLoop.Core.ResummedTermUnion
