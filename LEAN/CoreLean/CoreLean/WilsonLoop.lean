@@ -390,6 +390,7 @@ import CoreLean.WilsonLoop.Core.Label
 import CoreLean.WilsonLoop.Core.LabelBackground
 import CoreLean.WilsonLoop.Core.LabelBoundaryCovariance
 import CoreLean.WilsonLoop.Core.LabelBoundaryField
+import CoreLean.WilsonLoop.Core.LabelComponents
 import CoreLean.WilsonLoop.Core.LabelCutoff
 import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 import CoreLean.WilsonLoop.Core.LabelShift
@@ -823,6 +824,7 @@ import CoreLean.WilsonLoop.Core.StepBoundaryChange
 import CoreLean.WilsonLoop.Core.StepBoxTests
 import CoreLean.WilsonLoop.Core.StepCascade
 import CoreLean.WilsonLoop.Core.StepChangeMeasurability
+import CoreLean.WilsonLoop.Core.StepComponents
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
@@ -1418,6 +1420,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity

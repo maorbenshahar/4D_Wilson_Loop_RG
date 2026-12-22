@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.DensityStep
+import CoreLean.WilsonLoop.Core.StepComponents
 
 /-!
 # The tests of `lem:box-tests` which the new terms of a step carry
@@ -28,9 +29,7 @@ formed the term.  This file names these tests and shows that the weight carries 
 
 ## Main statements
 
-* `Label.densityTestRegion_step`: the region tested by `χ_{n+1}` after a step is `Ω_{n+1}`;
-  `Label.step_Z_of_ne`, `Label.step_largeCubes_of_ne`: a step keeps the regions `Z_j` of large
-  fields, and their cubes, for `j ≠ n + 1`.
+* `Label.densityTestRegion_step`: the region tested by `χ_{n+1}` after a step is `Ω_{n+1}`.
 * `HistoryTests.exists_stepZeta_le_mul_regionTest`,
   `HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`: `ζ(Ω^c_{n+1})` carries the
   tests of the cubes which no set `𝖯` contains and which lie in `D₁` off `Ω_{n+1}`
@@ -136,14 +135,11 @@ theorem mem_freshTestCubes {P : OperationParams} {c : (C.s n ℓ.ord_le).Idx} :
 omit [CompactSpace G.carrier] [NeZero N] in
 variable {ℓ} in
 /-- **The region of the test function of a label formed by a step is `Ω_{n+1}`** (Core,
-`def:density`): its relic regions are those of the old label, of the scales at most `n`, so none is
-of the order `n + 1`. -/
+`def:density`): it has no relic region of the order `n + 1` (`relicsAt_step`). -/
 theorem densityTestRegion_step {hk : n < C.k} (σ : ℓ.StepChoice hk)
     (hLR : 27 < 8 * C.L * C.R (n + 1)) :
     (ℓ.step σ hLR).densityTestRegion = (C.r (n + 1) hk).unionSites σ.region := by
-  have h : (ℓ.step σ hLR).relicsAt (n + 1) = ∅ :=
-    filter_eq_empty_iff.2 fun r hr hr' ↦ by have := (ℓ.relic_scale r hr).2; omega
-  rw [densityTestRegion, relicCores, h, biUnion_empty, sdiff_empty, step_Ω_succ]
+  rw [densityTestRegion_eq_Ω _ (relicsAt_step σ hLR), step_Ω_succ]
 
 end Label
 
@@ -214,21 +210,6 @@ end HistoryTests
 namespace Label
 
 variable [NeZero N] {ℓ : Label C n} {hk : n < C.k}
-
-/-- **A step changes the region of large fields only at its new order**: `Z_j` of the new label is
-that of the old one for `j ≠ n + 1`.
-
-This belongs in `Core/StepRegions.lean`, next to `Label.step_Λ_of_ne`; it is kept here because of
-the downstream count of that file. -/
-theorem step_Z_of_ne (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {j : ℕ}
-    (hj : j ≠ n + 1) : (ℓ.step σ hLR).Z j = ℓ.Z j := by
-  rw [Z, Z, step_Λ_of_ne _ _ hj]
-
-/-- **A step changes the large cubes only at its new order**: the cubes of `π_j` in `Z_j` of the
-new label are those of the old one for `j ≠ n + 1` (`step_Z_of_ne`). -/
-theorem step_largeCubes_of_ne (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {j : ℕ}
-    (hj : j ≤ C.k) (hjn : j ≠ n + 1) : (ℓ.step σ hLR).largeCubes j hj = ℓ.largeCubes j hj := by
-  rw [largeCubes, largeCubes, step_Z_of_ne σ hLR hjn]
 
 /-- **The cubes of the region of `lem:box-tests` of a new label lie in `D₁` outside `Ω_{n+1}` and
 the sets `𝖯`** (Core, the proof of `lem:box-tests`): a cube `□` of `freshTestCubes` of the new
