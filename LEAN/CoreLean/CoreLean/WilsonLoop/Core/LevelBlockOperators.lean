@@ -202,7 +202,7 @@ theorem eventually_analyticAt_levelCentralOperator [ConnectedSpace G.carrier] :
   filter_upwards [analyticAt_unitQcLie_levelUnitData, eventually_isGField_levelLandauConfig,
     eventually_analyticAt_chainLandauConfig] with P hq hG hA n m hm j
   exact analyticAt_unitCentralMap_of_forall
-    (hq n m hm j j.is_le (P.chainLandauConfig n m) 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦
+    (hq n m j j.is_le (P.chainLandauConfig n m) 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦
       hB σ w) (hA n m).1 (hA n m).2)
 
 open scoped Matrix.Norms.L2Operator in
@@ -274,7 +274,7 @@ theorem exists_mul_sq_le_inner_levelGammaOperator_zero [ConnectedSpace G.carrier
   obtain ⟨γ₀, hγ₀, h⟩ := exists_eventually_mul_sum_norm_sq_le_unitRealForm (G := G) (L := L)
   refine ⟨γ₀, hγ₀, ?_⟩
   filter_upwards [h, eventually_analyticAt_chainLandauConfig] with P hP hA n m hm j v
-  have h0 := (hP n m hm j j.is_le).self_of_nhds
+  have h0 := (hP n m j j.is_le).self_of_nhds
   rw [P.levelMinimiser_zero hm j.is_le] at h0
   -- the configuration `U(0) = 1` is generalised, its type depending on it
   have key : ∀ U, U = 1 → γ₀ * ‖v‖ ^ 2 ≤

@@ -96,10 +96,10 @@ theorem levelLift_apply (n m : ℕ) (j : Fin (n + 1))
 /-- **`B'_{j+1}(0) = 0`** (the first assertions of Supplement `S-lem:level-lift`(i)), on every
 torus of the chain which admits the step: `U_{n+1}(e^{i0}) = 1` (`chainMinimiserField_zero`),
 whose averages are trivial (`fieldAverage_one`). -/
-theorem levelLift_zero {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+theorem levelLift_zero {n m : ℕ} (_h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     (j : Fin (n + 1)) : P.levelLift n m j 0 = 0 := by
   funext c
-  rw [levelLift_apply, P.chainMinimiserField_zero h, fieldAverage_one]
+  rw [levelLift_apply, P.chainMinimiserField_zero, fieldAverage_one]
   exact LieSpace.logChart_one _
 
 end ZeroCouplingSetting
@@ -116,7 +116,7 @@ theorem analyticAt_levelLift [ConnectedSpace G.carrier] :
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelLift n m j) 0 := by
   filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m h j
-  have h1 := P.chainMinimiserField_zero h
+  have h1 := P.chainMinimiserField_zero (n := n) (m := m)
   refine analyticAt_pi_iff.2 fun c ↦ LieSpace.analyticAt_logChart_comp_of_eq_one _ P.isLogRadius
     (analyticAt_fieldAverage_apply _ P.isLogRadius (fun σ w ↦ hU n m h n le_rfl σ w) h1 _ c.1
       c.2) ?_

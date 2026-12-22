@@ -4,10 +4,9 @@ import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 /-!
 # The data and the regularity of the moved minimisers of the levels
 
-On a torus of the chain which admits the step `n + 1`, the moved minimiser `U_{j+1}(e^{iB})` of
-the level `j + 1 ≤ n + 1` (`ZeroCouplingSetting.levelMinimiserField`) is the background of a step
-at the data `e^{iB}`, for `B` near `0`
-(`ZeroCouplingSetting.eventually_isStepSetting_levelStepPoint`).
+On a torus of the chain, the moved minimiser `U_{j+1}(e^{iB})` of the level `j + 1 ≤ n + 1`
+(`ZeroCouplingSetting.levelMinimiserField`) is the background of a step at the data `e^{iB}`, for
+`B` near `0` (`ZeroCouplingSetting.eventually_isStepSetting_levelStepPoint`).
 This file reads off the two properties of the backgrounds which make it a regular critical
 configuration of its level (Core `def:minimal`, `thm:minimiser`(i)): it has the data `e^{iB}`, and
 it lies in `𝔘(α)` for every `α > 0`, for `B` near `0`.
@@ -71,29 +70,27 @@ theorem le_pow_e : L ≤ L ^ P.e :=
   Nat.le_self_pow (by have := P.eM₁_le; have := P.K.two_le_eM₁; omega) L
 
 /-- **The data `e^{iB}` near `0` are in the setting of a step with `M_c = L^e` and some
-`ε ≤ a^v_1`**, at every level `j + 1 ≤ n + 1` of a torus of the chain which admits the step
-`n + 1` (`exists_eventually_isStepSetting_levelStepPoint_mul_le`). -/
-theorem exists_eventually_isStepSetting_levelStepPoint {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+`ε ≤ a^v_1`**, at every level `j + 1 ≤ n + 1` of a torus of the chain
+(`exists_eventually_isStepSetting_levelStepPoint_mul_le`). -/
+theorem exists_eventually_isStepSetting_levelStepPoint {n m j : ℕ} (hj : j ≤ n) :
     ∃ ε ≤ P.K.a₁v, ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace (L ^ P.e) :=
-  let ⟨ε, hεa, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj le_rfl one_pos
+  let ⟨ε, hεa, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hj le_rfl one_pos
   ⟨ε, hεa, hε.mono fun _ hB ↦ hB.1⟩
 
 /-- **The moved minimiser has the data `e^{iB}`** (Core, `def:polarisation`, `def:minimal`:
-`U_{j+1}(e^{iB}) ∈ 𝔙(e^{iB})`): on a torus of the chain which admits the step `n + 1`, at every
+`U_{j+1}(e^{iB}) ∈ 𝔙(e^{iB})`): on a torus of the chain, at every
 level `j + 1 ≤ n + 1`, for `B` near `0`, the average of the order `j + 1` of `U_{j+1}(e^{iB})`
 (`levelMinimiserField`) is `e^{iB}`.  For `B` near `0` the point of the step at the data `e^{iB}`
 is in the setting of a step (`exists_eventually_isStepSetting_levelStepPoint`), where the
 background has its data (`DomainSeq.IsStepSetting.fieldAverage_stepBackgroundField`), and the
 layer `j + 1` of the torus sequence has all the bonds of `T^{(j+1)}`
 (`DomainSeq.mem_torus_layerBonds`). -/
-theorem eventually_fieldAverage_levelMinimiserField {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+theorem eventually_fieldAverage_levelMinimiserField {n m j : ℕ} (hj : j ≤ n) :
     ∀ᶠ B in 𝓝 0, ∀ μ x, fieldAverage (P.chainScales n m) P.isLogRadius (j + 1)
       (Nat.succ_le_succ hj) (P.levelMinimiserField n m j hj B) μ x =
         LieSpace.expChart (B (μ, x)) := by
-  obtain ⟨ε, hεa, hset⟩ := P.exists_eventually_isStepSetting_levelStepPoint hm hj
+  obtain ⟨ε, hεa, hset⟩ := P.exists_eventually_isStepSetting_levelStepPoint hj
   filter_upwards [hset] with B hB μ x
   have h := DomainSeq.IsStepSetting.fieldAverage_stepBackgroundField hB P.le_pow_e hεa
     (TransportRule.mean (P.chainScales n m) P.isLogRadius G.lieInput_of_compactSpace)

@@ -240,8 +240,7 @@ point of the step at the data `e^{iB}` with the constant `ε` is in the setting 
 (`eventually_isStepSetting_levelStepPoint`) and `M max(B₃, 0) ε ≤ a₉`, the smallness of the
 statements about the steps (`StepPoint.exists_isRealUnitAverage_posDef_background`,
 `DomainSeq.exists_unitLattice_positivity`).  The constant `ε` is chosen after the setting. -/
-theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) {Mc : ℕ}
+theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ} (hj : j ≤ n) {Mc : ℕ}
     (hMc : Mc ≤ L ^ P.e) {a₉ : ℝ} (ha₉ : 0 < a₉) :
     ∃ ε ≤ P.K.a₁v, ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace Mc ∧ ((L ^ P.e : ℕ) : ℝ) * (max P.K.B₃ 0 * ε) ≤ a₉ := by
@@ -259,7 +258,8 @@ theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ}
     rw [max_eq_left hB₃.le]
     linarith
   exact ⟨ε, by nlinarith [P.K.one_le_B₃],
-    (P.eventually_isStepSetting_levelStepPoint hm hj hMc hε h₄).mono fun _ hB ↦ ⟨hB, h₉⟩⟩
+    (P.eventually_isStepSetting_levelStepPoint (P.admitsStep_chainScales n m) hj hMc hε h₄).mono
+      fun _ hB ↦ ⟨hB, h₉⟩⟩
 
 end ZeroCouplingSetting
 
@@ -272,8 +272,8 @@ variable (G L) in
 positive definite, for every setting with a large block size** (Core,
 `prop:unit-linearising`(iv) and `thm:unit-lattice`(i) at the background `U_{j+1}(e^{iB})` of the
 data `e^{iB}`): there is a block size `M_c`, depending on `L` and `G` only, such that for every
-setting with `L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits
-the step `n + 1`, for `B` near `0` the data of the form at `U_{j+1}(e^{iB})`
+setting with `L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain,
+for `B` near `0` the data of the form at `U_{j+1}(e^{iB})`
 (`ZeroCouplingSetting.levelUnitData`) have a real invertible average at the bonds of `𝖼(𝕋)` and a
 positive definite form `Γ` on the functions on `𝖻^*(𝕋)`, the hypotheses of the closed form of
 `Z^{(j)}` (`gaussianNormalisation_eq`).  The data `e^{iB}` are regular with every constant `ε > 0`
@@ -284,7 +284,7 @@ for `B` near `0` (`Data.eventually_isRegularData_expLayer`), so the point of the
 `StepPoint.exists_isRealUnitAverage_posDef_background` applies. -/
 theorem exists_eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.carrier] :
     ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
+      ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
         IsRealUnitAverage G P.r (P.chainScales n m).L
             (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config
             (P.levelSets n m j hj).coarse ∧
@@ -293,9 +293,9 @@ theorem exists_eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpac
             (P.levelSets n m j hj).starBonds).PosDef := by
   obtain ⟨Mc, -, h⟩ :=
     StepPoint.exists_isRealUnitAverage_posDef_background G.lieInput_of_compactSpace L
-  refine ⟨Mc, fun P hMc n m hm j hj ↦ ?_⟩
+  refine ⟨Mc, fun P hMc n m j hj ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
-  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj hMc ha₉
+  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hj hMc ha₉
   exact hε.mono fun B hB ↦ h (P.levelStepPoint n m j hj B ε) rfl hB.1 hB.2
 
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, the average is real and `Γ = C^* Δ^{(j)} C` is
@@ -312,7 +312,8 @@ theorem eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.car
             (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B))
             (P.levelSets n m j hj).starBonds).PosDef := by
   obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_levelMinimiser G L
-  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦ h P hMc⟩
+  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc,
+    fun P _ hMc n m _ ↦ h P hMc n m⟩
 
 variable (G L) in
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, `Γ = C^* Δ^{(j)} C` is coercive with a constant
@@ -320,23 +321,23 @@ uniform in the torus, for every setting with a large block size** (Core, `thm:un
 the background `U_{j+1}(e^{iB})` of the data `e^{iB}`; at `B = 0`, the inequality in the proof
 of Supplement `S-lem:coercive-step`, the coercivity of `C^{(j)}(1)⁻¹`): there are numbers
 `γ₀ > 0` and `M_c`, depending on `L` and `G` only, such that for every setting with
-`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`, for `B` near `0`, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for every function `v` on
+`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain,
+for `B` near `0`, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for every function `v` on
 `𝖻^*(𝕋)` (`DomainSeq.exists_unitLattice_positivity` at the point of the step at `e^{iB}`). -/
 theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser
     [ConnectedSpace G.carrier] :
     ∃ γ₀ > (0 : ℝ), ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
+      ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
         ∀ v, γ₀ * ∑ b, ‖v b‖ ^ 2 ≤ unitRealForm G.lieInput_of_compactSpace
           (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)) (P.levelSets n m j hj).starBonds
           v := by
   obtain ⟨γ₀, hγ₀, Mc, -, h⟩ :=
     DomainSeq.exists_unitLattice_positivity G.lieInput_of_compactSpace L
-  refine ⟨γ₀, hγ₀, Mc, fun P hMc n m hm j hj ↦ ?_⟩
+  refine ⟨γ₀, hγ₀, Mc, fun P hMc n m j hj ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
   -- the bound at the point of a step, in the real form, before the point is specialised
   have h' := fun p hS hset hα T hT ↦ mul_sum_norm_sq_le_unitRealForm_of_le (h p hS hset hα T hT)
-  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj hMc ha₉
+  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hj hMc ha₉
   filter_upwards [hε] with B hB
   -- read the goal at the point of the step, comparing the forms as quadratic forms: comparing
   -- their values, or rewriting the data inside them, unfolds the forms
@@ -354,12 +355,12 @@ theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser
 torus** (Core, `thm:unit-lattice`(i); at `B = 0` the inequality in the proof of Supplement
 `S-lem:coercive-step`), in the regime: there is
 `γ₀ > 0`, depending on `L` and `G` only, such that at every level `j + 1 ≤ n + 1` of every torus
-of the chain which admits the step `n + 1`, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for `B` near
+of the chain, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for `B` near
 `0`
 (`exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser`). -/
 theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm [ConnectedSpace G.carrier] :
     ∃ γ₀ > (0 : ℝ), ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
+      ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
         ∀ v, γ₀ * ∑ b, ‖v b‖ ^ 2 ≤ unitRealForm G.lieInput_of_compactSpace
           (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)) (P.levelSets n m j hj).starBonds
           v := by
@@ -371,29 +372,29 @@ variable (G L) in
 /-- **`Z^{(j)}(U_{j+1}(e^{iB})) > 0` for `B` near `0`, for every setting with a large block size**
 (Core, `thm:small-field-step`(iii) at the background `U_{j+1}(e^{iB})` of the data `e^{iB}`): there
 is a block size `M_c`, depending on `L` and `G` only, such that for every setting with
-`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`, `Z^{(j)} > 0` at `U_{j+1}(e^{iB})` for `B` near `0`: there the average is real and the form
+`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain,
+`Z^{(j)} > 0` at `U_{j+1}(e^{iB})` for `B` near `0`: there the average is real and the form
 `Γ` positive definite (`exists_eventually_isRealUnitAverage_posDef_levelMinimiser`,
 `gaussianNormalisation_pos_of_posDef`). -/
 theorem exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser [ConnectedSpace G.carrier] :
     ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, 0 < P.levelNormalisation n m j hj (P.levelMinimiser n m j hj B) := by
   obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_levelMinimiser G L
-  exact ⟨Mc, fun P hMc n m hm j hj ↦ (h P hMc n m hm j hj).mono fun _ hB ↦
+  exact ⟨Mc, fun P hMc n m j hj ↦ (h P hMc n m j hj).mono fun _ hB ↦
     gaussianNormalisation_pos_of_posDef hB.1 hB.2⟩
 
 /-- **`Z^{(j)}(U_{j+1}(e^{iB})) > 0` for `B` near `0`** (Core, `thm:small-field-step`(iii) at the
 background `U_{j+1}(e^{iB})` of the data `e^{iB}`, which are regular with a constant `O(‖B‖)`),
-in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
-`n + 1`: the logarithm in the functional of the level is the real logarithm of a positive number.
+in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain:
+the logarithm in the functional of the level is the real logarithm of a positive number.
 Only the condition `L^e ≥ M_c` of the regime is used
 (`exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser`, through the explicit form
 `exists_pos_gaussianNormalisation_stepBackground` at the point
 `ZeroCouplingSetting.levelStepPoint`). -/
 theorem eventually_pos_gaussianNormalisation_torusMovedMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, 0 < P.levelNormalisation n m j hj (P.levelMinimiser n m j hj B) := by
   obtain ⟨Mc, h⟩ := exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser G L
   exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦ h P hMc⟩
