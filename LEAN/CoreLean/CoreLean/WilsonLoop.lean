@@ -1144,6 +1144,8 @@ import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 import CoreLean.WilsonLoop.Core.VertexFamilySMul
 import CoreLean.WilsonLoop.Core.VertexInverse
 import CoreLean.WilsonLoop.Core.VertexNumerator
+import CoreLean.WilsonLoop.Core.VertexSymbolOn
+import CoreLean.WilsonLoop.Core.VertexSymbolOnAdjoint
 import CoreLean.WilsonLoop.Core.VertexSymbols
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiff
 import CoreLean.WilsonLoop.Core.VertexSymbolsContDiffOff

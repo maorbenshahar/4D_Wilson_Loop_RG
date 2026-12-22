@@ -71,12 +71,13 @@ attribute [local instance] AddAction.prodSnd
 
 section Fibre
 
-variable {K : ℕ} [NeZero K] {D D' E₀ E₀' V₀ W₀ Y Y' : Type*} [Fintype D] [Fintype D']
+variable {d K : ℕ} [NeZero K] {D D' E₀ E₀' V₀ W₀ Y Y' : Type*} [Fintype D] [Fintype D']
   [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀] [FiniteDimensional ℝ E₀]
   [NormedAddCommGroup E₀'] [InnerProductSpace ℝ E₀'] [FiniteDimensional ℝ E₀']
   [AddCommGroup V₀] [Module ℂ V₀] [AddCommGroup W₀] [Module ℂ W₀] [Fintype Y] [Fintype Y']
-  [AddAction (Site K) Y] [AddAction (Site K) Y'] (e₀ : RealForm E₀ V₀) (e₀' : RealForm E₀' W₀)
-  {c : FundamentalChart (Site K) D Y} {c' : FundamentalChart (Site K) D' Y'}
+  [AddAction (Fin d → ZMod K) Y] [AddAction (Fin d → ZMod K) Y'] (e₀ : RealForm E₀ V₀)
+  (e₀' : RealForm E₀' W₀)
+  {c : FundamentalChart (Fin d → ZMod K) D Y} {c' : FundamentalChart (Fin d → ZMod K) D' Y'}
 
 /-- **The fibre of the adjoint of a map which shifts the quasi-momenta** (Supplement
 `S-sec:symbols`, "Symbols"): if `T` shifts the quasi-momenta of the `ℓ²` fields of the torus by
@@ -85,17 +86,19 @@ the fibre of `T^*` at the plane wave of `q'` is the adjoint of the fibre of `T` 
 of `q' - kq` (`Representation.IsTwistedIntertwiningMap.isAdjointPair_blochFibre`,
 `RealForm.eq_adjoint_of_isAdjointPair`). -/
 theorem blochFibre_adjoint_of_isTwistedIntertwiningMap {T : (Y → V₀) →ₗ[ℂ] (Y' → W₀)} (k : ℤ)
-    (q q' : Site K)
-    (hT : (translation ℂ V₀ (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W₀ (Site K) Y')
+    (q q' : Fin d → ZMod K)
+    (hT : (translation ℂ V₀ (Fin d → ZMod K) Y).IsTwistedIntertwiningMap
+      (translation ℂ W₀ (Fin d → ZMod K) Y')
       (planeWave (k • q)) T)
-    (hT' : (translation ℂ W₀ (Site K) Y').IsTwistedIntertwiningMap (translation ℂ V₀ (Site K) Y)
+    (hT' : (translation ℂ W₀ (Fin d → ZMod K) Y').IsTwistedIntertwiningMap
+      (translation ℂ V₀ (Fin d → ZMod K) Y)
       (planeWave ((-k) • q))
       ((RealForm.piLp (fun _ : Y ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : Y' ↦ e₀') 2) T)) :
     blochFibre c' c (planeWave q')
         ((RealForm.piLp (fun _ : Y ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : Y' ↦ e₀') 2) T) =
       (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : D' ↦ e₀') 2)
         (blochFibre c c' (planeWave (q' - k • q)) T) := by
-  have : NeZero (Fintype.card (Site K) : ℂ) := ⟨Nat.cast_ne_zero.2 Fintype.card_ne_zero⟩
+  have : NeZero (Fintype.card (Fin d → ZMod K) : ℂ) := ⟨Nat.cast_ne_zero.2 Fintype.card_ne_zero⟩
   refine RealForm.eq_adjoint_of_isAdjointPair _ _ ?_
   rw [RealForm.sesqExtend_piLp_inner, RealForm.sesqExtend_piLp_inner]
   refine hT.isAdjointPair_blochFibre c c' hT' ?_ (fun x ↦ ?_) fun x ↦ ?_
