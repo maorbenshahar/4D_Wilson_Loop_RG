@@ -1,6 +1,6 @@
 import CoreLean.AxialStraight
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
-import CoreLean.WilsonLoop.Core.AxialSmallness
+import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.GridParentCentre
 import CoreLean.WilsonLoop.Core.MeanTransport
@@ -43,8 +43,10 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
   **`lem:axial-smallness`** for the rules `ax` and `m`, at the bonds in one block with the
   reference field `1` (from `exists_norm_mul_inv_sub_one_le_of_transport_eq` of
   `Core/AxialSmallness.lean`), and at the bonds between two blocks with the reference field of
-  `cor:axial-straight` (`sorry`: upstream's `AxialReference.axial_between_V0`, on the unit
-  lattice in its coordinates).
+  `cor:axial-straight` (from `exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage` of
+  `Core/AxialSmallnessBetween.lean`, with `α₁ = 0`).
+* `CoreLean.WilsonLoop.plaqDev_fieldAverage_straightExt_eq_zero`: the plaquettes of the reference
+  field in two blocks are trivial.
 * `CoreLean.WilsonLoop.exists_norm_fieldAverage_sub_straightExt_le`: **`cor:axial-straight`** for
   the rules `ax` and `m`, on a union of blocks;
   `CoreLean.WilsonLoop.exists_bondDeviation_fieldAverage_straightExt_le`: the same in the
@@ -89,7 +91,8 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
   `plaqDev_fieldAverage_le_two_mul_of_le` (`Core/AveragePlaquettes.lean`); and the lemmas
   `fieldAverage_straightExt_*`, `fieldAverage_succ_straightExt_*` next to
   `fieldAverage_straightExt` (`Core/StraightAverages.lean`, with `Scales.cubeOf_cellsOn` of
-  `Core/StraightPlaquettes.lean`).
+  `Core/StraightPlaquettes.lean`); `plaquettesIn_eq_empty_of_card_lt` next to
+  `mem_plaquettesIn` (`Proof/PlaquetteTest.lean`).
 
 ## References
 
@@ -259,6 +262,51 @@ theorem fieldAverage_succ_straightExt_eq_of_parent_eq {S : Scales} (hr : G.IsLog
 
 /-! ### `lem:axial-smallness` with the reference field of the corollary -/
 
+/-- **A plaquette has at least three corners**: a set of at most two sites of a lattice with at
+least two sites per side contains the corners of no plaquette. -/
+theorem plaquettesIn_eq_empty_of_card_lt {n : ℕ} [NeZero n] (hn : 1 < n) {E : Finset (Site n)}
+    (hE : E.card < 3) : plaquettesIn E = ∅ := by
+  have : Fact (1 < n) := ⟨hn⟩
+  refine eq_empty_of_forall_notMem fun ⟨x, μ, ν⟩ hp ↦ ?_
+  obtain ⟨hμν, hp⟩ := mem_plaquettesIn.1 hp
+  have h1 : ∀ σ, x + unit n σ ≠ x := fun σ h ↦ by
+    simpa [unit] using congrFun h σ
+  have h2 : x + unit n μ ≠ x + unit n ν := fun h ↦ by
+    simpa [unit, Pi.single_eq_of_ne hμν.ne] using congrFun h μ
+  have h3 : ({x, x + unit n μ, x + unit n ν} : Finset (Site n)) ⊆ E := by
+    refine subset_trans (fun w hw ↦ ?_) hp
+    simp only [plaqCorners, mem_insert, mem_singleton] at hw ⊢
+    tauto
+  have := (card_le_card h3).trans_lt hE
+  rw [card_eq_three.2 ⟨_, _, _, (h1 μ).symm, (h1 ν).symm, h2, rfl⟩] at this
+  exact lt_irrefl _ this
+
+omit [NeZero N] in
+/-- **The plaquettes of the average of a straight extension in two blocks are trivial** (Core, the
+proof of `cor:axial-straight`: hypothesis (i) for the reference field): for a field `W` of
+`T^{(i+1)}` and two of its points `a`, `b`, the plaquettes of `M^i(Q^{s*}_{i+1} W)` with corners
+in the blocks of order one of `a` and `b` are `0`: such a plaquette is trivial or a plaquette of
+`W` (`plaqDev_gridExt_le`), and no plaquette of `W` has its corners among two points. -/
+theorem plaqDev_fieldAverage_straightExt_eq_zero {S : Scales} (hr : G.IsLogRadius r) {i : ℕ}
+    (hi : i + 1 ≤ S.k) (W : GField G (S.cellNum (i + 1))) (a b : Site (S.cellNum (i + 1)))
+    {z : Site (S.cellNum i)} {μ ν : Fin 4}
+    (hz : ∀ w ∈ plaqCorners z μ ν,
+      parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = a ∨
+      parent (S.cells i (by omega)) (S.cells (i + 1) hi) w = b) :
+    (plaqDev (fieldAverage S hr i (by omega) (straightExt S (i + 1) hi W)) (z, μ, ν) : ℝ) = 0 := by
+  have hdvd := S.cells_side_dvd_cells (Nat.le_of_succ_le hi) hi i.le_succ
+  have hE : plaquettesIn ({a, b} : Finset (Site (S.cellNum (i + 1)))) = ∅ :=
+    plaquettesIn_eq_empty_of_card_lt (by have := S.three_le_cellNum_succ hi; omega)
+      (card_le_two.trans_lt (by norm_num))
+  refine le_antisymm ?_ (NNReal.coe_nonneg _)
+  rw [(fieldAverage_straightExt S hr i.le_succ hi W).1]
+  refine plaqDev_gridExt_le (S.cellsOn i.le_succ hi) (E := ({a, b} : Finset _)) le_rfl
+    (fun p hp ↦ absurd (hE ▸ hp) (notMem_empty p)) fun w hw ↦ ?_
+  have hc : (S.cellsOn i.le_succ hi).cubeOf w =
+      parent (S.cells i (by omega)) (S.cells (i + 1) hi) w :=
+    (Scales.cubeOf_cellsOn i.le_succ hi w).trans (CubeGrid.cubeOf_centre_eq_parent hdvd w)
+  exact mem_insert.2 ((hz w hw).imp hc.trans fun h ↦ mem_singleton.2 (hc.trans h))
+
 /-- **`lem:axial-smallness` at the bonds in one block, with the trivial reference field** (Core,
 the case "Bonds in one block" of the proof, for the rules `ax` and `m`): there are numbers
 `C_ax ≥ 0` and `c_ax > 0`, depending on `G`, `r_G` and `L` only, such that for a rule `𝔱` which is
@@ -311,15 +359,12 @@ every bond `c̃ = (ρ, ỹ)` of `T^{(i+1)}`: if the plaquettes of `V` with corne
 the points of their blocks are `1`, then `‖V(b) - M(V)(c̃)‖ ≤ C_ax α₀` for every bond `b` of
 `T^{(i)}` from `B¹(ỹ)` to `B¹(ỹ + e_ρ)`.
 
-This is the lemma with the field `V₀` which is `1` on the bonds inside the two blocks and
-`M(V)(c̃)` on the bonds between them, for which (i)–(iii) hold with `α₁ = 0`: its plaquettes and
-transports are trivial, and `M(V₀)(c̃) = M(V)(c̃)`.  The Core's `C_ax` is `59 √N`.
-
-Upstream proves it on a lattice in the coordinates of the offsets from `ỹ`, for the chart average
-and a mean of the holonomies of a family of paths: `AxialReference.axial_between_V0`.  It is to be
-read for `stepAverage` (the ball average, which is the chart average at small plaquettes,
-`Config.blockAverage_eq_avgG_chart`), and for `TransportRule.mean` and `TransportRule.ax` as in
-`exists_norm_sub_one_le_of_transport_eq_one`. -/
+It is the lemma (`exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage`) with `α₁ = 0` and
+the field `V₀` which is `1` on the bonds inside the blocks of order one and `M(V)` on the bonds
+between them, the average `M^i(Q^{s*}_{i+1} M(V))` of a straight extension: its plaquettes in the
+two blocks are trivial (`plaqDev_fieldAverage_straightExt_eq_zero`), its transports are those of the
+trivial field, and `M(V₀) = M(V)` (`fieldAverage_straightExt_self`).  The Core's `C_ax` is
+`59 √N`. -/
 theorem exists_norm_sub_stepAverage_le_of_transport_eq_one (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ c : ℝ, 0 < c ∧ ∀ ⦃S : Scales⦄, S.L = L → ∀ 𝔱 : TransportRule G S,
@@ -342,8 +387,36 @@ theorem exists_norm_sub_stepAverage_le_of_transport_eq_one (hr : G.IsLogRadius r
           y₁ + unit (S.cellNum (i + 1)) ρ →
         ‖(((V ρ z : G.carrier) : GLN) : Mat) -
           (((stepAverage S hr i hi V ρ y₁ : G.carrier) : GLN) : Mat)‖ ≤ C * α₀ := by
-  have _ := @AxialReference.axial_between_V0.{0, 0, 0}
-  sorry
+  obtain ⟨c, hc, H⟩ := exists_norm_mul_inv_sub_one_le_of_transport_eq_of_stepAverage hr hG L
+  refine ⟨59 * Real.sqrt N, by positivity, c, hc,
+    fun S hS 𝔱 h𝔱 i hi V α₀ hα₀ hα ρ y₁ hP htr z hz hz' ↦ ?_⟩
+  have h𝔱1 : 𝔱.TransportsOne := by
+    rcases h𝔱 with rfl | rfl
+    · exact TransportRule.ax_transportsOne
+    · exact TransportRule.mean_transportsOne hr hG
+  -- the reference field: the average of the straight extension of `M(V)`
+  obtain ⟨W, hW⟩ : ∃ W, stepAverage S hr i hi V = W := ⟨_, rfl⟩
+  obtain ⟨V₀, hV₀⟩ : ∃ V₀, fieldAverage S hr i (by omega) (straightExt S (i + 1) hi W) = V₀ :=
+    ⟨_, rfl⟩
+  have hM : stepAverage S hr i hi V₀ = W := by
+    rw [← hV₀, ← fieldAverage_succ_eq_stepAverage, fieldAverage_straightExt_self]
+  have htr₀ : ∀ w : Site (S.cellNum i), 𝔱.transport i hi V₀ w = 1 := fun w ↦
+    (𝔱.transport_congr i hi V₀ 1 w ((S.eqOnBlock_iff hi).2 fun σ u hu hu' ↦ by
+      rw [← hV₀]
+      exact fieldAverage_straightExt_eq_one_of_parent_eq hr le_rfl hi W (hu'.trans hu.symm))).trans
+      (h𝔱1 i hi w)
+  have hval : V₀ ρ z = W ρ y₁ := by
+    rw [← hV₀, ← fieldAverage_succ_straightExt_eq_of_parent_eq hr le_rfl hi W hz hz',
+      fieldAverage_straightExt_self]
+  have h := H hS 𝔱 h𝔱 hi V₀ V (α₁ := 0) hα₀ (by rwa [add_zero]) ρ y₁
+    (fun w μ ν hw ↦ by
+      rw [← hV₀, plaqDev_fieldAverage_straightExt_eq_zero hr hi W _ _ hw]
+      positivity) hP
+    (fun w hw ↦ (htr w hw).trans (htr₀ w).symm) (by rw [hM, hW, mul_inv_cancel]; simp)
+    ρ z (Or.inl hz) (Or.inr hz')
+  rw [add_zero, hval] at h
+  rw [hW]
+  exact (LatticeKappa.norm_mul_inv_sub_one'' (G.unitary _ (Subtype.prop _))).symm.trans_le h
 
 /-! ### The averages inside a union of blocks -/
 
