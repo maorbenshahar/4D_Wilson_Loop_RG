@@ -824,6 +824,7 @@ import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 import CoreLean.WilsonLoop.Core.SequenceTranslation
 import CoreLean.WilsonLoop.Core.SequenceTranslationTransport
 import CoreLean.WilsonLoop.Core.SequenceTruncate
+import CoreLean.WilsonLoop.Core.ShellForest
 import CoreLean.WilsonLoop.Core.ShortBox
 import CoreLean.WilsonLoop.Core.SignedPermLabels
 import CoreLean.WilsonLoop.Core.SignedPermPairTransport
