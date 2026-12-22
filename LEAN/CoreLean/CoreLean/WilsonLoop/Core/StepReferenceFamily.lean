@@ -1,7 +1,6 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.MeanTransportTests
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepField
+import CoreLean.WilsonLoop.Core.SupportReferenceFamily
 
 /-!
 # The case of a step of `thm:fluctuation-coordinates`
@@ -18,13 +17,11 @@ the reference field `V^{ref}_W = V^{(n)}_W = M^n(U_{n+1})` (`eq:evaluation-field
 * `M(V^{(n)}_W)(c) = M^{n+1}(U_{n+1})(c) = W(c)`, since `c` is a bond of the layer `Γ_{n+1}` and
   `U_{n+1}` has the data `W` there.
 
-This file proves the case of a step (`HistoryTests.exists_isStepReferenceFamily`) from these
-three facts: `DomainSeq.exists_isCoordinateSetting_fieldAverage`
-(`Core/StepCoordinateSetting.lean`), the named theorem with a `sorry`
-`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`
-(`Core/BackgroundFieldContinuity.lean`), and the averages of the new data.  The reference field
-`stepReference` is `V^{(n)}_W` on `𝖻(Ω_{n+1})` completed by `V^{out}_n`, and the family is built
-by `IsReferenceFamily.glue_restrict` from `V^{(n)}_W`.
+This file proves the case of a step (`HistoryTests.exists_isStepReferenceFamily`) from the general
+statement for the minimisers on a support,
+`MinimiserConstants.IsMinimalOrbit.exists_isReferenceFamily_evaluationField`
+(`Core/SupportReferenceFamily.lean`), which proves these three facts for a part of a step.  The
+reference field `stepReference` is `V^{(n)}_W` on `𝖻(Ω_{n+1})` completed by `V^{out}_n`.
 
 ## Main statements
 
@@ -33,8 +30,6 @@ by `IsReferenceFamily.glue_restrict` from `V^{(n)}_W`.
 * `HistoryTests.stepEvaluationFieldAt_cast_apply_of_mem_fixedBonds`: `V^{(n)}_W = V^{out}_n` on
   `𝖿'`.
 * `HistoryTests.coarseAverage_stepEvaluationFieldAt`: `M(V^{(n)}_W) = W` on `𝖼(Ω_{n+1})`.
-* `HistoryTests.continuousOn_restrict_stepEvaluationFieldAt`: `W ↦ V^{(n)}_W` on `𝖻(Ω_{n+1})` is
-  continuous on `𝒲`, where the minimiser is continuous in the data.
 * `HistoryTests.exists_isStepReferenceFamily`: the case of a step of
   `thm:fluctuation-coordinates`, with a number `c > 0`
   (`MinimiserConstants.IsStepReferenceConstant`).
@@ -47,8 +42,8 @@ by `IsReferenceFamily.glue_restrict` from `V^{(n)}_W`.
   one number `c > 0`, depending on the numbers `K` of `thm:minimiser` and on `G` only: the case
   of a step holds for `ε' = 2 L² (1 + κ_s) ε̂ ≤ c`, as the filters of `StepPoint` state the
   conditions of a step.
-* **The rule.**  The setting of the coordinates and the averages hold for the minimiser in the
-  axial gauge of every rule; the continuity is stated for the mean transports `𝔱 = m`
+* **The rule.**  The values on `𝖿'` and the averages hold for the minimiser in the axial gauge of
+  every rule; the continuity is stated for the mean transports `𝔱 = m`
   (`HistoryTests.UsesMeanTransports`), which the Core uses throughout the section of the step.
 
 ## References
@@ -142,50 +137,6 @@ theorem coarseAverage_stepEvaluationFieldAt (hS : H.MinimiserSetting K hr hG eMc
     GField.glue_of_mem c.2] at h
   exact h
 
-/-- **`W ↦ V^{(n)}_W` on `𝖻(Ω_{n+1})` is continuous on `𝒲`** (Core, the proof of
-`thm:fluctuation-coordinates`, the case of a step, from `thm:background-field`(iii)), for
-`ε' ≤ a^v_1` in the setting of `thm:minimiser`, if the minimiser is continuous on the data regular
-with the constant `ε'` (`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`).
-At a bond of `𝖻(Ω_{n+1})`, `M^n(U_{n+1})` reads `U_{n+1}` on the blocks of order `n` of the bond,
-which lie in `W ∩ Ω_{n-1}`, where `U_{n+1} ∈ 𝔘(B_3 ε')` has the plaquettes of the domain of the
-averages (`mem_fineAvgDomainOn_of_plaqDev_le_of_cells`, for `B_3 ε' < a^v_0 ≤ c₂`), on which the
-average is continuous (`continuousOn_evaluationField_apply`). -/
-theorem continuousOn_restrict_stepEvaluationFieldAt (hS : H.MinimiserSetting K hr hG eMc)
-    (hε : H.newDataConstant ε ≤ H.cubeTest.a₁v)
-    (hcont : ContinuousOn (axialMinimiser H.cubeTest.hr (ℓ.stepSeq hLR Ω) W.sites H.cubeTest.hG
-      H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v)
-      {V' | IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W.sites V' (H.newDataConstant ε)}) :
-    ContinuousOn (fun w ↦ GField.restrict (ℓ.stepCoordinateSets hLR Ω).fine
-        ((H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
-          (C.L_mul_cellNum_succ (by omega)).symm))
-      (H.stepRegularSet ℓ hLR Ω W.sites V ε Vo) := by
-  have hK := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
-  have hα : 0 ≤ K.B₃ * max (H.newDataConstant ε) 0 := mul_nonneg K.B₃_nonneg (le_max_right _ _)
-  have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ regAvgSmallConst G H.cubeTest.r C.L := by
-    refine (K.B₃_mul_lt_a₀v (max_le (hS.a₁v_eq ▸ hε) K.a₁v_pos.le)).le.trans ?_
-    rw [← hS.a₀v_eq]
-    exact (hS.minimiserHyp hS.eMc_le_eM _ W).a₀v_le
-  refine continuousOn_pi.2 fun b ↦ ?_
-  -- the bond of `𝖻(Ω_{n+1})` as a bond of `T^{(n)}`, whose blocks lie in `W ∩ Ω_{n-1}`
-  have hb : (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ∈
-      C.bondsMeeting n (by omega) ((ℓ.stepSeq hLR Ω).Ω (n + 1)) :=
-    (DomainSeq.mem_fine_stepCoordinateSets_iff _ hk).1 b.2
-  have hXW := ℓ.bondCells_subset_support hLR Ω W hK (by omega) (by omega) hb
-  have hXΩ : C.bondCells (by omega) (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ⊆
-      (ℓ.stepSeq hLR Ω).Ω (n - 1) :=
-    (ℓ.stepSeq hLR Ω).bondCells_subset_Ω_pred_of_mem_bondsMeeting hK.two_mul_L_le _
-      (Scales.bondsMeeting_mono ((ℓ.stepSeq hLR Ω).Ω_anti n.le_succ) hb)
-  refine ((continuousOn_evaluationField_apply hk hcont
-    (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) fun V' hV' ↦ ?_).comp
-    (H.continuous_stepNewData ℓ hLR Ω V Vo).continuousOn fun _ hw ↦ hw).congr fun w _ ↦ ?_
-  · exact mem_fineAvgDomainOn_of_plaqDev_le_of_cells C.toScales H.cubeTest.hr _
-      (C.isUnion_bondCells _ _) hα hB₃ fun x ν ρ hx ↦
-        plaqDev_extend_le_of_mem_regularFields _ H.cubeTest.hG hα
-          (hS.axialMinimiser_mem _ W H.𝔱 hε hV').1 _ (by omega)
-          (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))
-  · simp only [GField.restrict_apply, GField.cast_apply_eq]
-    rfl
-
 variable (K hr hG) in
 /-- **`c` is a number of the case of a step of `thm:fluctuation-coordinates`** for the numbers `K`
 of `thm:minimiser` (Core, the last paragraph of the theorem): in the setting of `thm:minimiser`
@@ -216,12 +167,12 @@ in the setting of `thm:minimiser` with the mean transports, for every step of th
 region `Ω_{n+1}`, every support `W` of the new sequence, the data `V` of the label, every `ε̂`
 with `ε' = 2 L² (1 + κ_s) ε̂ ≤ c` and every field `V^{out}_n`, the family of the reference fields
 `V^{ref}_W` (`stepReference`) on the set `𝒲` is a reference family (`IsStepReferenceFamily`).
-It is `V^{(n)}_W` on `𝖻(Ω_{n+1})` completed by `V^{out}_n` (`IsReferenceFamily.glue_restrict`):
-`𝒲` is a Borel set (`measurableSet_stepRegularSet`), `V^{(n)}_W` on `𝖻(Ω_{n+1})` depends
-continuously on `W` (`continuousOn_restrict_stepEvaluationFieldAt`), forms a setting of the
-coordinates with `V^{out}_n` as the fixed field (`prop:unit-linearising`(iv),
-`DomainSeq.exists_isCoordinateSetting_fieldAverage`), and has the averages `W` on `𝖼(Ω_{n+1})`
-(`coarseAverage_stepEvaluationFieldAt`).
+It is `V^{(n)}_W` on `𝖻(Ω_{n+1})` completed by `V^{out}_n`:
+`𝒲` is a Borel set (`measurableSet_stepRegularSet`), the data with `W` on the layer `n + 1` depend
+continuously on `W` (`continuous_stepNewData`) and are regular on `𝒲`, so that the general statement
+for the minimisers on a support applies
+(`MinimiserConstants.IsMinimalOrbit.exists_isReferenceFamily_evaluationField`, with the sets of the
+step, `DomainSeq.isPartOfStep_stepCoordinateSets`).
 
 The number `c` stands for the Core's conditions on `ε₁ = ε'`: `thm:background-field` holds for
 `ε₁` and `4 B_3 ε₁ ≤ a^v_1` (`def:step-setting`(iii)), with `2 B_3 a^v_1 ≤ α_ul`
@@ -233,36 +184,19 @@ theorem exists_isStepReferenceFamily [ConnectedSpace G.carrier] (K : MinimiserCo
   by_cases hK : K.IsMinimalOrbit hr hG
   swap
   · exact ⟨1, one_pos, fun H hS ↦ absurd hS.isMinimalOrbit hK⟩
-  obtain ⟨c₀, hc₀, hcont⟩ := hK.exists_continuousOn_axialMinimiser
-  obtain ⟨β, hβ, hset⟩ := DomainSeq.exists_isCoordinateSetting_fieldAverage G r L
-  refine ⟨min (min K.a₁v (β / K.B₃)) c₀,
-    lt_min (lt_min K.a₁v_pos (div_pos hβ K.B₃_pos)) hc₀,
-    fun {eMc C} H hS hm n ℓ hk hLR Ω heM₁ W V ε Vo hε ↦ ?_⟩
-  have hK' := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
-  have hε₁ : H.newDataConstant ε ≤ H.cubeTest.a₁v :=
-    hS.a₁v_eq ▸ hε.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ β :=
-    (le_div_iff₀' K.B₃_pos).1 (max_le (hε.trans ((min_le_left _ _).trans (min_le_right _ _)))
-      (div_nonneg hβ.le K.B₃_nonneg))
-  refine IsReferenceFamily.glue_restrict (F := Vo.cast (C.L_mul_cellNum_succ (by omega)).symm)
-    (Vref := fun w ↦ (H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
-      (C.L_mul_cellNum_succ (by omega)).symm)
-    C.odd_L (by have := C.three_le_cellNum_succ hk; omega)
-    (measurable_prodMk_right (H.measurableSet_stepRegularSet ℓ hLR Ω W.sites V ε))
-    (continuousOn_restrict_stepEvaluationFieldAt hS hε₁ ?_) (fun w hw ↦ ?_)
-    (fun w hw ↦ coarseAverage_stepEvaluationFieldAt hS hε₁ hw)
-  · -- the minimiser at the numbers of the tests is that of `K`, for the mean transports
-    rw [hm.transport_eq, hS.mean_eq, hS.axialMinimiser_eq]
-    exact (hcont _ hK' W).mono fun V' hV' ↦
-      ((hS.isRegularData_iff _ _ _ _).1 hV').mono (hε.trans (min_le_right _ _))
-  · -- `prop:unit-linearising`(iv) at the radius of the tests, which is that of `K`
-    rw [← hS.r_eq] at hset
-    have hmem := hS.axialMinimiser_mem _ W H.𝔱 hε₁ hw
-    have h := hset H.cubeTest.hr hS.L_eq (ℓ.stepSeq hLR Ω) hK'.two_mul_L_le hk
-      (fun c hc ↦ ℓ.bondCells_subset_support hLR Ω W hK' hk le_rfl hc) H.cubeTest.hG
-      (V := H.stepNewData ℓ hLR Ω V w Vo) (mul_nonneg K.B₃_nonneg (le_max_right _ _)) hB₃
-      hmem.1 hmem.2
-    rwa [stepNewData, Data.withStep_self] at h
+  obtain ⟨c, hc, hfam⟩ := hK.exists_isReferenceFamily_evaluationField
+  refine ⟨c, hc, fun {eMc C} H hS hm n ℓ hk hLR Ω heM₁ W V ε Vo hε ↦ ?_⟩
+  -- the numbers and the rule of the tests are those of `K`
+  obtain ⟨T, κs, ε', ϑ, 𝔱⟩ := H
+  obtain ⟨heMc, rfl⟩ : ∃ h, T = K.cubeTestParams hr hG C eMc h := ⟨hS.eMc_le_mT, hS.cubeTest_eq⟩
+  obtain rfl : 𝔱 = TransportRule.mean C.toScales hr hG := hm
+  refine hfam (ℓ.stepSeq hLR Ω) (hS.fits (by norm_num) _) W hk
+    (DomainSeq.isPartOfStep_stepCoordinateSets _ hk (Label.stepSeq_Ω_add_two Ω))
+    (measurable_prodMk_right (HistoryTests.measurableSet_stepRegularSet _ ℓ hLR Ω W.sites V ε))
+    (HistoryTests.continuous_stepNewData _ ℓ hLR Ω V Vo).continuousOn
+    (fun w hw ↦ IsRegularData.mono hw hε) (fun w _ b _ ↦ ?_) fun w _ b ↦ ?_
+  · rw [stepNewData, Data.withStep_self]
+  · rw [stepNewData, Data.withStep_succ, stepNewField, GField.glue_of_mem b.2]
 
 end HistoryTests
 
