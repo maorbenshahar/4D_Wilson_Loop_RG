@@ -345,9 +345,10 @@ derivative (`fderiv_starProjection_ker_chainAverageAt_apply`) is built from the 
 `Q(X)`, whose vertices have fibre symbols at every pair of labels
 (`hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`), and the inverse of the Gram symbol of
 `Q(1)`, invertible at every momentum; `𝐇(1)` has a continuous fibre symbol
-(`HasFibreSymbol.isTorusFibreSymbolAlong`).  Their composite along the shift of the internal
-momentum (`IsTorusSymbolOn.map₂_shift`), read on the diagonal
-(`IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag`), is the symbol. -/
+(`HasFibreSymbol.isTorusFibreSymbolAlong`).  The fibres of their composites are the composites of
+the fibres at the shifted internal momenta (`IsTorusSymbolOn.blochFibre_comp`,
+`IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap`), and read on the diagonal
+(`IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag`) they give the symbol. -/
 theorem exists_hasBlochSymbol₂Along_chainCriticalityCross (n : ℕ) :
     ∃ f : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -372,10 +373,10 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityCross (n : ℕ) :
   have _ :=
     @HasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.isTorusFibreSymbolAlong.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsTorusSymbolOn.map₂_shift.{0, 0, 0, 0, 0}
-  -- the rules for the symbols of the fibres of composites, for the fibre symbols of the vertices
-  have _ := @IsTorusSymbolOn.blochFibre_leibniz.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsTorusSymbolOn.blochFibre_inverse.{0, 0, 0, 0, 0, 0, 0}
+  -- the symbols of the fibres of the composites in `DΠ(0)`, the factors at `0` commuting with the
+  -- translations and the vertices shifting the quasi-momenta
+  have _ := @IsTorusSymbolOn.blochFibre_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag.{0, 0, 0}
   sorry
 

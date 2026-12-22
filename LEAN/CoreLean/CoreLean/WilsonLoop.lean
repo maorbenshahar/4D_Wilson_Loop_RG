@@ -1161,6 +1161,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.AverageMap
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZMultiplesPi
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZPowers
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.RingInverse
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
@@ -1538,7 +1539,6 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchur
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreLeibniz
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreSubtype
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.TorusSymbolOn
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZPowers
 
 /-!
 # Symbols on the momenta of functions on the tori
@@ -39,11 +40,11 @@ uniqueness is `IsTorusSymbolOf.eqOn`, with its consequence
 * `IsTorusSymbolAlong.eventually_apply_eq`, `IsTorusSymbolAlong.eventually_norm_le`: at fixed
   momenta off the singular points, the family is eventually the value of its symbol there, hence
   bounded.
-* `IsTorusSymbolAlong.map₂_union`: the image of two symbols with different singular points, with
-  the singular points of both.
 * `IsTorusSymbolAlong.map₂_shift`: symbols compose along a shift `p' ↦ p' + kp` of the internal
   momentum, the singular points of the second moving by `-k`; `IsTorusSymbolAlong.shift`: a symbol
   read at a shifted internal momentum.
+* `shift_mem_torusSymbolRegularSet`, `IsTorusReadingShift.torusSymbolRegularSet`: the regular sets
+  and the pairs of labels move with the shifts.
 
 The sums over the fibres of a family with a symbol are the means of the symbol over the momenta
 of the tori: `IsTorusSymbolAlong.eventually_torusMean_eq` (`Core/BlochFibreIntegrand.lean`).
@@ -89,6 +90,14 @@ theorem mem_torusSymbolRegularSet_image_add_iff {S : Finset ℤ} {k : ℤ}
   simp only [mem_torusSymbolRegularSet, Finset.forall_mem_image, add_smul, add_right_comm _ (k • _),
     add_assoc]
 
+/-- **The shift of a regular pair is regular for the singular points it moves**: if the singular
+points `j + k`, `j ∈ S`, lie in `T`, then `(p' + kp, p)` is regular for `S` when `(p', p)` is
+regular for `T` (`mem_torusSymbolRegularSet_image_add_iff`). -/
+theorem shift_mem_torusSymbolRegularSet {S T : Finset ℤ} {k : ℤ} (h : S.image (· + k) ⊆ T)
+    {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} (hx : x ∈ torusSymbolRegularSet T) :
+    (x.1 + k • x.2, x.2) ∈ torusSymbolRegularSet S :=
+  mem_torusSymbolRegularSet_image_add_iff.1 (torusSymbolRegularSet_anti h hx)
+
 /-- Where `0` is a singular point, the internal momentum of a regular pair is `≢ 0`. -/
 theorem momentumDist_fst_pos_of_mem_torusSymbolRegularSet {S : Finset ℤ} (hS : 0 ∈ S)
     {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} (hx : x ∈ torusSymbolRegularSet S) :
@@ -120,6 +129,19 @@ tori of large side (`IsTorusSymbolAlong` for the family of all the tori, `K : �
 abbrev IsTorusSymbolOf (S : Finset ℤ) (g : ∀ K : ℕ+, (ι → ZMod K) → (ι → ZMod K) → E)
     (M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E) : Prop :=
   IsTorusSymbolAlong atTop (fun K : ℕ+ ↦ (K : ℕ)) S g M
+
+variable {l K} in
+/-- **The reading of the symbols of the one-loop integrands shifts by `k`** when the shifted
+singular points `j + k`, `j ∈ S`, are singular points of `T`: the shifted regular pairs are
+regular (`shift_mem_torusSymbolRegularSet`), and `q' + kq ∉ ℤq` when `q' ∉ ℤq`
+(`AddSubgroup.add_zsmul_mem_zmultiples_iff`). -/
+theorem IsTorusReadingShift.torusSymbolRegularSet {S T : Finset ℤ} {k : ℤ}
+    (h : S.image (· + k) ⊆ T) :
+    IsTorusReadingShift K k (torusSymbolRegularSet (ι := ι) T)
+      (fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q) (torusSymbolRegularSet S)
+      (fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q) :=
+  ⟨fun _ ↦ shift_mem_torusSymbolRegularSet h, fun _ _ _ hq ↦
+    ⟨hq.1, (AddSubgroup.add_zsmul_mem_zmultiples_iff _).not.2 hq.2⟩⟩
 
 variable {l K} {S S' : Finset ℤ} {F G : Type*} [TopologicalSpace F] [TopologicalSpace G]
   {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
@@ -182,38 +204,22 @@ theorem map₂ (h : IsTorusSymbolAlong l K S g M) (h' : IsTorusSymbolAlong l K S
       fun p' p ↦ φ (M p' p) (M' p' p) :=
   IsTorusSymbolOn.map₂ h h' hφ
 
-/-- **The image of two symbols with different singular points under a continuous map of two
-variables is a symbol** (Supplement `S-sec:symbols`, "Symbols"): if `M` is a symbol of `g` with
-the singular points of `S` and `M'` one of `g'` with those of `S'`, then `φ(M'(p', p), M(p', p))`
-is a symbol of `φ(g'_a(q', q), g_a(q', q))` with the singular points of `S ∪ S'`.  The order of
-the arguments is that of `IsTorusSymbolAlong.map₂_shift`, of which this is the case of no shift:
-`g` is the first factor of a composite, `g'` the second. -/
-theorem map₂_union (h : IsTorusSymbolAlong l K S g M) (h' : IsTorusSymbolAlong l K S' g' M')
-    {φ : F → E → G} (hφ : Continuous (uncurry φ)) :
-    IsTorusSymbolAlong l K (S ∪ S') (fun a q' q ↦ φ (g' a q' q) (g a q' q))
-      fun p' p ↦ φ (M' p' p) (M p' p) :=
-  (h'.mono Finset.subset_union_right).map₂ (h.mono Finset.subset_union_left) hφ
-
 /-- **Symbols compose along a shift of the internal momentum** (Supplement `S-sec:symbols`,
 "Symbols": the internal lines of the one-loop integrand are at the quasi-momenta `p'` and
 `p' + p`).  If `M` is a symbol of `g` and `M'` one of `g'`, then `φ(M'(p' + kp, p), M(p', p))` is
 a symbol of `φ(g'_a(q' + kq, q), g_a(q', q))`, singular where `M` is and where `M'` is at the
 shifted momentum: `p' ≡ -(j + k)p`, `j ∈ S'`.  The label `q' + kq` has the momentum `p' + kp`
 modulo `2πℤ^ι` (`torusMomentum_add_zsmul_sub_mem_cubicLattice`), and it is not in `ℤq` when `q'`
-is not (`IsTorusSymbolOn.map₂_shift`).  This is the fibre of a composite of an operator which
-shifts the quasi-momenta by `kψ_q` with one that follows it
-(`Representation.IsTwistedIntertwiningMap.blochFibre_comp`). -/
+is not (`IsTorusReadingShift.torusSymbolRegularSet`, `IsTorusSymbolOn.map₂_shift`).  This is the
+fibre of a composite of an operator which shifts the quasi-momenta by `kψ_q` with one that follows
+it (`Representation.IsTwistedIntertwiningMap.blochFibre_comp`). -/
 theorem map₂_shift [∀ a, NeZero (K a)] (h : IsTorusSymbolAlong l K S g M)
     (h' : IsTorusSymbolAlong l K S' g' M') (k : ℤ) {φ : F → E → G} (hφ : Continuous (uncurry φ)) :
     IsTorusSymbolAlong l K (S ∪ S'.image (· + k))
       (fun a q' q ↦ φ (g' a (q' + k • q) q) (g a q' q))
       fun p' p ↦ φ (M' (p' + k • p) p) (M p' p) :=
-  IsTorusSymbolOn.map₂_shift h h' k hφ
-    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti Finset.subset_union_left hx,
-      mem_torusSymbolRegularSet_image_add_iff.1 (torusSymbolRegularSet_anti
-        Finset.subset_union_right hx)⟩)
-    fun _ _ q hq ↦ ⟨hq, hq.1,
-      mt (AddSubgroup.add_mem_cancel_right _ (zsmul_mem (AddSubgroup.mem_zmultiples q) k)).1 hq.2⟩
+  IsTorusSymbolOn.map₂_shift (h.mono Finset.subset_union_left) h' k hφ
+    (.torusSymbolRegularSet Finset.subset_union_right)
 
 /-- **A symbol read at a shifted internal momentum**: if `M` is a symbol of `g`, then
 `M(p' + kp, p)` is a symbol of `g_a(q' + kq, q)`, singular at the shifted singular points
@@ -221,9 +227,7 @@ theorem map₂_shift [∀ a, NeZero (K a)] (h : IsTorusSymbolAlong l K S g M)
 theorem shift [∀ a, NeZero (K a)] (h : IsTorusSymbolAlong l K S g M) (k : ℤ) :
     IsTorusSymbolAlong l K (S.image (· + k)) (fun a q' q ↦ g a (q' + k • q) q)
       fun p' p ↦ M (p' + k • p) p :=
-  IsTorusSymbolOn.shift h k (fun _ ↦ mem_torusSymbolRegularSet_image_add_iff.1) fun _ _ q hq ↦
-    ⟨hq.1, mt (AddSubgroup.add_mem_cancel_right _ (zsmul_mem (AddSubgroup.mem_zmultiples q) k)).1
-      hq.2⟩
+  IsTorusSymbolOn.shift h k (.torusSymbolRegularSet subset_rfl)
 
 /-- **Symbols add**: `M + M'` is a symbol of `g + g'`. -/
 theorem add [Add E] [ContinuousAdd E] (h : IsTorusSymbolAlong l K S g M)

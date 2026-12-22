@@ -26,9 +26,8 @@ vertices is a product of fibres at shifted quasi-momenta
 (`Representation.IsTwistedIntertwiningMap.blochFibre_comp`), and the symbols of the products are
 products of symbols at shifted momenta (`IsTorusSymbolAlong.blochFibre_comp`).  The fibres of the
 terms of the Leibniz rules and of the expansion of the inverse are the sums of these products
-(`Representation.IsIntertwiningMap.blochFibre_leibniz`, `…_leibniz₂`, `…_neg_comp_comp`,
-`…_inverseTerm₂`, `ForMathlib/RepresentationTheory/BlochFibreLeibniz.lean`), so their symbols are
-the sums of the products of the symbols (`IsTorusSymbolAlong.blochFibre_leibniz`,
+(`Representation.blochFibre_add`, `Representation.blochFibre_sub`), so their symbols are the sums
+of the products of the symbols (`IsTorusSymbolAlong.blochFibre_leibniz`,
 `IsTorusSymbolAlong.blochFibre_leibniz₂`, `IsTorusSymbolAlong.blochFibre_inverse`,
 `IsTorusSymbolAlong.blochFibre_inverse₂`).  These rules hold for every reading of the symbols
 (`IsTorusSymbolOn.blochFibre_comp`, …, `Core/TorusSymbolBlochFibre.lean`); here they are read
@@ -257,11 +256,9 @@ theorem IsTorusSymbolAlong.blochFibre_comp {S S' : Finset ℤ} (k : ℤ)
       M') :
     IsTorusSymbolAlong l K (S ∪ S'.image (· + k))
       (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q') (T' a q ∘ₗ T a q))
-      fun p' p ↦ M' (p' + k • p) p ∘ₗ M p' p:=
-  IsTorusSymbolOn.blochFibre_comp k hT h h'
-    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti Finset.subset_union_left hx,
-      shift_mem_torusSymbolRegularSet Finset.subset_union_right hx⟩)
-    fun _ _ _ hq ↦ ⟨hq, hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩
+      fun p' p ↦ M' (p' + k • p) p ∘ₗ M p' p :=
+  IsTorusSymbolOn.blochFibre_comp k hT (h.mono Finset.subset_union_left) h'
+    (.torusSymbolRegularSet Finset.subset_union_right)
 
 /-- **The symbol of the fibres of a composite whose first factor commutes with the
 translations**: if the fibres of `T` and `T'` at the plane waves have the symbols `M`, `M'`, then
@@ -281,17 +278,16 @@ theorem IsTorusSymbolAlong.blochFibre_comp_of_isIntertwiningMap {S S' : Finset �
       M') :
     IsTorusSymbolAlong l K (S ∪ S')
       (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q') (T' a q ∘ₗ T a q))
-      fun p' p ↦ M' p' p ∘ₗ M p' p:=
-  IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap hT h h'
-    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti Finset.subset_union_left hx,
-      torusSymbolRegularSet_anti Finset.subset_union_right hx⟩) fun _ _ _ hq ↦ ⟨hq, hq⟩
+      fun p' p ↦ M' p' p ∘ₗ M p' p :=
+  IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap hT (h.mono Finset.subset_union_left)
+    (h'.mono Finset.subset_union_right)
 
 /-- **The symbol of the fibres of the terms of first order of the Leibniz rule** (Supplement
 `S-sec:symbols`, "Symbols": the internal lines are at the shifted quasi-momenta): if `F₀_a(q)`
 keeps the quasi-momenta and `F₁_a(q)` shifts them by `k ψ_q`, and the fibres at the plane waves of
 `F₀`, `Γ₀`, `F₁`, `Γ₁` have the symbols `f₀(p')`, `g₀(p')`, `s(p', p)`, `t(p', p)`, then the
 fibres of `Γ₁ F₀ + Γ₀ F₁` have the symbol `t(p', p) f₀(p') + g₀(p' + k p) s(p', p)`
-(`Representation.IsIntertwiningMap.blochFibre_leibniz`), regular off the singular points of the
+(`IsTorusSymbolOn.blochFibre_leibniz`), regular off the singular points of the
 factors, shifted for `g₀`, which lie in `T`.  Here `F₀` commutes with the translations. -/
 theorem IsTorusSymbolAlong.blochFibre_leibniz {S S' T : Finset ℤ} (k : ℤ)
     (hT : {0} ∪ S' ⊆ T) (hT' : S ∪ {k} ⊆ T)
@@ -318,18 +314,16 @@ theorem IsTorusSymbolAlong.blochFibre_leibniz {S S' T : Finset ℤ} (k : ℤ)
     IsTorusSymbolAlong l K T (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q')
       (Γ₁ a q ∘ₗ F₀ a q + Γ₀ a q ∘ₗ F₁ a q))
       fun p' p ↦ t p' p ∘ₗ f₀ p' + g₀ (p' + k • p) ∘ₗ s p' p :=
-  IsTorusSymbolOn.blochFibre_leibniz k hF₀ hF₁ hf₀ hg₀ hs ht
-    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT).1 hx,
-      shift_mem_torusSymbolRegularSet (by simpa using (Finset.union_subset_iff.1 hT').2) hx,
-      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT').1 hx,
-      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT).2 hx⟩)
-    fun _ _ _ hq ↦ ⟨hq, ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩, hq, hq⟩
+  IsTorusSymbolOn.blochFibre_leibniz (f₀ := fun p' _ ↦ f₀ p') (g₀ := fun p' _ ↦ g₀ p') k hF₀ hF₁
+    (hf₀.mono (Finset.union_subset_iff.1 hT).1) hg₀ (hs.mono (Finset.union_subset_iff.1 hT').1)
+    (ht.mono (Finset.union_subset_iff.1 hT).2)
+    (.torusSymbolRegularSet (by simpa using (Finset.union_subset_iff.1 hT').2))
 
 /-- **The symbol of the fibres of the terms of second order of the Leibniz rule** (Supplement
 `S-sec:symbols`, "Symbols"): if `F₀_a(q)` keeps the quasi-momenta and `F₁`, `F₁'`, `F₂` shift them
 by `k ψ_q`, `k' ψ_q`, `k₂ ψ_q`, then the fibres of `Γ₂ F₀ + Γ₁' F₁ + Γ₁ F₁' + Γ₀ F₂` have the
 symbol `t₂(p', p) f₀(p') + t₁'(p' + k p, p) s₁(p', p) + t₁(p' + k' p, p) s₁'(p', p) +
-g₀(p' + k₂ p) s₂(p', p)` (`Representation.IsIntertwiningMap.blochFibre_leibniz₂`). -/
+g₀(p' + k₂ p) s₂(p', p)` (`IsTorusSymbolOn.blochFibre_leibniz₂`). -/
 theorem IsTorusSymbolAlong.blochFibre_leibniz₂ {S₁ S₁' S₂ S₁t S₁t' S₂t T : Finset ℤ}
     (k k' k₂ : ℤ) (hT₁ : {0} ∪ S₂t ⊆ T) (hT₂ : S₁ ∪ S₁t'.image (· + k) ⊆ T)
     (hT₃ : S₁' ∪ S₁t.image (· + k') ⊆ T) (hT₄ : S₂ ∪ {k₂} ⊆ T)
@@ -372,18 +366,13 @@ theorem IsTorusSymbolAlong.blochFibre_leibniz₂ {S₁ S₁' S₂ S₁t S₁t' S
       (Γ₂ a q ∘ₗ F₀ a q + Γ₁' a q ∘ₗ F₁ a q + Γ₁ a q ∘ₗ F₁' a q + Γ₀ a q ∘ₗ F₂ a q))
       fun p' p ↦ t₂ p' p ∘ₗ f₀ p' + t₁' (p' + k • p) p ∘ₗ s₁ p' p +
         t₁ (p' + k' • p) p ∘ₗ s₁' p' p + g₀ (p' + k₂ • p) ∘ₗ s₂ p' p :=
-  IsTorusSymbolOn.blochFibre_leibniz₂ k k' k₂ hF₀ hF₁ hF₁' hF₂ hf₀ hg₀ hs₁ hs₁' hs₂ ht₁ ht₁' ht₂
-    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₁).1 hx,
-      shift_mem_torusSymbolRegularSet (by simpa using (Finset.union_subset_iff.1 hT₄).2) hx,
-      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₂).1 hx,
-      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₃).1 hx,
-      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₄).1 hx,
-      shift_mem_torusSymbolRegularSet (Finset.union_subset_iff.1 hT₃).2 hx,
-      shift_mem_torusSymbolRegularSet (Finset.union_subset_iff.1 hT₂).2 hx,
-      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₁).2 hx⟩)
-    fun _ _ _ hq ↦ ⟨hq, ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k₂⟩, hq, hq, hq,
-      ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k'⟩,
-      ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩, hq⟩
+  IsTorusSymbolOn.blochFibre_leibniz₂ (f₀ := fun p' _ ↦ f₀ p') (g₀ := fun p' _ ↦ g₀ p') k k' k₂
+    hF₀ hF₁ hF₁' hF₂ (hf₀.mono (Finset.union_subset_iff.1 hT₁).1)
+    (hs₁.mono (Finset.union_subset_iff.1 hT₂).1) (hs₁'.mono (Finset.union_subset_iff.1 hT₃).1)
+    (hs₂.mono (Finset.union_subset_iff.1 hT₄).1) (ht₂.mono (Finset.union_subset_iff.1 hT₁).2)
+    ht₁' ht₁ hg₀ (.torusSymbolRegularSet (Finset.union_subset_iff.1 hT₂).2)
+    (.torusSymbolRegularSet (Finset.union_subset_iff.1 hT₃).2)
+    (.torusSymbolRegularSet (by simpa using (Finset.union_subset_iff.1 hT₄).2))
 
 end Symbols
 
@@ -407,7 +396,7 @@ variable {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'
 with the translations and `T_a(q)` shifts the quasi-momenta by `k ψ_q`, and the fibres at the
 plane waves of `B₀` and `T` have the symbols `g₀(p')` and `s(p', p)`, then the fibres of
 `-B₀ T B₀` have the symbol `-g₀(p' + k p) s(p', p) g₀(p')`
-(`Representation.IsIntertwiningMap.blochFibre_neg_comp_comp`), regular off the singular points
+(`IsTorusSymbolOn.blochFibre_inverse`), regular off the singular points
 of `s` and the internal lines at `p' ≡ 0, -k p`, which lie in `T`. -/
 theorem IsTorusSymbolAlong.blochFibre_inverse {S T : Finset ℤ} (k : ℤ) (hT : {0, k} ∪ S ⊆ T)
     {T₁ : ∀ a, Site (K a) → (Y a → V') →ₗ[ℂ] (Y' a → W')}
@@ -424,11 +413,9 @@ theorem IsTorusSymbolAlong.blochFibre_inverse {S T : Finset ℤ} (k : ℤ) (hT :
       s) :
     IsTorusSymbolAlong l K T (fun a q' q ↦ blochFibre (c' a) (c a) (planeWave q')
       (-(B₀ a q ∘ₗ T₁ a q ∘ₗ B₀ a q))) fun p' p ↦ -(g₀ (p' + k • p) ∘ₗ s p' p ∘ₗ g₀ p') :=
-  IsTorusSymbolOn.blochFibre_inverse k hB₀ hT₁ hg₀ hs
-    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx,
-      shift_mem_torusSymbolRegularSet (fun j hj ↦ hT (by simp_all)) hx,
-      torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx⟩)
-    fun _ _ _ hq ↦ ⟨hq, ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩, hq⟩
+  IsTorusSymbolOn.blochFibre_inverse (g₀ := fun p' _ ↦ g₀ p') k hB₀ hT₁
+    (hg₀.mono fun j hj ↦ hT (by simp_all)) (hs.mono fun j hj ↦ hT (by simp_all)) hg₀
+    (.torusSymbolRegularSet fun j hj ↦ hT (by simp_all))
 
 /-- **The symbol of the fibres of the terms of second order of the expansion of the inverse**
 (Supplement `S-prop:bare-polarisation`, Step 2; `S-sec:symbols`, "Symbols"): if `B₀_a(q)` commutes
@@ -437,7 +424,7 @@ with the translations and `T₁`, `T₁'`, `T₂` shift the quasi-momenta by `k 
 `B₀ T₁' B₀ T₁ B₀ + B₀ T₁ B₀ T₁' B₀ - B₀ T₂ B₀` have the symbol
 `g₀(p' + k p + k' p) s₁'(p' + k p, p) g₀(p' + k p) s₁(p', p) g₀(p') +
 g₀(p' + k' p + k p) s₁(p' + k' p, p) g₀(p' + k' p) s₁'(p', p) g₀(p') -
-g₀(p' + k₂ p) s₂(p', p) g₀(p')` (`Representation.IsIntertwiningMap.blochFibre_inverseTerm₂`), each
+g₀(p' + k₂ p) s₂(p', p) g₀(p')` (`IsTorusSymbolOn.blochFibre_inverse₂`), each
 factor at its quasi-momentum. -/
 theorem IsTorusSymbolAlong.blochFibre_inverse₂ {S₁ S₁' S₂ T : Finset ℤ} (k k' k₂ : ℤ)
     (hT : {0, k, k', k + k', k' + k, k₂} ∪ S₁ ∪ S₁' ∪ S₂ ∪ S₁'.image (· + k) ∪
@@ -472,17 +459,12 @@ theorem IsTorusSymbolAlong.blochFibre_inverse₂ {S₁ S₁' S₂ T : Finset ℤ
           g₀ (p' + k' • p + k • p) ∘ₗ s₁ (p' + k' • p) p ∘ₗ g₀ (p' + k' • p) ∘ₗ s₁' p' p ∘ₗ
             g₀ p' -
           g₀ (p' + k₂ • p) ∘ₗ s₂ p' p ∘ₗ g₀ p' :=
-  IsTorusSymbolOn.blochFibre_inverse₂ k k' k₂ hB₀ hT₁ hT₁' hT₂ hg₀ hs₁ hs₁' hs₂
-    (fun _ hx ↦ ⟨⟨torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx,
-        fun i hi ↦ shift_mem_torusSymbolRegularSet (fun j hj ↦ hT (by aesop)) hx⟩,
-      ⟨torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx,
-        shift_mem_torusSymbolRegularSet (fun j hj ↦ hT (by simp_all)) hx⟩,
-      ⟨torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx,
-        shift_mem_torusSymbolRegularSet (fun j hj ↦ hT (by simp_all)) hx⟩,
-      torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx⟩)
-    fun _ _ _ hq ↦ ⟨⟨hq, fun i _ ↦ ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 i⟩⟩,
-      ⟨hq, hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k'⟩,
-      ⟨hq, hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩, hq⟩
+  IsTorusSymbolOn.blochFibre_inverse₂ (g₀ := fun p' _ ↦ g₀ p') k k' k₂ hB₀ hT₁ hT₁' hT₂
+    (hg₀.mono fun j hj ↦ hT (by simp_all)) (hs₁.mono fun j hj ↦ hT (by simp_all))
+    (hs₁'.mono fun j hj ↦ hT (by simp_all)) (hs₂.mono fun j hj ↦ hT (by simp_all)) hg₀ hs₁ hs₁'
+    (fun _ _ ↦ .torusSymbolRegularSet fun j hj ↦ hT (by aesop))
+    (.torusSymbolRegularSet fun j hj ↦ hT (by simp_all))
+    (.torusSymbolRegularSet fun j hj ↦ hT (by simp_all))
 
 end InverseSymbols
 

@@ -24,6 +24,7 @@ two readings are abbreviations of `IsTorusSymbolOn` (`Core/TorusSymbol.lean`,
 
 * `IsTorusSymbolOn l K R L g M`: `M` is a symbol of `g`, continuous on `R` and read at the pairs of
   labels in `L_a`, eventually along `l`.
+* `IsTorusReadingShift K k R L R' L'`: the reading `(R, L)` shifted by `k` lies in `(R', L')`.
 
 ## Main statements
 
@@ -77,6 +78,31 @@ variable {l K} {R R' R'' : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)}
   {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
   {g' : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → F}
   {M' : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
+
+variable (K) in
+/-- **The reading `(R, L)` shifted by `k` lies in the reading `(R', L')`**: the shift
+`(p', p) ↦ (p' + kp, p)` maps `R` into `R'`, and `(q', q) ↦ (q' + kq, q)` maps the pairs of labels
+in `L_a` into `L'_a`.  This is the condition under which a symbol on `(R', L')`, read at the
+shifted internal momentum, is a symbol on `(R, L)` (`IsTorusSymbolOn.shift`,
+`IsTorusSymbolOn.map₂_shift`): the factor of a composite which follows an operator shifting the
+quasi-momenta by `kψ_q`.  The fibre symbols, read everywhere, need no condition
+(`IsTorusReadingShift.univ`); for the symbols of the one-loop integrands it asks that the shifted
+singular points be singular points (`IsTorusReadingShift.torusSymbolRegularSet`,
+`Core/TorusSymbol.lean`). -/
+structure IsTorusReadingShift (k : ℤ) (R : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι))
+    (L : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → Prop)
+    (R' : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι))
+    (L' : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → Prop) : Prop where
+  /-- The shift maps the regular set `R` into `R'`. -/
+  regular : ∀ x ∈ R, (x.1 + k • x.2, x.2) ∈ R'
+  /-- The shift maps the pairs of labels in `L_a` into `L'_a`. -/
+  labels : ∀ a q' q, L a q' q → L' a (q' + k • q) q
+
+/-- **Every reading shifts into the reading of the fibre symbols**, continuous everywhere and read
+at every pair of labels. -/
+theorem IsTorusReadingShift.univ (k : ℤ) :
+    IsTorusReadingShift K k R L Set.univ fun _ _ _ ↦ True :=
+  ⟨fun _ _ ↦ trivial, fun _ _ _ _ ↦ trivial⟩
 
 namespace IsTorusSymbolOn
 
@@ -184,16 +210,14 @@ theorem map₂ (h : IsTorusSymbolOn l K R L g M) (h' : IsTorusSymbolOn l K R L g
 
 /-- **Symbols compose along a shift of the internal momentum** (Supplement `S-sec:symbols`,
 "Symbols": the internal lines of the one-loop integrand are at the quasi-momenta `p'` and
-`p' + p`).  If `M` is a symbol of `g` on `R`, read on `L`, and `M'` one of `g'` on `R'`, read on
-`L'`, then `φ(M'(p' + kp, p), M(p', p))` is a symbol of `φ(g'_a(q' + kq, q), g_a(q', q))` on
-every `R''` whose points lie in `R` and, shifted, in `R'`, read at every pair in `L` whose shift
-is in `L'`: the label `q' + kq` has the momentum `p' + kp` modulo `2πℤ^ι`
-(`torusMomentum_add_zsmul_sub_mem_cubicLattice`). -/
+`p' + p`).  If `M` is a symbol of `g` on `(R, L)` and `M'` one of `g'` on a reading `(R', L')`
+into which `(R, L)` shifts by `k` (`IsTorusReadingShift`), then `φ(M'(p' + kp, p), M(p', p))` is a
+symbol of `φ(g'_a(q' + kq, q), g_a(q', q))` on `(R, L)`: the label `q' + kq` has the momentum
+`p' + kp` modulo `2πℤ^ι` (`torusMomentum_add_zsmul_sub_mem_cubicLattice`). -/
 theorem map₂_shift [Finite ι] [∀ a, NeZero (K a)] (h : IsTorusSymbolOn l K R L g M)
     (h' : IsTorusSymbolOn l K R' L' g' M') (k : ℤ) {φ : F → E → G} (hφ : Continuous (uncurry φ))
-    (hR : ∀ x ∈ R'', x ∈ R ∧ (x.1 + k • x.2, x.2) ∈ R')
-    (hL : ∀ a q' q, L'' a q' q → L a q' q ∧ L' a (q' + k • q) q) :
-    IsTorusSymbolOn l K R'' L'' (fun a q' q ↦ φ (g' a (q' + k • q) q) (g a q' q))
+    (hk : IsTorusReadingShift K k R L R' L') :
+    IsTorusSymbolOn l K R L (fun a q' q ↦ φ (g' a (q' + k • q) q) (g a q' q))
       fun p' p ↦ φ (M' (p' + k • p) p) (M p' p) where
   periodic_left ℓ hℓ p' p := by
     rw [h.periodic_left ℓ hℓ, add_right_comm, h'.periodic_left ℓ hℓ]
@@ -202,28 +226,25 @@ theorem map₂_shift [Finite ι] [∀ a, NeZero (K a)] (h : IsTorusSymbolOn l K 
       h'.periodic_left _ (zsmul_mem hℓ k)]
   continuousOn := by
     have := Fintype.ofFinite ι
-    have hM' : ContinuousOn (fun x ↦ M' (x.1 + k • x.2) x.2) R'' :=
+    have hM' : ContinuousOn (fun x ↦ M' (x.1 + k • x.2) x.2) R :=
       h'.continuousOn.comp
         (f := fun x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ (x.1 + k • x.2, x.2))
-        (by fun_prop) fun x hx ↦ (hR x hx).2
-    exact hφ.comp_continuousOn (hM'.prodMk (h.continuousOn.mono fun x hx ↦ (hR x hx).1))
+        (by fun_prop) hk.regular
+    exact hφ.comp_continuousOn (hM'.prodMk h.continuousOn)
   eventually_apply_torusMomentum := by
     filter_upwards [h.eventually_apply_torusMomentum, h'.eventually_apply_torusMomentum]
       with a ha ha' q q' hq
     have hℓ := torusMomentum_add_zsmul_sub_mem_cubicLattice q' q k
-    rw [ha q q' (hL a q' q hq).1, ← ha' q _ (hL a q' q hq).2, ← h'.periodic_left _ hℓ,
-      add_sub_cancel]
+    rw [ha q q' hq, ← ha' q _ (hk.labels a q' q hq), ← h'.periodic_left _ hℓ, add_sub_cancel]
 
-/-- **A symbol read at a shifted internal momentum**: `M(p' + kp, p)` is a symbol of
-`g_a(q' + kq, q)` on every `R'` whose points lie in `R` once shifted, read at every pair whose
-shift is in `L` (`map₂_shift` with a constant). -/
+/-- **A symbol read at a shifted internal momentum**: if `M` is a symbol of `g` on `(R, L)`, then
+`M(p' + kp, p)` is a symbol of `g_a(q' + kq, q)` on every reading `(R', L')` which shifts by `k`
+into `(R, L)` (`map₂_shift` with a constant). -/
 theorem shift [Finite ι] [∀ a, NeZero (K a)] (h : IsTorusSymbolOn l K R L g M) (k : ℤ)
-    (hR : ∀ x ∈ R', (x.1 + k • x.2, x.2) ∈ R)
-    (hL : ∀ a q' q, L' a q' q → L a (q' + k • q) q) :
+    (hk : IsTorusReadingShift K k R' L' R L) :
     IsTorusSymbolOn l K R' L' (fun a q' q ↦ g a (q' + k • q) q) fun p' p ↦ M (p' + k • p) p :=
-  (IsTorusSymbolOn.const l K Set.univ (fun _ _ _ ↦ True) ()).map₂_shift h k
-    (φ := fun x (_ : Unit) ↦ x) continuous_fst (fun x hx ↦ ⟨trivial, hR x hx⟩)
-    fun a q' q hq ↦ ⟨trivial, hL a q' q hq⟩
+  (IsTorusSymbolOn.const l K R' L' ()).map₂_shift h k (φ := fun x (_ : Unit) ↦ x) continuous_fst
+    hk
 
 /-- **The restriction of a symbol to the diagonal** `q' = q`: `M(p, p)` is a symbol of
 `g_a(q, q)`, as a function of the pairs `(q', q)`, on every `R'` whose points `(p', p)` have

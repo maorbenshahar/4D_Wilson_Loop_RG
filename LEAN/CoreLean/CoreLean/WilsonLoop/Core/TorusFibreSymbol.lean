@@ -100,14 +100,13 @@ theorem map₂_shift [Finite ι] [∀ a, NeZero (K a)] (h : IsTorusFibreSymbolAl
     (hφ : Continuous (uncurry φ)) :
     IsTorusFibreSymbolAlong l K (fun a q' q ↦ φ (g' a (q' + k • q) q) (g a q' q))
       fun p' p ↦ φ (M' (p' + k • p) p) (M p' p) :=
-  IsTorusSymbolOn.map₂_shift h h' k hφ (fun _ _ ↦ ⟨trivial, trivial⟩)
-    fun _ _ _ _ ↦ ⟨trivial, trivial⟩
+  IsTorusSymbolOn.map₂_shift h h' k hφ (.univ k)
 
 /-- **A fibre symbol read at a shifted internal momentum** (`IsTorusSymbolOn.shift`):
 `M(p' + kp, p)` is a fibre symbol of `g_a(q' + kq, q)`. -/
 theorem shift [Finite ι] [∀ a, NeZero (K a)] (h : IsTorusFibreSymbolAlong l K g M) (k : ℤ) :
     IsTorusFibreSymbolAlong l K (fun a q' q ↦ g a (q' + k • q) q) fun p' p ↦ M (p' + k • p) p :=
-  IsTorusSymbolOn.shift h k (fun _ _ ↦ trivial) fun _ _ _ _ ↦ trivial
+  IsTorusSymbolOn.shift h k (.univ k)
 
 /-- **The restriction of a fibre symbol to the diagonal** `q' = q` (`IsTorusSymbolOn.diag`):
 `M(p, p)` is a fibre symbol of `g_a(q, q)`. -/
