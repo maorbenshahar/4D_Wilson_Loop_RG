@@ -33,7 +33,8 @@ The middle factor is the Core's `|det Q|^{1/2} det(Re Q - K)^{-1/2}`, for every 
   most `κ^{dim E / 2}` if `|Q(x, x)| ≤ κ M(x)`.
 * `ProbabilityTheory.norm_complexGaussianTiltedIntegral_le`: the three factors together, for the
   tilted integral `Ψ_Q[v; Φ] = e^{-⟨v, Q⁻¹v⟩/2} ∫ e^{-v} Φ dν_Q` and the Euclidean norm `‖e x‖`
-  of an equivalence `e : E ≃ V`; `ComplexGaussianIntegrable.of_norm_le_exp_equiv`: its integral converges.
+  of an equivalence `e : E ≃ V`; `ComplexGaussianIntegrable.of_norm_le_exp_equiv`: its integral
+  converges.
   `norm_complexGaussianTiltedIntegral_le_of_inner` and
   `ComplexGaussianIntegrable.of_norm_le_exp_norm_sq` are the cases `E = V`.
 
@@ -41,7 +42,8 @@ The middle factor is the Core's `|det Q|^{1/2} det(Re Q - K)^{-1/2}`, for every 
 
 * **No coordinates.**  Upstream's matrix version (`CoreLean.ComplexGauss.complex_gaussian_bound`) is
   not used: the integral of `e^{-M/2 + ℓ}` is `QuadraticMap.PosDef.integral_exp_neg_half_add`.  A
-  basis serves only to write the middle factor with determinants, and to bound it.  `Φ` need not have values in a complete space.
+  basis serves only to write the middle factor with determinants, and to bound it.  `Φ` need not
+  have values in a complete space.
 * **The Euclidean structure.**  The forms `Q(s)` of the conditioned integral live on the functions
   `S₀ → 𝔤` with the sup norm, and are bounded by the Euclidean norm.  The last statements take the
   Euclidean structure through an equivalence `e` onto an inner product space (`WithLp.toLp 2`

@@ -789,7 +789,8 @@ exponent `Σ_Y R_Y |𝐕(Y; A)|` is the Core's, with the factor `1/R_Y` in the p
 theorem exists_isActivityTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB : ℝ) :
     ∃ cA₀, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
       IsActivityTermConstants.{u} c γf CB cA CA := by
-  -- Step D, the Mayer factors: `𝖬_𝐃 = Π_Y (e^{𝐕(Y)} - 1)` and `|e^z - 1| ≤ e^{R|z|}/R` at `R = R_Y`:
+  -- Step D, the Mayer factors: `𝖬_𝐃 = Π_Y (e^{𝐕(Y)} - 1)`, and `|e^z - 1| ≤ e^{R|z|}/R` at
+  -- `R = R_Y`:
   have _ := @FluctuationData.mayerTerm_eq_prod.{0, 0, 0, 0, 0, 0}
   have _ := @Complex.norm_exp_sub_one_le_exp_mul_div
   -- Step E, the bound of the conditioned integral `𝖦(X) = Ψ_Q[B(s)X; Φ]` in the Euclidean norm of
