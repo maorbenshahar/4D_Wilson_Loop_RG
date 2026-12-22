@@ -1011,6 +1011,7 @@ import CoreLean.WilsonLoop.Core.TorusStep
 import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
 import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 import CoreLean.WilsonLoop.Core.TorusSymbol
+import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
 import CoreLean.WilsonLoop.Core.TorusSymbolComap
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 import CoreLean.WilsonLoop.Core.TorusSymbolLinear

@@ -1,8 +1,6 @@
 import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
+import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreLeibniz
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The calculus of the vertices of families of maps
@@ -32,8 +30,9 @@ terms of the Leibniz rules and of the expansion of the inverse are the sums of t
 `…_inverseTerm₂`, `ForMathlib/RepresentationTheory/BlochFibreLeibniz.lean`), so their symbols are
 the sums of the products of the symbols (`IsTorusSymbolAlong.blochFibre_leibniz`,
 `IsTorusSymbolAlong.blochFibre_leibniz₂`, `IsTorusSymbolAlong.blochFibre_inverse`,
-`IsTorusSymbolAlong.blochFibre_inverse₂`; the products of two symbols with their singular points
-by `IsTorusSymbolAlong.map₂_union` and `IsTorusSymbolAlong.map₂_shift`), which
+`IsTorusSymbolAlong.blochFibre_inverse₂`).  These rules hold for every reading of the symbols
+(`IsTorusSymbolOn.blochFibre_comp`, …, `Core/TorusSymbolBlochFibre.lean`); here they are read
+with the singular points of the one-loop integrands, which move with the shifts.  They are what
 `HasVertexSymbolsAlong.inverse` (`Core/VertexInverse.lean`) and `HasBlochVertexSymbolsAlong.comp`,
 `HasBlochVertexSymbolsAlong.inverse` (`Core/BlochVertexCalculus.lean`) use.  Together:
 
@@ -258,9 +257,11 @@ theorem IsTorusSymbolAlong.blochFibre_comp {S S' : Finset ℤ} (k : ℤ)
       M') :
     IsTorusSymbolAlong l K (S ∪ S'.image (· + k))
       (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q') (T' a q ∘ₗ T a q))
-      fun p' p ↦ M' (p' + k • p) p ∘ₗ M p' p :=
-  (h.map₂_shift h' k LinearMap.continuous_uncurry_comp).congr' (hT.mono fun a ha q' q ↦ by
-    rw [(ha q).blochFibre_comp (c' := c' a), planeWave_add, add_comm]) fun _ _ ↦ rfl
+      fun p' p ↦ M' (p' + k • p) p ∘ₗ M p' p:=
+  IsTorusSymbolOn.blochFibre_comp k hT h h'
+    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti Finset.subset_union_left hx,
+      shift_mem_torusSymbolRegularSet Finset.subset_union_right hx⟩)
+    fun _ _ _ hq ↦ ⟨hq, hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩
 
 /-- **The symbol of the fibres of a composite whose first factor commutes with the
 translations**: if the fibres of `T` and `T'` at the plane waves have the symbols `M`, `M'`, then
@@ -280,9 +281,10 @@ theorem IsTorusSymbolAlong.blochFibre_comp_of_isIntertwiningMap {S S' : Finset �
       M') :
     IsTorusSymbolAlong l K (S ∪ S')
       (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q') (T' a q ∘ₗ T a q))
-      fun p' p ↦ M' p' p ∘ₗ M p' p :=
-  (h.map₂_union h' LinearMap.continuous_uncurry_comp).congr' (hT.mono fun a ha _ q ↦
-      ((ha q).blochFibre_comp (c' := c' a) _).symm) fun _ _ ↦ rfl
+      fun p' p ↦ M' p' p ∘ₗ M p' p:=
+  IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap hT h h'
+    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti Finset.subset_union_left hx,
+      torusSymbolRegularSet_anti Finset.subset_union_right hx⟩) fun _ _ _ hq ↦ ⟨hq, hq⟩
 
 /-- **The symbol of the fibres of the terms of first order of the Leibniz rule** (Supplement
 `S-sec:symbols`, "Symbols": the internal lines are at the shifted quasi-momenta): if `F₀_a(q)`
@@ -315,12 +317,13 @@ theorem IsTorusSymbolAlong.blochFibre_leibniz {S S' T : Finset ℤ} (k : ℤ)
       (Γ₁ a q)) t) :
     IsTorusSymbolAlong l K T (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q')
       (Γ₁ a q ∘ₗ F₀ a q + Γ₀ a q ∘ₗ F₁ a q))
-      fun p' p ↦ t p' p ∘ₗ f₀ p' + g₀ (p' + k • p) ∘ₗ s p' p := by
-  have := IsModuleTopology.toContinuousAdd ℂ ((D → V') →ₗ[ℂ] (D'' → U'))
-  refine (((hf₀.map₂_union ht LinearMap.continuous_uncurry_comp).mono hT).add
-    ((hs.map₂_shift hg₀ k LinearMap.continuous_uncurry_comp).mono (by simpa using hT'))).congr'
-    ((hF₀.and hF₁).mono fun a ha q' q ↦ ?_) fun _ _ ↦ rfl
-  rw [(ha.1 q).blochFibre_leibniz (c' := c' a) (ha.2 q), planeWave_add, add_comm (planeWave q')]
+      fun p' p ↦ t p' p ∘ₗ f₀ p' + g₀ (p' + k • p) ∘ₗ s p' p :=
+  IsTorusSymbolOn.blochFibre_leibniz k hF₀ hF₁ hf₀ hg₀ hs ht
+    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT).1 hx,
+      shift_mem_torusSymbolRegularSet (by simpa using (Finset.union_subset_iff.1 hT').2) hx,
+      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT').1 hx,
+      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT).2 hx⟩)
+    fun _ _ _ hq ↦ ⟨hq, ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩, hq, hq⟩
 
 /-- **The symbol of the fibres of the terms of second order of the Leibniz rule** (Supplement
 `S-sec:symbols`, "Symbols"): if `F₀_a(q)` keeps the quasi-momenta and `F₁`, `F₁'`, `F₂` shift them
@@ -368,16 +371,19 @@ theorem IsTorusSymbolAlong.blochFibre_leibniz₂ {S₁ S₁' S₂ S₁t S₁t' S
     IsTorusSymbolAlong l K T (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q')
       (Γ₂ a q ∘ₗ F₀ a q + Γ₁' a q ∘ₗ F₁ a q + Γ₁ a q ∘ₗ F₁' a q + Γ₀ a q ∘ₗ F₂ a q))
       fun p' p ↦ t₂ p' p ∘ₗ f₀ p' + t₁' (p' + k • p) p ∘ₗ s₁ p' p +
-        t₁ (p' + k' • p) p ∘ₗ s₁' p' p + g₀ (p' + k₂ • p) ∘ₗ s₂ p' p := by
-  have := IsModuleTopology.toContinuousAdd ℂ ((D → V') →ₗ[ℂ] (D'' → U'))
-  refine (((((hf₀.map₂_union ht₂ LinearMap.continuous_uncurry_comp).mono hT₁).add
-    ((hs₁.map₂_shift ht₁' k LinearMap.continuous_uncurry_comp).mono hT₂)).add
-    ((hs₁'.map₂_shift ht₁ k' LinearMap.continuous_uncurry_comp).mono hT₃)).add
-    ((hs₂.map₂_shift hg₀ k₂ LinearMap.continuous_uncurry_comp).mono (by simpa using hT₄))).congr'
-    (((hF₀.and hF₁).and (hF₁'.and hF₂)).mono fun a ha q' q ↦ ?_) fun _ _ ↦ rfl
-  rw [(ha.1.1 q).blochFibre_leibniz₂ (c' := c' a) (ha.1.2 q) (ha.2.1 q) (ha.2.2 q),
-    planeWave_add, planeWave_add, planeWave_add, add_comm (planeWave q'),
-    add_comm (planeWave q'), add_comm (planeWave q')]
+        t₁ (p' + k' • p) p ∘ₗ s₁' p' p + g₀ (p' + k₂ • p) ∘ₗ s₂ p' p :=
+  IsTorusSymbolOn.blochFibre_leibniz₂ k k' k₂ hF₀ hF₁ hF₁' hF₂ hf₀ hg₀ hs₁ hs₁' hs₂ ht₁ ht₁' ht₂
+    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₁).1 hx,
+      shift_mem_torusSymbolRegularSet (by simpa using (Finset.union_subset_iff.1 hT₄).2) hx,
+      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₂).1 hx,
+      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₃).1 hx,
+      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₄).1 hx,
+      shift_mem_torusSymbolRegularSet (Finset.union_subset_iff.1 hT₃).2 hx,
+      shift_mem_torusSymbolRegularSet (Finset.union_subset_iff.1 hT₂).2 hx,
+      torusSymbolRegularSet_anti (Finset.union_subset_iff.1 hT₁).2 hx⟩)
+    fun _ _ _ hq ↦ ⟨hq, ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k₂⟩, hq, hq, hq,
+      ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k'⟩,
+      ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩, hq⟩
 
 end Symbols
 
@@ -396,7 +402,6 @@ variable {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'
   {B₀ : ∀ a, Site (K a) → (Y' a → W') →ₗ[ℂ] (Y a → V')}
   {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D → V')}
 
-open scoped LinearMap.ModuleTopology in
 /-- **The symbol of the fibres of the term of first order of the expansion of the inverse**
 (Supplement `S-prop:bare-polarisation`, Step 2; `S-sec:symbols`, "Symbols"): if `B₀_a(q)` commutes
 with the translations and `T_a(q)` shifts the quasi-momenta by `k ψ_q`, and the fibres at the
@@ -418,16 +423,13 @@ theorem IsTorusSymbolAlong.blochFibre_inverse {S T : Finset ℤ} (k : ℤ) (hT :
     (hs : IsTorusSymbolAlong l K S (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q') (T₁ a q))
       s) :
     IsTorusSymbolAlong l K T (fun a q' q ↦ blochFibre (c' a) (c a) (planeWave q')
-      (-(B₀ a q ∘ₗ T₁ a q ∘ₗ B₀ a q))) fun p' p ↦ -(g₀ (p' + k • p) ∘ₗ s p' p ∘ₗ g₀ p') := by
-  have := IsModuleTopology.isTopologicalAddGroup ℂ ((D' → W') →ₗ[ℂ] (D → V'))
-  refine (((hg₀.map₂_union hs LinearMap.continuous_uncurry_comp).map₂_shift hg₀ k
-    LinearMap.continuous_uncurry_comp).neg.mono fun x hx ↦ hT ?_).congr'
-      ((hB₀.and hT₁).mono fun a ha q' q ↦ ?_) fun _ _ ↦ rfl
-  · simp only [Finset.mem_union, Finset.mem_image, Finset.mem_singleton, Finset.mem_insert] at hx ⊢
-    aesop
-  · rw [(ha.1 q).blochFibre_neg_comp_comp (ha.2 q), planeWave_add, add_comm (planeWave q')]
+      (-(B₀ a q ∘ₗ T₁ a q ∘ₗ B₀ a q))) fun p' p ↦ -(g₀ (p' + k • p) ∘ₗ s p' p ∘ₗ g₀ p') :=
+  IsTorusSymbolOn.blochFibre_inverse k hB₀ hT₁ hg₀ hs
+    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx,
+      shift_mem_torusSymbolRegularSet (fun j hj ↦ hT (by simp_all)) hx,
+      torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx⟩)
+    fun _ _ _ hq ↦ ⟨hq, ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩, hq⟩
 
-open scoped LinearMap.ModuleTopology in
 /-- **The symbol of the fibres of the terms of second order of the expansion of the inverse**
 (Supplement `S-prop:bare-polarisation`, Step 2; `S-sec:symbols`, "Symbols"): if `B₀_a(q)` commutes
 with the translations and `T₁`, `T₁'`, `T₂` shift the quasi-momenta by `k ψ_q`, `k' ψ_q`,
@@ -469,35 +471,18 @@ theorem IsTorusSymbolAlong.blochFibre_inverse₂ {S₁ S₁' S₂ T : Finset ℤ
         g₀ (p' + k • p + k' • p) ∘ₗ s₁' (p' + k • p) p ∘ₗ g₀ (p' + k • p) ∘ₗ s₁ p' p ∘ₗ g₀ p' +
           g₀ (p' + k' • p + k • p) ∘ₗ s₁ (p' + k' • p) p ∘ₗ g₀ (p' + k' • p) ∘ₗ s₁' p' p ∘ₗ
             g₀ p' -
-          g₀ (p' + k₂ • p) ∘ₗ s₂ p' p ∘ₗ g₀ p' := by
-  have := IsModuleTopology.isTopologicalAddGroup ℂ ((D' → W') →ₗ[ℂ] (D → V'))
-  -- `T B₀` at `q'`, and `B₀ T B₀` with `B₀` at `q' + k q` for a map `T` of the shift `k`
-  have h₀ {T₁ : ∀ a, Site (K a) → (Y a → V') →ₗ[ℂ] (Y' a → W')} {S} {s}
-      (hs : IsTorusSymbolAlong l K S (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
-        (T₁ a q)) s) :=
-    hg₀.map₂_union hs LinearMap.continuous_uncurry_comp
-  have h₁ (k : ℤ) {T₁ : ∀ a, Site (K a) → (Y a → V') →ₗ[ℂ] (Y' a → W')} {S} {s}
-      (hs : IsTorusSymbolAlong l K S (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
-        (T₁ a q)) s) :=
-    (h₀ hs).map₂_shift hg₀ k LinearMap.continuous_uncurry_comp
-  refine (((((h₀ hs₁).map₂_shift (h₁ k' hs₁') k LinearMap.continuous_uncurry_comp).mono
-      fun x hx ↦ hT ?_).add
-    (((h₀ hs₁').map₂_shift (h₁ k hs₁) k' LinearMap.continuous_uncurry_comp).mono
-      fun x hx ↦ hT ?_)).sub
-    ((h₁ k₂ hs₂).mono fun x hx ↦ hT ?_)).congr'
-    (((hB₀.and hT₁).and (hT₁'.and hT₂)).mono fun a ha q' q ↦ ?_) fun _ _ ↦ rfl
-  on_goal 4 =>
-    have e (j j' : ℤ) : planeWave (j' • q) + (planeWave (j • q) + planeWave q') =
-        planeWave (q' + j • q + j' • q) := by
-      simp only [planeWave_add]
-      abel
-    have e' (j : ℤ) : planeWave (j • q) + planeWave q' = planeWave (q' + j • q) := by
-      rw [planeWave_add, add_comm]
-    rw [(ha.1.1 q).blochFibre_inverseTerm₂ (ha.1.2 q) (ha.2.1 q) (ha.2.2 q), e, e, e', e', e']
-    rfl
-  all_goals
-    simp only [Finset.mem_union, Finset.mem_image, Finset.mem_singleton, Finset.mem_insert] at hx ⊢
-    aesop
+          g₀ (p' + k₂ • p) ∘ₗ s₂ p' p ∘ₗ g₀ p' :=
+  IsTorusSymbolOn.blochFibre_inverse₂ k k' k₂ hB₀ hT₁ hT₁' hT₂ hg₀ hs₁ hs₁' hs₂
+    (fun _ hx ↦ ⟨⟨torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx,
+        fun i hi ↦ shift_mem_torusSymbolRegularSet (fun j hj ↦ hT (by aesop)) hx⟩,
+      ⟨torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx,
+        shift_mem_torusSymbolRegularSet (fun j hj ↦ hT (by simp_all)) hx⟩,
+      ⟨torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx,
+        shift_mem_torusSymbolRegularSet (fun j hj ↦ hT (by simp_all)) hx⟩,
+      torusSymbolRegularSet_anti (fun j hj ↦ hT (by simp_all)) hx⟩)
+    fun _ _ _ hq ↦ ⟨⟨hq, fun i _ ↦ ⟨hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 i⟩⟩,
+      ⟨hq, hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k'⟩,
+      ⟨hq, hq.1, AddSubgroup.add_zsmul_notMem_zmultiples hq.2 k⟩, hq⟩
 
 end InverseSymbols
 

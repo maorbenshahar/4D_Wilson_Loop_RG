@@ -373,6 +373,9 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityCross (n : ℕ) :
     @HasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.isTorusFibreSymbolAlong.{0, 0, 0, 0, 0, 0, 0}
   have _ := @IsTorusSymbolOn.map₂_shift.{0, 0, 0, 0, 0}
+  -- the rules for the symbols of the fibres of composites, for the fibre symbols of the vertices
+  have _ := @IsTorusSymbolOn.blochFibre_leibniz.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsTorusSymbolOn.blochFibre_inverse.{0, 0, 0, 0, 0, 0, 0}
   have _ := @IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag.{0, 0, 0}
   sorry
 
