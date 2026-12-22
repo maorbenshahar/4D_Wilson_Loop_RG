@@ -224,7 +224,7 @@ theorem isTorusSymbolOf_bareFeynmanGaugeFactorPropagator
   periodic_left _ _ _ _ := rfl
   periodic_right _ _ _ _ := rfl
   continuousOn := continuousOn_const
-  eventually_apply_torusMomentum := .of_forall fun K q _ q' _ ↦ by
+  eventually_apply_torusMomentum := .of_forall fun K q q' _ ↦ by
     simp only [bareFeynmanGaugeFactorFamily_zero, Ring.inverse_one,
       ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id, RealForm.extend_id, blochFibre_id]
 

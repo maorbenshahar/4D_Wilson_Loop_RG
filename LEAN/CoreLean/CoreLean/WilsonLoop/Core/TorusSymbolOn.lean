@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.TorusSymbol
+import CoreLean.WilsonLoop.Core.TorusStep
 
 /-!
 # Symbols on the momenta, with a regular set and a set of pairs of labels
@@ -10,15 +10,15 @@ of the pairs of labels in a set `L_a` of the torus `(ℤ/K_a)^ι` (`IsTorusSymbo
 Two readings are used:
 
 * the symbols of the one-loop integrands (`IsTorusSymbolAlong`), continuous off the singular points
-  `p ≡ 0`, `p' ≡ -kp`, `k ∈ S`, and read at the labels `q ≠ 0`, `q' ∉ ℤq`
-  (`isTorusSymbolAlong_iff_isTorusSymbolOn`);
+  `p ≡ 0`, `p' ≡ -kp`, `k ∈ S`, and read at the labels `q ≠ 0`, `q' ∉ ℤq` (an abbreviation of
+  `IsTorusSymbolOn`, `Core/TorusSymbol.lean`);
 * the fibre symbols of the local operators of the levels and of their vertices
   (`IsTorusFibreSymbolAlong`), continuous everywhere and read at every pair of labels.
 
 The calculus of the symbols (images, sums, products, composites along a shift of the internal
-momentum, restrictions of the filter and of the readings) is proved here for every reading.  The
-symbols of the one-loop integrands still carry their own copy of it (`Core/TorusSymbol.lean`),
-until `IsTorusSymbolAlong` is derived from `IsTorusSymbolOn`.
+momentum, restrictions of the filter and of the readings) is proved here for every reading; the
+two readings are abbreviations of `IsTorusSymbolOn` (`Core/TorusSymbol.lean`,
+`Core/TorusFibreSymbol.lean`), whose rules are derived from it.
 
 ## Main definitions
 
@@ -27,7 +27,6 @@ until `IsTorusSymbolAlong` is derived from `IsTorusSymbolOn`.
 
 ## Main statements
 
-* `isTorusSymbolAlong_iff_isTorusSymbolOn`: the symbols of the one-loop integrands.
 * `IsTorusSymbolOn.mono`, `IsTorusSymbolOn.filter_mono`, `IsTorusSymbolOn.comap`,
   `IsTorusSymbolOn.of_comap`: restrictions of the readings and of the filter.
 * `IsTorusSymbolOn.map`, `IsTorusSymbolOn.map₂`, `IsTorusSymbolOn.sum`, `IsTorusSymbolOn.pi`, …:
@@ -54,9 +53,9 @@ variable {ι : Type*} {E : Type*} [TopologicalSpace E] {α : Type*} (l : Filter 
 momentum `p`, jointly continuous on `R`, and eventually along `l` it is `g_a(q', q)` at the
 momenta `(p_{q'}, p_q)` (`torusMomentum`) of the pairs of labels `(q', q)` in `L_a`.
 
-The symbols of the one-loop integrands (`IsTorusSymbolAlong`) are those continuous off their
-singular points and read at `q ≠ 0`, `q' ∉ ℤq` (`isTorusSymbolAlong_iff_isTorusSymbolOn`); the
-fibre symbols (`IsTorusFibreSymbolAlong`) those continuous everywhere and read at every pair. -/
+The symbols of the one-loop integrands (`IsTorusSymbolAlong`, an abbreviation) are those
+continuous off their singular points and read at `q ≠ 0`, `q' ∉ ℤq`; the fibre symbols
+(`IsTorusFibreSymbolAlong`) those continuous everywhere and read at every pair. -/
 structure IsTorusSymbolOn (R : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι))
     (L : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → Prop)
     (g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E)
@@ -78,15 +77,6 @@ variable {l K} {R R' R'' : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)}
   {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
   {g' : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → F}
   {M' : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
-
-/-- **The symbols of the one-loop integrands** (`IsTorusSymbolAlong`) are the symbols continuous on
-the regular set of `S` and read at the labels `q ≠ 0`, `q' ∉ ℤq`. -/
-theorem isTorusSymbolAlong_iff_isTorusSymbolOn [Fintype ι] {S : Finset ℤ} :
-    IsTorusSymbolAlong l K S g M ↔ IsTorusSymbolOn l K (torusSymbolRegularSet S)
-      (fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q) g M :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3, by filter_upwards [h.4] with a ha q q' h using ha q h.1 q' h.2⟩,
-    fun h ↦ ⟨h.1, h.2, h.3, by
-      filter_upwards [h.4] with a ha q hq q' hq' using ha q q' ⟨hq, hq'⟩⟩⟩
 
 namespace IsTorusSymbolOn
 

@@ -562,7 +562,8 @@ theorem tendsto_windowBareLevelSymbol_sub_bareCosetSymbol [ConnectedSpace G.carr
         hM.eventually_apply_torusMomentum] with m hm hMm s hs hsy
     calc ‖bareFeynmanGaugeIntegrand G.lieInput_of_compactSpace (θ m) (planeWave s)‖
         = ‖M (torusMomentum s) (torusMomentum (θ m))‖ :=
-          congrArg _ (hMm (θ m) (hθ0 m hm) s fun h' ↦ hs (planeWave_mem_zmultiples_iff.2 h')).symm
+          congrArg _ (hMm (θ m) s
+            ⟨hθ0 m hm, fun h' ↦ hs (planeWave_mem_zmultiples_iff.2 h')⟩).symm
       _ = ‖M y (WithLp.toLp 2 x)‖ := by rw [hsy, ← toLp_momentum, hθx m hm]
       _ ≤ _ := le_rfl
   have h := (Scales.tendsto_inv_pow_smul_sum_omittedFibres_torusChain (𝕜 := ℂ)

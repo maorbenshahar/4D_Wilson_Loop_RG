@@ -91,10 +91,10 @@ theorem comp_neg (h : IsTorusSymbolAlong l K S g M) :
       rw [smul_neg, ← neg_add, momentumDist_neg]
       exact hx.2 k hk
   eventually_apply_torusMomentum := by
-    filter_upwards [h.eventually_apply_torusMomentum] with a hK q hq q' hq'
+    filter_upwards [h.eventually_apply_torusMomentum] with a hK q q' ⟨hq, hq'⟩
     have hq'' : -q' ∉ AddSubgroup.zmultiples (-q) := by
       rwa [AddSubgroup.zmultiples_neg, neg_mem_iff]
-    rw [← hK (-q) (neg_ne_zero.2 hq) (-q') hq'',
+    rw [← hK (-q) (-q') ⟨neg_ne_zero.2 hq, hq''⟩,
       ← h.periodic_left _ (torusMomentum_neg_add_mem_cubicLattice q'),
       ← h.periodic_right _ (torusMomentum_neg_add_mem_cubicLattice q)]
     simp
@@ -125,7 +125,7 @@ theorem HasFibreSymbol.isTorusSymbolAlong_external [TopologicalSpace ((D → V) 
       fun _ p ↦ s p := by
   refine ⟨fun _ _ _ _ ↦ rfl, fun ℓ hℓ _ p ↦ hper ℓ hℓ p,
     hcont.comp continuous_snd.continuousOn fun x hx ↦ hx.1, ?_⟩
-  filter_upwards [h] with a hK q _ q' _
+  filter_upwards [h] with a hK q q' _
   exact (hK q).symm
 
 /-- **The symbol of the solution of a fibre equation** (Supplement `S-sec:symbols`, "Symbols":
@@ -155,7 +155,7 @@ theorem IsTorusSymbolAlong.blochFibre_of_comp_eq [Finite D'] [FiniteDimensional 
   refine ((hA'.map₂ hF LinearMap.continuous_uncurry_comp).congr_of_eventually ?_)
   filter_upwards [hT, hA.eventually_apply_torusMomentum, hAT] with a hTa hAa hATa q hq q' hq'
   have hu : IsUnit (blochFibre (c' a) (c' a) (planeWave q) (A a)) :=
-    hAa q hq q' hq' ▸ hs _ (momentumDist_torusMomentum_pos_iff.2 hq)
+    hAa q q' ⟨hq, hq'⟩ ▸ hs _ (momentumDist_torusMomentum_pos_iff.2 hq)
   rw [← hATa, hTa.blochFibre_comp, ← LinearMap.comp_assoc, ← Module.End.mul_eq_comp,
     Ring.inverse_mul_cancel _ hu, Module.End.one_eq_id, LinearMap.id_comp]
 

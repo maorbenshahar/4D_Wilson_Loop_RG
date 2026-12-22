@@ -369,8 +369,8 @@ theorem isTorusSymbolAlong_blochFibre_extendHom_of_comp_realBlochProj (S : Finse
   periodic_left _ _ _ _ := rfl
   periodic_right _ _ _ _ := rfl
   continuousOn := continuousOn_const
-  eventually_apply_torusMomentum := .of_forall fun a q _ _ hq' ↦
-    (blochFibre_extendHom_eq_zero_of_comp_realBlochProj (c a) (c' a) (hρ a) (hf a q) hq').symm
+  eventually_apply_torusMomentum := .of_forall fun a q _ hq ↦
+    (blochFibre_extendHom_eq_zero_of_comp_realBlochProj (c a) (c' a) (hρ a) (hf a q) hq.2).symm
 
 end CosetSymbol
 
@@ -411,7 +411,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_add_realBlochProj
       fun p' _ ↦ s₀ p' := by
   refine ⟨fun ℓ hℓ p' _ ↦ hper ℓ hℓ p', fun _ _ _ _ ↦ rfl,
     hcont.comp continuous_fst.continuousOn fun x hx ↦ by simpa using hx.2 0 (by simp), ?_⟩
-  filter_upwards [hs] with a hK q _ q' hq'
+  filter_upwards [hs] with a hK q q' ⟨_, hq'⟩
   set P := (ρ a).realBlochProj (planeWave q) ((planeWave q).blochPair 0)
   set σ := translation ℂ V' (Site (K a)) (Y a)
   have hq'0 : 0 < momentumDist (torusMomentum q') :=

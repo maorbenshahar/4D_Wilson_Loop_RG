@@ -253,7 +253,7 @@ theorem isTorusSymbolAlong_blochFibre_extendHom_one (S : Finset ℤ) :
   periodic_left _ _ _ _ := rfl
   periodic_right _ _ _ _ := rfl
   continuousOn := continuousOn_const
-  eventually_apply_torusMomentum := .of_forall fun a _ _ q' _ ↦ by
+  eventually_apply_torusMomentum := .of_forall fun a _ q' _ ↦ by
     simp only [ContinuousLinearMap.toLinearMap_one, RealForm.extendHom_self, Module.End.one_eq_id,
       RealForm.extend_id, blochFibre_id]
 

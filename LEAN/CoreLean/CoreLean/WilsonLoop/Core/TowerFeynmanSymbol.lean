@@ -273,7 +273,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one (n : 
   continuousOn := ((P.continuous_levelFeynmanSymbol n).comp continuous_fst).continuousOn
   eventually_apply_torusMomentum := by
     filter_upwards [P.hasFibreSymbol_chainGaugeInvariantHessian_one_add_comp_adjoint n]
-      with m hm q _ q' hq'
+      with m hm q q' ⟨_, hq'⟩
     have h₀ := blochFibre_extend_realBlochProj_blochPair_zero
       (P.towerBondChart n m 0 (Nat.zero_le _))
       (ρ := P.levelBondRep n m (AddMonoidHom.id _) 0)

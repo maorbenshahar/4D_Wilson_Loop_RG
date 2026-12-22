@@ -114,7 +114,7 @@ theorem of_eventually_eq
     periodic_right := fun ℓ' hℓ' _ p ↦ by rw [hper ℓ' hℓ' p]
     continuousOn := (hcont u u' ℓ).comp continuous_snd.continuousOn fun x hx ↦ hx.1
     eventually_apply_torusMomentum := by
-      filter_upwards [h] with a ha q _ _ _
+      filter_upwards [h] with a ha q _ _
       rw [ha] }
 
 /-- **The bilinear symbol of a family which agrees eventually with one that has a symbol.** -/

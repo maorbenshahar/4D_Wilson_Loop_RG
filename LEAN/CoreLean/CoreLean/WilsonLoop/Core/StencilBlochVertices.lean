@@ -813,13 +813,13 @@ coefficients (`IsDecimatedBondLocalStencil`) in the fine charts `cf` of the sour
 the target, the target torus `(ℤ/N'_a)^4` read on that of the fields and on that of the bonds
 through decimations `ι₀_a`, `ι_a` which map the residue of `z ∈ ℤ⁴` to those of `L₀ z` and `L z`;
 and let the charts `c`, `c'`, `cz` of the translations of the coarse tori on the fields and on the
-bonds be affine over the fine charts (`FundamentalChart.IsAffineIntOver`).  Then the vertices of
-`G` at the Bloch waves have the symbols `stencilBlochSymbol` and `stencilBlochSymbol₂` of the
-stencil, with the fields read at the decimated offsets `L₀ o'` of the target cell
-(`stencilReading`) and the bonds at the decimated offsets `L o'` (`stencilSlots`), continuous
-trigonometric polynomials, the same on all the large tori (`HasBlochVertexSymbolsAlong`): the
-vertices are the decimated stencils of the vertices of the coefficients at the values of the
-Bloch waves on the slots, at every label and every plane wave
+bonds be affine over the fine charts (`FundamentalChart.IsAffineIntOver`).  Then, eventually
+along `l`, the vertices of `G` at the Bloch waves have the symbols `stencilBlochSymbol` and
+`stencilBlochSymbol₂` of the stencil, with the fields read at the decimated offsets `L₀ o'` of
+the target cell (`stencilReading`) and the bonds at the decimated offsets `L o'`
+(`stencilSlots`), continuous trigonometric polynomials, the same on all the large tori
+(`HasBlochVertexSymbolsAlong`): the vertices are the decimated stencils of the vertices of the
+coefficients at the values of the Bloch waves on the slots, at every label and every plane wave
 (`eventually_blochFibre_complexDerivMap_eq_stencilBlochSymbol`,
 `eventually_blochFibre_complexDeriv₂Map_eq_stencilBlochSymbol₂`), with no singular point
 (`hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`).  Only the base cell of the target is

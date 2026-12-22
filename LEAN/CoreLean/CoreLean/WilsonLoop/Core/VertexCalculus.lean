@@ -224,7 +224,7 @@ theorem HasFibreSymbol.isTorusSymbolAlong {T : ∀ a, (Y a → V') →ₗ[ℂ] (
       fun p' _ ↦ s p' := by
   refine ⟨fun ℓ hℓ p' _ ↦ hper ℓ hℓ p', fun _ _ _ _ ↦ rfl,
     hcont.comp continuous_fst.continuousOn fun x hx ↦ by simpa using hx.2 0 (by simp), ?_⟩
-  filter_upwards [h] with a hK q _ q' _
+  filter_upwards [h] with a hK q q' _
   exact (hK q').symm
 
 /-- **A map commuting with the translations shifts the quasi-momenta by `ψ_{0 q} = 0`**, the

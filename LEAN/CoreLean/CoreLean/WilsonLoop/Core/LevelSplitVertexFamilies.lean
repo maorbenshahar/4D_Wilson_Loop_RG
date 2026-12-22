@@ -163,7 +163,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one (n j : ℕ)
   continuousOn := continuousOn_const
   eventually_apply_torusMomentum := by
     filter_upwards [(P.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one n j
-      hj).eventually_apply_torusMomentum] with m hm q hq q' hq'
+      hj).eventually_apply_torusMomentum] with m hm q q' ⟨hq, hq'⟩
     set Q := P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) 1 j
     set e := cellForm (Fin 4 × Site (P.levelSize n m j))
     set c := P.towerBondChart n m j hj
@@ -174,7 +174,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one (n j : ℕ)
     have hT : (translation ℂ 𝔤ᶜ _ _).IsIntertwiningMap (translation ℂ 𝔤ᶜ _ _) (1 - e.extend Q) :=
       ((translation ℂ 𝔤ᶜ _ _).isIntertwiningMap_id).sub hQ
     have hR : blochFibre c c (planeWave q') (1 - e.extend Q) = 1 - R := by
-      rw [blochFibre_sub, Module.End.one_eq_id, blochFibre_id, ← hm q hq q' hq']
+      rw [blochFibre_sub, Module.End.one_eq_id, blochFibre_id, ← hm q q' ⟨hq, hq'⟩]
       rfl
     have hRR : (1 - R) * (1 - R) = 1 - R := by
       rw [sub_mul, one_mul, mul_sub, mul_one, Module.End.mul_eq_comp,
@@ -184,7 +184,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one (n j : ℕ)
       simp only [cosetLevelSplitProj, ← RealForm.extendAlgHom_apply, ← Module.End.mul_eq_comp,
         map_add, map_mul, map_sub, map_one, Q]
     simp only [hext, blochFibre_add, Module.End.mul_eq_comp]
-    rw [(hT.comp hT).blochFibre_comp, hT.blochFibre_comp, hR, ← hm q hq q' hq',
+    rw [(hT.comp hT).blochFibre_comp, hT.blochFibre_comp, hR, ← hm q q' ⟨hq, hq'⟩,
       ← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp]
     change 1 = (1 - R) * ((1 - R) * (1 - R)) + R
     rw [hRR, hRR, sub_add_cancel]

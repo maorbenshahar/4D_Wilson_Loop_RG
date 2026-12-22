@@ -35,7 +35,12 @@ bilinear symbol of `D²F(0)` at the Bloch waves (`exists_hasBlochSymbol₂Along_
 (`isEquivariantNear_chainConstraintMap`, `isEquivariantNear_chainCriticalityMap`), so that the
 transposes act through their fibres at the trivial character; what is left are the bilinear
 symbols of `D²F₁(0)` and `D²F₂(0)` (`exists_hasBlochSymbol₂Along_chainConstraintMap`,
-`exists_hasBlochSymbol₂Along_chainCriticalityMap`, **sorried**).
+`exists_hasBlochSymbol₂Along_chainCriticalityMap`).  These rest on three sorried steps: the
+symbols of the second derivatives of the bond-local maps on the large tori
+(`eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`), and the two terms `Π(0)D²J(0)`
+and `DΠ(0)[a](DJ(0)b) + DΠ(0)[b](DJ(0)a)` of `D²F₂(0)`
+(`exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`,
+`exists_hasBlochSymbol₂Along_chainCriticalityCross`).
 
 ## Main definitions
 
@@ -54,9 +59,12 @@ symbols of `D²F₁(0)` and `D²F₂(0)` (`exists_hasBlochSymbol₂Along_chainCo
 * `ZeroCouplingSetting.chainLandauMap_eq`: `F = E₁ᵀ ∘ F₁ + E₂ᵀ ∘ F₂ + E₃ᵀE₃`, by continuous linear
   maps (`chainLandauGaugeTerm`).
 * `ZeroCouplingSetting.complexFDeriv₂_chainLandauMap`: `D²F(0) = E₁ᵀD²F₁(0) + E₂ᵀD²F₂(0)`.
+* `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`,
+  `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainCriticalityCross`: the two terms of
+  `D²F₂(0)` have bilinear symbols at the Bloch waves (**sorried**).
 * `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainConstraintMap`,
   `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainCriticalityMap`: `D²F₁(0)` and `D²F₂(0)`
-  have bilinear symbols at the Bloch waves (**sorried**).
+  have bilinear symbols at the Bloch waves.
 * `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainLandauMap`: so does `D²F(0)`.
 
 ## References
@@ -295,7 +303,7 @@ lattice, followed by the projection `Π(0)` onto the kernel of the average of th
 bilinear symbol on the cells of the fine lattice (`HasBlochSymbol₂Along`).
 
 The planned proof: `D²J(0)` is bond-local
-(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`), and `Π(0) = 1 - QᵀQ(QQᵀ)⁻¹`
+(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`), and `Π(0) = 1 - Qᵀ(QQᵀ)⁻¹Q`
 has the fibre symbol of the composites, adjoints and inverse of the symbol of `Q = Q(1)`, whose
 Gram symbol is invertible at every momentum (`HasBlochSymbol₂Along.compr₂`). -/
 theorem exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent (n : ℕ) :
@@ -321,8 +329,7 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent (n : ℕ) :
 the Bloch waves** (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i); **sorried**): for
 every step `n + 1`, the complex extension of `(a, b) ↦ DΠ(0)[a](DJ(0)b) + DΠ(0)[b](DJ(0)a)`, `Π(X)`
 the projection onto the kernel of the average of the tower at `X` and `J` the current of the fine
-lattice, has a bilinear symbol on the cells of the fine lattice (`HasBlochSymbol₂Along`), with no
-singular point but `p ≡ 0`.
+lattice, has a bilinear symbol on the cells of the fine lattice (`HasBlochSymbol₂Along`).
 
 The planned proof: `DΠ(0)[ψ_{-q}u](DJ(0)ψ_q u')` is the fibre at the label `q' = q` of the vertex
 of `Π` at the Bloch wave of `-q`, applied to the fibre of `DJ(0) = 𝐇(1)`.  Near `0`,

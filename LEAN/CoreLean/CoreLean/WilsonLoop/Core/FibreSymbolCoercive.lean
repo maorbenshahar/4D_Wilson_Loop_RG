@@ -79,7 +79,7 @@ theorem HasFibreSymbol.isTorusSymbolAlong_of_continuousOn
   continuousOn := hs.comp continuous_fst.continuousOn fun x hx h0 ↦ by
     simpa using hx.2 0 h0
   eventually_apply_torusMomentum := by
-    filter_upwards [h] with a ha q _ q' _
+    filter_upwards [h] with a ha q q' _
     exact (ha q').symm
 
 /-- **A continuous periodic fibre symbol is a symbol on the labels with no singular point**: it is

@@ -136,7 +136,7 @@ theorem mapsTo_torusSymbolRegularSet [Nontrivial ι] [l.NeBot] (h : IsTorusSymbo
     rw [← momentumDist_torusMomentum_pos_iff, ← momentumDist_add_of_mem hlat, sub_add_cancel]
     exact ha
   simp only [uncurry_apply_pair]
-  rw [h.apply_eq_of_sub_mem hlat' hlat, hM q hq0 q' (hq a hK1)]
+  rw [h.apply_eq_of_sub_mem hlat' hlat, hM q q' ⟨hq0, hq a hK1⟩]
   exact hga q hq0 q' (hq a hK1)
 
 /-- **A symbol of a family is unique off its singular points** (Supplement `S-sec:symbols`,

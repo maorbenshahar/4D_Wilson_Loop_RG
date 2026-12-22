@@ -46,13 +46,8 @@ theorem congr_of_eventually {E : Type*} [TopologicalSpace E]
     {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} (h : IsTorusSymbolAlong l K S g M)
     (hg : ∀ᶠ a in l, ∀ q : ι → ZMod (K a), q ≠ 0 → ∀ q' ∉ AddSubgroup.zmultiples q,
       g a q' q = g₁ a q' q) :
-    IsTorusSymbolAlong l K S g₁ M where
-  periodic_left := h.periodic_left
-  periodic_right := h.periodic_right
-  continuousOn := h.continuousOn
-  eventually_apply_torusMomentum := by
-    filter_upwards [h.eventually_apply_torusMomentum, hg] with a hK hga q hq q' hq'
-    rw [hK q hq q' hq', hga q hq q' hq']
+    IsTorusSymbolAlong l K S g₁ M :=
+  IsTorusSymbolOn.congr' h (hg.mono fun _ ha q' q hq ↦ ha q hq.1 q' hq.2) fun _ _ ↦ rfl
 
 section MonoidWithZero
 
@@ -70,8 +65,8 @@ theorem ringInverse (h : IsTorusSymbolAlong l K S g M)
   periodic_right ℓ hℓ p' p := by rw [h.periodic_right ℓ hℓ]
   continuousOn := h.continuousOn.ringInverse hM
   eventually_apply_torusMomentum := by
-    filter_upwards [h.eventually_apply_torusMomentum] with a hK q hq q' hq'
-    rw [hK q hq q' hq']
+    filter_upwards [h.eventually_apply_torusMomentum] with a hK q q' hq
+    rw [hK q q' hq]
 
 end MonoidWithZero
 
@@ -112,8 +107,8 @@ theorem blochFibre_ringInverse {D W : Type*} [AddCommGroup W] [Module k W]
       fun p' p ↦ Ring.inverse (M p' p) := by
   have h' := h.moduleEnd_ringInverse hM
   refine ⟨h'.periodic_left, h'.periodic_right, h'.continuousOn, ?_⟩
-  filter_upwards [h'.eventually_apply_torusMomentum, hU] with a hK hUa q hq q' hq'
-  rw [hK q hq q' hq', (hT a q).blochFibre_ringInverse (hUa q)]
+  filter_upwards [h'.eventually_apply_torusMomentum, hU] with a hK hUa q q' hq
+  rw [hK q q' hq, (hT a q).blochFibre_ringInverse (hUa q)]
 
 end IsTorusSymbolAlong
 

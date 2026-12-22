@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.TorusStep
+import CoreLean.WilsonLoop.Core.TorusSymbolOn
 
 /-!
 # Symbols on the momenta of functions on the tori
@@ -80,6 +80,15 @@ theorem torusSymbolRegularSet_anti {S S' : Finset ℤ} (hS : S ⊆ S') :
       torusSymbolRegularSet S :=
   fun _ hx ↦ ⟨hx.1, fun k hk ↦ hx.2 k (hS hk)⟩
 
+/-- **The regular set of the shifted singular points is the preimage under the shift**: `(p', p)`
+is regular for the singular points `j + k`, `j ∈ S`, iff `(p' + kp, p)` is regular for `S`. -/
+theorem mem_torusSymbolRegularSet_image_add_iff {S : Finset ℤ} {k : ℤ}
+    {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} :
+    x ∈ torusSymbolRegularSet (S.image (· + k)) ↔
+      (x.1 + k • x.2, x.2) ∈ torusSymbolRegularSet S := by
+  simp only [mem_torusSymbolRegularSet, Finset.forall_mem_image, add_smul, add_right_comm _ (k • _),
+    add_assoc]
+
 /-- Where `0` is a singular point, the internal momentum of a regular pair is `≢ 0`. -/
 theorem momentumDist_fst_pos_of_mem_torusSymbolRegularSet {S : Finset ℤ} (hS : 0 ∈ S)
     {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} (hx : x ∈ torusSymbolRegularSet S) :
@@ -94,22 +103,15 @@ momentum `p`, continuous where `p ≢ 0` and `p' ≢ -kp` for `k ∈ S` modulo `
 along `l` it is `g_a(q', q)` at the momenta `(p_{q'}, p_q)` (`torusMomentum`) of the labels `q ≠ 0`
 and `q' ∉ ℤq` of the torus `(ℤ/K_a)^ι`.
 
-The family of all the tori, `K : ℕ+` along `atTop`, is `IsTorusSymbolOf`; the tori of a chain of
+This is `IsTorusSymbolOn` on the regular set `torusSymbolRegularSet S`, read at the pairs of
+labels with `q ≠ 0` and `q' ∉ ℤq`, so the calculus of `IsTorusSymbolOn` applies to it.  The
+family of all the tori, `K : ℕ+` along `atTop`, is `IsTorusSymbolOf`; the tori of a chain of
 lattices, whose sides grow along the chain, are another.  The regular set is that of
 `IsInfiniteVolumeIntegrand S`. -/
-structure IsTorusSymbolAlong (S : Finset ℤ) (g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E)
-    (M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E) : Prop where
-  /-- `M` is periodic modulo `2π ℤ^ι` in the internal momentum. -/
-  periodic_left : ∀ ℓ ∈ EuclideanSpace.cubicLattice ι π, ∀ p' p, M (p' + ℓ) p = M p' p
-  /-- `M` is periodic modulo `2π ℤ^ι` in the external momentum. -/
-  periodic_right : ∀ ℓ ∈ EuclideanSpace.cubicLattice ι π, ∀ p' p, M p' (p + ℓ) = M p' p
-  /-- `M` is jointly continuous where `p ≢ 0` and `p' ≢ -kp` for `k ∈ S`, modulo `2π`
-  (`continuousOn_torusSymbolRegularSet`). -/
-  continuousOn : ContinuousOn (uncurry M)
-    {x | 0 < momentumDist x.2 ∧ ∀ k ∈ S, 0 < momentumDist (x.1 + k • x.2)}
-  /-- Eventually along `l`, `M` is `g` at the momenta of the labels `q ≠ 0`, `q' ∉ ℤq`. -/
-  eventually_apply_torusMomentum : ∀ᶠ a in l, ∀ q : ι → ZMod (K a), q ≠ 0 →
-    ∀ q' ∉ AddSubgroup.zmultiples q, M (torusMomentum q') (torusMomentum q) = g a q' q
+abbrev IsTorusSymbolAlong (S : Finset ℤ) (g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E)
+    (M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E) : Prop :=
+  IsTorusSymbolOn l K (torusSymbolRegularSet S)
+    (fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q) g M
 
 /-- **`M` is a symbol of the family `g` of functions on the labels of the tori** `(ℤ/K)^ι`, on the
 tori of large side (`IsTorusSymbolAlong` for the family of all the tori, `K : ℕ+` along `atTop`):
@@ -119,18 +121,13 @@ abbrev IsTorusSymbolOf (S : Finset ℤ) (g : ∀ K : ℕ+, (ι → ZMod K) → (
     (M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E) : Prop :=
   IsTorusSymbolAlong atTop (fun K : ℕ+ ↦ (K : ℕ)) S g M
 
-namespace IsTorusSymbolAlong
-
 variable {l K} {S S' : Finset ℤ} {F G : Type*} [TopologicalSpace F] [TopologicalSpace G]
   {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
   {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
   {g' : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → F}
   {M' : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F}
 
-/-- A symbol is continuous on its regular set (the field `continuousOn`, read on the named set). -/
-theorem continuousOn_torusSymbolRegularSet (h : IsTorusSymbolAlong l K S g M) :
-    ContinuousOn (uncurry M) (torusSymbolRegularSet S) :=
-  h.continuousOn
+namespace IsTorusSymbolAlong
 
 /-- **At fixed momenta, a family with a symbol is eventually the value of the symbol there**
 (Supplement `S-sec:symbols`, "Symbols": the integrands "whose symbols do not depend on `K`"): if
@@ -138,34 +135,26 @@ theorem continuousOn_torusSymbolRegularSet (h : IsTorusSymbolAlong l K S g M) :
 and `q' ∉ ℤq` of momenta `x` and `y`. -/
 theorem eventually_apply_eq (h : IsTorusSymbolAlong l K S g M) (x y : EuclideanSpace ℝ ι) :
     ∀ᶠ a in l, ∀ q q' : ι → ZMod (K a), q ≠ 0 → q' ∉ AddSubgroup.zmultiples q →
-      torusMomentum q = x → torusMomentum q' = y → g a q' q = M y x := by
-  filter_upwards [h.eventually_apply_torusMomentum] with a ha q q' hq hq' hx hy
-  rw [← ha q hq q' hq', hx, hy]
+      torusMomentum q = x → torusMomentum q' = y → g a q' q = M y x :=
+  (IsTorusSymbolOn.eventually_apply_eq h x y).mono fun _ ha q q' hq hq' ↦ ha q q' ⟨hq, hq'⟩
 
 /-- **A family with a symbol is eventually bounded at fixed momenta** off the singular points, by
 the norm of the symbol there (`eventually_apply_eq`). -/
 theorem eventually_norm_le [Norm E] (h : IsTorusSymbolAlong l K S g M) (x y : EuclideanSpace ℝ ι) :
     ∀ᶠ a in l, ∀ q q' : ι → ZMod (K a), q ≠ 0 → q' ∉ AddSubgroup.zmultiples q →
-      torusMomentum q = x → torusMomentum q' = y → ‖g a q' q‖ ≤ ‖M y x‖ := by
-  filter_upwards [h.eventually_apply_eq x y] with a ha q q' hq hq' hx hy
-  rw [ha q q' hq hq' hx hy]
+      torusMomentum q = x → torusMomentum q' = y → ‖g a q' q‖ ≤ ‖M y x‖ :=
+  (IsTorusSymbolOn.eventually_norm_le h x y).mono fun _ ha q q' hq hq' ↦ ha q q' ⟨hq, hq'⟩
 
 /-- **A symbol is a symbol with more singular points.** -/
-theorem mono (h : IsTorusSymbolAlong l K S g M) (hS : S ⊆ S') :
-    IsTorusSymbolAlong l K S' g M where
-  periodic_left := h.periodic_left
-  periodic_right := h.periodic_right
-  continuousOn := h.continuousOn.mono (torusSymbolRegularSet_anti hS)
-  eventually_apply_torusMomentum := h.eventually_apply_torusMomentum
+theorem mono (h : IsTorusSymbolAlong l K S g M) (hS : S ⊆ S') : IsTorusSymbolAlong l K S' g M :=
+  IsTorusSymbolOn.mono h (torusSymbolRegularSet_anti hS) fun _ _ _ ↦ id
 
 /-- **A symbol of a family is a symbol of every family with the same values.** -/
 theorem congr (h : IsTorusSymbolAlong l K S g M)
     {g₁ : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
     (hg : ∀ a q' q, g a q' q = g₁ a q' q) {M₁ : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
-    (hM : ∀ p' p, M p' p = M₁ p' p) : IsTorusSymbolAlong l K S g₁ M₁ := by
-  obtain rfl : g = g₁ := funext fun a ↦ funext fun q' ↦ funext (hg a q')
-  obtain rfl : M = M₁ := funext fun p' ↦ funext (hM p')
-  exact h
+    (hM : ∀ p' p, M p' p = M₁ p' p) : IsTorusSymbolAlong l K S g₁ M₁ :=
+  IsTorusSymbolOn.congr h hg hM
 
 /-- **A symbol of a family is a symbol of every family with eventually the same values** along
 `l`. -/
@@ -173,46 +162,25 @@ theorem congr' (h : IsTorusSymbolAlong l K S g M)
     {g₁ : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
     (hg : ∀ᶠ a in l, ∀ q' q, g a q' q = g₁ a q' q)
     {M₁ : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
-    (hM : ∀ p' p, M p' p = M₁ p' p) : IsTorusSymbolAlong l K S g₁ M₁ := by
-  obtain rfl : M = M₁ := funext fun p' ↦ funext (hM p')
-  exact
-    { periodic_left := h.periodic_left
-      periodic_right := h.periodic_right
-      continuousOn := h.continuousOn
-      eventually_apply_torusMomentum := by
-        filter_upwards [h.eventually_apply_torusMomentum, hg] with a ha hga q hq q' hq'
-        rw [ha q hq q' hq', hga] }
+    (hM : ∀ p' p, M p' p = M₁ p' p) : IsTorusSymbolAlong l K S g₁ M₁ :=
+  IsTorusSymbolOn.congr' h (hg.mono fun _ ha q' q _ ↦ ha q' q) hM
 
 /-- **A constant is a symbol of the constant family.** -/
 theorem const (S : Finset ℤ) (x : E) :
-    IsTorusSymbolAlong l K S (fun _ _ _ ↦ x) fun (_ _ : EuclideanSpace ℝ ι) ↦ x where
-  periodic_left _ _ _ _ := rfl
-  periodic_right _ _ _ _ := rfl
-  continuousOn := continuousOn_const
-  eventually_apply_torusMomentum := .of_forall fun _ _ _ _ _ ↦ rfl
+    IsTorusSymbolAlong l K S (fun _ _ _ ↦ x) fun (_ _ : EuclideanSpace ℝ ι) ↦ x :=
+  IsTorusSymbolOn.const l K _ _ x
 
 /-- **The image of a symbol under a continuous map is a symbol of the image.** -/
 theorem map (h : IsTorusSymbolAlong l K S g M) {φ : E → F} (hφ : Continuous φ) :
-    IsTorusSymbolAlong l K S (fun a q' q ↦ φ (g a q' q)) fun p' p ↦ φ (M p' p) where
-  periodic_left ℓ hℓ p' p := by rw [h.periodic_left ℓ hℓ]
-  periodic_right ℓ hℓ p' p := by rw [h.periodic_right ℓ hℓ]
-  continuousOn := hφ.comp_continuousOn h.continuousOn
-  eventually_apply_torusMomentum := by
-    filter_upwards [h.eventually_apply_torusMomentum] with a hK q hq q' hq'
-    rw [hK q hq q' hq']
+    IsTorusSymbolAlong l K S (fun a q' q ↦ φ (g a q' q)) fun p' p ↦ φ (M p' p) :=
+  IsTorusSymbolOn.map h hφ
 
 /-- **The image of two symbols under a continuous map of two variables is a symbol.** -/
 theorem map₂ (h : IsTorusSymbolAlong l K S g M) (h' : IsTorusSymbolAlong l K S g' M')
     {φ : E → F → G} (hφ : Continuous (uncurry φ)) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ φ (g a q' q) (g' a q' q))
-      fun p' p ↦ φ (M p' p) (M' p' p) where
-  periodic_left ℓ hℓ p' p := by rw [h.periodic_left ℓ hℓ, h'.periodic_left ℓ hℓ]
-  periodic_right ℓ hℓ p' p := by rw [h.periodic_right ℓ hℓ, h'.periodic_right ℓ hℓ]
-  continuousOn := hφ.comp_continuousOn (h.continuousOn.prodMk h'.continuousOn)
-  eventually_apply_torusMomentum := by
-    filter_upwards [h.eventually_apply_torusMomentum, h'.eventually_apply_torusMomentum]
-      with a hK hK' q hq q' hq'
-    rw [hK q hq q' hq', hK' q hq q' hq']
+      fun p' p ↦ φ (M p' p) (M' p' p) :=
+  IsTorusSymbolOn.map₂ h h' hφ
 
 /-- **The image of two symbols with different singular points under a continuous map of two
 variables is a symbol** (Supplement `S-sec:symbols`, "Symbols"): if `M` is a symbol of `g` with
@@ -231,49 +199,31 @@ theorem map₂_union (h : IsTorusSymbolAlong l K S g M) (h' : IsTorusSymbolAlong
 `p' + p`).  If `M` is a symbol of `g` and `M'` one of `g'`, then `φ(M'(p' + kp, p), M(p', p))` is
 a symbol of `φ(g'_a(q' + kq, q), g_a(q', q))`, singular where `M` is and where `M'` is at the
 shifted momentum: `p' ≡ -(j + k)p`, `j ∈ S'`.  The label `q' + kq` has the momentum `p' + kp`
-modulo `2πℤ^ι` (`torusMomentum_add_zsmul_sub_mem_cubicLattice`).  This is the fibre of a
-composite of an operator which shifts the quasi-momenta by `kψ_q` with one that follows it
+modulo `2πℤ^ι` (`torusMomentum_add_zsmul_sub_mem_cubicLattice`), and it is not in `ℤq` when `q'`
+is not (`IsTorusSymbolOn.map₂_shift`).  This is the fibre of a composite of an operator which
+shifts the quasi-momenta by `kψ_q` with one that follows it
 (`Representation.IsTwistedIntertwiningMap.blochFibre_comp`). -/
 theorem map₂_shift [∀ a, NeZero (K a)] (h : IsTorusSymbolAlong l K S g M)
     (h' : IsTorusSymbolAlong l K S' g' M') (k : ℤ) {φ : F → E → G} (hφ : Continuous (uncurry φ)) :
     IsTorusSymbolAlong l K (S ∪ S'.image (· + k))
       (fun a q' q ↦ φ (g' a (q' + k • q) q) (g a q' q))
-      fun p' p ↦ φ (M' (p' + k • p) p) (M p' p) where
-  periodic_left ℓ hℓ p' p := by
-    rw [h.periodic_left ℓ hℓ, add_right_comm, h'.periodic_left ℓ hℓ]
-  periodic_right ℓ hℓ p' p := by
-    rw [h.periodic_right ℓ hℓ, h'.periodic_right ℓ hℓ, smul_add, ← add_assoc,
-      h'.periodic_left _ (zsmul_mem hℓ k)]
-  continuousOn := by
-    set R := {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι |
-      0 < momentumDist x.2 ∧ ∀ j ∈ S ∪ S'.image (· + k), 0 < momentumDist (x.1 + j • x.2)}
-    have hM : ContinuousOn (fun x ↦ M x.1 x.2) R := h.continuousOn.mono fun x hx ↦
-      ⟨hx.1, fun j hj ↦ hx.2 j (Finset.mem_union_left _ hj)⟩
-    have hM' : ContinuousOn (fun x ↦ M' (x.1 + k • x.2) x.2) R := by
-      refine h'.continuousOn.comp
-        (f := fun x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ (x.1 + k • x.2, x.2))
-        (by fun_prop) fun x hx ↦ ⟨hx.1, fun j hj ↦ ?_⟩
-      have := hx.2 (j + k)
-        (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hj))
-      rwa [add_smul, add_comm (j • x.2), ← add_assoc] at this
-    exact hφ.comp_continuousOn (hM'.prodMk hM)
-  eventually_apply_torusMomentum := by
-    filter_upwards [h.eventually_apply_torusMomentum, h'.eventually_apply_torusMomentum]
-      with a hK hK' q hq q' hq'
-    have hq'' : q' + k • q ∉ AddSubgroup.zmultiples q := fun h ↦
-      hq' (by simpa using sub_mem h (zsmul_mem (AddSubgroup.mem_zmultiples q) k))
-    have hℓ := torusMomentum_add_zsmul_sub_mem_cubicLattice q' q k
-    rw [hK q hq q' hq', ← hK' q hq _ hq'', ← h'.periodic_left _ hℓ, add_sub_cancel]
+      fun p' p ↦ φ (M' (p' + k • p) p) (M p' p) :=
+  IsTorusSymbolOn.map₂_shift h h' k hφ
+    (fun _ hx ↦ ⟨torusSymbolRegularSet_anti Finset.subset_union_left hx,
+      mem_torusSymbolRegularSet_image_add_iff.1 (torusSymbolRegularSet_anti
+        Finset.subset_union_right hx)⟩)
+    fun _ _ q hq ↦ ⟨hq, hq.1,
+      mt (AddSubgroup.add_mem_cancel_right _ (zsmul_mem (AddSubgroup.mem_zmultiples q) k)).1 hq.2⟩
 
 /-- **A symbol read at a shifted internal momentum**: if `M` is a symbol of `g`, then
 `M(p' + kp, p)` is a symbol of `g_a(q' + kq, q)`, singular at the shifted singular points
-(`IsTorusSymbolAlong.map₂_shift` with a constant). -/
+(`IsTorusSymbolOn.shift`). -/
 theorem shift [∀ a, NeZero (K a)] (h : IsTorusSymbolAlong l K S g M) (k : ℤ) :
     IsTorusSymbolAlong l K (S.image (· + k)) (fun a q' q ↦ g a (q' + k • q) q)
-      fun p' p ↦ M (p' + k • p) p := by
-  simpa only [Finset.empty_union] using
-    (IsTorusSymbolAlong.const (l := l) (K := K) ∅ ()).map₂_shift h k
-      (φ := fun x (_ : Unit) ↦ x) continuous_fst
+      fun p' p ↦ M (p' + k • p) p :=
+  IsTorusSymbolOn.shift h k (fun _ ↦ mem_torusSymbolRegularSet_image_add_iff.1) fun _ _ q hq ↦
+    ⟨hq.1, mt (AddSubgroup.add_mem_cancel_right _ (zsmul_mem (AddSubgroup.mem_zmultiples q) k)).1
+      hq.2⟩
 
 /-- **Symbols add**: `M + M'` is a symbol of `g + g'`. -/
 theorem add [Add E] [ContinuousAdd E] (h : IsTorusSymbolAlong l K S g M)
@@ -282,7 +232,7 @@ theorem add [Add E] [ContinuousAdd E] (h : IsTorusSymbolAlong l K S g M)
     (h₁ : IsTorusSymbolAlong l K S g₁ M₁) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ g a q' q + g₁ a q' q)
       (fun p' p ↦ M p' p + M₁ p' p) :=
-  h.map₂ h₁ continuous_add
+  IsTorusSymbolOn.add h h₁
 
 /-- **Symbols subtract**: `M - M'` is a symbol of `g - g'`. -/
 theorem sub [Sub E] [ContinuousSub E] (h : IsTorusSymbolAlong l K S g M)
@@ -291,18 +241,18 @@ theorem sub [Sub E] [ContinuousSub E] (h : IsTorusSymbolAlong l K S g M)
     (h₁ : IsTorusSymbolAlong l K S g₁ M₁) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ g a q' q - g₁ a q' q)
       (fun p' p ↦ M p' p - M₁ p' p) :=
-  h.map₂ h₁ continuous_sub
+  IsTorusSymbolOn.sub h h₁
 
 /-- **Symbols negate**: `-M` is a symbol of `-g`. -/
 theorem neg [Neg E] [ContinuousNeg E] (h : IsTorusSymbolAlong l K S g M) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ -g a q' q) (fun p' p ↦ -M p' p) :=
-  h.map continuous_neg
+  IsTorusSymbolOn.neg h
 
 /-- **Symbols scale**: `r • M` is a symbol of `r • g`. -/
 theorem const_smul {R : Type*} [SMul R E] [ContinuousConstSMul R E]
     (h : IsTorusSymbolAlong l K S g M) (r : R) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ r • g a q' q) (fun p' p ↦ r • M p' p) :=
-  h.map (continuous_const_smul r)
+  IsTorusSymbolOn.const_smul h r
 
 /-- **Finite sums of symbols are symbols.** -/
 theorem sum [AddCommMonoid E] [ContinuousAdd E] {J : Type*} (s : Finset J)
@@ -310,28 +260,16 @@ theorem sum [AddCommMonoid E] [ContinuousAdd E] {J : Type*} (s : Finset J)
     {M : J → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
     (h : ∀ j ∈ s, IsTorusSymbolAlong l K S (g j) (M j)) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ ∑ j ∈ s, g j a q' q)
-      (fun p' p ↦ ∑ j ∈ s, M j p' p) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using const S (0 : E)
-  | insert j s hj ih =>
-    simp only [Finset.sum_insert hj]
-    exact (h j (Finset.mem_insert_self j s)).add
-      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+      (fun p' p ↦ ∑ j ∈ s, M j p' p) :=
+  IsTorusSymbolOn.sum s h
 
 /-- **A function into a finite product has a symbol when its components have.** -/
 theorem pi {J : Type*} [Finite J] {F : J → Type*} [∀ j, TopologicalSpace (F j)]
     {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → ∀ j, F j}
     {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → ∀ j, F j}
     (h : ∀ j, IsTorusSymbolAlong l K S (fun a q' q ↦ g a q' q j) fun p' p ↦ M p' p j) :
-    IsTorusSymbolAlong l K S g M where
-  periodic_left ℓ hℓ p' p := funext fun j ↦ (h j).periodic_left ℓ hℓ p' p
-  periodic_right ℓ hℓ p' p := funext fun j ↦ (h j).periodic_right ℓ hℓ p' p
-  continuousOn := continuousOn_pi.2 fun j ↦ (h j).continuousOn
-  eventually_apply_torusMomentum := by
-    filter_upwards [eventually_all.2 fun j ↦ (h j).eventually_apply_torusMomentum]
-      with a hK q hq q' hq'
-    exact funext fun j ↦ hK j q hq q' hq'
+    IsTorusSymbolAlong l K S g M :=
+  IsTorusSymbolOn.pi h
 
 end IsTorusSymbolAlong
 

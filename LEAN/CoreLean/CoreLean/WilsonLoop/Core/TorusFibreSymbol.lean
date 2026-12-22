@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.TorusSymbolOn
+import CoreLean.WilsonLoop.Core.TorusSymbol
 
 /-!
 # Symbols at every pair of labels of the tori
@@ -84,7 +84,7 @@ and agrees with the family at all the labels, among them those a symbol is read 
 (`IsTorusSymbolOn.mono`). -/
 theorem isTorusSymbolAlong [Fintype ι] (h : IsTorusFibreSymbolAlong l K g M) (S : Finset ℤ) :
     IsTorusSymbolAlong l K S g M :=
-  isTorusSymbolAlong_iff_isTorusSymbolOn.2 (h.mono (Set.subset_univ _) fun _ _ _ _ ↦ trivial)
+  h.mono (Set.subset_univ _) fun _ _ _ _ ↦ trivial
 
 variable (l K) in
 /-- **A constant is a fibre symbol of the constant family** (`IsTorusSymbolOn.const`). -/

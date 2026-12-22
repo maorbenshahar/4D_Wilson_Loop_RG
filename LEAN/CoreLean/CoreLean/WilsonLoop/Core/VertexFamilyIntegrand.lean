@@ -72,9 +72,8 @@ theorem IsTorusSymbolAlong.blochFibre_extend_ringInverse
   periodic_left ℓ hℓ p' p := by rw [hf.periodic_left ℓ hℓ p' p]
   periodic_right _ _ _ _ := rfl
   continuousOn := by
-    have hreg : {x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) |
-        0 < momentumDist x.2 ∧ ∀ k ∈ ({0} : Finset ℤ), 0 < momentumDist (x.1 + k • x.2)} =
-        {x | 0 < momentumDist x.2 ∧ 0 < momentumDist x.1} := by
+    have hreg : (torusSymbolRegularSet {0} : Set (EuclideanSpace ℝ (Fin 4) ×
+        EuclideanSpace ℝ (Fin 4))) = {x | 0 < momentumDist x.2 ∧ 0 < momentumDist x.1} := by
       ext x
       simp
     have hc := hf.continuousOn
@@ -83,7 +82,7 @@ theorem IsTorusSymbolAlong.blochFibre_extend_ringInverse
       (f := Function.uncurry fun p' (_ : EuclideanSpace ℝ (Fin 4)) ↦ f p') hc
       fun x hx ↦ hfu x.1 hx.2
   eventually_apply_torusMomentum := by
-    filter_upwards [hf.eventually_apply_torusMomentum, hT, hU] with a hfa hTa hUa q hq q' hq'
+    filter_upwards [hf.eventually_apply_torusMomentum, hT, hU] with a hfa hTa hUa q q' hqq'
     have hext : (e a).extend (Ring.inverse (T a q)) = Ring.inverse ((e a).extend (T a q)) := by
       obtain ⟨u, hu⟩ := hUa q
       rw [← hu, Ring.inverse_unit, ← RealForm.extendAlgHom_apply, ← RealForm.extendAlgHom_apply]
@@ -92,7 +91,7 @@ theorem IsTorusSymbolAlong.blochFibre_extend_ringInverse
     have hUe : IsUnit ((e a).extend (T a q)) := by
       simpa only [RealForm.extendAlgHom_apply] using (hUa q).map (e a).extendAlgHom
     rw [hext, ((hρ a).isIntertwiningMap_extend (hTa q)).blochFibre_ringInverse hUe,
-      ← hfa q hq q' hq']
+      ← hfa q q' hqq']
 
 end Inverse
 

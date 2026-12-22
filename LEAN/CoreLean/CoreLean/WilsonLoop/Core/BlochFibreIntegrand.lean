@@ -499,7 +499,8 @@ theorem IsTorusSymbolAlong.eventually_torusMean_eq {α : Type*} {l : Filter α} 
       torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) (K a) =
         ((K a : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g a q χ :=
   hM.eventually_apply_torusMomentum.mono fun _ hK q hq ↦
-    (inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ (M := (M · _)) (hK q hq)).symm
+    (inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ (M := (M · _))
+      fun q' hq' ↦ hK q q' ⟨hq, hq'⟩).symm
 
 /-- **A representative with a symbol gives the means of every family with the same sums**: if
 `M` is a symbol of `(q', q) ↦ g_a(q, ψ_{q'})` along `l` (`IsTorusSymbolAlong`), and eventually

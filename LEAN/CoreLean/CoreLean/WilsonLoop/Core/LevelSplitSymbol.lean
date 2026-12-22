@@ -96,7 +96,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelLaplacian_one (n j : ℕ)
     ((P.continuous_levelLaplacianSymbol n j).comp continuous_fst).continuousOn
   eventually_apply_torusMomentum := by
     filter_upwards [P.hasFibreSymbol_adjoint_comp_chainLevelGaugeAction_one n j hj]
-      with m hm q _ q' hq'
+      with m hm q q' ⟨_, hq'⟩
     have h₀ := blochFibre_extend_realBlochProj_blochPair_zero (P.towerChart n m j hj)
       (ρ := P.levelSiteRep n m (AddMonoidHom.id _) j) (e := cellForm (Site (P.levelSize n m j)))
       (isComplexification_siteTranslationRep (P.towerTranslationHom n m j) _) hq'
