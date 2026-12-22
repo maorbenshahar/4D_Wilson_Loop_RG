@@ -37,6 +37,9 @@ takes as the definition (`sec:free-data`).
   `CoreLean.WilsonLoop.Data.EqOnBondsUpTo.axialMinimiser_eq`: the minimiser in the axial gauge on
   a union of cells of `T^{(n)}` containing `Ω₁`, if `Ω_{n+1} = ∅`, reads the data up to the order
   `n` on the bonds in it only.
+* `CoreLean.WilsonLoop.isRegularData_congr_of_forall_le`,
+  `CoreLean.WilsonLoop.axialMinimiser_congr_of_forall_le`: on any set, the regularity and the
+  minimiser do not read the data above the order `n` if `Ω_{n+1} = ∅`.
 * `CoreLean.WilsonLoop.EqOnBondsIn.straightExt`,
   `CoreLean.WilsonLoop.EqOnBondsIn.eqOnBondsUpTo_averages`,
   `CoreLean.WilsonLoop.EqOnBondsIn.eqOnBondsUpTo_cubeData`: the straight extension and the
@@ -158,6 +161,17 @@ theorem Data.EqOnBondsUpTo.isRegularData_iff (h : V.EqOnBondsUpTo n W V') (hn : 
       DomainSeq.le_of_mem_Ω hΩ hx
     (h.eqOnBondsIn_dataPlaqField hn hW hj hjn).mono (Scales.plaqCorners_subset_pointsIn_iff.2 hpW)
 
+/-- **The regularity does not read the data above the order `n` if `Ω_{n+1} = ∅`** (Core,
+`def:regular-data`), on any set `W`: the layers above `n` have no plaquettes.  For a union `W` of
+cells the data are read on the bonds in `W` only (`Data.EqOnBondsUpTo.isRegularData_iff`). -/
+theorem isRegularData_congr_of_forall_le (h : ∀ i ≤ n, V i = V' i) (hΩ : D.Ω (n + 1) = ∅)
+    {ε₁ : ℝ} : IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
+  isRegularData_congr fun j hj _ hp _ _ ↦
+    have hjn : j ≤ n :=
+      let ⟨_, _, hx⟩ := (D.mem_layerPlaquettes.1 hp).2.1
+      DomainSeq.le_of_mem_Ω hΩ hx
+    dataPlaqField_apply_congr hj (fun i hi ↦ h i (hi.le.trans hjn)) (by rw [h j hjn])
+
 end Regularity
 
 /-! ### The axial gauge on a set containing `Ω₁` -/
@@ -243,6 +257,20 @@ theorem axialMinimiser_eq (h : V.EqOnBondsUpTo n W V') (hn : n ≤ S.k)
     (DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset hΩ1 V V')
 
 end Data.EqOnBondsUpTo
+
+/-- **The minimiser does not read the data above the order `n` if `Ω_{n+1} = ∅`** (Core,
+`thm:minimiser`, `def:regular-fields`(ii)), on any set `W`: the layers above `n` have no bonds and
+no plaquettes.  For a union `W ⊇ Ω₁` of cells the data are read on the bonds in `W` only
+(`Data.EqOnBondsUpTo.axialMinimiser_eq`). -/
+theorem axialMinimiser_congr_of_forall_le {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+    {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
+    {W : Finset (Site S.size)} {hG : G.LieInput} {𝔱 : TransportRule G S} {a₀v a₁v : ℝ} {n : ℕ}
+    {V V' : Data G S} (h : ∀ i ≤ n, V i = V' i) (hΩ : D.Ω (n + 1) = ∅) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = axialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
+  axialMinimiser_congr (isRegularData_congr_of_forall_le h hΩ)
+    { layer := fun j hj b hb _ _ ↦ by
+        rw [h j (not_lt.1 fun hnj ↦ D.notMem_layerBonds_of_lt hΩ hj hnj b hb)]
+      background := fun _ _ ↦ by rw [Data.background, Data.background, h 0 n.zero_le] }
 
 /-! ### The data of a cube -/
 

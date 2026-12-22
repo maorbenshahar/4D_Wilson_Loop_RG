@@ -36,7 +36,7 @@ index `j + 1` of the localised sequence for `h + l ≤ j` (`stageBlockGauge_eq_o
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_subset_minimalDomain`: `W_j^{∼6} ⊂ Ω_{i+1}(X)` for
+* `CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_subset_minimalDomain`: `W_j^{∼k} ⊂ Ω_{i+1}(X)` for
   `i ≤ j`, `h ≤ j < n`.
 * `CoreLean.WilsonLoop.Label.stageBlockGauge_eq_one_of_mem_Ω`,
   `.stageBlockGauge_eq_one_of_lt_oldOrder`,
@@ -177,19 +177,21 @@ namespace IsSmallOld
 variable (hX : ℓ.IsSmallOld P X)
 include hX
 
-/-- **`W_j^{∼6}` lies in the domains `Ω_{i+1}(X)`, `i ≤ j`, of the minimal sequence of `X`** (Core,
-`lem:preparatory-geometry`(iv) and the remark after `def:minimal-sequence`), for `h ≤ j < n`,
-`M₁ ≤ M_c` and `M ≥ L² M_c`: `W_j^{∼6}` lies at the distance `2 M R_{j+1} a_{j+1}` from the
-complement of `W_j^{∼8} ⊂ X`, at least `2 (27 + L) M_c a_i`. -/
-theorem oldNbhd_subset_minimalDomain (hL : 28 ≤ C.L) {eMc M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ eMc)
-    (heMc : eMc + 2 ≤ C.eM) {i j : ℕ} (hhj : P.oldOrder n ≤ j) (hjn : j < n) (hij : i ≤ j) :
-    ℓ.oldNbhd X j 6 ⊆
+/-- **`W_j^{∼k}`, `k ≤ 8`, lies in the domains `Ω_{i+1}(X)`, `i ≤ j`, of the minimal sequence of
+`X`** (Core, `lem:preparatory-geometry`(iv) and the remark after `def:minimal-sequence`), for
+`h ≤ j < n`, `M₁ ≤ M_c` and `M ≥ L² M_c`: `W_j^{∼k}` lies at the distance `2 M R_{j+1} a_{j+1}` from
+the complement of `W_j^{∼(k+2)} ⊂ X`, at least `2 (27 + L) M_c a_i`.  For `k = 8` it is
+`D_j ⊂ Ω_{j+1}(X)` (`stageDomain_subset_oldNbhd`). -/
+theorem oldNbhd_subset_minimalDomain {k : ℕ} (hk8 : k ≤ 8) (hL : 28 ≤ C.L) {eMc M₁ : ℕ}
+    (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {i j : ℕ} (hhj : P.oldOrder n ≤ j)
+    (hjn : j < n) (hij : i ≤ j) :
+    ℓ.oldNbhd X j k ⊆
       minimalDomain C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) (i + 1) := by
   have hk : j + 1 ≤ C.k := hjn.trans_le ℓ.ord_le
   refine subset_minimalDomain_of_distGE_two_mul hM₁
     (by have := C.eM_le_mT; omega) ?_
-  refine ((distGE_oldNbhd hjn 6 2).symm).mono ?_
-    (compl_subset_compl.2 (hX.oldNbhd_subset_unionSites hhj hjn (by norm_num))) Subset.rfl
+  refine ((distGE_oldNbhd hjn k 2).symm).mono ?_
+    (compl_subset_compl.2 (hX.oldNbhd_subset_unionSites hhj hjn (by omega))) Subset.rfl
   have hL28 : 27 + C.L ≤ C.L ^ 2 := by nlinarith
   have hM : (27 + C.L) * C.L ^ eMc ≤ C.M :=
     calc (27 + C.L) * C.L ^ eMc ≤ C.L ^ 2 * C.L ^ eMc := Nat.mul_le_mul_right _ hL28
@@ -219,7 +221,7 @@ theorem stageBlockGauge_centre_eq_one_of_notMem_minimalDomain (hL : 28 ≤ C.L) 
   rcases lt_or_ge j (P.oldOrder n) with hjh | hjh
   · exact ⟨stageBlockGauge_eq_one_of_lt_oldOrder hjh u _,
       stageBlockGauge_eq_one_of_lt_oldOrder hjh u _⟩
-  have hsub := hX.oldNbhd_subset_minimalDomain hL hM₁ heMc hjh hj hij
+  have hsub := hX.oldNbhd_subset_minimalDomain (k := 6) (by norm_num) hL hM₁ heMc hjh hj hij
   have hW : b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X j 5) := fun hm ↦ by
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1
       (bondsMeeting_oldNbhd_subset_bondsWithin hi (by omega) 5 hm)

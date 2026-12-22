@@ -266,6 +266,7 @@ import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveActionBound
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.EvaluationPairs
+import CoreLean.WilsonLoop.Core.EvaluationReference
 import CoreLean.WilsonLoop.Core.EvaluationRoots
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
@@ -833,6 +834,8 @@ import CoreLean.WilsonLoop.Core.SpaceStability
 import CoreLean.WilsonLoop.Core.SpaceStabilityBridge
 import CoreLean.WilsonLoop.Core.SpaceStabilityII
 import CoreLean.WilsonLoop.Core.StageCascade
+import CoreLean.WilsonLoop.Core.StageCoordinateSets
+import CoreLean.WilsonLoop.Core.StageCoordinates
 import CoreLean.WilsonLoop.Core.StageCovariance
 import CoreLean.WilsonLoop.Core.StageData
 import CoreLean.WilsonLoop.Core.StageGaugeAction

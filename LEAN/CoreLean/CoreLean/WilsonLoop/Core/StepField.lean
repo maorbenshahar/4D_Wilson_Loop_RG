@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoundaryChangeProp
 import CoreLean.WilsonLoop.Core.DensityExpansion
+import CoreLean.WilsonLoop.Core.EvaluationReference
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
@@ -355,17 +356,15 @@ of a step: `V^{ref}_W = V^{(n)}_W`), on the unit lattice of `T^{(n+1)}`: the fie
 `𝖻(Ω_{n+1})`, completed by the fixed field `V^{out}_n` (here `Vo`) on the other bonds.  The
 coordinates read the reference field on `𝖻(Ω_{n+1})` and on the bonds `𝖿'` of the fixed field.
 On `𝖿'`, `V^{(n)}_W` is `V^{out}_n` for `W ∈ 𝒲` and `ε' ≤ a^v_1` in the setting of
-`thm:minimiser` (`MinimiserSetting`;
-`HistoryTests.stepEvaluationFieldAt_cast_apply_of_mem_fixedBonds`, `Core/StepReferenceFamily.lean`),
+`thm:minimiser` (`MinimiserSetting`; `DomainSeq.fieldAverage_cast_apply_of_mem_fixedBonds`),
 so that there the two agree.  The completion makes the family depend on `W` only through its
 values on `𝖻(Ω_{n+1})`, which is what the continuity in `W` (`thm:background-field`(iii)) is
-about. -/
+about.  It is the field `evaluationReference` of the new sequence at the data `stepNewData`. -/
 def stepReference (w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier)
     (Vo : GField G (C.cellNum n)) : GField G (C.L * C.cellNum (n + 1)) :=
-  GField.glue (ℓ.stepCoordinateSets hLR Ω).fine
-    (GField.restrict _
-      ((H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm))
-    (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm)
+  evaluationReference H.cubeTest.hr (ℓ.stepSeq hLR Ω) W H.cubeTest.hG H.𝔱 H.cubeTest.a₀v
+    H.cubeTest.a₁v n hk (ℓ.stepCoordinateSets hLR Ω)
+    (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm) (H.stepNewData ℓ hLR Ω V w Vo)
 
 /-- **The function `B̃ = g_n A` on the star bonds of the coordinates** (Core, the proof of
 `thm:step-identity`), for a fluctuation `A` on `𝖻^*(Ω_{n+1})` with values in `𝔤`
@@ -405,15 +404,15 @@ theorem stepReference_apply_of_mem_fine {b : Fin 4 × Site (C.L * C.cellNum (n +
     (hb : b ∈ (ℓ.stepCoordinateSets hLR Ω).fine) :
     H.stepReference ℓ hLR Ω W V w Vo b.1 b.2 =
       (H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm
-        b.1 b.2 := by
-  rw [stepReference, GField.glue_of_mem hb, GField.restrict_apply]
+        b.1 b.2 :=
+  evaluationReference_apply_of_mem hb
 
 /-- **The reference field is `V^{out}_n` off `𝖻(Ω_{n+1})`.** -/
 theorem stepReference_apply_of_notMem_fine {b : Fin 4 × Site (C.L * C.cellNum (n + 1))}
     (hb : b ∉ (ℓ.stepCoordinateSets hLR Ω).fine) :
     H.stepReference ℓ hLR Ω W V w Vo b.1 b.2 =
-      Vo.cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 := by
-  rw [stepReference, GField.glue_of_notMem hb]
+      Vo.cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 :=
+  evaluationReference_apply_of_notMem hb
 
 /-- The reference field restricted to `𝖻(Ω_{n+1})` is `V^{(n)}_W` restricted to it. -/
 @[simp]
@@ -421,7 +420,7 @@ theorem restrict_fine_stepReference :
     GField.restrict (ℓ.stepCoordinateSets hLR Ω).fine (H.stepReference ℓ hLR Ω W V w Vo) =
       GField.restrict (ℓ.stepCoordinateSets hLR Ω).fine
         ((H.stepEvaluationFieldAt ℓ hLR Ω W V w Vo).cast (C.L_mul_cellNum_succ (by omega)).symm) :=
-  GField.restrict_glue _ _
+  restrict_fine_evaluationReference
 
 /-- **The field `eq:step-field` is `V^{out}_n` off `𝖻(Ω_{n+1})`** (Core, `thm:step-identity`). -/
 theorem stepField_apply_of_notMem {b : Fin 4 × Site (C.cellNum n)}
@@ -583,10 +582,8 @@ theorem measurable_stepReference (hS : H.MinimiserSetting K hr hG eMc)
     {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : (ℓ.stepSeq hLR Ω).Support K.eM₁ heM₁ K.R₂) :
     Measurable fun p : ((ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier) ×
         GField G (C.cellNum n) ↦ H.stepReference ℓ hLR Ω W.sites V p.1 p.2 :=
-  (GField.measurable_glue _).comp
-    (((GField.measurable_restrict _).comp ((GField.continuous_cast _).measurable.comp
-      (H.measurable_stepEvaluationFieldAt ℓ hLR Ω V hS W))).prodMk
-      ((GField.continuous_cast _).measurable.comp measurable_snd))
+  measurable_evaluationReference (hS.measurable_axialMinimiser (ℓ.stepSeq hLR Ω) W)
+    ((GField.continuous_cast _).measurable.comp measurable_snd) (H.measurable_stepNewData ℓ hLR Ω V)
 
 end HistoryTests
 

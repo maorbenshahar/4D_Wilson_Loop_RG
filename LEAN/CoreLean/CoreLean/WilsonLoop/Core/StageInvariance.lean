@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.Core.StageCovariance
 
@@ -24,6 +25,8 @@ states (i) and (iii).
   `Y_h = W_h^{∼3}` of `def:box-fluctuation`(v).  Not needed for (iii), which holds by locality
   (`Core/BoxStageInvariance.lean`); kept for `prop:last-tests` and `lem:two-minimisers`, where
   `U_{h,1/2}` must be the minimal configuration.
+* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.stageSupport`: `X` as a support of the
+  localised sequences of the stages.
 
 ## Main statements
 
@@ -31,6 +34,9 @@ states (i) and (iii).
   the values (`.mul`, `.add`, `.smul`, `.finset_prod`).
 * `CoreLean.WilsonLoop.Label.isStageInvariant_stageData_apply_of_lt`: the functions of the fields of
   the scales above `j` are invariant under `𝒢_j`.
+* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.stagesMinimal`: in the setting of
+  `thm:minimiser` for the tests, the hypotheses `StagesMinimal` hold, with the number `B₃` of the
+  theorem.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal.of_minimalOrbit`,
   `CoreLean.WilsonLoop.Label.BoxHalfMinimal.of_minimalOrbit`: the hypotheses follow from
   `MinimalOrbit`, the support conditions and the conditions on the numbers; `2L ≤ 27 M_c` follows
@@ -82,12 +88,14 @@ states (i) and (iii).
   the Core's group is not used.  `StagesMinimal` bundles them for all the stages.  The conditions
   `M₁ ≤ M_c` and `M ≥ L² M_c` on the block sizes, on which (i) rests, are carried by the numbers
   (`StageNumbers`).
-  Of them only `MinimalOrbit` (`thm:minimiser` with (i′) for the localised sequences, at the
-  numbers of the Core) is a debt of the kind carried by all the Core files.  The support conditions
-  `ContainsLayerBlocks` and `ContainsΩOneBonds` are the conclusions of `thm:support`
-  (`DomainSeq.localisedSeqSupport`) once `X` is shown to be a union of the cubes which the localised
-  sequences read; that is not derived here.  The conditions on the numbers are hypotheses of
-  `StagesMinimal.of_minimalOrbit`.
+  `StagesMinimal` is derived in the setting of `thm:minimiser` for the tests
+  (`HistoryTests.MinimiserSetting.stagesMinimal`): `MinimalOrbit` (`thm:minimiser` with (i′) for the
+  localised sequences) is that of the numbers of the setting, and the support conditions
+  `ContainsLayerBlocks` and `ContainsΩOneBonds` are the conclusions of `thm:support`, since `X`, a
+  union of cubes of `π_n`, is a union of the cubes which the localised sequences read
+  (`HistoryTests.MinimiserSetting.stageSupport`).  At other numbers the support conditions and those
+  on the numbers are hypotheses of `StagesMinimal.of_minimalOrbit`.  `BoxHalfMinimal` is not
+  derived.
 * The statements hold for all `j < n`, although `lem:stage-invariance` is stated for `h ≤ j < n`;
   the statements which rest on (i) are for `j ≥ h + l ≥ h` only.  For `j < h` the group acts
   trivially (`stageBlockGauge_eq_one_of_lt_oldOrder`: `D_j = ∅`).
@@ -212,7 +220,8 @@ variable [CompactSpace G.carrier] {P : ROperationParams} {X : Finset (C.pi n ℓ
 /-- **The hypotheses of `thm:minimiser` on the localised sequences of the stages** (Core,
 `thm:minimiser`(i), (ii) with `thm:support` and `lem:axial-representative`), at the numbers `𝔫` and
 a number `B₃`: for every `m`, the sequence `{Ω^{(m)}_i ∩ Ω_i(X)}` localised to `X` and the support
-`X` satisfy `DomainSeq.MinimiserHyp`. -/
+`X` satisfy `DomainSeq.MinimiserHyp`.  They hold in the setting of `thm:minimiser` for the tests
+(`HistoryTests.MinimiserSetting.stagesMinimal`). -/
 def StagesMinimal [NeZero N] (B₃ : ℝ) : Prop :=
   ∀ m, (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
     𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
@@ -658,6 +667,59 @@ theorem isStageInvariant_stageWeight {l : ℕ} {B₃ : ℝ}
 end IsSmallOld
 
 end Label
+
+/-! ### The hypotheses of `thm:minimiser` on the stages, in its setting for the tests -/
+
+namespace HistoryTests.MinimiserSetting
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
+  {𝔫 : StageNumbers C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {eMc : ℕ} {n : ℕ} {ℓ : Label C n}
+
+section Support
+
+variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+
+/-- **`X` as a support of the localised sequences of the stages** (Core, the remark after
+`def:minimal-sequence` and `def:localised-sequence`, `def:successive-sequences`(iii)): in the
+setting of `thm:minimiser` for the tests, `X`, a union of cubes of `π_n`, is a support of the `m`-th
+sequence localised to it (`MinimiserSetting.localisedSupport`), for the numbers `M₁`, `R₂` of
+`K`. -/
+def stageSupport (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    (m : ℕ) : (hX.stageLocalSeq hL 𝔫 m).Support K.eM₁ hS.eM₁_le K.R₂ :=
+  have hg : 𝔫.cubeTest.eMc + 1 ≤ C.eM := (Nat.le_succ _).trans 𝔫.eMc_add_two_le
+  hS.localisedSupport hS.eMc_eq.ge hS.cubeTest_M₁_pos
+    (hg := hg.trans (C.eM_le_mT.trans (Nat.le_add_right ..)))
+    ((CubeGrid.isUnion_unionSites X).of_dvd
+      (Scales.grid_side_dvd _ _ (hg.trans (Nat.le_add_right ..))))
+
+/-- The sites of the support `stageSupport` are those of `X`. -/
+@[simp]
+theorem stageSupport_sites (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X)
+    (hL : 28 ≤ C.L) (m : ℕ) :
+    (hS.stageSupport hX hL m).sites = (C.pi n ℓ.ord_le).unionSites X :=
+  rfl
+
+/-- **The hypotheses of `thm:minimiser` hold for the localised sequences of the stages on `X`**
+(Core, `def:successive-sequences`(iii), `thm:support`), in the setting of `thm:minimiser` for the
+tests: `U^{(m)}_{n,X}` is the minimiser of its data (`Label.IsSmallOld.stageMinimiser_eq`). -/
+theorem minimiserHyp_stageLocalSeq (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P X)
+    (hL : 28 ≤ C.L) (m : ℕ) :
+    (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
+      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v K.B₃ :=
+  hS.minimiserHyp hS.eMc_eq.ge _ (hS.stageSupport hX hL m)
+
+end Support
+
+/-- **The hypotheses of `thm:minimiser` on the localised sequences of all the stages hold in its
+setting for the tests** (Core, `def:successive-sequences`(iii), `thm:minimiser`, `thm:support`),
+with the number `B₃` of the theorem (`minimiserHyp_stageLocalSeq`). -/
+theorem stagesMinimal {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hL : 28 ≤ C.L) : hX.StagesMinimal hL 𝔫 K.B₃ :=
+  fun m ↦ hS.minimiserHyp_stageLocalSeq hX hL m
+
+end HistoryTests.MinimiserSetting
 
 end WilsonLoop
 

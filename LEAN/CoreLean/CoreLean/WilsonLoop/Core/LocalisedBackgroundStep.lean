@@ -281,9 +281,8 @@ theorem isLocalisedBackgroundSetting (hS : H.MinimiserSetting K hr hG eMc)
   have hmar := C.margin_add_s_side_add_m_side_le_r_side (j := n + 1) hk (e := S.P.eMc)
     (S.P_eMc_eq_cubeTest_eMc ▸ hB.numbers.eMc_le_eM₂) hB.numbers.fifty_le_R
   exact
-    { fits := hS.fits (by norm_num) _
-      fits' := MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le (by norm_num)
-        (S.P_eMc_eq hS).ge _
+    { fits := hS.fits hS.eMc_le_eM (by norm_num) _
+      fits' := hS.fits (S.P_eMc_eq hS).ge (by norm_num) _
       eMc_le := S.P.eMc_le_eM
       twentySeven_le := le_rfl
       Ω_eq_empty := (ℓ.step σ S.hLR).Ω_of_lt _ (by omega)
