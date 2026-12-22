@@ -33,19 +33,27 @@ joined by one link to a tree of lower rank or to a vertex outside all of them
 
 ## Main statements
 
+* `EdgeForest.induction`: induction along a forest from the roots.
 * `EdgeForest.existsUnique_transport`, `EdgeForest.existsUnique_mul_mul_inv_eq`: the equations of
   the edges have exactly one solution with prescribed values outside `A`.
 * `EdgeForest.ncard_eq`: `T` has as many edges as `A` has vertices.
+* `EdgeForest.exists_notMem_reachable`: every vertex is joined to a root.
 * `EdgeForest.reachable_root`: a tree which spans `S` joins every vertex of `S` to its root.
 * `EdgeForest.nonempty_of_reachable`: the criterion by connectedness and the number of edges.
 * `EdgeForest.nonempty_iUnion`: trees joined by links form a forest.
 
 ## Implementation notes
 
-* Mathlib has acyclic simple graphs and trees (`SimpleGraph.IsAcyclic`, `SimpleGraph.IsTree`) and
-  arborescences of quivers (`Quiver.Arborescence`).  The first have no parallel edges and no name
-  for an edge other than its ends, the second fix the orientation of the edges towards the root;
-  neither has a set of roots.  Here the edges carry data and may point either way.
+* Mathlib has acyclic simple graphs and trees (`SimpleGraph.IsAcyclic`, `SimpleGraph.IsTree`),
+  arborescences of quivers (`Quiver.Arborescence`) and multigraphs with labelled edges
+  (`Graph α β`).  The first have no parallel edges and no name for an edge other than its ends, the
+  second fix the orientation of the edges towards the root, and for the third there are no forests.
+  None has a set of roots.  Here the edges carry data and may point either way.
+* The multigraph is given by `e : β → Sym2 V` and not by a `Graph V β`: in the uses all the elements
+  of a type `β` of bonds are edges, whose ends are computed by a function, and only the set `T`
+  varies.  Upstream's `CoreLean.TreeGraph` (`CoreLean/ClusterTreeGraph.lean`), on the tree-graph
+  inequality, has the same encoding `ends : β → Sym2 α`, with finite sets of vertices and edges; its
+  trees are the connected sets with one edge less than vertices, without roots or parents.
 * The structure carries its parent function, which is explicit for the trees in use and on which
   `transport` recurses.
 -/
@@ -63,37 +71,66 @@ structure EdgeForest (e : β → Sym2 V) (A : Set V) (T : Set β) where
   parentEdge : V → β
   /-- The height of a vertex, which decreases from a vertex of `A` to its parent in `A`. -/
   height : V → ℕ
+  /-- The parent edges are edges of the forest. -/
   parentEdge_mem : ∀ x ∈ A, parentEdge x ∈ T
+  /-- The parent edge of a vertex joins it to its parent. -/
   ends_parentEdge : ∀ x ∈ A, e (parentEdge x) = s(parent x, x)
+  /-- The parent of a vertex is lower in the forest, unless it is a root. -/
   height_lt : ∀ x ∈ A, parent x ∈ A → height (parent x) < height x
+  /-- Every edge of the forest is a parent edge. -/
   exists_parentEdge_eq : ∀ b ∈ T, ∃ x ∈ A, parentEdge x = b
 
 namespace EdgeForest
 
-/-! ### The equations of the edges -/
+/-! ### Induction from the roots -/
+
+section Induction
+
+variable {e : β → Sym2 V} {A : Set V} {T : Set β}
+
+/-- A vertex of `A` is not its own parent. -/
+theorem parent_ne (F : EdgeForest e A T) {x : V} (hx : x ∈ A) : F.parent x ≠ x := fun h ↦
+  (F.height_lt x hx (h.symm ▸ hx)).ne (by rw [h])
+
+/-- **Induction along a forest**: a property which holds at the vertices outside `A`, among them the
+roots, and passes from the parent of a vertex of `A` to the vertex, holds at every vertex. -/
+@[elab_as_elim]
+theorem induction (F : EdgeForest e A T) {motive : V → Prop} (notMem : ∀ x ∉ A, motive x)
+    (parent : ∀ x ∈ A, motive (F.parent x) → motive x) (x : V) : motive x := by
+  induction hk : F.height x using Nat.strong_induction_on generalizing x with
+  | _ k ih =>
+    by_cases hx : x ∈ A
+    · refine parent x hx ?_
+      by_cases hp : F.parent x ∈ A
+      · exact ih _ (hk ▸ F.height_lt x hx hp) _ rfl
+      · exact notMem _ hp
+    · exact notMem x hx
+
+end Induction
+
+/-! ### The equations of the edges
+
+The edges are oriented by maps `src`, `tgt` to the vertices with `e b = s(src b, tgt b)`; the
+orientation is independent of the direction to the roots. -/
 
 section Transport
 
-variable {src tgt : β → V} {A : Set V} {T : Set β}
-  (F : EdgeForest (fun b ↦ s(src b, tgt b)) A T) {K : Type*} (φ : β → K ≃ K) (u₀ : V → K)
-
-/-- A vertex of `A` is not its own parent. -/
-theorem parent_ne {e : β → Sym2 V} (F : EdgeForest e A T) {x : V} (hx : x ∈ A) :
-    F.parent x ≠ x := fun h ↦
-  (F.height_lt x hx (h.symm ▸ hx)).ne (by rw [h])
+variable {e : β → Sym2 V} {src tgt : β → V} {A : Set V} {T : Set β} (F : EdgeForest e A T)
+  (he : ∀ b, e b = s(src b, tgt b)) {K : Type*} (φ : β → K ≃ K) (u₀ : V → K)
 
 open Classical in
 /-- The value at a vertex `x` which the equation `u (tgt b) = φ b (u (src b))` of its parent edge
 `b` prescribes, as a function of the value at the parent. -/
-noncomputable def step (x : V) : K ≃ K :=
+noncomputable def step (tgt : β → V) (x : V) : K ≃ K :=
   if tgt (F.parentEdge x) = x then φ (F.parentEdge x) else (φ (F.parentEdge x)).symm
 
+include he in
 /-- The equation of the parent edge of `x` gives the value at `x` from the value at the parent. -/
 theorem apply_tgt_parentEdge_iff {x : V} (hx : x ∈ A) (u : V → K) :
     u (tgt (F.parentEdge x)) = φ (F.parentEdge x) (u (src (F.parentEdge x))) ↔
-      u x = F.step φ x (u (F.parent x)) := by
+      u x = F.step φ tgt x (u (F.parent x)) := by
   have hE := F.ends_parentEdge x hx
-  rw [Sym2.eq_iff] at hE
+  rw [he, Sym2.eq_iff] at hE
   rw [step]
   rcases hE with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [ite_eq_left h2, h1, h2]
@@ -102,59 +139,53 @@ theorem apply_tgt_parentEdge_iff {x : V} (hx : x ∈ A) (u : V → K) :
 open Classical in
 /-- **The solution of the equations of the edges of a forest**, built from the roots: `u₀` outside
 `A`, and the value which the equation of the parent edge prescribes on `A`. -/
-noncomputable def transport (x : V) : K :=
+noncomputable def transport (tgt : β → V) (x : V) : K :=
   if _ : x ∈ A then
-    F.step φ x (if _ : F.parent x ∈ A then transport (F.parent x) else u₀ (F.parent x))
+    F.step φ tgt x (if _ : F.parent x ∈ A then transport tgt (F.parent x) else u₀ (F.parent x))
   else u₀ x
 termination_by F.height x
 decreasing_by exact F.height_lt x ‹_› ‹_›
 
 /-- The solution is `u₀` outside `A`. -/
-theorem transport_of_notMem {x : V} (hx : x ∉ A) : F.transport φ u₀ x = u₀ x := by
+theorem transport_of_notMem {x : V} (hx : x ∉ A) : F.transport φ u₀ tgt x = u₀ x := by
   rw [transport, dite_eq_right hx]
 
 /-- On `A` the solution is given by its value at the parent. -/
 theorem transport_of_mem {x : V} (hx : x ∈ A) :
-    F.transport φ u₀ x = F.step φ x (F.transport φ u₀ (F.parent x)) := by
+    F.transport φ u₀ tgt x = F.step φ tgt x (F.transport φ u₀ tgt (F.parent x)) := by
   rw [transport, dite_eq_left hx]
   split_ifs with hp
   · rfl
   · rw [F.transport_of_notMem φ u₀ hp]
 
+include he in
 /-- `transport` solves the equations of the edges of the forest. -/
 theorem transport_tgt {b : β} (hb : b ∈ T) :
-    F.transport φ u₀ (tgt b) = φ b (F.transport φ u₀ (src b)) := by
+    F.transport φ u₀ tgt (tgt b) = φ b (F.transport φ u₀ tgt (src b)) := by
   obtain ⟨x, hx, rfl⟩ := F.exists_parentEdge_eq b hb
-  exact (F.apply_tgt_parentEdge_iff φ hx _).2 (F.transport_of_mem φ u₀ hx)
+  exact (F.apply_tgt_parentEdge_iff he φ hx _).2 (F.transport_of_mem φ u₀ hx)
 
+include he in
 /-- `transport` is the only solution of the equations of the edges with the values `u₀` outside
 `A`. -/
 theorem eq_transport {u : V → K} (hu : ∀ x ∉ A, u x = u₀ x)
-    (h : ∀ b ∈ T, u (tgt b) = φ b (u (src b))) : u = F.transport φ u₀ := by
-  suffices ∀ k x, F.height x = k → u x = F.transport φ u₀ x from funext fun x ↦ this _ x rfl
-  intro k
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    intro x hk
-    by_cases hx : x ∈ A
-    · rw [(F.apply_tgt_parentEdge_iff φ hx u).1 (h _ (F.parentEdge_mem x hx)),
-        F.transport_of_mem φ u₀ hx]
-      by_cases hp : F.parent x ∈ A
-      · rw [ih _ (hk ▸ F.height_lt x hx hp) _ rfl]
-      · rw [hu _ hp, F.transport_of_notMem φ u₀ hp]
-    · rw [hu x hx, F.transport_of_notMem φ u₀ hx]
+    (h : ∀ b ∈ T, u (tgt b) = φ b (u (src b))) : u = F.transport φ u₀ tgt := by
+  refine funext (F.induction (fun x hx ↦ ?_) fun x hx ih ↦ ?_)
+  · rw [hu x hx, F.transport_of_notMem φ u₀ hx]
+  · rw [(F.apply_tgt_parentEdge_iff he φ hx u).1 (h _ (F.parentEdge_mem x hx)),
+      F.transport_of_mem φ u₀ hx, ih]
 
-include F in
+include F he in
 /-- **The equations of the edges of a forest have exactly one solution with prescribed values at
 the roots**: for bijections `φ b` of `K`, there is exactly one `u : V → K` which equals `u₀` outside
 `A` and satisfies `u (tgt b) = φ b (u (src b))` for every edge `b ∈ T`. -/
 theorem existsUnique_transport :
     ∃! u : V → K, (∀ x ∉ A, u x = u₀ x) ∧ ∀ b ∈ T, u (tgt b) = φ b (u (src b)) :=
-  ⟨F.transport φ u₀,
-    ⟨fun _ hx ↦ F.transport_of_notMem φ u₀ hx, fun _ hb ↦ F.transport_tgt φ u₀ hb⟩,
-    fun _ hu ↦ F.eq_transport φ u₀ hu.1 hu.2⟩
+  ⟨F.transport φ u₀ tgt,
+    ⟨fun _ hx ↦ F.transport_of_notMem φ u₀ hx, fun _ hb ↦ F.transport_tgt he φ u₀ hb⟩,
+    fun _ hu ↦ F.eq_transport he φ u₀ hu.1 hu.2⟩
 
-include F in
+include F he in
 /-- **A forest fixes a gauge**: for functions `U`, `W` on the edges with values in a group, there is
 exactly one `u : V → K` which equals `u₀` outside `A` and whose gauge transform
 `u (src b) * U b * (u (tgt b))⁻¹` of `U` equals `W` on the edges of the forest. -/
@@ -165,7 +196,7 @@ theorem existsUnique_mul_mul_inv_eq {K : Type*} [Group K] (U W : β → K) (u₀
     rw [Equiv.trans_apply, Equiv.coe_mulRight, Equiv.coe_mulLeft, mul_inv_eq_iff_eq_mul,
       eq_inv_mul_iff_mul_eq, eq_comm]
   simp only [h]
-  exact F.existsUnique_transport _ u₀
+  exact F.existsUnique_transport he _ u₀
 
 end Transport
 
@@ -184,7 +215,7 @@ theorem edgeGraph_mono (h : T ⊆ T') : edgeGraph e T ≤ edgeGraph e T' :=
   SimpleGraph.fromEdgeSet_mono (Set.image_mono h)
 
 /-- The ends of an edge of `T` are joined in its graph. -/
-theorem reachable_of_mem {b : β} (hb : b ∈ T) {x y : V} (h : e b = s(x, y)) :
+theorem edgeGraph_reachable_of_mem {b : β} (hb : b ∈ T) {x y : V} (h : e b = s(x, y)) :
     (edgeGraph e T).Reachable x y := by
   rcases eq_or_ne x y with rfl | hxy
   · exact .rfl
@@ -192,7 +223,7 @@ theorem reachable_of_mem {b : β} (hb : b ∈ T) {x y : V} (h : e b = s(x, y)) :
 
 /-- A path of edges of `T` which starts in a set that contains the ends of the edges of `T` stays
 in this set. -/
-theorem mem_of_reachable (hT : ∀ b ∈ T, ∀ x ∈ e b, x ∈ S) {x y : V} (hx : x ∈ S)
+theorem mem_of_edgeGraph_reachable (hT : ∀ b ∈ T, ∀ x ∈ e b, x ∈ S) {x y : V} (hx : x ∈ S)
     (h : (edgeGraph e T).Reachable x y) : y ∈ S := by
   obtain ⟨p⟩ := h
   induction p with
@@ -203,26 +234,20 @@ theorem mem_of_reachable (hT : ∀ b ∈ T, ∀ x ∈ e b, x ∈ S) {x y : V} (h
 
 /-- Every vertex is joined by the edges of the forest to a vertex outside `A`, the root of its
 tree. -/
-theorem exists_reachable (F : EdgeForest e A T) (x : V) :
+theorem exists_notMem_reachable (F : EdgeForest e A T) (x : V) :
     ∃ y ∉ A, (edgeGraph e T).Reachable x y := by
-  obtain ⟨k, hk⟩ : ∃ k, F.height x = k := ⟨_, rfl⟩
-  induction k using Nat.strong_induction_on generalizing x with
-  | _ k ih =>
-    by_cases hx : x ∈ A
-    swap
-    · exact ⟨x, hx, .rfl⟩
-    have hxp := reachable_of_mem (F.parentEdge_mem x hx)
-      ((F.ends_parentEdge x hx).trans Sym2.eq_swap)
-    by_cases hp : F.parent x ∈ A
-    · obtain ⟨y, hy, hpy⟩ := ih _ (hk ▸ F.height_lt x hx hp) _ rfl
-      exact ⟨y, hy, hxp.trans hpy⟩
-    · exact ⟨_, hp, hxp⟩
+  induction x using F.induction with
+  | notMem x hx => exact ⟨x, hx, .rfl⟩
+  | parent x hx ih =>
+    obtain ⟨y, hy, hpy⟩ := ih
+    exact ⟨y, hy, (edgeGraph_reachable_of_mem (F.parentEdge_mem x hx)
+      ((F.ends_parentEdge x hx).trans Sym2.eq_swap)).trans hpy⟩
 
 /-- **A tree which spans `S`, with its root `r ∈ S`, joins every vertex of `S` to its root.** -/
 theorem reachable_root {r : V} (F : EdgeForest e (S \ {r}) T) (hT : ∀ b ∈ T, ∀ x ∈ e b, x ∈ S)
     {x : V} (hx : x ∈ S) : (edgeGraph e T).Reachable x r := by
-  obtain ⟨y, hy, hxy⟩ := F.exists_reachable x
-  have : y = r := by simpa [mem_of_reachable hT hx hxy] using hy
+  obtain ⟨y, hy, hxy⟩ := F.exists_notMem_reachable x
+  have : y = r := by simpa [mem_of_edgeGraph_reachable hT hx hxy] using hy
   exact this ▸ hxy
 
 /-- Distinct vertices of `A` have distinct parent edges. -/
@@ -352,7 +377,7 @@ theorem nonempty_iUnion [Nonempty β] {ι : Type*} [Finite ι] {S : ι → Set V
         (((F i).reachable_root (hT i) hx).trans ((F i).reachable_root (hT i) hz).symm).mono
           (edgeGraph_mono hTi)
       have hxy := hxz.trans
-        (reachable_of_mem (Set.mem_iUnion.2 ⟨i, Set.mem_insert _ _⟩) hzy)
+        (edgeGraph_reachable_of_mem (Set.mem_iUnion.2 ⟨i, Set.mem_insert _ _⟩) hzy)
       by_cases hyS : y ∈ ⋃ i, S i
       · obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hyS
         obtain ⟨w, hw, hyw⟩ := ih _ (hk ▸ hy j hj) j rfl y hj
