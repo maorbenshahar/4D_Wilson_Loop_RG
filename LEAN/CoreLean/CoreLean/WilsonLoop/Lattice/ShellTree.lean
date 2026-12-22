@@ -48,8 +48,8 @@ torus these are the Core's conditions.
   no choice of a corner and reads the boxes through membership only.  That the bonds form a forest
   which spans `P \ P'` and is rooted at the corner of `P`
   (`CoreLean.WilsonLoop.RootedForest`), for boxes shorter than the torus with
-  `x⁻_μ < y⁻_μ ≤ y⁺_μ < x⁺_μ`, is the remark after `def:box-fluctuation`; it is not proved in this
-  file.
+  `x⁻_μ < y⁻_μ ≤ y⁺_μ < x⁺_μ`, is the remark after `def:box-fluctuation`; it is proved in
+  `Core/ShellForest.lean` (`exists_rootedForest_pullbackBonds_shellTree`).
 * The Core's `d = 4` enters through the order `3, 2, 1, 0` of the coordinates and the special
   roles of the coordinates `0` and `1`.
 

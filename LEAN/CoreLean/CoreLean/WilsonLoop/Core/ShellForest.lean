@@ -13,11 +13,12 @@ definition that it is a tree which spans `P \ P'`.  This file proves the remark 
 forest (`CoreLean.WilsonLoop.RootedForest`) which spans `P \ P'` without the corner of `P`.
 
 In the coordinates `a_μ = x_μ - x⁻_μ` of a point `x ∈ P \ P'` relative to the corner `x⁻` of `P`
-and with `r_μ = y⁻_μ - x⁻_μ`, the bond which joins `x` to its parent is the last bond of the Core's
-path from the corner to `x` (`shellParentBond`):
+and with `r_μ = y⁻_μ - x⁻_μ`, the bond which joins `x` to its parent (`shellParentBond`) is the last
+bond of the Core's path from the corner to `x`, after the backtracking of the path on the axis
+`a_1 = 0` is removed: for `a_0 > r_0` and `a_1 = 0` the Core's path runs along the direction `0` up
+to the upper face and back down to `x`.  It is
 
-* the bond below `x` in the direction `0` if `0 < a_0 ≤ r_0`, or if `a_0 > r_0` and `x` lies on the
-  axis `a_1 = 0` of the second kind of paths;
+* the bond below `x` in the direction `0` if `0 < a_0 ≤ r_0`, or if `a_0 > r_0` and `a_1 = 0`;
 * the bond above `x` in the direction `0` if `a_0 > r_0`, `a_1 > 0` and `x` is not on the upper
   face of `P`; there the paths come down from the upper face;
 * otherwise the bond below `x` in the first of the directions `1`, `2`, `3` in which `a` does not
@@ -25,13 +26,18 @@ path from the corner to `x` (`shellParentBond`):
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.shellParentBond`: the bond which joins a point of the shell to its parent.
+* `CoreLean.WilsonLoop.shellParentBond`, `CoreLean.WilsonLoop.shellParent`,
+  `CoreLean.WilsonLoop.shellHeight`: the bond which joins a point of the shell to its parent, the
+  parent, and a height which decreases to the parent.
 * `CoreLean.WilsonLoop.shellRootedForest`: the tree of a pair of boxes as a rooted forest.
 * `CoreLean.WilsonLoop.IsInteriorIn`: a set of sites lies in the interior of another.
 * `CoreLean.WilsonLoop.RootedForest.toEdgeForest`: a forest of bonds as an `EdgeForest`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.shellParentBond_mem_shellTree`,
+  `CoreLean.WilsonLoop.exists_shellParentBond_eq`: the bonds of the tree are the parent bonds.
+* `CoreLean.WilsonLoop.isInteriorIn_iff`: the relation in terms of the neighbours `x ± e_μ`.
 * `CoreLean.WilsonLoop.IsInteriorIn.exists_eq_box_pt`: the coordinates of a box in the interior of a
   box.
 * `CoreLean.WilsonLoop.exists_rootedForest_pullbackBonds_shellTree`: the tree of a pair of boxes is
@@ -41,6 +47,8 @@ path from the corner to `x` (`shellParentBond`):
 
 ## Implementation notes
 
+* The second half of the Core's remark, that the paths still form a tree when `P'` is enlarged and
+  the paths to the points of the enlargement are removed, is not stated here.
 * The hypotheses are needed.  If `P` wraps around the torus in one direction, or if `P' = ∅`, the
   rule of `shellTree` gives a set of bonds with cycles (checked by brute force on small boxes).
 * The statements in the coordinates of a symmetry `S` of the lattice (`LatticeSymm.pullbackBonds`)
@@ -134,11 +142,12 @@ theorem mem_box_pt_iff_val {r s : Fin 4 → ℕ} (hrs : ∀ μ, r μ + s μ < m)
 /-! ### The parents in the tree of a pair of boxes -/
 
 /-- **The parent bond of a point in the tree of a pair of boxes** `(P, P')` (Core,
-`def:box-fluctuation`(ii)), the last bond of the path from the corner `x₀` of `P` to `x`: with the
-coordinates `c` of `x` relative to `x₀`, `ℓv` the sides of `P` and `r` the corner of `P'`, if
-`c_0 ≤ r_0` or `c_1 = 0` the bond which ends at `x` in the first direction `ν` with `c_ν > 0`; if
-`c_0 > r_0` and `c_1 > 0`, the bond from `x` in the direction `0`, or, if `x` lies on the upper face
-of `P` in the direction `0`, the bond which ends at `x` in the direction `1`. -/
+`def:box-fluctuation`(ii)), the last bond of the path from the corner `x₀` of `P` to `x` after its
+backtracking on the axis `c_1 = 0` is removed: with the coordinates `c` of `x` relative to `x₀`,
+`ℓv` the sides of `P` and `r` the corner of `P'`, if `c_0 ≤ r_0` or `c_1 = 0` the bond which ends at
+`x` in the first direction `ν` with `c_ν > 0`; if `c_0 > r_0` and `c_1 > 0`, the bond from `x` in
+the direction `0`, or, if `x` lies on the upper face of `P` in the direction `0`, the bond which
+ends at `x` in the direction `1`. -/
 def shellParentBond (x₀ : Site m) (ℓv r : Fin 4 → ℕ) (x : Site m) : Fin 4 × Site m :=
   if r 0 < (x 0 - x₀ 0).val ∧ 0 < (x 1 - x₀ 1).val then
     if (x 0 - x₀ 0).val + 1 < ℓv 0 then (0, x) else (1, x - unit m 1)
@@ -146,6 +155,20 @@ def shellParentBond (x₀ : Site m) (ℓv r : Fin 4 → ℕ) (x : Site m) : Fin 
   else if 0 < (x 1 - x₀ 1).val then (1, x - unit m 1)
   else if 0 < (x 2 - x₀ 2).val then (2, x - unit m 2)
   else (3, x - unit m 3)
+
+/-- **The parent of a point in the tree of a pair of boxes**: the other end of its parent bond
+(`bondEnds_shellParentBond`). -/
+def shellParent (x₀ : Site m) (ℓv r : Fin 4 → ℕ) (x : Site m) : Site m :=
+  if (shellParentBond x₀ ℓv r x).2 = x then x + unit m (shellParentBond x₀ ℓv r x).1
+  else (shellParentBond x₀ ℓv r x).2
+
+/-- **The height of a point in the tree of a pair of boxes**, with the coordinates `c` of `x`
+relative to `x₀`: the sum of the `c_μ` if `c_0 ≤ r_0` or `c_1 = 0`, and
+`(ℓ_0 - c_0) + ℓ_0 + c_1 + c_2 + c_3` for the points which the paths reach from the upper face. -/
+def shellHeight (x₀ : Site m) (ℓv r : Fin 4 → ℕ) (x : Site m) : ℕ :=
+  if r 0 < (x 0 - x₀ 0).val ∧ 0 < (x 1 - x₀ 1).val then
+    2 * ℓv 0 + (x 1 - x₀ 1).val + (x 2 - x₀ 2).val + (x 3 - x₀ 3).val - (x 0 - x₀ 0).val
+  else (x 0 - x₀ 0).val + (x 1 - x₀ 1).val + (x 2 - x₀ 2).val + (x 3 - x₀ 3).val
 
 /-- The three cases of the parent bond of a point other than the corner. -/
 theorem shellParentBond_cases (r : Fin 4 → ℕ) {x : Site m} (hx : x ∈ Cubes.box x₀ ℓv)
@@ -218,156 +241,180 @@ theorem mem_shellTree_box_iff {r s : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m)
   have h0 := mem_box_iff_val.1 hbP 0
   refine and_congr (or_congr (by simp) (and_congr_right' (by omega))) Iff.rfl
 
+/-- **The parent bond of a point of `P \ P'` other than the corner of `P` is a bond of the tree** of
+`(P, P')`. -/
+theorem shellParentBond_mem_shellTree {r s : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m) (hr : ∀ μ, 0 < r μ)
+    (hs : ∀ μ, 0 < s μ) (hrs : ∀ μ, r μ + s μ < ℓv μ) {x : Site m}
+    (hxS : x ∈ Cubes.box x₀ ℓv \ Cubes.box (pt x₀ r) s) (hne : x ≠ x₀) :
+    shellParentBond x₀ ℓv r x ∈ shellTree (Cubes.box x₀ ℓv) (Cubes.box (pt x₀ r) s) := by
+  have hrm (μ : Fin 4) : r μ + s μ < m := (hrs μ).trans (hℓ μ)
+  obtain ⟨hxP, hxP'⟩ := mem_sdiff.1 hxS
+  rw [mem_shellTree_box_iff hℓ hs hrs]
+  rcases shellParentBond_cases r hxP hne with
+    ⟨h0, h1, hlt, he⟩ | ⟨h0, h1, hlt, he⟩ | ⟨hreg, ν, hν, hμ, he⟩ <;> rw [he] <;> dsimp only
+  · refine ⟨hxS, mem_sdiff.2 ⟨(add_unit_mem_box_iff_val hℓ hxP 0).2 hlt, fun h ↦ hxP' ?_⟩,
+      Or.inl fun μ hμ ↦ absurd hμ (Fin.not_lt_zero μ), fun h ↦ h0.ne' h.2.2⟩
+    rw [mem_box_pt_iff_val hrm] at h ⊢
+    intro μ
+    have := h μ
+    have h0' := h 0
+    rw [val_add_unit_sub (hlt.trans (hℓ 0))] at this h0'
+    rw [ite_eq_left rfl] at h0'
+    split_ifs at this with hμ
+    · subst hμ; omega
+    · omega
+  · have hc0 := val_sub_unit_sub h1 0
+    rw [ite_eq_right (by decide), Nat.sub_zero] at hc0
+    refine ⟨mem_sdiff.2 ⟨(sub_unit_mem_box_iff_val hℓ hxP 1).2 h1, fun h ↦ ?_⟩,
+      by rwa [sub_add_cancel], Or.inr ⟨rfl, by rwa [hc0]⟩, by simp⟩
+    have := (mem_box_pt_iff_val hrm).1 h 0
+    have := hrs 0
+    omega
+  · have hc := val_sub_unit_sub hν
+    refine ⟨mem_sdiff.2 ⟨(sub_unit_mem_box_iff_val hℓ hxP ν).2 hν, fun h ↦ ?_⟩,
+      by rwa [sub_add_cancel], Or.inl fun μ hμν ↦ by rw [hc, hμ μ hμν, Nat.zero_sub], ?_⟩
+    · rw [mem_box_pt_iff_val hrm] at h
+      have h0 := h 0
+      have h1 := h 1
+      have := hr 0
+      have := hr 1
+      rw [hc] at h0 h1
+      rcases eq_or_ne 0 ν with rfl | h0ν
+      · rw [ite_eq_left rfl] at h0
+        omega
+      · have := hμ 0 (by omega)
+        omega
+    · rintro ⟨rfl, h1, h0⟩
+      rw [hc, ite_eq_right (by decide)] at h1
+      rw [hc, ite_eq_left rfl] at h0
+      omega
+
+/-- The parent bond of a point joins it to its parent. -/
+theorem bondEnds_shellParentBond (r : Fin 4 → ℕ) {x : Site m} (hxP : x ∈ Cubes.box x₀ ℓv)
+    (hne : x ≠ x₀) : bondEnds (shellParentBond x₀ ℓv r x) = s(shellParent x₀ ℓv r x, x) := by
+  unfold shellParent
+  rcases shellParentBond_cases r hxP hne with
+    ⟨h0, h1, hlt, he⟩ | ⟨h0, h1, hlt, he⟩ | ⟨hreg, ν, hν, hμ, he⟩ <;> rw [he] <;> dsimp only
+  · rw [ite_eq_left rfl, bondEnds_mk, Sym2.eq_swap]
+  · rw [ite_eq_right (sub_unit_ne h1), bondEnds_mk, sub_add_cancel]
+  · rw [ite_eq_right (sub_unit_ne hν), bondEnds_mk, sub_add_cancel]
+
+/-- **The height decreases to the parent**, in a box shorter than the torus. -/
+theorem shellHeight_shellParent_lt (r : Fin 4 → ℕ) (hℓ : ∀ μ, ℓv μ < m) {x : Site m}
+    (hxP : x ∈ Cubes.box x₀ ℓv) (hne : x ≠ x₀) :
+    shellHeight x₀ ℓv r (shellParent x₀ ℓv r x) < shellHeight x₀ ℓv r x := by
+  unfold shellHeight shellParent
+  have hx0 := mem_box_iff_val.1 hxP 0
+  rcases shellParentBond_cases r hxP hne with
+    ⟨h0, h1, hlt, he⟩ | ⟨h0, h1, hlt, he⟩ | ⟨hreg, ν, hν, hμ, he⟩ <;> rw [he] <;> dsimp only
+  · rw [ite_eq_left rfl]
+    simp only [val_add_unit_sub (hlt.trans (hℓ 0))]
+    simp only [↓reduceIte, Fin.isValue, one_ne_zero, Fin.reduceEq, add_zero]
+    split_ifs <;> omega
+  · rw [ite_eq_right (sub_unit_ne h1)]
+    simp only [val_sub_unit_sub h1]
+    simp only [↓reduceIte, Fin.isValue, zero_ne_one, Fin.reduceEq, Nat.sub_zero]
+    split_ifs <;> omega
+  · rw [ite_eq_right (sub_unit_ne hν)]
+    simp only [val_sub_unit_sub hν]
+    obtain rfl | rfl | rfl | rfl : ν = 0 ∨ ν = 1 ∨ ν = 2 ∨ ν = 3 := by omega
+    all_goals
+      simp only [↓reduceIte, Fin.isValue, zero_ne_one, one_ne_zero, Fin.reduceEq, Nat.sub_zero]
+      split_ifs <;> omega
+
+/-- **Every bond of the tree of `(P, P')` is the parent bond** of a point of `P \ P'` other than the
+corner of `P`: of its first end if it leads up to the upper face, and else of its second end. -/
+theorem exists_shellParentBond_eq {r s : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m) (hr : ∀ μ, 0 < r μ)
+    (hs : ∀ μ, 0 < s μ) (hrs : ∀ μ, r μ + s μ < ℓv μ) {b : Fin 4 × Site m}
+    (hb : b ∈ shellTree (Cubes.box x₀ ℓv) (Cubes.box (pt x₀ r) s)) :
+    ∃ x ∈ Cubes.box x₀ ℓv \ Cubes.box (pt x₀ r) s, x ≠ x₀ ∧ shellParentBond x₀ ℓv r x = b := by
+  obtain ⟨ν, y⟩ := b
+  rw [mem_shellTree_box_iff hℓ hs hrs] at hb
+  obtain ⟨hyS, hyS', hrule, hexc⟩ := hb
+  dsimp only at hyS hyS' hrule hexc
+  have hyP := (mem_sdiff.1 hyS).1
+  have hlt := (add_unit_mem_box_iff_val hℓ hyP ν).1 (mem_sdiff.1 hyS').1
+  have hc := val_add_unit_sub (hlt.trans (hℓ ν))
+  by_cases hreg : ν = 0 ∧ r 0 < (y 0 - x₀ 0).val ∧ 0 < (y 1 - x₀ 1).val
+  · -- the bond leads from `y` up to the upper face of `P`: it is the parent bond of `y`
+    obtain ⟨rfl, h0, h1⟩ := hreg
+    refine ⟨y, hyS, ?_, ?_⟩
+    · rintro rfl
+      simp at h1
+    · unfold shellParentBond
+      rw [ite_eq_left ⟨h0, h1⟩, ite_eq_left hlt]
+  · -- the bond is the parent bond of its second end
+    have hne : y + unit m ν ≠ x₀ := fun he ↦ by
+      have := hc ν
+      rw [he, ite_eq_left rfl] at this
+      simp at this
+    refine ⟨y + unit m ν, hyS', hne, ?_⟩
+    have := hr 0
+    have := hrs 0
+    have hc0 := hc 0
+    have hc1 := hc 1
+    -- if the second end lies above the level of `P'`, then `ν = 1` on the upper face of `P`
+    have hup : r 0 < ((y + unit m ν) 0 - x₀ 0).val → 0 < ((y + unit m ν) 1 - x₀ 1).val →
+        ν = 1 ∧ (y 0 - x₀ 0).val + 1 = ℓv 0 := fun h0 h1 ↦ by
+      rcases eq_or_ne ν 0 with rfl | hν0
+      · rw [ite_eq_left rfl] at hc0
+        rw [ite_eq_right (by decide)] at hc1
+        simp only [true_and] at hexc hreg
+        omega
+      · rw [ite_eq_right hν0.symm] at hc0
+        refine hrule.resolve_left fun h ↦ ?_
+        have := h 0 (Fin.pos_of_ne_zero hν0)
+        omega
+    rcases shellParentBond_cases r (mem_sdiff.1 hyS').1 hne with
+      ⟨h0, h1, hlt, he⟩ | ⟨h0, h1, hlt, he⟩ | ⟨hreg', ν', hν', hμ, he⟩
+    · obtain ⟨rfl, htop⟩ := hup h0 h1
+      rw [ite_eq_right (by decide)] at hc0
+      omega
+    · obtain ⟨rfl, -⟩ := hup h0 h1
+      rw [he, add_sub_cancel_right]
+    · obtain rfl : ν' = ν := by
+        rcases lt_trichotomy ν' ν with h | h | h
+        · have hcν := hc ν'
+          rw [ite_eq_right h.ne] at hcν
+          rcases hrule with hrule | ⟨rfl, htop⟩
+          · have := hrule ν' h
+            omega
+          · obtain rfl : ν' = 0 := by omega
+            rw [ite_eq_left rfl] at hc1
+            have := hs 0
+            omega
+        · exact h
+        · have := hμ ν h
+          rw [hc, ite_eq_left rfl] at this
+          omega
+      rw [he, add_sub_cancel_right]
+
 /-- **The tree of a pair of boxes is a tree** which spans `P \ P'` and is rooted at the corner of
 `P`. -/
 def shellRootedForest {r s : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m) (hr : ∀ μ, 0 < r μ)
     (hs : ∀ μ, 0 < s μ) (hrs : ∀ μ, r μ + s μ < ℓv μ) :
     RootedForest (↑(Cubes.box x₀ ℓv \ Cubes.box (pt x₀ r) s) \ {x₀} : Set (Site m))
       (shellTree (Cubes.box x₀ ℓv) (Cubes.box (pt x₀ r) s)) where
-  parent x := if (shellParentBond x₀ ℓv r x).2 = x then
-      x + unit m (shellParentBond x₀ ℓv r x).1 else (shellParentBond x₀ ℓv r x).2
+  parent := shellParent x₀ ℓv r
   parentBond := shellParentBond x₀ ℓv r
-  height x := if r 0 < (x 0 - x₀ 0).val ∧ 0 < (x 1 - x₀ 1).val then
-      2 * ℓv 0 + (x 1 - x₀ 1).val + (x 2 - x₀ 2).val + (x 3 - x₀ 3).val - (x 0 - x₀ 0).val
-    else (x 0 - x₀ 0).val + (x 1 - x₀ 1).val + (x 2 - x₀ 2).val + (x 3 - x₀ 3).val
-  parentBond_mem x hx := by
-    have hrm (μ : Fin 4) : r μ + s μ < m := (hrs μ).trans (hℓ μ)
-    obtain ⟨hxS, hne⟩ := hx
-    obtain ⟨hxP, hxP'⟩ := mem_sdiff.1 (mem_coe.1 hxS)
-    rw [mem_coe, mem_shellTree_box_iff hℓ hs hrs]
-    rcases shellParentBond_cases r hxP hne with
-      ⟨h0, h1, hlt, he⟩ | ⟨h0, h1, hlt, he⟩ | ⟨hreg, ν, hν, hμ, he⟩ <;> rw [he] <;> dsimp only
-    · refine ⟨hxS, mem_sdiff.2 ⟨(add_unit_mem_box_iff_val hℓ hxP 0).2 hlt, fun h ↦ hxP' ?_⟩,
-        Or.inl fun μ hμ ↦ absurd hμ (Fin.not_lt_zero μ), fun h ↦ h0.ne' h.2.2⟩
-      rw [mem_box_pt_iff_val hrm] at h ⊢
-      intro μ
-      have := h μ
-      have h0' := h 0
-      rw [val_add_unit_sub (hlt.trans (hℓ 0))] at this h0'
-      rw [ite_eq_left rfl] at h0'
-      split_ifs at this with hμ
-      · subst hμ; omega
-      · omega
-    · have hc0 := val_sub_unit_sub h1 0
-      rw [ite_eq_right (by decide), Nat.sub_zero] at hc0
-      refine ⟨mem_sdiff.2 ⟨(sub_unit_mem_box_iff_val hℓ hxP 1).2 h1, fun h ↦ ?_⟩,
-        by rwa [sub_add_cancel], Or.inr ⟨rfl, by rwa [hc0]⟩, by simp⟩
-      have := (mem_box_pt_iff_val hrm).1 h 0
-      have := hrs 0
-      omega
-    · have hc := val_sub_unit_sub hν
-      refine ⟨mem_sdiff.2 ⟨(sub_unit_mem_box_iff_val hℓ hxP ν).2 hν, fun h ↦ ?_⟩,
-        by rwa [sub_add_cancel], Or.inl fun μ hμν ↦ by rw [hc, hμ μ hμν, Nat.zero_sub], ?_⟩
-      · rw [mem_box_pt_iff_val hrm] at h
-        have h0 := h 0
-        have h1 := h 1
-        have := hr 0
-        have := hr 1
-        rw [hc] at h0 h1
-        rcases eq_or_ne 0 ν with rfl | h0ν
-        · rw [ite_eq_left rfl] at h0
-          omega
-        · have := hμ 0 (by omega)
-          omega
-      · rintro ⟨rfl, h1, h0⟩
-        rw [hc, ite_eq_right (by decide)] at h1
-        rw [hc, ite_eq_left rfl] at h0
-        omega
-  bondEnds_parentBond x hx := by
-    obtain ⟨hxS, hne⟩ := hx
-    rcases shellParentBond_cases r (mem_sdiff.1 (mem_coe.1 hxS)).1 hne with
-      ⟨h0, h1, hlt, he⟩ | ⟨h0, h1, hlt, he⟩ | ⟨hreg, ν, hν, hμ, he⟩ <;> rw [he] <;> dsimp only
-    · rw [ite_eq_left rfl, bondEnds_mk, Sym2.eq_swap]
-    · rw [ite_eq_right (sub_unit_ne h1), bondEnds_mk, sub_add_cancel]
-    · rw [ite_eq_right (sub_unit_ne hν), bondEnds_mk, sub_add_cancel]
-  height_lt x hx _ := by
-    obtain ⟨hxS, hne⟩ := hx
-    have hxP := (mem_sdiff.1 (mem_coe.1 hxS)).1
-    have hx0 := mem_box_iff_val.1 hxP 0
-    rcases shellParentBond_cases r hxP hne with
-      ⟨h0, h1, hlt, he⟩ | ⟨h0, h1, hlt, he⟩ | ⟨hreg, ν, hν, hμ, he⟩ <;> rw [he] <;> dsimp only
-    · rw [ite_eq_left rfl]
-      simp only [val_add_unit_sub (hlt.trans (hℓ 0))]
-      simp only [↓reduceIte, Fin.isValue, one_ne_zero, Fin.reduceEq, add_zero]
-      split_ifs <;> omega
-    · rw [ite_eq_right (sub_unit_ne h1)]
-      simp only [val_sub_unit_sub h1]
-      simp only [↓reduceIte, Fin.isValue, zero_ne_one, Fin.reduceEq, Nat.sub_zero]
-      split_ifs <;> omega
-    · rw [ite_eq_right (sub_unit_ne hν)]
-      simp only [val_sub_unit_sub hν]
-      obtain rfl | rfl | rfl | rfl : ν = 0 ∨ ν = 1 ∨ ν = 2 ∨ ν = 3 := by omega
-      all_goals
-        simp only [↓reduceIte, Fin.isValue, zero_ne_one, one_ne_zero, Fin.reduceEq, Nat.sub_zero]
-        split_ifs <;> omega
-  exists_parentBond_eq b hb := by
-    obtain ⟨ν, y⟩ := b
-    rw [mem_coe, mem_shellTree_box_iff hℓ hs hrs] at hb
-    obtain ⟨hyS, hyS', hrule, hexc⟩ := hb
-    dsimp only at hyS hyS' hrule hexc
-    have hyP := (mem_sdiff.1 hyS).1
-    have hlt := (add_unit_mem_box_iff_val hℓ hyP ν).1 (mem_sdiff.1 hyS').1
-    have hc := val_add_unit_sub (hlt.trans (hℓ ν))
-    by_cases hreg : ν = 0 ∧ r 0 < (y 0 - x₀ 0).val ∧ 0 < (y 1 - x₀ 1).val
-    · -- the bond leads from `y` up to the upper face of `P`: it is the parent bond of `y`
-      obtain ⟨rfl, h0, h1⟩ := hreg
-      refine ⟨y, ⟨hyS, ?_⟩, ?_⟩
-      · rintro rfl
-        simp at h1
-      · unfold shellParentBond
-        rw [ite_eq_left ⟨h0, h1⟩, ite_eq_left hlt]
-    · -- the bond is the parent bond of its second end
-      have hne : y + unit m ν ≠ x₀ := fun he ↦ by
-        have := hc ν
-        rw [he, ite_eq_left rfl] at this
-        simp at this
-      refine ⟨y + unit m ν, ⟨hyS', hne⟩, ?_⟩
-      have := hr 0
-      have := hrs 0
-      have hc0 := hc 0
-      have hc1 := hc 1
-      -- if the second end lies above the level of `P'`, then `ν = 1` on the upper face of `P`
-      have hup : r 0 < ((y + unit m ν) 0 - x₀ 0).val → 0 < ((y + unit m ν) 1 - x₀ 1).val →
-          ν = 1 ∧ (y 0 - x₀ 0).val + 1 = ℓv 0 := fun h0 h1 ↦ by
-        rcases eq_or_ne ν 0 with rfl | hν0
-        · rw [ite_eq_left rfl] at hc0
-          rw [ite_eq_right (by decide)] at hc1
-          simp only [true_and] at hexc hreg
-          omega
-        · rw [ite_eq_right hν0.symm] at hc0
-          refine hrule.resolve_left fun h ↦ ?_
-          have := h 0 (Fin.pos_of_ne_zero hν0)
-          omega
-      rcases shellParentBond_cases r (mem_sdiff.1 hyS').1 hne with
-        ⟨h0, h1, hlt, he⟩ | ⟨h0, h1, hlt, he⟩ | ⟨hreg', ν', hν', hμ, he⟩
-      · obtain ⟨rfl, htop⟩ := hup h0 h1
-        rw [ite_eq_right (by decide)] at hc0
-        omega
-      · obtain ⟨rfl, -⟩ := hup h0 h1
-        rw [he, add_sub_cancel_right]
-      · obtain rfl : ν' = ν := by
-          rcases lt_trichotomy ν' ν with h | h | h
-          · have hcν := hc ν'
-            rw [ite_eq_right h.ne] at hcν
-            rcases hrule with hrule | ⟨rfl, htop⟩
-            · have := hrule ν' h
-              omega
-            · obtain rfl : ν' = 0 := by omega
-              rw [ite_eq_left rfl] at hc1
-              have := hs 0
-              omega
-          · exact h
-          · have := hμ ν h
-            rw [hc, ite_eq_left rfl] at this
-            omega
-        rw [he, add_sub_cancel_right]
+  height := shellHeight x₀ ℓv r
+  parentBond_mem _ hx := shellParentBond_mem_shellTree hℓ hr hs hrs (mem_coe.1 hx.1) hx.2
+  bondEnds_parentBond _ hx := bondEnds_shellParentBond r (mem_sdiff.1 (mem_coe.1 hx.1)).1 hx.2
+  height_lt _ hx _ := shellHeight_shellParent_lt r hℓ (mem_sdiff.1 (mem_coe.1 hx.1)).1 hx.2
+  exists_parentBond_eq _ hb :=
+    let ⟨x, hx, hne, he⟩ := exists_shellParentBond_eq hℓ hr hs hrs (mem_coe.1 hb)
+    ⟨x, ⟨mem_coe.2 hx, hne⟩, he⟩
 
 /-! ### Boxes in the interior of boxes -/
 
 /-- **`P'` lies in the interior of `P`**: every bond with an end in `P'` has both ends in `P`.  For
 boxes `P = ∏_μ {x⁻_μ, …, x⁺_μ}`, shorter than the torus, and `P' = ∏_μ {y⁻_μ, …, y⁺_μ} ≠ ∅` this is
 `x⁻_μ < y⁻_μ` and `y⁺_μ < x⁺_μ` (`IsInteriorIn.exists_eq_box_pt`), the hypothesis of
-`def:box-fluctuation`(ii) of the Core. -/
+`def:box-fluctuation`(ii) of the Core.
+
+In terms of the bonds of `P` (`bondsIn P`, both ends in `P`) it says that every bond with an end in
+`P'` is one of them.  It is weaker than the distance `DistGE 1 P' Pᶜ`, which is in the `ℓ^∞`-metric
+and asks for the diagonal neighbours of the points of `P'` as well. -/
 def IsInteriorIn (P' P : Finset (Site m)) : Prop :=
   ∀ b : Fin 4 × Site m, ∀ y ∈ bondEnds b, y ∈ P' → ∀ x ∈ bondEnds b, x ∈ P
 
@@ -448,6 +495,18 @@ theorem exists_eq_box_pt (h : IsInteriorIn P' (Cubes.box x₀ ℓv)) (hℓ : ∀
 
 end IsInteriorIn
 
+omit [NeZero m] in
+/-- **`P'` lies in the interior of `P` iff it lies in `P` with all its neighbours `x ± e_μ`.** -/
+theorem isInteriorIn_iff {P P' : Finset (Site m)} :
+    IsInteriorIn P' P ↔ P' ⊆ P ∧ ∀ x ∈ P', ∀ μ, x + unit m μ ∈ P ∧ x - unit m μ ∈ P := by
+  refine ⟨fun h ↦ ⟨h.subset, fun x hx μ ↦ ⟨h.add_unit_mem hx μ, h.sub_unit_mem hx μ⟩⟩, ?_⟩
+  rintro ⟨hsub, h⟩ b y hy hyP x hx
+  rcases mem_bondEnds.1 hy with rfl | rfl <;> rcases mem_bondEnds.1 hx with rfl | rfl
+  · exact hsub hyP
+  · exact (h _ hyP _).1
+  · simpa using (h _ hyP b.1).2
+  · exact hsub hyP
+
 /-! ### The tree and the bond at its root in the coordinates of a symmetry -/
 
 /-- A nonempty box in a short box is a box with sides shorter than the torus. -/
@@ -513,10 +572,9 @@ theorem exists_rootedForest_pullbackBonds_shellTree (S : LatticeSymm m) (hP : Cu
       · have := hrs μ
         simp only [sub_self, ZMod.val_zero]
         omega
-      · have := (h 0).1
-        have := hr 0
-        simp only [sub_self, ZMod.val_zero] at *
-        omega
+      · have h0 := (h 0).1
+        rw [sub_self, ZMod.val_zero] at h0
+        exact (hr 0).not_ge h0
     rwa [← hbox, ← hbox', mem_sdiff, S.site_mem_image_site, S.site_mem_image_site,
       ← mem_sdiff] at this
   · ext b
