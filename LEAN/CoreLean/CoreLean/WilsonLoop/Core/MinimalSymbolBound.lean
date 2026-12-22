@@ -144,7 +144,7 @@ theorem sigma_nonneg (r : ℕ) (μ ν : Fin 4) (p : Fin 4 → ℝ) : 0 ≤ sigma
   have hD : 0 ≤ Del0 p := by unfold Del0; positivity
   have hφ (κ : Fin 4) : 0 ≤ phi r κ p := by
     rw [phi_eq_sum_phiTerm]
-    exact sum_nonneg fun m _ ↦ phiTerm_nonneg r κ p m
+    exact sum_nonneg fun m _ ↦ phiTerm_nonneg r κ m p
   unfold sigma
   have := hφ μ
   have := hφ ν
