@@ -259,8 +259,8 @@ theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : 
     (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
     ?_ ?_ ?_ ?_ _ _ _⟩
-  · exact fun _ z ↦ by simp
-  · exact fun _ z ↦ P.towerTranslationHom_intCast (hj.trans n.le_succ) z
+  · exact .of_forall fun _ z ↦ by simp
+  · exact .of_forall fun _ z ↦ P.towerTranslationHom_intCast (hj.trans n.le_succ) z
   · exact fun t d' d ↦ (analyticAt_unitCentralStencilCoeff P.isLogRadius.pos
       P.isLogRadius.lt_one.le P.odd_L _ t d' d).contDiffAt
   · filter_upwards [(P.tendsto_chainScales_cellNum n (j + 1)).eventually_ge_atTop 2] with m hm q

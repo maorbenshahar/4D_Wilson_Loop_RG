@@ -285,8 +285,82 @@ theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
     (P.tendsto_chainScales_cellNum n (n + 1))
     (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
     (fun m ↦ P.towerBondChart_isAffineIntOver n m (n + 1) le_rfl)
-    (fun m ↦ P.towerBondChart_isAffineIntOver n m 0 (Nat.zero_le _)) hF
+    (fun m ↦ P.towerBondChart_isAffineIntOver n m 0 (Nat.zero_le _)) (.of_forall hF)
     (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)⟩
+
+/-- **The term `Π(0)D²J(0)` of the second derivative of the criticality map has a bilinear
+symbol at the Bloch waves** (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i);
+**sorried**): for every step `n + 1`, the second derivative at `0` of the current `J` of the fine
+lattice, followed by the projection `Π(0)` onto the kernel of the average of the tower, has a
+bilinear symbol on the cells of the fine lattice (`HasBlochSymbol₂Along`).
+
+The planned proof: `D²J(0)` is bond-local
+(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`), and `Π(0) = 1 - QᵀQ(QQᵀ)⁻¹`
+has the fibre symbol of the composites, adjoints and inverse of the symbol of `Q = Q(1)`, whose
+Gram symbol is invertible at every momentum (`HasBlochSymbol₂Along.compr₂`). -/
+theorem exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent (n : ℕ) :
+    ∃ f : EuclideanSpace ℝ (Fin 4) →
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+            (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ),
+      HasBlochSymbol₂Along atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ (complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
+          (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCurrentAt n m)).compr₂
+          ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+            (cellForm (Fin 4 × Site (P.levelSize n m 0)))
+            ((P.chainAverageAt n m 0).ker.starProjection : Module.End ℝ
+              (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)))))) f := by
+  -- the symbols of the bond-local maps and the calculus of the bilinear symbols
+  have _ :=
+    @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlochSymbol₂Along.compr₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  sorry
+
+/-- **The cross terms of the second derivative of the criticality map have a bilinear symbol at
+the Bloch waves** (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i); **sorried**): for
+every step `n + 1`, the complex extension of `(a, b) ↦ DΠ(0)[a](DJ(0)b) + DΠ(0)[b](DJ(0)a)`, `Π(X)`
+the projection onto the kernel of the average of the tower at `X` and `J` the current of the fine
+lattice, has a bilinear symbol on the cells of the fine lattice (`HasBlochSymbol₂Along`), with no
+singular point but `p ≡ 0`.
+
+The planned proof: `DΠ(0)[ψ_{-q}u](DJ(0)ψ_q u')` is the fibre at the label `q' = q` of the vertex
+of `Π` at the Bloch wave of `-q`, applied to the fibre of `DJ(0) = 𝐇(1)`.  Near `0`,
+`Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` (`eventually_starProjection_ker_chainAverageAt_eq`), whose
+derivative (`fderiv_starProjection_ker_chainAverageAt_apply`) is built from the local operators
+`Q(X)`, whose vertices have fibre symbols at every pair of labels
+(`hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`), and the inverse of the Gram symbol of
+`Q(1)`, invertible at every momentum; `𝐇(1)` has a continuous fibre symbol
+(`HasFibreSymbol.isTorusFibreSymbolAlong`).  Their composite along the shift of the internal
+momentum (`IsTorusSymbolOn.map₂_shift`), read on the diagonal
+(`IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag`), is the symbol. -/
+theorem exists_hasBlochSymbol₂Along_chainCriticalityCross (n : ℕ) :
+    ∃ f : EuclideanSpace ℝ (Fin 4) →
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
+            (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ),
+      HasBlochSymbol₂Along atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ (fieldForm (Fin 4 × Site (P.levelSize n m 0))).extendLinear₂
+          (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
+          (((fderiv ℝ (fun X ↦ (P.chainAverageAt n m X).ker.starProjection)
+                0).toLinearMap₁₂.compl₂ (fderiv ℝ (P.chainCurrentAt n m) 0 : _ →ₗ[ℝ] _) +
+            ((fderiv ℝ (fun X ↦ (P.chainAverageAt n m X).ker.starProjection)
+                0).toLinearMap₁₂.compl₂
+                  (fderiv ℝ (P.chainCurrentAt n m) 0 : _ →ₗ[ℝ] _)).flip).compr₂
+            (cellForm (Fin 4 × Site (P.levelSize n m 0))).incl)) f := by
+  -- the projection near `0` and its derivative, the fibre symbols of the vertices of the local
+  -- operators and of `𝐇(1)`, composed along the shift and read on the diagonal
+  have _ := @eventually_starProjection_ker_chainAverageAt_eq
+  have _ := @fderiv_starProjection_ker_chainAverageAt_apply
+  have _ := @hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0}
+  have _ :=
+    @HasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasFibreSymbol.isTorusFibreSymbolAlong.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsTorusSymbolOn.map₂_shift.{0, 0, 0, 0, 0}
+  have _ := @IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag.{0, 0, 0}
+  sorry
 
 /-- **The second derivative of the criticality map has a bilinear symbol at the Bloch waves**
 (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for every step `n + 1`, there is
@@ -294,16 +368,10 @@ theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
 the values on the cells of `D²F₂(0)~[ψ_{-q}u, ψ_q u']` have the symbol `f₂(p)[u, u']`
 (`HasBlochSymbol₂Along`).
 
-**Sorried.**  The planned proof: `D²F₂(0) = D²(ΠJ)(0)`, with `J(0) = 0`, is
-`Π(0)D²J(0)[a, b] + DΠ(0)[a]DJ(0)[b] + DΠ(0)[b]DJ(0)[a]` (`complexFDeriv₂_chainCriticalityMap`):
-`D²J(0)` is bond-local (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`), and near
-`0` `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` (`eventually_starProjection_ker_chainAverageAt_eq`), where
-only `QQᵀ` is inverted.  Its derivative
-`DΠ(0)[a] = -Π(0)(DQ(0)[a])ᵀ(QQᵀ)⁻¹Q - Qᵀ(QQᵀ)⁻¹DQ(0)[a]Π(0)`
-(`fderiv_starProjection_ker_chainAverageAt_apply`) has symbols by the calculus of the families of
-operators (composites, adjoints, and the inverse of the symbol of `Q(1)Q(1)ᵀ`); the terms are
-bilinear maps composed on the right with linear operators commuting with the translations
-(`HasBlochSymbol₂Along.compl₁₂`), and on the left with `Π(0)` (`HasBlochSymbol₂Along.compr₂`).
+It is the sum of the term `Π(0)D²J(0)` and of the cross terms
+`DΠ(0)[a]DJ(0)[b] + DΠ(0)[b]DJ(0)[a]` (`complexFDeriv₂_chainCriticalityMap`, `J(0) = 0`), which have
+bilinear symbols (`exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent`,
+`exists_hasBlochSymbol₂Along_chainCriticalityCross`, both sorried).
 
 The statement is true because the Gram symbol `q(p)q(p)^*`, `q` the symbol of `Q(1)`, is
 invertible at every real momentum `p`: each fine `μ`-bond of a cell enters exactly one bond of the
@@ -319,17 +387,10 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityMap (n : ℕ) :
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
           (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCriticalityMap n m)) f₂ := by
-  -- the tools of the planned proof: the projection near `0`, the symbols of bond-local maps,
-  -- and the calculus of the bilinear symbols
-  have _ := @eventually_starProjection_ker_chainAverageAt_eq
-  have _ := @complexFDeriv₂_chainCriticalityMap
-  have _ := @fderiv_starProjection_ker_chainAverageAt_apply
-  have _ :=
-    @hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlochSymbol₂Along.sum.{0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlochSymbol₂Along.compr₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlochSymbol₂Along.compl₁₂.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  obtain ⟨f, hf⟩ := P.exists_hasBlochSymbol₂Along_chainCriticalityProjCurrent n
+  obtain ⟨f', hf'⟩ := P.exists_hasBlochSymbol₂Along_chainCriticalityCross n
+  exact ⟨_, (hf.add hf').congr' (.of_forall fun m ↦ P.complexFDeriv₂_chainCriticalityMap n m)
+    fun _ ↦ rfl⟩
 
 /-- **The second derivative of the Landau map has a bilinear symbol at the Bloch waves**
 (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for every step `n + 1`, there is

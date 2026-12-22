@@ -222,8 +222,8 @@ theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j
     (fun m ↦ (P.towerChart_isAffineIntChart n m (j + 1) _).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
     ?_ ?_ ?_ ?_ _ _ _⟩
-  · exact fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
-  · exact fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
+  · exact .of_forall fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
+  · exact .of_forall fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
   · exact fun x μ ν ↦ (analyticAt_bareStepCoeff _ _ x μ ν).contDiffAt
   · exact .of_forall fun _ _ ↦
       isDecimatedBondLocalStencil_bareMapFamily_levelStepAt _ (Nat.lt_succ_of_le hj)

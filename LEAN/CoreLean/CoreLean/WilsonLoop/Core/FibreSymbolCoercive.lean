@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
-import CoreLean.WilsonLoop.Core.TorusSymbol
+import CoreLean.WilsonLoop.Core.TorusFibreSymbol
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 
 /-!
@@ -82,15 +82,16 @@ theorem HasFibreSymbol.isTorusSymbolAlong_of_continuousOn
     filter_upwards [h] with a ha q _ q' _
     exact (ha q').symm
 
-/-- **A continuous periodic fibre symbol is a symbol on the labels with no singular point**
-(`HasFibreSymbol.isTorusSymbolAlong_of_continuousOn` at `S = ∅`). -/
+/-- **A continuous periodic fibre symbol is a symbol on the labels with no singular point**: it is
+a fibre symbol (`HasFibreSymbol.isTorusFibreSymbolAlong`), hence a symbol with any singular
+points. -/
 theorem HasFibreSymbol.isTorusSymbolAlong_of_continuous
     [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))] {T : ∀ a, (X a → V) →ₗ[ℂ] (Y a → W)}
     {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
     (hs : Continuous s) (hsp : MomentumPeriodic s) :
     IsTorusSymbolAlong l K ∅ (fun a q' _ ↦ blochFibre (c a) (c' a) (planeWave q') (T a))
       fun p' _ ↦ s p' :=
-  h.isTorusSymbolAlong_of_continuousOn hsp ∅ hs.continuousOn
+  (h.isTorusFibreSymbolAlong hs hsp).isTorusSymbolAlong ∅
 
 end Continuous
 

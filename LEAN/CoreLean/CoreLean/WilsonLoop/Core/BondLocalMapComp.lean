@@ -369,15 +369,12 @@ variable {α : Type*} {l : Filter α} {K N N' : α → ℕ} [∀ a, NeZero (K a)
 
 /-- **The second derivatives of maps with a regular stencil have bilinear symbols** (Supplement
 `S-sec:symbols`, "Symbols", `S-lem:top-taylor` (i)): if on the tori `(ℤ/N_a)^4` of the bonds,
-`N_a = s_z K_a`, `K_a → ∞`, the maps `F_a` have one stencil `σ` of class `C²` at `0`, decimated by
-`L` (`IsStencilOf`), and the charts `c'`, `cz` of the translations of the coarse tori on the bonds
-are affine over the charts of the bonds of the tori, then the complex second derivatives at `0`
-have the bilinear symbol `bondMapSymbol₂` of the stencil at the Bloch waves of `-q` and `q`
-(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`, the decimations mapping the
-residue of `z ∈ ℤ⁴` to that of `L z` by `IsScaling.apply_intCast`).
-
-The stencil is asked of every `F_a`, not only eventually along `l`, since the decimations are
-asked of every `a` in `hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`. -/
+`N_a = s_z K_a`, `K_a → ∞`, the maps `F_a` have, eventually along `l`, one stencil `σ` of class
+`C²` at `0`, decimated by `L` (`IsStencilOf`), and the charts `c'`, `cz` of the translations of
+the coarse tori on the bonds are affine over the charts of the bonds of the tori, then the complex
+second derivatives at `0` have the bilinear symbol `bondMapSymbol₂` of the stencil at the Bloch
+waves of `-q` and `q` (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`, the
+decimations mapping the residue of `z ∈ ℤ⁴` to that of `L z` by `IsScaling.apply_intCast`). -/
 theorem hasBlochSymbol₂Along_of_isStencilOf {σ : BondLocalMapStencil (Fin 4 × Unit) E W₀}
     (hσ : σ.IsRegular 2) (hK : Tendsto K l atTop) {sz s' L : ℕ} (hN : ∀ a, sz * K a = N a)
     {c' : ∀ a, FundamentalChart (Site (K a)) Dc' (Fin 4 × Site (N' a))}
@@ -389,14 +386,22 @@ theorem hasBlochSymbol₂Along_of_isStencilOf {σ : BondLocalMapStencil (Fin 4 �
     (hcz : ∀ a, (cz a).IsAffineIntOver
       ((AddAction.FundamentalChart.self (Site (N a))).prodSnd (Fin 4)) sz oz πz)
     {F : ∀ a, (Fin 4 × Site (N a) → E) → PiLp 2 (fun _ : Fin 4 × Site (N' a) ↦ W₀)}
-    (hF : ∀ a, σ.IsStencilOf L (F a)) (eE : RealForm E E') (e₀' : RealForm W₀ W') :
+    (hF : ∀ᶠ a in l, σ.IsStencilOf L (F a)) (eE : RealForm E E') (e₀' : RealForm W₀ W') :
     HasBlochSymbol₂Along l cz c'
       (fun a ↦ complexFDeriv₂ (RealForm.pi fun _ : Fin 4 × Site (N a) ↦ eE)
         (RealForm.piLp (fun _ : Fin 4 × Site (N' a) ↦ e₀') 2) (F a))
       (bondMapSymbol₂ eE e₀' π' σ.C (stencilSlots sz oz πz (fun b' μ ↦ L * o' b' μ) σ.κ σ.w)) := by
-  choose ι hι hι₀ hF using hF
+  classical
+  -- a decimation of each `F_a` with the stencil, and an arbitrary map elsewhere
+  let ι a : Site (N' a) → Site (N a) := if h : σ.IsStencilOf L (F a) then h.choose else 0
+  have hι (a) (h : σ.IsStencilOf L (F a)) : IsScaling L (ι a) ∧ ι a 0 = 0 ∧
+      IsDecimatedBondLocalMap ((FundamentalChart.self (Site (N' a))).prodSnd (Fin 4)) (ι a) σ.κ
+        σ.w σ.C (F a) := by
+    simp only [ι, h, ↓reduceDIte]
+    exact h.choose_spec
   exact hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap hK hN hc' hcz
-    (fun a ↦ (hι a).apply_intCast (hι₀ a)) hσ.contDiffAt (.of_forall hF) eE e₀'
+    (hF.mono fun a h ↦ (hι a h).1.apply_intCast (hι a h).2.1) hσ.contDiffAt
+    (hF.mono fun a h ↦ (hι a h).2.2) eE e₀'
 
 end Symbol
 

@@ -167,9 +167,10 @@ variable {α : Type*} {l : Filter α} {K N N' : α → ℕ} [∀ a, NeZero (K a)
 `S-sec:symbols`, "Symbols"; **sorried**): on the tori `(ℤ/N_a)^4` of the bonds, `N_a = s_z K_a`,
 `K_a → ∞`, let `F_a` be, eventually along `l`, bond-local maps with fixed slots and coefficients
 of class `C²` at `0` (`IsDecimatedBondLocalMap`) in the fine chart `c'f` of the target torus
-`(ℤ/N'_a)^4`, read on the bonds through decimations `ι_a` which map the residue of `z ∈ ℤ⁴` to that
-of `L z`, and let the charts `c'`, `cz` of the translations of the coarse tori on the values and
-on the bonds be affine over the fine charts (`FundamentalChart.IsAffineIntOver`).  Then on the
+`(ℤ/N'_a)^4`, read on the bonds through decimations `ι_a` which map, eventually along `l`, the
+residue of `z ∈ ℤ⁴` to that of `L z`, and let the charts `c'`, `cz` of the translations of the
+coarse tori on the values and on the bonds be affine over the fine charts
+(`FundamentalChart.IsAffineIntOver`).  Then on the
 large tori the values on the cell of `F̃₂[ψ_{-q} u, ψ_q u']` are `bondMapSymbol₂` at the momentum
 of `q`, with the values of the Bloch waves at the slots `(κ_j, L o'(b') + w_j)` (`stencilSlots`).
 
@@ -189,7 +190,7 @@ theorem eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂ (hK : Tend
     (hcz : ∀ a, (cz a).IsAffineIntOver
       ((AddAction.FundamentalChart.self (Site (N a))).prodSnd (Fin 4)) sz oz πz)
     {ι : ∀ a, Site (N' a) → Site (N a)}
-    (hι : ∀ a (z : Fin 4 → ℤ),
+    (hι : ∀ᶠ a in l, ∀ z : Fin 4 → ℤ,
       ι a (fun μ ↦ (z μ : ZMod (N' a))) = fun μ ↦ ((L * z μ : ℤ) : ZMod (N a)))
     {κ : J → Fin 4} {w : J → Fin 4 → ℤ} {C : D' → (J → E) → W₀}
     (hC : ∀ d', ContDiffAt ℝ 2 (C d') 0)
@@ -202,6 +203,10 @@ theorem eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂ (hK : Tend
           (blochWave (cz a) (planeWave q) u')) =
         bondMapSymbol₂ eE e₀' π' C (stencilSlots sz oz πz (fun b' μ ↦ L * o' b' μ) κ w)
           (torusMomentum q) u u' := by
+  -- the planned route: the explicit fibres of the vertices of decimated bond-local stencils at
+  -- every pair of labels, read at `q' = 0`
+  have _ := @hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The second derivatives of bond-local maps have bilinear symbols** (Supplement
@@ -220,7 +225,7 @@ theorem hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap (hK :
     (hcz : ∀ a, (cz a).IsAffineIntOver
       ((AddAction.FundamentalChart.self (Site (N a))).prodSnd (Fin 4)) sz oz πz)
     {ι : ∀ a, Site (N' a) → Site (N a)}
-    (hι : ∀ a (z : Fin 4 → ℤ),
+    (hι : ∀ᶠ a in l, ∀ z : Fin 4 → ℤ,
       ι a (fun μ ↦ (z μ : ZMod (N' a))) = fun μ ↦ ((L * z μ : ℤ) : ZMod (N a)))
     {κ : J → Fin 4} {w : J → Fin 4 → ℤ} {C : D' → (J → E) → W₀}
     (hC : ∀ d', ContDiffAt ℝ 2 (C d') 0)

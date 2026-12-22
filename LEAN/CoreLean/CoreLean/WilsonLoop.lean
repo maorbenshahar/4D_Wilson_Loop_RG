@@ -983,6 +983,7 @@ import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.Core.TorusSymbolComap
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 import CoreLean.WilsonLoop.Core.TorusSymbolLinear
+import CoreLean.WilsonLoop.Core.TorusSymbolOn
 import CoreLean.WilsonLoop.Core.TorusSymbolUnique
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TorusUnitDataTranslation

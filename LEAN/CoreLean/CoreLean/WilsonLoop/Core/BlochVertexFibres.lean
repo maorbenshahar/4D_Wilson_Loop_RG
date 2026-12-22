@@ -34,6 +34,14 @@ the vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) applies t
 * `complexDerivMap_congr_of_eventuallyEq`, `complexDeriv₂Map_congr_of_eventuallyEq`,
   `HasBlochVertexFibresAlong.congr'`: maps which agree near `0` have the same vertices.
 
+## Implementation notes
+
+* The rules of the calculus of the vertices (composites, inverses) are to be proved once, for the
+  vertices read through any `IsTorusSymbolOn`, and not again for the fibre symbols.
+* `complexDerivMap_congr_of_eventuallyEq` and `complexDeriv₂Map_congr_of_eventuallyEq` are about
+  the derivatives of `Core/VertexChainRule.lean` and belong next to `complexDerivMap` and
+  `complexDeriv₂Map` there; they are here to leave that file, with its many dependents, untouched.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`,
@@ -143,16 +151,16 @@ theorem congr' (h : HasBlochVertexFibresAlong l c c' cz e e' ez G g₁ g₁' g�
     (hG : ∀ᶠ a in l, ∀ q, G' a q =ᶠ[nhds 0] G a q) :
     HasBlochVertexFibresAlong l c c' cz e e' ez G' g₁ g₁' g₁₀ g₂ where
   vertex u := (h.vertex u).congr' (by
-    filter_upwards [hG] with a ha q' q
+    filter_upwards [hG] with a ha q' q _
     rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
   vertex' u := (h.vertex' u).congr' (by
-    filter_upwards [hG] with a ha q' q
+    filter_upwards [hG] with a ha q' q _
     rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
   vertex₀ u := (h.vertex₀ u).congr' (by
-    filter_upwards [hG] with a ha q' q
+    filter_upwards [hG] with a ha q' q _
     rw [complexDerivMap_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
   vertex₂ u u' := (h.vertex₂ u u').congr' (by
-    filter_upwards [hG] with a ha q' q
+    filter_upwards [hG] with a ha q' q _
     rw [complexDeriv₂Map_congr_of_eventuallyEq _ _ _ (ha q)]) fun _ _ ↦ rfl
 
 end HasBlochVertexFibresAlong
