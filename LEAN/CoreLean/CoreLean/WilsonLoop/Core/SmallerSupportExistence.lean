@@ -91,9 +91,10 @@ No bond of a layer of `{Ω'_i}` with both ends in `Y` has one end in `Ω_{n+1}` 
 unless it is a bond of the layer `n + 1`: the Core multiplies the datum of `U_Y` at such a bond by
 a mean transport of `V_n`, and `mixedData` carries no such factor.
 
-`cor:axial-straight` for `fieldAverage`, `straightExt` and the chains of the mean transports, on
-a union of blocks (here the blocks of the two ends of `c`, which are one block or two), is
-`exists_bondDeviation_fieldAverage_straightExt_le` (`Core/AxialStraightAverages.lean`). -/
+`cor:axial-straight` for `fieldAverage`, `straightExt` and the chains of a rule `ax` or `m` (here
+the rule `m`, `Or.inr rfl`), on a union of blocks (here the blocks of the two ends of `c`, which
+are one block or two), is `exists_bondDeviation_fieldAverage_straightExt_le`
+(`Core/AxialStraightAverages.lean`). -/
 theorem exists_mixedData_deviationOnLayersLe [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ c : ℝ, 0 < c ∧ ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
