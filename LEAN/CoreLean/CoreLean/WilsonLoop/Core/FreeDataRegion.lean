@@ -209,7 +209,7 @@ theorem nonempty_gaugeTreeForest (h : C.IsFreeDataRegion n hn Z Λ)
     Nonempty (RootedForest (↑((C.cells n hn).pointsIn Λ) : Set (C.cells n hn).Idx)
       (gaugeTree S ((C.cells n hn).pointsIn Λ) : Set (Fin 4 × Site (C.cellNum n)))) := by
   obtain ⟨x₀, ℓv, hℓ, hbox⟩ := h.exists_pointsIn_eq_box
-  exact ⟨(gaugeTreeForest S x₀ hℓ).copy (by rw [hbox]; rfl) (by rw [hbox])⟩
+  exact ⟨gaugeTreeForestOfEqBox S hℓ hbox⟩
 
 end CubeSystem.IsFreeDataRegion
 

@@ -175,7 +175,7 @@ theorem map_transform_smul_pi_haar (hB : GField.ContainsBondsAt B A) (W : GField
         (measurePreserving_mul_right (haar G) (u t (b.1.1.2 + unit m b.1.1.1))⁻¹).comp
           (measurePreserving_mul_left (haar G) (u t b.1.1.2))).map_eq
   rw [Measure.piDiracOn_eq_map S 1 (haar G) fun _ ↦ Iff.rfl, ← (hc.comp he).map_eq,
-    Measure.map_map (measurable_extend_val 1 _) (hc.comp he).measurable]
+    Measure.map_map (measurable_extend_val 1) (hc.comp he).measurable]
   congr 1
   funext v b
   by_cases hb : b ∈ S

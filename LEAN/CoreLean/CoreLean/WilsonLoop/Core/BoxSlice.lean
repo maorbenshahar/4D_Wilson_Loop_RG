@@ -24,6 +24,17 @@ the box is then shorter than the torus.
 * `CoreLean.WilsonLoop.Label.boxGauge`: the transformation `u_V`.
 * `CoreLean.WilsonLoop.Label.boxDensity`: the density `w^r_X(V^{u_V})/𝒩^r_X`.
 
+## Main statements
+
+* `CoreLean.WilsonLoop.Label.IsSmallOld.bijOn_smul_box`,
+  `CoreLean.WilsonLoop.Label.IsSmallOld.smulAverage_boxHaar`: the first assertion of
+  `lem:box-slice`, the bijection and the Haar measures.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.boxMeasureGaugeAt_eq_withDensity`: the second assertion,
+  the density of `ν̄^r_X`; `Label.boxMeasureGaugeAt_eq_withDensity_of_measurable` for a weight which
+  is Borel at the given outer field.
+* `CoreLean.WilsonLoop.Label.boxMeasureAt_eq_withDensity`: `boxDensity` is on the slice the density
+  of `ν^r_X`.
+
 ## Implementation notes
 
 * **The fields.**  As in `Core/BoxWeight.lean`, the density is a function of the whole field, read
@@ -134,6 +145,7 @@ Haar measure of the field on the bonds with an end in `Λ_X`
 def boxDensity (V : GField G (C.cellNum n)) : ℝ :=
   ℓ.boxWeight P X 𝔫 R s (ℓ.boxGauge P X R V • V) / (ℓ.boxNormaliser P X 𝔫 R s V).toReal
 
+/-- The density is nonnegative, the weight being so. -/
 theorem boxDensity_nonneg [NeZero N] (V : GField G (C.cellNum n)) :
     0 ≤ ℓ.boxDensity P X 𝔫 R s V :=
   div_nonneg (boxWeight_mem_Icc _).1 ENNReal.toReal_nonneg
@@ -175,59 +187,133 @@ theorem measurable_boxDensity [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫
   ((measurable_boxWeight H).comp (measurable_boxGauge.smul measurable_id)).div
     (measurable_boxNormaliser H).ennreal_toReal
 
+variable (ℓ P X R) in
+/-- Almost every field of `boxHaar` equals `1` on `G_r`. -/
+theorem ae_boxHaar_eq_one : ∀ᵐ v ∂ℓ.boxHaar P X G R,
+    ∀ b : ℓ.treatedBoxBonds P X, ↑b ∈ ℓ.boxGaugeTreeAt P X R → v b = 1 :=
+  Measure.ae_piDiracOn _ 1 (haar G)
+
+/-- **The density of `ν^r_X`** (Core, `def:box-weight`(ii)): `ν^r_X` has the density `w^r_X/𝒩^r_X`
+with respect to the Haar measure `boxHaar` of the slice, as a real function.  Where `𝒩^r_X = 0` both
+sides are `0`. -/
+theorem boxMeasureAt_eq_withDensity_div [NeZero N] (V : GField G (C.cellNum n)) :
+    ℓ.boxMeasureAt P X 𝔫 R s V = (ℓ.boxHaar P X G R).withDensity fun v ↦
+      ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V) /
+        (ℓ.boxNormaliser P X 𝔫 R s V).toReal) := by
+  by_cases hN : ℓ.boxNormaliser P X 𝔫 R s V = 0
+  · have h0 : ℓ.boxWeightedHaar P X 𝔫 R s V = 0 := Measure.measure_univ_eq_zero.1 hN
+    simp [boxMeasureAt, h0, hN]
+  · have hN' := boxNormaliser_ne_top (ℓ := ℓ) (P := P) (X := X) (𝔫 := 𝔫) (R := R) (s := s) V
+    rw [boxMeasureAt, boxWeightedHaar, ← withDensity_smul' _ _ (ENNReal.inv_ne_top.2 hN)]
+    congr 1
+    funext v
+    rw [ENNReal.ofReal_div_of_pos (ENNReal.toReal_pos hN hN'), ENNReal.ofReal_toReal hN',
+      Pi.smul_apply, smul_eq_mul, mul_comm, div_eq_mul_inv]
+
+include F in
+/-- **On the slice, `ν^r_X` has the density `boxDensity`** with respect to the Haar measure
+`boxHaar` of the slice (Core, `def:box-weight`(ii), `lem:r-term`): `boxDensity` is the density of
+`ν^r_X` and that of its average `ν̄^r_X` (`boxMeasureGaugeAt_eq_withDensity`). -/
+theorem boxMeasureAt_eq_withDensity [NeZero N] (V : GField G (C.cellNum n)) :
+    ℓ.boxMeasureAt P X 𝔫 R s V = (ℓ.boxHaar P X G R).withDensity
+      fun v ↦ ENNReal.ofReal (ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V)) := by
+  rw [boxMeasureAt_eq_withDensity_div]
+  refine withDensity_congr_ae ?_
+  filter_upwards [ℓ.ae_boxHaar_eq_one P X R] with v hv
+  have h1 : ∀ b ∈ ℓ.boxGaugeTreeAt P X R,
+      GField.glue (ℓ.treatedBoxBonds P X) v V b.1 b.2 = 1 := fun b hb ↦ by
+    have hbB := F.mem_of_containsBondsAt containsBondsAt_treatedBoxBonds hb
+    rw [GField.glue_of_mem hbB]
+    exact hv ⟨b, hbB⟩ hb
+  rw [boxDensity_of_eq_one F h1, boxNormaliser_glue]
+
+section Average
+
+variable [NeZero N] {V : GField G (C.cellNum n)}
+  (hw : Measurable fun v : ℓ.treatedBoxBonds P X → G.carrier ↦
+    ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V))
+include hw
+
+omit [NeZero N] in
 include F in
 /-- **The average of `w^r_X · boxHaar`** over the gauge transformations of the points in `Λ_X` has
 the density `V' ↦ w^r_X(V'^{u_{V'}})` with respect to the Haar measure of the field on the bonds
-with an end in `Λ_X` (Core, `lem:box-slice`, before the normalisation). -/
-theorem smulAverage_boxWeightedHaar [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
-    (V : GField G (C.cellNum n)) :
+with an end in `Λ_X` (Core, `lem:box-slice`, before the normalisation), at an outer field `V` at
+which the weight is a Borel function of the field on these bonds. -/
+theorem smulAverage_boxWeightedHaar_of_measurable :
     (ℓ.boxWeightedHaar P X 𝔫 R s V).smulAverage (ℓ.boxGaugeHaar P X G) =
       (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity fun v ↦
         ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s
           (ℓ.boxGauge P X R (GField.glue _ v V) • GField.glue _ v V)) := by
-  have hw : Measurable fun v : ℓ.treatedBoxBonds P X → G.carrier ↦
-      ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V)) :=
-    ENNReal.measurable_ofReal.comp ((measurable_boxWeight H).comp (GField.measurable_glue_left V))
-  have h := F.smulAverage_withDensity_piDiracOn_haarOn containsBondsAt_treatedBoxBonds V hw
+  have h := F.smulAverage_withDensity_piDiracOn_haarOn containsBondsAt_treatedBoxBonds V
+    hw.ennreal_ofReal
   simp_rw [GField.glue_smul (F.transform_mem_trivialOff _) containsBondsAt_treatedBoxBonds,
     ← boxGauge_eq_transform F] at h
   exact h
 
 include F in
-/-- **The density of `ν̄^r_X`** (Core, `lem:box-slice`, the second assertion): at every outer field
-`V`, `ν̄^r_X` has the density `v ↦ w^r_X(V'^{u_{V'}})/𝒩^r_X`, `V'` the field glued from `v` and `V`,
+/-- **The density of `ν̄^r_X`** (Core, `lem:box-slice`, the second assertion): `ν̄^r_X` has at the
+outer field `V` the density `v ↦ w^r_X(V'^{u_{V'}})/𝒩^r_X`, `V'` the field glued from `v` and `V`,
 with respect to the Haar measure of the field on the bonds with an end in `Λ_X`, if `G_r` is a
-forest which spans the points of `T^{(n)}` in `Λ_X` and is rooted outside them.  Where `𝒩^r_X = 0`
-both sides are `0`. -/
-theorem boxMeasureGaugeAt_eq_withDensity [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
-    (V : GField G (C.cellNum n)) :
+forest which spans the points of `T^{(n)}` in `Λ_X` and is rooted outside them, and the weight is
+at `V` a Borel function of the field on these bonds.  Where `𝒩^r_X = 0` both sides are `0`. -/
+theorem boxMeasureGaugeAt_eq_withDensity_of_measurable :
     ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
       (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
         fun v ↦ ENNReal.ofReal (ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V)) := by
-  by_cases hN : ℓ.boxNormaliser P X 𝔫 R s V = 0
-  · have h0 : ℓ.boxWeightedHaar P X 𝔫 R s V = 0 := Measure.measure_univ_eq_zero.1 hN
-    have hd (v : ℓ.treatedBoxBonds P X → G.carrier) :
-        ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V) = 0 :=
-      boxDensity_of_boxNormaliser_eq_zero (by rw [boxNormaliser_glue, hN])
-    simp [boxMeasureGaugeAt, boxMeasureAt, h0, hd, Measure.smulAverage]
-  · have hN' := boxNormaliser_ne_top (ℓ := ℓ) (P := P) (X := X) (𝔫 := 𝔫) (R := R) (s := s) V
-    rw [boxMeasureGaugeAt, boxMeasureAt, Measure.smulAverage_smul_left,
-      smulAverage_boxWeightedHaar F H, ← withDensity_smul' _ _ (ENNReal.inv_ne_top.2 hN)]
-    congr 1
-    funext v
-    rw [boxDensity, boxNormaliser_glue, ENNReal.ofReal_div_of_pos (ENNReal.toReal_pos hN hN'),
-      ENNReal.ofReal_toReal hN', Pi.smul_apply, smul_eq_mul, mul_comm, div_eq_mul_inv]
+  have h := F.smulAverage_withDensity_piDiracOn_haarOn containsBondsAt_treatedBoxBonds V
+    (hw.div_const (ℓ.boxNormaliser P X 𝔫 R s V).toReal).ennreal_ofReal
+  simp_rw [GField.glue_smul (F.transform_mem_trivialOff _) containsBondsAt_treatedBoxBonds,
+    ← boxGauge_eq_transform F] at h
+  rw [boxMeasureGaugeAt, boxMeasureAt_eq_withDensity_div]
+  simp_rw [boxDensity, boxNormaliser_glue]
+  exact h
 
 include F in
 /-- **The density has the integral `1`** where `𝒩^r_X ≠ 0`, `ν̄^r_X` being a probability measure
 (Core, `lem:r-normalisation`(i)). -/
-theorem lintegral_boxDensity_glue [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
-    {V : GField G (C.cellNum n)} (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+theorem lintegral_boxDensity_glue_of_measurable (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
     ∫⁻ v, ENNReal.ofReal (ℓ.boxDensity P X 𝔫 R s (GField.glue (ℓ.treatedBoxBonds P X) v V))
       ∂Measure.pi (fun _ ↦ haar G) = 1 := by
   have := isProbabilityMeasure_boxMeasureGaugeAt hN
   rw [← setLIntegral_univ, ← withDensity_apply _ MeasurableSet.univ,
-    ← boxMeasureGaugeAt_eq_withDensity F H V, measure_univ]
+    ← boxMeasureGaugeAt_eq_withDensity_of_measurable F hw, measure_univ]
+
+end Average
+
+section BoxWeightMeasurable
+
+variable [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+include H
+
+include F in
+/-- `smulAverage_boxWeightedHaar_of_measurable` at every outer field, under
+`IsBoxWeightMeasurable`. -/
+theorem smulAverage_boxWeightedHaar (V : GField G (C.cellNum n)) :
+    (ℓ.boxWeightedHaar P X 𝔫 R s V).smulAverage (ℓ.boxGaugeHaar P X G) =
+      (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity fun v ↦
+        ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s
+          (ℓ.boxGauge P X R (GField.glue _ v V) • GField.glue _ v V)) :=
+  smulAverage_boxWeightedHaar_of_measurable F (measurable_boxWeight_glue_left H V)
+
+include F in
+/-- **The density of `ν̄^r_X`** (Core, `lem:box-slice`, the second assertion) at every outer field,
+under `IsBoxWeightMeasurable` (`boxMeasureGaugeAt_eq_withDensity_of_measurable`). -/
+theorem boxMeasureGaugeAt_eq_withDensity (V : GField G (C.cellNum n)) :
+    ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
+      (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
+        fun v ↦ ENNReal.ofReal (ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V)) :=
+  boxMeasureGaugeAt_eq_withDensity_of_measurable F (measurable_boxWeight_glue_left H V)
+
+include F in
+/-- `lintegral_boxDensity_glue_of_measurable` under `IsBoxWeightMeasurable`. -/
+theorem lintegral_boxDensity_glue {V : GField G (C.cellNum n)}
+    (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    ∫⁻ v, ENNReal.ofReal (ℓ.boxDensity P X 𝔫 R s (GField.glue (ℓ.treatedBoxBonds P X) v V))
+      ∂Measure.pi (fun _ ↦ haar G) = 1 :=
+  lintegral_boxDensity_glue_of_measurable F (measurable_boxWeight_glue_left H V) hN
+
+end BoxWeightMeasurable
 
 end Measures
 

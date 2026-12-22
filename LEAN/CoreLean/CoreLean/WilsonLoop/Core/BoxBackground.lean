@@ -210,12 +210,12 @@ theorem HasFreeCriticalOrbit.hasBoxBackground
 
 /-- **Where the critical orbit exists, exactly one critical small extension equals `1` on `G_r`**,
 for `Λ` whose points of `T^{(n)}` form a box shorter than the torus (Core, the remark after
-`def:box-background`; `gaugeTreeForest`). -/
+`def:box-background`; `gaugeTreeForestOfEqBox`). -/
 theorem HasFreeCriticalOrbit.hasBoxBackground_of_eq_box {x₀ : Site (C.cellNum n)}
     {ℓv : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < C.cellNum n)
     (hbox : (C.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv)
     (ho : P.HasFreeCriticalOrbit 𝔱 n hn Z Λ s V) : P.HasBoxBackground 𝔱 n hn Z Λ s h V :=
-  ho.hasBoxBackground ((gaugeTreeForest h x₀ hℓ).copy (by rw [hbox]; rfl) (by rw [hbox]))
+  ho.hasBoxBackground (gaugeTreeForestOfEqBox h hℓ hbox)
 
 variable (P 𝔱 n hn Z Λ s h) in
 /-- **The graph of the critical small extensions equal to `1` on `G_r` is closed** if the

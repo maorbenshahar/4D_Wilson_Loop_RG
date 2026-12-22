@@ -600,6 +600,14 @@ theorem measurable_boxWeight_glue [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 
   ENNReal.measurable_ofReal.comp ((measurable_boxWeight H).comp
     ((GField.measurable_glue _).comp measurable_swap))
 
+/-- The weight of the field glued from the values `v` on the bonds with an end in `Λ_X` and a fixed
+outer field `V` is a Borel function of `v`, under `IsBoxWeightMeasurable`. -/
+theorem measurable_boxWeight_glue_left [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    (V : GField G (C.cellNum n)) :
+    Measurable fun v : ℓ.treatedBoxBonds P X → G.carrier ↦
+      ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V) :=
+  (measurable_boxWeight H).comp (GField.measurable_glue_left V)
+
 variable (ℓ P X 𝔫 R s) in
 /-- **`w^r_X · boxHaar` as a kernel** from the outer field to the values on the bonds with an end
 in `Λ_X`: the kernel with the density `(V, v) ↦ w^r_X(glue v V)` with respect to the constant
@@ -642,7 +650,7 @@ theorem toReal_boxNormaliser [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 
       ∫ v, ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V) ∂ℓ.boxHaar P X G R := by
   rw [boxNormaliser_eq_lintegral]
   exact (integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ (boxWeight_mem_Icc _).1)
-    ((measurable_boxWeight H).comp (GField.measurable_glue_left V)).aestronglyMeasurable).symm
+    (measurable_boxWeight_glue_left H V).aestronglyMeasurable).symm
 
 /-- **`ν^r_X` is measurable in the outer field**, under `IsBoxWeightMeasurable`. -/
 theorem measurable_boxMeasureAt [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :

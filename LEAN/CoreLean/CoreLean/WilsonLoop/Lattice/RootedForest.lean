@@ -75,6 +75,12 @@ def bondEnds (b : Fin 4 × Site n) : Sym2 (Site n) := s(b.2, b.2 + unit n b.1)
 @[simp]
 theorem bondEnds_mk (μ : Fin 4) (x : Site n) : bondEnds (μ, x) = s(x, x + unit n μ) := rfl
 
+/-- The ends of the bond `(μ, x)` are `x` and `x + e_μ`. -/
+@[simp]
+theorem mem_bondEnds {b : Fin 4 × Site n} {x : Site n} :
+    x ∈ bondEnds b ↔ x = b.2 ∨ x = b.2 + unit n b.1 :=
+  Sym2.mem_iff
+
 /-- **A forest of bonds which spans a set `A` of sites and is rooted outside `A`**: every point
 `x ∈ A` has a parent bond `parentBond x ∈ T`, which joins `x` to its parent `parent x`; the parent
 lies outside `A` or has a smaller height; and every bond of `T` is the parent bond of a point of

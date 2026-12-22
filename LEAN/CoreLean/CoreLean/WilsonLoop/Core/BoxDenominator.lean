@@ -1,0 +1,459 @@
+import CoreLean.WilsonLoop.Core.AdmissibleSystem
+import CoreLean.WilsonLoop.Core.BoxSlice
+import CoreLean.WilsonLoop.Core.PairSpaceGauge
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+
+/-!
+# The denominator of the operation: `prop:box-denominator` and the density of the box
+
+The normalisation `𝒩^r_X` of the measures of the box is, by `prop:box-denominator` of the Core
+(`Continuum Limit Drafts/BALABAN_CORE.tex`, `eq:box-denominator`),
+`log 𝒩^r_X = -A(ζ_X, U^r_0)/g_n² - #(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀) - I`,
+with a function `I` of the outer field which is bounded by `C₁₄ M⁵`: a Gaussian integral in the
+variables `V_n (V^r_Λ)⁻¹` on the bonds of the box off the gauge tree.  With it the densities of
+`ν̄^r_X` and `ν^r_X` with respect to the Haar measures take the explicit form `eq:box-density` of
+`lem:r-term`.
+
+The equation determines `I`.  So `I` is defined here by it (`Label.boxRemainder`), the equation and
+the exponential form of the density hold wherever `𝒩^r_X ≠ 0`, and the content of the proposition is
+the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Label.boxFreeBonds`: `Λ_X ∖ G_r`, the bonds with an end in `Λ_X` off `G_r`.
+* `CoreLean.WilsonLoop.Label.boxDensityCutoff`: `k^r_X`, the product of the cut-offs of the weight,
+  read in the gauge in which the field equals `1` on `G_r`.
+* `CoreLean.WilsonLoop.Label.boxRemainder`: the function `I^r_X`.
+* `CoreLean.WilsonLoop.Label.boxExpDensity`: the exponential form `eq:box-density` of the density.
+* `CoreLean.WilsonLoop.Label.DenominatorHyp`: the hypotheses of `prop:box-denominator` on a field.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsBoxDenominatorConstants`: the numbers of
+  `prop:box-denominator`, with its conclusion.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.CubeTestParams.isFreeDefined_smul_iff`,
+  `CubeTestParams.plaqDev_freeMinimiser_smul`, `Label.boxWeightAction_smul`: `U_{n,Z}` is defined
+  at `V^u` iff it is at `V`, and its plaquettes and the action `A(ζ_X, U_{n,X}(V))` are gauge
+  invariant.
+* `CoreLean.WilsonLoop.CubeTestParams.boxBackground_glue`, `Label.boxRemainder_glue`: `V^r_Λ` and
+  `I^r_X` are functions of the outer field.
+* `CoreLean.WilsonLoop.Label.log_boxNormaliser_eq`: `eq:box-denominator`.
+* `CoreLean.WilsonLoop.Label.boxDensity_glue_eq_boxExpDensity`: `boxDensity` in the form
+  `eq:box-density`, where `𝒩^r_X ≠ 0`; the measures are in `Core/RTerm.lean`.
+* `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
+  bound of `I^r_X` (sorried).
+* `CoreLean.WilsonLoop.Label.DenominatorHyp.hasBoxBackground`,
+  `Label.DenominatorHyp.boxRemainder_glue`: under the hypotheses of the proposition and the
+  smallness conditions of `prop:box-background`, `V^r_Λ` exists and `I^r_X` is a function of the
+  outer field.
+
+## Implementation notes
+
+* **`I^r_X` by the equation.**  `log_boxNormaliser_eq` holds by the definition of `boxRemainder` and
+  says nothing on its size.  Where `𝒩^r_X = 0` the logarithm is the junk value `0`, and the
+  statements on the densities assume `𝒩^r_X ≠ 0`, as `lem:r-term` does.
+* **The holomorphic extension** of `I` to the averages of the pairs of `𝔘^c_n(X; α_{0,n}, α_{1,n})`,
+  with `|Im I| ≤ π/3`, the last clause of `prop:box-denominator`, is not stated here.
+  `eq:box-density` does not use it.
+* **The constants.**  "The constants of the construction chosen and the system admissible" is
+  read as: `M` at least a number which depends on the numbers of `thm:minimiser`, and the reference
+  couplings at most a number `γ₀` which depends on `M`, on `M₀` and on the constants of the
+  admissible system.  For `p₀ = 0` the proof of the Core asks in addition that `M₀ A₀` is large
+  against `M`; `p₀ < 0` is not covered (`MinimiserConstants.IsBoxDenominatorConstants`).
+* **Where `V^r_Λ` does not exist** (`CubeTestParams.HasBoxBackground` fails) `boxBackgroundAt` is
+  its junk value, the field itself.  The identities for `boxRemainder` and `boxExpDensity` hold
+  there too, but they are the formulas of the Core only where `V^r_Λ` exists.
+* **Open:** `Label.DenominatorHyp.hasBoxBackground` assumes `R_n ≥ L`, `M¹⁶ ε_n ≤ c₁₀` and
+  `M⁵ R_n ε_n ≤ c₁₀`.  That these hold for `γ₀` small is a part of `lem:last-tests-conditions`
+  (from `def:admissible`(iii), (iv) and `g (log g⁻²)^p → 0`), which is not proved here.
+
+## References
+
+* Core, `prop:box-denominator`, `eq:box-denominator`, `lem:r-term`, `eq:box-density`,
+  `def:box-weight`, `prop:box-background`, `lem:last-tests-conditions`, `lem:haar-density`,
+  `def:admissible`.
+-/
+
+open Finset MeasureTheory
+
+open scoped ENNReal
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ}
+
+/-! ### The gauge invariance of `U_{n,Z}` -/
+
+namespace CubeTestParams
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
+  {P : CubeTestParams C G}
+  {𝔱 : TransportRule G C.toScales} {n : ℕ} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)}
+  {B₃ : ℝ}
+
+/-- **`U_{n,Z}(V)` is defined iff the data of `V` are regular** with the constant `a^v_1`, under the
+hypotheses of `thm:minimiser` (`DomainSeq.MinimiserHyp`), which gives the minimal field. -/
+theorem isFreeDefined_iff_isRegularData
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) {V : GField G (C.cellNum n)} :
+    P.IsFreeDefined 𝔱 n hn Z V ↔
+      IsRegularData P.hr (P.freeSeq n hn Z) Z (cubeData C P.hr n hn V) P.a₁v :=
+  ⟨And.left, fun h ↦ ⟨h, _, axialMinimiser_isMinimal_isAxialGaugeOn H.two_mul_L_le
+    H.containsLayerBlocks H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg h⟩⟩
+
+/-- **`U_{n,Z}` is defined at `V^u` iff it is defined at `V`**, under the hypotheses of
+`thm:minimiser`: the regularity of the data is gauge invariant (Core, `lem:problem-covariance`). -/
+theorem isFreeDefined_smul_iff
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (u : GaugeTransform G.carrier (C.cellNum n)) {V : GField G (C.cellNum n)} :
+    P.IsFreeDefined 𝔱 n hn Z (u • V) ↔ P.IsFreeDefined 𝔱 n hn Z V := by
+  rw [isFreeDefined_iff_isRegularData H, isFreeDefined_iff_isRegularData H]
+  have h : cubeData C P.hr n hn (u • V) = _ := cubeData_gauge _ _ _ _ V u
+  rw [h, isRegularData_gauge_iff]
+
+/-- **The plaquettes of `U_{n,Z}` in `Z` are gauge invariant**: `|U_{n,Z}(V^u)(∂p) - 1|` is
+`|U_{n,Z}(V)(∂p) - 1|`, under the hypotheses of `thm:minimiser`, the two configurations being
+gauge transforms of each other (`exists_freeMinimiser_smul_eq`). -/
+theorem plaqDev_freeMinimiser_smul
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (u : GaugeTransform G.carrier (C.cellNum n)) (V : GField G (C.cellNum n))
+    {p : Site C.size × Fin 4 × Fin 4} (hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ Z) :
+    plaqDev ((P.freeMinimiser 𝔱 n hn Z (u • V)).extend 1) p =
+      plaqDev ((P.freeMinimiser 𝔱 n hn Z V).extend 1) p := by
+  by_cases h : P.IsFreeDefined 𝔱 n hn Z V
+  · obtain ⟨w, hw⟩ := exists_freeMinimiser_smul_eq H.minimalOrbit H.a₁v_nonneg u h
+      ((isFreeDefined_smul_iff H u).2 h)
+    rw [hw, plaqDev_extend_gauge_of_subset _ hp]
+  · rw [freeMinimiser_of_not_isFreeDefined h,
+      freeMinimiser_of_not_isFreeDefined ((isFreeDefined_smul_iff H u).not.2 h)]
+
+/-! ### `V^r_Λ` as a function of the outer field -/
+
+variable {s : ℝ} {h : LatticeSymm (C.cellNum n)}
+
+omit [NeZero N] in
+/-- **`V^r_Λ` is a function of the outer field** (Core, `def:box-background`(iii)), where it is
+defined: its critical small extensions are those of every field which agrees with `V` off the
+bonds with an end in `Λ`. -/
+theorem boxBackground_glue {V : GField G (C.cellNum n)} (hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V)
+    (v : C.bondsMeeting n hn Λ → G.carrier) :
+    P.boxBackground 𝔱 n hn Z Λ s h (GField.glue _ v V) = P.boxBackground 𝔱 n hn Z Λ s h V := by
+  have key (W : GField G (C.cellNum n)) :
+      (GField.glue _ v V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h ↔
+        (V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h := by
+    simp only [boxCriticalGraph, freeCriticalSet, Scales.smallExtensions, Set.mem_ofPred_eq,
+      GField.extensions_eq_of_mem (GField.glue_mem_extensions _ v V)]
+  have hV' : P.HasBoxBackground 𝔱 n hn Z Λ s h (GField.glue _ v V) :=
+    (existsUnique_congr key).2 hV
+  exact boxBackground_eq_of_mem hV' ((key _).2 (boxBackground_spec hV))
+
+end CubeTestParams
+
+/-- **The hypotheses of `thm:minimiser` hold for `U_{n,Z}` in the setting of the theorem**, for a
+union `Z` of cubes of `π_n` (`MinimiserConstants.IsMinimalOrbit.minimiserHyp_freeSeq`). -/
+theorem HistoryTests.MinimiserSetting.minimiserHyp_freeSeq [NeZero N] {G : GaugeGroup N}
+    [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G} {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+    (hS : H.MinimiserSetting K hr hG eMc) {n : ℕ} (hn : n ≤ C.k) {Z : Finset (Site C.size)}
+    (hZ : (C.pi n hn).IsUnion Z) :
+    (H.cubeTest.freeSeq n hn Z).MinimiserHyp H.cubeTest.hr Z H.cubeTest.hG H.cubeTest.a₀v
+      H.cubeTest.a₁v K.B₃ := by
+  rw [hS.cubeTest_eq]
+  exact hS.isMinimalOrbit.minimiserHyp_freeSeq hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le
+    hS.eMc_le_eM₂ hn hZ
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {G : GaugeGroup N} [CompactSpace G.carrier]
+
+section Remainder
+
+variable (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : StageNumbers C G)
+  (R : SignedPerm (Fin 4)) (s : ℝ)
+
+/-- **The bonds `Λ_X ∖ G_r`** (Core, `prop:box-denominator`): the bonds with an end in `Λ_X` which
+are not in `G_r`, the variables of the integral `𝒩^r_X`. -/
+def boxFreeBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+  ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R
+
+open Classical in
+/-- **The product `k^r_X` of the cut-offs** (Core, `eq:box-density`): the product of the cut-offs
+`χ̄(‖(1/i) log V'(b)‖/(M₀ ε_n))` of the weight (`boxWeightCutoff`), read in the gauge in which the
+field equals `1` on `G_r` (`boxGauge`), and `0` where the weight is not defined there, as in
+`eq:box-weight`. -/
+def boxDensityCutoff (V : GField G (C.cellNum n)) : ℝ :=
+  if ℓ.IsBoxWeightDefined P X 𝔫 R s (ℓ.boxGauge P X R V • V) then
+    ℓ.boxWeightCutoff P X 𝔫 R s (ℓ.boxGauge P X R V • V)
+  else 0
+
+/-- **The function `I^r_X`** (Core, `prop:box-denominator`), as the number which
+`eq:box-denominator` determines:
+`I = -log 𝒩^r_X - A(ζ_X, U^r_0)/g_n² - #(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀)`,
+`U^r_0 = U_{n,X}(V^r_Λ)`.  It is a function of the outer field where `V^r_Λ` is defined
+(`boxRemainder_glue`), and has the meaning of the Core only there; its bound is
+`box_denominator`. -/
+def boxRemainder (hG : G.LieInput) (V : GField G (C.cellNum n)) : ℝ :=
+  -Real.log (ℓ.boxNormaliser P X 𝔫 R s V).toReal
+    - 1 / 𝔫.g n ^ 2 * ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V)
+    - #(ℓ.boxFreeBonds P X R) * (1 / 2 * Module.finrank ℝ (GaugeGroup.LieSpace hG) *
+      Real.log (𝔫.g n ^ (-2 : ℤ)) - Real.log (haarDensityZero hG))
+
+/-- **The exponential form `eq:box-density` of the density** (Core, `lem:r-term`) at the outer field
+`V` and the field `W` (`W = V` off the bonds with an end in `Λ_X`):
+`k^r_X exp(-A(ζ_X, U_{n,X}(W))/g_n² + A(ζ_X, U^r_0)/g_n²
+  + #(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀) + I^r_X)`,
+with `U^r_0 = U_{n,X}(V^r_Λ)` and `I^r_X` at `V`. -/
+def boxExpDensity (hG : G.LieInput) (V W : GField G (C.cellNum n)) : ℝ :=
+  ℓ.boxDensityCutoff P X 𝔫 R s W * Real.exp (
+    -(1 / 𝔫.g n ^ 2 * ℓ.boxWeightAction X 𝔫 W)
+      + 1 / 𝔫.g n ^ 2 * ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V)
+      + #(ℓ.boxFreeBonds P X R) * (1 / 2 * Module.finrank ℝ (GaugeGroup.LieSpace hG) *
+        Real.log (𝔫.g n ^ (-2 : ℤ)) - Real.log (haarDensityZero hG))
+      + ℓ.boxRemainder P X 𝔫 R s hG V)
+
+variable {ℓ P X 𝔫 R s}
+
+/-- The bonds `Λ_X ∖ G_r`: a bond with an end in `Λ_X` which is not in `G_r`. -/
+theorem mem_boxFreeBonds {b : Fin 4 × Site (C.cellNum n)} :
+    b ∈ ℓ.boxFreeBonds P X R ↔ b ∈ ℓ.treatedBoxBonds P X ∧ b ∉ ℓ.boxGaugeTreeAt P X R :=
+  mem_sdiff
+
+/-- `k^r_X ≥ 0`. -/
+theorem boxDensityCutoff_nonneg (V : GField G (C.cellNum n)) :
+    0 ≤ ℓ.boxDensityCutoff P X 𝔫 R s V := by
+  unfold boxDensityCutoff
+  split_ifs
+  exacts [(boxWeightCutoff_mem_Icc _).1, le_rfl]
+
+/-- `k^r_X ≤ 1`. -/
+theorem boxDensityCutoff_le_one (V : GField G (C.cellNum n)) :
+    ℓ.boxDensityCutoff P X 𝔫 R s V ≤ 1 := by
+  unfold boxDensityCutoff
+  split_ifs
+  exacts [(boxWeightCutoff_mem_Icc _).2, zero_le_one]
+
+/-- The weight in the gauge of `G_r` is `k^r_X exp(-A(ζ_X, U_{n,X})/g_n²)`. -/
+theorem boxWeight_boxGauge_smul (V : GField G (C.cellNum n)) :
+    ℓ.boxWeight P X 𝔫 R s (ℓ.boxGauge P X R V • V) = ℓ.boxDensityCutoff P X 𝔫 R s V *
+      Real.exp (-ℓ.boxWeightAction X 𝔫 (ℓ.boxGauge P X R V • V) / 𝔫.g n ^ 2) := by
+  unfold boxWeight boxDensityCutoff
+  split_ifs <;> simp
+
+/-- **`eq:box-denominator`** (Core, `prop:box-denominator`):
+`log 𝒩^r_X = -A(ζ_X, U^r_0)/g_n² - #(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀) - I^r_X`, by the
+definition of `I^r_X`.  The bound of `I^r_X` is `box_denominator`. -/
+theorem log_boxNormaliser_eq (hG : G.LieInput) (V : GField G (C.cellNum n)) :
+    Real.log (ℓ.boxNormaliser P X 𝔫 R s V).toReal =
+      -(1 / 𝔫.g n ^ 2 * ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V))
+        - #(ℓ.boxFreeBonds P X R) * (1 / 2 * Module.finrank ℝ (GaugeGroup.LieSpace hG) *
+          Real.log (𝔫.g n ^ (-2 : ℤ)) - Real.log (haarDensityZero hG))
+        - ℓ.boxRemainder P X 𝔫 R s hG V := by
+  rw [boxRemainder]
+  ring
+
+/-- **`I^r_X` is a function of the outer field** (Core, `prop:box-denominator`), where `V^r_Λ` is
+defined. -/
+theorem boxRemainder_glue (hG : G.LieInput) {V : GField G (C.cellNum n)}
+    (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
+    (v : ℓ.treatedBoxBonds P X → G.carrier) :
+    ℓ.boxRemainder P X 𝔫 R s hG (GField.glue _ v V) = ℓ.boxRemainder P X 𝔫 R s hG V := by
+  rw [boxRemainder, boxRemainder, boxNormaliser_glue, boxBackgroundAt_def, boxBackgroundAt_def,
+    CubeTestParams.boxBackground_glue hV]
+
+end Remainder
+
+/-! ### The gauge invariance of the action of the weight -/
+
+section Setting
+
+variable {ℓ} [NeZero N] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+  {𝔫 : StageNumbers C G}
+
+/-- **The action `A(ζ_X, U_{n,X}(V))` of the weight is gauge invariant** in `V` (Core,
+`lem:action`(ii) with `lem:problem-covariance`), in the setting of `thm:minimiser`: `ζ_X` vanishes
+at the plaquettes not in `X`, and at those in `X` the plaquettes of `U_{n,X}` are gauge
+invariant. -/
+theorem boxWeightAction_smul {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {eMc : ℕ} (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc)
+    (u : GaugeTransform G.carrier (C.cellNum n)) (V : GField G (C.cellNum n)) :
+    ℓ.boxWeightAction X 𝔫 (u • V) = ℓ.boxWeightAction X 𝔫 V := by
+  have H := hS.minimiserHyp_freeSeq ℓ.ord_le ((C.pi n ℓ.ord_le).isUnion_unionSites X)
+  have key (p : Site C.size × Fin 4 × Fin 4) : ℓ.boxActionWeight X p * (1 / 2 * (plaqDev
+        ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+          (u • V)).extend 1) p : ℝ) ^ 2) =
+      ℓ.boxActionWeight X p * (1 / 2 * (plaqDev
+        ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+          V).extend 1) p : ℝ) ^ 2) := by
+    by_cases hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ (C.pi n ℓ.ord_le).unionSites X
+    · rw [CubeTestParams.plaqDev_freeMinimiser_smul H u V hp]
+    · obtain ⟨c, hc, hcX⟩ := not_subset.1 hp
+      rw [boxActionWeight_eq_zero_of_dinf_le hc hcX (by rw [Blocks.dinf_self]; positivity),
+        zero_mul, zero_mul]
+  simp only [boxWeightAction_eq, key]
+
+/-- **The density `w^r_X(V^{u_V})/𝒩^r_X` in the exponential form** `eq:box-density` (Core,
+`lem:r-term`), where `𝒩^r_X ≠ 0`, in the setting of `thm:minimiser`: `𝒩^r_X` is written by
+`eq:box-denominator` (`log_boxNormaliser_eq`), and the action is read at the field itself, being
+gauge invariant (`boxWeightAction_smul`).  The identity holds at every such `V`; it is the formula
+of the Core where `V^r_Λ` exists (`CubeTestParams.HasBoxBackground`). -/
+theorem boxDensity_glue_eq_boxExpDensity {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {R : SignedPerm (Fin 4)} {s : ℝ}
+    {V : GField G (C.cellNum n)} (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0)
+    (v : ℓ.treatedBoxBonds P X → G.carrier) :
+    ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V) =
+      ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V) := by
+  have hpos : 0 < (ℓ.boxNormaliser P X 𝔫 R s V).toReal :=
+    ENNReal.toReal_pos hN (boxNormaliser_ne_top V)
+  rw [boxDensity, boxNormaliser_glue, boxWeight_boxGauge_smul, boxWeightAction_smul hS,
+    boxExpDensity, mul_div_assoc]
+  congr 1
+  conv_lhs => rw [← Real.exp_log hpos]
+  rw [← Real.exp_sub, log_boxNormaliser_eq hG V]
+  congr 1
+  ring
+
+end Setting
+
+/-! ### The hypotheses of `prop:box-denominator` -/
+
+/-- **The hypotheses of `prop:box-denominator`** (Core) on the numbers `𝔫` and a field `V_n`, for an
+admissible system `S` with the constants `a` and the reference couplings `ĝ ≤ γ₀`: the numbers `𝔫`
+have the coupling `g_n`, the threshold `ε_n` and the softness `κ_s ≤ 1/4` of the system, in the
+setting of `thm:minimiser`; `X` is small and old; and `χ_{n,Λ}` and the test function `χ_n` of the
+label on the cubes of `𝗌_n` in `X ∩ Ω_n^{∼4}` do not vanish at `V_n` ("let `V_n` be as in
+`prop:box-background`"; `box_background`). -/
+structure DenominatorHyp [NeZero N] {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (a : AdmissibleConstants) (γ₀ : ℝ)
+    (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) {n : ℕ}
+    (ℓ : Label S.toCubeSystem n) (P : ROperationParams) (X : Finset (S.pi n ℓ.ord_le).Idx)
+    (V : GField G (S.cellNum n)) : Prop where
+  isAdmissible : S.IsAdmissible a ĝ
+  /-- The reference couplings are at most `γ₀`. -/
+  ref_le : ĝ S.k ≤ γ₀
+  κs_le : S.κs ≤ 1 / 4
+  minimiserSetting : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc
+  κs_eq : 𝔫.κs = S.κs
+  g_eq : 𝔫.g n = S.coupling n
+  ε_eq : 𝔫.ε n = ENNReal.ofReal (S.ε n)
+  isSmallOld : ℓ.IsSmallOld P.toOperationParams X
+  /-- `χ_{n,Λ}(V_n) ≠ 0`. -/
+  boxTestFactorAt_ne_zero : ℓ.boxTestFactorAt P X 𝔫 V ≠ 0
+  /-- The test function of the label on the cubes of `X ∩ Ω_n^{∼4}` does not vanish. -/
+  testProduct_ne_zero : 𝔫.cubeTest.testProduct n ℓ.ord_le 𝔫.κs (𝔫.ε n)
+    ((S.pi n ℓ.ord_le).unionSites X ∩ (S.r n ℓ.ord_le).unionSites
+      (Cubes.enlargeIter 4 ((S.r n ℓ.ord_le).inner (ℓ.Ω n)))) V ≠ 0
+
+namespace DenominatorHyp
+
+variable [NeZero N] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {a : AdmissibleConstants} {γ₀ : ℝ}
+  {S : ParameterSystem} {ĝ : ℕ → ℝ} {𝔫 : StageNumbers S.toCubeSystem G} {n : ℕ}
+  {ℓ : Label S.toCubeSystem n} {P : ROperationParams} {X : Finset (S.pi n ℓ.ord_le).Idx}
+  {V : GField G (S.cellNum n)} {c₉ B₈ c₁₀ C₁₄ : ℝ}
+
+/-- **`V^r_Λ` exists at the fields of `prop:box-denominator`** (Core, `prop:box-background`(i)), for
+every isometry `r`, at the numbers of `prop:free-data` and `prop:box-general` and under the
+smallness conditions of `prop:box-background`, which hold for small couplings by
+`lem:last-tests-conditions`.  It rests on the owed `box_background`. -/
+theorem hasBoxBackground (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hR : S.L ≤ S.R n)
+    (h16 : (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀) (h5 : (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀)
+    (R : SignedPerm (Fin 4)) :
+    𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R)
+      V := by
+  have hS := h.minimiserSetting
+  have hε := S.ε_pos n ℓ.ord_le
+  have h1 := h.boxTestFactorAt_ne_zero
+  have h2 := h.testProduct_ne_zero
+  rw [boxTestFactorAt, h.κs_eq, h.ε_eq, ENNReal.toReal_ofReal hε.le, hS.cubeTest_eq] at h1
+  rw [h.κs_eq, h.ε_eq, hS.cubeTest_eq] at h2
+  rw [hS.cubeTest_eq]
+  exact (box_background hr hG K hS.isMinimalOrbit eMc (hS.L_eq ▸ hS.R₂_mul_M₁_le) hc hb
+    S.toCubeSystem hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P.toOperationParams X h.isSmallOld
+    S.κs S.κs_pos h.κs_le hR (S.ε n) hε h16 h5 V h1 h2).2.hasBoxBackground_of_isFreeDataRegion
+      h.isSmallOld.isFreeDataRegion _
+
+/-- **`I^r_X` is a function of the outer field at the fields of `prop:box-denominator`** (Core),
+under the hypotheses of `Label.DenominatorHyp.hasBoxBackground`. -/
+theorem boxRemainder_glue (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hR : S.L ≤ S.R n)
+    (h16 : (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀) (h5 : (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀)
+    (R : SignedPerm (Fin 4)) (v : ℓ.treatedBoxBonds P X → G.carrier) :
+    ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG (GField.glue _ v V) =
+      ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V :=
+  Label.boxRemainder_glue hG (h.hasBoxBackground hc hb hR h16 h5 R) v
+
+end DenominatorHyp
+
+end Label
+
+/-! ### `prop:box-denominator` -/
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+
+/-- **The numbers of `prop:box-denominator`** (Core) at the numbers `K` of `thm:minimiser`, the
+block size `M_c = L^{eMc}` and the number `c₉` of `prop:free-data`: a bound `Cd` (the Core's
+`C₁₄`), a lower bound `Mmin` of the block sizes `M`, and lower bounds `ρmin M` of `M₀ A₀`, which are
+read for `p₀ = 0` only.  For every `M ≥ Mmin`, every `M₀ > 0` and all constants `a` of an admissible
+system with `p₀ > 0`, or with `p₀ = 0` and `M₀ A₀ ≥ ρmin M`, there is `γ₀ > 0` such that for every
+admissible system with the block size `M` and reference couplings at most `γ₀`, every small and old
+`X` and every field `V_n` of the proposition (`Label.DenominatorHyp`), and every isometry `r`,
+`𝒩^r_X > 0` and `|I^r_X| ≤ Cd M⁵`.  `V^r_Λ` is formed with the small extensions of `prop:free-data`,
+`s = c₉ M^{-10}`.
+
+What the statement leaves out or leaves free:
+
+* `p₀ < 0` is not covered.  The cut-offs of the weight have the radius `M₀ ε_n`, and by
+  `def:admissible` `M₀ ε_n/g_n` is of the order `M₀ A₀ (log ĝ_n⁻²)^{p₀}`.  For `p₀ < 0` it tends to
+  zero with the coupling, so that the integral is not Gaussian, and `I^r_X`, which compares it with
+  the Gaussian one, is not bounded.  The Core takes `p₀ ≥ 0` in
+  `lem:last-tests-conditions`, and the proof here for `p₀ > 0` and `p₀ = 0` only.
+* The depth and the width of the operation `P` are free: they enter through "`X` is small and old"
+  only.  The Core has them from its choice of the constants.
+* `L ≥ 28`, a standing assumption of the Core on the scale factor, is not assumed: `L` enters
+  through the numbers `K`, at which `thm:minimiser` holds. -/
+structure MinimiserConstants.IsBoxDenominatorConstants {r : ℝ} {L : ℕ}
+    (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ)
+    (c₉ Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ) : Prop where
+  property : ∀ M ≥ Mmin, ∀ M₀ > (0 : ℝ), ∀ a : AdmissibleConstants,
+    0 < a.p₀ ∨ a.p₀ = 0 ∧ ρmin M ≤ M₀ * a.A₀ → ∃ γ₀ > (0 : ℝ),
+      ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) (n : ℕ)
+        (ℓ : Label S.toCubeSystem n) (P : ROperationParams) (X : Finset (S.pi n ℓ.ord_le).Idx)
+        (V : GField G (S.cellNum n)), S.M = M → P.M₀ = M₀ →
+        ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V → ∀ R : SignedPerm (Fin 4),
+          ℓ.boxNormaliser P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V ≠ 0 ∧
+            |ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V| ≤ Cd * (S.M : ℝ) ^ 5
+
+/-- **`prop:box-denominator`** (Core, the denominator): the positivity of `𝒩^r_X` and the bound
+`‖I‖ ≤ C₁₄ M⁵` of the function `I` of `eq:box-denominator` (`Label.log_boxNormaliser_eq`).  Let `K`
+be numbers of `thm:minimiser` at which its conclusion holds, `M_c` a block size of the minimal
+sequences, and `c₉`, `B₈` numbers of `prop:free-data` for them.  There are numbers of the
+proposition (`MinimiserConstants.IsBoxDenominatorConstants`).
+
+`sorry`: the Core expands the exponent about `V^r_Λ` in the variables `V_n (V^r_Λ)⁻¹ = e^{iB}` on
+the bonds `Λ_X ∖ G_r`.  The term of the first order is exponentially small
+(`prop:box-background`(iii)), the form of the second order is bounded below (`lem:axial-poincare`)
+and above, and the integral is Gaussian up to a factor close to one; `M₀ ε_n/g_n` is large.
+
+The Core has one number `C₁₄` for this bound and for `prop:box-general`; its bounds there increase
+with `C₁₄`, so the larger of the two serves both.  The holomorphic extension of `I`, the last clause
+of the proposition, is not stated (module docstring). -/
+theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG)
+    (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ}
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
+    ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
+      K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
+  sorry
+
+end WilsonLoop
+
+end CoreLean

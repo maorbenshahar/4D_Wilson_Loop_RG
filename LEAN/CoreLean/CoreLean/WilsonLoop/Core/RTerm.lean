@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.ROperationOrder
 
 /-!
@@ -31,6 +32,12 @@ and the test functions are read at the new field.
 * `Label.complexIntegral_rComponentsTerm` (`lem:r-term`, `eq:r-term`, complex form): a part
   integrates a bounded strongly measurable `f` against its complex measure as the term integrates
   `V ↦ ∫ componentsWeight(W) f(W) d(boxResampleKernelProd V)(W)`; `_toList`.
+* `Label.IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity`,
+  `Label.IsSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity` (`lem:r-term`, `eq:box-density`): the
+  explicit exponential form of the densities of `ν̄^r_X` and of `ν^r_X`, where `𝒩^r_X ≠ 0`.
+* `box_density` (`lem:r-term`, `eq:box-density`): the same in the regime of `prop:box-denominator`,
+  with `𝒩^r_X > 0` and the bound of `I^r_X`, at the numbers of the proposition; that there are such
+  numbers is the owed `box_denominator`.
 
 ## Implementation notes
 
@@ -42,13 +49,18 @@ and the test functions are read at the new field.
   them with no hypothesis; the hypothesis enters where the laws are used as probability measures
   (`lem:r-integrals`, `Label.sum_complexIntegral_rComponentsTerm`).
 * The second statement of `lem:r-term`, the explicit form `eq:box-density` of the densities of
-  `ν̄^r_X` and `ν^r_Y` with respect to the Haar measures, is not formalised here.  The density of
-  `ν̄^r_X` is `Label.boxDensity` (`lem:box-slice`, `Core/BoxSlice.lean`); its explicit form rests on
-  `prop:box-denominator`.
+  `ν̄^r_X` and `ν^r_Y` with respect to the Haar measures, holds where `𝒩^r_X ≠ 0`, the hypothesis of
+  the lemma (`Label.IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity`,
+  `Label.IsSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity`): the density of both is
+  `Label.boxDensity` (`lem:box-slice`, `Core/BoxSlice.lean`), and the function `I^r_X` of the
+  exponent is defined by `eq:box-denominator` (`Label.boxRemainder`, `Core/BoxDenominator.lean`).
+  What is owed is `prop:box-denominator` (`box_denominator`): `𝒩^r_X > 0` and the bound of `I^r_X`;
+  `box_density` is the statement with them.
 
 ## References
 
-* Core, `def:r-operation`(iii), (iv), `eq:r-component`, `lem:r-term`, `eq:r-term`.
+* Core, `def:r-operation`(iii), (iv), `eq:r-component`, `lem:r-term`, `eq:r-term`,
+  `eq:box-density`, `prop:box-denominator`.
 -/
 
 open Finset MeasureTheory ProbabilityTheory
@@ -361,7 +373,88 @@ theorem complexIntegral_rComponentsTerm_toList (hF : Integrable t.integrand t.me
 
 end Finset
 
+/-! ### The density of the laws of the boxes (`eq:box-density`) -/
+
+section Density
+
+variable {ℓ} [NeZero N] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+  {𝔫 : StageNumbers C G} {R : SignedPerm (Fin 4)} {s : ℝ} {r : ℝ} {L : ℕ}
+  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+
+/-- **The second statement of `lem:r-term` for `ν̄^r_X`** (Core, `eq:box-density`): where
+`𝒩^r_X ≠ 0`, `ν̄^r_X` has the density
+`k^r_X exp(-A(ζ_X, U_{n,X}(V_n))/g_n² + A(ζ_X, U^r_0)/g_n²
+  + #(Λ_X ∖ G_r) (½ dim 𝔤 log g_n⁻² - log σ₀) + I^r_X)` (`boxExpDensity`)
+with respect to the Haar measure of the field on the bonds with an end in `Λ_X`, for a small and
+old `X`, in the setting of `thm:minimiser`.  `I^r_X` is the function `boxRemainder` which
+`eq:box-denominator` determines; its bound is `prop:box-denominator` (`box_denominator`,
+`box_density`).
+
+The identity holds at every `V` with `𝒩^r_X ≠ 0`, but it is `eq:box-density` only where the
+background `V^r_Λ` exists (`CubeTestParams.HasBoxBackground`): elsewhere `boxBackgroundAt` is a junk
+value, which the exponent and `I^r_X` read with opposite signs. -/
+theorem IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity
+    (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s)
+    {V : GField G (C.cellNum n)} (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
+      (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
+        fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V)) := by
+  simp_rw [hX.boxMeasureGaugeAt_eq_withDensity H V, boxDensity_glue_eq_boxExpDensity hS hN]
+
+/-- **The second statement of `lem:r-term` for `ν^r_X`** (Core, `eq:box-density`): where
+`𝒩^r_X ≠ 0`, `ν^r_X` has on its slice, the fields equal to `1` on `G_r`, the density
+`boxExpDensity` of `ν̄^r_X` (`IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity`).  As
+there, the identity holds at every such `V`, and it is `eq:box-density` only where `V^r_Λ` exists
+(`CubeTestParams.HasBoxBackground`). -/
+theorem IsSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity
+    (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {V : GField G (C.cellNum n)}
+    (hN : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    ℓ.boxMeasureAt P X 𝔫 R s V = (ℓ.boxHaar P X G R).withDensity
+      fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V)) := by
+  simp_rw [boxMeasureAt_eq_withDensity (hX.boxGaugeForest R) V,
+    boxDensity_glue_eq_boxExpDensity hS hN]
+
+end Density
+
 end Label
+
+/-- **The second statement of `lem:r-term` in the regime of `prop:box-denominator`** (Core,
+`eq:box-density`), at the numbers of the proposition (`hd`; they exist by the owed
+`box_denominator`) and a number `c₉` at which the critical small fields form a closed set (`hcrit`,
+for the measurability of the weight).  For every admissible system with small couplings, every small
+and old `X` and every field `V_n` of the proposition (`Label.DenominatorHyp`), and every isometry
+`r`: `𝒩^r_X > 0`, the hypothesis of the lemma; `ν̄^r_X` has the density `eq:box-density` with
+respect to the Haar measure; `ν^r_X` has it on its slice; and the function `I^r_X` of the exponent
+is bounded by `Cd M⁵`. -/
+theorem box_density {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+    [ConnectedSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
+    {K : MinimiserConstants G r L} {eMc : ℕ} {c₉ Cd : ℝ} {Mmin : ℕ} {ρmin : ℕ → ℝ} (hc₉ : 0 ≤ c₉)
+    (hcrit : K.IsCriticalClosedConstants hr hG eMc c₉)
+    (hd : K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin) :
+    ∀ M ≥ Mmin, ∀ M₀ > (0 : ℝ), ∀ a : AdmissibleConstants,
+      0 < a.p₀ ∨ a.p₀ = 0 ∧ ρmin M ≤ M₀ * a.A₀ → ∃ γ₀ > (0 : ℝ),
+        ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) (n : ℕ)
+          (ℓ : Label S.toCubeSystem n) (P : ROperationParams)
+          (X : Finset (S.pi n ℓ.ord_le).Idx) (V : GField G (S.cellNum n)), S.M = M → P.M₀ = M₀ →
+          ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V → ∀ R : SignedPerm (Fin 4),
+            let s := c₉ * (S.M : ℝ)⁻¹ ^ 10
+            ℓ.boxNormaliser P X 𝔫 R s V ≠ 0 ∧
+              ℓ.boxMeasureGaugeAt P X 𝔫 R s V =
+                (Measure.pi fun _ : ℓ.treatedBoxBonds P X ↦ haar G).withDensity
+                  (fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V))) ∧
+              ℓ.boxMeasureAt P X 𝔫 R s V = (ℓ.boxHaar P X G R).withDensity
+                (fun v ↦ ENNReal.ofReal (ℓ.boxExpDensity P X 𝔫 R s hG V (GField.glue _ v V))) ∧
+              |ℓ.boxRemainder P X 𝔫 R s hG V| ≤ Cd * (S.M : ℝ) ^ 5 := by
+  intro M hM M₀ hM₀ a ha
+  obtain ⟨γ₀, hγ₀, h⟩ := hd.property M hM M₀ hM₀ a ha
+  refine ⟨γ₀, hγ₀, fun S ĝ 𝔫 n ℓ P X V hSM hP hV R ↦ ?_⟩
+  obtain ⟨hN, hI⟩ := h S ĝ 𝔫 n ℓ P X V hSM hP hV R
+  have hS := hV.minimiserSetting
+  have H := hV.isSmallOld.isBoxWeightMeasurable hS hcrit (mul_nonneg hc₉ (by positivity)) le_rfl R
+  exact ⟨hN, hV.isSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity hS H hN,
+    hV.isSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity hS hN, hI⟩
 
 end WilsonLoop
 
