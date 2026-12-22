@@ -13,6 +13,9 @@ unions of cubes and bonds in the components.
 ## Main definitions
 
 * `Label.componentAt ℓ x`: the component of `Z_n` which contains the site `x` (empty off `Z_n`).
+* `Label.touchingPart ℓ S`: the union of the components of `Z_n` which meet a set `S` of sites.
+* `Label.bondComponent ℓ hj b`: the component of `Z_n` which a bond of `T^{(j)}`, `j ≤ n`, meets
+  (empty for a bond with no end in `Z_n`).
 
 ## Main statements
 
@@ -27,6 +30,11 @@ For a label of the order `n`:
 * `Label.exists_mem_largeComponents_of_mem_bondsMeeting_Z`,
   `Label.eq_of_mem_bondsMeeting_largeComponents`: a bond of `T^{(j)}`, `j ≤ n`, with an end in
   `Z_n` meets exactly one component;
+* `Label.touchingPart_eq_of_subset`: for a set of sites in `Z_n` which lies in one component,
+  `Label.touchingPart` is that component;
+* `Label.bondComponent_eq_iff`, `Label.bondComponent_mem_largeComponents_iff`,
+  `Label.bondComponent_eq_empty_iff`: `Label.bondComponent` is the component which the bond meets,
+  and it is empty for a bond with no end in `Z_n`;
 * `Label.mem_bondsWithin_Z_of_notMem_bondsMeeting_Ω`: a bond with no end in `Ω_j` has both ends in
   `Z_j`;
 * `Label.exists_mem_largeComponents_of_notMem_haarBonds`: a bond which is not Haar distributed
@@ -37,6 +45,9 @@ For a label of the order `n`:
 * The cubes of a component are joined by chains in which consecutive cubes share a wall (Core,
   `def:localisation`(i); `Cubes.Linked`), not merely by touching.  The two ends of a bond lie in
   cells which share a wall, so this makes no difference for bonds.
+* `Label.touchingPart` is a union, and so needs no choice of a site of `S`: when the sites of
+  `S` in `Z_n` lie in one component, as for a bond or a component of `Z_j`, `j ≤ n`, it is that
+  component (`Label.touchingPart_eq_of_subset`).
 * `Cubes.component_eq_iff` and `Cubes.component_eq_empty` belong next to `Cubes.component_eq_of_mem`
   in `Core/LinearSize.lean`; they are kept here because of the downstream count of that file.
 
@@ -232,6 +243,89 @@ theorem exists_mem_largeComponents_of_notMem_haarBonds {b : Fin 4 × Site (C.cel
     (hb : b ∉ ℓ.haarBonds) :
     ∃ Y ∈ ℓ.largeComponents, b ∈ C.bondsMeeting n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y) :=
   exists_mem_largeComponents_of_mem_bondsMeeting_Z (mem_bondsMeeting_Z_of_notMem_haarBonds hb)
+
+/-! ### The component of a bond and of a connected union of cubes -/
+
+variable (ℓ) in
+/-- **The union of the components of `Z_n` which meet a set `S` of sites** (Core,
+`def:density`(iv)), as a union of cubes of `π_n`.  If the sites of `S` in `Z_n` lie in one
+component, it is that component (`touchingPart_eq_of_subset`).  It is the counterpart, for sites
+instead of cubes, of `SimpleGraph.touchingPart`: the part of the cubes of `Z_n`, with the graph of
+their walls, touched by the cubes which contain a site of `S`. -/
+noncomputable def touchingPart (S : Finset (Site C.size)) : Finset (C.pi n ℓ.ord_le).Idx :=
+  S.biUnion ℓ.componentAt
+
+/-- **If a set of sites meets a component of `Z_n`, and its sites in `Z_n` lie in this component, it
+is the union of the components which the set meets.** -/
+theorem touchingPart_eq_of_subset {S : Finset (Site C.size)}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents)
+    (h : ∃ x ∈ S, x ∈ (C.pi n ℓ.ord_le).unionSites X)
+    (hS : ∀ x ∈ S, x ∈ ℓ.Z n → x ∈ (C.pi n ℓ.ord_le).unionSites X) :
+    ℓ.touchingPart S = X := by
+  obtain ⟨x, hx, hxX⟩ := h
+  refine subset_antisymm (biUnion_subset.2 fun y hy ↦ ?_)
+    (((componentAt_eq_iff hX).2 hxX).symm.subset.trans (subset_biUnion_of_mem _ hx))
+  by_cases hyZ : y ∈ ℓ.Z n
+  · exact ((componentAt_eq_iff hX).2 (hS y hy hyZ)).subset
+  · exact (componentAt_eq_empty_iff.2 hyZ).subset.trans (empty_subset _)
+
+variable (ℓ) in
+/-- **The component of `Z_n` which a bond of `T^{(j)}` meets** (Core, `def:density`(iv)), for
+`j ≤ n`: the union of the components of its two ends, which are the same component if both ends are
+in `Z_n`; it is empty if no end is.  See `bondComponent_eq_iff`. -/
+noncomputable def bondComponent {j : ℕ} (hj : j ≤ C.k) (b : Fin 4 × Site (C.cellNum j)) :
+    Finset (C.pi n ℓ.ord_le).Idx :=
+  ℓ.touchingPart {(C.cells j hj).centre b.2, (C.cells j hj).centre (b.2 + unit _ b.1)}
+
+/-- **A component of `Z_n` is the component of a bond of `T^{(j)}`, `j ≤ n`, iff the bond meets
+it.** -/
+theorem bondComponent_eq_iff {j : ℕ} (hj : j ≤ n) {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) {b : Fin 4 × Site (C.cellNum j)} :
+    ℓ.bondComponent (hj.trans ℓ.ord_le) b = X ↔
+      b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites X) := by
+  have key {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents)
+      (hb : b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) ((C.pi n ℓ.ord_le).unionSites X)) :
+      ℓ.bondComponent (hj.trans ℓ.ord_le) b = X := by
+    refine touchingPart_eq_of_subset hX ?_ fun x hx hxZ ↦ ?_
+    · rcases Scales.mem_bondsMeeting.1 hb with h | h
+      exacts [⟨_, by simp, h⟩, ⟨_, by simp, h⟩]
+    · rw [eq_of_mem_bondsMeeting_largeComponents hj hX (componentAt_mem_largeComponents hxZ) hb
+        (Scales.mem_bondsMeeting.2 ?_)]
+      · exact mem_unionSites_componentAt hxZ
+      · rcases mem_insert.1 hx with rfl | hx
+        · exact .inl (mem_unionSites_componentAt hxZ)
+        · rw [← mem_singleton.1 hx]
+          exact .inr (mem_unionSites_componentAt hxZ)
+  refine ⟨fun h ↦ ?_, key hX⟩
+  obtain ⟨c, hc⟩ := nonempty_of_mem_largeComponents hX
+  obtain ⟨x, hx, hcx⟩ := mem_biUnion.1 (h ▸ hc)
+  have hxZ : x ∈ ℓ.Z n := not_not.1 fun h' ↦ by simp [componentAt_eq_empty_iff.2 h'] at hcx
+  obtain ⟨X', hX', hb⟩ := exists_mem_largeComponents_of_mem_bondsMeeting_Z (ℓ := ℓ)
+    (hj := hj.trans ℓ.ord_le) (b := b) (Scales.mem_bondsMeeting.2 (by
+      rcases mem_insert.1 hx with rfl | hx
+      exacts [.inl hxZ, .inr (mem_singleton.1 hx ▸ hxZ)]))
+  exact h.symm.trans (key hX' hb) ▸ hb
+
+/-- **The component of a bond with an end in `Z_n` is a component of `Z_n`.** -/
+theorem bondComponent_mem_largeComponents {j : ℕ} (hj : j ≤ n) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) (ℓ.Z n)) :
+    ℓ.bondComponent (hj.trans ℓ.ord_le) b ∈ ℓ.largeComponents := by
+  obtain ⟨X, hX, hbX⟩ := exists_mem_largeComponents_of_mem_bondsMeeting_Z hb
+  rwa [(bondComponent_eq_iff hj hX).2 hbX]
+
+/-- **The component of a bond is empty iff the bond has no end in `Z_n`.** -/
+theorem bondComponent_eq_empty_iff {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)} :
+    ℓ.bondComponent hj b = ∅ ↔ b ∉ C.bondsMeeting j hj (ℓ.Z n) := by
+  simp [bondComponent, touchingPart, componentAt_eq_empty_iff, Scales.mem_bondsMeeting]
+
+/-- **The component of a bond is a component of `Z_n` iff the bond has an end in `Z_n`.** -/
+theorem bondComponent_mem_largeComponents_iff {j : ℕ} (hj : j ≤ n)
+    {b : Fin 4 × Site (C.cellNum j)} :
+    ℓ.bondComponent (hj.trans ℓ.ord_le) b ∈ ℓ.largeComponents ↔
+      b ∈ C.bondsMeeting j (hj.trans ℓ.ord_le) (ℓ.Z n) :=
+  ⟨fun h ↦ not_not.1 fun hb ↦
+    (nonempty_of_mem_largeComponents h).ne_empty ((bondComponent_eq_empty_iff _).2 hb),
+    bondComponent_mem_largeComponents hj⟩
 
 end Label
 

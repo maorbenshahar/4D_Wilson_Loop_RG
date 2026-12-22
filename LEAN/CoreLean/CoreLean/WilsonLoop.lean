@@ -805,6 +805,7 @@ import CoreLean.WilsonLoop.Core.StepBoundaryChange
 import CoreLean.WilsonLoop.Core.StepBoxTests
 import CoreLean.WilsonLoop.Core.StepCascade
 import CoreLean.WilsonLoop.Core.StepChangeMeasurability
+import CoreLean.WilsonLoop.Core.StepComponentForm
 import CoreLean.WilsonLoop.Core.StepComponents
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
@@ -1385,6 +1386,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpa
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdLeftComm
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
