@@ -126,7 +126,9 @@ For `n ≥ 1` this is `cl(Λ_n \ Λ_{n+1})` as in the Core (`boundaryRegion_of_o
 it is a tentative correction of the Core, whose region is `𝕋 \ Λ₁`: there `prop:boundary-change`
 would ask that the field `V₀` be regular on the torus, while the tests of the first step, on the
 cubes of `Ω₁^{∼2}`, give its regularity on `Ω₁^∼` (`lem:old-tests`(i)).  With the part of `Λ₀ = 𝕋`
-in `Ω₁^∼` the proposition reads `V₀` only there. -/
+in `Ω₁^∼` the proposition reads `V₀` only there.  The Core itself takes the support `W = Ω₁^∼` at
+`n = 0`, "formed with the cubes of `𝗋₁`" (the third remark after `lem:old-tests`), which disagrees
+with the hypothesis `Λ₀ = 𝕋 ⊆ W` of `prop:boundary-change`. -/
 noncomputable def boundaryRegion (ℓ : Label C ord) (n : ℕ) : Finset (Site C.size) :=
   (ℓ.Λ n ∩ C.enlargeROne (ℓ.Ω 1)) \ ℓ.Λ (n + 1)
 
@@ -261,9 +263,8 @@ theorem distGE_step_Ω_succ_compl_boundaryHull :
     DistGE (C.r (n + 1) hk).side ((ℓ.step σ hLR).Ω (n + 1))
       (ℓ.boundaryHull hLR σ.region)ᶜ := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [boundaryHull_zero, step_Ω_succ]
-    simpa using (C.r (0 + 1) hk).distGE_unionSites_enlargeIter
-      (σ.region : Finset (C.r (0 + 1) hk).Idx) 0 1
+  · rw [boundaryHull_zero, step_Ω_succ, ← enlargeIter_one, ← enlargeSites_unionSites]
+    exact (distGE_enlargeSites_compl _ 1 _).mono (one_mul _).ge Subset.rfl Subset.rfl
   · have h := distGE_step_Ω_succ_compl_Λ (σ := σ) (hLR := hLR)
     rw [step_Λ_of_ne σ hLR (j := n) (by omega)] at h
     rw [boundaryHull_of_one_le hn]
