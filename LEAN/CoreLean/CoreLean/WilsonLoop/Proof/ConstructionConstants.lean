@@ -204,6 +204,15 @@ theorem γ_lt_one : C.γ < 1 := by
   have h2 := Real.log_nonpos (zpow_pos C.γ_pos _).le h1
   linarith [C.two_le_log_gamma]
 
+/-- `b^* L ≤ γ⁻²`: the condition `b^* γ² ≤ 1 / L`. -/
+theorem bUpp_mul_le_gamma_zpow : C.bUpp * L ≤ C.γ ^ (-2 : ℤ) := by
+  have hL : (0 : ℝ) < L := by
+    have := C.three_le_L
+    positivity
+  rw [zpow_neg_two_eq_inv_sq, ← one_div, le_div_iff₀ (pow_pos C.γ_pos 2)]
+  have := (le_div_iff₀ hL).1 C.bUpp_mul_sq_le_inv
+  linarith
+
 /-- The bound `γ₀ = γ' = (γ⁻² + C_W)^{-1/2}` on the coupling `ḡ` ([WL] proof of
 `thm:coupling-flow`). -/
 def γ₀ : ℝ := (√(C.γ ^ (-2 : ℤ) + C.CW))⁻¹
@@ -335,17 +344,9 @@ theorem r_le_mul_log_upper (n : ℕ) :
     (mul_le_mul_of_nonneg_left (log_gamma_le_log_upper hg hle n) C.β₀_pos.le))
 
 /-- `b' ĝ² ≤ 1 / L`, from the condition `b^* γ² ≤ 1 / L`. -/
-theorem b'_mul_le_upper (n : ℕ) : C.stoppingData.b' * L ≤ C.stoppingData.upper gbar n := by
-  have hL : (0 : ℝ) < L := by
-    have := C.three_le_L
-    positivity
-  have hγ2 : 0 < C.γ ^ 2 := pow_pos C.γ_pos 2
-  have h1 : C.bUpp * L ≤ C.γ ^ (-2 : ℤ) := by
-    rw [zpow_neg_two_eq_inv_sq, ← one_div, le_div_iff₀ hγ2]
-    have := (le_div_iff₀ hL).1 C.bUpp_mul_sq_le_inv
-    linarith
-  exact (mul_le_mul_of_nonneg_right C.b'_le_bUpp hL.le).trans
-    (h1.trans (gamma_zpow_le_upper hg hle n))
+theorem b'_mul_le_upper (n : ℕ) : C.stoppingData.b' * L ≤ C.stoppingData.upper gbar n :=
+  (mul_le_mul_of_nonneg_right C.b'_le_bUpp (Nat.cast_nonneg L)).trans
+    (C.bUpp_mul_le_gamma_zpow.trans (gamma_zpow_le_upper hg hle n))
 
 /-- The fourth condition of [WL] `eq:gamma-conditions` at the coupling `ḡ ≤ γ` and the constant
 `b' ≤ b^*`. -/
