@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.StepRegularTerms
+import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
 
 /-!
 # The coefficients `β_{k+1}` of the first family — `eq:beta-definition`
@@ -30,6 +30,8 @@ cut-offs of the construction and the conditions on a small step are in `Core/Ste
   converge, they converge to `β_{n+1}`.
 * `stepBeta_congr`, `historyStepBeta_congr`: `β_{n+1}` reads the couplings and thresholds of the
   steps `0, …, n` only ([WL] `lem:infinite-volume`(iv)).
+* `eventually_tendsto_stepMoment_of_tendsto_fluctMoment`: if the moments of the fluctuation part
+  converge to `f`, those of the step converge to `b_{n+1} + f`.
 * `eventually_exists_tendsto_moments`: in the regime, for small couplings and thresholds, the
   moments of the fluctuation part converge to some `f` and those of the step to `b_{n+1} + f`
   ([WL] `lem:infinite-volume`(iii)).
@@ -40,8 +42,8 @@ cut-offs of the construction and the conditions on a small step are in `Core/Ste
 * `eventually_exists_tendsto_fluctMoment`: the moments of the family of the fluctuation integral
   converge ([WL] `lem:infinite-volume`(iii); Core `cor:infinite-volume-coefficient`), by induction
   on the step, from the agreement of the families of two tori on their small domains
-  (`exists_regularTerms_fluctFunctional_chain`, `Core/StepRegularTerms.lean`, sorried) and, through
-  the moments of the earlier steps, from the families of order zero
+  (`exists_regularTerms_fluctFunctional_chain`, `Core/FluctuationFamilyChain.lean`, sorried)
+  and, through the moments of the earlier steps, from the families of order zero
   (`exists_localRegularTerms_normalisationFamily_chain`, sorried).
 
 ## Implementation notes
@@ -180,6 +182,24 @@ theorem stepBeta_succ_eq_add_of_tendsto {n : ℕ} {f : ℝ}
 
 /-! ### The infinite volume -/
 
+/-- **If the moments of the fluctuation part converge, so do those of the step** ([WL]
+`eq:beta-split`, `lem:infinite-volume`(iii)): for a simple group, in the regime, for couplings and
+thresholds of a small step and any coefficients `β`, if the moments `β(𝐄^{(n+1)}_{fl,m})` converge
+to `f`, the moments of the step converge to `b_{n+1} + f`: the moments at zero coupling converge to
+`b_{n+1}` (`tendsto_zeroCouplingMoment`), and the moment of the step is the sum of the two on every
+torus which admits the step (`eventually_polarisationBeta_stepFunctional`, at the thresholds
+`ϑ_j ≤ γ`). -/
+theorem eventually_tendsto_stepMoment_of_tendsto_fluctMoment [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ γ > (0 : ℝ), ∀ (C : ℝ) (ϑ g β : ℕ → ℝ),
+      IsStepRegime γ C ϑ g → ∀ (n : ℕ) (f : ℝ), Tendsto (P.fluctMoment ϑ g β n) atTop (𝓝 f) →
+        Tendsto (P.stepMoment ϑ g β n) atTop (𝓝 (zeroCouplingCoeff P n + f)) := by
+  filter_upwards [tendsto_zeroCouplingMoment hsimple, eventually_polarisationBeta_stepFunctional]
+    with P hZ ⟨ε, hε, hsplit⟩
+  refine ⟨ε, hε, fun C ϑ g β h n f hf ↦ ((hZ n).add hf).congr' ?_⟩
+  filter_upwards [Scales.eventually_admitsStep_torusChain] with m hm
+  exact (hsplit g β (stepCutoff ϑ) ϑ h.g_pos (fun j ↦ ⟨h.isStepCutoff j, h.ϑ_le j⟩) n m hm).symm
+
 /-- **The moments of the family of the fluctuation integral converge** along the chain ([WL]
 `lem:infinite-volume`(iii): "and so do the limits of the moments of the families `𝐄^{(n)}_{0,m}`
 and `𝐄^{(n)}_{fl,m}`"; Core `cor:infinite-volume-coefficient`, by the agreement of the families of
@@ -191,7 +211,7 @@ The proof is the induction on the step of [WL] `lem:infinite-volume`: at the ste
 moments of the fluctuation part converge, hence those of the step
 (`eventually_tendsto_stepMoment_of_tendsto_fluctMoment`), and their limit is `β_{i+1}`
 (`tendsto_stepMoment_stepBeta`); so the coefficients satisfy the hypothesis of the step `n + 1`
-(`eventually_exists_tendsto_fluctMoment_of_tendsto`).
+(`eventually_exists_tendsto_fluctMoment_of_tendsto_stepMoment`).
 
 It rests on two sorried theorems: the families of the fluctuation integral
 (`exists_regularTerms_fluctFunctional_chain`), and, through the limit `b_{i+1}` of the moments at
@@ -201,7 +221,7 @@ theorem eventually_exists_tendsto_fluctMoment [ConnectedSpace G.carrier] (hsimpl
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g : ℕ → ℝ,
       IsStepRegime γ C ϑ g → ∀ n : ℕ,
         ∃ f, Tendsto (P.fluctMoment ϑ g (P.stepBeta ϑ g) n) atTop (𝓝 f) := by
-  filter_upwards [eventually_exists_tendsto_fluctMoment_of_tendsto hsimple,
+  filter_upwards [eventually_exists_tendsto_fluctMoment_of_tendsto_stepMoment hsimple,
     eventually_tendsto_stepMoment_of_tendsto_fluctMoment hsimple]
     with P ⟨γ, hγ, C, hC, hfl⟩ ⟨γ', hγ', hstep⟩
   refine ⟨min γ γ', lt_min hγ hγ', C, hC, fun ϑ g h n ↦ ?_⟩

@@ -31,11 +31,9 @@ recursion on the steps is in `Core/StepBeta.lean`.
   functions are a chain of functions given by regular terms (`RegularTermsChain`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_exists_abs_fluctMoment_sub_le`: hence the
   moments `β(𝐄^{(n+1)}_{fl,m})` converge, at the rate `C e^{-ℓ_𝕋/(16 M a_{n+1})}` (Core
-  `eq:infinite-volume-coefficient`); `eventually_exists_tendsto_fluctMoment_of_tendsto`: the limit
-  ([WL] `lem:infinite-volume`(iii) at the step `n + 1`).
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_tendsto_stepMoment_of_tendsto_fluctMoment`: if
-  the moments of the fluctuation part converge to `f`, those of the step converge to `b_{n+1} + f`
-  ([WL] `eq:beta-split`).
+  `eq:infinite-volume-coefficient`);
+  `eventually_exists_tendsto_fluctMoment_of_tendsto_stepMoment`: the limit ([WL]
+  `lem:infinite-volume`(iii) at the step `n + 1`).
 
 ## Implementation notes
 
@@ -193,7 +191,7 @@ theorem eventually_exists_abs_fluctMoment_sub_le [ConnectedSpace G.carrier]
 coefficients of the earlier steps are the limits of their moments ([WL] `lem:infinite-volume`(iii)
 at the step `n + 1`; Core `cor:infinite-volume-coefficient`): the limit of
 `eventually_exists_abs_fluctMoment_sub_le`, without the rate. -/
-theorem eventually_exists_tendsto_fluctMoment_of_tendsto [ConnectedSpace G.carrier]
+theorem eventually_exists_tendsto_fluctMoment_of_tendsto_stepMoment [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g β : ℕ → ℝ,
       IsStepRegime γ C ϑ g → ∀ n : ℕ,
@@ -201,24 +199,6 @@ theorem eventually_exists_tendsto_fluctMoment_of_tendsto [ConnectedSpace G.carri
           ∃ f, Tendsto (P.fluctMoment ϑ g β n) atTop (𝓝 f) := by
   filter_upwards [eventually_exists_abs_fluctMoment_sub_le hsimple] with P ⟨γ, hγ, C, hC, K, _, h⟩
   exact ⟨γ, hγ, C, hC, fun ϑ g β hs n hβ ↦ (h ϑ g β hs n hβ).imp fun _ hf ↦ hf.1⟩
-
-/-- **If the moments of the fluctuation part converge, so do those of the step** ([WL]
-`eq:beta-split`, `lem:infinite-volume`(iii)): for a simple group, in the regime, for couplings and
-thresholds of a small step and any coefficients `β`, if the moments `β(𝐄^{(n+1)}_{fl,m})` converge
-to `f`, the moments of the step converge to `b_{n+1} + f`: the moments at zero coupling converge to
-`b_{n+1}` (`tendsto_zeroCouplingMoment`), and the moment of the step is the sum of the two on every
-torus which admits the step (`eventually_polarisationBeta_stepFunctional`, at the thresholds
-`ϑ_j ≤ γ`). -/
-theorem eventually_tendsto_stepMoment_of_tendsto_fluctMoment [ConnectedSpace G.carrier]
-    (hsimple : G.IsSimple) :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ γ > (0 : ℝ), ∀ (C : ℝ) (ϑ g β : ℕ → ℝ),
-      IsStepRegime γ C ϑ g → ∀ (n : ℕ) (f : ℝ), Tendsto (P.fluctMoment ϑ g β n) atTop (𝓝 f) →
-        Tendsto (P.stepMoment ϑ g β n) atTop (𝓝 (zeroCouplingCoeff P n + f)) := by
-  filter_upwards [tendsto_zeroCouplingMoment hsimple, eventually_polarisationBeta_stepFunctional]
-    with P hZ ⟨ε, hε, hsplit⟩
-  refine ⟨ε, hε, fun C ϑ g β h n f hf ↦ ((hZ n).add hf).congr' ?_⟩
-  filter_upwards [Scales.eventually_admitsStep_torusChain] with m hm
-  exact (hsplit g β (stepCutoff ϑ) ϑ h.g_pos (fun j ↦ ⟨h.isStepCutoff j, h.ϑ_le j⟩) n m hm).symm
 
 end ZeroCouplingSetting
 
