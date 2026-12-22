@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.MovedTransports
 public import CoreLean.WilsonLoop.Core.AxialStraightData
-public import CoreLean.WilsonLoop.Core.ComparisonMove
+public import CoreLean.WilsonLoop.Core.LocalisedFieldSize
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
@@ -28,18 +27,30 @@ every block size `M_c` beyond a bound.
   of `{Ω'_i}` in `Y`, with `C_s` depending on `G`, `r_G` and `L` only (`cor:axial-straight`,
   `exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet`, with the two
   properties of the lemma, `IsLocalisedBackgroundSetting.centre_mem_Ω_succ_iff`).
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_mixedDataRegular`: the data of
-  `U_Y` are regular, from the regularity of the averages of `U_{n+1}` (`lem:two-minimisers`(i),
+* `CoreLean.WilsonLoop.MinimiserConstants.IsLocalisedBackgroundSetting.exists_eqOnLayers_expMul`:
+  the function `B` of (i), `𝖣 = e^{iB}𝖵` with `B = 0` off `S`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isRegularData_mixedData`,
+  `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_mixedDataRegular`: the data of
+  `U_Y` are regular, with a constant `C ε'` and so with `a^v_1`, from the regularity
+  of the averages of `U_{n+1}` (`lem:two-minimisers`(i),
   `isRegularData_averages_extend_of_mem_regularFields`), the deviation, and
   `thm:background-field`(iii) (`exists_isRegularData_of_deviationOnLayersLe`).
+* `CoreLean.WilsonLoop.MinimiserConstants.IsLocalisedBackgroundSetting.isComparisonSetting`: the
+  setting of the lemma is one of `prop:comparison`;
+  `….axialMinimiser_mixedData_eq`: part (i), `U_Y` is the move of `U_{n+1}` which the proposition
+  gives.
+* `IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison` in the namespace
+  `CoreLean.WilsonLoop.MinimiserConstants`: parts (i), (ii) of the lemma, if
+  `prop:comparison` holds at the block size and the width of the numbers of `thm:minimiser`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_localisedComparison`: parts (i),
-  (ii) of the lemma (`sorry`: `prop:comparison`(ii), (iii), `lem:gauged-bound`).
+  (ii) of the lemma (`sorry`: the numbers `M₁`, `R₂` are to be taken beyond those of
+  `prop:comparison`, `exists_hasRestrictionComparison`).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_movedAverageLe`:
   `prop:relative-average-order`(vi) in the setting, from the proposition for `fieldAverage`
   (`exists_bondDeviation_fieldAverage_move_le`) and the regularity of `U_{n+1}`
   (`thm:minimiser`(i)).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isLocalisedBackgroundConstants`:
-  there are numbers of the lemma for every block size `M_c` beyond a bound.
+  there are numbers of the lemma which serve every block size `M_c` beyond a bound.
 
 ## References
 
@@ -49,7 +60,9 @@ every block size `M_c` beyond a bound.
 
 @[expose] public section
 
-open Finset
+open scoped Matrix.Norms.L2Operator Topology
+
+open Filter Finset _root_.CoreLean.GaugeGroup
 
 noncomputable section
 
@@ -185,6 +198,116 @@ theorem mixedData_eq_of_notMem_collarBonds (hK : K.IsMinimalOrbit hr hG)
   exact DomainSeq.mem_collarBonds.2
     ⟨hcL, hX.layerBonds_sdiff_subset i hi (mem_sdiff.2 ⟨hcL, hcD⟩)⟩
 
+/-- **The function `B`** (Core, `lem:localised-background`(i) and its proof): if the data `𝖣` of
+`U_Y` deviate from the averages `𝖵` of `U_{n+1}` on the layers of `{Ω'_i}` in `Y` by at most
+`0 ≤ δ ≤ r_G`, there is a function `B` with values in `𝔤`, `‖B‖_∞ ≤ (π/2) δ`, which vanishes off the
+set `S` (`DomainSeq.collarBonds`), such that `𝖣 = e^{iB}𝖵` on these layers
+(`Data.DeviationOnLayersLe.exists_eqOnLayers_expMul`, `mixedData_eq_of_notMem_collarBonds`).  The
+averages are those of `U_{n+1}` continued off `W` by any field `F`, with the same `B`. -/
+theorem exists_eqOnLayers_expMul (hK : K.IsMinimalOrbit hr hG)
+    (hX : K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε) (𝔱 : TransportRule G S)
+    {δ : ℝ} (hδ : 0 ≤ δ) (hδr : δ ≤ r)
+    (hdev : (mixedData S hr (D.Ω (n + 1)) n hn V' Vn).DeviationOnLayersLe D' Y.sites
+      (Data.averages hr (stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V)) δ) :
+    ∃ B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG,
+      (∀ F, (mixedData S hr (D.Ω (n + 1)) n hn V' Vn).EqOnLayers D' Y.sites (Data.expMul hG B
+          (Data.averages hr ((axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V).extend F)))) ∧
+        (∀ j b, ‖LieSpace.val (B j b)‖ ≤ Real.pi / 2 * δ) ∧
+        ∀ j (hj : j ≤ S.k), ∀ b, B j b ≠ 0 →
+          b ∈ D'.collarBonds Y.sites (20 * S.L ^ eMc * S.L ^ (n + 1)) j hj := by
+  classical
+  have hlay : D'.ContainsLayerBlocks Y.sites := (hK.minimiserHyp hX.fits' Y).containsLayerBlocks
+  obtain ⟨B₀, hB₀, hB₀n⟩ := hdev.exists_eqOnLayers_expMul hr hG hδ hδr
+  let P : (j : ℕ) → Fin 4 × Site (S.cellNum j) → Prop := fun j b ↦
+    ∃ hj : j ≤ S.k, b ∈ D'.collarBonds Y.sites (20 * S.L ^ eMc * S.L ^ (n + 1)) j hj
+  have hB := hB₀.expMul_mask P fun j hj b hb hb₁ hb₂ hPb ↦
+    hX.mixedData_eq_of_notMem_collarBonds hK 𝔱 hb hb₁ hb₂ fun h ↦ hPb ⟨hj, h⟩
+  refine ⟨fun j b ↦ if P j b then B₀ j b else 0, fun F ↦ ⟨fun j hj b hb hb₁ hb₂ ↦ ?_⟩,
+    fun j b ↦ ?_, fun j hj b hBb ↦ ?_⟩
+  · -- the averages do not see the continuation off `W`
+    rw [hB.layer j hj b hb hb₁ hb₂, Data.expMul_apply, Data.expMul_apply]
+    exact congrArg _ ((hlay.averages_extend_eqOnLayers hr (hX.Y_subset.trans inter_subset_left)
+      (axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V) V.background F).layer j hj b hb hb₁ hb₂)
+  · by_cases hPb : P j b
+    · simpa only [ite_eq_left hPb] using hB₀n j b
+    · simp only [ite_eq_right hPb, map_zero, norm_zero]
+      positivity
+  · by_contra h
+    exact hBb (ite_eq_right fun ⟨_, h'⟩ ↦ h h')
+
+/-- **The setting of the lemma is a setting of `prop:comparison`** (Core, the proof of
+`lem:localised-background`), at numbers `Q` with `B₃ε' ≤ a₀` and `2L²B₃ε' ≤ ε_max`, for
+`L²B₃ε' ≤ c₂`: the minimal configuration `U_{n+1}` is critical in the class `𝔘_W(a₀)`
+(`DomainSeq.MinimiserUniquenessHyp.isCritical_axialMinimiser_of_le`), and its averages on the
+layers of `{Ω'_i}` are regular with the constant `2L²B₃ε'` (`lem:two-minimisers`(i)). -/
+theorem isComparisonSetting [NeZero R] (hK : K.IsMinimalOrbit hr hG)
+    (hX : K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε) (𝔱 : TransportRule G S)
+    {Q : ComparisonConstants} (h₁ : K.B₃ * ε ≤ Q.a₀)
+    (h₂ : (S.L : ℝ) ^ 2 * (K.B₃ * ε) ≤ regAvgSmallConst G r S.L)
+    (h₃ : 2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε)) ≤ Q.εMax) :
+    IsComparisonSetting hG hr D W.sites D' Y.sites V
+      (axialMinimiser hr D W.sites hG 𝔱 K.a₀v K.a₁v V) Q (2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε))) where
+  two_mul_L_le := hX.fits.two_mul_L_le
+  Ω_subset := hX.Ω_subset
+  mem_of_dinf_le _ _ hy hxy := W.mem_of_dinf_le_two_mul hX.fits.two_le_R₂_mul hy hxy
+  subset := hX.Y_subset.trans inter_subset_left
+  isCritical := (hK.minimiserHyp hX.fits W).isCritical_axialMinimiser_of_le 𝔱 hX.ε_nonneg
+    hX.ε_le_a₁v hX.isRegularData h₁
+  nonneg := by
+    have := mul_nonneg K.B₃_nonneg hX.ε_nonneg
+    positivity
+  le_εMax := h₃
+  isRegularData := isRegularData_averages_extend_of_mem_regularFields hr D' hX.fits'.two_mul_L_le
+    (fun _ _ hy hxy ↦ Y.mem_of_dinf_le_two_mul hX.fits'.two_le_R₂_mul hy hxy) D hX.Ω_subset
+    (hX.Y_subset.trans inter_subset_left) hG (mul_nonneg K.B₃_nonneg hX.ε_nonneg) h₂
+    ((hK.minimiserHyp hX.fits W).axialMinimiser_mem_regularFields 𝔱 hX.ε_nonneg hX.ε_le_a₁v
+      hX.isRegularData) 1
+
+/-- **`lem:localised-background`(i)** (Core): if `(𝓗', w)` is the move of `U_{n+1}` to the minimal
+configuration of `{Ω'_i}` for the data `e^{iB}𝖵` in its axial gauge, which `prop:comparison` gives
+(`IsComparisonMove`), and these are the data `𝖣` of `U_Y`, regular with a constant
+`0 ≤ ε₁ ≤ a^v_1`, `B₃ε₁ ≤ a₀`, then `U_Y = (e^{ia₀𝓗'}U_{n+1})^w` on the bonds of `Y`: `U_{n+1}` is
+in the axial gauge of `{Ω'_i}` (`DomainSeq.IsAxialGauge.of_Ω_subset`), so that the moved field is
+the minimiser in the axial gauge (`IsComparisonMove.axialMinimiser_eq`). -/
+theorem axialMinimiser_mixedData_eq [NeZero R] (hK : K.IsMinimalOrbit hr hG)
+    (hX : K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε) {a₀ δ C C' : ℝ}
+    {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG} {H : Form1 N S.size}
+    {hH : ∀ μ x, H μ x ∈ G.lie} {w : Site S.size → G.carrier}
+    (hmove : IsComparisonMove hr hG D' Y.sites ((axialMinimiser hr D W.sites hG
+      (TransportRule.mean S hr hG) K.a₀v K.a₁v V).extend 1) a₀ δ C C' B H hH w)
+    (hB : (mixedData S hr (D.Ω (n + 1)) n hn V' Vn).EqOnLayers D' Y.sites (Data.expMul hG B
+      (Data.averages hr ((axialMinimiser hr D W.sites hG
+        (TransportRule.mean S hr hG) K.a₀v K.a₁v V).extend 1)))) {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁)
+    (hε₁ : ε₁ ≤ K.a₁v) (ha₀ : K.B₃ * ε₁ ≤ a₀)
+    (hreg : IsRegularData hr D' Y.sites (mixedData S hr (D.Ω (n + 1)) n hn V' Vn) ε₁) :
+    axialMinimiser hr D' Y.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v
+        (mixedData S hr (D.Ω (n + 1)) n hn V' Vn) =
+      SupportField.restrict Y.sites ((stepBackgroundField hr D W.sites hG
+        (TransportRule.mean S hr hG) K.a₀v K.a₁v V).spacingMove hH w) := by
+  have hMW := hK.minimiserHyp hX.fits W
+  have hMY := hK.minimiserHyp hX.fits' Y
+  have hYc : ∀ x y, y ∈ D'.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ Y.sites :=
+    fun _ _ hy hxy ↦ Y.mem_of_dinf_le_two_mul hX.fits'.two_le_R₂_mul hy hxy
+  -- `U_{n+1}` is in the axial gauge of `{Ω'_i}`
+  have hext : ∀ b ∈ bondsIn W.sites, (axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG)
+      K.a₀v K.a₁v V).extend 1 b.1 b.2 = stepBackgroundField hr D W.sites hG
+        (TransportRule.mean S hr hG) K.a₀v K.a₁v V b.1 b.2 :=
+    fun b hb ↦ SupportField.extend_congr _ _ _ hb
+  have hax := ((DomainSeq.isAxialGauge_congr W.Ω_one_subset hext).2
+    (hMW.isAxialGaugeOn_axialMinimiser _
+      (hX.isRegularData.mono hX.ε_le_a₁v))).of_Ω_subset hX.Ω_subset
+  -- the minimiser depends on the data on the layers only
+  have hiff : ∀ {ε₁ : ℝ}, IsRegularData hr D' Y.sites (mixedData S hr (D.Ω (n + 1)) n hn V' Vn) ε₁ ↔
+      IsRegularData hr D' Y.sites (Data.expMul hG B (Data.averages hr ((axialMinimiser hr D W.sites
+        hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V).extend 1))) ε₁ :=
+    hB.isRegularData_iff hX.fits'.two_mul_L_le hYc
+  rw [axialMinimiser_congr_of_fieldsWithData_eq hiff
+    (hMY.containsLayerBlocks.fieldsWithData_congr hB)
+    (DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset Y.Ω_one_subset _ _),
+    hmove.axialMinimiser_eq hax hMY hε₁₀ hε₁ (hiff.1 hreg) ha₀]
+  exact GField.restrict_spacingMove_congr
+    (fun b hb ↦ hext b (bondsIn_mono (hX.Y_subset.trans inter_subset_left) hb)) hH w
+
 end IsLocalisedBackgroundSetting
 
 /-- **The data of `U_Y` are near the averages of `U_{n+1}`** (Core, the proof of
@@ -213,8 +336,9 @@ The Core's proof.  Let `c` be a bond of the layer `i` of `{Ω'_i}` with both end
   has the deviation `0`, by the same lemma, which is not needed here.
 
 At a bond with one end in `Ω_{n+1}` and the other off it the Core multiplies the datum of `U_Y` by
-a mean transport of `V_n`, and `mixedData` carries no such factor: such a bond is a bond of the
-layer `n + 1`, where the factor is `1`. -/
+a mean transport of `V_n`, and `mixedData` carries no such factor.  On the layer `n + 1` the
+factor is `1`, and under the two properties of the lemma no bond of a layer `≤ n` has one end in
+`Ω_{n+1}` and the other off it; so `mixedData` are the Core's data here. -/
 theorem exists_mixedData_deviationOnLayersLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ c : ℝ, 0 < c ∧ ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
       ∀ (eMc : ℕ) ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄
@@ -278,11 +402,11 @@ theorem exists_mixedData_deviationOnLayersLe (hr : G.IsLogRadius r) (hG : G.LieI
       (key (Nat.le_of_succ_le hn) hX.eqOnLayer (Nat.le_of_lt_succ hin) c
         (mem_inter.2 ⟨hcW, mem_sdiff.2 ⟨hcΩ, h₁⟩⟩) (mem_inter.2 ⟨hcW', mem_sdiff.2 ⟨hcΩ', h₂⟩⟩))
 
-/-- **The data of `U_Y` are regular** (Core, the proof of `lem:localised-background`): for a
-compact connected group and numbers `K` at which `thm:minimiser` holds, there is, for every block
-size `M_c = L^{eMc}`, a threshold `a_∘ > 0` below which, in every setting of the lemma, the data
-of `U_Y` are regular with `a^v_1` (`MixedDataRegular`: `U_Y` is the minimal configuration of
-`thm:minimiser`).
+/-- **The data of `U_Y` are regular with a constant proportional to `ε'`** (Core, the proof of
+`lem:localised-background`): for a compact connected group and numbers `K` at which `thm:minimiser`
+holds there are numbers `a > 0` and `C > 0` such that, for every block size `M_c = L^{eMc}`, in
+every setting of the lemma with `ε' ≤ a`, the data of `U_Y` are regular on `Y` with the constant
+`C ε'`.
 
 *The averages of `U_{n+1}`*: `U_{n+1} ∈ 𝔘_W(B₃ ε')` (`thm:minimiser`(i)), so its averages `𝖵` on
 the layers of `{Ω'_i}` are regular on `Y` with the constant `2 L² B₃ ε'`, for `L² B₃ ε' ≤ c₂`
@@ -290,18 +414,23 @@ the layers of `{Ω'_i}` are regular on `Y` with the constant `2 L² B₃ ε'`, f
 `B`*: the data `𝖣` of `U_Y` deviate from `𝖵` by at most `C_s B₃ ε'` on the bonds of the layers of
 `{Ω'_i}` in `Y` (`cor:axial-straight` with the two properties of the lemma,
 `exists_mixedData_deviationOnLayersLe`).  *The regularity*: with `ε_♯ = (2 L² + C_s) B₃ ε'`, the
-data `𝖣` are regular with the constant `C ε_♯ ≤ a^v_1` (`thm:background-field`(iii),
+data `𝖣` are regular with the constant `C ε_♯` (`thm:background-field`(iii),
 `exists_isRegularData_of_deviationOnLayersLe`).
 
-The threshold is the least of `c₂ / (L² B₃)`, `c / B₃`, `c' / ((2L² + C_s) B₃)` and
-`a^v_1 / (C (2L² + C_s) B₃)`, with the numbers `c`, `C_s` of the deviation and `c'`, `C` of
-`thm:background-field`(iii).  It does not depend on `M_c`, and the statement holds for every
-`M_c`: the Core passes through the largest constant `ε_⋆ = a^v_1 R₂ M₁ / (40 M_c C'_d)` of
+The threshold is the least of `c₂ / (L² B₃)`, `c / B₃` and `c' / ((2L² + C_s) B₃)`, with the numbers
+`c`, `C_s` of the deviation and `c'` of `thm:background-field`(iii).  It does not depend on `M_c`:
+the Core passes through the largest constant `ε_⋆ = a^v_1 R₂ M₁ / (40 M_c C'_d)` of
 `thm:background-field` for the sequences with the block size `M_c`, which the regularity of the
 moved data on a support does not need. -/
-theorem IsMinimalOrbit.exists_mixedDataRegular [ConnectedSpace G.carrier]
+theorem IsMinimalOrbit.exists_isRegularData_mixedData [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ a : ℝ, 0 < a ∧ K.MixedDataRegular hr eMc a := by
+    ∃ a C : ℝ, 0 < a ∧ 0 < C ∧ ∀ (eMc : ℕ) ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄
+      ⦃D : DomainSeq S e he R⦄ ⦃heMc : eMc ≤ S.mT⦄ ⦃D' : DomainSeq S eMc heMc 27⦄
+      ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄ ⦃W : D.Support K.eM₁ heM₁ K.R₂⦄ ⦃Y : D'.Support K.eM₁ heM₁ K.R₂⦄
+      ⦃n : ℕ⦄ ⦃hn : n + 1 ≤ S.k⦄ ⦃V : Data G S⦄ ⦃V' : GField G (S.cellNum (n + 1))⦄
+      ⦃Vn : GField G (S.cellNum n)⦄ ⦃ε : ℝ⦄,
+      K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε → ε ≤ a →
+      IsRegularData hr D' Y.sites (mixedData S hr (D.Ω (n + 1)) n hn V' Vn) (C * ε) := by
   obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := exists_mixedData_deviationOnLayersLe hr hG L
   obtain ⟨cA, CA, hcA, hCA, hA⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
   have hL : (0 : ℝ) < L := by exact_mod_cast K.L_pos
@@ -309,11 +438,10 @@ theorem IsMinimalOrbit.exists_mixedDataRegular [ConnectedSpace G.carrier]
   have hc₂ := regAvgSmallConst_pos G hr.pos K.L_pos
   set κ : ℝ := (2 * (L : ℝ) ^ 2 + Cs) * K.B₃ with hκ
   have hκ₀ : 0 < κ := by positivity
-  have ha₁ := K.a₁v_pos
-  refine ⟨0, fun eMc _ ↦ ⟨min (min (regAvgSmallConst G r L / ((L : ℝ) ^ 2 * K.B₃)) (cs / K.B₃))
-    (min (cA / κ) (K.a₁v / (CA * κ))),
-    lt_min (lt_min (by positivity) (by positivity)) (lt_min (by positivity) (by positivity)), ?_⟩⟩
-  intro S e he R D heMc D' heM₁ W Y n hn V V' Vn ε hX hε
+  refine ⟨min (min (regAvgSmallConst G r L / ((L : ℝ) ^ 2 * K.B₃)) (cs / K.B₃))
+    (cA / κ), CA * κ, lt_min (lt_min (by positivity) (by positivity)) (by positivity),
+    by positivity, ?_⟩
+  intro eMc S e he R D heMc D' heM₁ W Y n hn V V' Vn ε hX hε
   have := hX.neZero
   obtain rfl : S.L = L := hX.fits.L_eq
   have hε₀ := hX.ε_nonneg
@@ -326,12 +454,8 @@ theorem IsMinimalOrbit.exists_mixedDataRegular [ConnectedSpace G.carrier]
     rw [le_div_iff₀ hB] at this
     linarith
   have h₃ : κ * ε ≤ cA := by
-    have := hε.trans ((min_le_right _ _).trans (min_le_left _ _))
+    have := hε.trans (min_le_right _ _)
     rw [le_div_iff₀ hκ₀] at this
-    linarith
-  have h₄ : CA * (κ * ε) ≤ K.a₁v := by
-    have := hε.trans ((min_le_right _ _).trans (min_le_right _ _))
-    rw [le_div_iff₀ (by positivity)] at this
     linarith
   have hBε : 0 ≤ K.B₃ * ε := mul_nonneg hB.le hε₀
   have hκ₁ : 2 * ((S.L : ℝ) ^ 2 * (K.B₃ * ε)) ≤ κ * ε := by
@@ -350,36 +474,148 @@ theorem IsMinimalOrbit.exists_mixedDataRegular [ConnectedSpace G.carrier]
     have := K.one_lt_L
     omega
   exact (hA rfl D' hX.fits'.two_mul_L_le Y (le_trans (by omega) K.two_le_eM₁) hR₂
-    (mul_nonneg hκ₀.le hε₀) h₃ (hV₀.mono hκ₁) ((hdev K hK eMc hX h₂).mono hκ₂ subset_rfl)).mono h₄
+    (mul_nonneg hκ₀.le hε₀) h₃ (hV₀.mono hκ₁) ((hdev K hK eMc hX h₂).mono hκ₂ subset_rfl)).mono
+      (mul_assoc _ _ _).ge
+
+/-- **The data of `U_Y` are regular** (Core, the proof of `lem:localised-background`): for a
+compact connected group and numbers `K` at which `thm:minimiser` holds, there is a threshold
+`a_∘ > 0` such that for every block size `M_c = L^{eMc}`, in every setting of the lemma below the
+threshold, the data of `U_Y` are regular with `a^v_1` (`MixedDataRegular`: `U_Y` is the minimal
+configuration of `thm:minimiser`).  The threshold is the least of that of
+`exists_isRegularData_mixedData` and `a^v_1 / C`. -/
+theorem IsMinimalOrbit.exists_mixedDataRegular [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ a : ℝ, 0 < a ∧ ∀ eMc : ℕ, K.MixedDataRegular hr eMc a := by
+  obtain ⟨a, C, ha, hC, h⟩ := hK.exists_isRegularData_mixedData
+  refine ⟨min a (K.a₁v / C), lt_min ha (div_pos K.a₁v_pos hC), ?_⟩
+  exact fun eMc S e he R D heMc D' heM₁ W Y n hn V V' Vn ε hX hε ↦
+    (h eMc hX (hε.trans (min_le_left _ _))).mono
+      ((le_div_iff₀' hC).1 (hε.trans (min_le_right _ _)))
+
+/-- A multiple `c ε` is below a positive bound for small `ε > 0`. -/
+private theorem eventually_mul_le (c : ℝ) {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ), c * ε ≤ b := by
+  have h : Tendsto (fun ε : ℝ ↦ c * ε) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds (by simpa using (continuous_const_mul c).tendsto 0)
+  exact h.eventually_le_const hb
+
+/-- **`lem:localised-background`(i), (ii) from `prop:comparison`** (Core): for a compact connected
+group and numbers `K` at which `thm:minimiser` holds, if `prop:comparison` holds at the block size
+`M₁` and the width `R₂` of `K` (`HasRestrictionComparison`), there are numbers of the lemma at which
+parts (i), (ii) hold, with the rule `m` of the mean transports, for every block size `M_c` beyond a
+bound (`LocalisedComparison`).
+
+The Core's proof.  The setting of the lemma is one of the proposition, for small `ε'`
+(`IsLocalisedBackgroundSetting.isComparisonSetting`).  The data of `U_Y` are `𝖣 = e^{iB}𝖵` with
+`B = 0` off `S` and `‖B‖_∞ ≤ (π/2) C_s B₃ ε' ≤ 2 C_s B₃ ε'`
+(`IsLocalisedBackgroundSetting.exists_eqOnLayers_expMul`).
+*(i)*: `IsLocalisedBackgroundSetting.axialMinimiser_mixedData_eq` for the move `(𝓗', w)` of the
+proposition, and `IsComparisonMove.comparisonFieldSize_le_of_rowDistGE`.
+*(ii)*: `IsComparisonMove.localisedFieldSize_le` and
+`IsComparisonMove.norm_gauge_sub_one_le_of_rowDistGE`.  The condition `R'M_c ≥ ϱ` of the comparison
+is the bound of `M_c`. -/
+theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
+    [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG)
+    (hcmp : HasRestrictionComparison hG hr L K.eM₁ K.R₂) :
+    ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →
+      K.LocalisedComparison hr hG eMc Q := by
+  have hL := K.one_lt_L
+  have hR₂ := K.twentyOne_mul_le_R₂
+  obtain ⟨Q, C, hC, hcomp⟩ := hcmp.exists_isComparisonMove (by omega)
+  obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := exists_mixedData_deviationOnLayersLe hr hG L
+  obtain ⟨aR, CR, haR, hCR, hreg⟩ := hK.exists_isRegularData_mixedData
+  have hB₃ := K.B₃_pos
+  have hCs₀ : 0 < Cs := one_pos.trans_le hCs
+  -- the threshold
+  have hsmall : ∀ᶠ a in 𝓝[>] (0 : ℝ), 0 < a ∧ a ≤ aR ∧ K.B₃ * a ≤ Q.a₀ ∧
+      L ^ 2 * K.B₃ * a ≤ regAvgSmallConst G r L ∧ 2 * L ^ 2 * K.B₃ * a ≤ Q.εMax ∧
+      K.B₃ * a ≤ cs ∧ Cs * K.B₃ * a ≤ r ∧ 2 * Cs * K.B₃ * a ≤ Q.ρ ∧ CR * a ≤ K.a₁v ∧
+      K.B₃ * CR * a ≤ Q.a₀ := by
+    filter_upwards [self_mem_nhdsWithin, eventually_mul_le 1 haR, eventually_mul_le _ Q.a₀_pos,
+      eventually_mul_le _ (regAvgSmallConst_pos G hr.pos (zero_lt_one.trans hL)),
+      eventually_mul_le _ Q.εMax_pos, eventually_mul_le _ hcs, eventually_mul_le _ hr.pos,
+      eventually_mul_le _ Q.ρ_pos, eventually_mul_le _ K.a₁v_pos, eventually_mul_le _ Q.a₀_pos]
+      with a h₀ h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉
+    exact ⟨h₀, by simpa using h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩
+  obtain ⟨a, ha, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉⟩ := hsmall.exists
+  -- the block size
+  obtain ⟨eMc₀, heMc₀⟩ : ∃ m : ℕ, Q.ϱ ≤ (27 * L ^ m : ℕ) := by
+    obtain ⟨m, hm⟩ := exists_nat_ge Q.ϱ
+    refine ⟨m, hm.trans ?_⟩
+    exact_mod_cast (Nat.lt_pow_self hL).le.trans (Nat.le_mul_of_pos_left _ (by omega))
+  refine ⟨⟨a, 51 * Real.exp (4 * Q.δ₂) * C / 2, Cs, Q.Ctm, 0, Q.δ₂, ha, by positivity,
+    hCs₀.le, Q.Ctm_pos.le, le_rfl, Q.δ₂_pos⟩, eMc₀, fun eMc heMc' ↦ ?_⟩
+  intro S e he R _ D heMc D' heM₁ W Y n hn V V' Vn ε 𝔱 h𝔱 hX hε
+  subst h𝔱
+  obtain rfl : S.L = L := hX.fits.L_eq
+  -- the conditions on `a` hold for the smaller `ε`
+  have hle : ∀ {c b : ℝ}, 0 ≤ c → c * a ≤ b → c * ε ≤ b := fun hc hb ↦
+    (mul_le_mul_of_nonneg_left hε hc).trans hb
+  replace h₂ := hle (by positivity) h₂
+  replace h₃ := hle (by positivity) h₃
+  replace h₄ := hle (by positivity) h₄
+  replace h₅ := hle (by positivity) h₅
+  replace h₆ := hle (by positivity) h₆
+  replace h₇ := hle (by positivity) h₇
+  replace h₈ := hle (by positivity) h₈
+  replace h₉ := hle (by positivity) h₉
+  have hBε : 0 ≤ K.B₃ * ε := mul_nonneg hB₃.le hX.ε_nonneg
+  -- the function `B`
+  obtain ⟨B, hBeq, hBn, hBS⟩ := hX.exists_eqOnLayers_expMul hK (TransportRule.mean S hr hG)
+    (by positivity) (by linarith) (hdev K hK eMc hX h₅)
+  replace hBn : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ 2 * Cs * (K.B₃ * ε) := fun j b ↦ by
+    have : 0 ≤ Cs * (K.B₃ * ε) := by positivity
+    nlinarith [hBn j b, Real.pi_le_four]
+  -- the move
+  have hϱ : Q.ϱ ≤ ((27 * S.L ^ eMc : ℕ) : ℝ) := heMc₀.trans (by
+    exact_mod_cast Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos heMc'))
+  obtain ⟨H, hH, w, hmove⟩ := hcomp D' hX.fits' heM₁ Y hϱ
+    (hX.isComparisonSetting hK (TransportRule.mean S hr hG) h₂ (by linarith) (by linarith))
+    fun j b ↦ (hBn j b).trans (by linarith)
+  have hYc : ∀ x y, y ∈ D'.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ Y.sites :=
+    fun _ _ hy hxy ↦ Y.mem_of_dinf_le_two_mul hX.fits'.two_le_R₂_mul hy hxy
+  have hRM : 3 * S.L ≤ 27 * S.L ^ eMc := le_trans (by omega) hX.fits'.four_mul_L_le
+  have hext : ∀ b ∈ bondsIn Y.sites, (axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG)
+      K.a₀v K.a₁v V).extend 1 b.1 b.2 = stepBackgroundField hr D W.sites hG
+        (TransportRule.mean S hr hG) K.a₀v K.a₁v V b.1 b.2 := fun b hb ↦
+    SupportField.extend_congr _ _ _ (bondsIn_mono (hX.Y_subset.trans inter_subset_left) hb)
+  refine ⟨H, hH, w, B, hX.axialMinimiser_mixedData_eq hK hmove (hBeq 1)
+    (mul_nonneg hCR.le hX.ε_nonneg) h₈ (by linarith) (hreg eMc hX (hε.trans h₁)),
+    ⟨fun j hj b _ ↦ hBS j hj b, hBn, hBeq _, fun x d β hx hβ ↦ ?_⟩,
+    fun d x hx ↦ ⟨fun μ ν μ' μ'' ↦ ?_, ?_⟩⟩
+  · exact (hmove.comparisonFieldSize_le_of_rowDistGE hRM Q.δ₂_pos hC hYc hext hx hβ).trans_eq
+      (by ring)
+  · refine (hmove.localisedFieldSize_le hRM Q.δ₂_pos hC hYc hext hBn (fun j hj b _ ↦ hBS j hj b) hx
+      μ ν μ' μ'').trans_eq ?_
+    simp only [LocalisedBackgroundConstants.ρ]
+    ring
+  · refine (hmove.norm_gauge_sub_one_le_of_rowDistGE
+      (hx.collarDistGE.rowDistGE fun j hj b _ ↦ hBS j hj b) hBn).trans
+        (mul_le_mul_of_nonneg_left ?_ Q.Ctm_pos.le)
+    refine (le_mul_of_one_le_left (by positivity) (a := 51 * Real.exp (4 * Q.δ₂))
+      (by nlinarith [Real.add_one_le_exp (4 * Q.δ₂), Q.δ₂_pos])).trans_eq ?_
+    simp only [LocalisedBackgroundConstants.ρ]
+    ring
 
 /-- **`lem:localised-background`(i), (ii)** (Core): for a compact connected group and numbers `K`
-at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}` beyond a bound,
-numbers `a_∘`, `C_c`, `C_s`, `C_gm` and `δ₂` at which, in every setting of the lemma, parts (i)
-and (ii) of the lemma hold with the rule `m` of the mean transports (`LocalisedComparison`).
+at which `thm:minimiser` holds, there are numbers `a_∘`, `C_c`, `C_s`, `C_gm` and `δ₂` at which, for
+every block size `M_c = L^{eMc}` beyond a bound, in every setting of the lemma, parts (i) and (ii)
+of the lemma hold with the rule `m` of the mean transports (`LocalisedComparison`).  The numbers do
+not depend on `M_c`, as in the Core.
 
-The Core's proof.  The averages `𝖵` of `U_{n+1}` on the layers of `{Ω'_i}` are regular with the
-constant `ε_⋆`, and the data of `U_Y` are `𝖣 = e^{iB}𝖵` with `B = 0` off the set `S`
-(`IsLocalisedBackgroundSetting.mixedData_eq_of_notMem_collarBonds`) and `‖B‖_∞ ≤ 2 C_s B₃ ε'`
-(`cor:axial-straight`, `exists_mixedData_deviationOnLayersLe`, with `lem:logarithm`(ii), (iii)).
-*(i)*: `prop:comparison`(ii), (iii) give `𝓗'` with `eq:comparison` and `w` such that
-`(e^{ia₀𝓗'}U_{n+1})^w` is the minimal configuration of `{Ω'_i}` for the data `𝖣` in the axial
-gauge, which is `U_Y` by the uniqueness
-(`thm:minimiser`(ii), `lem:axial-representative`).  *(ii)*: the second line of `eq:comparison`,
-with `16 B₆ c₁(½, δ₂) = 2 C_c`, bounds its first line by `ρ(d)`, and `lem:gauged-bound`
-(for the rule `m`; upstream's `gauged_bound`) bounds `‖w(x) - 1‖` by `C_gm` times the supremum
-of the field over the block of `x`. -/
+The lemma is proved where `prop:comparison` holds at the block size `M₁` and the width `R₂` of `K`
+(`exists_localisedComparison_of_hasRestrictionComparison`).  The proposition holds at some numbers
+which depend on `G` and `L` only, and at all larger ones (`exists_hasRestrictionComparison`,
+`HasRestrictionComparison.mono`).  What is missing is that `M₁` and `R₂` of `K` are at least these.
+The Core asserts the proposition at the `M₁`, `R₂` of `thm:minimiser`, and its theorem asks of them
+only that `M₁` be that of `thm:propagators`, `R₂ ≥ R₁` and `R₂M₁ ≥ ϱ_b`; lower bounds for the
+proposition would be an addition of ours to `MinimiserConstants`. -/
 theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ Q : LocalisedBackgroundConstants,
+    ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →
       K.LocalisedComparison hr hG eMc Q := by
-  have _ := @gauged_bound
-  have _ := @exists_mixedData_deviationOnLayersLe
-  have _ := @IsLocalisedBackgroundSetting.mixedData_eq_of_notMem_collarBonds
-  have _ := @IsMinimalOrbit.exists_mixedDataRegular
-  have _ := @DomainSeq.MeanChains.isAxialGaugeOf_iff_inAxialGauge
   have _ := @exists_hasRestrictionComparison
-  have _ := @HasRestrictionComparison.exists_isComparisonMove
-  have _ := @IsComparisonMove.axialMinimiser_eq
+  have _ := @IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
   sorry
 
 /-- **`prop:relative-average-order`(vi) in the setting of `lem:localised-background`** (Core): for
@@ -412,8 +648,8 @@ theorem IsMinimalOrbit.exists_movedAverageLe (hK : K.IsMinimalOrbit hr hG) :
     (Nat.le_of_succ_le hn) ((mem_plaquettesIn.1 hp).2.trans (hb.trans hX.Y_subset))
 
 /-- **The numbers of `lem:localised-background`** (Core): for a compact connected group and
-numbers `K` at which `thm:minimiser` holds, there are, for every block size `M_c = L^{eMc}`
-beyond a bound, numbers of the lemma (`IsLocalisedBackgroundConstants`), at which the data of
+numbers `K` at which `thm:minimiser` holds, there are numbers of the lemma which serve every block
+size `M_c = L^{eMc}` beyond a bound (`IsLocalisedBackgroundConstants`), at which the data of
 `U_Y` are regular (`IsLocalisedBackgroundConstants.mixedDataRegular`) and its parts (i),
 (ii) (`IsLocalisedBackgroundConstants.comparison`) and (iii)
 (`IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le`) hold in every setting.  The
@@ -423,22 +659,19 @@ bound `ρ(0)` of the field and `B₃ ε'` are below the threshold of
 `prop:relative-average-order`(vi) (`exists_movedAverageLe`). -/
 theorem IsMinimalOrbit.exists_isLocalisedBackgroundConstants [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc → ∃ Q : LocalisedBackgroundConstants,
+    ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →
       K.IsLocalisedBackgroundConstants hr hG eMc Q := by
-  obtain ⟨eMc₁, hR⟩ := hK.exists_mixedDataRegular
-  obtain ⟨eMc₂, hA⟩ := hK.exists_localisedComparison
+  obtain ⟨a', ha', hreg⟩ := hK.exists_mixedDataRegular
+  obtain ⟨Q, eMc₀, hQ⟩ := hK.exists_localisedComparison
   obtain ⟨C₃', hC₃', c, hc, hB⟩ := hK.exists_movedAverageLe
-  refine ⟨max eMc₁ eMc₂, fun eMc he ↦ ?_⟩
-  obtain ⟨a', ha', hreg⟩ := hR eMc (le_of_max_le_left he)
-  obtain ⟨Q, hQ⟩ := hA eMc (le_of_max_le_right he)
   have hB₃ := K.one_le_B₃
   have hm : 0 ≤ 4 * Q.Cc * Q.Cs * K.B₃ := mul_nonneg Q.four_mul_Cc_mul_Cs_nonneg (by linarith)
   set a := min (min Q.aCirc a') (min c (c / (4 * Q.Cc * Q.Cs * K.B₃ + 1))) with ha
   have ha₀ : 0 < a := lt_min (lt_min Q.aCirc_pos ha') (lt_min hc (by positivity))
-  refine ⟨{ Q with aCirc := a, C₃' := C₃', aCirc_pos := ha₀, C₃'_nonneg := hC₃' },
-    hreg.mono ((min_le_left _ _).trans (min_le_right _ _)),
-    hQ.mono ((min_le_left _ _).trans (min_le_left _ _)) le_rfl le_rfl le_rfl le_rfl,
-    (hB eMc).mono ((min_le_right _ _).trans (min_le_left _ _)) ?_⟩
+  refine ⟨{ Q with aCirc := a, C₃' := C₃', aCirc_pos := ha₀, C₃'_nonneg := hC₃' }, eMc₀,
+    fun eMc he ↦ ⟨(hreg eMc).mono ((min_le_left _ _).trans (min_le_right _ _)),
+    (hQ eMc he).mono ((min_le_left _ _).trans (min_le_left _ _)) le_rfl le_rfl le_rfl le_rfl,
+    (hB eMc).mono ((min_le_right _ _).trans (min_le_left _ _)) ?_⟩⟩
   have h₁ : a ≤ c / (4 * Q.Cc * Q.Cs * K.B₃ + 1) := (min_le_right _ _).trans (min_le_right _ _)
   rw [le_div_iff₀ (by positivity)] at h₁
   simp only [LocalisedBackgroundConstants.ρ, mul_zero, neg_zero, Real.exp_zero, mul_one]

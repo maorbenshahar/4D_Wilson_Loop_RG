@@ -318,10 +318,11 @@ every large block size `M_c = L^{eMc}` (`MinimiserConstants.IsC₈Choice`): `10 
 theorem IsMinimalOrbit.eventually_isC₈Choice [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot, K.IsC₈Choice hr hG eMc O := by
-  filter_upwards [eventually_atTop.2 hK.exists_isLocalisedBackgroundConstants] with eMc ⟨Q, hQ⟩
+  obtain ⟨Q, e₀, h₀⟩ := hK.exists_isLocalisedBackgroundConstants
+  filter_upwards [eventually_ge_atTop e₀] with eMc he₀
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (10 * K.B₃ * L ^ 2) K.a₁v_pos,
     OldTestsConstants.eventually_mul_c₈_le (3 * L ^ 2) Q.aCirc_pos] with O hB hQc
-  exact ⟨hB, Q, hQ, hQc⟩
+  exact ⟨hB, Q, h₀ eMc he₀, hQc⟩
 
 /-- **The numbers of `lem:old-tests` with the Core's choice of `c₈`** (Core): for every large block
 size `M_c = L^{eMc}`, all small numbers `O` are numbers of the lemma

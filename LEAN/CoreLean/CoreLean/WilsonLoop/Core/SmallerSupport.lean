@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.RegularFieldsMove
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.StepBackground
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
 public import CoreLean.WilsonLoop.Lattice.RootedForest
 
 /-!
@@ -34,6 +35,9 @@ and support, and proves (iii) from (i), (ii) and `prop:relative-average-order`(v
 * `CoreLean.WilsonLoop.DomainSeq.CollarDistGE`: `d'(y, S) ≥ d` in the weighted distance of the
   sequence; `CoreLean.WilsonLoop.DomainSeq.RowDistGE`: the same for the set of the bonds on which a
   function `B` does not vanish (`eq:comparison`).
+* `CoreLean.WilsonLoop.comparisonFieldSize`, `CoreLean.WilsonLoop.localisedFieldSize`: the left
+  sides of `eq:comparison` and of `eq:localised-field`;
+  `CoreLean.WilsonLoop.IsComparisonField`: the function `B` of (i) and the bound `eq:comparison`.
 * `CoreLean.WilsonLoop.DomainSeq.IsDeep`: the points at which (ii) and (iii) hold.
 * `CoreLean.WilsonLoop.DomainSeq.EqOnLayer`: two fields of `T^{(j)}` agree at the bonds of the
   layer `j` with both ends in `W` (`Data.eqOnLayers_iff`, `mem_fieldsWithData_iff`).
@@ -68,13 +72,17 @@ The numbers of the lemma exist for every block size `M_c` beyond a bound
 * **The rate `δ₂`** is that of `thm:background-field`, the rate of `lem:old-tests`.  The lemma
   holds at every smaller rate (`IsLocalisedBackgroundConstants.withδ₂`), so that a caller which
   has the rate of `lem:old-tests` takes the smaller of the two for both.
-* **The data of `U_Y`** are `mixedData`, without the factor of the mean transport of the Core's
-  statement on the bonds of the layer `n` with exactly one end in `Ω_{n+1}`.  Under the second
-  property of the lemma these bonds lie in `S`, where the factor changes the function `B` of (i)
-  but not its bound; the factor matters in (iv), which this file does not state.
-* **Part (i)** is stated without the function `B` and the bound `eq:comparison` of
-  `prop:comparison`, which are not formalised: `LocalisedComparison` records the representation
-  `U_Y = (e^{ia₀𝓗'}U_{n+1})^w` and the bounds (ii) which the Core derives from them.
+* **The data of `U_Y`** are `mixedData`, without the factor of the mean transport which the Core
+  puts on the bonds with one end in `Ω_{n+1}` and the other off it.  On the layer `n + 1` the
+  factor is `1`.  A bond of a layer `≤ n` with one end in `Ω_{n+1}` and the other off it is not a
+  bond of a layer of the new sequence, so it lies in `S` by the first property of the lemma, and
+  the second property excludes it.  So `mixedData` are the Core's data in (i)–(iii); the factor
+  matters only in (iv), which this file does not state.
+* **Part (i)** says that `U_Y = (e^{ia₀𝓗'}U_{n+1})^w` with the field `𝓗'` and the transformation `w`
+  of `prop:comparison`, "which satisfy `eq:comparison` with `S` and with a function `B` with values
+  in `𝔤` and `‖B‖_∞ ≤ 2 C_s B₃ε'`".  `IsComparisonField` records the function `B`, whose moved data
+  `e^{iB}𝖵` are the data of `U_Y`, and the bound `eq:comparison`; the bounds (ii) follow from it and
+  are recorded in the units of `eq:localised-field`.
 * **The fields `V_{n+1}`, `V_n`** are any fields which agree with the data of the new sequence on
   the bonds of its layers `n + 1` and `n` with ends in `W`: for the Core's data they are the data
   themselves, and for the data of `def:boundary-field` the averages `M^{n+1}(𝐔)`, `M^n(𝐔)` of a
@@ -98,7 +106,7 @@ The numbers of the lemma exist for every block size `M_c` beyond a bound
 
 open scoped Matrix.Norms.L2Operator ENNReal
 
-open Finset
+open Finset _root_.CoreLean.GaugeGroup
 
 noncomputable section
 
@@ -354,11 +362,15 @@ end EqOnLayers
 /-! ### The numbers of the lemma -/
 
 /-- **The numbers of `lem:localised-background`** (Core): the threshold `a_∘` of
-`lem:two-minimisers` (`eq:a-star`), the numbers `C_c` (`eq:comparison`, `C_c = 8 B₆ c₁(½, δ₂)`),
-`C_s` (`cor:axial-straight`), `C_gm` (`lem:gauged-bound`), `C'_3`
-(`prop:relative-average-order`) and the rate `δ₂` of `thm:background-field`.  Parts (i), (ii)
-(`MinimiserConstants.LocalisedComparison`) read all of them but `C'_3`, which enters in (iii)
-through `K₃`. -/
+`lem:two-minimisers` (`eq:a-star`), the numbers `C_c` (`eq:comparison`), `C_s`
+(`cor:axial-straight`), `C_gm` (`lem:gauged-bound`), `C'_3` (`prop:relative-average-order`) and
+the rate `δ₂` of `thm:background-field`.  Parts (i), (ii) (`MinimiserConstants.LocalisedComparison`)
+read all of them but `C'_3`, which enters in (iii) through `K₃`.
+
+The Core's value is `C_c = 8 B₆ c₁(½, δ₂)`.  The number proved is larger by the factor
+`51 e^{4δ₂}`: the field of `prop:comparison` is continued by `V₀` off `Y`, and the bound
+`eq:comparison` of the continued field (`IsComparisonMove.comparisonFieldSize_le`) carries that
+factor. -/
 structure LocalisedBackgroundConstants where
   /-- The threshold `a_∘` of `lem:two-minimisers`. -/
   aCirc : ℝ
@@ -504,6 +516,54 @@ theorem localisedFieldSize_le_comparisonFieldSize {a a' : ℝ} (ha : 0 ≤ a) (h
 
 end ComparisonFieldSize
 
+/-- **The function `B` and the field `𝓗'` of `lem:localised-background`(i)** (Core, with
+`prop:comparison`(ii)), for a sequence `D` with the support `Y`, data `V` and a field `U`: a
+function `B` on the bonds with values in `𝔤` which vanishes off the set `S` of the bonds of the
+layers with an end within the distance `c` of the complement of `Y` (`DomainSeq.collarBonds`), with
+`‖B‖_∞ ≤ b`, such that `V = e^{iB}M^j(U)` on the layers in `Y`, and a form `H` which satisfies
+`eq:comparison` with `B`: at every site `x`, with the centre `y` of its block and `j = j(x)`,
+`a_j‖H(x)‖ + a_j²‖(∇_U H)(x)‖ + a_j³‖(D^*_U D_U H)(x)‖ + a_j³‖(Δ_U H)(x)‖ ≤ 2 C_c e^{-δd/2}‖B‖_∞`
+for every `d` at most the weighted distance from `y` to the bonds on which `B` does not vanish
+(`DomainSeq.RowDistGE`); in the Core `2 C_c = 16 B₆ c₁(½, δ₂)`. -/
+structure IsComparisonField {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales}
+    {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (D : DomainSeq S e he R) (Y : Finset (Site S.size)) (c : ℕ) (V : Data G S)
+    (U : GField G S.size) (b Cc δ : ℝ) (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG)
+    (H : Form1 N S.size) : Prop where
+  /-- `B` vanishes on the bonds of the layers off `S`. -/
+  mem_collarBonds : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, B j b ≠ 0 →
+    b ∈ D.collarBonds Y c j hj
+  /-- `‖B‖_∞ ≤ b`. -/
+  norm_le : ∀ j x, ‖LieSpace.val (B j x)‖ ≤ b
+  /-- The data are `e^{iB}` times the averages of `U`, on the layers in `Y`. -/
+  eqOnLayers : V.EqOnLayers D Y (Data.expMul hG B (Data.averages hr U))
+  /-- The bound `eq:comparison`, for a bound `β` of `‖B‖_∞`. -/
+  size_le : ∀ (x : Site S.size) (d β : ℝ), D.RowDistGE B d (SmallFieldBlocks.bc D.toDomSeq x) →
+    (∀ j x, ‖LieSpace.val (B j x)‖ ≤ β) →
+    comparisonFieldSize U H (S.spacing (D.toDomSeq.sc x)) x ≤
+      2 * Cc * Real.exp (-(δ / 2 * d)) * β
+
+/-- `IsComparisonField` holds with larger numbers `b`, `C_c` and at a smaller rate `δ` (the weighted
+distance is nonnegative). -/
+theorem IsComparisonField.mono {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales}
+    {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {hr : G.IsLogRadius r} {hG : G.LieInput}
+    {D : DomainSeq S e he R} {Y : Finset (Site S.size)} {c : ℕ} {V : Data G S}
+    {U : GField G S.size} {b b' Cc Cc' δ δ' : ℝ}
+    {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG} {H : Form1 N S.size}
+    (h : IsComparisonField hr hG D Y c V U b Cc δ B H) (hb : b ≤ b') (hCc : Cc ≤ Cc')
+    (hCc₀ : 0 ≤ Cc') (hδ₀ : 0 ≤ δ') (hδ : δ' ≤ δ) :
+    IsComparisonField hr hG D Y c V U b' Cc' δ' B H where
+  mem_collarBonds := h.mem_collarBonds
+  norm_le j x := (h.norm_le j x).trans hb
+  eqOnLayers := h.eqOnLayers
+  size_le x d β hx hβ := by
+    have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hβ 0 (0, 0))
+    have hd : δ' / 2 * d ≤ δ / 2 * max d 0 :=
+      (mul_le_mul_of_nonneg_left (le_max_left d 0) (by linarith)).trans
+        (mul_le_mul_of_nonneg_right (by linarith) (le_max_right d 0))
+    refine (h.size_le x _ β hx.max_zero hβ).trans ?_
+    gcongr
+
 namespace MinimiserConstants
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
@@ -597,18 +657,16 @@ axial gauge of the mean transports (a transport rule `𝔱` which is `TransportR
 and `U_Y` of `{Ω'_i}` on `Y` for the data which on a bond `c` of the layer `i` are
 `M^i(Q^{s*}_{n+1}V_{n+1})(c)` if `c` has an end in `Ω_{n+1}` and `M^i(Q^{s*}_n V_n)(c)` otherwise
 (`mixedData`), there are a form `𝓗'` with values in `𝔤` and a gauge transformation `w` such that
-* `U_Y = (e^{ia₀𝓗'}U_{n+1})^w` on the bonds of `Y` ((i));
+* `U_Y = (e^{ia₀𝓗'}U_{n+1})^w` on the bonds of `Y`, and `𝓗'` satisfies `eq:comparison` with `S` and
+  with a function `B` with values in `𝔤`, `‖B‖_∞ ≤ 2 C_s B₃ ε'` (`IsComparisonField`) ((i));
 * at a point `x` of (ii) with `d'(y, S) ≥ d` (`DomainSeq.IsDeep`, with the set `S` of the bonds of
   the layers of `{Ω'_i}` with an end within `20 M_c a_{n+1}` of the complement of `Y`),
   `a_n ‖𝓗'(x)‖ + a_n² ‖(∇𝓗')(x)‖ + a_j³ ‖(D^*D𝓗')(x)‖ ≤ ρ(d)` and `‖w(x) - 1‖ ≤ C_gm ρ(d)`,
   `ρ(d) = 4 C_c C_s B₃ ε' e^{-δ₂ d/2}` (`eq:localised-field`).
 
-The data `mixedData` are the Core's data of `U_Y` without the factor of the mean transport on the
-bonds of the layer `n` with exactly one end in `Ω_{n+1}`: under the second property these bonds
-lie in `S`, and the configuration is the Core's `U_Y` up to the function `B` of (i), within its
-bound; part (iv) of the lemma needs the factor.  The function `B` of (i) and the bound
-`eq:comparison` of `𝓗'`, from which the Core derives (ii), are not recorded.  The number `C'_3`
-of `Q` is not read.
+The data `mixedData` carry no factor of the mean transport on the bonds with one end in `Ω_{n+1}`
+and the other off it; they are the Core's data of `U_Y` in (i)–(iii) all the same (see the module
+docstring).  The number `C'_3` of `Q` is not read.
 
 The hypothesis on the rule is not expected to be removable.  A `TransportRule` is covariant,
 local and measurable, but need not be continuous in the field: the rule which is `ax` on the
@@ -624,11 +682,15 @@ def LocalisedComparison (Q : LocalisedBackgroundConstants) : Prop :=
     ⦃V : Data G S⦄ ⦃V' : GField G (S.cellNum (n + 1))⦄ ⦃Vn : GField G (S.cellNum n)⦄ ⦃ε : ℝ⦄
     (𝔱 : TransportRule G S), 𝔱 = TransportRule.mean S hr hG →
     K.IsLocalisedBackgroundSetting hr eMc D D' W Y hn V V' Vn ε → ε ≤ Q.aCirc →
-    ∃ (H : Form1 N S.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site S.size → G.carrier),
+    ∃ (H : Form1 N S.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site S.size → G.carrier)
+      (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG),
       axialMinimiser hr D' Y.sites hG 𝔱 K.a₀v K.a₁v (mixedData S hr (D.Ω (n + 1)) n hn V' Vn) =
           SupportField.restrict Y.sites
-            (((stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V).move
-              ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)).gauge w) ∧
+            ((stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V).spacingMove hH w) ∧
+        IsComparisonField hr hG D' Y.sites (20 * S.L ^ eMc * S.L ^ (n + 1))
+          (mixedData S hr (D.Ω (n + 1)) n hn V' Vn)
+          (stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V) (2 * Q.Cs * (K.B₃ * ε)) Q.Cc Q.δ₂
+          B H ∧
         ∀ (d : ℝ) (x : Site S.size),
           D'.IsDeep Y.sites (20 * S.L ^ eMc * S.L ^ (n + 1)) n d x →
           (∀ μ ν μ' μ'', localisedFieldSize (stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V)
@@ -690,9 +752,11 @@ theorem LocalisedComparison.mono {Q Q' : LocalisedBackgroundConstants}
     (hCs : Q.Cs ≤ Q'.Cs) (hCgm : Q.Cgm ≤ Q'.Cgm) (hδ : Q'.δ₂ ≤ Q.δ₂) :
     K.LocalisedComparison hr hG eMc Q' := by
   intro S e he R _ D heMc D' heM₁ W Y n hn V V' Vn ε 𝔱 h𝔱 hX hε
-  obtain ⟨H, hH, w, hU, hbd⟩ := h 𝔱 h𝔱 hX (hε.trans ha)
-  refine ⟨H, hH, w, hU, fun d x hx ↦ ?_⟩
+  obtain ⟨H, hH, w, B, hU, hB, hbd⟩ := h 𝔱 h𝔱 hX (hε.trans ha)
   have hp : 0 ≤ K.B₃ * ε := mul_nonneg K.B₃_nonneg hX.ε_nonneg
+  refine ⟨H, hH, w, B, hU, hB.mono (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hCs zero_le_two) hp) hCc Q'.Cc_nonneg Q'.δ₂_pos.le hδ,
+    fun d x hx ↦ ?_⟩
   have hρ : Q.ρ (K.B₃ * ε) (max d 0) ≤ Q'.ρ (K.B₃ * ε) d :=
     (LocalisedBackgroundConstants.ρ_le_ρ_of_le hCc hCs hδ hp (le_max_right _ _)).trans
       (Q'.ρ_anti hp (le_max_left _ _))
@@ -760,7 +824,7 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le
           (stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V)) b ≤
       ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * ε) d) := by
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
-  obtain ⟨H, hH, w, hU, hbd⟩ := hQ.comparison 𝔱 h𝔱 hX hε
+  obtain ⟨H, hH, w, -, hU, -, hbd⟩ := hQ.comparison 𝔱 h𝔱 hX hε
   -- the points of the blocks of the ends are points of (ii), with the distance `max d 0`
   have hdeep : ∀ x ∈ S.bondCells hnk b,
       D'.IsDeep Y.sites (20 * S.L ^ eMc * S.L ^ (n + 1)) n (max d 0) x := fun x hx ↦ by
@@ -779,7 +843,7 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le
   have havg := fieldAverage_apply_congr_of_bondCells S hr hnk b (V := F)
     fun μ x hx hx' ↦ congrFun (hF.trans hU)
       ⟨(μ, x), mem_bondsIn.2 ⟨(hdeep x hx).mem, (hdeep _ hx').mem⟩⟩
-  rw [fieldAverage_gauge] at havg
+  rw [GField.spacingMove, fieldAverage_gauge] at havg
   -- the three deviations
   have h₁ := bondDeviation_gauge_self_le
     (fieldAverage S hr n hnk ((stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V).move

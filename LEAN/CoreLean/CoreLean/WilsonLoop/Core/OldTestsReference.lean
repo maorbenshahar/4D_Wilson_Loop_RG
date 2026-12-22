@@ -374,15 +374,14 @@ theorem IsMinimalOrbit.eventually_referenceFieldHolds [ConnectedSpace G.carrier]
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.ReferenceFieldHolds H K.eM₁ K.R₂ := by
-  obtain ⟨e₀, h₀⟩ := hK.exists_isLocalisedBackgroundConstants
+  obtain ⟨Q, e₀, h₀⟩ := hK.exists_isLocalisedBackgroundConstants
   filter_upwards [eventually_ge_atTop e₀, eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc he₀ he
-  obtain ⟨Q, hQ⟩ := h₀ eMc he₀
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (10 * K.B₃ * L ^ 2) K.a₁v_pos,
     OldTestsConstants.eventually_mul_c₈_le (3 * L ^ 2) Q.aCirc_pos,
     OldTestsConstants.eventually_δ₂_le Q.δ₂_pos,
     OldTestsConstants.eventually_le_C₁₂ (10 * Q.K₃ * Q.Cc * Q.Cs * K.B₃ * (L : ℝ) ^ 2)]
     with O hB hQc hδ₂ hC₁₂ C H hU
-  exact hQ.referenceFieldHolds hB hQc (hδ₂.trans (by linarith [Q.δ₂_pos])) hC₁₂ hU
+  exact (h₀ eMc he₀).referenceFieldHolds hB hQc (hδ₂.trans (by linarith [Q.δ₂_pos])) hC₁₂ hU
     (hU.L_eq ▸ K.R₂_mul_M₁_le_pow he)
 
 end MinimiserConstants
