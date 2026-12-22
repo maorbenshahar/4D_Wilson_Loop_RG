@@ -34,15 +34,15 @@ and Schur complements are taken fibrewise".
   adjoint of the symbol.
 * `HasFibreSymbol.adjoint`: the symbol of the transposes is the adjoint of the symbol.
 * `HasFibreSymbol.adjoint_comp`: the symbol of `Tᵀ F` is `t(p)^* f(p)`.
-* `HasFibreSymbol.adjoint_comp_self`, `Continuous.realFormAdjoint_comp_self`,
-  `HasFibreSymbol.exists_adjoint_comp_self`: the Gram operators `Tᵀ T` have the symbol
-  `t(p)^* t(p)`, continuous and periodic with `t`.
+* `HasFibreSymbol.adjoint_comp_self`, `HasFibreSymbol.exists_adjoint_comp_self`: the Gram
+  operators `Tᵀ T` have the symbol `t(p)^* t(p)`, continuous and periodic with `t`
+  (`Continuous.realFormAdjoint_comp_self`).
 
 ## TODO
 
 * `ZeroCouplingSetting.exists_hasFibreSymbol_chainLandauGramOne` (`LandauSymbolsKernel`) proves
-  its three Gram symbols with `HasFibreSymbol.adjoint_comp` and a local copy of
-  `Continuous.realFormAdjoint_comp_self`; rewire it to the Gram lemmas here.
+  its three Gram symbols with `HasFibreSymbol.adjoint_comp`; rewire it to
+  `HasFibreSymbol.exists_adjoint_comp_self`.
 
 ## References
 
@@ -185,16 +185,6 @@ theorem HasFibreSymbol.adjoint_comp_self (e₀ : RealForm E₀ V₀) (e₀' : Re
         (t p) ∘ₗ t p := by
   simpa only [RealForm.extendHom_self] using ht.adjoint_comp e₀ e₀ e₀' ht hT hT
 
-open scoped LinearMap.ModuleTopology in
-/-- **The Gram symbol `t(p)^* t(p)` of a continuous symbol is continuous**
-(`RealForm.continuous_adjoint`, `Continuous.linearMap_comp`). -/
-theorem _root_.Continuous.realFormAdjoint_comp_self [FiniteDimensional ℂ V₀]
-    [FiniteDimensional ℂ W₀] (e₀ : RealForm E₀ V₀) (e₀' : RealForm E₀' W₀)
-    {t : EuclideanSpace ℝ (Fin d) → (D → V₀) →ₗ[ℂ] (D' → W₀)} (ht : Continuous t) :
-    Continuous fun p ↦ (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint
-      (RealForm.piLp (fun _ : D' ↦ e₀') 2) (t p) ∘ₗ t p :=
-  ((RealForm.continuous_adjoint _ _).comp ht).linearMap_comp ht
-
 omit [Fintype D] [Fintype D'] in
 open scoped LinearMap.ModuleTopology in
 /-- **The Gram operators `Tᵀ T` have a continuous periodic symbol** when `T` has one
@@ -217,7 +207,8 @@ theorem HasFibreSymbol.exists_adjoint_comp_self [Finite D] [Finite D'] [FiniteDi
         (RealForm.piLp (fun _ ↦ e₀) 2).extend ((T m).adjoint ∘ₗ T m)) s := by
   have := Fintype.ofFinite D
   have := Fintype.ofFinite D'
-  exact ⟨_, htc.realFormAdjoint_comp_self e₀ e₀',
+  exact ⟨_, htc.realFormAdjoint_comp_self (RealForm.piLp (fun _ : D ↦ e₀) 2)
+      (RealForm.piLp (fun _ : D' ↦ e₀') 2),
       htp.comp fun u ↦ (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) u ∘ₗ u, ht.adjoint_comp_self e₀ e₀' hT⟩
 
