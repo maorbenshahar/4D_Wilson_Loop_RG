@@ -6,6 +6,10 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 The identity `e (Q F Q†) e⁻¹ = (e Q) F (e Q)†` transports a covariance without changing
 the space of the intermediate operator `F`. It follows from the adjoint of a composite
 and applies to the change of coordinates of the layer in Core `eq:unit-form`.
+
+## Main statements
+
+* `LinearIsometryEquiv.conj_comp_comp_adjoint` transports the two outer factors of a covariance.
 -/
 
 /-- Conjugating `Q F Q†` by an isometric equivalence amounts to postcomposing `Q`.

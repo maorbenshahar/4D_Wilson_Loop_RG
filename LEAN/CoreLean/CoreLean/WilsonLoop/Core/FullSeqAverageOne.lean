@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.FullSeqLayers
 import CoreLean.WilsonLoop.Core.LevelAverageComposite
 import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
 import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
+import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongrLeft
 
@@ -21,13 +22,21 @@ weighted pairings of Core `def:landau-operators`(ii) is `(a_p / a_0)⁴` times t
 (`levelGaugeAverage`), read on the points of the layers, and its transpose is `(a_p / a_0)⁴` times
 its adjoint.
 
+The weighted transpose identities hold at every configuration, by projection
+in the real trace pairing (`compressL2_restrictScalars_eq_smul_adjoint`).
+
 ## Main definitions
+
+* `PairConcrete.layerAverageL2` compresses the bond average of the old sequence.
 
 * `Lattices.SeqDom.IsFull.lbondL2`, `Lattices.SeqDom.IsFull.bptL2`: the `𝔤`-valued `ℓ²` functions
   on the bonds and the points of the layers of a full sequence of the order `p` as those on the
   bonds and the sites of `T^{(p)}`.
 
 ## Main statements
+
+* `IsFull.compressL2_QseqStar` and `IsFull.compressL2_QpseqStar` give the two transposes
+  at arbitrary fields. `IsFull.piF1_QseqStar_valL2` reads the first on projected forms.
 
 * `Lattices.SeqDom.IsFull.compressL2_Qseq_one`: **`Q(1) = L^{-2p} Q̃_{p-1}(1) ⋯ Q̃_0(1)`** on the
   `𝔤`-valued `ℓ²` functions.
@@ -49,7 +58,7 @@ noncomputable section
 
 namespace CoreLean
 
-open SequenceIndex SequenceAverages MultiscaleAverages GaugeGroup LieSpace WilsonLoop
+open Lattices SequenceIndex SequenceAverages MultiscaleAverages GaugeGroup LieSpace WilsonLoop
 
 variable {N : ℕ}
 
@@ -74,6 +83,22 @@ theorem compressL2_restrictScalars_funLeft_comp [Fintype κ] [Fintype κ'] (e : 
     rfl
 
 end GaugeGroup.LieSpace
+
+/-- The real compression of the old-sequence average `Q` (Core `def:operators`(i)).
+This is the compression in `Lattices.SeqDom.IsFull.compressL2_Qseq_one`, with the
+fine input read as a form by currying. The weight enters the transpose. -/
+def PairConcrete.layerAverageL2 {G : GaugeGroup N} (S : Lattices.SeqDom) (hG : G.LieInput)
+    (d : PairConcrete.Data S N) :
+    LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)) →ₗ[ℝ] LieSpace.L2 hG (LBond S) :=
+  compressL2 hG ((Qseq S d.inN d.log d.U ∘ₗ
+    (LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+      (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ)
+
+/-- **`a_p / a_0 = L^p`**: the spacing of `T^{(p)}` in the units of the fine lattice. -/
+theorem SequenceAverages.sp_div_a0 (S : Lattices.SeqDom) (p : ℕ) :
+    sp S.L S.k p / a0 S = (S.L : ℝ) ^ p := by
+  rw [show sp S.L S.k p = (S.L : ℝ) ^ p * a0 S by simp [sp, a0], mul_div_assoc,
+    div_self (a0_pos S).ne', mul_one]
 
 namespace Lattices.SeqDom.IsFull
 
@@ -138,56 +163,82 @@ theorem compressL2_Qpseq_one (hlog : log 1 = 0) :
     smul_smul,
     inv_mul_cancel₀ (Nat.cast_ne_zero.2 (pow_ne_zero _ S.Lpos.ne')), one_smul]
 
+omit [NeZero N] in
 include h in
-/-- **The transpose `Q(1)^*` of the average of a full sequence of the order `p` is
-`(a_p / a_0)⁴ Q(1)ᵀ`** on the `𝔤`-valued `ℓ²` functions (Core `def:landau-operators`(ii): `Q^*` is
-the transpose for the pairings `Σ a_0⁴ tr` of the `1`-forms and `Σ_c a_c⁴ tr` of the functions on
-the bonds of the layers, all at the spacing `a_c = a_p`, `IsFull.ac_eq`), for a logarithm with
-`log 1 = 0`: both `Q(1)` and `Q(1)^*` preserve `𝔤` (`preservesLie_Qseq_one`,
-`preservesLie_QseqStar_one`), and the pairings are those with the constant weights `a_0⁴` and
-`a_p⁴` (`compressL2_restrictScalars_eq_smul_adjoint`). -/
-theorem compressL2_QseqStar_one (hlog : log 1 = 0) :
+/-- The weighted transpose of the bond average is the adjoint of its compression
+times the ratio of volume elements (Core `def:landau-operators`(ii)). -/
+theorem compressL2_QseqStar (U : Config N (SequenceAverages.N0 S)) :
     compressL2 hG (((LinearEquiv.curry ℂ Mat (Fin 4)
         (Site (SequenceAverages.N0 S))).symm.toLinearMap ∘ₗ
-          QseqStar S inN log 1).restrictScalars ℝ) =
+          QseqStar S inN log U).restrictScalars ℝ) =
       (sp S.L S.k p / a0 S) ^ 4 •
-        (compressL2 hG ((Qseq S inN log 1 ∘ₗ (LinearEquiv.curry ℂ Mat (Fin 4)
+        (compressL2 hG ((Qseq S inN log U ∘ₗ (LinearEquiv.curry ℂ Mat (Fin 4)
           (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ)).adjoint := by
   rw [div_pow]
   refine compressL2_restrictScalars_eq_smul_adjoint hG
-    ((preservesLie_iff_valL2 hG).1 (preservesLie_Qseq_one hG S (inN := inN) hlog))
-    ((preservesLie_iff_valL2 hG).1 (preservesLie_QseqStar_one hG S (inN := inN) hlog))
     (pow_pos (a0_pos S) 4).ne' fun g A ↦ ?_
-  have e := QseqStar_spec S inN log 1 g (Function.curry A)
+  have e := QseqStar_spec S inN log U g (Function.curry A)
   rw [ConcretePairing.pairForm1_eq_wpair_uncurry, pairLB, CriticalConcrete.pairF,
     show (fun c : LBond S ↦ ((c.ac ^ 4 : ℝ) : ℂ)) = fun _ ↦ ((sp S.L S.k p ^ 4 : ℝ) : ℂ) from
       funext fun c ↦ by rw [h.ac_eq]] at e
   push_cast at e ⊢
   exact e
 
+omit [NeZero N] in
 include h in
-/-- **The transpose `Q'(1)^*` of the average of the `0`-forms of a full sequence of the order `p`
-is `(a_p / a_0)⁴ Q'(1)ᵀ`** on the `𝔤`-valued `ℓ²` functions (Core `def:landau-operators`(ii):
-`Q'^*` is the transpose for the pairings `Σ a_0⁴ tr` of the `0`-forms and `Σ_y a_y⁴ tr` of the
-functions on the points of the layers, all at the spacing `a_y = a_p`, `IsFull.ay_eq`), for a
-logarithm with `log 1 = 0` (`compressL2_restrictScalars_eq_smul_adjoint`). -/
-theorem compressL2_QpseqStar_one (hlog : log 1 = 0) :
-    compressL2 hG ((SequenceOperators.QpseqStar S inN log 1).restrictScalars ℝ) =
+/-- The weighted transpose of the bond average at the trivial configuration. -/
+theorem compressL2_QseqStar_one :
+    compressL2 hG (((LinearEquiv.curry ℂ Mat (Fin 4)
+        (Site (SequenceAverages.N0 S))).symm.toLinearMap ∘ₗ
+          QseqStar S inN log 1).restrictScalars ℝ) =
       (sp S.L S.k p / a0 S) ^ 4 •
-        (compressL2 hG ((SequenceOperators.Qpseq S inN log 1).restrictScalars ℝ)).adjoint := by
+        (compressL2 hG ((Qseq S inN log 1 ∘ₗ (LinearEquiv.curry ℂ Mat (Fin 4)
+          (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ)).adjoint :=
+  h.compressL2_QseqStar hG 1
+
+omit [NeZero N] in
+include h in
+/-- The weighted transpose of the site average is the adjoint of its compression
+times the ratio of volume elements (Core `def:landau-operators`(ii)). -/
+theorem compressL2_QpseqStar (U : Config N (SequenceAverages.N0 S)) :
+    compressL2 hG ((SequenceOperators.QpseqStar S inN log U).restrictScalars ℝ) =
+      (sp S.L S.k p / a0 S) ^ 4 •
+        (compressL2 hG ((SequenceOperators.Qpseq S inN log U).restrictScalars ℝ)).adjoint := by
   rw [div_pow]
   refine compressL2_restrictScalars_eq_smul_adjoint hG
-    ((preservesLie_iff_valL2 hG).1
-      (SequenceOperators.preservesLie_Qpseq_one hG S (inN := inN) hlog))
-    ((preservesLie_iff_valL2 hG).1
-      (SequenceOperators.preservesLie_QpseqStar_one hG S (inN := inN) hlog))
     (pow_pos (a0_pos S) 4).ne' fun g l ↦ ?_
-  have e := SequenceOperators.QpseqStar_spec S inN log 1 g l
+  have e := SequenceOperators.QpseqStar_spec S inN log U g l
   rw [SequenceOperators.pairForm0, pairB, CriticalConcrete.pairF,
     show (fun y : BPt S ↦ ((y.ay ^ 4 : ℝ) : ℂ)) = fun _ ↦ ((sp S.L S.k p ^ 4 : ℝ) : ℂ) from
       funext fun y ↦ by rw [h.ay_eq]] at e
   push_cast at e ⊢
   exact e
+
+omit [NeZero N] in
+include h in
+/-- The weighted transpose of the site average at the trivial configuration. -/
+theorem compressL2_QpseqStar_one :
+    compressL2 hG ((SequenceOperators.QpseqStar S inN log 1).restrictScalars ℝ) =
+      (sp S.L S.k p / a0 S) ^ 4 •
+        (compressL2 hG ((SequenceOperators.Qpseq S inN log 1).restrictScalars ℝ)).adjoint :=
+  h.compressL2_QpseqStar hG 1
+
+open SequenceOperators in
+include h in
+/-- The projected transpose of the average on a full sequence (Core
+`def:landau-operators`(ii)). The weight is the ratio of the volume elements.
+Only the projection of `Q^*` needs to be real. -/
+theorem piF1_QseqStar_valL2 {d : PairConcrete.Data S N} (f : LieSpace.L2 hG (LBond S))
+    (hr : ∀ μ x, piF1 hG Set.univ (QseqStar S d.inN d.log d.U (valL2 hG _ f)) μ x ∈ G.lie) :
+    piF1 hG Set.univ (QseqStar S d.inN d.log d.U (valL2 hG _ f)) =
+      valForm1L2 hG _ (((S.L : ℝ) ^ p) ^ 4 • (PairConcrete.layerAverageL2 S hG d).adjoint f) := by
+  let A := QseqStar S d.inN d.log d.U (valL2 hG _ f)
+  have he : projForm1L2 hG _ (piF1 hG Set.univ A) = projForm1L2 hG _ A := by
+    rw [piF1_univ_eq_conj]
+    exact WithLp.ofLp_injective 2 <| funext fun c ↦ proj_piProj (A c.1 c.2)
+  have ht := LinearMap.congr_fun (h.compressL2_QseqStar (inN := d.inN) (log := d.log) hG d.U) f
+  rw [sp_div_a0] at ht
+  exact (valForm1L2_projForm1L2_of_mem (hG := hG) hr).symm.trans (congrArg _ (he.trans ht))
 
 end Lattices.SeqDom.IsFull
 

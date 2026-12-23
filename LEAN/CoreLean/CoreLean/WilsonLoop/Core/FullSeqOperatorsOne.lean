@@ -47,7 +47,6 @@ the operators of the levels at `U = 1` (`D`, `𝐇`, `P̃`, `Q̃`), of their adj
   and `Q'(1)^* = L^{2p} P̃ᵀ`** on a full sequence of the order `p`.
 * `GaugeGroup.LieSpace.compressL2_comp_mulW_const_comp`: the real compression of `T' ∘ c ∘ T` for
   a constant real weight `c`.
-* `SequenceAverages.sp_div_a0`: `a_p / a_0 = L^p`.
 * `CompressedInverse.Mop_ringInverse_adjoint`: upstream's `Q'G'²Q'^*` is
   `LinearMap.averageInverseSq`.
 
@@ -188,11 +187,6 @@ end GaugeGroup.LieSpace
 
 namespace SequenceAverages
 
-/-- **`a_p / a_0 = L^p`**: the spacing of `T^{(p)}` in the units of the fine lattice. -/
-theorem sp_div_a0 (S : SeqDom) (p : ℕ) : sp S.L S.k p / a0 S = (S.L : ℝ) ^ p := by
-  rw [show sp S.L S.k p = (S.L : ℝ) ^ p * a0 S by simp [sp, a0], mul_div_assoc,
-    div_self (a0_pos S).ne', mul_one]
-
 /-- **The powers of the side `L` of the blocks do not vanish.** -/
 theorem L_pow_ne_zero (S : SeqDom) (n : ℕ) : (S.L : ℝ) ^ n ≠ 0 :=
   pow_ne_zero _ (Nat.cast_ne_zero.2 S.Lpos.ne')
@@ -216,6 +210,7 @@ private theorem sp_div_a0_pow_mul : (sp S.L S.k p / a0 S) ^ 4 * ((S.L : ℝ) ^ (
   field_simp
   ring
 
+omit [NeZero N] in
 /-- **`Q(1)^* = L^{2p} Q̃ᵀ`** on a full sequence of the order `p` (Core `def:landau-operators`(ii)),
 read on the bonds of the layers (`lbondL2`), with the composite `Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of
 the steps of the levels: `Q(1)^* = (a_p / a_0)⁴ Q(1)ᵀ` and `Q(1) = L^{-2p} Q̃`
@@ -225,10 +220,11 @@ theorem compressL2_QseqStar_one_eq_smul_adjoint_comp (hlog : log 1 = 0) :
         QseqStar S inN log 1).restrictScalars ℝ) =
       ((S.L : ℝ) ^ (2 * p)) • ((seqComp (levelStep hG (hS S) S.mT S.k inN log 1) p).adjoint ∘ₗ
         (h.lbondL2 hG).toLinearEquiv.toLinearMap) := by
-  rw [h.compressL2_QseqStar_one hG hlog, h.compressL2_Qseq_one hG hlog,
+  rw [h.compressL2_QseqStar_one hG, h.compressL2_Qseq_one hG hlog,
     LinearIsometryEquiv.adjoint_smul_comp, smul_smul, sp_div_a0_pow_mul]
   rfl
 
+omit [NeZero N] in
 /-- **`Q'(1)^* = L^{2p} P̃ᵀ`** on a full sequence of the order `p` (Core `def:operators`(iii)),
 read on the points of the layers (`bptL2`), with the composite `P̃ = P̃_{p-1}(1) ⋯ P̃_0(1)` of
 the coarse gauge averages of the levels: `Q'(1)^* = (a_p / a_0)⁴ Q'(1)ᵀ` and `Q'(1) = L^{-2p} P̃`
@@ -238,7 +234,7 @@ theorem compressL2_QpseqStar_one_eq_smul_adjoint_comp (hlog : log 1 = 0) :
       ((S.L : ℝ) ^ (2 * p)) •
         ((seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p).adjoint ∘ₗ
           (h.bptL2 hG).toLinearEquiv.toLinearMap) := by
-  rw [h.compressL2_QpseqStar_one hG hlog, h.compressL2_Qpseq_one hG hlog,
+  rw [h.compressL2_QpseqStar_one hG, h.compressL2_Qpseq_one hG hlog,
     LinearIsometryEquiv.adjoint_smul_comp, smul_smul, sp_div_a0_pow_mul]
   rfl
 
@@ -262,6 +258,7 @@ private theorem constraintOp_weight_eq (aa : ℝ) :
   push_cast
   rfl
 
+omit [NeZero N] in
 /-- **`Q'^*𝖺Q' = 𝖺_p a_p⁻² P̃ᵀP̃`** at `U = 1` on a full sequence of the order `p` (Core
 `def:operators`(i), the second constraint form), with the composite
 `P̃ = P̃_{p-1}(1) ⋯ P̃_0(1)` of the coarse gauge averages of the levels: the weights are constant,
@@ -278,6 +275,7 @@ theorem compressL2_constraintOp0_one (hlog : log 1 = 0) (aa : ℝ) :
     LinearIsometryEquiv.toLinearEquiv_symm, LinearMap.smul_adjoint_comp_comp_smul_symm_comp,
     mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
 
+omit [NeZero N] in
 /-- **`Q^*𝖺Q = 𝖺 a_p⁻² Q̃ᵀQ̃`** at `U = 1` on a full sequence of the order `p` (Core
 `def:operators`(i), the first constraint form), the `1`-forms read through the currying, with the
 composite `Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of the steps of the levels: the weights are constant,
@@ -300,6 +298,7 @@ theorem compressL2_constraintOp_one (hlog : log 1 = 0) (aa : ℝ) :
     LinearIsometryEquiv.toLinearEquiv_symm, LinearMap.smul_adjoint_comp_comp_smul_symm_comp,
     mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]
 
+omit [NeZero N] in
 /-- **`Δ'_𝖺(1) = a₀⁻² DᵀD + 𝖺_p a_p⁻² P̃ᵀP̃`** on a full sequence of the order `p` (Core
 `def:operators`(ii); `SequenceOperators.compressL2_DeltaP_one`, `compressL2_constraintOp0_one`),
 with `D = D_1` the covariant derivative at the spacing `1` and `P̃ = P̃_{p-1}(1) ⋯ P̃_0(1)`. -/

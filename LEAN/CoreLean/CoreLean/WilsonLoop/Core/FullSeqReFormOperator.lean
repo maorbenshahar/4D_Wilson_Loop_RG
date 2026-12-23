@@ -21,7 +21,6 @@ compression `proj ∘ T ∘ val` of `T` to the `𝔤`-valued functions, with the
 
 ## Main statements
 
-* `GaugeGroup.LieSpace.re_wpair_valL2`: `Re Σ_i w_i tr f(i) A(i) = Σ_i w_i ⟨f(i), proj A(i)⟩`.
 * `Lattices.SeqDom.IsFull.re_pairLB_valL2`: on a full sequence, `Re ⟨f, A⟩ = a_p⁴ ⟨f, proj A⟩`.
 * `Lattices.SeqDom.IsFull.layerEmbed_valForm1L2_mem`: the embedding preserves the `𝔤`-valued forms.
 * `Lattices.SeqDom.IsFull.inner_reFormL2Operator_compl₁₂_layerEmbed`: the operator of the real part
@@ -42,25 +41,6 @@ open scoped RealInnerProductSpace
 variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-namespace GaugeGroup.LieSpace
-
-/-- **The real part of `tr X A` for `X ∈ 𝔤` is the scalar product of `X` with the projection of
-`A`**, the elements of `𝔤` being Hermitian (`inner_proj`).  Its home is `GaugeGroup/LieL2.lean`,
-next to `inner_proj`; it is kept here to avoid rebuilding the 293 modules downstream of that
-file. -/
-theorem re_ntr_val_mul (X : LieSpace hG) (A : Mat) : (ntr (val X * A)).re = ⟪X, proj hG A⟫ := by
-  rw [inner_proj, traceForm_apply, (val_mem X).1]
-
-/-- **The real part of a weighted pairing with a `𝔤`-valued function**:
-`Re Σ_i w_i tr f(i) A(i) = Σ_i w_i ⟨f(i), proj A(i)⟩` for real weights `w`. -/
-theorem re_wpair_valL2 {ι : Type*} [Fintype ι] (w : ι → ℝ) (f : LieSpace.L2 hG ι) (A : ι → Mat) :
-    (ConcretePairing.wpair (fun i ↦ (w i : ℂ)) (valL2 hG ι f) A).re =
-      ∑ i, w i * ⟪f.ofLp i, proj hG (A i)⟫ := by
-  simp only [ConcretePairing.wpair_apply, Complex.re_sum, Complex.re_ofReal_mul, valL2_apply,
-    re_ntr_val_mul]
-
-end GaugeGroup.LieSpace
 
 namespace Lattices.SeqDom.IsFull
 

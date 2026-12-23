@@ -106,6 +106,16 @@ theorem compressL2_constraintMul :
     rfl
   rw [e, compressL2_mulW_const]
 
+/-- The constraint in Core `eq:unit-form` subtracts a scalar on every full sequence,
+at any configuration. -/
+theorem compressL2_blockOperator_eq_sub :
+    compressL2 hG ((blockOperator hG S d).restrictScalars ℝ) =
+      compressL2 hG ((blockFormInverse hG S d).restrictScalars ℝ) -
+        (d.aa / sp S.L S.k p ^ 2) • LinearMap.id := by
+  rw [blockOperator, show (blockFormInverse hG S d - constraintMul S d).restrictScalars ℝ =
+      (blockFormInverse hG S d).restrictScalars ℝ - (constraintMul S d).restrictScalars ℝ from rfl,
+    compressL2_sub, h.compressL2_constraintMul hG]
+
 /-- **`(Q G_1 Q^*)⁻¹ - 𝖺 = (Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`**, the operator of the first term of
 Core `eq:unit-form`, at `U = 1`, the current `0` and on the torus, on a full sequence of the order
 `p`, read on the bonds of the layers (`compressL2_blockFormInverse_one`,
@@ -118,11 +128,8 @@ theorem compressL2_blockOperator_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.ΩD 
             (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ))
           (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p) -
           (d.aa / sp S.L S.k p ^ 2) • LinearMap.id) := by
-  rw [blockOperator, show (blockFormInverse hG S d - constraintMul S d).restrictScalars ℝ =
-      (blockFormInverse hG S d).restrictScalars ℝ - (constraintMul S d).restrictScalars ℝ from rfl,
-    compressL2_sub,
-    h.compressL2_blockFormInverse_one hG hU hJ hΩ hlog, h.compressL2_constraintMul hG, map_sub,
-    map_smul, LinearEquiv.conj_id]
+  rw [h.compressL2_blockOperator_eq_sub hG, h.compressL2_blockFormInverse_one hG hU hJ hΩ hlog,
+    map_sub, map_smul, LinearEquiv.conj_id]
 
 end Lattices.SeqDom.IsFull
 
