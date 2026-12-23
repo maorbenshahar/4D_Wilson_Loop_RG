@@ -227,14 +227,14 @@ omit [Fintype ι] [Fintype 𝔊] in
 /-- **The function `f(Z₀; s)` of a holomorphic family of integrands is holomorphic in `(s, λ)`**
 (Core, `lem:activity-term`, the proof), on the polydisc of `σ` times an open set `𝓛`: for operators
 with the bounds of the walk expansions, and a mean `a(λ)` and integrands `Φ_λ` which are holomorphic
-families on the fields on `S₀` (`IsHolomorphicMean`, `IsHolomorphicIntegrand`).  The projection to
-the coordinates in `σ` and in the centre is a retraction onto the polydisc. -/
+families on the fields on `S₀` (`FibrePairing.IsHolomorphicMean`, `IsHolomorphicIntegrand`).  The
+projection to the coordinates in `σ` and in the centre is a retraction onto the polydisc. -/
 theorem IsActivityOperators.differentiableOn_paramIntegral {η α : ℝ} {Φ : P → (T → F) → E'}
     (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf η CB) (h𝓛 : IsOpen 𝓛)
     (hn : IsCondSmall γf α η CB)
-    (ha : ConditioningOperators.IsHolomorphicMean c 𝓛 fun l ↦
+    (ha : c.IsHolomorphicMean 𝓛 fun l ↦
       ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2))
-    (hΦ : ConditioningOperators.IsHolomorphicIntegrand 𝓛 α
+    (hΦ : IsHolomorphicIntegrand 𝓛 α
       fun l (A : K.bondsIn Z₀ → F) ↦ Φ l (extendByZero ℝ F (↑) A)) :
     DifferentiableOn ℂ (fun p ↦ paramIntegral K c (O p.2) (a p.2) Z₀ (Φ p.2) p.1)
       (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) := by
@@ -339,7 +339,7 @@ theorem IsActivitySetting.isFactorTermBoundedOn_of_shift
       fun A ↦ 𝔠 (A - restrictBonds ℝ F (K.bondsIn Z₀) (a l).1))
     (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀)
     (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf (cA / M ^ 4) CB)
-    (ha : ConditioningOperators.IsHolomorphicMean c 𝓛 fun l ↦
+    (ha : c.IsHolomorphicMean 𝓛 fun l ↦
       ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2))
     (har : ∀ l ∈ 𝓛, ‖WithLp.toLp 2 ((K.bondsIn Z₀).restrict (a l).2)‖ ^ 2 ≤ r) :
     D.IsFactorTermBoundedOn K m c O a 𝔠 𝒟 Z₀ (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
@@ -358,10 +358,8 @@ theorem IsActivitySetting.isFactorTermBoundedOn_of_shift
   refine ⟨fun s l hp ↦ ?_, ?_, fun s l hp ↦ ?_⟩
   · exact hS.isCondIntegrable_factorTerm hγ hCB hcA h𝔠 hZ₀ hO hp _
   · exact hO.differentiableOn_paramIntegral (Φ := fun l ↦ D.factorTerm m l 𝔠 𝒟) hS.isOpen hn ha
-      { differentiableOn A := hS.differentiableOn_factorTerm h𝔠 _
-        aestronglyMeasurable l hl :=
-          hS.aestronglyMeasurable_factorTerm_extendByZero hl h𝔠.measurable 𝒟
-        exists_norm_le l _ := ⟨_, eventually_nhdsWithin_of_forall hΦ⟩ }
+      (.of_forall_norm_le (fun A ↦ hS.differentiableOn_factorTerm h𝔠 _)
+        (fun l hl ↦ hS.aestronglyMeasurable_factorTerm_extendByZero hl h𝔠.measurable 𝒟) hΦ)
   · have h := norm_factorTerm_extendByZero_sub_le (hSμ l hp.2) (h𝔠μ l hp.2) hZ₀ hp.2
     let aS : (K.bondsIn Z₀ → F) × (K.bondsIn Z₀ → F) :=
       ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2)
@@ -403,8 +401,8 @@ theorem isActivityTermConstants_of_le_activityThreshold (hγ : 0 < γf) (hcA : 0
   have h := hS.isFactorTermBoundedOn_of_shift (a := 0) (r := 0) hγ (abs_nonneg CB) hcA₀
     (fun l _ ↦ by simpa using hS) h𝔠 (fun l _ ↦ by simpa using h𝔠)
     (hZ ▸ K.baseUnion_subset_pairUnion 𝒟 B) (hO.mono_consts le_rfl le_rfl (le_abs_self CB))
-    ⟨by simp [Pi.zero_def, Finset.restrict_def],
-      fun l _ ↦ ⟨0, by simp [Pi.zero_def, Finset.restrict_def]⟩⟩
+    (.of_forall_norm_le (d := 0) (by simp [Pi.zero_def, Finset.restrict_def])
+      fun l _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
     (fun l _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
   simpa using h
 
@@ -491,9 +489,9 @@ theorem exists_isMeanTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 <
     (abs_nonneg CB) hcA₀ (fun l hl ↦ hS.isActivitySetting_shift _ (hμ l hl))
     (by simpa using h𝔠 0 h0) (fun l hl ↦ h𝔠 _ (hμ l hl)) (hZ ▸ K.baseUnion_subset_pairUnion 𝒟 B)
     (hO.mono_consts le_rfl le_rfl (le_abs_self CB))
-    ⟨differentiableOn_pi.2 fun b ↦ differentiableOn_pi.1 hS.isMean.differentiableOn b,
-      fun _ _ ↦ ⟨_, eventually_nhdsWithin_of_forall fun l hl ↦ add_le_add
-        (Real.le_sqrt_of_sq_le (hre l hl)) (Real.le_sqrt_of_sq_le (him l hl))⟩⟩
+    (.of_forall_norm_le
+      (differentiableOn_pi.2 fun b ↦ differentiableOn_pi.1 hS.isMean.differentiableOn b)
+      fun l hl ↦ add_le_add (Real.le_sqrt_of_sq_le (hre l hl)) (Real.le_sqrt_of_sq_le (him l hl)))
     fun l hl ↦ (him l hl).trans
       (mul_le_mul_of_nonneg_right (hS0.isBondBounded Z₀) (sq_nonneg _))
   convert h using 3
