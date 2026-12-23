@@ -1126,6 +1126,7 @@ import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 import CoreLean.WilsonLoop.Core.TopGaugeVertices
 import CoreLean.WilsonLoop.Core.TopIntegralBound
 import CoreLean.WilsonLoop.Core.TopVertexBounds
+import CoreLean.WilsonLoop.Core.TopVertexBoundsSum
 import CoreLean.WilsonLoop.Core.TopVertexSymbols
 import CoreLean.WilsonLoop.Core.TorusBackground
 import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
