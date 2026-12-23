@@ -342,6 +342,7 @@ import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveActionBound
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.EnlargeSites
+import CoreLean.WilsonLoop.Core.EqOnBondsIn
 import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.EvaluationReference
 import CoreLean.WilsonLoop.Core.EvaluationRoots
@@ -1147,6 +1148,7 @@ import CoreLean.WilsonLoop.Core.SummationNumbers
 import CoreLean.WilsonLoop.Core.SupportBridge
 import CoreLean.WilsonLoop.Core.SupportEnlarge
 import CoreLean.WilsonLoop.Core.SupportFieldCast
+import CoreLean.WilsonLoop.Core.SupportInner
 import CoreLean.WilsonLoop.Core.SupportReferenceFamily
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 import CoreLean.WilsonLoop.Core.SupportedCriticalClosed

@@ -90,6 +90,14 @@ theorem layerConstraint_toLBond {j : ℕ} (hj : j ≤ S.k)
   simp only [layerConstraint, smul_apply, Pi.smul_apply, layerRows_apply,
     lieRows_toLBond, Pi.single_eq_same]
 
+/-- The rows of `𝔟 = a_j⁻¹ δ` on the other layers are zero by definition. The constraint field of
+the variation `e^{itδ} V₀` of the data in Core `lem:data-action`(iii) need not vanish there
+(`constraintField_next_layer_ne_zero`). -/
+theorem layerConstraint_eq_zero {j : ℕ} (δ : Fin 4 × Site (S.cellNum j) → LieSpace hG)
+    {c : LBond D.toSeqDom} (h : c.scale ≠ j) : D.layerConstraint hG j δ c = 0 := by
+  simp only [layerConstraint, smul_apply, Pi.smul_apply, layerRows_apply, lieRows_apply,
+    Pi.single_eq_of_ne h, Pi.zero_apply, map_zero, smul_zero]
+
 /-- **The bracket of `eq:data-expansion` at a base configuration and a layer** (Core
 `lem:data-action`(iii)). Take `J = J(U)` for the least action and `J = 0` for the pure
 gauge in `lem:free-hessian`. The field `δ` is read on the bonds of the layer. -/

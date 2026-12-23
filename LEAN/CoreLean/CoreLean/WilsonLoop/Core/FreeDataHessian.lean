@@ -1,12 +1,14 @@
 import CoreLean.RetainedNestedDirichlet
-import CoreLean.RetainedSupportInner
 import CoreLean.WilsonLoop.Core.AveragedPlaquettes
+import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 import CoreLean.WilsonLoop.Core.DataActionPureGauge
+import CoreLean.WilsonLoop.Core.EqOnBondsIn
 import CoreLean.WilsonLoop.Core.FreeDataPoincare
 import CoreLean.WilsonLoop.Core.FreeDataRegion
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 import CoreLean.WilsonLoop.Core.StepRegionDistance
+import CoreLean.WilsonLoop.Core.SupportInner
 
 /-!
 # The Hessian of the free data at a pure gauge
@@ -16,9 +18,10 @@ import CoreLean.WilsonLoop.Core.StepRegionDistance
 * `CubeSystem.IsFreeDataRegion.bondsIn_siteNbhd_subset_layerBonds` puts all four bonds
   of each relevant plaquette in the last layer.
 * `Scales.sum_circG_le_of_eqOn` compares the circulations using only those bonds.
-* `DomainSeq.sum_circG_le_dataActionBracket` bounds their sum by the bracket.
-* `CubeSystem.IsFreeDataRegion.free_hessian_pure_gauge` gives the lower bound
-  `(4 ℓ⁴)⁻¹ ‖δ‖₂²` for `ℓ = 100 M` on any wide domain with the Landau inverses.
+* `DomainSeq.sum_circG_le_dataActionBracket` bounds their sum by the real part of
+  the bracket.
+* `CubeSystem.IsFreeDataRegion.free_hessian_pure_gauge` bounds the real part of the
+  bracket below by `(4 ℓ⁴)⁻¹ ‖δ‖₂²` for `ℓ = 100 M` on any wide domain with the Landau inverses.
 * `MinimiserConstants.free_hessian_pure_gauge_inner` applies this to the inner domain
   of the support `Z` with the numbers of `thm:landau-operators` and `thm:minimiser`.
 
@@ -75,19 +78,6 @@ theorem CubeSystem.IsFreeDataRegion.bondsIn_siteNbhd_subset_layerBonds
   · simp
   · simp
 
-/-- The circulation only reads the four bonds of the plaquette (Core
-`lem:averaged-plaquettes`, `lem:free-hessian`). -/
-theorem EqOnBondsIn.circG_eq [NeZero n] {E : Type*} [NormedAddCommGroup E]
-    {A B : Fin 4 → Site n → E} {X : Finset (Site n)} (h : EqOnBondsIn X A B)
-    {x : Site n} {μ ν : Fin 4} (hp : plaqCorners x μ ν ⊆ X) :
-    circG A μ ν x = circG B μ ν x := by
-  obtain ⟨hx, hμ, hν, hμν⟩ := plaqCorners_subset_iff.mp hp
-  have hνμ : x + unit n ν + unit n μ ∈ X := by rwa [add_right_comm]
-  rw [circG, circG, h (μ, x) (mem_bondsIn.mpr ⟨hx, hμ⟩),
-    h (ν, x) (mem_bondsIn.mpr ⟨hx, hν⟩),
-    h (ν, x + unit _ μ) (mem_bondsIn.mpr ⟨hμ, hμν⟩),
-    h (μ, x + unit _ ν) (mem_bondsIn.mpr ⟨hν, hνμ⟩)]
-
 namespace Scales
 
 variable {S : Scales} {hn : n ≤ S.k} {Λ : Finset (Site S.size)}
@@ -139,9 +129,10 @@ open Lattices SequenceIndex BlockFormDirichlet WalkLocal
 
 variable [NeZero N] {hG : G.LieInput}
 
-/-- **Plaquette lower bound at the identity** (Core `lem:free-hessian`). For a positive
-layer of any sequence, it suffices that the bonds of the one-step neighbourhood be
-bonds of this layer. Width retains every positive layer in the Dirichlet problem. -/
+/-- **Plaquette lower bound for the real part at the identity** (Core
+`lem:free-hessian`). For a positive layer of any sequence, it suffices that the bonds
+of the one-step neighbourhood be bonds of this layer.
+Width retains every positive layer in the Dirichlet problem. -/
 theorem DomainSeq.sum_circG_le_dataActionBracket
     {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
     {hn : n ≤ S.k} {Λ : Finset (Site S.size)} (h1 : 1 ≤ n) (hRM : 2 * S.L ≤ R * S.L ^ e)
@@ -167,8 +158,8 @@ namespace CubeSystem.IsFreeDataRegion
 variable {C : CubeSystem} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)}
   {ΩD : Set (Tor (ellT C.L C.mT))}
 
-/-- **The pure gauge bound of Core `lem:free-hessian`**. The hypotheses on the
-Dirichlet operators are the width of the inner domain and the conclusion
+/-- **The pure gauge bound for the real part** (Core `lem:free-hessian`).
+The hypotheses on the Dirichlet operators are the width of the inner domain and the conclusion
 `TrivLandau` of `thm:landau-operators` at the trivial pair. The gauge is arbitrary.
 The norm is the unweighted sum on the bonds, with `δ` extended by zero. -/
 theorem free_hessian_pure_gauge [CompactSpace G.carrier] [ConnectedSpace G.carrier]
@@ -211,25 +202,7 @@ end CubeSystem.IsFreeDataRegion
 
 open RetainedVariational
 
-/-- At block size `L^m` the inner domain is already a union of cells of the walk grid
-(Core `def:support`, `thm:landau-operators`). -/
-private theorem gridDirichlet_inner (S : SeqDom) (m R₁ : ℕ) (hm : m ≤ S.mM)
-    (W : Set (Tor (ellT S.L S.mT))) :
-    let T := retainedBaseReblock S m hm (retained_base_cells hm)
-    ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R),
-      WalkBridge.GridDirichlet T hM hR (retainedSupportInner S m R₁ W) := by
-  intro T hM hR
-  have hR' : 12 * T.L ≤ (retainedBaseReblock T T.mM le_rfl (retained_base_cells le_rfl)).R := by
-    change 12 * T.L ≤ T.R * T.L ^ (T.mM - T.mM)
-    simpa using hR
-  refine gridDirichlet_reblock T T.mM le_rfl _ (Or.inr ?_) hM hR'
-  have he : ((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0 =
-      (S.L : ℝ) ^ m * SequenceAverages.a0 S := by
-    simp [T, retainedBaseReblock, sp, SequenceAverages.a0]
-  rw [he]
-  exact retained_support_inner_grid S m R₁ W
-
-/-- **The pure gauge bound on the inner domain of `Z`** (Core `lem:free-hessian`).
+/-- **The real part at a pure gauge on the inner domain of `Z`** (Core `lem:free-hessian`).
 Choose the numbers of `thm:landau-operators` first, then those of `thm:minimiser` as in
 its proof, then `M_c` as in `eq:layer-condition`. The collar of the minimal sequence
 gives width, and the Landau theorem at block size `M₁` gives the inverses. -/
@@ -246,12 +219,13 @@ theorem MinimiserConstants.free_hessian_pure_gauge_inner
     {δ : Fin 4 × Site (C.cellNum n) → LieSpace hG}
     (hs : ∀ b, δ b ≠ 0 → b ∈ C.bondsMeeting n hn Λ)
     (hg : ∀ b ∈ C.entryBonds n hn Λ, δ b = 0) :
-    let D := (K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z
-    let ΩD := retainedSupportInner D.toSeqDom K.eM₁ R₁ (C.toScales.toTorus Z)
     (4 * (100 * (C.M : ℝ)) ^ 4)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
-      (D.dataActionBracket hG ΩD (oneC.gauge (fun x ↦ u (x.cast D.size_eq_N0.symm))) 0 n δ).re := by
+      (((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z).dataActionBracket hG
+        (retainedSupportInner C.seqDom K.eM₁ R₁ (C.toScales.toTorus Z))
+        (oneC.gauge (fun x ↦ u (x.cast C.size_eq_N0.symm))) 0 n δ).re := by
   subst L
-  intro D ΩD
+  let D := (K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z
+  let ΩD := retainedSupportInner D.toSeqDom K.eM₁ R₁ (C.toScales.toTorus Z)
   have hk : K.R₂ * K.M₁ ≤ C.L ^ eMc :=
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ C.L_pos)).trans hMc
   have hM₁ : K.M₁ ≤ C.L ^ eMc := (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hk
