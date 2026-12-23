@@ -441,16 +441,11 @@ theorem RetainedSupportMovedMinimiserAt.mono_bound {r a C B₆ : ℝ}
   unfold RetainedSupportMovedMinimiserAt at h ⊢
   gconvert h
 
-/-- **Least action on the support** (Core `lem:data-action`(i)–(ii)). The constants, including
-the ball and the summability threshold, are selected before the domains. The hypotheses on
-the grid and support are those of upstream's `RetainedSupportMovedClosedChartAtScales`.
-The full and inner charts share `B₆` for `lem:data-action-third` and
-`lem:data-action-derivatives`. We retain the inner reconstruction for `eq:data-expansion`.
-Only `B₃ ≥ 0` and the `c₆ L⁻²` cap on `B₃ ε` are needed here. -/
-theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
-    {m₁ R₁ R₂ : ℕ} {ρ cBox BBox aV0 aV1 B₃ βb : ℝ}
-    (h : RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ βb)
-    (hL : 0 < L) (hR₂ : 4 * L ≤ R₂) (hB₃ : 0 ≤ B₃) :
+/-- The numbers and conclusion of Core `lem:data-action` on the supported grid, keeping
+a property `Q` of the inner chart. This lets the expansion use the same fluctuation as
+the gradient. The last real parameter in the list of constants is the constraint bound. -/
+def DataActionOnSupports (hG : G.LieInput) (L m₁ R₁ R₂ : ℕ) (aV0 B₃ βb : ℝ)
+    (Q : ℝ → RetainedSupportInnerChartProperty hG) : Prop :=
     ∃ Cd εₛ B₆ B₆' δ₂ ϱ Ccf : ℝ, 1 ≤ Cd ∧ 0 < εₛ ∧ 0 < B₆ ∧ 0 ≤ B₆' ∧ 0 < δ₂ ∧
       0 < dataActionRadius N L Cd εₛ B₆ ∧ 1 ≤ dataActionGradientBound L B₆ δ₂ ∧
     ∀ S : SeqDom, S.L = L → ∀ hm : m₁ ≤ S.mM,
@@ -470,10 +465,21 @@ theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
         (F : lieForms (n := SequenceAverages.N0 T) hG → Form1 N (SequenceAverages.N0 T)) (r : ℝ),
         R < r ∧ RetainedSupportMovedMinimiserAt hG Wf Ω hΩ U V₀ D F r aV0 B₆ ∧
         RetainedSupportedInnerBackgroundAt hG Ω U V₀ D F r δ₂ βb B₆ B₆' ∧
-        RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V₀ D F r ∧
+        Q Ccf T Ω U V₀ D F r ∧
         IsDataAction hG Wf U V₀ aV0 (B₃ * ε) R (dataActionGradientBound L B₆ δ₂)
-          (retainedSupportMovedForm hG Wf Ω hΩ U V₀ D F) := by
-  obtain ⟨Cd, Cd', _, Ccf, hd, hd', _, _, _, _, _, hclosed⟩ := h.background
+          (retainedSupportMovedForm hG Wf Ω hΩ U V₀ D F)
+
+/-- The choice of the numbers in Core `eq:data-action-numbers` preserves the inner
+chart property in the supported background theorem. -/
+theorem RetainedVariationalProblemOnSupportAt.exists_dataAction_of_closedChart
+    {m₁ R₁ R₂ : ℕ} {ρ cBox BBox aV0 aV1 B₃ βb : ℝ}
+    (h : RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ βb)
+    (hL : 0 < L) (hR₂ : 4 * L ≤ R₂) (hB₃ : 0 ≤ B₃)
+    {Q : ℝ → RetainedSupportInnerChartProperty hG} {Cd Cd' δMax Ccf : ℝ}
+    (hd : 1 ≤ Cd) (hd' : 1 + 4 * Cd ≤ Cd')
+    (hclosed : RetainedSupportMovedClosedChartAtScales hG L m₁ R₁ R₂ aV0 aV1 Cd Cd' βb δMax
+      (Q Ccf)) :
+    DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ βb Q := by
   obtain ⟨ac, r, C, b, b', δ₂, ϱ, hac, hac', hr, hb, hb', hbC, hδ, _, hchart⟩ := hclosed
   let B₆ := max C ((L : ℝ) ^ 3)
   let εₛ := min (ac / Cd') (r / (2 * Cd))
@@ -527,5 +533,20 @@ theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
   exact RetainedSupportMovedMinimiserAt.isDataAction (S := T) (W := Wf) (Ω := Ω) (U := U)
     (B₆ := B₆) hmoved hi hsub hcollar hRM hu' hu hbase.2 (mul_nonneg hB₃ hε)
     hαs hb hbC (le_max_left _ _) (le_max_right _ _) hδ hsum hsmall
+
+/-- **Least action on the support** (Core `lem:data-action`(i)–(ii)). The constants, including
+the ball and the summability threshold, are selected before the domains. The hypotheses on
+the grid and support are those of upstream's `RetainedSupportMovedClosedChartAtScales`.
+The full and inner charts share `B₆` for `lem:data-action-third` and
+`lem:data-action-derivatives`. We retain the inner reconstruction for `eq:data-expansion`.
+Only `B₃ ≥ 0` and the `c₆ L⁻²` cap on `B₃ ε` are needed here. -/
+theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
+    {m₁ R₁ R₂ : ℕ} {ρ cBox BBox aV0 aV1 B₃ βb : ℝ}
+    (h : RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ βb)
+    (hL : 0 < L) (hR₂ : 4 * L ≤ R₂) (hB₃ : 0 ≤ B₃) :
+    DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ βb
+      (RetainedSupportInnerPrincipalReconstruction hG) := by
+  obtain ⟨_, _, _, _, hd, hd', _, _, _, _, _, hclosed⟩ := h.background
+  exact h.exists_dataAction_of_closedChart hL hR₂ hB₃ hd hd' hclosed
 
 end CoreLean.RetainedVariational
