@@ -32,6 +32,7 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
   difference of the constant exponents).
 * `CoreLean.WilsonLoop.ComparisonScales`: the exponents of Supplement `S-def:close-densities` and
   `S-eq:comparison-scales`, with the scales `H = ⌊K^α / 8⌋` (`intervalLength`),
+  `m = ⌊H/2⌋` (`youngDepth` of [WL] `eq:young-old`),
   `Λ = (1 + log (K + 2))^c` (`logFactor`), `w = Λ K^{1 - a_*}` (`comparisonRate`), the number
   `x^W_K` of `S-eq:loop-numbers` (`loopNumber`), and the sequence of `eq:cauchy-sequence`
   (`cauchyRate`).
@@ -239,6 +240,12 @@ def aStar : ℝ := (S.κ₀ - 4) / 2
 [WL] `eq:young-old`). -/
 def intervalLength (K : ℕ) : ℕ := ⌊(K : ℝ) ^ S.α / 8⌋₊
 
+/-- The depth `m = ⌊H/2⌋` of [WL] `eq:young-old`. Supplement `S-def:close-densities`
+sets `H = ⌊K^α/8⌋` at the cutoff `K`, with the exponent `S.α` of `intervalLength`.
+The same cutoff enters `w` in `S-eq:comparison-scales`. The stopping step `K' = K - j_q`
+enters the birth threshold `K' - m`. -/
+def youngDepth (K : ℕ) : ℕ := S.intervalLength K / 2
+
 /-- The logarithmic factor `Λ = (1 + log (K + 2))^c` (Supplement `S-eq:comparison-scales`). -/
 def logFactor (K : ℕ) : ℝ := (1 + Real.log (K + 2)) ^ S.logPower
 
@@ -258,6 +265,13 @@ for `K` large; at `H = 0` it is `0` (`Real.zero_rpow`, `a_* ≠ 2`). -/
 def cauchyRate (c ρ : ℝ) (K : ℕ) : ℝ :=
   ρ ^ K + Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
     S.loopNumber K
+
+/-- Decreasing the decay constant in [WL] `eq:cauchy-sequence` increases the rate. -/
+theorem cauchyRate_antitone (ρ : ℝ) (K : ℕ) :
+    Antitone fun c ↦ S.cauchyRate c ρ K := by
+  intro c d h
+  dsimp only [cauchyRate]
+  gcongr
 
 /-- `a_* > 2`: it follows from `1 - a_* + 2α < -1` and `α > 0`. -/
 theorem two_lt_aStar : 2 < S.aStar := by
