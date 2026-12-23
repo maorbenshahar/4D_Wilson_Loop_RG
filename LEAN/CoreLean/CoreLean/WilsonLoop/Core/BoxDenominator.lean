@@ -465,8 +465,12 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   -- in `lem:last-tests-conditions` to get exp(-3 δ₂ M R_n) ≤ ε_n.
   have _ := @AdmissibleConstants.exists_box_background_conditions
   -- “The integral” in `prop:box-denominator` compares J with G and bounds the tail and log G.
-  have _ := @ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_bounds.{0}
+  have _ := @ProbabilityTheory.integrable_cutoff_mul_exp_neg_half_add.{0}
+  have _ := @ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_div_mem_Icc.{0}
+  have _ := @ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_pos.{0}
+  have _ := @ProbabilityTheory.abs_log_integral_cutoff_mul_exp_neg_half_add_div_le.{0}
   have _ := @ProbabilityTheory.measureReal_exists_lt_abs_inner_gaussianOfForm_le.{0, 0}
+  have _ := @ProbabilityTheory.integral_exp_neg_half_mem_Icc.{0}
   have _ := @ProbabilityTheory.abs_log_integral_exp_neg_half_sub_le.{0}
   sorry
 

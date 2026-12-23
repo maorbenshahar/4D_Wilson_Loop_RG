@@ -8,13 +8,19 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 
 ## Main statements
 
-* `ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_bounds` compares a perturbed
-  Gaussian integral with its unperturbed value. The error in the exponent only needs
-  to be bounded where the cut-off is nonzero.
+* `MeasureTheory.log_integral_exp_mono_ae` compares log integrals under an almost everywhere
+  bound on the exponents.
+* `ProbabilityTheory.integrable_cutoff_mul_exp_neg_half_add` and
+  `ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_div_mem_Icc` give integrability
+  and two-sided bounds for the ratio to the unperturbed integral.
+* `ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_pos` and
+  `ProbabilityTheory.abs_log_integral_cutoff_mul_exp_neg_half_add_div_le` give positivity
+  and the logarithmic error when the cut-off equals one on a set of positive Gaussian mass.
 * `ProbabilityTheory.measureReal_exists_lt_abs_inner_gaussianOfForm_le` bounds the
   probability that any coordinate exceeds a threshold in absolute value.
-* `ProbabilityTheory.abs_log_integral_exp_neg_half_sub_le` estimates the logarithm of
-  the normalising integral from two bounds on the form.
+* `ProbabilityTheory.integral_exp_neg_half_mem_Icc` and
+  `ProbabilityTheory.abs_log_integral_exp_neg_half_sub_le` estimate the normalising
+  integral and its logarithm from two bounds on the form.
 
 ## Implementation notes
 
@@ -44,6 +50,25 @@ theorem QuadraticMap.posDef_of_mul_norm_sq_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {Q : QuadraticForm ℝ E} {κ : ℝ} (hκ : 0 < κ)
     (hl : ∀ x, κ * ‖x‖ ^ 2 ≤ Q x) : Q.PosDef :=
   fun x hx ↦ (mul_pos hκ (pow_pos (norm_pos_iff.mpr hx) 2)).trans_le (hl x)
+
+/-- An upper bound on a positive definite form has positive coefficient in
+positive dimension, as in Core `prop:box-denominator`. -/
+theorem QuadraticMap.PosDef.pos_of_le_mul_norm_sq {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [Nontrivial E] {Q : QuadraticForm ℝ E} (hQ : Q.PosDef)
+    {C : ℝ} (hu : ∀ x, Q x ≤ C * ‖x‖ ^ 2) : 0 < C := by
+  obtain ⟨x, hx⟩ := exists_ne (0 : E)
+  exact pos_of_mul_pos_left ((hQ x hx).trans_le (hu x)) (sq_nonneg _)
+
+/-- Monotonicity of the log of an exponential integral, as used in Core
+`prop:box-denominator`. Almost everywhere comparison suffices for any measure. -/
+theorem MeasureTheory.log_integral_exp_mono_ae {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} {f g : Ω → ℝ} (hf : Integrable (fun x ↦ exp (f x)) μ)
+    (hg : Integrable (fun x ↦ exp (g x)) μ) (h : f ≤ᵐ[μ] g) :
+    log (∫ x, exp (f x) ∂μ) ≤ log (∫ x, exp (g x) ∂μ) := by
+  rcases eq_zero_or_neZero μ with rfl | hμ
+  · simp
+  exact log_le_log (integral_exp_pos hf)
+    (integral_mono_ae hf hg (h.mono fun _ hx ↦ exp_le_exp.mpr hx))
 
 namespace ProbabilityTheory
 
@@ -87,42 +112,66 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasureSpace E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure]
   {Q : QuadraticForm ℝ E}
 
-/-- **The integral** in Core `prop:box-denominator`, for an arbitrary measurable cut-off
-and perturbation. The ratio is bounded even if the cut-off vanishes everywhere.
-Positive Gaussian mass of the set where it equals one gives positivity and an explicit
-logarithmic error without a smallness assumption. -/
-theorem integral_cutoff_mul_exp_neg_half_add_bounds (hQ : Q.PosDef)
-    {k e : E → ℝ} {η : ℝ} {A : Set E} (hk : Measurable k) (he : Measurable e)
-    (hA : MeasurableSet A) (hk₀ : ∀ x, k x ∈ Set.Icc (0 : ℝ) 1)
-    (hkA : ∀ x ∈ A, k x = 1) (hη : ∀ x, k x ≠ 0 → |e x| ≤ η) :
-    let J := ∫ x, k x * exp (-Q x / 2 + e x)
-    let G := ∫ x, exp (-Q x / 2)
-    let p := (gaussianOfForm Q).real A
-    Integrable (fun x ↦ k x * exp (-Q x / 2 + e x)) ∧
-      J / G ∈ Set.Icc (exp (-η) * p) (exp η) ∧
-      (0 < p → 0 < J ∧ |log (J / G)| ≤ η - log p) := by
-  intro J G p
+section Cutoff
+
+variable {k e : E → ℝ} {η : ℝ} {A : Set E} (hQ : Q.PosDef)
+  (hk : Measurable k) (he : Measurable e) (hA : MeasurableSet A)
+  (hk₀ : ∀ x, k x ∈ Set.Icc (0 : ℝ) 1) (hkA : ∀ x ∈ A, k x = 1)
+  (hη : ∀ x, k x ≠ 0 → |e x| ≤ η)
+
+include hQ hk he hk₀ hη
+
+/-- The perturbed integrand in Core `prop:box-denominator` is integrable even if
+the cut-off is nowhere equal to one. Only the error on its support matters. -/
+theorem integrable_cutoff_mul_exp_neg_half_add :
+    Integrable (fun x ↦ k x * exp (-Q x / 2 + e x)) := by
   have := isProbabilityMeasure_gaussianOfForm hQ
-  obtain ⟨hint, hb⟩ :=
-    integral_cutoff_mul_exp_mem_Icc (gaussianOfForm Q) hk he hA hk₀ hkA hη
-  have hmul (x : E) : exp (-Q x / 2) * (k x * exp (e x)) =
-      k x * exp (-Q x / 2 + e x) := by rw [exp_add, mul_left_comm]
-  have hratio : J / G = ∫ x, k x * exp (e x) ∂gaussianOfForm Q := by
-    rw [integral_gaussianOfForm]
-    simp_rw [smul_eq_mul, div_mul_eq_mul_div, hmul, integral_div]
-    rfl
-  rw [← hratio] at hb
-  refine ⟨?_, hb, fun hp ↦ ?_⟩
-  · rw [gaussianOfForm_def, integrable_tilted_iff
-      (integrable_exp_neg_half_of_posDef hQ volume)] at hint
-    simpa only [smul_eq_mul, hmul] using hint
-  · have hr : 0 < J / G := (mul_pos (exp_pos _) hp).trans_le hb.1
-    have hG : 0 < G := hQ.integral_exp_neg_half_pos volume
-    refine ⟨(div_pos_iff_of_pos_right hG).mp hr, abs_le.mpr ⟨?_, ?_⟩⟩
-    · rw [le_log_iff_exp_le hr, neg_sub, sub_eq_add_neg, exp_add, exp_log hp, mul_comm]
-      exact hb.1
-    · exact ((log_le_iff_le_exp hr).mpr hb.2).trans
-        (le_sub_iff_add_le.mpr (add_le_of_nonpos_right (log_nonpos hp.le measureReal_le_one)))
+  -- The integrability part of the comparison needs no lower bound on the mass.
+  have hi := (integral_cutoff_mul_exp_mem_Icc (gaussianOfForm Q) hk he
+    MeasurableSet.empty hk₀ (by simp) hη).1
+  rw [gaussianOfForm_def, integrable_tilted_iff
+    (integrable_exp_neg_half_of_posDef hQ volume)] at hi
+  simpa only [smul_eq_mul, exp_add, mul_left_comm (k _)] using hi
+
+include hA hkA
+
+/-- **The integral** in Core `prop:box-denominator`. After division by the unperturbed
+integral, the lower estimate uses only the Gaussian mass of the set where the cut-off
+equals one. Both estimates hold also when this mass is zero. -/
+theorem integral_cutoff_mul_exp_neg_half_add_div_mem_Icc :
+    (∫ x, k x * exp (-Q x / 2 + e x)) / (∫ x, exp (-Q x / 2)) ∈
+      Set.Icc (exp (-η) * (gaussianOfForm Q).real A) (exp η) := by
+  have := isProbabilityMeasure_gaussianOfForm hQ
+  have hb := (integral_cutoff_mul_exp_mem_Icc (gaussianOfForm Q) hk he hA hk₀ hkA hη).2
+  rw [integral_gaussianOfForm] at hb
+  simpa only [smul_eq_mul, div_mul_eq_mul_div, integral_div, exp_add,
+    mul_left_comm (k _)] using hb
+
+/-- Positive Gaussian mass of `A` suffices for strict positivity of the perturbed
+integral in Core `prop:box-denominator`. -/
+theorem integral_cutoff_mul_exp_neg_half_add_pos (hp : 0 < (gaussianOfForm Q).real A) :
+    0 < ∫ x, k x * exp (-Q x / 2 + e x) := by
+  have hb := integral_cutoff_mul_exp_neg_half_add_div_mem_Icc hQ hk he hA hk₀ hkA hη
+  exact (div_pos_iff_of_pos_right (hQ.integral_exp_neg_half_pos volume)).mp
+    ((mul_pos (exp_pos _) hp).trans_le hb.1)
+
+/-- The logarithmic error in Core `prop:box-denominator` before choosing the
+couplings. The two contributions are the perturbation and the loss of Gaussian mass. -/
+theorem abs_log_integral_cutoff_mul_exp_neg_half_add_div_le
+    (hp : 0 < (gaussianOfForm Q).real A) :
+    |log ((∫ x, k x * exp (-Q x / 2 + e x)) / (∫ x, exp (-Q x / 2)))| ≤
+      η - log ((gaussianOfForm Q).real A) := by
+  have := isProbabilityMeasure_gaussianOfForm hQ
+  have hb := integral_cutoff_mul_exp_neg_half_add_div_mem_Icc hQ hk he hA hk₀ hkA hη
+  have hpos := integral_cutoff_mul_exp_neg_half_add_pos hQ hk he hA hk₀ hkA hη hp
+  have hr := div_pos hpos (hQ.integral_exp_neg_half_pos volume)
+  refine abs_le.mpr ⟨?_, ?_⟩
+  · rw [le_log_iff_exp_le hr, neg_sub, sub_eq_add_neg, exp_add, exp_log hp, mul_comm]
+    exact hb.1
+  · exact ((log_le_iff_le_exp hr).mpr hb.2).trans
+      (le_sub_iff_add_le.mpr (add_le_of_nonpos_right (log_nonpos hp.le measureReal_le_one)))
+
+end Cutoff
 
 /-- The exponential moments of a linear functional under the Gaussian in
 `prop:box-denominator`. The quadratic coefficient is half the inverse form on the dual. -/
@@ -200,38 +249,59 @@ theorem measureReal_exists_lt_abs_inner_gaussianOfForm_le
       rw [h, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       ring
 
-/-- **The size of the Gaussian integral** in Core `prop:box-denominator`, for any
-two positive spectral bounds and the inner product volume. -/
+/-- **The size of the Gaussian integral** in Core `prop:box-denominator`.
+Comparison with radial Gaussians gives an interval for the integral itself.
+In dimension zero both endpoints are one for every upper bound `C`. -/
+theorem integral_exp_neg_half_mem_Icc [MeasurableSpace E] [BorelSpace E]
+    (hκ : 0 < κ) (hl : ∀ x, κ * ‖x‖ ^ 2 ≤ Q x) (hu : ∀ x, Q x ≤ C * ‖x‖ ^ 2) :
+    (∫ x, exp (-Q x / 2)) ∈ Set.Icc
+      ((2 * π / C) ^ ((finrank ℝ E : ℝ) / 2)) ((2 * π / κ) ^ ((finrank ℝ E : ℝ) / 2)) := by
+  have hQ := QuadraticMap.posDef_of_mul_norm_sq_le hκ hl
+  have hrad {a : ℝ} (ha : 0 < a) :
+      (∫ x : E, exp (-(a / 2) * ‖x‖ ^ 2)) = (2 * π / a) ^ ((finrank ℝ E : ℝ) / 2) := by
+    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm (by positivity),
+      show π / (a / 2) = 2 * π / a by ring]
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · have hz (x : E) : -Q x / 2 = -(κ / 2) * ‖x‖ ^ 2 := by
+      simp [Subsingleton.elim x 0]
+    simp_rw [hz, hrad hκ]
+    simp [finrank_zero_of_subsingleton]
+  have hC := hQ.pos_of_le_mul_norm_sq hu
+  have hpos {a : ℝ} (ha : 0 < a) : 0 < ∫ x : E, exp (-(a / 2) * ‖x‖ ^ 2) := by
+    rw [hrad ha]
+    positivity
+  have hi := integrable_exp_neg_half_of_posDef hQ volume
+  have hp := hQ.integral_exp_neg_half_pos volume
+  rw [← hrad hC, ← hrad hκ]
+  refine ⟨(log_le_log_iff (hpos hC) hp).mp ?_, (log_le_log_iff hp (hpos hκ)).mp ?_⟩
+  · exact log_integral_exp_mono_ae (.of_integral_ne_zero (hpos hC).ne') hi
+      (.of_forall fun x ↦ by linarith [hu x])
+  · exact log_integral_exp_mono_ae hi (.of_integral_ne_zero (hpos hκ).ne')
+      (.of_forall fun x ↦ by linarith [hl x])
+
+/-- **The logarithm of the Gaussian integral** in Core `prop:box-denominator`,
+relative to the standard Gaussian integral for the inner product volume. -/
 theorem abs_log_integral_exp_neg_half_sub_le [MeasurableSpace E] [BorelSpace E]
-    (hκ : 0 < κ) (hC : 0 < C) (hl : ∀ x, κ * ‖x‖ ^ 2 ≤ Q x)
-    (hu : ∀ x, Q x ≤ C * ‖x‖ ^ 2) :
+    (hκ : 0 < κ) (hl : ∀ x, κ * ‖x‖ ^ 2 ≤ Q x) (hu : ∀ x, Q x ≤ C * ‖x‖ ^ 2) :
     |log (∫ x, exp (-Q x / 2)) - (finrank ℝ E : ℝ) / 2 * log (2 * π)| ≤
       (finrank ℝ E : ℝ) / 2 * max |log κ| |log C| := by
-  have hQ := QuadraticMap.posDef_of_mul_norm_sq_le hκ hl
+  have hb := integral_exp_neg_half_mem_Icc hκ hl hu
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · have h1 : (∫ x, exp (-Q x / 2)) = 1 := by
+      simpa [finrank_zero_of_subsingleton] using hb
+    simp [h1, finrank_zero_of_subsingleton]
+  have hC := (QuadraticMap.posDef_of_mul_norm_sq_le hκ hl).pos_of_le_mul_norm_sq hu
   set s := (finrank ℝ E : ℝ) / 2
   have hs : 0 ≤ s := by positivity
-  have hrad {a : ℝ} (ha : 0 < a) :
-      let Z := ∫ x : E, exp (-(a / 2) * ‖x‖ ^ 2)
-      0 < Z ∧ log Z = s * log (2 * π) - s * log a := by
-    dsimp only
-    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm (by positivity),
-      show π / (a / 2) = 2 * π / a by ring, log_rpow (by positivity),
-      log_div (by positivity) ha.ne', mul_sub]
-    exact ⟨by positivity, rfl⟩
-  have hmono {f g : E → ℝ} (hf : 0 < ∫ x, exp (f x)) (hg : 0 < ∫ x, exp (g x))
-      (h : ∀ x, f x ≤ g x) : log (∫ x, exp (f x)) ≤ log (∫ x, exp (g x)) :=
-    log_le_log hf (integral_mono (.of_integral_ne_zero hf.ne') (.of_integral_ne_zero hg.ne')
-      fun x ↦ exp_le_exp.mpr (h x))
-  have hpos := hQ.integral_exp_neg_half_pos volume
-  have hl' := hmono (hrad hC).1 hpos fun x ↦ by linarith [hu x]
-  have hu' := hmono hpos (hrad hκ).1 fun x ↦ by linarith [hl x]
-  rw [(hrad hC).2] at hl'
-  rw [(hrad hκ).2] at hu'
-  apply abs_le.mpr
-  constructor
-  · linarith only [hl', mul_le_mul_of_nonneg_left
+  have hpos : 0 < (2 * π / C) ^ s := by positivity
+  have hlow := log_le_log hpos hb.1
+  have hhigh := log_le_log (hpos.trans_le hb.1) hb.2
+  rw [log_rpow (by positivity), log_div (by positivity) hC.ne'] at hlow
+  rw [log_rpow (by positivity), log_div (by positivity) hκ.ne'] at hhigh
+  refine abs_le.mpr ⟨?_, ?_⟩
+  · linarith only [hlow, mul_le_mul_of_nonneg_left
       ((le_abs_self (log C)).trans (le_max_right |log κ| _)) hs]
-  · linarith only [hu', mul_le_mul_of_nonneg_left
+  · linarith only [hhigh, mul_le_mul_of_nonneg_left
       ((neg_le_abs (log κ)).trans (le_max_left _ |log C|)) hs]
 
 end ProbabilityTheory
