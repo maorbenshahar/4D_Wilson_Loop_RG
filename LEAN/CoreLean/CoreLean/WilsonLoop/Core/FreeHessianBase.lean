@@ -259,7 +259,9 @@ and `thm:support`, choose the radius before the box. The support theorem may hav
 been chosen at a smaller block size. The first and last conditions of `eq:free-hessian-smallness`
 suffice. In the tree gauge, the specified free minimiser is the move of a pure
 gauge by `Ad_w A₀`, with the bound
-`α'₁ = 500 √N B₆ M R_n ε` of `eq:background-bounds`.
+`α'₁ = 500 √N B₆ M R_n ε` of `eq:background-bounds`. The Core cites that inequality
+for `B₆`. Here `B₆` is the constant of the closed chart of `thm:support` for the full
+supported move, which includes the exterior term.
 
 Choose the support constants first by `retained_support`. Apply `exists_isMinimalOrbit`
 with lower bounds `m, R₂` and the constant upper bound `a₀` to get `m ≤ K.eM₁`,
