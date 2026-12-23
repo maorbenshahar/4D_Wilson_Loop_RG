@@ -97,7 +97,7 @@ theorem OldTestsConstants.PlaquetteTestsHold.isRegularData_zero (h : O.Plaquette
     (h.plaquetteTest_le 0 hk ℓ σ (V 0) hnum hσ _
       (cubeOf_mem_inner_unionSites hsr (hpW hy)))).trans hε
   have hε0 : 0 < ε := ENNReal.ofReal_pos.1 (hnum.ε_pos.trans_le hε)
-  refine le_trans ?_ (H.le_newDataConstant hnum.κs_pos.le hε0.le)
+  refine le_trans ?_ (H.self_le_newDataConstant hnum.κs_pos.le hε0.le)
   simpa [dataPlaqField] using ENNReal.toReal_le_of_le_ofReal hε0.le hdev
 
 namespace CoreTerm

@@ -22,7 +22,7 @@ above and below.  This file gives the arithmetic of `ε̂ ↦ ε'`: it is multip
 * `HistoryTests.newDataConstant_nonneg`, `HistoryTests.newDataConstant_pos`: `ε' ≥ 0` and `ε' > 0`
   for `ε̂ ≥ 0` and `ε̂ > 0`, with the converses (`newDataConstant_nonneg_iff`,
   `newDataConstant_pos_iff`).
-* `HistoryTests.le_newDataConstant`: `ε̂ ≤ ε'` for `ε̂ ≥ 0`.
+* `HistoryTests.self_le_newDataConstant`: `ε̂ ≤ ε'` for `ε̂ ≥ 0`.
 * `HistoryTests.newDataConstant_mono`, `HistoryTests.newDataConstant_strictMono`: `ε̂ ↦ ε'` is
   (strictly) monotone, with `newDataConstant_le_newDataConstant`,
   `newDataConstant_lt_newDataConstant`, `newDataConstant_injective` and `newDataConstant_inj`.
@@ -129,7 +129,8 @@ theorem newDataConstant_pos {ε : ℝ} (hε : 0 < ε) : 0 < H.newDataConstant ε
 
 omit hκ in
 /-- **`ε̂ ≤ ε'` for `ε̂ ≥ 0`**, for `κ_s ≥ 0`: the factor `2L²(1 + κ_s)` is at least one. -/
-theorem le_newDataConstant (hκ : 0 ≤ H.κs) {ε : ℝ} (hε : 0 ≤ ε) : ε ≤ H.newDataConstant ε := by
+theorem self_le_newDataConstant (hκs : 0 ≤ H.κs) {ε : ℝ} (hε : 0 ≤ ε) :
+    ε ≤ H.newDataConstant ε := by
   have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
   exact le_mul_of_one_le_left hε (by nlinarith)
 
