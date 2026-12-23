@@ -5,11 +5,10 @@ import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 
 [WL] `lem:infinite-volume`(ii) is about families of terms on the tori `𝕋_m, 𝕋_{m+1}, …` of the chain
 of a step which agree on the small domains, and which give, on each torus, a function of the step.
-The families of order zero (`ZeroCouplingSetting.HasNormalisationFamilyChain`), the families of
-regular terms which give functions of the unit fields (`ZeroCouplingSetting.HasFamilyChain`), and
-the families which the induction on the levels carries (`Core/LevelFamilyIdentity.lean`) differ only
-in the condition on each torus.  This file has the common notion, for an arbitrary condition `Φ`,
-and what does not depend on `Φ`: consequences of the condition, and other constants.
+The families of order zero (`ZeroCouplingSetting.HasNormalisationFamilyChain`) and the families of
+regular terms which give functions of the unit fields (`ZeroCouplingSetting.HasFamilyChain`) differ
+only in the condition on each torus.  This file has the common notion, for an arbitrary condition
+`Φ`, and what does not depend on `Φ`: consequences of the condition, and other constants.
 
 ## Main definitions
 
