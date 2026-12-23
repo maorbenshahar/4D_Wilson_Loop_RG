@@ -299,6 +299,12 @@ theorem pow_mul_cellNum_eq_levelSize (n m j : ℕ) (hj : j ≤ n + 1) :
     (P.chainScales n m).L_pow_sub_mul_cellNum hj
       ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _))
 
+/-- The lattice of a level has at least as many sites per side as the top lattice. -/
+theorem cellNum_le_levelSize {n m j : ℕ} (hj : j ≤ n + 1) :
+    (P.chainScales n m).cellNum (n + 1) ≤ P.levelSize n m j := by
+  rw [← P.pow_mul_cellNum_eq_levelSize n m j hj]
+  exact Nat.le_mul_of_pos_left _ (pow_pos P.odd_L.pos _)
+
 /-- **The chart of the level `j` is affine in integer coordinates**: `(a, t) ↦ L^{n+1-j} ã + o(t)`,
 with the representatives `ã` of the coordinates of `a` and the offsets
 `o(t) = t - (L^{n+1-j} - 1)/2` of the points of a cell (`blockOffset`). -/

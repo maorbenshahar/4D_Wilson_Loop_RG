@@ -1,7 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
+import CoreLean.WilsonLoop.Core.FineBondBlochFamily
 import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 import CoreLean.WilsonLoop.GaugeGroup.LieCProjForm
 
 /-!
@@ -16,8 +17,6 @@ difference of the hessians `𝐇` and `h`.
 
 ## Main definitions
 
-* `ZeroCouplingSetting.HasFineBondBlochFamily`: a family of operators on the bonds of the fine
-  lattices is a Bloch vertex family along the chain.
 * `ZeroCouplingSetting.levelG1InverseTermAt`: the real compression of a term of `G_1⁻¹` at the pair
   `(V, J(V))`.
 
@@ -63,25 +62,6 @@ local notation "h𝔤" => G.lieInput_of_compactSpace
 local notation "𝔤ᶜ" => G.lieCSubmodule h𝔤
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
 
-/-- **The families of operators on the fine bonds with Bloch vertices along the chain** (Supplement
-`S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`).  The operators `A_m(z)` act on the `𝔤`-valued
-`ℓ²` functions on the bonds of the fine lattices of the tori `𝕋_m` of the chain for the step `n + 1`
-and depend on the fine field `z`.  The predicate says that for some symbols they are a Bloch vertex
-family under the translations of `T^{(n+1)}`, with the bonds read in the charts of its cells. -/
-def HasFineBondBlochFamily (n : ℕ) (A : ∀ m, (Fin 4 × Site (P.levelSize n m 0) → LieSpace h𝔤) →
-    LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m 0)) →L[ℝ]
-      LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m 0))) : Prop :=
-  ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-    IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-      (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-      (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ LieSpace.realForm h𝔤)
-      (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
-      (fun m ↦ P.levelBondRep n m (.id _) 0)
-      (fun m _ ↦ A m) s
-
 /-- **A term of the operator `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** (Core `def:landau-operators`(iv)):
 the real compression to the fine `1`-forms of `T`, at the pair `(V, J(V))` of the block term.  The
 current is evaluated at the same field as the operators. -/
@@ -100,9 +80,10 @@ theorem levelG1InverseAt_eq_sub (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.le
       P.levelG1InverseTermAt (fun S ↦ DA S h𝔤) n m j hj V -
       P.levelG1InverseTermAt (fun S ↦ DeltaPi S h𝔤) n m j hj V -
       P.levelG1InverseTermAt (fun S ↦ Delta2pi S h𝔤) n m j hj V := by
-  simp only [levelG1InverseAt, levelG1InverseTermAt, LinearMap.comp_sub]
-  exact (LieSpace.compressForm1L2_restrictScalars_sub h𝔤 _ _).trans
-    (congrArg (· - _) (LieSpace.compressForm1L2_restrictScalars_sub h𝔤 _ _))
+  simp only [levelG1InverseAt, levelG1InverseTermAt, LinearMap.comp_sub,
+    LinearMap.restrictScalars_sub]
+  exact (LieSpace.compressForm1L2_sub h𝔤 _ _).trans
+    (congrArg (· - _) (LieSpace.compressForm1L2_sub h𝔤 _ _))
 
 /-- A term which vanishes at the current `0` vanishes at the trivial field. -/
 private theorem levelG1InverseTermAt_one_eq_zero {T : ∀ S : Lattices.SeqDom,
@@ -235,11 +216,7 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse
   filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelDA,
     eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi,
     eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi] with P hA hB hC n j
-  obtain ⟨_, ha⟩ := hA n j
-  obtain ⟨_, hb⟩ := hB n j
-  obtain ⟨_, hc⟩ := hC n j
-  unfold bareMapFamily
-  simp only [levelG1InverseAt_eq_sub, map_sub]
-  exact ⟨_, (ha.sub hb).sub hc⟩
+  exact (((hA n j).sub (hB n j)).sub (hC n j)).congr <| .of_forall fun m ↦ .of_forall fun z ↦ by
+    simp only [bareMapFamily, levelG1InverseAt_eq_sub, map_sub]
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

@@ -384,6 +384,7 @@ import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.FieldSize
 import CoreLean.WilsonLoop.Core.Filling
+import CoreLean.WilsonLoop.Core.FineBondBlochFamily
 import CoreLean.WilsonLoop.Core.FineLiftCritical
 import CoreLean.WilsonLoop.Core.FineMinimiser
 import CoreLean.WilsonLoop.Core.FineMinimiserCritical
@@ -1381,6 +1382,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.KillingRealForm
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
