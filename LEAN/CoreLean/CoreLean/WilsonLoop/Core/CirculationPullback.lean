@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BondCurvatureStokes
+import CoreLean.WilsonLoop.Core.Circulation
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
-import CoreLean.WilsonLoop.Lattice.Circulation
 import CoreLean.WilsonLoop.Proof.LatticeInvariance
 
 /-!
@@ -9,7 +9,7 @@ import CoreLean.WilsonLoop.Proof.LatticeInvariance
 ## Main statements
 
 * `LatticeSymm.circG_fieldEquiv` transports the oriented circulation, including its sign.
-* `LatticeSymm.curlSum_fieldEquiv` transports the sum over positive plaquettes.
+* `LatticeSymm.curvatureEnergy_fieldEquiv`: the curvature energy is invariant.
 
 ## Implementation notes
 
@@ -69,13 +69,14 @@ theorem circG_fieldEquiv (μ ν : Fin 4) (x : Site m) :
       eps_eq, squareBase, ha, hb, Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte,
       one_smul, neg_smul, sub_eq_add_neg] <;> abel_nf
 
-/-- The sum of squared circulations is invariant under a lattice symmetry. Reindex the
+/-- The curvature energy is invariant under a lattice symmetry. Reindex the
 base point and then the unordered direction pair as in [WL] `lem:lattice-invariance`
 (Core, `prop:box-denominator`). -/
-theorem curlSum_fieldEquiv : curlSum (h.fieldEquiv E B) = curlSum B := by
+theorem curvatureEnergy_fieldEquiv :
+    curvatureEnergy (h.fieldEquiv E B) = curvatureEnergy B := by
   let C := h.fieldEquiv E B
-  rw [curlSum_eq_sum_lt, curlSum_eq_sum_lt,
-    ← sum_lt_comp_perm (fun μ ν ↦ ∑ x, ‖circG (Function.curry C) μ ν x‖ ^ 2) _ h.perm]
+  simp only [curvatureEnergy_eq_sum_lt, bondCurvature_eq_circG]
+  rw [← sum_lt_comp_perm (fun μ ν ↦ ∑ x, ‖circG (Function.curry C) μ ν x‖ ^ 2) _ h.perm]
   · refine sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
     split_ifs
     · have he (x : Site m) : ‖circG (Function.curry B) μ ν x‖ =

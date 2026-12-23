@@ -2,9 +2,9 @@ import CoreLean.AxialPoincare
 import CoreLean.AxialRegular
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.BoxEntry
+import CoreLean.WilsonLoop.Core.Circulation
 import CoreLean.WilsonLoop.Core.ShellForest
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
-import CoreLean.WilsonLoop.Lattice.Circulation
 
 /-!
 # Poincaré inequalities on a box of the torus
@@ -239,11 +239,11 @@ theorem axial_poincare_box {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
     (hℓm : ∀ i, ℓv i < m) (hℓ : ∀ i, ℓv i ≤ ℓ)
     (htree : ∀ b ∈ axialTree (Cubes.box x₀ ℓv), B b = 0) :
     ∑ b ∈ bondsIn (Cubes.box x₀ ℓv), ‖B b‖ ^ 2 ≤
-      4 * (ℓ : ℝ) ^ 5 * curlSumSqOn B (plaquettesIn (Cubes.box x₀ ℓv)) := by
+      4 * (ℓ : ℝ) ^ 5 * curvatureEnergyOn B (plaquettesIn (Cubes.box x₀ ℓv)) := by
   let e := stdOrthonormalBasis ℝ E
   have h := sum_le_sum (s := univ) fun i _ ↦ axial_poincare_coordinate hℓm hℓ htree (e i)
   rw [sum_comm, ← mul_sum, sum_comm (s := univ)] at h
-  simpa only [curlSumSqOn, e.sum_sq_inner_right] using h
+  simpa only [curvatureEnergyOn_eq_sum_circG, e.sum_sq_inner_right] using h
 
 /-! ### Summation along a line -/
 
@@ -319,8 +319,9 @@ end Entry
 /-- The planes `(0, ν)` contribute a subsum of the full plaquette energy
 (Core, `lem:box-gauges`(iii)). -/
 private theorem sum_circG_zero_le (B : Fin 4 × Site m → E) :
-    ∑ ν ∈ univ.erase 0, ∑ x, ‖circG (Function.curry B) 0 ν x‖ ^ 2 ≤ curlSum B := by
-  rw [curlSum, curlSumSqOn, ← sum_product']
+    ∑ ν ∈ univ.erase 0, ∑ x, ‖circG (Function.curry B) 0 ν x‖ ^ 2 ≤
+      curvatureEnergy B := by
+  rw [← curvatureEnergyOn_univ, curvatureEnergyOn_eq_sum_circG, ← sum_product']
   refine sum_le_sum_of_injOn (fun b ↦ (b.2, 0, b.1)) ?_ ?_ (fun _ _ ↦ le_rfl)
     (fun _ _ _ ↦ sq_nonneg _)
   · rintro ⟨μ, x⟩ _ ⟨ν, y⟩ _ he
@@ -341,7 +342,7 @@ theorem entry_poincare_box {B : Fin 4 × Site m → E} {ℓ : ℕ}
     (h₀ : ℓv 0 ≤ ℓ) (h₁ : ℓv 1 ≤ ℓ) (h₂ : 2 ≤ ℓ)
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (hentry : ∀ x ∈ Cubes.box x₀ ℓv, B (0, x - unit m 0) = 0) :
-    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curlSum B := by
+    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curvatureEnergy B := by
   have hs : IsEntrySupport x₀ ℓv 0 (fun ν x ↦ B (ν, x) ≠ 0) :=
     ⟨fun {_ _} hx ↦ hsupp _ hx, fun {_} hx hn ↦ hn (hentry _ hx)⟩
   let C := circG (Function.curry B) 0

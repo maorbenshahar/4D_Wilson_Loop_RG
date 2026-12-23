@@ -16,6 +16,7 @@ is the block size.
   of a four-dimensional form.
 * `curry_bondGradient_eq_grad` and `RetainedUnit.circG_grad` identify gradients and show
   that their circulation vanishes.
+* `RetainedUnit.circG_comp`: the circulation commutes with the additive maps of the values.
 * `RetainedUnit.sum_circG_rectangle` states the theorem in the orientation of `circG`.
 
 ## Implementation notes
@@ -106,13 +107,23 @@ theorem circG_swap (A : Fin 4 → Site n → E) (μ ν : Fin 4) (x : Site n) :
 theorem circG_zero : circG (0 : Fin 4 → Site n → E) = 0 :=
   (circG_eq_bondCurvature _).trans bondCurvature_zero
 
+/-- The circulation commutes with the additive maps of the values, as `bondCurvature_comp`.
+Upstream's `RetainedUnit.circG_flat` is the case of the map `flat` on matrices. -/
+theorem circG_comp {F H : Type*} [NormedAddCommGroup F] [FunLike H E F] [AddMonoidHomClass H E F]
+    (f : H) (A : Fin 4 → Site n → E) (μ ν : Fin 4) (x : Site n) :
+    circG (fun σ z ↦ f (A σ z)) μ ν x = f (circG A μ ν x) := by
+  simp only [circG_eq_bondCurvature]
+  exact bondCurvature_comp f (Function.uncurry A) μ ν x
+
 /-- Circulation is additive (Core `lem:box-gauges`(iii)). -/
+@[simp]
 theorem circG_add (A B : Fin 4 → Site n → E) :
     circG (A + B) = circG A + circG B := by
   simp only [circG_eq_bondCurvature]
   exact bondCurvature_add (Function.uncurry A) (Function.uncurry B)
 
 /-- Circulation respects differences of forms (Core `lem:box-gauges`(iii)). -/
+@[simp]
 theorem circG_sub (A B : Fin 4 → Site n → E) :
     circG (A - B) = circG A - circG B := by
   simp only [circG_eq_bondCurvature]
@@ -123,16 +134,16 @@ theorem circG_neg (A : Fin 4 → Site n → E) : circG (-A) = -circG A := by
   simpa only [zero_sub, circG_zero] using circG_sub 0 A
 
 /-- A distributive scalar action commutes with circulation (Core `eq:pairing`). -/
+@[simp]
 theorem circG_smul {R : Type*} [DistribSMul R E] (a : R) (A : Fin 4 → Site n → E) :
     circG (a • A) = a • circG A := by
-  simp only [circG_eq_bondCurvature]
   funext μ ν x
-  exact bondCurvature_comp (DistribSMul.toAddMonoidHom E a) (Function.uncurry A) μ ν x
+  exact circG_comp (DistribSMul.toAddMonoidHom E a) A μ ν x
 
 /-- The circulation of a gradient is zero (Core `lem:unit-form-trivial`). -/
 @[simp]
 theorem circG_grad (φ : Site n → E) : circG (grad φ) = 0 :=
-  (circG_eq_bondCurvature _).trans (bondCurvature_forwardDiff φ)
+  (circG_eq_bondCurvature _).trans (bondCurvature_fwdDiff φ)
 
 /-- Stokes' theorem in the boundary orientation of `circG`. The norm is required by
 `circG` itself. The underlying identity is `sum_bondCurvature_rectangle`. -/

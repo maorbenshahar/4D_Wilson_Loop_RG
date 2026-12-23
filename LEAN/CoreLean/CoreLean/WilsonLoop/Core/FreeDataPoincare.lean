@@ -35,7 +35,7 @@ theorem entry_poincare_of_pointsIn_eq_box (S : Scales) {E : Type*} [NormedAddCom
     (h₀ : ℓv 0 ≤ ℓ) (h₁ : ℓv 1 ≤ ℓ) (h₂ : 2 ≤ ℓ)
     (hsupp : ∀ b, B b ≠ 0 → b ∈ S.bondsMeeting n hn Λ)
     (hentry : ∀ b ∈ S.entryBonds n hn Λ, B b = 0) :
-    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curlSum B := by
+    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curvatureEnergy B := by
   refine entry_poincare_box (x₀ := x₀) hm₀ hm₁ h₀ h₁ h₂ ?_ fun x hx ↦ hentry _ ?_
   · rw [← hbox]
     exact fun b hb ↦ (mem_bondsMeeting.mp (hsupp b hb)).imp

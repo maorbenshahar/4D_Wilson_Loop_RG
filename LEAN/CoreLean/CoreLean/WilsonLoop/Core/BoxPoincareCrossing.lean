@@ -129,7 +129,7 @@ private theorem faceValue_path (y : Site m) (hy : y ∈ Cubes.box x₀ ℓv) :
 include hℓm hsupp htree in
 /-- There are at most `k ^ 4` paths of length at most `4 * k` (Core, `lem:axial-poincare`). -/
 private theorem sum_faceValue_sq_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ k) :
-    ∑ y, ‖faceValue x₀ ℓv B y‖ ^ 2 ≤ 4 * (k : ℝ) ^ 5 * curlSum B := by
+    ∑ y, ‖faceValue x₀ ℓv B y‖ ^ 2 ≤ 4 * (k : ℝ) ^ 5 * curvatureEnergy B := by
   let Q := Cubes.box x₀ ℓv
   have hcard : #Q ≤ k ^ 4 := by
     have hsub : Q ⊆ Fintype.piFinset (fun i ↦ Cubes.arc (x₀ i) (ℓv i)) :=
@@ -139,11 +139,11 @@ private theorem sum_faceValue_sq_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ 
     refine (prod_le_prod fun i _ ↦ (Cubes.card_arc _ _).le.trans
       ((min_le_left _ _).trans (hk i))).trans ?_
     simp
-  have hD := curlSum_nonneg B
+  have hD := curvatureEnergy_nonneg B
   rw [← sum_subset (subset_univ Q) (f := fun y ↦ ‖faceValue x₀ ℓv B y‖ ^ 2)
     (fun y _ hy ↦ by simp [faceValue, show y ∉ Cubes.box x₀ ℓv from hy])]
   calc
-    _ ≤ ∑ _y ∈ Q, 4 * (k : ℝ) * curlSum B := by
+    _ ≤ ∑ _y ∈ Q, 4 * (k : ℝ) * curvatureEnergy B := by
       refine sum_le_sum fun y hy ↦ ?_
       obtain ⟨s, hs, hc, _, hv⟩ := faceValue_path hℓm hsupp htree y hy
       have hlen : #s ≤ 4 * k := by
@@ -154,9 +154,10 @@ private theorem sum_faceValue_sq_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ 
       rw [← norm_neg, hv]
       refine (Cochain.norm_sum_sq_le_card _ _).trans
         (mul_le_mul (by exact_mod_cast hlen) ?_ (sum_nonneg fun _ _ ↦ sq_nonneg _) (by positivity))
+      rw [← curvatureEnergyOn_univ, curvatureEnergyOn_eq_sum_circG]
       exact sum_le_sum_of_subset_of_nonneg hs fun _ _ _ ↦ sq_nonneg _
-    _ = (#Q : ℝ) * (4 * k * curlSum B) := by rw [sum_const, nsmul_eq_mul]
-    _ ≤ (k : ℝ) ^ 4 * (4 * k * curlSum B) :=
+    _ = (#Q : ℝ) * (4 * k * curvatureEnergy B) := by rw [sum_const, nsmul_eq_mul]
+    _ ≤ (k : ℝ) ^ 4 * (4 * k * curvatureEnergy B) :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
     _ = _ := by ring
 
@@ -165,7 +166,7 @@ include hℓm hsupp htree in
 `lem:box-gauges`(iii) at scale `2 * k` to include the one-site case. -/
 private theorem entry_sub_grad_le (hk : ∀ i, ℓv i ≤ k) (hk₁ : 1 ≤ k) :
     ∑ b, ‖B b - grad (faceValue x₀ ℓv B) b.1 b.2‖ ^ 2 ≤
-      4 * (2 * (k : ℝ)) ^ 4 * curlSum B := by
+      4 * (2 * (k : ℝ)) ^ 4 * curvatureEnergy B := by
   let φ := faceValue x₀ ℓv B
   let C (b : Fin 4 × Site m) := B b - grad φ b.1 b.2
   have hs (b) (hb : C b ≠ 0) : b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv := by
@@ -189,13 +190,14 @@ private theorem entry_sub_grad_le (hk : ∀ i, ℓv i ≤ k) (hk₁ : 1 ≤ k) :
     rw [circG_sub, circG_grad, sub_zero]
   have hk' (i) := (hk i).trans (show k ≤ 2 * k by omega)
   have h := entry_poincare_box (hℓm 0) (hℓm 1) (hk' 0) (hk' 1) (by omega) hs he
-  simpa only [hc, Nat.cast_mul, Nat.cast_ofNat, curlSum, curlSumSqOn] using h
+  simpa only [hc, Nat.cast_mul, Nat.cast_ofNat, curvatureEnergy_eq_sum_lt,
+    bondCurvature_eq_circG] using h
 
 include hℓm hsupp htree in
 /-- On crossing bonds undo the entry gauge, counting four bonds entering and four leaving each site
 (Core, `lem:axial-poincare`). -/
 private theorem crossing_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ k) (hk₁ : 1 ≤ k) :
-    ∑ b ∈ (bondsIn (Cubes.box x₀ ℓv))ᶜ, ‖B b‖ ^ 2 ≤ 288 * (k : ℝ) ^ 5 * curlSum B := by
+    ∑ b ∈ (bondsIn (Cubes.box x₀ ℓv))ᶜ, ‖B b‖ ^ 2 ≤ 288 * (k : ℝ) ^ 5 * curvatureEnergy B := by
   let φ := faceValue x₀ ℓv B
   let C (b : Fin 4 × Site m) := B b - grad φ b.1 b.2
   let V (x : Site m) := ‖φ x‖ ^ 2
@@ -211,7 +213,7 @@ private theorem crossing_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ k) (hk�
   have hc := entry_sub_grad_le hℓm hsupp htree hk hk₁
   have hpow := mul_le_mul_of_nonneg_right
     (pow_le_pow_right₀ (show 1 ≤ (k : ℝ) by exact_mod_cast hk₁) (show 4 ≤ 5 by decide))
-    (curlSum_nonneg B)
+    (curvatureEnergy_nonneg B)
   calc
     _ ≤ ∑ b, 3 * (‖C b‖ ^ 2 + V (b.2 + unit m b.1) + V b.2) := by
       refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg
@@ -229,8 +231,8 @@ include hℓm hsupp htree in
 (Core, `lem:axial-poincare`). -/
 private theorem sum_norm_sq_le_of_axial_gauge [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (hk : ∀ i, ℓv i ≤ k) :
-    ∑ b, ‖B b‖ ^ 2 ≤ 292 * (k : ℝ) ^ 5 * curlSum B := by
-  have hD := curlSum_nonneg B
+    ∑ b, ‖B b‖ ^ 2 ≤ 292 * (k : ℝ) ^ 5 * curvatureEnergy B := by
+  have hD := curvatureEnergy_nonneg B
   obtain hQ | hQ := (Cubes.box x₀ ℓv).eq_empty_or_nonempty
   · have hz (b) : B b = 0 := by
       by_contra hn
@@ -243,10 +245,11 @@ private theorem sum_norm_sq_le_of_axial_gauge [InnerProductSpace ℝ E] [FiniteD
     (fun b hb ↦ htree b (mem_union_left _ hb))
   rw [← sum_add_sum_compl (bondsIn (Cubes.box x₀ ℓv))]
   calc
-    _ ≤ 4 * (k : ℝ) ^ 5 * curlSum B + 288 * k ^ 5 * curlSum B := by
+    _ ≤ 4 * (k : ℝ) ^ 5 * curvatureEnergy B + 288 * k ^ 5 * curvatureEnergy B := by
       refine add_le_add (hint.trans (mul_le_mul_of_nonneg_left ?_ (by positivity)))
         (crossing_le hℓm hsupp htree hk ((Nat.zero_le _).trans_lt hk₁))
-      exact curlSumSqOn_mono B (plaquettesIn_mono (subset_univ _))
+      rw [← curvatureEnergyOn_univ]
+      exact curvatureEnergyOn_mono B (plaquettesIn_mono (subset_univ _))
     _ = _ := by ring
 
 /-- **Poincaré inequality for the gauge tree of a box** (Core, `lem:axial-poincare`).
@@ -258,7 +261,7 @@ theorem sum_norm_sq_le_of_gaugeTree [InnerProductSpace ℝ E] [FiniteDimensional
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (htree : ∀ b ∈ gaugeTree r (Cubes.box x₀ ℓv), B b = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 292 * (k : ℝ) ^ 5 *
-      curlSumSqOn B ((plaquettesIn univ).filter fun p ↦
+      curvatureEnergyOn B ((plaquettesIn univ).filter fun p ↦
         ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv)) := by
   let Q := Cubes.box x₀ ℓv
   let C := r.fieldEquiv E B
@@ -283,8 +286,8 @@ theorem sum_norm_sq_le_of_gaugeTree [InnerProductSpace ℝ E] [FiniteDimensional
   have h := sum_norm_sq_le_of_axial_gauge (fun i ↦ hℓm (r.perm.symm i)) hs ht
     (fun i ↦ hk (r.perm.symm i))
   unfold C at h
-  rw [r.sum_norm_sq_fieldEquiv, r.curlSum_fieldEquiv] at h
-  rw [curlSumSqOn_filter_of_support hsupp]
+  rw [r.sum_norm_sq_fieldEquiv, r.curvatureEnergy_fieldEquiv] at h
+  rw [curvatureEnergyOn_filter_of_support hsupp, curvatureEnergyOn_univ]
   exact h
 
 /-- **Axial Poincaré inequality with crossing bonds** (Core, second assertion of
@@ -297,10 +300,10 @@ theorem axial_poincare_box_of_crossing [InnerProductSpace ℝ E] [FiniteDimensio
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (htree : ∀ b ∈ gaugeTree r (Cubes.box x₀ ℓv), B b = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 *
-      curlSumSqOn B ((plaquettesIn univ).filter fun p ↦
+      curvatureEnergyOn B ((plaquettesIn univ).filter fun p ↦
         ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv)) := by
   refine (sum_norm_sq_le_of_gaugeTree r hℓm hℓ hsupp htree).trans ?_
-  refine mul_le_mul_of_nonneg_right ?_ (curlSumSqOn_nonneg B _)
+  refine mul_le_mul_of_nonneg_right ?_ (curvatureEnergyOn_nonneg B _)
   let k := ℓ / 16
   calc
     292 * (k : ℝ) ^ 5 ≤ 4 * (16 * (k : ℝ)) ^ 5 := by ring_nf; gcongr; norm_num
@@ -315,8 +318,8 @@ theorem sum_norm_sq_le_of_axialTree_union_axialRoot [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (hℓm : ∀ i, ℓv i < m) (hℓ : ∀ i, ℓv i ≤ ℓ / 16)
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (htree : ∀ b ∈ axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv), B b = 0) :
-    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 * curlSum B := by
-  rw [curlSum, ← curlSumSqOn_filter_of_support hsupp]
+    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 * curvatureEnergy B := by
+  rw [← curvatureEnergyOn_univ, ← curvatureEnergyOn_filter_of_support hsupp]
   refine axial_poincare_box_of_crossing 1 hℓm hℓ hsupp fun b hb ↦ htree b ?_
   have he : (1 : LatticeSymm m).site = id := funext LatticeSymm.one_site
   simpa only [mem_gaugeTree, he, image_id, LatticeSymm.imageBond_one] using hb

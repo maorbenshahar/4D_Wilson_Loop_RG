@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.PolarisationFourier
 import CoreLean.WilsonLoop.Lattice.SitePeriodic
+import Mathlib.Algebra.Group.ForwardDiff
 
 /-!
 # The curvature of the fields on the bonds of the torus, and the closed fields
@@ -26,7 +27,8 @@ Supplement `S-lem:alias-summability`(i)).
 
 ## Main statements
 
-* `bondCurvature_bondGradient`: the gradients have the curvature zero; `bondGradient_smul`: the
+* `bondCurvature_fwdDiff`, `bondCurvature_bondGradient`: the gradients have the curvature zero,
+  in the first form for any additive commutative group; `bondGradient_smul`: the
   gradient commutes with the scalars of every action, for instance the complex ones.
 * `curvatureEnergy_add_add_sub`: the parallelogram identity of the energy;
   `bondCurvature_eq_of_isMinOn`: **two minimisers of the energy on a convex set have the same
@@ -138,20 +140,26 @@ theorem bondCurvature_self (A : Fin d × (Fin d → ZMod n) → M) (μ : Fin d)
     (x : Fin d → ZMod n) : bondCurvature A μ μ x = 0 := by
   simp only [bondCurvature_apply, sub_self]
 
+/-- The gradient is Mathlib's forward difference along the bond. The forward difference needs no
+scalars, so the additive statements are made for it. -/
+theorem bondGradient_eq_fwdDiff [Module ℝ M] (l : (Fin d → ZMod n) → M) :
+    bondGradient M l = fun b ↦ fwdDiff (Pi.single b.1 1) l b.2 :=
+  rfl
+
 /-- Forward differences have zero curvature in any additive commutative group
 (Core `lem:unit-form-trivial`). Both orders of the two steps have the same endpoint. -/
-theorem bondCurvature_forwardDiff (φ : (Fin d → ZMod n) → M) :
-    bondCurvature (fun b : Fin d × (Fin d → ZMod n) ↦ φ (b.2 + Pi.single b.1 1) - φ b.2) = 0 := by
+theorem bondCurvature_fwdDiff (φ : (Fin d → ZMod n) → M) :
+    bondCurvature (fun b : Fin d × (Fin d → ZMod n) ↦ fwdDiff (Pi.single b.1 1) φ b.2) = 0 := by
   funext μ ν x
-  simp only [bondCurvature, Pi.zero_apply, add_right_comm x]
+  simp only [bondCurvature, fwdDiff, Pi.zero_apply, add_right_comm x]
   abel
 
 /-- **The gradients have the curvature zero**: `∂(dλ) = 0`, the two paths from `x` to
 `x + e_μ + e_ν` having the same ends. -/
 @[simp]
 theorem bondCurvature_bondGradient [Module ℝ M] (l : (Fin d → ZMod n) → M) :
-    bondCurvature (bondGradient M l) = 0 :=
-  bondCurvature_forwardDiff l
+    bondCurvature (bondGradient M l) = 0 := by
+  rw [bondGradient_eq_fwdDiff, bondCurvature_fwdDiff]
 
 /-- The gradient commutes with the scalars of every action on the values, not only the real ones
 (`bondGradient` is `ℝ`-linear by definition): `d(aλ) = a dλ`, for instance for `a ∈ ℂ`. -/
