@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.PolarisationSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.RealBlochProjKer
 
 /-!
 # Fibre traces of a family analytic only on the nonzero Bloch blocks
@@ -19,6 +20,10 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
   derivative on a block by summing the traces of its characters.
 * `polarisation_log_det_sub_eq_sum_blochPairTrace` subtracts the determinant at zero
   current. It suffices that the first vector is in the current direction.
+* `contDiffAt_sum_log_det_blochBlockMap_of_analyticAt`,
+  `polarisation_sum_log_det_blochBlockMap_eq_sum_blochPairTrace`,
+  `sum_polarisation_log_det_sub_eq_sum_blochPairTrace`: the same for a set of pairs of cosets, with
+  one sum over the characters of the pairs.
 
 ## Implementation notes
 
@@ -83,9 +88,8 @@ theorem blochBlockMapL_ringInverse_mul_blochPairFamily_zero
     (hk : ρ.IsKerIntertwining ρ ψ (A 0)) (hu : IsUnit (A 0)) :
     ρ.blochBlockMapL ψ O (Ring.inverse (LinearMap.toContinuousLinearMap (A 0)) *
       blochPairFamily ρ ψ A O 0) = 1 := by
-  have hP : ρ.IsKerIntertwining ρ ψ (ρ.realBlochProj ψ O) :=
-    (isIntertwiningMap_realBlochProj ρ ψ O).comp_monoidHom _
-  have hF : ρ.IsKerIntertwining ρ ψ (blochPairFamily ρ ψ A O 0 : V →ₗ[ℝ] V) := hk.comp hP
+  have hF : ρ.IsKerIntertwining ρ ψ (blochPairFamily ρ ψ A O 0 : V →ₗ[ℝ] V) :=
+    hk.comp (isKerIntertwining_realBlochProj ρ ψ O)
   have hkB : ρ.IsKerIntertwining ρ ψ (LinearMap.toContinuousLinearMap (A 0) : V →ₗ[ℝ] V) := hk
   have hB : IsUnit (LinearMap.toContinuousLinearMap (A 0)) :=
     hu.map (Module.End.toContinuousLinearMap _)
@@ -101,14 +105,22 @@ theorem contDiffAt_log_det_blochBlockMap
     (hA : ∀ v ∈ ρ.blochBlock ψ O, AnalyticAt ℝ (fun x ↦ A x v) 0)
     (hk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ ψ (A x)) (hu : IsUnit (A 0)) :
     ContDiffAt ℝ 2 (fun x ↦ Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A x) O))) 0 := by
-  have hP : ρ.IsKerIntertwining ρ ψ (ρ.realBlochProj ψ O) :=
-    (isIntertwiningMap_realBlochProj ρ ψ O).comp_monoidHom _
   have h := contDiffAt_sum_log_det_blochBlockMap (s := {O}) (ψ₀ := ψ) (ρ := ρ)
     (analyticAt_blochPairFamily hA).contDiffAt fun j hj ↦ by
       obtain rfl := mem_singleton.1 hj
-      exact (IsKerIntertwining.ringInverse_blochBlockMapL (hk.self_of_nhds.comp hP)
+      exact (IsKerIntertwining.ringInverse_blochBlockMapL
+        (hk.self_of_nhds.comp (isKerIntertwining_realBlochProj ρ ψ _))
         (blochBlockMapL_ringInverse_mul_blochPairFamily_zero hk.self_of_nhds hu)).1
   simpa only [sum_singleton, blochBlockMap_blochPairFamily] using h
+
+/-- **The sum of the log determinants of a set of blocks is of class `C²`** (`S-prop:current-terms`
+(b)), for a family analytic on these blocks and invertible at the origin. -/
+theorem contDiffAt_sum_log_det_blochBlockMap_of_analyticAt
+    {s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ))}
+    (hA : ∀ O ∈ s, ∀ v ∈ ρ.blochBlock ψ O, AnalyticAt ℝ (fun x ↦ A x v) 0)
+    (hk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ ψ (A x)) (hu : IsUnit (A 0)) :
+    ContDiffAt ℝ 2 (fun x ↦ ∑ O ∈ s, Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A x) O))) 0 :=
+  ContDiffAt.sum fun O hO ↦ contDiffAt_log_det_blochBlockMap (hA O hO) hk hu
 
 /-- **The Hessian of one block as a sum over its characters** (`S-sec:symbols`,
 `S-eq:theta-trace`).  Analyticity of `A` is required only on this block. -/
@@ -119,19 +131,35 @@ theorem polarisation_log_det_blochBlockMap_eq_sum_blochPairTrace
     (polarisation (fun x ↦ Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A x) O))) x y : ℂ) =
       ∑ χ with ψ.blochPair χ = O,
         blochPairTrace ρ σ e ψ A (Ring.inverse (LinearMap.toContinuousLinearMap (A 0))) χ x y := by
-  have hP : ρ.IsKerIntertwining ρ ψ (ρ.realBlochProj ψ O) :=
-    (isIntertwiningMap_realBlochProj ρ ψ O).comp_monoidHom _
   have hkB : ρ.IsKerIntertwining ρ ψ (LinearMap.toContinuousLinearMap (A 0) : V →ₗ[ℝ] V) :=
     hk.self_of_nhds
   have h := ofReal_polarisation_sum_log_det_blochBlockMap (s := {O}) hρσ
     (analyticAt_blochPairFamily hA).contDiffAt
-    (hk.mono fun _ hx ↦ (hx.comp hP : ρ.IsKerIntertwining ρ ψ _))
+    (hk.mono fun _ hx ↦
+      (hx.comp (isKerIntertwining_realBlochProj ρ ψ O) : ρ.IsKerIntertwining ρ ψ _))
     hkB.ringInverse_continuousLinearMap (fun j hj ↦ by
       obtain rfl := mem_singleton.1 hj
       exact blochBlockMapL_ringInverse_mul_blochPairFamily_zero hk.self_of_nhds hu) x y
   simp only [sum_singleton, blochBlockMap_blochPairFamily, mem_singleton] at h
   refine h.trans (sum_congr rfl fun χ hχ ↦ ?_)
   simp only [blochPairTrace, (mem_filter.1 hχ).2]
+
+/-- **The Hessian of a set of blocks as a sum over their characters** (`S-sec:symbols`,
+`S-eq:theta-trace`), for a family analytic on these blocks; for the pairs `𝒪 ≠ ℤψ` the characters
+are those off `ℤψ` (`AddChar.filter_blochPair_mem_nonzeroBlochPairs`). -/
+theorem polarisation_sum_log_det_blochBlockMap_eq_sum_blochPairTrace
+    (hρσ : e.IsComplexification ρ σ)
+    {s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ))}
+    (hA : ∀ O ∈ s, ∀ v ∈ ρ.blochBlock ψ O, AnalyticAt ℝ (fun x ↦ A x v) 0)
+    (hk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ ψ (A x)) (hu : IsUnit (A 0)) (x y : X) :
+    (polarisation (fun x ↦ ∑ O ∈ s, Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A x) O)))
+        x y : ℂ) =
+      ∑ χ with ψ.blochPair χ ∈ s,
+        blochPairTrace ρ σ e ψ A (Ring.inverse (LinearMap.toContinuousLinearMap (A 0))) χ x y := by
+  rw [polarisation_sum s fun O hO ↦ contDiffAt_log_det_blochBlockMap (hA O hO) hk hu,
+    _root_.sum_apply, _root_.sum_apply, Complex.ofReal_sum, ← AddChar.sum_sum_blochPair]
+  exact sum_congr rfl fun O hO ↦
+    polarisation_log_det_blochBlockMap_eq_sum_blochPairTrace hρσ (hA O hO) hk hu x y
 
 /-- **The current slot in the difference of two log determinants**
 (`S-eq:current-term-determinant`, `S-eq:theta-trace`). If `P` sets the current to zero,
@@ -158,5 +186,22 @@ theorem polarisation_log_det_sub_eq_sum_blochPairTrace
     zero_apply, sub_zero, Complex.ofReal_mul,
     polarisation_log_det_blochBlockMap_eq_sum_blochPairTrace hρσ hA hk hu x y, Finset.mul_sum]
   simp only [Complex.real_smul]
+
+/-- **The current slot in the differences of the log determinants of a set of blocks**
+(`S-eq:current-term-determinant`, `S-eq:theta-trace`): the sum over the pairs of
+`polarisation_log_det_sub_eq_sum_blochPairTrace` is one sum over the characters of the pairs. -/
+theorem sum_polarisation_log_det_sub_eq_sum_blochPairTrace
+    (hρσ : e.IsComplexification ρ σ)
+    {s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ))}
+    (hA : ∀ O ∈ s, ∀ v ∈ ρ.blochBlock ψ O, AnalyticAt ℝ (fun x ↦ A x v) 0)
+    (hk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ ψ (A x))
+    (hu : IsUnit (A 0)) (P : X →L[ℝ] X) (r : ℝ) {x : X} (hx : P x = 0) (y : X) :
+    ∑ O ∈ s, (polarisation (fun z ↦ r * (Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A z) O)) -
+        Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A (P z)) O)))) x y : ℂ) =
+      ∑ χ with ψ.blochPair χ ∈ s, r •
+        blochPairTrace ρ σ e ψ A (Ring.inverse (LinearMap.toContinuousLinearMap (A 0))) χ x y := by
+  rw [← AddChar.sum_sum_blochPair]
+  exact sum_congr rfl fun O hO ↦
+    polarisation_log_det_sub_eq_sum_blochPairTrace hρσ (hA O hO) hk hu P r hx y
 
 end CoreLean.WilsonLoop

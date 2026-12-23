@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
+import CoreLean.WilsonLoop.Core.PlaneWaveFormLinear
 import CoreLean.WilsonLoop.Core.PlaneWaveFormMulVec
 
 /-!
@@ -33,12 +34,6 @@ variable {K : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E] [InnerProductSp
 
 local notation "Fields" => (Fin 4 × Site K → E)
 
-/-- Evaluation at plane waves is additive (`S-sec:symbols`). -/
-theorem planeWaveForm_add (Φ Ψ : Fields →L[ℝ] Fields →L[ℝ] ℂ) (q : Site K) :
-    planeWaveForm (Φ + Ψ) q = planeWaveForm Φ q + planeWaveForm Ψ q := by
-  simp only [planeWaveForm, bilinearCoeff_add, ← Matrix.add_mul, ← Matrix.mul_add]
-  rfl
-
 /-- The form at the plane waves of a finite sum of bilinear forms, read between two linear maps
 of the fields (`S-sec:symbols`).  The sum need only be known on the ranges of the two maps. -/
 theorem planeWaveForm_bilinearComp_eq_sum {ι : Type*} (s : Finset ι) {Φ : V →L[ℝ] V →L[ℝ] ℂ}
@@ -50,8 +45,7 @@ theorem planeWaveForm_bilinearComp_eq_sum {ι : Type*} (s : Finset ι) {Φ : V �
     ext x y
     rw [_root_.sum_apply, _root_.sum_apply]
     exact h x y
-  simp only [planeWaveForm, he, bilinearCoeff_sum, ← Matrix.sum_mul, ← Matrix.mul_sum]
-  congr 2
+  rw [he, planeWaveForm_sum]
 
 /-- Pullback along two linear maps, in opposite order, gives the adjoint matrix for
 a Hermitian form (`S-eq:current-polarisation-split`). -/
