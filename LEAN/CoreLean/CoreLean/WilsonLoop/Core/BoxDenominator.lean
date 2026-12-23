@@ -42,9 +42,11 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
   `eq:box-density`, where `𝒩^r_X ≠ 0`; the measures are in `Core/RTerm.lean`.
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
   bound of `I^r_X` (sorried).
-* `CoreLean.WilsonLoop.Label.DenominatorHyp.hasBoxBackground`,
-  `Label.DenominatorHyp.boxRemainder_glue`: for sufficiently small reference couplings in the
-  regime of the proposition, `V^r_Λ` exists and `I^r_X` is a function of the outer field.
+* `Label.DenominatorHyp.hasBoxBackground_of_isBoxSmall` and
+  `Label.DenominatorHyp.boxRemainder_glue_of_isBoxSmall` give the existence of `V^r_Λ` and the
+  dependence of `I^r_X` on the outer field alone under the size conditions of `prop:box-background`.
+  `Label.DenominatorHyp.hasBoxBackground` and `Label.DenominatorHyp.boxRemainder_glue` deduce
+  these results for sufficiently small reference couplings.
 
 ## Implementation notes
 
@@ -297,19 +299,27 @@ variable [NeZero N] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : Minimise
   {S : ParameterSystem} {ĝ : ℕ → ℝ} {𝔫 : StageNumbers S.toCubeSystem G} {n : ℕ}
   {ℓ : Label S.toCubeSystem n} {P : ROperationParams} {X : Finset (S.pi n ℓ.ord_le).Idx}
   {V : GField G (S.cellNum n)} {c₉ B₈ c₁₀ C₁₄ : ℝ}
+  (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
+  (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+  (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
+
+omit [ConnectedSpace G.carrier] in
+include h hb in
+/-- The size conditions of `prop:box-background` at the order of `prop:box-denominator`,
+by Core `lem:last-tests-conditions` with the positive `c₁₀` of `prop:box-general`. -/
+theorem isBoxSmall (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀) : S.IsBoxSmall c₁₀ n :=
+  h.isAdmissible.box_smallness hb.pos (h.ref_le.trans hγ) ℓ.ord_le
+
+include h hc hb
 
 /-- **`V^r_Λ` exists at the fields of `prop:box-denominator`** (Core, `prop:box-background`(i)), for
-every isometry `r`, at the numbers of `prop:free-data` and `prop:box-general`, with `γ₀` at most
-the coupling bound of `lem:last-tests-conditions`. It rests on the owed `box_background`. -/
-theorem hasBoxBackground (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
-    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
-    (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M hb.pos)
+every isometry `r`, given `R_n ≥ L` and `eq:box-smallness` at the order in question.
+This uses the owed `box_background`. -/
+theorem hasBoxBackground_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n)
     (R : SignedPerm (Fin 4)) :
     𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R)
       V := by
-  obtain ⟨hR, h16, h5⟩ := h.isAdmissible.box_smallness hb.pos (h.ref_le.trans hγ) ℓ.ord_le
   have hS := h.minimiserSetting
   have hε := S.ε_pos n ℓ.ord_le
   have h1 := h.boxTestFactorAt_ne_zero
@@ -319,19 +329,34 @@ theorem hasBoxBackground (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P
   rw [hS.cubeTest_eq]
   exact (box_background hr hG K hS.isMinimalOrbit eMc (hS.L_eq ▸ hS.R₂_mul_M₁_le) hc hb
     S.toCubeSystem hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P.toOperationParams X h.isSmallOld
-    S.κs S.κs_pos h.κs_le hR (S.ε n) hε h16 h5 V h1 h2).2.hasBoxBackground_of_isFreeDataRegion
+    S.κs S.κs_pos h.κs_le hsmall.L_le_R (S.ε n) hε hsmall.pow_sixteen_mul_ε_le
+    hsmall.pow_five_mul_R_mul_ε_le V h1 h2).2.hasBoxBackground_of_isFreeDataRegion
       h.isSmallOld.isFreeDataRegion _
 
 /-- **`I^r_X` is a function of the outer field at the fields of `prop:box-denominator`** (Core),
-under the hypotheses of `Label.DenominatorHyp.hasBoxBackground`. -/
-theorem boxRemainder_glue (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
-    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
-    (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M hb.pos)
+given the size conditions of `prop:box-background` at this order. -/
+theorem boxRemainder_glue_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n)
     (R : SignedPerm (Fin 4)) (v : ℓ.treatedBoxBonds P X → G.carrier) :
     ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG (GField.glue _ v V) =
       ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V :=
-  Label.boxRemainder_glue hG (h.hasBoxBackground hc hb hγ R) v
+  Label.boxRemainder_glue hG (h.hasBoxBackground_of_isBoxSmall hc hb hsmall R) v
+
+/-- The background of `prop:box-background`(i) exists at the fields of `prop:box-denominator`
+for reference couplings below the bound of Core `lem:last-tests-conditions`. -/
+theorem hasBoxBackground (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀)
+    (R : SignedPerm (Fin 4)) :
+    𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R)
+      V :=
+  h.hasBoxBackground_of_isBoxSmall hc hb (h.isBoxSmall hb hγ) R
+
+/-- The remainder of `prop:box-denominator` depends only on the outer field for reference
+couplings below the bound of Core `lem:last-tests-conditions`. -/
+theorem boxRemainder_glue (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀)
+    (R : SignedPerm (Fin 4)) (v : ℓ.treatedBoxBonds P X → G.carrier) :
+    ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG (GField.glue _ v V) =
+      ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V :=
+  h.boxRemainder_glue_of_isBoxSmall hc hb (h.isBoxSmall hb hγ) R v
 
 end DenominatorHyp
 
@@ -431,7 +456,10 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
       K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
   -- the function `I` whose bound is claimed is a function of the outer field, as the Core says
   have _ := @Label.DenominatorHyp.boxRemainder_glue
-  -- For the linear term of η_E, take C = 1 and δ = 3 δ₂ M to get exp(-3 δ₂ M R_n) ≤ ε_n.
+  -- The change of variables in `prop:box-denominator` uses the background V^r_Λ.
+  have _ := @Label.DenominatorHyp.hasBoxBackground
+  -- For the linear term of η_E in `prop:box-denominator`, take C = 1 and δ = 3 δ₂ M
+  -- in `lem:last-tests-conditions` to get exp(-3 δ₂ M R_n) ≤ ε_n.
   have _ := @AdmissibleConstants.exists_box_background_conditions
   sorry
 
