@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 import CoreLean.WilsonLoop.Core.RegularTermsAdd
 import CoreLean.WilsonLoop.Core.StepMomentDilation
+import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
 
 /-!
 # The families of the levels along the chain — `lem:infinite-volume`(ii)
@@ -283,6 +284,10 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @CubeSystem.exists_differentiableOn_jacobianDomainTerm
   have _ := @CubeSystem.holomorphicOnPairs_jacobianDomainTerm
   -- ### The families of the fluctuation integral
+  -- For Γ(s) in `def:fluctuation-activities`(iii), take the real version of the union of
+  -- the zero-current form and the difference. This supplies (W1)–(W3) and the pair property
+  -- before inserting the cube parameters (also used in `def:component-weight`).
+  have _ := @IsUnitFormWalks.realVersion_union
   -- Core `thm:fluctuation-integral` for abstract data: (i), the bound (iii), and the logarithm of
   -- the integral as the sum of the `𝖤(X)`
   have _ := @IsFluctuationIntegralSetting.fluctuation_integral.{0, 0}
