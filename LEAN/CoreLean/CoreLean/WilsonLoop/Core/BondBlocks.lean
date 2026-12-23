@@ -1,6 +1,6 @@
-import CoreLean.WilsonLoop.Core.BlockClosedAverages
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.SequenceTruncate
+import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
 
 /-!
 # Blocks of a domain sequence and cells of the grid
@@ -15,6 +15,8 @@ the fine sites of the closed cube of side `a_n` about a level point are the site
 ## Main statements
 
 * `DomainSeq.cast_mem_blockN_iff` identifies the blocks of a domain sequence with grid cells.
+* `Scales.cOf_cast` identifies the integer coordinates of a transported site.
+* `Scales.baseOf_val_self` recovers the site from these coordinates at its own level.
 * `Scales.cast_mem_sitesWithBlocksIn_iff` transfers containment of a block to cell inclusion.
 * `Scales.cast_mem_bondsIn_sitesWithBlocksIn_iff` gives the corresponding criterion for both
   ends of a bond in terms of `bondCells`.
@@ -68,13 +70,6 @@ theorem cOf_cast (hn : n ≤ S.k) (y : Site (S.cellNum n)) :
 theorem baseOf_val_self (hn : n ≤ S.k) (y : Site (S.cellNum n)) :
     baseOf S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) n n = y.cast (cellNum_eq_nn hn) := by
   rw [← S.cOf_cast hn y, baseOf_top]
-
-/-- The base point of the level `n` over a point `y` of `T^{(n+1)}` is the point `L y` of
-`T^{(n)}`. -/
-theorem baseOf_val_eq_up (hn : n + 1 ≤ S.k) (y : Site (S.cellNum (n + 1))) :
-    baseOf S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) (n + 1) n =
-      up S.blockRadius S.mT S.k n (y.cast (cellNum_eq_nn hn)) := by
-  rw [← S.baseOf_val_self hn, base_up _ _ _ _ _ _ n.lt_succ_self hn]
 
 variable {S}
 
