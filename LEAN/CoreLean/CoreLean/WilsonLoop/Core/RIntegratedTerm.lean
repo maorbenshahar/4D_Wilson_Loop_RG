@@ -259,7 +259,7 @@ theorem rIntegrand_mul_eq_zero [NeZero N] (hF : ∀ x, 0 ≤ F x)
     (h : D.rIntegrand hL 𝔫 r s F y = 0) (W : t.Field → ℂ) :
     D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y = 0 :=
   (D.rIntegrand_mul W).trans
-    (integral_smul_eq_zero_of_nonneg (D.mul_rWeight_nonneg hF y) hint h _)
+    (integral_smul_eq_zero_of_nonneg (.of_forall (D.mul_rWeight_nonneg hF y)) hint h _)
 
 /-- **The new integrand of `F W`, `F ≥ 0` and `‖W‖ ≤ M`**, is at most `M` times that of `F`, where
 the integral over the first class converges. -/
@@ -268,7 +268,7 @@ theorem norm_rIntegrand_mul_le [NeZero N] (hF : ∀ x, 0 ≤ F x)
     {W : t.Field → ℂ} {M : ℝ} (hW : ∀ x, ‖W x‖ ≤ M) :
     ‖D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y‖ ≤ M * ‖D.rIntegrand hL 𝔫 r s F y‖ :=
   (congrArg _ (D.rIntegrand_mul W)).trans_le
-    (norm_integral_smul_le_of_nonneg (D.mul_rWeight_nonneg hF y) hint fun _ ↦ hW _)
+    (norm_integral_smul_le_of_nonneg (.of_forall (D.mul_rWeight_nonneg hF y)) hint fun _ ↦ hW _)
 
 variable (hL 𝔫 r s) in
 /-- **The carried factor `W` after the operation** ([WL], `eq:carried-step` for the operation `𝐑`):

@@ -320,10 +320,7 @@ theorem measurable_rDens :
 /-- The density of the integrals over the first class is a measurable function of the field of the
 new term and of the coordinates. -/
 theorem measurable_rDens_rBlock : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
-    D.rDens (D.rBlock p.1) p.2 := by
-  have hV : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rBlock p.1 := by fun_prop
-  have h := (D.measurable_rDens ρ).comp (hV.prodMk measurable_snd)
-  simpa only [Function.comp_def] using h
+    D.rDens (D.rBlock p.1) p.2 := by fun_prop
 
 variable {ρ} in
 /-- **The total mass of the integrals over the first class** is the product of their masses. -/
