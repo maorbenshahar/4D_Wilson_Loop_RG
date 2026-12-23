@@ -11,13 +11,13 @@ import CoreLean.WilsonLoop.Lattice.PlaqIn
 ## Main statements
 
 * `WalkTermFamily.isPairFunction_iff_seProper` identifies the bundled property of
-  `lem:second-entry`(i) with upstream's `GridMaps.SEProper` on all quadruples.
+  `lem:second-entry`(i) with upstream's `GridMaps.SEProper` on `VOk G`.
 * `WalkTermFamily.IsPairFunction.eq_of_local` only needs agreement of the configurations on
   the bonds of the walk, as in the Core.
 * `WalkTermFamily.IsFamily.realVersion_data` specialises `WalkTermFamily.IsFamily.realVersion`
   to data-valued families. `WalkTermFamily.IsPairFunction.realVersion` gives operation (6)
   in the proof of `lem:second-entry`.
-* `seProper_useAtFams` and `seProper_resolvent` apply upstream's results to the families of
+* `isPairFunction_useAtFams` and `isPairFunction_useAtResolvent` apply upstream's results to
   `lem:unit-second-entry`(ii),(iii). `isPairFunction_uipKR` supplies the zero-current inverse.
 * `IsUnitFormWalks.realVersion_union` gives the family and second-entry properties for the
   real version used in `def:fluctuation-activities`(iii).
@@ -70,47 +70,49 @@ theorem IsFamily.realVersion_data [NeZero N] {G : GaugeGroup N} (hG : G.LieInput
   have hs : (dataKind (N := N) T).IsSeminormKind := dataKind_isSeminormKind
   exact h.realVersion c₁ _ hG h𝔔 (hn.isBlockSeminorm_of_isSeminormKind hs) hs.isLinearAction
 
-/-- A family satisfying `lem:second-entry`(i) is proper on any class of quadruples. -/
-theorem IsPairFunction.seProper (h : F.IsPairFunction 𝔔) (Ok : Quad T N → Prop) :
-    SEProper 𝔔 Ok F.walk F.term :=
-  fun ι Φ Φ' _ _ hΦ hΦ' hU hJ ↦ h ι Φ' Φ hΦ' hΦ (sameSecondEntryOn_iff.mpr ⟨hU, hJ⟩)
+variable {G : GaugeGroup N}
 
-/-- Properness on a class containing all locally admissible quadruples suffices for
-`lem:second-entry`(i). Only admissibility on the individual walks is needed. -/
-theorem isPairFunction_of_seProper {Ok : Quad T N → Prop} (h : SEProper 𝔔 Ok F.walk F.term)
-    (hOk : ∀ ι Φ, WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ → Ok Φ) :
-    F.IsPairFunction 𝔔 := by
-  intro ι Φ Φ' hΦ hΦ' hsame
+/-- **`lem:second-entry`(i)** gives properness on the quadruples of the Core. -/
+theorem IsPairFunction.seProper (h : F.IsPairFunction G 𝔔) :
+    SEProper 𝔔 (VOk G) F.walk F.term :=
+  fun ι Φ Φ' ho ho' hΦ hΦ' hU hJ ↦
+    h ι Φ' Φ ho' ho hΦ' hΦ (sameSecondEntryOn_iff.mpr ⟨hU, hJ⟩)
+
+/-- Properness on the quadruples of the Core suffices for `lem:second-entry`(i). -/
+theorem isPairFunction_of_seProper (h : SEProper 𝔔 (VOk G) F.walk F.term) :
+    F.IsPairFunction G 𝔔 := by
+  intro ι Φ Φ' ho ho' hΦ hΦ' hsame
   obtain ⟨hU, hJ⟩ := sameSecondEntryOn_iff.mp hsame
-  exact h ι Φ' Φ (hOk ι Φ' hΦ') (hOk ι Φ hΦ) hΦ' hΦ hU hJ
+  exact h ι Φ' Φ ho' ho hΦ' hΦ hU hJ
 
-/-- **`lem:second-entry`(i)** in the two APIs. The bundled property quantifies over all
-admissible quadruples, so the additional predicate of `SEProper` is unrestricted. -/
+/-- **`lem:second-entry`(i)** in the two APIs, with the same condition on the quadruples
+and admissibility tested on the set of the individual walk. -/
 theorem isPairFunction_iff_seProper :
-    F.IsPairFunction 𝔔 ↔ SEProper 𝔔 (fun _ ↦ True) F.walk F.term :=
-  ⟨fun h ↦ h.seProper _, fun h ↦ isPairFunction_of_seProper h fun _ _ _ ↦ trivial⟩
+    F.IsPairFunction G 𝔔 ↔ SEProper 𝔔 (VOk G) F.walk F.term :=
+  ⟨IsPairFunction.seProper, isPairFunction_of_seProper⟩
 
 /-- **`lem:second-entry`(i) on the bonds of the walk**. By (W2) and locality of the domains,
 the configurations need agree only there. -/
-theorem IsPairFunction.eq_of_local [NeZero N] {G : GaugeGroup N}
+theorem IsPairFunction.eq_of_local [NeZero N]
     {κ₁ : ObjKind (N := N) (S := T) E₁} {κ₂ : ObjKind (N := N) (S := T) E₂}
-    {B δ : ℝ} {p : ℤ} (h : F.IsPairFunction 𝔔) (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    {B δ : ℝ} {p : ℤ} (h : F.IsPairFunction G 𝔔) (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hloc : IsLocalDomains G 𝔔) (ι : F.Idx) {Φ Φ' : Quad T N}
+    (ho : VOk G Φ) (ho' : VOk G Φ')
     (hΦ : WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ)
     (hΦ' : WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ')
     (hU : ∀ μ x, x ∈ (F.walk ι).X → x + unit _ μ ∈ (F.walk ι).X → Φ.U μ x = Φ'.U μ x)
     (hJ : JAgree (F.walk ι).X Φ' Φ) : F.term ι Φ = F.term ι Φ' :=
-  (isPairFunction_iff_seProper.mp h).of_local hF.local_quad hloc (fun _ _ _ _ ↦ trivial)
-    ι Φ' Φ trivial trivial hΦ' hΦ hU hJ
+  (isPairFunction_iff_seProper.mp h).of_local hF.local_quad hloc
+    (fun _ _ hu hk ↦ ⟨hu.1, hk.2⟩) ι Φ' Φ ho' ho hΦ' hΦ hU hJ
 
 /-- Taking the real version preserves `lem:second-entry`(i) on conjugation invariant domains
 (operation (6) of its proof, `lem:real-walk-families`(ii)). -/
 theorem IsPairFunction.realVersion {κ₁ : ObjKind (N := N) (S := T) E₁}
     {κ₂ : ObjKind (N := N) (S := T) E₂} (c₁ : κ₁.ConjStr) (c₂ : κ₂.ConjStr)
-    (h𝔔 : ConjInvariant 𝔔) (h : F.IsPairFunction 𝔔) :
-    (F.realVersion c₁ c₂).IsPairFunction 𝔔 :=
+    (h𝔔 : ConjInvariant 𝔔) (h : F.IsPairFunction G 𝔔) :
+    (F.realVersion c₁ c₂).IsPairFunction G 𝔔 :=
   isPairFunction_iff_seProper.mpr
-    (WalkFamilies.SEProper.real c₁ c₂ h𝔔 (fun _ hΦ ↦ hΦ) (isPairFunction_iff_seProper.mp h))
+    (WalkFamilies.SEProper.real (Ok := VOk G) c₁ c₂ h𝔔 (fun _ ↦ vOk_conj) h.seProper)
 
 end WalkTermFamily
 
@@ -168,7 +170,7 @@ theorem IsUnitFormWalks.realVersion_union {d : WalkNumbers} {aw rM CU δU B δ �
     let c := dataKindConjStr hG (walkSeq S n mw hmw hC)
     let H := (F.union F').realVersion c c
     H.IsFamily G (dataKind _) (dataKind _) (d.qGamX G hM hR n γ β) (CU + B) 0 δ ∧
-      H.IsPairFunction (d.qGamX G hM hR n γ β) := by
+      H.IsPairFunction G (d.qGamX G hM hR n γ β) := by
   have hd := (h.isDataFamilyOn_qGamX (γ := γ) (β := β) hG).mono_rate hG hδ
   exact ⟨(hd.isFamily.union h'.isFamily).realVersion_data _ hG (QGamXT_conj G),
     ((h.isPairFunction hG).union h'.isPairFunction).realVersion _ _ (QGamXT_conj G)⟩
@@ -176,14 +178,14 @@ theorem IsUnitFormWalks.realVersion_union {d : WalkNumbers} {aw rM CU δU B δ �
 include hRX in
 /-- **The zero-current inverse in `thm:unit-lattice`(v)**. The input of `ufwK` reads only
 the configuration. Thus the family `uipKR` of `lem:unit-inverse-walks`(iv) satisfies
-`lem:second-entry`(i) on all admissible quadruples, at every parameter. -/
+`lem:second-entry`(i) at every parameter. -/
 theorem isPairFunction_uipKR (x : ℝ) :
     let T := walkSeq S n mw hmw hC
     let ω := ufwW hD hRXW (ulvωY hD RW hRW)
     let K := ufwK hG hD hRXW γb (ulvωY hD RW hRW) (ulvKY hG hD hme heM RW hRW) Sb
     let KΓ := RW - 20 * T.L
     let K₀ := uipKR hG hD 𝔔 K ω KΓ {c : LBond T | c ∈ sBondSet S n Sb} x
-    ∀ b, (⟨_, uipW hD ω KΓ, b, K₀⟩ : DataFamily hD RW N).IsPairFunction 𝔔 := by
+    ∀ b, (⟨_, uipW hD ω KΓ, b, K₀⟩ : DataFamily hD RW N).IsPairFunction G 𝔔 := by
   intro T ω K KΓ K₀ b
   have hY : UOnly' (ulvKY hG hD hme heM RW hRW) :=
     UOnly'.of_reset fun _ _ ↦ rfl
@@ -218,6 +220,40 @@ theorem seProper_useAtFams :
     SEProper 𝔔 (VOk G) F.ω F.K :=
   seProper_useAtFams_of_lwR hG hme heM hRW hRXW hRX Sb γb
     (seProper_lwR hme heM hG 𝔔 hRW)
+
+include hRX in
+/-- **The pair property of the difference family** (`lem:unit-second-entry`(ii),
+`lem:second-entry`(i)). The bound of each term can be taken directly from `USEBody`. -/
+theorem isPairFunction_useAtFams :
+    let F := useAtFams mw hmw hC hG hD hme heM RW RX hRW hRXW Sb γb
+    ∀ b, (⟨F.I, F.ω, b, F.K⟩ : DataFamily hD RW N).IsPairFunction G 𝔔 :=
+  fun _ ↦ WalkTermFamily.isPairFunction_iff_seProper.mpr
+    (seProper_useAtFams hG hme heM hRW hRXW hRX Sb γb)
+
+include hRX in
+/-- **The pair property of the resolvent** (`lem:unit-second-entry`(iii),
+`lem:second-entry`(i)). Restrict the zero-current inverse from `𝔔'_Γ` to `𝔔_{ΓX}`
+(`WalkNumbers.qGamX_subset_qGam'`) and form the family of `USEBody` at each `x`.
+The constants `γbF` and `γb` of the input families may differ, as in `ULVBody`(b). -/
+theorem isPairFunction_useAtResolvent
+    {𝔔' : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)}
+    (hsub : ∀ q r, 𝔔 q r ⊆ 𝔔' q r) (γbF x : ℝ) :
+    let T := walkSeq S n mw hmw hC
+    let F := useAtFams mw hmw hC hG hD hme heM RW RX hRW hRXW Sb γb
+    let ω := ufwW hD hRXW (ulvωY hD RW hRW)
+    let K := ufwK hG hD hRXW γbF (ulvωY hD RW hRW) (ulvKY hG hD hme heM RW hRW) Sb
+    let KΓ := RW - 20 * T.L
+    let ω₀ := uipW hD ω KΓ
+    let K₀ := uipKR hG hD 𝔔' K ω KΓ {c : LBond T | c ∈ sBondSet S n Sb} x
+    let ωS := serW (prodW F.ω ω₀)
+    let Kx := Sum.elim K₀ (prodK (ω := ω₀) (ω' := ωS) K₀
+      (serK (ω := prodW F.ω ω₀) (prodK (ω := F.ω) (ω' := ω₀) (fun ι Φ ↦ -F.K ι Φ) K₀)))
+    ∀ b, (⟨_, Sum.elim ω₀ (prodW ω₀ ωS), b, Kx⟩ : DataFamily hD RW N).IsPairFunction G 𝔔 := by
+  intro T F ω K KΓ ω₀ K₀ ωS Kx b
+  have h₀ := (isPairFunction_uipKR (hD := hD) (𝔔 := 𝔔') hG hme heM hRW hRXW hRX Sb γbF x
+    (fun j ↦ b (.inl j))).mono hsub
+  exact WalkTermFamily.isPairFunction_iff_seProper.mpr
+    (seProper_resolvent (seProper_useAtFams hG hme heM hRW hRXW hRX Sb γb) h₀.seProper)
 
 end Unit
 

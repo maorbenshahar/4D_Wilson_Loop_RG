@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.StepData
+import CoreLean.WilsonLoop.Core.WalkPairFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.ConcretePairing
 
@@ -71,11 +72,12 @@ It uses `QGamXT_conj` (`lem:real-walk-families`(i)) and transfers `form S` from 
 constants, maps the data with values in `𝔤^c` to such data at the admissible quadruples (Core,
 `def:unit-walks`(iii)), and is compressed by `1_S`: its outputs vanish off `S`, its inputs are read
 on `S` (`IsDataFamilyOn`).  The families which read the second entry have `lem:second-entry`(i)
-(`WalkTermFamily.IsPairFunction`).  The expansions (W4) hold at the quadruples on `T^{(0)}`
-admissible for the local domains whose configuration is as in `thm:walks` (`IsWalkQuad`), at every
-coordinate setting of the step there (`IsStepCoord`, with the new sequence `S` of the step as an
-explicit argument; upstream's `Γ_S` is formed at such a setting), whose entries are forms
-(`IsFormQuad`).  A quadruple of `𝔔_{ΓX}` gives a pair `(𝐔, 0)` of `𝔔_Γ`
+on the quadruples of the Core (`VOk G`, `WalkTermFamily.IsPairFunction`).
+The expansions (W4) hold at quadruples on `T^{(0)}` admissible for the local domains, with
+configuration as in `thm:walks` and forms as in `IsFormQuad` (`IsWalkQuad`). They hold at every
+coordinate setting of the step there (`IsStepCoord`, with the new sequence `S` of the step as
+an explicit argument). Upstream forms `Γ_S` at such a setting.
+A quadruple of `𝔔_{ΓX}` gives a pair `(𝐔, 0)` of `𝔔_Γ`
 (`admissible_qGam_of_subset_qGam'`, `Core/StepWalksUpstream.lean`).  The existence of such a
 setting, and the bound
 `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii) on the data with values in `𝔤^c`,
@@ -352,7 +354,7 @@ structure IsSecondEntryWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
       (N := N)) (aw rM B δ : ℝ)
     (F : DataFamily hD RW N) : Prop extends IsDataFamilyOn hG Sb 𝔔 B δ F where
   /-- `lem:second-entry`(i). -/
-  isPairFunction : F.IsPairFunction 𝔔
+  isPairFunction : F.IsPairFunction G 𝔔
   /-- The family is an expansion of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)`. -/
   isExpansion : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
     F.IsExpansion Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb)
@@ -369,7 +371,7 @@ structure IsDataParamFamilyOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
   /-- For `x ∈ s`, a family with the constants `(B(x), 0, δ)`. -/
   isDataFamilyOn : ∀ x ∈ s, IsDataFamilyOn hG Sb 𝔔 (B x) δ (F.eval x)
   /-- `lem:second-entry`(i). -/
-  isPairFunction : ∀ x ∈ s, (F.eval x).IsPairFunction 𝔔
+  isPairFunction : ∀ x ∈ s, (F.eval x).IsPairFunction G 𝔔
   /-- The terms are continuous in `x`. -/
   continuousOn : ∀ ι Φ, ContinuousOn (fun x ↦ F.term x ι Φ) s
 
@@ -441,7 +443,7 @@ structure IsInvSqrtWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
       (N := N)) (aw rM B δ : ℝ)
     (F : DataFamily hD RW N) : Prop extends IsDataFamilyOn hG Sb 𝔔 B δ F where
   /-- `lem:second-entry`(i). -/
-  isPairFunction : F.IsPairFunction 𝔔
+  isPairFunction : F.IsPairFunction G 𝔔
   /-- The family is an expansion of `Γ_S(𝐔, 𝐉)^{-1/2}`. -/
   isExpansion : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
     IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
@@ -459,7 +461,7 @@ structure IsLogWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
       (N := N)) (aw rM γr B δ : ℝ)
     (F : DataFamily hD RW N) : Prop extends IsDataFamilyOn hG Sb 𝔔 B δ F where
   /-- `lem:second-entry`(i). -/
-  isPairFunction : F.IsPairFunction 𝔔
+  isPairFunction : F.IsPairFunction G 𝔔
   /-- The family is an expansion of `log(Γ_S(𝐔, 𝐉)/γ_r)`. -/
   isExpansion : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
     IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)

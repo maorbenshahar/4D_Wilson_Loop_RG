@@ -148,14 +148,14 @@ theorem MapsToOn.comp {V₁ : Set E₁} {V₂ : Set E₂} {V₃ : Set E₃} (h :
 
 /-- The products of families whose terms depend on the second entry only depend on the second
 entry only (`lem:second-entry`(i)). -/
-theorem IsPairFunction.comp (h : F.IsPairFunction 𝔔) (h' : F'.IsPairFunction 𝔔) :
-    (F.comp c F').IsPairFunction 𝔔 := fun q Φ Φ' hΦ hΦ' hJ ↦ by
+theorem IsPairFunction.comp (h : F.IsPairFunction G 𝔔) (h' : F'.IsPairFunction G 𝔔) :
+    (F.comp c F').IsPairFunction G 𝔔 := fun q Φ Φ' ho ho' hΦ hΦ' hJ ↦ by
   have hX := RWalk.compose_X q.2
   have hl : (F.walk q.1.1).X ⊆ (RWalk.compose q.2).X := hX ▸ subset_union_left
   have hr : (F'.walk q.1.2).X ⊆ (RWalk.compose q.2).X := hX ▸ subset_union_right
   change (F.term q.1.1 Φ).comp (F'.term q.1.2 Φ) = (F.term q.1.1 Φ').comp (F'.term q.1.2 Φ')
-  rw [h q.1.1 Φ Φ' (hΦ.mono hl) (hΦ'.mono hl) (hJ.mono hl),
-    h' q.1.2 Φ Φ' (hΦ.mono hr) (hΦ'.mono hr) (hJ.mono hr)]
+  rw [h q.1.1 Φ Φ' ho ho' (hΦ.mono hl) (hΦ'.mono hl) (hJ.mono hl),
+    h' q.1.2 Φ Φ' ho ho' (hΦ.mono hr) (hΦ'.mono hr) (hJ.mono hr)]
 
 end Comp
 
@@ -252,12 +252,12 @@ theorem _root_.CoreLean.WalkFamilies.chainProd_congr {I : Type*} {T : I → Quad
 
 /-- The products along the chains of a family whose terms depend on the second entry only depend
 on the second entry only (`lem:second-entry`(i)). -/
-theorem IsPairFunction.chains (h : F.IsPairFunction 𝔔) : (F.chains c).IsPairFunction 𝔔 :=
-  fun j Φ Φ' hΦ hΦ' hJ ↦ chainProd_congr j.1 fun ι hι ↦ by
+theorem IsPairFunction.chains (h : F.IsPairFunction G 𝔔) : (F.chains c).IsPairFunction G 𝔔 :=
+  fun j Φ Φ' ho ho' hΦ hΦ' hJ ↦ chainProd_congr j.1 fun ι hι ↦ by
     have hX : (F.walk ι).X ⊆ (chainRW F.walk j.1 j.2.1 j.2.2).X := by
       rw [chainRW_X]
       exact fun x hx ↦ mem_iUnion₂.mpr ⟨ι, hι, hx⟩
-    exact h ι Φ Φ' (hΦ.mono hX) (hΦ'.mono hX) (hJ.mono hX)
+    exact h ι Φ Φ' ho ho' (hΦ.mono hX) (hΦ'.mono hX) (hJ.mono hX)
 
 end Chains
 

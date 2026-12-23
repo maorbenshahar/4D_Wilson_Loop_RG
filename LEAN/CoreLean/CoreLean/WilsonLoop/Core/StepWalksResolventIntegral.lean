@@ -145,7 +145,7 @@ omit [NeZero N] in
 (`lem:second-entry`(i)). -/
 theorem isPairFunction_integral (h : IsDataParamFamilyOn hG Sb 𝔔 s B δ F)
     (hs : MeasurableSet s) :
-    ((F.smul w).integral (volume.restrict s)).IsPairFunction 𝔔 :=
+    ((F.smul w).integral (volume.restrict s)).IsPairFunction G 𝔔 :=
   ParamWalkTermFamily.isPairFunction_integral hs fun x hx ↦
     (h.isPairFunction x hx).smul (w x)
 
@@ -226,7 +226,7 @@ theorem IsResolventWalksOn.exists_union_integral {γr : ℝ} {c w : ℝ → ℂ}
       (retainedBaseReblock (oldSeq S n) mw hmw hC).R) :
     ∃ F : DataFamily hD RW N,
       IsDataFamilyOn hG Sb 𝔔 ((∫ x in Ioc 0 γr, ‖w x‖ * B₂ x) + ∫ x in Ioi γr, ‖w x‖ * B₃ x) δ F ∧
-      F.IsPairFunction 𝔔 ∧
+      F.IsPairFunction G 𝔔 ∧
       ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
         ∃ X : ℝ → _, (∀ x ∈ Ioi (0 : ℝ), IsInverseOn (restrS S n Sb)
           (lieCData hG (oldSeq S n) : Set _)

@@ -148,7 +148,7 @@ theorem IsResolventWalks.exists_union_integral_qGamX {d : WalkNumbers} {c₀ a :
     ∃ F : DataFamily hD (200 * S.L) N,
       IsDataFamilyOn hG Sb (d.qGamX G hM hR n γ β)
         ((∫ x in Ioc 0 γr, ‖w x‖ * Cinv) + ∫ x in Ioi γr, ‖w x‖ * B x) (δI / 8) F ∧
-      F.IsPairFunction (d.qGamX G hM hR n γ β) ∧
+      F.IsPairFunction G (d.qGamX G hM hR n γ β) ∧
       ∀ Φ, IsWalkQuad G hD (200 * S.L) (d.qGamX G hM hR n γ β) d.aw Φ →
       ∀ σ, IsStepCoord S n rM Φ.U σ →
         ∃ X : ℝ → _, (∀ x ∈ Ioi (0 : ℝ), ContinuousLinearMap.IsInverseOn (restrS S n Sb)
@@ -262,13 +262,12 @@ Upstream's `WalkFamilies.unit_second_entry_T''`(ii) uses the family of
 `(x + Γ_S(𝐔, 0))^{-1}` from `WalkFamilies.unit_inverse_walks_T3`(iv), as in
 `WalkFamilies.unit_lattice_v_T'`. The walk sequence has upstream's `WalkSetting`
 (`IsWalkStep.exists_walkSetting`), and `USEBody` gives the mapping property `PresLie` required
-by `IsSecondEntryWalks.of_isWalkFamily`.
+by `IsSecondEntryWalks.of_isWalkFamily`. The pair property for the same terms and every
+choice of bounds follows from `isPairFunction_useAtFams`.
 
-Three points remain. (1) Upstream chooses `δ_I = 2^{-24}min{δ_D, θ_U}` after `β` and `C_I`, `γ_U`
+Two points remain. (1) Upstream chooses `δ_I = 2^{-24}min{δ_D, θ_U}` after `β` and `C_I`, `γ_U`
 after the block size `m_M` of the walk sequence, whereas the Core chooses the rate from `L` and
-`G` and the constants from `L`, `G` and `β` (`lem:unit-second-entry`); (2) `seProper_useAtFams`
-gives `lem:second-entry`(i) for the concrete family at `γb` on `VOk G`, whereas admissibility
-on a walk for `𝔔_{ΓX}` need not give `𝐔 ∈ G^c` and antisymmetry of `K` everywhere; (3) upstream's
+`G` and the constants from `L`, `G` and `β` (`lem:unit-second-entry`); (2) upstream's
 `WalkFamilies.UnitInverseWalksStatementT3` gives the family only for coordinate settings of
 radius `rM ≤ rMax`, with `rMax` depending on `L`, whereas this statement takes every `rM > 0`.
 A larger radius weakens the bound `A_small` on the forms `A_c` and so admits more settings.
@@ -280,11 +279,8 @@ theorem exists_walkNumbers_isSecondEntryWalks :
       ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
         Set.univ), ∀ Sb ⊆ bStarO S n, ∃ F : DataFamily hD (200 * S.L) N,
         IsSecondEntryWalks hG Sb (d₀.qGamX G hM hR n γ β) d₀.aw rM (CI * γ) δ F := by
-  -- Use (ii) of `USEBody` at the walk setting. For the pair property, the bridge needs
-  -- the Landau remainder on all locally admissible quadruples. The order of constants
-  -- and the range of radii remain open as well.
-  have _ := @seProper_useAtFams
-  have _ := @WalkTermFamily.isPairFunction_of_seProper.{0, 0}
+  -- At the constants and radius of the step, use (ii) of `USEBody` with these same terms.
+  have _ := @isPairFunction_useAtFams
   have _ := @WalkFamilies.unit_second_entry_T''
   have _ := @WalkFamilies.unit_inverse_walks_T3
   have _ := @WalkFamilies.unit_lattice_v_T'
@@ -327,15 +323,14 @@ numbers and a smaller rate (`IsResolventWalks.mono`).
 
 Upstream's `WalkFamilies.unit_second_entry_T''`(iii) uses the family `uipKR` of
 `WalkFamilies.unit_inverse_walks_T3`(iv), as in `WalkFamilies.unit_lattice_v_T'`(b).
-This input has `PresLie` by (iv) and `IsPairFunction` by `isPairFunction_uipKR`.
-`USEBody` passes `PresLie` to the resolvent, and `seProper_resolvent` reduces the pair
-property to that of the difference family.
+The zero-current inverse has `PresLie` by (iv), which `USEBody` passes to the resolvent.
+`isPairFunction_useAtResolvent` proves the pair property of the resulting family at every
+parameter, using `isPairFunction_uipKR` and the difference family.
 
 Three points remain. (1) Upstream chooses the constant and rate after `β` and `γ_U` after the
 block size `m_M` of the walk sequence, whereas the Core chooses the constant and rate from `L`
 and `G` and `γ_U` from `L`, `G` and `β`; (2) `IsResolventWalks.of_isWalkFamily` requires
-compression of each term and `lem:second-entry`(i) on all locally admissible quadruples,
-with the same gap at `VOk G` as in `exists_walkNumbers_isSecondEntryWalks`; (3) upstream
+compression of each term by `1_S` on both sides; (3) upstream
 gives the interval `[0, γ_r]` only for the `γ_r` of `eq:unit-inverse-constants` and coordinate
 settings only for `rM ≤ rMax` (`WalkFamilies.UnitInverseWalksStatementT3`), whereas this
 statement takes every `γ_r ≥ γ₀` and every `rM > 0`. The larger radii admit more settings
@@ -348,13 +343,9 @@ theorem exists_walkNumbers_isResolventWalks :
       ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
         Set.univ), ∀ Sb ⊆ bStarO S n, ∃ F : DataParamFamily hD (200 * S.L) N,
         IsResolventWalks hG Sb (d₀.qGamX G hM hR n γ β) d₀.aw rM γr Cinv δ F := by
-  -- Restrict the zero-current inverse to 𝔔_{ΓX} by `IsPairFunction.mono`, then use
-  -- `seProper_resolvent` with the difference family. The restriction to VOk, compression,
-  -- the order of constants and the ranges of γ_r and rM remain open.
-  have _ := @isPairFunction_uipKR
-  have _ := @seProper_useAtFams
-  have _ := @seProper_resolvent.{0}
-  have _ := @WalkTermFamily.isPairFunction_iff_seProper.{0, 0}
+  -- Use (iii) of `USEBody` with the restriction from the zero-current domains.
+  have _ := @isPairFunction_useAtResolvent
+  have _ := @WalkNumbers.qGamX_subset_qGam'
   have _ := @WalkFamilies.unit_second_entry_T''
   have _ := @WalkFamilies.unit_inverse_walks_T3
   have _ := @WalkFamilies.unit_lattice_v_T'

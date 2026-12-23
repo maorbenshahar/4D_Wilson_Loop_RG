@@ -251,10 +251,10 @@ omit [NeZero N] in
 /-- **The terms of `𝒜(x) ∪ ℬ(x)` depend on the second entry only** (`lem:second-entry`(i)) if
 those of `F₀` and `F₁` do. -/
 theorem isPairFunction_shiftedNeumannFamily {F₀ F₁ : DataFamily hD RW N}
-    (hF₀p : F₀.IsPairFunction 𝔔) (hF₁p : F₁.IsPairFunction 𝔔) (c₀ c₁ c₂ c₃ x : ℝ) :
-    ((shiftedNeumannFamily F₀ F₁ Sb c₀ c₁ c₂ c₃).eval x).IsPairFunction 𝔔 := by
-  have hA : ((shiftedZeroFamily F₀ c₀).eval x).IsPairFunction 𝔔 := (hF₀p.smul _).chains.smul _
-  have hF0 : ((resolventZeroFamily F₀ Sb c₀).eval x).IsPairFunction 𝔔 :=
+    (hF₀p : F₀.IsPairFunction G 𝔔) (hF₁p : F₁.IsPairFunction G 𝔔) (c₀ c₁ c₂ c₃ x : ℝ) :
+    ((shiftedNeumannFamily F₀ F₁ Sb c₀ c₁ c₂ c₃).eval x).IsPairFunction G 𝔔 := by
+  have hA : ((shiftedZeroFamily F₀ c₀).eval x).IsPairFunction G 𝔔 := (hF₀p.smul _).chains.smul _
+  have hF0 : ((resolventZeroFamily F₀ Sb c₀).eval x).IsPairFunction G 𝔔 :=
     ((unitDataFamily_isPairFunction 𝔔).smul _).union hA
   exact hA.union (hF0.comp ((hF₁p.smul _).comp hF0).chains)
 
@@ -379,10 +379,10 @@ less `x^{-1}1_S` on `[γ_r, ∞)` with the constants `(x^{-2}C'_{log}, 0, δ_I/8
 theorem isShiftedResolventWalksOn_shiftedNeumannFamily
     (hsep : 27 * ((20 + 2 * RW) * (𝕋).L) ≤ (𝕋).R) {CU δU B₁ δI γr θ : ℝ}
     {F₀ F₁ : DataFamily hD RW N} (hF₀ : IsDataFamilyOn hG Sb 𝔔 CU δU F₀)
-    (hF₀p : F₀.IsPairFunction 𝔔)
+    (hF₀p : F₀.IsPairFunction G 𝔔)
     (hexp₀ : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
       F₀.IsExpansion Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb))
-    (hF₁ : IsDataFamilyOn hG Sb 𝔔 B₁ δI F₁) (hF₁p : F₁.IsPairFunction 𝔔)
+    (hF₁ : IsDataFamilyOn hG Sb 𝔔 B₁ δI F₁) (hF₁p : F₁.IsPairFunction G 𝔔)
     (hexp₁ : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
       F₁.IsExpansion Φ
         (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb))

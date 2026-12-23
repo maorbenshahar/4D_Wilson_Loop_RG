@@ -178,9 +178,10 @@ theorem unitDataFamily_mapsToOn {G : GaugeGroup N} (hG : G.LieInput)
 omit [NeZero N] in
 /-- The terms of the family of the identity do not depend on the quadruple
 (`lem:second-entry`(i)). -/
-theorem unitDataFamily_isPairFunction (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)) :
-    (unitDataFamily hD RW Sbs).IsPairFunction 𝔔 :=
-  fun _ _ _ _ _ _ ↦ rfl
+theorem unitDataFamily_isPairFunction {G : GaugeGroup N}
+    (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)) :
+    (unitDataFamily hD RW Sbs).IsPairFunction G 𝔔 :=
+  fun _ _ _ _ _ _ _ _ ↦ rfl
 
 end Unit
 
