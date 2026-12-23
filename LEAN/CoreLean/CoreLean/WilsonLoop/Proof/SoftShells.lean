@@ -10,6 +10,8 @@ import CoreLean.WilsonLoop.Proof.SoftTestFunction
 * `abs_softChi_div_sub_le` bounds the change of a soft test by `δ / κ` using the
   comparison only where at least one cutoff is positive ([WL] `lem:soft-shells`).
 * `softChi_shell_bounds` bounds the change of a passed or failed test ([WL] `lem:soft-shells`).
+* `abs_softProduct_sub_le_sum` and `abs_softProduct_sub_le` give the cost of a product of
+  passed tests with individual and uniform errors, respectively ([WL] `lem:soft-shells`).
 * `abs_one_sub_softProduct_sub_le` and `one_sub_softProduct_pos_iff` give the cost and
   support of a failed product in Core `eq:cascade`.
 * `posPart_sub_le_soft_shell` and `soft_shell_bound` give [WL] `eq:soft-shell-bound` before
@@ -91,6 +93,15 @@ theorem abs_softProduct_sub_le_sum (hκ : 0 < κ) (ht₀ : t ≠ 0) (ht : t ≠ 
   refine (Finset.abs_prod_sub_prod_le s (fun i _ ↦ hχ (f i / t))
     (fun i _ ↦ hχ (g i / t))).trans ?_
   exact Finset.sum_le_sum fun i hi ↦ abs_softChi_div_sub_le hκ ht₀ ht (h i hi)
+
+/-- [WL] `lem:soft-shells` for the all-passed product of `eq:test-function`. -/
+theorem abs_softProduct_sub_le {s : Finset ι} {f g : ι → ℝ≥0∞} {t : ℝ≥0∞} {δ : ℝ≥0}
+    (hκ : 0 < κ) (ht₀ : t ≠ 0) (ht : t ≠ ∞)
+    (h : ∀ i ∈ s, min (f i) (g i) < (1 + ENNReal.ofReal κ) * t →
+      absDiff (f i) (g i) ≤ δ * t) :
+    |softProduct κ t f s - softProduct κ t g s| ≤ s.card * (δ / κ) := by
+  simpa only [Finset.sum_const, nsmul_eq_mul] using
+    abs_softProduct_sub_le_sum (δ := fun _ ↦ δ) hκ ht₀ ht h
 
 /-- A failure of the product in Core `eq:cascade` costs the same sum as a pass
 ([WL] `lem:soft-shells`). The complement is taken after multiplying the cube tests. -/
