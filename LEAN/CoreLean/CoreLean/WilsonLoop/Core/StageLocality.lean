@@ -60,7 +60,9 @@ The separation of `X` and `Y` is only that distinct components are disjoint
   `.dependsOnBonds_stageDeviation`, `.dependsOnBonds_stageDeviationTest`,
   `.dependsOnBonds_stageCoordinateTest`, `.dependsOnBonds_stageTestFactor`,
   `.dependsOnBonds_stageWeight`, `.dependsOnBonds_stageGaugeAverage`: the functions of the stages
-  of `Y` read the data on `𝖣_Y` only; the `_readBonds` forms state it on `B_Y`.
+  of `Y` read the data on `𝖣_Y` only; `.dependsOnBonds_stageWeight_readBonds` and
+  `.dependsOnBonds_stageGaugeAverage_readBonds` state it on `B_Y` for the two weights of the
+  products of the operation.
 * `Label.dependsOnBonds_stageGaugeFixing_of_isUnion`, `Label.dependsOnBonds_stageGaugeFixing`: the
   gauge fixing `𝗀_j` of a stage reads the data of the scale `j` (`bondsUpTo j _ ∩ bondsFrom j`) in
   `W_j^{∼5}` only, with no hypothesis on the component.
@@ -186,10 +188,9 @@ end IsSmallOld
 variable (ℓ) in
 /-- **The bonds `B_Y` on which the functions of a component `Y` depend**: the bonds of the scales
 `≤ n` with both end-centres in `Y`, and all the bonds of the scales `≥ n`.  That the functions of
-`Y` read them only is shown factor by factor; here for the functions of the stages (`χ^{(m)}_Y`,
-`φ_m`, `𝗀_jψ_j`, `θ̄_j`: `IsSmallOld.dependsOnBonds_stageFactor_readBonds` and its neighbours),
-for the box factor `φ_Λ` (`IsSmallOld.dependsOnBonds_boxFactor`, `Core/OperationLocality.lean`)
-and for the whole product `𝐑_Y` (`IsSmallOld.dependsOnBonds_operationProduct`, there).
+`Y` read them only follows from `𝖣_Y ⊂ B_Y` (`Label.dataBonds`, `dataBonds_subset_readBonds`); for
+the whole product `𝐑_Y` it is `IsSmallOld.dependsOnBonds_operationProduct`
+(`Core/OperationLocality.lean`).
 The groups of the other components fix the data on them
 (`Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`).  This formalises the "different bonds" of
 the Core in the proof of `lem:r-decomposition`.  Not to be confused with
@@ -201,9 +202,6 @@ def readBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
 theorem bondsUpTo_subset_readBonds {m : ℕ} (hm : m ≤ n) :
     C.bondsUpTo m ((C.pi n ℓ.ord_le).unionSites Y) ⊆ ℓ.readBonds Y :=
   (Scales.bondsUpTo_mono hm Subset.rfl).trans Set.subset_union_left
-
-theorem bondsFrom_subset_readBonds : C.bondsFrom n ⊆ ℓ.readBonds Y :=
-  Set.subset_union_right
 
 variable (ℓ) in
 /-- **The bonds `𝖣_Y` within a component `Y` on which a term has its data**: the bonds of `T^{(j)}`,
@@ -727,16 +725,6 @@ theorem dependsOnBonds_stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n)
     (hX.dependsOnBonds_stageWeight hL 𝔫 m hm A).comp_gauge (ℓ.stageBlockGauge _ X _ hm u)
 
 /-! #### On the bonds `B_X` -/
-
-/-- **`χ^{(m)}_X` reads the data on `B_X` only** (`Label.readBonds`). -/
-theorem dependsOnBonds_cascadeFunction_readBonds (m : ℕ) :
-    Data.DependsOnBonds (hX.cascadeFunction hL 𝔫 m) (ℓ.readBonds X) :=
-  (hX.dependsOnBonds_cascadeFunction hL 𝔫 m).mono dataBonds_subset_readBonds
-
-/-- **`φ_m` reads the data on `B_X` only** (`Label.readBonds`). -/
-theorem dependsOnBonds_stageFactor_readBonds (m : ℕ) (hm : P.oldOrder n + m < n) :
-    Data.DependsOnBonds (hX.stageFactor hL 𝔫 m hm) (ℓ.readBonds X) :=
-  (hX.dependsOnBonds_stageFactor hL 𝔫 m hm).mono dataBonds_subset_readBonds
 
 /-- **`𝗀_jψ_j` reads the data on `B_X` only** (`Label.readBonds`). -/
 theorem dependsOnBonds_stageWeight_readBonds (m : ℕ) (hm : P.oldOrder n + m < n)
