@@ -253,8 +253,7 @@ theorem supportedRegularField_freeMinimiser
     (hB : 0 ≤ B₃) (hV : C.PlaqSmallOn n hn Z ε V) (hε : ε ≤ P.a₁v) :
     SupportedRegularField (P.freeSeq n hn Z).toSeqDom P.hG
       (Site.cast (P.freeSeq n hn Z).size_eq_N0 '' (Z : Set (Site C.size)))
-      ((P.freeMinimiser 𝔱 n hn Z V).toSupported (P.freeSeq n hn Z).toSeqDom
-        (P.freeSeq n hn Z).size_eq_N0) (B₃ * ε) := by
+      (P.freeSupported 𝔱 n hn Z V) (B₃ * ε) := by
   have hd : P.IsFreeDefined 𝔱 n hn Z V :=
     h.isFreeDefined_of_plaqSmallOn H.toMinimiserUniquenessHyp hV hε
   have h₀ := h.plaqSmallOn_nonneg hV
@@ -293,8 +292,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
     500 * Real.sqrt N * C.M * C.R n * ε ≤ min (Cd * εs) r → ε ≤ εs →
     let D := (K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z
     ∃ w A₀, IsFreeHessianBase G D.toSeqDom (Site.cast D.size_eq_N0 '' (Z : Set (Site C.size)))
-      (((K.cubeTestParams hr hG C eMc heMc).freeMinimiser 𝔱 n hn Z V).toSupported
-        D.toSeqDom D.size_eq_N0)
+      ((K.cubeTestParams hr hG C eMc heMc).freeSupported 𝔱 n hn Z V)
       (500 * Real.sqrt N * B₆ * C.M * C.R n * ε) w (AdF1 w A₀) := by
   obtain ⟨Cd, εs, B₆, ϱ, hd, he, h6, H⟩ := hbg.exists_supported_move_one hB₃ K.a₀v_pos ha
   refine ⟨Cd, min εs K.a₁v, B₆, ϱ, hd, lt_min he K.a₁v_pos, min_le_right _ _, h6, ?_⟩

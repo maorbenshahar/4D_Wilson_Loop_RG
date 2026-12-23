@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.DataActionBracket
 import CoreLean.WilsonLoop.Core.FreeHessianDisc
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.ReblockInvariance
@@ -61,19 +62,17 @@ theorem IsFreeHessianDisc.sub_le {f : ℂ → ℂ} {σ a₂ M : ℝ}
     (fun z hz ↦ h.norm_le z (hball z hz))).trans_eq (by field_simp)
 
 /-- The error allowed in the comparison by the second inequality of
-`eq:free-hessian-smallness`. It also puts `1` in the disc, as `K ≥ 1` and `ℓ ≥ 1`
+`eq:free-hessian-smallness`. It also puts `1` in the disc, as `16 K ℓ⁴ ≥ 1`
 for `K = C_K` (`B₁ ≥ 1`, `c₁ ≥ 1`) and `ℓ = 100 M`. -/
 theorem IsFreeHessianDisc.sub_le_of_small {f : ℂ → ℂ} {σ a₂ K d ℓ : ℝ}
     (h : IsFreeHessianDisc f σ a₂ (K * d)) (ha : 0 < a₂) (hσ : 0 ≤ σ)
-    (hK : 1 ≤ K) (hd : 0 ≤ d) (hℓ : 1 ≤ ℓ) (hsmall : 16 * K * σ * ℓ ^ 4 ≤ a₂) :
+    (hK : 1 ≤ 16 * K * ℓ ^ 4) (hd : 0 ≤ d) (hsmall : 16 * K * σ * ℓ ^ 4 ≤ a₂) :
     ‖f 1 - f 0‖ ≤ (8 * ℓ ^ 4)⁻¹ * d := by
-  have h₁ : σ ≤ a₂ := by
-    refine le_trans ?_ hsmall
-    calc σ = 1 * σ * 1 := by ring
-      _ ≤ 16 * K * σ * ℓ ^ 4 := by
-        gcongr
-        · linarith
-        · exact one_le_pow₀ hℓ
+  have hℓ : 0 < ℓ ^ 4 := by
+    refine lt_of_le_of_ne (by positivity) fun h ↦ ?_
+    rw [← h] at hK
+    norm_num at hK
+  have h₁ : σ ≤ a₂ := (le_mul_of_one_le_left hσ hK).trans (le_trans (le_of_eq (by ring)) hsmall)
   refine (h.sub_le ha hσ h₁).trans ?_
   rw [div_le_iff₀ ha, mul_assoc _ d a₂, le_inv_mul_iff₀ (by positivity : 0 < 8 * ℓ ^ 4)]
   exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left hsmall hd)
@@ -170,8 +169,7 @@ theorem exists_freeHessianComparison [CompactSpace G.carrier]
     ∀ j ≤ S.k, ∀ δ : Fin 4 × Site (S.cellNum j) → LieSpace hG,
     IsFreeHessianDisc
       (freeHessianPairing (S := D.toSeqDom) hG ΩD (oneC.gauge w) A
-        (freeHessianCurrent (S := D.toSeqDom) hG Ue)
-        ((S.spacing j)⁻¹ • D.layerRows hG j δ))
+        (freeHessianCurrent (S := D.toSeqDom) hG Ue) (D.layerConstraint hG j δ))
       (α + β) a₂ (8 * Real.sqrt N * B₁ * summationC1 L (1 / 2) δ₁ * ∑ b, ‖δ b‖ ^ 2) := by
   obtain ⟨a₂, δ₁, B₁, ha, hδ, hB, H⟩ := exists_freeHessianDisc hL hR hT
   refine ⟨a₂, δ₁, B₁, ha, hδ, hB, ?_⟩
