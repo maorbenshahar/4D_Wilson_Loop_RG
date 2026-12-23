@@ -429,11 +429,7 @@ theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n)
     {Φ : GField G (C.cellNum n) → E} (hΦm : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε)) :
+    (hreg : T.StepRegionRegular Φ) :
     ∑ Ω : ℓ.newRegions hk, ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, ∑ Λ,
         ∫⁻ Vout, ∫⁻ w, ∫⁻ Aout, ‖T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout‖ₑ
           ∂volume ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) ≤
@@ -458,8 +454,7 @@ theorem sum_lintegral_enorm_stepTermIntegrand_le {B : BoundaryChangeConstants}
     rw [ENNReal.ofReal_sum_of_nonneg fun R _ ↦ sum_nonneg fun Λ _ ↦ hI Ω R Λ]
     exact Finset.sum_congr rfl fun R _ ↦ (ENNReal.ofReal_sum_of_nonneg fun Λ _ ↦ hI Ω R Λ).symm
   have hid := integral_labelTest_eq_sum_regionChangeTerm T hB hN hΛ ht' hΨm hΨb (hΦu.comp _)
-    (fun σ Vj hne ↦ hreg σ Vj (smul_ne_zero (left_ne_zero_of_smul hne)
-      (norm_ne_zero_iff.1 (right_ne_zero_of_smul hne)))) (f := fun _ ↦ 1) measurable_const
+    hreg.norm (f := fun _ ↦ 1) measurable_const
     ⟨1, fun _ ↦ by simp⟩
   refine (sum_le_sum fun Ω _ ↦ sum_le_sum fun R hR ↦ sum_le_sum fun Λ _ ↦
     T.lintegral_enorm_stepTermIntegrand_le hB hN (hΛ Ω) (mem_powerset.1 hR) ht' Λ hϑ hΦm
@@ -556,7 +551,7 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
   simp_rw [hs.integrand_fibrePoint f]
   exact (T.componentFibre hT f φ).sum_lintegral_enorm_stepTermIntegrand_le hB hN hΛ hϑ ht'
     (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable ⟨M, fun _ ↦ hM _⟩ hφ
-    fun σ Vj hne hσ ↦ hreg.isRegularData_fibre hs hf φ Vj hne σ.region hσ
+    (hreg.stepRegionRegular_componentFibre hs hf hT φ)
 
 /-- **The integrand of each new term is integrable** (Core, `lem:step-term`, `def:density`(iv) and
 `thm:inductive`(i) with its proof, "The positivity of the terms": the new terms are terms of

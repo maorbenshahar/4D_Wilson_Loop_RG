@@ -189,6 +189,26 @@ def regionChangeSum (t' : ℝ≥0∞) (F : GField G (C.cellNum (n + 1)) → ℝ)
 
 end HistoryTests.StepIdentitySetting
 
+/-- **A uniform bound that supplies the field `StepIdentitySetting.isStepReferenceFamily`**
+(Core, `thm:fluctuation-coordinates`, the case of a step). For the mean transports, one bound on
+`ε' = 2 L² (1 + κ_s) ε̂` suffices for all supports, label data and fixed fields. This form applies
+before the setting of `thm:step-identity` has been constructed. -/
+theorem HistoryTests.exists_stepReferenceBound [NeZero N] [ConnectedSpace G.carrier]
+    {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G}
+      (hS : H.MinimiserSetting K hr hG eMc), H.UsesMeanTransports →
+      ∀ {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.R (n + 1)}
+        (W : ∀ Ω : ℓ.newRegions hk, (ℓ.stepSeq hLR Ω).Support K.eM₁ hS.eM₁_le K.R₂)
+        {ε : ℝ}, H.newDataConstant ε ≤ c →
+        ∀ (V : Data G C.toScales) (F : GField G (C.cellNum n)) (Ω : ℓ.newRegions hk)
+          (Vout : ℓ.stepOutBonds Ω → G.carrier),
+          H.IsStepReferenceFamily ℓ hLR Ω (W Ω).sites V ε
+            (GField.glue (ℓ.stepOutBonds Ω) Vout F) := by
+  obtain ⟨c, hc, h⟩ := HistoryTests.exists_isStepReferenceFamily K hr hG
+  refine ⟨c, hc, ?_⟩
+  intro eMc C H hS hm n ℓ hk hLR W ε hε V F Ω Vout
+  exact h H hS hm ℓ hLR Ω (W Ω) V _ hε
+
 /-- **The reference families exist for every data and every fixed field when `ε'` is small**
 (Core, `thm:fluctuation-coordinates`, the case of a step; `exists_isStepReferenceFamily`): for
 numbers `K` of `thm:minimiser` there is `c > 0` such that every setting of `thm:step-identity`
@@ -199,8 +219,8 @@ theorem HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies [NeZ
     ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants}
       {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk),
       H.UsesMeanTransports → H.newDataConstant T.ε ≤ c → T.HasReferenceFamilies := by
-  obtain ⟨c, hc, h⟩ := HistoryTests.exists_isStepReferenceFamily K hr hG
-  exact ⟨c, hc, fun T hm hε V F Ω Vout ↦ h _ T.minimiserSetting hm _ T.hLR Ω (T.W Ω) V _ hε⟩
+  obtain ⟨c, hc, h⟩ := HistoryTests.exists_stepReferenceBound K hr hG
+  exact ⟨c, hc, fun T hm hε ↦ h T.minimiserSetting hm T.W hε⟩
 
 /-! ### `Φ` on the fibres -/
 
@@ -311,6 +331,15 @@ theorem StepDataRegular.isRegularData_fibre
   rw [← hf.data_fibrePoint]
   exact h _ hx hχ Ω (by rwa [toBlock_fibrePoint])
 
+/-- **Regularity on a component fibre** in the form used by `thm:step-identity` and its
+norm estimate (`lem:step-term`). The region of the choice determines the support. -/
+theorem StepDataRegular.stepRegionRegular_componentFibre
+    {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} (h : t.StepDataRegular c T)
+    (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal)
+    (hT : T.HasReferenceFamilies) (φ : f.Fields) :
+    (T.componentFibre hT f φ).StepRegionRegular (f.fibreReducedIntegrand c φ) :=
+  fun σ Vj hne ↦ h.isRegularData_fibre hs hf φ Vj hne σ.region
+
 /-- **The data of a term of an order `n ≥ 1` whose data have a history are regular on `W⁺` with
 the constant `δ̄_n`** (Core, the proof of `lem:step-term`, "The identity of the step", from
 `prop:history-regular`(i)): at the fields of the history set the data have a history (for a term
@@ -383,11 +412,11 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
   filter_upwards [hΦu] with φ hφ
   refine Eq.trans ?_ (integral_labelTest_eq_sum_regionChangeTerm (T.componentFibre hT f φ) hB hN
     hΛ ht' (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
-    ⟨M, fun _ ↦ hM _⟩ hφ (fun σ Vj hne hσ ↦ ?_) hF ⟨cF, hcF⟩)
-  · refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)
-    simp only [StepIdentitySetting.withData_F, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]
-    exact (mul_comm _ _).trans (mul_assoc _ _ _).symm
-  · exact hreg.isRegularData_fibre hs hf φ Vj hne σ.region hσ
+    ⟨M, fun _ ↦ hM _⟩ hφ (hreg.stepRegionRegular_componentFibre hs hf hT φ) hF
+    ⟨cF, hcF⟩)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun Vj ↦ ?_)
+  simp only [StepIdentitySetting.withData_F, Complex.real_smul, smul_eq_mul, Complex.ofReal_mul]
+  exact (mul_comm _ _).trans (mul_assoc _ _ _).symm
 
 end CoreTerm
 
