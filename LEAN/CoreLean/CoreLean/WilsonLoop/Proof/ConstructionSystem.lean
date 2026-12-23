@@ -433,25 +433,20 @@ theorem pow_stoppingIndex_sub_eq (q : ℕ)
 `lem:tube-couplings`). -/
 theorem two_le_log_upper (n : ℕ) : 2 ≤ Real.log (S.tube.upper n) :=
   C.two_le_log_gamma.trans (Real.log_le_log (zpow_pos C.isSmallCoupling.γ_pos _)
-    ((S.tube.gamma_le_lower n).trans (S.tube.lower_le_upper n)))
+    (S.tube.gamma_le_upper n))
 
 /-- `r ≤ β₀ log u_n` ([WL] `lem:tube-cubes`), for every tube of the class of the constants; for the
 tube of the coupling flow this is `ConstructionConstants.r_le_mul_log_upper`. -/
 theorem r_le_mul_log_upper (n : ℕ) : (C.r : ℝ) ≤ C.β₀ * Real.log (S.tube.upper n) :=
-  C.r_le_pstar.trans (C.pstar_le_mul_log.trans (mul_le_mul_of_nonneg_left (Real.log_le_log
-    (zpow_pos C.isSmallCoupling.γ_pos _)
-    ((S.tube.gamma_le_lower n).trans (S.tube.lower_le_upper n)))
-      C.β₀_pos.le))
+  (C.bounds_of_gamma_le_upper S.tube (S.tube.gamma_le_upper n)).1
 
 /-- `b' L ≤ u_n`, that is `ĝ² b' ≤ 1 / L`, from the condition `b^* γ² ≤ 1 / L`. -/
 theorem b'_mul_le_upper (n : ℕ) : S.tube.b' * L ≤ S.tube.upper n :=
-  (mul_le_mul_of_nonneg_right S.tube.b'_le_bUpp (Nat.cast_nonneg L)).trans
-    (C.bUpp_mul_le_gamma_zpow.trans ((S.tube.gamma_le_lower n).trans (S.tube.lower_le_upper n)))
+  (C.bounds_of_gamma_le_upper S.tube (S.tube.gamma_le_upper n)).2.1
 
 /-- The cube sizes of the tube are at least `L` ([WL] `lem:tube-cubes`). -/
 theorem one_le_cubeExp (n : ℕ) : 1 ≤ (C.stoppingDataOf S.tube).cubeExp S.tube.gbar n :=
-  StoppingData.one_le_cubeExp_of_one_lt_log C.one_le_r
-    (by rw [Tube.upper_toStoppingData]; linarith [S.two_le_log_upper n])
+  (C.bounds_of_gamma_le_upper S.tube (S.tube.gamma_le_upper n)).2.2
 
 /-- `log ĝ_j⁻² ≥ 2` ([WL], the proof of `lem:tube-couplings`). -/
 theorem two_le_log_ref (j : ℕ) : 2 ≤ Real.log (S.ref j ^ (-2 : ℤ)) := by
