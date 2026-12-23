@@ -264,9 +264,10 @@ symbols.  The rules for composites and transposes then give the symbols of `Γ`.
 theorem eventually_isRealUnitAverage_levelUnitDataAt_expField (n m j : ℕ) (hj : j ≤ n) :
     ∀ᶠ z in 𝓝 0, IsRealUnitAverage G P.r (P.chainScales n m).L
       (P.levelUnitDataAt n m j hj (expField G.lieInput_of_compactSpace 1 z).toConfig).config
-      (P.levelSets n m j hj).coarse := by
-  obtain ⟨h1, hU, hG⟩ := P.analyticFamilyAt_expField_cast n m
-  exact eventually_isRealUnitAverage_levelUnitData hj hU.continuousFamilyAt h1 hG
+      (P.levelSets n m j hj).coarse :=
+  eventually_isRealUnitAverage_levelUnitData hj
+    (P.analyticFamilyAt_expField_cast n m).continuousFamilyAt (P.expField_cast_zero n m)
+    (.of_forall (P.isGField_expField_cast n m))
 
 /-- The real average near zero along the chain (Core `prop:unit-linearising`(iv)). -/
 theorem eventually_isRealUnitAverage_levelUnitDataAt_expField_atTop (n : ℕ) (j : Fin (n + 1)) :
@@ -400,9 +401,9 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [Connecte
 /-- **The bare form `Γ` is analytic at zero on every torus** (Core `thm:unit-lattice`(iii),
 `def:unit-walks`(iii)). Apply the factorisation theorem along the exponential chart. -/
 theorem analyticAt_bareMapFamily_levelGammaAt (n m j : ℕ) (hj : j ≤ n) :
-    AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j hj)) 0 := by
-  obtain ⟨h1, hU, hG⟩ := P.analyticFamilyAt_expField_cast n m
-  exact analyticAt_starGamma_levelUnitData hj hU h1 hG
+    AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j hj)) 0 :=
+  analyticAt_starGamma_levelUnitData hj (P.analyticFamilyAt_expField_cast n m)
+    (P.expField_cast_zero n m) (.of_forall (P.isGField_expField_cast n m))
 
 /-- **The vertices of the bare form `Γ` at the Bloch waves of the top lattice have symbols**
 (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): in the regime, for every step

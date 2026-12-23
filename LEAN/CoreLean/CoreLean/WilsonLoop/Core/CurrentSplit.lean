@@ -501,7 +501,7 @@ for `(B, c) ↦ 𝓕_𝒪(U(B), c)` on the invariant currents, which is real ana
 (`levelCurrentLogDet_zero`), along `B ↦ J(U(B))`, which is an invariant current near `0`
 (`eventually_coe_windowLevelCurrent`), real analytic at `0`
 (`eventually_analyticAt_levelCurrent_windowConfig`) and vanishes there since `U(0) = 1`
-(`eventually_analyticAt_chainLandauConfig`) and `J(1) = 0` (`levelCurrent_one`); the partial
+(`chainLandauConfig_zero`) and `J(1) = 0` (`levelCurrent_one`); the partial
 derivatives in `c` are the pairings with `Θ` (`levelCurrentPairing_levelCurrentGradient`). -/
 theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -510,9 +510,9 @@ theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
             polarisation fun B ↦ P.windowCurrentVertex n m j hj q B +
               P.windowCurrentLoop n m j hj q B + P.windowCurrentDrift n m j hj q B := by
   filter_upwards [eventually_analyticAt_levelCurrentLogDet_windowConfig,
-    eventually_analyticAt_levelCurrent_windowConfig, eventually_analyticAt_chainLandauConfig,
-    eventually_coe_windowLevelCurrent] with P hF hJ hU hcoe n m j hj q
-  have hU0 : P.windowConfig n m q 0 = 1 := by simpa [windowConfig] using (hU n m).1
+    eventually_analyticAt_levelCurrent_windowConfig, eventually_coe_windowLevelCurrent]
+    with P hF hJ hcoe n m j hj q
+  have hU0 : P.windowConfig n m q 0 = 1 := by simp [windowConfig]
   -- `B ↦ J(U(B))` as an invariant current: of class `C²` at `0`, where it vanishes
   set C := P.invariantLevelCurrents n m j hj q
   set g := P.windowLevelCurrent n m j hj q with hg_def

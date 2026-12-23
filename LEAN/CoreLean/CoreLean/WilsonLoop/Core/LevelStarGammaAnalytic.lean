@@ -201,11 +201,11 @@ end Family
 
 /-- **The star form of the level is analytic in the top field at zero** (Core
 `thm:unit-lattice`(iii), Supplement `S-lem:top-taylor`). The chosen Landau configuration is
-analytic through `1` and locally `G`-valued on every torus (`analyticAt_chainLandauConfig`). -/
+analytic through `1` and locally `G`-valued on every torus. -/
 theorem analyticAt_levelGammaOperator (P : ZeroCouplingSetting G L) (n m : ℕ)
-    (j : Fin (n + 1)) : AnalyticAt ℝ (P.levelGammaOperator n m j) 0 := by
-  obtain ⟨h1, hU, hG⟩ := P.analyticAt_chainLandauConfig n m
-  exact analyticAt_starGamma_levelUnitData j.is_le hU h1 hG
+    (j : Fin (n + 1)) : AnalyticAt ℝ (P.levelGammaOperator n m j) 0 :=
+  analyticAt_starGamma_levelUnitData j.is_le (P.analyticAt_chainLandauConfig n m)
+    (P.chainLandauConfig_zero n m) (P.eventually_isGField_chainLandauConfig n m)
 
 end ZeroCouplingSetting
 
