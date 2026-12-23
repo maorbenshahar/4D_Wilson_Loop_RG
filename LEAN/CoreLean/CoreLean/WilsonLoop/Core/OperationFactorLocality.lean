@@ -175,7 +175,8 @@ datum is the block field, a function of the fields of `X` off the Haar distribut
 theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal) (hf' : f.ComponentLocal)
     (hX : t.label.IsSmallOld P.toOperationParams X) (h : f.nearFields P X x = f.nearFields P X y) :
     Set.EqOn (t.data x).toBond (t.data y).toBond (t.label.dataBonds X) := by
-  rintro ⟨j, b⟩ ⟨hb, -, hbΩ⟩
+  rintro ⟨j, b⟩ hb
+  obtain ⟨hb, hbΩ⟩ := Label.mem_dataBonds.1 hb
   obtain ⟨hj, hjn, hb⟩ := Scales.mem_bondsUpTo_iff_mem_bondsWithin.1 hb
   have hXe : (f.split x).2 X = (f.split y).2 X := congrArg Prod.snd h
   rcases hjn.eq_or_lt with rfl | hjn

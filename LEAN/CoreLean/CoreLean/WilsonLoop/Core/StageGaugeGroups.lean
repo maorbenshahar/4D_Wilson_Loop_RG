@@ -366,13 +366,13 @@ variable {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
 omit [CompactSpace G.carrier] in
 include hX in
-/-- **A function which reads the bonds `𝖣_Y` of a second small and old component `Y` only is
-invariant under the groups `𝒢_j` of `X`**, for every `j < n` (Core, the proof of
-`lem:r-decomposition`: "the groups of different components acting on different bonds";
+/-- **A function which reads the data on the bonds within a second small and old component `Y` only,
+up to the scale `n`, is invariant under the groups `𝒢_j` of `X`**, for every `j < n` (Core, the
+proof of `lem:r-decomposition`: "the groups of different components acting on different bonds";
 `IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOnBonds`). -/
 theorem isStageInvariant_of_dependsOnBonds {α : Type*} {F : Data G C.toScales → α}
     (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
-    (hF : Data.DependsOnBonds F (ℓ.dataBonds Y)) :
+    (hF : Data.DependsOnBonds F (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y))) :
     ℓ.IsStageInvariant P.toOperationParams X j hj F :=
   hX.apply_stageGaugeTransform_eq_of_dependsOnBonds hF hY hXY
 
@@ -391,7 +391,8 @@ theorem isStageInvariant_operationGaugeProduct_of_ne (hY : ℓ.IsSmallOld P.toOp
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hY.operationGaugeProduct hL 𝔫 R s V A :=
   hX.isStageInvariant_of_dependsOnBonds hY hXY <|
-    hY.dependsOnBonds_operationProduct hL 𝔫 (hY.dependsOnBonds_stageWeight hL 𝔫) R s A
+    (hY.dependsOnBonds_operationProduct hL 𝔫 (hY.dependsOnBonds_stageWeight hL 𝔫) R s A).mono
+      dataBonds_subset_bondsUpTo
 
 include hX in
 /-- **`P_Y` of a small and old component `Y ≠ X` is invariant under the groups `𝒢_j` of the small
@@ -406,8 +407,9 @@ theorem isStageInvariant_operationAverageProduct_of_ne (hY : ℓ.IsSmallOld P.to
     (A : (j : ℕ) → Form1 N (C.cellNum j)) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hY.operationAverageProduct hL 𝔫 R s V A :=
-  hX.isStageInvariant_of_dependsOnBonds hY hXY <| hY.dependsOnBonds_operationProduct hL 𝔫
-    (hY.dependsOnBonds_stageGaugeAverage hL 𝔫) R s A
+  hX.isStageInvariant_of_dependsOnBonds hY hXY <|
+    (hY.dependsOnBonds_operationProduct hL 𝔫 (hY.dependsOnBonds_stageGaugeAverage hL 𝔫) R s A).mono
+      dataBonds_subset_bondsUpTo
 
 end IsSmallOld
 
