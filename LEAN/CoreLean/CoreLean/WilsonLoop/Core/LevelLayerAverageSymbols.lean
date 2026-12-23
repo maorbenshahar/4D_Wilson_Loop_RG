@@ -61,13 +61,11 @@ theorem levelLayerAverageAt_eq (hj : j ≤ n) (U : Config N (P.levelSize n m 0))
     P.levelLayerAverageAt n m j hj U =
       (((P.isFull_levelSeq n m j hj).lbondL2 h𝔤).trans
         (P.levelUnitForm1L2 n m j hj).symm).toLinearMap ∘ₗ
-      LieSpace.compressL2 h𝔤 ((Qseq (P.levelSeq n m j hj) (Average.InBall P.r) Average.logU U ∘ₗ
-        (LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
-          (Site (P.levelSize n m 0))).toLinearMap).restrictScalars ℝ) := by
-  unfold levelLayerAverageAt PairConcrete.layerAverageL2
+      layerAverageL2 (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r) Average.logU U := by
+  unfold levelLayerAverageAt
   simp only [levelUnitDataAt, levelUnitData_pair, pairData, Config.cast_cast]
-  exact congrArg (fun V ↦ _ ∘ₗ LieSpace.compressL2 h𝔤 ((Qseq (P.levelSeq n m j hj)
-    (Average.InBall P.r) Average.logU V ∘ₗ _).restrictScalars ℝ)) (Config.cast_rfl U)
+  exact congrArg (fun V ↦ _ ∘ₗ layerAverageL2 (P.levelSeq n m j hj) h𝔤
+    (Average.InBall P.r) Average.logU V) (Config.cast_rfl U)
 
 /-- The bare average is real analytic at zero on each torus (Core
 `prop:relative-average-order`(i), `def:operators`(i)). -/
@@ -94,7 +92,9 @@ theorem levelLayerAverageAt_apply (hj : j ≤ n) (U : Config N (P.levelSize n m 
         (Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
           (Average.InBall P.r) Average.logU U j (LieSpace.valForm1L2 h𝔤 _ f) d.1
             (ofs (P.towerTranslationHom n m j a) fun i ↦ blockOffset _ (d.2 i))) := by
-  rw [levelLayerAverageAt_eq, (P.isFull_levelSeq n m j hj).Qseq_eq
+  have h := P.levelLayerAverageAt_eq hj U
+  unfold layerAverageL2 at h
+  rw [h, (P.isFull_levelSeq n m j hj).Qseq_eq
     (Average.InBall P.r) Average.logU U,
     P.levelBondChart_eq_map_towerBondChart n m j hj]
   rw [levelUnitForm1L2, LieSpace.castForm1L2, LinearIsometryEquiv.piLpCongrLeft_symm]

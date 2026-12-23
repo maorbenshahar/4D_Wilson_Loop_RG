@@ -410,6 +410,7 @@ import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 import CoreLean.WilsonLoop.Core.FullSeqLayers
 import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
 import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
+import CoreLean.WilsonLoop.Core.FullSeqTranspose
 import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation

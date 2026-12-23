@@ -17,9 +17,13 @@ for the `ℓ²` scalar product is `a⁴` times the gradient for the pairing.
 * `CoreLean.GaugeGroup.LieSpace.inner_eq_re_pair1_one`: `⟪f, f'⟫ = Re ⟨val f, val f'⟩_1`.
 * `CoreLean.GaugeGroup.LieSpace.re_pairForm1_valForm1L2`: `Re ⟨val f, val f'⟩_a = a⁴ ⟪f, f'⟫`
   for a real spacing `a`.
-* `GaugeGroup.LieSpace.re_wpair_valL2` computes the pairing with a projected second input.
-* `CoreLean.GaugeGroup.LieSpace.re_wpair_const_valL2`: `Re Σ_i w tr(f(i) g(i)) = w ⟪f, g⟫` for the
-  weighted pairing with a constant real weight.
+* `CoreLean.GaugeGroup.LieSpace.re_ntr_val_mul`: `Re tr X A = ⟪X, proj A⟫` for `X ∈ 𝔤`.
+* `CoreLean.GaugeGroup.LieSpace.re_wpair_valL2`:
+  `Re Σ_i w_i tr f(i) A(i) = Σ_i w_i ⟪f(i), proj A(i)⟫` for the weighted pairing with real weights
+  and an arbitrary second argument.
+* `CoreLean.GaugeGroup.LieSpace.re_wpair_const_valL2_proj`: `Re Σ_i w tr f(i) A(i) = w ⟪f, proj A⟫`
+  for a constant real weight, and `CoreLean.GaugeGroup.LieSpace.re_wpair_const_valL2`:
+  `Re Σ_i w tr f(i) g(i) = w ⟪f, g⟫` for `𝔤`-valued functions.
 * `CoreLean.GaugeGroup.LieSpace.compressL2_restrictScalars_eq_smul_adjoint`: the real compression
   of the transpose of `T` for the pairings with constant weights `a`, `b` is `b / a` times the
   adjoint of that of `T`.
@@ -32,6 +36,8 @@ for the `ℓ²` scalar product is `a⁴` times the gradient for the pairing.
 namespace CoreLean
 
 variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- **The pairing at the spacing `a` is `a⁴` times the pairing at the spacing `1`.** -/
 theorem pair1_eq_pow_mul_pair1_one {n : ℕ} [NeZero n] (a : ℂ) (A A' : Form1 N n) :
@@ -66,8 +72,6 @@ theorem re_pairForm1_valForm1L2 (a : ℝ) (f f' : L2 hG (Fin 4 × Site n)) :
 
 open scoped RealInnerProductSpace
 
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
 /-- **The real part of `tr X A` for `X ∈ 𝔤` is the scalar product of `X` with the projection of
 `A`**, the elements of `𝔤` being Hermitian (`inner_proj`). -/
 theorem re_ntr_val_mul (X : LieSpace hG) (A : Mat) : (ntr (val X * A)).re = ⟪X, proj hG A⟫ := by
@@ -81,8 +85,9 @@ theorem re_wpair_valL2 {ι : Type*} [Fintype ι] (w : ι → ℝ) (f : LieSpace.
   simp only [ConcretePairing.wpair_apply, Complex.re_sum, Complex.re_ofReal_mul, valL2_apply,
     re_ntr_val_mul]
 
-/-- With constant weight the real trace pairing reads the orthogonal projection
-of the second input, even for arbitrary matrix values (Core `eq:pairing`). -/
+/-- **The real part of the pairing with a constant real weight `w` and a `𝔤`-valued function**:
+`Re Σ_i w tr f(i) A(i) = w ⟪f, proj A⟫` for an arbitrary matrix-valued `A` (Core `eq:pairing`,
+`re_wpair_valL2`). -/
 theorem re_wpair_const_valL2_proj {ι : Type*} [Fintype ι] (w : ℝ) (f : L2 hG ι) (A : ι → Mat) :
     (ConcretePairing.wpair (fun _ ↦ (w : ℂ)) (valL2 hG ι f) A).re =
       w * inner ℝ f (projL2 hG ι A) := by
@@ -102,8 +107,8 @@ the weighted trace pairings `Σ_i a tr` and `Σ_k b tr` with constant real weigh
 real compression of `T'` is `b / a` times the adjoint of that of `T`
 (`re_wpair_const_valL2_proj`). -/
 theorem compressL2_restrictScalars_eq_smul_adjoint {ι κ : Type*} [Fintype ι] [Fintype κ]
-    {T : (ι → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (κ → Matrix (Fin N) (Fin N) ℂ)}
-    {T' : (κ → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (ι → Matrix (Fin N) (Fin N) ℂ)}
+    {T : (ι → Mat) →ₗ[ℂ] (κ → Mat)}
+    {T' : (κ → Mat) →ₗ[ℂ] (ι → Mat)}
     {a b : ℝ} (ha : a ≠ 0)
     (h : ∀ g f, ConcretePairing.wpair (fun _ ↦ (a : ℂ)) (T' g) f =
       ConcretePairing.wpair (fun _ ↦ (b : ℂ)) g (T f)) :

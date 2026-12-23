@@ -23,6 +23,8 @@ weights `𝖺 a_c^{-2}` of the constraint are the constant `𝖺 a_p^{-2}`, so t
   at `U = 1`, the current `0`, on the torus.
 * `Lattices.SeqDom.IsFull.compressL2_constraintMul`: **`𝖺 a_c^{-2} = 𝖺 a_p^{-2}`** on a full
   sequence.
+* `Lattices.SeqDom.IsFull.compressL2_blockOperator_eq_sub`: **the operator of the block term is
+  `(Q G_1 Q^*)⁻¹ - 𝖺 a_p^{-2}`** on a full sequence, at every pair.
 * `Lattices.SeqDom.IsFull.compressL2_blockOperator_one`:
   **`(Q G_1 Q^*)⁻¹ - 𝖺 = (Q̃ Δ_𝖺⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`**.
 
@@ -106,8 +108,9 @@ theorem compressL2_constraintMul :
     rfl
   rw [e, compressL2_mulW_const]
 
-/-- The constraint in Core `eq:unit-form` subtracts a scalar on every full sequence,
-at any configuration. -/
+/-- **The operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of Core `eq:unit-form` has the real
+compression `((Q G_1 Q^*)⁻¹)_ℝ - 𝖺 a_p^{-2}`** on a full sequence of the order `p`, at every pair
+(`compressL2_constraintMul`): the constraint subtracts a scalar. -/
 theorem compressL2_blockOperator_eq_sub :
     compressL2 hG ((blockOperator hG S d).restrictScalars ℝ) =
       compressL2 hG ((blockFormInverse hG S d).restrictScalars ℝ) -
