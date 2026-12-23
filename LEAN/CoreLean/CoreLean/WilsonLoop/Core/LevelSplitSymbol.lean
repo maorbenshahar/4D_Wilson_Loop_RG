@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelSplitBounds
+import CoreLean.WilsonLoop.Core.LevelSplitVertexFamilies
 import CoreLean.WilsonLoop.Core.TopIntegralBound
 
 /-!
@@ -24,8 +25,8 @@ invertible at `p' ≢ 0`, so its integrand has the symbol of the trace formula
 The three families are vertex families by the rules of the vertex families
 (`Core/LevelGaugeVertexFamilies.lean`, `Core/LevelSplitVertexFamilies.lean`), from the families
 of `D̄_j(U(B))`, `Q_j(U(B))` and the Feynman operator of the cosets
-(`Core/LevelCovarianceVertexFamilies.lean`), whose vertices have symbols by the sorried leaves
-there.  Their symbols at `0` are those of the operators at `U = 1`: `σ(p)^* σ(p)` for `Γ₀(1)`
+(`Core/LevelCovarianceVertexFamilies.lean`). Their symbols at `0` are those of the operators at
+`U = 1`, namely `σ(p)^* σ(p)` for `Γ₀(1)`
 (`levelLaplacianSymbol`), `1` for `A₂(1)`, and `(1 - R) δ (1 - R) + R` for `A₁(1)`, `δ` the symbol
 of the transverse form `Δ̃_j(1)`.
 
@@ -33,9 +34,9 @@ of the transverse form `Δ̃_j(1)`.
 
 * `ZeroCouplingSetting.isTorusSymbolAlong_blochFibre_extend_cosetLevelLaplacian_one`: the symbol
   `σ^*σ` of `Γ₀(1)`.
-* `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelSplitIntegrand`: the integrand of
-  the split has a symbol along the chain.
-
+* `eventually_exists_isTorusSymbolAlong_levelSplitIntegrand` constructs a symbol at each level.
+* `eventually_norm_le_of_isTorusSymbolAlong_levelSplitIntegrand` bounds every top-level
+  symbol on the regular set by the weight in `S-eq:top-integral`, given the fibre estimates.
 * `eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`: the
   bounds of `S-prop:top-level` (c)–(e) on every symbol of the integrand of the top level,
   from the finite-volume estimates (`eventually_hasTopLevelBounds`, still open).
@@ -102,6 +103,155 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelLaplacian_one (n j : ℕ)
 
 end One
 
+/-! ### The trace formula at any level -/
+
+local notation "sites" n:max j:max => (Fin 4 → Fin (L ^ (n + 1 - j)))
+local notation "bonds" n:max j:max => (Fin 4 × sites n j)
+local notation "symbols" D:max =>
+  VertexSymbols (LieSpace G.lieInput_of_compactSpace) D 𝔤ᶜ D 𝔤ᶜ
+
+/-- The three vertex families and their invertibility data for `S-eq:top-split`.
+These are independent of the finite-volume estimates. -/
+private structure LevelSplitSymbols (P : ZeroCouplingSetting G L) (n j : ℕ) (hj : j ≤ n + 1) where
+  form : symbols (bonds n j)
+  proj : symbols (bonds n j)
+  lap : symbols (sites n j)
+  form_family : IsVertexFamilyAlong atTop
+    (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ P.towerBondChart n m j hj)
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+    (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+    (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+    (fun m q ↦ P.levelSplitFormFamily n m q j) form
+  proj_family : IsVertexFamilyAlong atTop
+    (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ P.towerBondChart n m j hj)
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
+    (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+    (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+    (fun m q ↦ P.levelSplitProjFamily n m q j) proj
+  lap_family : IsVertexFamilyAlong atTop
+    (fun m ↦ P.towerChart n m j hj) (fun m ↦ P.towerChart n m j hj)
+    (fun m ↦ cellForm (Site (P.levelSize n m j))) (fun m ↦ cellForm (Site (P.levelSize n m j)))
+    (fun m ↦ siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+    (fun m ↦ siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
+    (fun m q ↦ P.levelLaplacianFamily n m q j) lap
+  form_unit : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelSplitFormFamily n m q j 0)
+  proj_unit : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelSplitProjFamily n m q j 0)
+  lap_unit : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelLaplacianFamily n m q j 0)
+  form_inv : ∀ p, 0 < momentumDist p → IsUnit (form.f₀ p)
+  proj_inv : ∀ p, 0 < momentumDist p → IsUnit (proj.f₀ p)
+  lap_inv : ∀ p, 0 < momentumDist p → IsUnit (lap.f₀ p)
+
+private theorem eventually_nonempty_levelSplitSymbols [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
+      Nonempty (LevelSplitSymbols P n j hj) := by
+  filter_upwards [eventually_exists_isVertexFamilyAlong_levelSplitFormFamily,
+    eventually_exists_isVertexFamilyAlong_levelSplitProjFamily,
+    eventually_exists_isVertexFamilyAlong_levelLaplacianFamily,
+    eventually_analyticAt_chainLandauConfig]
+    with P h₁ h₂ h₃ hA n j hj
+  obtain ⟨s₁, hs₁, hv₁⟩ := h₁ n j hj
+  obtain ⟨s₂, hs₂, hv₂⟩ := h₂ n j hj
+  obtain ⟨s₃, hs₃, hv₃⟩ := h₃ n j hj
+  exact ⟨{
+    form := s₁
+    proj := s₂
+    lap := s₃
+    form_family := hv₁
+    proj_family := hv₂
+    lap_family := hv₃
+    form_unit := .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+      (isUnit_cosetLevelSplitForm_one _ _ hj)
+    proj_unit := .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+      (isUnit_cosetLevelSplitProj_one _ _ hj)
+    lap_unit := .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+      (isUnit_cosetLevelLaplacian_one _ _ hj)
+    form_inv := hs₁
+    proj_inv := by
+      rw [hs₂]
+      exact fun _ _ ↦ isUnit_one
+    lap_inv := by
+      rw [hs₃]
+      exact fun _ hp ↦ P.isUnit_levelLaplacianSymbol n j hp }⟩
+
+local notation "traceOf" s:max q:max p:max =>
+  oneLoopSymbol (fun p ↦ Ring.inverse (VertexSymbols.f₀ s p))
+    (VertexSymbols.s₁ s) (VertexSymbols.s₁' s) (VertexSymbols.s₂ s) q p
+
+private theorem LevelSplitSymbols.isTorusSymbolAlong {P : ZeroCouplingSetting G L} {n j : ℕ}
+    {hj : j ≤ n + 1} (s : LevelSplitSymbols P n j hj) :
+    IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
+      (fun m q' q ↦ P.levelSplitIntegrand n m q j (planeWave q')) fun q p ↦
+        (1 / 2 : ℝ) • traceOf (s.form) q p + (-1 / 2 : ℝ) • traceOf (s.proj) q p +
+          (-1 / 2 : ℝ) • traceOf (s.lap) q p := by
+  have i₁ := s.form_family.isTorusSymbolAlong_blochFibreIntegrand_ringInverse s.form_unit s.form_inv
+  have i₂ := s.proj_family.isTorusSymbolAlong_blochFibreIntegrand_ringInverse s.proj_unit s.proj_inv
+  have i₃ := s.lap_family.isTorusSymbolAlong_blochFibreIntegrand_ringInverse s.lap_unit s.lap_inv
+  exact ((i₁.const_smul (1 / 2 : ℝ)).add (i₂.const_smul (-1 / 2 : ℝ))).add
+    (i₃.const_smul (-1 / 2 : ℝ))
+
+/-- **The integrand of the split has a symbol along the chain** (Supplement `S-sec:symbols`,
+"Symbols": "the second-order coefficient in `t` of each quantity of this section, restricted to
+`X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`, where `𝓜` is the one-loop integrand of its Bloch form
+… For `N` larger than the ranges of the local operators the fibre of each operator at `U = 1` is
+its infinite-volume symbol"; `S-eq:top-split`): in the regime, for every step `n + 1` and level
+`j ≤ n + 1`, the one-loop integrand of the split (`levelSplitIntegrand`) has a symbol `𝓜(p', p)`
+along the chain (`IsTorusSymbolAlong`), with the singular points `p' ≡ 0, ∓p`.
+
+The three families of the split are vertex families along the chain
+(`eventually_exists_isVertexFamilyAlong_levelSplitFormFamily`,
+`eventually_exists_isVertexFamilyAlong_levelSplitProjFamily`,
+`eventually_exists_isVertexFamilyAlong_levelLaplacianFamily`), invertible at `0`
+(`isUnit_cosetLevelSplitForm_one` etc.), with symbols at `0` invertible off `p' ≡ 0`; so their
+integrands have the symbols of the trace formula
+(`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse`), which add. -/
+theorem eventually_exists_isTorusSymbolAlong_levelSplitIntegrand [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, j ≤ n + 1 →
+      ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+        IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
+          (fun m q' q ↦ P.levelSplitIntegrand n m q j (planeWave q')) M := by
+  filter_upwards [eventually_nonempty_levelSplitSymbols] with P hs n j hj
+  obtain ⟨s⟩ := hs n j hj
+  exact ⟨_, s.isTorusSymbolAlong⟩
+
+/-! ### The pointwise estimate at the top level -/
+
+private theorem norm_split_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {a b c : E} {d₁ d₂ d₃ R w : ℝ}
+    (ha : ‖a‖ ≤ 4 * d₁ * R * w) (hb : ‖b‖ ≤ 4 * d₂ * R * w) (hc : ‖c‖ ≤ 4 * d₃ * R * w) :
+    ‖(1 / 2 : ℝ) • a + (-1 / 2 : ℝ) • b + (-1 / 2 : ℝ) • c‖ ≤
+      2 * (d₁ + d₂ + d₃) * R * w := by
+  refine (norm_add_le _ _).trans ((add_le_add (norm_add_le _ _) le_rfl).trans ?_)
+  rw [norm_smul, norm_smul, norm_smul]
+  norm_num
+  linarith only [ha, hb, hc]
+
+/-- Every symbol of the top-level split satisfies the bound of `S-eq:top-integral` on the
+regular set, given the finite-volume estimates of `S-prop:top-level` (b)–(d). The three
+traces have cell dimensions `4d`, `4d`, `d` for `d = dim 𝔤ᶜ`. -/
+theorem eventually_norm_le_of_isTorusSymbolAlong_levelSplitIntegrand [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n R, P.HasTopLevelBounds n R →
+      ∀ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+        IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
+          (fun m q' q ↦ P.levelSplitIntegrand n m q (n + 1) (planeWave q')) M →
+        ∀ q p, (q, p) ∈ torusSymbolRegularSet {-1, 0, 1} →
+          ‖M q p‖ ≤ 18 * Module.finrank ℂ 𝔤ᶜ * (R + R ^ 2) * topIntegralWeight q p := by
+  filter_upwards [eventually_nonempty_levelSplitSymbols] with P hs n R hR M hM q p hx
+  obtain ⟨s⟩ := hs n (n + 1) le_rfl
+  have hK := P.tendsto_chainScales_cellNum n (n + 1)
+  have heq := hM.eqOn s.isTorusSymbolAlong hK (x := (q, p))
+    (by simpa only [Finset.union_idempotent] using hx)
+  simp only [Function.uncurry_apply_pair] at heq
+  rw [heq]
+  have hform := s.form_family.norm_oneLoopSymbol_le hK hR.form s.form_unit s.form_inv hx
+  have hproj := s.proj_family.norm_oneLoopSymbol_le hK hR.proj s.proj_unit s.proj_inv hx
+  have hlap := s.lap_family.norm_oneLoopSymbol_le hK hR.laplacian s.lap_unit s.lap_inv hx
+  refine (norm_split_le hform hproj hlap).trans_eq ?_
+  congr 2
+  simp [Module.finrank_pi_fintype]
+  ring
+
 /-! ### The uniform bound -/
 
 /-- **The bounds of the integrand of the split** (Supplement `S-prop:top-level` (c)–(e):
@@ -130,45 +280,12 @@ theorem eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelS
         IsUniformInfiniteVolumeIntegrand {-1, 0, 1} 2
           {p | 0 < momentumDist p ∧ 0 < momentumDist (2 • p)} M := by
   filter_upwards [eventually_hasTopLevelBounds,
-    eventually_exists_isTorusSymbolAlong_levelSplitIntegrand_and_norm_le] with P hb hs M hM
-  obtain ⟨R, hR, htop⟩ := hb
-  refine IsUniformInfiniteVolumeIntegrand.of_topIntegralWeight (fun _ hp ↦ hp.1)
+    eventually_norm_le_of_isTorusSymbolAlong_levelSplitIntegrand] with P hb hs M hM
+  obtain ⟨R, htop⟩ := hb
+  have hR := (htop 0).nonneg
+  exact IsUniformInfiniteVolumeIntegrand.of_topIntegralWeight (fun _ hp ↦ hp.1)
     (fun n ↦ (hM n).continuousOn) (C := 18 * Module.finrank ℂ 𝔤ᶜ * (R + R ^ 2))
-    (by positivity) ?_
-  intro n q p hx
-  obtain ⟨F, hF, hbound⟩ := hs n (n + 1) le_rfl
-  have heq := (hM n).eqOn hF (P.tendsto_chainScales_cellNum n (n + 1))
-  have he : M n q p = F q p :=
-    heq (x := (q, p)) (by simpa only [Finset.union_idempotent] using hx)
-  rw [he]
-  exact hbound rfl R (htop n) q p hx
-
-/-! ### The symbol of the integrand -/
-
-/-- **The integrand of the split has a symbol along the chain** (Supplement `S-sec:symbols`,
-"Symbols": "the second-order coefficient in `t` of each quantity of this section, restricted to
-`X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`, where `𝓜` is the one-loop integrand of its Bloch form
-… For `N` larger than the ranges of the local operators the fibre of each operator at `U = 1` is
-its infinite-volume symbol"; `S-eq:top-split`): in the regime, for every step `n + 1` and level
-`j ≤ n + 1`, the one-loop integrand of the split (`levelSplitIntegrand`) has a symbol `𝓜(p', p)`
-along the chain (`IsTorusSymbolAlong`), with the singular points `p' ≡ 0, ∓p`.
-
-The three families of the split are vertex families along the chain
-(`eventually_exists_isVertexFamilyAlong_levelSplitFormFamily`,
-`eventually_exists_isVertexFamilyAlong_levelSplitProjFamily`,
-`eventually_exists_isVertexFamilyAlong_levelLaplacianFamily`), invertible at `0`
-(`isUnit_cosetLevelSplitForm_one` etc.), with symbols at `0` invertible off `p' ≡ 0`; so their
-integrands have the symbols of the trace formula
-(`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse`), which add. -/
-theorem eventually_exists_isTorusSymbolAlong_levelSplitIntegrand [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n j : ℕ, j ≤ n + 1 →
-      ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
-        IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
-          (fun m q' q ↦ P.levelSplitIntegrand n m q j (planeWave q')) M := by
-  filter_upwards [eventually_exists_isTorusSymbolAlong_levelSplitIntegrand_and_norm_le]
-    with P hs n j hj
-  obtain ⟨M, hM, -⟩ := hs n j hj
-  exact ⟨M, hM⟩
+    (by positivity) (fun n ↦ hs n R (htop n) (M n) (hM n))
 
 end ZeroCouplingSetting
 

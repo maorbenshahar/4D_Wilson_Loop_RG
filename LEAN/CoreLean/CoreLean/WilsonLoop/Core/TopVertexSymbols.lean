@@ -8,9 +8,9 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 
 ## Main definitions
 
-* `HasBoundedTopFibresAlong` bounds the product of the propagator and vertex constants.
+* `HasTopFibreProductBoundAlong` bounds the product of the propagator and vertex constants.
 * `HasTopFibreBoundsAlong` gives the finite-volume estimates in `S-prop:top-level`
-  (c)–(d) for the four blocks of a determinant. It only tests labels with `2q ≠ 0`.
+  (b)–(d) for the four blocks of a determinant. It only tests labels with `2q ≠ 0`.
 
 ## Main statements
 
@@ -25,7 +25,7 @@ momenta of order two. No common threshold in the amplitude or in the level is ne
 
 ## References
 
-Supplement `S-lem:top-taylor` (iii), `S-prop:top-level` (c)–(e), `S-eq:top-vertices`,
+Supplement `S-lem:top-taylor` (iii), `S-prop:top-level` (b)–(e), `S-eq:top-vertices`,
 `S-eq:top-integral`.
 -/
 
@@ -39,21 +39,6 @@ namespace CoreLean.WilsonLoop
 section Weights
 
 variable {ι α : Type*} [Fintype ι] (l : Filter α) (K : α → ℕ)
-
-/-- Each singular line in `S-eq:top-integral` gives a scalar symbol off its pole. -/
-theorem isTorusSymbolAlong_rpow_momentumDist_add_zsmul {S : Finset ℤ} {k : ℤ} (hk : k ∈ S)
-    (s : ℝ) :
-    IsTorusSymbolAlong (ι := ι) l K S
-      (fun _ q' q ↦ momentumDist (torusMomentum q' + k • torusMomentum q) ^ s)
-      fun q p ↦ momentumDist (q + k • p) ^ s where
-  periodic_left ℓ hℓ q p := by rw [add_comm q, add_assoc, momentumDist_add_of_mem hℓ]
-  periodic_right ℓ hℓ q p := by
-    rw [smul_add, ← add_assoc, add_comm _ (k • ℓ),
-      momentumDist_add_of_mem ((EuclideanSpace.cubicLattice ι π).zsmul_mem hℓ k)]
-  continuousOn := (continuous_momentumDist.comp
-    (continuous_fst.add (continuous_snd.const_smul k))).continuousOn.rpow_const fun x hx ↦
-      Or.inl (hx.2 k hk).ne'
-  eventually_apply_torusMomentum := .of_forall fun _ _ _ _ ↦ rfl
 
 /-- The weight of the second vertex in `S-eq:top-vertices` is a symbol of its grid values. -/
 theorem isTorusSymbolAlong_topVertexWeight :
@@ -77,7 +62,7 @@ variable {D E V' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [∀ a, NormedSpace ℝ (V a)]
 
 variable (l : Filter α) in
-/-- The finite-volume estimates of `S-prop:top-level` (c)–(d) before passing to symbols.
+/-- The finite-volume estimates of `S-prop:top-level` (b)–(d) before passing to symbols.
 All norms are per cell. The hypothesis `2q ≠ 0` separates the two parts of the real wave
 as in `S-lem:top-taylor` (iii). The propagator constant `B` and the vertex constant `C`
 transform inversely under a change of units. -/
@@ -110,14 +95,18 @@ structure HasTopFibreBoundsAlong (c : ∀ a, AddAction.FundamentalChart (Site (K
 
 variable (l : Filter α) in
 /-- The product of the two constants controls a determinant in `S-eq:top-integral`.
-In fine-lattice units the factors for the Laplacian scale as `L^(2j)` and `L^(-2j)`,
-respectively (`Core/LevelOperators.lean`). Only their product must be uniform. -/
-def HasBoundedTopFibresAlong (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
+In fine-lattice units the transverse form and the ghost both scale as `L^(-2j)` and their
+inverses as `L^(2j)` (`Core/LevelOperators.lean`). The completion by the identity on the
+longitudinal fields has no vertices. Its inverse has norm at most one, covered by
+`B d(q')⁻²` since the momentum distance is bounded. Only the product of the propagator
+and vertex constants must be uniform in the level. -/
+def HasTopFibreProductBoundAlong (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
     (e : ∀ a, RealForm (V a) (Y a → V'))
     (A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] V a) (R : ℝ) : Prop :=
   ∃ B C : ℝ, 0 ≤ B ∧ 0 ≤ C ∧ B * C ≤ R ∧ HasTopFibreBoundsAlong l c e A B C
 
-private theorem regular_internal_lines {q p : EuclideanSpace ℝ (Fin 4)}
+private theorem momentumDist_pos_of_mem_torusSymbolRegularSet
+    {q p : EuclideanSpace ℝ (Fin 4)}
     (hx : (q, p) ∈ torusSymbolRegularSet {-1, 0, 1}) :
     0 < momentumDist q ∧ 0 < momentumDist (q + p) :=
   ⟨by simpa using hx.2 0 (by simp), by simpa using hx.2 1 (by simp)⟩
@@ -140,7 +129,7 @@ theorem hasTopVertexBoundsAt (h : IsVertexFamilyAlong l c c e e ρ ρ A σ)
   have hc : Continuous (fun T : Module.End ℂ (D → V') ↦ LinearMap.toContinuousLinearMap T) :=
     continuous_id.toContinuousLinearMap
   have hk : (2 : ℤ) ≠ 0 := by norm_num
-  obtain ⟨hq, hp⟩ := regular_internal_lines hx
+  obtain ⟨hq, hp⟩ := momentumDist_pos_of_mem_torusSymbolRegularSet hx
   constructor
   · intro ν X
     exact ((h.hasVertexSymbols.vertex ν X).map hc).norm_le_of_eventually_zsmul_ne_zero
@@ -159,7 +148,7 @@ theorem hasTopVertexBoundsAt (h : IsVertexFamilyAlong l c c e e ρ ρ A σ)
 variable [∀ a, FiniteDimensional ℝ (V a)]
 
 /-- At nonzero internal momentum the inverse symbol has a pole of degree at most two
-by the corresponding estimate on the tori (`S-prop:top-level` (c)–(d)). -/
+by the corresponding estimate on the tori (`S-prop:top-level` (b)–(d)). -/
 theorem norm_ringInverse_f₀_le (h : IsVertexFamilyAlong l c c e e ρ ρ A σ)
     (hK : Tendsto K l atTop) (hb : HasTopFibreBoundsAlong l c e A B C)
     (hU : ∀ᶠ a in l, ∀ q, IsUnit (A a q 0)) (hs : ∀ q, 0 < momentumDist q → IsUnit (σ.f₀ q))
@@ -177,13 +166,13 @@ theorem norm_ringInverse_f₀_le (h : IsVertexFamilyAlong l c c e e ρ ρ A σ)
 /-- The bound `S-eq:top-integral` for the symbol of a determinant, uniformly in the
 volume and at all regular pairs. Only the dimension of the cell enters the prefactor. -/
 theorem norm_oneLoopSymbol_le [FiniteDimensional ℝ E] (h : IsVertexFamilyAlong l c c e e ρ ρ A σ)
-    (hK : Tendsto K l atTop) (hb : HasBoundedTopFibresAlong l c e A R)
+    (hK : Tendsto K l atTop) (hb : HasTopFibreProductBoundAlong l c e A R)
     (hU : ∀ᶠ a in l, ∀ q, IsUnit (A a q 0)) (hs : ∀ q, 0 < momentumDist q → IsUnit (σ.f₀ q))
     {q p : EuclideanSpace ℝ (Fin 4)} (hx : (q, p) ∈ torusSymbolRegularSet {-1, 0, 1}) :
     ‖oneLoopSymbol (fun r ↦ Ring.inverse (σ.f₀ r)) σ.s₁ σ.s₁' σ.s₂ q p‖ ≤
       4 * Module.finrank ℂ (D → V') * (R + R ^ 2) * topIntegralWeight q p := by
   obtain ⟨B, C, hB, hC, hBC, hb⟩ := hb
-  obtain ⟨hq, hp⟩ := regular_internal_lines hx
+  obtain ⟨hq, hp⟩ := momentumDist_pos_of_mem_torusSymbolRegularSet hx
   have h₀ := h.norm_ringInverse_f₀_le hK hb hU hs hq
   have h₀' := h.norm_ringInverse_f₀_le hK hb hU hs hp
   refine ((h.hasTopVertexBoundsAt hK hb hx).norm_oneLoopSymbol_le
