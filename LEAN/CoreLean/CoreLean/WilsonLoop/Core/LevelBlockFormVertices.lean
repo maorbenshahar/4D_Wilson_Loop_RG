@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
+import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 
 /-!
 # Bloch vertices of the inverse on the bonds of the layers
@@ -161,6 +162,8 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m _ ↦ bareMapFamily h𝔤 (P.levelG1At n m j j.is_le)) s := by
+  have _ := @exists_isBlochVertexFamilyAlong_bareLevelSiteAverage
+  have _ := @exists_isBlochVertexFamilyAlong_bareLevelSiteAverageStar
   have _ := @levelLayerCovarianceAt_eq_comp
   sorry
 
