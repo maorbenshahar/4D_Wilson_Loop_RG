@@ -1,11 +1,15 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Algebra.Module.Defs
 import Mathlib.Algebra.Order.Group.PosPart
+import Mathlib.Tactic.Abel
 
 /-!
-# The positive part of a difference of products
+# Positive parts of differences of weights
 
-## Main result
+## Main results
 
+* `smul_sub_smul_eq_min_smul_add_posPart` separates the common weight from the two
+  positive parts in [WL] `eq:three-piece`.
 * `Finset.posPart_prod_sub_prod_le` bounds the positive part by the sum of the absolute
   differences of the factors times the indicator of the support of the first product.
 
@@ -16,6 +20,16 @@ The absolute estimate is `Finset.abs_prod_sub_prod_le`. The real versions in
 also bound the absolute difference. Taking the positive part in [WL] `lem:soft-shells`
 allows us to keep the support of just one product.
 -/
+
+/-- [WL] `eq:three-piece` for modules over linearly ordered rings, in particular real and
+complex normed spaces with real scalars. The coefficients need no sign or size restrictions. -/
+theorem smul_sub_smul_eq_min_smul_add_posPart {R E : Type*} [Ring R] [LinearOrder R]
+    [IsOrderedAddMonoid R] [AddCommGroup E] [Module R E] (a b : R) (x y : E) :
+    a • x - b • y = min a b • (x - y) + (a - b)⁺ • x - (b - a)⁺ • y := by
+  have hp (u v : R) : (u - v)⁺ = u - min u v := by
+    rw [inf_eq_sub_posPart_sub, sub_sub_cancel]
+  rw [hp, hp b a, min_comm b a, smul_sub, sub_smul, sub_smul]
+  abel
 
 namespace Finset
 

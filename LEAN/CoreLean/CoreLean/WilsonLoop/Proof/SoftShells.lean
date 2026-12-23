@@ -19,7 +19,9 @@ import CoreLean.WilsonLoop.Proof.SoftTestFunction
 
 The indices in `s` are the soft tests, with failures in `P`. We use `Finset.powersetWeight`
 as in `softTerm_eq_powersetWeight`, allowing the thresholds and widths to vary with the index.
-This includes products containing both ordinary and cascade tests. The product `c` of the
+This includes products containing both ordinary and cascade tests. For the family and
+cascade estimates we need comparison only below `(1 + κ) t` at each test's own width `κ`,
+since both cutoffs vanish beyond that threshold. The product `c` of the
 common factors can be any nonnegative number. We factor it out before estimating the shell,
 since it can be strictly between zero and one even on the support of the first product.
 
@@ -37,15 +39,8 @@ open scoped ENNReal NNReal
 
 namespace CoreLean.WilsonLoop
 
-/-- [WL] `eq:three-piece` for modules over linearly ordered rings, in particular real and
-complex normed spaces with real scalars. The coefficients need no sign or size restrictions. -/
-theorem smul_sub_smul_eq_min_smul_add_posPart {R E : Type*} [Ring R] [LinearOrder R]
-    [IsOrderedAddMonoid R] [AddCommGroup E] [Module R E] (a b : R) (x y : E) :
-    a • x - b • y = min a b • (x - y) + (a - b)⁺ • x - (b - a)⁺ • y := by
-  have hp (u v : R) : (u - v)⁺ = u - min u v := by
-    rw [inf_eq_sub_posPart_sub, sub_sub_cancel]
-  rw [hp, hp b a, min_comm b a, smul_sub, sub_smul, sub_smul]
-  abel
+/-- The original name for the module identity of [WL] `eq:three-piece`. -/
+alias smul_sub_smul_eq_min_smul_add_posPart := _root_.smul_sub_smul_eq_min_smul_add_posPart
 
 section Test
 
@@ -87,7 +82,7 @@ variable {ι : Type*} [DecidableEq ι] {s : Finset ι} (P : Finset ι)
     {κ : ι → ℝ} {t f g : ι → ℝ≥0∞} {δ : ι → ℝ≥0} {c : ℝ}
     (hc : 0 ≤ c) (hκ : ∀ i ∈ s, 0 < κ i) (ht0 : ∀ i ∈ s, t i ≠ 0)
     (htop : ∀ i ∈ s, t i ≠ ∞)
-    (h : ∀ i ∈ s, min (f i) (g i) < (1 + 2 * ENNReal.ofReal (κ i)) * t i →
+    (h : ∀ i ∈ s, min (f i) (g i) < (1 + ENNReal.ofReal (κ i)) * t i →
       absDiff (f i) (g i) ≤ δ i * t i)
 
 include hc hκ ht0 htop h in
@@ -107,10 +102,12 @@ theorem posPart_sub_le_soft_shell :
     split_ifs
     exacts [⟨one_sub_softChi_nonneg _ _, one_sub_softChi_le_one _ _⟩, softChi_mem_Icc _ _]
   have hdiff (i : ι) (hi : i ∈ s) : |w f i - w g i| ≤ δ i / κ i := by
-    obtain ⟨hp, hf⟩ := softChi_shell_bounds (hκ i hi) (ht0 i hi) (htop i hi) (h i hi)
+    have hp := abs_softChi_div_sub_le (hκ i hi) (ht0 i hi) (htop i hi) (h i hi)
     unfold w
     split_ifs
-    exacts [hf, hp]
+    · rw [sub_sub_sub_cancel_left, abs_sub_comm]
+      exact hp
+    · exact hp
   have hs := s.posPart_prod_sub_prod_le
     (fun i _ ↦ (abs_of_nonneg (hw f i).1).trans_le (hw f i).2) (fun i _ ↦ hw g i)
   have hpos (x : ℝ) : (c * x)⁺ = c * x⁺ := by
@@ -152,21 +149,22 @@ theorem ROperationParams.div_cascadeSoftness (δ κ : ℝ) :
 /-- [WL] `lem:soft-shells` for one passed or failed test of the cascade (Core `def:cascade`). -/
 theorem cascade_softChi_shell_bounds {t f g : ℝ≥0∞} {δ : ℝ≥0} (hκ : 0 < κ)
     (ht0 : t ≠ 0) (htop : t ≠ ∞)
-    (h : min f g < (1 + 2 * ENNReal.ofReal (R.cascadeSoftness κ)) * t →
+    (h : min f g < (1 + ENNReal.ofReal (R.cascadeSoftness κ)) * t →
       absDiff f g ≤ δ * t) :
     |softChi (R.cascadeSoftness κ) (f / t) - softChi (R.cascadeSoftness κ) (g / t)| ≤
         (R.depth + 1) * (δ : ℝ) / κ ∧
       |(1 - softChi (R.cascadeSoftness κ) (f / t)) -
         (1 - softChi (R.cascadeSoftness κ) (g / t))| ≤ (R.depth + 1) * (δ : ℝ) / κ := by
+  rw [sub_sub_sub_cancel_left, abs_sub_comm (softChi _ (g / t)), and_self]
   simpa only [R.div_cascadeSoftness] using
-    softChi_shell_bounds (R.cascadeSoftness_pos hκ) ht0 htop h
+    abs_softChi_div_sub_le (R.cascadeSoftness_pos hκ) ht0 htop h
 
 /-- [WL] `eq:soft-shell-bound` for the products at the width of Core `def:cascade`. Each
 test costs `(N + 1) δ / κ`, where `N` is the depth of the operation. -/
 theorem cascade_soft_shell_bound {ι : Type*} [DecidableEq ι] {s : Finset ι} (P : Finset ι)
     {t f g : ι → ℝ≥0∞} {δ : ι → ℝ≥0} {c : ℝ} (hc : 0 ≤ c) (hκ : 0 < κ)
     (ht0 : ∀ i ∈ s, t i ≠ 0) (htop : ∀ i ∈ s, t i ≠ ∞)
-    (h : ∀ i ∈ s, min (f i) (g i) < (1 + 2 * ENNReal.ofReal (R.cascadeSoftness κ)) * t i →
+    (h : ∀ i ∈ s, min (f i) (g i) < (1 + ENNReal.ofReal (R.cascadeSoftness κ)) * t i →
       absDiff (f i) (g i) ≤ δ i * t i) :
     (c * s.powersetWeight (fun i ↦ softChi (R.cascadeSoftness κ) (f i / t i)) P -
       c * s.powersetWeight (fun i ↦ softChi (R.cascadeSoftness κ) (g i / t i)) P)⁺ ≤
