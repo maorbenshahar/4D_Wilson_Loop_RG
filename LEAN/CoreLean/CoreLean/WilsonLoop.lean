@@ -237,6 +237,7 @@ import CoreLean.WilsonLoop.Core.CriticalExistence
 import CoreLean.WilsonLoop.Core.CriticalFields
 import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
 import CoreLean.WilsonLoop.Core.CriticalMinimality
+import CoreLean.WilsonLoop.Core.CriticalOrbitGauge
 import CoreLean.WilsonLoop.Core.CriticalPathLinear
 import CoreLean.WilsonLoop.Core.CriticalRegular
 import CoreLean.WilsonLoop.Core.CubeCollar
@@ -379,6 +380,7 @@ import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
+import CoreLean.WilsonLoop.Core.FullSeqConstraints
 import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 import CoreLean.WilsonLoop.Core.FullSeqLayers
 import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
@@ -943,6 +945,7 @@ import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 import CoreLean.WilsonLoop.Core.StepBeta
+import CoreLean.WilsonLoop.Core.StepBlockData
 import CoreLean.WilsonLoop.Core.StepBlockField
 import CoreLean.WilsonLoop.Core.StepBondStencil
 import CoreLean.WilsonLoop.Core.StepBonds
@@ -993,6 +996,7 @@ import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
 import CoreLean.WilsonLoop.Core.StepLocalisationChart
 import CoreLean.WilsonLoop.Core.StepLocalisationField
 import CoreLean.WilsonLoop.Core.StepLocalisationGrid
+import CoreLean.WilsonLoop.Core.StepLocalisationOrbit
 import CoreLean.WilsonLoop.Core.StepLocalisationRows
 import CoreLean.WilsonLoop.Core.StepLocalisationSolution
 import CoreLean.WilsonLoop.Core.StepLocalisationWords
