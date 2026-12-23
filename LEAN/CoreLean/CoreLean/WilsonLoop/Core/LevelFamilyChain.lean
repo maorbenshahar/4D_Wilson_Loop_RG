@@ -24,7 +24,7 @@ these are families of regular terms with constants which depend on neither the s
 and [WL] `lem:infinite-volume`(ii) that the families of two tori of the chain `𝔗_∞` agree on the
 domains which are small in the smaller torus, because the earlier steps are made on both tori with
 the same couplings and the same coefficients `β_1, β_2, …`.
- This file states both together (`ZeroCouplingSetting.exists_regularTerms_level_chain`), for all the
+This file states both together (`ZeroCouplingSetting.exists_regularTerms_level_chain`), for all the
 levels `j + 1 ≤ n + 1` of the tori of the chain for a step `n + 1`, with one choice of the numbers
 of the families before the regime and one of their constants in it. It is proved by induction on the
 level from one sorried theorem, the step of the induction
@@ -365,7 +365,7 @@ Core `thm:small-field-step` asks that `β_i` be a coefficient of `𝐄^{(i)}` wi
 (`def:reference-coefficient`), and in infinite volume these are the limits of the moments ([WL]
 `lem:infinite-volume`(i)).  The limits are taken along the chains of the steps `i + 1`, and are
 those along the chain of the step `n + 1` (`tendsto_levelStepMoment`).
- It follows from the families on the regular minimal configurations of the levels
+It follows from the families on the regular minimal configurations of the levels
 (`exists_regularTerms_regularLevelSets`), which contain the moved minimisers `U_{j+1}(e^{iB})` for
 `B` near `0`: for the order zero by gauge invariance, at a regular constant for which the pairs of
 the configurations lie in the pair spaces
