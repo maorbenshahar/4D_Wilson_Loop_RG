@@ -18,8 +18,8 @@ split of the top level `S-eq:top-split` are of this form.
 
 * `IsTorusSymbolAlong.blochFibre_extend_ringInverse`: the fibres of the inverses of operators
   commuting with the translations, with invertible symbols, have the inverse symbols.
-* `IsVertexFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero`: so do the inverses
-  at `0` of a vertex family.
+* `IsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero`: so do the inverses
+  at `0` of a covariant family; `IsVertexFamilyAlong.…` is the case of a vertex family.
 * `IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand`: the one-loop integrand of a vertex
   family with a propagator commuting with the translations has the symbol of the trace formula.
 * `IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse`: the same with the
@@ -97,6 +97,44 @@ end Inverse
 
 /-! ### The symbol of the inverse of a vertex family at `0` -/
 
+section CovariantInverseZero
+
+variable {D V' : Type*} [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V'] [Finite D]
+  [TopologicalSpace (Module.End ℂ (D → V'))] [IsModuleTopology ℂ (Module.End ℂ (D → V'))]
+  {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y V Z : α → Type*}
+  [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, NormedAddCommGroup (V a)]
+  [∀ a, NormedSpace ℝ (V a)] [∀ a, FiniteDimensional ℝ (V a)]
+  [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
+  {c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a)}
+  {e : ∀ a, RealForm (V a) (Y a → V')}
+  {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
+  {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
+  {A : ∀ a, Site (K a) → Z a → V a →L[ℝ] V a}
+  {f₀ : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (D → V')}
+
+/-- **The inverses at `0` of a covariant family have the inverse symbol** (Supplement
+`S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): if the operators `A_a(q)` are
+covariant with the symbol `f₀` at `0`, eventually invertible at `0`, and `f₀(p')` is invertible at
+`p' ≢ 0`, then the fibres of the complex extensions of `A(0)⁻¹` have the symbol `f₀(p')⁻¹`: `A(0)`
+commutes with the translations (`Representation.IsCovariantNear.isIntertwiningMap_apply_zero`), so
+the fibres of its inverse are the inverses of its fibres
+(`IsTorusSymbolAlong.blochFibre_extend_ringInverse`). -/
+theorem IsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
+    (h : IsCovariantFamilyAlong l c c e e ζ ρ ρ A f₀) (hU : ∀ᶠ a in l, ∀ q, IsUnit (A a q 0))
+    (hs : ∀ p, 0 < momentumDist p → IsUnit (f₀ p)) :
+    IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c a) (planeWave q')
+      ((e a).extend ((Ring.inverse (A a q 0) : V a →L[ℝ] V a) : V a →ₗ[ℝ] V a)))
+      fun p' _ ↦ Ring.inverse (f₀ p') := by
+  have hf : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c a) (planeWave q')
+      ((e a).extend (A a q 0 : V a →ₗ[ℝ] V a))) fun p' _ ↦ f₀ p' := by
+    simpa only [RealForm.extendHom_self] using h.symbol_zero
+  simp only [ContinuousLinearMap.coe_ringInverse]
+  exact hf.blochFibre_extend_ringInverse c h.isComplexification_left
+    (h.isCovariantNear.mono fun _ ha q ↦ (ha q).isIntertwiningMap_apply_zero)
+    (hU.mono fun a ha q ↦ (ha q).map ContinuousLinearMap.toLinearMapRingHom) hs
+
+end CovariantInverseZero
+
 section InverseZero
 
 attribute [local instance] AddAction.prodSnd
@@ -116,28 +154,15 @@ variable {D E V' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 namespace IsVertexFamilyAlong
 
 /-- **The inverses at `0` of a vertex family have the inverse symbol** (Supplement
-`S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): if `A` is a vertex family with the
-symbols `s`, eventually invertible at `0`, and `s.f₀(p')` is invertible at `p' ≢ 0`, then the
-fibres of the complex extensions of `A(0)⁻¹` have the symbol `s.f₀(p')⁻¹`: `A(0)` commutes with the
-translations (`Representation.IsCovariantNear.isIntertwiningMap_apply_zero`), so the fibres of its
-inverse are the inverses of its fibres (`IsTorusSymbolAlong.blochFibre_extend_ringInverse`). -/
+`S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"), the case of the fields of the bare
+torus of `IsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero`. -/
 theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
     (h : IsVertexFamilyAlong l c c e e ρ ρ A s) (hU : ∀ᶠ a in l, ∀ q, IsUnit (A a q 0))
     (hs : ∀ p, 0 < momentumDist p → IsUnit (s.f₀ p)) :
     IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c a) (planeWave q')
       ((e a).extend ((Ring.inverse (A a q 0) : V a →L[ℝ] V a) : V a →ₗ[ℝ] V a)))
-      fun p' _ ↦ Ring.inverse (s.f₀ p') := by
-  have hcoe (a : α) (q : Site (K a)) :
-      ((Ring.inverse (A a q 0) : V a →L[ℝ] V a) : V a →ₗ[ℝ] V a) =
-        Ring.inverse (A a q 0 : V a →ₗ[ℝ] V a) :=
-    ContinuousLinearMap.coe_ringInverse _
-  have hf : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c a) (planeWave q')
-      ((e a).extend (A a q 0 : V a →ₗ[ℝ] V a))) fun p' _ ↦ s.f₀ p' := by
-    simpa only [RealForm.extendHom_self] using h.symbol_zero
-  simp only [hcoe]
-  exact hf.blochFibre_extend_ringInverse c h.isComplexification_left
-    (h.isCovariantNear.mono fun _ ha q ↦ (ha q).isIntertwiningMap_apply_zero)
-    (hU.mono fun a ha q ↦ (ha q).map ContinuousLinearMap.toLinearMapRingHom) hs
+      fun p' _ ↦ Ring.inverse (s.f₀ p') :=
+  h.toIsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero hU hs
 
 end IsVertexFamilyAlong
 
