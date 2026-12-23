@@ -320,8 +320,7 @@ theorem eventually_isHistoryRegularNumbers (hQ : K.IsStepConstants hrG hG eMc Q)
       S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
         𝔇.c.HasOperationNumbers M₀ aStar → S.IsHistoryRegularNumbers 𝔇 Hc := by
   have hc₁₀ := Hc.c₁₀_pos aStar ha ha'
-  have hbox : ∀ᶠ x : ℝ in 𝓝 0, ((L : ℝ) ^ C.m) ^ 16 * x ≤ Hc.c₁₀ aStar :=
-    ((continuous_const_mul _).tendsto' 0 0 (mul_zero _)).eventually_le_const hc₁₀
+  have hbox := eventually_const_mul_le_nhds_zero (((L : ℝ) ^ C.m) ^ 16) hc₁₀
   filter_upwards [eventually_isStepNumbers hQ hC,
     eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds
       (Real.exp_pos (-(C.p₀ + C.cascadeExponent + 1)))),

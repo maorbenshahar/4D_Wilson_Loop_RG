@@ -1,0 +1,19 @@
+import Mathlib.Algebra.GroupWithZero.Defs
+import Mathlib.Topology.Algebra.Monoid.Defs
+import Mathlib.Topology.Order.OrderClosed
+
+/-!
+# Multiplication near zero
+
+* `eventually_const_mul_le_nhds_zero` bounds a constant multiple of a variable near zero by
+  any positive constant, without a sign condition on the multiplier.
+-/
+
+open Filter
+open scoped Topology
+
+/-- For fixed `a` and positive `b`, one has `a * x ≤ b` throughout a neighbourhood of zero. -/
+theorem eventually_const_mul_le_nhds_zero {α : Type*} [MulZeroClass α] [LinearOrder α]
+    [TopologicalSpace α] [ClosedIciTopology α] [SeparatelyContinuousMul α]
+    (a : α) {b : α} (hb : 0 < b) : ∀ᶠ x in 𝓝 0, a * x ≤ b :=
+  ((continuous_const_mul a).tendsto' 0 0 (mul_zero a)).eventually_le_const hb

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.FluctCoordRadius
 import CoreLean.WilsonLoop.Core.StepConstants
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 import CoreLean.WilsonLoop.Proof.HistoryDensity
 import CoreLean.WilsonLoop.Proof.TubeSmallness
 
@@ -209,12 +210,13 @@ structure StepConstants.IsSmallThreshold (Q : StepConstants) (G : GaugeGroup N)
 theorem StepConstants.eventually_isSmallThreshold (Q : StepConstants) (G : GaugeGroup N)
     [CompactSpace G.carrier] {rG : ℝ} (hr : 0 < rG) {L : ℕ} (hL : 0 < L) (κs ρ : ℝ) :
     ∀ᶠ x in 𝓝 (0 : ℝ), Q.IsSmallThreshold G rG L κs ρ x := by
-  have hsmall (a : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ x : ℝ in 𝓝 0, a * x ≤ b :=
-    ((continuous_const_mul a).tendsto' 0 0 (mul_zero a)).eventually_le_const hb
-  filter_upwards [hsmall 2 Q.O.c₈_pos,
-    hsmall Q.O.C₁₂ (div_pos (fluctCoordRadius_pos hr hL) (by norm_num : (0 : ℝ) < 8)),
-    hsmall Q.O.C₁₂ hr, hsmall (2 * (1 + κs)) (meanTransportConst_pos G hr hL),
-    hsmall ρ Q.B.c_bc_pos, hsmall (2 * (L : ℝ) ^ 2 * (1 + κs)) Q.cRef_pos]
+  filter_upwards [eventually_const_mul_le_nhds_zero 2 Q.O.c₈_pos,
+    eventually_const_mul_le_nhds_zero Q.O.C₁₂
+      (div_pos (fluctCoordRadius_pos hr hL) (by norm_num : (0 : ℝ) < 8)),
+    eventually_const_mul_le_nhds_zero Q.O.C₁₂ hr,
+    eventually_const_mul_le_nhds_zero (2 * (1 + κs)) (meanTransportConst_pos G hr hL),
+    eventually_const_mul_le_nhds_zero ρ Q.B.c_bc_pos,
+    eventually_const_mul_le_nhds_zero (2 * (L : ℝ) ^ 2 * (1 + κs)) Q.cRef_pos]
     with x h₁ h₂ h₃ h₄ h₅ h₆ using ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩
 
 /-! ### The hypotheses of the Core along a tube -/
