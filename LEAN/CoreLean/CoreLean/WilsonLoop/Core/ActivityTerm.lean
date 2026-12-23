@@ -699,6 +699,11 @@ theorem mono_CA {CA' : ℝ} (hCA : CA' ≤ CA) :
 theorem cA_pos : 0 < cA :=
   lt_of_lt_of_le (by have := hS.εV_pos; have := hS.M_pos; positivity) hS.εV_le
 
+/-- `X_sup ≥ 0`: it bounds the norm of the marked factors at the field `0`, which lies below the
+threshold `t > 0`. -/
+theorem Xsup_nonneg {l : P} (hl : l ∈ 𝓛) : 0 ≤ Xsup :=
+  (norm_nonneg _).trans (hS.norm_marked_le l hl 0 fun _ _ _ ↦ by simpa using hS.t_pos)
+
 end Normed
 
 section Inner
