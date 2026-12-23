@@ -358,7 +358,7 @@ theorem isBoxDenominatorConstants_of_boxChartIntegral
   have hρ := hchart h.isAdmissible h.κs_le
     (h.ref_le.trans ((min_le_right _ _).trans (min_le_left _ _))) n ℓ.ord_le
   rw [← hP] at hρ
-  exact (h.boxDenominatorProperty_iff hbg (GaugeGroup.coversLogBall_of_le hcover hρ) _).mpr
+  exact (h.boxDenominatorProperty_iff hbg (hcover.coversLogBall.mono hρ) _).mpr
     (hbound S ĝ 𝔫 n ℓ P X V hSM hP { h with ref_le := h.ref_le.trans (min_le_left _ _) } R)
 
 end MinimiserConstants
@@ -452,7 +452,6 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
         K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
   -- The remainder in `eq:box-denominator` depends only on the outer field.
   have _ := @Label.DenominatorHyp.boxRemainder_glue
-  have _ := @Label.DenominatorHyp.boxNormaliser_eq_mul_boxChartIntegral
   filter_upwards [box_chart_integral hr hG hL, MinimiserConstants.eventually_isMinimalOrbit]
     with K hJ hK
   filter_upwards [hJ, K.eventually_le_blockSize (K.R₂ * K.M₁)] with eMc hJ hMc c₉ B₈ hc

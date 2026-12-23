@@ -686,6 +686,25 @@ theorem measurable_boxWeight_glue_left [NeZero N] (H : ℓ.IsBoxWeightMeasurable
       ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V) :=
   (measurable_boxWeight H).comp (GField.measurable_glue_left V)
 
+/-- The weight of the field glued from the values `v` on the bonds with an end in `Λ_X` and a fixed
+outer field `V` at which the background exists is a Borel function of `v` (Core, `eq:box-weight`),
+if the minimiser and the set where it is defined are.  The background does not depend on `v`, so
+this asks neither for `IsBoxWeightMeasurable` nor for continuity up to gauge. -/
+theorem measurable_boxWeight_glue_left_of_hasBoxBackground {V : GField G (C.cellNum n)}
+    (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
+    (hD : MeasurableSet {V | 𝔫.cubeTest.IsFreeDefined 𝔫.𝔱 n ℓ.ord_le
+      ((C.pi n ℓ.ord_le).unionSites X) V})
+    (hU : Measurable (𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))) :
+    Measurable fun v : ℓ.treatedBoxBonds P X → G.carrier ↦
+      ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V) := by
+  refine measurable_boxWeight_comp (GField.measurable_glue_left V) ?_ ?_ hD
+    (measurable_boxWeightAction hU)
+  · simp only [Function.comp_def, CubeTestParams.boxBackground_glue hV]
+    exact measurable_const
+  · exact MeasurableSet.univ.congr (Set.eq_univ_of_forall fun _ ↦
+      CubeTestParams.hasBoxBackground_glue.2 hV).symm
+
 variable (ℓ P X 𝔫 R s) in
 /-- **`w^r_X · boxHaar` as a kernel** from the outer field to the values on the bonds with an end
 in `Λ_X`: the kernel with the density `(V, v) ↦ w^r_X(glue v V)` with respect to the constant

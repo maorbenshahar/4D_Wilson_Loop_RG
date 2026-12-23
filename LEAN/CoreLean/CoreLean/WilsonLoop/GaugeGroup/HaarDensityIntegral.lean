@@ -33,8 +33,9 @@ open GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- Integrate a nonnegative measurable function supported in a product of right-translated
-exponential charts (Core, `lem:haar-density`, `thm:fluctuation-coordinates`(iii),
+/-- The product Haar integral of a nonnegative measurable function supported in a product of
+right-translated exponential charts is its integral in the coordinates of the charts against the
+product of the Haar densities (Core, `lem:haar-density`, `thm:fluctuation-coordinates`(iii),
 `prop:box-denominator`). -/
 theorem lintegral_pi_haar_eq_setLIntegral_chart (hG : G.LieInput)
     {ι : Type*} [Fintype ι] (a : ι → G.carrier) {f : (ι → G.carrier) → ℝ≥0∞}
@@ -59,10 +60,8 @@ theorem toReal_lintegral_pi_haar_eq_integral_chart (hG : G.LieInput)
     prod_nonneg fun _ _ ↦ haarDensity_nonneg hG _
   have hm : Measurable fun B : ι → LieSpace hG ↦ ∏ i, haarDensity hG (B i) :=
     Finset.measurable_prod _ fun i _ ↦ (measurable_haarDensity hG).comp (measurable_pi_apply i)
-  have hs' : Function.support (fun v ↦ ENNReal.ofReal (f v)) ⊆ Function.support f := by
-    intro v hv hz
-    exact hv (by simp [hz])
-  rw [lintegral_pi_haar_eq_setLIntegral_chart hG a hf.ennreal_ofReal (hs'.trans hs),
+  rw [lintegral_pi_haar_eq_setLIntegral_chart hG a hf.ennreal_ofReal
+      ((Function.support_comp_subset ENNReal.ofReal_zero f).trans hs),
     integral_eq_lintegral_of_nonneg_ae
       (Filter.Eventually.of_forall fun B ↦ mul_nonneg (hn _) (hσ B))
       ((hf.comp (LieSpace.continuous_expChartAt a).measurable).mul hm).aestronglyMeasurable]
