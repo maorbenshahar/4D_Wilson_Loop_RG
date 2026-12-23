@@ -1,5 +1,6 @@
-import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
+import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 import CoreLean.WilsonLoop.Core.StarGammaFactor
+import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 
 /-!
 # The operator of a bilinear form on the star bonds
@@ -15,9 +16,21 @@ the order of the insertions.  Their operator is `O_β = Cᵀ M_β C`, not symmet
 
 ## Main statements
 
+* `UnitFormData.starFormOperator_add`, `UnitFormData.starFormOperator_ofReal_smul`,
+  `UnitFormData.starFormOperator_flip`: `O_β` is real linear in `β`, and `O_{βᵀ} = O_βᵀ`.
+* `UnitFormData.starGammaOf_eq_half_starFormOperator_add_adjoint`: `Γ_β = ½(O_β + O_βᵀ)`, and
+  `UnitFormData.starGammaOf_eq_starFormOperator_of_isSymm`: `Γ_β = O_β` for a symmetric `β`, at data
+  with a real invertible average.
 * `UnitFormData.inner_starFormOperator`: `⟪O_β x, y⟫ = Re β(C x, C y)`.
 * `UnitFormData.starFormOperator_starRep`: the operator of a translated form is the translated
   operator.
+
+## Implementation notes
+
+The covariance of `O_β` needs no real average: it is that of its factors `C` and `M_β`
+(`lieFormProj_comp_starRep`, `reFormL2Operator_comp_bondTranslationRep`).  Nor does that of `Γ_β`
+(`UnitFormData.starGammaOf_commute_starRep`), which does not follow from it at data without a real
+average, where `Γ_β` is not `½(O_β + O_βᵀ)`.
 
 ## References
 
@@ -50,6 +63,48 @@ def starFormOperator (β : BilinForm ℂ (Form1 N (L * m))) :
 
 variable {hG d}
 
+/-- `O_{β + β'} = O_β + O_{β'}`. -/
+theorem starFormOperator_add (β β' : BilinForm ℂ (Form1 N (L * m))) :
+    d.starFormOperator hG (β + β') = d.starFormOperator hG β + d.starFormOperator hG β' := by
+  simp only [starFormOperator, reFormL2Operator_add, LinearMap.add_comp, LinearMap.comp_add]
+
+/-- `O_{r β} = r O_β` for a real `r`. -/
+theorem starFormOperator_ofReal_smul (r : ℝ) (β : BilinForm ℂ (Form1 N (L * m))) :
+    d.starFormOperator hG ((r : ℂ) • β) = r • d.starFormOperator hG β := by
+  simp only [starFormOperator, reFormL2Operator_ofReal_smul, LinearMap.smul_comp,
+    LinearMap.comp_smul]
+
+/-- **The operator of the transposed form is the transpose**: `O_{βᵀ} = O_βᵀ`. -/
+theorem starFormOperator_flip (β : BilinForm ℂ (Form1 N (L * m))) :
+    d.starFormOperator hG β.flip = (d.starFormOperator hG β).adjoint := by
+  simp only [starFormOperator, reFormL2Operator_flip, LinearMap.adjoint_comp,
+    LinearMap.adjoint_adjoint, LinearMap.comp_assoc]
+
+/-- **`Γ_β = ½(O_β + O_βᵀ)`**: the operator of the quadratic form `Re β(C B̃, C B̃)` is the
+symmetric part of `O_β`, at data with a real invertible average (Core `def:unit-walks`(iii);
+`starGammaOf_eq_adjoint_comp`). -/
+theorem starGammaOf_eq_half_starFormOperator_add_adjoint
+    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) (β : BilinForm ℂ (Form1 N (L * m))) :
+    d.starGammaOf hG β =
+      (2 : ℝ)⁻¹ • (d.starFormOperator hG β + (d.starFormOperator hG β).adjoint) := by
+  rw [d.starGammaOf_eq_adjoint_comp hG β hV, ← starFormOperator_flip, ← starFormOperator_add,
+    ← reFormL2Operator_flip, ← reFormL2Operator_add, starFormOperator, LinearMap.smul_comp,
+    LinearMap.comp_smul]
+
+/-- **`Γ_β = O_β` for a symmetric `β`**, at data with a real invertible average
+(`starGammaOf_eq_adjoint_comp_of_isSymm`). -/
+theorem starGammaOf_eq_starFormOperator_of_isSymm
+    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse) {β : BilinForm ℂ (Form1 N (L * m))}
+    (hβ : β.IsSymm) : d.starGammaOf hG β = d.starFormOperator hG β :=
+  d.starGammaOf_eq_adjoint_comp_of_isSymm hG hβ hV
+
+/-- `⟪O_β x, y⟫ = ⟪M_β C x, C y⟫`, for the map `C` of the star bonds (`lieFormProj`). -/
+private theorem inner_starFormOperator_eq (β : BilinForm ℂ (Form1 N (L * m)))
+    (x y : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
+    ⟪d.starFormOperator hG β x, y⟫ = ⟪reFormL2Operator hG β
+      (lieFormProj hG d.proj d.sets.starBonds x), lieFormProj hG d.proj d.sets.starBonds y⟫ := by
+  rw [starFormOperator, LinearMap.comp_apply, LinearMap.adjoint_inner_left, LinearMap.comp_apply]
+
 /-- `⟪O_β x, y⟫ = Re β(C x, C y)`, at data with a real invertible average. -/
 theorem inner_starFormOperator (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
     (β : BilinForm ℂ (Form1 N (L * m)))
@@ -59,17 +114,17 @@ theorem inner_starFormOperator (hV : IsRealUnitAverage G d.r L d.config d.sets.c
   have hP (B : d.sets.starBonds → LieSpace hG) (μ : Fin 4) (z : Site (L * m)) :
       d.proj (lieForm hG d.sets.starBonds B) μ z ∈ G.lie :=
     hV.unitProj_apply_mem_lie hG (lieForm_apply_mem B) μ z
-  rw [starFormOperator, LinearMap.comp_apply, LinearMap.adjoint_inner_left, LinearMap.comp_apply,
-    inner_reFormL2Operator_apply, valForm1L2_lieFormProj hP, valForm1L2_lieFormProj hP]
+  rw [inner_starFormOperator_eq, inner_reFormL2Operator_apply, valForm1L2_lieFormProj hP,
+    valForm1L2_lieFormProj hP]
 
 variable [NeZero N] [NeZero m]
 
 /-- **The operator of a translated form is the translated operator** (Supplement
 `S-sec:symbols`): `O_{β'} T = T O_β` for the translation `T` of the star bonds, if the pull-back
-of the forms along the translation carries `β'` to `β` and leaves the data invariant. -/
-theorem starFormOperator_starRep (hS : d.sets.IsTranslationInvariant)
-    (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
-    (hVG : LatticeKappa.IsGField G d.config) {a : Site m}
+of the forms along the translation carries `β'` to `β` and leaves the data invariant.  Both factors
+of `O_β` are covariant (`lieFormProj_comp_starRep`, `reFormL2Operator_comp_bondTranslationRep`) and
+the translations preserve the scalar products. -/
+theorem starFormOperator_starRep (hS : d.sets.IsTranslationInvariant) {a : Site m}
     (ha : d.IsInvariant hG (LatticeSymm.translation a)) (hL : Odd L)
     {β β' : BilinForm ℂ (Form1 N (L * m))}
     (hβ : ∀ X X' : Form1 N (L * m),
@@ -79,13 +134,23 @@ theorem starFormOperator_starRep (hS : d.sets.IsTranslationInvariant)
     (f : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
     d.starFormOperator hG β' (d.sets.starRep hS φ _ g f) =
       d.sets.starRep hS φ _ g (d.starFormOperator hG β f) := by
+  subst hg
   have hu := d.sets.isUnitary_starRep hS φ (E := LieSpace hG)
+  have hv := isUnitary_bondTranslationRep (φ := (scaleSiteHom L).comp φ) (hG := hG)
+  have hC := lieFormProj_comp_starRep hG d.sets hS φ (C := d.proj) (C' := d.proj) g fun B ↦ by
+    simpa only [LatticeSymm.formPullback_scale_translation_apply] using
+      IsInvariant.proj_formPullback hS hL ha B
+  have hM := reFormL2Operator_comp_bondTranslationRep hG ((scaleSiteHom L).comp φ) (β := β)
+    (β' := β') g fun B B' ↦ by
+      have h := hβ B B'
+      simp only [LatticeSymm.formPullback_scale_translation_apply] at h
+      exact h
   refine ext_inner_right ℝ fun y ↦ ?_
   obtain ⟨y, rfl⟩ : ∃ y', d.sets.starRep hS φ (LieSpace hG) g y' = y :=
-    ⟨d.sets.starRep hS φ _ g⁻¹ y, by
-      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]⟩
-  rw [hu.inner_map_map, inner_starFormOperator hV, inner_starFormOperator hV,
-    proj_lieForm_starRep hS hVG ha hL φ hg, proj_lieForm_starRep hS hVG ha hL φ hg, hβ]
+    ⟨d.sets.starRep hS φ _ g⁻¹ y, by rw [Representation.self_inv_apply]⟩
+  simp only [LinearMap.ext_iff, LinearMap.comp_apply] at hC hM
+  rw [hu.inner_map_map, inner_starFormOperator_eq, inner_starFormOperator_eq, hC, hC, hM,
+    hv.inner_map_map]
 
 end UnitFormData
 

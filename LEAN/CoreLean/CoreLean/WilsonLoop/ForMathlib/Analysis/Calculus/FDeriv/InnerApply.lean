@@ -33,8 +33,7 @@ private theorem innerApplyL_apply (v : V) (w : W) (T : V →L[ℝ] W) :
 /-- **The derivative of a matrix element of a family of operators.** -/
 theorem fderiv_inner_clm_apply (hF : DifferentiableAt ℝ F x₀) (v : V) (w : W) (x : X) :
     fderiv ℝ (fun z ↦ ⟪F z v, w⟫_ℝ) x₀ x = ⟪fderiv ℝ F x₀ x v, w⟫_ℝ := by
-  simpa only [Function.comp_def, innerApplyL_apply, ContinuousLinearMap.comp_apply] using
-    congr($(((innerApplyL v w).hasFDerivAt.comp x₀ hF.hasFDerivAt).fderiv) x)
+  simpa only [innerApplyL_apply] using (innerApplyL v w).fderiv_comp_left_apply hF x
 
 /-- **The second derivative of a matrix element of a family of operators.** -/
 theorem fderiv_fderiv_inner_clm_apply (hF : ContDiffAt ℝ 2 F x₀) (v : V) (w : W) (x y : X) :

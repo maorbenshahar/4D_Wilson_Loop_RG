@@ -1930,6 +1930,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.InvertibleRestrictScalars
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero

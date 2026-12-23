@@ -226,24 +226,11 @@ theorem blochPairTrace_eq_sub (hρσ : e.IsComplexification ρ σ) {χ : AddChar
       LinearMap.toContinuousLinearMap (M₂ ∘ₗ ρ.realBlochProj ψ (ψ.blochPair χ))) :
     blochPairTrace ρ σ e ψ A b χ x y =
       σ.fibreTrace e χ (b ∘ₗ M₂) - σ.fibreTrace e χ (b ∘ₗ M₁ ∘ₗ b ∘ₗ M₁') := by
-  have hp := (hb.comp hM₁')
-  have hc := realBlochProj_intertwining ψ hp (ψ.blochPair χ)
+  have hc := realBlochProj_intertwining ψ (hb.comp hM₁') (ψ.blochPair χ)
   have hi := (ρ.completeOrthogonalIdempotents_realBlochProj ψ).idem (ψ.blochPair χ)
-  have e₂ : ((b * LinearMap.toContinuousLinearMap (M₂ ∘ₗ ρ.realBlochProj ψ (ψ.blochPair χ)) :
-      V →L[ℝ] V) : V →ₗ[ℝ] V) = ((b : V →ₗ[ℝ] V) ∘ₗ M₂) ∘ₗ ρ.realBlochProj ψ (ψ.blochPair χ) :=
-    LinearMap.ext fun _ ↦ rfl
-  have e₁ : ((b * LinearMap.toContinuousLinearMap (M₁ ∘ₗ ρ.realBlochProj ψ (ψ.blochPair χ)) * b *
-      LinearMap.toContinuousLinearMap (M₁' ∘ₗ ρ.realBlochProj ψ (ψ.blochPair χ)) :
-      V →L[ℝ] V) : V →ₗ[ℝ] V) =
-        ((b : V →ₗ[ℝ] V) ∘ₗ M₁ ∘ₗ b ∘ₗ M₁') ∘ₗ ρ.realBlochProj ψ (ψ.blochPair χ) := by
-    ext v
-    have h := LinearMap.congr_fun hc (ρ.realBlochProj ψ (ψ.blochPair χ) v)
-    have h' : ρ.realBlochProj ψ (ψ.blochPair χ) (ρ.realBlochProj ψ (ψ.blochPair χ) v) =
-      ρ.realBlochProj ψ (ψ.blochPair χ) v := LinearMap.congr_fun hi v
-    simp only [LinearMap.comp_apply, h'] at h
-    exact congrArg (fun z ↦ b (M₁ z)) h.symm
-  rw [blochPairTrace, fibreOneLoopForm_apply, h₁, h₁', h₂, e₂, e₁,
-    fibreTrace_comp_realBlochProj hρσ, fibreTrace_comp_realBlochProj hρσ]
+  refine fibreOneLoopForm_apply_of_comp (fibreTrace_comp_realBlochProj hρσ χ) ?_ h₁ h₁' h₂
+  refine LinearMap.ext fun v ↦ (LinearMap.congr_fun hc (ρ.realBlochProj ψ _ v)).symm.trans ?_
+  exact congrArg (fun z ↦ b (M₁' z)) (LinearMap.congr_fun hi v)
 
 /-! ### The derivatives of the family from its matrix elements on the block -/
 
