@@ -431,6 +431,7 @@ import CoreLean.WilsonLoop.Core.Grid
 import CoreLean.WilsonLoop.Core.GridCentresTorus
 import CoreLean.WilsonLoop.Core.GridCounts
 import CoreLean.WilsonLoop.Core.GridParentCentre
+import CoreLean.WilsonLoop.Core.GridSiteAverage
 import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.HessianBondStencil
 import CoreLean.WilsonLoop.Core.HessianContinuous
@@ -626,6 +627,7 @@ import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
 import CoreLean.WilsonLoop.Core.LevelRegularTerms
+import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelSplitBounds
 import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
 import CoreLean.WilsonLoop.Core.LevelSplitSymbol
