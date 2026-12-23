@@ -152,6 +152,7 @@ import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
+import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
 import CoreLean.WilsonLoop.Core.BoxDensityBound
 import CoreLean.WilsonLoop.Core.BoxEntry
 import CoreLean.WilsonLoop.Core.BoxEntryGauge

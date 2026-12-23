@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LogChartBall
 
 * `Label.boxFreeField` fills in `1` on the gauge tree and retains the outer field.
 * `Label.boxChartField` writes the free bonds as `e^{iB} V^r_Λ`.
+* `Label.boxChartIntegral` is the integral after the substitution `B = g_n B̂`.
 * `Label.BoxChartHyp` records existence of the background and the cut-off conditions
   for the change of variables.
 
@@ -17,6 +18,9 @@ import CoreLean.WilsonLoop.GaugeGroup.LogChartBall
 * `Label.boxNormaliser_eq_lintegral_free` removes the Dirac factors on the gauge tree.
 * `Label.boxNormaliser_eq_integral_chart` gives the integral of “The variable” in
   Core `prop:box-denominator`.
+* `Label.boxNormaliser_eq_mul_boxChartIntegral` extracts the background action and the
+  Gaussian constant. `Label.boxNormaliser_pos_iff_boxChartIntegral_pos` and
+  `Label.boxRemainder_eq_neg_log_boxChartIntegral` reduce the remaining claims to `𝒥₀`.
 
 ## Implementation notes
 
@@ -27,9 +31,15 @@ The weight includes the indicator of the domain of the minimiser. At a fixed out
 `boxBackground_glue` makes the background constant, so only the Borel property of the
 minimiser is needed. No measurability in the outer field enters here.
 
+The scaling uses the same `exp_haarBondConstant` as `exp_stepConstant`. Here the index
+set consists of the free bonds and there is no gauge normalisation factor. As with the
+index set, we unfold `Label.boxGaussianLog` and `Label.boxRemainder` in the conclusions
+to keep the imports acyclic.
+
 ## References
 
-* Core, `def:box-weight`, `prop:box-denominator`, `lem:logarithm`, `lem:haar-density`.
+* Core, `def:box-weight`, `prop:box-denominator`, `lem:logarithm`, `lem:haar-density`,
+  `eq:box-denominator`, `eq:step-constant`.
 -/
 
 open Finset MeasureTheory
@@ -74,6 +84,27 @@ theorem toReal_lintegral_pi_haar_eq_integral_chart (hG : G.LieInput)
   have hz := haarDensity_eq_zero_of_notMem hG hi
   exact mul_eq_zero_of_left (prod_eq_zero (mem_univ i) (by rw [hz, ENNReal.ofReal_zero])) _
 
+/-- Substitute `B = g B̂` in the integral with a product Haar density and extract
+`exp(-c)` and the constant `g^{dim 𝔤} σ₀` per coordinate (Core, `prop:box-denominator`,
+“The integral”, `eq:step-constant`). This works for any finite set of bonds. -/
+theorem integral_mul_prod_haarDensity_eq (hG : G.LieInput) {ι : Type*} [Fintype ι]
+    {g : ℝ} (hg : 0 < g) (c : ℝ) (f : (ι → LieSpace hG) → ℝ) :
+    (∫ B, f B * ∏ b, haarDensity hG (B b)) =
+      Real.exp (-c + Fintype.card ι * haarBondConstant hG g) *
+        ∫ B, f (g • B) * Real.exp c *
+          ∏ b, (haarDensity hG (g • B b) / haarDensityZero hG) := by
+  have hscale := Measure.integral_comp_smul_of_nonneg volume
+    (fun B : ι → LieSpace hG ↦ f B * ∏ b, haarDensity hG (B b)) g (hR := hg.le)
+  rw [Module.finrank_pi_fintype, sum_const, card_univ, eq_inv_smul_iff₀ (pow_pos hg _).ne',
+    smul_eq_mul, smul_eq_mul] at hscale
+  rw [← hscale, ← integral_const_mul, ← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun B ↦ ?_)
+  simp only [Pi.smul_apply]
+  rw [Real.exp_add, Real.exp_neg, Real.exp_nat_mul, exp_haarBondConstant hG hg, mul_pow,
+    ← pow_mul, Nat.mul_comm, prod_div_distrib, prod_const, card_univ]
+  have hσ := (haarDensityZero_pos hG).ne'
+  field_simp
+
 namespace Label
 
 variable {n : ℕ} {C : CubeSystem}
@@ -107,6 +138,15 @@ structure BoxChartHyp (V : GField G (C.cellNum n)) : Prop where
   ε_pos : 0 < (𝔫.ε n).toReal
   /-- The support of the cut-offs lies within the logarithm and Haar chart radii. -/
   radius : (1 + 𝔫.κs) * (P.M₀ * (𝔫.ε n).toReal) ≤ min 𝔫.cubeTest.r (Real.log 2)
+
+/-- The Core's `𝒥` before the step “The exponent” in `prop:box-denominator`.
+In `w^r_X` we substitute `B = g_n B̂`, extract the action at the background and
+divide each Haar density by `σ₀`. The weight retains the indicator of the domain
+of `U_{n,X}` from `eq:box-weight`. -/
+def boxChartIntegral (hG : G.LieInput) (V : GField G (C.cellNum n)) : ℝ :=
+  ∫ B, ℓ.boxWeight P X 𝔫 R s (ℓ.boxChartField P X 𝔫 R s hG V (𝔫.g n • B)) *
+    Real.exp (ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2) *
+    ∏ b, (haarDensity hG (𝔫.g n • B b) / haarDensityZero hG)
 
 variable {ℓ P X 𝔫 R s} {V : GField G (C.cellNum n)} {hG : G.LieInput}
 
@@ -233,6 +273,65 @@ theorem boxNormaliser_eq_integral_chart (h : ℓ.BoxChartHyp P X 𝔫 R s V) :
     (GField.restrict _ (ℓ.boxBackgroundAt P X 𝔫 R s V))
     (measurable_boxWeight_boxFreeField hS h.background) (fun _ ↦ (boxWeight_mem_Icc _).1)
     fun _ hv ↦ h.mem_pi_image_chartBall hG hv)
+
+/-! ### The substitution `B = g B̂` -/
+
+omit [NeZero N] in
+/-- The integral of `prop:box-denominator` depends only on the exterior where the
+background exists (the remark after the proposition). -/
+theorem boxChartIntegral_glue
+    (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
+    (v : ℓ.treatedBoxBonds P X → G.carrier) :
+    ℓ.boxChartIntegral P X 𝔫 R s hG (GField.glue _ v V) = ℓ.boxChartIntegral P X 𝔫 R s hG V := by
+  simp only [boxChartIntegral, boxChartField, boxFreeField, GField.glue_glue,
+    CubeTestParams.boxBackground_glue hV]
+
+/-- The unexpanded integral of `prop:box-denominator` is nonnegative. -/
+theorem boxChartIntegral_nonneg (V : GField G (C.cellNum n)) :
+    0 ≤ ℓ.boxChartIntegral P X 𝔫 R s hG V :=
+  integral_nonneg fun _ ↦ mul_nonneg (mul_nonneg (boxWeight_mem_Icc _).1 (Real.exp_pos _).le)
+    (prod_nonneg fun _ _ ↦ div_nonneg (haarDensity_nonneg hG _) (haarDensityZero_pos hG).le)
+
+include hS
+
+/-- **The normaliser after rescaling**, Core `prop:box-denominator`, “The integral”.
+This is `𝒩^r_X = exp(-A(ζ_X,U^r_0)/g_n² - boxGaussianLog) 𝒥₀`, with `boxGaussianLog`
+unfolded. The two minus signs reflect the convention that the constant of a bond
+is `log(g_n^{dim 𝔤} σ₀)`. -/
+theorem boxNormaliser_eq_mul_boxChartIntegral (h : ℓ.BoxChartHyp P X 𝔫 R s V)
+    (hg : 0 < 𝔫.g n) :
+    ℓ.boxNormaliser P X 𝔫 R s V = ENNReal.ofReal
+      (Real.exp (-ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2 -
+        -(#(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) * haarBondConstant hG (𝔫.g n))) *
+      ℓ.boxChartIntegral P X 𝔫 R s hG V) := by
+  rw [boxNormaliser_eq_integral_chart hS h, sub_neg_eq_add, neg_div]
+  have he := integral_mul_prod_haarDensity_eq hG hg
+    (ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2)
+    fun B ↦ ℓ.boxWeight P X 𝔫 R s (ℓ.boxChartField P X 𝔫 R s hG V B)
+  rw [Fintype.card_coe] at he
+  exact congrArg ENNReal.ofReal he
+
+/-- The positivity assertion of Core `prop:box-denominator` is equivalent to positivity
+of the rescaled integral. -/
+theorem boxNormaliser_pos_iff_boxChartIntegral_pos (h : ℓ.BoxChartHyp P X 𝔫 R s V)
+    (hg : 0 < 𝔫.g n) :
+    0 < ℓ.boxNormaliser P X 𝔫 R s V ↔ 0 < ℓ.boxChartIntegral P X 𝔫 R s hG V := by
+  rw [boxNormaliser_eq_mul_boxChartIntegral hS h hg, ENNReal.ofReal_pos,
+    mul_pos_iff_of_pos_left (Real.exp_pos _)]
+
+/-- **`I^r_X = -log 𝒥₀`**, Core `eq:box-denominator` with `Label.boxRemainder` unfolded.
+Positivity excludes the zero at which the real logarithm would take its junk value. -/
+theorem boxRemainder_eq_neg_log_boxChartIntegral (h : ℓ.BoxChartHyp P X 𝔫 R s V)
+    (hg : 0 < 𝔫.g n) (hJ : 0 < ℓ.boxChartIntegral P X 𝔫 R s hG V) :
+    -Real.log (ℓ.boxNormaliser P X 𝔫 R s V).toReal -
+      ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2 -
+      -(#(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) * haarBondConstant hG (𝔫.g n)) =
+        -Real.log (ℓ.boxChartIntegral P X 𝔫 R s hG V) := by
+  rw [boxNormaliser_eq_mul_boxChartIntegral hS h hg,
+    ENNReal.toReal_ofReal (mul_pos (Real.exp_pos _) hJ).le,
+    Real.log_mul (Real.exp_pos _).ne' hJ.ne', Real.log_exp]
+  ring
 
 end Label
 
