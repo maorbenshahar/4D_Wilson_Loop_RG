@@ -217,7 +217,7 @@ and a cut-off `χ_j` of the threshold `t_j`: the step functional is
 positive (`analyticAt_gaussianNormalisation`, `gaussianNormalisation_pos`), and the integral is
 analytic (`analyticAt_fluctIntegral`: the cut-off is supported in the compact set
 `g_j ‖A(b)‖ ≤ t_j`, the exponent is jointly analytic there, `analyticAt_torusExponent`) and
-positive (`fluctIntegral_pos`, `integrable_fluctIntegrand_of_continuousOn`). -/
+positive (`torusFluctIntegral_pos`, `integrable_fluctIntegrand_of_continuousOn`). -/
 theorem analyticAt_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     (hE : ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : E → GField G S.size}
       {p₀ : E}, GField.AnalyticFamilyAt U p₀ → U p₀ ∈ 𝒰 j →
@@ -242,7 +242,7 @@ theorem analyticAt_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
       ((hX A hA).continuousAt.comp' (Continuous.prodMk_right p₀).continuousAt).continuousWithinAt
   have hIpos : 0 < torusFluctIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j)
       (torusOldAction hr hG S e he R a₀v a₁v g β χ j) (W p₀) :=
-    fluctIntegral_pos (h𝒲.posDef_torusGaussForm hj hW₀) hχ hg.le
+    torusFluctIntegral_pos (h𝒲.posDef_torusGaussForm hj hW₀) hχ hg.le
       (integrable_fluctIntegrand_of_continuousOn hχ hg hcont)
   have hZ := (analyticAt_log (h𝒲.gaussianNormalisation_pos hj hW₀)).comp_of_eq
     (h𝒲.analyticAt_gaussianNormalisation hj hW hW₀) rfl

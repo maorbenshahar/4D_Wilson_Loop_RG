@@ -45,6 +45,8 @@ the fluctuations of the step `j → j + 1`.
 
 ## Main statements
 
+* `UnitFluctData.unitGaussianNormalisation_mul_integral_le` bounds the normalisation times the
+  unit integral by the central factor times the volume of the cut-off domain times `e^C`.
 * `torusFluctIntegral_eq_exp_mul`: the fluctuation integral is `e^{-E(U_{n+1})}` times the moved
   integral; `gaussianNormalisation_mul_torusMovedIntegral_le`: `Z^{(n)}` times the moved integral is
   at most `z e^C |𝒜|`, `C` a bound of the moved exponent less `⟨A, Γ A⟩/2` on the set
@@ -69,6 +71,7 @@ the fluctuations of the step `j → j + 1`.
 * Core `thm:small-field-step`(iii), `eq:step-torus-identity`, `eq:localised-action`,
   `def:old-terms`, `def:regular-terms`, `def:pair-space`, `lem:minimal-sums`(ii),
   `prop:space-stability`(ii), `lem:restriction`.
+* [WL] `eq:gaussian-normalisation`, `lem:zero-coupling-family`.
 -/
 
 open Filter MeasureTheory ProbabilityTheory
@@ -89,6 +92,25 @@ theorem bddAbove_range_re_action [NeZero N] {G : GaugeGroup N} [CompactSpace G.c
     BddAbove (Set.range fun U : GField G m ↦ (CoreLean.action U.toConfig).re) :=
   (isCompact_range (Complex.continuous_re.comp
     (CoreLean.continuous_action.comp GField.continuous_toConfig))).bddAbove
+
+/-- **The normalisation times the fluctuation integral on the unit lattice** (Core,
+`eq:step-torus-identity`, [WL] `eq:gaussian-normalisation`). If the exponent less half the form is
+bounded above by `C` on the cut-off domain, cancellation of the Gaussian density gives the
+bound `z e^C |𝒜|`, where `z` is the central factor. -/
+theorem UnitFluctData.unitGaussianNormalisation_mul_integral_le [NeZero N] {G : GaugeGroup N}
+    [CompactSpace G.carrier] (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)]
+    (D : UnitFluctData G L m) (hL : Odd L) (hm : 3 ≤ m)
+    (hV : IsRealUnitAverage G D.d.r L D.d.config D.d.sets.coarse)
+    {χ : ℝ → ℝ} {t C : ℝ} (hχ : IsStepCutoff χ t) (hg : 0 < D.g)
+    (hC : ∀ A ∈ fluctDomain hG D.g t, D.exponent hG A -
+      unitRealForm hG D.d D.d.sets.starBonds A / 2 ≤ C) :
+    unitGaussianNormalisation hG D.d * D.integral hG χ ≤
+      centralFactor hG D.d.r L D.d.config D.d.sets.coarse *
+        (Real.exp C * volume.real (fluctDomain hG (β := D.d.sets.starBonds) D.g t)) := by
+  have : NeZero m := ⟨by omega⟩
+  rw [unitGaussianNormalisation_eq hL hm hV, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (integral_exp_mul_fluctIntegral_le hχ hg hC)
+    (centralFactor_nonneg hG _)
 
 section Torus
 
@@ -205,9 +227,10 @@ theorem gaussianNormalisation_mul_torusMovedIntegral_le {χ : ℝ → ℝ} {t g 
       (torusStepSets S e he R n hn).coarse *
       (Real.exp C *
         volume.real (fluctDomain hG (β := (torusStepSets S e he R n hn).starBonds) g t)) := by
-  rw [gaussianNormalisation_eq hV, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (integral_exp_mul_fluctIntegral_le hχ hg hC)
-    (centralFactor_nonneg hG _)
+  refine UnitFluctData.unitGaussianNormalisation_mul_integral_le hG
+    (torusMovedUnitFluctData hr hG S e he R a₀v a₁v n hn g E W) S.odd_L
+    (S.three_le_cellNum_succ hn) hV hχ hg ?_
+  simpa only [torusMovedUnitFluctData, torusUnitFluctData_d] using! hC
 
 /-- **The step functional with the old action at the background added is the logarithm of the
 moved integral**, `E(U_{n+1}) + log Z^{(n)}(U_{n+1}) + log ∫ χ e^{Σ_Y 𝐕} dμ_Γ
@@ -321,7 +344,7 @@ and couplings `g_j > 0`: by induction on the levels, through the cancellation
 (`torusOldAction_succ_eq_log`).  At a configuration `U` of `𝒰_{j+1}` the moved exponent is bounded
 by the bounds of the remainder, of `Γ` on a compact set and of `E_j` on `𝒰_j`, so the fluctuation
 integral converges and is positive (`integrable_fluctIntegrand_of_bddAbove`,
-`fluctIntegral_pos`); `Z^{(j)}` times the moved integral is at most `z e^C |𝒜|`
+`torusFluctIntegral_pos`); `Z^{(j)}` times the moved integral is at most `z e^C |𝒜|`
 (`gaussianNormalisation_mul_torusMovedIntegral_le`), `C` the sum of the bounds of `𝐏 - ⟨A, Γ A⟩/2`
 and of `E_j`; and the term `-β_{j+1} A(U)` is bounded, the action being bounded
 (`bddAbove_range_re_action`). -/
@@ -374,7 +397,7 @@ theorem IsOldActionChain.bddAbove_image_torusOldAction {hnk : n ≤ S.k}
           rw [torusExponent_eq_sub]
           linarith [hM A hA, hCΓ (Set.mem_image_of_mem _ hA)]⟩
     have hI : 0 < torusFluctIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j) E W :=
-      fluctIntegral_pos (h𝒰.posDef hj hU) hχj hgj.le hint
+      torusFluctIntegral_pos (h𝒰.posDef hj hU) hχj hgj.le hint
     have hJ : 0 < torusMovedIntegral hr hG S e he R a₀v a₁v j hjk (g j) (χ j) E W := by
       rw [torusFluctIntegral_eq_exp_mul] at hI
       exact pos_of_mul_pos_right hI (Real.exp_pos _).le
