@@ -29,9 +29,6 @@ the forest from the roots (`RootedForest.transform`).
   a field into the gauge of the forest.
 * `CoreLean.WilsonLoop.forestGauge A T`: the same transformation as a function of the sets `A` and
   `T`, with no forest among its arguments; `1` where `T` is not a forest which spans `A`.
-* `CoreLean.WilsonLoop.RootedForest.comap`: the pull-back of a forest along a permutation of the
-  sites and one of the bonds which preserve the ends of the bonds (a symmetry of the lattice).
-* `CoreLean.WilsonLoop.RootedForest.copy`: a forest on sets equal to its own.
 
 ## Main statements
 
@@ -94,40 +91,25 @@ namespace RootedForest
 
 variable {A : Set (Site n)} {T : Set (Fin 4 × Site n)} (F : RootedForest A T)
 
-include F in
-/-- **Every bond of the forest has an end in `A`**, the point whose parent bond it is. -/
-theorem exists_mem_bondEnds_of_mem {b : Fin 4 × Site n} (hb : b ∈ T) :
-    ∃ x ∈ bondEnds b, x ∈ A := by
-  obtain ⟨x, hx, rfl⟩ := F.exists_parentEdge_eq b hb
-  exact ⟨x, by simp [F.ends_parentEdge x hx], hx⟩
-
 /-! ### The gauge of a forest -/
 
 section Gauge
 
 variable {K : Type*} [Group K] (V : Fin 4 → Site n → K)
 
-/-- The value `u(parent x)⁻¹ u(x)` which the parent bond `b` of `x` prescribes to a gauge
-transformation `u` with `(u • V)(b) = 1`: `V(b)` if `b` points towards `x`, `V(b)⁻¹` if it points
-away from `x`. -/
-def step (x : Site n) : K :=
-  if (F.parentEdge x).2 = x then (V (F.parentEdge x).1 (F.parentEdge x).2)⁻¹
-  else V (F.parentEdge x).1 (F.parentEdge x).2
-
-/-- **A gauge transform equals `1` on the parent bond of `x`** iff the transformation at `x` is
-its value at the parent times `step`. -/
-theorem smul_apply_parentBond_eq_one_iff {x : Site n} (hx : x ∈ A) (u : GaugeTransform K n) :
-    (u • V) (F.parentEdge x).1 (F.parentEdge x).2 = 1 ↔ u x = u (F.parent x) * F.step V x := by
-  have hE := F.ends_parentEdge x hx
-  rw [bondEnds, Sym2.eq_iff] at hE
-  rw [GaugeTransform.smul_apply, step]
-  rcases hE with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [ite_eq_right (h1.trans_ne (F.parent_ne hx)), h2, h1, mul_inv_eq_one, eq_comm]
-  · rw [ite_eq_left h1, h2, h1, mul_inv_eq_one, eq_mul_inv_iff_mul_eq]
+/-- The parent bond equation for the gauge of `def:box-background`(ii) transports the
+transformation from parent to child by right multiplication in the direction of the bond. -/
+theorem smul_apply_parentEdge_eq_one_iff {x : Site n} (hx : x ∈ A) (u : GaugeTransform K n) :
+    (u • V) (F.parentEdge x).1 (F.parentEdge x).2 = 1 ↔
+      u x = F.step (fun b ↦ Equiv.mulRight (V b.1 b.2)) (fun b ↦ b.2 + unit n b.1) x
+        (u (F.parent x)) := by
+  rw [GaugeTransform.smul_apply, mul_inv_eq_one, eq_comm]
+  exact F.apply_tgt_parentEdge_iff (src := Prod.snd) (tgt := fun b ↦ b.2 + unit n b.1)
+    (fun _ ↦ rfl) (fun b ↦ Equiv.mulRight (V b.1 b.2)) hx ⇑u
 
 /-- The values of the gauge transformation of `def:box-background`, obtained by transporting
 `1` from the roots by right multiplication by the field on each oriented bond. -/
-def transformFun (x : Site n) : K :=
+def transformFun (F : RootedForest A T) (V : Fin 4 → Site n → K) (x : Site n) : K :=
   F.transport (fun b ↦ Equiv.mulRight (V b.1 b.2)) 1 (fun b ↦ b.2 + unit n b.1) x
 
 /-- **The gauge transformation of the forest**: the transformation, `1` off `A`, whose gauge
@@ -152,10 +134,11 @@ theorem smul_transform_apply_eq_one {b : Fin 4 × Site n} (hb : b ∈ T) :
   mul_inv_eq_one.mpr (F.transport_tgt (src := Prod.snd) (tgt := fun b ↦ b.2 + unit n b.1)
     (fun _ ↦ rfl) (fun b ↦ Equiv.mulRight (V b.1 b.2)) 1 hb).symm
 
-/-- On `A` the gauge transformation of the forest is its value at the parent times `step`. -/
+/-- On `A` the gauge transformation is transported from the parent (Core, `def:box-background`). -/
 theorem transform_apply_of_mem {x : Site n} (hx : x ∈ A) :
-    F.transform V x = F.transform V (F.parent x) * F.step V x :=
-  (F.smul_apply_parentBond_eq_one_iff V hx _).mp
+    F.transform V x = F.step (fun b ↦ Equiv.mulRight (V b.1 b.2))
+      (fun b ↦ b.2 + unit n b.1) x (F.transform V (F.parent x)) :=
+  (F.smul_apply_parentEdge_eq_one_iff V hx _).mp
     (F.smul_transform_apply_eq_one V (F.parentEdge_mem x hx))
 
 /-- **The transformation of the forest is the only one**, among the transformations which are `1`
@@ -226,46 +209,10 @@ theorem measurable_transform [MeasurableSpace K] [MeasurableMul₂ K] [Measurabl
     exact measurable_const
   | parent x hx ih =>
     simp_rw [F.transform_apply_of_mem _ hx]
-    refine ih.mul ?_
-    unfold step
-    split_ifs <;> fun_prop
+    unfold EdgeForest.step
+    split_ifs <;> simp only [Equiv.mulRight_symm_apply, Equiv.coe_mulRight] <;> fun_prop
 
 end Gauge
-
-/-! ### Copies and pull-backs -/
-
-/-- A forest on sets equal to its own, with the same parents and heights. -/
-@[simps parent parentEdge height]
-def copy {A' : Set (Site n)} {T' : Set (Fin 4 × Site n)} (hA : A' = A) (hT : T' = T) :
-    RootedForest A' T' where
-  parent := F.parent
-  parentEdge := F.parentEdge
-  height := F.height
-  parentEdge_mem := by subst hA hT; exact F.parentEdge_mem
-  ends_parentEdge := by subst hA; exact F.ends_parentEdge
-  height_lt := by subst hA; exact F.height_lt
-  exists_parentEdge_eq := by subst hA hT; exact F.exists_parentEdge_eq
-
-/-- **The pull-back of a forest along a symmetry of the lattice graph**: for a permutation `e` of
-the sites and a permutation `f` of the positive bonds such that `f` maps a bond with the ends
-`{x, y}` onto a bond with the ends `{e x, e y}`, the bonds `f⁻¹(T)` form a forest which spans
-`e⁻¹(A)` and is rooted outside it.  The symmetries of the lattice are such pairs
-(`CoreLean.WilsonLoop.LatticeSymm.bondEnds_imageBond`). -/
-@[simps parent parentEdge height]
-def comap (e : Site n ≃ Site n) (f : Equiv.Perm (Fin 4 × Site n))
-    (hf : ∀ b, bondEnds (f b) = (bondEnds b).map e) : RootedForest (e ⁻¹' A) (f ⁻¹' T) where
-  parent x := e.symm (F.parent (e x))
-  parentEdge x := f.symm (F.parentEdge (e x))
-  height x := F.height (e x)
-  parentEdge_mem x hx := by simpa using F.parentEdge_mem _ hx
-  ends_parentEdge x hx := by
-    apply Sym2.map.injective e.injective
-    rw [← hf, Equiv.apply_symm_apply, F.ends_parentEdge _ hx, Sym2.map_mk,
-      Equiv.apply_symm_apply]
-  height_lt x hx hp := by simpa using F.height_lt _ hx (by simpa using hp)
-  exists_parentEdge_eq b hb := by
-    obtain ⟨y, hy, hyb⟩ := F.exists_parentEdge_eq _ hb
-    exact ⟨e.symm y, by simpa using hy, by simp [hyb]⟩
 
 end RootedForest
 
