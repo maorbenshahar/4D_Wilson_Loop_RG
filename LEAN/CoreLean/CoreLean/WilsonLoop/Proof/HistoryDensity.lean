@@ -5,7 +5,6 @@ import CoreLean.WilsonLoop.Core.ROperationForm
 import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 import CoreLean.WilsonLoop.Core.StepComponentForm
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
-import CoreLean.WilsonLoop.Core.StageCoordinates
 
 /-!
 # The densities of a history, the numerator and its carried loops — [WL] `def:construction`
@@ -734,11 +733,6 @@ theorem exists_stateLocal_componentForm_historyDensity (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
     ∃ f : ((S.historyDensity 𝔇 β x n hn).term i).ComponentForm, f.StateLocal := by
-  -- For the terms of `𝐑 ϱ`: once `CoreTerm.rOperationCoreTerm` is redefined so that the old fields
-  -- are integrated out on the components which the operation treats, its measure is disintegrated
-  -- over the block field one stage at a time, in the coordinates of `lem:stage-coordinates`.
-  have _ := @MinimiserConstants.exists_isStageReferenceConstant
-  have _ := @MinimiserConstants.IsStageReferenceConstant.isReferenceFamily
   rcases n with _ | n
   · exact ⟨_, Density.stateLocal_initialTerm _⟩
   · exact 𝔇.exists_stateLocal_next
