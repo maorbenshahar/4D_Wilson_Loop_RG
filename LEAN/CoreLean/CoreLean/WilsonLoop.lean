@@ -1266,6 +1266,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.StarProjection
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakZero
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.HolomorphicCriticalPoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
