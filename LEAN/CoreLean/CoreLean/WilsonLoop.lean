@@ -1468,6 +1468,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
@@ -1475,6 +1476,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseBound
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseIsometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RegularisedSchur
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
