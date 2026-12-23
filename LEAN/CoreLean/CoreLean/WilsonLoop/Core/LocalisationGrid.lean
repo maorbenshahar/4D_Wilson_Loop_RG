@@ -1,0 +1,157 @@
+import CoreLean.WilsonLoop.Core.GridCentresTorus
+import CoreLean.WilsonLoop.Core.LayerBondBridge
+import CoreLean.WilsonLoop.Core.StepLocalisationChart
+import CoreLean.WilsonLoop.Core.WallGraph
+
+/-!
+# The grid of the old sequence
+
+Core `def:grids`, `def:parameter-operators`, [WL] `sec:localisation-expansion`.
+With empty centre every point of the lattice of centres carries a parameter. The map
+`Scales.gridIndex` reads its discrete index. It respects both site membership and wall steps,
+including on the torus one cube across.
+
+`StepLocalisationGrid.ofFull` gives the comparisons at order `n` for any sequence full
+through that order. Truncation leaves just the layer of order `n`. Reblocking for the walks
+changes neither the coordinates of its bonds nor the grid of parameters.
+-/
+
+noncomputable section
+
+namespace CoreLean
+
+open Lattices SequenceAverages SequenceIndex MultiscaleAverages WalkLocal RetainedUnit
+  WalkFamilies
+
+namespace WilsonLoop.Scales
+
+variable {S : Scales} {e : ℕ} (he : e ≤ S.mT + S.k)
+
+/-- The index of a centre of the grid of side `a_e` of Core `def:grids`, extended
+arbitrarily off its lattice. -/
+def gridIndex : Tor (ellT S.L S.mT) → (S.grid e he).Idx :=
+  Function.invFun fun i ↦ S.emb ((S.grid e he).centre i)
+
+/-- On the centres, `gridIndex` is inverse to embedding the discrete centre. -/
+@[simp] theorem gridIndex_emb_centre (i : (S.grid e he).Idx) :
+    gridIndex he (S.emb ((S.grid e he).centre i)) = i :=
+  Function.leftInverse_invFun (S.emb_injective.comp CubeGrid.centre_injective) i
+
+variable {he} {c : Tor (ellT S.L S.mT)}
+
+/-- A fine site in a closed torus cell has the index of its centre. -/
+theorem gridIndex_eq_cubeOf (hc : c ∈ Lat _ (sp S.L S.k e)) {x : Site S.size}
+    (hx : S.emb x ∈ cell (sp S.L S.k e) c) :
+    gridIndex he c = (S.grid e he).cubeOf x := by
+  obtain ⟨i, rfl⟩ := (S.mem_lat_iff_exists_centre he).1 hc
+  rw [gridIndex_emb_centre]
+  exact (CubeGrid.mem_sites.1 ((S.emb_mem_cell_centre_iff he).1 hx)).symm
+
+/-- A step of length `a_e` in one direction adds a unit to the index of a centre. -/
+theorem gridIndex_add_single (hc : c ∈ Lat _ (sp S.L S.k e)) (μ : Fin 4) :
+    gridIndex he (c + Pi.single μ ((sp S.L S.k e : ℝ) : AddCircle (ellT S.L S.mT))) =
+      gridIndex he c + unit _ μ := by
+  obtain ⟨i, rfl⟩ := (S.mem_lat_iff_exists_centre he).1 hc
+  rw [← emb_grid_centre_add_single he, gridIndex_emb_centre, gridIndex_emb_centre]
+  rfl
+
+/-- A step across a wall gives adjacency in the wall graph, or the same cube
+when the grid has a single cube. -/
+theorem gridIndex_stepIn {A : Set (Tor (ellT S.L S.mT))} (hA : A ⊆ Lat _ (sp S.L S.k e))
+    {d : Tor (ellT S.L S.mT)} (h : StepIn _ (sp S.L S.k e) A c d) :
+    gridIndex he c = gridIndex he d ∨
+      (wallGraph (ZMod (S.grid e he).num)).Adj (gridIndex he c) (gridIndex he d) := by
+  rcases h with ⟨hc, hd, μ, rfl | rfl⟩
+  · rw [gridIndex_add_single (hA hc)]
+    exact or_iff_not_imp_left.2 fun hne ↦ wallGraph_adj_add_unit (Ne.symm hne)
+  · rw [gridIndex_add_single (hA hd)]
+    exact or_iff_not_imp_left.2 fun hne ↦ (wallGraph_adj_add_unit hne).symm
+
+end WilsonLoop.Scales
+
+namespace WalkFamilies
+
+variable {T : SeqDom}
+
+/-- The physical side of the localisation cubes is the spacing at order `m + n`. -/
+theorem piSide_eq_sp (m n : ℕ) : piSide (S := T) m n = sp T.L T.k (m + n) := by
+  rw [piSide_eq, sp_eq_natCast_mul_eta]
+
+/-- For empty centre the parameter cubes are all the centres of the lattice of
+spacing `a_{m+n}` (Core `def:parameter-operators`). -/
+theorem paramCubes_empty (m n : ℕ) :
+    paramCubes (S := T) m n ∅ = Lat (ellT T.L T.mT) (sp T.L T.k (m + n)) := by
+  have hs := piSide_eq_sp (T := T) m n
+  ext c
+  refine ⟨fun h ↦ hs ▸ h.1, fun h ↦ ⟨hs.symm ▸ h, fun he ↦ ?_⟩⟩
+  exact he (show c ∈ cell (piSide (S := T) m n) c by
+    rw [mem_cell, sub_self, norm_zero]
+    exact half_pos (piSide_pos m n) |>.le)
+
+end WalkFamilies
+
+namespace WilsonLoop
+
+/-- Truncating at the last full order leaves the single layer `Γ_n = T⁽ⁿ⁾`
+(Core `eq:layers`). -/
+theorem DomainSeq.isFull_oldSeq_of_Ω_eq_univ {S : Scales} {e R n : ℕ} {he : e ≤ S.mT}
+    [NeZero R] {D : DomainSeq S e he R} (h : ∀ i ≤ n, D.Ω i = Finset.univ) :
+    (oldSeq D.toSeqDom n).IsFull n := by
+  intro i
+  change (if i ≤ n then S.toTorus (D.Ω i) else ∅) = _
+  split
+  · rename_i hi
+    rw [h i hi, Scales.toTorus_univ]
+    rfl
+  · rfl
+
+variable {C : CubeSystem} {e R n w : ℕ} {he : e ≤ C.mT} [NeZero R]
+  (D : DomainSeq C.toScales e he R) (hn : n ≤ C.k) (hw : w ≤ e)
+
+local notation "Wseq" => walkSeq D.toSeqDom n w hw (retained_base_cells hw)
+
+/-- The grid of the walks on the old sequence of Core `def:step-setting`, when
+the old domains through order `n` are full. The exponent `w` belongs to the walks,
+while the parameters always have the original block exponent `C.eM`. -/
+def StepLocalisationGrid.ofFull (h : (oldSeq D.toSeqDom n).IsFull n) :
+    StepLocalisationGrid C hn where
+  T := Wseq
+  full := h
+  L_eq := rfl
+  size_eq := D.size_eq_N0
+  layer_eq := (Scales.cellNum_eq_nn hn).symm
+  hmn := CubeSystem.le_of_le_k hn le_rfl
+  cells := (finite_paramCubes (S := Wseq) C.eM n ∅).toFinset
+  centres := Set.Finite.coe_toFinset _
+  index := Scales.gridIndex (CubeSystem.le_of_le_k hn le_rfl)
+  fine := by
+    intro c hc x hx
+    rw [Set.Finite.mem_toFinset, paramCubes_empty] at hc
+    apply Scales.gridIndex_eq_cubeOf hc
+    rw [piSide_eq_sp] at hx
+    erw [← D.ef_eq_emb x]
+    exact hx
+  coarse := by
+    intro c hc b hb
+    rw [Set.Finite.mem_toFinset, paramCubes_empty] at hc
+    rw [CubeSystem.cellCube_eq_cubeOf_centre]
+    apply Scales.gridIndex_eq_cubeOf hc
+    have hy := (h.isLayerBond_iff.mp b.property).2
+    erw [D.emb_centre_crd hn hy]
+    rw [piSide_eq_sp] at hb
+    exact hb
+  wall := by
+    intro c d hstep
+    rw [Set.Finite.coe_toFinset, paramCubes_empty, piSide_eq_sp] at hstep
+    exact Scales.gridIndex_stepIn (Set.Subset.refl _) hstep
+
+/-- Reblocking the old sequence for the walks preserves the separation product
+of Core `def:parameter-operators`(i). -/
+theorem StepLocalisationGrid.ofFull_separation (h : (oldSeq D.toSeqDom n).IsFull n) :
+    let U := (StepLocalisationGrid.ofFull D hn hw h).T
+    U.R * U.L ^ U.mM = R * C.L ^ e :=
+  retainedBaseReblock_R_mul_pow_mM (oldSeq D.toSeqDom n) hw (retained_base_cells hw)
+
+end WilsonLoop
+
+end CoreLean
