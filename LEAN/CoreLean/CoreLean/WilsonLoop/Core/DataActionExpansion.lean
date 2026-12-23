@@ -16,13 +16,17 @@ import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
   with the quadratic part of the retained functional on the Dirichlet lift.
 * `dataAction_expansion` gives Core `lem:data-action`(iii) from the linearised path.
 * `constraintField_of_vanishesOnNextBlocks` computes the constraint on all rows.
-* `constraintField_next_layer_ne_zero` gives a counterexample without the block condition.
+* `constraintField_next_layer_ne_zero` shows that the block condition cannot be dropped there.
 * `dataAction_all_layers` reduces the expansion to the supported chart selection
   `exists_supported_dataActionSlices`. The top layer gives `dataAction_top_layer`.
 
-The remark after Core `def:constraint-field` overlooks the dependence of
-`eq:block-mean-factor` on the preceding layer. We exclude changes inside the
-exterior endpoint blocks, a vacuous restriction in `lem:free-hessian`.
+The proof of Core `lem:data-action`(iii) takes the constraint field of `e^{itδ} V₀` to be `t 𝔟`
+on all rows. It cites the remark after `def:constraint-field`, which is correct but speaks of
+the bonds of `Γ_j` only. A bond of `Γ_{j+1}` with an end outside `Ω_{j+1}` reads the bonds of
+`Γ_j` in the block of that end, through `eq:block-mean-factor`, so its row need not vanish. We
+exclude changes inside these blocks, a vacuous restriction on the top layer and so in
+`lem:free-hessian`. The proof of `lem:box-shells-action` (around `eq:outer-hessian`) treats
+these rows correctly: its `𝔟₁`, `𝔟₂` include the bonds with such an end.
 
 ## Implementation notes
 
@@ -312,8 +316,8 @@ def HasDataActionExpansion (hG : G.LieInput) (W : Set (Site (SequenceAverages.N0
     ((t : ℂ) * pairForm1 (aC S) (dirichletH1 hG Ω U J μ) J +
       (t : ℂ) ^ 2 / 2 * dataActionForm hG Ω U J μ)) 3
 
-/-- Core `lem:data-action`(iii) on a support with inner domain `Ω`. The remark
-after `def:constraint-field` requires a qualification because `eq:block-mean-factor`
+/-- Core `lem:data-action`(iii) on a support with inner domain `Ω`. The condition
+`VanishesOnNextBlocks` is not in the Core, whose proof overlooks that `eq:block-mean-factor`
 can read the varied bonds at exterior endpoints of the next layer. We keep the
 principal reconstruction so the chart also gives the complex-ball conclusion
 of `RetainedVariationalProblemOnSupportAt.exists_dataAction`. -/
@@ -417,13 +421,19 @@ private theorem next_factor {j : ℕ} {δ : Rows} (c : LBond S) (ho : c.val.2.1 
 
 open BlockPaths RelativeAverage in
 open scoped Classical in
-/-- A counterexample to the remark after Core `def:constraint-field`. At the
-identity take the gradient of a potential supported at one noncentral site of
+/-- A row of the next layer can change with the data of one layer, contrary to a step in
+the *proof* of Core `lem:data-action`(iii), where the constraint field of `e^{itδ} V₀` is `t 𝔟`
+on all rows. (The remark after `def:constraint-field`, cited there, is correct: it speaks of
+the bonds of `Γ_j`. The proof of `lem:box-shells-action`, around `eq:outer-hessian`, includes
+the rows of the next layer.)
+
+At the identity take the gradient of a potential supported at one noncentral site of
 the exterior block. Its transports change only there, so the mean logarithm
 has a single nonzero summand. The next row changes even for arbitrarily small
 real moves. The gradient hypothesis uses extension by zero off the layer.
 
-Take `L = 5`, `k = 1`, the full support and the cube `Ω₁ = [-12.5,12.5]⁴` on a torus
+An instance, which is not built in Lean: take `L = 5`, `k = 1`, the full support and the
+cube `Ω₁ = [-12.5,12.5]⁴` on a torus
 of period `2 · 5⁵`, with the bond from `-13 e₀` to `-12 e₀`. The vertex
 `v = -13 e₀ + e₁/5` lies in the exterior block with all its neighbours in `Γ₀`,
 so one can take the gradient of a scalar potential there for `U(1)`. -/
@@ -563,9 +573,9 @@ theorem exists_supported_dataActionSlices (hG : G.LieInput) {L : ℕ} (hL : 3 �
         (DataActionSlices hG Ccf) := by
   sorry
 
-/-- Core `lem:data-action` with `eq:data-expansion` on every layer. We qualify the
-remark after `def:constraint-field` by excluding variations in the exterior endpoint
-blocks of `eq:block-mean-factor`, which could otherwise change the next layer.
+/-- Core `lem:data-action` with `eq:data-expansion` on every layer. We exclude variations in
+the exterior endpoint blocks of `eq:block-mean-factor`, which could otherwise change the
+constraint on the next layer (`constraintField_next_layer_ne_zero`).
 With the operator grid fixed, the cutoff can absorb `(M_c + 1) α ≤ a₅`. -/
 theorem dataAction_all_layers (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ : ℝ),
