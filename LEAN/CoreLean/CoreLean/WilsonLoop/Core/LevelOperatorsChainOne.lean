@@ -207,45 +207,42 @@ def levelBlockOperatorOne (n m j : ℕ) :
     ((L : ℝ) ^ (2 * j))⁻¹ • LinearMap.id
 
 /-- **`Δ'_𝖺(1)` of the old sequence of the level `j` is `a₀⁻²` times `levelDeltaPOne`** (Core
-`def:operators`(ii); `Lattices.SeqDom.IsFull.compressL2_DeltaP_one_eq_levels` on the full
-sequence, `inv_chainScales_spacing_sq`). -/
+`def:operators`(ii); `Lattices.SeqDom.IsFull.compressL2_DeltaP_eq` at `U = 1`). -/
 theorem compressL2_DeltaP_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     compressL2 hG ((DeltaP (P.levelSeq n m j hj) (Average.InBall P.r) Average.logU 1
       1).restrictScalars ℝ) =
       ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaPOne n m j := by
-  rw [(P.isFull_levelSeq n m j hj).compressL2_DeltaP_one_eq_levels hG Average.logU_one,
-    covariantDerivative_levelSeq_one, levelGaugeAverage_levelSeq_one, a0_levelSeq, sp_levelSeq,
-    levelDeltaPOne, constraintLaplacian, smul_add, smul_smul]
-  congr 2
-  rw [div_eq_mul_inv, P.inv_chainScales_spacing_sq n m j, div_eq_mul_inv,
-    RCLike.ofReal_real_eq_id, id]
-  change aseq 1 L j * _ = _
-  ring
+  rw [(P.isFull_levelSeq n m j hj).compressL2_DeltaP_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one),
+    (P.isFull_levelSeq n m j hj).siteAverageL2_one hG Average.logU_one,
+    covariantDerivative_levelSeq_one, levelGaugeAverage_levelSeq_one, a0_levelSeq]
+  rfl
 
 /-- **`R(1)` of the old sequence of the level `j` is `levelROne`** (Core `def:operators`(iii);
-`Lattices.SeqDom.IsFull.compressL2_Rs_one_eq_levels`): the scaling `a₀⁻²` of `Δ'_𝖺(1)` drops out
-(`LinearMap.ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul`). -/
+`Lattices.SeqDom.IsFull.compressL2_Rs_eq` at `U = 1`). -/
 theorem compressL2_Rs_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     compressL2 hG ((Rs (P.levelSeq n m j hj) hG (Average.InBall P.r) Average.logU 1 1
       Set.univ).restrictScalars ℝ) = P.levelROne n m j := by
-  rw [(P.isFull_levelSeq n m j hj).compressL2_Rs_one_eq_levels hG Average.logU_one,
-    levelGaugeAverage_levelSeq_one, P.compressL2_DeltaP_levelSeq_one n m j hj]
-  exact congrArg (LinearMap.id - ·)
-    (LinearMap.ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul
-      (inv_ne_zero (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne')) _ _)
+  rw [(P.isFull_levelSeq n m j hj).compressL2_Rs_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one),
+    (P.isFull_levelSeq n m j hj).siteAverageL2_one hG Average.logU_one,
+    covariantDerivative_levelSeq_one, levelGaugeAverage_levelSeq_one]
+  rfl
 
 /-- **`Δ_𝖺(1)` of the old sequence of the level `j` is `a₀⁻²` times `levelDeltaAOne`** (Core
-`def:operators`(iv); `Lattices.SeqDom.IsFull.compressL2_DeltaA_one_eq_levels`,
-`inv_chainScales_spacing_sq`), the `1`-forms read through the currying. -/
+`def:operators`(iv); `Lattices.SeqDom.IsFull.compressL2_DeltaA_eq` at `U = 1`), the `1`-forms read
+through the currying. -/
 theorem compressL2_DeltaA_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     compressL2 hG (((curryF (SequenceAverages.N0 (P.levelSeq n m j hj))).symm.conj
       (DeltaA (P.levelSeq n m j hj) hG (Average.InBall P.r) Average.logU 1 1 Set.univ
         (aC_ne _))).restrictScalars ℝ) =
       ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j := by
-  rw [(P.isFull_levelSeq n m j hj).compressL2_DeltaA_one_eq_levels hG Average.logU_one,
-    compressL2_Rs_levelSeq_one, covariantDerivative_levelSeq_one, levelHessian_levelSeq_one,
-    levelStep_levelSeq_one, a0_levelSeq, sp_levelSeq, one_div, P.inv_chainScales_spacing_sq n m j,
-    levelDeltaAOne, landauOperator, smul_add, smul_add, smul_smul]
+  rw [(P.isFull_levelSeq n m j hj).compressL2_DeltaA_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one) (preservesLie_Qseq_one hG _ Average.logU_one),
+    (P.isFull_levelSeq n m j hj).siteAverageL2_one hG Average.logU_one,
+    (P.isFull_levelSeq n m j hj).bondAverageL2_one hG Average.logU_one,
+    covariantDerivative_levelSeq_one, levelHessian_levelSeq_one, levelStep_levelSeq_one,
+    levelGaugeAverage_levelSeq_one, a0_levelSeq, one_div]
   rfl
 
 /-- **The block operator `(Q G_1 Q^*)⁻¹ - 𝖺` of the level `j` at `U = 1` is `a₀⁻²` times

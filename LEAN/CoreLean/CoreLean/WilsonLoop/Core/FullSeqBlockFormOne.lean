@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
-import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
+import CoreLean.WilsonLoop.Core.FullSeqOperators
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 
 /-!
@@ -10,7 +10,7 @@ At `U = 1`, the current `0` and on the torus, the real compression of the invers
 `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹` (`PairConcrete.Data.compressL2_blockFormInverse_one`).  On a full
 sequence of the order `p` (`Lattices.SeqDom.IsFull`) the average is that of the levels read on the
 bonds of the layers, `Q_ℝ = L^{-2p} Q̃` and `Q^*_ℝ = L^{2p} Q̃ᵀ` with the composite
-`Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of the steps of the levels (`Core/FullSeqOperatorsOne.lean`): the
+`Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of the steps of the levels (`Core/FullSeqOperators.lean`): the
 scalars cancel, and `(Q G_1 Q^*)⁻¹` is `(Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹` read on the bonds of the layers.  The
 weights `𝖺 a_c^{-2}` of the constraint are the constant `𝖺 a_p^{-2}`, so the operator
 `(Q G_1 Q^*)⁻¹ - 𝖺` of the first term of `eq:unit-form` is `(Q̃ (Δ_𝖺)_ℝ⁻¹ Q̃ᵀ)⁻¹ - 𝖺 a_p^{-2}`.
@@ -75,7 +75,7 @@ include h
 full sequence of the order `p` (Core `def:landau-operators`(ii), (iv)), read on the bonds of the
 layers (`lbondL2`), with the composite `Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of the steps of the levels:
 `PairConcrete.Data.compressL2_blockFormInverse_one`, `Q_ℝ = L^{-2p} Q̃` and `Q^*_ℝ = L^{2p} Q̃ᵀ`
-(`compressL2_Qseq_one`, `compressL2_QseqStar_one_eq_smul_adjoint_comp`), and the inverse of a
+(`compressL2_Qseq_one`, `compressL2_QseqStar_eq`, `bondAverageL2_one`), and the inverse of a
 conjugate is the conjugate of the inverse (`LinearEquiv.ringInverse_conj`). -/
 theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.ΩD = Set.univ)
     (hlog : d.log 1 = 0) :
@@ -85,7 +85,7 @@ theorem compressL2_blockFormInverse_one (hU : d.U = 1) (hJ : d.J = 0) (hΩ : d.�
             (DeltaA S hG d.inN d.log 1 d.aa Set.univ (aC_ne S))).restrictScalars ℝ))
           (seqComp (levelStep hG (hS S) S.mT S.k d.inN d.log 1) p)) := by
   rw [PairConcrete.Data.compressL2_blockFormInverse_one hG hU hJ hΩ hlog,
-    h.compressL2_Qseq_one hG hlog, h.compressL2_QseqStar_one_eq_smul_adjoint_comp hG hlog,
+    h.compressL2_Qseq_one hG hlog, h.compressL2_QseqStar_eq hG, h.bondAverageL2_one hG hlog,
     LinearMap.blockFormInverse, LinearMap.averageCovariance, ← LinearEquiv.ringInverse_conj]
   simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
     mul_inv_cancel₀ (L_pow_ne_zero S _), one_smul]

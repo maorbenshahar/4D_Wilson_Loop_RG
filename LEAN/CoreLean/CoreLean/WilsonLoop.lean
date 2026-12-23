@@ -410,7 +410,7 @@ import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 import CoreLean.WilsonLoop.Core.FullSeqConstraints
 import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 import CoreLean.WilsonLoop.Core.FullSeqLayers
-import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
+import CoreLean.WilsonLoop.Core.FullSeqOperators
 import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
 import CoreLean.WilsonLoop.Core.FullSeqTranspose
 import CoreLean.WilsonLoop.Core.FurtherPotentials
@@ -939,6 +939,8 @@ import CoreLean.WilsonLoop.Core.SequenceNorms
 import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
 import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 import CoreLean.WilsonLoop.Core.SequenceOperatorsDilation
+import CoreLean.WilsonLoop.Core.SequenceOperatorsLie
+import CoreLean.WilsonLoop.Core.SequenceOperatorsNearOne
 import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 import CoreLean.WilsonLoop.Core.SequenceSiteDistance
