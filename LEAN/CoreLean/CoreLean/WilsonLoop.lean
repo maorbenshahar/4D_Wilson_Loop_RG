@@ -218,6 +218,7 @@ import CoreLean.WilsonLoop.Core.CovariantFamily
 import CoreLean.WilsonLoop.Core.CovariantInsertion
 import CoreLean.WilsonLoop.Core.CoverBoxHull
 import CoreLean.WilsonLoop.Core.CoverGridBox
+import CoreLean.WilsonLoop.Core.CriticalBall
 import CoreLean.WilsonLoop.Core.CriticalCovariance
 import CoreLean.WilsonLoop.Core.CriticalExistence
 import CoreLean.WilsonLoop.Core.CriticalFields
