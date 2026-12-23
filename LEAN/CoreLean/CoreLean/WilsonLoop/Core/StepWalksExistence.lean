@@ -7,6 +7,9 @@ import CoreLean.P3Y
 import CoreLean.UFW2b
 import CoreLean.P3V3b
 import CoreLean.WilsonLoop.Core.StepWalksNeumann
+import CoreLean.WilsonLoop.Core.StepWalksReblock
+import CoreLean.WilsonLoop.Core.StepWalksTransfer
+import CoreLean.WilsonLoop.Core.WalkFamilyDataNorm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 
@@ -66,7 +69,7 @@ existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`)
   integral formula of the logarithm (`ContinuousLinearMap.IsSymmPosDefOn.isLogOn_integral`).
   Both are free of `sorry`.
 * `exists_isStepCoord` (proved from upstream's `WalkFamilies.setting_exists`),
-  `exists_dataNorm₂_gammaS_sub_le` (sorried): about the setting.
+  `exists_dataNorm₂_gammaS_sub_le` (proved from `exists_isSecondEntryWalks`): about the setting.
 * `exists_isStepWalks`: the walk families of all steps and the existence of the coordinate
   settings, proved from the branches and `exists_isStepCoord`.
 
@@ -228,6 +231,8 @@ theorem exists_walkNumbers_isUnitFormWalks :
   have _ := @WalkFamilies.y_family_perS
   have _ := @IsWalkStep.exists_walkSetting
   have _ := @IsUnitFormWalks.of_isWalkFamily
+  -- For a family at the settings of a smaller radius.
+  have _ := @IsUnitFormWalks.changeRadius
   sorry
 
 /-- **`lem:unit-form-walks`(i)**: there are thresholds of the numbers and constants `C_U ≥ 0`,
@@ -271,12 +276,15 @@ Upstream's `WalkFamilies.unit_second_entry_T''`(ii) uses the family of
 by `IsSecondEntryWalks.of_isWalkFamily`. The pair property for the same terms and every
 choice of bounds follows from `isPairFunction_useAtFams`.
 
-Two points remain. (1) Upstream chooses `δ_I = 2^{-24}min{δ_D, θ_U}` after `β`, whereas the Core
-chooses the rate from `L` and `G` (`lem:unit-second-entry`); (2) upstream's
-`WalkFamilies.UnitInverseWalksStatementT3` gives the family only for coordinate settings of
-radius `rM ≤ rMax`, with `rMax` depending on `L`, whereas this statement takes every `rM > 0`.
-A larger radius weakens the bound `A_small` on the forms `A_c` and so admits more settings.
-The Core uses the fixed radius `r₀` of `lem:unit-average-bond`. -/
+One point remains: upstream chooses `δ_I = 2^{-24}min{δ_D, θ_U}` after `β`, whereas the Core chooses
+the rate from `L` and `G` (`lem:unit-second-entry`).  Upstream's
+`WalkFamilies.UnitInverseWalksStatementT3` asks for `10 L^{m_M} < L^{m_T}` of the sequence of the
+step, which `IsWalkStep` does not give.  The same sequence with the block size `L^{m_M - 2}` has it
+(`IsWalkStep.ten_mul_pow_sub_two_lt`), and its family gives one for the sequence of the step
+(`IsSecondEntryWalks.exists_of_reblock`).  Upstream gives the family only for coordinate settings of
+radius `rM ≤ rMax`, with `rMax` depending on `L`, whereas this statement takes every `rM > 0`;
+`Γ_S` does not depend on the setting, so that `IsSecondEntryWalks.changeRadius`, with the settings
+of `exists_isStepCoord`, gives the family for every radius. -/
 theorem exists_walkNumbers_isSecondEntryWalks :
     ∃ δ : ℝ, 0 < δ ∧ ∀ β : ℝ, 0 < β → β < 1 →
       ∃ (d₀ : WalkNumbers) (ϱ : ℝ) (mw₀ Rw : ℕ), d₀.IsOrdered ∧
@@ -292,6 +300,9 @@ theorem exists_walkNumbers_isSecondEntryWalks :
   have _ := @WalkFamilies.unit_lattice_v_T'
   have _ := @IsWalkStep.exists_walkSetting
   have _ := @IsSecondEntryWalks.of_isWalkFamily
+  have _ := @IsSecondEntryWalks.changeRadius
+  have _ := @IsWalkStep.ten_mul_pow_sub_two_lt
+  have _ := @IsSecondEntryWalks.exists_of_reblock
   sorry
 
 /-- **`lem:unit-second-entry`(ii)**: there is a rate `δ > 0`, which depends on `L`, `G` and `rM`
@@ -341,13 +352,16 @@ The zero-current inverse has `PresLie` by (iv), which `USEBody` passes to the re
 `isPairFunction_useAtResolvent` proves the pair property of the resulting family at every
 parameter, using `isPairFunction_uipKR` and the difference family.
 
-Three points remain. (1) Upstream chooses the constant and rate after `β`, whereas the Core chooses
-them from `L` and `G`; (2) `IsResolventWalks.of_isWalkFamily` requires
-compression of each term by `1_S` on both sides; (3) upstream
+The terms are compressed by `1_S` on both sides, as `IsResolventWalks.of_isWalkFamily` requires, by
+`isCompressedBy_uipKR` and `WalkTermFamily.IsCompressedBy.resolvent`.
+
+One point remains: upstream chooses the constant and rate after `β`, whereas the Core chooses them
+from `L` and `G`.  The condition `10 L^{m_M} < L^{m_T}` of upstream is met as in
+`exists_walkNumbers_isSecondEntryWalks`, by `IsShiftedResolventWalksOn.exists_of_reblock`.  Upstream
 gives the interval `[0, γ_r]` only for the `γ_r` of `eq:unit-inverse-constants` and coordinate
-settings only for `rM ≤ rMax` (`WalkFamilies.UnitInverseWalksStatementT3`), whereas this
-statement takes every `γ_r ≥ γ₀` and every `rM > 0`. The larger radii admit more settings
-as in `exists_walkNumbers_isSecondEntryWalks`. -/
+settings only for `rM ≤ rMax` (`WalkFamilies.UnitInverseWalksStatementT3`), whereas this statement
+takes every `γ_r ≥ γ₀` and every `rM > 0`: a larger constant `C_U` gives a larger `γ_r`
+(`exists_le_uiwGr`), and `IsShiftedResolventWalksOn.changeRadius` gives every radius. -/
 theorem exists_walkNumbers_isResolventWalks :
     ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧ ∀ γr, γ₀ ≤ γr → ∃ Cinv δ : ℝ, 0 ≤ Cinv ∧ 0 < δ ∧
       ∀ β : ℝ, 0 < β → β < 1 → ∃ (d₀ : WalkNumbers) (ϱ : ℝ) (mw₀ Rw : ℕ), d₀.IsOrdered ∧
@@ -364,6 +378,11 @@ theorem exists_walkNumbers_isResolventWalks :
   have _ := @WalkFamilies.unit_lattice_v_T'
   have _ := @IsWalkStep.exists_walkSetting
   have _ := @IsResolventWalks.of_isWalkFamily
+  have _ := @isCompressedBy_uipKR
+  have _ := @WalkTermFamily.IsCompressedBy.resolvent.{0}
+  have _ := @exists_le_uiwGr
+  have _ := @IsShiftedResolventWalksOn.changeRadius
+  have _ := @IsShiftedResolventWalksOn.exists_of_reblock
   sorry
 
 /-- **`lem:unit-inverse-walks`(iv), `lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**: for all
@@ -712,8 +731,8 @@ theorem exists_isLogWalks :
     (integrable_neg_iff.1 hint₃)
   exact (congrArg (ContinuousLinearMap.IsLogOn _ _ _ _) heq).mpr key
 
-/-- **The bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii)** (Core, the Schur
-test, l. 10810), in the norm `‖μ‖₂` of the data (`dataNorm₂`, formed with upstream's normalised
+/-- **The bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii)** (Core, the
+Schur test), in the norm `‖μ‖₂` of the data (`dataNorm₂`, formed with upstream's normalised
 `hs2`; the bound does not depend on the scale of the norm), on the data with values in `𝔤^c`, on
 which the Core bounds the operator: for every `β` there are thresholds of the numbers and of the
 step, and for every block size `M_w = L^{m_w}` of the walks beyond its threshold a number `γ_U`
@@ -721,7 +740,9 @@ step, and for every block size `M_w = L^{m_w}` of the walks beyond its threshold
 and `β` at that `M_w`), such that for every `γ ≤ γ_U`, all numbers beyond the thresholds,
 every step as in the Core, every `S ⊆ 𝖻^*(𝒪)`, every quadruple on `T^{(0)}` admissible for
 `𝔔_{ΓX}` whose configuration is as in `thm:walks` and every coordinate setting of the step
-there, `‖(Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)) μ‖₂ ≤ ½ ‖μ‖₂` for the data `μ` with values in `𝔤^c`. -/
+there, `‖(Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)) μ‖₂ ≤ ½ ‖μ‖₂` for the data `μ` with values in `𝔤^c`.  Proved from
+the family of `exists_isSecondEntryWalks`: by `IsDataFamilyOn.dataNorm₂_le` the operator has a norm
+of at most `4√N N_𝒟 C_I γ c₁(½, 2δ)`, at most `½` for `γ` small. -/
 theorem exists_dataNorm₂_gammaS_sub_le :
     ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧
       ∀ mw, mw₀ ≤ mw → ∃ γU : ℝ, 0 < γU ∧ ∀ γ, 0 < γ → γ ≤ γU →
@@ -732,7 +753,29 @@ theorem exists_dataNorm₂_gammaS_sub_le :
         ∀ σ, IsStepCoord S n rM Φ.U σ → ∀ μ ∈ lieCData hG (oldSeq S n),
           dataNorm₂ ((GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb) μ) ≤
             1 / 2 * dataNorm₂ μ := by
-  sorry
+  intro β hβ hβ₁
+  obtain ⟨δ, hδ, H⟩ := exists_isSecondEntryWalks hG hL hrM (N := N)
+  obtain ⟨c, a, ϱ, mw₀, Rw, hc, ha, H⟩ := H β hβ hβ₁
+  refine ⟨c, a, max ϱ (summationR1 L (1 / 2) (2 * δ)), mw₀, Rw, hc, ha, fun mw hmw ↦ ?_⟩
+  obtain ⟨CI, γU, hCI, hγU, H⟩ := H mw hmw
+  set K := 4 * √N * countND (200 * L) * CI * summationC1 L (1 / 2) (2 * δ) with hK
+  have hK0 : 0 ≤ K := by
+    have := summationC1_nonneg L (1 / 2) (2 * δ)
+    unfold K countND
+    positivity
+  refine ⟨min γU (1 / (2 * (K + 1))), lt_min hγU (by positivity),
+    fun γ hγ hγ' d hd S n hs hmw' hC hM hR hD Sb hSb Φ hΦ σ hσ μ _ ↦ ?_⟩
+  obtain ⟨F, hF⟩ := H δ hδ le_rfl γ hγ (hγ'.trans (min_le_left _ _)) d hd S n
+    (hs.mono (le_max_left _ _) le_rfl) hmw' hC hM hR hD Sb hSb
+  have hsep := hs.walkBlock_le_walkR hmw' hC
+  have hr := (le_max_right _ _).trans (hs.le_walkRM hmw' hC)
+  obtain rfl := hs.L_eq
+  refine (hF.toIsDataFamilyOn.dataNorm₂_le (by positivity) hδ hsep hr hΦ.admissible
+    (hF.isExpansion Φ hΦ σ hσ) μ).trans ?_
+  refine mul_le_mul_of_nonneg_right ?_ (dataNorm₂_nonneg μ)
+  have h := (le_div_iff₀ (by positivity)).1 (hγ'.trans (min_le_right _ _))
+  calc _ = K * γ := by rw [hK]; ring
+    _ ≤ 1 / 2 := by linarith
 
 /-! ### The walk families of all steps -/
 

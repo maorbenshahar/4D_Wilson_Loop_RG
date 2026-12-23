@@ -1042,7 +1042,9 @@ import CoreLean.WilsonLoop.Core.StepWalks
 import CoreLean.WilsonLoop.Core.StepWalksExistence
 import CoreLean.WilsonLoop.Core.StepWalksLargeResolvent
 import CoreLean.WilsonLoop.Core.StepWalksNeumann
+import CoreLean.WilsonLoop.Core.StepWalksReblock
 import CoreLean.WilsonLoop.Core.StepWalksResolventIntegral
+import CoreLean.WilsonLoop.Core.StepWalksTransfer
 import CoreLean.WilsonLoop.Core.StepWalksUpstream
 import CoreLean.WilsonLoop.Core.StepWeights
 import CoreLean.WilsonLoop.Core.StepWordExpansion
@@ -1223,6 +1225,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbolsVanishingBounds
 import CoreLean.WilsonLoop.Core.VertexSymbolsWard
 import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
 import CoreLean.WilsonLoop.Core.WLRegime
+import CoreLean.WilsonLoop.Core.WalkFamilyDataNorm
 import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
 import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
 import CoreLean.WilsonLoop.Core.WalkPairFunction
