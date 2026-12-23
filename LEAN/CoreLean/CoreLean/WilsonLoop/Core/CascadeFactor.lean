@@ -148,7 +148,7 @@ theorem mul_couplingThreshold_le_cascadeThreshold (hL : 4 ≤ P.L) {κs : ℝ} (
           (16 * (2 ^ a.r * Real.log (ĝ l ^ (-2 : ℤ)) ^ a.cascadeExponent P.L)) := by gcongr
     _ = a.cascadeFactor P.L ĝ l := by
         rw [AdmissibleConstants.cascadeFactor, AdmissibleConstants.cascadeCoeff,
-          cascadeCoefficient, Real.rpow_add two_pos]
+          cascadeCoeff, Real.rpow_add two_pos]
         norm_num
         ring
 

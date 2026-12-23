@@ -25,6 +25,8 @@ and proves that the runs of the construction have the hypotheses for all small `
   `prop:history-regular` on the numbers of the run of a tube.
 * `MinimiserConstants.IsHistoryRegularConstants`: `prop:history-regular` holds with the numbers,
   for the numbers `K` of `thm:minimiser`, `M_c = L^{eMc}` and the numbers `O` of `lem:old-tests`.
+* `MinimiserConstants.IsHistoryThreshold` records the bound on `a_∘` from the `C_s a^v_1`
+  entry of `eq:a-star` and the estimates of `lem:localised-background` at that threshold.
 * `ParameterConstants.TubeSetting.HasRegularHistories`: the run has the hypotheses of the
   proposition for numbers with which it holds.
 
@@ -32,6 +34,11 @@ and proves that the runs of the construction have the hypotheses for all small `
 
 * `MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`: **`prop:history-regular`**,
   the numbers exist (`sorry`).
+* `MinimiserConstants.IsLocalisedBackgroundConstants.withACirc` and
+  `MinimiserConstants.IsHistoryRegularConstants.exists_of_le` restrict the two sets of
+  estimates to a smaller positive threshold.
+* `MinimiserConstants.IsMinimalOrbit.exists_isHistoryThreshold` chooses a common threshold
+  before the numbers `O` of `lem:old-tests`.
 * `PreCouplingConstants.eventually_isHistoryRegularNumbers`: for constants chosen before `γ` which
   fit the numbers of the Core, the hypotheses of the proposition on the numbers hold for all small
   `γ`; so the runs have them for numbers with which the proposition holds, if `a_⋆ ≤ a_∘`
@@ -56,9 +63,9 @@ and proves that the runs of the construction have the hypotheses for all small `
 * **The range of `a_⋆`.**  The Core's operation has a constant `a_⋆` with `0 < a_⋆ ≤ a_∘` (the
   remark after `eq:a-star`), and `prop:box-general` and the proposition are stated for it.  The
   number `a_∘` depends on `L` and `G` only, through the numbers of `thm:minimiser`, `M_c` and those
-  of the results of the Core. The field `HistoryRegularConstants.aCirc` is the very threshold of
-  numbers of `lem:localised-background` (`MinimiserConstants.IsHistoryThreshold`). It is chosen
-  before `O` of `lem:old-tests` (`MinimiserConstants.IsMinimalOrbit.exists_isHistoryThreshold`).
+  of the results of the Core. `MinimiserConstants.IsMinimalOrbit.exists_isHistoryThreshold`
+  chooses `HistoryRegularConstants.aCirc` before `O` of `lem:old-tests`. This threshold may be
+  smaller than the value in `eq:a-star`.
   The bound is a hypothesis of the proposition (`IsHistoryRegularNumbers.aStar_le`).
 * **`γ ≤ γ_Φ`.**  The Core's `γ_Φ` of `lem:cascade-factor` is a number for which the parts (i)
   and (ii) of the lemma hold.  The proof of (i) asks `γ ≤ e^{-p₀-r_F-1}`, which is the hypothesis
@@ -91,7 +98,7 @@ and proves that the runs of the construction have the hypotheses for all small `
 
 * Core, `prop:history-regular`, `lem:cascade-factor`, `eq:cascade-factor-bounds`, `eq:join-room`,
   `eq:relic-data-room`, `prop:box-background`, `prop:box-general`, `lem:old-tests`,
-  `def:history`(iii)(c).
+  `def:history`(iii)(c), `lem:two-minimisers`, `eq:a-star`, `lem:localised-background`.
 -/
 
 open scoped ENNReal Topology
@@ -261,9 +268,9 @@ namespace MinimiserConstants
 variable {r : ℝ} {L : ℕ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {K : MinimiserConstants G r L} {eMc : ℕ}
 
-/-- A common threshold of Core `lem:two-minimisers` and `lem:localised-background`. The entry
-`C_s a^v_1` in the minimum in `eq:a-star` gives the first bound. The second clause requires
-the localised comparison, regularity and moved-average estimates at this very threshold. -/
+/-- Two properties of the threshold `a_∘` of Core `lem:two-minimisers`. The entry `C_s a^v_1`
+in the minimum in `eq:a-star` gives `a ≤ a^v_1 / (8 B₃)`, and `lem:localised-background` holds
+with threshold `a`. The predicate does not impose the full formula of `eq:a-star`. -/
 def IsHistoryThreshold (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     (eMc : ℕ) (a : ℝ) : Prop :=
   a ≤ K.a₁v / (8 * K.B₃) ∧ ∃ B : LocalisedBackgroundConstants,
@@ -296,7 +303,8 @@ theorem IsHistoryRegularConstants.exists_of_le {O : OldTestsConstants}
 /-- Choose `a_∘` before the numbers of `lem:old-tests`, for both `lem:localised-background` and
 `prop:history-regular` (Core `eq:a-star`). For a given `M_c` the existence of any admissible
 old-test numbers supplies localised background estimates. Take a common smaller threshold
-once, independently of the subsequent choice of `O`. -/
+once, independently of the subsequent choice of `O`. The history estimates rely on the open
+`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`. -/
 theorem IsMinimalOrbit.exists_isHistoryThreshold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) :
     ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ O, K.IsOldTestsConstants hr hG eMc O →
@@ -445,7 +453,9 @@ theorem eventually_isHistoryRegularNumbers (hQ : K.IsStepConstants hrG hG eMc Q)
 ([WL] `app:constants`, stage 6). Fix `a_∘` for Core `lem:localised-background` and the operations
 (`eq:a-star`) before choosing the step numbers `Q`, including the numbers `Q.O` of `lem:old-tests`.
 For every such choice, fix `C`, `M₀` and `0 < a_⋆ ≤ a_∘` before `γ`. The other numbers of
-`prop:history-regular` can depend on `Q.O` (the choice of `c_h` in its proof). -/
+`prop:history-regular` can depend on `Q.O` (the choice of `c_h` in its proof). The choice of
+`a_∘` via `MinimiserConstants.IsMinimalOrbit.exists_isHistoryThreshold` relies on the open
+`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`. -/
 theorem eventually_hasRegularHistories [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hrG hG) (eMc : ℕ) :
     ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ Q, K.IsStepConstants hrG hG eMc Q →
@@ -520,7 +530,7 @@ theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput
       S'.HasRegularHistories 𝔇 ∧ ∀ x, S'.tube.IsHistory S'.K S'.k x →
         ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n) (by
     refine ((PreCouplingConstants.eventually_isStepNumbers_runData (by norm_num) hQ hC).and
-      (hreg C hC 1 aCirc haCirc le_rfl)).elim ?_
+      (hreg C hC 1 aCirc haCirc le_rfl)).eventually_forall ?_
     intro γ hγ h S'
     obtain ⟨hstep, hreg⟩ := h S'
     have hc₀ := DensityConstants.hasPreCouplingNumbers_ofMinimiser (C := S'.cubeSystem) hr hG K eMc

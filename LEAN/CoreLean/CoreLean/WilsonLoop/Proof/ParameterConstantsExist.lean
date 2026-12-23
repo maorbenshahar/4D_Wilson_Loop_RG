@@ -186,7 +186,7 @@ theorem eventually_isSmallCoupling : ∀ᶠ γ in 𝓝[>] (0 : ℝ), C.IsSmallCo
 
 /-- **The constants of the construction** ([WL] Appendix A) from the constants chosen before `γ`
 and a `γ` which is small for them. -/
-@[simps toPreCouplingConstants γ]
+@[simps γ]
 def toParameterConstants (γ : ℝ) (h : C.IsSmallCoupling γ) : ParameterConstants L where
   toPreCouplingConstants := C
   one_le_r := C.one_le_r
@@ -195,6 +195,10 @@ def toParameterConstants (γ : ℝ) (h : C.IsSmallCoupling γ) : ParameterConsta
   γ := γ
   flowBounds := h.toIsSmallCoupling
   gamma_depth := h.gamma_depth
+
+/-- Choosing `γ` leaves the constants of the preceding stages unchanged. -/
+@[simp] theorem toParameterConstants_toPreCouplingConstants (γ : ℝ) (h : C.IsSmallCoupling γ) :
+    (C.toParameterConstants γ h).toPreCouplingConstants = C := rfl
 
 /-- **From all small `γ` to constants for all small `γ`**: if the constants of the construction
 have the property `p` whenever `γ` is small, then for all small `γ` there are constants with this

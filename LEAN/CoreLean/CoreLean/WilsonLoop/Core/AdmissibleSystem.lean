@@ -299,12 +299,12 @@ structure AdmissibleConstants where
 
 /-- The coefficient of the cascade in Core `eq:cascade-factor`, determined by the exponent
 of the cube sizes and the blocking factor alone. -/
-def cascadeCoefficient (r : ℝ) (L : ℕ) : ℝ := 2 ^ (7 + r) * (L : ℝ) ^ 2
+def cascadeCoeff (r : ℝ) (L : ℕ) : ℝ := 2 ^ (7 + r) * (L : ℝ) ^ 2
 
 /-- The coefficient of Core `eq:cascade-factor` is at least one for nonnegative `r` and positive
 `L`. -/
-theorem one_le_cascadeCoefficient {r : ℝ} {L : ℕ} (hr : 0 ≤ r) (hL : 1 ≤ L) :
-    1 ≤ cascadeCoefficient r L :=
+theorem one_le_cascadeCoeff {r : ℝ} {L : ℕ} (hr : 0 ≤ r) (hL : 1 ≤ L) :
+    1 ≤ cascadeCoeff r L :=
   one_le_mul_of_one_le_of_one_le (Real.one_le_rpow one_le_two (by positivity))
     (one_le_pow₀ (Nat.one_le_cast.2 hL))
 
@@ -328,7 +328,7 @@ def cascadeExponent (L : ℕ) : ℝ := a.r * Real.log 4 / Real.log L
 
 /-- The coefficient `2^{7+r} L²` of the cascade for the admissible system (Core
 `lem:cascade-factor`, `eq:cascade-factor`). -/
-def cascadeCoeff (L : ℕ) : ℝ := cascadeCoefficient a.r L
+def cascadeCoeff (L : ℕ) : ℝ := WilsonLoop.cascadeCoeff a.r L
 
 /-- **The factor `2^{7+r} L² (log ĝ_l⁻²)^{r_F}` of the cascade** (Core `lem:cascade-factor`,
 `eq:cascade-factor`), for the reference couplings `ĝ`: `δ̄_l` is this factor times `ε_l`
@@ -402,7 +402,7 @@ variable {L : ℕ} {ĝ : ℕ → ℝ} {l : ℕ}
 
 /-- The coefficient of Core `eq:cascade-factor` is at least one. -/
 theorem one_le_cascadeCoeff (hL : 1 ≤ L) : 1 ≤ a.cascadeCoeff L :=
-  one_le_cascadeCoefficient (zero_le_two.trans a.two_le_r) hL
+  WilsonLoop.one_le_cascadeCoeff (zero_le_two.trans a.two_le_r) hL
 
 /-- The factor `2^{7+r} L² (log ĝ_l⁻²)^{r_F}` of the cascade is at least one, for `L ≥ 1` and
 `log ĝ_l⁻² ≥ 1`. -/
