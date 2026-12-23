@@ -96,7 +96,7 @@ theorem parent_ne (F : EdgeForest e A T) {x : V} (hx : x ∈ A) : F.parent x ≠
 /-- **Induction along a forest**: a property which holds at the vertices outside `A`, among them the
 roots, and passes from the parent of a vertex of `A` to the vertex, holds at every vertex. -/
 @[elab_as_elim]
-theorem induction (F : EdgeForest e A T) {motive : V → Prop} (notMem : ∀ x ∉ A, motive x)
+protected theorem induction (F : EdgeForest e A T) {motive : V → Prop} (notMem : ∀ x ∉ A, motive x)
     (parent : ∀ x ∈ A, motive (F.parent x) → motive x) (x : V) : motive x := by
   induction hk : F.height x using Nat.strong_induction_on generalizing x with
   | _ k ih =>

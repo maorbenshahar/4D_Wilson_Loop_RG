@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.CubeLayers
 import CoreLean.WilsonLoop.Core.GaugeTree
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
 import CoreLean.WilsonLoop.Lattice.ShellTree
 
 /-!
@@ -31,7 +30,6 @@ to the upper face and back down to `x`.  It is
   parent, and a height which decreases to the parent.
 * `CoreLean.WilsonLoop.shellRootedForest`: the tree of a pair of boxes as a rooted forest.
 * `CoreLean.WilsonLoop.IsInteriorIn`: a set of sites lies in the interior of another.
-* `CoreLean.WilsonLoop.RootedForest.toEdgeForest`: a forest of bonds as an `EdgeForest`.
 
 ## Main statements
 
@@ -396,12 +394,12 @@ def shellRootedForest {r s : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < m) (hr : �
     RootedForest (↑(Cubes.box x₀ ℓv \ Cubes.box (pt x₀ r) s) \ {x₀} : Set (Site m))
       (shellTree (Cubes.box x₀ ℓv) (Cubes.box (pt x₀ r) s)) where
   parent := shellParent x₀ ℓv r
-  parentBond := shellParentBond x₀ ℓv r
+  parentEdge := shellParentBond x₀ ℓv r
   height := shellHeight x₀ ℓv r
-  parentBond_mem _ hx := shellParentBond_mem_shellTree hℓ hr hs hrs (mem_coe.1 hx.1) hx.2
-  bondEnds_parentBond _ hx := bondEnds_shellParentBond r (mem_sdiff.1 (mem_coe.1 hx.1)).1 hx.2
+  parentEdge_mem _ hx := shellParentBond_mem_shellTree hℓ hr hs hrs (mem_coe.1 hx.1) hx.2
+  ends_parentEdge _ hx := bondEnds_shellParentBond r (mem_sdiff.1 (mem_coe.1 hx.1)).1 hx.2
   height_lt _ hx _ := shellHeight_shellParent_lt r hℓ (mem_sdiff.1 (mem_coe.1 hx.1)).1 hx.2
-  exists_parentBond_eq _ hb :=
+  exists_parentEdge_eq _ hb :=
     let ⟨x, hx, hne, he⟩ := exists_shellParentBond_eq hℓ hr hs hrs (mem_coe.1 hb)
     ⟨x, ⟨mem_coe.2 hx, hne⟩, he⟩
 
@@ -617,20 +615,6 @@ theorem exists_pullbackBonds_axialRoot_eq (S : LatticeSymm m) (hP : Cubes.IsBox 
   · apply Sym2.map.injective S.site_injective
     rw [← S.bondEnds_imageBond, ← S.bondPerm_apply, Equiv.apply_symm_apply, Sym2.map_mk,
       S.site_invSite, S.site_invSite, bondEnds_mk, sub_add_cancel, Sym2.eq_swap]
-
-/-! ### The forests of one lattice as forests of edges -/
-
-/-- **A forest of bonds of one lattice as a forest of edges**, for the ends `bondEnds`. -/
-@[simps]
-def RootedForest.toEdgeForest {n : ℕ} {A : Set (Site n)} {T : Set (Fin 4 × Site n)}
-    (F : RootedForest A T) : EdgeForest bondEnds A T where
-  parent := F.parent
-  parentEdge := F.parentBond
-  height := F.height
-  parentEdge_mem := F.parentBond_mem
-  ends_parentEdge := F.bondEnds_parentBond
-  height_lt := F.height_lt
-  exists_parentEdge_eq := F.exists_parentBond_eq
 
 end WilsonLoop
 
