@@ -717,15 +717,18 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := @Density.componentLocal_initialTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.componentLocal_rCoreForm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistory_of_mem_rCoreTerm
-  -- The factors of its relic regions are in the measure of its fields, which changes no integral,
-  -- and at the fields of its history set the tests of these regions pass (`def:history`(iii)(c)).
-  have _ := @DensityTerm.ComponentForm.ROperationData.integral_rIntegrand_smul_of_isBigO.{0}
+  -- The factors of its relic regions are in the measure of its fields (`lem:r-term`, `eq:r-term`),
+  -- which changes no integral: it has the complex measure of the term which keeps the old fields.
+  -- And at the fields of its history set the tests of these regions pass (`def:history`(iii)(c)).
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.complexMeasure_rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.operationTestsPass_rCoreTerm
   -- The mean of these terms over the orientations, for data at every term, keeps the integrals, the
   -- mass (`lem:r-integrals`) and the positivity.  Its terms are integrable, live on their history
   -- sets and are dominated by their test functions.  On the numerator it is the mean with the
-  -- carried factor ([WL], `eq:carried-step`).  It takes the place of `Density.rOperationMean` in
-  -- `RunData.next`.
+  -- carried factor ([WL], `eq:carried-step`).  The hypotheses on the terms are those of
+  -- `lem:r-integrals` and that they are terms of a fresh density.  It takes the place of
+  -- `Density.rOperationMean` in `RunData.next`.
+  have _ := @Density.IsRIntegralsSetting.isIntegratedOutSetting
   have _ := @Density.complexIntegral_rCoreMean.{0}
   have _ := @Density.complexIntegral_rCoreMean_mulIntegrand.{0}
   have _ := @Density.toMeasure_rCoreMean_apply_univ

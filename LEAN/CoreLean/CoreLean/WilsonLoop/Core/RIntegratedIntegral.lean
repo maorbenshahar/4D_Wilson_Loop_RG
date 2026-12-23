@@ -19,15 +19,15 @@ in the integrand, against the reference measure `rRefMeasure`.
 * `DensityTerm.ComponentForm.ROperationData.ae_prod_fieldDensity_smul_rIntegrand`: so the new
   integrand, with the density of the new measure, is an integral with the factors of `eq:r-term`.
 * `DensityTerm.ComponentForm.ROperationData.integral_rIntegrand_smul`: the equality of the
-  integrals; `integral_rIntegrand_smul_of_isBigO`: for a term dominated by the tests of a fresh
-  density.
+  integrals, for a term whose integrand vanishes where the tests of a fresh density do
+  (`CoreTerm.HasFreshTests.freshTest_ne_zero`).
 
 ## References
 
 * Core, `lem:r-term`, `eq:r-term`, `lem:box-slice`, `thm:r-operation`(v), `def:history`(iii)(c).
 -/
 
-open Asymptotics Finset MeasureTheory
+open Finset MeasureTheory
 
 open scoped NNReal
 
@@ -190,27 +190,6 @@ theorem integral_rIntegrand_smul (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     ((ae_prod_fieldDensity_smul_rIntegrand h𝔫 hρ ht hD H htest hF).mono fun y hy ↦ ?_)
   dsimp only
   rw [← smul_assoc, hy]
-
-/-- **The integrals against the new term are those with all the factors of `eq:r-term` in the
-integrand, for a term dominated by the tests of a fresh density** (Core, `lem:r-term`,
-`def:density`(iv)): `integral_rIntegrand_smul`, where the integrand of `τ_t` vanishes where these
-tests do since it is at most a multiple of them. -/
-theorem integral_rIntegrand_smul_of_isBigO (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) (ht : t.HasStageField P 𝔫)
-    (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
-    (H : ∀ Y ∈ ρ.treated \ ρ.first, t.label.IsBoxWeightMeasurable P Y 𝔫 (r Y) s)
-    (hO : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
-    {F : t.Field → ℂ} (hF : ∀ x, F x ≠ 0 → t.integrand x ≠ 0)
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (g : f.RSpace P hL ρ → E) :
-    ∫ y, D.rIntegrand hL 𝔫 r s F y • g y ∂D.rMeasure hL 𝔫 r s ρ =
-      ∫ y, (∫ β, F (D.oldPoint y β) *
-        ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
-          t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
-            t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) *
-              D.density (D.rBlock y) β : ℝ) : ℂ) ∂D.coordMeasure ρ) • g y
-        ∂f.rRefMeasure P hL ρ r :=
-  integral_rIntegrand_smul h𝔫 hρ ht hD H
-    (fun x hx h ↦ hx (Filter.eventually_top.1 hO.eq_zero_imp x h)) hF g
 
 end DensityTerm.ComponentForm.ROperationData
 
