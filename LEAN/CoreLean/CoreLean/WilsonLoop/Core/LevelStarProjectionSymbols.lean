@@ -1,9 +1,7 @@
-import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
-import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelStarProjectionStencil
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
-import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 
 /-!
 # The symbols of the bare star projection
@@ -18,7 +16,8 @@ import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 ## Implementation notes
 
 The reference torus is chosen once for each level. The matrix entries of the projection
-there are analytic at zero, so the decimated stencil gives symbols along the whole chain.
+there are analytic at zero by `analyticAt_bareMapFamily_lieFormProj`, so the decimated stencil
+gives symbols along the whole chain.
 
 ## References
 
@@ -80,25 +79,6 @@ theorem exists_hasFibreSymbol_extend_lieFormProj_levelUnitData_one :
   simp only [key]
   exact h.comp_extendByZero_subtype
 
-/-- Analyticity of the bare projection restricted to any input bonds of a level
-(Core `lem:unit-average-bond`(i), `thm:unit-lattice`(iii)), for use on the reference torus. -/
-private theorem analyticAt_bare_lieFormProj (m : ℕ)
-    (T : Finset (Fin 4 × Site (P.levelFineSize n m j))) :
-    AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace fun U ↦
-      lieFormProj G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj U).proj T) 0 := by
-  unfold bareMapFamily
-  refine analyticAt_toContinuousLinearMap_iff.2 fun f ↦ ?_
-  simp only [lieFormProj_apply, LieSpace.compressForm1L2, LinearMap.comp_apply,
-    LinearMap.restrictScalars_apply, UnitFormData.proj_apply, levelUnitDataAt_eq, levelUnitData_r,
-    levelUnitData_sets, levelUnitData_config_eq_unitConfig, Config.cast_cast]
-  refine ((LieSpace.projForm1L2 G.lieInput_of_compactSpace
-    (P.levelFineSize n m j)).toContinuousLinearMap.analyticAt _).comp ?_
-  exact analyticAt_unitProj_unitConfig (P.chainScales n m).odd_L
-    ((P.chainScales n m).two_le_cellNum _) P.isLogRadius.pos P.isLogRadius.lt_one.le
-    (Nat.le_succ_of_le hj) ((analyticFamilyAt_expField G.lieInput_of_compactSpace 1 0).cast
-      (P.levelSize_zero_eq_N0_levelSeq n m j hj))
-    (by rw [expField_zero, GField.toConfig_one, Config.cast_one]) _ _
-
 /-- **The first and mixed second vertices of the bare star projection have symbols**
 (Supplement `S-sec:symbols`, `S-eq:vertex-symbols`). Choose a reference torus containing
 both the box of the input star field and the larger box of the fine configuration. -/
@@ -132,6 +112,6 @@ theorem exists_hasBlochVertexSymbolsAlong_lieFormProj :
   · exact .of_forall fun _ z ↦ by simp
   · exact .of_forall fun _ z ↦ P.towerTranslationHom_intCast (Nat.zero_le _) z
   · exact contDiffAt_referenceStencilCoeff _ _
-      (P.analyticAt_bare_lieFormProj n j hj m' _).contDiffAt
+      (P.analyticAt_bareMapFamily_lieFormProj n m' j hj).contDiffAt
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

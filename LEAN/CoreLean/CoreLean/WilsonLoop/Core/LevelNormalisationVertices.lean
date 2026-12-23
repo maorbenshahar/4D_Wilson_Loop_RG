@@ -64,6 +64,8 @@ Bloch waves of the top lattice.
   the bare form near zero. Its factors are analytic, so
   `analyticAt_bareMapFamily_levelGammaAt` holds for every setting and torus, giving
   `eventually_analyticAt_bareMapFamily_levelGammaAt` in the regime.
+* `ZeroCouplingSetting.exists_blochVertexSymbols_bareLevelStarProjAt` gives the fibre symbol of
+  `C(1)` and the vertex symbols of `z ↦ C(e^{iz})` along the chain of tori.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`: the bare
   map `z ↦ C(e^{iz})` is a Bloch vertex family (`isBlochVertexFamilyAlong_bareMapFamily`); so is
   `z ↦ M_Δ(e^{iz})` (`eventually_isLevelBlochForm_unitForm`, in
@@ -362,10 +364,7 @@ complex extension of `C(1)` from the star bonds (`levelStarChart`) to the bonds 
 (`levelBondChart`) have a symbol, and the vertices of `z ↦ C(e^{iz})` at the Bloch waves of the
 top lattice (`towerBondChart`) have symbols. The fibre symbol comes from extending the star field
 by zero. The vertices use the stencil of the projection on one reference torus large enough for
-both the field and the averaged configuration (`isDecimatedBondLocalStencil_lieFormProj`).
-The symbols of the transpose `Cᵀ` in `Γ`
-are read from these at the conjugate values of the cell, the matrix adjoints in `𝔤^c`
-(`GaugeGroup.LieSpace.coe_realForm_conjₛₗ_apply`). -/
+both the field and the averaged configuration (`isDecimatedBondLocalStencil_lieFormProj`). -/
 theorem exists_blochVertexSymbols_bareLevelStarProjAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
@@ -457,7 +456,9 @@ families `C` and `M_Δ` (`eventually_exists_isBlochVertexFamilyAlong_bareLevelSt
 `eventually_isLevelBlochForm_unitForm`) and of the transpose of `C`:
 its symbols are given by the rules for composites and transposes
 (`IsBlochVertexFamilyAlong.comp`, `IsBlochVertexFamilyAlong.adjoint`), and the symbols depend only
-on the germs at `0` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`). -/
+on the germs at `0` (`HasBlochVertexSymbolsAlong.congr_of_eventuallyEq`). The vertex symbols of
+`Cᵀ` are the adjoints of those of `C` at the conjugate cell values. In `𝔤^c` this conjugation
+is the matrix adjoint (`GaugeGroup.LieSpace.coe_realForm_conjₛₗ_apply`). -/
 theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong (V' := 𝔤ᶜ) (W' := 𝔤ᶜ) (Z' := 𝔤ᶜ) atTop
