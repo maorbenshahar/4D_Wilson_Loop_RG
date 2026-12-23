@@ -2,6 +2,7 @@ import CoreLean.LASELocal
 import CoreLean.P3V2b
 import CoreLean.SecondEntry23
 import CoreLean.WilsonLoop.Core.StepWalksUpstream
+import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 /-!
@@ -63,8 +64,11 @@ theorem IsFamily.realVersion_data [NeZero N] {G : GaugeGroup N} (hG : G.LieInput
     {F : WalkTermFamily hD RW N E₁ (LBond T → Matrix (Fin N) (Fin N) ℂ)}
     {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {B : ℝ} {p : ℤ} {δ : ℝ}
     (h𝔔 : ConjInvariant 𝔔) (h : F.IsFamily G κ₁ (dataKind T) 𝔔 B p δ) :
-    (F.realVersion c₁ (dataKindConjStr hG T)).IsFamily G κ₁ (dataKind T) 𝔔 B p δ :=
-  h.realVersion c₁ _ hG h𝔔 (dataKind_isBlockSeminorm T).toIsBlockNorm dataKind_isSeminormKind
+    (F.realVersion c₁ (dataKindConjStr hG T)).IsFamily G κ₁ (dataKind T) 𝔔 B p δ := by
+  have hn := dataKind_isBlockNorm (N := N) T
+    ((show T.L ≤ T.R by omega).trans (Nat.le_mul_of_pos_right _ (by omega)))
+  have hs : (dataKind (N := N) T).IsSeminormKind := dataKind_isSeminormKind
+  exact h.realVersion c₁ _ hG h𝔔 (hn.isBlockSeminorm_of_isSeminormKind hs) hs.isLinearAction
 
 /-- A family satisfying `lem:second-entry`(i) is proper on any class of quadruples. -/
 theorem IsPairFunction.seProper (h : F.IsPairFunction 𝔔) (Ok : Quad T N → Prop) :
