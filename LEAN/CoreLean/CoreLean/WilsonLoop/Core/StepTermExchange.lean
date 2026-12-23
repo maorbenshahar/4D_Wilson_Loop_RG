@@ -20,7 +20,7 @@ without comment; the exchange needs each summand to be integrable on the domain
   measures is finite (`integrableOn_outerFactor_smul_setIntegral_smul_fluctIntegrand`, with the
   weight `𝟏_Λ`).  After the change of variables it is the same function on `T₂`
   (`integrableOn_smul_regionChangeTerm`).
-* **The exchange.**  Fubini on the Borel set `T₂` (`integral_setIntegral_finsetSum`) takes the sum
+* **The exchange.**  Fubini on the Borel set `T₂` (`integral_setIntegral_eq_sum`) takes the sum
   out of both integrals at once.  This needs no hypothesis of `prop:boundary-change`: it holds for
   the terms before the change of variables (`term_eq_sum_integral_regionFluctIntegral`).  The
   change of variables of each region is then applied fibre by fibre
@@ -151,7 +151,7 @@ of `(Ω_{n+1}, 𝖱, Λ)` before the change of variables** (Core, the remark aft
 
 At every fibre the integral over `A` is the sum over `Λ`
 (`integral_fluctIntegrand_eq_sum_regionFluctIntegral`, with `integrableOn_fluctIntegrand`), and
-Fubini on `T₂` (`integral_setIntegral_finsetSum`) takes the sum out of both integrals, each summand
+Fubini on `T₂` (`integral_setIntegral_eq_sum`) takes the sum out of both integrals, each summand
 being integrable on `T₂` (`integrableOn_smul_regionFluctIntegral`).  It needs no hypothesis of
 `prop:boundary-change`. -/
 theorem term_eq_sum_integral_regionFluctIntegral (Ω : ℓ.newRegions hk)
@@ -162,18 +162,14 @@ theorem term_eq_sum_integral_regionFluctIntegral (Ω : ℓ.newRegions hk)
       ∑ Λ, ∫ Vout : ℓ.stepOutBonds Ω → G.carrier, ∫ w in T.regularSet Ω Vout,
         T.outerFactor Ω f w Vout • T.regionFluctIntegral Ω R t' Λ Φ w Vout
         ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) := by
-  have hfib : ∀ Vout, ∀ w ∈ T.regularSet Ω Vout, T.integrand Ω R f Φ w (T.outField Ω Vout) =
-      ∑ Λ, T.outerFactor Ω f w Vout • T.regionFluctIntegral Ω R t' Λ Φ w Vout :=
-    fun Vout w hw ↦ by
-      rw [integrand_outField, ← Finset.smul_sum,
-        ← T.integral_fluctIntegrand_eq_sum_regionFluctIntegral Ω R t' Vout
-          (T.integrableOn_fluctIntegrand hΦ hΦb Ω R Vout hw)]
-  refine (integral_congr_ae (Filter.Eventually.of_forall fun Vout ↦
-    setIntegral_congr_fun (measurable_prodMk_left (T.measurableSet_outerDomain Ω))
-      (hfib Vout))).trans ?_
-  exact integral_setIntegral_finsetSum _ (T.measurableSet_outerDomain Ω)
+  refine integral_setIntegral_eq_sum Finset.univ (T.measurableSet_outerDomain Ω)
+    (g := fun Vout w ↦ T.integrand Ω R f Φ w (T.outField Ω Vout))
     (f := fun Λ p ↦ T.outerFactor Ω f p.2 p.1 • T.regionFluctIntegral Ω R t' Λ Φ p.2 p.1)
-    fun Λ _ ↦ T.integrableOn_smul_regionFluctIntegral Ω R t' Λ hΦ hΦb hf hfb
+    ?_ fun Λ _ ↦ T.integrableOn_smul_regionFluctIntegral Ω R t' Λ hΦ hΦb hf hfb
+  intro Vout w hw
+  rw [integrand_outField, ← Finset.smul_sum,
+    ← T.integral_fluctIntegrand_eq_sum_regionFluctIntegral Ω R t' Vout
+      (T.integrableOn_fluctIntegrand hΦ hΦb Ω R Vout hw)]
 
 /-- **A term of `eq:step-identity` after the change of variables of every region `Λ`, with the sum
 over `Λ` outside the integrals** (Core, `lem:step-term` and its proof, "The change of variables",
