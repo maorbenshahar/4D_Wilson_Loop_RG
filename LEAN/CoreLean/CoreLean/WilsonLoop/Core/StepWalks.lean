@@ -62,10 +62,10 @@ data with values in `𝔤^c` (`ContinuousLinearMap.IsInverseOn.eqOn` with
 * `def:component-weight`: `Γ(s)` from `(form S).union (second S)` and `C^in(s)` from
   `(resolvent S).eval 0`, with the parameters of that definition.
 
-Before the real version of `(form S).union (second S)` is a family on `𝔔_{ΓX}`, the users need:
-`ConjInvariant` of upstream's `QGamXT` (`lem:real-walk-families`(i), upstream's unproved
-`RealWalkFamiliesStatement`), and the transfer of a family to smaller local domains (the family
-`form S` is on `𝔔_Γ`) and to a smaller rate (`δ_I ≤ δ_U/4`); these are owed.
+`IsUnitFormWalks.realVersion_union` in `WalkFamilySecondEntry` proves the family and
+second-entry properties of the real version of `(form S).union (second S)` on `𝔔_{ΓX}`.
+It uses `QGamXT_conj` (`lem:real-walk-families`(i)) and transfers `form S` from `𝔔_Γ` to
+`𝔔_{ΓX}` and to the smaller rate.
 
 **The predicates.**  Every family is a family of walk terms on its local domains with the Core's
 constants, maps the data with values in `𝔤^c` to such data at the admissible quadruples (Core,
@@ -99,9 +99,7 @@ is symmetric and positive definite on the data on `S` with values in `𝔤`
   consequence `lem:unit-second-entry`(iii) is stated.
 * `lem:unit-form-walks`(ii) (the local operators `F^U_□` and the truncation) and
   `lem:unit-localised-positivity`, which are statements about the same families.
-* `lem:walk-locality`, the naturality of the families under the grid maps of `def:grid-maps`,
-  which are not formalised; and `lem:real-walk-families`(i), the conjugation invariance of `𝔔_{ΓX}`
-  (upstream's `RealWalkFamiliesStatement`).
+* `lem:walk-locality`, the naturality of the families under the grid maps of `def:grid-maps`.
 * No family is constructed from upstream: upstream's `unit_form_walks_T` proves
   `lem:unit-form-walks` on upstream's `walkSeq` with a family of the block inverse as an input, an
   existential with other hypotheses than the Core's; connecting the two is its own unit.
