@@ -11,8 +11,10 @@ import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 ## Main statements
 
 * `eventually_hasBoundedHolomorphicExtension_logRel_top` gives a common disc for the logarithm.
-* `eventually_hasPlaneWaveTaylorBounds_chainLevelLogField_top` gives the finite-volume estimate
-  of the first and diagonal second derivatives (`HasPlaneWaveTaylorBounds`).
+* `eventually_norm_fderiv_chainLevelLogField_top_le` bounds the first two derivatives on all fields,
+  uniformly in the level and the torus.
+* `eventually_hasPlaneWaveTaylorBounds_chainLevelLogField_top` is the case of the real waves of one
+  direction (`HasPlaneWaveTaylorBounds`).
 * `eventually_norm_chainLevelLogField_top_le` passes it to all three cell symbols.
 
 ## References
@@ -110,19 +112,20 @@ theorem eventually_hasBoundedHolomorphicExtension_logRel_top [ConnectedSpace G.c
     rw [towerConfig, ht, Config.cast_cast, AverageHolo.moveC_cast]
     exact congrArg₂ _ (Config.cast_one _) rfl
 
-/-- **Finite-volume estimate** of `S-lem:top-taylor` (i). On every torus the first
-and diagonal second derivatives of the top logarithm on real waves have a common
-supremum bound, uniform in the level, the torus and the external label. -/
-theorem eventually_hasPlaneWaveTaylorBounds_chainLevelLogField_top
-    [ConnectedSpace G.carrier] :
+/-- **Finite-volume estimate** of `S-lem:top-taylor` (i) for the logarithm `Φ` of the last
+average. The first two derivatives of `Φ` at `0` are bounded in the operator norms of the supremum
+norms, uniformly in the level and the torus. For the real wave `B` of any amplitudes
+`b ∈ (𝔤^c)^4` this bounds the coefficients `B_{k,1} = DΦ(0)[B]` and
+`B_{k,2} = D²Φ(0)[B, B] / 2` of the source, since `‖B‖ ≤ 2 ‖b‖`. -/
+theorem eventually_norm_fderiv_chainLevelLogField_top_le [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∀ n m : ℕ,
-      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
-        HasPlaneWaveTaylorBounds (P.chainLevelLogField n m (n + 1)) q C := by
+      ‖fderiv ℝ (P.chainLevelLogField n m (n + 1)) 0‖ ≤ C ∧
+        ‖fderiv ℝ (fderiv ℝ (P.chainLevelLogField n m (n + 1))) 0‖ ≤ C := by
   filter_upwards [eventually_hasBoundedHolomorphicExtension_logRel_top,
     eventually_analyticAt_chainLandauConfig] with P h ha
   obtain ⟨ρ, hρ, h⟩ := h
   let M := ‖LieSpace.projL lie‖
-  refine ⟨max (M / ρ) (4 * M / ρ ^ 2), by unfold M; positivity, fun n m q ↦ ?_⟩
+  refine ⟨max (M / ρ) (4 * M / ρ ^ 2), by unfold M; positivity, fun n m ↦ ?_⟩
   let Φ := P.chainLevelLogField n m (n + 1)
   have hφ := (isNormingFamily_closedBall_strongDual ℝ
     (Fin 4 × Site (P.levelSize n m (n + 1)) → 𝔤)).comp_left Complex.ofRealCLM (by simp)
@@ -136,10 +139,21 @@ theorem eventually_hasPlaneWaveTaylorBounds_chainLevelLogField_top
       (mem_closedBall_zero_iff.mp ℓ.property)
   have hf : ContDiffAt ℝ 2 Φ 0 :=
     (P.analyticAt_chainLevelLogField le_rfl (ha n m).1 (ha n m).2).contDiffAt
-  exact HasPlaneWaveTaylorBounds.of_fderiv_le
-    ((norm_fderiv_le_of_hasBoundedHolomorphicExtension hφ hρ he).trans (le_max_left _ _))
-    ((norm_fderiv_fderiv_le_of_hasBoundedHolomorphicExtension hφ hf hρ he).trans
-      (le_max_right _ _))
+  exact ⟨(norm_fderiv_le_of_hasBoundedHolomorphicExtension hφ hρ he).trans (le_max_left _ _),
+    (norm_fderiv_fderiv_le_of_hasBoundedHolomorphicExtension hφ hf hρ he).trans
+      (le_max_right _ _)⟩
+
+/-- The case of `S-lem:top-taylor` (i) read by the symbols of the vertices. On every torus the
+first and diagonal second derivatives of the top logarithm on the real waves of one direction have
+a common supremum bound, uniform in the level, the torus and the external label
+(`eventually_norm_fderiv_chainLevelLogField_top_le`). -/
+theorem eventually_hasPlaneWaveTaylorBounds_chainLevelLogField_top
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∀ n m : ℕ,
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
+        HasPlaneWaveTaylorBounds (P.chainLevelLogField n m (n + 1)) q C := by
+  filter_upwards [eventually_norm_fderiv_chainLevelLogField_top_le] with P ⟨C, hC, h⟩
+  exact ⟨C, hC, fun n m _ ↦ .of_fderiv_le (h n m).1 (h n m).2⟩
 
 /-- The coarse-field part of `S-lem:top-taylor` (i), in the plane-wave coordinates used
 by the chain rule. Only the values on one cell, away from zero external momentum, are
