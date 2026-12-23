@@ -27,17 +27,20 @@ This file defines the exponent in these terms and the integral with it (`fluctIn
 
 * `CoreLean.WilsonLoop.unitFluctExponent`, `CoreLean.WilsonLoop.unitFluctIntegral`: the exponent
   and the integral.
+* `UnitFluctData` bundles the inputs shared by the exponent, the integrand and the integral.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.unitFluctIntegral_cast`: the integral under the transport of the block
   lattice along equalities of sizes.
+* `UnitFluctData.integral_eq_exp_mul` factors out a summand of the background constant.
 
 ## Implementation notes
 
 The sizes `L`, `m` of the lattices are variables here, while for a torus they are numbers of the
 step, equal only propositionally for two readings of the same lattice.  With variables the
-transport is a substitution.
+transport is a substitution. The unbundled functions expose the arguments for this substitution.
+The bundled operations use the same functions, with the cut-off supplied separately.
 
 ## References
 
@@ -54,6 +57,23 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
+
+/-- **Inputs of the fluctuation integral on the unit lattice** (Core, `eq:fluctuation-weight`,
+`eq:localised-action`, `eq:step-torus-identity`). The field function `K` and the constant `c`
+separate the terms evaluated at the moved field from those at the background. The cut-off can
+vary with these data fixed. -/
+@[ext]
+structure UnitFluctData (G : GaugeGroup N) (L m : ℕ) where
+  /-- The data of the form `Γ`, including the coordinate sets and logarithm radius. -/
+  d : UnitFormData N L m
+  /-- The reference field `V^{(n)}`. In the Core its configuration is `d.config`. -/
+  V : GField G (L * m)
+  /-- The coupling scaling the fluctuation. -/
+  g : ℝ
+  /-- The terms evaluated at `e^{iB'(gA)} V`. -/
+  K : GField G (L * m) → ℝ
+  /-- The background constant subtracted in the exponent. -/
+  c : ℝ
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] (hG : G.LieInput)
 
@@ -85,6 +105,46 @@ def unitFluctIntegral (χ : ℝ → ℝ) (K : GField G (L * m) → ℝ) (c : ℝ
   fluctIntegral (unitRealForm hG d d.sets.starBonds) χ g (unitFluctExponent hG d V g K c)
 
 end Unit
+
+namespace UnitFluctData
+
+variable {L m : ℕ} [NeZero (L * m)] (D : UnitFluctData G L m)
+
+/-- The exponent of the unit data (Core, `eq:fluctuation-weight`, `eq:localised-action`). -/
+abbrev exponent : (D.d.sets.starBonds → LieSpace hG) → ℝ :=
+  unitFluctExponent hG D.d D.V D.g D.K D.c
+
+/-- The integrand of Core `eq:step-torus-identity` with cut-off `χ` and the given unit data. -/
+abbrev integrand (χ : ℝ → ℝ) : (D.d.sets.starBonds → LieSpace hG) → ℝ :=
+  fluctIntegrand χ D.g (D.exponent hG)
+
+/-- The integral of Core `eq:step-torus-identity` against the Gaussian of the form of `D.d`. -/
+abbrev integral (χ : ℝ → ℝ) : ℝ :=
+  unitFluctIntegral hG D.d D.V D.g χ D.K D.c
+
+open ProbabilityTheory in
+/-- The unit integral integrates the cut-off weight against the Gaussian of `Γ`
+(Core, `eq:step-torus-identity`). -/
+theorem integral_eq_integral (χ : ℝ → ℝ) :
+    D.integral hG χ = ∫ A, D.integrand hG χ A ∂gaussianOfForm
+      (unitRealForm hG D.d D.d.sets.starBonds) :=
+  rfl
+
+/-- Splitting off a summand of the background constant in Core `eq:localised-action` subtracts
+that summand from the exponent with the remaining constant. -/
+theorem exponent_eq_sub {c a : ℝ} (hc : D.c = c + a) (A : D.d.sets.starBonds → LieSpace hG) :
+    D.exponent hG A = { D with c := c }.exponent hG A - a := by
+  simp only [exponent, unitFluctExponent, hc, sub_add_eq_sub_sub]
+
+/-- A summand `a` of the background constant contributes a factor `exp (-a)` to the integral
+of Core `eq:step-torus-identity`. -/
+theorem integral_eq_exp_mul (χ : ℝ → ℝ) {c a : ℝ} (hc : D.c = c + a) :
+    D.integral hG χ = Real.exp (-a) * { D with c := c }.integral hG χ := by
+  change fluctIntegral _ χ D.g (D.exponent hG) = _
+  rw [funext (D.exponent_eq_sub hG hc), fluctIntegral_sub_const]
+  rfl
+
+end UnitFluctData
 
 /-- **The fluctuation integral is invariant under the transport of the block lattice** along
 equalities of sizes (`UnitFormData.cast`). -/

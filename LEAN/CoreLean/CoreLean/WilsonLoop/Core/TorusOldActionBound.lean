@@ -33,6 +33,7 @@ the fluctuations of the step `j → j + 1`.
 
 ## Main definitions
 
+* `torusMovedUnitFluctData` removes the old action from the background constant.
 * `torusMovedExponent`: `𝐏^{(n)}(g; A) + E(U_n(A))`, the exponent `Σ_Y 𝐕(Y; A)` of the fluctuation
   integral without its constant `-E(U_{n+1})`; `torusMovedIntegral`: its integral
   `∫ χ^{(n)}(A) e^{𝐏^{(n)}(g; A) + E(U_n(A))} dμ_Γ(A)`.
@@ -105,13 +106,29 @@ theorem bddAbove_torusGaussForm_image {g : ℝ} (hg : 0 < g) (t : ℝ)
   (isCompact_fluctDomain hg t).bddAbove_image
     (QuadraticMap.continuous_of_finiteDimensional _).continuousOn
 
+/-- **Unit data for the moved integral** (Core, `eq:localised-action`). Keep the old action in
+the function of the moved field and omit it from the background constant. -/
+def torusMovedUnitFluctData (g : ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) : UnitFluctData G S.L (S.cellNum (n + 1)) :=
+  { torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W with
+    c := torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g 0 W }
+
+omit [NeZero N] [NeZero R] in
+/-- The contribution of the old action to the subtracted constant in Core
+`eq:localised-action` is its value at the background. -/
+theorem torusBackgroundExponent_eq_add (g : ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) :
+    torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g E W =
+      torusBackgroundExponent hr hG S e he R a₀v a₁v n hn g 0 W +
+        E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W) := by
+  simp only [torusBackgroundExponent, Pi.zero_apply, add_zero]
+
 /-- **The moved exponent** `𝐏^{(n)}(g; A) + E(U_n(A))` (`torusMovedExponent_eq`): the exponent
 `Σ_Y 𝐕(Y; A)` of the fluctuation integral (`torusExponent`, Core `eq:localised-action`) without its
 constant `-E(U_{n+1})`. -/
 def torusMovedExponent (g : ℝ) (E : GField G S.size → ℝ) (W : GField G (S.cellNum (n + 1)))
     (A : TorusFluct hG S e he R n hn) : ℝ :=
-  torusExponent hr hG S e he R a₀v a₁v n hn g E W A +
-    E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W)
+  (torusMovedUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).exponent hG A
 
 /-- The exponent of the fluctuation integral is the moved exponent less the old action at the
 background `U_{n+1}`. -/
@@ -119,8 +136,10 @@ theorem torusExponent_eq_sub (g : ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) (A : TorusFluct hG S e he R n hn) :
     torusExponent hr hG S e he R a₀v a₁v n hn g E W A =
       torusMovedExponent hr hG S e he R a₀v a₁v n hn g E W A -
-        E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W) :=
-  (add_sub_cancel_right _ _).symm
+        E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W) := by
+  rw [torusExponent, torusMovedExponent]
+  exact (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).exponent_eq_sub hG
+    (torusBackgroundExponent_eq_add hr hG S e he R a₀v a₁v n hn g E W) A
 
 /-- **The moved exponent through the remainder**: `𝐏^{(n)}(g; A) + E(U_n(A))`. -/
 theorem torusMovedExponent_eq (g : ℝ) (E : GField G S.size → ℝ)
@@ -128,8 +147,9 @@ theorem torusMovedExponent_eq (g : ℝ) (E : GField G S.size → ℝ)
     torusMovedExponent hr hG S e he R a₀v a₁v n hn g E W A =
       torusRemainder hr hG S e he R a₀v a₁v n hn g W A +
         E (torusBackground hr hG S e he R a₀v a₁v n (by omega)
-          (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)) := by
-  rw [torusMovedExponent, torusExponent_eq, sub_add_cancel]
+          (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)) :=
+  sub_left_injective ((torusExponent_eq_sub hr hG S e he R a₀v a₁v n hn g E W A).symm.trans
+    (torusExponent_eq hr hG S e he R a₀v a₁v n hn g E W A))
 
 /-- **The moved integral** `∫ χ^{(n)}(A) e^{𝐏^{(n)}(g; A) + E(U_n(A))} dμ_Γ(A)`
 (`torusMovedIntegral_eq_integral`): the fluctuation integral of the step (`torusFluctIntegral`)
@@ -137,8 +157,7 @@ without the constant factor `e^{-E(U_{n+1})}` (`torusFluctIntegral_eq_exp_mul`),
 `fluctIntegral` with the exponent `torusMovedExponent`. -/
 def torusMovedIntegral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) : ℝ :=
-  fluctIntegral (torusGaussForm hr hG S e he R a₀v a₁v n hn W) χ g
-    (torusMovedExponent hr hG S e he R a₀v a₁v n hn g E W)
+  (torusMovedUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral hG χ
 
 /-- The moved integral is the integral of `χ^{(n)}(A) e^{𝐏^{(n)}(g; A) + E(U_n(A))}` against the
 Gaussian measure of `Γ`. -/
@@ -151,15 +170,14 @@ theorem torusMovedIntegral_eq_integral (g : ℝ) (χ : ℝ → ℝ) (E : GField 
   rfl
 
 /-- **The fluctuation integral is `e^{-E(U_{n+1})}` times the moved integral**: the old action at
-the background is a constant of the integral over `A` (`fluctIntegral_sub_const`). -/
+the background is a constant of the integral over `A` (`UnitFluctData.integral_eq_exp_mul`). -/
 theorem torusFluctIntegral_eq_exp_mul (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) :
     torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W =
       Real.exp (-E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W)) *
-        torusMovedIntegral hr hG S e he R a₀v a₁v n hn g χ E W := by
-  rw [torusFluctIntegral, torusMovedIntegral, ← fluctIntegral_sub_const]
-  exact congrArg (fluctIntegral _ χ g)
-    (funext (torusExponent_eq_sub hr hG S e he R a₀v a₁v n hn g E W))
+        torusMovedIntegral hr hG S e he R a₀v a₁v n hn g χ E W :=
+  (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral_eq_exp_mul hG χ
+    (torusBackgroundExponent_eq_add hr hG S e he R a₀v a₁v n hn g E W)
 
 /-- **The normalisation times the moved integral is at most `z e^C |𝒜|`** (Core,
 `thm:small-field-step`(iii), [WL] `lem:zero-coupling-family`): in a real setting, with
