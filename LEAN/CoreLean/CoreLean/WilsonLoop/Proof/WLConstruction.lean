@@ -171,6 +171,9 @@ namespace ParameterConstants
 
 variable {L : ℕ} (PC : ParameterConstants L)
 
+/-- The conditions on the second family for the flow of `PC` ([WL] `prop:coefficients`). -/
+abbrev IsCollectedCoeff := PC.toConstructionConstants.IsCollectedCoeff
+
 /-- **The thresholds `ϑ_j = (A₁/A₀) ε_j` of a tube at the cutoff `K`** ([WL]
 `def:tube-parameters`(ii)), `ε_j = A₀ ĝ_j (log ĝ_j⁻²)^{p₀}` at the reference coupling
 `ĝ_j = ĝ(K - j)` of the scale `j`: the thresholds of the fluctuation fields of the construction,

@@ -124,7 +124,7 @@ variable {L : ℕ} (C : PreCouplingConstants L) {eMc : ℕ} {Q : StepConstants}
 /-- **The constants with `A₁ = ρ A₀`**, and all the others as given ([WL] `app:constants`, stage 6:
 `A₁` is chosen with `A₁ / A₀` small).  They fit the numbers `Q` of the Core if
 `ρ ≤ min {c₈, (π/2) C₁₂}` (`fitsStepConstants_withRatio`). -/
-@[simps toConstructionExponents A δ m eM₂ CW γsharp A₀ A₁ Cα₀ Cα₁ κs]
+@[simps toConstructionExponents toFlowConstants eM₂ A₀ A₁ Cα₀ Cα₁ κs]
 def withRatio {ρ : ℝ} (hρ : 0 < ρ) : PreCouplingConstants L :=
   { C with
     A₁ := ρ * C.A₀

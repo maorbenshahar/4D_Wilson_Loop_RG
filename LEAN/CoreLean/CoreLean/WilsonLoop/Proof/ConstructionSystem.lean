@@ -16,6 +16,9 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
 
 ## Main definitions
 
+* `ConstructionExponents` and `PreCouplingConstants`: the exponents and the full set of numbers
+  fixed before `γ` ([WL] `app:constants`).
+* `PreCouplingConstants.IsSmallCoupling`: the bounds on `γ` for those numbers.
 * `CoreLean.WilsonLoop.ParameterConstants`: the constants of the construction with the block
   size `M₂`, the exponents `p₁`, `q₀`, the constants `A₀`, `A₁`, `C^α_0`, `C^α_1` and the softness
   `κ_s` ([WL] Appendix A).
@@ -23,6 +26,7 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
   `def:admissible` which they give.
 * `CoreLean.WilsonLoop.ParameterConstants.TubeSetting`: a tube, a cutoff `K`, an order `k ≤ K`
   and a torus whose grids hold the cubes of the scales `0, …, k`.
+* `TubeSetting.ofTube`: the setting of a tube on a sufficiently large torus.
 * `TubeSetting.ref`: the reference coupling `ĝ_j` of the scale `j`.
 * `TubeSetting.cubeSystem`: the cubes, with `R_j = R^{[K-j]}` ([WL] `def:tube-parameters`(i)).
 * `TubeSetting.parameterSystem x`: the system of parameters of the history `x`
@@ -30,6 +34,7 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
 
 ## Main statements
 
+* `TubeSetting.exists_isHistory`: the upper ends of the window form a history.
 * `TubeSetting.isAdmissible_parameterSystem`: **[WL] `prop:construction-admissible`**.  The
   couplings of a history are in `Proof/TubeThresholds.lean` (`Tube.IsHistory.isCouplingSequence`).
 * `TubeSetting.isAdmissible_upper`: so the reference couplings of a tube are those of an admissible
@@ -46,6 +51,9 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
 
 ## Implementation notes
 
+* The construction adds just `γ` and its bounds to `PreCouplingConstants`. The projections
+  `toConstructionConstants` and `toDepthConstants` forget the extra constraints on the exponents,
+  block sizes and thresholds. In particular the results for the flow still allow `r = 1`.
 * The setting holds an arbitrary tube of the class of the constants, as in
   [WL] `prop:construction-admissible` ("for every tube"); the tube of the coupling flow is
   `ConstructionConstants.tube`.
@@ -74,19 +82,10 @@ namespace WilsonLoop
 
 /-! ### The constants -/
 
-/-- **The constants of the construction of [WL] with those of its system of parameters**
-(Appendix A): the constants of the depth (`DepthConstants`), an odd blocking factor, the block
-size `M₂ = L^{e_{M₂}}` with `L² M₂ ≤ M` (Core `def:parameters`), the exponent `r ≥ 2`, the
-exponents `p₁ < p₀` and `q₀`, the positive constants `A₀`, `A₁`, `C^α_0`, `C^α_1` of
-[WL] `def:tube-parameters` (Appendix A, stage 6, bounds them below), and the softness
-`κ_s ∈ (0, 1]` of the test functions ([WL] `eq:soft-width`: `κ_s = β/30`). -/
-structure ParameterConstants (L : ℕ) extends DepthConstants L where
-  /-- The blocking factor is odd (Core, `def:lattices`). -/
-  odd_L : Odd L
-  /-- `M₂ = L^{eM₂}`. -/
-  eM₂ : ℕ
-  /-- `L² M₂ ≤ M` (Core, `def:parameters`). -/
-  eM₂_add_two_le : eM₂ + 2 ≤ m
+/-- **The constants of stage 0 of [WL] `app:constants`** on which the system of parameters
+depends: the constant `β₀`, the exponents `r`, `p₀`, `p₁`, `q₀`, `q₁`, and the bound `p^*` of
+`eq:gamma-conditions`, with the conditions of `ParameterConstants` on them. -/
+structure ConstructionExponents extends DepthExponents where
   /-- `r ≥ 2` (Core, `def:admissible`). -/
   two_le_r : 2 ≤ r
   /-- The exponent `p₁` of the threshold `δ'` of the operation. -/
@@ -95,6 +94,39 @@ structure ParameterConstants (L : ℕ) extends DepthConstants L where
   q₀ : ℝ
   /-- `p₁ < p₀` (Core, `def:admissible`). -/
   p₁_lt_p₀ : p₁ < p₀
+
+namespace ConstructionExponents
+
+variable (E : ConstructionExponents)
+
+theorem one_le_r : 1 ≤ E.r := one_le_two.trans E.two_le_r
+
+/-- `r ≤ p^*` ([WL] `eq:gamma-conditions`), from `p^* ≥ ν_L`. -/
+theorem r_le_pstar : (E.r : ℝ) ≤ E.pstar := by
+  have := E.nu_le_pstar
+  have := E.p₀_nonneg
+  have := E.q₁_nonneg
+  have : (0 : ℝ) ≤ E.r := Nat.cast_nonneg _
+  linarith
+
+/-- `p^* ≥ 1` ([WL] `eq:gamma-conditions`), from `p^* ≥ ν_L`. -/
+theorem one_le_pstar : 1 ≤ E.pstar :=
+  le_trans (by exact_mod_cast E.one_le_r) E.r_le_pstar
+
+end ConstructionExponents
+
+/-- **The constants of the construction chosen before `γ`** ([WL] `app:constants`): the exponents
+of stage 0 (`ConstructionExponents`), the odd blocking factor `L`, the numbers `A = 2 c ln L` and
+`δ'` of the coupling flow, the block sizes `M₂ = L^{e_{M₂}}` and `M = L^m`, the constants `C_W`,
+`A₀`, `A₁`, `C^α_0`, `C^α_1` of stage 6, and the softness `κ_s`; and the bound `γ_♯` of the proof of
+[WL] `thm:main`; with the conditions of `ParameterConstants` which do not contain `γ`. -/
+structure PreCouplingConstants (L : ℕ) extends ConstructionExponents, FlowConstants L where
+  /-- The blocking factor is odd (Core, `def:lattices`). -/
+  odd_L : Odd L
+  /-- `M₂ = L^{eM₂}`. -/
+  eM₂ : ℕ
+  /-- `L² M₂ ≤ M` (Core, `def:parameters`). -/
+  eM₂_add_two_le : eM₂ + 2 ≤ m
   /-- The constant `A₀` of the plaquette threshold. -/
   A₀ : ℝ
   /-- The constant `A₁` of the thresholds `ϑ` and `δ'`. -/
@@ -112,9 +144,64 @@ structure ParameterConstants (L : ℕ) extends DepthConstants L where
   κs_pos : 0 < κs
   κs_le_one : κs ≤ 1
 
+/-- All bounds on `γ` ([WL] `eq:gamma-conditions`, `eq:gamma-depth`, `eq:flow-gamma` and
+the extra `b^* γ² ≤ 1 / L` of `FlowConstants.IsSmallCoupling`). -/
+structure PreCouplingConstants.IsSmallCoupling {L : ℕ} (C : PreCouplingConstants L) (γ : ℝ) : Prop
+    extends FlowConstants.IsSmallCoupling C.toFlowConstants C.toCubeExponents γ where
+  gamma_depth : C.toDepthExponents.GammaDepth L γ
+
+/-- The constants of the construction after the choice of `γ` ([WL] `app:constants`, stage 6). -/
+structure ParameterConstants (L : ℕ) extends PreCouplingConstants L where
+  /-- The upper bound on couplings ([WL] `def:tube`). -/
+  γ : ℝ
+  isSmallCoupling : toPreCouplingConstants.IsSmallCoupling γ
+
 namespace ParameterConstants
 
 variable {L : ℕ} (C : ParameterConstants L)
+
+/-- The constants used by the flow ([WL] `thm:coupling-flow`). -/
+@[simps toFlowConstants toCubeExponents γ]
+abbrev toConstructionConstants : ConstructionConstants L where
+  toFlowConstants := C.toFlowConstants
+  toCubeExponents := C.toCubeExponents
+  one_le_r := C.one_le_r
+  one_le_pstar := C.one_le_pstar
+  r_le_pstar := C.r_le_pstar
+  γ := C.γ
+  isSmallCoupling := C.isSmallCoupling.toIsSmallCoupling
+
+/-- The constants used by the depth estimates ([WL] `lem:depth`). -/
+@[simps toConstructionConstants p₀ q₁]
+abbrev toDepthConstants : DepthConstants L where
+  toConstructionConstants := C.toConstructionConstants
+  __ := C.toDepthExponents
+  gamma_depth := C.isSmallCoupling.gamma_depth
+
+/-! Projections to the tube class, flow and depth ([WL] `def:tube`, `def:depth`). -/
+
+abbrev toTubeClass := C.toConstructionConstants.toTubeClass
+abbrev stoppingData := C.toConstructionConstants.stoppingData
+abbrev toParameters := C.toConstructionConstants.toParameters
+abbrev γ₀ := C.toConstructionConstants.γ₀
+abbrev γ₀_pos := C.toConstructionConstants.γ₀_pos
+abbrev γ_lt_one := C.toConstructionConstants.γ_lt_one
+abbrev β₀_le_one := C.toConstructionConstants.β₀_le_one
+abbrev pstar_le_mul_log := C.toConstructionConstants.pstar_le_mul_log
+abbrev two_le_log_gamma := C.toConstructionConstants.two_le_log_gamma
+abbrev bUpp_mul_le_gamma_zpow := C.toConstructionConstants.bUpp_mul_le_gamma_zpow
+abbrev ν := C.toDepthConstants.ν
+abbrev two_mul_r_le_ν := C.toDepthConstants.two_mul_r_le_ν
+abbrev p₀_le_pstar := C.toDepthConstants.p₀_le_pstar
+abbrev γ_pos := C.isSmallCoupling.γ_pos
+abbrev CW_le := C.isSmallCoupling.CW_le
+abbrev bUpp_mul_sq_le := C.isSmallCoupling.bUpp_mul_sq_le
+abbrev pstar_div_le := C.isSmallCoupling.pstar_div_le
+abbrev one_add_log_div_rpow_le := C.isSmallCoupling.one_add_log_div_rpow_le
+abbrev one_add_div_log_pow_lt := C.isSmallCoupling.one_add_div_log_pow_lt
+abbrev one_add_log_div_pow_le := C.isSmallCoupling.one_add_log_div_pow_le
+abbrev bUpp_mul_sq_le_inv := C.isSmallCoupling.bUpp_mul_sq_le_inv
+abbrev gamma_depth := C.isSmallCoupling.gamma_depth
 
 /-- **The constants of Core `def:admissible`** of the construction: `β₀`, `c_g = b_*`, `γ` and
 the exponents and constants of the tube ([WL] `prop:construction-admissible`). -/
@@ -173,6 +260,31 @@ structure TubeSetting where
   fits : ∀ j ≤ k, C.m + (C.stoppingDataOf tube).cubeExp tube.gbar (K - j) + j ≤ mT + k
 
 namespace TubeSetting
+
+variable {PC : ParameterConstants L}
+
+/-- **The setting of a tube on a large torus**: for a tube of the class of the constants, a cutoff
+`K` and an order `k ≤ K`, every torus of side `2 L^{m_𝕋}` with `m_𝕋 ≥ m + log_L R^{[K]}` holds the
+grids of the scales `0, …, k`, since `R^{[n]}` is nondecreasing in `n` ([WL] `lem:tube-cubes`(ii)).
+-/
+@[simps]
+def ofTube (T : Tube PC.toTubeClass) {K k mT : ℕ} (hk : k ≤ K)
+    (hmT : PC.m + (PC.stoppingDataOf T).cubeExp T.gbar K ≤ mT) : PC.TubeSetting where
+  tube := T
+  K := K
+  k := k
+  mT := mT
+  le_cutoff := hk
+  one_le_mT := by have := PC.eM₂_add_two_le; omega
+  fits j hj := by
+    have := StoppingData.cubeExp_mono (D := PC.stoppingDataOf T) T.gbar_pos
+      (T.gbar_le_gamma.trans PC.γ_lt_one.le) (Nat.sub_le K j)
+    omega
+
+/-- **Every tube setting has a history** ([WL] `def:tube`, the proof of `thm:coupling-flow`): the
+upper ends `u_j` of the window. -/
+theorem exists_isHistory (S : PC.TubeSetting) : ∃ x, S.tube.IsHistory S.K S.k x :=
+  ⟨_, (S.tube.isHistory_upper S.K).mono S.le_cutoff⟩
 
 variable {C} (S : C.TubeSetting)
 
