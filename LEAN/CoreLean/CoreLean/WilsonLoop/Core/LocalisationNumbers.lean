@@ -94,14 +94,15 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 for the group `G`, the radius `r` and the scale factor `L`: the rates `ρ` of `def:block-size` with
 `δ₅ = 2⁻²¹δ_D`, the numbers `c₁₂ > 0` and `C₁₉ ≥ 0` of `prop:parameter-field`, which depend on `L`
 and the group only, a real radius for the numbers `K` of `thm:minimiser`, and for `K` and
-the block size `M_c = L^{eMc}`
-of the cube tests the data `D(K, eMc)` of the block size with these rates (the numbers of the
-theorems which `def:block-size` cites) and a threshold `c(K, eMc) > 0` of the setting
-(`HistoryTests.BoundaryChangeStep.IsLocalisationSetting`).  That the field of the localisation
-expansion exists for them is `LocalisationNumbers.Holds`. -/
+the block size `M_c = L^{eMc}` of the cube tests the block-size data `D(K, eMc)` with these
+rates and a threshold `c(K, eMc) > 0` for `HistoryTests.BoundaryChangeStep.IsLocalisationSetting`.
+`LocalisationNumbers.Holds` asserts that the field exists for these numbers. -/
 structure LocalisationNumbers (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N] (r : ℝ)
     (L : ℕ) where
-  /-- The rates `ρ` of `def:block-size`. -/
+  /-- Rates for the localisation field in Core `def:block-size`. The walk construction
+  uses the walk-family rate `δ` for every entry except `δ_D = 2¹⁸δ` and `δ₅ = δ/8`.
+  The witness guarantees the conditions for the localisation field alone. The rates
+  of the other theorems cited in `def:block-size` require separate choices. -/
   rates : RetainedSmallField.BlockSizeRates
   /-- The radius coefficient of Core `prop:parameter-field`, divided by `√N` in
   `forMatrices` for the projection onto `𝔤^c`. -/
@@ -278,10 +279,6 @@ end LocalisationNumbers
 (a′)). The chart and the expansions of its three operators at the actual background
 are given. Only the identification on the intersection of the two balls remains.
 
-The earlier one-radius form was false even for U(1) at order one, where shrinking
-`a₁v` makes a single bond perturbation cross into the default minimiser inside the
-analytic ball.
-
 The following steps apply Core `prop:action-fluctuation` to the analytic chart.
 
 * Reblock the old sequence at the size for `lem:nearby-critical`, allowed by taking
@@ -305,7 +302,7 @@ The following steps apply Core `prop:action-fluctuation` to the analytic chart.
 -/
 theorem exists_realisesBlockField [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∃ w₀ : ℕ, ∀ W : LocalisationWalks L, w₀ ≤ W.w →
+    ∃ w₀ : ℕ, ∀ W : LocalisationWalkConstants L, w₀ ≤ W.w →
       ∀ K : MinimiserConstants G r L, ∃ a₈ : ℝ, 0 < a₈ ∧ ∀ eMc : ℕ, ∃ c : ℝ, 0 < c ∧
         ∀ {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n}
           {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
@@ -328,9 +325,7 @@ The block-size data and threshold may depend on `K` and `eMc`.
 The grid is that of the full old sequence. The families give expansions of the
 three operators at the background. The comparisons of the constants are on the
 Lie algebra. The real identification at one is required only within the matrix ball
-and the radius for `K` of Core `eq:coordinates-constant`. The earlier one-radius form
-was false even for U(1) at order one, where shrinking `a₁v` makes a single bond
-perturbation cross into the default minimiser inside the analytic ball. -/
+and the radius for `K` of Core `eq:coordinates-constant`. -/
 theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∃ P : LocalisationNumbers G r L,

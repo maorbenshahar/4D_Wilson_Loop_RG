@@ -607,7 +607,7 @@ import CoreLean.WilsonLoop.Core.LocalisationGrid
 import CoreLean.WilsonLoop.Core.LocalisationGroups
 import CoreLean.WilsonLoop.Core.LocalisationLocality
 import CoreLean.WilsonLoop.Core.LocalisationNumbers
-import CoreLean.WilsonLoop.Core.LocalisationWalks
+import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
 import CoreLean.WilsonLoop.Core.LocalisedBackground
 import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
 import CoreLean.WilsonLoop.Core.LocalisedSequence
