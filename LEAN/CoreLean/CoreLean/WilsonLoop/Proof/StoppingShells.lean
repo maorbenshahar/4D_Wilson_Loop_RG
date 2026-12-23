@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
 import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 import CoreLean.WilsonLoop.Proof.StoppingTerms
 
@@ -6,8 +7,8 @@ import CoreLean.WilsonLoop.Proof.StoppingTerms
 
 ## Main results
 
-* `StoppingTest` presents the mass and numerator of the trivial term against a common
-  measure. `StoppingTest.replaced` replaces just its test in the quotient.
+* `TrivialTermPresentation` presents the mass and numerator of the trivial term against a common
+  measure. `TrivialTermPresentation.replaced` replaces just its test in the quotient.
 * `stopping_shells` bounds the effect of both replacements on the difference of the two
   Wilson loops by `stoppingShellRate` times the uniform bound for the loop.
 * `summable_stoppingShellRate` proves summability for the geometric error at `K' = K - j_q`.
@@ -21,10 +22,9 @@ small-ball lower bound of `eq:trivial-term-lower` must hold for both choices of 
 These are inputs here. The one-sided excess on the original support alone would only
 control removal. We keep the scalar factor of each run in the mass bounds.
 
-We use `StoppingTerms.eq_numerator_div` and bound the original quotient as in
-`StoppingTerms.norm_le`. The symmetric `norm_inv_smul_sub_inv_smul_le` used for
-`PhysicalQuotient` also needs a bound on the new quotient. Here we use the new
-denominator and the original quotient in the subtraction, as in [WL] `eq:removal`.
+We use `StoppingTerms.eq_numerator_div` and `inv_add_smul_add_sub_inv_smul` as in
+[WL] `eq:removal`. The estimate uses the new denominator and a bound on the original
+quotient, as in `StoppingTerms.norm_le`.
 -/
 
 open MeasureTheory Real
@@ -40,7 +40,8 @@ variable {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {L k N : ℕ}
 /-- Integral data for the trivial term of one run in [WL] `prop:stopping-shells`.
 The original test is `a`, its replacement is `b`. The bounds are those used in the
 proofs of `prop:large-field-weight`, `lem:term-bound` and `thm:uniform-bound`. -/
-structure StoppingTest (T : StoppingTerms W L k) (μ : Measure Ω) (a b : Ω → ℝ) (B C : ℝ) where
+structure TrivialTermPresentation (T : StoppingTerms W L k) (μ : Measure Ω)
+    (a b : Ω → ℝ) (B C : ℝ) where
   /-- Remaining density of the term in physical coordinates, including the scalar factor. -/
   ρ : Ω → ℝ
   /-- Conditional loop on this term in the same coordinates. -/
@@ -60,9 +61,9 @@ structure StoppingTest (T : StoppingTerms W L k) (μ : Measure Ω) (a b : Ω →
   upper : (∫ x, ρ x ∂μ) ≤ scale * exp C
   lower : scale * exp (-C) ≤ min (T.mass T.trivialTerm) (∫ x, b x * ρ x ∂μ)
 
-namespace StoppingTest
+namespace TrivialTermPresentation
 
-variable (A : StoppingTest T μ a b B C)
+variable (A : TrivialTermPresentation T μ a b B C)
 
 /-- [WL] `prop:stopping-shells`. Exchange the stopping test of `ℓ₀` in both numerator
 and denominator, leaving every other term unchanged. The result depends on the chosen
@@ -111,31 +112,33 @@ theorem norm_replaced_sub_le {q : ℝ} (hq : 0 ≤ q)
     (hab : ∀ᵐ x ∂μ, |a x - b x| ≤ q) :
     ‖A.replaced - W‖ ≤ 2 * q * exp (2 * C) * B := by
   obtain ⟨hm, hn⟩ := A.abs_mass_sub_and_norm_numerator_sub_le hq ha hb hab
-  let m := ∫ x, b x * A.ρ x ∂μ
-  let n := ∫ x, (b x * A.ρ x) • A.word x ∂μ
-  let z := T.totalMass - T.mass T.trivialTerm + m
+  let dz := (∫ x, b x * A.ρ x ∂μ) - T.mass T.trivialTerm
+  let dn := (∫ x, (b x * A.ρ x) • A.word x ∂μ) - T.termNumerator T.trivialTerm
+  let z := T.totalMass + dz
   have hl : 0 < A.scale * exp (-C) := mul_pos A.scale_pos (exp_pos _)
   have hrest := T.mass_le_totalMass T.trivialTerm
   have hZ := hl.trans_le ((le_min_iff.mp A.lower).1.trans hrest)
-  have hz : A.scale * exp (-C) ≤ z :=
-    (le_min_iff.mp A.lower).2.trans (le_add_of_nonneg_left (sub_nonneg.mpr hrest))
-  have hnum := (eq_div_iff (Complex.ofReal_ne_zero.mpr hZ.ne')).mp T.eq_numerator_div
-  have heq : (A.replaced - W) * z = n - T.termNumerator T.trivialTerm -
-      ((m - T.mass T.trivialTerm : ℝ) : ℂ) * W := by
-    change ((T.numerator - T.termNumerator T.trivialTerm + n) / (z : ℂ) - W) * z = _
-    rw [sub_mul, div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr (hl.trans_le hz).ne'), ← hnum]
-    dsimp only [z]
-    push_cast
-    ring
+  have hz : A.scale * exp (-C) ≤ z := by
+    dsimp only [z, dz]
+    rw [← add_sub_assoc, ← sub_add_eq_add_sub]
+    exact (le_min_iff.mp A.lower).2.trans (le_add_of_nonneg_left (sub_nonneg.mpr hrest))
+  have hz₀ := hl.trans_le hz
+  have hW : T.totalMass⁻¹ • T.numerator = W := by
+    rw [Complex.real_smul, Complex.ofReal_inv, ← div_eq_inv_mul]
+    exact T.eq_numerator_div.symm
+  have hnew : A.replaced = z⁻¹ • (T.numerator + dn) := by
+    rw [Complex.real_smul, Complex.ofReal_inv, ← div_eq_inv_mul, replaced]
+    simp only [sub_add_eq_add_sub, add_sub_assoc, z, dz, dn]
+  have heq := inv_add_smul_add_sub_inv_smul (dz := dz) hZ.ne' hz₀.ne' T.numerator dn
+  rw [← hnew, hW] at heq
   apply le_of_mul_le_mul_right _ hl
   calc
     _ ≤ ‖A.replaced - W‖ * z := mul_le_mul_of_nonneg_left hz (norm_nonneg _)
-    _ = ‖(A.replaced - W) * z‖ := by
-      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hl.trans_le hz).le]
+    _ = ‖dn - dz • W‖ := by
+      rw [mul_comm, ← Real.norm_of_nonneg hz₀.le, ← norm_smul, heq, smul_inv_smul₀ hz₀.ne']
     _ ≤ B * (q * (A.scale * exp C)) + q * (A.scale * exp C) * B := by
-      rw [heq]
       refine (norm_sub_le _ _).trans (add_le_add hn ?_)
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      rw [norm_smul, Real.norm_eq_abs]
       exact mul_le_mul hm A.loop_bound (norm_nonneg _) ((abs_nonneg _).trans hm)
     _ = _ := by
       rw [two_mul C, exp_add, exp_neg]
@@ -143,16 +146,7 @@ theorem norm_replaced_sub_le {q : ℝ} (hq : 0 ≤ q)
       field_simp
       ring
 
-end StoppingTest
-
-/-- [WL] `lem:soft-shells` for the all-passed product of `eq:test-function`. -/
-theorem abs_softProduct_sub_le {s : Finset ι} {f g : ι → ℝ≥0∞} {t : ℝ≥0∞} {δ : ℝ≥0}
-    (hκ : 0 < κ) (ht₀ : t ≠ 0) (ht : t ≠ ∞)
-    (h : ∀ i ∈ s, min (f i) (g i) < (1 + ENNReal.ofReal κ) * t →
-      absDiff (f i) (g i) ≤ δ * t) :
-    |softProduct κ t f s - softProduct κ t g s| ≤ s.card * (δ / κ) := by
-  simpa only [Finset.sum_const, nsmul_eq_mul] using
-    abs_softProduct_sub_le_sum (δ := fun _ ↦ δ) hκ ht₀ ht h
+end TrivialTermPresentation
 
 /-- [WL] `eq:stopping-shells`, with `N = N_q` and `δ = δᶠ_{K'}`. -/
 def stoppingShellRate (κ C : ℝ) (N : ℕ) (δ : ℝ) : ℝ :=
@@ -164,9 +158,9 @@ is `cor:tested-quantities` at the stopping step, restricted to `min(fᴬ, fᴮ) 
 Both cutoffs vanish outside this region. -/
 theorem stopping_shells {W' : ℂ} {k' : ℕ} {T' : StoppingTerms W' L k'}
     {s : Finset ι} {f g : Ω → ι → ℝ≥0∞} {t : ℝ≥0∞} {δ : ℝ≥0}
-    (A : StoppingTest T μ (fun x ↦ softProduct κ t (f x) s)
+    (A : TrivialTermPresentation T μ (fun x ↦ softProduct κ t (f x) s)
       (fun x ↦ softProduct κ t (g x) s) B C)
-    (A' : StoppingTest T' μ (fun x ↦ softProduct κ t (g x) s)
+    (A' : TrivialTermPresentation T' μ (fun x ↦ softProduct κ t (g x) s)
       (fun x ↦ softProduct κ t (f x) s) B C)
     (hκ : 0 < κ) (ht₀ : t ≠ 0) (ht : t ≠ ∞) (hcard : s.card ≤ N ^ 4)
     (h : ∀ᵐ x ∂μ, ∀ i ∈ s, min (f x i) (g x i) < (1 + ENNReal.ofReal κ) * t →
