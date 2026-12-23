@@ -453,6 +453,7 @@ import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 import CoreLean.WilsonLoop.Core.LaplacianFibreSymbol
 import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
+import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.Core.LatticeBubble
 import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
 import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
