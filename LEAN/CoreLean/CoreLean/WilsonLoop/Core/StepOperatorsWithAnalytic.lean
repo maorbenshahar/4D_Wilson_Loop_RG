@@ -401,6 +401,20 @@ theorem eventually_regInvertible_levelUnitData :
     eventually_isUnit_ckern_qseq_stepG1Reg_qseqStar_levelUnitData hj hU h1 hc hc0]
     with p h0 hK hL using ⟨h0, hK, hL⟩
 
+omit hc hc0 in
+/-- **The map `C` of a level is analytic on each form** (Core `def:unit-average`(iii),
+`lem:unit-average-bond`(i)). The configuration enters through its average at level `j`. -/
+theorem analyticAt_proj_levelUnitData
+    (B : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :
+    AnalyticAt ℝ (fun p ↦ (P.levelUnitData n m j hj (U p)).proj B) p₀ := by
+  simp only [UnitFormData.proj_apply, levelUnitData_config_eq_unitConfig, levelUnitData_r,
+    levelUnitData_sets]
+  exact analyticAt_unitProj_unitConfig (P.chainScales n m).odd_L
+    (Nat.le_of_succ_le ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)))
+    P.isLogRadius.pos P.isLogRadius.lt_one.le (Nat.le_succ_of_le hj)
+    (U := fun p ↦ (U p).cast (P.size_eq_N0_levelSeq n m j hj))
+    (hU.cast _) (by rw [h1, Config.cast_one]) _ B
+
 /-- **The first term of the form of a level, with the regular gauge parameter, is real analytic
 near `(1, 0)`** (Supplement `S-prop:current-terms`(c)): for every setting, on every torus of the
 chain and at every level `j ≤ n`, along a real analytic family `U(p)` of configurations through
@@ -419,26 +433,16 @@ theorem analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData
           ((P.levelUnitData n m j hj (U p)).pair.gaugeParameterReg G.lieInput_of_compactSpace)
           (c p)))
       ((P.levelUnitData n m j hj (U p)).proj B) ((P.levelUnitData n m j hj (U p)).proj B')) p₀ := by
-  have hC (X : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :=
-    analyticAt_unitProj_unitConfig (P.chainScales n m).odd_L
-      (Nat.le_of_succ_le ((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ hj)))
-      P.isLogRadius.pos P.isLogRadius.lt_one.le (Nat.le_succ_of_le hj)
-      (e := (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum (Nat.succ_le_succ hj))
-      (U := fun p ↦ (U p).cast (P.size_eq_N0_levelSeq n m j hj))
-      (Config.AnalyticFamilyAt.cast hU _) (by rw [h1]; exact Config.cast_one _)
-      (P.levelSets n m j hj).coarse X
   have hE (X) := (((layerEmbed (P.levelSeq n m j hj) j
       ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
         (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum
           (Nat.succ_le_succ hj))).toContinuousLinearMap).restrictScalars ℝ).analyticAt _ |>.comp
-            (hC X)
+            (analyticAt_proj_levelUnitData hj hU h1 X)
   have hpair := AnalyticAt.linearMap_apply_apply₂
     (β := fun _ ↦ SequenceIndex.pairLB (P.levelSeq n m j hj) N) (fun _ _ ↦ analyticAt_const)
     (hE B) (AnalyticAt.linearMap_apply_apply
       (analyticAt_blockOperatorOf_stepG1Reg_levelUnitData hj hU h1 hc hc0) (hE B'))
-  simp only [unitFormBlockWith, UnitFormData.proj_apply, levelUnitData_config_eq_unitConfig,
-    levelUnitData_r, levelUnitData_sets, levelUnitData_embed]
+  simp only [unitFormBlockWith, levelUnitData_embed]
   dsimp only [levelUnitData_S, LinearMap.compl₁₂_apply, LinearMap.comp_apply]
   exact hpair
 

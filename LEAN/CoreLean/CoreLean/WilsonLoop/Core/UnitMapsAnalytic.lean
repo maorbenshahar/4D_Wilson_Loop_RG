@@ -386,6 +386,39 @@ theorem analyticAt_unitGaugeForm_unitProj_unitConfig (hL : Odd L) (hm : 2 ≤ m)
     (fun _ _ hV hV₀ ↦ analyticAt_unitGaugeForm_unitProj_unitConfig_complex hL hm hr hr₁ hn hV
       (hV₀.trans h1) ys cs B B') hU
 
+/-- **The quadratic remainder lifted to the central bonds is holomorphic** (Core
+`def:unit-average`(i), (ii), `lem:unit-average-bond`(i)). At the average of a family through
+`1`, both arguments of the polar form may vary holomorphically. -/
+theorem analyticAt_unitH_unitC2Bilin_unitConfig_complex (hL : Odd L)
+    (hm : 2 ≤ m) (hr : 0 < r) (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) (cs : Finset (Fin 4 × Site m))
+    {B B' : E → Form1 N (L * m)} (hB : AnalyticAt ℂ B p₀) (hB' : AnalyticAt ℂ B' p₀) :
+    AnalyticAt ℂ (fun p ↦ unitH r L (unitConfig S r (U p) n e) cs
+      (unitC2Bilin r L (unitConfig S r (U p) n e) (B p) (B' p))) p₀ := by
+  have : NeZero m := ⟨by omega⟩
+  obtain ⟨hV, hloops, hq⟩ := analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc
+    (e := e) hL hm hr hr₁ hn hU h1
+  exact analyticAt_unitH_comp hL hr₁ hV (fun c _ ↦ hloops c.1 c.2) (fun c _ ↦ hq c)
+    (analyticAt_unitC2Bilin_comp hL hr₁ hV hloops hB hB')
+
+/-- **Real analyticity of `h C̃^{(2)}(B, B')` on arbitrary forms** (Core `eq:unit-form`,
+`lem:unit-average-bond`(i)). Restrict the holomorphic dependence on the fine configuration
+to a real analytic family through `1`. -/
+theorem analyticAt_unitH_unitC2Bilin_unitConfig (hL : Odd L) (hm : 2 ≤ m)
+    (hr : 0 < r) (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) (cs : Finset (Fin 4 × Site m))
+    (B B' : Form1 N (L * m)) :
+    AnalyticAt ℝ (fun p ↦ unitH r L (unitConfig S r (U p) n e) cs
+      (unitC2Bilin r L (unitConfig S r (U p) n e) B B')) p₀ :=
+  Config.analyticAt_comp_of_forall_analyticAt (U := U) (F := fun V ↦
+    unitH r L (unitConfig S r V n e) cs (unitC2Bilin r L (unitConfig S r V n e) B B'))
+    (fun _ _ hV hV₀ ↦ analyticAt_unitH_unitC2Bilin_unitConfig_complex hL hm hr hr₁ hn hV
+      (hV₀.trans h1) cs analyticAt_const analyticAt_const) hU
+
 /-- **At the average `V^{(n)}` of a family through `1`, `h C̃^{(2)}(C B, C B')` is holomorphic**
 (Core, `def:unit-form`, `lem:unit-average-bond`(i)–(iii)): along a family of configurations `𝐔(p)`
 with values analytic at `p₀` and `𝐔(p₀) = 1`, for odd `L`, `2 ≤ m` and `0 < r ≤ 1`, the form
@@ -400,14 +433,10 @@ theorem analyticAt_unitH_unitC2Bilin_unitProj_unitConfig_complex (hL : Odd L)
     AnalyticAt ℂ (fun p ↦ unitH r L (unitConfig S r (U p) n e) cs
       (unitC2Bilin r L (unitConfig S r (U p) n e)
         (unitProj r L (unitConfig S r (U p) n e) cs B)
-        (unitProj r L (unitConfig S r (U p) n e) cs B'))) p₀ := by
-  have : NeZero m := ⟨by omega⟩
-  obtain ⟨hV, hloops, hq⟩ := analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc
-    (e := e) hL hm hr hr₁ hn hU h1
-  exact analyticAt_unitH_comp hL hr₁ hV (fun c _ ↦ hloops c.1 c.2) (fun c _ ↦ hq c)
-    (analyticAt_unitC2Bilin_comp hL hr₁ hV hloops
-      (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B)
-      (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B'))
+        (unitProj r L (unitConfig S r (U p) n e) cs B'))) p₀ :=
+  analyticAt_unitH_unitC2Bilin_unitConfig_complex hL hm hr hr₁ hn hU h1 cs
+    (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B)
+    (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B')
 
 /-- **At the average `V^{(n)}` of a real family through `1`, `h C̃^{(2)}(C B, C B')` is real
 analytic** (Core, `def:unit-form`, `lem:unit-average-bond`(i)–(iii); Supplement
