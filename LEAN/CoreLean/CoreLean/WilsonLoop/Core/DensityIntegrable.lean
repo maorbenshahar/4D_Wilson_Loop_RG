@@ -26,6 +26,7 @@ for the equality of the integrals (`lem:step-term`, `lem:r-integrals`), not for 
 * `Density.StepData.FactorHyp.integrable_integrand_step`: the terms of `T ϱ`.
 * `CoreTerm.integrable_integrand_mulFactor`: a term with the factor of a history.
 * `CoreTerm.integrable_integrand_rOperationCoreTerm`: the parts of `𝐑` on a term.
+* `Density.integrable_integrand_mulFactor_stepOpt`: the terms of `F T ϱ`.
 * `Density.integrable_integrand_rOperationMean_mulFactor_stepOpt`: the terms of `𝐑 F T ϱ`.
 
 ## References
@@ -117,6 +118,20 @@ theorem integrable_integrand_rOperationMean
   (CoreTerm.integrable_integrand_rOperationCoreTerm (h p.1) P hL 𝔫 p.2.1.extend s c 𝔱
     p.2.2.choice).mul_const _
 
+/-- **The terms of `F T ϱ` have integrable integrands if those of `ϱ` have** (Core `lem:step-term`,
+`thm:step-density`, `thm:inductive`(i)), for step data, if there are any, with which the step
+carries a bounded factor. -/
+theorem integrable_integrand_mulFactor_stepOpt {σ : Option (ϱ.StepData c hk)}
+    (hσ : ∀ σ' ∈ σ, σ'.FactorHyp)
+    (h : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure) (a : ℝ)
+    (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
+    Integrable (((ϱ.stepOpt σ).mulFactor a).term i).integrand
+      (((ϱ.stepOpt σ).mulFactor a).term i).measure := by
+  refine CoreTerm.integrable_integrand_mulFactor ?_ a
+  cases σ with
+  | none => exact i.elim
+  | some σ => exact (hσ σ rfl).integrable_integrand_step h i
+
 /-- **The terms of `𝐑 F T ϱ` have integrable integrands if those of `ϱ` have** (Core
 `thm:inductive`(i)), for step data, if there are any, with which the step carries a bounded
 factor. -/
@@ -127,12 +142,8 @@ theorem integrable_integrand_rOperationMean_mulFactor_stepOpt {σ : Option (ϱ.S
     (𝔱 : TransportRule G C.toScales)
     (p : (((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL 𝔫 s c 𝔱).Index) :
     Integrable ((((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL 𝔫 s c 𝔱).term p).integrand
-      ((((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL 𝔫 s c 𝔱).term p).measure := by
-  refine integrable_integrand_rOperationMean
-    (fun i ↦ CoreTerm.integrable_integrand_mulFactor ?_ a) P hL 𝔫 s 𝔱 p
-  cases σ with
-  | none => exact i.elim
-  | some σ => exact (hσ σ rfl).integrable_integrand_step h i
+      ((((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL 𝔫 s c 𝔱).term p).measure :=
+  integrable_integrand_rOperationMean (integrable_integrand_mulFactor_stepOpt hσ h a) P hL 𝔫 s 𝔱 p
 
 end Density
 
