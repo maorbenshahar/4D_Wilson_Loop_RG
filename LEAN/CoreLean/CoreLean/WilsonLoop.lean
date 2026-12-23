@@ -791,6 +791,7 @@ import CoreLean.WilsonLoop.Core.RDecomposition
 import CoreLean.WilsonLoop.Core.RIntegratedBound
 import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
 import CoreLean.WilsonLoop.Core.RIntegratedFields
+import CoreLean.WilsonLoop.Core.RIntegratedIntegral
 import CoreLean.WilsonLoop.Core.RIntegratedLaw
 import CoreLean.WilsonLoop.Core.RIntegratedMeasure
 import CoreLean.WilsonLoop.Core.RIntegratedTerm
