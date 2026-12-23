@@ -6,8 +6,9 @@ import CoreLean.WilsonLoop.Proof.ConstructionSystem
 
 [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `app:constants`) fixes the
 constants of its construction in seven stages, the bound `γ` on the couplings last, "small in
-terms of everything before it". In `Proof/ConstructionSystem.lean`, `ParameterConstants` extends
-`PreCouplingConstants` by `γ` and the proof of `PreCouplingConstants.IsSmallCoupling`. This file
+terms of everything before it". In `Proof/ConstructionSystem.lean`, `PreCouplingConstants`
+collects the choices before `γ` and `PreCouplingConstants.IsSmallCoupling` gives the bounds on
+`γ` that `ParameterConstants` inherits from the flow and depth constants. This file
 proves that the conditions of `eq:gamma-conditions`, `eq:gamma-depth` and `eq:flow-gamma` on
 `γ` hold for all sufficiently small `γ > 0`. Further conditions on `γ` which hold for all small
 `γ` can be met together with them by `Filter.Eventually.and`.
@@ -17,15 +18,10 @@ gives tube settings with histories for every cutoff and order on sufficiently la
 
 ## Main definitions
 
-* `ConstructionExponents`: the constants of stage 0, `β₀` and the exponents `r`, `p₀`, `p₁`, `q₀`,
-  `q₁`, with the bound `p^*` on them.
-* `ConstructionExponents.IsStageZero`: the remaining inequalities of [WL] at stage 0.
-  The exponents `ConstructionExponents.wl` satisfy them (`ConstructionExponents.wl_conditions`).
-* `PreCouplingConstants`: the constants chosen before `γ`; `PreCouplingConstants.witness`: some such
-  constants, which show that there are any.
-* `PreCouplingConstants.IsSmallCoupling`: the conditions of `ParameterConstants` on `γ`.
-* `PreCouplingConstants.toParameterConstants`: the constants of the construction from both, and
-  the projection to `PreCouplingConstants` forgets `γ` and its bounds.
+* `ConstructionExponents.IsStageZero` gives the additional inequalities of [WL] at stage 0.
+* `ConstructionExponents.wl` is a choice of exponents satisfying them (`wl_conditions`).
+* `PreCouplingConstants.witness` gives constants for every odd `L ≥ 3`.
+* `PreCouplingConstants.toParameterConstants` adds a choice of `γ` satisfying the bounds.
 
 ## Main statements
 
@@ -69,7 +65,7 @@ gives tube settings with histories for every cutoff and order on sufficiently la
   The numbers `s = c₉ M^{-10}` and `M₀` are computed from `M` and the numbers of the box
   (`MinimiserConstants.BoxConstants`).
 * The bounds `b_* = A / 2` and `b^* = 3 A / 2` ([WL] `eq:tube-class-constants`) are functions of
-  `A`, and the conditions `1 ≤ p^*` and `r ≤ p^*` follow from `ν_L ≤ p^*`; none of them is a field.
+  `A`, and the conditions `1 ≤ p^*` and `r ≤ p^*` required by the flow follow from `ν_L ≤ p^*`.
 * [WL] calls `p^*` a bound on all the exponents.  As in `ParameterConstants`, `q₀ ≤ p^*` is not
   asked; the bounds on `p₀`, `p₁`, `q₁` follow from `ν_L ≤ p^*` and `p₁ < p₀`.
 * The bound `δ'` is here a constant fixed before `γ`, with `0 ≤ δ' ≤ A / 5` (the first condition of
@@ -105,11 +101,17 @@ namespace ConstructionExponents
 The conditions `r ≥ 2`, `p₁ < p₀` and the bounds on `β₀` and `ν_L` are already fields.
 The comparison of `3` with `L / 4` belongs to stage 1. -/
 structure IsStageZero (E : ConstructionExponents) : Prop where
+  /-- `4r + 1 < 2p₁ - 14r` (Core `sec:constants`, `prop:large-field-factors`). -/
   four_mul_r_add_one_lt : 4 * (E.r : ℝ) + 1 < 2 * E.p₁ - 14 * E.r
+  /-- `p₀ + 3r < q₀` (Core `sec:constants`, the condition for `prop:membership-background`). -/
   p₀_add_three_mul_r_lt : E.p₀ + 3 * E.r < E.q₀
+  /-- `25r + 5/2 < q₀` leaves room for the flux exponent `p_λ` ([WL] `sec:flux-moments`). -/
   flux_bound_lt_q₀ : 25 * (E.r : ℝ) + 5 / 2 < E.q₀
+  /-- `q₀ ≤ q₁` (Core `eq:chain-exponents`). -/
   q₀_le_q₁ : E.q₀ ≤ E.q₁
+  /-- `q₁ < q₀ + r` (Core `eq:chain-exponents`). -/
   q₁_lt_q₀_add_r : E.q₁ < E.q₀ + E.r
+  /-- `(1 + β₀)^8 ≤ 3` bounds the ratio in the contraction ([WL] `sec:contraction`). -/
   one_add_β₀_pow_le : (1 + E.β₀) ^ 8 ≤ 3
 
 /-- **A choice of the exponents of [WL]** (`app:constants`, stage 0): `β₀ = 1/7` and `r = 2` as
@@ -187,15 +189,12 @@ and a `γ` which is small for them. -/
 @[simps toPreCouplingConstants γ]
 def toParameterConstants (γ : ℝ) (h : C.IsSmallCoupling γ) : ParameterConstants L where
   toPreCouplingConstants := C
+  one_le_r := C.one_le_r
+  one_le_pstar := C.one_le_pstar
+  r_le_pstar := C.r_le_pstar
   γ := γ
-  isSmallCoupling := h
-
-/-- The two projections used together for the plaquette threshold ([WL] `def:tube-parameters`). -/
-theorem toParameterConstants_A₀ (γ : ℝ) (h : C.IsSmallCoupling γ) :
-    (C.toParameterConstants γ h).A₀ = C.A₀ := rfl
-
-theorem toParameterConstants_p₀ (γ : ℝ) (h : C.IsSmallCoupling γ) :
-    (C.toParameterConstants γ h).p₀ = C.p₀ := rfl
+  flowBounds := h.toIsSmallCoupling
+  gamma_depth := h.gamma_depth
 
 /-- **From all small `γ` to constants for all small `γ`**: if the constants of the construction
 have the property `p` whenever `γ` is small, then for all small `γ` there are constants with this
