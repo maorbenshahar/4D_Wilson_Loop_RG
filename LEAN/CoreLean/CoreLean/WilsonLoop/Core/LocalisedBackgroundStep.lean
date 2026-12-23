@@ -213,6 +213,7 @@ theorem bondDeviation_fieldAverage_le (hS : H.MinimiserSetting K hr hG eMc) {e' 
             H.cubeTest.a₁v V)) b ≤
       ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * ε) d) := by
   subst h𝔱
+  -- the radius of the tests is in the type of `hF`, which is rewritten together with the goal
   revert hF
   rw [hS.cubeTest_eq]
   exact fun hF ↦ hQ.bondDeviation_fieldAverage_le rfl hX hε hF hb
