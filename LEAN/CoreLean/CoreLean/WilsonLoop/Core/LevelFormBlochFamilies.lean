@@ -2,13 +2,13 @@ import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
+import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
 import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.TowerChartAffine
 import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 import CoreLean.WilsonLoop.Core.UnitDataTranslate
-import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
 
 /-!
 # The operators of the forms of a step are Bloch vertex families
@@ -542,13 +542,14 @@ theorem hasLevelFormFibreSymbol_unitFormGauge (P : ZeroCouplingSetting G L) :
 `S-eq:vertex-symbols`; Core `eq:unit-form`).
 
 The operator near zero is the transpose of the inverse of the layer product minus
-the identity (`eventually_bareLayerProduct`). The identity contributes no vertices.
+the identity (`eventually_bareLayerProduct_eq_and_adjoint_inverse`).
+The identity contributes no vertices.
 The inverse rule reduces the claim to the two open Bloch families of the old sequence,
 the average and the fine Green operator
 (`eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct`). -/
 theorem eventually_hasLevelFormVertexSymbols_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.HasLevelFormVertexSymbols (unitFormBlock G.lieInput_of_compactSpace) := by
-  filter_upwards [eventually_bareLayerProduct,
+  filter_upwards [eventually_bareLayerProduct_eq_and_adjoint_inverse,
     eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct] with P he h n j
   obtain ⟨s, hs⟩ := h n j
   refine ⟨s.adjoint 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ,
