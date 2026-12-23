@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
+import CoreLean.WilsonLoop.Proof.SoftShells
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
@@ -208,6 +209,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- system with one more step is a cube system of run B (lem:shared-parameters(i)).
   have _ := @TwoRunTerms.isYoung_iff
   have _ := @CubeSystem.isShift_succ
+  -- For TwoRunTerms.YoungPairBound, split the integrands by [WL] eq:three-piece and
+  -- bound the shells of the ordinary and cascade tests by lem:soft-shells.
+  have _ := @smul_sub_smul_eq_min_smul_add_posPart.{0, 0}
+  have _ := @soft_shell_bound.{0}
+  have _ := @cascade_softChi_shell_bounds
+  have _ := @cascade_soft_shell_bound.{0}
   -- Planned: the step coefficients `c K ḡ j χ` defined from the reference gas of ℓ₀ ([WL]
   -- eq:line-coefficient, eq:corner-coefficient, def:r-coefficients) as
   -- `StepCoefficients.ofGases S R`, with the `𝐑`-gases `R` given exactly at the `𝐑`-steps
