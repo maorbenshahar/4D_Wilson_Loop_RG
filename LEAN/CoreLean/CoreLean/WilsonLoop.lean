@@ -752,6 +752,7 @@ public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LandauFamilyMap
 public import CoreLean.WilsonLoop.Core.LandauFieldLinear
 public import CoreLean.WilsonLoop.Core.LandauGaugeComponents
+public import CoreLean.WilsonLoop.Core.LandauGaugeCorrection
 public import CoreLean.WilsonLoop.Core.LandauGaugeOne
 public import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
 public import CoreLean.WilsonLoop.Core.LandauKernelConditions
