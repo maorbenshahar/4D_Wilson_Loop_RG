@@ -221,10 +221,12 @@ each operator at `U = 1` is its infinite-volume symbol"): there is `M ≥ 0`, de
   `τ_m(p) = N_m^{-4} Σ_{p' ∉ ℤp} τ(p', p)`, `R̃_m(p) = N_m^{-4} Σ_{p' ∉ ℤp} R̃(p', p)` the means
   over the momenta of `T^{(j+1)}` on `𝕋_m`.
 
-The two finite traces are prescribed by `windowVertexTrace` and `windowLoopTrace`
-at every internal character. For the integral, the contribution with internal lines
-`χ - ψ_q, χ` is reindexed by `OneLoopFibreSymbol.sum_add_eq_of_shift`. The two
-orders then have the same singular set.
+In the statement `τ` and `R̃` (`ρ`) stay existential: it does not say which integrands they are.
+In the proof they are the symbols of the two finite traces `windowVertexTrace` and
+`windowLoopTrace`, prescribed at every internal character by
+`exists_oneLoopFibreSymbol_windowCurrentTrace`. For the integral, the contribution with internal
+lines `χ - ψ_q, χ` is reindexed by `OneLoopFibreSymbol.sum_add_eq_of_shift`. The two orders then
+have the same singular set.
 
 The finite step is `exists_oneLoopFibreSymbol_vertex_add_loop`.  (c) The leg is `j₁ = 𝐇(1) A₁`
 (`eventually_windowCurrentLeg_eq_hessLin`), which is `Q_{j+1}^T Δ_{j+1} B` by the Lagrange condition
