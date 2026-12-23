@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Even
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.IsBigO
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
 
 /-!
@@ -48,8 +49,9 @@ theorem exists_abs_log_haarDensity_div_le :
   have h₀ : f 0 ≠ 0 := by
     simpa [f, haarDensityZero] using (haarDensityZero_pos hG).ne'
   have h₂ := (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
-  obtain ⟨C, hC, h⟩ := (h₂.isBigO_log_div_of_eventually_even
-    ((hf.eventually (by simp)).mono fun _ hd ↦ hd.differentiableAt (by norm_num)) he h₀).exists_pos
+  have hd := (hf.eventually (by simp)).mono fun _ hx ↦ hx.differentiableAt (n := 2) (by norm_num)
+  obtain ⟨C, hC, h⟩ :=
+    ((h₂.isBigO_sub_of_eventually_even hd he).log_div hf.continuousAt h₀).exists_pos
   obtain ⟨r, hr, hb⟩ := Metric.nhds_basis_closedBall.eventually_iff.mp h.bound
   refine ⟨C, hC, r, hr, fun X hX ↦ ?_⟩
   have hx : e X ∈ Metric.closedBall 0 r := by simpa [e] using hX

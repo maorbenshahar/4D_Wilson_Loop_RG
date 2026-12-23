@@ -8,8 +8,8 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormPiLp
 * `abs_log_integral_exp_neg_half_pi_le` estimates the Gaussian normalisation.
 * `integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le` gives positivity and
   the logarithmic bound with the perturbation and the tail explicit.
-* `integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le_card_mul` absorbs this
-  error into a bound proportional to the number of factors.
+* `integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le_add_one` is the bound when these
+  two errors add up to at most one.
 
 ## Implementation notes
 
@@ -38,19 +38,15 @@ include hκ hl hu
 coercivity and boundedness in the sum of squared norms. -/
 theorem abs_log_integral_exp_neg_half_pi_le :
     |log (∫ x, exp (-Q x / 2))| ≤
-      (finrank ℝ E : ℝ) * Fintype.card ι / 2 * (log (2 * π) + max |log κ| |log C|) := by
+      1 / 2 * (finrank ℝ E : ℝ) * Fintype.card ι * (log (2 * π) + max |log κ| |log C|) := by
   let L := PiLp.continuousLinearEquiv 2 ℝ (fun _ : ι ↦ E)
-  have hl' : ∀ x, κ * ‖x‖ ^ 2 ≤ (Q.comp L.toLinearMap) x := by
-    intro x
-    simpa only [PiLp.norm_sq_eq_of_L2] using! hl x.ofLp
-  have hu' : ∀ x, (Q.comp L.toLinearMap) x ≤ C * ‖x‖ ^ 2 := by
-    intro x
-    simpa only [PiLp.norm_sq_eq_of_L2] using! hu x.ofLp
-  have h := abs_log_integral_exp_neg_half_sub_le hκ hl' hu'
+  have h := abs_log_integral_exp_neg_half_sub_le (Q := Q.comp L.toLinearMap) hκ
+    (PiLp.forall_norm_sq_iff (p := fun s x ↦ κ * s ≤ Q x).mpr hl)
+    (PiLp.forall_norm_sq_iff (p := fun s x ↦ Q x ≤ C * s).mpr hu)
   have hd : finrank ℝ (PiLp 2 fun _ : ι ↦ E) = finrank ℝ E * Fintype.card ι := by
     rw [L.toLinearEquiv.finrank_eq, finrank_pi_fintype]
     simp [mul_comm]
-  rw [hd, Nat.cast_mul] at h
+  rw [hd, Nat.cast_mul, mul_div_right_comm, div_eq_inv_mul, ← one_div] at h
   rw [PiLp.integral_eq_integral_ofLp, mul_add]
   have hp : 0 ≤ log (2 * π) := log_nonneg (by linarith [Real.two_le_pi])
   rw [add_comm]
@@ -70,15 +66,13 @@ outside the plateau of the cut-off. -/
 theorem integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le :
     0 < ∫ x, k x * exp (-Q x / 2 + e x) ∧
     |log (∫ x, k x * exp (-Q x / 2 + e x))| ≤
-      (finrank ℝ E : ℝ) * Fintype.card ι / 2 * (log (2 * π) + max |log κ| |log C|) +
+      1 / 2 * (finrank ℝ E : ℝ) * Fintype.card ι * (log (2 * π) + max |log κ| |log C|) +
         (η - log (1 - δ)) := by
   let L := PiLp.continuousLinearEquiv 2 ℝ (fun _ : ι ↦ E)
-  have hl' : ∀ x, κ * ‖x‖ ^ 2 ≤ (Q.comp L.toLinearMap) x := by
-    intro x
-    simpa only [PiLp.norm_sq_eq_of_L2] using! hl x.ofLp
   -- Pull back positive definiteness along the inverse identification.
   have hQ : Q.PosDef := by
-    have hp := QuadraticMap.posDef_of_mul_norm_sq_le hκ hl'
+    have hp := QuadraticMap.posDef_of_mul_norm_sq_le (Q := Q.comp L.toLinearMap) hκ
+      (PiLp.forall_norm_sq_iff (p := fun s x ↦ κ * s ≤ Q x).mpr hl)
     exact hp.comp_of_injective (f := L.symm.toLinearMap) L.symm.injective
   have := isProbabilityMeasure_gaussianOfForm hQ
   rw [probReal_compl_eq_one_sub hA] at htail
@@ -93,17 +87,16 @@ theorem integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le :
     (add_le_add (hr.trans (sub_le_sub_left (log_le_log (sub_pos.mpr hδ) hm) _))
       (abs_log_integral_exp_neg_half_pi_le hκ hl hu))
 
-/-- Bound linear in the number of factors for Core `prop:box-denominator`. An error at
-most one suffices for a nonempty product. For an empty product the Core's error and
-tail bounds both vanish. -/
-theorem integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le_card_mul
-    (hsmall : η - log (1 - δ) ≤ Fintype.card ι) :
+/-- **The integral** in Core `prop:box-denominator`, where the perturbation and the tail together
+cost at most one: `|log 𝒥| ≤ ½ d D (log 2π + max{|log κ|, |log C|}) + 1`. The bound has the form
+of `exists_box_gaussian_log_cost_le`. -/
+theorem integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le_add_one
+    (hsmall : η - log (1 - δ) ≤ 1) :
     0 < ∫ x, k x * exp (-Q x / 2 + e x) ∧
     |log (∫ x, k x * exp (-Q x / 2 + e x))| ≤
-      Fintype.card ι * ((finrank ℝ E : ℝ) / 2 * (log (2 * π) + max |log κ| |log C|) + 1) := by
-  obtain ⟨hJ, hlog⟩ := integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le
-    hκ hl hu hk he hA hk₀ hkA hη htail hδ
-  refine ⟨hJ, hlog.trans ((add_le_add le_rfl hsmall).trans_eq ?_)⟩
-  ring
+      1 / 2 * (finrank ℝ E : ℝ) * Fintype.card ι *
+        (log (2 * π) + max |log κ| |log C|) + 1 :=
+  (integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le
+    hκ hl hu hk he hA hk₀ hkA hη htail hδ).imp_right fun h ↦ h.trans (by gcongr)
 
 end ProbabilityTheory
