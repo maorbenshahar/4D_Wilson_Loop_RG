@@ -87,9 +87,9 @@ statements with upstream's supported critical fields, and the problem of a cube.
 * **The relations among the numbers.**  `MinimiserConstants` records those of the statement which
   are expressible here: `a^v_0, a^v_1 > 0`, `B₃ ≥ 1`, `2 B₃ a^v_1 ≤ a^v_0`.  The Core's
   `a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b` appear as `a^v_0 ≤ c₂` (`regAvgSmallConst`, implied by
-  `L⁻² c'₄ ≤ c₂`) and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of upstream's
-  `lem:critical`; since the conclusion only weakens when `a^v_1` decreases, the second is a
-  consequence of the Core's statement for a smaller `a^v_1`.  The relations with the numbers of
+  `L⁻² c'₄ ≤ c₂`) and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of `lem:critical` and of
+  the closedness of the critical fields (`Core/CriticalFields.lean`); since the conclusion only
+  weakens when `a^v_1` decreases, the second is a consequence of the Core's statement for a smaller `a^v_1`.  The relations with the numbers of
   unformalised results (`ϱ_b`, `c'₅`, `c₅`, `a₅`, `C_pf`, `C_J`, `B₅`, `C'₃`,
   `eq:minimiser-constants`) are not fields of `MinimiserConstants` (ledger #93); they are
   imposed through the statement.  The lower bounds on `M₁`, `R₂` (`R₂ ≥ R₁`, `R₂ M₁ ≥ ϱ_b`) and
@@ -478,8 +478,9 @@ they are added they must be a further conjunct on the same numbers `K`, not a se
 existential.  The relations with the numbers of unformalised results are the floors and the
 ceiling (#93).  `M₁` is one of the chosen numbers rather than the number of `thm:propagators`
 (#94).  The Core's `a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b` appear as `a^v_0 ≤ c₂`, implied by
-`L⁻² c'₄ ≤ c₂`, and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of upstream's
-`lem:critical`, a consequence of the Core's statement for a smaller `a^v_1` (#65; see the
+`L⁻² c'₄ ≤ c₂`, and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of `lem:critical` and of the
+closedness of the critical fields, a consequence of the Core's statement for a smaller `a^v_1`,
+which is chosen last (#65; see the
 implementation notes of the file).  The proof uses `lem:problem-covariance` for the critical
 fields in the Core's form, for `2L ≤ RM` and below its threshold `δ = δ_rows / L²`, which stands
 for the unformalised `L⁻² c'₄` (#162), so that `a^v_0 ≤ δ` is one more upper bound on the chosen

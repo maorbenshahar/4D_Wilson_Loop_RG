@@ -1,4 +1,5 @@
 import CoreLean.RetainedVariationalSupportedCritical
+import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
 import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 import CoreLean.WilsonLoop.GaugeGroup.Connected
 
@@ -20,8 +21,8 @@ upstream's `CoreLean.RetainedVariational.retained_critical_supported`.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.IsCritical`: `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)`.
-* `CoreLean.WilsonLoop.criticalMarginConst`: the threshold of `lem:critical`(ii), in the role of
-  the Core's `c_b`.
+* `CoreLean.WilsonLoop.criticalMarginConst`: the threshold of `lem:critical`(ii) and of the
+  closedness of the critical fields, in the role of the Core's `c_b`.
 
 ## Main statements
 
@@ -34,6 +35,9 @@ upstream's `CoreLean.RetainedVariational.retained_critical_supported`.
   collar.
 * `CoreLean.WilsonLoop.DomainSeq.Support.isCritical_of_isMinimal`: the same for a support of
   `def:support`.
+* `CoreLean.WilsonLoop.isClosed_inter_setOf_supportedCriticalField`: the second property of
+  `criticalMarginConst G L`: below it the critical configurations of a closed set of small
+  supported configurations form a closed set.
 
 ## Implementation notes
 
@@ -57,17 +61,22 @@ upstream's `CoreLean.RetainedVariational.retained_critical_supported`.
 * **The hypotheses of `lem:critical`(ii).**  The Core takes `ε'₀ ≤ c_b` (`prop:block-form`) and
   `0 < ε₀ ≤ L⁻² c'₄`; upstream's theorem gives a threshold `δ > 0` depending on `L` and `G`, for
   a closed connected group (the Core's standing assumption on `G`; here `[CompactSpace G.carrier]`
-  and `[ConnectedSpace G.carrier]`) and `L ≥ 3`, which is named
-  `criticalMarginConst G L` here and plays the role of `c_b`.  Our `ε₀ ≤ c₂`
+  and `[ConnectedSpace G.carrier]`) and `L ≥ 3`.  `criticalMarginConst G L` is at most this
+  threshold and plays the role of `c_b`.  Our `ε₀ ≤ c₂`
   (`regAvgSmallConst`, `prop:regular-averages`(ii)) is the range on which our `𝔙_W(V)` is
   upstream's supported data fibre (`Core/SupportedFibreBridge.lean`); like `L⁻² c'₄` it depends
   on `L` and `G` only.  The support enters through upstream's `SupportCollar`, which a support of
   `def:support` with `R₂ M₁ ≥ 2` has (`CoreLean.WilsonLoop.DomainSeq.Support.supportCollar`).
+* **The constant `c_b`.**  In the Core, `c_b` is the number of `prop:block-form` below which
+  `Q(U)` maps the forms onto the data of the layers, for `RM ≥ 4L` (`prop:constraint-chart`(iii),
+  on a support by (v)).  Two consequences of this surjectivity are used: a minimal field is
+  critical (`lem:critical`(ii)), and the critical fields form a closed set, which the Core does not
+  state.  Each comes with a threshold of its own, and `criticalMarginConst G L` is their minimum.
 
 ## References
 
-* Core, `def:operators`, `def:minimal`, `def:support`, `lem:critical`, the remark after
-  `def:support`.
+* Core, `def:operators`, `def:minimal`, `def:support`, `lem:critical`, `prop:block-form`,
+  `prop:constraint-chart`(iii), (v), the remark after `def:support`.
 -/
 
 open Set
@@ -154,29 +163,59 @@ section MinimalCritical
 variable [NeZero N]
 
 open Classical in
-/-- **The margin constant of `lem:critical`(ii)**: the threshold `δ > 0` of upstream's
-`CoreLean.RetainedVariational.retained_critical_supported` for the scale factor `L`, a Lie input
-and a connected group, chosen once and for all (and `1` otherwise, when that theorem does not
-apply).  It depends only on `L` and `G`, and plays the role of the Core's `c_b`
-(`prop:block-form`) in `lem:critical`: a field `U ∈ 𝔘_W(ε'₀)` with `ε'₀ ≤ criticalMarginConst G L`
-which is minimal in `𝔘_W(ε₀) ∩ 𝔙_W(V)`, `ε'₀ < ε₀`, is critical (`IsMinimal.isCritical`).  A proof
-of `thm:minimiser` from this file has to choose `a^v_0 ≤ c₂` and
-`B₃ a^v_1 ≤ criticalMarginConst G L`. -/
+/-- **The margin constant of the critical fields**, in the role of the Core's `c_b`
+(`prop:block-form`): the minimum of two numbers `> 0` which depend on `L` and `G` only, each chosen
+once and for all (and `1` where its theorem does not apply):
+* the threshold of `lem:critical`(ii), upstream's
+  `CoreLean.RetainedVariational.retained_critical_supported` for the scale factor `L`, a Lie input
+  and a connected group: a field `U ∈ 𝔘_W(ε'₀)`, `ε'₀ ≤ criticalMarginConst G L`, which is minimal
+  in `𝔘_W(ε₀) ∩ 𝔙_W(V)`, `ε'₀ < ε₀`, is critical (`IsMinimal.isCritical`);
+* the threshold of `CoreLean.RetainedVariational.exists_isClosed_inter_setOf_supportedCriticalField`
+  for a Lie input: the critical fields of `𝔘_W(ε₀)`, `ε₀ ≤ criticalMarginConst G L`, form a closed
+  set (`isClosed_inter_setOf_supportedCriticalField`, `isClosed_regularCriticalFields`).
+
+In the Core both properties follow from the surjectivity of `Q(U)` for plaquettes at most `c_b`
+(`prop:constraint-chart`(iii), (v)).  A proof of `thm:minimiser` from this file has to choose
+`a^v_0 ≤ c₂` and `B₃ a^v_1 ≤ criticalMarginConst G L`. -/
 def criticalMarginConst (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) : ℝ :=
-  if h : 3 ≤ L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) then
-    Classical.choose (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 L h.1)
-  else 1
+  min
+    (if h : 3 ≤ L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) then
+      Classical.choose (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 L h.1)
+    else 1)
+    (if h : G.LieInput then
+      Classical.choose (exists_isClosed_inter_setOf_supportedCriticalField h G.isClosed_mats L)
+    else 1)
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier]
 
 variable (G) in
-/-- The margin constant of `lem:critical`(ii) is positive. -/
+/-- The margin constant of the critical fields is positive. -/
 theorem criticalMarginConst_pos (L : ℕ) : 0 < criticalMarginConst G L := by
-  unfold criticalMarginConst
-  split_ifs with h
+  refine lt_min ?_ ?_ <;> split_ifs with h
   · exact (Classical.choose_spec (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 L
       h.1)).1
   · exact one_pos
+  · exact (Classical.choose_spec
+      (exists_isClosed_inter_setOf_supportedCriticalField h G.isClosed_mats L)).1
+  · exact one_pos
+
+/-- **Below `criticalMarginConst G L` the critical configurations of a closed set of small supported
+configurations form a closed set** (Core, `def:minimal`(i), `def:support`(iii), from
+`prop:constraint-chart`(iii), (v)): for every sequence with `RM ≥ 4L`, every set `W` with upstream's
+collar and every closed set `s` of configurations on `W` with values in `G` and plaquettes bounded
+with a constant `0 ≤ α ≤ criticalMarginConst G L`.  It is the bound of
+`exists_isClosed_inter_setOf_supportedCriticalField` in `criticalMarginConst`; on our fields it is
+`isClosed_regularCriticalFields`.  The group need not be connected. -/
+theorem isClosed_inter_setOf_supportedCriticalField (hG : G.LieInput) {S : Lattices.SeqDom}
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {W : Set (Site (SequenceAverages.N0 S))}
+    (hW : SupportCollar S W) {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ criticalMarginConst G S.L)
+    {s : Set (SupportedConfig S W N)} (hs : IsClosed s)
+    (hsmall : ∀ V ∈ s, (∀ b, V b ∈ G.carrier) ∧ SupportedChartPlaquettes S W V α) :
+    IsClosed (s ∩ {V | SupportedCriticalField S hG W V}) := by
+  rw [criticalMarginConst, le_min_iff, dite_eq_left hG] at hc
+  exact (Classical.choose_spec
+    (exists_isClosed_inter_setOf_supportedCriticalField hG G.isClosed_mats S.L)).2 S rfl hRM W hW
+      hα hc.2 hs hsmall
 
 variable {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
   [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput} {ε₀ ε'₀ : ℝ} {V : Data G S}
@@ -198,10 +237,9 @@ theorem IsMinimal.isCritical {W : Finset (Site S.size)} {U : SupportField G W}
     IsCritical hr D W hG ε₀ V U := by
   have h : 3 ≤ S.L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) :=
     ⟨S.three_le_L, hG, G.isConnected_carrier⟩
-  have hδ := criticalMarginConst_pos G S.L
-  rw [criticalMarginConst, dite_eq_left h] at hε'₀ hδ
-  have H := (Classical.choose_spec
-    (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 S.L h.1)).2
+  rw [criticalMarginConst, le_min_iff, dite_eq_left h] at hε'₀
+  obtain ⟨hδ, H⟩ := Classical.choose_spec
+    (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 S.L h.1)
   -- `0 ≤ ε'₀` is not assumed: the margin `β = max ε'₀ 0` has `U ∈ 𝔘_W(β)`, `0 ≤ β ≤ δ`, `β < ε₀`
   set β := max ε'₀ 0
   have hβ : 0 ≤ β := le_max_right _ _
@@ -209,7 +247,7 @@ theorem IsMinimal.isCritical {W : Finset (Site S.size)} {U : SupportField G W}
     (regularFields_mono (le_max_left _ _) hU)
   have hRM₂ : 2 * S.L ≤ R * S.L ^ e := le_trans (by omega) hRM
   refine ⟨hmin.1, (H D.toSeqDom rfl hRM _ hW _ (SupportField.toSupported_mem _ _ U) β hβ
-    (max_le hε'₀ hδ.le) hUβ.supportedChartPlaquettes).2 ε₀ (V.toLayer D)
+    (max_le hε'₀.1 hδ.le) hUβ.supportedChartPlaquettes).2 ε₀ (V.toLayer D)
     (max_lt hlt hε₀) hUβ ?_⟩
   exact (supportedMinimalField_toSupported_iff hr hRM₂ hW hG hε₀.le hc).2 hmin
 

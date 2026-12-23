@@ -47,9 +47,8 @@ set of pairs (`isClosed_preimage_minimiserGraph`); the condition of criticality 
   Core.  The Core has the surjectivity from which it follows: for plaquettes at most `c_b` and
   `RM ≥ 4L`, `Q(U)` maps the forms onto the data of the layers (`prop:constraint-chart`(iii), on a
   support by (v)), so that its kernel depends continuously on `U`.  Our theorem is
-  `exists_isClosed_setOf_supportedCriticalField` (`Core/CriticalFieldsClosed.lean`): on a set with
-  upstream's `SupportCollar`, for `RM ≥ 4L` and `ε₀` below a number which depends on `L` and `G`
-  only.
+  `isClosed_regularCriticalFields` (`Core/CriticalFieldsClosed.lean`): on a set with upstream's
+  `SupportCollar`, for `RM ≥ 4L` and `ε₀ ≤ criticalMarginConst G L`.
 * **What the sorried statement lacks.**  The Core's `thm:minimiser` has `B₃ a^v_1 ≤ c_b` and
   `RM ≥ 4L`, and its supports have the collar.  None of the three is a hypothesis of
   `CubeTestParams.continuousOn_plaqDev_freeMinimiser`, which has `2L ≤ 27 M_c` only.  Without them
@@ -178,9 +177,9 @@ theorem isClosed_setOf_isFreeDefined {B₃ : ℝ}
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined, if the critical fields form a closed
 set** (Core, `thm:minimiser`, `sec:free-data`): the conclusion of `isFreeMinimiserContinuous` under
 the further hypothesis `hC` that the critical fields of `𝔘_Z(ε₀)` (`regularCriticalFields`) form a
-closed set, for some `ε₀ ≥ min {a^v_0, B₃ a^v_1}`, for instance `ε₀ = B₃ a^v_1`.  For `ε₀` below a
-number which depends on `L` and `G` only, `4L ≤ 27 M_c` and `Z` with upstream's `SupportCollar`,
-`hC` is `exists_isClosed_setOf_supportedCriticalField`. -/
+closed set, for some `ε₀ ≥ min {a^v_0, B₃ a^v_1}`, for instance `ε₀ = B₃ a^v_1`.  For
+`ε₀ ≤ criticalMarginConst G L`, `4L ≤ 27 M_c` and `Z` with upstream's `SupportCollar`, `hC` is
+`isClosed_regularCriticalFields`. -/
 theorem isFreeMinimiserContinuous_of_isClosed_regularCriticalFields
     {B₃ : ℝ}
     (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
@@ -205,7 +204,7 @@ the data.
 **Owed, and possibly false as stated.**
 `isFreeMinimiserContinuous_of_isClosed_regularCriticalFields` proves it if the critical fields of
 `𝔘_Z(ε₀)` form a closed set, for some `ε₀ ≥ min {a^v_0, B₃ a^v_1}`.  That is known
-(`exists_isClosed_setOf_supportedCriticalField`) for `ε₀` below a number `c(L, G)`, for
+(`isClosed_regularCriticalFields`) for `ε₀ ≤ criticalMarginConst G L`, for
 `4L ≤ 27 M_c` and for `Z` with upstream's `SupportCollar`.  The Core's `thm:minimiser` has the
 counterparts of the three, `B₃ a^v_1 ≤ c_b`, `RM ≥ 4L` and the collar of a support; none is a
 hypothesis here (there is only `2L ≤ 27 M_c`).  Without them the statement is not known and may
@@ -218,7 +217,7 @@ theorem continuousOn_plaqDev_freeMinimiser [ConnectedSpace G.carrier] {B₃ : �
       {V | P.IsFreeDefined 𝔱 n hn Z V} := by
   -- the closedness of the critical fields, from which the reduction proves this, is missing
   have _ := @isFreeMinimiserContinuous_of_isClosed_regularCriticalFields
-  have _ := @exists_isClosed_setOf_supportedCriticalField
+  have _ := @isClosed_regularCriticalFields
   sorry
 
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`; the proof of
