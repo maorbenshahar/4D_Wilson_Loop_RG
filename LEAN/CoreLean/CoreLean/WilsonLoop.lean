@@ -1252,6 +1252,7 @@ import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TopFibreBounds
 import CoreLean.WilsonLoop.Core.TopFormComparison
 import CoreLean.WilsonLoop.Core.TopFormInverse
+import CoreLean.WilsonLoop.Core.TopFormTerms
 import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 import CoreLean.WilsonLoop.Core.TopGaugeVertices
 import CoreLean.WilsonLoop.Core.TopIntegralBound
