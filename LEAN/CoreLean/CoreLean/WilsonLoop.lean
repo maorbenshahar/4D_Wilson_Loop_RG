@@ -224,6 +224,7 @@ import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 import CoreLean.WilsonLoop.Core.ComplexGaussianContinuous
 import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
 import CoreLean.WilsonLoop.Core.ComponentForm
+import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 import CoreLean.WilsonLoop.Core.ComponentIntegral
 import CoreLean.WilsonLoop.Core.ComponentLocality
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra

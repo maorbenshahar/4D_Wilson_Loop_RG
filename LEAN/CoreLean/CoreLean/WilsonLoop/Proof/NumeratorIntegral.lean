@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Proof.OperationData
@@ -412,9 +413,18 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   -- Planned route, once the run carries the forms which the construction gives: by induction along
   -- the run, `Φ` is invariant under the action of the group `𝒢(ℓ)` of the label of the term
   -- (`Label.gaugeGroup`), which contains the transformations of the step by the first theorem and
-  -- does not grow in a step by the second.
+  -- does not grow in a step by the second.  The induction starts at the term of `ϱ₀`, whose
+  -- fields have an action; in the integrals over the old fields one substitutes by the maps of the
+  -- action, which are Borel and preserve the measure; and an integrand invariant under the action
+  -- gives the invariance on the fibres.
   have _ := @Label.blockConst_mem_gaugeGroup
   have _ := @Label.gaugeGroup_step_le
+  have _ := @DensityTerm.ComponentForm.GaugeAction.ofOrdZero
+  have _ := @Density.isInvariant_initialTerm
+  have _ := @Density.stateCovariant_initialTerm
+  have _ := @DensityTerm.ComponentForm.GaugeAction.measurable_fieldAct
+  have _ := @DensityTerm.ComponentForm.GaugeAction.measurePreserving_fieldAct
+  have _ := @DensityTerm.ComponentForm.GaugeAction.IsInvariant.isStepGaugeInvariant
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
@@ -492,8 +502,8 @@ theorem isStepGaugeInvariant_carriedLoop_of_pos (hR : S.IsRunData 𝔇)
         (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
   -- Planned route: that of `isStepGaugeInvariant_componentForm_historyDensity`, for the group of
   -- the label, which is constant on the blocks where a separated label determines the background.
-  have _ := @Label.blockConst_mem_gaugeGroup
   have _ := @Label.gaugeGroup_apply_centre_of_Ω
+  have _ := @DensityTerm.ComponentForm.GaugeAction.IsInvariant.mulIntegrand
   sorry
 
 /-- **`W` times `Φ` is invariant on the fibres under the gauge transformations of the first step**
