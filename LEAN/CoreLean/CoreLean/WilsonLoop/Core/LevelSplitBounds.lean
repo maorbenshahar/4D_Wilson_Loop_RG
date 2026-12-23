@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlochHessianDifference
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TowerChart
@@ -76,6 +77,12 @@ theorem eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily [ConnectedS
       HasTopFibreProductBoundAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) R := by
+  -- The current, quadratic and mixed terms pair complex Bloch fields with `K(U, j)` and
+  -- `Δ'_π(U, j)`: `S-eq:hessian-difference`, bounded by `S-eq:defect-bloch`.
+  have _ := @sesqExtend_hessianDifferenceForm
+  have _ := @norm_inv_card_mul_complexHessianDefectForm_le.{0, 0}
+  have _ := @norm_inv_card_mul_symm_hessianDifferenceForm_le.{0, 0}
+  have _ := @symm_hessianDifferenceForm_of_apply_eq_zero.{0, 0, 0}
   sorry
 
 /-- **The finite-volume bounds for the three determinants** (`S-prop:top-level` (b)–(d)).
