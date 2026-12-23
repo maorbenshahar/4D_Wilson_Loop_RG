@@ -292,6 +292,7 @@ import CoreLean.WilsonLoop.Core.DensityAxialBackground
 import CoreLean.WilsonLoop.Core.DensityComplexIntegral
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.DensityExponentBound
+import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.DensityStep
 import CoreLean.WilsonLoop.Core.DensityStepConstruction
 import CoreLean.WilsonLoop.Core.DerivedCondition
@@ -1047,6 +1048,7 @@ import CoreLean.WilsonLoop.Core.StepTermIdentity
 import CoreLean.WilsonLoop.Core.StepTermIndex
 import CoreLean.WilsonLoop.Core.StepTermIntegrable
 import CoreLean.WilsonLoop.Core.StepTermIntegrand
+import CoreLean.WilsonLoop.Core.StepTermLintegral
 import CoreLean.WilsonLoop.Core.StepTermMonotone
 import CoreLean.WilsonLoop.Core.StepTermSum
 import CoreLean.WilsonLoop.Core.StepTests
