@@ -39,7 +39,7 @@ torus size and level, labelled terms at the stopping step with the estimates of 
 `prop:large-field-weight`, the bound of the leading words of `prop:nonvanishing`,
 `eq:nonvanishing-quantities`), and the matched labelled terms of two runs with the bounds of [WL]
 §9–§11 (`RGConstruction.HasTwoRunTermBounds`: `lem:matched-decomposition`, `cor:unmatched-old`,
-`lem:trivial-pair`, `prop:young-pairs`, the bound of the constants).
+the matched pairs of `sec:cauchy-proof`, the bound of the constants).
 
 From it, `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`
 (`Proof/Construction.lean`) follows by
@@ -75,8 +75,8 @@ statements of [WL] which remain inside it are, in the order of the target proof 
   `eq:trivial-term-from-below` and `prop:nonvanishing` from them are proved);
 * (C) `thm:walk-difference`, `lem:matched-decomposition`, `lem:old-component`,
   `cor:unmatched-old`, `lem:soft-shells`, `prop:minimiser-distance`, `cor:tested-quantities`,
-  `thm:lf-comparison`, `prop:stopping-shells`, `lem:coupling-differences`,
-  `prop:recursion-solution`, `lem:trivial-pair`, `prop:young-pairs`, and the Supplement's
+  `thm:lf-comparison`, `prop:stopping-shells`, `eq:coupling-differences`,
+  `eq:recursion-solution`, `sec:cauchy-proof`, and the Supplement's
   `S-prop:dressed-loops-two-runs`: the fields of `TwoRunTerms` and its predicates
   `TwoRunTerms.TrivialPairBound`, `TwoRunTerms.YoungPairBound`, with the bounds of
   `TwoRunTermBounds` (the derivations of `lem:old-component`, `cor:unmatched-old` from the history

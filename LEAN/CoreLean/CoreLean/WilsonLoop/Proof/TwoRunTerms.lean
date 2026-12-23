@@ -16,8 +16,8 @@ difference of the two runs class by class:
 
 * the unmatched terms of run B and the old pairs, by `lem:old-component` and `cor:unmatched-old`,
   from `prop:large-field-weight` alone;
-* the young pairs, by `prop:young-pairs` (from `thm:lf-comparison`);
-* the all-small-field pair, by `lem:trivial-pair`.
+* the young pairs by `thm:lf-comparison` and the common-support argument in `sec:cauchy-proof`,
+  including the all-small-field pair with its shells from `prop:stopping-shells`.
 
 This file states the two runs with their matching (`TwoRunTerms`) and the bounds of the young and
 the all-small-field pairs as predicates, and proves the rest: from `lem:old-component` in each run
@@ -35,8 +35,8 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
   steps `K'` and `K' + 1`, matched, with the same labels at the shared scales.
 * `TwoRunTerms.IsYoung`: the young pairs of [WL] `eq:young-old`; `TwoRunTerms.oldVolume K'` and
   `TwoRunTerms.unmatchedVolume K'`, the numbers `m + 1` and `K' + 1` of `cor:unmatched-old`.
-* `TwoRunTerms.TrivialPairBound`: [WL] `lem:trivial-pair`.
-* `TwoRunTerms.YoungPairBound`: [WL] `prop:young-pairs`.
+* `TwoRunTerms.TrivialPairBound`, `TwoRunTerms.YoungPairBound` split the comparison in
+  [WL] `sec:cauchy-proof` into the trivial pair and the other young pairs.
 * `CoreLean.WilsonLoop.TwoRunTermBounds W L K'`: matched two runs for the consecutive terms of a
   sequence, from some index on, at the stopping steps `K'(K)`, with the rates of
   `eq:cauchy-sequence`.
@@ -52,7 +52,7 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
   `TwoRunTerms.exists_le_historyVolume_of_not_isYoung`: the counts of [WL] `cor:unmatched-old`,
   from the labels (`Proof/SharedScales.lean`).
 * `TwoRunTerms.abs_sub_add_norm_sub_le`: the two-run bound of the proof of `thm:cauchy`
-  (`cor:unmatched-old` with `lem:trivial-pair` and `prop:young-pairs`).
+  (`cor:unmatched-old` with the matched pairs of `sec:cauchy-proof`).
 * `TwoRunTerms.toPhysicalQuotient`: the matched two runs give a `PhysicalQuotient`.
 * `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`: the bounds on two runs with the labelled
   terms give `RGConstruction.HasTwoRunBounds`, hence `thm:cauchy`.
@@ -65,11 +65,11 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
   until the densities are defined, and for an odd `L ≥ 3` a presentation by one
   term in each run exists for every pair of numbers (see `TwoRunTerms`), so that
   `TwoRunTermBounds` is, in Lean, equivalent to `TwoRunBounds`.
-* [WL] states `lem:trivial-pair` and `prop:young-pairs` as bounds of the change of
-  `W_{K+1} - W_K`; their proofs bound the differences of the masses and of the numerators of the
-  pairs, relative to `Z^A_{ℓ₀}` and `Z^B_{ℓ₀}`, and the change of the quotients follows as in
-  `eq:removal`.  `TrivialPairBound` and `YoungPairBound` are these bounds of the differences, the
-  form which `PhysicalQuotient` takes.
+* [WL] `sec:cauchy-proof` (lines 4265–4267) compares the masses and numerators before
+  division, relative to the sum of the total masses. Lean separates the trivial pair from
+  the other young pairs and asks for bounds relative to the sum of the trivial masses.
+  Also, `IsYoung` and `oldVolume` still use `m = ⌊K'/2⌋` where the current `eq:young-old`
+  uses `m = ⌊H/2⌋`. The comparison at the latter depth alone does not cover the larger class.
 -/
 
 noncomputable section
@@ -223,8 +223,8 @@ structure TwoRunTerms (W W' : ℂ) (L K' : ℕ) where
   `exists_le_historyVolume_of_notMem_range` uses this field. -/
   mem_range_matching_of_Z_one_eq_empty : ∀ ℓ, (runB.label ℓ).Z 1 = ∅ → ℓ ∈ Set.range matching
 
-/-- The lower bound `m + 1`, `m = ⌊K'/2⌋` ([WL] `eq:young-old`), of a history volume of the terms
-of an old pair at the stopping step `K'` of run A ([WL] `cor:unmatched-old`). -/
+/-- The lower bound `m + 1`, `m = ⌊K'/2⌋` in Lean (see the module notes), of a history volume
+of the terms of an old pair at the stopping step `K'` of run A ([WL] `cor:unmatched-old`). -/
 def TwoRunTerms.oldVolume (K' : ℕ) : ℝ :=
   (K' / 2 : ℕ) + 1
 
@@ -238,8 +238,8 @@ namespace TwoRunTerms
 variable {W W' : ℂ} {L K' : ℕ} (R : TwoRunTerms W W' L K')
 
 /-- **The young matched pairs** ([WL] `eq:young-old`: "every component of its terms has
-`b(X) ≥ K' - m`", `m = ⌊K'/2⌋`): every component of the term of run A is born at a scale
-`≥ K' - m`.  This is the source's condition: the components of the matched term of run B are then
+`b(X) ≥ K' - m`", here with `m = ⌊K'/2⌋` as explained in the module notes). Every component of
+run A is born at a scale `≥ K' - m`. The components of the matched term of run B are then
 exactly born at the scales `≥ K' - m + 1` of run B, the same shared scales (`isYoung_iff`). -/
 def IsYoung (ℓ : R.runA.expansion.Index) : Prop :=
   (R.runA.label ℓ).IsYoung (K' - K' / 2)
@@ -283,16 +283,16 @@ theorem exists_le_historyVolume_of_not_isYoung {ℓ : R.runA.expansion.Index} (h
   · rw [oldVolume]
     exact_mod_cast (by omega)
 
-/-- **The bound of the all-small-field pair** ([WL] `lem:trivial-pair`, with `prop:stopping-shells`
-for the shells of the test functions of the stopping step): the masses and the numerators of the
+/-- **The bound of the all-small-field pair** ([WL] `sec:cauchy-proof`, with
+`prop:stopping-shells` for the stopping tests). The masses and the numerators of the
 two terms `ℓ₀` differ by at most `r (Z^A_{ℓ₀} + Z^B_{ℓ₀})`. -/
 def TrivialPairBound (r : ℝ) : Prop :=
   |R.runB.mass R.runB.trivialTerm - R.runA.mass R.runA.trivialTerm| +
       ‖R.runB.termNumerator R.runB.trivialTerm - R.runA.termNumerator R.runA.trivialTerm‖ ≤
     r * (R.runA.mass R.runA.trivialTerm + R.runB.mass R.runB.trivialTerm)
 
-/-- **The bound of the young pairs** ([WL] `prop:young-pairs`, from `thm:lf-comparison`,
-`lem:soft-shells` and Supplement `S-prop:dressed-loops-two-runs`(v)): the masses and numerators of
+/-- **The bound of the young pairs** ([WL] `sec:cauchy-proof`, from `thm:lf-comparison`,
+`lem:soft-shells` and Supplement `S-prop:dressed-loops-two-runs`). The masses and numerators of
 the terms of the young pairs differ in total by at most `r (Z^A_{ℓ₀} + Z^B_{ℓ₀})`. -/
 def YoungPairBound (r : ℝ) : Prop :=
   ∑' ℓ, ({ℓ | R.IsYoung ℓ} \ {R.runA.trivialTerm}).indicator (fun ℓ ↦
@@ -315,7 +315,7 @@ theorem YoungPairBound.nonneg {r : ℝ} (h : R.YoungPairBound r)
 
 /-- **The two-run bound** ([WL] `sec:cauchy-proof`): along the matching, the difference of the
 masses and of the numerators of the two runs is at most the bound of the all-small-field pair
-(`lem:trivial-pair`), that of the young pairs (`prop:young-pairs`), and the sums over the old pairs
+and that of the other young pairs (`sec:cauchy-proof`), plus the sums over the old pairs
 and the unmatched terms of run B (`cor:unmatched-old`, by `lem:old-component` in each run). -/
 theorem abs_sub_add_norm_sub_le {B I CP δ r₀ r : ℝ}
     (hTA : R.runA.TermBound B I) (hTB : R.runB.TermBound B I)
@@ -447,8 +447,8 @@ which `W_K` and `W_{K+1}` are matched two runs at their stopping steps `stopStep
 * the bounds of `lem:term-bound` and `prop:large-field-weight` in both runs, with these constants
   (the number `δ_LF ≤ δ̄_LF` of a run, which moves with `K`, is replaced by `δ̄_LF`, as the source
   does at the end of the proof of `lem:old-component`);
-* the bounds of the all-small-field pair (`lem:trivial-pair`) and of the young pairs
-  (`prop:young-pairs`) by `C a_K`, `a_K` the sequence of `eq:cauchy-sequence`
+* the bounds of the all-small-field pair and the other young pairs (`sec:cauchy-proof`)
+  by `C a_K`, `a_K` the sequence of `eq:cauchy-sequence`
   (`ComparisonScales.cauchyRate`);
 * the bounds `δ (e^{-C_P p} + e^{B + I} e^{-(C_P - 1) p}) ≤ C a_K` of `lem:old-component` at the
   history volumes `p = m + 1` of the old pairs and `p = K' + 1` of the unmatched terms
