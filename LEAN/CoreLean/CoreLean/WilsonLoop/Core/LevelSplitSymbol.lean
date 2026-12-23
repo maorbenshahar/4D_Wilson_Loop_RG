@@ -1,7 +1,5 @@
-import CoreLean.WilsonLoop.Core.LevelSplitVertexFamilies
-import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
-import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
+import CoreLean.WilsonLoop.Core.LevelSplitBounds
+import CoreLean.WilsonLoop.Core.TopIntegralBound
 
 /-!
 # The symbol of the integrand of the split of the top level
@@ -38,10 +36,9 @@ of the transverse form `Δ̃_j(1)`.
 * `ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelSplitIntegrand`: the integrand of
   the split has a symbol along the chain.
 
-## The gap (sorried)
-
 * `eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`: the
-  bounds of `S-prop:top-level` (c)–(e) on every symbol of the integrand of the top level.
+  bounds of `S-prop:top-level` (c)–(e) on every symbol of the integrand of the top level,
+  from the finite-volume estimates (`eventually_hasTopLevelBounds`, still open).
 
 ## References
 
@@ -105,7 +102,7 @@ theorem isTorusSymbolAlong_blochFibre_extend_cosetLevelLaplacian_one (n j : ℕ)
 
 end One
 
-/-! ### The gap -/
+/-! ### The uniform bound -/
 
 /-- **The bounds of the integrand of the split** (Supplement `S-prop:top-level` (c)–(e):
 `S-eq:top-integral`, "the singular points `0` and `∓p₀` … are separated because `p₀ ≠ 0`; at each
@@ -115,16 +112,15 @@ the split of the top levels (`levelSplitIntegrand` at the level `n + 1`) is a fa
 of `S-lem:infinite-volume` with singularities of degree at most `2` at `p' ≡ 0, ∓p`, with bounds
 uniform in `n` on the compact sets of momenta `p ≢ 0`, `2p ≢ 0`.
 
-The statement is about every symbol: a symbol is determined off its singular points by the
-family, the momenta of the tori of the chain being dense (as for all the tori,
-`IsTorusSymbolOf.eqOn`).  Each `𝓜_n` is asked for its own bounds on the compact sets of momenta
-`p ≢ 0`, which may contain points with `2p ≡ 0`, beyond the source's (e): they are expected to
-hold there too (tentative, until this theorem is proved), since the vertices `S-eq:top-vertices`
-are bounded with constants independent of `p₀`, each term of the integrand being singular at
-only two of the points `0, ∓p`, separated since `p ≢ 0`, and the symbols of the vertices read the
-components of the plane waves `e^{±ip·x}` separately.
+The trace formula has the bound of `S-eq:top-integral` by the finite-volume estimates
+(`eventually_hasTopLevelBounds`, still open). Every other symbol agrees with this one on
+the regular set by `IsTorusSymbolAlong.eqOn`.
 
-**Sorried**: the bounds `S-eq:top-vertices` of the vertices are not formalised. -/
+The extension to compact sets containing points with `2p ≡ 0` needs no additional
+finite-volume estimate. The vertex bounds pass from labels with `2q ≠ 0` to all regular
+pairs by continuity (`IsVertexFamilyAlong.hasTopVertexBoundsAt`). Each product in the
+majorant pairs the pole at zero with just one shifted pole, so the two shifted poles may
+coincide (`isBigO_topIntegralWeight`). -/
 theorem eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L,
@@ -133,9 +129,19 @@ theorem eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelS
           (fun m q' q ↦ P.levelSplitIntegrand n m q (n + 1) (planeWave q')) (M n)) →
         IsUniformInfiniteVolumeIntegrand {-1, 0, 1} 2
           {p | 0 < momentumDist p ∧ 0 < momentumDist (2 • p)} M := by
-  have _ := @inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean
-  have _ := @IsInfiniteVolumeIntegrand.of_pair_rpow.{0, 0}
-  sorry
+  filter_upwards [eventually_hasTopLevelBounds,
+    eventually_exists_isTorusSymbolAlong_levelSplitIntegrand_and_norm_le] with P hb hs M hM
+  obtain ⟨R, hR, htop⟩ := hb
+  refine IsUniformInfiniteVolumeIntegrand.of_topIntegralWeight (fun _ hp ↦ hp.1)
+    (fun n ↦ (hM n).continuousOn) (C := 18 * Module.finrank ℂ 𝔤ᶜ * (R + R ^ 2))
+    (by positivity) ?_
+  intro n q p hx
+  obtain ⟨F, hF, hbound⟩ := hs n (n + 1) le_rfl
+  have heq := (hM n).eqOn hF (P.tendsto_chainScales_cellNum n (n + 1))
+  have he : M n q p = F q p :=
+    heq (x := (q, p)) (by simpa only [Finset.union_idempotent] using hx)
+  rw [he]
+  exact hbound rfl R (htop n) q p hx
 
 /-! ### The symbol of the integrand -/
 
@@ -159,33 +165,10 @@ theorem eventually_exists_isTorusSymbolAlong_levelSplitIntegrand [ConnectedSpace
       ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
         IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
           (fun m q' q ↦ P.levelSplitIntegrand n m q j (planeWave q')) M := by
-  filter_upwards [eventually_exists_isVertexFamilyAlong_levelSplitFormFamily,
-    eventually_exists_isVertexFamilyAlong_levelSplitProjFamily,
-    eventually_exists_isVertexFamilyAlong_levelLaplacianFamily,
-    eventually_analyticAt_chainLandauConfig]
-    with P h₁ h₂ h₃ hA n j hj
-  obtain ⟨s₁, hs₁, hv₁⟩ := h₁ n j hj
-  obtain ⟨s₂, hs₂, hv₂⟩ := h₂ n j hj
-  obtain ⟨s₃, hs₃, hv₃⟩ := h₃ n j hj
-  -- the three families are invertible at `0`
-  have hU₁ : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelSplitFormFamily n m q j 0) :=
-    .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
-      (isUnit_cosetLevelSplitForm_one _ _ hj)
-  have hU₂ : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelSplitProjFamily n m q j 0) :=
-    .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
-      (isUnit_cosetLevelSplitProj_one _ _ hj)
-  have hU₃ : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelLaplacianFamily n m q j 0) :=
-    .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
-      (isUnit_cosetLevelLaplacian_one _ _ hj)
-  have i₁ := hv₁.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₁ hs₁
-  have i₂ := hv₂.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₂ (by
-    rw [hs₂]
-    exact fun _ _ ↦ isUnit_one)
-  have i₃ := hv₃.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₃ (by
-    rw [hs₃]
-    exact fun _ hp ↦ P.isUnit_levelLaplacianSymbol n j hp)
-  exact ⟨_, ((i₁.const_smul (1 / 2 : ℝ)).add (i₂.const_smul (-1 / 2 : ℝ))).add
-    (i₃.const_smul (-1 / 2 : ℝ))⟩
+  filter_upwards [eventually_exists_isTorusSymbolAlong_levelSplitIntegrand_and_norm_le]
+    with P hs n j hj
+  obtain ⟨M, hM, -⟩ := hs n j hj
+  exact ⟨M, hM⟩
 
 end ZeroCouplingSetting
 
