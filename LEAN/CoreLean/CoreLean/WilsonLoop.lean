@@ -189,6 +189,7 @@ import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.ChainPairSetting
+import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 import CoreLean.WilsonLoop.Core.ChainRegularLevel
 import CoreLean.WilsonLoop.Core.ChainRegularPairs
 import CoreLean.WilsonLoop.Core.ChainTorusSides

@@ -48,7 +48,8 @@ old sequence, in the absolute units of the chain (`a₀ = L^{-k}`), are `a₀⁻
   `a₀⁻² levelDeltaPOne`, `levelROne` and `a₀⁻² levelDeltaAOne`.
 * `ZeroCouplingSetting.projL2_levelUnitData_embed_valForm1L2`: the embedding of the unit lattice
   of the level into the layer `T^{(j)}` is `a_j⁻¹` times `levelUnitForm1L2` read on the bonds.
-* `ZeroCouplingSetting.chainScales_spacing_sq`: `a_i² = L^{2i} a₀²`, the change of units.
+* `ZeroCouplingSetting.chainScales_spacing_sq`: `a_i² = L^{2i} a₀²`, the change of units;
+  `ZeroCouplingSetting.chainScales_spacing_eq`: `a_j` does not depend on the torus of the chain.
 * `ZeroCouplingSetting.compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne`: the
   block operator of the level at `U = 1` is `a₀⁻² levelBlockOperatorOne` read on the bonds of the
   layer.
@@ -150,6 +151,12 @@ of the levels, in which `a₀ = 1` and `a_i = L^i` (`Scales.spacing_eq_pow_mul`)
 theorem chainScales_spacing_sq (n m i : ℕ) :
     (P.chainScales n m).spacing i ^ 2 = (L : ℝ) ^ (2 * i) * (P.chainScales n m).spacing 0 ^ 2 := by
   rw [Scales.spacing_eq_pow_mul, mul_pow, ← pow_mul, mul_comm i 2, chainScales_L]
+
+/-- **The spacings of the levels are the same on every torus of the chain** (Core `eq:spacings`:
+`a_j = L^{j-k}`): every torus has the block size `L` and `k = n + 1`. -/
+theorem chainScales_spacing_eq (n m m' j : ℕ) :
+    (P.chainScales n m).spacing j = (P.chainScales n m').spacing j := by
+  rw [Scales.spacing, Scales.spacing, chainScales_L, chainScales_L, chainScales_k, chainScales_k]
 
 /-- The inverse squares of the spacings in the units of the levels:
 `a_i⁻² = a₀⁻² L^{-2i}` (`chainScales_spacing_sq`). -/

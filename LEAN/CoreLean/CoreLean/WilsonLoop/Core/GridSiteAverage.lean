@@ -7,11 +7,12 @@ import CoreLean.SequenceOperators
 ## Main statements
 
 * `GridMaps.Qpcomp_agree` compares the composite site averages on boxes of
-  different tori. Each transport stays inside the box used for `Mpow_agree`.
+  different tori, the `0`-form analogue of `GridMaps.Qcomp_agree` and `GridMaps.Bseq_agree`.
+  Each transport stays inside the box used for `GridMaps.Mpow_agree`.
 
 ## References
 
-Core `eq:block-average`, `def:operators`(iii).
+Core `eq:block-average`, `def:operators`(i).
 -/
 
 namespace CoreLean.GridMaps
@@ -25,7 +26,8 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- The fine configuration and the input site field on the box of radius
 `radL h l R` determine the site average on the box of radius `R` at level `l`
-(Core `eq:block-average`). The two tori may have different sides and depths.
+(Core `eq:block-average`), as `Qcomp_agree` and `Bseq_agree` do for the averages of the `1`-forms
+and their quadratic remainder. The two tori may have different sides and depths.
 The offsets in the block sum may wrap around the torus. -/
 theorem Qpcomp_agree (inN : Matˣ → Prop) (log : Matˣ → Mat)
     (U : Config N (nn h m k 0)) (U' : Config N (nn h m' k' 0))

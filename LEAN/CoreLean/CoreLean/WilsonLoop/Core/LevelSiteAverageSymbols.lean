@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
-import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
 import CoreLean.WilsonLoop.Core.BondStencilCovariance
+import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.FieldComplexification
@@ -9,29 +9,28 @@ import CoreLean.WilsonLoop.Core.LandauSystemOne
 import CoreLean.WilsonLoop.Core.LevelConfigAgreement
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
-import CoreLean.WilsonLoop.Core.ReferenceBondStencil
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
 
 /-!
 # The site average of the old sequence in the fine field
 
 ## Main definitions
 
-* `levelSiteAverageAt` and `levelSiteAverageStarAt` read the real compressions of
-  `Qpseq` and `QpseqStar` through the fixed labelling of the sites of level `j`.
+* `ZeroCouplingSetting.levelSiteAverageAt` and `ZeroCouplingSetting.levelSiteAverageStarAt` read
+  the real compressions of `Q'` (`Qpseq`) and `Q'^*` (`QpseqStar`) on the sites of the level `j`.
 
 ## Main statements
 
-* `isDecimatedBondLocalStencil_bareLevelSiteAverage` uses a single reference torus
-  for every row on the chain, by `GridMaps.Qpcomp_agree`.
-* `exists_isBlochVertexFamilyAlong_bareLevelSiteAverage` and
-  `exists_isBlochVertexFamilyAlong_bareLevelSiteAverageStar` give the symbols of
-  `Q'` and its weighted transpose in the fine field.
+* `ZeroCouplingSetting.isDecimatedBondLocalStencil_bareLevelSiteAverage`: `Q'` in the fine field
+  is a stencil with the coefficients of a single reference torus (`GridMaps.Qpcomp_agree`,
+  `Core/ChainReferenceStencil.lean`).
+* `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelSiteAverage` and
+  `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelSiteAverageStar` give the symbols
+  of `Q'` and its weighted transpose in the fine field.
 
 ## References
 
-Core `eq:block-average`, `def:operators`(ii)–(iii), `def:landau-operators`(ii).
-Supplement `S-sec:symbols`, `S-eq:vertex-symbols`, `S-eq:g-one-inverse`.
+Core `eq:block-average`, `eq:pairing`, `def:operators`(i)–(iii).
+Supplement `S-sec:symbols`, `S-eq:vertex-symbols`.
 -/
 
 open Filter Representation
@@ -54,15 +53,17 @@ local notation "𝔤ᵣ" => LieSpace.realForm h𝔤
 local notation "𝔤ᶜ" => G.lieCSubmodule h𝔤
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ 𝔤ᵣ) 2
 
-/-- The compression of `Q'` on the sites of the old sequence (Core `def:operators`(iii)).
-The isometry reads layer data in the coordinates of the pinned Laplacian. -/
+/-- **The real compression of the average `Q'` of the old sequence of the level `j`** (Core
+`def:operators`(i)).  The sequence is full, so the points of its layers are the lattice `T^{(j)}` of
+the level `j`, on which `bptL2` reads the values. -/
 def levelSiteAverageAt (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.levelSize n m 0)) :
     LieSpace.L2 h𝔤 (Site (P.levelSize n m 0)) →ₗ[ℝ] LieSpace.L2 h𝔤 (Site (P.levelSize n m j)) :=
   ((P.isFull_levelSeq n m j hj).bptL2 h𝔤).toLinearMap ∘ₗ
     LieSpace.compressL2 h𝔤 ((Qpseq (P.levelSeq n m j hj)
       (Average.InBall P.r) Average.logU U).restrictScalars ℝ)
 
-/-- The weighted transpose on the same sites (Core `def:landau-operators`(ii)). -/
+/-- **The real compression of `Q'^*`**, the transpose of `Q'` for the weighted pairings (Core
+`def:operators`(iii)), from the lattice of the level `j`. -/
 def levelSiteAverageStarAt (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.levelSize n m 0)) :
     LieSpace.L2 h𝔤 (Site (P.levelSize n m j)) →ₗ[ℝ] LieSpace.L2 h𝔤 (Site (P.levelSize n m 0)) :=
   LieSpace.compressL2 h𝔤 ((QpseqStar (P.levelSeq n m j hj)
@@ -85,8 +86,9 @@ theorem levelSiteAverageStarAt_eq (hj : j ≤ n) (U : Config N (P.levelSize n m 
   rw [LinearMap.smul_comp]
   exact congrArg (((L : ℝ) ^ j) ^ 4 • ·) ha.symm
 
-/-- At the trivial field the site average is the composite in the pinned
-Laplacian, with the normalisation of each level undone (Core `def:operators`(ii)). -/
+/-- **`Q'(1) = L^{-2j} P̃_{j-1}(1) ⋯ P̃_0(1)`** on the lattice of the level `j`: the composite of
+the coarse gauge averages of the levels, which is the average in the pinned Laplacian
+`levelDeltaPOne` (Core `eq:block-average`, `def:operators`(i), (ii)). -/
 theorem levelSiteAverageAt_one (n m j : ℕ) (hj : j ≤ n) :
     P.levelSiteAverageAt n m j hj 1 =
       ((L : ℝ) ^ (2 * j))⁻¹ • seqComp (P.chainLevelGaugeAverage n m 1) j := by
@@ -145,57 +147,29 @@ theorem isDecimatedBondLocalStencil_bareLevelSiteAverage (hj : j ≤ n)
       (bareMapFamily h𝔤 (P.levelSiteAverageAt n m j hj)) := by
   apply isDecimatedBondLocalStencil_of_reference
   intro b f a d g hg
-  let b' := fun x : Fin 4 × Site (P.levelSize n m' 0) ↦
-    b (x.1, ofs (P.towerTranslationHom n m 0 a) (ZMod.piValMinAbs x.2))
-  have hf : 2 * radL ((L - 1) / 2) j (L ^ (n + 1 - j)) < P.levelSize n m' 0 := by
-    rw [← P.pow_mul_cellNum_eq_levelSize n m' 0 (Nat.zero_le _)]
-    exact lt_of_lt_of_le (by omega : _ < (P.chainScales n m').cellNum (n + 1))
-      (Nat.le_mul_of_pos_left _ (pow_pos P.odd_L.pos _))
-  have he (v : Fin 4 → ℤ) (hv : ∀ i, |v i| ≤
-      (radL ((L - 1) / 2) j (L ^ (n + 1 - j)) : ℤ)) :
-      ZMod.piValMinAbs (fun i ↦ (v i : ZMod (P.levelSize n m' 0))) = v :=
-    ZMod.piValMinAbs_intCast_of_two_mul_abs_lt fun i ↦ by have := hv i; omega
   have ht := hj.trans n.le_succ
+  have hf : 2 * radL ((L - 1) / 2) j (L ^ (n + 1 - j)) < P.levelSize n m' 0 := by
+    have := P.cellNum_le_levelSize (m := m') (Nat.zero_le (n + 1))
+    omega
   have hQ := Qpcomp_agree (P.chainScales n m).blockRadius
-    (Average.InBall P.r) Average.logU
-    (expField h𝔤 1 b).toConfig (expField h𝔤 1 b').toConfig
+    (Average.InBall P.r) Average.logU (expField h𝔤 1 b).toConfig
+    (expField h𝔤 1 fun x : Fin 4 × Site (P.levelSize n m' 0) ↦
+      b (x.1, ofs (P.towerTranslationHom n m 0 a) (ZMod.piValMinAbs x.2))).toConfig
     (LieSpace.valL2 h𝔤 _ f) (LieSpace.valL2 h𝔤 _ g) j
     (P.le_chainScales_k m ht) (P.le_chainScales_k m' ht)
     (P.towerTranslationHom n m j a) (P.towerTranslationHom n m' j 0) (L ^ (n + 1 - j))
   rw [P.upN_towerTranslationHom ht] at hQ
   erw [P.upN_towerTranslationHom (m := m') ht] at hQ
   simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap', levelSiteAverageAt_apply]
-  apply congrArg (LieSpace.proj _)
-  symm
-  refine hQ ?_ ?_ _ ?_
-  · intro v hv μ
-    change (expField h𝔤 1 b').toConfig μ (ofs (P.towerTranslationHom n m' 0 0) v) =
-      (expField h𝔤 1 b).toConfig μ (ofs (P.towerTranslationHom n m 0 a) v)
-    simp only [GField.toConfig_apply, expField_apply, b', ofs, map_zero, zero_add, he v hv]
-    rfl
-  · intro v hv
-    obtain ⟨p, t, hp, hp'⟩ :=
-      exists_piValMinAbs_mul_add_blockOffset (pow_pos P.odd_L.pos _) hc v hv
-    have hchart (l : ℕ) (x : Site ((P.chainScales n l).cellNum (n + 1))) :
-        (P.towerChart n l 0 (Nat.zero_le _)).equiv (ofs x p, t) =
-          ofs (P.towerTranslationHom n l 0 x) v := by
-      simp only [towerChart_equiv_apply, Site.cast_intCast, ofs, map_add,
-        P.towerTranslationHom_intCast (Nat.zero_le _), add_assoc]
-      refine congrArg (_ + ·) ?_
-      funext i
-      simp only [Pi.add_apply, hp, Int.cast_add, Nat.cast_pow, Nat.sub_zero]
-    have hx := hg (fun i ↦ (p i : ZMod ((P.chainScales n m').cellNum (n + 1)))) t
-    rw [hp'] at hx
-    change LieSpace.val (g.ofLp (ofs (P.towerTranslationHom n m' 0 0) v)) =
-      LieSpace.val (f.ofLp (ofs (P.towerTranslationHom n m 0 a) v))
-    rw [← hchart m' 0, ← hchart m a]
-    simpa only [ofs, zero_add, id] using congrArg LieSpace.val hx
-  · intro i
-    rw [Int.abs_eq_natAbs]
-    have := natAbs_blockOffset_le P.odd_L.pow (d i)
-    omega
+  refine congrArg (LieSpace.proj _) (hQ (P.agreeOn_expField_reference hf b a)
+    (fun v hv ↦ congrArg LieSpace.val
+      (P.towerChart_reference_agree (Nat.zero_le _) hc hg hv)) _ ?_).symm
+  intro i
+  rw [Int.abs_eq_natAbs]
+  have := natAbs_blockOffset_le P.odd_L.pow (d i)
+  omega
 
-/-- The vertex symbols of the site average in the fine field (Core `def:operators`(iii),
+/-- The vertex symbols of the site average in the fine field (Core `def:operators`(i),
 Supplement `S-eq:vertex-symbols`). The value at zero is the composite symbol of the
 level gauge averages with the scalar `L^(-2j)`. -/
 theorem exists_isBlochVertexFamilyAlong_bareLevelSiteAverage (n j : ℕ) (hj : j ≤ n) :
@@ -228,27 +202,18 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelSiteAverage (n j : ℕ) (hj : j
       (hS m).isCovariantNear (.id _) (P.towerTranslationHom n m 0) 0
     contDiffAt := .of_forall fun m _ ↦ (P.analyticAt_bareLevelSiteAverage n m j hj).contDiffAt
     symbol_zero := ?_
-    hasBlochVertexSymbols := hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
-      (s := 1) (s' := 1) (L₀ := 1) (L := L ^ (n + 1))
-      (ι₀ := fun _ ↦ id) (ι := fun m ↦ P.towerTranslationHom n m 0)
-      hK (fun _ ↦ one_mul _) (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
-      (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
-      (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
-      (fun m ↦ (P.towerChart_isAffineIntChart n m 0 _).prodSnd_isAffineIntOver _)
-      ?_ ?_ ?_ (.of_forall fun m _ ↦ hS m) _ _ _ }⟩
-  · simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
-    have ht := (hq.smul (r : ℂ)).isTorusSymbolAlong_of_continuousOn
-      (fun ℓ hℓ p ↦ congrArg ((r : ℂ) • ·) (hper ℓ hℓ p)) {0}
-      (hcont.const_smul (r : ℂ)).continuousOn
-    refine ht.congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
-    rw [levelSiteAverageAt_one, map_smul, ← Complex.coe_smul]
-  · exact .of_forall fun _ z ↦ by simp
-  · exact .of_forall fun _ z ↦ P.towerTranslationHom_intCast (Nat.zero_le _) z
-  · exact contDiffAt_referenceStencilCoeff _ _
-      (P.analyticAt_bareLevelSiteAverage n m' j hj).contDiffAt
+    hasBlochVertexSymbols := P.hasStencilBlochVertexSymbolsAlong_of_reference
+      (fun m ↦ bareMapFamily h𝔤 (P.levelSiteAverageAt n m j hj)) (.of_forall hS)
+      (P.analyticAt_bareLevelSiteAverage n m' j hj).contDiffAt _ _ }⟩
+  simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
+  have ht := (hq.smul (r : ℂ)).isTorusSymbolAlong_of_continuousOn
+    (fun ℓ hℓ p ↦ congrArg ((r : ℂ) • ·) (hper ℓ hℓ p)) {0}
+    (hcont.const_smul (r : ℂ)).continuousOn
+  refine ht.congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
+  rw [levelSiteAverageAt_one, map_smul, ← Complex.coe_smul]
 
 /-- The vertex symbols of the weighted transpose of the site average
-(Core `def:landau-operators`(ii), Supplement `S-eq:vertex-symbols`). -/
+(Core `def:operators`(iii), Supplement `S-eq:vertex-symbols`). -/
 theorem exists_isBlochVertexFamilyAlong_bareLevelSiteAverageStar (n j : ℕ) (hj : j ≤ n) :
     ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m j (hj.trans n.le_succ))

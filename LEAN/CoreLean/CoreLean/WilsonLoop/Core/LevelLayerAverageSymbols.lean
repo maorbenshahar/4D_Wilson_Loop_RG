@@ -1,14 +1,12 @@
 import CoreLean.GridQLayer
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
-import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
 import CoreLean.WilsonLoop.Core.BondStencilCovariance
+import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.LevelConfigAgreement
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
-import CoreLean.WilsonLoop.Core.ReferenceBondStencil
-import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 
 /-!
@@ -24,7 +22,8 @@ import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 ## Implementation notes
 
 Use `GridMaps.Qcomp_agree` to read a whole row on a reference torus, including
-the dependence of every step on the successive averaged configurations.
+the dependence of every step on the successive averaged configurations.  The two inputs of the
+comparison are those of `Core/ChainReferenceStencil.lean`.
 Both the input form and the configuration are read on the fine lattice.
 At zero the composite symbol in the units of the levels carries the factor
 `L^(-2j)` when read in the original units.
@@ -128,60 +127,30 @@ theorem isDecimatedBondLocalStencil_bareLevelLayerAverage (hj : j ≤ n)
   have hs (l : ℕ) (hl : 2 * (7 * ((L - 1) / 2) + 2) < (P.chainScales n l).cellNum (n + 1))
       (i : ℕ) (hi : i < j) :
       2 * ((7 * ((L - 1) / 2) + 2 : ℕ) : ℤ) < (P.levelSize n l i : ℤ) := by
-    rw [← P.pow_mul_cellNum_eq_levelSize n l i (by omega)]
-    exact_mod_cast hl.trans_le (Nat.le_mul_of_pos_left _ (pow_pos P.odd_L.pos _))
+    exact_mod_cast hl.trans_le (P.cellNum_le_levelSize (by omega))
   apply isDecimatedBondLocalStencil_of_reference
   intro b f a d g hg
-  let b' := fun x : Fin 4 × Site (P.levelSize n m' 0) ↦
-    b (x.1, ofs (P.towerTranslationHom n m 0 a) (ZMod.piValMinAbs x.2))
-  have hf : 2 * radL ((L - 1) / 2) j (L ^ (n + 1 - j)) < P.levelSize n m' 0 := by
-    rw [← P.pow_mul_cellNum_eq_levelSize n m' 0 (Nat.zero_le _)]
-    exact lt_of_lt_of_le (by omega : _ < (P.chainScales n m').cellNum (n + 1))
-      (Nat.le_mul_of_pos_left _ (pow_pos P.odd_L.pos _))
-  have he (v : Fin 4 → ℤ) (hv : ∀ i, |v i| ≤
-      (radL ((L - 1) / 2) j (L ^ (n + 1 - j)) : ℤ)) :
-      ZMod.piValMinAbs (fun i ↦ (v i : ZMod (P.levelSize n m' 0))) = v :=
-    ZMod.piValMinAbs_intCast_of_two_mul_abs_lt fun i ↦ by have := hv i; omega
   have ht := hj.trans n.le_succ
+  have hf : 2 * radL ((L - 1) / 2) j (L ^ (n + 1 - j)) < P.levelSize n m' 0 := by
+    have := P.cellNum_le_levelSize (m := m') (Nat.zero_le (n + 1))
+    omega
   have hQ := Qcomp_agree (P.chainScales n m).blockRadius
-    (Average.InBall P.r) Average.logU
-    (expField h𝔤 1 b).toConfig (expField h𝔤 1 b').toConfig
+    (Average.InBall P.r) Average.logU (expField h𝔤 1 b).toConfig
+    (expField h𝔤 1 fun x : Fin 4 × Site (P.levelSize n m' 0) ↦
+      b (x.1, ofs (P.towerTranslationHom n m 0 a) (ZMod.piValMinAbs x.2))).toConfig
     (LieSpace.valForm1L2 h𝔤 _ f) (LieSpace.valForm1L2 h𝔤 _ g) j (hs m hm) (hs m' hm') j
     (P.le_chainScales_k m ht) (P.le_chainScales_k m' ht) le_rfl
     (P.towerTranslationHom n m j a) (P.towerTranslationHom n m' j 0) (L ^ (n + 1 - j))
   rw [P.upN_towerTranslationHom ht] at hQ
   erw [P.upN_towerTranslationHom (m := m') ht] at hQ
   simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap', levelLayerAverageAt_apply]
-  apply congrArg (LieSpace.proj _)
-  symm
-  refine hQ ?_ ?_ _ ?_ _
-  · intro v hv μ
-    change (expField h𝔤 1 b').toConfig μ (ofs (P.towerTranslationHom n m' 0 0) v) =
-      (expField h𝔤 1 b).toConfig μ (ofs (P.towerTranslationHom n m 0 a) v)
-    simp only [GField.toConfig_apply, expField_apply, b', ofs, map_zero, zero_add, he v hv]
-    rfl
-  · intro v hv μ
-    obtain ⟨p, t, hp, hp'⟩ :=
-      exists_piValMinAbs_mul_add_blockOffset (pow_pos P.odd_L.pos _) hc v hv
-    have hchart (l : ℕ) (x : Site ((P.chainScales n l).cellNum (n + 1))) :
-        (P.towerBondChart n l 0 (Nat.zero_le _)).equiv (ofs x p, (μ, t)) =
-          (μ, ofs (P.towerTranslationHom n l 0 x) v) := by
-      simp only [towerBondChart, AddAction.FundamentalChart.prodSnd_equiv_apply,
-        towerChart_equiv_apply, Site.cast_intCast, ofs, map_add,
-        P.towerTranslationHom_intCast (Nat.zero_le _), add_assoc]
-      refine Prod.ext rfl (congrArg (_ + ·) ?_)
-      funext i
-      simp only [Pi.add_apply, hp, Int.cast_add, Nat.cast_pow, Nat.sub_zero]
-    have hx := hg (fun i ↦ (p i : ZMod ((P.chainScales n m').cellNum (n + 1)))) (μ, t)
-    rw [hp'] at hx
-    change LieSpace.val (g.ofLp (μ, ofs (P.towerTranslationHom n m' 0 0) v)) =
-      LieSpace.val (f.ofLp (μ, ofs (P.towerTranslationHom n m 0 a) v))
-    rw [← hchart m' 0, ← hchart m a]
-    simpa only [ofs, zero_add, id] using congrArg LieSpace.val hx
-  · intro i
-    rw [Int.abs_eq_natAbs]
-    have := natAbs_blockOffset_le P.odd_L.pow (d.2 i)
-    omega
+  refine congrArg (LieSpace.proj _) (hQ (P.agreeOn_expField_reference hf b a)
+    (fun v hv μ ↦ congrArg LieSpace.val
+      (P.towerBondChart_reference_agree (Nat.zero_le _) hc hg hv μ)) _ ?_ _).symm
+  intro i
+  rw [Int.abs_eq_natAbs]
+  have := natAbs_blockOffset_le P.odd_L.pow (d.2 i)
+  omega
 
 /-- At the trivial field the layer average is the composite of the level steps
 in the original units, read through the fixed unit-lattice equivalence
@@ -265,19 +234,10 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : 
       hm.isCovariantNear (.id _) (P.towerTranslationHom n m 0) 0
     contDiffAt := .of_forall fun m _ ↦ (P.analyticAt_bareLevelLayerAverage n m j hj).contDiffAt
     symbol_zero := ?_
-    hasBlochVertexSymbols := hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
-      (s := 1) (s' := 1) (L₀ := 1) (L := L ^ (n + 1))
-      (ι₀ := fun _ ↦ id) (ι := fun m ↦ P.towerTranslationHom n m 0)
-      hK (fun _ ↦ one_mul _) (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
-      (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
-      (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
-      (fun m ↦ (P.towerChart_isAffineIntChart n m 0 _).prodSnd_isAffineIntOver _)
-      ?_ ?_ ?_ (hS.mono fun _ hm _ ↦ hm) _ _ _ }⟩
-  · simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
-    exact hq.isTorusSymbolAlong_of_continuousOn hper {0} hcont.continuousOn
-  · exact .of_forall fun _ z ↦ by simp
-  · exact .of_forall fun _ z ↦ P.towerTranslationHom_intCast (Nat.zero_le _) z
-  · exact contDiffAt_referenceStencilCoeff _ _
-      (P.analyticAt_bareLevelLayerAverage n m' j hj).contDiffAt
+    hasBlochVertexSymbols := P.hasStencilBlochVertexSymbolsAlong_of_reference
+      (fun m ↦ bareMapFamily h𝔤 (P.levelLayerAverageAt n m j hj)) hS
+      (P.analyticAt_bareLevelLayerAverage n m' j hj).contDiffAt _ _ }⟩
+  simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
+  exact hq.isTorusSymbolAlong_of_continuousOn hper {0} hcont.continuousOn
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

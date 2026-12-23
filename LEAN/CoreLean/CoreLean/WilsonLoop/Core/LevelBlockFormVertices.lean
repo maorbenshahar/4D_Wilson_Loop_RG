@@ -16,7 +16,7 @@ Core `def:landau-operators`(iv), `eq:unit-form`, Supplement `S-sec:symbols`, `S-
   families with the compression of the layer covariance near zero, and the block term
   with the transpose of its inverse minus the identity.
 * `eventually_exists_isBlochVertexFamilyAlong_bareLevelG1` inverts the operator
-  of Supplement `S-eq:g-one-inverse` using the positive Landau symbol at zero.
+  `G_1⁻¹` of `Core/LevelGreenVertices.lean` using the positive Landau symbol at zero.
 * `eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct` reduces the
   vertices of the inverse to those of the average and the fine Green operator.
 
@@ -145,21 +145,14 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
     P.exists_isBlochVertexFamilyAlong_bareLevelLayerAverage n j j.is_le
 
 /-- **The fine Green operator of the old sequence** (Core `def:landau-operators`(iv),
-Supplement `S-eq:step-form`, `S-eq:g-one-inverse`). Invert the difference of
+Supplement `S-eq:step-form`, `S-eq:vertex-symbols`). Invert the difference of
 the three families of `LevelGreenVertices`, using the continuous inverse symbol
 at the trivial field. The comparison with the compressed inverse only needs
 to hold near zero on each torus. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ LieSpace.realForm h𝔤)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
-        (fun m ↦ P.levelBondRep n m (.id _) 0)
-        (fun m _ ↦ bareMapFamily h𝔤 (P.levelG1At n m j j.is_le)) s := by
+    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
+      P.HasFineBondBlochFamily n fun m ↦
+        bareMapFamily h𝔤 (P.levelG1At n m j j.is_le) := by
   filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse,
     eventually_retainedLandauRealAt_levelUnitData] with P hA hR n j
   obtain ⟨_, h⟩ := hA n j
@@ -167,11 +160,13 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G
     P.exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one n j j.is_le
   refine ⟨_, (h.inverse ?_ (g₀ := g) ?_).congr_of_eventuallyEq ?_ ?_⟩
   · refine .of_forall fun m _ ↦ ?_
+    beta_reduce
     rw [bareMapFamily_zero]
     exact ((P.isUnit_levelG1InverseAt_one n m j j.is_le).map
       (Module.End.toContinuousLinearMap _)).isInvertible
   · refine (hg.isTorusSymbolAlong_of_continuousOn hp {0} hc.continuousOn).congr
       (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
+    beta_reduce
     rw [bareMapFamily_zero, ← ContinuousLinearMap.ringInverse_eq_inverse,
       ContinuousLinearMap.coe_ringInverse, LinearMap.coe_toContinuousLinearMap,
       RealForm.extendHom_self]
