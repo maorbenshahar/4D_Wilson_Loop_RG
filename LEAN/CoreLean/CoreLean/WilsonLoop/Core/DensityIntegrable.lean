@@ -11,7 +11,7 @@ operations of the construction keep this (`thm:inductive`(i), "The positivity of
 * the step `T`, for a bounded `Φ` and numbers which satisfy the hypotheses of
   `prop:boundary-change` (`CoreTerm.StepFactorHyp`), in every component form of the old terms: the
   lower integral of the norm of a new integrand is at most a number times that of the old one
-  (`CoreTerm.integrable_stepTermIntegrand_of_integrable`);
+  (`CoreTerm.integrable_stepTermIntegrand`);
 * the factor `F_{n+1}` of `thm:step-density`, which is bounded;
 * the operation `𝐑` (`def:r-operation`): the factors of `τ_{t,𝒳}` are bounded and the measures of
   the boxes are finite.
@@ -76,7 +76,7 @@ theorem integrable_integrand_rOperationCoreTerm (h : Integrable t.integrand t.me
 /-- **The new terms of a term with an integrable integrand have integrable integrands** (Core
 `lem:step-term`, `thm:inductive`(i)), in every component form, under the hypotheses with which the
 step carries a bounded factor and a threshold `t' ≤ ϑ_n`, for a set `𝖱` of cubes of
-`Ω^{∼-1}_{n+1}` (`integrable_stepTermIntegrand_of_integrable`). -/
+`Ω^{∼-1}_{n+1}` (`integrable_stepTermIntegrand`). -/
 theorem StepFactorHyp.integrable_integrand_newStepTerm {c : DensityConstants C G}
     {f : t.ComponentForm} {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
     {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
@@ -88,7 +88,7 @@ theorem StepFactorHyp.integrable_integrand_newStepTerm {c : DensityConstants C G
       (t.newStepTerm c f T hT Ω R t' Λ).measure := by
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
   rw [newStepTerm_eq_stepTerm (h.measurable hT Ω R Λ)]
-  exact integrable_stepTermIntegrand_of_integrable hint h.bounded T hT hB hN
+  exact integrable_stepTermIntegrand hint h.bounded T hT hB hN
     (h.boundaryHull_subset Ω) h.ϑ_le ht' hR Λ
 
 end CoreTerm
