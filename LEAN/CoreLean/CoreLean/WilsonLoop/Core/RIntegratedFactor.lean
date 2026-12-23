@@ -28,7 +28,7 @@ so the integrals over the old fields (`ROperationData`) are those of `τ_t`.
   `eq:numerator-integral`, `eq:carried-step`.
 -/
 
-open Asymptotics MeasureTheory
+open MeasureTheory
 
 noncomputable section
 
@@ -73,22 +73,19 @@ theorem ROperationData.IsConstruction.mulIntegrand [NeZero N] {D : f.ROperationD
 
 /-- **The operation on the term with the factor `W` is the new term with the carried factor, as
 complex measures** (Core, `lem:r-term`; Supplement `S-prop:ensemble-operation`(ii); [WL]
-`eq:carried-step`), for the integrals of the construction and a positive term with an integrable
-integrand which is dominated by the tests of a fresh density. -/
+`eq:carried-step`), for the integrals of the construction and a positive term of a fresh density
+(`CoreTerm.IsIntegratedOutSetting`). -/
 theorem ROperationData.IsConstruction.complexIntegral_rCoreTerm_mulIntegrand [NeZero N]
     {D : f.ROperationData P} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
     {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
     {c : DensityConstants C G} {ρ : t.label.RChoice} (hc : D.IsConstruction hL 𝔫 s)
-    (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (ht : t.HasStageField P 𝔫)
-    (H : ∀ X ∈ ρ.treated, t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s)
-    (hO : t.integrand =O[⊤] t.freshTest c P.toOperationParams) (𝔱 : TransportRule G C.toScales)
-    (hpos : t.IsPositive) (hF : Integrable t.integrand t.measure) (hW : Measurable W)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) (hS : t.IsIntegratedOutSetting P 𝔫 r s c)
+    (𝔱 : TransportRule G C.toScales) (hpos : t.IsPositive) (hW : Measurable W)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (g : GField G (C.cellNum n) → E) :
     ((D.mulIntegrand W hW).rCoreTerm hL 𝔫 r s c 𝔱 ρ).complexIntegral g =
       ((D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).mulIntegrand (D.rCarried hL 𝔫 r s W)
         (D.measurable_rCarried hW)).complexIntegral g :=
-  integral_congr_ae ((hc.ae_integrand_mul_rCarried h𝔫 hρ ht H hO hpos hF W).mono fun y hy ↦
+  integral_congr_ae ((hc.ae_integrand_mul_rCarried hρ hS hpos W).mono fun y hy ↦
     congrArg (· • g (D.rBlock y)) hy.symm)
 
 end DensityTerm.ComponentForm

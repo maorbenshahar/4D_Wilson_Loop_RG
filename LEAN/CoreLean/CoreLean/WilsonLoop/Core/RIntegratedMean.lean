@@ -33,6 +33,7 @@ terms of a density of the Core.
   `Density.complexIntegral_rCoreMean_mulIntegrand`: on a density with a factor it is the operation
   with the carried factor (Supplement `S-prop:ensemble-operation`(ii), [WL] `eq:carried-step`).
 * `Density.toMeasure_rCoreMean_apply_univ`: the total mass (`lem:r-integrals`).
+  The hypotheses on the terms are `Density.IsIntegratedOutSetting`.
 * `Density.isPositive_rCoreMean`: the positivity.
 * `Density.integrable_integrand_term_rCoreMean`: the new terms are finite measures.
 * `Density.hasHistorySupport_term_rCoreMean`, `Density.isBigO_integrand_term_rCoreMean`: they are
@@ -175,7 +176,7 @@ theorem hasHistorySupport_term_rCoreMean (hD : ∀ i, (D i).IsConstruction hL �
 the tests of a fresh density, stages reading the tests of the constants, and bounded densities of
 the boxes (`prop:box-denominator`). -/
 theorem isBigO_integrand_term_rCoreMean (hD : ∀ i, (D i).IsConstruction hL 𝔫 s)
-    (h : ∀ i, (ϱ.term i).integrand =O[⊤] (ϱ.term i).freshTest c P.toOperationParams)
+    (h : ∀ i, (ϱ.term i).HasFreshTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (ht : ∀ i, (ϱ.term i).HasStageField P 𝔫)
     (p : (rCoreMean D hL 𝔫 s c 𝔱).Index)
     (hk : ∃ k, (ϱ.term p.1).label.HasBoxDensityBound P 𝔫 p.2.1.extend s p.2.2.choice.first k) :
@@ -191,36 +192,42 @@ theorem isBigO_integrand_term_rCoreMean (hD : ∀ i, (D i).IsConstruction hL �
 
 section Integrals
 
-variable (hD : ∀ i, (D i).IsConstruction hL 𝔫 s) (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
-  (ht : ∀ i, (ϱ.term i).HasStageField P 𝔫)
-  (hO : ∀ i, (ϱ.term i).integrand =O[⊤] (ϱ.term i).freshTest c P.toOperationParams)
+variable (ϱ P 𝔫 s c) in
+/-- **The terms of a density satisfy the hypotheses under which the new terms with the first class
+integrated out have the integrals of the operation** (`CoreTerm.IsIntegratedOutSetting`), at every
+choice of the orientations. -/
+def IsIntegratedOutSetting : Prop :=
+  ∀ i, ∀ r : (ϱ.term i).label.Orientations P.toOperationParams,
+    (ϱ.term i).IsIntegratedOutSetting P 𝔫 r.extend s c
 
-include hD h𝔫 ht hO
+/-- The hypotheses of `lem:r-integrals` on a density give those on the integrability and on the
+boxes. -/
+theorem IsRIntegralsSetting.isIntegratedOutSetting (h : ϱ.IsRIntegralsSetting P hL 𝔫 s)
+    (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (ht : ∀ i, (ϱ.term i).HasStageField P 𝔫)
+    (hO : ∀ i, (ϱ.term i).HasFreshTests c P.toOperationParams) :
+    ϱ.IsIntegratedOutSetting P 𝔫 s c := fun i r ↦
+  ((h i).choose_spec r).isIntegratedOutSetting h𝔫 (ht i) (hO i)
+
+variable (hD : ∀ i, (D i).IsConstruction hL 𝔫 s) (hS : ϱ.IsIntegratedOutSetting P 𝔫 s c)
+
+include hD hS
 
 /-- **The new terms are finite measures** (Core, `def:density`(iv), `thm:r-operation`(v)), for the
-integrals of the construction, if the terms of `ϱ` are and the weights of the boxes are Borel. -/
-theorem integrable_integrand_term_rCoreMean (p : (rCoreMean D hL 𝔫 s c 𝔱).Index)
-    (H : ∀ X, (ϱ.term p.1).label.IsSmallOld P.toOperationParams X →
-      (ϱ.term p.1).label.IsBoxWeightMeasurable P X 𝔫 (p.2.1.extend X) s)
-    (hF : Integrable (ϱ.term p.1).integrand (ϱ.term p.1).measure) :
+integrals of the construction and the terms of a fresh density. -/
+theorem integrable_integrand_term_rCoreMean (p : (rCoreMean D hL 𝔫 s c 𝔱).Index) :
     Integrable ((rCoreMean D hL 𝔫 s c 𝔱).term p).integrand
       ((rCoreMean D hL 𝔫 s c 𝔱).term p).measure :=
-  ((hD p.1).integrable_rIntegrand h𝔫 p.2.2.treatsSmallOld (ht p.1)
-    (fun X hX ↦ H X (p.2.2.treatsSmallOld X hX)) (hO p.1) (fun _ h ↦ h) hF).mul_const _
+  ((hD p.1).integrable_rIntegrand p.2.2.treatsSmallOld (hS p.1 p.2.1)).mul_const _
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- **`𝐑(W ϱ)` is `𝐑ϱ` with the carried factor, as complex measures** (Supplement
 `S-prop:ensemble-operation`(ii); [WL] `eq:carried-step`; Core `def:r-operation`), the operation on
 the density with the factor `W` made with the data of `ϱ` (`ROperationData.mulIntegrand`): for a
-positive density with integrable terms and the integrals of the construction, at almost every new
+positive fresh density and the integrals of the construction, at almost every new
 field the integral over the old fields with the factor `W` is the new integrand times the carried
 factor.  The factor need not be bounded. -/
 theorem complexIntegral_rCoreMean_mulIntegrand (hpos : ϱ.toDensityExpansion.IsPositive)
-    (hF : ∀ i, Integrable (ϱ.term i).integrand (ϱ.term i).measure)
-    (H : ∀ i, ∀ r : (ϱ.term i).label.Orientations P.toOperationParams, ∀ X,
-      (ϱ.term i).label.IsSmallOld P.toOperationParams X →
-        (ϱ.term i).label.IsBoxWeightMeasurable P X 𝔫 (r.extend X) s)
     {W : ∀ i, (ϱ.term i).Field → ℂ} (hW : ∀ i, Measurable (W i))
     (f : GField G (C.cellNum n) → E) :
     (rCoreMean (ϱ := ϱ.mulIntegrand W hW) (J := J)
@@ -229,9 +236,8 @@ theorem complexIntegral_rCoreMean_mulIntegrand (hpos : ϱ.toDensityExpansion.IsP
       ((rCoreMean D hL 𝔫 s c 𝔱).mulIntegrand (rCoreMeanFactor D hL 𝔫 s c 𝔱 W)
         (measurable_rCoreMeanFactor D hL 𝔫 s c 𝔱 hW)).complexIntegral f := by
   refine tsum_congr fun p ↦ ?_
-  have h := (hD p.1).complexIntegral_rCoreTerm_mulIntegrand h𝔫 p.2.2.treatsSmallOld
-    (ht p.1.1) (fun X hX ↦ H p.1.1 p.2.1 X (p.2.2.treatsSmallOld X hX)) (hO p.1.1) 𝔱 (hpos p.1.1)
-      (hF p.1.1) (hW p.1.1) f
+  have h := (hD p.1).complexIntegral_rCoreTerm_mulIntegrand p.2.2.treatsSmallOld
+    (hS p.1.1 p.2.1) 𝔱 (hpos p.1.1) (hW p.1.1) f
   exact ((ExpansionTerm.complexIntegral_mulIntegrand_const _ _ f).trans (congrArg _ h)).trans
     (ExpansionTerm.complexIntegral_mulIntegrand_const_mulIntegrand _ _
       ((D p.1).measurable_rCarried (hW p.1.1)) f).symm
@@ -240,14 +246,11 @@ theorem complexIntegral_rCoreMean_mulIntegrand (hpos : ϱ.toDensityExpansion.IsP
 `def:r-operation`(iv), `lem:r-term`, `thm:r-operation`(i), (v)): each new term integrates bounded
 functions of the field `V_n` as the term of `Density.rOperationMean` of the same choices, for which
 `lem:r-integrals` is proved. -/
-theorem sameComplexIntegrals_term_rCoreMean (p : (rCoreMean D hL 𝔫 s c 𝔱).Index)
-    (hF : Integrable (ϱ.term p.1).integrand (ϱ.term p.1).measure)
-    (H : ∀ X, (ϱ.term p.1).label.IsSmallOld P.toOperationParams X →
-      (ϱ.term p.1).label.IsBoxWeightMeasurable P X 𝔫 (p.2.1.extend X) s) :
+theorem sameComplexIntegrals_term_rCoreMean (p : (rCoreMean D hL 𝔫 s c 𝔱).Index) :
     ((rCoreMean D hL 𝔫 s c 𝔱).term p).SameComplexIntegrals E
       ((ϱ.rOperationMean P hL 𝔫 s c 𝔱).term ⟨p.1, p.2⟩).toExpansionTerm :=
-  ((hD p.1).sameComplexIntegrals_rCoreTerm h𝔫 p.2.2.treatsSmallOld (ht p.1)
-    (fun X hX ↦ H X (p.2.2.treatsSmallOld X hX)) (hO p.1) 𝔱 hF).mulIntegrand_const _
+  ((hD p.1).sameComplexIntegrals_rCoreTerm p.2.2.treatsSmallOld (hS p.1 p.2.1)
+    𝔱).mulIntegrand_const _
 
 variable [ConnectedSpace G.carrier] {f : GField G (C.cellNum n) → E}
 
@@ -261,8 +264,8 @@ theorem sum_complexIntegral_term_rCoreMean (i : J) {B₃ : ℝ}
     ∑ p : (ϱ.term i).label.Orientations P.toOperationParams ×
         (ϱ.term i).label.SmallOldChoice P.toOperationParams,
       ((rCoreMean D hL 𝔫 s c 𝔱).term ⟨i, p⟩).complexIntegral f = (ϱ.term i).complexIntegral f :=
-  (Finset.sum_congr rfl fun p _ ↦ sameComplexIntegrals_term_rCoreMean hD h𝔫 ht hO ⟨i, p⟩
-    (h p.1).integrable (h p.1).isBoxWeightMeasurable f hf.stronglyMeasurable hf.bounded).trans
+  (Finset.sum_congr rfl fun p _ ↦ sameComplexIntegrals_term_rCoreMean hD hS ⟨i, p⟩ f
+    hf.stronglyMeasurable hf.bounded).trans
       (ϱ.sum_complexIntegral_rOperationMean_term P hL 𝔫 s c 𝔱 i h hf)
 
 /-- **Core `lem:r-integrals` for a density, for complex measures: `∫ f d(𝐑ϱ) = ∫ f dϱ`**, for the
@@ -275,8 +278,7 @@ theorem complexIntegral_rCoreMean [Finite ϱ.Index] (hJ : ∀ i, i ∈ J)
     (rCoreMean D hL 𝔫 s c 𝔱).complexIntegral f = ϱ.complexIntegral f := by
   refine Eq.trans ?_ (complexIntegral_rOperationMean (𝔱 := 𝔱) (c := c) h hf)
   refine (tsum_congr fun p ↦ ?_).trans ((indexEquivRCoreMean D hL 𝔫 s c 𝔱 hJ).tsum_eq _)
-  exact sameComplexIntegrals_term_rCoreMean hD h𝔫 ht hO p ((h p.1).choose_spec p.2.1).integrable
-    ((h p.1).choose_spec p.2.1).isBoxWeightMeasurable f (hf p.1).stronglyMeasurable (hf p.1).bounded
+  exact sameComplexIntegrals_term_rCoreMean hD hS p f (hf p.1).stronglyMeasurable (hf p.1).bounded
 
 /-- **The operation keeps the total mass** (Core, `lem:r-integrals`: "with `f = 1`, summation over
 `t` and `𝒳`, averaging over orientations, and `lem:r-decomposition` it gives the total mass"), for a
@@ -288,14 +290,13 @@ theorem toMeasure_rCoreMean_apply_univ (hJ : ∀ i, i ∈ J)
   rw [← ϱ.toMeasure_rOperationMean_apply_univ P hL 𝔫 s c 𝔱 hpos fun i ↦ (h i).choose_spec,
     DensityExpansion.toMeasure_apply_univ, DensityExpansion.toMeasure_apply_univ]
   refine (tsum_congr fun p ↦ ?_).trans ((indexEquivRCoreMean D hL 𝔫 s c 𝔱 hJ).tsum_eq _)
-  have hp := (h p.1).choose_spec p.2.1
-  exact (sameComplexIntegrals_term_rCoreMean hD h𝔫 ht hO p hp.integrable
-    hp.isBoxWeightMeasurable).mass_eq (isPositive_rCoreMean D hL 𝔫 s c 𝔱 hpos p)
-      (ϱ.isPositive_rOperationMean P hL 𝔫 s c 𝔱 hpos ⟨p.1, p.2⟩)
-      (integrable_integrand_term_rCoreMean hD h𝔫 ht hO p hp.isBoxWeightMeasurable hp.integrable)
-      ((Label.integrable_integrand_rComponentsTerm _
-        ((ϱ.term p.1).integrable_integrand_rDecompositionTerm P hL 𝔫 _ s _
-          hp.integrable)).mul_const _)
+  exact (sameComplexIntegrals_term_rCoreMean hD hS p).mass_eq
+    (isPositive_rCoreMean D hL 𝔫 s c 𝔱 hpos p)
+    (ϱ.isPositive_rOperationMean P hL 𝔫 s c 𝔱 hpos ⟨p.1, p.2⟩)
+    (integrable_integrand_term_rCoreMean hD hS p)
+    ((Label.integrable_integrand_rComponentsTerm _
+      ((ϱ.term p.1).integrable_integrand_rDecompositionTerm P hL 𝔫 _ s _
+        (hS p.1 p.2.1).integrable)).mul_const _)
 
 end Integrals
 
