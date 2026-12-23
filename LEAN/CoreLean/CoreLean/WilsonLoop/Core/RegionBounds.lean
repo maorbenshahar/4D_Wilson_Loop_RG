@@ -24,6 +24,7 @@ small.  Upstream reads them in integer coordinates, on the points `x ∈ ℤ⁴`
 
 * `BlockHolonomies.PlaqBoundHS.plaqLeOnRegion` transfers a plaquette bound to any region
   whose fine sites lie in the set on which the bound holds.
+* `NormLeOnRegion.of_mul_norm_le` transfers a bound on the form on the bonds of the same set.
 
 ## References
 
@@ -66,6 +67,13 @@ def NormLeOnRegion (h m k : ℕ) (c : Fin 4 → ℤ) (n : ℕ) (μ : Fin 4) (A :
 
 variable {h m k n : ℕ} {c : Fin 4 → ℤ} {μ : Fin 4}
 
+/-- At level zero the image of a unit step is a unit step (Core, `def:bonds`). -/
+theorem _root_.CoreLean.RegularAverages.img_zero_add_unit {d : ℕ} [NeZero d] (y : Site d)
+    (x : Fin 4 → ℤ) (ρ : Fin 4) :
+    img h y 0 x + unit d ρ = img h y 0 (x + Pi.single ρ 1) := by
+  simpa only [pow_zero, one_smul] using
+    img_unit y (h := h) (k := 0) (x := x) (fun _ ↦ by simp) ρ
+
 /-- A plaquette bound on a set containing the fine sites of a bond region holds on the region
 (Core, `prop:regular-averages`, `prop:relative-average-order`). This uses just the inclusion
 of the image of `Rg`, both for blocks in a torus and for cells of a grid. -/
@@ -75,11 +83,20 @@ theorem _root_.CoreLean.BlockHolonomies.PlaqBoundHS.plaqLeOnRegion
     (hQ : ∀ {x}, Rg h n μ 0 x → img h (baseOf h m k c n 0) 0 x ∈ Q) :
     PlaqLeOnRegion h m k c n μ U b := by
   intro ν κ x h₀ h₁ h₂ h₃
-  have hu (z : Fin 4 → ℤ) (ρ : Fin 4) :=
-    img_unit (baseOf h m k c n 0) (h := h) (k := 0) (x := z) (fun _ ↦ by simp) ρ
-  simp only [pow_zero, one_smul] at hu
   apply hU
-  simpa only [LatticePaths.PlaqIn, hu] using And.intro (hQ h₀) ⟨hQ h₁, hQ h₂, hQ h₃⟩
+  simp only [LatticePaths.PlaqIn, img_zero_add_unit]
+  exact ⟨hQ h₀, hQ h₁, hQ h₂, hQ h₃⟩
+
+/-- A form with `a ‖A‖ ≤ t` on the bonds of a set containing the fine sites of a bond region
+is at most `t / a` on the region (Core, `prop:relative-average-order`, with `a = L^n`). -/
+theorem NormLeOnRegion.of_mul_norm_le {A : Form1 N (nn h m k 0)} {Q : Set (Site (nn h m k 0))}
+    {a t : ℝ} (ha : 0 < a)
+    (hA : ∀ ρ y, y ∈ Q → y + unit _ ρ ∈ Q → a * ‖A ρ y‖ ≤ t)
+    (hQ : ∀ {x}, Rg h n μ 0 x → img h (baseOf h m k c n 0) 0 x ∈ Q) :
+    NormLeOnRegion h m k c n μ A (t * a⁻¹) := by
+  intro ρ x h₀ h₁
+  rw [← div_eq_mul_inv, le_div_iff₀ ha, mul_comm]
+  exact hA ρ _ (hQ h₀) (by rw [img_zero_add_unit]; exact hQ h₁)
 
 /-- A bound of the plaquettes on the region gives every larger one. -/
 theorem PlaqLeOnRegion.mono {U : Config N (nn h m k 0)} {b b' : ℝ}

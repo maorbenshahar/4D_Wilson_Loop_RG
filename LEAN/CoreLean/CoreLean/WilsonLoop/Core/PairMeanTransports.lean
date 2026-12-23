@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
+import CoreLean.WilsonLoop.Core.BondBlocks
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
@@ -30,6 +31,8 @@ domain `𝒪_c` of the average (`lem:average-domain`(i), with `c₂ ≤ α_M`).
 
 ## Main statements
 
+* `Scales.centresIn_eq_sitesWithBlocksIn` identifies the centres in a union of cells with
+  the sites whose blocks lie in that union.
 * `CoreLean.WilsonLoop.Scales.isBlockClosed_centresIn`: for a union `W` of cells of `T^{(J)}`,
   the sets `centresIn W l`, `l ≤ J`, are closed under the blocks (`IsBlockClosed`).
 * `CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_centresIn`: the plaquettes of a field of `T^{(j)}`
@@ -49,8 +52,8 @@ domain `𝒪_c` of the average (`lem:average-domain`(i), with `c₂ ≤ α_M`).
   `S.cellNum l` of `Scales`, with the averages `fieldAverage`.  They are identified along
   `cellNum = nn` (`Scales.cellNum_eq_nn`, `toConfig_fieldAverage_cast`), and upstream's `up` is our
   `scaleSite L` (`Scales.up_cast_eq_cast_scaleSite`, `Core/MultiscaleBridge.lean`).  The sets
-  `centresIn W l` carry the geometry: the closure under the blocks is the nesting of the cells of
-  the scales (`Scales.centre_natCast_val_mem_of_blockIdx`).
+  `centresIn W l` agree with `sitesWithBlocksIn` through the order of the cells of `W`,
+  so closure follows from `isBlockClosed_sitesWithBlocksIn`.
 * **Not upstream's chain.**  Upstream's route to the same conditions goes through the averages
   `(True, LogM)` and its regional boxes (`SFAnalytic.QGood_of_boxes`); the averages of the pairs
   of the Core have the logarithm on the ball (`Average.InBall r`, `Average.logU`), and the proof
@@ -100,27 +103,27 @@ theorem cast_mem_centresIn_iff {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ 
   simp only [centresIn, Set.mem_ofPred_eq, Site.cast_cast, Site.cast_rfl]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hj, h⟩⟩
 
+/-- For a union of order-`J` cells, the sites of level `j ≤ J` with centre in the union
+are precisely those whose whole block lies in it (Core, `def:grids`, `lem:layer-bonds`). -/
+theorem centresIn_eq_sitesWithBlocksIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
+    (hW : (S.cells J hJ).IsUnion W) {j : ℕ} (hj : j ≤ J) :
+    S.centresIn W j = sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W) j := by
+  ext z
+  obtain ⟨y, rfl⟩ := Site.cast_surjective (cellNum_eq_nn (hj.trans hJ)) z
+  have hu : (S.cells j (hj.trans hJ)).IsUnion W := hW.of_dvd (grid_side_dvd _ _ hj)
+  exact (cast_mem_centresIn_iff (hj.trans hJ)).trans
+    ((hu.centre_mem_iff y).trans (cast_mem_sitesWithBlocksIn_iff (hj.trans hJ) y).symm)
+
 /-- **The sets `centresIn W l` are closed under the blocks** (the cells of the scales are nested):
 for a union `W` of cells of `T^{(J)}`, `J ≤ k`, and `l < J`, the block `B(L y)` of half-width
 `h = (L - 1)/2` of a site `y` of `T^{(l+1)}` whose centre lies in `W` consists of sites of
 `T^{(l)}` whose centres lie in `W`. -/
 theorem isBlockClosed_centresIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
     (hW : (S.cells J hJ).IsUnion W) : IsBlockClosed J (S.centresIn W) := by
-  intro j hjJ y hy z hz
-  obtain ⟨hj1, hy⟩ := hy
-  have hj : j ≤ S.k := by omega
-  have e : S.L * S.cellNum (j + 1) = nn S.blockRadius S.mT S.k j :=
-    (S.L_mul_cellNum_succ (by omega)).trans (cellNum_eq_nn hj)
-  obtain ⟨w, rfl⟩ := Site.cast_surjective e z
-  rw [← Site.cast_cast_symm (cellNum_eq_nn hj1) y, up_cast_eq_cast_scaleSite hj1 _ e,
-    mem_regB_cast_iff, Site.cast_symm_cast] at hz
-  have hz' : w ∈ RegB (scaleSite S.L (y.cast (cellNum_eq_nn hj1).symm)) (S.L / 2) := by
-    rw [S.L_div_two]
-    exact hz
-  refine ⟨hj, ?_⟩
-  convert S.centre_natCast_val_mem_of_blockIdx hJ hW (by omega) hy
-    (blockIdx_of_mem_regB S.odd_L (S.two_mul_L_add_two_le hj1) hz') using 2
-  rw [Site.cast_cast, Site.cast_eq_natCast_val]
+  intro j hj y hy
+  rw [centresIn_eq_sitesWithBlocksIn hJ hW (Nat.succ_le_of_lt hj)] at hy
+  rw [centresIn_eq_sitesWithBlocksIn hJ hW hj.le]
+  exact isBlockClosed_sitesWithBlocksIn S.torusSeqDom _ J j hj y hy
 
 /-- The sites of upstream's lattice `T^{(j)}` whose centres lie in `W` are the transports of the
 sites of `T^{(j)}` of `S` whose centres lie in `W`. -/
