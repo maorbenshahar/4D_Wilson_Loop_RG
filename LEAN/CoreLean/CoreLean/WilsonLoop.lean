@@ -833,7 +833,6 @@ import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.MinimiserTests
 import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
-import CoreLean.WilsonLoop.Core.MomentumMinimalInner
 import CoreLean.WilsonLoop.Core.MomentumMonomial
 import CoreLean.WilsonLoop.Core.MomentumMonomialInner
 import CoreLean.WilsonLoop.Core.MomentumPeriodicShift
