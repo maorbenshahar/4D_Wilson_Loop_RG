@@ -40,8 +40,8 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
 * **No minimiser theorem.**  The assertion uses neither `thm:minimiser` nor the identification of
   the tests with those of the Core: the plaquette test of a cube is the largest plaquette value
   over all the minimisers of its problem, and any minimiser gives the bound
-  (`plaqDev_le_two_mul_of_cubeTest_le`).  So `eventually_newDataRegular` takes numbers `K` of
-  `thm:minimiser` for the numbers `M₁`, `a^v_0`, `a^v_1` of the tests, not the theorem.
+  (`plaqDev_le_two_mul_of_cubeTest_le_of_small`). So `eventually_newDataRegular` takes numbers
+  `K` of `thm:minimiser` for the numbers `M₁`, `a^v_0`, `a^v_1` of the tests, not the theorem.
 * **The numbers.**  `prop:regular-averages`(ii) asks `(1 + κ_s) ε_{n+1} ≤ c₂`; by
   `ε_{n+1} ≤ 2 ε_n ≤ c₈` and `κ_s ≤ ¼` this is `(5/4) c₈ ≤ c₂`, one of the inequalities "which are
   used" for which the Core takes `c₈` small.  The block size `M_c ≥ M₁` places `□''^∼` in the top
@@ -117,18 +117,15 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- The thresholds `(1 + κ_s) t` of the tests in `[0, ∞]` and in `ℝ`, for a finite `t`. -/
 theorem ofReal_one_add_κs_mul (hκ : 0 ≤ H.κs) {t : ℝ≥0∞} (ht : t ≠ ⊤) :
-    ENNReal.ofReal ((1 + H.κs) * t.toReal) = (1 + ENNReal.ofReal H.κs) * t := by
-  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_toReal ht,
-    ENNReal.ofReal_add zero_le_one hκ, ENNReal.ofReal_one]
+    ENNReal.ofReal ((1 + H.κs) * t.toReal) = (1 + ENNReal.ofReal H.κs) * t :=
+  ofReal_softThreshold hκ ht
 
 /-- **The plaquettes of `V_{n+1}` at a tested cube** (Core, the first paragraph of the proof of
 `lem:old-tests`(i), `prop:regular-averages`(ii) with `i = 0` and `j = n + 1` for
 `U'' = U_{n+1,□''}(V_{n+1})`): if the plaquette tests of a step on a set `X` do not vanish at
 `V_n`, then for a cube `□''` of `𝗌_{n+1}` in `X` and a plaquette `p'` of `T^{(n+1)}` with its
-corners in `□''^∼`, `|V_{n+1}(∂p') - 1| ≤ 2 (1 + κ_s) ε_{n+1}`, where `V_{n+1} = M(V_n)`.  The
-factor `χ̄(f_{□''}(V_{n+1})/ε_{n+1})` does not vanish, so that `f_{□''}(V_{n+1}) < (1 + κ_s)
-ε_{n+1}` (`softChi_div_pos_iff`), and `plaqDev_le_two_mul_of_cubeTest_le` applies for
-`M₁ ≤ M_c ≤ M₂`, `R_{n+1} ≥ 20` and `(1 + κ_s) ε_{n+1} ≤ c₂`. -/
+corners in `□''^∼`, `|V_{n+1}(∂p') - 1| ≤ 2 (1 + κ_s) ε_{n+1}`, where `V_{n+1} = M(V_n)`. This is
+`CubeTestParams.plaqDev_le_of_testProduct_ne_zero` with `(1 + κ_s) ε_{n+1} ≤ c₂`. -/
 theorem plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero
     (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc) (hM₂ : H.cubeTest.eMc ≤ C.eM₂)
     (hR : 20 ≤ C.R (n + 1)) (hκ : 0 < H.κs) (hε₀ : H.ε (n + 1) ≠ 0) (hε : H.ε (n + 1) ≠ ⊤)
@@ -138,11 +135,9 @@ theorem plaqDev_stepAverage_le_of_plaquetteTestProduct_ne_zero
     (hcX : c ∈ (C.s (n + 1) hk).inner X) {p : Site (C.cellNum (n + 1)) × Fin 4 × Fin 4}
     (hp : DomainSeq.plaqCornerSites (n + 1) hk p ⊆ cubeSupport C (n + 1) hk c 1) :
     (plaqDev (stepAverage C.toScales H.cubeTest.hr n hk Vn) p : ℝ) ≤
-      2 * ((1 + H.κs) * (H.ε (n + 1)).toReal) := by
-  have hfac := H.plaquetteTestProduct_ne_zero_iff.1 htest c hcX
-  have hlt := (softChi_div_pos_iff hκ hε₀ hε).1 ((softChi_nonneg _ _).lt_of_ne' hfac)
-  exact plaqDev_le_two_mul_of_cubeTest_le hM₁ hM₂ hR (by positivity) hc
-    (hlt.le.trans_eq (H.ofReal_one_add_κs_mul hκ.le hε).symm) hp
+      2 * ((1 + H.κs) * (H.ε (n + 1)).toReal) :=
+  CubeTestParams.plaqDev_le_of_testProduct_ne_zero hM₁ hM₂ (by omega) hκ hε₀ hε
+    (.inl hc) htest hcX hp
 
 end HistoryTests
 

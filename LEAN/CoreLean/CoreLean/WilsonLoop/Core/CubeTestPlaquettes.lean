@@ -30,19 +30,24 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any one of them;
   `CubeGrid.cubeOf_mem_inner_unionSites`: the cube of a finer grid of a point lies in every union
   of cubes of a coarser grid which contains the point.
-* `CoreLean.WilsonLoop.cubeSupport_subset_cubeSeq_Ω`: for `M₁ ≤ M_c ≤ M₂` and `R_j ≥ 20`, the
-  set `□^{∼l}`, `l ≤ 3`, lies in the top domain `Ω_j` of the minimal sequence of `□^{∼4}` of the
-  order `j`.
+* `CoreLean.WilsonLoop.cubeSupport_subset_cubeSeq_Ω`: if `M₁ ≤ M_c ≤ M₂` and
+  `(4 - l) R_j ≥ 20`, then `□^{∼l}` lies in the top domain `Ω_j` of the minimal sequence of
+  `□^{∼4}` of the order `j`.
 * `CoreLean.WilsonLoop.exists_mem_fiberArgmin_cubeTestValue_le`: where the test is finite, it has
   a minimiser, at which the plaquette value is at most the test.
 * `CoreLean.WilsonLoop.fieldAverage_extend_eq_of_mem_fieldsWithData`,
   `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_mem_fieldsWithData`: the top constraint and the
   plaquette estimate on any union of cells in the top domain, for both cube and box tests.
+* `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_mem_constraintSet`: on the top domain the smaller
+  of the test bound and the regularity bound controls the fine plaquettes.
 * `CoreLean.WilsonLoop.fieldAverage_extend_eq_of_mem_cubeConstraintSet`: the average of the order
   `j` of a field of the constraint set of the cube is `V_j` on the bonds with both ends in `Ω_j`.
 * `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_cubeTest_le`: **`prop:regular-averages`(ii) at the
-  minimiser of a cube**: `f_□(V_j) ≤ α ≤ c₂` bounds the plaquettes of `V_j` with corners in `□^∼`
-  by `2α`.
+  minimiser of a cube**. For `0 ≤ a^v_0 ≤ c₂` the bound `f_□(V_j) ≤ α` gives `2α` on the
+  plaquettes of `V_j` with corners in `□^∼`. The variant
+  `plaqDev_le_two_mul_of_cubeTest_le_of_small` also accepts the smallness of `α` alone.
+* `CubeTestParams.plaqDev_le_of_testProduct_ne_zero` gives the bound `2 (1 + κ) t` around each
+  cube of a nonvanishing test product in `lem:old-tests`(i) and `prop:box-background`(i).
 
 ## Implementation notes
 
@@ -52,9 +57,9 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   nor the identification of the test with that of the Core (`cubeTest_eq_of_isMinimal`).
 * **The top layer.**  The Core says that the bonds of `T^{(j)}` in `□^{∼2}` are bonds of the top
   layer of the determining set of `□^{∼4}`.  Here `□^{∼l}`, `l ≤ 3`, is at the distance
-  `(4 - l) M₂ R_j a_j ≥ M₂ R_j a_j` from the complement of `□^{∼4}`, and the depth of `Ω_j` is at
-  most `20 M_c a_j ≤ M₂ R_j a_j` (`minimalDepth_le_twenty_mul`), for `M₁ ≤ M_c ≤ M₂` and
-  `R_j ≥ 20`; the Core's parameters have `R_j ≥ 50` at the steps (`lem:old-tests`).
+  `(4 - l) M₂ R_j a_j` from the complement of `□^{∼4}`, and the depth of `Ω_j` is at most
+  `20 M_c a_j` (`minimalDepth_le_twenty_mul`) for `M₁ ≤ M_c`. For `M_c ≤ M₂` and `l = 1` it
+  suffices that `R_j ≥ 7`. The Core has `R_j ≥ 50` at the steps (`lem:old-tests`).
 
 ## References
 
@@ -180,23 +185,29 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (C : CubeSystem)
 omit [CompactSpace G.carrier] in
 /-- **`□^{∼l}` lies in the top domain of the minimal sequence of `□^{∼4}`** (Core, the proof of
 `lem:old-tests`(i): "the bonds of `T^{(n+1)}` in `□''^{∼2}`, which are bonds of the top layer of
-its determining set"), for `l ≤ 3`, `M₁ ≤ M_c ≤ M₂` and `R_j ≥ 20`: `□^{∼l}` is at the distance
+its determining set"). For `M₁ ≤ M_c ≤ M₂` and `(4 - l) R_j ≥ 20`, `□^{∼l}` is at the distance
 `(4 - l) M₂ R_j a_j` from the complement of `□^{∼4}` (`CubeGrid.distGE_unionSites_enlargeIter`),
 and the depth of `Ω_j` is at most `20 M_c a_j` (`minimalDepth_le_twenty_mul`). -/
 theorem cubeSupport_subset_cubeSeq_Ω (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
-    (hR : 20 ≤ C.R j) {l : ℕ} (hl : l ≤ 3) :
+    {l : ℕ} (hR : 20 ≤ (4 - l) * C.R j) :
     cubeSupport C j hj c l ⊆ (cubeSeq C eMc M₁ heMc j hj c).Ω j := by
   refine subset_minimalSeq_Ω_of_distGE le_rfl ?_
   have hd : DistGE ((4 - l) * (C.m j hj).side) (cubeSupport C j hj c l)
       (cubeSupport C j hj c 4)ᶜ := by
     have h := (C.m j hj).distGE_unionSites_enlargeIter
       (CubeGrid.refine (C.m j hj) (C.s j hj) {c}) l (4 - l)
-    rwa [Nat.add_sub_cancel' (by omega)] at h
+    have hl : l ≤ 4 := by
+      by_contra! hlt
+      rw [Nat.sub_eq_zero_of_le hlt.le, zero_mul] at hR
+      omega
+    rwa [Nat.add_sub_cancel' hl] at h
   refine (hd.mono ?_ Subset.rfl Subset.rfl).symm
   refine (minimalDepth_le_twenty_mul (S := C.toScales) hM₁ j).trans ?_
   calc 20 * C.L ^ eMc * C.L ^ j = 20 * (C.L ^ eMc * C.L ^ j) := Nat.mul_assoc ..
-    _ ≤ (C.m j hj).side := C.mul_pow_mul_pow_le_m_side hj hM₂ hR
-    _ ≤ (4 - l) * (C.m j hj).side := Nat.le_mul_of_pos_left _ (by omega)
+    _ ≤ (4 - l) * C.R j * (C.L ^ eMc * C.L ^ j) := Nat.mul_le_mul_right _ hR
+    _ ≤ (4 - l) * (C.m j hj).side := by
+      rw [Nat.mul_assoc]
+      exact Nat.mul_le_mul_left _ (C.mul_pow_mul_pow_le_m_side hj hM₂ le_rfl)
 
 /-! ### A minimiser of the problem of the cube -/
 
@@ -277,25 +288,44 @@ theorem fieldAverage_extend_eq_of_mem_cubeConstraintSet {α : ℝ} {V : GField G
       V b.1 b.2 :=
   fieldAverage_extend_eq_of_mem_fieldsWithData (cubeSeq_Ω_succ ..) hU.2 h₁ h₂
 
-/-! ### `prop:regular-averages`(ii) at the minimiser of a cube -/
+end Cube
 
-variable [NeZero N]
+/-! ### `prop:regular-averages`(ii) at the minimisers of the box and the cube -/
 
-/-- **The plaquettes of `V_j` near a cube with a small plaquette test** (Core,
-`prop:regular-averages`(ii) with `i = 0` for `U_{j,□}(V_j)`, the first paragraph of the proof of
-`lem:old-tests`(i)): for a cube `□` of `𝗌_j`, `M₁ ≤ M_c ≤ M₂` and `R_j ≥ 20`, if
-`f_□(V_j) ≤ α` with `0 ≤ α ≤ c₂`, then `|V_j(∂p') - 1| ≤ 2α` for the plaquettes `p'` of
-`T^{(j)}` whose corners lie in `□^∼`, that is, whose blocks lie in `□^∼`.
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r}
+  {C : CubeSystem} {n : ℕ}
 
-A minimiser `U` of the problem of the cube has `|U(∂p) - 1| ≤ α (a₀/a_j)²` for the plaquettes of
-`T^{(0)}` in `□^∼` (`exists_mem_fiberArgmin_cubeTestValue_le`), so that the plaquettes of
-`M^j(U)` with corners in `□^∼` are at most `2α` (`plaqDev_fieldAverage_le_two_mul_of_cells`, `□^∼`
-being a union of cells of `T^{(j)}`); and `M^j(U) = V_j` on the bonds of these plaquettes, which
-are bonds of the top layer (`cubeSupport_subset_cubeSeq_Ω`,
-`plaqDev_le_two_mul_of_mem_fieldsWithData`). -/
-theorem plaqDev_le_two_mul_of_cubeTest_le (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
-    (hR : 20 ≤ C.R j) {V : GField G (C.cellNum j)} {α : ℝ} (hα : 0 ≤ α)
-    (hc : α ≤ regAvgSmallConst G r C.L)
+/-- **The test bounds the data of the top layer** (Core, `prop:box-background`(i),
+`prop:regular-averages`(ii)). For any field in the constraint set with data from a straight
+extension, the fine plaquettes on `T` also satisfy the bound of `def:regular-fields`(i).
+Thus the test bound `α` itself need not be smaller than `c₂`. -/
+theorem plaqDev_le_two_mul_of_mem_constraintSet {e R : ℕ} {he : e ≤ C.mT}
+    {D : DomainSeq C.toScales e he R} {Z T : Finset (Site C.size)} {hn : n ≤ C.k}
+    {V : GField G (C.cellNum n)} {U : SupportField G Z} {hG : G.LieInput} {a α : ℝ}
+    (htop : D.Ω (n + 1) = ∅) (hU : U ∈ constraintSet hr D Z hG a (cubeData C hr n hn V))
+    (hT : (C.cells n hn).IsUnion T) (hΩ : T ⊆ Z ∩ D.Ω n)
+    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r C.L) (hα : 0 ≤ α)
+    (ht : C.plaqTestValue n T U ≤ ENNReal.ofReal α)
+    {p : Site (C.cellNum n) × Fin 4 × Fin 4} (hp : DomainSeq.plaqCornerSites n hn p ⊆ T) :
+    (plaqDev V p : ℝ) ≤ 2 * α := by
+  refine le_trans (plaqDev_le_two_mul_of_mem_fieldsWithData htop hU.2 hT hΩ
+    (le_min hα ha) ((min_le_right _ _).trans hc) ?_ hp) (by gcongr; exact min_le_left _ _)
+  intro x ν ρ hx
+  rw [min_mul_of_nonneg _ _ (sq_nonneg _)]
+  exact le_min (C.plaqDev_extend_le_of_plaqTestValue_le n (hΩ.trans inter_subset_left) hα ht _ hx)
+    (plaqDev_extend_le_of_mem_regularFields D hG ha hU.1 _ hn (hx.trans hΩ))
+
+variable {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj : j ≤ C.k}
+  {c : (C.s j hj).Idx} {hG : G.LieInput} {a₀v a₁v : ℝ}
+
+/-- **The plaquettes of `V_j` near a tested cube** (Core, `prop:regular-averages`(ii)).
+In `lem:old-tests`(i) the test threshold `α` is at most `c₂`. In `prop:box-background`(i) the
+regularity bound `a^v_0` of `thm:minimiser` is at most `c₂`. Either suffices for the average
+of a minimiser on the cube, which agrees with `V_j` on the bonds of the plaquette. -/
+theorem plaqDev_le_two_mul_of_cubeTest_le_of_small
+    (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
+    (hR : 7 ≤ C.R j) {V : GField G (C.cellNum j)} {α : ℝ} (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r C.L ∨ 0 ≤ a₀v ∧ a₀v ≤ regAvgSmallConst G r C.L)
     (h : cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≤ ENNReal.ofReal α)
     {p : Site (C.cellNum j) × Fin 4 × Fin 4}
     (hp : DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj c 1) :
@@ -303,12 +333,57 @@ theorem plaqDev_le_two_mul_of_cubeTest_le (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : 
   obtain ⟨U, hU, hφ⟩ := exists_mem_fiberArgmin_cubeTestValue_le
     (ne_top_of_le_ne_top ENNReal.ofReal_ne_top h)
   have hT := cubeSupport_one_subset_four C j hj c
-  exact plaqDev_le_two_mul_of_mem_fieldsWithData (cubeSeq_Ω_succ ..) hU.1.1.2
-    (isUnion_cubeSupport C j hj c 1)
-    (subset_inter hT (cubeSupport_subset_cubeSeq_Ω C hM₁ hM₂ hR (by norm_num))) hα hc
-    (fun _ _ _ hx ↦ C.plaqDev_extend_le_of_plaqTestValue_le j hT hα (hφ.trans h) _ hx) hp
+  have hΩ := subset_inter hT (cubeSupport_subset_cubeSeq_Ω C (heMc := heMc) hM₁ hM₂ (by omega))
+  have hcell := isUnion_cubeSupport C j hj c 1
+  rcases hc with hc | ⟨ha, hc⟩
+  · exact plaqDev_le_two_mul_of_mem_fieldsWithData (cubeSeq_Ω_succ ..) hU.1.1.2 hcell hΩ hα hc
+      (fun _ _ _ hx ↦ C.plaqDev_extend_le_of_plaqTestValue_le j hT hα (hφ.trans h) _ hx) hp
+  · exact plaqDev_le_two_mul_of_mem_constraintSet (cubeSeq_Ω_succ ..) hU.1.1 hcell hΩ ha hc hα
+      (hφ.trans h) hp
 
-end Cube
+/-- **The plaquettes around a cube at the numbers of the minimiser** (Core,
+`prop:box-background`(i)). For `0 ≤ a^v_0 ≤ c₂` the fine plaquettes satisfy the smaller of
+`α` and `a^v_0` in the units of order `j`, so `prop:regular-averages`(ii) gives `2α`. -/
+theorem plaqDev_le_two_mul_of_cubeTest_le (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
+    (hR : 7 ≤ C.R j) {V : GField G (C.cellNum j)} {α : ℝ} (hα : 0 ≤ α)
+    (ha : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r C.L)
+    (h : cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≤ ENNReal.ofReal α)
+    {p : Site (C.cellNum j) × Fin 4 × Fin 4}
+    (hp : DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj c 1) :
+    (plaqDev V p : ℝ) ≤ 2 * α :=
+  plaqDev_le_two_mul_of_cubeTest_le_of_small hM₁ hM₂ hR hα (.inr ⟨ha, hc⟩) h hp
+
+/-! ### The test product at an arbitrary field -/
+
+namespace CubeTestParams
+
+variable {P : CubeTestParams C G} {hn : n ≤ C.k} {T : Finset (Site C.size)}
+  {κ : ℝ} {t : ℝ≥0∞} {V : GField G (C.cellNum n)} {c : (C.s n hn).Idx}
+
+omit [NeZero N] in
+/-- **Each cube test is below the cutoff** (Core, `def:soft-test`, `prop:box-background`(i)). -/
+theorem test_lt_of_testProduct_ne_zero (hκ : 0 < κ) (ht : t ≠ 0) (ht' : t ≠ ⊤)
+    (h : P.testProduct n hn κ t T V ≠ 0) (hc : c ∈ (C.s n hn).inner T) :
+    P.test n hn c V < (1 + ENNReal.ofReal κ) * t :=
+  (softProduct_ne_zero_iff hκ ht ht').1 h c hc
+
+/-- **Plaquettes in `□^∼` at a nonvanishing test product** (Core, `lem:old-tests`(i) and
+`prop:box-background`(i)). One can apply `prop:regular-averages`(ii) using the smallness of
+the test threshold or the regularity constant of the minimiser. -/
+theorem plaqDev_le_of_testProduct_ne_zero
+    (hM₁ : P.M₁ ≤ C.L ^ P.eMc) (hM₂ : P.eMc ≤ C.eM₂) (hR : 7 ≤ C.R n)
+    (hκ : 0 < κ) (ht : t ≠ 0) (ht' : t ≠ ⊤)
+    (hc : (1 + κ) * t.toReal ≤ regAvgSmallConst G P.r C.L ∨
+      0 ≤ P.a₀v ∧ P.a₀v ≤ regAvgSmallConst G P.r C.L)
+    (h : P.testProduct n hn κ t T V ≠ 0) (hcT : c ∈ (C.s n hn).inner T)
+    {p : Site (C.cellNum n) × Fin 4 × Fin 4}
+    (hp : DomainSeq.plaqCornerSites n hn p ⊆ cubeSupport C n hn c 1) :
+    (plaqDev V p : ℝ) ≤ 2 * ((1 + κ) * t.toReal) :=
+  plaqDev_le_two_mul_of_cubeTest_le_of_small hM₁ hM₂ hR (by positivity) hc
+    ((test_lt_of_testProduct_ne_zero hκ ht ht' h hcT).le.trans_eq
+      (ofReal_softThreshold hκ.le ht').symm) hp
+
+end CubeTestParams
 
 end WilsonLoop
 

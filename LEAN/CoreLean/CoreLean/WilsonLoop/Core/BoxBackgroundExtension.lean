@@ -12,7 +12,6 @@ It controls the plaquettes of an extension in `X ∖ Ω_n`.
 
 * `CubeTestParams.exists_extension_of_boxTestFactor_ne_zero` extracts a defined extension
   below the cut-off, without assuming the infimum is attained.
-* `plaqDev_le_two_mul_of_mem_constraintSet` bounds the top data over a tested union of cells.
 * `Label.IsSmallOld.sdiff_Ω_subset_minimalSeq_Ω` places `X ∖ Ω_n` in the top domain of `X`.
 * `Label.IsSmallOld.plaqSmallOn_sdiff_of_plaqTestValue_le` gives the bound `5 ε_n` there.
 * `box_background` states `prop:box-background`(i). The case of a corner in `Ω_n` and the
@@ -53,38 +52,17 @@ theorem exists_extension_of_boxTestFactor_ne_zero {κ ε : ℝ} (hκ : 0 < κ) (
     ∃ W ∈ GField.extensions (C.bondsMeeting n hn Λ) V, P.IsFreeDefined 𝔱 n hn Z W ∧
       C.plaqTestValue n T (P.freeMinimiser 𝔱 n hn Z W) < ENNReal.ofReal (2 * (1 + κ) * ε) := by
   have ht : ENNReal.ofReal (2 * ε) ≠ 0 := by positivity
-  have hf := (softChi_div_pos_iff hκ ht ENNReal.ofReal_ne_top).1
-    ((softChi_nonneg _ _).lt_of_ne' h)
-  rw [show 2 * (1 + κ) * ε = (1 + κ) * (2 * ε) by ring,
-    ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add zero_le_one hκ.le, ENNReal.ofReal_one]
+  have hf := (softChi_div_ne_zero_iff hκ ht ENNReal.ofReal_ne_top).1 h
+  rw [← ofReal_softThreshold hκ.le ENNReal.ofReal_ne_top,
+    ENNReal.toReal_ofReal (by positivity), mul_left_comm, ← mul_assoc] at hf
   simpa only [boxTest, iInf_lt_iff, exists_prop] using hf
 
 end CubeTestParams
 
-/-! ### The two bounds on the fine plaquettes -/
+/-! ### The top layer outside `Ω_n` -/
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r}
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
   {C : CubeSystem} {n : ℕ}
-
-/-- **The test bounds the data of the top layer** (Core, `prop:box-background`(i),
-`prop:regular-averages`(ii)). For any field in the constraint set with data from a straight
-extension, the fine plaquettes on `T` also satisfy the bound of `def:regular-fields`(i).
-Thus the test bound `α` itself need not be smaller than `c₂`. -/
-theorem plaqDev_le_two_mul_of_mem_constraintSet {e R : ℕ} {he : e ≤ C.mT}
-    {D : DomainSeq C.toScales e he R} {Z T : Finset (Site C.size)} {hn : n ≤ C.k}
-    {V : GField G (C.cellNum n)} {U : SupportField G Z} {hG : G.LieInput} {a α : ℝ}
-    (htop : D.Ω (n + 1) = ∅) (hU : U ∈ constraintSet hr D Z hG a (cubeData C hr n hn V))
-    (hT : (C.cells n hn).IsUnion T) (hΩ : T ⊆ Z ∩ D.Ω n)
-    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r C.L) (hα : 0 ≤ α)
-    (ht : C.plaqTestValue n T U ≤ ENNReal.ofReal α)
-    {p : Site (C.cellNum n) × Fin 4 × Fin 4} (hp : DomainSeq.plaqCornerSites n hn p ⊆ T) :
-    (plaqDev V p : ℝ) ≤ 2 * α := by
-  refine le_trans (plaqDev_le_two_mul_of_mem_fieldsWithData htop hU.2 hT hΩ
-    (le_min hα ha) ((min_le_right _ _).trans hc) ?_ hp) (by gcongr; exact min_le_left _ _)
-  intro x ν ρ hx
-  rw [min_mul_of_nonneg _ _ (sq_nonneg _)]
-  exact le_min (C.plaqDev_extend_le_of_plaqTestValue_le n (hΩ.trans inter_subset_left) hα ht _ hx)
-    (plaqDev_extend_le_of_mem_regularFields D hG ha hU.1 _ hn (hx.trans hΩ))
 
 namespace Label.IsSmallOld
 

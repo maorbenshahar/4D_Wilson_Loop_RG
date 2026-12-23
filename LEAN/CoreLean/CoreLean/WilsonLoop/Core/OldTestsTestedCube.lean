@@ -240,7 +240,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : CubeSystem}
 at numbers of the lemma with `(5/4) c₈ ≤ c₂`, the threshold of `prop:regular-averages`(ii).
 
 * The factors of the two tests at the cube do not vanish, which gives the bounds of
-  `f_{□''}(V_{n+1})` and of the deviation (`softChi_div_pos_iff`), with `(1 + κ_s) 2 ϑ_n ≤ 3 ϑ_n`.
+  `f_{□''}(V_{n+1})` and the deviation (`softProduct_ne_zero_iff`), with `(1 + κ_s) 2 ϑ_n ≤ 3 ϑ_n`.
 * The test is the plaquette value of `U''`
   (`MinimiserSetting.test_eq_cubeTestValue_axialMinimiser`), and `prop:regular-averages`(ii)
   bounds the plaquettes of `M^n(U'')`
@@ -259,12 +259,10 @@ theorem StepTestsPass.testedCube (hS : H.MinimiserSetting K hr hG eMc) {O : OldT
   have hα₀ : 0 ≤ (1 + H.κs) * (H.ε (n + 1)).toReal := by have := hnum.κs_pos; positivity
   have hM₁ := hS.M₁_le
   have hR : 20 ≤ C.R (n + 1) := by have := hnum.fifty_le_R; omega
-  have htest := (softChi_div_pos_iff hnum.κs_pos hnum.ε_succ_ne_zero hnum.ε_succ_ne_top).1
-    ((softChi_nonneg _ _).lt_of_ne'
-      (H.plaquetteTestProduct_ne_zero_iff.1 hT.plaquetteTestProduct_ne_zero c hcX))
-  have hdev := (softChi_div_pos_iff hnum.κs_pos (mul_ne_zero two_ne_zero hnum.ϑ_pos.ne')
-    (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hnum.ϑ_ne_top)).1 ((softChi_nonneg _ _).lt_of_ne'
-      (H.deviationTestProduct_ne_zero_iff.1 hT.deviationTestProduct_ne_zero c hcX))
+  have htest := CubeTestParams.test_lt_of_testProduct_ne_zero hnum.κs_pos hnum.ε_succ_ne_zero
+    hnum.ε_succ_ne_top hT.plaquetteTestProduct_ne_zero hcX
+  have hdev := (softProduct_ne_zero_iff hnum.κs_pos (mul_ne_zero two_ne_zero hnum.ϑ_pos.ne')
+    (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hnum.ϑ_ne_top)).1 hT.deviationTestProduct_ne_zero c hcX
   have htop := htest.ne_top
   have hdef := hS.isAxialMinimiserDefined_of_test_ne_top H.𝔱 htop
   -- the plaquettes of `U''`
@@ -288,7 +286,7 @@ theorem StepTestsPass.testedCube (hS : H.MinimiserSetting K hr hG eMc) {O : OldT
   · -- the axial gauge at the points of the top domain
     set D := cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk c with hD
     have hx : (C.cells n hk.le).centre z ∈ D.Ω (n + 1) :=
-      cubeSupport_subset_cubeSeq_Ω C hM₁ hnum.eMc_le_eM₂ hR le_rfl hz
+      cubeSupport_subset_cubeSeq_Ω C hM₁ hnum.eMc_le_eM₂ (by simpa using hR) hz
     have hsc : n < D.toDomSeq.sc ((C.cells n hk.le).centre z) :=
       (D.toDomSeq.mem_iff _ (n + 1)).1 (D.mem_toDomSeq_Ω.2 hx)
     have h := (axialMinimiser_spec hdef.1 hdef.2).2 _ n hsc
