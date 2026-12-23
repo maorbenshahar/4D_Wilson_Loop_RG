@@ -1,8 +1,7 @@
-import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TopFormInverse
-import CoreLean.WilsonLoop.Core.TopVertexBoundsSum
+import CoreLean.WilsonLoop.Core.TopTermBounds
 import CoreLean.WilsonLoop.Core.TowerChart
 
 /-!
@@ -15,9 +14,9 @@ import CoreLean.WilsonLoop.Core.TowerChart
 
 ## Main statements
 
-* `eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily` is the open estimate of the
-  vertices of the form, and `eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily` the bound
-  of the form.
+* `eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily` bounds the vertices of the form,
+  from the open statements of `Core/TopTermBounds.lean`, and
+  `eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily` bounds the form.
 * `eventually_hasTopLevelBounds` combines the bounds for the form, projection and ghost.
 
 ## Implementation notes
@@ -74,14 +73,19 @@ theorem HasTopLevelBounds.nonneg {P : ZeroCouplingSetting G L} {n : ℕ} {R : �
 
 /-- **The vertices of the transverse form** (`S-prop:top-level` (b)–(c), `S-eq:top-vertices`): the
 bounds hold in the units of the top lattice with a constant chosen before the level and the torus;
-in the units of the chain the form carries the factor `L^(-2(n+1))`. The four contributions of
-`S-eq:top-expansion` are still required. The completion by the identity has no vertices. -/
+in the units of the chain the form carries the factor `L^(-2(n+1))`. It follows from
+`S-eq:top-expansion` and the bounds of its four terms (`Core/TopTermBounds.lean`). -/
 theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, ∀ n : ℕ,
       HasTopFibreVertexBoundsAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
-        (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) ((((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ * C) := by
-  sorry
+        (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) ((((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ * C) :=
+  eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_of_terms
+    eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
+    eventually_hasTopFibreVertexBoundsAlong_levelAnalyticTerm
+    eventually_hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm
+    eventually_hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm
+    eventually_hasTopFibreVertexBoundsAlong_cosetLevelMixedTerm
 
 /-- **The bound for the transverse form** (`S-prop:top-level` (b)–(c)): the inverse at the trivial
 configuration is at most `B L^(2(n+1)) d(q')⁻²`
