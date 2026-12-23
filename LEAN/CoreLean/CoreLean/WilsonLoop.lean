@@ -412,6 +412,7 @@ import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
 import CoreLean.WilsonLoop.Core.FullSeqReFormOperator
 import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeActionEquiv
+import CoreLean.WilsonLoop.Core.GaugeDefectForm
 import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 import CoreLean.WilsonLoop.Core.GaugeParameterBridge
@@ -437,12 +438,14 @@ import CoreLean.WilsonLoop.Core.HessianBondStencil
 import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
 import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
+import CoreLean.WilsonLoop.Core.HessianDefectAnalytic
 import CoreLean.WilsonLoop.Core.HessianDefectBracket
 import CoreLean.WilsonLoop.Core.HessianDefectSymbols
 import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
+import CoreLean.WilsonLoop.Core.HessianDifferenceOperator
 import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
 import CoreLean.WilsonLoop.Core.HessianNearOne
 import CoreLean.WilsonLoop.Core.HessianPlaquetteDeriv
@@ -508,6 +511,7 @@ import CoreLean.WilsonLoop.Core.LandauLift
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LandauMap
+import CoreLean.WilsonLoop.Core.LandauOperatorFamilies
 import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
