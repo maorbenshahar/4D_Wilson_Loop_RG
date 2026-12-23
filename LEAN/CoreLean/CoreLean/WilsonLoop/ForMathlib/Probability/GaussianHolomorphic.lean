@@ -16,6 +16,8 @@ on the parameter as well.
 
 ## Main statements
 
+* `ProbabilityTheory.norm_cexp_neg_half_sub_smul_le`: the integrand is dominated by a Gaussian
+  function which depends on the bounds only.
 * `DifferentiableOn.integral_cexp_neg_half_sub_smul`: the integral is holomorphic.
 -/
 
@@ -25,9 +27,11 @@ variable {X E V G : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedAdd
   [NormedSpace ℝ E] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [NormedAddCommGroup G]
   [NormedSpace ℂ G] {U : Set X} {q α : ℝ}
 
-/-- The integrand is dominated by a Gaussian function: the linear term is absorbed by
+/-- **The dominating function of a Gaussian integral**: if `Re Q ≥ q`, `|w| ≤ C` and
+`‖Φ(A)‖ ≤ W e^{α‖A‖²/2}` with `α < q`, the integrand `e^{-Q(A, A)/2 - w(A)} Φ(A)` is at most
+`W e^{C²/(q - α)} e^{-(q - α)‖A‖²/4}`; the linear term is absorbed by
 `C r ≤ (q - α) r²/4 + C²/(q - α)`. -/
-private theorem norm_cexp_neg_half_sub_smul_le (e : E ≃L[ℝ] V) {Q : E →L[ℝ] E →L[ℝ] ℂ}
+theorem ProbabilityTheory.norm_cexp_neg_half_sub_smul_le (e : E ≃L[ℝ] V) {Q : E →L[ℝ] E →L[ℝ] ℂ}
     {w : E →L[ℝ] ℂ} {Φ : E → G} {C W : ℝ} (hαq : α < q)
     (hQq : ∀ A, q * ‖e A‖ ^ 2 ≤ (Q A A).re) (hwC : ∀ A, ‖w A‖ ≤ C * ‖e A‖)
     (hΦ : ∀ A, ‖Φ A‖ ≤ W * Real.exp (α * ‖e A‖ ^ 2 / 2)) (A : E) :

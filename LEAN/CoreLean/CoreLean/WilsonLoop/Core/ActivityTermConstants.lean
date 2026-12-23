@@ -325,8 +325,7 @@ theorem IsActivitySetting.isFactorTermBoundedOn_of_shift
     ((hS.isData.stronglyMeasurable_factorTerm m hl h𝔠.measurable 𝒟).comp_measurable
       (extendByZero ℝ F ((↑) : K.bondsIn Z₀ → T)).continuous.measurable).aestronglyMeasurable
   refine ⟨fun s l hp ↦ ?_, ?_, fun s l hp ↦ ?_⟩
-  · exact ConditioningOperators.IsWalkBoundedOn.isCondIntegrable hO hn hp (hΦm l hp.2)
-      (hΦ l hp.2) _
+  · exact (hO.isWalkBounded (s, l) hp).isCondIntegrable hn (hΦm l hp.2) (hΦ l hp.2) _
   · exact hO.differentiableOn_paramIntegral (Φ := fun l ↦ D.factorTerm m l 𝔠 𝒟) hS.isOpen hn ha
       { differentiableOn A := hS.differentiableOn_factorTerm h𝔠 _
         aestronglyMeasurable := hΦm
@@ -335,9 +334,7 @@ theorem IsActivitySetting.isFactorTermBoundedOn_of_shift
     let aS : (K.bondsIn Z₀ → F) × (K.bondsIn Z₀ → F) :=
       ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2)
     let ΦS : (K.bondsIn Z₀ → F) → E' := fun A ↦ D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)
-    refine (ConditioningOperators.IsWalkBoundedOn.norm_condIntegral_le (c := c)
-      (S₀ := K.bondsIn Z₀) (O := fun p : (G.Idx → ℂ) × P ↦ O p.2 Z₀ p.1) (x := (s, l))
-      (Φ := ΦS) hO hn hp aS h).trans ?_
+    refine ((hO.isWalkBounded (s, l) hp).norm_condIntegral_le (Φ := ΦS) hn aS h).trans ?_
     have hW : 0 ≤ activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA := by
       simpa using (norm_nonneg _).trans (hΦ l hp.2 0)
     rw [activityBound_eq_mul_exp K 𝒟 Z₀, mul_comm (Real.exp (_ * r))]

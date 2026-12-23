@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ConditionedTermContinuous
 import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.StepBeta
@@ -718,6 +719,10 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have _ := @exists_box_density
   -- The condition `E^c_0 γ^{κ₀ - 4} ≤ E₀` of the constants of the terms holds for small `γ`.
   have _ := @TermConstants.eventually_Ec_le_E₀
+  -- The coefficients are continuous on the histories (`IsWLConstruction`; `prop:coefficients`(ii),
+  -- Core `prop:coupling-continuity` and `thm:small-field-step`(v)): the integrals of the
+  -- conditioned terms are continuous in the parameters of the data (`lem:activity-term`, step F).
+  have _ := @ConditioningOperators.tendsto_condIntegral.{0, 0, 0, 0, 0}
   sorry
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every
