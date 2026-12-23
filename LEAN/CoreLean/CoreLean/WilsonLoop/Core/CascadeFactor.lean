@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.AdmissibleSystem
+import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 
 /-!
@@ -86,7 +86,8 @@ theorem four_pow_startDepth_le (hn : n ≤ P.k) (hy : 1 ≤ Real.log (ĝ n ^ (-2
   have h4 : (4 : ℝ) ^ (N₀ - 1) ≤
       4 * Real.log (ĝ (n - N₀ + 1) ^ (-2 : ℤ)) ^ a.cascadeExponent P.L := by
     refine a.four_pow_le P.one_lt_L (zero_le_one.trans hx) ?_
-    have hle := h.R_le_mul (hn'.trans hn) hx
+    have hle := h.R_le_mul_log_rpow (hn'.trans hn)
+      (Real.one_le_rpow hx (zero_le_two.trans a.two_le_r))
     rwa [← hR, Nat.cast_pow] at hle
   have hF : 0 ≤ a.cascadeExponent P.L := AdmissibleConstants.cascadeExponent_nonneg _
   calc (4 : ℝ) ^ N₀ = 4 * 4 ^ (N₀ - 1) := by

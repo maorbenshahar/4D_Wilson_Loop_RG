@@ -150,18 +150,9 @@ theorem eventually_mul_R_mul_couplingThreshold_ref (p : ℝ) {a c b : ℝ} (ha :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (S : (C.toParameterConstants γ hγ).TubeSetting) (j : ℕ),
         a * S.cubeSystem.R j * couplingThreshold c p (S.ref j) ≤ b := by
-  filter_upwards [eventually_couplingThreshold_ref (a * L * c) (C.r + p) (eventually_le_nhds hb)]
-    with γ h hγ S j
-  refine le_trans ?_ (h _ le_rfl S j)
-  have hlog : 0 < Real.log (S.ref j ^ (-2 : ℤ)) := two_pos.trans_le (S.two_le_log_ref j)
-  have hτ := S.couplingThreshold_ref_nonneg hc p j
-  calc a * S.cubeSystem.R j * couplingThreshold c p (S.ref j)
-      ≤ a * (L * Real.log (S.ref j ^ (-2 : ℤ)) ^ (C.r : ℝ)) * couplingThreshold c p (S.ref j) := by
-        gcongr
-        exact S.R_le_mul_log_rpow j
-    _ = couplingThreshold (a * L * c) (C.r + p) (S.ref j) := by
-        rw [couplingThreshold, couplingThreshold, Real.rpow_add hlog]
-        ring
+  filter_upwards [eventually_forall_ref
+    (eventually_mul_R_mul_couplingThreshold_le (L : ℝ) (C.r : ℝ) p ha hc hb)] with γ h hγ S j
+  exact h _ le_rfl S j _ (S.R_le_mul_log_rpow j)
 
 /-- **The factor `2^{7+r} L² (log ĝ_j⁻²)^{r_F}` of the cascade is large for small `γ`** (Core
 `eq:relic-data-room`), since `r_F > 0`. -/
