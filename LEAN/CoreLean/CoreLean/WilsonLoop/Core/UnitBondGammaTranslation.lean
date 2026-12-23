@@ -14,7 +14,7 @@ background.  On all the bonds of the unit lattice, with no boundary, the operato
 functions on the bonds whenever the data are invariant under the translation by `a` of the block
 lattice and `β` is invariant under the pull-back along it
 (`UnitFormData.bondGammaOf_commute_bondTranslationRep`): the pull-back of the forms along a
-translation is the translation of the forms (`LatticeSymm.formPullback_translation`,
+translation reads the forms at the translated points (`LatticeSymm.formPullback_translation_apply`,
 `valForm1L2_bondTranslationRep`), the projection `C` commutes with it
 (`UnitFormData.IsInvariant.proj_formPullback`), so the quadratic form `B ↦ Re β(C B, C B)` is
 invariant, and its operator commutes with the translations, which preserve the pairing
@@ -26,6 +26,8 @@ commutes with them too (`UnitFormData.starGammaOf_commute_starRep`,
 ## Main statements
 
 * `CoreLean.StraightExtension.translateForm_neg_eq_add_left`: `translateForm (-s) B = B(·, s + ·)`.
+* `CoreLean.WilsonLoop.LatticeSymm.formPullback_translation_apply`: the pull-back along the
+  translation by `s` reads the forms at `s + ·`.
 * `CoreLean.WilsonLoop.valForm1L2_bondTranslationRep`: the translation of the `ℓ²` functions on the
   bonds, read as forms, is the pull-back along the translation.
 * `CoreLean.WilsonLoop.reFormL2Operator_comp_bondTranslationRep`: the operators of two forms carried
@@ -69,24 +71,38 @@ theorem StraightExtension.translateForm_neg_eq_add_left {n : ℕ} (s : Site n) (
 
 namespace WilsonLoop
 
+/-- **The pull-back of the forms along the translation by `s` reads them at `s + ·`**, at every
+configuration (`LatticeSymm.formPullback_translation`,
+`StraightExtension.translateForm_neg_eq_add_left`). -/
+theorem LatticeSymm.formPullback_translation_apply {n : ℕ} (s : Site n) (V : Config N n)
+    (B : Form1 N n) : (LatticeSymm.translation s).formPullback V B = fun μ x ↦ B μ (s + x) := by
+  rw [formPullback_translation]
+  exact StraightExtension.translateForm_neg_eq_add_left s B
+
+/-- **The pull-back along the lift `L s` of the translation by `s` reads the forms at `L s + ·`**
+(`LatticeSymm.scale_translation`, `LatticeSymm.formPullback_translation_apply`). -/
+theorem LatticeSymm.formPullback_scale_translation_apply {m : ℕ} (L : ℕ) (s : Site m)
+    (V : Config N (L * m)) (B : Form1 N (L * m)) :
+    ((LatticeSymm.translation s).scale L).formPullback V B =
+      fun μ x ↦ B μ (scaleSite L s + x) :=
+  formPullback_translation_apply _ V B
+
 open GaugeGroup
 
 variable {G : GaugeGroup N} {hG : G.LieInput}
 
 /-- **The translation of the `ℓ²` functions on the bonds is the pull-back of the forms along the
 translation** (Core `def:grid-maps`(iii), the transport of the `1`-forms by a translation;
-`LatticeSymm.formPullback_translation`), at every configuration: for `φ g = s`,
+`LatticeSymm.formPullback_translation_apply`), at every configuration: for `φ g = s`,
 the function `B(μ, s + ·)`, read as a form, is `(θ_s)^*_V` of the form of `B`. -/
 theorem valForm1L2_bondTranslationRep {n : ℕ} {H : Type*} [AddCommGroup H] (φ : H →+ Site n)
     {g : Multiplicative H} {s : Site n} (hg : φ g.toAdd = s) (V : Config N n)
     (f : LieSpace.L2 hG (Fin 4 × Site n)) :
     LieSpace.valForm1L2 hG n (bondTranslationRep φ hG g f) =
       (LatticeSymm.translation s).formPullback V (LieSpace.valForm1L2 hG n f) := by
-  rw [LatticeSymm.formPullback_translation]
+  rw [LatticeSymm.formPullback_translation_apply]
   funext μ x
-  change _ = LieSpace.valForm1L2 hG n f μ (x - -s)
-  rw [LieSpace.valForm1L2_apply, ofLp_bondTranslationRep_apply, LieSpace.valForm1L2_apply, hg,
-    sub_neg_eq_add, add_comm]
+  rw [LieSpace.valForm1L2_apply, ofLp_bondTranslationRep_apply, LieSpace.valForm1L2_apply, hg]
 
 variable (hG) in
 /-- **The operators of two forms carried into each other by a translation are intertwined by it**
@@ -116,7 +132,7 @@ theorem reFormL2Operator_comp_bondTranslationRep {n : ℕ} [NeZero n] {H : Type*
 pull-back along the translation by `s = φ g`, the operator of `Re β` (`reFormL2Operator`) commutes
 with the translation of the `ℓ²` `1`-forms: the case `β' = β` of
 `reFormL2Operator_comp_bondTranslationRep`, the pull-back being the translation of the forms
-(`LatticeSymm.formPullback_translation`). -/
+(`LatticeSymm.formPullback_translation_apply`). -/
 theorem reFormL2Operator_commute_bondTranslationRep {n : ℕ} [NeZero n]
     {β : LinearMap.BilinForm ℂ (Form1 N n)} {V : Config N n} {s : Site n}
     (hβ : ∀ X X' : Form1 N n, β ((LatticeSymm.translation s).formPullback V X)
@@ -124,10 +140,7 @@ theorem reFormL2Operator_commute_bondTranslationRep {n : ℕ} [NeZero n]
     {H : Type*} [AddCommGroup H] (φ : H →+ Site n) {g : Multiplicative H} (hg : φ g.toAdd = s) :
     Commute (reFormL2Operator hG β) (bondTranslationRep φ hG g) :=
   reFormL2Operator_comp_bondTranslationRep hG φ g fun B B' ↦ by
-    have h := hβ B B'
-    rw [LatticeSymm.formPullback_translation] at h
-    simpa only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
-      StraightExtension.translateForm_neg_eq_add_left, hg] using h
+    simpa only [LatticeSymm.formPullback_translation_apply, hg] using hβ B B'
 
 namespace UnitFormData
 
@@ -166,9 +179,7 @@ theorem bondProj_commute_bondTranslationRep {H : Type*} [AddCommGroup H]
     Commute (d.bondProj hG) (bondTranslationRep φ hG g) :=
   compressForm1L2_comp_bondTranslationRep φ φ g fun B ↦ by
     have h := IsInvariant.proj_formPullback hS hL ha B
-    rw [LatticeSymm.scale_translation, LatticeSymm.formPullback_translation] at h
-    simp only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
-      StraightExtension.translateForm_neg_eq_add_left] at h
+    simp only [LatticeSymm.formPullback_scale_translation_apply] at h
     rw [hg]
     exact h
 

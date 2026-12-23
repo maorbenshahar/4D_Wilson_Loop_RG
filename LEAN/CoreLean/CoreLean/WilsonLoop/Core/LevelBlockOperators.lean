@@ -93,8 +93,7 @@ theorem unitQcLie_one (hr : 0 < r) (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Sit
     simp only [LinearMap.restrictScalars_apply, ContinuousLinearMap.coe_coe, smul_apply,
       one_apply_eq_self, LinearMap.smul_apply]
     rw [← Complex.coe_smul]
-    push_cast
-    rfl
+    norm_num
   rw [unitQcLie, h, LieSpace.compress_smul, LieSpace.compress_one]
 
 end Trivial

@@ -159,9 +159,10 @@ theorem extend_bondProj_one_apply_unitCentralBond (hr : 0 < d.r) (hL : Odd L) (h
   have hC := coe_extend_bondProj_apply hG hV F (unitCentralBond L c)
   have hmem := hC ▸ Subtype.prop _
   refine Subtype.ext (hC.trans ?_)
-  have hsub (X Y : Matrix (Fin N) (Fin N) ℂ) :
+  -- `π` is additive (`piL`); upstream states `proj_add`, not `proj_sub`
+  have hsub : ∀ X Y : Matrix (Fin N) (Fin N) ℂ,
       CoreLean.piProj hG (X - Y) = CoreLean.piProj hG X - CoreLean.piProj hG Y :=
-    map_sub (piL hG) X Y
+    map_sub (piL hG)
   rw [← piProj_self hG hmem, UnitFormData.proj_apply, hd,
     unitProj_one_apply_unitCentralBond hr hL hm hc, smul_unitQ_one_apply_eq_formula hL hm, hsub,
     piProj_self hG (F _).2, CoreLean.proj_smul, coe_bondProjFormula_of_central hG trivial]

@@ -89,15 +89,13 @@ theorem imageBond_mem_starBonds_iff (b : Fin 4 × Site (L * m)) :
 
 /-- **The projections of translated data commute with the translation**
 (`UnitFormData.proj_formPullback`): `C' (B(·, L t + ·)) = (C B)(·, L t + ·)`, the pull-back along
-the translation by `L t` being the translation of the forms (`LatticeSymm.formPullback_translation`,
-`StraightExtension.translateForm_neg_eq_add_left`). -/
+the translation by `L t` being the translation of the forms
+(`LatticeSymm.formPullback_scale_translation_apply`). -/
 theorem proj_translateForm (hL : Odd L) (B : Form1 N (L * m)) :
     d'.proj (fun μ x ↦ B μ (scaleSite L t + x)) = fun μ x ↦ d.proj B μ (scaleSite L t + x) := by
   have h := proj_formPullback hL (isUnitAvgLogCovariant_translation _ _ t) hd.r_eq hd.config_eq
     (hd.imageBond_mem_coarse_iff hS) B
-  rw [LatticeSymm.scale_translation, LatticeSymm.formPullback_translation] at h
-  simpa only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
-    StraightExtension.translateForm_neg_eq_add_left] using h
+  simpa only [LatticeSymm.formPullback_scale_translation_apply] using h
 
 variable (hr : G.IsLogRadius d.r) (hL : Odd L) (hV : LatticeKappa.IsGField G d.config)
 include hL hV

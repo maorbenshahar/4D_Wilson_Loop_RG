@@ -113,7 +113,9 @@ theorem levelReFormOperatorAt_unitFormBlock_one (n m j : ℕ) (hj : j ≤ n) :
 theorem isSymmetric_levelReFormOperatorAt_unitFormBlock_one (n m j : ℕ) (hj : j ≤ n) :
     LinearMap.IsSymmetric
       (P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj 1) := by
-  -- on abstract spaces, where `LinearEquiv.conj` unfolds to the composite at once
+  -- `LinearMap.isSymmetric_linearIsometryEquiv_conj_iff` times out (at `whnf`) when applied
+  -- directly to the concrete spaces of the level; on abstract spaces `LinearEquiv.conj` unfolds
+  -- to its composite at once
   have key {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
       [InnerProductSpace ℝ F] (e : E ≃ₗᵢ[ℝ] F) {K : Module.End ℝ F} (hK : K.IsSymmetric) :
       (e.symm.toLinearEquiv.conj K).IsSymmetric :=
