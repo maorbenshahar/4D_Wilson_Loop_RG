@@ -52,6 +52,9 @@ and `R Dᵀ x = 0` gives `x = 0`.
   common kernel.
 * `CoreLean.WilsonLoop.landauProjection_eq_starProjection`: **`R` is the orthogonal projection onto
   `Δ'_𝖺(ker P)`** where `Δ'_𝖺` is invertible and `P` is onto.
+* `CoreLean.WilsonLoop.apply_landauGaugeParameter`: `P λ_A = 0` (Core, the remark after
+  `def:landau-operators`).
+* `CoreLean.WilsonLoop.landauGaugeParameter_apply_of_apply_eq_zero`: `λ_{Dy} = y` for `P y = 0`.
 * `CoreLean.WilsonLoop.inner_landauOperator_self`: `⟪x, Δ_𝖺 x⟫ = ⟪x, h x⟫ + ‖R Dᵀ x‖² + b ‖Q x‖²`.
 * `CoreLean.WilsonLoop.IsLandauGaugeSetting.inner_landauOperator_pos`,
   `IsLandauGaugeSetting.isUnit_landauOperator`: **`Δ_𝖺` is positive definite**, and invertible, in
@@ -224,6 +227,34 @@ theorem isSymmetricProjection_landauProjection (hΔ : IsUnit (constraintLaplacia
     (hP : Function.Surjective P) : (landauProjection D P a).IsSymmetricProjection := by
   rw [landauProjection_eq_starProjection hΔ hP]
   exact Submodule.isSymmetricProjection_starProjection _
+
+/-! ### The gauge function `λ_A` -/
+
+/-- `Δ'_𝖺 λ_A = R Dᵀ A`. -/
+theorem constraintLaplacian_landauGaugeParameter (hΔ : IsUnit (constraintLaplacian D P a)) (A : X) :
+    constraintLaplacian D P a (landauGaugeParameter D P a A) =
+      landauProjection D P a (D.adjoint A) :=
+  LinearMap.congr_fun (Ring.mul_inverse_cancel _ hΔ) _
+
+/-- **`P λ_A = 0`** (Core, the remark after `def:landau-operators`: "`Q'G'R = 0`"): the values of
+`R` are in `Δ'_𝖺(ker P)` (`landauProjection_eq_starProjection`). -/
+theorem apply_landauGaugeParameter (hΔ : IsUnit (constraintLaplacian D P a))
+    (hP : Function.Surjective P) (A : X) : P (landauGaugeParameter D P a A) = 0 := by
+  obtain ⟨y, hy, hyA⟩ : landauProjection D P a (D.adjoint A) ∈
+      (ker P).map (constraintLaplacian D P a) := by
+    rw [landauProjection_eq_starProjection hΔ hP]
+    exact Submodule.starProjection_apply_mem _ _
+  rw [← constraintLaplacian_landauGaugeParameter hΔ] at hyA
+  rwa [← ((Module.End.isUnit_iff _).1 hΔ).1 hyA]
+
+/-- **The gauge function of a residual gauge direction**: `λ_{Dy} = y` for `P y = 0`, since
+`DᵀD y = Δ'_𝖺 y` is in the range of `R`. -/
+theorem landauGaugeParameter_apply_of_apply_eq_zero (hΔ : IsUnit (constraintLaplacian D P a))
+    {y : Y} (hy : P y = 0) : landauGaugeParameter D P a (D y) = y := by
+  rw [landauGaugeParameter, LinearMap.comp_apply, LinearMap.comp_apply,
+    ← constraintLaplacian_apply_of_apply_eq_zero (a := a) hy,
+    landauProjection_constraintLaplacian hΔ hy]
+  exact LinearMap.congr_fun (Ring.inverse_mul_cancel _ hΔ) y
 
 /-! ### `Δ_𝖺` -/
 

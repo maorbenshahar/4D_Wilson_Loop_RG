@@ -565,6 +565,7 @@ import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
 import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
+import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelFunctionDilation
