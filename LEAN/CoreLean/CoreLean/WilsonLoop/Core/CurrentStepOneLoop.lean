@@ -29,8 +29,12 @@ to the integrals by `S-lem:infinite-volume`, with the bounds of `S-lem:one-loop-
 
 ## Main statements
 
-* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_windowCurrentTrace` gives the symbols
-  and estimates of the two orders in the explicit traces (**sorried**).
+* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_windowVertexTrace` gives the symbols and
+  estimates of the two orders in the trace of the vertex (**sorried**).
+* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily` gives them
+  for the loop, as the one-loop integrand of the family `B ↦ Γ̃^{(j)}(1, Qᵀ B)` (**sorried**).
+* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_windowCurrentTrace` combines the two for the
+  explicit traces.
 * `ZeroCouplingSetting.exists_oneLoopFibreSymbol_windowMatrix` puts both orders
   in the convention of `S-sec:symbols` by a change of summation variable.
 * `ZeroCouplingSetting.exists_oneLoopFibreSymbol_vertex_add_loop` derives the finite
@@ -54,7 +58,7 @@ to the integrals by `S-lem:infinite-volume`, with the bounds of `S-lem:one-loop-
 
 * The finite summands are `windowVertexTrace` and `windowLoopTrace`. They use the same
   family `windowStepGamma` as the independent-current determinant. The two orders of
-  differentiation may produce different internal shifts. The only open step is to
+  differentiation may produce different internal shifts. The open steps are to
   exhibit their periodic symbols with the degree-two bounds, pointwise off `ℤψ_q`.
 * **The vertex vanishes on the gradients at every momentum**: the source's `τ(p) v(p) = 0`
   (step (e)) follows for the integral at every `θ` from the finite identity for the vertex sum.
@@ -88,27 +92,19 @@ variable (P : ZeroCouplingSetting G L)
 
 /-! ### Steps (c)–(e) on the tori of the chain -/
 
-/-- **Symbols and uniform estimates of the explicit fibre traces**
-(Supplement `S-prop:current-terms` (d), `S-eq:theta-trace`, `S-lem:one-loop-lipschitz`).
-At each character off the external subgroup, both traces are sums of terms with
-internal lines at `χ, χ + ψ_q` and at `χ - ψ_q, χ`. Each order has total degree at
-most two. The constant is uniform in the step and in the regime.
-
-The trace of the first term in the log determinant Hessian contains the second
-derivative of the operator. In a differentiated
-inverse the two orders of the insertions give the two shifts. Reading both at `χ`
-before the change of variable would require regularity at `χ = ψ_q` for the term
-with internal line `χ - ψ_q` when `2q ≠ 0`. The equalities here are pointwise, before
-any sum over characters. -/
-theorem exists_oneLoopFibreSymbol_windowCurrentTrace [ConnectedSpace G.carrier]
+/-- **Symbols and uniform estimates of the vertex on the fibres** (Supplement
+`S-prop:current-terms` (d), `S-eq:theta-trace`, `S-lem:one-loop-lipschitz`).
+At each character off the external subgroup, the trace is a sum of terms with internal lines at
+`χ, χ + ψ_q` and at `χ - ψ_q, χ`, of total degree at most two. The constant is uniform in the step
+and in the regime. -/
+theorem exists_oneLoopFibreSymbol_windowVertexTrace [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
-      ∃ τ τ' ρ ρ' : OneLoopFibreSymbol atTop (fun m ↦ (P.chainScales j m).cellNum (j + 1))
+      ∃ τ τ' : OneLoopFibreSymbol atTop (fun m ↦ (P.chainScales j m).cellNum (j + 1))
           4 (Matrix (Fin 4) (Fin 4) ℂ) 2 M,
         ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
           ∀ χ, χ ∉ AddSubgroup.zmultiples (planeWave q) →
-            P.windowVertexTrace j m q χ = τ.fibre m q χ + τ'.fibre m q (χ - planeWave q) ∧
-            P.windowLoopTrace j m q χ = ρ.fibre m q χ + ρ'.fibre m q (χ - planeWave q) := by
+            P.windowVertexTrace j m q χ = τ.fibre m q χ + τ'.fibre m q (χ - planeWave q) := by
   -- Independent check of the split on gradients against the full determinant.
   have _ := @eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop
   -- The defect along the current and the derivative of the compressed Hessian.
@@ -121,23 +117,84 @@ theorem exists_oneLoopFibreSymbol_windowCurrentTrace [ConnectedSpace G.carrier]
   have _ := @continuousAt_gaugeParameterSymbol
   -- The regular factors of the Landau gauge with one constant, used at the levels `j ≤ n + 1`.
   have _ := @exists_eventually_isLevelLandauFactors
-  -- Trace products on Bloch fibres and multiplication by regular factors.
+  -- Trace products on Bloch fibres.
   have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
+  sorry
+
+/-- **Symbols and uniform estimates of the loop on the fibres** (Supplement
+`S-prop:current-terms` (d), `S-eq:theta-trace`, `S-lem:one-loop-lipschitz`): the one-loop integrand
+(`blochFibreIntegrand`) of the family `B ↦ Γ̃^{(j)}(1, Qᵀ B)` (`windowLoopFamily`), analytic and
+covariant, at the characters off the external subgroup. It is a sum of terms with internal lines at
+`χ, χ + ψ_q` and at `χ - ψ_q, χ`, of total degree at most two, with a constant uniform in the step
+and in the regime.
+
+The trace of the first term in the log determinant Hessian contains the second
+derivative of the operator. In a differentiated
+inverse the two orders of the insertions give the two shifts. Reading both at `χ`
+before the change of variable would require regularity at `χ = ψ_q` for the term
+with internal line `χ - ψ_q` when `2q ≠ 0`. The equality here is pointwise, before
+any sum over characters. -/
+theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
+      ∃ ρ ρ' : OneLoopFibreSymbol atTop (fun m ↦ (P.chainScales j m).cellNum (j + 1))
+          4 (Matrix (Fin 4) (Fin 4) ℂ) 2 M,
+        ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
+          ∀ χ, χ ∉ AddSubgroup.zmultiples (planeWave q) →
+            blochFibreIntegrand
+                ((P.levelSets j m j le_rfl).complexStarRep
+                  (P.isTranslationInvariant_levelSets j m j le_rfl) (P.levelTranslationHom j m j)
+                  G.lieInput_of_compactSpace)
+                (RealForm.piLp (fun _ : (P.levelSets j m j le_rfl).starBonds ↦
+                  LieSpace.realForm G.lieInput_of_compactSpace) 2)
+                (Ring.inverse (P.windowLoopFamily j m 0)) (P.windowLoopFamily j m) q χ =
+              ρ.fibre m q χ + ρ'.fibre m q (χ - planeWave q) := by
+  -- The symbol of the integrand from the vertex symbols of the family, analytic and covariant.
+  have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
+  have _ := @analyticAt_windowLoopFamily
+  -- The entries are products of the covariance and the insertions of the current on the fibres at
+  -- `χ` and `ψ_q + χ`, with the two orders of the insertions in the second vertex. Of each order
+  -- the parts with the internal lines at `χ, χ + ψ_q` go to `ρ`, those at `χ - ψ_q, χ` to `ρ'`.
+  have _ := @eventually_windowLoopTrace_apply_eq_trace_blochFibre
+  -- The symbols of the factors at `U = 1`, and their products.
   have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @exists_hasFibreSymbol_chainLevelStep_one
   have _ := @exists_hasFibreSymbol_chainGaugeInvariantHessian_one
-  have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
   have _ := @IsOneLoopIntegrandSum.bilinear.{0, 0, 0, 0}
-  -- The loop is the sum of three traces of the covariance and the insertions of the current, with
-  -- the two orders of the insertions apart. Of each order the parts with the internal lines at
-  -- `χ, χ + ψ_q` go to `ρ`, those at `χ - ψ_q, χ` to `ρ'`.
-  have _ := @eventually_windowCurrentFibreForm_inr_inr
-  -- The loop is the one-loop integrand of the family `B ↦ Γ̃^{(j)}(1, Qᵀ B)`, analytic and
-  -- covariant, so that its symbol follows from vertex symbols of the family.
-  have _ := @eventually_windowLoopTrace_eq_blochFibreIntegrand
-  have _ := @eventually_windowLoopTrace_apply_eq_trace_blochFibre
-  have _ := @analyticAt_windowLoopFamily
   sorry
+
+/-- **Symbols and uniform estimates of the explicit fibre traces**
+(Supplement `S-prop:current-terms` (d), `S-eq:theta-trace`, `S-lem:one-loop-lipschitz`).
+At each character off the external subgroup, both traces are sums of terms with
+internal lines at `χ, χ + ψ_q` and at `χ - ψ_q, χ`. Each order has total degree at
+most two. The constant is uniform in the step and in the regime.
+
+The loop is `-½` times the one-loop integrand of the family `windowLoopFamily`
+(`eventually_windowLoopTrace_eq_blochFibreIntegrand`). The equalities are pointwise, before
+any sum over characters. -/
+theorem exists_oneLoopFibreSymbol_windowCurrentTrace [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
+      ∃ τ τ' ρ ρ' : OneLoopFibreSymbol atTop (fun m ↦ (P.chainScales j m).cellNum (j + 1))
+          4 (Matrix (Fin 4) (Fin 4) ℂ) 2 M,
+        ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
+          ∀ χ, χ ∉ AddSubgroup.zmultiples (planeWave q) →
+            P.windowVertexTrace j m q χ = τ.fibre m q χ + τ'.fibre m q (χ - planeWave q) ∧
+            P.windowLoopTrace j m q χ = ρ.fibre m q χ + ρ'.fibre m q (χ - planeWave q) := by
+  obtain ⟨M, hM, hv⟩ := exists_oneLoopFibreSymbol_windowVertexTrace (L := L) hsimple
+  obtain ⟨M', hM', hl⟩ :=
+    exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily (L := L) hsimple
+  have hr : ‖-(2 : ℝ)⁻¹‖ * M' ≤ M + M' := by
+    rw [norm_neg, norm_inv, Real.norm_two]
+    linarith
+  refine ⟨M + M', add_nonneg hM hM', ?_⟩
+  filter_upwards [hv, hl, eventually_windowLoopTrace_eq_blochFibreIntegrand] with P hv hl he j
+  obtain ⟨τ, τ', hτ⟩ := hv j
+  obtain ⟨ρ, ρ', hρ⟩ := hl j
+  refine ⟨τ.mono (le_add_of_nonneg_right hM'), τ'.mono (le_add_of_nonneg_right hM'),
+    (ρ.constSMul (-(2 : ℝ)⁻¹)).mono hr, (ρ'.constSMul (-(2 : ℝ)⁻¹)).mono hr, ?_⟩
+  filter_upwards [hτ, hρ] with m hτ hρ q hq χ hχ
+  exact ⟨hτ q hq χ hχ, by rw [he j m q χ hχ, hρ q hq χ hχ, smul_add]; rfl⟩
 
 /-- **The symbols of the vertex and the loop** (Supplement `S-prop:current-terms` (c)–(d),
 `S-eq:theta-trace`). The sums off the external subgroup are prescribed separately
@@ -184,7 +241,8 @@ the vertex identity from it, since `Δ̂` itself annihilates gradients.
 The leg and the finite trace formula hold for all nonzero modes, including those of
 order two (`eventually_planeWaveSymbol_eq_sum_windowCurrentTrace`). The plane-wave
 form is sesquilinear, so the external labels need not be distinct. Only the symbols
-and bounds of `exists_oneLoopFibreSymbol_windowCurrentTrace` remain open. -/
+and bounds of `exists_oneLoopFibreSymbol_windowVertexTrace` and
+`exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily` remain open. -/
 theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,

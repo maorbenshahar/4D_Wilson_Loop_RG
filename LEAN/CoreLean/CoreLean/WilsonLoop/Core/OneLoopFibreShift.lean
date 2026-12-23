@@ -6,6 +6,8 @@ import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 ## Main definitions
 
 * `OneLoopFibreSymbol.add`: the sum of two one-loop symbols of the same degree.
+* `OneLoopFibreSymbol.mono`, `OneLoopFibreSymbol.constSMul`: a one-loop symbol with a larger
+  constant, and its multiples.
 
 ## Main statements
 
@@ -36,11 +38,28 @@ variable {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {d 
   (u : OneLoopFibreSymbol l K d E D M) (v : OneLoopFibreSymbol l K d E D M')
 
 /-- Addition preserves the degree and adds the constants (`S-lem:one-loop-lipschitz`). -/
+@[simps]
 def add : OneLoopFibreSymbol l K d E D (M + M') where
   fibre a q χ := u.fibre a q χ + v.fibre a q χ
   symbol := u.symbol + v.symbol
   isSymbol := u.isSymbol.add v.isSymbol
   bound := u.bound.add v.bound
+
+/-- The same summands with a larger constant. -/
+@[simps]
+def mono (hM : M ≤ M') : OneLoopFibreSymbol l K d E D M' where
+  fibre := u.fibre
+  symbol := u.symbol
+  isSymbol := u.isSymbol
+  bound := u.bound.mono hM
+
+/-- A constant multiple of the summands, with the constant `‖r‖ M`. -/
+@[simps]
+def constSMul (r : ℝ) : OneLoopFibreSymbol l K d E D (‖r‖ * M) where
+  fibre a q χ := r • u.fibre a q χ
+  symbol := r • u.symbol
+  isSymbol := u.isSymbol.const_smul r
+  bound := u.bound.const_smul r
 
 /-- If a trace at `χ` consists of terms with internal characters `χ, χ + ψ` and
 `χ - ψ, χ`, the sum off `ℤψ` has the single symbol `u + v` with both terms read at
