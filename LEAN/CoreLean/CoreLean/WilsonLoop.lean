@@ -371,6 +371,7 @@ import CoreLean.WilsonLoop.Core.FormPullbackL2
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 import CoreLean.WilsonLoop.Core.FreeDataLog
+import CoreLean.WilsonLoop.Core.FreeDataPoincare
 import CoreLean.WilsonLoop.Core.FreeDataRegion
 import CoreLean.WilsonLoop.Core.FreeHessianBase
 import CoreLean.WilsonLoop.Core.FreeHessianComparison
