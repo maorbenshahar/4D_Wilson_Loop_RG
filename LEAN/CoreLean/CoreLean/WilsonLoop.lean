@@ -656,6 +656,7 @@ import CoreLean.WilsonLoop.Core.LevelGaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelGreenVertices
 import CoreLean.WilsonLoop.Core.LevelInsertion
+import CoreLean.WilsonLoop.Core.LevelInsertionDeriv
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
@@ -1517,6 +1518,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Even
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Factor
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.InnerApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
