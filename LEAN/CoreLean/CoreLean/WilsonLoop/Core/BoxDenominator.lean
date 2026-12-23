@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
@@ -66,7 +67,7 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
   its junk value, the field itself.  The identities for `boxRemainder` and `boxExpDensity` hold
   there too, but they are the formulas of the Core only where `V^r_Λ` exists.
 * **The choice of `γ₀`.**  Once `M` and `a` are fixed, take `γ₀` at most the positive
-  `AdmissibleConstants.boxCouplingBound` for `L`, `M` and `c₁₀`. Then `R_n ≥ L` and
+  `AdmissibleConstants.boxCouplingBound` for `L`, `M` and `c₁₀`. Then `R_n ≥ 7` and
   `eq:box-smallness` follow at every order by `lem:last-tests-conditions`.
 
 ## References
@@ -295,27 +296,23 @@ structure DenominatorHyp [NeZero N] {r : ℝ} {L : ℕ} (K : MinimiserConstants 
 
 namespace DenominatorHyp
 
-variable [NeZero N] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
+variable [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {a : AdmissibleConstants} {γ₀ : ℝ}
   {S : ParameterSystem} {ĝ : ℕ → ℝ} {𝔫 : StageNumbers S.toCubeSystem G} {n : ℕ}
   {ℓ : Label S.toCubeSystem n} {P : ROperationParams} {X : Finset (S.pi n ℓ.ord_le).Idx}
   {V : GField G (S.cellNum n)} {c₉ B₈ c₁₀ C₁₄ : ℝ}
   (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
-  (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
   (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
 
-omit [ConnectedSpace G.carrier] in
-include h hb in
+include h hb
+
 /-- The size conditions of `prop:box-background` at the order of `prop:box-denominator`,
 by Core `lem:last-tests-conditions` with the positive `c₁₀` of `prop:box-general`. -/
 theorem isBoxSmall (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀) : S.IsBoxSmall c₁₀ n :=
   h.isAdmissible.box_smallness hb.pos (h.ref_le.trans hγ) ℓ.ord_le
 
-include h hc hb
-
 /-- **`V^r_Λ` exists at the fields of `prop:box-denominator`** (Core, `prop:box-background`(i)), for
-every isometry `r`, given `R_n ≥ L` and `eq:box-smallness` at the order in question.
-This uses the owed `box_background`. -/
+every isometry `r`, given `R_n ≥ 7` and `eq:box-smallness` at the order in question. -/
 theorem hasBoxBackground_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n)
     (R : SignedPerm (Fin 4)) :
     𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
@@ -328,9 +325,9 @@ theorem hasBoxBackground_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n)
   rw [boxTestFactorAt, h.κs_eq, h.ε_eq, ENNReal.toReal_ofReal hε.le, hS.cubeTest_eq] at h1
   rw [h.κs_eq, h.ε_eq, hS.cubeTest_eq] at h2
   rw [hS.cubeTest_eq]
-  exact (box_background hr hG K hS.isMinimalOrbit eMc (hS.L_eq ▸ hS.R₂_mul_M₁_le) hc hb
+  exact (box_background hr hG K eMc (hS.L_eq ▸ hS.R₂_mul_M₁_le) hb
     S.toCubeSystem hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ 𝔫.𝔱 n ℓ P.toOperationParams X h.isSmallOld
-    S.κs S.κs_pos h.κs_le hsmall.L_le_R (S.ε n) hε hsmall.pow_sixteen_mul_ε_le
+    S.κs S.κs_pos h.κs_le hsmall.seven_le_R (S.ε n) hε hsmall.pow_sixteen_mul_ε_le
     hsmall.pow_five_mul_R_mul_ε_le V h1 h2).2.hasBoxBackground_of_isFreeDataRegion
       h.isSmallOld.isFreeDataRegion _
 
@@ -340,7 +337,7 @@ theorem boxRemainder_glue_of_isBoxSmall (hsmall : S.IsBoxSmall c₁₀ n)
     (R : SignedPerm (Fin 4)) (v : ℓ.treatedBoxBonds P X → G.carrier) :
     ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG (GField.glue _ v V) =
       ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V :=
-  Label.boxRemainder_glue hG (h.hasBoxBackground_of_isBoxSmall hc hb hsmall R) v
+  Label.boxRemainder_glue hG (h.hasBoxBackground_of_isBoxSmall hb hsmall R) v
 
 /-- The background of `prop:box-background`(i) exists at the fields of `prop:box-denominator`
 for reference couplings below the bound of Core `lem:last-tests-conditions`. -/
@@ -349,7 +346,7 @@ theorem hasBoxBackground (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀)
     𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R)
       V :=
-  h.hasBoxBackground_of_isBoxSmall hc hb (h.isBoxSmall hb hγ) R
+  h.hasBoxBackground_of_isBoxSmall hb (h.isBoxSmall hb hγ) R
 
 /-- The remainder of `prop:box-denominator` depends only on the outer field for reference
 couplings below the bound of Core `lem:last-tests-conditions`. -/
@@ -357,7 +354,7 @@ theorem boxRemainder_glue (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀)
     (R : SignedPerm (Fin 4)) (v : ℓ.treatedBoxBonds P X → G.carrier) :
     ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG (GField.glue _ v V) =
       ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V :=
-  h.boxRemainder_glue_of_isBoxSmall hc hb (h.isBoxSmall hb hγ) R v
+  h.boxRemainder_glue_of_isBoxSmall hb (h.isBoxSmall hb hγ) R v
 
 end DenominatorHyp
 

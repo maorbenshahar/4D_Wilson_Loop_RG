@@ -7,8 +7,8 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 ## Main definitions
 
-* `ParameterSystem.IsBoxSmall` collects `L ≤ R_n` and the two bounds of `eq:box-smallness`
-  at one order, independently of how the bounds are obtained.
+* `ParameterSystem.IsBoxSmall` collects `7 ≤ R_n` and the two bounds of `eq:box-smallness`
+  at one order. The Core's `L ≤ R_n` follows since `R_n` is a power of `L`.
 * `AdmissibleConstants.boxCouplingBound` is a positive cutoff on the reference couplings
   that ensures these conditions at all orders for a given `c₁₀ > 0`.
 
@@ -16,14 +16,17 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 * `AdmissibleConstants.exists_box_background_conditions` proves the box part of
   `lem:last-tests-conditions`. A single positive bound on the last reference coupling gives
-  `L ≤ R_n`, `eq:box-smallness` and the exponential condition of `prop:box-background`(ii)
+  `7 ≤ R_n`, `eq:box-smallness` and the exponential condition of `prop:box-background`(ii)
   simultaneously for every order of every admissible system with the given `L` and `M`.
 * `ParameterSystem.IsAdmissible.box_smallness` gives the three bounds for part (i) alone,
   at the positive cutoff `AdmissibleConstants.boxCouplingBound`.
 
 ## Implementation notes
 
-Write `x = log g⁻²`. The least power of `L` above `x^r` is at most `L x^r` for `x ≥ 1`.
+Write `x = log g⁻²`. At small coupling `x^r ≥ 7`, so the lower bound in
+`def:admissible`(iii) gives the three layers needed in `prop:box-background`(i), even
+without the Core's standing assumption `L ≥ 49` from `sec:cluster-expansion` onwards.
+The least power of `L` above `x^r` is at most `L x^r` for `x^r ≥ 1`.
 Thus multiplying a threshold by the cube size costs at most an increase of `r` in the
 logarithmic exponent and a factor `L`. In the other direction, `δ x^r ≥ x` eventually,
 so the exponential in part (ii) is at most `g²`. Both estimates reduce to
@@ -97,6 +100,15 @@ theorem eventually_mul_exp_le_couplingThreshold (C p : ℝ) {A δ r : ℝ}
 
 /-! ### Cube sizes in an admissible system -/
 
+/-- A cube size `R_n` greater than one is at least `L`, since it is a power of `L`
+(Core, `def:admissible`(iii), `lem:last-tests-conditions`). -/
+theorem CubeSystem.L_le_R_of_one_lt {C : CubeSystem} {n : ℕ} (hR : 1 < C.R n) :
+    C.L ≤ C.R n := by
+  apply Nat.le_self_pow
+  intro he
+  rw [CubeSystem.R, he, pow_zero] at hR
+  exact lt_irrefl _ hR
+
 namespace ParameterSystem.IsAdmissible
 
 variable {a : AdmissibleConstants} {S : ParameterSystem} {ĝ : ℕ → ℝ}
@@ -109,10 +121,8 @@ theorem L_le_R_of_one_lt_log (hn : n ≤ S.k) (hx : 1 < Real.log (ĝ n ^ (-2 : �
     S.L ≤ S.R n := by
   have hR := (Real.one_lt_rpow hx (two_pos.trans_le a.two_le_r)).trans_le
     (h.log_rpow_le_R hn)
-  apply Nat.le_self_pow
-  intro he
-  rw [CubeSystem.R, he, pow_zero, Nat.cast_one] at hR
-  exact lt_irrefl _ hR
+  apply CubeSystem.L_le_R_of_one_lt
+  exact_mod_cast hR
 
 /-- Rounding up to a power of `L` costs at most a factor `L` above one
 (Core, `def:admissible`(iii), `lem:last-tests-conditions`). -/
@@ -131,12 +141,18 @@ end ParameterSystem.IsAdmissible
 /-- **The size conditions of Core `prop:box-background`** at order `n`, including
 `eq:box-smallness`. These conditions make sense for any system of parameters. -/
 structure ParameterSystem.IsBoxSmall (S : ParameterSystem) (c₁₀ : ℝ) (n : ℕ) : Prop where
-  /-- The cube size is at least the scale factor (`prop:box-background`). -/
-  L_le_R : S.L ≤ S.R n
+  /-- Three layers have width at least `20 M₂ a_n` in `prop:box-background`(i). -/
+  seven_le_R : 7 ≤ S.R n
   /-- The first bound of `eq:box-smallness`. -/
   pow_sixteen_mul_ε_le : (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀
   /-- The second bound of `eq:box-smallness`. -/
   pow_five_mul_R_mul_ε_le : (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀
+
+/-- The scale bound of Core `prop:box-background` follows from the numerical bound on `R_n`.
+This recovers the conclusion `L ≤ R_n` of `lem:last-tests-conditions`. -/
+theorem ParameterSystem.IsBoxSmall.L_le_R {S : ParameterSystem} {c₁₀ : ℝ} {n : ℕ}
+    (h : S.IsBoxSmall c₁₀ n) : S.L ≤ S.R n :=
+  CubeSystem.L_le_R_of_one_lt (lt_of_lt_of_le (by norm_num) h.seven_le_R)
 
 namespace AdmissibleConstants
 
@@ -148,8 +164,9 @@ the order, including orders with no small and old component. -/
 theorem exists_box_smallness (hc : 0 < c₁₀) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
       S.L = L → S.M = M → ĝ S.k ≤ γ₀ → ∀ n ≤ S.k, S.IsBoxSmall c₁₀ n := by
+  have hpow := (tendsto_rpow_atTop (two_pos.trans_le a.two_le_r)).eventually_ge_atTop 7
   have hlog := (Real.tendsto_log_zpow_nhdsGT_zero_atTop (n := -2)
-    (by norm_num)).eventually_gt_atTop 1
+    (by norm_num)).eventually hpow
   have h16 := (tendsto_couplingThreshold a.A₀ a.p₀).const_mul ((M : ℝ) ^ 16)
   rw [mul_zero] at h16
   have h5 := eventually_mul_R_mul_couplingThreshold_le L a.r a.p₀
@@ -159,11 +176,12 @@ theorem exists_box_smallness (hc : 0 < c₁₀) :
   refine ⟨γ₀, hγ₀, ?_⟩
   intro S ĝ h hL hM hγ n hn
   obtain ⟨hx, hε, hRε⟩ := hsmall (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hγ)
-  refine ⟨h.L_le_R_of_one_lt_log hn hx, ?_, ?_⟩ <;> rw [h.ε_eq n hn, hM]
+  have hR : 7 ≤ S.R n := by exact_mod_cast hx.trans (h.log_rpow_le_R hn)
+  refine ⟨hR, ?_, ?_⟩ <;> rw [h.ε_eq n hn, hM]
   · exact hε
   apply hRε
   rw [← hL]
-  exact h.R_le_mul_log_rpow hn (Real.one_le_rpow hx.le (zero_le_two.trans a.two_le_r))
+  exact h.R_le_mul_log_rpow hn (le_trans (by norm_num) hx)
 
 /-- A choice of the uniform coupling bound in `lem:last-tests-conditions` for the hypotheses
 of Core `prop:box-background`(i), made once `L`, `M`, `a` and `c₁₀ > 0` are fixed.
@@ -179,7 +197,7 @@ theorem boxCouplingBound_pos (c₁₀ : ℝ) : 0 < a.boxCouplingBound L M c₁�
   · exact zero_lt_one
 
 variable {a} in
-/-- **Core `eq:box-smallness` and `R_n ≥ L`** at every order below the coupling bound of
+/-- **Core `eq:box-smallness` and `R_n ≥ 7`** at every order below the coupling bound of
 `lem:last-tests-conditions`. -/
 theorem _root_.CoreLean.WilsonLoop.ParameterSystem.IsAdmissible.box_smallness
     {S : ParameterSystem} {ĝ : ℕ → ℝ} (h : S.IsAdmissible a ĝ) (hc : 0 < c₁₀)
