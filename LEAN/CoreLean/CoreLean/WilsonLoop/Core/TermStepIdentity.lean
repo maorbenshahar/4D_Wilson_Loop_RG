@@ -257,6 +257,13 @@ theorem isStepGaugeInvariant_of_ord_zero {t : CoreTerm C G 0} (f : t.ComponentFo
 
 end DensityTerm.ComponentForm
 
+/-- **The initial weight is invariant on the fibres of every component form** in the first
+step of `lem:step-term`, by gauge invariance of the Wilson action. -/
+theorem Density.isStepGaugeInvariant_initialTerm [NeZero N] (g₀ : ℝ) (c : DensityConstants C G)
+    (hk : 0 < C.k) (f : (Density.initialTerm (C := C) (G := G) g₀).ComponentForm) :
+    f.IsStepGaugeInvariant c hk :=
+  f.isStepGaugeInvariant_of_ord_zero c hk (fun _ ↦ rfl) (Density.initialWeight_smul g₀)
+
 namespace CoreTerm
 
 open DensityTerm.ComponentForm HistoryTests

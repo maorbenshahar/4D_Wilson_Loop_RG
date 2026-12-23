@@ -663,6 +663,14 @@ theorem stateLocal_initialTerm (g₀ : ℝ) :
   fluct_eq _ _ _ := rfl
   pending_eq _ _ _ := rfl
 
+/-- Every field of the initial term has a history (`def:history`(i)) and the order-zero test
+is one, so the support hypothesis of `lem:step-term` holds for `ϱ₀`. -/
+theorem hasHistorySupport_initialTerm [NeZero N] (g₀ : ℝ) (c : DensityConstants C G) :
+    (initialTerm g₀).HasHistorySupport c := by
+  intro x _
+  rw [initialTerm_history, CoreTerm.testFunction_of_ord_zero]
+  exact ⟨Set.mem_univ _, one_ne_zero⟩
+
 /-- **`Φ` of the term of `ϱ₀` is at most `1`**: the test function of the order `0` is `1`
 (`CoreTerm.testFunction_of_ord_zero`), and the weight is at most `1`
 (`norm_initialWeight_le_one`). -/
