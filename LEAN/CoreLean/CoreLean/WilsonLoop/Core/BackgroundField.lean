@@ -50,15 +50,16 @@ definite object.
 
 ## Main statements
 
-* `CoreLean.RetainedVariational.landauCriticalField_retainedBackgroundSolution`,
-  `eq_retainedBackgroundSolution_of_landauCriticalField`: upstream's background solution is a
-  Landau critical field of the moved data, and the only one in a ball (Core `thm:critical`(i),
-  (ii)).
+* `landauCriticalField_retainedBackgroundSolution` and
+  `eq_retainedBackgroundSolution_of_landauCriticalField` give criticality and uniqueness in a
+  ball for upstream's solution (Core `thm:critical`(i), (ii)).
 * `CoreLean.RetainedVariational.exists_backgroundField`: **the background field at a regular
   base**, Core `thm:background-field`(i)–(iv), with the existence of the base (`thm:minimiser`(i))
   and the uniqueness of the Landau critical field in a ball of radius `a₅` (`thm:critical`(ii)).
 * `CoreLean.RetainedVariational.RetainedStepExistenceAt.regularField_of_criticalField`: the
   regular critical configurations of regular data lie in `𝔘(B₃ε)` (Core `thm:minimiser`(i), (ii)).
+* `isLandauFamily_backgroundField_or_eq_zero` gives `analyticAt_backgroundField`,
+  `backgroundField_zero` and `eventually_mem_lie_backgroundField` at every base.
 * `CoreLean.RetainedVariational.exists_backgroundField_spec`: the chosen field `backgroundField` is
   a Landau family, every Landau family agrees with it on the real rows near `0`, it is
   bounded by `B₆‖B‖`, it reads `B` through `𝔟_B` only, and `e^{ia₀𝓗(𝔟_B)}U₀` is a `G`-valued gauge
@@ -84,10 +85,8 @@ definite object.
   does not state; it is applied to the sequence reblocked with a fixed block size, as in
   `exists_trivialBackgroundField`.  The objects of a reblocked sequence are those of the sequence
   (`IsBackgroundFieldOn.of_retainedBaseReblock`, `admissible_retainedBaseReblock_iff`).
-* **The choice.**  `backgroundField` is chosen among the germs of Landau critical fields at `0`
-  (`IsLandauFamily`); the uniqueness of the Landau critical field in a ball makes any two agree
-  on the real rows near `0`.  The quantitative statements on the polydisc `‖B‖_∞ ≤ C_dε₁` are those
-  of `exists_backgroundField`, for the field it gives.
+* **The choice.** Uniqueness in a ball makes all Landau families agree on real rows near `0`.
+  The bounds on the polydisc `‖B‖_∞ ≤ C_dε₁` concern the field of `exists_backgroundField`.
 * **TODO.**  The Landau critical fields and the remaining lemmas on reblocked sequences could move
   to a file of their own.
 * **Not re-exported.**  Upstream's conclusion also has `𝓗 = 𝓗₁`, an identity between its internal
@@ -756,14 +755,41 @@ theorem IsBoundedLandauFamilyOn.isLandauFamily {S : SeqDom} {hG : G.LieInput}
        using h.landauCriticalField B (hB hBl)⟩
 
 open scoped Classical in
-/-- **The background field** `B ↦ 𝓗(𝔟_B)` at the base `(V₀, U₀)` (Core, `thm:background-field`(ii),
-`eq:moved-minimiser`): a Landau family (`IsLandauFamily`), chosen; `0` at the bases which
-have none.  At the bases of the theorem it is a Landau family, and on the real rows near `0` it
-does not depend on the choice (`exists_backgroundField_spec`). -/
+/-- **The background field** of Core `thm:background-field`(ii), `eq:moved-minimiser`. At the
+bases of the theorem the choice is unique on real rows near zero (`exists_backgroundField_spec`). -/
 def backgroundField (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → GLN)
     (U₀ : Config N (SequenceAverages.N0 S)) :
     (LBond S → Mat) → Form1 N (SequenceAverages.N0 S) :=
   if h : ∃ φ, IsLandauFamily S hG V₀ U₀ φ then h.choose else 0
+
+section
+variable (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+  (U₀ : Config N (SequenceAverages.N0 S))
+
+/-- The field of Core `thm:background-field`(ii) is chosen as zero if no Landau family exists. -/
+theorem isLandauFamily_backgroundField_or_eq_zero :
+    IsLandauFamily S hG V₀ U₀ (backgroundField S hG V₀ U₀) ∨ backgroundField S hG V₀ U₀ = 0 := by
+  unfold backgroundField
+  split
+  next h => exact .inl h.choose_spec
+  next => exact .inr rfl
+
+/-- The chosen field is holomorphic at zero (Core `thm:background-field`(ii)). -/
+theorem analyticAt_backgroundField : AnalyticAt ℂ (backgroundField S hG V₀ U₀) 0 :=
+  (isLandauFamily_backgroundField_or_eq_zero S hG V₀ U₀).elim (·.1) fun h ↦ h ▸ analyticAt_const
+
+/-- The chosen field vanishes at zero (Core `thm:background-field`(ii)). -/
+theorem backgroundField_zero : backgroundField S hG V₀ U₀ 0 = 0 :=
+  (isLandauFamily_backgroundField_or_eq_zero S hG V₀ U₀).elim (·.2.1) fun h ↦ congrFun h 0
+
+/-- Real rows near zero give Lie algebra values (Core `thm:background-field`(ii)). -/
+theorem eventually_mem_lie_backgroundField :
+    ∀ᶠ B in 𝓝 0, (∀ c, B c ∈ G.lie) → ∀ μ x, backgroundField S hG V₀ U₀ B μ x ∈ G.lie := by
+  rcases isLandauFamily_backgroundField_or_eq_zero S hG V₀ U₀ with h | h
+  · exact h.2.2.mono fun _ hB hr ↦ (hB hr).mem_lie
+  · rw [h]; exact .of_forall fun _ _ _ _ ↦ G.zero_mem_lie
+
+end
 
 /-- **The moved configuration in the Landau gauge** `e^{ia₀𝓗(𝔟_B)}U₀` at the base `(V₀, U₀)`
 (Core, `eq:moved-minimiser`): its transform by `w_B` is the minimiser of the moved data in the
