@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
+import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 import CoreLean.WilsonLoop.Core.TopFormAssembly
 
 /-!
@@ -97,6 +98,8 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm [Connected
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelCurrentTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
+  -- the gauge parameter of the minimiser of a transverse field, `S-lem:gauge-parameter`
+  have _ := @norm_extendHom_gaugeParameter_le
   sorry
 
 /-- **The quadratic term** `-P_T H₁ᵀ K' C_G K' H₁ P_T` satisfies `S-eq:top-vertices` (Supplement
@@ -112,6 +115,9 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm
   -- Bound the two shifted quadratic terms by duality on ker Q and Cauchy–Schwarz for C_G.
   have _ := @LinearMap.IsPositive.isGreatest_inner_constrainedCovariance.{0, 0, 0}
   have _ := @LinearMap.IsPositive.constrainedCovariance.{0, 0, 0}
+  -- the gauge parameters of the Bloch fields `Y` on the internal lines
+  have _ := @sum_norm_sq_extendHom_bondGradient_gaugeParameter_le.{0}
+  have _ := @sqrt_sum_norm_sq_extendHom_gaugeParameter_le.{0}
   sorry
 
 /-- **The mixed term** `-P_T (Hᵀ K(U, J(U)) H - H₁ᵀ K(1, J(U)) H₁) P_T` satisfies
