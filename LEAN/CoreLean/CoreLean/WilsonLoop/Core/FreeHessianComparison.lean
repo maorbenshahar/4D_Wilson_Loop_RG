@@ -61,12 +61,19 @@ theorem IsFreeHessianDisc.sub_le {f : ℂ → ℂ} {σ a₂ M : ℝ}
     (fun z hz ↦ h.norm_le z (hball z hz))).trans_eq (by field_simp)
 
 /-- The error allowed in the comparison by the second inequality of
-`eq:free-hessian-smallness`. As in the Schwarz estimate, `1` must be in
-the disc. This follows from the same inequality when `1 ≤ 16 K ℓ⁴`. -/
+`eq:free-hessian-smallness`. It also puts `1` in the disc, as `K ≥ 1` and `ℓ ≥ 1`
+for `K = C_K` (`B₁ ≥ 1`, `c₁ ≥ 1`) and `ℓ = 100 M`. -/
 theorem IsFreeHessianDisc.sub_le_of_small {f : ℂ → ℂ} {σ a₂ K d ℓ : ℝ}
     (h : IsFreeHessianDisc f σ a₂ (K * d)) (ha : 0 < a₂) (hσ : 0 ≤ σ)
-    (h₁ : σ ≤ a₂) (hd : 0 ≤ d) (hℓ : 0 < ℓ) (hsmall : 16 * K * σ * ℓ ^ 4 ≤ a₂) :
+    (hK : 1 ≤ K) (hd : 0 ≤ d) (hℓ : 1 ≤ ℓ) (hsmall : 16 * K * σ * ℓ ^ 4 ≤ a₂) :
     ‖f 1 - f 0‖ ≤ (8 * ℓ ^ 4)⁻¹ * d := by
+  have h₁ : σ ≤ a₂ := by
+    refine le_trans ?_ hsmall
+    calc σ = 1 * σ * 1 := by ring
+      _ ≤ 16 * K * σ * ℓ ^ 4 := by
+        gcongr
+        · linarith
+        · exact one_le_pow₀ hℓ
   refine (h.sub_le ha hσ h₁).trans ?_
   rw [div_le_iff₀ ha, mul_assoc _ d a₂, le_inv_mul_iff₀ (by positivity : 0 < 8 * ℓ ^ 4)]
   exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left hsmall hd)
@@ -158,7 +165,7 @@ The estimate holds for any wide union of the same grid cells. -/
 theorem exists_freeHessianComparison [CompactSpace G.carrier]
     {L M₁ R₁ : ℕ} {ϱ ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ L) (hR : 21 * L ≤ R₁)
     (hT : RetainedLandauOperatorsLargeTorusTheorem hG L M₁ R₁ ϱ ā₀ cPair c₄ cRS cDiv) :
-    ∃ a₂ δ₁ B₁ : ℝ, 0 < a₂ ∧ 0 < δ₁ ∧ 0 ≤ B₁ ∧
+    ∃ a₂ δ₁ B₁ : ℝ, 0 < a₂ ∧ 0 < δ₁ ∧ 1 ≤ B₁ ∧
     ∀ (m : ℕ), 2 ≤ m → M₁ ≤ L ^ m →
     ∀ (S : Scales), S.L = L → ∀ (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R],
     m ≤ e → R₁ ≤ R * L ^ (e - m) → ϱ ≤ ((R * L ^ e : ℕ) : ℝ) →
