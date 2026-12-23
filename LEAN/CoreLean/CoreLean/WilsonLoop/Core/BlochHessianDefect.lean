@@ -16,6 +16,8 @@ import Mathlib.Algebra.Order.BigOperators.Expect
 
 ## Main statements
 
+* `PairConcrete.hs_defect1_le` and `PairConcrete.norm_ntr_defect1_mul_le` are the estimates on one
+  bond.
 * `norm_cellHessianDefect_le` proves both estimates for arbitrary Bloch momenta.
 * `half_pairForm1_defect1_eq_card_mul_cellHessianDefect` relates the torus form, at any
   spacing, to the cell sum when the three momenta add to zero.
@@ -62,23 +64,29 @@ theorem hs_brk_le (X Y : Mat) :
       mul_le_mul_of_nonneg_right (by gcongr; exact opNorm_le_sqrt_mul_hs X) (hs_nonneg _)
     _ = _ := by ring
 
+/-- The pointwise bound of the gauge defect `X_λ(A)` of `S-eq:hessian-defect` by the values at the
+bond and its two ends. Transport by a group element preserves `hs`. -/
+theorem PairConcrete.hs_defect1_le {U : Config N n} (hU : LatticeKappa.IsGField G U)
+    (l : Form0 N n) (A : Form1 N n) (μ : Fin 4) (x : Site n) :
+    hs (defect1 U l A μ x) ≤
+      2 * Real.sqrt N * hs (A μ x) * (hs (l x) + hs (l (x + unit n μ))) := by
+  simp only [defect1, LinearMap.mk₂_apply]
+  refine (hs_sub_le' _ _).trans ?_
+  rw [hs_smul, hs_smul, Complex.norm_I, one_mul, one_mul]
+  refine (add_le_add (hs_brk_le _ _) (hs_brk_le _ _)).trans_eq ?_
+  rw [GaugeGroup.hs_Ad (hU μ x)]
+  ring
+
 /-- The contribution of a single positive bond to `S-eq:hessian-defect`, including
-the half and both endpoints. Transport by a group element preserves `hs`. -/
+the half and both endpoints. -/
 theorem PairConcrete.norm_ntr_defect1_mul_le {U : Config N n} (hU : LatticeKappa.IsGField G U)
     (j : Form1 N n) (l : Form0 N n) (A : Form1 N n) (μ : Fin 4) (x : Site n) :
     ‖(2 : ℂ)⁻¹ * ntr (defect1 U l A μ x * j μ x)‖ ≤
       Real.sqrt N * hs (j μ x) * (hs (A μ x) * (hs (l x) + hs (l (x + unit n μ)))) := by
-  have h : hs (defect1 U l A μ x) ≤ 2 * Real.sqrt N * hs (A μ x) *
-      (hs (l x) + hs (l (x + unit n μ))) := by
-    simp only [defect1, LinearMap.mk₂_apply]
-    refine (hs_sub_le' _ _).trans ?_
-    rw [hs_smul, hs_smul, Complex.norm_I, one_mul, one_mul]
-    refine (add_le_add (hs_brk_le _ _) (hs_brk_le _ _)).trans_eq ?_
-    rw [GaugeGroup.hs_Ad (hU μ x)]
-    ring
   rw [norm_mul, norm_inv, Complex.norm_ofNat]
   refine (mul_le_mul_of_nonneg_left ((norm_ntr_mul_le _ _).trans
-    (mul_le_mul_of_nonneg_right h (hs_nonneg _))) (by norm_num : (0 : ℝ) ≤ 2⁻¹)).trans_eq ?_
+    (mul_le_mul_of_nonneg_right (hs_defect1_le hU l A μ x) (hs_nonneg _)))
+      (by norm_num : (0 : ℝ) ≤ 2⁻¹)).trans_eq ?_
   ring
 
 namespace WilsonLoop
@@ -136,7 +144,7 @@ theorem cellSiteL2_le_cellBondL2 (A : Form1 N n) (μ : Fin 4) :
 
 section Bloch
 
-variable [NeZero n] {H : Type*} [AddCommGroup H] [Finite H] {ρ : H →+ Site n}
+variable [NeZero n] {H : Type*} [AddCommGroup H] {ρ : H →+ Site n}
   (c : @FundamentalChart H D (Site n) _ (AddAction.compHom _ ρ))
 
 local notation "ι" =>
@@ -144,7 +152,7 @@ local notation "ι" =>
 
 /-- Either endpoint of a positive bond gives the same estimate in `S-eq:defect-bloch`.
 The Bloch phase drops out of the norm, so the mean is unchanged by the shift `v`. -/
-private theorem expect_hs_mul_le (l : Form0 N n) (A : Form1 N n)
+private theorem expect_hs_mul_le [Finite H] (l : Form0 N n) (A : Form1 N n)
     (hl : ∀ g x, hs (l (ρ g + x)) = hs (l x)) (μ : Fin 4) (v : Site n) :
     (𝔼 t, hs (A μ (ι t)) * hs (l (ι t + v))) ≤
       min (cellSiteSup ι l * cellBondL2 ι A) (cellBondSup ι A * cellSiteL2 ι l) := by
@@ -177,7 +185,7 @@ private theorem expect_hs_mul_le (l : Form0 N n) (A : Form1 N n)
 /-- **The two bounds for the Bloch pairing** (Supplement `S-eq:defect-bloch`).
 The same pointwise constant works at every level and on every torus. The current
 and bond field may even be arbitrary on the cell. -/
-theorem norm_cellHessianDefect_le {U : Config N n} (hU : LatticeKappa.IsGField G U)
+theorem norm_cellHessianDefect_le [Finite H] {U : Config N n} (hU : LatticeKappa.IsGField G U)
     (j : Form1 N n) {l : Form0 N n} {χ : AddChar H ℂ}
     (hl : ∀ g x, l (ρ g + x) = χ g • l x) (A : Form1 N n) :
     ‖cellHessianDefect ι U j l A‖ ≤ cellDefectBound ι j l A := by
@@ -238,9 +246,7 @@ theorem half_pairForm1_defect1_eq_card_mul_cellHessianDefect [Fintype H] {U : Co
       simp only [pair0, f, ← mul_sum]
       ring
     _ = _ := by
-      rw [← Fintype.card_mul_expect f, ← Fintype.card_congr c.equiv, Fintype.card_prod,
-        c.expect_eq_of_invariant f hi]
-      push_cast
+      rw [c.sum_eq_card_smul_sum_of_invariant f hi, ← Fintype.card_mul_expect, nsmul_eq_mul]
       ring
 
 /-- **The pairing of `S-eq:defect-bloch` on the torus, per cell**, at any spacing `a`. The factor
