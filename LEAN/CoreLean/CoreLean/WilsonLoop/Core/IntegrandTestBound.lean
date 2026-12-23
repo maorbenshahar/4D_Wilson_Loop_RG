@@ -35,6 +35,7 @@ operations of the construction carry from one order to the next:
 
 ## Main definitions
 
+* `CoreTerm.HasFreshTests`: the integrand is dominated by the tests `CoreTerm.freshTest`.
 * `CoreTerm.freshTest`: the tests `χ_n(Ω_n) χ_n(freshTestRegion)` which the integrand of a term of
   a fresh density carries (Core `lem:box-tests`).
 
@@ -158,6 +159,19 @@ theorem freshTest_of_ord_zero (t : CoreTerm C G 0) (P : OperationParams) (x : t.
 theorem freshTest_mulFactor (P : OperationParams) (a : ℝ) :
     (t.mulFactor a).freshTest c P = t.freshTest c P :=
   rfl
+
+variable (t c) in
+/-- **A term of a fresh density carries its tests** (Core, `lem:box-tests`; "`Φ` is bounded",
+`def:density`(iv)): the integrand is at most a constant times the tests `CoreTerm.freshTest`.  This
+is the quantitative form of `CoreTerm.HasBoxTests`.  The new terms of a step have it
+(`Density.isBigO_integrand_term_stepOpt`). -/
+def HasFreshTests (P : OperationParams) : Prop :=
+  t.integrand =O[⊤] t.freshTest c P
+
+/-- The integrand of a term which carries the tests of a fresh density vanishes where they do. -/
+theorem HasFreshTests.freshTest_ne_zero {P : OperationParams} (h : t.HasFreshTests c P)
+    (x : t.Field) (hx : t.integrand x ≠ 0) : t.freshTest c P x ≠ 0 := fun h0 ↦
+  hx (Filter.eventually_top.1 (IsBigO.eq_zero_imp h) x h0)
 
 /-! ### The step -/
 
