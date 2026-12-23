@@ -17,6 +17,7 @@ for the `ℓ²` scalar product is `a⁴` times the gradient for the pairing.
 * `CoreLean.GaugeGroup.LieSpace.inner_eq_re_pair1_one`: `⟪f, f'⟫ = Re ⟨val f, val f'⟩_1`.
 * `CoreLean.GaugeGroup.LieSpace.re_pairForm1_valForm1L2`: `Re ⟨val f, val f'⟩_a = a⁴ ⟪f, f'⟫`
   for a real spacing `a`.
+* `GaugeGroup.LieSpace.re_wpair_valL2` computes the pairing with a projected second input.
 * `CoreLean.GaugeGroup.LieSpace.re_wpair_const_valL2`: `Re Σ_i w tr(f(i) g(i)) = w ⟪f, g⟫` for the
   weighted pairing with a constant real weight.
 * `CoreLean.GaugeGroup.LieSpace.compressL2_restrictScalars_eq_smul_adjoint`: the real compression
@@ -63,25 +64,46 @@ theorem re_pairForm1_valForm1L2 (a : ℝ) (f f' : L2 hG (Fin 4 × Site n)) :
   rw [ConcretePairing.pairForm1_apply, pair1_eq_pow_mul_pair1_one, ← Complex.ofReal_pow,
     Complex.re_ofReal_mul, inner_eq_re_pair1_one]
 
+open scoped RealInnerProductSpace
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- **The real part of `tr X A` for `X ∈ 𝔤` is the scalar product of `X` with the projection of
+`A`**, the elements of `𝔤` being Hermitian (`inner_proj`). -/
+theorem re_ntr_val_mul (X : LieSpace hG) (A : Mat) : (ntr (val X * A)).re = ⟪X, proj hG A⟫ := by
+  rw [inner_proj, traceForm_apply, (val_mem X).1]
+
+/-- **The real part of a weighted pairing with a `𝔤`-valued function**:
+`Re Σ_i w_i tr f(i) A(i) = Σ_i w_i ⟨f(i), proj A(i)⟩` for real weights `w`. -/
+theorem re_wpair_valL2 {ι : Type*} [Fintype ι] (w : ι → ℝ) (f : LieSpace.L2 hG ι) (A : ι → Mat) :
+    (ConcretePairing.wpair (fun i ↦ (w i : ℂ)) (valL2 hG ι f) A).re =
+      ∑ i, w i * ⟪f.ofLp i, proj hG (A i)⟫ := by
+  simp only [ConcretePairing.wpair_apply, Complex.re_sum, Complex.re_ofReal_mul, valL2_apply,
+    re_ntr_val_mul]
+
+/-- With constant weight the real trace pairing reads the orthogonal projection
+of the second input, even for arbitrary matrix values (Core `eq:pairing`). -/
+theorem re_wpair_const_valL2_proj {ι : Type*} [Fintype ι] (w : ℝ) (f : L2 hG ι) (A : ι → Mat) :
+    (ConcretePairing.wpair (fun _ ↦ (w : ℂ)) (valL2 hG ι f) A).re =
+      w * inner ℝ f (projL2 hG ι A) := by
+  rw [re_wpair_valL2 hG (fun _ ↦ w), PiLp.inner_apply, Finset.mul_sum]
+  rfl
+
 /-- **The weighted trace pairing of `𝔤`-valued functions with a constant real weight `w` is `w`
 times their `ℓ²` scalar product**: `Re Σ_i w tr(f(i) g(i)) = w ⟪f, g⟫` (the values are
 Hermitian). -/
 theorem re_wpair_const_valL2 {ι : Type*} [Fintype ι] (w : ℝ) (f g : L2 hG ι) :
     (ConcretePairing.wpair (fun _ ↦ (w : ℂ)) (valL2 hG ι f) (valL2 hG ι g)).re =
       w * inner ℝ f g := by
-  rw [ConcretePairing.wpair_apply, Complex.re_sum, PiLp.inner_apply, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [Complex.re_ofReal_mul, inner_def, traceForm_apply, valL2_apply, valL2_apply,
-    (isHermitian_val _).eq]
+  rw [re_wpair_const_valL2_proj, projL2_valL2]
 
 /-- **The compressions of transposes for constant weights**: if `T'` is the transpose of `T` for
-the weighted trace pairings `Σ_i a tr` and `Σ_k b tr` with constant real weights, `a ≠ 0`, and both
-preserve the `𝔤`-valued functions, then the real compression of `T'` is `b / a` times the adjoint of
-that of `T` (`re_wpair_const_valL2`). -/
+the weighted trace pairings `Σ_i a tr` and `Σ_k b tr` with constant real weights, `a ≠ 0`, then the
+real compression of `T'` is `b / a` times the adjoint of that of `T`
+(`re_wpair_const_valL2_proj`). -/
 theorem compressL2_restrictScalars_eq_smul_adjoint {ι κ : Type*} [Fintype ι] [Fintype κ]
     {T : (ι → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (κ → Matrix (Fin N) (Fin N) ℂ)}
     {T' : (κ → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] (ι → Matrix (Fin N) (Fin N) ℂ)}
-    (hT : ∀ f k, T (valL2 hG ι f) k ∈ G.lie) (hT' : ∀ g i, T' (valL2 hG κ g) i ∈ G.lie)
     {a b : ℝ} (ha : a ≠ 0)
     (h : ∀ g f, ConcretePairing.wpair (fun _ ↦ (a : ℂ)) (T' g) f =
       ConcretePairing.wpair (fun _ ↦ (b : ℂ)) g (T f)) :
@@ -90,14 +112,11 @@ theorem compressL2_restrictScalars_eq_smul_adjoint {ι κ : Type*} [Fintype ι] 
   rw [← star_trivial (b / a), ← starRingEnd_apply, ← map_smulₛₗ LinearMap.adjoint,
     LinearMap.eq_adjoint_iff]
   intro g f
-  have hX : valL2 hG ι (compressL2 hG (T'.restrictScalars ℝ) g) = T' (valL2 hG κ g) :=
-    valL2_compressL2_of_mapsTo hT' g
-  have hY : valL2 hG κ (compressL2 hG (T.restrictScalars ℝ) f) = T (valL2 hG ι f) :=
-    valL2_compressL2_of_mapsTo hT f
   have key := congrArg Complex.re (h (valL2 hG κ g) (valL2 hG ι f))
-  rw [← hX, ← hY, re_wpair_const_valL2, re_wpair_const_valL2] at key
-  rw [LinearMap.smul_apply, real_inner_smul_right, div_mul_eq_mul_div, eq_div_iff ha, mul_comm,
-    key]
+  rw [ConcretePairing.wpair_symm, re_wpair_const_valL2_proj, re_wpair_const_valL2_proj,
+    real_inner_comm _ f] at key
+  rw [LinearMap.smul_apply, real_inner_smul_right, div_mul_eq_mul_div, eq_div_iff ha, mul_comm]
+  exact key
 
 end GaugeGroup.LieSpace
 

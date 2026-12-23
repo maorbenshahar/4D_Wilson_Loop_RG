@@ -64,7 +64,7 @@ theorem levelLayerAverageAt_eq (hj : j ≤ n) (U : Config N (P.levelSize n m 0))
       LieSpace.compressL2 h𝔤 ((Qseq (P.levelSeq n m j hj) (Average.InBall P.r) Average.logU U ∘ₗ
         (LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
           (Site (P.levelSize n m 0))).toLinearMap).restrictScalars ℝ) := by
-  unfold levelLayerAverageAt PairConcrete.Data.layerAverageL2
+  unfold levelLayerAverageAt PairConcrete.layerAverageL2
   simp only [levelUnitDataAt, levelUnitData_pair, pairData, Config.cast_cast]
   exact congrArg (fun V ↦ _ ∘ₗ LieSpace.compressL2 h𝔤 ((Qseq (P.levelSeq n m j hj)
     (Average.InBall P.r) Average.logU V ∘ₗ _).restrictScalars ℝ)) (Config.cast_rfl U)

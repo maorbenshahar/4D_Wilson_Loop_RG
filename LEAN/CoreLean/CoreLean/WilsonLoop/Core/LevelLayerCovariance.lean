@@ -13,7 +13,7 @@ Core `def:landau-operators`(iv), `def:unit-form`, `eq:unit-form`, Supplement `S-
 ## Main definitions
 
 * `PairConcrete.layerCovariance` is the operator `Q G₁ Q^*` on the bonds of the layers.
-* `PairConcrete.Data.layerAverageL2` is the real compression of `Q`.
+* `PairConcrete.layerAverageL2` is the real compression of `Q`.
 * `ZeroCouplingSetting.levelLayerAverageAt` and `levelG1At` read the average and `G₁`
   on the lattices of the chain.
 * `ZeroCouplingSetting.levelLayerCovarianceAt` is its real compression in unit lattice
@@ -45,6 +45,30 @@ open GaugeGroup GaugeGroup.LieSpace Lattices SequenceIndex SequenceAverages Sequ
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
+omit [NeZero N] in
+/-- The real compression of a compressed inverse on the torus is the inverse
+of the real compression if the inverse preserves real forms. This uses reality
+only on the output of the inverse (Core `def:landau-operators`(iv)). -/
+theorem GaugeGroup.LieSpace.compressForm1L2_cinv_piF1 {n : ℕ} [NeZero n] (hG : G.LieInput)
+    {T : Module.End ℂ (Form1 N n)} (hK : IsUnit (ckern (piF1 hG Set.univ) T))
+    (hr : ∀ (f : LieSpace.L2 hG (Fin 4 × Site n)) μ x,
+      cinv (piF1 hG Set.univ) T (valForm1L2 hG n f) μ x ∈ G.lie) :
+    compressForm1L2 hG ((cinv (piF1 hG Set.univ) T).restrictScalars ℝ) =
+      Ring.inverse (compressForm1L2 hG ((piF1 hG Set.univ ∘ₗ T).restrictScalars ℝ)) := by
+  let D := compressForm1L2 hG ((piF1 hG Set.univ ∘ₗ T).restrictScalars ℝ)
+  let F := compressForm1L2 hG ((cinv (piF1 hG Set.univ) T).restrictScalars ℝ)
+  have he : D * F = 1 := by
+    refine LinearMap.ext fun f ↦ ?_
+    rw [mul_apply_eq_comp, one_apply_eq_self]
+    unfold D F
+    simp only [compressForm1L2, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+      valForm1L2_projForm1L2_of_mem (hG := hG) (hr f)]
+    rw [P_T_cinv (piF1_idem hG _) hK,
+      piF1_univ_valForm1L2, projForm1L2_valForm1L2]
+  have hu : IsUnit D :=
+    isUnit_of_mul_isUnit_left (y := F) (by rw [he]; exact isUnit_one)
+  exact hu.mul_left_cancel (he.trans (Ring.mul_inverse_cancel _ hu).symm)
+
 namespace PairConcrete
 
 /-- The covariance `Q G₁ Q^*` whose compressed inverse enters `H₁` and the block term
@@ -59,15 +83,6 @@ theorem blockFormInverse_eq (S : SeqDom) (hG : G.LieInput) (d : Data S N) :
     blockFormInverse hG S d = cinv (piFun hG (LBond S)) (layerCovariance S hG d) :=
   rfl
 
-/-- The real compression of the old-sequence average `Q` (Core `def:operators`(i)).
-This is the compression in `Lattices.SeqDom.IsFull.compressL2_Qseq_one`, with the
-fine input read as a form by currying. The weight enters the transpose. -/
-def Data.layerAverageL2 {S : SeqDom} (d : Data S N) (hG : G.LieInput) :
-    LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)) →ₗ[ℝ] LieSpace.L2 hG (LBond S) :=
-  compressL2 hG ((Qseq S d.inN d.log d.U ∘ₗ
-    (LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
-      (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ)
-
 /-- The real Green operator is a right inverse on the torus. The retained
 reality theorem applies to the output of the Green operator (Supplement
 `S-eq:g-one-inverse`). -/
@@ -77,22 +92,47 @@ theorem Data.compressForm1L2_G1 {S : SeqDom} {d : Data S N} (hG : G.LieInput)
     compressForm1L2 hG ((G1 S hG d).restrictScalars ℝ) =
       Ring.inverse (compressForm1L2 hG ((piF1 hG d.ΩD ∘ₗ (DA S hG d -
         DeltaPi S hG d - Delta2pi S hG d)).restrictScalars ℝ)) := by
-  let T := compressForm1L2 hG ((piF1 hG d.ΩD ∘ₗ (DA S hG d -
-    DeltaPi S hG d - Delta2pi S hG d)).restrictScalars ℝ)
-  let F := compressForm1L2 hG ((G1 S hG d).restrictScalars ℝ)
-  have he : T * F = 1 := by
-    refine LinearMap.ext fun f ↦ ?_
-    rw [mul_apply_eq_comp, one_apply_eq_self]
-    unfold T F
-    have hm := (hr.dirichletG1_mem _ ⟨piF1_univ_valForm1L2 hG f, valForm1L2_apply_mem f⟩).2
-    rw [ha.dirichletG1_univ hG haa hΩ] at hm
-    simp only [compressForm1L2, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-      valForm1L2_projForm1L2_of_mem (hG := hG) hm]
-    rw [G1, P_T_cinv (piF1_idem hG _) hK.isUnit_G1, hΩ,
-      piF1_univ_valForm1L2, projForm1L2_valForm1L2]
-  have hu : IsUnit T :=
-    isUnit_of_mul_isUnit_left (y := F) (by rw [he]; exact isUnit_one)
-  exact hu.mul_left_cancel (he.trans (Ring.mul_inverse_cancel _ hu).symm)
+  have hk := hK.isUnit_G1
+  rw [hΩ] at hk
+  rw [G1, hΩ]
+  refine compressForm1L2_cinv_piF1 hG hk fun f ↦ ?_
+  have hm := (hr.dirichletG1_mem _ ⟨piF1_univ_valForm1L2 hG f, valForm1L2_apply_mem f⟩).2
+  rw [ha.dirichletG1_univ hG haa hΩ, G1, hΩ] at hm
+  exact hm
+
+namespace Data
+
+variable {S : SeqDom} {hG : G.LieInput} {d : Data S N}
+
+private theorem layer_mem (ha : d.AgreesWithHolomorphic)
+    (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
+    (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J) :
+    ∀ f : LieSpace.L2 hG (LBond S),
+      (∀ μ x, piF1 hG Set.univ (QseqStar S d.inN d.log d.U (valL2 hG _ f)) μ x ∈ G.lie) ∧
+      (∀ μ x, G1 S hG d (QseqStar S d.inN d.log d.U (valL2 hG _ f)) μ x ∈ G.lie) := by
+  intro f
+  have hg := ha.dirichletG1_univ hG haa hΩ
+  unfold AgreesWithHolomorphic at ha
+  have hQ := piF1_QseqStar_mem_retainedRealForms (S := S) hG Set.univ d.U
+    (fun A hA ↦ hr.Qseq_mem_lie A hA.2) _ (valL2_apply_mem f)
+  rw [← ha.QseqStar_eq] at hQ
+  have hf := (hr.dirichletG1_mem _ hQ).2
+  rw [dirichletG1, cinv_P (piF1_idem hG _)] at hf
+  rw [← hg]
+  exact ⟨hQ.2, hf⟩
+
+/-- Reality of the layer covariance at a real pair (Core `def:landau-operators`(iv)).
+The sequence need not be full. -/
+theorem preservesLie_layerCovariance (ha : d.AgreesWithHolomorphic)
+    (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
+    (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J) :
+    PreservesLie G (layerCovariance S hG d) := by
+  have hm := layer_mem ha haa hΩ hr
+  unfold AgreesWithHolomorphic at ha
+  rw [layerCovariance, ha.Qseq_eq]
+  exact (preservesLie_iff_valL2 hG).2 fun f ↦ hr.Qseq_mem_lie _ (hm f).2
+
+end Data
 
 end PairConcrete
 
@@ -102,61 +142,27 @@ variable {S : SeqDom} {p : ℕ} (h : S.IsFull p) {hG : G.LieInput} {d : PairConc
 
 include h
 
-/-- The projected transpose of the average on a full sequence (Core
-`def:landau-operators`(ii)). The weight is the ratio of the volume elements.
-Only the projection of `Q^*` needs to be real. -/
-theorem piF1_QseqStar_valL2 (f : LieSpace.L2 hG (LBond S))
-    (hr : ∀ μ x, piF1 hG Set.univ (QseqStar S d.inN d.log d.U (valL2 hG _ f)) μ x ∈ G.lie) :
-    piF1 hG Set.univ (QseqStar S d.inN d.log d.U (valL2 hG _ f)) =
-      valForm1L2 hG _ (((S.L : ℝ) ^ p) ^ 4 • (d.layerAverageL2 hG).adjoint f) := by
-  let A := piF1 hG Set.univ (QseqStar S d.inN d.log d.U (valL2 hG _ f))
-  have he : valForm1L2 hG _ (projForm1L2 hG _ A) = A := valForm1L2_projForm1L2_of_mem hr
-  refine he.symm.trans (congrArg _ (ext_inner_right ℝ fun g ↦ ?_))
-  have hk := re_pairForm1_valForm1L2 hG (a0 S) (projForm1L2 hG _ A) g
-  rw [he] at hk
-  unfold A at hk
-  rw [CriticalSequence.piF1_symm, piF1_univ_valForm1L2,
-    QseqStar_spec, h.re_pairLB_valL2] at hk
-  rw [real_inner_smul_left, LinearMap.adjoint_inner_left, ← sp_div_a0 S p,
-    div_pow, div_mul_eq_mul_div, eq_div_iff (pow_pos (a0_pos S) 4).ne', mul_comm]
-  exact hk.symm
-
-/-- On the torus, at a real pair with the two choices of averages agreeing on the
-cones, `Q G₁ Q^*` preserves `𝔤` and its compression is the product of the real
-operators with the weight of the transpose (Core `def:landau-operators`(iv)).
-The projection in front of `Q^*` is harmless because `G₁` is a compressed inverse. -/
+/-- On the torus the compression of `Q G₁ Q^*` factors through the real operators
+with the weight of the transpose (Core `def:landau-operators`(iv)). The projection
+in front of `Q^*` is harmless because `G₁` is a compressed inverse. -/
 theorem compressL2_layerCovariance (ha : d.AgreesWithHolomorphic)
     (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
     (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J) :
-    PreservesLie G (PairConcrete.layerCovariance S hG d) ∧
-      compressL2 hG ((PairConcrete.layerCovariance S hG d).restrictScalars ℝ) =
-        ((S.L : ℝ) ^ p) ^ 4 • (d.layerAverageL2 hG ∘ₗ
+    compressL2 hG ((PairConcrete.layerCovariance S hG d).restrictScalars ℝ) =
+        ((S.L : ℝ) ^ p) ^ 4 • (PairConcrete.layerAverageL2 S hG d ∘ₗ
           compressForm1L2 hG ((PairConcrete.G1 S hG d).restrictScalars ℝ) ∘ₗ
-          (d.layerAverageL2 hG).adjoint) := by
-  have hg := ha.dirichletG1_univ hG haa hΩ
-  unfold PairConcrete.Data.AgreesWithHolomorphic at ha
-  have hQ := piF1_QseqStar_mem_retainedRealForms (S := S) hG Set.univ d.U
-    (fun A hA ↦ hr.Qseq_mem_lie A hA.2)
-  rw [← ha.QseqStar_eq] at hQ
-  have hF (f : LieSpace.L2 hG (LBond S)) :
-      ∀ μ x, PairConcrete.G1 S hG d (QseqStar S d.inN d.log d.U (valL2 hG _ f)) μ x ∈ G.lie := by
-    have hf := (hr.dirichletG1_mem _ (hQ _ (valL2_apply_mem f))).2
-    rw [dirichletG1, cinv_P (piF1_idem hG _)] at hf
-    rw [← hg]
-    exact hf
-  constructor
-  · rw [PairConcrete.layerCovariance, ha.Qseq_eq]
-    exact (preservesLie_iff_valL2 hG).2 fun f ↦ hr.Qseq_mem_lie _ (hF f)
+          (PairConcrete.layerAverageL2 S hG d).adjoint) := by
   refine LinearMap.ext fun f ↦ ?_
-  have ht := h.piF1_QseqStar_valL2 (d := d) f (hQ _ (valL2_apply_mem f)).2
+  obtain ⟨hQ, hF⟩ := PairConcrete.Data.layer_mem ha haa hΩ hr f
+  have ht := h.piF1_QseqStar_valL2 hG (d := d) f hQ
   rw [← hΩ] at ht
   have he : valForm1L2 hG _ (((S.L : ℝ) ^ p) ^ 4 •
       compressForm1L2 hG ((PairConcrete.G1 S hG d).restrictScalars ℝ)
-        ((d.layerAverageL2 hG).adjoint f)) =
+        ((PairConcrete.layerAverageL2 S hG d).adjoint f)) =
       PairConcrete.G1 S hG d (QseqStar S d.inN d.log d.U (valL2 hG _ f)) := by
     rw [← map_smul, compressForm1L2, LinearMap.comp_apply, LinearMap.comp_apply, ← ht,
       LinearMap.restrictScalars_apply, PairConcrete.G1, cinv_P (piF1_idem hG _)]
-    exact valForm1L2_projForm1L2_of_mem (hF f)
+    exact valForm1L2_projForm1L2_of_mem hF
   rw [LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← map_smul]
   exact congrArg (fun A ↦ projL2 hG _ (Qseq S d.inN d.log d.U A)) he.symm
 
@@ -171,12 +177,8 @@ theorem Lattices.SeqDom.IsFull.compressL2_blockOperator
     compressL2 hG ((PairConcrete.blockOperator hG S d).restrictScalars ℝ) =
       Ring.inverse (compressL2 hG ((PairConcrete.layerCovariance S hG d).restrictScalars ℝ)) -
         (d.aa / sp S.L S.k p ^ 2) • LinearMap.id := by
-  rw [PairConcrete.blockOperator, show (PairConcrete.blockFormInverse hG S d -
-      PairConcrete.constraintMul S d).restrictScalars ℝ =
-      (PairConcrete.blockFormInverse hG S d).restrictScalars ℝ -
-      (PairConcrete.constraintMul S d).restrictScalars ℝ from rfl, compressL2_sub,
-    h.compressL2_constraintMul hG, PairConcrete.blockFormInverse_eq]
-  exact congrArg (· - _) (compressL2_cinv_piFun hG hT)
+  rw [h.compressL2_blockOperator_eq_sub hG, PairConcrete.blockFormInverse_eq,
+    compressL2_cinv_piFun hG hT]
 
 open MultiscaleAverages in
 /-- On a full sequence of order `p`, the operator of the first term of Core `eq:unit-form`
@@ -351,7 +353,7 @@ def levelLayerAverageAt (V : Config N (P.levelSize n m 0)) :
       LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelFineSize n m j)) :=
   (((P.isFull_levelSeq n m j hj).lbondL2 h𝔤).trans
     (P.levelUnitForm1L2 n m j hj).symm).toLinearMap ∘ₗ
-      (P.levelUnitDataAt n m j hj V).pair.layerAverageL2 (S := P.levelSeq n m j hj) h𝔤
+      PairConcrete.layerAverageL2 (P.levelSeq n m j hj) h𝔤 (P.levelUnitDataAt n m j hj V).pair
 
 /-- The real compression of `G₁` on the fine lattice at the pair `(V, J(V))` of the
 old sequence (Core `def:landau-operators`(iv)). -/
@@ -392,7 +394,7 @@ theorem levelLayerCovarianceAt_eq_product {V : Config N (P.levelSize n m 0)}
     P.levelLayerCovarianceAt n m j hj V = ((P.chainScales n m).spacing j ^ 2)⁻¹ •
         ((L : ℝ) ^ j) ^ 4 • (P.levelLayerAverageAt n m j hj V ∘ₗ P.levelG1At n m j hj V ∘ₗ
           (P.levelLayerAverageAt n m j hj V).adjoint) := by
-  obtain ⟨_, he⟩ := (P.isFull_levelSeq n m j hj).compressL2_layerCovariance
+  have he := (P.isFull_levelSeq n m j hj).compressL2_layerCovariance
     (d := (P.levelUnitDataAt n m j hj V).pair) ha rfl rfl hr
   rw [levelLayerCovarianceAt, he, map_smul, LinearIsometryEquiv.conj_comp_comp_adjoint]
   rfl
