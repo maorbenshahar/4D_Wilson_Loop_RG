@@ -11,8 +11,9 @@ of forms. No restriction to a Bloch coset or regularisation of the gauge paramet
 
 ## Main statements
 
-* `analyticFamilyAt_expField_cast` gives the chart on the fine lattice of the torus.
-  `analyticAt_levelUnitDataAt_expField` transfers analyticity to the chart. For operators this gives
+* `expField_cast_zero`, `analyticFamilyAt_expField_cast` and `isGField_expField_cast` give the
+  value at zero, analyticity and membership in `G` of the chart on the fine lattice of the torus.
+* `analyticAt_levelUnitDataAt_expField` transfers analyticity to the chart. For operators this gives
   `analyticAt_bareMapFamily_of_analyticAt_levelUnitData`.
 * `analyticAt_bareMapFamily_unitFormBlock` and `analyticAt_bareMapFamily_unitFormCurrent`
   give real analyticity at `0` of the operators of the first two terms along `z ↦ e^{iz}`.
@@ -31,8 +32,7 @@ on any bond set by extending by zero and compressing to Lie algebra values.
 * Supplement `S-sec:symbols`, `S-prop:current-terms`(c).
 -/
 
-open Filter
-open scoped Topology Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -44,15 +44,26 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 variable (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
 
-/-- **The exponential chart read at the size of the torus** (Core `thm:unit-lattice`(iii)).
-It is an analytic family of configurations through `1` with values in `G`. -/
+/-- The exponential chart on the torus sends zero to the trivial configuration
+(Core `thm:unit-lattice`(iii)). -/
+theorem expField_cast_zero :
+    (expField G.lieInput_of_compactSpace 1 0).toConfig.cast (P.chainScales n m).size_eq_nn.symm =
+      1 := by
+  rw [expField_zero, GField.toConfig_one, Config.cast_one]
+
+/-- The exponential chart on the torus is analytic at zero (Core `thm:unit-lattice`(iii)). -/
 theorem analyticFamilyAt_expField_cast :
-    let U := fun z : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace ↦
-      (expField G.lieInput_of_compactSpace 1 z).toConfig.cast (P.chainScales n m).size_eq_nn.symm
-    U 0 = 1 ∧ Config.AnalyticFamilyAt U 0 ∧ ∀ᶠ z in 𝓝 0, LatticeKappa.IsGField G (U z) :=
-  ⟨by simp only [expField_zero, GField.toConfig_one, Config.cast_one],
-    (analyticFamilyAt_expField G.lieInput_of_compactSpace 1 0).cast _,
-    .of_forall fun z ↦ (LatticeKappa.isGField_cast _).2 (GField.isGField_toConfig _)⟩
+    Config.AnalyticFamilyAt (fun z ↦ (expField G.lieInput_of_compactSpace 1 z).toConfig.cast
+      (P.chainScales n m).size_eq_nn.symm) 0 :=
+  (analyticFamilyAt_expField G.lieInput_of_compactSpace 1 0).cast _
+
+/-- The exponential chart takes values in `G` on the whole field space
+(Core `thm:unit-lattice`(iii)). -/
+theorem isGField_expField_cast
+    (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
+    LatticeKappa.IsGField G ((expField G.lieInput_of_compactSpace 1 z).toConfig.cast
+      (P.chainScales n m).size_eq_nn.symm) :=
+  (LatticeKappa.isGField_cast _).2 (GField.isGField_toConfig _)
 
 /-- **Pass from analytic families of configurations to the exponential chart** (Core
 `thm:unit-lattice`(iii)). On the torus the chart is still analytic after the change of size
@@ -65,8 +76,7 @@ theorem analyticAt_levelUnitDataAt_expField {F : Type*} [NormedAddCommGroup F] [
     AnalyticAt ℝ (fun z ↦ f (P.levelUnitDataAt n m j hj
       (expField G.lieInput_of_compactSpace 1 z).toConfig)) 0 := by
   simp only [levelUnitDataAt_eq]
-  obtain ⟨h1, hU, -⟩ := P.analyticFamilyAt_expField_cast n m
-  exact hf hU h1
+  exact hf (P.analyticFamilyAt_expField_cast n m) (P.expField_cast_zero n m)
 
 /-- **An analytic family of forms at the trivial configuration gives an analytic bare
 operator** (Core `thm:unit-lattice`(iii)). Read the fine configurations of the exponential chart

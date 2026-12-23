@@ -18,8 +18,9 @@ with `D_𝒪` injective at `B = 0`.
 
 ## Main statements
 
-* `ZeroCouplingSetting.analyticAt_chainLandauConfig` gives analyticity at zero, the value
-  there and membership in `G` near zero for every setting.
+* `ZeroCouplingSetting.chainLandauConfig_zero`, `analyticAt_chainLandauConfig` and
+  `eventually_isGField_chainLandauConfig` give the value at zero, analyticity there and
+  membership in `G` near zero for every setting.
 * `eventually_analyticAt_chainLandauConfig`, `eventually_analyticAt_towerConfig_chainLandauConfig`:
   `U(B)` is real analytic in `B` at `0`, where it is `1`.
 * `eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`: **the closed form of
@@ -41,52 +42,83 @@ namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup MultiscaleAverages SequenceIndex RetainedVariational
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The chosen configuration in the Landau gauge is analytic through `1` and locally
-`G`-valued** (Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). These local
-properties hold for every setting. Where a Landau family exists, use its defining properties
-on the real rows. Otherwise `backgroundField` is defined to be zero, giving the constant
-configuration `1`. This makes no existence or criticality claim outside the regime. -/
-theorem ZeroCouplingSetting.analyticAt_chainLandauConfig (P : ZeroCouplingSetting G L) (n m : ℕ) :
-    P.chainLandauConfig n m 0 = 1 ∧ Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0 ∧
-      ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B) := by
+/-- The choice in Core `thm:background-field`(ii) at the trivial base. If no Landau family
+exists, `backgroundField` is zero by definition. No criticality is asserted in that case. -/
+private theorem isTrivialLandauFamily_or_eq_zero (S : Lattices.SeqDom) (hG : G.LieInput) :
+    IsTrivialLandauFamily S hG (trivialLandauField S hG) ∨ trivialLandauField S hG = 0 := by
+  unfold trivialLandauField backgroundField
+  split
+  next h => exact .inl h.choose_spec
+  next => exact .inr rfl
+
+variable [CompactSpace G.carrier] {L : ℕ}
+
+namespace ZeroCouplingSetting
+
+variable (P : ZeroCouplingSetting G L) (n m : ℕ)
+
+/-- **The chosen Landau configuration at zero is trivial** on every torus
+(Core `thm:background-field`(ii), `eq:moved-minimiser`). -/
+@[simp]
+theorem chainLandauConfig_zero : P.chainLandauConfig n m 0 = 1 := by
   set D := P.chainTorus n m
-  let φ := trivialLandauField D.toSeqDom G.lieInput_of_compactSpace
-  have hφ : AnalyticAt ℂ φ 0 ∧ φ 0 = 0 ∧
-      ∀ᶠ Y in 𝓝 0, (∀ c, Y c ∈ G.lie) → ∀ μ x, φ Y μ x ∈ G.lie := by
-    unfold φ trivialLandauField backgroundField
-    split
-    next h =>
-      obtain ⟨han, h0, hc⟩ := h.choose_spec
-      exact ⟨han, h0, hc.mono fun _ hY hlie ↦ (hY hlie).mem_lie⟩
-    next => exact ⟨analyticAt_const, rfl, .of_forall fun _ _ _ _ ↦ G.zero_mem_lie⟩
-  obtain ⟨han, h0, hlie⟩ := hφ
-  -- the configuration in the Landau gauge of the rows `Y`
+  have h0 : trivialLandauField D.toSeqDom G.lieInput_of_compactSpace 0 = 0 := by
+    rcases isTrivialLandauFamily_or_eq_zero D.toSeqDom G.lieInput_of_compactSpace with h | h
+    · exact h.2.1
+    · rw [h]
+      rfl
+  change (trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace
+    (D.layerRows G.lieInput_of_compactSpace (n + 1) 0)).cast D.size_eq_N0.symm = 1
+  simp only [map_zero, trivialLandauConfig, h0, smul_zero, AverageHolo.moveC_zero,
+    RelativeAverage.oneC_eq_one, Config.cast_one]
+
+/-- **The chosen Landau configuration is real analytic at zero** on every torus
+(Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). The rows of the real
+field depend linearly on it, and the Landau field is holomorphic in those rows. -/
+theorem analyticAt_chainLandauConfig : Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0 := by
+  set D := P.chainTorus n m
+  have han : AnalyticAt ℂ (trivialLandauField D.toSeqDom G.lieInput_of_compactSpace) 0 := by
+    rcases isTrivialLandauFamily_or_eq_zero D.toSeqDom G.lieInput_of_compactSpace with h | h
+    · exact h.1
+    · rw [h]
+      exact analyticAt_const
   let W : (LBond D.toSeqDom → Mat) → Config N (P.chainScales n m).size := fun Y ↦
     (trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace Y).cast D.size_eq_N0.symm
-  have hW : ∀ σ w, AnalyticAt ℂ (fun Y ↦ ((W Y σ w : GLN) : Mat)) 0 := fun σ w ↦ by
+  intro σ w
+  have hW : AnalyticAt ℂ (fun Y ↦ ((W Y σ w : GLN) : Mat)) 0 := by
     simp only [W, Config.cast_apply, trivialLandauConfig]
     exact (RelativeAverage.moveC_analyticAt _ _ σ _).comp
       (han.const_smul (c := PairConcrete.aC D.toSeqDom))
-  refine ⟨?_, fun σ w ↦ ?_, ?_⟩
-  · change W (D.layerRows G.lieInput_of_compactSpace (n + 1) 0) = 1
-    dsimp only [φ] at h0
-    simp only [map_zero, W, trivialLandauConfig, h0, smul_zero, AverageHolo.moveC_zero,
-      RelativeAverage.oneC_eq_one, Config.cast_one]
-  · exact ((hW σ w).restrictScalars (𝕜 := ℝ)).comp_of_eq
-      ((D.layerRows G.lieInput_of_compactSpace (n + 1)).analyticAt 0) (map_zero _)
-  · have ht := (D.layerRows G.lieInput_of_compactSpace (n + 1)).continuous.tendsto' 0 0
-      (map_zero _)
-    filter_upwards [ht.eventually hlie] with B hB
-    have hA := hB fun c ↦ DomainSeq.lieRows_mem_lie _ c
-    apply (LatticeKappa.isGField_cast D.size_eq_N0.symm).2
-    intro μ x
-    exact G.carrier.mul_mem (RelativeAverage.exp_mem_of_lie G (G.smul_mem_lie (hA μ x) _))
-      G.carrier.one_mem
+  exact (hW.restrictScalars (𝕜 := ℝ)).comp_of_eq
+    ((D.layerRows G.lieInput_of_compactSpace (n + 1)).analyticAt 0) (map_zero _)
+
+/-- **The chosen Landau configuration takes values in `G` near zero** on every torus
+(Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). For real rows the field
+takes values in the Lie algebra, also when the chosen field is zero. -/
+theorem eventually_isGField_chainLandauConfig :
+    ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B) := by
+  set D := P.chainTorus n m
+  have hlie : ∀ᶠ Y in 𝓝 0, (∀ c, Y c ∈ G.lie) → ∀ μ x,
+      trivialLandauField D.toSeqDom G.lieInput_of_compactSpace Y μ x ∈ G.lie := by
+    rcases isTrivialLandauFamily_or_eq_zero D.toSeqDom G.lieInput_of_compactSpace with h | h
+    · exact h.2.2.mono fun _ hY hreal ↦ (hY hreal).mem_lie
+    · rw [h]
+      exact .of_forall fun _ _ _ _ ↦ G.zero_mem_lie
+  have ht := (D.layerRows G.lieInput_of_compactSpace (n + 1)).continuous.tendsto' 0 0
+    (map_zero _)
+  filter_upwards [ht.eventually hlie] with B hB
+  have hA := hB fun c ↦ DomainSeq.lieRows_mem_lie _ c
+  apply (LatticeKappa.isGField_cast D.size_eq_N0.symm).2
+  intro μ x
+  exact G.carrier.mul_mem (RelativeAverage.exp_mem_of_lie G (G.smul_mem_lie (hA μ x) _))
+    G.carrier.one_mem
+
+end ZeroCouplingSetting
 
 /-- The value and analyticity of the configuration in the regime
 (Supplement `S-lem:top-taylor`). -/
@@ -94,8 +126,7 @@ theorem eventually_analyticAt_chainLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       P.chainLandauConfig n m 0 = 1 ∧
         ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0 :=
-  .of_forall fun P n m ↦
-    ⟨(P.analyticAt_chainLandauConfig n m).1, (P.analyticAt_chainLandauConfig n m).2.1⟩
+  .of_forall fun P n m ↦ ⟨P.chainLandauConfig_zero n m, P.analyticAt_chainLandauConfig n m⟩
 
 /-- **`U(B)` read on the tower is real analytic in `B` at `0`, where it is `1`**
 (`eventually_analyticAt_chainLandauConfig`; the tower reads the configuration through
