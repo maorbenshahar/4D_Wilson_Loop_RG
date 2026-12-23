@@ -388,12 +388,11 @@ on each side. A form supported on bonds meeting the box and zero on the bonds en
 direction `0` is bounded by its circulations on all positive plaquettes of the torus.
 The other two side lengths are unrestricted. -/
 theorem entry_poincare_box {B : Fin 4 × Site m → E} {ℓ : ℕ}
-    (hℓm : max (ℓv 0) (ℓv 1) < m) (hℓ : max (ℓv 0) (ℓv 1) ≤ ℓ) (h₂ : 2 ≤ ℓ)
+    (hm₀ : ℓv 0 < m) (hm₁ : ℓv 1 < m)
+    (h₀ : ℓv 0 ≤ ℓ) (h₁ : ℓv 1 ≤ ℓ) (h₂ : 2 ≤ ℓ)
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (hentry : ∀ x ∈ Cubes.box x₀ ℓv, B (0, x - unit m 0) = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curlSum B := by
-  obtain ⟨hm₀, hm₁⟩ := max_lt_iff.mp hℓm
-  obtain ⟨h₀, h₁⟩ := max_le_iff.mp hℓ
   let C := circG (Function.curry B) 0
   let F (ν : Fin 4) := ∑ x, ‖B (ν, x)‖ ^ 2
   let D (ν : Fin 4) := ∑ x, ‖C ν x‖ ^ 2

@@ -31,11 +31,12 @@ theorem entry_poincare_of_pointsIn_eq_box (S : Scales) {E : Type*} [NormedAddCom
     {n : ℕ} {hn : n ≤ S.k} {Λ : Finset (Site S.size)}
     {B : Fin 4 × Site (S.cellNum n) → E} {x₀ : Site (S.cellNum n)} {ℓv : Fin 4 → ℕ} {ℓ : ℕ}
     (hbox : (S.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv)
-    (hℓm : max (ℓv 0) (ℓv 1) < S.cellNum n) (hℓ : max (ℓv 0) (ℓv 1) ≤ ℓ) (h₂ : 2 ≤ ℓ)
+    (hm₀ : ℓv 0 < S.cellNum n) (hm₁ : ℓv 1 < S.cellNum n)
+    (h₀ : ℓv 0 ≤ ℓ) (h₁ : ℓv 1 ≤ ℓ) (h₂ : 2 ≤ ℓ)
     (hsupp : ∀ b, B b ≠ 0 → b ∈ S.bondsMeeting n hn Λ)
     (hentry : ∀ b ∈ S.entryBonds n hn Λ, B b = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curlSum B := by
-  refine entry_poincare_box (x₀ := x₀) hℓm hℓ h₂ ?_ fun x hx ↦ hentry _ ?_
+  refine entry_poincare_box (x₀ := x₀) hm₀ hm₁ h₀ h₁ h₂ ?_ fun x hx ↦ hentry _ ?_
   · rw [← hbox]
     exact fun b hb ↦ (mem_bondsMeeting.mp (hsupp b hb)).imp
       CubeGrid.mem_pointsIn.mpr CubeGrid.mem_pointsIn.mpr
