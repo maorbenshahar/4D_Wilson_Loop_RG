@@ -359,6 +359,7 @@ import CoreLean.WilsonLoop.Core.Filling
 import CoreLean.WilsonLoop.Core.FineLiftCritical
 import CoreLean.WilsonLoop.Core.FineMinimiser
 import CoreLean.WilsonLoop.Core.FineMinimiserCritical
+import CoreLean.WilsonLoop.Core.FirstFixedPoint
 import CoreLean.WilsonLoop.Core.FirstStepRegular
 import CoreLean.WilsonLoop.Core.FittingSequences
 import CoreLean.WilsonLoop.Core.FluctCoordRadius
