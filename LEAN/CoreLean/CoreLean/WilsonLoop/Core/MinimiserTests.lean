@@ -23,8 +23,8 @@ cube system with the numbers `K` and `M_c`" quantify over it: `lem:old-tests` an
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants.r_eq`, `a₀v_eq`, `a₁v_eq`, `𝔱_eq`: the
-  numbers and the rule of the tests are those of `K`, for rewriting and substituting.
+* `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants.r_eq` and the other `_eq` lemmas of the
+  namespace: the numbers and the rule of the tests are those of `K`, for rewriting and substituting.
 * `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants.exists_ofRetained_eq_iff`: the transport
   rule of such tests is one of the Core's two rules, `TransportRule.ofRetained t`, iff it is `ax` or
   the tests use the mean transports.

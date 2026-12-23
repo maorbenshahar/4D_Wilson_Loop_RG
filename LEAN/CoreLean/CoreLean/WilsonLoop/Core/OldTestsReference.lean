@@ -281,20 +281,20 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_cubeReferenceField_le
       ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * H.newDataConstant ε) ((C.M₂ * C.R (n + 1) : ℕ) : ℝ)) := by
   have hM₂ : eMc ≤ C.eM₂ := hU.eMc_eq ▸ hnum.eMc_le_eM₂
   have h𝔱 := hU.𝔱_eq hreg.usesMeanTransports
-  obtain ⟨hL, heMc, hH⟩ := hU
+  have hL := hU.L_eq
+  have heMc := hU.eMc_le_mT
   have heM : eMc ≤ C.eM := hM₂.trans ((Nat.le_add_right _ 2).trans C.eM₂_add_two_le)
   have hΩ : (ℓ.step σ hLR).Ω (n + 1) = (C.r (n + 1) hk).unionSites σ.region :=
     Label.step_Ω_succ σ hLR
   have hcW : cubeSupport C (n + 1) hk c 4 ⊆ W.sites :=
     (hc.trans (CubeGrid.unionSites_mono (Cubes.subset_enlarge _))).trans hreg.enlarge_subset
-  -- the goal in the numbers `H.cubeTest`, which are then rewritten
   have hV := hreg.isRegularData
-  revert hV
-  change _ → bondDeviation (evaluationField H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites
-    H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v n hk (Data.afterStep H.cubeTest.hr n hk V Vn))
-      _ b ≤ _
-  rw [h𝔱, hH]
-  exact fun hV ↦ hQ.bondDeviation_cubeMinimiser_le hL hMc hM₂
+  rw [HistoryTests.stepEvaluationField, h𝔱]
+  -- the radius of the tests is in the types of `hr'` and `hV`, which are rewritten with the goal
+  generalize_proofs _ hr' at hV ⊢
+  revert hr' hV
+  rw [hU.cubeTest_eq]
+  exact fun _ hV ↦ hQ.bondDeviation_cubeMinimiser_le hL hMc hM₂
     (fits_of_le hL heMc hMc (by norm_num) heM _) heM le_rfl
     ((ℓ.step σ hLR).Ω_of_lt _ (by omega)) hnum.fifty_le_R hV
     (hreg.toOldTestsParams.newDataConstant_nonneg hnum) h4 hεQ
