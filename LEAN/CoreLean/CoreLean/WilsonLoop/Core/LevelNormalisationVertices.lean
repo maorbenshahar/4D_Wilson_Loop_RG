@@ -399,11 +399,11 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [Connecte
 /-! ### Analyticity and vertex symbols of `Γ` -/
 
 /-- **The bare form `Γ` is analytic at zero on every torus** (Core `thm:unit-lattice`(iii),
-`def:unit-walks`(iii)). Apply the factorisation theorem along the exponential chart. -/
+`def:unit-walks`(iii)). Apply `analyticAt_starGamma_levelUnitData` in the exponential chart. -/
 theorem analyticAt_bareMapFamily_levelGammaAt (n m j : ℕ) (hj : j ≤ n) :
     AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j hj)) 0 :=
   analyticAt_starGamma_levelUnitData hj (P.analyticFamilyAt_expField_cast n m)
-    (P.expField_cast_zero n m) (.of_forall (P.isGField_expField_cast n m))
+    (P.expField_cast_zero n m)
 
 /-- **The vertices of the bare form `Γ` at the Bloch waves of the top lattice have symbols**
 (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): in the regime, for every step

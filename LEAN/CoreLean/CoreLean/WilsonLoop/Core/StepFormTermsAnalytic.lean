@@ -326,7 +326,7 @@ parameter `φ`, which jumps at `U = 1`; at `j = J(U)` the jumps cancel by the ga
 the action (`PairConcrete.Data.pairForm1_hessianDifference_current`), on the `𝔤^c`-valued forms,
 which the operators preserve at configurations in `G^c`.  The proof uses the values in `G^c`;
 whether `H₁(U, J(U))` is analytic along families with values in `GL(N, ℂ)` is open (tentative). -/
-theorem analyticAt_stepH1_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
+theorem analyticAt_stepH1_levelUnitData {P : ZeroCouplingSetting G L} {n m j : ℕ} (hj : j ≤ n)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N (P.chainScales n m).size} {p₀ : E}
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -355,7 +355,7 @@ the level at `U(p)` on the chart `C` of any two forms `B`, `B'` of the unit latt
 at `p₀`.  The data read `U(p)` through the average `V^{(j)}`
 (`levelUnitData_config_eq_unitConfig`), and `analyticAt_unitGaugeForm_unitProj_unitConfig`
 applies. -/
-theorem analyticAt_unitGaugeForm_proj_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+theorem analyticAt_unitGaugeForm_proj_levelUnitData {P : ZeroCouplingSetting G L} {n m j : ℕ}
     (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N (P.chainScales n m).size} {p₀ : E}
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -380,7 +380,7 @@ whose values on the positive bonds are real analytic at `p₀`, with `U(p₀) = 
 `B'` of the unit lattice is real analytic at `p₀`: the data read `U(p)` through the average
 `V^{(j)}` (`levelUnitData_config_eq_unitConfig`), and `analyticAt_unitGaugeForm_unitConfig`
 applies. -/
-theorem analyticAt_unitGaugeForm_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+theorem analyticAt_unitGaugeForm_levelUnitData {P : ZeroCouplingSetting G L} {n m j : ℕ}
     (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N (P.chainScales n m).size} {p₀ : E}
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -399,7 +399,7 @@ theorem analyticAt_unitGaugeForm_levelUnitData (P : ZeroCouplingSetting G L) (n 
 section Current
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p₀ : E}
-  (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
+  {P : ZeroCouplingSetting G L} {n m j : ℕ} (hj : j ≤ n)
   {U : E → Config N (P.chainScales n m).size} (hU : Config.AnalyticFamilyAt U p₀) (h1 : U p₀ = 1)
 
 include hU h1
@@ -435,7 +435,7 @@ theorem analyticAt_unitFormCurrentWith_levelUnitData
     (β := fun p ↦ unitFormCurrentWith (P.levelUnitData n m j hj (U p)) (H p) (c p)) ?_ hB hB'
   intro X Y
   have hE := analyticAt_embed_levelUnitData hj (U := U)
-    (P.analyticAt_unitH_unitC2Bilin_levelUnitData n m j hj hU h1 X Y)
+    (analyticAt_unitH_unitC2Bilin_levelUnitData hj hU h1 X Y)
   simp only [levelUnitData_embed] at hE
   exact AnalyticAt.linearMap_apply_apply₂
     (β := fun _ ↦ ConcretePairing.pairForm1 (PairConcrete.aC (P.levelSeq n m j hj)))
@@ -459,7 +459,7 @@ its operator is that of the pair, `H₁(U, J(U))`, analytic on the whole space
 average `V^{(j)}` of the configuration (`analyticAt_unitH_unitC2Bilin_levelUnitData`,
 `analyticAt_proj_levelUnitData`). The operator and current enter through
 `analyticAt_unitFormCurrentWith_levelUnitData`. -/
-theorem analyticAt_currentForm_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+theorem analyticAt_currentForm_levelUnitData {P : ZeroCouplingSetting G L} {n m j : ℕ}
     (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N (P.chainScales n m).size} {p₀ : E}
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
@@ -472,8 +472,8 @@ theorem analyticAt_currentForm_levelUnitData (P : ZeroCouplingSetting G L) (n m 
         (P.levelUnitData n m j hj (U p)).J) (c p)
       ((P.levelUnitData n m j hj (U p)).proj B)
       ((P.levelUnitData n m j hj (U p)).proj B')) p₀ := by
-  exact P.analyticAt_unitFormCurrentWith_levelUnitData n m j hj hU h1
-    (P.analyticAt_stepH1_levelUnitData n m j hj hU h1 hUc) hc
+  exact analyticAt_unitFormCurrentWith_levelUnitData hj hU h1
+    (analyticAt_stepH1_levelUnitData hj hU h1 hUc) hc
     (analyticAt_proj_levelUnitData hj hU h1 B) (analyticAt_proj_levelUnitData hj hU h1 B')
 
 variable (G L) in
@@ -487,7 +487,7 @@ theorem eventually_isCosetAnalyticForm_stepCurrentForm [ConnectedSpace G.carrier
       unitFormCurrentWith d (d.pair.stepH1 G.lieInput_of_compactSpace d.J) c := by
   filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt] with P hP
   exact hP _ fun n m j hj _ _ _ _ hU h1 hUc _ hc _ ↦
-    P.analyticAt_currentForm_levelUnitData n m j hj hU h1 hUc hc
+    analyticAt_currentForm_levelUnitData hj hU h1 hUc hc
 
 variable (G L) in
 /-- **The gauge-fixing term of the form of the step is analytic on the cosets** (Core
@@ -499,7 +499,7 @@ theorem eventually_isCosetAnalyticForm_unitGaugeForm [ConnectedSpace G.carrier] 
       unitGaugeForm L d.config d.gaugeSites := by
   filter_upwards [eventually_isCosetAnalyticForm_of_analyticAt] with P hP
   exact hP _ fun n m j hj _ _ _ _ hU h1 _ _ _ _ ↦
-    P.analyticAt_unitGaugeForm_proj_levelUnitData n m j hj hU h1
+    analyticAt_unitGaugeForm_proj_levelUnitData hj hU h1
 
 variable (G L) in
 /-- **The first term of the form of the step, with the regular gauge parameter, is analytic on the
