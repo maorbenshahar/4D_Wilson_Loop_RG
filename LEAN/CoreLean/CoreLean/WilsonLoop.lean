@@ -899,6 +899,7 @@ import CoreLean.WilsonLoop.Core.ScalesDilation
 import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
+import CoreLean.WilsonLoop.Core.SecondOrderLocality
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
 import CoreLean.WilsonLoop.Core.SeqDomBridge
@@ -1219,6 +1220,7 @@ import CoreLean.WilsonLoop.Core.UnitProjOne
 import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
+import CoreLean.WilsonLoop.Core.UnitSecondOrder
 import CoreLean.WilsonLoop.Core.UnitTransportGauge
 import CoreLean.WilsonLoop.Core.VacuumActivityBound
 import CoreLean.WilsonLoop.Core.VacuumBound
@@ -1371,6 +1373,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmoduleReal
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
