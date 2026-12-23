@@ -1,8 +1,9 @@
+import CoreLean.WilsonLoop.Core.BlochVertexFamilyGerm
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
+import CoreLean.WilsonLoop.Core.LevelGreenVertices
 import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
-import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 
 /-!
 # Bloch vertices of the inverse on the bonds of the layers
@@ -14,6 +15,8 @@ Core `def:landau-operators`(iv), `eq:unit-form`, Supplement `S-sec:symbols`, `S-
 * `eventually_bareLayerProduct_eq_and_adjoint_inverse` identifies the product of the real
   families with the compression of the layer covariance near zero, and the block term
   with the transpose of its inverse minus the identity.
+* `eventually_exists_isBlochVertexFamilyAlong_bareLevelG1` inverts the operator
+  of Supplement `S-eq:g-one-inverse` using the positive Landau symbol at zero.
 * `eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct` reduces the
   vertices of the inverse to those of the average and the fine Green operator.
 
@@ -42,12 +45,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 local notation "h𝔤" => G.lieInput_of_compactSpace
 local notation "𝔤ᶜ" => G.lieCSubmodule h𝔤
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
-
-/-- At fixed step and level the spacing is independent of the torus (Core
-`def:sequence`). Every torus of the chain has block size `L` and `k = n+1`. -/
-theorem chainScales_spacing_eq (n m m' j : ℕ) :
-    (P.chainScales n m).spacing j = (P.chainScales n m').spacing j := by
-  rw [Scales.spacing, Scales.spacing, chainScales_L, chainScales_L, chainScales_k, chainScales_k]
 
 /-- The product `a_j⁻² (L^j)⁴ Q G₁ Qᵀ` of the bare families (Core `eq:unit-form`).
 The spacing is taken at index zero of the chain since every torus has `k = n+1`. -/
@@ -148,9 +145,10 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
     P.exists_isBlochVertexFamilyAlong_bareLevelLayerAverage n j j.is_le
 
 /-- **The fine Green operator of the old sequence** (Core `def:landau-operators`(iv),
-Supplement `S-eq:step-form`, `S-eq:g-one-inverse`). **Sorried.** The inverses defining `G₁`
-require the vertices of the fine operators at the pair `(V, J(V))`, including
-the terms in which the current is differentiated. -/
+Supplement `S-eq:step-form`, `S-eq:g-one-inverse`). Invert the difference of
+the three families of `LevelGreenVertices`, using the continuous inverse symbol
+at the trivial field. The comparison with the compressed inverse only needs
+to hold near zero on each torus. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -162,14 +160,37 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m _ ↦ bareMapFamily h𝔤 (P.levelG1At n m j j.is_le)) s := by
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelSiteAverage
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelSiteAverageStar
-  have _ := @levelLayerCovarianceAt_eq_comp
-  sorry
+  filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse,
+    eventually_retainedLandauRealAt_levelUnitData] with P hA hR n j
+  obtain ⟨_, h⟩ := hA n j
+  obtain ⟨g, hc, hp, hg⟩ :=
+    P.exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one n j j.is_le
+  refine ⟨_, (h.inverse ?_ (g₀ := g) ?_).congr_of_eventuallyEq ?_ ?_⟩
+  · refine .of_forall fun m _ ↦ ?_
+    rw [bareMapFamily_zero]
+    exact ((P.isUnit_levelG1InverseAt_one n m j j.is_le).map
+      (Module.End.toContinuousLinearMap _)).isInvertible
+  · refine (hg.isTorusSymbolAlong_of_continuousOn hp {0} hc.continuousOn).congr
+      (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
+    rw [bareMapFamily_zero, ← ContinuousLinearMap.ringInverse_eq_inverse,
+      ContinuousLinearMap.coe_ringInverse, LinearMap.coe_toContinuousLinearMap,
+      RealForm.extendHom_self]
+  · exact .of_forall fun _ g ↦ (LinearMap.continuous_of_finiteDimensional _).continuousAt
+  refine .of_forall fun m _ ↦ ?_
+  have ht := ((GField.continuous_cast (P.chainScales n m).size_eq_nn.symm).comp
+    (continuous_expField h𝔤 1)).tendsto' 0 1 (by rw [Function.comp_apply, expField_zero,
+      GField.cast_one])
+  have hk := P.eventually_landauInvertible_levelUnitData_of_tendsto n m j j.is_le
+    ((GField.continuous_toConfig.tendsto' 1 1 GField.toConfig_one).comp ht)
+  filter_upwards [ht.eventually (hR n m j j.is_le), hk] with z hz hK
+  rw [Function.comp_apply, GField.toConfig_cast] at hz
+  rw [Function.comp_apply, Function.comp_apply, GField.toConfig_cast] at hK
+  rw [bareMapFamily, bareMapFamily, P.levelG1At_eq_ringInverse n m j j.is_le hz.1 hz.2 hK,
+    LinearMap.toContinuousLinearMap_ringInverse, ContinuousLinearMap.ringInverse_eq_inverse]
 
 /-- **The inverse of the layer product along the chain** (Core `def:landau-operators`(iv),
 `eq:unit-form`, Supplement `S-eq:vertex-symbols`). The same inverse enters `H₁`.
-Only the family of the fine Green operator remains open. -/
+The three families in the formula for the fine Green operator remain open. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,

@@ -108,6 +108,7 @@ import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
 import CoreLean.WilsonLoop.Core.BlochVertexCalculus
 import CoreLean.WilsonLoop.Core.BlochVertexComap
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
+import CoreLean.WilsonLoop.Core.BlochVertexFamilyGerm
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
 import CoreLean.WilsonLoop.Core.BlochVertexFibres
@@ -610,6 +611,7 @@ import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
 import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 import CoreLean.WilsonLoop.Core.LevelGaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
+import CoreLean.WilsonLoop.Core.LevelGreenVertices
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLandauConfigAd

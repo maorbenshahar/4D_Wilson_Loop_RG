@@ -532,8 +532,9 @@ The operator near zero is the transpose of the inverse of the layer product minu
 the identity (`eventually_bareLayerProduct_eq_and_adjoint_inverse`).
 The identity contributes no vertices.
 The inverse rule uses the Bloch families of the old sequence, the average
-and the fine Green operator. The latter remains open
-(`eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct`). -/
+and the fine Green operator. The latter reduces to the three terms of
+Supplement `S-eq:g-one-inverse`
+(`eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse`). -/
 theorem eventually_hasLevelFormVertexSymbols_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.HasLevelFormVertexSymbols (unitFormBlock G.lieInput_of_compactSpace) := by
   filter_upwards [eventually_bareLayerProduct_eq_and_adjoint_inverse,
