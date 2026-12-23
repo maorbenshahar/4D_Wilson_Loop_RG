@@ -274,6 +274,7 @@ import CoreLean.WilsonLoop.Core.CurrentDerivative
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
+import CoreLean.WilsonLoop.Core.CurrentLeg
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.CurrentLocality
 import CoreLean.WilsonLoop.Core.CurrentOffsets
@@ -728,6 +729,7 @@ import CoreLean.WilsonLoop.Core.MinimiserDilation
 import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.MinimiserLocality
+import CoreLean.WilsonLoop.Core.MinimiserMultiplier
 import CoreLean.WilsonLoop.Core.MinimiserPairs
 import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.MinimiserTests

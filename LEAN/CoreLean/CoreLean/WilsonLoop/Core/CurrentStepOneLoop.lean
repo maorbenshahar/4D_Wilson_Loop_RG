@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
+import CoreLean.WilsonLoop.Core.CurrentLeg
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.CurrentWard
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
@@ -102,9 +103,10 @@ Tentatively, the trace formula also covers `2q = 0`. The plane-wave symbol is se
 so the two external labels need not be distinct. The identification of the summands must
 include this case, even though the Ward identity already holds there.
 
-This is the remaining step for both the split and the current window limit. The summands
-are still existential. In particular the uniform estimates on the products in the traces
-and the identification of the current leg with `Qᵀ Δ` remain to be proved. -/
+The leg is `Qᵀ Δ` on every nonzero mode, including those of order two
+(`eventually_windowCurrentLeg_planeWaveField`). The trace summands are still existential.
+Their identification, the vertex identity and the uniform estimates on the products in the
+traces remain to be proved. -/
 theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
@@ -119,7 +121,8 @@ theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
               ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
                 polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) (momentum q))
                   (τ.fibre m q χ) (τ.fibre m q χ) (ρ.fibre m q χ) := by
-  -- (c) The first equality of the leg and the symmetry of the defect along it.
+  -- (c) Substitute the leg on both quadratures of the wave in the vertex and loop.
+  have _ := @eventually_windowCurrentLeg_planeWaveField
   have _ := @eventually_windowCurrentLeg_eq_hessLin
   have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
   have _ := @hessianDifference_current_of_connected
@@ -172,7 +175,8 @@ that one integrand can serve both.
 
 The finite step is `exists_oneLoopFibreSymbol_vertex_add_loop`.  (c) The leg is `j₁ = 𝐇(1) A₁`
 (`eventually_windowCurrentLeg_eq_hessLin`), which is `Q_{j+1}^T Δ_{j+1} B` by the Lagrange condition
-of the minimiser `H_{j+1} B`; the vertex `⟨j₁ B, Θ₁ B⟩` and the loop `½ 𝓕_{jj}[j₁, j₁]` then have
+of the minimiser `H_{j+1} B` (`eventually_windowCurrentLeg_planeWaveField`). The vertex
+`⟨j₁ B, Θ₁ B⟩` and the loop `½ 𝓕_{jj}[j₁, j₁]` then have
 the symbols `Δ̂^* τ + τ^* Δ̂` and `Δ̂^* R̃ Δ̂`, with `τ` the symbol of `Q_{j+1} Θ₁` and `R̃` that of
 `Q_{j+1} 𝓕_{jj} Q_{j+1}^T`; along the leg, the symmetric `K(U, j)` does not change `𝓕_{jj}`
 (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`), and
