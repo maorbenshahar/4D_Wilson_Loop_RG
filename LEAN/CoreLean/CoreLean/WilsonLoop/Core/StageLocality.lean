@@ -30,8 +30,8 @@ The separation of `X` and `Y` is only that distinct components are disjoint
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Label.dataBonds`: the bonds `𝖣_Y` within `Y` on which a term has its data;
-  the functions of `Y` read these only.
+* `CoreLean.WilsonLoop.Label.termDataBonds`: the bonds `𝖣` on which a term has its data;
+  `CoreLean.WilsonLoop.Label.dataBonds`: the part `𝖣_Y` within `Y`, which the functions of `Y` read.
 
 ## Main statements
 
@@ -182,15 +182,24 @@ end IsSmallOld
 /-! ### The bonds read by the functions of a component -/
 
 variable (ℓ) in
-/-- **The bonds `𝖣_Y` within a component `Y` on which a term has its data**: the bonds of `T^{(j)}`,
-`j ≤ n`, with both end-centres in `Y` and no end in `Ω_{j+1}`.
+/-- **The bonds `𝖣` on which a term has its data**: the bonds of `T^{(j)}`, `j ≤ n`, with no end in
+`Ω_{j+1}`.
 
 The bonds with an end in `Ω_{j+1}` are left out since there the label has its data on `T^{(j+1)}`
 and above: the state of a term has arbitrary values of the scale `j` there, which no statement on
 the fields of the term determines (`DensityTerm.ComponentForm.ComponentLocal`,
-`Core/ComponentLocality.lean`).  The functions of the stages of `Y` do not read them: they read the
-data on the layers of the sequences of `Y`, whose domains contain those of the label, and averages
-of the data off `Ω_{j+1}`.  For the whole product `𝐑_Y` this is
+`Core/ComponentLocality.lean`).  The layers of the label (`DomainSeq.layerBonds`), whose bonds of
+the scale `j ≤ n` have an end in `Ω_j` besides, lie in `𝖣`. -/
+def termDataBonds : Set C.toScales.Bond :=
+  {b | b.1 ≤ n ∧ ∀ hi : b.1 ≤ C.k, b.2 ∉ C.bondsMeeting b.1 hi (ℓ.Ω (b.1 + 1))}
+
+variable (ℓ) in
+/-- **The bonds `𝖣_Y` within a component `Y` on which a term has its data** (`Label.termDataBonds`):
+the bonds of `T^{(j)}`, `j ≤ n`, with both end-centres in `Y` and no end in `Ω_{j+1}`.
+
+The functions of the stages of `Y` do not read the other bonds: they read the data on the layers of
+the sequences of `Y`, whose domains contain those of the label, and averages of the data off
+`Ω_{j+1}`.  For the whole product `𝐑_Y` this is
 `IsSmallOld.dependsOnBonds_operationProduct` (`Core/OperationLocality.lean`).
 
 With `Label.IsSmallOld.eqOn_stageGaugeTransform_unionSites` this formalises the "different bonds" of
@@ -198,8 +207,11 @@ the Core in the proof of `lem:r-decomposition`.  Not to be confused with
 `DensityTerm.componentBonds` (`Core/ComponentForm.lean`), the bonds of `T^{(n)}` which meet a
 component of a term and are not Haar distributed (`def:density`(iv)). -/
 def dataBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
-  C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) ∩
-    {b | ∀ hi : b.1 ≤ C.k, b.2 ∉ C.bondsMeeting b.1 hi (ℓ.Ω (b.1 + 1))}
+  C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) ∩ ℓ.termDataBonds
+
+/-- `𝖣_Y ⊆ 𝖣`. -/
+theorem dataBonds_subset_termDataBonds : ℓ.dataBonds Y ⊆ ℓ.termDataBonds :=
+  Set.inter_subset_right
 
 theorem dataBonds_subset_bondsUpTo :
     ℓ.dataBonds Y ⊆ C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) :=
@@ -209,7 +221,7 @@ theorem dataBonds_subset_bondsUpTo :
 theorem mk_mem_dataBonds {j : ℕ} {hj : j ≤ C.k} (hjn : j ≤ n) {b : Fin 4 × Site (C.cellNum j)}
     (hb : b ∈ C.bondsWithin j hj ((C.pi n ℓ.ord_le).unionSites Y))
     (hbΩ : b ∉ C.bondsMeeting j hj (ℓ.Ω (j + 1))) : (⟨j, b⟩ : C.toScales.Bond) ∈ ℓ.dataBonds Y :=
-  ⟨Scales.mk_mem_bondsUpTo hjn hb, fun _ ↦ hbΩ⟩
+  ⟨Scales.mk_mem_bondsUpTo hjn hb, hjn, fun _ ↦ hbΩ⟩
 
 /-- A bond of `T^{(n)}` within `Y` lies in `𝖣_Y`: `Ω_{n+1} = ∅`. -/
 theorem mk_mem_dataBonds_self {b : Fin 4 × Site (C.cellNum n)}
@@ -513,26 +525,25 @@ theorem notMem_bondsMeeting_Ω_of_mem_layerBonds {m i : ℕ} {hi : i ≤ C.k}
   exacts [hX.Ω_subset_reducedΩ _, Subset.rfl]
 
 /-- **The data of `U^{(m)}_{n,X}` carry agreement on the bonds of the scales `j ≤ n` in a union `Z`
-of cells of `T^{(n)}` with no end in `Ω_{j+1}` to agreement on all the bonds of these scales in
-`Z`** (Core, `def:successive-sequences`(iii)); for `Z = X` the former are the bonds `𝖣_X`.  On the
-bonds of the layers of the `m`-th sequence, whose domains contain those of the label, they are the
-data, elsewhere the averages `M^i(Q^{s*}_n V_n)`, which read `V_n` in `Z` only
+of cells of `T^{(n)}` with no end in `Ω_{j+1}` (`Label.termDataBonds`) to agreement on all the bonds
+of these scales in `Z`** (Core, `def:successive-sequences`(iii)); for `Z = X` the former are the
+bonds `𝖣_X`.  On the bonds of the layers of the `m`-th sequence, whose domains contain those of the
+label, they are the data, elsewhere the averages `M^i(Q^{s*}_n V_n)`, which read `V_n` in `Z` only
 (`EqOnBondsIn.eqOnBondsUpTo_cubeData`).  The data of `U^{(m)}_{n,X}` do not read the data in `X`
 only: the layer `0` of the `m`-th sequence (the pieces of `stageLocalData`) holds every bond off
 `Ω^{(m)}_1`, so every bond off `Ω₁` outside `X`. -/
 theorem eqOn_stageLocalData_bondsUpTo (m : ℕ) {Z : Finset (Site C.size)}
     (hZ : (C.cells n ℓ.ord_le).IsUnion Z) {W W' : Data G C.toScales}
-    (h : Set.EqOn W.toBond W'.toBond (C.bondsUpTo n Z ∩
-      {b | ∀ hi : b.1 ≤ C.k, b.2 ∉ C.bondsMeeting b.1 hi (ℓ.Ω (b.1 + 1))})) :
+    (h : Set.EqOn W.toBond W'.toBond (C.bondsUpTo n Z ∩ ℓ.termDataBonds)) :
     (hX.stageLocalData hL 𝔫 m W).EqOnBondsUpTo n Z (hX.stageLocalData hL 𝔫 m W') := by
   rw [hX.stageLocalData_eq_piecewise hL 𝔫 m W, hX.stageLocalData_eq_piecewise hL 𝔫 m W']
-  refine Data.eqOn_piecewise (fun b hb ↦ h ⟨hb.1, fun hi hbΩ ↦ ?_⟩) ?_
+  refine Data.eqOn_piecewise (fun b hb ↦ h ⟨hb.1, hb.1.choose_spec.1, fun hi hbΩ ↦ ?_⟩) ?_
   · exact hX.notMem_bondsMeeting_Ω_of_mem_layerBonds hL hb.2.choose_spec hbΩ
   · refine (EqOnBondsIn.eqOnBondsUpTo_cubeData (fun b hb ↦ ?_) 𝔫.cubeTest.hr hZ).mono
       Set.sdiff_subset
     obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
     refine h ⟨Scales.mk_mem_bondsUpTo le_rfl (Scales.mem_bondsWithin.2
-      ⟨CubeGrid.mem_pointsIn.1 h₁, CubeGrid.mem_pointsIn.1 h₂⟩), fun _ ↦ ?_⟩
+      ⟨CubeGrid.mem_pointsIn.1 h₁, CubeGrid.mem_pointsIn.1 h₂⟩), le_rfl, fun _ ↦ ?_⟩
     simp [ℓ.Ω_of_lt (n + 1) n.lt_succ_self]
 
 /-- **The regularity on `X` of the data of `U^{(m)}_{n,X}`, with any constant, reads the data on
