@@ -1,5 +1,4 @@
 import CoreLean.WilsonLoop.Core.DensityStep
-import CoreLean.WilsonLoop.Core.MeanActivityTerm
 import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Core.StepBeta
 import CoreLean.WilsonLoop.Core.StepFluctIntegrable
@@ -326,13 +325,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @TermConstants.HasPolarisationDecay.hasKernelDecay.{0}
   have _ := @TermConstants.HasPolarisationDecay.norm_torusMoment_le.{0}
   have _ := @RegularFamily.minimalCoeff_eq_torusMoment_torusBackground
-  -- the other moment of [WL] `prop:coefficients`(i) is that of the family of the fluctuation
-  -- integral of the step, whose bound `ε^f` (Core `thm:fluctuation-integral`) is proved for given
-  -- constants of its activities; that the constants exist, for the activities of Core
-  -- `lem:activity-term` and for those with a mean (Core `lem:data-mean`(iii)), are two sorried
-  -- theorems
-  have _ := @exists_isActivityTermConstants.{0, 0, 0}
-  have _ := @exists_isMeanTermConstants.{0, 0, 0}
   -- the sets `𝔓` at which those constants are asked are formed from the pairs of the
   -- constructions of Core `def:evaluation-pairs`, which satisfy its explicit conditions (E1)–(E4)
   -- and so lie in the spaces of several scales, invariantly under the gauge transformations

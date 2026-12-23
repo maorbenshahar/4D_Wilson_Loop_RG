@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Radical
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
 /-!
-# Gaussian integrals of the exponential of a linear or a quadratic form of low rank
+# Gaussian integrals with a linear term or a quadratic perturbation of low rank
 
 Let `Q` be a positive definite quadratic form on a finite-dimensional real space `E`, `μ_Q` its
 Gaussian probability measure `Z⁻¹ e^{-Q/2} dx` (`ProbabilityTheory.gaussianOfForm`), and `K` a

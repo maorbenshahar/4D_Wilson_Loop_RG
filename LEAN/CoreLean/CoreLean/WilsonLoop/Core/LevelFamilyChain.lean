@@ -284,6 +284,10 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   -- Core `thm:fluctuation-integral` for abstract data: (i), the bound (iii), and the logarithm of
   -- the integral as the sum of the `𝖤(X)`
   have _ := @IsFluctuationIntegralSetting.fluctuation_integral.{0, 0}
+  -- the constants of its activities, which the theorem takes as given, exist: for Core
+  -- `lem:activity-term`, and for the activities with a mean (Core `lem:data-mean`(iii))
+  have _ := @exists_isActivityTermConstants.{0, 0, 0}
+  have _ := @exists_isMeanTermConstants.{0, 0, 0}
   -- the change of units: on the tori of the chain of the step `n + 1` the steps `i + 1 ≤ j` have
   -- the step functionals and the old actions of their own chains, hence the limits `β_{i+1}`, which
   -- the counterterms `β_{i+1} A(U)` of the potentials need there
