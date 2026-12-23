@@ -226,6 +226,10 @@ variable (ℓ) in
 /-- **The bonds `𝖣_Y` within a component `Y` on which a term has its data** (`Label.termDataBonds`):
 the bonds of `T^{(j)}`, `j ≤ n`, with both end-centres in `Y` and no end in `Ω_{j+1}`.
 
+This set is not in the Core.  It is our encoding of the data in "the fields of the component" (the
+remark after `def:preparatory-tests`).  It contains the bonds `𝖻(D_j)` and `𝖼(D_j)` of the stages of
+`Y` (`def:preparatory-tests`; `Label.IsSmallOld.mk_mem_dataBonds_of_mem_stageFineBonds`).
+
 The functions of the stages of `Y` do not read the other bonds: they read the data on the layers of
 the sequences of `Y`, whose domains contain those of the label, and averages of the data off
 `Ω_{j+1}`.  For the whole product `𝐑_Y` this is
@@ -265,6 +269,14 @@ theorem mk_mem_dataBonds_self {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites Y)) :
     (⟨n, b⟩ : C.toScales.Bond) ∈ ℓ.dataBonds Y :=
   mk_mem_dataBonds le_rfl hb <| by simp [ℓ.Ω_of_lt (n + 1) n.lt_succ_self]
+
+/-- Data which agree on `𝖣_Y` have fields `V_n` which agree on the bonds in `Y`: the form in which
+the functions of `V_n` in the factor of the box ask for it (`Core/BoxFieldLocality.lean`). -/
+theorem eqOnBondsIn_of_eqOn_dataBonds {G : GaugeGroup N} {W W' : Data G C.toScales}
+    (h : Set.EqOn W.toBond W'.toBond (ℓ.dataBonds Y)) :
+    EqOnBondsIn (n := C.cellNum n)
+      ((C.cells n ℓ.ord_le).pointsIn ((C.pi n ℓ.ord_le).unionSites Y)) (W n) (W' n) :=
+  fun _ hb ↦ h (mk_mem_dataBonds_self (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb))
 
 /-- **The bonds `𝖻(D_j)` lie in `𝖣_X`**: they lie within `X` and have no end in `Ω_{j+1}`. -/
 theorem IsSmallOld.mk_mem_dataBonds_of_mem_stageFineBonds (hX : ℓ.IsSmallOld P X) {j : ℕ}

@@ -18,7 +18,8 @@ with free data `U_{n,X}` is (`CubeTestParams.IsFreeLocal`, `Core/BoxWeightLocali
   `CoreLean.WilsonLoop.CubeTestParams.IsFreeLocal.boxTest_congr`: `U^r_0`, its domain and
   `f_{n,Λ}` read the field on the bonds in `Z` only, the last with no end in `Λ`.
 * `Label.boxReferenceData_congr`, `Label.isBoxDefinedAt_congr`, `Label.boxTestFactorAt_congr`: the
-  case of a small and old component.
+  case of a small and old component, all for fields which agree on the bonds in `X`;
+  `Label.boxTestFactorAt_congr_of_notMem`: `χ_{n,Λ}` does not read the bonds with an end in `Λ_X`.
 
 ## References
 
@@ -104,7 +105,7 @@ include hX
 
 /-- **`χ_{n,Λ}` reads the field on the bonds in `X` with no end in `Λ_X` only** (Core,
 `def:box-background`(i)), for a small and old component `X`. -/
-theorem boxTestFactorAt_congr
+theorem boxTestFactorAt_congr_of_notMem
     (h : ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
       b ∉ ℓ.treatedBoxBonds P X → V b.1 b.2 = V' b.1 b.2) :
     ℓ.boxTestFactorAt P X 𝔫 V = ℓ.boxTestFactorAt P X 𝔫 V' := by
@@ -116,8 +117,12 @@ variable {R : SignedPerm (Fin 4)} {s : ℝ}
     ((C.cells n ℓ.ord_le).pointsIn ((C.pi n ℓ.ord_le).unionSites X)) V V')
 include h
 
-/-- **Whether `U^r_0` of the box of `X` is defined depends on the field on the bonds in `X`
-only.** -/
+/-- **`χ_{n,Λ}` reads the field on the bonds in `X` only** (Core, `def:box-background`(i)). -/
+theorem boxTestFactorAt_congr : ℓ.boxTestFactorAt P X 𝔫 V = ℓ.boxTestFactorAt P X 𝔫 V' :=
+  boxTestFactorAt_congr_of_notMem hX fun b hb _ ↦ h b (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hb)
+
+/-- **Whether `U^r_0` of the box of `X` is defined depends on the field on the bonds in `X` only**
+(Core, `def:box-background`(iii)). -/
 theorem isBoxDefinedAt_congr :
     ℓ.IsBoxDefinedAt P X 𝔫 R s V ↔ ℓ.IsBoxDefinedAt P X 𝔫 R s V' :=
   (hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).isBoxDefined_congr hX.treatedBoxBonds_subset_bondsWithin h

@@ -403,9 +403,9 @@ whether or not `Λ_X` wraps around the torus: `χ_{n,Λ}` reads `V_n` within `X`
 only (`dependsOnBonds_boxHalfTest_dataBonds`). -/
 theorem dependsOnBonds_boxFactor (R : SignedPerm (Fin 4)) (s : ℝ) :
     Data.DependsOnBonds (hX.boxFactor hL 𝔫 R s) (ℓ.dataBonds X) :=
-  have hn b hb := mk_mem_dataBonds_self (b := b) hb
-  .mul (fun _ _ h ↦ boxTestFactorAt_congr hX fun b hb _ ↦ h (hn b hb))
-    (hX.dependsOnBonds_boxFluctuationFactor_of hL hn (hX.bondSet_boxBonds_subset_dataBonds hL)
+  .mul (fun _ _ h ↦ boxTestFactorAt_congr hX (eqOnBondsIn_of_eqOn_dataBonds h))
+    (hX.dependsOnBonds_boxFluctuationFactor_of hL (fun _ ↦ mk_mem_dataBonds_self)
+      (hX.bondSet_boxBonds_subset_dataBonds hL)
       (hX.bondSet_boxTree_subset_dataBonds hL R) (hX.dependsOnBonds_boxHalfTest_dataBonds hL) s)
 
 /-! ### The products of the operation -/

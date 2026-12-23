@@ -141,7 +141,7 @@ theorem RChoice.TreatsSmallOld.isBoxTested {ρ : ℓ.RChoice}
     (htest : 𝔫.toHistoryTests.regionTest n ℓ.ord_le
       ((C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4) V₂ ≠ 0) :
     ℓ.IsBoxTested P X 𝔫 V where
-  boxTestFactorAt_ne_zero := boxTestFactorAt_congr (𝔫 := 𝔫) (hρ X hXρ) h₁ ▸ hbox
+  boxTestFactorAt_ne_zero := boxTestFactorAt_congr_of_notMem (𝔫 := 𝔫) (hρ X hXρ) h₁ ▸ hbox
   testProduct_ne_zero := by
     have hX := hρ X hXρ
     rw [← 𝔫.toHistoryTests.regionTest_of_ne_zero (Nat.ne_zero_of_lt hX.oldOrder_lt)]
