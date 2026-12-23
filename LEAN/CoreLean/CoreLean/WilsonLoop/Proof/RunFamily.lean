@@ -482,7 +482,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
   obtain ⟨ht, hreg⟩ := h Q hQ
   refine ⟨ht, fun C hC b aStar ha ha' ↦ ?_⟩
   refine ((eventually_isStepNumbers_runData hL hQ hC).and
-    (hreg C hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ha ha')).elim ?_
+    (hreg C hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ha ha')).eventually_forall ?_
   intro γ hγ h T R
   -- the constants of the densities, with the bounds of the families of terms
   let c₀ (S : (C.toParameterConstants γ hγ).TubeSetting) : DensityConstants S.cubeSystem G :=

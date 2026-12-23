@@ -19,7 +19,7 @@ tube, the torus and the order:
 
 `ParameterConstants.EventuallyForallTubeSettings` expresses uniformity in all constants.
 Its method `.atConstants` gives `PreCouplingConstants.EventuallyForallTubeSettings` for fixed
-constants, where `.and` combines bounds and `.elim` uses all the settings at a single coupling.
+constants, where `.and` combines bounds and `.eventually_forall` uses all settings at once.
 
 ## Main statements
 
@@ -82,7 +82,7 @@ end Tube
 /-! ### Uniformity in the tube setting ([WL] `app:constants`, stage 6) -/
 
 /-- With the constants `C` fixed before `γ`, every tube setting has property `p` for all small
-`γ > 0` satisfying the coupling conditions of [WL] `eq:gamma-conditions` and `eq:gamma-depth`. -/
+`γ > 0` satisfying `PreCouplingConstants.IsSmallCoupling`. -/
 def PreCouplingConstants.EventuallyForallTubeSettings {L : ℕ} (C : PreCouplingConstants L)
     (p : (PC : ParameterConstants L) → PC.TubeSetting → Prop) : Prop :=
   ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
@@ -98,8 +98,18 @@ theorem and (hp : C.EventuallyForallTubeSettings p) (hq : C.EventuallyForallTube
     C.EventuallyForallTubeSettings fun PC S ↦ p PC S ∧ q PC S := by
   filter_upwards [hp, hq] with γ h k hγ S using ⟨h hγ S, k hγ S⟩
 
-/-- Use all settings at once, for instance to construct a run family for a given coupling. -/
-theorem elim (hp : C.EventuallyForallTubeSettings p) {r : ∀ γ, C.IsSmallCoupling γ → Prop}
+/-- For all small `γ` and every proof `hγ` of `C.IsSmallCoupling γ`, deduce `r γ hγ` from
+`p` at all tube settings at once, for instance to construct a run family. Write `u = log γ⁻²`
+and `ν_L = p₀ + q₁ + 7r + 1`. The conditions on the coupling are
+
+* `0 < γ` and `(4 / β₀ - 1) C_W ≤ γ⁻²` (second bound of [WL] `eq:flow-gamma`),
+* `b^* γ² ≤ β₀ / 2`, `p^* / β₀ ≤ u`, `(1 + log (3/2) / u)^{p^*} ≤ 2`,
+  `(1 + b^* γ² / u)^r < L` and `(1 + log (1 + b^*) / u)^r ≤ 1 + 1 / L`
+  ([WL] `eq:gamma-conditions`),
+* the additional bound `b^* γ² ≤ 1 / L`,
+* `log_L(16 L⁴ (L + 1)²) + ν_L log_L λ ≤ λ^r` for every `λ ≥ u` ([WL] `eq:gamma-depth`). -/
+theorem eventually_forall (hp : C.EventuallyForallTubeSettings p)
+    {r : ∀ γ, C.IsSmallCoupling γ → Prop}
     (f : ∀ γ (hγ : C.IsSmallCoupling γ), (∀ S, p (C.toParameterConstants γ hγ) S) → r γ hγ) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ hγ : C.IsSmallCoupling γ, r γ hγ :=
   Filter.Eventually.mono hp fun γ h hγ ↦ f γ hγ (h hγ)
@@ -114,8 +124,9 @@ end PreCouplingConstants.EventuallyForallTubeSettings
 
 namespace ParameterConstants
 
-/-- The uniform form of [WL] `app:constants`, stage 6. One bound on `PC.γ` works for every
-choice of the other constants, including the blocking factor. -/
+/-- One bound on `PC.γ` works uniformly in all other constants, including the blocking
+factor `L`. This is stronger than required at stage 6 of [WL] `app:constants`, where the
+other constants are fixed before choosing `γ`. -/
 def EventuallyForallTubeSettings
     (p : ∀ {L : ℕ}, (PC : ParameterConstants L) → PC.TubeSetting → Prop) : Prop :=
   ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃L : ℕ⦄ (PC : ParameterConstants L), PC.γ ≤ γ →
@@ -218,7 +229,7 @@ def cascadeExponent : ℝ := C.r * Real.log 4 / Real.log L
 
 /-- The coefficient `2^{7+r} L²` of the factor of the cascade (Core `lem:cascade-factor`,
 `eq:cascade-factor`), which does not depend on `γ`. -/
-def cascadeCoeff : ℝ := cascadeCoefficient C.r L
+def cascadeCoeff : ℝ := WilsonLoop.cascadeCoeff C.r L
 
 /-- `r_F > 0`. -/
 theorem cascadeExponent_pos : 0 < C.cascadeExponent :=
@@ -227,7 +238,7 @@ theorem cascadeExponent_pos : 0 < C.cascadeExponent :=
 
 /-- `2^{7+r} L² ≥ 1`. -/
 theorem one_le_cascadeCoeff : 1 ≤ C.cascadeCoeff :=
-  one_le_cascadeCoefficient (Nat.cast_nonneg _) C.odd_L.pos
+  WilsonLoop.one_le_cascadeCoeff (Nat.cast_nonneg _) C.odd_L.pos
 
 @[simp]
 theorem admissibleConstants_cascadeExponent {γ : ℝ} (hγ : C.IsSmallCoupling γ) :

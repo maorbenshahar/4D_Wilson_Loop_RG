@@ -120,7 +120,8 @@ structure FlowConstants (L : ℕ) where
   CW : ℝ
   /-- The bound `γ_♯(c)` on the coupling of the stopping scale ([WL] proof of `thm:main`). -/
   γsharp : ℝ → ℝ
-  /-- `L ≥ 3`: the blocking factor is odd and at least `2` ([WL] `sec:lattice-theory`). -/
+  /-- The blocking factor is at least `3` ([WL] `lem:depth`). Stage 1 of `app:constants`
+  gives `L ≥ L₀(Λ_*) ≥ 2^52` by `eq:blocking-factor-condition`. -/
   three_le_L : 3 ≤ L
   A_pos : 0 < A
   /-- `δ' ≥ 0`. -/
@@ -196,7 +197,7 @@ structure ConstructionConstants (L : ℕ) extends FlowConstants L, CubeExponents
   flowBounds : toFlowConstants.IsSmallCoupling toCubeExponents γ
 
 /-- The upper end of any tube window is at least `γ⁻²` ([WL] `eq:tube-class`). -/
-theorem Tube.gamma_le_upper {𝔠 : TubeClass} (T : Tube 𝔠) (n : ℕ) :
+theorem Tube.gamma_zpow_le_upper {𝔠 : TubeClass} (T : Tube 𝔠) (n : ℕ) :
     𝔠.γ ^ (-2 : ℤ) ≤ T.upper n :=
   (T.gamma_le_lower n).trans (T.lower_le_upper n)
 
@@ -402,7 +403,7 @@ theorem upper_eq (n : ℕ) : C.stoppingData.upper gbar n = (tube hg hle).upper n
 
 /-- `γ⁻² ≤ u`. -/
 theorem gamma_zpow_le_upper (n : ℕ) : C.γ ^ (-2 : ℤ) ≤ C.stoppingData.upper gbar n :=
-  (tube hg hle).gamma_le_upper n
+  (tube hg hle).gamma_zpow_le_upper n
 
 /-- `log γ⁻² ≤ log ĝ⁻²` ([WL] proof of `lem:tube-couplings`). -/
 theorem log_gamma_le_log_upper (n : ℕ) :
@@ -525,6 +526,7 @@ threshold and `q₁` of the radius `α₁`, which enter the exponent `ν_L = p�
 depth, and the two conditions which [WL] adds for `lem:depth`: `p^* ≥ ν_L`, and the condition
 `eq:gamma-depth` on `γ`. -/
 structure DepthConstants (L : ℕ) extends ConstructionConstants L, DepthExponents where
+  /-- The depth bound of [WL] `eq:gamma-depth` for every `λ ≥ log γ⁻²` (`lem:depth`). -/
   gamma_depth : toDepthExponents.GammaDepth L γ
 
 namespace DepthConstants

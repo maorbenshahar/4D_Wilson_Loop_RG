@@ -612,19 +612,26 @@ namespace ZeroCouplingSetting
 variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
 
 /-- **Constructions of [WL] at the setting `P` for all small `γ > 0`, with one choice of the
-constants before `γ`.** Given the constants `T` of the terms and the window constant `C_W`, fix
-`C` with this `C_W` once. For every small `γ > 0` the coupling conditions hold, and there are
-coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG construction of [WL]
-with these data (`RGConstruction.IsWLConstruction`) and property `Q`.
+constants before `γ`.** Given the constants `T` of the terms and the window constant `C_W`,
+choose a single `C` with this `C_W` satisfying `ConstructionExponents.IsStageZero`. For every
+small `γ > 0` the coupling conditions hold, and there are coefficients `β^c` of the second
+family, run data `𝔇` of the tubes and an RG construction of [WL] with these data
+(`RGConstruction.IsWLConstruction`) and property `Q`.
 
-[WL] `app:constants` chooses `T` at stage 4. Stage 6 chooses `C_W`, then the constants `A₀`, `A₁`,
+Here `C` comes after `T` and `C_W`, so its exponents, `eM₂` and `γ_♯` may depend on both.
+[WL] `app:constants` fixes the exponents at stage 0 and `M₂ = L^{eM₂}` at stage 3, before `T`
+at stage 4. The proof of `thm:main` determines `γ_♯` from the constants of the construction and
+`Λ_*`. The predicate leaves these dependencies free. It requires the stage 0 inequalities of the
+chosen `C`, whereas `RGConstruction.IsWLConstruction` alone does not require them.
+
+Stage 6 of [WL] `app:constants` chooses `C_W`, then the constants `A₀`, `A₁`,
 `C^α_0`, `C^α_1` of the thresholds and radii, then `γ` small in terms of everything before it.
 Thus `C₉ C_δ E^c_0 γ^{κ₀ - 4}` bounds `|β^c_{k+1}|` with a fixed coefficient and tends to zero
 with `γ` ([WL] `prop:coefficients`(i)). As in `FlowConstants`, `C.δ` is a fixed upper bound for
 the function `δ'(γ)` of that proposition, valid for all sufficiently small `γ`. -/
 def ExistsWLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) (CW : ℝ)
     (Q : RGConstruction G L → Prop) : Prop :=
-  ∃ C : PreCouplingConstants L, C.CW = CW ∧
+  ∃ C : PreCouplingConstants L, C.CW = CW ∧ C.toConstructionExponents.IsStageZero ∧
     ∀ᶠ γ in 𝓝[>] 0, ∃ hγ : C.IsSmallCoupling γ,
       let PC := C.toParameterConstants γ hγ
       ∃ (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) (rg : RGConstruction G L),
@@ -640,16 +647,16 @@ theorem mono (h : P.ExistsWLConstruction T CW Q)
     (hQ : ∀ ⦃PC : ParameterConstants L⦄ ⦃βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ⦄ ⦃𝔇 : PC.RunFamily G⦄
       ⦃rg : RGConstruction G L⦄, rg.IsWLConstruction PC T P βc 𝔇 → Q rg → Q' rg) :
     P.ExistsWLConstruction T CW Q' := by
-  obtain ⟨C, hCW, hC⟩ := h
-  refine ⟨C, hCW, ?_⟩
+  obtain ⟨C, hCW, hstage, hC⟩ := h
+  refine ⟨C, hCW, hstage, ?_⟩
   filter_upwards [hC] with γ ⟨hγ, βc, 𝔇, rg, hrg, hQrg⟩
   exact ⟨hγ, βc, 𝔇, rg, hrg, hQ hrg hQrg⟩
 
-/-- The construction at one `γ`, forgetting its window constant. -/
+/-- The construction at one `γ`, forgetting the window constant and stage 0 bounds. -/
 theorem exists_isWLConstruction (h : P.ExistsWLConstruction T CW Q) :
     ∃ (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G)
       (rg : RGConstruction G L), rg.IsWLConstruction PC T P βc 𝔇 ∧ Q rg :=
-  let ⟨C, _, hC⟩ := h
+  let ⟨C, _, _, hC⟩ := h
   let ⟨γ, hγ, hrg⟩ := hC.exists
   ⟨C.toParameterConstants γ hγ, hrg⟩
 
@@ -664,7 +671,8 @@ end ZeroCouplingSetting
 settings `P` of the construction (`ZeroCouplingSetting.wlRegime`: `a^v_1` small and the block size
 large after the numbers of `thm:minimiser` of `P`, [WL] Appendix A) and for every `C_W ≥ 0` with
 which the coefficients at zero coupling of `P` have the one-loop window (`thm:one-loop-window`),
-there is one choice of `C` with this `C_W` for all small `γ` ([WL] `app:constants`, stage 6).
+there is one choice of `C` with this `C_W` and the stage 0 inequalities for all small `γ`
+([WL] `app:constants`, stages 0 and 6).
 The constants `T` of the terms are fixed before `C_W` at stage 4. For every small `γ` there are
 coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG construction of [WL]
 with these data (`RGConstruction.IsWLConstruction`,
