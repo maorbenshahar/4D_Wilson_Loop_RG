@@ -125,6 +125,21 @@ def blockRotation (hL : Odd L) (hT : V.HasBlockTransportsIn G L univ) :
 
 variable {hG}
 
+/-- **`R_V` commutes with the translations of the block lattice which fix `V`** (Supplement
+`S-sec:symbols`, "Cosets"): for translations `g ↦ L φ g` of the unit lattice by sites of the block
+lattice, under which `V` is invariant, `R_V` intertwines the translations of the gauge parameters
+(`blockTransportGauge_scaleSite_add`, `LieSpace.isIntertwiningMap_adL2`). -/
+theorem isIntertwiningMap_blockRotation {H : Type*} [AddCommGroup H] (φ : H →+ Site m)
+    (hL : Odd L) (hT : V.HasBlockTransportsIn G L univ)
+    (hV : ∀ g, StraightExtension.translate V (scaleSite L (φ g)) = V) :
+    (siteTranslationRep ((scaleSiteHom L).comp φ) hG).IsIntertwiningMap
+      (siteTranslationRep ((scaleSiteHom L).comp φ) hG)
+      (blockRotation hG hL hT).toLinearEquiv.toLinearMap :=
+  letI := siteAddAction ((scaleSiteHom L).comp φ)
+  LieSpace.isIntertwiningMap_adL2 (MonoidHom.id (Multiplicative H))
+    fun (g : Multiplicative H) z ↦
+      congrArg (LieSpace.adHom hG) (blockTransportGauge_scaleSite_add hL hT (hV g.toAdd) z)
+
 /-- **The value of `R_V ω` at the point `L y + x`** is `Ad_{V(y, x)} ω(L y + x)`. -/
 theorem blockRotation_apply_ofs (hL : Odd L) (hT : V.HasBlockTransportsIn G L univ)
     (ω : LieSpace.L2 hG (Site (L * m))) (y : Site m) (x : blockPts L) :
@@ -182,5 +197,31 @@ theorem norm_unitGaugeFixingMap_covariantDerivative_blockRotation [NeZero N] (hL
     norm_unitGaugeFixingMap_covariantDerivative_sq hG Config.isBlockRegular_oneC a _
       fun y _ ↦ by rw [blockAvg_oneC_blockRotation, hω]]
   simp only [norm_blockRotation_apply, blockRotation_apply_centre]
+
+/-- **`Q'(V)` after `R_V⁻¹` is the plain average of the blocks**: `Q'(V)(R_V⁻¹ ω) = Q'(1) ω`
+(`blockAvg_oneC_blockRotation`). -/
+theorem blockAvg_blockRotation_symm (hL : Odd L) (hT : V.HasBlockTransportsIn G L univ)
+    (ω : LieSpace.L2 hG (Site (L * m))) (y : Site m) :
+    blockAvg V (LieSpace.valL2 hG _ ((blockRotation hG hL hT).symm ω)) (scaleSite L y) (L / 2) =
+      blockAvg oneC (LieSpace.valL2 hG _ ω) (scaleSite L y) (L / 2) := by
+  rw [← blockAvg_oneC_blockRotation hL hT, LinearIsometryEquiv.apply_symm_apply]
+
+/-- **The Gram forms of the gauge fixing at two fields regular on the blocks agree after
+`R_{V'}⁻¹ R_V`** (Supplement `S-prop:current-terms`(b)): for `ω` in the kernel of `Q'(V)`,
+`R_{V'}⁻¹ R_V ω` lies in the kernel of `Q'(V')` and
+`|A_V D_{a,V} ω| = |A_{V'} D_{a,V'} (R_{V'}⁻¹ R_V ω)|`: both are the norm at the trivial field
+of `R_V ω` (`norm_unitGaugeFixingMap_covariantDerivative_blockRotation`). -/
+theorem norm_unitGaugeFixingMap_covariantDerivative_blockRotation_symm [NeZero N] (hL : Odd L)
+    {V' : Config N (L * m)} (hV : V.IsBlockRegular G L univ) (hV' : V'.IsBlockRegular G L univ)
+    (a : ℝ) (ω : LieSpace.L2 hG (Site (L * m)))
+    (hω : ∀ y, blockAvg V (LieSpace.valL2 hG _ ω) (scaleSite L y) (L / 2) = 0) :
+    ‖unitGaugeFixingMap hG L V univ (covariantDerivative hG (a : ℂ) V ω)‖ =
+      ‖unitGaugeFixingMap hG L V' univ (covariantDerivative hG (a : ℂ) V'
+        ((blockRotation hG hL hV'.hasBlockTransportsIn).symm
+          (blockRotation hG hL hV.hasBlockTransportsIn ω)))‖ := by
+  rw [norm_unitGaugeFixingMap_covariantDerivative_blockRotation hL hV a ω hω,
+    norm_unitGaugeFixingMap_covariantDerivative_blockRotation hL hV' a _ fun y ↦ by
+      rw [blockAvg_blockRotation_symm, blockAvg_oneC_blockRotation, hω],
+    LinearIsometryEquiv.apply_symm_apply]
 
 end CoreLean.WilsonLoop

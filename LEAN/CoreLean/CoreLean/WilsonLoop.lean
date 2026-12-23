@@ -729,6 +729,7 @@ public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelDist
+public import CoreLean.WilsonLoop.Core.LevelFaddeevPopov
 public import CoreLean.WilsonLoop.Core.LevelFamilyChain
 public import CoreLean.WilsonLoop.Core.LevelFamilyIdentity
 public import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies

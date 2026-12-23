@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BlockRotation
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
+public import CoreLean.WilsonLoop.Core.LevelFaddeevPopov
 public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepHessianBridge
@@ -275,8 +275,10 @@ not depend on the choice of `C` and `A`
 in `B` is that statement.  The Lean so far adds the Gaussian calculus of the gauge fixing
 (`IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`,
 `LinearMap.IsSymmetric.det_compress_add_adjoint_comp_mul_det`), the Jacobian of the
-parametrisation (i) and the constancy of the Faddeev–Popov determinant (v) on the unit lattice;
-their passage to the operators of the levels on the blocks is open.  The reduction becomes real with
+parametrisation (i) on general inner product spaces, and the constancy of the Faddeev–Popov
+determinant (v) on the blocks of the levels (`eventually_levelBlochFaddeevPopovDet_windowConfig`);
+the passage of (i) to the operators of the levels and the bridges (ii)–(iv) are open.  The
+reduction becomes real with
 the source's `C = 𝒫` and `A` the linear part of `𝐆^{(2)}`, through the bridges between the form of
 the unit lattice and the operators of the levels, on the block:
 
@@ -342,7 +344,13 @@ the unit lattice and the operators of the levels, on the block:
   commutes with the translations which fix `V` (`blockTransportGauge_scaleSite_add`), and
   `|A_V D_{a,V} ω| = |A_1 D_{a,1} (R_V ω)|` there
   (`norm_unitGaugeFixingMap_covariantDerivative_blockRotation`), so that the determinants of the
-  Gram operators are equal (`LinearMap.det_adjoint_comp_self_eq_of_norm_eq`).  The values of `A`
+  Gram operators are equal (`LinearMap.det_adjoint_comp_self_eq_of_norm_eq`).  On the levels,
+  `R_{V'}⁻¹ R_V` read on `T^{(j)}` (`ZeroCouplingSetting.levelBlockRotation`) commutes with `T_p`
+  and maps `ker P̃_{j,O}(U)` onto `ker P̃_{j,O}(U')` isometrically, so that every gauge fixing
+  with the norms of the gauge-fixing map of the level (`ZeroCouplingSetting.levelGaugeFixingMap`)
+  has the same Faddeev–Popov determinant at all the fields `U(B)` near `B = 0`
+  (`ZeroCouplingSetting.det_faddeevPopovOperator_levelBloch_eq`,
+  `eventually_levelBlochFaddeevPopovDet_windowConfig`).  The values of `A`
   are moved to `ker P̃_{j,O}` by an isometry, which changes neither `Aᵀ A` nor the Faddeev–Popov
   operator (`IsGaugeFixedParametrisation.comp_linearIsometryEquiv`,
   `faddeevPopovOperator_comp_linearIsometry`);
@@ -383,6 +391,8 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
   -- determinant does not depend on the field; an isometry of the values of `A` changes nothing
   have _ := @norm_unitGaugeFixingMap_covariantDerivative_blockRotation
   have _ := @blockTransportGauge_scaleSite_add
+  have _ := @ZeroCouplingSetting.det_faddeevPopovOperator_levelBloch_eq.{0, 0, 0}
+  have _ := @eventually_levelBlochFaddeevPopovDet_windowConfig
   have _ := @LinearMap.det_adjoint_comp_self_eq_of_norm_eq.{0, 0, 0, 0, 0}
   have _ := @IsGaugeFixedParametrisation.comp_linearIsometryEquiv.{0, 0, 0, 0, 0, 0, 0}
   have _ := @faddeevPopovOperator_comp_linearIsometry.{0, 0, 0, 0, 0}
