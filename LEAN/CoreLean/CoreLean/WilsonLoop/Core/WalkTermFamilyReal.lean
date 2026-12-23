@@ -4,10 +4,21 @@ import CoreLean.WilsonLoop.Core.BlockSeminorm
 /-!
 # The real version of a family of walk terms
 
-`IsFamily.realVersion` proves `lem:real-walk-families`(ii) on arbitrary Dirichlet domains.
-The conjugate family uses upstream's `conj_holo` for (W2). The mean of the two families
-uses only the block seminorms and the linear gauge action of the output kind.
-`exists_isFamily_not_isFamily_realVersion` shows why the action matters for covariance.
+## Main statements
+
+* `IsFamily.conj` conjugates a walk family on conjugation invariant domains.
+* `IsFamily.realVersion` proves `lem:real-walk-families`(ii) on arbitrary Dirichlet domains.
+* `exists_isFamily_not_isFamily_realVersion` exhibits failure of covariance for nonlinear
+  actions on the complex line.
+
+## Implementation notes
+
+The conjugate family uses upstream's `conj_holo` for (W2). Taking the mean uses only
+the block seminorms and the linear gauge action of the output kind.
+
+## References
+
+Core, `lem:real-walk-families`(ii), `def:fluctuation-activities`(iii).
 -/
 
 noncomputable section
@@ -163,10 +174,11 @@ theorem exists_isFamily_not_isFamily_realVersion (G : GaugeGroup N) (ω : RWalk 
     · intro _ _ _ z x _
       simp only [zpow_ofNat, pow_zero, mul_one, zero_mul, neg_zero, Real.exp_zero, one_mul,
         scalarKind, Finset.sum_ite_eq', Finset.mem_filter, Finset.mem_univ, true_and]
-      erw [ite_eq_left hl]
-      split
+      split_ifs with hx hy
       · simp [scalarFamily]
+      · exact (hy hl).elim
       · exact mul_nonneg (norm_nonneg _) (norm_nonneg _)
+      · simp
     · intro _ _ _ _ _ _ z
       change (1 + Complex.I) * ((1 : ℝ) * z ^ 5) =
         ((-1 / 4 : ℝ) : ℂ) * ((1 + Complex.I) * z) ^ 5
