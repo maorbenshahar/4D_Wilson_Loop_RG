@@ -1601,6 +1601,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.WithDensityImage
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp

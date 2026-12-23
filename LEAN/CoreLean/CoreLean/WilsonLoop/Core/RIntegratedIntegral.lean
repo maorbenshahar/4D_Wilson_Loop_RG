@@ -17,14 +17,15 @@ in the integrand, against the reference measure `rRefMeasure`.
 * `DensityTerm.ComponentForm.ROperationData.prod_fieldDensity_mul_rFactor`: the density of the new
   measure times the factors of the new integrand are the factors of `eq:r-term`, on the slice.
 * `DensityTerm.ComponentForm.ROperationData.integral_rIntegrand_smul`: the equality of the
-  integrals.
+  integrals; `integral_rIntegrand_smul_of_isBigO`: for a term dominated by the tests of a fresh
+  density.
 
 ## References
 
 * Core, `lem:r-term`, `eq:r-term`, `lem:box-slice`, `thm:r-operation`(v), `def:history`(iii)(c).
 -/
 
-open Finset MeasureTheory
+open Asymptotics Finset MeasureTheory
 
 open scoped NNReal
 
@@ -46,6 +47,9 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
   {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {c : DensityConstants C G} {ρ : t.label.RChoice}
 
+/-- The new label of the operation. -/
+local notation "ℓ⁺" => Label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)
+
 /-- **The density of the new measure times the factors of the new integrand** (Core, `lem:r-term`,
 `eq:r-term`): at a field `y` of the new term on the slices `V_n = 1` on `G_r` of the components of
 the second class, and over it an old field at which the tests of the boxes do not vanish, they are
@@ -54,31 +58,30 @@ factors `Π^Θ_X`, `1 - P_X` at the old field. -/
 theorem prod_fieldDensity_mul_rFactor (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (H : ∀ Y ∈ ρ.treated \ ρ.first, t.label.IsBoxWeightMeasurable P Y 𝔫 (r Y) s)
     {y : f.RSpace P hL ρ} {β : D.RCoord ρ}
-    (hy : ∀ (Y : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents)
-      (b : ρ.fieldBonds P Y), b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y) → (y.2 Y).2 b = 1)
+    (hy : ∀ Y : ℓ⁺.largeComponents, y.2 Y ∈ f.sliceSet P ρ r Y)
     (hχ : ∀ Y ∈ ρ.treated \ ρ.first, t.label.boxTestFactorAt P Y 𝔫 (D.rBlock y) ≠ 0) :
-    ((∏ Y : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents,
+    ((∏ Y : ℓ⁺.largeComponents,
         D.fieldDensity 𝔫 r s ρ Y (y.2 Y) : ℝ≥0) : ℝ) * D.rFactor hL 𝔫 r s y β =
       t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
         t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
           t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) := by
-  have hκ : ((∏ Y : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents,
+  have hκ : ((∏ Y : ℓ⁺.largeComponents,
       D.fieldDensity 𝔫 r s ρ Y (y.2 Y) : ℝ≥0) : ℝ) =
       (∏ Y ∈ ρ.treated \ ρ.first, (1 - t.label.componentTest Y 𝔫.toHistoryTests (D.rBlock y))) *
         t.label.rBoxDensity P 𝔫 r s (ρ.treated \ ρ.first) (D.rBlock y) := by
     rw [D.prod_fieldDensity 𝔫 r s hρ, NNReal.coe_prod, Label.rBoxDensity_eq H, ← prod_mul_distrib]
     refine prod_congr rfl fun Y hY ↦ ?_
     have hYs := hρ Y (mem_sdiff.1 hY).1
-    let Y' : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents :=
+    let Y' : ℓ⁺.largeComponents :=
       ⟨Y, Label.mem_largeComponents_rLabel.2
         ⟨ρ.treated_subset (mem_sdiff.1 hY).1, (mem_sdiff.1 hY).2⟩⟩
     exact Label.relicDensity_eq_mul_boxDensity hYs (H Y hY)
       (fun b hb ↦ rBlock_eq_one (Y := Y') hY hYs (hy Y') hb) (hχ Y hY)
-  have hI : ((∏ Y : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents,
+  have hI : ((∏ Y : ℓ⁺.largeComponents,
       D.fieldDensity 𝔫 r s ρ Y (y.2 Y) : ℝ≥0) : ℝ) * D.relicIndicator hL 𝔫 r s ρ y =
-      (∏ Y : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents,
+      (∏ Y : ℓ⁺.largeComponents,
         D.fieldDensity 𝔫 r s ρ Y (y.2 Y) : ℝ≥0) := by
-    by_cases h0 : ∀ Y : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents,
+    by_cases h0 : ∀ Y : ℓ⁺.largeComponents,
         D.fieldDensity 𝔫 r s ρ Y (y.2 Y) ≠ 0
     · rw [show D.relicIndicator hL 𝔫 r s ρ y = 1 from
         prod_eq_one fun Y _ ↦
@@ -116,17 +119,16 @@ theorem integral_rIntegrand_smul (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
               D.density (D.rBlock y) β : ℝ) : ℂ) ∂D.coordMeasure ρ) • g y
         ∂f.rRefMeasure P hL ρ r := by
   have hm : Measurable fun y : f.RSpace P hL ρ ↦
-      ∏ Y : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents,
+      ∏ Y : ℓ⁺.largeComponents,
         D.fieldDensity 𝔫 r s ρ Y (y.2 Y) := Finset.measurable_fun_prod _ fun Y _ ↦
     (D.measurable_fieldDensity 𝔫 r s ρ Y).comp ((measurable_pi_apply Y).comp measurable_snd)
   rw [rMeasure_eq_withDensity, integral_withDensity_eq_integral_smul hm]
-  have hslice (Y : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents) :
-      ∀ᵐ y ∂f.rRefMeasure P hL ρ r, ∀ b : ρ.fieldBonds P Y,
-        b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y) → (y.2 Y).2 b = 1 := by
+  have hslice (Y : ℓ⁺.largeComponents) :
+      ∀ᵐ y ∂f.rRefMeasure P hL ρ r, y.2 Y ∈ f.sliceSet P ρ r Y := by
     have hq : QuasiMeasurePreserving (fun y : f.RSpace P hL ρ ↦ y.2 Y)
         (f.rRefMeasure P hL ρ r) (f.refMeasure P ρ r Y) :=
       (Measure.quasiMeasurePreserving_eval _ Y).comp Measure.quasiMeasurePreserving_snd
-    exact hq.ae (ae_refMeasure_eq_one r ρ Y)
+    exact hq.ae (ae_mem_sliceSet P ρ r Y)
   refine integral_congr_ae ((ae_all_iff.2 hslice).mono fun y hy ↦ ?_)
   dsimp only
   rw [NNReal.smul_def, ← Complex.coe_smul, smul_smul, rIntegrand, ← integral_const_mul]
@@ -144,6 +146,27 @@ theorem integral_rIntegrand_smul (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     (htest _ hΦ) hw (mem_sdiff.1 hY).1).boxTestFactorAt_ne_zero, rWeight]
   push_cast
   ring
+
+/-- **The integrals against the new term are those with all the factors of `eq:r-term` in the
+integrand, for a term dominated by the tests of a fresh density** (Core, `lem:r-term`,
+`def:density`(iv)): `integral_rIntegrand_smul`, where the integrand of `τ_t` vanishes where these
+tests do since it is at most a multiple of them. -/
+theorem integral_rIntegrand_smul_of_isBigO (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) (ht : t.HasStageField P 𝔫)
+    (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
+    (H : ∀ Y ∈ ρ.treated \ ρ.first, t.label.IsBoxWeightMeasurable P Y 𝔫 (r Y) s)
+    (hO : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
+    {F : t.Field → ℂ} (hF : ∀ x, F x ≠ 0 → t.integrand x ≠ 0)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (g : f.RSpace P hL ρ → E) :
+    ∫ y, D.rIntegrand hL 𝔫 r s F y • g y ∂D.rMeasure hL 𝔫 r s ρ =
+      ∫ y, (∫ β, F (D.oldPoint y β) *
+        ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
+          t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
+            t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) *
+              D.density (D.rBlock y) β : ℝ) : ℂ) ∂D.coordMeasure ρ) • g y
+        ∂f.rRefMeasure P hL ρ r :=
+  integral_rIntegrand_smul h𝔫 hρ ht hD H
+    (fun x hx h ↦ hx (Filter.eventually_top.1 hO.eq_zero_imp x h)) hF g
 
 end DensityTerm.ComponentForm.ROperationData
 

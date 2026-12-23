@@ -722,7 +722,7 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistory_of_mem_rCoreTerm
   -- The factors of its relic regions are in the measure of its fields, which changes no integral,
   -- and at the fields of its history set the tests of these regions pass (`def:history`(iii)(c)).
-  have _ := @DensityTerm.ComponentForm.ROperationData.integral_rIntegrand_smul.{0}
+  have _ := @DensityTerm.ComponentForm.ROperationData.integral_rIntegrand_smul_of_isBigO.{0}
   have _ := @DensityTerm.ComponentForm.ROperationData.operationTestsPass_rCoreTerm
   -- It is positive, and it carries a bounded factor ([WL], `eq:carried-step`).
   have _ := @DensityTerm.ComponentForm.ROperationData.isPositive_rIntegratedTerm

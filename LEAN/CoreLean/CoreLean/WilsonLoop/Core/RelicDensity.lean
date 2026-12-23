@@ -117,13 +117,12 @@ theorem relicDensity_eq_mul_boxDensity [NeZero N] (hY : ℓ.IsSmallOld P.toOpera
 theorem ne_zero_of_relicDensity_ne_zero {V : GField G (C.cellNum n)}
     (h : ℓ.relicDensity P Y 𝔫 R s V ≠ 0) :
     ℓ.boxTestFactorAt P Y 𝔫 V ≠ 0 ∧ ℓ.boxWeight P Y 𝔫 R s V ≠ 0 := by
-  rw [relicDensity, measurableOrConst] at h
-  split_ifs at h
-  · have h' := right_ne_zero_of_mul (Real.toNNReal_pos.1 (pos_iff_ne_zero.2 h)).ne'
-    have hV := Set.mem_of_indicator_ne_zero h'
-    rw [Set.indicator_of_mem hV] at h'
-    exact ⟨hV, (div_ne_zero_iff.1 h').1⟩
-  · exact absurd rfl h
+  rw [relicDensity] at h
+  replace h := apply_ne_of_measurableOrConst_ne h
+  have h' := right_ne_zero_of_mul (Real.toNNReal_pos.1 (pos_iff_ne_zero.2 h)).ne'
+  have hV := Set.mem_of_indicator_ne_zero h'
+  rw [Set.indicator_of_mem hV] at h'
+  exact ⟨hV, (div_ne_zero_iff.1 h').1⟩
 
 /-- **`κ_Y` reads the field on the bonds in `Y` only** (Core, `lem:box-tests`, `def:box-weight`(ii),
 `def:box-background`(i)), for a small and old component `Y`. -/

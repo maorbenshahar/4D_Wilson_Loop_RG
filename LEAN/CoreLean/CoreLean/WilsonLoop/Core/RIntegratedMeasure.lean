@@ -22,8 +22,9 @@ Let `D` be the integrals over the old fields of the components, for a component 
 * `DensityTerm.ComponentForm.ROperationData.fieldDensity`, `fieldMeasure`: the density `κ_Y` as a
   function of the fields of `Y`, and the measure of these fields.
 * `DensityTerm.ComponentForm.ROperationData.rMeasure`: the measure of the fields of the new term.
+* `DensityTerm.ComponentForm.sliceSet`: the fields of `Y` on the slice `V_n = 1` on `G_r`.
 * `DensityTerm.ComponentForm.ROperationData.relicSet`, `relicIndicator`: the fields of `Y` with
-  `κ_Y ≠ 0` and `V_n = 1` on `G_r`, and the product of the indicators of these sets.
+  `κ_Y ≠ 0` on the slice, and the product of the indicators of these sets.
 
 ## Main statements
 
@@ -50,6 +51,32 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-! ### The slice of the box -/
+
+namespace DensityTerm.ComponentForm
+
+variable {t : DensityTerm C G n} {f : t.ComponentForm} (P : ROperationParams)
+  (ρ : t.label.RChoice) (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4))
+  (Y : Finset (C.pi n t.label.ord_le).Idx)
+
+variable (f) in
+/-- **The fields of a component `Y` of the new label on the slice `V_n = 1` on `G_r`** (Core,
+`lem:box-slice`): those whose new field `V_n` equals `1` on the bonds of the set `G_r` of the box of
+`Y`. -/
+def sliceSet : Set (f.RField P ρ Y) :=
+  {φ | ∀ b : ρ.fieldBonds P Y, b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y) → φ.2 b = 1}
+
+theorem measurableSet_sliceSet : MeasurableSet (f.sliceSet P ρ r Y) := by
+  simp only [sliceSet, Set.ofPred_forall]
+  exact .iInter fun b ↦ .iInter fun _ ↦
+    ((measurable_pi_apply b).comp measurable_snd) (measurableSet_singleton 1)
+
+/-- **Almost every field of a component `Y` is on the slice**, for the reference measure. -/
+theorem ae_mem_sliceSet : ∀ᵐ φ ∂f.refMeasure P ρ r Y, φ ∈ f.sliceSet P ρ r Y :=
+  Measure.quasiMeasurePreserving_snd.ae (Measure.ae_piDiracOn _ 1 (haar G))
+
+end DensityTerm.ComponentForm
 
 namespace DensityTerm.ComponentForm.ROperationData
 
@@ -195,32 +222,21 @@ theorem prod_fieldDensity (hρ : ρ.TreatsSmallOld P.toOperationParams) (y : f.R
 
 /-! ### The fields which pass the tests of the relic regions -/
 
-omit D 𝔫 s in
-/-- **Almost every field of a component `Y` is on the slice `V_n = 1` on `G_r`**, for the reference
-measure. -/
-theorem ae_refMeasure_eq_one (Y : Finset (C.pi n t.label.ord_le).Idx) :
-    ∀ᵐ φ ∂f.refMeasure P ρ r Y,
-      ∀ b : ρ.fieldBonds P Y, b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y) → φ.2 b = 1 :=
-  Measure.quasiMeasurePreserving_snd.ae (Measure.ae_piDiracOn _ 1 (haar G))
-
 /-- **The fields of a component `Y` at which its density does not vanish, on the slice `V_n = 1` on
 `G_r`** (Core, `def:history`(iii)(c)). -/
 def relicSet (Y : Finset (C.pi n t.label.ord_le).Idx) : Set (f.RField P ρ Y) :=
-  {φ | D.fieldDensity 𝔫 r s ρ Y φ ≠ 0 ∧
-    ∀ b : ρ.fieldBonds P Y, b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y) → φ.2 b = 1}
+  {φ | D.fieldDensity 𝔫 r s ρ Y φ ≠ 0} ∩ f.sliceSet P ρ r Y
 
 theorem measurableSet_relicSet (Y : Finset (C.pi n t.label.ord_le).Idx) :
-    MeasurableSet (D.relicSet 𝔫 r s ρ Y) := by
-  simp only [relicSet, Set.ofPred_and, Set.ofPred_forall]
-  refine (D.measurable_fieldDensity 𝔫 r s ρ Y (measurableSet_singleton 0).compl).inter ?_
-  exact .iInter fun b ↦ .iInter fun _ ↦
-    ((measurable_pi_apply b).comp measurable_snd) (measurableSet_singleton 1)
+    MeasurableSet (D.relicSet 𝔫 r s ρ Y) :=
+  (D.measurable_fieldDensity 𝔫 r s ρ Y (measurableSet_singleton 0).compl).inter
+    (measurableSet_sliceSet P ρ r Y)
 
 /-- Almost every field of a component of the new label is in `relicSet`. -/
 theorem ae_mem_relicSet (Y : Finset (C.pi n t.label.ord_le).Idx) :
     ∀ᵐ φ ∂D.fieldMeasure 𝔫 r s ρ Y, φ ∈ D.relicSet 𝔫 r s ρ Y := by
   rw [fieldMeasure, ae_withDensity_iff (D.measurable_fieldDensity 𝔫 r s ρ Y).coe_nnreal_ennreal]
-  exact (ae_refMeasure_eq_one r ρ Y).mono fun φ hφ h0 ↦ ⟨ENNReal.coe_ne_zero.1 h0, hφ⟩
+  exact (ae_mem_sliceSet P ρ r Y).mono fun φ hφ h0 ↦ ⟨ENNReal.coe_ne_zero.1 h0, hφ⟩
 
 /-- **The product of the indicators of the sets `relicSet`** of the components of the new label,
 each a function of the fields of its component.  It is `1` almost everywhere for the measure of the
@@ -260,7 +276,7 @@ theorem relicIndicator_ne_zero_iff :
 second class. -/
 theorem rBlock_eq_one {Y : ℓ⁺.largeComponents} (hY : Y.1 ∈ ρ.treated \ ρ.first)
     (hYs : t.label.IsSmallOld P.toOperationParams Y.1)
-    (h : ∀ b : ρ.fieldBonds P Y, b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y) → (y.2 Y).2 b = 1)
+    (h : y.2 Y ∈ f.sliceSet P ρ r Y)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ t.label.boxGaugeTreeAt P Y.1 (r Y.1)) :
     D.rBlock y b.1 b.2 = 1 := by
   have hbf : b ∈ ρ.fieldBonds P Y.1 := by
@@ -283,7 +299,7 @@ theorem operationTestsPass_rBlock {H : HistoryNumbers C G}
   let Y' : ℓ⁺.largeComponents := ⟨Y, Label.mem_largeComponents_rLabel.2
     ⟨ρ.treated_subset (mem_sdiff.1 hY).1, (mem_sdiff.1 hY).2⟩⟩
   refine HistoryNumbers.relicTestsPass_of_relicDensity_ne_zero h𝔫 (R := r Y) ?_ fun b hb ↦ ?_
-  · have h := (hy Y').1
+  · have h : D.fieldDensity 𝔫 r H.boxSmallness ρ Y (y.2 Y') ≠ 0 := (hy Y').1
     rwa [fieldDensity, dite_eq_left hY, D.relicBlock_eq_relicField y Y' hY] at h
   · exact (Label.relicField_of_mem (hYs.treatedBoxBonds_subset_regionBonds
       (Scales.gaugeTree_pointsIn_subset_bondsMeeting _ _ hb))).trans
