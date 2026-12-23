@@ -727,6 +727,9 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have _ := @IsActivitySetting.continuousAt_activity_restrictParamTerm.{0, 0, 0, 0}
   have _ := @IsActivitySetting.continuousAt_activity_activityRestrict_restrictParamTerm.{0, 0, 0, 0}
   have _ := @IsActivitySetting.continuousAt_activity_paramTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- The terms with any factor of the cut-offs are, too, by the last statement of
+  -- `lem:activity-term`.
+  have _ := @IsActivitySetting.tendstoUniformlyOn_factorParamTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every

@@ -1467,6 +1467,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Domination
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Holomorphic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.ParametricIntegral

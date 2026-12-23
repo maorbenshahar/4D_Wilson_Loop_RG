@@ -346,7 +346,7 @@ private theorem differentiable_apply (A : E) : Differentiable ℂ fun f : E →L
 
 /-- `(Q, v) ↦ ∫ e^{-Q(A, A)/2 - ⟨A, v⟩} Φ(A) dμ(A)` is holomorphic near `(Q₀, v₀)` if `Re Q₀ ≥ r`
 and `‖Φ(A)‖ ≤ W e^{α‖A‖²/2}`, `α < r`, in the Euclidean norm `‖e A‖`
-(`DifferentiableOn.integral_cexp_neg_half_sub_smul`, the parameter being `(Q, v)`). -/
+(`differentiableOn_integral_cexp_neg_half_sub_smul`, the parameter being `(Q, v)`). -/
 private theorem differentiableAt_integral_cexp_neg_half_sub_smul {V : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ E] (e : E ≃L[ℝ] V)
     {Φ : E → F} (hΦm : AEStronglyMeasurable Φ μ) {W α r : ℝ} (hαr : α < r)
@@ -375,11 +375,16 @@ private theorem differentiableAt_integral_cexp_neg_half_sub_smul {V : Type*}
   -- the families as functions with given types: their unification with the projections times out
   let Q : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) → E →L[ℝ] E →L[ℝ] ℂ := Prod.fst
   let w : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) → E →L[ℝ] ℂ := Prod.snd
-  have hQq : ∀ p ∈ Prod.fst ⁻¹' U, ∀ A, q * ‖e A‖ ^ 2 ≤ (Q p A A).re := fun p hp ↦ hUq p.1 hp
-  have h := DifferentiableOn.integral_cexp_neg_half_sub_smul μ e hU' (Q := Q) (w := w)
+  have hb : ∀ p ∈ Prod.fst ⁻¹' U, ∃ C W, ∀ᶠ p' in nhdsWithin p (Prod.fst ⁻¹' U),
+      IsGaussianBounded μ e (Q p') (w p') Φ q α C W := fun p hp ↦ by
+    obtain ⟨C, hC⟩ := h₃ p hp
+    refine ⟨C, W, ?_⟩
+    filter_upwards [hC, self_mem_nhdsWithin] with p' hp' hU
+    exact { re_form_ge := hUq p'.1 hU, norm_functional_le := hp', aestronglyMeasurable := hΦm,
+            norm_integrand_le := hΦ }
+  have h := differentiableOn_integral_cexp_neg_half_sub_smul μ e hU' (Q := Q) (w := w)
     (Φ := fun _ ↦ Φ) (fun A ↦ (h₁ A).differentiableOn) (fun A ↦ (h₂ A).differentiableOn)
-    (fun A ↦ differentiableOn_const _) hαq hQq h₃ (fun _ _ ↦ hΦm)
-    fun _ _ ↦ ⟨W, .of_forall fun _ ↦ hΦ⟩
+    (fun A ↦ differentiableOn_const _) hαq hb
   exact h.differentiableAt (hU'.mem_nhds (x := (Q₀, v₀)) hQU)
 
 /-- **Holomorphy in `(Q, v)`** (`lem:complex-gaussian`(iii)), at a point: if `Re Q₀ - α ≥ q > 0`,

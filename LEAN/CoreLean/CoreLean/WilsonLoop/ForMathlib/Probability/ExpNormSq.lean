@@ -33,8 +33,7 @@ theorem integrable_exp_neg_mul_norm_sq_comp (μ : Measure E) [μ.IsAddHaarMeasur
     Integrable (fun x ↦ Real.exp (-(c * ‖L x‖ ^ 2))) μ := by
   let N : QuadraticForm ℝ E := ((2 * c) • LinearMap.BilinMap.toQuadraticMap (innerₗ V)).comp L
   have hNx : ∀ x, -N x / 2 = -(c * ‖L x‖ ^ 2) := fun x ↦ by
-    simp only [N, QuadraticMap.comp_apply, _root_.smul_apply,
-      LinearMap.BilinMap.toQuadraticMap_apply, innerₗ_apply_apply, real_inner_self_eq_norm_sq,
+    simp only [N, QuadraticMap.comp_apply, _root_.smul_apply, toQuadraticMap_innerₗ_apply,
       smul_eq_mul]
     ring
   have hN : N.PosDef := fun x hx ↦ by

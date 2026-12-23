@@ -12,8 +12,8 @@ linear in `Γ₀`, the source `B` is complex multilinear in `(Γ, T)`, and a mea
 through `Q ã = ½(⟨·, Γ₀ã⟩ + ⟨ã, Γ₀ ·⟩)`, complex linear in `Γ₀` and in the function
 `incl μ₀ + i incl ν₀` with values in `W`, since the pairing is the restriction of a complex bilinear
 form (`FibrePairing.form`).  The conditioned term is then a Gaussian integral of a holomorphic
-family (`DifferentiableOn.complexGaussianTiltedIntegral`), and `norm_condTerm_le_exp_sourceRate`
-dominates it locally uniformly.
+family (`ProbabilityTheory.differentiableOn_complexGaussianTiltedIntegral`), and
+`norm_condTerm_le_exp_sourceRate` dominates it locally uniformly.
 
 ## Main definitions
 
@@ -230,22 +230,18 @@ theorem differentiableOn_condTerm (h : IsWalkBoundedOn c S₀ O U γ η CB) (hU 
     (hγ : 0 < γ) (hCB : 0 ≤ CB) (hαγ : α < γ / 4) (ha : c.IsHolomorphicMean U a)
     (hΦ : IsHolomorphicIntegrand U α Φ) (Y : T → F) :
     DifferentiableOn ℂ (fun x ↦ (O x).condTerm c S₀ (a x) (Φ x) Y) U := by
-  refine DifferentiableOn.complexGaussianTiltedIntegral volume
+  refine differentiableOn_complexGaussianTiltedIntegral volume
     (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).symm
     hU (fun A ↦ differentiableOn_condForm h.differentiableOn_gammaZero A A)
     (fun A ↦ (differentiableOn_source h.differentiableOn_gamma h.differentiableOn_invSqrt Y A).add
       (differentiableOn_complexDualMap_condForm h.differentiableOn_gammaZero ha.differentiableOn A))
-    hΦ.differentiableOn (fun x _ ↦ (O x).isSymmForm_condForm c S₀) (by positivity : 0 < γ / 4)
-    (fun x hx ↦ (h.isWalkBounded x hx).re_condForm_ge) (fun x hx ↦ ?_) hαγ
-    hΦ.aestronglyMeasurable hΦ.exists_norm_le
+    hΦ.differentiableOn (fun x _ ↦ (O x).isSymmForm_condForm c S₀) (by positivity : 0 < γ / 4) hαγ
+    fun x hx ↦ ?_
   obtain ⟨d, hd⟩ := ha.exists_norm_le x hx
-  refine ⟨CB * ‖WithLp.toLp 2 Y‖ + CB * d, ?_⟩
-  filter_upwards [hd, self_mem_nhdsWithin] with y hy hyU A
-  rw [add_apply, add_mul]
-  have hb := h.isWalkBounded y hyU
-  refine (norm_add_le _ _).trans (add_le_add (hb.norm_source_le Y A)
-    ((hb.norm_complexDualMap_condForm_le (a y) A).trans ?_))
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hy hCB) (norm_nonneg _)
+  obtain ⟨V, hV⟩ := hΦ.exists_norm_le x hx
+  refine ⟨CB * ‖WithLp.toLp 2 Y‖ + CB * d, V, ?_⟩
+  filter_upwards [hd, hV, self_mem_nhdsWithin] with y hy hyV hyU
+  exact (h.isWalkBounded y hyU).isGaussianBounded hCB hy (hΦ.aestronglyMeasurable y hyU) hyV Y
 
 /-- **The conditioned integral `f` is holomorphic** in the parameters (Core, `lem:activity-term`
 and `lem:data-mean`(iii)): under the hypotheses of `differentiableOn_condTerm`, for numbers with

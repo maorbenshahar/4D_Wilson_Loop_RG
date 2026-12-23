@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ActivityTerm
 import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 import CoreLean.WilsonLoop.Core.StdGaussianExp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Domination
 
 /-!
 # The bound of the conditioned integral: `lem:activity-term`, step E
@@ -31,6 +32,8 @@ on `S₀`, and not on all the bonds, and `ϱ` small with `α` and `η`.  This fi
 * `ConditioningOperators.IsWalkBounded.norm_re_source_comp_le`, `norm_im_source_comp_le`: the
   norms of the real and the imaginary part of the source `B X`, a functional in the Euclidean norm
   of the fields, are at most `C_B‖X‖` and `η‖X‖`.
+* `ConditioningOperators.IsWalkBounded.isGaussianBounded`: the bounds of the integral which defines
+  the conditioned term `𝖦(X)`, for the theorems on limits and on holomorphic families.
 * `ConditioningOperators.IsWalkBounded.norm_condTerm_le`: the bound of `𝖦(X)`, with any mean;
   `norm_condTerm_le_exp_sourceRate`: `‖𝖦(X)‖` is at most a constant times `e^{ϱ_s‖X‖²}`, the
   function which dominates `𝖦` uniformly in the parameters.
@@ -137,10 +140,37 @@ theorem norm_complexDualMap_condForm_le (h : O.IsWalkBounded c S₀ γ η CB)
   rw [norm_mul, Complex.norm_I, one_mul]
   linarith [h.norm_condForm_le A a.1, h.norm_condForm_le A a.2]
 
+/-- The functional `B Y + Q(μ₀ + iν₀)` of the conditioned term, for a mean with
+`‖μ₀‖ + ‖ν₀‖ ≤ d`, is at most `C_B ‖Y‖ + C_B d` (Core, `lem:activity-term`, step B). -/
+theorem norm_source_add_complexDualMap_le (h : O.IsWalkBounded c S₀ γ η CB) (hCB : 0 ≤ CB)
+    {a : (S₀ → F) × (S₀ → F)} {d : ℝ} (hd : ‖WithLp.toLp 2 a.1‖ + ‖WithLp.toLp 2 a.2‖ ≤ d)
+    (Y : T → F) (A : S₀ → F) :
+    ‖(O.source c S₀ Y + (O.condForm c S₀).complexDualMap a) A‖ ≤
+      (CB * ‖WithLp.toLp 2 Y‖ + CB * d) * ‖WithLp.toLp 2 A‖ := by
+  rw [add_apply, add_mul]
+  refine (norm_add_le _ _).trans (add_le_add (h.norm_source_le Y A)
+    ((h.norm_complexDualMap_condForm_le a A).trans ?_))
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hd hCB) (norm_nonneg _)
+
 variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {E' : Type*}
   [NormedAddCommGroup E'] [NormedSpace ℂ E'] {Φ : (S₀ → F) → E'}
 
 /-! ### The conditioned term -/
+
+omit [NormedSpace ℂ E'] in
+/-- The integral which defines the conditioned term `𝖦(Y)` has the bounds `IsGaussianBounded`, with
+numbers which depend on the bounds of the operators, of the mean and of the integrand only. -/
+theorem isGaussianBounded (h : O.IsWalkBounded c S₀ γ η CB) (hCB : 0 ≤ CB)
+    {a : (S₀ → F) × (S₀ → F)} {d : ℝ} (hd : ‖WithLp.toLp 2 a.1‖ + ‖WithLp.toLp 2 a.2‖ ≤ d)
+    (hΦm : AEStronglyMeasurable Φ volume)
+    (hΦ : ∀ A, ‖Φ A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2)) (Y : T → F) :
+    IsGaussianBounded volume (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).symm
+      (O.condForm c S₀) (O.source c S₀ Y + (O.condForm c S₀).complexDualMap a) Φ (γ / 4) α
+      (CB * ‖WithLp.toLp 2 Y‖ + CB * d) V where
+  re_form_ge := h.re_condForm_ge
+  norm_functional_le := h.norm_source_add_complexDualMap_le hCB hd Y
+  aestronglyMeasurable := hΦm
+  norm_integrand_le := hΦ
 
 /-- **The bound of the conditioned term `𝖦(X)`** (Core, `lem:activity-term`, step E, and
 `lem:data-mean`(iii)), with a mean `μ₀ + iν₀`: for `‖Φ(A)‖ ≤ V e^{α‖A‖²/2}`, `0 ≤ α ≤ γ/8`,

@@ -36,23 +36,21 @@ theorem stdGaussian_eq_gaussianOfForm :
       (Real.pi / (1 / 2 : ℂ)) ^ (finrank ℝ V / 2 : ℂ) := by
     rw [← GaussianFourier.integral_cexp_neg_mul_sq_norm (by simp), ← integral_complex_ofReal]
     refine integral_congr_ae (.of_forall fun v ↦ ?_)
-    simp only [LinearMap.BilinMap.toQuadraticMap_apply, innerₗ_apply_apply,
-      real_inner_self_eq_norm_sq]
+    simp only [toQuadraticMap_innerₗ_apply]
     push_cast
     ring_nf
   rw [charFun_stdGaussian, charFun_apply, integral_gaussianOfForm]
-  have e : ∀ v : V, (Real.exp (-LinearMap.BilinMap.toQuadraticMap (innerₗ V) v / 2) /
+  have hdens : ∀ v : V, (Real.exp (-LinearMap.BilinMap.toQuadraticMap (innerₗ V) v / 2) /
       ∫ y : V, Real.exp (-LinearMap.BilinMap.toQuadraticMap (innerₗ V) y / 2)) •
         cexp (⟪v, t⟫_ℝ * I) =
       ((Real.pi / (1 / 2 : ℂ)) ^ (finrank ℝ V / 2 : ℂ))⁻¹ *
         cexp (-(1 / 2) * (‖v‖ : ℂ) ^ 2 + I * ⟪t, v⟫_ℝ) := fun v ↦ by
     rw [real_smul, ofReal_div, hZ, div_mul_eq_mul_div, div_eq_inv_mul, ofReal_exp,
       ← Complex.exp_add, real_inner_comm]
-    simp only [LinearMap.BilinMap.toQuadraticMap_apply, innerₗ_apply_apply,
-      real_inner_self_eq_norm_sq]
+    simp only [toQuadraticMap_innerₗ_apply]
     push_cast
     ring_nf
-  simp_rw [e]
+  simp_rw [hdens]
   rw [integral_const_mul, h, inv_mul_cancel_left₀ (by simp [Real.pi_ne_zero])]
   simp only [I_sq]
   ring_nf

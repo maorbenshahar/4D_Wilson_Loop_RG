@@ -214,8 +214,7 @@ private theorem posDef_reForm_sub (hq : 0 < q) (hQq : ∀ x, q * ‖x‖ ^ 2 ≤
     have := norm_pos_iff.2 hx
     positivity
   simp only [_root_.sub_apply, _root_.smul_apply, reForm_apply,
-    LinearMap.BilinMap.toQuadraticMap_apply, innerₗ_apply_apply, real_inner_self_eq_norm_sq,
-    smul_eq_mul]
+    InnerProductSpace.toQuadraticMap_innerₗ_apply, smul_eq_mul]
   nlinarith [hQq x]
 
 variable [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] (μ : Measure V)
