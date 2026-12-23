@@ -485,6 +485,7 @@ import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 import CoreLean.WilsonLoop.Core.LabelComponents
 import CoreLean.WilsonLoop.Core.LabelCutoff
+import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 import CoreLean.WilsonLoop.Core.LabelShift
 import CoreLean.WilsonLoop.Core.LabelValue
