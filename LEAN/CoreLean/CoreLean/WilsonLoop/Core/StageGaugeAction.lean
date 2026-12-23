@@ -295,6 +295,16 @@ theorem dependsOnNorms_stagePartialAverageWeight (k m : ℕ) (hm : P.oldOrder n 
   exacts [hX.dependsOnNorms_stageGaugeAverage hL 𝔫 m hm V,
     hX.dependsOnNorms_stageWeight hL 𝔫 m hm V]
 
+/-- The functions of the stages read the data on `𝖣_X` only. -/
+theorem dependsOnBonds_stagePartialAverageWeight (k m : ℕ) (hm : P.oldOrder n + m < n)
+    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
+    Data.DependsOnBonds (fun W ↦ hX.stagePartialAverageWeight hL 𝔫 k m hm W A)
+      (ℓ.dataBonds X) := by
+  unfold stagePartialAverageWeight
+  split_ifs
+  exacts [hX.dependsOnBonds_stageGaugeAverage hL 𝔫 m hm A,
+    hX.dependsOnBonds_stageWeight hL 𝔫 m hm A]
+
 /-- **The cofactor of the stage `k` is invariant under the joint action of `𝒢_{h+k}`** on the data
 and the outer variables (`isStageJointInvariant_operationProduct`; at fixed outer variables it is
 `isStageInvariant_operationPartialAverageCofactor`). -/
@@ -318,10 +328,8 @@ theorem dependsOnBonds_operationPartialAverageCofactor (k : ℕ)
     Data.DependsOnBonds (fun V ↦ hX.operationPartialAverageCofactor hL 𝔫 k R s V A)
       (ℓ.dataBonds X) := by
   refine hX.dependsOnBonds_operationProduct hL 𝔫 (fun m hm A ↦ ?_) R s A
-  unfold stagePartialAverageWeight
   split_ifs
-  exacts [Data.dependsOnBonds_const 1, hX.dependsOnBonds_stageGaugeAverage hL 𝔫 m hm A,
-    hX.dependsOnBonds_stageWeight hL 𝔫 m hm A]
+  exacts [Data.dependsOnBonds_const 1, hX.dependsOnBonds_stagePartialAverageWeight hL 𝔫 k m hm A]
 
 end IsSmallOld
 
@@ -517,7 +525,11 @@ theorem integral_smul_eq_integral_average_smul
     (T := a.act) (w := fun x ↦ w (t.data x) (t.outerVariables x)) a.measurable_act
     (.of_forall fun u ↦ (a.measurePreserving_act u).map_eq)
     (.of_forall fun x ↦ .of_forall fun u ↦ hΦ u x) hwΦ]
-  simp only [outerVariables_act, hwD _ (a.data_act _ _)]
+  congr! 3 with x
+  refine integral_congr_ae (.of_forall fun u ↦ ?_)
+  beta_reduce
+  rw [a.outerVariables_act]
+  exact hwD _ (a.data_act u x)
 
 /-- **One stage of the replacement** (Core, the proof of `lem:r-decomposition`:
 `∫ f F Q 𝗀_j ψ_j = ∫ f F Q θ̄_j`): under the integral of an integrable function `Φ` of the fields

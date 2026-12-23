@@ -103,7 +103,8 @@ variable {t : CoreTerm C G n} (f : t.ComponentForm)
 after `def:preparatory-tests`): at two fields of the term with the same fields of the components
 which a bond `b` of `T^{(j)}` meets,
 
-* the data of the layer `j < n` agree at `b`, if `b` has no end in `Ω_{j+1}`;
+* the data of the layer `j < n` agree at `b`, if `b` has no end in `Ω_{j+1}`
+  (`Label.termDataBonds`);
 * the outer variables `A'_j` agree at `b`.
 
 It is **an assumption** on the terms of a density, as `StateLocal` is, which the Core takes tacitly.
@@ -116,9 +117,9 @@ Along the run of a history it is a theorem about the component forms which the r
 structure ComponentLocal : Prop where
   /-- The datum of the layer `j < n` at a bond off `Ω_{j+1}` reads the fields of the component which
   the bond meets only. -/
-  data_eq : ∀ x y j (hj : j < n), ∀ b ∉ C.bondsMeeting j (hj.le.trans t.label.ord_le)
-    (t.label.Ω (j + 1)), f.AgreeAt x y (hj.le.trans t.label.ord_le) b →
-      t.data x j b.1 b.2 = t.data y j b.1 b.2
+  data_eq : ∀ x y j (hj : j < n) (b : Fin 4 × Site (C.cellNum j)),
+    (⟨j, b⟩ : C.toScales.Bond) ∈ t.label.termDataBonds →
+      f.AgreeAt x y (hj.le.trans t.label.ord_le) b → t.data x j b.1 b.2 = t.data y j b.1 b.2
   /-- The outer variables at a bond read the fields of the components which the bond meets only. -/
   outerVariables_eq : ∀ x y j (hj : j ≤ C.k) (b : Fin 4 × Site (C.cellNum j)), f.AgreeAt x y hj b →
     t.outerVariables x j b.1 b.2 = t.outerVariables y j b.1 b.2
@@ -197,7 +198,8 @@ theorem componentLocal_stepTermComponentForm (hf : f.ComponentLocal) :
     (t.stepTermComponentForm c f T hΛ F hF).ComponentLocal := by
   refine ⟨fun x y j hj b hb h ↦ ?_, fun x y j hj b h ↦ ?_⟩
   · change t.stepTermData c f T Ω R Λ x j b.1 b.2 = t.stepTermData c f T Ω R Λ y j b.1 b.2
-    change b ∉ C.bondsMeeting j _ ((t.label.step (.ofCascade Ω R Λ) T.hLR).Ω (j + 1)) at hb
+    replace hb : b ∉ C.bondsMeeting j _ ((t.label.step (.ofCascade Ω R Λ) T.hLR).Ω (j + 1)) :=
+      (Label.mk_mem_termDataBonds_iff hj.le).1 hb
     rcases (Nat.lt_succ_iff.1 hj).eq_or_lt with rfl | hj'
     · rw [Label.step_Ω_succ] at hb
       simp only [stepTermData, stepNewData, Data.withStep_self]
@@ -216,7 +218,8 @@ theorem componentLocal_stepTermComponentForm (hf : f.ComponentLocal) :
           (mem_sdiff.2 ⟨hbY, hbh⟩)).trans (GField.glue_of_notMem hbo).symm)
     · rw [Label.step_Ω_of_ne _ _ (by omega)] at hb
       simp only [stepTermData, stepNewData, Data.withStep_of_lt hj']
-      exact hf.data_eq _ _ j hj' b hb (agreeAt_stepTermBase h)
+      exact hf.data_eq _ _ j hj' b ((Label.mk_mem_termDataBonds_iff hj'.le).2 hb)
+        (agreeAt_stepTermBase h)
   · exact hf.outerVariables_eq _ _ j hj b (agreeAt_stepTermBase h)
 
 end CoreTerm

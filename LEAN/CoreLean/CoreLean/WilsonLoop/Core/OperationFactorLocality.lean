@@ -175,9 +175,9 @@ datum is the block field, a function of the fields of `X` off the Haar distribut
 theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal) (hf' : f.ComponentLocal)
     (hX : t.label.IsSmallOld P.toOperationParams X) (h : f.nearFields P X x = f.nearFields P X y) :
     Set.EqOn (t.data x).toBond (t.data y).toBond (t.label.dataBonds X) := by
-  rintro ⟨j, b⟩ hb
-  obtain ⟨hb, hbΩ⟩ := Label.mem_dataBonds.1 hb
-  obtain ⟨hj, hjn, hb⟩ := Scales.mem_bondsUpTo_iff_mem_bondsWithin.1 hb
+  rintro ⟨j, b⟩ hbD
+  obtain ⟨hj, hjn, hb⟩ :=
+    Scales.mem_bondsUpTo_iff_mem_bondsWithin.1 (Label.dataBonds_subset_bondsUpTo hbD)
   have hXe : (f.split x).2 X = (f.split y).2 X := congrArg Prod.snd h
   rcases hjn.eq_or_lt with rfl | hjn
   · change t.data x j b.1 b.2 = t.data y j b.1 b.2
@@ -190,7 +190,8 @@ theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal) (hf' : f.ComponentLocal)
       rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbh, GField.glue_of_mem hbh]
       exact congrFun (congrArg Prod.fst h) ⟨b, hbn⟩
     · exact f.toBlock_eq_of_mem_componentBonds X hXe (Label.mem_componentBonds.2 ⟨hbX, hbh⟩)
-  · refine hf'.data_eq x y j hjn b (hbΩ _) (agreeAt_of_notMem_otherComponentBonds hXe fun hbZ ↦ ?_)
+  · refine hf'.data_eq x y j hjn b (Label.dataBonds_subset_termDataBonds hbD)
+      (agreeAt_of_notMem_otherComponentBonds hXe fun hbZ ↦ ?_)
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
     exact (Scales.mem_bondsMeeting.1 hbZ).elim (fun h ↦ (mem_sdiff.1 h).2 h₁)
       fun h ↦ (mem_sdiff.1 h).2 h₂
