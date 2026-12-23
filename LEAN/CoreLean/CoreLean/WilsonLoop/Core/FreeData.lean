@@ -1,9 +1,9 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
+import CoreLean.WilsonLoop.Core.BoxPoincare
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Lattice.FieldVariation
-import CoreLean.WilsonLoop.Core.BoxPoincare
 
 /-!
 # The minimiser with free data
