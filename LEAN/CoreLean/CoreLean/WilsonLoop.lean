@@ -590,6 +590,7 @@ import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
 import CoreLean.WilsonLoop.Core.LandauLinePairDomain
 import CoreLean.WilsonLoop.Core.LandauLogCoordinates
 import CoreLean.WilsonLoop.Core.LandauMap
+import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
 import CoreLean.WilsonLoop.Core.LandauOperatorCLM
 import CoreLean.WilsonLoop.Core.LandauOperatorFamilies
 import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
