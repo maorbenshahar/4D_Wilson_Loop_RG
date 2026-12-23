@@ -757,7 +757,9 @@ import CoreLean.WilsonLoop.Core.OldTestsExistence
 import CoreLean.WilsonLoop.Core.OldTestsHolds
 import CoreLean.WilsonLoop.Core.OldTestsLowerLayers
 import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
+import CoreLean.WilsonLoop.Core.OldTestsNewAverages
 import CoreLean.WilsonLoop.Core.OldTestsNewData
+import CoreLean.WilsonLoop.Core.OldTestsNewMinimiser
 import CoreLean.WilsonLoop.Core.OldTestsParts
 import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
 import CoreLean.WilsonLoop.Core.OldTestsReference

@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.OldTestsLowerLayers
+import CoreLean.WilsonLoop.Core.OldTestsNewAverages
 import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
 import CoreLean.WilsonLoop.Core.OldTestsTransports
 
@@ -202,15 +202,13 @@ first assertion of (ii), `MinimiserConstants.eventually_newDataRegular`) and
   bonds of the layer `n` of the new sequence (`eq:old-tests-central`, by `lem:central-bond`), but
   the central bonds within `2 a_{n+1}` of the complement of `Y'`; on the other bonds, all with an
   end within `20 M_c a_{n+1}` of the complement of `Y'`,
-  `‖M^l(U_{n+1})(c) - M^l(U')(c)‖ ≤ 2 τ_n + C_s B₃ (L² ε' + 2 (1 + κ_s) ε_{n+1})` by
-  `cor:axial-straight` with `j = n + 1` for `U'` and for the transform `U^u_{n+1}` by the
-  transports `u = V_{n,𝔱}(y, x)` of the blocks of the layer `n` (`lem:average`(iii),
-  `def:transports`), with `‖u - 1‖ ≤ τ_n = 2^{14} L ϑ_n` (`eq:old-tests-transports`, in the proof
-  of the second statement of (i) for the rule `m`).  So `‖B(c)‖ ≤ K₂ B₃ (ε̂ + ϑ_n)` there.  The
-  second statement of (i) itself, `‖u - 1‖ < ε_n ≤ ε̂`, is enough for this bound.
+  `‖M^l(U_{n+1})(c) - M^l(U')(c)‖ ≤ K₂ ε̂` for `l ≤ n`, by the axial gauges of the two fields, the
+  transports of `V_n` (the second statement of (i)) and the common average `V_{n+1}` of the order
+  `n + 1` (`exists_eventually_bondDeviation_fieldAverage_stepMinimiser_le`,
+  `Core/OldTestsNewAverages.lean`).
 * *The comparison* (`prop:comparison`(ii), (iii), `thm:minimiser`(ii),
   `lem:axial-representative`): the restriction of `U_{n+1}` is `(e^{i a₀ 𝓗'} U')^w`, with
-  `a_j ‖𝓗'‖ + a_j² ‖∇𝓗'‖ ≤ ρ' = 2 C_c (2 K₀ ϑ_n + e^{-¼ δ₂ M₂ R_{n+1}} K₂ B₃ (ε̂ + ϑ_n))` on `□'^∼`
+  `a_j ‖𝓗'‖ + a_j² ‖∇𝓗'‖ ≤ ρ' = 2 C_c (2 K₀ ϑ_n + e^{-¼ δ₂ M₂ R_{n+1}} K₂ ε̂)` on `□'^∼`
   (`eq:old-tests-global`).
 * *The plaquettes of `U_{n+1}`* (`cor:moved-plaquette`):
   `(a_{n+1}/a₀)² |U_{n+1}(∂p) - 1| ≤ (1 + κ_s) ε_{n+1} + 10 ρ' ≤ 2 B₃ ε_{n+1}`.
@@ -228,8 +226,10 @@ theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [Connecte
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
           O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
             O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
-  -- the tested cubes, and the arithmetic of the Core's proof (upstream)
+  -- the tested cubes, the averages of `U_{n+1}` near a cube, and the arithmetic of the Core's proof
+  -- (upstream)
   have _ := hK.eventually_testedCube
+  have _ := hK.exists_eventually_bondDeviation_fieldAverage_stepMinimiser_le
   have _ := @OldTestsArith.alpha_t_le
   have _ := @OldTestsArith.setting_condition
   have _ := @OldTestsArith.distance_half
