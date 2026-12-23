@@ -248,9 +248,9 @@ in its own statement.  Known so far:
 
 * `K_m`: Core `lem:inner-mean` asks `(π/2) K_m C₁₂ e^{-½ δ₃ L M R_{n+1}} ε_n ≤ ϑ_n`, a condition on
   `R_{n+1}` and so on `γ` (not formalised; the Core's `K_m` depends on `L` and `G` only);
-* `κ`: `ZeroCouplingSetting.exists_regularTerms_fluctFunctional_chain` (Core
-  `thm:small-field-step`; `sorry`) chooses `κ`, with the numbers `RegularFamilyNumbers`, before
-  `γ`. -/
+* `κ`: `ZeroCouplingSetting.exists_regularTerms_level_chain` (Core `thm:small-field-step`;
+  `sorry`), and `exists_regularTerms_fluctFunctional_chain` from it, choose `κ`, with the numbers
+  `RegularFamilyNumbers`, before `γ`. -/
 structure RunNumbers where
   /-- The rate `κ`. -/
   κ : ℝ

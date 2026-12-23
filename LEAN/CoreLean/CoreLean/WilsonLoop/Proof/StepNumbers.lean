@@ -75,6 +75,42 @@ structure DensityConstants.HasPreCouplingNumbers {C : CubeSystem} (c : DensityCo
   /-- The deviation tests use the mean transports. -/
   usesMeanTransports : c.historyTests.UsesMeanTransports
 
+namespace DensityConstants.HasPreCouplingNumbers
+
+variable {C : CubeSystem} {c : DensityConstants C G} {rG : ℝ} {K : MinimiserConstants G rG C.L}
+  {eMc : ℕ} (h : c.HasPreCouplingNumbers K eMc)
+include h
+
+/-- The log radius of the constants is that of the numbers. -/
+theorem r_eq : c.r = rG :=
+  congrArg Sigma.fst h.minimiser_eq
+
+/-- The exponent of `M₁` of the constants is that of the numbers. -/
+theorem eM₁_eq : c.minimiser.eM₁ = K.eM₁ :=
+  congrArg (fun σ : Σ r, MinimiserConstants G r C.L ↦ σ.2.eM₁) h.minimiser_eq
+
+/-- `M₁` of the constants is that of the numbers. -/
+theorem M₁_eq : c.minimiser.M₁ = K.M₁ :=
+  congrArg (fun σ : Σ r, MinimiserConstants G r C.L ↦ σ.2.M₁) h.minimiser_eq
+
+/-- `R₂` of the constants is that of the numbers. -/
+theorem R₂_eq : c.minimiser.R₂ = K.R₂ :=
+  congrArg (fun σ : Σ r, MinimiserConstants G r C.L ↦ σ.2.R₂) h.minimiser_eq
+
+/-- `a^v_0` of the constants is that of the numbers. -/
+theorem a₀v_eq : c.minimiser.a₀v = K.a₀v :=
+  congrArg (fun σ : Σ r, MinimiserConstants G r C.L ↦ σ.2.a₀v) h.minimiser_eq
+
+/-- `a^v_1` of the constants is that of the numbers. -/
+theorem a₁v_eq : c.minimiser.a₁v = K.a₁v :=
+  congrArg (fun σ : Σ r, MinimiserConstants G r C.L ↦ σ.2.a₁v) h.minimiser_eq
+
+/-- `B₃` of the constants is that of the numbers. -/
+theorem B₃_eq : c.minimiser.B₃ = K.B₃ :=
+  congrArg (fun σ : Σ r, MinimiserConstants G r C.L ↦ σ.2.B₃) h.minimiser_eq
+
+end DensityConstants.HasPreCouplingNumbers
+
 /-- **The operations of the constants have the numbers `M₀` and `a_⋆` at every order** (Core
 `sec:treated-regions`, `prop:box-general`): the numbers of the data of the operation which
 `prop:history-regular` reads. -/
@@ -102,10 +138,6 @@ namespace HasPreCouplingNumbers
 variable {𝔇 : RunData C G} {K : MinimiserConstants G rG C.L} {eMc : ℕ} {O : OldTestsConstants}
   (h : 𝔇.HasPreCouplingNumbers K eMc O)
 include h
-
-/-- The log radius of the run data is that of the numbers. -/
-theorem r_eq : 𝔇.c.r = rG :=
-  congrArg Sigma.fst h.minimiser_eq
 
 /-- **A property of the log radius, the numbers of `thm:minimiser`, `M_c` and the numbers of
 `lem:old-tests` which holds for the given numbers holds for those of the run data.** -/
