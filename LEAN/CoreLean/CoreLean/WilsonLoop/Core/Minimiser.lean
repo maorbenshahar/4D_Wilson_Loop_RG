@@ -89,9 +89,10 @@ statements with upstream's supported critical fields, and the problem of a cube.
   `a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b` appear as `a^v_0 ≤ c₂` (`regAvgSmallConst`, implied by
   `L⁻² c'₄ ≤ c₂`) and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of `lem:critical` and of
   the closedness of the critical fields (`Core/CriticalFields.lean`); since the conclusion only
-  weakens when `a^v_1` decreases, the second is a consequence of the Core's statement for a smaller `a^v_1`.  The relations with the numbers of
-  unformalised results (`ϱ_b`, `c'₅`, `c₅`, `a₅`, `C_pf`, `C_J`, `B₅`, `C'₃`,
-  `eq:minimiser-constants`) are not fields of `MinimiserConstants` (ledger #93); they are
+  weakens when `a^v_1` decreases, the second is a consequence of the Core's statement for a smaller
+  `a^v_1`.  The relations with the numbers of unformalised results (`ϱ_b`, `c'₅`, `c₅`, `a₅`,
+  `C_pf`, `C_J`, `B₅`, `C'₃`, `eq:minimiser-constants`) are not fields of `MinimiserConstants`
+  (ledger #93); they are
   imposed through the statement.  The lower bounds on `M₁`, `R₂` (`R₂ ≥ R₁`, `R₂ M₁ ≥ ϱ_b`) and
   the two upper bounds on `a^v_0`, `(20L + 3R₁) M₁ L³ a^v_0 ≤ c'₅` and
   `2(M₁ + 1) C_pf a^v_0 ≤ min{c₅, a₅}`, are the floors `e₀`, `R₀` and the ceiling

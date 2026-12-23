@@ -469,6 +469,7 @@ section Regime
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
 
+omit [ConnectedSpace G.carrier] in
 /-- **The second statement of `lem:r-term` in the regime of `prop:box-denominator`** (Core,
 `eq:box-density`), at numbers of the proposition (`hd`) and a number `c₉` at which the critical
 small fields form a closed set (`hcrit`, for the measurability of the weight): for every admissible

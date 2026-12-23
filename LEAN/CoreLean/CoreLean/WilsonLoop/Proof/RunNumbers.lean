@@ -293,7 +293,7 @@ with the Core's numbers of the operation, in the setting of `thm:minimiser` (a c
 at every isometry, for the data of every operation and the stages of every couplings.  This is
 the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
 (`CoreTerm.IsRIntegralsSetting`). -/
-theorem HasCoreNumbers.isBoxWeightMeasurable [ConnectedSpace G.carrier] (h : 𝔇.HasCoreNumbers)
+theorem HasCoreNumbers.isBoxWeightMeasurable (h : 𝔇.HasCoreNumbers)
     (hS : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc) {n : ℕ}
     {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P.toOperationParams X) (g : ℕ → ℝ)

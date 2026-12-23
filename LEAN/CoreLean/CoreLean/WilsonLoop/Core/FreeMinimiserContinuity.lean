@@ -11,8 +11,8 @@ up to the gauge transformations of `𝒢_𝐁`.  The functions of it which these
 change, such as the plaquette deviations, are functions of the data, and the Core uses that they
 are continuous where the minimiser is defined (the proof of `lem:step-term`).  Here the continuity
 serves the Borel measurability of the tests of the box (`lowerSemicontinuous_boxTest`), which the
-Core leaves implicit.  This file reduces it to one property of the fields without the data, that the
-critical fields of `𝔘_W(B₃ a^v_1)` form a closed set, and applies it to the minimiser with free data
+Core leaves implicit.  This file proves it on a set `W` with the hypotheses
+`DomainSeq.MinimiserHyp` of `thm:minimiser`, and applies it to the minimiser with free data
 `U_{n,Z}(V_n)` of `sec:free-data`.
 
 The argument is the closed graph theorem for the relation "`U` is critical in
@@ -21,7 +21,8 @@ The argument is the closed graph theorem for the relation "`U` is critical in
 function `φ` invariant under `𝒢_𝐁` is constant on the fibre of the relation over `V`, and it is
 continuous in `V` if the relation is closed
 (`IsClosed.continuousOn_of_forall_mem_eq`).  The constraints of `𝔙_W(V)` define a closed
-set of pairs (`isClosed_preimage_minimiserGraph`); the condition of criticality is on `U` alone.
+set of pairs (`isClosed_preimage_minimiserGraph`); the condition of criticality is on `U` alone, and
+the critical fields of `𝔘_W(B₃ a^v_1)` form a closed set (`isClosed_regularCriticalFields`).
 
 ## Main statements
 
@@ -29,13 +30,10 @@ set of pairs (`isClosed_preimage_minimiserGraph`); the condition of criticality 
   of the continuation of a field are invariant under `𝒢_𝐁`, on all the plaquettes.
 * `CoreLean.WilsonLoop.isAxialMinimiserDefined_iff_isRegularData`: under the conclusion of
   `thm:minimiser`, the minimiser is defined exactly for the data regular with the constant `a^v_1`.
-* `CoreLean.WilsonLoop.continuousOn_comp_axialMinimiser_of_isClosed`: a continuous function of the
-  field invariant under `𝒢_𝐁`, at the minimiser of regular data, is continuous in the data, if the
-  critical fields form a closed set.
+* `CoreLean.WilsonLoop.continuousOn_comp_axialMinimiser`: a continuous function of the field
+  invariant under `𝒢_𝐁`, at the minimiser of regular data, is continuous in the data.
 * `CoreLean.WilsonLoop.CubeTestParams.isClosed_setOf_isFreeDefined`: the fields `V_n` at which
   `U_{n,Z}` is defined form a closed set.
-* `CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous_of_isClosed_regularCriticalFields`:
-  `U_{n,Z}` is continuous up to gauge where it is defined, if the critical fields form a closed set.
 * `CoreLean.WilsonLoop.CubeTestParams.continuousOn_plaqDev_freeMinimiser`: the plaquette
   deviations of `U_{n,Z}` are continuous where it is defined.
 * `CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous`: `U_{n,Z}` is continuous up to
@@ -53,9 +51,6 @@ set of pairs (`isClosed_preimage_minimiserGraph`); the condition of criticality 
   the collar of `W`, and `B₃ a^v_1 ≤ criticalMarginConst G L` for the Core's `B₃ a^v_1 ≤ c_b`.
   Without them we do not know that a limit of critical fields is critical: `Q(U)` need not be onto
   at the limit.
-* **The bound `ε₀`.**  The minimiser lies in `𝔘_W(a^v_0)` and in `𝔘_W(B₃ a^v_1)`, so the closedness
-  is needed on one of the two sets only; the statements take it on `𝔘_W(ε₀)` for any
-  `ε₀ ≥ min {a^v_0, B₃ a^v_1}`.
 * **The gauge.**  The rule `𝔱` of the axial gauge is arbitrary: its fields need not form a closed
   set, and the functions considered do not see the choice of the point of the orbit.
 
@@ -106,30 +101,27 @@ theorem isAxialMinimiserDefined_iff_isRegularData (H : D.MinimiserHyp hr W hG a�
   and_iff_left_of_imp fun hV ↦
     ⟨_, H.isMinimal_axialMinimiser 𝔱 hV, H.isAxialGaugeOn_axialMinimiser 𝔱 hV⟩
 
-/-- **The gauge invariant functions of the minimiser are continuous in the data, if the critical
-fields form a closed set** (Core, `thm:minimiser`(ii); "continuous functions of the data where they
-are defined", the proof of `lem:step-term`).  Let the hypotheses `DomainSeq.MinimiserHyp` of
-`thm:minimiser` hold on `W`, and let the data `d x` depend continuously on a parameter `x` at the
-orders `i ≤ j`, `Ω_{j+1} = ∅`.  If the critical fields of `𝔘_W(ε₀)` form a closed set
-(`regularCriticalFields`), for some
-`ε₀ ≥ min {a^v_0, B₃ a^v_1}`, then every continuous function `φ` of the field invariant under `𝒢_𝐁`,
-taken at the minimiser of the data `d x`, is continuous on the set of the `x` at which these data
-are regular with the constant `a^v_1`.
+/-- **The gauge invariant functions of the minimiser are continuous in the data** (Core,
+`thm:minimiser`(ii); "continuous functions of the data where they are defined", the proof of
+`lem:step-term`).  Let the hypotheses `DomainSeq.MinimiserHyp` of `thm:minimiser` hold on `W`, and
+let the data `d x` depend continuously on a parameter `x` at the orders `i ≤ j`, `Ω_{j+1} = ∅`.
+Then every continuous function `φ` of the field invariant under `𝒢_𝐁`, taken at the minimiser of the
+data `d x`, is continuous on the set of the `x` at which these data are regular with the constant
+`a^v_1`.
 
-The minimiser is critical and lies in `𝔘_W(ε₀)`, the pairs `(x, U)` with `U ∈ 𝔘_W(ε₀)` critical
-in `𝔘_W(a^v_0) ∩ 𝔙_W(d x)` form a closed set (`isClosed_setOf_isCritical_and_mem_regularFields`),
-and at regular data the critical fields form the orbit of the minimiser
-(`MinimalOrbit.isCritical_iff_mem_orbit`), on which `φ` is constant
+The minimiser is critical and lies in `𝔘_W(B₃ a^v_1)`.  The critical fields of this set form a
+closed set (`isClosed_regularCriticalFields`), hence so do the pairs `(x, U)` with
+`U ∈ 𝔘_W(B₃ a^v_1)` critical in `𝔘_W(a^v_0) ∩ 𝔙_W(d x)`
+(`isClosed_setOf_isCritical_and_mem_regularFields`).  At regular data the critical fields form the
+orbit of the minimiser (`MinimalOrbit.isCritical_iff_mem_orbit`), on which `φ` is constant
 (`IsClosed.continuousOn_of_forall_mem_eq`).
 
-The minimiser itself, in the axial gauge of the mean transports, is continuous on the data regular
-with a smaller constant: `MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`
+The minimiser itself, in the axial gauge of the mean transports, is continuous on the regular data
+too: `MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`
 (`Core/BackgroundFieldContinuity.lean`), from the same closed set and the uniqueness of the critical
 field in the axial gauge. -/
-theorem continuousOn_comp_axialMinimiser_of_isClosed {X Y : Type*} [TopologicalSpace X]
+theorem continuousOn_comp_axialMinimiser {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
-    {ε₀ : ℝ} (hε₀ : min a₀v (B₃ * a₁v) ≤ ε₀)
-    (hC : IsClosed (regularCriticalFields D W hG ε₀))
     {d : X → Data G S} {j : ℕ} (hΩ : D.Ω (j + 1) = ∅) (hd : ∀ i ≤ j, Continuous fun x ↦ d x i)
     {φ : SupportField G W → Y} (hφ : Continuous φ)
     (hinv : ∀ u ∈ D.detGauges G, ∀ U, φ (U.gauge ⇑u) = φ U) :
@@ -137,14 +129,14 @@ theorem continuousOn_comp_axialMinimiser_of_isClosed {X Y : Type*} [TopologicalS
       {x | IsRegularData hr D W (d x) a₁v} := by
   have hO := constraintSet_subset_avgDomainOn (hr := hr) (hG := hG) H.two_mul_L_le
     H.containsLayerBlocks H.a₀v_nonneg H.a₀v_le
+  have hC : IsClosed (regularCriticalFields D W hG (B₃ * a₁v)) :=
+    isClosed_regularCriticalFields H.four_mul_L_le H.supportCollar H.B₃_mul_a₁v_le
   refine (isClosed_setOf_isCritical_and_mem_regularFields hO hC hΩ hd).continuousOn_of_forall_mem_eq
     hφ (fun x hx ↦ ?_) fun x hx U hU ↦ ?_
-  · -- the minimiser is critical and lies in `𝔘_W(ε₀)`
+  · -- the minimiser is critical and lies in `𝔘_W(B₃ a^v_1)`
     have hmin := H.isMinimal_axialMinimiser 𝔱 hx
-    refine ⟨_, H.minimalOrbit.isCritical_of_isMinimal H.a₁v_nonneg le_rfl hx hmin,
-      regularFields_mono hε₀ ?_⟩
-    rcases min_choice a₀v (B₃ * a₁v) with h | h <;> rw [h]
-    exacts [hmin.1.1, H.axialMinimiser_mem_regularFields 𝔱 H.a₁v_nonneg le_rfl hx]
+    exact ⟨_, H.minimalOrbit.isCritical_of_isMinimal H.a₁v_nonneg le_rfl hx hmin,
+      H.axialMinimiser_mem_regularFields 𝔱 H.a₁v_nonneg le_rfl hx⟩
   · -- a critical field is in the orbit of the minimiser
     obtain ⟨u, hu, rfl⟩ := DomainSeq.mem_orbit_detGauges_iff.1
       ((H.minimalOrbit.isCritical_iff_mem_orbit H.a₁v_nonneg le_rfl hx
@@ -174,47 +166,28 @@ theorem isClosed_setOf_isFreeDefined {B₃ : ℝ}
   simp only [IsFreeDefined, isAxialMinimiserDefined_iff_isRegularData H]
   exact isClosed_setOf_isRegularData_cubeData C P.hr _ Z hn (P.freeSeq_Ω_succ n hn Z) P.a₁v
 
-/-- **`U_{n,Z}` is continuous up to gauge where it is defined, if the critical fields form a closed
-set** (Core, `thm:minimiser`, `sec:free-data`): the conclusion of `isFreeMinimiserContinuous` under
-the further hypothesis `hC` that the critical fields of `𝔘_Z(ε₀)` (`regularCriticalFields`) form a
-closed set, for some `ε₀ ≥ min {a^v_0, B₃ a^v_1}`, for instance `ε₀ = B₃ a^v_1`.  For
-`ε₀ ≤ criticalMarginConst G L`, `4L ≤ 27 M_c` and `Z` with upstream's `SupportCollar`, `hC` is
-`isClosed_regularCriticalFields`. -/
-theorem isFreeMinimiserContinuous_of_isClosed_regularCriticalFields
-    {B₃ : ℝ}
-    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
-    {ε₀ : ℝ} (hε₀ : min P.a₀v (B₃ * P.a₁v) ≤ ε₀)
-    (hC : IsClosed (regularCriticalFields (P.freeSeq n hn Z) Z P.hG ε₀)) :
-    P.IsFreeMinimiserContinuous 𝔱 n hn Z where
-  isClosed := P.isClosed_setOf_isFreeDefined 𝔱 H
-  continuousOn_plaqDev p :=
-    (continuousOn_comp_axialMinimiser_of_isClosed H hε₀ hC
-      (P.freeSeq_Ω_succ n hn Z) (fun _ hi ↦ continuous_cubeData_of_le C P.hr hn hi)
-      ((continuous_plaqDev p).comp (SupportField.continuous_extend 1))
-      fun _ hu U ↦ H.containsΩOneBonds.plaqDev_extend_gauge hu 1 U p).mono fun _ hV ↦ hV.1
-
 variable (n hn Z)
 
 /-- **The plaquette deviations of `U_{n,Z}` are continuous where it is defined** (Core,
 `thm:minimiser`; the proof of `lem:step-term`), under the hypotheses `DomainSeq.MinimiserHyp` of
 `thm:minimiser` on `Z`: the minimal configuration is unique up to gauge where the data are regular,
-so that its gauge invariant plaquette deviations are determined by the data, and the critical fields
-of `𝔘_Z(B₃ a^v_1)` form a closed set (`isClosed_regularCriticalFields`), since
-`B₃ a^v_1 ≤ criticalMarginConst G L`, `4L ≤ 27 M_c` and `Z` has the collar. -/
-theorem continuousOn_plaqDev_freeMinimiser [ConnectedSpace G.carrier] {B₃ : ℝ}
+so that its gauge invariant plaquette deviations are determined by the data
+(`continuousOn_comp_axialMinimiser`). -/
+theorem continuousOn_plaqDev_freeMinimiser {B₃ : ℝ}
     (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
     (p : Site C.size × Fin 4 × Fin 4) :
     ContinuousOn (fun V ↦ plaqDev ((P.freeMinimiser 𝔱 n hn Z V).extend 1) p)
       {V | P.IsFreeDefined 𝔱 n hn Z V} :=
-  (P.isFreeMinimiserContinuous_of_isClosed_regularCriticalFields 𝔱 H (min_le_right _ _)
-    (isClosed_regularCriticalFields H.four_mul_L_le H.supportCollar
-      H.B₃_mul_a₁v_le)).continuousOn_plaqDev p
+  (continuousOn_comp_axialMinimiser H (P.freeSeq_Ω_succ n hn Z)
+    (fun _ hi ↦ continuous_cubeData_of_le C P.hr hn hi)
+    ((continuous_plaqDev p).comp (SupportField.continuous_extend 1))
+    fun _ hu U ↦ H.containsΩOneBonds.plaqDev_extend_gauge hu 1 U p).mono fun _ hV ↦ hV.1
 
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`; the proof of
 `lem:step-term`), under the hypotheses `DomainSeq.MinimiserHyp` of `thm:minimiser` on `Z`.  The set
 where it is defined is closed (`isClosed_setOf_isFreeDefined`), and the plaquette deviations are
 continuous on it (`continuousOn_plaqDev_freeMinimiser`). -/
-theorem isFreeMinimiserContinuous [ConnectedSpace G.carrier] {B₃ : ℝ}
+theorem isFreeMinimiserContinuous {B₃ : ℝ}
     (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) :
     P.IsFreeMinimiserContinuous 𝔱 n hn Z where
   isClosed := P.isClosed_setOf_isFreeDefined 𝔱 H
