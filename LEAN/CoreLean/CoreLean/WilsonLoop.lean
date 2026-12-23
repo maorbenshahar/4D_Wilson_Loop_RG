@@ -957,11 +957,14 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 public import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 public import CoreLean.WilsonLoop.Core.LevelOrderZeroStep
+public import CoreLean.WilsonLoop.Core.LevelPairingStencil
 public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms
 public import CoreLean.WilsonLoop.Core.LevelSecondOrder
+public import CoreLean.WilsonLoop.Core.LevelSecondOrderPairing
+public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelSplitBounds
@@ -2027,6 +2030,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointI
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinearAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BorderedInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
