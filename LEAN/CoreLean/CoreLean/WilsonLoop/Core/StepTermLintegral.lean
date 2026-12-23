@@ -76,7 +76,7 @@ theorem exists_forall_abs_stepRegionWeight_le (H : HistoryTests C G) {n : ℕ} (
     (H.deviationTestProduct_mem_Icc n hk ((C.r (n + 1) hk).unionSites Ω) Vn)
   have hg := H.𝔱.gaugeFixingWeight_nonneg (hn := hk) g (H.ε n).toReal
     ((C.cells (n + 1) hk).pointsIn ((C.r (n + 1) hk).unionSites Ω)) Vn
-  rw [stepRegionWeight, abs_of_nonneg (mul_nonneg (mul_nonneg ht.1 hg) (H.stepZeta_nonneg ..))]
+  rw [abs_of_nonneg (H.stepRegionWeight_nonneg ..), stepRegionWeight]
   exact mul_le_mul ((mul_le_of_le_one_left hg ht.2).trans (hm Vn)) (hc ..)
     (H.stepZeta_nonneg ..) (hg.trans (hm Vn))
 
