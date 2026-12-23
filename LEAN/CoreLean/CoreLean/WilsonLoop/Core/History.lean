@@ -427,6 +427,26 @@ theorem deviationTestProduct_ne_zero_iff {n : ℕ} {hk : n < C.k} {X : Finset (S
       ∀ c ∈ (C.s (n + 1) hk).inner X, softChi H.κs (H.deviation n hk c V / (2 * H.ϑ n)) ≠ 0 :=
   prod_ne_zero_iff
 
+variable {n : ℕ} (hk : n < C.k) (Ω : Finset (C.r (n + 1) hk).Idx)
+
+/-- **The test function `χ_{n+1}(Ω)` of a union `Ω` of cubes of `𝗋_{n+1}`** (Core,
+`def:soft-test`) is the product of the soft plaquette tests of the cubes of `𝗌_{n+1}` in `Ω`. -/
+theorem regionTest_succ_unionSites (W : GField G (C.cellNum (n + 1))) :
+    H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) W =
+      softProduct H.κs (H.ε (n + 1)) (fun c ↦ H.cubeTest.test (n + 1) hk c W)
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) := by
+  rw [H.regionTest_of_ne_zero n.succ_ne_zero, CubeTestParams.testProduct_eq_softProduct,
+    inner_unionSites_of_dvd (C.s_side_dvd_r hk)]
+
+/-- **The deviation tests `χ'_n(Ω)` of a union `Ω` of cubes of `𝗋_{n+1}`** (Core,
+`def:step-weights`(ii)) are the product of the soft deviation tests of the cubes of `𝗌_{n+1}` in
+`Ω`. -/
+theorem deviationTestProduct_unionSites (V : GField G (C.cellNum n)) :
+    H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω) V =
+      softProduct H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V)
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) := by
+  rw [deviationTestProduct, inner_unionSites_of_dvd (C.s_side_dvd_r hk)]
+
 end HistoryTests
 
 /-! ### The data after a step -/

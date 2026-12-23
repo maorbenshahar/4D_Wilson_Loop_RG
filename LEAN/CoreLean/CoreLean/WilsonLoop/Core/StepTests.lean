@@ -467,6 +467,22 @@ def zetaTerm (P Q : Finset (C.s (n + 1) hk).Idx) (V : GField G (C.cellNum n))
     H.𝔱.axialCutoff n hk (H.ε n).toReal (ℓ.gaugePointsOff hk P Ω) V *
     Real.exp (-(1 / g ^ 2) * H.𝔱.gaugeFixingFunction n hk (ℓ.gaugePointsOff hk P Ω) V)
 
+/-- **The term of a pair in `ζ(Ω^c_{n+1})`** (`zetaTerm`, `def:step-weights`(i)) as the product of
+the terms of the two decompositions off `Ω` and of the gauge-fixing weight of `𝖯¹ \ Ω`. -/
+theorem zetaTerm_eq (P Q : Finset (C.s (n + 1) hk).Idx)
+    (V : GField G (C.cellNum n)) (W : GField G (C.cellNum (n + 1))) :
+    H.zetaTerm ℓ hk g Ω P Q V W =
+      softTerm H.κs (H.ε (n + 1)) (fun c ↦ H.cubeTest.test (n + 1) hk c W)
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₁ hk) \
+            refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω)
+          (P \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) *
+        softTerm H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V)
+          (refine (C.s (n + 1) hk) (C.r (n + 1) hk) (ℓ.D₃ hk P) \
+            refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω)
+          (Q \ refine (C.s (n + 1) hk) (C.r (n + 1) hk) Ω) *
+        H.𝔱.gaugeFixingWeight n hk g (H.ε n).toReal (ℓ.gaugePointsOff hk P Ω) V := by
+  simp only [zetaTerm, TransportRule.gaugeFixingWeight, mul_assoc]
+
 /-- **The weight `ζ(Ω^c_{n+1})` of a step** (Core, `def:step-weights`(i)): the sum of the terms
 `zetaTerm` over the pairs `(𝖯, 𝖰)`, `𝖯` a union of cubes of `𝗌_{n+1}` in `D₁` and `𝖰` one in
 `D₃`, for which `eq:new-omega` is `Ω_{n+1}`.  It is meant at `V_{n+1} = M(V_n)` (see

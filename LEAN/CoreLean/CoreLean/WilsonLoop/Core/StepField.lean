@@ -3,7 +3,6 @@ import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.EvaluationReference
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.StepGrouping
 import CoreLean.WilsonLoop.Core.StepRegionDistance
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 import CoreLean.WilsonLoop.Lattice.GlueIntegral
@@ -160,6 +159,14 @@ theorem stepBonds_subset_haarBonds (Ω : ℓ.newRegions hk) :
     ((C.pow_le_r_side n.le_succ hk).trans ?_)
   rw [C.r_side hk, mul_assoc (8 * C.M), mul_assoc 8, ← mul_assoc C.M]
   exact Nat.le_mul_of_pos_left _ (by norm_num)
+
+/-- The points `𝖯¹` of the gauge fixing are the points of `T^{(n+1)}` in `D₂`
+(`def:step-regions`(ii)). -/
+theorem gaugePoints_eq_pointsIn {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+    (hk : ord < C.k) {P : Finset (C.s (ord + 1) hk).Idx} :
+    ℓ.gaugePoints hk P =
+      (C.cells (ord + 1) hk).pointsIn ((C.r (ord + 1) hk).unionSites (ℓ.D₂ hk P)) :=
+  rfl
 
 /-- **The points `𝖯'¹ = ⋃_{y ∈ 𝖯¹} B¹(y) \ {y}` of the gauge fixing lie in `D₂`** (Core, the proof
 of `thm:step-identity`, "The gauge fixing"): `D₂` is a union of cubes of `𝗋_{n+1}`, in which the
