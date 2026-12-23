@@ -135,25 +135,11 @@ theorem freeHessianPairing_retainedBaseReblock {T : SeqDom} {m : ℕ}
   rw [retainedLayerInverseL_retainedBaseReblock, dirichletG1_retainedBaseReblock]
   rfl
 
-/-- **The endpoint estimate in Core `lem:free-hessian`**. The contribution
-of the inverse at the perturbed configuration differs from its contribution
-at the pure gauge by at most `2 M σ / a₂`. -/
-theorem IsFreeHessianDisc.pairing_sub_le {T : SeqDom} {ΩD : Set (Tor (ellT T.L T.mT))}
-    {U : Config N (SequenceAverages.N0 T)} {A J : Form1 N (SequenceAverages.N0 T)}
-    {μ : LBond T → Mat} {σ a₂ M : ℝ}
-    (h : IsFreeHessianDisc (freeHessianPairing hG ΩD U A J μ) σ a₂ M)
-    (ha : 0 < a₂) (hσ : 0 ≤ σ) (h₁ : σ ≤ a₂) :
-    ‖pairLB T N μ (retainedLayerInverseL hG ΩD (AverageHolo.moveC U (aC T • A))
-        (dirichletG1 hG ΩD (AverageHolo.moveC U (aC T • A)) J) μ) -
-      pairLB T N μ (retainedLayerInverseL hG ΩD U (dirichletG1 hG ΩD U 0) μ)‖ ≤
-      2 * M * σ / a₂ := by
-  simpa only [freeHessianPairing, retainedPairDiscField, retainedPairDiscRelative,
-    zero_smul, smul_zero, AverageHolo.moveC_zero, one_smul] using h.sub_le ha hσ h₁
-
 /-- **The comparison of Core `lem:free-hessian` on a layer of the support.**
 The constants are chosen before the block size, sequence and variation. Use
-`IsFreeHessianDisc.pairing_sub_le` with `σ = α + β` to compare the inverse
-term of `eq:data-expansion` at `1` and `0`. The field `δ` is measured on all
+`IsFreeHessianDisc.sub_le_of_small` with `σ = α + β` to compare the inverse
+term of `eq:data-expansion` at `1` and `0` (`IsFreeHessianBase.freeHessianPairing_one`,
+`freeHessianPairing_zero`). The field `δ` is measured on all
 positive bonds of the lattice of the layer, with no spacing factor. The statement
 of `lem:free-hessian` cites `def:norms`(iv), whose sum has the weights `a_n⁴`; its
 proof (`|f(z)| ≤ C_K ‖δ‖₂²`, `lem:box-gauges`(iii)) and `prop:free-data` use the

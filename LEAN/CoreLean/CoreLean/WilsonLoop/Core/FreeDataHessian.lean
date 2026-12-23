@@ -23,8 +23,8 @@ import CoreLean.WilsonLoop.Core.SupportInner
   the bracket.
 * `CubeSystem.IsFreeDataRegion.free_hessian_pure_gauge` bounds the real part of the
   bracket below by `(4 ℓ⁴)⁻¹ ‖δ‖₂²` for `ℓ = 100 M` on any wide domain with the Landau inverses.
-* `MinimiserConstants.free_hessian_pure_gauge_inner` applies this to the inner domain
-  of the support `Z` with the numbers of `thm:landau-operators` and `thm:minimiser`.
+* `CubeSystem.IsFreeDataRegion.free_hessian_pure_gauge_inner` applies this to the inner
+  domain of the support `Z` with the numbers of `thm:landau-operators`.
 
 ## Implementation notes
 
@@ -199,53 +199,38 @@ theorem free_hessian_pure_gauge [CompactSpace G.carrier] [ConnectedSpace G.carri
     (D.sum_circG_le_dataActionBracket h1 hRM
       (h.bondsIn_siteNbhd_subset_layerBonds P hL hMc hM₁) hw hT hs') (by positivity))
 
-end CubeSystem.IsFreeDataRegion
-
-open RetainedVariational
-
+open RetainedVariational in
 /-- **The real part at a pure gauge on the inner domain of `Z`** (Core `lem:free-hessian`).
-Choose the numbers of `thm:landau-operators` first, then those of `thm:minimiser` as in
-its proof. For `M_c` only `R₂ M₁ ≤ M_c` of `eq:layer-condition` is needed. The strict
-collar at `R₂ - 1` gives width, and the Landau theorem at block size `M₁` gives the
-inverses. -/
-theorem MinimiserConstants.free_hessian_pure_gauge_inner
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    {L M₀ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ L)
-    (hT : RetainedLandauOperatorsLargeTorusTheorem hG L M₀ R₁ ϱb ā₀ cPair c₄ cRS cDiv)
-    {r : ℝ} (hr : G.IsLogRadius r) (K : MinimiserConstants G r L) (hM : M₀ ≤ K.M₁)
-    (hR : L * (20 + 5 * R₁) + 6 ≤ K.R₂) (hϱ : ϱb ≤ ((K.R₂ * K.M₁ : ℕ) : ℝ))
-    {eMc : ℕ} (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {C : CubeSystem} (hCL : C.L = L)
-    (heMc : eMc ≤ C.mT) (hM₂ : eMc ≤ C.eM₂) {hn : n ≤ C.k} (h1 : 1 ≤ n)
-    {Z Λ : Finset (Site C.size)} (h : C.IsFreeDataRegion n hn Z Λ)
-    {u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier)
-    {δ : Fin 4 × Site (C.cellNum n) → LieSpace hG}
+The inner domain of `def:support` is formed at any block size `L^m` at which the numbers of
+`thm:landau-operators` are available, with the setback `R₁`. The collar `R₂` at this block
+size gives its width. For the numbers of `thm:minimiser` these are lower bounds for `M_c`,
+as in `eq:layer-condition`. -/
+theorem free_hessian_pure_gauge_inner [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (h : C.IsFreeDataRegion n hn Z Λ) (P : CubeTestParams C G)
+    {M₀ R₀ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ C.L)
+    (hT : RetainedLandauOperatorsLargeTorusTheorem P.hG C.L M₀ R₀ ϱb ā₀ cPair c₄ cRS cDiv)
+    (hMc : P.eMc ≤ C.eM₂) (hP : 0 < P.M₁) (hM₁ : P.M₁ ≤ C.L ^ P.eMc)
+    (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc) (h1 : 1 ≤ n) {m R₁ R₂ : ℕ} (hm : 1 ≤ m)
+    (hM : M₀ ≤ C.L ^ m) (hR : 27 + 5 * R₁ ≤ R₂ * C.L)
+    (hcol : (R₂ + 1) * C.L ^ m ≤ C.L ^ P.eMc) (hR₀ : R₀ * C.L ^ m ≤ 27 * C.L ^ P.eMc)
+    (hϱ : ϱb ≤ ((27 * C.L ^ P.eMc : ℕ) : ℝ)) (h10 : 10 * C.L ^ m < C.L ^ C.mT)
+    {u : Site (SequenceAverages.N0 (P.freeSeq n hn Z).toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.carrier)
+    {δ : Fin 4 × Site (C.cellNum n) → LieSpace P.hG}
     (hs : ∀ b, δ b ≠ 0 → b ∈ C.bondsMeeting n hn Λ)
     (hg : ∀ b ∈ C.entryBonds n hn Λ, δ b = 0) :
     (4 * (100 * (C.M : ℝ)) ^ 4)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
-      (((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z).dataActionBracket hG
-        (retainedSupportInner C.seqDom K.eM₁ R₁ (C.toScales.toTorus Z))
-        (oneC.gauge (fun x ↦ u (x.cast C.size_eq_N0.symm))) 0 n δ).re := by
-  subst L
-  let D := (K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z
-  let ΩD := retainedSupportInner D.toSeqDom K.eM₁ R₁ (C.toScales.toTorus Z)
-  have hfit : K.Fits D := fits_freeSeq rfl hMc
-  have hM₁ : K.M₁ ≤ C.L ^ eMc := (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hMc
-  have hZ := h.isUnion.of_dvd (C.pi_side_dvd_r hn)
-  let W := (K.cubeTestParams hr hG C eMc heMc).freeSeqSupport (heM₁ := hfit.eM₁_le_add)
-    K.R₂_pos K.M₁_pos hMc hM₂ hZ
-  have hW := W.retainedSupportWideCollar (R₂' := K.R₂ - 1) (by omega)
-  have hsize : 27 + 5 * R₁ ≤ (K.R₂ - 1) * C.L := by
-    have := Nat.mul_le_mul_right (20 + 5 * R₁) hL
-    exact le_trans (by omega) (Nat.le_mul_of_pos_right _ C.L_pos)
-  have hw : D.toSeqDom.IsWide ΩD := retained_support_inner_wide_of_collar D.toSeqDom
-    K.eM₁ R₁ (K.R₂ - 1) (by have := K.two_le_eM₁; omega) hsize _ hW
-  refine h.free_hessian_pure_gauge (K.cubeTestParams hr hG C eMc heMc) hL hM₂ hM₁
-    hfit.two_mul_L_le h1 hw ?_ (fun x ↦ hu (x.cast D.size_eq_N0.symm)) hs hg
-  have hR₁ : R₁ ≤ K.R₂ := by
-    have := Nat.le_mul_of_pos_left (20 + 5 * R₁) C.L_pos
-    omega
-  exact trivial_landau_reblock hG hT D.toSeqDom K.eM₁ hfit.eM₁_le rfl hM
-    ((Nat.mul_le_mul_right _ hR₁).trans hfit.R₂_mul_le) (hϱ.trans (Nat.cast_le.mpr hfit.R₂_mul_le))
-    hfit.ten_mul_lt ΩD hw (gridDirichlet_inner D.toSeqDom K.eM₁ R₁ hfit.eM₁_le _)
+      ((P.freeSeq n hn Z).dataActionBracket P.hG
+        (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z))
+        (oneC.gauge u) 0 n δ).re := by
+  have hme : m ≤ P.eMc :=
+    le_of_mul_pow_le_pow (by have := C.three_le_L; omega) (Nat.succ_pos R₂) hcol
+  have hw := P.isWide_retainedSupportInner_freeSeq (hn := hn) hm hR hP hcol hMc
+    (h.isUnion.of_dvd (C.pi_side_dvd_r hn))
+  exact h.free_hessian_pure_gauge P hL hMc hM₁ hRM h1 hw
+    (trivial_landau_reblock P.hG hT (P.freeSeq n hn Z).toSeqDom m hme rfl hM hR₀ hϱ h10 _ hw
+      (gridDirichlet_inner (P.freeSeq n hn Z).toSeqDom m R₁ hme _)) hu hs hg
+
+end CubeSystem.IsFreeDataRegion
 
 end CoreLean.WilsonLoop
