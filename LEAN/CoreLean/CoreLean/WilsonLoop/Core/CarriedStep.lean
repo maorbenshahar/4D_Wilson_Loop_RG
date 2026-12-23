@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.DensityStep
+import CoreLean.WilsonLoop.Core.DensityStepConstruction
 
 /-!
 # The step of a density with a further factor on its terms — [WL] `prop:step-identity`
