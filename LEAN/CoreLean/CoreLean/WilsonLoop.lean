@@ -184,6 +184,7 @@ import CoreLean.WilsonLoop.Core.ChainRegularPairs
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.ChangeTerms
 import CoreLean.WilsonLoop.Core.ChartAverage
+import CoreLean.WilsonLoop.Core.CirculationPullback
 import CoreLean.WilsonLoop.Core.CloseTransports
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
@@ -1803,7 +1804,6 @@ import CoreLean.WilsonLoop.Lattice.ActionBound
 import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.BondEnds
 import CoreLean.WilsonLoop.Lattice.Circulation
-import CoreLean.WilsonLoop.Lattice.CirculationPullback
 import CoreLean.WilsonLoop.Lattice.ClosedForms
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic

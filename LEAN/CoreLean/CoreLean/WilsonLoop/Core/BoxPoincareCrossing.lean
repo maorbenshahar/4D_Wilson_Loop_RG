@@ -1,14 +1,9 @@
 import CoreLean.CochainPair
 import CoreLean.WilsonLoop.Core.BoxPoincare
-import CoreLean.WilsonLoop.Lattice.CirculationPullback
+import CoreLean.WilsonLoop.Core.CirculationPullback
 
 /-!
 # The axial Poincaré inequality including crossing bonds
-
-## Main definitions
-
-The private function `faceValue` extends the field on the bonds entering the lower face.
-The signed action `LatticeSymm.fieldEquiv` transports the form to standard coordinates.
 
 ## Main statements
 
@@ -19,7 +14,8 @@ The signed action `LatticeSymm.fieldEquiv` transports the form to standard coord
 
 ## Implementation notes
 
-Extend constantly along direction `0` inside the box and by zero outside.
+Use `LatticeSymm.fieldEquiv` to work in standard coordinates. Extend the values on bonds
+entering the lower face constantly along direction `0` inside the box and by zero outside.
 The joining bond fixes this potential at the corner.
 Along a tree path its increments are zero or single circulations. Subtracting its gradient
 puts the field in the entry gauge without changing the circulations. Use the entry estimate
@@ -35,7 +31,7 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
-open RetainedUnit (circG grad)
+open RetainedUnit (circG circG_grad circG_sub grad)
 
 variable {m : ℕ} [NeZero m] {x₀ : Site m} {ℓv : Fin 4 → ℕ} {k ℓ : ℕ}
   {E : Type*} [NormedAddCommGroup E] {B : Fin 4 × Site m → E}
@@ -193,7 +189,7 @@ private theorem entry_sub_grad_le (hk : ∀ i, ℓv i ≤ k) (hk₁ : 1 ≤ k) :
     rw [circG_sub, circG_grad, sub_zero]
   have hk' (i) := (hk i).trans (show k ≤ 2 * k by omega)
   have h := entry_poincare_box (hℓm 0) (hℓm 1) (hk' 0) (hk' 1) (by omega) hs he
-  simpa only [hc, Nat.cast_mul, Nat.cast_ofNat, curlSum] using h
+  simpa only [hc, Nat.cast_mul, Nat.cast_ofNat, curlSum, curlSumSqOn] using h
 
 include hℓm hsupp htree in
 /-- On crossing bonds undo the entry gauge, counting four bonds entering and four leaving each site
@@ -250,7 +246,7 @@ private theorem sum_norm_sq_le_of_axial_gauge [InnerProductSpace ℝ E] [FiniteD
     _ ≤ 4 * (k : ℝ) ^ 5 * curlSum B + 288 * k ^ 5 * curlSum B := by
       refine add_le_add (hint.trans (mul_le_mul_of_nonneg_left ?_ (by positivity)))
         (crossing_le hℓm hsupp htree hk ((Nat.zero_le _).trans_lt hk₁))
-      exact curlSum_mono B (plaquettesIn_mono (subset_univ _))
+      exact curlSumSqOn_mono B (plaquettesIn_mono (subset_univ _))
     _ = _ := by ring
 
 /-- **Poincaré inequality for the gauge tree of a box** (Core, `lem:axial-poincare`).
@@ -262,7 +258,7 @@ theorem sum_norm_sq_le_of_gaugeTree [InnerProductSpace ℝ E] [FiniteDimensional
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (htree : ∀ b ∈ gaugeTree r (Cubes.box x₀ ℓv), B b = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 292 * (k : ℝ) ^ 5 *
-      curlSum B ((plaquettesIn univ).filter fun p ↦
+      curlSumSqOn B ((plaquettesIn univ).filter fun p ↦
         ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv)) := by
   let Q := Cubes.box x₀ ℓv
   let C := r.fieldEquiv E B
@@ -287,8 +283,8 @@ theorem sum_norm_sq_le_of_gaugeTree [InnerProductSpace ℝ E] [FiniteDimensional
   have h := sum_norm_sq_le_of_axial_gauge (fun i ↦ hℓm (r.perm.symm i)) hs ht
     (fun i ↦ hk (r.perm.symm i))
   unfold C at h
-  rw [r.sum_norm_sq_fieldEquiv, r.sum_norm_sq_circG_pullback,
-    ← curlSum_filter_of_support hsupp] at h
+  rw [r.sum_norm_sq_fieldEquiv, r.curlSum_fieldEquiv] at h
+  rw [curlSumSqOn_filter_of_support hsupp]
   exact h
 
 /-- **Axial Poincaré inequality with crossing bonds** (Core, second assertion of
@@ -301,11 +297,10 @@ theorem axial_poincare_box_of_crossing [InnerProductSpace ℝ E] [FiniteDimensio
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (htree : ∀ b ∈ gaugeTree r (Cubes.box x₀ ℓv), B b = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 *
-      ∑ p ∈ plaquettesIn (univ : Finset (Site m)) with
-        ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv),
-        ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2 := by
+      curlSumSqOn B ((plaquettesIn univ).filter fun p ↦
+        ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv)) := by
   refine (sum_norm_sq_le_of_gaugeTree r hℓm hℓ hsupp htree).trans ?_
-  refine mul_le_mul_of_nonneg_right ?_ (curlSum_nonneg B _)
+  refine mul_le_mul_of_nonneg_right ?_ (curlSumSqOn_nonneg B _)
   let k := ℓ / 16
   calc
     292 * (k : ℝ) ^ 5 ≤ 4 * (16 * (k : ℝ)) ^ 5 := by ring_nf; gcongr; norm_num
@@ -321,7 +316,7 @@ theorem sum_norm_sq_le_of_axialTree_union_axialRoot [InnerProductSpace ℝ E]
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (htree : ∀ b ∈ axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv), B b = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 * curlSum B := by
-  rw [← curlSum_filter_of_support hsupp]
+  rw [curlSum, ← curlSumSqOn_filter_of_support hsupp]
   refine axial_poincare_box_of_crossing 1 hℓm hℓ hsupp fun b hb ↦ htree b ?_
   have he : (1 : LatticeSymm m).site = id := funext LatticeSymm.one_site
   simpa only [mem_gaugeTree, he, image_id, LatticeSymm.imageBond_one] using hb

@@ -138,14 +138,20 @@ theorem bondCurvature_self (A : Fin d × (Fin d → ZMod n) → M) (μ : Fin d)
     (x : Fin d → ZMod n) : bondCurvature A μ μ x = 0 := by
   simp only [bondCurvature_apply, sub_self]
 
+/-- Forward differences have zero curvature in any additive commutative group
+(Core `lem:unit-form-trivial`). Both orders of the two steps have the same endpoint. -/
+theorem bondCurvature_forwardDiff (φ : (Fin d → ZMod n) → M) :
+    bondCurvature (fun b : Fin d × (Fin d → ZMod n) ↦ φ (b.2 + Pi.single b.1 1) - φ b.2) = 0 := by
+  funext μ ν x
+  simp only [bondCurvature, Pi.zero_apply, add_right_comm x]
+  abel
+
 /-- **The gradients have the curvature zero**: `∂(dλ) = 0`, the two paths from `x` to
 `x + e_μ + e_ν` having the same ends. -/
 @[simp]
 theorem bondCurvature_bondGradient [Module ℝ M] (l : (Fin d → ZMod n) → M) :
-    bondCurvature (bondGradient M l) = 0 := by
-  ext μ ν x
-  simp only [bondCurvature, bondGradient_apply, Pi.zero_apply, add_right_comm x]
-  abel
+    bondCurvature (bondGradient M l) = 0 :=
+  bondCurvature_forwardDiff l
 
 /-- The gradient commutes with the scalars of every action on the values, not only the real ones
 (`bondGradient` is `ℝ`-linear by definition): `d(aλ) = a dλ`, for instance for `a ∈ ℂ`. -/
