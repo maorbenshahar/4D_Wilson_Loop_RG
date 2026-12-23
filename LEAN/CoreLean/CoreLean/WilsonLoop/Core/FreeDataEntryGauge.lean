@@ -20,8 +20,8 @@ import CoreLean.WilsonLoop.Core.FreeDataRegion
 
 `FreeDataProperty` records existence without the region data. Given the region `hR`,
 `(H.existsUnique_eq_on_entryBonds hR).exists` recovers this conclusion from `H.orbit` alone.
-The box description comes from `CubeSystem.IsFreeDataRegion.exists_pointsIn_eq_box_le`
-via `exists_pointsIn_eq_box`. Only the length in direction `0` matters for uniqueness.
+The box description comes from `CubeSystem.IsFreeDataRegion.exists_pointsIn_eq_box_le`.
+Only the estimate needs agreement outside the box and plaquette bounds.
 
 ## References
 
@@ -67,30 +67,30 @@ theorem existsUnique_smul_eq_on_entryBonds_of_eq_box {Λ : Finset (Site S.size)}
     (huniq v.1 ⟨GaugeTransform.mem_trivialOff.1 v.2, eq_on_entryBonds_iff.1 hv⟩) x)
 
 /-- **The entry gauge of the extensions in `prop:free-data`**, Core `lem:box-gauges`(ii).
-The fields agree outside `bondsMeeting` and have small plaquettes in the planes `0ν` with
-a corner in the box. Exactly one gauge of the box makes them agree on `entryBonds`.
-For any gauge giving this agreement, the transformed field is within `4ℓ²ε` of the other
-on `bondsMeeting`. -/
+Exactly one box gauge makes the two fields agree on `entryBonds`. If the fields agree
+outside `bondsMeeting` and have small plaquettes in planes `0ν` with a corner in the box,
+every matching gauge brings them within `4ℓ²ε` of each other on `bondsMeeting`. -/
 theorem existsUnique_smul_eq_on_entryBonds {Λ : Finset (Site S.size)}
-    {x₀ : Site (S.cellNum n)} {ℓv : Fin 4 → ℕ} {ℓ : ℕ} {ε : ℝ}
+    {x₀ : Site (S.cellNum n)} {ℓv : Fin 4 → ℕ} {ℓ : ℕ}
     (hℓm : ∀ μ, ℓv μ < S.cellNum n) (hℓ : ∀ μ, ℓv μ ≤ ℓ)
     (hbox : (S.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv)
-    {V V' : GField G (S.cellNum n)} (hV : V ∈ GField.extensions (S.bondsMeeting n hn Λ) V')
-    (hp : ∀ x ν, 0 < ν → (∃ y ∈ plaqCorners x 0 ν, y ∈ (S.cells n hn).pointsIn Λ) →
-      (plaqDev V (x, 0, ν) : ℝ) ≤ ε ∧ (plaqDev V' (x, 0, ν) : ℝ) ≤ ε) :
+    (V V' : GField G (S.cellNum n)) :
     (∃! u : S.boxGauges n hn G Λ,
       ∀ b ∈ S.entryBonds n hn Λ, (u • V) b.1 b.2 = V' b.1 b.2) ∧
-    ∀ u : S.boxGauges n hn G Λ, (∀ b ∈ S.entryBonds n hn Λ, (u • V) b.1 b.2 = V' b.1 b.2) →
-      ∀ b ∈ S.bondsMeeting n hn Λ,
-        GaugeGroup.hsDist ((u • V) b.1 b.2) (V' b.1 b.2) ≤ 4 * (ℓ : ℝ) ^ 2 * ε := by
+    ∀ {ε : ℝ}, V ∈ GField.extensions (S.bondsMeeting n hn Λ) V' →
+      (∀ x ν, 0 < ν → (∃ y ∈ plaqCorners x 0 ν, y ∈ (S.cells n hn).pointsIn Λ) →
+        (plaqDev V (x, 0, ν) : ℝ) ≤ ε ∧ (plaqDev V' (x, 0, ν) : ℝ) ≤ ε) →
+      ∀ u : S.boxGauges n hn G Λ, (∀ b ∈ S.entryBonds n hn Λ, (u • V) b.1 b.2 = V' b.1 b.2) →
+        ∀ b ∈ S.bondsMeeting n hn Λ,
+          GaugeGroup.hsDist ((u • V) b.1 b.2) (V' b.1 b.2) ≤ 4 * (ℓ : ℝ) ^ 2 * ε := by
+  refine ⟨existsUnique_smul_eq_on_entryBonds_of_eq_box (hℓm 0) hbox V V', ?_⟩
+  intro ε hV hp u hu b h
   have hm (x : Site (S.cellNum n)) : (S.cells n hn).centre x ∈ Λ ↔ x ∈ Cubes.box x₀ ℓv := by
     rw [← hbox]
     exact CubeGrid.mem_pointsIn.symm
   have hb (b : Fin 4 × Site (S.cellNum n)) : b ∈ S.bondsMeeting n hn Λ ↔
       b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit _ b.1 ∈ Cubes.box x₀ ℓv :=
     mem_bondsMeeting.trans (or_congr (hm _) (hm _))
-  refine ⟨existsUnique_smul_eq_on_entryBonds_of_eq_box (hℓm 0) hbox V V', ?_⟩
-  intro u hu b h
   have hoff : ∀ μ x, x ∉ Cubes.box x₀ ℓv → x + unit _ μ ∉ Cubes.box x₀ ℓv →
       V μ x = V' μ x := fun μ x hx hy ↦ hV (μ, x) (mt (hb _).1 (not_or.2 ⟨hx, hy⟩))
   have hgu : ∀ y ∉ (S.cells n hn).pointsIn Λ, u.val y = 1 :=
@@ -118,10 +118,10 @@ theorem HasFreeCriticalOrbit.existsUnique_eq_on_entryBonds
     ∃! W, W ∈ P.freeCriticalSet 𝔱 n hn Z Λ s V ∧
       ∀ b ∈ C.entryBonds n hn Λ, W b.1 b.2 = Ve b.1 b.2 := by
   obtain ⟨U, hU⟩ := ho
-  obtain ⟨x₀, ℓv, hℓ, hbox⟩ := hR.exists_pointsIn_eq_box
+  obtain ⟨x₀, ℓv, hℓm, hℓ, hbox⟩ := hR.exists_pointsIn_eq_box_le
   rw [hU]
   obtain ⟨u, hu, huniq⟩ :=
-    Scales.existsUnique_smul_eq_on_entryBonds_of_eq_box (hℓ 0) hbox U Ve
+    (Scales.existsUnique_smul_eq_on_entryBonds hℓm hℓ hbox U Ve).1
   refine ⟨_, ⟨MulAction.mem_orbit U u, hu⟩, ?_⟩
   rintro W ⟨hW, hw⟩
   obtain ⟨v, rfl⟩ := MulAction.mem_orbit_iff.1 hW
