@@ -295,11 +295,9 @@ theorem mem_fluctDomain
     rw [H.stepAverage_stepField hp hA, stepNewField, GField.restrict_glue]
   have h₁ := h.norm_val_logChart_le hw (ℓ.mem_stepBonds_of_unitBond_mem_regionUnitBonds hb)
     (H.stepField_apply_of_mem_regionUnitBonds hb)
-  have ha : a < Real.pi := by
-    have hr := H.cubeTest.hr.pos
-    have := le_unitFixedRadius_div_two_of_mul_le hr C.L_pos hp.a₈_le
-    have := unitFixedRadius_le_one_div_192 hr C.L_pos
-    linarith [Real.pi_gt_three]
+  have ha : a < Real.pi := (le_unitFixedRadius_div_two_of_mul_le H.cubeTest.hr.pos C.L_pos
+    hp.a₈_le).trans_lt ((half_le_self (unitFixedRadius_pos H.cubeTest.hr.pos C.L_pos).le).trans_lt
+      (unitFixedRadius_lt_pi H.cubeTest.hr.pos C.L_pos))
   have hstar := (ℓ.starBonds_stepCoordinateSets T.hLR Ω).symm ▸ hb
   have h₂ : ‖val (T.g • A ⟨_, hb⟩)‖ ≤ a :=
     (norm_val_le_norm_lieForm (H.stepScaledFluct ℓ T.hLR Ω T.g A) ⟨_, hstar⟩).trans hA

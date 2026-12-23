@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.CentralBondClose
-import CoreLean.WilsonLoop.Core.TorusStepMeasurable
+import CoreLean.WilsonLoop.Core.FluctCoordRadius
 
 /-!
 # The coordinates of a field near the reference field off the central bonds
@@ -49,11 +49,12 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-- **Two fields with the same averages on `𝖼'` which are close off the central bonds are close**
 (Core, `lem:central-bond`, `eq:old-tests-central`): for odd `L` there are numbers `c > 0` and `C`,
 which depend on `L`, `G` and `r_G` only, with the following property.  Let `V`, `V'` be gauge fields
-of the unit lattice which are equal on the bonds of `𝖿'`, have the same averages on `𝖼'`, and
-satisfy `‖V(b) V'(b)⁻¹ - 1‖ ≤ δ ≤ c` on `𝖻'^*`, and let the loops of the bonds of `𝖼'` for `V'` be
-within `c` of `1`.  Then `‖V(b) V'(b)⁻¹ - 1‖ ≤ C δ` on `𝖻'`.  The central bond of `c ∈ 𝖼'` is the
-only central bond of a bond of `𝖼'` in the two blocks of `c` (`not_blockPair_unitCentralBond`), so
-that `exists_norm_unitCentralBond_sub_one_le_of_blockAverage_eq` applies at `c`. -/
+of the unit lattice `(ℤ/Lm)⁴` with `m ≥ 3`, which are equal on the bonds of `𝖿'`, have the same
+averages on `𝖼'`, and satisfy `‖V(b) V'(b)⁻¹ - 1‖ ≤ δ ≤ c` on `𝖻'^*`, and let the loops of the bonds
+of `𝖼'` for `V'` be within `c` of `1`.  Then `‖V(b) V'(b)⁻¹ - 1‖ ≤ C δ` on `𝖻'`.  As `m ≥ 3`, the
+central bond of `c ∈ 𝖼'` is the only central bond of a bond of `𝖼'` in the two blocks of `c`
+(`not_blockPair_unitCentralBond`), so that
+`exists_norm_unitCentralBond_sub_one_le_of_blockAverage_eq` applies at `c`. -/
 theorem exists_norm_mul_inv_sub_one_le_of_coarseAverage_eq (hr : G.IsLogRadius r) (hL : Odd L) :
     ∃ c > 0, ∃ C ≥ (0 : ℝ), ∀ {m : ℕ} [NeZero (L * m)], 3 ≤ m → ∀ {S : CoordinateSets L m}
       {V V' : GField G (L * m)} {δ : ℝ}, 0 ≤ δ → δ ≤ c →
@@ -82,11 +83,11 @@ theorem exists_norm_mul_inv_sub_one_le_of_coarseAverage_eq (hr : G.IsLogRadius r
 /-- **A field near the reference field off the central bonds is `Ψ(W, B̃)` with its logarithm**
 (Core, `lem:stage-coordinates`(ii), `eq:preparatory-field`; `thm:fluctuation-coordinates`(ii)): for
 odd `L` there is a number `c > 0`, which depends on `L`, `G` and `r_G` only, with the following
-property.  Let a gauge field `V'` of the unit lattice form a setting of the coordinates with the
-gauge field `V` as the fixed field, let its loops at the bonds of `𝖼'` be within `c` of `1`, let `V`
-and `V'` have the same averages `W` on `𝖼'`, and let `‖V(b) V'(b)⁻¹ - 1‖ ≤ c` on `𝖻'^*`.  Then
-`V = Ψ(W, B̃)` on `𝖻'`, with the coordinates about `V'` and `B̃(b) = (1/i) log(V(b) V'(b)⁻¹)` on
-`𝖻'^*`. -/
+property.  Let a gauge field `V'` of the unit lattice `(ℤ/Lm)⁴` with `m ≥ 3` form a setting of the
+coordinates with the gauge field `V` as the fixed field, let its loops at the bonds of `𝖼'` be
+within `c` of `1`, let `V` and `V'` have the same averages `W` on `𝖼'`, and let
+`‖V(b) V'(b)⁻¹ - 1‖ ≤ c` on `𝖻'^*`.  Then `V = Ψ(W, B̃)` on `𝖻'`, with the coordinates about `V'`
+and `B̃(b) = (1/i) log(V(b) V'(b)⁻¹)` on `𝖻'^*`. -/
 theorem exists_fluctCoord_logChartAt_eq (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : Odd L) :
     ∃ c > (0 : ℝ), ∀ {m : ℕ} [NeZero (L * m)], 3 ≤ m → ∀ {S : CoordinateSets L m}
       {V V' : GField G (L * m)}, IsCoordinateSetting G r S V.toConfig V'.toConfig →
@@ -99,8 +100,6 @@ theorem exists_fluctCoord_logChartAt_eq (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hπ := Real.pi_pos
   have ha := fluctCoordRadius_pos hr.pos hL.pos
   set a := fluctCoordRadius r L
-  have har : a / (2 * Real.pi) ≤ r :=
-    (div_le_self ha.le (by linarith [Real.pi_gt_three])).trans (fluctCoordRadius_le hr.pos hL.pos)
   refine ⟨min c₀ (a / (2 * Real.pi) / (C + 1)), by positivity, ?_⟩
   intro m _ hm S V V' hS hloop hW hstar
   set c := min c₀ (a / (2 * Real.pi) / (C + 1))
@@ -116,12 +115,12 @@ theorem exists_fluctCoord_logChartAt_eq (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hV : GField.glue S.fine (GField.restrict S.fine V) V = V := GField.glue_restrict ..
   obtain ⟨B, hB, hBV⟩ := exists_fluctCoord_eq hL hm (hS.isReferenceFamily_singleton hr) ha
     (mul_fluctCoordRadius_le hr.pos hL.pos) (Vj := GField.restrict S.fine V)
-    (by rw [hV]; exact hW) fun b ↦ ⟨logChart hG (V b.1.1 b.1.2 * (V' b.1.1 b.1.2)⁻¹), by
-      refine (norm_val_logChart_le _ hr ((hnear b b.2).trans har)).trans
-        ((mul_le_mul_of_nonneg_left (hnear b b.2) (by positivity)).trans_eq ?_)
-      field_simp
-      norm_num, by
-      rw [expChart_logChart _ hr ((hnear b b.2).trans har), inv_mul_cancel_right]; rfl⟩
+    (by rw [hV]; exact hW) fun b ↦ ⟨logChart hG (V b.1.1 b.1.2 * (V' b.1.1 b.1.2)⁻¹),
+      norm_val_logChart_le_fluctCoordRadius_div_four hG hr hL.pos (hnear b b.2), by
+      rw [expChart_logChart _ hr
+        ((hnear b b.2).trans (fluctCoordRadius_div_two_pi_le hr.pos hL.pos)),
+        inv_mul_cancel_right]
+      rfl⟩
   -- the coordinates are the logarithm on the bonds off the central bonds
   convert hBV using 2
   funext b
@@ -129,10 +128,8 @@ theorem exists_fluctCoord_logChartAt_eq (hr : G.IsLogRadius r) (hG : G.LieInput)
   rw [fluctCoord_apply_of_mem_starBonds _ _ _ b.2] at h
   rw [logChartAt_apply, GField.restrict_apply, GField.restrict_apply]
   rw [show V b.1.1 b.1.2 = _ from h.symm, mul_inv_cancel_right]
-  refine logChart_expChart (((norm_val_le_norm_lieForm B b).trans hB).trans_lt ?_)
-  have := unitFixedRadius_le_one_div_192 hr.pos hL.pos
-  have := fluctCoordRadius_le_unitFixedRadius hr.pos hL.pos
-  linarith [Real.pi_gt_three]
+  exact logChart_expChart (((norm_val_le_norm_lieForm B b).trans hB).trans_lt
+    (fluctCoordRadius_lt_pi hr.pos hL.pos))
 
 end WilsonLoop
 
