@@ -280,33 +280,25 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_cubeReferenceField_le
           (stepAverage C.toScales H.cubeTest.hr n hk Vn)) b ≤
       ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * H.newDataConstant ε) ((C.M₂ * C.R (n + 1) : ℕ) : ℝ)) := by
   have hM₂ : eMc ≤ C.eM₂ := hU.eMc_eq ▸ hnum.eMc_le_eM₂
+  have h𝔱 := hU.𝔱_eq hreg.usesMeanTransports
   obtain ⟨hL, heMc, hH⟩ := hU
   have heM : eMc ≤ C.eM := hM₂.trans ((Nat.le_add_right _ 2).trans C.eM₂_add_two_le)
   have hΩ : (ℓ.step σ hLR).Ω (n + 1) = (C.r (n + 1) hk).unionSites σ.region :=
     Label.step_Ω_succ σ hLR
   have hcW : cubeSupport C (n + 1) hk c 4 ⊆ W.sites :=
     (hc.trans (CubeGrid.unionSites_mono (Cubes.subset_enlarge _))).trans hreg.enlarge_subset
-  -- The tests `H.cubeTest` occur in the types of the terms of the goal (its radius
-  -- `H.cubeTest.hr` and Lie input, in the data, the minimisers and the reference field), so that
-  -- rewriting with `hH` fails on the motive: the goal is stated for tests `T` equal to those of
-  -- `K`, and the equality is substituted.
-  have key : ∀ T : CubeTestParams C G, T = K.cubeTestParams hr hG C eMc heMc →
-      ∀ 𝔱 : TransportRule G C.toScales, 𝔱 = TransportRule.mean C.toScales T.hr T.hG →
-      IsRegularData T.hr (ℓ.step σ hLR).toDomainSeq W.sites (Data.afterStep T.hr n hk V Vn)
-        (H.newDataConstant ε) →
-      bondDeviation
-        (evaluationField T.hr (ℓ.step σ hLR).toDomainSeq W.sites T.hG 𝔱 T.a₀v T.a₁v n hk
-          (Data.afterStep T.hr n hk V Vn))
-        (T.cubeReferenceField 𝔱 n hk c (stepAverage C.toScales T.hr n hk Vn)) b ≤
-        ENNReal.ofReal
-          (Q.K₃ * Q.ρ (K.B₃ * H.newDataConstant ε) ((C.M₂ * C.R (n + 1) : ℕ) : ℝ)) := by
-    rintro T rfl 𝔱 h𝔱 hV
-    exact hQ.bondDeviation_cubeMinimiser_le hL hMc hM₂
-      (fits_of_le hL heMc hMc (by norm_num) heM _) heM le_rfl
-      ((ℓ.step σ hLR).Ω_of_lt _ (by omega)) hnum.fifty_le_R hV
-      (hreg.toOldTestsParams.newDataConstant_nonneg hnum) h4 hεQ
-      (by rw [Data.afterStep_succ]) (by rw [Data.afterStep_self]) h𝔱 hcW (hc.trans hΩ.superset) hb
-  exact key _ hH _ hreg.usesMeanTransports hreg.isRegularData
+  -- the goal in the numbers `H.cubeTest`, which are then rewritten
+  have hV := hreg.isRegularData
+  revert hV
+  change _ → bondDeviation (evaluationField H.cubeTest.hr (ℓ.step σ hLR).toDomainSeq W.sites
+    H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v n hk (Data.afterStep H.cubeTest.hr n hk V Vn))
+      _ b ≤ _
+  rw [h𝔱, hH]
+  exact fun hV ↦ hQ.bondDeviation_cubeMinimiser_le hL hMc hM₂
+    (fits_of_le hL heMc hMc (by norm_num) heM _) heM le_rfl
+    ((ℓ.step σ hLR).Ω_of_lt _ (by omega)) hnum.fifty_le_R hV
+    (hreg.toOldTestsParams.newDataConstant_nonneg hnum) h4 hεQ
+    (by rw [Data.afterStep_succ]) (by rw [Data.afterStep_self]) rfl hcW (hc.trans hΩ.superset) hb
 
 /-- **`lem:old-tests`(iii), first claim, at small numbers** (Core, the proof of (iii)): at
 numbers `Q` of `lem:localised-background` for the numbers `K` and the block size `M_c`, part (iii)

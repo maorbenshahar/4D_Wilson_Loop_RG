@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
 import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
 import CoreLean.WilsonLoop.Core.StageCoordinates
-import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 
 /-!
 # The change of variables of a stage of the operation `𝐑`
@@ -353,12 +352,11 @@ theorem exists_isStageFieldConstant [ConnectedSpace G.carrier] :
       hX.stageReference_coarseAverage_apply_of_mem hL 𝔫 (stageStarBonds_subset _ _ hb)]
     refine (norm_sub_one_le_of_stageDeviationTest_ne_zero hκ hκ' h₂ hb).trans ?_
     linarith [hδ.trans (min_le_right _ _)]
-  -- the numbers of the tests are those of `K`
-  obtain ⟨⟨T, κs, ε, ϑ, 𝔱⟩, _, _, g⟩ := 𝔫
-  obtain ⟨heMc, rfl⟩ : ∃ h, T = K.cubeTestParams hr hG C eMc h := ⟨hS.eMc_le_mT, hS.cubeTest_eq⟩
+  -- the scale factor and the radius of the tests are those of `K`
   obtain rfl := hS.L_eq
-  exact hcoord (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)) (hfam.isCoordinateSetting _ hw) hl
-    (hfam.coarseAverage_eq _ hw).symm hstar
+  obtain rfl := hS.r_eq
+  exact hcoord (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le))
+    (hfam.isCoordinateSetting _ hw) hl (hfam.coarseAverage_eq _ hw).symm hstar
 
 /-! ### The numbers -/
 
