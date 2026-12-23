@@ -28,8 +28,9 @@ over the torus controls the multiplicity in both estimates.
 
 ## References
 
-Core, `lem:axial-poincare`, `eq:axial-poincare`. Only the first assertion is treated here.
-The second assertion, which includes crossing bonds under a stronger size bound, is omitted.
+Core, `lem:axial-poincare`, `eq:axial-poincare`. The second assertion includes crossing bonds
+when the form vanishes on the joining bond. See `axial_poincare_box_of_crossing` in
+`Core/BoxPoincareCrossing.lean`.
 Core, `lem:box-gauges`(iii), `prop:free-data`.
 -/
 
