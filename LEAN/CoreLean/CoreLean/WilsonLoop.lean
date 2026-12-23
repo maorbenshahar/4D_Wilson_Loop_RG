@@ -206,6 +206,7 @@ import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 import CoreLean.WilsonLoop.Core.CompressedDrazin
 import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
 import CoreLean.WilsonLoop.Core.CompressedDrazinDeriv
+import CoreLean.WilsonLoop.Core.CompressedDrazinReal
 import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
 import CoreLean.WilsonLoop.Core.CompressedInverseCoercive
 import CoreLean.WilsonLoop.Core.CompressedInverseConj
@@ -874,6 +875,7 @@ import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 import CoreLean.WilsonLoop.Core.RegularFieldsMove
 import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
+import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
 import CoreLean.WilsonLoop.Core.RegularStepNearOne
 import CoreLean.WilsonLoop.Core.RegularTermsAdd
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
@@ -900,6 +902,7 @@ import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderLocality
+import CoreLean.WilsonLoop.Core.SecondOrderReal
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
 import CoreLean.WilsonLoop.Core.SeqDomBridge

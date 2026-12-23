@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
+import CoreLean.WilsonLoop.Core.CompressedDrazinReal
 import CoreLean.WilsonLoop.Core.CurrentAverageSymbol
 import CoreLean.WilsonLoop.Core.CurrentFibreTrace
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
@@ -8,6 +9,8 @@ import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
+import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
+import CoreLean.WilsonLoop.Core.SecondOrderReal
 import CoreLean.WilsonLoop.Core.UnitSecondOrder
 import CoreLean.WilsonLoop.Core.WindowLoopIntegrand
 
@@ -152,6 +155,11 @@ theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [Connecte
   -- The symbol of the integrand from the vertex symbols of the family, analytic and covariant.
   have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
   have _ := @analyticAt_windowLoopFamily
+  -- The operators of the family at `U = 1` on the `𝔤`-valued forms: the regular gauge parameter is
+  -- the gauge parameter, `G₁` is the inverse of a real operator, and `𝖢^{(2)}(1)` is real.
+  have _ := @levelRegularGamma_eq_levelStepGamma
+  have _ := @GaugeGroup.LieSpace.cdrazin_piF1_valForm1L2
+  have _ := @PairConcrete.C2_one_mem_lie
   -- The current term at `U = 1`: the second-order coefficient of the average of the unit lattice,
   -- the same local function on all the tori, on the `𝔤`-valued forms.
   have _ := @unitH_unitC2Bilin_apply_eq_of_agree
