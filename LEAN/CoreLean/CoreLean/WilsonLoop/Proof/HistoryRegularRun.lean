@@ -261,6 +261,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants
     {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) :
     ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ O, K.IsOldTestsConstants hr hG eMc O →
       ∃ Hc : HistoryRegularConstants, Hc.aCirc = aCirc ∧ K.IsHistoryRegularConstants eMc O Hc := by
+  -- First step of `prop:history-regular`, regularity on W⁺ for the new terms of the construction.
+  have _ := @Density.StepData.IsConstruction.isRegularData_term_step
   sorry
 
 namespace MinimiserConstants
