@@ -13,7 +13,7 @@ import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 ## Main statements
 
 * `GaugeGroup.LieSpace.smul_logM_expChart` identifies the logarithm with the chart coordinate.
-* `GaugeGroup.coversLogBall_of_le` gives chart coverage up to the radius of Core
+* `GaugeGroup.IsChartRadius.coversLogBall` gives chart coverage up to the radius of Core
   `lem:logarithm`(ii).
 * `GaugeGroup.IsLogRadius.coversLogBall` gives a sufficient bound for an upstream radius.
   `GaugeGroup.IsLogRadius.exists_chart_radius` recovers the radius of the Core.
@@ -50,7 +50,9 @@ theorem LieSpace.smul_logM_expChart {X : LieSpace hG} (hX : X ∈ chartBall hG) 
   exact RetainedUnit.log_chartG hG (X := equivLieSub hG X) hX
 
 /-- The closed ball of radius `r` about the identity lies in the exponential chart of
-`lem:haar-density` (Core, `lem:logarithm`(ii)). Positivity is imposed when choosing `r_G`. -/
+`lem:haar-density` (Core, `lem:logarithm`(ii)). Positivity is imposed when choosing `r_G`.
+The radius of upstream's `GaugeGroup.IsLogRadius` has a logarithm in `𝔤`, which need not lie in
+`chartBall`. A smaller radius does (`IsLogRadius.exists_chart_radius`). -/
 def IsChartRadius (hG : G.LieInput) (r : ℝ) : Prop :=
   ∀ ⦃W : G.carrier⦄, ‖((W : GLN) : Mat) - 1‖ ≤ r → W ∈ expChart '' chartBall hG
 
@@ -72,10 +74,6 @@ theorem CoversLogBall.mono (hr : CoversLogBall hG r) (h : ρ ≤ r) : CoversLogB
 (Core, `lem:logarithm`(iii)). -/
 theorem IsChartRadius.coversLogBall (hr : IsChartRadius hG r) : CoversLogBall hG r :=
   fun W hW hL ↦ hr ((norm_sub_one_le_norm_logM (G.unitary _ W.2) hW).trans hL.le)
-
-/-- With the radius of Core `lem:logarithm`(ii), it suffices that `ρ ≤ r_G`. -/
-theorem coversLogBall_of_le (hr : IsChartRadius hG r) (hρ : ρ ≤ r) : CoversLogBall hG ρ :=
-  hr.coversLogBall.mono hρ
 
 /-- Upstream's logarithm radius ensures Lie algebra membership. The logarithmic
 cut-off can reach the boundary of `chartBall` since the cut-off is open. -/

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BondDeviationNorm
 import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOnFinset
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityIntegral
@@ -73,7 +74,7 @@ def boxChartField (hG : G.LieInput) (V : GField G (C.cellNum n))
 
 /-- The conditions for “The variable” in `prop:box-denominator`. The positive scales are
 those of `def:admissible` and `def:soft-test`. The radius condition is coverage of the
-logarithmic cut-off by the chart, as given by `GaugeGroup.coversLogBall_of_le`. -/
+logarithmic cut-off by the chart, as given by `GaugeGroup.IsChartRadius.coversLogBall`. -/
 structure BoxChartHyp (V : GField G (C.cellNum n)) : Prop where
   /-- The background exists at the outer field. -/
   background : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
@@ -85,7 +86,8 @@ structure BoxChartHyp (V : GField G (C.cellNum n)) : Prop where
   /-- The support of the cut-offs lies within the logarithm and Haar chart radii. -/
   radius : CoversLogBall G.lieInput_of_compactSpace ((1 + 𝔫.κs) * (P.M₀ * (𝔫.ε n).toReal))
 
-/-- The Core's `𝒥` before the step “The exponent” in `prop:box-denominator`.
+/-- The Core's `𝒥` of “The integral” in `prop:box-denominator`, written before the expansion of
+“The exponent”.
 In `w^r_X` we substitute `B = g_n B̂`, extract the action at the background and
 divide each Haar density by `σ₀`. The weight retains the indicator of the domain
 of `U_{n,X}` from `eq:box-weight`. -/
@@ -103,6 +105,16 @@ theorem boxFreeField_apply
     (b : ↥(ℓ.boxFreeBonds P X R)) :
     ℓ.boxFreeField P X R V v b.1.1 b.1.2 = v b := by
   rw [boxFreeField, GField.glue_of_mem (mem_boxFreeBonds.mp b.2).1, Function.extend_val_apply b.2]
+
+/-- The background at a field of `def:box-weight`(ii) is the one at its exterior
+(Core, `def:box-background`(iii)). -/
+@[simp]
+theorem boxBackgroundAt_boxFreeField
+    (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
+    (v : ↥(ℓ.boxFreeBonds P X R) → G.carrier) :
+    ℓ.boxBackgroundAt P X 𝔫 R s (ℓ.boxFreeField P X R V v) = ℓ.boxBackgroundAt P X 𝔫 R s V :=
+  CubeTestParams.boxBackground_glue hV _
 
 /-- At zero the field is the background, since the latter is `1` on `G_r`
 (Core, `def:box-background`, `prop:box-denominator`). -/
@@ -156,17 +168,11 @@ theorem BoxChartHyp.mem_pi_image_chartBall (h : ℓ.BoxChartHyp P X 𝔫 R s V) 
   have hχ := CubeTestParams.boxWeightCutoff_ne_zero_iff.mp hc b.1 hb
   have hlt := lt_of_not_ge (mt (softChiReal_eq_zero h.κs_pos) hχ)
   have hB := (div_lt_iff₀ (mul_pos P.M₀_pos h.ε_pos)).mp hlt
-  have hbg : ℓ.boxBackgroundAt P X 𝔫 R s (ℓ.boxFreeField P X R V v) =
-      ℓ.boxBackgroundAt P X 𝔫 R s V :=
-    CubeTestParams.boxBackground_glue h.background _
-  rw [bondLog, boxFreeField_apply, Average.logU, ← Complex.inv_I, ← one_div,
-    norm_smul_logM] at hB
-  rw [bondDeviation, boxFreeField_apply] at hdev
-  rw [← ENNReal.coe_one, ENNReal.coe_lt_coe] at hdev
-  obtain ⟨Y, hY, he⟩ := h.radius
-    (W := v b * (ℓ.boxBackgroundAt P X 𝔫 R s (ℓ.boxFreeField P X R V v) b.1.1 b.1.2)⁻¹)
-    hdev hB
-  exact ⟨Y, hY, by simp only [he, hbg, GField.restrict_apply, inv_mul_cancel_right]⟩
+  rw [← boxBackgroundAt_def, boxBackgroundAt_boxFreeField h.background] at hB hdev
+  rw [norm_bondLog_eq_norm_logM, boxFreeField_apply] at hB
+  rw [bondDeviation, boxFreeField_apply, ← ENNReal.coe_one, ENNReal.coe_lt_coe] at hdev
+  obtain ⟨Y, hY, he⟩ := h.radius hdev hB
+  exact ⟨Y, hY, by simp only [he, GField.restrict_apply, inv_mul_cancel_right]⟩
 
 variable [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {eMc : ℕ} (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc)
@@ -179,24 +185,12 @@ theorem measurable_boxWeight_boxFreeField
     (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V) :
     Measurable fun v ↦ ℓ.boxWeight P X 𝔫 R s (ℓ.boxFreeField P X R V v) := by
-  have hm : Measurable (ℓ.boxFreeField P X R V) :=
-    (GField.measurable_glue_left V).comp (measurable_pi_iff.mpr fun b ↦
+  have H := (hS.minimiserHyp_freeSeq ℓ.ord_le
+    ((C.pi n ℓ.ord_le).isUnion_unionSites X)).toMinimiserUniquenessHyp
+  exact (measurable_boxWeight_glue_left_of_hasBoxBackground hV
+    (𝔫.cubeTest.isClosed_setOf_isFreeDefined 𝔫.𝔱 H).measurableSet
+    (H.measurable_freeMinimiser 𝔫.𝔱)).comp (measurable_pi_iff.mpr fun b ↦
       (measurable_pi_apply b.1).comp (measurable_extend_val 1))
-  have hbg : Measurable fun v ↦ ℓ.boxBackgroundAt P X 𝔫 R s (ℓ.boxFreeField P X R V v) := by
-    simp only [boxFreeField, CubeTestParams.boxBackground_glue hV]
-    exact measurable_const
-  have H := hS.minimiserHyp_freeSeq ℓ.ord_le ((C.pi n ℓ.ord_le).isUnion_unionSites X)
-  have hD := 𝔫.cubeTest.isClosed_setOf_isFreeDefined 𝔫.𝔱 H.toMinimiserUniquenessHyp
-  have hU := 𝔫.cubeTest.measurable_freeMinimiser 𝔫.𝔱 n ℓ.ord_le _
-    H.two_mul_L_le H.containsLayerBlocks H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg
-    fun W ↦ constraintSet_subset_avgDomainOn H.two_mul_L_le H.containsLayerBlocks H.a₀v_nonneg
-      H.a₀v_le W
-  have hB : MeasurableSet {v | 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le
-      ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X) s
-      (LatticeSymm.ofSignedPerm R) (ℓ.boxFreeField P X R V v)} :=
-    MeasurableSet.univ.congr (Set.eq_univ_of_forall fun _ ↦
-      CubeTestParams.hasBoxBackground_glue.2 hV).symm
-  exact measurable_boxWeight_comp hm hbg hB hD.measurableSet (measurable_boxWeightAction hU)
 
 include hS in
 /-- **The variable** in Core `prop:box-denominator`. The normaliser is the integral over
