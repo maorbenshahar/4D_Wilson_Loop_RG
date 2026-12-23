@@ -928,6 +928,7 @@ public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms
+public import CoreLean.WilsonLoop.Core.LevelSecondOrder
 public import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelSplitBounds
