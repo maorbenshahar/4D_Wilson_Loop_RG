@@ -106,8 +106,8 @@ at precisely the quadruple of Core `lem:background-admissible`. -/
 structure StepLocalisationChart.AtBackground {e R : ℕ} {S : H.BoundaryChangeStep e R σ}
     (D : StepLocalisationChart S hG κ)
     (W : LocalisationWalks L) (h : ℓ.NoLargeFields) : Prop where
-  grid : ∃ hw : W.w ≤ C.eM - 1, D.toStepLocalisationGrid =
-    h.localisationGrid σ S.hLR (Nat.sub_le C.eM 1) hw
+  grid : ∃ hw : W.w ≤ C.eM, D.toStepLocalisationGrid =
+    h.localisationGrid σ S.hLR le_rfl hw
   rate : D.θ = W.δ / 4
   radius : D.c₁₂ = W.c₁₂
   bound : D.C₁₉ = W.C₁₉
@@ -169,7 +169,10 @@ theorem LocalisationWalks.Supplies.exists_chart [ConnectedSpace G.carrier]
   let D : StepLocalisationChart S hG κ := {
     toStepLocalisationGrid := g, toParameterFieldData := E
     config := congrArg Quad.U hΦ }
-  exact ⟨D, ⟨hw, rfl⟩, hθ, hc₁₂, hC, hΦ, hexp⟩
+  have hwM := hw.trans (Nat.sub_le C.eM 1)
+  have hg : g = h.noLargeFields.localisationGrid σ S.hLR le_rfl hwM :=
+    h.noLargeFields.localisationGrid_eq σ S.hLR (Nat.sub_le C.eM 1) hw le_rfl hwM
+  exact ⟨D, ⟨hwM, hg⟩, hθ, hc₁₂, hC, hΦ, hexp⟩
 
 /-- Choose the numbers of the analytic chart uniformly above any additional lower
 bound on the walk exponent. The threshold on the data may then depend on `K`,

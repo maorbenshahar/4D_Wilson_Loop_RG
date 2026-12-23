@@ -6,14 +6,24 @@ import CoreLean.WilsonLoop.Core.WallGraph
 /-!
 # The grid of the old sequence
 
-Core `def:grids`, `def:parameter-operators`, [WL] `sec:localisation-expansion`.
+## Main definitions
+
 With empty centre every point of the lattice of centres carries a parameter. The map
 `Scales.gridIndex` reads its discrete index. It respects both site membership and wall steps,
 including on the torus one cube across.
 
+## Main statements
+
 `StepLocalisationGrid.ofFull` gives the comparisons at order `n` for any sequence full
 through that order. Truncation leaves just the layer of order `n`. Reblocking for the walks
 changes neither the coordinates of its bonds nor the grid of parameters.
+`StepLocalisationGrid.ofFull_reblock` identifies the grids obtained with and without
+an intermediate reblocking.
+
+## References
+
+* Core `def:grids`, `def:sequence`, `eq:layers`, `def:step-setting`, `def:parameter-operators`.
+* [WL] `sec:localisation-expansion`.
 -/
 
 noncomputable section
@@ -94,21 +104,44 @@ namespace WilsonLoop
 
 /-- Truncating at the last full order leaves the single layer `Γ_n = T⁽ⁿ⁾`
 (Core `eq:layers`). -/
-theorem DomainSeq.isFull_oldSeq_of_Ω_eq_univ {S : Scales} {e R n : ℕ} {he : e ≤ S.mT}
+theorem DomainSeq.isFull_oldSeq_of_forall_Ω_eq_univ {S : Scales} {e R n : ℕ} {he : e ≤ S.mT}
     [NeZero R] {D : DomainSeq S e he R} (h : ∀ i ≤ n, D.Ω i = Finset.univ) :
     (oldSeq D.toSeqDom n).IsFull n := by
   intro i
   change (if i ≤ n then S.toTorus (D.Ω i) else ∅) = _
-  split
-  · rename_i hi
-    rw [h i hi, Scales.toTorus_univ]
+  split_ifs with hi
+  · rw [h i hi, Scales.toTorus_univ]
     rfl
   · rfl
+
+/-- Reblocking at an intermediate exponent before truncation gives the same sequence
+at the walk exponent (Core `def:sequence`, `def:parameter-operators`(i)). -/
+theorem DomainSeq.walkSeq_reblock {S : Scales} {e R m w : ℕ} {he : e ≤ S.mT}
+    [NeZero R] (D : DomainSeq S e he R) (n : ℕ) (hm : m ≤ e) (hw : w ≤ m) :
+    walkSeq (D.reblock m hm).toSeqDom n w hw (retained_base_cells hw) =
+      walkSeq D.toSeqDom n w (hw.trans hm) (retained_base_cells (hw.trans hm)) := by
+  dsimp only [walkSeq, retainedBaseReblock]
+  congr 1
+  change R * S.L ^ (e - m) * S.L ^ (m - w) = R * S.L ^ (e - w)
+  rw [mul_assoc, ← pow_add, show e - m + (m - w) = e - w by omega]
 
 variable {C : CubeSystem} {e R n w : ℕ} {he : e ≤ C.mT} [NeZero R]
   (D : DomainSeq C.toScales e he R) (hn : n ≤ C.k) (hw : w ≤ e)
 
 local notation "Wseq" => walkSeq D.toSeqDom n w hw (retained_base_cells hw)
+
+/-- The fine embedding on the walk sequence is the original embedding
+(Core `def:grids`). -/
+theorem DomainSeq.walkSeq_ef_eq_emb (x : Site (SequenceAverages.N0 Wseq)) :
+    (Wseq).ef x = C.emb (x.cast D.size_eq_N0.symm) :=
+  D.ef_eq_emb x
+
+/-- On the full layer the centre corresponding to a coarse site is the first end of
+its layer bond, also after reblocking for the walks (Core `eq:layers`). -/
+theorem DomainSeq.emb_centre_walkSeq_lbondEquiv (h : (Wseq).IsFull n) (b : LBond Wseq) :
+    C.emb ((C.cells n hn).centre ((h.lbondEquiv b).2.cast (Scales.cellNum_eq_nn hn).symm)) =
+      b.val.2.1 :=
+  D.emb_centre_crd hn (h.isLayerBond_iff.mp b.property).2
 
 /-- The grid of the walks on the old sequence of Core `def:step-setting`, when
 the old domains through order `n` are full. The exponent `w` belongs to the walks,
@@ -129,16 +162,14 @@ def StepLocalisationGrid.ofFull (h : (oldSeq D.toSeqDom n).IsFull n) :
     rw [Set.Finite.mem_toFinset, paramCubes_empty] at hc
     apply Scales.gridIndex_eq_cubeOf hc
     rw [piSide_eq_sp] at hx
-    erw [← D.ef_eq_emb x]
+    rw [D.walkSeq_ef_eq_emb hw] at hx
     exact hx
   coarse := by
     intro c hc b hb
     rw [Set.Finite.mem_toFinset, paramCubes_empty] at hc
     rw [CubeSystem.cellCube_eq_cubeOf_centre]
     apply Scales.gridIndex_eq_cubeOf hc
-    have hy := (h.isLayerBond_iff.mp b.property).2
-    erw [D.emb_centre_crd hn hy]
-    rw [piSide_eq_sp] at hb
+    rw [piSide_eq_sp, ← D.emb_centre_walkSeq_lbondEquiv hn hw h b] at hb
     exact hb
   wall := by
     intro c d hstep
@@ -148,9 +179,18 @@ def StepLocalisationGrid.ofFull (h : (oldSeq D.toSeqDom n).IsFull n) :
 /-- Reblocking the old sequence for the walks preserves the separation product
 of Core `def:parameter-operators`(i). -/
 theorem StepLocalisationGrid.ofFull_separation (h : (oldSeq D.toSeqDom n).IsFull n) :
-    let U := (StepLocalisationGrid.ofFull D hn hw h).T
-    U.R * U.L ^ U.mM = R * C.L ^ e :=
+    (StepLocalisationGrid.ofFull D hn hw h).T.R * C.L ^ w = R * C.L ^ e :=
   retainedBaseReblock_R_mul_pow_mM (oldSeq D.toSeqDom n) hw (retained_base_cells hw)
+
+/-- An intermediate reblocking does not change the full grid of parameters
+(Core `def:parameter-operators`(i)). -/
+theorem StepLocalisationGrid.ofFull_reblock {m : ℕ} (hm : m ≤ e) (hw' : w ≤ m)
+    (h : (oldSeq D.toSeqDom n).IsFull n) :
+    StepLocalisationGrid.ofFull (D.reblock m hm) hn hw' h =
+      StepLocalisationGrid.ofFull D hn (hw'.trans hm) h := by
+  unfold StepLocalisationGrid.ofFull
+  congr 1
+  exact D.walkSeq_reblock n hm hw'
 
 end WilsonLoop
 
