@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
+import CoreLean.WilsonLoop.Core.FreeHessianComparison
 import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
@@ -26,7 +27,7 @@ variables `V_n (V^r_Λ)⁻¹` on the bonds of the box off the gauge tree.  With 
 
 `Core.BoxDenominatorDefs` defines `I` by this equation (`Label.boxRemainder`). The equation and
 the exponential form of the density hold wherever `𝒩^r_X ≠ 0`, and the content of the proposition is
-the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
+the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to `box_chart_integral`).
 
 ## Main definitions
 
@@ -48,7 +49,7 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
 * `MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral` reduces the full
   proposition to positivity and a logarithmic bound on the rescaled integral.
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
-  bound of `I^r_X` (sorried).
+  bound of `I^r_X`, from `CoreLean.WilsonLoop.box_chart_integral` (sorried).
 * `Label.DenominatorHyp.hasBoxBackground_of_isBoxSmall` and
   `Label.DenominatorHyp.boxRemainder_glue_of_isBoxSmall` give the existence of `V^r_Λ` and the
   dependence of `I^r_X` on the outer field alone under the size conditions of `prop:box-background`.
@@ -353,8 +354,9 @@ theorem isBoxDenominatorConstants_of_boxChartIntegral
     {c₉ B₈ c₁₀ C₁₄ Cd : ℝ} {Mmin : ℕ} {ρmin : ℕ → ℝ}
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
     (hJ : K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
-      let J := ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V
-      0 < J ∧ |Real.log J| ≤ Cd * (S.M : ℝ) ^ 5) :
+      0 < ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V ∧
+        |Real.log (ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V)| ≤
+          Cd * (S.M : ℝ) ^ 5) :
     K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
   constructor
   intro M hM M₀ hM₀ a ha
@@ -375,26 +377,30 @@ theorem isBoxDenominatorConstants_of_boxChartIntegral
 
 end MinimiserConstants
 
-/-- **`prop:box-denominator`** (Core, the denominator): the positivity of `𝒩^r_X` and the bound
-`‖I‖ ≤ C₁₄ M⁵` of the function `I` of `eq:box-denominator` (`Label.log_boxNormaliser_eq`).  Let `K`
-be numbers of `thm:minimiser` at which its conclusion holds, `M_c` a block size of the minimal
-sequences, and `c₉`, `B₈` numbers of `prop:free-data` for them.  There are numbers of the
-proposition (`MinimiserConstants.IsBoxDenominatorConstants`).
+/-- **The integral of Core `prop:box-denominator`**. The rescaled integral `𝒥₀`, before
+“The exponent”, is positive and satisfies `|log 𝒥₀| ≤ Cd M⁵`.
 
-`sorry`: the Core expands the exponent about `V^r_Λ` in the variables `V_n (V^r_Λ)⁻¹ = e^{iB}` on
-the bonds `Λ_X ∖ G_r`.  The term of the first order is exponentially small
-(`prop:box-background`(iii)), the form of the second order is bounded below (`lem:axial-poincare`)
-and above, and the integral is Gaussian up to a factor close to one; `M₀ ε_n/g_n` is large.
+This is the Core's reformulation `I = -log 𝒥`, equivalent to the real conclusion of the
+proposition by `Label.DenominatorHyp.boxDenominatorProperty_iff`. In either direction,
+after fixing `M`, `M₀` and the admissibility constants, decrease the coupling bound to
+ensure the background exists and the chart covers the cut-offs. This leaves `Cd`,
+`Mmin` and `ρmin` unchanged.
 
-The Core has one number `C₁₄` for this bound and for `prop:box-general`; its bounds there increase
-with `C₁₄`, so the larger of the two serves both.  The holomorphic extension of `I`, the last clause
-of the proposition, is not stated (module docstring). -/
-theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+`sorry`: expand the action about `V^r_Λ`. The linear term is exponentially small by
+`prop:box-background`(iii) and locality. The quadratic term is coercive by
+`lem:free-hessian` and `lem:axial-poincare`. Control the higher orders and the Haar
+density on the cut-off, then estimate the Gaussian tail beyond `M₀ ε_n/g_n`. -/
+theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG)
     (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ}
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
     ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
-      K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
+      K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
+        0 < ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V ∧
+          |Real.log (ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V)| ≤
+            Cd * (S.M : ℝ) ^ 5 := by
+  -- Expand at the background V^r_Λ.
+  have _ := @Label.DenominatorHyp.hasBoxBackground
   -- “The exponent” in `prop:box-denominator`. Integrate DF along [0, B] for |F(B)| ≤ 2 C_G D r⋆.
   have _ := @Convex.norm_image_sub_le_of_norm_fderiv_single_le.{0, 0, 0, 0}
   -- The same estimate with derivatives within a convex part of the chart.
@@ -409,19 +415,13 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   have _ := @sub_le_mul_sq_of_abs_le
   -- Take M = 2 C_G D r⋆ for the cubic remainder R₃ on the half ball.
   have _ := @AnalyticOnNhd.norm_taylor_remainder_two_le_of_ball.{0, 0}
-  have _ := @Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2 -- 𝖰₀(δ) ≥ ‖dδ‖²
-  have _ := @axial_poincare_box_of_crossing.{0} -- lem:axial-poincare with the joining bond of G_r
-  -- the function `I` whose bound is claimed is a function of the outer field, as the Core says
-  have _ := @Label.DenominatorHyp.boxRemainder_glue
-  -- The change of variables in `prop:box-denominator` uses the background V^r_Λ.
-  have _ := @Label.DenominatorHyp.hasBoxBackground
-  -- Substitute B = g_n B̂ in the box integral. It remains to bound 𝒥₀ above and below.
-  have _ := @Label.DenominatorHyp.boxNormaliser_eq_mul_boxChartIntegral
-  have _ := @Label.DenominatorHyp.boxDenominatorProperty_iff
-  have _ := @MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral
-  -- For the linear term of η_E in `prop:box-denominator`, take C = 1 and δ = 3 δ₂ M
-  -- in `lem:last-tests-conditions` to get exp(-3 δ₂ M R_n) ≤ ε_n.
+  -- For the linear term of η_E, take C = 1 and δ = 3 δ₂ M to get exp(-3 δ₂ M R_n) ≤ ε_n.
   have _ := @AdmissibleConstants.exists_box_background_conditions
+  -- The form of the second order at a pure gauge: 𝖰₀(δ) ≥ ‖dδ‖² ≥ (4ℓ⁵)⁻¹ ‖δ‖², the last step by
+  -- lem:axial-poincare with the joining bond of G_r; then its comparison with the background.
+  have _ := @Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2
+  have _ := @axial_poincare_box_of_crossing.{0}
+  have _ := @exists_freeHessianComparison
   -- “The integral” in `prop:box-denominator` compares J with G and bounds the tail and log G.
   have _ := @ProbabilityTheory.integrable_cutoff_mul_exp_neg_half_add.{0}
   have _ := @ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_div_mem_Icc.{0}
@@ -448,6 +448,28 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   -- The choice of Mmin which bounds the right-hand side by Cd M⁵.
   have _ := @exists_box_gaussian_log_cost_le
   sorry
+
+/-- **`prop:box-denominator`** (Core, the denominator): the positivity of `𝒩^r_X` and the bound
+`‖I‖ ≤ C₁₄ M⁵` of the function `I` of `eq:box-denominator` (`Label.log_boxNormaliser_eq`).  Let `K`
+be numbers of `thm:minimiser` at which its conclusion holds, `M_c` a block size of the minimal
+sequences, and `c₉`, `B₈` numbers of `prop:free-data` for them.  There are numbers of the
+proposition (`MinimiserConstants.IsBoxDenominatorConstants`).
+
+The Core has one number `C₁₄` for this bound and for `prop:box-general`; its bounds there increase
+with `C₁₄`, so the larger of the two serves both.  The holomorphic extension of `I`, the last clause
+of the proposition, is not stated (module docstring). -/
+theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG)
+    (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ}
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
+    ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
+      K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
+  -- The remainder in `eq:box-denominator` depends only on the outer field.
+  have _ := @Label.DenominatorHyp.boxRemainder_glue
+  have _ := @Label.DenominatorHyp.boxNormaliser_eq_mul_boxChartIntegral
+  obtain ⟨c₁₀, C₁₄, hb⟩ := box_general hr hG K hK eMc hMc hc
+  obtain ⟨Cd, Mmin, ρmin, hJ⟩ := box_chart_integral hr hG K hK eMc hMc hc
+  exact ⟨Cd, Mmin, ρmin, MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral hb hJ⟩
 
 end WilsonLoop
 
