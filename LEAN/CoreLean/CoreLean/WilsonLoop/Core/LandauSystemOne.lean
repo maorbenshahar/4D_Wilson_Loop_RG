@@ -695,6 +695,18 @@ theorem topFieldCast_apply (n m : ℕ)
       WithLp.toLp 2 (formCast _ (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)) B) :=
   rfl
 
+open scoped RealInnerProductSpace in
+/-- The fields transported to the top lattice of the tower have the unit-spacing pairing
+of the original fields (`S-eq:current-leg`). -/
+theorem inner_topFieldCast (n m : ℕ)
+    (B D : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+      LieSpace G.lieInput_of_compactSpace) :
+    ⟪P.topFieldCast n m B, P.topFieldCast n m D⟫ = ∑ b, ⟪B b, D b⟫ := by
+  rw [topFieldCast_apply, topFieldCast_apply, PiLp.inner_apply]
+  exact Fintype.sum_equiv ((Equiv.refl _).prodCongr
+    (Site.castEquiv (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl)).symm))
+    _ _ fun _ ↦ rfl
+
 /-- **The reading of the top fields commutes with the translations of the top lattice**: the
 translations of `T^{(n+1)}` act on the level `n + 1` of the tower through the cast
 (`towerTranslationHom_apply`, `Scales.cellCentreHom_self`); the cast is additive
