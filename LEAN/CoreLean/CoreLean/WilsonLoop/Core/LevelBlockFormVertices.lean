@@ -1,5 +1,3 @@
-import CoreLean.WilsonLoop.Core.BlochVertexFamilyGerm
-import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelGreenVertices
 import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
@@ -155,23 +153,14 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G
         bareMapFamily h𝔤 (P.levelG1At n m j j.is_le) := by
   filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse,
     eventually_retainedLandauRealAt_levelUnitData] with P hA hR n j
-  obtain ⟨_, h⟩ := hA n j
   obtain ⟨g, hc, hp, hg⟩ :=
     P.exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one n j j.is_le
-  refine ⟨_, (h.inverse ?_ (g₀ := g) ?_).congr_of_eventuallyEq ?_ ?_⟩
-  · refine .of_forall fun m _ ↦ ?_
-    beta_reduce
-    rw [bareMapFamily_zero]
+  refine ((hA n j).inverse (fun m ↦ ?_) hc hp ?_).congr (.of_forall fun m ↦ ?_)
+  · rw [bareMapFamily_zero]
     exact ((P.isUnit_levelG1InverseAt_one n m j j.is_le).map
       (Module.End.toContinuousLinearMap _)).isInvertible
-  · refine (hg.isTorusSymbolAlong_of_continuousOn hp {0} hc.continuousOn).congr
-      (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
-    beta_reduce
-    rw [bareMapFamily_zero, ← ContinuousLinearMap.ringInverse_eq_inverse,
-      ContinuousLinearMap.coe_ringInverse, LinearMap.coe_toContinuousLinearMap,
-      RealForm.extendHom_self]
-  · exact .of_forall fun _ g ↦ (LinearMap.continuous_of_finiteDimensional _).continuousAt
-  refine .of_forall fun m _ ↦ ?_
+  · simpa only [bareMapFamily_zero, ← ContinuousLinearMap.ringInverse_eq_inverse,
+      ContinuousLinearMap.coe_ringInverse, LinearMap.coe_toContinuousLinearMap] using hg
   have ht := ((GField.continuous_cast (P.chainScales n m).size_eq_nn.symm).comp
     (continuous_expField h𝔤 1)).tendsto' 0 1 (by rw [Function.comp_apply, expField_zero,
       GField.cast_one])

@@ -51,6 +51,14 @@ def SequenceAverages.layerAverageL2 {G : GaugeGroup N} (S : SeqDom) (hG : G.LieI
   compressL2 hG ((Qseq S inN log U ∘ₗ (LinearEquiv.curry ℂ Mat (Fin 4)
     (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ)
 
+/-- The average of a `𝔤`-valued `1`-form, projected to `𝔤` (Core `def:operators`(i)). -/
+theorem SequenceAverages.layerAverageL2_apply {G : GaugeGroup N} (S : SeqDom) (hG : G.LieInput)
+    (inN : Matˣ → Prop) (log : Matˣ → Mat) (U : Config N (SequenceAverages.N0 S))
+    (f : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S))) :
+    layerAverageL2 S hG inN log U f =
+      projL2 hG (LBond S) (Qseq S inN log U (valForm1L2 hG _ f)) :=
+  rfl
+
 namespace Lattices.SeqDom.IsFull
 
 variable {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {p : ℕ} (h : S.IsFull p)

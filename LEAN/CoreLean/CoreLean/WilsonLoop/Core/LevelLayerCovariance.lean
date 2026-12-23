@@ -160,8 +160,9 @@ theorem compressL2_layerCovariance (ha : d.AgreesWithHolomorphic)
     rw [← map_smul, compressForm1L2, LinearMap.comp_apply, LinearMap.comp_apply, ← ht,
       LinearMap.restrictScalars_apply, PairConcrete.G1, cinv_P (piF1_idem hG _)]
     exact valForm1L2_projForm1L2_of_mem hF
-  rw [LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← map_smul]
-  exact congrArg (fun A ↦ projL2 hG _ (Qseq S d.inN d.log d.U A)) he.symm
+  rw [LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← map_smul,
+    layerAverageL2_apply, he]
+  rfl
 
 end Lattices.SeqDom.IsFull
 

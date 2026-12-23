@@ -54,12 +54,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 local notation "h𝔤" => G.lieInput_of_compactSpace
 
-/-- The lattice of a level has at least as many sites per side as the top lattice. -/
-theorem cellNum_le_levelSize (hj : j ≤ n + 1) :
-    (P.chainScales n m).cellNum (n + 1) ≤ P.levelSize n m j := by
-  rw [← P.pow_mul_cellNum_eq_levelSize n m j hj]
-  exact Nat.le_mul_of_pos_left _ (pow_pos P.odd_L.pos _)
-
 /-- **The configurations of a field and of its reading on a reference torus agree on a box**
 (Supplement `S-sec:symbols`, "Symbols"): the field on `𝕋_{m'}` has at `x` the value of `b` at the
 signed representative of `x` from the centre of the cell `a` of `𝕋_m`.  Only the reference torus
