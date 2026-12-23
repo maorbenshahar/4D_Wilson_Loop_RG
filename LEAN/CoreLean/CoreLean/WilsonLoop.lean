@@ -1858,6 +1858,7 @@ import CoreLean.WilsonLoop.Proof.Separation
 import CoreLean.WilsonLoop.Proof.SharedScales
 import CoreLean.WilsonLoop.Proof.SmallCubes
 import CoreLean.WilsonLoop.Proof.SmallLoops
+import CoreLean.WilsonLoop.Proof.SoftShells
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 import CoreLean.WilsonLoop.Proof.SquareProperties
 import CoreLean.WilsonLoop.Proof.StepFactor
