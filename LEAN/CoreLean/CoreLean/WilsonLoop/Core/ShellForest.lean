@@ -53,7 +53,7 @@ to the upper face and back down to `x`.  It is
   rule of `shellTree` gives a set of bonds with cycles (checked by brute force on small boxes).
 * The statements in the coordinates of a symmetry `S` of the lattice (`LatticeSymm.pullbackBonds`)
   are those in the standard coordinates for the images of the boxes under `S`, which are boxes, and
-  pulled back along `S` (`RootedForest.comap`).
+  pulled back along `S` (`EdgeForest.comap`).
 
 ## References
 
@@ -587,9 +587,9 @@ theorem isEdgeTree_pullbackBonds_shellTree (S : LatticeSymm m) (hP : Cubes.IsBox
     (hint : IsInteriorIn P' P) :
     IsEdgeTree bondEnds (↑(P \ P') : Set (Site m))
       (S.pullbackBonds (shellTree (P.image S.site) (P'.image S.site))) := by
-  obtain ⟨r, hr, ⟨F⟩⟩ := exists_rootedForest_pullbackBonds_shellTree S hP hshort hP' hne hint
-  exact F.isEdgeTree hr (Finset.finite_toSet _) fun _ hb _ hx ↦
-    mem_sdiff_of_mem_pullbackBonds_shellTree S hb hx
+  apply (isEdgeTree_iff_exists_edgeForest (Finset.finite_toSet _)
+    (fun _ hb _ hx ↦ mem_sdiff_of_mem_pullbackBonds_shellTree S hb hx)).mpr
+  exact exists_rootedForest_pullbackBonds_shellTree S hP hshort hP' hne hint
 
 /-- **The bond at the root of the tree of a box** shorter than the torus is the one bond
 `(x₀ - e_0, x₀)`, `x₀` its corner. -/

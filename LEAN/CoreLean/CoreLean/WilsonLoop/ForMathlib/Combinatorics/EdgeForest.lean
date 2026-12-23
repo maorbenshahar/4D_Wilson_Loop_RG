@@ -29,8 +29,9 @@ joined by one link to a tree of lower rank or to a vertex outside all of them
 * `EdgeForest.edgeGraph e T`: the simple graph on the vertices whose adjacent pairs are the ends of
   the edges of `T`.
 * `EdgeForest.transport`: the solution of the equations of the edges, built from the roots.
-* `EdgeForest.map`: the image of a forest under an injective map of the vertices and a map of the
-  edges which respects the ends.
+* `EdgeForest.copy` keeps the same parents and heights on equal sets.
+* `EdgeForest.comap` pulls a forest back along equivalences preserving the ends.
+* `EdgeForest.map` maps a forest along a function injective on its vertices and their parents.
 
 ## Main statements
 
@@ -251,10 +252,11 @@ theorem reachable_root {r : V} (F : EdgeForest e (S \ {r}) T) (hT : ∀ b ∈ T,
   have : y = r := by simpa [mem_of_edgeGraph_reachable hT hx hxy] using hy
   exact this ▸ hxy
 
-/-- Distinct vertices of `A` have distinct parent edges. -/
-theorem injOn_parentEdge (F : EdgeForest e A T) : Set.InjOn F.parentEdge A := by
+/-- The ends of a parent edge determine the child. Reversing the roles of parent and child
+would contradict the decrease of height (Core, remark after `def:box-fluctuation`). -/
+theorem injOn_ends_parentEdge (F : EdgeForest e A T) : Set.InjOn (e ∘ F.parentEdge) A := by
   intro x hx y hy hxy
-  have h := (F.ends_parentEdge x hx).symm.trans ((congrArg e hxy).trans (F.ends_parentEdge y hy))
+  have h := (F.ends_parentEdge x hx).symm.trans (hxy.trans (F.ends_parentEdge y hy))
   rw [Sym2.eq_iff] at h
   rcases h with ⟨-, h⟩ | ⟨h1, h2⟩
   · exact h
@@ -263,6 +265,17 @@ theorem injOn_parentEdge (F : EdgeForest e A T) : Set.InjOn F.parentEdge A := by
     rw [h1] at hx'
     rw [← h2] at hy'
     exact absurd hx' hy'.not_gt
+
+/-- Distinct vertices of `A` have distinct parent edges. -/
+theorem injOn_parentEdge (F : EdgeForest e A T) : Set.InjOn F.parentEdge A :=
+  fun _ hx _ hy h ↦ F.injOn_ends_parentEdge hx hy (congrArg e h)
+
+/-- Every edge has an end in the spanned set, as used for the slice of
+`def:box-background`(ii). -/
+theorem exists_mem_ends_of_mem (F : EdgeForest e A T) {b : β} (hb : b ∈ T) :
+    ∃ x ∈ e b, x ∈ A := by
+  obtain ⟨x, hx, rfl⟩ := F.exists_parentEdge_eq b hb
+  exact ⟨x, by simp [F.ends_parentEdge x hx], hx⟩
 
 /-- The edges of a forest are the parent edges of the vertices which it spans. -/
 theorem image_parentEdge (F : EdgeForest e A T) : F.parentEdge '' A = T :=
@@ -306,40 +319,80 @@ theorem nonempty_of_reachable [Nonempty β] (hT : T.Finite)
 
 /-! ### Images and unions of forests -/
 
-/-- **The image of a forest** under an injective map `f` of the vertices and a map `g` of the edges
-which carries the ends of the edges of `T` to those of their images. -/
+/-! ### Changing the vertex and edge sets -/
+
+/-- A forest on equal sets with the same parents and heights (Core, `def:box-background`(ii)). -/
+@[simps parent parentEdge height]
+def copy (F : EdgeForest e A T) {A' : Set V} {T' : Set β} (hA : A' = A) (hT : T' = T) :
+    EdgeForest e A' T' where
+  parent := F.parent
+  parentEdge := F.parentEdge
+  height := F.height
+  parentEdge_mem := by subst hA hT; exact F.parentEdge_mem
+  ends_parentEdge := by subst hA; exact F.ends_parentEdge
+  height_lt := by subst hA; exact F.height_lt
+  exists_parentEdge_eq := by subst hA hT; exact F.exists_parentEdge_eq
+
+/-- Pull a forest back along equivalences of vertices and edges preserving the ends. This
+includes the lattice symmetries of `def:box-background`(ii) and `def:box-fluctuation`(ii). -/
+@[simps parent parentEdge height]
+def comap (F : EdgeForest e A T) (f : V' ≃ V) (g : β' ≃ β)
+    (hfg : ∀ b, e (g b) = (e' b).map f) : EdgeForest e' (f ⁻¹' A) (g ⁻¹' T) where
+  parent x := f.symm (F.parent (f x))
+  parentEdge x := g.symm (F.parentEdge (f x))
+  height x := F.height (f x)
+  parentEdge_mem x hx := by simpa using F.parentEdge_mem _ hx
+  ends_parentEdge x hx := by
+    apply Sym2.map.injective f.injective
+    rw [← hfg, Equiv.apply_symm_apply, F.ends_parentEdge _ hx, Sym2.map_mk,
+      Equiv.apply_symm_apply]
+  height_lt x hx hp := by simpa using F.height_lt _ hx (by simpa using hp)
+  exists_parentEdge_eq b hb := by
+    obtain ⟨y, hy, hyb⟩ := F.exists_parentEdge_eq _ hb
+    exact ⟨f.symm y, by simpa using hy, by simp [hyb]⟩
+
+/-- Map a forest along a map injective on the spanned vertices and their parents, with
+an edge map preserving the ends on `T` (Core, `def:box-fluctuation`(iii)). -/
 @[simps]
-noncomputable def map [Nonempty V] (F : EdgeForest e A T) {f : V → V'} (hf : f.Injective)
-    {g : β → β'} (hfg : ∀ b ∈ T, e' (g b) = (e b).map f) : EdgeForest e' (f '' A) (g '' T) where
-  parent y := f (F.parent (f.invFun y))
-  parentEdge y := g (F.parentEdge (f.invFun y))
-  height y := F.height (f.invFun y)
+noncomputable def map [Nonempty V] (F : EdgeForest e A T) {f : V → V'}
+    (hf : Set.InjOn f (A ∪ F.parent '' A)) {g : β → β'} (hfg : ∀ b ∈ T, e' (g b) = (e b).map f) :
+    EdgeForest e' (f '' A) (g '' T) where
+  parent y := f (F.parent (Function.invFunOn f (A ∪ F.parent '' A) y))
+  parentEdge y := g (F.parentEdge (Function.invFunOn f (A ∪ F.parent '' A) y))
+  height y := F.height (Function.invFunOn f (A ∪ F.parent '' A) y)
   parentEdge_mem := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Function.leftInverse_invFun hf x]
+    rw [hf.leftInvOn_invFunOn (Or.inl hx)]
     exact Set.mem_image_of_mem _ (F.parentEdge_mem x hx)
   ends_parentEdge := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Function.leftInverse_invFun hf x, hfg _ (F.parentEdge_mem x hx), F.ends_parentEdge x hx,
-      Sym2.map_mk]
+    rw [hf.leftInvOn_invFunOn (Or.inl hx), hfg _ (F.parentEdge_mem x hx),
+      F.ends_parentEdge x hx, Sym2.map_mk]
   height_lt := by
     rintro _ ⟨x, hx, rfl⟩ hp
-    rw [Function.leftInverse_invFun hf x, hf.mem_set_image] at hp
-    rw [Function.leftInverse_invFun hf x, Function.leftInverse_invFun hf]
-    exact F.height_lt x hx hp
+    rw [hf.leftInvOn_invFunOn (Or.inl hx)] at hp ⊢
+    have hmem : F.parent x ∈ A ∪ F.parent '' A := Or.inr (Set.mem_image_of_mem _ hx)
+    rw [hf.leftInvOn_invFunOn hmem]
+    exact F.height_lt x hx (hf.mem_of_mem_image Set.subset_union_left hmem hp)
   exists_parentEdge_eq := by
     rintro _ ⟨b, hb, rfl⟩
     obtain ⟨x, hx, rfl⟩ := F.exists_parentEdge_eq b hb
-    exact ⟨f x, Set.mem_image_of_mem f hx, by rw [Function.leftInverse_invFun hf x]⟩
+    exact ⟨f x, Set.mem_image_of_mem f hx, by rw [hf.leftInvOn_invFunOn (Or.inl hx)]⟩
 
-/-- **The image of a tree** which spans `S`, with the root `r`, under an injective map of the
-vertices (`EdgeForest.map`) spans the image of `S`, with the root `f r`. -/
+/-- Mapping a forest rooted at `r` commutes with removing the root from the spanned set
+(Core, `def:box-fluctuation`(iii)). -/
 theorem nonempty_map_sdiff_singleton {r : V} (F : EdgeForest e (S \ {r}) T) {f : V → V'}
-    (hf : f.Injective) {g : β → β'} (hfg : ∀ b ∈ T, e' (g b) = (e b).map f) :
+    (hf : Set.InjOn f (insert r S ∪ F.parent '' (S \ {r}))) {g : β → β'}
+    (hfg : ∀ b ∈ T, e' (g b) = (e b).map f) :
     Nonempty (EdgeForest e' (f '' S \ {f r}) (g '' T)) := by
   have : Nonempty V := ⟨r⟩
-  rw [← Set.image_singleton, ← Set.image_sdiff hf]
-  exact ⟨F.map hf hfg⟩
+  have him := (hf.mono Set.subset_union_left).image_sdiff_subset
+    (Set.singleton_subset_iff.mpr (Set.mem_insert r S))
+  rw [Set.insert_sdiff_of_mem _ (Set.mem_singleton r), Set.image_insert_eq, Set.image_singleton,
+    Set.insert_sdiff_of_mem _ (Set.mem_singleton (f r))] at him
+  rw [← him]
+  exact ⟨F.map (hf.mono (Set.union_subset_union (Set.sdiff_subset.trans
+    (Set.subset_insert r S)) Set.Subset.rfl)) hfg⟩
 
 /-- **Trees joined by links form a forest.**  Let the finite sets `S i` be pairwise disjoint, `T i`
 a tree which spans `S i` with the root `r i`, and let a link `l i` join a vertex of `S i` to a

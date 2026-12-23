@@ -378,16 +378,7 @@ theorem isEdgeTree_layer {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) (hik : i ≤ S
     (hB.isBox_pointsIn (H.isBox i hi (by omega)))
     (hB.pointsIn_nonempty (H.nonempty_of_le hi (by omega)))
     (H.isInteriorIn hi hin hik)
-  exact hT.map (S.cells i hik).centre_injective fun b _ ↦ LowBond.ends_mk hik b
-
-/-- The rooted form of the shell tree of `def:box-fluctuation`(ii) on the fine sites. -/
-theorem exists_edgeForest_layer {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) (hik : i ≤ S.k)
-    (R : LatticeSymm (S.cellNum i)) :
-    ∃ r ∈ S.layer Q i hik, Nonempty (EdgeForest LowBond.ends (S.layer Q i hik \ {r})
-      ((fun b ↦ (⟨⟨i, hik⟩, b⟩ : S.LowBond)) '' ↑(R.pullbackBonds (shellTree
-        (((S.cells i hik).pointsIn (Q (i + 1))).image R.site)
-        (((S.cells i hik).pointsIn (Q i)).image R.site))))) :=
-  (H.isEdgeTree_layer hi hin hik R).exists_edgeForest
+  exact hT.map (S.cells i hik).centre_injective.injOn fun b _ ↦ LowBond.ends_mk hik b
 
 /-- A tree bond meets its layer and, below the top scale, has both ends in the outer box
 (Core, remark after `def:box-fluctuation`). The root bond at the top can leave the box. -/

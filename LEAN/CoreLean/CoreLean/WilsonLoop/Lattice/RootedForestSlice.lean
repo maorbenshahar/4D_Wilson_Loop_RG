@@ -76,7 +76,7 @@ include F in
 /-- The bonds of the forest lie in every set of bonds which contains the bonds at `A`. -/
 theorem mem_of_containsBondsAt (hB : GField.ContainsBondsAt B A) {b : Fin 4 × Site m}
     (hb : b ∈ T) : b ∈ B := by
-  obtain ⟨x, hx, hxA⟩ := F.exists_mem_bondEnds_of_mem hb
+  obtain ⟨x, hx, hxA⟩ := F.exists_mem_ends_of_mem hb
   refine GField.containsBondsAt_iff.1 hB b ?_
   rcases Sym2.mem_iff.1 hx with rfl | rfl
   exacts [.inl hxA, .inr hxA]
