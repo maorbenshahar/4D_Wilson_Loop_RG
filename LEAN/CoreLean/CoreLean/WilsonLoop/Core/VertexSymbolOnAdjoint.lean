@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.VertexCalculus
 import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
+import CoreLean.WilsonLoop.Core.VertexSymbolOn
 
 /-!
 # The symbols of the fibres of the vertices of transposes, for every reading
@@ -7,8 +7,8 @@ import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
 Implicit in Supplement `S-sec:symbols` ("Symbols") and `S-eq:vertex-symbols`.  The derivative of
 the transposes `z ↦ A(z)ᵀ` of a family of maps of the real `ℓ²` fields at a complex field `w` is
 the adjoint of the derivative of `A` at the conjugate field `w̄` (`complexDerivMap_adjoint`,
-`complexDeriv₂Map_adjoint`), and the fibre of the adjoint of a map which shifts the quasi-momenta
-by `-j ψ_q` is the adjoint of its fibre at the shifted momentum
+`complexDeriv₂Map_adjoint`), and the adjoint of a map which shifts the quasi-momenta by `-j ψ_q`
+shifts them by `j ψ_q`, its fibre being the adjoint of the fibre of the map at the shifted momentum
 (`blochFibre_adjoint_of_isTwistedIntertwiningMap`).  So a symbol `g(p', p)` of the fibres of the
 vertex of `A` at `w̄`, on a reading `(R₁, L₁)`, gives the symbol `g(p' + j p, p)^*` of the fibres
 of the vertex of `Aᵀ` at `w`, on every reading which shifts by `j` into `(R₁, L₁)`
@@ -53,9 +53,9 @@ variable {D D' E₀ E₀' Z₀ V₀ W₀ Z' : Type*} [Fintype D] [Fintype D']
 
 /-- **The symbol of the fibres of the vertex of the transposes** (implicit in Supplement
 `S-sec:symbols`, "Symbols", and `S-eq:vertex-symbols`): let `w̄_a(q)` be the conjugate of the
-complex field `w_a(q)`.  If the vertex `Ã₁[w̄]` of `A` shifts the quasi-momenta by `-j ψ_q` and the
-vertex of the transposes at `w` by `j ψ_q`, and the fibres of `Ã₁[w̄]` have the symbol `g(p', p)` on
-`(R₁, L₁)`, then the fibres of the vertex of `z ↦ A(z)ᵀ` at `w`, `Ã₁[w̄]^*`
+complex field `w_a(q)`.  If the vertex `Ã₁[w̄]` of `A` shifts the quasi-momenta by `-j ψ_q` (so
+that its adjoint shifts them by `j ψ_q`) and its fibres have the symbol `g(p', p)` on `(R₁, L₁)`,
+then the fibres of the vertex of `z ↦ A(z)ᵀ` at `w`, `Ã₁[w̄]^*`
 (`complexDerivMap_adjoint`), have the symbol `g(p' + j p, p)^*`
 (`blochFibre_adjoint_of_isTwistedIntertwiningMap`) on every reading which, shifted by `j`, lies in
 `(R₁, L₁)`. -/
@@ -67,12 +67,6 @@ theorem IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint (j : ℤ)
         (translation ℂ W₀ (Fin d → ZMod (K a)) (Y' a)) (planeWave ((-j) • q))
         (complexDerivMap (RealForm.pi fun _ : Yz a ↦ eZ) (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
           (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (A a q) (w' a q)))
-    (hT' : ∀ᶠ a in l, ∀ q : Fin d → ZMod (K a),
-      (translation ℂ W₀ (Fin d → ZMod (K a)) (Y' a)).IsTwistedIntertwiningMap
-        (translation ℂ V₀ (Fin d → ZMod (K a)) (Y a)) (planeWave (j • q))
-        (complexDerivMap (RealForm.pi fun _ : Yz a ↦ eZ) (RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
-          (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
-          (fun z ↦ ContinuousLinearMap.adjoint (A a q z)) (w a q)))
     {g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → (D → V₀) →ₗ[ℂ] (D' → W₀)}
     (h : IsTorusSymbolOn l K R₁ L₁ (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
       (complexDerivMap (RealForm.pi fun _ : Yz a ↦ eZ) (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
@@ -85,18 +79,15 @@ theorem IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint (j : ℤ)
       fun p' p ↦ (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : D' ↦ e₀') 2)
         (g (p' + j • p) p) := by
   refine ((h.shift j hj).map (RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
-    (RealForm.piLp (fun _ : D' ↦ e₀') 2))).congr' ((hT.and hT').mono fun a ha q' q _ ↦ ?_)
-    fun _ _ ↦ rfl
-  have hT'' := ha.2 q
-  rw [complexDerivMap_adjoint, RealForm.conjAdjoint_apply, hw] at hT'' ⊢
-  rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' (-j) q q' (ha.1 q)
-    (by rwa [neg_neg]), neg_smul, sub_neg_eq_add]
+    (RealForm.piLp (fun _ : D' ↦ e₀') 2))).congr' (hT.mono fun a ha q' q _ ↦ ?_) fun _ _ ↦ rfl
+  rw [complexDerivMap_adjoint, RealForm.conjAdjoint_apply, hw,
+    blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' (-j) q q' (ha q), neg_smul,
+    sub_neg_eq_add]
 
 /-- **The symbol of the fibres of the vertex of second order of the transposes** (implicit in
 Supplement `S-sec:symbols`, "Symbols", and `S-eq:vertex-symbols`): let `w̄_a(q)`, `w̄'_a(q)` be the
 conjugates of the complex fields `w_a(q)`, `w'_a(q)`, and `A_a(q)` of class `C²` at `0`.  If the
-vertex `Ã₂[w̄', w̄]` of `A` shifts the quasi-momenta by `-j ψ_q` and the vertex of second order of
-the transposes at `w`, `w'` by `j ψ_q`, and the fibres of `Ã₂[w̄', w̄]` have the symbol
+vertex `Ã₂[w̄', w̄]` of `A` shifts the quasi-momenta by `-j ψ_q` and its fibres have the symbol
 `g(p', p)` on `(R₁, L₁)`, then the fibres of the vertex of second order of `z ↦ A(z)ᵀ` at `w`,
 `w'`, `Ã₂[w̄, w̄']^* = Ã₂[w̄', w̄]^*` (`complexDeriv₂Map_adjoint`, `complexDeriv₂Map_comm`),
 have the symbol `g(p' + j p, p)^*` on every reading which, shifted by `j`, lies in `(R₁, L₁)`. -/
@@ -110,12 +101,6 @@ theorem IsTorusSymbolOn.blochFibre_complexDeriv₂Map_adjoint (j : ℤ)
         (translation ℂ W₀ (Fin d → ZMod (K a)) (Y' a)) (planeWave ((-j) • q))
         (complexDeriv₂Map (RealForm.pi fun _ : Yz a ↦ eZ) (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
           (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (A a q) (v' a q) (v a q)))
-    (hT' : ∀ᶠ a in l, ∀ q : Fin d → ZMod (K a),
-      (translation ℂ W₀ (Fin d → ZMod (K a)) (Y' a)).IsTwistedIntertwiningMap
-        (translation ℂ V₀ (Fin d → ZMod (K a)) (Y a)) (planeWave (j • q))
-        (complexDeriv₂Map (RealForm.pi fun _ : Yz a ↦ eZ) (RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
-          (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
-          (fun z ↦ ContinuousLinearMap.adjoint (A a q z)) (w a q) (w' a q)))
     {g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → (D → V₀) →ₗ[ℂ] (D' → W₀)}
     (h : IsTorusSymbolOn l K R₁ L₁ (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
       (complexDeriv₂Map (RealForm.pi fun _ : Yz a ↦ eZ) (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
@@ -129,13 +114,11 @@ theorem IsTorusSymbolOn.blochFibre_complexDeriv₂Map_adjoint (j : ℤ)
         (g (p' + j • p) p) := by
   refine ((h.shift j hj).map (RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
     (RealForm.piLp (fun _ : D' ↦ e₀') 2))).congr'
-    (((hT.and hT').and hA₂).mono fun a ha q' q _ ↦ ?_) fun _ _ ↦ rfl
-  have hc := complexDeriv₂Map_comm (RealForm.pi fun _ : Yz a ↦ eZ)
-    (RealForm.piLp (fun _ : Y a ↦ e₀) 2) (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (ha.2 q)
-    (v a q) (v' a q)
-  have hT'' := ha.1.2 q
-  rw [complexDeriv₂Map_adjoint, RealForm.conjAdjoint₂_apply, hw, hw', hc] at hT'' ⊢
-  rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' (-j) q q' (ha.1.1 q)
-    (by rwa [neg_neg]), neg_smul, sub_neg_eq_add]
+    ((hT.and hA₂).mono fun a ha q' q _ ↦ ?_) fun _ _ ↦ rfl
+  rw [complexDeriv₂Map_adjoint, RealForm.conjAdjoint₂_apply, hw, hw',
+    complexDeriv₂Map_comm (RealForm.pi fun _ : Yz a ↦ eZ) (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+      (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (ha.2 q) (v a q) (v' a q),
+    blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' (-j) q q' (ha.1 q), neg_smul,
+    sub_neg_eq_add]
 
 end CoreLean.WilsonLoop

@@ -1,4 +1,5 @@
-import CoreLean.WilsonLoop.Core.VertexCalculus
+import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
+import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
 
 /-!
 # The symbols of the fibres of the vertices of composites and inverses, for every reading
@@ -17,8 +18,16 @@ family of fields `w`: they are the vertex fields of the rules of `HasBlochVertex
 (the symbols of the one-loop integrands, at the Bloch waves) and of `HasBlochVertexFibresAlong`
 (the fibre symbols, at every pair of labels), each of which applies them with its own reading.
 
+The vertices of a family covariant under the translations at the Bloch waves of `k ψ_q` shift the
+quasi-momenta by `k ψ_q` (`isTwistedIntertwiningMap_complexDerivMap_blochWave`, …), which is the
+hypothesis of these rules at the Bloch waves.
+
 ## Main statements
 
+* `isTwistedIntertwiningMap_complexDerivMap_blochWave`,
+  `isTwistedIntertwiningMap_complexDeriv₂Map_blochWave`: the derivatives of a covariant family at
+  the Bloch waves shift the quasi-momenta; at the Bloch waves of `q`, `-q` and `0`,
+  `isTwistedIntertwiningMap_complexDerivMap_blochWave_self`, `…_neg`, `…_zero`.
 * `IsTorusSymbolOn.blochFibre_complexDerivMap_comp`,
   `IsTorusSymbolOn.blochFibre_complexDeriv₂Map_comp`: the vertices of a composite.
 * `IsTorusSymbolOn.blochFibre_complexDerivMap_inverse`,
@@ -35,6 +44,69 @@ open Filter Function Representation AddAction
 noncomputable section
 
 namespace CoreLean.WilsonLoop
+
+/-! ### The derivatives at the Bloch waves shift the quasi-momenta
+
+The forms `ψ_{k q}` of the shifts are those of `IsTorusSymbolOn.blochFibre_complexDerivMap_comp`. -/
+
+section BlochWave
+
+variable {K : ℕ} [NeZero K] {Dz Z' V' W' Yz Y Y' Z V W : Type*} [AddCommGroup Z'] [Module ℂ Z']
+  [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W'] [AddAction (Site K) Yz]
+  [AddAction (Site K) Y] [AddAction (Site K) Y'] [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+  [FiniteDimensional ℝ Z] [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+  {ζ : Representation ℝ (Multiplicative (Site K)) Z}
+  {ρ : Representation ℝ (Multiplicative (Site K)) V}
+  {σ : Representation ℝ (Multiplicative (Site K)) W} {ez : RealForm Z (Yz → Z')}
+  {e : RealForm V (Y → V')} {e' : RealForm W (Y' → W')} {G : Z → V →L[ℝ] W}
+  (hζ : ez.IsComplexification ζ (translation ℂ Z' (Site K) Yz))
+  (he : e.IsComplexification ρ (translation ℂ V' (Site K) Y))
+  (he' : e'.IsComplexification σ (translation ℂ W' (Site K) Y'))
+  (hG : ζ.IsCovariantNear ρ σ G 0) (cz : FundamentalChart (Site K) Dz Yz)
+
+include hζ he he' hG
+
+/-- **The derivative at the Bloch waves of `k ψ_q` shifts the quasi-momenta by `k ψ_q`**
+(`isTwistedIntertwiningMap_complexDerivMap`, `blochWave_mem_isotypic`). -/
+theorem isTwistedIntertwiningMap_complexDerivMap_blochWave (k : ℤ) (q : Site K) (u : Dz → Z') :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave (k • q)) (complexDerivMap ez e e' G (blochWave cz (planeWave (k • q)) u)) :=
+  isTwistedIntertwiningMap_complexDerivMap hζ he he' hG (blochWave_mem_isotypic cz _ u)
+
+/-- The derivative at the Bloch waves of `ψ_q` shifts the quasi-momenta by `1 • ψ_q`. -/
+theorem isTwistedIntertwiningMap_complexDerivMap_blochWave_self (q : Site K) (u : Dz → Z') :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((1 : ℤ) • q)) (complexDerivMap ez e e' G (blochWave cz (planeWave q) u)) := by
+  simpa only [one_zsmul] using
+    isTwistedIntertwiningMap_complexDerivMap_blochWave hζ he he' hG cz 1 q u
+
+/-- The derivative at the Bloch waves of `ψ_{-q}` shifts the quasi-momenta by `(-1) • ψ_q`. -/
+theorem isTwistedIntertwiningMap_complexDerivMap_blochWave_neg (q : Site K) (u : Dz → Z') :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((-1 : ℤ) • q)) (complexDerivMap ez e e' G (blochWave cz (planeWave (-q)) u)) := by
+  simpa only [neg_one_zsmul] using
+    isTwistedIntertwiningMap_complexDerivMap_blochWave hζ he he' hG cz (-1) q u
+
+/-- The derivative at the Bloch waves of `ψ_0` keeps the quasi-momenta: it shifts them by
+`0 • ψ_q`. -/
+theorem isTwistedIntertwiningMap_complexDerivMap_blochWave_zero (q : Site K) (u : Dz → Z') :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((0 : ℤ) • q)) (complexDerivMap ez e e' G (blochWave cz (planeWave 0) u)) := by
+  simpa only [zero_zsmul] using
+    isTwistedIntertwiningMap_complexDerivMap_blochWave hζ he he' hG cz 0 q u
+
+/-- **The second derivative at the Bloch waves of `-ψ_q` and `ψ_q` keeps the quasi-momenta**
+(`isTwistedIntertwiningMap_complexDeriv₂Map`, `blochWave_mem_isotypic`). -/
+theorem isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (q : Site K) (u u' : Dz → Z') :
+    (translation ℂ V' (Site K) Y).IsTwistedIntertwiningMap (translation ℂ W' (Site K) Y')
+      (planeWave ((0 : ℤ) • q)) (complexDeriv₂Map ez e e' G (blochWave cz (planeWave (-q)) u)
+        (blochWave cz (planeWave q) u')) := by
+  rw [zero_smul, ← neg_add_cancel q, planeWave_add]
+  exact isTwistedIntertwiningMap_complexDeriv₂Map hζ he he' hG (blochWave_mem_isotypic cz _ u)
+    (blochWave_mem_isotypic cz _ u')
+
+end BlochWave
 
 variable {d : ℕ} {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)]
   {R R₁ R₂ R₃ : Set (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))}

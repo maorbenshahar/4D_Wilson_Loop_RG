@@ -1626,6 +1626,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationPiCompress
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwiningAdjoint
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChangeHom

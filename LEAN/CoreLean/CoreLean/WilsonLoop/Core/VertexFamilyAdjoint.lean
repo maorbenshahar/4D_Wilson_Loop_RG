@@ -81,19 +81,16 @@ variable {d K : ℕ} [NeZero K] {D D' E₀ E₀' V₀ W₀ Y Y' : Type*} [Fintyp
 
 /-- **The fibre of the adjoint of a map which shifts the quasi-momenta** (Supplement
 `S-sec:symbols`, "Symbols"): if `T` shifts the quasi-momenta of the `ℓ²` fields of the torus by
-`kψ_q` and its adjoint `T^*` (`RealForm.adjoint` of the extended inner products) by `-kψ_q`, then
-the fibre of `T^*` at the plane wave of `q'` is the adjoint of the fibre of `T` at the plane wave
-of `q' - kq` (`Representation.IsTwistedIntertwiningMap.isAdjointPair_blochFibre`,
+`kψ_q`, so that its adjoint `T^*` (`RealForm.adjoint` of the extended inner products) shifts them
+by `-kψ_q` (`Representation.IsTwistedIntertwiningMap.realFormAdjoint_translation`), then the fibre
+of `T^*` at the plane wave of `q'` is the adjoint of the fibre of `T` at the plane wave of
+`q' - kq` (`Representation.IsTwistedIntertwiningMap.isAdjointPair_blochFibre`,
 `RealForm.eq_adjoint_of_isAdjointPair`). -/
 theorem blochFibre_adjoint_of_isTwistedIntertwiningMap {T : (Y → V₀) →ₗ[ℂ] (Y' → W₀)} (k : ℤ)
     (q q' : Fin d → ZMod K)
     (hT : (translation ℂ V₀ (Fin d → ZMod K) Y).IsTwistedIntertwiningMap
       (translation ℂ W₀ (Fin d → ZMod K) Y')
-      (planeWave (k • q)) T)
-    (hT' : (translation ℂ W₀ (Fin d → ZMod K) Y').IsTwistedIntertwiningMap
-      (translation ℂ V₀ (Fin d → ZMod K) Y)
-      (planeWave ((-k) • q))
-      ((RealForm.piLp (fun _ : Y ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : Y' ↦ e₀') 2) T)) :
+      (planeWave (k • q)) T) :
     blochFibre c' c (planeWave q')
         ((RealForm.piLp (fun _ : Y ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : Y' ↦ e₀') 2) T) =
       (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : D' ↦ e₀') 2)
@@ -101,6 +98,8 @@ theorem blochFibre_adjoint_of_isTwistedIntertwiningMap {T : (Y → V₀) →ₗ[
   have : NeZero (Fintype.card (Fin d → ZMod K) : ℂ) := ⟨Nat.cast_ne_zero.2 Fintype.card_ne_zero⟩
   refine RealForm.eq_adjoint_of_isAdjointPair _ _ ?_
   rw [RealForm.sesqExtend_piLp_inner, RealForm.sesqExtend_piLp_inner]
+  have hT' := hT.realFormAdjoint_translation e₀ e₀'
+  rw [← planeWave_neg, ← neg_zsmul] at hT'
   refine hT.isAdjointPair_blochFibre c c' hT' ?_ (fun x ↦ ?_) fun x ↦ ?_
   · rw [← RealForm.sesqExtend_piLp_inner, ← RealForm.sesqExtend_piLp_inner]
     exact RealForm.isAdjointPair_adjoint _ _ T
@@ -240,12 +239,9 @@ theorem IsTorusSymbolAlong.blochFibre_extendHom_adjoint_zero
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (f₀ p') := by
   refine (h.map (RealForm.continuous_adjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
     (RealForm.piLp (fun _ : D' ↦ e₀') 2))).congr' (hA.mono fun a ha q' q ↦ ?_) fun _ _ ↦ rfl
-  have hAt := (ha q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
-  have hT' := isTwistedIntertwiningMap_extendHom_zero (hσ a) (hρ a) hAt q
-  rw [RealForm.extendHom_adjoint_continuousLinearMap] at hT' ⊢
-  rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
-    (isTwistedIntertwiningMap_extendHom_zero (hρ a) (hσ a) (ha q) q) (by rwa [neg_zero]),
-    zero_smul, sub_zero]
+  rw [RealForm.extendHom_adjoint_continuousLinearMap,
+    blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
+      (isTwistedIntertwiningMap_extendHom_zero (hρ a) (hσ a) (ha q) q), zero_smul, sub_zero]
 
 /-- **The rule for transposes of covariant families** (implicit in Supplement `S-sec:symbols`,
 "Symbols", and `S-eq:vertex-symbols`): if `A` is a covariant family of maps of the `ℓ²` fields of
@@ -336,34 +332,22 @@ theorem HasVertexSymbolsAlong.adjoint
   refine ⟨fun ν X ↦ ?_, fun μ X ↦ ?_, fun μ ν X ↦ ?_⟩
   · refine (((h.vertex' ν X).shift 1).map hadj).mono (S' := {0, 1}) (by decide) |>.congr'
       (hA.mono fun a ha q' q ↦ ?_) fun p' p ↦ by rw [one_zsmul]
-    -- the transposes are covariant, so their vertices shift the quasi-momenta too
-    have hAt := (ha q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
-    have hT' := isTwistedIntertwiningMap_complexVertex_planeWaveField (hσ a) (hρ a) hAt q ν X
-    rw [complexVertex_adjoint] at hT' ⊢
-    rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' (-1) q q'
-      (isTwistedIntertwiningMap_complexVertex_star_planeWaveField (hρ a) (hσ a) (ha q) q ν X)
-      (by rwa [neg_neg]), neg_one_zsmul, sub_neg_eq_add, one_zsmul]
+    rw [complexVertex_adjoint, blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' (-1) q q'
+      (isTwistedIntertwiningMap_complexVertex_star_planeWaveField (hρ a) (hσ a) (ha q) q ν X),
+      neg_one_zsmul, sub_neg_eq_add, one_zsmul]
   · refine (((h.vertex μ X).shift (-1)).map hadj).mono (S' := {-1, 0}) (by decide) |>.congr'
       (hA.mono fun a ha q' q ↦ ?_) fun p' p ↦ by rw [neg_one_zsmul, sub_eq_add_neg]
-    have hAt := (ha q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
-    have hT' := isTwistedIntertwiningMap_complexVertex_star_planeWaveField (hσ a) (hρ a)
-      hAt q μ X
-    rw [complexVertex_adjoint, star_star] at hT' ⊢
-    rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 1 q q'
-      (isTwistedIntertwiningMap_complexVertex_planeWaveField (hρ a) (hσ a) (ha q) q μ X)
-      hT', neg_one_zsmul, one_zsmul, sub_eq_add_neg]
+    rw [complexVertex_adjoint, star_star, blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 1
+      q q' (isTwistedIntertwiningMap_complexVertex_planeWaveField (hρ a) (hσ a) (ha q) q μ X),
+      one_zsmul, sub_eq_add_neg, neg_one_zsmul]
   · refine ((h.vertex₂ ν μ X).map hadj).congr' ((hA.and hA₂).mono fun a ha q' q ↦ ?_)
       fun _ _ ↦ rfl
-    have hAt := (ha.1 q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
-    have hT' := isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField (hσ a) (hρ a)
-      hAt q μ ν X
-    have hc := complexVertex₂_comm (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+    rw [complexVertex₂_adjoint, star_star, complexVertex₂_comm (RealForm.piLp (fun _ : Y a ↦ e₀) 2)
       (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (ha.2 q) X (planeWaveField q (Pi.single μ 1))
-      (star (planeWaveField q (Pi.single ν 1)))
-    rw [complexVertex₂_adjoint, star_star, hc] at hT' ⊢
-    rw [blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
-      (isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField (hρ a) (hσ a) (ha.1 q) q ν μ
-        X) (by rwa [neg_zero]), zero_smul, sub_zero]
+      (star (planeWaveField q (Pi.single ν 1))),
+      blochFibre_adjoint_of_isTwistedIntertwiningMap e₀ e₀' 0 q q'
+        (isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField (hρ a) (hσ a) (ha.1 q) q ν μ
+          X), zero_smul, sub_zero]
 
 /-- **The adjoint rule** (implicit in Supplement `S-sec:symbols`, "Symbols", and
 `S-eq:vertex-symbols`): if `A` is a vertex family of maps of the `ℓ²` fields of the tori with

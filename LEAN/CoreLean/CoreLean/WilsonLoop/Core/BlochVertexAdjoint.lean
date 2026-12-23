@@ -139,34 +139,25 @@ theorem HasBlochVertexSymbolsAlong.adjoint
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₁₀ p'))
       (fun p' p ↦ (RealForm.pi fun _ : Dz ↦ eZ).conjAdjoint₂ (RealForm.piLp (fun _ : D ↦ e₀) 2)
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) := by
-  -- on the indices where `A` is covariant, the transposes are covariant too, and the derivatives
-  -- of both at the Bloch waves of `ψ_{k q}` shift the quasi-momenta by `ψ_{k q}`
-  have hAt (a : α) (ha : ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (A a q) 0) (q : Site (K a)) :=
-    (ha q).adjoint (hρ a).isUnitary_of_translation (hσ a).isUnitary_of_translation
+  -- the derivatives of `A` at the Bloch waves of `ψ_{k q}` shift the quasi-momenta by `ψ_{k q}`
   have hT (k : ℤ) (u : Dz → Z') := hA.mono fun a ha q ↦
     isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) k q u
-  have hTt (k : ℤ) (u : Dz → Z') := hA.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hσ a) (hρ a) (hAt a ha q) (cz a) k
-      q u
   have hc (a : α) := RealForm.pi_conjₛₗ_blochWave_planeWave eZ (cz a)
   set cZ := RealForm.pi fun _ : Dz ↦ eZ
   -- the vertices of the transposes are the adjoints of those of `A` at the conjugate Bloch waves
   refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
   · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint 1 (fun a q ↦ hc a q u)
       ((hT (-1) (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_one_zsmul] using ha q)
-      ((hTt 1 u).mono fun a ha q ↦ by simpa only [one_zsmul] using ha q)
       (h.vertex' (cZ.conjₛₗ u)) (.torusSymbolRegularSet (by decide))).congr
       (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [one_zsmul]; rfl
   · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint (-1)
       (fun a q ↦ by rw [hc a (-q) u, neg_neg])
       ((hT 1 (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_neg, one_zsmul] using ha q)
-      ((hTt (-1) u).mono fun a ha q ↦ by simpa only [neg_one_zsmul] using ha q)
       (h.vertex (cZ.conjₛₗ u)) (.torusSymbolRegularSet (by decide))).congr
       (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [neg_one_zsmul, ← sub_eq_add_neg]; rfl
   · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint 0
       (fun a q ↦ by rw [hc a 0 u, neg_zero])
       ((hT 0 (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_zero, zero_zsmul] using ha q)
-      ((hTt 0 u).mono fun a ha q ↦ by simpa only [zero_zsmul] using ha q)
       (h.vertex₀ (cZ.conjₛₗ u)) (.torusSymbolRegularSet (by decide))).congr
       (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [zero_zsmul, add_zero]; rfl
   · refine (IsTorusSymbolOn.blochFibre_complexDeriv₂Map_adjoint 0
@@ -174,8 +165,6 @@ theorem HasBlochVertexSymbolsAlong.adjoint
       (hA.mono fun a ha q ↦ by
         simpa only [neg_zero] using isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a)
           (hρ a) (hσ a) (ha q) (cz a) q (cZ.conjₛₗ u') (cZ.conjₛₗ u))
-      (hA.mono fun a ha q ↦ isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hσ a)
-        (hρ a) (hAt a ha q) (cz a) q u u')
       (h.vertex₂ (cZ.conjₛₗ u') (cZ.conjₛₗ u)) (.torusSymbolRegularSet (by decide))).congr
       (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [zero_zsmul, add_zero]; rfl
 

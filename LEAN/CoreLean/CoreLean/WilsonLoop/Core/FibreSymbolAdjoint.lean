@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwiningAdjoint
 
 /-!
 # The fibre symbol of the transpose of an operator
@@ -29,7 +29,6 @@ and Schur complements are taken fibrewise".
 
 ## Main statements
 
-* `AddChar.mul_conj_apply`: the values of a character of a finite group are unitary.
 * `HasFibreSymbol.realFormAdjoint`: the symbol of the adjoints of complex operators is the
   adjoint of the symbol.
 * `HasFibreSymbol.adjoint`: the symbol of the transposes is the adjoint of the symbol.
@@ -55,12 +54,6 @@ open Filter Representation AddAction
 open scoped ComplexConjugate
 
 noncomputable section
-
-/-- **The values of a character of a finite group are unitary**: `ψ(x) ψ̄(x) = 1`. -/
-theorem AddChar.mul_conj_apply {G : Type*} [Finite G] [AddCommGroup G] (ψ : AddChar G ℂ) (x : G) :
-    ψ x * conj (ψ x) = 1 := by
-  rw [← AddChar.map_neg_eq_conj, ← AddChar.map_add_eq_mul, add_neg_cancel,
-    AddChar.map_zero_eq_one]
 
 namespace CoreLean.WilsonLoop
 
