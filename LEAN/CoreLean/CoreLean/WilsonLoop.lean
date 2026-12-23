@@ -568,6 +568,7 @@ import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
 import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
+import CoreLean.WilsonLoop.Core.LevelInsertion
 import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
