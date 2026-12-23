@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
-import CoreLean.WilsonLoop.Core.StepLocalisationChart
+import CoreLean.WilsonLoop.Core.StepLocalisationGrid
 import CoreLean.WilsonLoop.Core.StepLocalisationZero
 import CoreLean.WilsonLoop.Core.StepWalksUpstream
 import CoreLean.WilsonLoop.Core.SummationNumbers
@@ -306,6 +306,7 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
     -- Apply hfamilies at that exponent to the reblocked full old sequence. At the admissible
     -- background identify the move at one with the minimiser in thm:background-field(iii).
     -- The constraint rows there are the unprojected ones on the real ball.
+    have _ := @Label.NoLargeFields.localisationGrid_separation
     have _ := @Lattices.SeqDom.IsFull.localisationRows_apply
     have _ := @RetainedVariational.exists_backgroundField_spec
     sorry

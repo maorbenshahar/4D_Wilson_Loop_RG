@@ -616,6 +616,7 @@ import CoreLean.WilsonLoop.Core.LocalRegularTerms
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisationExpansion
 import CoreLean.WilsonLoop.Core.LocalisationField
+import CoreLean.WilsonLoop.Core.LocalisationGrid
 import CoreLean.WilsonLoop.Core.LocalisationGroups
 import CoreLean.WilsonLoop.Core.LocalisationLocality
 import CoreLean.WilsonLoop.Core.LocalisationNumbers
@@ -965,6 +966,7 @@ import CoreLean.WilsonLoop.Core.StepJacobianBound
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.Core.StepLocalisationChart
 import CoreLean.WilsonLoop.Core.StepLocalisationField
+import CoreLean.WilsonLoop.Core.StepLocalisationGrid
 import CoreLean.WilsonLoop.Core.StepLocalisationRows
 import CoreLean.WilsonLoop.Core.StepLocalisationWords
 import CoreLean.WilsonLoop.Core.StepLocalisationZero
