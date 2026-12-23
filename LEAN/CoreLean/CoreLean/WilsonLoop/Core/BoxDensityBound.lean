@@ -151,6 +151,16 @@ def HasBoxDensityBound (ℓ : Label C n) (P : ROperationParams) (𝔫 : StageNum
 
 variable {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
+/-- **`χ_{n,Λ}` reads the field on the bonds in `X` with no end in `Λ_X` only** (Core,
+`def:box-background`(i)), for a small and old component `X`. -/
+theorem boxTestFactorAt_congr (hX : ℓ.IsSmallOld P.toOperationParams X) {𝔫 : StageNumbers C G}
+    {V V' : GField G (C.cellNum n)}
+    (h : ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+      b ∉ ℓ.treatedBoxBonds P X → V b.1 b.2 = V' b.1 b.2) :
+    ℓ.boxTestFactorAt P X 𝔫 V = ℓ.boxTestFactorAt P X 𝔫 V' := by
+  rw [boxTestFactorAt, boxTestFactorAt, CubeTestParams.boxTestFactor, CubeTestParams.boxTestFactor,
+    (hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxTest_congr h]
+
 /-- **The tests of `prop:box-denominator` read the field off the boxes only** (Core,
 `lem:box-tests`: "the fields which these factors read are not changed by the operation"), for a
 treated component `X` of a choice which treats small and old components.  They do not vanish at a
@@ -168,9 +178,7 @@ theorem RChoice.TreatsSmallOld.isBoxTested {ρ : ℓ.RChoice}
     (htest : 𝔫.toHistoryTests.regionTest n ℓ.ord_le
       ((C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (n - 1) 4) V₂ ≠ 0) :
     ℓ.IsBoxTested P X 𝔫 V where
-  boxTestFactorAt_ne_zero := by
-    rwa [boxTestFactorAt, CubeTestParams.boxTestFactor,
-      ← ((hρ X hXρ).isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxTest_congr h₁]
+  boxTestFactorAt_ne_zero := boxTestFactorAt_congr (𝔫 := 𝔫) (hρ X hXρ) h₁ ▸ hbox
   testProduct_ne_zero := by
     have hX := hρ X hXρ
     rw [← 𝔫.toHistoryTests.regionTest_of_ne_zero (Nat.ne_zero_of_lt hX.oldOrder_lt)]

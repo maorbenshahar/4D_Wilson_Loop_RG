@@ -769,6 +769,7 @@ import CoreLean.WilsonLoop.Core.RIntegratedBound
 import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
 import CoreLean.WilsonLoop.Core.RIntegratedFields
 import CoreLean.WilsonLoop.Core.RIntegratedLaw
+import CoreLean.WilsonLoop.Core.RIntegratedMeasure
 import CoreLean.WilsonLoop.Core.RIntegratedTerm
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.RLabelComponents
@@ -807,6 +808,7 @@ import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 import CoreLean.WilsonLoop.Core.RelativeAverageReference
+import CoreLean.WilsonLoop.Core.RelicDensity
 import CoreLean.WilsonLoop.Core.ResummedTermUnion
 import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
 import CoreLean.WilsonLoop.Core.RetainedLayerInverse
