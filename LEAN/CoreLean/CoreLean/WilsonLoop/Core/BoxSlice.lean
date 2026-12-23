@@ -45,8 +45,8 @@ the box is then shorter than the torus.
 * **No hypothesis in the definitions.**  `boxGauge` is `1` where `G_r` is not a forest which spans
   the points of the box, and `boxDensity` is `0` where `𝒩^r_X = 0`.  The density is measurable
   under the hypotheses which make the weight measurable (`IsBoxWeightMeasurable`).
-* The density is meant for the operation `𝐑` on the components of the first class
-  (`def:r-operation`(iv)); the present `CoreTerm.rOperationCoreTerm` does not read it.
+* The density is read by the operation `𝐑` on the components of the first class
+  (`def:r-operation`(iv), `ROperationData.rWeight`, `Core/RIntegratedTerm.lean`).
 
 ## References
 

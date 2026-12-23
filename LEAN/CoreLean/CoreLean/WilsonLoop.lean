@@ -247,6 +247,7 @@ import CoreLean.WilsonLoop.Core.ConfigLog
 import CoreLean.WilsonLoop.Core.ConstantFieldsOne
 import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 import CoreLean.WilsonLoop.Core.ConstraintLocality
+import CoreLean.WilsonLoop.Core.ConstructionROperation
 import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
