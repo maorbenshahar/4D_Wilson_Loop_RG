@@ -59,8 +59,8 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_regime_iff`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.regime_neBot`: what `∀ᶠ P in regime G L` says, and the
   existence of settings (`exists_isMinimalOrbit`).
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_of_minimiserThresholds`: the existence of settings
-  whose numbers of `thm:minimiser` are beyond given thresholds.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_minimiserThresholds_regime`: the existence of
+  settings whose numbers of `thm:minimiser` are beyond given thresholds.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.admitsStep_chainScales`: every torus of the chain of a
   setting admits the step.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.fitsBlock_of_admitsStep`: on a torus of the chain which
@@ -574,7 +574,7 @@ positive ceiling `ā₀` which may depend on the log radius, and then with `2 B�
 `M_c ≤ L^e`.  The numbers of `thm:minimiser` are those of `exists_isMinimalOrbit` for these
 thresholds, with `a^v_1` made small (`IsMinimalOrbit.mono`), a large block size and a large
 separation. -/
-theorem exists_of_minimiserThresholds [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
+theorem exists_minimiserThresholds_regime [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
     (e₀ R₀ : ℝ → ℕ) {ā₀ : ℝ → ℕ → ℕ → ℝ} (hā₀ : ∀ r e R, 0 < ā₀ r e R) {α : ℝ} (hα : 0 < α)
     (Mc : ℕ) :
     ∃ P : ZeroCouplingSetting G L,
@@ -606,11 +606,11 @@ theorem exists_of_minimiserThresholds [ConnectedSpace G.carrier] (hL : Odd L) (h
 
 variable (G) in
 /-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 49`
-(`exists_of_minimiserThresholds`, without thresholds on `eM₁`, `R₂`, `a^v_0`). -/
+(`exists_minimiserThresholds_regime`, without thresholds on `eM₁`, `R₂`, `a^v_0`). -/
 theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
     (regime G L).NeBot :=
   (hasBasis_regime G L).neBot_iff.2 fun {i} hi ↦
-    let ⟨P, _, hP⟩ := exists_of_minimiserThresholds G hL h49 0 0 (fun _ _ _ ↦ one_pos) hi i.2
+    let ⟨P, _, hP⟩ := exists_minimiserThresholds_regime G hL h49 0 0 (fun _ _ _ ↦ one_pos) hi i.2
     ⟨P, hP⟩
 
 /-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain** which admit the step

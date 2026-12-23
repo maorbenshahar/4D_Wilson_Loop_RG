@@ -38,11 +38,11 @@ setting: in every set of it there are settings whose `R₂` exceeds `M`
 ## Main statements
 
 * `ZeroCouplingSetting.eventually_wlRegime_iff`: what `∀ᶠ P in wlRegime G L` says.
-* `ZeroCouplingSetting.eventually_minimiserThresholds`: eventually in `wlRegime` the numbers `eM₁`,
-  `R₂`, `a^v_0` are beyond given thresholds (`eventually_le_eM₁`, `eventually_le_R₂`,
-  `eventually_a₀v_le` for each of them);
-  `ZeroCouplingSetting.eventually_of_exists_minimiserThresholds`: so a property of the numbers which
-  holds beyond some thresholds, for every log radius, holds eventually.
+* `ZeroCouplingSetting.eventually_minimiserThresholds`: eventually in `minimiserThresholds` the
+  numbers `eM₁`, `R₂`, `a^v_0` are beyond given thresholds; for each of them eventually in
+  `wlRegime`, `eventually_le_eM₁`, `eventually_le_R₂`, `eventually_a₀v_le`.
+* `ZeroCouplingSetting.eventually_of_exists_minimiserThresholds`: a property of the numbers which
+  holds beyond some thresholds, for every log radius, holds eventually in `wlRegime`.
 * `ZeroCouplingSetting.wlRegime_neBot`: there are such settings, for a compact connected group and
   an odd `L ≥ 49`.
 * `ZeroCouplingSetting.eventually_layerCondition`: the layer condition holds in the refinement.
@@ -55,8 +55,8 @@ setting: in every set of it there are settings whose `R₂` exceeds `M`
 
 * [WL] Appendix A (`app:constants`), Stages 2 and 3.
 * Core `def:minimal-sequence`, `eq:layer-condition`, `def:parameters`, `eq:block-size`,
-  `cor:propagators`, `thm:minimiser`, `thm:background-field`, `eq:data-action-numbers`,
-  `sec:constants`.
+  `cor:propagators`, `lem:base-setting`, `lem:critical-regular`, `thm:minimiser`,
+  `thm:background-field`, `eq:data-action-numbers`, `sec:constants`.
 -/
 
 open Filter
@@ -130,9 +130,10 @@ only (Core `sec:constants`; [WL] `app:constants`, stage 2):
 * `e₀`: `M₁` is the number of `thm:propagators`, a power of `L` which is at least the sizes of the
   walks (`cor:propagators`), "increased if necessary" (`thm:minimiser`);
 * `R₀`: then `R₂ = max {R₃, ⌈ϱ_s / M₁⌉, ⌈ϱ_b / M₁⌉, L (20 + 5 R₁) + 6}` (the proof of
-  `thm:minimiser`, "Constants").  The bounds `ϱ_s / M₁`, `ϱ_b / M₁` do not grow with `M₁`
-  (`ϱ_s` is the maximum of `6 L R₁ M₁` and of numbers without `M₁`), so the floor need not depend
-  on `eM₁`;
+  `thm:minimiser`, "Constants").  This is bounded in `M₁`, so the floor need not depend on `eM₁`:
+  `ϱ_s` is the maximum of `6 L R₁ M₁` and of numbers without `M₁` (`lem:base-setting`), and
+  `R₃ = max {R_q, ⌈(L + 1) (D_lc + 5) / M₁⌉}` with `D_lc = r_lc + (R_q + 2) M₁ + 2` and
+  `R_q = max {R₁, ⌈ϱ_b / M₁⌉}` (the proof of `lem:critical-regular`);
 * `ā₀`: then `a^v_0`, at most `min {c_lc, L⁻² c'₄, c_cc, c_set, L⁻² c₆}` and with
   `(20 L + 3 R₁) M₁ L³ a^v_0 ≤ c'₅` and `2 (M₁ + 1) C_pf a^v_0 ≤ min {c₅, a₅}` (`thm:minimiser` and
   the same place), bounds in terms of `M₁` and `R₁ ≤ R₂`.
@@ -231,15 +232,17 @@ theorem eventually_wlRegime_iff {Q : ZeroCouplingSetting G L → Prop} :
       fun P ⟨⟨h₁, h₂, h₃⟩, ⟨h₄, h₅⟩, h₆⟩ ↦ h P h₁ h₂ h₃ h₄ h₅ h₆⟩
 
 /-- **The numbers `eM₁`, `R₂`, `a^v_0` are eventually beyond given thresholds** (Core
-`thm:minimiser`, "Constants"): `e₀(r_G) ≤ eM₁`, `R₀(r_G) ≤ R₂` and `a^v_0 ≤ ā₀(r_G, eM₁, R₂)`, for a
-ceiling which is positive at the log radii of `G`. -/
+`thm:minimiser`, "Constants"): `e₀(r_G) ≤ eM₁`, `R₀(r_G) ≤ R₂` and `a^v_0 ≤ ā₀(r_G, eM₁, R₂)`.  The
+ceiling is asked to be positive at the log radii of `G` only, less than in the definition of
+`minimiserThresholds`, on purpose: a setting has a log radius, and the theorems which give the
+ceilings suppose one. -/
 theorem eventually_minimiserThresholds (e₀ R₀ : ℝ → ℕ) {ā₀ : ℝ → ℕ → ℕ → ℝ}
     (hā₀ : ∀ r, G.IsLogRadius r → ∀ e R, 0 < ā₀ r e R) :
-    ∀ᶠ P in wlRegime G L,
+    ∀ᶠ P in minimiserThresholds G L,
       e₀ P.r ≤ P.K.eM₁ ∧ R₀ P.r ≤ P.K.R₂ ∧ P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂ := by
   classical
   -- the ceiling is `1` where it is not positive
-  refine wlRegime_le_minimiserThresholds G L <| (hasBasis_minimiserThresholds G L).mem_iff.2
+  refine (hasBasis_minimiserThresholds G L).mem_iff.2
     ⟨(e₀, R₀, fun r e R ↦ if 0 < ā₀ r e R then ā₀ r e R else 1), fun r e R ↦ ?_,
       fun P ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, ?_⟩⟩
   · dsimp only
@@ -247,20 +250,25 @@ theorem eventually_minimiserThresholds (e₀ R₀ : ℝ → ℕ) {ā₀ : ℝ �
     exacts [h, one_pos]
   · simpa only [ite_eq_left (hā₀ P.r P.isLogRadius _ _)] using h₃
 
-/-- **`eM₁` is eventually large**: `e₀(r_G) ≤ eM₁`. -/
+/-- **`eM₁` is eventually large**: `e₀(r_G) ≤ eM₁`, for `M₁ = L^{eM₁}` "increased if necessary"
+(Core `thm:minimiser`, `cor:propagators`). -/
 theorem eventually_le_eM₁ (e₀ : ℝ → ℕ) : ∀ᶠ P in wlRegime G L, e₀ P.r ≤ P.K.eM₁ :=
-  (eventually_minimiserThresholds e₀ 0 fun _ _ _ _ ↦ one_pos).mono fun _ h ↦ h.1
+  wlRegime_le_minimiserThresholds G L <|
+    (eventually_minimiserThresholds e₀ 0 fun _ _ _ _ ↦ one_pos).mono fun _ h ↦ h.1
 
-/-- **`R₂` is eventually large**: `R₀(r_G) ≤ R₂`. -/
+/-- **`R₂` is eventually large**: `R₀(r_G) ≤ R₂` (Core `thm:minimiser`, "Constants"). -/
 theorem eventually_le_R₂ (R₀ : ℝ → ℕ) : ∀ᶠ P in wlRegime G L, R₀ P.r ≤ P.K.R₂ :=
-  (eventually_minimiserThresholds 0 R₀ fun _ _ _ _ ↦ one_pos).mono fun _ h ↦ h.2.1
+  wlRegime_le_minimiserThresholds G L <|
+    (eventually_minimiserThresholds 0 R₀ fun _ _ _ _ ↦ one_pos).mono fun _ h ↦ h.2.1
 
 /-- **`a^v_0` is eventually small depending on `eM₁` and `R₂`**: `a^v_0 ≤ ā₀(r_G, eM₁, R₂)`, for a
-ceiling which is positive at the log radii of `G`. -/
+ceiling which is positive at the log radii of `G` (Core `thm:minimiser` and its "Constants": the
+bounds of `a^v_0` in terms of `M₁` and `R₁`). -/
 theorem eventually_a₀v_le {ā₀ : ℝ → ℕ → ℕ → ℝ}
     (hā₀ : ∀ r, G.IsLogRadius r → ∀ e R, 0 < ā₀ r e R) :
     ∀ᶠ P in wlRegime G L, P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂ :=
-  (eventually_minimiserThresholds 0 0 hā₀).mono fun _ h ↦ h.2.2
+  wlRegime_le_minimiserThresholds G L <|
+    (eventually_minimiserThresholds 0 0 hā₀).mono fun _ h ↦ h.2.2
 
 /-- **A property of the log radius and the numbers of `thm:minimiser` which holds beyond some
 thresholds holds eventually in `wlRegime`**: for every log radius `r` of `G` there are floors `e₀`,
@@ -271,7 +279,8 @@ theorem eventually_of_exists_minimiserThresholds {Q : ∀ r, MinimiserConstants 
       ∀ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → K.a₀v ≤ ā₀ K.eM₁ K.R₂ → Q r K) :
     ∀ᶠ P in wlRegime G L, Q P.r P.K := by
   choose! e₀ R₀ ā₀ hā₀ h using h
-  filter_upwards [eventually_minimiserThresholds e₀ R₀ hā₀] with P hP
+  filter_upwards [wlRegime_le_minimiserThresholds G L (eventually_minimiserThresholds e₀ R₀ hā₀)]
+    with P hP
   exact h P.r P.isLogRadius P.K hP.1 hP.2.1 hP.2.2
 
 /-- **The block exponent is eventually beyond every bound in terms of `r_G` and `K`.** -/
@@ -289,13 +298,13 @@ theorem eventually_layerCondition : ∀ᶠ P in wlRegime G L, P.LayerCondition :
 variable (G) in
 /-- **There are settings of the construction of [WL]** for a compact connected group and an odd
 `L ≥ 49`: a setting beyond the thresholds on the numbers of `thm:minimiser`, with `a^v_1` small and
-the block size large (`exists_of_minimiserThresholds`), with its block exponent raised beyond the
-bound in terms of these numbers (`withBlockExp`). -/
+the block size large (`exists_minimiserThresholds_regime`), with its block exponent raised beyond
+the bound in terms of these numbers (`withBlockExp`). -/
 theorem wlRegime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
     (wlRegime G L).NeBot := by
   refine (hasBasis_wlRegime G L).neBot_iff.2 ?_
   rintro ⟨⟨t, i⟩, B⟩ ⟨ht, hi⟩
-  obtain ⟨P, h₀, h₁, h₂⟩ := exists_of_minimiserThresholds G hL h49 t.1 t.2.1 ht hi i.2
+  obtain ⟨P, h₀, h₁, h₂⟩ := exists_minimiserThresholds_regime G hL h49 t.1 t.2.1 ht hi i.2
   refine ⟨P.withBlockExp (P.e + B ⟨P.r, P.K⟩) (Nat.le_add_right _ _), h₀, ⟨h₁, h₂.trans ?_⟩,
     Nat.le_add_left _ _⟩
   exact Nat.pow_le_pow_right (by omega) (Nat.le_add_right _ _)
