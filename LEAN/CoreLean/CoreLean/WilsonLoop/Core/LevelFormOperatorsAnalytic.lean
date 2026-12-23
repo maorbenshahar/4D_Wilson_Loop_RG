@@ -16,6 +16,9 @@ of forms. No restriction to a Bloch coset or regularisation of the gauge paramet
   `analyticAt_bareMapFamily_of_analyticAt_levelUnitData`.
 * `analyticAt_bareMapFamily_unitFormBlock` and `analyticAt_bareMapFamily_unitFormCurrent`
   give real analyticity at `0` of the operators of the first two terms along `z ↦ e^{iz}`.
+* `analyticAt_unitFormSum_levelUnitData` gives analyticity of the sum of all three terms.
+  After symmetrisation, `analyticAt_bareMapFamily_levelFormOperatorAt` gives analyticity of
+  the bare operator of `Δ`.
 * `analyticAt_bareMapFamily_lieFormProj` gives the same result for the map `C` of the star bonds.
 
 ## Implementation notes
@@ -90,6 +93,18 @@ theorem analyticAt_unitFormCurrent_levelUnitData (B B' : Form1 N (P.levelFineSiz
     (analyticAt_H1_levelUnitData hj hU h1)
     (inputsAnalyticAt_levelUnitData_pair hj hU h1).analyticAt_current B B'
 
+/-- **The sum of the three terms before symmetrisation is analytic** on every pair of forms
+(Core `eq:unit-form`). The operators of the first two terms are read at `(U, J(U))`. -/
+theorem analyticAt_unitFormSum_levelUnitData (B B' : Form1 N (P.levelFineSize n m j)) :
+    AnalyticAt ℝ (fun p ↦ unitFormSum G.lieInput_of_compactSpace
+      (P.levelUnitData n m j hj (U p)) B B') p₀ := by
+  simp only [unitFormSum, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
+    smul_eq_mul]
+  refine AnalyticAt.add (AnalyticAt.sub ?_ (analyticAt_const.mul ?_)) ?_
+  · exact analyticAt_unitFormBlock_levelUnitData hj hU h1 B B'
+  · exact analyticAt_unitFormCurrent_levelUnitData hj hU h1 B B'
+  · exact P.analyticAt_unitGaugeForm_levelUnitData n m j hj hU h1 B B'
+
 end Configuration
 
 variable (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
@@ -137,6 +152,17 @@ theorem analyticAt_bareMapFamily_unitFormCurrent :
       (P.levelReFormOperatorAt (unitFormCurrent G.lieInput_of_compactSpace) n m j hj)) 0 :=
   P.analyticAt_bareMapFamily_of_analyticAt_levelUnitData n m j hj fun hU h1 ↦
     analyticAt_unitFormCurrent_levelUnitData hj hU h1
+
+/-- **The bare operator of the unit lattice is analytic at zero** (Core `def:unit-form`(ii),
+`eq:unit-form`, `thm:unit-lattice`(iii)). At the current of the configuration all three terms
+are analytic on arbitrary forms, so their symmetrisation is analytic as well. -/
+theorem analyticAt_bareMapFamily_levelFormOperatorAt :
+    AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelFormOperatorAt n m j hj)) 0 := by
+  refine P.analyticAt_bareMapFamily_of_analyticAt_levelUnitData n m j hj
+    (β := unitForm G.lieInput_of_compactSpace) fun hU h1 B B' ↦ ?_
+  have hβ := analyticAt_unitFormSum_levelUnitData hj hU h1
+  simp only [unitForm_apply]
+  exact analyticAt_const.mul ((hβ B B').add (hβ B' B))
 
 /-- **The bare map `C` of the star bonds is analytic at zero** (Core `def:unit-average`(iii),
 `lem:unit-average-bond`(i), `thm:unit-lattice`(iii)). Extension by zero and the projection to
