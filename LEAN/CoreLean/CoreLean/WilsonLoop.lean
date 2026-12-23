@@ -1624,6 +1624,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Paramet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Base
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.IsBigO
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PolynomialBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
