@@ -294,13 +294,13 @@ theorem exists_closedChart_dataActionSlices (hG : G.LieInput) (hGc : IsClosed G.
       ∀ (R₂ : ℕ) (ρ' cBox' BBox' aV0 aV1 B₃ : ℝ), R₁ ≤ R₂ → L * (20 + 5 * R₁) + 6 ≤ R₂ →
         0 < aV0 → 0 < aV1 → 1 ≤ B₃ →
         RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ' cBox' BBox' aV0 aV1 B₃ βb →
-        ∃ Cd Cd' δMax Ccf : ℝ, 1 ≤ Cd ∧ 1 + 4 * Cd ≤ Cd' ∧
+        ∃ Cd Cd' δMax Ccf : ℝ, 1 ≤ Cd ∧ 1 + 4 * Cd ≤ Cd' ∧ 0 < Ccf ∧
           RetainedSupportMovedClosedChartAtScales hG L m₁ R₁ R₂ aV0 aV1 Cd Cd' βb δMax
             (DataActionSlices hG Ccf) := by
   by_cases hR : ∃ R : SeqDom, R.L = L
   swap
   · refine ⟨0, fun m₁ R₁ _ _ _ βb _ _ _ _ _ R₂ ρ' cBox' BBox' aV0 aV1 B₃ _ _ _ haV1 _ _ ↦
-      ⟨1, 5, 1, 0, le_rfl, by norm_num, ?_⟩⟩
+      ⟨1, 5, 1, 1, le_rfl, by norm_num, one_pos, ?_⟩⟩
     exact (retainedVariationalProblemOnSupportAt_of_not_exists hG hR m₁ R₁ R₂ ρ' cBox' BBox' B₃ βb
       haV1).2 _
   obtain ⟨R, rfl⟩ := hR
@@ -308,7 +308,7 @@ theorem exists_closedChart_dataActionSlices (hG : G.LieInput) (hGc : IsClosed G.
   refine ⟨max 2 m, fun m₁ R₁ ρ cBox BBox βb hm hR₁ hcBox hfields hcritical R₂ ρ' cBox' BBox' aV0
     aV1 B₃ hR₁₂ hgeom haV0 haV1 hB₃ h ↦ ?_⟩
   have hm₂ : 2 ≤ m₁ := (le_max_left _ _).trans hm
-  obtain ⟨Ccf, -, hchart⟩ := hslices m₁ R₁ ρ cBox BBox βb ((le_max_right _ _).trans hm) hR₁ hcBox
+  obtain ⟨Ccf, hCcf, hchart⟩ := hslices m₁ R₁ ρ cBox BBox βb ((le_max_right _ _).trans hm) hR₁ hcBox
     hfields hcritical
     (retained_supported_moved_background_on_critical_grid_with_reconstruction_at_exponent
       R hG hGc hconn hm₂ hR₁ hcritical)
@@ -319,7 +319,7 @@ theorem exists_closedChart_dataActionSlices (hG : G.LieInput) (hGc : IsClosed G.
     haV0 haV1 hB₃ hCd hCd₀
     (fun S hSL hSM hSR hWalk W hW V ε hε hε₁ hV hData ↦
       (h.core.minimalOrbit S hSL hSM hSR hWalk W hW V hV ε hε hε₁ hData).orbit hG S W) hchart
-  exact ⟨Cd, Cd', δMax, Ccf, hCd, hCd', retained_support_moved_closed_chart hG
+  exact ⟨Cd, Cd', δMax, Ccf, hCd, hCd', hCcf, retained_support_moved_closed_chart hG
     (by have := R.Lpos; nlinarith) (one_pos.trans_le hCd) hCd₀ _ hmoved hinner⟩
 
 /-- **The variational problem on the supports with its grid** (Core `thm:support`). This is
@@ -389,7 +389,12 @@ above its threshold and above a given `mMin`, in which a consumer joins its own 
 All numbers here depend on `L`, `G` and `mMin` only. For numbers `K` of `thm:minimiser` chosen
 afterwards they are thresholds, `m₁ ≤ K.eM₁`, `R₂ ≤ K.R₂` and `K.a₀v ≤ aV0`: the block size and
 the collar of a sequence for `K` then suffice here, and its minimisers are those at the cutoff
-`aV0` by `RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff`. -/
+`aV0` by `RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff`.
+
+So a consumer which quantifies over every `K` needs these inequalities as hypotheses, and the
+regime of the constants (`wlRegime`) is their place. It cannot use
+`exists_closedChart_dataActionSlices` at the numbers of `K` instead, since
+`MinimiserConstants.IsMinimalOrbit` does not supply the two theorems on the grid. -/
 theorem exists_supported_dataActionSlices (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) (mMin : ℕ) :
     ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ Cd Cd' δMax Ccf : ℝ),
       mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
@@ -411,7 +416,7 @@ theorem exists_supported_dataActionSlices (hG : G.LieInput) {L : ℕ} (hL : 3 �
     hallow, hcBox, hfields, hcritical, h⟩ :=
     exists_retainedVariationalProblemOnSupportAt_with_grid R hG G.isClosed_mats
       G.isConnected_carrier (βb := 3 / 4) (by norm_num) (by norm_num) (max mMin m)
-  obtain ⟨Cd, Cd', δMax, Ccf, hCd, hCd', hchart⟩ := hslices m₁ R₁ ρ cBox BBox (3 / 4)
+  obtain ⟨Cd, Cd', δMax, Ccf, hCd, hCd', -, hchart⟩ := hslices m₁ R₁ ρ cBox BBox (3 / 4)
     ((le_max_right _ _).trans hm) hR₁ hcBox hfields hcritical R₂ ρ cBox BBox aV0 aV1 B₃ hR₁₂ hgeom
     haV0 haV1 hB₃ h
   exact ⟨m₁, R₁, R₂, ρ, cBox, BBox, aV0, aV1, B₃, Cd, Cd', δMax, Ccf, (le_max_left _ _).trans hm,
