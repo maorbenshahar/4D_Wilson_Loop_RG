@@ -10,7 +10,7 @@ the coupling `g_n` and the number `ε̂ = max {ε_n, δ̄_n}` for every term. At
 takes the support `W⁺` of the label. At order zero the support is `Ω₁^∼`, where the tests of
 the step give regularity of `V₀` by `lem:old-tests`(i).
 
-## Main definition
+## Main definitions
 
 * `Density.StepData.IsConstruction` specifies these choices and locality of the state on
   each fibre (Core `def:density`(iv), [WL] `def:construction`).
