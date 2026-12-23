@@ -3,6 +3,7 @@ import CoreLean.RetainedSupportComplete
 import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 import CoreLean.WilsonLoop.Core.FreeDataLog
 import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
+import CoreLean.WilsonLoop.Core.SupportInner
 import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
@@ -220,6 +221,15 @@ structure IsFreeHessianBase (G : GaugeGroup N) (S : SeqDom) (W : Set Fine[S])
   /-- On the support `U^e = e^{i a₀ A} U`, with the pure gauge `U` of `w`. -/
   eq_move : Ue = restrictSupport S W (AverageHolo.moveC (oneC.gauge w) (aC S • A))
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- The base does not depend on the block size of the sequence (Core `lem:free-hessian`,
+where the sequence is read with the block size `M₁`). -/
+theorem IsFreeHessianBase.reblock {S : SeqDom} {W : Set Fine[S]} {Ue : SupportedConfig S W N}
+    {α : ℝ} {w : Fine[S] → Matˣ} {A : Forms[S]} (h : IsFreeHessianBase G S W Ue α w A)
+    {m : ℕ} (hm : m ≤ S.mM) :
+    IsFreeHessianBase G (retainedBaseReblock S m hm (retained_base_cells hm)) W Ue α w A :=
+  { h with }
+
 namespace CubeSystem.IsFreeDataRegion
 
 variable {C : CubeSystem} {P : CubeTestParams C G} {𝔱 : TransportRule G C.toScales}
@@ -308,11 +318,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
   have hcol : R₂ + 1 ≤ C.L * K.R₂ :=
     (show R₂ + 1 ≤ 3 * K.R₂ by have := K.R₂_pos; omega).trans
       (Nat.mul_le_mul_right _ C.three_le_L)
-  let hS := P.freeSeqSupport (eM₁ := m) (heM₁ := by omega) (Nat.succ_pos R₂)
-    K.M₁_pos ((Nat.mul_le_mul hcol hpow).trans hMc) hM₂ hZ
-  have hW := hS.retainedSupportWideCollar (Nat.lt_succ_self R₂)
-  unfold hS at hW
-  erw [CubeTestParams.freeSeqSupport_sites] at hW
+  have hW := P.retainedSupportWideCollar_freeSeq K.M₁_pos
+    ((Nat.mul_le_mul hcol hpow).trans hMc) hM₂ hZ
   have hwalk : 10 * C.L ^ eMc < C.L ^ C.mT := calc
     _ < C.L ^ 2 * C.L ^ eMc := Nat.mul_lt_mul_of_pos_right (by nlinarith) (pow_pos C.L_pos _)
     _ = C.L ^ (eMc + 2) := by ring

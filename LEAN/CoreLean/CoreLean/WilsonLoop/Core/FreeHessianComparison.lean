@@ -196,8 +196,6 @@ theorem exists_freeHessianComparison [CompactSpace G.carrier]
   have hRM : T.R * T.L ^ T.mM = R * S.L ^ e := by
     change R * S.L ^ (e - m) * S.L ^ m = _
     rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hme]
-  have ht : IsFreeHessianBase G T _ Ue α w A :=
-    ⟨hbase.gauge_mem, hbase.gauge_one, hbase.real, hbase.supported, hbase.norm_le, hbase.eq_move⟩
   have hb (c) : D.layerRows hG j δ c ∈ G.lieC := by
     rw [DomainSeq.layerRows_apply]
     exact G.lie_subset_lieC (D.lieRows_mem_lie _ c)
@@ -208,8 +206,8 @@ theorem exists_freeHessianComparison [CompactSpace G.carrier]
     exact (congrArg (sp S.L S.k) hsj).trans (S.sp_eq_spacing j)
   have h := H T rfl hm hM hsep (by rw [hRM]; exact hϱ) htor
     (by rw [hRM]; exact hsum) ΩD hw
-    (gridDirichlet_of_cells D hme ΩD hg) _ Ue α β w A ht hreg hβ _ (S.spacing_pos j)
-    (D.layerRows hG j δ) hb hscale
+    (gridDirichlet_of_cells D hme ΩD hg) _ Ue α β w A (hbase.reblock hme) hreg hβ _
+    (S.spacing_pos j) (D.layerRows hG j δ) hb hscale
   rw [freeHessianPairing_retainedBaseReblock (T := D.toSeqDom) hme hG] at h
   refine ⟨h.analyticAt, fun z hz ↦ (h.norm_le z hz).trans ?_⟩
   have := summationC1_nonneg S.L (1 / 2) δ₁
