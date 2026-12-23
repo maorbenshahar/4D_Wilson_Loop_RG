@@ -70,6 +70,8 @@ had the mean `ν_X = (1/384) ∑_r ν^r_X`).  So every object here is at a fixed
 * `Label.integral_rPrimeAt`, `Label.rPrimeAt_apply_univ`: `lem:r-normalisation`(ii), where
   `𝒩^r_X ≠ 0` at the orientation `r` (the Core's lemma asks it for every `r`).
 * `Label.integral_rPrimeGaugeAt`: `lem:r-normalisation`(iii).
+* `Label.measurable_boxWeightAction`, `Label.measurable_boxWeight_comp` give measurability from
+  a Borel minimiser and a background measurable along a family of fields.
 * `Label.measurable_boxWeight`, `Label.measurable_boxWeightedHaar`, `Label.measurable_boxMeasureAt`,
   `Label.measurable_boxMeasureGaugeAt`: the weight is a Borel function of
   the field, and the measures are measurable in the outer field, under the named measurability
@@ -588,44 +590,85 @@ theorem continuousOn_boxWeightAction [NeZero N]
       ((NNReal.continuous_coe.comp_continuousOn (h.continuousOn_plaqDev _)).pow 2))
   · exact continuousOn_const
 
-/-- The set where the weight of the box is defined is measurable. -/
-theorem measurableSet_isBoxWeightDefined (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
-    MeasurableSet {V | ℓ.IsBoxWeightDefined P X 𝔫 R s V} := by
+/-- The action in Core `eq:box-weight` is Borel whenever the chosen minimiser is. -/
+theorem measurable_boxWeightAction
+    (hU : Measurable (𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))) :
+    Measurable (ℓ.boxWeightAction X 𝔫) :=
+  Complex.continuous_re.measurable.comp ((continuous_plaquetteAction _).measurable.comp
+    (GField.continuous_toConfig.measurable.comp
+      ((SupportField.continuous_extend 1).measurable.comp hU)))
+
+section Composition
+
+variable {α : Type*} [MeasurableSpace α] {f : α → GField G (C.cellNum n)}
+  (hf : Measurable f) (hbg : Measurable (ℓ.boxBackgroundAt P X 𝔫 R s ∘ f))
+
+include hf hbg
+
+/-- The domain of `eq:box-weight` along a measurable field with a measurable background, defined
+on a measurable set. -/
+theorem measurableSet_isBoxWeightDefined_comp
+    (hB : MeasurableSet {x | 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le
+      ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X) s
+      (LatticeSymm.ofSignedPerm R) (f x)})
+    (hD : MeasurableSet {V | 𝔫.cubeTest.IsFreeDefined 𝔫.𝔱 n ℓ.ord_le
+      ((C.pi n ℓ.ord_le).unionSites X) V}) :
+    MeasurableSet {x | ℓ.IsBoxWeightDefined P X 𝔫 R s (f x)} := by
   simp only [IsBoxWeightDefined, CubeTestParams.isBoxWeightDefined_iff, Set.ofPred_and,
     Set.ofPred_forall]
-  exact H.measurableSet_hasBoxBackground.inter ((MeasurableSet.iInter fun b ↦ .iInter fun _ ↦
-    measurableSet_lt (measurable_id.bondDeviation H.measurable_boxBackground b)
-      measurable_const).inter H.isClosed.measurableSet)
+  exact hB.inter ((MeasurableSet.iInter fun b ↦ .iInter fun _ ↦ measurableSet_lt
+    (hf.bondDeviation hbg b) measurable_const).inter (hD.preimage hf))
+
+/-- The cut-offs of `eq:box-weight` along a measurable field with measurable background. -/
+theorem measurable_boxWeightCutoff_comp :
+    Measurable (ℓ.boxWeightCutoff P X 𝔫 R s ∘ f) :=
+  Finset.measurable_prod _ fun b _ ↦ (continuous_softChiReal _).measurable.comp
+    ((hf.bondLog hbg b).norm.div_const _)
+
+/-- Measurability of `w^r_X` along a map of fields (Core, `eq:box-weight`).
+Only the background along the map and the set where it is defined need to be measurable. -/
+theorem measurable_boxWeight_comp
+    (hB : MeasurableSet {x | 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le
+      ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X) s
+      (LatticeSymm.ofSignedPerm R) (f x)})
+    (hD : MeasurableSet {V | 𝔫.cubeTest.IsFreeDefined 𝔫.𝔱 n ℓ.ord_le
+      ((C.pi n ℓ.ord_le).unionSites X) V})
+    (hA : Measurable (ℓ.boxWeightAction X 𝔫)) :
+    Measurable (ℓ.boxWeight P X 𝔫 R s ∘ f) :=
+  ((measurable_boxWeightCutoff_comp hf hbg).indicator
+    (measurableSet_isBoxWeightDefined_comp hf hbg hB hD)).mul
+    (Real.measurable_exp.comp ((hA.comp hf).neg.div_const _))
+
+end Composition
+
+/-- The set where the weight of the box is defined is measurable. -/
+theorem measurableSet_isBoxWeightDefined (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
+    MeasurableSet {V | ℓ.IsBoxWeightDefined P X 𝔫 R s V} :=
+  measurableSet_isBoxWeightDefined_comp measurable_id H.measurable_boxBackground
+    H.measurableSet_hasBoxBackground H.isClosed.measurableSet
 
 /-- The cut-off factor of the weight is a Borel function of the field where the background
 `V^r_Λ` is. -/
 theorem measurable_boxWeightCutoff (h : Measurable (ℓ.boxBackgroundAt P X 𝔫 R s)) :
     Measurable (ℓ.boxWeightCutoff P X 𝔫 R s) :=
-  Finset.measurable_prod _ fun b _ ↦ (continuous_softChiReal _).measurable.comp
-    ((measurable_id.bondLog h b).norm.div_const _)
+  measurable_boxWeightCutoff_comp measurable_id h
 
 /-- **The weight `w^r_X` of the box is a Borel function of the field**, under
 `IsBoxWeightMeasurable`. -/
 theorem measurable_boxWeight [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
     Measurable (ℓ.boxWeight P X 𝔫 R s) := by
   classical
+  refine measurable_boxWeight_comp measurable_id H.measurable_boxBackground
+    H.measurableSet_hasBoxBackground H.isClosed.measurableSet ?_
   set D := {V | 𝔫.cubeTest.IsFreeDefined 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) V}
-  have hA : Measurable (D.piecewise (ℓ.boxWeightAction X 𝔫) 0) :=
-    (continuousOn_boxWeightAction H.toIsFreeMinimiserContinuous).measurable_piecewise
-      continuousOn_const H.isClosed.measurableSet
-  have : ℓ.boxWeight P X 𝔫 R s = {V | ℓ.IsBoxWeightDefined P X 𝔫 R s V}.piecewise
-      (fun V ↦ ℓ.boxWeightCutoff P X 𝔫 R s V *
-        Real.exp (-D.piecewise (ℓ.boxWeightAction X 𝔫) 0 V / 𝔫.g n ^ 2)) 0 := by
-    funext V
-    by_cases hV : ℓ.IsBoxWeightDefined P X 𝔫 R s V
-    · rw [Set.piecewise_eq_of_mem _ _ _ hV, Set.piecewise_eq_of_mem _ _ _ hV.isFreeDefined,
-        boxWeight_of_isBoxWeightDefined hV]
-    · rw [Set.piecewise_eq_of_notMem _ _ _ hV, boxWeight_of_not_isBoxWeightDefined hV,
-        Pi.zero_apply]
-  rw [this]
-  exact ((measurable_boxWeightCutoff H.measurable_boxBackground).mul
-    (Real.measurable_exp.comp (hA.neg.div_const _))).piecewise
-    (measurableSet_isBoxWeightDefined H) measurable_const
+  have hA : ContinuousOn (ℓ.boxWeightAction X 𝔫) Dᶜ := by
+    let U : SupportField G ((C.pi n ℓ.ord_le).unionSites X) := 1
+    exact (continuousOn_const (c := (plaquetteAction (ℓ.boxActionWeight X)
+      (U.extend 1).toConfig).re)).congr fun V hV ↦ by
+        rw [boxWeightAction, CubeTestParams.freeMinimiser_of_not_isFreeDefined hV]
+  rw [← Set.piecewise_same D (ℓ.boxWeightAction X 𝔫)]
+  exact (continuousOn_boxWeightAction H.toIsFreeMinimiserContinuous).measurable_piecewise
+    hA H.isClosed.measurableSet
 
 /-- The weight of the field glued from the values `v` on the bonds with an end in `Λ_X` and the
 outer field `V` is a Borel function of the pair `(V, v)`. -/
