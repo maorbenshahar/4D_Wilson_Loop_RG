@@ -135,6 +135,13 @@ configuration on the support `Z`, in the axial gauge for the rule `𝔱`, of the
 def freeMinimiser (V : GField G (C.cellNum n)) : SupportField G Z :=
   axialMinimiser P.hr (P.freeSeq n hn Z) Z P.hG 𝔱 P.a₀v P.a₁v (cubeData C P.hr n hn V)
 
+/-- `U_{n,Z}(V_n)` as a supported configuration of the minimal sequence of `Z` (Core
+`sec:free-data`, `thm:support`), the form in which the theorems on a support read it. -/
+def freeSupported (V : GField G (C.cellNum n)) :
+    RetainedVariational.SupportedConfig (P.freeSeq n hn Z).toSeqDom
+      (Site.cast (P.freeSeq n hn Z).size_eq_N0 '' (Z : Set (Site C.size))) N :=
+  (P.freeMinimiser 𝔱 n hn Z V).toSupported _ (P.freeSeq n hn Z).size_eq_N0
+
 /-- **The least action as a function of the field**, `V ↦ A_Z(U_{n,Z}(V))` (Core,
 `prop:free-data`(i)). -/
 def freeAction (V : GField G (C.cellNum n)) : ℝ :=

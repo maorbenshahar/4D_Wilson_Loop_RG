@@ -69,6 +69,15 @@ theorem dataActionForm_eq_sub_sum (μ : LBond S → Mat) :
   rw [dataActionForm, pairLB_constraintMul]
   simp only [Complex.ofReal_one, one_mul]
 
+/-- Two brackets of the same variation differ by their inverse terms, as the term with `𝖺` of
+Core `eq:data-expansion` does not depend on the pair (`lem:free-hessian`). -/
+theorem dataActionForm_sub_dataActionForm (U U' : Config N (SequenceAverages.N0 S))
+    (J J' : Form1 N (SequenceAverages.N0 S)) (μ : LBond S → Mat) :
+    dataActionForm hG ΩD U J μ - dataActionForm hG ΩD U' J' μ =
+      pairLB S N μ (retainedLayerInverseL hG ΩD U (dirichletG1 hG ΩD U J) μ) -
+        pairLB S N μ (retainedLayerInverseL hG ΩD U' (dirichletG1 hG ΩD U' J') μ) := by
+  rw [dataActionForm_eq_sub_sum, dataActionForm_eq_sub_sum, sub_sub_sub_cancel_right]
+
 end Rows
 
 namespace DomainSeq

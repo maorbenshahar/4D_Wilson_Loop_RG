@@ -42,16 +42,6 @@ open Lattices LatticePaths SequenceIndex WalkLocal RetainedVariational
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
-/-- Two brackets of the same variation differ by their inverse terms, as the term with `𝖺` of
-Core `eq:data-expansion` does not depend on the pair (`lem:free-hessian`). -/
-theorem dataActionForm_sub_dataActionForm {S : SeqDom} (hG : G.LieInput)
-    (ΩD : Set (Tor (ellT S.L S.mT))) (U U' : Config N (SequenceAverages.N0 S))
-    (J J' : Form1 N (SequenceAverages.N0 S)) (μ : LBond S → Matrix (Fin N) (Fin N) ℂ) :
-    dataActionForm hG ΩD U J μ - dataActionForm hG ΩD U' J' μ =
-      pairLB S N μ (retainedLayerInverseL hG ΩD U (dirichletG1 hG ΩD U J) μ) -
-        pairLB S N μ (retainedLayerInverseL hG ΩD U' (dirichletG1 hG ΩD U' J') μ) := by
-  rw [dataActionForm_eq_sub_sum, dataActionForm_eq_sub_sum, sub_sub_sub_cancel_right]
-
 /-- **The comparison of the brackets** (Core `lem:free-hessian`). On a disc of analyticity on
 which the inverse pairing is at most `K d`, the second inequality of
 `eq:free-hessian-smallness` makes the bracket at the pair `(U^e, J(U^e))` differ from the
@@ -67,13 +57,13 @@ theorem DomainSeq.norm_dataActionBracket_sub_le {S : Scales} {e : ℕ} {he : e �
     (hW : ∀ x ∈ nearD D.toSeqDom (D.toSeqDom.ef ⁻¹' ΩD), ∀ i, SupportCont.Six (PlaqIn W) i x)
     {j : ℕ} {δ : Fin 4 × Site (S.cellNum j) → LieSpace hG} {σ a₂ K d ℓ : ℝ}
     (hf : IsFreeHessianDisc (freeHessianPairing (S := D.toSeqDom) hG ΩD (oneC.gauge w) A
-      (freeHessianCurrent (S := D.toSeqDom) hG Ue) ((S.spacing j)⁻¹ • D.layerRows hG j δ))
-      σ a₂ (K * d)) (ha : 0 < a₂) (hσ : 0 ≤ σ) (hK : 1 ≤ K) (hd : 0 ≤ d) (hℓ : 1 ≤ ℓ)
+      (freeHessianCurrent (S := D.toSeqDom) hG Ue) (D.layerConstraint hG j δ))
+      σ a₂ (K * d)) (ha : 0 < a₂) (hσ : 0 ≤ σ) (hK : 1 ≤ 16 * K * ℓ ^ 4) (hd : 0 ≤ d)
     (hsmall : 16 * K * σ * ℓ ^ 4 ≤ a₂) :
     ‖D.dataActionBracket hG ΩD (supportedConfigValue D.toSeqDom W Ue)
         (current (aC D.toSeqDom) hG (supportedConfigValue D.toSeqDom W Ue)) j δ -
       D.dataActionBracket hG ΩD (oneC.gauge w) 0 j δ‖ ≤ (8 * ℓ ^ 4)⁻¹ * d := by
-  refine (congrArg norm ?_).trans_le (hf.sub_le_of_small ha hσ hK hd hℓ hsmall)
+  refine (congrArg norm ?_).trans_le (hf.sub_le_of_small ha hσ hK hd hsmall)
   exact (dataActionForm_sub_dataActionForm (S := D.toSeqDom) hG ΩD _ _ _ _ _).trans
     (congrArg₂ (· - ·) (h.freeHessianPairing_one hΩ hm (by exact_mod_cast hRM) hW _).symm
       (freeHessianPairing_zero (S := D.toSeqDom) _ _ _ _ _ _).symm)
@@ -87,13 +77,36 @@ of the minimal sequence of `Z`, continued by one outside the bonds of `Z`. -/
 def freeConfig (P : CubeTestParams C G) (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k)
     (Z : Finset (Site C.size)) (V : GField G (C.cellNum n)) :
     Config N (SequenceAverages.N0 (P.freeSeq n hn Z).toSeqDom) :=
-  supportedConfigValue _ _ ((P.freeMinimiser 𝔱 n hn Z V).toSupported (P.freeSeq n hn Z).toSeqDom
-    (P.freeSeq n hn Z).size_eq_N0)
+  supportedConfigValue _ _ (P.freeSupported 𝔱 n hn Z V)
+
+section FreeConfig
+
+variable {P : CubeTestParams C G} {𝔱 : TransportRule G C.toScales} {n : ℕ} {hn : n ≤ C.k}
+  {Z : Finset (Site C.size)} {V : GField G (C.cellNum n)}
+
+omit [NeZero N] in
+/-- On the bonds of `Z` the base is `U_{n,Z}(V)` (Core `lem:free-hessian`). -/
+theorem freeConfig_of_mem {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn Z) :
+    P.freeConfig 𝔱 n hn Z V b.1 (b.2.cast (P.freeSeq n hn Z).size_eq_N0) =
+      (P.freeMinimiser 𝔱 n hn Z V ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  rw [freeConfig, freeSupported, SupportField.supportedConfigValue_toSupported,
+    Config.cast_apply_cast, GField.toConfig_apply, SupportField.extend_of_mem 1 _ hb]
+
+omit [NeZero N] in
+/-- Off the bonds of `Z` the base is one (Core `lem:free-hessian`). -/
+theorem freeConfig_of_notMem {b : Fin 4 × Site C.size} (hb : b ∉ bondsIn Z) :
+    P.freeConfig 𝔱 n hn Z V b.1 (b.2.cast (P.freeSeq n hn Z).size_eq_N0) = 1 := by
+  rw [freeConfig, freeSupported, SupportField.supportedConfigValue_toSupported,
+    Config.cast_apply_cast, GField.toConfig_apply, SupportField.extend_of_notMem 1 _ hb]
+  rfl
+
+end FreeConfig
 
 /-- **The bracket `𝖰(δ)`** of Core `lem:free-hessian`: the bracket of `eq:data-expansion` for the
 minimal sequence of `Z` of the order `n`, the base `U^e = U_{n,Z}(V)` with its current `J(U^e)`
 and the layer `j = n`. The Dirichlet domain is the inner domain of `Z` (`def:support`) at the
-block size `L^m` with the setback `R₁`. -/
+block size `L^m` with the setback `R₁`. The expansion `lem:data-action`(iii) of the action has to
+be used with the same `m` and `R₁`: its bracket is that of the inner domain `W°` of the support. -/
 def freeHessian (P : CubeTestParams C G) (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k)
     (Z : Finset (Site C.size)) (m R₁ : ℕ) (V : GField G (C.cellNum n))
     (δ : Fin 4 × Site (C.cellNum n) → LieSpace P.hG) : ℂ :=
@@ -101,6 +114,16 @@ def freeHessian (P : CubeTestParams C G) (𝔱 : TransportRule G C.toScales) (n 
     (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z))
     (P.freeConfig 𝔱 n hn Z V)
     (current (aC (P.freeSeq n hn Z).toSeqDom) P.hG (P.freeConfig 𝔱 n hn Z V)) n δ
+
+/-- `𝖰(δ)` is the bracket of `eq:data-expansion` at `(U^e, J(U^e))` (Core `lem:free-hessian`). -/
+theorem freeHessian_eq_dataActionBracket (P : CubeTestParams C G) (𝔱 : TransportRule G C.toScales)
+    (n : ℕ) (hn : n ≤ C.k) (Z : Finset (Site C.size)) (m R₁ : ℕ) (V : GField G (C.cellNum n))
+    (δ : Fin 4 × Site (C.cellNum n) → LieSpace P.hG) :
+    P.freeHessian 𝔱 n hn Z m R₁ V δ = (P.freeSeq n hn Z).dataActionBracket P.hG
+      (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z))
+      (P.freeConfig 𝔱 n hn Z V)
+      (current (aC (P.freeSeq n hn Z).toSeqDom) P.hG (P.freeConfig 𝔱 n hn Z V)) n δ :=
+  rfl
 
 end CubeTestParams
 
@@ -203,7 +226,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian [ConnectedSpace G.
     exact fun x hx i ↦
       six_of_mem_nearD_retainedSupportInner D.toSeqDom m R₁ (C.toTorus Z) hx i
   have hdiff := D.norm_dataActionBracket_sub_le hb hw (hm.trans hme) hfit.two_mul_L_le hnear hdisc
-    ha₂ (by positivity) hC (by positivity) hℓ (le_trans (le_of_eq (by ring)) hs₂)
+    ha₂ (by positivity) (one_le_mul_of_one_le_of_one_le (by linarith) (one_le_pow₀ hℓ))
+    (by positivity) (le_trans (le_of_eq (by ring)) hs₂)
   have hre := (abs_le.mp ((Complex.abs_re_le_norm _).trans hdiff)).1
   rw [Complex.sub_re] at hre
   have hsplit : (4 * (100 * (C.M : ℝ)) ^ 4)⁻¹ = 2 * (8 * (100 * (C.M : ℝ)) ^ 4)⁻¹ := by
