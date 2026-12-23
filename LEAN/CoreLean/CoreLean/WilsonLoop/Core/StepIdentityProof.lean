@@ -61,7 +61,8 @@ The weights of `V_n` which the steps pass through:
   `Ω_{n+1}` (`stepRegionWeight`) do not either, by the step 3.  So the theorem asks the regularity
   on the support of a region only at the fields where the weight of this region does not vanish,
   while the Core asks it at every field with `χ_n(Ω_n) Φ ≠ 0`, before the tests of the step are
-  inserted.  The Core's hypothesis implies this one.  For the density of the order `0`, where
+  inserted. See `StepIdentitySetting.StepLabelRegular.stepRegionRegular`.
+  For the density of the order `0`, where
   `χ_0(Ω_0) = 1` and `Φ` vanishes nowhere, the Core's would ask that every field be regular, which
   fails.  The step 5 takes the regularity of the new data from `W ∈ 𝒲`
   (`StepIdentitySetting.oldTestsNewRegular_stepField`), as the Core says in the proof of
@@ -411,6 +412,40 @@ namespace StepIdentitySetting
 variable (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Φ : GField G (C.cellNum n) → E}
 
+/-! ### Regularity of the label data -/
+
+/-- **The regularity hypothesis of the Core's `thm:step-identity`**. Wherever `χ_n(Ω_n) Φ`
+does not vanish, the data satisfy the regularity clause of `lem:old-tests` on the support
+of every choice of the step. -/
+def StepLabelRegular {E : Type*} [Zero E] [SMul ℝ E] (Φ : GField G (C.cellNum n) → E) : Prop :=
+  ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
+    H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+      IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
+        (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε)
+
+/-- **Regularity where a region contributes** to `eq:step-identity`. The change of variables
+only reads the data on the support of a region when both `χ_n(Ω_n) Φ` and the region weight
+are nonzero. At order zero the tests in this weight give the required regularity. -/
+def StepRegionRegular {E : Type*} [Zero E] [SMul ℝ E] (Φ : GField G (C.cellNum n) → E) : Prop :=
+  ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
+    H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+      H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
+      IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
+        (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε)
+
+variable {T} in
+/-- The hypothesis in `thm:step-identity` implies the one used in its proof. -/
+theorem StepLabelRegular.stepRegionRegular {E : Type*} [Zero E] [SMul ℝ E]
+    {Φ : GField G (C.cellNum n) → E} (h : T.StepLabelRegular Φ) : T.StepRegionRegular Φ :=
+  fun σ Vj hne _ ↦ h σ Vj hne
+
+variable {T} in
+/-- Taking the norm of `Φ` preserves the regularity needed for `eq:step-identity`. -/
+theorem StepRegionRegular.norm (h : T.StepRegionRegular Φ) :
+    T.StepRegionRegular (fun V ↦ ‖Φ V‖) :=
+  fun σ Vj hne ↦ h σ Vj (smul_ne_zero (left_ne_zero_of_smul hne)
+    (norm_ne_zero_iff.1 (right_ne_zero_of_smul hne)))
+
 /-! ### The decompositions of unity and the gauge fixing -/
 
 /-- **The insertion of the decompositions of unity and of the gauge fixing** (Core, the proof of
@@ -514,11 +549,7 @@ weight of `Ω_{n+1}` (`OldTestsConstants.Holds.labelTest_mul_stepRegionWeight`),
 hypothesis of `integral_labelTest_eq_sum_step` on the regularity of the data applies, and the tests
 of the step pass; then `lem:old-tests`(ii) applies (`StepIdentitySetting.isNearReference`). -/
 theorem isNearReference_of_stepReducedWeight_smul_ne_zero
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
+    (hreg : T.StepRegionRegular Φ)
     {Ω : ℓ.newRegions hk} {Vout : ℓ.stepOutBonds Ω → G.carrier} {Vn : GField G (C.cellNum n)}
     (hVn : Vn ∈ GField.extensions (C.stepBonds hk Ω) (T.outField Ω Vout))
     (hne : H.stepReducedWeight ℓ Ω T.g Vn • Φ Vn ≠ 0) : T.IsNearReference Ω Vout Vn := by
@@ -560,11 +591,7 @@ for functions with values in `E`); and `𝒥|_{A=0} = σ₀^{#𝖻^*(Ω_{n+1})} 
 (`exp_stepConstant_mul_centralFactor_mul_stepJacobianRatio`). -/
 theorem integral_stepReducedWeight_smul_eq (hΦ : StronglyMeasurable Φ)
     (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
+    (hreg : T.StepRegionRegular Φ)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c)
     (Ω : ℓ.newRegions hk) (Vout : ℓ.stepOutBonds Ω → G.carrier) :
     ∫ v : C.stepBonds hk Ω → G.carrier,
@@ -739,17 +766,15 @@ the decomposition of the deviation tests, groups the terms by the region, remove
 functions by `lem:old-tests`(i), changes the variables on `𝖻(Ω_{n+1})`
 (`integral_smul_eq_integral_fluctCoord`), and inserts the decomposition of the tests of the
 fluctuation with `lem:old-tests`(iii).  The Lean proof assembles the five steps listed at the top of
-this file. -/
+this file. The field `StepIdentitySetting.isOldTestsConstants` is the conclusion of
+`lem:old-tests`. The existence of such numbers (`IsMinimalOrbit.exists_isOldTestsConstants`)
+is still open. -/
 theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
     {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
+    (hreg : T.StepRegionRegular Φ)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
     ∫ Vj : ℓ.haarBonds → G.carrier,
         (f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) *

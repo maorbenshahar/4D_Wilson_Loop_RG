@@ -231,11 +231,7 @@ theorem integral_labelTest_eq_sum_regionChangeTerm (T : H.StepIdentitySetting O 
     {t' : ℝ≥0∞} (ht' : t' ≤ H.ϑ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
     (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
+    (hreg : T.StepRegionRegular Φ)
     {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
     ∫ Vj : ℓ.haarBonds → G.carrier,
         (f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) *
