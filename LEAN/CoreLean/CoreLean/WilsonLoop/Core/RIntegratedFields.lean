@@ -20,7 +20,8 @@ from a term `τ_t` with treated components `𝒳` and a first class `𝒳₁ ⊂
   new label, on whose bonds `V_n` is not among the Haar distributed fields.  Its reference measure
   is `τ_Y` times the Haar measure off `G_r` and the Dirac masses at `1` on `G_r`
   (`thm:r-operation`(v): "`k^r_Y` times Haar measure off `G_r` on the slice", without the density
-  `k^r_Y`).
+  `k^r_Y`).  The measure of the new term has a density with respect to it
+  (`Core/RIntegratedMeasure.lean`).
 * **The untreated components** keep their fields and their measure.
 
 ## Main definitions
@@ -223,6 +224,18 @@ theorem rRest_of_forall_notMem (φ : f.RFields P hL ρ) {b : Fin 4 × Site (C.ce
       f.rest (φ.join fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩) b.1 b.2 :=
   dite_eq_right (not_exists.2 hb)
 
+variable {hL ρ D} in
+/-- On a bond of a component `Y` of the new label without a new field of it, the new field `V_n` is
+the old one. -/
+theorem rRest_of_notMem_fieldBonds (φ : f.RFields P hL ρ) (Y : ℓ⁺.largeComponents)
+    {b : Fin 4 × Site (C.cellNum n)} (hbY : b ∈ t.label.regionBonds Y.1)
+    (hb : b ∉ ρ.fieldBonds P Y.1) :
+    D.rRest hL φ b.1 b.2 =
+      f.rest (φ.join fun X hX ↦ D.base ⟨X, ρ.first_subset_largeComponents hX⟩) b.1 b.2 :=
+  rRest_of_forall_notMem φ fun Y' hb' ↦ hb (Label.eq_of_mem_regionBonds
+    (Label.mem_largeComponents_rLabel.1 Y'.2).1 (Label.mem_largeComponents_rLabel.1 Y.2).1
+    (ρ.fieldBonds_subset_regionBonds hb') hbY ▸ hb')
+
 /-- **On the bonds of a component of the new label the new field `V_n` is a function of the fields
 of the component** (Core, `def:density`(iv)). -/
 theorem rRest_congr (Y : ℓ⁺.largeComponents) {φ φ' : f.RFields P hL ρ}
@@ -233,10 +246,7 @@ theorem rRest_congr (Y : ℓ⁺.largeComponents) {φ φ' : f.RFields P hL ρ}
   by_cases hbY' : b ∈ ρ.fieldBonds P Y.1
   · exact (rRest_of_mem φ Y hbY').trans ((congrFun (congrArg Prod.snd h) _).trans
       (rRest_of_mem φ' Y hbY').symm)
-  have hn : ∀ Y' : ℓ⁺.largeComponents, b ∉ ρ.fieldBonds P Y'.1 :=
-    fun Y' hb' ↦ hbY' (Label.eq_of_mem_regionBonds (Label.mem_largeComponents_rLabel.1 Y'.2).1 hY
-      (ρ.fieldBonds_subset_regionBonds hb') hbY ▸ hb')
-  rw [rRest_of_forall_notMem φ hn, rRest_of_forall_notMem φ' hn]
+  rw [rRest_of_notMem_fieldBonds φ Y hbY hbY', rRest_of_notMem_fieldBonds φ' Y hbY hbY']
   have hk : φ.keptField Y.1 hY hYf = φ'.keptField Y.1 hY hYf := h
   refine RFields.rest_join_congr hY ?_ (mem_sdiff.2 ⟨hbY, fun hbh ↦
     hbY' (Label.RChoice.mem_fieldBonds_of_mem_haarBonds hY hbY hbh hb)⟩)
