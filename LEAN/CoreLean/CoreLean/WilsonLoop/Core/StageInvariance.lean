@@ -12,15 +12,15 @@ which are `id` outside `𝖯'_j`.  `lem:stage-invariance` states the invariance:
 minimal configurations move with the transformation `ũ` of `T^{(0)}` which is `u(x_j)` on the block
 `B^j(x_j)` of a point `x_j ∈ 𝖯'_j`, (ii) the measure of the term is invariant, and (iii) the
 functions of the cascade and the factors of the other stages are invariant.  This file defines the
-invariance and the hypotheses of `thm:minimiser` on the localised sequences of the stages, and
-states (i) and (iii).
+invariance, specifies the hypotheses for uniqueness and covariance on the localised sequences
+of the stages, and states (i) and (iii).
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.IsStageInvariant`: a function of the data is invariant under `𝒢_j`,
   acting by `Label.stageGaugeTransform`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal`: the hypotheses of `thm:minimiser`
-  (`DomainSeq.MinimiserUniquenessHyp`) on the localised sequences of all the stages.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal` bundles the hypotheses for uniqueness
+  and covariance (`DomainSeq.MinimiserUniquenessHyp`) on the localised sequences of all stages.
 * `CoreLean.WilsonLoop.Label.BoxHalfMinimal`: the same on the sequence localised to
   `Y_h = W_h^{∼3}` of `def:box-fluctuation`(v).  Not needed for (iii), which holds by locality
   (`Core/BoxStageInvariance.lean`); kept for `prop:last-tests` and `lem:two-minimisers`, where
@@ -83,12 +83,11 @@ states (i) and (iii).
   `StagesMinimal` bundles these hypotheses for all the stages.  The conditions
   `M₁ ≤ M_c` and `M ≥ L² M_c` on the block sizes, on which (i) rests, are carried by the numbers
   (`StageNumbers`).
-  `StagesMinimal` is derived in the setting of `thm:minimiser` for the tests
-  (`HistoryTests.MinimiserSetting.stagesMinimal`): `MinimalOrbit` (`thm:minimiser` with (i′) for the
-  localised sequences) is that of the numbers of the setting, and the collar is that of a support of
-  `def:support`, since `X`, a union of cubes of `π_n`, is a union of the cubes which the localised
-  sequences read (`HistoryTests.MinimiserSetting.stageSupport`); the hypotheses then come from
-  `MinimiserConstants.IsMinimalOrbit.minimiserHyp`.  `BoxHalfMinimal` is not derived.
+  In the setting of `thm:minimiser` for the tests, `X` is a support since it is a union of the
+  cubes which the localised sequences read (`HistoryTests.MinimiserSetting.stageSupport`).
+  `MinimiserConstants.IsMinimalOrbit.minimiserHyp` then gives the full `DomainSeq.MinimiserHyp`
+  on each sequence. `HistoryTests.MinimiserSetting.stagesMinimal` projects the hypotheses for
+  uniqueness and covariance. `BoxHalfMinimal` is not derived.
 * The statements hold for all `j < n`, although `lem:stage-invariance` is stated for `h ≤ j < n`;
   the statements which rest on (i) are for `j ≥ h + l ≥ h` only.  For `j < h` the group acts
   trivially (`stageBlockGauge_eq_one_of_lt_oldOrder`: `D_j = ∅`).
@@ -172,7 +171,7 @@ theorem isStageInvariant_stageData_apply_of_lt [CompactSpace G.carrier] {r : ℝ
     dsimp only
     rw [stageData_stageGaugeTransform, stageGaugeTransform_apply_of_lt u _ hji]
 
-/-! ### The hypotheses of `thm:minimiser` on the localised sequences of the stages -/
+/-! ### Uniqueness and covariance on the localised sequences -/
 
 section BoxHalf
 
@@ -180,11 +179,11 @@ variable [CompactSpace G.carrier] (P : ROperationParams) (X : Finset (C.pi n ℓ
   (𝔫 : StageNumbers C G)
 
 variable (ℓ) in
-/-- **The hypotheses of `thm:minimiser` on the sequence of the box** (Core,
-`def:box-fluctuation`(v), `thm:minimiser`(i), (ii) with `thm:support`), at the numbers `𝔫` and a
-number `B₃`: the sequence of the label localised to `Y_h = W_h^{∼3}`, of the order `h`
-(`boxHalfSeq`), and the support `Y_h` satisfy `DomainSeq.MinimiserUniquenessHyp`.  Under them
-`U_{h,1/2}` is the minimal configuration of `def:box-fluctuation`(v). -/
+/-- **Hypotheses for uniqueness and covariance on the sequence of the box** (Core,
+`def:box-fluctuation`(v), `thm:minimiser`(i), (ii) with `thm:support`). At the numbers `𝔫` and
+`B₃`, the sequence of order `h` localised to `Y_h = W_h^{∼3}` (`boxHalfSeq`) with support `Y_h`
+satisfies `DomainSeq.MinimiserUniquenessHyp`. Then `U_{h,1/2}` is the minimal configuration of
+`def:box-fluctuation`(v). -/
 def BoxHalfMinimal [NeZero N] (B₃ : ℝ) : Prop :=
   (ℓ.boxHalfSeq P X 𝔫).MinimiserUniquenessHyp 𝔫.cubeTest.hr (ℓ.oldNbhd X (P.oldOrder n) 3)
     𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
@@ -196,11 +195,11 @@ namespace IsSmallOld
 variable [CompactSpace G.carrier] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
 
-/-- **The hypotheses of `thm:minimiser` on the localised sequences of the stages** (Core,
-`thm:minimiser`(i), (ii) with `thm:support` and `lem:axial-representative`), at the numbers `𝔫` and
-a number `B₃`: for every `m`, the sequence `{Ω^{(m)}_i ∩ Ω_i(X)}` localised to `X` and the support
-`X` satisfy `DomainSeq.MinimiserUniquenessHyp`. They hold in the setting of `thm:minimiser` for the
-tests (`HistoryTests.MinimiserSetting.stagesMinimal`). -/
+/-- **Hypotheses for uniqueness and covariance on all stages** (Core, `thm:minimiser`(i), (ii)
+with `thm:support` and `lem:axial-representative`). At the numbers `𝔫` and `B₃`, every sequence
+`{Ω^{(m)}_i ∩ Ω_i(X)}` localised to `X` with support `X` satisfies
+`DomainSeq.MinimiserUniquenessHyp`. These hypotheses hold in the setting of `thm:minimiser`
+for the tests (`HistoryTests.MinimiserSetting.stagesMinimal`). -/
 def StagesMinimal [NeZero N] (B₃ : ℝ) : Prop :=
   ∀ m, (hX.stageLocalSeq hL 𝔫 m).MinimiserUniquenessHyp 𝔫.cubeTest.hr
     ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
@@ -673,9 +672,9 @@ theorem minimiserHyp_stageLocalSeq (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX 
 
 end Support
 
-/-- **The hypotheses of `thm:minimiser` on the localised sequences of all the stages hold in its
-setting for the tests** (Core, `def:successive-sequences`(iii), `thm:minimiser`, `thm:support`),
-with the number `B₃` of the theorem (`minimiserHyp_stageLocalSeq`). -/
+/-- **The test setting gives uniqueness and covariance hypotheses for every stage** (Core,
+`def:successive-sequences`(iii), `thm:minimiser`, `thm:support`), with the number `B₃` of the
+theorem (`minimiserHyp_stageLocalSeq`). -/
 theorem stagesMinimal {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) : hX.StagesMinimal hL 𝔫 K.B₃ :=

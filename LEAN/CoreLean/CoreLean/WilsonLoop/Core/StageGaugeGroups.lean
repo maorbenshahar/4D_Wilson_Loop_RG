@@ -31,7 +31,7 @@ and `𝒢_j` which the proof needs.  The bounds which make the factors of the op
   (`lem:stage-invariance`(iii)), by locality (`Core/BoxStageInvariance.lean`).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_operationProduct`,
   `.isStageInvariant_operationAverageProduct`: `P_X` is invariant (`lem:r-decomposition`, first
-  assertion), under the hypotheses of `thm:minimiser` on the stages (`IsSmallOld.StagesMinimal`).
+  assertion), under the uniqueness and covariance hypotheses of `IsSmallOld.StagesMinimal`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`,
   `.isStageInvariant_operationAverageProduct_of_ne`: `Π^Θ_Y` and `P_Y` of another component `Y`
   are invariant under the groups `𝒢_j` of `X`, for every `j < n`, since they read the data on the
@@ -276,7 +276,7 @@ theorem isStageInvariant_stageGaugeAverage_of_lt {l j : ℕ} {hj : j < n}
 /-- **`θ̄_i` is invariant under every group `𝒢_j`, `j < n`** (Core, `lem:r-decomposition`, the first
 assertion): under its own group by `isStageInvariant_stageGaugeAverage_self`, under the others by
 `isStageInvariant_stageGaugeAverage_of_ne` with `lem:stage-invariance`(iii) for `𝗀_i ψ_i`
-(`isStageInvariant_stageWeight`, which takes the hypotheses of `thm:minimiser` on the sequence
+(`isStageInvariant_stageWeight`, which takes `DomainSeq.MinimiserUniquenessHyp` on sequence
 `l + 1`). -/
 theorem isStageInvariant_stageGaugeAverage [NeZero N] {l : ℕ} {B₃ : ℝ}
     (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
@@ -332,8 +332,7 @@ theorem isStageInvariant_boxFactor {j : ℕ} {hj : j < n} (R : SignedPerm (Fin 4
 
 /-- **The products of the operation are invariant under `𝒢_j`, `j < n`, if their functions of the
 stages are** (Core, `lem:r-decomposition`, proof): `χ^{(0)}_X`, `φ_m` and `φ_Λ` are, by
-`lem:stage-invariance`(iii), under the hypotheses of `thm:minimiser` on the localised sequences of
-the stages. -/
+`lem:stage-invariance`(iii), under the uniqueness and covariance hypotheses of `StagesMinimal`. -/
 theorem isStageInvariant_operationProduct [NeZero N] {B₃ : ℝ} (H : hX.StagesMinimal hL 𝔫 B₃)
     {j : ℕ} {hj : j < n}
     {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
@@ -351,8 +350,8 @@ theorem isStageInvariant_operationProduct [NeZero N] {B₃ : ℝ} (H : hX.Stages
 
 /-- **`P_X` is invariant under the groups `𝒢_j`, `j < n`** (Core, `lem:r-decomposition`, the first
 assertion, for `h ≤ j < n`): its factors `χ^{(0)}_X`, `φ_m`, `φ_Λ` (`lem:stage-invariance`(iii))
-and `θ̄_{h+m}` (`isStageInvariant_stageGaugeAverage`) are, under the hypotheses of `thm:minimiser`
-on the localised sequences of the stages. -/
+and `θ̄_{h+m}` (`isStageInvariant_stageGaugeAverage`) are invariant under the uniqueness and
+covariance hypotheses of `StagesMinimal`. -/
 theorem isStageInvariant_operationAverageProduct [NeZero N] {B₃ : ℝ}
     (H : hX.StagesMinimal hL 𝔫 B₃) {j : ℕ} {hj : j < n} (R : SignedPerm (Fin 4)) (s : ℝ)
     (A : (j : ℕ) → Form1 N (C.cellNum j)) :

@@ -30,9 +30,9 @@ component (`CoreTerm.integral_operationGaugeProduct_smul_eq`).
   `.operationPartialAverageProduct`: the product `Π^Θ_X` with the gauge fixings of the first `k`
   stages averaged, from `Π^Θ_X` (`k = 0`) to `P_X` (`k = N`); `.operationPartialAverageCofactor`:
   the product without the function of the stage `k`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.StageInvarianceSetting`, `.RDecompositionSetting`: the
-  hypotheses of `lem:stage-invariance`(iii) and of `lem:r-decomposition` in one small and old
-  component.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.StageInvarianceSetting` bundles the hypotheses for
+  uniqueness and covariance on the stages of one small and old component. `.RDecompositionSetting`
+  adds measurability of the box factor for `lem:r-decomposition`.
 
 ## Main statements
 
@@ -227,22 +227,20 @@ variable [NeZero N]
 
 /-- **The hypotheses of `lem:stage-invariance`(iii) in a small and old component `X`**, under which
 the factors `χ^{(0)}_X`, `φ_m`, `φ_Λ` and `θ̄_j` of the operation are invariant under the groups of
-`X` (`isStageInvariant_operationProduct`, `isStageInvariant_stageGaugeAverage`): the hypotheses of
-`thm:minimiser` on the localised sequences of the stages (`StagesMinimal`), at a constant `B₃`
-(Core, l.5611; deviation ledger #817).  They hold in the setting of `thm:minimiser` for the tests
-(`HistoryTests.MinimiserSetting.stageInvarianceSetting`), and so do those of
-`lem:r-decomposition` but for the measurability of the factor of the box
-(`HistoryTests.MinimiserSetting.rDecompositionSetting`).  The invariance of `φ_Λ` needs neither the
-hypotheses of `thm:minimiser` on the sequence of the box nor that `Λ_X` does not wrap around the
-torus (`isStageInvariant_boxFactor`). -/
+`X` (`isStageInvariant_operationProduct`, `isStageInvariant_stageGaugeAverage`). Each localised
+sequence satisfies `DomainSeq.MinimiserUniquenessHyp` at the same `B₃` (`StagesMinimal`, Core
+`thm:minimiser`, deviation ledger #817). The setting for the tests gives these hypotheses
+(`HistoryTests.MinimiserSetting.stageInvarianceSetting`). Invariance of `φ_Λ` follows by locality
+even when `Λ_X` wraps around the torus and requires no `BoxHalfMinimal`
+(`isStageInvariant_boxFactor`). -/
 structure StageInvarianceSetting (B₃ : ℝ) : Prop where
-  /-- The hypotheses of `thm:minimiser` on the localised sequences of the stages (#817). -/
+  /-- Hypotheses for uniqueness and covariance on the localised stage sequences (#817). -/
   stagesMinimal : hX.StagesMinimal hL 𝔫 B₃
 
 /-- **The hypotheses of `lem:r-decomposition` in a small and old component `X`**, with the isometry
-`R` and the number `s` of its box: those of `lem:stage-invariance`(iii)
-(`StageInvarianceSetting`), and the factor of the box is a Borel function of the data
-(`IsBoxMeasurable`), which the Core assumes implicitly (deviation ledger #629). -/
+`R` and the number `s` of its box. In addition to the uniqueness and covariance hypotheses
+of `StageInvarianceSetting`, the box factor is a Borel function of the data (`IsBoxMeasurable`).
+The Core assumes this implicitly (deviation ledger #629). -/
 structure RDecompositionSetting (R : SignedPerm (Fin 4)) (s B₃ : ℝ) : Prop
     extends hX.StageInvarianceSetting hL 𝔫 B₃ where
   /-- The factor of the box is a Borel function of the data (#629). -/

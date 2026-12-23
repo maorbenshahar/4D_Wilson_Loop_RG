@@ -17,8 +17,8 @@ step `j + 1` ([WL], the proof of `lem:infinite-volume`: the change of units).
 
 * `CoreLean.WilsonLoop.polarisationBeta_comp_bondCastEquiv`: `β` is invariant under the transport
   of the fields along an equality of the sizes of the torus.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.torusMinimiserHyp`: `thm:minimiser` holds for the torus
-  sequences of the tori of the chain.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.torusMinimiserHyp` gives the hypotheses for uniqueness
+  and covariance on every torus of the chain.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiser_eq_cast`: the minimiser `U_{j+1}(e^{iB})`
   of the level `j + 1` on `𝕋_m` of the step `n + 1` is the transport of the last minimiser on
   `𝕋_{m+n-j}` of the step `j + 1`.
@@ -69,7 +69,8 @@ namespace ZeroCouplingSetting
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
 
-/-- **`thm:minimiser` holds for the torus sequences of every torus of the chain**
+/-- **Uniqueness and covariance hypotheses on every torus of the chain.** The constants of
+`thm:minimiser` give `DomainSeq.MinimiserUniquenessHyp` on the torus sequences
 (`fitsBlock_of_admitsStep`, `admitsStep_chainScales`). -/
 theorem torusMinimiserHyp (n m q : ℕ) :
     (P.chainScales n m).TorusMinimiserHyp P.isLogRadius G.lieInput_of_compactSpace

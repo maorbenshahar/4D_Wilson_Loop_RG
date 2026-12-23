@@ -27,13 +27,14 @@ Everything the step functional reads is of degree `0` in the units:
   are the same;
 * the form `Γ = C^* Δ^{(n)} C` is of degree `0` (`UnitFormData.IsDilation.unitRealForm_eq`), the
   current `J`, of degree `-3`, being compensated there;
-* the minimal configurations `U_p` are the same fields (`stepBackgroundField_cast`), under the
-  hypotheses of Core `thm:minimiser` on one of the two readings.
+* the minimal configurations `U_p` are the same fields (`stepBackgroundField_cast`) by
+  uniqueness in the axial gauge in one of the two readings.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Scales.TorusMinimiserHyp`: the statement of Core `thm:minimiser` for the
-  torus sequences of the orders up to that of a step.
+* `CoreLean.WilsonLoop.Scales.TorusMinimiserHyp` bundles the hypotheses for uniqueness and
+  covariance (`DomainSeq.MinimiserUniquenessHyp`, Core `thm:minimiser`(i), (ii)) for the torus
+  sequences of positive orders up to that of a step.
 
 ## Main statements
 
@@ -96,10 +97,10 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : 
   (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
 
 variable {e} in
-/-- **Uniqueness in `thm:minimiser` (`DomainSeq.MinimiserUniquenessHyp`) for the torus sequences**
-`𝕋 = Ω_1 = ⋯ = Ω_p` of the orders `1 ≤ p ≤ q`, with the support `𝕋`: the minimal configurations
-which the steps up to `q` read are unique in the axial gauge.  At the order `0` the minimal
-configuration is the field itself (`torusBackground_zero`), and nothing is asked. -/
+/-- **Hypotheses for uniqueness and covariance on the torus** (Core, `thm:minimiser`(i), (ii)).
+For each order `1 ≤ p ≤ q` the sequence `𝕋 = Ω_1 = ⋯ = Ω_p` with support `𝕋` satisfies
+`DomainSeq.MinimiserUniquenessHyp`. At order `0` the minimal configuration is the field itself
+(`torusBackground_zero`), and nothing is asked. -/
 def Scales.TorusMinimiserHyp (B₃ : ℝ) (q : ℕ) : Prop :=
   ∀ p (hp : p ≤ S.k), 1 ≤ p → p ≤ q →
     (DomainSeq.torus S e he R p hp).MinimiserUniquenessHyp hr univ hG a₀v a₁v B₃
@@ -136,8 +137,8 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (h
 
 include h in
 /-- **The minimal configuration `U_p(W)` of the torus is the same field in the two readings**
-(`stepBackgroundField_cast`; at `p = 0` it is the field itself), when `thm:minimiser` holds for the
-torus sequences of the second reading. -/
+(`stepBackgroundField_cast`) under `Scales.TorusMinimiserHyp` in the second reading. At `p = 0`
+it is the field itself. -/
 theorem torusBackground_cast {p q : ℕ} (hp : p ≤ S.k) (hp' : p ≤ S'.k) (hpq : p ≤ q)
     (H : S'.TorusMinimiserHyp hr hG he' R a₀v a₁v B₃ q) (W : GField G (S.cellNum p)) :
     torusBackground hr hG S' e he' R a₀v a₁v p hp' (W.cast (h.cellNum_eq p)) =
