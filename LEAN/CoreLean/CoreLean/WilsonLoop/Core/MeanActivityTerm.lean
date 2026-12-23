@@ -70,7 +70,7 @@ and for every small `c_A` and every `C_A ≥ 2` the property holds), is proved t
   (`FibrePairing.pair_apply`; a pairing which is only real bilinear can make it antiholomorphic).
   The step E of the mean uses `‖Q‖₂ ≤ C` (the Core: "the step B and the bounds of the families"),
   a clause of the bounds of the operators
-  (`ConditioningOperators.IsWalkBoundedOn.norm_condForm_le`).
+  (`ConditioningOperators.IsWalkBounded.norm_condForm_le`).
 * **`C_m` comes before `c_A`**: the Core's `C_m` depends on `L` and `G` only, so
   `exists_isMeanTermConstants` gives one `C_m` for all the small `c_A`.
 * **One proof.**  `exists_isActivityTermConstants` and `exists_isMeanTermConstants` rest on one

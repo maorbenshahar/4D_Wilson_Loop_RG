@@ -208,6 +208,7 @@ import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComplexGaussianBound
+import CoreLean.WilsonLoop.Core.ComplexGaussianContinuous
 import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.ComponentIntegral
@@ -224,6 +225,7 @@ import CoreLean.WilsonLoop.Core.ConditionedActivities
 import CoreLean.WilsonLoop.Core.ConditionedDirectSum
 import CoreLean.WilsonLoop.Core.ConditionedTerm
 import CoreLean.WilsonLoop.Core.ConditionedTermBound
+import CoreLean.WilsonLoop.Core.ConditionedTermContinuous
 import CoreLean.WilsonLoop.Core.ConditionedTermHolomorphic
 import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeAveragesInBall
@@ -1527,6 +1529,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analyti
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDeterminant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.ParametricIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Base

@@ -200,13 +200,15 @@ theorem differentiableOn_condTerm (h : IsWalkBoundedOn c S₀ O U γ η CB) (hU 
     (fun A ↦ (differentiableOn_source h.differentiableOn_gamma h.differentiableOn_invSqrt Y A).add
       (differentiableOn_complexDualMap_condForm h.differentiableOn_gammaZero ha.differentiableOn A))
     hΦ.differentiableOn (fun x _ ↦ (O x).isSymmForm_condForm c S₀) (by positivity : 0 < γ / 4)
-    h.re_condForm_ge (fun x hx ↦ ?_) hαγ hΦ.aestronglyMeasurable hΦ.exists_norm_le
+    (fun x hx ↦ (h.isWalkBounded x hx).re_condForm_ge) (fun x hx ↦ ?_) hαγ
+    hΦ.aestronglyMeasurable hΦ.exists_norm_le
   obtain ⟨d, hd⟩ := ha.exists_norm_le x hx
   refine ⟨CB * ‖WithLp.toLp 2 Y‖ + CB * d, ?_⟩
   filter_upwards [hd, self_mem_nhdsWithin] with y hy hyU A
   rw [add_apply, add_mul]
-  refine (norm_add_le _ _).trans (add_le_add (h.norm_source_le y hyU Y A)
-    ((h.norm_complexDualMap_condForm_le hyU (a y) A).trans ?_))
+  have hb := h.isWalkBounded y hyU
+  refine (norm_add_le _ _).trans (add_le_add (hb.norm_source_le Y A)
+    ((hb.norm_complexDualMap_condForm_le (a y) A).trans ?_))
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hy hCB) (norm_nonneg _)
 
 /-- **The conditioned integral `f` is holomorphic** in the parameters (Core, `lem:activity-term`
@@ -222,15 +224,16 @@ theorem differentiableOn_condIntegral (h : IsWalkBoundedOn c S₀ O U γ η CB) 
     (.of_forall fun Y ↦ h.differentiableOn_condTerm hU hn.γ_pos hn.CB_nonneg
       (by linarith [hn.γ_pos, hn.α_le]) ha hΦ _)
   · obtain ⟨V, hV⟩ := hΦ.exists_norm_le x hx
-    exact (h.isCondIntegrable hn hx (hΦ.aestronglyMeasurable x hx) (hV.self_of_nhdsWithin hx)
-      (a x)).2.1
+    exact ((h.isWalkBounded x hx).isCondIntegrable hn (hΦ.aestronglyMeasurable x hx)
+      (hV.self_of_nhdsWithin hx) (a x)).2.1
   · obtain ⟨V, hV⟩ := hΦ.exists_norm_le x hx
     obtain ⟨d, hd⟩ := ha.exists_norm_le x hx
     have hs := (hV.and hd).and self_mem_nhdsWithin
     rw [hU.nhdsWithin_eq hx] at hs
     exact ⟨_, hs, _, (integrable_exp_mul_norm_sq_stdGaussian
       (hn.sourceRate_le.trans_lt (by norm_num))).const_mul _, .of_forall fun Y y hy ↦
-        h.norm_condTerm_le_exp_sourceRate hn.toIsCondRange hy.2 hy.1.1 hy.1.2 (WithLp.ofLp Y)⟩
+        (h.isWalkBounded y hy.2).norm_condTerm_le_exp_sourceRate hn.toIsCondRange hy.1.1 hy.1.2
+          (WithLp.ofLp Y)⟩
 
 /-- **The conditioned integral is holomorphic on a retract**: as `differentiableOn_condIntegral`,
 for a set `U` which need not be open but whose preimage under a holomorphic retraction `π` onto `U`
