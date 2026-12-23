@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ShellForest
 import CoreLean.WilsonLoop.GaugeGroup.HSDist
+import CoreLean.WilsonLoop.Lattice.BoxEntry
 
 /-!
 # Matching two gauge fields on the entry bonds of a box
@@ -113,122 +114,50 @@ private theorem plaq_step_le (V V' : GField G m) (ν : Fin 4) (x : Site m) {ε :
 
 /-! ### Summing the steps along a line -/
 
-/-- Telescope the steps of `lem:box-gauges`(ii) up to the first vanishing deviation.
-On the nonzero part of the line, `r` counts the steps to the exterior face. -/
-private theorem le_of_line_steps {α : Type*} (f : α → ℝ) (r : α → ℕ) (l : ℕ)
-    {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ x, f x ≠ 0 → 0 < r x ∧ r x ≤ l ∧
-      ∃ y, f x ≤ f y + c ∧ (f y ≠ 0 → r y < r x)) (x : α) :
-    f x ≤ l * c := by
-  suffices ∀ k : ℕ, ∀ z, (f z ≠ 0 → r z ≤ k) → f z ≤ k * c from
-    this l x fun hx ↦ (h x hx).2.1
-  intro k
-  induction k with
-  | zero =>
-    intro z hz
-    have he : f z = 0 := by
-      by_contra hn
-      exact (h z hn).1.not_ge (hz hn)
-    simp [he]
-  | succ k ih =>
-    intro z hz
-    by_cases hn : f z = 0
-    · rw [hn]
-      positivity
-    obtain ⟨y, hy, hr⟩ := (h z hn).2.2
-    rw [Nat.cast_succ, add_mul, one_mul]
-    exact hy.trans (add_le_add_left (ih y fun h' ↦ Nat.le_of_lt_succ
-      ((hr h').trans_le (hz hn))) _)
-
 variable {V V' : GField G m} {x₀ : Site m} {ε : ℝ}
-
-variable (hℓ : ∀ μ, ℓv μ < m)
-    (hoff : ∀ μ x, x ∉ Cubes.box x₀ ℓv → x + unit m μ ∉ Cubes.box x₀ ℓv → V μ x = V' μ x)
-    (hen : ∀ x ∈ Cubes.box x₀ ℓv, V 0 (x - unit m 0) = V' 0 (x - unit m 0))
-
-include hℓ hoff hen
-
-/-- Where the two fields differ on a bond of direction `0`, it leaves the upper face
-of the box (Core, `lem:box-gauges`(ii)). -/
-private theorem exit_of_ne (x : Site m) (h : V 0 x ≠ V' 0 x) :
-    x ∈ Cubes.box x₀ ℓv ∧ ℓv 0 ≤ ((x + unit m 0) 0 - x₀ 0).val := by
-  have hy : x + unit m 0 ∉ Cubes.box x₀ ℓv := fun hy ↦
-    h (by simpa only [add_sub_cancel_right] using hen _ hy)
-  have hx : x ∈ Cubes.box x₀ ℓv := of_not_not fun hx ↦ h (hoff _ _ hx hy)
-  refine ⟨hx, ?_⟩
-  rw [val_add_unit_sub (x₀ := x₀) (x := x) (ν := 0)
-    (lt_of_le_of_lt (mem_box_iff_val.1 hx 0) (hℓ 0)), ite_eq_left rfl]
-  exact le_of_not_gt (mt (add_unit_mem_box_iff_val hℓ hx 0).2 hy)
-
-variable (hε : 0 ≤ ε)
+    (hℓ : ∀ μ, ℓv μ < m)
+    (hs : IsEntrySupport (Cubes.box x₀ ℓv) 0 (fun ν x ↦ V ν x ≠ V' ν x))
+    (hε : 0 ≤ ε)
     (hp : ∀ x μ, 0 < μ → (∃ y ∈ plaqCorners x 0 μ, y ∈ Cubes.box x₀ ℓv) →
       (plaqDev V (x, 0, μ) : ℝ) ≤ ε ∧ (plaqDev V' (x, 0, μ) : ℝ) ≤ ε)
 
-include hε hp
+include hℓ hs hε hp
 
 /-- On transverse bonds the cost is at most `2ε` per step down the line of direction `0`
 (Core, `lem:box-gauges`(ii)). Either end of the bond can witness the corner condition. -/
 private theorem transverse_le (hν : 0 < ν) (x : Site m) :
     hsDist (V ν x) (V' ν x) ≤ ℓv 0 * (2 * ε) := by
-  have hcoord (z : Site m) : (z + unit m ν) 0 = z 0 := by simp [unit, hν.ne]
-  have hline (z : Site m) (hz : hsDist (V ν z) (V' ν z) ≠ 0) :
-      (z ∈ Cubes.box x₀ ℓv ∨ z + unit m ν ∈ Cubes.box x₀ ℓv) ∧
-        (z 0 - x₀ 0).val < ℓv 0 := by
-    have ht : z ∈ Cubes.box x₀ ℓv ∨ z + unit m ν ∈ Cubes.box x₀ ℓv := by
-      by_contra! h
-      exact hz (hsDist_eq_zero.mpr (hoff _ _ h.1 h.2))
-    refine ⟨ht, ?_⟩
-    rcases ht with h | h
-    · exact mem_box_iff_val.1 h 0
-    · simpa only [hcoord] using mem_box_iff_val.1 h 0
-  have he (z : Site m) (hz : (z 0 - x₀ 0).val < ℓv 0) :
-      V 0 (z - unit m 0) = V' 0 (z - unit m 0) := by
-    by_contra h
-    have := (exit_of_ne hℓ hoff hen _ h).2
-    rw [sub_add_cancel] at this
-    exact hz.not_ge this
-  refine le_of_line_steps (fun z ↦ hsDist (V ν z) (V' ν z))
-    (fun z ↦ (z 0 - x₀ 0).val + 1) _ (by positivity) ?_ x
-  intro z hz
-  obtain ⟨ht, hlt⟩ := hline z hz
-  refine ⟨Nat.succ_pos _, hlt, z - unit m 0, ?_, ?_⟩
-  · have hc : ∃ y ∈ plaqCorners (z - unit m 0) 0 ν, y ∈ Cubes.box x₀ ℓv := by
-      rcases ht with h | h
-      · exact ⟨z, by simp [plaqCorners], h⟩
-      · exact ⟨z + unit m ν, by simp [plaqCorners], h⟩
-    have h := plaq_step_le V V' ν _ (hp _ ν hν hc) (Or.inl (he z hlt))
-    have he' := he (z + unit m ν) (by rwa [hcoord])
-    rwa [sub_add_cancel, he z hlt, hsDist_self, zero_add, sub_add_eq_add_sub, he',
-      hsDist_self, add_zero] at h
-  · intro hy
-    have h := val_add_unit_sub (x₀ := x₀) (x := z - unit m 0) (ν := 0)
-      (lt_of_le_of_lt (hline _ hy).2 (hℓ 0)) 0
-    rw [sub_add_cancel, ite_eq_left rfl] at h
-    omega
+  refine (le_sum_of_line_steps (-unit m 0) (fun z ↦ (z 0 - x₀ 0).val)
+    (fun z ↦ hsDist (V ν z) (V' ν z)) (fun _ ↦ 2 * ε) (ℓ := ℓv 0)
+    (fun _ ↦ by positivity) ?_ x).trans_eq (by simp)
+  simp only [Ne, hsDist_eq_zero]
+  intro z hn
+  obtain ⟨hlt, hr, ha, hb⟩ := hs.transverse_step mem_box_iff_val (hℓ 0) hν.ne' hn
+  rw [← sub_eq_add_neg]
+  refine ⟨hlt, hr, ?_⟩
+  have hc : ∃ y ∈ plaqCorners (z - unit m 0) 0 ν, y ∈ Cubes.box x₀ ℓv := by
+    rcases hs.meets hn with h | h
+    · exact ⟨z, by simp [plaqCorners], h⟩
+    · exact ⟨z + unit m ν, by simp [plaqCorners], h⟩
+  have h := plaq_step_le V V' ν _ (hp _ ν hν hc) (Or.inl (not_ne_iff.mp ha))
+  rwa [sub_add_cancel, not_ne_iff.mp ha, hsDist_self, zero_add, sub_add_eq_add_sub,
+    not_ne_iff.mp hb, hsDist_self, add_zero] at h
 
 /-- On the exit face, move in direction `1`. Each step costs one transverse deviation
 and the two plaquette errors (Core, `lem:box-gauges`(ii)). -/
 private theorem axial_le (x : Site m) :
     hsDist (V 0 x) (V' 0 x) ≤ ℓv 1 * (ℓv 0 * (2 * ε) + 2 * ε) := by
-  refine le_of_line_steps (fun z ↦ hsDist (V 0 z) (V' 0 z))
-    (fun z ↦ ℓv 1 - (z 1 - x₀ 1).val) _ (by positivity) ?_ x
+  refine (le_sum_of_line_steps (unit m 1) (fun z ↦ ℓv 1 - 1 - (z 1 - x₀ 1).val)
+    (fun z ↦ hsDist (V 0 z) (V' 0 z)) (fun _ ↦ ℓv 0 * (2 * ε) + 2 * ε) (ℓ := ℓv 1)
+    (fun _ ↦ by positivity) ?_ x).trans_eq (by simp [mul_add])
+  simp only [Ne, hsDist_eq_zero]
   intro z hz
-  obtain ⟨hzP, hex⟩ := exit_of_ne hℓ hoff hen z (mt hsDist_eq_zero.mpr hz)
-  have hlt := mem_box_iff_val.1 hzP 1
-  refine ⟨Nat.sub_pos_of_lt hlt, Nat.sub_le _ _, z + unit m 1, ?_, ?_⟩
-  · have he : V 1 (z + unit m 0) = V' 1 (z + unit m 0) := by
-      apply hoff
-      · exact fun h ↦ hex.not_gt (mem_box_iff_val.1 h 0)
-      · intro h
-        exact hex.not_gt (by simpa [unit] using mem_box_iff_val.1 h 0)
-    have h := plaq_step_le V V' 1 z (hp z 1 zero_lt_one ⟨z, mem_plaqCorners_self _ _ _, hzP⟩)
-      (Or.inr he)
-    rw [he, hsDist_self, add_zero, add_comm (hsDist (V 1 z) _), add_assoc] at h
-    exact h.trans (by gcongr; exact transverse_le hℓ hoff hen hε hp zero_lt_one z)
-  · intro _
-    rw [val_add_unit_sub (x₀ := x₀) (x := z) (ν := 1)
-      (lt_of_le_of_lt hlt (hℓ 1)), ite_eq_left rfl]
-    omega
+  obtain ⟨hzP, hlt, hr, he⟩ := hs.exit_step mem_box_iff_val (hℓ 1) one_ne_zero hz
+  refine ⟨hlt, hr, ?_⟩
+  have h := plaq_step_le V V' 1 z (hp z 1 zero_lt_one ⟨z, mem_plaqCorners_self _ _ _, hzP⟩)
+    (Or.inr (not_ne_iff.mp he))
+  rw [not_ne_iff.mp he, hsDist_self, add_zero, add_comm (hsDist (V 1 z) _), add_assoc] at h
+  exact h.trans (by gcongr; exact transverse_le hℓ hs hε hp zero_lt_one z)
 
 end BoxEntry
 
@@ -263,9 +192,12 @@ the entry bonds in direction `0`, the discrepancy on each bond meeting the box i
 theorem GField.hsDist_gauge_le_of_boxEntry :
     GaugeGroup.hsDist (V.gauge u ν x) (V' ν x) ≤ 2 * ℓ * (ℓ + 1) * ε := by
   obtain ⟨h1, hε⟩ := one_le_side_and_nonneg hℓ hp hb
-  have hoff' : ∀ μ y, y ∉ Cubes.box x₀ ℓv → y + unit m μ ∉ Cubes.box x₀ ℓv →
-      V.gauge u μ y = V' μ y := fun μ y hy hy' ↦ by
-    rw [GField.gauge, hu y hy, hu _ hy', one_mul, inv_one, mul_one, hoff _ _ hy hy']
+  have hs : IsEntrySupport (Cubes.box x₀ ℓv) 0 (fun i y ↦ V.gauge u i y ≠ V' i y) := by
+    refine ⟨?_, fun {_} hy hn ↦ hn (hen _ hy)⟩
+    intro i y hn
+    by_contra! he
+    apply hn
+    rw [GField.gauge, hu y he.1, hu _ he.2, one_mul, inv_one, mul_one, hoff _ _ he.1 he.2]
   have hp' : ∀ y μ, 0 < μ → (∃ w ∈ plaqCorners y 0 μ, w ∈ Cubes.box x₀ ℓv) →
       (plaqDev (V.gauge u) (y, 0, μ) : ℝ) ≤ ε ∧ (plaqDev V' (y, 0, μ) : ℝ) ≤ ε := by
     intro y μ hμ hc
@@ -273,8 +205,8 @@ theorem GField.hsDist_gauge_le_of_boxEntry :
     exact hp y μ hμ hc
   rw [show 2 * ℓ * (ℓ + 1) * ε = ℓ * (ℓ * (2 * ε) + 2 * ε) by ring]
   rcases eq_or_ne ν 0 with rfl | hν
-  · exact (axial_le hℓm hoff' hen hε hp' x).trans (by gcongr <;> apply hℓ)
-  · refine (transverse_le hℓm hoff' hen hε hp' (Fin.pos_iff_ne_zero.mpr hν) x).trans ?_
+  · exact (axial_le hℓm hs hε hp' x).trans (by gcongr <;> apply hℓ)
+  · refine (transverse_le hℓm hs hε hp' (Fin.pos_iff_ne_zero.mpr hν) x).trans ?_
     gcongr
     · exact hℓ 0
     · exact le_add_of_nonneg_of_le (by positivity) le_rfl

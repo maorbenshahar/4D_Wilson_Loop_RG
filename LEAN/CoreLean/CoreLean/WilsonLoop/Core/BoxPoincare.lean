@@ -2,6 +2,7 @@ import CoreLean.AxialPoincare
 import CoreLean.AxialRegular
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.ShellForest
+import CoreLean.WilsonLoop.Lattice.BoxEntry
 import CoreLean.WilsonLoop.Lattice.Circulation
 
 /-!
@@ -255,31 +256,18 @@ private theorem sum_norm_sq_le_of_step {G : Type*} [AddCommGroup G] [Fintype G]
     (h : ∀ x, f x ≠ 0 → r x < ℓ ∧ (f (x + d) ≠ 0 → r (x + d) < r x) ∧
       f x - f (x + d) = g x) :
     ∑ x, ‖f x‖ ^ 2 ≤ (ℓ : ℝ) ^ 2 * ∑ x, ‖g x‖ ^ 2 := by
-  have line (n : ℕ) (x : G) (hx : f x ≠ 0 → r x < n) :
-      ∃ k ≤ n, f x = ∑ i ∈ range k, g (x + i • d) := by
-    induction n generalizing x with
-    | zero =>
-      have hz : f x = 0 := by
-        by_contra hn
-        exact Nat.not_lt_zero _ (hx hn)
-      exact ⟨0, le_rfl, by simp [hz]⟩
-    | succ n ih =>
-      by_cases hz : f x = 0
-      · exact ⟨0, Nat.zero_le _, by simp [hz]⟩
-      obtain ⟨-, hr, he⟩ := h x hz
-      obtain ⟨k, hk, hsum⟩ := ih (x + d) fun hy ↦ (hr hy).trans_le (Nat.le_of_lt_succ (hx hz))
-      refine ⟨k + 1, Nat.succ_le_succ hk, ?_⟩
-      rw [sub_eq_iff_eq_add.mp he, hsum, sum_range_succ']
-      simp only [succ_nsmul', ← add_assoc, zero_smul, add_zero, add_comm (g x)]
+  have line (x : G) : ‖f x‖ ≤ ∑ i ∈ range ℓ, ‖g (x + i • d)‖ := by
+    refine BoxEntry.le_sum_of_line_steps d r (fun z ↦ ‖f z‖) (fun z ↦ ‖g z‖)
+      (fun _ ↦ norm_nonneg _) ?_ x
+    simp only [norm_ne_zero_iff]
+    intro z hz
+    obtain ⟨hlt, hr, he⟩ := h z hz
+    exact ⟨hlt, hr, by rw [← he]; exact norm_le_norm_add_norm_sub' _ _⟩
   calc
     ∑ x, ‖f x‖ ^ 2 ≤ ∑ x, (ℓ : ℝ) * ∑ i ∈ range ℓ, ‖g (x + i • d)‖ ^ 2 := by
-      refine sum_le_sum fun x _ ↦ ?_
-      obtain ⟨k, hk, he⟩ := line ℓ x fun hx ↦ (h x hx).1
-      rw [he]
-      refine (Cochain.norm_sum_sq_le (fun i ↦ g (x + i • d)) k).trans ?_
-      exact mul_le_mul (by exact_mod_cast hk)
-        (sum_le_sum_of_subset_of_nonneg (range_mono hk) fun _ _ _ ↦ sq_nonneg _)
-        (sum_nonneg fun _ _ ↦ sq_nonneg _) (by positivity)
+      refine sum_le_sum fun x _ ↦ (pow_le_pow_left₀ (norm_nonneg _) (line x) 2).trans ?_
+      simpa only [card_range] using
+        sq_sum_le_card_mul_sum_sq (s := range ℓ) (f := fun i ↦ ‖g (x + i • d)‖)
     _ = (ℓ : ℝ) ^ 2 * ∑ x, ‖g x‖ ^ 2 := by
       have shift (i : ℕ) : ∑ x, ‖g (x + i • d)‖ ^ 2 = ∑ x, ‖g x‖ ^ 2 :=
         Equiv.sum_comp (Equiv.addRight (i • d)) (fun x ↦ ‖g x‖ ^ 2)
@@ -291,32 +279,10 @@ private theorem sum_norm_sq_le_of_step {G : Type*} [AddCommGroup G] [Fintype G]
 section Entry
 
 variable {B : Fin 4 × Site m → E} {ℓ : ℕ}
-  (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
-  (hentry : ∀ x ∈ Cubes.box x₀ ℓv, B (0, x - unit m 0) = 0)
+  (hs : IsEntrySupport (Cubes.box x₀ ℓv) 0 (fun ν x ↦ B (ν, x) ≠ 0))
 
-include hsupp in
-/-- A nonzero transverse bond has its zeroth coordinate in the box
-(Core, `lem:box-gauges`(iii)). -/
-private theorem transverse_coord_lt {ν : Fin 4} (hν : ν ≠ 0) {x : Site m}
-    (hx : B (ν, x) ≠ 0) : (x 0 - x₀ 0).val < ℓv 0 := by
-  rcases hsupp _ hx with h | h
-  · exact mem_box_iff_val.mp h 0
-  · simpa [unit, hν.symm] using mem_box_iff_val.mp h 0
+include hs
 
-include hsupp hentry in
-/-- Nonzero bonds in direction `0` start in the box and leave its upper face
-(Core, `lem:box-gauges`(iii)). -/
-private theorem exit_coord {x : Site m} (hx : B (0, x) ≠ 0) :
-    x ∈ Cubes.box x₀ ℓv ∧ ℓv 0 ≤ ((x + unit m 0) 0 - x₀ 0).val := by
-  have hout : x + unit m 0 ∉ Cubes.box x₀ ℓv := fun h ↦
-    hx (by simpa using hentry _ h)
-  have hin : x ∈ Cubes.box x₀ ℓv := (hsupp _ hx).resolve_right hout
-  refine ⟨hin, le_of_not_gt fun h ↦ hout (mem_box_iff_val.mpr fun i ↦ ?_)⟩
-  rcases eq_or_ne i 0 with rfl | hi
-  · exact h
-  · simpa [unit, hi] using mem_box_iff_val.mp hin i
-
-include hsupp hentry in
 /-- Step towards the lower face in direction `0`. Both longitudinal sides of the
 plaquette vanish, so each step costs one circulation (Core, `lem:box-gauges`(iii)). -/
 private theorem transverse_sum_le (hℓm : ℓv 0 < m) (hℓ : ℓv 0 ≤ ℓ)
@@ -329,23 +295,12 @@ private theorem transverse_sum_le (hℓm : ℓv 0 < m) (hℓ : ℓv 0 ≤ ℓ)
   refine sum_norm_sq_le_of_step (-unit m 0) (fun x ↦ (x 0 - x₀ 0).val)
     (fun x ↦ B (ν, x)) (fun x ↦ c (x - unit m 0)) ?_
   intro x hx
-  have hx₀ := transverse_coord_lt hsupp hν hx
+  obtain ⟨hlt, hr, ha, hb⟩ := hs.transverse_step mem_box_iff_val hℓm hν hx
   rw [← sub_eq_add_neg]
-  refine ⟨hx₀.trans_le hℓ, fun hy ↦ ?_, ?_⟩
-  · have hy₀ := transverse_coord_lt hsupp hν hy
-    have he := val_add_unit_sub ((Nat.succ_le_of_lt hy₀).trans_lt hℓm) 0
-    rw [sub_add_cancel, ite_eq_left rfl] at he
-    omega
-  · have hz (z : Site m) (hz : (z 0 - x₀ 0).val < ℓv 0) : B (0, z - unit m 0) = 0 := by
-      by_contra hn
-      have he := (exit_coord hsupp hentry hn).2
-      rw [sub_add_cancel] at he
-      exact hz.not_ge he
-    have hν₀ : ((x + unit m ν) 0 - x₀ 0).val < ℓv 0 := by simpa [unit, hν.symm] using hx₀
-    simp only [c, circG, Function.curry_apply, sub_add_cancel, hz x hx₀,
-      sub_add_eq_add_sub, hz _ hν₀, zero_add, sub_zero]
+  refine ⟨hlt.trans_le hℓ, hr, ?_⟩
+  simp only [c, circG, Function.curry_apply, sub_add_cancel, not_ne_iff.mp ha,
+    sub_add_eq_add_sub, not_ne_iff.mp hb, zero_add, sub_zero]
 
-include hsupp hentry in
 /-- Step towards the upper face in direction `1`. Above the box the transverse side
 vanishes, leaving a circulation and the lower transverse side (Core, `lem:box-gauges`(iii)). -/
 private theorem exit_sum_le (hℓm : ℓv 1 < m) (hℓ : ℓv 1 ≤ ℓ) :
@@ -354,16 +309,8 @@ private theorem exit_sum_le (hℓm : ℓv 1 < m) (hℓ : ℓv 1 ≤ ℓ) :
   refine sum_norm_sq_le_of_step (unit m 1) (fun x ↦ ℓv 1 - 1 - (x 1 - x₀ 1).val)
     (fun x ↦ B (0, x)) (fun x ↦ circG (Function.curry B) 0 1 x + B (1, x)) ?_
   intro x hx
-  obtain ⟨hin, hout⟩ := exit_coord hsupp hentry hx
-  have hlt := mem_box_iff_val.mp hin 1
-  refine ⟨by omega, fun hy ↦ ?_, ?_⟩
-  · have hy₁ := mem_box_iff_val.mp (exit_coord hsupp hentry hy).1 1
-    rw [val_add_unit_sub ((Nat.succ_le_of_lt hlt).trans_lt hℓm), ite_eq_left rfl] at hy₁ ⊢
-    omega
-  · have hz : B (1, x + unit m 0) = 0 := by
-      by_contra hn
-      exact hout.not_gt (transverse_coord_lt hsupp one_ne_zero hn)
-    simp [circG, hz]
+  obtain ⟨-, hlt, hr, he⟩ := hs.exit_step mem_box_iff_val hℓm one_ne_zero hx
+  exact ⟨hlt.trans_le hℓ, hr, by simp [circG, not_ne_iff.mp he]⟩
 
 end Entry
 
@@ -393,6 +340,8 @@ theorem entry_poincare_box {B : Fin 4 × Site m → E} {ℓ : ℕ}
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (hentry : ∀ x ∈ Cubes.box x₀ ℓv, B (0, x - unit m 0) = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curlSum B := by
+  have hs : IsEntrySupport (Cubes.box x₀ ℓv) 0 (fun ν x ↦ B (ν, x) ≠ 0) :=
+    ⟨fun {_ _} hx ↦ hsupp _ hx, fun {_} hx hn ↦ hn (hentry _ hx)⟩
   let C := circG (Function.curry B) 0
   let F (ν : Fin 4) := ∑ x, ‖B (ν, x)‖ ^ 2
   let D (ν : Fin 4) := ∑ x, ‖C ν x‖ ^ 2
@@ -402,13 +351,13 @@ theorem entry_poincare_box {B : Fin 4 × Site m → E} {ℓ : ℕ}
   have hD₁ : D 1 ≤ T :=
     single_le_sum (f := D) (fun ν _ ↦ hD ν) (mem_erase.mpr ⟨one_ne_zero, mem_univ _⟩)
   have hν (ν : Fin 4) (h : ν ≠ 0) : F ν ≤ (ℓ : ℝ) ^ 2 * D ν :=
-    transverse_sum_le hsupp hentry hm₀ h₀ h
+    transverse_sum_le hs hm₀ h₀ h
   have htrans : ∑ ν ∈ univ.erase 0, F ν ≤ (ℓ : ℝ) ^ 2 * T := by
     unfold T
     rw [mul_sum]
     exact sum_le_sum fun ν h ↦ hν ν (mem_erase.mp h).1
   have hexit : F 0 ≤ (ℓ : ℝ) ^ 2 * (2 * (T + (ℓ : ℝ) ^ 2 * T)) := by
-    refine (exit_sum_le hsupp hentry hm₁ h₁).trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
+    refine (exit_sum_le hs hm₁ h₁).trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
     calc
       _ ≤ ∑ x, 2 * (‖C 1 x‖ ^ 2 + ‖B (1, x)‖ ^ 2) := by
         refine sum_le_sum fun x _ ↦ ?_
