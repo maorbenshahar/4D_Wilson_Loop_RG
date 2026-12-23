@@ -70,6 +70,7 @@ of the failing bonds, which is the field `fail` of a `StepChoice`; the set forme
 
 ## Main results
 
+* `Label.gaugePoints_eq_pointsIn` identifies the gauge fixing points with the points in `D₂`.
 * `CoreLean.WilsonLoop.Label.newΩ_subset_D₃`, `.D₃_subset_D₂`, `.D₂_subset_D₁`:
   `Ω_{n+1} ⊂ D₃ ⊂ D₂ ⊂ D₁`.
 * `CoreLean.WilsonLoop.Label.distGE_newΩ_Z`, `.distGE_newΩ_Q`, `.distGE_newΩ_P`,
@@ -277,6 +278,14 @@ def D₂ : Finset (C.r (ord + 1) hk).Idx :=
 /-- `𝖯¹ = D₂^{(n+1)}`: the points of `T^{(n+1)}` in `D₂` (Core, `def:step-regions`(ii)). -/
 def gaugePoints : Finset (C.cells (ord + 1) hk).Idx :=
   univ.filter fun y => (C.cells (ord + 1) hk).centre y ∈ (C.r (ord + 1) hk).unionSites (ℓ.D₂ hk P)
+
+variable {P} in
+/-- The points `𝖯¹` of the gauge fixing are the points of `T^{(n+1)}` in `D₂`
+(`def:step-regions`(ii)). -/
+theorem gaugePoints_eq_pointsIn :
+    ℓ.gaugePoints hk P =
+      (C.cells (ord + 1) hk).pointsIn ((C.r (ord + 1) hk).unionSites (ℓ.D₂ hk P)) :=
+  rfl
 
 /-- **The points `𝖯¹ \ Ω_{n+1}`** (Core, `def:step-weights`(i)): the points of `T^{(n+1)}` in `D₂`
 whose cells do not lie in a region `Ω` (for `Ω = Ω_{n+1}`). -/

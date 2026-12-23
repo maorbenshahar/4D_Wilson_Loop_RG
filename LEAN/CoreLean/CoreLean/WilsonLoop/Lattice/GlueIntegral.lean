@@ -28,8 +28,6 @@ sizes `cellNum n` and `L · cellNum (n + 1)` are equal only propositionally.
 * `CoreLean.WilsonLoop.GField.integral_glue_union`,
   `CoreLean.WilsonLoop.GField.integral_glue_eq_integral_sdiff`: Fubini for a disjoint union of
   bonds, and for a subset of the bonds and its complement in them.
-* `CoreLean.WilsonLoop.GField.cast_glue_mem_extensions` and `GField.cast_glue_of_mem` describe
-  the transported field off and on the selected bonds.
 * `CoreLean.WilsonLoop.GField.integral_glue_cast`,
   `CoreLean.WilsonLoop.GField.integrable_glue_cast_iff`: the integral over the values on a set of
   bonds, and the integrability, along an equality of sizes.
@@ -92,23 +90,6 @@ variable {n n' : ℕ} (h : n = n') {B : Finset (Fin 4 × Site n)} {B' : Finset (
   (hB : ∀ b, (b.1, b.2.cast h) ∈ B' ↔ b ∈ B) (μ : Measure G.carrier) {E : Type*}
   [NormedAddCommGroup E]
 include hB
-
-/-- Transporting a glued field back along an equality of lattice sizes gives an extension
-of the original field on the corresponding bonds (Core, `eq:step-field`). -/
-theorem cast_glue_mem_extensions (v : B' → G.carrier) (V : GField G n) :
-    (glue B' v (V.cast h)).cast h.symm ∈ extensions B V := by
-  subst h
-  obtain rfl : B' = B := Finset.ext fun b ↦ hB b
-  exact glue_mem_extensions _ v V
-
-omit hB in
-/-- At a bond transported into `B'`, the glued field transported back takes the prescribed
-value (Core, `eq:step-field`). -/
-theorem cast_glue_of_mem {v : B' → G.carrier} {V : GField G n'} {μ : Fin 4} {x : Site n}
-    (hb : (μ, x.cast h) ∈ B') :
-    (glue B' v V).cast h.symm μ x = v ⟨_, hb⟩ := by
-  subst h
-  exact glue_of_mem hb
 
 /-- **The integral over the values on a set of bonds along an equality of sizes**: if `B'` is the
 set of the bonds of `B` transported along `n = n'`, the integral over the values on `B` of a

@@ -74,7 +74,7 @@ theorem integral_setIntegral_finsetSum {ι : Type*} (S : Finset ι) (hs : Measur
 
 /-- If `g` agrees with a finite sum on a measurable set of a product, its iterated integral
 over the sections equals the sum of the iterated integrals. Only the summands need to be
-integrable on the set. Used for both sums in the Core's `eq:step-identity` and `eq:step-term`. -/
+integrable on the set. -/
 theorem integral_setIntegral_eq_sum {ι : Type*} (S : Finset ι) (hs : MeasurableSet s)
     {g : α → β → E} {f : ι → α × β → E}
     (hg : ∀ x y, (x, y) ∈ s → g x y = ∑ i ∈ S, f i (x, y))
