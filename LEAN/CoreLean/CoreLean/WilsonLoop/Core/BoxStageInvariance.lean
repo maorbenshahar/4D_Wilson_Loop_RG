@@ -41,10 +41,9 @@ neither are `χ'` and `χ_{h,1/2}`.
 * **No case distinction at `n₀`.**  For `n₀ < j < n` the set `𝖯'_j` meets `X \ Ω_j`, and `ũ`
   moves data in the box `Λ_X`.  It moves none which the factor reads: the argument above holds for
   every `j < n` alike.
-* **No uniqueness of the gauge of the tree.**  The invariance needs neither that `Λ_X` does not wrap
-  around the torus nor the hypotheses of `thm:minimiser` on the sequence localised to `Y_h`: the
-  data on `T^r_0` are fixed, so the gauge of (iv), unique or not, is the same transformation, and
-  the minimiser `U_{h,1/2}` is a function of data which do not change.
+* **No uniqueness of the gauge of the tree.** Membership in the layers follows from the box
+  geometry supplied by `IsSmallOld` (`boxTree_subset_layerBonds`). The data on `T^r_0` are fixed,
+  so the gauge of (iv) is unchanged. The minimiser `U_{h,1/2}` is also a function of fixed data.
 * **The Core's argument** for (iii) ("formed from the plaquettes of the configurations and from the
   regularity of the data, which are invariant by (i)") speaks of the configurations of the cascade.
   For `χ' χ_{h,1/2}` the argument here is simpler and different: the factor reads nothing that
@@ -78,9 +77,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 theorem boxShell_sub_eq_reducedRegion {P : OperationParams} (X : Finset (C.pi n ℓ.ord_le).Idx)
     {i : ℕ} (hhi : P.oldOrder n ≤ i) (hin : i < n) :
     ℓ.boxShell P X (n - i) = ℓ.reducedRegion P X (i + 1) := by
-  rw [boxShell_of_pos_of_le ℓ X (by omega) (by unfold OperationParams.oldOrder at hhi; omega)]
-  congr 1
-  omega
+  simpa only [Nat.succ_eq_add_one, Nat.add_sub_add_right] using
+    (boxShell_succ_sub_eq_reducedRegion (ℓ := ℓ) (X := X) (Nat.lt_succ_of_le hhi) hin)
 
 namespace IsSmallOld
 
@@ -88,10 +86,8 @@ variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.Is
 include hX
 
 /-- **The bonds of `T^r_0` of a scale `i < n` lie within `Z''_{i+1}`** (Core,
-`def:box-fluctuation`(iii) and the remark after it): for `q = n - i ≥ 1`, the bonds of the tree of
-`(P_q, P_{q+1})` join points of `P_q = Z''_{i+1}`, and the bond `e_{q+1}`, which has an end in
-`P_{q+1} = Z''_i`, has its other end in `P_q`, by the margin `27 M a_i` between `Z''_i` and the
-complement of `Z''_{i+1}` (`lem:reduced-regions`(iii)). -/
+`def:box-fluctuation`(iii) and the remark after it). They have both ends in `X` and, as bonds
+of the layer `i`, neither end in `Ω''_{i+1}`. -/
 theorem boxTree_subset_bondsWithin_reducedRegion (hL : 28 ≤ C.L) (R : SignedPerm (Fin 4)) {i : ℕ}
     (hi : i ≤ C.k) (hin : i < n) :
     ℓ.boxTree P X R i hi ⊆ C.bondsWithin i hi (ℓ.reducedRegion P X (i + 1)) := by
@@ -99,33 +95,16 @@ theorem boxTree_subset_bondsWithin_reducedRegion (hL : 28 ≤ C.L) (R : SignedPe
   by_cases hih : P.oldOrder n ≤ i ∧ i ≤ n
   swap
   · simp [boxTree_eq_empty_of_not hih] at hb
-  set h := (LatticeSymm.ofSignedPerm R : LatticeSymm (C.cellNum i))
-  rcases (mem_boxTree hih.1 hih.2).1 hb with hT | ⟨rfl, -⟩ | ⟨hhi, hR⟩
-  · have key : ∀ y ∈ bondEnds b, (C.cells i hi).centre y ∈ ℓ.reducedRegion P X (i + 1) := by
-      intro y hy
-      have hy' : h.site y ∈ bondEnds (h.imageBond b) := by
-        rw [h.bondEnds_imageBond]
-        exact Sym2.mem_map.2 ⟨y, hy, rfl⟩
-      have hP : h.site y ∈ ℓ.boxPointsImage P X R i hi (n - i) := by
-        rcases Sym2.mem_iff.1 hy' with e | e <;> rw [e]
-        · exact (mem_sdiff.1 (fst_mem_of_mem_shellTree hT)).1
-        · exact (mem_sdiff.1 (add_unit_mem_of_mem_shellTree hT)).1
-      rw [← boxShell_sub_eq_reducedRegion X hih.1 hin]
-      exact mem_boxPoints.1 (h.site_mem_image_site.1 hP)
-    exact Scales.mem_bondsWithin.2 ⟨key _ (Sym2.mem_mk_left _ _), key _ (Sym2.mem_mk_right _ _)⟩
-  · exact absurd hin (lt_irrefl _)
-  · obtain ⟨y', hy', hyQ⟩ := exists_mem_bondEnds_of_mem_axialRoot hR
-    obtain ⟨y, hy, hyP⟩ := h.exists_mem_bondEnds_of_mem_image hy' hyQ
-    have hshell : ℓ.boxShell P X (n - i + 1) = ℓ.reducedRegion P X i := by
-      have := boxShell_sub_eq_reducedRegion (ℓ := ℓ) (P := P) X (i := i - 1) (by omega) (by omega)
-      rwa [show n - (i - 1) = n - i + 1 by omega, Nat.sub_add_cancel (by omega : 1 ≤ i)] at this
-    have hM : 0 < C.M := pow_pos C.L_pos C.eM
-    refine Scales.bondsMeeting_subset_bondsWithin hi (hX.reducedRegion_subset_succ hhi.le)
-      (hX.distGE_reducedRegion_succ hL hhi hin)
-      (Nat.le_add_right_of_le (Nat.le_mul_of_pos_left _ (Nat.mul_pos (by norm_num) hM)))
-      (Scales.mem_bondsMeeting_of_mem_bondEnds hy ?_)
-    rw [← hshell]
-    exact mem_boxPoints.1 hyP
+  have hmem := hX.boxTree_subset_layerBonds hL R i hi hb
+  rw [DomainSeq.mem_layerBonds, stageSeq_Ω, stageΩ_depth hX.isActive.depth_lt.le,
+    stageΩ_depth hX.isActive.depth_lt.le] at hmem
+  obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.mp
+    (hX.bondsMeeting_treatedBox_subset_bondsWithin hi hin.le
+      (hX.boxTree_subset_bondsMeeting R i hi hb))
+  have hj := Nat.lt_succ_of_le hih.1
+  exact Scales.mem_bondsWithin.mpr
+    ⟨not_not.mp (mt (mem_reducedΩ_iff_of_mem_unionSites hj hx).mpr hmem.2.1),
+      not_not.mp (mt (mem_reducedΩ_iff_of_mem_unionSites hj hy).mpr hmem.2.2)⟩
 
 end IsSmallOld
 
@@ -147,10 +126,8 @@ theorem stageBlockGauge_eq_one_of_mem_reducedRegion {j : ℕ} {hj : j < n}
   rcases lt_or_ge j (P.oldOrder n) with hjh | hjh
   · exact stageBlockGauge_eq_one_of_lt_oldOrder hjh u x
   refine stageBlockGauge_eq_one_of_notMem hX u fun h ↦ ?_
-  rw [reducedΩ_of_oldOrder_lt (by omega)] at h
-  rcases mem_union.1 h with h | h
-  · exact (mem_sdiff.1 h).2 (hX.reducedRegion_subset_unionSites _ hx)
-  · exact (mem_sdiff.1 h).2 hx
+  exact (mem_reducedΩ_iff_of_mem_unionSites (Nat.lt_succ_of_le hjh)
+    (hX.reducedRegion_subset_unionSites _ hx)).mp h hx
 
 /-- **`ũ` is `id` on `W_h^{∼3}`**, for every `j < n` (Core, `lem:stage-invariance`,
 `def:box-fluctuation`(v)): `W_h^{∼3} = Z''_{h+1} ⊂ Z''_{j+1}` for `h ≤ j`

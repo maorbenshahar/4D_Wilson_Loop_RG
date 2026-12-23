@@ -16,13 +16,13 @@ definition says that the result `T^r_0` is a spanning tree of the points of the 
 proves it for any nested boxes with sufficient margins, and concludes that a gauge transformation of
 these points is determined by the values of the transformed data on the bonds of the tree.
 
-The proof: each layer has a tree with one root (`exists_rootedForest_pullbackBonds_shellTree`).  The
+The proof: each shell gives a tree on the fine sites of its layer (`isEdgeTree_layer`).  The
 bond which enters `Q_i` joins a point of the layer `i` to the first point of `T^{(i)}` in `Q_i`.
 This is also a point of `T^{(i-1)}`, and by the margin it is not in `Q_{i-1}`, so it is a point of
 the layer `i - 1`.  So every tree is linked to the next one, the outermost to the outside, and trees
-linked in this way form a forest (`EdgeForest.nonempty_iUnion`).  The link does not end at the root
-of the layer `i - 1` in general, so that the parents in the whole tree are not those in the trees of
-the layers; this is why the criterion by connectedness and the number of bonds is used.
+linked in this way form a forest (`IsEdgeTree.nonempty_edgeForest_iUnion`). The link need not end
+at the root of layer `i - 1`. The proof uses connectivity and the number of bonds so that the
+parents in the whole tree may differ from those in the individual layers.
 
 ## Main definitions
 
@@ -38,6 +38,10 @@ the layers; this is why the criterion by connectedness and the number of bonds i
   joins a point of its layer to a point outside the box.
 * `CoreLean.WilsonLoop.Scales.IsLayerBoxes.exists_link`: each layer has a unique link to the next
   layer or to the outside of the outermost box.
+* `CoreLean.WilsonLoop.Scales.IsLayerBoxes.exists_link_eq`: an inner link joins consecutive layers.
+* `CoreLean.WilsonLoop.Scales.IsLayerBoxes.isEdgeTree_layer`: the shell spans its layer.
+* `CoreLean.WilsonLoop.Scales.IsLayerBoxes.ends_of_mem_layerTree`: a tree bond meets its layer
+  and stays in its outer box below the top scale.
 * `CoreLean.WilsonLoop.Scales.IsLayerBoxes.nonempty_edgeForest`: the tree of the layers is a tree
   which spans the points of the layers.
 * `CoreLean.WilsonLoop.Data.existsUnique_gauge_eq`: a forest of bonds of the scales `i ≤ k` fixes
@@ -314,6 +318,27 @@ theorem exists_rootBond_eq {i j : ℕ} (hi : h ≤ i) (hij : i ≤ j) (hji : j �
       (hbe ▸ Sym2.mem_mk_left _ _)).trans ?_)
   exact (S.cells_side j hj).trans_le (Nat.pow_le_pow_right S.L_pos hji)
 
+/-- The link `e_q` for `q = n - i ≥ 1` joins a point of layer `i` to a point of layer `i + 1`
+(Core, remark after `def:box-fluctuation`). The outer end lies in `Q (i + 2)` by the margin of
+the layer of scale `i + 1`. -/
+theorem exists_link_eq {i : ℕ} (hi : h ≤ i) (hin : i < n) (hj : i + 1 ≤ S.k)
+    (R : LatticeSymm (S.cellNum (i + 1))) :
+    ∃ b, R.pullbackBonds
+        (axialRoot (((S.cells (i + 1) hj).pointsIn (Q (i + 1))).image R.site)) = {b} ∧
+      ∃ x ∈ S.layer Q i ((Nat.le_succ i).trans hj), ∃ y ∈ S.layer Q (i + 1) hj,
+        LowBond.ends (S := S) ⟨⟨i + 1, hj⟩, b⟩ = s(x, y) := by
+  obtain ⟨b, hb, x, hx, y, hy, hxy⟩ :=
+    H.exists_rootBond_eq hi (Nat.le_succ i) le_rfl hin hj R
+  refine ⟨b, hb, x, hx, y, ?_, hxy⟩
+  rw [LowBond.ends_mk] at hxy
+  obtain ⟨u, hu, rfl⟩ := Sym2.mem_map.mp (hxy.symm ▸ Sym2.mem_mk_left x y :
+    x ∈ (bondEnds b).map (S.cells (i + 1) hj).centre)
+  obtain ⟨v, hv, rfl⟩ := Sym2.mem_map.mp (hxy.symm ▸ Sym2.mem_mk_right _ y :
+    y ∈ (bondEnds b).map (S.cells (i + 1) hj).centre)
+  refine ⟨v, mem_sdiff.mpr ⟨?_, fun h ↦ hy (CubeGrid.mem_pointsIn.mp h)⟩, rfl⟩
+  exact H.isInteriorIn (by omega) hin hj b u hu (CubeGrid.mem_pointsIn.mpr (mem_layer.mp hx).2.1)
+    v hv
+
 /-- **The bond which links the tree of the layer of the scale `i` to the rest** (Core,
 `def:box-fluctuation`(iii)): the one bond at the root of `Q (i + 1)`, of the scale `i + 1` for
 `i < n` (the bond `e_q`, `q = n - i`) and of the scale `n` for `i = n`.  It joins a point of the
@@ -339,22 +364,50 @@ theorem exists_link (R : ∀ i, LatticeSymm (S.cellNum i)) {i : ℕ} (hi : h ≤
 
 /-- **The tree of one layer**, in the fine sites: the bonds of `shellTree` for the points of
 `T^{(i)}` in `Q (i + 1)` and `Q i` form a tree which spans the layer of the scale `i`. -/
-theorem exists_edgeForest_layer {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) (hik : i ≤ S.k)
+theorem isEdgeTree_layer {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) (hik : i ≤ S.k)
     (R : LatticeSymm (S.cellNum i)) :
-    ∃ r ∈ S.layer Q i hik, Nonempty (EdgeForest LowBond.ends (S.layer Q i hik \ {r})
+    IsEdgeTree LowBond.ends (S.layer Q i hik)
       ((fun b ↦ (⟨⟨i, hik⟩, b⟩ : S.LowBond)) '' ↑(R.pullbackBonds (shellTree
         (((S.cells i hik).pointsIn (Q (i + 1))).image R.site)
-        (((S.cells i hik).pointsIn (Q i)).image R.site))))) := by
+        (((S.cells i hik).pointsIn (Q i)).image R.site)))) := by
   have hA := H.isUnion_outer hi hin hik
   have hB := H.isUnion_inner i hi hin hik
-  obtain ⟨r, hr, ⟨F⟩⟩ := exists_rootedForest_pullbackBonds_shellTree R
+  have hT := isEdgeTree_pullbackBonds_shellTree R
     (hA.isBox_pointsIn (H.isBox (i + 1) (by omega) (by omega)))
     (hA.inShortBox_pointsIn (H.inShortBox_of_le (by omega) (by omega)))
     (hB.isBox_pointsIn (H.isBox i hi (by omega)))
     (hB.pointsIn_nonempty (H.nonempty_of_le hi (by omega)))
     (H.isInteriorIn hi hin hik)
-  exact ⟨_, ⟨r, hr, rfl⟩, F.nonempty_map_sdiff_singleton
-    (S.cells i hik).centre_injective fun b _ ↦ LowBond.ends_mk hik b⟩
+  exact hT.map (S.cells i hik).centre_injective fun b _ ↦ LowBond.ends_mk hik b
+
+/-- The rooted form of the shell tree of `def:box-fluctuation`(ii) on the fine sites. -/
+theorem exists_edgeForest_layer {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) (hik : i ≤ S.k)
+    (R : LatticeSymm (S.cellNum i)) :
+    ∃ r ∈ S.layer Q i hik, Nonempty (EdgeForest LowBond.ends (S.layer Q i hik \ {r})
+      ((fun b ↦ (⟨⟨i, hik⟩, b⟩ : S.LowBond)) '' ↑(R.pullbackBonds (shellTree
+        (((S.cells i hik).pointsIn (Q (i + 1))).image R.site)
+        (((S.cells i hik).pointsIn (Q i)).image R.site))))) :=
+  (H.isEdgeTree_layer hi hin hik R).exists_edgeForest
+
+/-- A tree bond meets its layer and, below the top scale, has both ends in the outer box
+(Core, remark after `def:box-fluctuation`). The root bond at the top can leave the box. -/
+theorem ends_of_mem_layerTree {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) {hik : i ≤ S.k}
+    {R : ∀ j, LatticeSymm (S.cellNum j)} {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.layerTree h n Q R i hik) :
+    ∃ x ∈ S.layer Q i hik, ∃ y, LowBond.ends (S := S) ⟨⟨i, hik⟩, b⟩ = s(x, y) ∧
+      (i < n → y ∈ Q (i + 1)) := by
+  rcases mem_layerTree.mp hb with hs | ⟨rfl, hr⟩ | ⟨hlt, hl⟩
+  · have hends := (H.isEdgeTree_layer hi hin hik (R i)).ends_mem _ ⟨b, hs, rfl⟩
+    exact ⟨_, hends _ (Sym2.mem_mk_left _ _), _, rfl,
+      fun _ ↦ (mem_layer.mp (hends _ (Sym2.mem_mk_right _ _))).2.1⟩
+  · obtain ⟨c, hc, x, hx, y, -, he⟩ := H.exists_rootBond_eq hi le_rfl (Nat.le_succ _) hin hik (R i)
+    rw [hc, mem_singleton] at hr
+    exact hr.symm ▸ ⟨x, hx, y, he, fun h ↦ (lt_irrefl _ h).elim⟩
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
+    obtain ⟨c, hc, x, hx, y, hy, he⟩ := H.exists_link_eq (by omega) hin hik (R _)
+    rw [hc, mem_singleton] at hl
+    exact hl.symm ▸ ⟨y, hy, x, he.trans Sym2.eq_swap,
+      fun _ ↦ H.mono hlt.le (Nat.le_succ _) (by omega) (mem_layer.mp hx).2.1⟩
 
 /-- **The tree of the layers of nested boxes is a tree** (Core, the remark after
 `def:box-fluctuation`): the trees of the layers with the bond at the root of the outermost one and
@@ -366,10 +419,9 @@ theorem nonempty_edgeForest (R : ∀ i, LatticeSymm (S.cellNum i)) :
   let ι := {i // h ≤ i ∧ i ≤ n}
   have : Finite ι := Set.finite_Icc h n
   have hk (i : ι) : i.1 ≤ S.k := i.2.2.trans H.le_k
-  choose r hr F using fun i : ι ↦ H.exists_edgeForest_layer i.2.1 i.2.2 (hk i) (R i)
   choose l hl x hx y hy hly using fun i : ι ↦ H.exists_link R i.2.1 i.2.2
-  have key := EdgeForest.nonempty_iUnion (e := LowBond.ends) (S := fun i : ι ↦ S.layer Q i (hk i))
-    (fun i ↦ (F i).some) hr (fun i ↦ Set.toFinite _) ?_ ?_ l (fun i ↦ n - i.1)
+  have key := IsEdgeTree.nonempty_edgeForest_iUnion
+    (fun i : ι ↦ H.isEdgeTree_layer i.2.1 i.2.2 (hk i) (R i)) ?_ l (fun i ↦ n - i.1)
     fun i ↦ ⟨x i, hx i, y i, hly i, fun j hyj ↦ ?_⟩
   · convert key using 2
     · ext x
@@ -396,10 +448,6 @@ theorem nonempty_edgeForest (R : ∀ i, LatticeSymm (S.cellNum i)) :
   · intro i j hij
     refine Set.disjoint_left.2 fun x hx hx' ↦ hij (Subtype.ext ?_)
     exact (H.le_of_mem_layer j.2.1 i.2.2 hx hx').antisymm (H.le_of_mem_layer i.2.1 j.2.2 hx' hx)
-  · rintro i _ ⟨b, hb, rfl⟩ x hx
-    rw [LowBond.ends_mk (hk i)] at hx
-    obtain ⟨y, hy, rfl⟩ := Sym2.mem_map.1 hx
-    exact ⟨y, mem_sdiff_of_mem_pullbackBonds_shellTree _ (mem_coe.1 hb) hy, rfl⟩
   · by_contra! hle
     have := i.2.2
     exact hy i (H.mono (j.2.1.trans (Nat.le_succ _)) (by omega) (by omega) (mem_layer.1 hyj).2.1)

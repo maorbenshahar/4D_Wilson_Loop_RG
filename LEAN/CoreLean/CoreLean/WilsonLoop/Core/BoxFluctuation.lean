@@ -59,6 +59,8 @@ box, and `χ'` tests that it is small.  This file defines these objects.
   length of a bond of the scale `n - q + 1` from the complement of `P_q`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isLayerBoxes_boxShell`: the sets `P_{N+1} ⊂ … ⊂ P_0` are
   nested boxes with the margins of `CoreLean.WilsonLoop.Scales.IsLayerBoxes`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.boxTree_subset_layerBonds`: every tree bond belongs
+  to the layer of its own scale in the last sequence.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.existsUnique_isBoxTreeGauge`: the gauge of
   (iv) exists and is unique if `Λ_X` does not wrap around the torus (which `IsSmallOld` gives,
   `IsSmallOld.inShortBox_treatedBox`), the remark after
@@ -161,6 +163,24 @@ theorem boxShell_of_depth_lt {q : ℕ} (hq : P.depth < q) :
     ℓ.boxShell P X q = ℓ.oldNbhd X (P.oldOrder n) 1 := by
   have h0 : q ≠ 0 := by omega
   simp [boxShell, h0, hq.not_ge]
+
+variable {ℓ P X} in
+/-- The intermediate boxes `Q i = P_{n+1-i}` are exactly `Z''_i` (Core, `def:box-fluctuation`).
+The bottom box is instead the enlarged neighbourhood of `W_h`. -/
+theorem boxShell_succ_sub_eq_reducedRegion {i : ℕ} (hi : P.oldOrder n < i) (hin : i ≤ n) :
+    ℓ.boxShell P X (n + 1 - i) = ℓ.reducedRegion P X i := by
+  unfold OperationParams.oldOrder at hi
+  rw [boxShell_of_pos_of_le ℓ X (by omega) (by omega)]
+  congr 1
+  omega
+
+variable {ℓ P X} in
+/-- In the component, above the old order, the reduced domain is the complement of the
+reduced region (Core, `eq:reduced-domains` and the remark after `def:box-fluctuation`). -/
+theorem mem_reducedΩ_iff_of_mem_unionSites {i : ℕ} (hi : P.oldOrder n < i) {x : Site C.size}
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) :
+    x ∈ ℓ.reducedΩ P X i ↔ x ∉ ℓ.reducedRegion P X i := by
+  simp [reducedΩ_of_oldOrder_lt hi, hx]
 
 /-- **The points of the lattice `T^{(i)}` in `P_q`** (Core, `def:box-fluctuation`). -/
 def boxPoints (i : ℕ) (hi : i ≤ C.k) (q : ℕ) : Finset (Site (C.cellNum i)) :=
@@ -633,11 +653,6 @@ theorem isLayerBoxes_boxShell :
   -- the three kinds of boxes
   have hfirst : ℓ.boxShell P X (n + 1 - P.oldOrder n) = ℓ.oldNbhd X (P.oldOrder n) 1 :=
     boxShell_of_depth_lt ℓ X (by omega)
-  have hmid : ∀ i, P.oldOrder n < i → i ≤ n →
-      ℓ.boxShell P X (n + 1 - i) = ℓ.reducedRegion P X i := fun i hi hin ↦ by
-    rw [boxShell_of_pos_of_le ℓ X (by omega) (by omega)]
-    congr 1
-    omega
   have hlast : ℓ.boxShell P X (n + 1 - (n + 1)) = ℓ.treatedBox P X := by
     rw [Nat.sub_self, boxShell_zero]
   refine ⟨by omega, ℓ.ord_le, fun i hi hin ↦ ?_, ?_, ?_, fun i hi hin hik ↦ ?_, ?_,
@@ -646,7 +661,8 @@ theorem isLayerBoxes_boxShell :
     · simpa only [hlast] using hX.isBox_treatedBox
     rcases hi.eq_or_lt with rfl | hi
     · simpa only [hfirst] using hX.isBox_oldNbhd le_rfl (by omega) 1
-    · simpa only [hmid i hi (by omega)] using hX.isBox_reducedRegion hi (by omega)
+    · simpa only [boxShell_succ_sub_eq_reducedRegion hi (by omega : i ≤ n)] using
+        hX.isBox_reducedRegion hi (by omega)
   · simpa only [hfirst] using
       (hX.inter_Z_nonempty le_rfl (by omega)).mono (inter_Z_subset_oldNbhd (by omega) 1)
   · simpa only [hlast] using hX.inShortBox_treatedBox
@@ -654,13 +670,59 @@ theorem isLayerBoxes_boxShell :
     · simp only [hfirst]
       exact (isUnion_oldNbhd (by omega) 1).of_dvd
         ((CubeSystem.cells_side_dvd_pi hik).trans (C.pi_side_dvd_r_of_le (Nat.le_succ _) _))
-    · simp only [hmid i hi hin]
+    · simp only [boxShell_succ_sub_eq_reducedRegion hi hin]
       exact (hX.isUnion_reducedRegion hi hin).of_dvd (CubeSystem.cells_side_dvd_pi hik)
   · simp only [hlast]
     exact hX.isUnion_treatedBox.of_dvd (CubeSystem.cells_side_dvd_pi ℓ.ord_le)
   · have key := hX.distGE_boxShell_succ hL (q := n - i) (by omega)
     rw [Nat.sub_sub_self hin, ← Nat.sub_add_comm hin, ← Nat.add_sub_add_right n 1 i] at key
     exact key.mono (Nat.le_succ _) Subset.rfl Subset.rfl
+
+include hX hL in
+/-- **Every bond of `T^r_0` belongs to the layer of its own scale in `𝐁^{(N)}`** (Core, remark
+after `def:box-fluctuation` and the convention after `def:sequence`). A bond of scale `i` meets
+`Ω''_i` and avoids `Ω''_{i+1}`. The link crossing into the next smaller box is counted at the
+outer scale. At `i = h` we only need `X ∖ Ω_h ⊆ W_h` from `lem:reduced-regions`(iii). -/
+theorem boxTree_subset_layerBonds (R : SignedPerm (Fin 4)) (i : ℕ) (hi : i ≤ C.k) :
+    ℓ.boxTree P X R i hi ⊆ (hX.stageSeq hL P.depth).layerBonds i hi := by
+  intro b hb
+  by_cases h : P.oldOrder n ≤ i ∧ i ≤ n
+  swap
+  · simp [boxTree_eq_empty_of_not h] at hb
+  rw [← layerTree_boxShell R hi h.1 h.2] at hb
+  obtain ⟨x, hx, y, hxy, hy⟩ := (hX.isLayerBoxes_boxShell hL).ends_of_mem_layerTree h.1 h.2 hb
+  obtain ⟨-, hxQ, hxQ'⟩ := Scales.mem_layer.mp hx
+  have hxX := hX.boxShell_subset_of_le (Nat.zero_le _) hxQ
+  rw [boxShell_zero] at hxX
+  have hxΩ : x ∈ ℓ.reducedΩ P X i := by
+    have hx' := hX.treatedBox_subset_unionSites hxX
+    rcases h.1.eq_or_lt with he | hlt
+    · subst i
+      rw [reducedΩ_of_le_oldOrder le_rfl]
+      rw [boxShell_of_depth_lt ℓ X (by
+        have := hX.isActive.depth_lt
+        unfold OperationParams.oldOrder
+        omega)] at hxQ'
+      by_contra hnot
+      exact hxQ' (oldNbhd_mono (Nat.zero_le 1)
+        (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.mpr ⟨hx', hnot⟩)))
+    · rw [boxShell_succ_sub_eq_reducedRegion hlt h.2] at hxQ'
+      exact (mem_reducedΩ_iff_of_mem_unionSites hlt hx').mpr hxQ'
+  have hout (z : Site C.size) (hz : i < n → z ∈ ℓ.boxShell P X (n + 1 - (i + 1))) :
+      z ∉ ℓ.reducedΩ P X (i + 1) := by
+    rcases h.2.eq_or_lt with he | hlt
+    · simp [reducedΩ_of_gt (by omega : n < i + 1)]
+    have hz' := hz hlt
+    have hi' : P.oldOrder n < i + 1 := Nat.lt_succ_of_le h.1
+    rw [boxShell_succ_sub_eq_reducedRegion hi' hlt] at hz'
+    exact fun hm ↦ (mem_reducedΩ_iff_of_mem_unionSites hi'
+      (hX.reducedRegion_subset_unionSites _ hz')).mp hm hz'
+  have hN := hX.isActive.depth_lt.le
+  rw [DomainSeq.mem_layerBonds, stageSeq_Ω, stageΩ_depth hN, stageΩ_depth hN]
+  change s((C.cells i hi).centre b.2, (C.cells i hi).centre (b.2 + unit _ b.1)) = s(x, y) at hxy
+  rcases Sym2.eq_iff.mp hxy with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
+  · exact ⟨Or.inl hxΩ, hout x (fun _ ↦ hxQ), hout y hy⟩
+  · exact ⟨Or.inr hxΩ, hout y hy, hout x (fun _ ↦ hxQ)⟩
 
 omit [CompactSpace G.carrier] in
 include hX hL in
