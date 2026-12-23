@@ -729,6 +729,7 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   -- `lem:r-integrals` and that they are terms of a fresh density.  It takes the place of
   -- `Density.rOperationMean` in `RunData.next`.
   have _ := @Density.IsRIntegralsSetting.isIntegratedOutSetting
+  have _ := @Density.IsIntegratedOutSetting.mulIntegrand
   have _ := @Density.complexIntegral_rCoreMean.{0}
   have _ := @Density.complexIntegral_rCoreMean_mulIntegrand.{0}
   have _ := @Density.toMeasure_rCoreMean_apply_univ

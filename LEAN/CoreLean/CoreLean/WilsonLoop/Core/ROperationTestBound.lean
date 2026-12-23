@@ -191,11 +191,11 @@ tests (`HistoryTests.le_labelTest_rLabel`).  The quantitative form of
 theorem isBigO_integrand_rOperationCoreTerm {P : ROperationParams} {hL : 28 ≤ C.L}
     {𝔫 : StageNumbers C G} {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
     {𝔱 : TransportRule G C.toScales} {ρ : t.label.RChoice}
-    (h : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
+    (h : t.HasFreshTests c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams) :
     (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (t.rOperationCoreTerm P hL 𝔫 r s c 𝔱 ρ).testFunction c := by
-  obtain ⟨M, hM₀, hM⟩ := h.exists_pos
+  obtain ⟨M, hM₀, hM⟩ := h.isBigO.exists_pos
   rw [isBigOWith_top] at hM
   obtain ⟨B, hB⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s ρ.treated
   refine isBigO_top.2 ⟨B * M, fun x ↦ ?_⟩
@@ -241,8 +241,8 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 /-- **The terms of `𝐑 F T ϱ` are dominated by their test functions** (Core, `lem:box-tests`,
 `def:density`(iv), at the next order) when the step carries a bounded factor: the
-terms of `T ϱ` are dominated by the tests of a fresh density (`isBigO_integrand_term_stepOpt`),
-the factor `F` keeps this (`CoreTerm.isBigO_integrand_mulFactor`), and the operation, with the
+terms of `T ϱ` are dominated by the tests of a fresh density (`hasFreshTests_term_stepOpt`),
+the factor `F` keeps this (`CoreTerm.HasFreshTests.mulFactor`), and the operation, with the
 stages of the constants, turns it into the domination by the new test functions
 (`CoreTerm.isBigO_integrand_rOperationCoreTerm`); the weight of the orientations is a constant. -/
 theorem isBigO_integrand_term_rOperationMean_mulFactor_stepOpt {σ : Option (ϱ.StepData c hk)}
@@ -254,8 +254,8 @@ theorem isBigO_integrand_term_rOperationMean_mulFactor_stepOpt {σ : Option (ϱ.
       ((((ϱ.stepOpt σ).mulFactor a).rOperationMean P hL (c.stageNumbers g) s c 𝔱).term
         p).testFunction c := by
   have h := CoreTerm.isBigO_integrand_rOperationCoreTerm (𝔱 := 𝔱) (r := p.2.1.extend) (s := s)
-    (hL := hL) (𝔫 := c.stageNumbers g) (CoreTerm.isBigO_integrand_mulFactor
-      (isBigO_integrand_term_stepOpt hσ P.toOperationParams p.1) a) rfl p.2.2.treatsSmallOld
+    (hL := hL) (𝔫 := c.stageNumbers g)
+    ((hasFreshTests_term_stepOpt hσ P.toOperationParams p.1).mulFactor a) rfl p.2.2.treatsSmallOld
   exact (h.mul_of_norm_le fun _ ↦ le_rfl).congr_left fun _ ↦ rfl
 
 end Density
