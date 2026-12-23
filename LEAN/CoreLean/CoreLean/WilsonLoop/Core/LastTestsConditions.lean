@@ -14,6 +14,8 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 ## Main statements
 
+* `AdmissibleConstants.eventually_forall_ref` transfers a condition at small coupling to
+  the reference couplings at every order of every admissible system.
 * `AdmissibleConstants.exists_box_background_conditions` proves the box part of
   `lem:last-tests-conditions`. A single positive bound on the last reference coupling gives
   `7 ≤ R_n`, `eq:box-smallness` and the exponential condition of `prop:box-background`(ii)
@@ -158,6 +160,14 @@ namespace AdmissibleConstants
 
 variable (a : AdmissibleConstants) (L M : ℕ) {c₁₀ : ℝ}
 
+/-- A condition at small positive reference coupling holds simultaneously at all
+orders of every admissible system with small last coupling (Core `def:admissible`). -/
+theorem eventually_forall_ref {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : ℝ), Q g) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      ĝ S.k ≤ γ → ∀ n ≤ S.k, Q (ĝ n) := by
+  filter_upwards [eventually_nhdsGT_forall_le.mpr hQ] with γ hγ S ĝ h hg n hn
+  exact hγ _ (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg)
+
 /-- **The smallness conditions of Core `prop:box-background`(i)** from
 `lem:last-tests-conditions`. The bound on the couplings is independent of the system and
 the order, including orders with no small and old component. -/
@@ -171,11 +181,11 @@ theorem exists_box_smallness (hc : 0 < c₁₀) :
   rw [mul_zero] at h16
   have h5 := eventually_mul_R_mul_couplingThreshold_le L a.r a.p₀
     (a := (M : ℝ) ^ 5) (by positivity) a.A₀_pos.le hc
-  obtain ⟨γ₀, hγ₀, hsmall⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
-    (hlog.and ((h16.eventually (ge_mem_nhds hc)).and h5))
+  obtain ⟨γ₀, hγ₀, hsmall⟩ := (eventually_mem_nhdsWithin.and
+    (a.eventually_forall_ref (hlog.and ((h16.eventually (ge_mem_nhds hc)).and h5)))).exists
   refine ⟨γ₀, hγ₀, ?_⟩
   intro S ĝ h hL hM hγ n hn
-  obtain ⟨hx, hε, hRε⟩ := hsmall (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hγ)
+  obtain ⟨hx, hε, hRε⟩ := hsmall h hγ n hn
   have hR : 7 ≤ S.R n := by exact_mod_cast hx.trans (h.log_rpow_le_R hn)
   refine ⟨hR, ?_, ?_⟩ <;> rw [h.ε_eq n hn, hM]
   · exact hε
@@ -214,15 +224,16 @@ theorem exists_box_background_conditions (hc : 0 < c₁₀) (C : ℝ) {δ : ℝ}
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
       S.L = L → S.M = M → ĝ S.k ≤ γ₀ → ∀ n ≤ S.k,
         S.IsBoxSmall c₁₀ n ∧ C * Real.exp (-(δ * S.R n)) ≤ S.ε n := by
-  obtain ⟨γ, hγ, hexp⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
-    (eventually_mul_exp_le_couplingThreshold C a.p₀ a.A₀_pos hδ (one_lt_two.trans_le a.two_le_r))
+  have he := eventually_mul_exp_le_couplingThreshold C a.p₀ a.A₀_pos hδ
+    (one_lt_two.trans_le a.two_le_r)
+  obtain ⟨γ, hγ, hexp⟩ := (eventually_mem_nhdsWithin.and (a.eventually_forall_ref he)).exists
   refine ⟨min (a.boxCouplingBound L M c₁₀) γ, lt_min (a.boxCouplingBound_pos L M c₁₀) hγ, ?_⟩
   intro S ĝ h hL hM hsmall n hn
   obtain ⟨hb, hg⟩ := le_min_iff.mp hsmall
   rw [← hL, ← hM] at hb
   refine ⟨h.box_smallness hc hb hn, ?_⟩
   rw [h.ε_eq n hn]
-  exact hexp (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg) _ (h.log_rpow_le_R hn)
+  exact hexp h hg n hn _ (h.log_rpow_le_R hn)
 
 end AdmissibleConstants
 
