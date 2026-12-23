@@ -137,6 +137,7 @@ public import CoreLean.WilsonLoop.Core.BlockMeanTransports
 public import CoreLean.WilsonLoop.Core.BlockNormParts
 public import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
 public import CoreLean.WilsonLoop.Core.BlockPoint
+public import CoreLean.WilsonLoop.Core.BlockRotation
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.BlockStepSymbol
@@ -1726,6 +1727,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Constrai
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange

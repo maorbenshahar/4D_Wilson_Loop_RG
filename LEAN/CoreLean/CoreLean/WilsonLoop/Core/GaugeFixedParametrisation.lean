@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 
 /-!
 # The one-loop factor from a gauge-fixed parametrisation of the constraint
@@ -39,6 +40,9 @@ Jacobian `det(Cᵀ C)` of the parametrisation and the Faddeev–Popov determinan
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.IsGaugeFixedParametrisation.comp_linearIsometryEquiv`,
+  `faddeevPopovOperator_comp_linearIsometry`: an isometry of the values of the gauge fixing
+  changes neither the parametrisation nor the Faddeev–Popov operator.
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.det_mul_det_of_isGaugeFixedParametrisation`,
   `IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`: the one-loop factor
   from `Γ`.
@@ -89,6 +93,39 @@ determinant of the gauge fixing is `det((A D_0)ᵀ (A D_0)) / det(D_0ᵀ D_0)`. 
 abbrev faddeevPopovOperator (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar) (A : X →ₗ[ℝ] V) :
     ker P →ₗ[ℝ] ker P :=
   (A ∘ₗ residualGauge D P).adjoint ∘ₗ (A ∘ₗ residualGauge D P)
+
+omit [FiniteDimensional ℝ X] [FiniteDimensional ℝ Ybar] in
+/-- **The Faddeev–Popov operator does not change under an isometry of the gauge fixing**:
+`(f A D_0)ᵀ (f A D_0) = (A D_0)ᵀ (A D_0)` for a linear isometry `f`
+(`LinearMap.adjoint_comp_self_eq_of_norm_eq`). -/
+theorem faddeevPopovOperator_comp_linearIsometry {V' : Type*} [NormedAddCommGroup V']
+    [InnerProductSpace ℝ V'] [FiniteDimensional ℝ V'] (D : Y →ₗ[ℝ] X) (P : Y →ₗ[ℝ] Ybar)
+    (A : X →ₗ[ℝ] V) (f : V →ₗᵢ[ℝ] V') :
+    faddeevPopovOperator D P (f.toLinearMap ∘ₗ A) = faddeevPopovOperator D P A :=
+  adjoint_comp_self_eq_of_norm_eq fun _ ↦ f.norm_map _
+
+namespace IsGaugeFixedParametrisation
+
+variable {D : Y →ₗ[ℝ] X} {h : X →ₗ[ℝ] X} {Q : X →ₗ[ℝ] Z} {P : Y →ₗ[ℝ] Ybar}
+  {C : S →ₗ[ℝ] X} {A : X →ₗ[ℝ] V} {Γ : S →ₗ[ℝ] S}
+
+omit [FiniteDimensional ℝ Y] [FiniteDimensional ℝ Z] [FiniteDimensional ℝ Ybar] in
+/-- **A gauge fixing followed by an isometric isomorphism is a gauge fixing with the same form**:
+`(e A)ᵀ (e A) = Aᵀ A`, and `e A D_0` is bijective with `A D_0`.  This moves the values of a gauge
+fixing to any space of the same dimension. -/
+theorem comp_linearIsometryEquiv {V' : Type*} [NormedAddCommGroup V'] [InnerProductSpace ℝ V']
+    [FiniteDimensional ℝ V'] (hC : IsGaugeFixedParametrisation D h Q P C A Γ) (e : V ≃ₗᵢ[ℝ] V') :
+    IsGaugeFixedParametrisation D h Q P C (e.toLinearMap ∘ₗ A) Γ where
+  injective_C := hC.injective_C
+  range_C := hC.range_C
+  bijective_comp_residualGauge := by
+    rw [LinearMap.comp_assoc]
+    exact e.bijective.comp hC.bijective_comp_residualGauge
+  eq_adjoint_comp_comp := by
+    rw [hC.eq_adjoint_comp_comp,
+      adjoint_comp_self_eq_of_norm_eq (T := e.toLinearMap ∘ₗ A) (T' := A) fun _ ↦ e.norm_map _]
+
+end IsGaugeFixedParametrisation
 
 namespace IsLinearGaugeSetting
 

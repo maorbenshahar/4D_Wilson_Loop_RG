@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BlockRotation
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
@@ -271,9 +272,11 @@ some `C` and `A` with these properties exist by Sylvester's law of inertia, as `
 `Δ_{j,O} + Aᵀ A` on `ker Q̃_{j,O}` are both positive definite, and the Jacobian combination does
 not depend on the choice of `C` and `A`
 (`IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`), so that its constancy
-in `B` is that statement.  The Lean so far adds only the Gaussian calculus of the gauge fixing
+in `B` is that statement.  The Lean so far adds the Gaussian calculus of the gauge fixing
 (`IsLinearGaugeSetting.log_oneLoopFactor_of_isGaugeFixedParametrisation`,
-`LinearMap.IsSymmetric.det_compress_add_adjoint_comp_mul_det`).  The reduction becomes real with
+`LinearMap.IsSymmetric.det_compress_add_adjoint_comp_mul_det`), the Jacobian of the
+parametrisation (i) and the constancy of the Faddeev–Popov determinant (v) on the unit lattice;
+their passage to the operators of the levels on the blocks is open.  The reduction becomes real with
 the source's `C = 𝒫` and `A` the linear part of `𝐆^{(2)}`, through the bridges between the form of
 the unit lattice and the operators of the levels, on the block:
 
@@ -281,7 +284,10 @@ the unit lattice and the operators of the levels, on the block:
   `unitConstraint`), read on the fields of the level `j` with values in `𝔤`; its range is
   `ker Q̃_j`, and the Jacobian `|det (L q)_O|² det(Cᵀ C) / det(Q̃_{j,O} Q̃_{j,O}ᵀ)` of the
   constraint in the coordinates of the star and central bonds does not depend on `B` (the
-  constraint `L Q̃` is `Q̃_j` up to the spacings, and `(L q)_O` is its block at the central bonds);
+  constraint `L Q̃` is `Q̃_j` up to the spacings, and `(L q)_O` is its block at the central bonds):
+  for a graph parametrisation `C` of `ker M` over the star bonds,
+  `det(M Mᵀ) = det(M k)² det(Cᵀ C)`, `k` the inclusion of the central bonds
+  (`LinearMap.det_comp_adjoint_eq_sq_det_mul_det_adjoint_comp_self`);
 * (ii) the complex operators of the step, built with the Drazin inverse `φ`, and the real ones,
   built with the pseudo-inverse `D⁺`, agree on the `𝔤`-valued forms up to powers of the spacing:
   `φ`, `Π_D`, `h` and `K(U, j)` do on the whole torus at a configuration with values in `G`
@@ -330,7 +336,16 @@ the unit lattice and the operators of the levels, on the block:
   level (`chainLevelGaugeAverage_apply`, `mem_ker_chainLevelGaugeAverage_iff`), and at `U(B)` near
   `B = 0` the configuration `V^{(j)}` is regular on the blocks
   (`eventually_isBlockRegular_levelUnitData_windowConfig`).  The constancy in `B` is then that of
-  the determinant of this Gram operator on the block;
+  the determinant of this Gram operator on the block.  It is settled by the block rotation
+  `R_V ω (L y + x) = Ad_{V(y, x)} ω(L y + x)` (`blockRotation`): `R_V` is an isometry which fixes
+  the centres, maps the kernel of `Q'(V)` onto that of `Q'(1)` (`blockAvg_oneC_blockRotation`) and
+  commutes with the translations which fix `V` (`blockTransportGauge_scaleSite_add`), and
+  `|A_V D_{a,V} ω| = |A_1 D_{a,1} (R_V ω)|` there
+  (`norm_unitGaugeFixingMap_covariantDerivative_blockRotation`), so that the determinants of the
+  Gram operators are equal (`LinearMap.det_adjoint_comp_self_eq_of_norm_eq`).  The values of `A`
+  are moved to `ker P̃_{j,O}` by an isometry, which changes neither `Aᵀ A` nor the Faddeev–Popov
+  operator (`IsGaugeFixedParametrisation.comp_linearIsometryEquiv`,
+  `faddeevPopovOperator_comp_linearIsometry`);
 * (vi) `Γ(U, 0)` and the parametrisation commute with the translations of `T_p`
   (`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`, `Transport.stepG1_eq`,
   `Transport.stepH1_eq`), so that the blocks of the composites are the composites of the blocks. -/
@@ -364,6 +379,15 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
   have _ := @norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero
   have _ := @mem_ker_chainLevelGaugeAverage_iff
   have _ := @eventually_isBlockRegular_levelUnitData_windowConfig
+  -- (v): the block rotation carries the Gram form at `V` to that at `1`, so the Faddeev–Popov
+  -- determinant does not depend on the field; an isometry of the values of `A` changes nothing
+  have _ := @norm_unitGaugeFixingMap_covariantDerivative_blockRotation
+  have _ := @blockTransportGauge_scaleSite_add
+  have _ := @LinearMap.det_adjoint_comp_self_eq_of_norm_eq.{0, 0, 0, 0, 0}
+  have _ := @IsGaugeFixedParametrisation.comp_linearIsometryEquiv.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @faddeevPopovOperator_comp_linearIsometry.{0, 0, 0, 0, 0}
+  -- (i): the Jacobian of the parametrisation of the constraint by the star bonds
+  have _ := @LinearMap.det_comp_adjoint_eq_sq_det_mul_det_adjoint_comp_self.{0, 0, 0}
   sorry
 
 /-- **The normalisation of the form at the current `0` is the one-loop factor up to a constant**
