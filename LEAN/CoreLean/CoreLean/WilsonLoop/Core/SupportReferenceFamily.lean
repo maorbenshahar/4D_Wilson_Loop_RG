@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
+import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.EvaluationReference
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.Core.MeanTransportTests
@@ -45,6 +46,10 @@ such that the other bonds of the blocks of `𝖼'` do not meet `Ω_{n+1}`.  The 
   completed by the fixed field (`evaluationReference`), are a reference family;
   `IsMinimalOrbit.exists_isReferenceFamily_evaluationReference`: the statement at the numbers of
   `thm:minimiser`.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_avgLoopsAt_evaluationReference`: the loops of the
+  bonds of `𝖼'` for these fields are as small as one likes if the data are regular enough, the
+  condition of `lem:central-bond`; `DomainSeq.IsPartOfStep.avgLoopsAt_evaluationReference`: with
+  the explicit bound.
 
 ## Implementation notes
 
@@ -57,7 +62,8 @@ continuous.
 ## References
 
 * Core, `thm:fluctuation-coordinates`, `lem:stage-coordinates`(i), `prop:unit-linearising`(iv),
-  `thm:background-field`(iii), `eq:evaluation-field`.
+  `thm:background-field`(iii), `eq:evaluation-field`, `lem:average-domain`(i),
+  `prop:regular-averages`(ii).
 -/
 
 noncomputable section
@@ -117,6 +123,44 @@ theorem fixedBonds_subset : 𝔖.fixedBonds ⊆ (D.stepCoordinateSets n hn).fixe
 end IsPartOfStep
 
 end DomainSeq
+
+/-! ### The loops of the reference field -/
+
+/-- **The loops of the reference field are small with the constant of the data** (Core, the term
+`8 L² √n α`, `α = 2 B_3 a_⋆`, of the bound of the loops in the proof of `lem:stage-coordinates`(ii);
+`lem:average-domain`(i), `prop:regular-averages`(ii)): let `𝔖` be the sets of a part of a step of
+the order `n`, let `W` contain the blocks of the bonds of `𝖼(Ω_{n+1})`, and let the data `V` be
+regular with a constant `ε ≤ a^v_1` with `B_3 ε ≤ c₂`.  Then the plaquettes of the minimiser `U` in
+the blocks of `c ∈ 𝖼'`, which lie in `W ∩ Ω_n`, are at most `B_3 ε (a₀/a_n)²`, those of `M^n(U)`
+are at most `2 B_3 ε`, and the loops of `c` for the reference field `V^{(n)} = M^n(U)`, completed by
+the fixed field, are within `8 √N L² B_3 ε` of `1`. -/
+theorem DomainSeq.IsPartOfStep.avgLoopsAt_evaluationReference {G : GaugeGroup N}
+    [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
+    {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {n : ℕ}
+    {hn : n + 1 ≤ S.k} {𝔖 : CoordinateSets S.L (S.cellNum (n + 1))} (h𝔖 : D.IsPartOfStep hn 𝔖)
+    {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ} (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (𝔱 : TransportRule G S)
+    (hW : ∀ c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)), S.bondCells hn c ⊆ W) {ε ρ : ℝ}
+    (hε : ε ≤ a₁v) (hα : 0 ≤ B₃ * max ε 0) (hc₂ : B₃ * max ε 0 ≤ regAvgSmallConst G r S.L)
+    (hρ : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * (2 * (B₃ * max ε 0))) ≤ ρ) {V : Data G S}
+    (hV : IsRegularData hr D W V ε) {F : GField G (S.L * S.cellNum (n + 1))}
+    (hF : ∀ b ∈ 𝔖.fixedBonds,
+      (V n).cast (S.L_mul_cellNum_succ (by omega)).symm b.1 b.2 = F b.1 b.2)
+    {c : Fin 4 × Site (S.cellNum (n + 1))} (hc : c ∈ 𝔖.coarse) :
+    (evaluationReference hr D W hG 𝔱 a₀v a₁v n hn 𝔖 F V).toConfig.AvgLoopsAt ρ S.L c.1 c.2 := by
+  have hcΩ := h𝔖.coarse_subset_coarse hc
+  have hU := H.axialMinimiser_mem 𝔱 hε hV
+  have hP := plaqDev_fieldAverage_le_two_mul_of_cells S hr hn (S.isUnion_bondCells hn c) n.le_succ
+    (V := stepBackgroundField hr D W hG 𝔱 a₀v a₁v V) hα hc₂ fun x ν ρ hx ↦
+      plaqDev_extend_le_of_mem_regularFields D hG hα hU.1 V.background (by omega)
+        (Finset.subset_inter (hx.trans (hW c hcΩ))
+          (hx.trans (D.bondCells_subset_Ω_pred_of_mem_bondsMeeting H.two_mul_L_le hn hcΩ)))
+  refine (Config.avgLoopsAt_congr S.odd_L (S.two_le_cellNum _) fun σ w hw hw' ↦ ?_).1
+    (S.avgLoopsAt_of_plaqDev_le hn (S.isUnion_bondCells hn c) le_rfl (by positivity) hρ c.1 c.2
+      (S.centre_mem_bondCells_left hn c) (S.centre_mem_bondCells_right hn c) hP)
+  exact congrArg Subtype.val (CoordinateSets.glue_restrict_apply_of_mem_bondsIn (b := (σ, w))
+    (fun b hb ↦ (D.fieldAverage_cast_apply_of_mem_fixedBonds hn H.two_mul_L_le hU.2 hW
+      (h𝔖.fixedBonds_subset hb)).trans (hF b hb)) hc ⟨hw, hw'⟩).symm
 
 /-! ### The reference family -/
 
@@ -288,6 +332,48 @@ theorem exists_isReferenceFamily_evaluationReference [ConnectedSpace G.carrier] 
   obtain ⟨heMc, rfl⟩ : ∃ h, T = K.cubeTestParams hr hG C eMc h := ⟨hS.eMc_le_mT, hS.cubeTest_eq⟩
   obtain rfl : 𝔱 = TransportRule.mean C.toScales hr hG := hm
   exact hfam D (hS.fits hle (Nat.pos_of_ne_zero (NeZero.ne R)) D) W hn hnp hΩ h𝔖
+
+variable (K hr hG) in
+/-- **The loops of the reference field are small for regular data** (Core, the proof of
+`lem:stage-coordinates`(ii), and the condition of `lem:central-bond`): at numbers `K` of
+`thm:minimiser`, for every `ρ > 0` there is a number `c > 0`, depending on `K` and `ρ` only, such
+that in the setting of `exists_isReferenceFamily_evaluationReference`, for data regular with the
+constant `c` and equal to the fixed field `F` on `𝖿'`, the loops of the bonds of `𝖼'` for the
+reference field are within `ρ` of `1`.  The rule of the transports is any, and the group need not be
+connected. -/
+theorem exists_avgLoopsAt_evaluationReference {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} (H : HistoryTests C G),
+      H.MinimiserSetting K hr hG eMc →
+      ∀ {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R], eMc ≤ e → ∀ (D : DomainSeq C.toScales e he R)
+      {heM₁ : K.eM₁ ≤ C.mT + C.k} (W : D.Support K.eM₁ heM₁ K.R₂) {n : ℕ} (hn : n + 1 ≤ C.k)
+      {𝔖 : CoordinateSets C.L (C.cellNum (n + 1))}, D.IsPartOfStep hn 𝔖 →
+      ∀ {F : GField G (C.L * C.cellNum (n + 1))} {V : Data G C.toScales},
+        IsRegularData H.cubeTest.hr D W.sites V c →
+        (∀ b ∈ 𝔖.fixedBonds,
+          (V n).cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 = F b.1 b.2) →
+        ∀ c' ∈ 𝔖.coarse, (evaluationReference H.cubeTest.hr D W.sites H.cubeTest.hG H.𝔱
+          H.cubeTest.a₀v H.cubeTest.a₁v n hn 𝔖 F V).toConfig.AvgLoopsAt ρ C.L c'.1 c'.2 := by
+  have hB := K.B₃_pos
+  set A : ℝ := Real.sqrt N * (4 * (L : ℝ) ^ 2 * (2 * K.B₃)) with hA
+  have hA₀ : 0 ≤ A := by positivity
+  refine ⟨min K.a₁v (ρ / (A + 1)), lt_min K.a₁v_pos (by positivity),
+    fun {eMc C} H hS e he R _ hle D heM₁ W n hn 𝔖 h𝔖 F V hV hF c' hc' ↦ ?_⟩
+  set c := min K.a₁v (ρ / (A + 1))
+  have hc : 0 < c := lt_min K.a₁v_pos (by positivity)
+  have hcA : A * c ≤ ρ := by
+    have := (le_div_iff₀ (by positivity)).1 (min_le_right K.a₁v (ρ / (A + 1)) : c ≤ _)
+    nlinarith
+  -- the numbers of the tests are those of `K`
+  obtain ⟨T, κs, ε, ϑ, 𝔱⟩ := H
+  obtain ⟨heMc, rfl⟩ : ∃ h, T = K.cubeTestParams hr hG C eMc h := ⟨hS.eMc_le_mT, hS.cubeTest_eq⟩
+  have hfit := hS.fits hle (Nat.pos_of_ne_zero (NeZero.ne R)) D
+  refine h𝔖.avgLoopsAt_evaluationReference (B₃ := K.B₃) (hS.isMinimalOrbit.minimiserHyp hfit W) 𝔱
+    (fun b hb ↦ W.bondCells_subset_sites hfit.two_mul_L_le hfit.two_le_R₂_mul hn (by omega) le_rfl
+      hb) (min_le_left _ _) (by positivity) ?_ ?_ hV hF hc'
+  · rw [max_eq_left hc.le]
+    exact (K.B₃_mul_lt_a₀v (min_le_left _ _)).le.trans hfit.a₀v_le_regAvgSmallConst
+  · rw [max_eq_left hc.le, hS.L_eq]
+    exact (show _ = A * c by rw [hA]; ring).trans_le hcA
 
 end MinimiserConstants
 
