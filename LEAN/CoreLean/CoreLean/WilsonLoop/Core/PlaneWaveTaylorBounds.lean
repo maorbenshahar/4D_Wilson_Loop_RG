@@ -60,6 +60,30 @@ structure HasPlaneWaveTaylorBounds (Φ : (Fields K) → Z) (q : Site K) (C : ℝ
 
 variable {Φ : (Fin 4 × Site K → E) → Z} {q : Site K} {C : ℝ}
 
+/-- The real wave of a unit amplitude is bounded at every bond, including at zero
+momentum. -/
+theorem norm_realPlaneWaveField_le (q : Site K) (X : E) {c : Fin 4 → ℂ} (hc : ‖c‖ ≤ 1) :
+    ‖realPlaneWaveField q X c‖ ≤ ‖X‖ := by
+  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun b ↦ ?_
+  change ‖(planeWaveField q c b).re • X‖ ≤ ‖X‖
+  rw [norm_smul, Real.norm_eq_abs]
+  refine mul_le_of_le_one_left (norm_nonneg _) ((Complex.abs_re_le_norm _).trans ?_)
+  rw [planeWaveField, norm_mul, AddChar.norm_apply, mul_one]
+  exact (norm_le_pi_norm c _).trans hc
+
+/-- Operator estimates on all directions imply the finite-volume estimates of
+`S-lem:top-taylor` (i). -/
+theorem HasPlaneWaveTaylorBounds.of_fderiv_le (h₁ : ‖fderiv ℝ Φ 0‖ ≤ C)
+    (h₂ : ‖fderiv ℝ (fderiv ℝ Φ) 0‖ ≤ C) : HasPlaneWaveTaylorBounds Φ q C where
+  first X c hc := (ContinuousLinearMap.le_opNorm _ _).trans
+    (mul_le_mul h₁ (norm_realPlaneWaveField_le q X hc) (norm_nonneg _) ((norm_nonneg _).trans h₁))
+  second X c hc := by
+    have hC := (norm_nonneg _).trans h₁
+    have hv := norm_realPlaneWaveField_le q X hc
+    rw [sq, ← mul_assoc]
+    refine (ContinuousLinearMap.le_opNorm₂ _ _ _).trans ?_
+    gcongr
+
 /-- A real or imaginary component of either wave is a real wave of unit amplitude. -/
 private theorem exists_realPlaneWaveField (X : E) {ν : Fin 4} {w : Fin 4 × Site K → ℂ}
     (hw : w = planeWaveField q (Pi.single ν 1) ∨ w = star (planeWaveField q (Pi.single ν 1)))

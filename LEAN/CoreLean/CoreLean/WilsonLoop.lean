@@ -1114,12 +1114,14 @@ import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
+import CoreLean.WilsonLoop.Core.TopAverageLog
 import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TopFibreBounds
 import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 import CoreLean.WilsonLoop.Core.TopGaugeVertices
 import CoreLean.WilsonLoop.Core.TopIntegralBound
 import CoreLean.WilsonLoop.Core.TopLogField
+import CoreLean.WilsonLoop.Core.TopTaylorLine
 import CoreLean.WilsonLoop.Core.TopVertexBounds
 import CoreLean.WilsonLoop.Core.TopVertexSymbols
 import CoreLean.WilsonLoop.Core.TorusBackground
@@ -1406,6 +1408,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyLinearTests
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
