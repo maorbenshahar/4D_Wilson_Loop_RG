@@ -346,8 +346,11 @@ derivative (`fderiv_starProjection_ker_chainAverageAt_apply`) is built from the 
 `Q(X)`, whose vertices have fibre symbols at every pair of labels
 (`hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`), and the inverse of the Gram symbol of
 `Q(1)`, invertible at every momentum; `𝐇(1)` has a continuous fibre symbol
-(`HasFibreSymbol.isTorusFibreSymbolAlong`).  The fibres of their composites are the composites of
-the fibres at the shifted internal momenta (`IsTorusSymbolOn.blochFibre_comp`,
+(`HasFibreSymbol.isTorusFibreSymbolAlong`).  The vertices of `Π` then have fibre symbols by the
+rules of the vertices on the reading everywhere (`HasBlochVertexSymbolsOn.comp`, `.inverse`,
+`.adjoint`, `.const_sub` at `isShiftReading_univ`, that is `HasBlochVertexFibresAlong.comp`, …).
+The fibres of their composites with `𝐇(1)` are the composites of the fibres at the shifted
+internal momenta (`IsTorusSymbolOn.blochFibre_comp`,
 `IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap`), and read on the diagonal
 (`IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag`) they give the symbol. -/
 theorem exists_hasBlochSymbol₂Along_chainCriticalityCross (n : ℕ) :
@@ -374,8 +377,10 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityCross (n : ℕ) :
   have _ :=
     @HasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasFibreSymbol.isTorusFibreSymbolAlong.{0, 0, 0, 0, 0, 0, 0}
-  -- the fibre symbols of the vertices of `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` from those of `Q`, through the
-  -- symbols of the fibres of composites (`IsTorusSymbolOn.blochFibre_comp`)
+  -- the fibre symbols of the vertices of `Π = 1 - Qᵀ(QQᵀ)⁻¹Q` from those of `Q`: the rules of the
+  -- vertices on the reading everywhere
+  have _ := @isShiftReading_univ.{0, 0}
+  have _ := @hasBlochVertexSymbolsOn_univ_iff.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlochVertexFibresAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlochVertexFibresAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlochVertexFibresAlong.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
