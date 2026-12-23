@@ -35,6 +35,9 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   order `j`.
 * `CoreLean.WilsonLoop.exists_mem_fiberArgmin_cubeTestValue_le`: where the test is finite, it has
   a minimiser, at which the plaquette value is at most the test.
+* `CoreLean.WilsonLoop.fieldAverage_extend_eq_of_mem_fieldsWithData`,
+  `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_mem_fieldsWithData`: the top constraint and the
+  plaquette estimate on any union of cells in the top domain, for both cube and box tests.
 * `CoreLean.WilsonLoop.fieldAverage_extend_eq_of_mem_cubeConstraintSet`: the average of the order
   `j` of a field of the constraint set of the cube is `V_j` on the bonds with both ends in `Ω_j`.
 * `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_cubeTest_le`: **`prop:regular-averages`(ii) at the
@@ -214,6 +217,50 @@ theorem exists_mem_fiberArgmin_cubeTestValue_le {V : GField G (C.cellNum j)}
     a₀v) (continuous_coe_real_ereal.comp SupportField.continuous_action).lowerSemicontinuous).2 hne
   exact ⟨U, hU, cubeTestValue_le_cubeTest hreg hU⟩
 
+/-! ### The top constraint on a union of cells -/
+
+section Top
+
+variable {e R : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R}
+  {Z T : Finset (Site C.size)} {U : SupportField G Z} {V : GField G (C.cellNum j)}
+
+/-- **The top constraint for the data of a straight extension** (Core, `def:regular-fields`(ii),
+`def:cube-minimiser` and `sec:free-data`). On bonds of the top domain in the support, the average
+is the prescribed field, since the data of order `j` are `V` itself. -/
+theorem fieldAverage_extend_eq_of_mem_fieldsWithData (htop : D.Ω (j + 1) = ∅)
+    (hU : U ∈ fieldsWithData hr D Z (cubeData C hr j hj V)) {b : Fin 4 × Site (C.cellNum j)}
+    (h₁ : (C.cells j hj).centre b.2 ∈ Z ∩ D.Ω j)
+    (h₂ : (C.cells j hj).centre (b.2 + unit _ b.1) ∈ Z ∩ D.Ω j) :
+    fieldAverage C.toScales hr j hj (U.extend (cubeData C hr j hj V).background) b.1 b.2 =
+      V b.1 b.2 := by
+  rw [mem_inter] at h₁ h₂
+  have hb : b ∈ D.layerBonds j hj := by
+    rw [DomainSeq.mem_layerBonds, htop]
+    exact ⟨Or.inl h₁.2, notMem_empty _, notMem_empty _⟩
+  rw [hU j hj b hb h₁.1 h₂.1, cubeData_self]
+
+/-- **Plaquettes of the top data over a union of cells** (Core, `prop:regular-averages`(ii)
+in the proofs of `lem:old-tests`(i) and `prop:box-background`(i)). The constraint identifies
+the four bonds of the plaquette with those of the average of order `j`. -/
+theorem plaqDev_le_two_mul_of_mem_fieldsWithData [NeZero N] (htop : D.Ω (j + 1) = ∅)
+    (hU : U ∈ fieldsWithData hr D Z (cubeData C hr j hj V))
+    (hT : (C.cells j hj).IsUnion T) (hΩ : T ⊆ Z ∩ D.Ω j)
+    {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r C.L)
+    (hf : ∀ x ν ρ, plaqCorners x ν ρ ⊆ T →
+      (plaqDev (U.extend (cubeData C hr j hj V).background) (x, ν, ρ) : ℝ) ≤
+        α * (C.spacing 0 / C.spacing j) ^ 2)
+    {p : Site (C.cellNum j) × Fin 4 × Fin 4} (hp : DomainSeq.plaqCornerSites j hj p ⊆ T) :
+    (plaqDev V p : ℝ) ≤ 2 * α := by
+  refine (le_of_eq ?_).trans
+    (plaqDev_fieldAverage_le_two_mul_of_cells C.toScales hr hj hT le_rfl hα hc hf p hp)
+  refine congrArg NNReal.toReal (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))
+  obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+  exact (fieldAverage_extend_eq_of_mem_fieldsWithData htop hU
+    (hΩ (hp (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h₁)))
+    (hΩ (hp (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h₂)))).symm
+
+end Top
+
 /-- **The average of the order `j` of a field of the constraint set of a cube is `V_j`** on the
 bonds of `T^{(j)}` with both ends in `□^{∼4}` and in the top domain `Ω_j` of its minimal
 sequence (Core, `def:cube-minimiser`(ii)): these are bonds of the top layer `Γ_j`, the sequence
@@ -227,12 +274,8 @@ theorem fieldAverage_extend_eq_of_mem_cubeConstraintSet {α : ℝ} {V : GField G
     (h₂ : (C.cells j hj).centre (b.2 + unit _ b.1) ∈
       cubeSupport C j hj c 4 ∩ (cubeSeq C eMc M₁ heMc j hj c).Ω j) :
     fieldAverage C.toScales hr j hj (U.extend (cubeData C hr j hj V).background) b.1 b.2 =
-      V b.1 b.2 := by
-  rw [mem_inter] at h₁ h₂
-  have hb : b ∈ (cubeSeq C eMc M₁ heMc j hj c).layerBonds j hj := by
-    rw [DomainSeq.mem_layerBonds, cubeSeq_Ω_succ]
-    exact ⟨Or.inl h₁.2, notMem_empty _, notMem_empty _⟩
-  rw [hU.2 j hj b hb h₁.1 h₂.1, cubeData_self]
+      V b.1 b.2 :=
+  fieldAverage_extend_eq_of_mem_fieldsWithData (cubeSeq_Ω_succ ..) hU.2 h₁ h₂
 
 /-! ### `prop:regular-averages`(ii) at the minimiser of a cube -/
 
@@ -249,7 +292,7 @@ A minimiser `U` of the problem of the cube has `|U(∂p) - 1| ≤ α (a₀/a_j)�
 `M^j(U)` with corners in `□^∼` are at most `2α` (`plaqDev_fieldAverage_le_two_mul_of_cells`, `□^∼`
 being a union of cells of `T^{(j)}`); and `M^j(U) = V_j` on the bonds of these plaquettes, which
 are bonds of the top layer (`cubeSupport_subset_cubeSeq_Ω`,
-`fieldAverage_extend_eq_of_mem_cubeConstraintSet`). -/
+`plaqDev_le_two_mul_of_mem_fieldsWithData`). -/
 theorem plaqDev_le_two_mul_of_cubeTest_le (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
     (hR : 20 ≤ C.R j) {V : GField G (C.cellNum j)} {α : ℝ} (hα : 0 ≤ α)
     (hc : α ≤ regAvgSmallConst G r C.L)
@@ -259,22 +302,11 @@ theorem plaqDev_le_two_mul_of_cubeTest_le (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : 
     (plaqDev V p : ℝ) ≤ 2 * α := by
   obtain ⟨U, hU, hφ⟩ := exists_mem_fiberArgmin_cubeTestValue_le
     (ne_top_of_le_ne_top ENNReal.ofReal_ne_top h)
-  set F := U.extend (cubeData C hr j hj V).background with hF
-  -- the plaquettes of `M^j(U)` with corners in `□^∼`
-  have hM := plaqDev_fieldAverage_le_two_mul_of_cells C.toScales hr hj
-    (isUnion_cubeSupport C j hj c 1) le_rfl hα hc (V := F)
-    (fun x ν ρ hx ↦ C.plaqDev_extend_le_of_plaqTestValue_le j
-      (cubeSupport_one_subset_four C j hj c) hα (hφ.trans h) _ hx) p hp
-  -- `M^j(U) = V_j` on the bonds of the plaquette
-  refine (le_of_eq ?_).trans hM
-  refine congrArg NNReal.toReal (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))
-  have hΩ : cubeSupport C j hj c 1 ⊆ cubeSupport C j hj c 4 ∩ (cubeSeq C eMc M₁ heMc j hj c).Ω j :=
-    subset_inter (cubeSupport_one_subset_four C j hj c)
-      (cubeSupport_subset_cubeSeq_Ω C hM₁ hM₂ hR (by norm_num))
-  obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-  exact (fieldAverage_extend_eq_of_mem_cubeConstraintSet hU.1.1
-    (hΩ (hp (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h₁)))
-    (hΩ (hp (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h₂)))).symm
+  have hT := cubeSupport_one_subset_four C j hj c
+  exact plaqDev_le_two_mul_of_mem_fieldsWithData (cubeSeq_Ω_succ ..) hU.1.1.2
+    (isUnion_cubeSupport C j hj c 1)
+    (subset_inter hT (cubeSupport_subset_cubeSeq_Ω C hM₁ hM₂ hR (by norm_num))) hα hc
+    (fun _ _ _ hx ↦ C.plaqDev_extend_le_of_plaqTestValue_le j hT hα (hφ.trans h) _ hx) hp
 
 end Cube
 
