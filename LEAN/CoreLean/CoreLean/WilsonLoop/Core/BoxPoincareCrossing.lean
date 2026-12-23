@@ -12,8 +12,10 @@ The signed action `LatticeSymm.fieldEquiv` transports the form to standard coord
 
 ## Main statements
 
-* `axial_poincare_box_of_crossing` includes the positive bonds meeting a box and assumes
-  vanishing on the tree and joining bond in the coordinates of a lattice symmetry.
+* `sum_norm_sq_le_of_gaugeTree` bounds a form vanishing on the tree and joining bond
+  in the coordinates of a lattice symmetry by `292 k⁵` times the sum of squared circulations.
+* `axial_poincare_box_of_crossing` gives the Core's constant `4ℓ⁵` for `k ≤ ℓ / 16`.
+* `sum_norm_sq_le_of_axialTree_union_axialRoot` gives the latter in standard coordinates.
 
 ## Implementation notes
 
@@ -189,8 +191,8 @@ private theorem entry_sub_grad_le (hk : ∀ i, ℓv i ≤ k) (hk₁ : 1 ≤ k) :
       circG (Function.curry C) μ ν x = circG (Function.curry B) μ ν x := by
     change circG (Function.curry B - grad φ) μ ν x = _
     rw [circG_sub, circG_grad, sub_zero]
-  have h := entry_poincare_box (max_lt (hℓm 0) (hℓm 1))
-    (ℓ := 2 * k) ((max_le (hk 0) (hk 1)).trans (by omega)) (by omega) hs he
+  have hk' (i) := (hk i).trans (show k ≤ 2 * k by omega)
+  have h := entry_poincare_box (hℓm 0) (hℓm 1) (hk' 0) (hk' 1) (by omega) hs he
   simpa only [hc, Nat.cast_mul, Nat.cast_ofNat, curlSum] using h
 
 include hℓm hsupp htree in
@@ -227,21 +229,20 @@ private theorem crossing_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ k) (hk�
       linarith only [hφ, hc, hpow]
 
 include hℓm hsupp htree in
-/-- Combine the interior and crossing estimates at scale `ℓ / 16` in standard coordinates
+/-- Combine the interior and crossing estimates at scale `k` in standard coordinates
 (Core, `lem:axial-poincare`). -/
-private theorem axial_crossing_le [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    (hk : ∀ i, ℓv i ≤ ℓ / 16) :
-    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 * curlSum B := by
+private theorem sum_norm_sq_le_of_axial_gauge [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (hk : ∀ i, ℓv i ≤ k) :
+    ∑ b, ‖B b‖ ^ 2 ≤ 292 * (k : ℝ) ^ 5 * curlSum B := by
   have hD := curlSum_nonneg B
   obtain hQ | hQ := (Cubes.box x₀ ℓv).eq_empty_or_nonempty
   · have hz (b) : B b = 0 := by
       by_contra hn
       simpa only [hQ, notMem_empty, or_self] using hsupp b hn
     simpa only [hz, norm_zero, zero_pow (by decide : 2 ≠ 0), sum_const_zero] using
-      mul_nonneg (show 0 ≤ 4 * (ℓ : ℝ) ^ 5 by positivity) hD
+      mul_nonneg (show 0 ≤ 292 * (k : ℝ) ^ 5 by positivity) hD
   obtain ⟨y, hy⟩ := hQ
   have hk₁ := (mem_box_iff_val.mp hy 0).trans_le (hk 0)
-  let k := ℓ / 16
   have hint := axial_poincare_box hℓm hk (B := B) (x₀ := x₀)
     (fun b hb ↦ htree b (mem_union_left _ hb))
   rw [← sum_add_sum_compl (bondsIn (Cubes.box x₀ ℓv))]
@@ -250,26 +251,19 @@ private theorem axial_crossing_le [InnerProductSpace ℝ E] [FiniteDimensional �
       refine add_le_add (hint.trans (mul_le_mul_of_nonneg_left ?_ (by positivity)))
         (crossing_le hℓm hsupp htree hk ((Nat.zero_le _).trans_lt hk₁))
       exact curlSum_mono B (plaquettesIn_mono (subset_univ _))
-    _ ≤ 4 * (16 * (k : ℝ)) ^ 5 * curlSum B := by
-      rw [← add_mul]
-      exact mul_le_mul_of_nonneg_right (by ring_nf; gcongr; norm_num) hD
-    _ ≤ _ := by
-      have hsize : 16 * (k : ℝ) ≤ ℓ := by exact_mod_cast Nat.mul_div_le ℓ 16
-      gcongr
+    _ = _ := by ring
 
-/-- **Axial Poincaré inequality with crossing bonds** (Core, second assertion of
-`lem:axial-poincare`, used in `prop:box-denominator`). Each side has at most `ℓ / 16`
-sites and is shorter than the period. The form is zero off the bonds meeting the box
-and on `G_r`, including the joining bond from the predecessor of the lower corner in
-direction `0` in the coordinates of `r`. Only plaquettes incident to the box are counted. -/
-theorem axial_poincare_box_of_crossing [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    (r : LatticeSymm m) (hℓm : ∀ i, ℓv i < m) (hℓ : ∀ i, ℓv i ≤ ℓ / 16)
+/-- **Poincaré inequality for the gauge tree of a box** (Core, `lem:axial-poincare`).
+All sides are shorter than the period and have at most `k` sites. This bound uses the
+actual side bound `k`, with no auxiliary scale. The sum includes precisely the plaquettes
+incident to the box. -/
+theorem sum_norm_sq_le_of_gaugeTree [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (r : LatticeSymm m) (hℓm : ∀ i, ℓv i < m) (hk : ∀ i, ℓv i ≤ k)
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (htree : ∀ b ∈ gaugeTree r (Cubes.box x₀ ℓv), B b = 0) :
-    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 *
-      ∑ p ∈ plaquettesIn (univ : Finset (Site m)) with
-        ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv),
-        ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2 := by
+    ∑ b, ‖B b‖ ^ 2 ≤ 292 * (k : ℝ) ^ 5 *
+      curlSum B ((plaquettesIn univ).filter fun p ↦
+        ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv)) := by
   let Q := Cubes.box x₀ ℓv
   let C := r.fieldEquiv E B
   have ht (b) (hb : b ∈ axialTree (Q.image r.site) ∪ axialRoot (Q.image r.site)) : C b = 0 := by
@@ -290,10 +284,46 @@ theorem axial_poincare_box_of_crossing [InnerProductSpace ℝ E] [FiniteDimensio
     · exact Or.inr (mem_image.mpr ⟨x, hxQ, h⟩)
   unfold Q at ht hs
   rw [r.image_site_box] at ht hs
-  have h := axial_crossing_le (fun i ↦ hℓm (r.perm.symm i)) hs ht (fun i ↦ hℓ (r.perm.symm i))
+  have h := sum_norm_sq_le_of_axial_gauge (fun i ↦ hℓm (r.perm.symm i)) hs ht
+    (fun i ↦ hk (r.perm.symm i))
   unfold C at h
   rw [r.sum_norm_sq_fieldEquiv, r.sum_norm_sq_circG_pullback,
     ← curlSum_filter_of_support hsupp] at h
   exact h
+
+/-- **Axial Poincaré inequality with crossing bonds** (Core, second assertion of
+`lem:axial-poincare`, used in `prop:box-denominator`). Each side has at most `ℓ / 16`
+sites and is shorter than the period. The form is zero off the bonds meeting the box
+and on `G_r`, including the joining bond from the predecessor of the lower corner in
+direction `0` in the coordinates of `r`. Only plaquettes incident to the box are counted. -/
+theorem axial_poincare_box_of_crossing [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (r : LatticeSymm m) (hℓm : ∀ i, ℓv i < m) (hℓ : ∀ i, ℓv i ≤ ℓ / 16)
+    (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
+    (htree : ∀ b ∈ gaugeTree r (Cubes.box x₀ ℓv), B b = 0) :
+    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 *
+      ∑ p ∈ plaquettesIn (univ : Finset (Site m)) with
+        ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv),
+        ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2 := by
+  refine (sum_norm_sq_le_of_gaugeTree r hℓm hℓ hsupp htree).trans ?_
+  refine mul_le_mul_of_nonneg_right ?_ (curlSum_nonneg B _)
+  let k := ℓ / 16
+  calc
+    292 * (k : ℝ) ^ 5 ≤ 4 * (16 * (k : ℝ)) ^ 5 := by ring_nf; gcongr; norm_num
+    _ ≤ _ := by
+      have hsize : 16 * (k : ℝ) ≤ ℓ := by exact_mod_cast Nat.mul_div_le ℓ 16
+      gcongr
+
+/-- **Axial bound in standard coordinates** (Core, `lem:axial-poincare`, second assertion).
+The form vanishes on the axial tree and the bond entering its root. Exterior plaquettes
+contribute zero by the support hypothesis. -/
+theorem sum_norm_sq_le_of_axialTree_union_axialRoot [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (hℓm : ∀ i, ℓv i < m) (hℓ : ∀ i, ℓv i ≤ ℓ / 16)
+    (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
+    (htree : ∀ b ∈ axialTree (Cubes.box x₀ ℓv) ∪ axialRoot (Cubes.box x₀ ℓv), B b = 0) :
+    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 * curlSum B := by
+  rw [← curlSum_filter_of_support hsupp]
+  refine axial_poincare_box_of_crossing 1 hℓm hℓ hsupp fun b hb ↦ htree b ?_
+  have he : (1 : LatticeSymm m).site = id := funext LatticeSymm.one_site
+  simpa only [mem_gaugeTree, he, image_id, LatticeSymm.imageBond_one] using hb
 
 end CoreLean.WilsonLoop
