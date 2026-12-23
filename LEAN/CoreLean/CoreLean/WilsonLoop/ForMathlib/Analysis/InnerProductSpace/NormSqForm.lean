@@ -9,7 +9,8 @@ inner product space `V`.  It is positive definite and its polar form is the inne
 
 ## Main statements
 
-* `InnerProductSpace.posDef_toQuadraticMap_innerₗ`,
+* `InnerProductSpace.toQuadraticMap_innerₗ_apply`,
+  `InnerProductSpace.posDef_toQuadraticMap_innerₗ`,
   `InnerProductSpace.associated_toQuadraticMap_innerₗ`.
 -/
 
@@ -17,11 +18,18 @@ namespace InnerProductSpace
 
 variable (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
+variable {V} in
+/-- The values of the quadratic form `‖x‖²`. -/
+@[simp]
+theorem toQuadraticMap_innerₗ_apply (x : V) :
+    LinearMap.BilinMap.toQuadraticMap (innerₗ V) x = ‖x‖ ^ 2 := by
+  rw [LinearMap.BilinMap.toQuadraticMap_apply, innerₗ_apply_apply, real_inner_self_eq_norm_sq]
+
 /-- The quadratic form `‖x‖²` of a real inner product space is positive definite. -/
 theorem posDef_toQuadraticMap_innerₗ :
     (LinearMap.BilinMap.toQuadraticMap (innerₗ V)).PosDef := fun x hx ↦ by
-  rw [LinearMap.BilinMap.toQuadraticMap_apply, innerₗ_apply_apply]
-  exact real_inner_self_pos.2 hx
+  rw [toQuadraticMap_innerₗ_apply]
+  exact pow_pos (norm_pos_iff.2 hx) 2
 
 /-- The polar form of `‖x‖²` is the inner product. -/
 @[simp]

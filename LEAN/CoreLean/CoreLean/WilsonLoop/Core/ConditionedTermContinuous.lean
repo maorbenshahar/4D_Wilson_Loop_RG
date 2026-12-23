@@ -11,21 +11,16 @@ numbers (`ConditioningOperators.IsWalkBounded`) and `‖Φ_x(A)‖ ≤ V e^{α�
 `α`, then the conditioned terms converge, and so do their integrals `f` over the fields `X`
 (`condIntegral`): the bound `norm_condTerm_le_exp_sourceRate` dominates them.  This is the step F of
 the proof of `lem:activity-term` of the Balaban Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`), with the operators and the mean converging as well.
-
-## Main definitions
-
-* The topology of `ConditioningOperators T W`: that of the three operators `Γ`, `T`, `Γ₀` in the
-  operator norms.
+(`Continuum Limit Drafts/BALABAN_CORE.tex`), with the operators and the mean converging as
+well, the operators in the topology of `Core/ConditionedTerm.lean`.
 
 ## Main statements
 
-* `ConditioningOperators.tendsto_iff`, `continuous_gamma`, `continuous_invSqrt`,
-  `continuous_gammaZero`: convergence is that of the three operators.
 * `ConditioningOperators.continuous_condForm`, `continuous_source`: the form `Q` and the source are
   continuous, the form jointly in the operators and the fields.
 * `ConditioningOperators.tendsto_condTerm`, `tendsto_condIntegral`: **the conditioned term and its
-  integral converge**.
+  integral converge**.  The bounds of the limit operators follow from those along the filter
+  (`ConditioningOperators.IsWalkBounded.of_tendsto`).
 
 ## References
 
@@ -40,45 +35,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 namespace ConditioningOperators
-
-/-! ### The topology of the operators -/
-
-section Topology
-
-variable {T W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
-
-/-- The topology of the operators of the conditioning: that of `(Γ, T, Γ₀)` in the operator
-norms. -/
-instance : TopologicalSpace (ConditioningOperators T W) :=
-  .induced (fun O ↦ (O.gamma, O.invSqrt, O.gammaZero)) inferInstance
-
-/-- The topology is induced by `O ↦ (Γ, T, Γ₀)`. -/
-theorem isInducing_prodMk : IsInducing fun O : ConditioningOperators T W ↦
-    (O.gamma, O.invSqrt, O.gammaZero) :=
-  ⟨rfl⟩
-
-/-- Operators of the conditioning converge iff `Γ`, `T` and `Γ₀` do. -/
-theorem tendsto_iff {X : Type*} {l : Filter X} {O : X → ConditioningOperators T W}
-    {O₀ : ConditioningOperators T W} :
-    Tendsto O l (𝓝 O₀) ↔ Tendsto (fun x ↦ (O x).gamma) l (𝓝 O₀.gamma) ∧
-      Tendsto (fun x ↦ (O x).invSqrt) l (𝓝 O₀.invSqrt) ∧
-        Tendsto (fun x ↦ (O x).gammaZero) l (𝓝 O₀.gammaZero) := by
-  rw [isInducing_prodMk.tendsto_nhds_iff, Prod.tendsto_iff, Prod.tendsto_iff]
-  rfl
-
-/-- `Γ` is continuous in the operators. -/
-theorem continuous_gamma : Continuous fun O : ConditioningOperators T W ↦ O.gamma :=
-  isInducing_prodMk.continuous.fst
-
-/-- `T` is continuous in the operators. -/
-theorem continuous_invSqrt : Continuous fun O : ConditioningOperators T W ↦ O.invSqrt :=
-  isInducing_prodMk.continuous.snd.fst
-
-/-- `Γ₀` is continuous in the operators. -/
-theorem continuous_gammaZero : Continuous fun O : ConditioningOperators T W ↦ O.gammaZero :=
-  isInducing_prodMk.continuous.snd.snd
-
-end Topology
 
 variable {T F W : Type*} [Fintype T] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
   [NormedAddCommGroup W] [NormedSpace ℂ W]
@@ -96,7 +52,6 @@ variable (c : FibrePairing F W) (S₀ : Finset T)
 /-- `⟨A, Q A'⟩` is continuous, jointly in the operators and the fields. -/
 theorem continuous_condForm : Continuous fun p : ConditioningOperators T W × (S₀ → F) × (S₀ → F) ↦
     p.1.condForm c S₀ p.2.1 p.2.2 := by
-  have hΓ := continuous_gammaZero (T := T) (W := W)
   simp only [condForm_apply, gammaForm_apply]
   fun_prop
 
@@ -104,19 +59,46 @@ theorem continuous_condForm : Continuous fun p : ConditioningOperators T W × (S
 theorem continuous_complexDualMap_condForm (A : S₀ → F) :
     Continuous fun p : ConditioningOperators T W × (S₀ → F) × (S₀ → F) ↦
       (p.1.condForm c S₀).complexDualMap p.2 A := by
-  have hΓ := continuous_gammaZero (T := T) (W := W)
   simp only [complexDualMap_apply, condForm_apply, gammaForm_apply]
   fun_prop
+
+variable {c S₀} in
+/-- The values of the form `Q` converge with the operators. -/
+theorem tendsto_condForm {X : Type*} {l : Filter X} {O : X → ConditioningOperators T W}
+    {O₀ : ConditioningOperators T W} (hO : Tendsto O l (𝓝 O₀)) (A A' : S₀ → F) :
+    Tendsto (fun x ↦ (O x).condForm c S₀ A A') l (𝓝 (O₀.condForm c S₀ A A')) := by
+  have h := ((continuous_condForm c S₀).tendsto (O₀, A, A')).comp
+    (hO.prodMk_nhds (tendsto_const_nhds (x := (A, A'))))
+  exact h
 
 variable [DecidableEq T]
 
 /-- The source `⟨A, v(Y)⟩` is continuous in the operators. -/
 theorem continuous_source (Y : T → F) (A : S₀ → F) :
     Continuous fun O : ConditioningOperators T W ↦ O.source c S₀ Y A := by
-  have hΓ := continuous_gamma (T := T) (W := W)
-  have hT := continuous_invSqrt (T := T) (W := W)
   simp only [source_apply, sourceVec_apply]
   fun_prop
+
+variable {c S₀} in
+/-- **The bounds of the walk expansions pass to the limit**: they are closed conditions on the
+operators. -/
+theorem IsWalkBounded.of_tendsto {X : Type*} {l : Filter X} [l.NeBot]
+    {O : X → ConditioningOperators T W} {O₀ : ConditioningOperators T W} {γ η CB : ℝ}
+    (hO : Tendsto O l (𝓝 O₀)) (hb : ∀ᶠ x in l, (O x).IsWalkBounded c S₀ γ η CB) :
+    O₀.IsWalkBounded c S₀ γ η CB := by
+  have hQ : ∀ A A', Tendsto (fun x ↦ (O x).condForm c S₀ A A') l (𝓝 (O₀.condForm c S₀ A A')) :=
+    tendsto_condForm hO
+  have hB : ∀ Y A, Tendsto (fun x ↦ (O x).source c S₀ Y A) l (𝓝 (O₀.source c S₀ Y A)) :=
+    fun Y A ↦ ((continuous_source c S₀ Y A).tendsto O₀).comp hO
+  constructor
+  · exact fun A ↦ ge_of_tendsto ((Complex.continuous_re.tendsto _).comp (hQ A A))
+      (hb.mono fun x hx ↦ hx.re_condForm_ge A)
+  · exact fun A A' ↦ le_of_tendsto ((Complex.continuous_im.tendsto _).comp (hQ A A')).abs
+      (hb.mono fun x hx ↦ hx.abs_im_condForm_le A A')
+  · exact fun A A' ↦ le_of_tendsto (hQ A A').norm (hb.mono fun x hx ↦ hx.norm_condForm_le A A')
+  · exact fun Y A ↦ le_of_tendsto (hB Y A).norm (hb.mono fun x hx ↦ hx.norm_source_le Y A)
+  · exact fun Y A ↦ le_of_tendsto ((Complex.continuous_im.tendsto _).comp (hB Y A)).abs
+      (hb.mono fun x hx ↦ hx.abs_im_source_le Y A)
 
 /-! ### The conditioned term and its integral -/
 
@@ -141,43 +123,33 @@ private theorem exists_eventually_norm_le (ha : Tendsto a l (𝓝 a₀)) :
 operators, the mean and, at almost every field, the integrand do, the operators with the bounds of
 the walk expansions and the integrand with a growth `α < γ/4`, eventually along the filter. -/
 theorem tendsto_condTerm (hO : Tendsto O l (𝓝 O₀)) (ha : Tendsto a l (𝓝 a₀))
-    (hΦ : ∀ᵐ A, Tendsto (fun x ↦ Φ x A) l (𝓝 (Φ₀ A))) (hb₀ : O₀.IsWalkBounded c S₀ γ η CB)
+    (hΦ : ∀ᵐ A, Tendsto (fun x ↦ Φ x A) l (𝓝 (Φ₀ A)))
     (hb : ∀ᶠ x in l, (O x).IsWalkBounded c S₀ γ η CB) (hγ : 0 < γ) (hCB : 0 ≤ CB)
     (hαγ : α < γ / 4) (hΦm : ∀ᶠ x in l, AEStronglyMeasurable (Φ x) volume)
     (hΦb : ∀ᶠ x in l, ∀ A, ‖Φ x A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2)) (Y : T → F) :
     Tendsto (fun x ↦ (O x).condTerm c S₀ (a x) (Φ x) Y) l (𝓝 (O₀.condTerm c S₀ a₀ Φ₀ Y)) := by
+  obtain rfl | hl := l.eq_or_neBot
+  · exact tendsto_bot
   obtain ⟨d, hd⟩ := exists_eventually_norm_le ha
-  have hQ : ∀ A, Tendsto (fun x ↦ (O x).condForm c S₀ A A) l (𝓝 (O₀.condForm c S₀ A A)) :=
-    fun A ↦ by
-      have h := ((continuous_condForm c S₀).tendsto (O₀, A, A)).comp
-        (hO.prodMk_nhds (tendsto_const_nhds (x := (A, A))))
-      exact h
-  have hB : ∀ A, Tendsto (fun x ↦ (O x).source c S₀ Y A) l (𝓝 (O₀.source c S₀ Y A)) :=
-    fun A ↦ (continuous_source c S₀ Y A).continuousAt.tendsto.comp hO
   have hw : ∀ A, Tendsto (fun x ↦ ((O x).condForm c S₀).complexDualMap (a x) A) l
       (𝓝 ((O₀.condForm c S₀).complexDualMap a₀ A)) := fun A ↦ by
     have h := ((continuous_complexDualMap_condForm c S₀ A).tendsto (O₀, a₀)).comp
       (hO.prodMk_nhds ha)
     exact h
-  refine Filter.Tendsto.complexGaussianTiltedIntegral volume
-    (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).symm
-    (C := CB * ‖WithLp.toLp 2 Y‖ + CB * d) (fun A ↦ ?_) (fun A ↦ ?_) hΦ
-    (hb₀.condForm_mem_complexGaussianForms hγ)
-    (hb.mono fun x hx ↦ hx.condForm_mem_complexGaussianForms hγ) (by positivity : 0 < γ / 4) hαγ
-    (hb.mono fun x hx ↦ hx.re_condForm_ge) ?_ hΦm hΦb
-  · exact hQ A
-  · exact (hB A).add (hw A)
-  · filter_upwards [hb, hd] with x hx hdx A
-    rw [add_apply, add_mul]
-    refine (norm_add_le _ _).trans (add_le_add (hx.norm_source_le Y A)
-      ((hx.norm_complexDualMap_condForm_le (a x) A).trans ?_))
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hdx hCB) (norm_nonneg _)
+  refine tendsto_complexGaussianTiltedIntegral volume
+    (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).symm (W := V)
+    (C := CB * ‖WithLp.toLp 2 Y‖ + CB * d) (fun A ↦ tendsto_condForm hO A A)
+    (fun A ↦ (((continuous_source c S₀ Y A).tendsto O₀).comp hO).add (hw A)) hΦ
+    ((IsWalkBounded.of_tendsto hO hb).condForm_mem_complexGaussianForms hγ)
+    (hb.mono fun x hx ↦ hx.condForm_mem_complexGaussianForms hγ) (by positivity : 0 < γ / 4) hαγ ?_
+  filter_upwards [hb, hd, hΦm, hΦb] with x hx hdx hm hV
+  exact hx.isGaussianBounded hCB hdx hm hV Y
 
 /-- **The conditioned integral `f` converges** (Core, `lem:activity-term`, its last statement and
 the step F of its proof) under the hypotheses of `tendsto_condTerm`, for numbers with
 `IsCondSmall`: the bound of `norm_condTerm_le_exp_sourceRate` dominates the conditioned terms. -/
 theorem tendsto_condIntegral (hO : Tendsto O l (𝓝 O₀)) (ha : Tendsto a l (𝓝 a₀))
-    (hΦ : ∀ᵐ A, Tendsto (fun x ↦ Φ x A) l (𝓝 (Φ₀ A))) (hb₀ : O₀.IsWalkBounded c S₀ γ η CB)
+    (hΦ : ∀ᵐ A, Tendsto (fun x ↦ Φ x A) l (𝓝 (Φ₀ A)))
     (hb : ∀ᶠ x in l, (O x).IsWalkBounded c S₀ γ η CB) (hn : IsCondSmall γ α η CB)
     (hΦm : ∀ᶠ x in l, AEStronglyMeasurable (Φ x) volume)
     (hΦb : ∀ᶠ x in l, ∀ A, ‖Φ x A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2)) :
@@ -190,7 +162,7 @@ theorem tendsto_condIntegral (hO : Tendsto O l (𝓝 O₀)) (ha : Tendsto a l (�
       (hn.sourceRate_le.trans_lt (by norm_num))).const_mul
         (V * Real.exp (Module.finrank ℝ (S₀ → F) * ((α + η) / (γ / 4))) *
           Real.exp (meanRate γ α η CB * d ^ 2)))
-    (.of_forall fun Y ↦ tendsto_condTerm hO ha hΦ hb₀ hb hn.γ_pos hn.CB_nonneg
+    (.of_forall fun Y ↦ tendsto_condTerm hO ha hΦ hb hn.γ_pos hn.CB_nonneg
       (by linarith [hn.γ_pos, hn.α_le]) hΦm hΦb _)
   · filter_upwards [hb, hΦm, hΦb] with x hx hm hV
     exact (hx.isCondIntegrable hn hm hV (a x)).2.1

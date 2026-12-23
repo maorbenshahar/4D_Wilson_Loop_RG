@@ -28,7 +28,8 @@ operators and the mean may depend on `h` too.
 * `IsActivitySetting.continuousAt_factorTerm`: the integrand `𝔠 𝖬_𝐃 𝒳` is continuous in `h` at every
   field at which `𝔠` is.
 * `IsActivitySetting.continuousWithinAt_factorParamTerm`: **the last statement of
-  `lem:activity-term`**: `f_{𝐃,P,𝔠}(s)` is continuous in `(h, s)`, with a mean.
+  `lem:activity-term`**: `f_{𝐃,P,𝔠}(s)` is continuous in `(h, s)`, with a mean;
+  `tendstoUniformlyOn_factorParamTerm`: in `h`, uniformly for `s` in compact sets.
 * `IsActivitySetting.continuousWithinAt_paramTerm`, `tendstoUniformlyOn_paramTerm`: `f(Z₀; s)` is
   continuous in `(h, s)`, and in `h` uniformly for `s` in compact sets.
 * `IsActivitySetting.continuousAt_activity_paramTerm`,
@@ -62,21 +63,6 @@ noncomputable section
 universe u
 
 namespace CoreLean
-
-/-! ### The coefficients of a convergent family -/
-
-/-- **The coefficients `f_σ` of analytic functions converge** if the functions do on the unit box of
-`σ`: `f_σ` is an alternating sum of values at the corners of the box. -/
-theorem ParamExp.tendsto_coeff {X ι E : Type*} [DecidableEq ι] [Fintype ι] [NormedAddCommGroup E]
-    [NormedSpace ℂ E] [CompleteSpace E] {l : Filter X} {σ : Finset ι} {f : X → (ι → ℂ) → E}
-    {f₀ : (ι → ℂ) → E} {s : ι → ℂ} (hf : ∀ᶠ x in l, AnalyticOnNhd ℂ (f x) (unitBox σ s))
-    (hf₀ : AnalyticOnNhd ℂ f₀ (unitBox σ s))
-    (h : ∀ p ∈ unitBox σ s, Tendsto (fun x ↦ f x p) l (𝓝 (f₀ p))) :
-    Tendsto (fun x ↦ coeff σ (f x) s) l (𝓝 (coeff σ f₀ s)) := by
-  rw [coeff_eq_boxDiff hf₀]
-  refine Tendsto.congr' (hf.mono fun x hx ↦ (coeff_eq_boxDiff hx).symm) ?_
-  exact tendsto_finsetSum _ fun τ hτ ↦
-    (h _ (piecewise_mem_unitBox (mem_powerset.1 hτ) s)).const_smul _
 
 namespace WilsonLoop
 
@@ -159,22 +145,18 @@ theorem FluctuationData.ae_continuousAt_cutoffFactor {T F P ι 𝔊 Q 𝓗 : Typ
 
 end Data
 
-/-- Operators with the bounds of the walk expansions on the polydisc, which do not depend on `h`,
-are continuous in `(h, s)` there, at every `λ ∈ 𝓛`: they are holomorphic in `(s, λ)`. -/
-theorem IsActivityOperators.continuousWithinAt_snd {T F W ι 𝔊 P 𝓗 : Type*} [Fintype T]
-    [DecidableEq T] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [NormedAddCommGroup W]
-    [NormedSpace ℂ W] [NormedAddCommGroup P] [NormedSpace ℂ P] [TopologicalSpace 𝓗] {n : ℕ}
-    [NeZero n] {g G : CubeGrid n} {K : FluctuationGeometry T ι 𝔊 g.Idx} {c : FibrePairing F W}
+/-- Operators with the bounds of the walk expansions on the polydisc are continuous in `s` there, at
+every `λ ∈ 𝓛`: they are holomorphic in `(s, λ)`. -/
+theorem IsActivityOperators.continuousOn {T F W ι 𝔊 P : Type*} [Fintype T] [DecidableEq T]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [NormedAddCommGroup W] [NormedSpace ℂ W]
+    [NormedAddCommGroup P] [NormedSpace ℂ P] {n : ℕ} [NeZero n] {g G : CubeGrid n}
+    {K : FluctuationGeometry T ι 𝔊 g.Idx} {c : FibrePairing F W}
     {O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W} {Z₀ : Finset g.Idx}
-    {σ : Finset G.Idx} {κ₁ γ η CB : ℝ} {𝓛 : Set P} {l : P} {s : G.Idx → ℂ}
-    (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ η CB) (hl : l ∈ 𝓛)
-    (hs : s ∈ CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1))) (h₀ : 𝓗) :
-    ContinuousWithinAt (fun p : 𝓗 × (G.Idx → ℂ) ↦ O l Z₀ p.2)
-      (Set.univ ×ˢ CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1))) (h₀, s) :=
-  ContinuousWithinAt.comp (f := fun p : 𝓗 × (G.Idx → ℂ) ↦ (p.2, l))
-    (g := fun p : (G.Idx → ℂ) × P ↦ O p.2 Z₀ p.1) (x := (h₀, s))
-    (ConditioningOperators.IsWalkBoundedOn.continuousOn hO (s, l) ⟨hs, hl⟩)
-    (Continuous.continuousWithinAt (by fun_prop)) fun _ hp ↦ ⟨hp.2, hl⟩
+    {σ : Finset G.Idx} {κ₁ γ η CB : ℝ} {𝓛 : Set P} {l : P}
+    (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γ η CB) (hl : l ∈ 𝓛) :
+    ContinuousOn (O l Z₀) (CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1))) :=
+  (ConditioningOperators.IsWalkBoundedOn.continuousOn hO).comp
+    (f := fun s : G.Idx → ℂ ↦ (s, l)) (by fun_prop) fun _ hs ↦ ⟨hs, hl⟩
 
 /-! ### The integrand -/
 
@@ -249,16 +231,15 @@ variable
   (hOc : ContinuousWithinAt (fun p : 𝓗 × (G.Idx → ℂ) ↦ O p.1 l Z₀ p.2)
     (Set.univ ×ˢ CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1))) (h₀, s₀))
   (ha : ContinuousAt a h₀) (hD : K.IsContinuousDataAt ν t D l h₀)
-  (hs₀ : s₀ ∈ CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1)))
-include hS hγ hCB hcA hl hO hOc ha hD hs₀
+include hS hγ hCB hcA hl hO hOc ha hD
 
 /-- **`lem:activity-term`, its last statement** (Core; the step F of the proof), with operators and
 a mean which depend on the parameter `h` too: in the setting of the lemma at every `h`, with
 constants which do not depend on `h`, and for factors `𝔠_h` of `eq:activity-term-general` with one
 `K_𝔠`, let the potentials and the marked factors be continuous at `h₀` where they are defined,
 `𝔠_h(A)` at almost every field `A` on the bonds of `Z₀`, the mean, and the operators in `(h, s)`.
-Then the term `f_{𝐃,P,𝔠}(s)` is continuous in `(h, s)` at `(h₀, s₀)`, `s` in the polydisc of the
-lemma. -/
+Then the term `f_{𝐃,P,𝔠}(s)` is continuous in `(h, s)` at `(h₀, s₀)`, `s` within the polydisc of
+the lemma. -/
 theorem continuousWithinAt_factorParamTerm
     (h𝔠 : ∀ h, K.IsActivityFactor ν 𝒟 Z₀ (t h) (cA / M ^ 4) K𝔠 (𝔠 h))
     (h𝔠c : ∀ᵐ A : K.bondsIn Z₀ → F, ContinuousAt (fun h ↦ 𝔠 h (extendByZero ℝ F (↑) A)) h₀)
@@ -270,11 +251,10 @@ theorem continuousWithinAt_factorParamTerm
   have hfst : Tendsto Prod.fst (𝓝[Set.univ ×ˢ CubeGrid.activityPolydisc g G Z₀ σ
       (Real.exp (κ₁ + 1))] (h₀, s₀)) (𝓝 h₀) := continuousWithinAt_fst
   have hr : Continuous (Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict :
-      (T → F) × (T → F) → _) := by
-    unfold Finset.restrict; fun_prop
+      (T → F) × (T → F) → _) :=
+    (Finset.continuous_restrict _).prodMap (Finset.continuous_restrict _)
   refine ConditioningOperators.tendsto_condIntegral (V := activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA)
     hOc ((hr.tendsto (a h₀)).comp (ha.tendsto.comp hfst)) ?_
-    ((hO h₀).isWalkBounded (s₀, l) ⟨hs₀, hl⟩)
     (eventually_nhdsWithin_of_forall fun p hp ↦ (hO p.1).isWalkBounded (p.2, l) ⟨hp.2, hl⟩) hn
     (.of_forall fun p ↦
       (hS p.1).aestronglyMeasurable_factorTerm_extendByZero hl (h𝔠 p.1).measurable 𝒟)
@@ -293,7 +273,7 @@ theorem continuousWithinAt_pairParamTerm
       (Set.univ ×ˢ CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1))) (h₀, s₀) := by
   subst hZ
   exact continuousWithinAt_factorParamTerm (𝔠 := fun h A ↦ ((D h).cutoffFactor K 𝒟 B A : ℂ))
-    hS hγ hCB hcA hl hO hOc ha hD hs₀
+    hS hγ hCB hcA hl hO hOc ha hD
     (fun h ↦ ((hS h).isActivityFactor_cutoffFactor 𝒟 B).mono_const
       (pow_le_one₀ cutoffWeight_pos.le (cutoffWeight_le_one (hS h).cA_pos.le)))
     (FluctuationData.ae_continuousAt_cutoffFactor K hχ 𝒟 B) (K.baseUnion_subset_pairUnion 𝒟 B)
@@ -303,6 +283,7 @@ with operators and a mean which depend on `h` too: under the hypotheses of
 `continuousWithinAt_factorParamTerm`, if every cut-off `χ_b(X)` is continuous at `h₀` for almost
 every `X`.  It is the finite sum of its terms `f_{𝐃,P}(s)`. -/
 theorem continuousWithinAt_paramTerm
+    (hs₀ : s₀ ∈ CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1)))
     (hχ : ∀ b, ∀ᵐ X : F, ContinuousAt (fun h ↦ (D h).cutoff b X) h₀) :
     ContinuousWithinAt
       (fun p : 𝓗 × (G.Idx → ℂ) ↦ (D p.1).paramTerm K m c (O p.1) l (a p.1) Z₀ p.2)
@@ -319,7 +300,7 @@ theorem continuousWithinAt_paramTerm
     K.pairSum (fun 𝒟 B ↦ (D p.1).pairParamTerm K m c (O p.1) l (a p.1) 𝒟 B p.2) Z₀) ?_
     (fun p hp ↦ heq p.1 p.2 hp.2) (heq h₀ s₀ hs₀)
   exact tendsto_finsetSum _ (FluctuationGeometry.forall_mem_pairsOf.2 fun 𝒟 B _ hZ ↦
-    continuousWithinAt_pairParamTerm hS hγ hCB hcA hl hO hOc ha hD hs₀ hχ hZ)
+    continuousWithinAt_pairParamTerm hS hγ hCB hcA hl hO hOc ha hD hχ hZ)
 
 end
 
@@ -331,6 +312,26 @@ variable
   (hD : K.IsContinuousDataAt ν t D l h₀)
   (hχ : ∀ b, ∀ᵐ X : F, ContinuousAt (fun h ↦ (D h).cutoff b X) h₀)
 include hS hγ hCB hcA hl hD hχ
+
+omit hχ in
+/-- **The term `f_{𝐃,P,𝔠}(s)` is continuous in `h`, uniformly for `s` in compact subsets of the
+polydisc** of `lem:activity-term` (Core, its last statement), under the hypotheses of
+`continuousWithinAt_factorParamTerm` at every point of the compact set. -/
+theorem tendstoUniformlyOn_factorParamTerm
+    (hO : ∀ h, IsActivityOperators c K (O h) Z₀ σ κ₁ 𝓛 γf (cA / M ^ 4) CB)
+    {S : Set (G.Idx → ℂ)} (hSc : IsCompact S)
+    (hSU : S ⊆ CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1)))
+    (hOc : ∀ s ∈ S, ContinuousWithinAt (fun p : 𝓗 × (G.Idx → ℂ) ↦ O p.1 l Z₀ p.2)
+      (Set.univ ×ˢ CubeGrid.activityPolydisc g G Z₀ σ (Real.exp (κ₁ + 1))) (h₀, s))
+    (ha : ContinuousAt a h₀)
+    (h𝔠 : ∀ h, K.IsActivityFactor ν 𝒟 Z₀ (t h) (cA / M ^ 4) K𝔠 (𝔠 h))
+    (h𝔠c : ∀ᵐ A : K.bondsIn Z₀ → F, ContinuousAt (fun h ↦ 𝔠 h (extendByZero ℝ F (↑) A)) h₀)
+    (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀) :
+    TendstoUniformlyOn (fun h ↦ (D h).factorParamTerm K m c (O h) l (a h) (𝔠 h) 𝒟 Z₀)
+      ((D h₀).factorParamTerm K m c (O h₀) l (a h₀) (𝔠 h₀) 𝒟 Z₀) (𝓝 h₀) S :=
+  hSc.tendstoUniformlyOn_of_continuousWithinAt_prod fun s hs ↦
+    (continuousWithinAt_factorParamTerm hS hγ hCB hcA hl hO (hOc s hs) ha hD h𝔠 h𝔠c hZ₀).mono
+      (Set.prod_mono subset_rfl hSU)
 
 /-- **`f(Z₀; s)` is continuous in `h`, uniformly for `s` in compact subsets of the polydisc** of
 `lem:activity-term` (Core, `lem:activity-parameters`(ii), first conclusion), with operators and a
@@ -344,8 +345,9 @@ theorem tendstoUniformlyOn_paramTerm
     (ha : ContinuousAt a h₀) :
     TendstoUniformlyOn (fun h ↦ (D h).paramTerm K m c (O h) l (a h) Z₀)
       ((D h₀).paramTerm K m c (O h₀) l (a h₀) Z₀) (𝓝 h₀) S :=
-  hSc.tendstoUniformlyOn_of_continuousWithinAt_prod hSU fun s hs ↦
-    continuousWithinAt_paramTerm hS hγ hCB hcA hl hO (hOc s hs) ha hD (hSU hs) hχ
+  hSc.tendstoUniformlyOn_of_continuousWithinAt_prod fun s hs ↦
+    (continuousWithinAt_paramTerm hS hγ hCB hcA hl hO (hOc s hs) ha hD (hSU hs) hχ).mono
+      (Set.prod_mono subset_rfl hSU)
 
 /-- `f(Z₀; s)` is continuous in `h` at every `s` in the polydisc. -/
 theorem continuousAt_paramTerm
@@ -474,7 +476,8 @@ theorem tendstoUniformlyOn_restrictParamTerm
   obtain ⟨Xsup', hS'⟩ := exists_isActivitySetting_restrictMarks hS hX S f
   exact tendstoUniformlyOn_paramTerm (a := fun _ ↦ 0) (O := fun _ ↦ O) hS' hγ (abs_nonneg CB) hcA hl
     (hD.comapMarks Subtype.val) hχ (fun _ ↦ hO.mono_consts le_rfl le_rfl (le_abs_self CB)) hSc hSU
-    (fun s hs ↦ hO.continuousWithinAt_snd hl (hSU hs) h₀) continuousAt_const
+    (fun s hs ↦ (hO.continuousOn hl).comp continuousOn_snd Set.mapsTo_snd_prod (h₀, s)
+      ⟨Set.mem_univ _, hSU hs⟩) continuousAt_const
 
 variable [CompleteSpace E''] (hCA : 2 ≤ CA)
 include hCA
@@ -490,7 +493,8 @@ theorem continuousAt_activity_restrictParamTerm
   exact continuousAt_activity_paramTerm (ã := fun _ _ ↦ 0) (O := fun _ ↦ O) hS' hγ (abs_nonneg CB)
     hcA hl (hD.comapMarks Subtype.val) hχ
     (fun _ ↦ hO.mono_consts le_rfl le_rfl (le_abs_self CB))
-    (fun Z₀ hZ₀ s hs ↦ (hO Z₀ hZ₀).continuousWithinAt_snd hl hs h₀) continuousAt_const
+    (fun Z₀ hZ₀ s hs ↦ ((hO Z₀ hZ₀).continuousOn hl).comp continuousOn_snd Set.mapsTo_snd_prod
+      (h₀, s) ⟨Set.mem_univ _, hs⟩) continuousAt_const
     fun h 𝒟 B hB hZ₀ ↦ hc.isFactorTermBoundedOn_pair (hS' h) hB hZ₀ disjoint_compl_left (hO _ hZ₀)
 
 /-- **`lem:activity-parameters`(ii)** (Core), last sentence: the activities `𝖧_{𝔊'}(Z)` formed at a
@@ -504,7 +508,8 @@ theorem continuousAt_activity_activityRestrict_restrictParamTerm
   exact continuousAt_activity_activityRestrict_paramTerm (ã := fun _ _ ↦ 0) (O := fun _ ↦ O) hS' hγ
     (abs_nonneg CB) hcA hl (hD.comapMarks Subtype.val) hχ
     (fun _ ↦ hO.mono_consts le_rfl le_rfl (le_abs_self CB))
-    (fun Z₀ hZ₀ s hs ↦ (hO Z₀ hZ₀).continuousWithinAt_snd hl hs h₀) continuousAt_const
+    (fun Z₀ hZ₀ s hs ↦ ((hO Z₀ hZ₀).continuousOn hl).comp continuousOn_snd Set.mapsTo_snd_prod
+      (h₀, s) ⟨Set.mem_univ _, hs⟩) continuousAt_const
     fun h 𝒟 B hB hZ₀ ↦ hc.isFactorTermBoundedOn_pair (hS' h) hB hZ₀.nonempty sdiff_disjoint
       (hO _ hZ₀)
 
