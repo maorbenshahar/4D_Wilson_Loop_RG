@@ -571,6 +571,7 @@ import CoreLean.WilsonLoop.Core.LandauOperatorCLM
 import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
+import CoreLean.WilsonLoop.Core.LandauOperatorVertices
 import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 import CoreLean.WilsonLoop.Core.LandauOperatorsStar
