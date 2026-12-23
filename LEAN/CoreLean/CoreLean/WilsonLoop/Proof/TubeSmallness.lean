@@ -155,7 +155,7 @@ def cascadeExponent : ℝ := C.r * Real.log 4 / Real.log L
 
 /-- The coefficient `2^{7+r} L²` of the factor of the cascade (Core `lem:cascade-factor`,
 `eq:cascade-factor`), which does not depend on `γ`. -/
-def cascadeCoeff : ℝ := 2 ^ (7 + (C.r : ℝ)) * (L : ℝ) ^ 2
+def cascadeCoeff : ℝ := cascadeCoefficient C.r L
 
 /-- `r_F > 0`. -/
 theorem cascadeExponent_pos : 0 < C.cascadeExponent :=
@@ -164,12 +164,16 @@ theorem cascadeExponent_pos : 0 < C.cascadeExponent :=
 
 /-- `2^{7+r} L² ≥ 1`. -/
 theorem one_le_cascadeCoeff : 1 ≤ C.cascadeCoeff :=
-  one_le_mul_of_one_le_of_one_le (Real.one_le_rpow one_le_two (by positivity))
-    (one_le_pow₀ (Nat.one_le_cast.2 C.odd_L.pos))
+  one_le_cascadeCoefficient (Nat.cast_nonneg _) C.odd_L.pos
 
 @[simp]
 theorem admissibleConstants_cascadeExponent {γ : ℝ} (hγ : C.IsSmallCoupling γ) :
     (C.toParameterConstants γ hγ).admissibleConstants.cascadeExponent L = C.cascadeExponent :=
+  rfl
+
+@[simp]
+theorem admissibleConstants_cascadeCoeff {γ : ℝ} (hγ : C.IsSmallCoupling γ) :
+    (C.toParameterConstants γ hγ).admissibleConstants.cascadeCoeff L = C.cascadeCoeff :=
   rfl
 
 /-- **The factor of the cascade for constants chosen before `γ`** (Core `eq:cascade-factor`): it is

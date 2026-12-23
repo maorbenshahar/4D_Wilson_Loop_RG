@@ -35,7 +35,8 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
   `AdmissibleConstants.cascadeThreshold`, `AdmissibleConstants.cascadeBackgroundThreshold`: the
   factor `2^{7+r} L² (log ĝ_l⁻²)^{r_F}` of the cascade and the bounds
   `δ̄_l = 2^{7+r} L² (log ĝ_l⁻²)^{r_F} ε_l` and `ε̄_l = (log ĝ_l⁻²) δ̄_l` of the data with a history
-  and of their backgrounds (`lem:cascade-factor`, `prop:history-regular`), with
+  and of their backgrounds (`lem:cascade-factor`, `prop:history-regular`), with coefficient
+  `2^{7+r} L²` (`AdmissibleConstants.cascadeCoeff`) and exponent
   `r_F = r log 4 / log L` (`AdmissibleConstants.cascadeExponent`).
 * `CoreLean.WilsonLoop.AdmissibleConstants.CascadeFactorBounds`: the bounds
   `eq:cascade-factor-bounds` of `lem:cascade-factor`(ii) at an order.
@@ -296,6 +297,17 @@ structure AdmissibleConstants where
   Cα₀_pos : 0 < Cα₀
   Cα₁_pos : 0 < Cα₁
 
+/-- The coefficient of the cascade in Core `eq:cascade-factor`, determined by the exponent
+of the cube sizes and the blocking factor alone. -/
+def cascadeCoefficient (r : ℝ) (L : ℕ) : ℝ := 2 ^ (7 + r) * (L : ℝ) ^ 2
+
+/-- The coefficient of Core `eq:cascade-factor` is at least one for nonnegative `r` and positive
+`L`. -/
+theorem one_le_cascadeCoefficient {r : ℝ} {L : ℕ} (hr : 0 ≤ r) (hL : 1 ≤ L) :
+    1 ≤ cascadeCoefficient r L :=
+  one_le_mul_of_one_le_of_one_le (Real.one_le_rpow one_le_two (by positivity))
+    (one_le_pow₀ (Nat.one_le_cast.2 hL))
+
 namespace AdmissibleConstants
 
 variable (a : AdmissibleConstants)
@@ -314,13 +326,17 @@ def opThreshold (ĝ : ℕ → ℝ) (j : ℕ) : ℝ := couplingThreshold a.A₁ a
 the blocking factor `L`: `4^{N₀} ≤ 16 (2 log ĝ⁻²)^{r_F}` for the number `N₀` of the depth. -/
 def cascadeExponent (L : ℕ) : ℝ := a.r * Real.log 4 / Real.log L
 
+/-- The coefficient `2^{7+r} L²` of the cascade for the admissible system (Core
+`lem:cascade-factor`, `eq:cascade-factor`). -/
+def cascadeCoeff (L : ℕ) : ℝ := cascadeCoefficient a.r L
+
 /-- **The factor `2^{7+r} L² (log ĝ_l⁻²)^{r_F}` of the cascade** (Core `lem:cascade-factor`,
 `eq:cascade-factor`), for the reference couplings `ĝ`: `δ̄_l` is this factor times `ε_l`
 (`cascadeThreshold`), it bounds `2 e^{κ_s} L² 4^{N₀}` (`eq:cascade-factor-bounds`,
 `CascadeFactorBounds`), and `eq:relic-data-room` asks the numbers of the relic data to be at most
 it. -/
 def cascadeFactor (L : ℕ) (ĝ : ℕ → ℝ) (l : ℕ) : ℝ :=
-  2 ^ (7 + a.r) * (L : ℝ) ^ 2 * Real.log (ĝ l ^ (-2 : ℤ)) ^ a.cascadeExponent L
+  a.cascadeCoeff L * Real.log (ĝ l ^ (-2 : ℤ)) ^ a.cascadeExponent L
 
 /-- **The bound `δ̄_l = 2^{7+r} L² (log ĝ_l⁻²)^{r_F} ε_l` of the data with a history** (Core
 `lem:cascade-factor`, `eq:cascade-factor`), with the plaquette threshold
@@ -384,19 +400,22 @@ theorem four_pow_le {L m : ℕ} (hL : 1 < L) {x : ℝ} (hx : 0 ≤ x)
 
 variable {L : ℕ} {ĝ : ℕ → ℝ} {l : ℕ}
 
+/-- The coefficient of Core `eq:cascade-factor` is at least one. -/
+theorem one_le_cascadeCoeff (hL : 1 ≤ L) : 1 ≤ a.cascadeCoeff L :=
+  one_le_cascadeCoefficient (zero_le_two.trans a.two_le_r) hL
+
 /-- The factor `2^{7+r} L² (log ĝ_l⁻²)^{r_F}` of the cascade is at least one, for `L ≥ 1` and
 `log ĝ_l⁻² ≥ 1`. -/
 theorem one_le_cascadeFactor (hL : 1 ≤ L) (hy : 1 ≤ Real.log (ĝ l ^ (-2 : ℤ))) :
     1 ≤ a.cascadeFactor L ĝ l :=
-  one_le_mul_of_one_le_of_one_le
-    (one_le_mul_of_one_le_of_one_le (Real.one_le_rpow (by norm_num) (by linarith [a.two_le_r]))
-      (one_le_pow₀ (by exact_mod_cast hL))) (Real.one_le_rpow hy (cascadeExponent_nonneg L))
+  one_le_mul_of_one_le_of_one_le (a.one_le_cascadeCoeff hL)
+    (Real.one_le_rpow hy (cascadeExponent_nonneg L))
 
 /-- **`δ̄_l` is a threshold of the form `c ĝ_l (log ĝ_l⁻²)^p`**, with `c = 2^{7+r} L² A₀` and
 `p = p₀ + r_F`. -/
 theorem cascadeThreshold_eq_couplingThreshold (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
     a.cascadeThreshold L ĝ l =
-      couplingThreshold (2 ^ (7 + a.r) * (L : ℝ) ^ 2 * a.A₀) (a.p₀ + a.cascadeExponent L)
+      couplingThreshold (a.cascadeCoeff L * a.A₀) (a.p₀ + a.cascadeExponent L)
         (ĝ l) := by
   rw [cascadeThreshold, cascadeFactor, couplingThreshold, couplingThreshold,
     Real.rpow_add (Real.log_zpow_neg_two_pos hg hg1)]
@@ -406,7 +425,7 @@ theorem cascadeThreshold_eq_couplingThreshold (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
 `p = p₀ + r_F + 1`. -/
 theorem cascadeBackgroundThreshold_eq_couplingThreshold (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
     a.cascadeBackgroundThreshold L ĝ l =
-      couplingThreshold (2 ^ (7 + a.r) * (L : ℝ) ^ 2 * a.A₀) (a.p₀ + a.cascadeExponent L + 1)
+      couplingThreshold (a.cascadeCoeff L * a.A₀) (a.p₀ + a.cascadeExponent L + 1)
         (ĝ l) := by
   rw [cascadeBackgroundThreshold, cascadeThreshold_eq_couplingThreshold hg hg1, couplingThreshold,
     couplingThreshold, Real.rpow_add_one (Real.log_zpow_neg_two_pos hg hg1).ne']
@@ -416,8 +435,8 @@ theorem cascadeBackgroundThreshold_eq_couplingThreshold (hg : 0 < ĝ l) (hg1 : �
 theorem cascadeThreshold_pos (hL : 1 ≤ L) (hg : 0 < ĝ l) (hg1 : ĝ l < 1) :
     0 < a.cascadeThreshold L ĝ l := by
   rw [cascadeThreshold_eq_couplingThreshold hg hg1]
-  exact couplingThreshold_pos (mul_pos (mul_pos (Real.rpow_pos_of_pos two_pos _)
-    (pow_pos (Nat.cast_pos.2 hL) 2)) a.A₀_pos) hg hg1
+  exact couplingThreshold_pos (mul_pos (zero_lt_one.trans_le (a.one_le_cascadeCoeff hL)) a.A₀_pos)
+    hg hg1
 
 /-- **`ε_l ≤ δ̄_l`** (Core `lem:cascade-factor`(i)), for `L ≥ 1` and `log ĝ_l⁻² ≥ 1`. -/
 theorem couplingThreshold_le_cascadeThreshold (hL : 1 ≤ L) (hg : 0 < ĝ l)
@@ -441,8 +460,8 @@ theorem cascadeThreshold_le_cascadeThreshold {i : ℕ} (hL : 1 ≤ L) (hg : 0 < 
     a.cascadeThreshold L ĝ i ≤ a.cascadeThreshold L ĝ l := by
   rw [cascadeThreshold_eq_couplingThreshold hg (hil.trans_lt hg1),
     cascadeThreshold_eq_couplingThreshold (hg.trans_le hil) hg1]
-  have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
-  exact couplingThreshold_le_couplingThreshold (by have := a.A₀_pos; positivity) hg hil hg1 hγ
+  exact couplingThreshold_le_couplingThreshold
+    (mul_nonneg (zero_le_one.trans (a.one_le_cascadeCoeff hL)) a.A₀_pos.le) hg hil hg1 hγ
 
 
 end AdmissibleConstants

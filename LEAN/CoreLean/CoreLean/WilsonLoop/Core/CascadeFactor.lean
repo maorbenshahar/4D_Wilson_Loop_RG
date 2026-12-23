@@ -147,7 +147,8 @@ theorem mul_couplingThreshold_le_cascadeThreshold (hL : 4 ≤ P.L) {κs : ℝ} (
       ≤ 2 * 4 * (P.L : ℝ) ^ 2 *
           (16 * (2 ^ a.r * Real.log (ĝ l ^ (-2 : ℤ)) ^ a.cascadeExponent P.L)) := by gcongr
     _ = a.cascadeFactor P.L ĝ l := by
-        rw [AdmissibleConstants.cascadeFactor, Real.rpow_add two_pos]
+        rw [AdmissibleConstants.cascadeFactor, AdmissibleConstants.cascadeCoeff,
+          cascadeCoefficient, Real.rpow_add two_pos]
         norm_num
         ring
 
@@ -168,9 +169,8 @@ theorem cascadeThreshold_le_cascadeBackgroundThreshold (hp₀ : 0 ≤ a.p₀) {l
   have hlt_one {j : ℕ} (hg : 0 < ĝ j) (hj : 1 ≤ Real.log (ĝ j ^ (-2 : ℤ))) : ĝ j < 1 := by
     rw [Real.log_zpow_neg_two] at hj
     exact (Real.log_neg_iff hg).1 (by linarith)
-  have hc : 0 ≤ 2 ^ (7 + a.r) * (P.L : ℝ) ^ 2 * a.A₀ := by
-    have := a.A₀_pos
-    positivity
+  have hc : 0 ≤ a.cascadeCoeff P.L * a.A₀ :=
+    mul_nonneg (zero_le_one.trans (a.one_le_cascadeCoeff P.L_pos)) a.A₀_pos.le
   rw [AdmissibleConstants.cascadeBackgroundThreshold,
     AdmissibleConstants.cascadeThreshold_eq_couplingThreshold (h.ref_pos hn)
       (hlt_one (h.ref_pos hn) hy),
