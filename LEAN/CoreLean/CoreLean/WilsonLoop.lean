@@ -1394,6 +1394,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BorderedInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry

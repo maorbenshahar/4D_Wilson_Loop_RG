@@ -33,7 +33,12 @@ each order of the two directions.
 
 ## Main statements
 
-* `ContinuousLinearMap.IsInvertible.bordered`, `ContinuousLinearMap.inverse_bordered`.
+* `ContinuousLinearMap.comp_schurLift` (`Q H = 1 - R S`), `comp_schurCovariance` (`Q C = R L`),
+  `self_comp_schurLift` (`T H = P S`), `self_comp_schurCovariance_add` (`T C + P L = 1`), and the
+  transposed identities: the blocks of `M M⁻¹ = 1` and `M⁻¹ M = 1`.
+* `ContinuousLinearMap.IsInvertible.bordered`, `ContinuousLinearMap.inverse_bordered`, and
+  `ContinuousLinearMap.isInvertible_bordered_iff`: for `T` invertible, `M` is invertible exactly
+  when `R + Q T⁻¹ P` is.
 * `ContinuousLinearMap.schurInverse_sub`: the exact expansion.
 * `ContDiffAt.schurInverse`, `ContDiffAt.schurLift`, `ContDiffAt.schurColift`,
   `ContDiffAt.schurCovariance`: the blocks are as smooth as the family.
@@ -47,10 +52,17 @@ each order of the two directions.
 
 `P` is not assumed to be the adjoint of `Q`, so the statements apply to the transposes of a
 bilinear pairing of complex spaces.  The operator `R` allows for a constraint on a complemented
-subspace, on whose complement the inverse is regularised.
+subspace, on whose complement the inverse is regularised.  It is not the projection `R` of
+Supplement `S-eq:pbg-propagators`, which enters only through the operator `T = G⁻¹`.
 
 ## References
 
+* Supplement `S-eq:pbg-propagators`: for `T = G⁻¹`, `P = Q^*` and `R = 0` the blocks are
+  `S = (Q G Q^*)⁻¹`, the lift `H`, its adjoint `L = H^*`, and `C = C_G`.  For linear maps of inner
+  product spaces the bridges are in `ForMathlib/Analysis/InnerProductSpace/BorderedInverse.lean`.
+* Supplement `S-eq:top-expansion` for the exact expansion, and `S-eq:theta-trace`, whose loop is a
+  second derivative.
+* `Matrix.invOf_fromBlocks₁₁_eq` for the inverse of a block matrix through the Schur complement.
 * `fderiv_fderiv_clm_comp_apply` for the Leibniz rule of second order.
 -/
 
@@ -77,11 +89,13 @@ theorem bordered_apply (z : E × F) : bordered T Q P R z = (T z.1 + P z.2, Q z.1
   simp [bordered, sub_eq_add_neg]
 
 /-- The inverse `S = (R + Q T⁻¹ P)⁻¹` of the Schur complement of `T` in the bordered operator, up
-to sign. -/
+to sign: `(Q G Q^*)⁻¹` of Supplement `S-eq:pbg-propagators` for `T = G⁻¹`, `P = Q^*`, `R = 0`. -/
 def schurInverse : F →L[𝕜] F :=
   (R + Q ∘L T.inverse ∘L P).inverse
 
-/-- The lift `H = T⁻¹ P S`. -/
+/-- The lift `H = T⁻¹ P S`, the operator `H` of Supplement `S-eq:pbg-propagators`.  See
+`LinearMap.schurLift` for the lift through the adjoint of an injective map, which is the case
+`Q = P^*`, `R = 0` (`LinearMap.toContinuousLinearMap_schurLift`). -/
 def schurLift : F →L[𝕜] E :=
   T.inverse ∘L P ∘L schurInverse T Q P R
 
@@ -89,11 +103,75 @@ def schurLift : F →L[𝕜] E :=
 def schurColift : E →L[𝕜] F :=
   schurInverse T Q P R ∘L Q ∘L T.inverse
 
-/-- The covariance `C = T⁻¹ - T⁻¹ P S Q T⁻¹`. -/
+/-- The covariance `C = T⁻¹ - T⁻¹ P S Q T⁻¹`, the operator `C_G` of Supplement
+`S-eq:pbg-propagators`. -/
 def schurCovariance : E →L[𝕜] E :=
   T.inverse - T.inverse ∘L P ∘L schurInverse T Q P R ∘L Q ∘L T.inverse
 
 variable {T Q P R}
+
+/-! ### The blocks of `M M⁻¹ = 1` and `M⁻¹ M = 1` -/
+
+section Blocks
+
+omit [IsTopologicalAddGroup E] in
+/-- The lift is a right inverse of `Q` up to `R`: `Q H = 1 - R S`. -/
+theorem comp_schurLift (hS : (R + Q ∘L T.inverse ∘L P).IsInvertible) :
+    Q ∘L schurLift T Q P R = .id 𝕜 F - R ∘L schurInverse T Q P R :=
+  ContinuousLinearMap.ext fun y ↦ eq_sub_of_add_eq' congr($(hS.self_comp_inverse) y)
+
+omit [IsTopologicalAddGroup E] in
+/-- The transposed lift is a left inverse of `P` up to `R`: `L P = 1 - S R`. -/
+theorem schurColift_comp (hS : (R + Q ∘L T.inverse ∘L P).IsInvertible) :
+    schurColift T Q P R ∘L P = .id 𝕜 F - schurInverse T Q P R ∘L R := by
+  refine ContinuousLinearMap.ext fun y ↦ eq_sub_of_add_eq' ?_
+  exact ((schurInverse T Q P R).map_add _ _).symm.trans congr($(hS.inverse_comp_self) y)
+
+/-- `Q C = R L`: for `R = 0` the covariance takes its values in the kernel of `Q`. -/
+theorem comp_schurCovariance (hS : (R + Q ∘L T.inverse ∘L P).IsInvertible) :
+    Q ∘L schurCovariance T Q P R = R ∘L schurColift T Q P R := by
+  refine ContinuousLinearMap.ext fun x ↦ ?_
+  have h := congr($(comp_schurLift hS) (Q (T.inverse x)))
+  simp only [schurLift, comp_apply, sub_apply, id_apply] at h
+  simp only [schurCovariance, schurColift, comp_apply, sub_apply, map_sub, h, sub_sub_cancel]
+
+/-- `C P = H R`: for `R = 0` the covariance vanishes on the range of `P`. -/
+theorem schurCovariance_comp (hS : (R + Q ∘L T.inverse ∘L P).IsInvertible) :
+    schurCovariance T Q P R ∘L P = schurLift T Q P R ∘L R := by
+  refine ContinuousLinearMap.ext fun y ↦ ?_
+  have h := congr($(schurColift_comp hS) y)
+  simp only [schurColift, comp_apply, sub_apply, id_apply] at h
+  simp only [schurCovariance, schurLift, comp_apply, sub_apply, h, map_sub, sub_sub_cancel]
+
+variable (Q P R)
+
+omit [IsTopologicalAddGroup E] in
+/-- The equation of the Lagrange multiplier: `T H = P S`. -/
+theorem self_comp_schurLift (hT : T.IsInvertible) :
+    T ∘L schurLift T Q P R = P ∘L schurInverse T Q P R := by
+  rw [schurLift, ← comp_assoc, hT.self_comp_inverse, id_comp]
+
+omit [IsTopologicalAddGroup E] in
+/-- `L T = S Q`, the transpose of `ContinuousLinearMap.self_comp_schurLift`. -/
+theorem schurColift_comp_self (hT : T.IsInvertible) :
+    schurColift T Q P R ∘L T = schurInverse T Q P R ∘L Q := by
+  rw [schurColift, comp_assoc, comp_assoc, hT.inverse_comp_self, comp_id]
+
+/-- `T C + P L = 1`: the covariance inverts `T` up to the range of `P`. -/
+theorem self_comp_schurCovariance_add (hT : T.IsInvertible) :
+    T ∘L schurCovariance T Q P R + P ∘L schurColift T Q P R = .id 𝕜 E := by
+  rw [schurCovariance, comp_sub, ← comp_assoc T, hT.self_comp_inverse, id_comp, schurColift,
+    sub_add_cancel]
+
+/-- `C T + H Q = 1`, the transpose of `ContinuousLinearMap.self_comp_schurCovariance_add`. -/
+theorem schurCovariance_comp_self_add (hT : T.IsInvertible) :
+    schurCovariance T Q P R ∘L T + schurLift T Q P R ∘L Q = .id 𝕜 E := by
+  refine ContinuousLinearMap.ext fun x ↦ ?_
+  have h (x : E) : T.inverse (T x) = x := congr($(hT.inverse_comp_self) x)
+  simp only [schurCovariance, schurLift, add_apply, sub_apply, comp_apply, h, id_apply,
+    sub_add_cancel]
+
+end Blocks
 
 /-- The two compositions of the bordered operator with the operator of the four blocks. -/
 private theorem bordered_inverse_aux (hT : T.IsInvertible)
@@ -103,22 +181,23 @@ private theorem bordered_inverse_aux (hT : T.IsInvertible)
       ((schurCovariance T Q P R).coprod (schurLift T Q P R)).prod
         ((schurColift T Q P R).coprod (-schurInverse T Q P R)) ∘L bordered T Q P R =
           .id 𝕜 (E × F) := by
-  have h₁ (x : E) : T (T.inverse x) = x := congr($(hT.self_comp_inverse) x)
-  have h₂ (x : E) : T.inverse (T x) = x := congr($(hT.inverse_comp_self) x)
-  have h₃ (y : F) : Q (T.inverse (P (schurInverse T Q P R y))) = y - R (schurInverse T Q P R y) :=
-    eq_sub_of_add_eq' congr($(hS.self_comp_inverse) y)
-  have h₄ (y : F) : schurInverse T Q P R (Q (T.inverse (P y))) = y - schurInverse T Q P R (R y) :=
-    eq_sub_of_add_eq' ((map_add _ _ _).symm.trans congr($(hS.inverse_comp_self) y))
-  constructor <;> refine ContinuousLinearMap.ext fun z ↦ Prod.ext ?_ ?_
-  · simp only [comp_apply, prod_apply, coprod_apply, bordered_apply, schurCovariance, schurLift,
-      schurColift, sub_apply, neg_apply, map_add, map_sub, map_neg, h₁, id_apply]
+  have h₁ (x : E) := congr($(self_comp_schurCovariance_add Q P R hT) x)
+  have h₂ (y : F) := congr($(self_comp_schurLift Q P R hT) y)
+  have h₃ (x : E) := congr($(comp_schurCovariance hS) x)
+  have h₄ (y : F) := congr($(comp_schurLift hS) y)
+  have h₅ (x : E) := congr($(schurCovariance_comp_self_add Q P R hT) x)
+  have h₆ (y : F) := congr($(schurCovariance_comp hS) y)
+  have h₇ (x : E) := congr($(schurColift_comp_self Q P R hT) x)
+  have h₈ (y : F) := congr($(schurColift_comp hS) y)
+  simp only [add_apply, sub_apply, comp_apply, id_apply] at h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈
+  constructor <;> refine ContinuousLinearMap.ext fun z ↦ Prod.ext ?_ ?_ <;>
+    simp only [comp_apply, prod_apply, coprod_apply, bordered_apply, neg_apply, map_add, map_sub,
+      map_neg, id_apply]
+  · rw [h₂, add_add_add_comm, h₁, add_neg_cancel, add_zero]
+  · rw [h₃, h₄]
     abel
-  · simp [schurCovariance, schurLift, schurColift, h₃]
-  · simp only [comp_apply, prod_apply, coprod_apply, bordered_apply, schurCovariance, schurLift,
-      schurColift, sub_apply, map_add, map_sub, h₂, h₄, id_apply]
-    abel
-  · simp only [comp_apply, prod_apply, coprod_apply, bordered_apply, schurColift, neg_apply,
-      map_add, map_sub, h₂, h₄, id_apply]
+  · rw [h₆, add_add_sub_cancel, h₅]
+  · rw [h₇, h₈]
     abel
 
 /-- The bordered operator is invertible where `T` and the Schur complement are. -/
@@ -133,6 +212,36 @@ theorem inverse_bordered (hT : T.IsInvertible)
       ((schurCovariance T Q P R).coprod (schurLift T Q P R)).prod
         ((schurColift T Q P R).coprod (-schurInverse T Q P R)) :=
   inverse_eq (bordered_inverse_aux hT hS).1 (bordered_inverse_aux hT hS).2
+
+/-- **For `T` invertible the bordered operator is invertible exactly when the Schur complement
+`R + Q T⁻¹ P` is.**  The inverse of the latter is minus the lower right block of `M⁻¹`. -/
+theorem isInvertible_bordered_iff (hT : T.IsInvertible) :
+    (ContinuousLinearMap.bordered T Q P R).IsInvertible ↔
+      (R + Q ∘L T.inverse ∘L P).IsInvertible := by
+  refine ⟨fun hM ↦ ?_, hT.bordered⟩
+  set M := ContinuousLinearMap.bordered T Q P R with hMdef
+  have hT₁ (x : E) : T (T.inverse x) = x := congr($(hT.self_comp_inverse) x)
+  have hT₂ (x : E) : T.inverse (T x) = x := congr($(hT.inverse_comp_self) x)
+  refine .of_inverse (g := -(.snd 𝕜 E F ∘L M.inverse ∘L .inr 𝕜 E F))
+    (ContinuousLinearMap.ext fun y ↦ ?_) (ContinuousLinearMap.ext fun y ↦ ?_)
+  · -- `M (x, w) = (0, y)` gives `x = -T⁻¹ P w`
+    have h : M (M.inverse (0, y)) = (0, y) := congr($(hM.self_comp_inverse) (0, y))
+    rw [hMdef, bordered_apply, Prod.mk.injEq, ← hMdef] at h
+    have hx : (M.inverse (0, y)).1 = -T.inverse (P (M.inverse (0, y)).2) := by
+      rw [← hT₂ (M.inverse (0, y)).1, eq_neg_of_add_eq_zero_left h.1, map_neg]
+    have h₂ := h.2
+    rw [hx, map_neg] at h₂
+    simp only [comp_apply, add_apply, neg_apply, inr_apply, coe_snd', map_neg, id_apply]
+    refine Eq.trans ?_ h₂
+    abel
+  · -- `M (T⁻¹ P y, -y) = (0, (R + Q T⁻¹ P) y)`
+    have h : M (T.inverse (P y), -y) = (0, (R + Q ∘L T.inverse ∘L P) y) := by
+      rw [hMdef, bordered_apply]
+      simp [hT₁, add_comm]
+    have h₂ : M.inverse (M (T.inverse (P y), -y)) = (T.inverse (P y), -y) :=
+      congr($(hM.inverse_comp_self) _)
+    rw [h] at h₂
+    simp only [comp_apply, neg_apply, inr_apply, coe_snd', h₂, neg_neg, id_apply]
 
 /-- The resolvent identity for the bordered operators of `T = T' + K` and `T'`, on a vector. -/
 private theorem inverse_bordered_apply_eq_add {T' K : E →L[𝕜] E}
@@ -153,7 +262,8 @@ private theorem inverse_bordered_apply_eq_add {T' K : E →L[𝕜] E}
 
 /-- **The exact expansion of the inverse of the Schur complement** in a perturbation `K` of the
 operator `T`, with the covariance of `T - K` between the two factors `K`:
-`S(T - K) = S - L K H - L K C(T - K) K H`. -/
+`S(T - K) = S - L K H - L K C(T - K) K H` (Supplement `S-eq:top-expansion`, with an exact
+remainder). -/
 theorem schurInverse_sub {K : E →L[𝕜] E} (hT : T.IsInvertible)
     (hS : (R + Q ∘L T.inverse ∘L P).IsInvertible) (hU : (T - K).IsInvertible)
     (hS' : (R + Q ∘L (T - K).inverse ∘L P).IsInvertible) :
@@ -273,7 +383,8 @@ theorem fderiv_schurInverse_sub_apply (hT : ContDiffAt 𝕜 1 T x) (hK : ContDif
 /-- **The second derivative of the inverse of the Schur complement of `T - K`** at a point at which
 the perturbation `K` vanishes, all the operators being families.  The part linear in `K` keeps the
 two lifts as functions of the parameter; in the part quadratic in `K` the two orders of the
-directions occur once each, with the covariance at the point between them. -/
+directions occur once each, with the covariance at the point between them (the terms of second order
+in Supplement `S-eq:top-expansion`). -/
 theorem fderiv_fderiv_schurInverse_sub_apply (hT : ContDiffAt 𝕜 2 T x) (hK : ContDiffAt 𝕜 2 K x)
     (hQ : ContDiffAt 𝕜 2 Q x) (hP : ContDiffAt 𝕜 2 P x) (hR : ContDiffAt 𝕜 2 R x)
     (hu : (T x).IsInvertible) (hs : (R x + Q x ∘L (T x).inverse ∘L P x).IsInvertible)
@@ -321,7 +432,8 @@ theorem fderiv_schurInverse_add_apply (A : X →L[𝕜] E →L[𝕜] E) (u : X) 
 
 /-- **The second derivative of the inverse of the Schur complement** in the operator `T`, for the
 family `a + A x` with `A` linear.  The two orders of the directions occur once each, with the
-covariance between them: `D²S[u, v] = -(L A[u] C A[v] H) - L A[v] C A[u] H`. -/
+covariance between them: `D²S[u, v] = -(L A[u] C A[v] H) - L A[v] C A[u] H`.  It enters the loop
+of Supplement `S-eq:theta-trace`. -/
 theorem fderiv_fderiv_schurInverse_add_apply (A : X →L[𝕜] E →L[𝕜] E) (u v : X) :
     fderiv 𝕜 (fderiv 𝕜 fun x ↦ schurInverse (a + A x) Q P R) 0 u v =
       -(schurColift a Q P R ∘L A u ∘L schurCovariance a Q P R ∘L A v ∘L schurLift a Q P R) -
