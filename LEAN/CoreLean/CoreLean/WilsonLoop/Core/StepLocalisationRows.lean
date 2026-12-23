@@ -11,7 +11,6 @@ import CoreLean.WilsonLoop.Core.FullSeqLayers
 
 ## Main statements
 
-* `IsFull.sc_eq` identifies the scale at every fine site.
 * `IsFull.localisationRows_apply` and `IsFull.ac_mul_norm_localisationRows_le` give the formula
   on Lie-valued inputs and the bound on arbitrary inputs.
 
@@ -35,19 +34,6 @@ namespace CoreLean.Lattices.SeqDom.IsFull
 open SequenceAverages SequenceIndex MultiscaleAverages
 
 variable {T : SeqDom} {n : ℕ} (h : T.IsFull n)
-
-include h in
-/-- All fine sites are in the top layer of the full sequence (Core `eq:layers`). -/
-theorem sc_eq (x : Site (SequenceAverages.N0 T)) : T.toDomSeq.sc x = n := by
-  apply le_antisymm
-  · by_contra! hlt
-    have hx : T.ef x ∈ T.Ω (T.toDomSeq.sc x) := T.toDomSeq.mem_sc x
-    rw [h.Ω_eq_empty_of_lt hlt] at hx
-    exact hx
-  · apply (T.toDomSeq.mem_iff x n).mp
-    change T.ef x ∈ T.Ω n
-    rw [h.Ω_eq_univ_of_le le_rfl]
-    exact Set.mem_univ _
 
 variable {N l : ℕ} [NeZero l] {G : GaugeGroup N} (hG : G.LieInput)
   (hl : nn (hS T) T.mT T.k n = l) (E : Finset (Fin 4 × Site l))
@@ -74,6 +60,8 @@ def localisationRows : Form1 N l →L[ℂ] (LBond T → Mat) :=
         simp only [Pi.smul_apply, RingHom.id_apply, proj_smul]
         split <;> simp [smul_comm z] }
 
+/-- The row on a layer bond is the projected input in units of `a_c⁻¹` on the selected
+bonds and zero off them ([WL] `sec:localisation-expansion`). -/
 theorem localisationRows_eq (B : Form1 N l) (c : LBond T) :
     h.localisationRows hG hl E B c =
       if ((h.lbondEquiv c).1, (h.lbondEquiv c).2.cast hl) ∈ E then
@@ -90,6 +78,7 @@ theorem localisationRows_apply [NeZero N] (B : Form1 N l) (hB : ∀ μ x, B μ x
       else 0 := by
   rw [h.localisationRows_eq, h.ac_eq, RelativeAverage.piProj_self hG (hB _ _)]
 
+/-- Every row belongs to `𝔤^c` as required in Core `prop:parameter-field`(iii). -/
 theorem localisationRows_mem (B : Form1 N l) (c : LBond T) :
     h.localisationRows hG hl E B c ∈ G.lieC := by
   rw [h.localisationRows_eq]

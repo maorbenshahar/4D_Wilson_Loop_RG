@@ -11,6 +11,9 @@ import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 
 ## Main definitions
 
+* `StepLocalisationGrid` compares the cells, sites and walls of the two grids.
+* `ParameterFieldData` supplies the families, the conclusions of Core `prop:parameter-field`
+  and an admissible quadruple on a sequence.
 * `StepLocalisationChart` relates the parameter cubes, background and numbers of Core
   `prop:parameter-field` to the grid and the bonds of the step.
 * `StepLocalisationChart.field` is the difference of the two solutions in step units.
@@ -51,68 +54,130 @@ local notation "Coarse" => Form1 N (C.cellNum n)
 local notation "Fine" T:max => Form1 N (SequenceAverages.N0 T)
 local notation "TorOf" T:max => Tor (ellT (SeqDom.L T) (SeqDom.mT T))
 
-/-- The inputs of Core `lem:step-field` at a positive order with empty centre, on a step of
-[WL] `sec:localisation-expansion`. The comparisons identify cells on fine sites and
-row endpoints, and preserve wall steps. No regularity or locality of the resulting field is
-assumed. -/
-structure StepLocalisationChart (S : H.BoundaryChangeStep e R σ) (hG : G.LieInput)
-    (κ : ℝ) where
+/-- The comparison of the localisation grid `π_n` with the grid of the full old sequence
+(Core `def:grids`, `def:parameter-operators`, [WL] `sec:localisation-expansion`).
+This comparison uses only the geometry of the step. -/
+structure StepLocalisationGrid (C : CubeSystem) {n : ℕ} (hn : n ≤ C.k) where
+  /-- The old sequence on the torus with the block size of the walks, `M_w`. -/
   T : SeqDom
+  /-- The sole layer is `Γ_n = T⁽ⁿ⁾` (Core `eq:layers`). -/
   full : T.IsFull n
+  /-- The common scale factor `L`. -/
   L_eq : T.L = C.L
+  /-- The fine lattice of the step has side `N₀`. -/
   size_eq : C.size = SequenceAverages.N0 T
+  /-- The side of `T⁽ⁿ⁾` is the number of cells of order `n` per direction. -/
   layer_eq : nn (hS T) T.mT T.k n = C.cellNum n
+  /-- The grid `π_n` of side `M a_n` fits in the torus. -/
   hmn : C.eM + n ≤ T.mT + T.k
+  /-- The finite set of centres of `π_n`. -/
+  cells : Finset (TorOf T)
+  /-- With `Y_c = ∅`, every cube of `π_n` carries a parameter. -/
+  centres : (cells : Set _) = paramCubes (S := T) C.eM n ∅
+  /-- Read a torus centre as a step cube index. Values away from centres are unused. -/
+  index : TorOf T → (C.pi n hn).Idx
+  /-- A fine site lies in the same cube in both grids. -/
+  fine : ∀ c ∈ cells, ∀ x, T.ef x ∈ cell (piSide (S := T) C.eM n) c →
+    index c = (C.pi n hn).cubeOf (x.cast size_eq.symm)
+  /-- The first end of a layer bond lies in the cube of the coarse site. -/
+  coarse : ∀ c ∈ cells, ∀ b : LBond T, b.val.2.1 ∈ cell (piSide (S := T) C.eM n) c →
+    index c = C.cellCube n hn ((full.lbondEquiv b).2.cast layer_eq)
+  /-- A wall step projects to equality or wall adjacency in the step grid. -/
+  wall : ∀ c d, StepIn (ellT T.L T.mT) (piSide (S := T) C.eM n) cells c d →
+    index c = index d ∨ (wallGraph (ZMod (CubeGrid.num (C.pi n hn)))).Adj (index c) (index d)
+
+/-- The input to Core `lem:step-field` with empty centre, block exponent `m`, order `n`
+and parameter radius `exp κ`. For the three families we assume `PFConclusions` (Core
+`prop:parameter-field`(ii)–(viii)) and the restriction property `PFMono`. -/
+structure ParameterFieldData (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ) where
+  /-- The block size of the walks is `M_w ≥ 12`. -/
   hM : 12 ≤ T.L ^ T.mM
+  /-- The separation of the walk sequence is `R ≥ 12L`. -/
   hR : 12 * T.L ≤ T.R
+  /-- The Dirichlet domain is the whole torus. -/
   hD : GridDirichlet T hM hR Set.univ
+  /-- The walk radius `R_W` of Core `def:walk-cubes`. -/
   RW : ℕ
+  /-- The radius `R_X` of the local domains `𝔔_X`. -/
   RX : ℕ
+  /-- The Hölder exponent `β` of the block norms. -/
   β : ℝ
+  /-- The common walk family bound `B`. -/
   B : ℝ
+  /-- The decay rate `δ` of the three families. -/
   δ : ℝ
+  /-- The rate `θ` in the field estimates, with `δ₅ = θ/2`. -/
   θ : ℝ
+  /-- The smallness constant `c_□` of the cube domains. -/
   ccube : ℝ
+  /-- The smallness constant `c_E` of the local domains. -/
   cE : ℝ
+  /-- The size `γ` of the second entry on the domains `𝔔_X`. -/
   γ : ℝ
+  /-- The radius `a₃` used in the parameter field. -/
   a₃ : ℝ
+  /-- The radius `a₅` used in the parameter field. -/
   a₅ : ℝ
+  /-- The row smallness constant `c₁₂` of Core `prop:parameter-field`. -/
   c₁₂ : ℝ
+  /-- The norm constant `C₁₉` of Core `prop:parameter-field`(iii). -/
   C₁₉ : ℝ
+  /-- Index type of the family for `H`. -/
   IH : Type
+  /-- Index type of the family for `H₀`. -/
   I₀ : Type
+  /-- Index type of the family for `G̃`. -/
   IT : Type
+  /-- Walks for `H`. -/
   ωH : IH → RWalk hD RW
+  /-- Terms of `H` acting on the constraint rows. -/
   KH : IH → Quad T N → (LBond T → Mat) →L[ℂ] Fine T
+  /-- Walks for `H₀`. -/
   ω₀ : I₀ → RWalk hD RW
+  /-- Terms of `H₀` acting on the constraint rows. -/
   K₀ : I₀ → Quad T N → (LBond T → Mat) →L[ℂ] Fine T
+  /-- Walks for `G̃`. -/
   ωT : IT → RWalk hD RW
+  /-- Terms of `G̃` acting on sources in divergence form. -/
   KT : IT → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) ×
     Fine T) →L[ℂ] Fine T
-  pf : PFConclusions hG C.eM n ∅ κ β B δ θ ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ C₁₉ a₃ a₅
-  mono : PFMono hG C.eM n ∅ κ β ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ a₃ a₅
+  /-- The conclusions (ii)–(viii) of Core `prop:parameter-field` for these families. -/
+  pf : PFConclusions hG m n ∅ κ β B δ θ ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ C₁₉ a₃ a₅
+  /-- Restriction of the parameter field when the omitted parameters vanish. -/
+  mono : PFMono hG m n ∅ κ β ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ a₃ a₅
+  /-- The reference configuration `U` of the quadruple. -/
   U : Config N (SequenceAverages.N0 T)
+  /-- The coordinates `(A′, K, ψ, p)` of the moved quadruple. -/
   v : Fine T × Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Fine T
+  /-- The four coordinates have values in `𝔤^c`. -/
   lie : LieCQuad (S := T) G v
+  /-- The two-form `K` is antisymmetric. -/
   skew : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x
+  /-- The moved quadruple is admissible for `𝔔_X` on the torus. -/
   adm : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) G ccube cE RX γ β)
     Set.univ (Quad.move U v)
-  config : (Quad.move (S := T) U v).U = S.background.toConfig.cast size_eq
-  /-- The centres of the grid with empty centre and their indices in [WL]. -/
-  cells : Finset (TorOf T)
-  centres : (cells : Set _) = paramCubes (S := T) C.eM n ∅
-  index : TorOf T → Idx
-  fine : ∀ c ∈ cells, ∀ x, T.ef x ∈ cell (piSide (S := T) C.eM n) c →
-    index c = (C.pi n hk.le).cubeOf (x.cast size_eq.symm)
-  coarse : ∀ c ∈ cells, ∀ b : LBond T, b.val.2.1 ∈ cell (piSide (S := T) C.eM n) c →
-    index c = C.cellCube n hk.le ((full.lbondEquiv b).2.cast layer_eq)
-  wall : ∀ c d, StepIn (ellT T.L T.mT) (piSide (S := T) C.eM n) cells c d →
-    index c = index d ∨ (wallGraph (ZMod (CubeGrid.num (C.pi n hk.le)))).Adj (index c) (index d)
+  /-- The scale factor bound `L ≥ 9` of Core `lem:step-field`(ii). -/
   hL : 9 ≤ T.L
+  /-- The exponent `β` is nonnegative. -/
   hβ : 0 ≤ β
+  /-- The rate `θ` is positive. -/
   hθ : 0 < θ
+  /-- The bound `C₁₉` is nonnegative. -/
   hC : 0 ≤ C₁₉
+  /-- The separation product `R M_w` dominates `r₁(1/2, δ₅)`. -/
   hr : T.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ)
+
+/-- A comparison of the step grid with the sequence carrying the parameter field.
+The assumptions include `PFConclusions` and `PFMono` for the supplied families. Only the
+configuration of the admissible quadruple is identified with the step background here.
+The choice of the families of Core `lem:second-operator-walks` and of the remaining entries
+`v.2 = (0, 0, J(U_{n+1}))` belongs to the construction of [WL]'s `𝐇`. Its identification
+at one with the block background up to gauge is a separate requirement (a′),
+`StepLocalisationChart.RealisesBlockField`. -/
+structure StepLocalisationChart (S : H.BoundaryChangeStep e R σ) (hG : G.LieInput)
+    (κ : ℝ) extends StepLocalisationGrid C hk.le, ParameterFieldData T hG C.eM n κ where
+  /-- The moved configuration on the fine lattice is the step background `U_{n+1}`. -/
+  config : (Quad.move (S := T) U v).U = S.background.toConfig.cast size_eq
 
 namespace StepLocalisationChart
 
@@ -132,7 +197,10 @@ def solution (A : Finset (TorOf D.T)) (s : Idx → ℂ) (B : Coarse) :=
   paramField hG C.eM n ∅ A D.ωH D.KH D.ω₀ D.K₀ D.ωT D.KT D.a₃ D.a₅
     (extendParam A (fun c ↦ s (D.index c))) Φ (rowsOf (Z A) (rows B))
 
-/-- The field of Core `eq:parameter-step-field`, in the units and on the sites of [WL]. -/
+/-- The difference of the two solutions for the supplied families and quadruple, in step
+units. For the families of Core `lem:second-operator-walks` and the quadruple
+`(U_{n+1}, 0, 0, J(U_{n+1}))` this is [WL]'s `𝐇` of `sec:localisation-expansion`
+(Core `eq:parameter-step-field`). -/
 def field (s : Idx → ℂ) (B : Coarse) : Form1 N C.size :=
   Form1.cast D.size_eq.symm ((sp D.T.L D.T.k n : ℂ) •
     ((D.solution D.cells s B).val - (D.solution D.cells s 0).val))
@@ -369,6 +437,32 @@ theorem differentiableAt_and_norm_le (hn : 1 ≤ n) (hs : ‖s‖ < Real.exp κ)
         (sq_nonneg _)).trans ((hpt _ (Set.mem_univ _)).2.trans hh)
 
 include hradius in
+/-- Joint holomorphy in the parameters and block field (Core `lem:step-field`(i)). -/
+theorem differentiableAt_field (hn : 1 ≤ n) (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
+    DifferentiableAt ℂ (fun p : W ↦ D.field p.1 p.2) (s, B) :=
+  (D.differentiableAt_and_norm_le hradius le_rfl hn hs hB).1
+
+include hbound in
+private theorem normConst_nonneg : 0 ≤ CH := by
+  have := D.hC
+  have := WalkFamilies.c1_nonneg (S := D.T) (1 / 2) (D.θ / 2)
+  exact le_trans (by positivity) hbound
+
+include hradius hbound in
+/-- The supremum bound on the full lattice ([WL] `eq:localised-h-bound`). -/
+theorem norm_field_le (hn : 1 ≤ n) (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
+    ‖D.field s B‖ ≤ CH * ‖B‖ := by
+  have h := mul_nonneg (D.normConst_nonneg hbound) (norm_nonneg B)
+  exact (pi_norm_le_iff_of_nonneg h).2 fun μ ↦ (pi_norm_le_iff_of_nonneg h).2
+    ((D.differentiableAt_and_norm_le hradius hbound hn hs hB).2.1 μ)
+
+include hradius hbound in
+/-- The bound on the covariant differences ([WL] `eq:localised-h-bound`). -/
+theorem norm_Dfw_field_le (hn : 1 ≤ n) (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
+    ∀ μ ν x, ‖Dfw ((C.L : ℂ) ^ n)⁻¹ S.background.toConfig ν (D.field s B μ) x‖ ≤ CH * ‖B‖ :=
+  (D.differentiableAt_and_norm_le hradius hbound hn hs hB).2.2
+
+include hradius in
 /-- Vanishing outside the selected cubes of [WL] `sec:localisation-expansion`(b), including
 the empty selection at zero parameters. -/
 theorem field_eq_zero (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) (hsA : ∀ i ∉ A, s i = 0)
@@ -410,45 +504,33 @@ theorem field_eq_of_eqOn_stepBonds (s : Idx → ℂ)
 
 /-- The real identification (a′) of [WL] `sec:localisation-expansion`, Core
 `prop:action-fluctuation` and `thm:background-field`(iii), at the field of this chart. -/
-def RealisesBlockField (ε : ℝ) : Prop :=
-  ∀ (B : Coarse) (hB : ∀ μ x, B μ x ∈ G.lie), ‖B‖ < ε →
-    ∃ (hmem : ∀ μ x, (((C.L : ℂ) ^ n)⁻¹ • D.field 1 B) μ x ∈ G.lie)
-      (u : GaugeTransform G.carrier C.size),
-      S.background.move (((C.L : ℂ) ^ n)⁻¹ • D.field 1 B) hmem = u • S.blockBackground B hB
+abbrev RealisesBlockField (ε : ℝ) : Prop := S.MovesToBlockBackground ε D.field
 
 include hradius hbound in
 /-- The field on the grid of [WL] satisfies (b), (c) and reads only the step bonds.
 With (a′) this gives the localisation field (Core `prop:parameter-field`, `lem:step-field`). -/
-theorem exists_isLocalisationField (hn : 1 ≤ n) (hκ : 1 ≤ κ) (hε : 0 < ε)
+theorem exists_isLocalisationField (hn : 1 ≤ n) (hκ : 0 < κ) (hε : 0 < ε)
     (hmove : D.RealisesBlockField ε) :
     ∃ F, S.IsLocalisationField (Real.exp κ) ε CH F := by
-  have hCH : 0 ≤ CH := by
-    have := D.hC
-    have := WalkFamilies.c1_nonneg (S := D.T) (1 / 2) (D.θ / 2)
-    exact le_trans (by positivity) hbound
   let F : LocalisationField G C.size (C.cellNum n) Idx :=
     { toFun := D.field
       paramRadius := Real.exp κ
       fieldRadius := ε
       normConst := CH
-      one_lt_paramRadius := Real.one_lt_exp_iff.mpr (by linarith)
+      one_lt_paramRadius := Real.one_lt_exp_iff.mpr hκ
       fieldRadius_pos := hε
-      normConst_nonneg := hCH
+      normConst_nonneg := D.normConst_nonneg hbound
       differentiableOn := by
         rintro ⟨t, B⟩ ⟨ht, hB⟩
-        exact (D.differentiableAt_and_norm_le hradius hbound hn (mem_ball_zero_iff.mp ht)
-          (mem_ball_zero_iff.mp hB)).1.differentiableWithinAt
+        exact (D.differentiableAt_field hradius hn (mem_ball_zero_iff.mp ht)
+          (mem_ball_zero_iff.mp hB)).differentiableWithinAt
       mem_lieC := by
         intro t B _ _ _ μ x
         rw [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.smul_apply, Pi.sub_apply, Pi.sub_apply]
         exact (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).sub_mem
           (retainedTripleFineSpace_mem_lie hG _ (D.solution D.cells t B) μ _)
           (retainedTripleFineSpace_mem_lie hG _ (D.solution D.cells t 0) μ _))
-      norm_le := by
-        intro t B ht hB
-        exact (pi_norm_le_iff_of_nonneg (mul_nonneg hCH (norm_nonneg B))).2 fun μ ↦
-          (pi_norm_le_iff_of_nonneg (mul_nonneg hCH (norm_nonneg B))).2
-            ((D.differentiableAt_and_norm_le hradius hbound hn ht hB).2.1 μ)
+      norm_le := fun _ _ ht hB ↦ D.norm_field_le hradius hbound hn ht hB
       toFun_zero_left := fun B hB ↦ funext fun μ ↦ funext fun x ↦ D.field_eq_zero hradius
         (s := 0) (A := ∅) (by rw [norm_zero]; exact Real.exp_pos _) hB (fun _ _ ↦ rfl) μ x
         (Finset.notMem_empty _) }
@@ -462,8 +544,7 @@ theorem exists_isLocalisationField (hn : 1 ≤ n) (hκ : 1 ≤ κ) (hε : 0 < ε
   · intro s B B' _ _ h
     exact D.field_eq_of_eqOn_stepBonds s h
   · intro s B hp
-    exact (D.differentiableAt_and_norm_le hradius hbound hn
-      (F.mem_domain.mp hp).1 (F.mem_domain.mp hp).2).2.2
+    exact D.norm_Dfw_field_le hradius hbound hn (F.mem_domain.mp hp).1 (F.mem_domain.mp hp).2
 
 end StepLocalisationChart
 

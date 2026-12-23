@@ -23,6 +23,7 @@ and the expansion of the words of the empty family at the step derived from it i
 
 ## Main definitions
 
+* `HistoryTests.BoundaryChangeStep.MovesToBlockBackground` states (a′) for a field function.
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField S R ε C_𝐇 𝐇`: `𝐇` is a field of the
   localisation expansion of the step `S`, with the radii `R`, `ε` and the constant `C_𝐇`, the
   locality (b) for the walls of `π_n`, reading `B'` on `𝖻(Ω_{n+1})` only, with the bound
@@ -108,6 +109,16 @@ variable {H : HistoryTests C G} {eM₁ R₂ : ℕ}
 
 /-! ### The field of the localisation expansion of a step -/
 
+/-- The real move (a′) of [WL] `sec:localisation-expansion` for a function of the parameters
+and the block field (Core `prop:action-fluctuation`, `thm:background-field`(iii)). At parameters
+one, moving the background by `L⁻ⁿ f(1,B')` gives the block background up to gauge. -/
+def MovesToBlockBackground (ε : ℝ)
+    (f : ((C.pi n hk.le).Idx → ℂ) → Form1 N (C.cellNum n) → Form1 N C.size) : Prop :=
+  ∀ (B' : Form1 N (C.cellNum n)) (hB' : ∀ μ x, B' μ x ∈ G.lie), ‖B'‖ < ε →
+    ∃ (hmem : ∀ μ x, (((C.L : ℂ) ^ n)⁻¹ • f 1 B') μ x ∈ G.lie)
+      (u : GaugeTransform G.carrier C.size),
+      S.background.move (((C.L : ℂ) ^ n)⁻¹ • f 1 B') hmem = u • S.blockBackground B' hB'
+
 /-- **`F` is a field of the localisation expansion of the step `S`** ([WL]
 `sec:localisation-expansion`, (a)–(c); Core `prop:parameter-field`, `lem:step-field`,
 `prop:action-fluctuation`): a field `F(s, B')` (in [WL] `𝐇(s, B')`) of the fine lattice, of the
@@ -156,11 +167,7 @@ structure IsLocalisationField (R ε CH : ℝ)
     ∀ μ ν x, ‖Dfw ((C.L : ℂ) ^ n)⁻¹ S.background.toConfig ν (F s B' μ) x‖ ≤ CH * ‖B'‖
   /-- (a′): at `‖B'‖ < ε` the moved background is a gauge transform of the minimal configuration
   at the block field. -/
-  exists_move_eq_smul : ∀ (B' : Fin 4 → Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ)
-    (hB' : ∀ μ x, B' μ x ∈ G.lie), ‖B'‖ < ε →
-      ∃ (hmem : ∀ μ x, (((C.L : ℂ) ^ n)⁻¹ • F 1 B') μ x ∈ G.lie)
-        (u : GaugeTransform G.carrier C.size),
-        S.background.move (((C.L : ℂ) ^ n)⁻¹ • F 1 B') hmem = u • S.blockBackground B' hB'
+  exists_move_eq_smul : S.MovesToBlockBackground ε F
 
 variable [NeZero N] {r : ℝ} {L : ℕ}
 
