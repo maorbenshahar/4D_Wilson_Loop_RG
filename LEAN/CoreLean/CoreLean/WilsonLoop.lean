@@ -1472,6 +1472,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Even
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Factor
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MapInverse
@@ -1917,6 +1918,7 @@ import CoreLean.WilsonLoop.GaugeGroup.HSDist
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensityLog
 import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
