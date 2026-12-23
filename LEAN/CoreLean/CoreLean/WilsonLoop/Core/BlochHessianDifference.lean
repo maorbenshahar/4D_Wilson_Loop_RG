@@ -32,9 +32,10 @@ The form `β(A', A) = T(j, φ_{A'}, A) + T(j, φ_A, A') - T(j, φ_A, D φ_{A'})`
 
 The derivative `D` and the gauge parameter `φ` are arbitrary linear maps. With
 `φ = (DᵀD)⁻¹ Dᵀ` the form is that of `K(U, j)`. The parameter `λ = G'RDᵀ` of the Landau gauge will
-give that of `Δ'_π(U, j)`. The Bloch property of `φ_A` and `D φ_A` is a hypothesis on these two
-fields only; for the maps of a translation invariant background it is
-`Representation.IsIntertwiningMap.mapsTo_isotypic`.
+give that of `Δ'_π(U, j)`. The bounds ask of the fields, and of `φ_A` and `D φ_A`, only
+that the norms of their values are periodic (`IsHsPeriodic`). For Bloch fields of any characters
+this is `IsHsPeriodic.of_smul`; `φ_A` and `D φ_A` are Bloch fields for the maps of a translation
+invariant background by `Representation.IsIntertwiningMap.mapsTo_isotypic`.
 
 ## References
 
@@ -146,35 +147,32 @@ section Bloch
 
 variable {D : Type*} [Fintype D] {H : Type*} [AddCommGroup H] [Fintype H] {ρ : H →+ Site n}
   (c : @FundamentalChart H D (Site n) _ (AddAction.compHom _ ρ))
-  {U : Config N n} (hU : LatticeKappa.IsGField G U) (hper : ∀ g μ x, U μ (ρ g + x) = U μ x)
-  {j A' A : Fin 4 × Site n → G.lieCSubmodule hG} {χ ψ ξ : AddChar H ℂ}
-  (hj : ∀ g μ x, j (μ, ρ g + x) = ξ g • j (μ, x)) (hχ : χ + ψ + ξ = 0)
+  {U : Config N n} (hU : LatticeKappa.IsGField G U) {j A' A : Fin 4 × Site n → G.lieCSubmodule hG}
+  (hj : ∀ μ, IsHsPeriodic ρ (valForm1LieC hG n j μ))
 
 local notation "ι" =>
   (fun t ↦ @FundamentalChart.equiv H D (Site n) _ (AddAction.compHom _ ρ) c (0, t))
 
-include hU hper hj hχ in
+include hU hj in
 /-- **`S-eq:defect-bloch` for the `𝔤^c`-valued fields**: the pairing `T(j, λ, A)` per cell, for
-Bloch fields with characters which sum to zero. -/
+fields with periodic norms, among them the Bloch fields of any three characters. -/
 theorem norm_inv_card_mul_complexHessianDefectForm_le {l : Site n → 𝔤ᶜ}
-    (hl : ∀ g x, l (ρ g + x) = χ g • l x) (hA : ∀ g μ x, A (μ, ρ g + x) = ψ g • A (μ, x)) :
+    (hl : IsHsPeriodic ρ (LieSpace.valLieC hG _ l))
+    (hA : ∀ μ, IsHsPeriodic ρ (valForm1LieC hG n A μ)) :
     ‖(Fintype.card H : ℂ)⁻¹ * complexHessianDefectForm hG U j l A‖ ≤
       lieCCellDefectBound hG ι j l A := by
-  have h := norm_inv_card_mul_half_pairForm1_defect1_le c hU hper (χ := χ) (ψ := ψ) (ξ := ξ)
-    (j := valForm1LieC hG n j) (A := valForm1LieC hG n A) (l := LieSpace.valLieC hG _ l)
-    (fun g x ↦ congrArg Subtype.val (hl g x)) (fun g μ x ↦ congrArg Subtype.val (hA g μ x))
-    (fun g μ x ↦ congrArg Subtype.val (hj g μ x)) hχ 1
+  have h := norm_inv_card_mul_half_pairForm1_defect1_le c _ _ hU hj hl hA 1
   rwa [norm_one, one_pow, one_mul] at h
 
 variable {Dd : (Site n → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Site n → G.lieCSubmodule hG)}
   {φ : (Fin 4 × Site n → G.lieCSubmodule hG) →ₗ[ℂ] (Site n → G.lieCSubmodule hG)}
-  (hA' : ∀ g μ x, A' (μ, ρ g + x) = χ g • A' (μ, x))
-  (hφ' : ∀ g x, φ A' (ρ g + x) = χ g • φ A' x)
-  (hA : ∀ g μ x, A (μ, ρ g + x) = ψ g • A (μ, x))
-  (hφ : ∀ g x, φ A (ρ g + x) = ψ g • φ A x)
-  (hDφ' : ∀ g μ x, Dd (φ A') (μ, ρ g + x) = χ g • Dd (φ A') (μ, x))
+  (hA' : ∀ μ, IsHsPeriodic ρ (valForm1LieC hG n A' μ))
+  (hφ' : IsHsPeriodic ρ (LieSpace.valLieC hG _ (φ A')))
+  (hA : ∀ μ, IsHsPeriodic ρ (valForm1LieC hG n A μ))
+  (hφ : IsHsPeriodic ρ (LieSpace.valLieC hG _ (φ A)))
+  (hDφ' : ∀ μ, IsHsPeriodic ρ (valForm1LieC hG n (Dd (φ A')) μ))
 
-include hU hper hj hχ hA' hφ' hA hφ hDφ' in
+include hU hj hA' hφ' hA hφ hDφ' in
 /-- **The Hessian difference `S-eq:hessian-difference` on Bloch fields, per cell**, bounded term
 by term by `S-eq:defect-bloch`. -/
 theorem norm_inv_card_mul_hessianDifferenceForm_le :
@@ -183,19 +181,18 @@ theorem norm_inv_card_mul_hessianDifferenceForm_le :
       lieCCellDefectBound hG ι j (φ A') A +
         lieCCellDefectBound hG ι j (φ A) A' +
         lieCCellDefectBound hG ι j (φ A) (Dd (φ A')) := by
-  have hψ : ψ + χ + ξ = 0 := by rwa [add_comm ψ χ]
   rw [hessianDifferenceForm_apply, mul_sub, mul_add]
   exact (norm_sub_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add
-    (norm_inv_card_mul_complexHessianDefectForm_le hG c hU hper hj hχ hφ' hA)
-    (norm_inv_card_mul_complexHessianDefectForm_le hG c hU hper hj hψ hφ hA')))
-    (norm_inv_card_mul_complexHessianDefectForm_le hG c hU hper hj hψ hφ hDφ'))
+    (norm_inv_card_mul_complexHessianDefectForm_le hG c hU hj hφ' hA)
+    (norm_inv_card_mul_complexHessianDefectForm_le hG c hU hj hφ hA')))
+    (norm_inv_card_mul_complexHessianDefectForm_le hG c hU hj hφ hDφ'))
 
-include hU hper hj hχ hA' hφ' hA hφ hDφ' in
+include hU hj hA' hφ' hA hφ hDφ' in
 /-- **The symmetric part of the Hessian difference on Bloch fields, per cell**: the form of the
 operator `K(U, j)` for an independent current (`inner_hessianDifference`). The two gradient terms
 have the weight one half each. -/
 theorem norm_inv_card_mul_symm_hessianDifferenceForm_le
-    (hDφ : ∀ g μ x, Dd (φ A) (μ, ρ g + x) = ψ g • Dd (φ A) (μ, x)) :
+    (hDφ : ∀ μ, IsHsPeriodic ρ (valForm1LieC hG n (Dd (φ A)) μ)) :
     ‖(Fintype.card H : ℂ)⁻¹ *
         (2⁻¹ * (hessianDifferenceForm Dd φ (complexHessianDefectForm hG U j) A' A +
           hessianDifferenceForm Dd φ (complexHessianDefectForm hG U j) A A'))‖ ≤
@@ -203,9 +200,8 @@ theorem norm_inv_card_mul_symm_hessianDifferenceForm_le
         lieCCellDefectBound hG ι j (φ A) A' +
         2⁻¹ * (lieCCellDefectBound hG ι j (φ A) (Dd (φ A')) +
           lieCCellDefectBound hG ι j (φ A') (Dd (φ A))) := by
-  have hψ : ψ + χ + ξ = 0 := by rwa [add_comm ψ χ]
-  have h := norm_inv_card_mul_hessianDifferenceForm_le hG c hU hper hj hχ hA' hφ' hA hφ hDφ'
-  have h' := norm_inv_card_mul_hessianDifferenceForm_le hG c hU hper hj hψ hA hφ hA' hφ' hDφ
+  have h := norm_inv_card_mul_hessianDifferenceForm_le hG c hU hj hA' hφ' hA hφ hDφ'
+  have h' := norm_inv_card_mul_hessianDifferenceForm_le hG c hU hj hA hφ hA' hφ' hDφ
   rw [mul_left_comm, mul_add, norm_mul, norm_inv, Complex.norm_ofNat]
   linarith [norm_add_le ((Fintype.card H : ℂ)⁻¹ *
       hessianDifferenceForm Dd φ (complexHessianDefectForm hG U j) A' A)

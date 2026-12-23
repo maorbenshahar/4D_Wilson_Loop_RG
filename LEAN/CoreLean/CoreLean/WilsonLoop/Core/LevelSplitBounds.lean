@@ -80,9 +80,14 @@ theorem eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily [ConnectedS
   -- The current, quadratic and mixed terms pair complex Bloch fields with `K(U, j)` and
   -- `Δ'_π(U, j)`: `S-eq:hessian-difference`, bounded by `S-eq:defect-bloch`.
   have _ := @sesqExtend_hessianDifferenceForm
+  have _ := @half_pairForm1_defect1_eq_card_mul_cellHessianDefect.{0, 0}
+  have _ := @norm_cellHessianDefect_le.{0, 0}
   have _ := @norm_inv_card_mul_complexHessianDefectForm_le.{0, 0}
   have _ := @norm_inv_card_mul_symm_hessianDifferenceForm_le.{0, 0}
   have _ := @symm_hessianDifferenceForm_of_apply_eq_zero.{0, 0, 0}
+  -- The norms on the cell are those of the fibre spaces.
+  have _ := @cellSiteL2_valL2.{0}
+  have _ := @cellBondL2_valForm1L2.{0}
   sorry
 
 /-- **The finite-volume bounds for the three determinants** (`S-prop:top-level` (b)–(d)).
