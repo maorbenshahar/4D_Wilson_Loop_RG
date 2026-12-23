@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.CutoffIntegral
-import CoreLean.WilsonLoop.Core.FluctDomain
+import CoreLean.WilsonLoop.Core.FluctuationDomain
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 

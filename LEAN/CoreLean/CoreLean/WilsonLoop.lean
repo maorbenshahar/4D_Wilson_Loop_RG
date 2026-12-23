@@ -382,11 +382,11 @@ import CoreLean.WilsonLoop.Core.FirstFixedPoint
 import CoreLean.WilsonLoop.Core.FirstStepRegular
 import CoreLean.WilsonLoop.Core.FittingSequences
 import CoreLean.WilsonLoop.Core.FluctCoordRadius
-import CoreLean.WilsonLoop.Core.FluctDomain
 import CoreLean.WilsonLoop.Core.FluctuationActivities
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.FluctuationConstants
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+import CoreLean.WilsonLoop.Core.FluctuationDomain
 import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.FluctuationGeometry

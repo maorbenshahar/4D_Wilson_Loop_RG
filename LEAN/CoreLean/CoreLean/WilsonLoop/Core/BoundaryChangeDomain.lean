@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
-import CoreLean.WilsonLoop.Core.FluctDomain
+import CoreLean.WilsonLoop.Core.FluctuationDomain
 
 /-!
 # The domains of the change of variables near the boundary — `prop:boundary-change`(ii)
@@ -23,7 +23,7 @@ their elementary properties.
 ## Main statements
 
 * `CoreLean.WilsonLoop.isOpen_boundaryDomain`: `𝒜` is open, on a finite set of bonds.
-* `fluctDomain_subset_boundaryDomain` places the closed domain of `Core/FluctDomain.lean`
+* `fluctDomain_subset_boundaryDomain` places the closed domain of `Core/FluctuationDomain.lean`
   inside `𝒜` for thresholds below `1/160`.
 * `CoreLean.WilsonLoop.mapsTo_boundaryChange`: `Ψ_{n+1}` maps `𝒜'` to `𝒜`.
 * `CoreLean.WilsonLoop.mem_boundaryDomain_of_forall_le`: `𝒜` contains the functions with
