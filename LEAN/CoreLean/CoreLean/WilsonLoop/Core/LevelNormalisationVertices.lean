@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
+import CoreLean.WilsonLoop.Core.LevelStarProjectionSymbols
 import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
@@ -71,11 +72,6 @@ Bloch waves of the top lattice.
   of the bare form `z ↦ Γ(e^{iz})` at the Bloch waves have symbols, by the rules for adjoints and
   composites of Bloch vertex families (`IsBlochVertexFamilyAlong.adjoint`,
   `IsBlochVertexFamilyAlong.comp`) applied to `Γ = Cᵀ M_Δ C` near `0`.
-
-## The gap (sorried)
-
-* `ZeroCouplingSetting.exists_blochVertexSymbols_bareLevelStarProjAt`: the symbols of the fibres of
-  `C` at `0` and of its vertices at the Bloch waves.
 
 ## References
 
@@ -364,12 +360,12 @@ theorem eventually_contDiffAt_bareLevelStarProjAt :
 `S-eq:vertex-symbols`): in the regime, for every step `n + 1` and level `j ≤ n`, the fibres of the
 complex extension of `C(1)` from the star bonds (`levelStarChart`) to the bonds of `T^{(j)}`
 (`levelBondChart`) have a symbol, and the vertices of `z ↦ C(e^{iz})` at the Bloch waves of the
-top lattice (`towerBondChart`) have symbols.  `C` is local in the configuration (the transports of
-the averages), so its symbols are those of a stencil.  The symbols of the transpose `Cᵀ` in `Γ`
+top lattice (`towerBondChart`) have symbols. The fibre symbol comes from extending the star field
+by zero. The vertices use the stencil of the projection on one reference torus large enough for
+both the field and the averaged configuration (`isDecimatedBondLocalStencil_lieFormProj`).
+The symbols of the transpose `Cᵀ` in `Γ`
 are read from these at the conjugate values of the cell, the matrix adjoints in `𝔤^c`
-(`GaugeGroup.LieSpace.coe_realForm_conjₛₗ_apply`).
-
-**Sorried.** -/
+(`GaugeGroup.LieSpace.coe_realForm_conjₛₗ_apply`). -/
 theorem exists_blochVertexSymbols_bareLevelStarProjAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
@@ -388,9 +384,16 @@ theorem exists_blochVertexSymbols_bareLevelStarProjAt [ConnectedSpace G.carrier]
           LieSpace.realForm G.lieInput_of_compactSpace)
         (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j j.is_le))
         s.g₁ s.g₁' s.g₁₀ s.g₂ := by
-  -- the conjugate values `ū` in the symbols of `Cᵀ` are the matrix adjoints `uᴴ` in `𝔤^c`
-  have _ := @GaugeGroup.LieSpace.coe_realForm_conjₛₗ_apply
-  sorry
+  refine .of_forall fun P n j ↦ ?_
+  obtain ⟨g₀, hc, hp, h₀⟩ :=
+    P.exists_hasFibreSymbol_extend_lieFormProj_levelUnitData_one n j j.is_le
+  obtain ⟨g₁, g₁', g₁₀, g₂, h⟩ := P.exists_hasBlochVertexSymbolsAlong_lieFormProj n j j.is_le
+  refine ⟨{ f₀ := g₀, g₁, g₁', g₁₀, g₂ }, ?_, ?_⟩
+  · simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap, levelStarProjAt_def,
+      levelUnitDataAt_eq, Config.cast_one]
+    exact h₀.isTorusSymbolAlong hp hc.continuousOn
+  · simp only [fun m ↦ funext (P.levelStarProjAt_def n m j j.is_le)]
+    exact h
 
 /-- **The bare map `C` of the star bonds is a Bloch vertex family** (`IsBlochVertexFamilyAlong`):
 the translations complexify (`RealForm.isComplexification_translation`,
