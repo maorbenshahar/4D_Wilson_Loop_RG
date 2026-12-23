@@ -45,15 +45,17 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to
   invariant.
 * `CoreLean.WilsonLoop.Label.boxDensity_glue_eq_boxExpDensity`: `boxDensity` in the form
   `eq:box-density`, where `𝒩^r_X ≠ 0`; the measures are in `Core/RTerm.lean`.
-* `MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral` reduces the full
-  proposition to positivity and a logarithmic bound on the rescaled integral.
+* `CoreLean.WilsonLoop.MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral`
+  reduces the proposition to positivity and a logarithmic bound on the rescaled integral.
+* `CoreLean.WilsonLoop.box_chart_integral` is the remaining integral estimate (sorried).
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
-  bound of `I^r_X`, from `CoreLean.WilsonLoop.box_chart_integral` (sorried).
-* `Label.DenominatorHyp.hasBoxBackground_of_isBoxSmall` and
-  `Label.DenominatorHyp.boxRemainder_glue_of_isBoxSmall` give the existence of `V^r_Λ` and the
-  dependence of `I^r_X` on the outer field alone under the size conditions of `prop:box-background`.
-  `Label.DenominatorHyp.hasBoxBackground` and `Label.DenominatorHyp.boxRemainder_glue` deduce
-  these results for sufficiently small reference couplings.
+  bound of `I^r_X`, by the preceding reduction.
+* `CoreLean.WilsonLoop.Label.DenominatorHyp.hasBoxBackground_of_isBoxSmall` and
+  `CoreLean.WilsonLoop.Label.DenominatorHyp.boxRemainder_glue_of_isBoxSmall` give the existence
+  of `V^r_Λ` and dependence of `I^r_X` on the outer field alone under the size conditions of
+  `prop:box-background`. The theorems `CoreLean.WilsonLoop.Label.DenominatorHyp.hasBoxBackground`
+  and `CoreLean.WilsonLoop.Label.DenominatorHyp.boxRemainder_glue` give these results for
+  sufficiently small reference couplings.
 
 ## Implementation notes
 
@@ -72,9 +74,11 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to
   `𝒩^r_X = 0` (`Label.hasBoxBackground_of_boxNormaliser_ne_zero`), and `boxBackgroundAt` is its junk
   value, the field itself.  `log_boxNormaliser_eq` holds there too, but it is the formula of the
   Core only where `V^r_Λ` exists.
-* **The choice of `γ₀`.**  Once `M` and `a` are fixed, take `γ₀` at most the positive
-  `AdmissibleConstants.boxCouplingBound` for `L`, `M` and `c₁₀`. Then `R_n ≥ 7` and
-  `eq:box-smallness` follow at every order by `lem:last-tests-conditions`.
+* **The choice of `γ₀`.** Once `M`, `M₀` and `a` are fixed, take the minimum of the bound `γ`
+  for the integral estimate, the bound `δ` from `AdmissibleConstants.exists_box_chart_radius`
+  at the chart radius `r_G`, and `AdmissibleConstants.boxCouplingBound` for `L`, `M` and `c₁₀`.
+  Then the cut-offs lie in the chart and `R_n ≥ 7` and `eq:box-smallness` hold at every order
+  by `lem:last-tests-conditions`.
 
 ## References
 
