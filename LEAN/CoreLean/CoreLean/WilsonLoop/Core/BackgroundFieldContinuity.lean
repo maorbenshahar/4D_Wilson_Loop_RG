@@ -87,10 +87,9 @@ them for regular data is the minimiser (`eq_axialMinimiser_of_isCritical`).  The
 compact, so the minimiser is continuous (`continuousOn_of_unique_mem_isClosed`).
 
 For the functions of the minimiser invariant under `𝒢_𝐁`,
-`continuousOn_comp_axialMinimiser_of_isClosed` (`Core/FreeMinimiserContinuity.lean`) gives the
-continuity for every rule of transports and on all the data regular with `a^v_1`, if the critical
-fields of `𝔘_W(B₃ a^v_1)` form a closed set.  It does not need the axial gauge to be a closed
-condition, which is known here for the mean transports. -/
+`continuousOn_comp_axialMinimiser` (`Core/FreeMinimiserContinuity.lean`) gives the continuity for
+every rule of transports.  It does not need the axial gauge to be a closed condition, which is known
+here for the mean transports. -/
 theorem IsMinimalOrbit.exists_continuousOn_axialMinimiser (h : K.IsMinimalOrbit hr hG)
     [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]

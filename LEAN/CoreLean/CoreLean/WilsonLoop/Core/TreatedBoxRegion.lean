@@ -82,17 +82,6 @@ section Setting
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
-/-- **`U_{n,Z}` is continuous up to gauge where it is defined** (`isFreeMinimiserContinuous`)
-under the hypotheses `DomainSeq.MinimiserHyp` of `thm:minimiser` on the minimal sequence of `Z`
-and the support `Z`, for a connected group. -/
-theorem CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp [ConnectedSpace G.carrier]
-    {C : CubeSystem}
-    {P : CubeTestParams C G} (𝔱 : TransportRule G C.toScales) {n : ℕ} {hn : n ≤ C.k}
-    {Z : Finset (Site C.size)} {B₃ : ℝ}
-    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) :
-    P.IsFreeMinimiserContinuous 𝔱 n hn Z :=
-  P.isFreeMinimiserContinuous 𝔱 n hn Z H
-
 /-- **The hypotheses of `thm:minimiser` hold on the minimal sequence of a union of cubes of
 `π_n`**, with the support `Z` (the remark after `def:minimal-sequence`), at numbers `K` at which
 `thm:minimiser` holds, for a block size `M_c` with `R₂ M₁ ≤ M_c ≤ M₂`: the sequence fits `K`
@@ -125,13 +114,12 @@ theorem HistoryTests.MinimiserSetting.minimiserHyp_freeSeq {C : CubeSystem}
 
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined, in the setting of `thm:minimiser`**
 (`CubeTestParams.isFreeMinimiserContinuous`), for every union `Z` of cubes of `π_n`. -/
-theorem HistoryTests.MinimiserSetting.isFreeMinimiserContinuous [ConnectedSpace G.carrier]
-    {C : CubeSystem}
+theorem HistoryTests.MinimiserSetting.isFreeMinimiserContinuous {C : CubeSystem}
     {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
     {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (hS : H.MinimiserSetting K hr hG eMc)
     (𝔱 : TransportRule G C.toScales) {n : ℕ} (hn : n ≤ C.k) {Z : Finset (Site C.size)}
     (hZ : (C.pi n hn).IsUnion Z) : H.cubeTest.IsFreeMinimiserContinuous 𝔱 n hn Z :=
-  CubeTestParams.isFreeMinimiserContinuous_of_minimiserHyp 𝔱 (hS.minimiserHyp_freeSeq hn hZ)
+  H.cubeTest.isFreeMinimiserContinuous 𝔱 n hn Z (hS.minimiserHyp_freeSeq hn hZ)
 
 end Setting
 
@@ -160,8 +148,7 @@ the hypotheses `IsBoxWeightMeasurable` hold at every isometry `r`: `U_{n,X}` is 
 it is defined (`HistoryTests.MinimiserSetting.isFreeMinimiserContinuous`), and `V^r_Λ` is Borel
 (`CubeTestParams.measurable_boxBackground_of_isClosed`), `(X, Λ_X)` being a region of
 `prop:free-data` (`isFreeDataRegion`). -/
-theorem isBoxWeightMeasurable [ConnectedSpace G.carrier] (hX : ℓ.IsSmallOld P.toOperationParams X)
-    {r : ℝ} {L : ℕ}
+theorem isBoxWeightMeasurable (hX : ℓ.IsSmallOld P.toOperationParams X) {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     (h𝔫 : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {c₉ : ℝ}
     (hc : K.IsCriticalClosedConstants hr hG eMc c₉) {s : ℝ} (hs₀ : 0 ≤ s)
