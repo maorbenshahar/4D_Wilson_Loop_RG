@@ -76,8 +76,8 @@ theorem torusMinimiserHyp (n m q : ℕ) :
       Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v P.K.B₃ q := fun p hp _ _ ↦
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R p hp) :=
     P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _
-  MinimiserConstants.IsMinimalOrbit.minimiserHyp P.isMinimalOrbit hK
-    (DomainSeq.Support.univ _ _ (DomainSeq.FitsBlock.eM₁_le_add hK) _)
+  (P.isMinimalOrbit.minimiserHyp hK
+    (DomainSeq.Support.univ _ _ (DomainSeq.FitsBlock.eM₁_le_add hK) _)).toMinimiserUniquenessHyp
 
 /-- **The minimiser of the level `j + 1` on `𝕋_m` of the step `n + 1` is the last minimiser on
 `𝕋_{m+n-j}` of the step `j + 1`**, transported along the equality of the sizes of the two readings

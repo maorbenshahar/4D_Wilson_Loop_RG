@@ -96,13 +96,13 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : 
   (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) [NeZero R] (a₀v a₁v : ℝ)
 
 variable {e} in
-/-- **The statement of `thm:minimiser` (`DomainSeq.MinimiserHyp`) for the torus sequences**
+/-- **Uniqueness in `thm:minimiser` (`DomainSeq.MinimiserUniquenessHyp`) for the torus sequences**
 `𝕋 = Ω_1 = ⋯ = Ω_p` of the orders `1 ≤ p ≤ q`, with the support `𝕋`: the minimal configurations
 which the steps up to `q` read are unique in the axial gauge.  At the order `0` the minimal
 configuration is the field itself (`torusBackground_zero`), and nothing is asked. -/
 def Scales.TorusMinimiserHyp (B₃ : ℝ) (q : ℕ) : Prop :=
   ∀ p (hp : p ≤ S.k), 1 ≤ p → p ≤ q →
-    (DomainSeq.torus S e he R p hp).MinimiserHyp hr univ hG a₀v a₁v B₃
+    (DomainSeq.torus S e he R p hp).MinimiserUniquenessHyp hr univ hG a₀v a₁v B₃
 
 variable {hr hG S e he R a₀v a₁v} in
 /-- The hypotheses up to the order `q` contain those up to an earlier order. -/

@@ -279,7 +279,7 @@ assertion): under its own group by `isStageInvariant_stageGaugeAverage_self`, un
 (`isStageInvariant_stageWeight`, which takes the hypotheses of `thm:minimiser` on the sequence
 `l + 1`). -/
 theorem isStageInvariant_stageGaugeAverage [NeZero N] {l : ℕ} {B₃ : ℝ}
-    (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserHyp 𝔫.cubeTest.hr
+    (H' : (hX.stageLocalSeq hL 𝔫 (l + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (j : ℕ) (hj : j < n) (hl : P.oldOrder n + l < n)
     (A : Form1 N (C.cellNum (P.oldOrder n + l))) :

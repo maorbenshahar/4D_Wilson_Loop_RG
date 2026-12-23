@@ -238,7 +238,7 @@ theorem boxWeightAction_smul {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} 
         ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           V).extend 1) p : ℝ) ^ 2) := by
     by_cases hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ (C.pi n ℓ.ord_le).unionSites X
-    · rw [CubeTestParams.plaqDev_freeMinimiser_smul H u V hp]
+    · rw [CubeTestParams.plaqDev_freeMinimiser_smul H.toMinimiserUniquenessHyp u V hp]
     · obtain ⟨c, hc, hcX⟩ := not_subset.1 hp
       rw [boxActionWeight_eq_zero_of_dinf_le hc hcX (by rw [Blocks.dinf_self]; positivity),
         zero_mul, zero_mul]

@@ -449,7 +449,7 @@ def stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScal
 /-- **`V^{(j)}_X` is the field `evaluationField` of the localised problem** of the next sequence
 under the hypotheses of `thm:minimiser` on it (`stageMinimiser_eq`). -/
 theorem stageReferenceField_eq_evaluationField [NeZero N] {m : ℕ} (hm : P.oldOrder n + m < n)
-    {B₃ : ℝ} (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserHyp 𝔫.cubeTest.hr
+    {B₃ : ℝ} (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (W : Data G C.toScales) :
     hX.stageReferenceField hL 𝔫 m hm W =

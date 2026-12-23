@@ -417,8 +417,8 @@ theorem localisedMinimiser_eq_axialMinimiser [NeZero N] (hRM : 2 * S.L ≤ 27 * 
 
 /-- **The localised minimiser is the axial minimiser** under the hypotheses of `thm:minimiser` on
 the localised sequence and the support `Y` (`localisedMinimiser_eq_axialMinimiser`). -/
-theorem MinimiserHyp.localisedMinimiser_eq_axialMinimiser [NeZero N] {B₃ : ℝ}
-    (H : (D.boundarySeq P Y n hn).MinimiserHyp P.hr Y P.hG P.a₀v P.a₁v B₃)
+theorem MinimiserUniquenessHyp.localisedMinimiser_eq_axialMinimiser [NeZero N] {B₃ : ℝ}
+    (H : (D.boundarySeq P Y n hn).MinimiserUniquenessHyp P.hr Y P.hG P.a₀v P.a₁v B₃)
     (V' : GField G (S.cellNum (n + 1))) (Vn : GField G (S.cellNum n)) :
     D.localisedMinimiser P Y n hn V' Vn = axialMinimiser P.hr (D.boundarySeq P Y n hn) Y P.hG P.𝔱
       P.a₀v P.a₁v (D.boundaryData P n hn V' Vn) :=
