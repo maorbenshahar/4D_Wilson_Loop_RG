@@ -1,9 +1,7 @@
 import CoreLean.WilsonLoop.Core.BondRegion
-import CoreLean.WilsonLoop.Core.ConeAveragesInBall
-import CoreLean.WilsonLoop.Core.MovedAverageLoops
-import CoreLean.WilsonLoop.Core.PairMeanTransports
+import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
+import CoreLean.WilsonLoop.Core.SmallCubeAverages
 
 /-!
 # The averages of moved fields at a bond of the lattices of a run
@@ -30,6 +28,9 @@ The hypotheses are on the blocks of the bond only (`Scales.bondCells`), and the 
 
 * `CoreLean.MultiscaleAverages.exists_Mpow_moveC_moveC_eq`: the averages of `e^{iX'}U` and of
   `e^{iX}e^{iX'}U` at a bond differ by exponentials of the size of `X`.
+* `DomainSeq.cast_mem_blockN_iff` identifies the blocks of a sequence with grid cells.
+* `Scales.cast_mem_bondsIn_sitesWithBlocksIn_iff` reads both endpoint conditions on the torus
+  as inclusion of `bondCells`.
 * `CoreLean.WilsonLoop.exists_loopsIn_Mpow_of_move`: the loops of the averages of a small move.
 * `CoreLean.WilsonLoop.exists_Mpow_eq_of_move_move`: the averages of two moves, on the lattices of a
   run.
@@ -40,9 +41,12 @@ The hypotheses are on the blocks of the bond only (`Scales.bondCells`), and the 
 
 ## Implementation notes
 
-Upstream's theorem and `MultiscaleAverages.exists_loopsIn_inBall_Mpow_moveC` are for the lattices of
-a sequence of domains (`SeqDom`), whose domains do not enter; they are applied to
+Upstream's induction uses the lattices of a sequence of domains (`SeqDom`). It applies to
 `Scales.torusSeqDom`, whose lattices are those of the run by definition.
+`RetainedUnit.exists_loopsIn_and_agreeCone_moveC` applies to the block-closed family
+`RetainedUnit.sitesWithBlocksIn` both here and in `lem:unit-local-field`. Here we take the set
+of fine sites to be the two cells of the bond and supply the regional bounds by
+`Scales.PlaqLeOnBlocks.moveBoundsOn`.
 
 ## References
 
@@ -127,9 +131,19 @@ end MultiscaleAverages
 
 namespace WilsonLoop
 
-open MultiscaleAverages LevelsBridge RelativeAverage AverageHolo
+open MultiscaleAverages LevelsBridge RelativeAverage AverageHolo RetainedUnit
 
 variable {G : GaugeGroup N} {r : ℝ}
+
+/-- The block of a level point in a domain sequence is the grid cell of that point
+(Core, `def:lattices`, `def:grids`). Both are cut out by the closed cube of side `a_n`. -/
+theorem DomainSeq.cast_mem_blockN_iff {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    (D : DomainSeq S e he R) [NeZero R] {n : ℕ} (hn : n ≤ S.k) {x : Site S.size}
+    {y : Site (S.cellNum n)} :
+    x.cast D.size_eq_N0 ∈ blockN D.toSeqDom n (y.cast (D.cellNum_eq_nn hn)) ↔
+      (S.cells n hn).cubeOf x = y := by
+  rw [blockN, Set.mem_ofPred_eq, D.ef_eq_emb, Site.cast_symm_cast, D.levelPoint_cast hn]
+  exact (Scales.emb_mem_cell_centre_iff (S := S) (e := n) (by omega)).trans CubeGrid.mem_sites
 
 namespace Scales
 
@@ -142,13 +156,17 @@ to `S`. -/
 abbrev torusSeqDom : Lattices.SeqDom :=
   (DomainSeq.torus S 0 (Nat.zero_le _) 1 0 (Nat.zero_le _)).toSeqDom
 
+/-- The integer coordinates of a level point are unchanged by transport to the sequence
+(Core, `def:lattices`). -/
+theorem cOf_cast (hn : n ≤ S.k) (y : Site (S.cellNum n)) :
+    cOf S.blockRadius S.mT S.k (y.cast (cellNum_eq_nn hn)) = fun σ ↦ ((y σ).val : ℤ) :=
+  funext fun σ ↦ congrArg Nat.cast (Site.val_cast_apply _ y σ)
+
 /-- The base point of the level `n` over a point of `T^{(n)}` is the point
 (`RetainedUnit.baseOf_top` on the lattices of a run). -/
 theorem baseOf_val_self (hn : n ≤ S.k) (y : Site (S.cellNum n)) :
     baseOf S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) n n = y.cast (cellNum_eq_nn hn) := by
-  rw [← RetainedUnit.baseOf_top S.blockRadius S.mT S.k n (y.cast (cellNum_eq_nn hn))]
-  exact congrArg (baseOf _ _ _ · n n)
-    (funext fun σ ↦ congrArg Nat.cast (Site.val_cast_apply _ y σ).symm)
+  rw [← S.cOf_cast hn y, baseOf_top]
 
 /-- The base point of the level `n` over a point `y` of `T^{(n+1)}` is the point `L y` of
 `T^{(n)}`. -/
@@ -156,6 +174,42 @@ theorem baseOf_val_eq_up (hn : n + 1 ≤ S.k) (y : Site (S.cellNum (n + 1))) :
     baseOf S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) (n + 1) n =
       up S.blockRadius S.mT S.k n (y.cast (cellNum_eq_nn hn)) := by
   rw [← S.baseOf_val_self hn, base_up _ _ _ _ _ _ n.lt_succ_self hn]
+
+variable {S}
+
+/-- A bond belongs to the family with blocks in `W` exactly when its two cells lie in `W`
+(Core, `def:bonds`, `prop:relative-average-order`). The set `W` need not be a union of cells. -/
+theorem cast_mem_bondsIn_sitesWithBlocksIn_iff (hn : n ≤ S.k) (b : Fin 4 × Site (S.cellNum n))
+    {W : Finset (Site S.size)} :
+    (b.1, b.2.cast (cellNum_eq_nn hn)) ∈ Form1.bondsIn
+        (· ∈ sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W) n) ↔
+      S.bondCells hn b ⊆ W := by
+  let D := DomainSeq.torus S 0 (Nat.zero_le _) 1 0 (Nat.zero_le _)
+  change ((b.1, b.2.cast (D.cellNum_eq_nn hn)) ∈ Form1.bondsIn
+    (· ∈ sitesWithBlocksIn D.toSeqDom (Site.cast D.size_eq_N0 '' ↑W) n)) ↔ _
+  simp only [Form1.mem_bondsIn, mem_sitesWithBlocksIn, show n ≤ D.toSeqDom.k from hn,
+    true_and, ← Set.union_subset_iff]
+  rw [← Finset.coe_subset, Set.subset_def, Site.forall_cast D.size_eq_N0, Set.subset_def]
+  refine forall_congr' fun x ↦ imp_congr ?_ Site.cast_mem_image_cast
+  rw [Set.mem_union, ← Site.cast_add_unit, Finset.mem_coe, mem_bondCells]
+  exact or_congr (D.cast_mem_blockN_iff hn) (D.cast_mem_blockN_iff hn)
+
+/-- The two bounds on the blocks of a bond give the regional bounds on its backward cone
+(Core, `prop:relative-average-order`, `lem:average-domain`(ii)). -/
+theorem PlaqLeOnBlocks.moveBoundsOn {hn : n ≤ S.k} {b : Fin 4 × Site (S.cellNum n)}
+    {U : GField G S.size} {X : Form1 N S.size} {α t : ℝ} (hpl : S.PlaqLeOnBlocks hn b U α)
+    (hX : S.NormLeOnBlocks hn b X t) :
+    MoveBoundsOn S.torusSeqDom n
+      (sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑(S.bondCells hn b)))
+      (U.cast S.size_eq_nn).toConfig (Form1.cast S.size_eq_nn X) α t := by
+  rintro l hl ⟨κ, z⟩ hz
+  have hlk : l + 1 ≤ S.k := hl.trans_le hn
+  obtain ⟨y, rfl⟩ := Site.cast_surjective (cellNum_eq_nn hlk) z
+  have hsub := (cast_mem_bondsIn_sitesWithBlocksIn_iff hlk (κ, y)).mp hz
+  change PlaqLeOnRegion S.blockRadius S.mT S.k (cOf S.blockRadius S.mT S.k _) _ _ _ _ ∧
+    NormLeOnRegion S.blockRadius S.mT S.k (cOf S.blockRadius S.mT S.k _) _ _ _ _
+  rw [S.cOf_cast hlk]
+  exact ⟨(hpl.of_subset hl hsub).plaqLeOnRegion, (hX.of_subset hl hsub).normLeOnRegion⟩
 
 end Scales
 
@@ -175,8 +229,8 @@ bond `(κ, y)` of `T^{(l+1)}`, a gauge field `U` of the fine lattice with plaque
 the bonds of these blocks, `0 ≤ α, t ≤ c`, the loops of the bond at the holomorphic average `M^l(V)`
 lie in the ball of radius `e^{K(α + t)} - 1`.
 
-This is `MultiscaleAverages.exists_loopsIn_inBall_Mpow_moveC` on the lattices of a run, where the
-region of the bond is the set of its blocks. -/
+For the loop bound alone we can take any fixed positive radius in
+`RetainedUnit.exists_loopsIn_and_agreeCone_moveC`. We take `1`. -/
 theorem exists_loopsIn_Mpow_of_move [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) {h : ℕ}
     (hh : 1 ≤ h) :
     ∃ c > (0 : ℝ), ∃ K ≥ (0 : ℝ), ∀ {S : Scales}, S.blockRadius = h → ∀ {l : ℕ} (hl : l + 1 ≤ S.k)
@@ -186,14 +240,30 @@ theorem exists_loopsIn_Mpow_of_move [NeZero N] (G : GaugeGroup N) (hG : IsClosed
       LoopsIn (Average.InBall (Real.exp (K * (α + t)) - 1))
         (Mpow S.blockRadius S.mT S.k (fun _ ↦ True) loga (V.cast S.size_eq_nn).toConfig l)
         (up S.blockRadius S.mT S.k l (y.cast (Scales.cellNum_eq_nn hl))) κ S.blockRadius := by
-  obtain ⟨c, hc, K, hK, hloops⟩ := exists_loopsIn_inBall_Mpow_moveC G hG hh
+  obtain ⟨c, hc, K, hK, hcone⟩ := exists_loopsIn_and_agreeCone_moveC G hG hh zero_lt_one
   refine ⟨c, hc, K, hK, ?_⟩
   intro S hSh l hl U V X κ y α t hV hα hαc ht htc hpl hX
-  have key := hloops (S := S.torusSeqDom) hSh κ hl (fun σ ↦ ((y σ).val : ℤ))
-    (GField.isGField_toConfig (U.cast S.size_eq_nn)) hα hαc ht htc
-    hpl.plaqLeOnRegion hX.normLeOnRegion
-  rw [← S.baseOf_val_eq_up hl, GField.toConfig_cast_of_eq_moveC _ hV]
-  exact key
+  have hL := (hcone (S := S.torusSeqDom) hSh hl (isBlockClosed_sitesWithBlocksIn _ _ _)
+    (GField.isGField_toConfig (U.cast S.size_eq_nn)) hα hαc ht htc (hpl.moveBoundsOn hX)).1
+  rw [GField.toConfig_cast_of_eq_moveC _ hV]
+  have hb := (Scales.cast_mem_bondsIn_sitesWithBlocksIn_iff hl (κ, y)).2 (Finset.Subset.refl _)
+  exact hL l l.lt_succ_self (κ, y.cast (Scales.cellNum_eq_nn hl)) hb
+
+/-- Read agreement of the averages on the backward cone at its top bond
+(Core, `def:average`, `lem:average`(ii)). -/
+theorem fieldAverage_apply_eq_Mpow_LogM_of_agreeCone [CompactSpace G.carrier] {S : Scales}
+    (hr : G.IsLogRadius r) {n : ℕ} (hn : n ≤ S.k) {V : GField G S.size}
+    (b : Fin 4 × Site (S.cellNum n))
+    (hV : AgreeCone S.blockRadius S.mT S.k (fun _ ↦ True) (Average.InBall r) loga Average.logU
+      (V.cast S.size_eq_nn).toConfig (n + 1)
+      (sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑(S.bondCells hn b)))) :
+    ((fieldAverage S hr n hn V b.1 b.2 : G.carrier) : GLN) =
+      Mpow S.blockRadius S.mT S.k (fun _ ↦ True) loga (V.cast S.size_eq_nn).toConfig n b.1
+        (b.2.cast (Scales.cellNum_eq_nn hn)) := by
+  have hb := hV.Mpow_eq n n.lt_succ_self _
+    ((Scales.cast_mem_bondsIn_sitesWithBlocksIn_iff hn b).2 (Finset.Subset.refl _))
+  rw [hb, ← toConfig_fieldAverage_cast hr S hn, GField.toConfig_cast, Config.cast_apply_cast,
+    GField.toConfig_apply]
 
 /-- **The Core's average is the holomorphic one where the holomorphic loops lie in the ball**
 (Core, `def:average`, `eq:average`, `lem:average`(ii)): if for every bond of `T^{(l+1)}`, `l < n`,
@@ -216,27 +286,14 @@ theorem fieldAverage_apply_eq_Mpow_LogM_of_loopsIn [CompactSpace G.carrier] {S :
     ((fieldAverage S hr n hn V b.1 b.2 : G.carrier) : GLN) =
       Mpow S.blockRadius S.mT S.k (fun _ ↦ True) loga (V.cast S.size_eq_nn).toConfig n b.1
         (b.2.cast (Scales.cellNum_eq_nn hn)) := by
-  have hW := S.isUnion_bondCells hn b
-  -- the backward cone of the bond
-  have hY : IsBlockClosed (n + 1) fun l ↦ {z | l ≤ n ∧ z ∈ S.centresIn (S.bondCells hn b) l} :=
-    fun l _ y hy z hz ↦ ⟨by have := hy.1; omega,
-      Scales.isBlockClosed_centresIn hn hW l (by have := hy.1; omega) y hy.2 hz⟩
-  have key := agreeCone_inBall_of_loopsIn (r := r) (U := (V.cast S.size_eq_nn).toConfig)
-    (by omega) hY ?_
-  · have hb := key.Mpow_eq n n.lt_succ_self (b.1, b.2.cast (Scales.cellNum_eq_nn hn))
-      ⟨⟨le_rfl, (Scales.cast_mem_centresIn_iff hn).2 (S.centre_mem_bondCells_left hn b)⟩,
-        ⟨le_rfl, by
-          rw [← Site.cast_add_unit]
-          exact (Scales.cast_mem_centresIn_iff hn).2 (S.centre_mem_bondCells_right hn b)⟩⟩
-    rw [hb, ← toConfig_fieldAverage_cast hr S hn, GField.toConfig_cast, Config.cast_apply_cast,
-      GField.toConfig_apply]
-  · rintro l hl κ y' ⟨-, hy⟩ ⟨-, hy'⟩
-    have hln : l + 1 ≤ n := by omega
-    obtain ⟨y, rfl⟩ := Site.cast_surjective (Scales.cellNum_eq_nn (hln.trans hn)) y'
-    rw [← Site.cast_add_unit] at hy'
-    rw [Scales.cast_mem_centresIn_iff (hln.trans hn)] at hy hy'
-    exact hV hln κ y
-      (S.bondCells_subset _ (hW.of_dvd (Scales.grid_side_dvd _ _ hln)) hy hy')
+  apply fieldAverage_apply_eq_Mpow_LogM_of_agreeCone hr hn b
+  refine agreeCone_inBall_of_loopsIn (Nat.succ_le_succ hn)
+    (isBlockClosed_sitesWithBlocksIn _ _ _) ?_
+  intro l hl κ z hz hz'
+  have hln : l + 1 ≤ n := Nat.le_of_lt_succ hl
+  obtain ⟨y, rfl⟩ := Site.cast_surjective (Scales.cellNum_eq_nn (hln.trans hn)) z
+  exact hV hln κ y ((Scales.cast_mem_bondsIn_sitesWithBlocksIn_iff (hln.trans hn) (κ, y)).1
+    ⟨hz, hz'⟩)
 
 /-- **The Core's average of a small move of a regular gauge field is the holomorphic one** (Core,
 the domain part of `lem:average-domain`(ii) through the orders, `prop:relative-average-order`(i)):
@@ -254,16 +311,13 @@ theorem exists_fieldAverage_eq_Mpow_LogM_of_move [NeZero N] (G : GaugeGroup N)
       ((fieldAverage S hr n hn V b.1 b.2 : G.carrier) : GLN) =
         Mpow S.blockRadius S.mT S.k (fun _ ↦ True) loga (V.cast S.size_eq_nn).toConfig n b.1
           (b.2.cast (Scales.cellNum_eq_nn hn)) := by
-  obtain ⟨c₀, hc₀, K, hK, hloops⟩ := exists_loopsIn_Mpow_of_move G G.isClosed_mats hh
-  obtain ⟨c₁, hc₁, hrad⟩ := Real.exists_pos_forall_exp_mul_sub_one_le hK hr.pos
-  refine ⟨min c₀ (c₁ / 2), lt_min hc₀ (half_pos hc₁), ?_⟩
+  obtain ⟨c, hc, _, _, hcone⟩ := exists_loopsIn_and_agreeCone_moveC G G.isClosed_mats hh hr.pos
+  refine ⟨c, hc, ?_⟩
   intro S hSh n hn U V X b α t hV hα hαc ht htc hpl hX
-  -- the bounds of the order `n` hold at the orders `l + 1 ≤ n`
-  exact fieldAverage_apply_eq_Mpow_LogM_of_loopsIn hr hn b fun {l} hl κ y hsub ↦
-    (hloops hSh (hl.trans hn) κ y hV hα (hαc.trans (min_le_left _ _)) ht
-      (htc.trans (min_le_left _ _)) (hpl.of_subset hl hsub) (hX.of_subset hl hsub)).mono
-      fun W hW ↦ hW.trans (hrad _
-        (by linarith [hαc.trans (min_le_right _ _), htc.trans (min_le_right _ _)]))
+  apply fieldAverage_apply_eq_Mpow_LogM_of_agreeCone hr hn b
+  rw [GField.toConfig_cast_of_eq_moveC _ hV]
+  exact (hcone (S := S.torusSeqDom) hSh hn (isBlockClosed_sitesWithBlocksIn _ _ _)
+    (GField.isGField_toConfig (U.cast S.size_eq_nn)) hα hαc ht htc (hpl.moveBoundsOn hX)).2
 
 /-- **The averages of two moves of a gauge field at a bond** (Core,
 `prop:relative-average-order`(vi) with `eq:average-of-product-order`):

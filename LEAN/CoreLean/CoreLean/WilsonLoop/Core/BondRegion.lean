@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.MinimalSequence
 import CoreLean.WilsonLoop.Core.PlaquetteBound
 import CoreLean.WilsonLoop.Core.RegionBounds
 import CoreLean.WilsonLoop.Core.RegionCells
+import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
 /-!
 # The region of a bond in integer coordinates
@@ -329,11 +330,12 @@ theorem PlaqLeOnBlocks.plaqLeOnRegion {G : GaugeGroup N} {U : GField G S.size} {
     (hU : S.PlaqLeOnBlocks hn (μ, y) U α) :
     PlaqLeOnRegion S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) n μ
       (U.cast S.size_eq_nn).toConfig (α * ((((2 * S.blockRadius + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ n) := by
-  intro ν κ x h₀ h₁ h₂ h₃
-  have hL : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
-  rw [S.img_baseOf_eq_cast_offsetSite hn, GField.toConfig_cast, plaq_cast,
-    ← S.L_eq_two_mul_blockRadius_add_one, inv_pow, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-  exact hU _ _ _ (S.plaqCorners_offsetSite_subset h₀ h₁ h₂ h₃)
+  rw [← S.L_eq_two_mul_blockRadius_add_one, inv_pow,
+    ← eq_inv_of_mul_eq_one_left (S.spacing_zero_div_sq_mul_pow n), GField.toConfig_cast]
+  apply (BlockHolonomies.plaqBoundHS_cast_iff S.size_eq_nn |>.2
+    (plaqLeOnBlocks_iff_plaqBoundHS.mp hU)).plaqLeOnRegion
+  intro x hx
+  exact ⟨_, S.offsetSite_mem_bondCells hx, (S.img_baseOf_eq_cast_offsetSite hn y x).symm⟩
 
 /-- **A form on the blocks of a bond, in upstream's form**: the bound on the bonds of the blocks is
 the bound of the form read on upstream's lattice on the region of the bond. -/
