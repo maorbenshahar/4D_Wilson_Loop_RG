@@ -479,7 +479,7 @@ theorem isLevelFormContDiff_unitFormBlock (P : ZeroCouplingSetting G L) :
 
 /-- The bare operator of the block term is of class `C²` at `0` in the regime
 (Core `eq:unit-form`, `thm:unit-lattice`(iii)). -/
-theorem eventually_isLevelFormContDiff_unitFormBlock [ConnectedSpace G.carrier] :
+theorem eventually_isLevelFormContDiff_unitFormBlock :
     ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormBlock G.lieInput_of_compactSpace) :=
   .of_forall fun P ↦ P.isLevelFormContDiff_unitFormBlock
 
@@ -494,7 +494,7 @@ theorem isLevelFormContDiff_unitFormCurrent (P : ZeroCouplingSetting G L) :
 
 /-- The bare operator of the current term is of class `C²` at `0` in the regime
 (Core `eq:unit-form`, `thm:unit-lattice`(iii)). -/
-theorem eventually_isLevelFormContDiff_unitFormCurrent [ConnectedSpace G.carrier] :
+theorem eventually_isLevelFormContDiff_unitFormCurrent :
     ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormCurrent G.lieInput_of_compactSpace) :=
   .of_forall fun P ↦ P.isLevelFormContDiff_unitFormCurrent
 

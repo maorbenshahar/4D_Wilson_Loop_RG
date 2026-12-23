@@ -354,7 +354,7 @@ theorem contDiffAt_bareLevelStarProjAt (n m j : ℕ) (hj : j ≤ n) :
 
 /-- The bare map of the star bonds is of class `C²` at zero in the regime
 (Core `thm:unit-lattice`(iii), Supplement `S-sec:symbols`). -/
-theorem eventually_contDiffAt_bareLevelStarProjAt [ConnectedSpace G.carrier] :
+theorem eventually_contDiffAt_bareLevelStarProjAt :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∀ᶠ m in atTop,
       ContDiffAt ℝ 2
         (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j j.is_le)) 0 :=
@@ -436,7 +436,7 @@ theorem analyticAt_bareMapFamily_levelGammaAt (n m j : ℕ) (hj : j ≤ n) :
 
 /-- Analyticity of the bare form `Γ` along the chain in the regime (Core
 `thm:unit-lattice`(iii), Supplement `S-sec:symbols`). -/
-theorem eventually_analyticAt_bareMapFamily_levelGammaAt [ConnectedSpace G.carrier] :
+theorem eventually_analyticAt_bareMapFamily_levelGammaAt :
     ∀ᶠ P in regime G L, ∀ n j (hj : j ≤ n), ∀ᶠ m in atTop,
       AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j hj)) 0 :=
   .of_forall fun P n j hj ↦ .of_forall fun m ↦ P.analyticAt_bareMapFamily_levelGammaAt n m j hj
