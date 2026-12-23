@@ -39,8 +39,6 @@ are `0` or `e_μ`.
   `bondCells`**; `Scales.offsetSite_mem_bondCells` is the inclusion which passes hypotheses on
   `bondCells` to upstream.
 * `Scales.centre_add_unit_mem_bondCells`: the blocks of a bond contain a bond of the fine lattice.
-* `Scales.plaqCorners_offsetSite_subset`: a plaquette with its corners in the region has its
-  corners in `bondCells`.
 * `Scales.PlaqLeOnBlocks.plaqLeOnRegion`, `Scales.NormLeOnBlocks.normLeOnRegion`: the bounds on the
   blocks give the hypotheses of upstream's regional theorems (`PlaqLeOnRegion`, `NormLeOnRegion`).
 * `Scales.plaqLeOnBlocks_iff_plaqBoundHS` identifies the plaquette hypothesis on the blocks
@@ -199,17 +197,12 @@ theorem centre_add_unit_mem_bondCells :
   rw [← S.offsetSite_zero hn y, ← offsetSite_add_single, zero_add]
   exact S.offsetSite_mem_bondCells (rg_single μ)
 
-/-- **A plaquette with its corners in upstream's region of a bond has its corners in the blocks of
-the bond.** -/
-theorem plaqCorners_offsetSite_subset {ν κ : Fin 4} {x : Fin 4 → ℤ}
-    (h₀ : Rg S.blockRadius n μ 0 x) (h₁ : Rg S.blockRadius n μ 0 (x + Pi.single ν 1))
-    (h₂ : Rg S.blockRadius n μ 0 (x + Pi.single κ 1))
-    (h₃ : Rg S.blockRadius n μ 0 (x + Pi.single ν 1 + Pi.single κ 1)) :
-    plaqCorners (S.offsetSite hn y x) ν κ ⊆ S.bondCells hn (μ, y) := by
-  simp only [plaqCorners, Finset.insert_subset_iff, Finset.singleton_subset_iff,
-    ← offsetSite_add_single]
-  exact ⟨S.offsetSite_mem_bondCells h₀, S.offsetSite_mem_bondCells h₁,
-    S.offsetSite_mem_bondCells h₂, S.offsetSite_mem_bondCells h₃⟩
+/-- The image of the region lies in the transported cells of the bond
+(Core, `def:bonds`, `prop:relative-average-order`). -/
+theorem img_mem_image_bondCells {x : Fin 4 → ℤ} (hx : Rg S.blockRadius n μ 0 x) :
+    img S.blockRadius (baseOf S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) n 0) 0 x ∈
+      Site.cast S.size_eq_nn '' ↑(S.bondCells hn (μ, y)) :=
+  ⟨_, S.offsetSite_mem_bondCells hx, (S.img_baseOf_eq_cast_offsetSite hn y x).symm⟩
 
 /-! ### The hypotheses on the blocks of a bond in upstream's coordinates -/
 
@@ -332,10 +325,9 @@ theorem PlaqLeOnBlocks.plaqLeOnRegion {G : GaugeGroup N} {U : GField G S.size} {
       (U.cast S.size_eq_nn).toConfig (α * ((((2 * S.blockRadius + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ n) := by
   rw [← S.L_eq_two_mul_blockRadius_add_one, inv_pow,
     ← eq_inv_of_mul_eq_one_left (S.spacing_zero_div_sq_mul_pow n), GField.toConfig_cast]
-  apply (BlockHolonomies.plaqBoundHS_cast_iff S.size_eq_nn |>.2
-    (plaqLeOnBlocks_iff_plaqBoundHS.mp hU)).plaqLeOnRegion
-  intro x hx
-  exact ⟨_, S.offsetSite_mem_bondCells hx, (S.img_baseOf_eq_cast_offsetSite hn y x).symm⟩
+  have hp := (BlockHolonomies.plaqBoundHS_cast_iff S.size_eq_nn).2
+    (plaqLeOnBlocks_iff_plaqBoundHS.mp hU)
+  exact hp.plaqLeOnRegion S.img_mem_image_bondCells
 
 /-- **A form on the blocks of a bond, in upstream's form**: the bound on the bonds of the blocks is
 the bound of the form read on upstream's lattice on the region of the bond. -/
@@ -343,12 +335,13 @@ theorem NormLeOnBlocks.normLeOnRegion {X : Form1 N S.size} {t : ℝ}
     (hX : S.NormLeOnBlocks hn (μ, y) X t) :
     NormLeOnRegion S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) n μ
       (Form1.cast S.size_eq_nn X) (t * (((2 * S.blockRadius + 1 : ℕ) : ℝ) ^ n)⁻¹) := by
-  intro ν x h₀ h₁
+  rw [← S.L_eq_two_mul_blockRadius_add_one]
   have hL : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
-  rw [S.img_baseOf_eq_cast_offsetSite hn, Form1.cast_apply_cast,
-    ← S.L_eq_two_mul_blockRadius_add_one, ← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm]
-  exact hX _ _ (S.offsetSite_mem_bondCells h₀)
-    (by rw [← offsetSite_add_single]; exact S.offsetSite_mem_bondCells h₁)
+  refine NormLeOnRegion.of_mul_norm_le (pow_pos hL n) ?_ (S.img_mem_image_bondCells (hn := hn))
+  rintro ν _ ⟨z, hz, rfl⟩ hz'
+  rw [← Site.cast_add_unit, Site.cast_mem_image_cast] at hz'
+  rw [Form1.cast_apply_cast]
+  exact hX ν z hz hz'
 
 end Hypotheses
 
