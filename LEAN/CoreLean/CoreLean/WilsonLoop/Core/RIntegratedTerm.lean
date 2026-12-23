@@ -106,12 +106,12 @@ theorem rFactor_nonneg [NeZero N] (y : f.RSpace P hL ρ)
 variable {ρ} in
 /-- **The density of the operation**: its factors times the Jacobians of the integrals. -/
 def rWeight (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : ℝ :=
-  D.rFactor hL 𝔫 r s y β * D.rDens (D.rBlock y) β
+  D.rFactor hL 𝔫 r s y β * D.density (D.rBlock y) β
 
 @[fun_prop]
 theorem measurable_rWeight :
     Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rWeight hL 𝔫 r s p.1 p.2 :=
-  (D.measurable_rFactor hL 𝔫 r s ρ).mul (D.measurable_rDens_rBlock hL ρ).coe_nnreal_real
+  (D.measurable_rFactor hL 𝔫 r s ρ).mul (D.measurable_density_rBlock hL ρ).coe_nnreal_real
 
 variable {ρ} in
 theorem rWeight_nonneg [NeZero N] (y : f.RSpace P hL ρ)
@@ -123,7 +123,7 @@ variable {ρ} in
 `thm:r-operation`(v)): the integral over the old fields of the first class of `F` times the density
 of the operation. -/
 def rIntegrand (F : t.Field → ℂ) (y : f.RSpace P hL ρ) : ℂ :=
-  ∫ β, F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ∂D.rν ρ
+  ∫ β, F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ∂D.coordMeasure ρ
 
 theorem measurable_rIntegrand {F : t.Field → ℂ} (hF : Measurable F) :
     Measurable (D.rIntegrand hL 𝔫 r s (ρ := ρ) F) :=
@@ -136,7 +136,7 @@ theorem measurable_rIntegrand {F : t.Field → ℂ} (hF : Measurable F) :
 `def:r-operation`, `lem:r-term`, `thm:r-operation`(i), (v)). -/
 def rIntegratedTerm : DensityTerm C G n where
   Field := f.RSpace P hL ρ
-  measure := f.rMeasure P hL ρ r
+  measure := f.rRefMeasure P hL ρ r
   toBlock := D.rBlock
   measurable_toBlock := D.measurable_rBlock _ ρ
   integrand := D.rIntegrand hL 𝔫 r s t.integrand
@@ -152,7 +152,7 @@ construction: its fields are the Haar distributed field `V_n` and the fields of 
 the new label. -/
 def rComponentForm : (D.rIntegratedTerm hL 𝔫 r s ρ).ComponentForm where
   Φ Y := f.RField P ρ Y
-  τ Y := f.rτ P ρ r Y
+  τ Y := f.refMeasure P ρ r Y
   split := MeasurableEquiv.refl _
   measurePreserving_split := MeasurePreserving.id _
   rest := D.rRest _
@@ -172,42 +172,43 @@ variable {hL 𝔫 r s ρ}
 
 /-- The integral of the density of the integrals over the first class is finite if their masses are
 bounded. -/
-theorem lintegral_rDens_le {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m)
-    (V : GField G (C.cellNum n)) : ∫⁻ β, D.rDens V β ∂D.rν ρ ≤ (m ^ #ρ.first : ℝ≥0) := by
-  rw [lintegral_rDens, ENNReal.coe_pow]
+theorem lintegral_density_le {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m)
+    (V : GField G (C.cellNum n)) :
+    ∫⁻ β, D.density V β ∂D.coordMeasure ρ ≤ (m ^ #ρ.first : ℝ≥0) := by
+  rw [lintegral_density, ENNReal.coe_pow]
   refine (prod_le_prod fun X _ ↦ hm X _).trans_eq ?_
   rw [prod_const, card_univ, Fintype.card_coe]
 
-theorem integrable_rDens {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m)
-    (V : GField G (C.cellNum n)) : Integrable (fun β ↦ (D.rDens V β : ℝ)) (D.rν ρ) := by
+theorem integrable_density {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m)
+    (V : GField G (C.cellNum n)) : Integrable (fun β ↦ (D.density V β : ℝ)) (D.coordMeasure ρ) := by
   refine ⟨(measurable_coe_nnreal_real.comp
-    ((D.measurable_rDens ρ).comp measurable_prodMk_left)).aestronglyMeasurable, ?_⟩
+    ((D.measurable_density ρ).comp measurable_prodMk_left)).aestronglyMeasurable, ?_⟩
   simp only [hasFiniteIntegral_iff_eNorm, Real.eNorm_eq_ofReal NNReal.zero_le_coe,
     ENNReal.ofReal_coe_nnreal]
-  exact (D.lintegral_rDens_le hm V).trans_lt ENNReal.coe_lt_top
+  exact (D.lintegral_density_le hm V).trans_lt ENNReal.coe_lt_top
 
-theorem integral_rDens_le {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m)
-    (V : GField G (C.cellNum n)) : ∫ β, (D.rDens V β : ℝ) ∂D.rν ρ ≤ m ^ #ρ.first := by
+theorem integral_density_le {m : ℝ≥0} (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m)
+    (V : GField G (C.cellNum n)) : ∫ β, (D.density V β : ℝ) ∂D.coordMeasure ρ ≤ m ^ #ρ.first := by
   rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ NNReal.zero_le_coe)
-    (D.integrable_rDens hm V).1]
+    (D.integrable_density hm V).1]
   simp only [ENNReal.ofReal_coe_nnreal]
-  exact ENNReal.toReal_le_of_le_ofReal (by positivity) ((D.lintegral_rDens_le hm V).trans_eq
+  exact ENNReal.toReal_le_of_le_ofReal (by positivity) ((D.lintegral_density_le hm V).trans_eq
     (by rw [← NNReal.coe_pow, ENNReal.ofReal_coe_nnreal]))
 
 variable {F : t.Field → ℂ} {B : ℝ} {m : ℝ≥0} {y : f.RSpace P hL ρ}
 
-variable (hm : ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m)
-  (hF : ∀ β, D.rDens (D.rBlock y) β ≠ 0 → ‖F (D.oldPoint y β)‖ * D.rFactor hL 𝔫 r s y β ≤ B)
+variable (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m)
+  (hF : ∀ β, D.density (D.rBlock y) β ≠ 0 → ‖F (D.oldPoint y β)‖ * D.rFactor hL 𝔫 r s y β ≤ B)
 
 include hF in
 /-- The function under the integral over the first class is at most `B` times the density of the
 integrals, if `F` times the factors of the operation is at most `B` where the density does not
 vanish. -/
 theorem norm_mul_rWeight_le [NeZero N] (β : D.RCoord ρ) :
-    ‖F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)‖ ≤ B * D.rDens (D.rBlock y) β := by
+    ‖F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)‖ ≤ B * D.density (D.rBlock y) β := by
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (D.rWeight_nonneg hL 𝔫 r s y β), rWeight,
     ← mul_assoc]
-  by_cases h : D.rDens (D.rBlock y) β = 0
+  by_cases h : D.density (D.rBlock y) β = 0
   · simp [h]
   · exact mul_le_mul_of_nonneg_right (hF β h) (NNReal.coe_nonneg _)
 
@@ -216,8 +217,8 @@ include hm hF
 /-- The integral over the first class converges at a field `y` over which `F` times the factors of
 the operation is bounded. -/
 theorem integrable_mul_rWeight [NeZero N] (hFm : Measurable F) :
-    Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ) :=
-  ((D.integrable_rDens hm (D.rBlock y)).const_mul B).mono'
+    Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) (D.coordMeasure ρ) :=
+  ((D.integrable_density hm (D.rBlock y)).const_mul B).mono'
     ((hFm.comp ((D.measurable_oldPoint _ ρ).comp measurable_prodMk_left)).mul
       (Complex.measurable_ofReal.comp ((D.measurable_rWeight hL 𝔫 r s ρ).comp
         measurable_prodMk_left))).aestronglyMeasurable
@@ -229,9 +230,9 @@ times the factors of the operation at the old fields over the new field `y` give
 components of the first class. -/
 theorem norm_rIntegrand_le [NeZero N] (hB : 0 ≤ B) :
     ‖D.rIntegrand hL 𝔫 r s F y‖ ≤ B * m ^ #ρ.first :=
-  (norm_integral_le_of_norm_le ((D.integrable_rDens hm (D.rBlock y)).const_mul B)
+  (norm_integral_le_of_norm_le ((D.integrable_density hm (D.rBlock y)).const_mul B)
     (.of_forall fun β ↦ D.norm_mul_rWeight_le hF β)).trans ((integral_const_mul B _).trans_le
-      (mul_le_mul_of_nonneg_left (D.integral_rDens_le hm _) hB))
+      (mul_le_mul_of_nonneg_left (D.integral_density_le hm _) hB))
 
 omit hm hF
 
@@ -249,13 +250,15 @@ theorem mul_rWeight_nonneg [NeZero N] (hF : ∀ x, 0 ≤ F x) (y : f.RSpace P hL
 /-- The new integrand of `F W` as the integral of the function of `F` with the factor `W`. -/
 theorem rIntegrand_mul (W : t.Field → ℂ) :
     D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y =
-      ∫ β, (F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) • W (D.oldPoint y β) ∂D.rν ρ :=
+      ∫ β, (F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) • W (D.oldPoint y β)
+        ∂D.coordMeasure ρ :=
   integral_congr_ae (.of_forall fun _ ↦ mul_right_comm ..)
 
 /-- Where the integral of a nonnegative function over the first class converges and vanishes, so
 does the integral of its product with any factor. -/
 theorem rIntegrand_mul_eq_zero [NeZero N] (hF : ∀ x, 0 ≤ F x)
-    (hint : Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ))
+    (hint : Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ))
+      (D.coordMeasure ρ))
     (h : D.rIntegrand hL 𝔫 r s F y = 0) (W : t.Field → ℂ) :
     D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y = 0 :=
   (D.rIntegrand_mul W).trans
@@ -264,7 +267,8 @@ theorem rIntegrand_mul_eq_zero [NeZero N] (hF : ∀ x, 0 ≤ F x)
 /-- **The new integrand of `F W`, `F ≥ 0` and `‖W‖ ≤ M`**, is at most `M` times that of `F`, where
 the integral over the first class converges. -/
 theorem norm_rIntegrand_mul_le [NeZero N] (hF : ∀ x, 0 ≤ F x)
-    (hint : Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ))
+    (hint : Integrable (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ))
+      (D.coordMeasure ρ))
     {W : t.Field → ℂ} {M : ℝ} (hW : ∀ x, ‖W x‖ ≤ M) :
     ‖D.rIntegrand hL 𝔫 r s (fun x ↦ F x * W x) y‖ ≤ M * ‖D.rIntegrand hL 𝔫 r s F y‖ :=
   (congrArg _ (D.rIntegrand_mul W)).trans_le
@@ -288,7 +292,7 @@ theorem measurable_rCarried {W : t.Field → ℂ} (hW : Measurable W) :
 `eq:carried-step`), for a positive term, where the integral over the first class converges. -/
 theorem integrand_mul_rCarried [NeZero N] (ht : t.IsPositive) (W : t.Field → ℂ)
     (hint : Integrable (fun β ↦ t.integrand (D.oldPoint y β) *
-      (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ)) :
+      (D.rWeight hL 𝔫 r s y β : ℂ)) (D.coordMeasure ρ)) :
     D.rIntegrand hL 𝔫 r s t.integrand y * D.rCarried hL 𝔫 r s W y =
       D.rIntegrand hL 𝔫 r s (fun x ↦ t.integrand x * W x) y := by
   by_cases h : D.rIntegrand hL 𝔫 r s t.integrand y = 0
@@ -302,7 +306,7 @@ theorem norm_rCarried_le [NeZero N] (ht : t.IsPositive) {W : t.Field → ℂ} {M
     (hWM : ∀ x, ‖W x‖ ≤ M) (y : f.RSpace P hL ρ) :
     ‖D.rCarried hL 𝔫 r s W y‖ ≤ M := by
   by_cases hint : Integrable (fun β ↦ t.integrand (D.oldPoint y β) *
-      (D.rWeight hL 𝔫 r s y β : ℂ)) (D.rν ρ)
+      (D.rWeight hL 𝔫 r s y β : ℂ)) (D.coordMeasure ρ)
   · exact ExpansionTerm.norm_divIntegrand_le hM (D.norm_rIntegrand_mul_le ht hint hWM)
   · have h0 : D.rCarried hL 𝔫 r s W y = 0 := ExpansionTerm.divIntegrand_of_integrand_eq_zero
       (u := (D.rIntegratedTerm hL 𝔫 r s ρ).toExpansionTerm) (x := y) (integral_undef hint)

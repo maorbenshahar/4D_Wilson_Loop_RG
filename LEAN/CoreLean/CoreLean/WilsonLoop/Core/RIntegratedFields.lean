@@ -6,9 +6,9 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
 
 The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`) forms
 from a term `τ_t` with treated components `𝒳` and a first class `𝒳₁ ⊂ 𝒳` a term of the new label
-(`Label.rLabel`).  This file writes out its fields and their measure, the new field `V_n`, and the
-old fields as a function of the new ones and of the coordinates of the integrals `𝐓'_n(X)`,
-`X ∈ 𝒳₁`, over the old fields of the components of the first class
+(`Label.rLabel`).  This file writes out its fields and their reference measure, the new field
+`V_n`, and the old fields as a function of the new ones and of the coordinates of the integrals
+`𝐓'_n(X)`, `X ∈ 𝒳₁`, over the old fields of the components of the first class
 (`Core/ComponentIntegral.lean`), for a component form `f` of `τ_t`.
 
 * **The first class.**  A component `X ∈ 𝒳₁` has no fields of its own: `V_n` on all the bonds which
@@ -17,9 +17,10 @@ old fields as a function of the new ones and of the coordinates of the integrals
 * **The second class.**  A component `Y ∈ 𝒳 ∖ 𝒳₁` keeps its old fields, which are pending
   variables, and has as new fields `V_n` on the bonds with an end in its box `Λ_Y` and on the old
   Haar distributed bonds near `Y` (`Label.RChoice.fieldBonds`): `(Y, n)` is a relic region of the
-  new label, on whose bonds `V_n` is not among the Haar distributed fields.  Its measure is `τ_Y`
-  times the Haar measure off `G_r` and the Dirac masses at `1` on `G_r` (`thm:r-operation`(v):
-  "`k^r_Y` times Haar measure off `G_r` on the slice"); the density `k^r_Y` goes into the integrand.
+  new label, on whose bonds `V_n` is not among the Haar distributed fields.  Its reference measure
+  is `τ_Y` times the Haar measure off `G_r` and the Dirac masses at `1` on `G_r`
+  (`thm:r-operation`(v): "`k^r_Y` times Haar measure off `G_r` on the slice", without the density
+  `k^r_Y`).
 * **The untreated components** keep their fields and their measure.
 
 ## Main definitions
@@ -27,15 +28,16 @@ old fields as a function of the new ones and of the coordinates of the integrals
 Let `f` be a component form of `τ_t`, `ρ` the choice of the treated components, and `D` the
 integrals over the old fields.
 
-* `DensityTerm.ComponentForm.RField`, `rτ`: the fields of a component of the new label and their
-  measure.
-* `DensityTerm.ComponentForm.RSpace`, `rMeasure`: the fields of the new term and their measure.
+* `DensityTerm.ComponentForm.RField`, `refMeasure`: the fields of a component of the new label and
+  their reference measure.
+* `DensityTerm.ComponentForm.RSpace`, `rRefMeasure`: the fields of the new term and their
+  reference measure.
 * `DensityTerm.ComponentForm.ROperationData.rBlock`: the new field `V_n`; `rRest`: its values off
   the Haar distributed bonds.
-* `DensityTerm.ComponentForm.ROperationData.RCoord`, `rν`: the coordinates of the integrals over the
-  first class, and their measure.
+* `DensityTerm.ComponentForm.ROperationData.RCoord`, `coordMeasure`: the coordinates of the
+  integrals over the first class, and their measure.
 * `DensityTerm.ComponentForm.ROperationData.oldPoint`: the field of `τ_t` at a field of the new term
-  and the coordinates; `basePoint`: the one at the base values of the first class; `rDens`: the
+  and the coordinates; `basePoint`: the one at the base values of the first class; `density`: the
   product of the densities of the integrals.
 
 ## Main statements
@@ -82,14 +84,15 @@ and `V_n` on the bonds on which it is a new field of `Y` (`Label.RChoice.fieldBo
 abbrev RField (Y : Finset (C.pi n t.label.ord_le).Idx) : Type :=
   f.Φ Y × (ρ.fieldBonds P Y → G.carrier)
 
-/-- **The measure of the fields of a component `Y` of the new label** (Core, `thm:r-operation`(v)):
-the measure `τ_Y` of the old fields times, on the bonds with a new field, the Haar measure off the
-set `G_r` of the box and the Dirac masses at `1` on `G_r`. -/
-def rτ (Y : Finset (C.pi n t.label.ord_le).Idx) : Measure (f.RField P ρ Y) :=
+/-- **The reference measure of the fields of a component `Y` of the new label** (Core,
+`thm:r-operation`(v), without the density `k^r_Y`): the measure `τ_Y` of the old fields times, on
+the bonds with a new field, the Haar measure off the set `G_r` of the box and the Dirac masses at
+`1` on `G_r`. -/
+def refMeasure (Y : Finset (C.pi n t.label.ord_le).Idx) : Measure (f.RField P ρ Y) :=
   (f.τ Y).prod (Measure.piDiracOn {b | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} 1 (haar G))
 
-instance (Y : Finset (C.pi n t.label.ord_le).Idx) : SigmaFinite (f.rτ P ρ r Y) := by
-  unfold rτ
+instance (Y : Finset (C.pi n t.label.ord_le).Idx) : SigmaFinite (f.refMeasure P ρ r Y) := by
+  unfold refMeasure
   infer_instance
 
 /-- The fields of the components of the new label. -/
@@ -101,14 +104,15 @@ components of the new label (Core, `def:density`(iv)). -/
 abbrev RSpace : Type :=
   (ℓ⁺.haarBonds → G.carrier) × f.RFields P hL ρ
 
-/-- **The measure of the fields of the new term** (Core, `def:density`(iv), `thm:r-operation`(v)).
--/
-def rMeasure : Measure (f.RSpace P hL ρ) :=
+/-- **The reference measure of the fields of the new term** (Core, `def:density`(iv),
+`thm:r-operation`(v)): the Haar measure on the Haar distributed bonds of the new label times the
+reference measures of the fields of its components. -/
+def rRefMeasure : Measure (f.RSpace P hL ρ) :=
   (Measure.pi fun _ ↦ haar G).prod
-    (Measure.pi fun Y : ℓ⁺.largeComponents ↦ f.rτ P ρ r Y)
+    (Measure.pi fun Y : ℓ⁺.largeComponents ↦ f.refMeasure P ρ r Y)
 
-instance : SigmaFinite (f.rMeasure P hL ρ r) := by
-  unfold rMeasure
+instance : SigmaFinite (f.rRefMeasure P hL ρ r) := by
+  unfold rRefMeasure
   infer_instance
 
 variable {f P hL ρ}
@@ -171,7 +175,7 @@ variable (D : f.ROperationData P)
 
 variable {ρ} in
 /-- The integral over the old fields of a component of the first class. -/
-abbrev first {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ ρ.first) :
+abbrev firstIntegral {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ ρ.first) :
     f.ComponentIntegral P ⟨X, ρ.first_subset_largeComponents hX⟩ :=
   D.integral ⟨X, ρ.first_subset_largeComponents hX⟩
 
@@ -252,21 +256,21 @@ theorem measurable_rBlock : Measurable (D.rBlock (hL := hL) (ρ := ρ)) :=
 /-! ### The old fields over a new field -/
 
 /-- The coordinates of the integrals over the old fields of the first class. -/
-abbrev RCoord : Type := ∀ X : ρ.first, (D.first X.2).Coord
+abbrev RCoord : Type := ∀ X : ρ.first, (D.firstIntegral X.2).Coord
 
 /-- The measure of the coordinates. -/
-def rν : Measure (D.RCoord ρ) :=
-  Measure.pi fun X ↦ (D.first X.2).ν
+def coordMeasure : Measure (D.RCoord ρ) :=
+  Measure.pi fun X ↦ (D.firstIntegral X.2).ν
 
-instance : SigmaFinite (D.rν ρ) := by
-  unfold rν
+instance : SigmaFinite (D.coordMeasure ρ) := by
+  unfold coordMeasure
   infer_instance
 
 variable {ρ} in
 /-- The arguments of the integral over the old fields of `X ∈ 𝒳₁`: the field `V_n` on the bonds
 of `X` off its box, and the coordinates. -/
 def rArg (X : ρ.first) (V : GField G (C.cellNum n)) (β : D.RCoord ρ) :
-    (t.label.offBoxBonds P X → G.carrier) × (D.first X.2).Coord :=
+    (t.label.offBoxBonds P X → G.carrier) × (D.firstIntegral X.2).Coord :=
   (GField.restrict (t.label.offBoxBonds P X) V, β X)
 
 @[fun_prop]
@@ -281,7 +285,7 @@ the first class: `V_n` on the old Haar distributed bonds is the new one, the kep
 their fields, and the fields of `X ∈ 𝒳₁` are those which the coordinates give (Core,
 `eq:preparatory-field`). -/
 def oldPoint (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : t.Field :=
-  f.fibrePoint (y.2.join fun X hX ↦ (D.first hX).point (D.rArg ⟨X, hX⟩ (D.rBlock y) β))
+  f.fibrePoint (y.2.join fun X hX ↦ (D.firstIntegral hX).point (D.rArg ⟨X, hX⟩ (D.rBlock y) β))
     (GField.restrict t.haarBonds (D.rBlock y))
 
 variable {hL ρ} in
@@ -297,7 +301,7 @@ theorem measurable_oldPoint :
   have hV : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rBlock p.1 := by fun_prop
   refine f.split.symm.measurable.comp (((GField.measurable_restrict _).comp hV).prodMk
     ((measurable_snd.comp measurable_fst).rFields_join fun X hX ↦ ?_))
-  exact (D.first hX).measurable_point.comp
+  exact (D.firstIntegral hX).measurable_point.comp
     ((D.measurable_rArg ρ ⟨X, hX⟩).comp (hV.prodMk measurable_snd))
 
 @[fun_prop]
@@ -308,30 +312,31 @@ theorem measurable_basePoint : Measurable (D.basePoint (hL := hL) (ρ := ρ)) :=
 variable {ρ} in
 /-- **The density of the integrals over the first class**, the product of the Jacobians
 (`eq:stage-jacobian`), at the field `V_n` and the coordinates. -/
-def rDens (V : GField G (C.cellNum n)) (β : D.RCoord ρ) : ℝ≥0 :=
-  ∏ X : ρ.first, (D.first X.2).dens (D.rArg X V β)
+def density (V : GField G (C.cellNum n)) (β : D.RCoord ρ) : ℝ≥0 :=
+  ∏ X : ρ.first, (D.firstIntegral X.2).dens (D.rArg X V β)
 
 @[fun_prop]
-theorem measurable_rDens :
-    Measurable fun p : GField G (C.cellNum n) × D.RCoord ρ ↦ D.rDens p.1 p.2 :=
+theorem measurable_density :
+    Measurable fun p : GField G (C.cellNum n) × D.RCoord ρ ↦ D.density p.1 p.2 :=
   Finset.measurable_fun_prod _ fun X _ ↦
-    (D.first X.2).measurable_dens.comp (D.measurable_rArg ρ X)
+    (D.firstIntegral X.2).measurable_dens.comp (D.measurable_rArg ρ X)
 
 /-- The density of the integrals over the first class is a measurable function of the field of the
 new term and of the coordinates. -/
-theorem measurable_rDens_rBlock : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
-    D.rDens (D.rBlock p.1) p.2 := by fun_prop
+theorem measurable_density_rBlock : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
+    D.density (D.rBlock p.1) p.2 := by fun_prop
 
 variable {ρ} in
 /-- **The total mass of the integrals over the first class** is the product of their masses. -/
-theorem lintegral_rDens (V : GField G (C.cellNum n)) :
-    ∫⁻ β, D.rDens V β ∂D.rν ρ = ∏ X : ρ.first,
-      (D.first X.2).mass (GField.restrict (t.label.offBoxBonds P X) V) := by
-  simp only [rDens, ENNReal.ofNNReal_finsetProd]
-  exact lintegral_fintype_prod_eq_prod (μ := fun X : ρ.first ↦ (D.first X.2).ν)
-    (f := fun X β ↦ ((D.first X.2).dens (GField.restrict (t.label.offBoxBonds P X) V, β) : ℝ≥0∞))
+theorem lintegral_density (V : GField G (C.cellNum n)) :
+    ∫⁻ β, D.density V β ∂D.coordMeasure ρ = ∏ X : ρ.first,
+      (D.firstIntegral X.2).mass (GField.restrict (t.label.offBoxBonds P X) V) := by
+  simp only [density, ENNReal.ofNNReal_finsetProd]
+  exact lintegral_fintype_prod_eq_prod (μ := fun X : ρ.first ↦ (D.firstIntegral X.2).ν)
+    (f := fun X β ↦
+      ((D.firstIntegral X.2).dens (GField.restrict (t.label.offBoxBonds P X) V, β) : ℝ≥0∞))
     fun X ↦ measurable_coe_nnreal_ennreal.comp
-      ((D.first X.2).measurable_dens.comp measurable_prodMk_left)
+      ((D.firstIntegral X.2).measurable_dens.comp measurable_prodMk_left)
 
 variable {hL ρ} in
 /-- **The old field `V_n` over a field of the new term**, for any values `ψ` of the old fields of
@@ -368,8 +373,8 @@ variable {hL ρ} in
 /-- **Off the boxes of the treated components the old field `V_n` is the new one**, wherever the
 densities of the integrals do not vanish (Core, `def:box-weight`(iv), `eq:preparatory-field`), if
 the old fields of the first class lie over `V_n` there (`ComponentIntegral.IsOverSlab`). -/
-theorem toBlock_oldPoint_eq (hD : ∀ X : ρ.first, (D.first X.2).IsOverSlab)
-    (y : f.RSpace P hL ρ) (β : D.RCoord ρ) (hβ : D.rDens (D.rBlock y) β ≠ 0)
+theorem toBlock_oldPoint_eq (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
+    (y : f.RSpace P hL ρ) (β : D.RCoord ρ) (hβ : D.density (D.rBlock y) β ≠ 0)
     {b : Fin 4 × Site (C.cellNum n)} (hb : ∀ X ∈ ρ.treated, b ∉ t.label.treatedBoxBonds P X) :
     t.toBlock (D.oldPoint y β) b.1 b.2 = D.rBlock y b.1 b.2 :=
   D.toBlock_fibrePoint_join_eq y _ hb fun X hXf hbs ↦
