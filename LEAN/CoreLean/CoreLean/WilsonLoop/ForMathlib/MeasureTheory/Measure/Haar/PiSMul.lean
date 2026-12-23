@@ -1,4 +1,4 @@
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # The change of variables `y ↦ R • y ∘ e` in a finite power of a normed space
@@ -60,16 +60,13 @@ theorem setLIntegral_eq_mul_setLIntegral_smul_comp_equiv (μ : Measure F) [μ.Is
   have he := (measurePreserving_piCongrLeft (fun _ : ι' ↦ μ) e).symm
   have h₁ := he.setLIntegral_comp_preimage_emb (MeasurableEquiv.measurableEmbedding _)
     (fun x ↦ f (R • x)) ((fun x : ι → F ↦ R • x) ⁻¹' s)
-  have hm : MeasurableEmbedding fun x : ι → F ↦ R • x :=
-    (Homeomorph.smulOfNeZero R hR.ne').measurableEmbedding
-  have h₂ : ∫⁻ x in (fun x : ι → F ↦ R • x) ⁻¹' s, f (R • x) ∂(Measure.pi fun _ ↦ μ) =
-      ENNReal.ofReal |(R ^ finrank ℝ (ι → F))⁻¹| * ∫⁻ x in s, f x ∂(Measure.pi fun _ ↦ μ) := by
-    rw [← hm.lintegral_map, ← hm.restrict_map, Measure.map_addHaar_smul _ hR.ne',
-      Measure.restrict_smul, lintegral_smul_measure, smul_eq_mul]
-  have hd : finrank ℝ (ι → F) = Fintype.card ι * finrank ℝ F := by
-    rw [finrank_pi_fintype, Finset.sum_const, Finset.card_univ, smul_eq_mul]
+  have h₂ := Measure.setLIntegral_comp_smul_of_pos (Measure.pi fun _ : ι ↦ μ) f
+    ((fun x : ι → F ↦ R • x) ⁻¹' s) hR
+  have hs : R • ((fun x : ι → F ↦ R • x) ⁻¹' s) = s := by
+    rw [← Set.image_smul, Set.image_preimage_eq _ (MulAction.surjective₀ hR.ne')]
+  rw [hs, finrank_pi_fintype, Finset.sum_const, Finset.card_univ, smul_eq_mul] at h₂
   refine Eq.trans ?_ (congrArg _ (h₂.symm.trans h₁.symm))
-  rw [hd, ← mul_assoc, abs_of_pos (inv_pos.2 (pow_pos hR _)), ← ENNReal.ofReal_mul (by positivity),
-    mul_inv_cancel₀ (pow_pos hR _).ne', ENNReal.ofReal_one, one_mul]
+  rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_inv_cancel₀ (pow_pos hR _).ne',
+    ENNReal.ofReal_one, one_mul]
 
 end MeasureTheory
