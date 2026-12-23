@@ -199,6 +199,25 @@ theorem compressForm1L2_smul {n n' : ℕ} (r : ℝ) (T : Form1 N n →ₗ[ℝ] F
     compressForm1L2 hG (r • T) = r • compressForm1L2 hG T := by
   rw [compressForm1L2, compressForm1L2, LinearMap.smul_comp, LinearMap.comp_smul]
 
+/-- **The real compression of the `1`-forms is additive.** -/
+theorem compressForm1L2_add {n n' : ℕ} (T T' : Form1 N n →ₗ[ℝ] Form1 N n') :
+    compressForm1L2 hG (T + T') = compressForm1L2 hG T + compressForm1L2 hG T' := by
+  rw [compressForm1L2, LinearMap.add_comp, LinearMap.comp_add]
+  rfl
+
+/-- **The real compression of the `1`-forms of a difference** is the difference. -/
+theorem compressForm1L2_sub {n n' : ℕ} (T T' : Form1 N n →ₗ[ℝ] Form1 N n') :
+    compressForm1L2 hG (T - T') = compressForm1L2 hG T - compressForm1L2 hG T' := by
+  rw [compressForm1L2, LinearMap.sub_comp, LinearMap.comp_sub]
+  rfl
+
+/-- **The real compression of the `1`-forms of a difference of complex linear maps** is the
+difference of their real compressions. -/
+theorem compressForm1L2_restrictScalars_sub {n n' : ℕ} (T T' : Form1 N n →ₗ[ℂ] Form1 N n') :
+    compressForm1L2 hG ((T - T').restrictScalars ℝ) =
+      compressForm1L2 hG (T.restrictScalars ℝ) - compressForm1L2 hG (T'.restrictScalars ℝ) :=
+  compressForm1L2_sub hG (T.restrictScalars ℝ) (T'.restrictScalars ℝ)
+
 /-- **The real compression of the `1`-forms of a real multiple of a complex linear map** is the
 real multiple of its real compression. -/
 theorem compressForm1L2_restrictScalars_ofReal_smul {n n' : ℕ} (r : ℝ)

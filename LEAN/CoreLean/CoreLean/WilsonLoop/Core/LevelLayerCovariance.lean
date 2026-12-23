@@ -70,9 +70,9 @@ theorem blockFormInverse_eq (S : SeqDom) (hG : G.LieInput) (d : Data S N) :
     blockFormInverse hG S d = cinv (piFun hG (LBond S)) (layerCovariance S hG d) :=
   rfl
 
-/-- The real Green operator is a right inverse on the torus. The retained
-reality theorem applies to the output of the Green operator (Supplement
-`S-eq:g-one-inverse`). -/
+/-- **The real compression of `G₁` is the inverse of that of `Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** on the
+torus, at a real pair with `𝖺 = 1` (Core `def:landau-operators`(iv)): `G₁` preserves the real forms
+by the retained reality theorem (`LieSpace.compressForm1L2_cinv_piF1`). -/
 theorem Data.compressForm1L2_G1 {S : SeqDom} {d : Data S N} (hG : G.LieInput)
     (ha : d.AgreesWithHolomorphic) (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
     (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J) (hK : d.LandauInvertible hG) :
@@ -360,9 +360,9 @@ def levelG1At (V : Config N (P.levelSize n m 0)) :
   compressForm1L2 h𝔤 ((PairConcrete.G1 (P.levelSeq n m j hj) h𝔤
     (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ)
 
-/-- The real compression of the operator inverted in `G₁` (Supplement
-`S-eq:g-one-inverse`, Core `def:landau-operators`(iv)). Away from the trivial
-field both current terms enter. The projection is that of the compressed inverse. -/
+/-- **The real compression of the operator inverted in `G₁`** (Core `def:landau-operators`(iv)).
+Away from the trivial field both current terms enter. The projection is that of the compressed
+inverse. -/
 def levelG1InverseAt (V : Config N (P.levelSize n m 0)) :
     Module.End ℝ (LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m 0))) :=
   let S := P.levelSeq n m j hj
@@ -371,7 +371,7 @@ def levelG1InverseAt (V : Config N (P.levelSize n m 0)) :
     PairConcrete.DeltaPi S h𝔤 d - PairConcrete.Delta2pi S h𝔤 d)).restrictScalars ℝ)
 
 /-- The real Green operator is the inverse of the compressed, current-corrected
-operator (Supplement `S-eq:g-one-inverse`). It suffices that the Green operator
+operator (Core `def:landau-operators`(iv)). It suffices that the Green operator
 preserve real forms, since these then give a right inverse on the real space. -/
 theorem levelG1At_eq_ringInverse {V : Config N (P.levelSize n m 0)}
     (ha : (P.levelUnitDataAt n m j hj V).pair.AgreesWithHolomorphic)

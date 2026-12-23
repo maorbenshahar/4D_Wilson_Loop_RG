@@ -35,8 +35,9 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
   {A B : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} {s : BlochVertexSymbols Dz Z' D V' D' W'}
 
-/-- The Bloch data are unchanged by equality near zero on each sufficiently
-large torus. The translates of a field near zero are near zero as well. -/
+/-- **The Bloch data depend only on the germs at zero** (Supplement `S-eq:vertex-symbols`): they are
+unchanged if the two families agree near the zero field on each sufficiently large torus, at each
+momentum `q` of the torus.  The translates of a field near zero are near zero as well. -/
 theorem IsBlochVertexFamilyAlong.congr_of_eventuallyEq
     (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
     (hζ : ∀ᶠ a in l, ∀ g, ContinuousAt (ζ a g) 0)
