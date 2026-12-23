@@ -94,12 +94,12 @@ The run data of the tubes (`ParameterConstants.RunFamily`) and the conditions on
     identity.
   * The run data are pinned by `TubeSetting.IsRunData`, by `RunFamily.IsWLRun` (the numbers of
     `thm:minimiser`, the log radius and the transport rule of `P`, the Core's hypotheses of the
-    steps, `RunData.IsStepNumbers`, and the numbers `s`, `M₀`, `β` of the operation,
-    `RunData.HasCoreNumbers`) and by `RunFamily.HasTermBounds` (`E₀`, `E^c_j`, `ϱ_j`); the other
-    numbers listed in the module docstring of `Proof/HistoryDensity.lean` (the range `r_m` of the
-    mean, the width and `a_⋆` of the operation, the value of `K_m`, the other constants of the
-    families) are free.  The separation `R` of `P` is not tied to the cube
-    systems.
+    steps, the numbers `s`, `M₀`, `β` of the operation and the hypotheses of `prop:history-regular`)
+    and by `RunFamily.HasTermBounds` (`E₀`, `E^c_j`, `ϱ_j`). In particular `0 < a_⋆ ≤ a_∘` at
+    every order (Core `eq:a-star`). The further bound `a_⋆ ≤ c_⋆ e^{-224 κ₁}` of [WL]
+    `app:conditions`, stage 5, remains to be imposed when the boundary constants are fixed.
+    The range `r_m` of the mean, the width of the operation, the value of `K_m` and the other
+    constants of the families are free. The separation `R` of `P` is not tied to the cube systems.
 * **The block size.**  The setting `P` of the first family and the constants `PC` have one block
   size `M = L^m` in [WL]; the predicate pins `P.e = m` (`IsWLConstruction.e_eq`).  With the
   numbers of `thm:minimiser` shared with the run data, this forces the layer condition
