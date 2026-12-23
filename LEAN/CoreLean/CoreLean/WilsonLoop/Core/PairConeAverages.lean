@@ -26,6 +26,8 @@ there the operators of the Core's pair are upstream's.
   plaquettes of the fine field on `W`.
 * `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.agreeCone_centresIn`: the same for a field with
   small plaquettes on `Ω_{J-1}` (`DomainSeq.HasSmallPlaquettes`) and a union `W ⊆ Ω_{J-1}`.
+* `DomainSeq.HasSmallPlaquettes.agreeCone_sitesWithBlocksIn` gives the agreement on the same
+  family of blocks used for the mean transports in `Core/PairMeanTransports.lean`.
 * `CoreLean.WilsonLoop.DomainSeq.agreeOnLayerCones_pairData`: for a field with the plaquettes of a
   regular field with a small constant, the two averages agree on the cones of the layers of the
   sequence, so that every operator of the Core's pair is the operator of upstream's holomorphic
@@ -87,6 +89,17 @@ namespace Scales
 variable {S : Scales} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ}
   (hr : G.IsLogRadius r)
 
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- A bond of `T^{(j)}` of `S`, read on upstream's lattice, has both ends in `centresIn W j` iff
+the centres of its ends lie in `W`. -/
+theorem cast_mem_bondsIn_centresIn_iff {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    {κ : Fin 4} {y : Site (S.cellNum j)} :
+    (κ, y.cast (cellNum_eq_nn hj)) ∈ Form1.bondsIn (· ∈ S.centresIn W j) ↔
+      (S.cells j hj).centre y ∈ W ∧ (S.cells j hj).centre (y + unit _ κ) ∈ W := by
+  rw [Form1.mem_bondsIn, ← Site.cast_add_unit, cast_mem_centresIn_iff hj,
+    cast_mem_centresIn_iff hj]
+  rfl
+
 omit [NeZero N] in
 include hr in
 /-- **The averages agree on the cone below a union of cells** (Core, `def:average`,
@@ -103,10 +116,9 @@ theorem agreeCone_centresIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k
   isBlockClosed := isBlockClosed_centresIn hJ hW
   Mpow_eq l hl b hb := by
     obtain ⟨μ, z⟩ := b
-    obtain ⟨⟨hlk, h₁⟩, ⟨_, h₂⟩⟩ := hb
+    have hlk := hl.le.trans hJ
     obtain ⟨y, rfl⟩ := Site.cast_surjective (cellNum_eq_nn hlk) z
-    rw [Site.cast_symm_cast] at h₁
-    rw [← Site.cast_add_unit, Site.cast_symm_cast] at h₂
+    obtain ⟨h₁, h₂⟩ := (cast_mem_bondsIn_centresIn_iff hlk).1 hb
     rw [← fieldAverage_apply_eq_Mpow_LogM S hr hJ hW hV hl.le μ y h₁ h₂,
       ← toConfig_fieldAverage_cast hr S hlk, GField.toConfig_cast, Config.cast_apply_cast,
       GField.toConfig_apply]
@@ -127,17 +139,6 @@ theorem agreeCone_centresIn_of_plaqDev_le {W : Finset (Site S.size)} {J : ℕ} (
     AgreeCone S.blockRadius S.mT S.k (Average.InBall r) (fun _ ↦ True) Average.logU
       (fun W ↦ LogM (W : Mat)) (V.cast S.size_eq_nn).toConfig J (S.centresIn W) :=
   agreeCone_centresIn hr hJ hW <| mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hJ hW ha hc hV
-
-omit [CompactSpace G.carrier] [NeZero N] in
-/-- A bond of `T^{(j)}` of `S`, read on upstream's lattice, has both ends in `centresIn W j` iff
-the centres of its ends lie in `W`. -/
-theorem cast_mem_bondsIn_centresIn_iff {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
-    {κ : Fin 4} {y : Site (S.cellNum j)} :
-    (κ, y.cast (cellNum_eq_nn hj)) ∈ Form1.bondsIn (· ∈ S.centresIn W j) ↔
-      (S.cells j hj).centre y ∈ W ∧ (S.cells j hj).centre (y + unit _ κ) ∈ W := by
-  rw [Form1.mem_bondsIn, ← Site.cast_add_unit, cast_mem_centresIn_iff hj,
-    cast_mem_centresIn_iff hj]
-  rfl
 
 end Scales
 
@@ -169,6 +170,22 @@ theorem HasSmallPlaquettes.agreeCone_centresIn (hr : G.IsLogRadius r) {U : GFiel
   exact S.agreeCone_centresIn_of_plaqDev_le hr hJ hW hα hc fun _ _ _ hx ↦
     hU.plaqDev_le (hx.trans hWΩ)
 
+omit [NeZero R] in
+variable {D} in
+/-- For a union of cells in `Ω_{J-1}`, the averages agree on the sites whose blocks lie
+in the union (Core, `lem:average-domain`(i), `prop:regular-averages`(ii), `lem:layer-bonds`). -/
+theorem HasSmallPlaquettes.agreeCone_sitesWithBlocksIn (hr : G.IsLogRadius r) {U : GField G S.size}
+    {α : ℝ} {J : ℕ} (hU : D.HasSmallPlaquettes (J - 1) U α) (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) (hJ : J ≤ S.k) {W : Finset (Site S.size)}
+    (hW : (S.cells J hJ).IsUnion W) (hWΩ : W ⊆ D.Ω (J - 1)) :
+    AgreeCone S.blockRadius S.mT S.k (Average.InBall r) (fun _ ↦ True) Average.logU
+      (fun W ↦ LogM (W : Mat)) (U.toConfig.cast S.size_eq_nn) J
+      (sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W)) where
+  isBlockClosed := isBlockClosed_sitesWithBlocksIn _ _ _
+  Mpow_eq l hl b hb := by
+    rw [← Scales.centresIn_eq_sitesWithBlocksIn hJ hW hl.le] at hb
+    exact (hU.agreeCone_centresIn hr hα hc hJ hW hWΩ).Mpow_eq l hl b hb
+
 /-- **The Core's averages agree with upstream's on the cones of the layers** (Core,
 `def:average`, `lem:average-domain`(i), `prop:regular-averages`(ii), `lem:layer-bonds`): for a
 sequence of domains with `2L ≤ RM` and a fine gauge field `V` whose plaquettes with corners in
@@ -193,19 +210,17 @@ theorem agreeOnLayerCones_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     have hb := D.mem_layerBonds_lbondSite c
     have hcrd : crd D.toSeqDom c.1.1 c.1.2.1 = (D.lbondSite c).cast (Scales.cellNum_eq_nn hj) :=
       (Site.cast_cast_symm _ _).symm
-    refine ⟨_, (hV _ (by omega)).agreeCone_centresIn hr ha hc hj (S.isUnion_bondCells hj _)
+    refine ⟨_, (hV _ (by omega)).agreeCone_sitesWithBlocksIn hr ha hc hj (S.isUnion_bondCells hj _)
       (D.bondCells_subset_Ω_pred hRM hj hb), ?_⟩
-    have hmem := (Scales.cast_mem_bondsIn_centresIn_iff
-      (W := S.bondCells hj (c.1.2.2, D.lbondSite c)) hj (κ := c.1.2.2) (y := D.lbondSite c)).2
-      ⟨S.centre_mem_bondCells_left hj (c.1.2.2, D.lbondSite c),
-        S.centre_mem_bondCells_right hj (c.1.2.2, D.lbondSite c)⟩
-    rw [← hcrd] at hmem
-    exact hmem
+    rw [hcrd]
+    exact (Scales.cast_mem_bondsIn_sitesWithBlocksIn_iff hj (c.1.2.2, D.lbondSite c)).2
+      (Finset.Subset.refl _)
   · have hj : y.1.1 ≤ S.k := y.2.1
-    refine ⟨_, (hV _ (by omega)).agreeCone_centresIn hr ha hc hj (D.isUnion_cells hj)
+    refine ⟨_, (hV _ (by omega)).agreeCone_sitesWithBlocksIn hr ha hc hj (D.isUnion_cells hj)
       (D.Ω_anti (by omega)), ?_⟩
     rw [D.crd_eq_cast_bptSite]
-    exact (Scales.cast_mem_centresIn_iff hj).2 (Finset.mem_sdiff.1 (D.centre_bptSite_mem y)).1
+    exact (Scales.cast_mem_sitesWithBlocksIn_iff hj _).2
+      (((D.isUnion_cells hj).centre_mem_iff _).1 (Finset.mem_sdiff.1 (D.centre_bptSite_mem y)).1)
 
 /-- **At a field with small plaquettes the averages of the pair of a step agree with upstream's on
 the cones** (Core, `def:unit-form`, `lem:average-domain`(i) with `prop:regular-averages`(ii) at

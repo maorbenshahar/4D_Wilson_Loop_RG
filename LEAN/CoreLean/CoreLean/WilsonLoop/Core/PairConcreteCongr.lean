@@ -46,7 +46,7 @@ cones on which `M` takes the first branch of `eq:average` the two agree
 
 * **Cones as sets of sites.**  The cone below a bond or a point of the layers is given by a family
   of sets of sites closed under the blocks (`MultiscaleAverages.IsBlockClosed`), the form in which
-  the step produces it (`Scales.centresIn` of the blocks of a bond and of the domains,
+  the step produces it (`sitesWithBlocksIn` for the blocks of a bond and for the domains,
   `Core/PairMeanTransports.lean`); the condition asks for some such family, so that any geometry
   which contains the true cone serves.
 * **Equalities of operators.**  The operators are total (compressed inverses,
