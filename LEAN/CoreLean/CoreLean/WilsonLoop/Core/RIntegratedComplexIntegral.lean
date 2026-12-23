@@ -73,8 +73,9 @@ structure IsIntegratedOutSetting : Prop where
   /-- On the bonds with no end in a box `Λ_X` the field `V_n` is the one the stages form from the
   data (`def:stages`, `lem:stage-coordinates`(iii)). -/
   hasStageField : t.HasStageField P 𝔫
-  /-- The term carries the tests of a fresh density (`lem:box-tests`). -/
-  hasFreshTests : t.HasFreshTests c P.toOperationParams
+  /-- The integrand vanishes where the tests of a fresh density do (`lem:box-tests`); so it is if
+  the term carries these tests (`CoreTerm.HasFreshTests.freshTest_ne_zero`). -/
+  freshTest_ne_zero : ∀ x, t.integrand x ≠ 0 → t.freshTest c P.toOperationParams x ≠ 0
   /-- The weights of the boxes, at the orientations `r`, are Borel in the field, which
   `def:box-weight` uses in its integrals without saying so. -/
   isBoxWeightMeasurable :
@@ -85,7 +86,8 @@ structure IsIntegratedOutSetting : Prop where
 /-- The hypotheses of `lem:r-integrals` give those on the integrability and on the boxes. -/
 theorem IsRIntegralsSetting.isIntegratedOutSetting {B₃ : ℝ}
     (h : t.IsRIntegralsSetting P hL 𝔫 r s B₃) (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
-    (ht : t.HasStageField P 𝔫) (hO : t.HasFreshTests c P.toOperationParams) :
+    (ht : t.HasStageField P 𝔫)
+    (hO : ∀ x, t.integrand x ≠ 0 → t.freshTest c P.toOperationParams x ≠ 0) :
     t.IsIntegratedOutSetting P 𝔫 r s c :=
   ⟨h𝔫, ht, hO, h.isBoxWeightMeasurable, h.integrable⟩
 
@@ -308,7 +310,7 @@ theorem IsConstruction.integrable_rIntegrand :
     measurable_prod_fieldDensity]
   refine h.congr ((ae_prod_fieldDensity_smul_rIntegrand hS.toHistoryTests_eq hρ hS.hasStageField
     (hc.isOverSlab_first hρ) (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
-    hS.hasFreshTests.freshTest_ne_zero fun _ h ↦ h).mono fun y hy ↦ ?_)
+    hS.freshTest_ne_zero fun _ h ↦ h).mono fun y hy ↦ ?_)
   refine Eq.trans (integral_congr_ae (.of_forall fun β ↦ ?_)) hy.symm
   exact (hc.density_smul_boxIntegrand hρ y β).trans (mul_one _)
 
@@ -329,7 +331,7 @@ theorem IsConstruction.integral_rIntegrand_smul_comp_rBlock (hg : StronglyMeasur
       integral_prod _ (hc.integrable_density_smul_boxIntegrand hρ hS hg hgk),
       integral_rIntegrand_smul hS.toHistoryTests_eq hρ hS.hasStageField (hc.isOverSlab_first hρ)
         (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
-        hS.hasFreshTests.freshTest_ne_zero fun _ h ↦ h]
+        hS.freshTest_ne_zero fun _ h ↦ h]
     refine integral_congr_ae (.of_forall fun y ↦ ?_)
     dsimp only
     rw [← integral_smul_const]
@@ -375,7 +377,7 @@ theorem IsConstruction.ae_integrable_mul_rWeight :
   rw [rMeasure_eq_withDensity, ae_withDensity_iff measurable_prod_fieldDensity.coe_nnreal_ennreal]
   filter_upwards [h, ae_forall_prod_fieldDensity_mul hS.toHistoryTests_eq hρ hS.hasStageField
     (hc.isOverSlab_first hρ) (fun Y hY ↦ hS.isBoxWeightMeasurable_of_mem hρ Y (mem_sdiff.1 hY).1)
-    hS.hasFreshTests.freshTest_ne_zero fun _ h ↦ h] with y h₁ h₂ hκ
+    hS.freshTest_ne_zero fun _ h ↦ h] with y h₁ h₂ hκ
   refine (integrable_const_mul_iff (IsUnit.mk0 _ ?_) _).1 (h₁.congr (.of_forall fun β ↦
     ((hc.density_smul_boxIntegrand hρ y β).trans (mul_one _)).trans (h₂ β).symm))
   exact Complex.ofReal_ne_zero.2 (NNReal.coe_ne_zero.2 (ENNReal.coe_ne_zero.1 hκ))

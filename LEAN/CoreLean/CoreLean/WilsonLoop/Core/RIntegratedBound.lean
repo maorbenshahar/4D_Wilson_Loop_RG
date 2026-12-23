@@ -93,7 +93,7 @@ theorem isBigO_integrand_rCoreTerm (h : t.HasFreshTests c P.toOperationParams)
     (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c := by
-  obtain ⟨M, hM₀, hM⟩ := IsBigO.exists_pos h
+  obtain ⟨M, hM₀, hM⟩ := h.isBigO.exists_pos
   rw [isBigOWith_top] at hM
   obtain ⟨B, hB⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s ρ.treated
   set K := max k 0 ^ #ρ.first

@@ -204,9 +204,18 @@ def IsIntegratedOutSetting : Prop :=
 boxes. -/
 theorem IsRIntegralsSetting.isIntegratedOutSetting (h : ϱ.IsRIntegralsSetting P hL 𝔫 s)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (ht : ∀ i, (ϱ.term i).HasStageField P 𝔫)
-    (hO : ∀ i, (ϱ.term i).HasFreshTests c P.toOperationParams) :
+    (hO : ∀ i x, (ϱ.term i).integrand x ≠ 0 →
+      (ϱ.term i).freshTest c P.toOperationParams x ≠ 0) :
     ϱ.IsIntegratedOutSetting P 𝔫 s c := fun i r ↦
   ((h i).choose_spec r).isIntegratedOutSetting h𝔫 (ht i) (hO i)
+
+/-- **A factor of the terms keeps the hypotheses on the terms of a fresh density**, if the terms
+with the factor are integrable. -/
+theorem IsIntegratedOutSetting.mulIntegrand (h : ϱ.IsIntegratedOutSetting P 𝔫 s c)
+    {W : ∀ i, (ϱ.term i).Field → ℂ} (hW : ∀ i, Measurable (W i))
+    (hF : ∀ i, Integrable (fun x ↦ (ϱ.term i).integrand x * W i x) (ϱ.term i).measure) :
+    (ϱ.mulIntegrand W hW).IsIntegratedOutSetting P 𝔫 s c := fun i r ↦
+  (h i r).mulIntegrand (hW i) (hF i)
 
 variable (hD : ∀ i, (D i).IsConstruction hL 𝔫 s) (hS : ϱ.IsIntegratedOutSetting P 𝔫 s c)
 

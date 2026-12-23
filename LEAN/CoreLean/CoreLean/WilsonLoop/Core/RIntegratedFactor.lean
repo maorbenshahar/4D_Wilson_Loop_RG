@@ -21,6 +21,8 @@ so the integrals over the old fields (`ROperationData`) are those of `τ_t`.
   construction if those of `τ_t` are.
 * `DensityTerm.ComponentForm.ROperationData.IsConstruction.complexIntegral_rCoreTerm_mulIntegrand`:
   the operation on the term with the factor is the new term with the carried factor.
+* `CoreTerm.IsIntegratedOutSetting.mulIntegrand`: a factor keeps the hypotheses on a term of a fresh
+  density.
 
 ## References
 
@@ -89,6 +91,21 @@ theorem ROperationData.IsConstruction.complexIntegral_rCoreTerm_mulIntegrand [Ne
     congrArg (· • g (D.rBlock y)) hy.symm)
 
 end DensityTerm.ComponentForm
+
+/-- **A factor keeps the hypotheses on a term of a fresh density** ([WL] `sec:two-integrals`: the
+terms of the numerator are those of the density with one more factor), if the term with the factor
+is integrable; the factor need not be bounded. -/
+theorem CoreTerm.IsIntegratedOutSetting.mulIntegrand [NeZero N] {t : CoreTerm C G n}
+    {P : ROperationParams} {𝔫 : StageNumbers C G}
+    {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {c : DensityConstants C G}
+    (h : t.IsIntegratedOutSetting P 𝔫 r s c) {W : t.Field → ℂ} (hW : Measurable W)
+    (hF : Integrable (fun x ↦ t.integrand x * W x) t.measure) :
+    (t.mulIntegrand W hW).IsIntegratedOutSetting P 𝔫 r s c where
+  toHistoryTests_eq := h.toHistoryTests_eq
+  hasStageField x hx := h.hasStageField x (left_ne_zero_of_mul hx)
+  freshTest_ne_zero x hx := h.freshTest_ne_zero x (left_ne_zero_of_mul hx)
+  isBoxWeightMeasurable := h.isBoxWeightMeasurable
+  integrable := hF
 
 end WilsonLoop
 

@@ -248,7 +248,7 @@ theorem isBigO_integrand_historyDensity {n : ℕ} (hn : n ≤ S.k)
 at every order: the integrand is dominated by the test function
 (`isBigO_integrand_historyDensity`).  At the orders `n ≥ 1` this rests on the domination of the new
 terms of a step by the tests of a fresh density
-(`CoreTerm.StepFactorHyp.isBigO_integrand_newStepTerm`) and its transport by the operation `𝐑`
+(`CoreTerm.StepFactorHyp.hasFreshTests_newStepTerm`) and its transport by the operation `𝐑`
 (`CoreTerm.isBigO_integrand_rOperationCoreTerm`, proved), with the geometry of the proof of
 `lem:box-tests` (`Label.mem_refine_D₁_of_mem_freshTestCubes_step`, proved).  In the step, the
 bound `‖Dψ_b - 1‖ ≤ C ‖𝐇^{(n)}(b)‖/ϑ_n` of the derivatives of the maps of the bonds
