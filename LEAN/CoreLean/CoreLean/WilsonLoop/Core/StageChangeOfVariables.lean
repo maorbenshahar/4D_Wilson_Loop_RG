@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.CentralBondClose
 import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
 import CoreLean.WilsonLoop.Core.StageCoordinates
 import CoreLean.WilsonLoop.Core.TorusStepMeasurable
@@ -326,7 +327,8 @@ number `c > 0`, depending on `K` only, with the property `IsStageFieldConstant`.
 * The loops of `c` in `Ũ` are within `c_9` of `1`: those in `V^{(j)}_X` are small with its
   plaquettes, at most `4 B₃ a_⋆` (`prop:regular-averages`(ii)), and
   `‖B'_W(g_j B_j)‖_∞ ≤ 2 (1 + 2 L³ C_ul) g_j ‖B_j‖_∞`.
-* By `lem:central-bond` with equal averages, `V^{(m)}_j(b₀(c)) = Ũ(b₀(c))`.
+* By `lem:central-bond` with equal averages, `V^{(m)}_j(b₀(c)) = Ũ(b₀(c))`
+  (`CoreLean.WilsonLoop.exists_apply_centralBondAt_eq_of_stepAverage_eq`).
 
 **A second route** goes through the image of `Ψ`.  If `V^{(m)}_j` is near `V^{(j)}_X` on all of
 `𝖻(D_j)`, then `V^{(m)}_j = Ψ(W, B̃)` for some `B̃` (`thm:fluctuation-coordinates`(ii),
@@ -334,15 +336,19 @@ number `c > 0`, depending on `K` only, with the property `IsStageFieldConstant`.
 `StepIdentitySetting.IsNearReference.exists_fluctCoord_eq`).  On `D*_j` this reads
 `V^{(m)}_j = e^{i B̃} V^{(j)}_X` (`fluctCoord_apply_of_mem_starBonds`), so that `B̃ = g_j B_j`
 (`LieSpace.logChart_expChart`).  The factor `χ'_j` gives the nearness on `D*_j`; on the central
-bonds it is `lem:central-bond` for `V^{(m)}_j` and `V^{(j)}_X`, which have equal averages.
+bonds it is `lem:central-bond` for `V^{(m)}_j` and `V^{(j)}_X`, which have equal averages
+(`CoreLean.WilsonLoop.exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq`).
 
-Open are `lem:central-bond` for gauge fields, whose facts on matrices are in `CoreLean.CentralBond`,
-and the bound by `a_⋆` of the plaquettes of the minimiser `U^{(m+1)}_{n,X}` of the stage.  From the
-latter the loops of `c` in the averages `V^{(j)}_X` are small by
+Open is the bound by `a_⋆` of the plaquettes of the minimiser `U^{(m+1)}_{n,X}` of the stage.  From
+it the loops of `c` in the averages `V^{(j)}_X` are small by
 `Scales.plaqBoundHS_fieldAverage_blockPair_of_cells`
 (`DomainSeq.plaqBoundHS_fieldAverage_blockPair`) and `loopsIn_of_plaqBoundHS`. -/
 theorem exists_isStageFieldConstant [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), K.IsStageFieldConstant hr hG c := by
+  -- `lem:central-bond`: `V^{(m)}_j` agrees with `Ψ(W, g_j B_j)` at the central bonds, or, in the
+  -- second route, is near `V^{(j)}_X` there
+  have _ := @exists_apply_centralBondAt_eq_of_stepAverage_eq
+  have _ := @exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq
   sorry
 
 /-! ### The numbers -/
@@ -465,7 +471,7 @@ theorem IsStageConstant.integral_smul_eq (hc : K.IsStageConstant hr hG c)
 
 /-- **`lem:stage-coordinates`(iii), `eq:stage-jacobian`, at every stage of the operation** (Core):
 `IsStageConstant.integral_smul_eq` for numbers which satisfy its hypotheses at all the stages, the
-form for the composition of the stages. -/
+form used when the stages are composed. -/
 theorem IsStageNumbers.integral_smul_eq (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
     (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n) (V : Data G C.toScales)

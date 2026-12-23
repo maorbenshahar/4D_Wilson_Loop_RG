@@ -24,10 +24,10 @@ probability measure, or for countable families.
   integrals by numbers which are
   only known to be measurable after the fact.
 * For `f` with values in `𝕜`, `f ≥ 0` almost everywhere, `‖∫ f‖ = ∫ ‖f‖`
-  (`MeasureTheory.norm_integral_of_nonneg`), so that the integral of `f • W` with `‖W‖ ≤ M` is at
-  most `M ‖∫ f‖` (`MeasureTheory.norm_integral_smul_le_of_nonneg`): a mean of `W` keeps the bound
-  of `W`.  If `∫ f = 0`, then `∫ f • W = 0` for every `W`
-  (`MeasureTheory.integral_smul_eq_zero_of_nonneg`).
+  (`MeasureTheory.norm_integral_of_nonneg_ae`), so that the integral of `f • W` with `‖W‖ ≤ M`
+  almost everywhere is at most `M ‖∫ f‖` (`MeasureTheory.norm_integral_smul_le_of_nonneg_ae`): a
+  mean of `W` keeps the bound of `W`.  If `∫ f = 0`, then `∫ f • W = 0` for every `W`
+  (`MeasureTheory.integral_smul_eq_zero_of_nonneg_ae`).
 * A series of functions continuous on a set `s` of a second countable space, converging at every
   point of `s`, has only countably many terms which do not vanish on `s`
   (`exists_countable_forall_eq_zero_of_continuousOn`), so that it can be integrated term by term
@@ -169,27 +169,27 @@ variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜
 
 /-- **The norm of the integral of a function which is nonnegative almost everywhere is the integral
 of the norm.** -/
-theorem norm_integral_of_nonneg (hf : 0 ≤ᵐ[μ] f) : ‖∫ x, f x ∂μ‖ = ∫ x, ‖f x‖ ∂μ := by
+theorem norm_integral_of_nonneg_ae (hf : 0 ≤ᵐ[μ] f) : ‖∫ x, f x ∂μ‖ = ∫ x, ‖f x‖ ∂μ := by
   have h : ∫ x, f x ∂μ = ((∫ x, ‖f x‖ ∂μ : ℝ) : 𝕜) := by
     rw [← integral_ofReal]
     exact integral_congr_ae (hf.mono fun x hx ↦ (RCLike.norm_of_nonneg' hx).symm)
   rw [h, RCLike.norm_ofReal, abs_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
 
 /-- **A bounded factor under the integral of a nonnegative function**: if `f ≥ 0` is integrable and
-`‖W‖ ≤ M`, then `‖∫ f • W‖ ≤ M ‖∫ f‖`. -/
-theorem norm_integral_smul_le_of_nonneg (hf : 0 ≤ᵐ[μ] f) (hfi : Integrable f μ) {W : X → E}
-    {M : ℝ} (hW : ∀ x, ‖W x‖ ≤ M) : ‖∫ x, f x • W x ∂μ‖ ≤ M * ‖∫ x, f x ∂μ‖ := by
-  rw [norm_integral_of_nonneg hf, ← integral_const_mul]
-  refine norm_integral_le_of_norm_le (hfi.norm.const_mul M) (.of_forall fun x ↦ ?_)
+`‖W‖ ≤ M`, both almost everywhere, then `‖∫ f • W‖ ≤ M ‖∫ f‖`. -/
+theorem norm_integral_smul_le_of_nonneg_ae (hf : 0 ≤ᵐ[μ] f) (hfi : Integrable f μ) {W : X → E}
+    {M : ℝ} (hW : ∀ᵐ x ∂μ, ‖W x‖ ≤ M) : ‖∫ x, f x • W x ∂μ‖ ≤ M * ‖∫ x, f x ∂μ‖ := by
+  rw [norm_integral_of_nonneg_ae hf, ← integral_const_mul]
+  refine norm_integral_le_of_norm_le (hfi.norm.const_mul M) (hW.mono fun x hx ↦ ?_)
   rw [norm_smul, mul_comm]
-  exact mul_le_mul_of_nonneg_right (hW x) (norm_nonneg _)
+  exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
 
 /-- **If the integral of a nonnegative integrable function vanishes, so does the integral of its
 product with any factor**: the function vanishes almost everywhere. -/
-theorem integral_smul_eq_zero_of_nonneg (hf : 0 ≤ᵐ[μ] f) (hfi : Integrable f μ)
+theorem integral_smul_eq_zero_of_nonneg_ae (hf : 0 ≤ᵐ[μ] f) (hfi : Integrable f μ)
     (h : ∫ x, f x ∂μ = 0) (W : X → E) : ∫ x, f x • W x ∂μ = 0 := by
   have hae := (integral_eq_zero_iff_of_nonneg (fun _ ↦ norm_nonneg _) hfi.norm).1
-    ((norm_integral_of_nonneg hf).symm.trans (by rw [h, norm_zero]))
+    ((norm_integral_of_nonneg_ae hf).symm.trans (by rw [h, norm_zero]))
   exact integral_eq_zero_of_ae (hae.mono fun x hx ↦ by simp [norm_eq_zero.1 hx])
 
 end Nonneg
