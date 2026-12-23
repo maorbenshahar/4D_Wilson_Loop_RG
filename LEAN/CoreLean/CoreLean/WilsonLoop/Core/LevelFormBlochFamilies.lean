@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.TowerChartAffine
 import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 import CoreLean.WilsonLoop.Core.UnitDataTranslate
+import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
 
 /-!
 # The operators of the forms of a step are Bloch vertex families
@@ -540,24 +541,19 @@ theorem hasLevelFormFibreSymbol_unitFormGauge (P : ZeroCouplingSetting G L) :
 /-- **The symbols of the vertices of the first term** (Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`; Core `eq:unit-form`).
 
-**Sorried.**  The planned proof stays in the charts of the tower, whose cells are affine over
-those of the levels (`towerBondChart_isAffineIntOver`): the averages `Q`, the embedding of the unit
-lattice into the layers and the pairing of the layers are decimated bond-local stencils in the
-configuration, whose vertices at the Bloch waves have the symbols of the stencils
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`); `G₁` and `(Q G₁ Q^*)⁻¹` are
-inverses of operators of the old sequence (`IsBlochVertexFamilyAlong.inverse`), whose symbols at
-`0` are read off the operators of the sequence at `U = 1`
-(`IsBlochVertexFamilyAlong.withSymbolZero`); the composites follow the Leibniz rule
-(`IsBlochVertexFamilyAlong.comp`) and the constant `𝖺` the rule for constants
-(`IsBlochVertexFamilyAlong.add_const`). -/
+The operator near zero is the transpose of the inverse of the layer product minus
+the identity (`eventually_bareLayerProduct`). The identity contributes no vertices.
+The inverse rule reduces the claim to the two open Bloch families of the old sequence,
+the average and the fine Green operator
+(`eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct`). -/
 theorem eventually_hasLevelFormVertexSymbols_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.HasLevelFormVertexSymbols (unitFormBlock G.lieInput_of_compactSpace) := by
-  have _ := @towerBondChart_isAffineIntOver
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsBlochVertexFamilyAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsBlochVertexFamilyAlong.add_const.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_bareLayerProduct,
+    eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct] with P he h n j
+  obtain ⟨s, hs⟩ := h n j
+  refine ⟨s.adjoint 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ,
+    (hs.adjoint.hasBlochVertexSymbols.add_const (fun _ _ ↦ -1)).congr_of_eventuallyEq ?_⟩
+  exact .of_forall fun m _ ↦ (he n m j j.is_le).mono fun _ h ↦ h.2
 
 /-- **The symbols of the vertices of the second term** (Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`; Core `eq:unit-form`).
