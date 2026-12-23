@@ -479,10 +479,11 @@ theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunDa
   -- The terms of `T N_n` are those of `T ϱ^h_n` with the factor `⟨W⟩`
   -- (`Density.step_mulIntegrand`), so the statement follows from the first theorem below once maps
   -- of the terms of `T ϱ^h_n` are constructed which preserve `⟨W⟩`, which needs the component form
-  -- to be pinned; and with `hrun` from the second, if `⟨W⟩` is a function of the data and the outer
-  -- variables invariant under the joint action. Neither is stated as a step: `hrun` says nothing
-  -- about what its maps do to `⟨W⟩`, and `⟨W⟩` reads the variable `A'^out` of the new step, which
-  -- the state of the new term does not record (ledger #920).
+  -- to be pinned; and with `hrun` from the second, if `⟨W⟩` is a function of the data on the bonds
+  -- `Label.termDataBonds` and the outer variables, invariant under the joint action. Neither is
+  -- stated as a step: `hrun` says nothing about what its maps do to `⟨W⟩`, and `⟨W⟩` reads the
+  -- variable `A'^out` of the new step, which the state of the new term does not record (ledger
+  -- #920).
   have _ := @CoreTerm.isStagesGaugeInvariant_mulIntegrand
   have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp
   sorry
