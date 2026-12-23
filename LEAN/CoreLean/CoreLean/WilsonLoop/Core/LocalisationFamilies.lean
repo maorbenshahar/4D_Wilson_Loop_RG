@@ -76,9 +76,10 @@ def LocalisationWalkConstants.Supplies (W : LocalisationWalkConstants L) (hG : G
 `def:parameter-operators`, `prop:parameter-field`). Choose the walk block size above
 the cutoffs for the propagator, the walks and the background before choosing the
 numbers of the minimiser or any step. -/
-theorem exists_localisationWalks [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) (w₀ : ℕ) :
-    ∃ W : LocalisationWalkConstants R₀.L, w₀ ≤ W.w ∧ W.Supplies hG := by
+theorem exists_localisationWalks_at [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) :
+    ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
+    ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧ W.Supplies hG := by
   obtain ⟨P, -⟩ := retained_propagator_corollary_at_reference R₀ G G.isClosed_mats hG
     G.isConnected_carrier zero_lt_one
   have hRW : 2 ≤ 200 * R₀.L := by omega
@@ -86,20 +87,20 @@ theorem exists_localisationWalks [CompactSpace G.carrier] [ConnectedSpace G.carr
     parameter_field hG G.isClosed_mats G.isConnected_carrier R₀ hL (1 / 2)
       (by norm_num) (by norm_num) _ hRW
   obtain ⟨mw₀, hwalk⟩ := IsWalkStep.exists_walkSetting R₀ m₀ e₀ mw 1
-  let w := max (max mw₀ w₀) (max P.size.m₁ 1)
+  refine ⟨max mw₀ (max P.size.m₁ 1), fun w hcut ↦ ?_⟩
   have h12 : 12 ≤ R₀.L ^ w := by
-    have h1 : 1 ≤ w := by unfold w; omega
+    have h1 : 1 ≤ w := by omega
     exact (show 12 ≤ R₀.L by omega).trans
       (by simpa only [pow_one] using Nat.pow_le_pow_right R₀.Lpos h1)
   obtain ⟨B, γ₀, c, C, a₃, a₅, hB, hγ₀, hc, hC, hf⟩ := hfield w
   let W : LocalisationWalkConstants R₀.L := {
-    hL, P, w, m₁_le := by unfold w; omega, twelve_le := h12, δ, δ_pos := hδ, aw, aw_pos := haw
+    hL, P, w, m₁_le := by omega, twelve_le := h12, δ, δ_pos := hδ, aw, aw_pos := haw
     ccube := cc, cE, cE_pos := hcE, cE_le := hE, γ₀, γ₀_pos := hγ₀
     c₁₂ := c, C₁₉ := C, c₁₂_pos := hc, C₁₉_nonneg := hC }
-  refine ⟨W, by change w₀ ≤ w; unfold w; omega, ?_⟩
+  refine ⟨W, rfl, ?_⟩
   intro S n m κ γ hS hw T hest hmn hκ hγ hγ' hsmall hM hR hD U J hJ hU hadm
   obtain ⟨e, m', hme, heM, hSL, h10, he, hm₀, he₀, hmw, h21, hnn, hRM, -⟩ :=
-    hwalk (mw := w) (by unfold w; omega) hS hw (retained_base_cells hw)
+    hwalk (mw := w) (by omega) hS hw (retained_base_cells hw)
   have hRX : 32 * T.L ≤ 50 * R₀.L := by rw [show T.L = R₀.L from hSL]; omega
   have hsep : 27 * ((20 + 2 * (200 * R₀.L)) * T.L) ≤ T.R := by
     rw [show T.L = R₀.L from hSL]
@@ -139,5 +140,14 @@ theorem exists_localisationWalks [CompactSpace G.carrier] [ConnectedSpace G.carr
   obtain ⟨-, -, -, -, -, hexpT, hidT⟩ := hT
   obtain ⟨Inv, -, -, hi, hi'⟩ := hexp₀ _ hg
   exact ⟨hexpH _ hg, hidH _ hg, ⟨Inv, hi, hi'⟩, hexpT _ hg, hidT _ hg⟩
+
+/-- Choose the walk exponent above a prescribed lower bound (Core
+`prop:parameter-field`). -/
+theorem exists_localisationWalks [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) (w₀ : ℕ) :
+    ∃ W : LocalisationWalkConstants R₀.L, w₀ ≤ W.w ∧ W.Supplies hG := by
+  obtain ⟨m, hm⟩ := exists_localisationWalks_at hG R₀ hL
+  obtain ⟨W, hw, hW⟩ := hm (max m w₀) (le_max_left _ _)
+  exact ⟨W, (le_max_right _ _).trans hw.ge, hW⟩
 
 end CoreLean.WilsonLoop

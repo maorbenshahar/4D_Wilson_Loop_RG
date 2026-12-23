@@ -1,7 +1,8 @@
 import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
-import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
+import CoreLean.WilsonLoop.Core.StepCriticalScale
+import CoreLean.WilsonLoop.Core.StepLocalisationSolution
 import CoreLean.WilsonLoop.Core.StepLocalisationZero
 import CoreLean.WilsonLoop.Core.SummationNumbers
 
@@ -33,7 +34,8 @@ setting of the localisation expansion.
 
 ## Main statements
 
-* `exists_realisesBlockField` isolates the real identification (a′) at positive order (open).
+* `realisesBlockField_of_criticalBall` isolates the real gauge comparison (open).
+* `exists_realisesBlockField` gives the uniform radius of (a′) at the common exponent.
 * `exists_stepLocalisationChart` combines it with the analytic chart at the background.
 * `exists_stepLocalisationField`: Core `prop:parameter-field`, `lem:step-field` and
   `prop:action-fluctuation`, in the form [WL] uses them: there are numbers of the localisation
@@ -275,52 +277,77 @@ end LocalisationNumbers
 
 /-! ### The existence of the field -/
 
-/-- **Open real identification at parameters one** (Core `prop:action-fluctuation`,
-`thm:background-field`(iii), `eq:coordinates-constant`, [WL] `sec:localisation-expansion`
-(a′)). The chart and the expansions of its three operators at the actual background
-are given. Only the identification on the intersection of the two balls remains.
+/-- **The real identification at a given critical solution** (Core
+`prop:action-fluctuation`, `thm:background-field`(iii), `eq:moved-minimiser`).
 
-The following steps apply Core `prop:action-fluctuation` to the analytic chart.
-
-* Reblock the old sequence at the size for `lem:nearby-critical`, allowed by taking
-  the walk exponent large enough. The old and new problems at `U_{n+1}` have the
-  same minimiser for the old data completed by the averages of `U_{n+1}`. Thus
-  `U_{n+1}` is critical there and has regularity `B₃ ε₁`.
-* On real inputs the constraint rows are `a_n⁻¹ B'` on the step bonds and zero
-  elsewhere. At parameters one the expansions give the critical solution near
-  zero (`paramField_one_eq_critical`, Core `lem:remainder-local`). It vanishes at
-  zero. Continue the identity on each complex line through zero in the common
-  ball of the analytic fields. The neighbourhood needed to identify the germs
-  may depend on the step.
-* The block data agree with the old averages off the step bonds. A plaquette
-  changes by at most `8√N ‖B'‖`, so `16√N a₈ ≤ K.a₁v` and `4B₃ ε₁ ≤ K.a₁v`
-  give regular data. Choose the threshold and `a₈` small enough for the bounds
-  on `s = C_pf B₃ ε₁ + ‖B'‖` in `lem:nearby-critical`, in particular
-  `(1 + C_J)(1 + 10B₅)s ≤ K.a₀v`. These constants are uniform in the step.
-  The real field moves the background to a critical configuration with the
-  new block data, up to a real gauge. The critical orbit for `K` identifies it
-  with the orbit of the selected minimiser (`eq:moved-minimiser`).
--/
-theorem exists_realisesBlockField [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∃ w₀ : ℕ, ∀ W : LocalisationWalkConstants L, w₀ ≤ W.w →
-      ∀ K : MinimiserConstants G r L, ∃ a₈ : ℝ, 0 < a₈ ∧ ∀ eMc : ℕ, ∃ c : ℝ, 0 < c ∧
-        ∀ {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n}
-          {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
-          {κ₁ ε₁ : ℝ}, 1 ≤ n →
-          ∀ h : S.IsLocalisationSetting K hr hG eMc (W.data eMc) c κ₁ ε₁,
-          ∀ D : StepLocalisationChart S hG κ₁, D.AtBackground W h.noLargeFields →
-            D.RealisesBlockField (min (W.c₁₂ / Real.sqrt N * Real.exp (-(112 * κ₁))) a₈) := by
-  have _ := @Lattices.SeqDom.IsFull.localisationRows_apply
+The block data are the old averages multiplied by `exp(iB')` on the step bonds.
+Each plaquette changes by at most `8√N ‖B'‖`, so the bounds on `ε₁` and `a₈`
+give regular data. The principal constraint field consists of the rows of the
+chart. Apply the nearby-critical theorem at those rows and use the critical
+orbit for `K` to identify the gauged field with the selected minimiser. -/
+theorem realisesBlockField_of_criticalBall [NeZero N] {r : ℝ}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {W : LocalisationWalkConstants L}
+    {K : MinimiserConstants G r L} {eMc n : ℕ} {C : CubeSystem} {H : HistoryTests C G}
+    {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+    {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ} {κ ε₁ c ε a a₈ : ℝ}
+    {P : RetainedSmallField.BlockSizeData} (h : S.IsLocalisationSetting K hr hG eMc P c κ ε₁)
+    (hn : 1 ≤ n) (hε : 4 * (K.B₃ * ε₁) ≤ K.a₁v)
+    (ha : 16 * Real.sqrt N * a₈ ≤ K.a₁v) (hl : a₈ ≤ Real.log 2) (ha' : a₈ ≤ a)
+    {D : StepLocalisationChart S hG κ} (hd : D.AtBackground W h.noLargeFields)
+    (A : CriticalBall D.T hG (WalkFamilies.Quad.move (S := D.T) D.U D.v).U K.a₀v a)
+    (heq : ∀ B : Form1 N (C.cellNum n), (∀ μ x, B μ x ∈ G.lie) → ‖B‖ < min ε a₈ →
+      D.field 1 B = Form1.cast D.size_eq.symm ((Lattices.sp D.T.L D.T.k n : ℂ) •
+        WalkLocal.retainedCriticalSolution A.d (fun b ↦
+          D.full.localisationRows hG D.layer_eq (C.stepBonds hk σ.region) B b.val))) :
+    D.RealisesBlockField (min ε a₈) := by
   have _ := @HistoryTests.BoundaryChangeStep.evaluationField_apply_of_notMem
-  have _ := @RetainedVariational.exists_backgroundField_spec
   sorry
+
+/-- **Uniform real radius at the common scale** (Core `eq:coordinates-constant`,
+`prop:action-fluctuation`). The chosen exponent and separation come from the
+starting chart of `lem:nearby-critical`. Its output regularity can be made as
+small as `K.a₀v` after `K` has been fixed. -/
+theorem exists_realisesBlockField [NeZero N] {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (W : LocalisationWalkConstants L)
+    {ρ : ℝ} (hs : HasCriticalBalls hG L W.w ρ) (K : MinimiserConstants G r L) :
+    ∃ a₈ c : ℝ, 0 < a₈ ∧ 0 < c ∧
+      ∀ (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n}
+        {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
+        {κ ε₁ : ℝ}, 1 ≤ n →
+        ∀ h : S.IsLocalisationSetting K hr hG eMc (W.criticalData ρ eMc) c κ ε₁,
+        ∀ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields →
+          D.RealisesBlockField (min (W.c₁₂ / Real.sqrt N * Real.exp (-(112 * κ))) a₈) := by
+  obtain ⟨a, ha, ball⟩ := hs K.a₀v K.a₀v_pos
+  let a₈ := min a (min (Real.log 2) (K.a₁v / (16 * Real.sqrt N)))
+  let c := min a (K.a₁v / 4) / K.B₃
+  have hN := NeZero.pos N
+  have hp : 0 < Real.sqrt N := by positivity
+  have := K.a₁v_pos
+  have := K.B₃_pos
+  have hlog := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have hc : 0 < c := by unfold c; positivity
+  refine ⟨a₈, c, by unfold a₈; positivity, hc, ?_⟩
+  intro eMc C H n ℓ hk σ S κ ε₁ hn h D hd
+  have he := (le_div_iff₀ K.B₃_pos).mp (h.le_threshold hc.le)
+  rw [mul_comm ε₁] at he
+  obtain ⟨A⟩ := hd.criticalBall ball h hn (he.trans (min_le_left _ _))
+  have hb : 16 * Real.sqrt N * a₈ ≤ K.a₁v := by
+    rw [mul_comm, ← le_div_iff₀ (by positivity : 0 < 16 * Real.sqrt N)]
+    exact (min_le_right _ _).trans (min_le_right _ _)
+  refine realisesBlockField_of_criticalBall h hn (by linarith [(le_min_iff.mp he).2]) hb
+    ((min_le_right _ _).trans (min_le_left _ _)) (min_le_left _ _) hd A ?_
+  intro B hB hb'
+  refine hd.field_one hn (lt_of_lt_of_le zero_lt_one h.one_le_κ₁) A
+    (ε := W.c₁₂ / Real.sqrt N * Real.exp (-(112 * κ))) ?_
+    (fun μ x ↦ G.lie_subset_lieC (hB μ x)) (hb'.trans_le (min_le_min le_rfl (min_le_left _ _)))
+  rw [hd.radius, Real.exp_neg]
+  exact le_of_eq (by field_simp)
 
 /-- **The chart at positive order** ([WL] `sec:localisation-expansion` (a′),
 Core `prop:parameter-field`, `prop:action-fluctuation`, `thm:background-field`(iii)).
 Upstream's `parameter_field` gives `c₁₂`, `C₁₉` only after the walk exponent `mM` is fixed.
-`exists_analyticLocalisationChart` takes the maximum of the cutoffs for the walks,
-propagators, background and real identification before `K`, `eMc` and the step.
+Choose the critical exponent above the cutoff of `exists_analyticLocalisationChart_at`
+before `K`, `eMc` and the step. The data also ensure the separation for that exponent.
 The block-size data and threshold may depend on `K` and `eMc`.
 
 The grid is that of the full old sequence. The families give expansions of the
@@ -338,20 +365,23 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
             D.C₁₉ ≤ P.C₁₉ ∧ D.RealisesBlockField (P.forMatrices.moveRadius K κ₁) := by
   by_cases hodd : Odd L
   · let R₀ := Lattices.SeqDom.torus L hodd (by omega)
-    obtain ⟨w₀, hreal⟩ := exists_realisesBlockField hr hG hL
-    obtain ⟨W, c, hw, hc, hchart⟩ := exists_analyticLocalisationChart hr hG R₀ hL w₀
-    choose a₈ ha₈ hmove using hreal W hw
-    choose d hd hrealise using fun K eMc ↦ hmove K eMc
+    obtain ⟨w₀, hw₀⟩ := exists_analyticLocalisationChart_at hr hG R₀ hL
+    obtain ⟨w, ρ, hw, hs⟩ := exists_criticalBall hG R₀ w₀
+    obtain ⟨W, c, rfl, hc, hchart⟩ := hw₀ w hw
+    choose a₈ d ha₈ hd hrealise using exists_realisesBlockField hr hG W hs
     let P : LocalisationNumbers G r L := {
       rates := W.rates, c₁₂ := W.c₁₂, C₁₉ := W.C₁₉
       δ₅_eq := W.δ₅_eq, c₁₂_pos := W.c₁₂_pos, C₁₉_nonneg := W.C₁₉_nonneg
       actionFluctuationRadius := a₈, actionFluctuationRadius_pos := ha₈
-      data := fun _ ↦ W.data, threshold := fun K eMc ↦ min (W.threshold c K) (d K eMc)
+      data := fun _ ↦ W.criticalData ρ, threshold := fun K _ ↦ min (W.threshold c K) (d K)
       data_rates := fun _ _ ↦ rfl, data_L := fun _ _ ↦ rfl, data_Mc := fun _ _ ↦ rfl
-      threshold_pos := fun K eMc ↦ lt_min (W.threshold_pos hc K) (hd K eMc) }
+      threshold_pos := fun K eMc ↦ lt_min (W.threshold_pos hc K) (hd K) }
     refine ⟨P, ?_⟩
     intro K eMc C H n ℓ hk σ S κ₁ ε₁ hn h
-    obtain ⟨D, hD⟩ := hchart K eMc S hn (h.mono (min_le_left _ _))
+    have h' : S.IsLocalisationSetting K hr hG eMc (W.data eMc) (P.threshold K eMc) κ₁ ε₁ :=
+      { h with isBlockSize := (LocalisationWalkConstants.criticalData_spec
+          (W := W) (ρ := ρ) h.isBlockSize).1 }
+    obtain ⟨D, hD⟩ := hchart K eMc S hn (h'.mono (min_le_left _ _))
     exact ⟨D, congrArg (· / 2) hD.rate, hD.radius.ge, hD.bound.le,
       hrealise K eMc S hn (h.mono (min_le_right _ _)) D hD⟩
   refine ⟨LocalisationNumbers.forEmptySetting (by omega), ?_⟩

@@ -914,6 +914,7 @@ import CoreLean.WilsonLoop.Core.StepConstants
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+import CoreLean.WilsonLoop.Core.StepCriticalScale
 import CoreLean.WilsonLoop.Core.StepData
 import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.StepDataMeasurability
@@ -950,6 +951,7 @@ import CoreLean.WilsonLoop.Core.StepLocalisationChart
 import CoreLean.WilsonLoop.Core.StepLocalisationField
 import CoreLean.WilsonLoop.Core.StepLocalisationGrid
 import CoreLean.WilsonLoop.Core.StepLocalisationRows
+import CoreLean.WilsonLoop.Core.StepLocalisationSolution
 import CoreLean.WilsonLoop.Core.StepLocalisationWords
 import CoreLean.WilsonLoop.Core.StepLocalisationZero
 import CoreLean.WilsonLoop.Core.StepMeanTransports

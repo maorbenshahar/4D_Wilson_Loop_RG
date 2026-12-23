@@ -1,0 +1,169 @@
+import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
+import CoreLean.WilsonLoop.Core.CriticalBall
+import CoreLean.WilsonLoop.Core.TorusComparison
+import CoreLean.WilsonLoop.Core.StepUnitData
+
+/-!
+# The critical ball at the old sequence of a step
+
+## Main definitions
+
+`LocalisationWalkConstants.criticalData` includes the separation product required
+by the starting chart of Core `lem:nearby-critical` in the block-size data.
+
+## Main statements
+
+* `Label.truncate_step` recovers the old label's domains.
+* `StepLocalisationChart.AtBackground.criticalBall` applies the uniform critical
+  theorem to the step background on the old sequence.
+
+## Implementation notes
+
+The critical scale can be chosen before the minimiser constants. The regularity
+of the moved field can then be prescribed to be `K.a₀v`.
+
+## References
+
+* Core `def:block-size`, `lem:nearby-critical`, `prop:comparison`, `prop:action-fluctuation`.
+-/
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Lattices SeqDom RetainedUnit RetainedSmallField RetainedGauge RetainedVariational
+  WalkLocal WalkFamilies
+
+variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+  {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n}
+  {hk : n < C.k} {σ : ℓ.StepChoice hk} {r : ℝ} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {K : MinimiserConstants G r L} {eMc : ℕ}
+  {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ}
+  {κ c ε₁ ρ a : ℝ} {W : LocalisationWalkConstants L}
+
+/-- Add precisely the condition `27 M ≥ ρ` of the starting chart for
+Core `lem:nearby-critical` to `eq:block-size`. -/
+def LocalisationWalkConstants.criticalData (W : LocalisationWalkConstants L) (ρ : ℝ)
+    (eMc : ℕ) : BlockSizeData :=
+  let D := W.data eMc
+  { D with R₁ := max D.R₁ (ρ / 27 / D.Mw) }
+
+/-- Recover the original block conditions and the separation of the old sequence. -/
+theorem LocalisationWalkConstants.criticalData_spec {M : ℕ}
+    (h : (W.criticalData ρ eMc).IsBlockSize κ M) :
+    (W.data eMc).IsBlockSize κ M ∧ ρ ≤ ((27 * M : ℕ) : ℝ) := by
+  let D := W.data eMc
+  have hp : 0 < D.Mw := by
+    change 0 < ((L ^ W.w : ℕ) : ℝ)
+    have := W.hL
+    positivity
+  obtain ⟨h₁, hrest⟩ := (W.criticalData ρ eMc).blockSize_condition h
+  have h₂ := (mul_le_mul_of_nonneg_right (le_max_right _ _) hp.le).trans h₁
+  constructor
+  · refine ⟨h.1, ?_⟩
+    have hd : D.Condition κ M := ⟨(mul_le_mul_of_nonneg_right
+      (max_le_max le_rfl (le_max_left _ _)) hp.le).trans h₁, hrest⟩
+    obtain ⟨m, rfl⟩ := h.1
+    apply D.Mstar_le
+    rw [← Nat.cast_pow]
+    exact hd
+  · rw [Nat.cast_mul, Nat.cast_ofNat, mul_comm]
+    exact (div_le_iff₀ (by norm_num : (0 : ℝ) < 27)).mp
+      (calc
+        ρ / 27 = ρ / 27 / D.Mw * D.Mw := (div_mul_cancel₀ _ hp.ne').symm
+        _ ≤ _ := (mul_le_mul_of_nonneg_right (le_max_right _ _) hp.le).trans h₂)
+
+/-- Truncating the new sequence at the old order gives the old sequence
+(Core `def:step-setting`). -/
+theorem Label.truncate_step (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
+    (ℓ.step σ hLR).toDomainSeq.truncate n = ℓ.toDomainSeq := by
+  apply DomainSeq.ext
+  funext j
+  rw [DomainSeq.truncate_Ω]
+  split_ifs with hj
+  · exact ℓ.step_Ω_of_ne σ hLR (by omega)
+  · exact (ℓ.Ω_of_lt j (by omega)).symm
+
+/-- The sequence of the chart is the old label's sequence with the walk exponent
+(Core `def:parameter-operators`). -/
+theorem StepLocalisationChart.AtBackground.seq_eq {D : StepLocalisationChart S hG κ}
+    {h : ℓ.NoLargeFields} (hd : D.AtBackground W h) :
+    ∃ hw : W.w ≤ C.eM, D.T = (ℓ.toDomainSeq.reblock W.w hw).toSeqDom := by
+  obtain ⟨hw, he⟩ := hd.grid
+  refine ⟨hw, (congrArg StepLocalisationGrid.T he).trans ?_⟩
+  let A := (ℓ.step σ S.hLR).toDomainSeq
+  refine (A.walkSeq_reblock n le_rfl hw).trans ?_
+  have ht : oldSeq A.toSeqDom n = ℓ.toDomainSeq.toSeqDom := by
+    rw [A.oldSeq_toSeqDom, show A.truncate n = _ from Label.truncate_step σ S.hLR]
+  rw [DomainSeq.toSeqDom_reblock]
+  unfold walkSeq
+  congr 1
+
+namespace HistoryTests.BoundaryChangeStep.IsLocalisationSetting
+
+/-- The minimiser of the new sequence is regular and critical for the old
+sequence at any smaller block exponent (Core `prop:comparison`(i)). -/
+theorem old_regular_critical {D : BlockSizeData}
+    (h : S.IsLocalisationSetting K hr hG eMc D c κ ε₁) (hn : 1 ≤ n)
+    {w : ℕ} (hw : w ≤ C.eM) :
+    let A := ℓ.toDomainSeq.reblock w hw
+    let U := S.background.toConfig.cast A.size_eq_N0
+    RegularField A.toSeqDom hG U (K.B₃ * ε₁) ∧ CriticalField A.toSeqDom hG U := by
+  let E := (ℓ.step σ S.hLR).toDomainSeq
+  have hΩ : ∀ i, (ℓ.toDomainSeq.reblock w hw).Ω i ⊆ E.Ω i := by
+    intro i
+    change ℓ.Ω i ⊆ (ℓ.step σ S.hLR).Ω i
+    by_cases hi : i = n + 1
+    · rw [ℓ.Ω_of_lt i (by omega)]
+      exact Finset.empty_subset _
+    · rw [Label.step_Ω_of_ne σ S.hLR hi]
+  have hRM := (h.minimiserSetting.fits h.minimiserSetting.eMc_le_eM (by decide) E).two_mul_L_le
+  obtain ⟨hreg, hcrit⟩ := h.regular_critical_background hn le_rfl
+  exact ⟨DomainSeq.regularField_of_Ω_subset hG hΩ
+    (mul_nonneg K.B₃_nonneg h.isStepSetting.nonneg) hreg,
+    DomainSeq.criticalField_of_Ω_subset hG hΩ hRM
+      (by rw [DomainSeq.reblock_mul_pow C.toScales hw]; exact hRM) hcrit⟩
+
+end HistoryTests.BoundaryChangeStep.IsLocalisationSetting
+
+/-- Core `lem:nearby-critical` at the minimiser of the new sequence considered on
+the old sequence. Both use the full torus at positive order. -/
+theorem StepLocalisationChart.AtBackground.criticalBall
+    (ball : ∀ T : SeqDom, T.L = L → T.mM = W.w →
+      ρ ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) → 10 * T.L ^ T.mM < T.L ^ T.mT →
+      ∀ U : Config N (SequenceAverages.N0 T), RegularField T hG U a → CriticalField T hG U →
+        Nonempty (CriticalBall T hG U K.a₀v a))
+    (h : S.IsLocalisationSetting K hr hG eMc (W.criticalData ρ eMc) c κ ε₁)
+    (hn : 1 ≤ n) (ha : K.B₃ * ε₁ ≤ a) {D : StepLocalisationChart S hG κ}
+    (hd : D.AtBackground W h.noLargeFields) :
+    Nonempty (CriticalBall D.T hG (Quad.move (S := D.T) D.U D.v).U K.a₀v a) := by
+  obtain ⟨hw, hT⟩ := hd.seq_eq
+  obtain ⟨hb, hρ⟩ := LocalisationWalkConstants.criticalData_spec h.isBlockSize
+  have hL := h.minimiserSetting.L_eq
+  have hw' : W.w ≤ C.eM - 1 := by
+    have he : C.eM - 1 + 1 = C.eM := by have := C.eM₂_add_two_le; omega
+    have hblock : (W.data eMc).IsBlockSize κ (L ^ (C.eM - 1 + 1)) := by
+      rw [he, ← congrArg (· ^ C.eM) hL]
+      exact hb
+    have ht := W.intermediate_size hblock
+    have hp : 1 < L := by have := W.hL; omega
+    exact (Nat.pow_le_pow_iff_right hp).mp
+      (le_trans (Nat.le_mul_of_pos_left _ (by positivity)) ht)
+  have h10 : 10 * C.L ^ W.w < C.L ^ C.mT := by
+    have he : W.w + 1 ≤ C.mT := by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega
+    refine lt_of_lt_of_le ?_ (Nat.pow_le_pow_right C.L_pos he)
+    rw [pow_succ, mul_comm _ C.L]
+    exact Nat.mul_lt_mul_of_pos_right (by have := W.hL; omega) (pow_pos C.L_pos _)
+  obtain ⟨hreg, hcrit⟩ := h.old_regular_critical hn hw
+  let A := ℓ.toDomainSeq.reblock W.w hw
+  have hsep : ρ ≤ ((A.toSeqDom.R * C.L ^ W.w : ℕ) : ℝ) := by
+    change ρ ≤ ((27 * C.L ^ (C.eM - W.w) * C.L ^ W.w : ℕ) : ℝ)
+    rw [DomainSeq.reblock_mul_pow C.toScales hw]
+    exact hρ
+  have hU := ball A.toSeqDom hL rfl hsep h10 _ (retained_regularField_mono hG _ _ ha hreg) hcrit
+  rw [D.config]
+  exact (show ∀ (T : SeqDom) (e : C.size = SequenceAverages.N0 T), T = A.toSeqDom →
+    Nonempty (CriticalBall T hG (S.background.toConfig.cast e) K.a₀v a) from
+      by rintro _ e rfl; exact hU) D.T D.size_eq hT
+
+end CoreLean.WilsonLoop
