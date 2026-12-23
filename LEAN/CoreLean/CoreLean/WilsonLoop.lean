@@ -168,6 +168,7 @@ import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxFieldLocality
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+import CoreLean.WilsonLoop.Core.BoxFreeBonds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxGradientLower
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
@@ -276,6 +277,7 @@ import CoreLean.WilsonLoop.Core.CriticalMinimality
 import CoreLean.WilsonLoop.Core.CriticalOrbitGauge
 import CoreLean.WilsonLoop.Core.CriticalPathLinear
 import CoreLean.WilsonLoop.Core.CriticalRegular
+import CoreLean.WilsonLoop.Core.CubeBoxCard
 import CoreLean.WilsonLoop.Core.CubeCollar
 import CoreLean.WilsonLoop.Core.CubeCountDilation
 import CoreLean.WilsonLoop.Core.CubeGridTorus

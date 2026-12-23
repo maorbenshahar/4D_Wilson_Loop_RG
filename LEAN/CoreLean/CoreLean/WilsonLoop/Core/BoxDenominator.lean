@@ -1,9 +1,9 @@
 import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+import CoreLean.WilsonLoop.Core.BoxFreeBonds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
-import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
@@ -403,10 +403,12 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have _ := @AnalyticOnNhd.norm_taylor_remainder_two_le_of_ball.{0, 0}
   -- For the linear term of η_E, take C = 1 and δ = 3 δ₂ M to get exp(-3 δ₂ M R_n) ≤ ε_n.
   have _ := @AdmissibleConstants.exists_box_background_conditions
+  -- The number of the free bonds is at most 5ℓ⁴, ℓ = 1600 M.
+  have _ := @Label.IsSmallOld.card_boxFreeBonds_le
   -- The form of the second order at a pure gauge: 𝖰₀(δ) ≥ ‖dδ‖² ≥ (4ℓ⁵)⁻¹ ‖δ‖², the last step by
   -- lem:axial-poincare with the joining bond of G_r; then its comparison with the background.
   have _ := @Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2
-  have _ := @axial_poincare_box_of_crossing.{0}
+  have _ := @Label.IsSmallOld.sum_norm_sq_boxFreeBonds_le.{0}
   have _ := @exists_freeHessianComparison
   -- “The integral” in `prop:box-denominator` compares J with G and bounds the tail and log G.
   have _ := @ProbabilityTheory.integrable_cutoff_mul_exp_neg_half_add.{0}
