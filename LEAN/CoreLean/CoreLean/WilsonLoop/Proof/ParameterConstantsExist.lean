@@ -72,7 +72,7 @@ and every history" about constants of the construction are not vacuous.
   | 3 | the ratio `C^α_1 / C^α_0` | `C.Cα₁ / C.Cα₀` |
   | 3 | `M₂`, `M` | `C.eM₂`, `C.m = P.e` |
   | 4 | the constants of the terms | `T : TermConstants` |
-  | 5 | `a_⋆` | the argument `aStar` |
+  | 5 | `a_⋆ ≤ a_∘` | the argument `aStar`, after the bound `aCirc` |
   | 6 | `C_W`, `δ'` | `C.CW`, `C.δ` |
   | 6 | `A₁ / A₀`, `A₀`, `C^α_0`, then `γ_♯` | the other fields of `C` |
   | 6 | `γ`, last | `C.IsSmallCoupling γ` |

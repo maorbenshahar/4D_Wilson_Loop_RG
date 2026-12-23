@@ -39,9 +39,10 @@ the conditions under which they are the run data of the construction of [WL]
   `app:constants` on the constants chosen before `γ` can be met together, in the order of the
   stages, by constants which fit the numbers of the Core.
 * `PreCouplingConstants.eventually_exists_isWLRun`: for all constants chosen before `γ` which fit
-  the numbers of the Core, and all prescribed values of the numbers which enter the densities, run
-  data of the construction with these numbers, the bounds of the families of terms and the
-  hypotheses of `prop:history-regular` exist for all small `γ`.
+  the numbers of the Core, and all prescribed values of the numbers which enter the densities, with
+  `a_⋆` at most a bound `a_∘` chosen before them (Core `eq:a-star`), run data of the construction
+  with these numbers, the bounds of the families of terms and the hypotheses of
+  `prop:history-regular` exist for all small `γ`.
 
 ## References
 
@@ -148,6 +149,13 @@ structure RunFamily.IsSettingRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSettin
   isStepNumbers : ∀ (S : PC.TubeSetting) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x →
     ∀ n < S.k, (𝔇.runData S).IsStepNumbers (S.parameterSystem x).coupling n
 
+/-- The constants of run data with the setting `P` have the numbers of `thm:minimiser` of `P`, with
+their own block size `M_c`. -/
+theorem RunFamily.IsSettingRun.hasPreCouplingNumbers {P : ZeroCouplingSetting G L}
+    (h : 𝔇.IsSettingRun P) (S : PC.TubeSetting) :
+    (𝔇.runData S).c.HasPreCouplingNumbers P.K (𝔇.runData S).c.eMc :=
+  ⟨h.minimiser_eq S, rfl, h.usesMeanTransports S⟩
+
 /-- **Run data of the construction of [WL] with the setting `P`** ([WL] `def:construction`,
 `app:constants`; Core `thm:minimiser`, `thm:inductive`, `prop:free-data`, `prop:box-general`,
 `def:cascade`): the run data have the numbers of `P` and satisfy the Core's hypotheses of the steps
@@ -178,31 +186,31 @@ include h
 
 /-- The log radius of the run data is that of the setting. -/
 theorem r_eq : (𝔇.runData S).c.r = P.r :=
-  congrArg Sigma.fst (h.minimiser_eq S)
+  (h.hasPreCouplingNumbers S).r_eq
 
 /-- The exponent of `M₁` of the run data is that of the setting. -/
 theorem minimiser_eM₁_eq : (𝔇.runData S).c.minimiser.eM₁ = P.K.eM₁ :=
-  congrArg (fun s : Σ r, MinimiserConstants G r L ↦ s.2.eM₁) (h.minimiser_eq S)
+  (h.hasPreCouplingNumbers S).eM₁_eq
 
 /-- `M₁` of the run data is that of the setting. -/
 theorem minimiser_M₁_eq : (𝔇.runData S).c.minimiser.M₁ = P.K.M₁ :=
-  congrArg (fun s : Σ r, MinimiserConstants G r L ↦ s.2.M₁) (h.minimiser_eq S)
+  (h.hasPreCouplingNumbers S).M₁_eq
 
 /-- `R₂` of the run data is that of the setting. -/
 theorem minimiser_R₂_eq : (𝔇.runData S).c.minimiser.R₂ = P.K.R₂ :=
-  congrArg (fun s : Σ r, MinimiserConstants G r L ↦ s.2.R₂) (h.minimiser_eq S)
+  (h.hasPreCouplingNumbers S).R₂_eq
 
 /-- `a^v_0` of the run data is that of the setting. -/
 theorem minimiser_a₀v_eq : (𝔇.runData S).c.minimiser.a₀v = P.K.a₀v :=
-  congrArg (fun s : Σ r, MinimiserConstants G r L ↦ s.2.a₀v) (h.minimiser_eq S)
+  (h.hasPreCouplingNumbers S).a₀v_eq
 
 /-- `a^v_1` of the run data is that of the setting. -/
 theorem minimiser_a₁v_eq : (𝔇.runData S).c.minimiser.a₁v = P.K.a₁v :=
-  congrArg (fun s : Σ r, MinimiserConstants G r L ↦ s.2.a₁v) (h.minimiser_eq S)
+  (h.hasPreCouplingNumbers S).a₁v_eq
 
 /-- `B₃` of the run data is that of the setting. -/
 theorem minimiser_B₃_eq : (𝔇.runData S).c.minimiser.B₃ = P.K.B₃ :=
-  congrArg (fun s : Σ r, MinimiserConstants G r L ↦ s.2.B₃) (h.minimiser_eq S)
+  (h.hasPreCouplingNumbers S).B₃_eq
 
 include S in
 /-- **The setting has the layer condition** if the block size of the constants is that of the
@@ -326,8 +334,9 @@ this order,
 * then for every `C_W ≥ 0`, every bound `ρ₀ > 0` of the ratio `A₁ / A₀`, all lower bounds `a₀`,
   `a₁`, `a_α` of `A₀`, `A₁`, `C^α_0` and every function `γ_♯` of the thresholds and the radii
   (stage 6), and every ratio `λ = C^α_1 / C^α_0 ≥ 1` (which [WL] fixes at stage 3), constants `C`
-  with these values, the exponents of [WL], the decrease `A = 2 c ln L`, `δ' = A / 5` and
-  `κ_s = β / 30`, which fit `Q` (`PreCouplingConstants.FitsStepConstants`).
+  with these values, the exponents of [WL] (`ConstructionExponents.wl_conditions`), the decrease
+  `A = 2 c ln L`, `δ' = A / 5` and `κ_s = β / 30`, which fit `Q`
+  (`PreCouplingConstants.FitsStepConstants`).
 
 The coupling comes last (`PreCouplingConstants.eventually_exists_isWLRun`).  For `L` even or
 `L < 49` there is no setting `P`. -/
@@ -349,6 +358,8 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
         aα ≤ C.Cα₀ ∧ C.Cα₁ = lam * C.Cα₀ ∧ C.γsharp = γs C.A₀ C.A₁ C.Cα₀ C.Cα₁ ∧
         C.FitsStepConstants eMc Q := by
   have := hsimple.neZero
+  -- the exponents `.wl` satisfy the conditions of [WL] at stage 0
+  have _ := @ConstructionExponents.wl_conditions
   obtain ⟨e, Q, hf, h⟩ := ZeroCouplingSetting.exists_eventually_isStepConstants G L f
   let e₂ (σ : Σ r, MinimiserConstants G r L) := max (e σ) (f₂ σ (e σ) (Q σ))
   filter_upwards [h, ZeroCouplingSetting.eventually_le_blockExp fun σ ↦
@@ -405,14 +416,15 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
 /-- **Run data of the construction with the setting `P` exist for all small `γ`** ([WL]
 `def:construction`, `prop:construction-admissible`, `thm:densities`, `app:constants`; Core
 `thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`, `prop:boundary-change`,
-`prop:history-regular`, `prop:box-general`, `thm:collected-step`).  Let the following be chosen
-before `γ`:
+`prop:history-regular`, `prop:box-general`, `eq:a-star`, `thm:collected-step`).  Let `Q` be numbers
+of the results of the Core on a step for the numbers of `thm:minimiser` of `P` and a block size
+`M_c`.  Then there is a number `a_∘ > 0`, the bound of the constant `a_⋆` of the operation (the
+remark after `eq:a-star`), chosen before the constants of the construction, with the following
+property.  Let the following be chosen after it and before `γ`:
 
-* numbers `Q` of the results of the Core on a step for the numbers of `thm:minimiser` of `P` and a
-  block size `M_c`, and constants `C` which fit them
-  (`ZeroCouplingSetting.eventually_exists_fitsStepConstants`);
+* constants `C` which fit `Q` (`ZeroCouplingSetting.eventually_exists_fitsStepConstants`);
 * numbers `b` of the box for the same numbers
-  (`MinimiserConstants.IsStepConstants.nonempty_boxConstants`), and any `a_⋆ > 0`.
+  (`MinimiserConstants.IsStepConstants.nonempty_boxConstants`), and `a_⋆` with `0 < a_⋆ ≤ a_∘`.
 
 Then for all small `γ`, all constants `T` of the terms and all other numbers `R` of the run, which
 may depend on the tube setting (`RunNumbers`), there are run data of the tubes such that
@@ -442,11 +454,11 @@ has a tube setting with a history (`ParameterConstants.exists_tubeSetting_isHist
 conditions of the steps are not empty. -/
 theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZero N]
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} {P : ZeroCouplingSetting G L}
-    {C : PreCouplingConstants L} {eMc : ℕ} {Q : StepConstants}
-    (hQ : P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q)
-    (hC : C.FitsStepConstants eMc Q)
-    (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) {aStar : ℝ}
-    (ha : 0 < aStar) :
+    {eMc : ℕ} {Q : StepConstants}
+    (hQ : P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q) :
+    ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
+      ∀ (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) (aStar : ℝ),
+      0 < aStar → aStar ≤ aCirc →
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
       (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
       ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G, 𝔇.IsWLRun P ∧ 𝔇.HasTermBounds T ∧
@@ -456,8 +468,10 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
           (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
           S.HasRegularHistories (𝔇.runData S) := by
   have hL := P.twentyEight_le_L
+  obtain ⟨aCirc, haCirc, hreg⟩ := eventually_hasRegularHistories hQ
+  refine ⟨aCirc, haCirc, fun C hC b aStar ha ha' ↦ ?_⟩
   filter_upwards [eventually_isStepNumbers_runData hL hQ hC,
-    eventually_hasRegularHistories hQ hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) ha]
+    hreg C hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ha ha']
     with γ hstep hreg hγ T R
   -- the constants of the densities, with the bounds of the families of terms
   let c₀ (S : (C.toParameterConstants γ hγ).TubeSetting) : DensityConstants S.cubeSystem G :=
