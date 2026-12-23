@@ -109,10 +109,10 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
                 (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O →
             AnalyticAt ℝ (fun x ↦
               P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x) v) 0 := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
+  filter_upwards [eventually_act_levelLandauConfig_eq_self,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_isCosetAnalyticForm_stepUnitForm G L]
-    with P hP hPG hPR hF n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv
+    with P hP hPR hF n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv
   have hm := P.admitsStep_chainScales n m
   -- near `0`, `Γ^{(j)}(U(ℓ x), κ x)` commutes with the translations of `T_p`, so it preserves the
   -- Bloch blocks (`IsKerIntertwining.mem_blochBlock`)
@@ -124,7 +124,8 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
           ((P.levelTranslationHom n m j).comp θ) (LieSpace G.lieInput_of_compactSpace)) ψ₀
         (P.levelStepGamma n m j hj (P.chainLandauConfig n m (ℓ x)) (κ x)) := by
     have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
-    filter_upwards [h0.eventually (hP n m n le_rfl), h0.eventually (hPG n m hm n le_rfl),
+    filter_upwards [h0.eventually (hP n m n le_rfl),
+      h0.eventually (P.eventually_isGField_chainLandauConfig n m),
       h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩)] with x hx hxG hxR
     exact isKerIntertwining_levelStepGamma hj hxG
       (fun y hy ↦ hx (θ y) (hℓ x y hy))

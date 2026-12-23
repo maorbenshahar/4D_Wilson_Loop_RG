@@ -96,9 +96,8 @@ theorem eventually_isTranslate_levelUnitData [ConnectedSpace G.carrier] :
             (translation ℝ (LieSpace G.lieInput_of_compactSpace) _
               (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1))) g B)))
           (P.levelTranslationHom n m j g.toAdd) := by
-  filter_upwards [eventually_chainLandauConfig_translation, eventually_isGField_levelLandauConfig]
-    with P hτ hGf n m j g
-  filter_upwards [hτ n m g, hGf n m (P.admitsStep_chainScales n m) n le_rfl] with B hB hBG
+  filter_upwards [eventually_chainLandauConfig_translation] with P hτ n m j g
+  filter_upwards [hτ n m g, P.eventually_isGField_chainLandauConfig n m] with B hB hBG
   rw [hB, P.translate_neg_fineTranslationHom_eq_act n m j]
   exact isTranslate_torusUnitData_liftTranslation G.lieInput_of_compactSpace P.isLogRadius hBG _
 
@@ -120,9 +119,8 @@ theorem eventually_isCovariantNear_levelCentralOperator [ConnectedSpace G.carrie
           (P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j))
           (P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j))
           (P.levelCentralOperator n m j) 0 := by
-  filter_upwards [eventually_isTranslate_levelUnitData, eventually_isGField_levelLandauConfig]
-    with P hT hGf n m j g
-  filter_upwards [hT n m j g, hGf n m (P.admitsStep_chainScales n m) n le_rfl] with B hd hBG
+  filter_upwards [eventually_isTranslate_levelUnitData] with P hT n m j g
+  filter_upwards [hT n m j g, P.eventually_isGField_chainLandauConfig n m] with B hd hBG
   have hV := isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hBG
     (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R) (n := j)
     (hn := Nat.succ_le_succ j.is_le)
@@ -148,9 +146,8 @@ theorem eventually_isCovariantNear_levelGammaOperator [ConnectedSpace G.carrier]
           (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j))
           (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j))
           (P.levelGammaOperator n m j) 0 := by
-  filter_upwards [eventually_isTranslate_levelUnitData, eventually_isGField_levelLandauConfig]
-    with P hT hGf n m j g
-  filter_upwards [hT n m j g, hGf n m (P.admitsStep_chainScales n m) n le_rfl] with B hd hBG
+  filter_upwards [eventually_isTranslate_levelUnitData] with P hT n m j g
+  filter_upwards [hT n m j g, P.eventually_isGField_chainLandauConfig n m] with B hd hBG
   have hV := isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hBG
     (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R) (n := j)
     (hn := Nat.succ_le_succ j.is_le)

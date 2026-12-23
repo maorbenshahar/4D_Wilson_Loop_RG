@@ -51,15 +51,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- The choice in Core `thm:background-field`(ii) at the trivial base. If no Landau family
-exists, `backgroundField` is zero by definition. No criticality is asserted in that case. -/
-private theorem isTrivialLandauFamily_or_eq_zero (S : Lattices.SeqDom) (hG : G.LieInput) :
-    IsTrivialLandauFamily S hG (trivialLandauField S hG) ∨ trivialLandauField S hG = 0 := by
-  unfold trivialLandauField backgroundField
-  split
-  next h => exact .inl h.choose_spec
-  next => exact .inr rfl
-
 variable [CompactSpace G.carrier] {L : ℕ}
 
 namespace ZeroCouplingSetting
@@ -70,59 +61,22 @@ variable (P : ZeroCouplingSetting G L) (n m : ℕ)
 (Core `thm:background-field`(ii), `eq:moved-minimiser`). In the regime this follows from the
 Landau family of the Core. Where no family exists, the chosen field is zero by definition. -/
 @[simp]
-theorem chainLandauConfig_zero : P.chainLandauConfig n m 0 = 1 := by
-  set D := P.chainTorus n m
-  have h0 : trivialLandauField D.toSeqDom G.lieInput_of_compactSpace 0 = 0 := by
-    rcases isTrivialLandauFamily_or_eq_zero D.toSeqDom G.lieInput_of_compactSpace with h | h
-    · exact h.2.1
-    · rw [h]
-      rfl
-  change (trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace
-    (D.layerRows G.lieInput_of_compactSpace (n + 1) 0)).cast D.size_eq_N0.symm = 1
-  simp only [map_zero, trivialLandauConfig, h0, smul_zero, AverageHolo.moveC_zero,
-    RelativeAverage.oneC_eq_one, Config.cast_one]
+theorem chainLandauConfig_zero : P.chainLandauConfig n m 0 = 1 :=
+  P.levelLandauConfig_zero n m n le_rfl
 
 /-- **The chosen Landau configuration is real analytic at zero** on every torus
 (Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). The rows of the real
 field depend linearly on it. The field of the Core is holomorphic in those rows in the regime,
 and the zero field chosen where no family exists is holomorphic as well. -/
-theorem analyticAt_chainLandauConfig : Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0 := by
-  set D := P.chainTorus n m
-  have han : AnalyticAt ℂ (trivialLandauField D.toSeqDom G.lieInput_of_compactSpace) 0 := by
-    rcases isTrivialLandauFamily_or_eq_zero D.toSeqDom G.lieInput_of_compactSpace with h | h
-    · exact h.1
-    · rw [h]
-      exact analyticAt_const
-  let W : (LBond D.toSeqDom → Mat) → Config N (P.chainScales n m).size := fun Y ↦
-    (trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace Y).cast D.size_eq_N0.symm
-  intro σ w
-  have hW : AnalyticAt ℂ (fun Y ↦ ((W Y σ w : GLN) : Mat)) 0 := by
-    simp only [W, Config.cast_apply, trivialLandauConfig]
-    exact (RelativeAverage.moveC_analyticAt _ _ σ _).comp
-      (han.const_smul (c := PairConcrete.aC D.toSeqDom))
-  exact (hW.restrictScalars (𝕜 := ℝ)).comp_of_eq
-    ((D.layerRows G.lieInput_of_compactSpace (n + 1)).analyticAt 0) (map_zero _)
+theorem analyticAt_chainLandauConfig : Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0 :=
+  P.analyticAt_levelLandauConfig n m n le_rfl
 
 /-- **The chosen Landau configuration takes values in `G` near zero** on every torus
 (Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). For real rows the field
 takes values in the Lie algebra, also when the chosen field is zero. -/
 theorem eventually_isGField_chainLandauConfig :
-    ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B) := by
-  set D := P.chainTorus n m
-  have hlie : ∀ᶠ Y in 𝓝 0, (∀ c, Y c ∈ G.lie) → ∀ μ x,
-      trivialLandauField D.toSeqDom G.lieInput_of_compactSpace Y μ x ∈ G.lie := by
-    rcases isTrivialLandauFamily_or_eq_zero D.toSeqDom G.lieInput_of_compactSpace with h | h
-    · exact h.2.2.mono fun _ hY hreal ↦ (hY hreal).mem_lie
-    · rw [h]
-      exact .of_forall fun _ _ _ _ ↦ G.zero_mem_lie
-  have ht := (D.layerRows G.lieInput_of_compactSpace (n + 1)).continuous.tendsto' 0 0
-    (map_zero _)
-  filter_upwards [ht.eventually hlie] with B hB
-  have hA := hB fun c ↦ DomainSeq.lieRows_mem_lie _ c
-  apply (LatticeKappa.isGField_cast D.size_eq_N0.symm).2
-  intro μ x
-  exact G.carrier.mul_mem (RelativeAverage.exp_mem_of_lie G (G.smul_mem_lie (hA μ x) _))
-    G.carrier.one_mem
+    ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B) :=
+  P.eventually_isGField_levelLandauConfig n m n le_rfl
 
 end ZeroCouplingSetting
 

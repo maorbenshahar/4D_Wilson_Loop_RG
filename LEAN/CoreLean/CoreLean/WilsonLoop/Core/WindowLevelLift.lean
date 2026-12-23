@@ -461,13 +461,13 @@ theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.car
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
           IsTranslationInvariantCoeff (P.windowLevelCurrentTerm n m q j hj) := by
-  filter_upwards [levelLandauConfig_translate, eventually_isGField_levelLandauConfig] with
-    P hT hU n m q j hj
+  filter_upwards [levelLandauConfig_translate] with P hT n m q j hj
   refine .of_comp_translateBond fun a ↦ ?_
   have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
     (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
-  have hm := P.admitsStep_chainScales n m
-  filter_upwards [hk.eventually (hT n m j hj a), hk.eventually (hU n m hm j hj)] with B hB hUB
+  filter_upwards [hk.eventually (hT n m j hj a),
+    hk.eventually (P.eventually_isGField_levelLandauConfig n m j hj)]
+    with B hB hUB
   rw [← LatticeSymm.fieldEquiv_translation, Function.comp_apply, windowLevelCurrentTerm,
     windowLevelCurrentTerm, kerAverage_fieldEquiv_translation, hB]
   exact Finset.sum_congr rfl fun O _ ↦

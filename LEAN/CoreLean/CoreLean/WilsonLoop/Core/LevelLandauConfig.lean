@@ -4,6 +4,8 @@ public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+public import CoreLean.WilsonLoop.Lattice.ConfigFamily
+public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
 /-!
 # The configuration in the Landau gauge on the tori of the chain
@@ -28,6 +30,9 @@ normalisations.
 
 ## Main statements
 
+* `levelLandauConfig_zero`, `analyticAt_levelLandauConfig` and
+  `eventually_isGField_levelLandauConfig` give the value at zero, real analyticity and
+  membership in `G` near zero on every torus.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_axialCriticalField_levelMinimiser`:
   `U_{j+1}(e^{iB})` is a regular critical configuration of the data `e^{iB}` in the axial gauge,
   with any given constant, for `B` near `0`.
@@ -94,6 +99,40 @@ abbrev chainLandauConfig (n m : ℕ)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
     Config N (P.chainScales n m).size :=
   P.levelLandauConfig n m n le_rfl B
+
+/-- The configuration is trivial at zero (Core `eq:moved-minimiser`). In the regime the
+chosen field is the Landau family of the Core. Where no family exists it is zero. -/
+@[simp]
+theorem levelLandauConfig_zero (n m j : ℕ) (hj : j ≤ n) :
+    P.levelLandauConfig n m j hj 0 = 1 := by
+  simp only [levelLandauConfig, map_zero, trivialLandauConfig_zero, Config.cast_one]
+
+/-- The configuration is real analytic in the field at zero (Core `thm:background-field`(ii),
+Supplement `S-lem:top-taylor`). The rows depend linearly on the field. -/
+theorem analyticAt_levelLandauConfig (n m j : ℕ) (hj : j ≤ n) :
+    Config.AnalyticFamilyAt (P.levelLandauConfig n m j hj) 0 := by
+  intro μ x
+  set D := P.levelTorus n m j hj
+  simp only [levelLandauConfig, Config.cast_apply]
+  exact ((analyticAt_trivialLandauConfig_apply D.toSeqDom G.lieInput_of_compactSpace μ
+    _).restrictScalars (𝕜 := ℝ)).comp_of_eq
+      ((D.layerRows G.lieInput_of_compactSpace (j + 1)).analyticAt 0) (map_zero _)
+
+/-- The configuration takes values in `G` near zero (Core `thm:background-field`(ii),
+`eq:moved-minimiser`), since the field on real rows takes values in the Lie algebra. -/
+theorem eventually_isGField_levelLandauConfig (n m j : ℕ) (hj : j ≤ n) :
+    ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.levelLandauConfig n m j hj B) := by
+  set D := P.levelTorus n m j hj
+  have hlie := eventually_mem_lie_backgroundField D.toSeqDom G.lieInput_of_compactSpace 1
+    RelativeAverage.oneC
+  have ht := (D.layerRows G.lieInput_of_compactSpace (j + 1)).continuous.tendsto' 0 0
+    (map_zero _)
+  filter_upwards [ht.eventually hlie] with B hB
+  have hA := hB fun c ↦ DomainSeq.lieRows_mem_lie _ c
+  apply (LatticeKappa.isGField_cast D.size_eq_N0.symm).2
+  intro μ x
+  exact G.carrier.mul_mem (RelativeAverage.exp_mem_of_lie G (G.smul_mem_lie (hA μ x) _))
+    G.carrier.one_mem
 
 /-- **`U_{j+1}(e^{iB})` is a regular critical configuration of the data `e^{iB}` in the axial
 gauge, with any given constant `α > 0`, for `B` near `0`** (Core `thm:minimiser`(i), (ii),

@@ -85,8 +85,7 @@ theorem eventuallyEq_windowBareFunctional_comp_landauLift [ConnectedSpace G.carr
             (P.windowBareLevelFunctional n m q ∘ P.landauLift n m) ∘ planeWaveAverage _ q := by
   filter_upwards [eventually_toConfig_expField_landauLift,
     eventually_fieldEquiv_translation_landauLift_planeWaveAverage] with P hexp hinv n m q
-  have hm := P.admitsStep_chainScales n m
-  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hexp n m hm), hinv n m q]
+  filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hexp n m), hinv n m q]
     with B hB hBinv
   have hfix : kerAverage _ (P.fineTranslationHom n m) (planeWave q)
       (P.landauLift n m (planeWaveAverage _ q B)) = P.landauLift n m (planeWaveAverage _ q B) :=
@@ -177,10 +176,10 @@ theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.ca
     eventually_fieldEquiv_translation_levelLandauLift_planeWaveAverage,
     eventually_levelLandauLift_zero, eventually_analyticAt_levelLandauLift,
     eventually_analyticAt_chainLandauConfig, eventually_tendsto_levelLandauConfig_apply,
-    eventually_isGField_levelLandauConfig, eventually_levelLandauConfig_add_centre,
+    eventually_levelLandauConfig_add_centre,
     eventually_act_levelLandauConfig_eq_self, eventually_stepTransportsGood_levelLandauConfig,
     eventually_isRealRegime_levelUnitData_levelLandauConfig]
-    with P hgauge hker hinvL h0 hanL hanU hlim hGF hadd hact hS hR n m q j hj
+    with P hgauge hker hinvL h0 hanL hanU hlim hadd hact hS hR n m q j hj
   have hm := P.admitsStep_chainScales n m
   -- the translations `T_p` read on the fine lattice
   set T : AddSubgroup (Site (P.chainScales n m).size) :=
@@ -202,7 +201,8 @@ theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.ca
     hUV.eventually (Config.eventually_exists_invariant_gauge_eq G.lieInput_of_compactSpace
       P.isLogRadius T),
     eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hact n m n le_rfl) q,
-    hBL.eventually (hGF n m hm j hj), hBL.eventually (hadd n m j hj),
+    hBL.eventually (P.eventually_isGField_levelLandauConfig n m j hj),
+    hBL.eventually (hadd n m j hj),
     hBL.eventually (hS n m j hj), hBL.eventually (hR n m hm j hj)]
     with B ⟨u, hu⟩ hkerB hinvB hrig hUinv hGV hVadd hSB hRB
   -- both configurations are invariant under `T_p`

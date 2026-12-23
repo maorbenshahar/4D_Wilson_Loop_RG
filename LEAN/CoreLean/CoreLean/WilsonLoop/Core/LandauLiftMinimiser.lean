@@ -273,8 +273,7 @@ theorem eventually_dirichletHpi_layerRows_eq [ConnectedSpace G.carrier] :
     ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _))) hX).trans
       ((map_smul _ _ _).trans (hQ n m B))
   have h := (P.chainTorus n m).dirichletHpi_layerRows_levelAverage
-    (DomainSeq.isFull_toSeqDom_torus _) _ (hK n m) (hcrit n m (P.admitsStep_chainScales n m) _)
-    (hL n m (a • B))
+    (DomainSeq.isFull_toSeqDom_torus _) _ (hK n m) (hcrit n m _) (hL n m (a • B))
   exact (congrArg (fun B' ↦ dirichletHpi (S := (P.chainTorus n m).toSeqDom) h𝔤 Set.univ
     RelativeAverage.oneC 0 ((P.chainTorus n m).layerRows h𝔤 (n + 1) B')) hB.symm).trans
       (h.trans (congrArg (fun X ↦ valForm h𝔤 (formCast (LieSpace h𝔤)

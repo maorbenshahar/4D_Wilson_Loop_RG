@@ -224,8 +224,8 @@ theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
                   ((expField G.lieInput_of_compactSpace 1 x.1).gauge x.2)) =
               (P.levelLandauConfig n m j hj x.1).gauge fun z ↦ (u z : GLN) := by
   filter_upwards [eventually_exists_levelLandauConfig_logField_gauge_eq_gauge,
-    eventually_isGField_levelLandauConfig, eventually_levelLandauConfig_add_centre,
-    eventually_tendsto_levelLandauConfig_apply] with P hex hGF htr hlim n m hm j hj S
+    eventually_levelLandauConfig_add_centre,
+    eventually_tendsto_levelLandauConfig_apply] with P hex htr hlim n m hm j hj S
   set hG := G.lieInput_of_compactSpace
   set g := (P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)
   -- the translations of `S` read on the fine lattice
@@ -245,7 +245,8 @@ theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
   have hΦ := tendsto_logField_expField_gauge hG (n := (P.chainScales n m).cellNum (j + 1))
   have hV : Tendsto (P.levelLandauConfig n m j hj) (𝓝 0) (𝓝 1) :=
     Config.tendsto_nhds_iff.2 fun μ z ↦ by simpa using hlim n m j hj μ z
-  filter_upwards [hex n m hm j hj, hfst.eventually (hGF n m hm j hj), hfst.eventually hinv,
+  filter_upwards [hex n m hm j hj,
+    hfst.eventually (P.eventually_isGField_levelLandauConfig n m j hj), hfst.eventually hinv,
     hΦ.eventually hinv, ((hV.comp hfst).prodMk_nhds (hV.comp hΦ)).eventually
       (Config.eventually_exists_invariant_gauge_eq hG P.isLogRadius (S.map φ))]
     with x ⟨u, hu, he⟩ hG₁ hi₁ hi₂ hrig hA hgS

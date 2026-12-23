@@ -238,17 +238,16 @@ the configurations with values in `G` near `1` are regular at their steps
 (`MultiscaleAverages.eventually_isRegularStep_nhds_one`), and the averages of a configuration
 with values in `G` have values in `G` (`isGField_Mpow_inBall`), as `U(B)` has
 (`eventually_isGField_levelLandauConfig`). -/
-theorem eventually_isRegularStep_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
+theorem eventually_isRegularStep_Mpow_chainLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ᶠ B in 𝓝 0, ∀ j ≤ n,
           IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius j
             (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
               (Average.InBall P.r) Average.logU
               (P.towerConfig n m (P.chainLandauConfig n m B)) j) := by
-  filter_upwards [eventually_isGField_levelLandauConfig, eventually_tendsto_Mpow_chainLandauConfig]
-    with P hG hM n m
-  have hm := P.admitsStep_chainScales n m
-  filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun j : Fin (n + 1) ↦
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
+  filter_upwards [P.eventually_isGField_levelLandauConfig n m n le_rfl,
+    eventually_all.2 fun j : Fin (n + 1) ↦
     (hM n m j (by omega)).eventually (eventually_isRegularStep_nhds_one G G.isClosed_mats
       P.isLogRadius.pos _ _ _ j)] with B hGB hB j hj
   exact hB ⟨j, by omega⟩ (isGField_Mpow_inBall P.isLogRadius (show j ≤ n + 1 by omega)

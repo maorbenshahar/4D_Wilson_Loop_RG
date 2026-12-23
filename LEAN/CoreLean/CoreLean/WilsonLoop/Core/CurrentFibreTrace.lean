@@ -115,14 +115,13 @@ theorem eventually_isKerIntertwining_windowStepGamma :
       ∀ᶠ p in 𝓝 0, (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).IsKerIntertwining
         (P.levelStarRep n m j hj (P.levelTranslationHom n m j)) (planeWave q)
         (P.windowStepGamma n m j hj q p) := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self,
-    eventually_isGField_levelLandauConfig] with P hinv hG n m j hj q
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hinv n m j hj q
   let C := P.invariantLevelCurrents n m j hj q
   have ht : Tendsto (Prod.fst : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
       LieSpace G.lieInput_of_compactSpace) × C → _) (𝓝 0) (𝓝 0) :=
     continuous_fst.tendsto' _ _ rfl
   have ha := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) q
-  filter_upwards [(ha.comp ht).eventually (hG n m (P.admitsStep_chainScales n m) n le_rfl),
+  filter_upwards [(ha.comp ht).eventually (P.eventually_isGField_levelLandauConfig n m n le_rfl),
     ht.eventually (eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
       (hinv n m n le_rfl) q)] with p hp hT
   have hk := isKerIntertwining_levelStepGamma (θ := AddMonoidHom.id _) (ψ₀ := planeWave q)

@@ -236,8 +236,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
   filter_upwards [eventually_analyticAt_levelCentralOperator,
     eventually_isPositive_levelGammaOperator,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
-    eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig]
-    with P hC hpos hR hinv hG n m q j s hs
+    eventually_act_levelLandauConfig_eq_self]
+    with P hC hpos hR hinv n m q j s hs
   have hm := P.admitsStep_chainScales n m
   have ht := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) q
   -- at `U(P_q B)`, `B` near `0`: the data are in the real regime and the operators commute with
@@ -251,7 +251,8 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
       (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j)).IsKerIntertwining
         (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j)) (planeWave q)
         (P.levelGammaOperator n m j (planeWaveAverage _ q B)) := by
-    filter_upwards [ht.eventually (hR n m hm j), ht.eventually (hG n m hm n le_rfl),
+    filter_upwards [ht.eventually (hR n m hm j),
+      ht.eventually (P.eventually_isGField_chainLandauConfig n m),
       eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
         (hinv n m n le_rfl) q] with B hRB hGB hTB
     exact ⟨hRB, P.isKerIntertwining_levelUnitData_of_isTopTranslationInvariant j hGB hTB⟩

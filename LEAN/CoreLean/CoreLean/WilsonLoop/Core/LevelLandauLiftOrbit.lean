@@ -184,7 +184,7 @@ theorem eventually_exists_chainLandauConfig_eq_gauge_levelLandauConfig
   have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
   have ht : Tendsto (P.levelLandauLift n m j hj) (𝓝 0) (𝓝 0) := by
     simpa only [h0 n m j hj] using (han n m j hj).continuousAt.tendsto
-  filter_upwards [hgauge n m hm n le_rfl, ht.eventually (hgauge n m hm j hj), hexp n m hm,
+  filter_upwards [hgauge n m hm n le_rfl, ht.eventually (hgauge n m hm j hj), hexp n m,
     hcrit n m, hexpL n m j hj,
     P.eventually_mem_regularFields_levelMinimiserField hm le_rfl (half_pos ha₁)]
     with B ⟨u₁, hu₁, h₁⟩ ⟨u₃, hu₃, h₃⟩ hUexp hUcrit hBexp hreg

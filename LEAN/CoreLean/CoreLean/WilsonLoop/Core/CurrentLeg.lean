@@ -107,7 +107,7 @@ theorem eventually_levelCurrent_eq_current_expField [ConnectedSpace G.carrier] :
               (planeWaveAverage _ q b))).toConfig.cast (P.size_eq_N0_levelSeq n m j hj))) := by
   filter_upwards [eventually_toConfig_expField_landauLift] with P hexp n m j hj q
   filter_upwards [(tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace)
-    q).eventually (hexp n m (P.admitsStep_chainScales n m))] with b hb
+    q).eventually (hexp n m)] with b hb
   rw [levelCurrent_eq_projForm1L2_current, levelUnitData_U, windowConfig, ← hb]
   rfl
 
@@ -208,7 +208,7 @@ theorem eventually_windowCurrentLeg_planeWaveField [ConnectedSpace G.carrier] :
       curvaturePairing (LieSpace G.lieInput_of_compactSpace) A δ = 0 := by
     intro δ hδ
     unfold A
-    have hd : curvaturePairing _ D δ = 0 := hcrit n m (P.admitsStep_chainScales n m) B δ hδ
+    have hd : curvaturePairing _ D δ = 0 := hcrit n m B δ hδ
     rw [map_smul, LinearMap.smul_apply, hd, smul_zero]
   refine ext_inner_right ℝ fun Y ↦ ?_
   apply mul_left_cancel₀ (pow_ne_zero 4 (SequenceAverages.a0_pos (P.levelSeq n m n le_rfl)).ne')

@@ -166,22 +166,6 @@ end ZeroCouplingSetting
 
 /-! ### The configuration in the Landau gauge -/
 
-/-- **`U_{j+1}(B)` has its values in `G`**, in the regime, on every torus of the chain which admits
-the step `n + 1`, at every level `j + 1 ≤ n + 1`, for the real fields `B` near `0`: it is the
-transform of the moved minimiser, a gauge field with values in `G`, by a gauge transformation with
-values in `G` (`eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig`). -/
-theorem eventually_isGField_levelLandauConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
-        ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.levelLandauConfig n m j hj B) := by
-  filter_upwards [eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig] with P hP n m hm j hj
-  filter_upwards [hP n m hm j hj] with B ⟨u, hu, hB⟩
-  have e : P.levelLandauConfig n m j hj B =
-      (P.levelMinimiser n m j hj B).gauge fun x ↦ (u x)⁻¹ := by
-    rw [hB, RelativeAverage.gauge_gauge_inv]
-  rw [e]
-  exact (GField.isGField_toConfig _).gauge_of_mem fun x ↦ G.carrier.inv_mem (hu x)
-
 /-- **`U_{j+1}(B)` is invariant under the lifts of the translations which fix `B`** (Supplement
 `S-lem:top-taylor`(i), the paragraph before it: "`U(τ)` is invariant under the translations of
 `T^{(k)}` which fix `B`"): in the regime, on every torus of the chain, at every level
@@ -313,9 +297,10 @@ theorem eventually_sum_log_levelNormalisation_chainLandauConfig_eq_add
                     blochCurrentTerm ρZ ρY ψ₀ h Dbar Qs
                       (fun j O ↦ if hj : j ≤ n then P.levelBlochLogNormalisation n m j hj (φ j) ψ₀
                         (P.chainLandauConfig n m B) O else 0) j O) := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
-    eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hinv hU hR n m hm
-  filter_upwards [hinv n m n le_rfl, hU n m hm n le_rfl, eventually_all.2 (hR n m hm)]
+  filter_upwards [eventually_act_levelLandauConfig_eq_self,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hinv hR n m hm
+  filter_upwards [hinv n m n le_rfl, P.eventually_isGField_levelLandauConfig n m n le_rfl,
+    eventually_all.2 (hR n m hm)]
     with B hinv hU hR H _ _ φ ψ₀ hφ hB Zs Ys _ _ _ _ _ _ ρZ ρY h Dbar Qs
   refine P.sum_log_levelNormalisation_eq_add φ ψ₀ hU (fun j y hy ↦ ?_) (fun j ↦ (hR j).1)
     (fun j ↦ (hR j).2) (fun j ↦ (hR j).3) (fun j ↦ (hR j).4) ρZ ρY h Dbar Qs

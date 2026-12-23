@@ -180,27 +180,23 @@ Supplement `S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k` holo
 Core `lem:average-domain`(ii)): in the regime, on every torus of the chain for the step `n + 1`
 and at every level `i ≤ n + 1`, the averaged configuration `M^i(U(B))` tends to `1` as the real
 field `B` of `T^{(n+1)}` tends to `0`.  The Landau-gauge field of the rows is holomorphic at `0`
-with the value `0` (`exists_trivialLandauField_spec`), so `M^i` of the configuration of the rows
+with the value `0` (`backgroundField_zero`), so `M^i` of the configuration of the rows
 `Y` is holomorphic at `Y = 0`, where it is `1` (`MultiscaleAverages.analyticAt_Mpow_inBall_apply`,
 `Mpow_inBall_one`), and the rows of `B` tend to `0` with `B`. -/
-theorem eventually_tendsto_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
+theorem eventually_tendsto_Mpow_chainLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ i ≤ n + 1,
       Tendsto (fun B ↦ Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT
         (P.chainScales n m).k (Average.InBall P.r) Average.logU
           (P.towerConfig n m (P.chainLandauConfig n m B)) i) (𝓝 0) (𝓝 1) := by
-  obtain ⟨Mc, _, _, hspec⟩ := exists_trivialLandauField_spec G.lieInput_of_compactSpace
-    G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
-    with P hMc n m i hi
+  refine .of_forall fun P n m i hi ↦ ?_
   set D := P.chainTorus n m
-  obtain ⟨⟨han, h0, -⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
   -- the averaged configuration of the configuration in the Landau gauge of the rows `Y`
   let W : (LBond D.toSeqDom → Mat) → Config N (P.levelSize n m 0) := fun Y ↦
     P.towerConfig n m ((trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace Y).cast
       D.size_eq_N0.symm)
   have hW : ∀ σ w, AnalyticAt ℂ (fun Y ↦ ((W Y σ w : GLN) : Mat)) 0 :=
-    P.analyticAt_towerConfig_trivialLandauConfig n m n le_rfl han
-  have hW1 : W 0 = 1 := P.towerConfig_trivialLandauConfig_zero n m n le_rfl h0
+    P.analyticAt_towerConfig_trivialLandauConfig n m n le_rfl
+  have hW1 : W 0 = 1 := P.towerConfig_trivialLandauConfig_zero n m n le_rfl
   have hM1 : Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
       (Average.InBall P.r) Average.logU (W 0) i = 1 := by
     rw [hW1, Mpow_inBall_one (show i ≤ (P.chainScales n m).k from hi)]
@@ -238,7 +234,7 @@ plaquettes of the averaged configuration `M^i(U(B))` are within `c` of `1` for t
 `B` of `T^{(n+1)}` near `0`: the averaged configurations tend to `1`
 (`eventually_tendsto_Mpow_chainLandauConfig`) and the plaquettes are continuous in the
 configuration (`eventually_hs_plaq_sub_one_le_nhds_one`). -/
-theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le [ConnectedSpace G.carrier] :
+theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ i ≤ n + 1, ∀ c > (0 : ℝ),
       ∀ᶠ B in 𝓝 0, ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius
         (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
@@ -255,7 +251,7 @@ composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is the comp
 (`eventually_isGField_levelLandauConfig`) and the plaquettes of its averages are near `1`
 (`eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le`), so that the steps preserve the
 `𝔤`-valued forms (`ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep`). -/
-theorem eventually_seqComp_chainLevelStep_chainLandauConfig [ConnectedSpace G.carrier] :
+theorem eventually_seqComp_chainLevelStep_chainLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1, seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j =
           LieSpace.compressForm1L2 G.lieInput_of_compactSpace
@@ -264,10 +260,9 @@ theorem eventually_seqComp_chainLevelStep_chainLandauConfig [ConnectedSpace G.ca
                 (Average.InBall P.r) Average.logU
                   (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
   obtain ⟨c, hc, hseq⟩ := ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep (G := G) (L := L)
-  filter_upwards [eventually_isGField_levelLandauConfig,
-    eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hG hplaq n m
-  have hm := P.admitsStep_chainScales n m
-  filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun i : Fin (n + 1) ↦
+  filter_upwards [eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hplaq n m
+  filter_upwards [P.eventually_isGField_levelLandauConfig n m n le_rfl,
+    eventually_all.2 fun i : Fin (n + 1) ↦
     hplaq n m i (by omega) c hc] with B hGB hB j hj
   exact hseq P n m _ hGB j hj fun i hi ↦ hB ⟨i, by omega⟩
 

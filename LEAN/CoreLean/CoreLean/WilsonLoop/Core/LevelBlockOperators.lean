@@ -209,16 +209,14 @@ theorem levelBlochLogNormalisation_chainLandauConfig (n m : ℕ) (j : Fin (n + 1
 /-- **The map of the central bonds of the level is analytic in `B` at `0`** (Core,
 `lem:unit-average-bond`(i): the maps `L q_c` are analytic in the configuration near `1`,
 `analyticAt_unitQcLie_levelUnitData`, and `U(B)` is analytic, `1` at `0`,
-`eventually_analyticAt_chainLandauConfig`; `analyticAt_unitCentralMap_of_forall`). -/
-theorem eventually_analyticAt_levelCentralOperator [ConnectedSpace G.carrier] :
+`analyticAt_chainLandauConfig`; `analyticAt_unitCentralMap_of_forall`). -/
+theorem eventually_analyticAt_levelCentralOperator :
     ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelCentralOperator n m j) 0 := by
-  filter_upwards [analyticAt_unitQcLie_levelUnitData, eventually_isGField_levelLandauConfig,
-    eventually_analyticAt_chainLandauConfig] with P hq hG hA n m j
-  have hm := P.admitsStep_chainScales n m
+  filter_upwards [analyticAt_unitQcLie_levelUnitData] with P hq n m j
   exact analyticAt_unitCentralMap_of_forall
-    (hq n m j j.is_le (P.chainLandauConfig n m) 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦
-      hB σ w) (hA n m).1 (hA n m).2)
+    (hq n m j j.is_le (P.chainLandauConfig n m) 0 (P.eventually_isGField_chainLandauConfig n m)
+      (P.chainLandauConfig_zero n m) (P.analyticAt_chainLandauConfig n m))
 
 /-! ### The operators at `B = 0` -/
 

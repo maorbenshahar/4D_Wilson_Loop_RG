@@ -64,8 +64,7 @@ theorem eventually_isLeast_curvatureEnergy_fderiv_landauLift [ConnectedSpace G.c
   rw [P.chainScales_L, Nat.cast_pow] at hB
   refine ⟨⟨_, hB, rfl⟩, ?_⟩
   rintro _ ⟨A, hA, rfl⟩
-  have hmin := (isMinOn_curvatureEnergy_iff (avg P n m) _).2
-    (hcrit n m (P.admitsStep_chainScales n m) B)
+  have hmin := (isMinOn_curvatureEnergy_iff (avg P n m) _).2 (hcrit n m B)
   exact hmin (show avg P n m A = _ from smul_right_injective _
     (pow_ne_zero _ (Nat.cast_ne_zero.2 P.odd_L.pos.ne')) (hA.trans hB.symm))
 
