@@ -32,6 +32,8 @@ space, and proves the two identities on which the averages of higher order rest:
 * `blockLineAverage_bondGradient`: `Q(id) dλ = (2r + 1)⁻¹ d Q'(id) λ`.
 * `blockLineAverage_blockLineAverage`: the composition of two straight averages is the straight
   average over the product blocks.
+* `blockLineAverage_formCast`, `bondGradient_comp_cast`, `norm_formCast`: the straight average, the
+  gradient and the supremum norm under a transport.
 
 ## Implementation notes
 
@@ -194,6 +196,24 @@ def formCast {n' : ℕ} (h : n = n') : (Fin 4 × Site n → E) ≃ₗ[ℝ] (Fin 
 @[simp]
 theorem formCast_apply {n' : ℕ} (h : n = n') (A : Fin 4 × Site n → E) (b : Fin 4 × Site n') :
     formCast E h A b = A (b.1, b.2.cast h.symm) :=
+  rfl
+
+/-- The transport back is the inverse of the transport, so that `LinearEquiv.apply_symm_apply` and
+`LinearEquiv.symm_apply_apply` cancel the two. -/
+theorem formCast_symm {n' : ℕ} (h : n = n') : (formCast E h).symm = formCast E h.symm :=
+  rfl
+
+/-- The gradient of a transported function is the transported gradient. -/
+theorem bondGradient_comp_cast {n' : ℕ} (h : n = n') (l : Site n → E) :
+    bondGradient E (fun x : Site n' ↦ l (x.cast h.symm)) = formCast E h (bondGradient E l) := by
+  subst h
+  rfl
+
+/-- The supremum norm of the `1`-forms does not see a transport. -/
+@[simp]
+theorem norm_formCast {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℝ F] {n' : ℕ} [NeZero n]
+    [NeZero n'] (h : n = n') (A : Fin 4 × Site n → F) : ‖formCast F h A‖ = ‖A‖ := by
+  subst h
   rfl
 
 /-- The straight average of a transported form is the straight average around the sites transported

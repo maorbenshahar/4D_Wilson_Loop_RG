@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlockLineAverage
-import CoreLean.WilsonLoop.Core.MomentumMinimalInner
+import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 import CoreLean.WilsonLoop.Core.PolarisationFourier
 import CoreLean.WilsonLoop.Core.SymbolForm
 
@@ -17,8 +17,8 @@ positive bonds with values in any real vector space.
 
 * `sum_inner_bondGradient`: it is the transpose of the gradient.
 * `sum_bondDivergence_eq_zero`: its values have the mean zero.
-* `bondDivergence_comp`, `bondDivergence_formCast`, `bondGradient_comp_cast`: the additive maps of
-  the values, and the transports along an equality of sizes.
+* `bondDivergence_comp`, `bondDivergence_formCast`: the additive maps of the values, and the
+  transports along an equality of sizes.
 * `hat_bondDivergence`, `bondDivergence_planeWaveField`: it multiplies the transform by the
   conjugate gradient symbol.
 
@@ -67,12 +67,6 @@ theorem bondDivergence_comp {N F : Type*} [AddCommGroup N] [Module ℝ N] [FunLi
 /-- The divergence of a transported field is the transported divergence. -/
 theorem bondDivergence_formCast {n' : ℕ} (h : n = n') (A : Fin 4 × Site n → M) (x : Site n') :
     bondDivergence M (formCast M h A) x = bondDivergence M A (x.cast h.symm) := by
-  subst h
-  rfl
-
-/-- The gradient of a transported function is the transported gradient. -/
-theorem bondGradient_comp_cast {n' : ℕ} (h : n = n') (l : Site n → M) :
-    bondGradient M (fun x : Site n' ↦ l (x.cast h.symm)) = formCast M h (bondGradient M l) := by
   subst h
   rfl
 

@@ -2,7 +2,7 @@ import CoreLean.SFOneLayerTorus
 import CoreLean.WilsonLoop.Core.FibreMinimiserUnique
 import CoreLean.WilsonLoop.Core.KernelSymbol
 import CoreLean.WilsonLoop.Core.MinimalSymbolBound
-import CoreLean.WilsonLoop.Core.MomentumMinimalInner
+import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 import CoreLean.WilsonLoop.Core.MomentumSigma
 
 /-!
@@ -279,7 +279,8 @@ theorem Del0_le_nsq_aliasDsym (l : box r) : Del0 p ≤ nsq (aliasDsym r p l) := 
 
 /-- A summable majorant for both multipliers in `S-lem:gauge-parameter`.
 Writing `P = ∏ (1 + |mμ|)`, we have `√P ≤ 1 + Δ`, so the bound on `u` gives
-`P^(-3/2)` even after differentiation. -/
+`P^(-3/2)` even after differentiation.  The exponent `-3/2` is written as `-1 - (1 - α)/4` at
+`α = -1`, the form in which `sum_box_prod_le_aliasZeta_pow` sums it over the aliases. -/
 private theorem alias_decay_le (hp : ∀ μ, |p μ| ≤ π) (hp0 : p ≠ 0) (l : box r) :
     (1 + √(nsq (aliasDsym r p l))) * |uk (2 * r + 1) (shift p l)| /
         (aliasGaugeMass r p * nsq (aliasDsym r p l) ^ 2) ≤

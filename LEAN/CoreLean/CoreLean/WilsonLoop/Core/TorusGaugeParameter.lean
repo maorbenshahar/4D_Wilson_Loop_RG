@@ -474,7 +474,10 @@ theorem exists_norm_gaugeParameter_le_scalar :
       (mem_univ b.1)
 
 /-- **The constant of `S-lem:gauge-parameter`**, which depends on nothing: neither on the scales,
-nor on the momentum, nor on the space of the values. -/
+nor on the momentum, nor on the space of the values.  It is not explicit: it is twice a constant
+chosen (`Exists.choose`) from the bound for the scalar fields
+(`exists_norm_gaugeParameter_le_scalar`), and only `gaugeParameterBound_nonneg` and
+`norm_gaugeParameter_le` are known about it. -/
 def gaugeParameterBound : ℝ :=
   2 * exists_norm_gaugeParameter_le_scalar.choose
 
