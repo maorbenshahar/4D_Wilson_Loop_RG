@@ -1270,6 +1270,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Strong
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
