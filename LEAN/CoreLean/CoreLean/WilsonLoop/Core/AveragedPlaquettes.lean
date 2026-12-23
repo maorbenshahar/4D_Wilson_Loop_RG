@@ -2,10 +2,10 @@ import CoreLean.ActionTorus
 import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 import CoreLean.WilsonLoop.Core.CellCentreDistance
+import CoreLean.WilsonLoop.Core.Circulation
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
-import CoreLean.WilsonLoop.Lattice.Circulation
 
 /-!
 # The plaquettes of an averaged field
@@ -181,24 +181,6 @@ theorem sum_norm_bondCurvature_smul_blockLineAverage_sq_le
       ∑ a ∈ range k, ∑ b ∈ range k, f (z + a • unit n μ + b • unit n ν)),
     count, nsmul_eq_mul, Nat.cast_pow, inv_mul_cancel_left₀]
   positivity
-
-omit [NormedSpace ℝ E] in
-/-- The half sum in `curvatureEnergy` counts each plane once, as in Core `eq:pairing`. -/
-theorem curvatureEnergy_eq_sum_lt (A : Fin 4 × Site n → E) :
-    curvatureEnergy A = ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then
-      ∑ x, ‖bondCurvature A μ ν x‖ ^ 2 else 0 := by
-  rw [RetainedSmallField.sum_lt_half _ (fun μ ν ↦ by
-    simp only [bondCurvature_swap _ ν μ, norm_neg]) (fun μ ↦ by simp),
-    curvatureEnergy, ← mul_sum, sum_comm]
-  congr 1
-  exact sum_congr rfl fun _ _ ↦ sum_comm
-
-omit [NormedSpace ℝ E] in
-/-- The squared circulation sum over positive plaquettes equals the curvature energy
-over all ordered direction pairs with weight `1/2` (Core `eq:pairing`). -/
-theorem curlSum_eq_curvatureEnergy (A : Fin 4 × Site n → E) :
-    curlSum A = curvatureEnergy A := by
-  simp only [curlSum_eq_sum_lt, curvatureEnergy_eq_sum_lt, bondCurvature_eq_circG]
 
 /-- **The plaquettes of the straight average** (Core `lem:averaged-plaquettes`) with the
 factor `k` converting the fine spacing to the coarse one. The sums are over `μ < ν`
