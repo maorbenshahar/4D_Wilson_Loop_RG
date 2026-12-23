@@ -10,12 +10,21 @@ support of the tests is `|B'| ≤ b_k = 2c₀ r_y ϑ_k`. We use the estimate of
 `BoundaryChangeStep.norm_moveField_le` on the entire integration domain of Core
 `thm:step-identity`. Its right side is a fixed multiple of `ϑ_k` too.
 
+## Main statements
+
+* `PreCouplingConstants.eventually_stepRadius_lt` bounds the fluctuation on every
+  integration domain by any fixed positive number for small `γ`.
 * `PreCouplingConstants.eventually_stepRadius_lt_moveRadius` gives both smallness
   conditions for all tubes and steps at small `γ` ([WL] `app:constants`, stage 6).
   The numbers `O` of Core `lem:old-tests`, like `K` and `κ₁`, are fixed before `γ`.
 * `LocalisationNumbers.Holds.eventually_word_oldBackground_fibreStep_eq_sum` applies
   [WL] `lem:word-expansion` on this domain, with the real identification of Core
   `prop:action-fluctuation` on the ball given by `eq:coordinates-constant`.
+
+## References
+
+* [WL] `def:tube-parameters`, `sec:localisation-expansion`, `lem:word-expansion`, `app:constants`.
+* Core `thm:step-identity`, `prop:action-fluctuation`, `eq:coordinates-constant`.
 -/
 
 open Filter Finset PiTensorProduct
@@ -39,21 +48,19 @@ theorem ParameterConstants.TubeSetting.IsRunData.stepRadius_eq
   rw [← mul_assoc (PC.A₀ / PC.A₁), div_mul_div_cancel₀ PC.A₁_pos.ne',
     div_self PC.A₀_pos.ne', one_mul]
 
-/-- Uniformly over the tube settings and orders, the support bound for `‖B'(A)‖` is
-below the analytic and real radii for small `γ` ([WL] `sec:localisation-expansion`,
-`app:constants`). Use the same `O` as in the choice of step numbers. -/
-theorem PreCouplingConstants.eventually_stepRadius_lt_moveRadius
-    (C : PreCouplingConstants L) (O : OldTestsConstants) (P : LocalisationNumbers G r L)
-    (K : MinimiserConstants G r L) (κ₁ : ℝ) :
+/-- The support bound for `‖B'(A)‖` tends to zero uniformly over tubes and orders
+([WL] `sec:localisation-expansion`, `app:constants`). -/
+theorem PreCouplingConstants.eventually_stepRadius_lt
+    (C : PreCouplingConstants L) (O : OldTestsConstants) (x : ℝ) (hx : 0 < x) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (S : (C.toParameterConstants γ hγ).TubeSetting) (𝔇 : RunData S.cubeSystem G),
       S.IsRunData 𝔇 → ∀ n, 7 / 6 * (1 + 2 * L ^ 3 * unitConst r L) *
-        𝔇.c.historyTests.stepRadius O n < P.moveRadius K κ₁ := by
+        𝔇.c.historyTests.stepRadius O n < x := by
   let b := fun t : ℝ ↦ 7 / 6 * (1 + 2 * L ^ 3 * unitConst r L) *
     (Real.pi / 2 * (O.C₁₂ * (C.A₀ / C.A₁ * t)))
-  have hb : ∀ᶠ t in 𝓝 0, b t < P.moveRadius K κ₁ :=
+  have hb : ∀ᶠ t in 𝓝 0, b t < x :=
     (show Continuous b by unfold b; fun_prop).continuousAt.eventually
-      (gt_mem_nhds (by simpa [b] using P.moveRadius_pos K κ₁))
+      (gt_mem_nhds (by simpa [b] using hx))
   filter_upwards [ParameterConstants.TubeSetting.eventually_couplingThreshold_ref
     C.A₁ C.p₀ hb] with γ h hγ S 𝔇 h𝔇 n
   have hx := S.couplingThreshold_ref_pos C.A₀_pos C.p₀ n
@@ -66,6 +73,18 @@ theorem PreCouplingConstants.eventually_stepRadius_lt_moveRadius
       div_mul_cancel₀ _ C.A₀_pos.ne']
   rw [he]
   exact h (C.toParameterConstants γ hγ) le_rfl S n
+
+/-- Uniformly over the tube settings and orders, the support bound for `‖B'(A)‖` is
+below the analytic and real radii for small `γ` ([WL] `sec:localisation-expansion`,
+`app:constants`). Use the same `O` as in the choice of step numbers. -/
+theorem PreCouplingConstants.eventually_stepRadius_lt_moveRadius
+    (C : PreCouplingConstants L) (O : OldTestsConstants) (P : LocalisationNumbers G r L)
+    (K : MinimiserConstants G r L) (κ₁ : ℝ) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+      (S : (C.toParameterConstants γ hγ).TubeSetting) (𝔇 : RunData S.cubeSystem G),
+      S.IsRunData 𝔇 → ∀ n, 7 / 6 * (1 + 2 * L ^ 3 * unitConst r L) *
+        𝔇.c.historyTests.stepRadius O n < P.moveRadius K κ₁ :=
+  C.eventually_stepRadius_lt O _ (P.moveRadius_pos K κ₁)
 
 open Cubes CubeGrid GaugeGroup CyclicArc
 

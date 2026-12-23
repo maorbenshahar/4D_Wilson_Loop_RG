@@ -115,8 +115,9 @@ structure LocalisationNumbers (G : GaugeGroup N) [CompactSpace G.carrier] [NeZer
   c₁₂_pos : 0 < c₁₂
   C₁₉_nonneg : 0 ≤ C₁₉
   /-- The radius `a₈` for the real identification in Core `prop:action-fluctuation`.
-  It depends on the minimiser constants by `eq:coordinates-constant`, in particular
-  `16√N a₈ ≤ a₁v` and `a₈ ≤ C_pf a₁v`. -/
+  In the Core `a₈` satisfies `eq:coordinates-constant`, in particular `16√N a₈ ≤ a₁v`
+  and `a₈ ≤ C_pf a₁v`. Only positivity is recorded here. The identification (a′) on a
+  smaller ball is weaker, and the run uses only positivity. -/
   actionFluctuationRadius : MinimiserConstants G r L → ℝ
   actionFluctuationRadius_pos (K : MinimiserConstants G r L) : 0 < actionFluctuationRadius K
   /-- The data `D(K, eMc)` of the block size. -/
