@@ -5,7 +5,7 @@ import CoreLean.WilsonLoop.Core.StepBeta
 import CoreLean.WilsonLoop.Core.StepFluctIntegrable
 import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.FlowData
-import CoreLean.WilsonLoop.Core.MovedPairAnalytic
+import CoreLean.WilsonLoop.Proof.LocalisationRun
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.StepFactor
@@ -158,6 +158,16 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- `B'(A)` of a fluctuation ([WL] `sec:localisation-expansion`), inputs of `thm:inductive-step`.
   have _ :=
     @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
+  -- Choose the analytic numbers before the minimiser constants. With O fixed as in
+  -- the choice of the run, small γ puts the whole fluctuation domain inside both
+  -- radii. Intersect this eventual statement with the other conditions of app:constants.
+  have := hsimple.neZero
+  have _ := fun (Z : ZeroCouplingSetting G L) (C : PreCouplingConstants L)
+      (O : OldTestsConstants) (κ₁ : ℝ) ↦
+    let h := exists_stepLocalisationField Z.isLogRadius G.lieInput_of_compactSpace
+      Z.twentyEight_le_L
+    LocalisationNumbers.Holds.eventually_word_oldBackground_fibreStep_eq_sum.{0, 0}
+      h.choose_spec C O Z.K κ₁
   have _ := @HistoryTests.stepMoveField_apply_congr
   -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
   -- `lem:coefficients`(ii)); the line coefficients are recorded below.
