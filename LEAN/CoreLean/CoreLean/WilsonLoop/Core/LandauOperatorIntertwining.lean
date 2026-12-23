@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 
 /-!
@@ -63,10 +64,11 @@ theorem realFormLandauProjection (hD : σY.IsIntertwiningMap σX D)
     (hP : σY.IsIntertwiningMap σYb P) (hX : eX.IsUnitary σX) (hY : eY.IsUnitary σY)
     (hYb : eYb.IsUnitary σYb) (a : ℝ) :
     σY.IsIntertwiningMap σY (eY.landauProjection eX eYb D P a) := by
-  have hG := (hD.realFormConstraintLaplacian hP hX hY hYb a).ringInverse
+  have hΔ := hD.realFormConstraintLaplacian hP hX hY hYb a
+  have hG := hΔ.ringInverse
   have hPa := hP.realFormAdjoint hY hYb
   exact (isIntertwiningMap_id _).sub (hG.comp (hPa.comp
-    ((hP.comp (hG.comp (hG.comp hPa))).ringInverse.comp (hP.comp hG))))
+    ((hΔ.realFormAverageInverseSq hP hY hYb).ringInverse.comp (hP.comp hG))))
 
 /-- **`Δ_𝖺 = h + D R D^* + b Q^*Q` of intertwining maps is intertwining** (Core
 `def:operators`(iv)), for representations unitary for the extended inner products. -/

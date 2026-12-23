@@ -1216,6 +1216,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.CornerInverse
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.AverageCovariance
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
@@ -1300,6 +1301,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginD
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
@@ -1442,6 +1444,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ReQuadForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormAverageInverseSq
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBilin
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlockFormInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
@@ -1568,6 +1571,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
 import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegral
 import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageCovariance
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageMap
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch

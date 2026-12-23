@@ -174,7 +174,7 @@ def levelDeltaPOne (n m j : ℕ) : Module.End ℝ (LieSpace.L2 hG (Site (P.level
 /-- **`R(1) = 1 - G'P̃ᵀ(P̃G'²P̃ᵀ)⁻¹P̃G'` of the level `j`** (Core `def:operators`(iii)) in the
 operators of the chain at `U = 1`, with `G' = Δ'_𝖺(1)⁻¹` in the units of the levels
 (`levelDeltaPOne`); `R` does not depend on the units
-(`LinearMap.smul_comp_comp_ringInverse_comp_comp_smul`). -/
+(`LinearMap.ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul`). -/
 def levelROne (n m j : ℕ) : Module.End ℝ (LieSpace.L2 hG (Site (P.levelSize n m 0))) :=
   landauProjection (P.chainLevelGaugeAction n m 1 0) (seqComp (P.chainLevelGaugeAverage n m 1) j)
     (aseq 1 L j / (L : ℝ) ^ (2 * j))
@@ -229,14 +229,15 @@ theorem ringInverse_compressL2_DeltaP_levelSeq_one (n m j : ℕ) (hj : j ≤ n) 
 
 /-- **`R(1)` of the old sequence of the level `j` is `levelROne`** (Core `def:operators`(iii);
 `Lattices.SeqDom.IsFull.compressL2_Rs_one_eq_levels`): the scaling `a₀⁻²` of `Δ'_𝖺(1)` drops out
-(`LinearMap.smul_comp_comp_ringInverse_comp_comp_smul`). -/
+(`LinearMap.ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul`). -/
 theorem compressL2_Rs_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     compressL2 hG ((Rs (P.levelSeq n m j hj) hG (Average.InBall P.r) Average.logU 1 1
       Set.univ).restrictScalars ℝ) = P.levelROne n m j := by
   rw [(P.isFull_levelSeq n m j hj).compressL2_Rs_one_eq_levels hG Average.logU_one,
-    levelGaugeAverage_levelSeq_one, ringInverse_compressL2_DeltaP_levelSeq_one, levelROne]
-  exact congrArg (LinearMap.id - ·) (LinearMap.smul_comp_comp_ringInverse_comp_comp_smul _ _ _
-    (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne'))
+    levelGaugeAverage_levelSeq_one, P.compressL2_DeltaP_levelSeq_one n m j hj]
+  exact congrArg (LinearMap.id - ·)
+    (LinearMap.ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul
+      (inv_ne_zero (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne')) _ _)
 
 /-- **`Δ_𝖺(1)` of the old sequence of the level `j` is `a₀⁻²` times `levelDeltaAOne`** (Core
 `def:operators`(iv); `Lattices.SeqDom.IsFull.compressL2_DeltaA_one_eq_levels`,

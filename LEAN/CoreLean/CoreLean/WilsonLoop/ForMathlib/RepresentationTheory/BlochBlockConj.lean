@@ -11,16 +11,15 @@ momentum `p`).  For an invertible operator `Δ` and a map `R` which commute with
 map commutes with `T_p` are the composites of the blocks, and the block of the inverse is the
 inverse of the block.  Between orthogonal representations the blocks of adjoints are the adjoints
 of the blocks, which gives the blocks of the two sandwiches of the closed forms of the functionals
-of the levels (Supplement `S-eq:two-brackets`): the covariance `S = Q Δ⁻¹ Qᵀ` of an average
-(`IsKerIntertwining.blochBlockMap_ringInverse_conj_adjoint`) and the ghost operator `Dᵀ S⁻¹ D`
-(`IsKerIntertwining.blochBlockMap_ringInverse_adjoint_conj`).
+of the levels (Supplement `S-eq:two-brackets`): the ghost operator `Dᵀ S⁻¹ D`
+(`IsKerIntertwining.blochBlockMap_ringInverse_adjoint_conj`) and the covariance `S = Q Δ⁻¹ Qᵀ` of
+an average (`IsKerIntertwining.blochBlockMap_averageCovariance`, in
+`ForMathlib.RepresentationTheory.AverageCovariance`).
 
 ## Main statements
 
 * `Representation.IsKerIntertwining.blochBlockMap_comp_ringInverse_comp`: the block of `Q Δ⁻¹ R`
   is `Q_𝒪 Δ_𝒪⁻¹ R_𝒪`.
-* `Representation.IsKerIntertwining.blochBlockMap_ringInverse_conj_adjoint`: the block of
-  `Q Δ⁻¹ Qᵀ` is `Q_𝒪 Δ_𝒪⁻¹ Q_𝒪ᵀ`, the block `Δ_𝒪` being given in any form.
 * `Representation.IsKerIntertwining.blochBlockMap_ringInverse_adjoint_conj`: the block of
   `Dᵀ S⁻¹ D` is `D_𝒪ᵀ S_𝒪⁻¹ D_𝒪`.
 
@@ -54,17 +53,6 @@ theorem IsKerIntertwining.blochBlockMap_comp_ringInverse_comp (hΔ : ρ.IsKerInt
   rw [IsKerIntertwining.blochBlockMap_comp (IsIntertwiningMap.comp
       (IsIntertwiningMap.ringInverse hΔ) hR), hR.blochBlockMap_comp,
     hΔ.blochBlockMap_ringInverse hu]
-
-/-- **The block of `Q Δ⁻¹ Qᵀ` is `Q_𝒪 Δ_𝒪⁻¹ Q_𝒪ᵀ`**, for an invertible `Δ` and a map `Q` which
-commute with `T_p` between orthogonal representations, with the block `Δ_𝒪 = A` given in any form:
-the covariance `S = Q (h + D Dᵀ)⁻¹ Qᵀ` of an average on a block (Supplement `S-eq:two-brackets`). -/
-theorem IsKerIntertwining.blochBlockMap_ringInverse_conj_adjoint (hΔ : ρ.IsKerIntertwining ρ ψ₀ Δ)
-    (hu : IsUnit Δ) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) {Q : V →ₗ[ℝ] W}
-    (hQ : ρ.IsKerIntertwining σ ψ₀ Q) {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
-    {A : Module.End ℝ (ρ.blochBlock ψ₀ j)} (hA : blochBlockMap ρ ρ ψ₀ Δ j = A) :
-    blochBlockMap σ σ ψ₀ (Q ∘ₗ Ring.inverse Δ ∘ₗ Q.adjoint) j =
-      blochBlockMap ρ σ ψ₀ Q j ∘ₗ Ring.inverse A ∘ₗ (blochBlockMap ρ σ ψ₀ Q j).adjoint := by
-  rw [hΔ.blochBlockMap_comp_ringInverse_comp hu (hQ.adjoint hρ hσ), hA, adjoint_blochBlockMap]
 
 /-- **The block of `Dᵀ S⁻¹ D` is `D_𝒪ᵀ S_𝒪⁻¹ D_𝒪`**, for an invertible `S` and a map `D` which
 commute with `T_p` between orthogonal representations: the ghost operator of a level on a block

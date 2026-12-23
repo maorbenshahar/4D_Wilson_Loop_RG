@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
+import CoreLean.WilsonLoop.Core.FibreSymbolBlockFormInverse
 import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 
@@ -102,10 +103,8 @@ theorem HasFibreSymbol.realFormLandauOperator (hh : HasFibreSymbol l cX cX h sh)
       (translation ℂ V₀ (Fin d → ZMod (K m)) (Yb m)) (P m))
     {a : ℝ}
     (hΔ : ∀ᶠ m in l, IsUnit ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a))
-    (hM : ∀ᶠ m in l, IsUnit (P m ∘ₗ
-      Ring.inverse ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a) ∘ₗ
-      Ring.inverse ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a) ∘ₗ
-        (ℓ²[Y m]).adjoint (ℓ²[Yb m]) (P m)))
+    (hM : ∀ᶠ m in l, IsUnit ((ℓ²[Y m]).averageInverseSq (ℓ²[Yb m])
+      ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a) (P m)))
     (b : ℝ) :
     HasFibreSymbol l cX cX
       (fun m ↦ (ℓ²[X m]).landauOperator (ℓ²[Y m]) (ℓ²[Yb m]) (ℓ²[Z m]) (h m) (D m) (Q m) (P m)
@@ -119,18 +118,13 @@ theorem HasFibreSymbol.realFormLandauOperator (hh : HasFibreSymbol l cX cX h sh)
   have hPa := hP.realFormAdjoint e₀ e₀ hPi
   have hQa := hQ.realFormAdjoint e₀ e₀ hQi
   have hΔi := (hDi.and hPi).mono fun _ h ↦ h.1.realFormConstraintLaplacian_translation e₀ h.2 a
-  have hG := (hD.realFormConstraintLaplacian e₀ hP hDi hPi a).ringInverse hΔi hΔ
+  have hΔs := hD.realFormConstraintLaplacian e₀ hP hDi hPi a
+  have hG := hΔs.ringInverse hΔi hΔ
   have hGi := hΔi.mono fun _ h ↦ h.ringInverse
   -- `M = P G' G' P^*` and its inverse
-  have hMi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (Yb m)).IsIntertwiningMap
-      (translation ℂ V₀ (Fin d → ZMod (K m)) (Yb m)) (P m ∘ₗ
-        Ring.inverse ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a) ∘ₗ
-        Ring.inverse ((ℓ²[Y m]).constraintLaplacian (ℓ²[X m]) (ℓ²[Yb m]) (D m) (P m) a) ∘ₗ
-          (ℓ²[Y m]).adjoint (ℓ²[Yb m]) (P m)) := by
-    filter_upwards [hGi, hPi, hPai] with m h₁ h₂ h₃
-    exact h₂.comp (h₁.comp (h₁.comp h₃))
-  have hMinv := (((hPa.comp hG hPai).comp hG (hGi.and hPai |>.mono fun _ h ↦ h.1.comp h.2)).comp
-    hP (hGi.and hPai |>.mono fun _ h ↦ h.1.comp (h.1.comp h.2))).ringInverse hMi hM
+  have hMi := (hΔi.and hPi).mono fun _ h ↦
+    h.1.realFormAverageInverseSq_translation e₀ e₀ h.2
+  have hMinv := (hΔs.realFormAverageInverseSq e₀ e₀ hP hΔi hPi hΔ).ringInverse hMi hM
   -- `R = 1 - G' P^* M⁻¹ P G'`
   have hPGi := hGi.and hPi |>.mono fun _ h ↦ h.2.comp h.1
   have hMPGi := (hMi.and hPGi).mono fun _ h ↦ h.1.ringInverse.comp h.2

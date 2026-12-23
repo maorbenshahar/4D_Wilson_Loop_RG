@@ -254,7 +254,7 @@ The symbol is `Δ_𝖺` of the symbols (`RealForm.landauOperator`): `h(1)`, `D =
 `hasFibreSymbol_chainLevelGaugeAction_one`, `exists_hasFibreSymbol_seqComp_chainLevelStep_one`,
 `exists_hasFibreSymbol_seqComp_chainLevelGaugeAverage_one`), and the inverses of `Δ'_𝖺(1)` and
 `P_j G'² P_jᵀ`, invertible on every torus (`isUnit_levelDeltaPOne`,
-`isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`), have the inverse symbols
+`LinearMap.IsSymmetric.isUnit_averageInverseSq`), have the inverse symbols
 (`HasFibreSymbol.realFormLandauOperator`).  At every momentum the symbols form a setting of the
 Landau operators (`isLandauGaugeSetting_levelSymbols`), so the inverses of the symbols are taken
 at units, continuously (`Continuous.realFormLandauOperator`), and `g(p)` is positive definite
@@ -283,7 +283,7 @@ theorem exists_hasFibreSymbol_levelDeltaAOne (n j : ℕ) (hj : j ≤ n + 1) :
   have hb : 0 < ((L : ℝ) ^ (2 * j))⁻¹ := inv_pos.2 (P.L_pow_pos _)
   refine ⟨_, hhc.realFormLandauOperator (P.continuous_levelGaugeSymbol n 0) hQc hPc
     (fun p ↦ (hS p).isUnit_constraintLaplacian ha)
-    (fun p ↦ (hS p).isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint ha) _,
+    (fun p ↦ (hS p).isUnit_averageInverseSq ha) _,
     fun ℓ hℓ p ↦ ?_, fun p ↦ (hS p).isPosDef_landauOperator ha hb, ?_⟩
   · simp only [hhp ℓ hℓ p, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ, hQp ℓ hℓ p,
       hPp ℓ hℓ p]
@@ -299,9 +299,10 @@ theorem exists_hasFibreSymbol_levelDeltaAOne (n j : ℕ) (hj : j ≤ n + 1) :
       rw [← RealForm.extend_constraintLaplacian, ← RealForm.extendAlgHom_apply]
       exact (P.isUnit_levelDeltaPOne n m j).map _)
     (.of_forall fun m ↦ by
-      rw [← RealForm.extend_comp_ringInverse_comp_ringInverse_comp_adjoint,
+      rw [← RealForm.extend_constraintLaplacian, ← RealForm.extend_averageInverseSq,
         ← RealForm.extendAlgHom_apply]
-      exact (isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint (P.isUnit_levelDeltaPOne n m j)
+      exact (isSymmetric_constraintLaplacian.isUnit_averageInverseSq
+        (P.isUnit_levelDeltaPOne n m j)
         (P.isLandauGaugeSetting_one (m := m) hj).surjective_P).map _) _ using 2 with m
   exact RealForm.extend_landauOperator _ _ _ _ _ _ _ _ _ _
 

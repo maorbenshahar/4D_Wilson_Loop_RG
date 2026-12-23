@@ -11,7 +11,8 @@ fibrewise".  Let `Δ_m` and `Q_m` be complex operators between the fields of a f
 values in complexifications of real inner product spaces, commuting with the translations and with
 the fibre symbols `Δ(p)`, `Q(p)`.  Where `Δ_m` is invertible, the covariance of the average
 `Q_m Δ_m⁻¹ Q_m^*` (`RealForm.averageCovariance`) has the symbol `Q(p) Δ(p)⁻¹ Q(p)^*`
-(`HasFibreSymbol.realFormAverageCovariance`), and where it is itself invertible its inverse
+(`HasFibreSymbol.realFormAverageCovariance`; `HasFibreSymbol.realFormAverageInverseSq` for
+`Q_m Δ_m⁻² Q_m^*`), and where it is itself invertible its inverse
 `(Q_m Δ_m⁻¹ Q_m^*)⁻¹` (`RealForm.blockFormInverse`) has the symbol `(Q(p) Δ(p)⁻¹ Q(p)^*)⁻¹`
 (`HasFibreSymbol.realFormBlockFormInverse`).  The covariance of a family `Δ_m(q)` which depends on a
 label `q`, with a symbol in the sense of `IsTorusSymbolAlong`, has the symbol
@@ -68,6 +69,23 @@ theorem HasFibreSymbol.realFormAverageCovariance (hΔ : HasFibreSymbol l cX cX �
   have hQai := hQi.mono fun _ h ↦ h.realFormAdjoint_translation e₀ e₁
   exact ((hQ.realFormAdjoint e₀ e₁ hQi).comp (hΔ.ringInverse hΔi hΔu) hQai).comp hQ
     ((hΔi.and hQai).mono fun _ h ↦ h.1.ringInverse.comp h.2)
+
+/-- **The symbol of the average of the squared inverse `Q Δ⁻² Q^*` is that of the symbols**
+(Supplement `S-sec:symbols`, "Symbols"; the operator `Q'G'²Q'^*` of Core `def:operators`(iii),
+`RealForm.averageInverseSq`): `HasFibreSymbol.realFormAverageCovariance` for `Δ²`. -/
+theorem HasFibreSymbol.realFormAverageInverseSq (hΔ : HasFibreSymbol l cX cX Δ sΔ)
+    (hQ : HasFibreSymbol l cX cZ Q sQ)
+    (hΔi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
+      (translation ℂ V₀ (Fin d → ZMod (K m)) (X m)) (Δ m))
+    (hQi : ∀ᶠ m in l, (translation ℂ V₀ (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
+      (translation ℂ V₁ (Fin d → ZMod (K m)) (Z m)) (Q m))
+    (hΔu : ∀ᶠ m in l, IsUnit (Δ m)) :
+    HasFibreSymbol l cZ cZ
+      (fun m ↦ (ℓ²[X m, e₀]).averageInverseSq (ℓ²[Z m, e₁]) (Δ m) (Q m))
+      fun p ↦ (ℓ²[DX, e₀]).averageInverseSq (ℓ²[DZ, e₁]) (sΔ p) (sQ p) := by
+  simp only [RealForm.averageInverseSq_eq_averageCovariance]
+  exact (hΔ.comp hΔ hΔi).realFormAverageCovariance e₀ e₁ hQ (hΔi.mono fun _ h ↦ h.comp h) hQi
+    (hΔu.mono fun _ h ↦ h.mul h)
 
 /-- **The symbol of `(Q Δ⁻¹ Q^*)⁻¹` is that of the symbols** (Supplement `S-sec:symbols`,
 "Symbols": "inverses ... are taken fibrewise"; the inverse `(Q G_1 Q^*)⁻¹` in the first term

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormAverageInverseSq
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
@@ -78,13 +79,13 @@ def constraintLaplacian (eY : RealForm EY VY) (eX : RealForm EX VX) (eYb : RealF
   eY.adjoint eX D ∘ₗ D + (a : ℂ) • (eY.adjoint eYb P ∘ₗ P)
 
 /-- **The projection `R = 1 - G'P^*(PG'²P^*)⁻¹PG'` of a complexification**, `G' = Δ'_𝖺⁻¹`
-(Core `def:operators`(iii)).  Transported to the inner product spaces it is the abstract `R`
+(Core `def:operators`(iii)), with the operator `PG'²P^*` of `RealForm.averageInverseSq`.
+Transported to the inner product spaces it is the abstract `R`
 (`RealForm.toWithInner_conj_landauProjection`). -/
 def landauProjection (eY : RealForm EY VY) (eX : RealForm EX VX) (eYb : RealForm EYb VYb)
     (D : VY →ₗ[ℂ] VX) (P : VY →ₗ[ℂ] VYb) (a : ℝ) : Module.End ℂ VY :=
   LinearMap.id - Ring.inverse (eY.constraintLaplacian eX eYb D P a) ∘ₗ eY.adjoint eYb P ∘ₗ
-    Ring.inverse (P ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb D P a) ∘ₗ
-      Ring.inverse (eY.constraintLaplacian eX eYb D P a) ∘ₗ eY.adjoint eYb P) ∘ₗ
+    Ring.inverse (eY.averageInverseSq eYb (eY.constraintLaplacian eX eYb D P a) P) ∘ₗ
     P ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb D P a)
 
 /-- **The operator `Δ_𝖺 = h + D R D^* + b Q^*Q` of a complexification** (Core
@@ -114,19 +115,14 @@ theorem toWithInner_conj_constraintLaplacian (D : VY →ₗ[ℂ] VX) (P : VY →
   rfl
 
 /-- **`R` transported to the inner product spaces is the abstract `R`** of the transported maps
-(`LinearEquiv.ringInverse_conj`). -/
+(`LinearEquiv.ringInverse_conj`, `RealForm.toWithInner_conj_averageInverseSq`). -/
 theorem toWithInner_conj_landauProjection (D : VY →ₗ[ℂ] VX) (P : VY →ₗ[ℂ] VYb) (a : ℝ) :
     eY.toWithInner.conj (eY.landauProjection eX eYb D P a) =
       CoreLean.WilsonLoop.landauProjection (eY.toWithInner.arrowCongr eX.toWithInner D)
         (eY.toWithInner.arrowCongr eYb.toWithInner P) a := by
-  set G := Ring.inverse (eY.constraintLaplacian eX eYb D P a)
-  have hM : eY.toWithInner.arrowCongr eYb.toWithInner P ∘ₗ eY.toWithInner.conj G ∘ₗ
-      eY.toWithInner.conj G ∘ₗ eYb.toWithInner.arrowCongr eY.toWithInner (eY.adjoint eYb P) =
-        eYb.toWithInner.conj (P ∘ₗ G ∘ₗ G ∘ₗ eY.adjoint eYb P) :=
-    rfl
   rw [CoreLean.WilsonLoop.landauProjection, ← toWithInner_conj_constraintLaplacian,
-    LinearEquiv.ringInverse_conj, linearMap_adjoint_arrowCongr, hM,
-    LinearEquiv.ringInverse_conj]
+    ← toWithInner_conj_averageInverseSq, LinearEquiv.ringInverse_conj,
+    LinearEquiv.ringInverse_conj, linearMap_adjoint_arrowCongr]
   rfl
 
 /-- **`Δ_𝖺` transported to the inner product spaces is the abstract `Δ_𝖺`** of the transported
@@ -158,7 +154,7 @@ symbols of the operators of the levels at a momentum): the maps transported to t
 product spaces `RealForm.WithInner` form a setting `IsLandauGaugeSetting`.  Then `Δ_𝖺` is
 positive definite (`RealForm.IsLandauGaugeSetting.isPosDef_landauOperator`) and the inverses in it
 are taken at units (`RealForm.IsLandauGaugeSetting.isUnit_constraintLaplacian`,
-`RealForm.IsLandauGaugeSetting.isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`).  It is the
+`RealForm.IsLandauGaugeSetting.isUnit_averageInverseSq`).  It is the
 identities of a setting and the conditions on the kernels of the maps of the complexifications
 (`RealForm.isLandauGaugeSetting_iff`, `RealForm.IsLandauGaugeSetting.isLinearGaugeIdentities`,
 `RealForm.IsLandauGaugeSetting.landauKernelConditions`). -/
@@ -250,18 +246,15 @@ theorem isUnit_constraintLaplacian (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q
 
 omit [FiniteDimensional ℝ EZ] in
 /-- **`P G'² P^*` of a complexification is invertible** in a setting of the Landau operators, for
-`a > 0` (`isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint`). -/
-theorem isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint
-    (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) {a : ℝ} (ha : 0 < a) :
-    IsUnit (P ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb D P a) ∘ₗ
-      Ring.inverse (eY.constraintLaplacian eX eYb D P a) ∘ₗ eY.adjoint eYb P) := by
-  rw [← eYb.toWithInner.isUnit_conj_iff]
-  have h := CoreLean.WilsonLoop.isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint
+`a > 0` (Core `thm:propagators`(i); `LinearMap.IsSymmetric.isUnit_averageInverseSq`). -/
+theorem isUnit_averageInverseSq (hS : eX.IsLandauGaugeSetting eY eYb eZ D h Q P Dbar) {a : ℝ}
+    (ha : 0 < a) :
+    IsUnit (eY.averageInverseSq eYb (eY.constraintLaplacian eX eYb D P a) P) := by
+  rw [← eYb.toWithInner.isUnit_conj_iff, toWithInner_conj_averageInverseSq,
+    toWithInner_conj_constraintLaplacian]
+  exact CoreLean.WilsonLoop.isSymmetric_constraintLaplacian.isUnit_averageInverseSq
     (CoreLean.WilsonLoop.IsLandauGaugeSetting.isUnit_constraintLaplacian hS ha)
     (CoreLean.WilsonLoop.IsLinearGaugeIdentities.surjective_P hS.isLinearGaugeIdentities)
-  rw [← toWithInner_conj_constraintLaplacian, LinearEquiv.ringInverse_conj,
-    linearMap_adjoint_arrowCongr] at h
-  exact h
 
 end IsLandauGaugeSetting
 
@@ -281,26 +274,13 @@ theorem extend_constraintLaplacian (D : EY →ₗ[ℝ] EX) (P : EY →ₗ[ℝ] E
     adjoint_extendHom, ← extendHom_comp, ← extendHom_comp, extendHom_self, extendHom_self]
   exact congrArg _ (by rw [← extend_smul]; rfl)
 
-/-- **The extension of `P G'² P^*` is `P G'² P^*` of the extensions**, `G' = Δ'_𝖺⁻¹`
-(`RealForm.extend_comp_comp_adjoint` with `G'²` in the middle, `RealForm.extend_ringInverse`). -/
-theorem extend_comp_ringInverse_comp_ringInverse_comp_adjoint (D : EY →ₗ[ℝ] EX)
-    (P : EY →ₗ[ℝ] EYb) (a : ℝ) :
-    eYb.extend (P ∘ₗ Ring.inverse (CoreLean.WilsonLoop.constraintLaplacian D P a) ∘ₗ
-        Ring.inverse (CoreLean.WilsonLoop.constraintLaplacian D P a) ∘ₗ P.adjoint) =
-      eY.extendHom eYb P ∘ₗ
-        Ring.inverse (eY.constraintLaplacian eX eYb (eY.extendHom eX D) (eY.extendHom eYb P) a) ∘ₗ
-        Ring.inverse (eY.constraintLaplacian eX eYb (eY.extendHom eX D) (eY.extendHom eYb P) a) ∘ₗ
-        eY.adjoint eYb (eY.extendHom eYb P) := by
-  rw [← extend_constraintLaplacian, ← extend_ringInverse]
-  exact (eY.extend_comp_comp_adjoint eYb (_ ∘ₗ _) P).trans (by rw [extend_comp]; rfl)
-
 /-- **The extension of `R` is `R` of the extensions** (`RealForm.extend_ringInverse`,
-`RealForm.extend_comp_ringInverse_comp_ringInverse_comp_adjoint`). -/
+`RealForm.extend_averageInverseSq`). -/
 theorem extend_landauProjection (D : EY →ₗ[ℝ] EX) (P : EY →ₗ[ℝ] EYb) (a : ℝ) :
     eY.extend (CoreLean.WilsonLoop.landauProjection D P a) =
       eY.landauProjection eX eYb (eY.extendHom eX D) (eY.extendHom eYb P) a := by
-  rw [landauProjection, ← extend_comp_ringInverse_comp_ringInverse_comp_adjoint,
-    ← extend_constraintLaplacian, ← extend_ringInverse, ← extend_ringInverse, adjoint_extendHom,
+  rw [landauProjection, ← extend_constraintLaplacian, ← extend_averageInverseSq,
+    ← extend_ringInverse, ← extend_ringInverse, adjoint_extendHom,
     CoreLean.WilsonLoop.landauProjection, extend_sub, extend_id]
   simp only [← extendHom_self, ← extendHom_comp]
 
@@ -335,8 +315,8 @@ of the momentum, `Δ_𝖺` of continuous symbols is continuous where the inverse
 theorem _root_.ContinuousOn.realFormLandauOperator {s : Set T} (hh : ContinuousOn h s)
     (hD : ContinuousOn D s) (hQ : ContinuousOn Q s) (hP : ContinuousOn P s) {a : ℝ}
     (hΔ : ∀ t ∈ s, IsUnit (eY.constraintLaplacian eX eYb (D t) (P t) a))
-    (hM : ∀ t ∈ s, IsUnit (P t ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ
-      Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ eY.adjoint eYb (P t)))
+    (hM : ∀ t ∈ s, IsUnit
+      (eY.averageInverseSq eYb (eY.constraintLaplacian eX eYb (D t) (P t) a) (P t)))
     (b : ℝ) :
     ContinuousOn (fun t ↦ eX.landauOperator eY eYb eZ (h t) (D t) (Q t) (P t) a b) s := by
   have := eX.finiteDimensional_complex
@@ -346,10 +326,10 @@ theorem _root_.ContinuousOn.realFormLandauOperator {s : Set T} (hh : ContinuousO
   have hDa := (continuous_adjoint eY eX).comp_continuousOn hD
   have hPa := (continuous_adjoint eY eYb).comp_continuousOn hP
   have hQa := (continuous_adjoint eX eZ).comp_continuousOn hQ
-  have hG := ((hDa.linearMap_comp hD).add
-    ((hPa.linearMap_comp hP).const_smul (a : ℂ))).moduleEnd_ringInverse hΔ
-  have hMinv := (hP.linearMap_comp (hG.linearMap_comp
-    (hG.linearMap_comp hPa))).moduleEnd_ringInverse hM
+  have hΔc : ContinuousOn (fun t ↦ eY.constraintLaplacian eX eYb (D t) (P t) a) s :=
+    (hDa.linearMap_comp hD).add ((hPa.linearMap_comp hP).const_smul (a : ℂ))
+  have hG := hΔc.moduleEnd_ringInverse hΔ
+  have hMinv := (hΔc.realFormAverageInverseSq hP hΔ).moduleEnd_ringInverse hM
   exact (hh.add (hD.linearMap_comp ((continuousOn_const.sub (hG.linearMap_comp
     (hPa.linearMap_comp (hMinv.linearMap_comp (hP.linearMap_comp hG))))).linearMap_comp
       hDa))).add ((hQa.linearMap_comp hQ).const_smul (b : ℂ))
@@ -359,8 +339,8 @@ everywhere (`ContinuousOn.realFormLandauOperator`). -/
 theorem _root_.Continuous.realFormLandauOperator (hh : Continuous h) (hD : Continuous D)
     (hQ : Continuous Q) (hP : Continuous P) {a : ℝ}
     (hΔ : ∀ t, IsUnit (eY.constraintLaplacian eX eYb (D t) (P t) a))
-    (hM : ∀ t, IsUnit (P t ∘ₗ Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ
-      Ring.inverse (eY.constraintLaplacian eX eYb (D t) (P t) a) ∘ₗ eY.adjoint eYb (P t)))
+    (hM : ∀ t, IsUnit
+      (eY.averageInverseSq eYb (eY.constraintLaplacian eX eYb (D t) (P t) a) (P t)))
     (b : ℝ) : Continuous fun t ↦ eX.landauOperator eY eYb eZ (h t) (D t) (Q t) (P t) a b :=
   continuousOn_univ.1 (hh.continuousOn.realFormLandauOperator hD.continuousOn hQ.continuousOn
     hP.continuousOn (fun t _ ↦ hΔ t) (fun t _ ↦ hM t) b)

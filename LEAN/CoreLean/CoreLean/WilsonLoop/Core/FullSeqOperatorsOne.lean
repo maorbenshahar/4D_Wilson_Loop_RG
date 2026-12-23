@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 
 /-!
@@ -310,10 +311,9 @@ theorem compressL2_Rs_one_eq_levels (hlog : log 1 = 0) (aa : ℝ) :
     compressL2 hG ((Rs S hG inN log 1 aa Set.univ).restrictScalars ℝ) =
       LinearMap.id - Ring.inverse (compressL2 hG ((DeltaP S inN log 1 aa).restrictScalars ℝ)) ∘ₗ
         (seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p).adjoint ∘ₗ
-        Ring.inverse (seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p ∘ₗ
-          Ring.inverse (compressL2 hG ((DeltaP S inN log 1 aa).restrictScalars ℝ)) ∘ₗ
-          Ring.inverse (compressL2 hG ((DeltaP S inN log 1 aa).restrictScalars ℝ)) ∘ₗ
-          (seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p).adjoint) ∘ₗ
+        Ring.inverse (LinearMap.averageInverseSq
+          (compressL2 hG ((DeltaP S inN log 1 aa).restrictScalars ℝ))
+          (seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p)) ∘ₗ
         seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p ∘ₗ
           Ring.inverse (compressL2 hG ((DeltaP S inN log 1 aa).restrictScalars ℝ)) := by
   have hL := L_pow_ne_zero S (2 * p)

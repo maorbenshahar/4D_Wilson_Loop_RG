@@ -2,7 +2,9 @@ import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.TowerFibres
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.AverageCovariance
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageCovariance
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 
 /-!
@@ -154,16 +156,15 @@ theorem isKerIntertwining_chainCosetFeynmanOperator
   isKerIntertwining_cosetFeynmanOperator _ fun y hy ↦
     P.translate_towerConfig_towerTranslationHom (hU y hy)
 
-/-- **The covariance of the cosets at an invariant configuration commutes with `T_p`**: `Q_j`,
-`Δ̃` and their adjoints and inverses do. -/
+/-- **The covariance of the cosets at an invariant configuration commutes with `T_p`**: `Q_j` and
+`Δ̃` do (`Representation.IsKerIntertwining.averageCovariance`). -/
 theorem isKerIntertwining_cosetLevelCovariance
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
     (P.levelBondRep n m θ j).IsKerIntertwining (P.levelBondRep n m θ j) ψ₀
       (P.cosetLevelCovariance n m θ ψ₀ U j) :=
-  have hQ := isKerIntertwining_seqComp_chainLevelStep hU hj
-  IsIntertwiningMap.comp hQ (IsIntertwiningMap.comp
-    (IsIntertwiningMap.ringInverse (isKerIntertwining_chainCosetFeynmanOperator hU))
-    (IsKerIntertwining.adjoint hQ isUnitary_bondTranslationRep isUnitary_bondTranslationRep))
+  (isKerIntertwining_chainCosetFeynmanOperator hU).averageCovariance
+    (isKerIntertwining_seqComp_chainLevelStep hU hj) isUnitary_bondTranslationRep
+    isUnitary_bondTranslationRep
 
 /-- **The ghost operator of the cosets of the level `j` at an invariant configuration commutes
 with `T_p`**: `D̄_j`, `S̃_j` and the real Bloch projection do. -/
@@ -293,7 +294,7 @@ variable (θ ψ₀) in
 /-- **The covariance of the cosets is analytic** along analytic families of configurations
 through `1`: `Q_j` is (`analyticAt_seqComp_levelStep_apply`), and so is `Δ̃`
 (`analyticAt_chainCosetFeynmanOperator_apply`), invertible at `U = 1`
-(`isUnit_chainCosetFeynmanOperator_one`). -/
+(`isUnit_chainCosetFeynmanOperator_one`; `AnalyticAt.linearMap_averageCovariance`). -/
 theorem analyticAt_cosetLevelCovariance_apply
     (hV : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (h1 : V p₀ = 1) {j : ℕ}
     (hj : j ≤ n + 1)
@@ -302,11 +303,8 @@ theorem analyticAt_cosetLevelCovariance_apply
   have hQ := analyticAt_seqComp_levelStep_apply G.lieInput_of_compactSpace P.isLogRadius.pos
     P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_apply hV)
     (by rw [h1, towerConfig, Config.cast_one]) (P.le_chainScales_k m hj)
-  have hΔ := AnalyticAt.linearMap_ringInverse
-    (analyticAt_chainCosetFeynmanOperator_apply θ ψ₀ hV h1)
-    (by rw [h1]; exact isUnit_chainCosetFeynmanOperator_one θ ψ₀)
-  exact AnalyticAt.linearMap_comp hQ (AnalyticAt.linearMap_comp hΔ
-    (AnalyticAt.linearMap_adjoint hQ)) f
+  exact .linearMap_averageCovariance (analyticAt_chainCosetFeynmanOperator_apply θ ψ₀ hV h1)
+    (by rw [h1]; exact isUnit_chainCosetFeynmanOperator_one θ ψ₀) hQ f
 
 variable (θ ψ₀) in
 /-- **The ghost operator of the cosets of the level `j` is analytic** along analytic families of
@@ -333,9 +331,9 @@ end Analytic
 /-- **On a block `𝒪 ≠ ℤp` the covariance of the cosets is `S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ`**
 (`feynmanAverageCovariance` of the blocks), at a configuration fixed by `T_p` where the Feynman
 and ghost operators of the cosets are invertible: there the block of `Δ̃` is the Feynman form
-`h_𝒪 + D_𝒪 D_𝒪ᵀ` (`blochBlockMap_cosetFeynmanOperator`), and the blocks of composites, adjoints
-and inverses of maps commuting with `T_p` are the composites, adjoints and inverses of the
-blocks. -/
+`h_𝒪 + D_𝒪 D_𝒪ᵀ` (`blochBlockMap_cosetFeynmanOperator`), and the block of the covariance of an
+average of maps commuting with `T_p` is that of the blocks
+(`Representation.IsKerIntertwining.blochBlockMap_averageCovariance`). -/
 theorem blochBlockMap_cosetLevelCovariance
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1)
     (hu : IsUnit (P.chainCosetGhostOperator n m θ ψ₀ U))
@@ -350,9 +348,9 @@ theorem blochBlockMap_cosetLevelCovariance
         (P.chainGaugeInvariantHessian n m U) O)
       (blochBlockMap (P.levelBondRep n m θ 0) (P.levelBondRep n m θ j) ψ₀
         (seqComp (P.chainLevelStep n m U) j) O) :=
-  (isKerIntertwining_chainCosetFeynmanOperator hU).blochBlockMap_ringInverse_conj_adjoint hΔ
-    isUnitary_bondTranslationRep isUnitary_bondTranslationRep
-    (isKerIntertwining_seqComp_chainLevelStep hU hj) <| by
+  ((isKerIntertwining_chainCosetFeynmanOperator hU).blochBlockMap_averageCovariance hΔ
+    (isKerIntertwining_seqComp_chainLevelStep hU hj) isUnitary_bondTranslationRep
+    isUnitary_bondTranslationRep O).trans <| congrArg (LinearMap.averageCovariance · _) <| by
       rw [blochBlockMap_cosetFeynmanOperator (φ := (P.towerTranslationHom n m 0).comp θ)
         G.lieInput_of_compactSpace
         (fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)) hu hO,

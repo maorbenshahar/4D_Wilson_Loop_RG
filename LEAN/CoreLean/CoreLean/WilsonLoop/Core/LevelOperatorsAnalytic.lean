@@ -3,8 +3,9 @@ import CoreLean.SFAnalyticG
 import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 import CoreLean.WilsonLoop.Core.LevelOperators
 import CoreLean.WilsonLoop.Core.RelativeAverageReference
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.AverageCovariance
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
@@ -89,9 +90,7 @@ theorem analyticAt_feynmanLevelFunctional {D : E → Y →ₗ[ℝ] X} {h : E →
     AnalyticAt ℝ (fun t ↦ feynmanLevelFunctional (D t) (h t) (Q t) (Dbar t)) t₀ := by
   have hF := analyticAt_feynmanForm_apply hD hh
   have hS' : ∀ z, AnalyticAt ℝ (fun t ↦ feynmanAverageCovariance (D t) (h t) (Q t) z) t₀ :=
-    AnalyticAt.linearMap_comp hQ (AnalyticAt.linearMap_comp
-      (AnalyticAt.linearMap_ringInverse hF hS.isUnit_feynmanForm)
-      (AnalyticAt.linearMap_adjoint hQ))
+    .linearMap_averageCovariance hF hS.isUnit_feynmanForm hQ
   have hM : ∀ y, AnalyticAt ℝ (fun t ↦ ((Dbar t).adjoint ∘ₗ
       (feynmanAverageCovariance (D t) (h t) (Q t))⁻¹ʳ ∘ₗ Dbar t) y) t₀ :=
     AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hDbar) (AnalyticAt.linearMap_comp

@@ -24,6 +24,8 @@ configuration commute with the translations.
 
 * `IsTranslationCovariant.regularisedSchurComplement`: regularised Schur complements of
   covariant families are covariant.
+* `IsTranslationCovariant.averageCovariance`, `IsTranslationCovariant.averageInverseSq`: so are
+  the covariances of averages `Q T⁻¹ Qᵀ` and the operators `Q T⁻² Qᵀ`.
 * `ZeroCouplingSetting.liftTranslate_eq_translate_fineTranslationHom`: the lift of a
   translation of `T^{(n+1)}` translates the fine configuration.
 * `ZeroCouplingSetting.towerConfig_translate_fineTranslationHom`: the translates by `ψ_0` read
@@ -66,7 +68,7 @@ namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup _root_.CoreLean.StraightExtension MultiscaleAverages
 
-/-! ### Regularised Schur complements of covariant families -/
+/-! ### Regularised Schur complements and covariances of averages of covariant families -/
 
 section Schur
 
@@ -85,6 +87,23 @@ theorem IsTranslationCovariant.regularisedSchurComplement {M : Config N n → Mo
     IsTranslationCovariant φ ρ ρ fun U ↦ regularisedSchurComplement (M U) (D U) (P U) :=
   have hDa := hD.adjoint hσ hρ
   hM.sub (hM.comp (hD.comp ((((hDa.comp (hM.comp hD)).add hP).ringInverse).comp (hDa.comp hM))))
+
+/-- **The covariance of the average `Q T⁻¹ Qᵀ` of covariant families is covariant**
+(`LinearMap.averageCovariance`), for unitary translations. -/
+theorem IsTranslationCovariant.averageCovariance {T : Config N n → Module.End ℝ E}
+    {Q : Config N n → E →ₗ[ℝ] V} (hT : IsTranslationCovariant φ ρ ρ T)
+    (hQ : IsTranslationCovariant φ ρ σ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
+    IsTranslationCovariant φ σ σ fun U ↦ LinearMap.averageCovariance (T U) (Q U) :=
+  hQ.comp (hT.ringInverse.comp (hQ.adjoint hρ hσ))
+
+/-- **The average of the squared inverse `Q T⁻² Qᵀ` of covariant families is covariant**
+(`LinearMap.averageInverseSq`), for unitary translations. -/
+theorem IsTranslationCovariant.averageInverseSq {T : Config N n → Module.End ℝ E}
+    {Q : Config N n → E →ₗ[ℝ] V} (hT : IsTranslationCovariant φ ρ ρ T)
+    (hQ : IsTranslationCovariant φ ρ σ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
+    IsTranslationCovariant φ σ σ fun U ↦ LinearMap.averageInverseSq (T U) (Q U) := by
+  simp only [LinearMap.averageInverseSq_eq_averageCovariance]
+  exact (hT.comp hT).averageCovariance hQ hρ hσ
 
 end Schur
 
@@ -342,9 +361,9 @@ theorem isTranslationCovariant_chainCosetFeynmanOperator :
 theorem isTranslationCovariant_cosetLevelCovariance {j : ℕ} (hj : j ≤ n + 1) :
     IsTranslationCovariant ((P.fineTranslationHom n m).comp θ) (P.levelBondRep n m θ j)
       (P.levelBondRep n m θ j) fun U ↦ P.cosetLevelCovariance n m θ ψ₀ U j :=
-  have hQ := P.isTranslationCovariant_seqComp_chainLevelStep θ hj
-  hQ.comp ((P.isTranslationCovariant_chainCosetFeynmanOperator θ ψ₀).ringInverse.comp
-    (hQ.adjoint isUnitary_bondTranslationRep isUnitary_bondTranslationRep))
+  (P.isTranslationCovariant_chainCosetFeynmanOperator θ ψ₀).averageCovariance
+    (P.isTranslationCovariant_seqComp_chainLevelStep θ hj) isUnitary_bondTranslationRep
+    isUnitary_bondTranslationRep
 
 /-- **The ghost operator of the cosets `Γ̃_j = D̄_jᵀ S̃_j⁻¹ D̄_j + P₀` is covariant**, for
 `j ≤ n + 1` (Supplement `S-sec:symbols`, "Cosets"): `P₀` commutes with the translations

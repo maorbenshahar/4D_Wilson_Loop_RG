@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.LandauKernelConditions
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
@@ -94,11 +95,11 @@ def constraintLaplacian (D : Y →ₗ[𝕜] X) (P : Y →ₗ[𝕜] Ybar) (a : �
   D.adjoint ∘ₗ D + (a : 𝕜) • (P.adjoint ∘ₗ P)
 
 /-- **The projection `R = 1 - G'Pᵀ(PG'²Pᵀ)⁻¹PG'`**, `G' = Δ'_𝖺⁻¹` (Core `def:operators`(iii);
-upstream's `SequenceOperators.Rs`). -/
+upstream's `SequenceOperators.Rs`), with the operator `PG'²Pᵀ` of `LinearMap.averageInverseSq`,
+invertible where `Δ'_𝖺` is and `P` is onto (`LinearMap.IsSymmetric.isUnit_averageInverseSq`). -/
 def landauProjection (D : Y →ₗ[𝕜] X) (P : Y →ₗ[𝕜] Ybar) (a : ℝ) : Module.End 𝕜 Y :=
   LinearMap.id - Ring.inverse (constraintLaplacian D P a) ∘ₗ P.adjoint ∘ₗ
-    Ring.inverse (P ∘ₗ Ring.inverse (constraintLaplacian D P a) ∘ₗ
-      Ring.inverse (constraintLaplacian D P a) ∘ₗ P.adjoint) ∘ₗ
+    Ring.inverse (LinearMap.averageInverseSq (constraintLaplacian D P a) P) ∘ₗ
     P ∘ₗ Ring.inverse (constraintLaplacian D P a)
 
 /-- **The operator `Δ_𝖺 = h + D R Dᵀ + b QᵀQ`** on the `1`-forms (Core `def:operators`(iv), with
@@ -183,18 +184,6 @@ theorem landauProjection_constraintLaplacian (hΔ : IsUnit (constraintLaplacian 
   simp only [landauProjection, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply, hG,
     hy, map_zero, sub_zero]
 
-/-- **`P G'² Pᵀ` is invertible** where `Δ'_𝖺` is invertible and `P` is onto: it is `B Bᵀ` for
-`B = P G'`, which is onto, `G' = Δ'_𝖺⁻¹` being symmetric (`LinearMap.isUnit_self_comp_adjoint`). -/
-theorem isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint
-    (hΔ : IsUnit (constraintLaplacian D P a)) (hP : Function.Surjective P) :
-    IsUnit (P ∘ₗ Ring.inverse (constraintLaplacian D P a) ∘ₗ
-      Ring.inverse (constraintLaplacian D P a) ∘ₗ P.adjoint) := by
-  set G := Ring.inverse (constraintLaplacian D P a)
-  have hGa : G.adjoint = G := isSymmetric_constraintLaplacian.ringInverse.adjoint_eq
-  have hB : Function.Surjective (P ∘ₗ G) :=
-    hP.comp ((Module.End.isUnit_iff G).1 hΔ.ringInverse).surjective
-  simpa only [adjoint_comp, hGa, LinearMap.comp_assoc] using isUnit_self_comp_adjoint hB
-
 /-- **`R` is the orthogonal projection onto `Δ'_𝖺(ker P)`** where `Δ'_𝖺` is invertible and `P` is
 onto (Core `def:operators`(iii)): `R = 1 - Bᵀ(BBᵀ)⁻¹B` for `B = P G'`, the orthogonal projection
 onto `ker B = G'⁻¹(ker P) = Δ'_𝖺(ker P)`
@@ -206,9 +195,10 @@ theorem landauProjection_eq_starProjection (hΔ : IsUnit (constraintLaplacian D 
   set Δ := constraintLaplacian D P a
   set G := Ring.inverse Δ
   have hGa : G.adjoint = G := isSymmetric_constraintLaplacian.ringInverse.adjoint_eq
-  have hB : IsUnit ((P ∘ₗ G) ∘ₗ (P ∘ₗ G).adjoint) := by
-    simpa only [adjoint_comp, hGa, LinearMap.comp_assoc] using
-      isUnit_comp_ringInverse_comp_ringInverse_comp_adjoint hΔ hP
+  have hM : Δ.averageInverseSq P = (P ∘ₗ G) ∘ₗ (P ∘ₗ G).adjoint :=
+    isSymmetric_constraintLaplacian.averageInverseSq_eq_comp_adjoint P
+  have hB : IsUnit ((P ∘ₗ G) ∘ₗ (P ∘ₗ G).adjoint) :=
+    hM ▸ isSymmetric_constraintLaplacian.isUnit_averageInverseSq hΔ hP
   have hker : ker (P ∘ₗ G) = (ker P).map Δ := by
     ext y
     simp only [mem_ker, LinearMap.comp_apply, Submodule.mem_map]
@@ -217,7 +207,7 @@ theorem landauProjection_eq_starProjection (hΔ : IsUnit (constraintLaplacian D 
     rwa [← LinearMap.comp_apply G, ← Module.End.mul_eq_comp, Ring.inverse_mul_cancel _ hΔ,
       one_apply_eq_self]
   have key : landauProjection D P a = ((ker (P ∘ₗ G)).starProjection : Y →ₗ[𝕜] Y) := by
-    rw [← id_sub_adjoint_comp_ringInverse_comp_eq_starProjection _ hB, landauProjection]
+    rw [← id_sub_adjoint_comp_ringInverse_comp_eq_starProjection _ hB, ← hM, landauProjection]
     simp only [adjoint_comp, hGa, LinearMap.comp_assoc, G, Δ]
   simp only [key, hker]
 

@@ -43,7 +43,7 @@ restrictions to the fine pairs above it.
   covariance and the ghost operator of the fine cosets of a level are `S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ`
   and `D̄_jᵀ S⁻¹ D̄_j` of the coarse blocks (the coarse analogues of
   `blochBlockMap_cosetLevelCovariance`, `blochBlockMap_cosetLevelGhostOperator`, through
-  `Representation.IsKerIntertwining.blochBlockMap_ringInverse_conj_adjoint` and
+  `Representation.IsKerIntertwining.blochBlockMap_averageCovariance` and
   `Representation.IsKerIntertwining.blochBlockMap_ringInverse_adjoint_conj`).
 * `ZeroCouplingSetting.levelBlochFeynmanFunctional_comp_eq_sum`: **the functional of a level on a
   coarse pair `𝒪 ≠ ℤ(ψ₀ ∘ φ)` is the sum of its restrictions to the fine pairs above it**, the
@@ -218,8 +218,8 @@ theorem blochBlockMap_comp_cosetLevelCovariance
           (ψ₀.compAddMonoidHom φ) (P.chainGaugeInvariantHessian n m U) O) :=
     blochBlockMap_comp_cosetFeynmanOperator G.lieInput_of_compactSpace φ
       (fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)) hu hO
-  exact hΔk.blochBlockMap_ringInverse_conj_adjoint hΔ isUnitary_bondTranslationRep
-    isUnitary_bondTranslationRep hQ hΔb
+  exact (hΔk.blochBlockMap_averageCovariance hΔ hQ isUnitary_bondTranslationRep
+    isUnitary_bondTranslationRep O).trans (congrArg (LinearMap.averageCovariance · _) hΔb)
 
 /-- **On a coarse pair `𝒪 ≠ ℤ(ψ₀ ∘ φ)` the ghost operator of the fine cosets of the level `j` is
 `D̄_{j,𝒪}ᵀ S̃_{j,𝒪}⁻¹ D̄_{j,𝒪}`** of the coarse blocks, at a configuration fixed by the fine
