@@ -1208,6 +1208,7 @@ import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
 import CoreLean.WilsonLoop.Core.WalkParametersStatement
 import CoreLean.WilsonLoop.Core.WalkTermFamily
 import CoreLean.WilsonLoop.Core.WalkTermFamilyProduct
+import CoreLean.WilsonLoop.Core.WalkTermFamilyReal
 import CoreLean.WilsonLoop.Core.WallConnectedSets
 import CoreLean.WilsonLoop.Core.WallGraph
 import CoreLean.WilsonLoop.Core.WeightedPairingStar
