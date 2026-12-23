@@ -172,30 +172,28 @@ theorem levelLayerAverageAt_one (n m j : ℕ) (hj : j ≤ n) :
     (((P.isFull_levelSeq n m j hj).lbondL2 h𝔤).apply_symm_apply _)
 
 /-- **The fibre symbol of the average at the trivial configuration** (Supplement
-`S-sec:symbols`). The output relabelling cancels the transport of the output chart.
-The only change in the composite symbol is the scalar `L^(-2j)`. -/
-theorem exists_hasFibreSymbol_levelLayerAverageAt_one (n j : ℕ) (hj : j ≤ n) :
-    ∃ q : EuclideanSpace ℝ (Fin 4) →
-        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
-          (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
-      Continuous q ∧ MomentumPeriodic q ∧
-      HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.levelBondChart n m j hj)
-        (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
-          (cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-          (P.levelLayerAverageAt n m j hj 1)) q := by
-  obtain ⟨q, hq, hcont, hper, _⟩ :=
-    P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j (hj.trans n.le_succ)
-  let r := ((L : ℝ) ^ (2 * j))⁻¹
-  refine ⟨fun p ↦ (r : ℂ) • q p, hcont.const_smul (r : ℂ),
-    fun ℓ hℓ p ↦ congrArg ((r : ℂ) • ·) (hper ℓ hℓ p), ?_⟩
+`S-sec:symbols`), in the units of the levels: `L^{2j} Q(1)`, read on the unit lattice, has the
+symbol of the composite of the steps.  The output relabelling cancels the transport of the output
+chart. -/
+theorem hasFibreSymbol_smul_levelLayerAverageAt_one {n j : ℕ} (hj : j ≤ n)
+    {q : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
+    (hq : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m j (hj.trans n.le_succ))
+      (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+        (cellForm (Fin 4 × Site (P.levelSize n m j))) (seqComp (P.chainLevelStep n m 1) j)) q) :
+    HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.levelBondChart n m j hj)
+      (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+        (cellForm (Fin 4 × Site (P.levelFineSize n m j)))
+        ((L : ℝ) ^ (2 * j) • P.levelLayerAverageAt n m j hj 1)) q := by
   filter_upwards [hq] with m hm k
-  rw [← hm, P.levelBondChart_eq_map_towerBondChart n m j hj,
-    levelLayerAverageAt_one, map_smul, ← Complex.coe_smul, blochFibre_smul,
+  rw [← hm, P.levelBondChart_eq_map_towerBondChart n m j hj, levelLayerAverageAt_one, smul_smul,
+    mul_inv_cancel₀ (P.L_pow_pos _).ne', one_smul,
     RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m j)))]
   simp only [levelUnitForm1L2, LieSpace.castForm1L2, LinearIsometryEquiv.piLpCongrLeft_symm,
     RealForm.piLp_extendHom_piLpCongrLeft]
-  refine congrArg ((r : ℂ) • ·) (LinearMap.ext fun f ↦ ?_)
+  refine LinearMap.ext fun f ↦ ?_
   rw [blochFibre_apply, blochFibre_apply, blochRestrict_map]
   simp only [LinearMap.comp_apply, Equiv.symm_symm]
   congr 1
@@ -223,8 +221,10 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : 
   obtain ⟨m', hm', hc⟩ := (hlarge.and (hK.eventually_gt_atTop (2 * (R + L ^ (n + 1))))).exists
   have hS := hlarge.mono fun m hm ↦ P.isDecimatedBondLocalStencil_bareLevelLayerAverage
     (m := m) (m' := m') hj hm hm' hc
-  obtain ⟨q, hcont, hper, hq⟩ := P.exists_hasFibreSymbol_levelLayerAverageAt_one n j hj
-  refine ⟨{ f₀ := q, g₁ := _, g₁' := _, g₁₀ := _, g₂ := _ }, {
+  obtain ⟨q, hq, hcont, hper, -⟩ :=
+    P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j (hj.trans n.le_succ)
+  let r := ((L : ℝ) ^ (2 * j))⁻¹
+  refine ⟨{ f₀ := fun p ↦ (r : ℂ) • q p, g₁ := _, g₁' := _, g₁₀ := _, g₂ := _ }, {
     isComplexification_left := fun m ↦ isComplexification_bondTranslationRep
       (P.towerTranslationHom n m 0) _
     isComplexification_right := fun m ↦ isComplexification_bondTranslationRep
@@ -238,6 +238,10 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : 
       (fun m ↦ bareMapFamily h𝔤 (P.levelLayerAverageAt n m j hj)) hS
       (P.analyticAt_bareLevelLayerAverage n m' j hj).contDiffAt _ _ }⟩
   simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
-  exact hq.isTorusSymbolAlong_of_continuousOn hper {0} hcont.continuousOn
+  have ht := ((P.hasFibreSymbol_smul_levelLayerAverageAt_one hj hq).smul
+    (r : ℂ)).isTorusSymbolAlong_of_continuousOn (fun ℓ hℓ p ↦ congrArg ((r : ℂ) • ·) (hper ℓ hℓ p))
+      {0} (hcont.const_smul (r : ℂ)).continuousOn
+  refine ht.congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
+  rw [Complex.coe_smul, ← map_smul, smul_smul, inv_mul_cancel₀ (P.L_pow_pos _).ne', one_smul]
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
