@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+import CoreLean.WilsonLoop.Core.BoxChartCritical
 import CoreLean.WilsonLoop.Core.BoxFreeBonds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
@@ -385,6 +386,9 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
             Cd * (S.M : ℝ) ^ 5 := by
   -- Expand at the background V^r_Λ.
   have _ := @Label.DenominatorHyp.hasBoxBackground
+  -- The unweighted action has no linear term there, by prop:box-background(iii).
+  have _ := @Label.hasFDerivAt_freeAction_boxChartField
+  have _ := @Label.hasDerivAt_freeAction_boxChartField
   -- “The exponent” in `prop:box-denominator`. Integrate DF along [0, B] for |F(B)| ≤ 2 C_G D r⋆.
   have _ := @Convex.norm_image_sub_le_of_norm_fderiv_single_le.{0, 0, 0, 0}
   -- The same estimate with derivatives within a convex part of the chart.

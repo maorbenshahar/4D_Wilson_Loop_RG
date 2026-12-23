@@ -150,6 +150,7 @@ import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+import CoreLean.WilsonLoop.Core.BoxChartCritical
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
@@ -332,6 +333,7 @@ import CoreLean.WilsonLoop.Core.EvaluationRoots
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 import CoreLean.WilsonLoop.Core.ExpFieldChart
+import CoreLean.WilsonLoop.Core.ExpFieldCritical
 import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.FaceSpread
