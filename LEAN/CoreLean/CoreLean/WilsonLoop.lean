@@ -151,6 +151,7 @@ import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.CarriedStep
 import CoreLean.WilsonLoop.Core.CellCentreDistance
+import CoreLean.WilsonLoop.Core.CellsOn
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.CentralJacobian
@@ -759,6 +760,7 @@ import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.Core.RegionBounds
 import CoreLean.WilsonLoop.Core.RegionBoxBonds
+import CoreLean.WilsonLoop.Core.RegionCells
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularDataClosed
 import CoreLean.WilsonLoop.Core.RegularDataPerturbation
