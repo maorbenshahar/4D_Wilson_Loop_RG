@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
-import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
@@ -492,15 +491,13 @@ theorem eventually_isLevelFormContDiff_unitFormCurrent [ConnectedSpace G.carrier
 `0`** (Core `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), `lem:group-mean`), for every setting
 and on every torus of the chain: `𝐆^{(2)}` is real analytic in the configuration near `1`
 (`analyticAt_unitGaugeForm_levelUnitData`, through the holomorphy of the transports of the
-blocks near `1`, `analyticAt_unitGaugeForm_comp`), the configurations `e^{iz}` are real analytic in
-`z` (`analyticFamilyAt_expField`) and `1` at `z = 0`, and the operator of a form is analytic with
-its values (`analyticAt_bareMapFamily_levelReFormOperatorAt`). -/
+blocks near `1`, `analyticAt_unitGaugeForm_comp`). Apply
+`analyticAt_bareMapFamily_of_analyticAt_levelUnitData` to pass to the bare operator. -/
 theorem isLevelFormContDiff_unitFormGauge (P : ZeroCouplingSetting G L) :
     P.IsLevelFormContDiff unitFormGauge := fun n j ↦
-  .of_forall fun m ↦ (P.analyticAt_bareMapFamily_levelReFormOperatorAt n m j j.is_le
-    fun B B' ↦ P.analyticAt_unitGaugeForm_levelUnitData n m j j.is_le
-      ((analyticFamilyAt_expField _ 1 0).cast _)
-      (by rw [expField_zero, GField.toConfig_one, Config.cast_one]) B B').contDiffAt
+  .of_forall fun m ↦ (P.analyticAt_bareMapFamily_of_analyticAt_levelUnitData n m j j.is_le
+    (β := unitFormGauge) fun hU h1 ↦
+      P.analyticAt_unitGaugeForm_levelUnitData n m j j.is_le hU h1).contDiffAt
 
 /-- **The fibre symbol of the first term at `0`** (Supplement `S-sec:symbols`, "Symbols"): the
 operator of the form `(Q G₁ Q^*)⁻¹ - 𝖺` at `U = 1` is `L^{2j}` times the block operator of the

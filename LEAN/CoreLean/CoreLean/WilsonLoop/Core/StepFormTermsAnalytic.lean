@@ -40,8 +40,8 @@ natures:
   built from the global inverses of Core `def:landau-operators`, analytic in the configuration
   near `U = 1` along the families with values in `G^c` (`analyticAt_stepH1_levelUnitData`, from
   `analyticAt_H1_levelUnitData`), applied to `h C̃^{(2)}(C B, C B')`, an explicit analytic function
-  of the average of the configuration (`analyticAt_unitFormCurrentWith_levelUnitData`):
-  `analyticAt_currentForm_levelUnitData`, hence
+  of the average of the configuration (`analyticAt_unitH_unitC2Bilin_unitConfig`,
+  `analyticAt_proj_levelUnitData`). This gives `analyticAt_currentForm_levelUnitData`, hence
   `eventually_isCosetAnalyticForm_stepCurrentForm`;
 * the third term `𝐆^{(2)}` is an explicit analytic function of the average of the configuration
   (`analyticAt_unitGaugeForm_unitProj_unitConfig`): `analyticAt_unitGaugeForm_proj_levelUnitData`
@@ -69,6 +69,8 @@ family (`eventually_analyticAt_chainLandauConfig_comp`, `eventually_isGField_lev
 * `eventually_isCosetAnalyticForm_of_analyticAt`: a family of forms analytic along the analytic
   families of configurations through `1` with values in `G^c`, for all forms, is analytic on the
   cosets.
+* `analyticAt_unitFormCurrentWith_levelUnitData` gives analyticity of the current term on any
+  two forms for any analytic families of operators and currents.
 * `analyticAt_stepH1_levelUnitData`, `analyticAt_currentForm_levelUnitData`,
   `analyticAt_unitGaugeForm_proj_levelUnitData`: the operator `H₁` of the pair, the current term and
   the gauge-fixing term of the data of a level are real analytic along the analytic families of
@@ -333,9 +335,7 @@ theorem analyticAt_stepH1_levelUnitData (P : ZeroCouplingSetting G L) (n m j : �
       (P.levelUnitData n m j hj (U p)).pair.stepH1 G.lieInput_of_compactSpace
         (P.levelUnitData n m j hj (U p)).J A) p₀ := by
   refine (analyticAt_H1_levelUnitData hj hU h1 A).congr ?_
-  have hT : Tendsto U (𝓝 p₀) (𝓝 1) := by
-    rw [← h1, Config.tendsto_nhds_iff]
-    exact fun σ w ↦ (hU σ w).continuousAt.tendsto
+  have hT := Config.AnalyticFamilyAt.tendsto hU h1
   filter_upwards [P.eventually_landauInvertible_levelUnitData_of_tendsto n m j hj hT, hUc]
     with p hp hpc
   rw [← PairConcrete.Data.stepH1_current_eq_H1 (levelUnitData_U_mem_complexified_of_forall hj hpc)
@@ -418,16 +418,12 @@ theorem analyticAt_unitFormCurrentWith_levelUnitData (P : ZeroCouplingSetting G 
     (U := fun p ↦ (U p).cast (P.size_eq_N0_levelSeq n m j hj))
     (Config.AnalyticFamilyAt.cast hU _) (by rw [h1]; exact Config.cast_one _)
     (P.levelSets n m j hj).coarse B B'
-  have hE := (((layerEmbed (P.levelSeq n m j hj) j
-      ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
-        (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum
-          (Nat.succ_le_succ hj))).toContinuousLinearMap).restrictScalars ℝ).analyticAt _ |>.comp hA
-  have hpair := AnalyticAt.linearMap_apply_apply₂
+  have hE := analyticAt_embed_levelUnitData hj (U := U) hA
+  simp only [levelUnitData_embed] at hE
+  exact AnalyticAt.linearMap_apply_apply₂
     (β := fun _ ↦ ConcretePairing.pairForm1 (PairConcrete.aC (P.levelSeq n m j hj)))
     (fun _ _ ↦ analyticAt_const)
-    (AnalyticAt.linearMap_apply_apply hH hE)
-    hc
-  exact hpair
+    (AnalyticAt.linearMap_apply_apply hH hE) hc
 
 /-- **The current term of the form of a level is real analytic in the configuration and the current
 near `(1, 0)`** (Supplement `S-prop:current-terms`(b), (c), (d)): for every setting, on every torus
@@ -441,8 +437,9 @@ forms `B`, `B'` of the unit lattice.
 The term is not read on a Bloch block: `C̃^{(2)}(C B, C B')` has a component on the coset `ℤp`.  But
 its operator is that of the pair, `H₁(U, J(U))`, analytic on the whole space
 (`analyticAt_stepH1_levelUnitData`); `h C̃^{(2)}(C B, C B')` is an explicit analytic function of the
-average `V^{(j)}` of the configuration (`analyticAt_unitFormCurrentWith_levelUnitData`), and
-the embedding does not depend on the configuration (`levelUnitData_embed`). -/
+average `V^{(j)}` of the configuration (`analyticAt_unitH_unitC2Bilin_unitConfig`,
+`analyticAt_proj_levelUnitData`). The operator and current enter through
+`analyticAt_unitFormCurrentWith_levelUnitData`. -/
 theorem analyticAt_currentForm_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
     (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N (P.chainScales n m).size} {p₀ : E}

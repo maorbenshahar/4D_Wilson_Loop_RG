@@ -11,6 +11,9 @@ of forms. No restriction to a Bloch coset or regularisation of the gauge paramet
 
 ## Main statements
 
+* `analyticAt_levelUnitDataAt_expField` transfers analyticity along configuration families
+  to the exponential chart. For form operators this gives
+  `analyticAt_bareMapFamily_of_analyticAt_levelUnitData`.
 * `analyticAt_bareMapFamily_unitFormBlock` and `analyticAt_bareMapFamily_unitFormCurrent`
   give real analyticity at `0` of the operators of the first two terms along `z ↦ e^{iz}`.
 * `analyticAt_bareMapFamily_lieFormProj` gives the same result for the map `C` of the star bonds.
@@ -62,10 +65,8 @@ theorem analyticAt_blockOperator_levelUnitData
   simp only [levelUnitData_pair_eq_withPair, levelUnitData_S] at hG₁ hK
   refine ((inputsAnalyticAt_levelUnitData_pair hj hU h1).analyticAt_blockOperatorOf_apply
     _ hG₁ hK μ).congr ?_
-  have hT : Tendsto U (𝓝 p₀) (𝓝 1) := by
-    rw [← h1, Config.tendsto_nhds_iff]
-    exact hU.continuousFamilyAt
-  filter_upwards [P.eventually_landauInvertible_levelUnitData_of_tendsto n m j hj hT] with p hp
+  filter_upwards [P.eventually_landauInvertible_levelUnitData_of_tendsto n m j hj
+    (hU.tendsto h1)] with p hp
   simp only [levelUnitData_pair_eq_withPair, levelUnitData_S] at hp ⊢
   exact LinearMap.congr_fun (blockOperator_eq_blockOperatorOf _ _ _ hp.isUnit_QG1Q).symm μ
 
@@ -74,9 +75,9 @@ theorem analyticAt_blockOperator_levelUnitData
 theorem analyticAt_unitFormBlock_levelUnitData (B B' : Form1 N (P.levelFineSize n m j)) :
     AnalyticAt ℝ (fun p ↦ unitFormBlock G.lieInput_of_compactSpace
       (P.levelUnitData n m j hj (U p)) B B') p₀ := by
-  simp only [unitFormBlock_apply, levelUnitData_embed, levelUnitData_S]
-  exact (((pairLB (P.levelSeq n m j hj) N _).toContinuousLinearMap.restrictScalars ℝ).analyticAt
-    _).comp (analyticAt_blockOperator_levelUnitData hj hU h1 _)
+  simp only [unitFormBlock_eq_unitFormBlockWith, levelUnitData_S]
+  exact analyticAt_unitFormBlockWith_levelUnitData hj (U := U)
+    (analyticAt_blockOperator_levelUnitData hj hU h1) analyticAt_const analyticAt_const
 
 /-- **The second term of `eq:unit-form` is real analytic on all forms** (Core
 `thm:unit-lattice`(iii), Supplement `S-prop:current-terms`(c)). The current paired with
@@ -93,6 +94,21 @@ end Configuration
 
 variable (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
 
+/-- **Pass from analytic families of configurations to the exponential chart** (Core
+`thm:unit-lattice`(iii)). On the torus the chart is still analytic after the change of size
+index in `levelUnitDataAt_eq`, and takes the value `1` at `0`. -/
+theorem analyticAt_levelUnitDataAt_expField {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : UnitFormData N (P.chainScales n m).L ((P.chainScales n m).cellNum (j + 1)) → F)
+    (hf : ∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {p₀ : E}
+      {U : E → Config N (P.chainScales n m).size}, Config.AnalyticFamilyAt U p₀ → U p₀ = 1 →
+      AnalyticAt ℝ (fun p ↦ f (P.levelUnitData n m j hj (U p))) p₀) :
+    AnalyticAt ℝ (fun z ↦ f (P.levelUnitDataAt n m j hj
+      (expField G.lieInput_of_compactSpace 1 z).toConfig)) 0 := by
+  simp only [levelUnitDataAt_eq]
+  exact hf ((analyticFamilyAt_expField G.lieInput_of_compactSpace 1 0).cast
+    (P.chainScales n m).size_eq_nn.symm)
+    (by rw [expField_zero, GField.toConfig_one, Config.cast_one])
+
 /-- **An analytic family of forms at the trivial configuration gives an analytic bare
 operator** (Core `thm:unit-lattice`(iii)). Read the fine configurations of the exponential chart
 on the torus, then pass from values of the form to its operator. -/
@@ -102,11 +118,9 @@ theorem analyticAt_bareMapFamily_of_analyticAt_levelUnitData {β : UnitFormData.
       ∀ B B', AnalyticAt ℝ (fun p ↦ β (P.levelUnitData n m j hj (U p)) B B') p₀) :
     AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace
       (P.levelReFormOperatorAt β n m j hj)) 0 := by
-  refine P.analyticAt_bareMapFamily_levelReFormOperatorAt n m j hj ?_
-  simp only [levelUnitDataAt_eq]
-  exact hβ ((analyticFamilyAt_expField G.lieInput_of_compactSpace 1 0).cast
-    (P.chainScales n m).size_eq_nn.symm)
-    (by rw [expField_zero, GField.toConfig_one, Config.cast_one])
+  refine P.analyticAt_bareMapFamily_levelReFormOperatorAt n m j hj fun B B' ↦ ?_
+  exact P.analyticAt_levelUnitDataAt_expField n m j hj (fun d ↦ β d B B') fun hU h1 ↦
+    hβ hU h1 B B'
 
 /-- **The bare operator of the block term is analytic at zero** (Core `eq:unit-form`,
 `thm:unit-lattice`(iii)). -/
@@ -133,12 +147,12 @@ theorem analyticAt_bareMapFamily_lieFormProj :
         (P.levelSets n m j hj).starBonds) 0 := by
   unfold bareMapFamily
   refine analyticAt_toContinuousLinearMap_iff.2 fun f ↦ ?_
+  refine P.analyticAt_levelUnitDataAt_expField n m j hj
+    (fun d ↦ lieFormProj G.lieInput_of_compactSpace d.proj
+      (P.levelSets n m j hj).starBonds f) fun hU h1 ↦ ?_
   simp only [lieFormProj_apply, LieSpace.compressForm1L2, LinearMap.comp_apply,
-    LinearMap.restrictScalars_apply, levelUnitDataAt_eq]
+    LinearMap.restrictScalars_apply]
   exact ((LieSpace.projForm1L2 G.lieInput_of_compactSpace _).toContinuousLinearMap.analyticAt
-    _).comp (analyticAt_proj_levelUnitData (P := P) (m := m) hj
-      ((analyticFamilyAt_expField G.lieInput_of_compactSpace 1 0).cast
-        (P.chainScales n m).size_eq_nn.symm)
-      (by rw [expField_zero, GField.toConfig_one, Config.cast_one]) _)
+    _).comp (analyticAt_proj_levelUnitData hj hU h1 _)
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

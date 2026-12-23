@@ -93,8 +93,7 @@ at `B = 0` and real analytic there (`eventually_analyticAt_chainLandauConfig`). 
 theorem eventually_tendsto_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, Tendsto (P.chainLandauConfig n m) (𝓝 0) (𝓝 1) := by
   filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m
-  rw [← (hA n m).1, Config.tendsto_nhds_iff]
-  exact fun σ w ↦ ((hA n m).2 σ w).continuousAt.tendsto
+  exact Config.AnalyticFamilyAt.tendsto (hA n m).2 (hA n m).1
 
 variable (P : ZeroCouplingSetting G L)
 
