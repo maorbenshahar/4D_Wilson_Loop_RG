@@ -72,7 +72,7 @@ It uses `QGamXT_conj` (`lem:real-walk-families`(i)) and transfers `form S` from 
 constants, maps the data with values in `𝔤^c` to such data at the admissible quadruples (Core,
 `def:unit-walks`(iii)), and is compressed by `1_S`: its outputs vanish off `S`, its inputs are read
 on `S` (`IsDataFamilyOn`).  The families which read the second entry have `lem:second-entry`(i)
-on the quadruples of the Core (`VOk G`, `WalkTermFamily.IsPairFunction`).
+on the quadruples of the Core (`Quad.IsCore G`, `WalkTermFamily.IsPairFunction`).
 The expansions (W4) hold at quadruples on `T^{(0)}` admissible for the local domains, with
 configuration as in `thm:walks` and forms as in `IsFormQuad` (`IsWalkQuad`). They hold at every
 coordinate setting of the step there (`IsStepCoord`, with the new sequence `S` of the step as

@@ -1,17 +1,34 @@
-import CoreLean.SecondEntry12
 import CoreLean.WilsonLoop.Core.WalkTermFamily
 
 /-!
 # Dependence of walk terms on the second entry
 
-In `lem:second-entry`(i), `eq:same-second-entry` compares two quadruples on the set of a
-walk. The configuration takes values in `G^c` and the two-form is antisymmetric
-(`def:configurations`, `def:walk-expansion`). We use upstream's `VOk G` on torus representatives
-of these quadruples. Admissibility is a separate condition on the enlarged cubes of the walk.
+## Main definitions
 
-`WalkFamilySecondEntry` relates `IsPairFunction` to `SEProper` and gives the comparison for
-configurations agreeing only on the bonds of the walk.
+* `WalkFamilies.Quad.IsCore` gives the conditions on torus representatives in
+  `lem:second-entry`(i).
+* `WalkTermFamily.IsPairFunction` compares terms at two such representatives.
+
+## Implementation notes
+
+Admissibility is a separate condition on the enlarged cubes of the walk.
+`WalkFamilySecondEntry` relates `IsPairFunction` to upstream's `SEProper` and gives the
+comparison for configurations agreeing only on the bonds of the walk.
+
+## References
+
+Core, `def:configurations`, `def:walk-expansion`, `eq:same-second-entry`, `lem:second-entry`(i).
 -/
+
+namespace CoreLean.WalkFamilies
+
+/-- The configuration takes values in `G^c` and the two-form is antisymmetric
+(`def:configurations`, `def:walk-expansion`). We impose both conditions on the torus
+representative of a quadruple on the set of a walk. -/
+def Quad.IsCore {N : ℕ} {T : Lattices.SeqDom} (G : GaugeGroup N) (Φ : Quad T N) : Prop :=
+  (∀ μ x, Φ.U μ x ∈ G.complexified) ∧ ∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x
+
+end CoreLean.WalkFamilies
 
 namespace CoreLean.WilsonLoop
 
@@ -26,11 +43,13 @@ variable {hD : GridDirichlet T hM hR ΩD} {RW : ℕ} {E₁ E₂ : Type*} [Normed
   [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] {G : GaugeGroup N}
 
 /-- **`lem:second-entry`(i)** for terms with values in sources, fields or data.
-Two quadruples of the Core, admissible on the set of the walk and with the same
-configuration and second entry there, give the same term. -/
+Two admissible quadruples of the Core give the same term if their configurations agree
+everywhere and their second entries agree at the bonds whose six incident plaquettes lie
+in `X(ω)` (`eq:same-second-entry`). For configurations agreeing on the bonds of `X(ω)`
+only, see `IsPairFunction.eq_of_local` in `WalkFamilySecondEntry`. -/
 def IsPairFunction (F : WalkTermFamily hD RW N E₁ E₂) (G : GaugeGroup N)
     (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)) : Prop :=
-  ∀ ι Φ Φ', VOk G Φ → VOk G Φ' → WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ →
+  ∀ ι Φ Φ', Φ.IsCore G → Φ'.IsCore G → WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ →
     WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ' → SameSecondEntryOn Φ Φ' (F.walk ι).X →
       F.term ι Φ = F.term ι Φ'
 

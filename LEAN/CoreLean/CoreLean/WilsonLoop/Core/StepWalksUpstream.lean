@@ -571,7 +571,7 @@ theorem IsSecondEntryWalks.of_isWalkFamily {rM B δ : ℝ}
 /-- **Upstream's family of the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` is a family of
 `lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**. Upstream's `WalkFamilies.USEBody` passes
 `PresLie` from the zero-current inverse to the resolvent. Here we also need compression term by
-term and `lem:second-entry`(i) on `VOk G` (`isPairFunction_useAtResolvent` in
+term and `lem:second-entry`(i) on `Quad.IsCore G` (`isPairFunction_useAtResolvent` in
 `WalkFamilySecondEntry`). The expansion at good quadruples and settings gives an inverse on the
 data on `S` with values in `𝔤^c` (`ContinuousLinearMap.isInverseOn_iff`). -/
 theorem IsResolventWalks.of_isWalkFamily {rM γr B δ : ℝ}

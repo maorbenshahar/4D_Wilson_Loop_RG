@@ -1,6 +1,7 @@
 import CoreLean.SA2l
 import CoreLean.WilsonLoop.Core.DomainTerms
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
+import CoreLean.WilsonLoop.Core.MovedPairForms
 import CoreLean.WilsonLoop.Core.PairBoxHull
 import CoreLean.WilsonLoop.Core.PairQuad
 import CoreLean.WilsonLoop.Core.StepWalksExistence
@@ -30,6 +31,8 @@ it for our pairs and connects the two.
 
 * `CoreLean.WilsonLoop.IsPairSpaceRep.exists_isPairSpaceFormsRep`: every representative of
   `def:pair-space` has forms of its second entry with `K` a `2`-form.
+* `CoreLean.WilsonLoop.IsPairSpaceConfigRep.U_mem_complexified` supplies the configuration
+  hypothesis of `isCore_pairQuad`.
 * `CoreLean.WilsonLoop.IsPairSpaceConfigRep.pairQuadMix_one`: `q_1 = q₁`.
 * `CoreLean.WilsonLoop.pairQuad_eq_upstream`: `q₁` is upstream's quadruple `(𝐔, K, ψ, p'')`.
 * The hypotheses of upstream's statement for our pairs: `DomainSeq.innerSites_cast_subset_interior`
@@ -85,6 +88,17 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 namespace WilsonLoop
+
+/-- The configuration of a representative in `def:pair-space` takes values in `G^c` on the
+bonds of `X`. This gives the configuration hypothesis of `determinantPolymerTerm_pairQuad_eq`
+in `lem:pair-terms`(ii). -/
+theorem IsPairSpaceConfigRep.U_mem_complexified {G : GaugeGroup N}
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {C : CubeSystem} {Br : ℝ} {j : ℕ}
+    {X : Finset (Site C.size)} {α₀ α₁ : ℝ} {q : PairOn N X} {U : SupportField G X}
+    {A' : Form1 N C.size} (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hG : G.LieInput)
+    (b : ↥(bondsIn X)) : q.U b ∈ G.complexified := by
+  rw [← PairOn.toConfig_of_mem q b.2]
+  exact hq.toConfig_mem_complexified hG G.carrier_le_complexified _ _
 
 /-! ### Representatives with the forms of their second entry -/
 

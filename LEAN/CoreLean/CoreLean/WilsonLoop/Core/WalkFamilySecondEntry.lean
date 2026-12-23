@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 ## Main statements
 
+* `vOk_iff` identifies the torus representatives of `Quad.IsCore` with upstream's `VOk`.
 * `WalkTermFamily.isPairFunction_iff_seProper` identifies the bundled property of
   `lem:second-entry`(i) with upstream's `GridMaps.SEProper` on `VOk G`.
 * `WalkTermFamily.IsPairFunction.eq_of_local` only needs agreement of the configurations on
@@ -31,7 +32,7 @@ the whole torus. These conditions are separate from admissibility on the region 
 
 ## References
 
-Core, `eq:same-second-entry`, `lem:second-entry`, `lem:real-walk-families`,
+Core, `def:configurations`, `eq:same-second-entry`, `lem:second-entry`, `lem:real-walk-families`,
 `lem:unit-inverse-walks`, `lem:unit-second-entry`.
 -/
 
@@ -43,6 +44,10 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkFamilies Grid
 
 variable {N : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {RW : ℕ}
   {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
+
+/-- Upstream's `VOk` imposes the configuration and two-form conditions of
+`def:configurations` on torus representatives. -/
+theorem vOk_iff {G : GaugeGroup N} {Φ : Quad T N} : VOk G Φ ↔ Φ.IsCore G := Iff.rfl
 
 /-- The two conventions for `eq:same-second-entry` agree. The plaquettes in `JAgree` are
 `p_{νμ}` where `SameSecondEntryOn` uses `p_{μν}`, with the same four corners. -/
@@ -76,20 +81,22 @@ variable {G : GaugeGroup N}
 theorem IsPairFunction.seProper (h : F.IsPairFunction G 𝔔) :
     SEProper 𝔔 (VOk G) F.walk F.term :=
   fun ι Φ Φ' ho ho' hΦ hΦ' hU hJ ↦
-    h ι Φ' Φ ho' ho hΦ' hΦ (sameSecondEntryOn_iff.mpr ⟨hU, hJ⟩)
+    h ι Φ' Φ (vOk_iff.mp ho') (vOk_iff.mp ho) hΦ' hΦ (sameSecondEntryOn_iff.mpr ⟨hU, hJ⟩)
 
-/-- Properness on the quadruples of the Core suffices for `lem:second-entry`(i). -/
-theorem isPairFunction_of_seProper (h : SEProper 𝔔 (VOk G) F.walk F.term) :
+/-- Properness on any class containing the Core's quadruples suffices for
+`lem:second-entry`(i). -/
+theorem isPairFunction_of_seProper {Ok : Quad T N → Prop} (hOk : VOk G ≤ Ok)
+    (h : SEProper 𝔔 Ok F.walk F.term) :
     F.IsPairFunction G 𝔔 := by
   intro ι Φ Φ' ho ho' hΦ hΦ' hsame
   obtain ⟨hU, hJ⟩ := sameSecondEntryOn_iff.mp hsame
-  exact h ι Φ' Φ ho' ho hΦ' hΦ hU hJ
+  exact h ι Φ' Φ (hOk _ (vOk_iff.mpr ho')) (hOk _ (vOk_iff.mpr ho)) hΦ' hΦ hU hJ
 
 /-- **`lem:second-entry`(i)** in the two APIs, with the same condition on the quadruples
 and admissibility tested on the set of the individual walk. -/
 theorem isPairFunction_iff_seProper :
     F.IsPairFunction G 𝔔 ↔ SEProper 𝔔 (VOk G) F.walk F.term :=
-  ⟨IsPairFunction.seProper, isPairFunction_of_seProper⟩
+  ⟨IsPairFunction.seProper, isPairFunction_of_seProper le_rfl⟩
 
 /-- **`lem:second-entry`(i) on the bonds of the walk**. By (W2) and locality of the domains,
 the configurations need agree only there. -/
