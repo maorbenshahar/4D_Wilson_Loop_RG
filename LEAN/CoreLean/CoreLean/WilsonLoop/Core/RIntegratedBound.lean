@@ -58,10 +58,10 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 integrand, the tests of a fresh density and the factors `Π^Θ_X` do not vanish. -/
 theorem rBoxDensity_le_of_ne_zero (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (ht : t.HasStageField P 𝔫)
-    (hD : ∀ X : ρ.first, (D.first X.2).IsOverSlab) (hk₀ : 0 ≤ k)
+    (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab) (hk₀ : 0 ≤ k)
     (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.treated k)
     {y : f.RSpace P hL ρ} {β : D.RCoord ρ}
-    (hβ : D.rDens (D.rBlock y) β ≠ 0) (hΦ : t.integrand (D.oldPoint y β) ≠ 0)
+    (hβ : D.density (D.rBlock y) β ≠ 0) (hΦ : t.integrand (D.oldPoint y β) ≠ 0)
     (htest : t.freshTest c P.toOperationParams (D.oldPoint y β) ≠ 0)
     (hw₁ : t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) ≠ 0) :
     t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) ≤ k ^ #ρ.treated := by
@@ -87,9 +87,9 @@ reading the tests of the constants, a bound `k` of the densities of the boxes at
 `prop:box-denominator`, and a bound `m` of the masses of the integrals over the first class. -/
 theorem isBigO_integrand_rCoreTerm (h : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (ht : t.HasStageField P 𝔫) (hD : ∀ X : ρ.first, (D.first X.2).IsOverSlab)
+    (ht : t.HasStageField P 𝔫) (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
     (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.treated k) {m : ℝ≥0}
-    (hm : ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m) :
+    (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c := by
   obtain ⟨M, hM₀, hM⟩ := h.exists_pos
@@ -145,13 +145,13 @@ theorem isBigO_integrand_rCoreTerm (h : t.integrand =O[⊤] t.freshTest c P.toOp
 /-- The old fields which the integrals of the construction over the first class give lie over the
 field `V_n` on the slabs. -/
 theorem IsConstruction.isOverSlab_first (h : D.IsConstruction hL 𝔫 s)
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) (X : ρ.first) : (D.first X.2).IsOverSlab :=
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) (X : ρ.first) : (D.firstIntegral X.2).IsOverSlab :=
   h.isOverSlab ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρ X (ρ.first_subset X.2))
 
 /-- One number bounds the masses of the integrals of the construction over a first class. -/
 theorem IsConstruction.exists_forall_mass_le (h : D.IsConstruction hL 𝔫 s)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) :
-    ∃ m : ℝ≥0, ∀ X : ρ.first, ∀ W, (D.first X.2).mass W ≤ m := by
+    ∃ m : ℝ≥0, ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m := by
   choose m hm using fun X : ρ.first ↦ h.exists_mass_le
     ⟨X, ρ.first_subset_largeComponents X.2⟩ (hρ X (ρ.first_subset X.2))
   exact ⟨univ.sup m, fun X W ↦ (hm X W).trans (ENNReal.coe_le_coe.2 (le_sup (mem_univ X)))⟩

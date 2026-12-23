@@ -86,12 +86,12 @@ the old field lies in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0`, and the
 does not vanish. -/
 def rHistoryPairs : Set (f.RSpace P hL ρ × D.RCoord ρ) :=
   {p | (D.oldPoint p.1 p.2 ∈ t.history ∧ t.testFunction c (D.oldPoint p.1 p.2) ≠ 0) ∧
-    D.rDens (D.rBlock p.1) p.2 ≠ 0}
+    D.density (D.rBlock p.1) p.2 ≠ 0}
 
 theorem measurableSet_rHistoryPairs : MeasurableSet (D.rHistoryPairs hL c ρ) :=
   ((D.measurable_oldPoint _ ρ) (t.measurableSet_history.inter
     (t.measurable_testFunction c (measurableSet_singleton 0).compl))).inter
-      (D.measurable_rDens_rBlock hL ρ (measurableSet_singleton 0).compl)
+      (D.measurable_density_rBlock hL ρ (measurableSet_singleton 0).compl)
 
 /-- **The history set of the new term** (Core, `def:history`(iii)(a)): the fields over which the old
 fields in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` have positive measure.  The clause
@@ -99,7 +99,7 @@ fields in the history set of `τ_t` with `χ_n(Ω_n) ≠ 0` have positive measur
 test `1 - χ_n(Y^{∼-6})` and the weight of the box of such a component `Y` are factors of the
 integrand here, not of the measure of its fields. -/
 def rHistory : Set (f.RSpace P hL ρ) :=
-  {y | D.rν ρ {β | (y, β) ∈ D.rHistoryPairs hL c ρ} ≠ 0}
+  {y | D.coordMeasure ρ {β | (y, β) ∈ D.rHistoryPairs hL c ρ} ≠ 0}
 
 theorem measurableSet_rHistory : MeasurableSet (D.rHistory hL c ρ) :=
   measurable_measure_prodMk_left (D.measurableSet_rHistoryPairs hL c ρ)
@@ -111,7 +111,7 @@ variable {D hL c ρ} in
 (Core, `def:history`(iii)(a)). -/
 theorem exists_oldPoint_mem_history {y : f.RSpace P hL ρ}
     (hy : y ∈ D.rHistory hL c ρ) : ∃ β, (D.oldPoint y β ∈ t.history ∧
-      t.testFunction c (D.oldPoint y β) ≠ 0) ∧ D.rDens (D.rBlock y) β ≠ 0 :=
+      t.testFunction c (D.oldPoint y β) ≠ 0) ∧ D.density (D.rBlock y) β ≠ 0 :=
   nonempty_of_measure_ne_zero hy
 
 /-! ### The term -/
@@ -277,7 +277,7 @@ omit [NeZero N] in
 the new integrand does not vanish. -/
 theorem measure_ne_zero_of_rIntegrand_ne_zero {F : t.Field → ℂ}
     {y : f.RSpace P hL ρ} (h : D.rIntegrand hL 𝔫 r s F y ≠ 0) :
-    D.rν ρ {β | F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ≠ 0} ≠ 0 := fun h0 ↦
+    D.coordMeasure ρ {β | F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ≠ 0} ≠ 0 := fun h0 ↦
   h (integral_eq_zero_of_ae h0)
 
 /-- **The integrand of the new term lives on its history set, where its test function does not
@@ -288,14 +288,14 @@ over `V_n` on the slabs (`ComponentIntegral.IsOverSlab`). -/
 theorem hasHistorySupport_rCoreTerm (h : t.HasHistorySupport c)
     (hb : t.HasBoxTests c P.toOperationParams) (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (hD : ∀ X : ρ.first, (D.first X.2).IsOverSlab) :
+    (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).HasHistorySupport c := by
   intro (y : f.RSpace P hL ρ) hy
   have hm := measure_ne_zero_of_rIntegrand_ne_zero (D := D) (F := t.integrand) hy
   have key {β : D.RCoord ρ}
       (hβ : t.integrand (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ) ≠ 0) :
       t.integrand (D.oldPoint y β) ≠ 0 ∧ D.rFactor hL 𝔫 r s y β ≠ 0 ∧
-        D.rDens (D.rBlock y) β ≠ 0 := by
+        D.density (D.rBlock y) β ≠ 0 := by
     obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.1 hβ
     obtain ⟨h₂, h₃⟩ := mul_ne_zero_iff.1 (Complex.ofReal_ne_zero.1 h₂)
     exact ⟨h₁, h₂, NNReal.coe_ne_zero.1 h₃⟩
@@ -316,12 +316,12 @@ theorem hasHistorySupport_rCoreTerm (h : t.HasHistorySupport c)
 clause on the masses in `ae_history_rCoreTerm` is necessary. -/
 theorem mass_ne_zero_of_mem_rHistory {y : f.RSpace P hL ρ}
     (hy : y ∈ D.rHistory hL c ρ) (X : ρ.first) :
-    (D.first X.2).mass (GField.restrict (t.label.offBoxBonds P X) (D.rBlock y)) ≠ 0 := by
-  have hm : Measurable fun β : D.RCoord ρ ↦ D.rDens (D.rBlock y) β := by fun_prop
-  have h : ∫⁻ β, D.rDens (D.rBlock y) β ∂D.rν ρ ≠ 0 := fun h0 ↦
+    (D.firstIntegral X.2).mass (GField.restrict (t.label.offBoxBonds P X) (D.rBlock y)) ≠ 0 := by
+  have hm : Measurable fun β : D.RCoord ρ ↦ D.density (D.rBlock y) β := by fun_prop
+  have h : ∫⁻ β, D.density (D.rBlock y) β ∂D.coordMeasure ρ ≠ 0 := fun h0 ↦
     hy (measure_mono_null (fun β hβ ↦ ENNReal.coe_ne_zero.2 hβ.2)
       (ae_iff.1 ((lintegral_eq_zero_iff hm.coe_nnreal_ennreal).1 h0)))
-  rw [lintegral_rDens] at h
+  rw [lintegral_density] at h
   exact prod_ne_zero_iff.1 h X (mem_univ X)
 
 /-- **Almost every field of the new term at which its test function does not vanish lies in its
@@ -335,29 +335,29 @@ a field, where the density of the integrals does not vanish, the old `χ_n(Ω_n)
 integrand of `τ_t` nor the factors of the operation are read, and the sets of the changes of
 variables are arbitrary. -/
 theorem ae_history_rCoreTerm (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (hD : ∀ X : ρ.first, ∃ S, (D.first X.2).IsChangeOfVariables S)
-    (hO : ∀ X : ρ.first, (D.first X.2).IsOverSlab)
+    (hD : ∀ X : ρ.first, ∃ S, (D.firstIntegral X.2).IsChangeOfVariables S)
+    (hO : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
     (hae : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history)
     (hmass : ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 → ∀ X : ρ.first,
-        (D.first X.2).mass (GField.restrict (t.label.offBoxBonds P X)
+        (D.firstIntegral X.2).mass (GField.restrict (t.label.offBoxBonds P X)
           ((D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).toBlock y)) ≠ 0) :
     ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
         y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history := by
-  have hold : ∀ᵐ y ∂f.rMeasure P hL ρ r, ∀ᵐ β ∂D.rν ρ,
-      D.rDens (D.rBlock y) β ≠ 0 → t.testFunction c (D.oldPoint y β) ≠ 0 →
+  have hold : ∀ᵐ y ∂f.rRefMeasure P hL ρ r, ∀ᵐ β ∂D.coordMeasure ρ,
+      D.density (D.rBlock y) β ≠ 0 → t.testFunction c (D.oldPoint y β) ≠ 0 →
         D.oldPoint y β ∈ t.history :=
     D.ae_ae_oldPoint (p := fun x ↦ t.testFunction c x ≠ 0 → x ∈ t.history) hρ hD hae
   filter_upwards [hold, hmass] with (y : f.RSpace P hL ρ) hy hm hχ
-  have hpos : ∫⁻ β, D.rDens (D.rBlock y) β ∂D.rν ρ ≠ 0 := by
-    rw [lintegral_rDens]
+  have hpos : ∫⁻ β, D.density (D.rBlock y) β ∂D.coordMeasure ρ ≠ 0 := by
+    rw [lintegral_density]
     exact prod_ne_zero_iff.2 fun X _ ↦ hm hχ X
   refine fun h0 ↦ hpos (lintegral_eq_zero_of_ae_eq_zero ?_)
-  have h0' : ∀ᵐ β ∂D.rν ρ, (y, β) ∉ D.rHistoryPairs hL c ρ := ae_iff.2 (by simpa using h0)
+  have h0' : ∀ᵐ β ∂D.coordMeasure ρ, (y, β) ∉ D.rHistoryPairs hL c ρ := ae_iff.2 (by simpa using h0)
   filter_upwards [hy, h0'] with β hβ hβ0
   by_contra hne
-  have hd : D.rDens (D.rBlock y) β ≠ 0 := fun h ↦ hne (by simp [h])
+  have hd : D.density (D.rBlock y) β ≠ 0 := fun h ↦ hne (by simp [h])
   have hχ' : t.testFunction c (D.oldPoint y β) ≠ 0 :=
     c.historyTests.labelTest_ne_zero_of_rLabel hρ _ (fun b hb ↦ (D.toBlock_oldPoint_eq hO y β hd
         fun X hX hbX ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX)).symm) hχ
