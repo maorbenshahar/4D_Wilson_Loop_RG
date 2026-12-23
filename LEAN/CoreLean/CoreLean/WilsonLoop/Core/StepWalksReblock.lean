@@ -170,9 +170,9 @@ theorem IsSecondEntryWalks.exists_of_reblock {B δ : ℝ} (hwm : mw ≤ m)
 
 /-- **The families of the shifted resolvents from a smaller block size of the sequence of the
 step** (`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)): if the sequence of the step with the
-block size `L^m`, `m_w ≤ m ≤ m_M`, has a family with `IsShiftedResolventWalksOn` (for the shift `0`
-and `s = [0, γ_r]`, with `IsResolventWalks`), so has the sequence of the step, with the same
-constants. -/
+block size `L^m`, `m_w ≤ m ≤ m_M`, has a family with `IsShiftedResolventWalksOn`, so has the
+sequence of the step, with the same constants.  This holds for every set `s` of parameters and every
+shift `c`; the shift `0` and `s = [0, γ_r]` give the case of `IsResolventWalks`. -/
 theorem IsShiftedResolventWalksOn.exists_of_reblock {s : Set ℝ} {c : ℝ → ℂ} {B : ℝ → ℝ} {δ : ℝ}
     (hwm : mw ≤ m)
     (H : ∀ hmw hC hM hR (hD : GridDirichlet
