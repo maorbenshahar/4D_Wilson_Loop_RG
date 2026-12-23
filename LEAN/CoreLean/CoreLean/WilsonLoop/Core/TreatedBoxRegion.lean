@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxWeight
 import CoreLean.WilsonLoop.Core.FreeDataRegion
 import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity

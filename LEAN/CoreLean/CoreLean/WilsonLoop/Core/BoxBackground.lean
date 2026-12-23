@@ -15,7 +15,8 @@ the box (`sec:box`, `def:box-background`): the element `V^r_Λ` of the critical 
 the `384` isometries `r` of `ℝ⁴` which permute the coordinates and change their signs, and the
 configuration `U^r_0 = U_{n,X}(V^r_Λ)`.  This file defines these objects, the test `f_{n,Λ}` of
 the box, the closed graph of the box problem with its Borel observables, proves
-`prop:box-general`(i) from `prop:free-data`, and states `prop:box-background`.
+`prop:box-general`(i) from `prop:free-data`, and prepares `prop:box-background` (in
+`Core/BoxBackgroundExtension.lean`).
 
 ## The definitions of the Core (`def:box-background`)
 
@@ -73,7 +74,8 @@ the box, the closed graph of the box problem with its Borel observables, proves
   `ℓ` points of `T^{(n)}` on a side, with the bound `3√N ℓ ε_p` on the bonds of the box.
 * `CoreLean.WilsonLoop.box_general`: `prop:box-general`(i), with `c₁₀ = c₉ / (5 B₈)` (the Core's
   `c_box / (5 B₈)`; our `c₉` plays `c_box`) and `C₁₄ = 1500 √N B₈`.
-* `CoreLean.WilsonLoop.box_background`: `prop:box-background`(i) (sorried).
+* `CubeTestParams.BoxBackgroundProperty.of_mem_extensions`: the conclusion of
+  `prop:box-general`(i) depends only on the outer field, as used in `prop:box-background`(i).
 
 ## Implementation notes
 
@@ -197,20 +199,54 @@ theorem boxBackground_mem_extensions :
   · rw [boxBackground_of_not_hasBoxBackground hV]
     exact GField.self_mem_extensions _ V
 
+/-! ### Dependence on the outer field -/
+
+variable {W : GField G (C.cellNum n)}
+
+/-- **The critical extensions depend only on the outer field** (Core, `prop:free-data`(i)). -/
+theorem freeCriticalSet_eq_of_mem_extensions
+    (he : W ∈ GField.extensions (C.bondsMeeting n hn Λ) V) :
+    P.freeCriticalSet 𝔱 n hn Z Λ s W = P.freeCriticalSet 𝔱 n hn Z Λ s V := by
+  rw [freeCriticalSet_eq_inter, freeCriticalSet_eq_inter, GField.extensions_eq_of_mem he]
+
+/-- **Existence of the critical orbit depends only on the outer field** (`prop:free-data`(i)). -/
+theorem hasFreeCriticalOrbit_iff_of_mem_extensions
+    (he : W ∈ GField.extensions (C.bondsMeeting n hn Λ) V) :
+    P.HasFreeCriticalOrbit 𝔱 n hn Z Λ s W ↔ P.HasFreeCriticalOrbit 𝔱 n hn Z Λ s V := by
+  unfold HasFreeCriticalOrbit
+  rw [freeCriticalSet_eq_of_mem_extensions he]
+
+/-- **Uniqueness on the tree depends only on the outer field** (`def:box-background`(iii)). -/
+theorem hasBoxBackground_iff_of_mem_extensions
+    (he : W ∈ GField.extensions (C.bondsMeeting n hn Λ) V) :
+    P.HasBoxBackground 𝔱 n hn Z Λ s h W ↔ P.HasBoxBackground 𝔱 n hn Z Λ s h V := by
+  simp only [HasBoxBackground, boxCriticalGraph, Set.mem_ofPred_eq,
+    freeCriticalSet_eq_of_mem_extensions he]
+
+/-- **Where defined, the box background is unchanged by extension** (Core,
+`def:box-background`(iii)). Outside the uniqueness set its default value is the input field. -/
+theorem boxBackground_eq_of_mem_extensions (hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V)
+    (he : W ∈ GField.extensions (C.bondsMeeting n hn Λ) V) :
+    P.boxBackground 𝔱 n hn Z Λ s h W = P.boxBackground 𝔱 n hn Z Λ s h V := by
+  apply boxBackground_eq_of_mem ((hasBoxBackground_iff_of_mem_extensions he).2 hV)
+  refine ⟨?_, (boxBackground_spec hV).2⟩
+  rw [freeCriticalSet_eq_of_mem_extensions he]
+  exact (boxBackground_spec hV).1
+
+/-- **The configuration of a defined box background is unchanged by extension** (Core,
+`def:box-background`(iii)). -/
+theorem boxMinimiser_eq_of_mem_extensions (hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V)
+    (he : W ∈ GField.extensions (C.bondsMeeting n hn Λ) V) :
+    P.boxMinimiser 𝔱 n hn Z Λ s h W = P.boxMinimiser 𝔱 n hn Z Λ s h V := by
+  rw [boxMinimiser, boxMinimiser, boxBackground_eq_of_mem_extensions hV he]
+
 /-- **`V^r_Λ` is a function of the outer field** (Core, `def:box-background`(iii)), where it is
 defined: its critical small extensions are those of every field which agrees with `V` off the
 bonds with an end in `Λ`. -/
 theorem boxBackground_glue {V : GField G (C.cellNum n)} (hV : P.HasBoxBackground 𝔱 n hn Z Λ s h V)
     (v : C.bondsMeeting n hn Λ → G.carrier) :
-    P.boxBackground 𝔱 n hn Z Λ s h (GField.glue _ v V) = P.boxBackground 𝔱 n hn Z Λ s h V := by
-  have key (W : GField G (C.cellNum n)) :
-      (GField.glue _ v V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h ↔
-        (V, W) ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h := by
-    simp only [boxCriticalGraph, freeCriticalSet, Scales.smallExtensions, Set.mem_ofPred_eq,
-      GField.extensions_eq_of_mem (GField.glue_mem_extensions _ v V)]
-  have hV' : P.HasBoxBackground 𝔱 n hn Z Λ s h (GField.glue _ v V) :=
-    (existsUnique_congr key).2 hV
-  exact boxBackground_eq_of_mem hV' ((key _).2 (boxBackground_spec hV))
+    P.boxBackground 𝔱 n hn Z Λ s h (GField.glue _ v V) = P.boxBackground 𝔱 n hn Z Λ s h V :=
+  boxBackground_eq_of_mem_extensions hV (GField.glue_mem_extensions _ v V)
 
 /-- **Where the critical orbit exists, exactly one critical small extension equals `1` on `G_r`**
 (Core, the remark after `def:box-background`, used in the proof of `prop:box-general`(i)), as soon
@@ -456,7 +492,7 @@ theorem measurable_boxObservable (h : LatticeSymm (C.cellNum n))
 
 end CubeTestParams
 
-/-! ### The statements of `prop:box-general` and `prop:box-background` -/
+/-! ### The statement of `prop:box-general` -/
 
 namespace CubeTestParams
 
@@ -509,6 +545,28 @@ theorem BoxBackgroundProperty.hasBoxBackground
     (hbox : (C.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv) (σ : Equiv.Perm (Fin 4))
     (η : Fin 4 → Bool) : P.HasBoxBackground 𝔱 n hn Z Λ s (LatticeSymm.signedPerm σ η) V :=
   H.orbit.hasBoxBackground_of_eq_box hℓ hbox
+
+/-- **The conclusion of `prop:box-general`(i) depends only on the outer field** (Core,
+the last step of `prop:box-background`(i)). For a box shorter than the torus the orbit
+determines the background for every signed permutation, so all bounds transfer unchanged. -/
+theorem BoxBackgroundProperty.of_mem_extensions
+    (H : P.BoxBackgroundProperty 𝔱 n hn Z Λ s V εp εb α) {x₀ : Site (C.cellNum n)}
+    {ℓv : Fin 4 → ℕ} (hℓ : ∀ μ, ℓv μ < C.cellNum n)
+    (hbox : (C.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv)
+    {W : GField G (C.cellNum n)} (he : W ∈ GField.extensions (C.bondsMeeting n hn Λ) V) :
+    P.BoxBackgroundProperty 𝔱 n hn Z Λ s W εp εb α := by
+  have bg (σ η) := boxBackground_eq_of_mem_extensions (H.hasBoxBackground hℓ hbox σ η) he
+  have cfg (σ η) := boxMinimiser_eq_of_mem_extensions (H.hasBoxBackground hℓ hbox σ η) he
+  exact {
+    orbit := (hasFreeCriticalOrbit_iff_of_mem_extensions he).2 H.orbit
+    mem_criticalSet := fun σ η ↦ by
+      rw [bg, freeCriticalSet_eq_of_mem_extensions he]
+      exact H.mem_criticalSet σ η
+    eq_one := fun σ η ↦ by rw [bg]; exact H.eq_one σ η
+    plaqSmallOn := fun σ η ↦ by rw [bg]; exact H.plaqSmallOn σ η
+    norm_sub_one_le := fun σ η ↦ by rw [bg]; exact H.norm_sub_one_le σ η
+    mem_regularFields := fun σ η ↦ by rw [cfg]; exact H.mem_regularFields σ η
+    gauge := fun σ η σ' η' ↦ by rw [cfg, cfg]; exact H.gauge σ η σ' η' }
 
 /-- **`prop:box-general`(i) from `prop:free-data`** (Core, the proof of `prop:box-general`(i)), for
 a pair of regions `Z ⊃ Λ` with `Z` a union of cells of the order `n` and the points of `T^{(n)}`
@@ -597,8 +655,9 @@ has at most `100 M` points of `T^{(n)}` on a side
 
 The Core's `c₁₀` depends on `L`, `G` and `a_⋆`, and `C₁₄` on `L` and `G`; the part (i) does not
 use `a_⋆`, and of the Core's `c₁₀` (a minimum of four numbers) and `C₁₄` (a maximum of two) it uses
-`c₁₀ ≤ c_box / (5 B₈)` and `C₁₄ ≥ 1500 √N B₈` only: the other terms serve the parts (ii) and
-(iii).  The parts (ii) (`⟨δA, J(U^r_0)⟩ = 0`) and (iii) (the Landau gauge `𝔸₀` of
+`c₁₀ ≤ c_box / (5 B₈)` and `C₁₄ ≥ 1500 √N B₈` only. The term `c₂ / 3` serves the proof of
+`prop:box-background`(i), where we can instead use `K.a₀v_le_regAvgSmallConst`. The parts (ii)
+(`⟨δA, J(U^r_0)⟩ = 0`) and (iii) (the Landau gauge `𝔸₀` of
 `U^r_0` in the box) are not stated here: they need the current `J`, the linear averages at
 `U^r_0`, and the function `ℋ` of `thm:background-field` on a support. -/
 theorem box_general {r : ℝ} [ConnectedSpace G.carrier]
@@ -629,44 +688,6 @@ theorem box_general {r : ℝ} [ConnectedSpace G.carrier]
   · push_cast
     ring
   · ring
-
-/-- **`prop:box-background`(i)** (Core, the background of the box).  Let `c₁₀` and `C₁₄` be the
-numbers of `prop:box-general` (`IsBoxGeneralConstants`).  For every small and old component `X`
-of a label of the order `n`, `κ_s ≤ 1/4`, `R_n ≥ L`, `ε_n > 0` with `M^{16} ε_n ≤ c₁₀` and
-`M^5 R_n ε_n ≤ c₁₀`, at every field `V_n` at which `χ_{n,Λ}` and the test function `χ_n` of the
-label on the cubes of `𝗌_n` in `X ∩ Ω_n^{∼4}` do not vanish: `V_n` has an extension `V^e` into `Λ_X`
-with plaquettes in `X` of at most `5 ε_n`, at which `U_{n,X}` is defined with
-`(a_n/a₀)² |U_{n,X}(V^e)(∂p) - 1| ≤ 2(1 + κ_s) ε_n` in `X \ Ω_n`; and the conclusion of
-`prop:box-general`(i) holds with `ε = 5 ε_n`.
-
-`Ω_n^{∼4}` is formed here with the operations of `𝗋_n`, the grid of `X`.  The parts (ii) (the
-decay of the plaquettes of `U^r_0` away from `Λ_X`, with the numbers of `lem:two-minimisers`),
-(iii) and (iv) are not stated here (see `box_general`). -/
-theorem box_background {r : ℝ} [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
-    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
-    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ c₁₀ C₁₄ : ℝ}
-    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
-    ∀ (C : CubeSystem), C.L = L → ∀ (heMc : eMc ≤ C.mT),
-      eMc ≤ C.eM₂ → ∀ (𝔱 : TransportRule G C.toScales) (n : ℕ) (ℓ : Label C n)
-      (Q : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx), ℓ.IsSmallOld Q X →
-      ∀ κ : ℝ, 0 < κ → κ ≤ 1 / 4 → C.L ≤ C.R n → ∀ εn : ℝ, 0 < εn →
-      (C.M : ℝ) ^ 16 * εn ≤ c₁₀ → (C.M : ℝ) ^ 5 * C.R n * εn ≤ c₁₀ →
-      ∀ V : GField G (C.cellNum n),
-      let P := K.cubeTestParams hr hG C eMc heMc
-      let XZ := (C.pi n ℓ.ord_le).unionSites X
-      P.boxTestFactor 𝔱 n ℓ.ord_le XZ (ℓ.treatedBox Q X) κ εn (XZ \ ℓ.Ω n) V ≠ 0 →
-      P.testProduct n ℓ.ord_le κ (ENNReal.ofReal εn) (XZ ∩ (C.r n ℓ.ord_le).unionSites
-        (Cubes.enlargeIter 4 ((C.r n ℓ.ord_le).inner (ℓ.Ω n)))) V ≠ 0 →
-      (∃ Ve ∈ GField.extensions (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox Q X)) V,
-        C.PlaqSmallOn n ℓ.ord_le XZ (5 * εn) Ve ∧ P.IsFreeDefined 𝔱 n ℓ.ord_le XZ Ve ∧
-        C.plaqTestValue n (XZ \ ℓ.Ω n) (P.freeMinimiser 𝔱 n ℓ.ord_le XZ Ve) ≤
-          ENNReal.ofReal (2 * (1 + κ) * εn)) ∧
-      P.BoxBackgroundProperty 𝔱 n ℓ.ord_le XZ (ℓ.treatedBox Q X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) V
-        (5 * B₈ * (C.M : ℝ) ^ 6 * εn) (C₁₄ * (C.M : ℝ) ^ 7 * εn)
-        (5 * K.B₃ * B₈ * (C.M : ℝ) ^ 6 * εn) := by
-  sorry
 
 end WilsonLoop
 
