@@ -131,8 +131,9 @@ theorem bondCurvature_smul_blockLineAverage {E : Type*} [AddCommGroup E] [Module
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 omit [NormedSpace ℝ E] in
-/-- The curvature on positive bonds is upstream's oriented plaquette sum
-(Core `lem:averaged-plaquettes`). -/
+/-- The forward differences on positive bonds give the circulation around the
+plaquette in the order `μ, ν, -μ, -ν`. Currying the bond field gives the argument
+order of `RetainedUnit.circG`. -/
 theorem bondCurvature_eq_circG (A : Fin 4 × Site n → E) (μ ν : Fin 4) (x : Site n) :
     bondCurvature A μ ν x = circG (Function.curry A) μ ν x := by
   simp only [bondCurvature, circG, Function.curry, unit]
