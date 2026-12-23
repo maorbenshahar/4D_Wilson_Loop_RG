@@ -797,9 +797,8 @@ theorem StepData.IsConstruction.isRegularData_term_step (hσ : σ.IsConstruction
   obtain ⟨i, q⟩ := p
   have hR : 2 ≤ C.R (n + 1) := le_trans (by norm_num) (σ.setting i).hyp.numbers.fifty_le_R
   rw [← hσ.ε_eq i]
-  have hreg : IsRegularData c.hr ((ϱ.step σ).term ⟨i, q⟩).label.toDomainSeq
-      ((σ.setting i).W q.region).sites (((ϱ.step σ).term ⟨i, q⟩).data y)
-      (c.historyTests.newDataConstant (σ.setting i).ε) := hy
+  simp only [term_step, CoreTerm.history_newStepTerm] at hy
+  have hreg := CoreTerm.isRegularData_of_mem_stepTermHistory hy
   exact hreg.mono_set <| ((ϱ.term i).label.supportPlus_step_subset_stepSupport
     (hLR := (σ.setting i).hLR) hR (.ofCascade q.region q.R q.newΛ)).trans
       (hσ.support_eq i q.region).superset
