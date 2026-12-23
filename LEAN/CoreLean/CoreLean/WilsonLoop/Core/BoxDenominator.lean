@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxChartData
+import CoreLean.WilsonLoop.Core.BoxChartDefined
 import CoreLean.WilsonLoop.Core.BoxFreeBonds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
@@ -388,6 +389,14 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
             Cd * (S.M : ℝ) ^ 5 := by
   -- Expand at the background V^r_Λ.
   have _ := @Label.DenominatorHyp.hasBoxBackground
+  -- “The variable”: apply free data to the extension in box_background (i).
+  have _ := @Label.DenominatorHyp.freeDataProperty_of_isBoxSmall
+  -- Take s = c₉ M⁻¹⁰.  The cut-off lies in the chart, where the Haar density is positive.
+  have _ := @AdmissibleConstants.exists_box_plaquette_bound
+  have _ := @AdmissibleConstants.exists_box_chart_radius
+  have _ := @Label.boxChartIntegral_eq_integral
+  -- The rescaled cut-off imposes ‖B̂‖∞ ≤ 2ρ₀ in the matrix operator norm.
+  have _ := @norm_le_of_prod_softChiReal_smul_ne_zero.{0, 0}
   -- “The exponent”: split on X, then use the chart representatives up to gauge.
   have _ := @Label.boxWeightAction_eq_freeAction_sub
   have _ := @Label.ofReal_boxWeightAction_sub
