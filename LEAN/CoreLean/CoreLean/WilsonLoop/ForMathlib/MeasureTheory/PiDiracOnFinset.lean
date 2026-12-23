@@ -31,17 +31,18 @@ theorem lintegral_piDiracOn_sdiff {ι M : Type*} [DecidableEq ι] [MeasurableSpa
       ∫⁻ w, f (fun i ↦ Function.extend Subtype.val w (fun _ ↦ a) i.1)
         ∂Measure.pi fun _ : ↥(s \ t) ↦ μ := by
   classical
-  let e : {i : s // i.1 ∉ t} ≃ ↥(s \ t) :=
+  let T : Set s := {j | j.1 ∈ t}
+  let e : {i : s // i ∉ T} ≃ ↥(s \ t) :=
     (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ s) (· ∉ t)).trans
       (Equiv.subtypeEquivRight fun _ ↦ Finset.mem_sdiff.symm)
   have he := (measurePreserving_piCongrLeft (fun _ : ↥(s \ t) ↦ μ) e).symm
-  erw [lintegral_piDiracOn, ← he.lintegral_comp_emb (MeasurableEquiv.measurableEmbedding _)]
+  rw [lintegral_piDiracOn, ← he.lintegral_comp_emb (MeasurableEquiv.measurableEmbedding _)]
   refine lintegral_congr fun w ↦ congrArg f ?_
   funext i
   by_cases hi : i.1 ∈ t
   · simp [Function.extend, hi]
   · have h : i.1 ∈ s \ t := Finset.mem_sdiff.mpr ⟨i.2, hi⟩
-    erw [Function.extend_val_apply (p := fun j : s ↦ j.1 ∉ t) hi,
+    rw [Function.extend_val_apply (p := fun j : s ↦ j ∉ T) hi,
       Function.extend_val_apply (p := (· ∈ s \ t)) h]
     rfl
 
