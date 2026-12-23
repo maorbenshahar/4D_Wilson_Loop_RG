@@ -423,12 +423,14 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
 /-- **Run data of the construction with the setting `P` exist for all small `γ`** ([WL]
 `def:construction`, `prop:construction-admissible`, `thm:densities`, `app:constants`; Core
 `thm:inductive` with `thm:minimiser`, `lem:old-tests`, `thm:step-identity`, `prop:boundary-change`,
-`prop:history-regular`, `prop:box-general`, `eq:a-star`, `thm:collected-step`).  Let `Q` be numbers
-of the results of the Core on a step for the numbers of `thm:minimiser` of `P` and a block size
-`M_c`.  Then there is a number `a_∘ > 0`, the bound of the constant `a_⋆` of the operation (the
-remark after `eq:a-star`), chosen before the constants of the construction, with the following
-property.  Let the following be chosen after it and before `γ`:
+`prop:history-regular`, `prop:box-general`, `eq:a-star`, `thm:collected-step`). For a block size
+`M_c` and the numbers of `thm:minimiser` of `P`, choose `a_∘ > 0` before the numbers of
+`lem:old-tests`. This one threshold works for `lem:localised-background` and bounds the
+constant `a_⋆` of the operation (`MinimiserConstants.IsHistoryThreshold`). Choose the following
+after it and before `γ`:
 
+* numbers `Q` of the results of the Core on a step for `P` and `M_c`, including `Q.O` of
+  `lem:old-tests`;
 * constants `C` which fit `Q` (`ZeroCouplingSetting.eventually_exists_fitsStepConstants`);
 * numbers `b` of the box for the same numbers
   (`MinimiserConstants.IsStepConstants.nonempty_boxConstants`), and `a_⋆` with `0 < a_⋆ ≤ a_∘`.
@@ -460,22 +462,26 @@ The construction of [WL] is asked for all small `γ`, with the constants of the 
 has a tube setting with a history (`ParameterConstants.exists_tubeSetting_isHistory`), so the
 conditions of the steps are not empty. -/
 theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZero N]
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} {P : ZeroCouplingSetting G L}
-    {eMc : ℕ} {Q : StepConstants}
-    (hQ : P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q) :
-    ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
-      ∀ (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) (aStar : ℝ),
-      0 < aStar → aStar ≤ aCirc →
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
-      (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
-      ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G, 𝔇.IsWLRun P ∧ 𝔇.HasTermBounds T ∧
-        ∀ S, (𝔇.runData S).HasPreCouplingNumbers P.K eMc Q.O ∧
-          (𝔇.runData S).HasRunNumbers (R S) ∧
-          (𝔇.runData S).c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
-          (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) := by
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} (P : ZeroCouplingSetting G L)
+    (eMc : ℕ) :
+    ∃ aCirc > 0, ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
+      P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
+        ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
+          ∀ (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) (aStar : ℝ),
+            0 < aStar → aStar ≤ aCirc →
+              ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
+                (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
+                ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G, 𝔇.IsWLRun P ∧ 𝔇.HasTermBounds T ∧
+                  ∀ S, (𝔇.runData S).HasPreCouplingNumbers P.K eMc Q.O ∧
+                    (𝔇.runData S).HasRunNumbers (R S) ∧
+                    (𝔇.runData S).c.HasOperationNumbers
+                      (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
+                    (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) := by
   have hL := P.twentyEight_le_L
-  obtain ⟨aCirc, haCirc, hreg⟩ := eventually_hasRegularHistories hQ
-  refine ⟨aCirc, haCirc, fun C hC b aStar ha ha' ↦ ?_⟩
+  obtain ⟨aCirc, haCirc, h⟩ := eventually_hasRegularHistories P.isMinimalOrbit eMc
+  refine ⟨aCirc, haCirc, fun Q hQ ↦ ?_⟩
+  obtain ⟨ht, hreg⟩ := h Q hQ
+  refine ⟨ht, fun C hC b aStar ha ha' ↦ ?_⟩
   refine ((eventually_isStepNumbers_runData hL hQ hC).and
     (hreg C hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ha ha')).elim ?_
   intro γ hγ h T R
