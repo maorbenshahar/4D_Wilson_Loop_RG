@@ -84,8 +84,8 @@ variable (G : GaugeGroup N) [CompactSpace G.carrier]
 Appendix A**: for every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at every setting `P` of
 `ZeroCouplingSetting.wlRegime` there are constants `T` of the terms (`TermConstants`: `κ₀ ≥ 13`,
 `E₀`, `E^c_0`, `C₉`, `δ₄`; stage 4) such that for every constant `C_W ≥ 0` of the one-loop window
-of `P` (stage 6) and every small enough `γ > 0` (stage 6, last) there are constants `PC` of the
-construction with this `C_W` and this `γ`, coefficients `β^c` of the second family with
+of `P` one can fix `C` with this `C_W` at stage 6 of [WL] `app:constants`. For every small enough
+`γ > 0` (stage 6, last) there are coefficients `β^c` of the second family with
 `|β^c_{k+1}| ≤ C₉ C_δ E^c_0 ĝ_{k+1}^{κ₀ - 4}`, run data `𝔇` and an RG construction which is the
 construction of [WL] with these data and has the bound, the limit and the nonvanishing
 (`ZeroCouplingSetting.ExistsWLConstruction`).  The headline `boundAndLimit` is this statement at
