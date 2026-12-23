@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.SoftShells
+import CoreLean.WilsonLoop.Proof.StoppingShells
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
 import CoreLean.WilsonLoop.Core.ROperationMean
 import CoreLean.WilsonLoop.Proof.ConstructionSystem
@@ -205,6 +206,17 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @soft_shell_bound.{0}
   have _ := @cascade_softChi_shell_bounds
   have _ := @cascade_soft_shell_bound.{0}
+  -- A failure in Core eq:cascade complements a whole product. Use its cost and
+  -- support as one factor of [WL] eq:soft-shell-bound for TwoRunTerms.YoungPairBound.
+  have _ := @Finset.posPart_mul_prod_sub_mul_prod_le.{0, 0}
+  have _ := @cascade_failure_shell.{0, 0}
+  -- For TwoRunTerms.YoungPairBound and TrivialPairBound, integrate [WL] eq:lf-comparison
+  -- on each matched label (sec:cauchy-proof) and exchange the tests of ℓ₀
+  -- in both quotients by prop:stopping-shells.
+  have _ := @min_mul_abs_exp_sub_exp_le
+  have _ := @matched_label_comparison.{0, 0}
+  have _ := @stopping_shells.{0, 0}
+  have _ := @summable_stoppingShellRate
   -- Planned: the step coefficients `c K ḡ j χ` defined from the reference gas of ℓ₀ ([WL]
   -- eq:line-coefficient, eq:corner-coefficient, def:r-coefficients) as
   -- `StepCoefficients.ofGases S R`, with the `𝐑`-gases `R` given exactly at the `𝐑`-steps
