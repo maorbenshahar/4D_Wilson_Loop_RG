@@ -28,12 +28,14 @@ This file defines the exponent in these terms and the integral with it (`fluctIn
 * `CoreLean.WilsonLoop.unitFluctExponent`, `CoreLean.WilsonLoop.unitFluctIntegral`: the exponent
   and the integral.
 * `UnitFluctData` bundles the inputs shared by the exponent, the integrand and the integral.
+* `UnitFluctData.toFluctuationData` gives the cut-offs and the single potential of these data.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.unitFluctIntegral_cast`: the integral under the transport of the block
   lattice along equalities of sizes.
 * `UnitFluctData.integral_eq_exp_mul` factors out a summand of the background constant.
+* `UnitFluctData.ofReal_integral` identifies the unit integral with Core `eq:data-integral`.
 
 ## Implementation notes
 
@@ -46,6 +48,7 @@ The bundled operations use the same functions, with the cut-off supplied separat
 
 * Core `thm:small-field-step`, `eq:step-torus-identity`, `eq:localised-action`,
   `eq:fluctuation-weight`, `eq:jacobian`, `def:unit-form`.
+* Core `def:fluctuation-data`, `eq:data-integral`.
 -/
 
 open scoped Matrix.Norms.L2Operator
@@ -129,6 +132,21 @@ theorem integral_eq_integral (χ : ℝ → ℝ) :
     D.integral hG χ = ∫ A, D.integrand hG χ A ∂gaussianOfForm
       (unitRealForm hG D.d D.d.sets.starBonds) :=
   rfl
+
+/-- The data of Core `def:fluctuation-data` for the unit integral. Each bond has cut-off
+`χ(g ‖A(b)‖)`. The entire exponent is one potential, with no parameters or marked factors.
+The conditions `FluctuationData.IsData` are separate from this construction. -/
+abbrev toFluctuationData (χ : ℝ → ℝ) :
+    FluctuationData D.d.sets.starBonds (LieSpace hG) Unit Unit Empty fun _ ↦ ℂ :=
+  fluctData χ D.g (D.exponent hG)
+
+/-- The unit integral of Core `eq:step-torus-identity`, viewed in `ℂ`, is the integral of
+`eq:data-integral` with the empty product of marked factors equal to one. -/
+theorem ofReal_integral (χ : ℝ → ℝ) :
+    (D.integral hG χ : ℂ) = (D.toFluctuationData hG χ).integral
+      (ContinuousMultilinearMap.constOfIsEmpty ℂ (fun _ : Empty ↦ ℂ) (1 : ℂ))
+      (unitRealForm hG D.d D.d.sets.starBonds) () :=
+  ofReal_fluctIntegral _ χ D.g (D.exponent hG)
 
 /-- Splitting off a summand of the background constant in Core `eq:localised-action` subtracts
 that summand from the exponent with the remaining constant. -/
