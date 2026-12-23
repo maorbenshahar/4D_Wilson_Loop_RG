@@ -19,7 +19,8 @@ the conditions under which they are the run data of the construction of [WL]
 * `ParameterConstants.RunFamily.IsSettingRun`, `ParameterConstants.RunFamily.IsWLRun`: the run
   data have the numbers of `thm:minimiser` and the transport rule of the setting `P`, satisfy the
   Core's hypotheses of the steps, and (`IsWLRun`) have the Core's numbers of the operation
-  `s = c₉ M^{-10}` (for an admissible `c₉`), `M₀`, `β = 3/80` (`RunData.HasCoreNumbers`).
+  `s = c₉ M^{-10}` (for an admissible `c₉`), `M₀`, `β = 3/80` (`RunData.HasCoreNumbers`) and the
+  hypotheses of `prop:history-regular` including `a_⋆ ≤ a_∘` (`TubeSetting.HasRegularHistories`).
 * `ParameterConstants.RunFamily.withCoreNumbers`: the run data with the Core's numbers of the
   operation.
 * `DensityConstants.withTermBounds`, `ParameterConstants.RunFamily.HasTermBounds`: the families of
@@ -31,8 +32,8 @@ the conditions under which they are the run data of the construction of [WL]
 
 * `ParameterConstants.RunFamily.IsWLRun.layerCondition`: run data of the construction force the
   layer condition `L³ (R₂ + 1) M₁ ≤ M` on the setting.
-* `ParameterConstants.RunFamily.IsSettingRun.isWLRun_withCoreNumbers`: the numbers of the operation
-  are read by no other condition, so run data with the setting can be given the Core's.
+* `ParameterConstants.RunFamily.IsSettingRun.isWLRun_withCoreNumbers_iff`: after inserting the
+  numbers of the box, it remains to check the hypotheses of `prop:history-regular`.
 * `ParameterConstants.RunFamily.HasTermBounds.Ec_le_E₀`: `E^c_j ≤ E₀` on every tube setting if
   `E^c_0 γ^{κ₀ - 4} ≤ E₀` (Core `eq:collected-constant`).
 * `ZeroCouplingSetting.eventually_exists_fitsStepConstants`: all the prescriptions of [WL]
@@ -162,9 +163,9 @@ theorem RunFamily.IsSettingRun.hasPreCouplingNumbers {P : ZeroCouplingSetting G 
 (`RunFamily.IsSettingRun`), and on every tube setting they have the Core's numbers of the operation
 (`RunData.HasCoreNumbers`): the smallness `s = c₉ M^{-10}` of the box measures,
 `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and the constant `β = 3/80` of the cascade, for numbers
-`c₉`, `B₈`, `c₁₀`, `C₁₄` of the box at the numbers of `thm:minimiser` of `P`.  The numbers of the
-operation are not read by the other conditions, so any run data with the setting can be given them
-(`RunFamily.IsSettingRun.isWLRun_withCoreNumbers`).
+`c₉`, `B₈`, `c₁₀`, `C₁₄` of the box at the numbers of `thm:minimiser` of `P`. They satisfy the
+hypotheses of Core `prop:history-regular` on every tube setting, including `eq:relic-data-room`
+with this `M₀` and `0 < a_⋆ ≤ a_∘` at every order of the run (the remark after `eq:a-star`).
 
 Weaker than the Core, each a debt: `c₉` is any admissible number of `prop:free-data`, whose
 admissible values are closed downwards, so `s` is pinned only to `0 < s ≤ c_max M^{-10}` (the Core's
@@ -178,6 +179,8 @@ structure RunFamily.IsWLRun (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L
     extends 𝔇.IsSettingRun P where
   /-- The Core's numbers of the operation. -/
   hasCoreNumbers : ∀ S : PC.TubeSetting, (𝔇.runData S).HasCoreNumbers
+  /-- The hypotheses of Core `prop:history-regular` for the actual operations of this family. -/
+  hasRegularHistories : ∀ S : PC.TubeSetting, S.HasRegularHistories (𝔇.runData S)
 
 namespace RunFamily.IsWLRun
 
@@ -260,16 +263,20 @@ theorem isMinimalOrbit (S : PC.TubeSetting) :
   MinimiserConstants.of_sigma_eq (p := fun _ hr K ↦ K.IsMinimalOrbit hr (𝔇.runData S).c.hG)
     (h.minimiser_eq S) P.isMinimalOrbit _
 
-/-- **Run data with the setting and the Core's numbers of the operation are run data of the
-construction**: the conditions of `IsSettingRun` do not read the numbers of the operation
-(`RunData.isStepNumbers_withCoreNumbers_iff`). -/
-theorem isWLRun_withCoreNumbers (b : ∀ S, (𝔇.runData S).BoxConstants) :
-    (𝔇.withCoreNumbers b).IsWLRun P where
-  minimiser_eq := h.minimiser_eq
-  usesMeanTransports := h.usesMeanTransports
-  isStepNumbers S x hx n hn :=
-    ((𝔇.runData S).isStepNumbers_withCoreNumbers_iff (b S)).2 (h.isStepNumbers S x hx n hn)
-  hasCoreNumbers S := (𝔇.runData S).hasCoreNumbers_withCoreNumbers (b S)
+/-- **The remaining condition after inserting the numbers of the box** ([WL]
+`prop:construction-admissible`, Core `prop:history-regular`). The step hypotheses are unchanged,
+whereas `eq:relic-data-room` must hold for the new `M₀`. -/
+theorem isWLRun_withCoreNumbers_iff (b : ∀ S, (𝔇.runData S).BoxConstants) :
+    (𝔇.withCoreNumbers b).IsWLRun P ↔
+      ∀ S : PC.TubeSetting, S.HasRegularHistories ((𝔇.withCoreNumbers b).runData S) := by
+  refine ⟨fun h' ↦ h'.hasRegularHistories, fun hreg ↦ ?_⟩
+  exact
+    { minimiser_eq := h.minimiser_eq
+      usesMeanTransports := h.usesMeanTransports
+      isStepNumbers S x hx n hn :=
+        ((𝔇.runData S).isStepNumbers_withCoreNumbers_iff (b S)).2 (h.isStepNumbers S x hx n hn)
+      hasCoreNumbers S := (𝔇.runData S).hasCoreNumbers_withCoreNumbers (b S)
+      hasRegularHistories := hreg }
 
 end RunFamily.IsSettingRun
 
@@ -431,14 +438,14 @@ may depend on the tube setting (`RunNumbers`), there are run data of the tubes s
 
 * they are run data of the construction (`RunFamily.IsWLRun`: the numbers and the transport rule of
   `P`, the Core's hypotheses of the steps at every order of every history, and the Core's numbers of
-  the operation);
+  the operation, with the hypotheses of `prop:history-regular`);
 * their families of terms have the bounds of `T` (`RunFamily.HasTermBounds`);
 * on every tube setting they have the numbers which are given: `M_c` and the numbers `Q.O` of
   `lem:old-tests` (`RunData.HasPreCouplingNumbers`), those of `R` (`RunData.HasRunNumbers`), and
-  `a_⋆`, `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and `s = c₉ M^{-10}` for `b`;
-* on every tube setting they satisfy the hypotheses of `prop:history-regular` for numbers with which
-  it holds (`TubeSetting.HasRegularHistories`), so the data with a history are regular in the layers
-  (`TubeSetting.HasRegularHistories.historyRegular`).
+  `a_⋆`, `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and `s = c₉ M^{-10}` for `b`.
+
+The data with a history are therefore regular in the layers on every tube setting
+(`RunFamily.IsWLRun.hasRegularHistories`, `TubeSetting.HasRegularHistories.historyRegular`).
 
 Every number which enters the densities is thus an argument or a parameter of the tube
 (`TubeSetting.IsRunData`), and a user gives it the value of the sources.
@@ -465,8 +472,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
         ∀ S, (𝔇.runData S).HasPreCouplingNumbers P.K eMc Q.O ∧
           (𝔇.runData S).HasRunNumbers (R S) ∧
           (𝔇.runData S).c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
-          (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
-          S.HasRegularHistories (𝔇.runData S) := by
+          (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) := by
   have hL := P.twentyEight_le_L
   obtain ⟨aCirc, haCirc, hreg⟩ := eventually_hasRegularHistories hQ
   refine ⟨aCirc, haCirc, fun C hC b aStar ha ha' ↦ ?_⟩
@@ -491,10 +497,12 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
   have hnum S : (𝔇.runData S).HasPreCouplingNumbers P.K eMc Q.O := ⟨⟨rfl, rfl, rfl⟩, rfl⟩
   have hop S : (𝔇.runData S).c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar :=
     fun _ ↦ ⟨rfl, rfl⟩
-  exact ⟨𝔇, h𝔇₀.isWLRun_withCoreNumbers _,
+  have hwl : 𝔇.IsWLRun P :=
+    (h𝔇₀.isWLRun_withCoreNumbers_iff fun _ ↦ b).2 fun S ↦
+      (h S).2 _ (𝔇.isRunData S) (hnum S) (hop S)
+  exact ⟨𝔇, hwl,
     (ParameterConstants.RunFamily.HasTermBounds.of_runData fun _ ↦ rfl).withCoreNumbers _,
-    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, hop S, rfl,
-      (h S).2 _ (𝔇.isRunData S) (hnum S) (hop S)⟩⟩
+    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, hop S, rfl⟩⟩
 
 end WilsonLoop
 

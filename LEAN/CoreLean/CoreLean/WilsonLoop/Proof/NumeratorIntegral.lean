@@ -77,12 +77,10 @@ included (`stepData_factorHyp_historyDensity`).
   `thm:inductive-step`), and the
   hypotheses of `lem:r-integrals` for the terms of `T N_n` (Core `thm:inductive`(i),
   `prop:box-denominator`).
-* **Three hypotheses on the run.**  Some facts about the run are false or depend on data still
-  free with the present definitions, and are named hypotheses of the main statement (debts)
-  rather than leaves:
+* **Three hypotheses on the run.** The first follows from the definition of a run of [WL].
+  The other two depend on data still free with the present definitions.
   - the regularity of the data of the terms comes from `prop:history-regular`, with the numbers of
-    the run (`HasRegularHistories`, ledger #889).  The run data of the construction have it for
-    small `γ` (`PreCouplingConstants.eventually_exists_isWLRun`, `Proof/RunFamily.lean`);
+    the run (`HasRegularHistories`, ledger #889), a field of `RunFamily.IsWLRun`;
   - the history sets of the terms (`HasTermHistories`, ledgers #921 and #887): the new terms of a
     step have the history set `{W ∈ 𝒲}`, for which the clauses fail (#921), and the history sets
     of the terms of the operation do not yet carry the tests (iii)(c) of the relic regions, which
@@ -428,9 +426,10 @@ operation, the stages of the couplings of the run and the smallness `s` of the b
 A named hypothesis, a debt (ledger #675): its truth depends on `s` and on the data of the
 operation.  The run data of the construction have the Core's `M₀` and `β = 3/80`, and
 `s = c₉ M^{-10}` for an admissible number `c₉` of `prop:free-data`, which pins only
-`0 < s ≤ c_max M^{-10}` (`RunData.HasCoreNumbers`, a field of `RunFamily.IsWLRun`); the width and
-`a_⋆` stay free.  Of the clauses of
-`CoreTerm.IsRIntegralsSetting`, the measurability of the box measures (`isBoxWeightMeasurable`,
+`0 < s ≤ c_max M^{-10}` (`RunData.HasCoreNumbers`, a field of `RunFamily.IsWLRun`). The run also
+has `0 < a_⋆ ≤ a_∘` (Core `eq:a-star`, `HasRegularHistories`). The width stays free.
+Of the clauses of `CoreTerm.IsRIntegralsSetting`, the measurability of the box measures
+(`isBoxWeightMeasurable`,
 #669) then holds (`RunData.HasCoreNumbers.isBoxWeightMeasurable`, in the setting of
 `thm:minimiser` of `IsStepNumbers`).  What remains: the hypotheses
 of `lem:r-decomposition` (#826, #817), the stage invariance (#477), the integrability of the terms
@@ -633,13 +632,11 @@ a history of the tube which is a flow up to the order `n` (the factors `F_{j+1}`
 those of `prop:history-regular` (`HasRegularHistories`), whose terms have their history sets
 (`HasTermHistories`) and whose steps satisfy the hypotheses of `lem:r-integrals`
 (`HasRIntegralsSteps`), and a bounded gauge-invariant observable `W`, the integral of the
-numerator of the order `n` is that of `W ϱ₀`.  The three hypotheses on the run are debts:
-`HasRegularHistories` (ledger #889; `prop:history-regular`,
-`MinimiserConstants.IsMinimalOrbit.exists_isHistoryRegularConstants`; the run data of the
-construction have it for small `γ`, `PreCouplingConstants.eventually_exists_isWLRun`),
-`HasTermHistories` (ledger #921, the history set `B′`) and `HasRIntegralsSteps` (ledger #675, the
-smallness `s` and the data of the operation).  By induction on `n`
-(`complexIntegral_numeratorDensity_succ_of_isFlow`), with the step data of
+numerator of the order `n` is that of `W ϱ₀`. The construction supplies `HasRegularHistories`
+through `RunFamily.IsWLRun.hasRegularHistories` (Core `prop:history-regular`, ledger #889).
+The remaining hypotheses are `HasTermHistories` (ledger #921, the history set `B′`) and
+`HasRIntegralsSteps` (ledger #675, the smallness `s` and the data of the operation).
+By induction on `n` (`complexIntegral_numeratorDensity_succ_of_isFlow`), with the step data of
 `exists_isConstruction_historyDensity`, which carry bounded factors
 (`stepData_factorHyp_historyDensity`), the carried loop bounded by the bound of `W`
 (`norm_carriedLoop_le`), the step preserving the integral (`complexIntegral_step_numeratorDensity`)
