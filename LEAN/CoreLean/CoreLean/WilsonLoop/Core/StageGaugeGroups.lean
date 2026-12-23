@@ -35,7 +35,7 @@ and `𝒢_j` which the proof needs.  The bounds which make the factors of the op
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isStageInvariant_operationGaugeProduct_of_ne`,
   `.isStageInvariant_operationAverageProduct_of_ne`: `Π^Θ_Y` and `P_Y` of another component `Y`
   are invariant under the groups `𝒢_j` of `X`, for every `j < n`, since they read the data on the
-  bonds `B_Y` only (`Label.readBonds`), which the groups of `X` fix.
+  bonds `𝖣_Y` only (`Label.dataBonds`), which the groups of `X` fix.
 
 ## Implementation notes
 
@@ -366,13 +366,13 @@ variable {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
 omit [CompactSpace G.carrier] in
 include hX in
-/-- **A function which reads the bonds `B_Y` of a second small and old component `Y` only is
+/-- **A function which reads the bonds `𝖣_Y` of a second small and old component `Y` only is
 invariant under the groups `𝒢_j` of `X`**, for every `j < n` (Core, the proof of
 `lem:r-decomposition`: "the groups of different components acting on different bonds";
 `IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOnBonds`). -/
 theorem isStageInvariant_of_dependsOnBonds {α : Type*} {F : Data G C.toScales → α}
     (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
-    (hF : Data.DependsOnBonds F (ℓ.readBonds Y)) :
+    (hF : Data.DependsOnBonds F (ℓ.dataBonds Y)) :
     ℓ.IsStageInvariant P.toOperationParams X j hj F :=
   hX.apply_stageGaugeTransform_eq_of_dependsOnBonds hF hY hXY
 
@@ -381,25 +381,25 @@ include hX in
 and old component `X`**, for every `j < n` (Core, `lem:r-decomposition`, proof: "the groups of
 different components acting on different bonds").  The transformations `ũ` of `𝒢_j` of `X` are
 `1` off `X`, and distinct components are disjoint (`IsSmallOld.disjoint_unionSites`), so they fix
-the data on the bonds `B_Y` (`IsSmallOld.eqOn_stageGaugeTransform_readBonds`); `Π^Θ_Y` reads the
-data there only (`dependsOnBonds_operationProduct`, `dependsOnBonds_stageWeight_readBonds`),
-whether or not `Λ_Y` wraps around the torus.  The freeness `def:treated-components`(v) is not
-used, and the Core's range `h ≤ j` is not needed. -/
+the data on the bonds within `Y` (`IsSmallOld.eqOn_stageGaugeTransform_unionSites`); `Π^Θ_Y` reads
+the data there only (`dependsOnBonds_operationProduct`, `dependsOnBonds_stageWeight`), whether or
+not `Λ_Y` wraps around the torus.  The freeness `def:treated-components`(v) is not used, and the
+Core's range `h ≤ j` is not needed. -/
 theorem isStageInvariant_operationGaugeProduct_of_ne (hY : ℓ.IsSmallOld P.toOperationParams Y)
     (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (R : SignedPerm (Fin 4)) (s : ℝ)
     (A : (j : ℕ) → Form1 N (C.cellNum j)) :
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hY.operationGaugeProduct hL 𝔫 R s V A :=
   hX.isStageInvariant_of_dependsOnBonds hY hXY <|
-    hY.dependsOnBonds_operationProduct hL 𝔫 (hY.dependsOnBonds_stageWeight_readBonds hL 𝔫) R s A
+    hY.dependsOnBonds_operationProduct hL 𝔫 (hY.dependsOnBonds_stageWeight hL 𝔫) R s A
 
 include hX in
 /-- **`P_Y` of a small and old component `Y ≠ X` is invariant under the groups `𝒢_j` of the small
 and old component `X`**, for every `j < n` (Core, `lem:r-decomposition`, proof: "the groups of
 different components acting on different bonds"), as
-`isStageInvariant_operationGaugeProduct_of_ne`: the averages `θ̄^Y_i` read the data on `B_Y` only,
+`isStageInvariant_operationGaugeProduct_of_ne`: the averages `θ̄^Y_i` read the data on `𝖣_Y` only,
 since `𝗀_iψ_i` does and agreement on a set of bonds survives a common gauge transformation
-(`dependsOnBonds_stageGaugeAverage_readBonds`); no commutation of the groups of `X` and `Y` is
+(`dependsOnBonds_stageGaugeAverage`); no commutation of the groups of `X` and `Y` is
 needed. -/
 theorem isStageInvariant_operationAverageProduct_of_ne (hY : ℓ.IsSmallOld P.toOperationParams Y)
     (hXY : X ≠ Y) {j : ℕ} {hj : j < n} (R : SignedPerm (Fin 4)) (s : ℝ)
@@ -407,7 +407,7 @@ theorem isStageInvariant_operationAverageProduct_of_ne (hY : ℓ.IsSmallOld P.to
     ℓ.IsStageInvariant P.toOperationParams X j hj fun V ↦
       hY.operationAverageProduct hL 𝔫 R s V A :=
   hX.isStageInvariant_of_dependsOnBonds hY hXY <| hY.dependsOnBonds_operationProduct hL 𝔫
-    (hY.dependsOnBonds_stageGaugeAverage_readBonds hL 𝔫) R s A
+    (hY.dependsOnBonds_stageGaugeAverage hL 𝔫) R s A
 
 end IsSmallOld
 

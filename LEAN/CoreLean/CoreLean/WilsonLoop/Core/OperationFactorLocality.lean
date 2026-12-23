@@ -141,8 +141,7 @@ theorem operationProduct_congr
     (hA : ∀ j (hj : j < n), Set.EqOn (Function.uncurry (A j)) (Function.uncurry (A' j))
       (ℓ.otherComponentBonds X j (hj.le.trans ℓ.ord_le))ᶜ) :
     hX.operationProduct hL 𝔫 F R s V A = hX.operationProduct hL 𝔫 F R s V' A' := by
-  refine (hX.dependsOnBonds_operationProduct_of hL subset_rfl
-    (hX.dependsOnBonds_boxHalfTest_dataBonds hL) hF R s A hV).trans ?_
+  refine (hX.dependsOnBonds_operationProduct hL 𝔫 hF R s A hV).trans ?_
   unfold operationProduct
   exact congrArg (· * _) (congrArg (_ * ·) (Finset.prod_congr rfl fun m _ ↦
     congrArg (_ * ·) (hFA m _ _ _ _ (hA _ (hX.isActive.oldOrder_add_lt m.2)))))

@@ -13,12 +13,11 @@ This file gives the two halves of that remark in the language of `Data.DependsOn
 (`Core/DataBonds.lean`).
 
 * **What `𝒢^X_j` moves.**  The transformation `ũ` of `u ∈ 𝒢^X_j` (`lem:stage-invariance`) is `1`
-  off `W_j^{∼5}(X)` and off `X`, for every `j < n`; it fixes the scales `> j`.  So it fixes the data
-  on `B_Y = bondsUpTo n Y ∪ bondsFrom n`, the bonds of `Y` up to the scale `n` and all the bonds of
-  the scales `≥ n` (`Label.readBonds`), for every other component `Y`: the bonds on which the
-  functions of `Y` depend, as the locality of its factors shows.
+  off `W_j^{∼5}(X)` and off `X`, for every `j < n`.  So it fixes the data on the bonds within every
+  other component `Y`, up to the scale `n`: among them are the bonds which the functions of `Y`
+  read.
 * **What the stages of `Y` read.**  The functions of the stages of `Y` read the data on the bonds
-  `𝖣_Y ⊆ B_Y` only (`Label.dataBonds`): the bonds of `T^{(j)}`, `j ≤ n`, within `Y` with no end in
+  `𝖣_Y` only (`Label.dataBonds`): the bonds of `T^{(j)}`, `j ≤ n`, within `Y` with no end in
   `Ω_{j+1}`.  The bonds of a stage of `Y` (`def:preparatory-tests`) are among them, so the
   successive data `V^{(m)}` of `Y` (`def:successive-sequences`(ii)) carry agreement on `𝖣_Y`, and on
   every larger set, to agreement there, by the locality of the averages (`lem:average`(ii)).  This
@@ -31,8 +30,6 @@ The separation of `X` and `Y` is only that distinct components are disjoint
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Label.readBonds`: the bonds `B_Y` on which the functions of a component `Y`
-  depend, and on which the groups of the other components fix the data.
 * `CoreLean.WilsonLoop.Label.dataBonds`: the bonds `𝖣_Y` within `Y` on which a term has its data;
   the functions of `Y` read these only.
 
@@ -46,7 +43,8 @@ The separation of `X` and `Y` is only that distinct components are disjoint
   `Label.stageBlockGauge_eq_one_of_notMem_oldNbhd`,
   `Label.IsSmallOld.stageBlockGauge_eq_one_of_notMem_unionSites`: the support of `ũ`, for every
   `j < n`.
-* `Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`: `𝒢^X_j` fixes the data on `B_Y`, `Y ≠ X`.
+* `Label.IsSmallOld.eqOn_stageGaugeTransform_unionSites`: `𝒢^X_j` fixes the data on the bonds within
+  `Y ≠ X`.
 * `Label.IsSmallOld.eqOn_stageNext`, `Label.IsSmallOld.eqOn_stageData`: the successive data of `Y`
   carry agreement on every set which contains `𝖣_Y` to agreement there;
   `Label.IsSmallOld.dependsOnBonds_comp_stageNext`,
@@ -60,9 +58,7 @@ The separation of `X` and `Y` is only that distinct components are disjoint
   `.dependsOnBonds_stageDeviation`, `.dependsOnBonds_stageDeviationTest`,
   `.dependsOnBonds_stageCoordinateTest`, `.dependsOnBonds_stageTestFactor`,
   `.dependsOnBonds_stageWeight`, `.dependsOnBonds_stageGaugeAverage`: the functions of the stages
-  of `Y` read the data on `𝖣_Y` only; `.dependsOnBonds_stageWeight_readBonds` and
-  `.dependsOnBonds_stageGaugeAverage_readBonds` state it on `B_Y` for the two weights of the
-  products of the operation.
+  of `Y` read the data on `𝖣_Y` only.
 * `Label.dependsOnBonds_stageGaugeFixing_of_isUnion`, `Label.dependsOnBonds_stageGaugeFixing`: the
   gauge fixing `𝗀_j` of a stage reads the data of the scale `j` (`bondsUpTo j _ ∩ bondsFrom j`) in
   `W_j^{∼5}` only, with no hypothesis on the component.
@@ -186,24 +182,6 @@ end IsSmallOld
 /-! ### The bonds read by the functions of a component -/
 
 variable (ℓ) in
-/-- **The bonds `B_Y` on which the functions of a component `Y` depend**: the bonds of the scales
-`≤ n` with both end-centres in `Y`, and all the bonds of the scales `≥ n`.  That the functions of
-`Y` read them only follows from `𝖣_Y ⊂ B_Y` (`Label.dataBonds`, `dataBonds_subset_readBonds`); for
-the whole product `𝐑_Y` it is `IsSmallOld.dependsOnBonds_operationProduct`
-(`Core/OperationLocality.lean`).
-The groups of the other components fix the data on them
-(`Label.IsSmallOld.eqOn_stageGaugeTransform_readBonds`).  This formalises the "different bonds" of
-the Core in the proof of `lem:r-decomposition`.  Not to be confused with
-`DensityTerm.componentBonds` (`Core/ComponentForm.lean`), the bonds of `T^{(n)}` which meet a
-component of a term and are not Haar distributed (`def:density`(iv)). -/
-def readBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
-  C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) ∪ C.bondsFrom n
-
-theorem bondsUpTo_subset_readBonds {m : ℕ} (hm : m ≤ n) :
-    C.bondsUpTo m ((C.pi n ℓ.ord_le).unionSites Y) ⊆ ℓ.readBonds Y :=
-  (Scales.bondsUpTo_mono hm Subset.rfl).trans Set.subset_union_left
-
-variable (ℓ) in
 /-- **The bonds `𝖣_Y` within a component `Y` on which a term has its data**: the bonds of `T^{(j)}`,
 `j ≤ n`, with both end-centres in `Y` and no end in `Ω_{j+1}`.
 
@@ -212,12 +190,13 @@ and above: the state of a term has arbitrary values of the scale `j` there, whic
 the fields of the term determines (`DensityTerm.ComponentForm.ComponentLocal`,
 `Core/ComponentLocality.lean`).  The functions of the stages of `Y` do not read them: they read the
 data on the layers of the sequences of `Y`, whose domains contain those of the label, and averages
-of the data off `Ω_{j+1}`.
+of the data off `Ω_{j+1}`.  For the whole product `𝐑_Y` this is
+`IsSmallOld.dependsOnBonds_operationProduct` (`Core/OperationLocality.lean`).
 
-They are among the bonds `B_Y` (`Label.readBonds`, `dataBonds_subset_readBonds`), which are all the
-bonds of the scales `≤ n` within `Y` and all those of the scales `≥ n`: enough for the invariance
-under the groups of the other components, which fix the data on `B_Y`, but too many for the
-statement that a function of `Y` is a function of the fields of `Y` and of `V_n` near `Y`. -/
+With `Label.IsSmallOld.eqOn_stageGaugeTransform_unionSites` this formalises the "different bonds" of
+the Core in the proof of `lem:r-decomposition`.  Not to be confused with
+`DensityTerm.componentBonds` (`Core/ComponentForm.lean`), the bonds of `T^{(n)}` which meet a
+component of a term and are not Haar distributed (`def:density`(iv)). -/
 def dataBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
   C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) ∩
     {b | ∀ hi : b.1 ≤ C.k, b.2 ∉ C.bondsMeeting b.1 hi (ℓ.Ω (b.1 + 1))}
@@ -225,9 +204,6 @@ def dataBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
 theorem dataBonds_subset_bondsUpTo :
     ℓ.dataBonds Y ⊆ C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) :=
   Set.inter_subset_left
-
-theorem dataBonds_subset_readBonds : ℓ.dataBonds Y ⊆ ℓ.readBonds Y :=
-  dataBonds_subset_bondsUpTo.trans (bondsUpTo_subset_readBonds le_rfl)
 
 /-- A bond of `T^{(j)}`, `j ≤ n`, within `Y` and with no end in `Ω_{j+1}` lies in `𝖣_Y`. -/
 theorem mk_mem_dataBonds {j : ℕ} {hj : j ≤ C.k} (hjn : j ≤ n) {b : Fin 4 × Site (C.cellNum j)}
@@ -321,33 +297,26 @@ theorem eqOn_stageGaugeTransform_bondsUpTo {j : ℕ} {hj : j < n}
   Data.eqOn_gauge_bondsUpTo W fun _ hx ↦
     stageBlockGauge_eq_one_of_notMem_oldNbhd u (disjoint_left.1 hZ hx)
 
-/-- **`𝒢^X_j` fixes the data of the scales `> j`.** -/
-theorem eqOn_stageGaugeTransform_bondsFrom {j : ℕ} {hj : j < n}
-    (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
-    Set.EqOn (ℓ.stageGaugeTransform P X j hj u W).toBond W.toBond (C.bondsFrom (j + 1)) :=
-  fun b hb ↦ by simp only [Data.toBond_apply, stageGaugeTransform_apply_of_lt u W hb]
-
-/-- **`𝒢^X_j` fixes the data on the bonds `B_Y` of a second component `Y`** (Core, the proof of
+/-- **`𝒢^X_j` fixes the data on the bonds within a second component `Y`** (Core, the proof of
 `lem:r-decomposition`: "the groups of different components acting on different bonds"), for every
 `j < n`, `n₀ < j` included.  The separation is that distinct components are disjoint
 (`IsSmallOld.disjoint_unionSites`). -/
-theorem IsSmallOld.eqOn_stageGaugeTransform_readBonds (hX : ℓ.IsSmallOld P X)
+theorem IsSmallOld.eqOn_stageGaugeTransform_unionSites (hX : ℓ.IsSmallOld P X)
     (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
     (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
-    Set.EqOn (ℓ.stageGaugeTransform P X j hj u W).toBond W.toBond (ℓ.readBonds Y) :=
-  Set.EqOn.union
-    (Data.eqOn_gauge_bondsUpTo W fun _ hx ↦ hX.stageBlockGauge_eq_one_of_notMem_unionSites u
-      (disjoint_right.1 (hX.disjoint_unionSites hY hXY) hx))
-    ((eqOn_stageGaugeTransform_bondsFrom u W).mono (Scales.bondsFrom_anti hj))
+    Set.EqOn (ℓ.stageGaugeTransform P X j hj u W).toBond W.toBond
+      (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y)) :=
+  Data.eqOn_gauge_bondsUpTo W fun _ hx ↦ hX.stageBlockGauge_eq_one_of_notMem_unionSites u
+    (disjoint_right.1 (hX.disjoint_unionSites hY hXY) hx)
 
-/-- **A function which reads `B_Y` only is invariant under `𝒢^X_j`, `X ≠ Y`** (Core, the proof of
+/-- **A function which reads `𝖣_Y` only is invariant under `𝒢^X_j`, `X ≠ Y`** (Core, the proof of
 `lem:r-decomposition`), for every `j < n`, `n₀ < j` included. -/
 theorem IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOnBonds {α : Type*}
-    {F : Data G C.toScales → α} (hF : Data.DependsOnBonds F (ℓ.readBonds Y))
+    {F : Data G C.toScales → α} (hF : Data.DependsOnBonds F (ℓ.dataBonds Y))
     (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
     (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
     F (ℓ.stageGaugeTransform P X j hj u W) = F W :=
-  hF (hX.eqOn_stageGaugeTransform_readBonds hY hXY u W)
+  hF ((hX.eqOn_stageGaugeTransform_unionSites hY hXY u W).mono dataBonds_subset_bondsUpTo)
 
 /-! ### The successive data of a component read the bonds in it -/
 
@@ -385,7 +354,7 @@ theorem IsSmallOld.eqOn_stageNext (hX : ℓ.IsSmallOld P X) {j : ℕ} {hj : j < 
 
 /-- **The successive data `V^{(m)}` of `X` carry agreement on every set `B` of bonds which contains
 `𝖣_X` to agreement on `B`** (Core, `def:successive-sequences`(ii), `lem:average`(ii)); for instance
-on `𝖣_X` itself, and on `B_X` (`Label.readBonds`). -/
+on `𝖣_X` itself. -/
 theorem IsSmallOld.eqOn_stageData (hX : ℓ.IsSmallOld P X) {B : Set C.toScales.Bond}
     (hB : ℓ.dataBonds X ⊆ B) {V V' : Data G C.toScales}
     (h : Set.EqOn V.toBond V'.toBond B) (m : ℕ) :
@@ -723,20 +692,6 @@ theorem dependsOnBonds_stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n)
     Data.DependsOnBonds (fun W ↦ hX.stageGaugeAverage hL 𝔫 m hm W A) (ℓ.dataBonds X) :=
   Data.dependsOnBonds_integral _ fun u ↦
     (hX.dependsOnBonds_stageWeight hL 𝔫 m hm A).comp_gauge (ℓ.stageBlockGauge _ X _ hm u)
-
-/-! #### On the bonds `B_X` -/
-
-/-- **`𝗀_jψ_j` reads the data on `B_X` only** (`Label.readBonds`). -/
-theorem dependsOnBonds_stageWeight_readBonds (m : ℕ) (hm : P.oldOrder n + m < n)
-    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
-    Data.DependsOnBonds (fun W ↦ hX.stageWeight hL 𝔫 m hm W A) (ℓ.readBonds X) :=
-  (hX.dependsOnBonds_stageWeight hL 𝔫 m hm A).mono dataBonds_subset_readBonds
-
-/-- **`θ̄_j` reads the data on `B_X` only** (`Label.readBonds`). -/
-theorem dependsOnBonds_stageGaugeAverage_readBonds (m : ℕ) (hm : P.oldOrder n + m < n)
-    (A : Form1 N (C.cellNum (P.oldOrder n + m))) :
-    Data.DependsOnBonds (fun W ↦ hX.stageGaugeAverage hL 𝔫 m hm W A) (ℓ.readBonds X) :=
-  (hX.dependsOnBonds_stageGaugeAverage hL 𝔫 m hm A).mono dataBonds_subset_readBonds
 
 end Stage
 

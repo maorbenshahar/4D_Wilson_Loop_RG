@@ -4,17 +4,16 @@ import CoreLean.WilsonLoop.Core.LayerLocality
 import CoreLean.WilsonLoop.Core.StageLocality
 
 /-!
-# The factor of the box and the products of a component read the bonds `B_X` only
+# The factor of the box and the products of a component read the bonds `𝖣_X` only
 
 The proof of `lem:r-decomposition` in the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) lets
 the groups `𝒢^X_j` of a small and old component `X` act on the product `P_Y` of a second component
 `Y`, and concludes that they act trivially: "the groups of different components act on different
-bonds".  `Core/StageLocality.lean` shows that `𝒢^X_j` fixes the data on the bonds `B_Y`
-(`Label.readBonds`: the bonds of the scales `≤ n` within `Y`, and all the bonds of the scales
-`≥ n`, the field `V_n` included); this file shows that the products `Π^Θ_Y` and `P_Y` read the data
-on `B_Y` only, in the language of `Data.DependsOnBonds` (`Core/DataBonds.lean`), through the read
-sets of the factor `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` of the box of `Y` (`def:r-operation`(i),
-`def:box-fluctuation`).
+bonds".  `Core/StageLocality.lean` shows that `𝒢^X_j` fixes the data on the bonds of the scales
+`≤ n` within `Y`; this file shows that the factor `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` of the box of `Y`
+(`def:r-operation`(i), `def:box-fluctuation`), and with it the products `Π^Θ_Y` and `P_Y`, read the
+data on the bonds `𝖣_Y` (`Label.dataBonds`) among them only, in the language of
+`Data.DependsOnBonds` (`Core/DataBonds.lean`).
 
 * **The gauge of the tree.**  The gauge of `def:box-fluctuation`(iv) at the reference data `W₀` and
   the data `W` reads `W` on the bonds of `T^r_0` only, whether or not it is unique: the
@@ -45,25 +44,21 @@ sets of the factor `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` of the box of `Y` (`def:r-
 * `Label.IsSmallOld.dependsOnBonds_boxFluctuationFactor_boxReadBonds`: `χ' χ_{h,1/2}` reads the
   data on the bonds `B_Λ` only (`Label.IsSmallOld.boxReadBonds`: the field `V_n`, `𝐁₀`, `T^r_0`
   and the bonds of the scales `≤ h` within `W_h^{∼2}`), the set the definitions read.
-* `Label.IsSmallOld.dependsOnBonds_boxFactor_of`: `φ_Λ` reads every set `B ⊃ 𝖣_X` of bonds only
-  which `f_{h,1/2}` reads only.
-* `Label.IsSmallOld.dependsOnBonds_operationProduct_of`: the products `Π^Θ_X` and `P_X` of the
-  operation read every set `B ⊃ 𝖣_X` of bonds only which `f_{h,1/2}` and their functions of the
-  stages read only; `Label.IsSmallOld.dependsOnBonds_operationProduct`: the case `B = B_X`.
+* `Label.IsSmallOld.dependsOnBonds_boxFactor`: `φ_Λ` reads the data on `𝖣_X` only.
+* `Label.IsSmallOld.dependsOnBonds_operationProduct`: the products `Π^Θ_X` and `P_X` of the
+  operation read the data on `𝖣_X` only, since their functions of the stages do.
 
 ## Implementation notes
 
 * The read sets of `χ'` and `χ_{h,1/2}` are the sets the definitions read; the own-group
   invariance of `φ_Λ` (`Label.IsSmallOld.boxFluctuationFactor_stageGaugeTransform`,
   `Core/BoxStageInvariance.lean`) rests on them.
-* The read set `B_X` contains the whole field `V_n`, not only its bonds in `X`, which is enough for
-  `lem:r-decomposition`: the groups of the other components fix `V_n`.  The set `𝖣_X ⊂ B_X` has only
-  the bonds within `X`, with no end in `Ω_{j+1}` at the scale `j`; for it the test `χ_{h,1/2}` asks
-  `M_c ≥ L` (`Label.IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds`), a condition of the numbers of
-  the stages (`StageNumbers.one_le_eMc`).
-* The factor of the box is treated once, over a set `B` of bonds
-  (`Label.IsSmallOld.dependsOnBonds_boxFluctuationFactor_of`,
-  `Label.IsSmallOld.dependsOnBonds_boxFactor_of`).
+* The definition of `χ_{h,1/2}` reads the data at the scales `≤ h` within `W_h^{∼2}`, also on bonds
+  with an end in `Ω_{j+1}`.  That it reads `𝖣_X` only asks `M_c ≥ L`
+  (`Label.IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds`), a condition of the numbers of the
+  stages (`StageNumbers.one_le_eMc`).
+* The factor `χ' χ_{h,1/2}` is treated once, over a set `B` of bonds
+  (`Label.IsSmallOld.dependsOnBonds_boxFluctuationFactor_of`).
 
 ## References
 
@@ -133,13 +128,6 @@ theorem bondSet_boxTree_subset_dataBonds (hL : 28 ≤ C.L) (R : SignedPerm (Fin 
   rintro ⟨i, b⟩ ⟨hi, hb⟩
   exact hX.mk_mem_dataBonds_of_mem_layerBonds_stageSeq hL
     (hX.boxTree_subset_layerBonds hL R i hi hb) (hX.boxTree_subset_bondsMeeting R i hi hb)
-
-/-- **The bonds of the scales `≤ m` within `W_j^{∼k}` lie in `B_X`**, for `m ≤ n`, `h ≤ j < n` and
-`k ≤ 10`: `W_j^{∼k} ⊂ X` (`IsSmallOld.oldNbhd_subset_unionSites`). -/
-theorem bondsUpTo_oldNbhd_subset_readBonds {m j k : ℕ} (hm : m ≤ n) (hj : P.oldOrder n ≤ j)
-    (hjn : j < n) (hk : k ≤ 10) : C.bondsUpTo m (ℓ.oldNbhd X j k) ⊆ ℓ.readBonds X :=
-  (Scales.bondsUpTo_mono le_rfl (hX.oldNbhd_subset_unionSites hj hjn hk)).trans
-    (bondsUpTo_subset_readBonds hm)
 
 omit hX in
 /-- **The bonds `B_Λ` read by the factor `χ' χ_{h,1/2}` of the box** (Core, `def:box-fluctuation`,
@@ -409,61 +397,38 @@ theorem dependsOnBonds_boxFluctuationFactor_boxReadBonds (R : SignedPerm (Fin 4)
     (fun _ hb ↦ Or.inl (Or.inl (Or.inr hb))) Set.subset_union_right
     ((dependsOnBonds_boxHalfTest P X 𝔫).mono fun _ hb ↦ Or.inl (Or.inr hb)) s
 
-variable {𝔫} in
-/-- **`φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` reads every set `B ⊃ 𝖣_X` of bonds only which `f_{h,1/2}` reads
-only** (Core, `def:r-operation`(i)), whether or not `Λ_X` wraps around the torus: `χ_{n,Λ}` reads
-`V_n` within `X` (`boxTestFactorAt_congr`), and the bonds of `𝐁₀` and `T^r_0` lie in `𝖣_X`. -/
-theorem dependsOnBonds_boxFactor_of {B : Set C.Bond} (hB : ℓ.dataBonds X ⊆ B)
-    (hH : Data.DependsOnBonds (ℓ.boxHalfTest P X 𝔫) B) (R : SignedPerm (Fin 4)) (s : ℝ) :
-    Data.DependsOnBonds (hX.boxFactor hL 𝔫 R s) B :=
-  have hn b hb := hB (mk_mem_dataBonds_self (b := b) hb)
+/-- **`φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` reads the data on `𝖣_X` only** (Core, `def:r-operation`(i)),
+whether or not `Λ_X` wraps around the torus: `χ_{n,Λ}` reads `V_n` within `X`
+(`boxTestFactorAt_congr`), the bonds of `𝐁₀` and `T^r_0` lie in `𝖣_X`, and `f_{h,1/2}` reads `𝖣_X`
+only (`dependsOnBonds_boxHalfTest_dataBonds`). -/
+theorem dependsOnBonds_boxFactor (R : SignedPerm (Fin 4)) (s : ℝ) :
+    Data.DependsOnBonds (hX.boxFactor hL 𝔫 R s) (ℓ.dataBonds X) :=
+  have hn b hb := mk_mem_dataBonds_self (b := b) hb
   .mul (fun _ _ h ↦ boxTestFactorAt_congr hX fun b hb _ ↦ h (hn b hb))
-    (hX.dependsOnBonds_boxFluctuationFactor_of hL hn
-      ((hX.bondSet_boxBonds_subset_dataBonds hL).trans hB)
-      ((hX.bondSet_boxTree_subset_dataBonds hL R).trans hB) hH s)
-
-include hX in
-/-- **`f_{h,1/2}` reads the data on `B_X` only** (Core, `def:box-fluctuation`(v)). -/
-theorem dependsOnBonds_boxHalfTest_readBonds :
-    Data.DependsOnBonds (ℓ.boxHalfTest P X 𝔫) (ℓ.readBonds X) :=
-  (dependsOnBonds_boxHalfTest P X 𝔫).mono (hX.bondsUpTo_oldNbhd_subset_readBonds hX.oldOrder_lt.le
-    le_rfl hX.oldOrder_lt (by norm_num))
+    (hX.dependsOnBonds_boxFluctuationFactor_of hL hn (hX.bondSet_boxBonds_subset_dataBonds hL)
+      (hX.bondSet_boxTree_subset_dataBonds hL R) (hX.dependsOnBonds_boxHalfTest_dataBonds hL) s)
 
 /-! ### The products of the operation -/
 
-variable {𝔫} in
-/-- **The products of the operation read every set `B ⊃ 𝖣_X` of bonds only which `f_{h,1/2}` and
-their functions of the stages read only** (Core, `def:r-operation`(i), `eq:operation-factors`):
-`χ^{(0)}_X`, `φ_m` (`IsSmallOld.dependsOnBonds_cascadeFunction`,
-`IsSmallOld.dependsOnBonds_stageFactor`) and `φ_Λ` (`dependsOnBonds_boxFactor_of`) do, and the
-successive data `V^{(m)}` carry agreement on `B` to agreement on `B`
-(`IsSmallOld.dependsOnBonds_comp_stageData`). -/
-theorem dependsOnBonds_operationProduct_of {B : Set C.Bond} (hB : ℓ.dataBonds X ⊆ B)
-    (hH : Data.DependsOnBonds (ℓ.boxHalfTest P X 𝔫) B)
-    {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
-      Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
-    (hF : ∀ m hm A, Data.DependsOnBonds (fun W ↦ F m hm W A) B)
-    (R : SignedPerm (Fin 4)) (s : ℝ) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
-    Data.DependsOnBonds (fun V ↦ hX.operationProduct hL 𝔫 F R s V A) B := by
-  have hD {f : Data G C.toScales → ℝ} (hf : Data.DependsOnBonds f B) (m : ℕ) :=
-    hX.dependsOnBonds_comp_stageData (hr := 𝔫.cubeTest.hr) hB hf m
-  exact (((hX.dependsOnBonds_cascadeFunction hL 𝔫 0).mono hB).mul
-    (Data.dependsOnBonds_finsetProd (univ : Finset (Fin P.depth)) fun m _ ↦
-      (hD ((hX.dependsOnBonds_stageFactor hL 𝔫 m _).mono hB) m).mul
-        (hD (hF m _ (A (P.oldOrder n + m))) m))).mul
-    (hD (hX.dependsOnBonds_boxFactor_of hL hB hH R s) P.depth)
-
-/-- **The products of the operation read the data on `B_X` only if their functions of the stages
+/-- **The products of the operation read the data on `𝖣_X` only if their functions of the stages
 do** (Core, `def:r-operation`(i), `eq:operation-factors`, the proof of `lem:r-decomposition`):
-the case `B = B_X` of `dependsOnBonds_operationProduct_of`. -/
+`χ^{(0)}_X`, `φ_m` (`IsSmallOld.dependsOnBonds_cascadeFunction`,
+`IsSmallOld.dependsOnBonds_stageFactor`) and `φ_Λ` (`dependsOnBonds_boxFactor`) do, and the
+successive data `V^{(m)}` carry agreement on `𝖣_X` to agreement on `𝖣_X`
+(`IsSmallOld.dependsOnBonds_comp_stageData`). -/
 theorem dependsOnBonds_operationProduct
     {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
       Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
-    (hF : ∀ m hm A, Data.DependsOnBonds (fun W ↦ F m hm W A) (ℓ.readBonds X))
+    (hF : ∀ m hm A, Data.DependsOnBonds (fun W ↦ F m hm W A) (ℓ.dataBonds X))
     (R : SignedPerm (Fin 4)) (s : ℝ) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
-    Data.DependsOnBonds (fun V ↦ hX.operationProduct hL 𝔫 F R s V A) (ℓ.readBonds X) :=
-  hX.dependsOnBonds_operationProduct_of hL dataBonds_subset_readBonds
-    (hX.dependsOnBonds_boxHalfTest_readBonds 𝔫) hF R s A
+    Data.DependsOnBonds (fun V ↦ hX.operationProduct hL 𝔫 F R s V A) (ℓ.dataBonds X) := by
+  have hD {f : Data G C.toScales → ℝ} (hf : Data.DependsOnBonds f (ℓ.dataBonds X)) (m : ℕ) :=
+    hX.dependsOnBonds_comp_stageData (hr := 𝔫.cubeTest.hr) subset_rfl hf m
+  exact ((hX.dependsOnBonds_cascadeFunction hL 𝔫 0).mul
+    (Data.dependsOnBonds_finsetProd (univ : Finset (Fin P.depth)) fun m _ ↦
+      (hD (hX.dependsOnBonds_stageFactor hL 𝔫 m _) m).mul
+        (hD (hF m _ (A (P.oldOrder n + m))) m))).mul
+    (hD (hX.dependsOnBonds_boxFactor hL 𝔫 R s) P.depth)
 
 end IsSmallOld
 
