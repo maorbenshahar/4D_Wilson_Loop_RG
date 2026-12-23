@@ -15,11 +15,20 @@ a union of cells reads the data of the layers only, a finer statement than
 `Data.EqOnBondsUpTo.axialMinimiser_eq`: the data at a bond of `T^{(j)}` with an end in `Ω_{j+1}` do
 not matter.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.DomainSeq.ContainsPlaquetteBlocks`: a set `W` contains the blocks of the
+  bonds of `T^{(j)}` in `W` next to `Ω_j`, among them those of the data plaquettes.
+
 ## Main statements
 
-* `CoreLean.WilsonLoop.Data.EqOnLayers.isRegularData_iff_of_bondCells_subset`: data which agree at
-  the bonds of the layers with both ends in `W` are regular on `W` with the same constants, if `W`
-  contains the blocks of the bonds of `T^{(j)}` in `W` next to `Ω_j`.
+* `CoreLean.WilsonLoop.DomainSeq.containsPlaquetteBlocks_of_isUnion`,
+  `CoreLean.WilsonLoop.DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le`: a union of cells of
+  `T^{(n)}` with `Ω_{n+1} = ∅` does, and so does a set which contains the neighbourhood of `Ω₁` of
+  the width `2 a₁`.
+* `CoreLean.WilsonLoop.Data.EqOnLayers.isRegularData_iff_of_containsPlaquetteBlocks`: data which
+  agree at the bonds of the layers with both ends in such a `W` are regular on `W` with the same
+  constants.
 * `CoreLean.WilsonLoop.Data.EqOnLayers.isRegularData_iff_of_isUnion`,
   `CoreLean.WilsonLoop.Data.EqOnLayers.measurableAxialMinimiser_eq`: the case of a union `W` of
   cells of `T^{(n)}` with `Ω_{n+1} = ∅`, and the minimiser in the axial gauge there.
@@ -49,26 +58,59 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Sc
   {he : e ≤ S.mT} {R : ℕ} {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
   {W : Finset (Site S.size)} {V V' : Data G S}
 
+/-! ### Sets which contain the blocks of the data plaquettes -/
+
+namespace DomainSeq
+
+variable (D) in
+/-- **A set contains the blocks of the data plaquettes** (Core, `def:regular-data`,
+`def:support`(ii) and the remark after it): the blocks of every bond of `T^{(i+1)}` with both ends
+in `W` which touch a point of `Ω_{i+1}` lie in `W`.  A plaquette of the data of `Γ_{i+1}` has a
+corner in `Ω_{i+1}`; at a bond of it with no end there the datum is the average of `V_i` on these
+blocks.
+
+It is to the regularity what `DomainSeq.ContainsLayerBlocks` (`Core/MinimalSequence.lean`) is to
+the constraints. -/
+def ContainsPlaquetteBlocks (W : Finset (Site S.size)) : Prop :=
+  ∀ i (hi : i + 1 ≤ S.k) (b : Fin 4 × Site (S.cellNum (i + 1))) (q : Site (S.cellNum (i + 1))),
+    (S.cells (i + 1) hi).centre q ∈ D.Ω (i + 1) →
+      Cubes.Touch b.2 q → Cubes.Touch (b.2 + unit _ b.1) q →
+        (S.cells (i + 1) hi).centre b.2 ∈ W →
+          (S.cells (i + 1) hi).centre (b.2 + unit _ b.1) ∈ W → S.bondCells hi b ⊆ W
+
+/-- **A union of cells of `T^{(n)}` contains the blocks of the data plaquettes**, if
+`Ω_{n+1} = ∅`: it contains the blocks of its bonds of the scales `≤ n`. -/
+theorem containsPlaquetteBlocks_of_isUnion {n : ℕ} (hn : n ≤ S.k) (hW : (S.cells n hn).IsUnion W)
+    (hΩ : D.Ω (n + 1) = ∅) : D.ContainsPlaquetteBlocks W :=
+  fun _ hi _ _ hq _ _ hb₁ hb₂ ↦
+    S.bondCells_subset hi (hW.of_dvd (S.cells_side_dvd_cells hi hn (D.le_of_mem_Ω hΩ hq))) hb₁ hb₂
+
+/-- **A set which contains the `2 a₁`-neighbourhood of `Ω₁` contains the blocks of the data
+plaquettes** (Core, the remark after `def:support`), for a sequence with `2L ≤ RM`
+(`DomainSeq.mem_of_touch_of_mem_of_dinf_le`). -/
+theorem containsPlaquetteBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) : D.ContainsPlaquetteBlocks W :=
+  fun _ hi _ _ hq ht₁ ht₂ _ _ _ hx ↦ (Scales.mem_bondCells.1 hx).elim
+    (fun hx' ↦ D.mem_of_touch_of_mem_of_dinf_le hRM hW hi hq (hx' ▸ ht₁))
+    fun hx' ↦ D.mem_of_touch_of_mem_of_dinf_le hRM hW hi hq (hx' ▸ ht₂)
+
+end DomainSeq
+
 namespace Data.EqOnLayers
 
 /-- **The regularity reads the data on the bonds of the layers only** (Core, `def:regular-data`,
 `def:support`(ii), the remark after `def:support`, with `lem:average`(ii)): let `D` be a sequence of
-domains with `2L ≤ RM` and `W` a set which contains the blocks of every bond of `T^{(i+1)}` with
-both ends in `W` which touch a point of `Ω_{i+1}`.  Data which agree at the bonds of the layers with
+domains with `2L ≤ RM` and `W` a set which contains the blocks of the data plaquettes
+(`DomainSeq.ContainsPlaquetteBlocks`).  Data which agree at the bonds of the layers with
 both ends in `W` (`Data.EqOnLayers`) are regular on `W` with the same constants.
 
 A bond with an end in `Ω_j` of a plaquette of the data of `Γ_j` is a bond of `Γ_j`.  At a bond `c`
 of the plaquette with no end in `Ω_j` the datum is the average of `V_{j-1}` on the blocks
 `B^j(c₋) ∪ B^j(c₊)`, which lie in `Ω_{j-1} \ Ω_j` (`DomainSeq.bondCells_subset_sdiff`) and in `W`:
 the bonds of `T^{(j-1)}` in them are bonds of `Γ_{j-1}` with both ends in `W`. -/
-theorem isRegularData_iff_of_bondCells_subset (h : V.EqOnLayers D W V')
-    (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hW : ∀ i (hi : i + 1 ≤ S.k) (b : Fin 4 × Site (S.cellNum (i + 1)))
-      (q : Site (S.cellNum (i + 1))), (S.cells (i + 1) hi).centre q ∈ D.Ω (i + 1) →
-        Cubes.Touch b.2 q → Cubes.Touch (b.2 + unit _ b.1) q →
-          (S.cells (i + 1) hi).centre b.2 ∈ W →
-            (S.cells (i + 1) hi).centre (b.2 + unit _ b.1) ∈ W → S.bondCells hi b ⊆ W)
-    {ε₁ : ℝ} : IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ := by
+theorem isRegularData_iff_of_containsPlaquetteBlocks (h : V.EqOnLayers D W V')
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hW : D.ContainsPlaquetteBlocks W) {ε₁ : ℝ} :
+    IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ := by
   refine isRegularData_congr_on fun j hj p hp hpW b hb ↦ ?_
   obtain ⟨y, μ, ν⟩ := p
   obtain ⟨hlt, ⟨z, hz, hzΩ⟩, hno⟩ := D.mem_layerPlaquettes.1 hp
@@ -104,11 +146,11 @@ include h hRM hW hΩ
 
 /-- **The regularity on a union of cells reads the data of the layers only** (Core,
 `def:regular-data`, `lem:average`(ii)): the case of a union `W` of cells of `T^{(n)}` with
-`Ω_{n+1} = ∅`, which contains the blocks of its bonds of the scales `≤ n`. -/
+`Ω_{n+1} = ∅` (`DomainSeq.containsPlaquetteBlocks_of_isUnion`). -/
 theorem isRegularData_iff_of_isUnion {ε₁ : ℝ} :
     IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
-  h.isRegularData_iff_of_bondCells_subset hRM fun _ hi _ _ hq _ _ hb₁ hb₂ ↦
-    S.bondCells_subset hi (hW.of_dvd (S.cells_side_dvd_cells hi hn (D.le_of_mem_Ω hΩ hq))) hb₁ hb₂
+  h.isRegularData_iff_of_containsPlaquetteBlocks hRM
+    (DomainSeq.containsPlaquetteBlocks_of_isUnion hn hW hΩ)
 
 /-- **The minimiser on a union of cells reads the data of the layers only** (Core, `thm:minimiser`
 on a support, `def:regular-fields`(ii)): if `W` is a union of cells of `T^{(n)}` with `Ω₁ ⊆ W` and

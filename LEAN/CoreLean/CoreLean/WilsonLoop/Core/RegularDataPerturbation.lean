@@ -96,18 +96,15 @@ the fine sites within the distance `2 a₁` of `Ω₁` (a support of `def:suppor
 Data which agree at the bonds of the layers with both ends in `W` (`Data.EqOnLayers`) are regular
 on `W` with the same constants.
 
-It is `Data.EqOnLayers.isRegularData_iff_of_bondCells_subset` (`Core/LayerLocality.lean`): the
-blocks of a bond of a plaquette of the data next to `Ω_j` lie in `W`
-(`DomainSeq.mem_of_touch_of_mem_of_dinf_le`). -/
+It is `Data.EqOnLayers.isRegularData_iff_of_containsPlaquetteBlocks` (`Core/LayerLocality.lean`)
+for such a set (`DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le`). -/
 theorem Data.EqOnLayers.isRegularData_iff {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
     {W : Finset (Site S.size)} {V V' : Data G S} (h : V.EqOnLayers D W V')
     (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {ε₁ : ℝ} :
     IsRegularData hr D W V ε₁ ↔ IsRegularData hr D W V' ε₁ :=
-  h.isRegularData_iff_of_bondCells_subset hRM fun _ hi _ _ hq ht₁ ht₂ _ _ _ hx ↦
-    (Scales.mem_bondCells.1 hx).elim
-      (fun hx' ↦ D.mem_of_touch_of_mem_of_dinf_le hRM hW hi hq (hx' ▸ ht₁))
-      fun hx' ↦ D.mem_of_touch_of_mem_of_dinf_le hRM hW hi hq (hx' ▸ ht₂)
+  h.isRegularData_iff_of_containsPlaquetteBlocks hRM
+    (DomainSeq.containsPlaquetteBlocks_of_mem_of_dinf_le hRM hW)
 
 /-! ### The supports are upstream's wide domains -/
 
