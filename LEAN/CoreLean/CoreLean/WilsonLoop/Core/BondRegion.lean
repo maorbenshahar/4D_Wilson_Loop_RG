@@ -85,7 +85,8 @@ theorem rg_iff_arcIdx {μ : Fin 4} {x : Fin 4 → ℤ} : Rg h n μ 0 x ↔
     (∀ σ, arcIdx ((2 * h + 1) ^ n) (x σ) = 0) ∨
       ∀ σ, arcIdx ((2 * h + 1) ^ n) (x σ) = (Pi.single μ 1 : Fin 4 → ℤ) σ := by
   have hx : BoxGeometry.Lat (Lz h) 0 x := fun _ ↦ by simp
-  simpa [qt, funext_iff] using (inR_iff_arcIdx (μ := μ) (ν := μ) (Nat.zero_le n) hx)
+  simpa [eq_corner_iff, qt, funext_iff] using
+    (inR_iff_arcIdx (μ := μ) (ν := μ) (Nat.zero_le n) hx)
 
 /-- The point `e_μ` lies in the region of a bond in the direction `μ`. -/
 theorem rg_single (μ : Fin 4) : Rg h n μ 0 (Pi.single μ 1) := by
