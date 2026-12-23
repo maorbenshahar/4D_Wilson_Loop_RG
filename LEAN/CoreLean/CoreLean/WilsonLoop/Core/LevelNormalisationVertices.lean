@@ -3,7 +3,6 @@ import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelFormBlochFamilies
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.LevelStarProjectionSymbols
-import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexificationConj
@@ -55,15 +54,12 @@ Bloch waves of the top lattice.
   (`lieFormProj_comp_starRep`, in `CoreLean.WilsonLoop.Core.TranslatedDataOperators`).
 * `ZeroCouplingSetting.analyticAt_bareMapFamily_levelStarProjAt` and
   `contDiffAt_bareLevelStarProjAt` give analyticity and hence `C²` regularity of the bare map
-  `z ↦ C(e^{iz})` at `0` for every setting and torus. This gives
-  `eventually_contDiffAt_bareLevelStarProjAt` in the regime.
-* `ZeroCouplingSetting.eventually_isRealUnitAverage_expField` gives a real invertible average
-  near zero on each torus, hence `eventually_isRealUnitAverage_levelUnitDataAt_expField` along
-  the chain.
+  `z ↦ C(e^{iz})` at `0` for every setting and torus.
+* `ZeroCouplingSetting.eventually_isRealUnitAverage_levelUnitDataAt_expField` gives a real
+  invertible average near zero on each torus, hence the `_atTop` statement along the chain.
 * `ZeroCouplingSetting.bareMapFamily_levelGammaAt_eq_adjoint_comp` gives the factorisation of
-  the bare form near zero. Its factors are analytic, so
-  `analyticAt_bareMapFamily_levelGammaAt` holds for every setting and torus, giving
-  `eventually_analyticAt_bareMapFamily_levelGammaAt` in the regime.
+  the bare form near zero. Its analyticity (`analyticAt_bareMapFamily_levelGammaAt`) follows
+  from `analyticAt_starGamma_levelUnitData` in the exponential chart.
 * `ZeroCouplingSetting.exists_blochVertexSymbols_bareLevelStarProjAt` gives the fibre symbol of
   `C(1)` and the vertex symbols of `z ↦ C(e^{iz})` along the chain of tori.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`: the bare
@@ -263,37 +259,22 @@ family (`IsBlochVertexFamilyAlong`): it is covariant under the translations of `
 class `C²` at `0`, its value at `0` has a fibre symbol, and its vertices at the Bloch waves have
 symbols.  The rules for composites and transposes then give the symbols of `Γ`. -/
 
-/-- **The average of the data of the step at `e^{iz}` is real and invertible for `z` near `0`**
-(Core `prop:unit-linearising`(iv), `lem:unit-average-bond`): for every step `n + 1` and level
-`j ≤ n`, every torus of the chain admits the step (`admitsStep_chainScales`). The
-configurations `e^{iz}` tend to `1` as `z → 0`, so their plaquettes are small
-(`Filter.Tendsto.eventually_hasSmallPlaquettes`), where the average of the data of the step is
-real and invertible (`DomainSeq.exists_isRealUnitAverage_stepData`). -/
-theorem eventually_isRealUnitAverage_expField (n m j : ℕ) (hj : j ≤ n) :
+/-- **The average at `e^{iz}` is real and invertible near zero on every torus**
+(Core `prop:unit-linearising`(iv), `lem:unit-average-bond`(i)). -/
+theorem eventually_isRealUnitAverage_levelUnitDataAt_expField (n m j : ℕ) (hj : j ≤ n) :
     ∀ᶠ z in 𝓝 0, IsRealUnitAverage G P.r (P.chainScales n m).L
       (P.levelUnitDataAt n m j hj (expField G.lieInput_of_compactSpace 1 z).toConfig).config
       (P.levelSets n m j hj).coarse := by
-  obtain ⟨β, hβ, hreal⟩ := DomainSeq.exists_isRealUnitAverage_stepData (N := N) P.isLogRadius
-    G.lieInput_of_compactSpace (P.chainScales n m).L
-  have hU : Tendsto (fun z ↦ (expField G.lieInput_of_compactSpace 1 z).cast
-      (P.chainScales n m).size_eq_nn.symm) (𝓝 0) (𝓝 1) := by
-    have h := ((GField.continuous_cast (P.chainScales n m).size_eq_nn.symm).comp
-      (continuous_expField G.lieInput_of_compactSpace 1)).tendsto 0
-    rwa [Function.comp_apply, expField_zero, GField.cast_one] at h
-  filter_upwards [hU.eventually_hasSmallPlaquettes (P.levelTorus n m j hj) j hβ] with z hz
-  have hK : P.K.Fits (P.levelTorus n m j hj) :=
-    P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _
-  rw [levelUnitDataAt, ← GField.toConfig_cast]
-  exact hreal rfl (P.levelTorus n m j hj) hK.two_mul_L_le (Nat.succ_le_succ hj) _ hβ.le
-    le_rfl hz _
+  obtain ⟨h1, hU, hG⟩ := P.analyticFamilyAt_expField_cast n m
+  exact eventually_isRealUnitAverage_levelUnitData hj hU.continuousFamilyAt h1 hG
 
 /-- The real average near zero along the chain (Core `prop:unit-linearising`(iv)). -/
-theorem eventually_isRealUnitAverage_levelUnitDataAt_expField (n : ℕ) (j : Fin (n + 1)) :
+theorem eventually_isRealUnitAverage_levelUnitDataAt_expField_atTop (n : ℕ) (j : Fin (n + 1)) :
     ∀ᶠ m in atTop, ∀ᶠ z in 𝓝 0,
       IsRealUnitAverage G P.r (P.chainScales n m).L
         (P.levelUnitDataAt n m j j.is_le (expField G.lieInput_of_compactSpace 1 z).toConfig).config
         (P.levelSets n m j j.is_le).coarse :=
-  .of_forall fun m ↦ P.eventually_isRealUnitAverage_expField n m j j.is_le
+  .of_forall fun m ↦ P.eventually_isRealUnitAverage_levelUnitDataAt_expField n m j j.is_le
 
 /-- **The bare form factors as `Cᵀ M_Δ C`** whenever the average is real and invertible
 (Core `def:unit-walks`(iii)). This is `levelGammaAt_eq_adjoint_comp` in the exponential chart,
@@ -342,21 +323,13 @@ are fixed linear maps (`analyticAt_bareMapFamily_lieFormProj`). -/
 theorem analyticAt_bareMapFamily_levelStarProjAt (n m j : ℕ) (hj : j ≤ n) :
     AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j hj)) 0 := by
   rw [funext (P.levelStarProjAt_def n m j hj)]
-  exact P.analyticAt_bareMapFamily_lieFormProj n m j hj
+  exact P.analyticAt_bareMapFamily_lieFormProj n m j hj _
 
 /-- **The bare map `z ↦ C(e^{iz})` is of class `C²` at zero** for every setting and every torus
 of the chain (Core `thm:unit-lattice`(iii)). -/
 theorem contDiffAt_bareLevelStarProjAt (n m j : ℕ) (hj : j ≤ n) :
     ContDiffAt ℝ 2 (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j hj)) 0 :=
   (P.analyticAt_bareMapFamily_levelStarProjAt n m j hj).contDiffAt
-
-/-- The bare map of the star bonds is of class `C²` at zero in the regime
-(Core `thm:unit-lattice`(iii), Supplement `S-sec:symbols`). -/
-theorem eventually_contDiffAt_bareLevelStarProjAt :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∀ᶠ m in atTop,
-      ContDiffAt ℝ 2
-        (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j j.is_le)) 0 :=
-  .of_forall fun P n j ↦ .of_forall fun m ↦ P.contDiffAt_bareLevelStarProjAt n m j j.is_le
 
 /-- **The symbols of the bare map `C` of the star bonds** (Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`): in the regime, for every step `n + 1` and level `j ≤ n`, the fibres of the
@@ -398,7 +371,7 @@ theorem exists_blochVertexSymbols_bareLevelStarProjAt [ConnectedSpace G.carrier]
 the translations complexify (`RealForm.isComplexification_translation`,
 `isComplexification_starRep`, `isComplexification_bondTranslationRep`), and the covariance, the
 smoothness and the symbols are `levelStarProjAt_translate`,
-`eventually_contDiffAt_bareLevelStarProjAt` and `exists_blochVertexSymbols_bareLevelStarProjAt`;
+`contDiffAt_bareLevelStarProjAt` and `exists_blochVertexSymbols_bareLevelStarProjAt`;
 the assembly is `isBlochVertexFamilyAlong_bareMapFamily`, shared with the forms of the step. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
@@ -413,35 +386,23 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [Connecte
         (fun m ↦ P.levelFineBondRep n m j)
         (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j j.is_le))
         s := by
-  filter_upwards [eventually_contDiffAt_bareLevelStarProjAt,
-    exists_blochVertexSymbols_bareLevelStarProjAt] with P hP hs n j
+  filter_upwards [exists_blochVertexSymbols_bareLevelStarProjAt] with P hs n j
   obtain ⟨s, h₀, h⟩ := hs n j
   exact ⟨s, P.isBlochVertexFamilyAlong_bareMapFamily
     (fun m ↦ (P.levelSets n m j j.is_le).isComplexification_starRep
       (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j) _)
     (fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _)
-    (fun m ↦ P.levelStarProjAt_translate n m j j.is_le) (hP n j) h₀ h⟩
+    (fun m ↦ P.levelStarProjAt_translate n m j j.is_le)
+    (.of_forall fun m ↦ P.contDiffAt_bareLevelStarProjAt n m j j.is_le) h₀ h⟩
 
 /-! ### Analyticity and vertex symbols of `Γ` -/
 
 /-- **The bare form `Γ` is analytic at zero on every torus** (Core `thm:unit-lattice`(iii),
-`def:unit-walks`(iii)). Near zero the form is `Cᵀ M_Δ C` with both factors analytic.
-The adjoint is real linear. -/
+`def:unit-walks`(iii)). Apply the factorisation theorem along the exponential chart. -/
 theorem analyticAt_bareMapFamily_levelGammaAt (n m j : ℕ) (hj : j ≤ n) :
     AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j hj)) 0 := by
-  have hC := P.analyticAt_bareMapFamily_levelStarProjAt n m j hj
-  have hM := P.analyticAt_bareMapFamily_levelFormOperatorAt n m j hj
-  have hCT := (ContinuousLinearMap.realAdjoint.toContinuousLinearMap.analyticAt _).comp hC
-  refine (hCT.clm_comp (hM.clm_comp hC)).congr ?_
-  filter_upwards [P.eventually_isRealUnitAverage_expField n m j hj] with z hz using
-    (P.bareMapFamily_levelGammaAt_eq_adjoint_comp n m j hj z hz).symm
-
-/-- Analyticity of the bare form `Γ` along the chain in the regime (Core
-`thm:unit-lattice`(iii), Supplement `S-sec:symbols`). -/
-theorem eventually_analyticAt_bareMapFamily_levelGammaAt :
-    ∀ᶠ P in regime G L, ∀ n j (hj : j ≤ n), ∀ᶠ m in atTop,
-      AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelGammaAt n m j hj)) 0 :=
-  .of_forall fun P n j hj ↦ .of_forall fun m ↦ P.analyticAt_bareMapFamily_levelGammaAt n m j hj
+  obtain ⟨h1, hU, hG⟩ := P.analyticFamilyAt_expField_cast n m
+  exact analyticAt_starGamma_levelUnitData hj hU h1 hG
 
 /-- **The vertices of the bare form `Γ` at the Bloch waves of the top lattice have symbols**
 (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): in the regime, for every step
@@ -451,7 +412,7 @@ the fine lattice (`bareMapFamily`, `levelGammaAt`), read in the chart of the sta
 `T^{(n+1)}`, has symbols of its vertices at the Bloch waves (`HasBlochVertexSymbolsAlong`).
 
 Near `z = 0` the form is `Γ = Cᵀ M_Δ C` (`bareMapFamily_levelGammaAt_eq_adjoint_comp` and
-`eventually_isRealUnitAverage_levelUnitDataAt_expField`), a composite of the Bloch vertex
+`eventually_isRealUnitAverage_levelUnitDataAt_expField_atTop`), a composite of the Bloch vertex
 families `C` and `M_Δ` (`eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`,
 `eventually_isLevelBlochForm_unitForm`) and of the transpose of `C`:
 its symbols are given by the rules for composites and transposes
@@ -475,7 +436,7 @@ theorem eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma [ConnectedSp
   obtain ⟨s, hs⟩ := hC n j
   obtain ⟨t, ht⟩ := hM n j
   refine ⟨_, _, _, _, (hs.adjoint.comp (ht.comp hs)).hasBlochVertexSymbols.congr_of_eventuallyEq ?_⟩
-  filter_upwards [P.eventually_isRealUnitAverage_levelUnitDataAt_expField n j] with m hm _
+  filter_upwards [P.eventually_isRealUnitAverage_levelUnitDataAt_expField_atTop n j] with m hm _
   filter_upwards [hm] with z hz using
     (P.bareMapFamily_levelGammaAt_eq_adjoint_comp n m j j.is_le z hz).symm
 
@@ -521,7 +482,7 @@ functions of the momenta alone, periodic and continuous off their singular point
 (`HasVertexSymbolsAlong`).  `Γ(U(B))` is the bare form `G(z) = Γ(e^{iz})` at the logarithm
 `z = Φ(B)` of `U(B)` (`levelGammaOperator_eq_configFamily`,
 `eventually_towerConfig_chainLandauConfig_eq_expField`), analytic at `0`
-(`eventually_analyticAt_bareMapFamily_levelGammaAt`), so the chain rule
+(`analyticAt_bareMapFamily_levelGammaAt`), so the chain rule
 (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) gives the symbols from those of the
 Taylor coefficients of `Φ` (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`) and of the
 vertices of `G` (`eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma`). -/
@@ -534,8 +495,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGammaOperator [ConnectedSpa
         (fun m _ ↦ P.levelGammaOperator n m j) s₁ s₁' s₂ := by
   filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
     eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLogField,
-    eventually_chainLogField_zero, eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma,
-    eventually_analyticAt_bareMapFamily_levelGammaAt] with P hT hid han h0 hS hC n j
+    eventually_chainLogField_zero, eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma]
+    with P hT hid han h0 hS n j
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
   obtain ⟨g₁, g₁', g₁₀, g₂, hS⟩ := hS n j
   refine ⟨_, _, _, hS.hasVertexSymbolsAlong_comp hT ?_ ?_
@@ -544,8 +505,7 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGammaOperator [ConnectedSpa
     filter_upwards [hm] with B hB
     rw [levelGammaOperator_eq_configFamily, configFamily, hB]
     rfl
-  · filter_upwards [hC n j j.is_le] with m hm _
-    exact hm.contDiffAt
+  · exact .of_forall fun m _ ↦ (P.analyticAt_bareMapFamily_levelGammaAt n m j j.is_le).contDiffAt
 
 end ZeroCouplingSetting
 

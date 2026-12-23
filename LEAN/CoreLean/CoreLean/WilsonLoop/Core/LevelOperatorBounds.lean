@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
 import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
+import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Submatrix
 import CoreLean.WilsonLoop.GaugeGroup.LieL2MatrixElements
@@ -24,7 +25,7 @@ the method of Supplement `S-lem:top-taylor`(ii):
 2. Cauchy's estimates on these discs bound the first derivative by `M / ρ` and the second by
    `4 M / ρ²` (`HasBoundedHolomorphicMatrixElements.norm_fderiv_le`,
    `HasBoundedHolomorphicMatrixElements.norm_fderiv_fderiv_le`); the families are analytic at `0`
-   (`eventually_analyticAt_levelCentralOperator`, `eventually_analyticAt_levelGammaOperator`), hence
+   (`eventually_analyticAt_levelCentralOperator`, `analyticAt_levelGammaOperator`), hence
    of class `C²` there, as the second estimate needs.
 
 ## Main statements
@@ -224,7 +225,7 @@ uniform in the torus, the level and the step
 `exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator`), and Cauchy's estimates give
 `‖DF(0)‖ ≤ M / ρ` and `‖D²F(0)‖ ≤ 4 M / ρ²` (`HasBoundedHolomorphicMatrixElements.norm_fderiv_le`,
 `HasBoundedHolomorphicMatrixElements.norm_fderiv_fderiv_le`), the families being analytic at `0`
-(`eventually_analyticAt_levelCentralOperator`, `eventually_analyticAt_levelGammaOperator`).
+(`eventually_analyticAt_levelCentralOperator`, `analyticAt_levelGammaOperator`).
 `S-lem:top-taylor` itself states the coefficients along a plane wave and for the top level only;
 its proof uses only the bound of the supremum norm of the field.  The constant depends on the
 setting only, as the source's constants depend on `L`, `G` and the constants of the construction;
@@ -235,8 +236,7 @@ theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
         P.LevelOperatorBounds n m j C := by
   filter_upwards [exists_hasBoundedHolomorphicMatrixElements_levelCentralOperator,
     exists_hasBoundedHolomorphicMatrixElements_levelGammaOperator,
-    eventually_analyticAt_levelCentralOperator, eventually_analyticAt_levelGammaOperator]
-    with P hq hΓ hAq hAΓ
+    eventually_analyticAt_levelCentralOperator] with P hq hΓ hAq
   obtain ⟨ρ₁, hρ₁, M₁, h₁⟩ := hq
   obtain ⟨ρ₂, hρ₂, M₂, h₂⟩ := hΓ
   refine ⟨max (max (M₁ / ρ₁) (4 * M₁ / ρ₁ ^ 2)) (max (M₂ / ρ₂) (4 * M₂ / ρ₂ ^ 2)),
@@ -245,7 +245,8 @@ theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
   · exact ((h₁ n m j).norm_fderiv_fderiv_le (hAq n m j).contDiffAt hρ₁).trans
       ((le_max_right _ _).trans (le_max_left _ _))
   · exact ((h₂ n m j).norm_fderiv_le hρ₂).trans ((le_max_left _ _).trans (le_max_right _ _))
-  · exact ((h₂ n m j).norm_fderiv_fderiv_le (hAΓ n m j).contDiffAt hρ₂).trans
+  · exact ((h₂ n m j).norm_fderiv_fderiv_le
+      (P.analyticAt_levelGammaOperator n m j).contDiffAt hρ₂).trans
       ((le_max_right _ _).trans (le_max_right _ _))
 
 end ZeroCouplingSetting

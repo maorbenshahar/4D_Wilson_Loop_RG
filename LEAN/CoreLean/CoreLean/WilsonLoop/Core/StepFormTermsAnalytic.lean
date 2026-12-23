@@ -399,7 +399,7 @@ theorem analyticAt_unitGaugeForm_levelUnitData (P : ZeroCouplingSetting G L) (n 
 section Current
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p₀ : E}
-  {P : ZeroCouplingSetting G L} {n m j : ℕ} (hj : j ≤ n)
+  (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
   {U : E → Config N (P.chainScales n m).size} (hU : Config.AnalyticFamilyAt U p₀) (h1 : U p₀ = 1)
 
 include hU h1
@@ -435,7 +435,7 @@ theorem analyticAt_unitFormCurrentWith_levelUnitData
     (β := fun p ↦ unitFormCurrentWith (P.levelUnitData n m j hj (U p)) (H p) (c p)) ?_ hB hB'
   intro X Y
   have hE := analyticAt_embed_levelUnitData hj (U := U)
-    (analyticAt_unitH_unitC2Bilin_levelUnitData hj hU h1 X Y)
+    (P.analyticAt_unitH_unitC2Bilin_levelUnitData n m j hj hU h1 X Y)
   simp only [levelUnitData_embed] at hE
   exact AnalyticAt.linearMap_apply_apply₂
     (β := fun _ ↦ ConcretePairing.pairForm1 (PairConcrete.aC (P.levelSeq n m j hj)))
@@ -472,7 +472,7 @@ theorem analyticAt_currentForm_levelUnitData (P : ZeroCouplingSetting G L) (n m 
         (P.levelUnitData n m j hj (U p)).J) (c p)
       ((P.levelUnitData n m j hj (U p)).proj B)
       ((P.levelUnitData n m j hj (U p)).proj B')) p₀ := by
-  exact analyticAt_unitFormCurrentWith_levelUnitData hj hU h1
+  exact P.analyticAt_unitFormCurrentWith_levelUnitData n m j hj hU h1
     (P.analyticAt_stepH1_levelUnitData n m j hj hU h1 hUc) hc
     (analyticAt_proj_levelUnitData hj hU h1 B) (analyticAt_proj_levelUnitData hj hU h1 B')
 

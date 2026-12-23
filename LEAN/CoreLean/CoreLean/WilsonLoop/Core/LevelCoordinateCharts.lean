@@ -47,7 +47,6 @@ The actions on the bonds and on the star bonds are instances in the scope `Level
 * `ZeroCouplingSetting.levelCoarseChart`, `ZeroCouplingSetting.levelStarChart`: their charts;
   `coe_levelCoarseChart_equiv_apply`, `coe_levelStarChart_equiv_apply`: their values.
 * `ZeroCouplingSetting.levelFineSiteChart`: the chart of the sites of the fine lattice of a step.
-* `ZeroCouplingSetting.levelFineSize`: the side `N_j = L N_{j+1}` of the fine lattice of a step.
 * `ZeroCouplingSetting.levelFineBondRep`: the translations of `T^{(n+1)}` on the `ℓ²` `1`-forms of
   the fine lattice of a step (`isIntertwiningMap_castForm1L2_levelBondRep`).
 * `ZeroCouplingSetting.levelFineSiteAction`, `ZeroCouplingSetting.levelBondAction`,
@@ -229,12 +228,6 @@ theorem coe_levelCoarseChart_equiv_apply (n m j : ℕ) (hj : j ≤ n)
   funext μ
   simp only [blockOffset, Nat.succ_sub_succ]
   rfl
-
-/-- **The side `N_j = L N_{j+1}` of the fine lattice `T^{(j)}` of the step `j + 1`** on the torus
-`𝕋_m` of the chain for the step `n + 1`: the lattice of the data of the step
-(`levelUnitData`), the level `j` of the tower read along `levelSize_eq_L_mul_cellNum`. -/
-abbrev levelFineSize (n m j : ℕ) : ℕ :=
-  (P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)
 
 /-! ### The chart of the star bonds -/
 

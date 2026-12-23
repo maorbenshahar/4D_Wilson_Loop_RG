@@ -18,7 +18,7 @@ and the form `B ↦ Γ(U(B))` of the level along the configuration `U(B)` in the
 by the cells of the top lattice (`levelCoarseChart`, `levelStarChart`).
 
 The families are analytic at `B = 0` (`eventually_analyticAt_levelCentralOperator`,
-`eventually_analyticAt_levelGammaOperator`).  We index them by `m : ℕ` along `atTop`, since
+`analyticAt_levelGammaOperator`).  We index them by `m : ℕ` along `atTop`, since
 every torus of the chain admits the step (`ZeroCouplingSetting.admitsStep_chainScales`).
 
 They are covariant near `B = 0` (`eventually_isCovariantNear_levelCentralOperator`,
@@ -229,7 +229,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelCentralOperator [ConnectedSpa
 /-- **The form `Γ(U(B))` of a step is a vertex family along the chain** (Supplement
 `S-sec:symbols`, "Symbols"), with a symbol at `0` invertible at every momentum.  It is
 covariant near `0` (`eventually_isCovariantNear_levelGammaOperator`),
-analytic at `0` (`eventually_analyticAt_levelGammaOperator`), its value at `0` has a symbol with
+analytic at `0` (`analyticAt_levelGammaOperator`), its value at `0` has a symbol with
 no singular point, coercive at every momentum
 (`exists_isTorusSymbolAlong_levelGammaOperator_zero`), and its vertices have symbols
 (`eventually_exists_hasVertexSymbolsAlong_levelGammaOperator`). -/
@@ -247,9 +247,8 @@ theorem eventually_exists_isVertexFamilyAlong_levelGammaOperator [ConnectedSpace
           (fun m ↦ P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j))
           (fun m _ ↦ P.levelGammaOperator n m j) s := by
   obtain ⟨γ₀, hγ₀, h0⟩ := exists_isTorusSymbolAlong_levelGammaOperator_zero (G := G) (L := L)
-  filter_upwards [eventually_isCovariantNear_levelGammaOperator,
-    eventually_analyticAt_levelGammaOperator, h0,
-    eventually_exists_hasVertexSymbolsAlong_levelGammaOperator] with P hcov han h0 hv n j
+  filter_upwards [eventually_isCovariantNear_levelGammaOperator, h0,
+    eventually_exists_hasVertexSymbolsAlong_levelGammaOperator] with P hcov h0 hv n j
   obtain ⟨s₁, s₁', s₂, hv⟩ := hv n j
   obtain ⟨g₀, hg₀, hc⟩ := h0 n j
   exact ⟨⟨g₀, s₁, s₁', s₂⟩,
@@ -261,7 +260,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelGammaOperator [ConnectedSpace
         (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
         G.lieInput_of_compactSpace
       isCovariantNear := .of_forall fun m _ ↦ hcov n m j
-      contDiffAt := .of_forall fun m _ ↦ (han n m j).contDiffAt
+      contDiffAt := .of_forall fun m _ ↦ (P.analyticAt_levelGammaOperator n m j).contDiffAt
       symbol_zero := by
         simpa only [RealForm.extendHom_self] using hg₀.mono (Finset.empty_subset {0})
       hasVertexSymbols := hv }⟩
