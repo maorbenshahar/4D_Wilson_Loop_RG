@@ -753,6 +753,7 @@ public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelLandauLift
 public import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
 public import CoreLean.WilsonLoop.Core.LevelLandauSymbols
+public import CoreLean.WilsonLoop.Core.LevelLandauVertices
 public import CoreLean.WilsonLoop.Core.LevelLaplacianLowerOne
 public import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance

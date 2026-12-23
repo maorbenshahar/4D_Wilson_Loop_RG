@@ -47,9 +47,6 @@ bonds):
 
 ## Main statements
 
-* `ZeroCouplingSetting.isBlochVertexFamilyAlong_bareMapFamily`: the bare family of a map of the
-  fine configurations covariant at the gauge fields, of class `C²` at `0`, with a fibre symbol at
-  `0` and symbols of its vertices, is a Bloch vertex family.
 * `IsLiftTranslationCovariantForm.add`, `sub`, `const_smul`, `flip`: the forms carried by the lifts
   of the translations are closed under the linear operations and transposes.
 * `isLiftTranslationCovariantForm_unitFormBlock`, `_unitFormCurrent`, `_unitFormGauge`: the three
@@ -231,64 +228,6 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 
 /-- The real form `𝔤` of `𝔤^c`. -/
 local notation "𝔤ᵣ" => LieSpace.realForm G.lieInput_of_compactSpace
-
-/-! ### The assembly of the Bloch vertex families of the fine configurations -/
-
-/-- **The bare family of a map of the fine configurations is a Bloch vertex family**
-(`IsBlochVertexFamilyAlong`; Supplement `S-sec:symbols`, "Cosets", "Symbols"): for a step `n + 1`
-and maps `A_m` of the fine configurations of the tori of the chain between the `𝔤`-valued `ℓ²`
-functions on sets `Y_m`, `Y'_m` on which the translations of `T^{(n+1)}` act through
-representations `ρ`, `σ` complexified to the translations of the complex fields, if `A_m` is
-covariant at the gauge fields (`IsGaugeTranslationCovariant`), its bare family `z ↦ A_m(e^{iz})`
-is eventually of class `C²` at `0`, the fibres of `A_m(1)` in the charts `c`, `c'` have the symbol
-`s.f₀` and its vertices at the Bloch waves of the top lattice (`towerBondChart`) the symbols
-`s.g₁`, …, then the bare family is a Bloch vertex family with the symbols `s`: the configurations
-`e^{iz}` are gauge fields (`IsGaugeTranslationCovariant.isCovariantNear_bareMapFamily`), and the
-translations of the fields complexify (`RealForm.isComplexification_translation`). -/
-theorem isBlochVertexFamilyAlong_bareMapFamily {n : ℕ} {D D' : Type*} {Y Y' : ℕ → Type*}
-    [∀ m, Fintype (Y m)] [∀ m, Fintype (Y' m)]
-    [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
-    [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)]
-    {c : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D (Y m)}
-    {c' : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D' (Y' m)}
-    {ρ : ∀ m, Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1))))
-      (LieSpace.L2 G.lieInput_of_compactSpace (Y m))}
-    {σ : ∀ m, Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1))))
-      (LieSpace.L2 G.lieInput_of_compactSpace (Y' m))}
-    (hρ : ∀ m, (RealForm.piLp (fun _ : Y m ↦ 𝔤ᵣ) 2).IsComplexification (ρ m)
-      (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)))
-    (hσ : ∀ m, (RealForm.piLp (fun _ : Y' m ↦ 𝔤ᵣ) 2).IsComplexification (σ m)
-      (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)))
-    {A : ∀ m, Config N (P.levelSize n m 0) → LieSpace.L2 G.lieInput_of_compactSpace (Y m) →ₗ[ℝ]
-      LieSpace.L2 G.lieInput_of_compactSpace (Y' m)}
-    (hA : ∀ m, IsGaugeTranslationCovariant G (P.towerTranslationHom n m 0) (ρ m) (σ m) (A m))
-    (hC : ∀ᶠ m in atTop, ContDiffAt ℝ 2 (bareMapFamily G.lieInput_of_compactSpace (A m)) 0)
-    {s : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) 𝔤ᶜ D 𝔤ᶜ D' 𝔤ᶜ}
-    (h₀ : IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
-      (fun m q' _ ↦ blochFibre (c m) (c' m) (planeWave q')
-        ((RealForm.piLp (fun _ : Y m ↦ 𝔤ᵣ) 2).extendHom (RealForm.piLp (fun _ : Y' m ↦ 𝔤ᵣ) 2)
-          (bareMapFamily G.lieInput_of_compactSpace (A m) 0 :
-            LieSpace.L2 G.lieInput_of_compactSpace (Y m) →ₗ[ℝ]
-              LieSpace.L2 G.lieInput_of_compactSpace (Y' m))))
-      (fun p' _ ↦ s.f₀ p'))
-    (h : HasBlochVertexSymbolsAlong atTop c c' (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ RealForm.piLp (fun _ : Y m ↦ 𝔤ᵣ) 2) (fun m ↦ RealForm.piLp (fun _ : Y' m ↦ 𝔤ᵣ) 2)
-      (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-        LieSpace.realForm G.lieInput_of_compactSpace)
-      (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (A m)) s.g₁ s.g₁' s.g₁₀ s.g₂) :
-    IsBlochVertexFamilyAlong atTop c c' (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-      (fun m ↦ RealForm.piLp (fun _ : Y m ↦ 𝔤ᵣ) 2) (fun m ↦ RealForm.piLp (fun _ : Y' m ↦ 𝔤ᵣ) 2)
-      (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-        LieSpace.realForm G.lieInput_of_compactSpace)
-      (fun m ↦ P.towerFieldRep n m 0) ρ σ
-      (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (A m)) s where
-  isComplexification_left := hρ
-  isComplexification_right := hσ
-  isCovariantNear := .of_forall fun m _ ↦ (hA m).isCovariantNear_bareMapFamily _ _
-  contDiffAt := hC.mono fun _ h _ ↦ h
-  symbol_zero := h₀
-  isComplexification_field _ := RealForm.isComplexification_translation _ _ _
-  hasBlochVertexSymbols := h
 
 /-! ### The operators of the forms carried by the translations -/
 
