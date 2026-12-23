@@ -42,7 +42,7 @@ the box of `Y` (`def:r-operation`(i), `def:box-fluctuation`), and with it the pr
   data in its gauge at the scales `≤ h` within `W_h^{∼2}` only, and `χ_{h,1/2}` reads the data there
   and on `T^r_0` only.
 * `Label.IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds`: `f_{h,1/2}` reads the data in its gauge
-  on `𝖣_X` only, for `M_c ≥ L`.
+  on `𝖣_X` only.
 * `Label.IsSmallOld.dependsOnBonds_boxFluctuationFactor_boxReadBonds`: `χ' χ_{h,1/2}` reads the
   data on the bonds `B_Λ` only (`Label.IsSmallOld.boxReadBonds`: the field `V_n`, `𝐁₀`, `T^r_0`
   and the bonds of the scales `≤ h` within `W_h^{∼2}`), the set the definitions read.
@@ -61,9 +61,8 @@ the box of `Y` (`def:r-operation`(i), `def:box-fluctuation`), and with it the pr
 * The read set `B_X` contains the whole field `V_n`, not only its bonds in `X`, which is enough for
   `lem:r-decomposition`: the groups of the other components fix `V_n`.  The set `𝖣_X ⊂ B_X` has only
   the bonds within `X`, with no end in `Ω_{j+1}` at the scale `j`; for it the test `χ_{h,1/2}` asks
-  `M_c ≥ L` (`Label.IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds`), so the statements on `B_X`,
-  which need no such hypothesis, have it from the read set of the definitions.  The numbers of a
-  density satisfy it (`DensityConstants.one_le_eMc`).
+  `M_c ≥ L` (`Label.IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds`), a condition of the numbers of
+  the stages (`StageNumbers.one_le_eMc`).
 * The factor of the box is treated once, over a set `B` of bonds
   (`Label.IsSmallOld.dependsOnBonds_boxFluctuationFactor_of`,
   `Label.IsSmallOld.dependsOnBonds_boxFactor_of`).
@@ -83,15 +82,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-/-- **`M_c ≥ L` for the numbers of a density**: the Core's first condition on the block sizes
-`M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`), which they carry, with `M₁ ≥ 10`, contains it. -/
-theorem DensityConstants.one_le_eMc [NeZero N] {C : CubeSystem} {G : GaugeGroup N}
-    [CompactSpace G.carrier] (c : DensityConstants C G) : 1 ≤ c.eMc := by
-  refine Nat.one_le_iff_ne_zero.2 fun h ↦ ?_
-  have h₁ := c.minimiser.ten_le_M₁.trans c.M₁_le
-  rw [h, pow_zero] at h₁
-  omega
 
 namespace Label
 
@@ -385,17 +375,14 @@ theorem IsSmallOld.eqOnLayers_boxHalfData {W W' : Data G C.toScales}
 
 /-- **`f_{h,1/2}` reads the data `W'` on `𝖣_X` only** (Core, `def:box-fluctuation`(v)): the
 regularity of `D_h` and the minimiser `U_{h,1/2}` read `D_h` on the layers of the sequence only
-(`Data.EqOnLayers.measurableAxialMinimiser_eq`).  This asks for `2 L ≤ 27 M_c`, the separation of
-the domains of the sequence, hence for `M_c ≥ L`, which the Core's first condition
-`M_c ≥ L (R₂ + 1) M₁` on the block sizes (`eq:layer-condition`) contains: the numbers of every
-density have it (`DensityConstants.one_le_eMc`). -/
-theorem IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds (hMc : 1 ≤ 𝔫.cubeTest.eMc) :
+(`Data.EqOnLayers.measurableAxialMinimiser_eq`), whose domains have the separation `27 M_c ≥ 2 L`
+(`StageNumbers.two_mul_L_le_mul_pow_eMc`). -/
+theorem IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds :
     Data.DependsOnBonds (ℓ.boxHalfTest P X 𝔫) (ℓ.dataBonds X) := by
   have hW := isUnion_cells_oldNbhd_oldOrder (ℓ := ℓ) (X := X) P.toOperationParams 3
   have hΩ : (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n + 1) = ∅ :=
     DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _)
-  have hRM : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc :=
-    Nat.mul_le_mul (by norm_num) (Nat.le_self_pow (by omega) _)
+  have hRM := 𝔫.two_mul_L_le_mul_pow_eMc
   exact dependsOnBonds_boxHalfTest_of
     (fun ε₁ _ _ h ↦ propext
       ((hX.eqOnLayers_boxHalfData hL h).isRegularData_iff_of_isUnion hRM _ hW hΩ))

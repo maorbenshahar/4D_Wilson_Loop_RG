@@ -33,19 +33,11 @@ bonds which meet `X`.
   which `lem:stage-coordinates`(iii) is a change of variables
   (`ROperationData.IsConstruction.exists_isChangeOfVariables`).
 
-## Implementation notes
-
-The hypothesis `1 ≤ 𝔫.cubeTest.eMc`, that is `M_c ≥ L`, is needed for the test `χ_{h,1/2}`, whose
-minimiser lives on a sequence of domains with the block size `M_c`
-(`Label.IsSmallOld.dependsOnBonds_boxHalfTest_dataBonds`).  It is contained in the Core's first
-condition on the block sizes `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`), so the numbers of the
-stages of every density have it (`DensityConstants.one_le_eMc`).
-
 ## References
 
 * Core, `def:r-operation`(i), `eq:operation-factors`, `def:preparatory-tests` and the remark after
   it, `lem:stage-coordinates`(iii), `thm:r-operation`(v), `def:density`(iv),
-  `def:treated-components`(v), `eq:layer-condition`.
+  `def:treated-components`(v).
 -/
 
 open Finset MeasureTheory
@@ -120,9 +112,8 @@ variable (hL : 28 ≤ C.L)
 
 /-- **A product of the operation at data which agree on `𝖣_X` and outer variables which agree off
 the rest of `Z_n`** (Core, `def:r-operation`(i), `eq:operation-factors`), if its functions `F_m` of
-the stages read the data and the outer variables there only; for `M_c ≥ L`
-(`DensityConstants.one_le_eMc`). -/
-theorem operationProduct_congr (hMc : 1 ≤ 𝔫.cubeTest.eMc)
+the stages read the data and the outer variables there only. -/
+theorem operationProduct_congr
     {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
       Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
     (hF : ∀ m hm A, Data.DependsOnBonds (fun W ↦ F m hm W A) (ℓ.dataBonds X))
@@ -135,7 +126,7 @@ theorem operationProduct_congr (hMc : 1 ≤ 𝔫.cubeTest.eMc)
       (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X), A j b.1 b.2 = A' j b.1 b.2) :
     hX.operationProduct hL 𝔫 F R s V A = hX.operationProduct hL 𝔫 F R s V' A' := by
   refine (hX.dependsOnBonds_operationProduct_of hL subset_rfl
-    (hX.dependsOnBonds_boxHalfTest_dataBonds hL hMc) hF R s A hV).trans ?_
+    (hX.dependsOnBonds_boxHalfTest_dataBonds hL) hF R s A hV).trans ?_
   unfold operationProduct
   exact congrArg (· * _) (congrArg (_ * ·) (Finset.prod_congr rfl fun m _ ↦
     congrArg (_ * ·) (hFA m _ _ _ _ (hA _ (hX.isActive.oldOrder_add_lt m.2)))))
@@ -221,9 +212,9 @@ namespace CoreTerm
 open DensityTerm.ComponentForm
 
 variable {t : CoreTerm C G n} {f : t.ComponentForm} (hf : f.StateLocal) (hf' : f.ComponentLocal)
-  {P : ROperationParams} (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G} (hMc : 1 ≤ 𝔫.cubeTest.eMc)
+  {P : ROperationParams} (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G}
   {X : t.label.largeComponents}
-include hf hf' hMc
+include hf hf'
 
 /-- **`Π^Θ_X` is a function of the fields near `X`** (Core, `eq:operation-factors`, the remark after
 `def:preparatory-tests`): at two fields of a term with the same fields near `X` it is the same. -/
@@ -232,7 +223,7 @@ theorem operationGaugeFactor_eq_of_nearFields_eq (R : SignedPerm (Fin 4)) (s : �
     t.operationGaugeFactor P hL 𝔫 X R s x = t.operationGaugeFactor P hL 𝔫 X R s y := by
   by_cases hX : t.label.IsSmallOld P.toOperationParams X
   · rw [operationGaugeFactor, t.operationFactor_of_isSmallOld P hL 𝔫 _ hX]
-    refine measurableOrConst_apply_congr (hX.operationProduct_congr hL hMc
+    refine measurableOrConst_apply_congr (hX.operationProduct_congr hL
       (hX.dependsOnBonds_stageWeight hL 𝔫) (fun m hm W A A' hA ↦ ?_) R s
       (eqOn_data_of_nearFields_eq hf hf' hX h) fun j hj b hb ↦
         hf'.outerVariables_eq x y j _ b
@@ -257,7 +248,7 @@ theorem exists_measurableSet_operationGaugeFactor_ne_zero (s : ℝ) :
   · simp only [Set.ofPred_exists]
     exact .iUnion fun R ↦ ((t.measurable_operationGaugeFactor P hL 𝔫).comp
       (measurable_ofNearFields x₀)) (measurableSet_singleton 0).compl
-  · rw [operationGaugeFactor_eq_of_nearFields_eq hf hf' hL hMc R s
+  · rw [operationGaugeFactor_eq_of_nearFields_eq hf hf' hL R s
       (nearFields_ofNearFields x₀ (f.nearFields P X x))]
 
 end CoreTerm

@@ -702,7 +702,7 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := fun {t : CoreTerm S.cubeSystem G (n + 1)} {f : t.ComponentForm} (hf : f.StateLocal)
       (hf' : f.ComponentLocal) (g : ℕ → ℝ) (X : t.label.largeComponents) ↦
     CoreTerm.exists_measurableSet_operationGaugeFactor_ne_zero hf hf' (P := 𝔇.op (n + 1))
-      (𝔫 := 𝔇.c.stageNumbers g) 𝔇.hL 𝔇.c.one_le_eMc (X := X)
+      (𝔫 := 𝔇.c.stageNumbers g) 𝔇.hL (X := X)
   -- The term of the redefinition: its component form is local, it is dominated by its test function
   -- and lives on its history set, in which almost every field at which its test function does not
   -- vanish lies, with the bound of the densities of the boxes from `prop:box-denominator`, which
