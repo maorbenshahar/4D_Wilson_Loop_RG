@@ -533,6 +533,7 @@ import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.LayerForest
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
+import CoreLean.WilsonLoop.Core.LayerSchur
 import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.Core.LevelAverageComposite
 import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
