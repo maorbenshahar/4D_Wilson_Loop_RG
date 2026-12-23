@@ -34,6 +34,10 @@ the layers; this is why the criterion by connectedness and the number of bonds i
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Scales.IsLayerBoxes.exists_rootBond_eq`: the bond at the root of a box
+  joins a point of its layer to a point outside the box.
+* `CoreLean.WilsonLoop.Scales.IsLayerBoxes.exists_link`: each layer has a unique link to the next
+  layer or to the outside of the outermost box.
 * `CoreLean.WilsonLoop.Scales.IsLayerBoxes.nonempty_edgeForest`: the tree of the layers is a tree
   which spans the points of the layers.
 * `CoreLean.WilsonLoop.Data.existsUnique_gauge_eq`: a forest of bonds of the scales `i ≤ k` fixes
@@ -349,7 +353,7 @@ theorem exists_edgeForest_layer {i : ℕ} (hi : h ≤ i) (hin : i ≤ n) (hik : 
     (hB.isBox_pointsIn (H.isBox i hi (by omega)))
     (hB.pointsIn_nonempty (H.nonempty_of_le hi (by omega)))
     (H.isInteriorIn hi hin hik)
-  exact ⟨_, ⟨r, hr, rfl⟩, F.toEdgeForest.nonempty_map_sdiff_singleton
+  exact ⟨_, ⟨r, hr, rfl⟩, F.nonempty_map_sdiff_singleton
     (S.cells i hik).centre_injective fun b _ ↦ LowBond.ends_mk hik b⟩
 
 /-- **The tree of the layers of nested boxes is a tree** (Core, the remark after
