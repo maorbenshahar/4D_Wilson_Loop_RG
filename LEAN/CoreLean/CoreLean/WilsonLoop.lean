@@ -111,6 +111,7 @@ import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.BlockMeanTransports
 import CoreLean.WilsonLoop.Core.BlockNormParts
+import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
 import CoreLean.WilsonLoop.Core.BlockSeminorm
 import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 import CoreLean.WilsonLoop.Core.BlocksPatches
@@ -123,6 +124,7 @@ import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.WilsonLoop.Core.BondRegion
 import CoreLean.WilsonLoop.Core.BondStencilConstantField
+import CoreLean.WilsonLoop.Core.BondStencilCovariance
 import CoreLean.WilsonLoop.Core.BondStencilVertices
 import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.BondsInEmpty
@@ -541,6 +543,7 @@ import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelLandauLift
 import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
+import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 import CoreLean.WilsonLoop.Core.LevelLift
 import CoreLean.WilsonLoop.Core.LevelLiftDerivative

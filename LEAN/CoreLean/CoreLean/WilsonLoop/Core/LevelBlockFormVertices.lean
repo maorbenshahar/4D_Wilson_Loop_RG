@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
-import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
+import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 
 /-!
@@ -132,11 +132,9 @@ theorem exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct (n j : ℕ) (hj
       RealForm.extendHom_self, RealForm.extend_add, Module.End.one_eq_id, RealForm.extend_id]
 
 /-- **The average of the old sequence** (Core `def:operators`(i), Supplement
-`S-sec:symbols`). **Sorried.** Extend the one-step stencil construction
-(`exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`) to the successive
-averages of the fine configuration. Read the composite in the fine field
-by `hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil` and
-identify the layers with the bonds of the unit lattice. -/
+`S-sec:symbols`). The stencil of the composite reads the fine field directly
+on a single reference torus. At zero the symbol is that of the composite
+of the level steps, multiplied by `L^(-2j)`. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
@@ -148,10 +146,8 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m ↦ P.levelFineBondRep n m j)
         (fun m _ ↦ bareMapFamily h𝔤 (P.levelLayerAverageAt n m j j.is_le)) s := by
-  have _ := @exists_hasBlochVertexSymbolsAlong_bareChainLevelStep
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  exact .of_forall fun P n j ↦
+    P.exists_isBlochVertexFamilyAlong_bareLevelLayerAverage n j j.is_le
 
 /-- **The fine Green operator of the old sequence** (Core `def:landau-operators`(iv),
 Supplement `S-eq:step-form`, `S-eq:g-one-inverse`). **Sorried.** The inverses defining `G₁`
@@ -172,7 +168,7 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G
 
 /-- **The inverse of the layer product along the chain** (Core `def:landau-operators`(iv),
 `eq:unit-form`, Supplement `S-eq:vertex-symbols`). The same inverse enters `H₁`.
-The two operator families used here remain open. -/
+Only the family of the fine Green operator remains open. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
