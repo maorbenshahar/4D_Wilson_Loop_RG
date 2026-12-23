@@ -4,12 +4,30 @@ import CoreLean.WilsonLoop.Core.StepDataBridge
 /-!
 # The analytic chart on the background of a step
 
-Core `def:step-setting`, `lem:background-admissible`, `prop:parameter-field` and
-[WL] `sec:localisation-expansion`. At positive order the support contains the whole
-first domain, so the background of the step is the minimiser on the torus. Apply
+## Main definitions
+
+* `LocalisationWalkConstants.threshold` controls the regularity of the step data.
+* `StepLocalisationChart.AtBackground` identifies the grid, constants, quadruple and
+  operator expansions of the chart.
+
+## Main statements
+
+* `LocalisationWalkConstants.Supplies.exists_chart` constructs the analytic chart of one step.
+* `exists_analyticLocalisationChart` chooses its numbers uniformly in the step.
+
+## Implementation notes
+
+At positive order the support contains the whole first domain, so the background
+of the step is the minimiser on the torus. Apply
 the admissibility lemma after reblocking the new sequence at `M/L`. This ensures
 the strict size inequality even on the smallest allowed torus. The parameter grid
-continues to use `M`.
+continues to use `M`, by `Label.NoLargeFields.localisationGrid_eq`.
+
+## References
+
+* Core `def:step-setting`, `lem:background-admissible`, `eq:background-admissible`,
+  `prop:parameter-field`.
+* [WL] `sec:localisation-expansion`.
 -/
 
 open scoped Matrix.Norms.L2Operator
@@ -53,16 +71,17 @@ theorem regularField_background {D : RetainedSmallField.BlockSizeData}
 
 end HistoryTests.BoundaryChangeStep.IsLocalisationSetting
 
-namespace LocalisationWalks
+namespace LocalisationWalkConstants
 
-variable (W : LocalisationWalks L)
+variable (W : LocalisationWalkConstants L)
 
-/-- A regularity threshold allowing the two uses of Core `eq:background-admissible`.
-The first bounds `α = B₃ε₁` by the cutoff for the boxes. The other, multiplied by
-`exp (-112κ)`, makes `L³α` strictly smaller than the second entry radius. -/
+/-- Regularity threshold for Core `eq:background-admissible`. The first term bounds
+`α = B₃ε₁` by the cutoff for the boxes. The second, multiplied by `exp (-112κ)`,
+makes `L³α` strictly smaller than the second entry radius. -/
 def threshold (c : ℝ) (K : MinimiserConstants G r L) : ℝ :=
   min (c / K.B₃) (min W.γ₀ W.c₁₂ / ((L : ℝ) ^ 3 * K.B₃) / 2)
 
+/-- The threshold in Core `eq:background-admissible` is positive for each `K`. -/
 theorem threshold_pos (hc : 0 < c) (K : MinimiserConstants G r L) :
     0 < W.threshold c K := by
   have hL := W.hL
@@ -72,8 +91,9 @@ theorem threshold_pos (hc : 0 < c) (K : MinimiserConstants G r L) :
   unfold threshold
   positivity
 
-/-- The parameter `γ` of `𝔔_X` for the background of Core `prop:parameter-field`. -/
-theorem exists_gamma (hc : 0 < c)
+/-- The bound on `B₃ε₁` and the choice of `γ` in `𝔔_X` for the background of Core
+`prop:parameter-field` and `eq:background-admissible`. -/
+theorem regularity_le_and_exists_gamma (hc : 0 < c)
     (h : S.IsLocalisationSetting K hr hG eMc (W.data eMc) (W.threshold c K) κ ε₁) :
     K.B₃ * ε₁ ≤ c ∧ ∃ γ, 0 < γ ∧ γ ≤ W.γ₀ ∧ γ * Real.exp (112 * κ) ≤ W.c₁₂ ∧
       (L : ℝ) ^ 3 * (K.B₃ * ε₁) < γ := by
@@ -98,29 +118,35 @@ theorem exists_gamma (hc : 0 < c)
     rw [mul_comm, ← lt_div_iff₀ hd]
     exact (min_le_right _ _).trans_lt (half_lt_self (div_pos hb hd))
 
-end LocalisationWalks
+end LocalisationWalkConstants
 
 /-- The grid, numbers and expansions of the analytic chart needed at parameters one.
 The identities for `H`, `H₀` and `G̃` are those of Core `prop:parameter-field`(i),
 at precisely the quadruple of Core `lem:background-admissible`. -/
 structure StepLocalisationChart.AtBackground {e R : ℕ} {S : H.BoundaryChangeStep e R σ}
     (D : StepLocalisationChart S hG κ)
-    (W : LocalisationWalks L) (h : ℓ.NoLargeFields) : Prop where
+    (W : LocalisationWalkConstants L) (h : ℓ.NoLargeFields) : Prop where
+  /-- The grid `π_n` at the original block size `M`, with walks at `M_w`. -/
   grid : ∃ hw : W.w ≤ C.eM, D.toStepLocalisationGrid =
     h.localisationGrid σ S.hLR le_rfl hw
+  /-- The chart rate `θ = δ/4`, so `δ₅ = θ/2`. -/
   rate : D.θ = W.δ / 4
+  /-- The radius coefficient `c₁₂` of Core `prop:parameter-field`. -/
   radius : D.c₁₂ = W.c₁₂
+  /-- The field bound `C₁₉` of Core `eq:parameter-field`. -/
   bound : D.C₁₉ = W.C₁₉
+  /-- The moved quadruple is `(U_{n+1}, 0, 0, J(U_{n+1}))`. -/
   quad : Quad.move (S := D.T) D.U D.v =
     Quad.ofPair (S.background.toConfig.cast D.size_eq)
       (current (PairConcrete.aC D.T) hG (S.background.toConfig.cast D.size_eq))
+  /-- The expansions of `H`, `H₀` and `G̃` at this quadruple. -/
   expands : D.toParameterFieldData.Expands
 
 /-- **The analytic chart of a positive-order step** ([WL] `sec:localisation-expansion`,
 Core `prop:parameter-field`). Its real identification with the minimiser on the
 ball of Core `prop:action-fluctuation` is a separate assertion. -/
-theorem LocalisationWalks.Supplies.exists_chart [ConnectedSpace G.carrier]
-    {W : LocalisationWalks L} (hf : W.Supplies hG) (ha : W.AdmitsBackground hG c)
+theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrier]
+    {W : LocalisationWalkConstants L} (hf : W.Supplies hG) (ha : W.AdmitsBackground hG c)
     (hc : 0 < c) (hn : 1 ≤ n)
     (h : S.IsLocalisationSetting K hr hG eMc (W.data eMc) (W.threshold c K) κ ε₁) :
     ∃ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields := by
@@ -158,7 +184,7 @@ theorem LocalisationWalks.Supplies.exists_chart [ConnectedSpace G.carrier]
     rw [g.L_eq, hL]
     exact le_trans (by omega) (W.P.size.R_sf_ge.trans hRsf)
   have hD : GridDirichlet g.T hM hR Set.univ := Or.inl rfl
-  obtain ⟨hb, γ, hγ, hγ₀, hγc, hγb⟩ := W.exists_gamma hc h
+  obtain ⟨hb, γ, hγ, hγ₀, hγc, hγb⟩ := W.regularity_le_and_exists_gamma hc h
   let U := S.background.toConfig.cast g.size_eq
   have hreg := h.regularField_background hn (Nat.sub_le C.eM 1)
   obtain ⟨hu, hadm⟩ := ha hs h10 hw hM hR hD U
@@ -179,7 +205,7 @@ bound on the walk exponent. The threshold on the data may then depend on `K`,
 as in Core `eq:background-admissible`. -/
 theorem exists_analyticLocalisationChart [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) (w₀ : ℕ) :
-    ∃ (W : LocalisationWalks R₀.L) (c : ℝ), w₀ ≤ W.w ∧ 0 < c ∧
+    ∃ (W : LocalisationWalkConstants R₀.L) (c : ℝ), w₀ ≤ W.w ∧ 0 < c ∧
       ∀ (K : MinimiserConstants G r R₀.L) (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G}
         {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
         (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {κ ε₁ : ℝ}, 1 ≤ n →

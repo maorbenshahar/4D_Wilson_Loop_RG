@@ -6,12 +6,28 @@ import CoreLean.WilsonLoop.Core.LocalisationFamilies
 /-!
 # Admissibility of the background for the parameter field
 
-Core `lem:background-admissible`, `eq:background-admissible`, `prop:parameter-field`.
+## Main definitions
+
+`LocalisationWalkConstants.AdmitsBackground` gives the smallness and admissibility of
+`(U, 0, 0, J(U))` needed for the parameter field.
+
+## Main statements
+
+`exists_admitsBackground` gives a common regularity threshold once the walk
+exponent is large enough and the walk constants have been fixed.
+
+## Implementation notes
+
 The thresholds for the cover boxes and for the configurations of the walks give a
 common lower bound for the walk exponent. After choosing the walk numbers we can
 choose a regularity threshold uniform over the sequences, orders and backgrounds.
 The size of the second entry is bounded separately, since its allowed radius
 decreases with `κ₁`.
+
+## References
+
+* Core `lem:background-admissible`, `eq:background-admissible`, `prop:parameter-field`.
+* [WL] `sec:localisation-expansion`.
 -/
 
 open scoped Matrix.Norms.L2Operator Topology
@@ -28,7 +44,7 @@ variable {N L : ℕ} [NeZero N] {G : GaugeGroup N}
 /-- At regularity `α` small enough, the quadruple `(U, 0, 0, J(U))` is admissible
 on the torus and the configuration is small for the walk expansion (Core
 `lem:background-admissible`). Here `S` is the new sequence, possibly reblocked. -/
-def LocalisationWalks.AdmitsBackground (W : LocalisationWalks L) (hG : G.LieInput)
+def LocalisationWalkConstants.AdmitsBackground (W : LocalisationWalkConstants L) (hG : G.LieInput)
     (c : ℝ) : Prop :=
   ∀ {S : SeqDom} {n : ℕ}, IsWalkStep L W.w 1 W.P.size.R_sf S n →
     10 * S.L ^ S.mM < S.L ^ S.mT →
@@ -45,7 +61,7 @@ def LocalisationWalks.AdmitsBackground (W : LocalisationWalks L) (hG : G.LieInpu
 
 /-- The box bounds and both smallness requirements of Core `eq:background-admissible`
 hold for sufficiently small regularity, with the walk exponent fixed. -/
-private theorem exists_background_cutoff (W : LocalisationWalks L) (m : ℕ)
+private theorem exists_background_cutoff (W : LocalisationWalkConstants L) (m : ℕ)
     {c₅ c₅' : ℝ} (hc : 0 < c₅) (hc' : 0 < c₅') (B B' : ℝ) :
     let Mstar := (2 * (200 * L : ℕ) + 20 : ℝ) * L * (L : ℝ) ^ W.w + 2 * (L : ℝ) ^ m
     ∃ c : ℝ, 0 < c ∧ ∀ α : ℝ, 0 ≤ α → α ≤ c →
@@ -75,7 +91,7 @@ The constants of the walks, in particular `c_E` and `a_w`, are fixed before the
 threshold on `α` is chosen. -/
 theorem exists_admitsBackground [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) :
-    ∃ w₀ : ℕ, ∀ W : LocalisationWalks R₀.L, w₀ ≤ W.w →
+    ∃ w₀ : ℕ, ∀ W : LocalisationWalkConstants R₀.L, w₀ ≤ W.w →
       ∃ c : ℝ, 0 < c ∧ W.AdmitsBackground hG c := by
   obtain ⟨c₅', B', m', hc', _, hadm⟩ :=
     background_admissible G hG G.isClosed_mats G.isConnected_carrier R₀ hL

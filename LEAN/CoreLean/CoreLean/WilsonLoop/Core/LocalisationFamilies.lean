@@ -1,14 +1,25 @@
 import CoreLean.ParamFinalJ
-import CoreLean.WilsonLoop.Core.LocalisationWalks
+import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
 
 /-!
 # The families of the localisation field
 
-Core `prop:parameter-field` gives the numbers of the field once the walk exponent is
-fixed. `exists_localisationWalks` chooses that exponent above any prescribed cutoff
-and applies the proposition to the walk sequence of a step. We keep the expansions
-at the background as well as the analytic estimates. The expansions identify the
-operators at parameters one in the proof of Core `lem:remainder-local`.
+## Main definitions
+
+* `ParameterFieldData.Expands` records the three operator expansions at the background.
+* `LocalisationWalkConstants.Supplies` gives families with these expansions and the analytic
+  conclusions of Core `prop:parameter-field`.
+
+## Main statements
+
+`exists_localisationWalks` chooses the walk exponent above any prescribed cutoff and
+then fixes the numbers of the field. The expansions identify the operators at
+parameters one in the proof of Core `lem:remainder-local`.
+
+## References
+
+* Core `def:parameter-operators`, `prop:parameter-field`, `lem:remainder-local`.
+* [WL] `sec:localisation-expansion`.
 -/
 
 open scoped Matrix.Norms.L2Operator
@@ -46,7 +57,7 @@ def ParameterFieldData.Expands (E : ParameterFieldData T hG m n κ) : Prop :=
 
 /-- On a configuration of Core `thm:walks` with admissible quadruple `(U,0,0,J)`,
 supply the families of Core `prop:parameter-field` for the empty centre. -/
-def LocalisationWalks.Supplies (W : LocalisationWalks L) (hG : G.LieInput) : Prop :=
+def LocalisationWalkConstants.Supplies (W : LocalisationWalkConstants L) (hG : G.LieInput) : Prop :=
   ∀ {S : SeqDom} {n m : ℕ} {κ γ : ℝ}, IsWalkStep L W.w 1 W.P.size.R_sf S n →
     ∀ hw : W.w ≤ S.mM,
     let T := walkSeq S n W.w hw (retained_base_cells hw)
@@ -67,7 +78,7 @@ the cutoffs for the propagator, the walks and the background before choosing the
 numbers of the minimiser or any step. -/
 theorem exists_localisationWalks [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) (w₀ : ℕ) :
-    ∃ W : LocalisationWalks R₀.L, w₀ ≤ W.w ∧ W.Supplies hG := by
+    ∃ W : LocalisationWalkConstants R₀.L, w₀ ≤ W.w ∧ W.Supplies hG := by
   obtain ⟨P, -⟩ := retained_propagator_corollary_at_reference R₀ G G.isClosed_mats hG
     G.isConnected_carrier zero_lt_one
   have hRW : 2 ≤ 200 * R₀.L := by omega
@@ -81,7 +92,7 @@ theorem exists_localisationWalks [CompactSpace G.carrier] [ConnectedSpace G.carr
     exact (show 12 ≤ R₀.L by omega).trans
       (by simpa only [pow_one] using Nat.pow_le_pow_right R₀.Lpos h1)
   obtain ⟨B, γ₀, c, C, a₃, a₅, hB, hγ₀, hc, hC, hf⟩ := hfield w
-  let W : LocalisationWalks R₀.L := {
+  let W : LocalisationWalkConstants R₀.L := {
     hL, P, w, m₁_le := by unfold w; omega, twelve_le := h12, δ, δ_pos := hδ, aw, aw_pos := haw
     ccube := cc, cE, cE_pos := hcE, cE_le := hE, γ₀, γ₀_pos := hγ₀
     c₁₂ := c, C₁₉ := C, c₁₂_pos := hc, C₁₉_nonneg := hC }
