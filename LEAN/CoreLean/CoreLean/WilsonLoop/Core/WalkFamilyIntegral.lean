@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
+import CoreLean.WilsonLoop.Core.WalkPairFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
@@ -137,8 +138,8 @@ theorem MapsToOn.smul {V₁ : Set E₁} {V₂ : Submodule ℂ E₂} (h : F.MapsT
     (F.smul c).MapsToOn 𝔔 V₁ V₂ := fun ι Φ hΦ _ hf ↦ V₂.smul_mem c (h ι Φ hΦ hf)
 
 /-- A multiple of a family whose terms depend on the second entry only depends on it only. -/
-theorem IsPairFunction.smul (h : F.IsPairFunction 𝔔) (c : ℂ) : (F.smul c).IsPairFunction 𝔔 :=
-  fun ι Φ Φ' hΦ hΦ' hJ ↦ congrArg (c • ·) (h ι Φ Φ' hΦ hΦ' hJ)
+theorem IsPairFunction.smul (h : F.IsPairFunction G 𝔔) (c : ℂ) : (F.smul c).IsPairFunction G 𝔔 :=
+  fun ι Φ Φ' ho ho' hΦ hΦ' hJ ↦ congrArg (c • ·) (h ι Φ Φ' ho ho' hΦ hΦ' hJ)
 
 /-! ### The operator norm of a term -/
 
@@ -371,9 +372,9 @@ theorem mapsToOn_integral [CompleteSpace E₂] (hs : MeasurableSet s)
 /-- **The integral of families whose terms depend on the second entry only** depends on it only
 (`lem:second-entry`(i)). -/
 theorem isPairFunction_integral (hs : MeasurableSet s)
-    (h : ∀ x ∈ s, (F.eval x).IsPairFunction 𝔔) :
-    (F.integral (μ.restrict s)).IsPairFunction 𝔔 := fun ι Φ Φ' hΦ hΦ' hJ ↦
-  setIntegral_congr_fun hs fun x hx ↦ h x hx ι Φ Φ' hΦ hΦ' hJ
+    (h : ∀ x ∈ s, (F.eval x).IsPairFunction G 𝔔) :
+    (F.integral (μ.restrict s)).IsPairFunction G 𝔔 := fun ι Φ Φ' ho ho' hΦ hΦ' hJ ↦
+  setIntegral_congr_fun hs fun x hx ↦ h x hx ι Φ Φ' ho ho' hΦ hΦ' hJ
 
 variable [TopologicalSpace X] [SecondCountableTopology X] [OpensMeasurableSpace X]
 

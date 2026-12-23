@@ -551,16 +551,15 @@ theorem IsUnitFormWalks.of_isWalkFamily {RX : ℕ} {rM CU δU : ℝ}
 
 /-- **Upstream's family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` is a family of `lem:unit-second-entry`(ii)**.
 In `WalkFamilies.USEBody`, `PresLie` gives the mapping property
-even before imposing admissibility. The second-entry property `hpair` is required at all locally
-admissible quadruples. See `seProper_useAtFams` in `WalkFamilySecondEntry` for the result on
-`VOk G`. The expansion holds at good quadruples and settings
+even before imposing admissibility. For the quadruples of the Core, `isPairFunction_useAtFams`
+in `WalkFamilySecondEntry` supplies `hpair`. The expansion holds at good quadruples and settings
 (`isWalkQuad_iff`, `isStepCoord_iff`). -/
 theorem IsSecondEntryWalks.of_isWalkFamily {rM B δ : ℝ}
     (hF : IsWalkFamily G (dataKind _) (dataKind _) 𝔔 B 0 δ ω b K)
     (hR : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ)
     (h𝔤 : ∀ ι Φ, WalkFamilies.Admissible hD RW 𝔔 (ω ι).X Φ →
       ∀ μ : LBond _ → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lieC) → ∀ c, K ι Φ μ c ∈ G.lieC)
-    (hpair : (⟨I, ω, b, K⟩ : DataFamily hD RW N).IsPairFunction 𝔔)
+    (hpair : (⟨I, ω, b, K⟩ : DataFamily hD RW N).IsPairFunction G 𝔔)
     (hexp : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
       IsWalkExpansion K Φ
         (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb)) :
@@ -572,7 +571,7 @@ theorem IsSecondEntryWalks.of_isWalkFamily {rM B δ : ℝ}
 /-- **Upstream's family of the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` is a family of
 `lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**. Upstream's `WalkFamilies.USEBody` passes
 `PresLie` from the zero-current inverse to the resolvent. Here we also need compression term by
-term and `lem:second-entry`(i) for all locally admissible quadruples (`seProper_resolvent` in
+term and `lem:second-entry`(i) on `VOk G` (`isPairFunction_useAtResolvent` in
 `WalkFamilySecondEntry`). The expansion at good quadruples and settings gives an inverse on the
 data on `S` with values in `𝔤^c` (`ContinuousLinearMap.isInverseOn_iff`). -/
 theorem IsResolventWalks.of_isWalkFamily {rM γr B δ : ℝ}
@@ -586,7 +585,7 @@ theorem IsResolventWalks.of_isWalkFamily {rM γr B δ : ℝ}
     (h𝔤 : ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ ι Φ, WalkFamilies.Admissible hD RW 𝔔 (ω ι).X Φ →
       ∀ μ : LBond _ → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lieC) → ∀ c, K x ι Φ μ c ∈ G.lieC)
     (hpair : ∀ x ∈ Set.Icc (0 : ℝ) γr,
-      (⟨I, ω, b, K x⟩ : DataFamily hD RW N).IsPairFunction 𝔔)
+      (⟨I, ω, b, K x⟩ : DataFamily hD RW N).IsPairFunction G 𝔔)
     (hexp : ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
       ∀ σ, IsStepCoord S n rM Φ.U σ →
         ∃ Inv, Inv = (restrS (N := N) S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
@@ -673,8 +672,8 @@ theorem IsUnitFormWalks.isDataFamilyOn_qGamX {d : WalkNumbers} {RX : ℕ} {rM CU
 /-- **The terms of a family of `lem:unit-form-walks`(i) depend on the second entry only**
 (`lem:second-entry`(i)), on all local domains: they do not depend on it at all. -/
 theorem IsUnitFormWalks.isPairFunction {RX : ℕ} {rM CU δU : ℝ}
-    (h : IsUnitFormWalks hG Sb RX 𝔔' aw rM CU δU F) : F.IsPairFunction 𝔔 :=
-  fun ι Φ Φ' _ _ hJ ↦ h.term_eq ι Φ Φ' hJ.1
+    (h : IsUnitFormWalks hG Sb RX 𝔔' aw rM CU δU F) : F.IsPairFunction G 𝔔 :=
+  fun ι Φ Φ' _ _ _ _ hJ ↦ h.term_eq ι Φ Φ' hJ.1
 
 /-- **A family of `lem:unit-form-walks`(i) is an expansion of `Γ_S(𝐔, 0)` at the quadruples of
 `𝔔_{ΓX}`** (Core, the remark after `def:walk-expansion`): at every quadruple as in `thm:walks`

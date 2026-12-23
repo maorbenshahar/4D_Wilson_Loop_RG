@@ -1225,6 +1225,7 @@ import CoreLean.WilsonLoop.Core.VertexSymbolsZeroMomentum
 import CoreLean.WilsonLoop.Core.WLRegime
 import CoreLean.WilsonLoop.Core.WalkFamilyIntegral
 import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
+import CoreLean.WilsonLoop.Core.WalkPairFunction
 import CoreLean.WilsonLoop.Core.WalkParameterBound
 import CoreLean.WilsonLoop.Core.WalkParameterCubes
 import CoreLean.WilsonLoop.Core.WalkParameters
