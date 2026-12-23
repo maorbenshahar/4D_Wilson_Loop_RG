@@ -154,7 +154,10 @@ theorem IsFreeHessianDisc.pairing_sub_le {T : SeqDom} {ΩD : Set (Tor (ellT T.L 
 The constants are chosen before the block size, sequence and variation. Use
 `IsFreeHessianDisc.pairing_sub_le` with `σ = α + β` to compare the inverse
 term of `eq:data-expansion` at `1` and `0`. The field `δ` is measured on all
-positive bonds of the lattice of the layer, with no spacing factor.
+positive bonds of the lattice of the layer, with no spacing factor. The statement
+of `lem:free-hessian` cites `def:norms`(iv), whose sum has the weights `a_n⁴`; its
+proof (`|f(z)| ≤ C_K ‖δ‖₂²`, `lem:box-gauges`(iii)) and `prop:free-data` use the
+sum without them, and so do we.
 
 Here `m` is the exponent of the smaller block size and `R L^(e-m)` its
 separation. In the free sequence `R = 27` and `e = eMc`. The support `Z`
