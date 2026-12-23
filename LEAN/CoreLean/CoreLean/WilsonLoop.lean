@@ -850,6 +850,7 @@ import CoreLean.WilsonLoop.Core.RIntegratedFields
 import CoreLean.WilsonLoop.Core.RIntegratedHistory
 import CoreLean.WilsonLoop.Core.RIntegratedIntegral
 import CoreLean.WilsonLoop.Core.RIntegratedLaw
+import CoreLean.WilsonLoop.Core.RIntegratedMean
 import CoreLean.WilsonLoop.Core.RIntegratedMeasure
 import CoreLean.WilsonLoop.Core.RIntegratedTerm
 import CoreLean.WilsonLoop.Core.RLabel
