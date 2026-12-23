@@ -58,8 +58,8 @@ variable (hL 𝔫 r s ρ F g) in
 /-- The integrand of `eq:r-term` as a function of the new values `v` on the boxes and of the old
 field `x`: `F(x)` with the factors `Π^Θ_X`, `1 - P_X` at `x`, times the tests of the two classes,
 the densities of the boxes and `g` at the field glued from `v` and the field `V_n` of `x`. -/
-def boxIntegrand (q : (ρ.boxBonds P → G.carrier) × t.Field) : E :=
-  let W := GField.glue (ρ.boxBonds P) q.1 (t.toBlock q.2)
+def boxIntegrand (q : (ρ.treatedBoxBonds P → G.carrier) × t.Field) : E :=
+  let W := GField.glue (ρ.treatedBoxBonds P) q.1 (t.toBlock q.2)
   (F q.2 * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated q.2 : ℂ)) •
     ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests W *
       t.label.rBoxDensity P 𝔫 r s ρ.treated W : ℝ) : ℂ) • g W
@@ -71,27 +71,27 @@ theorem integrable_boxIntegrand (hρ : ∀ X ∈ ρ.treated, t.label.IsSmallOld 
     (H : ∀ X ∈ ρ.treated, t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s)
     (hF : Integrable F t.measure) (hg : StronglyMeasurable g) {k : ℝ} (hgk : ∀ W, ‖g W‖ ≤ k) :
     Integrable (boxIntegrand hL 𝔫 r s ρ F g)
-      ((Measure.pi fun b : ρ.boxBonds P ↦ bondLaw P ρ r b).prod t.measure) := by
+      ((Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod t.measure) := by
   set K := t.label.boxResampleKernelProd P 𝔫 r s ρ.treated ρ.first hρ
   set Φ : t.Field → ℂ := fun x ↦ F x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated x : ℂ)
   have hΦ : Integrable Φ t.measure :=
     (t.integrable_rDecompositionWeight_smul P hL 𝔫 r s ρ.treated hF).congr
       (.of_forall fun _ ↦ Complex.real_smul.trans (mul_comm ..))
-  have hW : Measurable fun q : (ρ.boxBonds P → G.carrier) × t.Field ↦
-      GField.glue (ρ.boxBonds P) q.1 (t.toBlock q.2) :=
+  have hW : Measurable fun q : (ρ.treatedBoxBonds P → G.carrier) × t.Field ↦
+      GField.glue (ρ.treatedBoxBonds P) q.1 (t.toBlock q.2) :=
     (GField.measurable_glue _).comp (measurable_id.prodMap t.measurable_toBlock)
   have hcw := t.label.measurable_componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests
   have hbd := t.label.measurable_rBoxDensity P 𝔫 r s ρ.treated
   have hm : AEStronglyMeasurable (boxIntegrand hL 𝔫 r s ρ F g)
-      ((Measure.pi fun b : ρ.boxBonds P ↦ bondLaw P ρ r b).prod t.measure) :=
+      ((Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod t.measure) :=
     hΦ.aestronglyMeasurable.comp_snd.smul ((Complex.measurable_ofReal.comp
       ((hcw.mul hbd).comp hW)).stronglyMeasurable.smul
         (hg.comp_measurable hW)).aestronglyMeasurable
   refine ⟨hm, ?_⟩
-  have hle (x : t.Field) (v : ρ.boxBonds P → G.carrier) :
+  have hle (x : t.Field) (v : ρ.treatedBoxBonds P → G.carrier) :
       ‖boxIntegrand hL 𝔫 r s ρ F g (v, x)‖ₑ ≤ ENNReal.ofReal (t.label.rBoxDensity P 𝔫 r s ρ.treated
-        (GField.glue (ρ.boxBonds P) v (t.toBlock x))) * (‖Φ x‖ₑ * ENNReal.ofReal k) := by
-    set W := GField.glue (ρ.boxBonds P) v (t.toBlock x)
+        (GField.glue (ρ.treatedBoxBonds P) v (t.toBlock x))) * (‖Φ x‖ₑ * ENNReal.ofReal k) := by
+    set W := GField.glue (ρ.treatedBoxBonds P) v (t.toBlock x)
     have hd := t.label.rBoxDensity_nonneg P 𝔫 r s ρ.treated W
     have hk : ‖g W‖ₑ ≤ ENNReal.ofReal k := by
       rw [← ofReal_norm]
@@ -107,7 +107,7 @@ theorem integrable_boxIntegrand (hρ : ∀ X ∈ ρ.treated, t.label.IsSmallOld 
     exact mul_le_mul' hc (mul_le_mul' le_rfl hk)
   rw [hasFiniteIntegral_iff_eNorm, lintegral_prod_symm _ hm.eNorm]
   calc ∫⁻ x, ∫⁻ v, ‖boxIntegrand hL 𝔫 r s ρ F g (v, x)‖ₑ
-        ∂(Measure.pi fun b : ρ.boxBonds P ↦ bondLaw P ρ r b) ∂t.measure
+        ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b) ∂t.measure
       ≤ ∫⁻ x, K.bound * (‖Φ x‖ₑ * ENNReal.ofReal k) ∂t.measure := by
         refine lintegral_mono fun x ↦ (lintegral_mono (hle x)).trans ?_
         rw [lintegral_mul_const' _ _ (ENNReal.mul_ne_top eNorm_ne_top ENNReal.ofReal_ne_top)]
@@ -126,7 +126,7 @@ theorem integral_boxIntegrand (hρ : ∀ X ∈ ρ.treated, t.label.IsSmallOld P.
     (H : ∀ X ∈ ρ.treated, t.label.IsBoxWeightMeasurable P X 𝔫 (r X) s)
     (hg : StronglyMeasurable g) (x : t.Field) :
     ∫ v, boxIntegrand hL 𝔫 r s ρ F g (v, x)
-        ∂(Measure.pi fun b : ρ.boxBonds P ↦ bondLaw P ρ r b) =
+        ∂(Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b) =
       (F x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated x : ℂ)) •
         ∫ W, (t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests W : ℂ) • g W
           ∂t.label.boxResampleKernelProd P 𝔫 r s ρ.treated ρ.first hρ (t.toBlock x) := by
@@ -170,13 +170,13 @@ include hc hρ in
 vanish, the new field `V_n` is glued from its values on the boxes and the old field `V_n`. -/
 theorem IsConstruction.glue_restrict_toBlock_oldPoint {y : f.RSpace P hL ρ} {β : D.RCoord ρ}
     (hβ : D.density (D.rBlock y) β ≠ 0) :
-    GField.glue (ρ.boxBonds P) (GField.restrict (ρ.boxBonds P) (D.rBlock y))
+    GField.glue (ρ.treatedBoxBonds P) (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y))
       (t.toBlock (D.oldPoint y β)) = D.rBlock y := by
   refine funext₂ fun μ x ↦ ?_
-  by_cases hb : (μ, x) ∈ ρ.boxBonds P
+  by_cases hb : (μ, x) ∈ ρ.treatedBoxBonds P
   · exact GField.glue_of_mem hb
   · exact (GField.glue_of_notMem hb).trans (D.toBlock_oldPoint_eq (hc.isOverSlab_first hρ) y β hβ
-      (b := (μ, x)) fun X hX hbX ↦ hb (Label.RChoice.mem_boxBonds.2 ⟨X, hX, hbX⟩))
+      (b := (μ, x)) fun X hX hbX ↦ hb (Label.RChoice.mem_treatedBoxBonds.2 ⟨X, hX, hbX⟩))
 
 include hc hρ H hF₀ hF in
 /-- The integrand of `eq:r-term` over the fields of the new term and the coordinates, with the
@@ -186,10 +186,10 @@ theorem IsConstruction.integrable_density_smul_boxIntegrand (hg : StronglyMeasur
     (hgk : ∀ W, ‖g W‖ ≤ k) :
     Integrable (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.density (D.rBlock p.1) p.2 •
         boxIntegrand hL 𝔫 r s ρ F g
-          (GField.restrict (ρ.boxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2))
+          (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2))
       ((f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ)) ∧
     ∫ p, D.density (D.rBlock p.1) p.2 • boxIntegrand hL 𝔫 r s ρ F g
-        (GField.restrict (ρ.boxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)
+        (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)
           ∂(f.rRefMeasure P hL ρ r).prod (D.coordMeasure ρ) =
       ∫ x, (F x * (t.rDecompositionWeight P hL 𝔫 r s ρ.treated x : ℂ)) •
         ∫ W, (t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests W : ℂ) • g W
@@ -201,7 +201,7 @@ theorem IsConstruction.integrable_density_smul_boxIntegrand (hg : StronglyMeasur
   have hJm := D.measurable_restrict_oldPoint hL ρ
   have hd := D.measurable_density_rBlock hL ρ
   have hi : Integrable (boxIntegrand hL 𝔫 r s ρ F g)
-      ((Measure.pi fun b : ρ.boxBonds P ↦ bondLaw P ρ r b).prod (t.measure.restrict A)) := by
+      ((Measure.pi fun b : ρ.treatedBoxBonds P ↦ bondLaw P ρ r b).prod (t.measure.restrict A)) := by
     have h := (integrable_boxIntegrand (hL := hL) (𝔫 := 𝔫) hρ H hF hg hgk).restrict
       (s := Set.univ ×ˢ A)
     rwa [← Measure.prod_restrict, Measure.restrict_univ] at h
@@ -218,7 +218,7 @@ include hc hρ in
 /-- The integrand of `eq:r-term` over a field of the new term and coordinates, in the new field. -/
 theorem IsConstruction.density_smul_boxIntegrand (y : f.RSpace P hL ρ) (β : D.RCoord ρ) :
     D.density (D.rBlock y) β • boxIntegrand hL 𝔫 r s ρ F g
-        (GField.restrict (ρ.boxBonds P) (D.rBlock y), D.oldPoint y β) =
+        (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock y), D.oldPoint y β) =
       (F (D.oldPoint y β) *
         ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
           t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *

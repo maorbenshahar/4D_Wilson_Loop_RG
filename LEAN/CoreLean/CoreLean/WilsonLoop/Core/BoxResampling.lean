@@ -14,12 +14,13 @@ the bonds of the boxes, times the product of the densities (`eq:box-density`).
 ## Main definitions
 
 * `Label.boxBondLaw`: the law of the new field on a bond of a box, for this product measure: the
-  Dirac mass at `1` on the sets `G_r` of the components of the second class, and the Haar measure on
-  the other bonds.
+  Dirac mass at `1` on the sets `G_r` of the components of the second class, and the Haar measure
+  off these sets.
 
 ## Main statements
 
-* `Label.boxDensity_congr`: the density of the box of `X` reads the field on the bonds of `X` only.
+* `Label.boxDensity_glue_treatedBoxBonds`: the density of the box of `X` does not read the field on
+  the box of another component.
 * `Label.boxResampleKernelProd_apply_eq_withDensity`: the law of the new field;
   `Label.integral_boxResampleKernelProd`: the integrals against it.
 
@@ -51,28 +52,14 @@ variable {X : Finset (C.pi n ℓ.ord_le).Idx} {R : SignedPerm (Fin 4)}
   (hX : ℓ.IsSmallOld P.toOperationParams X)
 include hX
 
-/-- **The density `w^r_X/𝒩^r_X` reads the field on the bonds in `X` only** (Core, `lem:box-slice`),
-as the weight `w^r_X` does (`boxWeight_congr`). -/
-theorem boxDensity_congr {V V' : GField G (C.cellNum n)}
-    (h : ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
-      V b.1 b.2 = V' b.1 b.2) :
-    ℓ.boxDensity P X 𝔫 R s V = ℓ.boxDensity P X 𝔫 R s V' := by
-  have hu : ℓ.boxGauge P X R V = ℓ.boxGauge P X R V' := by
-    rw [boxGauge_eq_transform (hX.boxGaugeForest R), boxGauge_eq_transform (hX.boxGaugeForest R)]
-    exact RootedForest.transform_congr _ fun b hb ↦ h b <|
-      hX.treatedBoxBonds_subset_bondsWithin (C.gaugeTree_pointsIn_subset_bondsMeeting _ _ hb)
-  rw [boxDensity, boxDensity, boxNormaliser_congr hX fun b hb ↦ h b (Scales.mem_outerBonds.1 hb).1,
-    hu, boxWeight_congr hX fun b hb ↦ (GaugeTransform.smul_apply_eq_iff _ V V' b.1 b.2).2
-      (h b (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb))]
-
 /-- The density of the box of `X` does not read the field on the box of another small and old
 component. -/
 theorem boxDensity_glue_treatedBoxBonds {Y : Finset (C.pi n ℓ.ord_le).Idx}
     (hY : ℓ.IsSmallOld P.toOperationParams Y) (hXY : X ≠ Y) (v : ℓ.treatedBoxBonds P Y → G.carrier)
     (V : GField G (C.cellNum n)) :
     ℓ.boxDensity P X 𝔫 R s (GField.glue _ v V) = ℓ.boxDensity P X 𝔫 R s V :=
-  boxDensity_congr hX fun _ hb ↦ GField.glue_of_notMem
-    (disjoint_right.1 (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) hb)
+  boxDensity_congr hX fun _ hb ↦ GField.glue_of_notMem (disjoint_right.1
+    (hX.disjoint_treatedBoxBonds_bondsWithin hY hXY) (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb))
 
 end Congr
 
@@ -82,7 +69,7 @@ variable (ℓ P G) in
 open Classical in
 /-- **The law of the new field on a bond of a box** (Core, `lem:box-slice`), without the density
 `w^r_X/𝒩^r_X`: the Dirac mass at `1` on the sets `G_r` of the boxes of the components `𝒴` (those of
-the second class), and the Haar measure on the other bonds. -/
+the second class), and the Haar measure off these sets, also on the other bonds of the boxes. -/
 def boxBondLaw (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4))
     (𝒴 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (b : Fin 4 × Site (C.cellNum n)) :
     Measure G.carrier :=
