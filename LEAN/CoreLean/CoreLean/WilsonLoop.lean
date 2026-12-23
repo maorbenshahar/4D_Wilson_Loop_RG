@@ -634,6 +634,7 @@ import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
 import CoreLean.WilsonLoop.Core.LevelRegularTerms
+import CoreLean.WilsonLoop.Core.LevelSecondOrder
 import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 import CoreLean.WilsonLoop.Core.LevelSplitBounds
 import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
@@ -917,6 +918,7 @@ import CoreLean.WilsonLoop.Core.ScalesDilation
 import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
+import CoreLean.WilsonLoop.Core.SecondOrderLocality
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
 import CoreLean.WilsonLoop.Core.SeqDomBridge
