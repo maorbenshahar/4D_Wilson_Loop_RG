@@ -50,6 +50,9 @@ of the old fields over it is `lem:stage-coordinates`(iii), one stage at a time.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isStageReferenceConstant`,
   `CoreLean.WilsonLoop.MinimiserConstants.IsStageReferenceConstant.isReferenceFamily`:
   `lem:stage-coordinates`(i).
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_avgLoopsAt_stageReference`: the loops of the bonds
+  of `𝖼(D_j)` for `V^ref_W` are small for small `a_⋆`, the condition of `lem:central-bond` in the
+  proof of (ii).
 
 ## Implementation notes
 
@@ -364,6 +367,26 @@ open Label Label.IsSmallOld
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {c c' : ℝ}
 
+/-- **The data of `U^{(m+1)}_{n,X}` are the fixed field on the bonds of `𝖿'`** (Core, the proof of
+`lem:stage-coordinates`(i), "the sets"), in the setting of `thm:minimiser`: these bonds are bonds of
+the layer `j` of `𝐁^{(m+1)}`, where the data are `V_j`. -/
+theorem stageLocalData_stageNewData_apply_of_mem_fixedBonds {eMc : ℕ} {C : CubeSystem}
+    {𝔫 : StageNumbers C G} (hS : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) {m : ℕ} (hm : P.oldOrder n + m < n)
+    (V : Data G C.toScales)
+    (w : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse → G.carrier)
+    {b : Fin 4 × Site (C.L * C.cellNum (P.oldOrder n + m + 1))}
+    (hb : b ∈ (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fixedBonds) :
+    (hX.stageLocalData hL 𝔫 (m + 1) (ℓ.stageNewData P.toOperationParams X (P.oldOrder n + m) hm V w)
+        (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm) b.1 b.2 =
+      (V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm) b.1 b.2 := by
+  have hlayer := (hX.stageSeq hL (m + 1)).mem_layerBonds_of_mem_fixedBonds (hm.trans_le ℓ.ord_le)
+    (hS.fits hS.eMc_le_eM (by norm_num) (hX.stageSeq hL (m + 1))).two_mul_L_le
+    ((hX.isPartOfStep_stageSeq hL hm).fixedBonds_subset hb)
+  rw [GField.cast_apply_eq, GField.cast_apply_eq, stageLocalData_of_mem _ _ _ _ hlayer,
+    stageNewData_of_ne (Nat.lt_succ_self _).ne]
+
 variable (K hr hG) in
 /-- **`c` is a number of `lem:stage-coordinates`(i)** for the numbers `K` of `thm:minimiser` (Core):
 in the setting of `thm:minimiser` (`HistoryTests.MinimiserSetting`) with the mean transports, for
@@ -420,13 +443,7 @@ theorem exists_isStageReferenceConstant [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), K.IsStageReferenceConstant hr hG c := by
   obtain ⟨c, hc, hfam⟩ := K.exists_isReferenceFamily_evaluationReference hr hG
   refine ⟨c, hc, fun {eMc C} 𝔫 hS h𝔱 {n ℓ P X} hX hL {m} hm V ↦ ?_⟩
-  -- the bonds of `𝖿'` and of `𝖼(D_j)` are bonds of the layers `j` and `j + 1` of `𝐁^{(m+1)}`
   have hpart := hX.isPartOfStep_stageSeq hL hm
-  have hlayer {b} (hb : b ∈ (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m)
-      hm).fixedBonds) := (hX.stageSeq hL (m + 1)).mem_layerBonds_of_mem_fixedBonds
-    (hm.trans_le ℓ.ord_le)
-    (hS.fits hS.eMc_le_eM (by norm_num) (hX.stageSeq hL (m + 1))).two_mul_L_le
-    (hpart.fixedBonds_subset hb)
   rw [show hX.stageReference hL 𝔫 m hm V = _ from funext fun w ↦
     hX.stageReference_eq_evaluationReference hL 𝔫 (hS.minimiserHyp_stageLocalSeq hX hL (m + 1)) w]
   refine hfam 𝔫.toHistoryTests hS h𝔱 hS.eMc_eq.ge (hX.stageLocalSeq hL 𝔫 (m + 1))
@@ -434,11 +451,34 @@ theorem exists_isStageReferenceConstant [ConnectedSpace G.carrier] :
     (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) (hX.isPartOfStep_stageLocalSeq hL 𝔫 hm)
     (hX.measurableSet_stageRegularSet hL 𝔫 c)
     (fun i hi ↦ (hX.continuous_stageLocalData_stageNewData hL 𝔫 V hi).continuousOn)
-    (fun _ hw ↦ hw) (fun w _ b hb ↦ ?_) fun w _ b ↦ ?_
-  · rw [GField.cast_apply_eq, GField.cast_apply_eq, stageLocalData_of_mem _ _ _ _ (hlayer hb),
-      stageNewData_of_ne (Nat.lt_succ_self _).ne]
+    (fun _ hw ↦ hw) (fun w _ b hb ↦
+      stageLocalData_stageNewData_apply_of_mem_fixedBonds hS hX hL hm V w hb) fun w _ b ↦ ?_
   · rw [stageLocalData_of_mem _ _ _ _ (hpart.coarse_subset b.2), stageNewData_succ,
       GField.glue_of_mem b.2]
+
+variable (K hr hG) in
+/-- **The loops of the reference fields of the stages are small for small `a_⋆`** (Core, the proof
+of `lem:stage-coordinates`(ii), and the condition of `lem:central-bond`): at numbers `K` of
+`thm:minimiser`, for every `ρ > 0` there is a number `c > 0`, depending on `K` and `ρ` only, such
+that at every stage, if the data of `U^{(m+1)}_{n,X}` with `W` on `𝖼(D_j)` are regular with the
+constant `c`, the loops of the bonds of `𝖼(D_j)` for `V^ref_W` are within `ρ` of `1`
+(`exists_avgLoopsAt_evaluationReference`).  The data are regular with the constant `2 a_⋆` where
+`φ_m ≠ 0`. -/
+theorem exists_avgLoopsAt_stageReference {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} (𝔫 : StageNumbers C G),
+      𝔫.MinimiserSetting K hr hG eMc →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+        (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) {m : ℕ}
+        (hm : P.oldOrder n + m < n) (V : Data G C.toScales),
+        ∀ w ∈ hX.stageRegularSet hL 𝔫 m hm V c,
+          ∀ c' ∈ (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse,
+            (hX.stageReference hL 𝔫 m hm V w).toConfig.AvgLoopsAt ρ C.L c'.1 c'.2 := by
+  obtain ⟨c, hc, h⟩ := K.exists_avgLoopsAt_evaluationReference hr hG hρ
+  refine ⟨c, hc, fun {eMc C} 𝔫 hS {n ℓ P X} hX hL {m} hm V w hw c' hc' ↦ ?_⟩
+  rw [hX.stageReference_eq_evaluationReference hL 𝔫 (hS.minimiserHyp_stageLocalSeq hX hL (m + 1)) w]
+  exact h 𝔫.toHistoryTests hS hS.eMc_eq.ge (hX.stageLocalSeq hL 𝔫 (m + 1))
+    (hS.stageSupport hX hL (m + 1)) (hm.trans_le ℓ.ord_le) (hX.isPartOfStep_stageLocalSeq hL 𝔫 hm)
+    hw (fun b hb ↦ stageLocalData_stageNewData_apply_of_mem_fixedBonds hS hX hL hm V w hb) c' hc'
 
 end MinimiserConstants
 
