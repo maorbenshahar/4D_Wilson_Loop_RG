@@ -40,10 +40,10 @@ the reference field (`lem:old-tests`(ii)), and the constants are `e^{E₀} z^{(n
 
 * **The radius of the coordinates.**  The number `a_8` of the setting is not assumed positive, while
   `thm:fluctuation-coordinates`(ii) needs a positive radius.  The coordinates are used at the
-  radius `a_7 / (2 + 4 L³ C_ul)`, the largest which the first condition of
-  `eq:coordinates-constant` allows (`FluctuationScaleHyp.exists_radius`); the integral over `A` is
-  then restricted to the radius `(π/2) C₁₂ ε_n` of the theorem, so that the radius of the
-  coordinates does not enter the result.
+  radius `fluctCoordRadius`, the largest allowed by the first inequality of
+  `eq:coordinates-constant`. The integral over `A` is then restricted to the radius
+  `(π/2) C₁₂ ε_n` of the theorem (`FluctuationScaleHyp.stepRadius_le_fluctCoordRadius_div_four`).
+  Thus the radius of the coordinates does not enter the result.
 
 ## References
 
@@ -335,8 +335,10 @@ theorem integral_stepBonds_eq {Ψ : GField G (C.cellNum n) → E}
               (H.stepScaledFluct ℓ T.hLR Ω T.g A)) •
           Ψ (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)))
         ∂(Measure.pi fun _ ↦ haar G) := by
-  obtain ⟨a, ha, ha₇, hRa⟩ : ∃ a, 0 < a ∧ (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a ≤
-      unitFixedRadius H.cubeTest.r C.L ∧ H.stepRadius O n ≤ a / 4 := T.hyp.exists_radius
+  let a := fluctCoordRadius H.cubeTest.r C.L
+  have ha : 0 < a := fluctCoordRadius_pos H.cubeTest.hr.pos C.L_pos
+  have ha₇ := mul_fluctCoordRadius_le H.cubeTest.hr.pos C.L_pos
+  have hRa : H.stepRadius O n ≤ a / 4 := T.hyp.stepRadius_le_fluctCoordRadius_div_four
   have hS := C.L_mul_cellNum_succ (j := n) (by omega)
   have hB : ∀ b : Fin 4 × Site (C.cellNum n),
       (b.1, b.2.cast hS.symm) ∈ (ℓ.stepCoordinateSets T.hLR Ω).fine ↔ b ∈ C.stepBonds hk Ω :=
