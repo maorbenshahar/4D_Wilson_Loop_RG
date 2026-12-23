@@ -222,7 +222,7 @@ theorem eventually_towerConfig_chainLandauConfig_eq_expField [ConnectedSpace G.c
       P.towerConfig n m (P.chainLandauConfig n m B) =
         (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig := by
   filter_upwards [eventually_chainLevelConfig_eq_expField] with P h n
-  exact h n 0 (Nat.zero_le _)
+  exact .of_forall fun m ↦ h n m 0 (Nat.zero_le _)
 
 /-! ### The translations -/
 

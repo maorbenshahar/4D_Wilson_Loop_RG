@@ -164,18 +164,17 @@ theorem analyticAt_chainLevelLogField {n m j : ℕ} (hj : j ≤ n + 1)
     (by rw [h1, P.chainLevelConfig_one hj])
 
 /-- **`M^j(U(B)) = e^{iΦ_j(B)}` near `B = 0`** (Supplement `S-prop:top-level` (d), the logarithm
-of `V = M^k(U(τ))`): in the regime, for every step `n + 1` and level `j ≤ n + 1`, on every torus
-of the chain, near `B = 0` the averaged configuration has
-its values in `G` (`eventually_isGField_levelLandauConfig`, `isGField_Mpow_inBall`) near `1`
+of `V = M^k(U(τ))`): in the regime, for every step `n + 1`, on every torus of the chain and at every
+level `j ≤ n + 1`, near `B = 0` the averaged configuration has its values in
+`G` (`eventually_isGField_chainLandauConfig`, `isGField_Mpow_inBall`) near `1`
 (`eventually_tendsto_Mpow_chainLandauConfig`), where the logarithm inverts the exponential chart
 (`toConfig_expField_configLog`). -/
 theorem eventually_chainLevelConfig_eq_expField :
-    ∀ᶠ P in regime G L, ∀ n j, j ≤ n + 1 → ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0,
+    ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n + 1 → ∀ᶠ B in 𝓝 0,
       P.chainLevelConfig n m (P.chainLandauConfig n m B) j =
         (expField G.lieInput_of_compactSpace 1 (P.chainLevelLogField n m j B)).toConfig := by
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n j hj
-  refine .of_forall fun m ↦ ?_
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m j hj
   have hnear : ∀ᶠ B in 𝓝 0, ∀ μ x,
       ‖((P.chainLevelConfig n m (P.chainLandauConfig n m B) j μ x : GLN) : Mat) - 1‖ ≤ r := by
     refine eventually_all.2 fun μ ↦ eventually_all.2 fun x ↦ ?_

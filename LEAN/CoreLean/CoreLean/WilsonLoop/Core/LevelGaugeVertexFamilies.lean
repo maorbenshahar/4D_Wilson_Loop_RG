@@ -142,7 +142,7 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero
 `S-prop:top-level` (b)–(d), `S-eq:top-vertices`, with the Taylor coefficients `B_{k,1}`, `B_{k,2}`
 of `S-lem:top-taylor` (i); `S-sec:symbols`, "Symbols"): the levels `j + 1 ≤ n + 1` above the fine
 lattice.  The coarse gauge action is `D̄_{j+1}(U) = L^{-(j+1)} D_{M^{j+1}(U)}(1)`
-(`chainLevelGaugeAction_eq_smul`), and near `B = 0` on the large tori
+(`chainLevelGaugeAction_eq_smul`), and near `B = 0` on every torus
 `M^{j+1}(U(B)) = e^{iΦ_{j+1}(B)}` for the logarithm `Φ_{j+1}` of the averaged configuration
 (`eventually_chainLevelConfig_eq_expField`), so that `D̄_{j+1}(U(B)) = L^{-(j+1)} G(Φ_{j+1}(B))`
 for the bond-local stencil `G(z) = D_{e^{iz}}` of `T^{(j+1)}`, whose vertices at the Bloch waves of
@@ -169,7 +169,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ
     funext B
     simp only [levelGaugeActionFamily, configFamily, chainLevelGaugeAction_eq_smul, map_smul]
   simp only [e]
-  exact ⟨_, _, _, (P.hasVertexSymbolsAlong_chainLevelConfigFamily hj hT (hid n (j + 1) hj)
+  exact ⟨_, _, _, (P.hasVertexSymbolsAlong_chainLevelConfigFamily hj hT
+    (.of_forall fun m ↦ hid n m (j + 1) hj)
     (fun m ↦ (han n m).1) (fun m ↦ (han n m).2)
     (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n (j + 1) hj)
     fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt

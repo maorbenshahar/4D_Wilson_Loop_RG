@@ -60,7 +60,6 @@ variable (P : ZeroCouplingSetting G L) (n m : ℕ)
 /-- **The chosen Landau configuration at zero is trivial** on every torus
 (Core `thm:background-field`(ii), `eq:moved-minimiser`). In the regime this follows from the
 Landau family of the Core. Where no family exists, the chosen field is zero by definition. -/
-@[simp]
 theorem chainLandauConfig_zero : P.chainLandauConfig n m 0 = 1 :=
   P.levelLandauConfig_zero n m n le_rfl
 

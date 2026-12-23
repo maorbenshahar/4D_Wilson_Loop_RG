@@ -468,7 +468,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelCentralOperator [ConnectedS
     P.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap n j j.is_le
   simp only [levelCentralOperator_eq_configFamily]
   exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily _ hT
-    (hid n j (j.is_le.trans n.le_succ)) (fun m ↦ (han n m).1) (fun m ↦ (han n m).2) hS
+    (.of_forall fun m ↦ hid n m j (j.is_le.trans n.le_succ)) (fun m ↦ (han n m).1)
+    (fun m ↦ (han n m).2) hS
     fun m ↦ (P.analyticAt_bareMapFamily_levelCentralMapAt n m j j.is_le).contDiffAt⟩
 
 /-- **The vertices of the form `Γ` of a step have symbols along the chain** (Supplement

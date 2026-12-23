@@ -256,8 +256,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelStepFamily [ConnectedSpace 
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n j (hj.trans n.le_succ)
   obtain ⟨g₁, g₁', g₁₀, g₂, hS⟩ := P.exists_hasBlochVertexSymbolsAlong_bareChainLevelStep n j hj
   exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily (hj.trans n.le_succ) hT
-    (hid n j (hj.trans n.le_succ)) (fun m ↦ (han n m).1) (fun m ↦ (han n m).2) hS
-    fun _ ↦ (analyticAt_bareMapFamily_levelStepAt _ _).contDiffAt⟩
+    (.of_forall fun m ↦ hid n m j (hj.trans n.le_succ)) (fun m ↦ (han n m).1)
+    (fun m ↦ (han n m).2) hS fun _ ↦ (analyticAt_bareMapFamily_levelStepAt _ _).contDiffAt⟩
 
 /-! ### The vertex families -/
 

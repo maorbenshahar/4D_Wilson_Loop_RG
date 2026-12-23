@@ -21,8 +21,7 @@ transformation `w_B` holomorphic in `B` and `w_0 = id`, is in the axial gauge of
 Upstream proves the theorem on its sequences `SeqDom`
 (`RetainedVariational.retained_step_background`: `retained_background_field`, with the conclusion
 `RetainedBackgroundFieldAt`, and the existence of the minimiser for the same numbers).  This file
-reads it at every base, in a form which does not mention its construction, and makes the field a
-definite object.
+reads it at every base, without its construction, and makes the field a definite object.
 
 ## Main definitions
 
@@ -78,25 +77,22 @@ definite object.
   its criticality and its uniqueness in the axial gauge; the regularity `𝔘(B₃C'_dε₁)` comes from
   the orbit clause of upstream's existence of the minimiser applied to `V_B`: `U(B)` is a
   `G`-valued gauge transform of the minimiser of `V_B` (`RegularField.gauge`).
-* **The constants.**  The numbers depend on `L` and `G` only, as in the Core.  The threshold `a^v_1`
-  is upstream's, made smaller (as the Core allows, "with smaller numbers `a^v_1`") so that the
-  clauses of upstream's critical configurations and its data chart apply on the polydisc.
+* **The constants.**  The numbers depend on `L` and `G` only.  The threshold `a^v_1` is upstream's,
+  made smaller, as the Core allows, for its critical configurations and data chart on the polydisc.
 * **The sequences.**  Upstream's theorem asks `10 M < L^{m_𝕋}`, which the Core's `def:sequence`
   does not state; it is applied to the sequence reblocked with a fixed block size, as in
   `exists_trivialBackgroundField`.  The objects of a reblocked sequence are those of the sequence
   (`IsBackgroundFieldOn.of_retainedBaseReblock`, `admissible_retainedBaseReblock_iff`).
-* **The choice.** Uniqueness in a ball makes all Landau families agree on real rows near `0`.
-  The bounds on the polydisc `‖B‖_∞ ≤ C_dε₁` concern the field of `exists_backgroundField`.
-* **TODO.**  The Landau critical fields and the remaining lemmas on reblocked sequences could move
-  to a file of their own.
-* **Not re-exported.**  Upstream's conclusion also has `𝓗 = 𝓗₁`, an identity between its internal
-  solutions.
+* **The choice.** `backgroundField` is chosen among the Landau families (`IsLandauFamily`) and is
+  `0` at the bases that have none. Uniqueness in a ball makes all Landau families agree on real rows
+  near `0`. The bounds on `‖B‖_∞ ≤ C_dε₁` concern the field of `exists_backgroundField`.
+* **TODO.**  Move the Landau critical fields and the lemmas on reblocked sequences to a new file.
+* **Not re-exported.**  Upstream's `𝓗 = 𝓗₁`, an identity between its internal solutions.
 
 ## References
 
-* Core, `thm:background-field`(i)–(iv), `eq:moved-minimiser`, `eq:background-bounds`,
-  `eq:background-derivative`,
-  `thm:critical`(i), (ii), `thm:minimiser`(i), (ii), `def:axial-gauge`, `lem:axial-representative`.
+* Core, `thm:background-field`, `eq:moved-minimiser`, `eq:background-bounds`, `def:axial-gauge`,
+  `eq:background-derivative`, `thm:critical`, `thm:minimiser`(i), (ii), `lem:axial-representative`.
 -/
 
 @[expose] public section
@@ -118,10 +114,10 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-! ### Reblocked sequences
 
 Upstream's theorems are applied to a sequence reblocked with a fixed block size
-(`retainedBaseReblock`); the objects read here do not depend on the block size of the description,
-and these lemmas carry them back to the sequence (used in
-`IsBackgroundFieldOn.of_retainedBaseReblock` and `exists_backgroundField`); the admissible
-transformations are `admissible_retainedBaseReblock_iff` (`Core/LandauMoveFamily.lean`). -/
+(`retainedBaseReblock`); the objects read here do not depend on it, and these lemmas carry them
+back to the sequence (`IsBackgroundFieldOn.of_retainedBaseReblock`, `exists_backgroundField`).  For
+the admissible transformations see `admissible_retainedBaseReblock_iff`
+(`Core/LandauMoveFamily.lean`). -/
 
 /-- **The constraint chart of a reblocked sequence is that of the sequence**: the constraint, its
 domain and its locality read the block size and the separation of the sequence not at all. -/
@@ -735,9 +731,9 @@ theorem exists_backgroundField (hG : G.LieInput) (hGc : IsClosed G.mats)
 
 /-- **A Landau family at the base `(V₀, U₀)`** (Core, `thm:background-field`(ii)): a family `φ`
 of forms of the rows on the bonds of the layers, holomorphic at `0`, with `φ(0) = 0`, such that for
-the real rows `B` near `0` the form `φ(B)` is a Landau critical field of the moved data `e^{iB}V₀`
-(`LandauCriticalField`).  At a base of the theorem the field of `exists_backgroundField` is one, and
-any two agree on the real rows near `0` (`exists_backgroundField_spec`). -/
+the real rows `B` near `0` the form `φ(B)` is a `LandauCriticalField` of the moved data `e^{iB}V₀`.
+At a base of the theorem the field of `exists_backgroundField` is one, and any two agree on the
+real rows near `0` (`exists_backgroundField_spec`). -/
 def IsLandauFamily (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → GLN)
     (U₀ : Config N (SequenceAverages.N0 S))
     (φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)) : Prop :=
@@ -755,8 +751,9 @@ theorem IsBoundedLandauFamilyOn.isLandauFamily {S : SeqDom} {hG : G.LieInput}
        using h.landauCriticalField B (hB hBl)⟩
 
 open scoped Classical in
-/-- **The background field** of Core `thm:background-field`(ii), `eq:moved-minimiser`. At the
-bases of the theorem the choice is unique on real rows near zero (`exists_backgroundField_spec`). -/
+/-- **The background field** of Core `thm:background-field`(ii), `eq:moved-minimiser`: chosen among
+the Landau families (`IsLandauFamily`), and `0` at the bases that have none. At the bases of the
+theorem the choice is unique on real rows near `0` (`exists_backgroundField_spec`). -/
 def backgroundField (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → GLN)
     (U₀ : Config N (SequenceAverages.N0 S)) :
     (LBond S → Mat) → Form1 N (SequenceAverages.N0 S) :=
@@ -766,23 +763,25 @@ section
 variable (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → (Matrix (Fin N) (Fin N) ℂ)ˣ)
   (U₀ : Config N (SequenceAverages.N0 S))
 
-/-- The field of Core `thm:background-field`(ii) is chosen as zero if no Landau family exists. -/
+/-- At every base: a Landau family (Core `thm:background-field`(ii)), or the zero default. -/
 theorem isLandauFamily_backgroundField_or_eq_zero :
     IsLandauFamily S hG V₀ U₀ (backgroundField S hG V₀ U₀) ∨ backgroundField S hG V₀ U₀ = 0 := by
-  unfold backgroundField
-  split
+  unfold backgroundField; split
   next h => exact .inl h.choose_spec
   next => exact .inr rfl
 
-/-- The chosen field is holomorphic at zero (Core `thm:background-field`(ii)). -/
+/-- The chosen field is holomorphic at zero at every base: by Core `thm:background-field`(ii) for a
+Landau family, by the zero default otherwise. -/
 theorem analyticAt_backgroundField : AnalyticAt ℂ (backgroundField S hG V₀ U₀) 0 :=
   (isLandauFamily_backgroundField_or_eq_zero S hG V₀ U₀).elim (·.1) fun h ↦ h ▸ analyticAt_const
 
-/-- The chosen field vanishes at zero (Core `thm:background-field`(ii)). -/
+/-- The chosen field vanishes at zero at every base: by Core `thm:background-field`(ii) for a
+Landau family, by the zero default otherwise. -/
 theorem backgroundField_zero : backgroundField S hG V₀ U₀ 0 = 0 :=
   (isLandauFamily_backgroundField_or_eq_zero S hG V₀ U₀).elim (·.2.1) fun h ↦ congrFun h 0
 
-/-- Real rows near zero give Lie algebra values (Core `thm:background-field`(ii)). -/
+/-- Real rows near zero give Lie algebra values at every base: by Core `thm:background-field`(ii)
+for a Landau family, by the zero default otherwise. -/
 theorem eventually_mem_lie_backgroundField :
     ∀ᶠ B in 𝓝 0, (∀ c, B c ∈ G.lie) → ∀ μ x, backgroundField S hG V₀ U₀ B μ x ∈ G.lie := by
   rcases isLandauFamily_backgroundField_or_eq_zero S hG V₀ U₀ with h | h
@@ -802,8 +801,7 @@ def backgroundConfig (S : SeqDom) (hG : G.LieInput) (V₀ : LBond S → GLN)
 /-- **The chosen background field** (Core, `thm:background-field`(ii), (iii), with
 `thm:critical`(ii) and `thm:minimiser`(i)): for a closed connected group and every `L` there are
 numbers `M_c`, `a^v_0 > 0`, `a^v_1 > 0`, `B₃ ≥ 1`, `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d`, `B₆ ≥ 0` and
-`a₅ > 0` such that on
-every sequence with `L`, block size `M ≥ M_c` and `R ≥ 27`,
+`a₅ > 0` such that on every sequence with `L`, block size `M ≥ M_c` and `R ≥ 27`,
 
 * every datum with values in `G`, regular with a constant `ε ∈ [0, a^v_1]`, has a minimal
   configuration `U₀` which makes it a base (`IsBackgroundBase`, `thm:minimiser`(i));
