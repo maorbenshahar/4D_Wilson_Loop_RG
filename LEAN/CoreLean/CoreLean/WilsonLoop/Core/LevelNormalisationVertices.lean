@@ -52,7 +52,10 @@ Bloch waves of the top lattice.
   of `L q(U(B))` and of `Γ(U(B))` have symbols along the chain**.
 * `ZeroCouplingSetting.levelStarProjAt_translate`: `C` is covariant at the gauge fields
   (`lieFormProj_comp_starRep`, in `CoreLean.WilsonLoop.Core.TranslatedDataOperators`).
-
+* `ZeroCouplingSetting.analyticAt_bareMapFamily_levelStarProjAt` and
+  `contDiffAt_bareLevelStarProjAt` give analyticity and hence `C²` regularity of the bare map
+  `z ↦ C(e^{iz})` at `0` for every setting and torus. This gives
+  `eventually_contDiffAt_bareLevelStarProjAt` in the regime.
 * `ZeroCouplingSetting.eventually_isRealUnitAverage_levelUnitDataAt_expField`: the average of the
   data at `e^{iz}` is real and invertible for `z` near `0`, the plaquettes of `e^{iz}` being small.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`: the bare
@@ -64,10 +67,8 @@ Bloch waves of the top lattice.
   composites of Bloch vertex families (`IsBlochVertexFamilyAlong.adjoint`,
   `IsBlochVertexFamilyAlong.comp`) applied to `Γ = Cᵀ M_Δ C` near `0`.
 
-## The gaps (sorried)
+## The gap (sorried)
 
-* `ZeroCouplingSetting.eventually_contDiffAt_bareLevelStarProjAt`: the bare map `C` is of class
-  `C²` at `0`.
 * `ZeroCouplingSetting.exists_blochVertexSymbols_bareLevelStarProjAt`: the symbols of the fibres of
   `C` at `0` and of its vertices at the Bloch waves.
 
@@ -326,21 +327,28 @@ theorem levelStarProjAt_translate (n m j : ℕ) (hj : j ≤ n) :
     ((P.isTranslate_levelUnitDataAt_translate n m j hj g.toAdd hV).proj_translateForm
       (P.isTranslationInvariant_levelSets n m j hj) (P.chainScales n m).odd_L)
 
-/-- **The bare map `C` of the star bonds is of class `C²` at `0`** (Core `thm:unit-lattice`(iii),
-`lem:unit-average-bond`(i): the data of the step are analytic in the configuration near `1`): in
-the regime, for every step `n + 1` and level `j ≤ n`, on the tori of the chain of large side, the
-family `z ↦ C(e^{iz})` is of class `C²` at `0`.
+/-- **The bare map of the star bonds is real analytic at zero** (Core `def:unit-average`(iii),
+`lem:unit-average-bond`(i), `thm:unit-lattice`(iii)). The projection `C` is analytic along the
+exponential chart. Extension by zero from the star bonds and projection to Lie algebra values
+are fixed linear maps (`analyticAt_bareMapFamily_lieFormProj`). -/
+theorem analyticAt_bareMapFamily_levelStarProjAt (n m j : ℕ) (hj : j ≤ n) :
+    AnalyticAt ℝ (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j hj)) 0 := by
+  rw [funext (P.levelStarProjAt_def n m j hj)]
+  exact P.analyticAt_bareMapFamily_lieFormProj n m j hj
 
-**Sorried.**  The planned proof: as for `Γ` (`eventually_analyticAt_starGamma_levelUnitData`), from
-the analyticity of the data of the step at the configurations near `1`
-(`analyticAt_unitRealForm_levelUnitData`). -/
+/-- **The bare map `z ↦ C(e^{iz})` is of class `C²` at zero** for every setting and every torus
+of the chain (Core `thm:unit-lattice`(iii)). -/
+theorem contDiffAt_bareLevelStarProjAt (n m j : ℕ) (hj : j ≤ n) :
+    ContDiffAt ℝ 2 (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j hj)) 0 :=
+  (P.analyticAt_bareMapFamily_levelStarProjAt n m j hj).contDiffAt
+
+/-- The bare map of the star bonds is of class `C²` at zero in the regime
+(Core `thm:unit-lattice`(iii), Supplement `S-sec:symbols`). -/
 theorem eventually_contDiffAt_bareLevelStarProjAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∀ᶠ m in atTop,
       ContDiffAt ℝ 2
-        (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j j.is_le)) 0 := by
-  have _ := @analyticAt_unitRealForm_levelUnitData.{0}
-  have _ := @eventually_analyticAt_starGamma_levelUnitData.{0}
-  sorry
+        (bareMapFamily G.lieInput_of_compactSpace (P.levelStarProjAt n m j j.is_le)) 0 :=
+  .of_forall fun P n j ↦ .of_forall fun m ↦ P.contDiffAt_bareLevelStarProjAt n m j j.is_le
 
 /-- **The symbols of the bare map `C` of the star bonds** (Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`): in the regime, for every step `n + 1` and level `j ≤ n`, the fibres of the
