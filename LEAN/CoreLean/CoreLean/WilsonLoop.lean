@@ -503,6 +503,7 @@ import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
 import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
+import CoreLean.WilsonLoop.Core.LevelConfigAgreement
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance
 import CoreLean.WilsonLoop.Core.LevelCosetOperators
@@ -573,6 +574,8 @@ import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
 import CoreLean.WilsonLoop.Core.LevelSplitSymbol
 import CoreLean.WilsonLoop.Core.LevelSplitVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelSpreadSymbol
+import CoreLean.WilsonLoop.Core.LevelStarProjectionStencil
+import CoreLean.WilsonLoop.Core.LevelStarProjectionSymbols
 import CoreLean.WilsonLoop.Core.LevelStepLie
 import CoreLean.WilsonLoop.Core.LevelStepTranslation
 import CoreLean.WilsonLoop.Core.LevelSums
@@ -787,6 +790,7 @@ import CoreLean.WilsonLoop.Core.RealRegimeGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.ReducedRegions
+import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 import CoreLean.WilsonLoop.Core.RegionBounds
 import CoreLean.WilsonLoop.Core.RegionBoxBonds
 import CoreLean.WilsonLoop.Core.RegionCells
@@ -1124,6 +1128,7 @@ import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitProjOne
+import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
 import CoreLean.WilsonLoop.Core.UnitTransportGauge
