@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
+import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
 import CoreLean.WilsonLoop.Core.ComplexDerivLinear
 import CoreLean.WilsonLoop.Core.VertexFamilySMul
 
@@ -10,7 +11,8 @@ linear combinations of composites of local operators and of inverses, such as th
 `Δ^{(j)} = ½(β + βᵀ)` with `β = (Q G₁ Q^*)⁻¹ - 𝖺 - 2 H₁ h C̃^{(2)} 𝐉 + 𝐆^{(2)}`.  The derivatives at
 the complex fields of a sum, a negative, a real multiple and a sum with a constant are the sums,
 negatives and multiples of the derivatives (`complexDerivMap_add`, `complexDeriv₂Map_add`, …), so
-the symbols of the vertices at the Bloch waves follow the same operations, and with the rules of
+the symbols of the vertices at the Bloch waves follow the same operations, on every reading of the
+symbols (`HasBlochVertexSymbolsOn.add`, …, `Core/BlochVertexSymbolsOn.lean`), and with the rules of
 the covariant families (`IsCovariantFamilyAlong.add`, `IsCovariantFamilyAlong.const_smul`, …)
 these are the rules of the Bloch vertex families for real linear combinations.
 
@@ -220,39 +222,18 @@ theorem add [ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W'))]
     (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
     (hG : HasBlochVertexSymbolsAlong l c c' cz e e' ez G t₁ t₁' t₁₀ t₂) :
     HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ F a q z + G a q z) (s₁ + t₁)
-      (s₁' + t₁') (s₁₀ + t₁₀) (s₂ + t₂) where
-  vertex u := ((hF.vertex u).add (hG.vertex u)).congr' ((hF₂.and hG₂).mono fun a ha q' q ↦ by
-    rw [complexDerivMap_add (ez a) (e a) (e' a) ((ha.1 q).differentiableAt (by simp))
-      ((ha.2 q).differentiableAt (by simp)), LinearMap.add_apply, blochFibre_add])
-    fun _ _ ↦ rfl
-  vertex' u := ((hF.vertex' u).add (hG.vertex' u)).congr' ((hF₂.and hG₂).mono fun a ha q' q ↦ by
-    rw [complexDerivMap_add (ez a) (e a) (e' a) ((ha.1 q).differentiableAt (by simp))
-      ((ha.2 q).differentiableAt (by simp)), LinearMap.add_apply, blochFibre_add])
-    fun _ _ ↦ rfl
-  vertex₀ u := ((hF.vertex₀ u).add (hG.vertex₀ u)).congr' ((hF₂.and hG₂).mono fun a ha q' q ↦ by
-    rw [complexDerivMap_add (ez a) (e a) (e' a) ((ha.1 q).differentiableAt (by simp))
-      ((ha.2 q).differentiableAt (by simp)), LinearMap.add_apply, blochFibre_add])
-    fun _ _ ↦ rfl
-  vertex₂ u u' := ((hF.vertex₂ u u').add (hG.vertex₂ u u')).congr'
-    ((hF₂.and hG₂).mono fun a ha q' q ↦ by
-      rw [complexDeriv₂Map_add (ez a) (e a) (e' a) (ha.1 q) (ha.2 q), LinearMap.add_apply,
-        LinearMap.add_apply, blochFibre_add])
-    fun _ _ ↦ rfl
+      (s₁' + t₁') (s₁₀ + t₁₀) (s₂ + t₂) :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
+    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).add hF₂ hG₂
+      (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hG)
 
 /-- **The symbols of the vertices of a negative** are the negatives of the symbols. -/
 theorem neg [ContinuousNeg ((D → V') →ₗ[ℂ] (D' → W'))]
     (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂) :
     HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ -F a q z) (-s₁) (-s₁') (-s₁₀)
-      (-s₂) where
-  vertex u := (hF.vertex u).neg.congr (fun a q' q ↦ by
-    rw [complexDerivMap_neg, LinearMap.neg_apply, blochFibre_neg]) fun _ _ ↦ rfl
-  vertex' u := (hF.vertex' u).neg.congr (fun a q' q ↦ by
-    rw [complexDerivMap_neg, LinearMap.neg_apply, blochFibre_neg]) fun _ _ ↦ rfl
-  vertex₀ u := (hF.vertex₀ u).neg.congr (fun a q' q ↦ by
-    rw [complexDerivMap_neg, LinearMap.neg_apply, blochFibre_neg]) fun _ _ ↦ rfl
-  vertex₂ u u' := (hF.vertex₂ u u').neg.congr (fun a q' q ↦ by
-    rw [complexDeriv₂Map_neg, LinearMap.neg_apply, LinearMap.neg_apply, blochFibre_neg])
-    fun _ _ ↦ rfl
+      (-s₂) :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
+    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).neg
 
 /-- **The symbols of the vertices of a difference** (`HasBlochVertexSymbolsAlong.add`,
 `HasBlochVertexSymbolsAlong.neg`): the vertices of `z ↦ F(z) - G(z)` have the symbols `s - t`. -/
@@ -263,33 +244,26 @@ theorem sub [ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W'))]
     (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
     (hG : HasBlochVertexSymbolsAlong l c c' cz e e' ez G t₁ t₁' t₁₀ t₂) :
     HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ F a q z - G a q z) (s₁ - t₁)
-      (s₁' - t₁') (s₁₀ - t₁₀) (s₂ - t₂) := by
-  simpa only [sub_eq_add_neg] using hF.add hF₂ (hG₂.mono fun _ ha q ↦ (ha q).neg) hG.neg
+      (s₁' - t₁') (s₁₀ - t₁₀) (s₂ - t₂) :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
+    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).sub hF₂ hG₂
+      (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hG)
 
 /-- **The symbols of the vertices of a real multiple** are the complex multiples of the symbols.
 No smoothness is needed. -/
 theorem const_smul [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
     (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂) (r : ℝ) :
     HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ r • F a q z) ((r : ℂ) • s₁)
-      ((r : ℂ) • s₁') ((r : ℂ) • s₁₀) ((r : ℂ) • s₂) where
-  vertex u := ((hF.vertex u).const_smul (r : ℂ)).congr (fun a q' q ↦ by
-    rw [complexDerivMap_const_smul, LinearMap.smul_apply, blochFibre_smul]) fun _ _ ↦ rfl
-  vertex' u := ((hF.vertex' u).const_smul (r : ℂ)).congr (fun a q' q ↦ by
-    rw [complexDerivMap_const_smul, LinearMap.smul_apply, blochFibre_smul]) fun _ _ ↦ rfl
-  vertex₀ u := ((hF.vertex₀ u).const_smul (r : ℂ)).congr (fun a q' q ↦ by
-    rw [complexDerivMap_const_smul, LinearMap.smul_apply, blochFibre_smul]) fun _ _ ↦ rfl
-  vertex₂ u u' := ((hF.vertex₂ u u').const_smul (r : ℂ)).congr (fun a q' q ↦ by
-    rw [complexDeriv₂Map_const_smul, LinearMap.smul_apply, LinearMap.smul_apply,
-      blochFibre_smul]) fun _ _ ↦ rfl
+      ((r : ℂ) • s₁') ((r : ℂ) • s₁₀) ((r : ℂ) • s₂) :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
+    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).const_smul r
 
 /-- **The vertices of a sum with a constant** are those of the family. -/
 theorem add_const (hF : HasBlochVertexSymbolsAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
     (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ F a q z + C a q) s₁ s₁' s₁₀ s₂ where
-  vertex u := by simpa only [complexDerivMap_add_const] using hF.vertex u
-  vertex' u := by simpa only [complexDerivMap_add_const] using hF.vertex' u
-  vertex₀ u := by simpa only [complexDerivMap_add_const] using hF.vertex₀ u
-  vertex₂ u u' := by simpa only [complexDeriv₂Map_add_const] using hF.vertex₂ u u'
+    HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q z ↦ F a q z + C a q) s₁ s₁' s₁₀ s₂ :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
+    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hF).add_const C
 
 end HasBlochVertexSymbolsAlong
 

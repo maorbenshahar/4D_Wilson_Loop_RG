@@ -1,7 +1,4 @@
-import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
-import CoreLean.WilsonLoop.Core.BlochVertexFibres
-import CoreLean.WilsonLoop.Core.ComplexDerivLinear
-import CoreLean.WilsonLoop.Core.VertexSymbolOn
+import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
 
 /-!
 # The fibre symbols of the vertices of composites, inverses and transposes
@@ -13,10 +10,10 @@ those of their composites, of their inverses where the inverted fibre symbol is 
 momentum, and of their transposes.  The symbols are those of the rules for the symbols of the
 vertices (`HasBlochVertexSymbolsAlong.comp`, `HasBlochVertexSymbolsAlong.inverse`,
 `HasBlochVertexSymbolsAlong.adjoint`, with the operations `BlochVertexSymbols.comp`, `.inverse`,
-`.adjoint`): both are the rules for the vertices at every reading of the symbols
-(`IsTorusSymbolOn.blochFibre_complexDerivMap_comp`, …, `Core/VertexSymbolOn.lean`,
-`Core/VertexSymbolOnAdjoint.lean`), here read at every pair of labels, where the conditions on
-the readings are trivial.
+`.adjoint`): both are the rules on a reading of the singular shifts
+(`HasBlochVertexSymbolsOn.comp`, `.inverse`, `.adjoint`, `.neg`, `.add_const`, `.const_sub`,
+`Core/BlochVertexSymbolsOn.lean`), here on the reading everywhere, at every pair of labels
+(`isShiftReading_univ`, `hasBlochVertexSymbolsOn_univ_iff`).
 
 These are the rules by which the projection `Π(X) = 1 - Q(X)ᵀ(Q(X)Q(X)ᵀ)⁻¹Q(X)` of the criticality
 map inherits fibre symbols from the average `Q(X)`, whose fibre at the labels `q' ∈ ℤq` enters
@@ -113,45 +110,10 @@ theorem HasBlochVertexFibresAlong.comp
       (fun p' p ↦ (t₂ p' p).compr₂ (LinearMap.lcomp ℂ _ (f₀ p')) +
         (LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁' (p' + p) p) (s₁ p' p) +
         ((LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁ (p' - p) p) (s₁' p' p)).flip +
-        (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p'))) := by
-  obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hvF
-  obtain ⟨ht₁, ht₁', ht₁₀, ht₂⟩ := hvΓ
-  have hF₀ := hF.mono fun a ha q ↦ isIntertwiningMap_extendHom_of_covariant (hρ a) (hσ a) (ha q)
-  have hF₁ (k : ℤ) (u : Dz → Z') := hF.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) k q u
-  have hd := (hF₂.and hΓ₂).mono fun a ha q ↦
-    (⟨ha.1 q, ha.2 q⟩ : ContDiffAt ℝ 2 (F a q) 0 ∧ ContDiffAt ℝ 2 (Γ a q) 0)
-  have hd₁ := hd.mono fun a ha q ↦
-    (⟨(ha q).1.differentiableAt (by simp), (ha q).2.differentiableAt (by simp)⟩ :
-      DifferentiableAt ℝ (F a q) 0 ∧ DifferentiableAt ℝ (Γ a q) 0)
-  refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_comp (f₀ := fun p' _ ↦ f₀ p')
-      (g₀ := fun p' _ ↦ g₀ p') 1 hF₀
-      ((hF₁ 1 u).mono fun a ha q ↦ by simpa only [one_smul] using ha q) hd₁ hf₀ hg₀ (hs₁ u)
-      (ht₁ u) (.univ 1)).congr (fun _ _ _ ↦ rfl) fun p' p ↦ ?_
-    rw [one_smul]
-    rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_comp (f₀ := fun p' _ ↦ f₀ p')
-      (g₀ := fun p' _ ↦ g₀ p') (-1) hF₀
-      ((hF₁ (-1) u).mono fun a ha q ↦ by simpa only [neg_one_smul] using ha q) hd₁ hf₀ hg₀
-      (hs₁' u) (ht₁' u) (.univ (-1))).congr (fun _ _ _ ↦ rfl) fun p' p ↦ ?_
-    rw [neg_one_smul, sub_eq_add_neg]
-    rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_comp (f₀ := fun p' _ ↦ f₀ p')
-      (g₀ := fun p' _ ↦ g₀ p') 0 hF₀
-      ((hF₁ 0 u).mono fun a ha q ↦ by simpa only [zero_smul] using ha q) hd₁ hf₀ hg₀
-      (hs₁₀ u) (ht₁₀ u) (.univ 0)).congr (fun _ _ _ ↦ rfl) fun p' p ↦ ?_
-    rw [zero_smul, add_zero]
-    rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDeriv₂Map_comp (f₀ := fun p' _ ↦ f₀ p')
-      (g₀ := fun p' _ ↦ g₀ p') 1 (-1) 0 hF₀
-      ((hF₁ 1 u').mono fun a ha q ↦ by simpa only [one_smul] using ha q)
-      ((hF₁ (-1) u).mono fun a ha q ↦ by simpa only [neg_one_smul] using ha q)
-      (hF.mono fun a ha q ↦ isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a)
-        (hσ a) (ha q) (cz a) q u u') hd hf₀ (hs₁ u') (hs₁' u) (hs₂ u u') (ht₂ u u') (ht₁' u)
-      (ht₁ u') hg₀ (.univ 1) (.univ (-1)) (.univ 0)).congr (fun _ _ _ ↦ rfl) fun p' p ↦ ?_
-    rw [one_smul, neg_one_smul, zero_smul, add_zero, sub_eq_add_neg]
-    rfl
+        (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p'))) :=
+  hasBlochVertexSymbolsOn_univ_iff.1 <|
+    (hasBlochVertexSymbolsOn_univ_iff.2 hvF).comp (isShiftReading_univ K) hζ hρ hσ hF hF₂ hΓ₂ hf₀
+      hg₀ (hasBlochVertexSymbolsOn_univ_iff.2 hvΓ)
 
 end Comp
 
@@ -218,43 +180,9 @@ theorem HasBlochVertexFibresAlong.inverse
           (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ s₁ (p' - p) p)
           (LinearMap.llcomp ℂ _ _ _ (g₀ (p' - p)) ∘ₗ LinearMap.lcomp ℂ _ (g₀ p') ∘ₗ
             s₁' p' p)).flip -
-        (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))) := by
-  obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hv
-  have hB₀ := hA.mono fun a ha q ↦
-    isIntertwiningMap_extendHom_of_covariant (hσ a) (hρ a) (ha q).inverse
-  have hA₁ (k : ℤ) (u : Dz → Z') := hA.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) k q u
-  have hd := (hA₂.and hA₀).mono fun a ha q ↦
-    (⟨ha.1 q, ha.2 q⟩ : ContDiffAt ℝ 2 (A a q) 0 ∧ (A a q 0).IsInvertible)
-  have hd₁ := hd.mono fun a ha q ↦
-    (⟨(ha q).1.differentiableAt (by simp), (ha q).2⟩ :
-      DifferentiableAt ℝ (A a q) 0 ∧ (A a q 0).IsInvertible)
-  refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_inverse (g₀ := fun p' _ ↦ g₀ p') 1 hB₀
-      ((hA₁ 1 u).mono fun a ha q ↦ by simpa only [one_smul] using ha q) hd₁ hg₀ (hs₁ u) hg₀
-      (.univ 1)).congr (fun _ _ _ ↦ rfl) fun p' p ↦ ?_
-    rw [one_smul]
-    rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_inverse (g₀ := fun p' _ ↦ g₀ p') (-1) hB₀
-      ((hA₁ (-1) u).mono fun a ha q ↦ by simpa only [neg_one_smul] using ha q) hd₁ hg₀ (hs₁' u)
-      hg₀ (.univ (-1))).congr (fun _ _ _ ↦ rfl) fun p' p ↦ ?_
-    rw [neg_one_smul, sub_eq_add_neg]
-    rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_inverse (g₀ := fun p' _ ↦ g₀ p') 0 hB₀
-      ((hA₁ 0 u).mono fun a ha q ↦ by simpa only [zero_smul] using ha q) hd₁ hg₀ (hs₁₀ u) hg₀
-      (.univ 0)).congr (fun _ _ _ ↦ rfl) fun p' p ↦ ?_
-    rw [zero_smul, add_zero]
-    rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDeriv₂Map_inverse (g₀ := fun p' _ ↦ g₀ p') 1 (-1) 0
-      hB₀
-      ((hA₁ 1 u').mono fun a ha q ↦ by simpa only [one_smul] using ha q)
-      ((hA₁ (-1) u).mono fun a ha q ↦ by simpa only [neg_one_smul] using ha q)
-      (hA.mono fun a ha q ↦ isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a)
-        (hσ a) (ha q) (cz a) q u u') hd hg₀ (hs₁ u') (hs₁' u) (hs₂ u u') hg₀ (hs₁ u') (hs₁' u)
-      (fun j _ ↦ .univ j) (.univ (-1)) (.univ 1)).congr (fun _ _ _ ↦ rfl) fun p' p ↦ ?_
-    simp only [one_smul, neg_one_smul, zero_smul, add_zero, add_neg_cancel_right,
-      neg_add_cancel_right, sub_eq_add_neg]
-    rfl
+        (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))) :=
+  hasBlochVertexSymbolsOn_univ_iff.1 <|
+    (hasBlochVertexSymbolsOn_univ_iff.2 hv).inverse (isShiftReading_univ K) hζ hρ hσ hA hA₂ hA₀ hg₀
 
 end Inverse
 
@@ -319,35 +247,9 @@ theorem HasBlochVertexFibresAlong.adjoint
       (fun p' ↦ (RealForm.pi fun _ : Dz ↦ eZ).conjAdjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₁₀ p'))
       (fun p' p ↦ (RealForm.pi fun _ : Dz ↦ eZ).conjAdjoint₂ (RealForm.piLp (fun _ : D ↦ e₀) 2)
-        (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) := by
-  -- the derivatives of `A` at the Bloch waves of `ψ_{k q}` shift the quasi-momenta by `ψ_{k q}`
-  have hT (k : ℤ) (u : Dz → Z') := hA.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) k q u
-  have hc (a : α) := RealForm.pi_conjₛₗ_blochWave_planeWave eZ (cz a)
-  set cZ := RealForm.pi fun _ : Dz ↦ eZ
-  -- the vertices of the transposes are the adjoints of those of `A` at the conjugate Bloch waves
-  refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint 1 (fun a q ↦ hc a q u)
-      ((hT (-1) (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_one_zsmul] using ha q)
-      (h.vertex' (cZ.conjₛₗ u)) (.univ _)).congr
-      (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [one_zsmul]; rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint (-1)
-      (fun a q ↦ by rw [hc a (-q) u, neg_neg])
-      ((hT 1 (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_neg, one_zsmul] using ha q)
-      (h.vertex (cZ.conjₛₗ u)) (.univ _)).congr
-      (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [neg_one_zsmul, ← sub_eq_add_neg]; rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint 0
-      (fun a q ↦ by rw [hc a 0 u, neg_zero])
-      ((hT 0 (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_zero, zero_zsmul] using ha q)
-      (h.vertex₀ (cZ.conjₛₗ u)) (.univ _)).congr
-      (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [zero_zsmul, add_zero]; rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDeriv₂Map_adjoint 0
-      (fun a q ↦ by rw [hc a (-q) u, neg_neg]) (fun a q ↦ hc a q u') hA₂
-      (hA.mono fun a ha q ↦ by
-        simpa only [neg_zero] using isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a)
-          (hρ a) (hσ a) (ha q) (cz a) q (cZ.conjₛₗ u') (cZ.conjₛₗ u))
-      (h.vertex₂ (cZ.conjₛₗ u') (cZ.conjₛₗ u)) (.univ _)).congr
-      (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [zero_zsmul, add_zero]; rfl
+        (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) :=
+  hasBlochVertexSymbolsOn_univ_iff.1 <|
+    (hasBlochVertexSymbolsOn_univ_iff.2 h).adjoint (isShiftReading_univ K) hζ hρ hσ hA hA₂
 
 end Adjoint
 
@@ -380,25 +282,14 @@ namespace HasBlochVertexFibresAlong
 theorem neg [ContinuousNeg ((D → V') →ₗ[ℂ] (D' → W'))]
     (hF : HasBlochVertexFibresAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂) :
     HasBlochVertexFibresAlong l c c' cz e e' ez (fun a q z ↦ -F a q z) (-s₁) (-s₁') (-s₁₀)
-      (-s₂) where
-  vertex u := (hF.vertex u).neg.congr (fun a q' q ↦ by
-    rw [complexDerivMap_neg, LinearMap.neg_apply, blochFibre_neg]) fun _ _ ↦ rfl
-  vertex' u := (hF.vertex' u).neg.congr (fun a q' q ↦ by
-    rw [complexDerivMap_neg, LinearMap.neg_apply, blochFibre_neg]) fun _ _ ↦ rfl
-  vertex₀ u := (hF.vertex₀ u).neg.congr (fun a q' q ↦ by
-    rw [complexDerivMap_neg, LinearMap.neg_apply, blochFibre_neg]) fun _ _ ↦ rfl
-  vertex₂ u u' := (hF.vertex₂ u u').neg.congr (fun a q' q ↦ by
-    rw [complexDeriv₂Map_neg, LinearMap.neg_apply, LinearMap.neg_apply, blochFibre_neg])
-    fun _ _ ↦ rfl
+      (-s₂) :=
+  hasBlochVertexSymbolsOn_univ_iff.1 (hasBlochVertexSymbolsOn_univ_iff.2 hF).neg
 
 /-- **The vertices of a sum with a constant** are those of the family. -/
 theorem add_const (hF : HasBlochVertexFibresAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
     (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
-    HasBlochVertexFibresAlong l c c' cz e e' ez (fun a q z ↦ F a q z + C a q) s₁ s₁' s₁₀ s₂ where
-  vertex u := by simpa only [complexDerivMap_add_const] using hF.vertex u
-  vertex' u := by simpa only [complexDerivMap_add_const] using hF.vertex' u
-  vertex₀ u := by simpa only [complexDerivMap_add_const] using hF.vertex₀ u
-  vertex₂ u u' := by simpa only [complexDeriv₂Map_add_const] using hF.vertex₂ u u'
+    HasBlochVertexFibresAlong l c c' cz e e' ez (fun a q z ↦ F a q z + C a q) s₁ s₁' s₁₀ s₂ :=
+  hasBlochVertexSymbolsOn_univ_iff.1 ((hasBlochVertexSymbolsOn_univ_iff.2 hF).add_const C)
 
 /-- **The vertices of a constant minus a family** are the negatives of those of the family
 (`HasBlochVertexFibresAlong.neg`, `HasBlochVertexFibresAlong.add_const`): for instance those of
@@ -407,8 +298,8 @@ theorem const_sub [ContinuousNeg ((D → V') →ₗ[ℂ] (D' → W'))]
     (hF : HasBlochVertexFibresAlong l c c' cz e e' ez F s₁ s₁' s₁₀ s₂)
     (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
     HasBlochVertexFibresAlong l c c' cz e e' ez (fun a q z ↦ C a q - F a q z) (-s₁) (-s₁')
-      (-s₁₀) (-s₂) := by
-  simpa only [neg_add_eq_sub] using hF.neg.add_const C
+      (-s₁₀) (-s₂) :=
+  hasBlochVertexSymbolsOn_univ_iff.1 ((hasBlochVertexSymbolsOn_univ_iff.2 hF).const_sub C)
 
 end HasBlochVertexFibresAlong
 

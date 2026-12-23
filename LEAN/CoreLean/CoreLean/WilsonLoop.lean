@@ -104,6 +104,7 @@ import CoreLean.WilsonLoop.Core.BlochVertexFamily
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
 import CoreLean.WilsonLoop.Core.BlochVertexFibres
+import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 import CoreLean.WilsonLoop.Core.BlockAverageLocality

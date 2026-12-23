@@ -1,6 +1,4 @@
-import CoreLean.WilsonLoop.Core.VertexChainRule
-import CoreLean.WilsonLoop.Core.VertexCalculus
-import CoreLean.WilsonLoop.Core.VertexSymbolOn
+import CoreLean.WilsonLoop.Core.BlochVertexSymbolsOn
 
 /-!
 # The vertices at the Bloch waves of composites and inverses of families
@@ -19,9 +17,11 @@ of the coarse lattice itself.
   shift the quasi-momenta by `k ψ_q` (`isTwistedIntertwiningMap_complexDerivMap_blochWave`,
   `isTwistedIntertwiningMap_complexDeriv₂Map_blochWave`, `Core/VertexSymbolOn.lean`), so the
   fibres of the terms of the Leibniz rules and of the expansion of the inverse are composites of
-  fibres at shifted quasi-momenta (`IsTorusSymbolAlong.blochFibre_leibniz`,
-  `IsTorusSymbolAlong.blochFibre_leibniz₂`, `IsTorusSymbolAlong.blochFibre_inverse`,
-  `IsTorusSymbolAlong.blochFibre_inverse₂`).
+  fibres at shifted quasi-momenta (`IsTorusSymbolOn.blochFibre_complexDerivMap_comp`, …).
+
+These are the rules on every reading of the singular shifts (`HasBlochVertexSymbolsOn.comp`,
+`HasBlochVertexSymbolsOn.inverse`, `Core/BlochVertexSymbolsOn.lean`), read off the singular points
+(`isShiftReading_torusSymbolRegularSet`, `hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff`).
 
 ## Main statements
 
@@ -123,49 +123,11 @@ theorem HasBlochVertexSymbolsAlong.comp
       (fun p' p ↦ (t₂ p' p).compr₂ (LinearMap.lcomp ℂ _ (f₀ p')) +
         (LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁' (p' + p) p) (s₁ p' p) +
         ((LinearMap.llcomp ℂ _ _ _).compl₁₂ (t₁ (p' - p) p) (s₁' p' p)).flip +
-        (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p'))) := by
-  obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hvF
-  obtain ⟨ht₁, ht₁', ht₁₀, ht₂⟩ := hvΓ
-  -- the factor at `0` commutes with the translations, and the derivatives at the Bloch waves
-  -- shift the quasi-momenta by their characters
-  have hF₀ := hF.mono fun a ha q ↦ isIntertwiningMap_extendHom_of_covariant (hρ a) (hσ a) (ha q)
-  have hF₁ (k : ℤ) (u : Dz → Z') := hF.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) k q u
-  have hF₂' (u u' : Dz → Z') := hF.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) q u u'
-  -- the Leibniz rules, each factor at its quasi-momentum, on the indices where the factors are
-  -- of class `C²`
-  have hd := hF₂.and hΓ₂
-  refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
-  · refine (IsTorusSymbolAlong.blochFibre_leibniz 1 (by decide) (by decide) hF₀
-      ((hF₁ 1 u).mono fun a ha q ↦ by simpa only [one_smul] using ha q) hf₀ hg₀ (hs₁ u)
-      (ht₁ u)).congr' (hd.mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_comp (ez a) (e a) (e' a) (e'' a) ((ha.2 q).differentiableAt (by simp))
-        ((ha.1 q).differentiableAt (by simp))]
-    · rw [one_smul]
-      rfl
-  · refine (IsTorusSymbolAlong.blochFibre_leibniz (-1) (by decide) (by decide) hF₀
-      ((hF₁ (-1) u).mono fun a ha q ↦ by simpa only [neg_one_smul] using ha q) hf₀ hg₀
-      (hs₁' u) (ht₁' u)).congr' (hd.mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_comp (ez a) (e a) (e' a) (e'' a) ((ha.2 q).differentiableAt (by simp))
-        ((ha.1 q).differentiableAt (by simp))]
-    · rw [neg_one_smul, sub_eq_add_neg]
-      rfl
-  · refine (IsTorusSymbolAlong.blochFibre_leibniz 0 (by decide) (by decide) hF₀
-      ((hF₁ 0 u).mono fun a ha q ↦ by simpa only [zero_smul] using ha q) hf₀ hg₀ (hs₁₀ u)
-      (ht₁₀ u)).congr' (hd.mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_comp (ez a) (e a) (e' a) (e'' a) ((ha.2 q).differentiableAt (by simp))
-        ((ha.1 q).differentiableAt (by simp))]
-    · rw [zero_smul, add_zero]
-      rfl
-  · refine (IsTorusSymbolAlong.blochFibre_leibniz₂ 1 (-1) 0 (by decide) (by decide) (by decide)
-      (by decide) hF₀ ((hF₁ 1 u').mono fun a ha q ↦ by simpa only [one_smul] using ha q)
-      ((hF₁ (-1) u).mono fun a ha q ↦ by simpa only [neg_one_smul] using ha q) (hF₂' u u') hf₀
-      hg₀ (hs₁ u') (hs₁' u) (hs₂ u u') (ht₁ u') (ht₁' u) (ht₂ u u')).congr'
-      (hd.mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDeriv₂Map_comp (ez a) (e a) (e' a) (e'' a) (ha.2 q) (ha.1 q)]
-    · rw [one_smul, neg_one_smul, zero_smul, add_zero, sub_eq_add_neg]
-      rfl
+        (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p'))) :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
+    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hvF).comp
+      (isShiftReading_torusSymbolRegularSet K) hζ hρ hσ hF hF₂ hΓ₂ hf₀ hg₀
+      (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hvΓ)
 
 end Symbols
 
@@ -246,49 +208,10 @@ theorem HasBlochVertexSymbolsAlong.inverse
           (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ s₁ (p' - p) p)
           (LinearMap.llcomp ℂ _ _ _ (g₀ (p' - p)) ∘ₗ LinearMap.lcomp ℂ _ (g₀ p') ∘ₗ
             s₁' p' p)).flip -
-        (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))) := by
-  obtain ⟨hs₁, hs₁', hs₁₀, hs₂⟩ := hv
-  -- the inverse at `0` commutes with the translations, and the derivatives at the Bloch waves
-  -- shift the quasi-momenta by their characters
-  have hB₀ := hA.mono fun a ha q ↦
-    isIntertwiningMap_extendHom_of_covariant (hσ a) (hρ a) (ha q).inverse
-  have hA₁ (k : ℤ) (u : Dz → Z') := hA.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) k q u
-  have hA₂' (u u' : Dz → Z') := hA.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) q u u'
-  -- the expansion of the inverse, each factor at its quasi-momentum, on the indices where the
-  -- family is of class `C²` and invertible at `0`
-  have hd := hA₂.and hA₀
-  refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
-  · refine (IsTorusSymbolAlong.blochFibre_inverse 1 (by decide) hB₀
-      ((hA₁ 1 u).mono fun a ha q ↦ by simpa only [one_smul] using ha q) hg₀ (hs₁ u)).congr'
-      (hd.mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) ((ha.1 q).differentiableAt (by simp))
-        (ha.2 q)]
-    · rw [one_smul]
-      rfl
-  · refine (IsTorusSymbolAlong.blochFibre_inverse (-1) (by decide) hB₀
-      ((hA₁ (-1) u).mono fun a ha q ↦ by simpa only [neg_one_smul] using ha q) hg₀
-      (hs₁' u)).congr' (hd.mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) ((ha.1 q).differentiableAt (by simp))
-        (ha.2 q)]
-    · rw [neg_one_smul, sub_eq_add_neg]
-      rfl
-  · refine (IsTorusSymbolAlong.blochFibre_inverse 0 (by decide) hB₀
-      ((hA₁ 0 u).mono fun a ha q ↦ by simpa only [zero_smul] using ha q) hg₀ (hs₁₀ u)).congr'
-      (hd.mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDerivMap_inverse (ez a) (e a) (e' a) ((ha.1 q).differentiableAt (by simp))
-        (ha.2 q)]
-    · rw [zero_smul, add_zero]
-      rfl
-  · refine (IsTorusSymbolAlong.blochFibre_inverse₂ 1 (-1) 0 (by decide) hB₀
-      ((hA₁ 1 u').mono fun a ha q ↦ by simpa only [one_smul] using ha q)
-      ((hA₁ (-1) u).mono fun a ha q ↦ by simpa only [neg_one_smul] using ha q) (hA₂' u u') hg₀
-      (hs₁ u') (hs₁' u) (hs₂ u u')).congr' (hd.mono fun a ha q' q ↦ ?_) fun p' p ↦ ?_
-    · rw [complexDeriv₂Map_inverse (ez a) (e a) (e' a) (ha.1 q) (ha.2 q)]
-    · simp only [one_smul, neg_one_smul, zero_smul, add_zero, add_neg_cancel_right,
-        neg_add_cancel_right, sub_eq_add_neg]
-      rfl
+        (s₂ p' p).compr₂ (LinearMap.llcomp ℂ _ _ _ (g₀ p') ∘ₗ LinearMap.lcomp ℂ _ (g₀ p'))) :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
+    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 hv).inverse
+      (isShiftReading_torusSymbolRegularSet K) hζ hρ hσ hA hA₂ hA₀ hg₀
 
 end Inverse
 

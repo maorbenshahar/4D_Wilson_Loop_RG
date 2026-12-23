@@ -25,7 +25,8 @@ inner products of the cells (`RealForm.adjoint`),
 * `g₂(Aᵀ)(p', p) u u' = g₂(A)(p', p)(ū', ū)^*`, the second derivative being symmetric
   (`complexDeriv₂Map_comm`)
 
-(`RealForm.conjAdjoint`, `RealForm.conjAdjoint₂`).
+(`RealForm.conjAdjoint`, `RealForm.conjAdjoint₂`).  This is the rule on every reading of the
+singular shifts (`HasBlochVertexSymbolsOn.adjoint`), read off the singular points.
 
 On the product chart of the bonds of the torus of the translations, with the one-point cell of
 each direction, the plane waves `e_ν ψ_q ⊗ X` are Bloch waves
@@ -34,7 +35,6 @@ vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong`).
 
 ## Main statements
 
-* `RealForm.pi_conjₛₗ_blochWave_planeWave`: the conjugate of a Bloch wave.
 * `HasBlochVertexSymbolsAlong.adjoint`: **the adjoint rule at the Bloch waves**.
 * `HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong`: the symbols at the Bloch waves of the
   product chart are symbols of the vertices.
@@ -51,21 +51,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 attribute [local instance] AddAction.prodSnd
-
-/-! ### The conjugates of the Bloch waves -/
-
-/-- **The conjugate of a Bloch wave of `ψ_q` is the Bloch wave of `ψ_{-q}` with the conjugate
-values on the cell.** -/
-theorem _root_.RealForm.pi_conjₛₗ_blochWave_planeWave {K : ℕ} [NeZero K] {Dz Yz Z₀ Z' : Type*}
-    [AddAction (Site K) Yz] [AddCommGroup Z₀] [Module ℝ Z₀] [AddCommGroup Z'] [Module ℂ Z']
-    (eZ : RealForm Z₀ Z') (cz : FundamentalChart (Site K) Dz Yz) (q : Site K) (u : Dz → Z') :
-    (RealForm.pi fun _ : Yz ↦ eZ).conjₛₗ (blochWave cz (planeWave q) u) =
-      blochWave cz (planeWave (-q)) ((RealForm.pi fun _ : Dz ↦ eZ).conjₛₗ u) := by
-  funext y
-  obtain ⟨⟨h, d⟩, rfl⟩ := cz.equiv.surjective y
-  rw [RealForm.pi_conjₛₗ_apply, blochWave_apply_equiv, blochWave_apply_equiv,
-    LinearMap.map_smulₛₗ, RealForm.pi_conjₛₗ_apply, planeWave_neg, AddChar.neg_apply,
-    AddChar.map_neg_eq_conj]
 
 /-! ### The adjoint rule -/
 
@@ -138,35 +123,10 @@ theorem HasBlochVertexSymbolsAlong.adjoint
       (fun p' ↦ (RealForm.pi fun _ : Dz ↦ eZ).conjAdjoint (RealForm.piLp (fun _ : D ↦ e₀) 2)
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₁₀ p'))
       (fun p' p ↦ (RealForm.pi fun _ : Dz ↦ eZ).conjAdjoint₂ (RealForm.piLp (fun _ : D ↦ e₀) 2)
-        (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) := by
-  -- the derivatives of `A` at the Bloch waves of `ψ_{k q}` shift the quasi-momenta by `ψ_{k q}`
-  have hT (k : ℤ) (u : Dz → Z') := hA.mono fun a ha q ↦
-    isTwistedIntertwiningMap_complexDerivMap_blochWave (hζ a) (hρ a) (hσ a) (ha q) (cz a) k q u
-  have hc (a : α) := RealForm.pi_conjₛₗ_blochWave_planeWave eZ (cz a)
-  set cZ := RealForm.pi fun _ : Dz ↦ eZ
-  -- the vertices of the transposes are the adjoints of those of `A` at the conjugate Bloch waves
-  refine ⟨fun u ↦ ?_, fun u ↦ ?_, fun u ↦ ?_, fun u u' ↦ ?_⟩
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint 1 (fun a q ↦ hc a q u)
-      ((hT (-1) (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_one_zsmul] using ha q)
-      (h.vertex' (cZ.conjₛₗ u)) (.torusSymbolRegularSet (by decide))).congr
-      (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [one_zsmul]; rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint (-1)
-      (fun a q ↦ by rw [hc a (-q) u, neg_neg])
-      ((hT 1 (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_neg, one_zsmul] using ha q)
-      (h.vertex (cZ.conjₛₗ u)) (.torusSymbolRegularSet (by decide))).congr
-      (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [neg_one_zsmul, ← sub_eq_add_neg]; rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint 0
-      (fun a q ↦ by rw [hc a 0 u, neg_zero])
-      ((hT 0 (cZ.conjₛₗ u)).mono fun a ha q ↦ by simpa only [neg_zero, zero_zsmul] using ha q)
-      (h.vertex₀ (cZ.conjₛₗ u)) (.torusSymbolRegularSet (by decide))).congr
-      (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [zero_zsmul, add_zero]; rfl
-  · refine (IsTorusSymbolOn.blochFibre_complexDeriv₂Map_adjoint 0
-      (fun a q ↦ by rw [hc a (-q) u, neg_neg]) (fun a q ↦ hc a q u') hA₂
-      (hA.mono fun a ha q ↦ by
-        simpa only [neg_zero] using isTwistedIntertwiningMap_complexDeriv₂Map_blochWave (hζ a)
-          (hρ a) (hσ a) (ha q) (cz a) q (cZ.conjₛₗ u') (cZ.conjₛₗ u))
-      (h.vertex₂ (cZ.conjₛₗ u') (cZ.conjₛₗ u)) (.torusSymbolRegularSet (by decide))).congr
-      (fun _ _ _ ↦ rfl) fun p' p ↦ by rw [zero_zsmul, add_zero]; rfl
+        (RealForm.piLp (fun _ : D' ↦ e₀') 2) (g₂ p' p).flip) :=
+  hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.1 <|
+    (hasBlochVertexSymbolsOn_torusSymbolRegularSet_iff.2 h).adjoint
+      (isShiftReading_torusSymbolRegularSet K) hζ hρ hσ hA hA₂
 
 end Rule
 

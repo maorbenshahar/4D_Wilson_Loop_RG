@@ -19,6 +19,8 @@ These are the vertex fields of the adjoint rules of `HasBlochVertexSymbolsAlong`
 
 ## Main statements
 
+* `RealForm.pi_conjₛₗ_blochWave_planeWave`: the conjugate of a Bloch wave of `ψ_q` is a Bloch wave
+  of `ψ_{-q}`.
 * `IsTorusSymbolOn.blochFibre_complexDerivMap_adjoint`: the vertices of the transposes.
 * `IsTorusSymbolOn.blochFibre_complexDeriv₂Map_adjoint`: the vertices of second order.
 
@@ -32,6 +34,21 @@ open Filter Function Representation AddAction
 noncomputable section
 
 namespace CoreLean.WilsonLoop
+
+/-! ### The conjugates of the Bloch waves -/
+
+/-- **The conjugate of a Bloch wave of `ψ_q` is the Bloch wave of `ψ_{-q}` with the conjugate
+values on the cell.** -/
+theorem _root_.RealForm.pi_conjₛₗ_blochWave_planeWave {K : ℕ} [NeZero K] {Dz Yz Z₀ Z' : Type*}
+    [AddAction (Site K) Yz] [AddCommGroup Z₀] [Module ℝ Z₀] [AddCommGroup Z'] [Module ℂ Z']
+    (eZ : RealForm Z₀ Z') (cz : FundamentalChart (Site K) Dz Yz) (q : Site K) (u : Dz → Z') :
+    (RealForm.pi fun _ : Yz ↦ eZ).conjₛₗ (blochWave cz (planeWave q) u) =
+      blochWave cz (planeWave (-q)) ((RealForm.pi fun _ : Dz ↦ eZ).conjₛₗ u) := by
+  funext y
+  obtain ⟨⟨h, d⟩, rfl⟩ := cz.equiv.surjective y
+  rw [RealForm.pi_conjₛₗ_apply, blochWave_apply_equiv, blochWave_apply_equiv,
+    LinearMap.map_smulₛₗ, RealForm.pi_conjₛₗ_apply, planeWave_neg, AddChar.neg_apply,
+    AddChar.map_neg_eq_conj]
 
 variable {D D' E₀ E₀' Z₀ V₀ W₀ Z' : Type*} [Fintype D] [Fintype D']
   [NormedAddCommGroup E₀] [InnerProductSpace ℝ E₀] [FiniteDimensional ℝ E₀]
