@@ -1,5 +1,5 @@
 import CoreLean.UnitLatticeStatements
-import CoreLean.WilsonLoop.Core.ConeMeanTransports
+import CoreLean.WilsonLoop.Core.IsBlockClosed
 
 /-!
 # The sites whose blocks lie in a set
@@ -10,12 +10,15 @@ give a family of sites below any set of fine sites, in particular the enlarged c
 
 ## Main definitions
 
-* `sitesWithBlocksIn S Q l` consists of the level `l` sites whose blocks lie in `Q`.
+* `CoreLean.MultiscaleAverages.sitesWithBlocksIn S Q l` consists of the level `l` sites whose
+  blocks lie in `Q`.
 
 ## Main statements
 
-* `blockN_subset_blockN_of_mem_regB` places the block of each point of `B(L y)` in that of `y`.
-* `isBlockClosed_sitesWithBlocksIn` gives closure under blocks at every order.
+* `CoreLean.MultiscaleAverages.blockN_subset_blockN_of_mem_regB` places the block of each
+  point of `B(L y)` in that of `y`.
+* `CoreLean.MultiscaleAverages.isBlockClosed_sitesWithBlocksIn` gives closure under blocks at
+  every order.
 
 ## Implementation notes
 

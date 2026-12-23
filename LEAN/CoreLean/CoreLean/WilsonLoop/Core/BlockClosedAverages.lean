@@ -13,12 +13,15 @@ averages and those of `def:average` on the family.
 
 ## Main definitions
 
-* `RegionBoundsOn` collects the plaquette and form bounds on the regions of the bonds.
+* `CoreLean.MultiscaleAverages.RegionBoundsOn` collects the plaquette and form bounds
+  on the regions of the bonds.
 
 ## Main statements
 
-* `exists_loopsIn_moveC_of_regionBoundsOn` bounds the loops independently of the log radius.
-* `exists_agreeCone_moveC_of_regionBoundsOn` gives agreement on a block-closed family.
+* `CoreLean.MultiscaleAverages.exists_loopsIn_moveC_of_regionBoundsOn` bounds the loops
+  independently of the log radius.
+* `CoreLean.MultiscaleAverages.exists_agreeCone_moveC_of_regionBoundsOn` gives agreement on
+  a block-closed family.
 
 ## Implementation notes
 

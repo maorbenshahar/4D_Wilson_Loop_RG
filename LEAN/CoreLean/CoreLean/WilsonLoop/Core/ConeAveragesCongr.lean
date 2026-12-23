@@ -45,8 +45,11 @@ wherever the first branch of `eq:average` is taken (`Core/PairConcreteCongr.lean
   `CoreLean.PairConcrete.Bseq_apply_congr_of_coneClosed`: `Q_j(𝐔)A` and `B^{(j)}` agree on a
   family of bonds closed under the dependence of the averages, on which the iterated averages of
   the two group means at the two configurations agree, and at the bottom of which the forms agree.
-* `CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_inBoxB`, `AgreeCone.Mpow_eq_of_bm`: on a cone
-  of agreement up to `J`, the iterated averages of an order `l < J` agree on the bonds of the box
+* `CoreLean.MultiscaleAverages.AgreeCone.congr_family` transfers agreement to a family with
+  the same sites through order `J`.
+* `CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_inBoxB`,
+  `CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_bm`: on a cone of agreement up to `J`,
+  the iterated averages of an order `l < J` agree on the bonds of the box
   `B(L y) ∪ B(L (y + e_κ))` of a bond `(y, κ)` of `T^{(l+1)}` with both ends in the cone, and on
   the bonds of the block `B(L y)` of a point `y` of the cone.
 * `CoreLean.SequenceOperators.Qpcomp_apply_congr_of_isBlockClosed`: `Q'_j(𝐔)λ` agrees on a family
@@ -277,6 +280,16 @@ theorem symm (hX : AgreeCone h m k inN inN' log log' U J X) :
 theorem mono {J' : ℕ} (hJ : J' ≤ J) (hX : AgreeCone h m k inN inN' log log' U J X) :
     AgreeCone h m k inN inN' log log' U J' X :=
   ⟨hX.isBlockClosed.mono hJ, fun l hl ↦ hX.Mpow_eq l (by omega)⟩
+
+/-- Agreement of the averages of `def:average` on a cone through order `J` transfers to
+any family with the same sites at each level through `J` (Core, `lem:average`(ii)). -/
+theorem congr_family {Y : ∀ l, Set (Site (nn h m k l))}
+    (hX : AgreeCone h m k inN inN' log log' U J X) (hXY : ∀ l ≤ J, X l = Y l) :
+    AgreeCone h m k inN inN' log log' U J Y where
+  isBlockClosed := hX.isBlockClosed.congr hXY
+  Mpow_eq l hl := by
+    rw [← hXY l hl.le]
+    exact hX.Mpow_eq l hl
 
 /-- On a cone of agreement, `Q_j(𝐔)A` of the two group means agree at the bonds with both ends in
 `X_j`, `j ≤ J ≤ k`. -/
