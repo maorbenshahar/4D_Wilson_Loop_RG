@@ -498,6 +498,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
 import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
+import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
@@ -539,6 +540,7 @@ import CoreLean.WilsonLoop.Core.LevelLandauGaugeOrbit
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelLandauLift
 import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
+import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 import CoreLean.WilsonLoop.Core.LevelLift
 import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 import CoreLean.WilsonLoop.Core.LevelLiftField
@@ -1304,6 +1306,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
