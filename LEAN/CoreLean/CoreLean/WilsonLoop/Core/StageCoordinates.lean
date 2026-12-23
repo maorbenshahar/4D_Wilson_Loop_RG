@@ -476,7 +476,8 @@ theorem exists_avgLoopsAt_stageReference {ρ : ℝ} (hρ : 0 < ρ) :
             (hX.stageReference hL 𝔫 m hm V w).toConfig.AvgLoopsAt ρ C.L c'.1 c'.2 := by
   obtain ⟨c, hc, h⟩ := K.exists_avgLoopsAt_evaluationReference hr hG hρ
   refine ⟨c, hc, fun {eMc C} 𝔫 hS {n ℓ P X} hX hL {m} hm V w hw c' hc' ↦ ?_⟩
-  rw [hX.stageReference_eq_evaluationReference hL 𝔫 (hS.minimiserHyp_stageLocalSeq hX hL (m + 1)) w]
+  rw [hX.stageReference_eq_evaluationReference hL 𝔫
+    (hS.minimiserHyp_stageLocalSeq hX hL (m + 1)).toMinimiserUniquenessHyp w]
   exact h 𝔫.toHistoryTests hS hS.eMc_eq.ge (hX.stageLocalSeq hL 𝔫 (m + 1))
     (hS.stageSupport hX hL (m + 1)) (hm.trans_le ℓ.ord_le) (hX.isPartOfStep_stageLocalSeq hL 𝔫 hm)
     hw (fun b hb ↦ stageLocalData_stageNewData_apply_of_mem_fixedBonds hS hX hL hm V w hb) c' hc'
