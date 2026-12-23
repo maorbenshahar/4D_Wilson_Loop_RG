@@ -98,9 +98,8 @@ the box, the closed graph of the box problem with its Borel observables, proves
   soon as the set where `U_{n,Z}` is defined is closed and the plaquette deviations of `U_{n,Z}`
   are continuous on it (`CubeTestParams.IsFreeMinimiserContinuous`, `lowerSemicontinuous_boxTest`).
   This is the continuity of the minimiser in the data, which the Core asserts ("continuous
-  functions of the data where they are defined (`thm:minimiser`, `thm:background-field`)").  In
-  `CubeTestParams.isFreeMinimiserContinuous` the closedness is proved, and the continuity of the
-  plaquette deviations is owed (`CubeTestParams.continuousOn_plaqDev_freeMinimiser`).
+  functions of the data where they are defined (`thm:minimiser`, `thm:background-field`)"); it is
+  proved in `CubeTestParams.isFreeMinimiserContinuous` (`Core/FreeMinimiserContinuity.lean`).
 * **The isometries `r`** are symmetries `h` of the lattice `T^{(n)}` (`LatticeSymm`); the Core's
   `r` are `LatticeSymm.signedPerm σ ε`.  `G_r` is the image under `h⁻¹` of the tree and the root
   bond of `h(Λ)` (`LatticeSymm.bondPerm`).
