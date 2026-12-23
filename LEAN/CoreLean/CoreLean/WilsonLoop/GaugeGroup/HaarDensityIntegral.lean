@@ -5,6 +5,8 @@ import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
 ## Main statements
 
+* `lintegral_pi_haar_eq_setLIntegral_chart` restricts product Haar integration to the
+  translated chart containing the support.
 * `toReal_lintegral_pi_haar_eq_integral_chart` gives the real integral on the full Lie algebra.
 * `integral_mul_prod_haarDensity_smul` rescales the coordinates and normalises the density.
 * `integral_mul_prod_haarDensity_eq` also takes a constant out of the exponent.
@@ -31,6 +33,18 @@ open GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-- Integrate a nonnegative measurable function supported in a product of right-translated
+exponential charts (Core, `lem:haar-density`, `thm:fluctuation-coordinates`(iii),
+`prop:box-denominator`). -/
+theorem lintegral_pi_haar_eq_setLIntegral_chart (hG : G.LieInput)
+    {ι : Type*} [Fintype ι] (a : ι → G.carrier) {f : (ι → G.carrier) → ℝ≥0∞}
+    (hf : Measurable f) (hs : Function.support f ⊆ Set.univ.pi
+      (fun i ↦ (fun Y ↦ LieSpace.expChart Y * a i) '' chartBall hG)) :
+    ∫⁻ v, f v ∂Measure.pi (fun _ ↦ haar G) =
+      ∫⁻ B in Set.univ.pi (fun _ ↦ chartBall hG),
+        (∏ i, ENNReal.ofReal (haarDensity hG (B i))) * f (LieSpace.expChartAt a B) := by
+  rw [← setLIntegral_eq_of_support_subset hs, setLIntegral_pi_image_chartBall hG a hf]
+
 /-- The product Haar integral of a nonnegative Borel function supported in a translated
 chart, in real coordinates on the whole Lie algebra (Core, `lem:haar-density`,
 `prop:box-denominator`). Both sides read as zero for an infinite integral. -/
@@ -48,8 +62,7 @@ theorem toReal_lintegral_pi_haar_eq_integral_chart (hG : G.LieInput)
   have hs' : Function.support (fun v ↦ ENNReal.ofReal (f v)) ⊆ Function.support f := by
     intro v hv hz
     exact hv (by simp [hz])
-  rw [← setLIntegral_eq_of_support_subset (hs'.trans hs),
-    setLIntegral_pi_image_chartBall hG a hf.ennreal_ofReal,
+  rw [lintegral_pi_haar_eq_setLIntegral_chart hG a hf.ennreal_ofReal (hs'.trans hs),
     integral_eq_lintegral_of_nonneg_ae
       (Filter.Eventually.of_forall fun B ↦ mul_nonneg (hn _) (hσ B))
       ((hf.comp (LieSpace.continuous_expChartAt a).measurable).mul hm).aestronglyMeasurable]
