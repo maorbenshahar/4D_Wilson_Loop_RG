@@ -148,11 +148,8 @@ theorem abs_softProduct_sub_le {s : Finset ι} {f g : ι → ℝ≥0∞} {t : �
     (h : ∀ i ∈ s, min (f i) (g i) < (1 + ENNReal.ofReal κ) * t →
       absDiff (f i) (g i) ≤ δ * t) :
     |softProduct κ t f s - softProduct κ t g s| ≤ s.card * (δ / κ) := by
-  have hχ (x : ℝ≥0∞) : |softChi κ x| ≤ 1 := (abs_softChi κ x).trans_le (softChi_le_one κ x)
-  refine (Finset.abs_prod_sub_prod_le s (fun i _ ↦ hχ (f i / t))
-    (fun i _ ↦ hχ (g i / t))).trans ?_
   simpa only [Finset.sum_const, nsmul_eq_mul] using
-    Finset.sum_le_sum (s := s) fun i hi ↦ abs_softChi_div_sub_le hκ ht₀ ht (h i hi)
+    abs_softProduct_sub_le_sum (δ := fun _ ↦ δ) hκ ht₀ ht h
 
 /-- [WL] `eq:stopping-shells`, with `N = N_q` and `δ = δᶠ_{K'}`. -/
 def stoppingShellRate (κ C : ℝ) (N : ℕ) (δ : ℝ) : ℝ :=

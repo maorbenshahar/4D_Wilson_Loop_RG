@@ -10,17 +10,22 @@ import CoreLean.WilsonLoop.Proof.SoftTestFunction
 * `smul_sub_smul_eq_min_smul_add_posPart` splits the difference of the integrands into
   the common part and the two shells ([WL] `eq:three-piece`).
 * `softChi_shell_bounds` bounds the change of a passed or failed test ([WL] `lem:soft-shells`).
+* `abs_one_sub_softProduct_sub_le` and `one_sub_softProduct_pos_iff` give the cost and
+  support of a failed product in Core `eq:cascade`.
 * `posPart_sub_le_soft_shell` and `soft_shell_bound` give [WL] `eq:soft-shell-bound` before
   and after multiplication by the remaining density.
 * `cascade_softChi_shell_bounds` and `cascade_soft_shell_bound` give the cost at the width
-  of Core `def:cascade`.
+  of Core `def:cascade` for individual cube tests. `cascade_failure_shell` handles the
+  failure of a whole stage.
 
 ## Implementation notes
 
 The indices in `s` are the soft tests, with failures in `P`. We use `Finset.powersetWeight`
 as in `softTerm_eq_powersetWeight`, allowing the thresholds and widths to vary with the index.
-This includes products containing both ordinary and cascade tests. For the family and
-cascade estimates we need comparison only below `(1 + κ) t` at each test's own width `κ`,
+For a failed cascade stage, the factor is the complement of the whole product. We
+flatten the product over scales and cubes using `Finset.prod_sigma`. Its cost and support
+can be used alongside ordinary factors in `Finset.posPart_mul_prod_sub_mul_prod_le`.
+The family and cascade estimates need comparison only below `(1 + κ) t` at each width `κ`,
 since both cutoffs vanish beyond that threshold. The product `c` of the
 common factors can be any nonnegative number. We factor it out before estimating the shell,
 since it can be strictly between zero and one even on the support of the first product.
@@ -73,6 +78,45 @@ theorem softChi_shell_bounds (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞)
 
 end Test
 
+section Product
+
+variable {ι : Type*} {s : Finset ι} {f g : ι → ℝ≥0∞} {δ : ι → ℝ≥0} {κ : ℝ} {t : ℝ≥0∞}
+
+/-- [WL] `lem:soft-shells` for a product of passed tests with a separate error per cube. -/
+theorem abs_softProduct_sub_le_sum (hκ : 0 < κ) (ht₀ : t ≠ 0) (ht : t ≠ ∞)
+    (h : ∀ i ∈ s, min (f i) (g i) < (1 + ENNReal.ofReal κ) * t →
+      absDiff (f i) (g i) ≤ δ i * t) :
+    |softProduct κ t f s - softProduct κ t g s| ≤ ∑ i ∈ s, δ i / κ := by
+  have hχ (x : ℝ≥0∞) : |softChi κ x| ≤ 1 := (abs_softChi κ x).trans_le (softChi_le_one κ x)
+  refine (Finset.abs_prod_sub_prod_le s (fun i _ ↦ hχ (f i / t))
+    (fun i _ ↦ hχ (g i / t))).trans ?_
+  exact Finset.sum_le_sum fun i hi ↦ abs_softChi_div_sub_le hκ ht₀ ht (h i hi)
+
+/-- A failure of the product in Core `eq:cascade` costs the same sum as a pass
+([WL] `lem:soft-shells`). The complement is taken after multiplying the cube tests. -/
+theorem abs_one_sub_softProduct_sub_le (hκ : 0 < κ) (ht₀ : t ≠ 0) (ht : t ≠ ∞)
+    (h : ∀ i ∈ s, min (f i) (g i) < (1 + ENNReal.ofReal κ) * t →
+      absDiff (f i) (g i) ≤ δ i * t) :
+    |(1 - softProduct κ t f s) - (1 - softProduct κ t g s)| ≤ ∑ i ∈ s, δ i / κ := by
+  rw [sub_sub_sub_cancel_left, abs_sub_comm]
+  exact abs_softProduct_sub_le_sum hκ ht₀ ht h
+
+/-- Sharp support of a failed product in [WL] `eq:soft-shell-bound` and Core `eq:cascade`.
+At least one cube strictly exceeds its threshold, possibly with infinite test value. -/
+theorem one_sub_softProduct_pos_iff (hκ : 0 < κ) (ht₀ : t ≠ 0) (ht : t ≠ ∞) :
+    0 < 1 - softProduct κ t f s ↔ ∃ i ∈ s, t < f i := by
+  let w (i : ι) : ℝ≥0 := ⟨softChi κ (f i / t), softChi_nonneg _ _⟩
+  have hw (i : ι) (_ : i ∈ s) : w i ≤ 1 := NNReal.coe_le_coe.mp (softChi_le_one _ _)
+  have hp : 0 < 1 - softProduct κ t f s ↔ (∏ i ∈ s, w i) < 1 := by
+    rw [sub_pos, ← NNReal.coe_lt_coe, NNReal.coe_prod, NNReal.coe_one]
+    rfl
+  rw [hp, Finset.prod_lt_one_iff_of_le_one hw]
+  refine exists_congr fun i ↦ and_congr_right fun _ ↦ ?_
+  rw [← NNReal.coe_lt_coe, NNReal.coe_one, ← sub_pos]
+  exact one_sub_softChi_div_pos_iff hκ ht₀ ht
+
+end Product
+
 section Family
 
 variable {ι : Type*} [DecidableEq ι] {s : Finset ι} (P : Finset ι)
@@ -105,18 +149,10 @@ theorem posPart_sub_le_soft_shell :
     · rw [sub_sub_sub_cancel_left, abs_sub_comm]
       exact hp
     · exact hp
-  have hs := s.posPart_prod_sub_prod_le
-    (fun i _ ↦ (abs_of_nonneg (hw f i).1).trans_le (hw f i).2) (fun i _ ↦ hw g i)
-  have hpos (x : ℝ) : (c * x)⁺ = c * x⁺ := by
-    rw [posPart_def, posPart_def, mul_max_of_nonneg _ _ hc, mul_zero]
-  rw [← mul_sub, hpos, mul_left_comm]
-  refine mul_le_mul_of_nonneg_left (hs.trans ?_) hc
-  refine (mul_le_mul_of_nonneg_right (Finset.sum_le_sum hdiff)
-    (Finset.prod_nonneg fun i _ ↦ ?_)).trans_eq ?_
-  · split_ifs <;> norm_num
-  congr 1
+  refine (s.posPart_mul_prod_sub_mul_prod_le hc (fun i _ ↦ hw f i) (fun i _ ↦ hw g i)
+    hdiff).trans_eq ?_
+  congr 2
   refine Finset.prod_congr rfl fun i hi ↦ ?_
-  simp only [← (hw f i).1.lt_iff_ne']
   by_cases hiP : i ∈ P
   · simp [w, hiP, one_sub_softChi_div_pos_iff (hκ i hi) (ht0 i hi) (htop i hi)]
   · simp [w, hiP, softChi_div_pos_iff (hκ i hi) (ht0 i hi) (htop i hi)]
@@ -170,6 +206,30 @@ theorem cascade_soft_shell_bound {ι : Type*} [DecidableEq ι] {s : Finset ι} (
       else if f i < (1 + ENNReal.ofReal (R.cascadeSoftness κ)) * t i then 1 else 0) := by
   simpa only [R.div_cascadeSoftness] using
     posPart_sub_le_soft_shell P hc (fun _ _ ↦ R.cascadeSoftness_pos hκ) ht0 htop h
+
+/-- The failure of an entire stage in Core `eq:cascade`, in the nested product form of
+`Label.IsSmallOld.cascadeFunction`. The factor for [WL] `eq:soft-shell-bound` costs
+`(N + 1) δ / κ` per cube, and its sharp indicator asks for a witness at some scale. -/
+theorem cascade_failure_shell {ι : Type*} {J : ι → Type*} {s : Finset ι}
+    {u : ∀ i, Finset (J i)} {f g : ∀ i, J i → ℝ≥0∞} {δ : ∀ i, J i → ℝ≥0}
+    {t : ℝ≥0∞} (hκ : 0 < κ) (ht₀ : t ≠ 0) (ht : t ≠ ∞)
+    (h : ∀ i ∈ s, ∀ j ∈ u i,
+      min (f i j) (g i j) < (1 + ENNReal.ofReal (R.cascadeSoftness κ)) * t →
+        absDiff (f i j) (g i j) ≤ δ i j * t) :
+    |(1 - ∏ i ∈ s, softProduct (R.cascadeSoftness κ) t (f i) (u i)) -
+      (1 - ∏ i ∈ s, softProduct (R.cascadeSoftness κ) t (g i) (u i))| ≤
+        ∑ i ∈ s, ∑ j ∈ u i, (R.depth + 1) * (δ i j : ℝ) / κ ∧
+    (0 < 1 - ∏ i ∈ s, softProduct (R.cascadeSoftness κ) t (f i) (u i) ↔
+      ∃ i ∈ s, ∃ j ∈ u i, t < f i j) := by
+  have hc := R.cascadeSoftness_pos hκ
+  constructor
+  · have hfg := abs_one_sub_softProduct_sub_le (s := s.sigma u)
+      (f := fun p ↦ f p.1 p.2) (g := fun p ↦ g p.1 p.2) (δ := fun p ↦ δ p.1 p.2)
+      hc ht₀ ht fun p hp ↦ h _ (Finset.mem_sigma.mp hp).1 _ (Finset.mem_sigma.mp hp).2
+    simpa only [softProduct, Finset.prod_sigma, Finset.sum_sigma, R.div_cascadeSoftness] using hfg
+  · have hf := one_sub_softProduct_pos_iff (s := s.sigma u) (f := fun p ↦ f p.1 p.2) hc ht₀ ht
+    simpa only [softProduct, Finset.prod_sigma, Sigma.exists, Finset.mem_sigma, and_assoc,
+      exists_and_left] using hf
 
 end Cascade
 
