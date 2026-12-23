@@ -31,8 +31,8 @@ The form `β(A', A) = T(j, φ_{A'}, A) + T(j, φ_A, A') - T(j, φ_A, D φ_{A'})`
 ## Implementation notes
 
 The derivative `D` and the gauge parameter `φ` are arbitrary linear maps. With
-`φ = (DᵀD)⁻¹ Dᵀ` the form is that of `K(U, j)`, and with the parameter `λ = G'RDᵀ` of the Landau
-gauge that of `Δ'_π(U, j)`. The Bloch property of `φ_A` and `D φ_A` is a hypothesis on these two
+`φ = (DᵀD)⁻¹ Dᵀ` the form is that of `K(U, j)`. The parameter `λ = G'RDᵀ` of the Landau gauge will
+give that of `Δ'_π(U, j)`. The Bloch property of `φ_A` and `D φ_A` is a hypothesis on these two
 fields only; for the maps of a translation invariant background it is
 `Representation.IsIntertwiningMap.mapsTo_isotypic`.
 
