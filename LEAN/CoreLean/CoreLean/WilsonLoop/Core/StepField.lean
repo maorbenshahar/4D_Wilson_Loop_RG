@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.StepGrouping
 import CoreLean.WilsonLoop.Core.StepRegionDistance
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
+import CoreLean.WilsonLoop.Lattice.GlueIntegral
 
 /-!
 # The field of the step identity — `eq:step-field`
@@ -452,12 +453,9 @@ theorem restrict_fine_stepReference :
 /-- **The field `eq:step-field` is `V^{out}_n` off `𝖻(Ω_{n+1})`** (Core, `thm:step-identity`). -/
 theorem stepField_apply_of_notMem {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∉ C.stepBonds hk Ω) :
-    H.stepField ℓ hLR Ω W V g A w Vo b.1 b.2 = Vo b.1 b.2 := by
-  have hfine : C.unitBond n hk b ∉ (ℓ.stepCoordinateSets hLR Ω).fine :=
-    (ℓ.unitBond_mem_fine_stepCoordinateSets_iff hLR Ω).not.2 hb
-  rw [C.unitBond_apply] at hfine
-  rw [stepField, GField.cast_apply_eq, GField.glue_of_notMem hfine, GField.cast_apply_eq,
-    Site.cast_symm_cast]
+    H.stepField ℓ hLR Ω W V g A w Vo b.1 b.2 = Vo b.1 b.2 :=
+  GField.cast_glue_mem_extensions (C.L_mul_cellNum_succ (j := n) (by omega)).symm
+    (fun _ ↦ ℓ.unitBond_mem_fine_stepCoordinateSets_iff hLR Ω) _ Vo b hb
 
 variable {H} in
 /-- **The field `eq:step-field` is an extension of `V^{out}_n` into `𝖻(Ω_{n+1})`**
@@ -477,9 +475,9 @@ theorem stepField_apply_of_mem_regionUnitBonds {b : Fin 4 × Site (C.cellNum n)}
     ℓ.starBonds_stepCoordinateSets hLR Ω ▸ hb
   have hfine := (ℓ.stepCoordinateSets hLR Ω).starBonds_subset hstar
   rw [C.unitBond_apply] at hstar hfine
-  rw [stepField, GField.cast_apply_eq, GField.glue_of_mem hfine,
+  rw [stepField, GField.cast_glue_of_mem _ hfine,
     fluctCoord_apply_of_mem_starBonds _ _ _ hstar, stepScaledFluct,
-    H.stepReference_apply_of_mem_fine hfine, GField.cast_apply_eq, Site.cast_symm_cast]
+    H.stepReference_apply_of_mem_fine hfine, GField.cast_apply_cast]
   rfl
 
 /-- **At `A = 0` the field `eq:step-field` is `V^{(n)}_W` on `𝖻^*(Ω_{n+1})`.** -/

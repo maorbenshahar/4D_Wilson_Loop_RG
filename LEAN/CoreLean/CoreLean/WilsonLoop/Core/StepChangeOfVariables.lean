@@ -252,25 +252,23 @@ theorem exists_fluctCoord_eq {Vj : (ℓ.stepCoordinateSets T.hLR Ω).fine → G.
   rw [hM] at hw
   refine ⟨_, hw, WilsonLoop.exists_fluctCoord_eq C.odd_L (C.three_le_cellNum_succ hk)
     (T.isStepReferenceFamily Ω Vout) ha ha₇ hw fun b ↦ ?_⟩
-  obtain ⟨b₀, hb₀⟩ := (C.unitBond n hk).surjective b.1
-  have hbS : b₀ ∈ C.stepBonds hk Ω :=
-    (ℓ.unitBond_mem_fine_stepCoordinateSets_iff T.hLR Ω).1 (hb₀ ▸ b.2)
+  obtain ⟨b, hb⟩ := b
+  obtain ⟨b₀, rfl⟩ := (C.unitBond n hk).surjective b
+  have hbS := (ℓ.unitBond_mem_fine_stepCoordinateSets_iff T.hLR Ω).1 hb
+  rw [C.unitBond_apply] at hb
   set R := H.stepReference ℓ T.hLR Ω (T.W Ω).sites T.V
     (coarseAverage H.cubeTest.hr (ℓ.stepCoordinateSets T.hLR Ω) X) (T.outField Ω Vout)
   have hU : (X.cast (C.L_mul_cellNum_succ (by omega))) b₀.1 b₀.2 =
-      (Vj b * (R b.1.1 b.1.2)⁻¹) * H.stepEvaluationFieldAt ℓ T.hLR Ω (T.W Ω).sites T.V
-        (coarseAverage H.cubeTest.hr (ℓ.stepCoordinateSets T.hLR Ω) X) (T.outField Ω Vout)
-          b₀.1 b₀.2 := by
-    have hR : R b.1.1 b.1.2 = H.stepEvaluationFieldAt ℓ T.hLR Ω (T.W Ω).sites T.V
-        (coarseAverage H.cubeTest.hr (ℓ.stepCoordinateSets T.hLR Ω) X) (T.outField Ω Vout)
-          b₀.1 b₀.2 := by
-      refine (H.stepReference_apply_of_mem_fine b.2).trans ?_
-      rw [← hb₀, C.unitBond_apply, GField.cast_apply_cast]
-    have hXb : X b.1.1 b.1.2 = Vj b := GField.glue_of_mem b.2
-    rw [hR, inv_mul_cancel_right, ← hXb, ← hb₀, C.unitBond_apply, GField.cast_apply_eq]
+      (Vj ⟨_, hb⟩ * (R b₀.1 (b₀.2.cast (C.L_mul_cellNum_succ (by omega)).symm))⁻¹) *
+        H.stepEvaluationFieldAt ℓ T.hLR Ω (T.W Ω).sites T.V
+          (coarseAverage H.cubeTest.hr (ℓ.stepCoordinateSets T.hLR Ω) X) (T.outField Ω Vout)
+            b₀.1 b₀.2 := by
+    unfold R X
+    rw [GField.cast_glue_of_mem _ hb, H.stepReference_apply_of_mem_fine hb,
+      GField.cast_apply_cast, inv_mul_cancel_right]
   exact ⟨_, (h.norm_val_logChart_le hM hbS hU).trans hRa, by
-    rw [expChart_logChart _ H.cubeTest.hr (h.norm_sub_one_le_logRadius hM hbS hU),
-      inv_mul_cancel_right]⟩
+    rw [expChart_logChart _ H.cubeTest.hr (h.norm_sub_one_le_logRadius hM hbS hU)]
+    exact (inv_mul_cancel_right _ _).symm⟩
 
 /-- **The fluctuation of a field near the reference field** (Core, the proof of
 `thm:step-identity`: "On this domain the integrand vanishes unless
@@ -349,9 +347,9 @@ theorem integral_stepBonds_eq {Ψ : GField G (C.cellNum n) → E}
     ((GField.integrable_glue_cast_iff hS.symm hB (haar G) Ψ (T.outField Ω Vout)).1 hΨ)
     (fun Vj hVj ↦ by
       by_contra hne
-      obtain ⟨w, hw, B, hBa, he⟩ := (h0 _ (fun b hb ↦ by
-        rw [GField.cast_apply_eq, GField.glue_of_notMem (mt (hB b).1 hb),
-          GField.cast_apply_cast]) hne).exists_fluctCoord_eq ha ha₇ hRa
+      obtain ⟨w, hw, B, hBa, he⟩ :=
+        (h0 _ (GField.cast_glue_mem_extensions hS.symm hB Vj _) hne).exists_fluctCoord_eq
+          ha ha₇ hRa
       exact hVj w hw B hBa he)
     (f := fun _ ↦ 1) measurable_const ⟨1, fun _ ↦ by simp⟩
   simp only [one_smul] at key
