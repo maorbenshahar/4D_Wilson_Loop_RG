@@ -1,6 +1,9 @@
 import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 import CoreLean.WilsonLoop.Core.LevelFormOperators
+import CoreLean.WilsonLoop.Core.LevelLocalFormulaSymbol
+import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
+import CoreLean.WilsonLoop.Core.UnitTransportTransfer
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
 
 /-!
@@ -24,17 +27,26 @@ translation of the sites by `ψ a` (`unitTransportLin_pullback_translation`).  S
 (`HasFibreSymbol.exists_adjoint_comp_self`), continuous and periodic with `σ`
 (`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one`).
 
+The symbol `σ` of `A(1)`: at `U = 1` the value of `A(1)` at a pair `(x, y)` is one formula of the
+values of the form at the integer offsets of the box from `L y`, the same on every torus
+(`unitTransportLin_one_apply_eq_formula`, `extendHom_levelGaugeFixingMapOne_apply`), so `A(1)` is a
+decimated stencil (`exists_hasFibreSymbol_of_dependsOn`).
+
 ## Main definitions
 
 * `ZeroCouplingSetting.levelGaugeFixingMapOne`: the gauge-fixing map of the level `j` at `U = 1`.
+* `gaugeFixingOneFormula`: its value at a pair `(x, y)` as one formula of the form read from `L y`
+  (`coe_gaugeFixingOneFormula_apply`, `dependsOn_gaugeFixingOneFormula`).
 
 ## Main statements
 
 * `ZeroCouplingSetting.levelReFormOperatorAt_unitFormGauge_one`: `M_gauge(1) = Aᵀ A` on the level.
 * `ZeroCouplingSetting.isIntertwiningMap_levelGaugeFixingMapOne`: `A` commutes with the
   translations of `T^{(n+1)}`.
+* `ZeroCouplingSetting.extendHom_levelGaugeFixingMapOne_apply`: `A(1)` at `(x, y)` is one formula
+  of the form read from `L y`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_levelGaugeFixingMapOne`: the fibres of `A`
-  have a continuous periodic symbol (**sorried**).
+  have a continuous periodic symbol.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one`: the
   fibres of `M_gauge(1)` have a continuous periodic symbol.
 
@@ -66,6 +78,36 @@ theorem _root_.CoreLean.AverageHolo.act_one_config {N n : ℕ} [NeZero n] (T : B
     AverageHolo.act T (1 : Config N n) = 1 := by
   funext μ x
   simp [AverageHolo.act, Config.val]
+
+section Formula
+
+variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {L : ℕ}
+
+variable (L) in
+/-- **The formula of the gauge-fixing map at `U = 1`** (Core `def:unit-form`(i)) at a point `x` of
+a block, in the values of a `𝔤^c`-valued form at the integer offsets of the box from the image `L y`
+of a site: the compression to `𝔤^c` of the formula of the transport to `x`
+(`unitTransportOneFormula`). -/
+def gaugeFixingOneFormula (x : blockPts L) :
+    (Fin 4 × (Fin 4 → ℤ) → G.lieCSubmodule hG) →ₗ[ℂ] G.lieCSubmodule hG :=
+  LinearMap.proj () ∘ₗ
+    compressLieC hG (LinearMap.pi fun _ : Unit ↦ unitTransportOneFormula N L x)
+
+/-- The value of the formula: the projection to `𝔤^c` of the formula of the transport. -/
+theorem coe_gaugeFixingOneFormula_apply (x : blockPts L)
+    (F : Fin 4 × (Fin 4 → ℤ) → G.lieCSubmodule hG) :
+    (gaugeFixingOneFormula hG L x F : Matrix (Fin N) (Fin N) ℂ) =
+      piProj hG (unitTransportOneFormula N L x fun b ↦ F b) :=
+  rfl
+
+/-- **The formula reads the box `[-L/2, 3L/2]⁴` only** (`dependsOn_unitTransportOneFormula`). -/
+theorem dependsOn_gaugeFixingOneFormula (x : blockPts L) :
+    DependsOn (gaugeFixingOneFormula hG L x) {b | RelativeAverage.InR (L / 2) b.2} :=
+  fun F F' h ↦ Subtype.ext <| by
+    rw [coe_gaugeFixingOneFormula_apply, coe_gaugeFixingOneFormula_apply,
+      dependsOn_unitTransportOneFormula x fun b hb ↦ congrArg Subtype.val (h b hb)]
+
+end Formula
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
@@ -169,6 +211,43 @@ theorem isIntertwiningMap_levelGaugeFixingMapOne (n m j : ℕ) (hj : j ≤ n) :
   exact congrArg _ ((congrArg _ hL).trans (hT.trans (congrArg
     (fun z ↦ unitTransportLin (P.chainScales n m).L 1 z (x : blockPts L) _) (add_comm _ _))))
 
+/-- **`A(1)` at a pair `(x, y)` is one formula of the form read from `L y`** (Core
+`def:unit-form`(i), `prop:relative-average`(viii)): the complex extension of the gauge-fixing map of
+the level at `U = 1` (`levelGaugeFixingMapOne`) takes at `(x, y)` the value of the compression to
+`𝔤^c` of the formula of the transport to `x` (`gaugeFixingOneFormula`) at the values of the form
+at the integer offsets of the box from `L y` (`unitTransportLin_one_apply_eq_formula`): the
+transports at `U = 1` preserve `𝔤` (`unitTransportsPreserveLie_oneC`), so the extension is the
+transport map itself (`coe_extendHom_compressL2_apply`). -/
+theorem extendHom_levelGaugeFixingMapOne_apply (n m j : ℕ) (hj : j ≤ n)
+    (F : Fin 4 × Site (P.levelFineSize n m j) → 𝔤ᶜ)
+    (p : ↥(blockPtsNonCentre L) × Site (P.levelSize n m (j + 1))) :
+    (cellForm (Fin 4 × Site (P.levelFineSize n m j))).extendHom
+      (cellForm (↥(blockPtsNonCentre L) × Site (P.levelSize n m (j + 1))))
+      (P.levelGaugeFixingMapOne n m j hj) F p =
+    gaugeFixingOneFormula G.lieInput_of_compactSpace L p.1 fun b ↦ F (b.1,
+      scaleSite (P.chainScales n m).L
+        (p.2.cast (Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj))).symm) +
+          fun σ ↦ (b.2 σ : ZMod (P.levelFineSize n m j))) := by
+  have : NeZero L := ⟨P.odd_L.pos.ne'⟩
+  let hG := G.lieInput_of_compactSpace
+  let e := Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj))
+  let T : (Fin 4 × Site (P.levelFineSize n m j) → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ]
+      (↥(blockPtsNonCentre L) × Site (P.levelSize n m (j + 1)) → Matrix (Fin N) (Fin N) ℂ) :=
+    LinearMap.pi fun p ↦ (unitTransportLin (P.chainScales n m).L 1 (p.2.cast e.symm)
+      (p.1 : blockPts L)).toLinearMap ∘ₗ (LinearEquiv.curry ℂ _ (Fin 4) _).toLinearMap
+  have hT : PreservesLie G T := preservesLie_iff.2 fun A hA p ↦
+    unitTransportsPreserveLie_oneC (ys := Finset.univ) hG _ (Finset.mem_univ _) _ p.1.2 _
+      fun μ z ↦ hA (μ, z)
+  have hTe : P.levelGaugeFixingMapOne n m j hj = compressL2 hG (T.restrictScalars ℝ) := rfl
+  refine Subtype.ext ?_
+  have h := unitTransportLin_one_apply_eq_formula (P.chainScales n m).odd_L
+    ((P.chainScales n m).two_le_cellNum _) (fun μ x ↦ (F (μ, x) : Matrix (Fin N) (Fin N) ℂ))
+    (p.2.cast e.symm) (p.1 : blockPts L)
+  have hmem := hT.preservesLieC.apply_mem (A := valLieC hG _ F) (fun i ↦ (F i).2) p
+  rw [hTe, coe_extendHom_compressL2_apply hG hT, coe_gaugeFixingOneFormula_apply,
+    ← RelativeAverage.piProj_self hG hmem]
+  exact congrArg (piProj hG) h
+
 attribute [local instance] AddAction.prodSnd in
 /-- **The fibres of the gauge-fixing map of the level at `U = 1` have a continuous symbol along the
 chain** (Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local
@@ -179,18 +258,12 @@ operators the fibre of each operator at `U = 1` is its infinite-volume symbol"):
 the level `j + 1` of the tower, on the second factor), are on the tori of the chain of large side a
 function of the momentum alone, continuous and periodic.
 
-**Sorried.**  The planned proof: at `U = 1` the transport `B̃(y, x)` is the mean of the sums of `B`
-along the paths from `L y` to `L y + x` in the block (`unitTransportLin_oneC`), a linear map of
-the values of `B` on the bonds of the box of `L y`; so `A(1)` is the decimation `y ↦ L y` of a
-stencil with integer shifts and constant coefficients
-(`eq_funLeft_comp_stencilOp_of_dependsOn`, from one formula of the values in a box, the same on
-every torus, as for `C(1)` in `exists_hasFibreSymbol_extend_bondProj_levelUnitData_one`).  The
-fibres of such a decimated stencil,
-with values on the pairs `blockPtsNonCentre L × Site`, have a continuous periodic symbol in the
-affine charts of the tower (`exists_hasFibreSymbol_funLeft_comp_stencilOp`, with
-`levelFineSiteChart_isAffineIntChart` on the source and `towerChart_isAffineIntChart` for the
-points of the target), as in `exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp` for
-the step of the chain. -/
+At `U = 1` the value of `A(1)` at `(x, y)` is one formula, the same on every torus, of
+the values of the form at the integer offsets of the box from `L y`
+(`extendHom_levelGaugeFixingMapOne_apply`), and the image `L y` of the point of the cell at the
+origin of the chart of the pairs has integer coordinates independent of the torus
+(`IsAffineIntChart.prodSnd_equiv_zero`, `towerChart_isAffineIntChart`), so `A(1)` is a decimated
+stencil with a continuous periodic symbol (`exists_hasFibreSymbol_of_dependsOn`). -/
 theorem exists_hasFibreSymbol_extend_levelGaugeFixingMapOne (n j : ℕ) (hj : j ≤ n) :
     ∃ σ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
         (↥(blockPtsNonCentre L) × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ),
@@ -200,13 +273,17 @@ theorem exists_hasFibreSymbol_extend_levelGaugeFixingMapOne (n j : ℕ) (hj : j 
         (fun m ↦ (cellForm (Fin 4 × Site (P.levelFineSize n m j))).extendHom
           (cellForm (↥(blockPtsNonCentre L) × Site (P.levelSize n m (j + 1))))
           (P.levelGaugeFixingMapOne n m j hj)) σ := by
-  -- the planned proof (see the docstring) uses these
-  -- (the universes are pinned to `0`, as in the use here, since a `have` cannot generalise them)
-  have _ := @exists_hasFibreSymbol_funLeft_comp_stencilOp.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @eq_funLeft_comp_stencilOp_of_dependsOn.{0, 0, 0, 0, 0, 0}
-  have _ := @levelFineSiteChart_isAffineIntChart
-  have _ := @towerChart_isAffineIntChart
-  sorry
+  have : NeZero L := ⟨P.odd_L.pos.ne'⟩
+  refine P.exists_hasFibreSymbol_of_dependsOn n j hj (R := 3 * (L / 2) + 1)
+    (fun x ↦ (dependsOn_gaugeFixingOneFormula G.lieInput_of_compactSpace (x : blockPts L)).mono
+      (setOf_inR_subset_offsetBox _))
+    (fun m p ↦ (p.1, scaleSite (P.chainScales n m).L
+      (p.2.cast (Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj))).symm)))
+    (r := fun d ↦ d.1) (o := fun d μ ↦ L * blockOffset (L ^ (n + 1 - (j + 1))) (d.2 μ))
+    (fun m d ↦ ?_) fun m F p ↦ ?_
+  · rw [(P.towerChart_isAffineIntChart n m (j + 1) (Nat.succ_le_succ hj)).prodSnd_equiv_zero]
+    exact Prod.ext rfl ((congrArg _ (Site.cast_intCast _ _)).trans (scaleSite_intCast _ _))
+  · exact P.extendHom_levelGaugeFixingMapOne_apply n m j hj F p
 
 attribute [local instance] AddAction.prodSnd in
 /-- **The fibres of `M_gauge(1)` have a continuous symbol along the chain** (Supplement
