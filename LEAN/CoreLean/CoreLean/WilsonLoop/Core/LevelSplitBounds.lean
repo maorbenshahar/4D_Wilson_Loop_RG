@@ -1,7 +1,9 @@
 import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
+import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TopFormInverse
+import CoreLean.WilsonLoop.Core.TopVertexBoundsSum
 import CoreLean.WilsonLoop.Core.TowerChart
 
 /-!
@@ -14,7 +16,9 @@ import CoreLean.WilsonLoop.Core.TowerChart
 
 ## Main statements
 
-* `eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily` is the open form estimate.
+* `eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily` is the open estimate of the
+  vertices of the form, and `eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily` the bound
+  of the form.
 * `eventually_hasTopLevelBounds` combines the bounds for the form, projection and ghost.
 
 ## Implementation notes
@@ -69,24 +73,42 @@ theorem HasTopLevelBounds.nonneg {P : ZeroCouplingSetting G L} {n : ℕ} {R : �
   obtain ⟨_, _, hB, hC, hBC, -⟩ := h.form
   exact (mul_nonneg hB hC).trans hBC
 
-/-- The remaining form estimate (`S-prop:top-level` (b)–(c)). The inverse at the trivial
-background is `exists_eventually_norm_blochFibre_ringInverse_levelSplitFormFamily_zero_le`. The
-four contributions of `S-eq:top-expansion` to the two vertex estimates `S-eq:top-vertices` are
-still required. The completion by the identity has no vertices. -/
-theorem eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ R : ℝ, ∀ n : ℕ,
-      HasTopFibreProductBoundAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
+/-- **The vertices of the transverse form** (`S-prop:top-level` (b)–(c), `S-eq:top-vertices`): the
+bounds hold in the units of the top lattice with a constant chosen before the level and the torus;
+in the units of the chain the form carries the factor `L^(-2(n+1))`. The four contributions of
+`S-eq:top-expansion` are still required. The completion by the identity has no vertices. -/
+theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, ∀ n : ℕ,
+      HasTopFibreVertexBoundsAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
-        (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) R := by
+        (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) ((((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ * C) := by
   -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
   have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
   have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
   -- Bound the two shifted quadratic terms by duality on ker Q and Cauchy–Schwarz for C_G.
   have _ := @LinearMap.IsPositive.isGreatest_inner_constrainedCovariance.{0, 0, 0}
   have _ := @LinearMap.IsPositive.constrainedCovariance.{0, 0, 0}
-  -- The field `propagator` of `HasTopFibreBoundsAlong`, with `B = C L^(2(n+1))`.
-  have _ := @exists_eventually_norm_blochFibre_ringInverse_levelSplitFormFamily_zero_le
   sorry
+
+/-- **The bound for the transverse form** (`S-prop:top-level` (b)–(c)): the inverse at the trivial
+configuration is at most `B L^(2(n+1)) d(q')⁻²`
+(`exists_eventually_norm_blochFibre_ringInverse_levelSplitFormFamily_zero_le`), and the vertices
+carry the factor `L^(-2(n+1))`, so the product of the constants does not depend on the level. -/
+theorem eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ R : ℝ, ∀ n : ℕ,
+      HasTopFibreProductBoundAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
+        (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) R := by
+  obtain ⟨B, hB, hinv⟩ :=
+    exists_eventually_norm_blochFibre_ringInverse_levelSplitFormFamily_zero_le (G := G) (L := L)
+  filter_upwards [hinv, eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily]
+    with P hinv ⟨C, hv⟩
+  refine ⟨B * |C|, fun n ↦ ?_⟩
+  have ha : 0 < ((L : ℝ) ^ (n + 1)) ^ 2 := pow_pos (P.L_pow_pos _) 2
+  have h := ((hv n).mono (mul_le_mul_of_nonneg_left (le_abs_self C) (inv_pos.2 ha).le)
+    ).hasTopFibreProductBoundAlong (mul_nonneg hB ha.le) (by positivity)
+      ((hinv n).mono fun m hm q _ q' hq' ↦ hm q q' fun h0 ↦ hq' (h0 ▸ zero_mem _))
+  rwa [mul_assoc, mul_inv_cancel_left₀ ha.ne'] at h
 
 /-- **The finite-volume bounds for the three determinants** (`S-prop:top-level` (b)–(d)).
 Only the products of the vertex and propagator constants are made uniform in the level.
