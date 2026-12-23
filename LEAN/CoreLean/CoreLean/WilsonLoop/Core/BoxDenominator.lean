@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AdmissibleSystem
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 
 /-!
 # The denominator of the operation: `prop:box-denominator` and the density of the box
@@ -430,6 +431,7 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
     ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
       K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
+  have _ := @Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2 -- 𝖰₀(δ) ≥ ‖dδ‖²
   -- the function `I` whose bound is claimed is a function of the outer field, as the Core says
   have _ := @Label.DenominatorHyp.boxRemainder_glue
   sorry
