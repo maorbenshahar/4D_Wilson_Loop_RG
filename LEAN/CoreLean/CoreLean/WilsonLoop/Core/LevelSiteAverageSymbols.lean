@@ -15,21 +15,20 @@ import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 
 ## Main definitions
 
-* `ZeroCouplingSetting.levelSiteAverageAt` and `ZeroCouplingSetting.levelSiteAverageStarAt` read
-  the real compressions of `Q'` (`Qpseq`) and `Q'^*` (`QpseqStar`) on the sites of the level `j`.
+* `ZeroCouplingSetting.levelSiteAverageAt` reads the real compression of `Q'` (`Qpseq`) on the sites
+  of the level `j`.
 
 ## Main statements
 
 * `ZeroCouplingSetting.isDecimatedBondLocalStencil_bareLevelSiteAverage`: `Q'` in the fine field
   is a stencil with the coefficients of a single reference torus (`GridMaps.Qpcomp_agree`,
   `Core/ChainReferenceStencil.lean`).
-* `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelSiteAverage` and
-  `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelSiteAverageStar` give the symbols
-  of `Q'` and its weighted transpose in the fine field.
+* `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelSiteAverage` gives the symbols of
+  `Q'` in the fine field.
 
 ## References
 
-Core `eq:block-average`, `eq:pairing`, `def:operators`(i)–(iii).
+Core `eq:block-average`, `def:operators`(i), (ii).
 Supplement `S-sec:symbols`, `S-eq:vertex-symbols`.
 -/
 
@@ -61,30 +60,6 @@ def levelSiteAverageAt (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.levelSize n
   ((P.isFull_levelSeq n m j hj).bptL2 h𝔤).toLinearMap ∘ₗ
     LieSpace.compressL2 h𝔤 ((Qpseq (P.levelSeq n m j hj)
       (Average.InBall P.r) Average.logU U).restrictScalars ℝ)
-
-/-- **The real compression of `Q'^*`**, the transpose of `Q'` for the weighted pairings (Core
-`def:operators`(iii)), from the lattice of the level `j`. -/
-def levelSiteAverageStarAt (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.levelSize n m 0)) :
-    LieSpace.L2 h𝔤 (Site (P.levelSize n m j)) →ₗ[ℝ] LieSpace.L2 h𝔤 (Site (P.levelSize n m 0)) :=
-  LieSpace.compressL2 h𝔤 ((QpseqStar (P.levelSeq n m j hj)
-    (Average.InBall P.r) Average.logU U).restrictScalars ℝ) ∘ₗ
-      ((P.isFull_levelSeq n m j hj).bptL2 h𝔤).symm.toLinearMap
-
-/-- The factor between the weighted transpose and the adjoint is independent of
-the torus (Core `eq:pairing`). -/
-theorem levelSiteAverageStarAt_eq (hj : j ≤ n) (U : Config N (P.levelSize n m 0)) :
-    P.levelSiteAverageStarAt n m j hj U =
-      ((L : ℝ) ^ j) ^ 4 • (P.levelSiteAverageAt n m j hj U).adjoint := by
-  have ht := (P.isFull_levelSeq n m j hj).compressL2_QpseqStar h𝔤
-    (inN := Average.InBall P.r) (log := Average.logU) U
-  rw [sp_div_a0] at ht
-  refine (congrArg (· ∘ₗ ((P.isFull_levelSeq n m j hj).bptL2 h𝔤).symm.toLinearMap) ht).trans ?_
-  have ha := LinearMap.adjoint_comp ((P.isFull_levelSeq n m j hj).bptL2 h𝔤).toLinearMap
-    (LieSpace.compressL2 h𝔤 ((Qpseq (P.levelSeq n m j hj)
-      (Average.InBall P.r) Average.logU U).restrictScalars ℝ))
-  rw [LinearIsometryEquiv.adjoint_toLinearMap_eq_symm] at ha
-  rw [LinearMap.smul_comp]
-  exact congrArg (((L : ℝ) ^ j) ^ 4 • ·) ha.symm
 
 /-- **`Q'(1) = L^{-2j} P̃_{j-1}(1) ⋯ P̃_0(1)`** on the lattice of the level `j`: the composite of
 the coarse gauge averages of the levels, which is the average in the pinned Laplacian
@@ -211,25 +186,5 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelSiteAverage (n j : ℕ) (hj : j
     (hcont.const_smul (r : ℂ)).continuousOn
   refine ht.congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
   rw [levelSiteAverageAt_one, map_smul, ← Complex.coe_smul]
-
-/-- The vertex symbols of the weighted transpose of the site average
-(Core `def:operators`(iii), Supplement `S-eq:vertex-symbols`). -/
-theorem exists_isBlochVertexFamilyAlong_bareLevelSiteAverageStar (n j : ℕ) (hj : j ≤ n) :
-    ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m j (hj.trans n.le_succ))
-        (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Site (P.levelSize n m j)))
-        (fun m ↦ cellForm (Site (P.levelSize n m 0)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) j)
-        (fun m ↦ P.levelSiteRep n m (.id _) 0)
-        (fun m _ ↦ bareMapFamily h𝔤 (P.levelSiteAverageStarAt n m j hj)) s := by
-  obtain ⟨_, h⟩ := P.exists_isBlochVertexFamilyAlong_bareLevelSiteAverage n j hj
-  have ht := h.adjoint.const_smul (((L : ℝ) ^ j) ^ 4)
-  unfold bareMapFamily
-  simp only [levelSiteAverageStarAt_eq, map_smul,
-    LinearMap.adjoint_toContinuousLinearMap]
-  exact ⟨_, ht⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

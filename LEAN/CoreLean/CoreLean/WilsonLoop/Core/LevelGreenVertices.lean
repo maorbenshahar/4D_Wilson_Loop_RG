@@ -1,9 +1,8 @@
 import CoreLean.WilsonLoop.Core.FineBondBlochFamily
-import CoreLean.WilsonLoop.Core.LevelLayerAverageSymbols
+import CoreLean.WilsonLoop.Core.LevelLandauVertices
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
-import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
+import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
-import CoreLean.WilsonLoop.GaugeGroup.LieCProjForm
 
 /-!
 # The three terms `Δ_𝖺`, `Δ'_π`, `Δ^{(2)}_π` of the inverse of the fine Green operator
@@ -23,6 +22,8 @@ difference of the hessians `𝐇` and `h`.
 ## Main statements
 
 * `ZeroCouplingSetting.levelG1InverseAt_eq_sub`: `G_1⁻¹` is the difference of the three terms.
+* `ZeroCouplingSetting.levelG1InverseTermAt_dA`: the term `Δ_𝖺` is the operator `Δ_𝖺(V)` of the old
+  sequence.
 * `ZeroCouplingSetting.levelG1InverseTermAt_dA_one`,
   `ZeroCouplingSetting.levelG1InverseTermAt_deltaPi_one`,
   `ZeroCouplingSetting.levelG1InverseTermAt_delta2pi_one`: the terms at the trivial field, and
@@ -30,10 +31,11 @@ difference of the hessians `𝐇` and `h`.
   units of the fine lattice.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one`: the inverse at the
   trivial field has a continuous periodic fibre symbol.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDA`,
-  `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi`,
+* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDA`: **the vertices of
+  `Δ_𝖺`**.
+* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi`,
   `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi`: the vertices
-  of the three terms.  **Sorried.**
+  of the two corrections by the current.  **Sorried.**
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse`: the vertices
   of `G_1⁻¹`, from the three.
 
@@ -60,6 +62,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 local notation "h𝔤" => G.lieInput_of_compactSpace
 local notation "𝔤ᶜ" => G.lieCSubmodule h𝔤
+/-- The currying `Fin 4 × Site n → M_N(ℂ) ≃ Form1 N n` of the `1`-forms. -/
+local notation "curryF" n => LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4) (Site n)
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
 
 /-- **A term of the operator `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** (Core `def:landau-operators`(iv)):
@@ -111,20 +115,28 @@ theorem levelG1InverseTermAt_delta2pi_one (n m j : ℕ) (hj : j ≤ n) :
   P.levelG1InverseTermAt_one_eq_zero (fun _ _ h ↦ by
     rw [Delta2pi, Data.delta2_eq_zero h, LinearMap.zero_comp, LinearMap.comp_zero]) n m j hj
 
+/-- **The term `Δ_𝖺`** is the real compression of the operator `Δ_𝖺(V)` of the old sequence, the
+`1`-forms read through the currying (Core `def:operators`(iv)): on the full torus the projection to
+the domain is the change of the encoding. -/
+theorem levelG1InverseTermAt_dA (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+    P.levelG1InverseTermAt (fun S ↦ DA S h𝔤) n m j hj V =
+      LieSpace.compressL2 h𝔤 (((curryF (P.levelSize n m 0)).symm.conj
+        (DeltaA (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r) Average.logU V 1 Set.univ
+          (aC_ne _))).restrictScalars ℝ) := by
+  unfold levelG1InverseTermAt
+  simp only [levelUnitDataAt, levelUnitData_pair, pairData, Config.cast_cast]
+  exact (LieSpace.compressForm1L2_piF1_univ_comp h𝔤 _).trans
+    (congrArg (fun U : Config N (P.levelSize n m 0) ↦ LieSpace.compressL2 h𝔤
+      (((curryF (P.levelSize n m 0)).symm.conj (DeltaA (P.levelSeq n m j hj) h𝔤
+        (Average.InBall P.r) Average.logU U 1 Set.univ (aC_ne _))).restrictScalars ℝ))
+      (Config.cast_rfl V))
+
 /-- **`Δ_𝖺` at the trivial field** is `a₀⁻²` times the Landau operator `levelDeltaAOne` of the chain
 in the units of the levels (Core `def:operators`(iv)). -/
 theorem levelG1InverseTermAt_dA_one (n m j : ℕ) (hj : j ≤ n) :
     P.levelG1InverseTermAt (fun S ↦ DA S h𝔤) n m j hj 1 =
-      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j := by
-  unfold levelG1InverseTermAt levelUnitDataAt
-  rw [Config.cast_one, levelUnitData_one_pair, ← P.compressL2_DeltaA_levelSeq_one n m j hj]
-  dsimp only
-  refine LinearMap.ext fun f ↦ ?_
-  let d := pairData (N := N) (P.levelSeq n m j hj) P.r 1 0 1
-  let A := DA (P.levelSeq n m j hj) h𝔤 d (LieSpace.valForm1L2 h𝔤 _ f)
-  change LieSpace.projForm1L2 h𝔤 _ (piF1 h𝔤 Set.univ A) = LieSpace.projForm1L2 h𝔤 _ A
-  rw [piF1_univ_eq_conj]
-  exact LieSpace.projForm1L2_piForm1L h𝔤 A
+      ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j :=
+  (P.levelG1InverseTermAt_dA n m j hj 1).trans (P.compressL2_DeltaA_levelSeq_one n m j hj)
 
 /-- **`G_1⁻¹ = Δ_𝖺` at the trivial field**, in the units of the fine spacing (Core
 `def:landau-operators`(iv)): both corrections by the current vanish. -/
@@ -172,17 +184,15 @@ theorem exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one (n j : ℕ) (hj :
   exact hm q
 
 /-- **The vertices of the Landau operator `Δ_𝖺`** (Core `def:operators`(ii)–(iv), Supplement
-`S-eq:vertex-symbols`). **Sorried.** Form the pinned inverse from the site average
-and then `R`. Combine the Hessian, `DRD^*` and the bond constraint. -/
+`S-eq:vertex-symbols`), for every setting (`hasFineBondBlochFamily_bareLevelDeltaA`). -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDA
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       P.HasFineBondBlochFamily n fun m ↦
-        bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ DA S h𝔤) n m j j.is_le) := by
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelSiteAverage
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelSiteAverageStar
-  have _ := @exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
-  sorry
+        bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ DA S h𝔤) n m j j.is_le) :=
+  .of_forall fun P n j ↦ (P.hasFineBondBlochFamily_bareLevelDeltaA n j j.is_le).congr <|
+    .of_forall fun m ↦ .of_forall fun _ ↦
+      congrArg LinearMap.toContinuousLinearMap (P.levelG1InverseTermAt_dA n m j j.is_le _).symm
 
 /-- **The vertices of the first correction `Δ'_π` by the current** (Core `def:landau-operators`(i),
 `eq:gauge-defect`; Supplement `S-prop:current-terms`(d), "Regular factors"). **Sorried.** Polarise
