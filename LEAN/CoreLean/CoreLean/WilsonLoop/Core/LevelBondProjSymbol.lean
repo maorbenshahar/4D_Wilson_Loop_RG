@@ -18,7 +18,8 @@ has integer coordinates which do not depend on the torus (`centralFrame_levelBon
 
 ## Main statements
 
-* `ZeroCouplingSetting.centralFrame_levelBondChart`: the frames of the bonds of a cell.
+* `ZeroCouplingSetting.centralFrame_levelBondChart_apply` gives the frame of a bond relative to
+  its cell centre. `ZeroCouplingSetting.centralFrame_levelBondChart` specialises it to the origin.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_bondProj_levelUnitData_one`: the fibres of
   `C(1)` on all the bonds have a continuous periodic symbol along the chain.
 
@@ -34,7 +35,7 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop.ZeroCouplingSetting
 
-open GaugeGroup
+open GaugeGroup LatticePaths
 open scoped LevelAction LinearMap.ModuleTopology
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
@@ -47,6 +48,26 @@ local notation "cellForm" D =>
 /-- The complexified Lie algebra `𝔤^c`, the values of the complex fields. -/
 local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 
+/-- **The frame of a bond relative to its cell centre** (Core `def:unit-average`(iii),
+Supplement `S-sec:symbols`, "Cosets"). The direction, centrality and integer offset of the
+base point depend only on the bond index within the cell. -/
+@[simp]
+theorem centralFrame_levelBondChart_apply (n m j : ℕ) (hj : j ≤ n)
+    (a : Site ((P.chainScales n m).cellNum (n + 1)))
+    (d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) :
+    centralFrame L ((P.levelBondChart n m j hj).equiv (a, d)) =
+      ((d.1, IsCentralCellBond L _ d), ofs (P.levelFineSiteHom n m j a)
+        ((fun i ↦ blockOffset _ (d.2 i)) - Pi.single d.1 ((L / 2 : ℕ) : ℤ))) := by
+  rw [levelBondChart_equiv_apply]
+  refine Prod.ext (Prod.ext rfl (propext (exists_unitCentralBond_eq_iff _ _ _))) ?_
+  let z := fun i ↦ blockOffset _ (d.2 i)
+  let u : Fin 4 → ℤ := Pi.single d.1 ((L / 2 : ℕ) : ℤ)
+  let b : Fin 4 × Site (P.levelFineSize n m j) := (d.1, ofs (P.levelFineSiteHom n m j a) z)
+  apply add_right_cancel (b := fun i ↦ (u i : ZMod (P.levelFineSize n m j)))
+  refine (centralFrame_snd_add b).trans ?_
+  change ofs (P.levelFineSiteHom n m j a) z = ofs (ofs (P.levelFineSiteHom n m j a) (z - u)) u
+  rw [LatticePaths.ofs_ofs, sub_add_cancel]
+
 /-- **The frames of the bonds of a cell** (`centralFrame`, `exists_unitCentralBond_eq_iff`): in the
 chart `levelBondChart` the bond `(μ, t)` of the cell at the origin has the direction `μ`, is a
 central bond iff `IsCentralCellBond`, and has the base point `t - (L^{n+1-j} - 1)/2 - ⌊L/2⌋ e_μ`, on
@@ -58,16 +79,8 @@ theorem centralFrame_levelBondChart (n m j : ℕ) (hj : j ≤ n)
         ((blockOffset (L ^ (n + 1 - j)) (d.2 μ) -
           (Pi.single d.1 ((L / 2 : ℕ) : ℤ) : Fin 4 → ℤ) μ : ℤ) :
           ZMod (P.levelFineSize n m j))) := by
-  rw [P.levelBondChart_equiv_apply]
-  refine Prod.ext (Prod.ext rfl (propext (exists_unitCentralBond_eq_iff _ _ _))) (funext fun μ ↦ ?_)
-  have h0 : scaleSite (P.chainScales n m).L (P.levelTranslationHom n m j 0) μ = 0 := by
-    rw [map_zero, scaleSite, Pi.zero_apply, ZMod.val_zero, mul_zero, Nat.cast_zero]
-  simp only [centralFrame, Pi.sub_apply, Pi.add_apply, h0, zero_add]
-  by_cases h : μ = d.1
-  · subst h
-    simp only [Pi.single_eq_same, Int.cast_sub, Int.cast_natCast]
-    rfl
-  · simp only [Pi.single_eq_of_ne h, sub_zero]
+  simpa only [map_zero, ofs, zero_add, Pi.sub_apply] using!
+    P.centralFrame_levelBondChart_apply n m j hj 0 d
 
 /-- **The fibres of `C(1)` on all the bonds have a continuous symbol along the chain** (Supplement
 `S-sec:symbols`, "Symbols"; Core `def:unit-average`(iii)): for every step `n + 1` and level

@@ -22,6 +22,10 @@ stencil is as regular at `0` as the member on the small torus
 torus, one `stencilOp` followed by a pull-back, with shifts and coefficients independent of the
 torus (`eq_funLeft_comp_stencilOp_of_dependsOn`).
 
+For a family of linear operators whose coefficients vary with a second field, see
+`isDecimatedBondLocalStencil_of_reference` in `CoreLean.WilsonLoop.Core.ReferenceBondStencil`.
+It reads the matrix entries in cell charts on a reference torus.
+
 ## Main definitions
 
 * `offsetBox ι R`: the box `[-R, R]^4` of integer offsets, for the fields with components `ι`.

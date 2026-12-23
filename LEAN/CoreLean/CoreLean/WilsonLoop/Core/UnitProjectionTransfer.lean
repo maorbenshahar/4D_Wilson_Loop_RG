@@ -5,13 +5,13 @@ import CoreLean.WilsonLoop.Core.UnitBondProjOne
 
 ## Main statements
 
-* `unitQ_apply_eq_of_agree` transfers the plain linearised average between matching boxes.
 * `unitProj_apply_eq_of_agree` transfers the projection between bonds with matching frames.
 
 ## Implementation notes
 
-At a central bond both `Q̃` and the diagonal map `q_c` transfer, so their combination in
-`1 - h L Q̃` transfers even with the totalised inverse. Elsewhere the projection is the identity.
+At a central bond both `Q̃` and the diagonal map `q_c` transfer by `unitQ_apply_eq_of_agree`
+and `unitQc_eq_of_forall_inR`. Hence `1 - h L Q̃` transfers even with the totalised inverse.
+Elsewhere the projection is the identity.
 
 ## References
 
@@ -27,21 +27,6 @@ open RelativeAverage LatticePaths
 variable {N L m m' : ℕ} [NeZero (L * m)] [NeZero (L * m')] {r : ℝ}
   {V : Config N (L * m)} {V' : Config N (L * m')}
   {B : Form1 N (L * m)} {B' : Form1 N (L * m')}
-
-/-- **Agreement of the plain linearised averages** (Core `def:unit-average`(i)).
-Transfer both forms to the second box, where the two transports agree pointwise. -/
-theorem unitQ_apply_eq_of_agree (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m')
-    (μ : Fin 4) {y : Site m} {y' : Site m'}
-    (h : Agree (L / 2) V B (scaleSite L y) V' B' (scaleSite L y')) :
-    unitQ r L V B μ y = unitQ r L V' B' μ y' := by
-  rw [unitQ_apply_eq_of_forall_inR hL hm hm' μ (fun v hv ν ↦ (h v hv ν).1),
-    unitQ_apply_eq_of_forall_inR hL hm' hm' μ (V' := V') (y' := y') (fun _ _ _ ↦ rfl) B']
-  apply congrArg (fun X ↦ unitQ r L V' X μ y')
-  funext ν x
-  rw [boxTransport_apply, boxTransport_apply]
-  split
-  · exact (h _ ‹_› ν).2
-  · rfl
 
 /-- **Agreement of the projections on the full torus** (Core `def:unit-average`(iii),
 `lem:unit-average-bond`). The frame specifies the direction, whether the bond is central
