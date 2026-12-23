@@ -79,7 +79,7 @@ theorem logTrace_congr {Φ Φ' : Quad T N} {c : LBond T} {s : g.Idx → ℂ}
   · rw [h ι hι]
 
 /-- **`lem:pair-terms`(ii), the function of the pair**. For a family satisfying
-`lem:second-entry`(i), two quadruples of the Core (`VOk G`) admissible on `X⁻` give the same
+`lem:second-entry`(i), two quadruples of the Core (`Quad.IsCore G`) admissible on `X⁻` give the same
 `𝖤^d(X)` if their configurations agree everywhere and their second entries agree on the bonds
 whose six incident plaquettes lie in `X⁻`. These are interior bonds of `X`. Every walk with a
 nonvanishing parameter of `𝗅_{b, σ(X, b)}` lies in `X⁻`
@@ -88,7 +88,7 @@ term by term. -/
 theorem IsPairFunction.determinantPolymerTerm_congr
     {𝔔 : WalkFamilies.DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
     (hF : F.IsPairFunction G 𝔔) (hρ : 1 ≤ ρ) {Sb : Finset (LBond T)} {X : Finset g.Idx}
-    {Φ Φ' : Quad T N} (ho : VOk G Φ) (ho' : VOk G Φ')
+    {Φ Φ' : Quad T N} (ho : Φ.IsCore G) (ho' : Φ'.IsCore G)
     (hΦ : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites X) Φ)
     (hΦ' : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites X) Φ') (hU : Φ.U = Φ'.U)
     (hJ : ∀ μ x, (∀ ν, ν ≠ μ → LatticePaths.PlaqIn (g.innerSites X) μ ν x ∧

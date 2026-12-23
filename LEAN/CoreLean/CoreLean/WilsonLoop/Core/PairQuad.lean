@@ -38,7 +38,7 @@ the forms (`lem:pair-terms`(ii), "the function of the pair").
   `CoreLean.WilsonLoop.isGaugeInvariant_pairConditionsSet`: the slices of `𝔓_X` are invariant
   under the gauge transformations with values in `G` (the remark after `def:pair-space`, for the
   conditions (i)–(iii); `Core/PairSpaceGauge.lean`), at the scales `j ≤ k`.
-* `CoreLean.WilsonLoop.vOk_pairQuad`: the quadruple is in the class of `lem:second-entry`.
+* `CoreLean.WilsonLoop.isCore_pairQuad`: the quadruple is in the class of `lem:second-entry`.
 * `CoreLean.WilsonLoop.WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq`:
   **`lem:pair-terms`(ii), the function of the pair**: `𝖤^d(X)` at `q₁` does not depend on the
   forms, for the quadruples admissible on `X⁻`.
@@ -250,9 +250,9 @@ theorem pairQuad_U (h : n = SequenceAverages.N0 T) (q : PairOn N X) (F : SecondE
 /-- **The quadruple of a pair belongs to the class of `lem:second-entry`** (Core,
 `lem:space-admissible`). The configuration is extended by the identity. Replacing the
 remainder by `p″` leaves the antisymmetric two-form unchanged. -/
-theorem vOk_pairQuad {G : GaugeGroup N} (h : n = SequenceAverages.N0 T) {q : PairOn N X}
+theorem isCore_pairQuad {G : GaugeGroup N} (h : n = SequenceAverages.N0 T) {q : PairOn N X}
     {F : SecondEntryForms N n} (hU : ∀ b, q.U b ∈ G.complexified)
-    (hK : ∀ μ ν x, F.K ν μ x = -F.K μ ν x) : VOk G (pairQuad h q F) := by
+    (hK : ∀ μ ν x, F.K ν μ x = -F.K μ ν x) : (pairQuad h q F).IsCore G := by
   refine ⟨?_, SecondEntryForms.cast_K_antisymm h
     (F := F.withConfig (PairConcrete.aC T) q.toConfig X q.J) hK⟩
   intro μ y
@@ -349,7 +349,7 @@ theorem WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq [NeZero
     (hΦ' : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites Xc) (pairQuad h q Fm')) :
     F.determinantPolymerTerm hG (pairQuad h q Fm) g ρ Sb Xc =
       F.determinantPolymerTerm hG (pairQuad h q Fm') g ρ Sb Xc := by
-  refine hF.determinantPolymerTerm_congr hG hρ (vOk_pairQuad h hU hK) (vOk_pairQuad h hU hK')
+  refine hF.determinantPolymerTerm_congr hG hρ (isCore_pairQuad h hU hK) (isCore_pairQuad h hU hK')
     hΦ hΦ' rfl fun μ y hy ↦ ?_
   obtain ⟨x, rfl⟩ := Site.cast_surjective h y
   have hb : (μ, x) ∈ innerBondsIn X := by

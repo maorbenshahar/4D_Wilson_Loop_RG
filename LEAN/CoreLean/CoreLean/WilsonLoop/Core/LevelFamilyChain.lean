@@ -229,6 +229,7 @@ theorem exists_regularTerms_regularLevelSets_step [ConnectedSpace G.carrier] (hL
   have _ := @admissible_qXT_pairQuad
   have _ := @admissible_pairQuadMix
   have _ := @IsPairSpaceConfigRep.pairQuadMix_one
+  have _ := @IsPairSpaceConfigRep.U_mem_complexified
   have _ := @WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq
   have _ := @CubeGrid.innerSites_cast_subset
   have _ := @pairSpace_subset_pairConditionsSet
