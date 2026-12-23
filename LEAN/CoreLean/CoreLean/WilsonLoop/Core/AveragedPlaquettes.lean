@@ -5,7 +5,6 @@ import CoreLean.WilsonLoop.Core.BondCurvature
 import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.LevelAverage
-import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
 
 /-!
@@ -41,7 +40,8 @@ by Cauchy–Schwarz. Summation gives `energy_tstep`, iteration gives `energy_Wq`
 Here the values may belong to any real normed space, and `IsScaling` allows translated
 blocks and arbitrary compatible torus sizes. In particular `Scales.levelAverage` acts on
 the Lie algebra itself and is defined through order `mT + k`, beyond the `k` steps of a
-sequence. The last theorem specializes our one-plane estimate back to the sequence tower.
+sequence. On that tower, `RetainedUnit.antitoneOn_sum_hs2_circ_Wq` iterates
+`energy_tstep` between arbitrary levels.
 
 Summing each forward difference in `bondCurvature` along its coordinate gives the two
 opposite sides of the rectangle. This uses only addition and subtraction. The straight
@@ -324,39 +324,17 @@ theorem Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2 (S : Scales) {i :
 
 /-! ### Matrix forms on the sequence tower -/
 
-open Lattices MultiscaleAverages SequenceAverages
+open Lattices
 
 /-- **The plaquette energy decreases between any two levels** of a sequence
 (Core `lem:averaged-plaquettes`, `lem:unit-form-trivial`(ii)). Taking the lower level
-to be zero gives `RetainedUnit.energy_Wq`. Flattening a matrix multiplies its squared
-Hilbert–Schmidt norm by `N` on both lattices. -/
+to be zero gives `RetainedUnit.energy_Wq`. -/
 theorem _root_.CoreLean.RetainedUnit.antitoneOn_sum_hs2_circ_Wq
     (S : SeqDom) (A : Form1 N (SequenceAverages.N0 S)) (μ ν : Fin 4) :
     AntitoneOn (fun j ↦ ∑ y, hs2 (circ (Wq S A j) μ ν y)) (Set.Iic S.k) := by
-  by_cases hN : N = 0
-  · subst N
-    simp [hs2, ntr, antitoneOn_const]
-  let φ := (flat (N := N)).toLinearMap.restrictScalars ℝ
-  have hnorm {l : ℕ} [NeZero l] (B : Form1 N l) (y : Site l) :
-      ‖bondCurvature (φ ∘ Function.uncurry B) μ ν y‖ ^ 2 = N * hs2 (circ B μ ν y) := by
-    rw [bondCurvature_eq_circG, ← norm_flat_sq, ← circG_flat]
-    rfl
   refine antitoneOn_of_succ_le Set.ordConnected_Iic fun j _ _ hj ↦ ?_
   change j < S.k at hj
-  let r := hS S
-  let ι := up r S.mT S.k j
-  have hstep : φ ∘ Function.uncurry (Wq S A (j + 1)) =
-      ((2 * r + 1 : ℕ) : ℝ) • blockLineAverage _ r ι (φ ∘ Function.uncurry (Wq S A j)) := by
-    rw [← comp_blockLineAverage]
-    funext ⟨σ, y⟩
-    rw [Wq_succ, Function.comp_apply, Function.uncurry_apply_pair, tstep,
-      TsumL_apply_eq_smul_blockLineAverage, map_smul]
-    rfl
-  have h := sum_norm_bondCurvature_smul_blockLineAverage_sq_le
-    (isScaling_up r hj) (nn_succ r S.mT S.k j hj).symm
-    (φ ∘ Function.uncurry (Wq S A j)) μ ν
-  rw [← hstep] at h
-  simp only [hnorm, ← mul_sum] at h
-  exact le_of_mul_le_mul_left h (Nat.cast_pos.2 (Nat.pos_of_ne_zero hN))
+  rw [Order.succ_eq_add_one, Wq_succ]
+  exact energy_tstep _ _ _ j hj _ μ ν
 
 end CoreLean.WilsonLoop
