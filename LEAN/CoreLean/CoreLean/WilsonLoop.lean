@@ -1117,6 +1117,7 @@ import CoreLean.WilsonLoop.Core.StepFluctIntegrable
 import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 import CoreLean.WilsonLoop.Core.StepForm
 import CoreLean.WilsonLoop.Core.StepFormCovariance
+import CoreLean.WilsonLoop.Core.StepFormCurrentDeriv
 import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 import CoreLean.WilsonLoop.Core.StepFunctional
 import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic
@@ -1134,6 +1135,7 @@ import CoreLean.WilsonLoop.Core.StepInnerGaussian
 import CoreLean.WilsonLoop.Core.StepInnerIntegral
 import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
+import CoreLean.WilsonLoop.Core.StepInsertion
 import CoreLean.WilsonLoop.Core.StepJacobianBound
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
