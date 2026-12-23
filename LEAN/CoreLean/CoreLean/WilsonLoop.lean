@@ -1803,6 +1803,7 @@ import CoreLean.WilsonLoop.Proof.SquareProperties
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.StoppingEstimates
 import CoreLean.WilsonLoop.Proof.StoppingIndex
+import CoreLean.WilsonLoop.Proof.StoppingShells
 import CoreLean.WilsonLoop.Proof.StoppingTerms
 import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.TermConstants
