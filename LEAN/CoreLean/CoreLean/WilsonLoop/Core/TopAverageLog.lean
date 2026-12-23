@@ -6,10 +6,8 @@ import CoreLean.WilsonLoop.Lattice.ConfigMove
 /-!
 # Uniform holomorphic extension of the logarithm of the last average
 
-## Main definitions
-
-* `Mpow` iterates the block average.
-* `RetainedUnit.logRel 1` takes its complex logarithm in field coordinates.
+`Mpow` iterates the block average, and `RetainedUnit.logRel 1` takes the complex logarithm in
+field coordinates.
 
 ## Main statements
 
