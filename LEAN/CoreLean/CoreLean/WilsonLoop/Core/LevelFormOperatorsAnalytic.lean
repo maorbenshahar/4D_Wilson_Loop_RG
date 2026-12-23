@@ -89,9 +89,10 @@ theorem analyticAt_unitFormCurrent_levelUnitData (B B' : Form1 N (P.levelFineSiz
     AnalyticAt ℝ (fun p ↦ unitFormCurrent G.lieInput_of_compactSpace
       (P.levelUnitData n m j hj (U p)) B B') p₀ := by
   simp only [unitFormCurrent_eq_unitFormCurrentWith]
-  exact P.analyticAt_unitFormCurrentWith_levelUnitData n m j hj hU h1
+  exact analyticAt_unitFormCurrentWith_levelUnitData hj hU h1
     (analyticAt_H1_levelUnitData hj hU h1)
-    (inputsAnalyticAt_levelUnitData_pair hj hU h1).analyticAt_current B B'
+    (inputsAnalyticAt_levelUnitData_pair hj hU h1).analyticAt_current
+    analyticAt_const analyticAt_const
 
 /-- **The sum of the three terms before symmetrisation is analytic** on every pair of forms
 (Core `eq:unit-form`). The operators of the first two terms are read at `(U, J(U))`. -/

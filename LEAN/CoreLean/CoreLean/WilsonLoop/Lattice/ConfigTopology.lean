@@ -14,8 +14,8 @@ do, as matrices.
 
 * `CoreLean.Config.tendsto_nhds_iff`: a family of configurations converges iff its values,
   read in the matrices, do.
-* `CoreLean.Config.AnalyticFamilyAt.tendsto` gives convergence to the value of an analytic
-  family at the base point.
+* `CoreLean.Config.ContinuousFamilyAt.tendsto` gives convergence to the value at the base point
+  for continuous families, hence also for analytic families (`AnalyticFamilyAt.tendsto`).
 -/
 
 open Filter
@@ -33,12 +33,17 @@ theorem tendsto_nhds_iff {α : Type*} {l : Filter α} {f : α → Config N n} {U
         l (𝓝 ((U μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)) := by
   simp only [tendsto_pi_nhds, Matrix.isEmbedding_units_val.tendsto_nhds_iff, Function.comp_def]
 
-/-- An analytic family of configurations converges to its value at the base point
-(Core `thm:unit-lattice`(iii)). -/
-theorem AnalyticFamilyAt.tendsto {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {U : E → Config N n} {p₀ : E} (hU : AnalyticFamilyAt U p₀) {V : Config N n}
+/-- A continuous family of configurations converges to its value at the base point. -/
+theorem ContinuousFamilyAt.tendsto {E : Type*} [TopologicalSpace E]
+    {U : E → Config N n} {p₀ : E} (hU : ContinuousFamilyAt U p₀) {V : Config N n}
     (hV : U p₀ = V) : Tendsto U (𝓝 p₀) (𝓝 V) := by
   rw [← hV, tendsto_nhds_iff]
-  exact hU.continuousFamilyAt
+  exact hU
+
+/-- An analytic family of configurations converges to its value at the base point. -/
+theorem AnalyticFamilyAt.tendsto {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N n} {p₀ : E} (hU : AnalyticFamilyAt U p₀) {V : Config N n}
+    (hV : U p₀ = V) : Tendsto U (𝓝 p₀) (𝓝 V) :=
+  hU.continuousFamilyAt.tendsto hV
 
 end CoreLean.Config
