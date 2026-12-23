@@ -258,24 +258,21 @@ numbers `d₀`.
 `exists_isSecondEntryWalks` follows by moving the family to smaller numbers and a smaller rate
 (`IsSecondEntryWalks.mono`).
 
-Upstream proves the family in the form of `IsSecondEntryWalks.of_isWalkFamily`
-(`WalkFamilies.unit_second_entry_T''`(ii), whose input, the family of `(x + Γ_S(𝐔, 0))^{-1}`, is
-that of `WalkFamilies.unit_inverse_walks_T3`(iv), as assembled in `WalkFamilies.unit_lattice_v_T'`,
-on the walk sequence of the step in upstream's `WalkSetting`, `IsWalkStep.exists_walkSetting`), but
-not this statement: (1) upstream chooses its rate `δ_I = 2^{-24}min{δ_D, θ_U}` after `β` and its
-constants `C_I`, `γ_U` after the block size `m_M` of the walk sequence, where the Core's depend on
-`L` and `G`, and on `L`, `G` and `β`, only (`lem:unit-second-entry`).
-(2) Upstream's `USEBody` supplies `PresLie`. For `lem:second-entry`(i),
-`seProper_useAtFams` gives the property for the concrete family at `γb`
-on `VOk G`. The remaining issue is that admissibility on a walk for `𝔔_{ΓX}` does not require
-`𝐔 ∈ G^c` and antisymmetry of `K` everywhere.
-(3) Upstream's `WalkFamilies.UnitInverseWalksStatementT3`
-(and so `WalkFamilies.unit_lattice_v_T'`) gives its families for the radii `rM ≤ rMax` of the
-coordinate settings only (`∃ rMax, ∀ rM ≤ rMax`, `rMax` depending on `L`), where this statement
-takes every `rM > 0`.  `Γ_S` reads a setting through its fields and not through the radius, but
-a larger radius admits more settings (the bound `A_small` on the forms `A_c` is weaker), at which
-upstream gives no expansion; so the bound on `rM` is owed (the Core's settings have the fixed
-radius `r₀` of `lem:unit-average-bond`). -/
+Upstream's `WalkFamilies.unit_second_entry_T''`(ii) uses the family of
+`(x + Γ_S(𝐔, 0))^{-1}` from `WalkFamilies.unit_inverse_walks_T3`(iv), as in
+`WalkFamilies.unit_lattice_v_T'`. The walk sequence has upstream's `WalkSetting`
+(`IsWalkStep.exists_walkSetting`), and `USEBody` gives the mapping property `PresLie` required
+by `IsSecondEntryWalks.of_isWalkFamily`.
+
+Three points remain. (1) Upstream chooses `δ_I = 2^{-24}min{δ_D, θ_U}` after `β` and `C_I`, `γ_U`
+after the block size `m_M` of the walk sequence, whereas the Core chooses the rate from `L` and
+`G` and the constants from `L`, `G` and `β` (`lem:unit-second-entry`); (2) `seProper_useAtFams`
+gives `lem:second-entry`(i) for the concrete family at `γb` on `VOk G`, whereas admissibility
+on a walk for `𝔔_{ΓX}` need not give `𝐔 ∈ G^c` and antisymmetry of `K` everywhere; (3) upstream's
+`WalkFamilies.UnitInverseWalksStatementT3` gives the family only for coordinate settings of
+radius `rM ≤ rMax`, with `rMax` depending on `L`, whereas this statement takes every `rM > 0`.
+A larger radius weakens the bound `A_small` on the forms `A_c` and so admits more settings.
+The Core uses the fixed radius `r₀` of `lem:unit-average-bond`. -/
 theorem exists_walkNumbers_isSecondEntryWalks :
     ∃ δ : ℝ, 0 < δ ∧ ∀ β : ℝ, 0 < β → β < 1 →
       ∃ (d₀ : WalkNumbers) (CI γU ϱ : ℝ) (mw₀ Rw : ℕ), d₀.IsOrdered ∧ 0 ≤ CI ∧
@@ -328,24 +325,21 @@ that for every `γ ≤ γ_U`, every step as in the Core and every `S ⊆ 𝖻^*(
 `𝔔_{ΓX}` of the numbers `d₀`.  `exists_isResolventWalks` follows by moving the family to smaller
 numbers and a smaller rate (`IsResolventWalks.mono`).
 
-Upstream proves the family in the form of `IsResolventWalks.of_isWalkFamily`
-(`WalkFamilies.unit_second_entry_T''`(iii) with the family of
-`WalkFamilies.unit_inverse_walks_T3`(iv), `WalkFamilies.unit_lattice_v_T'`(b)), but not this
-statement: (1) upstream chooses the constant and the rate after `β`, and `γ_U` after the block size
-`m_M` of the walk sequence, where the Core's depend on `L` and `G`, and on `L`, `G` and `β`, only;
-(2) upstream's families are on `[0, γ_r]` for the number `γ_r` of `eq:unit-inverse-constants`
-only, where this statement takes every `γ_r ≥ γ₀`. (3) The input `uipKR` of `USEBody` has
-`PresLie` by `unit_inverse_walks_T3`(iv) and `IsPairFunction` by `isPairFunction_uipKR`.
-`USEBody` propagates `PresLie`. By `seProper_resolvent` the pair property reduces to the
-difference family, with the same restriction to `VOk G` as in
-`exists_walkNumbers_isSecondEntryWalks`. Compression of each term is also needed.
-(4) upstream's `WalkFamilies.UnitInverseWalksStatementT3` (and so
-`WalkFamilies.unit_lattice_v_T'`) gives its families for the radii `rM ≤ rMax` of the coordinate
-settings only (`∃ rMax, ∀ rM ≤ rMax`, `rMax` depending on `L`), where this statement takes every
-`rM > 0`.  `Γ_S` reads a setting through its fields and not through the radius, but a larger radius
-admits more settings (the bound `A_small` on the forms `A_c` is weaker), at which upstream gives
-no expansion; so the bound on `rM` is owed (the Core's settings have the fixed radius `r₀` of
-`lem:unit-average-bond`). -/
+Upstream's `WalkFamilies.unit_second_entry_T''`(iii) uses the family `uipKR` of
+`WalkFamilies.unit_inverse_walks_T3`(iv), as in `WalkFamilies.unit_lattice_v_T'`(b).
+This input has `PresLie` by (iv) and `IsPairFunction` by `isPairFunction_uipKR`.
+`USEBody` passes `PresLie` to the resolvent, and `seProper_resolvent` reduces the pair
+property to that of the difference family.
+
+Three points remain. (1) Upstream chooses the constant and rate after `β` and `γ_U` after the
+block size `m_M` of the walk sequence, whereas the Core chooses the constant and rate from `L`
+and `G` and `γ_U` from `L`, `G` and `β`; (2) `IsResolventWalks.of_isWalkFamily` requires
+compression of each term and `lem:second-entry`(i) on all locally admissible quadruples,
+with the same gap at `VOk G` as in `exists_walkNumbers_isSecondEntryWalks`; (3) upstream
+gives the interval `[0, γ_r]` only for the `γ_r` of `eq:unit-inverse-constants` and coordinate
+settings only for `rM ≤ rMax` (`WalkFamilies.UnitInverseWalksStatementT3`), whereas this
+statement takes every `γ_r ≥ γ₀` and every `rM > 0`. The larger radii admit more settings
+as in `exists_walkNumbers_isSecondEntryWalks`. -/
 theorem exists_walkNumbers_isResolventWalks :
     ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧ ∀ γr, γ₀ ≤ γr → ∃ Cinv δ : ℝ, 0 ≤ Cinv ∧ 0 < δ ∧
       ∀ β : ℝ, 0 < β → β < 1 → ∃ (d₀ : WalkNumbers) (γU ϱ : ℝ) (mw₀ Rw : ℕ),
