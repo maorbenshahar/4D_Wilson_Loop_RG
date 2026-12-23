@@ -92,11 +92,6 @@ theorem agreeAt_basePoint {y y' : f.RSpace P hL ρ} {j : ℕ} {hj : j ≤ C.k}
       (Eq.trans ?_ (RFields.joinAt_of_notMem _ _ X.2 hX).symm)
     exact congrArg Prod.fst (h ⟨X.1, Label.mem_largeComponents_rLabel.2 ⟨X.2, hX⟩⟩ hbX)
 
-/-- The outer variables of the new term are those of `τ_t` at `basePoint`. -/
-theorem outerVariables_rCoreTerm (y : f.RSpace P hL ρ) :
-    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).outerVariables y = t.outerVariables (D.basePoint y) :=
-  congrArg C.latticeForm (D.fluct_rCoreTerm hL 𝔫 r s c 𝔱 ρ y)
-
 /-- **The state of the new term is local component by component** (Core, `def:density`(iv),
 `thm:r-operation`(i), (v)) if that of `τ_t` is. -/
 theorem componentLocal_rCoreForm (hf : f.ComponentLocal) :

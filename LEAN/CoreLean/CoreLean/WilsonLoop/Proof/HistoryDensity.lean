@@ -464,15 +464,12 @@ end RunData
 /-- **The terms of `F T ϱ` have component forms whose state is local on the fibres** (Core
 `def:density`(iv), `lem:step-term`), for optional step data: those of `T ϱ` have
 (`Density.stateLocal_stepComponentForm`), the factor `F` keeps them, and without step data there are
-no terms. -/
+no terms (`Density.stateLocal_stepOptComponentForm`). -/
 theorem Density.exists_stateLocal_mulFactor_stepOpt {n : ℕ} {ϱ : Density C G n}
     {c : DensityConstants C G} {hk : n < C.k} (σ : Option (ϱ.StepData c hk)) (a : ℝ)
     (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
-    ∃ f : (((ϱ.stepOpt σ).mulFactor a).term i).ComponentForm, f.StateLocal := by
-  cases σ with
-  | none => exact i.elim
-  | some σ => exact ⟨_, (Density.stateLocal_stepComponentForm σ i).mulIntegrand _
-      (CoreTerm.measurable_historyFactor _ _)⟩
+    ∃ f : (((ϱ.stepOpt σ).mulFactor a).term i).ComponentForm, f.StateLocal :=
+  ⟨_, Density.stateLocal_stepOptComponentForm a σ i⟩
 
 /-- **The terms of `𝐑 F T ϱ` have component forms whose state is local on the fibres if the
 operation `𝐑` keeps such forms of the terms of `F T ϱ`** (`CoreTerm.RKeepsStateLocal`; Core

@@ -22,6 +22,7 @@ text after `lem:r-integrals`), whatever the fields integrated over are.
   which a bond meets.
 * `DensityTerm.ComponentForm.ComponentLocal`: the data on the layers below `n` and the outer
   variables at a bond read the fields of the components which the bond meets only.
+* `Density.stepOptComponentForm`: the component form of a term of `F T ϱ`.
 
 ## Main statements
 
@@ -29,7 +30,9 @@ text after `lem:r-integrals`), whatever the fields integrated over are.
 * `DensityTerm.ComponentForm.ComponentLocal.mulIntegrand`,
   `CoreTerm.componentLocal_stepTermComponentForm`, `Density.componentLocal_stepComponentForm`: a
   factor of the integrand and a step keep the property.
-* `Density.exists_componentLocal_mulFactor_stepOpt`: the terms of `F T ϱ` have forms with it.
+* `Density.stateLocal_stepOptComponentForm`, `Density.componentLocal_stepOptComponentForm`,
+  `Density.exists_componentLocal_mulFactor_stepOpt`: the forms of the terms of `F T ϱ` are local on
+  the fibres and component by component.
 
 ## Implementation notes
 
@@ -68,11 +71,28 @@ namespace DensityTerm.ComponentForm
 /-! ### The predicate -/
 
 /-- **Two fields of a term have the same fields of the components which a bond `b` of `T^{(j)}`
-meets.** -/
+meets** (Core, `def:density`(iv), whose measure has one factor `τ_X` on the fields of each
+component `X`). -/
 def AgreeAt {t : DensityTerm C G n} (f : t.ComponentForm) (x y : t.Field) {j : ℕ} (hj : j ≤ C.k)
     (b : Fin 4 × Site (C.cellNum j)) : Prop :=
   ∀ X : t.label.largeComponents, b ∈ C.bondsMeeting j hj ((C.pi n t.label.ord_le).unionSites X) →
     (f.split x).2 X = (f.split y).2 X
+
+namespace AgreeAt
+
+variable {t : DensityTerm C G n} {f : t.ComponentForm} {x y z : t.Field} {j : ℕ} {hj : j ≤ C.k}
+  {b : Fin 4 × Site (C.cellNum j)}
+
+protected theorem refl (x : t.Field) : f.AgreeAt x x hj b :=
+  fun _ _ ↦ rfl
+
+protected theorem symm (h : f.AgreeAt x y hj b) : f.AgreeAt y x hj b :=
+  fun X hX ↦ (h X hX).symm
+
+protected theorem trans (h : f.AgreeAt x y hj b) (h' : f.AgreeAt y z hj b) : f.AgreeAt x z hj b :=
+  fun X hX ↦ (h X hX).trans (h' X hX)
+
+end AgreeAt
 
 variable {t : CoreTerm C G n} (f : t.ComponentForm)
 
@@ -200,17 +220,36 @@ theorem componentLocal_stepComponentForm (σ : ϱ.StepData c hk) (p : (ϱ.step �
     (h : (σ.componentForm p.1).ComponentLocal) : (stepComponentForm σ p).ComponentLocal :=
   CoreTerm.componentLocal_stepTermComponentForm _ _ _ _ _ _ _ h
 
+/-- **The component form of a term of `F T ϱ`** (Core, `def:density`(iv), `thm:step-density`,
+`eq:history-factor`), for optional step data: that of the term of `T ϱ` (`stepComponentForm`) with
+the factor `F` in the integrand; without step data there are no terms. -/
+def stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.StepData c hk))
+    (i : ((ϱ.stepOpt σ).mulFactor a).Index), (((ϱ.stepOpt σ).mulFactor a).term i).ComponentForm
+  | none, i => i.elim
+  | some σ, i => (stepComponentForm σ i).mulIntegrand _ (CoreTerm.measurable_historyFactor _ a)
+
+/-- **The state of a term of `F T ϱ` is local on the fibres** (Core, `def:density`(iv),
+`lem:step-term`), for every optional step data. -/
+theorem stateLocal_stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.StepData c hk))
+    (i : ((ϱ.stepOpt σ).mulFactor a).Index), (stepOptComponentForm a σ i).StateLocal
+  | none, i => i.elim
+  | some σ, i => (stateLocal_stepComponentForm σ i).mulIntegrand _ _
+
+/-- **The state of a term of `F T ϱ` is local component by component** (Core, `def:density`(iv),
+`lem:step-term`), for optional step data whose forms of the terms of `ϱ` are so. -/
+theorem componentLocal_stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.StepData c hk)),
+    (∀ τ ∈ σ, ∀ i, (τ.componentForm i).ComponentLocal) →
+      ∀ i : ((ϱ.stepOpt σ).mulFactor a).Index, (stepOptComponentForm a σ i).ComponentLocal
+  | none, _, i => i.elim
+  | some σ, h, i => (componentLocal_stepComponentForm σ i (h σ rfl i.1)).mulIntegrand _ _
+
 /-- **The terms of `F T ϱ` have component forms whose state is local, on the fibres and component by
 component** (Core, `def:density`(iv), `lem:step-term`), for optional step data whose forms of the
 terms of `ϱ` are local component by component. -/
-theorem exists_componentLocal_mulFactor_stepOpt :
-    ∀ (σ : Option (ϱ.StepData c hk)) (a : ℝ), (∀ τ ∈ σ, ∀ i, (τ.componentForm i).ComponentLocal) →
-      ∀ i : ((ϱ.stepOpt σ).mulFactor a).Index,
-        ∃ f : (((ϱ.stepOpt σ).mulFactor a).term i).ComponentForm, f.StateLocal ∧ f.ComponentLocal
-  | none, _, _, i => i.elim
-  | some σ, _, h, i => ⟨_, (stateLocal_stepComponentForm σ i).mulIntegrand _
-      (CoreTerm.measurable_historyFactor _ _),
-      (componentLocal_stepComponentForm σ i (h σ rfl i.1)).mulIntegrand _ _⟩
+theorem exists_componentLocal_mulFactor_stepOpt (σ : Option (ϱ.StepData c hk)) (a : ℝ)
+    (h : ∀ τ ∈ σ, ∀ i, (τ.componentForm i).ComponentLocal) (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
+    ∃ f : (((ϱ.stepOpt σ).mulFactor a).term i).ComponentForm, f.StateLocal ∧ f.ComponentLocal :=
+  ⟨_, stateLocal_stepOptComponentForm a σ i, componentLocal_stepOptComponentForm a σ h i⟩
 
 end Density
 
