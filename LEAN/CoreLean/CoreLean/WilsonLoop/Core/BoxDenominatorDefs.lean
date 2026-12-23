@@ -17,6 +17,10 @@ import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Label.mem_boxFreeBonds` characterises the free bonds by membership
+  in the set of bonds meeting the box and exclusion from the gauge tree.
+* `CoreLean.WilsonLoop.Label.boxGaussianLog_eq` gives the constant of `eq:box-denominator`
+  in the Core’s logarithmic form.
 * `CoreLean.WilsonLoop.Label.boxRemainder_glue`: `I^r_X` is a function of the outer field.
 * `CoreLean.WilsonLoop.Label.log_boxNormaliser_eq`, `Label.toReal_boxNormaliser_eq_exp`:
   `eq:box-denominator`.

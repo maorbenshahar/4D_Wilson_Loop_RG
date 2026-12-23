@@ -14,16 +14,16 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 ## Main statements
 
-* `AdmissibleConstants.eventually_forall_ref` transfers a condition at small coupling to
-  the reference couplings at every order of every admissible system.
-* `AdmissibleConstants.exists_box_chart_radius` puts the cut-offs of `prop:box-denominator`
-  inside any prescribed positive radius at every order.
-* `AdmissibleConstants.exists_box_background_conditions` proves the box part of
+* `CoreLean.WilsonLoop.AdmissibleConstants.eventually_forall_ref` transfers a condition at small
+  coupling to the reference couplings at every order of every admissible system.
+* `CoreLean.WilsonLoop.AdmissibleConstants.exists_box_chart_radius` puts the cut-offs of
+  `prop:box-denominator` inside any prescribed positive radius at every order.
+* `CoreLean.WilsonLoop.AdmissibleConstants.exists_box_background_conditions` proves the box part of
   `lem:last-tests-conditions`. A single positive bound on the last reference coupling gives
   `7 ≤ R_n`, `eq:box-smallness` and the exponential condition of `prop:box-background`(ii)
   simultaneously for every order of every admissible system with the given `L` and `M`.
-* `ParameterSystem.IsAdmissible.box_smallness` gives the three bounds for part (i) alone,
-  at the positive cutoff `AdmissibleConstants.boxCouplingBound`.
+* `CoreLean.WilsonLoop.ParameterSystem.IsAdmissible.box_smallness` gives the three bounds for
+  part (i) alone at the positive cutoff `AdmissibleConstants.boxCouplingBound`.
 
 ## Implementation notes
 
