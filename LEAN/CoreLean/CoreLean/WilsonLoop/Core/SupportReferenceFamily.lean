@@ -130,10 +130,10 @@ end DomainSeq
 `8 L² √n α`, `α = 2 B_3 a_⋆`, of the bound of the loops in the proof of `lem:stage-coordinates`(ii);
 `lem:average-domain`(i), `prop:regular-averages`(ii)): let `𝔖` be the sets of a part of a step of
 the order `n`, let `W` contain the blocks of the bonds of `𝖼(Ω_{n+1})`, and let the data `V` be
-regular with a constant `ε ≤ a^v_1` with `B_3 ε ≤ c₂`.  Then the plaquettes of the minimiser `U` in
-the blocks of `c ∈ 𝖼'`, which lie in `W ∩ Ω_n`, are at most `B_3 ε (a₀/a_n)²`, those of `M^n(U)`
-are at most `2 B_3 ε`, and the loops of `c` for the reference field `V^{(n)} = M^n(U)`, completed by
-the fixed field, are within `8 √N L² B_3 ε` of `1`. -/
+regular with a constant `ε ≤ a^v_1` with `B_3 ε ≤ c₂`, where `B_3 ≥ 0`.  Then the plaquettes of the
+minimiser `U` in the blocks of `c ∈ 𝖼'`, which lie in `W ∩ Ω_n`, are at most `B_3 ε (a₀/a_n)²`,
+those of `M^n(U)` are at most `2 B_3 ε`, and the loops of `c` for the reference field
+`V^{(n)} = M^n(U)`, completed by the fixed field, are within `8 √N L² B_3 ε` of `1`. -/
 theorem DomainSeq.IsPartOfStep.avgLoopsAt_evaluationReference {G : GaugeGroup N}
     [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {n : ℕ}
@@ -141,13 +141,14 @@ theorem DomainSeq.IsPartOfStep.avgLoopsAt_evaluationReference {G : GaugeGroup N}
     {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ} (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
     (𝔱 : TransportRule G S)
     (hW : ∀ c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)), S.bondCells hn c ⊆ W) {ε ρ : ℝ}
-    (hε : ε ≤ a₁v) (hα : 0 ≤ B₃ * max ε 0) (hc₂ : B₃ * max ε 0 ≤ regAvgSmallConst G r S.L)
+    (hε : ε ≤ a₁v) (hB₃ : 0 ≤ B₃) (hc₂ : B₃ * max ε 0 ≤ regAvgSmallConst G r S.L)
     (hρ : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * (2 * (B₃ * max ε 0))) ≤ ρ) {V : Data G S}
     (hV : IsRegularData hr D W V ε) {F : GField G (S.L * S.cellNum (n + 1))}
     (hF : ∀ b ∈ 𝔖.fixedBonds,
       (V n).cast (S.L_mul_cellNum_succ (by omega)).symm b.1 b.2 = F b.1 b.2)
     {c : Fin 4 × Site (S.cellNum (n + 1))} (hc : c ∈ 𝔖.coarse) :
     (evaluationReference hr D W hG 𝔱 a₀v a₁v n hn 𝔖 F V).toConfig.AvgLoopsAt ρ S.L c.1 c.2 := by
+  have hα : 0 ≤ B₃ * max ε 0 := mul_nonneg hB₃ (le_max_right _ _)
   have hcΩ := h𝔖.coarse_subset_coarse hc
   have hU := H.axialMinimiser_mem 𝔱 hε hV
   have hP := plaqDev_fieldAverage_le_two_mul_of_cells S hr hn (S.isUnion_bondCells hn c) n.le_succ
@@ -369,7 +370,7 @@ theorem exists_avgLoopsAt_evaluationReference {ρ : ℝ} (hρ : 0 < ρ) :
   have hfit := hS.fits hle (Nat.pos_of_ne_zero (NeZero.ne R)) D
   refine h𝔖.avgLoopsAt_evaluationReference (B₃ := K.B₃) (hS.isMinimalOrbit.minimiserHyp hfit W) 𝔱
     (fun b hb ↦ W.bondCells_subset_sites hfit.two_mul_L_le hfit.two_le_R₂_mul hn (by omega) le_rfl
-      hb) (min_le_left _ _) (by positivity) ?_ ?_ hV hF hc'
+      hb) (min_le_left _ _) hB.le ?_ ?_ hV hF hc'
   · rw [max_eq_left hc.le]
     exact (K.B₃_mul_lt_a₀v (min_le_left _ _)).le.trans hfit.a₀v_le_regAvgSmallConst
   · rw [max_eq_left hc.le, hS.L_eq]
