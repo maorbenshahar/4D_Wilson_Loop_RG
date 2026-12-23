@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 public import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
 public import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
+public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 public import CoreLean.WilsonLoop.Core.TopFormAssembly
 public import CoreLean.WilsonLoop.Core.VertexCosetFields
 
@@ -83,6 +84,9 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
   -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
   have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
   have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
+  -- The form of the coset is a constrained minimum (S-lem:top-representation).
+  have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
+  have _ := @IsLinearGaugeSetting.schurComplement_ringInverse_feynmanAverageCovariance.{0, 0, 0, 0}
   -- the coefficient of the constrained minimum on the blocks
   have _ := @blochBlockMap_blockFormInverse_landauOperator.{0, 0, 0, 0, 0}
   -- an identity on the blocks off `ℤq`, at the fields of the cosets, is one of the tested vertices
