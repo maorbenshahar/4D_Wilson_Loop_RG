@@ -180,12 +180,9 @@ theorem IsStepNumbers.stepData_hyp_initial {g : ℕ → ℝ} (hnum : 𝔇.IsStep
   have hc := (𝔇.isConstruction_of_mem_stepData hσ).2.2
   hc.hyp_of_stepDataRegular
     (hnum.factorHyp hσ fun _ ↦ ⟨1, Density.norm_reducedIntegrand_initialTerm_le_one _ _⟩)
-    (fun i x _ ↦ ⟨Set.mem_univ x, by
-      rw [CoreTerm.testFunction_of_ord_zero]
-      exact one_ne_zero⟩)
+    (fun _ ↦ Density.hasHistorySupport_initialTerm (g 0) 𝔇.c)
     (fun _ ↦ Density.integrable_initialWeight _)
-    (fun i ↦ (σ.componentForm i).isStepGaugeInvariant_of_ord_zero _ _ (fun _ ↦ rfl)
-      (Density.initialWeight_smul _))
+    (fun i ↦ Density.isStepGaugeInvariant_initialTerm (g 0) 𝔇.c hk (σ.componentForm i))
     hc.stepDataRegular_of_ord_zero
 
 end RunData
