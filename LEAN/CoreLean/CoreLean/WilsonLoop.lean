@@ -956,6 +956,7 @@ import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageOuterVariables
 import CoreLean.WilsonLoop.Core.StageTests
+import CoreLean.WilsonLoop.Core.StarFormOperator
 import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.StdGaussianExp
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
@@ -1010,6 +1011,7 @@ import CoreLean.WilsonLoop.Core.StepInnerIntegral
 import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 import CoreLean.WilsonLoop.Core.StepInsertion
+import CoreLean.WilsonLoop.Core.StepInsertionTranslation
 import CoreLean.WilsonLoop.Core.StepJacobianBound
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
