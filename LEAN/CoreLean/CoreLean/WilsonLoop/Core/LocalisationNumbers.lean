@@ -1,8 +1,7 @@
 import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
-import CoreLean.WilsonLoop.Core.StepCriticalScale
-import CoreLean.WilsonLoop.Core.StepLocalisationSolution
+import CoreLean.WilsonLoop.Core.StepLocalisationOrbit
 import CoreLean.WilsonLoop.Core.StepLocalisationZero
 import CoreLean.WilsonLoop.Core.SummationNumbers
 
@@ -34,7 +33,6 @@ setting of the localisation expansion.
 
 ## Main statements
 
-* `realisesBlockField_of_criticalBall` isolates the real gauge comparison (open).
 * `exists_realisesBlockField` gives the uniform radius of (a′) at the common exponent.
 * `exists_stepLocalisationChart` combines it with the analytic chart at the background.
 * `exists_stepLocalisationField`: Core `prop:parameter-field`, `lem:step-field` and
@@ -276,32 +274,6 @@ private def forEmptySetting (hL : 3 ≤ L) : LocalisationNumbers G r L :=
 end LocalisationNumbers
 
 /-! ### The existence of the field -/
-
-/-- **The real identification at a given critical solution** (Core
-`prop:action-fluctuation`, `thm:background-field`(iii), `eq:moved-minimiser`).
-
-The block data are the old averages multiplied by `exp(iB')` on the step bonds.
-Each plaquette changes by at most `8√N ‖B'‖`, so the bounds on `ε₁` and `a₈`
-give regular data. The principal constraint field consists of the rows of the
-chart. Apply the nearby-critical theorem at those rows and use the critical
-orbit for `K` to identify the gauged field with the selected minimiser. -/
-theorem realisesBlockField_of_criticalBall [NeZero N] {r : ℝ}
-    {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {W : LocalisationWalkConstants L}
-    {K : MinimiserConstants G r L} {eMc n : ℕ} {C : CubeSystem} {H : HistoryTests C G}
-    {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
-    {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ} {κ ε₁ c ε a a₈ : ℝ}
-    {P : RetainedSmallField.BlockSizeData} (h : S.IsLocalisationSetting K hr hG eMc P c κ ε₁)
-    (hn : 1 ≤ n) (hε : 4 * (K.B₃ * ε₁) ≤ K.a₁v)
-    (ha : 16 * Real.sqrt N * a₈ ≤ K.a₁v) (hl : a₈ ≤ Real.log 2) (ha' : a₈ ≤ a)
-    {D : StepLocalisationChart S hG κ} (hd : D.AtBackground W h.noLargeFields)
-    (A : CriticalBall D.T hG (WalkFamilies.Quad.move (S := D.T) D.U D.v).U K.a₀v a)
-    (heq : ∀ B : Form1 N (C.cellNum n), (∀ μ x, B μ x ∈ G.lie) → ‖B‖ < min ε a₈ →
-      D.field 1 B = Form1.cast D.size_eq.symm ((Lattices.sp D.T.L D.T.k n : ℂ) •
-        WalkLocal.retainedCriticalSolution A.d (fun b ↦
-          D.full.localisationRows hG D.layer_eq (C.stepBonds hk σ.region) B b.val))) :
-    D.RealisesBlockField (min ε a₈) := by
-  have _ := @HistoryTests.BoundaryChangeStep.evaluationField_apply_of_notMem
-  sorry
 
 /-- **Uniform real radius at the common scale** (Core `eq:coordinates-constant`,
 `prop:action-fluctuation`). The chosen exponent and separation come from the
