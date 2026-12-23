@@ -300,24 +300,24 @@ theorem torusFluctIntegral_eq_integral (g : ℝ) (χ : ℝ → ℝ) (E : GField 
         ∂gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W) :=
   (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral_eq_integral hG χ
 
-/-- **The data of the fluctuation integral of the torus** (Core, `def:fluctuation-data`): the
-cut-offs `χ(g ‖A(b)‖)` of the bonds, one potential `Σ_Y 𝐕(Y; A)` (`torusExponent`), no
-parameters and no marked factors (`fluctData`). -/
+/-- **The data of the fluctuation integral of the torus** (Core, `def:fluctuation-data`).
+`UnitFluctData.toFluctuationData` gives the cut-offs `χ(g ‖A(b)‖)` of the bonds and one potential
+`Σ_Y 𝐕(Y; A)` (`torusExponent`), with no parameters or marked factors. -/
 def torusFluctData (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) :
     FluctuationData (torusStepSets S e he R n hn).starBonds (LieSpace hG) Unit Unit Empty
       fun _ ↦ ℂ :=
-  fluctData χ g (torusExponent hr hG S e he R a₀v a₁v n hn g E W)
+  (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).toFluctuationData hG χ
 
 /-- **The fluctuation integral of the torus is the integral of `eq:data-integral`** of its data
-(`ofReal_fluctIntegral`), with the empty product `𝒳 = 1` of the marked factors. -/
+(`UnitFluctData.ofReal_integral`), with the empty product `𝒳 = 1` of the marked factors. -/
 theorem ofReal_torusFluctIntegral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) :
     (torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W : ℂ) =
       (torusFluctData hr hG S e he R a₀v a₁v n hn g χ E W).integral
         (ContinuousMultilinearMap.constOfIsEmpty ℂ (fun _ : Empty ↦ ℂ) (1 : ℂ))
         (torusGaussForm hr hG S e he R a₀v a₁v n hn W) () :=
-  ofReal_fluctIntegral _ χ g _
+  (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).ofReal_integral hG χ
 
 /-- **The fluctuation part of the step functional**: the logarithm of the fluctuation integral,
 the total of the family `𝐄_fl = 𝖤 / N_X` of the fluctuation integral proper ([WL]
