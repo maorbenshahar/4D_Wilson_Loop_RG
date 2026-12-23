@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BorderedInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 
 /-!
@@ -10,6 +10,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeter
 
 ## Main statements
 
+* `LinearMap.toContinuousLinearMap_constrainedCovariance` identifies the covariance with the
+  block `ContinuousLinearMap.schurCovariance` of the inverse of `[[T, Q*], [Q, 0]]`.
 * `LinearMap.constrainedCovariance_eq_schurComplement` identifies the covariance for an
   onto constraint with the Schur complement along the range of its adjoint.
 * `LinearMap.constrainedCovariance_eq_ringInverse_compress` identifies the covariance with
@@ -18,7 +20,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeter
   `LinearMap.IsPositive.isGreatest_inner_constrainedCovariance` give positivity and the
   dual variational formula.
 * `LinearMap.blockFormInverse_sub` expands the constrained inverse for `T - K` exactly,
-  with the covariance for `T - K` in the term with two factors of `K`.
+  with the covariance for `T - K` in the term with two factors of `K`. It is the case
+  `P = Q*`, `R = 0` of `ContinuousLinearMap.schurInverse_sub`.
 
 ## Implementation notes
 
@@ -50,6 +53,15 @@ variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSp
 def constrainedCovariance (T : E →ₗ[𝕜] E) (Q : E →ₗ[𝕜] F) : E →ₗ[𝕜] E :=
   T⁻¹ʳ - T⁻¹ʳ ∘ₗ Q.adjoint ∘ₗ T.blockFormInverse Q ∘ₗ Q ∘ₗ T⁻¹ʳ
 
+/-- The constrained covariance is a block of the inverse of `[[T, Q*], [Q, 0]]`. -/
+theorem toContinuousLinearMap_constrainedCovariance (T : E →ₗ[𝕜] E) (Q : E →ₗ[𝕜] F) :
+    toContinuousLinearMap (T.constrainedCovariance Q) =
+      (toContinuousLinearMap T).schurCovariance (toContinuousLinearMap Q)
+        (toContinuousLinearMap Q.adjoint) 0 := by
+  rw [ContinuousLinearMap.schurCovariance, ← toContinuousLinearMap_blockFormInverse,
+    ← toContinuousLinearMap_ringInverse_eq_inverse]
+  rfl
+
 /-- For an onto constraint, `C_G` is the Schur complement of `G` along the range of `Q*`.
 The formula holds even for a singular compression by `schurComplement_range_of_injective`. -/
 theorem constrainedCovariance_eq_schurComplement (T : E →ₗ[𝕜] E) (hQ : Surjective Q) :
@@ -60,20 +72,18 @@ theorem constrainedCovariance_eq_schurComplement (T : E →ₗ[𝕜] E) (hQ : Su
 /-- The constrained covariance takes values in the kernel of the constraint. -/
 theorem comp_constrainedCovariance (hS : IsUnit (T.averageCovariance Q)) :
     Q ∘ₗ T.constrainedCovariance Q = 0 := by
-  ext x
-  have hx := LinearMap.congr_fun (Ring.mul_inverse_cancel _ hS) (Q (T⁻¹ʳ x))
-  rw [comp_apply, constrainedCovariance, LinearMap.sub_apply, map_sub, LinearMap.zero_apply,
-    sub_eq_zero]
-  exact hx.symm
+  apply toContinuousLinearMap.injective
+  have h := ContinuousLinearMap.comp_schurCovariance
+    (isInvertible_averageCovariance_toContinuousLinearMap hS)
+  rwa [← toContinuousLinearMap_constrainedCovariance, ContinuousLinearMap.zero_comp] at h
 
 /-- The constrained covariance annihilates the range of the adjoint constraint. -/
 theorem constrainedCovariance_comp_adjoint (hS : IsUnit (T.averageCovariance Q)) :
     T.constrainedCovariance Q ∘ₗ Q.adjoint = 0 := by
-  ext y
-  have h : T.blockFormInverse Q (Q (T⁻¹ʳ (Q.adjoint y))) = y :=
-    LinearMap.congr_fun (Ring.inverse_mul_cancel _ hS) y
-  simp only [constrainedCovariance, LinearMap.sub_apply, comp_apply, h, sub_self,
-    LinearMap.zero_apply]
+  apply toContinuousLinearMap.injective
+  have h := ContinuousLinearMap.schurCovariance_comp
+    (isInvertible_averageCovariance_toContinuousLinearMap hS)
+  rwa [← toContinuousLinearMap_constrainedCovariance, ContinuousLinearMap.comp_zero] at h
 
 /-- Applying the precision recovers the source modulo the range of the adjoint of `Q`. -/
 theorem self_constrainedCovariance_apply (hT : IsUnit T) (Q : E →ₗ[𝕜] F) (x : E) :
@@ -164,35 +174,14 @@ theorem blockFormInverse_sub (hT : IsUnit T) (hS : IsUnit (T.averageCovariance Q
       (T.blockFormInverse Q ∘ₗ Q ∘ₗ T⁻¹ʳ) ∘ₗ K ∘ₗ (T⁻¹ʳ ∘ₗ Q.adjoint ∘ₗ T.blockFormInverse Q) -
       (T.blockFormInverse Q ∘ₗ Q ∘ₗ T⁻¹ʳ) ∘ₗ K ∘ₗ (T - K).constrainedCovariance Q ∘ₗ K ∘ₗ
         (T⁻¹ʳ ∘ₗ Q.adjoint ∘ₗ T.blockFormInverse Q) := by
-  let U := T - K
-  let C := U.constrainedCovariance Q
-  let L := T.blockFormInverse Q ∘ₗ Q ∘ₗ T⁻¹ʳ
-  have hL (y : F) : L (Q.adjoint y) = y :=
-    LinearMap.congr_fun (Ring.inverse_mul_cancel _ hS) y
-  have hC (y : F) : C (Q.adjoint y) = 0 :=
-    LinearMap.congr_fun (constrainedCovariance_comp_adjoint hR) y
-  ext z
-  let x := T⁻¹ʳ (Q.adjoint (T.blockFormInverse Q z))
-  let y := U⁻¹ʳ (Q.adjoint (U.blockFormInverse Q z))
-  have hx : T x = Q.adjoint (T.blockFormInverse Q z) :=
-    LinearMap.congr_fun (Ring.mul_inverse_cancel _ hT) _
-  have hy : U y = Q.adjoint (U.blockFormInverse Q z) :=
-    LinearMap.congr_fun (Ring.mul_inverse_cancel _ hU) _
-  have hQx : Q x = z := LinearMap.congr_fun (Ring.mul_inverse_cancel _ hS) z
-  have hQy : Q y = z := LinearMap.congr_fun (Ring.mul_inverse_cancel _ hR) z
-  have hxy : y = x + C (K x) := by
-    have h : C (U x) = x - y := by
-      have hu : U⁻¹ʳ (U x) = x := LinearMap.congr_fun (Ring.inverse_mul_cancel _ hU) x
-      simp only [C, constrainedCovariance, LinearMap.sub_apply, comp_apply, hu, hQx, y]
-    rw [show U x = T x - K x from rfl, map_sub, hx, hC, zero_sub] at h
-    rw [← neg_sub y x, neg_inj] at h
-    exact sub_eq_iff_eq_add'.mp h.symm
-  have hLT : L (T y) = T.blockFormInverse Q z := by
-    have ht : T⁻¹ʳ (T y) = y := LinearMap.congr_fun (Ring.inverse_mul_cancel _ hT) y
-    simp only [L, comp_apply, ht, hQy]
-  have h := congrArg L hy
-  rw [show U y = T y - K y from rfl, map_sub, hLT, hL, hxy, map_add, map_add,
-    ← sub_sub] at h
-  exact h.symm
+  have h := ContinuousLinearMap.schurInverse_sub (K := toContinuousLinearMap K)
+    (isInvertible_toContinuousLinearMap hT)
+    (isInvertible_averageCovariance_toContinuousLinearMap hS)
+    (by simpa only [map_sub] using isInvertible_toContinuousLinearMap hU)
+    (by simpa only [map_sub] using isInvertible_averageCovariance_toContinuousLinearMap hR)
+  rw [← map_sub, ContinuousLinearMap.schurLift, ContinuousLinearMap.schurColift,
+    ← toContinuousLinearMap_constrainedCovariance, ← toContinuousLinearMap_blockFormInverse,
+    ← toContinuousLinearMap_blockFormInverse, ← toContinuousLinearMap_ringInverse_eq_inverse] at h
+  exact toContinuousLinearMap.injective h
 
 end LinearMap
