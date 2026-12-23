@@ -26,22 +26,22 @@ there the operators of the Core's pair are upstream's.
   plaquettes of the fine field on `W`.
 * `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.agreeCone_centresIn`: the same for a field with
   small plaquettes on `Ω_{J-1}` (`DomainSeq.HasSmallPlaquettes`) and a union `W ⊆ Ω_{J-1}`.
-* `DomainSeq.HasSmallPlaquettes.agreeCone_sitesWithBlocksIn` gives the agreement on the same
-  family of blocks used for the mean transports in `Core/PairMeanTransports.lean`.
+* `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.agreeCone_sitesWithBlocksIn` gives agreement
+  on the family of blocks used for the mean transports in `Core/PairMeanTransports.lean`.
 * `CoreLean.WilsonLoop.DomainSeq.agreeOnLayerCones_pairData`: for a field with the plaquettes of a
   regular field with a small constant, the two averages agree on the cones of the layers of the
   sequence, so that every operator of the Core's pair is the operator of upstream's holomorphic
   pair (`PairConcrete.G1_withAverages`, …).
 * `CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes`,
-  `stepData_pair_agreesWithHolomorphic_of_mem_regularFields`: at every field with the
-  plaquettes of `𝔘(α)` on `Ω_i`, `i ≤ n` (in particular of `𝔘(α)`), `α ≤ c₂`, and every
-  current, the averages of the pair of the old sequence
-  of the data of a step agree with upstream's on the cones of its layers.
+  `CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_mem_regularFields`
+  give agreement on the cones of the layers of the old sequence for every current and
+  every field with the plaquette bounds of `𝔘(α)` on `Ω_i`, `i ≤ n`, with `α ≤ c₂`.
 * `CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic_of_le`,
   `CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic`: at the background
   of a step, the averages of the pair of the old sequence agree with upstream's on the cones of its
-  layers (`PairConcrete.Data.AgreesWithHolomorphic`), with the number `α` of the mean transports;
-  `stepBackgroundData_pair_hasMeanTransports_and_agrees` gives both at once.
+  layers (`PairConcrete.Data.AgreesWithHolomorphic`), with the number `α` of the mean transports.
+* `CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_and_agrees` gives
+  the mean transports and agreement together.
 
 ## Implementation notes
 
@@ -172,19 +172,22 @@ theorem HasSmallPlaquettes.agreeCone_centresIn (hr : G.IsLogRadius r) {U : GFiel
 
 omit [NeZero R] in
 variable {D} in
-/-- For a union of cells in `Ω_{J-1}`, the averages agree on the sites whose blocks lie
-in the union (Core, `lem:average-domain`(i), `prop:regular-averages`(ii), `lem:layer-bonds`). -/
+/-- **Agreement of the averages on sites whose blocks lie in a union of cells**
+(Core, `lem:average-domain`(i), `prop:regular-averages`(ii)). Suppose the plaquettes of the
+fine field `U` with corners in `Ω_{J-1}` are at most `α (a₀/a_{J-1})²`, with `0 ≤ α ≤ c₂`
+(`regAvgSmallConst`). For any union `W ⊆ Ω_{J-1}` of cells of `T^{(J)}`, `J ≤ k`, the sites
+whose blocks lie in `W` form a cone of agreement through `J` of the Core's iterated averages
+and upstream's holomorphic averages. For the blocks of a layer bond, `agreeOnLayerCones_pairData`
+obtains the inclusion `hWΩ` from `lem:layer-bonds`(ii). -/
 theorem HasSmallPlaquettes.agreeCone_sitesWithBlocksIn (hr : G.IsLogRadius r) {U : GField G S.size}
     {α : ℝ} {J : ℕ} (hU : D.HasSmallPlaquettes (J - 1) U α) (hα : 0 ≤ α)
     (hc : α ≤ regAvgSmallConst G r S.L) (hJ : J ≤ S.k) {W : Finset (Site S.size)}
     (hW : (S.cells J hJ).IsUnion W) (hWΩ : W ⊆ D.Ω (J - 1)) :
     AgreeCone S.blockRadius S.mT S.k (Average.InBall r) (fun _ ↦ True) Average.logU
       (fun W ↦ LogM (W : Mat)) (U.toConfig.cast S.size_eq_nn) J
-      (sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W)) where
-  isBlockClosed := isBlockClosed_sitesWithBlocksIn _ _ _
-  Mpow_eq l hl b hb := by
-    rw [← Scales.centresIn_eq_sitesWithBlocksIn hJ hW hl.le] at hb
-    exact (hU.agreeCone_centresIn hr hα hc hJ hW hWΩ).Mpow_eq l hl b hb
+      (sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W)) :=
+  (hU.agreeCone_centresIn hr hα hc hJ hW hWΩ).congr_family fun _ hl ↦
+    Scales.centresIn_eq_sitesWithBlocksIn hJ hW hl
 
 /-- **The Core's averages agree with upstream's on the cones of the layers** (Core,
 `def:average`, `lem:average-domain`(i), `prop:regular-averages`(ii), `lem:layer-bonds`): for a

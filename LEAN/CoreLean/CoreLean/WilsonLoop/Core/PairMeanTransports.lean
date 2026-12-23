@@ -31,15 +31,16 @@ domain `𝒪_c` of the average (`lem:average-domain`(i), with `c₂ ≤ α_M`).
 
 ## Main statements
 
-* `Scales.centresIn_eq_sitesWithBlocksIn` identifies the centres in a union of cells with
-  the sites whose blocks lie in that union.
+* `CoreLean.WilsonLoop.Scales.centresIn_eq_sitesWithBlocksIn` identifies the centres in a
+  union of cells with the sites whose blocks lie in that union.
 * `CoreLean.WilsonLoop.Scales.isBlockClosed_centresIn`: for a union `W` of cells of `T^{(J)}`,
   the sets `centresIn W l`, `l ≤ J`, are closed under the blocks (`IsBlockClosed`).
 * `CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_centresIn`: the plaquettes of a field of `T^{(j)}`
   whose corners are centres in `W` are those of upstream's configuration with corners in
   `centresIn W j`.
-* `Scales.plaqBoundHS_Mpow_sitesWithBlocksIn` bounds the plaquettes at every order below `J`
-  on the sites whose blocks lie in the union.
+* `CoreLean.WilsonLoop.Scales.plaqBoundHS_Mpow_centresIn` and
+  `CoreLean.WilsonLoop.Scales.plaqBoundHS_Mpow_sitesWithBlocksIn` bound the plaquettes of the
+  averages at every order below `J` on a union of cells of order `J`.
 * `CoreLean.WilsonLoop.Scales.meanTransportsConeBond_of_plaqDev_le`,
   `CoreLean.WilsonLoop.Scales.meanTransportsConeSite_of_plaqDev_le`: the cone conditions below a
   union of cells of `T^{(J)}` on which the plaquettes of the fine field are at most
@@ -122,11 +123,9 @@ for a union `W` of cells of `T^{(J)}`, `J ≤ k`, and `l < J`, the block `B(L y)
 `h = (L - 1)/2` of a site `y` of `T^{(l+1)}` whose centre lies in `W` consists of sites of
 `T^{(l)}` whose centres lie in `W`. -/
 theorem isBlockClosed_centresIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
-    (hW : (S.cells J hJ).IsUnion W) : IsBlockClosed J (S.centresIn W) := by
-  intro j hj y hy
-  rw [centresIn_eq_sitesWithBlocksIn hJ hW (Nat.succ_le_of_lt hj)] at hy
-  rw [centresIn_eq_sitesWithBlocksIn hJ hW hj.le]
-  exact isBlockClosed_sitesWithBlocksIn S.torusSeqDom _ J j hj y hy
+    (hW : (S.cells J hJ).IsUnion W) : IsBlockClosed J (S.centresIn W) :=
+  (isBlockClosed_sitesWithBlocksIn S.torusSeqDom _ J).congr fun _ hj ↦
+    (centresIn_eq_sitesWithBlocksIn hJ hW hj).symm
 
 /-- The sites of upstream's lattice `T^{(j)}` whose centres lie in `W` are the transports of the
 sites of `T^{(j)}` of `S` whose centres lie in `W`. -/
@@ -239,19 +238,22 @@ theorem plaqBoundHS_Mpow_centresIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J 
       (by omega) p hp
 
 include hr in
-/-- The plaquette bound on the blocks read by the mean transports (Core,
-`prop:regular-averages`(ii), `lem:moved-transports`(iii)). -/
+/-- **The plaquettes of the averages on sites whose blocks lie in a union of cells**
+(Core, `prop:regular-averages`(ii)). Let `W` be a union of cells of `T^{(J)}`, `J ≤ k`. If the
+plaquettes of the fine field `V` with corners in `W` are at most `a (a₀/a_{J-1})²`, with
+`0 ≤ a ≤ c₂` (`regAvgSmallConst`), then for every `l < J` the plaquettes of `M^l(V)` whose
+corners have their order-`l` blocks in `W` are at most `2a`. This supplies the plaquette
+bound used in `lem:moved-transports`(iii) when `2a` meets its smallness condition. -/
 theorem plaqBoundHS_Mpow_sitesWithBlocksIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
     (hW : (S.cells J hJ).IsUnion W) {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
-    (hα : 2 * a ≤ meanTransportConst G r S.L)
+    (hc : a ≤ regAvgSmallConst G r S.L)
     (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W →
       (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (J - 1)) ^ 2) :
     ∀ l < J, PlaqBoundHS (Mpow S.blockRadius S.mT S.k (Average.InBall r) Average.logU
       (V.cast S.size_eq_nn).toConfig l)
-      (sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W) l) (2 * a) := by
-  intro l hl
-  rw [← centresIn_eq_sitesWithBlocksIn hJ hW hl.le]
-  exact plaqBoundHS_Mpow_centresIn hr hJ hW ha (le_regAvgSmallConst_of_two_mul_le hα) hV hl
+      (sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W) l) (2 * a) :=
+  fun _ hl ↦ centresIn_eq_sitesWithBlocksIn hJ hW hl.le ▸
+    plaqBoundHS_Mpow_centresIn hr hJ hW ha hc hV hl
 
 include hr in
 /-- **The cone condition of `Q_J` below a union of cells** (Core, `lem:moved-transports`(iii) and
@@ -274,7 +276,7 @@ theorem meanTransportsConeBond_of_plaqDev_le {W : Finset (Site S.size)} {J : ℕ
   exact meanTransportsConeBond_of_plaqBoundHS _ _ _ hJ _
     (isBlockClosed_sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W) J)
     (fun _ hl ↦ S.isGaugeField_Mpow hr V (by omega))
-    (plaqBoundHS_Mpow_sitesWithBlocksIn hr hJ hW ha hα hV)
+    (plaqBoundHS_Mpow_sitesWithBlocksIn hr hJ hW ha (le_regAvgSmallConst_of_two_mul_le hα) hV)
     (fun _ _ ↦ by positivity) (fun _ _ ↦ mul_le_one_of_le_meanTransportConst' hα)
     (fun _ _ ↦ inBall_of_le_regAvgSmallConst (le_regAvgSmallConst_of_two_mul_le hα)) J le_rfl κ y
     hy hy'
@@ -297,7 +299,7 @@ theorem meanTransportsConeSite_of_plaqDev_le {W : Finset (Site S.size)} {J : ℕ
   exact meanTransportsConeSite_of_plaqBoundHS _ _ _ _
     (isBlockClosed_sitesWithBlocksIn S.torusSeqDom (Site.cast S.size_eq_nn '' ↑W) J)
     (fun _ hl ↦ S.isGaugeField_Mpow hr V (by omega))
-    (plaqBoundHS_Mpow_sitesWithBlocksIn hr hJ hW ha hα hV)
+    (plaqBoundHS_Mpow_sitesWithBlocksIn hr hJ hW ha (le_regAvgSmallConst_of_two_mul_le hα) hV)
     (fun _ _ ↦ mul_le_one_of_le_meanTransportConst' hα) J le_rfl y hy
 
 end Scales
