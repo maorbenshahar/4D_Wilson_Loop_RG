@@ -75,18 +75,8 @@ theorem eventually_isRealUnitAverage_levelUnitData {E : Type*} [TopologicalSpace
     (h1 : U p₀ = 1) (hG : ∀ᶠ p in 𝓝 p₀, LatticeKappa.IsGField G (U p)) :
     ∀ᶠ p in 𝓝 p₀, IsRealUnitAverage G P.r (P.chainScales n m).L
       (P.levelUnitData n m j hj (U p)).config (P.levelSets n m j hj).coarse := by
-  classical
-  let V : E → GField G (P.chainScales n m).size := fun p ↦
-    if h : LatticeKappa.IsGField G (U p) then GField.ofConfig (U p) h else 1
-  have he : (fun p ↦ (V p).toConfig) =ᶠ[𝓝 p₀] U :=
-    hG.mono fun p hp ↦ by simp only [V, hp, ↓reduceDIte, GField.toConfig_ofConfig]
-  have hV : Tendsto V (𝓝 p₀) (𝓝 1) := by
-    have h0 : V p₀ = 1 := GField.toConfig_injective (he.self_of_nhds.trans h1)
-    rw [← h0]
-    apply GField.ContinuousFamilyAt.continuousAt
-    apply Config.continuousFamilyAt_iff_tendsto.mpr
-    rw [h0, GField.toConfig_one]
-    exact (hU.tendsto h1).congr' he.symm
+  obtain ⟨V, he, hV⟩ := GField.exists_tendsto_of_eventually_isGField (V₀ := 1)
+    (hU.tendsto h1) hG
   obtain ⟨β, hβ, hreal⟩ := DomainSeq.exists_isRealUnitAverage_stepData (N := N) P.isLogRadius
     G.lieInput_of_compactSpace (P.chainScales n m).L
   have hK : P.K.Fits (P.levelTorus n m j hj) :=

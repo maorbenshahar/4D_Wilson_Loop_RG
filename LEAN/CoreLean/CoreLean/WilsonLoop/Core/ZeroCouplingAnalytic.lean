@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
+import CoreLean.WilsonLoop.Lattice.ConfigTopology
 
 /-!
 # The functionals `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` of the levels are analytic at `B = 0`
@@ -278,8 +279,9 @@ the step at `U(p)` (`levelUnitData`) on the functions `x` on `𝖻^*(𝕋)` with
 analytic at `p₀`.
 
 This is the case of `exists_analyticAt_unitRealForm_torusUnitData` on the torus of the level, at
-the field `1 ∈ 𝔘(0)` (`one_mem_regularFields`), applied to the family changed to `1` off a
-neighbourhood of `p₀`; the star bonds `𝖻^*(𝕋)` are `𝖻^*(𝒪) ∩ Λ^{(j)}_b` for `Λ` the whole torus.
+the field `1 ∈ 𝔘(0)` (`one_mem_regularFields`), applied to a lift of the family to gauge fields
+(`GField.exists_tendsto_of_eventually_isGField`). The star bonds `𝖻^*(𝕋)` are
+`𝖻^*(𝒪) ∩ Λ^{(j)}_b` for `Λ` the whole torus.
 It rests on upstream's holomorphy of the entries of its matrix `GamV`
 (`CoreLean.RetainedUnit.pair_entry_analytic`). -/
 theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
@@ -295,15 +297,10 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
     G.lieInput_of_compactSpace L
   refine eventually_regime_iff.2 ⟨1, one_pos, Mc,
     fun P _ hMc n m _ j hj E _ _ U₁ p₀ hUG₁ h1₁ hU₁ x ↦ ?_⟩
-  classical
-  let U : E → Config N (P.chainScales n m).size := fun p ↦
-    if ∀ σ w, U₁ p σ w ∈ G.carrier then U₁ p else 1
-  have hUU : U =ᶠ[𝓝 p₀] U₁ := hUG₁.mono fun p hp ↦ by simp only [U, hp, forall_const, ↓reduceIte]
-  have hUG : ∀ p σ w, U p σ w ∈ G.carrier := fun p σ w ↦ by
-    by_cases hp : ∀ σ w, U₁ p σ w ∈ G.carrier
-    · simp only [U, hp, forall_const, ↓reduceIte]
-    · simp only [U, hp, ↓reduceIte]
-      exact G.carrier.one_mem
+  obtain ⟨V, hUU, -⟩ := GField.exists_tendsto_of_eventually_isGField (G := G) (V₀ := 1)
+    (Config.AnalyticFamilyAt.tendsto hU₁ h1₁) hUG₁
+  let U := fun p ↦ (V p).toConfig
+  change U =ᶠ[𝓝 p₀] U₁ at hUU
   have h1 : U p₀ = 1 := hUU.self_of_nhds.trans h1₁
   have hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : Mat))) p₀ := fun σ w ↦
     (hU₁ σ w).congr (hUU.mono fun p hp ↦ by simp only [hp])
@@ -312,7 +309,6 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
     this.congr (hUU.mono fun p hp ↦ by simp only [hp])
   obtain ⟨a, ha, H⟩ := H P.isLogRadius
   -- the family as gauge fields, through `1`, regular with the constant `0`
-  let V : E → GField G (P.chainScales n m).size := fun p σ w ↦ ⟨U p σ w, hUG p σ w⟩
   have hV₀ : SupportField.restrict Finset.univ (V p₀) ∈
       regularFields (P.levelTorus n m j hj) Finset.univ G.lieInput_of_compactSpace 0 := by
     rw [show V p₀ = 1 from GField.toConfig_injective h1]
@@ -320,11 +316,9 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
   have hMα : (((P.chainScales n m).L ^ P.e : ℕ) : ℝ) * 0 ≤ a := by
     rw [mul_zero]
     exact ha.le
-  have hVU : ∀ p, (V p).toConfig = U p := fun _ ↦ rfl
   have h := H (S := P.chainScales n m) rfl (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R)
     (Nat.succ_le_succ hj) P.twentySeven_le_R hMc le_rfl hMα (V p₀) hV₀
     (U := V) rfl hU
-  simp only [hVU] at h
   -- the sets and the data of the level are those of the step `j + 1` of the torus of the level
   have e1 : P.levelSets n m j hj = (DomainSeq.torus (P.chainScales n m) P.e
       Scales.le_mT_torusChain P.R (j + 1) (Nat.succ_le_succ hj)).stepCoordinateSets j
@@ -333,6 +327,7 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
       (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.r j (Nat.succ_le_succ hj) (U p) :=
     fun _ ↦ rfl
   simp only [e2]
+  dsimp only [U]
   revert x
   rw [e1]
   exact h

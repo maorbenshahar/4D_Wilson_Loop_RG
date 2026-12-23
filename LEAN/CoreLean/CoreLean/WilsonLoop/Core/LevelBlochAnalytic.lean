@@ -63,7 +63,8 @@ namespace ZeroCouplingSetting
 variable (P : ZeroCouplingSetting G L) (n m : ℕ)
 
 /-- **The chosen Landau configuration at zero is trivial** on every torus
-(Core `thm:background-field`(ii), `eq:moved-minimiser`). -/
+(Core `thm:background-field`(ii), `eq:moved-minimiser`). In the regime this follows from the
+Landau family of the Core. Where no family exists, the chosen field is zero by definition. -/
 @[simp]
 theorem chainLandauConfig_zero : P.chainLandauConfig n m 0 = 1 := by
   set D := P.chainTorus n m
@@ -79,7 +80,8 @@ theorem chainLandauConfig_zero : P.chainLandauConfig n m 0 = 1 := by
 
 /-- **The chosen Landau configuration is real analytic at zero** on every torus
 (Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). The rows of the real
-field depend linearly on it, and the Landau field is holomorphic in those rows. -/
+field depend linearly on it. The field of the Core is holomorphic in those rows in the regime,
+and the zero field chosen where no family exists is holomorphic as well. -/
 theorem analyticAt_chainLandauConfig : Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0 := by
   set D := P.chainTorus n m
   have han : AnalyticAt ℂ (trivialLandauField D.toSeqDom G.lieInput_of_compactSpace) 0 := by
