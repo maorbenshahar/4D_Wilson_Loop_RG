@@ -1,4 +1,4 @@
-import CoreLean.GridQData
+import CoreLean.GridQLayer
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
 import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
 import CoreLean.WilsonLoop.Core.BondStencilCovariance
@@ -23,7 +23,7 @@ import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 
 ## Implementation notes
 
-Use `GridMaps.Qcomp_agree₂` to read a whole row on a reference torus, including
+Use `GridMaps.Qcomp_agree` to read a whole row on a reference torus, including
 the dependence of every step on the successive averaged configurations.
 Both the input form and the configuration are read on the fine lattice.
 At zero the composite symbol in the units of the levels carries the factor
@@ -117,8 +117,7 @@ theorem isDecimatedBondLocalStencil_bareLevelLayerAverage (hj : j ≤ n)
     (hm : 2 * (7 * ((L - 1) / 2) + 2) < (P.chainScales n m).cellNum (n + 1))
     (hm' : 2 * (7 * ((L - 1) / 2) + 2) < (P.chainScales n m').cellNum (n + 1))
     (hc : 2 * (radL ((L - 1) / 2) j (L ^ (n + 1 - j)) + L ^ (n + 1)) <
-      (P.chainScales n m').cellNum (n + 1))
-    (hf : 2 * radL ((L - 1) / 2) j (L ^ (n + 1 - j)) < P.levelSize n m' 0) :
+      (P.chainScales n m').cellNum (n + 1)) :
     IsDecimatedBondLocalStencil (P.towerBondChart n m 0 (Nat.zero_le _))
       (P.levelBondChart n m j hj) id (P.towerTranslationHom n m 0)
       ZMod.piValMinAbs Prod.fst (fun x ↦ ZMod.piValMinAbs x.2)
@@ -135,18 +134,23 @@ theorem isDecimatedBondLocalStencil_bareLevelLayerAverage (hj : j ≤ n)
   intro b f a d g hg
   let b' := fun x : Fin 4 × Site (P.levelSize n m' 0) ↦
     b (x.1, ofs (P.towerTranslationHom n m 0 a) (ZMod.piValMinAbs x.2))
+  have hf : 2 * radL ((L - 1) / 2) j (L ^ (n + 1 - j)) < P.levelSize n m' 0 := by
+    rw [← P.pow_mul_cellNum_eq_levelSize n m' 0 (Nat.zero_le _)]
+    exact lt_of_lt_of_le (by omega : _ < (P.chainScales n m').cellNum (n + 1))
+      (Nat.le_mul_of_pos_left _ (pow_pos P.odd_L.pos _))
   have he (v : Fin 4 → ℤ) (hv : ∀ i, |v i| ≤
       (radL ((L - 1) / 2) j (L ^ (n + 1 - j)) : ℤ)) :
       ZMod.piValMinAbs (fun i ↦ (v i : ZMod (P.levelSize n m' 0))) = v :=
     ZMod.piValMinAbs_intCast_of_two_mul_abs_lt fun i ↦ by have := hv i; omega
   have ht := hj.trans n.le_succ
-  have hQ := Qcomp_agree₂ (P.chainScales n m).blockRadius (P.chainScales n m').blockRadius rfl
+  have hQ := Qcomp_agree (P.chainScales n m).blockRadius
     (Average.InBall P.r) Average.logU
     (expField h𝔤 1 b).toConfig (expField h𝔤 1 b').toConfig
     (LieSpace.valForm1L2 h𝔤 _ f) (LieSpace.valForm1L2 h𝔤 _ g) j (hs m hm) (hs m' hm') j
     (P.le_chainScales_k m ht) (P.le_chainScales_k m' ht) le_rfl
     (P.towerTranslationHom n m j a) (P.towerTranslationHom n m' j 0) (L ^ (n + 1 - j))
-  rw [P.upN_towerTranslationHom ht, P.upN_towerTranslationHom ht] at hQ
+  rw [P.upN_towerTranslationHom ht] at hQ
+  erw [P.upN_towerTranslationHom (m := m') ht] at hQ
   simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap', levelLayerAverageAt_apply]
   apply congrArg (LieSpace.proj _)
   symm
@@ -246,13 +250,10 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : 
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
   let R := radL ((L - 1) / 2) j (L ^ (n + 1 - j))
   have hK := P.tendsto_chainScales_cellNum n (n + 1)
-  have hN : Tendsto (fun m ↦ P.levelSize n m 0) atTop atTop := by
-    simpa only [Scales.cellNum_eq_nn (Nat.zero_le _)] using P.tendsto_chainScales_cellNum n 0
   have hlarge := hK.eventually_gt_atTop (2 * (7 * ((L - 1) / 2) + 2))
-  obtain ⟨m', hm', hc, hf⟩ := (hlarge.and ((hK.eventually_gt_atTop (2 * (R + L ^ (n + 1)))).and
-    (hN.eventually_gt_atTop (2 * R)))).exists
+  obtain ⟨m', hm', hc⟩ := (hlarge.and (hK.eventually_gt_atTop (2 * (R + L ^ (n + 1))))).exists
   have hS := hlarge.mono fun m hm ↦ P.isDecimatedBondLocalStencil_bareLevelLayerAverage
-    (m := m) (m' := m') hj hm hm' hc hf
+    (m := m) (m' := m') hj hm hm' hc
   obtain ⟨q, hcont, hper, hq⟩ := P.exists_hasFibreSymbol_levelLayerAverageAt_one n j hj
   refine ⟨{ f₀ := q, g₁ := _, g₁' := _, g₁₀ := _, g₂ := _ }, {
     isComplexification_left := fun m ↦ isComplexification_bondTranslationRep
