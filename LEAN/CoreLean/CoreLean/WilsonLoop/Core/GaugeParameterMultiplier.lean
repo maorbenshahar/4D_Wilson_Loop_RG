@@ -112,24 +112,20 @@ local notation "𝔤ᶜ" => G.lieCSubmodule lie
 
 variable {n m : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-/-- **`‖Dφ_Y‖₂ ≤ ‖Y‖₂`** (proof of Supplement `S-prop:top-level`) for `φ_Y = (DᵀD + P₀)⁻¹ Dᵀ Y` at
-`U = 1` and a Bloch field `Y` at a momentum off the coset `ℤp`. -/
+/-- **`‖Dφ_Y‖₂ ≤ ‖Y‖₂`** (proof of Supplement `S-prop:top-level`) for the gauge parameter
+`φ_Y = (DᵀD + P₀)⁻¹ Dᵀ Y` at `U = 1` (`cosetLevelGaugeParameter`) and a Bloch field `Y` at a
+momentum off the coset `ℤp`, in the units of any level `j`. -/
 theorem sum_norm_sq_extendHom_bondGradient_gaugeParameter_le
     {q₀ q : Site ((P.chainScales n m).cellNum (n + 1))} (hq : q ∉ AddSubgroup.zmultiples q₀)
-    (f : 𝔤ᶜ →ₗ[ℂ] E) {Y : Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ}
+    (j : ℕ) (f : 𝔤ᶜ →ₗ[ℂ] E) {Y : Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ}
     (hY : Y ∈ (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
       (Fin 4 × Site (P.levelSize n m 0))).isotypic (planeWave q)) :
     ∑ b, ‖f ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (P.chainLevelGaugeAction n m 1 0 ∘ₗ
-          (P.chainCosetGhostOperator n m (AddMonoidHom.id _) (planeWave q₀) 1)⁻¹ʳ ∘ₗ
-            (P.chainLevelGaugeAction n m 1 0).adjoint) Y b)‖ ^ 2 ≤
+        (P.levelUnitGaugeAction n m 1 j ∘ₗ
+          P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 j) Y b)‖ ^ 2 ≤
       ∑ b, ‖f (Y b)‖ ^ 2 := by
-  rw [RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))),
-    RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))), RealForm.extendHom_self]
-  simp only [LinearMap.comp_apply]
-  rw [P.extendHom_adjoint_chainLevelGaugeAction_one_apply,
-    P.extendHom_chainLevelGaugeAction_one_apply]
+  rw [P.extendHom_levelUnitGaugeAction_comp_cosetLevelGaugeParameter_one_apply]
   simp only [← bondGradient_comp f]
   let : InnerProductSpace ℝ E := InnerProductSpace.complexToReal
   refine sum_norm_sq_bondGradient_le_of_bondDivergence_eq (funext fun x ↦ ?_)
@@ -138,10 +134,10 @@ theorem sum_norm_sq_extendHom_bondGradient_gaugeParameter_le
     P.bondDivergence_bondGradient_extend_ringInverse_chainCosetGhostOperator_one hq
       (P.extend_ringInverse_bondDivergence_mem_isotypic _ hY)]
 
-/-- **`‖φ_Y‖₂ ≤ (π/2) d(p')⁻¹ L^{n+1} ‖Y‖₂`** (proof of Supplement
-`S-prop:top-level`, the term `H^*K'C_GK'H`) for
-`φ_Y = (DᵀD + P₀)⁻¹ Dᵀ Y` at `U = 1` and a Bloch field `Y` at a momentum `p'` off the coset `ℤp`;
-the factor `L^{n+1}` is the inverse spacing of the fine lattice in the units of the top one. -/
+/-- **`‖φ_Y‖₂ ≤ (π/2) d(p')⁻¹ ‖Y‖₂`** (proof of Supplement `S-prop:top-level`, the term
+`H^*K'C_GK'H`) for the gauge parameter `φ_Y = (DᵀD + P₀)⁻¹ Dᵀ Y` at `U = 1`
+(`cosetLevelGaugeParameter`), in the units of the top lattice, and a Bloch field `Y` at a momentum
+`p'` off the coset `ℤp`. -/
 theorem sqrt_sum_norm_sq_extendHom_gaugeParameter_le
     {q₀ q : Site ((P.chainScales n m).cellNum (n + 1))} (hq : q ∉ AddSubgroup.zmultiples q₀)
     (f : 𝔤ᶜ →ₗ[ℂ] E) {Y : Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ}
@@ -149,24 +145,15 @@ theorem sqrt_sum_norm_sq_extendHom_gaugeParameter_le
       (Fin 4 × Site (P.levelSize n m 0))).isotypic (planeWave q)) :
     √(∑ x, ‖f ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
         (cellForm (Site (P.levelSize n m 0)))
-        ((P.chainCosetGhostOperator n m (AddMonoidHom.id _) (planeWave q₀) 1)⁻¹ʳ ∘ₗ
-          (P.chainLevelGaugeAction n m 1 0).adjoint) Y x)‖ ^ 2) ≤
-      Real.pi / 2 * (momentumDist (torusMomentum q))⁻¹ *
-        ((L : ℝ) ^ (n + 1) * √(∑ b, ‖f (Y b)‖ ^ 2)) := by
-  have hD := P.sum_norm_sq_extendHom_bondGradient_gaugeParameter_le hq f hY
-  rw [RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0)))] at hD
-  set φ := (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
-    (cellForm (Site (P.levelSize n m 0)))
-    ((P.chainCosetGhostOperator n m (AddMonoidHom.id _) (planeWave q₀) 1)⁻¹ʳ ∘ₗ
-      (P.chainLevelGaugeAction n m 1 0).adjoint) Y with hφ
-  simp only [LinearMap.comp_apply, ← hφ, P.extendHom_chainLevelGaugeAction_one_apply,
-    ← bondGradient_comp f] at hD
-  have hmem : φ ∈ (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
-      (Site (P.levelSize n m 0))).isotypic (planeWave q) := by
-    rw [hφ, RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))),
-      RealForm.extendHom_self, LinearMap.comp_apply,
-      P.extendHom_adjoint_chainLevelGaugeAction_one_apply]
-    exact P.extend_ringInverse_bondDivergence_mem_isotypic _ hY
+        (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) Y x)‖ ^ 2) ≤
+      Real.pi / 2 * (momentumDist (torusMomentum q))⁻¹ * √(∑ b, ‖f (Y b)‖ ^ 2) := by
+  have hD := P.sum_norm_sq_extendHom_bondGradient_gaugeParameter_le hq (n + 1) f hY
+  rw [P.extendHom_levelUnitGaugeAction_comp_cosetLevelGaugeParameter_one_apply] at hD
+  rw [P.extendHom_cosetLevelGaugeParameter_one_apply]
+  have hmem := P.extend_ringInverse_bondDivergence_mem_isotypic (planeWave q₀) hY
+  set φ := (cellForm (Site (P.levelSize n m 0))).extend
+    (P.chainCosetGhostOperator n m (AddMonoidHom.id _) (planeWave q₀) 1)⁻¹ʳ (bondDivergence 𝔤ᶜ Y)
+  simp only [← bondGradient_comp f] at hD
   have hB := sum_norm_sub_one_sq_mul_sum_norm_sq_le (r := L ^ (n + 1))
     (c := fun μ ↦ planeWave q (Pi.single μ 1)) (f := fun x ↦ f (φ x)) (fun μ x ↦ by
       have h : φ (Pi.single μ 1 +ᵥ x) = planeWave q (Pi.single μ 1) • φ x :=
@@ -187,13 +174,23 @@ theorem sqrt_sum_norm_sq_extendHom_gaugeParameter_le
     momentumDist_torusMomentum_pos_iff.2 fun h0 ↦ hq (h0 ▸ zero_mem _)
   have hc : 0 < 4 / Real.pi ^ 2 * momentumDist (torusMomentum q) ^ 2 := by positivity
   rw [hs] at hB
-  refine Real.sqrt_le_iff.2 ⟨by positivity, le_of_mul_le_mul_left ?_ hc⟩
-  calc _ ≤ Del0 (torusMomentum q).ofLp * ∑ x, ‖f (φ x)‖ ^ 2 := by
+  have hL : 0 < (L : ℝ) ^ (n + 1) := P.L_pow_pos _
+  refine Real.sqrt_le_iff.2 ⟨by positivity, le_of_mul_le_mul_left ?_ (mul_pos (pow_pos hL 2) hc)⟩
+  have hs' : ∑ x, ‖f ((((L : ℝ) ^ (n + 1))⁻¹ • φ) x)‖ ^ 2 =
+      (((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ * ∑ x, ‖f (φ x)‖ ^ 2 := by
+    rw [mul_sum]
+    refine sum_congr rfl fun x _ ↦ ?_
+    rw [Pi.smul_apply, LinearMap.map_smul_of_tower, norm_smul, mul_pow, Real.norm_of_nonneg
+      (inv_nonneg.2 hL.le), inv_pow]
+  calc _ = 4 / Real.pi ^ 2 * momentumDist (torusMomentum q) ^ 2 * ∑ x, ‖f (φ x)‖ ^ 2 := by
+        rw [hs']
+        field_simp
+    _ ≤ Del0 (torusMomentum q).ofLp * ∑ x, ‖f (φ x)‖ ^ 2 := by
         gcongr
         exact four_div_pi_sq_mul_momentumDist_sq_le_Del0_ofLp _
     _ ≤ ((L ^ (n + 1) : ℕ) : ℝ) ^ 2 * ∑ b, ‖f (Y b)‖ ^ 2 := hB.trans (by gcongr)
     _ = _ := by
-        rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
+        rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
         push_cast
         field_simp
         ring

@@ -40,7 +40,8 @@ product spaces are `RealForm.averageCovariance` and `RealForm.blockFormInverse`
 
 * `LinearMap.IsPositive.isUnit_averageCovariance`, `LinearMap.IsPositive.isUnit_blockFormInverse`:
   they are invertible for `T` positive definite and `Q` onto.
-* `LinearMap.averageCovariance_smul`, `LinearMap.blockFormInverse_smul`: the scaling of `T`.
+* `LinearMap.averageCovariance_smul`, `LinearMap.blockFormInverse_smul`,
+  `LinearMap.constrainedMinimiser_smul`: the scaling of `T`.
 * `LinearMap.IsPositive.isLeast_inner_blockFormInverse`: **the constrained minimum**.
 
 ## Implementation notes
@@ -155,6 +156,13 @@ def constrainedMinimiser (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F) : F →ₗ[
 theorem constrainedMinimiser_apply (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F) (z : F) :
     constrainedMinimiser T Q z = T⁻¹ʳ (Q.adjoint (T.blockFormInverse Q z)) :=
   rfl
+
+/-- **The constrained minimiser does not see the scale of the form**: that for `c T` is that for
+`T`, `c ≠ 0`. -/
+theorem constrainedMinimiser_smul {c : ℝ} (hc : c ≠ 0) (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F) :
+    constrainedMinimiser (c • T) Q = constrainedMinimiser T Q := by
+  rw [constrainedMinimiser, Ring.inverse_smul hc, blockFormInverse_smul hc, comp_smul, comp_smul,
+    smul_comp, smul_smul, mul_inv_cancel₀ hc, one_smul, constrainedMinimiser]
 
 /-- The constrained minimiser is a right inverse of the constraint: `Q (constrainedMinimiser T Q z)
 = z`, for `T` positive definite and `Q` onto. -/

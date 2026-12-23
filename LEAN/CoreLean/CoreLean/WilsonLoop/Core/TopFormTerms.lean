@@ -41,7 +41,8 @@ four groups, as functions of the configuration, and proves that they are analyti
 
 * `ZeroCouplingSetting.inner_levelLandauCorrection_self`: `⟨A, Δ'_π A⟩ = ⟨X(A), J⟩`, the form by
   which Core defines `Δ'_π`.
-* `ZeroCouplingSetting.levelLandauPrecision_one`: at `U = 1`, `G⁻¹ = Δ_𝖺(1)`.
+* `ZeroCouplingSetting.levelLandauPrecision_one`, `levelLandauMinimiser_one`: at `U = 1`,
+  `G⁻¹ = Δ_𝖺(1)`, and `H` is its minimiser.
 * `ZeroCouplingSetting.analyticAt_levelAnalyticTerm_apply`,
   `analyticAt_cosetLevelCurrentTerm_apply`, `analyticAt_cosetLevelQuadraticTerm_apply`,
   `analyticAt_cosetLevelMixedTerm_apply`: the terms are analytic along analytic families of
@@ -282,6 +283,14 @@ theorem levelLandauPrecision_one :
     mul_comm j 2, mul_inv_cancel₀ (P.L_pow_pos _).ne', levelLandauPrecision, levelUnitCurrent_one,
     levelLandauCorrection_zero, sub_zero, P.chainGaugeInvariantHessian_one_eq_levelHessian,
     ← pow_mul, mul_comm j 2, levelUnitGaugeAction, towerConfig_one]
+
+/-- **At `U = 1` the minimiser `H` is that of the units of the chain**: it does not see the scale of
+the form (`LinearMap.constrainedMinimiser_smul`). -/
+theorem levelLandauMinimiser_one :
+    P.levelLandauMinimiser n m 1 j =
+      (P.levelDeltaAOne n m j).constrainedMinimiser (seqComp (P.chainLevelStep n m 1) j) := by
+  rw [levelLandauMinimiser, levelLandauPrecision_one,
+    constrainedMinimiser_smul (pow_ne_zero 2 (P.L_pow_pos j).ne')]
 
 /-- `G⁻¹` is invertible at `U = 1`. -/
 theorem isUnit_levelLandauPrecision_one (hj : j ≤ n + 1) :
