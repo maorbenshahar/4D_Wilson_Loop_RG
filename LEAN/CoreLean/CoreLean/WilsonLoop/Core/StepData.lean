@@ -130,7 +130,8 @@ theorem re_wpair_one_pos_of_mem_lieData [NeZero N] {T : SeqDom}
 /-- **The block norms of the data are seminorms** (Core, `def:block-bounds`(iii): the block norm
 `[ν]_y = max_{c₋ = y}‖ν(c)‖` is a maximum of norms).  The fields of `ObjKind.IsBlockNorm` are
 upstream's `WalkFamilies.dataKind_isBlockNorm`, which is not reused because it carries a hypothesis
-`S.L ≤ S.R * S.L ^ S.mM` that its proof does not use and that does not hold for every sequence. -/
+`S.L ≤ S.R * S.L ^ S.mM` that its proof does not use and that does not hold for every sequence.
+That is why this theorem is not derived from upstream's `WalkFamilies.dataKind_isSeminormKind`. -/
 theorem dataKind_isBlockSeminorm [NeZero N] (T : SeqDom) :
     (dataKind (N := N) T).IsBlockSeminorm where
   nonneg := dataKind_blk_nonneg T

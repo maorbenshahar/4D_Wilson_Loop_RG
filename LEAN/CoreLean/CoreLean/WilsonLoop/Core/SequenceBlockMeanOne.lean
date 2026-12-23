@@ -1,5 +1,6 @@
 import CoreLean.SFCovariance
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
+import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 
 /-!
@@ -45,10 +46,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 open MultiscaleAverages BlockPaths LatticePaths AxialReference
 
 namespace LatticePaths
-
-/-- The box `InBox lo hi` of offsets is the interval `Set.Icc lo hi` of `Fin 4 → ℤ`. -/
-theorem inBox_iff_mem_Icc {lo hi m : Fin 4 → ℤ} : InBox lo hi m ↔ m ∈ Set.Icc lo hi :=
-  ⟨fun h ↦ ⟨fun σ ↦ (h σ).1, fun σ ↦ (h σ).2⟩, fun h σ ↦ ⟨h.1 σ, h.2 σ⟩⟩
 
 /-- **A function of the offsets in a box which does not change along the unit steps inside the
 box is constant on the box** (`eq_of_mem_Icc_of_add_single_eq`). -/

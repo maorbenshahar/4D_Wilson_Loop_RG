@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.MinimiserPairs
 import CoreLean.WilsonLoop.Core.MovedPairForms
 import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
+import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
 # Our pairs as upstream's pairs, for the estimates of `prop:space-stability`(i)
@@ -56,12 +57,6 @@ noncomputable section
 namespace CoreLean
 
 variable {N n n' : ℕ}
-
-/-- The `valMinAbs` of a coordinate of a transported site is that of the site. -/
-theorem Site.valMinAbs_cast_apply (h : n = n') (y : Site n) (ν : Fin 4) :
-    (y.cast h ν).valMinAbs = (y ν).valMinAbs := by
-  subst h
-  rfl
 
 namespace WilsonLoop
 

@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.MeanTransportsOne
 import CoreLean.WilsonLoop.Core.WindowIdentity
 
@@ -183,14 +184,6 @@ fine lattice of the old sequence of the level. -/
 theorem levelUnitData_U (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
     (P.levelUnitData n m j hj U).U = U.cast (P.size_eq_N0_levelSeq n m j hj) :=
   rfl
-
-/-- **The sets of the coordinates of a step are invariant under the translations** of
-`T^{(j+1)}`: they are all the bonds (`isTranslationInvariant_sets_torusUnitData`). -/
-theorem isTranslationInvariant_levelSets (n m j : ℕ) (hj : j ≤ n) :
-    (P.levelSets n m j hj).IsTranslationInvariant := by
-  have h : (P.levelUnitData n m j hj 1).sets.IsTranslationInvariant :=
-    isTranslationInvariant_sets_torusUnitData _ _
-  exact h
 
 /-- The configuration of the data of the level at `U = 1` is `1`. -/
 theorem levelUnitData_one_U (n m j : ℕ) (hj : j ≤ n) : (P.levelUnitData n m j hj 1).U = 1 :=
