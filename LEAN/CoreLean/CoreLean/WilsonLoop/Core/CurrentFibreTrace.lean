@@ -178,14 +178,12 @@ theorem eventually_windowCurrentBilinear_eq_sum_fibreForm :
     LieSpace G.lieInput_of_compactSpace
   let C := P.invariantLevelCurrents n m j hj q
   let T := ContinuousLinearMap.inl ℝ E C ∘L ContinuousLinearMap.fst ℝ E C
-  rw [windowCurrentBilinear_apply, ← AddChar.filter_blochPair_mem_nonzeroBlochPairs,
-    ← AddChar.sum_sum_blochPair]
-  refine sum_congr rfl fun O hO ↦ ?_
-  have he := polarisation_log_det_sub_eq_sum_blochPairTrace
+  rw [windowCurrentBilinear_apply, ← AddChar.filter_blochPair_mem_nonzeroBlochPairs]
+  have he := sum_polarisation_log_det_sub_eq_sum_blochPairTrace
     ((P.levelSets n m j hj).isComplexification_starRep
       (P.isTranslationInvariant_levelSets n m j hj) (P.levelTranslationHom n m j)
       G.lieInput_of_compactSpace)
-    (hA n m j hj q O hO) (hk n m j hj q) (hu n m j hj q) T (-(2 : ℝ)⁻¹) (x := (0, c))
+    (hA n m j hj q) (hk n m j hj q) (hu n m j hj q) T (-(2 : ℝ)⁻¹) (x := (0, c))
     (by simp [T]) y
   simp only [levelCurrentLogDet_eq]
   exact he

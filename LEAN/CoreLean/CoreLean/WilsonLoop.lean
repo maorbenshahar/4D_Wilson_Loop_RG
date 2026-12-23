@@ -829,6 +829,7 @@ import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
+import CoreLean.WilsonLoop.Core.PlaneWaveFormLinear
 import CoreLean.WilsonLoop.Core.PlaneWaveFormMulVec
 import CoreLean.WilsonLoop.Core.PlaneWaveFormSplit
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
@@ -1762,6 +1763,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHomStarProjection
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ProdSndMap
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.RealBlochProjKer
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
