@@ -944,6 +944,7 @@ import CoreLean.WilsonLoop.Core.StageOuterVariables
 import CoreLean.WilsonLoop.Core.StageTests
 import CoreLean.WilsonLoop.Core.StarGammaFactor
 import CoreLean.WilsonLoop.Core.StdGaussianExp
+import CoreLean.WilsonLoop.Core.StencilBlochBounds
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
 import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
@@ -1074,6 +1075,8 @@ import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
+import CoreLean.WilsonLoop.Core.TopGaugeSymbol
+import CoreLean.WilsonLoop.Core.TopGaugeVertices
 import CoreLean.WilsonLoop.Core.TopIntegralBound
 import CoreLean.WilsonLoop.Core.TopVertexBounds
 import CoreLean.WilsonLoop.Core.TopVertexSymbols
@@ -1449,6 +1452,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
