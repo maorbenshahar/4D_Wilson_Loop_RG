@@ -39,7 +39,7 @@ of the transverse form `Δ̃_j(1)`.
   symbol on the regular set by the weight in `S-eq:top-integral`, given the fibre estimates.
 * `eventually_isUniformInfiniteVolumeIntegrand_of_isTorusSymbolAlong_levelSplitIntegrand`: the
   bounds of `S-prop:top-level` (c)–(e) on every symbol of the integrand of the top level,
-  from the finite-volume estimates (`eventually_hasTopLevelBounds`, still open).
+  from the three finite-volume estimates combined by `eventually_hasTopLevelBounds`.
 
 ## References
 
@@ -263,8 +263,8 @@ of `S-lem:infinite-volume` with singularities of degree at most `2` at `p' ≡ 0
 uniform in `n` on the compact sets of momenta `p ≢ 0`, `2p ≢ 0`.
 
 The trace formula has the bound of `S-eq:top-integral` by the finite-volume estimates
-(`eventually_hasTopLevelBounds`, still open). Every other symbol agrees with this one on
-the regular set by `IsTorusSymbolAlong.eqOn`.
+(`eventually_hasTopLevelBounds`). The form estimate and the coarse Taylor bound remain
+open. Every other symbol agrees with this one on the regular set by `IsTorusSymbolAlong.eqOn`.
 
 The extension to compact sets containing points with `2p ≡ 0` needs no additional
 finite-volume estimate. The vertex bounds pass from labels with `2q ≠ 0` to all regular

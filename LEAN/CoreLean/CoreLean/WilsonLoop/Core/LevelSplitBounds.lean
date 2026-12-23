@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
-import CoreLean.WilsonLoop.Core.TopVertexSymbols
+import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TowerChart
 
 /-!
@@ -12,7 +12,8 @@ import CoreLean.WilsonLoop.Core.TowerChart
 
 ## Main statements
 
-* `eventually_hasTopLevelBounds` is the remaining finite-volume estimate.
+* `eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily` is the open form estimate.
+* `eventually_hasTopLevelBounds` combines the bounds for the form, projection and ghost.
 
 ## Implementation notes
 
@@ -66,15 +67,31 @@ theorem HasTopLevelBounds.nonneg {P : ZeroCouplingSetting G L} {n : ℕ} {R : �
   obtain ⟨_, _, hB, hC, hBC, -⟩ := h.form
   exact (mul_nonneg hB hC).trans hBC
 
-/-- **The remaining finite-volume bounds** (`S-prop:top-level` (b)–(d)).
-For the form, this needs the expansion `S-eq:top-expansion` of the constrained minimum,
-the estimates on its four kinds of terms in `S-eq:top-vertices` and the transverse lower
-bound. For the other two determinants it needs the bounds on the coarse field of
-`S-lem:top-taylor` (i) and the projection identity `S-eq:coarse-projection-term`.
-The spacing in `levelGaugeAction` is `L^(n+1)`, so a bound independent of the level on
-the ghost inverse alone would be incorrect. -/
+/-- The remaining form estimate (`S-prop:top-level` (b)–(c)). It requires the transverse
+lower bound at the trivial background and the four contributions of `S-eq:top-expansion`
+to the two vertex estimates `S-eq:top-vertices`. The completion by the identity has
+no vertices. -/
+theorem eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ R : ℝ, ∀ n : ℕ,
+      HasTopFibreProductBoundAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
+        (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) R := by
+  sorry
+
+/-- **The finite-volume bounds for the three determinants** (`S-prop:top-level` (b)–(d)).
+Only the products of the vertex and propagator constants are made uniform in the level.
+The two coarse determinants use the coarse-field estimate `S-lem:top-taylor` (i). -/
 theorem eventually_hasTopLevelBounds [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ R : ℝ, ∀ n, P.HasTopLevelBounds n R := by
-  sorry
+  filter_upwards [eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily,
+    eventually_hasTopFibreProductBoundAlong_levelSplitProjFamily,
+    eventually_hasTopFibreProductBoundAlong_levelLaplacianFamily] with P hf hp hg
+  obtain ⟨F, hf⟩ := hf
+  obtain ⟨A, hp⟩ := hp
+  obtain ⟨B, hg⟩ := hg
+  exact ⟨max F (max A B), fun n ↦
+    { form := (hf n).mono (le_max_left _ _)
+      proj := (hp n).mono ((le_max_left _ _).trans (le_max_right _ _))
+      laplacian := (hg n).mono ((le_max_right _ _).trans (le_max_right _ _)) }⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
