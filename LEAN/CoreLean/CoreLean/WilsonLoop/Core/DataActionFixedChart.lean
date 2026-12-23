@@ -164,7 +164,7 @@ theorem dataActionSlice_of_fixedChart (hΩ : S.IsWide Ω) (hcollar : SupportColl
   obtain ⟨A, hA, hpath⟩ := hAlg.exists_first_path hchart.nested.vectorAverage hrad ha₄ hf hV hVπ
     hfix.fixed hJ hbO (hsol.mono fun t h ↦ h.2 ▸ h.1)
   refine ⟨hΩ, hsep, hAlg, hchart.nested.vectorAverage, hC, _, D', A, hrad, hf, hVπ,
-    order_one_of_isBigO hA, ?_⟩
+    order_iff_isBigO.2 (by simpa only [pow_one] using hA.norm_right), ?_⟩
   filter_upwards [hball, hsol, hpath] with t ht hs hp
   rw [← hseries _ ht.le]
   exact ⟨hp.1, hp.2.1.le, hp.2.2.1, hp.2.2.2.1, hs.2.trans hp.2.2.2.2⟩
