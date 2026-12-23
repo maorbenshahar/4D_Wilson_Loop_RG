@@ -21,6 +21,8 @@ hold for the second.
   have the same integrals.
 * `DensityTerm.ComponentForm.ROperationData.IsConstruction.integrable_rIntegrand`: the new integrand
   is integrable.
+* `DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_integrand_mul_rCarried`: at almost
+  every new field the integrand times the carried factor is the integral with the factor.
 
 ## References
 
@@ -283,6 +285,37 @@ theorem IsConstruction.complexIntegral_rCoreTerm (𝔱 : TransportRule G C.toSca
   refine (hc.integral_rIntegrand_smul_comp_rBlock h𝔫 hρ ht H hO (fun _ h ↦ h) hF hg hk).trans ?_
   exact (Label.complexIntegral_rComponentsTerm_toList ρ.treated hρ _
     (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s ρ.treated hF) hg ⟨k, hk⟩).symm
+
+/-! ### The carried factor -/
+
+/-- **The integral over the old fields of the first class converges at almost every new field**
+(Core, `lem:r-term`, `thm:r-operation`(v)), for the integrals of the construction, if the old
+integrand is integrable: by Fubini, from the integral over the new fields and the old ones. -/
+theorem IsConstruction.ae_integrable_mul_rWeight :
+    ∀ᵐ y ∂D.rMeasure hL 𝔫 r s ρ, Integrable
+      (fun β ↦ F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) (D.coordMeasure ρ) := by
+  have h := (hc.integrable_density_smul_boxIntegrand (g := fun _ ↦ (1 : ℂ)) hρ H hF₀ hF
+    stronglyMeasurable_const (k := 1) fun _ ↦ norm_one.le).1.prod_right_ae
+  rw [rMeasure_eq_withDensity, ae_withDensity_iff measurable_prod_fieldDensity.coe_nnreal_ennreal]
+  filter_upwards [h, ae_forall_prod_fieldDensity_mul h𝔫 hρ ht (hc.isOverSlab_first hρ)
+    (fun Y hY ↦ H Y (mem_sdiff.1 hY).1) (fun x hx h ↦ hx (Filter.eventually_top.1 hO.eq_zero_imp
+      x h)) hF₀] with y h₁ h₂ hκ
+  refine (integrable_const_mul_iff (IsUnit.mk0 _ ?_) _).1 (h₁.congr (.of_forall fun β ↦
+    ((hc.density_smul_boxIntegrand hρ y β).trans (mul_one _)).trans (h₂ β).symm))
+  exact Complex.ofReal_ne_zero.2 (NNReal.coe_ne_zero.2 (ENNReal.coe_ne_zero.1 hκ))
+
+omit hF₀ hF in
+/-- **At almost every new field the new integrand times the carried factor is the integral over the
+old fields with the factor `W`** (Core, `lem:r-term`; Supplement `S-prop:ensemble-operation`(ii);
+[WL] `eq:carried-step`), for the integrals of the construction and a positive term with an
+integrable integrand: there the integral over the old fields converges
+(`integrand_mul_rCarried`). -/
+theorem IsConstruction.ae_integrand_mul_rCarried (hpos : t.IsPositive)
+    (hF : Integrable t.integrand t.measure) (W : t.Field → ℂ) :
+    ∀ᵐ y ∂D.rMeasure hL 𝔫 r s ρ, D.rIntegrand hL 𝔫 r s t.integrand y * D.rCarried hL 𝔫 r s W y =
+      D.rIntegrand hL 𝔫 r s (fun x ↦ t.integrand x * W x) y :=
+  (hc.ae_integrable_mul_rWeight h𝔫 hρ ht H hO (fun _ h ↦ h) hF).mono fun _ ↦
+    D.integrand_mul_rCarried hpos W
 
 end Construction
 

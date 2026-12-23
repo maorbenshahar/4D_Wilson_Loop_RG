@@ -97,16 +97,52 @@ theorem prod_fieldDensity_mul_rFactor (hρ : ρ.TreatsSmallOld P.toOperationPara
     inter_eq_right.2 ρ.first_subset, ← hbox]
   ring
 
-/-- **The integrand of the new term, with the density of its measure, is the integral over the
-coordinates of the old integrand with all the factors of `eq:r-term`** (Core, `lem:r-term`,
-`eq:r-term`, `thm:r-operation`(v)): the density `κ_Y` of the measure near a component `Y` of the
-second class, its factor `1{χ_{n,Λ} ≠ 0}` and the indicator `relicIndicator` of the integrand give
-the factors of the second class, at almost every field.  Here `F` is a function of the old fields
+/-- **At almost every field, the density of the measure times the factors of the operation are the
+factors of `eq:r-term`** (Core, `lem:r-term`, `eq:r-term`): the density `κ_Y` of the measure near a
+component `Y` of the second class, its factor `1{χ_{n,Λ} ≠ 0}` and the indicator `relicIndicator` of
+the integrand give the factors of the second class.  Here `F` is a function of the old fields
 which vanishes where the integrand of `τ_t` does, for instance this integrand times a carried
 factor; the integrand vanishes where the tests of a fresh density do; and the weights of the boxes
 of the second class are Borel functions.  Where the integrand of `τ_t` and the factors `Π^Θ_X` do
 not vanish, `χ_{n,Λ}` does not vanish at the new field (`isBoxTested_rBlock`), and almost every new
 field is on the slices. -/
+theorem ae_forall_prod_fieldDensity_mul (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) (ht : t.HasStageField P 𝔫)
+    (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
+    (H : ∀ Y ∈ ρ.treated \ ρ.first, t.label.IsBoxWeightMeasurable P Y 𝔫 (r Y) s)
+    (htest : ∀ x, t.integrand x ≠ 0 → t.freshTest c P.toOperationParams x ≠ 0)
+    {F : t.Field → ℂ} (hF : ∀ x, F x ≠ 0 → t.integrand x ≠ 0) :
+    ∀ᵐ y ∂f.rRefMeasure P hL ρ r, ∀ β : D.RCoord ρ,
+      (((∏ Y : ℓ⁺.largeComponents, D.fieldDensity 𝔫 r s ρ Y (y.2 Y) : ℝ≥0) : ℝ) : ℂ) *
+          (F (D.oldPoint y β) * (D.rWeight hL 𝔫 r s y β : ℂ)) =
+        F (D.oldPoint y β) *
+          ((t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
+            t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
+              t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) *
+                D.density (D.rBlock y) β : ℝ) : ℂ) := by
+  have hslice (Y : ℓ⁺.largeComponents) :
+      ∀ᵐ y ∂f.rRefMeasure P hL ρ r, y.2 Y ∈ f.sliceSet P ρ r Y := by
+    have hq : QuasiMeasurePreserving (fun y : f.RSpace P hL ρ ↦ y.2 Y)
+        (f.rRefMeasure P hL ρ r) (f.refMeasure P ρ r Y) :=
+      (Measure.quasiMeasurePreserving_eval _ Y).comp Measure.quasiMeasurePreserving_snd
+    exact hq.ae (ae_mem_sliceSet P ρ r Y)
+  refine (ae_all_iff.2 hslice).mono fun y hy β ↦ ?_
+  by_cases hF0 : F (D.oldPoint y β) = 0
+  · simp [hF0]
+  by_cases hβ : D.density (D.rBlock y) β = 0
+  · simp [rWeight, hβ]
+  by_cases hw : t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) = 0
+  · simp [rWeight, rFactor, hw]
+  have hΦ := hF _ hF0
+  rw [← prod_fieldDensity_mul_rFactor hρ H hy fun Y hY ↦ (isBoxTested_rBlock h𝔫 hρ ht hD hβ hΦ
+    (htest _ hΦ) hw (mem_sdiff.1 hY).1).boxTestFactorAt_ne_zero, rWeight]
+  push_cast
+  ring
+
+/-- **The integrand of the new term, with the density of its measure, is the integral over the
+coordinates of the old integrand with all the factors of `eq:r-term`** (Core, `lem:r-term`,
+`eq:r-term`, `thm:r-operation`(v)): `ae_forall_prod_fieldDensity_mul`, integrated over the
+coordinates. -/
 theorem ae_prod_fieldDensity_smul_rIntegrand (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (ht : t.HasStageField P 𝔫)
     (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
@@ -121,27 +157,9 @@ theorem ae_prod_fieldDensity_smul_rIntegrand (h𝔫 : 𝔫.toHistoryTests = c.hi
             t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
               t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) *
                 D.density (D.rBlock y) β : ℝ) : ℂ) ∂D.coordMeasure ρ := by
-  have hslice (Y : ℓ⁺.largeComponents) :
-      ∀ᵐ y ∂f.rRefMeasure P hL ρ r, y.2 Y ∈ f.sliceSet P ρ r Y := by
-    have hq : QuasiMeasurePreserving (fun y : f.RSpace P hL ρ ↦ y.2 Y)
-        (f.rRefMeasure P hL ρ r) (f.refMeasure P ρ r Y) :=
-      (Measure.quasiMeasurePreserving_eval _ Y).comp Measure.quasiMeasurePreserving_snd
-    exact hq.ae (ae_mem_sliceSet P ρ r Y)
-  refine (ae_all_iff.2 hslice).mono fun y hy ↦ ?_
+  refine (ae_forall_prod_fieldDensity_mul h𝔫 hρ ht hD H htest hF).mono fun y hy ↦ ?_
   rw [NNReal.smul_def, ← Complex.coe_smul, smul_eq_mul, rIntegrand, ← integral_const_mul]
-  refine integral_congr_ae (.of_forall fun β ↦ ?_)
-  dsimp only
-  by_cases hF0 : F (D.oldPoint y β) = 0
-  · simp [hF0]
-  by_cases hβ : D.density (D.rBlock y) β = 0
-  · simp [rWeight, hβ]
-  by_cases hw : t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) = 0
-  · simp [rWeight, rFactor, hw]
-  have hΦ := hF _ hF0
-  rw [← prod_fieldDensity_mul_rFactor hρ H hy fun Y hY ↦ (isBoxTested_rBlock h𝔫 hρ ht hD hβ hΦ
-    (htest _ hΦ) hw (mem_sdiff.1 hY).1).boxTestFactorAt_ne_zero, rWeight]
-  push_cast
-  ring
+  exact integral_congr_ae (.of_forall hy)
 
 omit [NeZero N] in
 /-- The density of the measure of the new term with respect to `rRefMeasure` is measurable. -/
