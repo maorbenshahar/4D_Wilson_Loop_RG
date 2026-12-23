@@ -231,7 +231,10 @@ with which the backgrounds `V^r_Λ` of the boxes in `Π^Θ_X` are formed (`def:b
 `c₉ M^{-10}` in the Core; `DensityConstants.boxSmallness`). -/
 structure _root_.CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.IsConstruction
     [NeZero N] (D : f.ROperationData P) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (s : ℝ) : Prop where
-  /-- `eq:stage-jacobian`, on a set which carries the integrand times `Π^Θ_X`. -/
+  /-- `eq:stage-jacobian`, on a set which carries the integrand times `Π^Θ_X`.  The fields near `X`
+  at which `Π^Θ_X` does not vanish are such a set
+  (`CoreTerm.exists_measurableSet_operationGaugeFactor_ne_zero`,
+  `Core/OperationFactorLocality.lean`). -/
   exists_isChangeOfVariables : ∀ X : t.label.largeComponents,
     t.label.IsSmallOld P.toOperationParams X →
       ∃ S, (D.integral X).IsChangeOfVariables S ∧ ∀ x, t.integrand x ≠ 0 →
