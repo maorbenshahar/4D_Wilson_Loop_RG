@@ -8,9 +8,10 @@ For a term `τ_t` with treated components `𝒳` and a first class `𝒳₁ ⊂ 
 operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`,
 `thm:r-operation`(v)) has the fields of `Core/RIntegratedFields.lean`.  This file gives them their
 measure: near a component `Y` of the second class, a relic region of the new label, the measure of
-its fields has the density `κ_Y` (`Label.relicDensity`) with respect to the reference measure
-`refMeasure`.  So almost every field `V_n` passes there the tests which `def:history`(iii)(c)
-records.
+its fields has the density `κ_Y` (`Label.relicDensity`), the factor of `Y` in `eq:r-term`, with
+respect to the reference measure `refMeasure`.  It differs from the measure of `thm:r-operation`(v)
+by factors which belong there to the exponent or here to the integrand (`Label.relicDensity`).  So
+almost every field `V_n` passes there the tests which `def:history`(iii)(c) records.
 
 ## Main definitions
 
@@ -34,7 +35,8 @@ Let `D` be the integrals over the old fields of the components, for a component 
 
 ## References
 
-* Core, `def:r-operation`, `thm:r-operation`(v), `def:density`(iv), `def:history`(iii)(c).
+* Core, `def:r-operation`, `def:box-weight`(ii), `lem:r-term`, `eq:r-term`, `eq:box-density`,
+  `thm:r-operation`(v), `def:density`(iv), `def:history`(iii)(c).
 -/
 
 open Finset MeasureTheory
@@ -112,8 +114,8 @@ theorem relicBlock_eq_relicField (y : f.RSpace P hL ρ) (Y : ℓ⁺.largeCompone
 /-! ### The measure of the fields -/
 
 /-- **The density of the measure of the fields of a component `Y` of the new label** (Core,
-`thm:r-operation`(v)): `κ_Y` (`Label.relicDensity`) at the new field near `Y`, a function of the
-fields of `Y`, if `Y` is of the second class; `1` for an untreated component. -/
+`lem:r-term`, `eq:r-term`): `κ_Y` (`Label.relicDensity`) at the new field near `Y`, a function of
+the fields of `Y`, if `Y` is of the second class; `1` for an untreated component. -/
 def fieldDensity (Y : Finset (C.pi n t.label.ord_le).Idx) (φ : f.RField P ρ Y) : ℝ≥0 :=
   if hY : Y ∈ ρ.treated \ ρ.first then t.label.relicDensity P Y 𝔫 (r Y) s
     (D.relicBlock (ρ.treated_subset (mem_sdiff.1 hY).1) φ) else 1
@@ -126,13 +128,15 @@ theorem measurable_fieldDensity (Y : Finset (C.pi n t.label.ord_le).Idx) :
   · fun_prop
   · exact measurable_const
 
-/-- **The measure of the fields of a component `Y` of the new label** (Core, `thm:r-operation`(v),
-`def:history`(iii)(c)): for `Y` of the second class, the measure `τ_Y` of the old fields times the
-measure with the density `κ_Y = (1 - χ_n(Y^{∼-6})) 1{χ_{n,Λ} ≠ 0} w^r_Y/𝒩^r_Y` with respect to the
-Haar measure off `G_r` on the slice `V_n = 1` on `G_r`; for an untreated `Y` the old measure `τ_Y`.
+/-- **The measure of the fields of a component `Y` of the new label** (Core, `eq:r-term`,
+`eq:box-density`, `def:history`(iii)(c)): for `Y` of the second class, the measure `τ_Y` of the old
+fields times the measure with the density
+`κ_Y = (1 - χ_n(Y^{∼-6})) 1{χ_{n,Λ} ≠ 0} w^r_Y/𝒩^r_Y` with respect to the Haar measure off `G_r` on
+the slice `V_n = 1` on `G_r`; for an untreated `Y` the old measure `τ_Y`.
 
-The Core puts into it also the tests `Π^♭_Y` and the exponential `e^{F_Y}`, which are factors of
-the integrand here: see `Label.relicDensity`. -/
+The measure of `Y` in `thm:r-operation`(v) has the cut-offs `k^r_Y` in place of `w^r_Y/𝒩^r_Y`, and
+also the values of `χ_{n,Λ}`, the tests `Π^♭_Y` and the exponential `e^{𝖥_Y}`: see
+`Label.relicDensity`. -/
 def fieldMeasure (Y : Finset (C.pi n t.label.ord_le).Idx) : Measure (f.RField P ρ Y) :=
   (f.refMeasure P ρ r Y).withDensity fun φ ↦ D.fieldDensity 𝔫 r s ρ Y φ
 

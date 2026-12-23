@@ -7,10 +7,12 @@ import CoreLean.WilsonLoop.Core.History
 The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`)
 leaves a treated component `Y` of the second class in the region of large fields, as the relic
 region `(Y, n)`.  In the new term the field `V_n` on the bonds with an end in `Y` is a field of the
-component `Y`, whose measure has by `thm:r-operation`(v) and `def:history`(iii)(c) the density
+component `Y`.  Here its measure has the density
 `κ_Y(V_n) = (1 - χ_n(Y^{∼-6})) 1{χ_{n,Λ}(V_n) ≠ 0} w^r_Y(V_n)/𝒩^r_Y`
-with respect to the Haar measure off `G_r` on the slice `V_n = 1` on `G_r`.  This file defines this
-density and connects it with the clause `def:history`(iii)(c) of the histories.
+with respect to the Haar measure off `G_r` on the slice `V_n = 1` on `G_r`: the factor of `Y` in
+`eq:r-term`, where `w^r_Y/𝒩^r_Y` is the density of `ν^r_Y` on its slice (`def:box-weight`(ii),
+`eq:box-density`), with the condition on `χ_{n,Λ}` of `def:history`(iii)(c).  This file defines this
+density and connects it with that clause.
 
 ## Main definitions
 
@@ -27,6 +29,12 @@ density and connects it with the clause `def:history`(iii)(c) of the histories.
 
 ## Implementation notes
 
+* **The measure of `thm:r-operation`(v) is another one.**  It has the cut-offs `k^r_Y` in place of
+  `w^r_Y/𝒩^r_Y`: the exponential of `eq:box-density` belongs there to the exponent of the new term,
+  the two actions to the terms left behind (`def:left-behind`(K4)), the constant `c_Y` to `-Ẽ`, and
+  `I^r_Y` to `𝖥_Y`.  It has also the values of `χ_{n,Λ}`, the remaining tests `Π^♭_Y` and
+  `e^{𝖥_Y}`, which are factors of the integrand here.  `𝖥_Y` is not formed yet.  Since
+  `def:component-factor` integrates against the Core's measure, this is a debt until then.
 * **`def:history`(iii)(c)** asks that `χ_{n,Λ}` and `w^r_Y` do not vanish at the field `V_n` near
   `Y`.  `κ_Y ≠ 0` asks also `1 - χ_n(Y^{∼-6}) ≠ 0`, which is harmless: it is a factor of the term.
 * `κ_Y` takes values in `ℝ≥0`, so that a measure with this density is `σ`-finite if the measure
@@ -35,7 +43,8 @@ density and connects it with the clause `def:history`(iii)(c) of the histories.
 
 ## References
 
-* Core, `def:r-operation`, `def:box-weight`(i), (ii), `thm:r-operation`(v), `def:history`(iii)(c).
+* Core, `def:r-operation`, `def:box-weight`(i), (ii), `lem:r-term`, `eq:r-term`, `eq:box-density`,
+  `thm:r-operation`(v), `def:history`(iii)(c).
 -/
 
 open scoped NNReal
@@ -54,16 +63,16 @@ variable (ℓ : Label C n) (P : ROperationParams) (Y : Finset (C.pi n ℓ.ord_le
   (𝔫 : StageNumbers C G) (R : SignedPerm (Fin 4)) (s : ℝ)
 
 /-- **The density `κ_Y` of the new field `V_n` near a component `Y` of the second class** (Core,
-`thm:r-operation`(v), `def:history`(iii)(c)), on the slice `V_n = 1` on `G_r`:
+`lem:r-term`, `eq:r-term`), on the slice `V_n = 1` on `G_r`:
 `κ_Y = (1 - χ_n(Y^{∼-6})) 1{χ_{n,Λ} ≠ 0} w^r_Y/𝒩^r_Y`, and `0` if this is not a Borel function of
-the field (it is one under `IsBoxWeightMeasurable`, `relicDensity_eq`).  By `def:box-weight`(i)
-`w^r_Y = 0` where the background `V^r_Λ` is not defined.
+the field (it is one under `IsBoxWeightMeasurable`, `relicDensity_eq`).  Here `w^r_Y/𝒩^r_Y` is the
+density of `ν^r_Y` on its slice (`def:box-weight`(ii), `eq:box-density`), and the condition
+`χ_{n,Λ} ≠ 0` is the one which the histories record (`def:history`(iii)(c)).  By
+`def:box-weight`(i) `w^r_Y = 0` where the background `V^r_Λ` is not defined.
 
-The Core puts more into the measure of `Y`: by `thm:r-operation`(v) also the remaining tests of `Y`
-(`Π^♭_Y`) and the exponential `e^{F_Y}`.  The tests of all the components are factors of the
-integrand here, so moving the values of `χ_{n,Λ}` alone would be half of a change; only the
-condition `χ_{n,Λ} ≠ 0`, which the histories record, is part of `κ_Y`.  The full form comes with
-`def:component-factor`; until then this is a debt. -/
+This is not the density of `thm:r-operation`(v), which has only the cut-offs `k^r_Y` of
+`w^r_Y/𝒩^r_Y`, and has also the values of `χ_{n,Λ}`, the remaining tests `Π^♭_Y` and `e^{𝖥_Y}`: see
+the implementation notes. -/
 def relicDensity : GField G (C.cellNum n) → ℝ≥0 :=
   measurableOrConst (fun V ↦ ((1 - ℓ.componentTest Y 𝔫.toHistoryTests V) *
     {V | ℓ.boxTestFactorAt P Y 𝔫 V ≠ 0}.indicator
@@ -75,8 +84,8 @@ theorem measurable_relicDensity : Measurable (ℓ.relicDensity P Y 𝔫 R s) :=
 
 variable {ℓ P Y 𝔫 R s}
 
-/-- **The formula of `κ_Y`** (Core, `thm:r-operation`(v), `def:history`(iii)(c)), where the weight
-of the box is a Borel function of the field. -/
+/-- **The formula of `κ_Y`** (Core, `eq:r-term`, `eq:box-density`, `def:history`(iii)(c)), where
+the weight of the box is a Borel function of the field. -/
 theorem relicDensity_eq [NeZero N] (H : ℓ.IsBoxWeightMeasurable P Y 𝔫 R s)
     (V : GField G (C.cellNum n)) :
     (ℓ.relicDensity P Y 𝔫 R s V : ℝ) = (1 - ℓ.componentTest Y 𝔫.toHistoryTests V) *
