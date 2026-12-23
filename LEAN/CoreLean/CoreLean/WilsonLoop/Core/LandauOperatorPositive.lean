@@ -113,6 +113,19 @@ def landauOperator (h : Module.End 𝕜 X) (D : Y →ₗ[𝕜] X) (Q : X →ₗ[
     (a b : ℝ) : Module.End 𝕜 X :=
   h + D ∘ₗ landauProjection D P a ∘ₗ D.adjoint + (b : 𝕜) • (Q.adjoint ∘ₗ Q)
 
+/-- **`Δ_𝖺` depends on the average `Q` only through `QᵀQ`**: an isometry after `Q` drops out (Core
+`def:operators`(iv)). -/
+theorem landauOperator_isometry_comp {Z' : Type*} [NormedAddCommGroup Z'] [InnerProductSpace 𝕜 Z']
+    [FiniteDimensional 𝕜 Z'] (e : Z ≃ₗᵢ[𝕜] Z') (h : Module.End 𝕜 X) (D : Y →ₗ[𝕜] X)
+    (Q : X →ₗ[𝕜] Z) (P : Y →ₗ[𝕜] Ybar) (a b : ℝ) :
+    landauOperator h D (e.toLinearEquiv.toLinearMap ∘ₗ Q) P a b = landauOperator h D Q P a b := by
+  have : (e.toLinearEquiv.toLinearMap ∘ₗ Q).adjoint ∘ₗ (e.toLinearEquiv.toLinearMap ∘ₗ Q) =
+      Q.adjoint ∘ₗ Q := by
+    refine LinearMap.ext fun x ↦ ext_inner_left 𝕜 fun y ↦ ?_
+    simp only [LinearMap.comp_apply, LinearMap.adjoint_inner_right]
+    exact e.inner_map_map _ _
+  rw [landauOperator, this, landauOperator]
+
 /-- **The setting of the Landau operators** (Core `thm:propagators`(i) at `U = 1`; Supplement
 `S-sec:symbols`, "Cosets"): the identities of the linear setting (`IsLinearGaugeIdentities`), with
 the conditions on the kernels which make `Δ_𝖺` positive definite (`LandauKernelConditions`, for
