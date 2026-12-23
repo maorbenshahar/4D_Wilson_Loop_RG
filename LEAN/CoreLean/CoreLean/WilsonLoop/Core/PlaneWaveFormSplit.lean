@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveFormMulVec
 
 ## Main statements
 
+* `planeWaveForm_bilinearComp_eq_sum` reads a finite sum of bilinear forms term by term.
 * `planeWaveForm_bilinearComp_right` substitutes the matrix of a leg in the second
   slot. The map on fields need only be known on the two quadratures of the wave.
 * `planeWaveForm_eq_polarisationSplitForm` gives the two mixed terms and the quadratic
@@ -37,6 +38,20 @@ theorem planeWaveForm_add (Φ Ψ : Fields →L[ℝ] Fields →L[ℝ] ℂ) (q : S
     planeWaveForm (Φ + Ψ) q = planeWaveForm Φ q + planeWaveForm Ψ q := by
   simp only [planeWaveForm, bilinearCoeff_add, ← Matrix.add_mul, ← Matrix.mul_add]
   rfl
+
+/-- The form at the plane waves of a finite sum of bilinear forms, read between two linear maps
+of the fields (`S-sec:symbols`).  The sum need only be known on the ranges of the two maps. -/
+theorem planeWaveForm_bilinearComp_eq_sum {ι : Type*} (s : Finset ι) {Φ : V →L[ℝ] V →L[ℝ] ℂ}
+    {f : ι → V →L[ℝ] V →L[ℝ] ℂ} {A B : Fields →L[ℝ] V}
+    (h : ∀ x y, Φ (A x) (B y) = ∑ i ∈ s, f i (A x) (B y)) (q : Site K) :
+    planeWaveForm (Φ.bilinearComp A B) q =
+      ∑ i ∈ s, planeWaveForm ((f i).bilinearComp A B) q := by
+  have he : Φ.bilinearComp A B = ∑ i ∈ s, (f i).bilinearComp A B := by
+    ext x y
+    rw [_root_.sum_apply, _root_.sum_apply]
+    exact h x y
+  simp only [planeWaveForm, he, bilinearCoeff_sum, ← Matrix.sum_mul, ← Matrix.mul_sum]
+  congr 2
 
 /-- Pullback along two linear maps, in opposite order, gives the adjoint matrix for
 a Hermitian form (`S-eq:current-polarisation-split`). -/

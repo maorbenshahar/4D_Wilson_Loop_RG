@@ -99,6 +99,7 @@ import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
 import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
 import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
+import CoreLean.WilsonLoop.Core.BlochPairTrace
 import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
 import CoreLean.WilsonLoop.Core.BlochVertexCalculus
 import CoreLean.WilsonLoop.Core.BlochVertexComap
@@ -261,6 +262,7 @@ import CoreLean.WilsonLoop.Core.CurrentContinuity
 import CoreLean.WilsonLoop.Core.CurrentDerivative
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
+import CoreLean.WilsonLoop.Core.CurrentFibreTrace
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.CurrentLeg
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
@@ -744,6 +746,7 @@ import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 import CoreLean.WilsonLoop.Core.OneLoopCosets
+import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
