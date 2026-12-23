@@ -36,12 +36,11 @@ of the walks, large enough for all lemmas (`def:parameter-operators`(i)), and it
 `γ_U`, `C_{1/2}`, `C_{log}` are those of this `M_w`; so the theorems which provide them choose them
 after `m_w ≥ m_{w,0}`, and do not claim one choice for all block sizes.  Each lemma requires the
 numbers `M_w` large and `c_cube, …, a_w` small enough, and its own constants are uniform in the
-step.  The theorems
-state this as thresholds: each gives its thresholds (`WalkNumbers.IsSmall`, `mw₀ ≤ mw`,
-`IsWalkStep` with the lower bounds `ϱ` of `M` and `Rw` of the separation), after `β` where `β` is
-in play, and holds for **all** numbers beyond them, so that `exists_isStepWalks` can take the
-numbers beyond the thresholds of all lemmas, and expose its own thresholds to its users.  The
-constants of the earlier families are universally quantified inputs, chosen before the constants
+step.  The theorems state this as thresholds: each gives its thresholds (`WalkNumbers.IsSmall`,
+`mw₀ ≤ mw`, `IsWalkStep` with the lower bounds `ϱ` of `M` and `Rw` of the separation), after `β`
+where `β` is in play, and holds for **all** numbers beyond them, so that `exists_isStepWalks` can
+take the numbers beyond the thresholds of all lemmas, and expose its own thresholds to its users.
+The constants of the earlier families are universally quantified inputs, chosen before the constants
 which depend on them (`γ_r` depends on `C_U` and `δ_U`, `eq:unit-inverse-constants`).
 
 The facts about the setting of a step which are not about the families are separate theorems: the
@@ -261,11 +260,11 @@ theorem exists_isUnitFormWalks :
 which depends on `L`, `G` and `rM` only, and for every `β ∈ (0, 1)` there are small numbers `d₀`
 (`WalkNumbers.IsOrdered`: `0 < c'_Γ ≤ c_Γ ≤ c_E ≤ c_cube`, `0 < a_w`) and thresholds of the step,
 which depend on `L`, `G`, `rM` and `β` only, and for every block size `M_w = L^{m_w}` of the walks
-beyond the threshold constants `C_I ≥ 0`, `γ_U > 0`, such that for every `γ ≤ γ_U`, every step as in
-the Core and every `S ⊆ 𝖻^*(𝒪)` there is a family with `IsSecondEntryWalks` with the constants
-`(C_I γ, 0, δ)` and the local domains `𝔔_{ΓX}` of the numbers `d₀`.  The constants come after `m_w`
-because the Core fixes `M_w` (`def:parameter-operators`(i)): they depend on `L`, `G` and `β` at that
-`M_w`.
+beyond the threshold there are constants `C_I ≥ 0`, `γ_U > 0` such that for every `γ ≤ γ_U`, every
+step as in the Core and every `S ⊆ 𝖻^*(𝒪)` there is a family with `IsSecondEntryWalks` with the
+constants `(C_I γ, 0, δ)` and the local domains `𝔔_{ΓX}` of the numbers `d₀`.  The constants come
+after `m_w` because the Core fixes `M_w` (`def:parameter-operators`(i)): they depend on `L`, `G` and
+`β` at that `M_w`.
 `exists_isSecondEntryWalks` follows by moving the family to smaller numbers and a smaller rate
 (`IsSecondEntryWalks.mono`).
 
@@ -307,8 +306,8 @@ theorem exists_walkNumbers_isSecondEntryWalks :
 
 /-- **`lem:unit-second-entry`(ii)**: there is a rate `δ > 0`, which depends on `L`, `G` and `rM`
 only, and for every `β ∈ (0, 1)` there are thresholds of the numbers, which depend on `L`, `G`, `rM`
-and `β` only, and for every block size `M_w = L^{m_w}` of the walks beyond its threshold constants
-`C_I ≥ 0`, `γ_U > 0`, such that for every rate `δ_I ≤ δ` (the Core's
+and `β` only, and for every block size `M_w = L^{m_w}` of the walks beyond the threshold there are
+constants `C_I ≥ 0`, `γ_U > 0` such that for every rate `δ_I ≤ δ` (the Core's
 `δ_I = 2^{-24}min{δ_D, θ_U}` is one; a family with a rate is one with every smaller rate), every
 `γ ≤ γ_U`, all numbers beyond the thresholds, every step as in the Core and every `S ⊆ 𝖻^*(𝒪)`
 there is a family with `IsSecondEntryWalks` with the constants `(C_I γ, 0, δ_I)` and the local
@@ -379,6 +378,7 @@ theorem exists_walkNumbers_isResolventWalks :
   have _ := @IsWalkStep.exists_walkSetting
   have _ := @IsResolventWalks.of_isWalkFamily
   have _ := @isCompressedBy_uipKR
+  -- (at the universe `0` of the data: a bare reference would leave its universe undetermined)
   have _ := @WalkTermFamily.IsCompressedBy.resolvent.{0}
   have _ := @exists_le_uiwGr
   have _ := @IsShiftedResolventWalksOn.changeRadius

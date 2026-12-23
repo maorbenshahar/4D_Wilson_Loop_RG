@@ -111,10 +111,8 @@ theorem dataNorm₂_le {B δ : ℝ} (h : F.IsFamily G (dataKind T) (dataKind T) 
   have hXμ : ∀ c, X μ c = ∑ c' ∈ A', entry X c c' (restrBonds A μ c') := fun c ↦ by
     rw [← apply_eq_sum_entry_supp X _ _ (hsupp μ), ← ContinuousLinearMap.comp_apply, hr']
   simp only [← hXμ] at key
-  have hout : ∑ c, hs2 (X μ c) = ∑ c ∈ A', hs2 (X μ c) := by
-    refine (Finset.sum_subset (Finset.subset_univ _) fun c _ hc ↦ ?_).symm
-    rw [← hl, ContinuousLinearMap.comp_apply, hsupp _ c hc]
-    simp [hs2, ntr]
+  have hout : ∑ c, hs2 (X μ c) = ∑ c ∈ A', hs2 (X μ c) := sum_hs2_filter A (X μ) fun c hc ↦ by
+    rw [← hl, ContinuousLinearMap.comp_apply, hsupp _ c (mt (hmem c).1 hc)]
   have hin : ∑ c ∈ A', hs2 (restrBonds A μ c) ≤ ∑ c, hs2 (μ c) :=
     (Finset.sum_le_sum fun c hc ↦ by rw [restr_apply, ite_eq_left ((hmem c).1 hc)]).trans
       (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun c _ _ ↦ hs2_nonneg _)
