@@ -1529,6 +1529,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Holomorphic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.ParametricIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
@@ -1709,12 +1710,12 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianHolomorphic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
 import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegral
+import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageCovariance

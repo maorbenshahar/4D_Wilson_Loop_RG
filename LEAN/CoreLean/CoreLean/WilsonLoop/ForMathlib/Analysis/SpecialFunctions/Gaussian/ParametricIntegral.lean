@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianHolomorphic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Holomorphic
 
 /-!
 # Limits of Gaussian integrals
