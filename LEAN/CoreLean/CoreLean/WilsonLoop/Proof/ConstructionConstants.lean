@@ -21,6 +21,12 @@ and every such `ḡ` without further hypotheses.
 
 ## Main definitions
 
+* `CubeExponents`, `DepthExponents` and `FlowConstants` group the numbers fixed before `γ`.
+  The flow and depth results allow `r = 1`. The full construction adds `r ≥ 2` and the remaining
+  exponents in `ConstructionExponents` ([WL] `app:constants`, stage 0).
+* `FlowConstants.IsSmallCoupling` and `DepthExponents.GammaDepth` give the conditions on `γ`
+  used both here and in `PreCouplingConstants.IsSmallCoupling` in `Proof/ConstructionSystem.lean`.
+
 * `CoreLean.WilsonLoop.ConstructionConstants`: the constants and their conditions.
 * `CoreLean.WilsonLoop.ConstructionConstants.γ₀`: the bound `γ' = (γ⁻² + C_W)^{-1/2}` on `ḡ`.
 * `CoreLean.WilsonLoop.ConstructionConstants.stoppingData`,
@@ -63,10 +69,10 @@ and every such `ḡ` without further hypotheses.
   It holds for all sufficiently small `γ`, as the conditions of `eq:gamma-conditions` do, and
   `cubeSize_add_le_succ_mul_rpow` uses it in the place of the fifth of them, and so do the
   bounds on the depth which rest on it (`pow_depth_le` and `pow_depth_le_of_isHistory`).  The
-  fifth condition of `eq:gamma-conditions` is a field of the structure and is not yet used.
+  fifth condition of `eq:gamma-conditions` is a field of `FlowConstants.IsSmallCoupling`.
 * The conditions which [WL] adds for `lem:depth`, `p^* ≥ ν_L` and `eq:gamma-depth`, are
   fields of the extension `DepthConstants`, not of `ConstructionConstants`.
-* The number `A` is a field with `A > 0` (from `b_* = A / 2 > 0`); its value `A = 2 c ln L`
+* The number `A` is a field with `A > 0`; its value `A = 2 c ln L`
   with the one-loop coefficient `c` is imposed in the extension `FlowData`, which enters the
   statement of the construction.
 * [WL] derives `N_k ≤ R_k` from `eq:gamma-depth` at `λ = log g_k⁻²` for a history; it is
@@ -81,19 +87,25 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-/-- The constants of the construction of [WL] for the blocking factor `L`, with the conditions
-which [WL] places on them: the constants `β₀`, `b_* ≤ b^*`, and `γ` of the tubes
-(`TubeClass`), the exponents `m` and `r`, the bound `p^*` on the exponents, the numbers
-`A = 2 c ln L`, `δ'`, and `C_W` of the coupling flow, and the bound `γ_♯` on the coupling of the
-stopping scale. -/
-structure ConstructionConstants (L : ℕ) extends TubeClass where
-  /-- The exponent of the block size `M = L^m`. -/
-  m : ℕ
-  /-- The exponent `r` of the cube sizes ([WL] Appendix A: `r = 2`). -/
+/-- The constant and exponents in [WL] `eq:gamma-conditions`. -/
+structure CubeExponents where
+  /-- The constant `β₀` of the inequalities between the couplings. -/
+  β₀ : ℝ
+  /-- The exponent `r` of the cube sizes. -/
   r : ℕ
   /-- The bound `p^*` on the exponents `r`, `p₀`, `p₁`, `q₀`, `q₁` of the construction
   ([WL] `eq:gamma-conditions`). -/
   pstar : ℝ
+  β₀_pos : 0 < β₀
+  /-- `β₀ ≤ √2 - 1`. -/
+  β₀_le : β₀ ≤ √2 - 1
+
+/-- The constants of the flow and stopping rule fixed before `γ` ([WL] `app:constants`).
+We fix a bound `δ'` for the function of `γ` in `prop:coefficients`(i), as explained in
+`Proof/ParameterConstantsExist.lean`. -/
+structure FlowConstants (L : ℕ) where
+  /-- The exponent of the block size `M = L^m`. -/
+  m : ℕ
   /-- The decrease `A = 2 c ln L` of the inverse square of the coupling per step at zero
   coupling ([WL] `thm:coupling-flow`, `thm:one-loop-window`).  The lemmas of this file use only
   `A > 0`; the value `A = 2 c ln L` is the field `FlowData.A_eq`. -/
@@ -106,54 +118,114 @@ structure ConstructionConstants (L : ℕ) extends TubeClass where
   γsharp : ℝ → ℝ
   /-- `L ≥ 3`: the blocking factor is odd and at least `2` ([WL] `sec:lattice-theory`). -/
   three_le_L : 3 ≤ L
-  /-- `r ≥ 1`. -/
-  one_le_r : 1 ≤ r
-  /-- `p^* ≥ 1` ([WL] `eq:gamma-conditions`). -/
-  one_le_pstar : 1 ≤ pstar
-  /-- `r ≤ p^*` ([WL] `eq:gamma-conditions`). -/
-  r_le_pstar : (r : ℝ) ≤ pstar
-  /-- `b_* = c ln L` ([WL] `eq:tube-class-constants`). -/
-  bLow_eq : bLow = A / 2
-  /-- `b^* = 3 c ln L` ([WL] `eq:tube-class-constants`). -/
-  bUpp_eq : bUpp = 3 * A / 2
+  A_pos : 0 < A
   /-- `δ' ≥ 0`. -/
   δ_nonneg : 0 ≤ δ
   /-- `δ' ≤ (2/5) c ln L` ([WL] `eq:flow-gamma`). -/
   δ_le : δ ≤ A / 5
   /-- `C_W ≥ 0`. -/
   CW_nonneg : 0 ≤ CW
-  /-- `γ⁻² ≥ (4 / β₀ - 1) C_W` ([WL] `eq:flow-gamma`). -/
-  CW_le : (4 / β₀ - 1) * CW ≤ γ ^ (-2 : ℤ)
-  /-- `b^* γ² ≤ β₀ / 2`: the first condition of [WL] `eq:gamma-conditions`. -/
-  bUpp_mul_sq_le : bUpp * γ ^ 2 ≤ β₀ / 2
-  /-- `log γ⁻² ≥ p^* / β₀`: the second condition of [WL] `eq:gamma-conditions`. -/
-  pstar_div_le : pstar / β₀ ≤ Real.log (γ ^ (-2 : ℤ))
-  /-- `(1 + log (3/2) / log γ⁻²)^{p^*} ≤ 2`: the third condition of
-  [WL] `eq:gamma-conditions`. -/
-  one_add_log_div_rpow_le : (1 + Real.log (3 / 2) / Real.log (γ ^ (-2 : ℤ))) ^ pstar ≤ 2
-  /-- `(1 + b^* γ² / log γ⁻²)^r < L`: the fourth condition of [WL] `eq:gamma-conditions`. -/
-  one_add_div_log_pow_lt : (1 + bUpp * γ ^ 2 / Real.log (γ ^ (-2 : ℤ))) ^ r < (L : ℝ)
-  /-- `(1 + log (1 + b^*) / log γ⁻²)^r ≤ 1 + 1 / L`: the fifth condition of
-  [WL] `eq:gamma-conditions`. -/
-  one_add_log_div_pow_le :
-    (1 + Real.log (1 + bUpp) / Real.log (γ ^ (-2 : ℤ))) ^ r ≤ 1 + 1 / (L : ℝ)
-  /-- `b^* γ² ≤ 1 / L`.  This condition is not in [WL]; see the implementation notes. -/
-  bUpp_mul_sq_le_inv : bUpp * γ ^ 2 ≤ 1 / (L : ℝ)
   /-- `γ_♯(c) > 0`. -/
   γsharp_pos : ∀ c, 0 ≤ c → 0 < γsharp c
   /-- `γ_♯` is nonincreasing. -/
   γsharp_anti : ∀ c c', 0 ≤ c → c ≤ c' → γsharp c' ≤ γsharp c
 
+namespace FlowConstants
+
+/-- The blocking factor ([WL] `app:constants`, stage 1), given by the index. -/
+@[simp] abbrev L {n : ℕ} (_ : FlowConstants n) : ℕ := n
+
+variable {L : ℕ} (C : FlowConstants L)
+
+/-- `b_* = c ln L = A / 2` ([WL] `eq:tube-class-constants`). -/
+def bLow : ℝ := C.A / 2
+
+theorem bLow_eq : C.bLow = C.A / 2 := rfl
+
+theorem bLow_pos : 0 < C.bLow := half_pos C.A_pos
+
+/-- `b^* = 3 c ln L = 3 A / 2` ([WL] `eq:tube-class-constants`). -/
+def bUpp : ℝ := 3 * C.A / 2
+
+theorem bUpp_eq : C.bUpp = 3 * C.A / 2 := rfl
+
+/-- `b^* > 0`. -/
+theorem bUpp_pos : 0 < C.bUpp := by
+  have := C.A_pos
+  unfold bUpp
+  positivity
+
+/-- The conditions on `γ` before imposing the depth bound ([WL] `eq:gamma-conditions`,
+`eq:flow-gamma` and the additional bound `b^* γ² ≤ 1 / L` in the implementation notes). -/
+structure IsSmallCoupling (E : CubeExponents) (γ : ℝ) : Prop where
+  γ_pos : 0 < γ
+  /-- `γ⁻² ≥ (4 / β₀ - 1) C_W`: the second condition of [WL] `eq:flow-gamma`. -/
+  CW_le : (4 / E.β₀ - 1) * C.CW ≤ γ ^ (-2 : ℤ)
+  /-- `b^* γ² ≤ β₀ / 2`: the first condition of [WL] `eq:gamma-conditions`. -/
+  bUpp_mul_sq_le : C.bUpp * γ ^ 2 ≤ E.β₀ / 2
+  /-- `log γ⁻² ≥ p^* / β₀`: the second condition of [WL] `eq:gamma-conditions`. -/
+  pstar_div_le : E.pstar / E.β₀ ≤ Real.log (γ ^ (-2 : ℤ))
+  /-- `(1 + log (3/2) / log γ⁻²)^{p^*} ≤ 2`: the third condition of
+  [WL] `eq:gamma-conditions`. -/
+  one_add_log_div_rpow_le : (1 + Real.log (3 / 2) / Real.log (γ ^ (-2 : ℤ))) ^ E.pstar ≤ 2
+  /-- `(1 + b^* γ² / log γ⁻²)^r < L`: the fourth condition of [WL] `eq:gamma-conditions`. -/
+  one_add_div_log_pow_lt : (1 + C.bUpp * γ ^ 2 / Real.log (γ ^ (-2 : ℤ))) ^ E.r < (L : ℝ)
+  /-- `(1 + log (1 + b^*) / log γ⁻²)^r ≤ 1 + 1 / L`: the fifth condition of
+  [WL] `eq:gamma-conditions`. -/
+  one_add_log_div_pow_le :
+    (1 + Real.log (1 + C.bUpp) / Real.log (γ ^ (-2 : ℤ))) ^ E.r ≤ 1 + 1 / (L : ℝ)
+  /-- `b^* γ² ≤ 1 / L`. -/
+  bUpp_mul_sq_le_inv : C.bUpp * γ ^ 2 ≤ 1 / (L : ℝ)
+
+end FlowConstants
+
+/-- The constants of the construction of [WL] for the blocking factor `L`, with the conditions
+which [WL] places on them: the constants `β₀`, `b_* ≤ b^*`, and `γ` of the tubes
+(`TubeClass`), the exponents `m` and `r`, the bound `p^*` on the exponents, the numbers
+`A = 2 c ln L`, `δ'`, and `C_W` of the coupling flow, and the bound `γ_♯` on the coupling of the
+stopping scale. -/
+structure ConstructionConstants (L : ℕ) extends FlowConstants L, CubeExponents where
+  /-- `r ≥ 1`. -/
+  one_le_r : 1 ≤ r
+  /-- `p^* ≥ 1` ([WL] `eq:gamma-conditions`). -/
+  one_le_pstar : 1 ≤ pstar
+  /-- `r ≤ p^*` ([WL] `eq:gamma-conditions`). -/
+  r_le_pstar : (r : ℝ) ≤ pstar
+  /-- The upper bound on couplings ([WL] `def:tube`). -/
+  γ : ℝ
+  isSmallCoupling : toFlowConstants.IsSmallCoupling toCubeExponents γ
+
 namespace ConstructionConstants
 
 variable {L : ℕ} (C : ConstructionConstants L)
 
-/-! ### The numbers of the coupling flow -/
+/-- The class of tubes for this flow ([WL] `def:tube`, `eq:tube-class-constants`). -/
+@[simps]
+abbrev toTubeClass : TubeClass where
+  β₀ := C.β₀
+  bLow := C.bLow
+  bUpp := C.bUpp
+  γ := C.γ
+  β₀_pos := C.β₀_pos
+  β₀_le := C.β₀_le
+  bLow_pos := C.bLow_pos
+  γ_pos := C.isSmallCoupling.γ_pos
 
-theorem A_pos : 0 < C.A := by
-  have := C.bLow_pos
-  rw [C.bLow_eq] at this
-  linarith
+/-! The projections of the tube class and the smallness conditions. -/
+
+abbrev β₀_lt_half := C.toTubeClass.β₀_lt_half
+abbrev β₀_le_one := C.toTubeClass.β₀_le_one
+abbrev gamma_zpow_pos := C.toTubeClass.gamma_zpow_pos
+abbrev γ_pos := C.isSmallCoupling.γ_pos
+abbrev CW_le := C.isSmallCoupling.CW_le
+abbrev bUpp_mul_sq_le := C.isSmallCoupling.bUpp_mul_sq_le
+abbrev pstar_div_le := C.isSmallCoupling.pstar_div_le
+abbrev one_add_log_div_rpow_le := C.isSmallCoupling.one_add_log_div_rpow_le
+abbrev one_add_div_log_pow_lt := C.isSmallCoupling.one_add_div_log_pow_lt
+abbrev one_add_log_div_pow_le := C.isSmallCoupling.one_add_log_div_pow_le
+abbrev bUpp_mul_sq_le_inv := C.isSmallCoupling.bUpp_mul_sq_le_inv
+
+/-! ### The numbers of the coupling flow -/
 
 /-- The constant `b = 2 c ln L - δ'` of the lower end of the window
 ([WL] `thm:coupling-flow`). -/
@@ -427,11 +499,8 @@ end ConstructionConstants
 
 /-! ### The depth ([WL] `def:depth`, `lem:depth`) -/
 
-/-- The constants of the construction together with the exponents `p₀` of the plaquette
-threshold and `q₁` of the radius `α₁`, which enter the exponent `ν_L = p₀ + q₁ + 7 r + 1` of the
-depth, and the two conditions which [WL] adds for `lem:depth`: `p^* ≥ ν_L`, and the condition
-`eq:gamma-depth` on `γ`. -/
-structure DepthConstants (L : ℕ) extends ConstructionConstants L where
+/-- The exponents in [WL] `def:depth`, with the bound on `ν_L` of `lem:depth`. -/
+structure DepthExponents extends CubeExponents where
   /-- The exponent `p₀` of the plaquette threshold ([WL] `def:tube-parameters`(ii)). -/
   p₀ : ℝ
   /-- The exponent `q₁` of the radius `α₁` ([WL] `def:tube-parameters`(iv)). -/
@@ -440,11 +509,19 @@ structure DepthConstants (L : ℕ) extends ConstructionConstants L where
   q₁_nonneg : 0 ≤ q₁
   /-- `p^* ≥ ν_L` ([WL], the hypothesis of `lem:depth`). -/
   nu_le_pstar : p₀ + q₁ + 7 * r + 1 ≤ pstar
-  /-- The condition [WL] `eq:gamma-depth`: for every `λ ≥ log γ⁻²`,
-  `log_L (16 L⁴ (L + 1)²) + ν_L log_L λ ≤ λ^r`. -/
-  gamma_depth : ∀ l : ℝ, Real.log (γ ^ (-2 : ℤ)) ≤ l →
+
+/-- The condition [WL] `eq:gamma-depth` at every `λ ≥ log γ⁻²`. -/
+def DepthExponents.GammaDepth (E : DepthExponents) (L : ℕ) (γ : ℝ) : Prop :=
+  ∀ l : ℝ, Real.log (γ ^ (-2 : ℤ)) ≤ l →
     Real.logb L (16 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2) +
-      (p₀ + q₁ + 7 * r + 1) * Real.logb L l ≤ l ^ r
+      (E.p₀ + E.q₁ + 7 * E.r + 1) * Real.logb L l ≤ l ^ E.r
+
+/-- The constants of the construction together with the exponents `p₀` of the plaquette
+threshold and `q₁` of the radius `α₁`, which enter the exponent `ν_L = p₀ + q₁ + 7 r + 1` of the
+depth, and the two conditions which [WL] adds for `lem:depth`: `p^* ≥ ν_L`, and the condition
+`eq:gamma-depth` on `γ`. -/
+structure DepthConstants (L : ℕ) extends ConstructionConstants L, DepthExponents where
+  gamma_depth : toDepthExponents.GammaDepth L γ
 
 namespace DepthConstants
 
