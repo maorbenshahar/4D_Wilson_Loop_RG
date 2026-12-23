@@ -224,4 +224,25 @@ theorem norm_unitGaugeFixingMap_covariantDerivative_blockRotation_symm [NeZero N
       rw [blockAvg_blockRotation_symm, blockAvg_oneC_blockRotation, hω],
     LinearIsometryEquiv.apply_symm_apply]
 
+/-- **The gauge fixing detects the gauge parameters of mean zero on the blocks** (Supplement
+`S-prop:current-terms`(b): "`A D_0` is bijective"): at a field `V` regular on all the blocks, for a
+gauge parameter `ω` whose block average `Q'(V) ω` vanishes and a spacing `a ≠ 0`,
+`A_V D_{a,V} ω = 0` only for `ω = 0`.  The Gram form
+`a⁻² Σ_y (Σ_x |ω(L y + x)|² + |B| |ω(L y)|²)` (`norm_unitGaugeFixingMap_covariantDerivative_sq`)
+bounds `a⁻² |ω|²`, the blocks partitioning the unit lattice (`blockEquiv`). -/
+theorem unitGaugeFixingMap_covariantDerivative_eq_zero_iff [NeZero N] (hL : Odd L)
+    (hV : V.IsBlockRegular G L univ) {a : ℝ} (ha : a ≠ 0) {ω : LieSpace.L2 hG (Site (L * m))}
+    (hω : ∀ y, blockAvg V (LieSpace.valL2 hG _ ω) (scaleSite L y) (L / 2) = 0) :
+    unitGaugeFixingMap hG L V univ (covariantDerivative hG (a : ℂ) V ω) = 0 ↔ ω = 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, map_zero, map_zero]⟩
+  have e := norm_unitGaugeFixingMap_covariantDerivative_sq hG hV a ω fun y _ ↦ hω y
+  rw [h, norm_zero, zero_pow two_ne_zero, eq_comm, mul_eq_zero, inv_eq_zero] at e
+  have hs := (Finset.sum_eq_zero_iff_of_nonneg fun y _ ↦ by positivity).1
+    (e.resolve_left (pow_ne_zero 2 ha))
+  refine PiLp.ext fun z ↦ ?_
+  obtain ⟨⟨y, x⟩, rfl⟩ := (blockEquiv hL).surjective z
+  have hy := hs y (mem_univ y)
+  rw [add_eq_zero_iff_of_nonneg (by positivity) (by positivity)] at hy
+  simpa using (Finset.sum_eq_zero_iff_of_nonneg fun x _ ↦ by positivity).1 hy.1 x (mem_univ x)
+
 end CoreLean.WilsonLoop

@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMapTranslation
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 
 /-!
@@ -196,6 +197,38 @@ theorem isKerIntertwining_levelBlockRotation {H : Type*} [AddCommGroup H]
   have h := h₂.comp (h₁.comp h₀)
   rw [← AddMonoidHom.comp_assoc, siteTranslationRep_comp] at h
   rw [levelBlockRotation, levelUnitL2, LieSpace.castL2_symm]
+  exact h
+
+variable {P} in
+/-- **The gauge-fixing map `A` of a level commutes with the translations `T_p`** (Supplement
+`S-sec:symbols`, "Cosets") at a configuration invariant under them, the translations of the pairs
+`(y, x)` being those of their centres through the translations of the block lattice of the level
+(`pairTranslationRep`): on the unit lattice the translations of the level are those of the block
+lattice, by `L ψ a` (`cast_towerTranslationHom`), which fix `V^{(j)}`
+(`IsTopTranslationInvariant.translate_levelUnitData_config`,
+`isIntertwiningMap_unitGaugeFixingMap`), and the transports `levelUnitForm1L2` intertwine them
+(`isIntertwiningMap_castForm1L2`). -/
+theorem isKerIntertwining_levelGaugeFixingMap {H : Type*} [AddCommGroup H]
+    {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))} {ψ₀ : AddChar H ℂ}
+    {U : Config N (P.chainScales n m).size}
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) (hj : j ≤ n) :
+    (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+        G.lieInput_of_compactSpace).IsKerIntertwining
+      (pairTranslationRep ((P.levelTranslationHom n m j).comp θ) (fun _ _ _ ↦ mem_univ _)
+        G.lieInput_of_compactSpace) ψ₀
+      (P.levelGaugeFixingMap hj U) := by
+  set φ := (P.levelTranslationHom n m j).comp (θ.comp ψ₀.ker.subtype)
+  have e (a : Site ((P.chainScales n m).cellNum (n + 1))) := P.cast_towerTranslationHom hj a
+  simp only [levelFineSiteHom, AddMonoidHom.comp_apply, scaleSiteHom_apply] at e
+  have h₀ := isIntertwiningMap_castForm1L2 G.lieInput_of_compactSpace
+    (P.levelSize_eq_L_mul_cellNum n m j hj)
+    (φ := (P.towerTranslationHom n m j).comp (θ.comp ψ₀.ker.subtype))
+    (φ' := (scaleSiteHom _).comp φ) fun a ↦ (e _).symm
+  have h₁ := isIntertwiningMap_unitGaugeFixingMap (hG := G.lieInput_of_compactSpace) (φ := φ)
+    (fun _ _ _ ↦ mem_univ _) fun g ↦ (hU _ g.2).translate_levelUnitData_config hj
+  have h := h₁.comp h₀
+  rw [← AddMonoidHom.comp_assoc, bondTranslationRep_comp] at h
+  rw [levelGaugeFixingMap, levelUnitForm1L2, LieSpace.castForm1L2_symm]
   exact h
 
 /-- **`R_{V'}⁻¹ R_V` maps the kernel of `P̃_j(U)` into that of `P̃_j(U')`**: on the unit lattice

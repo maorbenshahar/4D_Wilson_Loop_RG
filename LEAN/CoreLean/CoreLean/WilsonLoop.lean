@@ -1496,6 +1496,7 @@ public import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
 public import CoreLean.WilsonLoop.Core.UnitFormWith
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMapTranslation
 public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 public import CoreLean.WilsonLoop.Core.UnitGaussianNormalisation
 public import CoreLean.WilsonLoop.Core.UnitLattice
