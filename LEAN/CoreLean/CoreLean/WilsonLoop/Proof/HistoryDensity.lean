@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AveragedData
 import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.ComponentLocality
+import CoreLean.WilsonLoop.Core.OperationFactorLocality
 import CoreLean.WilsonLoop.Core.RIntegratedHistory
 import CoreLean.WilsonLoop.Core.RIntegratedIntegral
 import CoreLean.WilsonLoop.Core.ROperationForm
@@ -696,6 +697,12 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := @MinimiserConstants.exists_isStageConstant
   have _ := @Label.IsSmallOld.val_stageScaledCoordinate
   have _ := @MinimiserConstants.IsStageNumbers.integral_smul_eq.{0}
+  -- The set on which the stages of a component have to be a change of variables: the fields near
+  -- the component at which `Π^Θ_X` does not vanish, a function of these fields only.
+  have _ := fun {t : CoreTerm S.cubeSystem G (n + 1)} {f : t.ComponentForm} (hf : f.StateLocal)
+      (hf' : f.ComponentLocal) (g : ℕ → ℝ) (X : t.label.largeComponents) ↦
+    CoreTerm.exists_measurableSet_operationGaugeFactor_ne_zero hf hf' (P := 𝔇.op (n + 1))
+      (𝔫 := 𝔇.c.stageNumbers g) 𝔇.hL 𝔇.c.one_le_eMc (X := X)
   -- The term of the redefinition: its component form is local, it is dominated by its test function
   -- and lives on its history set, in which almost every field at which its test function does not
   -- vanish lies, with the bound of the densities of the boxes from `prop:box-denominator`, which

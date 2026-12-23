@@ -760,6 +760,7 @@ import CoreLean.WilsonLoop.Core.OneLoopSymbolJets
 import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.OneLoopWindow
+import CoreLean.WilsonLoop.Core.OperationFactorLocality
 import CoreLean.WilsonLoop.Core.OperationFactors
 import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 import CoreLean.WilsonLoop.Core.OperationLocality
