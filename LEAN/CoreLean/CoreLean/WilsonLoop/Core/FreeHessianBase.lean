@@ -240,7 +240,7 @@ include h
 /-- The free minimiser is defined when the plaquette bound meets the data cutoff
 (Core `prop:free-data`, `thm:minimiser`). -/
 theorem isFreeDefined_of_plaqSmallOn
-    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (H : (P.freeSeq n hn Z).MinimiserUniquenessHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
     (hV : C.PlaqSmallOn n hn Z ε V) (hε : ε ≤ P.a₁v) :
     P.IsFreeDefined 𝔱 n hn Z V :=
   (CubeTestParams.isFreeDefined_iff_isRegularData H).mpr ((h.isRegularData_freeSeq P hV).mono hε)
@@ -254,7 +254,8 @@ theorem supportedRegularField_freeMinimiser
       (Site.cast (P.freeSeq n hn Z).size_eq_N0 '' (Z : Set (Site C.size)))
       ((P.freeMinimiser 𝔱 n hn Z V).toSupported (P.freeSeq n hn Z).toSeqDom
         (P.freeSeq n hn Z).size_eq_N0) (B₃ * ε) := by
-  have hd : P.IsFreeDefined 𝔱 n hn Z V := h.isFreeDefined_of_plaqSmallOn H hV hε
+  have hd : P.IsFreeDefined 𝔱 n hn Z V :=
+    h.isFreeDefined_of_plaqSmallOn H.toMinimiserUniquenessHyp hV hε
   have h₀ := h.plaqSmallOn_nonneg hV
   exact (supportedRegularField_toSupported_iff P.hG _ _ (mul_nonneg hB h₀)).mpr
     (CubeTestParams.freeMinimiser_mem_regularFields H.minimalOrbit hB H.a₁v_nonneg hd hV h₀
@@ -306,7 +307,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
   obtain ⟨B, hLie, hB, hY⟩ := h.exists_freeData_log P hV ht (hs.trans (min_le_right _ _))
   have he0 := h.plaqSmallOn_nonneg hV
   have he1 := hε.trans (min_le_right _ _)
-  have hdef : P.IsFreeDefined 𝔱 n hn Z V := h.isFreeDefined_of_plaqSmallOn hH hV he1
+  have hdef : P.IsFreeDefined 𝔱 n hn Z V :=
+    h.isFreeDefined_of_plaqSmallOn hH.toMinimiserUniquenessHyp hV he1
   have hm := hmK.trans (K.eM₁_le_of_mul_le hk')
   have hpow : C.L ^ m ≤ K.M₁ := Nat.pow_le_pow_right C.L_pos hmK
   have hMc' := (Nat.mul_le_mul (Nat.mul_le_mul_left C.L hR) hpow).trans hMc
