@@ -1773,6 +1773,7 @@ import CoreLean.WilsonLoop.Proof.LoopDistance
 import CoreLean.WilsonLoop.Proof.LoopLengths
 import CoreLean.WilsonLoop.Proof.LoopSymmetry
 import CoreLean.WilsonLoop.Proof.LoopsOnTorus
+import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 import CoreLean.WilsonLoop.Proof.Normalisation
 import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 import CoreLean.WilsonLoop.Proof.Observable
