@@ -45,7 +45,6 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, reduced to
   invariant.
 * `CoreLean.WilsonLoop.Label.boxDensity_glue_eq_boxExpDensity`: `boxDensity` in the form
   `eq:box-density`, where `𝒩^r_X ≠ 0`; the measures are in `Core/RTerm.lean`.
-* `AdmissibleConstants.exists_box_chart_radius` puts the cut-offs in the chart at every order.
 * `MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral` reduces the full
   proposition to positivity and a logarithmic bound on the rescaled integral.
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
@@ -256,25 +255,6 @@ theorem boxRemainder_glue (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M c₁₀)
 end DenominatorHyp
 
 end Label
-
-open Filter in
-/-- A single coupling bound puts the entire cut-off inside any prescribed radius
-at every order (Core, `prop:box-denominator`, “The variable”, `lem:last-tests-conditions`).
-The bound is uniform in all admissible systems with `κ_s ≤ 1/4`. -/
-theorem AdmissibleConstants.exists_box_chart_radius (a : AdmissibleConstants) {M₀ ρ : ℝ}
-    (hM₀ : 0 < M₀) (hρ : 0 < ρ) :
-    ∃ γ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
-      S.κs ≤ 1 / 4 → ĝ S.k ≤ γ → ∀ n ≤ S.k, (1 + S.κs) * (M₀ * S.ε n) ≤ ρ := by
-  have ht := ((tendsto_couplingThreshold a.A₀ a.p₀).const_mul M₀).const_mul (1 + 1 / 4 : ℝ)
-  rw [mul_zero, mul_zero] at ht
-  obtain ⟨γ, hγ, hsmall⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
-    (ht.eventually (ge_mem_nhds hρ))
-  refine ⟨γ, hγ, ?_⟩
-  intro S ĝ h hκ hg n hn
-  refine (mul_le_mul_of_nonneg_right (add_le_add_right hκ 1)
-    (mul_pos hM₀ (S.ε_pos n hn)).le).trans ?_
-  rw [h.ε_eq n hn]
-  exact hsmall (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg)
 
 /-! ### `prop:box-denominator` -/
 
