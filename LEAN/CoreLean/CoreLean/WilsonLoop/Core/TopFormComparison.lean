@@ -6,11 +6,6 @@ import CoreLean.WilsonLoop.Core.LevelTopSplit
 /-!
 # Curvature comparison for the top transverse form
 
-## Main definitions
-
-We use the minimal symbol, the Landau lift and the regularised Schur complement
-`cosetLevelTransverseForm`.
-
 ## Main statements
 
 * `eventually_isLeast_curvatureEnergy_fderiv_landauLift` identifies the trivial Landau
@@ -20,9 +15,9 @@ We use the minimal symbol, the Landau lift and the regularised Schur complement
 
 ## Implementation notes
 
-The scalar comparison uses `MomentumTorus.minimal_comparison`, the sum of
-`MomentumSymbols.fibre_comparison` over the coarse momenta. The lower half of the
-minimum theorem suffices, so we need no choice of a representative modulo gradients.
+The scalar comparison is that of the form of the minimal symbol (`Core/FineMinimiser.lean`). The
+lower half of the minimum theorem suffices, so we need no choice of a representative modulo
+gradients.
 The regularising terms in the two minima are nonnegative even on the excluded coset.
 
 ## References
@@ -38,42 +33,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- The Fourier sum for the minimal symbol is upstream's right side of
-Core `eq:minimal-form`, with zero momentum omitted on both sides. -/
-theorem re_symbolForm_minimalSymbol_eq_rhs {K : ℕ} [NeZero K] (r : ℕ)
-    (B : Fin 4 × Site K → ℂ) :
-    (symbolForm (fun q ↦ minimalSymbol r (momentum q)) (bondTransform B)).re =
-      MomentumTorus.rhs r K (fun μ y ↦ B (μ, y)) := by
-  rw [MomentumTorus.rhs_spec, symbolForm, ← Complex.ofReal_natCast,
-    ← Complex.ofReal_pow, ← Complex.ofReal_inv, Complex.re_ofReal_mul, Complex.re_sum]
-  simp only [re_minimalSymbol_form]
-  rfl
-
-/-- Core `eq:minimal-form` as a bound on an arbitrary lift. The alias minimiser
-of `Scales.isMinOn_curvatureEnergy_aliasMinimiserField` is one possible lift of a wave. -/
-theorem Scales.re_symbolForm_minimalSymbol_levelAverage_le (S : Scales) {k : ℕ}
-    (hk : k ≤ S.mT + S.k) (A : Fin 4 × Site S.size → ℂ) :
-    (symbolForm (fun q ↦ minimalSymbol (Blocks.half S.L k) (momentum q))
-      (bondTransform (S.levelAverage ℂ k hk A))).re ≤
-        (((S.L : ℝ) ^ k) ^ 2)⁻¹ * curvatureEnergy A := by
-  rw [re_symbolForm_minimalSymbol_eq_rhs]
-  have h := MomentumTorus.minimal_lower (Blocks.half S.L k) (S.cellNum k)
-    (fun μ y ↦ S.levelAverage ℂ k hk A (μ, y))
-    (fun μ z ↦ A (μ, Site.cast (S.nn_half_cellNum hk) z))
-    (fun μ ↦ funext fun y ↦ (S.levelAverage_complex_apply hk A (μ, y)).symm)
-  rwa [MomentumTorus.energy0_cast, Blocks.two_half_add_one S.odd_L, Nat.cast_pow] at h
-
-/-- The lower comparison of `S-eq:coarse-action-bounds` on one real component. -/
-private theorem minimalFormLowerConst_mul_curvatureEnergy_le_re_symbolForm
-    {K : ℕ} [NeZero K] (r : ℕ) (B : Fin 4 × Site K → ℝ) :
-    minimalFormLowerConst * curvatureEnergy B ≤
-      (symbolForm (fun q ↦ minimalSymbol r (momentum q))
-        (bondTransform (fun b ↦ (B b : ℂ)))).re := by
-  rw [re_symbolForm_minimalSymbol_eq_rhs]
-  have h := (MomentumTorus.minimal_comparison r K (fun μ y ↦ (B (μ, y) : ℂ))).1
-  simpa only [MomentumTorus.energy1, MomentumTorus.d1, ← Complex.ofReal_sub,
-    Complex.norm_real, curvatureEnergy, bondCurvature_apply, minimalFormLowerConst] using h
-
 namespace ZeroCouplingSetting
 
 open GaugeGroup
@@ -87,9 +46,9 @@ local notation:max "avg" P:max n:max m:max =>
   Scales.levelAverage (ZeroCouplingSetting.chainScales P n m) 𝔤 (n + 1)
     (Nat.le_trans (ZeroCouplingSetting.le_chainScales_k P m le_rfl) (Nat.le_add_left _ _))
 
-/-- The derivative of the Landau lift minimises curvature with the prescribed average
-(`S-lem:alias-summability` (i)). Both the derivative and the constraint use the fine
-logarithmic coordinates of `S-lem:level-lift` (ii). -/
+/-- **`S-lem:alias-summability` (i), the minimality**: the derivative of the Landau lift, the
+`H_k B` of the source, minimises `⟨∂A, ∂A⟩` under `Q_k A = B`. Both the derivative and the
+constraint use the fine logarithmic coordinates of `S-lem:level-lift` (ii). -/
 theorem eventually_isLeast_curvatureEnergy_fderiv_landauLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → 𝔤,

@@ -8,7 +8,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
 
 ## Main statements
 
-* `adjoint_comp_boxGradientSymbol_of_one` computes the Gram matrix.
+* `adjoint_comp_boxGradientSymbol_of_one` computes the Gram matrix, and
+  `levelLaplacianSymbol_top` reads it on the top level of the chain.
 * `norm_ringInverse_levelLaplacianSymbol_top_le` and `norm_one_sub_levelRangeProjSymbol_top_le`
   give the bounds in Supplement `S-prop:top-level` (d).
 
@@ -103,6 +104,12 @@ theorem norm_levelGaugeSymbol_top_le (p : EuclideanSpace ℝ (Fin 4)) :
     (inv_nonneg.mpr ha.le)) (norm_le_pi_norm w t) (norm_nonneg _)
     (mul_nonneg (by positivity) (momentumDist_nonneg p))
 
+/-- The symbol of the Laplacian of the top level is the scalar `a⁻² s(p)`, `a = L^(n+1)`. -/
+theorem levelLaplacianSymbol_top (p : EuclideanSpace ℝ (Fin 4)) :
+    P.levelLaplacianSymbol n (n + 1) p = ((spacing⁻¹ ^ 2 * Del0 p.ofLp : ℝ) : ℂ) • 1 := by
+  have := P.neZero_pow (n + 1 - (n + 1))
+  exact adjoint_comp_boxGradientSymbol_of_one _ (by simp) _ p
+
 /-- The coarse ghost propagator in fine-lattice units (`S-prop:top-level` (d)). -/
 theorem norm_ringInverse_levelLaplacianSymbol_top_le {p : EuclideanSpace ℝ (Fin 4)}
     (hp : 0 < momentumDist p) :
@@ -110,9 +117,7 @@ theorem norm_ringInverse_levelLaplacianSymbol_top_le {p : EuclideanSpace ℝ (Fi
       (spacing ^ 2 * (π ^ 2 / 4)) * momentumDist p ^ (-2 : ℝ) := by
   have ha : 0 < spacing := pow_pos (Nat.cast_pos.mpr P.odd_L.pos) _
   have hd := Del0_ofLp_pos hp
-  have := P.neZero_pow (n + 1 - (n + 1))
-  unfold levelLaplacianSymbol levelGaugeSymbol
-  rw [adjoint_comp_boxGradientSymbol_of_one _ (by simp)]
+  rw [levelLaplacianSymbol_top]
   have hn : (↑(spacing⁻¹ ^ 2 * Del0 p.ofLp) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
   rw [Ring.inverse_smul hn, Ring.inverse_one]
   refine (LinearMap.norm_toContinuousLinearMap_smul_one_le _).trans ?_
