@@ -12,7 +12,7 @@ Core `def:landau-operators`(iv), `def:unit-form`, `eq:unit-form`, Supplement `S-
 
 ## Main definitions
 
-* `PairConcrete.Data.layerCovariance` is the operator `Q G₁ Q^*` on the bonds of the layers.
+* `PairConcrete.layerCovariance` is the operator `Q G₁ Q^*` on the bonds of the layers.
 * `PairConcrete.Data.layerAverageL2` is the real compression of `Q`.
 * `ZeroCouplingSetting.levelLayerAverageAt` and `levelG1At` read the average and `G₁`
   on the lattices of the chain.
@@ -45,23 +45,30 @@ open GaugeGroup GaugeGroup.LieSpace Lattices SequenceIndex SequenceAverages Sequ
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
-namespace PairConcrete.Data
-
-variable {S : SeqDom}
+namespace PairConcrete
 
 /-- The covariance `Q G₁ Q^*` whose compressed inverse enters `H₁` and the block term
 (Core `def:landau-operators`(iv), `eq:unit-form`). -/
-def layerCovariance (d : Data S N) (hG : G.LieInput) :
+def layerCovariance (S : SeqDom) (hG : G.LieInput) (d : Data S N) :
     Module.End ℂ (LBond S → Matrix (Fin N) (Fin N) ℂ) :=
   Qseq S d.inN d.log d.U ∘ₗ G1 S hG d ∘ₗ QseqStar S d.inN d.log d.U
 
-/-- The real compression of the old-sequence average `Q` (Core `def:operators`(i)).
-The factor from the two weighted pairings enters its transpose. -/
-def layerAverageL2 (d : Data S N) (hG : G.LieInput) :
-    LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)) →ₗ[ℝ] LieSpace.L2 hG (LBond S) :=
-  projL2 hG _ ∘ₗ (Qseq S d.inN d.log d.U).restrictScalars ℝ ∘ₗ valForm1L2 hG _
+/-- The inverse entering the block form is the compressed inverse of the layer covariance
+(Core `def:landau-operators`(iv), `eq:unit-form`). -/
+theorem blockFormInverse_eq (S : SeqDom) (hG : G.LieInput) (d : Data S N) :
+    blockFormInverse hG S d = cinv (piFun hG (LBond S)) (layerCovariance S hG d) :=
+  rfl
 
-end PairConcrete.Data
+/-- The real compression of the old-sequence average `Q` (Core `def:operators`(i)).
+This is the compression in `Lattices.SeqDom.IsFull.compressL2_Qseq_one`, with the
+fine input read as a form by currying. The weight enters the transpose. -/
+def Data.layerAverageL2 {S : SeqDom} (d : Data S N) (hG : G.LieInput) :
+    LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 S)) →ₗ[ℝ] LieSpace.L2 hG (LBond S) :=
+  compressL2 hG ((Qseq S d.inN d.log d.U ∘ₗ
+    (LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+      (Site (SequenceAverages.N0 S))).toLinearMap).restrictScalars ℝ)
+
+end PairConcrete
 
 namespace Lattices.SeqDom.IsFull
 
@@ -95,8 +102,8 @@ The projection in front of `Q^*` is harmless because `G₁` is a compressed inve
 theorem compressL2_layerCovariance (ha : d.AgreesWithHolomorphic)
     (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
     (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J) :
-    PreservesLie G (d.layerCovariance hG) ∧
-      compressL2 hG ((d.layerCovariance hG).restrictScalars ℝ) =
+    PreservesLie G (PairConcrete.layerCovariance S hG d) ∧
+      compressL2 hG ((PairConcrete.layerCovariance S hG d).restrictScalars ℝ) =
         ((S.L : ℝ) ^ p) ^ 4 • (d.layerAverageL2 hG ∘ₗ
           compressForm1L2 hG ((PairConcrete.G1 S hG d).restrictScalars ℝ) ∘ₗ
           (d.layerAverageL2 hG).adjoint) := by
@@ -112,7 +119,7 @@ theorem compressL2_layerCovariance (ha : d.AgreesWithHolomorphic)
     rw [← hg]
     exact hf
   constructor
-  · rw [PairConcrete.Data.layerCovariance, ha.Qseq_eq]
+  · rw [PairConcrete.layerCovariance, ha.Qseq_eq]
     exact (preservesLie_iff_valL2 hG).2 fun f ↦ hr.Qseq_mem_lie _ (hF f)
   refine LinearMap.ext fun f ↦ ?_
   have ht := h.piF1_QseqStar_valL2 (d := d) f (hQ _ (valL2_apply_mem f)).2
@@ -153,15 +160,15 @@ the layer covariance preserves the real fields. Both inverses use the zero value
 at non-units. -/
 theorem Lattices.SeqDom.IsFull.compressL2_blockOperator
     {S : SeqDom} {p : ℕ} (h : S.IsFull p) {hG : G.LieInput} {d : PairConcrete.Data S N}
-    (hT : PreservesLie G (d.layerCovariance hG)) :
+    (hT : PreservesLie G (PairConcrete.layerCovariance S hG d)) :
     compressL2 hG ((PairConcrete.blockOperator hG S d).restrictScalars ℝ) =
-      Ring.inverse (compressL2 hG ((d.layerCovariance hG).restrictScalars ℝ)) -
+      Ring.inverse (compressL2 hG ((PairConcrete.layerCovariance S hG d).restrictScalars ℝ)) -
         (d.aa / sp S.L S.k p ^ 2) • LinearMap.id := by
   rw [PairConcrete.blockOperator, show (PairConcrete.blockFormInverse hG S d -
       PairConcrete.constraintMul S d).restrictScalars ℝ =
       (PairConcrete.blockFormInverse hG S d).restrictScalars ℝ -
       (PairConcrete.constraintMul S d).restrictScalars ℝ from rfl, compressL2_sub,
-    h.compressL2_constraintMul hG, PairConcrete.blockFormInverse]
+    h.compressL2_constraintMul hG, PairConcrete.blockFormInverse_eq]
   exact congrArg (· - _) (compressL2_cinv_piFun hG hT)
 
 open MultiscaleAverages in
@@ -170,12 +177,14 @@ in unit coordinates. The pair can have any constraint coefficient `𝖺`. -/
 theorem Lattices.SeqDom.IsFull.reFormL2Operator_blockOperator
     {S : SeqDom} {p L m : ℕ} [NeZero (L * m)] [NeZero (nn (hS S) S.mT S.k p)]
     (h : S.IsFull p) (e : nn (hS S) S.mT S.k p = L * m)
-    {hG : G.LieInput} {d : PairConcrete.Data S N} (hT : PreservesLie G (d.layerCovariance hG)) :
+    {hG : G.LieInput} {d : PairConcrete.Data S N}
+    (hT : PreservesLie G (PairConcrete.layerCovariance S hG d)) :
     reFormL2Operator hG ((pairLB S N).compl₁₂ (layerEmbed S p e)
         (PairConcrete.blockOperator hG S d ∘ₗ layerEmbed S p e)) =
       LinearMap.adjoint (Ring.inverse ((sp S.L S.k p ^ 2)⁻¹ •
         ((h.lbondL2 hG).trans (castForm1L2 hG e.symm).symm).toLinearEquiv.conj
-          (compressL2 hG ((d.layerCovariance hG).restrictScalars ℝ)))) - d.aa • 1 := by
+          (compressL2 hG ((PairConcrete.layerCovariance S hG d).restrictScalars ℝ)))) -
+        d.aa • 1 := by
   refine LinearMap.ext fun f ↦ ext_inner_right ℝ fun g ↦ ?_
   have ha := pow_ne_zero 2 (sp_pos (k := S.k) S.Lpos p).ne'
   rw [h.inner_reFormL2Operator_compl₁₂_layerEmbed, h.compressL2_blockOperator hT,
@@ -225,7 +234,11 @@ theorem eventually_retainedLandauRealAt_levelUnitData [ConnectedSpace G.carrier]
     ((restrict_univ_mem_regularFields_iff h𝔤 hα.le U).1 hU)
   refine ⟨D.stepData_pair_agreesWithHolomorphic_of_mem_regularFields P.isLogRadius hRM h𝔤 hα.le
     (min_le_right _ _) hU (Nat.succ_le_succ hj) _, ?_⟩
-  erw [← D.cast_current_spacing_zero h𝔤 j U.toConfig] at hr
+  rw [levelUnitData_pair]
+  change RetainedLandauRealAt (S := P.levelSeq n m j hj) h𝔤 Set.univ
+    (U.toConfig.cast D.size_eq_N0) (Form1.cast (D.size_eq_N0_oldSeq j)
+      (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 U.toConfig))
+  rw [D.cast_current_spacing_zero]
   exact hr
 
 variable (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
@@ -238,14 +251,14 @@ def levelLayerCovarianceAt (V : Config N (P.levelSize n m 0)) :
   ((P.chainScales n m).spacing j ^ 2)⁻¹ •
     (((P.isFull_levelSeq n m j hj).lbondL2 h𝔤).trans
       (P.levelUnitForm1L2 n m j hj).symm).toLinearEquiv.conj
-        (compressL2 h𝔤 (((P.levelUnitDataAt n m j hj V).pair.layerCovariance
-          (S := P.levelSeq n m j hj) h𝔤).restrictScalars ℝ))
+        (compressL2 h𝔤 ((PairConcrete.layerCovariance (P.levelSeq n m j hj) h𝔤
+          (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ))
 
 /-- The layer covariance in unit coordinates is invertible whenever the pair has
 the inverses of Core `def:landau-operators`(iv) and `Q G₁ Q^*` preserves `𝔤`. -/
 theorem isUnit_levelLayerCovarianceAt {V : Config N (P.levelSize n m 0)}
-    (h : PreservesLie G ((P.levelUnitDataAt n m j hj V).pair.layerCovariance
-      (S := P.levelSeq n m j hj) h𝔤))
+    (h : PreservesLie G (PairConcrete.layerCovariance (P.levelSeq n m j hj) h𝔤
+      (P.levelUnitDataAt n m j hj V).pair))
     (hK : (P.levelUnitDataAt n m j hj V).pair.LandauInvertible (S := P.levelSeq n m j hj) h𝔤) :
     IsUnit (P.levelLayerCovarianceAt n m j hj V) := by
   rw [levelLayerCovarianceAt, Algebra.smul_def]
@@ -259,8 +272,8 @@ inverse of the layer covariance in unit coordinates, minus the identity. The tra
 comes from the convention that the operator of the form acts on its first argument. -/
 theorem levelReFormOperatorAt_unitFormBlock_eq_adjoint_inverse
     {V : Config N (P.levelSize n m 0)}
-    (h : PreservesLie G ((P.levelUnitDataAt n m j hj V).pair.layerCovariance
-      (S := P.levelSeq n m j hj) h𝔤)) :
+    (h : PreservesLie G (PairConcrete.layerCovariance (P.levelSeq n m j hj) h𝔤
+      (P.levelUnitDataAt n m j hj V).pair)) :
     P.levelReFormOperatorAt (unitFormBlock h𝔤) n m j hj V =
       LinearMap.adjoint (Ring.inverse (P.levelLayerCovarianceAt n m j hj V)) - 1 := by
   have hB := (P.isFull_levelSeq n m j hj).reFormL2Operator_blockOperator
@@ -273,10 +286,10 @@ theorem levelReFormOperatorAt_unitFormBlock_eq_adjoint_inverse
 /-- At the trivial configuration `Q G₁ Q^*` preserves `𝔤` on every torus. Here `J = 0`,
 so `G₁ = G` (Core `def:landau-operators`(iv)). -/
 theorem preservesLie_layerCovariance_one :
-    PreservesLie G ((P.levelUnitDataAt n m j hj 1).pair.layerCovariance
-      (S := P.levelSeq n m j hj) h𝔤) := by
+    PreservesLie G (PairConcrete.layerCovariance (P.levelSeq n m j hj) h𝔤
+      (P.levelUnitDataAt n m j hj 1).pair) := by
   unfold levelUnitDataAt
-  rw [Config.cast_one, levelUnitData_one_pair, PairConcrete.Data.layerCovariance,
+  rw [Config.cast_one, levelUnitData_one_pair, PairConcrete.layerCovariance,
     PairConcrete.Data.Qseq_comp_g1_comp_QseqStar h𝔤 rfl rfl]
   exact (preservesLie_Qseq_one h𝔤 _ Average.logU_one).comp
     (((preservesLie_DeltaA_one h𝔤 _ Average.logU_one 1 (PairConcrete.aC_ne _)).cinv_piFun
@@ -318,8 +331,8 @@ def levelG1At (V : Config N (P.levelSize n m 0)) :
   compressForm1L2 h𝔤 ((PairConcrete.G1 (P.levelSeq n m j hj) h𝔤
     (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ)
 
-/-- The layer covariance and block term at a real pair, as operators on the unit
-lattice (Core `eq:unit-form`, `def:landau-operators`(iv)). The ratio `(L^j)^4` of
+/-- The layer covariance at a real pair, as an operator on the unit lattice
+(Core `eq:unit-form`, `def:landau-operators`(iv)). The ratio `(L^j)^4` of
 volume elements and the factor `a_j⁻²` are independent of the side of the torus. -/
 theorem levelLayerCovarianceAt_eq_comp {V : Config N (P.levelSize n m 0)}
     (ha : (P.levelUnitDataAt n m j hj V).pair.AgreesWithHolomorphic)
@@ -327,12 +340,9 @@ theorem levelLayerCovarianceAt_eq_comp {V : Config N (P.levelSize n m 0)}
       (P.levelUnitDataAt n m j hj V).pair.U (P.levelUnitDataAt n m j hj V).pair.J) :
     P.levelLayerCovarianceAt n m j hj V = ((P.chainScales n m).spacing j ^ 2)⁻¹ •
         ((L : ℝ) ^ j) ^ 4 • (P.levelLayerAverageAt n m j hj V ∘ₗ P.levelG1At n m j hj V ∘ₗ
-          (P.levelLayerAverageAt n m j hj V).adjoint) ∧
-      P.levelReFormOperatorAt (unitFormBlock h𝔤) n m j hj V =
-        LinearMap.adjoint (Ring.inverse (P.levelLayerCovarianceAt n m j hj V)) - 1 := by
-  obtain ⟨h, he⟩ := (P.isFull_levelSeq n m j hj).compressL2_layerCovariance
+          (P.levelLayerAverageAt n m j hj V).adjoint) := by
+  obtain ⟨_, he⟩ := (P.isFull_levelSeq n m j hj).compressL2_layerCovariance
     (d := (P.levelUnitDataAt n m j hj V).pair) ha rfl rfl hr
-  refine ⟨?_, P.levelReFormOperatorAt_unitFormBlock_eq_adjoint_inverse n m j hj h⟩
   rw [levelLayerCovarianceAt, he, map_smul, LinearIsometryEquiv.conj_comp_comp_adjoint]
   rfl
 

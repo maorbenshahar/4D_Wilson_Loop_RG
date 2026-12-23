@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
+import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelLayerCovariance
 
 /-!
@@ -9,9 +10,9 @@ Core `def:landau-operators`(iv), `eq:unit-form`, Supplement `S-sec:symbols`, `S-
 
 ## Main statements
 
-* `eventually_bareLayerProduct` identifies the product of the real families with the
-  compression of the layer covariance near zero, and the block term with the transpose
-  of its inverse minus the identity.
+* `eventually_bareLayerProduct_eq_and_adjoint_inverse` identifies the product of the real
+  families with the compression of the layer covariance near zero, and the block term
+  with the transpose of its inverse minus the identity.
 * `eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct` reduces the
   vertices of the inverse to those of the average and the fine Green operator.
 
@@ -41,6 +42,12 @@ local notation "h𝔤" => G.lieInput_of_compactSpace
 local notation "𝔤ᶜ" => G.lieCSubmodule h𝔤
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
 
+/-- At fixed step and level the spacing is independent of the torus (Core
+`def:sequence`). Every torus of the chain has block size `L` and `k = n+1`. -/
+theorem chainScales_spacing_eq (n m m' j : ℕ) :
+    (P.chainScales n m).spacing j = (P.chainScales n m').spacing j := by
+  rw [Scales.spacing, Scales.spacing, chainScales_L, chainScales_L, chainScales_k, chainScales_k]
+
 /-- The product `a_j⁻² (L^j)⁴ Q G₁ Qᵀ` of the bare families (Core `eq:unit-form`).
 The spacing is taken at index zero of the chain since every torus has `k = n+1`. -/
 def bareLayerProduct (n m j : ℕ) (hj : j ≤ n)
@@ -54,7 +61,7 @@ def bareLayerProduct (n m j : ℕ) (hj : j ≤ n)
 
 /-- The factorisation of the first term of Core `eq:unit-form` near the trivial field,
 in the regime. Both assertions concern the same pair `(exp(iz), J(exp(iz)))`. -/
-theorem eventually_bareLayerProduct [ConnectedSpace G.carrier] :
+theorem eventually_bareLayerProduct_eq_and_adjoint_inverse [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n, ∀ᶠ z in 𝓝 0,
       P.bareLayerProduct n m j hj z = bareMapFamily h𝔤 (P.levelLayerCovarianceAt n m j hj) z ∧
         ContinuousLinearMap.adjoint (P.bareLayerProduct n m j hj z).inverse + -1 =
@@ -65,8 +72,13 @@ theorem eventually_bareLayerProduct [ConnectedSpace G.carrier] :
       GField.cast_one])
   filter_upwards [ht.eventually (h n m j hj)] with z hz
   rw [Function.comp_apply, GField.toConfig_cast] at hz
-  obtain ⟨ha, hb⟩ := P.levelLayerCovarianceAt_eq_comp n m j hj
-    (V := (expField h𝔤 1 z).toConfig) hz.1 hz.2
+  let V := (expField h𝔤 1 z).toConfig
+  have ha := P.levelLayerCovarianceAt_eq_comp n m j hj (V := V) hz.1 hz.2
+  rw [P.chainScales_spacing_eq n m 0 j] at ha
+  have hT := ((P.isFull_levelSeq n m j hj).compressL2_layerCovariance
+    (hG := h𝔤) (d := (P.levelUnitDataAt n m j hj V).pair) hz.1 rfl rfl hz.2).1
+  have hb := P.levelReFormOperatorAt_unitFormBlock_eq_adjoint_inverse n m j hj (V := V) hT
+  unfold V at ha hb
   have he : P.bareLayerProduct n m j hj z =
       bareMapFamily h𝔤 (P.levelLayerCovarianceAt n m j hj) z := by
     simp only [bareLayerProduct, bareMapFamily, ha, map_smul]
@@ -116,10 +128,11 @@ theorem exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct (n j : ℕ) (hj
       RealForm.extendHom_self, RealForm.extend_add, Module.End.one_eq_id, RealForm.extend_id]
 
 /-- **The average of the old sequence** (Core `def:operators`(i), Supplement
-`S-sec:symbols`). **Sorried.** The steps of the relative average, evaluated at
-the successive averages of the fine configuration, require stencils in the
-fine field. The last chart includes the identification of the layers with
-the bonds of the unit lattice. -/
+`S-sec:symbols`). **Sorried.** Extend the one-step stencil construction
+(`exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`) to the successive
+averages of the fine configuration. Read the composite in the fine field
+by `hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil` and
+identify the layers with the bonds of the unit lattice. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
@@ -131,10 +144,13 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m ↦ P.levelFineBondRep n m j)
         (fun m _ ↦ bareMapFamily h𝔤 (P.levelLayerAverageAt n m j j.is_le)) s := by
+  have _ := @exists_hasBlochVertexSymbolsAlong_bareChainLevelStep
+  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The fine Green operator of the old sequence** (Core `def:landau-operators`(iv),
-Supplement `S-sec:symbols`). **Sorried.** The compressed inverses defining `G₁`
+Supplement `S-eq:step-form`, `S-eq:g-one-inverse`). **Sorried.** The inverses defining `G₁`
 require the vertices of the fine operators at the pair `(V, J(V))`, including
 the terms in which the current is differentiated. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G.carrier] :
@@ -164,7 +180,7 @@ theorem eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelFineBondRep n m j)
         (fun m ↦ P.levelFineBondRep n m j)
         (fun m _ z ↦ (P.bareLayerProduct n m j j.is_le z).inverse) s := by
-  filter_upwards [eventually_bareLayerProduct,
+  filter_upwards [eventually_bareLayerProduct_eq_and_adjoint_inverse,
     eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage,
     eventually_exists_isBlochVertexFamilyAlong_bareLevelG1] with P he hQ hG n j
   obtain ⟨_, hq⟩ := hQ n j
