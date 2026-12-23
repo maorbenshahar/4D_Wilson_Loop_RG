@@ -1,6 +1,6 @@
-import CoreLean.BlockHolonomies
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.GaugeTree
+import CoreLean.WilsonLoop.GaugeGroup.HSDist
 
 /-!
 # A field in the gauge of the tree `G_r` of a box is close to `1`
@@ -85,7 +85,8 @@ theorem hs_pullback_sub_one (V : GField G m) (b : Fin 4 × Site m) :
   rw [pullback_apply]
   split_ifs
   · rfl
-  · exact BlockHolonomies.hs_inv_sub_one (G.unitary _ (V (h.imageBond b).1 (h.imageBond b).2).2)
+  · simpa only [inv_one, GaugeGroup.hsDist_one_right] using
+      GaugeGroup.hsDist_inv_inv (V (h.imageBond b).1 (h.imageBond b).2) 1
 
 omit [NeZero m] in
 /-- `‖(hU)(b) - 1‖ = ‖U(h_* b) - 1‖` on a positive bond, in the operator norm. -/
