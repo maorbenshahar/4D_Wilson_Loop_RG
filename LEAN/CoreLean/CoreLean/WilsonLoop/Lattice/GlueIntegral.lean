@@ -27,7 +27,8 @@ sizes `cellNum n` and `L · cellNum (n + 1)` are equal only propositionally.
   `Function.updateFinset` of the field, read as a function on the bonds.
 * `CoreLean.WilsonLoop.GField.integral_glue_union`,
   `CoreLean.WilsonLoop.GField.integral_glue_eq_integral_sdiff`: Fubini for a disjoint union of
-  bonds, and for a subset of the bonds and its complement in them.
+  bonds, and for a subset of the bonds and its complement in them;
+  `CoreLean.WilsonLoop.GField.lintegral_glue_union`: Tonelli for a disjoint union.
 * `CoreLean.WilsonLoop.GField.integral_glue_cast`,
   `CoreLean.WilsonLoop.GField.integrable_glue_cast_iff`: the integral over the values on a set of
   bonds, and the integrability, along an equality of sizes.
@@ -73,6 +74,16 @@ theorem integral_glue_union {B₁ B₂ : Finset (Fin 4 × Site m)} (hB : Disjoin
         ∂(Measure.pi fun b : B₁ ↦ μ b) := by
   simp only [glue_eq_curry_updateFinset] at hΦ ⊢
   exact integral_updateFinset_union μ hB (fun W ↦ Φ (Function.curry W)) (Function.uncurry V) hΦ
+
+/-- **Tonelli for the values on a disjoint union of sets of bonds**
+(`MeasureTheory.lmarginal_union`): `integral_glue_union` for the lower Lebesgue integral. -/
+theorem lintegral_glue_union {B₁ B₂ : Finset (Fin 4 × Site m)} (hB : Disjoint B₁ B₂)
+    (V : GField G m) {Φ : GField G m → ℝ≥0∞} (hΦ : Measurable Φ) :
+    ∫⁻ v, Φ (glue (B₁ ∪ B₂) v V) ∂(Measure.pi fun b : ↥(B₁ ∪ B₂) ↦ μ b) =
+      ∫⁻ v₁, ∫⁻ v₂, Φ (glue B₂ v₂ (glue B₁ v₁ V)) ∂(Measure.pi fun b : B₂ ↦ μ b)
+        ∂(Measure.pi fun b : B₁ ↦ μ b) :=
+  congrFun (lmarginal_union μ (fun W ↦ Φ (Function.curry W))
+    (hΦ.comp (MeasurableEquiv.curry (Fin 4) (Site m) G.carrier).measurable) hB) (Function.uncurry V)
 
 /-- **Fubini for the values on a set `B` of bonds and a subset `B'`** (Core, the proof of
 `thm:step-identity`: "`dV_n = dV^{out}_n dV_n|_{𝖻(Ω_{n+1})}` by Fubini's theorem"): the integral

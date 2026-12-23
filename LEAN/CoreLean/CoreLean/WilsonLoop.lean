@@ -158,6 +158,7 @@ import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxPoincare
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
+import CoreLean.WilsonLoop.Core.BoxResampling
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.BoxStageInvariance
 import CoreLean.WilsonLoop.Core.BoxStencilSymbol
@@ -1858,6 +1859,7 @@ import CoreLean.WilsonLoop.Lattice.PlaqIn
 import CoreLean.WilsonLoop.Lattice.Resample
 import CoreLean.WilsonLoop.Lattice.ResampleComm
 import CoreLean.WilsonLoop.Lattice.ResampleDensity
+import CoreLean.WilsonLoop.Lattice.ResamplePi
 import CoreLean.WilsonLoop.Lattice.ResampleProd
 import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.RootedForestSlice
