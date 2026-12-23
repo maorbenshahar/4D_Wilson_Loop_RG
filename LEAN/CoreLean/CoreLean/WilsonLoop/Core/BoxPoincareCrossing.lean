@@ -96,7 +96,7 @@ private theorem faceValue_path (y : Site m) (hy : y ∈ Cubes.box x₀ ℓv) :
   | h y ih =>
     obtain ⟨hb, he⟩ := axialParentBond_spec
       (exists_mem_axialTree_union_axialRoot_add_unit_eq hℓm hy)
-    let ν := (F.parentBond y).1
+    let ν := (F.parentEdge y).1
     let x := F.parent y
     change (ν, x) ∈ axialTree _ ∪ axialRoot _ at hb
     change x + unit m ν = y at he
