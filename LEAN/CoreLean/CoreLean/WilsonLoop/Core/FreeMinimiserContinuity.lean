@@ -36,10 +36,10 @@ set of pairs (`isClosed_preimage_minimiserGraph`); the condition of criticality 
   `U_{n,Z}` is defined form a closed set.
 * `CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous_of_isClosed_regularCriticalFields`:
   `U_{n,Z}` is continuous up to gauge where it is defined, if the critical fields form a closed set.
-* `CoreLean.WilsonLoop.CubeTestParams.continuousOn_plaqDev_freeMinimiser` (sorried): the plaquette
-  deviations of `U_{n,Z}` are continuous where it is defined, without this hypothesis.
+* `CoreLean.WilsonLoop.CubeTestParams.continuousOn_plaqDev_freeMinimiser`: the plaquette
+  deviations of `U_{n,Z}` are continuous where it is defined.
 * `CoreLean.WilsonLoop.CubeTestParams.isFreeMinimiserContinuous`: `U_{n,Z}` is continuous up to
-  gauge where it is defined, from `isClosed_setOf_isFreeDefined` and the sorried statement.
+  gauge where it is defined, from `isClosed_setOf_isFreeDefined` and the last statement.
 
 ## Implementation notes
 
@@ -49,10 +49,10 @@ set of pairs (`isClosed_preimage_minimiserGraph`); the condition of criticality 
   support by (v)), so that its kernel depends continuously on `U`.  Our theorem is
   `isClosed_regularCriticalFields` (`Core/CriticalFieldsClosed.lean`): on a set with upstream's
   `SupportCollar`, for `RM ≥ 4L` and `ε₀ ≤ criticalMarginConst G L`.
-* **What the sorried statement lacks.**  The Core's `thm:minimiser` has `B₃ a^v_1 ≤ c_b` and
-  `RM ≥ 4L`, and its supports have the collar.  None of the three is a hypothesis of
-  `CubeTestParams.continuousOn_plaqDev_freeMinimiser`, which has `2L ≤ 27 M_c` only.  Without them
-  it is not known, and it may be false as stated; no counterexample is known.
+* **The hypotheses of `thm:minimiser`** which this needs are in `DomainSeq.MinimiserHyp`: `RM ≥ 4L`,
+  the collar of `W`, and `B₃ a^v_1 ≤ criticalMarginConst G L` for the Core's `B₃ a^v_1 ≤ c_b`.
+  Without them we do not know that a limit of critical fields is critical: `Q(U)` need not be onto
+  at the limit.
 * **The bound `ε₀`.**  The minimiser lies in `𝔘_W(a^v_0)` and in `𝔘_W(B₃ a^v_1)`, so the closedness
   is needed on one of the two sets only; the statements take it on `𝔘_W(ε₀)` for any
   `ε₀ ≥ min {a^v_0, B₃ a^v_1}`.
@@ -196,37 +196,24 @@ theorem isFreeMinimiserContinuous_of_isClosed_regularCriticalFields
 variable (n hn Z)
 
 /-- **The plaquette deviations of `U_{n,Z}` are continuous where it is defined** (Core,
-`thm:minimiser`; the proof of `lem:step-term`), under the hypotheses `DomainSeq.MinimiserHyp`:
-the conclusion `MinimalOrbit` of `thm:minimiser` on `Z` makes the minimal configuration unique up to
-gauge where the data are regular, so that its gauge invariant plaquette deviations are determined by
-the data.
-
-**Owed, and possibly false as stated.**
-`isFreeMinimiserContinuous_of_isClosed_regularCriticalFields` proves it if the critical fields of
-`𝔘_Z(ε₀)` form a closed set, for some `ε₀ ≥ min {a^v_0, B₃ a^v_1}`.  That is known
-(`isClosed_regularCriticalFields`) for `ε₀ ≤ criticalMarginConst G L`, for
-`4L ≤ 27 M_c` and for `Z` with upstream's `SupportCollar`.  The Core's `thm:minimiser` has the
-counterparts of the three, `B₃ a^v_1 ≤ c_b`, `RM ≥ 4L` and the collar of a support; none is a
-hypothesis here (there is only `2L ≤ 27 M_c`).  Without them the statement is not known and may
-fail: at a limit field where `Q(U)` is not onto, we do not know that `U` is critical.  No
-counterexample is known. -/
+`thm:minimiser`; the proof of `lem:step-term`), under the hypotheses `DomainSeq.MinimiserHyp` of
+`thm:minimiser` on `Z`: the minimal configuration is unique up to gauge where the data are regular,
+so that its gauge invariant plaquette deviations are determined by the data, and the critical fields
+of `𝔘_Z(B₃ a^v_1)` form a closed set (`isClosed_regularCriticalFields`), since
+`B₃ a^v_1 ≤ criticalMarginConst G L`, `4L ≤ 27 M_c` and `Z` has the collar. -/
 theorem continuousOn_plaqDev_freeMinimiser [ConnectedSpace G.carrier] {B₃ : ℝ}
     (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
     (p : Site C.size × Fin 4 × Fin 4) :
     ContinuousOn (fun V ↦ plaqDev ((P.freeMinimiser 𝔱 n hn Z V).extend 1) p)
-      {V | P.IsFreeDefined 𝔱 n hn Z V} := by
-  -- the closedness of the critical fields, from which the reduction proves this, is missing
-  have _ := @isFreeMinimiserContinuous_of_isClosed_regularCriticalFields
-  have _ := @isClosed_regularCriticalFields
-  sorry
+      {V | P.IsFreeDefined 𝔱 n hn Z V} :=
+  (P.isFreeMinimiserContinuous_of_isClosed_regularCriticalFields 𝔱 H (min_le_right _ _)
+    (isClosed_regularCriticalFields H.four_mul_L_le H.supportCollar
+      H.B₃_mul_a₁v_le)).continuousOn_plaqDev p
 
 /-- **`U_{n,Z}` is continuous up to gauge where it is defined** (Core, `thm:minimiser`; the proof of
-`lem:step-term`), under the hypotheses `DomainSeq.MinimiserHyp`: the conclusion `MinimalOrbit`
-of `thm:minimiser` on `Z`, which makes the minimal configuration unique up to gauge where the data
-are regular.  The set where it is defined is closed (`isClosed_setOf_isFreeDefined`); the continuity
-of the plaquette deviations is `continuousOn_plaqDev_freeMinimiser`, which is owed and may be false
-as stated, since the hypotheses `B₃ a^v_1 ≤ c_b`, `RM ≥ 4L` and the collar of a support of the Core
-are missing. -/
+`lem:step-term`), under the hypotheses `DomainSeq.MinimiserHyp` of `thm:minimiser` on `Z`.  The set
+where it is defined is closed (`isClosed_setOf_isFreeDefined`), and the plaquette deviations are
+continuous on it (`continuousOn_plaqDev_freeMinimiser`). -/
 theorem isFreeMinimiserContinuous [ConnectedSpace G.carrier] {B₃ : ℝ}
     (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) :
     P.IsFreeMinimiserContinuous 𝔱 n hn Z where

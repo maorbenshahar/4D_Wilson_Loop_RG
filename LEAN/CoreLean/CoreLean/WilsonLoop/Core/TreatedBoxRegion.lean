@@ -33,11 +33,10 @@ smallness `s = c₉ M^{-10}`.
 
 ## Implementation notes
 
-* `Label.IsSmallOld.isBoxWeightMeasurable` rests on the sorried continuity of the minimiser,
-  `CubeTestParams.continuousOn_plaqDev_freeMinimiser`.  The closedness of the critical small fields
-  is its hypothesis `MinimiserConstants.IsCriticalClosedConstants`, which the owed
-  `exists_isFreeDataConstants_isCriticalClosedConstants` supplies together with the numbers of
-  `prop:free-data`.
+* The closedness of the critical small fields is a hypothesis of
+  `Label.IsSmallOld.isBoxWeightMeasurable`, `MinimiserConstants.IsCriticalClosedConstants`, which
+  the owed `exists_isFreeDataConstants_isCriticalClosedConstants` supplies together with the numbers
+  of `prop:free-data`.
 
 ## References
 
@@ -158,8 +157,7 @@ for the numbers `𝔫` of the stages (`HistoryTests.MinimiserSetting`), for a sm
 critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`, owed
 with the numbers of `prop:free-data` by `exists_isFreeDataConstants_isCriticalClosedConstants`),
 the hypotheses `IsBoxWeightMeasurable` hold at every isometry `r`: `U_{n,X}` is continuous where
-it is defined (`HistoryTests.MinimiserSetting.isFreeMinimiserContinuous`, from the owed
-`CubeTestParams.continuousOn_plaqDev_freeMinimiser`), and `V^r_Λ` is Borel
+it is defined (`HistoryTests.MinimiserSetting.isFreeMinimiserContinuous`), and `V^r_Λ` is Borel
 (`CubeTestParams.measurable_boxBackground_of_isClosed`), `(X, Λ_X)` being a region of
 `prop:free-data` (`isFreeDataRegion`). -/
 theorem isBoxWeightMeasurable [ConnectedSpace G.carrier] (hX : ℓ.IsSmallOld P.toOperationParams X)
