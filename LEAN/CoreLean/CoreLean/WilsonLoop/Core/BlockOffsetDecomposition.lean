@@ -16,7 +16,7 @@ namespace CoreLean.WilsonLoop
 
 /-- Decompose an integer offset into a cell and a point in the cell, with a bound
 on the cell coordinate (Supplement `S-sec:symbols`, "Cosets"). -/
-private theorem exists_eq_mul_add_blockOffset {s : ℕ} (hs : 0 < s) (z : ℤ) :
+theorem exists_eq_mul_add_blockOffset {s : ℕ} (hs : 0 < s) (z : ℤ) :
     ∃ (p : ℤ) (t : Fin s), z = s * p + blockOffset s t ∧ |p| ≤ |z| + s := by
   let a : ℤ := z + ((s - 1) / 2 : ℕ)
   have hs' : 0 < (s : ℤ) := by omega

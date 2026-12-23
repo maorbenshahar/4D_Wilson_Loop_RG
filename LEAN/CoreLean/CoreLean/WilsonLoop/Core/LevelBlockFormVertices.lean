@@ -134,7 +134,8 @@ theorem exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct (n j : ℕ) (hj
 /-- **The average of the old sequence** (Core `def:operators`(i), Supplement
 `S-sec:symbols`). The stencil of the composite reads the fine field directly
 on a single reference torus. At zero the symbol is that of the composite
-of the level steps, multiplied by `L^(-2j)`. -/
+of the level steps, multiplied by `L^(-2j)`. The construction works for every
+setting (`exists_isBlochVertexFamilyAlong_bareLevelLayerAverage`). -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
