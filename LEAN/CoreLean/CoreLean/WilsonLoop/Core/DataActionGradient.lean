@@ -24,8 +24,16 @@ import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 We use the supported chart, including its exterior move, without assuming a continuation.
 We take a common background constant `B₆` covering the inner derivative, the full move and
-`L³`. A bond starting in a cell of scale `j` can leave `Ω_j`. We use the current bound on
-`Ω_{j-1}` there, absorbing the ratio of the cubed spacings in `1 + B₆` in the stated `C_G`.
+`L³`.
+
+The proof of `lem:data-action`(ii) asserts `a_j³ ‖J(U₀)(b)‖ ≤ α` on every bond `b` of a cell
+`Δ(y)`, `y ∈ Γ_j`. The regularity of `U₀` gives this only on the bonds of `Ω_j`, and a bond
+starting in `Δ(y)` can leave `Ω_j`. There we use the bound on `Ω_{j-1}`, which costs `L³`,
+absorbed in the factor `1 + B₆` of the stated `C_G`. This is a gap of the source, recorded as
+tentative: for `U(1)`, one bond with angle `θ`, `sin θ = α / (2L³)`, which leaves `Ω_1` from a
+cell of `Γ_1`, is a regular configuration whose scaled current is `3α` on that bond and at most
+`α / 2` on the bonds of `Ω_1`. The example refutes the justification of the step for regular
+configurations. It does not refute the bound for the minimal configurations of the lemma.
 
 ## References
 
@@ -111,7 +119,7 @@ private theorem stencil_in_support (hW : SupportCollar S W) {μ : Fin 4} {x : Fi
 
 /-- Pointwise estimate of the moved current with the differential of the exponential
 in Core `lem:data-action`(ii). This is the local current estimate for
-`lem:data-action-third`, `prop:box-denominator` and `lem:box-shells-action`(II).
+`lem:data-action-third` and `lem:box-shells-action`(II).
 At the base, `lem:data-action-derivatives`(i) uses the actual current in each cell. -/
 theorem pow_three_mul_norm_gradAction_le (hW : SupportCollar S W) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
     (hU : LatticeKappa.IsGField G U) (hreg : RetainedBaseFieldBounds hG W U α)
@@ -326,9 +334,11 @@ theorem RetainedSupportMovedMinimiserAt.norm_fderiv_dataAction_zero_le
   exact hd.norm_pair1_le_sum_cells hz hJ hb (norm_nonneg _) he
 
 /-- The derivative on one positive bond above layer zero, on the entire closed
-polydisc of Core `lem:data-action`(ii), `eq:data-action-numbers`. A bond starting in a
-cell of `Ω_j` can leave that domain, so `eq:plaquette-regular` on the previous domain
-costs a factor `L³`, absorbed by choosing `B₆ ≥ L³`. -/
+polydisc of Core `lem:data-action`(ii), `eq:data-action-numbers`. The Core bounds the scaled
+current of the base by `α` on every bond of a cell `Δ(y)`, `y ∈ Γ_j`, but `eq:plaquette-regular`
+gives this only on the bonds of `Ω_j`, which a bond starting in `Δ(y)` can leave (a tentative gap
+of the source, see the implementation notes). We use the bound on the previous domain, which
+costs a factor `L³`, absorbed by choosing `B₆ ≥ L³`. The constant `C_G` is that of the Core. -/
 theorem RetainedSupportMovedMinimiserAt.norm_fderiv_dataAction_le
     {r a C δ₂ β b b' Cd ε B₆ : ℝ}
     (h : RetainedSupportMovedMinimiserAt hG W Ω hΩ U V D F r a C)
