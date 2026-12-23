@@ -46,6 +46,9 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
   invariant.
 * `CoreLean.WilsonLoop.Label.boxDensity_glue_eq_boxExpDensity`: `boxDensity` in the form
   `eq:box-density`, where `𝒩^r_X ≠ 0`; the measures are in `Core/RTerm.lean`.
+* `AdmissibleConstants.exists_box_chart_radius` puts the cut-offs in the chart at every order.
+* `MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral` reduces the full
+  proposition to positivity and a logarithmic bound on the rescaled integral.
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
   bound of `I^r_X` (sorried).
 * `Label.DenominatorHyp.hasBoxBackground_of_isBoxSmall` and
@@ -255,6 +258,25 @@ end DenominatorHyp
 
 end Label
 
+open Filter in
+/-- A single coupling bound puts the entire cut-off inside any prescribed radius
+at every order (Core, `prop:box-denominator`, “The variable”, `lem:last-tests-conditions`).
+The bound is uniform in all admissible systems with `κ_s ≤ 1/4`. -/
+theorem AdmissibleConstants.exists_box_chart_radius (a : AdmissibleConstants) {M₀ ρ : ℝ}
+    (hM₀ : 0 < M₀) (hρ : 0 < ρ) :
+    ∃ γ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      S.κs ≤ 1 / 4 → ĝ S.k ≤ γ → ∀ n ≤ S.k, (1 + S.κs) * (M₀ * S.ε n) ≤ ρ := by
+  have ht := ((tendsto_couplingThreshold a.A₀ a.p₀).const_mul M₀).const_mul (1 + 1 / 4 : ℝ)
+  rw [mul_zero, mul_zero] at ht
+  obtain ⟨γ, hγ, hsmall⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
+    (ht.eventually (ge_mem_nhds hρ))
+  refine ⟨γ, hγ, ?_⟩
+  intro S ĝ h hκ hg n hn
+  refine (mul_le_mul_of_nonneg_right (add_le_add_right hκ 1)
+    (mul_pos hM₀ (S.ε_pos n hn)).le).trans ?_
+  rw [h.ε_eq n hn]
+  exact hsmall (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg)
+
 /-! ### `prop:box-denominator` -/
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
@@ -325,6 +347,33 @@ structure IsBoxDenominatorConstants (c₉ Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ �
   property : K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
     ℓ.BoxDenominatorProperty P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V (Cd * (S.M : ℝ) ^ 5)
 
+variable {K hr hG eMc} in
+/-- **Reduction of `prop:box-denominator` to the rescaled integral in its full regime.**
+Shrink the coupling bound for the integral estimate to ensure both the existence
+of the background and coverage of the cut-offs by the chart. -/
+theorem isBoxDenominatorConstants_of_boxChartIntegral
+    {c₉ B₈ c₁₀ C₁₄ Cd : ℝ} {Mmin : ℕ} {ρmin : ℕ → ℝ}
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
+    (hJ : K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
+      let J := ℓ.boxChartIntegral P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V
+      0 < J ∧ |Real.log J| ≤ Cd * (S.M : ℝ) ^ 5) :
+    K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
+  constructor
+  intro M hM M₀ hM₀ a ha
+  obtain ⟨γ, hγ, hbound⟩ := hJ M hM M₀ hM₀ a ha
+  obtain ⟨δ, hδ, hchart⟩ := a.exists_box_chart_radius hM₀ (lt_min hr.pos (Real.log_pos one_lt_two))
+  refine ⟨min γ (min δ (a.boxCouplingBound L M c₁₀)),
+    lt_min hγ (lt_min hδ (a.boxCouplingBound_pos _ _ _)), ?_⟩
+  intro S ĝ 𝔫 n ℓ P X V hSM hP h R
+  have hbg := h.hasBoxBackground hb (by
+    rw [show S.L = L from h.minimiserSetting.L_eq, hSM]
+    exact (min_le_right _ _).trans (min_le_right _ _)) R
+  have hρ := hchart h.isAdmissible h.κs_le
+    (h.ref_le.trans ((min_le_right _ _).trans (min_le_left _ _))) n ℓ.ord_le
+  rw [← hP] at hρ
+  exact (h.boxDenominatorProperty_iff hbg hρ _).mpr
+    (hbound S ĝ 𝔫 n ℓ P X V hSM hP { h with ref_le := h.ref_le.trans (min_le_left _ _) } R)
+
 end MinimiserConstants
 
 /-- **`prop:box-denominator`** (Core, the denominator): the positivity of `𝒩^r_X` and the bound
@@ -370,6 +419,7 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   -- Substitute B = g_n B̂ in the box integral. It remains to bound 𝒥₀ above and below.
   have _ := @Label.DenominatorHyp.boxNormaliser_eq_mul_boxChartIntegral
   have _ := @Label.DenominatorHyp.boxDenominatorProperty_iff
+  have _ := @MinimiserConstants.isBoxDenominatorConstants_of_boxChartIntegral
   -- For the linear term of η_E in `prop:box-denominator`, take C = 1 and δ = 3 δ₂ M
   -- in `lem:last-tests-conditions` to get exp(-3 δ₂ M R_n) ≤ ε_n.
   have _ := @AdmissibleConstants.exists_box_background_conditions
