@@ -50,7 +50,8 @@ had the mean `ν_X = (1/384) ∑_r ν^r_X`).  So every object here is at a fixed
 * `CoreLean.WilsonLoop.Label.rPrimeAt`, `Label.rPrimeGaugeAt`: `𝐑'_X` and `𝐑̄'_X` at the orientation
   `r`.
 * `CoreLean.WilsonLoop.Label.IsBoxWeightMeasurable`: the hypotheses of the measurability of `w^r_X`,
-  `ν^r_X` and `ν̄^r_X` in the outer field (`U_{n,X}` continuous where defined, `V^r_Λ` Borel), with
+  `ν^r_X` and `ν̄^r_X` in the outer field (`U_{n,X}` continuous where defined, `V^r_Λ` and the set
+  where it is defined Borel), with
   `Label.boxMeasureAtKernel` and `Label.boxMeasureGaugeAtKernel`, `ν^r_X` and `ν̄^r_X` as kernels,
   and `Label.boxWeightedHaarKernel`, `w^r_X · boxHaar` as a kernel (`Kernel.withDensity`).
 
@@ -89,7 +90,8 @@ had the mean `ν_X = (1/384) ∑_r ν^r_X`).  So every object here is at a fixed
   statements which integrate against `𝐑'_X τ` take them, as the measurability of the factors of
   the operation does (`Label.IsBoxMeasurable`).  `𝐑'_X τ` is the junk value `0` if `ν^r_X` is not
   measurable (`GField.resample`).
-* **The zero convention.**  `w^r_X = 0` where `‖V'(b) - 1‖ ≥ 1` for a bond `b` (the series of the
+* **The zero convention.**  `w^r_X = 0` where `V^r_Λ` is not defined
+  (`CubeTestParams.HasBoxBackground`), where `‖V'(b) - 1‖ ≥ 1` for a bond `b` (the series of the
   logarithm, `bondLog`, does not converge) or where `U_{n,X}(V_n)` is not defined
   (`IsFreeDefined`).  The Core's logarithm (`def:logarithm`) is defined except where `V'(b)` has
   an eigenvalue in `(-∞, 0]`; for unitary `V'(b)` with `‖V'(b) - 1‖ ≥ 1`,
@@ -97,13 +99,9 @@ had the mean `ν_X = (1/384) ∑_r ν^r_X`).  So every object here is at a fixed
   `(1 + κ_s) M₀ ε_n ≤ π/3`, as in the Core's regime.  The Core defines `w^r_X` only where
   `χ_{n,Λ}` does not vanish.  There the existence of `V^r_Λ` is given by `prop:box-background`
   only under its further hypotheses (`χ_n ≠ 0` on `X ∩ Ω_n^{∼4}`, `ε_n` small), and where `V^r_Λ`
-  is missing the Core's clause on the logarithm gives `w^r_X = 0`.  Where `V^r_Λ` is not defined
-  here (`CubeTestParams.HasBoxBackground` fails), `boxBackground` is its junk value `V_n`, so that
-  `V' = 1`, the cut-off is `1` and the weight here is `exp(-A(ζ_X, U_{n,X}(V_n))/g_n²)`, not `0`.
-  This is harmless: the operation `𝐑_X` never reads the weight there, since its factor `φ_Λ`
-  vanishes.  The domain of `V^r_Λ` here contains the Core's (ledger #703); the two coincide once
-  the converse inclusion is proved, and until then `φ_Λ` may be nonzero where the Core's is `0`
-  (ledger #704).
+  is missing the Core's clause on the logarithm gives `w^r_X = 0`, as here.  The domain of `V^r_Λ`
+  here contains the Core's (ledger #703); the two coincide once the converse inclusion is proved,
+  and until then the weight and `φ_Λ` may be nonzero where the Core's are `0` (ledger #704).
 * **The parameters.**  The isometry `r` is a signed permutation `R` of the axes, of which there are
   `384 = 2⁴ 4!` (`card_signedPerm`); the number `s` of the critical set of `V^r_Λ` is a
   parameter (the Core's `c₉ M⁻¹⁰`, `prop:box-general`), as in `boxFactor`.
@@ -170,8 +168,8 @@ theorem boxBackgroundAt_def (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.
         (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V :=
   rfl
 
-/-- **The weight is defined** at the field `V_n`: `‖V'(b) - 1‖ < 1` on the bonds with an end in
-`Λ_X`, `V' = V_n (V^r_Λ)⁻¹` (the logarithm converges), and `U_{n,X}(V_n)` is defined
+/-- **The weight is defined** at the field `V_n`: `V^r_Λ` is defined, `‖V'(b) - 1‖ < 1` on the bonds
+with an end in `Λ_X`, `V' = V_n (V^r_Λ)⁻¹` (the logarithm converges), and `U_{n,X}(V_n)` is defined
 (`CubeTestParams.IsBoxWeightDefined` at the box of `X`). -/
 def IsBoxWeightDefined (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : Prop :=
   𝔫.cubeTest.IsBoxWeightDefined 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
@@ -221,13 +219,15 @@ def boxWeight (R : SignedPerm (Fin 4)) (s : ℝ) (V : GField G (C.cellNum n)) : 
 /-- **The hypotheses under which the weight `w^r_X` and the measure `ν^r_X` of the box are Borel**
 in the field, for one isometry `r`: `U_{n,X}` is continuous where it is defined
 (`IsFreeMinimiserContinuous`, the parent shared with the hypotheses `IsBoxMeasurable` of the factor
-of the box), and the background `V^r_Λ` is a Borel function of the field.
+of the box), the background `V^r_Λ` is a Borel function of the field, and the set where it is
+defined is Borel.
 
 The Core leaves the measurability of `V^r_Λ` implicit.  `V^r_Λ` involves no choice: it is the
 unique critical small extension equal to `1` on `G_r`, and the junk value `V_n` where there is not
-exactly one (`CubeTestParams.boxBackground`).  It is Borel as soon as the critical `s`-small fields
-form a closed set (`CubeTestParams.measurable_boxBackground_of_isClosed`), which holds for the
-Core's `s = c₉ M^{-10}` by the analyticity of the least action near the fields with regular data
+exactly one (`CubeTestParams.boxBackground`).  It and its domain are Borel as soon as the critical
+`s`-small fields form a closed set (`CubeTestParams.measurable_boxBackground_of_isClosed`,
+`CubeTestParams.measurableSet_hasBoxBackground_of_isClosed`), which holds for the Core's
+`s = c₉ M^{-10}` by the analyticity of the least action near the fields with regular data
 (`lem:data-action`(i)) and is owed (`exists_isFreeDataConstants_isCriticalClosedConstants`,
 ledger #669; `IsBoxWeightMeasurable.of_isClosed`).  At the box of a small and old component the
 hypotheses hold for every `r`: `IsSmallOld.isBoxWeightMeasurable` (`Core/TreatedBoxRegion.lean`)
@@ -242,12 +242,17 @@ structure IsBoxWeightMeasurable (R : SignedPerm (Fin 4)) (s : ℝ) : Prop extend
     𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) where
   /-- `V^r_Λ` is a Borel function of the field. -/
   measurable_boxBackground : Measurable (ℓ.boxBackgroundAt P X 𝔫 R s)
+  /-- The set where `V^r_Λ` is defined is Borel. -/
+  measurableSet_hasBoxBackground : MeasurableSet {V | 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le
+    ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X) s
+    (LatticeSymm.ofSignedPerm R) V}
 
 variable {ℓ P X 𝔫}
 
 /-- **The hypotheses `IsBoxWeightMeasurable` from the closedness of the critical small fields**
-(`CubeTestParams.criticalSmallSet`): `V^r_Λ` is then Borel
-(`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
+(`CubeTestParams.criticalSmallSet`): `V^r_Λ` and its domain are then Borel
+(`CubeTestParams.measurable_boxBackground_of_isClosed`,
+`CubeTestParams.measurableSet_hasBoxBackground_of_isClosed`). -/
 theorem IsBoxWeightMeasurable.of_isClosed {R : SignedPerm (Fin 4)} {s : ℝ}
     (hc : 𝔫.cubeTest.IsFreeMinimiserContinuous 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
     (hcrit : IsClosed (𝔫.cubeTest.criticalSmallSet 𝔫.𝔱 n ℓ.ord_le
@@ -255,7 +260,9 @@ theorem IsBoxWeightMeasurable.of_isClosed {R : SignedPerm (Fin 4)} {s : ℝ}
     ℓ.IsBoxWeightMeasurable P X 𝔫 R s :=
   { hc with
     measurable_boxBackground :=
-      CubeTestParams.measurable_boxBackground_of_isClosed _ _ _ _ _ _ _ _ hcrit }
+      CubeTestParams.measurable_boxBackground_of_isClosed _ _ _ _ _ _ _ _ hcrit
+    measurableSet_hasBoxBackground :=
+      CubeTestParams.measurableSet_hasBoxBackground_of_isClosed _ _ _ _ _ _ _ _ hcrit }
 
 variable {R : SignedPerm (Fin 4)} {s : ℝ}
 
@@ -311,17 +318,12 @@ theorem boxWeight_ne_zero_iff {V : GField G (C.cellNum n)} :
 /-- **The support of the weight of the box** (Core, `def:history`(iii)(c): "`w^r_Y(V) ≠ 0`, that
 is, the logarithms and the configuration of `eq:box-weight` are defined and none of its cut-offs
 vanishes"): `CubeTestParams.IsBoxWeightSupport` at the box of `X`, with the cut-offs at the scale
-`M₀ ε_n`, holds iff the background `V^r_Λ` is defined and `w^r_X(V_n) ≠ 0`.  Where `V^r_Λ` is not
-defined, `w^r_X` reads its junk value (ledger #703, #704). -/
+`M₀ ε_n`, holds iff `w^r_X(V_n) ≠ 0`. -/
 theorem isBoxWeightSupport_iff {V : GField G (C.cellNum n)} :
     𝔫.cubeTest.IsBoxWeightSupport 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
         (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) 𝔫.κs
-        (P.M₀ * (𝔫.ε n).toReal) V ↔
-      𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-          (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V ∧
-        ℓ.boxWeight P X 𝔫 R s V ≠ 0 := by
-  rw [boxWeight_ne_zero_iff]
-  rfl
+        (P.M₀ * (𝔫.ε n).toReal) V ↔ ℓ.boxWeight P X 𝔫 R s V ≠ 0 :=
+  boxWeight_ne_zero_iff.symm
 
 end Weight
 
@@ -405,6 +407,19 @@ theorem boxNormaliser_eq_lintegral (V : GField G (C.cellNum n)) :
       ∫⁻ v, ENNReal.ofReal (ℓ.boxWeight P X 𝔫 R s (GField.glue _ v V)) ∂ℓ.boxHaar P X G R := by
   rw [boxNormaliser, boxWeightedHaar, withDensity_apply _ MeasurableSet.univ,
     Measure.restrict_univ]
+
+/-- **Where `𝒩^r_X ≠ 0`, the background `V^r_Λ` is defined** (Core, `def:box-weight`(i), (ii)): the
+weight vanishes where it is not, and its domain reads the outer field only
+(`CubeTestParams.hasBoxBackground_glue`). -/
+theorem hasBoxBackground_of_boxNormaliser_ne_zero {V : GField G (C.cellNum n)}
+    (h : ℓ.boxNormaliser P X 𝔫 R s V ≠ 0) :
+    𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V := by
+  by_contra hV
+  refine h ((boxNormaliser_eq_lintegral V).trans (lintegral_eq_zero_of_ae_eq_zero
+    (.of_forall fun v ↦ ENNReal.ofReal_eq_zero.2 (boxWeight_of_not_isBoxWeightDefined
+      fun hw ↦ hV ?_).le)))
+  exact CubeTestParams.hasBoxBackground_glue.1 hw.hasBoxBackground
 
 /-- `𝒩^r_X ≤ 1`, since `w^r_X ≤ 1`. -/
 theorem boxNormaliser_le_one [NeZero N] (V : GField G (C.cellNum n)) :
@@ -576,11 +591,11 @@ theorem continuousOn_boxWeightAction [NeZero N]
 /-- The set where the weight of the box is defined is measurable. -/
 theorem measurableSet_isBoxWeightDefined (H : ℓ.IsBoxWeightMeasurable P X 𝔫 R s) :
     MeasurableSet {V | ℓ.IsBoxWeightDefined P X 𝔫 R s V} := by
-  simp only [IsBoxWeightDefined, CubeTestParams.IsBoxWeightDefined, Set.ofPred_and,
+  simp only [IsBoxWeightDefined, CubeTestParams.isBoxWeightDefined_iff, Set.ofPred_and,
     Set.ofPred_forall]
-  exact (MeasurableSet.iInter fun b ↦ .iInter fun _ ↦ measurableSet_lt
-    (measurable_id.bondDeviation H.measurable_boxBackground b) measurable_const).inter
-    H.isClosed.measurableSet
+  exact H.measurableSet_hasBoxBackground.inter ((MeasurableSet.iInter fun b ↦ .iInter fun _ ↦
+    measurableSet_lt (measurable_id.bondDeviation H.measurable_boxBackground b)
+      measurable_const).inter H.isClosed.measurableSet)
 
 /-- The cut-off factor of the weight is a Borel function of the field where the background
 `V^r_Λ` is. -/
@@ -603,7 +618,7 @@ theorem measurable_boxWeight [NeZero N] (H : ℓ.IsBoxWeightMeasurable P X 𝔫 
         Real.exp (-D.piecewise (ℓ.boxWeightAction X 𝔫) 0 V / 𝔫.g n ^ 2)) 0 := by
     funext V
     by_cases hV : ℓ.IsBoxWeightDefined P X 𝔫 R s V
-    · rw [Set.piecewise_eq_of_mem _ _ _ hV, Set.piecewise_eq_of_mem _ _ _ hV.2,
+    · rw [Set.piecewise_eq_of_mem _ _ _ hV, Set.piecewise_eq_of_mem _ _ _ hV.isFreeDefined,
         boxWeight_of_isBoxWeightDefined hV]
     · rw [Set.piecewise_eq_of_notMem _ _ _ hV, boxWeight_of_not_isBoxWeightDefined hV,
         Pi.zero_apply]

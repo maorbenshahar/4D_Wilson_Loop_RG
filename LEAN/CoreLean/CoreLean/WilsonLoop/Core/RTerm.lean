@@ -399,9 +399,8 @@ old `X`, in the setting of `thm:minimiser`, if the weight is at `V` a Borel func
 these bonds.  `I^r_X` is the function `boxRemainder` which `eq:box-denominator` determines; its
 bound is `prop:box-denominator` (`box_denominator`, `box_density`).
 
-The identity holds at every `V` with `𝒩^r_X ≠ 0`, but it is `eq:box-density` only where the
-background `V^r_Λ` exists (`CubeTestParams.HasBoxBackground`): elsewhere `boxBackgroundAt` is a junk
-value, which the exponent and `I^r_X` read with opposite signs. -/
+Where `𝒩^r_X ≠ 0`, the background `V^r_Λ` exists
+(`Label.hasBoxBackground_of_boxNormaliser_ne_zero`). -/
 theorem IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity_of_measurable
     (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {V : GField G (C.cellNum n)}
@@ -429,8 +428,7 @@ theorem IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity
 /-- **The second statement of `lem:r-term` for `ν^r_X`** (Core, `eq:box-density`): where
 `𝒩^r_X ≠ 0`, `ν^r_X` has on its slice, the fields equal to `1` on `G_r`, the density
 `boxExpDensity` of `ν̄^r_X` (`IsSmallOld.boxMeasureGaugeAt_eq_withDensity_boxExpDensity`).  No
-measurability of the weight is needed on the slice.  As there, the identity holds at every such `V`,
-and it is `eq:box-density` only where `V^r_Λ` exists (`CubeTestParams.HasBoxBackground`). -/
+measurability of the weight is needed on the slice. -/
 theorem IsSmallOld.boxMeasureAt_eq_withDensity_boxExpDensity
     (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {V : GField G (C.cellNum n)}

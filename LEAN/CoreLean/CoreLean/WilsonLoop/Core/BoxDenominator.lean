@@ -64,9 +64,10 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
   couplings at most a number `γ₀` which depends on `M`, on `M₀` and on the constants of the
   admissible system.  For `p₀ = 0` the proof of the Core asks in addition that `M₀ A₀` is large
   against `M`; `p₀ < 0` is not covered (`MinimiserConstants.HoldsInDenominatorRegime`).
-* **Where `V^r_Λ` does not exist** (`CubeTestParams.HasBoxBackground` fails) `boxBackgroundAt` is
-  its junk value, the field itself.  The identities for `boxRemainder` and `boxExpDensity` hold
-  there too, but they are the formulas of the Core only where `V^r_Λ` exists.
+* **Where `V^r_Λ` does not exist** (`CubeTestParams.HasBoxBackground` fails) `w^r_X = 0`, so that
+  `𝒩^r_X = 0` (`Label.hasBoxBackground_of_boxNormaliser_ne_zero`), and `boxBackgroundAt` is its junk
+  value, the field itself.  `log_boxNormaliser_eq` holds there too, but it is the formula of the
+  Core only where `V^r_Λ` exists.
 * **The choice of `γ₀`.**  Once `M` and `a` are fixed, take `γ₀` at most the positive
   `AdmissibleConstants.boxCouplingBound` for `L`, `M` and `c₁₀`. Then `R_n ≥ 7` and
   `eq:box-smallness` follow at every order by `lem:last-tests-conditions`.
@@ -246,8 +247,7 @@ theorem boxWeightAction_smul {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} 
 /-- **The density `w^r_X(V^{u_V})/𝒩^r_X` in the exponential form** `eq:box-density` (Core,
 `lem:r-term`), where `𝒩^r_X ≠ 0`, in the setting of `thm:minimiser`: `𝒩^r_X` is written by
 `eq:box-denominator` (`log_boxNormaliser_eq`), and the action is read at the field itself, being
-gauge invariant (`boxWeightAction_smul`).  The identity holds at every such `V`; it is the formula
-of the Core where `V^r_Λ` exists (`CubeTestParams.HasBoxBackground`). -/
+gauge invariant (`boxWeightAction_smul`). -/
 theorem boxDensity_glue_eq_boxExpDensity {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
     {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
     (hS : 𝔫.toHistoryTests.MinimiserSetting K hr hG eMc) {R : SignedPerm (Fin 4)} {s : ℝ}
