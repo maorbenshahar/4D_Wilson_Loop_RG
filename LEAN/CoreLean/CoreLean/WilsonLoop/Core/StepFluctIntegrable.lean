@@ -576,7 +576,7 @@ theorem eventually_integrable_stepFluctIntegrand [ConnectedSpace G.carrier] :
 `thm:small-field-step`(iii)), so that the fluctuation part of the step functional is the logarithm
 of a positive number: the integral converges (`eventually_integrable_stepFluctIntegrand`), `Γ` is
 positive definite (`eventually_isRealUnitAverage_posDef_stepGaussForm`), and the integrand is
-positive near `A = 0` (`fluctIntegral_pos`). -/
+positive near `A = 0` (`torusFluctIntegral_pos`). -/
 theorem eventually_pos_stepFluctIntegral [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
       (t : ℕ → ℝ), (∀ j, 0 < g j) → (∀ j, IsStepCutoff (χ j) (t j) ∧ t j ≤ ε) →
@@ -586,7 +586,7 @@ theorem eventually_pos_stepFluctIntegral [ConnectedSpace G.carrier] :
     eventually_isRealUnitAverage_posDef_stepGaussForm] with P ⟨ε, hε, hint⟩ hΓ
   refine ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ ?_⟩
   filter_upwards [hint g β χ t hg hχ n m hm, hΓ n m hm] with B hB hB'
-  exact fluctIntegral_pos hB'.2 (hχ n).1 (hg n).le hB
+  exact torusFluctIntegral_pos hB'.2 (hχ n).1 (hg n).le hB
 
 end ZeroCouplingSetting
 

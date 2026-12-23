@@ -57,8 +57,8 @@ logarithm.  The old action of the earlier steps is in `Core/StepFunctional.lean`
   fluctuation integral without old action.
 * **The integrand, the integral and its data** are those of `Core/CutoffIntegral.lean`
   (`fluctIntegrand`, `fluctIntegral`, `fluctData`). Keeping `torusExponent` and `torusGaussForm`
-  explicit lets Lean infer them in the general results on positivity, measurability, bounds and
-  analyticity there and in `Core/CutoffIntegralBound.lean`.
+  explicit lets Lean infer them in the integrability and analyticity results of
+  `Core/CutoffIntegralBound.lean`.
 * **The unit data** (`UnitFluctData`, `Core/UnitFluctIntegral.lean`) determine the exponent,
   the integrand and the integral for every cut-off. There the sizes of the lattices are
   variables, so that the transport between two readings of the same lattice is a substitution
@@ -292,7 +292,7 @@ theorem torusFluctIntegrand_eq (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size
 
 /-- **The fluctuation integral of the torus**, `∫ χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A)) dμ_{C^{(n)}(𝕋)}(A)`
 (Core, `eq:step-torus-identity`), against the Gaussian measure of `Γ`: the integral `fluctIntegral`
-with the exponent `torusExponent`.  It is the integral `unitFluctIntegral` of the unit lattice at
+with the exponent `torusExponent`.  It is the integral `UnitFluctData.integral` at
 the data of the torus, and the integral `FluctuationData.integral` of `eq:data-integral` of the
 data `torusFluctData`, with one potential and no marked factors (`ofReal_torusFluctIntegral`). -/
 def torusFluctIntegral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
@@ -317,6 +317,19 @@ theorem torusFluctIntegral_eq_integral (g : ℝ) (χ : ℝ → ℝ) (E : GField 
         ∂gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W) := by
   rw [torusFluctIntegral_eq_unitFluctData, torusFluctIntegrand_eq_unitFluctData]
   exact (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral_def hG χ
+
+variable {hr hG S e he R a₀v a₁v n hn} in
+/-- For a positive definite form and a convergent integral, the fluctuation integral on the
+torus is positive (Core, `eq:step-torus-identity`). -/
+theorem torusFluctIntegral_pos {χ : ℝ → ℝ} {t g : ℝ} {E : GField G S.size → ℝ}
+    {W : GField G (S.cellNum (n + 1))}
+    (hΓ : (torusGaussForm hr hG S e he R a₀v a₁v n hn W).PosDef) (hχ : IsStepCutoff χ t)
+    (hg : 0 ≤ g)
+    (hint : Integrable (torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W)
+      (gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W))) :
+    0 < torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W := by
+  rw [torusFluctIntegral_eq_unitFluctData]
+  exact (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral_pos hG hΓ hχ hg hint
 
 /-- **The data of the fluctuation integral of the torus** (Core, `def:fluctuation-data`).
 `UnitFluctData.toFluctuationData` gives the cut-offs `χ(g ‖A(b)‖)` of the bonds and one potential
@@ -391,7 +404,7 @@ theorem torusStepFunctional_eq_log {χ : ℝ → ℝ} {t g : ℝ} {E : GField G 
     hΓ
   have hZ := gaussianNormalisation_pos_of_posDef hV hΓ'
   have hI : 0 < torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W :=
-    fluctIntegral_pos hΓ hχ hg hint
+    torusFluctIntegral_pos hΓ hχ hg hint
   rw [torusStepFunctional, torusFluctFunctional, ← Real.log_mul hZ.ne' hI.ne']
   refine congrArg Real.log ?_
   rw [gaussianNormalisation_eq hV, mul_assoc]

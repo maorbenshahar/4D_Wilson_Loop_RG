@@ -32,6 +32,7 @@ Everything the step functional reads is of degree `0` in the units:
 
 ## Main definitions
 
+* `UnitFluctData.IsDilation` relates two readings of the same fluctuation data.
 * `CoreLean.WilsonLoop.Scales.TorusMinimiserHyp` bundles the hypotheses for uniqueness and
   covariance (`DomainSeq.MinimiserUniquenessHyp`, Core `thm:minimiser`(i), (ii)) for the torus
   sequences of positive orders up to that of a step.
@@ -40,7 +41,7 @@ Everything the step functional reads is of degree `0` in the units:
 
 * `Scales.IsDilation.torusBackground_cast`, `torusReference_cast`, `gaugeFixingFunction_cast`: the
   minimal configurations, the reference field and the gauge-fixing function in the two readings.
-* `UnitFormData.IsDilation.unitFluctIntegral_eq`: the integral of the unit lattice under a dilation
+* `UnitFluctData.IsDilation.integral_eq`: the integral of the unit lattice under a dilation
   of the data.
 * `Scales.IsDilation.torusFluctFunctional_cast`, `torusStepFunctional_cast`,
   `torusOldAction_cast`: **the fluctuation part, the step functional and the old action are the same
@@ -51,8 +52,8 @@ Everything the step functional reads is of degree `0` in the units:
 
 The fluctuation fields of the two readings are functions on bonds of lattices whose sizes agree
 only propositionally.  The integral of the torus is by definition the one of the unit lattice
-(`unitFluctIntegral`, `Core/UnitFluctIntegral.lean`), where the sizes are variables and the
-transport is a substitution (`unitFluctIntegral_cast`).
+(`UnitFluctData.integral`, `Core/UnitFluctIntegral.lean`), where the sizes are variables and the
+transport is a substitution (`UnitFluctData.integral_cast`).
 
 ## References
 
@@ -74,22 +75,34 @@ open _root_.CoreLean.GaugeGroup
 
 /-! ### The fluctuation integral in the data of the unit lattice -/
 
-section Unit
+namespace UnitFluctData
 
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] (hG : G.LieInput)
-  {L m : ℕ} [NeZero (L * m)]
+variable {G : GaugeGroup N} {L m : ℕ}
+
+/-- **Two readings of the fluctuation data** (Core, `def:unit-form`, `eq:step-torus-identity`;
+[WL], the proof of `lem:infinite-volume`). Only the data of the form change with the units. -/
+structure IsDilation (D D' : UnitFluctData G L m) : Prop where
+  /-- The form data are related by the change of units. -/
+  form : D.d.IsDilation D'.d
+  /-- The same reference field on the unit lattice. -/
+  V_eq : D'.V = D.V
+  /-- The same dimensionless coupling. -/
+  g_eq : D'.g = D.g
+  /-- The same function of the moved field. -/
+  K_eq : D'.K = D.K
+  /-- The same background constant. -/
+  c_eq : D'.c = D.c
 
 /-- **The fluctuation integral is invariant under a dilation of the data** (Core,
-`eq:step-torus-identity`; [WL], the proof of `lem:infinite-volume`: the change of units): it reads
-the radius, the average `V^{(n)}`, the sets of the coordinates and the form of the unit lattice,
-which are the same (`UnitFormData.IsDilation.unitRealForm_eq`). -/
-theorem UnitFormData.IsDilation.unitFluctIntegral_eq {d d' : UnitFormData N L m}
-    (hd : d.IsDilation d') (V : GField G (L * m)) (g : ℝ) (χ : ℝ → ℝ) (K : GField G (L * m) → ℝ)
-    (c : ℝ) : unitFluctIntegral hG d' V g χ K c = unitFluctIntegral hG d V g χ K c := by
-  unfold unitFluctIntegral unitFluctExponent
-  rw [hd.unitRealForm_eq hG, hd.r_eq, hd.sets_eq]
+`eq:step-torus-identity`; [WL], the proof of `lem:infinite-volume`). The radius, the sets of
+the coordinates and the form on the unit lattice are unchanged. -/
+theorem IsDilation.integral_eq [NeZero N] [CompactSpace G.carrier] (hG : G.LieInput)
+    [NeZero (L * m)] {D D' : UnitFluctData G L m} (h : D.IsDilation D') (χ : ℝ → ℝ) :
+    D'.integral hG χ = D.integral hG χ := by
+  unfold integral exponent
+  rw [h.form.unitRealForm_eq hG, h.form.r_eq, h.form.sets_eq, h.V_eq, h.g_eq, h.K_eq, h.c_eq]
 
-end Unit
+end UnitFluctData
 
 section Torus
 
@@ -188,6 +201,28 @@ theorem torusBackgroundExponent_cast (hE : ∀ U, E' (U.cast h.size_eq) = E U)
   rw [torusBackgroundExponent, torusBackgroundExponent,
     h.torusBackground_cast hr hG he he' R hn hn' le_rfl H, hE, GField.toConfig_cast, action_cast]
 
+/-- The unit fluctuation data of a torus are related by dilation (Core,
+`eq:step-torus-identity`; [WL], `lem:infinite-volume`). The old actions agree under transport
+and the minimal configurations are unique in the second reading. -/
+theorem isDilation_torusUnitFluctData (hE : ∀ U, E' (U.cast h.size_eq) = E U)
+    (H : S'.TorusMinimiserHyp hr hG he' R a₀v a₁v B₃ (n + 1))
+    (W : GField G (S.cellNum (n + 1))) :
+    ((torusUnitFluctData hr hG S e he R a₀v a₁v n hn g₀ E W).cast h.L_eq.symm
+      (h.cellNum_eq (n + 1))).IsDilation
+      (torusUnitFluctData hr hG S' e he' R a₀v a₁v n hn' g₀ E'
+        (W.cast (h.cellNum_eq (n + 1)))) where
+  form := by
+    rw [UnitFluctData.cast_d, torusUnitFluctData_d, torusUnitFluctData_d,
+      h.torusBackground_cast hr hG he he' R hn hn' le_rfl H, GField.toConfig_cast]
+    exact h.isDilation_torusUnitData hG he he' R r hn hn' _
+  V_eq := h.torusReference_cast hr hG he he' R hn hn' H W
+  g_eq := rfl
+  K_eq := by
+    funext Y
+    rw [UnitFluctData.cast_K, torusUnitFluctData_K, torusUnitFluctData_K, GField.cast_cast,
+      ← h.torusFieldExponent_cast hr hG he he' R hn hn' g₀ hE H, GField.cast_cast]
+  c_eq := h.torusBackgroundExponent_cast hr hG he he' R hn hn' g₀ hE H W
+
 /-- **The fluctuation integral of a step is the same in the two readings** (Core,
 `eq:step-torus-identity`; [WL], the proof of `lem:infinite-volume`: the change of units), with the
 same coupling and cut-off and with old actions which are the same. -/
@@ -196,18 +231,9 @@ theorem torusFluctIntegral_cast (hE : ∀ U, E' (U.cast h.size_eq) = E U)
     (W : GField G (S.cellNum (n + 1))) :
     torusFluctIntegral hr hG S' e he' R a₀v a₁v n hn' g₀ χ₀ E' (W.cast (h.cellNum_eq (n + 1))) =
       torusFluctIntegral hr hG S e he R a₀v a₁v n hn g₀ χ₀ E W := by
-  simp only [torusFluctIntegral_eq_unitFluctData, torusUnitFluctData]
-  rw [h.torusBackgroundExponent_cast hr hG he he' R hn hn' g₀ hE H,
-    h.torusBackground_cast hr hG he he' R hn hn' le_rfl H, GField.toConfig_cast,
-    h.torusReference_cast hr hG he he' R hn hn' H]
-  refine ((h.isDilation_torusUnitData hG he he' R r hn hn' _).unitFluctIntegral_eq
-    hG _ _ _ _ _).trans ?_
-  rw [unitFluctIntegral_cast]
-  refine congrArg (fun K ↦ unitFluctIntegral hG _ _ g₀ χ₀ K _) ?_
-  funext Y
-  dsimp only
-  rw [GField.cast_cast, ← h.torusFieldExponent_cast hr hG he he' R hn hn' g₀ hE H,
-    GField.cast_cast]
+  rw [torusFluctIntegral_eq_unitFluctData, torusFluctIntegral_eq_unitFluctData,
+    (h.isDilation_torusUnitFluctData hr hG he he' R hn hn' g₀ hE H W).integral_eq hG,
+    UnitFluctData.integral_cast]
 
 /-- **The fluctuation part of the step functional is the same in the two readings**
 (`torusFluctIntegral_cast`). -/

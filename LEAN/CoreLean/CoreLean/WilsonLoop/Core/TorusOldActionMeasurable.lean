@@ -27,6 +27,9 @@ jointly Borel functions against the Gaussian measures of a Borel family of forms
 
 ## Main statements
 
+* `UnitFluctData.measurable_integral` gives measurability for a family of unit data with fixed
+  coupling and set of fluctuation bonds.
+
 * `measurable_gaussianNormalisation_torusBackground`: `Z^{(n)}(U_{n+1}(W))` is Borel along a Borel
   family of fields at which the average of the step is real and `Γ` is Borel.
 * `IsOldActionMeasurableChain.measurable_torusOldAction`: **the old action of every level is Borel
@@ -50,6 +53,7 @@ jointly Borel functions against the Gaussian measures of a Borel family of forms
 
 * Core `thm:small-field-step`(iii), `eq:step-torus-identity`, `eq:localised-action`,
   `def:old-terms`, `def:regular-terms`, `thm:fluctuation-integral`.
+* [WL] `eq:gaussian-normalisation`.
 -/
 
 open MeasureTheory ProbabilityTheory Set
@@ -64,6 +68,27 @@ variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
 
+/-- **The unit fluctuation integral is Borel in a parameter** (Core,
+`eq:step-torus-identity`). The coupling and the set `T` of fluctuation bonds are fixed.
+The form is jointly Borel in the parameter and the fluctuation, and the exponent is jointly
+Borel on the set which carries the cut-off. -/
+theorem UnitFluctData.measurable_integral [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+    (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)] {α : Type*} [MeasurableSpace α]
+    (D : α → UnitFluctData G L m) {T : Finset (Fin 4 × Site (L * m))} {g t : ℝ} {χ : ℝ → ℝ}
+    (hT : ∀ x, (D x).d.sets.starBonds = T) (hg : ∀ x, (D x).g = g) (hχ : IsStepCutoff χ t)
+    (hΓ : Measurable fun p : α × (T → LieSpace hG) ↦ unitRealForm hG (D p.1).d T p.2)
+    (hX : Measurable ((Prod.snd ⁻¹' fluctDomain hG g t).domRestrict
+      fun p : α × (T → LieSpace hG) ↦ (D p.1).exponent hG ((hT p.1).symm ▸ p.2))) :
+    Measurable fun x ↦ (D x).integral hG χ := by
+  have key (d : UnitFluctData G L m) (S : Finset (Fin 4 × Site (L * m)))
+      (h : d.d.sets.starBonds = S) :
+      d.integral hG χ = fluctIntegral (unitRealForm hG d.d S) χ d.g
+        (fun A ↦ d.exponent hG (h.symm ▸ A)) := by
+    subst S
+    rfl
+  simp_rw [fun x ↦ key (D x) T (hT x), hg]
+  exact measurable_fluctIntegral hχ hΓ hX
+
 section Torus
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
@@ -72,7 +97,7 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : 
 /-! ### The Gaussian normalisation -/
 
 /-- **The Gaussian normalisation `Z^{(n)}(U_{n+1}(W))` is Borel along a Borel family of fields**
-(Core, `eq:gaussian-normalisation`) at which the reference field is a setting of the coordinates,
+([WL] `eq:gaussian-normalisation`) at which the reference field is a setting of the coordinates,
 the average of the step is real, and the form `Γ` is Borel jointly in the parameter and the
 fluctuation: there `Z^{(n)} = z^{(n)} ∫ e^{-⟨A, Γ A⟩/2} dA` (`gaussianNormalisation_eq`), the
 factor `z^{(n)}` of the central bonds is Borel (`measurable_centralFactor`) and so is the integral
@@ -249,7 +274,7 @@ the configurations with averages in the chain: the Gaussian normalisation is
 (`measurable_gaussianNormalisation_torusBackground`), and the fluctuation integral is the integral
 against the Gaussian measures of the Borel family of forms `Γ` of an integrand Borel jointly in the
 datum and the fluctuation (`Measurable.integral_gaussianOfForm`): it vanishes off the set
-`g_j ‖A(b)‖ ≤ t_j` (`measurable_fluctIntegral`), and its exponent is Borel on it
+`g_j ‖A(b)‖ ≤ t_j` (`UnitFluctData.measurable_integral`), and its exponent is Borel on it
 (`measurable_torusMovedExponent`). -/
 theorem measurable_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
     (hE : Measurable ((torusAveragesIn hr S 𝒲 j).domRestrict
@@ -297,8 +322,15 @@ theorem measurable_torusLevelFunctional {j : ℕ} (hj : j + 1 ≤ n)
   have hZ := measurable_gaussianNormalisation_torusBackground hU
     (fun W ↦ h𝒲.isCoordinateSetting hj W.2) (fun W ↦ h𝒲.isRealUnitAverage hj W.2) hΓ
   have hI : Measurable fun W : 𝒲 (j + 1) ↦ torusFluctIntegral hr hG S e he R a₀v a₁v j
-      (hj.trans hnk) (g j) (χ j) (torusOldAction hr hG S e he R a₀v a₁v g β χ j) W :=
-    measurable_fluctIntegral hχ (by with_reducible exact hΓ) hF
+      (hj.trans hnk) (g j) (χ j) (torusOldAction hr hG S e he R a₀v a₁v g β χ j) W := by
+    simp_rw [torusFluctIntegral_eq_unitFluctData]
+    refine UnitFluctData.measurable_integral hG _
+      (T := (torusStepSets S e he R j (hj.trans hnk)).starBonds) (g := g j)
+      (fun _ ↦ rfl) (fun _ ↦ rfl) hχ ?_ ?_
+    · dsimp only [torusUnitFluctData]
+      unfold torusGaussForm at hΓ
+      with_reducible exact hΓ
+    · exact hF
   exact (Real.measurable_log.comp hZ).add (Real.measurable_log.comp hI)
 
 /-- **The old action of every level is Borel on the configurations whose averages lie in the
