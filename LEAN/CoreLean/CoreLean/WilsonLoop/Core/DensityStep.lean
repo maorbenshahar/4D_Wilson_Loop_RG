@@ -442,16 +442,15 @@ include hpos
 
 /-- **The new terms have finite masses** under the hypotheses of `lem:step-term`, for a positive
 term: they are positive (`isPositive_newStepTerm`) and their integrands are integrable
-(`HasHistorySupport.integrable_stepTermIntegrand`). -/
+(`integrable_stepTermIntegrand`). -/
 theorem mass_newStepTerm_ne_top (q : t.label.StepTermIndex hk) :
     (t.newStepTerm c f T hT q.region q.R t' q.newΛ).mass ≠ ∞ := by
   obtain ⟨B, hB, hN⟩ := h.boundaryChange
   have hp := isPositive_newStepTerm (c := c) (f := f) (T := T) (hT := hT) (Ω := q.region)
     (R := q.R) (t' := t') (Λ := q.newΛ) hpos
   rw [h.newStepTerm_eq hT] at hp ⊢
-  exact hp.integrable_iff.1 (h.hasHistorySupport.integrable_stepTermIntegrand h.stateLocal
-    h.integrable h.bounded h.gaugeInvariant T hT h.dataRegular hB hN h.boundaryHull_subset h.ϑ_le
-    h.threshold_le q.region (mem_powerset.2 q.R_subset) q.newΛ)
+  exact hp.integrable_iff.1 (integrable_stepTermIntegrand h.integrable h.bounded T hT hB hN
+    (h.boundaryHull_subset q.region) h.ϑ_le h.threshold_le q.R_subset q.newΛ)
 
 /-- **`eq:step-term`, measure form: the image of a positive term under the average is the sum of
 the measures of its new terms** (Core, `lem:step-term`): `M_*(𝐓_n[χ_n(Ω_n) e^{𝒲(U_n) − E}]) =
