@@ -650,6 +650,7 @@ public import CoreLean.WilsonLoop.Core.LandauOperatorFamilies
 public import CoreLean.WilsonLoop.Core.LandauOperatorIntertwining
 public import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 public import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
+public import CoreLean.WilsonLoop.Core.LandauOperatorVertices
 public import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
 public import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 public import CoreLean.WilsonLoop.Core.LandauOperatorsStar
