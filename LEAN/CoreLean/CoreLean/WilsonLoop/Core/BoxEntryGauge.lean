@@ -246,10 +246,8 @@ include hℓ hp hb in
 in the box, so no sign assumptions are needed in Core `lem:box-gauges`(ii). -/
 private theorem BoxEntry.one_le_side_and_nonneg : 1 ≤ ℓ ∧ 0 ≤ ε := by
   obtain ⟨z, hz⟩ : (Cubes.box x₀ ℓv).Nonempty := hb.elim (fun h ↦ ⟨_, h⟩) (fun h ↦ ⟨_, h⟩)
-  have hε : 0 ≤ ε := by
-    have h := GaugeGroup.hsDist_nonneg (V.hol (plaqPath 0 1 z)) 1
-    rw [GaugeGroup.hsDist_one_right] at h
-    exact h.trans (hp z 1 zero_lt_one ⟨z, mem_plaqCorners_self _ _ _, hz⟩).1
+  have hε : 0 ≤ ε := (NNReal.coe_nonneg _).trans
+    (hp z 1 zero_lt_one ⟨z, mem_plaqCorners_self _ _ _, hz⟩).1
   have h1 : 1 ≤ ℓ := by
     have hpos : 1 ≤ ℓv 0 := (Nat.zero_le _).trans_lt (mem_box_iff_val.1 hz 0)
     exact le_trans (by exact_mod_cast hpos) (hℓ 0)
