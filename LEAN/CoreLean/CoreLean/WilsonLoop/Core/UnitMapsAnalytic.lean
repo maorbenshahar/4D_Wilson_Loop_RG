@@ -39,10 +39,11 @@ configurations through `1`, real analytic along real families
 * `CoreLean.WilsonLoop.analyticAt_unitConfig_apply_and_avgLoopsLtAt_and_isUnit_unitQc`: at the
   average `V^{(n)}` of a family through `1`, the hypotheses of the statements above hold.
 * `CoreLean.WilsonLoop.analyticAt_unitProj_unitConfig`: there `C B` is real analytic in `𝐔`.
-* `CoreLean.WilsonLoop.analyticAt_unitGaugeForm_unitProj_unitConfig`,
-  `analyticAt_unitH_unitC2Bilin_unitProj_unitConfig`: at the average `V^{(n)} = M^n(𝐔)`,
-  `(B, B') ↦ 𝐆^{(2)}(C B, C B')` and `(B, B') ↦ h C̃^{(2)}(C B, C B')` are real analytic in `𝐔`
-  along real families through the trivial configuration.
+* `analyticAt_unitGaugeForm_unitProj_unitConfig` gives real analyticity of the gauge-fixing
+  form on the projected inputs `C B`, `C B'`.
+* `analyticAt_unitH_unitC2Bilin_unitConfig_complex` gives holomorphy of `h C̃^{(2)}(B, B')`
+  for holomorphically varying inputs. Its real counterpart on arbitrary fixed inputs is
+  `analyticAt_unitH_unitC2Bilin_unitConfig`.
 
 ## References
 
@@ -418,48 +419,6 @@ theorem analyticAt_unitH_unitC2Bilin_unitConfig (hL : Odd L) (hm : 2 ≤ m)
     unitH r L (unitConfig S r V n e) cs (unitC2Bilin r L (unitConfig S r V n e) B B'))
     (fun _ _ hV hV₀ ↦ analyticAt_unitH_unitC2Bilin_unitConfig_complex hL hm hr hr₁ hn hV
       (hV₀.trans h1) cs analyticAt_const analyticAt_const) hU
-
-/-- **At the average `V^{(n)}` of a family through `1`, `h C̃^{(2)}(C B, C B')` is holomorphic**
-(Core, `def:unit-form`, `lem:unit-average-bond`(i)–(iii)): along a family of configurations `𝐔(p)`
-with values analytic at `p₀` and `𝐔(p₀) = 1`, for odd `L`, `2 ≤ m` and `0 < r ≤ 1`, the form
-`h C̃^{(2)}(C B, C B')` of the unit lattice at `V^{(n)}(𝐔(p))` is analytic at `p₀`, for fixed forms
-`B`, `B'` (`analyticAt_unitH_comp`, `analyticAt_unitC2Bilin_comp`, `analyticAt_unitProj_comp`). -/
-theorem analyticAt_unitH_unitC2Bilin_unitProj_unitConfig_complex (hL : Odd L)
-    (hm : 2 ≤ m) (hr : 0 < r) (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
-    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) (cs : Finset (Fin 4 × Site m))
-    (B B' : Form1 N (L * m)) :
-    AnalyticAt ℂ (fun p ↦ unitH r L (unitConfig S r (U p) n e) cs
-      (unitC2Bilin r L (unitConfig S r (U p) n e)
-        (unitProj r L (unitConfig S r (U p) n e) cs B)
-        (unitProj r L (unitConfig S r (U p) n e) cs B'))) p₀ :=
-  analyticAt_unitH_unitC2Bilin_unitConfig_complex hL hm hr hr₁ hn hU h1 cs
-    (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B)
-    (analyticAt_unitProj_unitConfig_complex hL hm hr hr₁ hn hU h1 cs B')
-
-/-- **At the average `V^{(n)}` of a real family through `1`, `h C̃^{(2)}(C B, C B')` is real
-analytic** (Core, `def:unit-form`, `lem:unit-average-bond`(i)–(iii); Supplement
-`S-prop:current-terms`(d): `h_B`, `C̃^{(2)}` and `𝒫` are "fixed analytic functions of the bond
-variables of `V^{(k)}`"): along a family of fine configurations over a real normed space, with
-values real analytic at `p₀` and `𝐔(p₀) = 1`, for odd `L`, `2 ≤ m` and `0 < r ≤ 1`
-(`analyticAt_unitH_unitC2Bilin_unitProj_unitConfig_complex`,
-`Config.analyticAt_comp_of_forall_analyticAt`). -/
-theorem analyticAt_unitH_unitC2Bilin_unitProj_unitConfig (hL : Odd L) (hm : 2 ≤ m)
-    (hr : 0 < r) (hr₁ : r ≤ 1) (hn : n ≤ S.k) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {U : E → Config N (SequenceAverages.N0 S)} {p₀ : E}
-    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1) (cs : Finset (Fin 4 × Site m))
-    (B B' : Form1 N (L * m)) :
-    AnalyticAt ℝ (fun p ↦ unitH r L (unitConfig S r (U p) n e) cs
-      (unitC2Bilin r L (unitConfig S r (U p) n e)
-        (unitProj r L (unitConfig S r (U p) n e) cs B)
-        (unitProj r L (unitConfig S r (U p) n e) cs B'))) p₀ :=
-  Config.analyticAt_comp_of_forall_analyticAt (U := U) (F := fun V ↦
-    unitH r L (unitConfig S r V n e) cs (unitC2Bilin r L (unitConfig S r V n e)
-      (unitProj r L (unitConfig S r V n e) cs B) (unitProj r L (unitConfig S r V n e) cs B')))
-    (fun _ _ hV hV₀ ↦ analyticAt_unitH_unitC2Bilin_unitProj_unitConfig_complex hL hm hr hr₁ hn
-      hV (hV₀.trans h1) cs B B') hU
 
 end UnitConfig
 
