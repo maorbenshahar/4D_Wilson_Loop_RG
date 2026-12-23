@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.CentralBondClose
 import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
+import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
 import CoreLean.WilsonLoop.Core.StageCoordinates
 import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 
@@ -14,11 +14,10 @@ The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:stage-coordinates`) wr
 `eq:stage-jacobian`).  Part (i), the hypotheses of `thm:fluctuation-coordinates`, is in
 `Core/StageCoordinates.lean`.
 
-Part (iii) is proved here from part (ii).  Of part (ii) the bound `g_j ‖B_j‖_∞ ≤ a_8/4` is proved,
-and the equation `eq:preparatory-field` is a named statement about a number
-(`MinimiserConstants.IsStageFieldConstant`), whose existence is open
-(`MinimiserConstants.exists_isStageFieldConstant`): on the bonds of `D*_j` the equation is the
-definition of `B_j`, and on the central bonds it is `lem:central-bond`.
+This file proves the parts (ii) and (iii).  In part (ii) the equation `eq:preparatory-field` is the
+definition of `B_j` on the bonds of `D*_j`, and on the central bonds it is `lem:central-bond`
+(`MinimiserConstants.exists_isStageFieldConstant`, by `exists_fluctCoord_logChartAt_eq`).
+Part (iii) follows from it.
 
 ## Main definitions
 
@@ -37,7 +36,7 @@ definition of `B_j`, and on the central bonds it is `lem:central-bond`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.norm_lieForm_stageScaledCoordinate_le`:
   `g_j ‖B_j‖_∞ ≤ a_8/4` (`lem:stage-coordinates`(ii)).
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isStageFieldConstant`: `eq:preparatory-field`
-  (`lem:stage-coordinates`(ii)), open.
+  (`lem:stage-coordinates`(ii)).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageConstant.integral_smul_eq`:
   `lem:stage-coordinates`(iii), `eq:stage-jacobian`, at one stage;
   `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.integral_smul_eq`: at every stage of the
@@ -201,8 +200,24 @@ theorem exists_mem_stageStarBonds
       (b₀.1, b₀.2.cast (ℓ.cellNum_eq_of_lt hm)) = b.1 :=
   mem_map.1 ((Finset.ext_iff.1 (starBonds_stageCoordinateSets _ hm) _).1 b.2)
 
-/-- The largest deviation on `D*_j` is in the domain of the logarithm if `δ'_j ≤ a_8/(5π)`:
-`2 (1 + κ_s) δ'_j ≤ a_8/(2π)`. -/
+/-- **The deviation on `D*_j` where `χ'_j ≠ 0`** in the operator norm, for `κ_s ≤ 1/4` (Core, the
+remark after `def:preparatory-tests`): `‖V^{(m)}_j(b) V^{(j)}_X(b)⁻¹ - 1‖ ≤ (5/2) δ'_j`. -/
+theorem norm_sub_one_le_of_stageDeviationTest_ne_zero (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)
+    (h : hX.stageDeviationTest hL 𝔫 m hm V ≠ 0) {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
+    (hb : b ∈ ℓ.stageStarBonds P.toOperationParams X (P.oldOrder n + m) hm) :
+    ‖(((V (P.oldOrder n + m) b.1 b.2 *
+        (hX.stageReferenceField hL 𝔫 m hm V b.1 b.2)⁻¹ : G.carrier) :
+          (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
+      5 / 2 * P.δ' (P.oldOrder n + m) := by
+  have hδ₀ := P.δ'_pos (P.oldOrder n + m)
+  have h₁ := (bondDeviation_le_of_stageDeviationTest_ne_zero hκ h hb).trans <|
+    mul_le_mul_left (add_le_add_right (ENNReal.ofReal_le_ofReal hκ') 1) _
+  rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one (by norm_num),
+    ← ENNReal.ofReal_mul (by norm_num), bondDeviation_le_ofReal_iff (by positivity)] at h₁
+  exact h₁.trans_eq (by ring)
+
+/-- The deviation on `D*_j` is in the domain of the logarithm if `δ'_j ≤ a_8/(5π)`:
+`(5/2) δ'_j ≤ a_8/(2π)`. -/
 private theorem norm_sub_one_le (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)
     (hδ : P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi))
     (h : hX.stageDeviationTest hL 𝔫 m hm V ≠ 0) {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
@@ -211,16 +226,9 @@ private theorem norm_sub_one_le (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)
         (hX.stageReferenceField hL 𝔫 m hm V b.1 b.2)⁻¹ : G.carrier) :
           (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
       fluctCoordRadius 𝔫.cubeTest.r C.L / (2 * Real.pi) := by
-  have ha := fluctCoordRadius_pos 𝔫.cubeTest.hr.pos C.L_pos
-  have hπ := Real.pi_pos
-  have h₁ := (bondDeviation_le_of_stageDeviationTest_ne_zero hκ h hb).trans <|
-    mul_le_mul' (add_le_add_right (ENNReal.ofReal_le_ofReal hκ') 1)
-      (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hδ zero_le_two))
-  rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one (by norm_num),
-    ← ENNReal.ofReal_mul (by norm_num), bondDeviation_le_ofReal_iff (by positivity)] at h₁
-  refine h₁.trans_eq ?_
+  refine (norm_sub_one_le_of_stageDeviationTest_ne_zero hκ hκ' h hb).trans
+    ((mul_le_mul_of_nonneg_left hδ (by norm_num)).trans_eq ?_)
   field_simp
-  norm_num
 
 omit [CompactSpace G.carrier] in
 /-- `a_8/(2π)` is at most the radius `r_G` of the logarithm. -/
@@ -290,7 +298,7 @@ at which `φ_m χ'_j` does not vanish the field of the stage is, on `𝖻(D_j)`,
 `V^{(m)}_j = Ψ(W, g_j B_j)`, `W = M(V^{(m)}_j)`,
 
 with the coordinates `Ψ` of `thm:fluctuation-coordinates` about `V^ref_W = V^{(j)}_X`
-(`fluctCoord`).  Numbers `c > 0` with this property are to exist (`exists_isStageFieldConstant`). -/
+(`fluctCoord`).  Numbers `c > 0` with this property exist (`exists_isStageFieldConstant`). -/
 def IsStageFieldConstant (c : ℝ) : Prop :=
   ∀ {eMc : ℕ} {C : CubeSystem} (𝔫 : StageNumbers C G),
     𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports → 0 < 𝔫.κs → 𝔫.κs ≤ 1 / 4 →
@@ -317,46 +325,56 @@ variable (K hr hG) in
 `lem:stage-coordinates`(ii)): for a connected `G`, at numbers `K` of `thm:minimiser`, there is a
 number `c > 0`, depending on `K` only, with the property `IsStageFieldConstant`.
 
-`sorry`.  The Core's proof.  Let `Ũ = Ψ(W, g_j B_j)`, completed by the fixed field.
-* On `D*_j` both fields are `e^{i g_j B_j} V^{(j)}_X`, by the definition of `B_j`
-  (`fluctCoord_apply_of_mem_starBonds`, `LieSpace.expChart_logChart`), and off `𝖻(D_j)` both are the
-  fixed field.  So they differ at most at the central bonds `b₀(c)`, `c ∈ 𝖼(D_j)`.
-* `M(Ũ)(c) = W(c) = M(V^{(m)}_j)(c)` (`thm:fluctuation-coordinates`(i),
-  `coarseAverage_glue_fluctCoord`), and `b₀(c)` is the only central bond among the bonds of the two
-  blocks of `c`.
-* The loops of `c` in `Ũ` are within `c_9` of `1`: those in `V^{(j)}_X` are small with its
-  plaquettes, at most `4 B₃ a_⋆` (`prop:regular-averages`(ii)), and
-  `‖B'_W(g_j B_j)‖_∞ ≤ 2 (1 + 2 L³ C_ul) g_j ‖B_j‖_∞`.
-* By `lem:central-bond` with equal averages, `V^{(m)}_j(b₀(c)) = Ũ(b₀(c))`
-  (`CoreLean.WilsonLoop.exists_apply_centralBondAt_eq_of_stepAverage_eq`).
+The proof is that of the Core, with `lem:central-bond` used about the reference field.  By (i) the
+fields `V^{(m)}_j` and `V^ref_W` are equal on the bonds of `𝖿'` and have the same averages `W` on
+`𝖼(D_j)`, and on `D*_j` they are within `(5/2) δ'_j` of each other, since `χ'_j ≠ 0`
+(`norm_sub_one_le_of_stageDeviationTest_ne_zero`).  The loops of the bonds of `𝖼(D_j)` in `V^ref_W`
+are small for small `a_⋆`, since the plaquettes of the minimiser `U^{(m+1)}_{n,X}` are
+(`exists_avgLoopsAt_stageReference`).  So `V^{(m)}_j = Ψ(W, B̃)` with `B̃` the logarithm of the
+deviation on `D*_j` (`exists_fluctCoord_logChartAt_eq`), and `B̃ = g_j B_j`.
 
-**A second route** goes through the image of `Ψ`.  If `V^{(m)}_j` is near `V^{(j)}_X` on all of
-`𝖻(D_j)`, then `V^{(m)}_j = Ψ(W, B̃)` for some `B̃` (`thm:fluctuation-coordinates`(ii),
-`CoreLean.WilsonLoop.exists_fluctCoord_eq`, used in this way for a step in
-`StepIdentitySetting.IsNearReference.exists_fluctCoord_eq`).  On `D*_j` this reads
-`V^{(m)}_j = e^{i B̃} V^{(j)}_X` (`fluctCoord_apply_of_mem_starBonds`), so that `B̃ = g_j B_j`
-(`LieSpace.logChart_expChart`).  The factor `χ'_j` gives the nearness on `D*_j`; on the central
-bonds it is `lem:central-bond` for `V^{(m)}_j` and `V^{(j)}_X`, which have equal averages
-(`CoreLean.WilsonLoop.exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq`).
-
-Open is the bound by `a_⋆` of the plaquettes of the minimiser `U^{(m+1)}_{n,X}` of the stage.  From
-it the loops of `c` in the averages `V^{(j)}_X` are small by
-`Scales.plaqBoundHS_fieldAverage_blockPair_of_cells`
-(`DomainSeq.plaqBoundHS_fieldAverage_blockPair`) and `loopsIn_of_plaqBoundHS`. -/
+The Core compares `V^{(m)}_j` with `Ũ = Ψ(W, g_j B_j)`, which agrees with it off the central bonds,
+and bounds the loops of `Ũ`.  Here `V^{(m)}_j` is near `V^ref_W` at the central bonds too, so that
+it is in the image of `Ψ` (`thm:fluctuation-coordinates`(ii)), and no bound of `Ũ` is needed. -/
 theorem exists_isStageFieldConstant [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), K.IsStageFieldConstant hr hG c := by
-  -- `lem:central-bond`: `V^{(m)}_j` agrees with `Ψ(W, g_j B_j)` at the central bonds, or, in the
-  -- second route, is near `V^{(j)}_X` there
-  have _ := @exists_apply_centralBondAt_eq_of_stepAverage_eq
-  have _ := @exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq
-  sorry
+  by_cases hLo : Odd L
+  swap
+  · exact ⟨1, one_pos, fun {_ C} _ hS ↦ absurd (hS.L_eq ▸ C.odd_L) hLo⟩
+  obtain ⟨c₁, hc₁, href⟩ := K.exists_isStageReferenceConstant hr hG
+  obtain ⟨c₂, hc₂, hcoord⟩ := exists_fluctCoord_logChartAt_eq hr hG hLo
+  obtain ⟨c₃, hc₃, hloop⟩ := K.exists_avgLoopsAt_stageReference hr hG hc₂
+  refine ⟨min (min c₁ c₃) (2 / 5 * c₂), by positivity,
+    fun {eMc C} 𝔫 hS h𝔱 hκ hκ' {n ℓ P X} hX hL {m} hm V hP hδ h₁ h₂ ↦ ?_⟩
+  have hw := (hX.stageFactor_ne_zero_iff hL 𝔫).1 h₁
+  have hfam := href.isReferenceFamily hS h𝔱
+    (hP.trans ((min_le_left _ _).trans (min_le_left _ _))) hX hL hm V
+  have hl := hloop 𝔫 hS hX hL hm V _ (IsRegularData.mono (hX.stageFactorSet_subset hL 𝔫 hw)
+    (hP.trans ((min_le_left _ _).trans (min_le_right _ _))))
+  -- the deviation on `D*_j`
+  have hstar : ∀ b ∈ (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds,
+      ‖((((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm) b.1 b.2 *
+        (hX.stageReference hL 𝔫 m hm V (coarseAverage 𝔫.cubeTest.hr _
+          ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm))) b.1 b.2)⁻¹ : G.carrier) :
+            (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ c₂ := fun b hb' ↦ by
+    obtain ⟨b, hb, rfl⟩ := exists_mem_stageStarBonds ⟨b, hb'⟩
+    rw [GField.cast_apply_cast,
+      hX.stageReference_coarseAverage_apply_of_mem hL 𝔫 (stageStarBonds_subset _ _ hb)]
+    refine (norm_sub_one_le_of_stageDeviationTest_ne_zero hκ hκ' h₂ hb).trans ?_
+    linarith [hδ.trans (min_le_right _ _)]
+  -- the numbers of the tests are those of `K`
+  obtain ⟨⟨T, κs, ε, ϑ, 𝔱⟩, _, _, g⟩ := 𝔫
+  obtain ⟨heMc, rfl⟩ : ∃ h, T = K.cubeTestParams hr hG C eMc h := ⟨hS.eMc_le_mT, hS.cubeTest_eq⟩
+  obtain rfl := hS.L_eq
+  exact hcoord (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)) (hfam.isCoordinateSetting _ hw) hl
+    (hfam.coarseAverage_eq _ hw).symm hstar
 
 /-! ### The numbers -/
 
 variable (K hr hG) in
 /-- **`c` is a number for (i) and (ii) of `lem:stage-coordinates`** for the numbers `K` of
 `thm:minimiser` (Core; `IsStageReferenceConstant`, `IsStageFieldConstant`).  The number `c_sc` of
-the lemma is the least of `c` and `a_8/(5π)`.  Such numbers `c > 0` are to exist
+the lemma is the least of `c` and `a_8/(5π)`.  Such numbers `c > 0` exist
 (`exists_isStageConstant`). -/
 structure IsStageConstant (c : ℝ) : Prop where
   /-- `c` is a number of (i). -/
@@ -366,7 +384,7 @@ structure IsStageConstant (c : ℝ) : Prop where
 
 variable (K hr hG) in
 /-- **A number for (i) and (ii) of `lem:stage-coordinates` exists** (Core), for a connected `G`: the
-least of the two numbers.  It rests on `exists_isStageFieldConstant` (`sorry`). -/
+least of the two numbers. -/
 theorem exists_isStageConstant [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), K.IsStageConstant hr hG c := by
   obtain ⟨c₁, h₁, hc₁⟩ := K.exists_isStageReferenceConstant hr hG
