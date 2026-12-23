@@ -4,8 +4,6 @@ import Mathlib.Analysis.Complex.Basic
 /-!
 # Norm estimates for the complex extension of a real field map
 
-## Main definitions
-
 The test fields are the real and imaginary parts of the scalar coefficients times a
 fixed real vector, as in `LinearMap.extendSingle`.
 
