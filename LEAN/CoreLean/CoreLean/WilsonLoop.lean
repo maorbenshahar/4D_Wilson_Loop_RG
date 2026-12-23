@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Core.AdmissibleSystem
 import CoreLean.WilsonLoop.Core.AffinePartVanishing
 import CoreLean.WilsonLoop.Core.AliasField
 import CoreLean.WilsonLoop.Core.AliasForm
+import CoreLean.WilsonLoop.Core.AliasGaugeParameter
 import CoreLean.WilsonLoop.Core.AliasMinimiser
 import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.ArcIndex
