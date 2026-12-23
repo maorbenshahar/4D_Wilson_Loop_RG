@@ -18,6 +18,8 @@ For the Lie algebra we recover the inequality of the Core at the physical spacin
 
 ## Main statements
 
+* `sum_bondCurvature_rectangle` is Stokes' theorem for values in an additive commutative
+  group. Its four-dimensional form for `circG` is `RetainedUnit.sum_circG_rectangle`.
 * `bondCurvature_smul_blockLineAverage` expresses a coarse plaquette as a block mean of
   sums of fine plaquettes over squares of side `k`.
 * `IsScaling.bijective_ofs_offP` proves the block partition from `k * m = n`.
@@ -40,8 +42,9 @@ blocks and arbitrary compatible torus sizes. In particular `Scales.levelAverage`
 the Lie algebra itself and is defined through order `mT + k`, beyond the `k` steps of a
 sequence. The last theorem specializes our one-plane estimate back to the sequence tower.
 
-We identify `bondCurvature` with `RetainedUnit.circG` and apply upstream's matrix Stokes
-theorem to scalar components. Cauchy–Schwarz on the block times the square gives the factor
+Summing each forward difference in `bondCurvature` along its coordinate gives the two
+opposite sides of the rectangle. This uses only addition and subtraction. The straight
+average requires a real module. Cauchy–Schwarz on the block times the square gives the factor
 `k⁻²`. Once the blocks partition the fine lattice, each translation in the square permutes
 the fine sites. Counting with multiplicities works even if a square wraps around the torus.
 
@@ -60,20 +63,47 @@ namespace CoreLean.WilsonLoop
 
 open BlockPaths LatticePaths RetainedUnit
 
-variable {m n r : ℕ} [NeZero m] [NeZero n] {ι : Site m → Site n}
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-! ### Stokes' theorem -/
 
-omit [NormedSpace ℝ E] in
-/-- The curvature on positive bonds is upstream's oriented plaquette sum
-(Core `lem:averaged-plaquettes`). -/
-theorem bondCurvature_eq_circG (A : Fin 4 × Site n → E) (μ ν : Fin 4) (x : Site n) :
-    bondCurvature A μ ν x = circG (Function.curry A) μ ν x := by
-  simp only [bondCurvature, circG, Function.curry, unit]
-  abel
+/-- **Stokes' theorem on a rectangle** (Core `lem:averaged-plaquettes`). Summing the
+curvature leaves the differences of the sums on opposite sides. The sides may wrap
+around the torus, and either length may vanish. -/
+theorem sum_bondCurvature_rectangle {d n : ℕ} {M : Type*} [AddCommGroup M]
+    (A : Fin d × (Fin d → ZMod n) → M) (μ ν : Fin d) (z : Fin d → ZMod n) (l k : ℕ) :
+    ∑ a ∈ range l, ∑ b ∈ range k,
+      bondCurvature A μ ν (z + a • Pi.single μ 1 + b • Pi.single ν 1) =
+      ((∑ b ∈ range k, A (ν, z + l • Pi.single μ 1 + b • Pi.single ν 1)) -
+        ∑ b ∈ range k, A (ν, z + b • Pi.single ν 1)) -
+      ((∑ a ∈ range l, A (μ, z + k • Pi.single ν 1 + a • Pi.single μ 1)) -
+        ∑ a ∈ range l, A (μ, z + a • Pi.single μ 1)) := by
+  have diff (F : (Fin d → ZMod n) → M) (u v : Fin d → ZMod n) (p q : ℕ) :
+      ∑ i ∈ range p, ∑ j ∈ range q, (F (z + i • u + j • v + v) - F (z + i • u + j • v)) =
+        (∑ i ∈ range p, F (z + q • v + i • u)) - ∑ i ∈ range p, F (z + i • u) := by
+    rw [← sum_sub_distrib]
+    refine sum_congr rfl fun i _ ↦ ?_
+    have step (j : ℕ) : z + i • u + j • v + v = z + i • u + (j + 1) • v := by
+      rw [succ_nsmul, add_assoc]
+    simp only [step]
+    rw [sum_range_sub (fun j ↦ F (z + i • u + j • v)), zero_smul, add_zero, add_right_comm z]
+  simp only [bondCurvature_apply]
+  conv_lhs =>
+    arg 2
+    ext
+    rw [sum_sub_distrib]
+  rw [sum_sub_distrib, sum_comm]
+  congr 1
+  · have swap (a b : ℕ) : z + a • Pi.single μ 1 + b • Pi.single ν 1 =
+        z + b • Pi.single ν 1 + a • Pi.single μ 1 := add_right_comm _ _ _
+    conv_lhs => simp only [swap]
+    exact diff (fun x ↦ A (ν, x)) (Pi.single ν 1) (Pi.single μ 1) k l
+  · exact diff (fun x ↦ A (μ, x)) (Pi.single μ 1) (Pi.single ν 1) l k
+
+variable {m n r : ℕ} {ι : Site m → Site n}
 
 /-- **Stokes for the straight average** (Core `lem:averaged-plaquettes`,
 `prop:momentum-space`(i)). Only translation of the corners is needed here. -/
-theorem bondCurvature_smul_blockLineAverage (hι : IsScaling (2 * r + 1 : ℕ) ι)
+theorem bondCurvature_smul_blockLineAverage {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (hι : IsScaling (2 * r + 1 : ℕ) ι)
     (A : Fin 4 × Site n → E) (μ ν : Fin 4) (y : Site m) :
     bondCurvature (((2 * r + 1 : ℕ) : ℝ) • blockLineAverage E r ι A) μ ν y =
       (((2 * r + 1 : ℕ) : ℝ) ^ 4)⁻¹ • ∑ x : Pts r,
@@ -83,24 +113,47 @@ theorem bondCurvature_smul_blockLineAverage (hι : IsScaling (2 * r + 1 : ℕ) �
   have hk : (k : ℝ) ≠ 0 := by unfold k; positivity
   have hcoef : (k : ℝ) * ((k : ℝ) ^ 5)⁻¹ = ((k : ℝ) ^ 4)⁻¹ := by field_simp
   have shift (σ : Fin 4) (w : Fin 4 → ℤ) :
-      ofs (ι (y + unit m σ)) w = ofs (ι y) w + k • unit n σ := by
-    rw [hι.apply_add_unit, natCast_zsmul, ofs, ofs, add_right_comm]
-  simp only [bondCurvature_eq_circG, circG, Function.curry, Pi.smul_apply,
-    blockLineAverage_apply, shift, smul_smul, ← smul_add, ← smul_sub,
-    ← sum_add_distrib, ← sum_sub_distrib]
+      ofs (ι (y + Pi.single σ 1)) w = ofs (ι y) w + k • unit n σ := by
+    rw [show y + Pi.single σ 1 = y + unit m σ from rfl, hι.apply_add_unit,
+      natCast_zsmul, ofs, ofs, add_right_comm]
+  rw [bondCurvature_apply]
+  simp only [Pi.smul_apply, blockLineAverage_apply, shift, smul_smul, ← smul_sub,
+    ← sum_sub_distrib]
   rw [hcoef]
   congr 1
   refine sum_congr rfl fun x _ ↦ ?_
-  -- Read a real linear functional as the sole entry of a complex matrix.
-  rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff ℝ]
-  intro φ
-  rw [map_sub, sub_eq_zero]
-  let W : Form1 1 n := fun σ z ↦ Matrix.of fun _ _ ↦ φ (A (σ, z))
-  have h := congrArg (fun M ↦ (M 0 0).re) (stokes k W μ ν (ofs (ι y) (offP r x)))
-  simpa only [segS, circ, Matrix.sum_apply, Matrix.add_apply, Matrix.sub_apply,
-    Complex.re_sum, Complex.add_re, Complex.sub_re, Complex.ofReal_re, W, k, Matrix.of_apply,
-    map_add, map_sub, map_sum, sum_add_distrib, sum_sub_distrib] using h
+  simpa only [sum_sub_distrib, unit, k] using
+    (sum_bondCurvature_rectangle A μ ν (ofs (ι y) (offP r x)) k k).symm
 
+variable [NeZero m] [NeZero n] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+omit [NormedSpace ℝ E] in
+/-- The curvature on positive bonds is upstream's oriented plaquette sum
+(Core `lem:averaged-plaquettes`). -/
+theorem bondCurvature_eq_circG (A : Fin 4 × Site n → E) (μ ν : Fin 4) (x : Site n) :
+    bondCurvature A μ ν x = circG (Function.curry A) μ ν x := by
+  simp only [bondCurvature, circG, Function.curry, unit]
+  abel
+
+omit [NormedSpace ℝ E] in
+/-- Stokes' theorem in the boundary orientation of `circG`. The norm is required by
+`circG` itself. The underlying identity is `sum_bondCurvature_rectangle`. -/
+theorem _root_.CoreLean.RetainedUnit.sum_circG_rectangle
+    (B : Fin 4 → Site n → E) (μ ν : Fin 4) (z : Site n) (l k : ℕ) :
+    ∑ a ∈ range l, ∑ b ∈ range k, circG B μ ν (z + a • unit n μ + b • unit n ν) =
+      (∑ a ∈ range l, B μ (z + a • unit n μ)) +
+      (∑ b ∈ range k, B ν (z + l • unit n μ + b • unit n ν)) -
+      (∑ a ∈ range l, B μ (z + k • unit n ν + a • unit n μ)) -
+      ∑ b ∈ range k, B ν (z + b • unit n ν) := by
+  have h := sum_bondCurvature_rectangle (Function.uncurry B) μ ν z l k
+  simp only [bondCurvature_eq_circG, Function.curry_uncurry, Function.uncurry_apply_pair] at h
+  unfold unit
+  rw [h]
+  abel
+
+/-! ### The square estimate -/
+
+omit [NeZero m] [NeZero n] in
 /-- **Cauchy–Schwarz on the block and the square** (Core `lem:averaged-plaquettes`).
 There are `k⁴ k²` terms in the sum with coefficient `k⁻⁴`. -/
 theorem norm_bondCurvature_smul_blockLineAverage_sq_le (hι : IsScaling (2 * r + 1 : ℕ) ι)
