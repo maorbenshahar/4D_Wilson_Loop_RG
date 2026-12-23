@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.AveragedData
 import CoreLean.WilsonLoop.Core.CarriedFactor
-import CoreLean.WilsonLoop.Core.RIntegratedBound
+import CoreLean.WilsonLoop.Core.RIntegratedIntegral
 import CoreLean.WilsonLoop.Core.ROperationForm
 import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 import CoreLean.WilsonLoop.Core.StepComponentForm
@@ -708,6 +708,10 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistorySupport_rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
   have _ := @exists_hasBoxDensityBound
+  -- The factors of its relic regions are in the measure of its fields, which changes no integral,
+  -- and at the fields of its history set the tests of these regions pass (`def:history`(iii)(c)).
+  have _ := @DensityTerm.ComponentForm.ROperationData.integral_rIntegrand_smul.{0}
+  have _ := @DensityTerm.ComponentForm.ROperationData.operationTestsPass_rCoreTerm
   -- It is positive, and it carries a bounded factor ([WL], `eq:carried-step`).
   have _ := @DensityTerm.ComponentForm.ROperationData.isPositive_rIntegratedTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.measurable_rCarried
