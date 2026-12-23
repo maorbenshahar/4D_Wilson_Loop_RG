@@ -125,10 +125,12 @@ in the set `𝔘(α)` of the torus sequence of the order `p`: `|U(∂p') - 1| �
 plaquettes `p'` and `‖J(U)(b)‖ ≤ α a_p⁻³` for the bonds `b` of the torus.
 
 These are the critical configurations of `𝔘(α)`, whose pairs `(U, J(U))` lie in
-`𝔘^c_p(𝕋; α, α₁)` for every `α₁ > 0` by `lem:critical-membership`, with the
-representative `A' = 0`; cf. `pairSpace`.  That lemma assumes the gauges of `def:pair-space`(i) on
-the boxes of the covering space, given at the regular fields by `prop:landau-variants`; they are not
-part of this definition. -/
+`𝔘^c_p(𝕋; α₀, α₁)` for `α` small against `α₀` and every `α₁ > 0`, by `lem:critical-membership` with
+the representative `A' = 0`; cf. `pairSpace`.  On the tori of the chain this is
+`ZeroCouplingSetting.eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel`.  The gauges of
+`def:pair-space`(i) on the boxes of the covering space, which that lemma assumes, are given at the
+regular fields by `prop:landau-variants`, at the cost of a constant factor between `α` and `α₀`;
+they are not part of this definition. -/
 def torusRegularLevel (α : ℝ) (p : ℕ) (hp : p ≤ S.k) : Set (GField G S.size) :=
   {U | torusAverageMinimiser hr hG S e he R a₀v a₁v p hp U = U ∧
     SupportField.restrict univ U ∈ regularFields (DomainSeq.torus S e he R p hp) univ hG α}
