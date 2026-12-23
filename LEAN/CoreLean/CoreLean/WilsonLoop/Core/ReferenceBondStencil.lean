@@ -12,6 +12,12 @@ import CoreLean.WilsonLoop.Core.BondStencilVertices
 
 ## Implementation notes
 
+In `CoreLean.WilsonLoop.Core.BondLocalMapOffsets`, `BondLocalMapStencil.ofTorus` and
+`BondLocalMapStencil.isStencilOf_ofTorus` give a stencil for a map of bond fields from a
+formula on a box. For a linear formula, `eq_funLeft_comp_stencilOp_of_dependsOn` gives a
+stencil followed by a pull-back. Here the operator acts linearly on one field and its
+coefficients vary with another. We compare rows in cell charts on the two tori.
+
 The shifts may repeat on the target torus. Only the reference chart needs to index the
 columns without repetition. The proof expands the input in single-site fields there.
 

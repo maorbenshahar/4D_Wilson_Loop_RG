@@ -38,6 +38,8 @@ The derivative is transferred by the restriction to the box read on the other to
   `def:average` and for the left side of `eq:unit-average`.
 * `unitQ_apply_eq_of_forall_inR`: **`Q̃` is one function of the configuration and the form on the
   box of a bond**.
+* `unitQ_apply_eq_of_agree` gives equality of the linearised averages for configurations and
+  forms agreeing on the two boxes.
 * `unitQc_eq_of_forall_inR`: **`q_c` is one function of the configuration on the box of `c`**.
 
 ## References
@@ -264,6 +266,23 @@ theorem unitQ_apply_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m'
     (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn' hV B))
     (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn (fun v hv ν ↦ (hV v hv ν).symm) B))
   rw [unitQ_apply, unitQ_apply, hF, ContinuousLinearMap.comp_apply]
+
+/-- **Agreement of the plain linearised averages** (Core `def:unit-average`(i)).
+Transfer both forms to the second box, where the two transports agree pointwise. -/
+theorem unitQ_apply_eq_of_agree {L m m' : ℕ} [NeZero (L * m)] [NeZero (L * m')] {r : ℝ}
+    {V : Config N (L * m)} {V' : Config N (L * m')} {B : Form1 N (L * m)}
+    {B' : Form1 N (L * m')} (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m')
+    (μ : Fin 4) {y : Site m} {y' : Site m'}
+    (h : Agree (L / 2) V B (scaleSite L y) V' B' (scaleSite L y')) :
+    unitQ r L V B μ y = unitQ r L V' B' μ y' := by
+  rw [unitQ_apply_eq_of_forall_inR hL hm hm' μ (fun v hv ν ↦ (h v hv ν).1),
+    unitQ_apply_eq_of_forall_inR hL hm' hm' μ (V' := V') (y' := y') (fun _ _ _ ↦ rfl) B']
+  apply congrArg (fun X ↦ unitQ r L V' X μ y')
+  funext ν x
+  rw [boxTransport_apply, boxTransport_apply]
+  split
+  · exact (h _ ‹_› ν).2
+  · rfl
 
 /-- **`q_c` is one function of the configuration on the box of `c`** (Core
 `lem:unit-average-bond`, `prop:relative-average`(viii)): for odd `L`, on two tori of at least two
