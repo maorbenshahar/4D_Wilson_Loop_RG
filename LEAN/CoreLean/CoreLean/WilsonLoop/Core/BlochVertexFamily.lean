@@ -19,11 +19,11 @@ symbols are the operations of `BlochVertexSymbols`, as `IsVertexFamilyAlong` doe
 of the fields of the coarse lattice itself:
 
 * `IsBlochVertexFamilyAlong.comp`: `z ↦ Γ(z) F(z)` has the symbols `t.comp s`
-  (`HasBlochVertexSymbolsAlong.comp`, `IsCovariantFamilyAlong.comp`);
+  (`HasBlochVertexSymbolsAlong.comp`, `IsCovariantFamilyOn.comp`);
 * `IsBlochVertexFamilyAlong.inverse`: `z ↦ A(z)⁻¹` has the symbols `s.inverse g₀`, `g₀` the fibre
   symbol of the inverse at `0` (`HasBlochVertexSymbolsAlong.inverse`);
 * `IsBlochVertexFamilyAlong.adjoint`: `z ↦ A(z)ᵀ` has the symbols `s.adjoint eZ e₀ e₀'`
-  (`HasBlochVertexSymbolsAlong.adjoint`, `IsCovariantFamilyAlong.adjoint`).
+  (`HasBlochVertexSymbolsAlong.adjoint`, `IsCovariantFamilyOn.adjoint`).
 
 The covariance and the smoothness are asked eventually along the filter only: the families of the
 steps are those of tori of large side.
@@ -226,8 +226,8 @@ structure IsBlochVertexFamilyAlong (l : Filter α) (c : ∀ a, FundamentalChart 
     (ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a))
     (ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a))
     (σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a))
-    (A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a) (s : BlochVertexSymbols Dz Z' D V' D' W') :
-    Prop extends IsCovariantFamilyAlong l c c' e e' ζ ρ σ A s.f₀ where
+    (A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a) (s : BlochVertexSymbols Dz Z' D V' D' W') : Prop
+    extends toIsCovariantFamilyAlong : IsCovariantFamilyAlong l c c' e e' ζ ρ σ A s.f₀ where
   /-- The translations of the complex fields `z` complexify `ζ`. -/
   isComplexification_field :
     ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' (Site (K a)) (Yz a))
@@ -260,7 +260,7 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
 namespace IsBlochVertexFamilyAlong
 
 /-- **The symbol at `0` of a Bloch vertex family may be replaced by any symbol at `0` of the
-family** (`IsCovariantFamilyAlong.withSymbolZero`). -/
+family** (`IsCovariantFamilyOn.withSymbolZero`). -/
 theorem withSymbolZero (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     (hg₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
@@ -271,7 +271,7 @@ theorem withSymbolZero (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ 
   hasBlochVertexSymbols := h.hasBlochVertexSymbols
 
 /-- **A Bloch vertex family along a filter is a Bloch vertex family along every finer filter**
-(`IsCovariantFamilyAlong.filter_mono`, `HasBlochVertexSymbolsAlong.filter_mono`). -/
+(`IsCovariantFamilyOn.filter_mono`, `HasBlochVertexSymbolsAlong.filter_mono`). -/
 theorem filter_mono (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s) {l' : Filter α}
     (hl : l' ≤ l) : IsBlochVertexFamilyAlong l' c c' cz e e' ez ζ ρ σ A s where
   toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.filter_mono hl
@@ -315,7 +315,7 @@ variable {D D' D'' Dz V' W' U' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [Ad
 /-- **The rule for composites** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `F` and
 `Γ` are Bloch vertex families with the symbols `s` and `t`, then `z ↦ Γ(z) F(z)` is a Bloch vertex
 family with the symbols `t.comp s`: the symbol `g₀(p') f₀(p')` at `0`
-(`IsCovariantFamilyAlong.comp`) and the symbols of the Leibniz rules for its vertices
+(`IsCovariantFamilyOn.comp`) and the symbols of the Leibniz rules for its vertices
 (`HasBlochVertexSymbolsAlong.comp`). -/
 theorem IsBlochVertexFamilyAlong.comp {F : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
     {Γ : ∀ a, Site (K a) → Z a → W a →L[ℝ] U a} {s : BlochVertexSymbols Dz Z' D V' D' W'}
@@ -406,7 +406,7 @@ variable {D D' Dz E₀ E₀' Z₀ V₀ W₀ Z' : Type*} [Fintype D] [Fintype D']
 with the symbols `s`, between representations complexified to the translations (hence unitary,
 `RealForm.IsComplexification.isUnitary_of_translation`), then its transposes `z ↦ A(z)ᵀ` are a
 Bloch vertex family with the symbols `s.adjoint eZ e₀ e₀'`: the symbol `f₀(p')^*` at `0`
-(`IsCovariantFamilyAlong.adjoint`) and the adjoints of the symbols of the vertices at the
+(`IsCovariantFamilyOn.adjoint`) and the adjoints of the symbols of the vertices at the
 conjugate values (`HasBlochVertexSymbolsAlong.adjoint`). -/
 theorem IsBlochVertexFamilyAlong.adjoint
     {A : ∀ a, Site (K a) → (Yz a → Z₀) →

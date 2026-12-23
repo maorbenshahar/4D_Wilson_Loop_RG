@@ -13,12 +13,12 @@ combinations with real coefficients of composites of local operators, such as th
 `Δ = ½(β + βᵀ)` with `β = (Q G₁ Q^*)⁻¹ - 𝖺 - 2 H₁ h C̃^{(2)} 𝐉 + 𝐆^{(2)}`.  A real multiple
 `b ↦ r A(b)` of a family is covariant and of class `C²` with it, and its symbols are the complex
 multiples `(r : ℂ) f₀`, `(r : ℂ) s₁`, … of those of `A`, the complex extension of `r A` being
-`(r : ℂ) Ã`.  With the rules for sums (`IsCovariantFamilyAlong.add`, `IsVertexFamilyAlong.add`)
+`(r : ℂ) Ã`.  With the rules for sums (`IsCovariantFamilyOn.add`, `IsVertexFamilyAlong.add`)
 these are the rules of the real linear combinations.
 
 ## Main statements
 
-* `IsCovariantFamilyAlong.const_smul`: the rule of the covariant families for real multiples
+* `IsCovariantFamilyOn.const_smul`: the rule of the covariant families for real multiples
   (`Representation.IsCovariantNear.const_smul`, `RealForm.extendHom_real_smul`).
 * `IsVertexFamilyAlong.const_smul`: the rule of the vertex families for real multiples, from that
   of the symbols of the vertices (`HasVertexSymbolsAlong.const_smul`, `Core.VertexCalculusSmul`).
@@ -54,6 +54,8 @@ variable {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'
   [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
   [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
   {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)] {Y Y' V W Z : α → Type*}
+  {R : Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
   [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, AddAction (Site (K a)) (Y' a)]
   [∀ a, NormedAddCommGroup (V a)] [∀ a, NormedSpace ℝ (V a)] [∀ a, NormedAddCommGroup (W a)]
   [∀ a, NormedSpace ℝ (W a)] [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
@@ -68,9 +70,9 @@ variable {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'
 
 /-- **The rule for real multiples**: if `A` is a covariant family with the symbol `f₀` at `0`,
 then `z ↦ r A(z)` is a covariant family with the symbol `(r : ℂ) f₀` at `0`. -/
-theorem IsCovariantFamilyAlong.const_smul (h : IsCovariantFamilyAlong l c c' e e' ζ ρ σ A f₀)
+theorem IsCovariantFamilyOn.const_smul (h : IsCovariantFamilyOn R L l c c' e e' ζ ρ σ A f₀)
     (r : ℝ) :
-    IsCovariantFamilyAlong l c c' e e' ζ ρ σ (fun a q z ↦ r • A a q z) ((r : ℂ) • f₀) :=
+    IsCovariantFamilyOn R L l c c' e e' ζ ρ σ (fun a q z ↦ r • A a q z) ((r : ℂ) • f₀) :=
   { isComplexification_left := h.isComplexification_left
     isComplexification_right := h.isComplexification_right
     isCovariantNear := h.isCovariantNear.mono fun _ ha q ↦ (ha q).const_smul r
@@ -144,7 +146,7 @@ variable {D D' E V' W' : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- **The rule for real multiples** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `A`
 is a vertex family with the symbols `s`, then `b ↦ r A(b)` is a vertex family with the symbols
-`(r : ℂ) s` (`IsCovariantFamilyAlong.const_smul`, `HasVertexSymbolsAlong.const_smul`). -/
+`(r : ℂ) s` (`IsCovariantFamilyOn.const_smul`, `HasVertexSymbolsAlong.const_smul`). -/
 theorem IsVertexFamilyAlong.const_smul (h : IsVertexFamilyAlong l c c' e e' ρ σ A s) (r : ℝ) :
     IsVertexFamilyAlong l c c' e e' ρ σ (fun a q b ↦ r • A a q b) ((r : ℂ) • s) :=
   { toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.const_smul r

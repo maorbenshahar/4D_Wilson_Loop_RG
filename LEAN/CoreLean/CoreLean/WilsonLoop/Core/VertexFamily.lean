@@ -19,7 +19,7 @@ eventually along the filter.  A **vertex family** (`IsVertexFamilyAlong`, on the
 `(ℤ/K_a)^4` along a filter on the indices `a`; `IsVertexFamily` for all the tori `K : ℕ+`)
 extends `IsCovariantFamilyAlong`, for the translations of the fields of the bonds, by the symbols
 of the vertices, with the four symbols bundled as `VertexSymbols`.  Each rule is the rule of the
-covariant families (`IsCovariantFamilyAlong.comp`, …) with that of the symbols of the vertices,
+covariant families (`IsCovariantFamilyOn.comp`, …) with that of the symbols of the vertices,
 and is a dot call whose symbols are the operations of `VertexSymbols`:
 
 * `IsVertexFamilyAlong.comp`: `b ↦ Γ(b) F(b)` has the symbols `τ.comp σ`
@@ -86,7 +86,7 @@ with the translations of the tori, with the symbol `s.f₀(p')` at `0`, whose ve
 waves have the symbols `s.s₁`, `s.s₁'`, `s.s₂` (`HasVertexSymbolsAlong`).  These are the data of
 the rules for composites, inverses and constants (`IsVertexFamilyAlong.comp`,
 `IsVertexFamilyAlong.inverse`, `IsVertexFamilyAlong.add_const`), which are the rules of the
-covariant families (`IsCovariantFamilyAlong.comp`, …) with the rules of the symbols of the
+covariant families (`IsCovariantFamilyOn.comp`, …) with the rules of the symbols of the
 vertices. -/
 structure IsVertexFamilyAlong (c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a))
     (c' : ∀ a, AddAction.FundamentalChart (Site (K a)) D' (Y' a))
@@ -95,7 +95,7 @@ structure IsVertexFamilyAlong (c : ∀ a, AddAction.FundamentalChart (Site (K a)
     (σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a))
     (A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a)
     (s : VertexSymbols E D V' D' W') : Prop
-    extends IsCovariantFamilyAlong l c c' e e'
+    extends toIsCovariantFamilyAlong : IsCovariantFamilyAlong l c c' e e'
       (fun a ↦ translation ℝ E (Site (K a)) (Fin 4 × Site (K a))) ρ σ A s.f₀ where
   /-- The vertices have the symbols `s.s₁`, `s.s₁'`, `s.s₂`. -/
   hasVertexSymbols : HasVertexSymbolsAlong l c c' e e' A s.s₁ s.s₁' s.s₂
@@ -195,7 +195,7 @@ namespace IsVertexFamilyAlong
 omit [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
 /-- **The symbol at `0` of a vertex family may be replaced by any symbol at `0` of the family**:
 if the fibres of the values at `0` also have the symbol `g₀`, then `A` is a vertex family with the
-symbols `s.withSymbolZero g₀` (`IsCovariantFamilyAlong.withSymbolZero`). -/
+symbols `s.withSymbolZero g₀` (`IsCovariantFamilyOn.withSymbolZero`). -/
 theorem withSymbolZero (h : IsVertexFamilyAlong l c c' e e' ρ σ A s)
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     (hg₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
@@ -227,7 +227,7 @@ theorem congr_symbol_zero (h : IsVertexFamilyAlong l c c' e e' ρ σ A s)
 
 omit [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
 /-- **A vertex family along a filter is a vertex family along every finer filter**
-(`IsCovariantFamilyAlong.filter_mono`, `HasVertexSymbolsAlong.filter_mono`). -/
+(`IsCovariantFamilyOn.filter_mono`, `HasVertexSymbolsAlong.filter_mono`). -/
 theorem filter_mono (h : IsVertexFamilyAlong l c c' e e' ρ σ A s) {l' : Filter α} (hl : l' ≤ l) :
     IsVertexFamilyAlong l' c c' e e' ρ σ A s where
   toIsCovariantFamilyAlong := h.toIsCovariantFamilyAlong.filter_mono hl
@@ -236,7 +236,7 @@ theorem filter_mono (h : IsVertexFamilyAlong l c c' e e' ρ σ A s) {l' : Filter
 /-- **The rule for constants**: if `A` is a vertex family with the symbols `s` and the maps
 `C_a(q)` commute with the translations and have the fibre symbol `c₀`, then `b ↦ A(b) + C` is a
 vertex family with the symbols `s + const c₀`: the symbol `s.f₀(p') + c₀(p')` at `0`
-(`IsCovariantFamilyAlong.add_const`) and the same symbols of the vertices
+(`IsCovariantFamilyOn.add_const`) and the same symbols of the vertices
 (`HasVertexSymbolsAlong.add_const`). -/
 theorem add_const (h : IsVertexFamilyAlong l c c' e e' ρ σ A s)
     {C : ∀ a, Site (K a) → V a →L[ℝ] W a}
@@ -252,7 +252,7 @@ theorem add_const (h : IsVertexFamilyAlong l c c' e e' ρ σ A s)
 
 /-- **The rule for sums** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `A` and `B` are
 vertex families with the symbols `s` and `t`, then `b ↦ A(b) + B(b)` is a vertex family with the
-symbols `s + t` (`IsCovariantFamilyAlong.add`, `HasVertexSymbolsAlong.add`). -/
+symbols `s + t` (`IsCovariantFamilyOn.add`, `HasVertexSymbolsAlong.add`). -/
 theorem add (hA : IsVertexFamilyAlong l c c' e e' ρ σ A s)
     {B : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) → V a →L[ℝ] W a}
     {t : VertexSymbols E D V' D' W'} (hB : IsVertexFamilyAlong l c c' e e' ρ σ B t) :
@@ -262,7 +262,7 @@ theorem add (hA : IsVertexFamilyAlong l c c' e e' ρ σ A s)
     hasVertexSymbols := hA.hasVertexSymbols.add hA.contDiffAt hB.contDiffAt hB.hasVertexSymbols }
 
 /-- **The rule for negatives**: if `A` is a vertex family with the symbols `s`, then `b ↦ -A(b)`
-is a vertex family with the symbols `-s` (`IsCovariantFamilyAlong.neg`,
+is a vertex family with the symbols `-s` (`IsCovariantFamilyOn.neg`,
 `HasVertexSymbolsAlong.neg`). -/
 theorem neg (h : IsVertexFamilyAlong l c c' e e' ρ σ A s) :
     IsVertexFamilyAlong l c c' e e' ρ σ (fun a q b ↦ -A a q b) (-s) :=
@@ -302,7 +302,7 @@ omit [FiniteDimensional ℂ V'] [Finite D] in
 /-- **The rule for composites** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `F` and
 `Γ` are vertex families with the symbols `s` and `t`, then `b ↦ Γ(b) F(b)` is a vertex family
 with the symbols `t.comp s`: a covariant family with the symbol `g₀(p') f₀(p')` at `0`
-(`IsCovariantFamilyAlong.comp`) whose vertices have the symbols of the Leibniz rules
+(`IsCovariantFamilyOn.comp`) whose vertices have the symbols of the Leibniz rules
 (`HasVertexSymbolsAlong.comp`). -/
 theorem comp [TopologicalSpace ((D' → W') →ₗ[ℂ] (D'' → U'))]
     [IsModuleTopology ℂ ((D' → W') →ₗ[ℂ] (D'' → U'))]
@@ -323,7 +323,7 @@ omit [Finite D''] in
 family with the symbols `s`, eventually invertible at `0`, and the fibres of the complex
 extensions of the inverses at `0` have the symbol `g₀`, then `b ↦ A(b)⁻¹` is a vertex family with
 the symbols `s.inverse g₀`: a covariant family with the symbol `g₀` at `0`
-(`IsCovariantFamilyAlong.inverse`) whose vertices have the symbols of the expansion of the
+(`IsCovariantFamilyOn.inverse`) whose vertices have the symbols of the expansion of the
 inverse (`HasVertexSymbolsAlong.inverse`). -/
 theorem inverse [TopologicalSpace ((D' → W') →ₗ[ℂ] (D → V'))]
     [IsModuleTopology ℂ ((D' → W') →ₗ[ℂ] (D → V'))]

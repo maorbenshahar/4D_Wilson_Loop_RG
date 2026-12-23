@@ -166,7 +166,8 @@ theorem isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
     IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c a) (planeWave q')
       ((e a).extend ((Ring.inverse (A a q 0) : V a →L[ℝ] V a) : V a →ₗ[ℝ] V a)))
       fun p' _ ↦ Ring.inverse (s.f₀ p') :=
-  h.toIsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero hU hs
+  IsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
+    h.toIsCovariantFamilyAlong hU hs
 
 end IsVertexFamilyAlong
 

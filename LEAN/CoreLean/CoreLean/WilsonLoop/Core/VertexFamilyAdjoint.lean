@@ -51,7 +51,7 @@ internal momentum (`IsTorusSymbolAlong.shift`) and the transposes of covariant f
 * `blochFibre_adjoint_of_isTwistedIntertwiningMap`: on the `ℓ²` fields of a torus,
   `(T^*)^(p') = T̂(p' - kp)^*` for `T` shifting the quasi-momenta by `kp`.
 * `IsTorusSymbolOn.blochFibre_extendHom_adjoint_zero`: the symbol of a transpose at `0`;
-  `IsCovariantFamilyAlong.adjoint`: the transposes of a covariant family.
+  `IsCovariantFamilyOn.adjoint`: the transposes of a covariant family.
 * `HasVertexSymbolsAlong.adjoint`, `IsVertexFamilyAlong.adjoint`: **the adjoint rule**.
 
 ## References
@@ -255,12 +255,14 @@ the tori with the symbol `f₀` at `0`, between representations complexified to 
 (hence unitary, `RealForm.IsComplexification.isUnitary_of_translation`), then its transposes
 `z ↦ A(z)ᵀ` are a covariant family with the symbol `f₀(p')^*` at `0`
 (`IsTorusSymbolOn.blochFibre_extendHom_adjoint_zero`). -/
-theorem IsCovariantFamilyAlong.adjoint
+theorem IsCovariantFamilyOn.adjoint
+    {R : Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+    {L : ∀ a, Site (K a) → Site (K a) → Prop}
     {A : ∀ a, Site (K a) → Z a → (PiLp 2 fun _ : Y a ↦ E₀) →L[ℝ] (PiLp 2 fun _ : Y' a ↦ E₀')}
     {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V₀) →ₗ[ℂ] (D' → W₀)}
-    (h : IsCovariantFamilyAlong l c c' (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+    (h : IsCovariantFamilyOn R L l c c' (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
       (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2) ζ ρ σ A f₀) :
-    IsCovariantFamilyAlong l c' c (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
+    IsCovariantFamilyOn R L l c' c (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
       (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2) ζ σ ρ
       (fun a q z ↦ ContinuousLinearMap.adjoint (A a q z))
       fun p' ↦ (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : D' ↦ e₀') 2)
@@ -360,7 +362,7 @@ theorem HasVertexSymbolsAlong.adjoint
 the symbols `s`, between representations complexified to the translations (hence unitary,
 `RealForm.IsComplexification.isUnitary_of_translation`), then its transposes `b ↦ A(b)ᵀ` are a
 vertex family with the symbols `s.adjoint e₀ e₀'`: a covariant family with the symbol `s.f₀(p')^*`
-at `0` (`IsCovariantFamilyAlong.adjoint`) whose vertices have the symbols of the transposes
+at `0` (`IsCovariantFamilyOn.adjoint`) whose vertices have the symbols of the transposes
 (`HasVertexSymbolsAlong.adjoint`). -/
 theorem IsVertexFamilyAlong.adjoint {s : VertexSymbols E D V₀ D' W₀}
     (h : IsVertexFamilyAlong l c c' (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)

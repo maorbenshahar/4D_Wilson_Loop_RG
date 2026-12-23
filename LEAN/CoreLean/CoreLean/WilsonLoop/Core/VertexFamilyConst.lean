@@ -86,7 +86,7 @@ variable [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
 
 /-- **The rule for families constant in the fields**: if the maps `C_a(q)` commute with the
 translations and have the fibre symbol `c₀`, then `b ↦ C_a(q)` is a vertex family with the symbols
-`const c₀`: the symbol `c₀` at `0` (`IsCovariantFamilyAlong.const`), and no vertices
+`const c₀`: the symbol `c₀` at `0` (`IsCovariantFamilyOn.const`), and no vertices
 (`HasVertexSymbolsAlong.const`). -/
 theorem const (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
@@ -100,7 +100,7 @@ theorem const (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' 
   toIsCovariantFamilyAlong := .const hρ hσ hC hc₀
   hasVertexSymbols := HasVertexSymbolsAlong.const C
 
-/-- **The identity is a vertex family with the symbols `const 1`** (`IsCovariantFamilyAlong.one`,
+/-- **The identity is a vertex family with the symbols `const 1`** (`IsCovariantFamilyOn.one`,
 `HasVertexSymbolsAlong.const`): the family `b ↦ 1` on a representation of the translations
 complexified along `e`. -/
 theorem one [TopologicalSpace ((D → V') →ₗ[ℂ] (D → V'))]

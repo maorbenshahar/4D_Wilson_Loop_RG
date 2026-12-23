@@ -15,7 +15,7 @@ the complex fields of a sum, a negative, a real multiple and a sum with a consta
 negatives and multiples of the derivatives (`complexDerivMap_add`, `complexDeriv₂Map_add`, …), so
 the symbols of the vertices at the Bloch waves follow the same operations, on every reading of the
 symbols (`HasBlochVertexSymbolsOn.add`, …, `Core/BlochVertexSymbolsOn.lean`), and with the rules of
-the covariant families (`IsCovariantFamilyAlong.add`, `IsCovariantFamilyAlong.const_smul`, …)
+the covariant families (`IsCovariantFamilyOn.add`, `IsCovariantFamilyOn.const_smul`, …)
 these are the rules of the Bloch vertex families for real linear combinations.
 
 ## Main definitions
@@ -300,7 +300,7 @@ namespace IsBlochVertexFamilyAlong
 
 /-- **The rule for sums** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `A` and `B` are
 Bloch vertex families with the symbols `s` and `t`, then `z ↦ A(z) + B(z)` is a Bloch vertex
-family with the symbols `s + t` (`IsCovariantFamilyAlong.add`,
+family with the symbols `s + t` (`IsCovariantFamilyOn.add`,
 `HasBlochVertexSymbolsAlong.add`). -/
 theorem add (hA : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
     (hB : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ B t) :
@@ -331,7 +331,7 @@ theorem sub (hA : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
 omit [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))] in
 /-- **The rule for real multiples** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `A` is
 a Bloch vertex family with the symbols `s`, then `z ↦ r A(z)` is a Bloch vertex family with the
-symbols `(r : ℂ) s` (`IsCovariantFamilyAlong.const_smul`,
+symbols `(r : ℂ) s` (`IsCovariantFamilyOn.const_smul`,
 `HasBlochVertexSymbolsAlong.const_smul`). -/
 theorem const_smul [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
     (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s) (r : ℝ) :
@@ -343,7 +343,7 @@ theorem const_smul [ContinuousConstSMul ℂ ((D → V') →ₗ[ℂ] (D' → W'))
 /-- **The rule for constants**: if `A` is a Bloch vertex family with the symbols `s` and the maps
 `C_a(q)` commute with the translations and have the fibre symbol `c₀`, then `z ↦ A(z) + C` is a
 Bloch vertex family with the symbols `s + const c₀`: the symbol `s.f₀(p') + c₀(p')` at `0`
-(`IsCovariantFamilyAlong.add_const`) and the same symbols of the vertices
+(`IsCovariantFamilyOn.add_const`) and the same symbols of the vertices
 (`HasBlochVertexSymbolsAlong.add_const`). -/
 theorem add_const (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
     {C : ∀ a, Site (K a) → V a →L[ℝ] W a}

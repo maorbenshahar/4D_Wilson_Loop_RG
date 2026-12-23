@@ -108,6 +108,13 @@ theorem momentumDist_fst_pos_of_mem_torusSymbolRegularSet {S : Finset ℤ} (hS :
     0 < momentumDist x.1 := by
   simpa using hx.2 0 hS
 
+/-- **The regular pairs of labels of a symbol with singular points**: the pairs of labels
+`(q', q)` of the torus `(ℤ/K_a)^ι` with `q ≠ 0` and `q' ∉ ℤq`, at which a symbol continuous on
+`torusSymbolRegularSet S` is read (`IsTorusSymbolAlong`).  It is reducible, so that its proofs are
+the pairs of proofs of `q ≠ 0` and `q' ∉ ℤq`. -/
+abbrev TorusSymbolRegularLabels (a : α) (q' q : ι → ZMod (K a)) : Prop :=
+  q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q
+
 /-- **`M` is a symbol of the family `g` of functions on the labels of a family of tori**
 (Supplement `S-sec:symbols`, "Symbols": the integrand `𝓜(p', p)` of a quantity given on each
 torus, "whose symbols do not depend on `K`"): for tori `(ℤ/K_a)^ι` indexed by `a` along the filter
@@ -123,8 +130,7 @@ lattices, whose sides grow along the chain, are another.  The regular set is tha
 `IsInfiniteVolumeIntegrand S`. -/
 abbrev IsTorusSymbolAlong (S : Finset ℤ) (g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E)
     (M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E) : Prop :=
-  IsTorusSymbolOn l K (torusSymbolRegularSet S)
-    (fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q) g M
+  IsTorusSymbolOn l K (torusSymbolRegularSet S) (TorusSymbolRegularLabels K) g M
 
 /-- **`M` is a symbol of the family `g` of functions on the labels of the tori** `(ℤ/K)^ι`, on the
 tori of large side (`IsTorusSymbolAlong` for the family of all the tori, `K : ℕ+` along `atTop`):
@@ -141,9 +147,8 @@ regular (`shift_mem_torusSymbolRegularSet`), and `q' + kq ∉ ℤq` when `q' ∉
 (`AddSubgroup.add_zsmul_mem_zmultiples_iff`). -/
 theorem IsTorusReadingShift.torusSymbolRegularSet {S T : Finset ℤ} {k : ℤ}
     (h : S.image (· + k) ⊆ T) :
-    IsTorusReadingShift K k (torusSymbolRegularSet (ι := ι) T)
-      (fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q) (torusSymbolRegularSet S)
-      (fun _ q' q ↦ q ≠ 0 ∧ q' ∉ AddSubgroup.zmultiples q) :=
+    IsTorusReadingShift K k (torusSymbolRegularSet (ι := ι) T) (TorusSymbolRegularLabels K)
+      (torusSymbolRegularSet S) (TorusSymbolRegularLabels K) :=
   ⟨fun _ ↦ shift_mem_torusSymbolRegularSet h, fun _ _ _ hq ↦
     ⟨hq.1, (AddSubgroup.add_zsmul_mem_zmultiples_iff _).not.2 hq.2⟩⟩
 

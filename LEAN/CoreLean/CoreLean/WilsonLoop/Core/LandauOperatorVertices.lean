@@ -93,7 +93,7 @@ theorem one_sub (h : IsBlochVertexFamilyAlong l c c cz e e ez ζ ρ ρ A s) :
   h.const_sub (C := fun _ _ ↦ 1) (fun a _ ↦ by
       simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
         (ρ a).isIntertwiningMap_id)
-    (isTorusSymbolAlong_blochFibre_extendHom_one {0})
+    (isTorusSymbolOn_blochFibre_extendHom_one _ _)
 
 variable [FiniteDimensional ℂ V'] [Finite D] [∀ a, FiniteDimensional ℝ (V a)]
   [∀ a, FiniteDimensional ℝ (Z a)]
@@ -108,7 +108,8 @@ theorem ringInverse_of_isUnit (h : IsBlochVertexFamilyAlong l c c cz e e ez ζ �
     IsBlochVertexFamilyAlong l c c cz e e ez ζ ρ ρ (fun a q z ↦ Ring.inverse (A a q z))
       s.ringInverse := by
   have hg₀ :=
-    h.toIsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero hA₀ hs
+    IsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
+      h.toIsCovariantFamilyAlong hA₀ hs
   simp only [ContinuousLinearMap.ringInverse_eq_inverse, ← RealForm.extendHom_self] at hg₀ ⊢
   exact h.inverse (hA₀.mono fun _ h q ↦ (h q).isInvertible) hg₀
 
