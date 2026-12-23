@@ -13,6 +13,9 @@ import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 * `dataActionRadius` and `dataActionGradientBound` are the numbers of Core
   `eq:data-action-numbers`.
+* `pow_three_mul_norm_gradAction_le` and
+  `RetainedBackgroundDerivativeBounds.norm_pair1_le_sum_cells` give the current and
+  pairing estimates with the full decay rate of `eq:background-derivative`.
 * `RetainedSupportMovedMinimiserAt.norm_fderiv_dataAction_le` is `lem:data-action`(ii).
 * `RetainedVariationalProblemOnSupportAt.exists_dataAction` gives (i) and (ii) together
   with the numbers fixed before the sequence.
@@ -107,8 +110,10 @@ private theorem stencil_in_support (hW : SupportCollar S W) {μ : Fin 4} {x : Fi
   exact ⟨h _ h₀, h _ h₁, h _ h₂, h _ h₃⟩
 
 /-- Pointwise estimate of the moved current with the differential of the exponential
-(Core `lem:data-action`(ii)). -/
-private theorem gradAction_le (hW : SupportCollar S W) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+in Core `lem:data-action`(ii). This is the local current estimate for
+`lem:data-action-third`, `prop:box-denominator` and `lem:box-shells-action`(II).
+At the base, `lem:data-action-derivatives`(i) uses the actual current in each cell. -/
+theorem pow_three_mul_norm_gradAction_le (hW : SupportCollar S W) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
     (hU : LatticeKappa.IsGField G U) (hreg : RetainedBaseFieldBounds hG W U α)
     (hα : 0 ≤ α) (hαs : α ≤ 1 / (48 * Real.sqrt N))
     {A : Forms} (hA : ∀ μ x, A μ x ∈ G.lieC) {ρ : ℝ} (hb : backgroundFieldNorm U A ≤ ρ)
@@ -176,9 +181,83 @@ private theorem gradAction_le (hW : SupportCollar S W) (hRM : 4 * S.L ≤ S.R * 
     _ = 2 * (v ^ 3 * ‖J‖) := by ring
     _ ≤ _ := by gcongr
 
-/-- Summing a derivative against the current. Each site contributes the reciprocal of
-the cell cardinality after the four powers of the spacing cancel. -/
-private theorem norm_pair1_le {K J : Forms} {c : LBond S} {δ₂ β b b' m E : ℝ}
+/-- Pair a single-row response with a current bounded by `E i x` in the units of its
+cell. The sum keeps the full exponential and each bond's weight, as in the proof of
+Core `lem:data-action`(ii) and the local estimates of `lem:data-action-third`,
+`prop:box-denominator` and `lem:box-shells-action`(II). See `norm_pair1_le_sum_cells`
+for `lem:data-action-derivatives`(i). -/
+theorem RetainedBackgroundDerivativeBounds.norm_pair1_le_sum_bonds
+    {K J : Forms} {c : LBond S} {δ₂ β b b' m : ℝ} {E : Fin 4 → Fine → ℝ}
+    (hd : RetainedBackgroundDerivativeBounds U c δ₂ β b b' m K)
+    (hz : ∀ i x, (i, x) ∉ supportInteriorBonds S → K i x = 0)
+    (hJ : ∀ i x, (i, x) ∈ supportInteriorBonds S →
+      vectorBlockSpacing S x ^ 3 * ‖J i x‖ ≤ E i x)
+    (hb : 0 ≤ b) (hm : 0 ≤ m) (he : ∀ i x, 0 ≤ E i x) :
+    ‖pair1 (aC S) K J‖ ≤ ∑ i, ∑ y : Bp S, ∑ x ∈ blockC S y,
+      b * E i x * Real.exp (-δ₂ * S.dF y.val (crd S 0 c.val.2.1)) * m / (aB S y) ^ 4 := by
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+  rw [pair0, UnitSchur.sum_cells (blockC S) (blockC_partition S)
+    (fun x ↦ (aC S) ^ 4 * ntr (K i x * J i x))]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun y _ ↦ ?_)
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun x hx ↦ ?_)
+  have hy : 0 < aB S y := pow_pos (by exact_mod_cast S.Lpos) _
+  have ha := a0_pos S
+  by_cases h : (i, x) ∈ supportInteriorBonds S
+  case neg =>
+    rw [hz i x h, zero_mul, show ntr (0 : Mat) = 0 by simp [ntr], mul_zero, norm_zero]
+    have := he i x
+    positivity
+  have hK : vectorBlockSpacing S x * ‖K i x‖ ≤
+      b * Real.exp (-δ₂ * S.dF y.val (crd S 0 c.val.2.1)) * m := by
+    rw [vectorBlockSpacing_eq_sp, SFBounds.sc_of_mem_blk S y.2 hx]
+    have hh := ((hd y).1 x (bc_eq_of_mem_blockC S y hx)).1
+    exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ K i x) i)
+      (Lattices.sp_pos S.Lpos _).le).trans
+        ((le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) (norm_nonneg _))).trans hh)
+  have hprod := mul_le_mul hK (hJ i x h)
+    (mul_nonneg (pow_pos (vectorBlockSpacing_pos S x) 3).le (norm_nonneg _)) (by positivity)
+  rw [vectorBlockSpacing_of_mem S y hx] at hprod
+  rw [norm_mul, norm_pow, aC, Complex.norm_real, Real.norm_of_nonneg ha.le,
+    le_div_iff₀ (pow_pos hy 4)]
+  calc
+    _ ≤ (a0 S) ^ 4 * (‖K i x‖ * ‖J i x‖) * aB S y ^ 4 := by
+      gcongr
+      exact norm_ntr_le_mul _ _
+    _ ≤ _ := by linarith only [hprod]
+
+/-- **The cell estimate** in Core `lem:data-action-derivatives`(i), with `E y = α_y`.
+The four powers of the spacing cancel against the cell cardinality. This step of
+`lem:data-action`(ii) also enters `lem:data-action-third`, `prop:box-denominator` and
+`lem:box-shells-action`(II). -/
+theorem RetainedBackgroundDerivativeBounds.norm_pair1_le_sum_cells
+    {K J : Forms} {c : LBond S} {δ₂ β b b' m : ℝ} {E : Bp S → ℝ}
+    (hd : RetainedBackgroundDerivativeBounds U c δ₂ β b b' m K)
+    (hz : ∀ i x, (i, x) ∉ supportInteriorBonds S → K i x = 0)
+    (hJ : ∀ i x, (i, x) ∈ supportInteriorBonds S →
+      vectorBlockSpacing S x ^ 3 * ‖J i x‖ ≤ landauSiteWeight E x)
+    (hb : 0 ≤ b) (hm : 0 ≤ m) (he : ∀ y, 0 ≤ E y) :
+    ‖pair1 (aC S) K J‖ ≤
+      4 * b * (∑ y : Bp S, E y * Real.exp (-δ₂ * S.dF y.val (crd S 0 c.val.2.1))) * m := by
+  refine (hd.norm_pair1_le_sum_bonds (E := fun _ ↦ landauSiteWeight E) hz hJ hb hm
+    (fun _ _ ↦ he _)).trans_eq ?_
+  rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin, Nat.cast_ofNat,
+    mul_assoc (4 : ℝ), mul_assoc (4 : ℝ)]
+  congr 1
+  rw [Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  have hy : 0 < aB S y := pow_pos (by exact_mod_cast S.Lpos) _
+  have hw (x : Fine) (hx : x ∈ blockC S y) : landauSiteWeight E x = E y :=
+    congrArg E (Subtype.ext (bc_eq_of_mem_blockC S y hx))
+  rw [Finset.sum_congr rfl (g := fun _ ↦ b * E y *
+    Real.exp (-δ₂ * S.dF y.val (crd S 0 c.val.2.1)) * m / (aB S y) ^ 4)
+    (fun x hx ↦ by rw [hw x hx])]
+  rw [Finset.sum_const, nsmul_eq_mul, card_blockC]
+  field_simp
+
+/-- Sum the cell bound of Core `lem:data-action`(ii) with a uniform current estimate,
+using `lem:summation` at half the decay rate. -/
+theorem RetainedBackgroundDerivativeBounds.norm_pair1_le
+    {K J : Forms} {c : LBond S} {δ₂ β b b' m E : ℝ}
     (hd : RetainedBackgroundDerivativeBounds U c δ₂ β b b' m K)
     (hz : ∀ i x, (i, x) ∉ supportInteriorBonds S → K i x = 0)
     (hJ : ∀ i x, (i, x) ∈ supportInteriorBonds S → vectorBlockSpacing S x ^ 3 * ‖J i x‖ ≤ E)
@@ -186,64 +265,70 @@ private theorem norm_pair1_le {K J : Forms} {c : LBond S} {δ₂ β b b' m E : �
     (hs : summationR1 S.L (1 / 2) δ₂ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) :
     ‖pair1 (aC S) K J‖ ≤ 4 * (b * m * E * summationC1 S.L (1 / 2) δ₂) := by
   let q : Bp S := ⟨crd S 0 c.val.2.1, (retained_background_start S hc c).1⟩
-  let e (y : Bp S) := Real.exp (-(1 / 2 * δ₂ * S.dF q.val y.val))
-  have hsum : ∑ y, e y ≤ summationC1 S.L (1 / 2) δ₂ := by
-    change (∑ y : Bp S, Real.exp (-(1 / 2 * δ₂ * S.dF q.val y.val))) ≤ _
+  have hsum : ∑ y : Bp S, Real.exp (-δ₂ * S.dF y.val q.val) ≤ summationC1 S.L (1 / 2) δ₂ := by
+    refine le_trans (b := ∑ y : Bp S, Real.exp (-(1 / 2 * δ₂ * S.dF q.val y.val))) ?_ ?_
+    · refine Finset.sum_le_sum fun y _ ↦ Real.exp_le_exp.mpr ?_
+      rw [S.dF_comm]
+      nlinarith [S.dF_nonneg q.val y.val]
     rw [Finset.sum_coe_sort (SmallFieldBlocks.detB S.toDomSeq)
       (fun y ↦ Real.exp (-(1 / 2 * δ₂ * S.dF q.val y)))]
     exact S.summation_fine (by norm_num : (0 : ℝ) < 1 / 2) hδ hs q.property
-  have hcell (i : Fin 4) (y : Bp S) :
-      ‖∑ x ∈ blockC S y, (aC S) ^ 4 * ntr (K i x * J i x)‖ ≤ b * m * E * e y := by
-    have hy : 0 < aB S y := pow_pos (by exact_mod_cast S.Lpos) _
-    have ha := a0_pos S
-    have hpt (x : Fine) (hx : x ∈ blockC S y) :
-        ‖(aC S) ^ 4 * ntr (K i x * J i x)‖ ≤ b * m * E * e y / (aB S y) ^ 4 := by
-      have hey : 0 ≤ e y := (Real.exp_pos _).le
-      by_cases h : (i, x) ∈ supportInteriorBonds S
-      case neg =>
-        rw [hz i x h, zero_mul, show ntr (0 : Mat) = 0 by simp [ntr], mul_zero, norm_zero]
-        positivity
-      have hv := vectorBlockSpacing_pos S x
-      have hK : vectorBlockSpacing S x * ‖K i x‖ ≤ b * e y * m := by
-        rw [vectorBlockSpacing_eq_sp, SFBounds.sc_of_mem_blk S y.2 hx]
-        have hh := ((hd y).1 x (bc_eq_of_mem_blockC S y hx)).1
-        refine (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ K i x) i)
-          (Lattices.sp_pos S.Lpos _).le).trans ?_
-        refine (le_trans (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) (norm_nonneg _)))
-          hh).trans ?_
-        change b * Real.exp (-δ₂ * S.dF y.val q.val) * m ≤ _
-        rw [S.dF_comm]
-        unfold e
-        gcongr
-        nlinarith [S.dF_nonneg q.val y.val]
-      have hprod := mul_le_mul hK (hJ i x h) (by positivity) (by positivity)
-      rw [vectorBlockSpacing_of_mem S y hx] at hprod
-      rw [norm_mul, norm_pow, aC, Complex.norm_real, Real.norm_of_nonneg ha.le,
-        le_div_iff₀ (pow_pos hy 4)]
-      calc
-        _ ≤ (a0 S) ^ 4 * (‖K i x‖ * ‖J i x‖) * aB S y ^ 4 := by
-          gcongr
-          exact norm_ntr_le_mul _ _
-        _ ≤ _ := by linarith only [hprod]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hpt).trans_eq ?_)
-    rw [Finset.sum_const, nsmul_eq_mul, card_blockC]
-    field_simp
-  have hi (i : Fin 4) : ‖pair0 (aC S) (K i) (J i)‖ ≤ b * m * E * summationC1 S.L (1 / 2) δ₂ := by
-    rw [pair0, UnitSchur.sum_cells (blockC S) (blockC_partition S)
-      (fun x ↦ (aC S) ^ 4 * ntr (K i x * J i x))]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun y _ ↦ hcell i y).trans ?_)
-    rw [← Finset.mul_sum]
-    gcongr
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ hi i).trans_eq ?_)
-  simp
+  refine (hd.norm_pair1_le_sum_cells (E := fun _ ↦ E) hz hJ hb hm (fun _ ↦ he)).trans ?_
+  rw [← Finset.mul_sum]
+  exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_left hsum he) (by positivity : 0 ≤ 4 * b)) hm).trans_eq (by ring)
 
 variable {Ω : Set (Tor (ellT S.L S.mT))} {hΩ : S.IsWide Ω}
   {V : LBond S → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {D : Form1 N (SequenceAverages.N0 S) → retainedLayerBonds S Ω → (Matrix (Fin N) (Fin N) ℂ)}
   {F : lieForms (n := SequenceAverages.N0 S) hG → Form1 N (SequenceAverages.N0 S)}
 
+omit [NeZero N] in
+private theorem norm_row_eq_of_single_bond {c : LBond S} {δ : Rows}
+    (hsupp : ∀ d ≠ c, δ d = 0) : ‖δ‖ = ‖δ c‖ := by
+  classical
+  have e : δ = Pi.single c (δ c) := by
+    funext d
+    by_cases h : d = c
+    · subst d
+      simp
+    · rw [hsupp d h, Pi.single_eq_of_ne h]
+  exact (congrArg norm e).trans (Pi.norm_single _)
+
+/-- Core `lem:data-action-derivatives`(i). Any upper bounds `E y` for the scaled
+current on the active bonds of each cell work, in particular the cell suprema
+`α_y`. At zero the differential of the exponential contributes no loss. -/
+theorem RetainedSupportMovedMinimiserAt.norm_fderiv_dataAction_zero_le
+    {r a C δ₂ β b b' : ℝ} {E : Bp S → ℝ}
+    (h : RetainedSupportMovedMinimiserAt hG W Ω hΩ U V D F r a C)
+    (hi : RetainedSupportedInnerBackgroundAt hG Ω U V D F r δ₂ β b b')
+    (hΩW : S.ef ⁻¹' Ω ⊆ W) (hW : SupportCollar S W) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hU : LatticeKappa.IsGField G U) (hr : 0 < r) (hb : 0 ≤ b)
+    (he : ∀ y, 0 ≤ E y)
+    (hJ : ∀ i x, (i, x) ∈ supportInteriorBonds S →
+      vectorBlockSpacing S x ^ 3 * ‖current (aC S) hG U i x‖ ≤ landauSiteWeight E x)
+    {c : LBond S} (hc : 0 < c.scale) {δ : Rows}
+    (hδ : ∀ d, δ d ∈ G.lieC) (hsupp : ∀ d ≠ c, δ d = 0) :
+    ‖fderiv ℂ (dataAction W U (retainedSupportMovedForm hG W Ω hΩ U V D F)) 0 δ‖ ≤
+      4 * b * (∑ y : Bp S, E y * Real.exp (-δ₂ * S.dF y.val (crd S 0 c.val.2.1))) * ‖δ c‖ := by
+  have h0 : ∀ d, (0 : Rows) d ∈ G.lieC := fun _ ↦ (G.lieCSubmodule hG).zero_mem
+  have hn : ‖(0 : Rows)‖ < r := by simpa using hr
+  obtain ⟨hk, hz, hd⟩ := h.fderiv_movedForm_of_scale_pos hi hΩW hRM h0 hn
+    (by simpa using Real.log_pos (by norm_num : (1 : ℝ) < 2)) hc hδ hsupp
+  obtain ⟨ha, hA, _⟩ := h.2.2 0 hn h0
+  have hE : Eop (0 : Mat) = 1 := sub_eq_zero.mp (norm_le_zero_iff.mp
+    (by simpa using norm_Eop_sub_one_le (Z := (0 : Mat)) (by simp)))
+  have hg : gradAction (aC S) hG U 0 = current (aC S) hG U := by
+    funext i x
+    simp [gradAction, hE]
+  rw [fderiv_dataAction hG hW (fun μ x ↦ G.carrier_le_complexified (hU μ x)) ha hA δ hk hz,
+    h.1, hg, ← norm_row_eq_of_single_bond hsupp]
+  exact hd.norm_pair1_le_sum_cells hz hJ hb (norm_nonneg _) he
+
 /-- The derivative on one positive bond above layer zero, on the entire closed
-polydisc of Core `lem:data-action`(ii), `eq:data-action-numbers`. -/
+polydisc of Core `lem:data-action`(ii), `eq:data-action-numbers`. A bond starting in a
+cell of `Ω_j` can leave that domain, so `eq:plaquette-regular` on the previous domain
+costs a factor `L³`, absorbed by choosing `B₆ ≥ L³`. -/
 theorem RetainedSupportMovedMinimiserAt.norm_fderiv_dataAction_le
     {r a C δ₂ β b b' Cd ε B₆ : ℝ}
     (h : RetainedSupportMovedMinimiserAt hG W Ω hΩ U V D F r a C)
@@ -274,21 +359,17 @@ theorem RetainedSupportMovedMinimiserAt.norm_fderiv_dataAction_le
     linarith only [(le_div_iff₀ (by positivity)).mp h₂]
   have ht : C * ‖B‖ < Real.log 2 := by
     linarith only [mul_le_mul_of_nonneg_right hC (norm_nonneg B), hρ₁, Real.log_two_gt_d9]
-  obtain ⟨hk, hz, hd⟩ := h.derivative_of_scale_pos hi hΩW (by omega) hB.1 hnr ht hc hδ hsupp
+  obtain ⟨hk, hz, hd⟩ := h.fderiv_movedForm_of_scale_pos hi hΩW (by omega) hB.1 hnr ht hc hδ hsupp
   obtain ⟨ha, hA, _, _, _, hbound, _⟩ := h.2.2 B hnr hB.1
   rw [fderiv_dataAction hG hW (fun μ x ↦ G.carrier_le_complexified (hU μ x)) ha hA δ hk hz]
-  have hJ := gradAction_le hW hRM hU hreg hα hαs hA
+  have hJ := pow_three_mul_norm_gradAction_le hW hRM hU hreg hα hαs hA
     (hbound.trans (mul_le_mul_of_nonneg_right hC (norm_nonneg B))) hρs hρ₁ hsmall
-  have hm : ‖δ‖ ≤ ‖δ c‖ := by
-    refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun d ↦ ?_
-    by_cases he : d = c
-    · exact he ▸ le_rfl
-    · simp [hsupp d he]
+  have hm := (norm_row_eq_of_single_bond hsupp).le
   have he : 2 * ((S.L : ℝ) ^ 3 * α + B₆ * ‖B‖ + (α + B₆ * ‖B‖)) ≤
       4 * (1 + B₆) * (α + ‖B‖) := by
     nlinarith [mul_le_mul_of_nonneg_right hL hα, norm_nonneg B]
   have hc₁ := summationC1_nonneg S.L (1 / 2) δ₂
-  refine (norm_pair1_le hd hz hJ (by omega) hb (norm_nonneg _) (by positivity) hδ₂ hs).trans ?_
+  refine (hd.norm_pair1_le hz hJ (by omega) hb (norm_nonneg _) (by positivity) hδ₂ hs).trans ?_
   calc
     _ ≤ 4 * (B₆ * ‖δ c‖ * (4 * (1 + B₆) * (α + ‖B‖)) * summationC1 S.L (1 / 2) δ₂) := by
       gcongr
@@ -300,12 +381,16 @@ theorem RetainedSupportMovedMinimiserAt.norm_fderiv_dataAction_le
 the real identification with the minimum for *every* representative of the moved orbit. -/
 structure IsDataAction (hG : G.LieInput) (W : Set Fine) (U : Cfg) (V : LBond S → Matˣ)
     (a α r C : ℝ) (φ : Rows → Forms) : Prop where
+  /-- The action increment vanishes at the base. -/
   zero : dataAction W U φ 0 = 0
+  /-- Holomorphy holds on a neighbourhood of each point of the closed polydisc. -/
   analytic : AnalyticOnNhd ℂ (dataAction W U φ) (rowPolydiscC G (LBond S) r)
+  /-- Real data admit a minimiser, and every such representative gives this increment. -/
   real : ∀ B ∈ rowPolydisc G (LBond S) r,
     let M := SupportedMinimalField S hG W a (retainedBackgroundMovedData V B)
     (∃ X, M X) ∧ ∀ X, M X → dataAction W U φ B =
       ((supportAction S W X - supportAction S W (restrictSupport S W U) : ℝ) : ℂ)
+  /-- The single-bond estimate above scale zero, including complex directions. -/
   gradient : ∀ B ∈ rowPolydiscC G (LBond S) r, ∀ c : LBond S, 0 < c.scale →
     ∀ δ : Rows, (∀ d, δ d ∈ G.lieC) → (∀ d ≠ c, δ d = 0) →
       ‖fderiv ℂ (dataAction W U φ) B δ‖ ≤ C * (α + ‖B‖) * ‖δ c‖
@@ -332,15 +417,41 @@ theorem RetainedSupportMovedMinimiserAt.isDataAction
   exact h.norm_fderiv_dataAction_le hi hΩW hW hRM hu hreg hα hαs hb hbC hC hL hδ₂ hs hr hB
     hc hδ hsupp
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- Enlarge the common bound for the fluctuation and its derivatives in Core
+`thm:background-field`(ii),(iv), keeping the Hölder constant unchanged. -/
+theorem RetainedSupportedInnerBackgroundAt.mono_bound {r δ₂ β b b' B₆ : ℝ}
+    (h : RetainedSupportedInnerBackgroundAt hG Ω U V D F r δ₂ β b b')
+    (hb : b ≤ B₆) : RetainedSupportedInnerBackgroundAt hG Ω U V D F r δ₂ β B₆ b' := by
+  refine ⟨h.1, fun B hBL hB ↦ ?_⟩
+  obtain ⟨ha, hp, hg, hn, hd⟩ := h.2 B hBL hB
+  refine ⟨ha, hp, hg, hn.trans (mul_le_mul_of_nonneg_right hb (norm_nonneg _)), ?_⟩
+  intro c Δ hΔ hs y
+  obtain ⟨hx, hζ⟩ := hd c Δ hΔ hs y
+  refine ⟨fun x he ↦ ?_, hζ⟩
+  obtain ⟨h₁, h₂⟩ := hx x he
+  exact ⟨h₁.trans (by gcongr), h₂.trans (by gcongr)⟩
+
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- Enlarge the bound of Core `eq:background-bounds` on the full supported move
+(`lem:support-moved-minimiser`). -/
+theorem RetainedSupportMovedMinimiserAt.mono_bound {r a C B₆ : ℝ}
+    (h : RetainedSupportMovedMinimiserAt hG W Ω hΩ U V D F r a C)
+    (hC : C ≤ B₆) : RetainedSupportMovedMinimiserAt hG W Ω hΩ U V D F r a B₆ := by
+  unfold RetainedSupportMovedMinimiserAt at h ⊢
+  gconvert h
+
 /-- **Least action on the support** (Core `lem:data-action`(i)–(ii)). The constants, including
 the ball and the summability threshold, are selected before the domains. The hypotheses on
 the grid and support are those of upstream's `RetainedSupportMovedClosedChartAtScales`.
-We retain the inner reconstruction at the same base for `eq:data-expansion`. -/
+The full and inner charts share `B₆` for `lem:data-action-third` and
+`lem:data-action-derivatives`. We retain the inner reconstruction for `eq:data-expansion`.
+Only `B₃ ≥ 0` and the `c₆ L⁻²` cap on `B₃ ε` are needed here. -/
 theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
     {m₁ R₁ R₂ : ℕ} {ρ cBox BBox aV0 aV1 B₃ βb : ℝ}
     (h : RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ βb)
-    (hL : 0 < L) (hR₂ : 4 * L ≤ R₂) (hB₃ : 1 ≤ B₃) :
-    ∃ Cd εₛ B₆ δ₂ ϱ Ccf : ℝ, 1 ≤ Cd ∧ 0 < εₛ ∧ 0 < B₆ ∧ 0 < δ₂ ∧
+    (hL : 0 < L) (hR₂ : 4 * L ≤ R₂) (hB₃ : 0 ≤ B₃) :
+    ∃ Cd εₛ B₆ B₆' δ₂ ϱ Ccf : ℝ, 1 ≤ Cd ∧ 0 < εₛ ∧ 0 < B₆ ∧ 0 ≤ B₆' ∧ 0 < δ₂ ∧
       0 < dataActionRadius N L Cd εₛ B₆ ∧ 1 ≤ dataActionGradientBound L B₆ δ₂ ∧
     ∀ S : SeqDom, S.L = L → ∀ hm : m₁ ≤ S.mM,
       S.L * R₂ * S.L ^ m₁ ≤ S.L ^ S.mM → 27 ≤ S.R →
@@ -350,18 +461,20 @@ theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
     let Ω : Set (Tor (ellT T.L T.mT)) := retainedSupportInner S m₁ R₁ W
     let Wf := T.ef ⁻¹' W
     let R := dataActionRadius N L Cd εₛ B₆
-    ∀ ε : ℝ, 0 ≤ ε → ε ≤ εₛ → B₃ * ε ≤ min (1 / (48 * Real.sqrt N) * (L : ℝ)⁻¹ ^ 2) R →
+    ∀ ε : ℝ, 0 ≤ ε → ε ≤ εₛ → B₃ * ε ≤ 1 / (48 * Real.sqrt N) * (L : ℝ)⁻¹ ^ 2 →
     ∀ (V₀ : LBond T → Matˣ) (U₀ : SupportedConfig T Wf N),
       (∀ c, V₀ c ∈ G.carrier) → SupportedRegularData T Wf V₀ ε →
       SupportedMinimalField T hG Wf aV0 V₀ U₀ →
       let U := supportedConfigValue T Wf U₀
       ∃ (hΩ : T.IsWide Ω) (D : Form1 N (SequenceAverages.N0 T) → retainedLayerBonds T Ω → Mat)
         (F : lieForms (n := SequenceAverages.N0 T) hG → Form1 N (SequenceAverages.N0 T)) (r : ℝ),
-        R < r ∧ RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V₀ D F r ∧
+        R < r ∧ RetainedSupportMovedMinimiserAt hG Wf Ω hΩ U V₀ D F r aV0 B₆ ∧
+        RetainedSupportedInnerBackgroundAt hG Ω U V₀ D F r δ₂ βb B₆ B₆' ∧
+        RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V₀ D F r ∧
         IsDataAction hG Wf U V₀ aV0 (B₃ * ε) R (dataActionGradientBound L B₆ δ₂)
           (retainedSupportMovedForm hG Wf Ω hΩ U V₀ D F) := by
   obtain ⟨Cd, Cd', _, Ccf, hd, hd', _, _, _, _, _, hclosed⟩ := h.background
-  obtain ⟨ac, r, C, b, b', δ₂, ϱ, hac, hac', hr, hb, _, hbC, hδ, _, hchart⟩ := hclosed
+  obtain ⟨ac, r, C, b, b', δ₂, ϱ, hac, hac', hr, hb, hb', hbC, hδ, _, hchart⟩ := hclosed
   let B₆ := max C ((L : ℝ) ^ 3)
   let εₛ := min (ac / Cd') (r / (2 * Cd))
   have hbp : 0 < B₆ := lt_max_of_lt_right (by positivity)
@@ -373,14 +486,15 @@ theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
       (min_le_right (ac / Cd') (r / (2 * Cd)))
     unfold εₛ
     linarith
-  refine ⟨Cd, εₛ, B₆, δ₂, max ϱ (summationR1 L (1 / 2) δ₂), Ccf, hd, he, hbp, hδ,
+  refine ⟨Cd, εₛ, B₆, b', δ₂, max ϱ (summationR1 L (1 / 2) δ₂), Ccf, hd, he, hbp, hb', hδ,
     dataActionRadius_pos hL hd₀ he hbp, one_le_dataActionGradientBound _ _ _, ?_⟩
   intro S hSL hm hM hR hϱ hw W hW T Ω Wf R ε hε hεs hα V₀ U₀ hV hReg hMin U
   have hec : Cd' * ε ≤ ac := (le_div_iff₀' hd₁).mp (hεs.trans (min_le_left _ _))
   obtain ⟨_, hΩ, D, F, hmoved, hi, hQ, _⟩ :=
     hchart S hSL hm hM hR (le_trans (le_max_left _ _) hϱ) hw W hW ε hε hec V₀ U₀ hV hReg hMin
   have hRr : R < r := (min_le_left _ _).trans_lt hsmall
-  refine ⟨hΩ, D, F, r, hRr, hQ, ?_⟩
+  refine ⟨hΩ, D, F, r, hRr, hmoved.mono_bound (le_max_left _ _),
+    hi.mono_bound (hbC.trans (le_max_left _ _)), hQ, ?_⟩
   have hTR : R₂ ≤ T.R := retained_background_reblocked_separation S hm hM
   have hRM : 4 * T.L ≤ T.R * T.L ^ T.mM :=
     ((show 4 * S.L ≤ R₂ by rwa [hSL]).trans hTR).trans
@@ -401,7 +515,7 @@ theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
     exact (le_max_right _ _).trans hϱ
   have hαs : B₃ * ε ≤ 1 / (48 * Real.sqrt N) := by
     have hl : (1 : ℝ) ≤ L := by exact_mod_cast hL
-    exact (hα.trans (min_le_left _ _)).trans (mul_le_of_le_one_right (by positivity)
+    exact hα.trans (mul_le_of_le_one_right (by positivity)
       (pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ hl)))
   subst L
   have hu := supportedConfigValue_isGField T G Wf U₀ hbase.1
@@ -410,9 +524,8 @@ theorem RetainedVariationalProblemOnSupportAt.exists_dataAction
     exact (support_config_restrict T Wf U₀).symm ▸ hMin
   have hsub : T.ef ⁻¹' Ω ⊆ Wf := Set.preimage_mono (retained_support_inner_subset S m₁ R₁ W)
   have hcollar := retained_support_test_collar T m₁ R₂ hW (by omega)
-  have hfinal := RetainedSupportMovedMinimiserAt.isDataAction (S := T) (W := Wf) (Ω := Ω) (U := U)
-    (B₆ := B₆) hmoved hi hsub hcollar hRM hu' hu hbase.2 (mul_nonneg (by linarith) hε)
+  exact RetainedSupportMovedMinimiserAt.isDataAction (S := T) (W := Wf) (Ω := Ω) (U := U)
+    (B₆ := B₆) hmoved hi hsub hcollar hRM hu' hu hbase.2 (mul_nonneg hB₃ hε)
     hαs hb hbC (le_max_left _ _) (le_max_right _ _) hδ hsum hsmall
-  exact hfinal
 
 end CoreLean.RetainedVariational

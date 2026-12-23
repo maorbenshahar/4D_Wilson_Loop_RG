@@ -487,6 +487,8 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   have _ := @ProbabilityTheory.measureReal_exists_lt_abs_inner_gaussianOfForm_le.{0, 0}
   have _ := @ProbabilityTheory.integral_exp_neg_half_mem_Icc.{0}
   have _ := @ProbabilityTheory.abs_log_integral_exp_neg_half_sub_le.{0}
+  -- The estimate of Φ − Φ_{1−ζ} in `prop:box-denominator` uses `lem:data-action`(ii).
+  have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   sorry
 
 end WilsonLoop
