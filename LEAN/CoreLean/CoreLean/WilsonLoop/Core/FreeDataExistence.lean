@@ -15,6 +15,11 @@ import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 
 ## Implementation notes
 
+The numbers are chosen in the order of the Core: `M₁`, `R₂`, `a^v_0` of `thm:minimiser` beyond the
+thresholds of `lem:free-hessian` (`MinimiserConstants.orbitRegime`), then the block size `M_c` of
+the minimal sequences, large in terms of them (`eq:layer-condition`), then `c₉` and `B₈`.  The
+hypothesis `28 ≤ L` is that of the Core from `def:block-size` on.
+
 The field, its critical set and the predicates on the constants are defined in
 `FreeData`. The Hessian estimate uses those definitions in the proof of existence.
 
@@ -29,8 +34,10 @@ namespace WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
-/-- **`prop:free-data` with closed critical small fields** (owed; implicit in the Core): there
-are numbers `c₉`, `B₈` of `prop:free-data` (`MinimiserConstants.IsFreeDataConstants`) at which the
+/-- **`prop:free-data` with closed critical small fields** (owed; implicit in the Core): for the
+numbers `K` of `thm:minimiser` beyond some thresholds (`MinimiserConstants.orbitRegime`) and every
+large block size `M_c = L^{eMc}` of the minimal sequences, "large" in terms of `K`, there are
+numbers `c₉`, `B₈` of `prop:free-data` (`MinimiserConstants.IsFreeDataConstants`) at which the
 critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`).  This
 implies `free_data`, and the `c₉` of the later sections is to be taken from it.
 
@@ -48,16 +55,14 @@ This closedness makes the background `V^r_Λ` of the box Borel
 and old component, a region with `IsFreeDataRegion`, this is
 `Label.IsSmallOld.isBoxWeightMeasurable` (`Core/TreatedBoxRegion.lean`). -/
 theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
-    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
-    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c₉ B₈ : ℝ,
+    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
+    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∃ c₉ B₈ : ℝ,
       K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧ K.IsCriticalClosedConstants hr hG eMc c₉ := by
   -- Match the critical extensions on the entry bonds and compare them (lem:box-gauges(ii)).
   have _ := @Scales.existsUnique_smul_eq_on_entryBonds
   have _ := @Scales.hsDist_smul_le_of_eq_on_entryBonds
   -- The lower bound for the second derivative (lem:free-hessian, with lem:box-gauges(iii)).
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_free_hessian
+  have _ := @MinimiserConstants.eventually_exists_isFreeHessianNumbers
   -- lem:data-action(i),(ii) at the minimal sequence of Z (proof of prop:free-data)
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   -- The top-layer expansion of lem:data-action(iii) gives the bracket in lem:free-hessian.
@@ -66,21 +71,20 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @RetainedVariational.RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff
   sorry
 
-/-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of
-`thm:minimiser` at which its conclusion holds, and every block size `M_c = L^{eMc}` of the minimal
-sequences with `R₂ M₁ ≤ M_c`, there are numbers `c₉ > 0` and `B₈ ≥ 1` of the proposition
+/-- **`prop:free-data`** (Core, the minimiser with free data): for the numbers `K` of
+`thm:minimiser` beyond some thresholds (`MinimiserConstants.orbitRegime`) and every large block size
+`M_c = L^{eMc}` of the minimal sequences, there are numbers `c₉ > 0` and `B₈ ≥ 1` of the proposition
 (`MinimiserConstants.IsFreeDataConstants`).
 
 The Core's numbers `c₉`, `B₈` depend on `L` and `G` only; here they may depend on `K` and `M_c`,
 which the Core fixes as functions of `L` and `G`.  It follows from the stronger
 `exists_isFreeDataConstants_isCriticalClosedConstants`. -/
 theorem free_data {r : ℝ} [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L)
-    (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c₉ B₈ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ :=
-  let ⟨c₉, B₈, h, _⟩ :=
-    exists_isFreeDataConstants_isCriticalClosedConstants hr hG K hK eMc hMc
-  ⟨c₉, B₈, h⟩
+    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
+    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∃ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ :=
+  (exists_isFreeDataConstants_isCriticalClosedConstants hr hG hL).mono fun _ h ↦
+    h.mono fun _ ⟨c₉, B₈, h, _⟩ ↦ ⟨c₉, B₈, h⟩
 
 end WilsonLoop
 

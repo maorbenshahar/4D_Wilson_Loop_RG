@@ -73,9 +73,9 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
   in a box with sides shorter than the torus (`CubeSystem.IsFreeDataRegion.inShortBox`); the note
   at that field says why (ledger #481, tentative).
 * **The constants.**  The smallness `c₉ M^{-10}` of the extensions is a parameter `s` of the
-  definitions; `free_data` chooses `c₉` and `B₈` for every system of numbers `K` of
-  `thm:minimiser` and every block size `M_c` of the minimal sequences with `R₂ M₁ ≤ M_c ≤ M₂`
-  (the Core fixes both as functions of `L` and `G`).
+  definitions; `free_data` in `FreeDataExistence` chooses `c₉` and `B₈` for the numbers `K` of
+  `thm:minimiser` beyond some thresholds and every block size `M_c` of the minimal sequences which
+  is large in terms of `K` (the Core fixes both as functions of `L` and `G`).
 * **The group.**  `CubeTestParams.measurable_freeMinimiser` does not assume the group connected;
   the existence statements in `FreeDataExistence` keep the Core's
   compact connected group (`sec:group`), as the typeclass `[ConnectedSpace G.carrier]`.
@@ -380,8 +380,8 @@ def freeCriticalSet (V : GField G (C.cellNum n)) : Set (GField G (C.cellNum n)) 
 on `𝖻_Λ`.  The critical small extensions of an outer field are its extensions in this set
 (`freeCriticalSet_eq_inter`).  That it is closed for the Core's `s = c₉ M^{-10}`
 (`MinimiserConstants.IsCriticalClosedConstants`) is owed
-(`exists_isFreeDataConstants_isCriticalClosedConstants`); it makes the background of the box
-Borel (`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
+(`exists_isFreeDataConstants_isCriticalClosedConstants` in `FreeDataExistence`); it makes the
+background of the box Borel (`CubeTestParams.measurable_boxBackground_of_isClosed`). -/
 def criticalSmallSet : Set (GField G (C.cellNum n)) :=
   {W | C.PlaqSmallOn n hn Z s W ∧
     GField.IsCriticalOn (C.bondsMeeting n hn Λ) (P.freeAction 𝔱 n hn Z) W}
@@ -537,7 +537,7 @@ form a closed set.
 For large `s` this need not hold: `A_Z(U_{n,Z})` is the junk value `0` where `U_{n,Z}` is not
 defined, so that every `s`-small field there is critical.  The numbers `c₉` for which it holds
 together with `IsFreeDataConstants` are given by
-`exists_isFreeDataConstants_isCriticalClosedConstants`. -/
+`exists_isFreeDataConstants_isCriticalClosedConstants` in `FreeDataExistence`. -/
 structure MinimiserConstants.IsCriticalClosedConstants {r : ℝ} {L : ℕ}
     (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (c₉ : ℝ) :
     Prop where
