@@ -23,6 +23,8 @@ cube system with the numbers `K` and `M_c`" quantify over it: `lem:old-tests` an
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants.r_eq`, `a₀v_eq`, `a₁v_eq`, `𝔱_eq`: the
+  numbers and the rule of the tests are those of `K`, for rewriting and substituting.
 * `CoreLean.WilsonLoop.HistoryTests.UsesMinimiserConstants.exists_ofRetained_eq_iff`: the transport
   rule of such tests is one of the Core's two rules, `TransportRule.ofRetained t`, iff it is `ax` or
   the tests use the mean transports.
@@ -64,7 +66,8 @@ variable {H} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieIn
   (h : H.UsesMinimiserConstants K hr hG eMc)
 include h
 
-/-- The radius `r_G` of the tests is the radius `r` of `K`. -/
+/-- The radius `r_G` of the tests is the radius `r` of `K`.  A statement at the constants `r`, `L`
+is used for the tests by substituting this equation and `L_eq`. -/
 theorem r_eq : H.cubeTest.r = r := by rw [h.cubeTest_eq]; rfl
 
 /-- The exponent of the block size `M_c = L^{eMc}` of the tests is `eMc`. -/
@@ -92,6 +95,10 @@ theorem mean_eq :
     TransportRule.mean C.toScales H.cubeTest.hr H.cubeTest.hG =
       TransportRule.mean C.toScales hr hG := by
   rw [h.cubeTest_eq]; rfl
+
+/-- The rule of tests with the mean transports is the rule `m` of `K`. -/
+theorem 𝔱_eq (h𝔱 : H.UsesMeanTransports) : H.𝔱 = TransportRule.mean C.toScales hr hG :=
+  Eq.trans h𝔱 h.mean_eq
 
 /-- **The Core's two transport rules for the tests** (Core, `def:transports`: `𝔱 ∈ {ax, m}`): the
 rule of the tests is `TransportRule.ofRetained t` for some `t`, at the radius and the Lie input of

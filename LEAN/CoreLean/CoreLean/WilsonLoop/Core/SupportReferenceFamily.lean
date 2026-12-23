@@ -328,10 +328,7 @@ theorem exists_isReferenceFamily_evaluationReference [ConnectedSpace G.carrier] 
   · exact ⟨1, one_pos, fun H hS ↦ absurd hS.isMinimalOrbit hK⟩
   obtain ⟨c, hc, hfam⟩ := hK.exists_isReferenceFamily_evaluationReference
   refine ⟨c, hc, fun {eMc C} H hS hm e he R _ hle D heM₁ W n p hn hnp hΩ 𝔖 h𝔖 F 𝒲 V ↦ ?_⟩
-  -- the numbers and the rule of the tests are those of `K`
-  obtain ⟨T, κs, ε, ϑ, 𝔱⟩ := H
-  obtain ⟨heMc, rfl⟩ : ∃ h, T = K.cubeTestParams hr hG C eMc h := ⟨hS.eMc_le_mT, hS.cubeTest_eq⟩
-  obtain rfl : 𝔱 = TransportRule.mean C.toScales hr hG := hm
+  rw [hS.𝔱_eq hm, hS.cubeTest_eq]
   exact hfam D (hS.fits hle (Nat.pos_of_ne_zero (NeZero.ne R)) D) W hn hnp hΩ h𝔖
 
 variable (K hr hG) in
@@ -364,15 +361,13 @@ theorem exists_avgLoopsAt_evaluationReference {ρ : ℝ} (hρ : 0 < ρ) :
   have hcA : A * c ≤ ρ := by
     have := (le_div_iff₀ (by positivity)).1 (min_le_right K.a₁v (ρ / (A + 1)) : c ≤ _)
     nlinarith
-  -- the numbers of the tests are those of `K`
-  obtain ⟨T, κs, ε, ϑ, 𝔱⟩ := H
-  obtain ⟨heMc, rfl⟩ : ∃ h, T = K.cubeTestParams hr hG C eMc h := ⟨hS.eMc_le_mT, hS.cubeTest_eq⟩
   have hfit := hS.fits hle (Nat.pos_of_ne_zero (NeZero.ne R)) D
-  refine h𝔖.avgLoopsAt_evaluationReference (B₃ := K.B₃) (hS.isMinimalOrbit.minimiserHyp hfit W) 𝔱
+  have hH := hS.minimiserHyp hle D W
+  refine h𝔖.avgLoopsAt_evaluationReference hH H.𝔱
     (fun b hb ↦ W.bondCells_subset_sites hfit.two_mul_L_le hfit.two_le_R₂_mul hn (by omega) le_rfl
-      hb) (min_le_left _ _) hB.le ?_ ?_ hV hF hc'
+      hb) ((min_le_left _ _).trans_eq hS.a₁v_eq.symm) hB.le ?_ ?_ hV hF hc'
   · rw [max_eq_left hc.le]
-    exact (K.B₃_mul_lt_a₀v (min_le_left _ _)).le.trans hfit.a₀v_le_regAvgSmallConst
+    exact (K.B₃_mul_lt_a₀v (min_le_left _ _)).le.trans (hS.a₀v_eq.symm.trans_le hH.a₀v_le)
   · rw [max_eq_left hc.le, hS.L_eq]
     exact (show _ = A * c by rw [hA]; ring).trans_le hcA
 

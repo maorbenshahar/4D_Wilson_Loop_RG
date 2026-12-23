@@ -212,17 +212,10 @@ theorem bondDeviation_fieldAverage_le (hS : H.MinimiserSetting K hr hG eMc) {e' 
           (stepBackgroundField H.cubeTest.hr D W.sites H.cubeTest.hG 𝔱 H.cubeTest.a₀v
             H.cubeTest.a₁v V)) b ≤
       ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * ε) d) := by
-  have key : ∀ T : CubeTestParams C G, T = K.cubeTestParams hr hG C eMc hS.eMc_le_mT →
-      𝔱 = TransportRule.mean C.toScales T.hr T.hG →
-      SupportField.restrict Y.sites F = axialMinimiser T.hr D' Y.sites T.hG 𝔱 T.a₀v T.a₁v
-        (mixedData C.toScales T.hr (D.Ω (n + 1)) n hn V' Vn) →
-      bondDeviation (fieldAverage C.toScales T.hr n (Nat.le_of_succ_le hn) F)
-        (fieldAverage C.toScales T.hr n (Nat.le_of_succ_le hn)
-          (stepBackgroundField T.hr D W.sites T.hG 𝔱 T.a₀v T.a₁v V)) b ≤
-        ENNReal.ofReal (Q.K₃ * Q.ρ (K.B₃ * ε) d) := by
-    rintro T rfl h𝔱 hF
-    exact hQ.bondDeviation_fieldAverage_le h𝔱 hX hε hF hb
-  exact key _ hS.cubeTest_eq h𝔱 hF
+  subst h𝔱
+  revert hF
+  rw [hS.cubeTest_eq]
+  exact fun hF ↦ hQ.bondDeviation_fieldAverage_le rfl hX hε hF hb
 
 end HistoryTests.MinimiserSetting
 
