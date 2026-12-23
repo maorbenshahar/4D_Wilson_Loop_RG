@@ -71,8 +71,7 @@ bonds):
   gauge-fixing term at `0`, `σ(p)^* σ(p)` with the symbol `σ` of the gauge-fixing map.
 * `ZeroCouplingSetting.isLevelFormContDiff_unitFormBlock`, `_unitFormCurrent`, `_unitFormGauge`.
   The bare operators of all three terms are analytic and hence of class `C²` at `0` for every
-  setting on every torus. The first two give `eventually_isLevelFormContDiff_unitFormBlock`
-  and `eventually_isLevelFormContDiff_unitFormCurrent` in the regime.
+  setting on every torus.
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
   `_unitFormGauge`, `_unitFormSum`, `_unitForm`: the three terms, `β` and `Δ`.
 
@@ -476,12 +475,6 @@ theorem isLevelFormContDiff_unitFormBlock (P : ZeroCouplingSetting G L) :
     P.IsLevelFormContDiff (unitFormBlock G.lieInput_of_compactSpace) := fun n j ↦
   .of_forall fun m ↦ (P.analyticAt_bareMapFamily_unitFormBlock n m j j.is_le).contDiffAt
 
-/-- The bare operator of the block term is of class `C²` at `0` in the regime
-(Core `eq:unit-form`, `thm:unit-lattice`(iii)). -/
-theorem eventually_isLevelFormContDiff_unitFormBlock :
-    ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormBlock G.lieInput_of_compactSpace) :=
-  .of_forall fun P ↦ P.isLevelFormContDiff_unitFormBlock
-
 /-- **The bare operators of the second term `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` are of class `C²` at `0`**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii); Supplement `S-prop:current-terms`).
 
@@ -490,12 +483,6 @@ configuration (`analyticAt_bareMapFamily_unitFormCurrent`). -/
 theorem isLevelFormContDiff_unitFormCurrent (P : ZeroCouplingSetting G L) :
     P.IsLevelFormContDiff (unitFormCurrent G.lieInput_of_compactSpace) := fun n j ↦
   .of_forall fun m ↦ (P.analyticAt_bareMapFamily_unitFormCurrent n m j j.is_le).contDiffAt
-
-/-- The bare operator of the current term is of class `C²` at `0` in the regime
-(Core `eq:unit-form`, `thm:unit-lattice`(iii)). -/
-theorem eventually_isLevelFormContDiff_unitFormCurrent :
-    ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormCurrent G.lieInput_of_compactSpace) :=
-  .of_forall fun P ↦ P.isLevelFormContDiff_unitFormCurrent
 
 /-- **The bare operators of the gauge-fixing term `𝐆^{(2)}` are analytic, hence of class `C²`, at
 `0`** (Core `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), `lem:group-mean`), for every setting
@@ -595,20 +582,18 @@ theorem eventually_hasLevelFormVertexSymbols_unitFormGauge [ConnectedSpace G.car
 `S-eq:vertex-symbols`; `IsLevelBlochForm.of_isLiftTranslationCovariantForm`). -/
 theorem eventually_isLevelBlochForm_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelBlochForm (unitFormBlock G.lieInput_of_compactSpace) := by
-  filter_upwards [eventually_isLevelFormContDiff_unitFormBlock,
-    eventually_hasLevelFormVertexSymbols_unitFormBlock] with P hC h
-  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormBlock hC
-    P.hasLevelFormFibreSymbol_unitFormBlock h
+  filter_upwards [eventually_hasLevelFormVertexSymbols_unitFormBlock] with P h
+  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormBlock
+    P.isLevelFormContDiff_unitFormBlock P.hasLevelFormFibreSymbol_unitFormBlock h
 
 /-- **The second term `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` of `Δ^{(j)}` gives Bloch vertex families**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`; `IsLevelBlochForm.of_isLiftTranslationCovariantForm`). -/
 theorem eventually_isLevelBlochForm_unitFormCurrent [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelBlochForm (unitFormCurrent G.lieInput_of_compactSpace) := by
-  filter_upwards [eventually_isLevelFormContDiff_unitFormCurrent,
-    eventually_hasLevelFormVertexSymbols_unitFormCurrent] with P hC h
-  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormCurrent hC
-    P.hasLevelFormFibreSymbol_unitFormCurrent h
+  filter_upwards [eventually_hasLevelFormVertexSymbols_unitFormCurrent] with P h
+  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormCurrent
+    P.isLevelFormContDiff_unitFormCurrent P.hasLevelFormFibreSymbol_unitFormCurrent h
 
 /-- **The gauge-fixing term `𝐆^{(2)}` of `Δ^{(j)}` gives Bloch vertex families** (Core
 `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",

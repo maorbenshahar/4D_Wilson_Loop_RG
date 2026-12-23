@@ -24,9 +24,9 @@ two derivatives of these families at `0`
 (`Representation.norm_fderiv_fderiv_log_det_blochBlockMapL_le`).  This file supplies these
 inputs:
 
-* the families are analytic at `0` (`eventually_analyticAt_levelCentralOperator`,
-  `eventually_analyticAt_levelGammaOperator`; the second from the analyticity of the form, through
-  `analyticAt_iff_inner_of_isSymmetric`);
+* the families are analytic at `0` (`eventually_analyticAt_levelCentralOperator`, and
+  `analyticAt_levelGammaOperator` in `Core.LevelStarGammaAnalytic`, which holds on every torus
+  of every setting);
 * at `B = 0` the map of the central bonds is `L⁻³` (`eventually_levelCentralOperator_zero`, from
   `q_c = L⁻⁴` at the trivial field, `unitQcLie_one`) and the form is coercive with a constant
   uniform in the torus (`exists_mul_sq_le_inner_levelGammaOperator_zero`, Core
@@ -215,46 +215,6 @@ theorem eventually_analyticAt_levelCentralOperator [ConnectedSpace G.carrier] :
   exact analyticAt_unitCentralMap_of_forall
     (hq n m j j.is_le (P.chainLandauConfig n m) 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦
       hB σ w) (hA n m).1 (hA n m).2)
-
-open scoped Matrix.Norms.L2Operator in
-/-- **The form `Γ` of the level is analytic along the families of configurations through `1`**
-(Core `thm:unit-lattice`(iii): the form is analytic in the configuration near `1`,
-`analyticAt_unitRealForm_levelUnitData`): in the regime, on the tori of the chain, along a
-family `U(p)` of configurations with values in `G` near `p₀`, analytic at `p₀`, with `U(p₀) = 1`,
-`p ↦ Γ_{U(p)}` is analytic at `p₀`: `Γ` is symmetric, and its quadratic form is the form of the
-level (`UnitFormData.inner_toLp_starGamma_toLp`, `analyticAt_iff_inner_of_isSymmetric`). -/
-theorem eventually_analyticAt_starGamma_levelUnitData [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ,
-      ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-        (U : E → Config N (P.chainScales n m).size) (p₀ : E),
-        (∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.carrier) → U p₀ = 1 →
-        (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : Matrix (Fin N) (Fin N) ℂ))) p₀) →
-          AnalyticAt ℝ (fun p ↦ LinearMap.toContinuousLinearMap
-            ((P.levelUnitData n m j hj (U p)).starGamma G.lieInput_of_compactSpace :
-              (PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
-                LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
-                PiLp 2 fun _ : (P.levelSets n m j hj).starBonds ↦
-                  LieSpace G.lieInput_of_compactSpace)) p₀ := by
-  filter_upwards [analyticAt_unitRealForm_levelUnitData] with P hΓ n m j hj E _ _ U p₀ hUG h1 hU
-  refine (analyticAt_iff_inner_of_isSymmetric ?_).2 fun v ↦ ?_
-  · exact Eventually.of_forall fun _ ↦ UnitFormData.isSymmetric_starGamma
-  · -- the quadratic form of `Γ` is the form of the level
-    have hm := P.admitsStep_chainScales n m
-    exact (hΓ n m hm j hj U p₀ hUG h1 hU v.ofLp).congr (Eventually.of_forall fun p ↦
-      (UnitFormData.inner_toLp_starGamma_toLp (d := P.levelUnitData n m j hj (U p)) v.ofLp).symm)
-
-/-- **The form `Γ` of the level is analytic in `B` at `0`** (Core `thm:unit-lattice`(iii)): `U(B)`
-is analytic, `1` at `0`, with values in `G` near `0` (`eventually_analyticAt_chainLandauConfig`,
-`eventually_isGField_levelLandauConfig`; `eventually_analyticAt_starGamma_levelUnitData`). -/
-theorem eventually_analyticAt_levelGammaOperator [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ,
-      ∀ j : Fin (n + 1), AnalyticAt ℝ (P.levelGammaOperator n m j) 0 := by
-  filter_upwards [eventually_analyticAt_starGamma_levelUnitData,
-    eventually_isGField_levelLandauConfig, eventually_analyticAt_chainLandauConfig]
-    with P hΓ hG hA n m j
-  have hm := P.admitsStep_chainScales n m
-  exact hΓ n m j j.is_le _ 0 ((hG n m hm n le_rfl).mono fun _ hB σ w ↦ hB σ w) (hA n m).1
-    (hA n m).2
 
 /-! ### The operators at `B = 0` -/
 

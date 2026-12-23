@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
 import CoreLean.WilsonLoop.Core.LevelStepTranslation
 
 /-!
@@ -18,7 +19,7 @@ form `Γ = C^* Δ^{(j)} C` of the step (`levelCentralOperator`, `levelGammaOpera
 `B = 0` the Gaussian integral of the block of `Γ` is `(2π)^{dim X_𝒪 / 2} det(Γ_𝒪)^{-1/2}`, so the
 coset sum is `-Σ_𝒪 log det (L q)_𝒪 - ½ Σ_𝒪 log det Γ_𝒪` up to a constant.  Both families are
 analytic at `B = 0` (`eventually_analyticAt_levelCentralOperator`,
-`eventually_analyticAt_levelGammaOperator`), invertible at `B = 0` (the data at `U(0) = 1` are in
+`analyticAt_levelGammaOperator`), invertible at `B = 0` (the data at `U(0) = 1` are in
 the real regime), and commute with `T_p` at the configurations `U(P_q B)`, whose data are invariant
 under the translations of the level which lift those of `T_p`
 (`isKerIntertwining_levelUnitData_of_isTopTranslationInvariant`).  So the coset sum has the sum
@@ -229,10 +230,10 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
             ({χ | (planeWave q).blochPair χ ∈ s}.indicator
               (P.levelNormalisationFibreIntegrand n m q j)) := by
   filter_upwards [eventually_analyticAt_levelCentralOperator,
-    eventually_analyticAt_levelGammaOperator, eventually_isPositive_levelGammaOperator,
+    eventually_isPositive_levelGammaOperator,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig]
-    with P hC hΓ hpos hR hinv hG n m q j s hs
+    with P hC hpos hR hinv hG n m q j s hs
   have hm := P.admitsStep_chainScales n m
   have ht := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) q
   -- at `U(P_q B)`, `B` near `0`: the data are in the real regime and the operators commute with
@@ -270,7 +271,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
     ((P.levelSets n m j j.is_le).isComplexification_starRep
       (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
       G.lieInput_of_compactSpace)
-    (hΓ n m j).contDiffAt (hk.mono fun _ h ↦ h.2.2) huΓ hs
+    (P.analyticAt_levelGammaOperator n m j).contDiffAt (hk.mono fun _ h ↦ h.2.2) huΓ hs
   refine (((hSC.neg.add (hSΓ.const_mul (-1 / 2))).add_const
     (∑ O ∈ s, (Module.finrank ℝ
       ((P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j)).blochBlock (planeWave q) O) :

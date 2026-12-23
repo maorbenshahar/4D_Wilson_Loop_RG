@@ -608,6 +608,7 @@ import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
 import CoreLean.WilsonLoop.Core.LevelSplitSymbol
 import CoreLean.WilsonLoop.Core.LevelSplitVertexFamilies
 import CoreLean.WilsonLoop.Core.LevelSpreadSymbol
+import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
 import CoreLean.WilsonLoop.Core.LevelStarProjectionStencil
 import CoreLean.WilsonLoop.Core.LevelStarProjectionSymbols
 import CoreLean.WilsonLoop.Core.LevelStepLie

@@ -21,6 +21,7 @@ level (Supplement `S-prop:current-terms`(b)).
 
 ## Main definitions
 
+* `ZeroCouplingSetting.levelFineSize`: the side `N_j = L N_{j+1}` of the fine lattice of a step.
 * `ZeroCouplingSetting.levelUnitL2`, `ZeroCouplingSetting.levelUnitForm1L2`: the transports of the
   `𝔤`-valued `ℓ²` `0`-forms and `1`-forms of the unit lattice of the level `j` to the lattice
   `T^{(j)}` of the tower (`LieSpace.castL2`, `LieSpace.castForm1L2`, whose `simp` lemmas give
@@ -52,6 +53,12 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L) (n m j : ℕ)
+
+/-- **The side `N_j = L N_{j+1}` of the fine lattice `T^{(j)}` of the step `j + 1`** on the torus
+`𝕋_m` of the chain for the step `n + 1`: the lattice of the data of the step
+(`levelUnitData`), the level `j` of the tower read along `levelSize_eq_L_mul_cellNum`. -/
+abbrev levelFineSize : ℕ :=
+  (P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)
 
 /-- **The lattice `T^{(j)}` of the tower is the unit lattice of the level `j`**: it has `L` times
 as many sites per side as `T^{(j+1)}` (the identification `UnitFormData.nn_eq` of the data of the

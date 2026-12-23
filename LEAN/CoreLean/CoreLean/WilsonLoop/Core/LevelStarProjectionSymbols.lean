@@ -112,6 +112,6 @@ theorem exists_hasBlochVertexSymbolsAlong_lieFormProj :
   · exact .of_forall fun _ z ↦ by simp
   · exact .of_forall fun _ z ↦ P.towerTranslationHom_intCast (Nat.zero_le _) z
   · exact contDiffAt_referenceStencilCoeff _ _
-      (P.analyticAt_bareMapFamily_lieFormProj n m' j hj).contDiffAt
+      (P.analyticAt_bareMapFamily_lieFormProj n m' j hj _).contDiffAt
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
