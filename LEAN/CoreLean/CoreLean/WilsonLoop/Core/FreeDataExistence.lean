@@ -1,7 +1,7 @@
-import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.DataActionSupport
-import CoreLean.WilsonLoop.Core.FreeDataHessian
+import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
+import CoreLean.WilsonLoop.Core.FreeHessian
 import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 
 /-!
@@ -54,10 +54,10 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
     ∃ c₉ B₈ : ℝ,
       K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧ K.IsCriticalClosedConstants hr hG eMc c₉ := by
   -- Match the critical extensions on the entry bonds and compare them (lem:box-gauges(ii)).
-  have _ := @GField.existsUnique_gauge_eq_on_boxEntry
-  have _ := @GField.hsDist_gauge_le_four_mul_sq_of_boxEntry
-  have _ := @entry_poincare_box.{0} -- lem:free-hessian, lem:box-gauges(iii)
-  have _ := @MinimiserConstants.free_hessian_pure_gauge_inner -- lem:free-hessian
+  have _ := @Scales.existsUnique_smul_eq_on_entryBonds
+  have _ := @Scales.hsDist_smul_le_of_eq_on_entryBonds
+  -- The lower bound for the second derivative (lem:free-hessian, with lem:box-gauges(iii)).
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_free_hessian
   -- lem:data-action(i),(ii) at the minimal sequence of Z (proof of prop:free-data)
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   -- The top-layer expansion of lem:data-action(iii) gives the bracket in lem:free-hessian.
