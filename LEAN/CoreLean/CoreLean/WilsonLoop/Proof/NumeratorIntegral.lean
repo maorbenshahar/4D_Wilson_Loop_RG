@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.DensityIntegrable
+import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -335,6 +336,10 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   -- does not grow in a step by the second.
   have _ := @Label.blockConst_mem_gaugeGroup
   have _ := @Label.gaugeGroup_step_le
+  -- In a step, the integral over the fluctuation is covariant: its coordinates and their Jacobian
+  -- are, under `V^ref ↦ (V^ref)^u`, `B̃ ↦ Ad_u B̃`, which preserves the Lebesgue measure.
+  have _ := @fluctCoord_gauge
+  have _ := @fluctJacobian_gauge
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
