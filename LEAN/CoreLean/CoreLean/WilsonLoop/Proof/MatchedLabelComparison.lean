@@ -10,7 +10,7 @@ import CoreLean.WilsonLoop.Proof.SoftShells
 * `min_mul_abs_exp_sub_exp_le` gives [WL] `eq:lf-comparison` from the estimate of the
   exponents in Supplement `S-prop:two-run-stopping`.
 * `matched_label_comparison` bounds the mass and numerator differences in the proof of
-  [WL] `thm:cauchy` (lines 4265–4267) before summing over the labels.
+  [WL] `thm:cauchy` (`sec:cauchy-proof`) before summing over the labels.
 
 ## Implementation notes
 

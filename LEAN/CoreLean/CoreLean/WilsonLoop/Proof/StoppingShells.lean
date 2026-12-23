@@ -65,7 +65,10 @@ namespace StoppingTest
 variable (A : StoppingTest T μ a b B C)
 
 /-- [WL] `prop:stopping-shells`. Exchange the stopping test of `ℓ₀` in both numerator
-and denominator, leaving every other term unchanged. -/
+and denominator, leaving every other term unchanged. The result depends on the chosen
+extension of `ρ` and `word` to `{b > 0} \ {a > 0}`. Neither `mass_eq` nor `numerator_eq`
+fixes their values there. In [WL] they are the density and word of the actual integrand
+of the trivial term on that region. -/
 def replaced : ℂ :=
   (T.numerator - T.termNumerator T.trivialTerm + ∫ x, (b x * A.ρ x) • A.word x ∂μ) /
     ((T.totalMass - T.mass T.trivialTerm + ∫ x, b x * A.ρ x ∂μ : ℝ) : ℂ)

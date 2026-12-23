@@ -69,9 +69,11 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
   term in each run exists for every pair of numbers (see `TwoRunTerms`), so that
   for the stopping steps `K - j_q`, `TwoRunTermBounds` is equivalent to `TwoRunBounds` in Lean.
 * [WL] `eq:young-old` uses `m = ⌊H/2⌋` with `H` evaluated at the cutoff `K`.
-  The earlier depth `⌊K'/2⌋` and normalisation by the trivial masses required more than
-  `lem:old-component` and `thm:lf-comparison` give in `sec:cauchy-proof`. We keep the trivial
-  mass in each one-run estimate and use the sum of the total masses for the pair bounds.
+  The earlier depth `⌊K'/2⌋` left more pairs to compare than `thm:lf-comparison` covers.
+  Its larger history volume made the contribution from `lem:old-component` smaller.
+  The earlier pair bounds relative to the trivial masses were stronger than the bounds
+  relative to `Z_A + Z_B` in the proof of `thm:cauchy`. Each one-run estimate still uses
+  the trivial mass of that run.
 -/
 
 noncomputable section
@@ -225,9 +227,8 @@ structure TwoRunTerms (W W' : ℂ) (L K' : ℕ) where
   `exists_le_historyVolume_of_notMem_range` uses this field. -/
   mem_range_matching_of_Z_one_eq_empty : ∀ ℓ, (runB.label ℓ).Z 1 = ∅ → ℓ ∈ Set.range matching
 
-/-- An old component has history volume at least `m + 1` ([WL] `cor:unmatched-old`).
-The former split at `⌊K'/2⌋` used a larger volume in `lem:old-component` at the cost
-of comparing more pairs than `thm:lf-comparison` covers. -/
+/-- The lower bound `m + 1` on the history volume of a component of each term of an old
+pair at depth `m` ([WL] `cor:unmatched-old`). -/
 def TwoRunTerms.oldVolume {K' : ℕ} (m : Fin (K' + 1)) : ℝ :=
   (m.val : ℝ) + 1
 
@@ -246,15 +247,15 @@ than `thm:lf-comparison` covers at `⌊H/2⌋`. -/
 def IsYoung (m : Fin (K' + 1)) (ℓ : R.runA.expansion.Index) : Prop :=
   (R.runA.label ℓ).IsYoung (K' - m.val)
 
-/-- Both terms are young at the same shared scale ([WL] `eq:young-old`).
-The general depth includes `⌊H/2⌋`, where `thm:lf-comparison` gives the estimate
-previously required on the larger class at `⌊K'/2⌋`. -/
+/-- The term of run A is young at `K' - m` iff its matched term of run B is young at
+`K' - m + 1`, the same shared scale ([WL] `eq:young-old`). This is
+`Label.AgreeShifted.isYoung_succ_iff` with `Z^B_1 = ∅` on matched terms. -/
 theorem isYoung_iff (m : Fin (K' + 1)) (ℓ : R.runA.expansion.Index) :
     R.IsYoung m ℓ ↔ (R.runB.label (R.matching ℓ)).IsYoung (K' - m.val + 1) :=
   ((R.label_agree ℓ).isYoung_succ_iff R.cubeSystem_isShift (R.matching_Z_one_eq_empty ℓ)).symm
 
-/-- The trivial pair has no components and is young at every depth ([WL] `eq:young-old`),
-including `⌊H/2⌋`. The earlier `⌊K'/2⌋` asked for a larger comparison than `thm:lf-comparison`. -/
+/-- The all-small-field pair is young at every depth `m` ([WL] `eq:young-old`),
+since the label of `ℓ₀` has no large-field components. -/
 theorem isYoung_trivialTerm (m : Fin (K' + 1)) : R.IsYoung m R.runA.trivialTerm := fun _ hX ↦
   absurd ((Label.largeComponents_eq_empty_of_Z_eq_empty
     ((R.runA.Z_eq_empty_iff _).2 rfl)) ▸ hX) (Finset.notMem_empty _)
@@ -275,8 +276,7 @@ theorem exists_le_historyVolume_of_notMem_range {ℓ : R.runB.expansion.Index}
 /-- **Both terms of an old pair have a component of history volume at least `m + 1`** ([WL]
 `cor:unmatched-old`): the term of run A is not young at the scale `K' - m`, and that of run B, which
 has the same labels at the shared scales, is not young at the scale `K' - m + 1`; each has a
-component born before these scales, of history volume at least `m + 2`. The earlier
-`⌊K'/2⌋ + 1` for `lem:old-component` left more pairs to compare than `thm:lf-comparison` covers. -/
+component born before these scales, of history volume at least `m + 2`. -/
 theorem exists_le_historyVolume_of_not_isYoung {m : Fin (K' + 1)}
     {ℓ : R.runA.expansion.Index} (hℓ : ¬ R.IsYoung m ℓ) :
     (∃ X, oldVolume m ≤ R.runA.historyVolume ℓ X) ∧
@@ -292,7 +292,7 @@ theorem exists_le_historyVolume_of_not_isYoung {m : Fin (K' + 1)}
 /-- **The bound of the all-small-field pair** ([WL] `sec:cauchy-proof`, with
 `prop:stopping-shells` for the stopping tests). The masses and the numerators of the
 two terms `ℓ₀` differ by at most `r (Z_A + Z_B)`. The earlier trivial-mass normalisation
-was stronger than the comparison using `thm:lf-comparison`. -/
+was stronger than the total-mass bound in the proof of `thm:cauchy`. -/
 def TrivialPairBound (r : ℝ) : Prop :=
   |R.runB.mass R.runB.trivialTerm - R.runA.mass R.runA.trivialTerm| +
       ‖R.runB.termNumerator R.runB.trivialTerm - R.runA.termNumerator R.runA.trivialTerm‖ ≤
@@ -300,8 +300,9 @@ def TrivialPairBound (r : ℝ) : Prop :=
 
 /-- **The bound of the nontrivial young pairs** ([WL] `sec:cauchy-proof`, from
 `thm:lf-comparison`, `lem:soft-shells` and Supplement `S-prop:dressed-loops-two-runs`).
-The earlier depth `⌊K'/2⌋` and trivial masses asked for more than `thm:lf-comparison`
-gives at `⌊H/2⌋` relative to the total masses. -/
+The sum of the differences of masses and numerators is at most `r (Z_A + Z_B)`.
+The earlier depth `⌊K'/2⌋` included more pairs than `thm:lf-comparison` covers, and the
+trivial masses gave a stronger requirement than the total masses in the proof of `thm:cauchy`. -/
 def YoungPairBound (m : Fin (K' + 1)) (r : ℝ) : Prop :=
   ∑' ℓ, ({ℓ | R.IsYoung m ℓ} \ {R.runA.trivialTerm}).indicator (fun ℓ ↦
       |R.runB.mass (R.matching ℓ) - R.runA.mass ℓ| +
@@ -310,14 +311,14 @@ def YoungPairBound (m : Fin (K' + 1)) (r : ℝ) : Prop :=
 
 variable {R}
 
-/-- Positivity of the total mass sum suffices in [WL] `sec:cauchy-proof`.
-The earlier trivial-mass bound was stronger than `thm:lf-comparison` gives. -/
+/-- The trivial-pair bound implies `0 ≤ r` when `0 < Z_A + Z_B`
+([WL] `sec:cauchy-proof`). -/
 theorem TrivialPairBound.nonneg {r : ℝ} (h : R.TrivialPairBound r)
     (hpos : 0 < R.runA.totalMass + R.runB.totalMass) : 0 ≤ r :=
   nonneg_of_mul_nonneg_left ((by positivity : (0 : ℝ) ≤ _).trans h) hpos
 
-/-- The rate for any depth is nonnegative given positive total mass ([WL] `sec:cauchy-proof`).
-The earlier bound at `⌊K'/2⌋` with trivial masses required more than `thm:lf-comparison` gives. -/
+/-- The young-pair bound at depth `m` implies `0 ≤ r` when `0 < Z_A + Z_B`
+([WL] `sec:cauchy-proof`). -/
 theorem YoungPairBound.nonneg {m : Fin (K' + 1)} {r : ℝ} (h : R.YoungPairBound m r)
     (hpos : 0 < R.runA.totalMass + R.runB.totalMass) : 0 ≤ r :=
   nonneg_of_mul_nonneg_left ((tsum_nonneg fun ℓ ↦ indicator_nonneg
@@ -327,8 +328,8 @@ theorem YoungPairBound.nonneg {m : Fin (K' + 1)} {r : ℝ} (h : R.YoungPairBound
 masses and of the numerators of the two runs is at most the bound of the all-small-field pair
 and that of the other young pairs (`sec:cauchy-proof`), plus the sums over the old pairs
 and the unmatched terms of run B (`cor:unmatched-old`, by `lem:old-component` in each run).
-Only the one-run estimates use the trivial masses. The earlier pair bounds with these
-masses at `⌊K'/2⌋` were stronger than `thm:lf-comparison` and `lem:old-component` give. -/
+Only the one-run estimates use the trivial masses. The resulting bound is relative to
+the sum `Z_A + Z_B` of the total masses. -/
 theorem abs_sub_add_norm_sub_le {m : Fin (K' + 1)} {B I CP δ r₀ r : ℝ}
     (hTA : R.runA.TermBound B I) (hTB : R.runB.TermBound B I)
     (hLA : R.runA.LargeFieldWeight CP δ) (hLB : R.runB.LargeFieldWeight CP δ) (hCP : 1 ≤ CP)
@@ -410,8 +411,7 @@ theorem abs_sub_add_norm_sub_le {m : Fin (K' + 1)} {B I CP δ r₀ r : ℝ}
 /-- **The physical quotient of the two runs** ([WL] `sec:cauchy-proof`): `W = N^A / Z^A` and
 `W' = e^{E^B - E^A} N^B / Z^B` (`thm:stopping-identity`, `eq:constant-swap`), with the numerator
 bounds `|N| ≤ e^{B + I} (1 + δ_LF) Z` (`lem:term-bound`, `prop:large-field-weight`) and the
-two-run bound `abs_sub_add_norm_sub_le`. The earlier inputs at `⌊K'/2⌋` with trivial
-masses were stronger than `lem:old-component` and `thm:lf-comparison` give. -/
+two-run bound `abs_sub_add_norm_sub_le` relative to `Z_A + Z_B`. -/
 def toPhysicalQuotient {m : Fin (K' + 1)} {B I CP δ r₀ r η : ℝ}
     (hTA : R.runA.TermBound B I) (hTB : R.runB.TermBound B I)
     (hLA : R.runA.LargeFieldWeight CP δ) (hLB : R.runB.LargeFieldWeight CP δ) (hCP : 1 ≤ CP)
@@ -507,21 +507,24 @@ factor `L` and the stopping steps `stopStep K` of run A (`K' = K - j_q`): the ex
 the comparison and the constants `C`, `c`, `ρ` of `eq:cauchy-sequence`; the constants of the
 ensemble, `B = B_E(𝒞)` and `I = I_*(𝒞)` of `lem:term-bound`, `C_P ≥ 2` and `δ = δ̄_LF` of
 `prop:large-field-weight`, with `e^{B + I} (1 + δ) ≤ C` (`thm:uniform-bound`); and an index from
-which, whenever `m ≤ stopStep K`, the two runs at `stopStep K` and `stopStep K + 1`
-are matched (`TwoRunTerms`) with
+which, whenever `scales.youngDepth K ≤ stopStep K`, the runs at `stopStep K` and
+`stopStep K + 1` are matched (`TwoRunTerms`) with
 
 * the bounds of `lem:term-bound` and `prop:large-field-weight` in both runs, with these constants
   (the number `δ_LF ≤ δ̄_LF` of a run, which moves with `K`, is replaced by `δ̄_LF`, as the source
   does at the end of the proof of `lem:old-component`);
 * the bounds of the all-small-field pair and the other young pairs (`sec:cauchy-proof`)
   by `C a_K (Z_A + Z_B)`, with `a_K` given by `eq:cauchy-sequence` (`ComparisonScales.cauchyRate`)
-  and depth `m = ⌊H/2⌋` of `eq:young-old` once `m ≤ stopStep K`;
+  and depth `m = scales.youngDepth K = ⌊H/2⌋` of `eq:young-old`;
 * the bound `|E^B_const - E^A_const| ≤ C x^W_K` of the constants (Supplement `S-eq:loop-numbers`,
   `S-prop:dressed-loops-two-runs`; `ComparisonScales.loopNumber`).
 
-The former depth `⌊K'/2⌋` and trivial masses required more than `thm:lf-comparison` and
-`lem:old-component` give. For `stopStep K = K - j_q`, `ComparisonScales.youngDepth_le_sub`
-supplies the depth bound. The costs at `m + 1` and `K' + 1` follow from
+The former depth `⌊K'/2⌋` made the old terms cheaper by increasing the history volume in
+`lem:old-component`, but left more young pairs than `thm:lf-comparison` covers. The former
+normalisation by the trivial masses required a stronger estimate than the proof of
+`thm:cauchy` gives relative to `Z_A + Z_B`. For `stopStep K = K - j_q`,
+`ComparisonScales.youngDepth_le_sub` supplies the depth bound. The costs at `m + 1` and
+`K' + 1` follow from
 `ComparisonScales.oldComponentFactor_le_mul_cauchyRate` in `toTwoRunBounds`.
 
 The constants are fields, fixed for the sequence as in the source.  They are not yet tied to the
@@ -560,9 +563,8 @@ structure TwoRunTermBounds (W : ℕ → ℂ) (L : ℕ) (stopStep : ℕ → ℕ) 
   two_le_historyConstant : 2 ≤ historyConstant
   /-- `e^{B_E + I_*} (1 + δ̄_LF) ≤ C`: the bound of `thm:uniform-bound` is at most `C`. -/
   exp_mul_le_const : Real.exp (remainderSum + insertionTotal) * (1 + largeFieldWeight) ≤ const
-  /-- The pair bounds of [WL] `sec:cauchy-proof` at `⌊H/2⌋`, relative to total masses.
-  The former `⌊K'/2⌋` and trivial masses required more than `lem:old-component` and
-  `thm:lf-comparison` give. -/
+  /-- Matched terms with the pair bounds of [WL] `sec:cauchy-proof` at `⌊H/2⌋`,
+  relative to the total masses, whenever the depth fits. -/
   exists_twoRunTerms : ∀ K, start ≤ K → ∀ hm : scales.youngDepth K ≤ stopStep K,
     ∃ R : TwoRunTerms (W K) (W (K + 1)) L (stopStep K),
       R.runA.TermBound remainderSum insertionTotal ∧ R.runB.TermBound remainderSum insertionTotal ∧
@@ -586,9 +588,9 @@ theorem const_nonneg (hδ : 0 ≤ B.largeFieldWeight) : 0 ≤ B.const :=
   (by positivity : (0 : ℝ) ≤ _).trans B.exp_mul_le_const
 
 /-- The physical quotients of [WL] `sec:cauchy-proof` from the index where the depth fits.
-The earlier comparison at `⌊K'/2⌋` with trivial masses asked for more than `thm:lf-comparison`
-and `lem:old-component` give. Here the latter costs at most
-`δ (1 + e^{B + I}) a_K` per discarded class after decreasing the free decay constant.
+The constants are `const = 2C + 3δ̄(1 + e^{B+I})` and `decay = min c ((C_P - 1)/2)`.
+At this decay rate each of the two old-term sums and the unmatched sum costs at most
+`δ̄ (1 + e^{B+I}) a_K` by `lem:old-component`, with `δ̄ = δ̄_LF`.
 For the RG stopping steps the caller proves `hk` with `k = 2 j_q` by `youngDepth_le_sub`. -/
 def toTwoRunBounds (k : ℕ) (hk : ∀ K, k ≤ K → B.scales.youngDepth K ≤ stopStep K) :
     TwoRunBounds W where
