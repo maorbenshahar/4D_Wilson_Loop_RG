@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
+import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
 # Blocks of a domain sequence and cells of the grid
@@ -10,16 +11,19 @@ the fine sites of the closed cube of side `a_n` about a level point are the site
 
 ## Main definitions
 
-* `Scales.torusSeqDom` is the sequence with the whole torus as its only domain.
+* `CoreLean.WilsonLoop.Scales.torusSeqDom` has the whole torus as its only domain.
 
 ## Main statements
 
-* `DomainSeq.cast_mem_blockN_iff` identifies the blocks of a domain sequence with grid cells.
-* `Scales.cOf_cast` identifies the integer coordinates of a transported site.
-* `Scales.baseOf_val_self` recovers the site from these coordinates at its own level.
-* `Scales.cast_mem_sitesWithBlocksIn_iff` transfers containment of a block to cell inclusion.
-* `Scales.cast_mem_bondsIn_sitesWithBlocksIn_iff` gives the corresponding criterion for both
-  ends of a bond in terms of `bondCells`.
+* `CoreLean.WilsonLoop.DomainSeq.cast_mem_blockN_iff` identifies the blocks of a domain
+  sequence with grid cells.
+* `CoreLean.WilsonLoop.Scales.cOf_cast` identifies the integer coordinates of a transported site.
+* `CoreLean.WilsonLoop.Scales.baseOf_val_self` recovers the site from these coordinates at
+  its own level.
+* `CoreLean.WilsonLoop.Scales.cast_mem_sitesWithBlocksIn_iff` transfers containment of a block
+  to cell inclusion.
+* `CoreLean.WilsonLoop.Scales.cast_mem_bondsIn_sitesWithBlocksIn_iff` gives the corresponding
+  criterion for both ends of a bond in terms of `bondCells`.
 
 ## Implementation notes
 
