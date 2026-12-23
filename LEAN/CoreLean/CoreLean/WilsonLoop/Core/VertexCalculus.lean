@@ -60,7 +60,7 @@ with the singular points of the one-loop integrands, which move with the shifts.
   `isTwistedIntertwiningMap_complexVertex_star_planeWaveField`,
   `isTwistedIntertwiningMap_complexVertex₂_star_planeWaveField`,
   `isTwistedIntertwiningMap_extendHom_zero`: the shifts of the vertices at the plane waves.
-* `IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`: the symbol of a composite at `0`.
+* `IsTorusSymbolOn.blochFibre_extendHom_comp_zero`: the symbol of a composite at `0`.
 * `HasVertexSymbolsAlong.comp`, `HasVertexSymbolsAlong.add_const`.
 
 ## References
@@ -578,13 +578,15 @@ theorem HasVertexSymbolsAlong.add_const
   vertex₂ μ ν X := by simpa only [complexVertex₂_add_const] using h.vertex₂ μ ν X
 
 omit [FiniteDimensional ℝ E] [∀ a, FiniteDimensional ℝ (V a)] [∀ a, FiniteDimensional ℝ (W a)] in
-/-- **The symbol of a composite at `0`**: if `F_a(q)` is covariant near `0` and the extensions of
-`F_a(q)(0)` and `Γ_a(q)(0)` have the fibre symbols `f₀(p')` and `g₀(p')`, then that of
-`Γ_a(q)(0) F_a(q)(0)` has the fibre symbol `g₀(p') f₀(p')`
-(`IsTorusSymbolAlong.blochFibre_comp_of_isIntertwiningMap`).  The families may be families of
+/-- **The symbol of a composite at `0`**, on any reading `(R, L)`: if `F_a(q)` is covariant near
+`0` and the extensions of `F_a(q)(0)` and `Γ_a(q)(0)` have the fibre symbols `f₀(p')` and `g₀(p')`
+there, then that of `Γ_a(q)(0) F_a(q)(0)` has the fibre symbol `g₀(p') f₀(p')`
+(`IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap`).  The families may be families of
 maps of any field `z` with a representation `ζ` of the translations, such as the fields of a finer
 lattice. -/
-theorem IsTorusSymbolAlong.blochFibre_extendHom_comp_zero {Z : α → Type*}
+theorem IsTorusSymbolOn.blochFibre_extendHom_comp_zero {Z : α → Type*}
+    {R : Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+    {L : ∀ a, Site (K a) → Site (K a) → Prop}
     [∀ a, NormedAddCommGroup (Z a)] [∀ a, NormedSpace ℝ (Z a)]
     {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
     {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
@@ -595,11 +597,11 @@ theorem IsTorusSymbolAlong.blochFibre_extendHom_comp_zero {Z : α → Type*}
     (hF : ∀ᶠ a in l, ∀ q, (ζ a).IsCovariantNear (ρ a) (σ a) (F a q) 0)
     {f₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D' → W') →ₗ[ℂ] (D'' → U')}
-    (hf₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+    (hf₀ : IsTorusSymbolOn l K R L (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
       ((e a).extendHom (e' a) (F a q 0 : V a →ₗ[ℝ] W a))) fun p' _ ↦ f₀ p')
-    (hg₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c' a) (c'' a) (planeWave q')
+    (hg₀ : IsTorusSymbolOn l K R L (fun a q' q ↦ blochFibre (c' a) (c'' a) (planeWave q')
       ((e' a).extendHom (e'' a) (Γ a q 0 : W a →ₗ[ℝ] U a))) fun p' _ ↦ g₀ p') :
-    IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q')
+    IsTorusSymbolOn l K R L (fun a q' q ↦ blochFibre (c a) (c'' a) (planeWave q')
       ((e a).extendHom (e'' a) ((Γ a q 0).comp (F a q 0) : V a →ₗ[ℝ] U a)))
       fun p' _ ↦ g₀ p' ∘ₗ f₀ p' :=
   (blochFibre_comp_of_isIntertwiningMap

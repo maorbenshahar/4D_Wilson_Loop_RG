@@ -25,7 +25,7 @@ rules are those of the covariant families with the rules of the symbols of the v
 ## Main statements
 
 * `IsCovariantFamilyAlong.comp`: `z ↦ Γ(z) F(z)` has the symbol `g₀(p') f₀(p')` at `0`
-  (`IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`).
+  (`IsTorusSymbolOn.blochFibre_extendHom_comp_zero`).
 * `IsCovariantFamilyAlong.inverse`, `IsCovariantFamilyAlong.ringInverse`: `z ↦ A(z)⁻¹`, given the
   symbol at `0` of the inverses.
 * `IsCovariantFamilyAlong.add_const`, `.add`, `.neg`, `.sub`, `.const_sub`: sums with constants
@@ -310,7 +310,7 @@ variable {D D' D'' V' W' U' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommG
 /-- **The rule for composites** (Supplement `S-eq:vertex-symbols`, `S-sec:symbols`): if `F` and
 `Γ` are covariant families with the symbols `f₀` and `g₀` at `0`, then `z ↦ Γ(z) F(z)` is a
 covariant family with the symbol `g₀(p') f₀(p')` at `0`
-(`IsTorusSymbolAlong.blochFibre_extendHom_comp_zero`). -/
+(`IsTorusSymbolOn.blochFibre_extendHom_comp_zero`). -/
 theorem IsCovariantFamilyAlong.comp [FiniteDimensional ℂ W'] [FiniteDimensional ℂ U'] [Finite D']
     [Finite D''] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
     [IsModuleTopology ℂ ((D' → W') →ₗ[ℂ] (D'' → U'))]
@@ -327,7 +327,7 @@ theorem IsCovariantFamilyAlong.comp [FiniteDimensional ℂ W'] [FiniteDimensiona
   isCovariantNear := (hΓ.isCovariantNear.and hF.isCovariantNear).mono fun _ h q ↦
     (h.1 q).comp (h.2 q)
   contDiffAt := (hΓ.contDiffAt.and hF.contDiffAt).mono fun _ h q ↦ (h.1 q).clm_comp (h.2 q)
-  symbol_zero := IsTorusSymbolAlong.blochFibre_extendHom_comp_zero hF.isComplexification_left
+  symbol_zero := IsTorusSymbolOn.blochFibre_extendHom_comp_zero hF.isComplexification_left
     hF.isComplexification_right hF.isCovariantNear hF.symbol_zero hΓ.symbol_zero
 
 end Comp
