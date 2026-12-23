@@ -100,6 +100,7 @@ import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
 import CoreLean.WilsonLoop.Core.BilinearBlochSymbolApply
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
+import CoreLean.WilsonLoop.Core.BlochHessianDefect
 import CoreLean.WilsonLoop.Core.BlochLevelZero
 import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
@@ -1938,6 +1939,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ConstrainedMinimiser
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartExpect
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartSubtype
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IntertwiningPseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Invariants
