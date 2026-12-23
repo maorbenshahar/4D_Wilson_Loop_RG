@@ -210,30 +210,38 @@ theorem IsFreeLocal.glue_mem_boxCriticalGraph (hloc : P.IsFreeLocal 𝔱 n hn Z)
   rw [GField.glue_of_mem hbB]
   exact htree b hb
 
-/-- **The background `V^r_Λ` on the bonds with an end in `Λ` reads the field on the bonds in `Z`
-only** (Core, `def:box-background`(iii) with `sec:free-data`), if these bonds lie in `Z`: two
-fields which agree on the bonds in `Z` have critical small extensions equal to `1` on `G_r` which
-correspond by keeping the values on the bonds of the box, so that `V^r_Λ` is defined at both or at
-neither, and where it is not it is the field itself. -/
-theorem IsFreeLocal.boxBackground_congr (hloc : P.IsFreeLocal 𝔱 n hn Z)
-    (hΛ : C.bondsMeeting n hn Λ ⊆ C.bondsWithin n hn Z) {V V' : GField G (C.cellNum n)}
-    (hV : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V')
-    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ C.bondsMeeting n hn Λ) :
-    P.boxBackground 𝔱 n hn Z Λ s h V b.1 b.2 = P.boxBackground 𝔱 n hn Z Λ s h V' b.1 b.2 := by
+/-- **The domain of the background `V^r_Λ` reads the field on the bonds in `Z` only** (Core,
+`def:box-background`(iii) with `sec:free-data`): the critical small extensions equal to `1` on `G_r`
+of two fields which agree on these bonds correspond by keeping the values on the bonds of the
+box. -/
+theorem IsFreeLocal.hasBoxBackground_congr (hloc : P.IsFreeLocal 𝔱 n hn Z)
+    {V V' : GField G (C.cellNum n)}
+    (hV : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V') :
+    P.HasBoxBackground 𝔱 n hn Z Λ s h V ↔ P.HasBoxBackground 𝔱 n hn Z Λ s h V' := by
   set B := C.bondsMeeting n hn Λ
   have back {V V' W' : GField G (C.cellNum n)}
       (hW' : (V', W') ∈ P.boxCriticalGraph 𝔱 n hn Z Λ s h) :
       GField.glue B (GField.restrict B (GField.glue B (GField.restrict B W') V)) V' = W' := by
     rw [GField.restrict_glue]
     exact GField.glue_restrict_of_mem_extensions hW'.1.1.1
-  have hiff : P.HasBoxBackground 𝔱 n hn Z Λ s h V ↔ P.HasBoxBackground 𝔱 n hn Z Λ s h V' := by
-    have one {V V' : GField G (C.cellNum n)}
-        (hV : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V')
-        (H : P.HasBoxBackground 𝔱 n hn Z Λ s h V) : P.HasBoxBackground 𝔱 n hn Z Λ s h V' := by
-      obtain ⟨W, hW, huniq⟩ := H
-      refine ⟨_, hloc.glue_mem_boxCriticalGraph hV hW, fun W' hW' ↦ ?_⟩
-      rw [← huniq _ (hloc.glue_mem_boxCriticalGraph hV.symm hW'), back hW']
-    exact ⟨one hV, one hV.symm⟩
+  have one {V V' : GField G (C.cellNum n)}
+      (hV : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V')
+      (H : P.HasBoxBackground 𝔱 n hn Z Λ s h V) : P.HasBoxBackground 𝔱 n hn Z Λ s h V' := by
+    obtain ⟨W, hW, huniq⟩ := H
+    refine ⟨_, hloc.glue_mem_boxCriticalGraph hV hW, fun W' hW' ↦ ?_⟩
+    rw [← huniq _ (hloc.glue_mem_boxCriticalGraph hV.symm hW'), back hW']
+  exact ⟨one hV, one hV.symm⟩
+
+/-- **The background `V^r_Λ` on the bonds with an end in `Λ` reads the field on the bonds in `Z`
+only** (Core, `def:box-background`(iii) with `sec:free-data`), if these bonds lie in `Z`: it is
+defined at both of two fields which agree on the bonds in `Z` or at neither
+(`hasBoxBackground_congr`), and where it is not it is the field itself. -/
+theorem IsFreeLocal.boxBackground_congr (hloc : P.IsFreeLocal 𝔱 n hn Z)
+    (hΛ : C.bondsMeeting n hn Λ ⊆ C.bondsWithin n hn Z) {V V' : GField G (C.cellNum n)}
+    (hV : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) V V')
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ C.bondsMeeting n hn Λ) :
+    P.boxBackground 𝔱 n hn Z Λ s h V b.1 b.2 = P.boxBackground 𝔱 n hn Z Λ s h V' b.1 b.2 := by
+  have hiff := hloc.hasBoxBackground_congr (Λ := Λ) (s := s) (h := h) hV
   by_cases H : P.HasBoxBackground 𝔱 n hn Z Λ s h V
   · rw [boxBackground_eq_of_mem (hiff.1 H)
       (hloc.glue_mem_boxCriticalGraph hV (boxBackground_spec H)),
@@ -363,9 +371,10 @@ theorem boxWeight_congr {W W' : GField G (C.cellNum n)}
       bondDeviation W' (ℓ.boxBackgroundAt P X 𝔫 R s W') b := fun b hb ↦ by
     rw [bondDeviation, bondDeviation, (hbond b hb).1, (hbond b hb).2]
   have hdef : ℓ.IsBoxWeightDefined P X 𝔫 R s W ↔ ℓ.IsBoxWeightDefined P X 𝔫 R s W' := by
-    rw [IsBoxWeightDefined, IsBoxWeightDefined, CubeTestParams.IsBoxWeightDefined,
-      CubeTestParams.IsBoxWeightDefined, hloc.isFreeDefined_congr h]
-    exact and_congr_left' (forall₂_congr fun b hb ↦ by rw [hdev b hb])
+    rw [IsBoxWeightDefined, IsBoxWeightDefined, CubeTestParams.isBoxWeightDefined_iff,
+      CubeTestParams.isBoxWeightDefined_iff, hloc.isFreeDefined_congr h,
+      hloc.hasBoxBackground_congr h]
+    exact and_congr_right' (and_congr_left' (forall₂_congr fun b hb ↦ by rw [hdev b hb]))
   have hcut : ℓ.boxWeightCutoff P X 𝔫 R s W = ℓ.boxWeightCutoff P X 𝔫 R s W' :=
     prod_congr rfl fun b hb ↦ by
       have h2 := (hbond b hb).2

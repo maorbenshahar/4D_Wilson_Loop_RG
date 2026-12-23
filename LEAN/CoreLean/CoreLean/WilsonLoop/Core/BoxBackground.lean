@@ -52,13 +52,14 @@ the box, the closed graph of the box problem with its Borel observables, proves
 
 * `CoreLean.WilsonLoop.CubeTestParams.boxBackground_spec`, `boxBackground_eq_of_mem`,
   `boxBackground_mem_extensions`: `V^r_Λ` is the critical small extension equal to `1` on `G_r`
-  where there is exactly one; it extends `V_n`.  `CubeTestParams.boxBackground_glue`: it is a
-  function of the outer field.
+  where there is exactly one; it extends `V_n`.  `CubeTestParams.boxBackground_glue`,
+  `hasBoxBackground_glue`: it and its domain read the outer field only.
 * `CoreLean.WilsonLoop.CubeTestParams.HasFreeCriticalOrbit.hasBoxBackground`,
   `HasFreeCriticalOrbit.hasBoxBackground_of_eq_box`, `BoxBackgroundProperty.hasBoxBackground`:
   where the critical orbit exists there is exactly one (the remark after `def:box-background`).
-* `CoreLean.WilsonLoop.CubeTestParams.measurable_boxBackground_of_isClosed`: `V^r_Λ` is a Borel
-  function of the field if the critical small fields form a closed set (`criticalSmallSet`,
+* `CoreLean.WilsonLoop.CubeTestParams.measurable_boxBackground_of_isClosed`,
+  `measurableSet_hasBoxBackground_of_isClosed`: `V^r_Λ` is a Borel function of the field, with a
+  Borel domain, if the critical small fields form a closed set (`criticalSmallSet`,
   `isClosed_boxCriticalGraph`).
 * `CoreLean.WilsonLoop.CubeTestParams.boxTest_le`, `boxTest_eq_top`,
   `exists_isFreeDefined_of_boxTestFactor_ne_zero`: the infimum which defines `f_{n,Λ}`.
@@ -239,6 +240,11 @@ theorem boxMinimiser_eq_of_mem_extensions (hV : P.HasBoxBackground 𝔱 n hn Z �
     P.boxMinimiser 𝔱 n hn Z Λ s h W = P.boxMinimiser 𝔱 n hn Z Λ s h V := by
   rw [boxMinimiser, boxMinimiser, boxBackground_eq_of_mem_extensions hV he]
 
+/-- **The domain of `V^r_Λ` reads the outer field only** (Core, `def:box-background`(iii)). -/
+theorem hasBoxBackground_glue {v : C.bondsMeeting n hn Λ → G.carrier} :
+    P.HasBoxBackground 𝔱 n hn Z Λ s h (GField.glue _ v V) ↔ P.HasBoxBackground 𝔱 n hn Z Λ s h V :=
+  hasBoxBackground_iff_of_mem_extensions (GField.glue_mem_extensions _ v V)
+
 /-- **`V^r_Λ` is a function of the outer field** (Core, `def:box-background`(iii)), where it is
 defined: its critical small extensions are those of every field which agrees with `V` off the
 bonds with an end in `Λ`. -/
@@ -291,6 +297,14 @@ theorem isClosed_boxCriticalGraph (hcrit : IsClosed (P.criticalSmallSet 𝔱 n h
   rw [e]
   exact (GField.isClosed_setOf_mem_extensions _).inter
     ((hcrit.inter htree).preimage continuous_snd)
+
+variable (P 𝔱 n hn Z Λ s h) in
+/-- **The set where `V^r_Λ` is defined is Borel** if the critical small fields form a closed set
+(`measurableSet_setOf_existsUnique_of_isClosed`). -/
+theorem measurableSet_hasBoxBackground_of_isClosed
+    (hcrit : IsClosed (P.criticalSmallSet 𝔱 n hn Z Λ s)) :
+    MeasurableSet {V | P.HasBoxBackground 𝔱 n hn Z Λ s h V} :=
+  measurableSet_setOf_existsUnique_of_isClosed (P.isClosed_boxCriticalGraph 𝔱 n hn Z Λ s h hcrit)
 
 variable (P 𝔱 n hn Z Λ s h) in
 /-- **`V^r_Λ` is a Borel function of the field** if the critical small fields form a closed set
