@@ -37,8 +37,10 @@ text after `lem:r-integrals`), whatever the fields integrated over are.
   no end in `Ω_{j+1}`, the bonds of the layer `j` among them.  On the others the label does not read
   it, and the state of a term has arbitrary values there.  Such a bond meets exactly one component,
   since `Z_n` contains the complement of `Ω_{j+1}`.  The outer variables are asked to be local at
-  every bond: at one which meets no component they do not depend on the field of the term (they are
-  `0` there: the outer variables live in `Z_n`).
+  every bond: so at one which meets no component they do not depend on the field of the term.  This
+  holds for the present terms, whose steps write no outer variable.  Once a step writes `A'_n` into
+  the entry `n + 1` of the fluctuation fields, the bonds on which `A'_n` lives have to meet a
+  component of the new label, for which `Ω_{n+1} \ Λ_{n+1} ⊂ Z_{n+1}` is needed.
 * **The layer `n`** is the block field (`StateLocal.data_self`, `HasAveragedData.data_self`), which
   on the bonds of a component reads its fields only
   (`ComponentForm.toBlock_eq_of_mem_componentBonds`) and is Haar distributed on the others.
@@ -81,8 +83,20 @@ which a bond `b` of `T^{(j)}` meets,
 * the data of the layer `j < n` agree at `b`, if `b` has no end in `Ω_{j+1}`;
 * the outer variables `A'_j` agree at `b`.
 
-It is **an assumption** on the terms of a density, as `StateLocal` is, which the Core takes tacitly;
-it holds for the term of `ϱ₀`, and the steps and the operation `𝐑` keep it. -/
+It is **an assumption** on the terms of a density, as `StateLocal` is, which the Core takes tacitly.
+It holds for the term of `ϱ₀` (`Density.componentLocal_initialTerm`); a step keeps it
+(`Density.componentLocal_stepComponentForm`), and so does the term of `𝐑` with the first class
+integrated out (`ROperationData.componentLocal_rCoreForm`, `Core/RIntegratedHistory.lean`).  The
+present `CoreTerm.rOperationCoreTerm` is not shown to keep it.
+
+**It is a debt**: along the run of a history nothing supplies it, since the component forms of the
+step data are asked to be `StateLocal` only (`Density.StepData.IsConstruction.stateLocal`), and the
+terms of the run are shown to have forms with that property only
+(`exists_stateLocal_componentForm_historyDensity`, `Proof/HistoryDensity.lean`).  The way to remove
+it, once the operation is defined through `ROperationData.rCoreTerm`: a field `componentLocal` of
+`Density.StepData.IsConstruction` next to `stateLocal`; the statement along the run with
+`∃ f, f.StateLocal ∧ f.ComponentLocal`, which supplies the field; and for `𝐑` the statement
+`CoreTerm.RKeepsStateLocal` with both properties. -/
 structure ComponentLocal : Prop where
   /-- The datum of the layer `j < n` at a bond off `Ω_{j+1}` reads the fields of the component which
   the bond meets only. -/
