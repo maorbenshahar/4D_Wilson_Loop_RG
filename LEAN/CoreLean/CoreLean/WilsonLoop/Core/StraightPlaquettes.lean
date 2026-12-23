@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.AveragesRegularData
+import CoreLean.WilsonLoop.Core.CellsOn
 import CoreLean.WilsonLoop.Core.FreeData
 
 /-!
@@ -18,8 +19,6 @@ proves it.
   grid of cubes is trivial, or its four corners lie in four cubes, the corners of a plaquette of
   `V`, and it is that plaquette of `V`.
 * `CoreLean.WilsonLoop.plaqDev_gridExt_le`: so its plaquettes are bounded by those of `V`.
-* `CoreLean.WilsonLoop.Scales.cubeOf_cellsOn`: the block `B^j(y)` of a point of `T^{(i)}`, read
-  on the fine lattice.
 * `CoreLean.WilsonLoop.Scales.PlaqSmallOn.isRegularData_averages_straightExt`,
   `CoreLean.WilsonLoop.Scales.PlaqSmallOn.isRegularData_cubeData`: if the plaquettes of `V` in a
   union `W` of cells of `T^{(n)}` are at most `ε`, the averages of the straight extension of `V`
@@ -144,19 +143,6 @@ section Averages
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
   {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
-
-omit [CompactSpace G.carrier] in
-/-- **The block `B^j(y)` which contains a point of `T^{(i)}`**, `i ≤ j`: the cube of
-`Scales.cellsOn` of a point is the cell of `T^{(j)}` of its centre on the fine lattice. -/
-theorem Scales.cubeOf_cellsOn {i j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k) (y : Site (S.cellNum i)) :
-    (S.cellsOn hij hj).cubeOf y =
-      (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre y) := by
-  refine Eq.trans ?_ (CubeGrid.cubeOf_centre_eq_parent (g := S.cells i (hij.trans hj))
-    (G := S.cells j hj) (Scales.grid_side_dvd _ _ hij) y).symm
-  funext μ
-  simp only [CubeGrid.cubeOf, CubeGrid.parent, Scales.cellsOn, CubeGrid.coarsen, CubeGrid.cast,
-    Scales.cells_side, Nat.pow_div hij S.L_pos]
-  rfl
 
 variable {n : ℕ} {hn : n ≤ S.k} {W : Finset (Site S.size)} {V : GField G (S.cellNum n)} {ε : ℝ}
 

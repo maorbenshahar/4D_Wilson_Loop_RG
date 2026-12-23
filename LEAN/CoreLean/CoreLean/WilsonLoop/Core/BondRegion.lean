@@ -1,9 +1,8 @@
-import CoreLean.WilsonLoop.Core.ArcIndex
+import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.MinimalSequence
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
+import CoreLean.WilsonLoop.Core.PlaquetteBound
 import CoreLean.WilsonLoop.Core.RegionBounds
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
-import CoreLean.WilsonLoop.Proof.PlaquetteTest
+import CoreLean.WilsonLoop.Core.RegionCells
 
 /-!
 # The region of a bond in integer coordinates
@@ -43,12 +42,18 @@ are `0` or `e_μ`.
   corners in `bondCells`.
 * `Scales.PlaqLeOnBlocks.plaqLeOnRegion`, `Scales.NormLeOnBlocks.normLeOnRegion`: the bounds on the
   blocks give the hypotheses of upstream's regional theorems (`PlaqLeOnRegion`, `NormLeOnRegion`).
+* `Scales.plaqLeOnBlocks_iff_plaqBoundHS` identifies the plaquette hypothesis on the blocks
+  with upstream's Hilbert–Schmidt bound for every `α`.
 * `Scales.plaqLeOnBlocks_iff`, `Scales.plaqLeOnBlocks_iff_forall_mem_plaquettesIn`,
   `Scales.normLeOnBlocks_spacing_smul_iff`: the bounds on the blocks in the units of the Core,
   `|U(∂p) - 1| ≤ α (a₀/a_n)²` for the plaquettes of the blocks and `a_n ‖A‖ ≤ t` for the exponent
   `a₀ A` of a move.
 
 ## Implementation notes
+
+The characterisation of `bondCells` specialises `Scales.mem_pointsIn_bondCells_iff_exists_img`
+in `Core/RegionCells.lean` to the fine lattice. That file also covers every intermediate order
+and the four corner cells of a plaquette.
 
 For the lattices of a sequence of domains upstream has the inclusion of the region in the blocks:
 `RetainedUnit.img_mem_of_blocks` for the blocks `blockN` of the ends of the bond, closed balls of
@@ -79,40 +84,8 @@ the arcs `e_μ`, of side `(2h + 1)^n`. -/
 theorem rg_iff_arcIdx {μ : Fin 4} {x : Fin 4 → ℤ} : Rg h n μ 0 x ↔
     (∀ σ, arcIdx ((2 * h + 1) ^ n) (x σ) = 0) ∨
       ∀ σ, arcIdx ((2 * h + 1) ^ n) (x σ) = (Pi.single μ 1 : Fin 4 → ℤ) σ := by
-  have hodd : Odd ((2 * h + 1) ^ n) := (odd_two_mul_add_one h).pow
-  have hL : Lz h ^ n = (((2 * h + 1) ^ n : ℕ) : ℤ) := by rw [Lz_nat, Nat.cast_pow]
-  have hM : (0 : ℤ) < Lz h ^ n := hL ▸ by exact_mod_cast hodd.pos
-  have h2 : 2 * Hw h n 0 = Lz h ^ n - 1 := by simpa using two_Hw h n 0
-  have hH : (Lz h ^ n - 1) / 2 = Hw h n 0 := by omega
-  simp only [Rg, RegularAverages.InR, or_self, arcIdx_eq_iff hodd, ← hL, hH]
-  constructor
-  · intro hx
-    have hσ : ∀ σ, σ ≠ μ → |x σ| ≤ Hw h n 0 := fun σ hσ ↦ abs_le.2 (by simpa [hσ] using hx σ)
-    have hμ := hx μ
-    rw [ite_eq_left rfl] at hμ
-    rcases le_or_gt (x μ) (Hw h n 0) with h0 | h0
-    · refine Or.inl fun σ ↦ ?_
-      rw [mul_zero, sub_zero]
-      rcases eq_or_ne σ μ with rfl | hne
-      · exact abs_le.2 ⟨hμ.1, h0⟩
-      · exact hσ σ hne
-    · refine Or.inr fun σ ↦ ?_
-      rcases eq_or_ne σ μ with rfl | hne
-      · rw [Pi.single_eq_same, mul_one]
-        exact abs_le.2 ⟨by linarith, by linarith⟩
-      · rw [Pi.single_eq_of_ne hne, mul_zero, sub_zero]
-        exact hσ σ hne
-  · rintro (hx | hx) σ <;> have hσ := abs_le.1 (hx σ) <;> rcases eq_or_ne σ μ with rfl | hne
-    · rw [ite_eq_left rfl]
-      constructor <;> linarith
-    · rw [ite_eq_right hne]
-      constructor <;> linarith
-    · rw [Pi.single_eq_same] at hσ
-      rw [ite_eq_left rfl]
-      constructor <;> linarith
-    · rw [Pi.single_eq_of_ne hne] at hσ
-      rw [ite_eq_right hne]
-      constructor <;> linarith
+  have hx : BoxGeometry.Lat (Lz h) 0 x := fun _ ↦ by simp
+  simpa [qt, funext_iff] using (inR_iff_arcIdx (μ := μ) (ν := μ) (Nat.zero_le n) hx)
 
 /-- The point `e_μ` lies in the region of a bond in the direction `μ`. -/
 theorem rg_single (μ : Fin 4) : Rg h n μ 0 (Pi.single μ 1) := by
@@ -134,10 +107,6 @@ open MultiscaleAverages LevelsBridge AxialStraightLattice RegularAverages Relati
 namespace Scales
 
 variable (S : Scales) {n : ℕ}
-
-/-- Upstream's integer `Lz h = 2h + 1` is `L` for the half-width `h` of the blocks. -/
-theorem Lz_blockRadius : Lz S.blockRadius = (S.L : ℤ) := by
-  rw [Lz_nat, ← S.L_eq_two_mul_blockRadius_add_one]
 
 /-! ### The sites at an offset from the centre of a cell -/
 
@@ -186,9 +155,9 @@ is the site at the offset `x` from the centre of the cell of `y`, along `size = 
 theorem img_baseOf_eq_cast_offsetSite (y : Site (S.cellNum n)) (x : Fin 4 → ℤ) :
     img S.blockRadius (baseOf S.blockRadius S.mT S.k (fun σ ↦ ((y σ).val : ℤ)) n 0) 0 x =
       (S.offsetSite hn y x).cast S.size_eq_nn := by
-  rw [show S.offsetSite hn y x = _ from funext (S.offsetSite_apply hn y x), Site.cast_intCast]
-  funext σ
-  simp [img, LatticePaths.ofs, qt, baseOf, S.Lz_blockRadius]
+  have hx : qt S.blockRadius 0 x = x := qt_eq (by simp)
+  simpa only [img, hx] using!
+    S.img_baseOf_eq_cast_img (Nat.zero_le n) hn y x
 
 /-! ### The region of a bond -/
 
@@ -205,26 +174,14 @@ at an offset `x` from the centre of the cell of `y` with `x` in the region `Rg h
 theorem mem_bondCells_iff_exists_offsetSite {μ : Fin 4} {y : Site (S.cellNum n)}
     {z : Site S.size} : z ∈ S.bondCells hn (μ, y) ↔
       ∃ x, Rg S.blockRadius n μ 0 x ∧ S.offsetSite hn y x = z := by
-  have hunit : ∀ σ, (unit (S.cellNum n) μ) σ =
-      (((Pi.single μ 1 : Fin 4 → ℤ) σ : ℤ) : ZMod (S.cellNum n)) := fun σ ↦ by
-    simp only [unit, Pi.single_apply]
-    split_ifs <;> simp
-  rw [mem_bondCells]
-  constructor
-  · rintro (h | h)
-    · obtain ⟨x, hx, rfl⟩ := (S.cells n hn).exists_ofs_centre_eq (y := y) (z := z) (δ := 0)
-        (h.trans (funext fun _ ↦
-          (add_zero _).symm.trans (congrArg _ Int.cast_zero.symm)))
-      exact ⟨x, S.rg_iff_arcIdx.2 (Or.inl hx), rfl⟩
-    · obtain ⟨x, hx, rfl⟩ := (S.cells n hn).exists_ofs_centre_eq (y := y) (z := z)
-        (δ := Pi.single μ 1)
-        (h.trans (funext fun σ ↦ congrArg (y σ + ·) (hunit σ)))
-      exact ⟨x, S.rg_iff_arcIdx.2 (Or.inr hx), rfl⟩
-  · rintro ⟨x, hx, rfl⟩
-    rw [cubeOf_offsetSite]
-    refine (S.rg_iff_arcIdx.1 hx).imp (fun h ↦ ?_) fun h ↦ ?_
-    · exact funext fun σ ↦ by simp [h]
-    · exact funext fun σ ↦ by rw [h, Pi.add_apply, hunit]
+  have e := S.mem_pointsIn_bondCells_iff_exists_img (Nat.zero_le n) hn (μ := μ) (y := y)
+    (z := z.cast S.cellNum_zero.symm)
+  refine Iff.trans ?_ (e.trans ?_)
+  · exact (CubeGrid.mem_pointsIn.trans
+      (iff_of_eq (congrArg (· ∈ S.bondCells hn (μ, y)) (S.centre_cells_zero_cast z)))).symm
+  · refine exists_congr fun x ↦ ?_
+    rw [S.img_baseOf_eq_cast_offsetSite hn, Site.cast_cast, Site.cast_inj]
+    exact and_iff_right (fun _ ↦ by simp)
 
 variable {hn} {μ : Fin 4} {y : Site (S.cellNum n)}
 
@@ -292,6 +249,14 @@ theorem plaqLeOnBlocks_iff {G : GaugeGroup N} {U : GField G S.size} {α : ℝ}
   simp only [PlaqLeOnBlocks, eq_inv_of_mul_eq_one_left (S.spacing_zero_div_sq_mul_pow n),
     ← div_eq_mul_inv, le_div_iff₀ hL]
 
+/-- The two-block hypothesis of the Core (`prop:regular-averages`, `cor:axial-straight`)
+is upstream's Hilbert–Schmidt bound on the same set of sites, for every real `α`. -/
+theorem plaqLeOnBlocks_iff_plaqBoundHS {G : GaugeGroup N} {U : GField G S.size}
+    {α : ℝ} {b : Fin 4 × Site (S.cellNum n)} :
+    S.PlaqLeOnBlocks hn b U α ↔ BlockHolonomies.PlaqBoundHS U.toConfig
+      (S.bondCells hn b : Set (Site S.size)) (α * (S.spacing 0 / S.spacing n) ^ 2) :=
+  plaqLeOnBlocks_iff.trans plaqBoundHS_toConfig_iff_forall_plaqCorners_subset.symm
+
 /-- The bound of the plaquettes on the blocks as a bound on `plaquettesIn`, which has the plaquettes
 `(x, ν, κ)` with `ν < κ`.  `PlaqLeOnBlocks` is on all the pairs `ν`, `κ`, among them the degenerate
 ones `ν = κ`, for which `α ≥ 0` is used. -/
@@ -299,8 +264,7 @@ theorem plaqLeOnBlocks_iff_forall_mem_plaquettesIn {G : GaugeGroup N} {U : GFiel
     {α : ℝ} {b : Fin 4 × Site (S.cellNum n)} (hα : 0 ≤ α) :
     S.PlaqLeOnBlocks hn b U α ↔ ∀ p ∈ plaquettesIn (S.bondCells hn b),
       (plaqDev U p : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2 :=
-  plaqLeOnBlocks_iff.trans ⟨fun h p hp ↦ h p.1 p.2.1 p.2.2 (mem_plaquettesIn.1 hp).2,
-    fun h _ _ _ hx ↦ plaqDev_le_of_forall_mem_plaquettesIn (by positivity) h hx⟩
+  plaqLeOnBlocks_iff_plaqBoundHS.trans (plaqBoundHS_toConfig_iff (by positivity))
 
 /-- **The bound of a form in the units of the Core** (`prop:relative-average-order`): for the
 exponent `a₀ A` of the move `e^{ia₀A}`, `NormLeOnBlocks` says that `a_n ‖A‖ ≤ t` on the bonds with
@@ -309,10 +273,8 @@ theorem normLeOnBlocks_spacing_smul_iff {A : Form1 N S.size} {t : ℝ}
     {b : Fin 4 × Site (S.cellNum n)} :
     S.NormLeOnBlocks hn b ((S.spacing 0 : ℂ) • A) t ↔ ∀ ν x, x ∈ S.bondCells hn b →
       x + unit _ ν ∈ S.bondCells hn b → S.spacing n * ‖A ν x‖ ≤ t := by
-  have h : (S.L : ℝ) ^ n * S.spacing 0 = S.spacing n := by
-    simpa using ((div_eq_iff (S.spacing_pos 0).ne').1 (S.spacing_div_spacing n 0)).symm
   simp only [NormLeOnBlocks, Pi.smul_apply, norm_smul, Complex.norm_real,
-    Real.norm_of_nonneg (S.spacing_pos 0).le, ← mul_assoc, h]
+    Real.norm_of_nonneg (S.spacing_pos 0).le, ← mul_assoc, ← S.spacing_eq_pow_mul n]
 
 /-- A bound of the plaquettes on the blocks gives every larger one. -/
 theorem PlaqLeOnBlocks.mono {G : GaugeGroup N} {U : GField G S.size} {α α' : ℝ}
