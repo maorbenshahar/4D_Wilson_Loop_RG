@@ -88,7 +88,7 @@ With `V^{(m)}` the data of the `m`-th sequence and `V^{(m+1)}` those formed from
 * **Total functions.**  The Core defines each function "to be zero where a field or a
   configuration which enters it is not defined" (`def:r-operation`(i)).  The minimisers are total,
   with a junk value off regular data (in their measurable form, `measurableAxialMinimiser`, which
-  is the minimiser under the hypotheses of `thm:minimiser`); the functions which read
+  is the minimiser under `DomainSeq.MinimiserUniquenessHyp`). The functions which read
   `U^{(m+1)}_{n,X}` are set to zero where it is not defined (`IsStageRegular` of the new data):
   `χ'_j` (`stageDeviationTest_of_not_isStageRegular`) and `B_j`, hence `χ'^{(j)}`, `ψ_j` and
   `𝗀_j ψ_j` (`stageTestFactor_of_not_isStageRegular`, `stageWeight_of_not_isStageRegular`), and
@@ -447,7 +447,7 @@ def stageGaugeAverage (m : ℕ) (hm : P.oldOrder n + m < n) (W : Data G C.toScal
 /-! ### Their values -/
 
 /-- **`V^{(j)}_X` is the field `evaluationField` of the localised problem** of the next sequence
-under the hypotheses of `thm:minimiser` on it (`stageMinimiser_eq`). -/
+under `DomainSeq.MinimiserUniquenessHyp` on it (`stageMinimiser_eq`). -/
 theorem stageReferenceField_eq_evaluationField [NeZero N] {m : ℕ} (hm : P.oldOrder n + m < n)
     {B₃ : ℝ} (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MinimiserCollar
 import CoreLean.WilsonLoop.Core.NewDataConstant
 
 /-!
@@ -89,23 +90,17 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 
 /-- **Uniqueness and continuity up to gauge at the numbers of `thm:minimiser`.**
 For every sequence which fits these numbers and every support, `IsMinimalOrbit` supplies
-`MinimalOrbit`. The support provides both containment conditions and the collar of
-`prop:constraint-chart`(v). The numerical bounds follow from `MinimiserConstants.Fits` and
-`MinimiserConstants`. -/
+`MinimalOrbit`. The support gives the collar of `prop:constraint-chart`(v). Together with
+`4L ≤ RM` this gives both containments for uniqueness (`DomainSeq.MinimiserHyp.of_collar`).
+The numerical bounds follow from `MinimiserConstants.Fits` and `MinimiserConstants`. -/
 theorem IsMinimalOrbit.minimiserHyp (h : K.IsMinimalOrbit hr hG) {S : Scales} {e : ℕ}
     {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} (hK : K.Fits D)
     {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
-    D.MinimiserHyp hr W.sites hG K.a₀v K.a₁v K.B₃ where
-  two_mul_L_le := hK.two_mul_L_le
-  containsLayerBlocks := W.containsLayerBlocks hK.two_mul_L_le hK.two_le_R₂_mul
-  containsΩOneBonds := W.containsΩOneBonds K.R₂_pos
-  minimalOrbit := h.minimalOrbit hK W
-  a₁v_nonneg := K.a₁v_pos.le
-  a₀v_nonneg := K.a₀v_pos.le
-  a₀v_le := hK.a₀v_le_regAvgSmallConst
-  four_mul_L_le := hK.four_mul_L_le
-  mem_of_dinf_le_two_mul _ _ := W.mem_of_dinf_le_two_mul hK.two_le_R₂_mul
-  B₃_mul_a₁v_le_criticalMarginConst := hK.L_eq ▸ K.B₃_mul_a₁v_le_criticalMarginConst
+    D.MinimiserHyp hr W.sites hG K.a₀v K.a₁v K.B₃ :=
+  DomainSeq.MinimiserHyp.of_collar hK.four_mul_L_le
+    (fun _ _ ↦ W.mem_of_dinf_le_two_mul hK.two_le_R₂_mul) (h.minimalOrbit hK W)
+    K.a₁v_pos.le K.a₀v_pos.le hK.a₀v_le_regAvgSmallConst
+    (hK.L_eq ▸ K.B₃_mul_a₁v_le_criticalMarginConst)
 
 /-- **The minimiser is a Borel function of the data at the numbers of `thm:minimiser`**, on every
 support of every sequence which fits them. -/

@@ -335,7 +335,7 @@ theorem continuous_stageLocalData_stageNewData (V : Data G C.toScales) {i : ℕ}
 
 /-- **The reference field `V^ref_W` of a stage is formed from the axial minimiser**
 (`evaluationReference`; Core, `def:preparatory-tests`(iii)) of the sequence of `U^{(m+1)}_{n,X}` for
-its data, under the hypotheses of `thm:minimiser` on the localised sequence. -/
+its data, under `DomainSeq.MinimiserUniquenessHyp` on the localised sequence. -/
 theorem stageReference_eq_evaluationReference [NeZero N] {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)

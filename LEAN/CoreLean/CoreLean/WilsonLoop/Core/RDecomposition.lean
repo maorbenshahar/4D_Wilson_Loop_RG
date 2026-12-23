@@ -27,10 +27,10 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.IsRDecompositionSetting`: the hypotheses of `lem:r-decomposition` on
-  the small and old components of a label, `Label.IsSmallOld.RDecompositionSetting` in each:
-  those of `thm:minimiser` on the localised sequences of the stages, and the measurability of the
-  factor of the box.  The first hold in the setting of `thm:minimiser` for the tests
-  (`HistoryTests.MinimiserSetting.isRDecompositionSetting`).
+  the small and old components of a label. In each component,
+  `Label.IsSmallOld.RDecompositionSetting` combines the uniqueness and covariance hypotheses on
+  the localised stage sequences with measurability of the box factor. In the test setting only
+  measurability remains to be supplied (`HistoryTests.MinimiserSetting.isRDecompositionSetting`).
 
 ## Main statements
 
@@ -58,7 +58,7 @@ groups `𝒢_i`, is `Label.IsSmallOld.stageGaugeAverage_mem_Icc`,
   (`ExpansionTerm.integrable_smul_comp_toBlock`); the image measures follow for the positive terms.
 * **The hypotheses.**  (ii) of `lem:stage-invariance` is the hypothesis
   `CoreTerm.IsStagesGaugeInvariant` (the action of `𝒢_j` on the fields of a term is not defined in
-  Lean; deviation ledger #477).  The hypotheses of `thm:minimiser` on the stages (#817) and
+  Lean; deviation ledger #477). The uniqueness and covariance hypotheses on the stages (#817) and
   the measurability of the factor of the box (#629) are bundled in
   `Label.IsSmallOld.RDecompositionSetting`, in each component, and `Label.IsRDecompositionSetting`
   for all of them.  The invariance of the factors of the other components is proved
@@ -92,9 +92,9 @@ variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] 
 
 /-- **The hypotheses of `lem:r-decomposition` on the small and old components of a label** (Core):
 `IsSmallOld.RDecompositionSetting` in every small and old component `X`, with the isometry `r X`
-and the number `s` of its box, and one constant `B₃` of `thm:minimiser` (Core, l.5611): the
-hypotheses of `thm:minimiser` on the stages (deviation ledger #817) and the measurability of the
-factor of the box (#629). -/
+and the number `s` of its box, and one constant `B₃` of `thm:minimiser`. This requires
+`IsSmallOld.StagesMinimal` for uniqueness and covariance (deviation ledger #817) and
+measurability of the box factor (#629). -/
 def IsRDecompositionSetting (ℓ : Label C n) (P : ROperationParams) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) (r : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
     (B₃ : ℝ) : Prop :=

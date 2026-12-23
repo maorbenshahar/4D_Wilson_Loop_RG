@@ -655,6 +655,7 @@ import CoreLean.WilsonLoop.Core.MinimalSymbol
 import CoreLean.WilsonLoop.Core.MinimalSymbolBound
 import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 import CoreLean.WilsonLoop.Core.Minimiser
+import CoreLean.WilsonLoop.Core.MinimiserCollar
 import CoreLean.WilsonLoop.Core.MinimiserDilation
 import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm

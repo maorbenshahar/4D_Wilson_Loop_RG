@@ -46,7 +46,7 @@ the room which the removal of the previous one consumes.  This file defines thes
   `CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageMinimiser`: the data of `U^{(m)}_{n,X}` and
   `U^{(m)}_{n,X}` are Borel functions of the data;
   `CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_eq`: `U^{(m)}_{n,X}` is the minimiser in the
-  axial gauge under the hypotheses of `thm:minimiser` (`DomainSeq.MinimiserUniquenessHyp`).
+  axial gauge under `DomainSeq.MinimiserUniquenessHyp` (`thm:minimiser`(i), (ii)).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_mem_Icc`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.measurable_cascadeFunction`: `χ^{(m)}_X ∈ [0, 1]`, and it
   is a Borel function of the data.
@@ -68,7 +68,7 @@ the room which the removal of the previous one consumes.  This file defines thes
   tests (`cubeTest`); there `f^{(m)}_□ := ∞` as in the Core.
 * **Measurability.**  `U^{(m)}_{n,X}` is the minimiser in its measurable form
   (`measurableAxialMinimiser`), which is a Borel function of the data with no hypothesis and the
-  minimiser under the hypotheses of `thm:minimiser`; the functions of the cascade are then Borel
+  minimiser under `DomainSeq.MinimiserUniquenessHyp`. The functions of the cascade are Borel
   functions of the data with no hypothesis.
 * **The group.**  The statements do not assume the group connected; the Core's group is compact and
   connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
@@ -129,7 +129,7 @@ minimal configuration on the support `X`, in the axial gauge of the rule of `�
 sequence localised to `X`, for the data `stageLocalData` of `W = V^{(m)}`.  It is the minimiser
 `axialMinimiser` (with its junk value `1` off regular data) in the measurable form
 `measurableAxialMinimiser`: a Borel function of the data with no hypothesis
-(`measurable_stageMinimiser`), and the minimiser under the hypotheses of `thm:minimiser`
+(`measurable_stageMinimiser`), and the minimiser under `DomainSeq.MinimiserUniquenessHyp`
 (`DomainSeq.MinimiserUniquenessHyp.measurableAxialMinimiser_eq`). -/
 def stageMinimiser (m : ℕ) (W : Data G C.toScales) :
     SupportField G ((C.pi n ℓ.ord_le).unionSites X) :=
@@ -178,8 +178,8 @@ theorem measurableSet_isStageRegular (m : ℕ) :
   measurableSet_isRegularData 𝔫.cubeTest.hr _ _ (hX.measurable_stageLocalData hL 𝔫 m) 𝔫.cubeTest.a₁v
 
 /-- **`U^{(m)}_{n,X}` is the minimiser in the axial gauge** of its data
-(`def:successive-sequences`(iii)) under the hypotheses of `thm:minimiser` on the localised sequence
-(`DomainSeq.MinimiserUniquenessHyp`). -/
+(`def:successive-sequences`(iii)) under the uniqueness hypotheses of `thm:minimiser` on the
+localised sequence (`DomainSeq.MinimiserUniquenessHyp`). -/
 theorem stageMinimiser_eq [NeZero N] {m : ℕ} {B₃ : ℝ}
     (H : (hX.stageLocalSeq hL 𝔫 m).MinimiserUniquenessHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
