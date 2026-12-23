@@ -549,12 +549,12 @@ theorem IsUnitFormWalks.of_isWalkFamily {RX : ℕ} {rM CU δU : ℝ}
   isExpansion _ hU σ hσ := hexp _ hU σ hσ
   entry_le ι Φ hΦ c c' Z _ := hent ι Φ hΦ c c' Z
 
-/-- **Upstream's family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` is a family of `lem:unit-second-entry`(ii)**
-(the conclusions (ii) of upstream's `WalkFamilies.UnitSecondEntryStatementT''`, with the properties
-which upstream does not state: the terms map the data with values in `𝔤^c` to such data, and
-`lem:second-entry`(i)): a family on the data on `S` (`IsDataFamilyOn.of_mapsTo`) whose terms
-depend on the second entry only and which is an expansion of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` at the good
-quadruples (`isWalkQuad_iff`) and settings (`isStepCoord_iff`). -/
+/-- **Upstream's family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` is a family of `lem:unit-second-entry`(ii)**.
+In `WalkFamilies.USEBody`, `PresLie` gives the mapping property
+even before imposing admissibility. The second-entry property `hpair` is required at all locally
+admissible quadruples. See `seProper_useAtFams` in `WalkFamilySecondEntry` for the result on
+`VOk G`. The expansion holds at good quadruples and settings
+(`isWalkQuad_iff`, `isStepCoord_iff`). -/
 theorem IsSecondEntryWalks.of_isWalkFamily {rM B δ : ℝ}
     (hF : IsWalkFamily G (dataKind _) (dataKind _) 𝔔 B 0 δ ω b K)
     (hR : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ)
@@ -570,13 +570,11 @@ theorem IsSecondEntryWalks.of_isWalkFamily {rM B δ : ℝ}
   isExpansion := hexp
 
 /-- **Upstream's family of the resolvents `(x + Γ_S(𝐔, 𝐉))^{-1}` is a family of
-`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)** (the conclusions (iii) of upstream's
-`WalkFamilies.UnitSecondEntryStatementT''`, (b) of `WalkFamilies.UnitLatticeVStatementT'`, with
-the properties which upstream does not state: the terms map the data with values in `𝔤^c` to such
-data, and `lem:second-entry`(i)): for `x ∈ [0, γ_r]` a family on the data on `S`
-(`IsDataFamilyOn.of_mapsTo`), continuous in `x`, whose terms depend on the second entry only, and
-which at the good quadruples and settings is an expansion of an inverse of `x + Γ_S(𝐔, 𝐉)` on the
-data on `S` with values in `𝔤^c`, in upstream's form (`ContinuousLinearMap.isInverseOn_iff`). -/
+`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**. Upstream's `WalkFamilies.USEBody` passes
+`PresLie` from the zero-current inverse to the resolvent. Here we also need compression term by
+term and `lem:second-entry`(i) for all locally admissible quadruples (`seProper_resolvent` in
+`WalkFamilySecondEntry`). The expansion at good quadruples and settings gives an inverse on the
+data on `S` with values in `𝔤^c` (`ContinuousLinearMap.isInverseOn_iff`). -/
 theorem IsResolventWalks.of_isWalkFamily {rM γr B δ : ℝ}
     {K : ℝ → I → Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N →
       (LBond (retainedBaseReblock (oldSeq S n) mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
