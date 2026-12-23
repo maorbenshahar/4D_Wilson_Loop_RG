@@ -494,7 +494,7 @@ theorem isLevelFormContDiff_unitFormGauge (P : ZeroCouplingSetting G L) :
     P.IsLevelFormContDiff unitFormGauge := fun n j ↦
   .of_forall fun m ↦ (P.analyticAt_bareMapFamily_of_analyticAt_levelUnitData n m j j.is_le
     (β := unitFormGauge) fun hU h1 ↦
-      P.analyticAt_unitGaugeForm_levelUnitData n m j j.is_le hU h1).contDiffAt
+      analyticAt_unitGaugeForm_levelUnitData j.is_le hU h1).contDiffAt
 
 /-- **The fibre symbol of the first term at `0`** (Supplement `S-sec:symbols`, "Symbols"): the
 operator of the form `(Q G₁ Q^*)⁻¹ - 𝖺` at `U = 1` is `L^{2j}` times the block operator of the
