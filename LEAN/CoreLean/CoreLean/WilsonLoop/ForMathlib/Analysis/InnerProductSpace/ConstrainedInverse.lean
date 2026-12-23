@@ -123,10 +123,8 @@ theorem IsPositive.constrainedCovariance (hT : T.IsPositive) (Q : E →ₗ[𝕜]
     (T.constrainedCovariance Q).IsPositive := by
   by_cases hu : IsUnit T
   · by_cases hS : IsUnit (T.averageCovariance Q)
-    · refine ⟨hT.isSymmetric.constrainedCovariance Q, fun x ↦ ?_⟩
-      rw [constrainedCovariance_eq_ringInverse_compress hu hS, comp_apply, comp_apply,
-        ← adjoint_inner_right]
-      exact (hT.compress Q.ker).ringInverse.re_inner_nonneg_left _
+    · rw [constrainedCovariance_eq_ringInverse_compress hu hS]
+      exact (hT.compress Q.ker).ringInverse.conj_adjoint _
     · rw [constrainedCovariance_of_not_isUnit hS]
       exact hT.ringInverse
   · simp [LinearMap.constrainedCovariance, Ring.inverse_non_unit _ hu, isPositive_zero]
