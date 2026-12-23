@@ -31,9 +31,10 @@ namespace CoreLean.WilsonLoop
 
 variable {ι : Type*} [Fintype ι] [Nontrivial ι] {k : ℤ}
 
+omit [Nontrivial ι] in
 /-- The external momenta away from `kp ≡ 0` are dense for every nonzero integer `k`
 (`S-lem:top-taylor` (iii) uses `k = 2`). -/
-theorem dense_momentumDist_zsmul_pos (hk : k ≠ 0) :
+theorem dense_momentumDist_zsmul_pos [Nonempty ι] (hk : k ≠ 0) :
     Dense {p : EuclideanSpace ℝ ι | 0 < momentumDist (k • p)} := by
   have hd : Dense {p : EuclideanSpace ℝ ι | 0 < momentumDist p} :=
     MeasureTheory.Measure.dense_of_ae (μ := MeasureTheory.volume) (by

@@ -1,7 +1,5 @@
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
+import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
 import CoreLean.WilsonLoop.Core.VertexSymbols
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 
 /-!
 # Bounds on the vertices and trace of the top level
@@ -15,7 +13,6 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 
 ## Main statements
 
-* `norm_oneLoopSymbol_le` keeps the dimension explicit in the trace estimate.
 * `VertexSymbols.HasTopVertexBoundsAt.norm_oneLoopSymbol_le` gives `S-eq:top-integral`.
 
 ## Implementation notes
@@ -49,6 +46,10 @@ def topVertexWeight (q p : EuclideanSpace ℝ ι) : ℝ :=
 def topIntegralWeight (q p : EuclideanSpace ℝ ι) : ℝ :=
   momentumDist q ^ (-2 : ℝ) * topVertexWeight q p
 
+theorem one_le_topVertexWeight (q p : EuclideanSpace ℝ ι) : 1 ≤ topVertexWeight q p :=
+  (le_add_of_nonneg_right (Real.rpow_nonneg (momentumDist_nonneg _) _)).trans
+    (le_add_of_nonneg_right (Real.rpow_nonneg (momentumDist_nonneg _) _))
+
 theorem rpow_neg_two_le_topVertexWeight (q p : EuclideanSpace ℝ ι) :
     momentumDist (q + p) ^ (-2 : ℝ) ≤ topVertexWeight q p :=
   (le_add_of_nonneg_left zero_le_one).trans
@@ -57,63 +58,9 @@ theorem rpow_neg_two_le_topVertexWeight (q p : EuclideanSpace ℝ ι) :
 theorem topIntegralWeight_nonneg (q p : EuclideanSpace ℝ ι) :
     0 ≤ topIntegralWeight q p :=
   mul_nonneg (Real.rpow_nonneg (momentumDist_nonneg _) _)
-    ((Real.rpow_nonneg (momentumDist_nonneg _) _).trans (rpow_neg_two_le_topVertexWeight q p))
+    (zero_le_one.trans (one_le_topVertexWeight q p))
 
 end Weights
-
-section Trace
-
-variable {E W P : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimensional ℂ W] [Add P]
-
-private theorem norm_mul_le_of_bounds {A B : Module.End ℂ W} {a b : ℝ}
-    (hA : ‖LinearMap.toContinuousLinearMap A‖ ≤ a) (hB : ‖LinearMap.toContinuousLinearMap B‖ ≤ b) :
-    ‖LinearMap.toContinuousLinearMap (A * B)‖ ≤ a * b :=
-  (ContinuousLinearMap.opNorm_comp_le (LinearMap.toContinuousLinearMap A)
-    (LinearMap.toContinuousLinearMap B)).trans
-    (mul_le_mul hA hB (norm_nonneg _) ((norm_nonneg _).trans hA))
-
-private theorem norm_trace_le_of_bound {A : Module.End ℂ W} {a : ℝ}
-    (hA : ‖LinearMap.toContinuousLinearMap A‖ ≤ a) : ‖LinearMap.trace ℂ W A‖ ≤ finrank ℂ W * a :=
-  LinearMap.norm_trace_le_of_norm_comp_le A (ι := LinearMap.id) Function.injective_id fun x ↦
-    ((LinearMap.toContinuousLinearMap A).le_opNorm x).trans
-      (mul_le_mul_of_nonneg_right hA (norm_nonneg _))
-
-/-- The pointwise trace bound of `S-prop:top-level` (e). Only unit amplitudes are needed.
-The dimension of the internal space is explicit so that the cell may vary along a chain.
-The estimate also holds for zero-dimensional amplitude spaces. -/
-theorem norm_oneLoopSymbol_le {s₀ : P → Module.End ℂ W}
-    {s₁ s₁' : P → P → Fin 4 → E → Module.End ℂ W}
-    {s₂ : P → P → Fin 4 → Fin 4 → E → Module.End ℂ W}
-    {q p : P} {a b c d e : ℝ}
-    (ha : ‖LinearMap.toContinuousLinearMap (s₀ q)‖ ≤ a)
-    (hb : ‖LinearMap.toContinuousLinearMap (s₀ (q + p))‖ ≤ b)
-    (hc : ∀ ν X, ‖X‖ = 1 → ‖LinearMap.toContinuousLinearMap (s₁ q p ν X)‖ ≤ c)
-    (hd : ∀ μ X, ‖X‖ = 1 → ‖LinearMap.toContinuousLinearMap (s₁' (q + p) p μ X)‖ ≤ d)
-    (he : ∀ μ ν X, ‖X‖ = 1 → ‖LinearMap.toContinuousLinearMap (s₂ q p μ ν X)‖ ≤ e)
-    (h : 0 ≤ a * e + a * d * b * c) :
-    ‖oneLoopSymbol s₀ s₁ s₁' s₂ q p‖ ≤
-      4 * (finrank ℂ W * (a * e + a * d * b * c)) := by
-  have hdim : (Fintype.card (Fin 4) : ℝ) = 4 := by simp
-  rw [← hdim]
-  refine Matrix.l2_opNorm_le_card_mul_of_norm_apply_le _ fun μ ν ↦ ?_
-  simp only [oneLoopSymbol, Matrix.of_apply, norm_mul, norm_inv, Complex.norm_natCast]
-  by_cases hE : finrank ℝ E = 0
-  · simp only [hE, Nat.cast_zero, inv_zero, zero_mul]
-    exact mul_nonneg (by positivity) h
-  rw [inv_mul_le_iff₀ (by positivity : 0 < (finrank ℝ E : ℝ))]
-  refine (norm_sum_le _ _).trans ?_
-  refine (Finset.sum_le_sum (g := fun _ ↦
-    (finrank ℂ W : ℝ) * (a * e + a * d * b * c)) ?_).trans_eq (by simp)
-  intro i _
-  have hi := (stdOrthonormalBasis ℝ E).orthonormal.1 i
-  rw [mul_add]
-  exact (norm_sub_le _ _).trans (add_le_add
-    (norm_trace_le_of_bound (norm_mul_le_of_bounds ha (he μ ν _ hi)))
-    (norm_trace_le_of_bound (norm_mul_le_of_bounds
-      (norm_mul_le_of_bounds (norm_mul_le_of_bounds ha (hd μ _ hi)) hb) (hc ν _ hi))))
-
-end Trace
 
 namespace VertexSymbols
 

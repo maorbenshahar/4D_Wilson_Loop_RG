@@ -12,10 +12,12 @@ of the level `j` (the second bracket of `S-eq:two-brackets`) is
 
 with `Δ_j` the form of the level on the transverse fields, the Schur complement of
 `S⁻¹|_{ran D̄_V}`, `Π_V` the projection onto `(ran D̄_V)^⊥`, and `P_T` the projection onto the
-fixed transverse space `T₀ = (ran D̄₀)^⊥` of `U = 1`.  Unlike `S-eq:two-brackets`, whose
-integrand has, by a hand estimate, singularities of degree `4` at `p' = 0`, this form has
-propagators on the transverse fields, bounded below by `|p̂'|²` by `S-prop:top-level` (c)–(e)
-(not formalised: the sorried `exists_isTorusSymbolAlong_levelSplitIntegrand`).
+fixed transverse space `T₀ = (ran D̄₀)^⊥` of `U = 1`.  At the top level the transverse form at
+the trivial background has a lower bound proportional to `|p̂'|²` on the transverse fields
+(`S-prop:top-level` (c)). The resulting inverse-square bound on the propagator is part of
+`ZeroCouplingSetting.eventually_hasTopLevelBounds` in `Core/LevelSplitBounds.lean`.
+The symbol itself is constructed in `Core/LevelSplitSymbol.lean` by
+`ZeroCouplingSetting.eventually_exists_isTorusSymbolAlong_levelSplitIntegrand`.
 
 As in `Core/LevelCosetOperators.lean`, this file defines operators on the fields of the level `j`
 which are analytic near `U = 1`, invertible at `U = 1`, commute with `T_p` at the configurations

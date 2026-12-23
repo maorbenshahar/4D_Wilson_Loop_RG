@@ -192,6 +192,25 @@ theorem const (S : Finset ℤ) (x : E) :
     IsTorusSymbolAlong l K S (fun _ _ _ ↦ x) fun (_ _ : EuclideanSpace ℝ ι) ↦ x :=
   IsTorusSymbolOn.const l K _ _ x
 
+end IsTorusSymbolAlong
+
+/-- Each singular line in `S-eq:top-integral` gives a scalar symbol off its pole. -/
+theorem isTorusSymbolAlong_rpow_momentumDist_add_zsmul {ι α : Type*} [Fintype ι]
+    (l : Filter α) (K : α → ℕ) {S : Finset ℤ} {k : ℤ} (hk : k ∈ S) (s : ℝ) :
+    IsTorusSymbolAlong (ι := ι) l K S
+      (fun _ q' q ↦ momentumDist (torusMomentum q' + k • torusMomentum q) ^ s)
+      fun q p ↦ momentumDist (q + k • p) ^ s where
+  periodic_left ℓ hℓ q p := by rw [add_comm q, add_assoc, momentumDist_add_of_mem hℓ]
+  periodic_right ℓ hℓ q p := by
+    rw [smul_add, ← add_assoc, add_comm _ (k • ℓ),
+      momentumDist_add_of_mem ((EuclideanSpace.cubicLattice ι π).zsmul_mem hℓ k)]
+  continuousOn := (continuous_momentumDist.comp
+    (continuous_fst.add (continuous_snd.const_smul k))).continuousOn.rpow_const fun x hx ↦
+      Or.inl (hx.2 k hk).ne'
+  eventually_apply_torusMomentum := .of_forall fun _ _ _ _ ↦ rfl
+
+namespace IsTorusSymbolAlong
+
 /-- **The image of a symbol under a continuous map is a symbol of the image.** -/
 theorem map (h : IsTorusSymbolAlong l K S g M) {φ : E → F} (hφ : Continuous φ) :
     IsTorusSymbolAlong l K S (fun a q' q ↦ φ (g a q' q)) fun p' p ↦ φ (M p' p) :=
