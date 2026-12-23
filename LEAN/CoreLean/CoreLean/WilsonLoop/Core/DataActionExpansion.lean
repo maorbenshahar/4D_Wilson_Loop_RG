@@ -1,10 +1,9 @@
 import CoreLean.P3B2
 import CoreLean.RetainedCriticalSliceDerivative
-import CoreLean.RetainedLandauOperatorsMinimiser
-import CoreLean.RetainedUnitLatticeLandau
 import CoreLean.ZoneOrbit
 import CoreLean.WilsonLoop.Core.DataActionBracket
 import CoreLean.WilsonLoop.Core.DataActionGradient
+import CoreLean.WilsonLoop.Core.FirstFixedPoint
 import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 
 /-!
@@ -52,7 +51,6 @@ open scoped Matrix.Norms.L2Operator Topology
 
 variable {N : ℕ} [NeZero N] {S : SeqDom} {G : GaugeGroup N} {hG : G.LieInput}
   {Ω : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
-  {γ d B : ℝ} {Bβ : ℝ → ℝ} {Bmix : ℝ → ℝ → ℝ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
@@ -60,21 +58,26 @@ local notation "Rows" => (LBond S → Mat)
 local notation "logM" => (fun W : Matˣ ↦ LogM (W : Mat))
 
 /-- **The quadratic term on the lift** (Core `eq:data-expansion`). This holds also at
-complex rows and a general second entry `J` of the Landau operators. -/
+complex rows and a general second entry `J` of the operators. We need the inverses defining
+`G₁` and `H₁`, but no bounds. -/
 theorem dataActionForm_eq_precision_sub {J : Forms}
-    (hOp : RetainedLandauOperatorsAt hG Ω U 0 J γ d B Bβ Bmix)
+    (hK : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U J)))
+    (hL : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)
+      (retainedLayerGreenKernel hG (ΩD := Ω) U (dirichletG1 hG Ω U J))))
+    (hQ : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
+      Qseq S (fun _ ↦ True) logM U A c.val ∈ G.lieC)
     (hΩ : S.IsWide Ω) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     {μ : Rows} (hμ : ∀ c, μ c ∈ G.lieC) (hs : ∀ c ∉ retainedLayerBonds S Ω, μ c = 0) :
     dataActionForm hG Ω U J μ = pairForm1 (aC S) (dirichletH1 hG Ω U J μ)
       ((retainedFluctuationFinePrecision hG Ω U J - constraintOp S (fun _ ↦ True) logM U 1)
         (dirichletH1 hG Ω U J μ)) := by
   set H := dirichletH1 hG Ω U J μ
-  obtain ⟨_, hK, hL, _, _, _, hQ, _⟩ := landau_at_zero hG S Ω U J hOp
   have hp : piF1 hG (S.ef ⁻¹' Ω) H = H := P_cinv (piF1_idem hG _) _
   have hq : Qseq S (fun _ ↦ True) logM U H = μ := by
     funext c
     by_cases hc : c ∈ retainedLayerBonds S Ω
-    · exact QH1_eq hG S Ω U J hQ μ hμ hs c hc
+    · exact (dirichletH1_averages hK hL hQ μ ⟨c, hc⟩).trans
+        (RelativeAverage.piProj_self hG (hμ c))
     rw [hs c hc]
     exact retained_landau_Qseq_zero_off_layer hG Ω hRM
       (retainedFluctuation_wideDom_of_isWide hΩ) U H hp c hc
@@ -90,6 +93,19 @@ theorem dataActionForm_eq_precision_sub {J : Forms}
 
 local notation "Lie" => lieForms (n := SequenceAverages.N0 S) hG
 local notation "J₀" => current (aC S) hG U
+
+/-- A bound of the first order at `0` in the language of asymptotics. -/
+theorem _root_.CoreLean.PotentialOrders.order_one_of_isBigO {E F : Type*} [NormedAddCommGroup E]
+    [NormedAddCommGroup F] {f : E → F} (h : f =O[𝓝 0] fun x ↦ x) : Order f 1 := by
+  obtain ⟨C, hC, hf⟩ := h.exists_pos
+  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp hf.bound
+  exact ⟨C, r, hC.le, hr, fun x hx ↦ by simpa using hball (by simpa using hx)⟩
+
+/-- A continuous linear map keeps the order, `Order.clm` with the operator norm. -/
+theorem _root_.CoreLean.PotentialOrders.Order.clm_comp {E F F' : Type*} [NormedAddCommGroup E]
+    [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedAddCommGroup F'] [NormedSpace ℂ F']
+    {f : E → F} {n : ℕ} (hf : Order f n) (L : F →L[ℂ] F') : Order (fun x ↦ L (f x)) n :=
+  hf.clm L (norm_nonneg L) L.le_opNorm
 
 /-- The potential and the nonlinear correction to the lift are of orders three and two
 along the path (Core `prop:potential`, `eq:fixed-point-maps`). -/
@@ -109,8 +125,7 @@ private theorem correction_orders {a : ℝ} {f : Lie → ℂ} (ha : 0 < a)
   have hv := order_three_of_jets han h₀ h₁ h₂
   let L := retainedPotentialGradientL (S := S) hG
   let T := LinearMap.toContinuousLinearMap (F : Forms →ₗ[ℂ] Forms)
-  have hN := (hv.fderiv_two han).clm L (norm_nonneg L) L.le_opNorm
-  have hK := (hN.clm T (norm_nonneg T) T.le_opNorm).neg.comp (g := A) hC hr h
+  have hK := (((hv.fderiv_two han).clm_comp L).clm_comp T).neg.comp (g := A) hC hr h
   simp only [L, retainedPotentialGradientL_apply] at hK
   exact ⟨hv.comp hC hr h, hK⟩
 
@@ -127,11 +142,11 @@ private theorem quadratic_remainder (T : Module.End ℂ Forms) {A K : ℝ → Fo
   have hH : Order (fun t : ℝ ↦ (t : ℂ) • H) 1 := by
     refine ⟨‖H‖, 1, norm_nonneg _, one_pos, fun t _ ↦ ?_⟩
     rw [norm_smul, Complex.norm_real, pow_one, mul_comm]
-  have h₁ := hK.bilin (hA.clm L (norm_nonneg L) L.le_opNorm)
+  have h₁ := hK.bilin (hA.clm_comp L)
     (fun X Y ↦ P X Y) (norm_nonneg P) P.le_opNorm₂
-  have h₂ := hH.bilin (hK.clm L (norm_nonneg L) L.le_opNorm)
+  have h₂ := hH.bilin (hK.clm_comp L)
     (fun X Y ↦ P X Y) (norm_nonneg P) P.le_opNorm₂
-  exact (h₁.add h₂).clm c (norm_nonneg c) c.le_opNorm
+  exact (h₁.add h₂).clm_comp c
 
 variable (hG Ω U) in
 /-- The input from the critical configuration and the first fixed point in the proof of
@@ -143,9 +158,12 @@ structure DataActionSlice (φ : Rows → Forms) (δ : Rows) (b : ℝ → Rows) :
   wide : S.IsWide Ω
   /-- The collar in `eq:separation` keeps the lift zero off the retained rows. -/
   separation : 2 * S.L ≤ S.R * S.L ^ S.mM
-  /-- The Dirichlet operators at the physical current (`thm:landau-operators`). -/
-  operators : ∃ (γ d B : ℝ) (Bβ : ℝ → ℝ) (Bmix : ℝ → ℝ → ℝ),
-    RetainedLandauOperatorsAt hG Ω U 0 J₀ γ d B Bβ Bmix
+  /-- The inverses and identities of the Dirichlet operators at the physical current
+  (`thm:landau-operators`). Their bounds would need the current off the support. -/
+  operators : RetainedCriticalSupportedOperatorAlgebra hG Ω U
+  /-- The averages of supported fields on the retained rows take values in `𝔤ᶜ`. -/
+  average : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
+    Qseq S (fun _ ↦ True) logM U A c.val ∈ G.lieC
   /-- The fluctuation propagator kills the current at a critical base (`thm:critical`(iii)). -/
   critical : retainedFluctuationCovariance hG Ω U J₀ J₀ = 0
   /-- The first equation of `eq:fixed-point-maps` and the reconstruction of `lem:functional`
@@ -190,7 +208,6 @@ theorem dataAction_expansion {δ μ : Rows} {b : ℝ → Rows}
     Order (fun t : ℝ ↦ dataAction W U φ (t • δ) -
       ((t : ℂ) * pairForm1 (aC S) (dirichletH1 hG Ω U J₀ μ) J₀ +
         (t : ℂ) ^ 2 / 2 * dataActionForm hG Ω U J₀ μ)) 3 := by
-  obtain ⟨γ, d, B, Bβ, Bmix, hOp⟩ := h.operators
   obtain ⟨a, D, A, ha, hf, hv, hA, hpath⟩ := h.path
   let f (X : Lie) := retainedPotentialPi hG Ω U J₀ D X.val
   let F := retainedFluctuationCovariance hG Ω U J₀
@@ -199,12 +216,12 @@ theorem dataAction_expansion {δ μ : Rows} {b : ℝ → Rows}
   let H := dirichletH1 hG Ω U J₀ μ
   let K (t : ℝ) := -F (retainedPotentialGradient hG f (A t))
   let P := pairForm1 (N := N) (n := SequenceAverages.N0 S) (aC S)
-  have hform := dataActionForm_eq_precision_sub (μ := μ) hOp h.wide h.separation hμ hs
+  have hform := dataActionForm_eq_precision_sub (μ := μ) h.operators.fine
+    h.operators.layer h.average h.wide h.separation hμ hs
   have hlin (t : ℝ) : P (K t) J₀ = 0 := by
-    obtain ⟨hi, hk, hl, _⟩ := landau_at_zero hG S Ω U J₀ hOp
     unfold K F P
-    rw [map_neg, LinearMap.neg_apply, retainedFluctuationCovariance_symm hG Ω U J₀ hi hk hl,
-      h.critical, map_zero, neg_zero]
+    rw [map_neg, LinearMap.neg_apply, retainedFluctuationCovariance_symm hG Ω U J₀
+      h.operators.units h.operators.fine h.operators.layer, h.critical, map_zero, neg_zero]
   obtain ⟨hV, hK⟩ := correction_orders ha hv F hA
   have hX : Order (fun t ↦ (A t).val) 1 := by
     obtain ⟨C, r, hc, hr, hA⟩ := hA
