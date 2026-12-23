@@ -267,58 +267,52 @@ include h
 
 /-- **`Δ'_𝖺(1)` of a full old sequence of the order `j` on the torus of the chain is `a₀⁻²` times
 `levelDeltaPOne`** (Core `def:operators`(ii);
-`Lattices.SeqDom.IsFull.compressL2_DeltaP_one_eq_levels`, `inv_chainScales_spacing_sq`). -/
+`Lattices.SeqDom.IsFull.compressL2_DeltaP_eq` at `U = 1`). -/
 theorem compressL2_DeltaP_oldSeq_one :
     compressL2 hG ((DeltaP (RetainedUnit.oldSeq D.toSeqDom j) (Average.InBall P.r) Average.logU 1
       1).restrictScalars ℝ) =
       ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaPOne n m j := by
-  rw [h.compressL2_DeltaP_one_eq_levels hG Average.logU_one,
+  rw [h.compressL2_DeltaP_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one), h.siteAverageL2_one hG Average.logU_one,
     show covariantDerivative hG 1 (1 : Config N (SequenceAverages.N0
       (RetainedUnit.oldSeq D.toSeqDom j))) = _ from
         P.covariantDerivative_levelSeq_one n m 0 n.zero_le,
-    levelGaugeAverage_oldSeq_one, show a0 (RetainedUnit.oldSeq D.toSeqDom j) = _ from D.a0_toSeqDom,
-    show sp (RetainedUnit.oldSeq D.toSeqDom j).L (RetainedUnit.oldSeq D.toSeqDom j).k j = _ from
-      D.sp_toSeqDom j,
-    levelDeltaPOne, constraintLaplacian, smul_add, smul_smul]
-  congr 2
-  rw [div_eq_mul_inv, P.inv_chainScales_spacing_sq n m j, div_eq_mul_inv,
-    RCLike.ofReal_real_eq_id, id]
-  change aseq 1 L j * _ = _
-  ring
+    levelGaugeAverage_oldSeq_one,
+    show a0 (RetainedUnit.oldSeq D.toSeqDom j) = _ from D.a0_toSeqDom]
+  rfl
 
 /-- **`R(1)` of a full old sequence of the order `j` on the torus of the chain is `levelROne`**
-(Core `def:operators`(iii); `Lattices.SeqDom.IsFull.compressL2_Rs_one_eq_levels`): the scaling
-`a₀⁻²` of `Δ'_𝖺(1)` drops out
-(`LinearMap.ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul`). -/
+(Core `def:operators`(iii); `Lattices.SeqDom.IsFull.compressL2_Rs_eq` at `U = 1`). -/
 theorem compressL2_Rs_oldSeq_one :
     compressL2 hG ((Rs (RetainedUnit.oldSeq D.toSeqDom j) hG (Average.InBall P.r) Average.logU 1 1
       Set.univ).restrictScalars ℝ) = P.levelROne n m j := by
-  rw [h.compressL2_Rs_one_eq_levels hG Average.logU_one, levelGaugeAverage_oldSeq_one,
-    P.compressL2_DeltaP_oldSeq_one D h]
-  exact congrArg (LinearMap.id - ·)
-    (LinearMap.ringInverse_smul_comp_adjoint_comp_ringInverse_averageInverseSq_smul
-      (inv_ne_zero (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne')) _ _)
+  rw [h.compressL2_Rs_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one), h.siteAverageL2_one hG Average.logU_one,
+    show covariantDerivative hG 1 (1 : Config N (SequenceAverages.N0
+      (RetainedUnit.oldSeq D.toSeqDom j))) = _ from
+        P.covariantDerivative_levelSeq_one n m 0 n.zero_le,
+    levelGaugeAverage_oldSeq_one]
+  rfl
 
 /-- **`Δ_𝖺(1)` of a full old sequence of the order `j` on the torus of the chain is `a₀⁻²` times
 `levelDeltaAOne`** (Core `def:operators`(iv);
-`Lattices.SeqDom.IsFull.compressL2_DeltaA_one_eq_levels`, `inv_chainScales_spacing_sq`), the
-`1`-forms read through the currying. -/
+`Lattices.SeqDom.IsFull.compressL2_DeltaA_eq` at `U = 1`), the `1`-forms read through the
+currying. -/
 theorem compressL2_DeltaA_oldSeq_one :
     compressL2 hG (((curryF (SequenceAverages.N0 (RetainedUnit.oldSeq D.toSeqDom j))).symm.conj
       (DeltaA (RetainedUnit.oldSeq D.toSeqDom j) hG (Average.InBall P.r) Average.logU 1 1 Set.univ
         (aC_ne _))).restrictScalars ℝ) =
       ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j := by
-  rw [h.compressL2_DeltaA_one_eq_levels hG Average.logU_one, P.compressL2_Rs_oldSeq_one D h,
+  rw [h.compressL2_DeltaA_eq hG LatticeKappa.isGField_one
+      (hasTransportsIn_one Average.logU_one) (preservesLie_Qseq_one hG _ Average.logU_one),
+    h.siteAverageL2_one hG Average.logU_one, h.bondAverageL2_one hG Average.logU_one,
     show covariantDerivative hG 1 (1 : Config N (SequenceAverages.N0
       (RetainedUnit.oldSeq D.toSeqDom j))) = _ from
         P.covariantDerivative_levelSeq_one n m 0 n.zero_le,
     show levelHessian hG (1 : Config N (SequenceAverages.N0 (RetainedUnit.oldSeq D.toSeqDom j))) = _
       from P.levelHessian_levelSeq_one n m 0 n.zero_le,
-    levelStep_oldSeq_one, show a0 (RetainedUnit.oldSeq D.toSeqDom j) = _ from D.a0_toSeqDom,
-    show sp (RetainedUnit.oldSeq D.toSeqDom j).L (RetainedUnit.oldSeq D.toSeqDom j).k j = _ from
-      D.sp_toSeqDom j,
-    one_div, P.inv_chainScales_spacing_sq n m j,
-    levelDeltaAOne, landauOperator, smul_add, smul_add, smul_smul]
+    levelStep_oldSeq_one, levelGaugeAverage_oldSeq_one,
+    show a0 (RetainedUnit.oldSeq D.toSeqDom j) = _ from D.a0_toSeqDom, one_div]
   rfl
 
 end OldSeq

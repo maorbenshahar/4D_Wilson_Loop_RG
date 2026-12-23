@@ -1,6 +1,7 @@
 import CoreLean.SFOpBridge
 import CoreLean.WilsonLoop.Core.FullSeqInverseForms
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
+import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
 
 /-!
@@ -63,12 +64,12 @@ theorem _root_.CoreLean.Lattices.SeqDom.IsFull.compressL2_DeltaP_one_eq_DeltaS [
     rw [show SFBounds.Wf S 1 = fun _ _ ↦ 1 from funext₂ (RetainedUnit.Wf_oneC _),
       Complex.ofReal_inv, Complex.ofReal_pow]
   rw [← compressL2_restrictScalars_ofReal_smul, ← h1]
-  refine (h.compressL2_DeltaP_one_eq_levels hG hlog 1).trans
-    (Eq.trans ?_ (h.compressL2_DeltaP_one_eq_levels hG hlog' 1).symm)
   have h2 := levelGaugeAverage_one_congr (hG := hG) (h := hS S) (m := S.mT) (k := S.k)
     (inN := inN) (inN' := fun _ ↦ True) (log := log)
     (log' := fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) hlog hlog'
-  rw [h2]
+  rw [h.compressL2_DeltaP_eq hG LatticeKappa.isGField_one (hasTransportsIn_one hlog),
+    h.compressL2_DeltaP_eq hG LatticeKappa.isGField_one (hasTransportsIn_one hlog'),
+    h.siteAverageL2_one hG hlog, h.siteAverageL2_one hG hlog', h2]
 
 namespace ZeroCouplingSetting
 

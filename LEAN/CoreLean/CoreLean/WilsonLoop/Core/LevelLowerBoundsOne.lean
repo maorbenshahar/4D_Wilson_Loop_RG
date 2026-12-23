@@ -3,6 +3,7 @@ import CoreLean.RetainedUnitLatticeLandau
 import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
 import CoreLean.WilsonLoop.Core.FullSeqInverseForms
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
+import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 import CoreLean.WilsonLoop.Core.PairConeAverages
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
@@ -84,16 +85,17 @@ theorem Lattices.SeqDom.IsFull.compressL2_blockInvD_one (hG : G.LieInput) {S : S
       (h.bptL2 hG).symm.toLinearEquiv.conj (LinearMap.averageInverseSq
         (compressL2 hG ((DeltaP S inN log 1 aa).restrictScalars ℝ))
         (seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p))⁻¹ʳ := by
-  have hT := preservesLie_DeltaP_one hG S (inN := inN) hlog aa
-  have hQ := preservesLie_Qpseq_one hG S (inN := inN) hlog
-  have hQs := preservesLie_QpseqStar_one hG S (inN := inN) hlog
+  have hU := hasTransportsIn_one (G := G) (S := S) (inN := inN) hlog
+  have hT := preservesLie_DeltaP hG LatticeKappa.isGField_one hU aa
+  have hQ := preservesLie_Qpseq hG hU
+  have hQs := preservesLie_QpseqStar hG hU
   have hGp := hT.cinv_piFun hG
   have hM : PreservesLie G (Mop (cinv (piFun hG (Site (SequenceAverages.N0 S)))
       (DeltaP S inN log 1 aa)) (Qpseq S inN log 1) (QpseqStar S inN log 1)) :=
     hQ.comp (hGp.comp (hGp.comp hQs))
   rw [blockInvD, piB_univ, Gp, piF0_univ_eq_piFun, compressL2_cinv_piFun hG hM,
     compressL2_Mop_cinv_piFun hG hT hQs, h.compressL2_Qpseq_one hG hlog,
-    h.compressL2_QpseqStar_one_eq_smul_adjoint_comp hG hlog]
+    h.compressL2_QpseqStar_eq hG, h.siteAverageL2_one hG hlog]
   exact ringInverse_smul_comp_averageInverseSq _ _ (h.bptL2 hG).symm.toLinearEquiv
     (L_pow_ne_zero S _)
 
