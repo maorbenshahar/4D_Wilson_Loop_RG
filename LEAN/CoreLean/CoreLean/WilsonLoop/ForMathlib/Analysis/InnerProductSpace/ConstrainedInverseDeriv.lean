@@ -1,7 +1,7 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverse
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 
 /-!
@@ -14,6 +14,9 @@ We use `LinearMap.blockFormInverse`, `LinearMap.constrainedMinimiser` and
 
 ## Main statements
 
+* `ContDiffAt.linearMap_averageCovariance`, `ContDiffAt.linearMap_blockFormInverse`,
+  `ContDiffAt.linearMap_constrainedMinimiser` and `ContDiffAt.linearMap_constrainedCovariance`
+  give smooth dependence on the precision and the constraint.
 * `LinearMap.fderiv_blockFormInverse_sub_apply` gives the first variation when the
   perturbation vanishes at the origin.
 * `LinearMap.fderiv_fderiv_blockFormInverse_sub_apply` gives the mixed second variation.
@@ -28,6 +31,7 @@ the intervening covariance are differentiated.
 
 ## References
 
+* Supplement `S-eq:pbg-propagators`, `S-prop:top-level` (c), `S-eq:top-expansion`.
 * `LinearMap.blockFormInverse_sub` for the exact resolvent identity.
 * `fderiv_fderiv_clm_comp_apply` for the mixed Leibniz rule.
 -/
@@ -52,50 +56,42 @@ variable {n : WithTop ℕ∞} {x : X} (hT : ContDiffAt ℝ n (fun b ↦ clm (T b
   (hQ : ContDiffAt ℝ n (fun b ↦ clm (Q b)) x) (hu : IsUnit (T x))
   (hs : IsUnit ((T x).averageCovariance (Q x)))
 
-include hT hu
+include hT hQ hu
 
-private theorem contDiffAt_toContinuousLinearMap_ringInverse :
-    ContDiffAt ℝ n (fun b ↦ clm ((T b)⁻¹ʳ)) x := by
-  have := FiniteDimensional.completeSpace ℝ E
-  have h : IsUnit (clm (T x)) := hu.map (Module.End.toContinuousLinearMap E)
-  simp only [toContinuousLinearMap_ringInverse]
-  exact (contDiffAt_ringInverse ℝ h.unit).comp x hT
-
-include hQ
-
-/-- Smooth dependence of the covariance of the constraint. -/
-theorem contDiffAt_averageCovariance :
+/-- Smooth dependence of the covariance of the constraint, as in
+`AnalyticAt.linearMap_averageCovariance` for analytic families. -/
+theorem _root_.ContDiffAt.linearMap_averageCovariance :
     ContDiffAt ℝ n (fun b ↦ clm ((T b).averageCovariance (Q b))) x := by
   have := FiniteDimensional.completeSpace ℝ E
   have := FiniteDimensional.completeSpace ℝ F
-  exact hQ.clm_comp ((contDiffAt_toContinuousLinearMap_ringInverse hT hu).clm_comp hQ.adjoint)
+  exact hQ.clm_comp ((hT.linearMap_ringInverse hu).clm_comp hQ.adjoint)
 
 include hs
 
 /-- Smooth dependence of the inverse of the average covariance. -/
-theorem contDiffAt_blockFormInverse :
+theorem _root_.ContDiffAt.linearMap_blockFormInverse :
     ContDiffAt ℝ n (fun b ↦ clm ((T b).blockFormInverse (Q b))) x := by
-  exact contDiffAt_toContinuousLinearMap_ringInverse (contDiffAt_averageCovariance hT hQ hu) hs
+  exact (hT.linearMap_averageCovariance hQ hu).linearMap_ringInverse hs
 
 /-- Smooth dependence of the lift on the form and the constraint. -/
-theorem contDiffAt_constrainedMinimiser :
+theorem _root_.ContDiffAt.linearMap_constrainedMinimiser :
     ContDiffAt ℝ n (fun b ↦ clm ((T b).constrainedMinimiser (Q b))) x := by
   have := FiniteDimensional.completeSpace ℝ E
   have := FiniteDimensional.completeSpace ℝ F
-  exact (contDiffAt_toContinuousLinearMap_ringInverse hT hu).clm_comp
-    (hQ.adjoint.clm_comp (contDiffAt_blockFormInverse hT hQ hu hs))
+  exact (hT.linearMap_ringInverse hu).clm_comp
+    (hQ.adjoint.clm_comp (hT.linearMap_blockFormInverse hQ hu hs))
 
 private theorem contDiffAt_adjoint_constrainedMinimiser :
     ContDiffAt ℝ n (fun b ↦ clm ((T b).constrainedMinimiser (Q b)).adjoint) x := by
   have := FiniteDimensional.completeSpace ℝ E
   have := FiniteDimensional.completeSpace ℝ F
-  exact (contDiffAt_constrainedMinimiser hT hQ hu hs).adjoint
+  exact (hT.linearMap_constrainedMinimiser hQ hu hs).adjoint
 
 /-- Smooth dependence of the constrained covariance, even though the kernel moves. -/
-theorem contDiffAt_constrainedCovariance :
+theorem _root_.ContDiffAt.linearMap_constrainedCovariance :
     ContDiffAt ℝ n (fun b ↦ clm ((T b).constrainedCovariance (Q b))) x := by
-  have hG := contDiffAt_toContinuousLinearMap_ringInverse hT hu
-  exact hG.sub ((contDiffAt_constrainedMinimiser hT hQ hu hs).clm_comp (hQ.clm_comp hG))
+  have hG := hT.linearMap_ringInverse hu
+  exact hG.sub ((hT.linearMap_constrainedMinimiser hQ hu hs).clm_comp (hQ.clm_comp hG))
 
 end Smooth
 
@@ -121,16 +117,17 @@ private theorem eventuallyEq_blockFormInverse_sub {n : WithTop ℕ∞}
   have hU₀ : IsUnit (T 0 - K 0) := by rwa [h0, sub_zero]
   have hR₀ : IsUnit ((T 0 - K 0).averageCovariance (Q 0)) := by rwa [h0, sub_zero]
   filter_upwards [hsym, eventually_isUnit_of_contDiffAt hT hu,
-    eventually_isUnit_of_contDiffAt (contDiffAt_averageCovariance hT hQ hu) hs,
+    eventually_isUnit_of_contDiffAt (hT.linearMap_averageCovariance hQ hu) hs,
     eventually_isUnit_of_contDiffAt hU hU₀,
-    eventually_isUnit_of_contDiffAt (contDiffAt_averageCovariance hU hQ hU₀) hR₀]
+    eventually_isUnit_of_contDiffAt (hU.linearMap_averageCovariance hQ hU₀) hR₀]
       with b hb ht hs' hv hr
   rw [blockFormInverse_sub ht hs' hv hr, constrainedMinimiser, adjoint_comp, adjoint_comp,
     adjoint_adjoint, hb.ringInverse.adjoint_eq, (hb.blockFormInverse _).adjoint_eq]
   rfl
 
-/-- First variation in any direction. The term with two perturbations has zero derivative
-and the term with one perturbation only differentiates that factor. -/
+/-- First variation in any direction in Supplement `S-eq:top-expansion`. The term with two
+perturbations has zero derivative and the term with one perturbation only differentiates
+that factor. -/
 theorem fderiv_blockFormInverse_sub_apply
     (hT : ContDiffAt ℝ 1 (fun b ↦ clm (T b)) 0)
     (hQ : ContDiffAt ℝ 1 (fun b ↦ clm (Q b)) 0)
@@ -141,10 +138,10 @@ theorem fderiv_blockFormInverse_sub_apply
       fderiv ℝ (fun b ↦ clm ((T b).blockFormInverse (Q b))) 0 u -
         clm ((T 0).constrainedMinimiser (Q 0)).adjoint ∘L fderiv ℝ (fun b ↦ clm (K b)) 0 u ∘L
           clm ((T 0).constrainedMinimiser (Q 0)) := by
-  have hS := (contDiffAt_blockFormInverse hT hQ hu hs).differentiableAt one_ne_zero
-  have hH := (contDiffAt_constrainedMinimiser hT hQ hu hs).differentiableAt one_ne_zero
+  have hS := (hT.linearMap_blockFormInverse hQ hu hs).differentiableAt one_ne_zero
+  have hH := (hT.linearMap_constrainedMinimiser hQ hu hs).differentiableAt one_ne_zero
   have hL := (contDiffAt_adjoint_constrainedMinimiser hT hQ hu hs).differentiableAt one_ne_zero
-  have hC := (contDiffAt_constrainedCovariance (T := fun b ↦ T b - K b) (hT.sub hK) hQ
+  have hC := ((hT.sub hK).linearMap_constrainedCovariance (T := fun b ↦ T b - K b) hQ
     (by simpa [h0]) (by simpa [h0])).differentiableAt one_ne_zero
   have hk := hK.differentiableAt one_ne_zero
   have hA := hL.clm_comp hk
@@ -155,8 +152,8 @@ theorem fderiv_blockFormInverse_sub_apply
     fderiv_clm_comp hL (hk.clm_comp hH), fderiv_clm_comp hk hH]
   simp [h0, ContinuousLinearMap.compL_apply]
 
-/-- Mixed second variation. In the term linear in the perturbation both lifts still
-vary, whereas the term quadratic in it uses only the lifts and covariance at zero. -/
+/-- Mixed second variation in Supplement `S-eq:top-expansion`. Both lifts vary in the term
+linear in the perturbation. The quadratic term uses the lifts and covariance at zero. -/
 theorem fderiv_fderiv_blockFormInverse_sub_apply
     (hT : ContDiffAt ℝ 2 (fun b ↦ clm (T b)) 0)
     (hQ : ContDiffAt ℝ 2 (fun b ↦ clm (Q b)) 0)
@@ -173,10 +170,10 @@ theorem fderiv_fderiv_blockFormInverse_sub_apply
         clm ((T 0).constrainedMinimiser (Q 0)).adjoint ∘L fderiv ℝ (fun b ↦ clm (K b)) 0 v ∘L
           clm ((T 0).constrainedCovariance (Q 0)) ∘L fderiv ℝ (fun b ↦ clm (K b)) 0 u ∘L
             clm ((T 0).constrainedMinimiser (Q 0)) := by
-  have hS := contDiffAt_blockFormInverse hT hQ hu hs
-  have hH := contDiffAt_constrainedMinimiser hT hQ hu hs
+  have hS := hT.linearMap_blockFormInverse hQ hu hs
+  have hH := hT.linearMap_constrainedMinimiser hQ hu hs
   have hL := contDiffAt_adjoint_constrainedMinimiser hT hQ hu hs
-  have hC := contDiffAt_constrainedCovariance (T := fun b ↦ T b - K b) (hT.sub hK) hQ
+  have hC := (hT.sub hK).linearMap_constrainedCovariance (T := fun b ↦ T b - K b) hQ
     (by simpa [h0]) (by simpa [h0])
   have hB := hS.sub (hL.clm_comp (hK.clm_comp hH))
   have hA := hL.clm_comp hK
