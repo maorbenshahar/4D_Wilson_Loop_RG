@@ -1801,6 +1801,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormPiLp
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
@@ -1940,6 +1941,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieScalar
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic
+import CoreLean.WilsonLoop.GaugeGroup.LieSpaceGaussian
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.LinkIntegrals
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
