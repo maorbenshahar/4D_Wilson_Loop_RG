@@ -1029,6 +1029,7 @@ import CoreLean.WilsonLoop.Core.StepPoint
 import CoreLean.WilsonLoop.Core.StepPointNeBot
 import CoreLean.WilsonLoop.Core.StepReferenceFamily
 import CoreLean.WilsonLoop.Core.StepRegionDistance
+import CoreLean.WilsonLoop.Core.StepRegionWeight
 import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
 import CoreLean.WilsonLoop.Core.StepSeqLayers
