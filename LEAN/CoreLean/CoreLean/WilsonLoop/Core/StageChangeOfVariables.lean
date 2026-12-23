@@ -27,7 +27,7 @@ definition of `B_j`, and on the central bonds it is `lem:central-bond`.
   `D*_j`, with values in `𝔤`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant`: `c` is a number for which
   `eq:preparatory-field` holds if `2 a_⋆ ≤ c` and `δ'_j ≤ c`.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsStageConstant`: `c` is a number `c_sc` of the lemma.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageConstant`: `c` is a number for (i) and (ii).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers`: the hypotheses of the lemma on the
   numbers of the operation, at all its stages.
 
@@ -38,15 +38,18 @@ definition of `B_j`, and on the central bonds it is `lem:central-bond`.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isStageFieldConstant`: `eq:preparatory-field`
   (`lem:stage-coordinates`(ii)), open.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageConstant.integral_smul_eq`:
-  `lem:stage-coordinates`(iii), `eq:stage-jacobian`.
+  `lem:stage-coordinates`(iii), `eq:stage-jacobian`, at one stage;
+  `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.integral_smul_eq`: at every stage of the
+  operation.
 
 ## Implementation notes
 
 * **The lattice.**  The variable `v` is a field on `𝖻(D_j)` read on the unit lattice of `T^{(j+1)}`,
   as in `Core/StageCoordinates.lean`, where the coordinates of the fluctuation live.
-* **The number `c_sc`** of the lemma (`IsStageConstant`) is the least of three numbers
-  (`exists_isStageConstant`): that of (i), `a_8/(5π)`, which gives the bound of the coordinates, and
-  that of (ii), which depends on `c_9` of `lem:central-bond`.
+* **The number `c_sc`** of the lemma is `min {a_8/(5π), c}`.  The first number, which gives the
+  bound of the coordinates, bounds `δ'_j` only, so that it is a hypothesis on the stage.  The number
+  `c` (`IsStageConstant`), the least of those of (i) and (ii) (`exists_isStageConstant`), of which
+  the second depends on `c_9` of `lem:central-bond`, bounds `2 a_⋆` as well.
 
 ## References
 
@@ -325,6 +328,14 @@ number `c > 0`, depending on `K` only, with the property `IsStageFieldConstant`.
   `‖B'_W(g_j B_j)‖_∞ ≤ 2 (1 + 2 L³ C_ul) g_j ‖B_j‖_∞`.
 * By `lem:central-bond` with equal averages, `V^{(m)}_j(b₀(c)) = Ũ(b₀(c))`.
 
+**A second route** goes through the image of `Ψ`.  If `V^{(m)}_j` is near `V^{(j)}_X` on all of
+`𝖻(D_j)`, then `V^{(m)}_j = Ψ(W, B̃)` for some `B̃` (`thm:fluctuation-coordinates`(ii),
+`CoreLean.WilsonLoop.exists_fluctCoord_eq`, used in this way for a step in
+`StepIdentitySetting.IsNearReference.exists_fluctCoord_eq`).  On `D*_j` this reads
+`V^{(m)}_j = e^{i B̃} V^{(j)}_X` (`fluctCoord_apply_of_mem_starBonds`), so that `B̃ = g_j B_j`
+(`LieSpace.logChart_expChart`).  The factor `χ'_j` gives the nearness on `D*_j`; on the central
+bonds it is `lem:central-bond` for `V^{(m)}_j` and `V^{(j)}_X`, which have equal averages.
+
 Open are `lem:central-bond` for gauge fields, whose facts on matrices are in `CoreLean.CentralBond`,
 and the bound by `a_⋆` of the plaquettes of the minimiser `U^{(m+1)}_{n,X}` of the stage.  From the
 latter the loops of `c` in the averages `V^{(j)}_X` are small by
@@ -337,37 +348,30 @@ theorem exists_isStageFieldConstant [ConnectedSpace G.carrier] :
 /-! ### The numbers -/
 
 variable (K hr hG) in
-/-- **`c` is a number `c_sc` of `lem:stage-coordinates`** for the numbers `K` of `thm:minimiser`
-(Core): a number for (i) (`IsStageReferenceConstant`) and for (ii) (`IsStageFieldConstant`), at most
-`a_8/(5π)`, which gives the bound of the coordinates.  Such numbers `c > 0` are to exist
+/-- **`c` is a number for (i) and (ii) of `lem:stage-coordinates`** for the numbers `K` of
+`thm:minimiser` (Core; `IsStageReferenceConstant`, `IsStageFieldConstant`).  The number `c_sc` of
+the lemma is the least of `c` and `a_8/(5π)`.  Such numbers `c > 0` are to exist
 (`exists_isStageConstant`). -/
 structure IsStageConstant (c : ℝ) : Prop where
   /-- `c` is a number of (i). -/
   isStageReferenceConstant : K.IsStageReferenceConstant hr hG c
   /-- `c` is a number of (ii). -/
   isStageFieldConstant : K.IsStageFieldConstant hr hG c
-  /-- `c ≤ a_8/(5π)`. -/
-  le_radius : c ≤ fluctCoordRadius r L / (5 * Real.pi)
 
 variable (K hr hG) in
-/-- **The number `c_sc` of `lem:stage-coordinates` exists** (Core), for a connected `G`: the least
-of the numbers of (i) and (ii) and of `a_8/(5π)`.  It rests on `exists_isStageFieldConstant`
-(`sorry`). -/
+/-- **A number for (i) and (ii) of `lem:stage-coordinates` exists** (Core), for a connected `G`: the
+least of the two numbers.  It rests on `exists_isStageFieldConstant` (`sorry`). -/
 theorem exists_isStageConstant [ConnectedSpace G.carrier] :
     ∃ c > (0 : ℝ), K.IsStageConstant hr hG c := by
   obtain ⟨c₁, h₁, hc₁⟩ := K.exists_isStageReferenceConstant hr hG
   obtain ⟨c₂, h₂, hc₂⟩ := K.exists_isStageFieldConstant hr hG
-  have ha := fluctCoordRadius_pos hr.pos (zero_lt_one.trans K.one_lt_L)
-  exact ⟨min (min c₁ c₂) (fluctCoordRadius r L / (5 * Real.pi)),
-    lt_min (lt_min h₁ h₂) (div_pos ha (by positivity)),
-    hc₁.mono ((min_le_left _ _).trans (min_le_left _ _)),
-    hc₂.mono ((min_le_left _ _).trans (min_le_right _ _)), min_le_right _ _⟩
+  exact ⟨min c₁ c₂, lt_min h₁ h₂, hc₁.mono (min_le_left _ _), hc₂.mono (min_le_right _ _)⟩
 
 variable (K hr hG) in
 /-- **The hypotheses of `lem:stage-coordinates` on the numbers** of the operation `𝐑` of the order
 `n` (Core), at all its stages `j = h + m < n`, for a number `c` (`IsStageConstant`): the setting of
-`thm:minimiser` with the mean transports, `0 < κ_s ≤ 1/4`, `2 a_⋆ ≤ c`, and `δ'_j ≤ c`, `g_j > 0`
-at the stages. -/
+`thm:minimiser` with the mean transports, `0 < κ_s ≤ 1/4`, `2 a_⋆ ≤ c`, and `δ'_j ≤ c`,
+`δ'_j ≤ a_8/(5π)`, `g_j > 0` at the stages. -/
 structure IsStageNumbers (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
     (P : ROperationParams) (n : ℕ) : Prop where
   /-- The setting of `thm:minimiser`. -/
@@ -382,6 +386,9 @@ structure IsStageNumbers (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNum
   two_mul_aStar_le : 2 * P.aStar ≤ c
   /-- `δ'_j ≤ c` at every stage. -/
   δ'_le : ∀ {m : ℕ}, P.oldOrder n + m < n → P.δ' (P.oldOrder n + m) ≤ c
+  /-- `δ'_j ≤ a_8/(5π)` at every stage, with the radius `a_8` of the tests. -/
+  δ'_le_radius : ∀ {m : ℕ}, P.oldOrder n + m < n →
+    P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi)
   /-- `g_j > 0` at every stage. -/
   g_pos : ∀ {m : ℕ}, P.oldOrder n + m < n → 0 < 𝔫.g (P.oldOrder n + m)
 
@@ -391,20 +398,12 @@ variable {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ} {ℓ :
   {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {m : ℕ}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- `δ'_j ≤ a_8/(5π)` at the stages, with the radius `a_8` of the tests. -/
-theorem IsStageNumbers.δ'_le_radius (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
-    (hc : K.IsStageConstant hr hG c) (hm : P.oldOrder n + m < n) :
-    P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi) := by
-  have hr' : 𝔫.cubeTest.r = r := by rw [hN.minimiserSetting.cubeTest_eq]; rfl
-  rw [hr', hN.minimiserSetting.L_eq]
-  exact (hN.δ'_le hm).trans hc.le_radius
-
 /-- **`lem:stage-coordinates`(iii), `eq:stage-jacobian`** (Core): the change of variables of the
-stage `m`, `j = h + m`, of the operation `𝐑` on a small and old component `X`.  The data `V` other
-than `V^{(m)}_j` on `𝖻(D_j)` are fixed, and `V[v]` are the data with the field `v` there
-(`stageFieldData`).  For an integrable function `Φ` of `v`, with values in a real normed space,
-which vanishes where `(φ_m χ'_j)(V[v]) = 0`, and a bounded Borel function `f` of the fields on
-`𝖼(D_j)`,
+stage `m`, `j = h + m`, of the operation `𝐑` on a small and old component `X`, for `δ'_j ≤ c_sc`
+and `g_j > 0` at this stage.  The data `V` other than `V^{(m)}_j` on `𝖻(D_j)` are fixed, and `V[v]`
+are the data with the field `v` there (`stageFieldData`).  For an integrable function `Φ` of `v`,
+with values in a real normed space, which vanishes where `(φ_m χ'_j)(V[v]) = 0`, and a bounded Borel
+function `f` of the fields on `𝖼(D_j)`,
 
 `∫ f(M(v)) Φ(v) dv = ∫_𝒲 f(W) ∫_{g_j ‖B‖_∞ ≤ a_8} g_j^{𝖽 #D*_j} 𝒥(W, g_j B) Φ(Ψ(W, g_j B)) dB dW`,
 
@@ -418,8 +417,11 @@ of `Ψ`, so that `thm:fluctuation-coordinates`(iii) applies with `B̃ = g_j B`
 (`integral_smul_eq_integral_fluctCoord_smul`), in the setting of (i)
 (`IsStageReferenceConstant`). -/
 theorem IsStageConstant.integral_smul_eq (hc : K.IsStageConstant hr hG c)
-    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hX : ℓ.IsSmallOld P.toOperationParams X)
-    (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n) (V : Data G C.toScales)
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) (hκ : 0 < 𝔫.κs)
+    (hκ' : 𝔫.κs ≤ 1 / 4) (hP : 2 * P.aStar ≤ c) (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n) (hδ : P.δ' (P.oldOrder n + m) ≤ c)
+    (hδ' : P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi))
+    (hg : 0 < 𝔫.g (P.oldOrder n + m)) (V : Data G C.toScales)
     {Φ : ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine →
       G.carrier) → E} (hΦ : Integrable Φ (Measure.pi fun _ ↦ haar G))
     (hΦ0 : ∀ v, Φ v ≠ 0 →
@@ -443,26 +445,54 @@ theorem IsStageConstant.integral_smul_eq (hc : K.IsStageConstant hr hG c)
           Φ (fluctCoord 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L _ (hX.stageReference hL 𝔫 m hm V w)
             (𝔫.g (P.oldOrder n + m) • B)) ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
   have ha := fluctCoordRadius_pos 𝔫.cubeTest.hr.pos C.L_pos
-  have hS := hN.minimiserSetting
   have hfam := IsStageReferenceConstant.isReferenceFamily hc.isStageReferenceConstant hS
-    hN.usesMeanTransports hN.two_mul_aStar_le hX hL hm V
+    h𝔱 hP hX hL hm V
   have hcard : #(ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds =
       #(ℓ.stageStarBonds P.toOperationParams X (P.oldOrder n + m) hm) := by
     rw [starBonds_stageCoordinateSets, card_map]
   rw [← hcard]
-  refine integral_smul_eq_integral_fluctCoord_smul (hN.g_pos hm) C.odd_L
+  refine integral_smul_eq_integral_fluctCoord_smul hg C.odd_L
     (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)) hfam
     (mul_fluctCoordRadius_le 𝔫.cubeTest.hr.pos C.L_pos) hΦ (fun v hv ↦ ?_) hf hfb
   -- `Φ` vanishes outside the image of `Ψ`
   by_contra hne
   obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.1 (hΦ0 v hne)
   have hw := (hX.stageFactor_ne_zero_iff hL 𝔫).1 h₁
-  have he := hc.isStageFieldConstant 𝔫 hS hN.usesMeanTransports hN.κs_pos hN.κs_le hX hL hm _
-    hN.two_mul_aStar_le (hN.δ'_le hm) h₁ h₂
+  have he := hc.isStageFieldConstant 𝔫 hS h𝔱 hκ hκ' hX hL hm _ hP hδ h₁ h₂
   simp only [stageFactorSet_stageFieldData, stageReference_stageFieldData,
     cast_stageFieldData_self, GField.restrict_glue] at hw he
-  exact hv _ hw _ ((norm_lieForm_stageScaledCoordinate_le hN.κs_pos hN.κs_le
-    (hN.δ'_le_radius hc hm) h₂).trans (by linarith)) he
+  exact hv _ hw _ ((norm_lieForm_stageScaledCoordinate_le hκ hκ' hδ' h₂).trans (by linarith)) he
+
+/-- **`lem:stage-coordinates`(iii), `eq:stage-jacobian`, at every stage of the operation** (Core):
+`IsStageConstant.integral_smul_eq` for numbers which satisfy its hypotheses at all the stages, the
+form for the composition of the stages. -/
+theorem IsStageNumbers.integral_smul_eq (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
+    (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n) (V : Data G C.toScales)
+    {Φ : ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine →
+      G.carrier) → E} (hΦ : Integrable Φ (Measure.pi fun _ ↦ haar G))
+    (hΦ0 : ∀ v, Φ v ≠ 0 →
+      hX.stageFactor hL 𝔫 m hm (ℓ.stageFieldData P.toOperationParams X _ hm V v) *
+        hX.stageDeviationTest hL 𝔫 m hm (ℓ.stageFieldData P.toOperationParams X _ hm V v) ≠ 0)
+    {f : ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse →
+      G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C) :
+    ∫ v, f (coarseAverage 𝔫.cubeTest.hr _ (GField.glue _ v
+          ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)))) • Φ v
+        ∂(Measure.pi fun _ ↦ haar G) =
+      ∫ w in hX.stageFactorSet hL 𝔫 m hm V, f w •
+        ∫ B in {B : (ℓ.stageCoordinateSets P.toOperationParams X
+              (P.oldOrder n + m) hm).starBonds → LieSpace 𝔫.cubeTest.hG |
+            ‖lieForm 𝔫.cubeTest.hG _ (𝔫.g (P.oldOrder n + m) • B)‖ ≤
+              fluctCoordRadius 𝔫.cubeTest.r C.L},
+          (𝔫.g (P.oldOrder n + m) ^
+              (#(ℓ.stageStarBonds P.toOperationParams X (P.oldOrder n + m) hm) *
+                Module.finrank ℝ (LieSpace 𝔫.cubeTest.hG)) *
+            fluctJacobian 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L _
+              (hX.stageReference hL 𝔫 m hm V w).toConfig (𝔫.g (P.oldOrder n + m) • B)) •
+          Φ (fluctCoord 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L _ (hX.stageReference hL 𝔫 m hm V w)
+            (𝔫.g (P.oldOrder n + m) • B)) ∂volume ∂(Measure.pi fun _ ↦ haar G) :=
+  hc.integral_smul_eq hN.minimiserSetting hN.usesMeanTransports hN.κs_pos hN.κs_le
+    hN.two_mul_aStar_le hX hL hm (hN.δ'_le hm) (hN.δ'_le_radius hm) (hN.g_pos hm) V hΦ hΦ0 hf hfb
 
 end ChangeOfVariables
 
