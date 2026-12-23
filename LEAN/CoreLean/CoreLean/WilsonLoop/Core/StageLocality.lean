@@ -45,8 +45,8 @@ The separation of `X` and `Y` is only that distinct components are disjoint
   `Label.stageBlockGauge_eq_one_of_notMem_oldNbhd`,
   `Label.IsSmallOld.stageBlockGauge_eq_one_of_notMem_unionSites`: the support of `ũ`, for every
   `j < n`.
-* `Label.IsSmallOld.eqOn_stageGaugeTransform_unionSites`: `𝒢^X_j` fixes the data on the bonds within
-  `Y ≠ X`.
+* `Label.IsSmallOld.eqOn_stageGaugeTransform_bondsUpTo_unionSites`: `𝒢^X_j` fixes the data on the
+  bonds within `Y ≠ X`.
 * `Label.IsSmallOld.eqOn_stageNext`, `Label.IsSmallOld.eqOn_stageData`: the successive data of `Y`
   carry agreement on every set which contains `𝖣_Y` to agreement there;
   `Label.IsSmallOld.dependsOnBonds_comp_stageNext`,
@@ -206,6 +206,22 @@ theorem mem_termDataBonds {b : C.toScales.Bond} :
       b.1 ≤ n ∧ ∀ hi : b.1 ≤ C.k, b.2 ∉ C.bondsMeeting b.1 hi (ℓ.Ω (b.1 + 1)) :=
   Iff.rfl
 
+/-- A bond of `T^{(j)}`, `j ≤ n`, lies in `𝖣` iff it has no end in `Ω_{j+1}`. -/
+theorem mk_mem_termDataBonds_iff {j : ℕ} (hjn : j ≤ n) {b : Fin 4 × Site (C.cellNum j)} :
+    (⟨j, b⟩ : C.toScales.Bond) ∈ ℓ.termDataBonds ↔
+      b ∉ C.bondsMeeting j (hjn.trans ℓ.ord_le) (ℓ.Ω (j + 1)) :=
+  mem_termDataBonds.trans ⟨fun h ↦ h.2 _, fun h ↦ ⟨hjn, fun _ ↦ h⟩⟩
+
+/-- The bonds of the layers of the label lie in `𝖣`. -/
+theorem mk_mem_termDataBonds_of_mem_layerBonds {j : ℕ} {hj : j ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ ℓ.toDomainSeq.layerBonds j hj) :
+    (⟨j, b⟩ : C.toScales.Bond) ∈ ℓ.termDataBonds := by
+  have hjn : j ≤ n := by
+    by_contra h
+    simp [layerBonds_of_lt ℓ hj (not_le.1 h)] at hb
+  rw [DomainSeq.layerBonds_eq_sdiff, mem_sdiff] at hb
+  exact (mk_mem_termDataBonds_iff hjn).2 hb.2
+
 variable (ℓ) in
 /-- **The bonds `𝖣_Y` within a component `Y` on which a term has its data** (`Label.termDataBonds`):
 the bonds of `T^{(j)}`, `j ≤ n`, with both end-centres in `Y` and no end in `Ω_{j+1}`.
@@ -215,8 +231,8 @@ the sequences of `Y`, whose domains contain those of the label, and averages of 
 `Ω_{j+1}`.  For the whole product `𝐑_Y` this is
 `IsSmallOld.dependsOnBonds_operationProduct` (`Core/OperationLocality.lean`).
 
-With `Label.IsSmallOld.eqOn_stageGaugeTransform_unionSites` this formalises the "different bonds" of
-the Core in the proof of `lem:r-decomposition`.  Not to be confused with
+With `Label.IsSmallOld.eqOn_stageGaugeTransform_bondsUpTo_unionSites` this formalises the
+"different bonds" of the Core in the proof of `lem:r-decomposition`.  Not to be confused with
 `DensityTerm.componentBonds` (`Core/ComponentForm.lean`), the bonds of `T^{(n)}` which meet a
 component of a term and are not Haar distributed (`def:density`(iv)). -/
 def dataBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
@@ -356,7 +372,7 @@ theorem eqOn_stageGaugeTransform_bondsUpTo {j : ℕ} {hj : j < n}
 `lem:r-decomposition`: "the groups of different components acting on different bonds"), for every
 `j < n`, `n₀ < j` included.  The separation is that distinct components are disjoint
 (`IsSmallOld.disjoint_unionSites`). -/
-theorem IsSmallOld.eqOn_stageGaugeTransform_unionSites (hX : ℓ.IsSmallOld P X)
+theorem IsSmallOld.eqOn_stageGaugeTransform_bondsUpTo_unionSites (hX : ℓ.IsSmallOld P X)
     (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
     (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
     Set.EqOn (ℓ.stageGaugeTransform P X j hj u W).toBond W.toBond
@@ -374,7 +390,7 @@ theorem IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOnBonds {α : Type*}
     (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
     (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
     F (ℓ.stageGaugeTransform P X j hj u W) = F W :=
-  hF (hX.eqOn_stageGaugeTransform_unionSites hY hXY u W)
+  hF (hX.eqOn_stageGaugeTransform_bondsUpTo_unionSites hY hXY u W)
 
 /-! ### The successive data of a component read the bonds in it -/
 

@@ -381,7 +381,8 @@ include hX in
 and old component `X`**, for every `j < n` (Core, `lem:r-decomposition`, proof: "the groups of
 different components acting on different bonds").  The transformations `ũ` of `𝒢_j` of `X` are
 `1` off `X`, and distinct components are disjoint (`IsSmallOld.disjoint_unionSites`), so they fix
-the data on the bonds within `Y` (`IsSmallOld.eqOn_stageGaugeTransform_unionSites`); `Π^Θ_Y` reads
+the data on the bonds within `Y`
+(`IsSmallOld.eqOn_stageGaugeTransform_bondsUpTo_unionSites`); `Π^Θ_Y` reads
 the data there only (`dependsOnBonds_operationProduct`, `dependsOnBonds_stageWeight`), whether or
 not `Λ_Y` wraps around the torus.  The freeness `def:treated-components`(v) is not used, and the
 Core's range `h ≤ j` is not needed. -/

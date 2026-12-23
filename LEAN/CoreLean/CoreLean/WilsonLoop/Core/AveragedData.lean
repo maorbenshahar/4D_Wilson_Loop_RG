@@ -53,7 +53,11 @@ variable (ℓ : Label C n) {κ : ℝ} (hr : G.IsLogRadius κ)
 
 /-- **The data of a label are averages off the domains**: on the bonds of `T^{(j+1)}`, `j < n`, with
 no end in `Ω_{j+1}` the field of the layer `j + 1` is the average `M(V_j)` of the field of the layer
-`j`. -/
+`j`.
+
+These bonds lie in the set `𝖣` on which the label has its data (`Label.termDataBonds`, the bonds of
+`T^{(j+1)}` with no end in `Ω_{j+2}`), but are fewer: at the bonds of `𝖣` with an end in `Ω_{j+1}`,
+those of the layer `j + 1`, the datum is a field of its own and no average. -/
 def HasAveragedData (V : Data G C.toScales) : Prop :=
   ∀ j (hj : j < n), ∀ b ∉ C.bondsMeeting (j + 1) (hj.trans_le ℓ.ord_le) (ℓ.Ω (j + 1)),
     V (j + 1) b.1 b.2 = stepAverage C.toScales hr j (hj.trans_le ℓ.ord_le) (V j) b.1 b.2
