@@ -70,11 +70,15 @@ theorem eventually_bareLayerProduct_eq_and_adjoint_inverse [ConnectedSpace G.car
   have ht := ((GField.continuous_cast (P.chainScales n m).size_eq_nn.symm).comp
     (continuous_expField h𝔤 1)).tendsto' 0 1 (by rw [Function.comp_apply, expField_zero,
       GField.cast_one])
-  filter_upwards [ht.eventually (h n m j hj)] with z hz
+  have hk := P.eventually_landauInvertible_levelUnitData_of_tendsto n m j hj
+    ((GField.continuous_toConfig.tendsto' 1 1 GField.toConfig_one).comp ht)
+  filter_upwards [ht.eventually (h n m j hj), hk] with z hz hK
   rw [Function.comp_apply, GField.toConfig_cast] at hz
   let V := (expField h𝔤 1 z).toConfig
-  have ha := P.levelLayerCovarianceAt_eq_comp n m j hj (V := V) hz.1 hz.2
-  rw [P.chainScales_spacing_eq n m 0 j] at ha
+  rw [Function.comp_apply, Function.comp_apply, GField.toConfig_cast] at hK
+  have ha := P.levelLayerCovarianceAt_eq_comp n m j hj (V := V) hz.1 hz.2 hK
+  rw [P.chainScales_spacing_eq n m 0 j, LinearMap.averageCovariance,
+    ← P.levelG1At_eq_ringInverse n m j hj (V := V) hz.1 hz.2 hK] at ha
   have hT := ((P.isFull_levelSeq n m j hj).compressL2_layerCovariance
     (hG := h𝔤) (d := (P.levelUnitDataAt n m j hj V).pair) hz.1 rfl rfl hz.2).1
   have hb := P.levelReFormOperatorAt_unitFormBlock_eq_adjoint_inverse n m j hj (V := V) hT
