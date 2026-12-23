@@ -52,24 +52,21 @@ version of a family are definitions here, with the properties the Core proves of
   `lem:unit-localised-positivity` and `def:fluctuation-activities`(iii) form.
 * `WalkTermFamily.IsExpansion.opParamWith_one`: at the parameters `1`, the operator with
   parameters of an expansion of `K` is `K`.
-* `lem:real-walk-families`(ii) in three parts.
-  `WalkTermFamily.IsFamily.realVersion_of_isSeminormKind`
-  gives the same constants for the real version under the hypotheses of upstream's
-  `WalkFamilies.real_family`. The older `IsFamily.realVersion` lacks linearity of the action.
-  `WalkTermFamily.MapsToOn.realVersion_term_isReal`
-  gives reality of the values at a real quadruple, and `WalkTermFamily.IsExpansion.realVersion`
-  gives the expansion of the real part `½(𝒦 + 𝒦̄)`, which is `𝒦` on the objects with
-  values in `𝔤^c` if `𝒦` preserves the objects with values in `𝔤`
-  (`WalkTermFamily.realPartOp_apply_of_mem`).
+* `lem:real-walk-families`(ii) in three parts. `WalkTermFamily.IsFamily.realVersion` preserves
+  the walks, bounds and constants by `WalkFamilies.real_family`. At a real quadruple,
+  `WalkTermFamily.MapsToOn.realVersion_term_isReal` gives reality of the values and
+  `WalkTermFamily.IsExpansion.realVersion` gives the expansion of the real part `½(𝒦 + 𝒦̄)`.
+  This agrees with `𝒦` on objects with values in `𝔤^c` if `𝒦` preserves objects with values
+  in `𝔤` (`WalkTermFamily.realPartOp_apply_of_mem`).
 
 ## Implementation notes
 
 * **Index types in `Type`.**  Upstream's statements quantify over index types `{I : Type}`, so
   the index type of a family lives in `Type`.
-* **The block norms are seminorms.**  The real version satisfies (W1) because the block norm of a
-  mean is at most the mean of the block norms. `ObjKind.IsBlockSeminorm` adds the triangle
-  inequality to `ObjKind.IsBlockNorm`. Upstream's `ObjKind.IsSeminormKind` also supplies
-  linearity of the gauge action for (W2).
+* **The output kind of the real version.** For (W1), `ObjKind.IsBlockNorm` supplies
+  nonnegativity and absolute homogeneity, and `ObjKind.IsSeminormKind` supplies the triangle
+  inequality. For (W2), `G.LieInput` gives the Lie algebra structure used in the holomorphy
+  proof and `ObjKind.IsSeminormKind.act_clm` gives linearity of the gauge action.
 
 ## References
 
@@ -307,29 +304,15 @@ def realVersion : WalkTermFamily hD RW N E₁ E₂ where
 
 variable {F}
 
-/-- **The real version of a family of walk terms** (Core, `lem:real-walk-families`(ii)).
-Upstream's `real_family` uses the Lie algebra of `G` for holomorphy and the linear adjoint
-action on the outputs for covariance. The walks, bounds and constants are unchanged. -/
-theorem IsFamily.realVersion_of_isSeminormKind {G : GaugeGroup N}
+/-- **The real version preserves the walks, bounds and constants** (Core,
+`lem:real-walk-families`(ii)). Covariance needs linearity of the output action because
+`(1 + i) id` intertwines `z ↦ z^5` and `z ↦ -z^5/4` while its real version `id` does not. -/
+theorem IsFamily.realVersion {G : GaugeGroup N}
     {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {B : ℝ} {p : ℤ} {δ : ℝ}
     (hG : G.LieInput) (h𝔔 : ConjInvariant 𝔔) (hκ₂ : κ₂.IsBlockNorm) (hs : κ₂.IsSeminormKind)
     (h : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) :
     (F.realVersion c₁ c₂).IsFamily G κ₁ κ₂ 𝔔 B p δ :=
   WalkFamilies.real_family hG c₁ c₂ hκ₂ hs h𝔔 h
-
-/-- **`lem:real-walk-families`(ii), the family**. This original formulation is too general.
-For arbitrary object kinds even (W2) can fail. On scalars with conjugation take the two
-actions independent of the gauge, `z ↦ z^5` and `z ↦ -z^5/4`. The constant term `(1+i) id`
-intertwines them since `(1+i)^4 = -4`, but its real version `id` does not. The block seminorm
-hypothesis places no restriction on the actions. Use `IsFamily.realVersion_of_isSeminormKind`
-for the linear actions of the Core. -/
-theorem IsFamily.realVersion {G : GaugeGroup N}
-    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {B : ℝ} {p : ℤ} {δ : ℝ}
-    (h𝔔 : ConjInvariant 𝔔) (hκ₂ : κ₂.IsBlockSeminorm) (h : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) :
-    (F.realVersion c₁ c₂).IsFamily G κ₁ κ₂ 𝔔 B p δ := by
-  by_cases hr : G.LieInput ∧ κ₂.IsSeminormKind
-  · exact h.realVersion_of_isSeminormKind c₁ c₂ hr.1 h𝔔 hκ₂.toIsBlockNorm hr.2
-  sorry
 
 /-- **`lem:real-walk-families`(ii), the reality** (Core): if the terms map the objects
 with values in `𝔤^c` to such objects at the quadruples admissible on the sets of their walks, then

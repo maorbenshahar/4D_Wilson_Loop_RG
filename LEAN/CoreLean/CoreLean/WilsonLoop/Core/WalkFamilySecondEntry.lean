@@ -13,7 +13,9 @@ import CoreLean.WilsonLoop.Lattice.PlaqIn
   `lem:second-entry`(i) with upstream's `GridMaps.SEProper` on all quadruples.
 * `WalkTermFamily.IsPairFunction.eq_of_local` only needs agreement of the configurations on
   the bonds of the walk, as in the Core.
-* `WalkTermFamily.IsPairFunction.realVersion` is operation (6) of the proof.
+* `WalkTermFamily.IsFamily.realVersion_data` specialises `WalkTermFamily.IsFamily.realVersion`
+  to data-valued families. `WalkTermFamily.IsPairFunction.realVersion` gives operation (6)
+  in the proof of `lem:second-entry`.
 * `seProper_useAtFams` and `seProper_resolvent` apply upstream's results to the families of
   `lem:unit-second-entry`(ii),(iii). `isPairFunction_uipKR` supplies the zero-current inverse.
 * `IsUnitFormWalks.realVersion_union` gives the family and second-entry properties for the
@@ -56,14 +58,13 @@ variable {ΩD : Set (Tor (ellT T.L T.mT))} {hD : GridDirichlet T hM hR ΩD}
 variable {κ₁ : ObjKind (N := N) (S := T) E₁} (c₁ : κ₁.ConjStr) in
 /-- **Real versions of families with values in data** (Core, `lem:real-walk-families`(ii),
 `def:unit-walks`(iii)). The block norms and the linear action of the data kind give all the
-output hypotheses of `IsFamily.realVersion_of_isSeminormKind`. -/
+output hypotheses of `IsFamily.realVersion`. -/
 theorem IsFamily.realVersion_data [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
     {F : WalkTermFamily hD RW N E₁ (LBond T → Matrix (Fin N) (Fin N) ℂ)}
     {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {B : ℝ} {p : ℤ} {δ : ℝ}
     (h𝔔 : ConjInvariant 𝔔) (h : F.IsFamily G κ₁ (dataKind T) 𝔔 B p δ) :
     (F.realVersion c₁ (dataKindConjStr hG T)).IsFamily G κ₁ (dataKind T) 𝔔 B p δ :=
-  h.realVersion_of_isSeminormKind c₁ _ hG h𝔔 (dataKind_isBlockSeminorm T).toIsBlockNorm
-    dataKind_isSeminormKind
+  h.realVersion c₁ _ hG h𝔔 (dataKind_isBlockSeminorm T).toIsBlockNorm dataKind_isSeminormKind
 
 /-- A family satisfying `lem:second-entry`(i) is proper on any class of quadruples. -/
 theorem IsPairFunction.seProper (h : F.IsPairFunction 𝔔) (Ok : Quad T N → Prop) :
