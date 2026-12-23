@@ -2,30 +2,15 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 
 /-!
-# Operator bounds for compositions and adjoints on real forms
+# Operator bounds for adjoints on real forms
 
 ## Main statements
 
-* `LinearMap.norm_comp_le_of_bounds` combines operator bounds on two factors.
 * `RealForm.exists_norm_adjoint_le` uses real linearity of the adjoint on the space of
-  continuous maps. This allows the cell norm to differ from the Hilbert norm in
-  Supplement `S-prop:top-level` (d).
+  continuous maps. This allows the cell norm to differ from the Hilbert norm.
 -/
 
 noncomputable section
-
-/-- Multiply bounds on the operator norms of maps between finite-dimensional cells. -/
-theorem LinearMap.norm_comp_le_of_bounds {𝕜 U V W : Type*}
-    [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
-    [NormedAddCommGroup U] [NormedSpace 𝕜 U] [FiniteDimensional 𝕜 U]
-    [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
-    [NormedAddCommGroup W] [NormedSpace 𝕜 W] {S : V →ₗ[𝕜] W} {T : U →ₗ[𝕜] V}
-    {a b : ℝ} (hS : ‖LinearMap.toContinuousLinearMap S‖ ≤ a)
-    (hT : ‖LinearMap.toContinuousLinearMap T‖ ≤ b) :
-    ‖LinearMap.toContinuousLinearMap (S ∘ₗ T)‖ ≤ a * b :=
-  (ContinuousLinearMap.opNorm_comp_le (LinearMap.toContinuousLinearMap S)
-    (LinearMap.toContinuousLinearMap T)).trans
-    (mul_le_mul hS hT (norm_nonneg _) ((norm_nonneg _).trans hS))
 
 variable {E V : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [NormedAddCommGroup V] [NormedSpace ℂ V]
@@ -44,7 +29,6 @@ theorem RealForm.exists_norm_adjoint_le {F W : Type*} [NormedAddCommGroup F]
       map_add' := fun T S ↦ by simp [RealForm.adjoint_add]
       map_smul' := fun r T ↦ by
         change op (e.adjoint f (r • T.toLinearMap)) = r • op (e.adjoint f T.toLinearMap)
-        rw [← Complex.coe_smul, RealForm.adjoint_smul]
-        simp
-        rfl }
+        rw [← Complex.coe_smul, RealForm.adjoint_smul, Complex.conj_ofReal,
+          map_smul, Complex.coe_smul] }
   exact ⟨_, norm_nonneg _, fun T ↦ (op u).le_opNorm (op T)⟩

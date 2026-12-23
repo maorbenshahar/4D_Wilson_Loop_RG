@@ -909,6 +909,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveFormSplit
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
+import CoreLean.WilsonLoop.Core.PlaneWaveTaylorBounds
 import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 import CoreLean.WilsonLoop.Core.PlaquetteBonds
 import CoreLean.WilsonLoop.Core.PlaquetteBound
@@ -1225,6 +1226,7 @@ import CoreLean.WilsonLoop.Core.TopFibreBounds
 import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 import CoreLean.WilsonLoop.Core.TopGaugeVertices
 import CoreLean.WilsonLoop.Core.TopIntegralBound
+import CoreLean.WilsonLoop.Core.TopLogField
 import CoreLean.WilsonLoop.Core.TopVertexBounds
 import CoreLean.WilsonLoop.Core.TopVertexSymbols
 import CoreLean.WilsonLoop.Core.TorusBackground
@@ -1625,6 +1627,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
