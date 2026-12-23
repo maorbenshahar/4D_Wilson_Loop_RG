@@ -1,0 +1,162 @@
+import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
+import CoreLean.WilsonLoop.Core.PolarisationSum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
+
+/-!
+# Fibre traces of a family analytic only on the nonzero Bloch blocks
+
+## Main definitions
+
+* `blochPairFamily` restricts the input of the family of operators to one real Bloch
+  block before taking derivatives.
+* `blochPairTrace` is the one-loop form of this family at an internal character.
+
+## Main statements
+
+* `contDiffAt_log_det_blochBlockMap`: the log determinant of a block is of class `C²`.
+* `polarisation_log_det_blochBlockMap_eq_sum_blochPairTrace` evaluates the second
+  derivative on a block by summing the traces of its characters.
+* `polarisation_log_det_sub_eq_sum_blochPairTrace` subtracts the determinant at zero
+  current. It suffices that the first vector is in the current direction.
+
+## Implementation notes
+
+The step operator of the current is analytic on the blocks of the pairs `{𝒪, -𝒪}` with `𝒪 ≠ ℤψ`
+only.  The projection onto the block acts before the family, so the derivatives of the restricted
+family exist, while the compression of the family to the block is unchanged.
+
+## References
+
+Supplement `S-sec:symbols` (cosets), `S-prop:current-terms` (b)–(d), `S-eq:theta-trace`.
+-/
+
+open Filter Finset Representation Module
+open scoped Topology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+variable {H V W X : Type*} [AddCommGroup H] [Fintype H] [NormedAddCommGroup V]
+  [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [AddCommGroup W] [Module ℂ W]
+  [FiniteDimensional ℂ W] [NormedAddCommGroup X] [NormedSpace ℝ X]
+  (ρ : Representation ℝ (Multiplicative H) V) (σ : Representation ℂ (Multiplicative H) W)
+  (e : RealForm V W) (ψ : AddChar H ℂ)
+
+/-- Restriction on the right to the block of a pair of cosets (`S-sec:symbols`).
+On this block the values are unchanged, even if the family is singular elsewhere. -/
+def blochPairFamily (A : X → Module.End ℝ V)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ)) (x : X) : V →L[ℝ] V :=
+  LinearMap.toContinuousLinearMap (A x ∘ₗ ρ.realBlochProj ψ O)
+
+/-- The second derivative of the log determinant at a character (`S-eq:theta-trace`),
+with `b` in the place of the inverse at zero. The two terms of `fibreOneLoopForm`
+are `tr_χ(b A'')` and `-tr_χ(b A' b A')`. -/
+def blochPairTrace (A : X → Module.End ℝ V) (b : V →L[ℝ] V) (χ : AddChar H ℂ) :
+    X →L[ℝ] X →L[ℝ] ℂ :=
+  fibreOneLoopForm σ e χ b (fderiv ℝ (blochPairFamily ρ ψ A (ψ.blochPair χ)) 0)
+    (fderiv ℝ (fderiv ℝ (blochPairFamily ρ ψ A (ψ.blochPair χ))) 0)
+
+variable {ρ σ e ψ} {A : X → Module.End ℝ V}
+  {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ)}
+
+/-- Analyticity on the block suffices for differentiating the restricted family. -/
+theorem analyticAt_blochPairFamily
+    (h : ∀ v ∈ ρ.blochBlock ψ O, AnalyticAt ℝ (fun x ↦ A x v) 0) :
+    AnalyticAt ℝ (blochPairFamily ρ ψ A O) 0 :=
+  analyticAt_toContinuousLinearMap_iff.2 fun v ↦ h _ ⟨v, rfl⟩
+
+omit [NormedAddCommGroup X] [NormedSpace ℝ X] in
+/-- Compression to the same block forgets the projection on the right. -/
+theorem blochBlockMap_blochPairFamily (x : X) :
+    blochBlockMap ρ ρ ψ (blochPairFamily ρ ψ A O x : V →ₗ[ℝ] V) O =
+      blochBlockMap ρ ρ ψ (A x) O := by
+  ext1 v
+  change (ρ.blochBlock ψ O).subtype.adjoint (A x (ρ.realBlochProj ψ O v)) = _
+  rw [mem_blochBlock_iff.1 v.property]
+  rfl
+
+omit [NormedSpace ℝ X] in
+/-- On the block, the inverse of `A 0` inverts the restricted family at the origin. -/
+theorem blochBlockMapL_ringInverse_mul_blochPairFamily_zero
+    (hk : ρ.IsKerIntertwining ρ ψ (A 0)) (hu : IsUnit (A 0)) :
+    ρ.blochBlockMapL ψ O (Ring.inverse (LinearMap.toContinuousLinearMap (A 0)) *
+      blochPairFamily ρ ψ A O 0) = 1 := by
+  have hP : ρ.IsKerIntertwining ρ ψ (ρ.realBlochProj ψ O) :=
+    (isIntertwiningMap_realBlochProj ρ ψ O).comp_monoidHom _
+  have hF : ρ.IsKerIntertwining ρ ψ (blochPairFamily ρ ψ A O 0 : V →ₗ[ℝ] V) := hk.comp hP
+  have hkB : ρ.IsKerIntertwining ρ ψ (LinearMap.toContinuousLinearMap (A 0) : V →ₗ[ℝ] V) := hk
+  have hB : IsUnit (LinearMap.toContinuousLinearMap (A 0)) :=
+    hu.map (Module.End.toContinuousLinearMap _)
+  have he : ρ.blochBlockMapL ψ O (blochPairFamily ρ ψ A O 0) =
+      ρ.blochBlockMapL ψ O (LinearMap.toContinuousLinearMap (A 0)) :=
+    ContinuousLinearMap.coe_injective (blochBlockMap_blochPairFamily 0)
+  rw [← hF.blochBlockMapL_mul, he, hkB.blochBlockMapL_mul,
+    Ring.inverse_mul_cancel _ hB, blochBlockMapL_one]
+
+/-- **The log determinant of one block is of class `C²`** (`S-prop:current-terms` (b)), for a
+family analytic on this block alone and invertible at the origin. -/
+theorem contDiffAt_log_det_blochBlockMap
+    (hA : ∀ v ∈ ρ.blochBlock ψ O, AnalyticAt ℝ (fun x ↦ A x v) 0)
+    (hk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ ψ (A x)) (hu : IsUnit (A 0)) :
+    ContDiffAt ℝ 2 (fun x ↦ Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A x) O))) 0 := by
+  have hP : ρ.IsKerIntertwining ρ ψ (ρ.realBlochProj ψ O) :=
+    (isIntertwiningMap_realBlochProj ρ ψ O).comp_monoidHom _
+  have h := contDiffAt_sum_log_det_blochBlockMap (s := {O}) (ψ₀ := ψ) (ρ := ρ)
+    (analyticAt_blochPairFamily hA).contDiffAt fun j hj ↦ by
+      obtain rfl := mem_singleton.1 hj
+      exact (IsKerIntertwining.ringInverse_blochBlockMapL (hk.self_of_nhds.comp hP)
+        (blochBlockMapL_ringInverse_mul_blochPairFamily_zero hk.self_of_nhds hu)).1
+  simpa only [sum_singleton, blochBlockMap_blochPairFamily] using h
+
+/-- **The Hessian of one block as a sum over its characters** (`S-sec:symbols`,
+`S-eq:theta-trace`).  Analyticity of `A` is required only on this block. -/
+theorem polarisation_log_det_blochBlockMap_eq_sum_blochPairTrace
+    (hρσ : e.IsComplexification ρ σ)
+    (hA : ∀ v ∈ ρ.blochBlock ψ O, AnalyticAt ℝ (fun x ↦ A x v) 0)
+    (hk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ ψ (A x)) (hu : IsUnit (A 0)) (x y : X) :
+    (polarisation (fun x ↦ Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A x) O))) x y : ℂ) =
+      ∑ χ with ψ.blochPair χ = O,
+        blochPairTrace ρ σ e ψ A (Ring.inverse (LinearMap.toContinuousLinearMap (A 0))) χ x y := by
+  have hP : ρ.IsKerIntertwining ρ ψ (ρ.realBlochProj ψ O) :=
+    (isIntertwiningMap_realBlochProj ρ ψ O).comp_monoidHom _
+  have hkB : ρ.IsKerIntertwining ρ ψ (LinearMap.toContinuousLinearMap (A 0) : V →ₗ[ℝ] V) :=
+    hk.self_of_nhds
+  have h := ofReal_polarisation_sum_log_det_blochBlockMap (s := {O}) hρσ
+    (analyticAt_blochPairFamily hA).contDiffAt
+    (hk.mono fun _ hx ↦ (hx.comp hP : ρ.IsKerIntertwining ρ ψ _))
+    hkB.ringInverse_continuousLinearMap (fun j hj ↦ by
+      obtain rfl := mem_singleton.1 hj
+      exact blochBlockMapL_ringInverse_mul_blochPairFamily_zero hk.self_of_nhds hu) x y
+  simp only [sum_singleton, blochBlockMap_blochPairFamily, mem_singleton] at h
+  refine h.trans (sum_congr rfl fun χ hχ ↦ ?_)
+  simp only [blochPairTrace, (mem_filter.1 hχ).2]
+
+/-- **The current slot in the difference of two log determinants**
+(`S-eq:current-term-determinant`, `S-eq:theta-trace`). If `P` sets the current to zero,
+the reference determinant at `P z` drops out whenever the first slot is a current. -/
+theorem polarisation_log_det_sub_eq_sum_blochPairTrace
+    (hρσ : e.IsComplexification ρ σ)
+    (hA : ∀ v ∈ ρ.blochBlock ψ O, AnalyticAt ℝ (fun x ↦ A x v) 0)
+    (hk : ∀ᶠ x in 𝓝 0, ρ.IsKerIntertwining ρ ψ (A x))
+    (hu : IsUnit (A 0)) (P : X →L[ℝ] X) (r : ℝ) {x : X} (hx : P x = 0) (y : X) :
+    (polarisation (fun z ↦ r * (Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A z) O)) -
+        Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A (P z)) O)))) x y : ℂ) =
+      ∑ χ with ψ.blochPair χ = O, r •
+        blochPairTrace ρ σ e ψ A (Ring.inverse (LinearMap.toContinuousLinearMap (A 0))) χ x y := by
+  let G := fun z ↦ Real.log (LinearMap.det (blochBlockMap ρ ρ ψ (A z) O))
+  have hc : ContDiffAt ℝ 2 G 0 := contDiffAt_log_det_blochBlockMap hA hk hu
+  have hc' : ContDiffAt ℝ 2 (G ∘ P) 0 :=
+    ContDiffAt.comp (g := G) 0 (by rw [map_zero]; exact hc) P.contDiff.contDiffAt
+  have hs : ContDiffAt ℝ 2 (G - G ∘ P) 0 := hc.sub hc'
+  change (polarisation ((ContinuousLinearMap.mul ℝ ℝ r) ∘ (G - G ∘ P)) x y : ℂ) = _
+  rw [polarisation_continuousLinearMap_comp hs, ContinuousLinearMap.mul_apply']
+  have hsub : polarisation (G - G ∘ P) = polarisation G - polarisation (G ∘ P) :=
+    fderiv_fderiv_sub hc hc'
+  rw [hsub, sub_apply, sub_apply, polarisation_comp_continuousLinearMap hc, hx, map_zero,
+    zero_apply, sub_zero, Complex.ofReal_mul,
+    polarisation_log_det_blochBlockMap_eq_sum_blochPairTrace hρσ hA hk hu x y, Finset.mul_sum]
+  simp only [Complex.real_smul]
+
+end CoreLean.WilsonLoop

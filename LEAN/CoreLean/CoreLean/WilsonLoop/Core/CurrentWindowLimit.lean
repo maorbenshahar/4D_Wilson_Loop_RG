@@ -146,14 +146,16 @@ along the chain (`IsTorusSymbolAlong`), and for `m` large, at every label `q ≠
 `g_m(q, ·)` and of `levelCurrentFibreIntegrand` over the fibres `χ ∉ ℤψ_q` agree.
 
 Take `g` to be the split of the vertex and loop summands of
-`exists_oneLoopFibreSymbol_vertex_add_loop` (the remaining finite trace calculation), along the
-leg `Δ̂`. By `S-eq:current-term-determinant` and (c), its sum gives the same polarisation
+`exists_oneLoopFibreSymbol_vertex_add_loop` along the leg `Δ̂`.
+By `S-eq:current-term-determinant` and (c), its sum gives the same polarisation
 as the current term. The drift vanishes since `Θ(1) = 0`. The split has a periodic symbol
 because the leg does, and the leg is bounded on compact sets so it preserves the degree
 of the singularities. We enlarge the singular set from `0, -p` to `0, ∓p` by inclusion.
 
-As for the split, the vertex and loop summands are existential. There is no assertion that
-`g` agrees with `levelCurrentFibreIntegrand` character by character. -/
+The summands come from `windowVertexTrace` and `windowLoopTrace` by reindexing one order
+of the internal lines on each coset. Their symbol estimates are open
+(`exists_oneLoopFibreSymbol_windowCurrentTrace`). Only the sums of `g` and of
+`levelCurrentFibreIntegrand` are identified. -/
 theorem exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
