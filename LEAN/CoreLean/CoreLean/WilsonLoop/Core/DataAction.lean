@@ -18,7 +18,7 @@ import CoreLean.WilsonLoop.Lattice.WeightedAction
   real rows (`RetainedSupportMovedMinimiserAt.dataAction_eq`, Core `lem:data-action`(i)).
 * `fderiv_dataAction` computes its derivative when the fluctuation derivative vanishes on
   scale-zero bonds (Core `lem:data-action`(ii)).
-* `RetainedSupportMovedMinimiserAt.derivative_of_scale_pos` verifies this vanishing and
+* `RetainedSupportMovedMinimiserAt.fderiv_movedForm_of_scale_pos` verifies this vanishing and
   transfers the inner derivative estimate to the full supported move.
 
 ## Implementation notes
@@ -221,7 +221,7 @@ private theorem movedForm_eq_off_active
 /-- For a single row above scale zero the explicit exterior move has zero derivative.
 The interior derivative retains its decay and vanishes on all inactive bonds
 (Core `lem:support-moved-minimiser`, `eq:background-derivative`, `lem:data-action`(ii)). -/
-theorem RetainedSupportMovedMinimiserAt.derivative_of_scale_pos
+theorem RetainedSupportMovedMinimiserAt.fderiv_movedForm_of_scale_pos
     (h : RetainedSupportMovedMinimiserAt hG W Ω hΩ U V D F r a C)
     {δ₂ β B₆ B₆' : ℝ} (hi : RetainedSupportedInnerBackgroundAt hG Ω U V D F r δ₂ β B₆ B₆')
     (hΩW : S.ef ⁻¹' Ω ⊆ W) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)

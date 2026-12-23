@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxPoincare
+import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Lattice.FieldVariation
@@ -573,6 +574,8 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @GField.existsUnique_gauge_eq_on_boxEntry
   have _ := @GField.hsDist_gauge_le_four_mul_sq_of_boxEntry
   have _ := @entry_poincare_box.{0} -- lem:free-hessian, lem:box-gauges(iii)
+  -- lem:data-action(i),(ii) at the minimal sequence of Z (proof of prop:free-data)
+  have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   sorry
 
 /-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of

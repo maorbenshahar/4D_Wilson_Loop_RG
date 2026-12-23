@@ -235,7 +235,7 @@ theorem isDiffeomorphOn_boundaryBondMap {M : ℝ} (hM : ∀ t, |deriv boundaryCu
     (by linarith) hder isOpen_ball hsurj).continuousLinearEquiv_comp_comp e e.symm
   convert h using 1
   · funext X
-    simp [hφ]
+    simp only [hφ, Function.comp_apply, ContinuousLinearEquiv.symm_apply_apply]
   · ext X
     simp only [hD, mem_inter_iff, mem_preimage, mem_ofPred_eq, mem_ball_zero_iff, hφ,
       Function.comp_apply, ContinuousLinearEquiv.symm_apply_apply, norm_equivLieSub_apply, he, hr]
