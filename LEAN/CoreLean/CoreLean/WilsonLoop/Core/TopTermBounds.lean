@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
+import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 import CoreLean.WilsonLoop.Core.TopFormAssembly
 
 /-!
@@ -74,6 +75,9 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
   -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
   have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
   have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
+  -- The form of the coset is a constrained minimum (S-lem:top-representation).
+  have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
+  have _ := @IsLinearGaugeSetting.schurComplement_ringInverse_feynmanAverageCovariance.{0, 0, 0, 0}
   sorry
 
 /-- **The analytic term** `P_T ((Q G Qᵀ)⁻¹ - 1) P_T` satisfies `S-eq:top-vertices` (Supplement

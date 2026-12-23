@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 import CoreLean.WilsonLoop.Core.StepGammaCosets
 import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelUnitLattice
@@ -292,7 +293,8 @@ the unit lattice and the operators of the levels, on the block:
 * (iv) `S-lem:top-representation` on the block: the first term
   `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the current `0` (`stepUnitForm`, which is
   `unitFormOf` at `G₁(U, 0)` and `0` by `stepUnitForm_zero`) is the level form
-  `Δ_j` (`levelForm`), with `G₁⁻¹ = h + D R D^* + 𝖺 Q^* Q`; the gauge-fixing form `𝐆^{(2)}`
+  `Δ_j` (`levelForm`), with `G₁⁻¹ = h + D R D^* + 𝖺 Q^* Q`, for the operators of a setting
+  (`IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub`); the gauge-fixing form `𝐆^{(2)}`
   (`unitGaugeForm`, the sites of the block lattice being all of `T^{(j+1)}`,
   `gaugeSites_torusUnitData`) is `|A B'|²`, with `A` the gauge-fixing map `unitGaugeFixingMap`
   where the transports preserve `𝔤` (`unitGaugeForm_valForm1L2_self`, `UnitTransportsPreserveLie`;
@@ -352,6 +354,8 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
   have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
   have _ := @PairConcrete.Data.Transport.stepG1_eq
   have _ := @PairConcrete.Data.Transport.stepH1_eq
+  -- (iv): `Δ_j = (Q G₁ Q^*)⁻¹ - 𝖺` on the block (`S-lem:top-representation`)
+  have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
   -- (iv), (v): the gauge-fixing map `A`, `𝐆^{(2)} = |A B'|²`, and `A D̄_j` at `U = 1`
   have _ := @unitGaugeForm_valForm1L2_self
   have _ := @exists_unitTransportsPreserveLie_of_regularField
