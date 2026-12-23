@@ -5,6 +5,13 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 /-!
 # Small couplings and the background of the box — Core §14
 
+## Main definitions
+
+* `ParameterSystem.IsBoxSmall` collects `L ≤ R_n` and the two bounds of `eq:box-smallness`
+  at one order, independently of how the bounds are obtained.
+* `AdmissibleConstants.boxCouplingBound` is a positive cutoff on the reference couplings
+  that ensures these conditions at all orders for a given `c₁₀ > 0`.
+
 ## Main statements
 
 * `AdmissibleConstants.exists_box_background_conditions` proves the box part of
@@ -121,6 +128,16 @@ end ParameterSystem.IsAdmissible
 
 /-! ### Uniform bounds at every order -/
 
+/-- **The size conditions of Core `prop:box-background`** at order `n`, including
+`eq:box-smallness`. These conditions make sense for any system of parameters. -/
+structure ParameterSystem.IsBoxSmall (S : ParameterSystem) (c₁₀ : ℝ) (n : ℕ) : Prop where
+  /-- The cube size is at least the scale factor (`prop:box-background`). -/
+  L_le_R : S.L ≤ S.R n
+  /-- The first bound of `eq:box-smallness`. -/
+  pow_sixteen_mul_ε_le : (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀
+  /-- The second bound of `eq:box-smallness`. -/
+  pow_five_mul_R_mul_ε_le : (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀
+
 namespace AdmissibleConstants
 
 variable (a : AdmissibleConstants) (L M : ℕ) {c₁₀ : ℝ}
@@ -130,9 +147,7 @@ variable (a : AdmissibleConstants) (L M : ℕ) {c₁₀ : ℝ}
 the order, including orders with no small and old component. -/
 theorem exists_box_smallness (hc : 0 < c₁₀) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
-      S.L = L → S.M = M → ĝ S.k ≤ γ₀ → ∀ n ≤ S.k,
-        S.L ≤ S.R n ∧ (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀ ∧
-          (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀ := by
+      S.L = L → S.M = M → ĝ S.k ≤ γ₀ → ∀ n ≤ S.k, S.IsBoxSmall c₁₀ n := by
   have hlog := (Real.tendsto_log_zpow_nhdsGT_zero_atTop (n := -2)
     (by norm_num)).eventually_gt_atTop 1
   have h16 := (tendsto_couplingThreshold a.A₀ a.p₀).const_mul ((M : ℝ) ^ 16)
@@ -144,50 +159,53 @@ theorem exists_box_smallness (hc : 0 < c₁₀) :
   refine ⟨γ₀, hγ₀, ?_⟩
   intro S ĝ h hL hM hγ n hn
   obtain ⟨hx, hε, hRε⟩ := hsmall (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hγ)
-  rw [h.ε_eq n hn, hM]
-  refine ⟨h.L_le_R_of_one_lt_log hn hx, hε, hRε _ ?_⟩
+  refine ⟨h.L_le_R_of_one_lt_log hn hx, ?_, ?_⟩ <;> rw [h.ε_eq n hn, hM]
+  · exact hε
+  apply hRε
   rw [← hL]
   exact h.R_le_mul_log_rpow hn (Real.one_le_rpow hx.le (zero_le_two.trans a.two_le_r))
 
 /-- A choice of the uniform coupling bound in `lem:last-tests-conditions` for the hypotheses
-of Core `prop:box-background`(i), made once `L`, `M`, `a` and `c₁₀` are fixed. -/
-def boxCouplingBound (hc : 0 < c₁₀) : ℝ :=
-  (a.exists_box_smallness L M hc).choose
+of Core `prop:box-background`(i), made once `L`, `M`, `a` and `c₁₀ > 0` are fixed.
+For `c₁₀ ≤ 0` the value is `1` by convention and carries no smallness guarantee. -/
+def boxCouplingBound (c₁₀ : ℝ) : ℝ :=
+  if hc : 0 < c₁₀ then (a.exists_box_smallness L M hc).choose else 1
 
 /-- The coupling bound for Core `eq:box-smallness` is positive. -/
-theorem boxCouplingBound_pos (hc : 0 < c₁₀) : 0 < a.boxCouplingBound L M hc :=
-  (a.exists_box_smallness L M hc).choose_spec.1
+theorem boxCouplingBound_pos (c₁₀ : ℝ) : 0 < a.boxCouplingBound L M c₁₀ := by
+  unfold boxCouplingBound
+  split
+  · exact (a.exists_box_smallness L M ‹0 < c₁₀›).choose_spec.1
+  · exact zero_lt_one
 
-end AdmissibleConstants
-
+variable {a} in
 /-- **Core `eq:box-smallness` and `R_n ≥ L`** at every order below the coupling bound of
 `lem:last-tests-conditions`. -/
-theorem ParameterSystem.IsAdmissible.box_smallness {a : AdmissibleConstants}
-    {S : ParameterSystem} {ĝ : ℕ → ℝ} (h : S.IsAdmissible a ĝ) {c₁₀ : ℝ} (hc : 0 < c₁₀)
-    (hγ : ĝ S.k ≤ a.boxCouplingBound S.L S.M hc) {n : ℕ} (hn : n ≤ S.k) :
-    S.L ≤ S.R n ∧ (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀ ∧ (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀ :=
-  (a.exists_box_smallness S.L S.M hc).choose_spec.2 h rfl rfl hγ n hn
+theorem _root_.CoreLean.WilsonLoop.ParameterSystem.IsAdmissible.box_smallness
+    {S : ParameterSystem} {ĝ : ℕ → ℝ} (h : S.IsAdmissible a ĝ) (hc : 0 < c₁₀)
+    (hγ : ĝ S.k ≤ a.boxCouplingBound S.L S.M c₁₀) {n : ℕ} (hn : n ≤ S.k) :
+    S.IsBoxSmall c₁₀ n := by
+  rw [boxCouplingBound, dite_eq_left hc] at hγ
+  exact (a.exists_box_smallness S.L S.M hc).choose_spec.2 h rfl rfl hγ n hn
 
 /-- **The box conditions of Core `lem:last-tests-conditions`**, including the additional
 condition of `prop:box-background`(ii). The Core uses `C = C_p C_c C_s a_⋆` and `δ = δ₂ M₂`.
 The conclusion holds for any real `p₀` and every order, independently of the existence of
 a small and old component. -/
-theorem AdmissibleConstants.exists_box_background_conditions (a : AdmissibleConstants)
-    (L M : ℕ) {c₁₀ : ℝ} (hc : 0 < c₁₀) (C : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+theorem exists_box_background_conditions (hc : 0 < c₁₀) (C : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
       S.L = L → S.M = M → ĝ S.k ≤ γ₀ → ∀ n ≤ S.k,
-        S.L ≤ S.R n ∧ (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀ ∧
-          (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀ ∧
-          C * Real.exp (-(δ * S.R n)) ≤ S.ε n := by
+        S.IsBoxSmall c₁₀ n ∧ C * Real.exp (-(δ * S.R n)) ≤ S.ε n := by
   obtain ⟨γ, hγ, hexp⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
     (eventually_mul_exp_le_couplingThreshold C a.p₀ a.A₀_pos hδ (one_lt_two.trans_le a.two_le_r))
-  refine ⟨min (a.boxCouplingBound L M hc) γ, lt_min (a.boxCouplingBound_pos L M hc) hγ, ?_⟩
+  refine ⟨min (a.boxCouplingBound L M c₁₀) γ, lt_min (a.boxCouplingBound_pos L M c₁₀) hγ, ?_⟩
   intro S ĝ h hL hM hsmall n hn
   obtain ⟨hb, hg⟩ := le_min_iff.mp hsmall
   rw [← hL, ← hM] at hb
-  obtain ⟨hR, h16, h5⟩ := h.box_smallness hc hb hn
-  refine ⟨hR, h16, h5, ?_⟩
+  refine ⟨h.box_smallness hc hb hn, ?_⟩
   rw [h.ε_eq n hn]
   exact hexp (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg) _ (h.log_rpow_le_R hn)
+
+end AdmissibleConstants
 
 end CoreLean.WilsonLoop
