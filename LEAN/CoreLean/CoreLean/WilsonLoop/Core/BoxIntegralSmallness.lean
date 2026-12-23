@@ -30,14 +30,6 @@ namespace CoreLean.WilsonLoop.AdmissibleConstants
 
 variable (a : AdmissibleConstants) {η : ℝ}
 
-/-- A condition at small positive reference coupling holds simultaneously at all
-orders of every admissible system with small last coupling (Core `def:admissible`). -/
-theorem eventually_forall_ref {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : ℝ), Q g) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
-      ĝ S.k ≤ γ → ∀ n ≤ S.k, Q (ĝ n) := by
-  filter_upwards [eventually_nhdsGT_forall_le.mpr hQ] with γ hγ S ĝ h hg n hn
-  exact hγ _ (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg)
-
 /-- The common small factor `ε³/g²` of the linear and cubic errors in
 Core `prop:box-denominator`, with an arbitrary fixed nonnegative coefficient. -/
 theorem eventually_mul_cube_div_sq_le {b : ℝ} (hb : 0 ≤ b) (hη : 0 < η) :
