@@ -268,11 +268,10 @@ orthonormal basis of `ℓ²(𝖻^*(𝕋), 𝔤)` is the real part of the entry o
 upstream's indices `(b, a)`, `(b', a')`.
 
 At the real `t` near `0` the configuration `U(tB)` is the gauge field `e^{ia₀A(t)}`
-(`IsLandauLine.eventually_chainLandauConfig_eq`, `eventually_isGField_levelLandauConfig`), near
+(`IsLandauLine.eventually_chainLandauConfig_eq`, `eventually_isGField_chainLandauConfig`), near
 `U(0) = 1 ∈ 𝔘(0)`, and the entries of the kernels of `Γ` are the real parts of those of `GamV`
 there (`DomainSeq.exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV`). -/
-theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
-    [ConnectedSpace G.carrier] :
+theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV :
     ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ (j : Fin (n + 1))
         {B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
@@ -288,9 +287,8 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
           P.levelGammaOperator n m j (t • B)
             (PiLp.single 2 b' (LieSpace.hsOrthonormalBasis G.lieInput_of_compactSpace i'.2))⟫ =
           (P.levelGamV n m j (A t) i i').re := by
-  filter_upwards [eventually_isGField_levelLandauConfig, eventually_analyticAt_chainLandauConfig,
-    eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ h ↦ h⟩]
-    with P hGF hA hL n m j B ρ B₆ A hline
+  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ h ↦ h⟩]
+    with P hL n m j B ρ B₆ A hline
   obtain ⟨a, ha, hre⟩ := DomainSeq.exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV
     P.isLogRadius G.lieInput_of_compactSpace L
   have hk : (j : ℕ) + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ j.is_le
@@ -300,21 +298,14 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV
   set Uc : ℝ → Config N (P.chainScales n m).size := fun t ↦ P.chainLandauConfig n m (t • B)
   have hl : Tendsto (fun t : ℝ ↦ t • B) (𝓝 0) (𝓝 0) :=
     Continuous.tendsto' (by fun_prop) 0 0 (by simp)
-  have hUG : ∀ᶠ t in 𝓝 (0 : ℝ), LatticeKappa.IsGField G (Uc t) :=
-    hl.eventually (hGF n m (P.admitsStep_chainScales n m) n le_rfl)
-  classical
-  let V : ℝ → GField G (P.chainScales n m).size := fun t ↦
-    if h : LatticeKappa.IsGField G (Uc t) then GField.ofConfig (Uc t) h else 1
-  have hVU : ∀ᶠ t in 𝓝 (0 : ℝ), (V t).toConfig = Uc t :=
-    hUG.mono fun t ht ↦ by simp only [V, ht, dite_true, GField.toConfig_ofConfig]
+  have hU : Tendsto Uc (𝓝 0) (𝓝 1) :=
+    ((P.analyticAt_chainLandauConfig n m).tendsto (P.chainLandauConfig_zero n m)).comp hl
+  obtain ⟨V, hVU, hV⟩ := GField.exists_tendsto_of_eventually_isGField (V₀ := 1)
+    hU (hl.eventually (P.eventually_isGField_chainLandauConfig n m))
   have hV0 : V 0 = 1 := GField.toConfig_injective
-    (hVU.self_of_nhds.trans ((by simpa only [Uc, zero_smul] using (hA n m).1 : Uc 0 = 1).trans
-      GField.toConfig_one.symm))
-  have hVc : GField.ContinuousFamilyAt V 0 := fun μ x ↦ by
-    have hc : ContinuousAt (fun t : ℝ ↦ ((Uc t μ x : GLN) : Mat)) 0 :=
-      ((hA n m).2 μ x).continuousAt.comp_of_eq
-        (by fun_prop : Continuous fun t : ℝ ↦ t • B).continuousAt (zero_smul _ _)
-    exact hc.congr (hVU.mono fun t ht ↦ by dsimp only; rw [ht])
+    (hVU.self_of_nhds.trans (by simp [Uc]))
+  have hVc : GField.ContinuousFamilyAt V 0 :=
+    GField.continuousFamilyAt_iff_continuousAt.2 (by rwa [ContinuousAt, hV0])
   have hV0reg : SupportField.restrict Finset.univ (V 0) ∈
       regularFields D Finset.univ G.lieInput_of_compactSpace 0 := by
     rw [hV0]

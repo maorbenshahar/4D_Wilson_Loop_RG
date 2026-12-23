@@ -1,6 +1,7 @@
 import CoreLean.Lattice
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 import CoreLean.WilsonLoop.Lattice.ConfigFamily
+import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
 /-!
 # The topology of the configurations
@@ -16,6 +17,8 @@ do, as matrices.
   read in the matrices, do.
 * `CoreLean.Config.continuousFamilyAt_iff_tendsto` characterises continuity by convergence to
   the value at the base point (`ContinuousFamilyAt.tendsto`, `AnalyticFamilyAt.tendsto`).
+* `GField.exists_tendsto_of_eventually_isGField` lifts a convergent family of configurations
+  eventually in `G` to a convergent family of gauge fields.
 -/
 
 open Filter
@@ -53,3 +56,21 @@ theorem AnalyticFamilyAt.tendsto {E : Type*} [NormedAddCommGroup E] [NormedSpace
   hU.continuousFamilyAt.tendsto hV
 
 end CoreLean.Config
+
+namespace CoreLean.WilsonLoop.GField
+
+/-- A family of configurations converging to the configuration of a gauge field `V₀` and
+eventually taking values in `G` lifts along the filter to a family converging to `V₀`. -/
+theorem exists_tendsto_of_eventually_isGField {N n : ℕ} {G : GaugeGroup N}
+    {α : Type*} {l : Filter α} {U : α → Config N n} {V₀ : GField G n}
+    (hU : Tendsto U l (𝓝 V₀.toConfig)) (hG : ∀ᶠ p in l, LatticeKappa.IsGField G (U p)) :
+    ∃ V : α → GField G n, (fun p ↦ (V p).toConfig) =ᶠ[l] U ∧ Tendsto V l (𝓝 V₀) := by
+  classical
+  let V p := if h : LatticeKappa.IsGField G (U p) then ofConfig (U p) h else V₀
+  have he : (fun p ↦ (V p).toConfig) =ᶠ[l] U :=
+    hG.mono fun p hp ↦ by simp only [V, hp, ↓reduceDIte, toConfig_ofConfig]
+  have ht := hU.congr' he.symm
+  refine ⟨V, he, tendsto_pi_nhds.2 fun μ ↦ tendsto_pi_nhds.2 fun x ↦ tendsto_subtype_rng.2 ?_⟩
+  exact tendsto_pi_nhds.1 (tendsto_pi_nhds.1 ht μ) x
+
+end CoreLean.WilsonLoop.GField
