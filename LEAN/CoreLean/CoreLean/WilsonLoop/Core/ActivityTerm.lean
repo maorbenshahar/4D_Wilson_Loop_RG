@@ -1,8 +1,5 @@
 import CoreLean.ClusterGrid
-import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 import CoreLean.WilsonLoop.Core.ConditionedActivities
-import CoreLean.WilsonLoop.Core.StdGaussianExp
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
 
 /-!
 # The bound of a term of an activity — `lem:activity-term`
@@ -42,14 +39,15 @@ with `γ₂ = c_A M⁻⁴`, `α₄ = c_A E₀ M⁻⁸`, `r = t/2`, `R_Y = α₄/
 * `FluctuationData.paramTerm_eq_sum_pairParamTerm`: `f(Z₀; s) = Σ_{Z₀(𝐃,P) = Z₀} f_{𝐃,P}(s)`
   where the integrals converge; `IsActivityTermConstants.paramTerm_eq_sum_pairParamTerm` on the
   polydisc, in the setting of the lemma.
-* `exists_isActivityTermConstants`: **steps D–E of `lem:activity-term`**: every small `c_A` and
-  every `C_A ≥ 2` have the property of the lemma (sorried).
 * `FluctuationData.IsData.isActivityFactor_cutoffFactor`: the factor of the cut-offs is a `𝔠`
   with `K_𝔠 = e^{-½γ₂r²#P}` (the Core's step D); `IsActivitySetting.isActivityFactor_cutoffFactor`:
   the same in the setting of the lemma, with `K_𝔠 = (e^{-½γ₂r²})^{#P}`;
   `IsActivityTermConstants.isFactorTermBoundedOn_pair`: **`eq:activity-term`**, derived from
   `eq:activity-term-general` with it, with the three conclusions
   `isCondIntegrable_pairTerm`, `differentiableOn_pairParamTerm`, `norm_pairParamTerm_le`.
+
+The steps D–E of the proof, which give the property for every small `c_A` and every `C_A ≥ 2`
+(`exists_isActivityTermConstants`), are in `Core/ActivityTermConstants.lean`.
 
 ## Implementation notes
 
@@ -769,49 +767,6 @@ structure IsActivityTermConstants (c : FibrePairing F W) (γf CB cA CA : ℝ) : 
     K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 4) K𝔠 𝔠 →
     D.IsFactorTermBoundedOn K m c O 0 𝔠 𝒟 Z₀ (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
       (activityBound K 𝒟 Z₀ κ E₀ εV M Xsup K𝔠 cA)
-
-/-- **`lem:activity-term`, steps D–E of the Core's proof**: for every fibre, every `γ_f > 0` and
-every `C_B`, there is `c_{A,0} ∈ (0, 1]` such that every `c_A ∈ (0, c_{A,0}]` and every `C_A ≥ 2`
-have the property of the lemma (`IsActivityTermConstants`), in which the conclusions of the
-steps A–C of the proof, `Re Q(s) ≥ γ_f/4` among them, are the hypothesis `IsActivityOperators`
-with `η = c_A M⁻⁴`.  The Core's lemma takes "`c_A` small and `C_A` large": its steps A–C hold for
-`c_A ≤ δ_I/128` and `C_A` large.  The Core states the bound of the imaginary parts as `c_η M⁻⁴`
-with `c_η = c_A + 2C/C_A`, which is never at most `c_A`; the walk families give `η ≤ c_A M⁻⁴`
-through the sharper error bound of step B, `‖E_Q‖ + ‖E_B‖ ≤ (C'/C_A) c_A M⁻⁴`, for
-`C_A ≥ max(2C', 4C/c_A)`.  The steps D–E need only upper bounds of `c_A` (in terms of the
-dimension of `F`, `γ_f`, `C_B` and `c_dom`), and `C_A` enters them through
-`eq:activity-conditions` only (`IsActivityTermConstants.mono_CA`).  The property is not monotone
-in `c_A`, so the statement is for all small `c_A`.  The pairing of every `FibrePairing` is the
-restriction `form (incl X) Z` of a complex bilinear form (the Core's `tr` on `𝔤^c`), so that `Q(s)`
-is holomorphic where `Γ₀(s)` is; over a pairing which is only real bilinear the statement would be
-false (with `pair X Z = X Z̄` on `F = ℝ`, `W = ℂ`, the term is antiholomorphic in `s`).
-
-In the step D the Core bounds `𝖬_𝐃(A)` by Cauchy's estimate on the circles `|τ(Y)| = R_Y`, which
-gives the factors `R_Y/(R_Y - 1)² ≤ 4/R_Y`.  Here that estimate is replaced by the product form
-`𝖬_𝐃 = Π_Y (e^{𝐕(Y)} - 1)` (`FluctuationData.mayerTerm_eq_prod`) and the inequality
-`|e^z - 1| ≤ e^{R|z|}/R` for `R ≥ 1` (`Complex.norm_exp_sub_one_le_exp_mul_div`) at `R = R_Y`: the
-exponent `Σ_Y R_Y |𝐕(Y; A)|` is the Core's, with the factor `1/R_Y` in the place of `4/R_Y`. -/
-theorem exists_isActivityTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB : ℝ) :
-    ∃ cA₀, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
-      IsActivityTermConstants.{u} c γf CB cA CA := by
-  -- Step D, the Mayer factors: `𝖬_𝐃 = Π_Y (e^{𝐕(Y)} - 1)`, and `|e^z - 1| ≤ e^{R|z|}/R` at
-  -- `R = R_Y`:
-  have _ := @FluctuationData.mayerTerm_eq_prod.{0, 0, 0, 0, 0, 0}
-  have _ := @Complex.norm_exp_sub_one_le_exp_mul_div
-  -- Step E, the bound of the conditioned integral `𝖦(X) = Ψ_Q[B(s)X; Φ]` in the Euclidean norm of
-  -- `S₀ → 𝔤` (`e = WithLp.toLp 2`, `q = γ_f/4`, `v = B(s)X`): its integral converges, and it is at
-  -- most `W e^{𝓔(v)}` times the determinant factor
-  -- `|det Q|^{1/2} det(Q₁ - α')^{-1/2} ≤ e^{4 dim E₁ (α' + η) γ_f⁻¹}`
-  -- (`norm_complexGaussianRoot_mul_integral_eq`, `norm_complexGaussianRoot_mul_integral_le`),
-  -- where `‖Φ(A)‖ ≤ W e^{α'‖A‖²/2}` is the bound of the step D:
-  have _ := @ComplexGaussianIntegrable.of_norm_le_exp_equiv.{0, 0, 0}
-  have _ := @norm_complexGaussianTiltedIntegral_le.{0, 0, 0}
-  -- the integral over `X` of `e^{𝓔(B(s)X)}`, a form in `(Re B(s)X, Im B(s)X)`, of rank at most
-  -- `2 dim E₁`, by `(1 - θ)^{-dim E₁} ≤ e^{2θ dim E₁}`:
-  have _ := @integral_exp_half_comp_stdGaussian_le.{0, 0}
-  have _ := @integrable_exp_half_comp_stdGaussian.{0, 0}
-  have _ := @Real.one_sub_rpow_neg_le_exp
-  sorry
 
 namespace IsActivityTermConstants
 

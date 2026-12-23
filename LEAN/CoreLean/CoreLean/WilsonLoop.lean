@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Core.ActivitySumConstants
 import CoreLean.WilsonLoop.Core.ActivitySumFactors
 import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 import CoreLean.WilsonLoop.Core.ActivityTerm
+import CoreLean.WilsonLoop.Core.ActivityTermConstants
 import CoreLean.WilsonLoop.Core.ActivityVanishing
 import CoreLean.WilsonLoop.Core.AdEquivariant
 import CoreLean.WilsonLoop.Core.AdmissibleSystem

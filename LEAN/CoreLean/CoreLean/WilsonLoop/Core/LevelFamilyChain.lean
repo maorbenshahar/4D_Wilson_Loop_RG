@@ -1,4 +1,5 @@
 import CoreLean.ZoneFull
+import CoreLean.WilsonLoop.Core.ActivityTermConstants
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
