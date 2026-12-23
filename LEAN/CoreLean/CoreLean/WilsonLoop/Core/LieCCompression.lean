@@ -4,8 +4,9 @@ public import CoreLean.SequenceOperators
 public import CoreLean.WilsonLoop.Core.CompressedInverseConj
 public import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 public import CoreLean.WilsonLoop.Core.FieldComplexification
-public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
+public import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
+public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 
 /-!
 # The compressions to the `𝔤^c`-valued functions, and the compressed inverses
@@ -54,6 +55,8 @@ real operators and of their inverses, whose symbols are composites and inverses 
 * `SequenceOperators.piF0_univ_eq_piFun`, `SequenceOperators.piF1_univ_eq_conj`,
   `SequenceOperators.cinv_piF1_univ`: on the torus upstream's compressions of the forms are `π`,
   and the compressed inverse of the `1`-forms is that of `π` through the currying.
+* `GaugeGroup.LieSpace.projForm1L2_piF1_univ`, `GaugeGroup.LieSpace.compressForm1L2_piF1_univ_comp`:
+  the real compressions of the `1`-forms do not see the compression on the torus.
 * `GaugeGroup.LieSpace.preservesLieC_cinv_piFun`, `GaugeGroup.PreservesLie.cinv_piFun`:
   the compressed inverse preserves the `𝔤^c`-valued functions, and the `𝔤`-valued ones if `T`
   does; so do upstream's composites `P` and `R` (`GaugeGroup.PreservesLie.xop`,
@@ -673,6 +676,23 @@ theorem cinv_piF1_univ (T : Module.End ℂ (Form1 N n)) :
   congr 1
 
 end SequenceOperators
+
+/-- **The projection to the `𝔤`-valued `1`-forms does not see the compression on the torus**
+(`GaugeGroup.LieSpace.proj_piProj`). -/
+theorem GaugeGroup.LieSpace.projForm1L2_piF1_univ [NeZero N] {G : GaugeGroup N}
+    (hG : G.LieInput) {n : ℕ} (A : Form1 N n) :
+    projForm1L2 hG n (piF1 hG Set.univ A) = projForm1L2 hG n A := by
+  rw [piF1_univ_eq_conj]
+  exact WithLp.ofLp_injective 2 <| funext fun c ↦ proj_piProj (A c.1 c.2)
+
+/-- **The real compression of an operator composed with the compression on the torus** is that of
+the operator, read through the currying (`GaugeGroup.LieSpace.projForm1L2_piF1_univ`). -/
+theorem GaugeGroup.LieSpace.compressForm1L2_piF1_univ_comp [NeZero N] {G : GaugeGroup N}
+    (hG : G.LieInput) {n : ℕ} (T : Module.End ℂ (Form1 N n)) :
+    compressForm1L2 hG ((piF1 hG Set.univ ∘ₗ T).restrictScalars ℝ) =
+      compressL2 hG (((LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+        (Site n)).symm.conj T).restrictScalars ℝ) :=
+  LinearMap.ext fun f ↦ projForm1L2_piF1_univ hG (T (valForm1L2 hG n f))
 
 /-- **The real compression of a compressed inverse of the `1`-forms on the torus** is the inverse of
 the real compression, if its values on the real forms are real (Core `def:landau-operators`(iv)):
