@@ -5,9 +5,10 @@ import CoreLean.WilsonLoop.Core.DataActionPureGauge
 import CoreLean.WilsonLoop.Core.EqOnBondsIn
 import CoreLean.WilsonLoop.Core.FreeDataPoincare
 import CoreLean.WilsonLoop.Core.FreeDataRegion
-import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
+import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 import CoreLean.WilsonLoop.Core.StepRegionDistance
+import CoreLean.WilsonLoop.Core.SupportBridge
 import CoreLean.WilsonLoop.Core.SupportInner
 
 /-!
@@ -204,15 +205,16 @@ open RetainedVariational
 
 /-- **The real part at a pure gauge on the inner domain of `Z`** (Core `lem:free-hessian`).
 Choose the numbers of `thm:landau-operators` first, then those of `thm:minimiser` as in
-its proof, then `M_c` as in `eq:layer-condition`. The collar of the minimal sequence
-gives width, and the Landau theorem at block size `M₁` gives the inverses. -/
+its proof. For `M_c` only `R₂ M₁ ≤ M_c` of `eq:layer-condition` is needed. The strict
+collar at `R₂ - 1` gives width, and the Landau theorem at block size `M₁` gives the
+inverses. -/
 theorem MinimiserConstants.free_hessian_pure_gauge_inner
     [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     {L M₀ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ L)
     (hT : RetainedLandauOperatorsLargeTorusTheorem hG L M₀ R₁ ϱb ā₀ cPair c₄ cRS cDiv)
     {r : ℝ} (hr : G.IsLogRadius r) (K : MinimiserConstants G r L) (hM : M₀ ≤ K.M₁)
     (hR : L * (20 + 5 * R₁) + 6 ≤ K.R₂) (hϱ : ϱb ≤ ((K.R₂ * K.M₁ : ℕ) : ℝ))
-    {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) {C : CubeSystem} (hCL : C.L = L)
+    {eMc : ℕ} (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {C : CubeSystem} (hCL : C.L = L)
     (heMc : eMc ≤ C.mT) (hM₂ : eMc ≤ C.eM₂) {hn : n ≤ C.k} (h1 : 1 ≤ n)
     {Z Λ : Finset (Site C.size)} (h : C.IsFreeDataRegion n hn Z Λ)
     {u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier)
@@ -226,27 +228,24 @@ theorem MinimiserConstants.free_hessian_pure_gauge_inner
   subst L
   let D := (K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z
   let ΩD := retainedSupportInner D.toSeqDom K.eM₁ R₁ (C.toScales.toTorus Z)
-  have hk : K.R₂ * K.M₁ ≤ C.L ^ eMc :=
-    (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ C.L_pos)).trans hMc
-  have hM₁ : K.M₁ ≤ C.L ^ eMc := (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hk
+  have hfit : K.Fits D := fits_freeSeq rfl hMc
+  have hM₁ : K.M₁ ≤ C.L ^ eMc := (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hMc
   have hZ := h.isUnion.of_dvd (C.pi_side_dvd_r hn)
-  have hj : eMc + 1 ≤ C.mT + C.k := by omega
-  have hfit : C.eM + n ≤ C.mT + C.k := Nat.add_le_add C.eM_le_mT hn
-  have hgrid : (C.grid (eMc + 1) hj).IsUnion Z :=
-    hZ.of_dvd (Scales.grid_side_dvd hj hfit (by have := C.eM₂_add_two_le; omega))
-  have hW := retainedSupportWideCollar_minimalSeq (S := C.toScales) eMc K.eM₁ Z heMc n hn
-    le_rfl hj hgrid hMc
-  have hw : D.toSeqDom.IsWide ΩD := retained_support_inner_wide D.toSeqDom K.eM₁ R₁ K.R₂
-    (by have := K.two_le_eM₁; omega) hR _ hW
+  let W := (K.cubeTestParams hr hG C eMc heMc).freeSeqSupport (heM₁ := hfit.eM₁_le_add)
+    K.R₂_pos K.M₁_pos hMc hM₂ hZ
+  have hW := W.retainedSupportWideCollar (R₂' := K.R₂ - 1) (by omega)
+  have hsize : 27 + 5 * R₁ ≤ (K.R₂ - 1) * C.L := by
+    have := Nat.mul_le_mul_right (20 + 5 * R₁) hL
+    exact le_trans (by omega) (Nat.le_mul_of_pos_right _ C.L_pos)
+  have hw : D.toSeqDom.IsWide ΩD := retained_support_inner_wide_of_collar D.toSeqDom
+    K.eM₁ R₁ (K.R₂ - 1) (by have := K.two_le_eM₁; omega) hsize _ hW
   refine h.free_hessian_pure_gauge (K.cubeTestParams hr hG C eMc heMc) hL hM₂ hM₁
-    (K.two_mul_L_le_of_mul_le hk) h1 hw ?_ (fun x ↦ hu (x.cast D.size_eq_N0.symm)) hs hg
+    hfit.two_mul_L_le h1 hw ?_ (fun x ↦ hu (x.cast D.size_eq_N0.symm)) hs hg
   have hR₁ : R₁ ≤ K.R₂ := by
     have := Nat.le_mul_of_pos_left (20 + 5 * R₁) C.L_pos
     omega
-  have hsep : K.R₂ * K.M₁ ≤ 27 * C.L ^ eMc := hk.trans (by omega)
-  have hm := K.eM₁_le_of_mul_le hk
-  exact trivial_landau_reblock hG hT D.toSeqDom K.eM₁ hm rfl hM
-    ((Nat.mul_le_mul_right _ hR₁).trans hsep) (hϱ.trans (Nat.cast_le.mpr hsep))
-    (K.ten_mul_lt_of_mul_le hk heMc) ΩD hw (gridDirichlet_inner D.toSeqDom K.eM₁ R₁ hm _)
+  exact trivial_landau_reblock hG hT D.toSeqDom K.eM₁ hfit.eM₁_le rfl hM
+    ((Nat.mul_le_mul_right _ hR₁).trans hfit.R₂_mul_le) (hϱ.trans (Nat.cast_le.mpr hfit.R₂_mul_le))
+    hfit.ten_mul_lt ΩD hw (gridDirichlet_inner D.toSeqDom K.eM₁ R₁ hfit.eM₁_le _)
 
 end CoreLean.WilsonLoop
