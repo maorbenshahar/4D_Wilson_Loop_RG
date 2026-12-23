@@ -20,7 +20,7 @@ of `L^l` (`BoxGeometry.Lat`). The coordinates in units of `a_l` are `qt h l x`.
 ## Main statements
 
 * `RegularAverages.inR_iff_arcIdx` describes `InR` by the arc indices of these coordinates.
-  `RegularAverages.eq_corner_iff` enumerates the possible offsets.
+  `RegularAverages.isCorner_iff` enumerates the possible offsets.
 * `CubeGrid.exists_ofs_iff_exists_img` lifts a site whose cube index satisfies a predicate
   to a lattice point whose arc indices satisfy that predicate.
 * `Scales.Lz_blockRadius` identifies the integer block side with `S.L`.
@@ -58,7 +58,7 @@ open WilsonLoop
 
 /-- The offsets of the corners of a square of side `L` (Core, `def:bonds`,
 `prop:regular-averages`). For coincident directions these are the two endpoints of a bond. -/
-theorem eq_corner_iff {L : ℕ} {δ : Fin 4 → ℤ} {μ ν : Fin 4} :
+theorem isCorner_iff {L : ℕ} {δ : Fin 4 → ℤ} {μ ν : Fin 4} :
     IsCorner L μ ν δ ↔
       δ = 0 ∨ δ = Pi.single μ (L : ℤ) ∨ δ = Pi.single ν (L : ℤ) ∨
         μ ≠ ν ∧ δ = Pi.single μ (L : ℤ) + Pi.single ν (L : ℤ) := by
@@ -221,7 +221,7 @@ private theorem mem_pointsIn_unionSites_iff_exists_img {μ ν : Fin 4} {y : Site
     simpa only [zero_add, ofs_zero] using ofs1 y 0 ρ
   have hP (c : Site (S.cellNum n)) : c ∈ X ↔ ∃ δ, IsCorner 1 μ ν δ ∧ c = ofs y δ := by
     by_cases h : μ = ν <;>
-      simp [hX, h, plaqCorners, eq_corner_iff, or_and_right, exists_or, ofs_zero, ofs1, hu]
+      simp [hX, h, plaqCorners, isCorner_iff, or_and_right, exists_or, ofs_zero, ofs1, hu]
   rw [pointsIn_unionSites_cells hl hn]
   refine CubeGrid.mem_unionSites.trans ((hP _).trans ?_)
   refine ((S.cellsOn hl hn).exists_ofs_iff_exists_img S.blockRadius l y z (IsCorner 1 μ ν)).trans ?_
