@@ -283,6 +283,7 @@ import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 import CoreLean.WilsonLoop.Core.CurrentTaylor
 import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
+import CoreLean.WilsonLoop.Core.CurrentVertexWard
 import CoreLean.WilsonLoop.Core.CurrentWard
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.CurvaturePairing
@@ -821,6 +822,7 @@ import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
+import CoreLean.WilsonLoop.Core.PlaneWaveFormMulVec
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
@@ -833,6 +835,7 @@ import CoreLean.WilsonLoop.Core.PolarisationConstants
 import CoreLean.WilsonLoop.Core.PolarisationDictionary
 import CoreLean.WilsonLoop.Core.PolarisationFourier
 import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
+import CoreLean.WilsonLoop.Core.PolarisationProd
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 import CoreLean.WilsonLoop.Core.PolarisationSplitSymbol
 import CoreLean.WilsonLoop.Core.PolarisationSum
@@ -1571,6 +1574,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.CommutingClosed
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingleReIm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ReQuadForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm

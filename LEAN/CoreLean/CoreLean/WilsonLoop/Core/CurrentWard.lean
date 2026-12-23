@@ -14,7 +14,8 @@ gives the identity on gradients for the sum of the vertex and the loop.
 
 ## Main statements
 
-* `ZeroCouplingSetting.levelCurrentLogDet_gauge` gives the identity of step (b) on a block.
+* `ZeroCouplingSetting.levelCurrentLogDet_ad_gauge` gives step (b) on each block for an
+  independent current. `ZeroCouplingSetting.levelCurrentLogDet_gauge` inserts `J(U)`.
 * `ZeroCouplingSetting.eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop`
   gives the two-sided identity of step (e) for the second order at the plane wave.
 
@@ -42,6 +43,20 @@ open _root_.CoreLean.GaugeGroup MultiscaleAverages StraightExtension
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {L : ℕ}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- Change the presentation of the step data and of a current on its fine lattice
+(`S-prop:current-terms` (b)). -/
+theorem UnitFormData.currentLogDet_congr {m : ℕ} [NeZero (L * m)] [NeZero m]
+    {hG : G.LieInput} {d d' : UnitFormData N L m}
+    {H : Type*} [AddCommGroup H] [Fintype H] {φ : H →+ Site m} {ψ : AddChar H ℂ}
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ)}
+    {hS : d.sets.IsTranslationInvariant} {hS' : d'.sets.IsTranslationInvariant}
+    {c : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))}
+    {c' : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d'.S))}
+    (he : d' = d) (hc : HEq c' c) :
+    d'.currentLogDet hG hS' φ ψ O c' = d.currentLogDet hG hS φ ψ O c := by
+  subst d'
+  rw [eq_of_heq hc]
 
 /-- Gauge invariance of the determinant at the projected current of the data, on a block
 preserved by the transformation (`S-prop:current-terms` (b)).  Projection onto the Lie algebra
@@ -71,6 +86,53 @@ namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L)
 
+/-- The induced action on step sites preserves each block when the fine transformation
+is fixed by the lifts of the translations in `T_p` (`S-prop:current-terms` (b)). -/
+theorem isKerInvariantSiteAd_levelUnitData {n m j : ℕ} (hj : j ≤ n)
+    (q : Site ((P.chainScales n m).cellNum (n + 1)))
+    {U : Config N (P.chainScales n m).size}
+    (u : Site (P.chainScales n m).size → G.carrier)
+    (hu : ∀ t ∈ (planeWave q).ker, ∀ z, u (z + ((P.chainScales n m).cells (n + 1)
+        (P.succ_le_chainScales_k m (Fin.last n))).centre t) = u z) :
+    (P.levelUnitData n m j hj U).IsKerInvariantSiteAd G.lieInput_of_compactSpace
+        (u := fun z ↦ (u (z.cast (P.size_eq_N0_levelSeq n m j hj).symm) : GLN))
+        (fun _ ↦ Subtype.property _) (P.levelTranslationHom n m j) (planeWave q) := by
+  have hv := siteGauge_torusUnitData G.lieInput_of_compactSpace (e := P.e)
+    (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (hn := Nat.succ_le_succ hj) U
+    fun x ↦ (u x : GLN)
+  intro t ht x
+  apply congrArg (LieSpace.adHom G.lieInput_of_compactSpace)
+  apply Subtype.ext
+  refine (congrFun hv _).trans (Eq.trans ?_ (congrFun hv _).symm)
+  refine congrArg Subtype.val ((Scales.unitGauge_add_scaleSite _ (Nat.succ_le_succ hj) u x
+    (P.levelTranslationHom n m j t)).trans ?_)
+  rw [P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ t]
+  exact hu t ht _
+
+/-- Gauge covariance with an independent current (`S-prop:current-terms` (b)).
+The action on currents is at the initial site of each fine bond. -/
+theorem levelCurrentLogDet_ad_gauge {n m j : ℕ} (hj : j ≤ n)
+    (q : Site ((P.chainScales n m).cellNum (n + 1)))
+    {U : Config N (P.chainScales n m).size} (hd : (P.levelUnitData n m j hj U).HasMeanTransports)
+    (u : Site (P.chainScales n m).size → G.carrier)
+    (hu : ∀ t ∈ (planeWave q).ker, ∀ z, u (z + ((P.chainScales n m).cells (n + 1)
+        (P.succ_le_chainScales_k m (Fin.last n))).centre t) = u z)
+    (O : Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
+      AddSubgroup.zmultiples (planeWave q))) (c : P.LevelCurrents n m j hj) :
+    P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O
+      (U.gauge fun x ↦ (u x : GLN))
+      (LieSpace.adL2 G.lieInput_of_compactSpace
+        (fun b ↦ u (b.2.cast (P.size_eq_N0_levelSeq n m j hj).symm)) c) =
+    P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O U c := by
+  have e := torusUnitData_gauge G.lieInput_of_compactSpace (S := P.chainScales n m) (e := P.e)
+    (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (n := j) (hn := Nat.succ_le_succ hj)
+    (U := U) (u := fun x ↦ (u x : GLN)) (fun x ↦ (u x).2)
+  unfold levelCurrentLogDet
+  refine Eq.trans (UnitFormData.currentLogDet_congr
+    (hS := P.isTranslationInvariant_levelSets n m j hj) e HEq.rfl) ?_
+  exact UnitFormData.currentLogDet_gauge hd _ (P.levelUnitData_n_le n m j hj U)
+    (P.isKerInvariantSiteAd_levelUnitData hj q u hu) c
+
 /-- The determinant of the level with its own current inserted is gauge invariant on each
 Bloch block if the fine gauge transformation is invariant under the lifts of `T_p`
 (`S-prop:current-terms` (b)). -/
@@ -90,19 +152,9 @@ theorem levelCurrentLogDet_gauge {n m j : ℕ} (hj : j ≤ n)
   have e := torusUnitData_gauge G.lieInput_of_compactSpace (S := P.chainScales n m) (e := P.e)
     (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (n := j) (hn := Nat.succ_le_succ hj)
     (U := U) hu'
-  have hv := siteGauge_torusUnitData G.lieInput_of_compactSpace (e := P.e)
-    (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (hn := Nat.succ_le_succ hj) U
-    fun x ↦ (u x : GLN)
   unfold levelCurrentLogDet levelCurrent
   refine UnitFormData.currentLogDet_proj_gauge e hd (fun _ ↦ hu' _)
-    (P.levelUnitData_n_le n m j hj U) (fun t ht x ↦ ?_)
-  apply congrArg (LieSpace.adHom G.lieInput_of_compactSpace)
-  apply Subtype.ext
-  refine (congrFun hv _).trans (Eq.trans ?_ (congrFun hv _).symm)
-  refine congrArg Subtype.val ((Scales.unitGauge_add_scaleSite _ (Nat.succ_le_succ hj) u x
-    (P.levelTranslationHom n m j t)).trans ?_)
-  rw [P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ t]
-  exact hu t ht _
+    (P.levelUnitData_n_le n m j hj U) (P.isKerInvariantSiteAd_levelUnitData hj q u hu)
 
 /-- Analyticity at the origin after inserting the current of the configuration in the
 determinant (`S-prop:current-terms` (b)).  Near zero the projection onto the invariant
