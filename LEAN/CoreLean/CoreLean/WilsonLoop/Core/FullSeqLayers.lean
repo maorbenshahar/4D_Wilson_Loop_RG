@@ -37,6 +37,7 @@ sets and the averages of such a sequence on the lattice `T^{(p)}`:
 
 * `RetainedSmallField.isFull_fullSeq`, `WilsonLoop.DomainSeq.isFull_toSeqDom_torus`,
   `Lattices.SeqDom.IsFull.oldSeq`: the full sequences.
+* `Lattices.SeqDom.IsFull.sc_eq` identifies the scale at every fine site.
 * `Lattices.SeqDom.IsFull.Qseq_eq`, `Lattices.SeqDom.IsFull.Qpseq_eq`: **the averages of a full
   sequence are the composite averages `Q_p(U)` and `Q'_p(U)`**, read on the bonds and the sites of
   `T^{(p)}`.
@@ -111,6 +112,18 @@ theorem isLayerBond_iff {q : ℕ × Tor (ellT S.L S.mT) × Fin 4} :
 /-- **The bonds of the layers of a full sequence of the order `p` have the scale `p`.** -/
 theorem scale_eq (c : LBond S) : c.scale = p :=
   (h.isLayerBond_iff.1 c.2).1
+
+/-- All fine sites are in the top layer of the full sequence (Core `eq:layers`). -/
+theorem sc_eq (x : Site (SequenceAverages.N0 S)) : S.toDomSeq.sc x = p := by
+  apply le_antisymm
+  · by_contra! hlt
+    have hx : S.ef x ∈ S.Ω (S.toDomSeq.sc x) := S.toDomSeq.mem_sc x
+    rw [h.Ω_eq_empty_of_lt hlt] at hx
+    exact hx
+  · apply (S.toDomSeq.mem_iff x p).mp
+    change S.ef x ∈ S.Ω p
+    rw [h.Ω_eq_univ_of_le le_rfl]
+    exact Set.mem_univ _
 
 /-- **The bonds of the layers of a full sequence have the spacing `a_p`.** -/
 theorem ac_eq (c : LBond S) : c.ac = sp S.L S.k p := by
