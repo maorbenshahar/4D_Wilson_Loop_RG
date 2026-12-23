@@ -59,8 +59,8 @@ the same at the higher rate `5/4 κ`.
   `eq:fluctuation-polymers` of the shifted data uses.
 * **Elsewhere:** `prop:mean-integral`(iii), (iv) are in `Core/MeanIntegralPotentials.lean`.
 * **The numbers** `c_A`, `C_A`, `C_m` have the properties of `lem:activity-term` and
-  `lem:data-mean`(iii) (`IsMeanTermConstants`, whose existence `exists_isMeanTermConstants` is
-  sorried).
+  `lem:data-mean`(iii) (`IsMeanTermConstants`); they exist by `exists_isMeanTermConstants`
+  (`Core/ActivityTermConstants.lean`).
 
 ## References
 
