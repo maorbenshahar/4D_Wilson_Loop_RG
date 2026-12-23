@@ -371,6 +371,7 @@ import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 import CoreLean.WilsonLoop.Core.GaugeParameterBridge
 import CoreLean.WilsonLoop.Core.GaugeParameterOne
+import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.GaugeTree
 import CoreLean.WilsonLoop.Core.GaugeTreeBound
 import CoreLean.WilsonLoop.Core.GaugeWard
@@ -700,6 +701,7 @@ import CoreLean.WilsonLoop.Core.OmittedFibres
 import CoreLean.WilsonLoop.Core.OmittedMomenta
 import CoreLean.WilsonLoop.Core.OneLoopAffinePart
 import CoreLean.WilsonLoop.Core.OneLoopCosets
+import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.OneLoopSymbol
@@ -759,6 +761,7 @@ import CoreLean.WilsonLoop.Core.PolarisationConstants
 import CoreLean.WilsonLoop.Core.PolarisationDictionary
 import CoreLean.WilsonLoop.Core.PolarisationFourier
 import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
+import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 import CoreLean.WilsonLoop.Core.PolarisationSum
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
