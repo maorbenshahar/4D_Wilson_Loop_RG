@@ -1637,6 +1637,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
+import CoreLean.WilsonLoop.ForMathlib.Probability.ExpNormSq
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.GaussianConditioning
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
+import CoreLean.WilsonLoop.ForMathlib.Probability.ExpNormSq
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 
 /-!
@@ -54,14 +55,17 @@ theorem stdGaussian_eq_gaussianOfForm :
       rfl
 
 /-- `e^{K(Lx)/2}` is integrable for the standard Gaussian measure of `V`, for a linear map
-`L : V → F` and a quadratic form `K` on `F` with `K(Lx) ≤ θ‖x‖²`, `θ < 1`. -/
+`L : V → F` and a quadratic form `K` on `F` with `K(Lx) ≤ θ‖x‖²`, `θ < 1`: it is at most
+`e^{θ‖x‖²/2}` (`integrable_exp_mul_norm_sq_stdGaussian`). -/
 theorem integrable_exp_half_comp_stdGaussian {F : Type*} [AddCommGroup F] [Module ℝ F]
     {K : QuadraticForm ℝ F} {L : V →ₗ[ℝ] F} {θ : ℝ} (hθ : θ < 1)
     (hK : ∀ x, K (L x) ≤ θ * ‖x‖ ^ 2) :
     Integrable (fun x ↦ Real.exp (K (L x) / 2)) (stdGaussian V) := by
-  rw [stdGaussian_eq_gaussianOfForm]
-  exact integrable_exp_half_gaussianOfForm (K := K.comp L) (posDef_toQuadraticMap_innerₗ V) hθ
-    fun x ↦ by simpa using hK x
+  refine (integrable_exp_mul_norm_sq_stdGaussian (by linarith : θ / 2 < 1 / 2)).mono'
+    (Real.continuous_exp.comp ((QuadraticMap.continuous_of_finiteDimensional
+      (K.comp L)).div_const 2)).aestronglyMeasurable (.of_forall fun x ↦ ?_)
+  rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_exp]
+  linarith [hK x]
 
 /-- **The standard Gaussian integral of the exponential of a form which reads the field through a
 linear map to a space of small dimension** (Core, `lem:activity-term`, step E):
