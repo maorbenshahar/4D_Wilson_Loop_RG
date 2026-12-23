@@ -18,17 +18,22 @@ on `S₀`, and not on all the bonds, and `ϱ` small with `α` and `η`.  This fi
 
 ## Main definitions
 
-* `condRate γ α η CB`: the number `ϱ = (α + η)/q + 4(2βC_B² + (2β + 1/q)η²)`, `q = γ/4`,
-  `β = (α + η/2)/q²`: it is linear in `α`, `η` near `0`, so of the order `c_A M⁻⁴` for
-  `α, η ≤ C c_A M⁻⁴`.
+* `sourceRate γ α η CB`: the number `ϱ_s = 2βC_B² + (2β + 1/q)η²`, `q = γ/4`, `β = (α + η/2)/q²`:
+  the conditioned term `𝖦(X)` is at most a constant times `e^{ϱ_s‖X‖²}`.
+* `condRate γ α η CB`: the number `ϱ = (α + η)/q + 4ϱ_s`: it is linear in `α`, `η` near `0`, so of
+  the order `c_A M⁻⁴` for `α, η ≤ C c_A M⁻⁴`.
 * `meanRate γ α η CB`: the number `ϱ_m = (4β + 1/q)C_B²`.
+* `IsCondRange γ α η CB`: the numbers for which `𝖦(X)` is bounded; `IsCondSmall γ α η CB`: and
+  `ϱ_s ≤ 1/4`, for which the integral over `X` is.
 
 ## Main statements
 
 * `ConditioningOperators.IsWalkBoundedOn.norm_re_source_comp_le`, `norm_im_source_comp_le`: the
   norms of the real and the imaginary part of the source `B X`, a functional in the Euclidean norm
   of the fields, are at most `C_B‖X‖` and `η‖X‖`.
-* `ConditioningOperators.IsWalkBoundedOn.norm_condTerm_le`: the bound of `𝖦(X)`, with any mean.
+* `ConditioningOperators.IsWalkBoundedOn.norm_condTerm_le`: the bound of `𝖦(X)`, with any mean;
+  `norm_condTerm_le_exp_sourceRate`: `‖𝖦(X)‖` is at most a constant times `e^{ϱ_s‖X‖²}`, the
+  function which dominates `𝖦` uniformly in the parameters.
 * `ConditioningOperators.IsWalkBoundedOn.isCondIntegrable`: the integrals of `f` converge.
 * `ConditioningOperators.IsWalkBoundedOn.norm_condIntegral_le`:
   **`‖f‖ ≤ W e^{ϱ dim} e^{ϱ_m‖ν₀‖²}`**, if `Φ(· - μ₀)` has the bound of `Φ`.
@@ -51,17 +56,45 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+/-- **The exponent `ϱ_s` of the source** (Core, `lem:activity-term`, the proof, step E, where it is
+the bound `C(α' + η + η'²)` of `‖𝒦‖`): `2βC_B² + (2β + 1/q)η²`, with `q = γ/4`,
+`β = (α + η/2)/q²`. -/
+def sourceRate (γ α η CB : ℝ) : ℝ :=
+  2 * ((α + η / 2) / (γ / 4) ^ 2) * CB ^ 2 +
+    (2 * ((α + η / 2) / (γ / 4) ^ 2) + 1 / (γ / 4)) * η ^ 2
+
 /-- **The exponent `ϱ` of the conditioned integral per dimension** (Core, `lem:activity-term`, the
-proof, step E): `(α + η)/q` from the determinants, and `4(2βC_B² + (2β + 1/q)η²)` from the average
-over `X` of the exponential of the source, with `q = γ/4`, `β = (α + η/2)/q²`. -/
+proof, step E): `(α + η)/q`, `q = γ/4`, from the determinants, and `4ϱ_s` (`sourceRate`) from the
+average over `X` of the exponential of the source. -/
 def condRate (γ α η CB : ℝ) : ℝ :=
-  (α + η) / (γ / 4) + 4 * (2 * ((α + η / 2) / (γ / 4) ^ 2) * CB ^ 2 +
-    (2 * ((α + η / 2) / (γ / 4) ^ 2) + 1 / (γ / 4)) * η ^ 2)
+  (α + η) / (γ / 4) + 4 * sourceRate γ α η CB
 
 /-- **The exponent `ϱ_m` of the imaginary part of the mean** (Core, `lem:data-mean`(iii), the
 proof): `(4β + 1/q)C_B²`, with `q = γ/4`, `β = (α + η/2)/q²`. -/
 def meanRate (γ α η CB : ℝ) : ℝ :=
   (4 * ((α + η / 2) / (γ / 4) ^ 2) + 1 / (γ / 4)) * CB ^ 2
+
+/-- **The numbers of the bound of the conditioned term** (Core, `lem:activity-term`, the proof,
+step E): `γ` and `η`, `C_B` of the operators (`ConditioningOperators.IsWalkBoundedOn`) and the
+exponent `α` of the integrand, `‖Φ(A)‖ ≤ V e^{α‖A‖²/2}`. -/
+structure IsCondRange (γ α η CB : ℝ) : Prop where
+  /-- `γ > 0`: the Core's `γ_f`, with `Re Q ≥ γ/4` (step A). -/
+  γ_pos : 0 < γ
+  /-- `η ≥ 0`, the bound of the imaginary parts of `Q` and `B` (step C). -/
+  η_nonneg : 0 ≤ η
+  /-- `C_B ≥ 0`, the bound of the norm of `B` (step B). -/
+  CB_nonneg : 0 ≤ CB
+  /-- `α ≥ 0`: the Core's `α'` (step D). -/
+  α_nonneg : 0 ≤ α
+  /-- `α ≤ γ/8` (step E: "`α' ≤ ⅛γ_f` for `c_A` small"). -/
+  α_le : α ≤ γ / 8
+
+/-- **The smallness condition of the conditioned integral** (Core, `lem:activity-term`, the proof,
+step E): the numbers of `IsCondRange`, with an exponent of the source for which the Gaussian
+integral over `X` converges and is bounded by its rank. -/
+structure IsCondSmall (γ α η CB : ℝ) : Prop extends IsCondRange γ α η CB where
+  /-- `ϱ_s ≤ 1/4` (the Core's `‖2𝒦‖ ≤ ½`). -/
+  sourceRate_le : sourceRate γ α η CB ≤ 1 / 4
 
 namespace ConditioningOperators.IsWalkBoundedOn
 
@@ -114,8 +147,8 @@ variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {E' : Type
 `lem:data-mean`(iii)), with a mean `μ₀ + iν₀`: for `‖Φ(A)‖ ≤ V e^{α‖A‖²/2}`, `0 ≤ α ≤ γ/8`,
 `‖𝖦(X)‖ ≤ V e^{dim (α + η)/q} e^{ϱ_m(‖μ₀‖ + ‖ν₀‖)²} e^{2β‖Re B X‖² + (2β + 1/q)‖Im B X‖²}`,
 `q = γ/4`, `β = (α + η/2)/q²`. -/
-theorem norm_condTerm_le (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : 0 < γ) (hη : 0 ≤ η)
-    (hCB : 0 ≤ CB) (hα : 0 ≤ α) (hαγ : α ≤ γ / 8) (hx : x ∈ U)
+theorem norm_condTerm_le (h : IsWalkBoundedOn c S₀ O U γ η CB) (hn : IsCondRange γ α η CB)
+    (hx : x ∈ U)
     (hΦ : ∀ A, ‖Φ A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2))
     (a : (S₀ → F) × (S₀ → F)) (Y : T → F) :
     ‖(O x).condTerm c S₀ a Φ Y‖ ≤
@@ -126,6 +159,7 @@ theorem norm_condTerm_le (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : 0 < γ
             (2 * ((α + η / 2) / (γ / 4) ^ 2) + 1 / (γ / 4)) *
               ‖Complex.imCLM ∘L (O x).source c S₀ Y ∘L
                 (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).toContinuousLinearMap‖ ^ 2) := by
+  obtain ⟨hγ, hη, hCB, hα, hαγ⟩ := hn
   have hV : 0 ≤ V := by simpa using (norm_nonneg _).trans (hΦ 0)
   have hq : 0 < γ / 4 := by positivity
   set J := (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).toContinuousLinearMap
@@ -166,6 +200,33 @@ theorem norm_condTerm_le (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : 0 < γ
   linarith [mul_le_mul_of_nonneg_left h₁ hβ, mul_le_mul_of_nonneg_left h₂ hβ,
     mul_le_mul_of_nonneg_left h₂ hq']
 
+/-- **The dominating function of the conditioned term** (Core, `lem:activity-term`, the proof: "the
+bounds just obtained hold uniformly"): for `‖Φ(A)‖ ≤ V e^{α‖A‖²/2}` and a mean with
+`‖μ₀‖ + ‖ν₀‖ ≤ d`, `‖𝖦(X)‖ ≤ V e^{dim (α + η)/q} e^{ϱ_m d²} e^{ϱ_s‖X‖²}`, `q = γ/4`.  The right side
+depends on the operators, the mean and the integrand through the numbers only. -/
+theorem norm_condTerm_le_exp_sourceRate (h : IsWalkBoundedOn c S₀ O U γ η CB)
+    (hn : IsCondRange γ α η CB) (hx : x ∈ U)
+    (hΦ : ∀ A, ‖Φ A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2))
+    {a : (S₀ → F) × (S₀ → F)} {d : ℝ} (ha : ‖WithLp.toLp 2 a.1‖ + ‖WithLp.toLp 2 a.2‖ ≤ d)
+    (Y : T → F) :
+    ‖(O x).condTerm c S₀ a Φ Y‖ ≤
+      V * Real.exp (finrank ℝ (S₀ → F) * ((α + η) / (γ / 4))) *
+        Real.exp (meanRate γ α η CB * d ^ 2) *
+          Real.exp (sourceRate γ α η CB * ‖WithLp.toLp 2 Y‖ ^ 2) := by
+  have hV : 0 ≤ V := by simpa using (norm_nonneg _).trans (hΦ 0)
+  refine (h.norm_condTerm_le hn hx hΦ a Y).trans ?_
+  obtain ⟨hγ, hη, hCB, hα, -⟩ := hn
+  have h₁ := pow_le_pow_left₀ (norm_nonneg _) (h.norm_re_source_comp_le hCB hx Y) 2
+  have h₂ := pow_le_pow_left₀ (norm_nonneg _) (h.norm_im_source_comp_le hη hx Y) 2
+  have hm : 0 ≤ meanRate γ α η CB := by unfold meanRate; positivity
+  refine mul_le_mul (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (by positivity) ha 2) hm)) (by positivity)) (Real.exp_le_exp.2 ?_)
+    (Real.exp_pos _).le (by positivity)
+  refine (add_le_add (mul_le_mul_of_nonneg_left h₁ (by positivity))
+    (mul_le_mul_of_nonneg_left h₂ (by positivity))).trans_eq ?_
+  rw [sourceRate]
+  ring
+
 /-! ### The average over the fields on all the bonds -/
 
 omit [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
@@ -183,8 +244,8 @@ private theorem sourcePart_apply (O : ConditioningOperators T W) (L : ℂ →L[�
       (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).toContinuousLinearMap :=
   rfl
 
-/-- **The integrals of `f` converge, with the bound of the average**: the integral over `X` of the
-bound of `norm_condTerm_le` is finite. -/
+/-- The integral over `X` of the bound of `norm_condTerm_le` converges and is bounded by the
+dimension of the space of the fields on `S₀`. -/
 private theorem integrable_bound (h : IsWalkBoundedOn c S₀ O U γ η CB) (hη : 0 ≤ η)
     (hCB : 0 ≤ CB) (hx : x ∈ U) {a₁ a₂ : ℝ} (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂)
     (hϱ : a₁ * CB ^ 2 + a₂ * η ^ 2 ≤ 1 / 4) :
@@ -205,44 +266,40 @@ private theorem integrable_bound (h : IsWalkBoundedOn c S₀ O U γ η CB) (hη 
   rw [(euc S₀ F).toLinearEquiv.finrank_eq]
 
 /-- **The integrals of `f(Z₀; s)` converge** (Core, `lem:activity-term`: "`f_{𝐃,P}(s)` is
-defined"), with any mean: for a Borel integrand with `‖Φ(A)‖ ≤ V e^{α‖A‖²/2}`, `0 ≤ α ≤ γ/8`, and
-`2βC_B² + (2β + 1/q)η² ≤ 1/4`, `q = γ/4`, `β = (α + η/2)/q²`. -/
-theorem isCondIntegrable (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : 0 < γ) (hη : 0 ≤ η)
-    (hCB : 0 ≤ CB) (hα : 0 ≤ α) (hαγ : α ≤ γ / 8)
-    (hϱ : 2 * ((α + η / 2) / (γ / 4) ^ 2) * CB ^ 2 +
-      (2 * ((α + η / 2) / (γ / 4) ^ 2) + 1 / (γ / 4)) * η ^ 2 ≤ 1 / 4) (hx : x ∈ U)
-    (hΦm : AEStronglyMeasurable Φ volume)
+defined"), with any mean: for a Borel integrand with `‖Φ(A)‖ ≤ V e^{α‖A‖²/2}` and numbers with
+`IsCondSmall`. -/
+theorem isCondIntegrable (h : IsWalkBoundedOn c S₀ O U γ η CB) (hn : IsCondSmall γ α η CB)
+    (hx : x ∈ U) (hΦm : AEStronglyMeasurable Φ volume)
     (hΦ : ∀ A, ‖Φ A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2))
     (a : (S₀ → F) × (S₀ → F)) : (O x).IsCondIntegrable c S₀ a Φ := by
-  refine ⟨fun Y ↦ .of_norm_le_exp_equiv volume (euc S₀ F) (by positivity) (h.re_condForm_ge x hx)
-    (by linarith) hΦm hΦ _, ?_⟩
-  refine ((h.integrable_bound hη hCB hx (by positivity) (by positivity) hϱ).1.const_mul _).mono'
-    ?_ (.of_forall fun Y ↦ h.norm_condTerm_le hγ hη hCB hα hαγ hx hΦ a (WithLp.ofLp Y))
+  refine ⟨fun Y ↦ .of_norm_le_exp_equiv volume (euc S₀ F) (by linarith [hn.γ_pos])
+    (h.re_condForm_ge x hx) (by linarith [hn.γ_pos, hn.α_le]) hΦm hΦ _, ?_⟩
+  refine ((integrable_exp_mul_norm_sq_stdGaussian
+    (hn.sourceRate_le.trans_lt (by norm_num))).const_mul _).mono' ?_ (.of_forall fun Y ↦
+      h.norm_condTerm_le_exp_sourceRate hn.toIsCondRange hx hΦ le_rfl (WithLp.ofLp Y))
   refine aestronglyMeasurable_complexGaussianTiltedIntegral volume _ _ ?_ hΦm
   exact (((O x).source c S₀).continuous.comp
     (PiLp.continuousLinearEquiv 2 ℝ fun _ : T ↦ F).continuous).add continuous_const
 
 /-- **The bound of the conditioned integral** (Core, `lem:activity-term`, the proof, step E, and
 `lem:data-mean`(iii)): `‖f‖ ≤ V e^{ϱ dim} e^{ϱ_m‖ν₀‖²}` with a mean `μ₀ + iν₀`, if
-`‖Φ(A - μ₀)‖ ≤ V e^{α‖A‖²/2}`, `0 ≤ α ≤ γ/8`, `dim` the dimension of the space of the fields on
-`S₀`, `ϱ = condRate γ α η C_B`, `ϱ_m = meanRate γ α η C_B`. -/
-theorem norm_condIntegral_le (h : IsWalkBoundedOn c S₀ O U γ η CB) (hγ : 0 < γ) (hη : 0 ≤ η)
-    (hCB : 0 ≤ CB) (hα : 0 ≤ α) (hαγ : α ≤ γ / 8)
-    (hϱ : 2 * ((α + η / 2) / (γ / 4) ^ 2) * CB ^ 2 +
-      (2 * ((α + η / 2) / (γ / 4) ^ 2) + 1 / (γ / 4)) * η ^ 2 ≤ 1 / 4) (hx : x ∈ U)
-    (a : (S₀ → F) × (S₀ → F))
+`‖Φ(A - μ₀)‖ ≤ V e^{α‖A‖²/2}` and the numbers have `IsCondSmall`, `dim` the dimension of the space
+of the fields on `S₀`, `ϱ = condRate γ α η C_B`, `ϱ_m = meanRate γ α η C_B`. -/
+theorem norm_condIntegral_le (h : IsWalkBoundedOn c S₀ O U γ η CB) (hn : IsCondSmall γ α η CB)
+    (hx : x ∈ U) (a : (S₀ → F) × (S₀ → F))
     (hΦ : ∀ A, ‖Φ (A - a.1)‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2)) :
     ‖(O x).condIntegral c S₀ a Φ‖ ≤ V * Real.exp (condRate γ α η CB * finrank ℝ (S₀ → F)) *
       Real.exp (meanRate γ α η CB * ‖WithLp.toLp 2 a.2‖ ^ 2) := by
   have hV : 0 ≤ V := by simpa using (norm_nonneg _).trans (hΦ 0)
+  obtain ⟨⟨hγ, hη, hCB, hα, -⟩, hϱ⟩ := id hn
   obtain ⟨hi, hle⟩ := h.integrable_bound hη hCB hx (a₁ := 2 * ((α + η / 2) / (γ / 4) ^ 2))
     (a₂ := 2 * ((α + η / 2) / (γ / 4) ^ 2) + 1 / (γ / 4)) (by positivity) (by positivity) hϱ
   rw [condIntegral_mean _ _ _ (h.condForm_mem_complexGaussianForms hγ hx), condIntegral_def]
   refine (norm_integral_le_of_norm_le (hi.const_mul _) (.of_forall fun Y ↦
-    h.norm_condTerm_le hγ hη hCB hα hαγ hx hΦ (0, a.2) (WithLp.ofLp Y))).trans ?_
+    h.norm_condTerm_le hn.toIsCondRange hx hΦ (0, a.2) (WithLp.ofLp Y))).trans ?_
   rw [integral_const_mul]
   refine (mul_le_mul_of_nonneg_left hle (by positivity)).trans_eq ?_
-  rw [mul_right_comm, mul_assoc V, ← Real.exp_add, condRate]
+  rw [mul_right_comm, mul_assoc V, ← Real.exp_add, condRate, sourceRate]
   simp only [WithLp.toLp_zero, norm_zero, zero_add]
   ring_nf
 

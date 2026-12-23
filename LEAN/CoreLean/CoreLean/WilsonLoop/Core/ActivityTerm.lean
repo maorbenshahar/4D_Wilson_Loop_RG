@@ -72,14 +72,14 @@ The steps D–E of the proof, which give the property for every small `c_A` and 
 * **The side `M` of the cubes** is a real number with `1 ≤ M` (the Core's is an integer).
 * **The marked factors** enter through a bound `X_sup` of `𝒳 = m (𝒳_G)_G` below the threshold; the
   Core's `‖𝒳‖_sup = Π_G ‖𝒳_G‖_sup` is one for the projective tensor product.
-* **The norms.**  `‖A‖² = Σ_b |A(b)|²` is the norm of `PiLp 2`; the Core's `|X| ≥ ‖X‖` is the
-  hypothesis `ν X ≤ ‖X‖`.
+* **The norms.**  `‖A‖² = Σ_b ‖A(b)‖²` is the norm of `PiLp 2`; the Core's `√N |X| ≥ ‖X‖` is the
+  hypothesis `ν X ≤ ‖X‖`, the norm of the fibre being `√N` times the Core's normalised `|X|`
+  (`IsActivitySetting.le_norm`).
 * **The polydisc** is not `WilsonLoop.polydisc` (`Core/PairFamilies.lean`), the product of discs
   in all the coordinates of `ℂ^m`: here the coordinates of the centre are free and the others
   outside `σ` vanish.  For `σ = σ₀` it is a `Set.pi` of balls (`activityPolydisc_compl`).
 * **Not stated:** the continuity of `f_{𝐃,P,𝔠}` in a parameter `h` (the last paragraph of the
-  lemma).  It does not follow from `bound`: when stated it will be a field of
-  `IsActivityTermConstants`, with the same numbers.
+  lemma, step F), owed for `lem:activity-parameters`(ii).  It does not follow from `bound`.
 
 ## References
 
@@ -590,7 +590,7 @@ theorem ActivityConditions.mono_CA {κ κ₁ δI M εV cA CA CA' : ℝ}
 
 /-- **The setting of `lem:activity-term`** (Core), for numbers `c_A`, `C_A`: data of a fluctuation
 integral on the bonds `T` (`FluctuationData.IsData`, with positive constants `E₀`, `ε_V`, `t`, an
-open set `𝓛` of parameters, and the Core's `|X| ≥ ‖X‖`), with the marked factors on their cubes
+open set `𝓛` of parameters, and the Core's `√N |X| ≥ ‖X‖`), with the marked factors on their cubes
 and bounded by `X_sup` below the threshold, on a cube geometry `K` with the properties of the
 Core's grid (`FluctuationGeometry.IsCoreGeometry`, with the constant `c_dom` of `eq:domain-sum`),
 and the conditions on the numbers (`ActivityConditions`). -/
@@ -614,7 +614,10 @@ structure IsActivitySetting {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [F
   εV_pos : 0 < εV
   /-- `t > 0`. -/
   t_pos : 0 < t
-  /-- The Core's `|X| ≥ ‖X‖`. -/
+  /-- The norm of the Lie algebra is at most that of the fibre: the Core's `‖X‖ ≤ √N |X|`, `|X|` its
+  normalised norm.  The norm of `F` is `√N |X|`, so that the growth `e^{½γ₂‖A‖²}` of the
+  factors `𝔠` (`FluctuationGeometry.IsActivityFactor`) is the Core's `e^{½Nγ₂‖A‖²}`, in which
+  `‖A‖² = Σ_b |A(b)|²` is the normalised norm: the exponent is the same number. -/
   le_norm : ∀ X, ν X ≤ ‖X‖
   /-- The bound `X_sup` of the marked factors below the threshold. -/
   norm_marked_le : ∀ l ∈ 𝓛, ∀ A : T → F, (∀ G, ∀ b ∈ D.markedBonds G, ν (A b) < t) →
@@ -741,6 +744,10 @@ vanishes unless `ν(A(b)) < t` on the bonds of `Y₀(𝐃)` and satisfies `|𝔠
 (`FluctuationGeometry.IsActivityFactor`, with `γ₂ = c_A M⁻⁴`), the term `f_{𝐃,P,𝔠}(s)` is defined
 (its integrals converge), holomorphic in `(s, λ)`, and satisfies `eq:activity-term-general`
 (`FluctuationData.IsFactorTermBoundedOn`).
+
+The last statement of the lemma, the continuity of `f_{𝐃,P,𝔠}(s)` in a parameter `h` of the data
+(the step F of its proof), is not part of this property; it is owed for
+`lem:activity-parameters`(ii).
 
 The types of the setting are quantified in a universe `u`. -/
 structure IsActivityTermConstants (c : FibrePairing F W) (γf CB cA CA : ℝ) : Prop where
