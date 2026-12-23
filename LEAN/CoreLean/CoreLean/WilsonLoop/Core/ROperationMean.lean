@@ -46,6 +46,12 @@ of a term, with the integrand multiplied by the uniform weight `384^{-#component
 
 ## Implementation notes
 
+* **Not the operation of the run.**  The terms of `Density.rOperationMean` keep the old fields of
+  the components of the first class.  The operation of the Core integrates them out
+  (`thm:r-operation`(i)): that is `Density.rCoreMean` (`Core/RIntegratedMean.lean`), with which the
+  run of the densities is formed (`Density.constructionROperation`, `RunData.next`).  The mean of
+  this file serves the integrals of that one: its positivity and its complex integrals are proved
+  here, and pass to `Density.rCoreMean` term by term.
 * **The orientations are an index of the terms.**  The terms of the mean are indexed by the terms
   `τ_t`, the choices `r` of the orientations of all the small and old components of `τ_t`, and the
   choices `ρ` of `𝒳` and `𝒳₁`; each carries the weight `384^{-#components}` in its integrand.  The
@@ -187,7 +193,11 @@ orientations of the small and old components of `τ_t` (`Label.Orientations`) an
 `𝒳` and `𝒳₁` (`Label.SmallOldChoice`); the term `(t, r, ρ)` is the term of the layer (i) at the
 orientations `r` (`CoreTerm.rOperationCoreTerm`) with the integrand multiplied by the weight
 `384^{-#components}` (`Label.orientationWeight`).  The couplings are those of `ϱ`.  Its measure is
-`∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` (`toMeasure_rOperationMean`). -/
+`∑_t 𝔼_r ∑_𝒳 (Π_{X ∈ 𝒳} 𝐑_X) τ_{t,𝒳}` (`toMeasure_rOperationMean`).
+
+This is not the operation of the run: its terms keep the old fields of the components of the first
+class.  It serves the integrals of `Density.rCoreMean`, which integrates these fields out and with
+which `RunData.next` is formed. -/
 def rOperationMean : Density C G n where
   Index := Σ i : ϱ.Index, (ϱ.term i).label.Orientations P.toOperationParams ×
     (ϱ.term i).label.SmallOldChoice P.toOperationParams
