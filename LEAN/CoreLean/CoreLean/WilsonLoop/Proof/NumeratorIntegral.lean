@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 import CoreLean.WilsonLoop.Core.DensityIntegrable
+import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Proof.OperationData
 
@@ -425,6 +426,10 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   have _ := @DensityTerm.ComponentForm.GaugeAction.measurable_fieldAct
   have _ := @DensityTerm.ComponentForm.GaugeAction.measurePreserving_fieldAct
   have _ := @DensityTerm.ComponentForm.GaugeAction.IsInvariant.isStepGaugeInvariant
+  -- In a step, the integral over the fluctuation is covariant: its coordinates and their Jacobian
+  -- are, under `V^ref ↦ (V^ref)^u`, `B̃ ↦ Ad_u B̃`, which preserves the Lebesgue measure.
+  have _ := @fluctCoord_gauge
+  have _ := @fluctJacobian_gauge
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/

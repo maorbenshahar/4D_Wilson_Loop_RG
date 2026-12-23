@@ -402,6 +402,7 @@ import CoreLean.WilsonLoop.Core.FluctCoordRadius
 import CoreLean.WilsonLoop.Core.FluctuationActivities
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.FluctuationConstants
+import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.Core.FluctuationDomain
 import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
