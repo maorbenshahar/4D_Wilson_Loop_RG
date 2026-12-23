@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 import CoreLean.WilsonLoop.Core.TopFormAssembly
 
 /-!
@@ -70,6 +71,9 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q B ↦ P.levelSplitFormFamily n m q (n + 1) B -
           (((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ • P.levelTransverseTermsFamily n m q (n + 1) B) 0 := by
+  -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
+  have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
+  have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The analytic term** `P_T ((Q G Qᵀ)⁻¹ - 1) P_T` satisfies `S-eq:top-vertices` (Supplement
@@ -105,6 +109,9 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelTransverseTermFamily n m q (n + 1)
           (P.cosetLevelQuadraticTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
+  -- Duality on ker Q and Cauchy–Schwarz for C_G on the internal lines.
+  have _ := @LinearMap.IsPositive.isGreatest_inner_constrainedCovariance.{0, 0, 0}
+  have _ := @LinearMap.IsPositive.constrainedCovariance.{0, 0, 0}
   sorry
 
 /-- **The mixed term** `-P_T (Hᵀ K(U, J(U)) H - H₁ᵀ K(1, J(U)) H₁) P_T` satisfies
