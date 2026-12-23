@@ -149,6 +149,7 @@ variable {α : Type*} {b : α → Finset (Σ c, Fin (k c))} {𝔐 : Finset α}
   [MeasurableSpace X]
   {μ : Measure X} {U : Set F}
 
+omit [FiniteDimensional ℂ F] in
 /-- **The integral of a word at the configurations of the localisation expansion is holomorphic**
 ([WL] `prop:old-regions`(iii): the outer field enters the tensors of the words through the field
 `B'`, and the insertion of an atom, an integral over the fluctuation field, is holomorphic in it;
