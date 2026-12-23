@@ -382,6 +382,7 @@ import CoreLean.WilsonLoop.Core.FirstFixedPoint
 import CoreLean.WilsonLoop.Core.FirstStepRegular
 import CoreLean.WilsonLoop.Core.FittingSequences
 import CoreLean.WilsonLoop.Core.FluctCoordRadius
+import CoreLean.WilsonLoop.Core.FluctDomain
 import CoreLean.WilsonLoop.Core.FluctuationActivities
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.FluctuationConstants
@@ -1231,7 +1232,9 @@ import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 import CoreLean.WilsonLoop.Core.UnitDataDilation
 import CoreLean.WilsonLoop.Core.UnitDataTranslate
 import CoreLean.WilsonLoop.Core.UnitDataTranslation
+import CoreLean.WilsonLoop.Core.UnitFluctDilation
 import CoreLean.WilsonLoop.Core.UnitFluctIntegral
+import CoreLean.WilsonLoop.Core.UnitFluctIntegralBound
 import CoreLean.WilsonLoop.Core.UnitForm
 import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 import CoreLean.WilsonLoop.Core.UnitFormBridge
@@ -1245,6 +1248,7 @@ import CoreLean.WilsonLoop.Core.UnitFormWith
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+import CoreLean.WilsonLoop.Core.UnitGaussianNormalisation
 import CoreLean.WilsonLoop.Core.UnitLattice
 import CoreLean.WilsonLoop.Core.UnitLatticeConditions
 import CoreLean.WilsonLoop.Core.UnitLatticeDecay
