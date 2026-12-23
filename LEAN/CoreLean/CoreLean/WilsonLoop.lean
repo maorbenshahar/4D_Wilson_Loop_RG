@@ -353,6 +353,7 @@ import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FreeDataLog
 import CoreLean.WilsonLoop.Core.FreeDataRegion
 import CoreLean.WilsonLoop.Core.FreeHessianBase
+import CoreLean.WilsonLoop.Core.FreeHessianPair
 import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
