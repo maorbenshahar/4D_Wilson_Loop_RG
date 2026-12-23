@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
+import CoreLean.WilsonLoop.Core.FullSeqTranspose
 import CoreLean.WilsonLoop.Core.LevelOperatorsSpacing
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
@@ -24,7 +25,7 @@ their pieces, the compressed inverses becoming inverses
 On a full sequence of the order `p` (`Lattices.SeqDom.IsFull`, the old sequence of the step `p` on
 the torus) the averages are those of the levels, `Q(1) = L^{-2p} Q̃` and `Q'(1) = L^{-2p} P̃` with
 the composites `Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` and `P̃ = P̃_{p-1}(1) ⋯ P̃_0(1)`, and their transposes
-are `(a_p / a_0)⁴` times their adjoints (`Core/FullSeqAverageOne.lean`).  Since `a_p / a_0 = L^p`,
+are `(a_p / a_0)⁴` times their adjoints (`Core/FullSeqTranspose.lean`).  Since `a_p / a_0 = L^p`,
 the constraint operators are `Q'^*𝖺Q' = 𝖺_p a_p⁻² P̃ᵀP̃` and `Q^*𝖺Q = 𝖺 a_p⁻² Q̃ᵀQ̃`, and the
 scalars cancel in `R`: `R(1) = 1 - G'P̃ᵀ(P̃G'²P̃ᵀ)⁻¹P̃G'`.  So all these operators are composites of
 the operators of the levels at `U = 1` (`D`, `𝐇`, `P̃`, `Q̃`), of their adjoints and of inverses.
@@ -214,13 +215,13 @@ omit [NeZero N] in
 /-- **`Q(1)^* = L^{2p} Q̃ᵀ`** on a full sequence of the order `p` (Core `def:landau-operators`(ii)),
 read on the bonds of the layers (`lbondL2`), with the composite `Q̃ = Q̃_{p-1}(1) ⋯ Q̃_0(1)` of
 the steps of the levels: `Q(1)^* = (a_p / a_0)⁴ Q(1)ᵀ` and `Q(1) = L^{-2p} Q̃`
-(`compressL2_QseqStar_one`, `compressL2_Qseq_one`), with `a_p / a_0 = L^p`. -/
+(`compressL2_QseqStar`, `compressL2_Qseq_one`), with `a_p / a_0 = L^p`. -/
 theorem compressL2_QseqStar_one_eq_smul_adjoint_comp (hlog : log 1 = 0) :
     compressL2 hG (((curryF (SequenceAverages.N0 S)).symm.toLinearMap ∘ₗ
         QseqStar S inN log 1).restrictScalars ℝ) =
       ((S.L : ℝ) ^ (2 * p)) • ((seqComp (levelStep hG (hS S) S.mT S.k inN log 1) p).adjoint ∘ₗ
         (h.lbondL2 hG).toLinearEquiv.toLinearMap) := by
-  rw [h.compressL2_QseqStar_one hG, h.compressL2_Qseq_one hG hlog,
+  rw [h.compressL2_QseqStar hG, layerAverageL2, h.compressL2_Qseq_one hG hlog,
     LinearIsometryEquiv.adjoint_smul_comp, smul_smul, sp_div_a0_pow_mul]
   rfl
 
@@ -228,13 +229,13 @@ omit [NeZero N] in
 /-- **`Q'(1)^* = L^{2p} P̃ᵀ`** on a full sequence of the order `p` (Core `def:operators`(iii)),
 read on the points of the layers (`bptL2`), with the composite `P̃ = P̃_{p-1}(1) ⋯ P̃_0(1)` of
 the coarse gauge averages of the levels: `Q'(1)^* = (a_p / a_0)⁴ Q'(1)ᵀ` and `Q'(1) = L^{-2p} P̃`
-(`compressL2_QpseqStar_one`, `compressL2_Qpseq_one`), with `a_p / a_0 = L^p`. -/
+(`compressL2_QpseqStar`, `compressL2_Qpseq_one`), with `a_p / a_0 = L^p`. -/
 theorem compressL2_QpseqStar_one_eq_smul_adjoint_comp (hlog : log 1 = 0) :
     compressL2 hG ((QpseqStar S inN log 1).restrictScalars ℝ) =
       ((S.L : ℝ) ^ (2 * p)) •
         ((seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p).adjoint ∘ₗ
           (h.bptL2 hG).toLinearEquiv.toLinearMap) := by
-  rw [h.compressL2_QpseqStar_one hG, h.compressL2_Qpseq_one hG hlog,
+  rw [h.compressL2_QpseqStar hG, h.compressL2_Qpseq_one hG hlog,
     LinearIsometryEquiv.adjoint_smul_comp, smul_smul, sp_div_a0_pow_mul]
   rfl
 
@@ -315,7 +316,7 @@ theorem compressL2_DeltaP_one_eq_levels (hlog : log 1 = 0) (aa : ℝ) :
 `def:operators`(iii): `R` is the orthogonal projection onto `Δ(ker Q')`), with
 `G' = Δ'_𝖺(1)⁻¹` (`compressL2_DeltaP_one_eq_levels`) and `P̃ = P̃_{p-1}(1) ⋯ P̃_0(1)`: in
 `SequenceOperators.compressL2_Rs_one`, `Q'(1) = L^{-2p} P̃` read on the points of the layers and
-`Q'(1)^* = (a_p / a_0)⁴ Q'(1)ᵀ` (`compressL2_Qpseq_one`, `compressL2_QpseqStar_one`), and the
+`Q'(1)^* = (a_p / a_0)⁴ Q'(1)ᵀ` (`compressL2_Qpseq_one`, `compressL2_QpseqStar`), and the
 isometry and the scalars cancel (`LinearMap.comp_smul_comp_ringInverse_comp_smul_comp`). -/
 theorem compressL2_Rs_one_eq_levels (hlog : log 1 = 0) (aa : ℝ) :
     compressL2 hG ((Rs S hG inN log 1 aa Set.univ).restrictScalars ℝ) =

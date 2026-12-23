@@ -1,18 +1,20 @@
 import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 import CoreLean.WilsonLoop.Core.StarGammaFactor
+import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
 
 /-!
 # The real part of the pairing of the layers on a full sequence
 
-The first term of the form of the unit lattice (Core `eq:unit-form`) pairs functions on the bonds
-of the layers of the old sequence with the pairing `Σ_c a_c⁴ tr μ(c) ν(c)`
-(`def:landau-operators`(ii), `pairLB`).  On a `𝔤`-valued function `f` its real part is the scalar
-product with the projection to `𝔤`: `Re Σ_i w_i tr f(i) A(i) = Σ_i w_i ⟨f(i), proj A(i)⟩`
-(`GaugeGroup.LieSpace.re_wpair_valL2`), the elements of `𝔤` being Hermitian.  On a full sequence
-of the order `p` (`Lattices.SeqDom.IsFull`) every bond lies on the layer `p`, so the weights are
-the constant `a_p⁴` (`IsFull.re_pairLB_valL2`), and the embedding of the forms of the unit lattice
-maps `𝔤`-valued forms to `𝔤`-valued functions, `a_p⁻¹` times their transport to the bonds of the
-layer (`IsFull.layerEmbed_valForm1L2_mem`, `IsFull.projL2_layerEmbed_valForm1L2`).
+The first term of the form of the unit lattice (Core `eq:unit-form`) pairs functions on the bonds of
+the layers of the old sequence with the pairing `Σ_c a_c⁴ tr μ(c) ν(c)` (`def:landau-operators`(ii),
+`pairLB`).  On a `𝔤`-valued function `f` its real part is the scalar product with the projection to
+`𝔤`: `Re Σ_i w_i tr f(i) A(i) = Σ_i w_i ⟨f(i), proj A(i)⟩` (`GaugeGroup.LieSpace.re_wpair_valL2`,
+for a constant weight `GaugeGroup.LieSpace.re_wpair_const_valL2_proj`), the elements of `𝔤` being
+Hermitian.  On a full sequence of the order `p` (`Lattices.SeqDom.IsFull`) every bond lies on the
+layer `p`, so the weights are the constant `a_p⁴` (`IsFull.re_pairLB_valL2`), and the embedding of
+the forms of the unit lattice maps `𝔤`-valued forms to `𝔤`-valued functions, `a_p⁻¹` times their
+transport to the bonds of the layer (`IsFull.layerEmbed_valForm1L2_mem`,
+`IsFull.projL2_layerEmbed_valForm1L2`).
 
 Hence the operator of the real part of a form `(B, B') ↦ ⟨B, T B'⟩` of the unit lattice
 (`reFormL2Operator`), `T` an operator of the functions on the bonds of the layers, is read on the
@@ -54,9 +56,8 @@ is `a_p⁴` times the scalar product with the projection to `𝔤`: every bond h
 theorem re_pairLB_valL2 (f : LieSpace.L2 hG (LBond S)) (A : LBond S → Mat) :
     (pairLB S N (valL2 hG (LBond S) f) A).re =
       sp S.L S.k p ^ 4 * ⟪f, projL2 hG (LBond S) A⟫ := by
-  rw [pairLB, CriticalConcrete.pairF, re_wpair_valL2 hG (fun c : LBond S ↦ c.ac ^ 4),
-    PiLp.inner_apply, Finset.mul_sum]
-  simp only [h.ac_eq, ofLp_projL2_apply]
+  simpa only [pairLB, CriticalConcrete.pairF, h.ac_eq] using
+    re_wpair_const_valL2_proj hG (sp S.L S.k p ^ 4) f A
 
 variable {L m : ℕ} (e : nn (hS S) S.mT S.k p = L * m)
 
