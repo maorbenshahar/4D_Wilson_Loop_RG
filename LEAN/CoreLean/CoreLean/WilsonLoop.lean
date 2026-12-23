@@ -1983,6 +1983,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoIn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RegularisedSchur
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementMinimum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
