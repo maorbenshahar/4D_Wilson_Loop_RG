@@ -130,6 +130,15 @@ def HasReferenceFamilies : Prop :=
     (Vout : ℓ.stepOutBonds Ω → G.carrier),
     H.IsStepReferenceFamily ℓ T.hLR Ω (T.W Ω).sites V T.ε (GField.glue (ℓ.stepOutBonds Ω) Vout F)
 
+variable {T} in
+/-- **The reference families of a step** (Core, `thm:fluctuation-coordinates`). With the mean
+transports, the bound on `ε'` applies to every choice of the data and the exterior field. -/
+theorem _root_.CoreLean.WilsonLoop.MinimiserConstants.IsStepReferenceConstant.hasReferenceFamilies
+    {c : ℝ} (h : K.IsStepReferenceConstant hr hG c) (hm : H.UsesMeanTransports)
+    (hε : H.newDataConstant T.ε ≤ c) : T.HasReferenceFamilies :=
+  fun V F Ω Vout ↦ h H T.minimiserSetting hm ℓ T.hLR Ω (T.W Ω) V
+    (GField.glue (ℓ.stepOutBonds Ω) Vout F) hε
+
 /-- **The setting with the data `V` and the fixed field `F`**, the numbers, the supports and the
 hypotheses on the parameters being those of `T`, for reference families at `V` and `F`. -/
 def withData (V : Data G C.toScales) (F : GField G (C.cellNum n))
@@ -189,26 +198,6 @@ def regionChangeSum (t' : ℝ≥0∞) (F : GField G (C.cellNum (n + 1)) → ℝ)
 
 end HistoryTests.StepIdentitySetting
 
-/-- **A uniform bound that supplies the field `StepIdentitySetting.isStepReferenceFamily`**
-(Core, `thm:fluctuation-coordinates`, the case of a step). For the mean transports, one bound on
-`ε' = 2 L² (1 + κ_s) ε̂` suffices for all supports, label data and fixed fields. This form applies
-before the setting of `thm:step-identity` has been constructed. -/
-theorem HistoryTests.exists_stepReferenceBound [NeZero N] [ConnectedSpace G.carrier]
-    {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) :
-    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G}
-      (hS : H.MinimiserSetting K hr hG eMc), H.UsesMeanTransports →
-      ∀ {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {hLR : 27 < 8 * C.L * C.R (n + 1)}
-        (W : ∀ Ω : ℓ.newRegions hk, (ℓ.stepSeq hLR Ω).Support K.eM₁ hS.eM₁_le K.R₂)
-        {ε : ℝ}, H.newDataConstant ε ≤ c →
-        ∀ (V : Data G C.toScales) (F : GField G (C.cellNum n)) (Ω : ℓ.newRegions hk)
-          (Vout : ℓ.stepOutBonds Ω → G.carrier),
-          H.IsStepReferenceFamily ℓ hLR Ω (W Ω).sites V ε
-            (GField.glue (ℓ.stepOutBonds Ω) Vout F) := by
-  obtain ⟨c, hc, h⟩ := HistoryTests.exists_isStepReferenceFamily K hr hG
-  refine ⟨c, hc, ?_⟩
-  intro eMc C H hS hm n ℓ hk hLR W ε hε V F Ω Vout
-  exact h H hS hm ℓ hLR Ω (W Ω) V _ hε
-
 /-- **The reference families exist for every data and every fixed field when `ε'` is small**
 (Core, `thm:fluctuation-coordinates`, the case of a step; `exists_isStepReferenceFamily`): for
 numbers `K` of `thm:minimiser` there is `c > 0` such that every setting of `thm:step-identity`
@@ -219,8 +208,8 @@ theorem HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies [NeZ
     ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants}
       {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk),
       H.UsesMeanTransports → H.newDataConstant T.ε ≤ c → T.HasReferenceFamilies := by
-  obtain ⟨c, hc, h⟩ := HistoryTests.exists_stepReferenceBound K hr hG
-  exact ⟨c, hc, fun T hm hε ↦ h T.minimiserSetting hm T.W hε⟩
+  obtain ⟨c, hc, h⟩ := HistoryTests.exists_isStepReferenceFamily K hr hG
+  exact ⟨c, hc, fun T ↦ h.hasReferenceFamilies (T := T)⟩
 
 /-! ### `Φ` on the fibres -/
 
@@ -332,7 +321,8 @@ theorem StepDataRegular.isRegularData_fibre
   exact h _ hx hχ Ω (by rwa [toBlock_fibrePoint])
 
 /-- **Regularity on a component fibre** in the form used by `thm:step-identity` and its
-norm estimate (`lem:step-term`). The region of the choice determines the support. -/
+norm estimate (`lem:step-term`). For a choice `σ`, the data need only be regular on
+`W(σ.region)` where the region weight and the weighted integrand are nonzero. -/
 theorem StepDataRegular.stepRegionRegular_componentFibre
     {T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk} (h : t.StepDataRegular c T)
     (hs : t.HasHistorySupport c) {f : t.ComponentForm} (hf : f.StateLocal)
