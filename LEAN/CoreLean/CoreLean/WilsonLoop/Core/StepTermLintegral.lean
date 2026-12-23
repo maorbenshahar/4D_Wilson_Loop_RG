@@ -4,8 +4,8 @@ import CoreLean.WilsonLoop.Core.StepTermIntegrable
 # The integrand of a new term is integrable, without invariance and regularity
 
 The new terms of a step (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:step-term`) are
-finite measures (`def:density`(iv)).  `Core/StepTermIntegrable.lean` derives this from
-`thm:step-identity` at `‖Φ‖`, which asks that `Φ` be invariant under the gauge transformations of
+finite measures (`def:density`(iv)).  `Core/StepTermIntegrable.lean` bounds the sum of their masses
+by `thm:step-identity` at `‖Φ‖`, which asks that `Φ` be invariant under the gauge transformations of
 the step and that the data be regular where the integrand does not vanish.  Neither is needed for
 the finiteness: a new term at a fibre reads `Φ` at the field `eq:step-field`, whose coordinates
 `(V^{out}_n, W, A)` are coordinates of the full field `V_n` on the image of the chart of
@@ -32,7 +32,7 @@ integrand of the old term, in every component form.
   variables of a step as a bound, for a nonnegative Borel function.
 * `lintegral_enorm_stepTermIntegrand_le_lintegral_stepReducedWeight`, in the namespace
   `HistoryTests.StepIdentitySetting`: the bound at a fibre.
-* `CoreTerm.integrable_stepTermIntegrand_of_integrable`: the integrand of a new term is integrable
+* `CoreTerm.integrable_stepTermIntegrand`: the integrand of a new term is integrable
   if that of the old term is, in every component form.
 
 ## References
@@ -337,14 +337,15 @@ theorem enorm_testFunction_smul_reducedIntegrand_le (x : t.Field) :
 of the old term is, for a bounded `Φ` and under the hypotheses of `prop:boundary-change` on the
 numbers with `Λ_n ∩ Ω₁^∼ ⊆ W(Ω_{n+1})`, `ϑ_n ≤ (π/2) C₁₂ ε_n` and a threshold `t' ≤ ϑ_n`.
 
-Unlike `HasHistorySupport.integrable_stepTermIntegrand`, neither the invariance of `Φ` on the
-fibres, nor the regularity of the data, nor the locality of the state is asked.  At every fibre the
-lower integral of the norm is at most that of the reduced weight times `Φ`
+Neither the invariance of `Φ` on the fibres, nor the regularity of the data, nor the locality of the
+state is asked, unlike in the identity of the step for the term
+(`HasHistorySupport.complexIntegral_eq_sum_complexIntegral_stepTerm`).  At every fibre the lower
+integral of the norm is at most that of the reduced weight times `Φ`
 (`StepIdentitySetting.lintegral_enorm_stepTermIntegrand_le_lintegral_stepReducedWeight`), the
 reduced weight is `χ_n(Ω_n)` times a function bounded by a number which does not depend on the fibre
 (`OldTestsConstants.Holds.labelTest_mul_stepRegionWeight`, `exists_forall_abs_stepRegionWeight_le`),
 and Tonelli's theorem gives the bound by the lower integral of the norm of the old integrand. -/
-theorem integrable_stepTermIntegrand_of_integrable (hint : Integrable t.integrand t.measure)
+theorem integrable_stepTermIntegrand (hint : Integrable t.integrand t.measure)
     (hΦb : ∃ M, ∀ x, ‖t.reducedIntegrand c x‖ ≤ M)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
     (hT : T.HasReferenceFamilies) {B : BoundaryChangeConstants}
