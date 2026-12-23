@@ -174,9 +174,10 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `S-lem:young-constants`); the leading and the stopped words, `eq:leading-word-difference` and
    Supplement `S-prop:dressed-loops-two-runs`; and the physical quotient of §11.2 with
    `eq:constant-swap`.  Lean: the two runs with their matching are `TwoRunTerms`, with the
-   predicates `TwoRunTerms.TrivialPairBound` (`lem:trivial-pair`) and
-   `TwoRunTerms.YoungPairBound` (`prop:young-pairs`), and their bounds `TwoRunTermBounds` are the
-   conclusion of the remaining statement; `lem:old-component` is
+   predicates `TwoRunTerms.TrivialPairBound` and `TwoRunTerms.YoungPairBound` separating the
+   trivial pair from the other young pairs of `sec:cauchy-proof`. Their bounds
+   `TwoRunTermBounds` are the conclusion of the remaining statement. The estimate
+   `lem:old-component` is
    `StoppingTerms.summable_and_tsum_indicator_norm_le`, the count of `cor:unmatched-old` in each
    run (the history volume of a component is at least the number of the scales from its birth
    scale on) is `Label.sub_birthScale_le_historyVolume` with its forms
