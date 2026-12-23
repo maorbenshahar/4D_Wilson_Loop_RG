@@ -1,8 +1,8 @@
 import CoreLean.AxialPoincare
 import CoreLean.AxialRegular
-import CoreLean.RetainedUnitForm
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.ShellForest
+import CoreLean.WilsonLoop.Lattice.Circulation
 
 /-!
 # Poincaré inequalities on a box of the torus
@@ -237,12 +237,11 @@ theorem axial_poincare_box {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
     (hℓm : ∀ i, ℓv i < m) (hℓ : ∀ i, ℓv i ≤ ℓ)
     (htree : ∀ b ∈ axialTree (Cubes.box x₀ ℓv), B b = 0) :
     ∑ b ∈ bondsIn (Cubes.box x₀ ℓv), ‖B b‖ ^ 2 ≤
-      4 * (ℓ : ℝ) ^ 5 * ∑ p ∈ plaquettesIn (Cubes.box x₀ ℓv),
-        ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2 := by
+      4 * (ℓ : ℝ) ^ 5 * curlSum B (plaquettesIn (Cubes.box x₀ ℓv)) := by
   let e := stdOrthonormalBasis ℝ E
   have h := sum_le_sum (s := univ) fun i _ ↦ axial_poincare_coordinate hℓm hℓ htree (e i)
   rw [sum_comm, ← mul_sum, sum_comm (s := univ)] at h
-  simpa only [e.sum_sq_inner_right] using h
+  simpa only [curlSum, e.sum_sq_inner_right] using h
 
 /-! ### Summation along a line -/
 
@@ -371,10 +370,8 @@ end Entry
 /-- The planes `(0, ν)` contribute a subsum of the full plaquette energy
 (Core, `lem:box-gauges`(iii)). -/
 private theorem sum_circG_zero_le (B : Fin 4 × Site m → E) :
-    ∑ ν ∈ univ.erase 0, ∑ x, ‖circG (Function.curry B) 0 ν x‖ ^ 2 ≤
-      ∑ p ∈ plaquettesIn (univ : Finset (Site m)),
-        ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2 := by
-  rw [← sum_product']
+    ∑ ν ∈ univ.erase 0, ∑ x, ‖circG (Function.curry B) 0 ν x‖ ^ 2 ≤ curlSum B := by
+  rw [curlSum, ← sum_product']
   refine sum_le_sum_of_injOn (fun b ↦ (b.2, 0, b.1)) ?_ ?_ (fun _ _ ↦ le_rfl)
     (fun _ _ _ ↦ sq_nonneg _)
   · rintro ⟨μ, x⟩ _ ⟨ν, y⟩ _ he
@@ -394,8 +391,7 @@ theorem entry_poincare_box {B : Fin 4 × Site m → E} {ℓ : ℕ}
     (hℓm : max (ℓv 0) (ℓv 1) < m) (hℓ : max (ℓv 0) (ℓv 1) ≤ ℓ) (h₂ : 2 ≤ ℓ)
     (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
     (hentry : ∀ x ∈ Cubes.box x₀ ℓv, B (0, x - unit m 0) = 0) :
-    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * ∑ p ∈ plaquettesIn (univ : Finset (Site m)),
-      ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2 := by
+    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curlSum B := by
   obtain ⟨hm₀, hm₁⟩ := max_lt_iff.mp hℓm
   obtain ⟨h₀, h₁⟩ := max_le_iff.mp hℓ
   let C := circG (Function.curry B) 0

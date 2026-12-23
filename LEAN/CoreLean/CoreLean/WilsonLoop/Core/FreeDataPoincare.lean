@@ -34,9 +34,7 @@ theorem entry_poincare_of_pointsIn_eq_box (S : Scales) {E : Type*} [NormedAddCom
     (hℓm : max (ℓv 0) (ℓv 1) < S.cellNum n) (hℓ : max (ℓv 0) (ℓv 1) ≤ ℓ) (h₂ : 2 ≤ ℓ)
     (hsupp : ∀ b, B b ≠ 0 → b ∈ S.bondsMeeting n hn Λ)
     (hentry : ∀ b ∈ S.entryBonds n hn Λ, B b = 0) :
-    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 *
-      ∑ p ∈ plaquettesIn (univ : Finset (Site (S.cellNum n))),
-        ‖RetainedUnit.circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2 := by
+    ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curlSum B := by
   refine entry_poincare_box (x₀ := x₀) hℓm hℓ h₂ ?_ fun x hx ↦ hentry _ ?_
   · rw [← hbox]
     exact fun b hb ↦ (mem_bondsMeeting.mp (hsupp b hb)).imp
