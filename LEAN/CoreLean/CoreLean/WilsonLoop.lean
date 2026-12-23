@@ -773,6 +773,7 @@ import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.MinimiserLocality
 import CoreLean.WilsonLoop.Core.MinimiserMultiplier
 import CoreLean.WilsonLoop.Core.MinimiserPairs
+import CoreLean.WilsonLoop.Core.MinimiserRegime
 import CoreLean.WilsonLoop.Core.MinimiserSetting
 import CoreLean.WilsonLoop.Core.MinimiserTests
 import CoreLean.WilsonLoop.Core.MomentumDist
