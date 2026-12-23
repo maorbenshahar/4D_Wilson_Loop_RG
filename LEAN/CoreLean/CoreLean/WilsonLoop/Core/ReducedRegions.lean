@@ -45,7 +45,8 @@ cubes of `π_{j+1}` in `Z''_{j+1}` which touch no cube of `π_{j+1}` outside `Z'
 * (iii) `IsSmallOld.distGE_reducedΩ` and `IsSmallOld.reducedSeq`: `{Ω''_j}` is a sequence of
   domains with the block size `M` and the separation `27`; `reducedΩ_of_le_oldOrder`,
   `reducedΩ_inter_compl`, `IsSmallOld.Ω_subset_reducedΩ`: it agrees with `{Ω_j}` for `j ≤ h` and
-  outside `X`, and contains it.
+  outside `X`, and contains it. `reducedΩ_inter_unionSites` gives its restriction to `X` above
+  the old order.
 
 ## Implementation notes
 
@@ -129,6 +130,20 @@ theorem reducedΩ_of_oldOrder_lt {j : ℕ} (hj : P.oldOrder n < j) :
     ℓ.reducedΩ P X j = (ℓ.Ω j \ (C.pi n ℓ.ord_le).unionSites X) ∪
       ((C.pi n ℓ.ord_le).unionSites X \ ℓ.reducedRegion P X j) := by
   simp [reducedΩ, not_le.2 hj]
+
+/-- Above the old order, the reduced domain inside the component is the complement there
+of the reduced region (Core, `eq:reduced-domains` and the remark after `def:box-fluctuation`). -/
+theorem reducedΩ_inter_unionSites {i : ℕ} (hi : P.oldOrder n < i) :
+    ℓ.reducedΩ P X i ∩ (C.pi n ℓ.ord_le).unionSites X =
+      (C.pi n ℓ.ord_le).unionSites X \ ℓ.reducedRegion P X i := by
+  ext x
+  by_cases hx : x ∈ (C.pi n ℓ.ord_le).unionSites X <;> simp [reducedΩ_of_oldOrder_lt hi, hx]
+
+/-- Pointwise form of `reducedΩ_inter_unionSites` (Core, `eq:reduced-domains`). -/
+theorem mem_reducedΩ_iff_of_mem_unionSites {i : ℕ} (hi : P.oldOrder n < i) {x : Site C.size}
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) :
+    x ∈ ℓ.reducedΩ P X i ↔ x ∉ ℓ.reducedRegion P X i := by
+  simpa [hx] using (Finset.ext_iff.mp (reducedΩ_inter_unionSites (ℓ := ℓ) (X := X) hi) x)
 
 /-- `Ω''_j = ∅` for `j > n`. -/
 theorem reducedΩ_of_gt {j : ℕ} (hj : n < j) : ℓ.reducedΩ P X j = ∅ := by

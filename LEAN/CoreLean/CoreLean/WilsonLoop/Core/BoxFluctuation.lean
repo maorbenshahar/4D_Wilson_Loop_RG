@@ -174,14 +174,6 @@ theorem boxShell_succ_sub_eq_reducedRegion {i : ℕ} (hi : P.oldOrder n < i) (hi
   congr 1
   omega
 
-variable {ℓ P X} in
-/-- In the component, above the old order, the reduced domain is the complement of the
-reduced region (Core, `eq:reduced-domains` and the remark after `def:box-fluctuation`). -/
-theorem mem_reducedΩ_iff_of_mem_unionSites {i : ℕ} (hi : P.oldOrder n < i) {x : Site C.size}
-    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) :
-    x ∈ ℓ.reducedΩ P X i ↔ x ∉ ℓ.reducedRegion P X i := by
-  simp [reducedΩ_of_oldOrder_lt hi, hx]
-
 /-- **The points of the lattice `T^{(i)}` in `P_q`** (Core, `def:box-fluctuation`). -/
 def boxPoints (i : ℕ) (hi : i ≤ C.k) (q : ℕ) : Finset (Site (C.cellNum i)) :=
   (C.cells i hi).pointsIn (ℓ.boxShell P X q)
@@ -719,10 +711,10 @@ theorem boxTree_subset_layerBonds (R : SignedPerm (Fin 4)) (i : ℕ) (hi : i ≤
       (hX.reducedRegion_subset_unionSites _ hz')).mp hm hz'
   have hN := hX.isActive.depth_lt.le
   rw [DomainSeq.mem_layerBonds, stageSeq_Ω, stageΩ_depth hN, stageΩ_depth hN]
-  change s((C.cells i hi).centre b.2, (C.cells i hi).centre (b.2 + unit _ b.1)) = s(x, y) at hxy
-  rcases Sym2.eq_iff.mp hxy with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
-  · exact ⟨Or.inl hxΩ, hout x (fun _ ↦ hxQ), hout y hy⟩
-  · exact ⟨Or.inr hxΩ, hout y hy, hout x (fun _ ↦ hxQ)⟩
+  rw [Scales.LowBond.ends_mk] at hxy
+  rcases Sym2.eq_iff.mp hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact ⟨Or.inl hxΩ, hout _ (fun _ ↦ hxQ), hout _ hy⟩
+  · exact ⟨Or.inr hxΩ, hout _ hy, hout _ (fun _ ↦ hxQ)⟩
 
 omit [CompactSpace G.carrier] in
 include hX hL in
