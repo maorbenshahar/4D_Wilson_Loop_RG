@@ -22,7 +22,8 @@ lattice, and its gauge parameter `φ = (∂^*∂)⁻¹ ∂^* A`: the supremum bo
 
 * `Scales.IsLandauMinimiser.isLandauFibreMinimiser`: the Fourier coefficients of a Landau minimiser
   on each coarse fibre form an `IsLandauFibreMinimiser`.
-* `Scales.exists_norm_gaugeParameter_le`: the supremum bound of `S-lem:gauge-parameter`.
+* `Scales.norm_gaugeParameter_le`: the supremum bound of `S-lem:gauge-parameter`, with the absolute
+  constant `Scales.gaugeParameterBound`.
 
 ## Implementation notes
 
@@ -383,8 +384,10 @@ end IsLandauMinimiser
 
 /-! ### The supremum bound -/
 
-/-- The scalar case of `exists_norm_gaugeParameter_le`. -/
-private theorem exists_norm_gaugeParameter_le_scalar :
+/-- **The gauge parameter of a complex Landau minimiser is bounded in the supremum norm, with its
+gradient** (Supplement `S-lem:gauge-parameter`), with a constant which depends on nothing; the
+values in a complex normed space follow (`norm_gaugeParameter_le`). -/
+theorem exists_norm_gaugeParameter_le_scalar :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : Scales) {k : ℕ} (hk : k ≤ S.mT + S.k) {q : Site (S.cellNum k)}, q ≠ 0 →
       ∀ {z : Fin 4 → ℂ}, ip (d1sym (momentum q)) z = 0 →
       ∀ {A : Fin 4 × Site S.size → ℂ}, S.IsLandauMinimiser hk A →
@@ -470,22 +473,32 @@ private theorem exists_norm_gaugeParameter_le_scalar :
     exact single_le_sum (f := fun μ ↦ ‖d1sym (momentum θ) μ‖ ^ 2) (fun _ _ ↦ sq_nonneg _)
       (mem_univ b.1)
 
+/-- **The constant of `S-lem:gauge-parameter`**, which depends on nothing: neither on the scales,
+nor on the momentum, nor on the space of the values. -/
+def gaugeParameterBound : ℝ :=
+  2 * exists_norm_gaugeParameter_le_scalar.choose
+
+/-- The constant of `S-lem:gauge-parameter` is nonnegative. -/
+theorem gaugeParameterBound_nonneg : 0 ≤ gaugeParameterBound :=
+  mul_nonneg zero_le_two exists_norm_gaugeParameter_le_scalar.choose_spec.1
+
 /-- **The gauge parameter of the trivial minimiser is bounded in the supremum norm, with its
-gradient** (Supplement `S-lem:gauge-parameter`), with a constant which depends on nothing: for a
-label `q ≠ 0` of `T^{(k)}` and a transverse amplitude `z`, let `A` be the Landau minimiser with the
-average `z e^{ip·y}`, and `φ` its gauge parameter, `∂^*∂φ = ∂^*A` with mean `0`.  Then
+gradient** (Supplement `S-lem:gauge-parameter`), with the absolute constant `gaugeParameterBound`:
+for a label `q ≠ 0` of `T^{(k)}` and a transverse amplitude `z`, let `A` be the Landau minimiser
+with the average `z e^{ip·y}`, and `φ` its gauge parameter, `∂^*∂φ = ∂^*A` with mean `0`.  Then
 `L^{-k} ‖φ‖_∞ + ‖∂φ‖_∞ ≤ C |z|`, `φ` and `∂` in the units of the fine lattice. -/
-theorem exists_norm_gaugeParameter_le :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : Scales) {k : ℕ} (hk : k ≤ S.mT + S.k) {q : Site (S.cellNum k)}, q ≠ 0 →
-      ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {z : Fin 4 → E},
-        ∑ μ, conj (d1sym (momentum q) μ) • z μ = 0 →
-      ∀ {A : Fin 4 × Site S.size → E}, S.IsLandauMinimiser hk A →
-        S.levelAverage E k hk A = (fun b ↦ planeWave q b.2 • z b.1) →
-      ∀ {φ : Site S.size → E}, bondDivergence E (bondGradient E φ) = bondDivergence E A →
-        ∑ x, φ x = 0 →
-        ((S.L ^ k : ℕ) : ℝ)⁻¹ * ‖φ‖ + ‖bondGradient E φ‖ ≤ C * √(∑ μ, ‖z μ‖ ^ 2) := by
-  obtain ⟨C, hC, hs⟩ := exists_norm_gaugeParameter_le_scalar
-  refine ⟨2 * C, by positivity, fun S k hk q hq E _ _ z hz A hA hQ φ hφ h0 ↦ ?_⟩
+theorem norm_gaugeParameter_le (hk : k ≤ S.mT + S.k) {q : Site (S.cellNum k)} (hq : q ≠ 0)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {z : Fin 4 → E}
+    (hz : ∑ μ, conj (d1sym (momentum q) μ) • z μ = 0)
+    {A : Fin 4 × Site S.size → E} (hA : S.IsLandauMinimiser hk A)
+    (hQ : S.levelAverage E k hk A = fun b ↦ planeWave q b.2 • z b.1)
+    {φ : Site S.size → E} (hφ : bondDivergence E (bondGradient E φ) = bondDivergence E A)
+    (h0 : ∑ x, φ x = 0) :
+    ((S.L ^ k : ℕ) : ℝ)⁻¹ * ‖φ‖ + ‖bondGradient E φ‖ ≤
+      gaugeParameterBound * √(∑ μ, ‖z μ‖ ^ 2) := by
+  obtain ⟨hC, hs⟩ := exists_norm_gaugeParameter_le_scalar.choose_spec
+  rw [gaugeParameterBound]
+  set C := exists_norm_gaugeParameter_le_scalar.choose
   have key (f : StrongDual ℂ E) :
       (∀ x, ((S.L ^ k : ℕ) : ℝ)⁻¹ * ‖f (φ x)‖ ≤ C * √(∑ μ, ‖z μ‖ ^ 2) * ‖f‖) ∧
         ∀ b, ‖f (bondGradient E φ b)‖ ≤ C * √(∑ μ, ‖z μ‖ ^ 2) * ‖f‖ := by
