@@ -31,6 +31,7 @@ The plane waves `B = e_ν e^{ip·y} T_a` at which the one-loop integrands of Sup
   `L` at the complex field `w ⊗ X`.
 * `LinearMap.extendSingle_ofReal`, `LinearMap.extendSingle₂_ofReal`: at real coefficients the
   extensions are `L`.
+* `LinearMap.extendSingle_re_im`: `L̃(w ⊗ X) = L(Re w ⊗ X) + i L(Im w ⊗ X)`.
 
 ## References
 
@@ -65,6 +66,15 @@ theorem extendSingle_ofReal [IsScalarTower ℝ ℂ M] (L : (β → E) →ₗ[ℝ
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   rw [map_smul]
   exact algebraMap_smul ℂ (r b) _
+
+/-- **The extension at a complex field**: `L̃(w ⊗ X) = L(Re w ⊗ X) + i L(Im w ⊗ X)`. -/
+theorem extendSingle_re_im [IsScalarTower ℝ ℂ M] (L : (β → E) →ₗ[ℝ] M) (X : E) (w : β → ℂ) :
+    L.extendSingle X w =
+      L (fun b ↦ (w b).re • X) + Complex.I • L (fun b ↦ (w b).im • X) := by
+  rw [← extendSingle_ofReal, ← extendSingle_ofReal, ← map_smul, ← map_add]
+  congr 1
+  funext b
+  simp [mul_comm Complex.I]
 
 /-- **A real bilinear map of the fields at the complex fields `w ⊗ X`, `w' ⊗ X`**:
 `Σ_{b, b'} w(b) w'(b') L(X 𝟙_b, X 𝟙_{b'})`. -/
