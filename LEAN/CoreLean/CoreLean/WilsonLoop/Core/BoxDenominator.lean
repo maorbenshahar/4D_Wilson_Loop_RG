@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxSlice
+import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.Core.MinimiserRegime
@@ -498,6 +499,10 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   have _ := @Label.DenominatorHyp.boxRemainder_glue
   -- The change of variables in `prop:box-denominator` uses the background V^r_Λ.
   have _ := @Label.DenominatorHyp.hasBoxBackground
+  -- Substitute B = g_n B̂ in the box integral. It remains to bound 𝒥₀ above and below.
+  have _ := @Label.boxNormaliser_eq_mul_boxChartIntegral
+  have _ := @Label.boxNormaliser_pos_iff_boxChartIntegral_pos
+  have _ := @Label.boxRemainder_eq_neg_log_boxChartIntegral
   -- For the linear term of η_E in `prop:box-denominator`, take C = 1 and δ = 3 δ₂ M
   -- in `lem:last-tests-conditions` to get exp(-3 δ₂ M R_n) ≤ ε_n.
   have _ := @AdmissibleConstants.exists_box_background_conditions
