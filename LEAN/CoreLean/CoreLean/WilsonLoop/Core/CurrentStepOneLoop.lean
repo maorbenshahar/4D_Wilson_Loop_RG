@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 import CoreLean.WilsonLoop.Core.LevelLandauFactors
 import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
+import CoreLean.WilsonLoop.Core.WindowLoopTrace
 
 /-!
 # The vertex and the loop of the term of the current as one-loop integrals
@@ -127,6 +128,10 @@ theorem exists_oneLoopFibreSymbol_windowCurrentTrace [ConnectedSpace G.carrier]
   have _ := @exists_hasFibreSymbol_chainGaugeInvariantHessian_one
   have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
   have _ := @IsOneLoopIntegrandSum.bilinear.{0, 0, 0, 0}
+  -- The loop is the sum of three traces of the covariance and the insertions of the current, with
+  -- the two orders of the insertions apart. Of each order the parts with the internal lines at
+  -- `χ, χ + ψ_q` go to `ρ`, those at `χ - ψ_q, χ` to `ρ'`.
+  have _ := @eventually_windowCurrentFibreForm_inr_inr
   sorry
 
 /-- **The symbols of the vertex and the loop** (Supplement `S-prop:current-terms` (c)–(d),
