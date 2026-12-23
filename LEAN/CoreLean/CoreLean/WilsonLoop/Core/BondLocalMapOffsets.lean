@@ -1,3 +1,4 @@
+import CoreLean.RelativeAverageTransfer
 import CoreLean.WilsonLoop.Core.BondLocalMapComp
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
@@ -71,6 +72,15 @@ theorem mem_offsetBox {R : ℕ} {b : ι × (Fin 4 → ℤ)} : b ∈ offsetBox ι
 
 theorem offsetBox_mono {R R' : ℕ} (h : R ≤ R') : offsetBox ι R ⊆ offsetBox ι R' :=
   fun _ hb i ↦ (hb i).trans (by exact_mod_cast h)
+
+/-- **The box `[-h, 3h + 1]^4` of the averages of the blocks of side `2h + 1`**
+(`RelativeAverage.InR`) lies in the box `[-(3h + 1), 3h + 1]^4`. -/
+theorem setOf_inR_subset_offsetBox (h : ℕ) :
+    {b : ι × (Fin 4 → ℤ) | RelativeAverage.InR h b.2} ⊆ offsetBox ι (3 * h + 1) := fun b hb i ↦ by
+  have := hb i
+  rw [abs_le]
+  push_cast
+  omega
 
 end OffsetBox
 
@@ -183,7 +193,7 @@ points `p` of the torus of side `2R + 1` at their signed representatives `p̃`
 coefficients do not depend on the torus `(ℤ/n)^4`.
 
 It serves the symbol of `C(1) = 1 - L³ ι_{b₀} L Q̃(1)`
-(`exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one`), through the fibre symbols of a
+(`exists_hasFibreSymbol_extend_bondProj_levelUnitData_one`), through the fibre symbols of a
 stencil followed by a decimation (`exists_hasFibreSymbol_funLeft_comp_stencilOp`). -/
 theorem eq_funLeft_comp_stencilOp_of_dependsOn {R : ℕ}
     {G : ι' → (ι × (Fin 4 → ℤ) → V) →ₗ[𝕜] W} (hG : ∀ i', DependsOn (G i') (offsetBox ι R))

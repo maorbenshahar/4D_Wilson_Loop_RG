@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelOperators
+import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.UnitBondGamma
 import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationPiCompress
@@ -15,16 +16,25 @@ lattice and `β` is invariant under the pull-back along it
 (`UnitFormData.bondGammaOf_commute_bondTranslationRep`): the pull-back of the forms along a
 translation is the translation of the forms (`LatticeSymm.formPullback_translation`,
 `valForm1L2_bondTranslationRep`), the projection `C` commutes with it
-(`UnitFormData.proj_formPullback`), so the quadratic form `B ↦ Re β(C B, C B)` is invariant, and
-its operator commutes with the translations, which preserve the pairing (`formOperator_map`).
+(`UnitFormData.IsInvariant.proj_formPullback`), so the quadratic form `B ↦ Re β(C B, C B)` is
+invariant, and its operator commutes with the translations, which preserve the pairing
+(`formOperator_map`).
 The star bonds are invariant under these translations, so the compression `Γ_β` on the star bonds
 commutes with them too (`UnitFormData.starGammaOf_commute_starRep`,
 `Commute.piCompress_translation`), with no hypothesis on the average.
 
 ## Main statements
 
+* `CoreLean.StraightExtension.translateForm_neg_eq_add_left`: `translateForm (-s) B = B(·, s + ·)`.
 * `CoreLean.WilsonLoop.valForm1L2_bondTranslationRep`: the translation of the `ℓ²` functions on the
   bonds, read as forms, is the pull-back along the translation.
+* `CoreLean.WilsonLoop.reFormL2Operator_comp_bondTranslationRep`: the operators of two forms carried
+  into each other by a translation are intertwined by it;
+  `CoreLean.WilsonLoop.reFormL2Operator_commute_bondTranslationRep`: the operator of `Re β` commutes
+  with the translations which preserve `β`.
+* `CoreLean.WilsonLoop.UnitFormData.IsInvariant.proj_formPullback`,
+  `CoreLean.WilsonLoop.UnitFormData.bondProj_commute_bondTranslationRep`: `C` commutes with the
+  pull-back along the translations which fix the data, and `C_ℝ` with these translations.
 * `CoreLean.WilsonLoop.UnitFormData.inner_bondGammaOf_toLp_eq_associated`: `⟪Γ_β B, B'⟫` is the
   polar form of `bondQuadForm`.
 * `CoreLean.WilsonLoop.UnitFormData.bondQuadForm_bondTranslationRep`: the form
@@ -47,11 +57,21 @@ noncomputable section
 
 namespace CoreLean
 
+variable {N : ℕ}
+
+/-- **The translation of the forms by `-s` reads them at `s + ·`**:
+`translateForm (-s) B = B(·, s + ·)`, the orientation of the translations of the bonds
+(`bondTranslationRep`).  Compare `WilsonLoop.translateForm_neg`, `B(·, · + s)`. -/
+theorem StraightExtension.translateForm_neg_eq_add_left {n : ℕ} (s : Site n) (B : Form1 N n) :
+    translateForm (-s) B = fun μ x ↦ B μ (s + x) := by
+  funext μ x
+  rw [translateForm_apply, sub_neg_eq_add, add_comm]
+
 namespace WilsonLoop
 
 open GaugeGroup
 
-variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
+variable {G : GaugeGroup N} {hG : G.LieInput}
 
 /-- **The translation of the `ℓ²` functions on the bonds is the pull-back of the forms along the
 translation** (Core `def:grid-maps`(iii), the transport of the `1`-forms by a translation;
@@ -67,6 +87,47 @@ theorem valForm1L2_bondTranslationRep {n : ℕ} {H : Type*} [AddCommGroup H] (φ
   change _ = LieSpace.valForm1L2 hG n f μ (x - -s)
   rw [LieSpace.valForm1L2_apply, ofLp_bondTranslationRep_apply, LieSpace.valForm1L2_apply, hg,
     sub_neg_eq_add, add_comm]
+
+variable (hG) in
+/-- **The operators of two forms carried into each other by a translation are intertwined by it**
+(Supplement `S-sec:symbols`, "Cosets"): if `β'(B(·, φ g + ·), B'(·, φ g + ·)) = β(B, B')` for all
+the `1`-forms, then the operators of their real parts on the `𝔤`-valued `ℓ²` `1`-forms
+(`reFormL2Operator`) satisfy `M_β' ∘ σ(g) = σ(g) ∘ M_β`, `σ` the translations of the bonds
+(`bondTranslationRep`), which preserve the scalar product. -/
+theorem reFormL2Operator_comp_bondTranslationRep {n : ℕ} [NeZero n] {H : Type*} [AddCommGroup H]
+    (φ : H →+ Site n) {β β' : LinearMap.BilinForm ℂ (Form1 N n)} (g : Multiplicative H)
+    (hβ : ∀ B B' : Form1 N n, β' (fun μ x ↦ B μ (φ g.toAdd + x)) (fun μ x ↦ B' μ (φ g.toAdd + x)) =
+      β B B') :
+    reFormL2Operator hG β' ∘ₗ bondTranslationRep φ hG g =
+      bondTranslationRep φ hG g ∘ₗ reFormL2Operator hG β := by
+  have hu := isUnitary_bondTranslationRep (φ := φ) (hG := hG)
+  have hv (f : LieSpace.L2 hG (Fin 4 × Site n)) : LieSpace.valForm1L2 hG n
+      (bondTranslationRep φ hG g f) = fun μ x ↦ LieSpace.valForm1L2 hG n f μ (φ g.toAdd + x) := by
+    funext μ x
+    rw [LieSpace.valForm1L2_apply, ofLp_bondTranslationRep_apply, LieSpace.valForm1L2_apply]
+  refine LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ ?_
+  obtain ⟨f', rfl⟩ : ∃ f'', f' = bondTranslationRep φ hG g f'' :=
+    ⟨bondTranslationRep φ hG g⁻¹ f', by rw [Representation.self_inv_apply]⟩
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, hu.inner_map_map, inner_reFormL2Operator_apply,
+    inner_reFormL2Operator_apply, hv, hv, hβ]
+
+/-- **The operator `M_β` of a form commutes with the translations which preserve the form**
+(Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`): if `β` is invariant under the
+pull-back along the translation by `s = φ g`, the operator of `Re β` (`reFormL2Operator`) commutes
+with the translation of the `ℓ²` `1`-forms: the case `β' = β` of
+`reFormL2Operator_comp_bondTranslationRep`, the pull-back being the translation of the forms
+(`LatticeSymm.formPullback_translation`). -/
+theorem reFormL2Operator_commute_bondTranslationRep {n : ℕ} [NeZero n]
+    {β : LinearMap.BilinForm ℂ (Form1 N n)} {V : Config N n} {s : Site n}
+    (hβ : ∀ X X' : Form1 N n, β ((LatticeSymm.translation s).formPullback V X)
+      ((LatticeSymm.translation s).formPullback V X') = β X X')
+    {H : Type*} [AddCommGroup H] (φ : H →+ Site n) {g : Multiplicative H} (hg : φ g.toAdd = s) :
+    Commute (reFormL2Operator hG β) (bondTranslationRep φ hG g) :=
+  reFormL2Operator_comp_bondTranslationRep hG φ g fun B B' ↦ by
+    have h := hβ B B'
+    rw [LatticeSymm.formPullback_translation] at h
+    simpa only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
+      StraightExtension.translateForm_neg_eq_add_left, hg] using h
 
 namespace UnitFormData
 
@@ -86,11 +147,36 @@ variable [NeZero m] {d} {a : Site m} (hS : d.sets.IsTranslationInvariant) (hL : 
   (ha : d.IsInvariant hG (LatticeSymm.translation a))
 include hS hL ha
 
+/-- **The projection `C` commutes with the pull-back along the translations which fix the data**
+(Core `def:grid-maps`(iii), `lem:permuted-grid-maps`; `UnitFormData.proj_formPullback` at `d' = d`):
+a translation carries the left side of `eq:unit-average` at every configuration
+(`isUnitAvgLogCovariant_translation`), so no real average is needed. -/
+theorem IsInvariant.proj_formPullback (B : Form1 N (L * m)) :
+    d.proj (((LatticeSymm.translation a).scale L).formPullback d.config B) =
+      ((LatticeSymm.translation a).scale L).formPullback d.config (d.proj B) :=
+  UnitFormData.proj_formPullback hL (isUnitAvgLogCovariant_translation _ _ a) rfl
+    ha.act_config.symm (hS.imageBond_mem_coarse_iff a) B
+
+/-- **The projection `C_ℝ` on all the bonds commutes with the translations which fix the data**
+(Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`): `C` commutes with the
+pull-back along them (`IsInvariant.proj_formPullback`), hence its compression to the `𝔤`-valued
+forms does (`compressForm1L2_comp_bondTranslationRep`), whether or not `C` preserves them. -/
+theorem bondProj_commute_bondTranslationRep {H : Type*} [AddCommGroup H]
+    (φ : H →+ Site (L * m)) {g : Multiplicative H} (hg : φ g.toAdd = scaleSite L a) :
+    Commute (d.bondProj hG) (bondTranslationRep φ hG g) :=
+  compressForm1L2_comp_bondTranslationRep φ φ g fun B ↦ by
+    have h := IsInvariant.proj_formPullback hS hL ha B
+    rw [LatticeSymm.scale_translation, LatticeSymm.formPullback_translation] at h
+    simp only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
+      StraightExtension.translateForm_neg_eq_add_left] at h
+    rw [hg]
+    exact h
+
 /-- **The form `B ↦ Re β(C B, C B)` on all the bonds is invariant under the translations which fix
 the data and `β`** (Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`,
 `def:grid-maps`(iii)): for `φ g = L a`, it takes the same value at `B` and at `B(μ, L a + ·)` (the
 pull-back along the translation, `valForm1L2_bondTranslationRep`; `C` commutes with it,
-`proj_formPullback`). -/
+`IsInvariant.proj_formPullback`). -/
 theorem bondQuadForm_bondTranslationRep {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
     (hβa : ∀ X X' : Form1 N (L * m),
       β (((LatticeSymm.translation a).scale L).formPullback d.config X)
@@ -102,8 +188,7 @@ theorem bondQuadForm_bondTranslationRep {β : LinearMap.BilinForm ℂ (Form1 N (
   rw [bondQuadForm_apply, bondQuadForm_apply, WithLp.toLp_ofLp, WithLp.toLp_ofLp,
     valForm1L2_bondTranslationRep φ hg d.config,
     show LatticeSymm.translation (scaleSite L a) = (LatticeSymm.translation a).scale L from rfl,
-    proj_formPullback hL (isUnitAvgLogCovariant_translation _ _ a) rfl ha.act_config.symm
-      (hS.imageBond_mem_coarse_iff a), hβa]
+    IsInvariant.proj_formPullback hS hL ha, hβa]
 
 /-- **`Γ_β` on all the bonds commutes with the translations which fix the data and `β`**
 (Supplement `S-sec:symbols`, "Cosets"; Core `lem:permuted-grid-maps`): for data invariant under the

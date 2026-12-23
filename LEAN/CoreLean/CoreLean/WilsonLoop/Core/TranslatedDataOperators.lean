@@ -16,8 +16,8 @@ the projections `C, C'` of two data satisfy `C' (B(·, L t + ·)) = (C B)(·, L 
 the star bonds satisfy `C' ∘ ρ(g) = σ(g) ∘ C`, `ρ` the translations of the star bonds by `L t`
 and `σ` those of the bonds (`lieFormProj_comp_starRep`).  This holds for the data `d'` translated
 from `d` by `t` (`UnitFormData.IsTranslate.proj_translateForm`, in `UnitDataTranslate`).  In the
-same way, if `β'(B(·, s + ·), B'(·, s + ·)) = β(B, B')` then `M_β' ∘ σ(g) = σ(g) ∘ M_β`, the
-translations preserving the scalar product (`reFormL2Operator_comp_bondTranslationRep`).
+same way, if `β'(B(·, s + ·), B'(·, s + ·)) = β(B, B')` then `M_β' ∘ σ(g) = σ(g) ∘ M_β`
+(`reFormL2Operator_comp_bondTranslationRep`, in `UnitBondGammaTranslation`).
 
 On the torus, the translate of a fine configuration by the reading `ψ_0 g` of a translation of
 `T^{(n+1)}` is the lift of the translation by `ψ_{j+1} g` of the lattice of the step `j + 1`
@@ -30,8 +30,6 @@ translate of the data by `ψ_{j+1} g` (`ZeroCouplingSetting.isTranslate_levelUni
   translations.
 * `lieFormProj_comp_starRep`: the maps of the star bonds of two projections commuting with a
   translation are intertwined by it.
-* `reFormL2Operator_comp_bondTranslationRep`: the operators of two forms carried into each other
-  by a translation are intertwined by it.
 * `ZeroCouplingSetting.levelUnitDataAt_translate`,
   `ZeroCouplingSetting.isTranslate_levelUnitDataAt_translate`: the data of a step at a translated
   fine configuration.
@@ -39,11 +37,8 @@ translate of the data by `ψ_{j+1} g` (`ZeroCouplingSetting.isTranslate_levelUni
 ## Implementation notes
 
 * `GaugeGroup.LieSpace.extendL2_comp_translationL2` belongs with `LieSpace.extendL2`
-  (`GaugeGroup.LieL2Reindex`), and `reFormL2Operator_comp_bondTranslationRep` with
-  `reFormL2Operator` (`StarGammaFactor`); they are stated here because each of those modules has
-  about one hundred and twenty modules downstream, which an addition there would rebuild.
-  `ReFormL2OperatorLinear`, with few modules downstream, does not see the translations of the
-  bonds (`bondTranslationRep`, in `LevelOperators`).
+  (`GaugeGroup.LieL2Reindex`); it is stated here because that module has about one hundred and
+  twenty modules downstream, which an addition there would rebuild.
 
 ## References
 
@@ -97,28 +92,6 @@ theorem lieFormProj_comp_starRep {L m : ℕ} [NeZero m] [NeZero (L * m)] (S : Co
   rw [LinearMap.comp_assoc, show S.starRep hS φ (LieSpace hG) g =
     translationL2 ℝ (LieSpace hG) H S.starBonds g from rfl, he, ← LinearMap.comp_assoc]
   exact congrArg (· ∘ₗ _) hc
-
-/-- **The operators of two forms carried into each other by a translation are intertwined by it**
-(Supplement `S-sec:symbols`, "Cosets"): if `β'(B(·, φ g + ·), B'(·, φ g + ·)) = β(B, B')` for all
-the `1`-forms, then the operators of their real parts on the `𝔤`-valued `ℓ²` `1`-forms
-(`reFormL2Operator`) satisfy `M_β' ∘ σ(g) = σ(g) ∘ M_β`, `σ` the translations of the bonds
-(`bondTranslationRep`), which preserve the scalar product. -/
-theorem reFormL2Operator_comp_bondTranslationRep {n : ℕ} [NeZero n] {H : Type*} [AddCommGroup H]
-    (φ : H →+ Site n) {β β' : LinearMap.BilinForm ℂ (Form1 N n)} (g : Multiplicative H)
-    (hβ : ∀ B B' : Form1 N n, β' (fun μ x ↦ B μ (φ g.toAdd + x)) (fun μ x ↦ B' μ (φ g.toAdd + x)) =
-      β B B') :
-    reFormL2Operator hG β' ∘ₗ bondTranslationRep φ hG g =
-      bondTranslationRep φ hG g ∘ₗ reFormL2Operator hG β := by
-  have hu := isUnitary_bondTranslationRep (φ := φ) (hG := hG)
-  have hv (f : LieSpace.L2 hG (Fin 4 × Site n)) : LieSpace.valForm1L2 hG n
-      (bondTranslationRep φ hG g f) = fun μ x ↦ LieSpace.valForm1L2 hG n f μ (φ g.toAdd + x) := by
-    funext μ x
-    rw [LieSpace.valForm1L2_apply, ofLp_bondTranslationRep_apply, LieSpace.valForm1L2_apply]
-  refine LinearMap.ext fun f ↦ ext_inner_right ℝ fun f' ↦ ?_
-  obtain ⟨f', rfl⟩ : ∃ f'', f' = bondTranslationRep φ hG g f'' :=
-    ⟨bondTranslationRep φ hG g⁻¹ f', by rw [Representation.self_inv_apply]⟩
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, hu.inner_map_map, inner_reFormL2Operator_apply,
-    inner_reFormL2Operator_apply, hv, hv, hβ]
 
 namespace ZeroCouplingSetting
 

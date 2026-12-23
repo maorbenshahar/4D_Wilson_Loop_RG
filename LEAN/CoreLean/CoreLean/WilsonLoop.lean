@@ -489,6 +489,7 @@ import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
+import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
 import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelCosetCovariance

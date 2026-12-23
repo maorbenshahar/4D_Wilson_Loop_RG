@@ -37,6 +37,8 @@ and Schur complements are taken fibrewise".
 * `HasFibreSymbol.adjoint_comp_self`, `HasFibreSymbol.exists_adjoint_comp_self`: the Gram
   operators `Tᵀ T` have the symbol `t(p)^* t(p)`, continuous and periodic with `t`
   (`Continuous.realFormAdjoint_comp_self`).
+* `HasFibreSymbol.adjoint_comp_comp`, `HasFibreSymbol.exists_adjoint_comp_comp`: the operators
+  `Tᵀ M T` have the symbol `t(p)^* s(p) t(p)`, continuous and periodic with `t` and `s`.
 
 ## TODO
 
@@ -211,6 +213,65 @@ theorem HasFibreSymbol.exists_adjoint_comp_self [Finite D] [Finite D'] [FiniteDi
       (RealForm.piLp (fun _ : D' ↦ e₀') 2),
       htp.comp fun u ↦ (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint
         (RealForm.piLp (fun _ : D' ↦ e₀') 2) u ∘ₗ u, ht.adjoint_comp_self e₀ e₀' hT⟩
+
+/-- **The symbol of `Tᵀ M T` is `t(p)^* s(p) t(p)`** (Supplement `S-sec:symbols`, "Symbols"), for
+real operators `T_m`, `M_m` commuting with the translations whose complex extensions have the
+symbols `t` and `s` (`HasFibreSymbol.adjoint_comp` at `F = M T`, `HasFibreSymbol.comp`). -/
+theorem HasFibreSymbol.adjoint_comp_comp (e₀ : RealForm E₀ V₀) (e₀' : RealForm E₀' W₀)
+    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m)}
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
+    {T : ∀ m, (PiLp 2 fun _ : X m ↦ E₀) →ₗ[ℝ] (PiLp 2 fun _ : Y m ↦ E₀')}
+    {M : ∀ m, Module.End ℝ (PiLp 2 fun _ : Y m ↦ E₀')}
+    {t : EuclideanSpace ℝ (Fin d) → (D → V₀) →ₗ[ℂ] (D' → W₀)}
+    {s : EuclideanSpace ℝ (Fin d) → Module.End ℂ (D' → W₀)}
+    (ht : HasFibreSymbol l c c' (fun m ↦
+      (RealForm.piLp (fun _ ↦ e₀) 2).extendHom (RealForm.piLp (fun _ ↦ e₀') 2) (T m)) t)
+    (hs : HasFibreSymbol l c' c' (fun m ↦ (RealForm.piLp (fun _ ↦ e₀') 2).extend (M m)) s)
+    (hT : ∀ᶠ m in l, (translationL2 ℝ E₀ (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
+      (translationL2 ℝ E₀' (Fin d → ZMod (K m)) (Y m)) (T m))
+    (hM : ∀ᶠ m in l, (translationL2 ℝ E₀' (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
+      (translationL2 ℝ E₀' (Fin d → ZMod (K m)) (Y m)) (M m)) :
+    HasFibreSymbol l c c (fun m ↦
+      (RealForm.piLp (fun _ ↦ e₀) 2).extend ((T m).adjoint ∘ₗ M m ∘ₗ T m))
+      fun p ↦ (RealForm.piLp (fun _ : D ↦ e₀) 2).adjoint (RealForm.piLp (fun _ : D' ↦ e₀') 2)
+        (t p) ∘ₗ s p ∘ₗ t p := by
+  have hMT : HasFibreSymbol l c c' (fun m ↦ (RealForm.piLp (fun _ ↦ e₀) 2).extendHom
+      (RealForm.piLp (fun _ ↦ e₀') 2) (M m ∘ₗ T m)) fun p ↦ s p ∘ₗ t p := by
+    simpa only [← RealForm.extendHom_self, ← RealForm.extendHom_comp] using
+      ht.comp hs (hT.mono fun _ h ↦ h.extendHom_translationL2 e₀ e₀')
+  simpa only [RealForm.extendHom_self] using ht.adjoint_comp e₀ e₀ e₀' hMT hT
+    (hT.mp (hM.mono fun _ hM hT ↦ hM.comp hT))
+
+omit [Fintype D] [Fintype D'] in
+open scoped LinearMap.ModuleTopology in
+/-- **The operators `Tᵀ M T` have a continuous periodic symbol**, `t(p)^* s(p) t(p)`, when `T` and
+`M` have continuous periodic symbols `t` and `s` (`HasFibreSymbol.adjoint_comp_comp`). -/
+theorem HasFibreSymbol.exists_adjoint_comp_comp [Finite D] [Finite D'] [FiniteDimensional ℂ V₀]
+    [FiniteDimensional ℂ W₀] (e₀ : RealForm E₀ V₀) (e₀' : RealForm E₀' W₀)
+    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m)}
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
+    {T : ∀ m, (PiLp 2 fun _ : X m ↦ E₀) →ₗ[ℝ] (PiLp 2 fun _ : Y m ↦ E₀')}
+    {M : ∀ m, Module.End ℝ (PiLp 2 fun _ : Y m ↦ E₀')}
+    {t : EuclideanSpace ℝ (Fin d) → (D → V₀) →ₗ[ℂ] (D' → W₀)}
+    {s : EuclideanSpace ℝ (Fin d) → Module.End ℂ (D' → W₀)}
+    (ht : HasFibreSymbol l c c' (fun m ↦
+      (RealForm.piLp (fun _ ↦ e₀) 2).extendHom (RealForm.piLp (fun _ ↦ e₀') 2) (T m)) t)
+    (hs : HasFibreSymbol l c' c' (fun m ↦ (RealForm.piLp (fun _ ↦ e₀') 2).extend (M m)) s)
+    (htc : Continuous t) (htp : MomentumPeriodic t) (hsc : Continuous s) (hsp : MomentumPeriodic s)
+    (hT : ∀ᶠ m in l, (translationL2 ℝ E₀ (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
+      (translationL2 ℝ E₀' (Fin d → ZMod (K m)) (Y m)) (T m))
+    (hM : ∀ᶠ m in l, (translationL2 ℝ E₀' (Fin d → ZMod (K m)) (Y m)).IsIntertwiningMap
+      (translationL2 ℝ E₀' (Fin d → ZMod (K m)) (Y m)) (M m)) :
+    ∃ g : EuclideanSpace ℝ (Fin d) → Module.End ℂ (D → V₀),
+      Continuous g ∧ MomentumPeriodic g ∧
+      HasFibreSymbol l c c (fun m ↦
+        (RealForm.piLp (fun _ ↦ e₀) 2).extend ((T m).adjoint ∘ₗ M m ∘ₗ T m)) g := by
+  have := Fintype.ofFinite D
+  have := Fintype.ofFinite D'
+  refine ⟨_, ?_, fun ℓ hℓ p ↦ ?_, ht.adjoint_comp_comp e₀ e₀' hs hT hM⟩
+  · exact (((RealForm.piLp (fun _ : D ↦ e₀) 2).continuous_adjoint
+      (RealForm.piLp (fun _ : D' ↦ e₀') 2)).comp htc).linearMap_comp (hsc.linearMap_comp htc)
+  · simp only [htp ℓ hℓ p, hsp ℓ hℓ p]
 
 end Gram
 

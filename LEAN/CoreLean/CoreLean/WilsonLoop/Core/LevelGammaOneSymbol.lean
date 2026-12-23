@@ -1,12 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
+import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
-import CoreLean.WilsonLoop.Core.LieCCompression
-import CoreLean.WilsonLoop.Core.UnitAverageNearOne
-import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 
 /-!
@@ -32,14 +29,20 @@ symbol on all the bonds (`HasFibreSymbol.piCompress`), continuous and periodic w
   bonds, and its complex extension, commute with the translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.bondGamma_levelUnitData_one`: `Γ(1)` on all the bonds is `C_ℝᵀ M_Δ(1) C_ℝ`;
   `ZeroCouplingSetting.levelFormOperatorAt_one`: `M_Δ(1) = ½(M + Mᵀ)` with
-  `M = M_block(1) + M_gauge(1)`, the term of the current vanishing.
+  `M = M_block(1) + M_gauge(1)`, the term of the current vanishing, and
+  `ZeroCouplingSetting.levelFormOperatorAt_one_eq_add`: `M_Δ(1) = M_block(1) + M_gauge(1)`, both
+  terms being symmetric.
+* `ZeroCouplingSetting.isIntertwiningMap_bondProj_levelUnitData_one`,
+  `ZeroCouplingSetting.isIntertwiningMap_levelFormOperatorAt_one`: `C(1)` and `M_Δ(1)` commute with
+  the translations of `T^{(n+1)}`.
+* `ZeroCouplingSetting.exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one`: the fibres of
+  `Γ(1)` on all the bonds have a continuous periodic symbol along the chain, from the symbols of
+  `C(1)` (`Core/LevelBondProjSymbol.lean`) and of the two terms of `M_Δ(1)`
+  (`Core/LevelBlockFormSymbol.lean`, `Core/LevelGaugeFormSymbol.lean`).  It rests on one leaf which
+  is **sorried**, the symbol of the gauge-fixing map
+  (`ZeroCouplingSetting.exists_hasFibreSymbol_extend_levelGaugeFixingMapOne`).
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`: the fibres of
   `Γ(1)` on the star bonds have a continuous periodic symbol along the chain.
-
-## The gap (sorried)
-
-* `ZeroCouplingSetting.exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one`: the fibres of
-  `Γ(1)` on all the bonds have a continuous periodic symbol along the chain.
 
 ## References
 
@@ -144,6 +147,41 @@ theorem levelFormOperatorAt_one (n m j : ℕ) (hj : j ≤ n) :
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
     P.levelReFormOperatorAt_unitFormCurrent_one n m j hj, smul_zero, sub_zero]
 
+/-- **`C(1)` on all the bonds commutes with the translations of the top lattice**
+(`UnitFormData.bondProj_commute_bondTranslationRep`). -/
+theorem isIntertwiningMap_bondProj_levelUnitData_one (n m j : ℕ) (hj : j ≤ n) :
+    (P.levelFineBondRep n m j).IsIntertwiningMap (P.levelFineBondRep n m j)
+      ((P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace) :=
+  Representation.isIntertwiningMap_iff_commute.2 fun _ ↦
+    UnitFormData.bondProj_commute_bondTranslationRep (P.isTranslationInvariant_levelSets n m j hj)
+      (P.chainScales n m).odd_L (P.isInvariant_levelUnitData_one n m j hj _)
+      _ rfl
+
+/-- **`M_Δ(1)` commutes with the translations of the top lattice**
+(`reFormL2Operator_commute_bondTranslationRep`, `IsInvariant.unitForm_formPullback`). -/
+theorem isIntertwiningMap_levelFormOperatorAt_one (n m j : ℕ) (hj : j ≤ n) :
+    (P.levelFineBondRep n m j).IsIntertwiningMap (P.levelFineBondRep n m j)
+      (P.levelFormOperatorAt n m j hj 1) := by
+  rw [levelFormOperatorAt, levelReFormOperatorAt_def, levelUnitDataAt, Config.cast_one]
+  exact Representation.isIntertwiningMap_iff_commute.2 fun _ ↦
+    reFormL2Operator_commute_bondTranslationRep
+      (P.isInvariant_levelUnitData_one n m j hj _).unitForm_formPullback _ rfl
+
+/-- **`M_Δ(1) = M_block(1) + M_gauge(1)`** (Core `def:unit-form`(ii), `eq:unit-form`): both terms
+are symmetric (`isSymmetric_levelReFormOperatorAt_unitFormBlock_one`,
+`levelReFormOperatorAt_unitFormGauge_one`), so the symmetrisation of `levelFormOperatorAt_one` is
+their sum. -/
+theorem levelFormOperatorAt_one_eq_add (n m j : ℕ) (hj : j ≤ n) :
+    P.levelFormOperatorAt n m j hj 1 =
+      P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj 1 +
+        P.levelReFormOperatorAt unitFormGauge n m j hj 1 := by
+  have h : (P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj 1 +
+      P.levelReFormOperatorAt unitFormGauge n m j hj 1).IsSymmetric :=
+    (P.isSymmetric_levelReFormOperatorAt_unitFormBlock_one n m j hj).add <|
+      P.levelReFormOperatorAt_unitFormGauge_one n m j hj ▸ LinearMap.isSymmetric_adjoint_comp_self _
+  rw [P.levelFormOperatorAt_one n m j hj, h.adjoint_eq, ← two_smul ℝ, smul_smul,
+    inv_mul_cancel₀ two_ne_zero, one_smul]
+
 /-! ### The symbol of `Γ(1)` -/
 
 /-- **The fibres of the form `Γ(1)` of a step on all the bonds have a continuous symbol along the
@@ -156,28 +194,13 @@ large side a function `g(p')` of the momentum alone (`HasFibreSymbol`), continuo
 the whole torus, `p' ≡ 0` included.
 
 `Γ(1)` on all the bonds commutes with the translations of `T^{(n+1)}`
-(`isIntertwiningMap_extend_bondGamma_levelUnitData_one`).  The planned proof: on all the bonds
-there is no boundary, and `Γ(1)` is formed from local operators commuting with the translations of
-`T^{(n+1)}` (the averages `Q`, `Q'`, the derivatives `D`, the
-Hessian, the embedding of the unit lattice into the layers, `𝐆^{(2)}`, the projection
-`C = 1 - H(L Q)`), whose fibres are eventually the symbols of kernels of finite range
-(`HasLimitKernel.hasFibreSymbol`), and from inverses of operators of the old sequence at `U = 1`
-(`G'`, `(Q' G'² Q'^*)⁻¹`, `G₁ = G`, `(Q G Q^*)⁻¹`), which are invertible on every torus and whose
-symbols are invertible at every momentum, constant fields included (the symbol of `Δ_𝖺(1)` is
-positive definite, `exists_hasFibreSymbol_levelDeltaAOne`), so that the inverse symbols are
-continuous on the whole torus (`ContinuousOn.moduleEnd_ringInverse`); the symbols of composites,
-adjoints and inverses are the composites, adjoints and inverses of the symbols
-(`HasFibreSymbol.comp`, `HasFibreSymbol.adjoint`, `HasFibreSymbol.ringInverse`).
-The current vanishes at `U = 1` (`levelUnitData_one_pair`), so the term of the current of
-`Δ^{(j)}(1)` does too.  The operator of the first term `(Q G_1 Q^*)⁻¹ - 𝖺` of `eq:unit-form` is
-`L^{2j}` times the block operator `levelBlockOperatorOne` of the chain in the units of the levels
-(`levelReFormOperatorAt_unitFormBlock_one`), with a continuous periodic symbol
-(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one`).  The operator of the
-gauge-fixing term `𝐆^{(2)}(1)` is `Aᵀ A` (`levelReFormOperatorAt_unitFormGauge_one`), with the
-continuous periodic symbol `σ(p)^* σ(p)`
-(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one`).
-
-**Sorried.** -/
+(`isIntertwiningMap_extend_bondGamma_levelUnitData_one`), and it is `C_ℝᵀ M_Δ(1) C_ℝ`
+(`bondGamma_levelUnitData_one`) with `M_Δ(1) = M_block(1) + M_gauge(1)`, the current vanishing at
+`U = 1` (`levelFormOperatorAt_one_eq_add`).  With the continuous periodic symbols `c`, `b`, `a` of
+`C(1)` (`exists_hasFibreSymbol_extend_bondProj_levelUnitData_one`), of `M_block(1)`
+(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one`) and of `M_gauge(1)`
+(`exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one`), its symbol is
+`c(p)^* (b(p) + a(p)) c(p)` (`HasFibreSymbol.exists_adjoint_comp_comp`). -/
 theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj : j ≤ n) :
     ∃ g : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
       Continuous g ∧ MomentumPeriodic g ∧
@@ -186,40 +209,18 @@ theorem exists_hasFibreSymbol_extend_bondGamma_levelUnitData_one (n j : ℕ) (hj
         (fun m ↦ (cellForm (Fin 4 × Site ((P.chainScales n m).L *
             (P.chainScales n m).cellNum (j + 1)))).extend
           ((P.levelUnitData n m j hj 1).bondGamma G.lieInput_of_compactSpace)) g := by
-  -- the operators of the old sequence on the torus: the compressed inverses are the inverses of
-  -- the compressions to the `𝔤`- and `𝔤^c`-valued fields
-  have _ := @GaugeGroup.LieSpace.compressL2_cinv_piFun.{0}
-  have _ := @GaugeGroup.LieSpace.compressLieC_Rop_piFun.{0, 0}
-  have _ := @GaugeGroup.LieSpace.compressLieC_Hop_piFun.{0, 0}
-  have _ := @SequenceOperators.cinv_piF1_univ
-  -- the operators of the old sequence at `U = 1` preserve the `𝔤`-valued fields, so that at the
-  -- current `0` the real compression of `(Q G_1 Q^*)⁻¹` is `(Q_ℝ (Δ_𝖺)_ℝ⁻¹ Q^*_ℝ)⁻¹`
-  have _ := @PairConcrete.Data.compressL2_blockFormInverse_one
-  have _ := @PairConcrete.Data.compressLieC_blockFormInverse
-  -- the operator of the first term of `eq:unit-form` at `U = 1` is `M_block(1) = L^{2j} U⁻¹ B̃ U`,
-  -- `B̃ = (Q̃ Δ_𝖺(1)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` the block operator of the level in the units of the
-  -- levels, symmetric, whose fibres have a continuous periodic symbol
-  have _ := P.levelReFormOperatorAt_unitFormBlock_one
-  have _ := P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one n j hj
-  -- the operator of the gauge-fixing term at `U = 1` is `M_gauge(1) = Aᵀ A`, whose fibres have the
-  -- continuous periodic symbol `σ(p)^* σ(p)`
-  have _ := P.levelReFormOperatorAt_unitFormGauge_one
-  have _ := P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one n j hj
-  -- `Γ(1)` on all the bonds commutes with the translations of `T^{(n+1)}`, as the operators of
-  -- `HasFibreSymbol.comp`, `HasFibreSymbol.ringInverse` and of the uniqueness of symbols must
-  have _ := fun m ↦ P.isIntertwiningMap_extend_bondGamma_levelUnitData_one n m j hj
-  -- `Γ(1) = C_ℝᵀ M_Δ(1) C_ℝ` with `M_Δ(1) = ½(M + Mᵀ)`, `M = M_block(1) + M_gauge(1)`: the current
-  -- vanishes at `U = 1`, and the symbol is that of the two terms between the symbol of `C` and its
-  -- adjoint
-  have _ := fun m ↦ P.bondGamma_levelUnitData_one n m j hj
-  have _ := fun m ↦ P.levelFormOperatorAt_one n m j hj
-  -- the projection `C(1) = 1 - L³ ι_{b₀} L Q̃(1)` (`unitQc_one`, `coarse_levelSets`): `Q̃(1)` at a
-  -- bond is one function of the form on the box of the bond, the same on every torus, so `C(1)` is
-  -- a decimated linear stencil in the charts of the level, whose fibres have a continuous periodic
-  -- symbol
-  have _ := @unitQ_apply_eq_of_forall_inR
-  have _ := @exists_hasFibreSymbol_funLeft_comp_stencilOp.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  obtain ⟨c, hc, hcp, hsc⟩ := P.exists_hasFibreSymbol_extend_bondProj_levelUnitData_one n j hj
+  obtain ⟨b, hb, hbp, hsb⟩ :=
+    P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one n j hj
+  obtain ⟨a, ha, hap, hsa⟩ :=
+    P.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormGauge_one n j hj
+  have hC := fun m ↦ P.isIntertwiningMap_bondProj_levelUnitData_one n m j hj
+  have hM := hsb.add hsa
+  simp only [← RealForm.extend_add, ← P.levelFormOperatorAt_one_eq_add n _ j hj] at hM
+  simpa only [P.bondGamma_levelUnitData_one n _ j hj] using
+    hsc.exists_adjoint_comp_comp _ _ hM hc hcp (hb.add ha)
+      (fun ℓ hℓ ↦ (hbp ℓ hℓ).add (hap ℓ hℓ)) (.of_forall hC)
+      (.of_forall fun m ↦ P.isIntertwiningMap_levelFormOperatorAt_one n m j hj)
 
 /-- **The fibres of the form `Γ(1)` of a step on the star bonds have a continuous symbol along the
 chain** (Supplement `S-sec:symbols`, "Symbols"): for every step `n + 1` and level `j ≤ n`, the

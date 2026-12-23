@@ -29,7 +29,8 @@ fibres of `M_block(1)` are `L^{2j}` times those of `B̃` (`hasFibreSymbol_map_if
 
 ## Main statements
 
-* `ZeroCouplingSetting.levelReFormOperatorAt_unitFormBlock_one`: `M_block(1) = L^{2j} U⁻¹ B̃ U`.
+* `ZeroCouplingSetting.levelReFormOperatorAt_unitFormBlock_one`: `M_block(1) = L^{2j} U⁻¹ B̃ U`;
+  `ZeroCouplingSetting.isSymmetric_levelReFormOperatorAt_unitFormBlock_one`: it is symmetric.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_extend_levelReFormOperatorAt_unitFormBlock_one`: the
   fibres of `M_block(1)` on the cells of `T^{(n+1)}` have a continuous periodic symbol along the
   chain.
@@ -106,6 +107,20 @@ theorem levelReFormOperatorAt_unitFormBlock_one (n m j : ℕ) (hj : j ≤ n) :
     field_simp
     exact congrArg _ (e.symm.inner_map_map _ _)
   exact (key _ _ _ _ (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne') _ _).trans hR.symm
+
+/-- **`M_block(1)` is symmetric**: it is `L^{2j} U⁻¹ B̃ U` with `B̃` symmetric
+(`levelReFormOperatorAt_unitFormBlock_one`, `isSymmetric_levelBlockOperatorOne`). -/
+theorem isSymmetric_levelReFormOperatorAt_unitFormBlock_one (n m j : ℕ) (hj : j ≤ n) :
+    LinearMap.IsSymmetric
+      (P.levelReFormOperatorAt (unitFormBlock G.lieInput_of_compactSpace) n m j hj 1) := by
+  -- on abstract spaces, where `LinearEquiv.conj` unfolds to the composite at once
+  have key {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
+      [InnerProductSpace ℝ F] (e : E ≃ₗᵢ[ℝ] F) {K : Module.End ℝ F} (hK : K.IsSymmetric) :
+      (e.symm.toLinearEquiv.conj K).IsSymmetric :=
+    (LinearMap.isSymmetric_linearIsometryEquiv_conj_iff K e.symm).2 hK
+  rw [P.levelReFormOperatorAt_unitFormBlock_one n m j hj]
+  exact .smul (conj_trivial _)
+    (key (P.levelUnitForm1L2 n m j hj) (P.isSymmetric_levelBlockOperatorOne (by omega)))
 
 /-- **The fibres of `M_block(1)` have a continuous symbol along the chain** (Supplement
 `S-sec:symbols`, "Symbols"; Core `eq:unit-form`): for every step `n + 1` and level `j ≤ n`, the

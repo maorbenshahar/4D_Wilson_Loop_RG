@@ -70,9 +70,8 @@ variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {L m : ℕ} [NeZero m] 
 along the translations under which the data are invariant**: `C(B̃(· + L a)) = k^*_V (C B̃)`,
 `k = (translation a).scale L`.  The translation of the star bonds is the pull-back along `k`
 (`CoordinateSets.starRep_eq_lieFormPullbackL2`), which `lieForm` carries to that of the forms
-(`LatticeSymm.lieForm_lieFormPullback`), and `C` is covariant (`proj_formPullback` at `d' = d`; a
-translation carries the left side of `eq:unit-average` at every configuration,
-`isUnitAvgLogCovariant_translation`).  No real setting and no bound on the loops are needed. -/
+(`LatticeSymm.lieForm_lieFormPullback`), and `C` is covariant (`IsInvariant.proj_formPullback`).  No
+real setting and no bound on the loops are needed. -/
 theorem proj_lieForm_starRep (hS : d.sets.IsTranslationInvariant)
     (hVG : LatticeKappa.IsGField G d.config) {a : Site m}
     (ha : d.IsInvariant hG (LatticeSymm.translation a)) (hL : Odd L) {H : Type*}
@@ -87,8 +86,7 @@ theorem proj_lieForm_starRep (hS : d.sets.IsTranslationInvariant)
     congrArg WithLp.ofLp (LinearMap.congr_fun
       (CoordinateSets.starRep_eq_lieFormPullbackL2 hS hG φ g hVG) f),
     LatticeSymm.lieForm_lieFormPullback]
-  exact proj_formPullback hL (isUnitAvgLogCovariant_translation _ _ _) rfl ha.act_config.symm
-    (hS.imageBond_mem_coarse_iff _) _
+  exact IsInvariant.proj_formPullback hS hL ha _
 
 end UnitFormData
 

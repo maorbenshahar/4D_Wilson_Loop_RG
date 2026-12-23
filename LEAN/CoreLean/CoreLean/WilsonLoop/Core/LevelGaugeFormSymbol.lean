@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 import CoreLean.WilsonLoop.Core.LevelFormOperators
 import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
@@ -181,8 +182,10 @@ function of the momentum alone, continuous and periodic.
 **Sorried.**  The planned proof: at `U = 1` the transport `B̃(y, x)` is the mean of the sums of `B`
 along the paths from `L y` to `L y + x` in the block (`unitTransportLin_oneC`), a linear map of
 the values of `B` on the bonds of the box of `L y`; so `A(1)` is the decimation `y ↦ L y` of a
-stencil with integer shifts and constant coefficients (a lemma writing a map which depends on a
-finite window as such a stencil is still to be written).  The fibres of such a decimated stencil,
+stencil with integer shifts and constant coefficients
+(`eq_funLeft_comp_stencilOp_of_dependsOn`, from one formula of the values in a box, the same on
+every torus, as for `C(1)` in `exists_hasFibreSymbol_extend_bondProj_levelUnitData_one`).  The
+fibres of such a decimated stencil,
 with values on the pairs `blockPtsNonCentre L × Site`, have a continuous periodic symbol in the
 affine charts of the tower (`exists_hasFibreSymbol_funLeft_comp_stencilOp`, with
 `levelFineSiteChart_isAffineIntChart` on the source and `towerChart_isAffineIntChart` for the
@@ -200,6 +203,7 @@ theorem exists_hasFibreSymbol_extend_levelGaugeFixingMapOne (n j : ℕ) (hj : j 
   -- the planned proof (see the docstring) uses these
   -- (the universes are pinned to `0`, as in the use here, since a `have` cannot generalise them)
   have _ := @exists_hasFibreSymbol_funLeft_comp_stencilOp.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @eq_funLeft_comp_stencilOp_of_dependsOn.{0, 0, 0, 0, 0, 0}
   have _ := @levelFineSiteChart_isAffineIntChart
   have _ := @towerChart_isAffineIntChart
   sorry
