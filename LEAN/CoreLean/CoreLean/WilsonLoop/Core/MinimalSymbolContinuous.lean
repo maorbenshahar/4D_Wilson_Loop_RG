@@ -110,9 +110,7 @@ theorem continuous_minimalSymbol (r : ℕ) : Continuous (minimalSymbol r) := by
 
 /-- Periodicity of the leg in Euclidean momentum coordinates (`S-sec:symbols`). -/
 theorem momentumPeriodic_minimalSymbol (r : ℕ) :
-    MomentumPeriodic fun p : EuclideanSpace ℝ (Fin 4) ↦ minimalSymbol r p.ofLp := by
-  intro ℓ hℓ p
-  obtain ⟨l, hl⟩ := exists_ofLp_add_eq_shift hℓ
-  exact (congrArg (minimalSymbol r) (hl p)).trans (minimalSymbol_shift r _ l)
+    MomentumPeriodic fun p : EuclideanSpace ℝ (Fin 4) ↦ minimalSymbol r p.ofLp :=
+  MomentumPeriodic.of_shift (minimalSymbol_shift r)
 
 end CoreLean.WilsonLoop

@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
-import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
+import CoreLean.WilsonLoop.Core.CurrentWard
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
@@ -53,7 +53,9 @@ to the integrals by `S-lem:infinite-volume`, with the bounds of `S-lem:one-loop-
   integrands with a constant uniform in the level `j`, and the vanishing of the vertex on the
   gradients.
 * **The vertex vanishes on the gradients at every momentum**: the source's `τ(p) v(p) = 0`
-  (step (e)) is stated for the integral at every `θ`, where it is the symbol in infinite volume.
+  (step (e)) follows for the integral at every `θ` from the finite identity for the vertex sum.
+  The corresponding identity for the full second order holds independently on every torus
+  (`eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop`).
 * **The split is cut off to the momenta of the chain** (`CurrentPolarisationSplit.ofEqOn`): the
   symbol `currentStepSymbol j` is `0` at the momenta of no label, where the integrals need not
   vanish.
@@ -88,6 +90,18 @@ variable (P : ZeroCouplingSetting G L)
 On large tori the vertex sum kills the gradient, and the polarisation is the normalised
 sum of the split along `Δ̂`. Only the sums off the external subgroup are prescribed.
 
+The annihilation clause is the finite identity “Θ₁ B = 0 by (c)” of step (e), summed over
+the cosets other than `ℤψ_q` and followed by `Q`. The old leaf asked only for the identity
+for the integral, now deduced by `OneLoopFibreSymbol.infiniteVolumeIntegral_mulVec_eq_zero`.
+For the combined symbol, `eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop`
+proves the identity directly from gauge covariance, with the average in `windowConfig` and
+the frozen `H₁` in `stepUnitForm`. This checks the split on gradients but does not recover
+the vertex identity from it, since `Δ̂` itself annihilates gradients.
+
+Tentatively, the trace formula also covers `2q = 0`. The plane-wave symbol is sesquilinear,
+so the two external labels need not be distinct. The identification of the summands must
+include this case, even though the Ward identity already holds there.
+
 This is the remaining step for both the split and the current window limit. The summands
 are still existential. In particular the uniform estimates on the products in the traces
 and the identification of the current leg with `Qᵀ Δ` remain to be proved. -/
@@ -109,6 +123,8 @@ theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
   have _ := @eventually_windowCurrentLeg_eq_hessLin
   have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
   have _ := @hessianDifference_current_of_connected
+  -- (e) Check the split on pure gauges against the determinant before separating the vertex.
+  have _ := @eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop
   -- (d) The singular gauge parameter on fine modes and its degree-one bound.
   have _ := @PairConcrete.Data.gaugeParameter_planeWave_of_U_eq_one
   have _ := @sum_norm_gaugeParameterSymbol_sq_le

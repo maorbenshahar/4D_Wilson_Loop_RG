@@ -77,8 +77,9 @@ theorem momentumPeriodic_infiniteVolumeIntegral :
 
 /-- Continuity of the integral, also at `p ≡ 0` by the Lipschitz estimate at zero and periodicity
 (Supplement `S-lem:infinite-volume`, `S-lem:one-loop-lipschitz`). -/
-theorem continuous_infiniteVolumeIntegral [CompleteSpace E] (hD : D ≤ Fintype.card (Fin d) - 2) :
+theorem continuous_infiniteVolumeIntegral [CompleteSpace E] (hD : D ≤ (d : ℝ) - 2) :
     Continuous (infiniteVolumeIntegral t.symbol) := by
+  rw [← Fintype.card_fin d] at hD
   have hzero : ContinuousAt (infiniteVolumeIntegral t.symbol) 0 := by
     have hπ : ∀ᶠ p : EuclideanSpace ℝ (Fin d) in 𝓝 0, ‖p‖ ≤ π := by
       filter_upwards [Metric.ball_mem_nhds _ Real.pi_pos] with p hp
