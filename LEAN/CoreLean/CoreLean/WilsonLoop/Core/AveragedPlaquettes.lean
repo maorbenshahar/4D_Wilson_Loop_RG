@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
+import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
 
 /-!
 # The plaquettes of an averaged field
@@ -46,7 +47,8 @@ Summing each forward difference in `bondCurvature` along its coordinate gives th
 opposite sides of the rectangle. This uses only addition and subtraction. The straight
 average requires a real module. Cauchy–Schwarz on the block times the square gives the factor
 `k⁻²`. Once the blocks partition the fine lattice, each translation in the square permutes
-the fine sites. Counting with multiplicities works even if a square wraps around the torus.
+the fine sites. `Finset.sum_sum_add_eq_card_nsmul` counts these translations with
+multiplicity, even if a square wraps around the torus.
 
 The layer of index `i` is a single straight average by `Scales.levelAverage` and
 `prop:momentum-space`(i). The identification with `pair2` uses the pairing with `D*D`
@@ -210,22 +212,6 @@ theorem IsScaling.bijective_ofs_offP (hι : IsScaling (2 * r + 1 : ℕ) ι)
   rw [Fintype.card_prod, BlockPaths.card_pts, Fintype.card_fun, Fintype.card_fun, ZMod.card,
     ZMod.card, Fintype.card_fin, mul_comm, ← mul_pow, hsize]
 
-/-- **Counting the translates of a square** (Core `lem:averaged-plaquettes`). Summing over
-the starting points counts each group element `k²` times, even when offsets coincide. -/
-theorem sum_range_square_add {G M : Type*} [AddGroup G] [Fintype G] [AddCommMonoid M]
-    (k : ℕ) (u v : G) (f : G → M) :
-    ∑ z, ∑ a ∈ range k, ∑ b ∈ range k, f (z + a • u + b • v) = k ^ 2 • ∑ z, f z := by
-  have shift (a b : ℕ) : ∑ z, f (z + a • u + b • v) = ∑ z, f z := by
-    simp only [add_assoc]
-    exact Equiv.sum_comp (Equiv.addRight (a • u + b • v)) f
-  rw [sum_comm]
-  calc
-    _ = ∑ _a ∈ range k, ∑ _b ∈ range k, ∑ z, f z := by
-      refine sum_congr rfl fun a _ ↦ ?_
-      rw [sum_comm]
-      exact sum_congr rfl fun b _ ↦ shift a b
-    _ = _ := by rw [sum_const, sum_const, card_range, smul_smul, sq]
-
 /-- **Contraction in one plane** (Core `lem:averaged-plaquettes`) for a scaling whose
 blocks partition the fine lattice. The square count cancels the Cauchy–Schwarz factor. -/
 theorem sum_norm_bondCurvature_smul_blockLineAverage_sq_le
@@ -239,9 +225,12 @@ theorem sum_norm_bondCurvature_smul_blockLineAverage_sq_le
   rw [← mul_sum, ← Fintype.sum_prod_type']
   set k := 2 * r + 1
   let f (z : Site n) := ‖bondCurvature A μ ν z‖ ^ 2
+  have count := sum_sum_add_eq_card_nsmul (range k ×ˢ range k)
+    (fun p ↦ p.1 • unit n μ + p.2 • unit n ν) f
+  simp only [sum_product, card_product, card_range, ← add_assoc, ← sq] at count
   rw [hblocks.sum_comp (fun z ↦
       ∑ a ∈ range k, ∑ b ∈ range k, f (z + a • unit n μ + b • unit n ν)),
-    sum_range_square_add, nsmul_eq_mul, Nat.cast_pow, inv_mul_cancel_left₀]
+    count, nsmul_eq_mul, Nat.cast_pow, inv_mul_cancel_left₀]
   positivity
 
 omit [NormedSpace ℝ E] in

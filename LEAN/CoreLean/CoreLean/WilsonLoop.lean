@@ -1171,6 +1171,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
+import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
