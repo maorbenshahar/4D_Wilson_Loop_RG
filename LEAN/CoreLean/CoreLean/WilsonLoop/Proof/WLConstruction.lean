@@ -95,8 +95,9 @@ The run data of the tubes (`ParameterConstants.RunFamily`) and the conditions on
     identity.
   * The run data are pinned by `TubeSetting.IsRunData`, by `RunFamily.IsWLRun` (the numbers of
     `thm:minimiser`, the log radius and the transport rule of `P`, the Core's hypotheses of the
-    steps, the numbers `s`, `M₀`, `β` of the operation and the hypotheses of `prop:history-regular`)
-    and by `RunFamily.HasTermBounds` (`E₀`, `E^c_j`, `ϱ_j`). In particular `0 < a_⋆ ≤ a_∘` at
+    steps, the numbers `s`, `M₀`, `β` of the operation, the hypotheses of `prop:history-regular`
+    and, on the tori which admit the step, those of `thm:r-operation` on the numbers) and
+    by `RunFamily.HasTermBounds` (`E₀`, `E^c_j`, `ϱ_j`). In particular `0 < a_⋆ ≤ a_∘` at
     every order (Core `eq:a-star`). The further bound `a_⋆ ≤ c_⋆ e^{-224 κ₁}` of [WL]
     `app:conditions`, stage 5, remains to be imposed when the boundary constants are fixed.
     The range `r_m` of the mean, the width of the operation, the value of `K_m` and the other
@@ -452,33 +453,33 @@ theorem stepFactor_eq_of_runningCoupling_eq {rg' : RGConstruction G L}
   exact (h'.hasRunRecoveredStepFactorsAt gbar hg hle Λstar hΛ hL K q n C π hCΛ hq' hC' j
     (hs ▸ hj)).symm
 
-/-- **The loops of the theorem are loops of the chain**: a loop of the lattice of the level `q` of
-the torus of side `2 L^{m_T + q}` (the loops of the ensembles of [WL] `thm:main`), read on the
-lattice of every step `j + 1 ≤ K - j_q`, lies on a torus of the chain which admits that step
-(`RGConstruction.IsChainLoopAt`).  The torus is that of the tube setting of the order `j + 1` and
-side `2 L^{m_T + K - j}`; its grids fit because `j_q ≥ q + 3 + m + log_L R^{[j_q+1]}`
-([WL] `def:stopping-index`) and the cube exponents grow by at most one per step
-([WL] `lem:tube-cubes`(ii)).  Hence the step factors of the construction are the recovered ones
-(`IsWLConstruction.hasRunRecoveredStepFactorsAt`) on every loop of the ensembles of `thm:main`,
-without condition. -/
-theorem isChainLoopAt (K q mT : ℕ) : rg.IsChainLoopAt (tube hg hle) K q (2 * L ^ (mT + q)) := by
-  intro j hj
-  rw [h.stoppingIndex_eq, tube_gbar] at hj
+/-- **The steps of the loops of the theorem have tube settings** ([WL] `lem:infinite-volume`: "`𝕋`
+admits the steps up to `K'`"): for a loop of the lattice of the level `q` of the torus of side
+`2 L^{m_T + q}`, read on the lattice of the step `j + 1 ≤ K - j_q`, there is a tube setting of the
+order `j + 1` on that torus, of side `2 L^{m_T + K - j}`.  Its grids fit because
+`j_q ≥ q + 3 + m + log_L R^{[j_q+1]}` ([WL] `def:stopping-index`) and the cube exponents grow by at
+most one per step ([WL] `lem:tube-cubes`(ii)).  For `m_T + q ≥ 1` the torus admits the step in the
+sense of [WL], `ℓ ≥ 2 L⁴ M R` (`TubeSetting.Admits`); this is the condition under which [WL] proves
+it. -/
+theorem exists_isStepSetting (K q mT : ℕ) {j : ℕ} (hj : j < K - rg.stoppingIndex gbar q) :
+    ∃ S : PC.TubeSetting,
+      ParameterConstants.IsStepSetting (tube hg hle) K j (L ^ (K - q - j) * (2 * L ^ (mT + q))) S ∧
+        (1 ≤ mT + q → S.Admits) := by
+  rw [h.stoppingIndex_eq] at hj
   set jq := PC.stoppingData.stoppingIndex gbar q
   have hjq : q + PC.stoppingData.qbar gbar jq ≤ jq :=
     StoppingData.add_qbar_stoppingIndex_le hg (lt_one hle).le q
   unfold StoppingData.qbar at hjq
   clear_value jq
-  have hfits : ∀ i ≤ j + 1, PC.m + PC.stoppingData.cubeExp gbar (K - i) + i ≤
-      K - j + mT - 1 + (j + 1) := fun i hi ↦ by
-    have hmono : PC.stoppingData.cubeExp gbar (K - i) ≤
-        PC.stoppingData.cubeExp gbar (jq + 1 + (K - i - jq)) :=
-      StoppingData.cubeExp_mono hg (lt_one hle).le (by omega)
-    have hadd := cubeExp_add_le (C := PC.toConstructionConstants) hg hle (jq + 1) (K - i - jq)
-    change PC.stoppingData.cubeExp gbar (jq + 1 + (K - i - jq)) ≤
-      PC.stoppingData.cubeExp gbar (jq + 1) + (K - i - jq) at hadd
-    change PC.stoppingData.m + _ + i ≤ _
-    omega
+  -- the cube exponent of the order `i ≤ j + 1`, against that of the stopping index
+  have hexp : ∀ i ≤ j + 1, PC.stoppingData.cubeExp gbar (K - i) ≤
+      PC.stoppingData.cubeExp gbar (jq + 1) + (K - i - jq) := fun i hi ↦
+    (StoppingData.cubeExp_mono hg (lt_one hle).le (by omega)).trans
+      (cubeExp_add_le (C := PC.toConstructionConstants) hg hle (jq + 1) (K - i - jq))
+  have hlast : PC.stoppingData.cubeExp gbar (K - (j + 1)) ≤
+      PC.stoppingData.cubeExp gbar (jq + 1) + (K - (j + 1) - (jq + 1)) :=
+    (StoppingData.cubeExp_mono hg (lt_one hle).le (by omega)).trans
+      (cubeExp_add_le (C := PC.toConstructionConstants) hg hle (jq + 1) (K - (j + 1) - (jq + 1)))
   let S : PC.TubeSetting :=
     { tube := tube hg hle
       K := K
@@ -486,11 +487,25 @@ theorem isChainLoopAt (K q mT : ℕ) : rg.IsChainLoopAt (tube hg hle) K q (2 * L
       mT := K - j + mT - 1
       le_cutoff := by omega
       one_le_mT := by omega
-      fits := hfits }
-  refine ⟨S, rfl, rfl, rfl, ?_⟩
-  change 2 * L ^ (K - j + mT - 1 + (j + 1) - j) = L ^ (K - q - j) * (2 * L ^ (mT + q))
-  rw [show K - j + mT - 1 + (j + 1) - j = (K - q - j) + (mT + q) by omega, pow_add]
-  ring
+      fits := fun i hi ↦ by
+        have := hexp i hi
+        change PC.stoppingData.m + PC.stoppingData.cubeExp gbar (K - i) + i ≤ _
+        omega }
+  refine ⟨S, ⟨rfl, rfl, rfl, ?_⟩, fun hT ↦ S.admits_iff.2 ?_⟩
+  · change 2 * L ^ (K - j + mT - 1 + (j + 1) - j) = L ^ (K - q - j) * (2 * L ^ (mT + q))
+    rw [show K - j + mT - 1 + (j + 1) - j = (K - q - j) + (mT + q) by omega, pow_add]
+    ring
+  · change PC.stoppingData.m + PC.stoppingData.cubeExp gbar (K - (j + 1)) + 4 ≤ K - j + mT - 1
+    omega
+
+/-- **The loops of the theorem are loops of the chain**: a loop of the lattice of the level `q` of
+the torus of side `2 L^{m_T + q}` (the loops of the ensembles of [WL] `thm:main`), read on the
+lattice of every step `j + 1 ≤ K - j_q`, lies on a torus of the chain
+(`RGConstruction.IsChainLoopAt`, `exists_isStepSetting`).  Hence the step factors of the
+construction are the recovered ones (`IsWLConstruction.hasRunRecoveredStepFactorsAt`) on every loop
+of the ensembles of `thm:main`, without condition. -/
+theorem isChainLoopAt (K q mT : ℕ) : rg.IsChainLoopAt (tube hg hle) K q (2 * L ^ (mT + q)) :=
+  fun _ hj ↦ let ⟨S, hS, _⟩ := h.exists_isStepSetting hg hle K q mT hj; ⟨S, hS⟩
 
 omit hg hle
 
@@ -708,18 +723,23 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The constants are chosen before `γ`, and the run data exist for every small `γ`.
   have _ := @ZeroCouplingSetting.eventually_exists_fitsStepConstants
   have _ := @PreCouplingConstants.eventually_exists_toParameterConstants
-  -- The numbers of the box and those of `prop:history-regular` exist beyond one function of the
-  -- numbers of `thm:minimiser` of `P`, and the block size `M_c` of the first of these results is
-  -- chosen beyond it.
+  -- The numbers of the box, those of `prop:history-regular` and the thresholds of the densities of
+  -- the boxes exist beyond one function of the numbers of `thm:minimiser` of `P`, and the block
+  -- size `M_c` of the first of these results is chosen beyond it.
   have := hsimple.neZero
   have _ : ∃ f : (Σ r, MinimiserConstants G r L) → ℕ, ∀ᶠ P in ZeroCouplingSetting.wlRegime G L,
       ∀ eMc ≥ f ⟨P.r, P.K⟩,
         Nonempty (P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) ∧
-          P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc := by
+          P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc ∧
+            P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc := by
     obtain ⟨f₁, h₁⟩ := ZeroCouplingSetting.exists_eventually_nonempty_boxConstants G L
     obtain ⟨f₂, h₂⟩ := ZeroCouplingSetting.exists_eventually_hasHistoryRegularConstants G L
-    exact ⟨f₁ ⊔ f₂, (h₁.and h₂).mono fun P h eMc he ↦
-      ⟨h.1 eMc (le_sup_left.trans he), h.2 eMc (le_sup_right.trans he)⟩⟩
+    obtain ⟨f₃, h₃⟩ := ZeroCouplingSetting.exists_eventually_hasBoxDensityThresholds G L
+    refine ⟨f₁ ⊔ (f₂ ⊔ f₃), ?_⟩
+    filter_upwards [h₁, h₂, h₃] with P h₁ h₂ h₃ eMc he
+    have he' := le_sup_right.trans he
+    exact ⟨h₁ eMc (le_sup_left.trans he), h₂ eMc (le_sup_left.trans he'),
+      h₃ eMc (le_sup_right.trans he')⟩
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
   -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
