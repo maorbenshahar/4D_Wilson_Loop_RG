@@ -98,8 +98,8 @@ variable {N : ℕ}
 For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the settings `P` of the
 construction (`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms
 (`TermConstants`, [WL] Appendix A, stage 4) such that for every `C_W ≥ 0` of the one-loop window of
-the coefficients at zero coupling of `P` and every small enough `γ > 0` there are constants `PC`
-with this `C_W` and `PC.γ = γ`, coefficients `β^c` of the second family, run data `𝔇` and an RG
+the coefficients at zero coupling of `P` one can fix `C` with this `C_W` ([WL] `app:constants`,
+stage 6). For every small `γ > 0` there are coefficients `β^c`, run data `𝔇` and an RG
 construction which is the construction of [WL] with these data (`RGConstruction.IsWLConstruction`,
 `ZeroCouplingSetting.ExistsWLConstruction`; its existence alone is
 `exists_isWLConstruction_of_window`) and has the estimates below.  This is the statement

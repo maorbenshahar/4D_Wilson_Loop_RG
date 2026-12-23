@@ -298,9 +298,9 @@ the uniform bound, the comparison of two cutoffs and the nonvanishing).  For a s
 (`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms (`TermConstants`, [WL]
 Appendix A, stage 4) such that for every number `C_W ≥ 0` of the one-loop window of the
 coefficients `b_{k+1}` at zero coupling of `P` (`zeroCouplingCoeff`, [WL] `eq:beta-split`,
-`thm:one-loop-window`), and every small enough `γ > 0`, there are constants `PC` of the
-construction with this `C_W` and `PC.γ = γ` (`γ` is chosen after `C_W`, [WL] `eq:flow-gamma`),
-coefficients `β^c` of the second family, run data `𝔇` of the tubes, and an RG construction which
+`thm:one-loop-window`), one can fix `C` with this `C_W` before choosing `γ` ([WL] `app:constants`,
+stage 6, `eq:flow-gamma`). For every small `γ > 0` there are coefficients `β^c` of the second
+family, run data `𝔇` of the tubes, and an RG construction which
 is the construction of [WL] with these data (`RGConstruction.IsWLConstruction`) and has the
 uniform bound ([WL] `thm:uniform-bound`), the comparison of two cutoffs ([WL] `thm:cauchy`), and
 the nonvanishing ([WL] `prop:nonvanishing`).
