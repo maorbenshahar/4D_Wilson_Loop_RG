@@ -26,9 +26,6 @@ namespace CoreLean.WilsonLoop.Scales
 
 variable {N : ℕ} {G : GaugeGroup N} {S : Scales} {n : ℕ} {hn : n ≤ S.k}
 
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 /-- **The entry gauge of the extensions in `prop:free-data`**, Core `lem:box-gauges`(ii).
 The fields agree outside `bondsMeeting` and have small plaquettes in the planes `0ν` with
 a corner in the box. Exactly one gauge of the box makes them agree on `entryBonds`.
@@ -45,8 +42,7 @@ theorem existsUnique_smul_eq_on_entryBonds {Λ : Finset (Site S.size)}
       ∀ b ∈ S.entryBonds n hn Λ, (u • V) b.1 b.2 = V' b.1 b.2) ∧
     ∀ u : S.boxGauges n hn G Λ, (∀ b ∈ S.entryBonds n hn Λ, (u • V) b.1 b.2 = V' b.1 b.2) →
       ∀ b ∈ S.bondsMeeting n hn Λ,
-        hs (((((u • V) b.1 b.2 * (V' b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1) ≤
-          4 * (ℓ : ℝ) ^ 2 * ε := by
+        GaugeGroup.hsDist ((u • V) b.1 b.2) (V' b.1 b.2) ≤ 4 * (ℓ : ℝ) ^ 2 * ε := by
   have hm (x : Site (S.cellNum n)) : (S.cells n hn).centre x ∈ Λ ↔ x ∈ Cubes.box x₀ ℓv := by
     rw [← hbox]
     exact CubeGrid.mem_pointsIn.symm
@@ -78,7 +74,7 @@ theorem existsUnique_smul_eq_on_entryBonds {Λ : Finset (Site S.size)}
     have hoff : ∀ μ x, x ∉ Cubes.box x₀ ℓv → x + unit _ μ ∉ Cubes.box x₀ ℓv →
         V μ x = V' μ x := fun μ x hx hy ↦ hV (μ, x) (mt (hb _).1 (not_or.2 ⟨hx, hy⟩))
     rw [hbox] at hp
-    exact (GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry hℓm
-      (fun μ ↦ Nat.cast_le.mpr (hℓ μ)) hoff hp (off u) ((he u.1).1 hu) ((hb b).1 h)).2
+    exact GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry_le_four_mul_sq hℓm
+      (fun μ ↦ Nat.cast_le.mpr (hℓ μ)) hoff hp (off u) ((he u.1).1 hu) ((hb b).1 h)
 
 end CoreLean.WilsonLoop.Scales
