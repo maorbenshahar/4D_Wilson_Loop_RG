@@ -19,7 +19,7 @@ For the Lie algebra we recover the inequality of the Core at the physical spacin
 
 * `bondCurvature_smul_blockLineAverage` expresses a coarse plaquette as a block mean of
   sums of fine plaquettes over squares of side `k`.
-* `IsScaling.bijective_ofs_offP` proves the block partition from `k * m = n`.
+* `IsScaling.bijective_ofs_offP_iff` characterizes the block partition by `k * m = n`.
 * `sum_norm_bondCurvature_smul_blockLineAverage_sq_le` gives the contraction in each plane.
 * `curvatureEnergy_smul_blockLineAverage_le` gives it for the sum over the planes `μ < ν`.
 * `Scales.curvatureEnergy_smul_levelAverage_le` applies this to `L^i Q_i(id) A`.
@@ -140,15 +140,23 @@ theorem IsScaling.surjective_ofs_offP (hι : IsScaling (2 * r + 1 : ℕ) ι) :
   rw [add_assoc, ← add_sub_assoc, hd]
   abel
 
+/-- For a scaling the blocks partition the fine lattice exactly when the side lengths
+satisfy `k m = n` (Core `lem:averaged-plaquettes`). Surjectivity holds for every scaling,
+so it suffices to compare the two cardinalities `(k m)⁴` and `n⁴`. -/
+theorem IsScaling.bijective_ofs_offP_iff (hι : IsScaling (2 * r + 1 : ℕ) ι) :
+    (Function.Bijective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2)) ↔
+      (2 * r + 1) * m = n := by
+  rw [Fintype.bijective_iff_surjective_and_card, and_iff_right hι.surjective_ofs_offP,
+    Fintype.card_prod, BlockPaths.card_pts, Fintype.card_fun, Fintype.card_fun, ZMod.card,
+    ZMod.card, Fintype.card_fin, mul_comm, ← mul_pow, Nat.pow_left_inj (by decide : 4 ≠ 0)]
+
 /-- **The blocks partition the fine lattice** (Core `lem:averaged-plaquettes`). The only
 size condition is `k m = n`, including a coarse lattice of one site. This applies to
 `scaleSite` by `isScaling_scaleSite`, and allows an arbitrary translation of the origin. -/
 theorem IsScaling.bijective_ofs_offP (hι : IsScaling (2 * r + 1 : ℕ) ι)
     (hsize : (2 * r + 1) * m = n) :
-    Function.Bijective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2) := by
-  refine (Fintype.bijective_iff_surjective_and_card _).2 ⟨hι.surjective_ofs_offP, ?_⟩
-  rw [Fintype.card_prod, BlockPaths.card_pts, Fintype.card_fun, Fintype.card_fun, ZMod.card,
-    ZMod.card, Fintype.card_fin, mul_comm, ← mul_pow, hsize]
+    Function.Bijective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2) :=
+  hι.bijective_ofs_offP_iff.mpr hsize
 
 /-- **Contraction in one plane** (Core `lem:averaged-plaquettes`). The size identity
 `k m = n` ensures that the blocks partition the fine lattice. The square count cancels
