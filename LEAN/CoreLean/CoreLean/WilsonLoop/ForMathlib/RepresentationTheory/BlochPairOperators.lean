@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 
 /-!
-# Operators that commute with the kernel of a character: sums, and the trace on a block
+# Operators that commute with the kernel of a character: sums, and traces on a character
 
 ## Main statements
 
@@ -10,6 +10,8 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
   negatives.
 * `Representation.fibreTrace_comp_realBlochProj`: the trace on the character `χ` does not see the
   projection onto the block of the pair of cosets of `χ`.
+* `Representation.fibreOneLoopForm_apply_of_eq`: the one-loop form where the vertices are given
+  operators and the second vertex is a sum of two.
 -/
 
 open Finset
@@ -54,5 +56,26 @@ theorem fibreTrace_comp_realBlochProj (hρσ : e.IsComplexification ρ σ) (χ :
     · exact LinearMap.congr_fun (σ.orthogonalIdempotents_isotypicProj.ortho h) w
   rw [fibreTrace_apply, fibreTrace_apply, RealForm.extend_comp, ← LinearMap.comp_assoc,
     LinearMap.trace_comp_comm', ← LinearMap.comp_assoc, hP, LinearMap.trace_comp_comm']
+
+/-- **The value of a one-loop form at two backgrounds**, where the second vertex is minus the sum of
+two operators: three traces on the character, the two orders of the second vertex kept apart
+(`fibreOneLoopForm_apply`). -/
+theorem fibreOneLoopForm_apply_of_eq {H V W X : Type*} [AddCommGroup H] [Fintype H]
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] [AddCommGroup W] [Module ℂ W]
+    [NormedAddCommGroup X] [NormedSpace ℝ X] {σ : Representation ℂ (Multiplicative H) W}
+    {e : RealForm V W} {χ : AddChar H ℂ} {b : V →L[ℝ] V} {A₁ : X →L[ℝ] V →L[ℝ] V}
+    {A₂ : X →L[ℝ] X →L[ℝ] V →L[ℝ] V} {x y : X} {M₁ M₁' M₂ M₂' : Module.End ℝ V}
+    (h₁ : A₁ x = LinearMap.toContinuousLinearMap M₁)
+    (h₁' : A₁ y = LinearMap.toContinuousLinearMap M₁')
+    (h₂ : A₂ x y = LinearMap.toContinuousLinearMap (-(M₂ + M₂'))) :
+    fibreOneLoopForm σ e χ b A₁ A₂ x y =
+      -(σ.fibreTrace e χ (b ∘ₗ M₂) + σ.fibreTrace e χ (b ∘ₗ M₂')) -
+        σ.fibreTrace e χ (b ∘ₗ M₁ ∘ₗ b ∘ₗ M₁') := by
+  have e₂ : ((b * LinearMap.toContinuousLinearMap (-(M₂ + M₂')) : V →L[ℝ] V) : V →ₗ[ℝ] V) =
+      -((b : V →ₗ[ℝ] V) ∘ₗ M₂ + (b : V →ₗ[ℝ] V) ∘ₗ M₂') := by
+    ext v
+    simp
+  rw [fibreOneLoopForm_apply, h₁, h₁', h₂, e₂, map_neg, map_add]
+  rfl
 
 end Representation

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
 import CoreLean.WilsonLoop.Core.LevelInsertion
 import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
@@ -19,6 +20,7 @@ insertions of `Core/LevelInsertion.lean`.
   `ZeroCouplingSetting.fderiv_levelRegularGamma`,
   `ZeroCouplingSetting.fderiv_fderiv_levelRegularGamma`: `Γ̃^{(j)}(1, c)` is analytic, and its two
   derivatives are the insertions.
+* `ZeroCouplingSetting.levelRegularGamma_zero`: `Γ̃^{(j)}(1, 0) = Γ^{(j)}(1, 0)`.
 * `ZeroCouplingSetting.eventually_inner_levelStepGamma_one_eq`: `Γ^{(j)}(1, c)` and `Γ̃^{(j)}(1, c)`
   agree on the blocks `𝒪 ≠ ℤp`.
 * `ZeroCouplingSetting.eventually_fderiv_inner_levelStepGamma_one`: the first and the second
@@ -227,6 +229,32 @@ private theorem inner_levelStepGamma_one (c : P.LevelCurrents n m j hj)
       (LieSpace.valForm1L2 G.lieInput_of_compactSpace
         (SequenceAverages.N0 (P.levelSeq n m j hj)) c)) x.ofLp y.ofLp
   exact h
+
+/-- At the current `0` the form built with the regular gauge parameter is that of the step. -/
+private theorem levelRegularForm_zero : P.levelRegularForm n m j hj 0 =
+    stepUnitForm G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1)
+      (LieSpace.valForm1L2 G.lieInput_of_compactSpace
+        (SequenceAverages.N0 (P.levelSeq n m j hj)) 0) := by
+  have h₀ : LieSpace.valForm1L2 G.lieInput_of_compactSpace
+      (SequenceAverages.N0 (P.levelSeq n m j hj)) 0 =
+        (0 : Form1 N (SequenceAverages.N0 (P.levelUnitData n m j hj 1).S)) := map_zero _
+  have h₁ := PairConcrete.Data.stepG1With_zero_eq_stepG1_of_U_eq_one G.lieInput_of_compactSpace
+    (P.levelUnitData n m j hj 1).pair (P.levelUnitData_one_U n m j hj)
+    ((P.levelUnitData n m j hj 1).pair.gaugeParameterReg G.lieInput_of_compactSpace)
+  rw [levelRegularForm, h₀]
+  exact congrArg (fun T ↦ unitFormWith (P.levelUnitData n m j hj 1)
+    (PairConcrete.blockOperatorOf G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1).S
+      (P.levelUnitData n m j hj 1).pair T) _ 0) h₁
+
+/-- **At the current `0` the regular operator is that of the step**,
+`Γ̃^{(j)}(1, 0) = Γ^{(j)}(1, 0)`, on all the star bonds (Supplement
+`S-prop:current-terms`(b)): there no operator contains the gauge parameter
+(`stepG1With_zero_eq_stepG1_of_U_eq_one`). -/
+theorem levelRegularGamma_zero :
+    P.levelRegularGamma n m j hj 0 = P.levelStepGamma n m j hj 1 0 :=
+  LinearMap.ext fun x ↦ ext_inner_right ℝ fun y ↦ by
+    rw [inner_levelStepGamma_one, levelRegularGamma, inner_levelStarFormOperator,
+      levelRegularForm_zero]
 
 /-- The first terms of the form of the step built with `φ` and `φ̃` agree at two fields. -/
 private def BlockTermsAgree (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)

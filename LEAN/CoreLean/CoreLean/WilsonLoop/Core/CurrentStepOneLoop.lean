@@ -7,7 +7,7 @@ import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 import CoreLean.WilsonLoop.Core.LevelLandauFactors
 import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
-import CoreLean.WilsonLoop.Core.WindowLoopTrace
+import CoreLean.WilsonLoop.Core.WindowLoopIntegrand
 
 /-!
 # The vertex and the loop of the term of the current as one-loop integrals
@@ -132,6 +132,11 @@ theorem exists_oneLoopFibreSymbol_windowCurrentTrace [ConnectedSpace G.carrier]
   -- the two orders of the insertions apart. Of each order the parts with the internal lines at
   -- `χ, χ + ψ_q` go to `ρ`, those at `χ - ψ_q, χ` to `ρ'`.
   have _ := @eventually_windowCurrentFibreForm_inr_inr
+  -- The loop is the one-loop integrand of the family `B ↦ Γ̃^{(j)}(1, Qᵀ B)`, analytic and
+  -- covariant, so that its symbol follows from vertex symbols of the family.
+  have _ := @eventually_windowLoopTrace_eq_blochFibreIntegrand
+  have _ := @eventually_windowLoopTrace_apply_eq_trace_blochFibre
+  have _ := @analyticAt_windowLoopFamily
   sorry
 
 /-- **The symbols of the vertex and the loop** (Supplement `S-prop:current-terms` (c)–(d),

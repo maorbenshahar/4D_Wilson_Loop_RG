@@ -473,6 +473,7 @@ import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
+import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
 import CoreLean.WilsonLoop.Core.GaugeParameterBridge
 import CoreLean.WilsonLoop.Core.GaugeParameterOne
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
@@ -906,6 +907,7 @@ import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
+import CoreLean.WilsonLoop.Core.PlaneWaveFormAverage
 import CoreLean.WilsonLoop.Core.PlaneWaveFormLinear
 import CoreLean.WilsonLoop.Core.PlaneWaveFormMulVec
 import CoreLean.WilsonLoop.Core.PlaneWaveFormSplit
@@ -1417,6 +1419,7 @@ import CoreLean.WilsonLoop.Core.WindowLevelLift
 import CoreLean.WilsonLoop.Core.WindowLevelOmitted
 import CoreLean.WilsonLoop.Core.WindowLift
 import CoreLean.WilsonLoop.Core.WindowLimit
+import CoreLean.WilsonLoop.Core.WindowLoopIntegrand
 import CoreLean.WilsonLoop.Core.WindowLoopTrace
 import CoreLean.WilsonLoop.Core.WordExpansionOrderZero
 import CoreLean.WilsonLoop.Core.WordExpansionStep
