@@ -1,3 +1,4 @@
+import CoreLean.BlockHolonomiesII
 import CoreLean.LevelsBridge
 import CoreLean.RelativeAverageKernelsCount
 
@@ -18,6 +19,11 @@ small.  Upstream reads them in integer coordinates, on the points `x ∈ ℤ⁴`
   region of the bond `(μ, c)` of the level `n` are at most `b`.
 * `CoreLean.MultiscaleAverages.NormLeOnRegion h m k c n μ A b`: the form `A` is at most `b` on the
   bonds of the region.
+
+## Main statements
+
+* `BlockHolonomies.PlaqBoundHS.plaqLeOnRegion` transfers a plaquette bound to any region
+  whose fine sites lie in the set on which the bound holds.
 
 ## References
 
@@ -59,6 +65,21 @@ def NormLeOnRegion (h m k : ℕ) (c : Fin 4 → ℤ) (n : ℕ) (μ : Fin 4) (A :
     ‖A ρ (img h (baseOf h m k c n 0) 0 x)‖ ≤ b
 
 variable {h m k n : ℕ} {c : Fin 4 → ℤ} {μ : Fin 4}
+
+/-- A plaquette bound on a set containing the fine sites of a bond region holds on the region
+(Core, `prop:regular-averages`, `prop:relative-average-order`). This uses just the inclusion
+of the image of `Rg`, both for blocks in a torus and for cells of a grid. -/
+theorem _root_.CoreLean.BlockHolonomies.PlaqBoundHS.plaqLeOnRegion
+    {U : Config N (nn h m k 0)} {Q : Set (Site (nn h m k 0))} {b : ℝ}
+    (hU : BlockHolonomies.PlaqBoundHS U Q b)
+    (hQ : ∀ {x}, Rg h n μ 0 x → img h (baseOf h m k c n 0) 0 x ∈ Q) :
+    PlaqLeOnRegion h m k c n μ U b := by
+  intro ν κ x h₀ h₁ h₂ h₃
+  have hu (z : Fin 4 → ℤ) (ρ : Fin 4) :=
+    img_unit (baseOf h m k c n 0) (h := h) (k := 0) (x := z) (fun _ ↦ by simp) ρ
+  simp only [pow_zero, one_smul] at hu
+  apply hU
+  simpa only [LatticePaths.PlaqIn, hu] using And.intro (hQ h₀) ⟨hQ h₁, hQ h₂, hQ h₃⟩
 
 /-- A bound of the plaquettes on the region gives every larger one. -/
 theorem PlaqLeOnRegion.mono {U : Config N (nn h m k 0)} {b b' : ℝ}

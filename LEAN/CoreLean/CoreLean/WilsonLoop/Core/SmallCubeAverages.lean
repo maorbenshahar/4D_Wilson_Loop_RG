@@ -28,10 +28,13 @@ family, the loops at the holomorphic average of the order `l` lie in a ball of r
 
 * `CoreLean.RetainedUnit.sitesWithBlocksIn S Q l`: the sites of `T^{(l)}`, `l ≤ k`, whose blocks
   of order `l` lie in the set `Q` of fine sites.
+* `CoreLean.RetainedUnit.MoveBoundsOn` collects the two regional bounds on a family of sites.
 
 ## Main statements
 
 * `CoreLean.RetainedUnit.isBlockClosed_sitesWithBlocksIn`: the family is closed under the blocks.
+* `CoreLean.RetainedUnit.exists_loopsIn_and_agreeCone_moveC` gives the loop bound and agreement
+  for any block-closed family with the regional bounds on its bonds.
 * `CoreLean.RetainedUnit.loopsIn_inBall_Mpow_moveC_of_plaqWith`: the loops of the holomorphic
   averages at its bonds lie in a ball of radius `e^{K(α + α₁)} - 1`.
 * `CoreLean.RetainedUnit.Mpow_inBall_moveC_eq_of_plaqWith`: the Core's average of order `n` of
@@ -114,6 +117,17 @@ theorem isBlockClosed_sitesWithBlocksIn (S : SeqDom) (Q : Set (Site (SequenceAve
 
 /-! ### The bounds of a small configuration at a lower scale -/
 
+/-- The hypotheses of `lem:average-domain`(ii) through order `n` (`prop:relative-average-order`).
+On the region of each bond of `Y` of order `j = l + 1 ≤ n`, the plaquettes of `U` are at most
+`α L^{-2j}` and the form `X` is at most `t L^{-j}`. -/
+def MoveBoundsOn (S : SeqDom) (n : ℕ) (Y : ∀ l, Set (Site (nn (hS S) S.mT S.k l)))
+    (U : Config N (SequenceAverages.N0 S)) (X : Form1 N (SequenceAverages.N0 S)) (α t : ℝ) : Prop :=
+  ∀ l < n, ∀ b ∈ Form1.bondsIn (· ∈ Y (l + 1)),
+    PlaqLeOnRegion (hS S) S.mT S.k (cOf _ _ _ b.2) (l + 1) b.1 U
+        (α * ((((2 * hS S + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ (l + 1)) ∧
+      NormLeOnRegion (hS S) S.mT S.k (cOf _ _ _ b.2) (l + 1) b.1 X
+        (t * (((2 * hS S + 1 : ℕ) : ℝ) ^ (l + 1))⁻¹)
+
 section PlaqWith
 
 variable {G : GaugeGroup N} {S : SeqDom} {n : ℕ} {Q : Set (Site (SequenceAverages.N0 S))}
@@ -151,13 +165,11 @@ theorem PlaqWith.plaqLeOnRegion (hP : PlaqWith G S n Q U0 A'' α α₁) (hn : n 
     {y : Site (nn (hS S) S.mT S.k n)} {μ : Fin 4} (hy : blockN S n y ⊆ Q)
     (hy' : blockN S n (y + unit _ μ) ⊆ Q) :
     PlaqLeOnRegion (hS S) S.mT S.k (cOf (hS S) S.mT S.k y) n μ U0
-      (10 * α * ((((2 * hS S + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ n) := fun ν ρ x h0 h1 h2 h3 ↦ by
-  have h1 := img_mem_of_blocks S hn hy hy' h1
-  have h2 := img_mem_of_blocks S hn hy hy' h2
-  have h3 := img_mem_of_blocks S hn hy hy' h3
-  simp only [img_add_single'] at h1 h2 h3
+      (10 * α * ((((2 * hS S + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ n) := by
+  have hp : PlaqBoundHS U0 Q (10 * α * (((S.L : ℝ) ^ 2)⁻¹) ^ n) :=
+    fun ν ρ x hx ↦ hP.1 ν ρ x hx.1 hx.2.1 hx.2.2.1 hx.2.2.2
   rw [← L_eq S]
-  exact hP.1 ν ρ _ (img_mem_of_blocks S hn hy hy' h0) h1 h2 h3
+  exact hp.plaqLeOnRegion (img_mem_of_blocks S hn hy hy')
 
 /-- The form of a small configuration is at most `α₁ L^{-n}` on the region of a bond whose two
 blocks lie in `Q`. -/
@@ -171,19 +183,60 @@ theorem PlaqWith.normLeOnRegion (hP : PlaqWith G S n Q U0 A'' α α₁) (hn : n 
   rw [← L_eq S, ← div_eq_mul_inv, le_div_iff₀ (pow_pos (by exact_mod_cast S.Lpos) n), mul_comm]
   exact hP.2.2.1 ρ _ (img_mem_of_blocks S hn hy hy' h0) h1
 
+/-- The regional hypotheses of `lem:average-domain`(ii) on all bonds below the scale of a
+small configuration (`lem:unit-local-field`). -/
+theorem PlaqWith.moveBoundsOn (hP : PlaqWith G S n Q U0 A'' α α₁) (hα : 0 ≤ α) :
+    MoveBoundsOn S n (sitesWithBlocksIn S Q) U0 A'' (10 * α) α₁ := by
+  intro l hl b hb
+  have hp := hP.of_le hα (Nat.succ_le_of_lt hl)
+  exact ⟨hp.plaqLeOnRegion hb.1.1 hb.1.2 hb.2.2, hp.normLeOnRegion hb.1.1 hb.1.2 hb.2.2⟩
+
 end PlaqWith
 
 /-! ### The loops of the averages on the cone -/
+
+/-- **The loops and the two averages on a block-closed family** (Core, `lem:average-domain`(ii),
+`prop:relative-average-order`(i), `lem:unit-local-field`). Assume the plaquette and form bounds
+on the region of each bond at its own scale. The loops of the holomorphic averages lie in the
+ball of radius `exp (K * (α + t)) - 1`, and for sufficiently small `α, t` the averages agree on
+the family through order `n`. The threshold is uniform in `n` for fixed `G`, `h ≥ 1` and
+`r > 0`. The form may take arbitrary matrix values. -/
+theorem exists_loopsIn_and_agreeCone_moveC [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+    {h : ℕ} (hh : 1 ≤ h) {r : ℝ} (hr : 0 < r) :
+    ∃ c > (0 : ℝ), ∃ K ≥ (0 : ℝ), ∀ {S : SeqDom}, hS S = h → ∀ {n : ℕ}, n ≤ S.k →
+      ∀ {Y : ∀ l, Set (Site (nn (hS S) S.mT S.k l))}, IsBlockClosed (n + 1) Y →
+      ∀ {U : Config N (SequenceAverages.N0 S)} {X : Form1 N (SequenceAverages.N0 S)} {α t : ℝ},
+      LatticeKappa.IsGField G U → 0 ≤ α → α ≤ c → 0 ≤ t → t ≤ c →
+      MoveBoundsOn S n Y U X α t →
+      (∀ l < n, ∀ b ∈ Form1.bondsIn (· ∈ Y (l + 1)),
+        LoopsIn (Average.InBall (Real.exp (K * (α + t)) - 1))
+          (Mpow (hS S) S.mT S.k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (AverageHolo.moveC U X) l)
+          (up (hS S) S.mT S.k l b.2) b.1 (hS S)) ∧
+      AgreeCone (hS S) S.mT S.k (fun _ ↦ True) (Average.InBall r) (fun W ↦ LogM (W : Mat))
+        Average.logU (AverageHolo.moveC U X) (n + 1) Y := by
+  obtain ⟨δ, hδ, K, hK, hloops⟩ := exists_loopsIn_inBall_Mpow_moveC G hG hh
+  obtain ⟨c, hc, hrad⟩ := Real.exists_pos_forall_exp_mul_sub_one_le hK hr
+  refine ⟨min δ (c / 2), lt_min hδ (half_pos hc), K, hK, ?_⟩
+  intro S hSh n hn Y hY U X α t hU hα hαc ht htc hR
+  refine (and_iff_left_of_imp ?_).2 ?_
+  · intro hL
+    have he := hrad (α + t) (by linarith [le_min_iff.mp hαc, le_min_iff.mp htc])
+    exact agreeCone_inBall_of_loopsIn (Nat.succ_le_succ hn) hY fun l hl κ y hy hy' ↦
+      (hL l (Nat.lt_of_succ_lt_succ hl) (κ, y) ⟨hy, hy'⟩).mono fun _ hw ↦ hw.trans he
+  · intro l hl b hb
+    obtain ⟨hp, hx⟩ := hR l hl b hb
+    have key := hloops hSh b.1 (hl.trans_le hn) _ hU hα (le_min_iff.mp hαc).1 ht
+      (le_min_iff.mp htc).1 hp hx
+    rwa [← LevelsBridge.base_up _ _ _ _ _ _ l.lt_succ_self (hl.trans_le hn), baseOf_top] at key
 
 /-- **The loops of the holomorphic averages of a small configuration lie in a ball** (Core, the
 proof of `lem:unit-local-field`, `lem:average-domain`): there are `δ > 0` and `K ≥ 0`, depending
 on `G` and `h`, such that for `𝐔 = e^{iA''} U₀` with the bounds `PlaqWith` on `Q` at the scale `n`
 and `α + α₁ ≤ δ`, the loops of every bond of `T^{(l+1)}`, `l < n`, whose two ends have their
 blocks of order `l + 1` in `Q`, lie in the ball of radius `e^{K(α + α₁)} - 1` at the holomorphic
-average `M^l(𝐔)` (upstream's `Mpow` with the domain `True` and the series `LogM`).  It is
-`MultiscaleAverages.exists_loopsIn_inBall_Mpow_moveC` on the region of such a bond, for the
-plaquettes at most `10α L^{-2(l+1)}` and the form at most `α₁ L^{-(l+1)}`; the bounds of `PlaqWith`
-on the covariant differences do not enter. -/
+average `M^l(𝐔)` (upstream's `Mpow` with the domain `True` and the series `LogM`). We use the
+loop conclusion of `exists_loopsIn_and_agreeCone_moveC` at the fixed radius `1` with plaquette
+parameter `10α` and form parameter `α₁`. The covariant differences do not enter. -/
 theorem loopsIn_inBall_Mpow_moveC_of_plaqWith [NeZero N] (G : GaugeGroup N)
     [CompactSpace G.carrier] (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ K : ℝ, 0 < δ ∧ 0 ≤ K ∧ ∀ (S : SeqDom), hS S = h → ∀ (n : ℕ), n ≤ S.k →
@@ -196,17 +249,15 @@ theorem loopsIn_inBall_Mpow_moveC_of_plaqWith [NeZero N] (G : GaugeGroup N)
         LoopsIn (Average.InBall (Real.exp (K * (α + α₁)) - 1))
           (Mpow (hS S) S.mT S.k (fun _ ↦ True) (fun W ↦ LogM (W : Mat))
             (AverageHolo.moveC U0 A'') l) (up (hS S) S.mT S.k l y) κ (hS S) := by
-  obtain ⟨c, hc, K, hK, hloops⟩ :=
-    exists_loopsIn_inBall_Mpow_moveC G G.isClosed_mats hh
+  obtain ⟨c, hc, K, hK, hcone⟩ :=
+    exists_loopsIn_and_agreeCone_moveC G G.isClosed_mats hh zero_lt_one
   refine ⟨c / 10, 10 * K, by positivity, by positivity, ?_⟩
   intro S hSh n hn Q U0 hU0 A'' α α₁ hα hα₁ hsmall hSW l hl κ y hy hy'
-  have hlk : l + 1 ≤ S.k := by omega
-  have hP := hSW.of_le hα (show l + 1 ≤ n by omega)
-  have key := hloops hSh κ hlk (cOf (hS S) S.mT S.k y) hU0 (by positivity)
-    (show 10 * α ≤ c by linarith) hα₁ (by linarith) (hP.plaqLeOnRegion hlk hy hy')
-    (hP.normLeOnRegion hlk hy hy')
-  rw [← LevelsBridge.base_up _ _ _ _ _ _ l.lt_succ_self hlk, baseOf_top] at key
-  exact key.mono fun W hW ↦ hW.trans (sub_le_sub_right (Real.exp_le_exp.2 (by nlinarith)) 1)
+  have hL := (hcone hSh hn (isBlockClosed_sitesWithBlocksIn S Q _) hU0 (by positivity)
+    (show 10 * α ≤ c by linarith) hα₁ (by linarith) (hSW.moveBoundsOn hα)).1
+  have hlk := hl.trans_le hn
+  exact (hL l hl (κ, y) ⟨⟨hlk, hy⟩, ⟨hlk, hy'⟩⟩).mono fun _ hw ↦
+    hw.trans (sub_le_sub_right (Real.exp_le_exp.2 (by nlinarith)) 1)
 
 /-! ### The Core's averages of a small configuration -/
 
@@ -218,9 +269,8 @@ bounds `PlaqWith` on a set `Q` at the scale `n` (which follow from `SmallWith`,
 of order `n` in `Q` the iterated average with the domain `‖W - 1‖ ≤ r` and the logarithm `LogM`
 (the Core's `M^n` for `r = r_G`) is upstream's holomorphic average (`Vq`): the loops of the
 holomorphic averages on the backward cone lie in the ball of radius `e^{K(α + α₁)} - 1 ≤ r`
-(`loopsIn_inBall_Mpow_moveC_of_plaqWith`), and the two averages agree there
-(`agreeCone_inBall_of_loopsIn`).  At the form `A'' = 0` (`PlaqWith.zero`) it is the statement for
-`U₀`. -/
+and the two averages agree there (`exists_loopsIn_and_agreeCone_moveC`). At the form `A'' = 0`
+(`PlaqWith.zero`) it is the statement for `U₀`. -/
 theorem Mpow_inBall_moveC_eq_of_plaqWith [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
     (h : ℕ) (hh : 1 ≤ h) {r : ℝ} (hr : 0 < r) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ (n : ℕ), n ≤ S.k →
@@ -233,16 +283,12 @@ theorem Mpow_inBall_moveC_eq_of_plaqWith [NeZero N] (G : GaugeGroup N) [CompactS
         Mpow (hS S) S.mT S.k (Average.InBall r) Average.logU (AverageHolo.moveC U0 A'') n μ y =
           Mpow (hS S) S.mT S.k (fun _ ↦ True) (fun W ↦ LogM (W : Mat))
             (AverageHolo.moveC U0 A'') n μ y := by
-  obtain ⟨δ, K, hδ, hK, hloops⟩ := loopsIn_inBall_Mpow_moveC_of_plaqWith G h hh
-  obtain ⟨c, hc, hrad⟩ := Real.exists_pos_forall_exp_mul_sub_one_le hK hr
-  refine ⟨min δ c, lt_min hδ hc, ?_⟩
+  obtain ⟨c, hc, _, _, hcone⟩ := exists_loopsIn_and_agreeCone_moveC G G.isClosed_mats hh hr
+  refine ⟨c / 10, by positivity, ?_⟩
   intro S hSh n hn Q U0 hU0 A'' α α₁ hα hα₁ hsmall hSW μ y hy hy'
-  have hr' := hrad (α + α₁) (hsmall.le.trans (min_le_right _ _))
-  have hagree := agreeCone_inBall_of_loopsIn (r := r) (J := n + 1) (by omega)
-    (isBlockClosed_sitesWithBlocksIn S Q (n + 1)) fun l hl κ z hz hz' ↦
-      (hloops S hSh n hn Q U0 hU0 A'' α α₁ hα hα₁ (hsmall.le.trans (min_le_left _ _)) hSW l
-        (by omega) κ z hz.2 hz'.2).mono fun W hW ↦ hW.trans hr'
-  exact (hagree.Mpow_eq n (by omega) (μ, y) ⟨⟨hn, hy⟩, ⟨hn, hy'⟩⟩).symm
+  have hagree := (hcone hSh hn (isBlockClosed_sitesWithBlocksIn S Q _) hU0 (by positivity)
+    (show 10 * α ≤ c by linarith) hα₁ (by linarith) (hSW.moveBoundsOn hα)).2
+  exact (hagree.Mpow_eq n n.lt_succ_self (μ, y) ⟨⟨hn, hy⟩, ⟨hn, hy'⟩⟩).symm
 
 end RetainedUnit
 
