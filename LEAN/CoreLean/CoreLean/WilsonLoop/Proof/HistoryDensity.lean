@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.AveragedData
+import CoreLean.WilsonLoop.Core.BoxDensityThreshold
 import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.ComponentLocality
 import CoreLean.WilsonLoop.Core.RIntegratedHistory
@@ -706,7 +707,7 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := @CoreTerm.HasAveragedData.rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistorySupport_rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
-  have _ := @exists_hasBoxDensityBound
+  have _ := @exists_isBoxDensityThreshold
   -- Its state is local component by component too, as that of the terms of a step is, so that the
   -- data which it reads at the base values of the first class are those of the old fields.  The
   -- induction does not supply this for the old term yet: `Density.StepData.IsConstruction` asks
