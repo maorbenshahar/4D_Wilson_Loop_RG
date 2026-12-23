@@ -132,8 +132,10 @@ fluctuation fields and the pending variables are those of `τ_t` at `basePoint`,
 
 `basePoint` has the base values in the first class, not the old fields over which the integrand is
 integrated.  So the state read there is that of the old fields over the new field only if off `𝒵` it
-does not depend on the fields of the first class.  This locality is not a consequence of
-`StateLocal`; it is a debt, a property which the terms of the construction are to carry. -/
+does not depend on the fields of the first class.  This is not a consequence of `StateLocal`; it is
+the property `ComponentLocal` (`Core/ComponentLocality.lean`), which the terms of `ϱ₀` and of the
+steps have and this term keeps (`componentLocal_rCoreForm`, `data_oldPoint_eq`,
+`Core/RIntegratedHistory.lean`). -/
 def rCoreTerm : CoreTerm C G n :=
   let T := D.rIntegratedTerm hL 𝔫 r s ρ
   let base : T.Field → t.Field := D.basePoint
