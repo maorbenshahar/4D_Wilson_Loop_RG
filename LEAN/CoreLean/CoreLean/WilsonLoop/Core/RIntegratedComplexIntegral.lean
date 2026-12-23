@@ -17,8 +17,8 @@ hold for the second.
 
 * `DensityTerm.ComponentForm.ROperationData.IsConstruction.integral_rIntegrand_smul_comp_rBlock`:
   the integrals of a function of the new field against the new term, for an integrand `F`.
-* `DensityTerm.ComponentForm.ROperationData.IsConstruction.complexIntegral_rCoreTerm`: the two terms
-  have the same integrals.
+* `DensityTerm.ComponentForm.ROperationData.IsConstruction.sameComplexIntegrals_rCoreTerm`: the two
+  terms have the same integrals.
 * `DensityTerm.ComponentForm.ROperationData.IsConstruction.integrable_rIntegrand`: the new integrand
   is integrable.
 * `DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_integrand_mul_rCarried`: at almost
@@ -276,12 +276,11 @@ omit hF₀ hF in
 integrals of the construction and a term with an integrable integrand which is dominated by the
 tests of a fresh density: it has the integrals of `CoreTerm.rOperationTerm`, for which
 `lem:r-decomposition` and `lem:r-integrals` are proved. -/
-theorem IsConstruction.complexIntegral_rCoreTerm (𝔱 : TransportRule G C.toScales)
-    (hF : Integrable t.integrand t.measure) (hg : StronglyMeasurable g)
-    (hgk : ∃ k, ∀ W, ‖g W‖ ≤ k) :
-    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).complexIntegral g =
-      (t.rOperationTerm P hL 𝔫 r s ρ).complexIntegral g := by
-  obtain ⟨k, hk⟩ := hgk
+theorem IsConstruction.sameComplexIntegrals_rCoreTerm (𝔱 : TransportRule G C.toScales)
+    (hF : Integrable t.integrand t.measure) :
+    (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).SameComplexIntegrals E
+      (t.rOperationTerm P hL 𝔫 r s ρ).toExpansionTerm := by
+  intro g hg ⟨k, hk⟩
   refine (hc.integral_rIntegrand_smul_comp_rBlock h𝔫 hρ ht H hO (fun _ h ↦ h) hF hg hk).trans ?_
   exact (Label.complexIntegral_rComponentsTerm_toList ρ.treated hρ _
     (t.integrable_integrand_rDecompositionTerm P hL 𝔫 r s ρ.treated hF) hg ⟨k, hk⟩).symm
