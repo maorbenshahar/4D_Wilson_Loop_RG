@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 import CoreLean.WilsonLoop.Core.LevelFormOperators
+import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 
 /-!
 # The symbol of the first term of the form of a level at `U = 1`
