@@ -48,15 +48,11 @@ collects them.
   which bound the deviation from `V^{(n)}`.
 * `OldTestsConstants.Holds.regionTest_unionSites_enlarge_eq_one`,
   `OldTestsConstants.Holds.labelTest_eq_regionTest_sdiff`: under `StepTestsPass`,
-  `χ_n(Ω^∼_{n+1}) = 1` and `χ_n(Ω_n) = χ_n(Ω_n \ Ω^∼_{n+1})` (`lem:old-tests`(i));
-  `Holds.labelTest_smul_eq_regionTest_sdiff_smul`: the form "where the integrand does not vanish".
+  `χ_n(Ω^∼_{n+1}) = 1` and `χ_n(Ω_n) = χ_n(Ω_n \ Ω^∼_{n+1})` (`lem:old-tests`(i)).
 * `HistoryTests.bondDeviation_stepField_le`: at the field `eq:step-field` the magnitudes
   `g_n ‖A(b)‖` bound the deviation from `V^{(n)}_W` on the bonds `𝖳`.
-* `HistoryTests.StepIdentitySetting.stepTestsPass_stepField`,
-  `StepIdentitySetting.labelTest_smul_eq_stepField`: in the setting of `thm:step-identity`, at the
-  field `eq:step-field` of the fibre of `(V^{out}_n, W)`, `W ∈ 𝒲`, where `χ_{n+1}(Ω_{n+1})` and the
-  integrand over `A` do not vanish, the tests pass and `χ_n(Ω_n)` may be replaced by
-  `χ_n(Ω_n \ Ω^∼_{n+1})`.
+* `HistoryTests.StepIdentitySetting.stepTestsPass_stepField` gives the tests at the field
+  of `eq:step-field` over `W ∈ 𝒲` when `χ_{n+1}(Ω_{n+1})` and the integrand over `A` do not vanish.
 
 ## Implementation notes
 
@@ -367,21 +363,6 @@ theorem labelTest_eq_regionTest_sdiff (h : O.Holds H eM₁ R₂ B₃) (hnum : H.
   rw [H.labelTest_eq_regionTest_sdiff_mul_regionTest ℓ hk P Q, hPQ,
     h.regionTest_unionSites_enlarge_eq_one hnum hT, mul_one]
 
-/-- **`χ_n(Ω_n)` may be replaced by `χ_n(Ω_n \ Ω^∼_{n+1})` where the integrand does not vanish**
-(Core, the proof of `thm:step-identity`, "The old test functions": "By Lemma `lem:old-tests`(i),
-where the integrand does not vanish, ... `χ_n(Ω^∼_{n+1}) = 1`"): for any `x` in a space with a
-scalar action of `ℝ` (the other factors of the integrand) such that the tests of the step pass
-where `x ≠ 0` (`stepTestsPass`), `χ_n(Ω_n) x = χ_n(Ω_n \ Ω^∼_{n+1}) x`. -/
-theorem labelTest_smul_eq_regionTest_sdiff_smul {E : Type*} [Zero E] [SMulZeroClass ℝ E]
-    (h : O.Holds H eM₁ R₂ B₃)
-    (hnum : H.OldTestsNumbers O n) {x : E} (hx : x ≠ 0 → H.StepTestsPass ℓ σ Vn) :
-    H.labelTest ℓ Vn • x =
-      H.regionTest n hk.le
-        (ℓ.densityTestRegion \ (C.r (n + 1) hk).unionSites (enlarge ↑σ.region)) Vn • x := by
-  obtain rfl | hx0 := eq_or_ne x 0
-  · rw [smul_zero, smul_zero]
-  · rw [h.labelTest_eq_regionTest_sdiff hnum (hx hx0)]
-
 end OldTestsConstants.Holds
 
 /-! ### The tests at the field `eq:step-field` -/
@@ -468,32 +449,6 @@ theorem stepTestsPass_stepField (σ : ℓ.StepChoice hk) {Vout : ℓ.stepOutBond
   rw [← hM] at hχ hζ
   refine T.holds.stepTestsPass T.hyp.numbers (T.oldTestsNewRegular_stepField σ hw hA)
     (mul_ne_zero hχ hζ) hχ' fun c hc b ↦ T.bondDeviation_stepField_le σ hw hA (mem_sdiff.1 hc).1
-
-/-- **`χ_n(Ω_n)` may be replaced by `χ_n(Ω_n \ Ω^∼_{n+1})` at the field `eq:step-field` where
-the integrand does not vanish** (Core, the proof of `thm:step-identity`, "The old test functions"),
-in the setting, at a choice `σ`, a field `V^{out}_n`, a field `W ∈ 𝒲` and a fluctuation `A` of the
-domain: times `χ_{n+1}(Ω_{n+1})` and the integrand over `A` of the term of `(Ω_{n+1}, 𝖱)`, the two
-test functions agree (`OldTestsConstants.Holds.labelTest_smul_eq_regionTest_sdiff_smul`,
-`stepTestsPass_stepField`). -/
-theorem labelTest_smul_eq_stepField (σ : ℓ.StepChoice hk)
-    {Vout : ℓ.stepOutBonds σ.region → G.carrier}
-    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
-    (hw : w ∈ T.regularSet σ.region Vout) {A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG}
-    (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))
-    (Φ : GField G (C.cellNum n) → E) :
-    H.labelTest ℓ (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
-          (T.outField σ.region Vout)) •
-        (H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
-            (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) •
-          T.fluctIntegrand σ.region σ.R Φ A w (T.outField σ.region Vout)) =
-      H.regionTest n hk.le (ℓ.densityTestRegion \ (C.r (n + 1) hk).unionSites (enlarge ↑σ.region))
-          (H.stepField ℓ T.hLR σ.region (T.W σ.region).sites T.V T.g A w
-            (T.outField σ.region Vout)) •
-        (H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites σ.region)
-            (H.stepNewField ℓ T.hLR σ.region w (T.outField σ.region Vout)) •
-          T.fluctIntegrand σ.region σ.R Φ A w (T.outField σ.region Vout)) :=
-  T.holds.labelTest_smul_eq_regionTest_sdiff_smul T.hyp.numbers fun hx ↦
-    T.stepTestsPass_stepField σ hw hA (smul_ne_zero_iff.1 hx).1 (smul_ne_zero_iff.1 hx).2
 
 end StepIdentitySetting
 
