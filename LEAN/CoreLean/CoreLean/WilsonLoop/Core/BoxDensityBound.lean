@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.StepBoxTests
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 import CoreLean.WilsonLoop.Lattice.ActionBound
 
 /-!
@@ -207,12 +208,7 @@ theorem boxTestFactorAt_ne_zero_of_operationGaugeFactor_ne_zero {hL : 28 ≤ C.L
       (t.label.stageData P.toOperationParams X 𝔫.cubeTest.hr (t.data x) P.depth n) ≠ 0 := by
   by_cases hX : t.label.IsSmallOld P.toOperationParams X
   · rw [operationGaugeFactor, t.operationFactor_of_isSmallOld P hL 𝔫 _ hX, labelFunction] at h
-    have h' : hX.operationProduct hL 𝔫 (hX.stageWeight hL 𝔫) R s (t.data x)
-        (t.outerVariables x) ≠ 0 := by
-      by_cases hm : Measurable fun x ↦ hX.operationProduct hL 𝔫 (hX.stageWeight hL 𝔫) R s
-          (t.data x) (t.outerVariables x)
-      · rwa [measurableOrConst_of_measurable hm] at h
-      · exact absurd (congrFun (measurableOrConst_of_not_measurable hm 0) x) h
+    have h' := apply_ne_of_measurableOrConst_ne h
     exact Label.IsSmallOld.boxTestFactor_ne_zero_of_boxFactor_ne_zero (right_ne_zero_of_mul h')
   · exact absurd (congrFun (t.operationFactor_of_not_isSmallOld P hL 𝔫 _ hX) x) h
 
