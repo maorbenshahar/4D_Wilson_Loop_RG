@@ -74,8 +74,8 @@ and for every small `c_A` and every `C_A ≥ 2` the property holds), is proved t
 * **`C_m` comes before `c_A`**: the Core's `C_m` depends on `L` and `G` only, so
   `exists_isMeanTermConstants` gives one `C_m` for all the small `c_A`.
 * **One proof.**  `exists_isActivityTermConstants` and `exists_isMeanTermConstants` rest on one
-  proof (`isFactorTermBoundedOn_of_shift`), as in the Core: the steps D–E of `lem:activity-term`,
-  with the source `B(s)X + iQ(s)ν₀` in the step E for the mean.
+  proof (`IsActivitySetting.isFactorTermBoundedOn_of_shift`), as in the Core: the steps D–E of
+  `lem:activity-term`, with the source `B(s)X + iQ(s)ν₀` in the step E for the mean.
 
 ## References
 

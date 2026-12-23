@@ -16,9 +16,11 @@ the constants of both lemmas.
 
 * `IsActivityOperators.differentiableOn_paramIntegral`: the function `f(Z₀; s)` of a holomorphic
   family of integrands is holomorphic in `(s, λ)` on `CubeGrid.activityDomain`.
-* `isFactorTermBoundedOn_of_shift`: **the terms with a mean** `a(λ)`: the integrals converge, the
-  term is holomorphic in `(s, λ)`, and it is at most `e^{ϱ r}` times the bound of
-  `lem:activity-term`, where `‖Im a(λ)‖² ≤ r` on the bonds of `Z₀`.
+* `IsActivitySetting.isFactorTermBoundedOn_of_shift`: **the terms with a mean** `a(λ)`: the
+  integrals converge, the term is holomorphic in `(s, λ)`, and it is at most `e^{ϱ r}` times the
+  bound of `lem:activity-term`, where `‖Im a(λ)‖² ≤ r` on the bonds of `Z₀`.
+* `activityThreshold`: an explicit upper bound of `c_A`; `isCondSmall_of_le_activityThreshold`,
+  `condRate_mul_le_one_of_le_activityThreshold`: the smallness conditions of the step E below it.
 * `exists_isActivityTermConstants`: **steps D–E of `lem:activity-term`**: every small `c_A` and
   every `C_A ≥ 2` have the property `IsActivityTermConstants`.
 * `exists_isMeanTermConstants`: **`lem:data-mean`(iii)**: there is `C_m`, and for every small `c_A`
@@ -104,10 +106,11 @@ section Numbers
 
 variable {γf CB N δ a : ℝ}
 
-/-- The rate of the conditioned integral is nonnegative. -/
+/-- The rate `ϱ` of the conditioned integral per dimension is nonnegative (the Core's
+`e^{ϱ dim E₁}` is a factor `≥ 1`). -/
 theorem condRate_nonneg {α η : ℝ} (hγ : 0 ≤ γf) (hα : 0 ≤ α) (hη : 0 ≤ η) :
     0 ≤ condRate γf α η CB := by
-  unfold condRate
+  unfold condRate sourceRate
   positivity
 
 /-- The rate of the imaginary part of the mean is nonnegative. -/
@@ -127,7 +130,7 @@ theorem condRate_le_mul (hγ : 0 < γf) (ha : 0 ≤ a) (hδ : 0 ≤ δ) (hδ1 : 
   have hp : 0 ≤ 1 / (γf / 4) := by positivity
   have e1 : (a * δ + δ) / (γf / 4) = (a + 1) / (γf / 4) * δ := by ring
   have e2 : (a * δ + δ / 2) / (γf / 4) ^ 2 = (a + 1 / 2) / (γf / 4) ^ 2 * δ := by ring
-  rw [condRate, condRate, e1, e2]
+  rw [condRate, condRate, sourceRate, sourceRate, e1, e2]
   generalize (a + 1 / 2) / (γf / 4) ^ 2 = β at hβ ⊢
   generalize 1 / (γf / 4) = p at hp ⊢
   nlinarith [mul_le_mul_of_nonneg_left h3 hβ, mul_le_mul_of_nonneg_left h2 hp]
@@ -141,6 +144,8 @@ theorem meanRate_le (ha : 0 ≤ a) (hδ1 : δ ≤ 1) :
   gcongr
   exact mul_le_of_le_one_right ha hδ1
 
+/-- The threshold is positive: small `c_A` exist (Core, `lem:activity-term`: "there are numbers
+`c_A ∈ (0, 1]`"). -/
 theorem activityThreshold_pos (hγ : 0 < γf) (hN : 0 ≤ N) : 0 < activityThreshold γf CB N := by
   have hD := PolymerGrid.D7_pos
   have hK : 0 ≤ condRate γf (8 * PolymerGrid.D7 + 1) 1 CB :=
@@ -148,48 +153,57 @@ theorem activityThreshold_pos (hγ : 0 < γf) (hN : 0 ≤ N) : 0 < activityThres
   unfold activityThreshold
   refine lt_min (lt_min one_pos (by positivity)) (lt_min (by positivity) (by positivity))
 
+/-- The threshold is at most `1`, as the Core's `c_A ∈ (0, 1]`. -/
 theorem activityThreshold_le_one : activityThreshold γf CB N ≤ 1 :=
   (min_le_left _ _).trans (min_le_left _ _)
 
-/-- **The numbers of the steps D–E for a small `c_A`** (Core, `lem:activity-term`, the proof): for
-`0 < c_A ≤ activityThreshold γ_f C_B N`, `M ≥ 1`, `η = c_A M⁻⁴` and `α = (8c_dom + 1)η`, the
-exponent `α` of the integrand is at most `γ_f/8`, the exponent of the Gaussian integral over `X` is
-at most `1/4`, and the rate per dimension, times the bound `8M⁴N` of the number of dimensions per
-cube, is at most `1`. -/
-theorem smallness_of_le_activityThreshold {cA M : ℝ} (hγ : 0 < γf) (hN : 0 ≤ N) (hcA : 0 < cA)
-    (h : cA ≤ activityThreshold γf CB N) (hM : 1 ≤ M) :
-    (8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) ≤ γf / 8 ∧
-    2 * (((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) + cA / M ^ 4 / 2) / (γf / 4) ^ 2) * CB ^ 2 +
-      (2 * (((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) + cA / M ^ 4 / 2) / (γf / 4) ^ 2) +
-        1 / (γf / 4)) * (cA / M ^ 4) ^ 2 ≤ 1 / 4 ∧
-    condRate γf ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4)) (cA / M ^ 4) CB * (8 * M ^ 4 * N) ≤
-      1 := by
+/-- **The smallness condition for a small `c_A`** (Core, `lem:activity-term`, the proof, step E):
+for `0 < c_A ≤ activityThreshold γ_f C_B N`, `M ≥ 1`, `η = c_A M⁻⁴` and `α = (8c_dom + 1)η`, the
+exponent `α` of the integrand is at most `γ_f/8`, and the exponent of the Gaussian integral over
+`X` is at most `1/4`. -/
+theorem isCondSmall_of_le_activityThreshold {cA M : ℝ} (hγ : 0 < γf) (hCB : 0 ≤ CB)
+    (hcA : 0 < cA) (h : cA ≤ activityThreshold γf CB N) (hM : 1 ≤ M) :
+    IsCondSmall γf ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4)) (cA / M ^ 4) CB := by
   have hD := PolymerGrid.D7_pos
-  obtain ⟨⟨h1, h2⟩, h3, h4⟩ := by simpa only [activityThreshold, le_min_iff] using h
+  obtain ⟨⟨h1, h2⟩, h3, -⟩ := by simpa only [activityThreshold, le_min_iff] using h
   have hA₀ : 0 < 8 * PolymerGrid.D7 + 1 := by positivity
   generalize 8 * PolymerGrid.D7 + 1 = A₀ at *
-  have hM4 : 1 ≤ M ^ 4 := one_le_pow₀ hM
   have hK₀ : 0 ≤ condRate γf A₀ 1 CB := condRate_nonneg hγ.le hA₀.le zero_le_one
   have hδ : 0 < cA / M ^ 4 := by positivity
-  have hδcA : cA / M ^ 4 ≤ cA := div_le_self hcA.le hM4
-  have hδM : cA / M ^ 4 * M ^ 4 = cA := div_mul_cancel₀ _ (by positivity)
+  have hδcA : cA / M ^ 4 ≤ cA := div_le_self hcA.le (one_le_pow₀ hM)
   generalize cA / M ^ 4 = δ at *
-  have hrate := condRate_le_mul (CB := CB) hγ hA₀.le hδ.le (hδcA.trans h1)
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨⟨hγ, hδ.le, hCB, by positivity, ?_⟩, ?_⟩
   · rw [le_div_iff₀ (by positivity)] at h2
     nlinarith [mul_le_mul_of_nonneg_left hδcA hA₀.le]
   · have h5 : condRate γf A₀ 1 CB * δ ≤ 1 := by
       rw [le_div_iff₀ (by positivity)] at h3
       nlinarith [mul_le_mul_of_nonneg_left hδcA hK₀]
     have h6 : 0 ≤ (A₀ * δ + δ) / (γf / 4) := by positivity
-    have h7 := hrate.trans h5
+    have h7 := (condRate_le_mul (CB := CB) hγ hA₀.le hδ.le (hδcA.trans h1)).trans h5
     rw [condRate] at h7
     linarith
-  · rw [le_div_iff₀ (by positivity)] at h4
-    calc condRate γf (A₀ * δ) δ CB * (8 * M ^ 4 * N)
-        ≤ condRate γf A₀ 1 CB * δ * (8 * M ^ 4 * N) := by gcongr
-      _ = cA * (8 * condRate γf A₀ 1 CB * N) := by rw [← hδM]; ring
-      _ ≤ 1 := by linarith
+
+/-- **The rate per cube for a small `c_A`** (Core, `lem:activity-term`, the proof, step E: "the
+product of the last two factors is at most `e^{#(Z₀)}`"): with the numbers of
+`isCondSmall_of_le_activityThreshold`, the rate per dimension, times the bound `8M⁴N` of the number
+of dimensions per cube, is at most `1`. -/
+theorem condRate_mul_le_one_of_le_activityThreshold {cA M : ℝ} (hγ : 0 < γf) (hN : 0 ≤ N)
+    (hcA : 0 < cA) (h : cA ≤ activityThreshold γf CB N) (hM : 1 ≤ M) :
+    condRate γf ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4)) (cA / M ^ 4) CB * (8 * M ^ 4 * N) ≤
+      1 := by
+  have hD := PolymerGrid.D7_pos
+  obtain ⟨⟨h1, -⟩, -, h4⟩ := by simpa only [activityThreshold, le_min_iff] using h
+  have hA₀ : 0 < 8 * PolymerGrid.D7 + 1 := by positivity
+  generalize 8 * PolymerGrid.D7 + 1 = A₀ at *
+  have hK₀ : 0 ≤ condRate γf A₀ 1 CB := condRate_nonneg hγ.le hA₀.le zero_le_one
+  have hδcA : cA / M ^ 4 ≤ cA := div_le_self hcA.le (one_le_pow₀ hM)
+  have hδM : cA / M ^ 4 * M ^ 4 = cA := div_mul_cancel₀ _ (by positivity)
+  have hrate := condRate_le_mul (CB := CB) hγ hA₀.le (by positivity) (hδcA.trans h1)
+  rw [le_div_iff₀ (by positivity)] at h4
+  calc condRate γf (A₀ * (cA / M ^ 4)) (cA / M ^ 4) CB * (8 * M ^ 4 * N)
+      ≤ condRate γf A₀ 1 CB * (cA / M ^ 4) * (8 * M ^ 4 * N) := by gcongr
+    _ = cA / M ^ 4 * M ^ 4 * (8 * condRate γf A₀ 1 CB * N) := by ring
+    _ ≤ 1 := by rw [hδM]; linarith
 
 end Numbers
 
@@ -205,38 +219,26 @@ variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteD
   [∀ G, BorelSpace (E G)] [NormedAddCommGroup E'] [NormedSpace ℂ E'] {n : ℕ} [NeZero n]
   {g G : CubeGrid n} {K : FluctuationGeometry T ι 𝔊 g.Idx} {D : FluctuationData T F P ι 𝔊 E}
   {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F} {𝓛 : Set P} {c : FibrePairing F W}
-  {γf CB κ E₀ εV t κ₁ δI M Xsup K𝔠 cA CA r d : ℝ} {a : P → (T → F) × (T → F)}
+  {γf CB κ E₀ εV t κ₁ δI M Xsup K𝔠 cA CA r : ℝ} {a : P → (T → F) × (T → F)}
   {O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W} {Z₀ : Finset g.Idx}
   {σ : Finset G.Idx} {𝒟 : Finset ι} {𝔠 : (T → F) → ℂ}
 
 omit [Fintype ι] [Fintype 𝔊] in
 /-- **The function `f(Z₀; s)` of a holomorphic family of integrands is holomorphic in `(s, λ)`**
 (Core, `lem:activity-term`, the proof), on the polydisc of `σ` times an open set `𝓛`: for operators
-with the bounds of the walk expansions, a mean `a(λ)` which is bounded with a holomorphic complex
-extension, and integrands `‖Φ_λ(A)‖ ≤ V e^{α‖A‖²/2}` on the fields on `S₀`, holomorphic in `λ`.  The
-projection to the coordinates in `σ` and in the centre is a retraction onto the polydisc. -/
-theorem IsActivityOperators.differentiableOn_paramIntegral {η α V : ℝ} {Φ : P → (T → F) → E'}
-    (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf η CB) (h𝓛 : IsOpen 𝓛) (hγ : 0 < γf) (hη : 0 ≤ η)
-    (hCB : 0 ≤ CB) (hα : 0 ≤ α) (hαγ : α ≤ γf / 8)
-    (hϱ : 2 * ((α + η / 2) / (γf / 4) ^ 2) * CB ^ 2 +
-      (2 * ((α + η / 2) / (γf / 4) ^ 2) + 1 / (γf / 4)) * η ^ 2 ≤ 1 / 4)
-    (ha : DifferentiableOn ℂ (fun l ↦ c.fieldIncl (a l).1 + Complex.I • c.fieldIncl (a l).2) 𝓛)
-    (had : ∀ l ∈ 𝓛, ‖WithLp.toLp 2 ((K.bondsIn Z₀).restrict (a l).1)‖ +
-      ‖WithLp.toLp 2 ((K.bondsIn Z₀).restrict (a l).2)‖ ≤ d)
-    (hΦ : ∀ A, DifferentiableOn ℂ (fun l ↦ Φ l A) 𝓛)
-    (hΦm : ∀ l ∈ 𝓛, AEStronglyMeasurable
-      (fun A : K.bondsIn Z₀ → F ↦ Φ l (extendByZero ℝ F (↑) A)) volume)
-    (hΦb : ∀ l ∈ 𝓛, ∀ A : K.bondsIn Z₀ → F,
-      ‖Φ l (extendByZero ℝ F (↑) A)‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2)) :
+with the bounds of the walk expansions, and a mean `a(λ)` and integrands `Φ_λ` which are holomorphic
+families on the fields on `S₀` (`IsHolomorphicMean`, `IsHolomorphicIntegrand`).  The projection to
+the coordinates in `σ` and in the centre is a retraction onto the polydisc. -/
+theorem IsActivityOperators.differentiableOn_paramIntegral {η α : ℝ} {Φ : P → (T → F) → E'}
+    (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf η CB) (h𝓛 : IsOpen 𝓛)
+    (hn : IsCondSmall γf α η CB)
+    (ha : ConditioningOperators.IsHolomorphicMean c 𝓛 fun l ↦
+      ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2))
+    (hΦ : ConditioningOperators.IsHolomorphicIntegrand 𝓛 α
+      fun l (A : K.bondsIn Z₀ → F) ↦ Φ l (extendByZero ℝ F (↑) A)) :
     DifferentiableOn ℂ (fun p ↦ paramIntegral K c (O p.2) (a p.2) Z₀ (Φ p.2) p.1)
       (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) := by
   have hsnd : Set.MapsTo Prod.snd (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) 𝓛 := fun p hp ↦ hp.2
-  have hres : DifferentiableOn ℂ (fun p : (G.Idx → ℂ) × P ↦
-      c.fieldIncl ((K.bondsIn Z₀).restrict (a p.2).1) +
-        Complex.I • c.fieldIncl ((K.bondsIn Z₀).restrict (a p.2).2))
-      (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛) :=
-    differentiableOn_pi.2 fun b ↦ differentiableOn_pi.1
-      (ha.comp differentiableOn_snd hsnd) (b : T)
   let π : (G.Idx → ℂ) × P → (G.Idx → ℂ) × P :=
     fun p ↦ (restrictBonds ℂ ℂ (σ ∪ CubeGrid.activityCentre g G Z₀) p.1, p.2)
   have hπ : Differentiable ℂ π :=
@@ -245,16 +247,9 @@ theorem IsActivityOperators.differentiableOn_paramIntegral {η α V : ℝ} {Φ :
     (CubeGrid.isOpen_restrictBonds_preimage_activityPolydisc g Z₀ σ _).prod h𝓛
   have hπU : ∀ p ∈ CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛, π p = p := fun p hp ↦
     Prod.ext (CubeGrid.restrictBonds_eq_self_of_mem_activityPolydisc hp.1) rfl
-  -- the mean and the integrand on the bonds of `Z₀`, as functions of `(s, λ)`
-  let aS : (G.Idx → ℂ) × P → (K.bondsIn Z₀ → F) × (K.bondsIn Z₀ → F) := fun p ↦
-    ((K.bondsIn Z₀).restrict (a p.2).1, (K.bondsIn Z₀).restrict (a p.2).2)
-  let ΦS : (G.Idx → ℂ) × P → (K.bondsIn Z₀ → F) → E' := fun p A ↦ Φ p.2 (extendByZero ℝ F (↑) A)
-  have h := ConditioningOperators.IsWalkBoundedOn.differentiableOn_condIntegral_of_retraction
-    (c := c) (S₀ := K.bondsIn Z₀) (O := fun p : (G.Idx → ℂ) × P ↦ O p.2 Z₀ p.1) (d := d) (V := V)
-    (a := aS) (Φ := ΦS) hO hπ hπo hπU hγ hη hCB hα hαγ hϱ hres (fun p hp ↦ had p.2 hp.2)
-    (fun A ↦ (hΦ _).comp differentiableOn_snd hsnd) (fun p hp ↦ hΦm p.2 hp.2)
-    (fun p hp ↦ hΦb p.2 hp.2)
-  exact h
+  exact ConditioningOperators.IsWalkBoundedOn.differentiableOn_condIntegral_of_retraction
+    (c := c) (S₀ := K.bondsIn Z₀) (O := fun p : (G.Idx → ℂ) × P ↦ O p.2 Z₀ p.1) hO hπ hπo hπU hn
+    (ha.comp differentiableOn_snd hsnd) (hΦ.comp differentiableOn_snd hsnd)
 
 omit [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] [Fintype T] [DecidableEq T] in
 /-- The Euclidean norm of a field on `S₀` is the sum over `S₀` of the squares of its extension by
@@ -285,16 +280,16 @@ private theorem norm_factorTerm_extendByZero_sub_le {μ : T → F}
   rwa [FluctuationData.factorTerm_def, FluctuationData.mayerTerm_shift] at h
 
 /-- **The terms of the activities with a mean** (Core, `lem:activity-term`, the proof, steps D–E,
-and `lem:data-mean`(iii)).  Let `a(λ) = (μ(λ), μ'(λ))` be a mean, bounded and with a holomorphic
-complex extension on the bonds of `Z₀ ⊇ Y₀(𝐃)`, `‖μ'(λ)‖² ≤ r` there, and let the setting of
+and `lem:data-mean`(iii)).  Let `a(λ) = (μ(λ), μ'(λ))` be a mean, a holomorphic family on the bonds
+of `Z₀ ⊇ Y₀(𝐃)`, `‖μ'(λ)‖² ≤ r` there, and let the setting of
 `lem:activity-term` hold for the data and the factor `𝔠`, and for the data shifted by `1_{S₀}μ(λ)`
 and the factor `𝔠(· - 1_{S₀}μ(λ))`, `λ ∈ 𝓛`.  For `c_A` at most `activityThreshold` and operators
 with the bounds of the walk expansions, `η = c_A M⁻⁴`, the term `f_{𝐃,P,𝔠}` with the mean is
 defined, holomorphic in `(s, λ)`, and at most `e^{ϱ r}` times the bound of
 `eq:activity-term-general`, with `ϱ = meanRate γ_f (8c_dom + 1) 1 C_B` independent of `c_A`. -/
-theorem isFactorTermBoundedOn_of_shift (hγ : 0 < γf) (hCB : 0 ≤ CB)
+theorem IsActivitySetting.isFactorTermBoundedOn_of_shift
+    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hγ : 0 < γf) (hCB : 0 ≤ CB)
     (hcA : cA ≤ activityThreshold γf CB (finrank ℝ F))
-    (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hSμ : ∀ l ∈ 𝓛, IsActivitySetting K (D.shift (restrictBonds ℝ F (K.bondsIn Z₀) (a l).1)) m ν
       𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (h𝔠 : K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 4) K𝔠 𝔠)
@@ -302,9 +297,8 @@ theorem isFactorTermBoundedOn_of_shift (hγ : 0 < γf) (hCB : 0 ≤ CB)
       fun A ↦ 𝔠 (A - restrictBonds ℝ F (K.bondsIn Z₀) (a l).1))
     (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀)
     (hO : IsActivityOperators c K O Z₀ σ κ₁ 𝓛 γf (cA / M ^ 4) CB)
-    (ha : DifferentiableOn ℂ (fun l ↦ c.fieldIncl (a l).1 + Complex.I • c.fieldIncl (a l).2) 𝓛)
-    (had : ∀ l ∈ 𝓛, ‖WithLp.toLp 2 ((K.bondsIn Z₀).restrict (a l).1)‖ +
-      ‖WithLp.toLp 2 ((K.bondsIn Z₀).restrict (a l).2)‖ ≤ d)
+    (ha : ConditioningOperators.IsHolomorphicMean c 𝓛 fun l ↦
+      ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2))
     (har : ∀ l ∈ 𝓛, ‖WithLp.toLp 2 ((K.bondsIn Z₀).restrict (a l).2)‖ ^ 2 ≤ r) :
     D.IsFactorTermBoundedOn K m c O a 𝔠 𝒟 Z₀ (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
       (Real.exp (meanRate γf (8 * PolymerGrid.D7 + 1) 1 CB * r) *
@@ -316,8 +310,8 @@ theorem isFactorTermBoundedOn_of_shift (hγ : 0 < γf) (hCB : 0 ≤ CB)
   have hδ1 : cA / M ^ 4 ≤ 1 :=
     (div_le_self hcA0.le (one_le_pow₀ hM)).trans (hcA.trans activityThreshold_le_one)
   have hα : 0 ≤ (8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) := by positivity
-  obtain ⟨hαγ, hϱ, hrate⟩ :=
-    smallness_of_le_activityThreshold hγ (Nat.cast_nonneg _) hcA0 hcA hM
+  have hn := isCondSmall_of_le_activityThreshold hγ hCB hcA0 hcA hM
+  have hrate := condRate_mul_le_one_of_le_activityThreshold hγ (Nat.cast_nonneg _) hcA0 hcA hM
   -- the integrand in the original field
   have hΦ : ∀ l ∈ 𝓛, ∀ A : K.bondsIn Z₀ → F,
       ‖D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)‖ ≤
@@ -331,17 +325,19 @@ theorem isFactorTermBoundedOn_of_shift (hγ : 0 < γf) (hCB : 0 ≤ CB)
     ((hS.isData.stronglyMeasurable_factorTerm m hl h𝔠.measurable 𝒟).comp_measurable
       (extendByZero ℝ F ((↑) : K.bondsIn Z₀ → T)).continuous.measurable).aestronglyMeasurable
   refine ⟨fun s l hp ↦ ?_, ?_, fun s l hp ↦ ?_⟩
-  · exact ConditioningOperators.IsWalkBoundedOn.isCondIntegrable hO hγ hδ.le hCB hα hαγ hϱ hp
-      (hΦm l hp.2) (hΦ l hp.2) _
-  · exact hO.differentiableOn_paramIntegral (Φ := fun l ↦ D.factorTerm m l 𝔠 𝒟) hS.isOpen hγ
-      hδ.le hCB hα hαγ hϱ ha had (fun A ↦ hS.differentiableOn_factorTerm h𝔠 A) hΦm hΦ
+  · exact ConditioningOperators.IsWalkBoundedOn.isCondIntegrable hO hn hp (hΦm l hp.2)
+      (hΦ l hp.2) _
+  · exact hO.differentiableOn_paramIntegral (Φ := fun l ↦ D.factorTerm m l 𝔠 𝒟) hS.isOpen hn ha
+      { differentiableOn A := hS.differentiableOn_factorTerm h𝔠 _
+        aestronglyMeasurable := hΦm
+        exists_norm_le l _ := ⟨_, eventually_nhdsWithin_of_forall hΦ⟩ }
   · have h := norm_factorTerm_extendByZero_sub_le (hSμ l hp.2) (h𝔠μ l hp.2) hZ₀ hp.2
     let aS : (K.bondsIn Z₀ → F) × (K.bondsIn Z₀ → F) :=
       ((K.bondsIn Z₀).restrict (a l).1, (K.bondsIn Z₀).restrict (a l).2)
     let ΦS : (K.bondsIn Z₀ → F) → E' := fun A ↦ D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)
     refine (ConditioningOperators.IsWalkBoundedOn.norm_condIntegral_le (c := c)
       (S₀ := K.bondsIn Z₀) (O := fun p : (G.Idx → ℂ) × P ↦ O p.2 Z₀ p.1) (x := (s, l))
-      (Φ := ΦS) hO hγ hδ.le hCB hα hαγ hϱ hp aS h).trans ?_
+      (Φ := ΦS) hO hn hp aS h).trans ?_
     have hW : 0 ≤ activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA := by
       simpa using (norm_nonneg _).trans (hΦ l hp.2 0)
     rw [activityBound_eq_mul_exp K 𝒟 Z₀, mul_comm (Real.exp (_ * r))]
@@ -368,17 +364,18 @@ variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteD
 
 /-- **`lem:activity-term`, steps D–E** (Core), with the threshold of `c_A`: every positive `c_A` at
 most `activityThreshold γ_f |C_B| (dim 𝔤)` and every `C_A ≥ 2` have the property of the lemma.  It
-is `isFactorTermBoundedOn_of_shift` without a mean. -/
+is `IsActivitySetting.isFactorTermBoundedOn_of_shift` without a mean. -/
 theorem isActivityTermConstants_of_le_activityThreshold (hγ : 0 < γf) (hcA : 0 < cA)
     (hcA₀ : cA ≤ activityThreshold γf |CB| (finrank ℝ F)) (hCA : 2 ≤ CA) :
     IsActivityTermConstants.{u} c γf CB cA CA := by
   refine ⟨hcA, hcA₀.trans activityThreshold_le_one, hCA, ?_⟩
   intro T ι 𝔊 P E' E _ _ _ _ _ _ _ _ _ _ _ _ _ n _ g G K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup K𝔠 O Z₀
     σ 𝒟 B 𝔠 hS _ hZ _ _ hO h𝔠
-  have h := isFactorTermBoundedOn_of_shift (a := 0) (r := 0) (d := 0) hγ (abs_nonneg CB) hcA₀ hS
+  have h := hS.isFactorTermBoundedOn_of_shift (a := 0) (r := 0) hγ (abs_nonneg CB) hcA₀
     (fun l _ ↦ by simpa using hS) h𝔠 (fun l _ ↦ by simpa using h𝔠)
     (hZ ▸ K.baseUnion_subset_pairUnion 𝒟 B) (hO.mono_consts le_rfl le_rfl (le_abs_self CB))
-    (by simp) (fun l _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
+    ⟨by simp [Pi.zero_def, Finset.restrict_def],
+      fun l _ ↦ ⟨0, by simp [Pi.zero_def, Finset.restrict_def]⟩⟩
     (fun l _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
   simpa using h
 
@@ -461,11 +458,13 @@ theorem exists_isMeanTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 <
     (A := (K.bondsIn Z₀).restrict (a l).1) fun b ↦ hν (hS.isMean.re_le l hl b)
   have him := fun l (hl : l ∈ 𝓛) ↦ norm_toLp_sq_le_card_mul (S₀ := K.bondsIn Z₀)
     (A := (K.bondsIn Z₀).restrict (a l).2) fun b ↦ hν (hS.isMean.im_le l hl b)
-  have h := isFactorTermBoundedOn_of_shift (r := 8 * M ^ 4 * #Z₀ * (|Cν| * ηm) ^ 2) hγ
-    (abs_nonneg CB) hcA₀ hS0 (fun l hl ↦ hS.isActivitySetting_shift _ (hμ l hl))
+  have h := hS0.isFactorTermBoundedOn_of_shift (r := 8 * M ^ 4 * #Z₀ * (|Cν| * ηm) ^ 2) hγ
+    (abs_nonneg CB) hcA₀ (fun l hl ↦ hS.isActivitySetting_shift _ (hμ l hl))
     (by simpa using h𝔠 0 h0) (fun l hl ↦ h𝔠 _ (hμ l hl)) (hZ ▸ K.baseUnion_subset_pairUnion 𝒟 B)
-    (hO.mono_consts le_rfl le_rfl (le_abs_self CB)) hS.isMean.differentiableOn
-    (fun l hl ↦ add_le_add (Real.le_sqrt_of_sq_le (hre l hl)) (Real.le_sqrt_of_sq_le (him l hl)))
+    (hO.mono_consts le_rfl le_rfl (le_abs_self CB))
+    ⟨differentiableOn_pi.2 fun b ↦ differentiableOn_pi.1 hS.isMean.differentiableOn b,
+      fun _ _ ↦ ⟨_, eventually_nhdsWithin_of_forall fun l hl ↦ add_le_add
+        (Real.le_sqrt_of_sq_le (hre l hl)) (Real.le_sqrt_of_sq_le (him l hl))⟩⟩
     fun l hl ↦ (him l hl).trans
       (mul_le_mul_of_nonneg_right (hS0.isBondBounded Z₀) (sq_nonneg _))
   convert h using 3
