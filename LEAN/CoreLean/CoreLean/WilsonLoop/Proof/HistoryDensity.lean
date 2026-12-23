@@ -1,8 +1,8 @@
 import CoreLean.WilsonLoop.Core.AveragedData
 import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.ComponentLocality
+import CoreLean.WilsonLoop.Core.RIntegratedComplexIntegral
 import CoreLean.WilsonLoop.Core.RIntegratedHistory
-import CoreLean.WilsonLoop.Core.RIntegratedIntegral
 import CoreLean.WilsonLoop.Core.ROperationForm
 import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 import CoreLean.WilsonLoop.Core.StepComponentForm
@@ -721,11 +721,11 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   -- and at the fields of its history set the tests of these regions pass (`def:history`(iii)(c)).
   have _ := @DensityTerm.ComponentForm.ROperationData.integral_rIntegrand_smul_of_isBigO.{0}
   have _ := @DensityTerm.ComponentForm.ROperationData.operationTestsPass_rCoreTerm
-  -- Its integrals are those of the part of the operation (`complexIntegral` of `rOperationTerm`,
-  -- planned): the new field on the boxes and the old fields are independent, and the laws of the
-  -- boxes have the densities `w^r_X/𝒩^r_X` (`lem:box-slice`).
-  have _ := @DensityTerm.ComponentForm.ROperationData.map_restrict_oldPoint
-  have _ := @Label.integral_boxResampleKernelProd.{0}
+  -- Its integrals are those of the part of the operation (`lem:r-integrals`), and it is integrable:
+  -- the new field on the boxes and the old fields are independent, and the laws of the boxes have
+  -- the densities `w^r_X/𝒩^r_X` (`lem:box-slice`).
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.complexIntegral_rCoreTerm.{0}
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.integrable_rIntegrand
   -- It is positive, and it carries a bounded factor ([WL], `eq:carried-step`).
   have _ := @DensityTerm.ComponentForm.ROperationData.isPositive_rIntegratedTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.measurable_rCarried
