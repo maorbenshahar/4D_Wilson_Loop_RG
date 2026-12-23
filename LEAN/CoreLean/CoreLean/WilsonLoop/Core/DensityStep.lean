@@ -588,6 +588,14 @@ structure IsConstruction (δ : ℕ → ℝ) : Prop where
   components (Core `def:density`(iv), `lem:step-term`). -/
   stateLocal : ∀ i, (σ.componentForm i).StateLocal
 
+/-- **The supports of the construction contain the boundary hull** required by
+`prop:boundary-change` at every order. -/
+theorem IsConstruction.containsBoundaryHull {σ : ϱ.StepData c hk} {δ : ℕ → ℝ}
+    (hσ : σ.IsConstruction δ) (i : ϱ.Index) (Ω : (ϱ.term i).label.newRegions hk) :
+    (σ.setting i).ContainsBoundaryHull Ω := by
+  rw [(σ.setting i).containsBoundaryHull_iff, hσ.support_eq]
+  exact (ϱ.term i).label.boundaryHull_subset_stepSupport Ω
+
 /-- **At the order `0` the support of the region `Ω₁ = ∅` is empty**
 (`Label.stepSupport_zero_eq_empty`), for all step data of the construction: the step reads nothing
 of the field `V₀` at the region of the fields none of whose tests need pass. -/
@@ -874,8 +882,7 @@ theorem IsDensity.stepData_hyp {S : DensitySpaces N C} (hϱ : ϱ.IsDensity c S)
     (hΦu : ∀ i, (σ.componentForm i).IsStepGaugeInvariant c hk) :
     σ.Hyp :=
   hσ.hyp (fun i ↦ ⟨hϱ.exists_norm_reducedIntegrand_le i, ⟨B, hB, by rwa [hσ.ε_eq i]⟩,
-      fun Ω ↦ ((ϱ.term i).label.boundaryHull_subset_stepSupport Ω).trans
-        (hσ.support_eq i Ω).superset, hϑ⟩)
+      hσ.containsBoundaryHull i, hϑ⟩)
     (fun i ↦ (hϱ.term i).hasHistorySupport) hint hΦu (fun i ↦ (hϱ.term i).hasHistory_of_mem) hH hδ
 
 /-- **`T ϱ_n` is the image of `ϱ_n` under the average, for a density of the Core** (Core,

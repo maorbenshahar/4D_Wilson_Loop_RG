@@ -560,6 +560,19 @@ construction satisfy it (`Label.boundaryHull_subset_stepSupport`). -/
 def ContainsBoundaryHull (Ω : ℓ.newRegions hk) : Prop :=
   ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites
 
+theorem containsBoundaryHull_iff (Ω : ℓ.newRegions hk) :
+    T.ContainsBoundaryHull Ω ↔ ℓ.boundaryHull T.hLR Ω ⊆ (T.W Ω).sites :=
+  Iff.rfl
+
+/-- At order zero the boundary clause of `prop:boundary-change` follows from the inclusion
+of the enlarged region in the support required by `lem:old-tests`. -/
+theorem containsBoundaryHull_of_ord_zero (hn : n = 0) (Ω : ℓ.newRegions hk) :
+    T.ContainsBoundaryHull Ω := by
+  let σ : ℓ.StepChoice hk := ⟨Ω, ∅, empty_subset _, ∅⟩
+  rw [T.containsBoundaryHull_iff, Label.boundaryHull_subset_iff]
+  · omega
+  · exact (T.oldTestsParams σ).enlarge_subset
+
 /-- **The hypotheses of `prop:boundary-change` on the parameters in the setting** (Core,
 `lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
 ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with the
@@ -569,7 +582,7 @@ theorem boundaryChangeParams {B : BoundaryChangeConstants} (hN : H.BoundaryChang
     (σ : ℓ.StepChoice hk) (hΛ : T.ContainsBoundaryHull σ.region) :
     H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
   { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with
-    boundaryHull_subset := hΛ }
+    boundaryHull_subset := (T.containsBoundaryHull_iff σ.region).1 hΛ }
 
 /-- **The step of the fibre of `(W, V^{out}_n)`** (Core, the proof of `lem:step-term`, "The change
 of variables"): the step of `prop:boundary-change` at a choice `σ` and the reference field of the
