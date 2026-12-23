@@ -19,6 +19,9 @@ We use `LinearMap.blockFormInverse`, `LinearMap.constrainedMinimiser` and
   perturbation vanishes at the origin.
 * `LinearMap.fderiv_fderiv_blockFormInverse_sub_apply` gives the mixed second variation.
   It includes both orders of the two directions through the constrained covariance.
+* `LinearMap.fderiv_blockFormInverse_sub` and `LinearMap.fderiv_fderiv_blockFormInverse_sub` state
+  this for the expansion as one function of the parameter, whose quadratic term may contain any
+  perturbation with the same first derivative.
 
 ## Implementation notes
 
@@ -147,5 +150,85 @@ theorem fderiv_fderiv_blockFormInverse_sub_apply
   simpa only [toContinuousLinearMap_adjoint_constrainedMinimiser hsym.self_of_nhds,
     toContinuousLinearMap_constrainedMinimiser, toContinuousLinearMap_blockFormInverse,
     toContinuousLinearMap_constrainedCovariance, map_sub] using h'
+
+/-! ### The expansion as a function of the parameter -/
+
+section Expansion
+
+variable {K₀ : X → E →ₗ[ℝ] E}
+
+/-- **The constrained inverse and its expansion have the same first derivative** (Supplement
+`S-eq:top-expansion`), with the operators of the quadratic term frozen at zero and any perturbation
+`K₀` with `K₀ 0 = 0` in it. -/
+theorem fderiv_blockFormInverse_sub
+    (hT : ContDiffAt ℝ 1 (fun b ↦ clm (T b)) 0)
+    (hQ : ContDiffAt ℝ 1 (fun b ↦ clm (Q b)) 0)
+    (hK : ContDiffAt ℝ 1 (fun b ↦ clm (K b)) 0)
+    (hK₀ : ContDiffAt ℝ 1 (fun b ↦ clm (K₀ b)) 0)
+    (hu : IsUnit (T 0)) (hs : IsUnit ((T 0).averageCovariance (Q 0)))
+    (hsym : ∀ᶠ b in 𝓝 0, (T b).IsSymmetric) (h0 : K 0 = 0) (h0' : K₀ 0 = 0) :
+    fderiv ℝ (fun b ↦ clm ((T b - K b).blockFormInverse (Q b))) 0 =
+      fderiv ℝ (fun b ↦ clm ((T b).blockFormInverse (Q b)) -
+        clm ((T b).constrainedMinimiser (Q b)).adjoint ∘L clm (K b) ∘L
+          clm ((T b).constrainedMinimiser (Q b)) -
+        (clm ((T 0).constrainedMinimiser (Q 0)).adjoint ∘L clm (K₀ b)) ∘L
+          clm ((T 0).constrainedCovariance (Q 0)) ∘L clm (K₀ b) ∘L
+            clm ((T 0).constrainedMinimiser (Q 0))) 0 := by
+  have hS := (hT.linearMap_blockFormInverse hQ hu hs).differentiableAt one_ne_zero
+  have hH := (hT.linearMap_constrainedMinimiser hQ hu hs).differentiableAt one_ne_zero
+  have hL : DifferentiableAt ℝ (fun b ↦ clm ((T b).constrainedMinimiser (Q b)).adjoint) 0 :=
+    (hT.linearMap_constrainedMinimiser hQ hu hs).adjoint.differentiableAt one_ne_zero
+  have hk := hK.differentiableAt one_ne_zero
+  have hk₀ := hK₀.differentiableAt one_ne_zero
+  have hA := (differentiableAt_const
+    (clm ((T 0).constrainedMinimiser (Q 0)).adjoint)).clm_comp hk₀
+  have hD := (differentiableAt_const (clm ((T 0).constrainedCovariance (Q 0)))).clm_comp
+    (hk₀.clm_comp (differentiableAt_const (clm ((T 0).constrainedMinimiser (Q 0)))))
+  refine ContinuousLinearMap.ext fun u ↦ ?_
+  rw [fderiv_blockFormInverse_sub_apply hT hQ hK hu hs hsym h0,
+    fderiv_fun_sub (hS.fun_sub (hL.clm_comp (hk.clm_comp hH))) (hA.clm_comp hD),
+    fderiv_clm_comp hA hD, fderiv_fun_sub hS (hL.clm_comp (hk.clm_comp hH)),
+    fderiv_clm_comp hL (hk.clm_comp hH), fderiv_clm_comp hk hH]
+  simp [h0, h0', ContinuousLinearMap.compL_apply]
+
+/-- **The constrained inverse and its expansion have the same second derivative** (Supplement
+`S-eq:top-expansion`), with the operators of the quadratic term frozen at zero.  The perturbation
+`K₀` in it need only have the value and the first derivative of `K` at zero. -/
+theorem fderiv_fderiv_blockFormInverse_sub
+    (hT : ContDiffAt ℝ 2 (fun b ↦ clm (T b)) 0)
+    (hQ : ContDiffAt ℝ 2 (fun b ↦ clm (Q b)) 0)
+    (hK : ContDiffAt ℝ 2 (fun b ↦ clm (K b)) 0)
+    (hK₀ : ContDiffAt ℝ 2 (fun b ↦ clm (K₀ b)) 0)
+    (hu : IsUnit (T 0)) (hs : IsUnit ((T 0).averageCovariance (Q 0)))
+    (hsym : ∀ᶠ b in 𝓝 0, (T b).IsSymmetric) (h0 : K 0 = 0) (h0' : K₀ 0 = 0)
+    (h1 : fderiv ℝ (fun b ↦ clm (K₀ b)) 0 = fderiv ℝ (fun b ↦ clm (K b)) 0) :
+    fderiv ℝ (fderiv ℝ fun b ↦ clm ((T b - K b).blockFormInverse (Q b))) 0 =
+      fderiv ℝ (fderiv ℝ fun b ↦ clm ((T b).blockFormInverse (Q b)) -
+        clm ((T b).constrainedMinimiser (Q b)).adjoint ∘L clm (K b) ∘L
+          clm ((T b).constrainedMinimiser (Q b)) -
+        (clm ((T 0).constrainedMinimiser (Q 0)).adjoint ∘L clm (K₀ b)) ∘L
+          clm ((T 0).constrainedCovariance (Q 0)) ∘L clm (K₀ b) ∘L
+            clm ((T 0).constrainedMinimiser (Q 0))) 0 := by
+  have hL : ContDiffAt ℝ 2 (fun b ↦ clm ((T b).constrainedMinimiser (Q b)).adjoint) 0 :=
+    (hT.linearMap_constrainedMinimiser hQ hu hs).adjoint
+  have hB := (hT.linearMap_blockFormInverse hQ hu hs).sub
+    (hL.clm_comp (hK.clm_comp (hT.linearMap_constrainedMinimiser hQ hu hs)))
+  have hA : ContDiffAt ℝ 2 (fun b ↦
+      clm ((T 0).constrainedMinimiser (Q 0)).adjoint ∘L clm (K₀ b)) 0 :=
+    contDiffAt_const.clm_comp hK₀
+  have hD₁ : ContDiffAt ℝ 2 (fun b ↦
+      clm (K₀ b) ∘L clm ((T 0).constrainedMinimiser (Q 0))) 0 := hK₀.clm_comp contDiffAt_const
+  have hD : ContDiffAt ℝ 2 (fun b ↦ clm ((T 0).constrainedCovariance (Q 0)) ∘L
+      clm (K₀ b) ∘L clm ((T 0).constrainedMinimiser (Q 0))) 0 := contDiffAt_const.clm_comp hD₁
+  have hK₀' := hK₀.differentiableAt (by simp)
+  refine ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun v ↦ ?_
+  rw [fderiv_fderiv_blockFormInverse_sub_apply hT hQ hK hu hs hsym h0,
+    fderiv_fderiv_sub hB (hA.clm_comp hD), _root_.sub_apply, _root_.sub_apply,
+    fderiv_fderiv_clm_comp_apply hA hD, fderiv_clm_comp (differentiableAt_const _) hK₀',
+    fderiv_clm_comp (differentiableAt_const _) (hD₁.differentiableAt (by simp)),
+    fderiv_clm_comp hK₀' (differentiableAt_const _), h1]
+  simp [h0', ContinuousLinearMap.compL_apply, ContinuousLinearMap.comp_assoc, sub_sub]
+
+end Expansion
 
 end LinearMap

@@ -490,6 +490,7 @@ import CoreLean.WilsonLoop.Core.LandauCriticalityMap
 import CoreLean.WilsonLoop.Core.LandauFamilyMap
 import CoreLean.WilsonLoop.Core.LandauFieldLinear
 import CoreLean.WilsonLoop.Core.LandauGaugeComponents
+import CoreLean.WilsonLoop.Core.LandauGaugeCorrection
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauGaugeUniqueness
 import CoreLean.WilsonLoop.Core.LandauKernelConditions
