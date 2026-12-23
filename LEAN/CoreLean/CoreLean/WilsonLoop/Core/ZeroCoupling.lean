@@ -59,6 +59,8 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_regime_iff`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.regime_neBot`: what `∀ᶠ P in regime G L` says, and the
   existence of settings (`exists_isMinimalOrbit`).
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_of_minimiserThresholds`: the existence of settings
+  whose numbers of `thm:minimiser` are beyond given thresholds.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.admitsStep_chainScales`: every torus of the chain of a
   setting admits the step.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.fitsBlock_of_admitsStep`: on a torus of the chain which
@@ -566,35 +568,50 @@ theorem eventually_le_pow_e (Mc : ℕ) : ∀ᶠ P in regime G L, Mc ≤ L ^ P.e 
   eventually_regime_iff.2 ⟨1, one_pos, Mc, fun _ _ h ↦ h⟩
 
 variable (G) in
-/-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 49`: the
-numbers of `thm:minimiser` (`exists_isMinimalOrbit`), with `a^v_1` made small
-(`IsMinimalOrbit.mono`), a large block size and a large separation. -/
-theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
-    (regime G L).NeBot := by
+/-- **There are settings beyond given thresholds**, for a compact connected group and an odd
+`L ≥ 49`: with `eM₁ ≥ e₀`, `R₂ ≥ R₀` and `a^v_0 ≤ ā₀(eM₁, R₂)`, for floors `e₀`, `R₀` and a
+positive ceiling `ā₀` which may depend on the log radius, and then with `2 B₃ a^v_1 ≤ α` and
+`M_c ≤ L^e`.  The numbers of `thm:minimiser` are those of `exists_isMinimalOrbit` for these
+thresholds, with `a^v_1` made small (`IsMinimalOrbit.mono`), a large block size and a large
+separation. -/
+theorem exists_of_minimiserThresholds [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
+    (e₀ R₀ : ℝ → ℕ) {ā₀ : ℝ → ℕ → ℕ → ℝ} (hā₀ : ∀ r e R, 0 < ā₀ r e R) {α : ℝ} (hα : 0 < α)
+    (Mc : ℕ) :
+    ∃ P : ZeroCouplingSetting G L,
+      (e₀ P.r ≤ P.K.eM₁ ∧ R₀ P.r ≤ P.K.R₂ ∧ P.K.a₀v ≤ ā₀ P.r P.K.eM₁ P.K.R₂) ∧
+        2 * P.K.B₃ * P.K.a₁v ≤ α ∧ Mc ≤ L ^ P.e := by
   have h3 : 3 ≤ L := by omega
-  refine (hasBasis_regime G L).neBot_iff.2 fun {i} hi ↦ ?_
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
-  obtain ⟨K, -, -, -, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace h3 0 0
-    (fun _ _ ↦ 1) fun _ _ ↦ one_pos
+  obtain ⟨K, he, hR, ha₀, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace h3 (e₀ r)
+    (R₀ r) (ā₀ r) (hā₀ r)
   have hB : 0 < K.B₃ := K.B₃_pos
-  set a := min K.a₁v (i.1 / (2 * K.B₃))
+  set a := min K.a₁v (α / (2 * K.B₃))
   have ha : a ≤ K.a₁v := min_le_left _ _
   have hBa : K.B₃ * a ≤ K.B₃ * K.a₁v := mul_le_mul_of_nonneg_left ha hB.le
   let K' : MinimiserConstants G r L :=
     { K with
       a₁v := a
-      a₁v_pos := lt_min K.a₁v_pos (div_pos hi (by positivity))
+      a₁v_pos := lt_min K.a₁v_pos (div_pos hα (by positivity))
       two_mul_B₃_mul_a₁v_le := by linarith [K.two_mul_B₃_mul_a₁v_le]
       B₃_mul_a₁v_le_criticalMarginConst := hBa.trans K.B₃_mul_a₁v_le_criticalMarginConst }
-  have hpow : i.2 ≤ L ^ (K.eM₁ + i.2) :=
+  have hpow : Mc ≤ L ^ (K.eM₁ + Mc) :=
     (Nat.lt_pow_self (by omega)).le.trans (Nat.pow_le_pow_right (by omega) (by omega))
-  refine ⟨⟨hL, h49, r, hr, K', hK.mono le_rfl le_rfl rfl ha le_rfl, K.eM₁ + i.2, 27 + K.R₂,
-    by omega, Nat.le_add_right _ _, ?_⟩, ?_, hpow⟩
+  refine ⟨⟨hL, h49, r, hr, K', hK.mono le_rfl le_rfl rfl ha le_rfl, K.eM₁ + Mc, 27 + K.R₂,
+    by omega, Nat.le_add_right _ _, ?_⟩, ⟨he, hR, ha₀⟩, ?_, hpow⟩
   · exact Nat.mul_le_mul (Nat.le_add_left _ _) (Nat.pow_le_pow_right (by omega)
       (Nat.le_add_right _ _))
-  · calc 2 * K.B₃ * a ≤ 2 * K.B₃ * (i.1 / (2 * K.B₃)) :=
+  · calc 2 * K.B₃ * a ≤ 2 * K.B₃ * (α / (2 * K.B₃)) :=
           mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
-      _ = i.1 := mul_div_cancel₀ _ (by positivity)
+      _ = α := mul_div_cancel₀ _ (by positivity)
+
+variable (G) in
+/-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 49`
+(`exists_of_minimiserThresholds`, without thresholds on `eM₁`, `R₂`, `a^v_0`). -/
+theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
+    (regime G L).NeBot :=
+  (hasBasis_regime G L).neBot_iff.2 fun {i} hi ↦
+    let ⟨P, _, hP⟩ := exists_of_minimiserThresholds G hL h49 0 0 (fun _ _ _ ↦ one_pos) hi i.2
+    ⟨P, hP⟩
 
 /-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain** which admit the step
 (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0` with `U_0 = id`;
