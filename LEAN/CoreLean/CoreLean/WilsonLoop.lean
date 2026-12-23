@@ -417,6 +417,7 @@ import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 import CoreLean.WilsonLoop.Core.FormPullbackL2
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
+import CoreLean.WilsonLoop.Core.FreeDataHessian
 import CoreLean.WilsonLoop.Core.FreeDataLog
 import CoreLean.WilsonLoop.Core.FreeDataPoincare
 import CoreLean.WilsonLoop.Core.FreeDataRegion
