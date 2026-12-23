@@ -315,8 +315,7 @@ on `γ` (`Proof/CascadeSmallness.lean`). -/
 theorem eventually_isHistoryRegularNumbers (hQ : K.IsStepConstants hrG hG eMc Q)
     (hC : C.FitsStepConstants eMc Q) (Hc : HistoryRegularConstants) (M₀ : ℝ) {aStar : ℝ}
     (ha : 0 < aStar) (ha' : aStar ≤ Hc.aMax) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (S : (C.toParameterConstants γ hγ).TubeSetting) (𝔇 : RunData S.cubeSystem G),
+    C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G),
       S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
         𝔇.c.HasOperationNumbers M₀ aStar → S.IsHistoryRegularNumbers 𝔇 Hc := by
   have hc₁₀ := Hc.c₁₀_pos aStar ha ha'
@@ -325,23 +324,22 @@ theorem eventually_isHistoryRegularNumbers (hQ : K.IsStepConstants hrG hG eMc Q)
     eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds
       (Real.exp_pos (-(C.p₀ + C.cascadeExponent + 1)))),
     C.eventually_cascadeFactorBounds,
-    eventually_le_R (max 2 L),
+    ((eventually_le_R (max 2 L)).and
+      (eventually_couplingThreshold_ref C.A₀ C.p₀ hbox)).atConstants C,
     C.eventually_cascadeBackgroundThreshold_ref (eventually_le_nhds Hc.ch_pos),
     C.eventually_mul_rpow_depth_mul_exp_mul_le
       (4 * Hc.C₃₅ * (Hc.Kb K.B₃ + K.B₃)) (by norm_num : (0 : ℝ) ≤ 5 / 2)
       (div_pos Q.O.δ₂_pos (by norm_num : (0 : ℝ) < 4)),
-    eventually_couplingThreshold_ref C.A₀ C.p₀ hbox,
     C.eventually_mul_R_mul_couplingThreshold_ref C.p₀ (a := ((L : ℝ) ^ C.m) ^ 5)
       (by positivity) C.A₀_pos.le hc₁₀,
     C.eventually_le_cascadeFactor
       (5 * Hc.B₈ * ((L : ℝ) ^ C.m) ^ 6 + 4 * (1 + C.κs) * M₀)]
-    with γ hstep hexp hcascade hle hεbar hjoin hbox₁ hbox₂ hrelic hγ S 𝔇 h𝔇 hnum hop
-  -- the constants of the construction with this `γ`
-  let PC := C.toParameterConstants γ hγ
+    with γ hstep hexp hcascade hbounds hεbar hjoin hbox₂ hrelic hγ S 𝔇 h𝔇 hnum hop
+  obtain ⟨hle, hbox₁⟩ := hbounds hγ S
   have hM : (S.cubeSystem.M : ℝ) = (L : ℝ) ^ C.m := Nat.cast_pow L C.m
   have hκ : 𝔇.c.κs = C.κs := h𝔇.κs_eq
   have hR (j : ℕ) : 2 ≤ S.cubeSystem.R j ∧ L ≤ S.cubeSystem.R j := by
-    have h := max_le_iff.1 (hle PC le_rfl S j)
+    have h := max_le_iff.1 (hle j)
     exact ⟨by exact_mod_cast h.1, by exact_mod_cast h.2⟩
   -- the numbers of the steps, at a history of the tube
   obtain ⟨x, hx⟩ := S.exists_isHistory
@@ -366,7 +364,7 @@ theorem eventually_isHistoryRegularNumbers (hQ : K.IsStepConstants hrG hG eMc Q)
       aStar_le := fun n _ ↦ (hop n).2.trans_le ha'
       box_smallness_one := fun n _ ↦ by
         rw [h𝔇.toReal_ε, (hop n).2, hM]
-        exact hbox₁ PC le_rfl S n
+        exact hbox₁ n
       box_smallness_two := fun n _ ↦ by
         rw [h𝔇.toReal_ε, (hop n).2, hM]
         exact hbox₂ hγ S n
@@ -387,15 +385,15 @@ theorem eventually_hasRegularHistories [ConnectedSpace G.carrier]
     (hQ : K.IsStepConstants hrG hG eMc Q) :
     ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
       ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (S : (C.toParameterConstants γ hγ).TubeSetting) (𝔇 : RunData S.cubeSystem G),
+    C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G),
       S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
         𝔇.c.HasOperationNumbers M₀ aStar → S.HasRegularHistories 𝔇 := by
   obtain ⟨Hc, hHc⟩ :=
     hQ.isMinimalOrbit.exists_isHistoryRegularConstants eMc hQ.isOldTestsConstants
   refine ⟨Hc.aMax, Hc.aMax_pos, fun C hC M₀ aStar ha ha' ↦ ?_⟩
-  filter_upwards [eventually_isHistoryRegularNumbers hQ hC Hc M₀ ha ha'] with γ h hγ S 𝔇 h𝔇 hnum hop
-  exact ⟨Hc, hnum.isHistoryRegularConstants hHc, h hγ S 𝔇 h𝔇 hnum hop⟩
+  refine (eventually_isHistoryRegularNumbers hQ hC Hc M₀ ha ha').mono ?_
+  intro γ hγ S h 𝔇 h𝔇 hnum hop
+  exact ⟨Hc, hnum.isHistoryRegularConstants hHc, h 𝔇 h𝔇 hnum hop⟩
 
 end PreCouplingConstants
 
@@ -449,13 +447,15 @@ theorem RunData.exists_isStepNumbers [ConnectedSpace G.carrier] (hG : G.LieInput
     (p := fun PC ↦ ∀ S' : PC.TubeSetting, ∃ 𝔇 : RunData S'.cubeSystem G, S'.IsRunData 𝔇 ∧
       S'.HasRegularHistories 𝔇 ∧ ∀ x, S'.tube.IsHistory S'.K S'.k x →
         ∀ n < S'.k, 𝔇.IsStepNumbers (S'.parameterSystem x).coupling n) (by
-    filter_upwards [PreCouplingConstants.eventually_isStepNumbers_runData (by norm_num) hQ hC,
-      hreg C hC 1 aCirc haCirc le_rfl] with γ hstep hreg hγ S'
+    refine ((PreCouplingConstants.eventually_isStepNumbers_runData (by norm_num) hQ hC).and
+      (hreg C hC 1 aCirc haCirc le_rfl)).elim ?_
+    intro γ hγ h S'
+    obtain ⟨hstep, hreg⟩ := h S'
     have hc₀ := DensityConstants.hasPreCouplingNumbers_ofMinimiser (C := S'.cubeSystem) hr hG K eMc
       le_rfl hQ.L_mul_R₂_add_one_mul_M₁_le 1 .witness
       (fun _ ↦ .witness 3 le_rfl haCirc) 1
-    obtain ⟨hR, hsteps⟩ := hstep hγ S' _ hc₀ le_rfl
-    exact ⟨_, hR, hreg hγ S' _ hR (hc₀.runData _ _ _) fun _ ↦ ⟨rfl, rfl⟩, hsteps⟩)).exists
+    obtain ⟨hR, hsteps⟩ := hstep _ hc₀ le_rfl
+    exact ⟨_, hR, hreg _ hR (hc₀.runData _ _ _) fun _ ↦ ⟨rfl, rfl⟩, hsteps⟩)).exists
   obtain ⟨S', -, hk, hx⟩ :=
     (C.toParameterConstants γ hγ).exists_tubeSetting_isHistory (le_refl 1)
   exact ⟨49, C.toParameterConstants γ hγ, ⟨S', hk.ge, hx⟩, hrun⟩

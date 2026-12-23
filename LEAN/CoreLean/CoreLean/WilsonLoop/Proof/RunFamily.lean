@@ -470,9 +470,9 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
   have hL := P.twentyEight_le_L
   obtain ⟨aCirc, haCirc, hreg⟩ := eventually_hasRegularHistories hQ
   refine ⟨aCirc, haCirc, fun C hC b aStar ha ha' ↦ ?_⟩
-  filter_upwards [eventually_isStepNumbers_runData hL hQ hC,
-    hreg C hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ha ha']
-    with γ hstep hreg hγ T R
+  refine ((eventually_isStepNumbers_runData hL hQ hC).and
+    (hreg C hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ha ha')).elim ?_
+  intro γ hγ h T R
   -- the constants of the densities, with the bounds of the families of terms
   let c₀ (S : (C.toParameterConstants γ hγ).TubeSetting) : DensityConstants S.cubeSystem G :=
     (DensityConstants.ofMinimiser (C := S.cubeSystem) P.isLogRadius G.lieInput_of_compactSpace
@@ -481,7 +481,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
       hQ.L_mul_R₂_add_one_mul_M₁_le (R S).κ (R S).collection
       (fun j ↦ .witness ((R S).width j) ((R S).three_le_width j) ha) 1).withTermBounds T S.ref
   have hc₀ S : (c₀ S).HasPreCouplingNumbers P.K eMc := ⟨rfl, rfl, rfl⟩
-  have hrun S := hstep hγ S (c₀ S) (hc₀ S) (R S).one_le_Km
+  have hrun S := (h S).1 (c₀ S) (hc₀ S) (R S).one_le_Km
   -- the run data with the setting, and then with the Core's numbers of the operation
   let 𝔇₀ : (C.toParameterConstants γ hγ).RunFamily G :=
     ⟨fun S ↦ S.runData (c₀ S) Q.O (R S).Km hL, fun S ↦ (hrun S).1⟩
@@ -494,7 +494,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
   exact ⟨𝔇, h𝔇₀.isWLRun_withCoreNumbers _,
     (ParameterConstants.RunFamily.HasTermBounds.of_runData fun _ ↦ rfl).withCoreNumbers _,
     fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, hop S, rfl,
-      hreg hγ S _ (𝔇.isRunData S) (hnum S) (hop S)⟩⟩
+      (h S).2 _ (𝔇.isRunData S) (hnum S) (hop S)⟩⟩
 
 end WilsonLoop
 
