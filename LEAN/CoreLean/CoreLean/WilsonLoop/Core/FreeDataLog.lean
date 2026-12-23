@@ -15,8 +15,9 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 * `CubeSystem.IsFreeDataRegion.exists_pointsIn_support_eq_box_le` counts sites of the
   outer box on the last lattice.
-* `CubeSystem.IsFreeDataRegion.exists_freeData_log` gives regularity and the real
-  logarithm of the layer data, with constants 300 and 500.
+* `CubeSystem.IsFreeDataRegion.isRegularData_freeSeq` proves regularity of the data.
+* `CubeSystem.IsFreeDataRegion.norm_freeData_sub_one_le` and
+  `CubeSystem.IsFreeDataRegion.exists_freeData_log` give the bounds 300 and 500.
 
 ## Implementation notes
 
@@ -106,55 +107,68 @@ theorem norm_cubeData_sub_one_le {r d : ℝ} (hr : G.IsLogRadius r) (hd : 0 ≤ 
   exact hV (b.1, g.cubeOf b.2) (mem_bondsIn.mpr
     ⟨hm _ hx, (g.cubeOf_add_unit b.2 b.1 |>.resolve_left (Ne.symm he)) ▸ hm _ hy⟩)
 
-/-- **The data in the tree gauge** (Core `lem:free-hessian`, the base). The data are
-regular with constant `ε`. On the support rows they are within `300 √N M R_n ε` of
-the identity and equal `exp(i B_e)` with `‖B_e‖ ≤ 500 √N M R_n ε`. Only the logarithm
-radius in `eq:free-hessian-smallness` is needed here. -/
-theorem CubeSystem.IsFreeDataRegion.exists_freeData_log (h : C.IsFreeDataRegion n hn Z Λ)
-    (P : CubeTestParams C G) (hV : C.PlaqSmallOn n hn Z ε V)
+namespace CubeSystem.IsFreeDataRegion
+
+variable (h : C.IsFreeDataRegion n hn Z Λ) (P : CubeTestParams C G)
+
+include h
+
+/-- The data at the free minimiser are regular with the plaquette constant of
+`V` (Core `lem:free-hessian`, the base). No tree gauge is needed. -/
+theorem isRegularData_freeSeq (hV : C.PlaqSmallOn n hn Z ε V) :
+    IsRegularData P.hr (P.freeSeq n hn Z) Z (cubeData C P.hr n hn V) ε :=
+  P.isRegularData_cubeData_freeSeq hV (h.plaqSmallOn_nonneg hV)
+    (h.isUnion.of_dvd ((C.cells_side_dvd_pi hn).trans (C.pi_side_dvd_r hn)))
+
+local notation "D" => P.freeSeq n hn Z
+
+/-- **The data in the tree gauge** (Core `lem:free-hessian`, `lem:box-gauges`(i)).
+Every support row is within `300 √N M R_n ε` of the identity. -/
+theorem norm_freeData_sub_one_le (hV : C.PlaqSmallOn n hn Z ε V)
     (ht : ∀ b ∈ axialTree ((C.cells n hn).pointsIn Z), V b.1 b.2 = 1)
-    (hr : 500 * Real.sqrt N * C.M * C.R n * ε ≤ P.r) :
-    let D := P.freeSeq n hn Z
-    let W := D.toSeqDom.ef ⁻¹' C.toTorus Z
-    let Y := cubeData C P.hr n hn V
-    IsRegularData P.hr D Z Y ε ∧
-    (∀ c ∈ retainedLayerBonds D.toSeqDom (D.toSeqDom.ef '' W),
-      ‖(Y.toLayer D c : Mat) - 1‖ ≤ 300 * Real.sqrt N * C.M * C.R n * ε) ∧
-    ∃ B : LBond D.toSeqDom → Mat, (∀ c, B c ∈ G.lie) ∧
-      ‖B‖ ≤ 500 * Real.sqrt N * C.M * C.R n * ε ∧
-      ∀ c ∈ retainedLayerBonds D.toSeqDom (D.toSeqDom.ef '' W),
-        retainedBackgroundMovedData 1 B c = Y.toLayer D c := by
-  classical
-  intro D W Y
+    (c : LBond (D).toSeqDom) (hc : c ∈ retainedLayerBonds (D).toSeqDom
+      ((D).toSeqDom.ef '' ((D).toSeqDom.ef ⁻¹' C.toTorus Z))) :
+    ‖((cubeData C P.hr n hn V).toLayer D c : Mat) - 1‖ ≤
+      300 * Real.sqrt N * C.M * C.R n * ε := by
   have hε := h.plaqSmallOn_nonneg hV
   have hZ := h.isUnion.of_dvd ((C.cells_side_dvd_pi hn).trans (C.pi_side_dvd_r hn))
-  refine ⟨P.isRegularData_cubeData_freeSeq hV hε hZ, ?_⟩
+  obtain ⟨⟨j, b, hj⟩, rfl⟩ := (D).layerBondEquiv.surjective c
+  rw [(D).ef_preimage_toTorus, DomainSeq.layerBondEquiv_apply,
+    DomainSeq.toLBond_mem_retainedLayerBonds_iff] at hc
+  rw [DomainSeq.layerBondEquiv_apply, Data.toLayer_toLBond]
+  have hjn : j.val ≤ n := by
+    rcases ((D).mem_layerBonds.mp hj).1 with h₁ | h₂
+    · exact DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Z) h₁
+    · exact DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Z) h₂
+  refine norm_cubeData_sub_one_le P.hr (by positivity) hZ (V := V) ?_ hjn b hc.1 hc.2
+  obtain ⟨x, v, hv, hvM, he⟩ := h.exists_pointsIn_support_eq_box_le
+  unfold Scales.PlaqSmallOn at hV
+  rw [he] at hV ht ⊢
+  intro b hb
+  refine (GField.norm_sub_one_le_of_eq_one_on_axialTree hv hvM hε hV ht hb).trans_eq ?_
+  push_cast
+  ring
+
+/-- **The real logarithm of the data** (Core `lem:free-hessian`,
+`lem:logarithm`(ii)–(iii)). Use the logarithm radius in `eq:free-hessian-smallness`
+and extend the logarithm by zero off the support rows. -/
+theorem exists_freeData_log (hV : C.PlaqSmallOn n hn Z ε V)
+    (ht : ∀ b ∈ axialTree ((C.cells n hn).pointsIn Z), V b.1 b.2 = 1)
+    (hr : 500 * Real.sqrt N * C.M * C.R n * ε ≤ P.r) :
+    ∃ B : LBond (D).toSeqDom → Mat, (∀ c, B c ∈ G.lie) ∧
+      ‖B‖ ≤ 500 * Real.sqrt N * C.M * C.R n * ε ∧
+      ∀ c ∈ retainedLayerBonds (D).toSeqDom ((D).toSeqDom.ef '' ((D).toSeqDom.ef ⁻¹' C.toTorus Z)),
+        retainedBackgroundMovedData 1 B c = (cubeData C P.hr n hn V).toLayer D c := by
+  classical
+  have hε := h.plaqSmallOn_nonneg hV
+  let Y := cubeData C P.hr n hn V
+  let E := retainedLayerBonds (D).toSeqDom ((D).toSeqDom.ef '' ((D).toSeqDom.ef ⁻¹' C.toTorus Z))
   let d := Real.sqrt N * C.M * C.R n * ε
   have hd : 0 ≤ d := by unfold d; positivity
   have h500 : 500 * Real.sqrt N * C.M * C.R n * ε = 500 * d := by unfold d; ring
   rw [h500] at hr ⊢
-  rw [show 300 * Real.sqrt N * C.M * C.R n * ε = 300 * d by unfold d; ring]
-  let E := retainedLayerBonds D.toSeqDom (D.toSeqDom.ef '' W)
-  have hb (c) (hc : c ∈ E) : ‖(Y.toLayer D c : Mat) - 1‖ ≤ 300 * d := by
-    obtain ⟨⟨j, b, hj⟩, rfl⟩ := D.layerBondEquiv.surjective c
-    unfold E W at hc
-    rw [D.ef_preimage_toTorus, DomainSeq.layerBondEquiv_apply,
-      DomainSeq.toLBond_mem_retainedLayerBonds_iff] at hc
-    rw [DomainSeq.layerBondEquiv_apply, Data.toLayer_toLBond]
-    have hjn : j.val ≤ n := by
-      rcases (D.mem_layerBonds.mp hj).1 with h₁ | h₂
-      · exact DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Z) h₁
-      · exact DomainSeq.le_of_mem_Ω (P.freeSeq_Ω_succ n hn Z) h₂
-    refine norm_cubeData_sub_one_le P.hr (by positivity) hZ (V := V) ?_ hjn b hc.1 hc.2
-    obtain ⟨x, v, hv, hvM, he⟩ := h.exists_pointsIn_support_eq_box_le
-    unfold Scales.PlaqSmallOn at hV
-    rw [he] at hV ht ⊢
-    intro b hb
-    refine (GField.norm_sub_one_le_of_eq_one_on_axialTree hv hvM hε hV ht hb).trans_eq ?_
-    push_cast
-    unfold d
-    ring
-  refine ⟨hb, ?_⟩
+  have hb (c) (hc : c ∈ E) : ‖(Y.toLayer D c : Mat) - 1‖ ≤ 300 * d :=
+    (h.norm_freeData_sub_one_le P hV ht c hc).trans_eq (by unfold d; ring)
   let B := E.indicator (fun c ↦ (1 / Complex.I : ℂ) • LogM (Y.toLayer D c : Mat))
   have hs (c) (hc : c ∈ E) := (hb c hc).trans (show 300 * d ≤ P.r by linarith)
   refine ⟨B, fun c ↦ ?_, (pi_norm_le_iff_of_nonneg (by positivity : 0 ≤ 500 * d)).mpr
@@ -173,5 +187,7 @@ theorem CubeSystem.IsFreeDataRegion.exists_freeData_log (h : C.IsFreeDataRegion 
     positivity
   · rw [retainedBackgroundMovedData, show B c = _ from Set.indicator_of_mem hc _,
       expU_I_smul_logM ((hs c hc).trans_lt P.hr.lt_one), Pi.one_apply, mul_one]
+
+end CubeSystem.IsFreeDataRegion
 
 end CoreLean.WilsonLoop
