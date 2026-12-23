@@ -10,15 +10,15 @@ A part of the operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE
 term `rCoreTerm` of `Core/RIntegratedCoreTerm.lean`.  If the integrand of `τ_t` is dominated by the
 tests of a fresh density (`CoreTerm.freshTest`), the new integrand is dominated by the new test
 function `χ_n(Ω'_n)` ("`Φ` is bounded" at the next order, `def:density`(iv)).  The new integrand
-contains the densities `w^r_X/𝒩^r_X` of the boxes, which are bounded only at the fields of
-`prop:box-denominator` (`Label.HasBoxDensityBound`, `exists_hasBoxDensityBound`); where the old
-integrand and the factors `Π^Θ_X` do not vanish, the new field is such a field.
+contains the densities `w^r_X/𝒩^r_X` of the boxes of the first class, which are bounded only at the
+fields of `prop:box-denominator` (`Label.HasBoxDensityBound`, `exists_hasBoxDensityBound`); where
+the old integrand and the factors `Π^Θ_X` do not vanish, the new field is such a field.
 
 ## Main statements
 
-* `DensityTerm.ComponentForm.ROperationData.rBoxDensity_le_of_ne_zero`: the densities of the boxes
-  are bounded at the new field over an old field where the old integrand and the factors of the
-  operation do not vanish.
+* `DensityTerm.ComponentForm.ROperationData.isBoxTested_rBlock`: the new field over an old field at
+  which the old integrand and the factors of the operation do not vanish is a field of
+  `prop:box-denominator`.
 * `DensityTerm.ComponentForm.ROperationData.isBigO_integrand_rCoreTerm`: the new term is dominated
   by its test function.
 * `DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm`: for the integrals
@@ -53,19 +53,19 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
   {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales} {ρ : t.label.RChoice} {k : ℝ}
 
-/-- **The densities of the boxes are bounded where the operation reads them** (Core, `lem:r-term`,
-`prop:box-denominator`, `lem:box-tests`): at the new field `V_n` over an old field at which the
-integrand, the tests of a fresh density and the factors `Π^Θ_X` do not vanish. -/
-theorem rBoxDensity_le_of_ne_zero (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
+/-- **The operation reads the densities of the boxes at fields of `prop:box-denominator`** (Core,
+`lem:r-term`, `lem:box-tests`): the tests of the proposition do not vanish at the new field `V_n`
+over an old field at which the integrand, the tests of a fresh density and the factors `Π^Θ_X` do
+not vanish. -/
+theorem isBoxTested_rBlock (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (ht : t.HasStageField P 𝔫)
-    (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab) (hk₀ : 0 ≤ k)
-    (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.treated k)
+    (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
     {y : f.RSpace P hL ρ} {β : D.RCoord ρ}
     (hβ : D.density (D.rBlock y) β ≠ 0) (hΦ : t.integrand (D.oldPoint y β) ≠ 0)
     (htest : t.freshTest c P.toOperationParams (D.oldPoint y β) ≠ 0)
-    (hw₁ : t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) ≠ 0) :
-    t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) ≤ k ^ #ρ.treated := by
-  refine Label.rBoxDensity_le hk₀ fun X hX ↦ hk X hX _ ?_
+    (hw₁ : t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β) ≠ 0)
+    {X : Finset (C.pi n t.label.ord_le).Idx} (hX : X ∈ ρ.treated) :
+    t.label.IsBoxTested P X 𝔫 (D.rBlock y) := by
   have hold (b : Fin 4 × Site (C.cellNum n))
       (hb : ∀ Y ∈ ρ.treated, b ∉ t.label.treatedBoxBonds P Y) :
       t.toBlock (D.oldPoint y β) b.1 b.2 = D.rBlock y b.1 b.2 := D.toBlock_oldPoint_eq hD y β hβ hb
@@ -83,19 +83,20 @@ theorem rBoxDensity_le_of_ne_zero (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
 /-- **The part of `𝐑` on a term, the first class integrated out, is dominated by its test function**
 (Core, `def:r-operation`, `lem:box-tests`, `thm:r-operation`(v), `def:density`(iv)), for a term
 dominated by the tests of a fresh density, a choice which treats small and old components, stages
-reading the tests of the constants, a bound `k` of the densities of the boxes at the fields of
-`prop:box-denominator`, and a bound `m` of the masses of the integrals over the first class. -/
+reading the tests of the constants, a bound `k` of the densities of the boxes of the first class at
+the fields of `prop:box-denominator`, and a bound `m` of the masses of the integrals over the first
+class. -/
 theorem isBigO_integrand_rCoreTerm (h : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (ht : t.HasStageField P 𝔫) (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
-    (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.treated k) {m : ℝ≥0}
+    (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.first k) {m : ℝ≥0}
     (hm : ∀ X : ρ.first, ∀ W, (D.firstIntegral X.2).mass W ≤ m) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c := by
   obtain ⟨M, hM₀, hM⟩ := h.exists_pos
   rw [isBigOWith_top] at hM
   obtain ⟨B, hB⟩ := t.bddAbove_range_rDecompositionWeight P hL 𝔫 r s ρ.treated
-  set K := max k 0 ^ #ρ.treated
+  set K := max k 0 ^ #ρ.first
   have hK : 0 ≤ K := pow_nonneg (le_max_right _ _) _
   refine isBigO_top.2 ⟨M * B * K * m ^ #ρ.first,
     fun (y : f.RSpace P hL ρ) ↦ ?_⟩
@@ -117,23 +118,24 @@ theorem isBigO_integrand_rCoreTerm (h : t.integrand =O[⊤] t.freshTest c P.toOp
   rw [Real.norm_of_nonneg hfresh.1] at hMx
   have htest : t.freshTest c P.toOperationParams x ≠ 0 := fun h0 ↦
     hΦ (norm_le_zero_iff.1 (by simpa [h0] using hMx))
-  have hbox := D.rBoxDensity_le_of_ne_zero h𝔫 hρ ht hD (le_max_right k 0)
-    (fun X hX V hV ↦ (hk X hX V hV).trans (le_max_left _ _)) hβ hΦ htest hw₁
+  have hbox : t.label.rBoxDensity P 𝔫 r s ρ.first (D.rBlock y) ≤ K :=
+    Label.rBoxDensity_le (le_max_right k 0) fun X hX ↦ (hk X hX _
+      (isBoxTested_rBlock h𝔫 hρ ht hD hβ hΦ htest hw₁ (ρ.first_subset hX))).trans (le_max_left _ _)
   have hnew := c.historyTests.le_labelTest_rLabel hρ (C.lt_L_mul_R_of_le_L hL n)
     (V := D.rBlock y) (V' := t.toBlock x) fun b hb ↦ (D.toBlock_oldPoint_eq hD y β hβ
       fun X hX hbX ↦ hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem _ hX) hbX)).symm
-  have hw := t.label.componentsWeight_le_prod_componentTest 𝔫.toHistoryTests ρ.first_subset
-    (D.rBlock y)
-  rw [h𝔫] at hw
-  have hw₀ := t.label.componentsWeight_nonneg ρ.treated ρ.first c.historyTests (D.rBlock y)
+  have hw₀ : 0 ≤ ∏ X ∈ ρ.first, t.label.componentTest X c.historyTests (D.rBlock y) :=
+    prod_nonneg fun X _ ↦ (t.label.componentTest_mem_Icc X _ _).1
+  have hI := relicIndicator_mem_Icc (D := D) (𝔫 := 𝔫) (r := r) (s := s) (y := y)
+  have hw := mul_le_of_le_one_left hw₀ hI.2
   calc ‖t.integrand x‖ * D.rFactor hL 𝔫 r s y β
       ≤ M * t.freshTest c P.toOperationParams x *
           ((∏ X ∈ ρ.first, t.label.componentTest X c.historyTests (D.rBlock y)) * K * B) := by
         rw [rFactor, h𝔫]
-        have h₁ := t.label.rBoxDensity_nonneg P 𝔫 r s ρ.treated (D.rBlock y)
+        have h₀ := hI.1
+        have h₁ := t.label.rBoxDensity_nonneg P 𝔫 r s ρ.first (D.rBlock y)
         have h₂ := t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treated x
         have h₃ := hB ⟨x, rfl⟩
-        have h₄ := hw₀.trans hw
         gcongr
         exact mul_nonneg hM₀.le hfresh.1
     _ = M * B * K * (t.freshTest c P.toOperationParams x *
@@ -162,7 +164,7 @@ integrals of the construction. -/
 theorem IsConstruction.isBigO_integrand_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
     (h : t.integrand =O[⊤] t.freshTest c P.toOperationParams)
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (ht : t.HasStageField P 𝔫) (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.treated k) :
+    (ht : t.HasStageField P 𝔫) (hk : t.label.HasBoxDensityBound P 𝔫 r s ρ.first k) :
     (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).integrand =O[⊤]
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c :=
   let ⟨_, hm⟩ := hc.exists_forall_mass_le hρ
@@ -191,7 +193,7 @@ theorem IsConstruction.ae_history_rCoreTerm (hc : D.IsConstruction hL 𝔫 s)
       (hρ X (ρ.first_subset X.2))
     exact ⟨S, hS⟩
   · have h (X : ρ.first) := (D.quasiMeasurePreserving_restrict_offBoxBonds
-      (hL := hL) (r := r) hρ X.2).ae
+      (hL := hL) (r := r) hρ X.2).mono_left (D.rMeasure_absolutelyContinuous hL 𝔫 r s ρ) |>.ae
         (hc.mass_ne_zero ρ hρ ⟨X, ρ.first_subset_largeComponents X.2⟩ X.2)
     filter_upwards [ae_all_iff.2 h] with y hy hχ X
     exact hy X _ rfl (by rwa [h𝔫])

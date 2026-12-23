@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.RIntegratedFields
+import CoreLean.WilsonLoop.Core.RIntegratedMeasure
 import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.TermQuotient
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
@@ -8,12 +8,13 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
 
 The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`) on a
 term `τ_t`, for treated components `𝒳` and a first class `𝒳₁ ⊂ 𝒳`, is by `lem:r-term` and
-`lem:box-slice` a term of the new label, whose fields and measure are those of
-`Core/RIntegratedFields.lean`, with the integrand
-`∏_{X ∈ 𝒳₁} χ_n(X^{∼-6}) ∏_{Y ∈ 𝒳 ∖ 𝒳₁} (1 - χ_n(Y^{∼-6})) ∏_{X ∈ 𝒳} w^r_X(V_n^{u_V})/𝒩^r_X`
-at the new field `V_n`, times the integral over the old fields of the first class (`𝐓'_n(X)` of
-`thm:r-operation`(v), the data `DensityTerm.ComponentForm.ROperationData`) of the old integrand with
-the factors `Π^Θ_X` and `1 - P_X` of the operation.  This file forms the term.
+`lem:box-slice` a term of the new label.  Its fields are those of `Core/RIntegratedFields.lean`, and
+their measure is that of `Core/RIntegratedMeasure.lean`, which contains the factors
+`(1 - χ_n(Y^{∼-6})) w^r_Y(V_n)/𝒩^r_Y` of the components `Y` of the second class.  Its integrand is
+`∏_{X ∈ 𝒳₁} χ_n(X^{∼-6}) w^r_X(V_n^{u_V})/𝒩^r_X` at the new field `V_n`, times the integral over the
+old fields of the first class (`𝐓'_n(X)` of `thm:r-operation`(v), the data
+`DensityTerm.ComponentForm.ROperationData`) of the old integrand with the factors `Π^Θ_X` and
+`1 - P_X` of the operation.  This file forms the term.
 
 `CoreTerm.rOperationTerm` forms the same part with the old fields of the first class among its
 fields, although the new label has no such fields: it has no component form.  The term here has one
@@ -46,8 +47,13 @@ Let `D` be the integrals over the old fields of the components, for a component 
   hypotheses (`Label.measurable_boxDensity`), which hold for the terms of the construction.  The
   term is defined for all numbers, so it takes `Label.rBoxDensity`, which is `0` in the place of a
   density which is not Borel (`Label.rBoxDensity_eq`).
-* The factor of the box of a component of the second class has the same formula: on the slice of
-  `G_r`, which carries the measure of the new fields, `u_V = 1`.
+* **The factors of the second class.**  For a component `Y` of the second class the test
+  `1 - χ_n(Y^{∼-6})` and the density `w^r_Y/𝒩^r_Y` of its box are factors of the measure of the
+  fields of `Y` (`Label.relicDensity`), not of the integrand.  In their place the integrand has the
+  factor `relicIndicator`, which is `1` almost everywhere (`ae_relicIndicator_eq_one`), so that it
+  vanishes at the fields without a history and not only at almost every one.  The integrals against
+  the new term are those of the form of the term with all the factors in the integrand
+  (`integral_rIntegrand_smul`, `Core/RIntegratedIntegral.lean`).
 
 ## References
 
@@ -80,28 +86,35 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 
 variable {ρ} in
 /-- **The factors of the operation** at a field of the new term and the coordinates of the integrals
-over the first class (Core, `lem:r-term`): the tests of the two classes and the densities of the
-boxes at the new field `V_n`, and the factors `Π^Θ_X`, `1 - P_X` of `τ_{t,𝒳}` at the old fields. -/
+over the first class (Core, `lem:r-term`): the tests and the densities of the boxes of the first
+class at the new field `V_n`, and the factors `Π^Θ_X`, `1 - P_X` of `τ_{t,𝒳}` at the old fields.
+The factors of the second class at `V_n` are in the measure; `relicIndicator`, which is `1` almost
+everywhere, changes no integral. -/
 def rFactor (y : f.RSpace P hL ρ) (β : D.RCoord ρ) : ℝ :=
-  t.label.componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests (D.rBlock y) *
-    t.label.rBoxDensity P 𝔫 r s ρ.treated (D.rBlock y) *
-      t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β)
+  D.relicIndicator hL 𝔫 r s ρ y *
+    (∏ X ∈ ρ.first, t.label.componentTest X 𝔫.toHistoryTests (D.rBlock y)) *
+      t.label.rBoxDensity P 𝔫 r s ρ.first (D.rBlock y) *
+        t.rDecompositionWeight P hL 𝔫 r s ρ.treated (D.oldPoint y β)
 
 @[fun_prop]
 theorem measurable_rFactor :
     Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rFactor hL 𝔫 r s p.1 p.2 := by
   have hV : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.rBlock p.1 := by fun_prop
-  have h₁ := (t.label.measurable_componentsWeight ρ.treated ρ.first 𝔫.toHistoryTests).comp hV
-  have h₂ := (t.label.measurable_rBoxDensity P 𝔫 r s ρ.treated).comp hV
+  have h₀ : Measurable fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ D.relicIndicator hL 𝔫 r s ρ p.1 :=
+    (D.measurable_relicIndicator hL 𝔫 r s ρ).comp measurable_fst
+  have h₁ := Finset.measurable_fun_prod ρ.first fun X _ ↦
+    (t.label.measurable_componentTest X 𝔫.toHistoryTests).comp hV
+  have h₂ := (t.label.measurable_rBoxDensity P 𝔫 r s ρ.first).comp hV
   have h₃ := (t.measurable_rDecompositionWeight P hL 𝔫 r s ρ.treated).comp
     (D.measurable_oldPoint hL ρ)
-  exact (h₁.mul h₂).mul h₃
+  exact ((h₀.mul h₁).mul h₂).mul h₃
 
 variable {ρ} in
 theorem rFactor_nonneg [NeZero N] (y : f.RSpace P hL ρ)
     (β : D.RCoord ρ) : 0 ≤ D.rFactor hL 𝔫 r s y β :=
-  mul_nonneg (mul_nonneg (t.label.componentsWeight_nonneg ..) (t.label.rBoxDensity_nonneg ..))
-    (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treated _)
+  mul_nonneg (mul_nonneg (mul_nonneg relicIndicator_mem_Icc.1
+    (prod_nonneg fun X _ ↦ (t.label.componentTest_mem_Icc X _ _).1))
+      (t.label.rBoxDensity_nonneg ..)) (t.rDecompositionWeight_nonneg P hL 𝔫 r s ρ.treated _)
 
 variable {ρ} in
 /-- **The density of the operation**: its factors times the Jacobians of the integrals. -/
@@ -136,7 +149,7 @@ theorem measurable_rIntegrand {F : t.Field → ℂ} (hF : Measurable F) :
 `def:r-operation`, `lem:r-term`, `thm:r-operation`(i), (v)). -/
 def rIntegratedTerm : DensityTerm C G n where
   Field := f.RSpace P hL ρ
-  measure := f.rRefMeasure P hL ρ r
+  measure := D.rMeasure hL 𝔫 r s ρ
   toBlock := D.rBlock
   measurable_toBlock := D.measurable_rBlock _ ρ
   integrand := D.rIntegrand hL 𝔫 r s t.integrand
@@ -152,7 +165,7 @@ construction: its fields are the Haar distributed field `V_n` and the fields of 
 the new label. -/
 def rComponentForm : (D.rIntegratedTerm hL 𝔫 r s ρ).ComponentForm where
   Φ Y := f.RField P ρ Y
-  τ Y := f.refMeasure P ρ r Y
+  τ Y := D.fieldMeasure 𝔫 r s ρ Y
   split := MeasurableEquiv.refl _
   measurePreserving_split := MeasurePreserving.id _
   rest := D.rRest _
