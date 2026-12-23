@@ -178,6 +178,12 @@ theorem IsPositive.complexIntegral_eq_integral {t : ExpansionTerm.{u} V} (h : t.
   congr 1 with x
   rw [← h.coe_posPart x, Complex.coe_smul]
 
+/-- **The integral of `1` against a positive term is its mass** (Core, `lem:r-integrals`, "with
+`f = 1`"); if the mass is infinite both sides are `0`. -/
+theorem IsPositive.complexIntegral_one {t : ExpansionTerm.{u} V} (h : t.IsPositive) :
+    t.complexIntegral (fun _ ↦ (1 : ℂ)) = (t.mass.toReal : ℂ) := by
+  simp [h.complexIntegral_eq_integral aestronglyMeasurable_const, Measure.real]
+
 /-- The measure `F τ` of a term is s-finite. -/
 instance : SFinite t.weighted := by
   unfold weighted
@@ -290,6 +296,14 @@ theorem complexIntegral_mulIntegrand_const {E : Type*} [NormedAddCommGroup E] [N
   change ∫ x, (t.integrand x * c) • f (t.toBlock x) ∂t.measure = _
   rw [complexIntegral, ← integral_smul]
   simp only [mul_comm _ c, mul_smul]
+
+/-- A constant factor comes out of the complex integrals of a term with a further factor `g`. -/
+theorem complexIntegral_mulIntegrand_const_mulIntegrand {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (c : ℂ) {g : t.Field → ℂ} (hg : Measurable g) (f : V → E) :
+    ((t.mulIntegrand (fun _ ↦ c) measurable_const).mulIntegrand g hg).complexIntegral f =
+      c • (t.mulIntegrand g hg).complexIntegral f := by
+  rw [← complexIntegral_mulIntegrand_const]
+  exact integral_congr_ae (.of_forall fun _ ↦ congrArg (· • _) (mul_right_comm _ _ _))
 
 /-- **Multiplying the integrand by a real constant is multiplying it by the constant function of
 the block field** (`mulBlock`). -/
