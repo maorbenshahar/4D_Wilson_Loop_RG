@@ -180,10 +180,9 @@ theorem fderiv_pairLB_blockOperatorOf_current (μ μ' : FL) (u : X) :
     fderiv ℝ (fun c ↦ pairLB S N μ (blockOperatorOf hG S d (d.stepG1With hG φ (κ c)) μ')) 0 u =
       pairLB S N μ (d.stepInsertion hG φ (κ u) μ') := by
   rw [← fderiv_blockOperatorOf_stepG1With_apply hK hL κ μ' u]
-  exact congr($(((LinearMap.toContinuousLinearMap
-    ((pairLB S N μ).restrictScalars ℝ)).hasFDerivAt.comp (0 : X)
-      (analyticAt_blockOperatorOf_stepG1With_current hK hL κ
-        μ').differentiableAt.hasFDerivAt).fderiv) u)
+  exact (LinearMap.toContinuousLinearMap
+    ((pairLB S N μ).restrictScalars ℝ)).fderiv_comp_left_apply
+      (analyticAt_blockOperatorOf_stepG1With_current hK hL κ μ').differentiableAt u
 
 /-- `fderiv_fderiv_blockOperatorOf_stepG1With_apply` for the matrix entries. -/
 theorem fderiv_fderiv_pairLB_blockOperatorOf_current (μ μ' : FL) (u v : X) :

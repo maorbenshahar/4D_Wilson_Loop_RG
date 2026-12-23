@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.BorderedInverse
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.InvertibleRestrictScalars
 
 /-!
 # The derivatives of a compressed Drazin inverse of `Q G Q^*`
@@ -20,13 +21,17 @@ the form `⟨B', ((Q G₁(1, j) Q^*)⁻¹ - 𝖺) B'⟩` of the step, whose oper
 
 * `CoreLean.CompressedInverse.hdrazinT`: `H^T = (Q G Q^*)⁻¹ Q G`, the transpose of `hdrazin`.
 * `CoreLean.CompressedInverse.constrainedGreen`: `C_G = G - G Q^* (Q G Q^*)⁻¹ Q G`.
+* `CoreLean.CompressedInverse.realClm`: a complex linear map as a continuous real linear map.
 
 ## Main statements
 
 * `CoreLean.CompressedInverse.analyticAt_cdrazin_add_apply`: `S(c) w` is analytic at `0`.
 * `CoreLean.CompressedInverse.fderiv_cdrazin_add_apply`,
   `CoreLean.CompressedInverse.fderiv_fderiv_cdrazin_add_apply`: the two derivatives, on a vector.
-
+* `CoreLean.CompressedInverse.schurInverse_realClm`, `CoreLean.CompressedInverse.schurLift_realClm`,
+  `CoreLean.CompressedInverse.schurColift_realClm`,
+  `CoreLean.CompressedInverse.schurCovariance_realClm`: `(Q G Q^*)⁻¹`, `H`, `H^T` and `C_G` are the
+  blocks of the inverse of the bordered operator of the compressed operators.
 * `CoreLean.CompressedInverse.apply_hdrazinT`, `CoreLean.CompressedInverse.constrainedGreen_symm`:
   `H^T` is the transpose of `H` and `C_G` is symmetric, for two symmetric pairings.
 * `CoreLean.CompressedInverse.hdrazinT_conj`, `CoreLean.CompressedInverse.constrainedGreen_conj`:
@@ -36,7 +41,10 @@ the form `⟨B', ((Q G₁(1, j) Q^*)⁻¹ - 𝖺) B'⟩` of the step, whose oper
 
 The operators are complex linear and the parameter is real.  The derivatives are those of the
 inverse of the Schur complement of a bordered operator
-(`fderiv_fderiv_schurInverse_add_apply`) for the real linear maps of the compressed operators.
+(`fderiv_fderiv_schurInverse_add_apply`) for the real linear maps of the compressed operators
+(`realClm`).  `C_G` is `ContinuousLinearMap.schurCovariance` of these (`schurCovariance_realClm`); a
+common name with the covariance of the constrained minimum of a real quadratic form is left to the
+change which derives the latter from the bordered inverse.
 
 ## References
 
@@ -76,6 +84,19 @@ variable {E F : Type*} [AddCommGroup E] [Module ℂ E] [FiniteDimensional ℂ E]
   {Qs : F →ₗ[ℂ] E}
 
 omit [FiniteDimensional ℂ E] in
+/-- `(Q G Q^*)ᴰ` is symmetric for two symmetric pairings. -/
+private theorem cdrazin_symm (hBE : ∀ x y, BE x y = BE y x) (hBF : ∀ x y, BF x y = BF y x)
+    (hPF : ∀ y, PF (PF y) = PF y) (hPFs : ∀ x y, BF (PF x) y = BF x (PF y))
+    (hG : ∀ x y, BE (G x) y = BE x (G y)) (hQ : ∀ μ x, BE (Qs μ) x = BF μ (Q x))
+    (hS : IsUnit (ckern PF (Q ∘ₗ G ∘ₗ Qs))) (μ ν : F) :
+    BF (cdrazin PF (Q ∘ₗ G ∘ₗ Qs) μ) ν = BF μ (cdrazin PF (Q ∘ₗ G ∘ₗ Qs) ν) := by
+  have hT (a b : F) : BF ((Q ∘ₗ G ∘ₗ Qs) a) b = BF a ((Q ∘ₗ G ∘ₗ Qs) b) := by
+    simp only [LinearMap.comp_apply]
+    rw [hBF, ← hQ, ← hG, hBE, hQ]
+  rw [cdrazin_eq_cinv_of_isUnit hS]
+  exact cinv_symm BF hPF hPFs (fun a b _ _ ↦ hT a b) hS μ ν
+
+omit [FiniteDimensional ℂ E] in
 /-- **`H^T` is the transpose of `H`** for two symmetric pairings, where `Q^*` is the transpose of
 `Q`, `G` and `Π_F` are symmetric and `Q G Q^*` is invertible on the range of `Π_F`. -/
 theorem apply_hdrazinT (hBE : ∀ x y, BE x y = BE y x) (hBF : ∀ x y, BF x y = BF y x)
@@ -83,11 +104,9 @@ theorem apply_hdrazinT (hBE : ∀ x y, BE x y = BE y x) (hBF : ∀ x y, BF x y =
     (hG : ∀ x y, BE (G x) y = BE x (G y)) (hQ : ∀ μ x, BE (Qs μ) x = BF μ (Q x))
     (hS : IsUnit (ckern PF (Q ∘ₗ G ∘ₗ Qs))) (μ : F) (x : E) :
     BF μ (hdrazinT PF G Q Qs x) = BE (hdrazin PF G Q Qs μ) x := by
-  have hT (a b : F) : BF ((Q ∘ₗ G ∘ₗ Qs) a) b = BF a ((Q ∘ₗ G ∘ₗ Qs) b) := by
-    simp only [LinearMap.comp_apply]
-    rw [hBF, ← hQ, ← hG, hBE, hQ]
-  simp only [hdrazinT, hdrazin, LinearMap.comp_apply, cdrazin_eq_cinv_of_isUnit hS]
-  rw [← cinv_symm BF hPF hPFs (fun a b _ _ ↦ hT a b) hS, ← hQ, ← hG]
+  have h := (cdrazin_symm hBE hBF hPF hPFs hG hQ hS μ (Q (G x))).symm
+  rw [← hQ, ← hG] at h
+  exact h
 
 omit [FiniteDimensional ℂ E] in
 /-- **`C_G` is symmetric** for two symmetric pairings, under the hypotheses of
@@ -101,13 +120,9 @@ theorem constrainedGreen_symm (hBE : ∀ x y, BE x y = BE y x) (hBF : ∀ x y, B
     (apply_hdrazinT hBE hBF hPF hPFs hG hQ hS _ _).symm
   have h' : BE x (hdrazin PF G Q Qs (Q (G y))) = BF (hdrazinT PF G Q Qs x) (Q (G y)) := by
     rw [hBE, h, hBF]
-  have hT (a b : F) : BF ((Q ∘ₗ G ∘ₗ Qs) a) b = BF a ((Q ∘ₗ G ∘ₗ Qs) b) := by
-    simp only [LinearMap.comp_apply]
-    rw [hBF, ← hQ, ← hG, hBE, hQ]
   simp only [constrainedGreen, LinearMap.sub_apply, LinearMap.comp_apply, map_sub]
   rw [hG, h, h']
-  simp only [hdrazinT, LinearMap.comp_apply, cdrazin_eq_cinv_of_isUnit hS]
-  rw [cinv_symm BF hPF hPFs (fun a b _ _ ↦ hT a b) hS]
+  exact congrArg _ (cdrazin_symm hBE hBF hPF hPFs hG hQ hS _ _).symm
 
 end Transpose
 
@@ -141,23 +156,25 @@ variable {X V W : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimen
   [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] [NormedAddCommGroup W]
   [NormedSpace ℂ W] [FiniteDimensional ℂ W]
 
-/-- A complex linear map as a continuous real linear map. -/
-private def realClm {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-    [FiniteDimensional ℂ V] [NormedAddCommGroup W] [NormedSpace ℂ W] (f : V →ₗ[ℂ] W) :
-    V →L[ℝ] W :=
+/-- A complex linear map of finite-dimensional spaces as a continuous real linear map. -/
+def realClm {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    [NormedAddCommGroup W] [NormedSpace ℂ W] (f : V →ₗ[ℂ] W) : V →L[ℝ] W :=
   (LinearMap.toContinuousLinearMap f).restrictScalars ℝ
 
 omit [FiniteDimensional ℂ W] in
-private theorem realClm_apply (f : V →ₗ[ℂ] W) (v : V) : realClm f v = f v :=
+@[simp]
+theorem realClm_apply (f : V →ₗ[ℂ] W) (v : V) : realClm f v = f v :=
   rfl
 
-private theorem isInvertible_realClm {f : Module.End ℂ V} (hf : IsUnit f) :
-    (realClm f).IsInvertible ∧ (realClm f).inverse = realClm (Ring.inverse f) := by
-  have h₁ : realClm f ∘L realClm (Ring.inverse f) = .id ℝ V :=
-    ContinuousLinearMap.ext fun v ↦ LinearMap.congr_fun (Ring.mul_inverse_cancel _ hf) v
-  have h₂ : realClm (Ring.inverse f) ∘L realClm f = .id ℝ V :=
-    ContinuousLinearMap.ext fun v ↦ LinearMap.congr_fun (Ring.inverse_mul_cancel _ hf) v
-  exact ⟨.of_inverse h₁ h₂, inverse_eq h₁ h₂⟩
+/-- A unit of the complex endomorphisms is invertible as a continuous real linear map. -/
+theorem isInvertible_realClm {f : Module.End ℂ V} (hf : IsUnit f) : (realClm f).IsInvertible :=
+  hf.isInvertible_toContinuousLinearMap.restrictScalars ℝ
+
+/-- The inverse of a unit of the complex endomorphisms as a continuous real linear map. -/
+theorem inverse_realClm {f : Module.End ℂ V} (hf : IsUnit f) :
+    (realClm f).inverse = realClm (Ring.inverse f) := by
+  rw [realClm, hf.isInvertible_toContinuousLinearMap.inverse_restrictScalars ℝ,
+    hf.inverse_toContinuousLinearMap, realClm]
 
 variable {P T₀ : Module.End ℂ V} {PF : Module.End ℂ W} {Q : V →ₗ[ℂ] W} {Qs : W →ₗ[ℂ] V}
   (hP : ∀ x, P (P x) = P x)
@@ -181,12 +198,12 @@ private theorem ckern_add (T : Module.End ℂ V) : ckern P (T₀ + T) = ckern P 
 
 include hP
 
-/-- The inverse of the Schur complement of the compressed operators is the inverse in the
-compressed Drazin inverse of `Q G Q^*`. -/
-private theorem schurInverse_realClm {T : Module.End ℂ V} (hT : IsUnit (ckern P T)) :
+/-- The Schur complement of the bordered operator of the compressed operators is the operator
+inverted in the compressed Drazin inverse of `Q G Q^*`. -/
+theorem schurComplement_realClm {T : Module.End ℂ V} (hT : IsUnit (ckern P T)) :
     realClm (1 - PF) + realClm (PF ∘ₗ Q ∘ₗ P) ∘L (realClm (ckern P T)).inverse ∘L
         realClm (P ∘ₗ Qs ∘ₗ PF) = realClm (ckern PF (Q ∘ₗ cdrazin P T ∘ₗ Qs)) := by
-  rw [(isInvertible_realClm hT).2, cdrazin_eq_cinv_of_isUnit hT]
+  rw [inverse_realClm hT, cdrazin_eq_cinv_of_isUnit hT]
   ext w
   have h (v : V) : P (Ring.inverse (ckern P T) (P v)) = cinv P T v := by
     rw [P_inv_comm hP, hP, ← P_inv_comm hP]
@@ -233,7 +250,7 @@ private theorem eventuallyEq_cdrazin_add (w : W) :
     simp only [_root_.add_apply, realClm_apply, compressClm_apply, ckern_apply, LinearMap.add_apply,
       map_add]
     abel
-  rw [he, schurInverse, schurInverse_realClm hP h₁, (isInvertible_realClm h₂).2,
+  rw [he, schurInverse, schurComplement_realClm hP h₁, inverse_realClm h₂,
     cdrazin_eq_cinv_of_isUnit h₂]
   rfl
 
@@ -246,35 +263,43 @@ omit [FiniteDimensional ℝ X] hPF in
 private theorem isInvertible_schur_realClm :
     (realClm (1 - PF) + realClm (PF ∘ₗ Q ∘ₗ P) ∘L (realClm (ckern P T₀)).inverse ∘L
       realClm (P ∘ₗ Qs ∘ₗ PF)).IsInvertible := by
-  rw [schurInverse_realClm hP hT]
-  exact (isInvertible_realClm hS).1
+  rw [schurComplement_realClm hP hT]
+  exact isInvertible_realClm hS
 
-/-- The blocks of the bordered operator of the compressed operators. -/
-private theorem schur_realClm :
-    (∀ w, schurLift (realClm (ckern P T₀)) (realClm (PF ∘ₗ Q ∘ₗ P)) (realClm (P ∘ₗ Qs ∘ₗ PF))
-        (realClm (1 - PF)) w = hdrazin PF (cdrazin P T₀) Q Qs w) ∧
-      (∀ v, PF (schurColift (realClm (ckern P T₀)) (realClm (PF ∘ₗ Q ∘ₗ P))
-        (realClm (P ∘ₗ Qs ∘ₗ PF)) (realClm (1 - PF)) (P v)) =
-          hdrazinT PF (cdrazin P T₀) Q Qs v) ∧
-      ∀ v, schurCovariance (realClm (ckern P T₀)) (realClm (PF ∘ₗ Q ∘ₗ P))
-        (realClm (P ∘ₗ Qs ∘ₗ PF)) (realClm (1 - PF)) (P v) =
-          constrainedGreen PF (cdrazin P T₀) Q Qs v := by
-  have hi := (isInvertible_realClm hT).2
-  have hG := ringInverse_ckern_P hP hT
-  have hs (w : W) : PF (schurInverse (realClm (ckern P T₀)) (realClm (PF ∘ₗ Q ∘ₗ P))
-      (realClm (P ∘ₗ Qs ∘ₗ PF)) (realClm (1 - PF)) w) =
-        cdrazin PF (Q ∘ₗ cdrazin P T₀ ∘ₗ Qs) w := by
-    rw [schurInverse, schurInverse_realClm hP hT, (isInvertible_realClm hS).2,
-      cdrazin_eq_cinv_of_isUnit hS]
-    rfl
-  refine ⟨fun w ↦ ?_, fun v ↦ ?_, fun v ↦ ?_⟩
-  · simp only [schurLift, hi, ContinuousLinearMap.comp_apply, realClm_apply, LinearMap.comp_apply,
-      hs, hG, hdrazin]
-  · simp only [schurColift, hi, ContinuousLinearMap.comp_apply, realClm_apply,
-      LinearMap.comp_apply, hs, hG, hdrazinT, P_cdrazin hP, cdrazin_P hPF]
-  · simp only [schurCovariance, hi, _root_.sub_apply, ContinuousLinearMap.comp_apply,
-      realClm_apply, LinearMap.comp_apply, hs, hG, constrainedGreen, hdrazin, LinearMap.sub_apply,
-      P_cdrazin hP, cdrazin_P hPF]
+omit hPF in
+/-- **`(Q G Q^*)ᴰ` is the inverse of the Schur complement** of the bordered operator of the
+compressed operators, after `Π_F`. -/
+theorem schurInverse_realClm (w : W) :
+    PF (schurInverse (realClm (ckern P T₀)) (realClm (PF ∘ₗ Q ∘ₗ P)) (realClm (P ∘ₗ Qs ∘ₗ PF))
+      (realClm (1 - PF)) w) = cdrazin PF (Q ∘ₗ cdrazin P T₀ ∘ₗ Qs) w := by
+  rw [schurInverse, schurComplement_realClm hP hT, inverse_realClm hS,
+    cdrazin_eq_cinv_of_isUnit hS]
+  rfl
+
+omit hPF in
+/-- **`H` is the lift** of the bordered operator of the compressed operators. -/
+theorem schurLift_realClm (w : W) :
+    schurLift (realClm (ckern P T₀)) (realClm (PF ∘ₗ Q ∘ₗ P)) (realClm (P ∘ₗ Qs ∘ₗ PF))
+      (realClm (1 - PF)) w = hdrazin PF (cdrazin P T₀) Q Qs w := by
+  simp only [schurLift, inverse_realClm hT, ContinuousLinearMap.comp_apply, realClm_apply,
+    LinearMap.comp_apply, schurInverse_realClm hP hT hS, ringInverse_ckern_P hP hT, hdrazin]
+
+/-- **`H^T` is the transposed lift** of the bordered operator of the compressed operators, between
+the two projections. -/
+theorem schurColift_realClm (v : V) :
+    PF (schurColift (realClm (ckern P T₀)) (realClm (PF ∘ₗ Q ∘ₗ P)) (realClm (P ∘ₗ Qs ∘ₗ PF))
+      (realClm (1 - PF)) (P v)) = hdrazinT PF (cdrazin P T₀) Q Qs v := by
+  simp only [schurColift, inverse_realClm hT, ContinuousLinearMap.comp_apply, realClm_apply,
+    LinearMap.comp_apply, schurInverse_realClm hP hT hS, ringInverse_ckern_P hP hT, hdrazinT,
+    P_cdrazin hP, cdrazin_P hPF]
+
+/-- **`C_G` is the covariance** of the bordered operator of the compressed operators, after `Π`. -/
+theorem schurCovariance_realClm (v : V) :
+    schurCovariance (realClm (ckern P T₀)) (realClm (PF ∘ₗ Q ∘ₗ P)) (realClm (P ∘ₗ Qs ∘ₗ PF))
+      (realClm (1 - PF)) (P v) = constrainedGreen PF (cdrazin P T₀) Q Qs v := by
+  simp only [schurCovariance, inverse_realClm hT, _root_.sub_apply, ContinuousLinearMap.comp_apply,
+    realClm_apply, LinearMap.comp_apply, schurInverse_realClm hP hT hS, ringInverse_ckern_P hP hT,
+    constrainedGreen, hdrazin, LinearMap.sub_apply, P_cdrazin hP, cdrazin_P hPF]
 
 /-- **The first derivative of `(Q G(c) Q^*)⁻¹`** along `G(c) = (T₀ + A c)⁻¹`, the inverses
 compressed: `DS[u] = H^T A[u] H` (Supplement `S-prop:current-terms`(d), the part `V` linear in the
@@ -282,18 +307,18 @@ current). -/
 theorem fderiv_cdrazin_add_apply (w : W) (u : X) :
     fderiv ℝ (fun c ↦ cdrazin PF (Q ∘ₗ cdrazin P (T₀ + A c) ∘ₗ Qs) w) 0 u =
       hdrazinT PF (cdrazin P T₀) Q Qs (A u (hdrazin PF (cdrazin P T₀) Q Qs w)) := by
-  have hu := (isInvertible_realClm hT).1
+  have hu := isInvertible_realClm hT
   have hs := isInvertible_schur_realClm hP hT hS
-  obtain ⟨hH, hL, -⟩ := schur_realClm hP hPF hT hS
   have hd := ContDiffAt.schurInverse (n := 1) (x := (0 : X))
     (T := fun c ↦ realClm (ckern P T₀) + compressClm P A c) (by fun_prop) contDiffAt_const
     contDiffAt_const contDiffAt_const (by simpa using hu) (by simpa using hs)
   rw [(eventuallyEq_cdrazin_add hP A hT hS w).fderiv_eq]
-  refine congr($(((realClm PF ∘L ContinuousLinearMap.apply ℝ W w).hasFDerivAt.comp (0 : X)
-    (hd.differentiableAt one_ne_zero).hasFDerivAt).fderiv) u).trans ?_
-  rw [ContinuousLinearMap.comp_apply, fderiv_schurInverse_add_apply hu hs]
-  simp only [ContinuousLinearMap.comp_apply, apply_apply, realClm_apply, compressClm_apply, hL, hH,
-    hdrazin, LinearMap.comp_apply, P_cdrazin hP]
+  refine ((realClm PF ∘L ContinuousLinearMap.apply ℝ W w).fderiv_comp_left_apply
+    (hd.differentiableAt one_ne_zero) u).trans ?_
+  rw [fderiv_schurInverse_add_apply hu hs]
+  simp only [ContinuousLinearMap.comp_apply, apply_apply, realClm_apply, compressClm_apply,
+    schurColift_realClm hP hPF hT hS, schurLift_realClm hP hT hS, hdrazin, LinearMap.comp_apply,
+    P_cdrazin hP]
 
 /-- **The second derivative of `(Q G(c) Q^*)⁻¹`** along `G(c) = (T₀ + A c)⁻¹`, the inverses
 compressed: `D²S[u, v] = -(H^T A[u] C_G A[v] H) - H^T A[v] C_G A[u] H`, each order of the two
@@ -304,9 +329,8 @@ theorem fderiv_fderiv_cdrazin_add_apply (w : W) (u v : X) :
           (A v (hdrazin PF (cdrazin P T₀) Q Qs w)))) -
         hdrazinT PF (cdrazin P T₀) Q Qs (A v (constrainedGreen PF (cdrazin P T₀) Q Qs
           (A u (hdrazin PF (cdrazin P T₀) Q Qs w)))) := by
-  have hu := (isInvertible_realClm hT).1
+  have hu := isInvertible_realClm hT
   have hs := isInvertible_schur_realClm hP hT hS
-  obtain ⟨hH, hL, hC⟩ := schur_realClm hP hPF hT hS
   have hPC (v : V) : P (constrainedGreen PF (cdrazin P T₀) Q Qs v) =
       constrainedGreen PF (cdrazin P T₀) Q Qs v := by
     simp only [constrainedGreen, hdrazin, LinearMap.sub_apply, LinearMap.comp_apply, map_sub,
@@ -318,8 +342,9 @@ theorem fderiv_fderiv_cdrazin_add_apply (w : W) (u v : X) :
   refine ((realClm PF ∘L ContinuousLinearMap.apply ℝ W w).fderiv_fderiv_comp_left_apply
     hd u v).trans ?_
   rw [fderiv_fderiv_schurInverse_add_apply hu hs]
-  simp only [ContinuousLinearMap.comp_apply, apply_apply, realClm_apply, compressClm_apply, hL, hH,
-    hC, map_sub, map_neg, hdrazin, LinearMap.comp_apply,
+  simp only [ContinuousLinearMap.comp_apply, apply_apply, realClm_apply, compressClm_apply,
+    schurColift_realClm hP hPF hT hS, schurLift_realClm hP hT hS,
+    schurCovariance_realClm hP hPF hT hS, map_sub, map_neg, hdrazin, LinearMap.comp_apply,
     P_cdrazin hP, hPC]
 
 end CoreLean.CompressedInverse

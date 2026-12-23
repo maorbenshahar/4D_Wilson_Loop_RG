@@ -22,16 +22,6 @@ namespace CoreLean.WilsonLoop
 variable {K : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
-/-- The form at the plane waves of `q` is that of its restriction to the averages over `T_p`. -/
-private theorem planeWaveForm_bilinearComp_planeWaveAverage
-    (Φ : (Fin 4 × Site K → E) →L[ℝ] (Fin 4 × Site K → E) →L[ℝ] ℂ) (q : Site K) :
-    planeWaveForm (Φ.bilinearComp (planeWaveAverage E q) (planeWaveAverage E q)) q =
-      planeWaveForm Φ q := by
-  rw [planeWaveForm, planeWaveForm, planeWaveAverage,
-    matrixOf_bilinearCoeff_bilinearComp_fieldMatrixMap,
-    conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix
-      (translationAverage_mulVec_planeWaveField _ fun _ hs ↦ AddChar.mem_ker.1 hs)]
-
 /-- **The form at the plane waves sees only the fields invariant under `T_p`** (Supplement
 `S-sec:symbols`, "Cosets"): two bilinear forms which agree on the averages over `T_p` have the same
 matrix at the plane waves of `p`. -/

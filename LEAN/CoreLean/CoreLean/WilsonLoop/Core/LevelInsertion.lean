@@ -13,6 +13,7 @@ in the second.
 
 ## Main definitions
 
+* `ZeroCouplingSetting.levelCurrentForm`: a real current of a level as a complex form.
 * `ZeroCouplingSetting.levelVertexForm`, `ZeroCouplingSetting.levelVertexForm₂`: the forms, at real
   currents of the level.
 * `ZeroCouplingSetting.levelRegularForm`, `ZeroCouplingSetting.levelRegularGamma`: the form of the
@@ -23,6 +24,8 @@ in the second.
 
 ## Main statements
 
+* `ZeroCouplingSetting.levelCurrentForm_bondTranslationRep`: the form of a translated current is the
+  translated form.
 * `ZeroCouplingSetting.levelRegularGamma_bondTranslationRep`: `Γ̃^{(j)}(1, c)` at a translated
   current is the translated operator.
 * `ZeroCouplingSetting.levelInsertion_bondTranslationRep`,
@@ -32,8 +35,11 @@ in the second.
 ## Implementation notes
 
 The operators are built with the regular gauge parameter `φ̃` (`gaugeParameterReg`), which agrees
-with `φ` on the Bloch cosets `𝒪 ≠ ℤp`; with `φ` itself the compressed operators at `U = 1` are not
-invertible on the constant modes.
+with `φ` on the Bloch cosets `𝒪 ≠ ℤp`.  At the fixed configuration `U = 1` the operator with `φ`
+would be analytic in the current as well: `φ` is a fixed map there, the inverse of `G₁(1, c)` is
+affine in `c`, and `G₁(1, 0)` does not contain the gauge parameter.  But `φ` jumps in `U` on the
+constant modes.  With `φ̃` the same insertions serve the family in `(U, c)`, and the configurations
+`U ≠ 1`.
 
 ## References
 
@@ -56,6 +62,13 @@ namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L) (n m j : ℕ) (hj : j ≤ n)
 
+/-- **A real current of a level as a complex form** on the lattice of the data of the step: the
+argument `j` of the forms of the step (Supplement `S-prop:current-terms`(b), (d)). -/
+def levelCurrentForm :
+    P.LevelCurrents n m j hj →ₗ[ℝ] Form1 N (SequenceAverages.N0 (P.levelUnitData n m j hj 1).S) :=
+  LieSpace.valForm1L2 G.lieInput_of_compactSpace
+    (SequenceAverages.N0 (P.levelUnitData n m j hj 1).S)
+
 /-- **The form of the step at `U = 1` and a real current, built with the regular gauge parameter**
 `φ̃` and the operator `H₁` frozen in `stepUnitForm` (Supplement `S-prop:current-terms`(b), (d),
 `S-sec:symbols`, "Cosets"). -/
@@ -66,11 +79,10 @@ def levelRegularForm (c : P.LevelCurrents n m j hj) :
       (P.levelUnitData n m j hj 1).pair
       ((P.levelUnitData n m j hj 1).pair.stepG1With G.lieInput_of_compactSpace
         ((P.levelUnitData n m j hj 1).pair.gaugeParameterReg G.lieInput_of_compactSpace)
-        (LieSpace.valForm1L2 G.lieInput_of_compactSpace
-          (SequenceAverages.N0 (P.levelSeq n m j hj)) c)))
+        (P.levelCurrentForm n m j hj c)))
     ((P.levelUnitData n m j hj 1).pair.stepH1 G.lieInput_of_compactSpace
       (P.levelUnitData n m j hj 1).J)
-    (LieSpace.valForm1L2 G.lieInput_of_compactSpace (SequenceAverages.N0 (P.levelSeq n m j hj)) c)
+    (P.levelCurrentForm n m j hj c)
 
 /-- **The part of the form of the step at `U = 1` linear in the current** (`stepVertexForm`), at a
 real current of the level, built with the regular gauge parameter and the operator `H₁` frozen in
@@ -81,7 +93,7 @@ def levelVertexForm (c : P.LevelCurrents n m j hj) :
     ((P.levelUnitData n m j hj 1).pair.gaugeParameterReg G.lieInput_of_compactSpace)
     ((P.levelUnitData n m j hj 1).pair.stepH1 G.lieInput_of_compactSpace
       (P.levelUnitData n m j hj 1).J)
-    (LieSpace.valForm1L2 G.lieInput_of_compactSpace (SequenceAverages.N0 (P.levelSeq n m j hj)) c)
+    (P.levelCurrentForm n m j hj c)
 
 /-- **The two insertions of the current into the form of the step at `U = 1`** (`stepVertexForm₂`),
 at real currents of the level (Supplement `S-prop:current-terms`(d), `V_2`). -/
@@ -89,8 +101,7 @@ def levelVertexForm₂ (c c' : P.LevelCurrents n m j hj) :
     BilinForm ℂ (Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :=
   stepVertexForm₂ G.lieInput_of_compactSpace (P.levelUnitData n m j hj 1)
     ((P.levelUnitData n m j hj 1).pair.gaugeParameterReg G.lieInput_of_compactSpace)
-    (LieSpace.valForm1L2 G.lieInput_of_compactSpace (SequenceAverages.N0 (P.levelSeq n m j hj)) c)
-    (LieSpace.valForm1L2 G.lieInput_of_compactSpace (SequenceAverages.N0 (P.levelSeq n m j hj)) c')
+    (P.levelCurrentForm n m j hj c) (P.levelCurrentForm n m j hj c')
 
 /-- **The operator `Cᵀ M_β C` on the star bonds of the level, at `U = 1`**, of a complex bilinear
 form `β` of the unit lattice (`UnitFormData.starFormOperator`), not symmetrised. -/
@@ -130,19 +141,19 @@ section Covariance
 
 variable (g : Multiplicative (Site ((P.chainScales n m).cellNum (n + 1))))
 
-/-- The translated current as a form. -/
-private theorem valForm1L2_bondTranslationRep (c : P.LevelCurrents n m j hj) :
-    LieSpace.valForm1L2 G.lieInput_of_compactSpace _
+/-- **The form of a translated current is the translated form** (Supplement `S-sec:symbols`,
+"Cosets"), for the translations of the top lattice. -/
+theorem levelCurrentForm_bondTranslationRep (c : P.LevelCurrents n m j hj) :
+    P.levelCurrentForm n m j hj
         (bondTranslationRep (P.levelFineTranslationHom n m j hj) G.lieInput_of_compactSpace g c) =
       translateForm (torusFineSymm (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
           (Nat.succ_le_succ hj)
           (LatticeSymm.translation (P.levelTranslationHom n m j g.toAdd)))⁻¹.shift
-        (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ c) := by
+        (P.levelCurrentForm n m j hj c) := by
   rw [P.shift_inv_torusFineSymm_levelTranslationHom hj]
-  ext1 μ
-  ext1 x
-  rw [LieSpace.valForm1L2_apply, translateForm_apply, LieSpace.valForm1L2_apply,
-    ofLp_bondTranslationRep_apply, sub_neg_eq_add, add_comm]
+  exact (valForm1L2_bondTranslationRep (P.levelFineTranslationHom n m j hj) rfl 1 c).trans
+    ((LatticeSymm.formPullback_translation_apply _ 1 _).trans
+      (translateForm_neg_eq_add_left _ _).symm)
 
 /-- The translations of the top lattice fix `U = 1`, a configuration with values in `G`. -/
 private theorem isGField_one_and_act_one :
@@ -169,8 +180,8 @@ theorem levelRegularForm_formPullback_translation (c : P.LevelCurrents n m j hj)
   have h := unitFormWith_gaugeParameterReg_torusUnitData_formPullback_translation
     (hG := G.lieInput_of_compactSpace) (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R)
     (r := P.r) (hn := Nat.succ_le_succ hj) P.isLogRadius hG1 h1
-    (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ c) X X'
-  rw [levelRegularForm, levelRegularForm, valForm1L2_bondTranslationRep]
+    (P.levelCurrentForm n m j hj c) X X'
+  rw [levelRegularForm, levelRegularForm, levelCurrentForm_bondTranslationRep]
   convert h using 1
 
 /-- **The part of the form linear in the current is covariant** under the translations of the top
@@ -189,8 +200,8 @@ theorem levelVertexForm_formPullback_translation (c : P.LevelCurrents n m j hj)
   have h := stepVertexForm_torusUnitData_formPullback_translation
     (hG := G.lieInput_of_compactSpace) (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R)
     (r := P.r) (hn := Nat.succ_le_succ hj) P.isLogRadius hG1 h1
-    (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ c) X X'
-  rw [levelVertexForm, levelVertexForm, valForm1L2_bondTranslationRep]
+    (P.levelCurrentForm n m j hj c) X X'
+  rw [levelVertexForm, levelVertexForm, levelCurrentForm_bondTranslationRep]
   convert h using 1
 
 /-- **One order of the part quadratic in the current is covariant** under the translations of the
@@ -209,10 +220,9 @@ theorem levelVertexForm₂_formPullback_translation (c c' : P.LevelCurrents n m 
   have h := stepVertexForm₂_torusUnitData_formPullback_translation
     (hG := G.lieInput_of_compactSpace) (e := P.e) (he := Scales.le_mT_torusChain) (R := P.R)
     (r := P.r) (hn := Nat.succ_le_succ hj) (isGField_one_and_act_one hj g).2
-    (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ c)
-    (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ c') X X'
-  rw [levelVertexForm₂, levelVertexForm₂, valForm1L2_bondTranslationRep,
-    valForm1L2_bondTranslationRep]
+    (P.levelCurrentForm n m j hj c) (P.levelCurrentForm n m j hj c') X X'
+  rw [levelVertexForm₂, levelVertexForm₂, levelCurrentForm_bondTranslationRep,
+    levelCurrentForm_bondTranslationRep]
   convert h using 1
 
 /-- **The operator of a translated form is the translated operator** (Supplement
@@ -231,8 +241,7 @@ theorem levelStarFormOperator_levelStarRep
         (P.levelStarFormOperator n m j hj β f) := by
   have hG1 := (isGField_one_and_act_one hj g).1
   exact UnitFormData.starFormOperator_starRep (d := P.levelUnitData n m j hj 1)
-    (P.isTranslationInvariant_levelSets n m j hj) (P.isRealUnitAverage_levelUnitData_one n m j hj)
-    (isGField_config_torusUnitData G.lieInput_of_compactSpace P.isLogRadius hG1)
+    (P.isTranslationInvariant_levelSets n m j hj)
     ((P.isTopTranslationInvariant_one n m g.toAdd).isInvariant_levelUnitData hj hG1)
     (P.chainScales n m).odd_L hβ (P.levelTranslationHom n m j) rfl f
 

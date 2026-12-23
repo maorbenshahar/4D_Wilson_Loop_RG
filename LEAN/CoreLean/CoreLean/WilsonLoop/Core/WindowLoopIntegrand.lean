@@ -32,9 +32,11 @@ from the symbols of the factors of `Γ̃`, and the internal lines are at the fib
 
 ## Implementation notes
 
-The loop is defined with the singular gauge parameter `φ`, whose family `Γ^{(j)}(1, c)` need not be
-analytic on the zero mode.  Here `φ` is replaced by the regular `φ̃`; at the characters off `ℤψ_q`
-the traces do not see the difference.
+The loop is defined with the gauge parameter `φ`, and `Γ̃` is built with the regular `φ̃`; at the
+characters off `ℤψ_q` the traces do not see the difference.  At `U = 1` the family with `φ` would be
+analytic in the current as well, `φ` being a fixed map there.  The regular `φ̃` is used because `φ`
+jumps in the configuration `U`, on the constant modes: so the insertions of the current are those
+of the family in `(U, c)`, and of the configurations `U ≠ 1`.
 
 ## References
 
@@ -240,7 +242,7 @@ private theorem fibreOneLoopForm_windowLoopFamily
       G.lieInput_of_compactSpace)
     (e := cellForm (P.levelSets j m j le_rfl).starBonds) (χ := χ)
     (b := Ring.inverse (P.windowLoopFamily j m 0)) h₁ h₁' h₂
-  rw [h, windowLoopFamily_zero]
+  rw [h, windowLoopFamily_zero, LinearMap.comp_neg, LinearMap.comp_add, map_neg, map_add]
   simp only [levelFibreTrace, levelCovariance]
 
 /-- **The loop of the current is the one-loop integrand of `B ↦ Γ̃^{(j)}(1, Qᵀ B)`** (Supplement

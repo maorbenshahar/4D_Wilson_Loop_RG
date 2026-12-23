@@ -18,6 +18,12 @@ same `G₁(1, 0)`, in particular the regular one `φ̃`.
 * `CoreLean.PairConcrete.Data.stepG1With_zero_eq_stepG1_of_U_eq_one`: `G₁(1, 0)` built with any
   gauge parameter is that of the step.
 
+## Implementation notes
+
+`CoreLean.WilsonLoop.gaugeInvariantHessian_one` is the case `φ = φ(1)` on a whole torus, where
+`𝐇(1) = h(1)` as operators of the `𝔤`-valued `ℓ²` forms; here the operators act on the complex forms
+of the data of a sequence of averages, and `φ` is any map.
+
 ## References
 
 * Supplement `S-eq:gauge-invariant-hessian`, `S-eq:g-one-inverse`, `S-prop:current-terms`(b).
