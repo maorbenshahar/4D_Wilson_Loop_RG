@@ -109,6 +109,7 @@ import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
 import CoreLean.WilsonLoop.Core.BlochVertexCalculus
 import CoreLean.WilsonLoop.Core.BlochVertexComap
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
+import CoreLean.WilsonLoop.Core.BlochVertexFamilyConst
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyGerm
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
@@ -413,6 +414,7 @@ import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.FieldSize
 import CoreLean.WilsonLoop.Core.Filling
+import CoreLean.WilsonLoop.Core.FineBlochFamilies
 import CoreLean.WilsonLoop.Core.FineBondBlochFamily
 import CoreLean.WilsonLoop.Core.FineLiftCritical
 import CoreLean.WilsonLoop.Core.FineMinimiser
@@ -934,6 +936,7 @@ import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
 import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
 import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
+import CoreLean.WilsonLoop.Core.PseudoInverseFibreSymbol
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 import CoreLean.WilsonLoop.Core.RComponent
@@ -1902,6 +1905,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FundamentalChartSubtype
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IntertwiningPseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Invariants
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous

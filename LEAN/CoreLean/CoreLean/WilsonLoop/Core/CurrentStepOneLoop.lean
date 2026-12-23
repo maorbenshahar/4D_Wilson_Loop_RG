@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.CurrentFibreTrace
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
+import CoreLean.WilsonLoop.Core.FineBlochFamilies
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
@@ -161,6 +162,11 @@ theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [Connecte
   have _ := @exists_hasFibreSymbol_chainLevelStep_one
   have _ := @exists_hasFibreSymbol_chainGaugeInvariantHessian_one
   have _ := @IsOneLoopIntegrandSum.bilinear.{0, 0, 0, 0}
+  -- The factors of the insertions which do not depend on the current: the gradient, and the gauge
+  -- parameter `φ = D⁺`, whose symbol is singular at `p ≡ 0`.
+  have _ := @isSiteBondFamily_const_covariantDerivative_one
+  have _ := @isSiteBondFamily_const_funLeftL2_snd
+  have _ := @isBondSiteFamily_const_gaugeParameter_one
   sorry
 
 /-- **Symbols and uniform estimates of the explicit fibre traces**
