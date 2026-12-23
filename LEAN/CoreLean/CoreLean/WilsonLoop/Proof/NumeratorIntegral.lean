@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.DensityIntegrable
+import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -328,6 +329,12 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ i,
       (σ.componentForm i).IsStepGaugeInvariant 𝔇.c hn := by
+  -- Planned route, once the run carries the forms which the construction gives: by induction along
+  -- the run, `Φ` is invariant under the action of the group `𝒢(ℓ)` of the label of the term
+  -- (`Label.gaugeGroup`), which contains the transformations of the step by the first theorem and
+  -- does not grow in a step by the second.
+  have _ := @Label.blockConst_mem_gaugeGroup
+  have _ := @Label.gaugeGroup_step_le
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
@@ -404,6 +411,10 @@ theorem isStepGaugeInvariant_carriedLoop_of_pos (hR : S.IsRunData 𝔇)
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ i,
       ((σ.componentForm i).mulIntegrand (S.carriedLoop 𝔇 β x W hW n hn.le i)
         (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)).IsStepGaugeInvariant 𝔇.c hn := by
+  -- Planned route: that of `isStepGaugeInvariant_componentForm_historyDensity`, for the group of
+  -- the label, which is constant on the blocks where a separated label determines the background.
+  have _ := @Label.blockConst_mem_gaugeGroup
+  have _ := @Label.gaugeGroup_apply_centre_of_Ω
   sorry
 
 /-- **`W` times `Φ` is invariant on the fibres under the gauge transformations of the first step**
@@ -513,6 +524,11 @@ theorem isStagesGaugeInvariant_step_numeratorDensity_of_isActive (hR : S.IsRunDa
   -- the state of the new term does not record (ledger #920).
   have _ := @CoreTerm.isStagesGaugeInvariant_mulIntegrand
   have _ := @CoreTerm.IsStagesGaugeInvariant.mulIntegrand_of_eq_comp
+  -- The transformations of the stages belong to the group of the label, under which the terms of
+  -- the run are to be shown invariant, and this group fixes the data on the bonds of the relic
+  -- regions.
+  have _ := @Label.IsSmallOld.stageBlockGauge_mem_gaugeGroup
+  have _ := @Label.gauge_apply_of_mem_bondsMeeting_relic
   sorry
 
 /-- **The terms of `T N_n` satisfy the hypotheses of `lem:r-integrals`** (Core, `lem:r-integrals`;
