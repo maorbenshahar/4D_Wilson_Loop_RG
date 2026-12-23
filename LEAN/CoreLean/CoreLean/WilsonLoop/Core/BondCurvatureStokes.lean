@@ -14,6 +14,8 @@ is the block size.
   group in any lattice dimension.
 * `bondCurvature_eq_circG` identifies the curvature on positive bonds with the circulation
   of a four-dimensional form.
+* `curry_bondGradient_eq_grad` and `RetainedUnit.circG_grad` identify gradients and show
+  that their circulation vanishes.
 * `RetainedUnit.sum_circG_rectangle` states the theorem in the orientation of `circG`.
 
 ## Implementation notes
@@ -76,9 +78,65 @@ theorem bondCurvature_eq_circG (A : Fin 4 × Site n → E) (μ ν : Fin 4) (x : 
   simp only [bondCurvature, circG, Function.curry, unit]
   abel
 
+/-- Currying the real-linear bond gradient gives the site gradient of
+Core `lem:unit-form-trivial`. -/
+theorem curry_bondGradient_eq_grad [Module ℝ E] (φ : Site n → E) :
+    Function.curry (bondGradient E φ) = grad φ := rfl
+
+end CoreLean.WilsonLoop
+
+namespace CoreLean.RetainedUnit
+
+open WilsonLoop
+
+variable {n : ℕ} [NeZero n] {E : Type*} [NormedAddCommGroup E]
+
+/-- The four-dimensional form of `bondCurvature_eq_circG` (Core `lem:averaged-plaquettes`). -/
+theorem circG_eq_bondCurvature (A : Fin 4 → Site n → E) :
+    circG A = bondCurvature (Function.uncurry A) := by
+  funext μ ν x
+  exact (bondCurvature_eq_circG (Function.uncurry A) μ ν x).symm
+
+/-- Exchanging directions reverses the circulation (Core `lem:axial-poincare`). -/
+theorem circG_swap (A : Fin 4 → Site n → E) (μ ν : Fin 4) (x : Site n) :
+    circG A ν μ x = -circG A μ ν x := by
+  rw [circG_eq_bondCurvature, bondCurvature_swap _ μ ν]
+
+@[simp]
+theorem circG_zero : circG (0 : Fin 4 → Site n → E) = 0 :=
+  (circG_eq_bondCurvature _).trans bondCurvature_zero
+
+/-- Circulation is additive (Core `lem:box-gauges`(iii)). -/
+theorem circG_add (A B : Fin 4 → Site n → E) :
+    circG (A + B) = circG A + circG B := by
+  simp only [circG_eq_bondCurvature]
+  exact bondCurvature_add (Function.uncurry A) (Function.uncurry B)
+
+/-- Circulation respects differences of forms (Core `lem:box-gauges`(iii)). -/
+theorem circG_sub (A B : Fin 4 → Site n → E) :
+    circG (A - B) = circG A - circG B := by
+  simp only [circG_eq_bondCurvature]
+  exact bondCurvature_sub (Function.uncurry A) (Function.uncurry B)
+
+@[simp]
+theorem circG_neg (A : Fin 4 → Site n → E) : circG (-A) = -circG A := by
+  simpa only [zero_sub, circG_zero] using circG_sub 0 A
+
+/-- A distributive scalar action commutes with circulation (Core `eq:pairing`). -/
+theorem circG_smul {R : Type*} [DistribSMul R E] (a : R) (A : Fin 4 → Site n → E) :
+    circG (a • A) = a • circG A := by
+  simp only [circG_eq_bondCurvature]
+  funext μ ν x
+  exact bondCurvature_comp (DistribSMul.toAddMonoidHom E a) (Function.uncurry A) μ ν x
+
+/-- The circulation of a gradient is zero (Core `lem:unit-form-trivial`). -/
+@[simp]
+theorem circG_grad (φ : Site n → E) : circG (grad φ) = 0 :=
+  (circG_eq_bondCurvature _).trans (bondCurvature_forwardDiff φ)
+
 /-- Stokes' theorem in the boundary orientation of `circG`. The norm is required by
 `circG` itself. The underlying identity is `sum_bondCurvature_rectangle`. -/
-theorem _root_.CoreLean.RetainedUnit.sum_circG_rectangle
+theorem sum_circG_rectangle
     (B : Fin 4 → Site n → E) (μ ν : Fin 4) (z : Site n) (l k : ℕ) :
     ∑ a ∈ range l, ∑ b ∈ range k, circG B μ ν (z + a • unit n μ + b • unit n ν) =
       (∑ a ∈ range l, B μ (z + a • unit n μ)) +
@@ -91,4 +149,4 @@ theorem _root_.CoreLean.RetainedUnit.sum_circG_rectangle
   rw [h]
   abel
 
-end CoreLean.WilsonLoop
+end CoreLean.RetainedUnit

@@ -237,11 +237,11 @@ theorem axial_poincare_box {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
     (hℓm : ∀ i, ℓv i < m) (hℓ : ∀ i, ℓv i ≤ ℓ)
     (htree : ∀ b ∈ axialTree (Cubes.box x₀ ℓv), B b = 0) :
     ∑ b ∈ bondsIn (Cubes.box x₀ ℓv), ‖B b‖ ^ 2 ≤
-      4 * (ℓ : ℝ) ^ 5 * curlSum B (plaquettesIn (Cubes.box x₀ ℓv)) := by
+      4 * (ℓ : ℝ) ^ 5 * curlSumSqOn B (plaquettesIn (Cubes.box x₀ ℓv)) := by
   let e := stdOrthonormalBasis ℝ E
   have h := sum_le_sum (s := univ) fun i _ ↦ axial_poincare_coordinate hℓm hℓ htree (e i)
   rw [sum_comm, ← mul_sum, sum_comm (s := univ)] at h
-  simpa only [curlSum, e.sum_sq_inner_right] using h
+  simpa only [curlSumSqOn, e.sum_sq_inner_right] using h
 
 /-! ### Summation along a line -/
 
@@ -371,7 +371,7 @@ end Entry
 (Core, `lem:box-gauges`(iii)). -/
 private theorem sum_circG_zero_le (B : Fin 4 × Site m → E) :
     ∑ ν ∈ univ.erase 0, ∑ x, ‖circG (Function.curry B) 0 ν x‖ ^ 2 ≤ curlSum B := by
-  rw [curlSum, ← sum_product']
+  rw [curlSum, curlSumSqOn, ← sum_product']
   refine sum_le_sum_of_injOn (fun b ↦ (b.2, 0, b.1)) ?_ ?_ (fun _ _ ↦ le_rfl)
     (fun _ _ _ ↦ sq_nonneg _)
   · rintro ⟨μ, x⟩ _ ⟨ν, y⟩ _ he

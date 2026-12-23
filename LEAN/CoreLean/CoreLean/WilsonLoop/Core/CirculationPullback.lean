@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Lattice.Circulation
 import CoreLean.WilsonLoop.Proof.LatticeInvariance
@@ -7,8 +8,8 @@ import CoreLean.WilsonLoop.Proof.LatticeInvariance
 
 ## Main statements
 
-* `LatticeSymm.circG_pullback` transports the oriented circulation, including its sign.
-* `LatticeSymm.sum_norm_sq_circG_pullback` transports the sum over positive plaquettes.
+* `LatticeSymm.circG_fieldEquiv` transports the oriented circulation, including its sign.
+* `LatticeSymm.curlSum_fieldEquiv` transports the sum over positive plaquettes.
 
 ## Implementation notes
 
@@ -26,7 +27,7 @@ open Finset
 
 namespace CoreLean.WilsonLoop.LatticeSymm
 
-open RetainedUnit (circG)
+open RetainedUnit (circG circG_swap)
 
 variable {m : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (h : LatticeSymm m) (B : Fin 4 × Site m → E)
@@ -54,7 +55,7 @@ theorem sum_norm_sq_fieldEquiv :
 
 /-- Under the signed pullback the circulation changes sign exactly when one of the
 two directions is reversed (Core, `def:grid-maps`(iii)). -/
-theorem circG_pullback (μ ν : Fin 4) (x : Site m) :
+theorem circG_fieldEquiv (μ ν : Fin 4) (x : Site m) :
     circG (Function.curry (h.fieldEquiv E B)) (h.perm μ) (h.perm ν)
         (squareBase (h.site x) (h.perm μ) (h.sign μ) (h.perm ν) (h.sign ν)) =
       if h.sign μ = h.sign ν then circG (Function.curry B) μ ν x
@@ -71,23 +72,17 @@ theorem circG_pullback (μ ν : Fin 4) (x : Site m) :
 /-- The sum of squared circulations is invariant under a lattice symmetry. Reindex the
 base point and then the unordered direction pair as in [WL] `lem:lattice-invariance`
 (Core, `prop:box-denominator`). -/
-theorem sum_norm_sq_circG_pullback : curlSum (h.fieldEquiv E B) = curlSum B := by
-  have hs (F : Fin 4 × Site m → E) : curlSum F =
-      ∑ μ, ∑ ν, if μ < ν then ∑ x, ‖circG (Function.curry F) μ ν x‖ ^ 2 else 0 := by
-    simp only [curlSum, plaquettesIn, sum_filter, subset_univ, and_true, Fintype.sum_prod_type]
-    rw [sum_comm]
-    refine sum_congr rfl fun μ _ ↦ ?_
-    rw [sum_comm]
-    exact sum_congr rfl fun ν _ ↦ by split_ifs <;> simp
+theorem curlSum_fieldEquiv : curlSum (h.fieldEquiv E B) = curlSum B := by
   let C := h.fieldEquiv E B
-  rw [hs, hs, ← sum_lt_comp_perm (fun μ ν ↦ ∑ x, ‖circG (Function.curry C) μ ν x‖ ^ 2) _ h.perm]
+  rw [curlSum_eq_sum_lt, curlSum_eq_sum_lt,
+    ← sum_lt_comp_perm (fun μ ν ↦ ∑ x, ‖circG (Function.curry C) μ ν x‖ ^ 2) _ h.perm]
   · refine sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
     split_ifs
     · have he (x : Site m) : ‖circG (Function.curry B) μ ν x‖ =
           ‖circG (Function.curry C) (h.perm μ) (h.perm ν)
             (squareBase (h.site x) (h.perm μ) (h.sign μ) (h.perm ν) (h.sign ν))‖ := by
         unfold C
-        rw [h.circG_pullback]
+        rw [h.circG_fieldEquiv]
         split <;> simp
       simp only [he]
       exact (Equiv.sum_comp (h.siteEquiv.trans (Equiv.subRight _))
