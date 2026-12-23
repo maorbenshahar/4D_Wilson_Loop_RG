@@ -159,6 +159,7 @@ import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxChartCritical
 import CoreLean.WilsonLoop.Core.BoxChartData
+import CoreLean.WilsonLoop.Core.BoxChartDefined
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
@@ -366,6 +367,7 @@ import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.ExpFieldCritical
+import CoreLean.WilsonLoop.Core.ExpFieldPlaquette
 import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 import CoreLean.WilsonLoop.Core.ExplicitConditions
 import CoreLean.WilsonLoop.Core.FaceSpread
@@ -2106,6 +2108,7 @@ import CoreLean.WilsonLoop.Proof.SmallCubes
 import CoreLean.WilsonLoop.Proof.SmallLoops
 import CoreLean.WilsonLoop.Proof.SoftShells
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
+import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd
 import CoreLean.WilsonLoop.Proof.SquareProperties
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.StepNumbers
