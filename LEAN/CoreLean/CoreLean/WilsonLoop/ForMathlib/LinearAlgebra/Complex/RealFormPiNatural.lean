@@ -22,7 +22,9 @@ variable {X X' E V : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup V] [Mo
 
 /-- **The complex extension of a map acting on the components alike** is the same map on the
 functions with values in the complexification: `T (g ∘ a) = g ∘ f a` for the real linear
-`g : E → V`. -/
+`g : E → V`.  Here `T` is given as a real linear map, and the hypothesis for all `g` (those needed
+are `incl` and `i • incl`) replaces its complex linearity; if `T` is known to be complex linear,
+`RealForm.eq_extendHom_of_incl` needs `g = incl` only. -/
 theorem piLp_extendHom_apply_of_comp (e : RealForm E V) (p : ℝ≥0∞)
     {f : WithLp p (X → E) →ₗ[ℝ] WithLp p (X' → E)} {T : (X → V) →ₗ[ℝ] (X' → V)}
     (h : ∀ (g : E →ₗ[ℝ] V) (a : WithLp p (X → E)),

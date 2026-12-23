@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.LandauSystemOneKernel
 import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
+import CoreLean.WilsonLoop.Core.TopFormTerms
 import CoreLean.WilsonLoop.Core.TorusGaugeParameter
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiNatural
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ConstrainedMinimiser
@@ -58,26 +59,9 @@ local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm l
 
 local notation "𝔤ᶜ" => G.lieCSubmodule lie
 
-/-- The transports along an equality of sizes and back are inverse to each other. -/
-private theorem formCast_formCast_symm {E : Type*} [AddCommGroup E] [Module ℝ E] {k k' : ℕ}
-    (h : k = k') (A : Fin 4 × Site k' → E) : formCast E h (formCast E h.symm A) = A := by
-  subst h
-  rfl
-
-/-- A sum over the sites does not see a transport. -/
-private theorem sum_comp_cast {M : Type*} [AddCommMonoid M] {k k' : ℕ} [NeZero k] [NeZero k']
-    (h : k = k') (f : Site k' → M) : ∑ x : Site k, f (x.cast h) = ∑ x, f x :=
-  Equiv.sum_comp (Site.castEquiv h) f
-
-/-- The supremum norm does not see a transport. -/
+/-- The supremum norm does not see a transport (`norm_formCast` for the functions of the sites). -/
 private theorem norm_comp_cast {E : Type*} [SeminormedAddCommGroup E] {k k' : ℕ} [NeZero k]
     [NeZero k'] (h : k = k') (f : Site k' → E) : ‖fun x : Site k ↦ f (x.cast h)‖ = ‖f‖ := by
-  subst h
-  rfl
-
-/-- The supremum norm of the forms does not see a transport. -/
-private theorem norm_formCast {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {k k' : ℕ}
-    [NeZero k] [NeZero k'] (h : k = k') (f : Fin 4 × Site k → E) : ‖formCast E h f‖ = ‖f‖ := by
   subst h
   rfl
 
@@ -109,7 +93,7 @@ theorem isLandauMinimiser_constrainedMinimiser
     (seqComp (P.chainLevelStep n m 1) (n + 1)) z with ha'
   have hcast : a.ofLp = formCast (LieSpace lie) (P.chainScales n m).size_eq_nn
       (formCast (LieSpace lie) (P.chainScales n m).size_eq_nn.symm a.ofLp) :=
-    (formCast_formCast_symm _ _).symm
+    ((formCast (LieSpace lie) (P.chainScales n m).size_eq_nn).apply_symm_apply a.ofLp).symm
   refine .of_forall_inner (fun δ hδ ↦ ?_) fun l hl ↦ ?_
   · have h : ⟪(WithLp.toLp 2 (formCast _ (P.chainScales n m).size_eq_nn δ) :
         LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m 0))),
@@ -132,12 +116,14 @@ theorem isLandauMinimiser_constrainedMinimiser
     change ∑ x, inner ℝ _ (bondDivergence _ a.ofLp x) = 0 at h
     rw [hcast] at h
     simp only [bondDivergence_formCast (P.chainScales n m).size_eq_nn] at h
-    rwa [sum_comp_cast (P.chainScales n m).size_eq_nn.symm fun x ↦
+    rwa [← Site.sum_cast (P.chainScales n m).size_eq_nn.symm fun x ↦
       inner ℝ (bondDivergence _ (bondGradient _ l) x) (bondDivergence _
         (formCast _ (P.chainScales n m).size_eq_nn.symm a.ofLp) x)] at h
 
 /-! ### The complex extensions -/
 
+/-- The complex extension of the gradient of the fine lattice at `U = 1` is the gradient of the
+complex functions. -/
 theorem extendHom_chainLevelGaugeAction_one_apply (v : Site (P.levelSize n m 0) → 𝔤ᶜ) :
     (cellForm (Site (P.levelSize n m 0))).extendHom (cellForm (Fin 4 × Site (P.levelSize n m 0)))
       (P.chainLevelGaugeAction n m 1 0) v = bondGradient 𝔤ᶜ v :=
@@ -145,6 +131,7 @@ theorem extendHom_chainLevelGaugeAction_one_apply (v : Site (P.levelSize n m 0) 
     rw [P.ofLp_chainLevelGaugeAction_one (Nat.zero_le _), pow_zero, inv_one, one_smul]
     exact funext fun b ↦ bondGradient_comp g _ b) v
 
+/-- The complex extension of its transpose is the divergence of the complex fields. -/
 theorem extendHom_adjoint_chainLevelGaugeAction_one_apply
     (v : Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ) :
     (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom (cellForm (Site (P.levelSize n m 0)))
@@ -152,6 +139,45 @@ theorem extendHom_adjoint_chainLevelGaugeAction_one_apply
   RealForm.piLp_extendHom_apply_of_comp _ 2 (fun g a ↦ by
     rw [P.ofLp_adjoint_chainLevelGaugeAction_one]
     exact funext fun b ↦ bondDivergence_comp g _ b) v
+
+/-- The complex extension of the covariant derivative at `U = 1`, in the units of the level `j`. -/
+theorem extendHom_levelUnitGaugeAction_one_apply (j : ℕ) (v : Site (P.levelSize n m 0) → 𝔤ᶜ) :
+    (cellForm (Site (P.levelSize n m 0))).extendHom (cellForm (Fin 4 × Site (P.levelSize n m 0)))
+      (P.levelUnitGaugeAction n m 1 j) v = (L : ℝ) ^ j • bondGradient 𝔤ᶜ v :=
+  RealForm.piLp_extendHom_apply_of_comp _ 2 (T := (L : ℝ) ^ j • bondGradient 𝔤ᶜ) (fun g a ↦ by
+    rw [levelUnitGaugeAction, LinearMap.smul_apply, LinearMap.smul_apply, WithLp.ofLp_smul,
+      P.ofLp_chainLevelGaugeAction_one (Nat.zero_le _), pow_zero, inv_one, one_smul]
+    funext b
+    rw [Pi.smul_apply, bondGradient_comp g, ← map_smul]
+    rfl) v
+
+/-- The complex extension of the gauge parameter `φ = (DᵀD + P₀)⁻¹ Dᵀ` of the cosets at `U = 1`, in
+the units of the level `j`. -/
+theorem extendHom_cosetLevelGaugeParameter_one_apply
+    (ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ) (j : ℕ)
+    (Y : Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ) :
+    (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom (cellForm (Site (P.levelSize n m 0)))
+      (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) ψ₀ 1 j) Y =
+        ((L : ℝ) ^ j)⁻¹ • (cellForm (Site (P.levelSize n m 0))).extend
+          (P.chainCosetGhostOperator n m (AddMonoidHom.id _) ψ₀ 1)⁻¹ʳ (bondDivergence 𝔤ᶜ Y) := by
+  rw [cosetLevelGaugeParameter, ← LinearMap.smul_comp,
+    RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))), RealForm.extendHom_self,
+    RealForm.extend_smul, LinearMap.comp_apply, LinearMap.smul_apply,
+    P.extendHom_adjoint_chainLevelGaugeAction_one_apply, Complex.coe_smul]
+
+/-- The gradient of the gauge parameter of the cosets at `U = 1`: the units cancel. -/
+theorem extendHom_levelUnitGaugeAction_comp_cosetLevelGaugeParameter_one_apply
+    (ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ) (j : ℕ)
+    (Y : Fin 4 × Site (P.levelSize n m 0) → 𝔤ᶜ) :
+    (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+      (cellForm (Fin 4 × Site (P.levelSize n m 0)))
+      (P.levelUnitGaugeAction n m 1 j ∘ₗ
+        P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) ψ₀ 1 j) Y =
+        bondGradient 𝔤ᶜ ((cellForm (Site (P.levelSize n m 0))).extend
+          (P.chainCosetGhostOperator n m (AddMonoidHom.id _) ψ₀ 1)⁻¹ʳ (bondDivergence 𝔤ᶜ Y)) := by
+  rw [RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))), LinearMap.comp_apply,
+    P.extendHom_cosetLevelGaugeParameter_one_apply, P.extendHom_levelUnitGaugeAction_one_apply,
+    map_smul, smul_inv_smul₀ (P.L_pow_pos j).ne']
 
 /-- The complex extension of the composite `Q̃` of the steps is `L^{2(n+1)}` times the average
 `Q_{n+1}` of the torus. -/
@@ -174,7 +200,8 @@ theorem extendHom_seqComp_chainLevelStep_one_apply
     (formCast _ (P.chainScales n m).size_eq_nn.symm a.ofLp)
   rw [show WithLp.toLp 2 (formCast _ (P.chainScales n m).size_eq_nn
       (formCast _ (P.chainScales n m).size_eq_nn.symm a.ofLp)) = a from
-    WithLp.ofLp_injective 2 (formCast_formCast_symm _ _)] at h
+    WithLp.ofLp_injective 2
+      ((formCast _ (P.chainScales n m).size_eq_nn).apply_symm_apply a.ofLp)] at h
   change P.chainAverageOne n m a = _ at h
   change _ = fun x ↦ g ((P.chainAverageOne n m a).ofLp x)
   rw [h]
@@ -293,7 +320,7 @@ theorem extendHom_constrainedMinimiser_mem_isotypic
       (P.levelBondRep n m (AddMonoidHom.id _) 0)
       (constrainedMinimiser (P.levelDeltaAOne n m (n + 1))
         (seqComp (P.chainLevelStep n m 1) (n + 1))) :=
-    ((hb 0).isIntertwiningMap_of_extend
+    ((hb 0).isIntertwiningMap_extend_iff.1
       (P.isIntertwiningMap_translation_extend_levelDeltaAOne le_rfl)).constrainedMinimiser
       (P.isIntertwiningMap_seqComp_chainLevelStep_one le_rfl) isUnitary_bondTranslationRep
       isUnitary_bondTranslationRep
@@ -301,29 +328,27 @@ theorem extendHom_constrainedMinimiser_mem_isotypic
 
 /-- **The gauge parameter of the trivial minimiser is bounded in the supremum norm, with its
 gradient, uniformly in the level and the torus** (Supplement `S-lem:gauge-parameter`), in the
-operators of the chain at `U = 1`: for a momentum `p'` off the coset `ℤp` and a transverse
-amplitude `z`, the field `A = H₀ (z e^{ip'·y})` and `φ = (DᵀD + P₀)⁻¹ Dᵀ A` satisfy
-`L^{2(n+1)} (L^{-(n+1)} ‖φ‖_∞ + ‖∂φ‖_∞) ≤ C |z|`.  The constant `C` is that of the torus
-(`Scales.gaugeParameterBound`), which does not depend on the group or the setting either. -/
+operators of `S-eq:top-expansion` at `U = 1` and in the units of the top lattice: for a momentum
+`p'` off the coset `ℤp` and a transverse amplitude `z`, the field `A = H₁ (z e^{ip'·y})`
+(`levelLandauMinimiser`) and its gauge parameter `φ = (DᵀD + P₀)⁻¹ Dᵀ A`
+(`cosetLevelGaugeParameter`) satisfy `L^{2(n+1)} (‖φ‖_∞ + ‖Dφ‖_∞) ≤ C |z|`.  The constant `C` is
+that of the torus (`Scales.gaugeParameterBound`), which does not depend on the group or the setting
+either. -/
 theorem norm_extendHom_gaugeParameter_le
     {q₀ q : Site ((P.chainScales n m).cellNum (n + 1))} (hq : q ∉ AddSubgroup.zmultiples q₀)
     {z : Fin 4 → 𝔤ᶜ} (hz : ∑ μ, conj (d1sym (momentum q) μ) • z μ = 0) :
-    ((L : ℝ) ^ (n + 1)) ^ 2 * (((L : ℝ) ^ (n + 1))⁻¹ *
-      ‖(cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendHom
+    ((L : ℝ) ^ (n + 1)) ^ 2 *
+      (‖(cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendHom
         (cellForm (Site (P.levelSize n m 0)))
-        ((P.chainCosetGhostOperator n m (AddMonoidHom.id _) (planeWave q₀) 1)⁻¹ʳ ∘ₗ
-          (P.chainLevelGaugeAction n m 1 0).adjoint ∘ₗ
-            constrainedMinimiser (P.levelDeltaAOne n m (n + 1))
-              (seqComp (P.chainLevelStep n m 1) (n + 1)))
+        (P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1) ∘ₗ
+          P.levelLandauMinimiser n m 1 (n + 1))
         (formCast 𝔤ᶜ (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl))
           fun b ↦ planeWave q b.2 • z b.1)‖ +
       ‖(cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))).extendHom
         (cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (P.chainLevelGaugeAction n m 1 0 ∘ₗ
-          (P.chainCosetGhostOperator n m (AddMonoidHom.id _) (planeWave q₀) 1)⁻¹ʳ ∘ₗ
-          (P.chainLevelGaugeAction n m 1 0).adjoint ∘ₗ
-            constrainedMinimiser (P.levelDeltaAOne n m (n + 1))
-              (seqComp (P.chainLevelStep n m 1) (n + 1)))
+        ((P.levelUnitGaugeAction n m 1 (n + 1) ∘ₗ
+          P.cosetLevelGaugeParameter n m (AddMonoidHom.id _) (planeWave q₀) 1 (n + 1)) ∘ₗ
+            P.levelLandauMinimiser n m 1 (n + 1))
         (formCast 𝔤ᶜ (Scales.cellNum_eq_nn (P.le_chainScales_k m le_rfl))
           fun b ↦ planeWave q b.2 • z b.1)‖) ≤
       Scales.gaugeParameterBound * √(∑ μ, ‖z μ‖ ^ 2) := by
@@ -341,13 +366,13 @@ theorem norm_extendHom_gaugeParameter_le
     (cellForm (Fin 4 × Site (P.levelSize n m 0))) H B with ha
   set A := P.chainCosetGhostOperator n m (AddMonoidHom.id _) (planeWave q₀) 1 with hA
   set φ := (cellForm (Site (P.levelSize n m 0))).extend A⁻¹ʳ (bondDivergence 𝔤ᶜ a) with hφ
-  rw [RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))), RealForm.extendHom_self,
-    RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))),
-    RealForm.extendHom_comp (e' := cellForm (Site (P.levelSize n m 0))), RealForm.extendHom_self,
-    RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0)))]
-  simp only [LinearMap.comp_apply]
-  rw [← ha, P.extendHom_adjoint_chainLevelGaugeAction_one_apply, ← hφ,
-    P.extendHom_chainLevelGaugeAction_one_apply]
+  rw [levelLandauMinimiser_one, ← hH,
+    RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0))),
+    RealForm.extendHom_comp (e' := cellForm (Fin 4 × Site (P.levelSize n m 0))),
+    LinearMap.comp_apply, LinearMap.comp_apply, ← ha,
+    P.extendHom_levelUnitGaugeAction_comp_cosetLevelGaugeParameter_one_apply,
+    P.extendHom_cosetLevelGaugeParameter_one_apply, ← hA, ← hφ, norm_smul,
+    Real.norm_of_nonneg (inv_nonneg.2 (P.L_pow_pos (n + 1)).le)]
   -- the field is a plane wave of the momentum `q`
   have hφmem : φ ∈ (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1)))
       (Site (P.levelSize n m 0))).isotypic (planeWave q) := by
@@ -382,7 +407,7 @@ theorem norm_extendHom_gaugeParameter_le
       funext x
       rw [bondDivergence_formCast, bondDivergence_formCast,
         P.bondDivergence_bondGradient_extend_ringInverse_chainCosetGhostOperator_one hq hφmem]) (by
-      rw [sum_comp_cast (P.chainScales n m).size_eq_nn φ]
+      rw [← Site.sum_cast (P.chainScales n m).size_eq_nn φ]
       exact sum_eq_zero_of_mem_isotypic (fun h0 ↦ hq0 (planeWave_injective (by
         rw [h0]; ext; simp))) hφmem)
   rw [bondGradient_comp_cast (P.chainScales n m).size_eq_nn.symm, norm_formCast,
