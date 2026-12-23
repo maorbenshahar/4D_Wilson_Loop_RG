@@ -42,7 +42,9 @@ This file defines the exponent in these terms and the integral with it (`fluctIn
 The sizes `L`, `m` of the lattices are variables here, while for a torus they are numbers of the
 step, equal only propositionally for two readings of the same lattice.  With variables the
 transport is a substitution. The unbundled functions expose the arguments for this substitution.
-The bundled operations use the same functions, with the cut-off supplied separately.
+The bundled operations take the cut-off separately. The abbreviations `exponent`, `integrand`,
+`integral` and `toFluctuationData` let Lean unfold the projections during unification so the
+general lemmas about `fluctIntegral` apply directly to the bundled data.
 
 ## References
 
@@ -69,7 +71,8 @@ vary with these data fixed. -/
 structure UnitFluctData (G : GaugeGroup N) (L m : ℕ) where
   /-- The data of the form `Γ`, including the coordinate sets and logarithm radius. -/
   d : UnitFormData N L m
-  /-- The reference field `V^{(n)}`. In the Core its configuration is `d.config`. -/
+  /-- The reference field `V^{(n)}`. In the Core its configuration is `d.config`.
+  Here the field may be chosen independently of `d`. -/
   V : GField G (L * m)
   /-- The coupling scaling the fluctuation. -/
   g : ℝ
@@ -128,7 +131,7 @@ abbrev integral (χ : ℝ → ℝ) : ℝ :=
 open ProbabilityTheory in
 /-- The unit integral integrates the cut-off weight against the Gaussian of `Γ`
 (Core, `eq:step-torus-identity`). -/
-theorem integral_eq_integral (χ : ℝ → ℝ) :
+theorem integral_def (χ : ℝ → ℝ) :
     D.integral hG χ = ∫ A, D.integrand hG χ A ∂gaussianOfForm
       (unitRealForm hG D.d D.d.sets.starBonds) :=
   rfl

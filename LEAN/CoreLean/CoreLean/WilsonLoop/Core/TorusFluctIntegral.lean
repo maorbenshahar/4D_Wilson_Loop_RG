@@ -36,6 +36,8 @@ logarithm.  The old action of the earlier steps is in `Core/StepFunctional.lean`
 * `torusExponent_eq`: the exponent through the remainder,
   `Σ_Y 𝐕(Y; A) = 𝐏^{(n)}(g; A) + E(U_n(A)) - E(U_{n+1})` (`eq:localised-action`).
 * `torusRemainder_eq`: the remainder `𝐏^{(n)}` by the formula of `eq:fluctuation-weight`.
+* `torusFluctIntegrand_eq_unitFluctData` and `torusFluctIntegral_eq_unitFluctData` identify the
+  weight and its integral with those of the unit data.
 * `torusReference_eq_fieldAverage`: the reference field `V^{(n)}` is the average of the order `n` of
   `U_{n+1}(W)`.
 * `ofReal_torusFluctIntegral`: the fluctuation integral is `FluctuationData.integral` of
@@ -272,6 +274,13 @@ def torusFluctIntegrand (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → �
     (W : GField G (S.cellNum (n + 1))) (A : TorusFluct hG S e he R n hn) : ℝ :=
   fluctIntegrand χ g (torusExponent hr hG S e he R a₀v a₁v n hn g E W) A
 
+/-- The torus integrand of Core `eq:step-torus-identity` is the weight of its unit data. -/
+theorem torusFluctIntegrand_eq_unitFluctData (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) :
+    torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W =
+      (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integrand hG χ :=
+  rfl
+
 /-- The integrand of the fluctuation integral of the torus is `χ^{(n)}(A) exp(Σ_Y 𝐕(Y; A))` (Core,
 `eq:step-torus-identity`). -/
 theorem torusFluctIntegrand_eq (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
@@ -291,14 +300,23 @@ def torusFluctIntegral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ
   fluctIntegral (torusGaussForm hr hG S e he R a₀v a₁v n hn W) χ g
     (torusExponent hr hG S e he R a₀v a₁v n hn g E W)
 
+/-- The fluctuation integral of Core `eq:step-torus-identity` on the torus is the integral
+of the corresponding unit data. -/
+theorem torusFluctIntegral_eq_unitFluctData (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
+    (W : GField G (S.cellNum (n + 1))) :
+    torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W =
+      (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral hG χ :=
+  rfl
+
 /-- The fluctuation integral of the torus is the integral of `torusFluctIntegrand` against the
 Gaussian measure of `Γ` (Core, `eq:step-torus-identity`). -/
 theorem torusFluctIntegral_eq_integral (g : ℝ) (χ : ℝ → ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) :
     torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W =
       ∫ A, torusFluctIntegrand hr hG S e he R a₀v a₁v n hn g χ E W A
-        ∂gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W) :=
-  (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral_eq_integral hG χ
+        ∂gaussianOfForm (torusGaussForm hr hG S e he R a₀v a₁v n hn W) := by
+  rw [torusFluctIntegral_eq_unitFluctData, torusFluctIntegrand_eq_unitFluctData]
+  exact (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral_def hG χ
 
 /-- **The data of the fluctuation integral of the torus** (Core, `def:fluctuation-data`).
 `UnitFluctData.toFluctuationData` gives the cut-offs `χ(g ‖A(b)‖)` of the bonds and one potential
