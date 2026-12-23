@@ -750,8 +750,10 @@ import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.NormalisedWeight
 import CoreLean.WilsonLoop.Core.NormsContinuous
 import CoreLean.WilsonLoop.Core.OldTests
+import CoreLean.WilsonLoop.Core.OldTestsCubes
 import CoreLean.WilsonLoop.Core.OldTestsExistence
 import CoreLean.WilsonLoop.Core.OldTestsHolds
+import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
 import CoreLean.WilsonLoop.Core.OldTestsNewData
 import CoreLean.WilsonLoop.Core.OldTestsParts
 import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
