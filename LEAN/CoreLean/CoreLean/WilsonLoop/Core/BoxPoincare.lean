@@ -3,7 +3,6 @@ import CoreLean.AxialRegular
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.BoxEntry
 import CoreLean.WilsonLoop.Core.Circulation
-import CoreLean.WilsonLoop.Core.ShellForest
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 
 /-!
@@ -344,7 +343,7 @@ theorem entry_poincare_box {B : Fin 4 × Site m → E} {ℓ : ℕ}
     (hentry : ∀ x ∈ Cubes.box x₀ ℓv, B (0, x - unit m 0) = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 * curvatureEnergy B := by
   have hs : IsEntrySupport x₀ ℓv 0 (fun ν x ↦ B (ν, x) ≠ 0) :=
-    ⟨fun {_ _} hx ↦ hsupp _ hx, fun {_} hx hn ↦ hn (hentry _ hx)⟩
+    isEntrySupport_ne_zero hsupp hentry
   let C := circG (Function.curry B) 0
   let F (ν : Fin 4) := ∑ x, ‖B (ν, x)‖ ^ 2
   let D (ν : Fin 4) := ∑ x, ‖C ν x‖ ^ 2
