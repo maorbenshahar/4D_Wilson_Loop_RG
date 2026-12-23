@@ -51,9 +51,9 @@ steps:
 
 ## Implementation notes
 
-* The labels `θ` with `2θ = 0` are included, as in `S-prop:current-terms`, which bounds the symbol
-  `Π^{(j)}_𝒥(p)` at every `p`: the symbol at the plane wave (`planeWaveSymbol`) is sesquilinear,
-  and an integrand with the singular points `p' ≡ 0, ∓p` covers the case `-p ≡ p`.
+The representative from the split and `levelCurrentFibreIntegrand` both give the polarisation
+of the current term. We compare their sums using `HasPlaneWaveFibreSum.sum_eq`, so equality
+at individual characters is unnecessary.
 
 ## References
 
@@ -150,8 +150,7 @@ Take `g` to be the split of the vertex and loop summands of
 leg `Δ̂`. By `S-eq:current-term-determinant` and (c), its sum gives the same polarisation
 as the current term. The drift vanishes since `Θ(1) = 0`. The split has a periodic symbol
 because the leg does, and the leg is bounded on compact sets so it preserves the degree
-of the singularities. The two singular points `0, -p` suffice. Enlarging the set to
-`0, ∓p` also covers the labels with `2q = 0`, without a separation hypothesis.
+of the singularities. We enlarge the singular set from `0, -p` to `0, ∓p` by inclusion.
 
 As for the split, the vertex and loop summands are existential. There is no assertion that
 `g` agrees with `levelCurrentFibreIntegrand` character by character. -/

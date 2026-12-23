@@ -1,7 +1,7 @@
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.GaugeParameterOne
 import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 import CoreLean.WilsonLoop.Core.MinimalSymbolBound
+import CoreLean.WilsonLoop.Core.MomentumPeriodicShift
 import CoreLean.WilsonLoop.Core.SymbolForm
 import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
@@ -41,23 +41,14 @@ open MomentumSymbols
 
 namespace WilsonLoop
 
-/-- A period in the Euclidean momentum variables acts by a shift of the coordinates
-(Core `def:symbols`, Supplement `S-sec:symbols`). -/
-theorem exists_ofLp_add_eq_shift {ℓ : EuclideanSpace ℝ (Fin 4)}
-    (hℓ : ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π) :
-    ∃ l : Fin 4 → ℤ, ∀ p : EuclideanSpace ℝ (Fin 4), (p + ℓ).ofLp = shift p.ofLp l := by
-  choose l hl using EuclideanSpace.mem_cubicLattice.1 hℓ
-  exact ⟨l, fun p ↦ funext fun μ ↦ congrArg (p μ + ·) ((hl μ).symm.trans (mul_comm ..))⟩
-
 /-- The gradient symbol is periodic in lattice angles (Core `def:symbols`). -/
 theorem momentumPeriodic_d1sym :
-    MomentumPeriodic fun p : EuclideanSpace ℝ (Fin 4) ↦ d1sym p.ofLp := by
-  intro ℓ hℓ p
-  obtain ⟨l, hl⟩ := exists_ofLp_add_eq_shift hℓ
-  exact (congrArg d1sym (hl p)).trans (d1sym_shift _ l)
+    MomentumPeriodic fun p : EuclideanSpace ℝ (Fin 4) ↦ d1sym p.ofLp :=
+  MomentumPeriodic.of_shift d1sym_shift
 
 /-- The multiplier of the gauge parameter (Supplement `S-sec:symbols`). Here `p` is the fine
-lattice angle, i.e. the physical momentum times the spacing. -/
+lattice angle, the physical momentum times the spacing. The multiplier is zero at every
+period `p ∈ 2πℤ⁴`, where `Del0` vanishes. -/
 def gaugeParameterSymbol (a : ℂ) (p : EuclideanSpace ℝ (Fin 4)) (μ : Fin 4) : ℂ :=
   (a / Del0 p.ofLp) * star (d1sym p.ofLp μ)
 

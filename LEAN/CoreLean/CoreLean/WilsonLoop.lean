@@ -257,6 +257,7 @@ import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 import CoreLean.WilsonLoop.Core.CurrentTaylor
 import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
+import CoreLean.WilsonLoop.Core.CurrentWard
 import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.CutoffIntegral
@@ -674,6 +675,7 @@ import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 import CoreLean.WilsonLoop.Core.MomentumMonomial
 import CoreLean.WilsonLoop.Core.MomentumMonomialInner
+import CoreLean.WilsonLoop.Core.MomentumPeriodicShift
 import CoreLean.WilsonLoop.Core.MomentumRegions
 import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
