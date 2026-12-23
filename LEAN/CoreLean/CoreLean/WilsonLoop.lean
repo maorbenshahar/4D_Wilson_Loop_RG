@@ -267,6 +267,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 import CoreLean.WilsonLoop.Core.CubeUnion
+import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
 import CoreLean.WilsonLoop.Core.CurrentBondLocal
 import CoreLean.WilsonLoop.Core.CurrentBracketVertices
 import CoreLean.WilsonLoop.Core.CurrentContinuity
@@ -823,6 +824,7 @@ import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 import CoreLean.WilsonLoop.Core.PlaneWaveFormMulVec
+import CoreLean.WilsonLoop.Core.PlaneWaveFormSplit
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry

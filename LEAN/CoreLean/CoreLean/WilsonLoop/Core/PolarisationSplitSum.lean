@@ -6,7 +6,8 @@ import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 
 ## Main statements
 
-* `smul_sum_polarisationSplitForm` commutes a normalised sum with the split along a fixed leg.
+* `smul_sum_polarisationSplitForm` commutes a normalised sum with the split along a fixed leg;
+  `polarisationSplitForm_sum` is the case without the normalisation.
 * `OneLoopFibreSymbol.eventually_polarisationSplitForm_torusMean_eq` expresses the split of two
   torus means as a single sum of the split fibre summands.
 
@@ -34,6 +35,14 @@ theorem smul_sum_polarisationSplitForm {m n ι R : Type*} [Fintype m] [CommSemir
         (c • ∑ i ∈ s, ρ i) := by
   simp only [polarisationSplitForm, Finset.sum_add_distrib, smul_add, conjTranspose_smul, hc,
     conjTranspose_sum, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sum, Matrix.sum_mul]
+
+/-- The split along a fixed leg is additive in the vertices and the loop together
+(Supplement `S-eq:current-polarisation-split`). -/
+theorem polarisationSplitForm_sum {m n ι R : Type*} [Fintype m] [CommSemiring R] [StarRing R]
+    (s : Finset ι) (Δ : Matrix m n R) (τ τ' : ι → Matrix m n R) (ρ : ι → Matrix m m R) :
+    polarisationSplitForm Δ (∑ i ∈ s, τ i) (∑ i ∈ s, τ' i) (∑ i ∈ s, ρ i) =
+      ∑ i ∈ s, polarisationSplitForm Δ (τ i) (τ' i) (ρ i) := by
+  simpa only [one_smul] using (smul_sum_polarisationSplitForm (star_one R) s Δ τ τ' ρ).symm
 
 /-- On large tori, the split along `Δ(p)` of the vertex and loop means is the normalised sum
 of the split at each internal character (Supplement `S-sec:symbols`,
