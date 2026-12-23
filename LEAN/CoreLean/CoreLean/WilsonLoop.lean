@@ -421,6 +421,7 @@ import CoreLean.WilsonLoop.Core.GaugeDefectForm
 import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 import CoreLean.WilsonLoop.Core.GaugeParameterOne
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.GaugeTree
@@ -1190,6 +1191,7 @@ import CoreLean.WilsonLoop.Core.TowerGradientSymbol
 import CoreLean.WilsonLoop.Core.TowerPropagatorSymbol
 import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
 import CoreLean.WilsonLoop.Core.TowerStencilVertices
+import CoreLean.WilsonLoop.Core.TowerTranslationCoordinates
 import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
