@@ -424,6 +424,7 @@ import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 import CoreLean.WilsonLoop.Core.FullSeqAverageOne
 import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
 import CoreLean.WilsonLoop.Core.FullSeqConstraints
+import CoreLean.WilsonLoop.Core.FullSeqInverseForms
 import CoreLean.WilsonLoop.Core.FullSeqLayerEmbed
 import CoreLean.WilsonLoop.Core.FullSeqLayers
 import CoreLean.WilsonLoop.Core.FullSeqOperatorsOne
@@ -623,6 +624,7 @@ import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelLogCoordinates
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
+import CoreLean.WilsonLoop.Core.LevelLowerBoundsOne
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserData
 import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
@@ -1473,6 +1475,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseu
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
