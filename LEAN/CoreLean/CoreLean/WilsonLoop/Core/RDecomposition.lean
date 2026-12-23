@@ -144,9 +144,8 @@ theorem operationFactor_act
     t.operationFactor P hL 𝔫 F Y R s (a.act u x) = t.operationFactor P hL 𝔫 F Y R s x := by
   by_cases hY : t.label.IsSmallOld P.toOperationParams Y
   · simp only [t.operationFactor_of_isSmallOld P hL 𝔫 F hY]
-    exact a.labelFunction_act (hF hY) (fun A ↦
-      (hY.dependsOnBonds_operationProduct hL 𝔫 (hFD hY) R s A).mono
-        Label.dataBonds_subset_termDataBonds) u x
+    exact a.labelFunction_act (hF hY)
+      (.of_dataBonds (hY.dependsOnBonds_operationProduct hL 𝔫 (hFD hY) R s)) u x
   · simp only [t.operationFactor_of_not_isSmallOld P hL 𝔫 F hY, Pi.zero_apply]
 
 /-- **`Π^Θ_Y` of a small and old component `Y ≠ X` is invariant under the maps of the groups

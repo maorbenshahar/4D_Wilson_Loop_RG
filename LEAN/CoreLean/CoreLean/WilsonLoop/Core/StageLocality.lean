@@ -32,6 +32,8 @@ The separation of `X` and `Y` is only that distinct components are disjoint
 
 * `CoreLean.WilsonLoop.Label.termDataBonds`: the bonds `𝖣` on which a term has its data;
   `CoreLean.WilsonLoop.Label.dataBonds`: the part `𝖣_Y` within `Y`, which the functions of `Y` read.
+* `CoreLean.WilsonLoop.Label.ReadsTermData`: a function of the data and the outer variables reads
+  the data on `𝖣` only.
 
 ## Main statements
 
@@ -188,10 +190,21 @@ variable (ℓ) in
 The bonds with an end in `Ω_{j+1}` are left out since there the label has its data on `T^{(j+1)}`
 and above: the state of a term has arbitrary values of the scale `j` there, which no statement on
 the fields of the term determines (`DensityTerm.ComponentForm.ComponentLocal`,
-`Core/ComponentLocality.lean`).  The layers of the label (`DomainSeq.layerBonds`), whose bonds of
-the scale `j ≤ n` have an end in `Ω_j` besides, lie in `𝖣`. -/
+`Core/ComponentLocality.lean`).
+
+This set is ours.  `𝖣` contains the layers of the label (`DomainSeq.layerBonds`), whose bonds of
+the scale `j ≤ n` have an end in `Ω_j` besides, and also the bonds of `T^{(j)}`, `1 ≤ j ≤ n`, with
+no end in `Ω_j`, where the data of the run are averages of those of the scale `j - 1`
+(`Label.HasAveragedData`, `Core/AveragedData.lean`).  The Core has no field of the term there. -/
 def termDataBonds : Set C.toScales.Bond :=
   {b | b.1 ≤ n ∧ ∀ hi : b.1 ≤ C.k, b.2 ∉ C.bondsMeeting b.1 hi (ℓ.Ω (b.1 + 1))}
+
+/-- A bond lies in `𝖣` iff its scale is some `j ≤ n` and it has no end in `Ω_{j+1}`. -/
+@[simp]
+theorem mem_termDataBonds {b : C.toScales.Bond} :
+    b ∈ ℓ.termDataBonds ↔
+      b.1 ≤ n ∧ ∀ hi : b.1 ≤ C.k, b.2 ∉ C.bondsMeeting b.1 hi (ℓ.Ω (b.1 + 1)) :=
+  Iff.rfl
 
 variable (ℓ) in
 /-- **The bonds `𝖣_Y` within a component `Y` on which a term has its data** (`Label.termDataBonds`):
@@ -209,6 +222,14 @@ component of a term and are not Haar distributed (`def:density`(iv)). -/
 def dataBonds (Y : Finset (C.pi n ℓ.ord_le).Idx) : Set C.toScales.Bond :=
   C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) ∩ ℓ.termDataBonds
 
+/-- A bond lies in `𝖣_Y` iff it is a bond of a scale `j ≤ n` within `Y` and has no end in
+`Ω_{j+1}`. -/
+@[simp]
+theorem mem_dataBonds {b : C.toScales.Bond} :
+    b ∈ ℓ.dataBonds Y ↔ b ∈ C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y) ∧
+      ∀ hi : b.1 ≤ C.k, b.2 ∉ C.bondsMeeting b.1 hi (ℓ.Ω (b.1 + 1)) :=
+  ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, h.1.choose_spec.1, h.2⟩⟩
+
 /-- `𝖣_Y ⊆ 𝖣`. -/
 theorem dataBonds_subset_termDataBonds : ℓ.dataBonds Y ⊆ ℓ.termDataBonds :=
   Set.inter_subset_right
@@ -221,7 +242,7 @@ theorem dataBonds_subset_bondsUpTo :
 theorem mk_mem_dataBonds {j : ℕ} {hj : j ≤ C.k} (hjn : j ≤ n) {b : Fin 4 × Site (C.cellNum j)}
     (hb : b ∈ C.bondsWithin j hj ((C.pi n ℓ.ord_le).unionSites Y))
     (hbΩ : b ∉ C.bondsMeeting j hj (ℓ.Ω (j + 1))) : (⟨j, b⟩ : C.toScales.Bond) ∈ ℓ.dataBonds Y :=
-  ⟨Scales.mk_mem_bondsUpTo hjn hb, hjn, fun _ ↦ hbΩ⟩
+  mem_dataBonds.2 ⟨Scales.mk_mem_bondsUpTo hjn hb, fun _ ↦ hbΩ⟩
 
 /-- A bond of `T^{(n)}` within `Y` lies in `𝖣_Y`: `Ω_{n+1} = ∅`. -/
 theorem mk_mem_dataBonds_self {b : Fin 4 × Site (C.cellNum n)}
@@ -299,6 +320,28 @@ theorem IsSmallOld.stageBlockGauge_eq_one_of_notMem_unionSites (hX : ℓ.IsSmall
       (C.cells_side_dvd_r _)))
     (fun _ hy ↦ (mem_inter.1 (mem_inter.1 hy).1).1) u hx
 
+/-! ### Functions which read the data where the term has them -/
+
+section ReadsTermData
+
+variable {α : Type*} {g : Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → α}
+
+variable (ℓ) in
+/-- **A function of the data and the outer variables reads the data where the term has them**: at
+fixed outer variables it reads the bonds `𝖣` only (`Label.termDataBonds`).  The factors of the
+operation `𝐑` do (`Label.IsSmallOld.dependsOnBonds_operationProduct`,
+`Core/OperationLocality.lean`). -/
+def ReadsTermData (g : Data G C.toScales → ((i : ℕ) → Form1 N (C.cellNum i)) → α) : Prop :=
+  ∀ A, Data.DependsOnBonds (g · A) ℓ.termDataBonds
+
+/-- A function which reads the data on the bonds `𝖣_X` of a component only reads them where the term
+has them. -/
+theorem ReadsTermData.of_dataBonds (h : ∀ A, Data.DependsOnBonds (g · A) (ℓ.dataBonds X)) :
+    ℓ.ReadsTermData g :=
+  fun A ↦ (h A).mono dataBonds_subset_termDataBonds
+
+end ReadsTermData
+
 /-! ### What `𝒢^X_j` moves -/
 
 /-- **`𝒢^X_j` fixes the data on the bonds in a set disjoint from `W_j^{∼5}`**, at every scale. -/
@@ -321,14 +364,17 @@ theorem IsSmallOld.eqOn_stageGaugeTransform_unionSites (hX : ℓ.IsSmallOld P X)
   Data.eqOn_gauge_bondsUpTo W fun _ hx ↦ hX.stageBlockGauge_eq_one_of_notMem_unionSites u
     (disjoint_right.1 (hX.disjoint_unionSites hY hXY) hx)
 
-/-- **A function which reads `𝖣_Y` only is invariant under `𝒢^X_j`, `X ≠ Y`** (Core, the proof of
-`lem:r-decomposition`), for every `j < n`, `n₀ < j` included. -/
+/-- **A function which reads the data on the bonds within `Y` only, up to the scale `n`, is
+invariant under `𝒢^X_j`, `X ≠ Y`** (Core, the proof of `lem:r-decomposition`), for every `j < n`,
+`n₀ < j` included.  The functions of `Y` read the smaller set `𝖣_Y`
+(`dataBonds_subset_bondsUpTo`). -/
 theorem IsSmallOld.apply_stageGaugeTransform_eq_of_dependsOnBonds {α : Type*}
-    {F : Data G C.toScales → α} (hF : Data.DependsOnBonds F (ℓ.dataBonds Y))
+    {F : Data G C.toScales → α}
+    (hF : Data.DependsOnBonds F (C.bondsUpTo n ((C.pi n ℓ.ord_le).unionSites Y)))
     (hX : ℓ.IsSmallOld P X) (hY : ℓ.IsSmallOld P Y) (hXY : X ≠ Y) {j : ℕ} {hj : j < n}
     (u : ℓ.stageGaugeSites P X j hj → G.carrier) (W : Data G C.toScales) :
     F (ℓ.stageGaugeTransform P X j hj u W) = F W :=
-  hF ((hX.eqOn_stageGaugeTransform_unionSites hY hXY u W).mono dataBonds_subset_bondsUpTo)
+  hF (hX.eqOn_stageGaugeTransform_unionSites hY hXY u W)
 
 /-! ### The successive data of a component read the bonds in it -/
 
