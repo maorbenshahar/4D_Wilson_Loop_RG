@@ -169,11 +169,12 @@ private theorem analyticAt_layerPairing (hG : G.LieInput) (ΩD : Set Torus) (V :
 /-- **The comparison disc of Core `lem:free-hessian`**. The Landau constants and
 the analyticity radius of the averages are chosen before the sequence. For
 `α = α'₁`, `β = B₃ ε`, the pairing is holomorphic through the disc of radius
-`a₂ / (α + β)`, with bound `C_K ‖b‖₂²` from `eq:block-form-inverse`. -/
+`a₂ / (α + β)`, with bound `C_K ‖b‖₂²` from `eq:block-form-inverse`. The kernel
+constant may be taken at least one, so that `C_K ≥ 1` (used in `sub_le_of_small`). -/
 theorem exists_freeHessianDisc [CompactSpace G.carrier] {hG : G.LieInput}
     {L M₁ R₁ : ℕ} {ϱ ā₀ cPair c₄ cRS cDiv : ℝ} (hL : 28 ≤ L) (hR : 21 * L ≤ R₁)
     (hT : RetainedLandauOperatorsLargeTorusTheorem hG L M₁ R₁ ϱ ā₀ cPair c₄ cRS cDiv) :
-    ∃ a₂ δ B : ℝ, 0 < a₂ ∧ 0 < δ ∧ 0 ≤ B ∧
+    ∃ a₂ δ B : ℝ, 0 < a₂ ∧ 0 < δ ∧ 1 ≤ B ∧
     ∀ S : SeqDom, S.L = L → 2 ≤ S.mM → M₁ ≤ S.L ^ S.mM → R₁ ≤ S.R →
     ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     summationR1 S.L (1 / 2) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
@@ -190,7 +191,7 @@ theorem exists_freeHessianDisc [CompactSpace G.carrier] {hG : G.LieInput}
   obtain ⟨aL, δ, B, haL, hδ, hB, _, hLandau⟩ := RetainedUnit.landau_kernels_at hG hT
   have hLp : 0 < (L : ℝ) := by exact_mod_cast (show 0 < L by omega)
   let a₂ := min aQ (aL / (L : ℝ) ^ 3)
-  refine ⟨a₂, δ, B, by unfold a₂; positivity, hδ, hB, ?_⟩
+  refine ⟨a₂, δ, max B 1, by unfold a₂; positivity, hδ, le_max_right _ _, ?_⟩
   intro S hSL hm hM hR' hϱ htor hsum ΩD hΩ hgrid W Ue α β w A h hreg hβ a ha b hb hscale
   subst L
   have hR₀ := hR.trans hR'
@@ -238,6 +239,9 @@ theorem exists_freeHessianDisc [CompactSpace G.carrier] {hG : G.LieInput}
             (hz.trans (min_le_left _ _)))
     exact analyticAt_layerPairing hG ΩD
       (fun p ↦ AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) p)) A J μ z hQz hF hunit
-  · exact norm_pairLB_retainedLayerInverseL_le hK hB (by omega) hδ hsum ha b hb hscale
+  · refine (norm_pairLB_retainedLayerInverseL_le hK hB (by omega) hδ hsum ha b hb hscale).trans ?_
+    have := summationC1_nonneg S.L (1 / 2) δ
+    gcongr
+    exact le_max_left _ _
 
 end CoreLean.WilsonLoop
