@@ -137,6 +137,7 @@ import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
+import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 import CoreLean.WilsonLoop.Core.BoxSlice
