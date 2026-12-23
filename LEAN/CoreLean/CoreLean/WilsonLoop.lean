@@ -186,7 +186,9 @@ import CoreLean.WilsonLoop.Core.BoxStencilTwist
 import CoreLean.WilsonLoop.Core.BoxSymbolBounds
 import CoreLean.WilsonLoop.Core.BoxTests
 import CoreLean.WilsonLoop.Core.BoxWeight
+import CoreLean.WilsonLoop.Core.BoxWeightDistance
 import CoreLean.WilsonLoop.Core.BoxWeightLocality
+import CoreLean.WilsonLoop.Core.BoxWeightSplitting
 import CoreLean.WilsonLoop.Core.BoxWeightSupport
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.CarriedFactor
@@ -323,6 +325,7 @@ import CoreLean.WilsonLoop.Core.DataActionBracket
 import CoreLean.WilsonLoop.Core.DataActionExpansion
 import CoreLean.WilsonLoop.Core.DataActionFixedChart
 import CoreLean.WilsonLoop.Core.DataActionGradient
+import CoreLean.WilsonLoop.Core.DataActionPlaquettes
 import CoreLean.WilsonLoop.Core.DataActionPureGauge
 import CoreLean.WilsonLoop.Core.DataActionSupport
 import CoreLean.WilsonLoop.Core.DataBonds
@@ -892,6 +895,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveFormSplit
 import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
+import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 import CoreLean.WilsonLoop.Core.PlaquetteBonds
 import CoreLean.WilsonLoop.Core.PlaquetteBound
 import CoreLean.WilsonLoop.Core.PlaquetteSites
