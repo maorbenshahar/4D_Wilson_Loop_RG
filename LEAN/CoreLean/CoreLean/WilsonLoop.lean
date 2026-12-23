@@ -1704,6 +1704,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Partit
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFormFamily
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
