@@ -37,10 +37,6 @@ states (i) and (iii).
 * `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.stagesMinimal`: in the setting of
   `thm:minimiser` for the tests, the hypotheses `StagesMinimal` hold, with the number `B₃` of the
   theorem.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.StagesMinimal.of_minimalOrbit`,
-  `CoreLean.WilsonLoop.Label.BoxHalfMinimal.of_minimalOrbit`: the hypotheses follow from
-  `MinimalOrbit`, the support conditions and the conditions on the numbers; `2L ≤ 27 M_c` follows
-  from `M_c ≥ L` (`Scales.two_mul_L_le`).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_stageGaugeTransform_of_lt`: the localised
   data of the sequence `l` do not see `𝒢_j` for `j < h + l`, since `Ω^{(l)}_{j+1} = Ω''_{j+1}`
   contains the support of `ũ` (`stageBlockGauge_eq_one_of_notMem`); hence
@@ -89,12 +85,10 @@ states (i) and (iii).
   (`StageNumbers`).
   `StagesMinimal` is derived in the setting of `thm:minimiser` for the tests
   (`HistoryTests.MinimiserSetting.stagesMinimal`): `MinimalOrbit` (`thm:minimiser` with (i′) for the
-  localised sequences) is that of the numbers of the setting, and the support conditions
-  `ContainsLayerBlocks` and `ContainsΩOneBonds` are the conclusions of `thm:support`, since `X`, a
-  union of cubes of `π_n`, is a union of the cubes which the localised sequences read
-  (`HistoryTests.MinimiserSetting.stageSupport`).  At other numbers the support conditions and those
-  on the numbers are hypotheses of `StagesMinimal.of_minimalOrbit`.  `BoxHalfMinimal` is not
-  derived.
+  localised sequences) is that of the numbers of the setting, and the collar is that of a support of
+  `def:support`, since `X`, a union of cubes of `π_n`, is a union of the cubes which the localised
+  sequences read (`HistoryTests.MinimiserSetting.stageSupport`); the hypotheses then come from
+  `MinimiserConstants.IsMinimalOrbit.minimiserHyp`.  `BoxHalfMinimal` is not derived.
 * The statements hold for all `j < n`, although `lem:stage-invariance` is stated for `h ≤ j < n`;
   the statements which rest on (i) are for `j ≥ h + l ≥ h` only.  For `j < h` the group acts
   trivially (`stageBlockGauge_eq_one_of_lt_oldOrder`: `D_j = ∅`).
@@ -195,20 +189,6 @@ def BoxHalfMinimal [NeZero N] (B₃ : ℝ) : Prop :=
   (ℓ.boxHalfSeq P X 𝔫).MinimiserHyp 𝔫.cubeTest.hr (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG
     𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
 
-variable {P X 𝔫} in
-/-- **The hypotheses of `thm:minimiser` on the sequence of the box** from `MinimalOrbit`, the
-support conditions of `thm:support` and the conditions on the numbers, as
-`IsSmallOld.StagesMinimal.of_minimalOrbit`. -/
-theorem BoxHalfMinimal.of_minimalOrbit [NeZero N] {B₃ : ℝ} (he : 1 ≤ 𝔫.cubeTest.eMc)
-    (ha₁ : 0 ≤ 𝔫.cubeTest.a₁v) (ha₀ : 0 ≤ 𝔫.cubeTest.a₀v)
-    (hc : 𝔫.cubeTest.a₀v ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L)
-    (hWL : (ℓ.boxHalfSeq P X 𝔫).ContainsLayerBlocks (ℓ.oldNbhd X (P.oldOrder n) 3))
-    (hW : (ℓ.boxHalfSeq P X 𝔫).ContainsΩOneBonds (ℓ.oldNbhd X (P.oldOrder n) 3))
-    (H : MinimalOrbit 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
-      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃) :
-    ℓ.BoxHalfMinimal P X 𝔫 B₃ :=
-  ⟨C.two_mul_L_le (by norm_num) he, hWL, hW, H, ha₁, ha₀, hc⟩
-
 end BoxHalf
 
 namespace IsSmallOld
@@ -225,24 +205,7 @@ def StagesMinimal [NeZero N] (B₃ : ℝ) : Prop :=
   ∀ m, (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
     𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃
 
-variable {hX hL 𝔫} {B₃ : ℝ}
-
-/-- **The hypotheses of `thm:minimiser` on the localised sequences of the stages** from
-`MinimalOrbit`, the support conditions of `thm:support` and the conditions on the numbers: `M_c ≥ L`
-(which gives `2L ≤ 27 M_c`), `a^v_1 ≥ 0` and `0 ≤ a^v_0 ≤ c₂`. -/
-theorem StagesMinimal.of_minimalOrbit [NeZero N] (he : 1 ≤ 𝔫.cubeTest.eMc)
-    (ha₁ : 0 ≤ 𝔫.cubeTest.a₁v) (ha₀ : 0 ≤ 𝔫.cubeTest.a₀v)
-    (hc : 𝔫.cubeTest.a₀v ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L)
-    (hWL : ∀ m, (hX.stageLocalSeq hL 𝔫 m).ContainsLayerBlocks ((C.pi n ℓ.ord_le).unionSites X))
-    (hW : ∀ m, (hX.stageLocalSeq hL 𝔫 m).ContainsΩOneBonds ((C.pi n ℓ.ord_le).unionSites X))
-    (H : ∀ m, MinimalOrbit 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
-      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃) :
-    hX.StagesMinimal hL 𝔫 B₃ :=
-  fun m ↦ ⟨C.two_mul_L_le (by norm_num) he, hWL m, hW m, H m, ha₁, ha₀, hc⟩
-
 /-! ### The sequences of the later stages -/
-
-variable (hX hL 𝔫)
 
 omit [CompactSpace G.carrier] in
 /-- **`ũ` is `id` off `Ω''_{j+1}`**: it is `u` on the blocks of order one of `T^{(j)}` of the

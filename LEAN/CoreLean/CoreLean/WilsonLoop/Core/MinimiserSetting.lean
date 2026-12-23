@@ -89,20 +89,20 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
 
 /-- **The hypotheses of the uniqueness of the minimiser hold at the numbers of `thm:minimiser`**,
 on every support of every sequence which fits them (`MinimiserConstants.Fits`): `thm:minimiser`
-with (i′) by `IsMinimalOrbit`, the conditions of a support by `thm:support`
-(`Support.containsLayerBlocks`, `Support.containsΩOneBonds`), and the conditions on the numbers. -/
+with (i′) by `IsMinimalOrbit`, the collar of a support (`Support.mem_of_dinf_le_two_mul`),
+`4L ≤ RM` (`MinimiserConstants.Fits.four_mul_L_le`), and the conditions on the numbers, those of
+`MinimiserConstants`. -/
 theorem IsMinimalOrbit.minimiserHyp (h : K.IsMinimalOrbit hr hG) {S : Scales} {e : ℕ}
     {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} (hK : K.Fits D)
     {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     D.MinimiserHyp hr W.sites hG K.a₀v K.a₁v K.B₃ where
-  two_mul_L_le := hK.two_mul_L_le
-  containsLayerBlocks := W.containsLayerBlocks hK.two_mul_L_le
-    hK.two_le_R₂_mul
-  containsΩOneBonds := W.containsΩOneBonds K.R₂_pos
+  four_mul_L_le := hK.four_mul_L_le
+  mem_of_dinf_le _ _ := W.mem_of_dinf_le_two_mul hK.two_le_R₂_mul
   minimalOrbit := h.minimalOrbit hK W
   a₁v_nonneg := K.a₁v_pos.le
   a₀v_nonneg := K.a₀v_pos.le
   a₀v_le := hK.a₀v_le_regAvgSmallConst
+  B₃_mul_a₁v_le := hK.L_eq ▸ K.B₃_mul_a₁v_le_criticalMarginConst
 
 /-- **The minimiser is a Borel function of the data at the numbers of `thm:minimiser`**, on every
 support of every sequence which fits them. -/

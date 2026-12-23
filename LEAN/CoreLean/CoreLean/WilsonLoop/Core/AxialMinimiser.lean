@@ -30,7 +30,6 @@ function of the data.
   hypotheses of the measurability (`measurableAxialMinimiser_eq_of_le`).
 * `CoreLean.WilsonLoop.DomainSeq.MinimiserHyp`: the hypotheses of `thm:minimiser` on a sequence
   and a support, under which the minimiser is unique and measurable.
-  `CoreLean.WilsonLoop.Scales.two_mul_L_le`: its condition `2L ≤ RM` for `R ≥ 2`, `M ≥ L`.
 
 ## Main statements
 
@@ -146,16 +145,22 @@ theorem ContainsΩOneBonds.extend_gauge (hW : D.ContainsΩOneBonds W)
     rw [apply_eq_one_of_mem_detGauges hu h1, apply_eq_one_of_mem_detGauges hu h2]
     simp
 
+/-- **A set which contains the `a₀`-neighbourhood of `Ω₁` contains the bonds with an end in `Ω₁`**
+(Core, the proof of `lem:support`). -/
+theorem containsΩOneBonds_of_mem_of_dinf_le
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 1 → x ∈ W) : D.ContainsΩOneBonds W := by
+  have hd := dinf_add_unit (n := S.size)
+  rintro ⟨μ, x⟩ (h | h) <;> refine mem_bondsIn.2 ⟨?_, ?_⟩
+  · exact hW x x h (by simp)
+  · exact hW _ x h (hd x μ)
+  · exact hW x _ h (by rw [Blocks.dinf_comm]; exact hd x μ)
+  · exact hW _ _ h (by simp)
+
 /-- A support contains the bonds with an end in `Ω₁` (Core, the proof of `lem:support`), for
 `R₂ ≥ 1`. -/
 theorem Support.containsΩOneBonds {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
-    (W : D.Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂) : D.ContainsΩOneBonds W.sites := by
-  have hd := dinf_add_unit (n := S.size)
-  rintro ⟨μ, x⟩ (h | h) <;> refine mem_bondsIn.2 ⟨?_, ?_⟩
-  · exact W.Ω_one_subset h
-  · exact W.mem_of_dinf_le_one hR₂ h (hd x μ)
-  · exact W.mem_of_dinf_le_one hR₂ h (by rw [Blocks.dinf_comm]; exact hd x μ)
-  · exact W.Ω_one_subset h
+    (W : D.Support eM₁ heM₁ R₂) (hR₂ : 0 < R₂) : D.ContainsΩOneBonds W.sites :=
+  containsΩOneBonds_of_mem_of_dinf_le fun _ _ hy hxy ↦ W.mem_of_dinf_le_one hR₂ hy hxy
 
 /-! ### The axial gauge of a field on `W` -/
 
@@ -481,12 +486,6 @@ end Measurability
 
 /-! ### The hypotheses of `thm:minimiser` on a sequence and a support -/
 
-/-- `2L ≤ R L^e` for `R ≥ 2` and `e ≥ 1`: the condition `2L ≤ RM` of `thm:minimiser`
-(`DomainSeq.MinimiserHyp.two_mul_L_le`) for a block size `M = L^e ≥ L`. -/
-theorem Scales.two_mul_L_le (S : Scales) {R e : ℕ} (hR : 2 ≤ R) (he : 1 ≤ e) :
-    2 * S.L ≤ R * S.L ^ e :=
-  Nat.mul_le_mul hR (Nat.le_self_pow (by omega) _)
-
 section Hypotheses
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
@@ -498,29 +497,56 @@ variable (hr : G.IsLogRadius r) (D : DomainSeq S e he R) (W : Finset (Site S.siz
 `a^v_0`, `a^v_1`, `B₃`, under which the minimiser in the axial gauge is unique
 (`MinimiserHyp.eq_axialMinimiser`), covariant (`MinimiserHyp.axialMinimiser_gauge`) and a Borel
 function of the data (`MinimiserHyp.measurableAxialMinimiser_eq`): the conclusion of
-`thm:minimiser` with (i′), `MinimalOrbit`; the conditions of a support which the uniqueness uses
-(`thm:support`; for a support of `def:support` they are `Support.containsLayerBlocks` and
-`Support.containsΩOneBonds`), with `2L ≤ RM`; and the conditions on the numbers,
-`a^v_1 ≥ 0` and `0 ≤ a^v_0 ≤ c₂`. -/
+`thm:minimiser` with (i′), `MinimalOrbit`; the collar of a support (`def:support`, in the form in
+which `prop:constraint-chart`(v) uses it) and `4L ≤ RM`; and the conditions on the numbers,
+`a^v_1 ≥ 0`, `0 ≤ a^v_0 ≤ c₂` and `B₃ a^v_1 ≤ criticalMarginConst G L`, the last two for the Core's
+`a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b`.  The conditions `2L ≤ RM` and those of a support which the
+uniqueness uses follow (`MinimiserHyp.two_mul_L_le`, `MinimiserHyp.containsLayerBlocks`,
+`MinimiserHyp.containsΩOneBonds`). -/
 structure DomainSeq.MinimiserHyp : Prop where
-  /-- `2L ≤ RM`, for the invariance of `𝔙_W(V)` under `𝒢_𝐁`. -/
-  two_mul_L_le : 2 * S.L ≤ R * S.L ^ e
-  /-- `W` contains the blocks of the bonds of the layers which it reads. -/
-  containsLayerBlocks : D.ContainsLayerBlocks W
-  /-- Every bond with an end in `Ω₁` is a bond of `W`. -/
-  containsΩOneBonds : D.ContainsΩOneBonds W
+  /-- `4L ≤ RM`: in `thm:minimiser` it follows from `R ≥ R₂` (the remark after the theorem,
+  "`RM₁ ≥ 4L`"); a hypothesis of `lem:critical` and of `prop:constraint-chart`(iii). -/
+  four_mul_L_le : 4 * S.L ≤ R * S.L ^ e
+  /-- The collar: `W` contains every site within the `ℓ^∞`-distance `2 a₁ = 2L a₀` of `Ω₁`, the
+  hypothesis on `W` of `prop:constraint-chart`(v).  A support of `def:support` contains the sites
+  within `R₂ M₁ a₁` (`Support.mem_of_dinf_le_two_mul`). -/
+  mem_of_dinf_le : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W
   /-- `thm:minimiser` with (i′): the minimal fields form one orbit of `𝒢_𝐁`. -/
   minimalOrbit : MinimalOrbit hr D W hG a₀v a₁v B₃
   a₁v_nonneg : 0 ≤ a₁v
   a₀v_nonneg : 0 ≤ a₀v
   /-- `a^v_0 ≤ c₂`, so that the constraint sets lie in the domain of the averages
-  (`constraintSet_subset_avgDomainOn`). -/
+  (`constraintSet_subset_avgDomainOn`); for the condition `a^v_0 ≤ L⁻² c'₄` of `thm:minimiser`. -/
   a₀v_le : a₀v ≤ regAvgSmallConst G r S.L
+  /-- `B₃ a^v_1 ≤ criticalMarginConst G L`, so that the critical fields of `𝔘_W(B₃ a^v_1)` form a
+  closed set (`isClosed_regularCriticalFields`); for the condition `B₃ a^v_1 ≤ c_b` of
+  `thm:minimiser`. -/
+  B₃_mul_a₁v_le : B₃ * a₁v ≤ criticalMarginConst G S.L
 
 namespace DomainSeq.MinimiserHyp
 
 variable {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
   {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
+
+/-- `2L ≤ RM`, for the invariance of `𝔙_W(V)` under `𝒢_𝐁`. -/
+theorem two_mul_L_le (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) : 2 * S.L ≤ R * S.L ^ e :=
+  le_trans (by omega) H.four_mul_L_le
+
+/-- `W` contains the blocks of the bonds of the layers which it reads
+(`containsLayerBlocks_of_mem_of_dinf_le`). -/
+theorem containsLayerBlocks (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) : D.ContainsLayerBlocks W :=
+  containsLayerBlocks_of_mem_of_dinf_le H.two_mul_L_le H.mem_of_dinf_le
+
+/-- Every bond with an end in `Ω₁` is a bond of `W` (`containsΩOneBonds_of_mem_of_dinf_le`). -/
+theorem containsΩOneBonds (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) : D.ContainsΩOneBonds W :=
+  containsΩOneBonds_of_mem_of_dinf_le fun x y hy hxy ↦
+    H.mem_of_dinf_le x y hy (hxy.trans (by have := S.L_pos; omega))
+
+/-- `W` has upstream's `SupportCollar` (`supportCollar_iff`). -/
+theorem supportCollar (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) :
+    RetainedVariational.SupportCollar D.toSeqDom
+      (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) :=
+  supportCollar_iff.2 H.mem_of_dinf_le
 
 /-- **Uniqueness** (`eq_axialMinimiser`): a minimal field in the axial gauge for regular data is the
 minimiser. -/
