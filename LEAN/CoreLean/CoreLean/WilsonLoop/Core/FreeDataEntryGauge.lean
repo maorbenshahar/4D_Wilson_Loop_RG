@@ -9,12 +9,11 @@ import CoreLean.WilsonLoop.Core.FreeDataRegion
   small extension agreeing with `V^e` on the entry bonds in Core `prop:free-data`(ii).
 * `CubeTestParams.HasFreeCriticalOrbit.existsUnique_eq_on_entryBonds` proves this from
   the single orbit in (i) for any prescribed field `Ve`.
-* `Scales.existsUnique_smul_eq_on_entryBonds_of_eq_box` gives the unique box gauge
+* `Scales.existsUnique_smul_eq_on_entryBonds` gives the unique box gauge
   matching two fields on the entry bonds without any smallness assumptions.
-* `Scales.existsUnique_smul_eq_on_entryBonds` applies Core `lem:box-gauges`(ii) to two
-  extensions of the same exterior field. It gives uniqueness in `Scales.boxGauges` from
-  agreement on `Scales.entryBonds` alone and bounds every matching transform on
-  `Scales.bondsMeeting`.
+* `Scales.hsDist_smul_le_of_eq_on_entryBonds` gives the estimate of Core `lem:box-gauges`(ii) for
+  two extensions of the same exterior field: every gauge matching them on `Scales.entryBonds`
+  brings them within `4ℓ²ε` of each other on `Scales.bondsMeeting`.
 
 ## Implementation notes
 
@@ -51,7 +50,7 @@ private theorem eq_on_entryBonds_iff {Λ : Finset (Site S.size)} {V V' : GField 
 /-- **The unique entry gauge**, Core `lem:box-gauges`(ii). For arbitrary fields, matching
 on the entry bonds determines a unique box gauge as soon as the box is shorter than the
 torus in direction `0`. This part needs no plaquette or exterior conditions. -/
-theorem existsUnique_smul_eq_on_entryBonds_of_eq_box {Λ : Finset (Site S.size)}
+theorem existsUnique_smul_eq_on_entryBonds {Λ : Finset (Site S.size)}
     {x₀ : Site (S.cellNum n)} {ℓv : Fin 4 → ℕ} (hℓ : ℓv 0 < S.cellNum n)
     (hbox : (S.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv) (V V' : GField G (S.cellNum n)) :
     ∃! u : S.boxGauges n hn G Λ,
@@ -67,24 +66,20 @@ theorem existsUnique_smul_eq_on_entryBonds_of_eq_box {Λ : Finset (Site S.size)}
     (huniq v.1 ⟨GaugeTransform.mem_trivialOff.1 v.2, eq_on_entryBonds_iff.1 hv⟩) x)
 
 /-- **The entry gauge of the extensions in `prop:free-data`**, Core `lem:box-gauges`(ii).
-Exactly one box gauge makes the two fields agree on `entryBonds`. If the fields agree
-outside `bondsMeeting` and have small plaquettes in planes `0ν` with a corner in the box,
-every matching gauge brings them within `4ℓ²ε` of each other on `bondsMeeting`. -/
-theorem existsUnique_smul_eq_on_entryBonds {Λ : Finset (Site S.size)}
-    {x₀ : Site (S.cellNum n)} {ℓv : Fin 4 → ℕ} {ℓ : ℕ}
+If two fields agree outside `bondsMeeting` and have small plaquettes in planes `0ν` with a
+corner in the box, every box gauge which makes them agree on `entryBonds`
+(`existsUnique_smul_eq_on_entryBonds`) brings them within `4ℓ²ε` of each other on
+`bondsMeeting`. -/
+theorem hsDist_smul_le_of_eq_on_entryBonds {Λ : Finset (Site S.size)}
+    {x₀ : Site (S.cellNum n)} {ℓv : Fin 4 → ℕ} {ℓ : ℕ} {ε : ℝ}
     (hℓm : ∀ μ, ℓv μ < S.cellNum n) (hℓ : ∀ μ, ℓv μ ≤ ℓ)
     (hbox : (S.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv)
-    (V V' : GField G (S.cellNum n)) :
-    (∃! u : S.boxGauges n hn G Λ,
-      ∀ b ∈ S.entryBonds n hn Λ, (u • V) b.1 b.2 = V' b.1 b.2) ∧
-    ∀ {ε : ℝ}, V ∈ GField.extensions (S.bondsMeeting n hn Λ) V' →
-      (∀ x ν, 0 < ν → (∃ y ∈ plaqCorners x 0 ν, y ∈ (S.cells n hn).pointsIn Λ) →
-        (plaqDev V (x, 0, ν) : ℝ) ≤ ε ∧ (plaqDev V' (x, 0, ν) : ℝ) ≤ ε) →
-      ∀ u : S.boxGauges n hn G Λ, (∀ b ∈ S.entryBonds n hn Λ, (u • V) b.1 b.2 = V' b.1 b.2) →
-        ∀ b ∈ S.bondsMeeting n hn Λ,
-          GaugeGroup.hsDist ((u • V) b.1 b.2) (V' b.1 b.2) ≤ 4 * (ℓ : ℝ) ^ 2 * ε := by
-  refine ⟨existsUnique_smul_eq_on_entryBonds_of_eq_box (hℓm 0) hbox V V', ?_⟩
-  intro ε hV hp u hu b h
+    {V V' : GField G (S.cellNum n)} (hV : V ∈ GField.extensions (S.bondsMeeting n hn Λ) V')
+    (hp : ∀ x ν, 0 < ν → (∃ y ∈ plaqCorners x 0 ν, y ∈ (S.cells n hn).pointsIn Λ) →
+      (plaqDev V (x, 0, ν) : ℝ) ≤ ε ∧ (plaqDev V' (x, 0, ν) : ℝ) ≤ ε)
+    {u : S.boxGauges n hn G Λ} (hu : ∀ b ∈ S.entryBonds n hn Λ, (u • V) b.1 b.2 = V' b.1 b.2)
+    {b : Fin 4 × Site (S.cellNum n)} (h : b ∈ S.bondsMeeting n hn Λ) :
+    GaugeGroup.hsDist ((u • V) b.1 b.2) (V' b.1 b.2) ≤ 4 * (ℓ : ℝ) ^ 2 * ε := by
   have hm (x : Site (S.cellNum n)) : (S.cells n hn).centre x ∈ Λ ↔ x ∈ Cubes.box x₀ ℓv := by
     rw [← hbox]
     exact CubeGrid.mem_pointsIn.symm
@@ -118,10 +113,9 @@ theorem HasFreeCriticalOrbit.existsUnique_eq_on_entryBonds
     ∃! W, W ∈ P.freeCriticalSet 𝔱 n hn Z Λ s V ∧
       ∀ b ∈ C.entryBonds n hn Λ, W b.1 b.2 = Ve b.1 b.2 := by
   obtain ⟨U, hU⟩ := ho
-  obtain ⟨x₀, ℓv, hℓm, hℓ, hbox⟩ := hR.exists_pointsIn_eq_box_le
+  obtain ⟨x₀, ℓv, hℓm, -, hbox⟩ := hR.exists_pointsIn_eq_box_le
   rw [hU]
-  obtain ⟨u, hu, huniq⟩ :=
-    (Scales.existsUnique_smul_eq_on_entryBonds hℓm hℓ hbox U Ve).1
+  obtain ⟨u, hu, huniq⟩ := Scales.existsUnique_smul_eq_on_entryBonds (hℓm 0) hbox U Ve
   refine ⟨_, ⟨MulAction.mem_orbit U u, hu⟩, ?_⟩
   rintro W ⟨hW, hw⟩
   obtain ⟨v, rfl⟩ := MulAction.mem_orbit_iff.1 hW
