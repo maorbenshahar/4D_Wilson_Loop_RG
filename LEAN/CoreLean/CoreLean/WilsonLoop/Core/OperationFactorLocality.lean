@@ -89,24 +89,17 @@ theorem notMem_otherComponentBonds_of_mem_deviationBonds {j : ℕ} (hj : j < n)
       y ∉ ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X := fun hyZ ↦ by
     have hd := hX.distGE_Z_sdiff _ hc y hyZ
     have hy' := CubeSystem.mem_cubeSupport_iff.1 hy
-    rw [Blocks.dinf_comm, C.s_side hk, C.m_side hk] at hy'
+    rw [Blocks.dinf_comm] at hy'
+    rw [← C.r_side ℓ.ord_le] at hd
     have hr := Nat.le_of_dvd (C.r n ℓ.ord_le).side_pos
       (C.r_side_dvd_r_of_le (show j + 1 ≤ n from hj) ℓ.ord_le)
-    rw [C.r_side, C.r_side] at hr
-    have hM : (C.L + 8) * C.M₂ ≤ 2 * C.M := by
-      have h2 : C.L ^ 2 * C.M₂ ≤ C.M := by
-        rw [CubeSystem.M, CubeSystem.M₂, ← pow_add]
-        exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
-      have hL : C.L + 8 ≤ 2 * C.L ^ 2 := by have := C.three_le_L; nlinarith
-      nlinarith [Nat.mul_le_mul_right C.M₂ hL]
-    have h3 := Nat.mul_le_mul_right (C.R (j + 1) * C.L ^ (j + 1)) hM
-    have e₁ : (C.L + 8) * C.M₂ * (C.R (j + 1) * C.L ^ (j + 1)) =
-        C.L * C.M₂ * C.R (j + 1) * C.L ^ (j + 1) +
-          8 * (C.M₂ * C.R (j + 1) * C.L ^ (j + 1)) := by ring
-    have e₂ : 2 * C.M * (C.R (j + 1) * C.L ^ (j + 1)) =
-        2 * (C.M * C.R (j + 1) * C.L ^ (j + 1)) := by ring
-    have h4 := (C.r n ℓ.ord_le).side_pos
-    rw [C.r_side] at h4
+    -- `s/2 + 4 m < 3 s ≤ r`, for the sides `s = L m`, `m` and `r ≥ L s` of the cubes of the
+    -- grids `𝗌_{j+1}`, `𝗆_{j+1}` and `𝗋_{j+1}`
+    have hs := C.mul_s_side_le_r_side hk
+    have hm := C.s_side_eq_mul_m_side hk
+    have hs₃ := Nat.mul_le_mul_right (C.s (j + 1) hk).side C.three_le_L
+    have hm₃ := Nat.mul_le_mul_right (C.m (j + 1) hk).side C.three_le_L
+    have := (C.s (j + 1) hk).side_pos
     omega
   exact fun h ↦ (Scales.mem_bondsMeeting.1 h).elim (key h₁) (key h₂)
 
