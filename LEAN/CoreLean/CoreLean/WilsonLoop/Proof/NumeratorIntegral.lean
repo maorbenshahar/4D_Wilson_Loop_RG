@@ -293,13 +293,12 @@ structure HasTermHistories : Prop where
         (((S.historyDensity 𝔇 β x n hn).term i).data y)
 
 /-- **The integrands of the terms of the run of a history are integrable** (Core `thm:inductive`(i),
-`def:density`(iv): the terms of a density are finite measures; [WL] `thm:densities`), at the orders
-`n ≥ 1`: `RunData.integrable_integrand_run`, for the bounded weight of `ϱ₀`
+`def:density`(iv): the terms of a density are finite measures; [WL] `thm:densities`), at every
+order: `RunData.integrable_integrand_run`, for the bounded weight of `ϱ₀`
 (`Density.integrable_initialWeight`).  It holds for every component form which the step data
 choose: neither the invariance of `Φ` on the fibres, nor the regularity of the data, nor the outer
-variables of the state are used. -/
-theorem integrable_historyDensity (_hR : S.IsRunData 𝔇) (_hx : S.tube.IsHistory S.K S.k x)
-    {n : ℕ} (hn : n ≤ S.k) (_h1 : 1 ≤ n)
+variables of the state are used, and of the parameters `x` only the numbers of the steps matter. -/
+theorem integrable_historyDensity {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
     Integrable ((S.historyDensity 𝔇 β x n hn).term i).integrand
@@ -361,7 +360,7 @@ theorem stepData_hyp_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHisto
   (𝔇.isConstruction_of_mem_stepData hσ).2.2.hyp
     (S.stepData_factorHyp_historyDensity 𝔇 β x hn hnum σ hσ)
     (hth.hasHistorySupport n hn.le h1 hnum')
-    (S.integrable_historyDensity 𝔇 β x hR hx hn.le h1 hnum')
+    (S.integrable_historyDensity 𝔇 β x hn.le hnum')
     (S.isStepGaugeInvariant_componentForm_historyDensity 𝔇 β x hR hx hn h1 hnum σ hσ)
     (hth.hasHistory n hn.le h1 hnum') (hreg.historyRegular hR)
     fun _ hj ↦ hreg.δ_le hR hj
