@@ -277,6 +277,7 @@ import CoreLean.WilsonLoop.Core.CutoffIntegralBound
 import CoreLean.WilsonLoop.Core.DataAction
 import CoreLean.WilsonLoop.Core.DataActionBracket
 import CoreLean.WilsonLoop.Core.DataActionExpansion
+import CoreLean.WilsonLoop.Core.DataActionFixedChart
 import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge
