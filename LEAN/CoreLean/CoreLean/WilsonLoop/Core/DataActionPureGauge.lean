@@ -13,8 +13,8 @@ import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 * `dataActionForm_gauge_oneC` transports the Dirichlet bracket at zero current.
 * `DomainSeq.exists_levelAverage_eq_of_trivLandau` gives a real fine field of energy
-  at most the bracket at the identity. Its average agrees with the variation on
-  every retained bond of the chosen layer.
+  at most the real part of the bracket at the identity. Its average agrees with the
+  variation on every retained bond of the chosen layer.
 
 ## Implementation notes
 
@@ -68,13 +68,6 @@ namespace DomainSeq
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
   (D : DomainSeq S e he R) {j : ℕ} {ΩD : Set (Tor (ellT S.L S.mT))}
 
-/-- On the other layers the variation of layer `j` contributes no constraint
-(Core `lem:data-action`(iii)). -/
-theorem layerConstraint_eq_zero (δ : Fin 4 × Site (S.cellNum j) → LieSpace hG)
-    {c : LBond D.toSeqDom} (h : c.scale ≠ j) : D.layerConstraint hG j δ c = 0 := by
-  simp only [layerConstraint, smul_apply, Pi.smul_apply, layerRows_apply, lieRows_apply,
-    Pi.single_eq_of_ne h, Pi.zero_apply, map_zero, smul_zero]
-
 /-- **The adjoint rotation of the data** (Core `lem:free-hessian`): the site at which
 the gauge acts on a layer row is the fine site of its first end. -/
 theorem layerConstraint_gauge (hj : j ≤ S.k)
@@ -116,8 +109,9 @@ private theorem pair2_D1_oneC_cast {n m : ℕ} [NeZero n] [NeZero m] (e : n = m)
   rfl
 
 /-- **A real fine field with the prescribed averages and controlled energy** (Core
-`lem:free-hessian`, the pure gauge at the identity). The energy estimate is upstream's
-`trivial_first_bound` for the response `H₁𝔟`. Only retained rows are constrained. -/
+`lem:free-hessian`, the pure gauge at the identity). Upstream's `trivial_first_bound`
+bounds the energy of the response `H₁𝔟` by the real part of the bracket. Only retained
+rows are constrained. -/
 theorem exists_levelAverage_eq_of_trivLandau [NeZero N] (hj : j ≤ S.k)
     (hT : TrivLandau hG D.toSeqDom ΩD)
     (δ : Fin 4 × Site (S.cellNum j) → LieSpace hG)
