@@ -1816,6 +1816,7 @@ import CoreLean.WilsonLoop.GaugeGroup.HSDist
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityAnalytic
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensityIntegral
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensityLog
 import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
 import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
@@ -1858,6 +1859,7 @@ import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
 import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Trace
 import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
+import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
 import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 import CoreLean.WilsonLoop.Geometry

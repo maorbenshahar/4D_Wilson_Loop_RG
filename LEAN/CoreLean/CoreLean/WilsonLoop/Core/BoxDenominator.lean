@@ -359,7 +359,8 @@ theorem isBoxDenominatorConstants_of_boxChartIntegral
   constructor
   intro M hM M₀ hM₀ a ha
   obtain ⟨γ, hγ, hbound⟩ := hJ M hM M₀ hM₀ a ha
-  obtain ⟨δ, hδ, hchart⟩ := a.exists_box_chart_radius hM₀ (lt_min hr.pos (Real.log_pos one_lt_two))
+  obtain ⟨rG, hrG, hcover⟩ := hr.exists_chart_radius hG
+  obtain ⟨δ, hδ, hchart⟩ := a.exists_box_chart_radius hM₀ hrG
   refine ⟨min γ (min δ (a.boxCouplingBound L M c₁₀)),
     lt_min hγ (lt_min hδ (a.boxCouplingBound_pos _ _ _)), ?_⟩
   intro S ĝ 𝔫 n ℓ P X V hSM hP h R
@@ -369,7 +370,7 @@ theorem isBoxDenominatorConstants_of_boxChartIntegral
   have hρ := hchart h.isAdmissible h.κs_le
     (h.ref_le.trans ((min_le_right _ _).trans (min_le_left _ _))) n ℓ.ord_le
   rw [← hP] at hρ
-  exact (h.boxDenominatorProperty_iff hbg hρ _).mpr
+  exact (h.boxDenominatorProperty_iff hbg (GaugeGroup.coversLogBall_of_le hcover hρ) _).mpr
     (hbound S ĝ 𝔫 n ℓ P X V hSM hP { h with ref_le := h.ref_le.trans (min_le_left _ _) } R)
 
 end MinimiserConstants
