@@ -1065,6 +1065,7 @@ import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
 import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
+import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 import CoreLean.WilsonLoop.Core.SupportedTheorems
 import CoreLean.WilsonLoop.Core.SymbolBridges
 import CoreLean.WilsonLoop.Core.SymbolForm

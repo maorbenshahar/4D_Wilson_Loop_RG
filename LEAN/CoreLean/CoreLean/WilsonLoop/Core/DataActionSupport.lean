@@ -2,6 +2,7 @@ import CoreLean.BlockFormWideTorusPositivity
 import CoreLean.PropagatorsCorWideAverages
 import CoreLean.RetainedLandauOperatorsMovedPlaquettes
 import CoreLean.RetainedSupportComplete
+import CoreLean.WilsonLoop.Core.BlocksPatches
 import CoreLean.WilsonLoop.Core.DataActionFixedChart
 import CoreLean.WilsonLoop.GaugeGroup.Connected
 
@@ -10,18 +11,16 @@ import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 ## Main statements
 
-* `exists_criticalSupportedOperatorAlgebra`: the operators of the critical slice at a regular
-  real field on a wide domain (`thm:landau-operators`).
+* `exists_retainedCriticalSupportedOperatorAlgebra`: the operators of the critical slice at a
+  regular real field on a wide domain (`thm:landau-operators`).
 * `exists_supportedAveragesLieC`: at such a field the averages of supported fields take values
   in `𝔤ᶜ`.
-* `exists_dataActionSlices_onGrid`: on a fixed grid the chart of the moved minimiser has the
+* `exists_dataActionSlices_of_grid`: on a fixed grid the chart of the moved minimiser has the
   slices of all its inner data lines.
-* `RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff`: the minimisers do not depend on the
-  cutoff `a^v_0`, above their regularity constant.
 * `exists_closedChart_dataActionSlices`: above a threshold for the block size, the slices at the
   numbers of every variational problem on a grid with the two theorems of upstream.
-* `exists_retainedVariationalProblemOnSupportAt_onGrid`: `thm:support` with the theorems on its
-  grid.
+* `exists_retainedVariationalProblemOnSupportAt_with_grid`: `thm:support` with the theorems on
+  its grid.
 * `exists_supported_dataActionSlices`: the uniform choice of constants and charts in
   `thm:support`, with these slices.
 * `dataAction_all_layers`, `dataAction_top_layer`: Core `lem:data-action`(iii) on the supports.
@@ -35,7 +34,7 @@ equations of the chart. We therefore compare with the critical configurations of
 (`dataActionSlice_of_fixedChart`).
 
 The grid of `retained_support` is an existential, and the theorems on it are not part of its
-statement. `exists_retainedVariationalProblemOnSupportAt_onGrid` therefore repeats its short
+statement. `exists_retainedVariationalProblemOnSupportAt_with_grid` therefore repeats its short
 proof and returns them. The other statements do not depend on the choice of the grid.
 
 A sequence of domains needs an odd ratio `L`. For an even `L` the statements are vacuous.
@@ -59,16 +58,9 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-omit [NeZero N] in
-/-- The zero field is regular with respect to every configuration. -/
-private theorem regCovFieldOn_zero {S : SeqDom} (Z : Set (Site (SequenceAverages.N0 S)))
-    (U : Config N (SequenceAverages.N0 S)) :
-    RegCovFieldOn S Z U (0 : Form1 N (SequenceAverages.N0 S)) 0 := by
-  constructor <;> intros <;> simp [Ad]
-
 /-- **The operators of the critical slice at a regular real field on a wide domain**
 (Core `thm:landau-operators`), given the inverses. -/
-theorem exists_criticalSupportedOperatorAlgebra (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem exists_retainedCriticalSupportedOperatorAlgebra (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (m : ℕ) (a : ℝ), 2 ≤ m ∧ 0 < a ∧
       ∀ S : SeqDom, S.L = L → m ≤ S.mM → 21 * S.L ≤ S.R → 10 * S.L ^ S.mM < S.L ^ S.mT →
@@ -135,6 +127,19 @@ theorem exists_retainedConstraintRemainderAt (hG : G.LieInput) (hGc : IsClosed G
     (fun _ _ _ ↦ (G.lieCSubmodule hG).zero_mem) (regCovFieldOn_zero _ U) (by simpa using hsmall)
   rwa [retained_critical_supported_moved_zero] at h
 
+omit [NeZero N] in
+/-- Regularity on the wide class passes along an equality of sequences. The fields and domains of
+the two sequences have different types, so they are compared by `HEq`, as upstream does in its
+inductions on truncated sequences. -/
+theorem regWide_of_heq {S T : SeqDom} (hT : T = S) {U : Config N (SequenceAverages.N0 S)}
+    {V : Config N (SequenceAverages.N0 T)} (hU : HEq V U) {Ω : Set (Tor (ellT S.L S.mT))}
+    {Ω' : Set (Tor (ellT T.L T.mT))} (hΩ : HEq Ω' Ω) {m : ℕ} {α : ℝ} {two : Bool}
+    (h : T.toDomSeq.RegWide G m V α (dirichletRegularSites T Ω') two) :
+    S.toDomSeq.RegWide G m U α (dirichletRegularSites S Ω) two := by
+  subst hT
+  rw [← eq_of_heq hU, ← eq_of_heq hΩ]
+  exact h
+
 /-- The regularity of a continued field on the grid of Core `thm:support`, from the
 plaquette fields theorem at the block size of the sequence itself. -/
 theorem regWide_of_plaquetteFields {L m R₁ : ℕ} {ρ cBox BBox : ℝ}
@@ -157,19 +162,7 @@ theorem regWide_of_plaquetteFields {L m R₁ : ℕ} {ρ cBox BBox : ℝ}
   have hS : (retainedBaseReblock S S.mM le_rfl (retained_base_cells le_rfl)).truncate S.k = S := by
     rw [retainedBaseReblock_same S rfl]
     exact S.truncate_full
-  -- both sequences have the same lattice, so the fields are transported by the equality above
-  have transport : ∀ (T : SeqDom) (_ : T = S) (V' : Config N (SequenceAverages.N0 T))
-      (Ω' : Set (Tor (ellT T.L T.mT))), HEq V' (retainedBaseGaugeExtension Z U) → HEq Ω' Ω →
-      T.toDomSeq.RegWide G S.mM V' (retainedPlaquetteCoefficient L R₁ BBox * α)
-        (dirichletRegularSites T Ω') true →
-      S.toDomSeq.RegWide G S.mM (retainedBaseGaugeExtension Z U)
-        (retainedPlaquetteCoefficient L R₁ BBox * α) (dirichletRegularSites S Ω) := by
-    rintro T rfl V' Ω' hV hΩ' h j hj x z hx hz
-    obtain rfl := eq_of_heq hV
-    obtain rfl := eq_of_heq hΩ'
-    obtain ⟨v, A, hv, hA, hD, -⟩ := h j hj x z hx hz
-    exact ⟨v, A, hv, hA, hD, nofun⟩
-  exact transport _ hS _ _ .rfl .rfl hreg
+  exact regWide_of_heq hS .rfl .rfl (hreg.of_two_true false)
 
 /-- A positive number below finitely many thresholds: the linear conditions hold near `0`. -/
 private theorem eventually_mul_le (C : ℝ) {c : ℝ} (hc : 0 < c) : ∀ᶠ α : ℝ in 𝓝[>] 0, C * α ≤ c := by
@@ -181,7 +174,7 @@ private theorem eventually_mul_le (C : ℝ) {c : ℝ} (hc : 0 < c) : ∀ᶠ α :
 configurations of the supported background and those of the moved background are built on the
 same grid. On a smaller plaquette ball both charts exist at the same field, and
 `dataActionSlice_of_fixedChart` transfers the fixed-point equations. -/
-theorem exists_dataActionSlices_onGrid (hGc : IsClosed G.mats)
+theorem exists_dataActionSlices_of_grid (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) {L : ℕ} (hL : 3 ≤ L) :
     ∃ m : ℕ, ∀ (m₁ R₁ : ℕ) (ρ cBox BBox βb : ℝ), m ≤ m₁ → 21 * L ≤ R₁ → 0 < cBox →
       RetainedPlaquetteFieldsTheorem hG L m₁ R₁ ρ cBox BBox →
@@ -189,7 +182,7 @@ theorem exists_dataActionSlices_onGrid (hGc : IsClosed G.mats)
       RetainedSupportedMovedBackgroundOnGridWithReconstruction hG L m₁ R₁ βb →
       ∃ Ccf : ℝ, 0 < Ccf ∧ RetainedSupportedMovedBackgroundOnGridWithProperty hG L m₁ R₁ βb
         (DataActionSlices hG Ccf) := by
-  obtain ⟨m, aOp, hm, haOp, hops⟩ := exists_criticalSupportedOperatorAlgebra hG hGc hconn hL
+  obtain ⟨m, aOp, hm, haOp, hops⟩ := exists_retainedCriticalSupportedOperatorAlgebra hG hGc hconn hL
   obtain ⟨aRem, c₄, c₄', C₂, C₃, C_Q, C_K, haRem, hc₄, hC₃, hrem⟩ :=
     exists_retainedConstraintRemainderAt hG hGc hconn hL
   refine ⟨m, fun m₁ R₁ ρ cBox BBox βb hm₁ hR₁ hcBox hfields hcritical hmoved ↦ ?_⟩
@@ -261,7 +254,7 @@ theorem DataActionSlices.mono (hG : G.LieInput) (Ccf : ℝ) (T Ω U V D F) {r r'
 
 /-- The problem on the support has no content at a ratio `L` of no sequence of domains
 (`L` even). -/
-theorem retainedVariationalProblemOnSupportAt_of_not_exists (hG : G.LieInput) {L : ℕ}
+private theorem retainedVariationalProblemOnSupportAt_of_not_exists (hG : G.LieInput) {L : ℕ}
     (hL : ¬∃ S : SeqDom, S.L = L) (m R₁ R₂ : ℕ) (ρ cBox BBox B₃ βb : ℝ) {a₀ a₁ : ℝ} (ha₁ : 0 < a₁) :
     RetainedVariationalProblemOnSupportAt hG L m R₁ R₂ ρ cBox BBox a₀ a₁ B₃ βb ∧
       ∀ Q, RetainedSupportMovedClosedChartAtScales hG L m R₁ R₂ a₀ a₁ 1 5 βb 1 Q := by
@@ -311,7 +304,7 @@ theorem exists_closedChart_dataActionSlices (hG : G.LieInput) (hGc : IsClosed G.
     exact (retainedVariationalProblemOnSupportAt_of_not_exists hG hR m₁ R₁ R₂ ρ' cBox' BBox' B₃ βb
       haV1).2 _
   obtain ⟨R, rfl⟩ := hR
-  obtain ⟨m, hslices⟩ := exists_dataActionSlices_onGrid (hG := hG) hGc hconn hL
+  obtain ⟨m, hslices⟩ := exists_dataActionSlices_of_grid hG hGc hconn hL
   refine ⟨max 2 m, fun m₁ R₁ ρ cBox BBox βb hm hR₁ hcBox hfields hcritical R₂ ρ' cBox' BBox' aV0
     aV1 B₃ hR₁₂ hgeom haV0 haV1 hB₃ h ↦ ?_⟩
   have hm₂ : 2 ≤ m₁ := (le_max_left _ _).trans hm
@@ -332,7 +325,7 @@ theorem exists_closedChart_dataActionSlices (hG : G.LieInput) (hGc : IsClosed G.
 /-- **The variational problem on the supports with its grid** (Core `thm:support`). This is
 upstream's `retained_support`, by its own proof, which also returns the two theorems on the
 selected grid. These are existentials inside that proof. -/
-theorem exists_retainedVariationalProblemOnSupportAt_onGrid (R : SeqDom) (hG : G.LieInput)
+theorem exists_retainedVariationalProblemOnSupportAt_with_grid (R : SeqDom) (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
     {βb : ℝ} (hβ : 0 < βb) (hβ₁ : βb < 1) (mMin : ℕ) :
     ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ : ℝ),
@@ -341,6 +334,9 @@ theorem exists_retainedVariationalProblemOnSupportAt_onGrid (R : SeqDom) (hG : G
       RetainedPlaquetteFieldsTheorem hG R.L m₁ R₁ ρ cBox BBox ∧
       RetainedSupportedCriticalBackgroundOnGrid hG R.L m₁ R₁ (β := βb) ∧
       RetainedVariationalProblemOnSupportAt hG R.L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ βb := by
+  -- This repeats upstream's proof of `retained_support`, whose statement forgets `hfields` and
+  -- `hBackground`. The present statement should become the primary one in upstream's file, with
+  -- `retained_support` as a corollary.
   have hL := R.three_le_L
   obtain ⟨mReg, hReg⟩ := retained_supported_critical_regular_at_least R hG hGc hconn
   obtain ⟨m₁, R₁, ρ, cBox, BBox, hm, hm₂, hR₁, -, hcBox, hBBox, hBox, ⟨hZero, hBackground⟩,
@@ -386,25 +382,6 @@ theorem exists_retainedVariationalProblemOnSupportAt_onGrid (R : SeqDom) (hG : G
 
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
-/-- **Minimisers at a smaller cutoff** (Core `thm:minimiser`(i), `def:support`). When the orbit
-of the minimisers at the cutoff `a₀` is regular with the constant `α`, the minimisers at every
-cutoff `a` between `α` and `a₀` are the same. A consumer with a cutoff `a ≤ a₀` of its own
-passes in this way to the numbers of `exists_supported_dataActionSlices`. -/
-theorem RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff
-    {S : SeqDom} {W : Set (Site (SequenceAverages.N0 S))} {V : LBond S → Matˣ} {a₀ α a : ℝ}
-    (h : RetainedSupportedMinimalOrbitAt hG S W V a₀ α) (hα : α ≤ a) (ha : a ≤ a₀)
-    {U : SupportedConfig S W N} :
-    SupportedMinimalField S hG W a V U ↔ SupportedMinimalField S hG W a₀ V U := by
-  refine ⟨fun hU ↦ ?_, fun hU ↦ ?_⟩
-  · obtain ⟨X, hX, hmin, -⟩ := h
-    exact ⟨hU.1, retained_supported_regularField_mono hG S W U ha hU.2.1, fun Y hY hYr ↦
-      (hU.2.2 X hmin.1 (retained_supported_regularField_mono hG S W X hα hX)).trans
-        (hmin.2.2 Y hY hYr)⟩
-  · obtain ⟨-, -, -, -, hcrit⟩ := id h
-    exact ⟨hU.1, retained_supported_regularField_mono hG S W U hα
-        (h.regular_of_critical G.carrier_le_complexified U hU.1 hU.2.1 (hcrit U hU)),
-      fun Y hY hYr ↦ hU.2.2 Y hY (retained_supported_regularField_mono hG S W Y ha hYr)⟩
-
 /-- **Uniform choice of the chart with its slices** (Core `lem:data-action`(iii),
 `thm:critical`, `thm:support`), from `exists_closedChart_dataActionSlices` on a grid selected
 above its threshold and above a given `mMin`, in which a consumer joins its own thresholds.
@@ -432,8 +409,8 @@ theorem exists_supported_dataActionSlices (hG : G.LieInput) {L : ℕ} (hL : 3 �
     G.isConnected_carrier hL
   obtain ⟨m₁, R₁, R₂, ρ, cBox, BBox, aV0, aV1, B₃, hm, hm₂, hR₁, hR₁₂, hgeom, haV0, haV1, hB₃,
     hallow, hcBox, hfields, hcritical, h⟩ :=
-    exists_retainedVariationalProblemOnSupportAt_onGrid R hG G.isClosed_mats G.isConnected_carrier
-      (βb := 3 / 4) (by norm_num) (by norm_num) (max mMin m)
+    exists_retainedVariationalProblemOnSupportAt_with_grid R hG G.isClosed_mats
+      G.isConnected_carrier (βb := 3 / 4) (by norm_num) (by norm_num) (max mMin m)
   obtain ⟨Cd, Cd', δMax, Ccf, hCd, hCd', hchart⟩ := hslices m₁ R₁ ρ cBox BBox (3 / 4)
     ((le_max_right _ _).trans hm) hR₁ hcBox hfields hcritical R₂ ρ cBox BBox aV0 aV1 B₃ hR₁₂ hgeom
     haV0 haV1 hB₃ h

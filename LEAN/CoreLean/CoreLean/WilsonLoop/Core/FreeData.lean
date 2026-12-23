@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.DataActionSupport
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.SmallOldComponents
+import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 import CoreLean.WilsonLoop.Lattice.FieldVariation
 
 /-!

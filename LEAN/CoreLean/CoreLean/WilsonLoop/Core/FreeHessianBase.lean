@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 import CoreLean.WilsonLoop.Core.FreeDataLog
 import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
+import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 
 /-!
@@ -90,16 +91,6 @@ theorem RetainedVariational.RetainedSupportedInnerBackgroundAt.movedForm_eq_zero
 end Field
 
 namespace RetainedVariational
-
-omit [NeZero N] in
-/-- The minimum on the larger regularity class remains a minimum on any smaller
-class containing it (Core `def:minimal`, `def:support`). -/
-theorem SupportedMinimalField.mono_class {S : SeqDom} {W : Set Fine[S]}
-    {V : LBond S → Matˣ} {U : SupportedConfig S W N} {a a' : ℝ}
-    (h : SupportedMinimalField S hG W a V U) (ha : a' ≤ a)
-    (hU : SupportedRegularField S hG W U a') :
-    SupportedMinimalField S hG W a' V U :=
-  ⟨h.1, hU, fun X hx hX ↦ h.2.2 X hx (retained_supported_regularField_mono hG S W X ha hX)⟩
 
 /-- **The supported background theorem at one** (Core `thm:background-field`(ii)–(iii),
 `thm:support`, `lem:free-hessian`). Choose the data radius before the sequence.
