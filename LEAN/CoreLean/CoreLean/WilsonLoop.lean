@@ -293,6 +293,7 @@ import CoreLean.WilsonLoop.Core.DeterminingSet
 import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 import CoreLean.WilsonLoop.Core.DeviationTest
 import CoreLean.WilsonLoop.Core.DifferencesOneMap
+import CoreLean.WilsonLoop.Core.DifferencesPlaneWave
 import CoreLean.WilsonLoop.Core.DirichletTorus
 import CoreLean.WilsonLoop.Core.DivergenceForm
 import CoreLean.WilsonLoop.Core.DomainSum
