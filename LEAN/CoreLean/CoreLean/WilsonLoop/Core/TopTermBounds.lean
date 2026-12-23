@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 import CoreLean.WilsonLoop.Core.TopFormAssembly
+import CoreLean.WilsonLoop.Core.VertexCosetFields
 
 /-!
 # The expansion of the form of the top level and the bounds of its four terms
@@ -75,6 +76,10 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
   -- Apply S-eq:top-expansion on the coset with precision G⁻¹ and perturbation K - Δ'π.
   have _ := @complexVertex_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
   have _ := @complexVertex₂_blockFormInverse_sub.{0, 0, 0, 0, 0, 0}
+  -- an identity on the blocks off `ℤq`, at the fields of the cosets, is one of the tested vertices
+  have _ := @blochFibre_complexVertex_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @blochFibre_complexVertex_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @blochFibre_complexVertex₂_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The analytic term** `P_T ((Q G Qᵀ)⁻¹ - 1) P_T` satisfies `S-eq:top-vertices` (Supplement
