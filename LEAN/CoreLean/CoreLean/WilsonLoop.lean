@@ -660,6 +660,7 @@ import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 import CoreLean.WilsonLoop.Core.MinimalSymbol
 import CoreLean.WilsonLoop.Core.MinimalSymbolBound
+import CoreLean.WilsonLoop.Core.MinimalSymbolContinuous
 import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.MinimiserDilation
@@ -762,6 +763,7 @@ import CoreLean.WilsonLoop.Core.PolarisationDictionary
 import CoreLean.WilsonLoop.Core.PolarisationFourier
 import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
+import CoreLean.WilsonLoop.Core.PolarisationSplitSymbol
 import CoreLean.WilsonLoop.Core.PolarisationSum
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
