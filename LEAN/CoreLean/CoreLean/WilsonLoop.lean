@@ -916,7 +916,9 @@ import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 import CoreLean.WilsonLoop.Core.StepJacobianBound
 import CoreLean.WilsonLoop.Core.StepLandauOperators
+import CoreLean.WilsonLoop.Core.StepLocalisationChart
 import CoreLean.WilsonLoop.Core.StepLocalisationField
+import CoreLean.WilsonLoop.Core.StepLocalisationRows
 import CoreLean.WilsonLoop.Core.StepLocalisationWords
 import CoreLean.WilsonLoop.Core.StepMeanTransports
 import CoreLean.WilsonLoop.Core.StepMoment

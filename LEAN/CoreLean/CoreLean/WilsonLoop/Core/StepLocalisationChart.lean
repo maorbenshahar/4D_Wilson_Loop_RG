@@ -1,0 +1,470 @@
+import CoreLean.SF2
+import CoreLean.SF4
+import CoreLean.WilsonLoop.Core.StepLocalisationRows
+import CoreLean.WilsonLoop.Core.StepLocalisationField
+import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
+
+/-!
+# The field with parameters on the full old sequence of a step
+
+## Main definitions
+
+* `StepLocalisationChart` relates the parameter cubes, background and numbers of Core
+  `prop:parameter-field` to the grid and the bonds of the step.
+* `StepLocalisationChart.field` is the difference of the two solutions in step units.
+
+## Main statements
+
+* `StepLocalisationChart.exists_isLocalisationField` derives [WL] (b), (c) from the chart.
+  Only the identification of the real move at one, (a′), is needed separately.
+
+## Implementation notes
+
+Use `PFMono` before splitting a region. The component is its own reachable set, so
+`splitBy_reach` supplies the separation hypothesis of `PFConclusions`(iv). For the two
+suprema use `step_field_ii` directly: `fieldBounds_uniform` rounds both up to the larger
+Hölder constant. Changing units multiplies the field by `a_n` and its differences by `a_n²`.
+
+## References
+
+* Core `prop:parameter-field`(iii)–(v), `lem:step-field`(i), (ii), `eq:parameter-step-field`.
+* [WL] `sec:localisation-expansion`, `eq:localised-h-bound`.
+-/
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFamilies
+  PartitionUnity MultiscaleAverages Cubes CubeGrid
+
+variable {N : ℕ} [NeZero N] {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
+  {H : HistoryTests C G} {e R n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "Idx" => CubeGrid.Idx (C.pi n hk.le)
+local notation "Coarse" => Form1 N (C.cellNum n)
+local notation "Fine" T:max => Form1 N (SequenceAverages.N0 T)
+local notation "TorOf" T:max => Tor (ellT (SeqDom.L T) (SeqDom.mT T))
+
+/-- The inputs of Core `lem:step-field` at a positive order with empty centre, on a step of
+[WL] `sec:localisation-expansion`. The comparisons identify cells on fine sites and
+row endpoints, and preserve wall steps. No regularity or locality of the resulting field is
+assumed. -/
+structure StepLocalisationChart (S : H.BoundaryChangeStep e R σ) (hG : G.LieInput)
+    (κ : ℝ) where
+  T : SeqDom
+  full : T.IsFull n
+  L_eq : T.L = C.L
+  size_eq : C.size = SequenceAverages.N0 T
+  layer_eq : nn (hS T) T.mT T.k n = C.cellNum n
+  hmn : C.eM + n ≤ T.mT + T.k
+  hM : 12 ≤ T.L ^ T.mM
+  hR : 12 * T.L ≤ T.R
+  hD : GridDirichlet T hM hR Set.univ
+  RW : ℕ
+  RX : ℕ
+  β : ℝ
+  B : ℝ
+  δ : ℝ
+  θ : ℝ
+  ccube : ℝ
+  cE : ℝ
+  γ : ℝ
+  a₃ : ℝ
+  a₅ : ℝ
+  c₁₂ : ℝ
+  C₁₉ : ℝ
+  IH : Type
+  I₀ : Type
+  IT : Type
+  ωH : IH → RWalk hD RW
+  KH : IH → Quad T N → (LBond T → Mat) →L[ℂ] Fine T
+  ω₀ : I₀ → RWalk hD RW
+  K₀ : I₀ → Quad T N → (LBond T → Mat) →L[ℂ] Fine T
+  ωT : IT → RWalk hD RW
+  KT : IT → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) ×
+    Fine T) →L[ℂ] Fine T
+  pf : PFConclusions hG C.eM n ∅ κ β B δ θ ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ C₁₉ a₃ a₅
+  mono : PFMono hG C.eM n ∅ κ β ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ a₃ a₅
+  U : Config N (SequenceAverages.N0 T)
+  v : Fine T × Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Fine T
+  lie : LieCQuad (S := T) G v
+  skew : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x
+  adm : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) G ccube cE RX γ β)
+    Set.univ (Quad.move U v)
+  config : (Quad.move (S := T) U v).U = S.background.toConfig.cast size_eq
+  /-- The centres of the grid with empty centre and their indices in [WL]. -/
+  cells : Finset (TorOf T)
+  centres : (cells : Set _) = paramCubes (S := T) C.eM n ∅
+  index : TorOf T → Idx
+  fine : ∀ c ∈ cells, ∀ x, T.ef x ∈ cell (piSide (S := T) C.eM n) c →
+    index c = (C.pi n hk.le).cubeOf (x.cast size_eq.symm)
+  coarse : ∀ c ∈ cells, ∀ b : LBond T, b.val.2.1 ∈ cell (piSide (S := T) C.eM n) c →
+    index c = C.cellCube n hk.le ((full.lbondEquiv b).2.cast layer_eq)
+  wall : ∀ c d, StepIn (ellT T.L T.mT) (piSide (S := T) C.eM n) cells c d →
+    index c = index d ∨ (wallGraph (ZMod (CubeGrid.num (C.pi n hk.le)))).Adj (index c) (index d)
+  hL : 9 ≤ T.L
+  hβ : 0 ≤ β
+  hθ : 0 < θ
+  hC : 0 ≤ C₁₉
+  hr : T.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ)
+
+namespace StepLocalisationChart
+
+variable {S : H.BoundaryChangeStep e R σ} {hG : G.LieInput} {κ ε CH : ℝ}
+  (D : StepLocalisationChart S hG κ)
+  (hradius : Real.exp (112 * κ) * (Real.sqrt N * ε) ≤ D.c₁₂)
+  (hbound : 4 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) *
+    Real.exp (112 * κ) * Real.sqrt N ≤ CH)
+
+local notation "Z" A:max => ZSigma D.hD C.eM n ∅ A
+local notation "rows" => D.full.localisationRows hG D.layer_eq (C.stepBonds hk σ.region)
+local notation "Φ" => Quad.move (S := D.T) D.U D.v
+
+/-- The field of Core `prop:parameter-field` on a set of centres, with the parameters and
+rows read on the step grid. -/
+def solution (A : Finset (TorOf D.T)) (s : Idx → ℂ) (B : Coarse) :=
+  paramField hG C.eM n ∅ A D.ωH D.KH D.ω₀ D.K₀ D.ωT D.KT D.a₃ D.a₅
+    (extendParam A (fun c ↦ s (D.index c))) Φ (rowsOf (Z A) (rows B))
+
+/-- The field of Core `eq:parameter-step-field`, in the units and on the sites of [WL]. -/
+def field (s : Idx → ℂ) (B : Coarse) : Form1 N C.size :=
+  Form1.cast D.size_eq.symm ((sp D.T.L D.T.k n : ℂ) •
+    ((D.solution D.cells s B).val - (D.solution D.cells s 0).val))
+
+include hradius in
+private theorem small {B : Coarse} (hB : ‖B‖ < ε) (A : Finset (TorOf D.T)) :
+    Real.exp (112 * κ) * retainedTripleSetLayerNorm (Z A) (fun _ ↦ 1)
+      (rowsOf (Z A) (rows B)) ≤ D.c₁₂ := by
+  apply le_trans _ hradius
+  refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hB.le (Real.sqrt_nonneg _))
+  refine (retainedTripleSetLayerNorm_le _ _ _ (by positivity)).2 fun c ↦ ?_
+  simpa only [rowsOf, retainedAverageLayerWeight, neg_neg, Real.rpow_one, one_mul] using
+    D.full.ac_mul_norm_localisationRows_le hG D.layer_eq (C.stepBonds hk σ.region) B c.val
+
+local notation "Γ" => wallGraph (ZMod (CubeGrid.num (C.pi n hk.le)))
+local notation "box" => cell (piSide (S := D.T) C.eM n)
+
+private def selected (A : Finset Idx) : Finset D.cells :=
+  Finset.univ.filter fun c ↦ D.index c ∈ A
+
+private theorem mem_selected (A : Finset Idx) (c : TorOf D.T) :
+    c ∈ finT (D.selected A) ↔ c ∈ D.cells ∧ D.index c ∈ A := by
+  by_cases hc : c ∈ D.cells
+  · rw [mem_finT (D.selected A) (⟨c, hc⟩ : D.cells)]
+    simp [selected, hc]
+  · exact iff_of_false (fun h ↦ hc (finT_sub _ h)) (fun h ↦ hc h.1)
+
+private def region (A : Finset Idx) : Set (TorOf D.T) :=
+  ⋃ c ∈ finT (D.selected A), box c
+
+private theorem mem_region (A : Finset Idx) (x : Site (SequenceAverages.N0 D.T)) :
+    D.T.ef x ∈ D.region A ↔ (C.pi n hk.le).cubeOf (x.cast D.size_eq.symm) ∈ A := by
+  simp only [region, Set.mem_iUnion, D.mem_selected]
+  constructor
+  · rintro ⟨c, ⟨hc, hi⟩, hx⟩
+    rwa [← D.fine c hc x hx]
+  · intro hi
+    obtain ⟨c, hc, hx⟩ := cells_cover (RetainedSmallField.gridSide_pos D.T C.eM n) (D.T.ef x)
+    have hc' : c ∈ D.cells := D.centres.superset ⟨hc, fun h ↦ h hx⟩
+    exact ⟨c, ⟨hc', (D.fine c hc' x hx).symm ▸ hi⟩, hx⟩
+
+/-- A wall component is exactly the region reached from its cells (Core
+`prop:parameter-field`(iv)). Use these cells as the centre in `splitBy_reach`. -/
+private theorem split {A Y : Finset Idx} (hY : Y ∈ ((Γ).componentsIn A).parts) :
+    SplitBy (hD := D.hD) (RW := D.RW) (YSigma (S := D.T) C.eM n ∅ (finT (D.selected A)))
+      (D.T.ef ⁻¹' D.region Y) := by
+  let cs := fun W ↦ (finT (D.selected W) : Set (TorOf D.T))
+  have sub (W) : cs W ⊆ D.cells := fun _ hc ↦ finT_sub _ hc
+  have lat (W) : cs W ⊆ Lat (ellT D.T.L D.T.mT) (piSide (S := D.T) C.eM n) :=
+    fun c hc ↦ (show c ∈ paramCubes (S := D.T) C.eM n ∅ by
+      rw [← D.centres]; exact sub W hc).1
+  have hsub : cs Y ⊆ cs A := fun c hc ↦ (D.mem_selected A c).2
+    ⟨sub Y hc, ((Γ).componentsIn A).le hY ((D.mem_selected Y c).1 hc).2⟩
+  have hr : reachCells (S := D.T) C.eM n (cs Y) (cs A) = cs Y := by
+    unfold reachCells
+    rw [Set.union_eq_self_of_subset_left hsub]
+    ext c
+    refine ⟨?_, fun hc ↦ ⟨c, hc, .refl⟩⟩
+    rintro ⟨d, hd, hp⟩
+    induction hp with
+    | refl => exact hd
+    | @tail u v _ huv ih =>
+      have hu := ((D.mem_selected Y u).1 ih).2
+      have hv := ((D.mem_selected A v).1 huv.2.1).2
+      refine (D.mem_selected Y v).2 ⟨sub A huv.2.1, ?_⟩
+      rcases D.wall u v (huv.mono (sub A)) with he | he
+      · rwa [← he]
+      · by_contra h
+        exact (SimpleGraph.separated_sdiff_of_mem_parts hY le_rfl _ hu _
+          (Finset.mem_sdiff.mpr ⟨hv, h⟩)).2 he
+  have hreg : D.region Y ⊆ D.region A :=
+    Set.iUnion₂_subset fun c hc ↦ Set.subset_iUnion₂_of_subset c (hsub hc) Set.Subset.rfl
+  have hs := splitBy_reach (hD := D.hD) (RW := D.RW) D.hmn (lat Y) (lat A)
+    (Yc := D.region Y) rfl
+  unfold Y0Set at hs
+  rw [hr] at hs
+  change SplitBy (hD := D.hD) (RW := D.RW) (D.T.ef ⁻¹' (D.region Y ∪ D.region A))
+    (D.T.ef ⁻¹' D.region Y) at hs
+  rw [Set.union_eq_self_of_subset_left hreg] at hs
+  rw [YSigma, Set.empty_union]
+  exact hs
+
+variable {s t : (C.pi n hk.le).Idx → ℂ} {B B' : Form1 N (C.cellNum n)}
+  {A Y : Finset (C.pi n hk.le).Idx}
+
+include hradius in
+private theorem restrict (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
+    (hsA : ∀ i ∉ A, s i = 0) :
+    (D.solution D.cells s B).val = (D.solution (finT (D.selected A)) s B).val :=
+  D.mono D.cells D.centres.subset D.U D.v D.lie D.skew (D.adm.mono (Set.subset_univ _))
+    (rows B) (D.full.localisationRows_mem _ _ _ _) (fun a _ ↦ D.small hradius hB a)
+    (D.selected A) (fun c ↦ s (D.index c)) (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
+    (fun _ hc ↦ hsA _ fun h ↦ hc (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩))
+
+include hradius in
+private theorem vanishes (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
+    (hsA : ∀ i ∉ A, s i = 0) (μ : Fin 4) (x : Site (SequenceAverages.N0 D.T))
+    (hx : (C.pi n hk.le).cubeOf (x.cast D.size_eq.symm) ∉ A) :
+    (D.solution D.cells s B).val μ x = 0 := by
+  rw [D.restrict hradius hs hB hsA]
+  by_contra h
+  obtain ⟨q, -, hq, y, hy, he⟩ := space_ne_zero_mem (D.solution _ s B) h
+  apply hx
+  rw [← D.mem_region, ← he]
+  exact (hq (enl_mono' q (by norm_num : 4 ≤ 9) hy)).resolve_left (by simp)
+
+include hradius in
+private theorem agree (hs : ‖s‖ < Real.exp κ) (ht : ‖t‖ < Real.exp κ)
+    (hB : ‖B‖ < ε) (hB' : ‖B'‖ < ε) (hsA : ∀ i ∉ A, s i = 0)
+    (htA : ∀ i ∉ A, t i = 0) (hY : Y ∈ ((Γ).componentsIn A).parts)
+    (hst : ∀ i ∈ Y, s i = t i)
+    (hBB : ∀ μ y, C.cellCube n hk.le y ∈ Y → B μ y = B' μ y)
+    (μ : Fin 4) (x : Site (SequenceAverages.N0 D.T))
+    (hx : (C.pi n hk.le).cubeOf (x.cast D.size_eq.symm) ∈ Y) :
+    (D.solution D.cells s B).val μ x = (D.solution D.cells t B').val μ x := by
+  rw [D.restrict hradius hs hB hsA, D.restrict hradius ht hB' htA]
+  let a := finT (D.selected A)
+  have ha : (a : Set _) ⊆ paramCubes (S := D.T) C.eM n ∅ :=
+    (Finset.coe_subset.mpr (finT_sub _)).trans D.centres.subset
+  have hadm := D.adm.mono (Set.subset_univ (YSigma (S := D.T) C.eM n ∅ a))
+  have hloc := (D.pf a ha D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew hadm
+    (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)).2.2.2.1
+  have he : formP (S := D.T) (D.region Y) (D.solution a t B').val =
+      formP (D.region Y) (D.solution a s B).val := by
+    refine hloc (D.region Y) D.U (fun c ↦ t (D.index c)) D.v D.lie D.skew hadm
+      (fun _ ↦ (norm_le_pi_norm _ _).trans_lt ht) (D.split hY)
+      ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ ?_
+      _ _ (fun c ↦ D.full.localisationRows_mem _ _ _ B c.val)
+      (fun c ↦ D.full.localisationRows_mem _ _ _ B' c.val)
+      (D.small hradius hB a) (D.small hradius hB' a) ?_
+    · rintro c _ ⟨z, hz, hzc⟩
+      unfold extendParam
+      split
+      · next hc =>
+        exact hst _ (by rw [D.fine c (finT_sub _ hc) z hzc]; exact (D.mem_region _ _).1 hz)
+      · rfl
+    · funext b
+      unfold rowP rowsOf
+      split
+      · next hb =>
+        obtain ⟨c, hc, hbc⟩ := Set.mem_iUnion₂.mp hb
+        obtain ⟨hcell, hi⟩ := (D.mem_selected Y c).mp hc
+        rw [D.full.localisationRows_eq, D.full.localisationRows_eq,
+          hBB _ _ (D.coarse c hcell b.val hbc ▸ hi)]
+      · rfl
+  simpa only [formP, ite_eq_left ((D.mem_region Y x).2 hx)] using
+    congrFun (congrFun he.symm μ) x
+
+local notation "W" => (Idx → ℂ) × Coarse
+local notation "a" => sp D.T.L D.T.k n
+
+private theorem norm_Dfw (A : Fine D.T) (μ ν : Fin 4) (x : Site C.size) :
+    ‖Dfw ((C.L : ℂ) ^ n)⁻¹ S.background.toConfig ν
+      (Form1.cast D.size_eq.symm ((a : ℂ) • A) μ) x‖ =
+    a ^ 2 * ‖Dfw (PairConcrete.aC D.T) (Φ).U ν (A μ) (x.cast D.size_eq)‖ := by
+  have hη : ((C.L : ℂ) ^ n)⁻¹ = (a : ℂ)⁻¹ * PairConcrete.aC D.T := by
+    have hp := (a0_pos D.T).ne'
+    rw [← D.L_eq, sp, Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_natCast, mul_inv]
+    rw [mul_assoc, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hp), mul_one]
+  rw [← Dfw_cast D.size_eq, Form1.cast_cast, D.config, hη, Dfw_mul_spacing, inv_inv,
+    Pi.smul_apply, Form1.cast_rfl, Dfw_smul_form, norm_smul, norm_smul, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos (Lattices.sp_pos (k := D.T.k) D.T.Lpos n), ← mul_assoc, sq]
+
+include hradius hbound in
+/-- Joint holomorphy and the two pointwise estimates in the units of the step
+(Core `lem:step-field`(i), (ii), [WL] `eq:localised-h-bound`). -/
+theorem differentiableAt_and_norm_le (hn : 1 ≤ n) (hs : ‖s‖ < Real.exp κ)
+    (hB : ‖B‖ < ε) :
+    DifferentiableAt ℂ (fun p : W ↦ D.field p.1 p.2) (s, B) ∧
+    (∀ μ x, ‖D.field s B μ x‖ ≤ CH * ‖B‖) ∧
+    ∀ μ ν x, ‖Dfw ((C.L : ℂ) ^ n)⁻¹ S.background.toConfig ν (D.field s B μ) x‖ ≤ CH * ‖B‖ := by
+  have hL := D.hL
+  have hR := D.hR
+  have h := step_field_i hG D.pf D.hC (by omega) (by omega) D.hθ D.hr
+    D.cells D.centres.subset D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew
+    (D.adm.mono (Set.subset_univ _)) (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
+    _ (fun c ↦ D.full.localisationRows_mem _ _ _ B c.val) (D.small hradius hB D.cells)
+    (fun c _ ↦ ⟨D.full.scale_eq c.val, D.full.sc_eq _⟩)
+    (Bb := Real.sqrt N * ‖B‖) (by positivity)
+    (fun c ↦ D.full.ac_mul_norm_localisationRows_le _ _ _ B c.val)
+  constructor
+  · let τ : W →L[ℂ] (D.cells → ℂ) := ContinuousLinearMap.pi fun c ↦
+      (ContinuousLinearMap.proj (D.index c)).comp (ContinuousLinearMap.fst ℂ _ _)
+    let χ : W →L[ℂ] (retainedTripleSetRows (S := D.T) (Z D.cells) → Mat) :=
+      ContinuousLinearMap.pi fun c ↦ (ContinuousLinearMap.proj c.val).comp
+        ((rows).comp (ContinuousLinearMap.snd ℂ _ _))
+    have hd := h.2.1 W τ 0 χ (by simpa using fun _ : W ↦ D.lie)
+      (by simpa using fun _ : W ↦ D.skew)
+    have hf : AnalyticAt ℂ (fun w : W ↦ D.solution D.cells (s + w.1) (B + w.2) -
+        D.solution D.cells (s + w.1) 0) 0 := by
+      simpa only [solution, map_add, map_zero, zero_apply, add_zero] using! hd
+    have hg := (retainedTripleFineSpace hG (Z D.cells)).subtypeL.differentiableAt.comp
+      (0 : W) hf.differentiableAt
+    rw [← sub_self (s, B)] at hg
+    have ht := hg.comp (f := fun p : W ↦ p - (s, B)) (s, B)
+      (differentiableAt_id.sub_const _)
+    apply (Form1.castₗ (N := N) D.size_eq.symm).toContinuousLinearMap.differentiableAt.comp
+    simpa only [Function.comp_def, Prod.fst_sub, Prod.snd_sub, add_sub_cancel,
+      Submodule.subtypeL_apply, Submodule.coe_sub] using! ht.const_smul (a : ℂ)
+  · let A := (D.solution D.cells s B).val - (D.solution D.cells s 0).val
+    let η := 20 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) * Real.exp (112 * κ) *
+      (Real.sqrt N * ‖B‖)
+    have hK (x : Site (SequenceAverages.N0 D.T)) :
+        a / vectorBlockSpacing D.T x * yNorm (Φ).U D.β A (blkPt x) ≤ η / 5 := by
+      rw [vectorBlockSpacing_eq_sp, D.full.sc_eq,
+        div_self (Lattices.sp_pos (k := D.T.k) D.T.Lpos n).ne', one_mul]
+      have hy := h.2.2.2 (blkPt x)
+      rw [sc_bcB, D.full.sc_eq, Nat.sub_self, Nat.zero_sub, pow_zero, mul_one] at hy
+      unfold A solution
+      rw [map_zero, div_eq_inv_mul]
+      simpa only [one_div, η] using! hy
+    have hAd (p : List (Bond (SequenceAverages.N0 D.T))) (X : Mat) :
+        ‖Ad ((Φ).U.hol p) X‖ ≤ 2 * ‖X‖ := by
+      rw [D.config, ← GField.toConfig_cast]
+      rw [SmallPlaquettes.norm_Ad_unitary G ((S.background.cast D.size_eq).hol_mem p)]
+      linarith [norm_nonneg X]
+    have hpt := (step_field_ii D.hL (Φ).U D.hβ A n Set.univ
+      (fun x _ ↦ by rw [D.full.sc_eq]; exact ⟨le_rfl, hn⟩)
+      (fun x _ ↦ hK x) (fun p _ _ ↦ hAd p)).1
+    have hh : η / 5 ≤ CH * ‖B‖ := by
+      refine le_trans ?_ (mul_le_mul_of_nonneg_right hbound (norm_nonneg _))
+      unfold η
+      exact le_of_eq (by ring)
+    constructor
+    · intro μ x
+      rw [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.smul_apply, norm_smul,
+        Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Lattices.sp_pos (k := D.T.k) D.T.Lpos n)]
+      exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i ↦ A i (x.cast D.size_eq)) μ)
+        (Lattices.sp_pos (k := D.T.k) D.T.Lpos n).le).trans ((hpt _ (Set.mem_univ _)).1.trans hh)
+    · intro μ ν x
+      rw [field, D.norm_Dfw]
+      exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm _ (ν, μ))
+        (sq_nonneg _)).trans ((hpt _ (Set.mem_univ _)).2.trans hh)
+
+include hradius in
+/-- Vanishing outside the selected cubes of [WL] `sec:localisation-expansion`(b), including
+the empty selection at zero parameters. -/
+theorem field_eq_zero (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) (hsA : ∀ i ∉ A, s i = 0)
+    (μ : Fin 4) (x : Site C.size) (hx : (C.pi n hk.le).cubeOf x ∉ A) :
+    D.field s B μ x = 0 := by
+  have h0 : ‖(0 : Coarse)‖ < ε := by rw [norm_zero]; exact (norm_nonneg _).trans_lt hB
+  have hx' : (C.pi n hk.le).cubeOf ((x.cast D.size_eq).cast D.size_eq.symm) ∉ A := by
+    rwa [Site.cast_symm_cast]
+  rw [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.smul_apply, Pi.sub_apply, Pi.sub_apply,
+    D.vanishes hradius hs hB hsA μ _ hx', D.vanishes hradius hs h0 hsA μ _ hx', sub_zero, smul_zero]
+
+include hradius in
+/-- The two fields agree on a wall component when the parameters and the input rows agree
+there ([WL] `sec:localisation-expansion` (b), Core `prop:parameter-field`(iii), (iv)). -/
+theorem field_eq_of_mem_component (hs' : ‖s‖ < Real.exp κ) (ht' : ‖t‖ < Real.exp κ)
+    (hB : ‖B‖ < ε) (hB' : ‖B'‖ < ε) (hs : ∀ i ∉ A, s i = 0) (ht : ∀ i ∉ A, t i = 0)
+    (hY : Y ∈ ((Γ).componentsIn A).parts) (hst : ∀ i ∈ Y, s i = t i)
+    (hBB : ∀ μ y, C.cellCube n hk.le y ∈ Y → B μ y = B' μ y)
+    (μ : Fin 4) (x : Site C.size) (hx : (C.pi n hk.le).cubeOf x ∈ Y) :
+    D.field s B μ x = D.field t B' μ x := by
+  have h0 : ‖(0 : Coarse)‖ < ε := by rw [norm_zero]; exact (norm_nonneg _).trans_lt hB
+  have hx' : (C.pi n hk.le).cubeOf ((x.cast D.size_eq).cast D.size_eq.symm) ∈ Y := by
+    rwa [Site.cast_symm_cast]
+  simp only [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.sub_apply,
+    D.agree hradius hs' ht' hB hB' hs ht hY hst hBB μ _ hx',
+    D.agree hradius hs' ht' h0 h0 hs ht hY hst (fun _ _ _ ↦ rfl) μ _ hx']
+
+/-- In [WL] `sec:localisation-expansion` the input enters only through the step bonds. -/
+theorem field_eq_of_eqOn_stepBonds (s : Idx → ℂ)
+    (h : ∀ μ x, (μ, x) ∈ C.stepBonds hk σ.region → B μ x = B' μ x) :
+    D.field s B = D.field s B' := by
+  have he : rows B = rows B' := by
+    funext b
+    rw [D.full.localisationRows_eq, D.full.localisationRows_eq]
+    split
+    · next hb => rw [h _ _ hb]
+    · rfl
+  simp only [field, solution, he]
+
+/-- The real identification (a′) of [WL] `sec:localisation-expansion`, Core
+`prop:action-fluctuation` and `thm:background-field`(iii), at the field of this chart. -/
+def RealisesBlockField (ε : ℝ) : Prop :=
+  ∀ (B : Coarse) (hB : ∀ μ x, B μ x ∈ G.lie), ‖B‖ < ε →
+    ∃ (hmem : ∀ μ x, (((C.L : ℂ) ^ n)⁻¹ • D.field 1 B) μ x ∈ G.lie)
+      (u : GaugeTransform G.carrier C.size),
+      S.background.move (((C.L : ℂ) ^ n)⁻¹ • D.field 1 B) hmem = u • S.blockBackground B hB
+
+include hradius hbound in
+/-- The field on the grid of [WL] satisfies (b), (c) and reads only the step bonds.
+With (a′) this gives the localisation field (Core `prop:parameter-field`, `lem:step-field`). -/
+theorem exists_isLocalisationField (hn : 1 ≤ n) (hκ : 1 ≤ κ) (hε : 0 < ε)
+    (hmove : D.RealisesBlockField ε) :
+    ∃ F, S.IsLocalisationField (Real.exp κ) ε CH F := by
+  have hCH : 0 ≤ CH := by
+    have := D.hC
+    have := WalkFamilies.c1_nonneg (S := D.T) (1 / 2) (D.θ / 2)
+    exact le_trans (by positivity) hbound
+  let F : LocalisationField G C.size (C.cellNum n) Idx :=
+    { toFun := D.field
+      paramRadius := Real.exp κ
+      fieldRadius := ε
+      normConst := CH
+      one_lt_paramRadius := Real.one_lt_exp_iff.mpr (by linarith)
+      fieldRadius_pos := hε
+      normConst_nonneg := hCH
+      differentiableOn := by
+        rintro ⟨t, B⟩ ⟨ht, hB⟩
+        exact (D.differentiableAt_and_norm_le hradius hbound hn (mem_ball_zero_iff.mp ht)
+          (mem_ball_zero_iff.mp hB)).1.differentiableWithinAt
+      mem_lieC := by
+        intro t B _ _ _ μ x
+        rw [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.smul_apply, Pi.sub_apply, Pi.sub_apply]
+        exact (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).sub_mem
+          (retainedTripleFineSpace_mem_lie hG _ (D.solution D.cells t B) μ _)
+          (retainedTripleFineSpace_mem_lie hG _ (D.solution D.cells t 0) μ _))
+      norm_le := by
+        intro t B ht hB
+        exact (pi_norm_le_iff_of_nonneg (mul_nonneg hCH (norm_nonneg B))).2 fun μ ↦
+          (pi_norm_le_iff_of_nonneg (mul_nonneg hCH (norm_nonneg B))).2
+            ((D.differentiableAt_and_norm_le hradius hbound hn ht hB).2.1 μ)
+      toFun_zero_left := fun B hB ↦ funext fun μ ↦ funext fun x ↦ D.field_eq_zero hradius
+        (s := 0) (A := ∅) (by rw [norm_zero]; exact Real.exp_pos _) hB (fun _ _ ↦ rfl) μ x
+        (Finset.notMem_empty _) }
+  refine ⟨F, rfl, rfl, rfl, ⟨?_, ?_⟩, ?_, ?_, hmove⟩
+  · intro A s B hp hs
+    exact D.field_eq_zero hradius (F.mem_domain.mp hp).1 (F.mem_domain.mp hp).2 hs
+  · intro A Y s t B B' hp hp' hs ht hY hst hBB μ x hx
+    obtain ⟨hs', hB⟩ := F.mem_domain.mp hp
+    obtain ⟨ht', hB'⟩ := F.mem_domain.mp hp'
+    exact D.field_eq_of_mem_component hradius hs' ht' hB hB' hs ht hY hst hBB μ x hx
+  · intro s B B' _ _ h
+    exact D.field_eq_of_eqOn_stepBonds s h
+  · intro s B hp
+    exact (D.differentiableAt_and_norm_le hradius hbound hn
+      (F.mem_domain.mp hp).1 (F.mem_domain.mp hp).2).2.2
+
+end StepLocalisationChart
+
+end CoreLean.WilsonLoop
