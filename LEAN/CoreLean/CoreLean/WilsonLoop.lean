@@ -1390,7 +1390,6 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorSeriesBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Strong
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents

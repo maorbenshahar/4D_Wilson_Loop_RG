@@ -1,8 +1,11 @@
 import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.LastTestsConditions
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegral
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
@@ -470,6 +473,20 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
     ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
       K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
+  -- “The exponent” in `prop:box-denominator`. Integrate DF along [0, B] for |F(B)| ≤ 2 C_G D r⋆.
+  have _ := @Convex.norm_image_sub_le_of_norm_fderiv_single_le.{0, 0, 0, 0}
+  -- The same estimate with derivatives within a convex part of the chart.
+  have _ := @Convex.norm_image_sub_le_of_norm_fderivWithin_single_le.{0, 0, 0, 0}
+  -- Sum the single-bond bounds on DF(0) with loss √D in the ℓ² norm.
+  have _ := @ContinuousLinearMap.norm_apply_le_mul_sqrt_card_of_single.{0, 0, 0, 0}
+  -- Bound the boundary Hessian D²Φ_{1-ζ}(0) by Cauchy's estimate on the polydisc.
+  have _ := @AnalyticOnNhd.norm_fderiv_fderiv_le_of_single.{0, 0, 0}
+  -- Subtract the comparison and boundary errors from the crossing-bond Poincaré bound.
+  have _ := @mul_sq_le_sub_of_poincare
+  -- Add the boundary error to the Schur bound to obtain C_H = C_K + 2.
+  have _ := @sub_le_mul_sq_of_abs_le
+  -- Take M = 2 C_G D r⋆ for the cubic remainder R₃ on the half ball.
+  have _ := @AnalyticOnNhd.norm_taylor_remainder_two_le_of_ball.{0, 0}
   have _ := @Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2 -- 𝖰₀(δ) ≥ ‖dδ‖²
   have _ := @axial_poincare_box_of_crossing.{0} -- lem:axial-poincare with the joining bond of G_r
   -- the function `I` whose bound is claimed is a function of the outer field, as the Core says
