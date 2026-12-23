@@ -135,6 +135,7 @@ public import CoreLean.WilsonLoop.Core.BlockLineAverage
 public import CoreLean.WilsonLoop.Core.BlockMeanTransports
 public import CoreLean.WilsonLoop.Core.BlockNormParts
 public import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
+public import CoreLean.WilsonLoop.Core.BlockPoint
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.BlockStepSymbol
@@ -895,6 +896,7 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
+public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
 public import CoreLean.WilsonLoop.Core.MinimiserDilation
 public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds

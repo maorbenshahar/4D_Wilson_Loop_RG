@@ -5,6 +5,7 @@ public import CoreLean.KindSeminorm
 public import CoreLean.KindsBlockNorm
 public import CoreLean.LocalUnitsIIIFamily
 public import CoreLean.WilsonLoop.Core.BlockNormParts
+public import CoreLean.WilsonLoop.Core.BlockPoint
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.StepData

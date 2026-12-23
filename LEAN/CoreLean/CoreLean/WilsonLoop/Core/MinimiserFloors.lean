@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.MinimiserComparison
+public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
 
 /-!
 # The lower bounds of the numbers `M₁` and `R₂` of `thm:minimiser`
@@ -11,10 +11,16 @@ at the same numbers.  `minimiserFloors G r L` are lower bounds of the exponent o
 of `R₂` beyond which these results are proved here; they are fields of `MinimiserConstants`
 (`Core/Minimiser.lean`).  They depend on `G`, `r_G` and `L` only.
 
-## Main statements
+## Main definitions
 
-* `CoreLean.WilsonLoop.hasRestrictionComparison_of_minimiserFloors_le`: `prop:comparison` holds at
-  all numbers above the floors.
+* `CoreLean.WilsonLoop.comparisonFloors`: the floors of `prop:comparison`.
+* `CoreLean.WilsonLoop.minimiserFloors`: the floors of `thm:minimiser`, the maximum of those of
+  the results which use the theorem.
+
+That `prop:comparison` holds above the floors is
+`CoreLean.WilsonLoop.hasRestrictionComparison_of_minimiserFloors_le`, with the proof of the
+proposition in `Core/MinimiserComparison.lean`; this file reads its statement only, so that
+`Core/Minimiser.lean` does not import the proof.
 
 ## Implementation notes
 
@@ -48,31 +54,6 @@ namespace WilsonLoop
 
 variable {N : ℕ} [NeZero N]
 
-/-- There are no sequences of domains for an even scale factor (`Scales.odd_L`), so
-`prop:comparison` holds for an even `L` at every block size and width. -/
-theorem HasRestrictionComparison.of_not_odd {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
-    (hG : G.LieInput) (hr : G.IsLogRadius r) {L : ℕ} (hL : 0 < L) (hodd : ¬ Odd L) (m₁ R₂ : ℕ) :
-    HasRestrictionComparison hG hr L m₁ R₂ := by
-  let Q : ComparisonConstants :=
-    { a₀ := regAvgSmallConst G r L
-      εMax := avgDomainConst N r L
-      B₃ := 1
-      ρ := 1
-      ε' := 0
-      B₆ := 0
-      δ₂ := 1
-      Ctm := 1
-      ϱ := 0
-      a₀_pos := regAvgSmallConst_pos G hr.pos hL
-      εMax_pos := avgDomainConst_pos hr.pos hL
-      one_le_B₃ := le_rfl
-      ρ_pos := one_pos
-      ε'_nonneg := le_rfl
-      B₆_nonneg := le_rfl
-      δ₂_pos := one_pos
-      Ctm_pos := one_pos }
-  exact ⟨Q, le_rfl, le_rfl, .of_not_odd hodd⟩
-
 section Floors
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier] (r : ℝ) (L : ℕ)
@@ -91,27 +72,6 @@ def minimiserFloors : ℕ × ℕ :=
   comparisonFloors G r L
 
 end Floors
-
-/-- **`prop:comparison` holds above the floors** (Core, `prop:comparison`, for the numbers `M₁`,
-`R₂` of `thm:minimiser`): for a compact connected group and `L > 1`.  The Core's `L` is odd; there
-are no sequences for an even `L` (`HasRestrictionComparison.of_not_odd`). -/
-theorem hasRestrictionComparison_of_minimiserFloors_le {G : GaugeGroup N} [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] {r : ℝ} (hG : G.LieInput) (hr : G.IsLogRadius r) {L : ℕ}
-    (hL : 1 < L) {m₁ R₂ : ℕ} (hm : (minimiserFloors G r L).1 ≤ m₁)
-    (hR : (minimiserFloors G r L).2 ≤ R₂) : HasRestrictionComparison hG hr L m₁ R₂ := by
-  by_cases hodd : Odd L
-  swap
-  · exact .of_not_odd hG hr (by omega) hodd m₁ R₂
-  have hL3 : 3 ≤ L := by
-    obtain ⟨m, rfl⟩ := hodd
-    omega
-  have h : ∃ p : ℕ × ℕ, ∀ (hG : G.LieInput) (hr : G.IsLogRadius r),
-      HasRestrictionComparison hG hr L p.1 p.2 :=
-    let ⟨m, R, h⟩ := exists_hasRestrictionComparison hG hr hodd hL3
-    ⟨(m, R), fun _ _ ↦ h⟩
-  refine HasRestrictionComparison.mono ?_ hm hR
-  rw [minimiserFloors, comparisonFloors, dite_eq_left h]
-  exact h.choose_spec hG hr
 
 end WilsonLoop
 

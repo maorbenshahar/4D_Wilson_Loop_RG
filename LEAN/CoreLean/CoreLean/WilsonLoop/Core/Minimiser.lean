@@ -90,7 +90,8 @@ statements with upstream's supported critical fields, and the problem of a cube.
 * **The floors.**  The fields `minimiserFloors_fst_le` and `minimiserFloors_snd_le` ask that `eM₁`
   and `R₂` be at least `minimiserFloors G r L` (`Core/MinimiserFloors.lean`), at present the
   numbers of `prop:comparison`, which therefore holds at the numbers of the theorem
-  (`MinimiserConstants.hasRestrictionComparison`).  They are an addition to the Core: its theorem
+  (`MinimiserConstants.hasRestrictionComparison`, with the proof of the proposition in
+  `Core/MinimiserComparison.lean`).  They are an addition to the Core: its theorem
   asks of `M₁` only that it be that of `thm:propagators`, and of `R₂` that `R₂ ≥ R₁` and
   `R₂ M₁ ≥ ϱ_b`, and it asserts `prop:comparison` at the same `M₁`, `R₂`.
 * **The relations among the numbers.**  `MinimiserConstants` records those of the statement which
@@ -211,13 +212,6 @@ theorem one_lt_L (K : MinimiserConstants G r L) : 1 < L := by
 
 /-- `L > 0`. -/
 theorem L_pos (K : MinimiserConstants G r L) : 0 < L := zero_lt_one.trans K.one_lt_L
-
-/-- **`prop:comparison` holds at the numbers of `thm:minimiser`** (Core, `prop:comparison`):
-the numbers are above the floors (`hasRestrictionComparison_of_minimiserFloors_le`). -/
-theorem hasRestrictionComparison [ConnectedSpace G.carrier] (hG : G.LieInput)
-    (hr : G.IsLogRadius r) : HasRestrictionComparison hG hr L K.eM₁ K.R₂ :=
-  hasRestrictionComparison_of_minimiserFloors_le hG hr K.one_lt_L K.minimiserFloors_fst_le
-    K.minimiserFloors_snd_le
 
 theorem M₁_pos : 0 < K.M₁ := pow_pos K.L_pos _
 
