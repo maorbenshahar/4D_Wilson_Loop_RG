@@ -151,6 +151,7 @@ import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxChartCritical
+import CoreLean.WilsonLoop.Core.BoxChartData
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
@@ -262,6 +263,7 @@ import CoreLean.WilsonLoop.Core.CriticalRegular
 import CoreLean.WilsonLoop.Core.CubeBoxCard
 import CoreLean.WilsonLoop.Core.CubeCollar
 import CoreLean.WilsonLoop.Core.CubeCountDilation
+import CoreLean.WilsonLoop.Core.CubeDataExpField
 import CoreLean.WilsonLoop.Core.CubeGridTorus
 import CoreLean.WilsonLoop.Core.CubeLayers
 import CoreLean.WilsonLoop.Core.CubeParameters
