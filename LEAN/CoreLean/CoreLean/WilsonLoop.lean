@@ -1475,6 +1475,7 @@ import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
+import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeTree
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CubeLayers
 import CoreLean.WilsonLoop.Core.GaugeTree
+import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeTree
 import CoreLean.WilsonLoop.Lattice.ShellTree
 
 /-!
@@ -38,8 +39,9 @@ to the upper face and back down to `x`.  It is
 * `CoreLean.WilsonLoop.isInteriorIn_iff`: the relation in terms of the neighbours `x ± e_μ`.
 * `CoreLean.WilsonLoop.IsInteriorIn.exists_eq_box_pt`: the coordinates of a box in the interior of a
   box.
-* `CoreLean.WilsonLoop.exists_rootedForest_pullbackBonds_shellTree`: the tree of a pair of boxes is
-  a tree, in the coordinates of any symmetry of the lattice.
+* `CoreLean.WilsonLoop.exists_rootedForest_pullbackBonds_shellTree` and
+  `CoreLean.WilsonLoop.isEdgeTree_pullbackBonds_shellTree`: the tree of a pair of boxes in the
+  coordinates of any symmetry of the lattice, with and without a choice of root.
 * `CoreLean.WilsonLoop.axialRoot_box`, `CoreLean.WilsonLoop.exists_pullbackBonds_axialRoot_eq`: the
   bond at the root of the tree of a box is one bond, which leaves the box.
 
@@ -577,6 +579,17 @@ theorem exists_rootedForest_pullbackBonds_shellTree (S : LatticeSymm m) (hP : Cu
       ← mem_sdiff] at this
   · ext b
     simp [hbox, hbox']
+
+/-- The shell tree in any lattice coordinates spans the shell (Core, the remark after
+`def:box-fluctuation`), independently of the choice of a root. -/
+theorem isEdgeTree_pullbackBonds_shellTree (S : LatticeSymm m) (hP : Cubes.IsBox P)
+    (hshort : Cubes.InShortBox P) (hP' : Cubes.IsBox P') (hne : P'.Nonempty)
+    (hint : IsInteriorIn P' P) :
+    IsEdgeTree bondEnds (↑(P \ P') : Set (Site m))
+      (S.pullbackBonds (shellTree (P.image S.site) (P'.image S.site))) := by
+  obtain ⟨r, hr, ⟨F⟩⟩ := exists_rootedForest_pullbackBonds_shellTree S hP hshort hP' hne hint
+  exact F.isEdgeTree hr (Finset.finite_toSet _) fun _ hb _ hx ↦
+    mem_sdiff_of_mem_pullbackBonds_shellTree S hb hx
 
 /-- **The bond at the root of the tree of a box** shorter than the torus is the one bond
 `(x₀ - e_0, x₀)`, `x₀` its corner. -/
