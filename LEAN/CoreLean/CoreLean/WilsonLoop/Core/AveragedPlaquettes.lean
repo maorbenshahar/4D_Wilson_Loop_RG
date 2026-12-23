@@ -1,0 +1,194 @@
+import CoreLean.ActionTorus
+import CoreLean.RetainedUnitForm
+import CoreLean.WilsonLoop.Core.BlockLineAverage
+import CoreLean.WilsonLoop.Core.BondCurvature
+
+/-!
+# The plaquettes of a straight average
+
+Core `lem:averaged-plaquettes` for a single straight average of any odd side `k = 2r + 1`.
+The bond field is measured in units of the lattice spacing, so the coarse field is
+`k • blockLineAverage E r ι A`. The estimates work in any real normed space.
+
+## Main statements
+
+* `bondCurvature_smul_blockLineAverage` expresses a coarse plaquette as a block mean of
+  sums of fine plaquettes over squares of side `k`.
+* `IsScaling.bijective_ofs_offP` proves the block partition from `k * m = n`.
+* `sum_norm_bondCurvature_smul_blockLineAverage_sq_le` gives the contraction in each plane.
+* `curvatureEnergy_smul_blockLineAverage_le` gives it for the sum over the planes `μ < ν`.
+
+## Implementation notes
+
+We identify `bondCurvature` with `RetainedUnit.circG` and apply upstream's matrix Stokes
+theorem to scalar components. Cauchy–Schwarz on the block times the square gives the factor
+`k⁻²`. Once the blocks partition the fine lattice, each translation in the square permutes
+the fine sites. Counting with multiplicities works even if a square wraps around the torus.
+
+## References
+
+* Core `eq:straight-average`, `prop:momentum-space`(i), `lem:averaged-plaquettes`, `eq:pairing`.
+-/
+
+open Finset
+
+namespace CoreLean.WilsonLoop
+
+open BlockPaths LatticePaths RetainedUnit
+
+variable {m n r : ℕ} [NeZero m] [NeZero n] {ι : Site m → Site n}
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+omit [NormedSpace ℝ E] in
+/-- The curvature on positive bonds is upstream's oriented plaquette sum
+(Core `lem:averaged-plaquettes`). -/
+theorem bondCurvature_eq_circG (A : Fin 4 × Site n → E) (μ ν : Fin 4) (x : Site n) :
+    bondCurvature A μ ν x = circG (Function.curry A) μ ν x := by
+  simp only [bondCurvature, circG, Function.curry, unit]
+  abel
+
+/-- **Stokes for the straight average** (Core `lem:averaged-plaquettes`,
+`prop:momentum-space`(i)). Only translation of the corners is needed here. -/
+theorem bondCurvature_smul_blockLineAverage (hι : IsScaling (2 * r + 1 : ℕ) ι)
+    (A : Fin 4 × Site n → E) (μ ν : Fin 4) (y : Site m) :
+    bondCurvature (((2 * r + 1 : ℕ) : ℝ) • blockLineAverage E r ι A) μ ν y =
+      (((2 * r + 1 : ℕ) : ℝ) ^ 4)⁻¹ • ∑ x : Pts r,
+        ∑ a ∈ range (2 * r + 1), ∑ b ∈ range (2 * r + 1),
+          bondCurvature A μ ν (ofs (ι y) (offP r x) + a • unit n μ + b • unit n ν) := by
+  let k := 2 * r + 1
+  have hk : (k : ℝ) ≠ 0 := by unfold k; positivity
+  have hcoef : (k : ℝ) * ((k : ℝ) ^ 5)⁻¹ = ((k : ℝ) ^ 4)⁻¹ := by field_simp
+  have shift (σ : Fin 4) (w : Fin 4 → ℤ) :
+      ofs (ι (y + unit m σ)) w = ofs (ι y) w + k • unit n σ := by
+    rw [hι.apply_add_unit, natCast_zsmul, ofs, ofs, add_right_comm]
+  simp only [bondCurvature_eq_circG, circG, Function.curry, Pi.smul_apply,
+    blockLineAverage_apply, shift, smul_smul, ← smul_add, ← smul_sub,
+    ← sum_add_distrib, ← sum_sub_distrib]
+  rw [hcoef]
+  congr 1
+  refine sum_congr rfl fun x _ ↦ ?_
+  -- Read a real linear functional as the sole entry of a complex matrix.
+  rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff ℝ]
+  intro φ
+  rw [map_sub, sub_eq_zero]
+  let W : Form1 1 n := fun σ z ↦ Matrix.of fun _ _ ↦ φ (A (σ, z))
+  have h := congrArg (fun M ↦ (M 0 0).re) (stokes k W μ ν (ofs (ι y) (offP r x)))
+  simpa only [segS, circ, Matrix.sum_apply, Matrix.add_apply, Matrix.sub_apply,
+    Complex.re_sum, Complex.add_re, Complex.sub_re, Complex.ofReal_re, W, k, Matrix.of_apply,
+    map_add, map_sub, map_sum, sum_add_distrib, sum_sub_distrib] using h
+
+/-- **Cauchy–Schwarz on the block and the square** (Core `lem:averaged-plaquettes`).
+There are `k⁴ k²` terms in the sum with coefficient `k⁻⁴`. -/
+theorem norm_bondCurvature_smul_blockLineAverage_sq_le (hι : IsScaling (2 * r + 1 : ℕ) ι)
+    (A : Fin 4 × Site n → E) (μ ν : Fin 4) (y : Site m) :
+    ‖bondCurvature (((2 * r + 1 : ℕ) : ℝ) • blockLineAverage E r ι A) μ ν y‖ ^ 2 ≤
+      (((2 * r + 1 : ℕ) : ℝ) ^ 2)⁻¹ * ∑ x : Pts r,
+        ∑ a ∈ range (2 * r + 1), ∑ b ∈ range (2 * r + 1),
+          ‖bondCurvature A μ ν (ofs (ι y) (offP r x) + a • unit n μ + b • unit n ν)‖ ^ 2 := by
+  rw [bondCurvature_smul_blockLineAverage hι, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+  let k := 2 * r + 1
+  let F (p : Pts r × ℕ × ℕ) :=
+    bondCurvature A μ ν (ofs (ι y) (offP r p.1) + p.2.1 • unit n μ + p.2.2 • unit n ν)
+  have h := Cochain.norm_sum_sq_le_card (univ ×ˢ range k ×ˢ range k) F
+  simp only [sum_product, card_product, card_univ, BlockPaths.card_pts, card_range,
+    Nat.cast_mul, Nat.cast_pow, F, k] at h
+  refine (mul_le_mul_of_nonneg_left h (sq_nonneg _)).trans_eq ?_
+  rw [← mul_assoc]
+  congr 1
+  have hk : (0 : ℝ) < (↑(2 * r + 1 : ℕ) : ℝ) := by positivity
+  field_simp
+
+/-! ### Partition and multiplicities -/
+
+omit [NeZero m] in
+/-- **The blocks cover the fine lattice** (Core `lem:averaged-plaquettes`). In each coordinate
+divide the displacement from `ι 0`, shifted by the radius, by the side `k`. The quotient
+gives the coarse offset, and the remainder gives the position inside the block. -/
+theorem IsScaling.surjective_ofs_offP (hι : IsScaling (2 * r + 1 : ℕ) ι) :
+    Function.Surjective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2) := by
+  intro z
+  let k := 2 * r + 1
+  let t (μ : Fin 4) := (z μ - ι 0 μ).val + r
+  let w (μ : Fin 4) : ℤ := (t μ / k : ℕ)
+  let x : Pts r := fun μ ↦ ⟨t μ % k, Nat.mod_lt _ (by unfold k; omega)⟩
+  refine ⟨(ofs 0 w, x), ?_⟩
+  change ofs (ι (ofs 0 w)) (offP r x) = z
+  rw [hι 0 w]
+  funext μ
+  have hd : (k : ZMod n) * (↑(t μ / k) : ZMod n) + ↑(t μ % k) = z μ - ι 0 μ + r := by
+    rw [← Nat.cast_mul, ← Nat.cast_add, Nat.div_add_mod]
+    simp only [t, Nat.cast_add, ZMod.natCast_zmod_val]
+  simp only [ofs, Pi.add_apply, Pi.smul_apply, smul_eq_mul, offP, w, x,
+    Int.cast_mul, Int.cast_natCast, Int.cast_sub]
+  rw [add_assoc, ← add_sub_assoc, hd]
+  abel
+
+/-- **The blocks partition the fine lattice** (Core `lem:averaged-plaquettes`). The only
+size condition is `k m = n`, including a coarse lattice of one site. This applies to
+`scaleSite` by `isScaling_scaleSite`, and allows an arbitrary translation of the origin. -/
+theorem IsScaling.bijective_ofs_offP (hι : IsScaling (2 * r + 1 : ℕ) ι)
+    (hsize : (2 * r + 1) * m = n) :
+    Function.Bijective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2) := by
+  refine (Fintype.bijective_iff_surjective_and_card _).2 ⟨hι.surjective_ofs_offP, ?_⟩
+  rw [Fintype.card_prod, BlockPaths.card_pts, Fintype.card_fun, Fintype.card_fun, ZMod.card,
+    ZMod.card, Fintype.card_fin, mul_comm, ← mul_pow, hsize]
+
+/-- **Counting the translates of a square** (Core `lem:averaged-plaquettes`). Summing over
+the starting points counts each group element `k²` times, even when offsets coincide. -/
+theorem sum_range_square_add {G M : Type*} [AddGroup G] [Fintype G] [AddCommMonoid M]
+    (k : ℕ) (u v : G) (f : G → M) :
+    ∑ z, ∑ a ∈ range k, ∑ b ∈ range k, f (z + a • u + b • v) = k ^ 2 • ∑ z, f z := by
+  have shift (a b : ℕ) : ∑ z, f (z + a • u + b • v) = ∑ z, f z := by
+    simp only [add_assoc]
+    exact Equiv.sum_comp (Equiv.addRight (a • u + b • v)) f
+  rw [sum_comm]
+  calc
+    _ = ∑ _a ∈ range k, ∑ _b ∈ range k, ∑ z, f z := by
+      refine sum_congr rfl fun a _ ↦ ?_
+      rw [sum_comm]
+      exact sum_congr rfl fun b _ ↦ shift a b
+    _ = _ := by rw [sum_const, sum_const, card_range, smul_smul, sq]
+
+/-- **Contraction in one plane** (Core `lem:averaged-plaquettes`) for a scaling whose
+blocks partition the fine lattice. The square count cancels the Cauchy–Schwarz factor. -/
+theorem sum_norm_bondCurvature_smul_blockLineAverage_sq_le
+    (hι : IsScaling (2 * r + 1 : ℕ) ι)
+    (hblocks : Function.Bijective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2))
+    (A : Fin 4 × Site n → E) (μ ν : Fin 4) :
+    ∑ y, ‖bondCurvature (((2 * r + 1 : ℕ) : ℝ) • blockLineAverage E r ι A) μ ν y‖ ^ 2 ≤
+      ∑ x, ‖bondCurvature A μ ν x‖ ^ 2 := by
+  refine (sum_le_sum fun y _ ↦
+    norm_bondCurvature_smul_blockLineAverage_sq_le hι A μ ν y).trans_eq ?_
+  rw [← mul_sum, ← Fintype.sum_prod_type']
+  set k := 2 * r + 1
+  let f (z : Site n) := ‖bondCurvature A μ ν z‖ ^ 2
+  rw [hblocks.sum_comp (fun z ↦
+      ∑ a ∈ range k, ∑ b ∈ range k, f (z + a • unit n μ + b • unit n ν)),
+    sum_range_square_add, nsmul_eq_mul, Nat.cast_pow, inv_mul_cancel_left₀]
+  positivity
+
+omit [NormedSpace ℝ E] in
+/-- The half sum in `curvatureEnergy` counts each plane once, as in Core `eq:pairing`. -/
+theorem curvatureEnergy_eq_sum_lt (A : Fin 4 × Site n → E) :
+    curvatureEnergy A = ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then
+      ∑ x, ‖bondCurvature A μ ν x‖ ^ 2 else 0 := by
+  rw [RetainedSmallField.sum_lt_half _ (fun μ ν ↦ by
+    simp only [bondCurvature_swap _ ν μ, norm_neg]) (fun μ ↦ by simp),
+    curvatureEnergy, ← mul_sum, sum_comm]
+  congr 1
+  exact sum_congr rfl fun _ _ ↦ sum_comm
+
+/-- **The plaquettes of the straight average** (Core `lem:averaged-plaquettes`) with the
+factor `k` converting the fine spacing to the coarse one. The sums are over `μ < ν`
+(`curvatureEnergy_eq_sum_lt`). -/
+theorem curvatureEnergy_smul_blockLineAverage_le (hι : IsScaling (2 * r + 1 : ℕ) ι)
+    (hblocks : Function.Bijective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2))
+    (A : Fin 4 × Site n → E) :
+    curvatureEnergy (((2 * r + 1 : ℕ) : ℝ) • blockLineAverage E r ι A) ≤ curvatureEnergy A := by
+  rw [curvatureEnergy_eq_sum_lt, curvatureEnergy_eq_sum_lt]
+  refine sum_le_sum fun μ _ ↦ sum_le_sum fun ν _ ↦ ?_
+  split
+  · exact sum_norm_bondCurvature_smul_blockLineAverage_sq_le hι hblocks A μ ν
+  · exact le_rfl
+
+end CoreLean.WilsonLoop
