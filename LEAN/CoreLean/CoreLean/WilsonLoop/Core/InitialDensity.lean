@@ -39,10 +39,14 @@ namespace Density
 def initialWeight (g₀ : ℝ) (V : GField G (C.cellNum 0)) : ℂ :=
   Complex.exp (-weightedAction (fun _ ↦ (g₀ ^ 2)⁻¹) (V.cast C.cellNum_zero).toConfig)
 
+/-- The weight of `ϱ₀` is a continuous function of the gauge field. -/
+theorem continuous_initialWeight (g₀ : ℝ) : Continuous (initialWeight (C := C) (G := G) g₀) :=
+  Complex.continuous_exp.comp ((continuous_weightedAction _).neg.comp
+    (GField.continuous_toConfig.comp (GField.continuous_cast _)))
+
 /-- The weight of `ϱ₀` is a measurable function of the gauge field. -/
 theorem measurable_initialWeight (g₀ : ℝ) : Measurable (initialWeight (C := C) (G := G) g₀) :=
-  (Complex.continuous_exp.comp ((continuous_weightedAction _).neg.comp
-    (GField.continuous_toConfig.comp (GField.continuous_cast _)))).measurable
+  (continuous_initialWeight g₀).measurable
 
 /-- **The weight of `ϱ₀` is at most `1`**: the action of a gauge field with values in `G` has a
 nonnegative real part (`re_plaquetteAction_nonneg`, `lem:action`(i)). -/

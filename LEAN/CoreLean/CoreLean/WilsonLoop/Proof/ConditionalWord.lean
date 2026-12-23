@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.LabelValue
+import CoreLean.WilsonLoop.Core.TrivialTerm
 import CoreLean.WilsonLoop.Proof.HistoryDensity
 import CoreLean.WilsonLoop.Proof.Observable
 import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
@@ -47,7 +47,7 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   a single term carries the label of `ℓ₀` and has no integrations, the word is its carried loop
   `N_n / ϱ_n` at the field over `V_n = 1`.
 * `TubeSetting.exists_hasLabelValue_historyDensity_top_pos`: **[WL] `eq:flat-value-ratio`**,
-  `N_n[1](1; ℓ₀)` exists and is positive (`sorry`, tentative).
+  `N_n[1](1; ℓ₀)` exists and is positive (`sorry` at the orders `n ≥ 1`).
 * `ChainRun.exists_eq`: runs exist with any coefficients and history, given run data of the tube.
 * `IsChainTorus.pow_mul`: the covers of a torus of the chain are tori of the chain.
 * `ChainRun.words_cellNum`: the words on the torus of a tube setting are its conditional words.
@@ -159,21 +159,39 @@ def conditionalWord (n : ℕ) (hn : n ≤ S.k) : ℂ :=
 /-- **[WL] `eq:flat-value-ratio`: the part of `ϱ^h_n` with the label of `ℓ₀` has a positive value
 at `V_n = 1`**: its density with respect to the Haar measure at `V_n = 1` exists
 (`Density.HasLabelValue`) and is a positive number, so that the conditional words are quotients by
-it.  `sorry`: on the trivial term the integrand at the trivial field is a positive number ([WL]
-`sec:reference-gas`: "its reference data, the trivial field, lie in the support of all its test
-functions"; Core `thm:inductive`(i)), continuous there; tentative, since the terms of the run are
-the new terms of `Core/StepTermDensity.lean` (debt #920) and the trivial part may be carried by
-several terms.
+it.  At the order `0` the value is `1` (`Density.hasLabelValue_initial`).
 
-**It is false for the current definition of `CoreTerm.rOperationCoreTerm`** at the orders after one
-at which `exists_stateLocal_componentForm_historyDensity` is false (tentative; see its docstring):
-the density of that order has no step data, so the later densities have no terms and the value is
-`0`. -/
+`sorry` at the orders `n ≥ 1`.  The source's argument ([WL] `sec:reference-gas`: "its reference
+data, the trivial field, lie in the support of all its test functions"; Core `thm:inductive`(i))
+goes by induction on the order.  One new term of the trivial term has the trivial label
+(`Label.existsUnique_stepTermIndex_newΛ_eq_univ`), and if the function of the old term is
+continuous and positive at the trivial field, the function of this term is positive there
+(`HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex`).  The continuity of
+the new function, which the induction needs, is not proved.
+
+**It is false for the current definition of `CoreTerm.rOperationCoreTerm`** at the orders after the
+first order `m` at which `𝐑` is active (`OperationParams.IsActive`), for `𝔤 ≠ 0` (tentative: that
+the term below occurs in a run is argued on paper only): a term of `F_m T ϱ^h_{m-1}` whose large
+fields are all small and old has a part of `𝐑` in which all of them are in the first class; its
+label has no large component, but its fields contain those of the old term, so that it has no
+component form (`exists_stateLocal_componentForm_historyDensity`).  Then the density `ϱ^h_m` has no
+step data, the later densities have no terms, and the value is `0`.  The smallest case is that of
+the depth `3`, where `m = 4` and the statement is false at `n = 5`; at the orders `n ≤ m` this
+reason does not apply. -/
 theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ r : ℝ, 0 < r ∧
       (S.historyDensity 𝔇 β x n hn).HasLabelValue (Label.top S.cubeSystem n hn) 1 r := by
+  rcases n with _ | n
+  · exact ⟨1, one_pos, by
+      simpa using Density.hasLabelValue_initial (S.parameterSystem x).coupling hn⟩
+  -- One new term of the trivial term has the trivial label, the trivial field passes the tests of
+  -- the step and of the label, and the function of this term is positive at the trivial field.
+  have _ := @Label.existsUnique_stepTermIndex_newΛ_eq_univ
+  have _ := @HistoryTests.MinimiserSetting.stepTestsPass_one
+  have _ := @HistoryTests.MinimiserSetting.labelTest_one
+  have _ := @HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex
   sorry
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
