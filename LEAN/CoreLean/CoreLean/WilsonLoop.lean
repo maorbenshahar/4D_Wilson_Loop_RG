@@ -929,6 +929,7 @@ import CoreLean.WilsonLoop.Core.StepLocalisationChart
 import CoreLean.WilsonLoop.Core.StepLocalisationField
 import CoreLean.WilsonLoop.Core.StepLocalisationRows
 import CoreLean.WilsonLoop.Core.StepLocalisationWords
+import CoreLean.WilsonLoop.Core.StepLocalisationZero
 import CoreLean.WilsonLoop.Core.StepMeanTransports
 import CoreLean.WilsonLoop.Core.StepMoment
 import CoreLean.WilsonLoop.Core.StepMomentDilation
