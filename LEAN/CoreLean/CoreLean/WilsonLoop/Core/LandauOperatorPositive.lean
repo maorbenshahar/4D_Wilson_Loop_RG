@@ -266,6 +266,14 @@ theorem inner_landauOperator_self (hR : (landauProjection D P a).IsSymmetricProj
     inner_add_right, ← adjoint_inner_left D, hRR, inner_smul_right, adjoint_inner_right,
     inner_self_eq_norm_sq_to_K, add_assoc, ofReal_add, ofReal_mul, ofReal_pow, ofReal_pow]
 
+/-- **`Δ_𝖺` is positive** for `h` positive, `R` a symmetric projection and `b ≥ 0`. -/
+theorem isPositive_landauOperator (hh : h.IsPositive)
+    (hR : (landauProjection D P a).IsSymmetricProjection) (hb : 0 ≤ b) :
+    (landauOperator h D Q P a b).IsPositive := by
+  refine ⟨isSymmetric_landauOperator hh.isSymmetric hR.isSymmetric, fun x ↦ ?_⟩
+  rw [← inner_conj_symm, conj_re, inner_landauOperator_self hR, map_add, ofReal_re]
+  exact add_nonneg (hh.re_inner_nonneg_right x) (by positivity)
+
 namespace IsLandauGaugeSetting
 
 variable (hS : IsLandauGaugeSetting D h Q P Dbar)
@@ -285,11 +293,9 @@ theorem isSymmetricProjection_landauProjection (ha : 0 < a) :
 
 /-- **`Δ_𝖺` is positive** in the setting of the Landau operators, for `a > 0` and `b ≥ 0`. -/
 theorem isPositive_landauOperator (ha : 0 < a) (hb : 0 ≤ b) :
-    (landauOperator h D Q P a b).IsPositive := by
-  have hR := hS.isSymmetricProjection_landauProjection ha
-  refine ⟨isSymmetric_landauOperator hS.isPositive_h.isSymmetric hR.isSymmetric, fun x ↦ ?_⟩
-  rw [← inner_conj_symm, conj_re, inner_landauOperator_self hR, map_add, ofReal_re]
-  exact add_nonneg (hS.isPositive_h.re_inner_nonneg_right x) (by positivity)
+    (landauOperator h D Q P a b).IsPositive :=
+  CoreLean.WilsonLoop.isPositive_landauOperator hS.isPositive_h
+    (hS.isSymmetricProjection_landauProjection ha) hb
 
 /-- **The kernel of `Δ_𝖺`** (Core `thm:propagators`(i)): in the setting of the Landau operators,
 for `a, b > 0`, `⟪x, Δ_𝖺 x⟫ = 0` forces `x = 0`.  Each of the three terms of
