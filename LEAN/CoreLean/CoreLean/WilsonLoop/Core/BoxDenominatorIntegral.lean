@@ -1,4 +1,3 @@
-import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 
 /-!
@@ -13,9 +12,8 @@ the estimate to positivity and a bound on the logarithm of the rescaled integral
 
 ## Implementation notes
 
-`Core.BoxNormaliserChart` proves the identities independently of `Core.BoxDenominator`.
-Here we use the latter's named quantities, with the threshold, softness and radius
-of the parameter system. Admissibility supplies the sign conditions.
+`Core.BoxDenominatorDefs` supplies the named quantities used in the chart and here.
+Admissibility supplies the sign conditions at the parameters of the system.
 
 ## References
 
@@ -38,7 +36,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 include h
 
 /-- The coupling of `prop:box-denominator` is positive by `def:admissible`. -/
-theorem g_pos : 0 < 𝔫.g n := h.g_eq.symm ▸ h.isAdmissible.coupling_pos ℓ.ord_le
+theorem coupling_pos : 0 < 𝔫.g n := h.g_eq.symm ▸ h.isAdmissible.coupling_pos ℓ.ord_le
 
 include hV hρ
 
@@ -58,13 +56,15 @@ theorem boxNormaliser_eq_mul_boxChartIntegral :
     ℓ.boxNormaliser P X 𝔫 R s V = ENNReal.ofReal
       (Real.exp (-ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2 -
         ℓ.boxGaussianLog P X 𝔫 R hG) * ℓ.boxChartIntegral P X 𝔫 R s hG V) :=
-  Label.boxNormaliser_eq_mul_boxChartIntegral h.minimiserSetting (h.boxChartHyp hV hρ) h.g_pos
+  Label.boxNormaliser_eq_mul_boxChartIntegral h.minimiserSetting (h.boxChartHyp hV hρ)
+    h.coupling_pos
 
 /-- The remainder of `eq:box-denominator` where the integral is positive. -/
 theorem boxRemainder_eq_neg_log_boxChartIntegral
     (hJ : 0 < ℓ.boxChartIntegral P X 𝔫 R s hG V) :
     ℓ.boxRemainder P X 𝔫 R s hG V = -Real.log (ℓ.boxChartIntegral P X 𝔫 R s hG V) :=
-  Label.boxRemainder_eq_neg_log_boxChartIntegral h.minimiserSetting (h.boxChartHyp hV hρ) h.g_pos hJ
+  Label.boxRemainder_eq_neg_log_boxChartIntegral h.minimiserSetting (h.boxChartHyp hV hρ)
+    h.coupling_pos hJ
 
 /-- The positivity and remainder bound of `prop:box-denominator` are equivalent to
 positivity and the same bound on `|log 𝒥₀|`. -/
@@ -73,7 +73,7 @@ theorem boxDenominatorProperty_iff (c : ℝ) :
       0 < ℓ.boxChartIntegral P X 𝔫 R s hG V ∧
         |Real.log (ℓ.boxChartIntegral P X 𝔫 R s hG V)| ≤ c := by
   have hp := Label.boxNormaliser_pos_iff_boxChartIntegral_pos h.minimiserSetting
-    (h.boxChartHyp hV hρ) h.g_pos
+    (h.boxChartHyp hV hρ) h.coupling_pos
   constructor
   · intro H
     have hJ := hp.mp (pos_iff_ne_zero.mpr H.boxNormaliser_ne_zero)

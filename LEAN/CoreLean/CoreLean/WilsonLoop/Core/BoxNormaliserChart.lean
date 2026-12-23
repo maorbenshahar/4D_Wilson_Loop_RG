@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+import CoreLean.WilsonLoop.Core.BoxDenominatorDefs
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOnFinset
 import CoreLean.WilsonLoop.GaugeGroup.LogChartBall
 
@@ -24,7 +24,6 @@ import CoreLean.WilsonLoop.GaugeGroup.LogChartBall
 
 ## Implementation notes
 
-The index set is `Label.boxFreeBonds` unfolded so `Core.BoxDenominator` can import this file.
 Upstream's `RetainedUnit.lem_haar_density` treats the chart of a single bond. We use
 `setLIntegral_pi_image_chartBall` for the right translates on all free bonds.
 The weight includes the indicator of the domain of the minimiser. At a fixed outer field
@@ -32,9 +31,7 @@ The weight includes the indicator of the domain of the minimiser. At a fixed out
 minimiser is needed. No measurability in the outer field enters here.
 
 The scaling uses the same `exp_haarBondConstant` as `exp_stepConstant`. Here the index
-set consists of the free bonds and there is no gauge normalisation factor. As with the
-index set, we unfold `Label.boxGaussianLog` and `Label.boxRemainder` in the conclusions
-to keep the imports acyclic.
+set consists of the free bonds and there is no gauge normalisation factor.
 
 ## References
 
@@ -113,14 +110,14 @@ variable {n : ℕ} {C : CubeSystem}
 
 /-- The field of `def:box-weight`(ii) with free values `v`, tree values `1` and exterior `V`. -/
 def boxFreeField (V : GField G (C.cellNum n))
-    (v : ↥(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) → G.carrier) :
+    (v : ↥(ℓ.boxFreeBonds P X R) → G.carrier) :
     GField G (C.cellNum n) :=
   GField.glue (ℓ.treatedBoxBonds P X) (fun b ↦ Function.extend Subtype.val v (fun _ ↦ 1) b.1) V
 
 /-- The field `e^{iB} V^r_Λ` of `prop:box-denominator` on the free bonds, with tree values
 `1` and exterior `V`. -/
 def boxChartField (hG : G.LieInput) (V : GField G (C.cellNum n))
-    (B : ↥(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) → LieSpace hG) :
+    (B : ↥(ℓ.boxFreeBonds P X R) → LieSpace hG) :
     GField G (C.cellNum n) :=
   ℓ.boxFreeField P X R V (LieSpace.expChartAt
     (GField.restrict _ (ℓ.boxBackgroundAt P X 𝔫 R s V)) B)
@@ -153,10 +150,10 @@ variable {ℓ P X 𝔫 R s} {V : GField G (C.cellNum n)} {hG : G.LieInput}
 omit [CompactSpace G.carrier] in
 @[simp]
 theorem boxFreeField_apply
-    (v : ↥(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) → G.carrier)
-    (b : ↥(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R)) :
+    (v : ↥(ℓ.boxFreeBonds P X R) → G.carrier)
+    (b : ↥(ℓ.boxFreeBonds P X R)) :
     ℓ.boxFreeField P X R V v b.1.1 b.1.2 = v b := by
-  rw [boxFreeField, GField.glue_of_mem (mem_sdiff.mp b.2).1, Function.extend_val_apply b.2]
+  rw [boxFreeField, GField.glue_of_mem (mem_boxFreeBonds.mp b.2).1, Function.extend_val_apply b.2]
 
 /-- At zero the field is the background, since the latter is `1` on `G_r`
 (Core, `def:box-background`, `prop:box-denominator`). -/
@@ -170,18 +167,18 @@ theorem boxChartField_zero
   congr 1
   funext b
   by_cases hb : b.1 ∈ ℓ.boxGaugeTreeAt P X R
-  · have hn : b.1 ∉ ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R :=
-      fun h ↦ (mem_sdiff.mp h).2 hb
+  · have hn : b.1 ∉ ℓ.boxFreeBonds P X R :=
+      fun h ↦ (mem_boxFreeBonds.mp h).2 hb
     rw [Function.extend_val_apply' hn, GField.restrict_apply]
     exact ((CubeTestParams.boxBackground_spec hV).2 b.1 hb).symm
-  · rw [Function.extend_val_apply (mem_sdiff.mpr ⟨b.2, hb⟩)]
+  · rw [Function.extend_val_apply (mem_boxFreeBonds.mpr ⟨b.2, hb⟩)]
     rfl
 
 /-- The logarithm in `eq:box-weight` is exactly the free coordinate wherever that
 coordinate is in the ball of `lem:haar-density` (Core, `prop:box-denominator`). -/
 theorem bondLog_boxChartField
-    {B : ↥(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) → LieSpace hG}
-    {b : ↥(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R)} (hb : B b ∈ chartBall hG) :
+    {B : ↥(ℓ.boxFreeBonds P X R) → LieSpace hG}
+    {b : ↥(ℓ.boxFreeBonds P X R)} (hb : B b ∈ chartBall hG) :
     bondLog (ℓ.boxChartField P X 𝔫 R s hG V B) (ℓ.boxBackgroundAt P X 𝔫 R s V) b.1 =
       LieSpace.val (B b) := by
   rw [bondLog, boxChartField, boxFreeField_apply, LieSpace.expChartAt_apply,
@@ -199,13 +196,13 @@ theorem boxNormaliser_eq_lintegral_free (V : GField G (C.cellNum n)) :
 /-- The support of the weight at fixed exterior lies in the product of the translated
 chart images (Core, `prop:box-denominator`, “The variable”). -/
 theorem BoxChartHyp.mem_pi_image_chartBall (h : ℓ.BoxChartHyp P X 𝔫 R s V) (hG : G.LieInput)
-    {v : ↥(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) → G.carrier}
+    {v : ↥(ℓ.boxFreeBonds P X R) → G.carrier}
     (hv : ℓ.boxWeight P X 𝔫 R s (ℓ.boxFreeField P X R V v) ≠ 0) :
     v ∈ Set.univ.pi (fun b ↦ (fun Y ↦ LieSpace.expChart Y *
       GField.restrict _ (ℓ.boxBackgroundAt P X 𝔫 R s V) b) '' chartBall hG) := by
   obtain ⟨hd, hc⟩ := boxWeight_ne_zero_iff.mp hv
   intro b _
-  have hb := (mem_sdiff.mp b.2).1
+  have hb := (mem_boxFreeBonds.mp b.2).1
   have hdev := hd.bondDeviation_lt_one b.1 hb
   have hχ := CubeTestParams.boxWeightCutoff_ne_zero_iff.mp hc b.1 hb
   have hlt := lt_of_not_ge (mt (softChiReal_eq_zero h.κs_pos) hχ)
@@ -296,16 +293,13 @@ theorem boxChartIntegral_nonneg (V : GField G (C.cellNum n)) :
 include hS
 
 /-- **The normaliser after rescaling**, Core `prop:box-denominator`, “The integral”.
-This is `𝒩^r_X = exp(-A(ζ_X,U^r_0)/g_n² - boxGaussianLog) 𝒥₀`, with `boxGaussianLog`
-unfolded. The two minus signs reflect the convention that the constant of a bond
-is `log(g_n^{dim 𝔤} σ₀)`. -/
+This is `𝒩^r_X = exp(-A(ζ_X,U^r_0)/g_n² - boxGaussianLog) 𝒥₀`. -/
 theorem boxNormaliser_eq_mul_boxChartIntegral (h : ℓ.BoxChartHyp P X 𝔫 R s V)
     (hg : 0 < 𝔫.g n) :
     ℓ.boxNormaliser P X 𝔫 R s V = ENNReal.ofReal
       (Real.exp (-ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2 -
-        -(#(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) * haarBondConstant hG (𝔫.g n))) *
-      ℓ.boxChartIntegral P X 𝔫 R s hG V) := by
-  rw [boxNormaliser_eq_integral_chart hS h, sub_neg_eq_add, neg_div]
+        ℓ.boxGaussianLog P X 𝔫 R hG) * ℓ.boxChartIntegral P X 𝔫 R s hG V) := by
+  rw [boxNormaliser_eq_integral_chart hS h, boxGaussianLog, sub_neg_eq_add, neg_div]
   have he := integral_mul_prod_haarDensity_eq hG hg
     (ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2)
     fun B ↦ ℓ.boxWeight P X 𝔫 R s (ℓ.boxChartField P X 𝔫 R s hG V B)
@@ -320,15 +314,12 @@ theorem boxNormaliser_pos_iff_boxChartIntegral_pos (h : ℓ.BoxChartHyp P X 𝔫
   rw [boxNormaliser_eq_mul_boxChartIntegral hS h hg, ENNReal.ofReal_pos,
     mul_pos_iff_of_pos_left (Real.exp_pos _)]
 
-/-- **`I^r_X = -log 𝒥₀`**, Core `eq:box-denominator` with `Label.boxRemainder` unfolded.
+/-- **`I^r_X = -log 𝒥₀`**, Core `eq:box-denominator`.
 Positivity excludes the zero at which the real logarithm would take its junk value. -/
 theorem boxRemainder_eq_neg_log_boxChartIntegral (h : ℓ.BoxChartHyp P X 𝔫 R s V)
     (hg : 0 < 𝔫.g n) (hJ : 0 < ℓ.boxChartIntegral P X 𝔫 R s hG V) :
-    -Real.log (ℓ.boxNormaliser P X 𝔫 R s V).toReal -
-      ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 R s V) / 𝔫.g n ^ 2 -
-      -(#(ℓ.treatedBoxBonds P X \ ℓ.boxGaugeTreeAt P X R) * haarBondConstant hG (𝔫.g n)) =
-        -Real.log (ℓ.boxChartIntegral P X 𝔫 R s hG V) := by
-  rw [boxNormaliser_eq_mul_boxChartIntegral hS h hg,
+    ℓ.boxRemainder P X 𝔫 R s hG V = -Real.log (ℓ.boxChartIntegral P X 𝔫 R s hG V) := by
+  rw [boxRemainder, boxNormaliser_eq_mul_boxChartIntegral hS h hg,
     ENNReal.toReal_ofReal (mul_pos (Real.exp_pos _) hJ).le,
     Real.log_mul (Real.exp_pos _).ne' hJ.ne', Real.log_exp]
   ring
