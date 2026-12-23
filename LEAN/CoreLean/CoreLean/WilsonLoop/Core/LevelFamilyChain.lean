@@ -24,6 +24,7 @@ these are families of regular terms with constants which depend on neither the s
 and [WL] `lem:infinite-volume`(ii) that the families of two tori of the chain `𝔗_∞` agree on the
 domains which are small in the smaller torus, because the earlier steps are made on both tori with
 the same couplings and the same coefficients `β_1, β_2, …`.
+
 This file states both together (`ZeroCouplingSetting.exists_regularTerms_level_chain`), for all the
 levels `j + 1 ≤ n + 1` of the tori of the chain for a step `n + 1`, with one choice of the numbers
 of the families before the regime and one of their constants in it. It is proved by induction on the
@@ -365,6 +366,7 @@ Core `thm:small-field-step` asks that `β_i` be a coefficient of `𝐄^{(i)}` wi
 (`def:reference-coefficient`), and in infinite volume these are the limits of the moments ([WL]
 `lem:infinite-volume`(i)).  The limits are taken along the chains of the steps `i + 1`, and are
 those along the chain of the step `n + 1` (`tendsto_levelStepMoment`).
+
 It follows from the families on the regular minimal configurations of the levels
 (`exists_regularTerms_regularLevelSets`), which contain the moved minimisers `U_{j+1}(e^{iB})` for
 `B` near `0`: for the order zero by gauge invariance, at a regular constant for which the pairs of
@@ -389,8 +391,8 @@ theorem exists_regularTerms_level_chain [ConnectedSpace G.carrier] (hL : Odd L) 
   -- the pairs lie in the spaces at a constant `ρ₀`, and the identity holds at `min{ρ, ρ₀}`
   obtain ⟨ρ₀, hρ₀, hpair⟩ := hpair hM _ α.α₀_pos
   refine HasNormalisationFamilyChainOn.hasNormalisationFamilyChain hL (lt_min hρ hρ₀)
-    (fun _ m _ U hU ↦ hpair n m j j.is_le U
-      (regularLevelSets_mono (min_le_right ρ ρ₀) j m hU) α.α₁ α.α₁_pos)
+    (fun _ m U hU X _ ↦ hpair n m j j.is_le U
+      (regularLevelSets_mono (min_le_right ρ ρ₀) j m hU) α.α₁ α.α₁_pos X)
     ((h₀ n j).mono (regularLevelSets_mono (min_le_left ρ ρ₀) j)) hM
 
 /-- **Along the chain, the whole first families of the levels are regular, give the step functionals

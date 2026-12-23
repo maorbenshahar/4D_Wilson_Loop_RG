@@ -4,26 +4,25 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 # The real logarithm of a function known through an exponential
 
 If `exp f = c I` near a point, for a complex function `f` which is continuous at the point, a
-constant `c` and a real function `I`, then `log |I| = f + const` near the point.  Neither the sign
-of `I` nor its continuity is assumed: `I` does not vanish, as the exponential does not, and
+constant `c` and a real function `I`, then `log |I| - f` is constant near the point.  Neither the
+sign of `I` nor its continuity is assumed: `I` does not vanish, as the exponential does not, and
 `I(x)/I(x₀) = e^{f(x) - f(x₀)}` is real with a positive real part as soon as
 `|Im (f(x) - f(x₀))| < π/2`.
 
 ## Main statements
 
-* `ContinuousAt.exists_eventually_ofReal_log_eq_add`
+* `ContinuousAt.eventually_ofReal_log_eq_add`
 -/
 
 open Filter Topology
 
 /-- **The real logarithm of a function known through an exponential**: if `f` is continuous at `x₀`
 and `exp f = c I` near `x₀` with a constant `c` and a real function `I`, then
-`Real.log I = f + const` near `x₀`. -/
-theorem ContinuousAt.exists_eventually_ofReal_log_eq_add {X : Type*} [TopologicalSpace X]
+`log I = f + (log I(x₀) - f(x₀))` near `x₀`, for the real logarithm. -/
+theorem ContinuousAt.eventually_ofReal_log_eq_add {X : Type*} [TopologicalSpace X]
     {f : X → ℂ} {I : X → ℝ} {c : ℂ} {x₀ : X} (hf : ContinuousAt f x₀)
     (h : ∀ᶠ x in 𝓝 x₀, Complex.exp (f x) = c * I x) :
-    ∃ const : ℂ, ∀ᶠ x in 𝓝 x₀, (Real.log (I x) : ℂ) = f x + const := by
-  refine ⟨Real.log (I x₀) - f x₀, ?_⟩
+    ∀ᶠ x in 𝓝 x₀, (Real.log (I x) : ℂ) = f x + (Real.log (I x₀) - f x₀) := by
   have h₀ := h.self_of_nhds
   have hcI : c * (I x₀ : ℂ) ≠ 0 := h₀ ▸ Complex.exp_ne_zero _
   have hc := left_ne_zero_of_mul hcI

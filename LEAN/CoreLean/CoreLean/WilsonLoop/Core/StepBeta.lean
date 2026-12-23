@@ -39,6 +39,8 @@ cut-offs of the construction and the conditions on a small step are in `Core/Ste
   `β_{n+1} = b_{n+1} + β^∞(𝐄^{(n+1)}_{fl})`, `b_{n+1} = zeroCouplingCoeff P n`.
 * `eventually_tendsto_stepMoment`: in the regime, for small couplings and thresholds, the moments
   converge to `β_{n+1}` ([WL] `lem:infinite-volume`(iii)).
+* `eventually_hasLimitCoefficients_stepBeta`: so `stepBeta` satisfies the condition on the
+  coefficients of the families of the levels.
 * `eventually_exists_tendsto_fluctMoment`: the moments of the family of the fluctuation integral
   converge ([WL] `lem:infinite-volume`(iii); Core `cor:infinite-volume-coefficient`), by induction
   on the step, from the agreement of the families of two tori on their small domains
@@ -279,6 +281,17 @@ theorem eventually_tendsto_stepMoment [ConnectedSpace G.carrier] (hsimple : G.Is
   refine ⟨γ, hγ, C, hC, fun ϑ g hs n ↦ ?_⟩
   obtain ⟨f, -, hstep⟩ := h ϑ g hs n
   exact P.tendsto_stepMoment_stepBeta ϑ g ⟨_, hstep⟩
+
+/-- **The coefficients of the recursion are the limits of the moments** ([WL] `eq:beta-definition`):
+for a simple group, in the regime, for couplings and thresholds of a small step, `stepBeta`
+satisfies the condition `HasLimitCoefficients` under which the families of the levels exist
+(`exists_regularTerms_level_chain`), at every step (`eventually_tendsto_stepMoment`). -/
+theorem eventually_hasLimitCoefficients_stepBeta [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ϑ g : ℕ → ℝ,
+      IsStepRegime γ C ϑ g → ∀ n : ℕ, P.HasLimitCoefficients ϑ g (P.stepBeta ϑ g) n :=
+  (eventually_tendsto_stepMoment hsimple).mono fun _ ⟨γ, hγ, C, hC, h⟩ ↦
+    ⟨γ, hγ, C, hC, fun ϑ g hs _ i _ ↦ h ϑ g hs i⟩
 
 end ZeroCouplingSetting
 

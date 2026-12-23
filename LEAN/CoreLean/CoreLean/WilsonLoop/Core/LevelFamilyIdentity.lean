@@ -99,8 +99,8 @@ def IsNormalisationFamilyOn (P : ZeroCouplingSetting G L) {n m j : ℕ} {hj : j 
 the integral at the averages `M^{j+1} U` (`levelFluctIntegral`), with one constant `c`.
 
 The identity is one of exponentials, as in the Core: `𝒰` need not be connected, and a logarithm with
-one constant could be off by a multiple of `2πi`.  The constant is not zero if `𝒰` is not empty, the
-exponential having no zero. -/
+one constant could be off by a multiple of `2πi`.  The constant is not zero if `𝒰` is not empty
+(`IsFluctFamilyOn.ne_zero`). -/
 def IsFluctFamilyOn (P : ZeroCouplingSetting G L) (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) {n m j : ℕ}
     {hj : j ≤ n} (𝒰 : Set (GField G (P.chainScales n m).size))
     (E : TermFamily (N := N) (P.levelSeqDom n m j hj)) (c : ℂ) : Prop :=
@@ -108,20 +108,42 @@ def IsFluctFamilyOn (P : ZeroCouplingSetting G L) (g β : ℕ → ℝ) (χ : ℕ
     c * P.levelFluctIntegral g β χ n m j hj
       (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (Nat.succ_le_succ hj) U)
 
+/-- A family which gives the normalisation on a set gives it on every subset. -/
+theorem IsNormalisationFamilyOn.mono {𝒰 𝒰' : Set (GField G (P.chainScales n m).size)}
+    {E : TermFamily (N := N) (P.levelSeqDom n m j hj)} {const : ℂ}
+    (h : P.IsNormalisationFamilyOn 𝒰 E const) (h𝒰 : 𝒰' ⊆ 𝒰) :
+    P.IsNormalisationFamilyOn 𝒰' E const :=
+  fun U hU ↦ h U (h𝒰 hU)
+
+/-- A family which gives the fluctuation integral on a set gives it on every subset. -/
+theorem IsFluctFamilyOn.mono {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ}
+    {𝒰 𝒰' : Set (GField G (P.chainScales n m).size)}
+    {E : TermFamily (N := N) (P.levelSeqDom n m j hj)} {c : ℂ}
+    (h : P.IsFluctFamilyOn g β χ 𝒰 E c) (h𝒰 : 𝒰' ⊆ 𝒰) : P.IsFluctFamilyOn g β χ 𝒰' E c :=
+  fun U hU ↦ h U (h𝒰 hU)
+
+/-- The constant of a family which gives the fluctuation integral on a set which is not empty is not
+zero, the exponential having no zero. -/
+theorem IsFluctFamilyOn.ne_zero {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ}
+    {𝒰 : Set (GField G (P.chainScales n m).size)}
+    {E : TermFamily (N := N) (P.levelSeqDom n m j hj)} {c : ℂ}
+    (h : P.IsFluctFamilyOn g β χ 𝒰 E c) (h𝒰 : 𝒰.Nonempty) : c ≠ 0 :=
+  let ⟨U, hU⟩ := h𝒰
+  left_ne_zero_of_mul (h U hU ▸ Complex.exp_ne_zero _)
+
 /-- **From the regular minimal configurations to the small minimal ones, for the order zero**: if a
 family of terms gives `Z^{(j)}` on the regular minimal configurations of the level
-(`chainRegularLevel`, with a constant `ρ > 0`), whose pairs lie in the pair spaces, then it gives
-`Z^{(j)}` at all the minimal configurations for small data (`IsNormalisationFamily`), with the same
-constant.
+(`chainRegularLevel`, with a constant `ρ > 0`), whose pairs lie in the pair spaces for the domains
+of the level, then it gives `Z^{(j)}` at all the minimal configurations for small data
+(`IsNormalisationFamily`), with the same constant.
 
 A minimal configuration for small data is a gauge transform of `U_{j+1}(e^{iB₀})` with `B₀` near `0`
 (`exists_eq_gauge_levelMinimiser_of_minimalField`), which is a configuration of the set
 (`eventually_mem_chainRegularLevel_expChart`), and both sides are gauge invariant
-(`LocalRegularTerms.regularSumAt_gauge`, `gaussianNormalisation_gauge`). -/
+(`levelTotal_gauge`, `gaussianNormalisation_gauge`). -/
 theorem IsNormalisationFamilyOn.isNormalisationFamily [ConnectedSpace G.carrier]
     {R₀ : SeqDom} (hR₀ : R₀.L = L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
     {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)}
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) {ρ α₀ α₁ E₀ κ : ℝ} (hρ : 0 < ρ)
@@ -129,9 +151,11 @@ theorem IsNormalisationFamilyOn.isNormalisationFamily [ConnectedSpace G.carrier]
     (hT : P.IsNormalisationFamilyOn (P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj)) T.E
       const)
     (hpair : ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj), ∀ X,
+      IsLocDomain (P.levelSeqDom n m j hj) (j + 1) X →
       currentPair (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace X
         (U.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) ∈ pairSpace₂ Q (j + 1) X α₀ α₁) :
     IsNormalisationFamily Q T.E const := by
+  have hm := P.admitsStep_chainScales n m
   obtain ⟨ε, hε, horbit⟩ := P.exists_eq_gauge_levelMinimiser_of_minimalField hR₀ hP₀ hm hj hSame
     hϱ hM ((P.eventually_mem_chainRegularLevel_expChart hm hj hρ).and
       (eventually_hasMeanTransports_levelUnitData_levelMinimiser P hm hj))
@@ -142,11 +166,7 @@ theorem IsNormalisationFamilyOn.isNormalisationFamily [ConnectedSpace G.carrier]
       P.levelNormalisation n m j hj (P.levelMinimiser n m j hj B₀) :=
     gaussianNormalisation_gauge _ hmean hw
   rw [hZ]
-  refine Eq.trans ?_ (hT _ hB₀)
-  refine finsum_congr fun z ↦ finsum_congr fun hz ↦ ?_
-  rw [Config.cast_gauge]
-  exact T.regularSumAt_gauge G.isClosed_mats G.isConnected_carrier (fun X _ ↦ hpair _ hB₀ X)
-    (fun _ ↦ hw _) hz
+  exact (levelTotal_gauge T (hpair _ hB₀) hw).trans (hT _ hB₀)
 
 /-- **From the exponential on the regular minimal configurations to the logarithm near `B = 0`**: a
 family of regular terms which gives the fluctuation integral on the regular minimal configurations
@@ -156,28 +176,29 @@ near `0`, up to a constant (`IsFamilyOf`).
 `U_{j+1}(e^{iB})` is in the set and has the averages `e^{iB}`
 (`eventually_mem_chainRegularLevel_expChart`), and the sum of the terms there is continuous at
 `B = 0` (`continuousAt_levelTotal_levelMinimiser`), so that the logarithms agree up to one constant
-(`ContinuousAt.exists_eventually_ofReal_log_eq_add`).  The positivity of the integral is not used:
+(`ContinuousAt.eventually_ofReal_log_eq_add`).  The positivity of the integral is not used:
 near `B = 0` it has one sign because its product with `c` is an exponential. -/
 theorem IsFluctFamilyOn.exists_isFamilyOf [ConnectedSpace G.carrier] (hL : Odd L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
-    (hA : A.IsAdmissible) (hM : A.blockThreshold ≤ L ^ P.e)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : Fin (n + 1)}
+    (hA : A.IsAdmissible) (hM : A.blockThreshold ≤ L ^ P.e) {j : Fin (n + 1)}
     {ρ α₀ α₁ E₀ κ : ℝ} (hρ : 0 < ρ) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ}
     {T : RegularTerms (P.levelPairSetting A hM n m j j.is_le) (j + 1) α₀ α₁ E₀ κ} {c : ℂ}
     (hT : P.IsFluctFamilyOn g β χ
       (P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ j.is_le)) T.E c) :
     ∃ const, IsFamilyOf (P.levelFluctFunctional g β χ n m j) T.E const := by
-  have hcont := continuousAt_levelTotal_levelMinimiser hL hA hM hm hα₀ hα₁ T
+  have hcont := continuousAt_levelTotal_levelMinimiser hL hA hM hα₀ hα₁ T
   have hexp : ∀ᶠ B in 𝓝 0, Complex.exp (P.levelTotal n m j j.is_le T.E
       (P.levelMinimiser n m j j.is_le B)) =
         c * P.levelFluctIntegral g β χ n m j j.is_le (GField.expChart B) := by
-    filter_upwards [P.eventually_mem_chainRegularLevel_expChart hm j.is_le hρ] with B hB
+    filter_upwards [P.eventually_mem_chainRegularLevel_expChart (P.admitsStep_chainScales n m)
+      j.is_le hρ] with B hB
     rw [← P.levelMinimiserField_eq_torusBackground n m j j.is_le] at hB
     have h := hT _ hB.1
     rw [hB.2] at h
     exact h
-  obtain ⟨const, hlog⟩ := hcont.exists_eventually_ofReal_log_eq_add hexp
-  refine ⟨const, hlog.mono fun B hB ↦ ?_⟩
+  refine ⟨P.levelFluctFunctional g β χ n m j 0 -
+    P.levelTotal n m j j.is_le T.E (P.levelMinimiser n m j j.is_le 0),
+    (hcont.eventually_ofReal_log_eq_add hexp).mono fun B hB ↦ ?_⟩
   rw [levelFluctFunctional_apply, sum_regularSumAt_levelPoint_eq_levelTotal]
   exact hB
 
@@ -197,7 +218,7 @@ theorem HasNormalisationFamilyChainOn.mono {P : ZeroCouplingSetting G L}
     {𝒰 𝒰' : ∀ m, Set (GField G (P.chainScales n m).size)}
     (h : P.HasNormalisationFamilyChainOn K α j 𝒰) (h𝒰 : ∀ m, 𝒰' m ⊆ 𝒰 m) :
     P.HasNormalisationFamilyChainOn K α j 𝒰' :=
-  h.imp fun _ m _ _ ⟨const, hT⟩ ↦ ⟨const, fun U hU ↦ hT U (h𝒰 m hU)⟩
+  h.imp fun _ m _ ⟨const, hT⟩ ↦ ⟨const, hT.mono (h𝒰 m)⟩
 
 /-- **The fluctuation integrals of a level are given on sets `𝒰_m` of configurations by families of
 regular terms along the chain** (Core `thm:small-field-step`(i)–(iii) with [WL]
@@ -209,6 +230,14 @@ def HasFluctFamilyChainOn (P : ZeroCouplingSetting G L) (K : RegularFamilyNumber
     (𝒰 : ∀ m, Set (GField G (P.chainScales n m).size)) : Prop :=
   P.HasLocalFamilyChain K α j fun m Q E ↦
     SumCovariant Q (j + 1) α.α₀ α.α₁ E ∧ ∃ c, P.IsFluctFamilyOn g β χ (𝒰 m) E c
+
+/-- Families which give the fluctuation integrals on sets give them on smaller sets. -/
+theorem HasFluctFamilyChainOn.mono {P : ZeroCouplingSetting G L} {K : RegularFamilyNumbers G L}
+    {α : RegularFamilyConstants} {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ} {n : ℕ} {j : Fin (n + 1)}
+    {𝒰 𝒰' : ∀ m, Set (GField G (P.chainScales n m).size)}
+    (h : P.HasFluctFamilyChainOn K α g β χ j 𝒰) (h𝒰 : ∀ m, 𝒰' m ⊆ 𝒰 m) :
+    P.HasFluctFamilyChainOn K α g β χ j 𝒰' :=
+  h.imp fun _ m _ ⟨hcov, c, hT⟩ ↦ ⟨hcov, c, hT.mono (h𝒰 m)⟩
 
 /-- **The sets of the induction on the levels**: on each torus `𝕋_m` of the chain for the step
 `n + 1`, the regular minimal configurations of the level `j + 1` with the constant `ρ`
@@ -230,28 +259,29 @@ theorem HasFluctFamilyChainOn.hasFamilyChain [ConnectedSpace G.carrier]
     {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ} {n : ℕ} {j : Fin (n + 1)} (hL : Odd L) {ρ : ℝ} (hρ : 0 < ρ)
     (h : P.HasFluctFamilyChainOn K α g β χ j (P.regularLevelSets ρ j)) :
     P.HasFamilyChain K α j fun m ↦ P.levelFluctFunctional g β χ n m j :=
-  hasFamilyChain_iff.2 <| h.imp fun hM _ hm T ⟨hcov, _, hT⟩ ↦
-    ⟨hcov, IsFluctFamilyOn.exists_isFamilyOf (T := T.toRegularTerms hcov) hL K.isAdmissible hM hm
-      hρ α.α₀_pos α.α₁_pos hT⟩
+  hasFamilyChain_iff.2 <| h.imp fun hM _ T ⟨hcov, _, hT⟩ ↦
+    ⟨hcov, IsFluctFamilyOn.exists_isFamilyOf (T := T.toRegularTerms hcov) hL K.isAdmissible hM hρ
+      α.α₀_pos α.α₁_pos hT⟩
 
 /-- **Families of order zero on the regular minimal configurations give the normalisations at the
 small minimal configurations** (`IsNormalisationFamilyOn.isNormalisationFamily` on every torus),
 with the same numbers and constants, when the pairs of the regular minimal configurations lie in the
-pair spaces (`eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel`). -/
+pair spaces for the domains of the level
+(`eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel`). -/
 theorem HasNormalisationFamilyChainOn.hasNormalisationFamilyChain [ConnectedSpace G.carrier]
     {P : ZeroCouplingSetting G L} {K : RegularFamilyNumbers G L} {α : RegularFamilyConstants}
     {n : ℕ} {j : Fin (n + 1)} (hL : Odd L) {ρ : ℝ} (hρ : 0 < ρ)
-    (hpair : ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ U ∈ P.regularLevelSets ρ j m, ∀ X,
+    (hpair : ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ), ∀ U ∈ P.regularLevelSets ρ j m, ∀ X,
+      IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
         currentPair (P.levelSeqDom n m j j.is_le) G.lieInput_of_compactSpace X
           (U.toConfig.cast (P.size_eq_N0_levelSeqDom j.is_le)) ∈
             pairSpace₂ (P.levelPairSetting K.A hM n m j j.is_le) (j + 1) X α.α₀ α.α₁)
     (h : P.HasNormalisationFamilyChainOn K α j (P.regularLevelSets ρ j)) :
     P.HasNormalisationFamilyChain K α j :=
-  hasNormalisationFamilyChain_iff.2 <| h.imp fun hM m hm _ ⟨const, hT⟩ ↦
+  hasNormalisationFamilyChain_iff.2 <| h.imp fun hM m _ ⟨const, hT⟩ ↦
     ⟨const, hT.isNormalisationFamily (R₀ := refSeqDom L hL K.A.three_le_L) rfl
-      K.isAdmissible.good hm (.refl _) K.isAdmissible.ϱ_le
-      (K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM) hρ (hpair hM m hm)⟩
+      K.isAdmissible.good (.refl _) K.isAdmissible.ϱ_le
+      (K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM) hρ (hpair hM m)⟩
 
 end ZeroCouplingSetting
 

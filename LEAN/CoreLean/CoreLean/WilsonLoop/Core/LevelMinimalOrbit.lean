@@ -211,9 +211,8 @@ theorem eventually_minimalField_levelMinimiser [ConnectedSpace G.carrier]
 which is a minimal configuration of the sequence `Ω_1 = ⋯ = Ω_{j+1} = 𝕋` for the data `e^{iB}` of
 a real field `B` with `‖B‖_∞ ≤ ε` (`IsSmallMinimal`, upstream's `MinimalField` of `fullSeq` with
 the constant `a^v_0` of the pair setting `Q`, as in `def:regular-terms`(iv), read on upstream's
-fine lattice, `size_eq_N0_levelSeqDom`), the sum of the family over the points of `T^{(j+1)}` is
-`Σ_z 𝐄(U, z) = log Z^{(j)}(U) - const`, the sums `𝐄(U, z)` of the terms over the domains
-containing `z` (`regularSumAt`, `eq:regular-covariance`) and `Z^{(j)}` the normalisation of the
+fine lattice, `size_eq_N0_levelSeqDom`), the sum of the family over the points of `T^{(j+1)}`
+(`levelTotal`) is `Σ_z 𝐄(U, z) = log Z^{(j)}(U) - const`, with `Z^{(j)}` the normalisation of the
 step (`levelNormalisation`).
 
 The source states the identity at the configurations of the torus setting, the minimal
@@ -229,11 +228,7 @@ def IsNormalisationFamily {P : ZeroCouplingSetting G L} {n m j : ℕ} {hj : j �
   ∃ ε : ℝ, 0 < ε ∧ ∀ U : Config N (P.chainScales n m).size,
     IsSmallMinimal (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace (j + 1)
       (Nat.succ_le_succ hj) Q.P.aV0 ε (U.cast (P.size_eq_N0_levelSeqDom hj)) →
-    ∑ᶠ (z : Tor (ellT (P.levelSeqDom n m j hj).L (P.levelSeqDom n m j hj).mT))
-        (_ : z ∈ (P.levelSeqDom n m j hj).TL (j + 1)),
-        regularSumAt G.lieInput_of_compactSpace (j + 1) E
-          (U.cast (P.size_eq_N0_levelSeqDom hj)) z =
-      (Real.log (P.levelNormalisation n m j hj U) : ℂ) - const
+    P.levelTotal n m j hj E U = (Real.log (P.levelNormalisation n m j hj U) : ℂ) - const
 
 /-- **Families of order zero along the chain** ([WL] `lem:zero-coupling-family` with
 `lem:infinite-volume`(ii)): on the tori `𝕋_m, 𝕋_{m+1}, …`, families `𝐄_i` of the level `j + 1` with
@@ -598,7 +593,7 @@ theorem IsNormalisationFamily.sumCovariant [ConnectedSpace G.carrier]
     (fun _ ↦ P.exists_isSmallMinimal_isometryConfig hR₀ hP₀ hm hj hSame hϱ hM)
   · have h := hE (U.cast hsize.symm) (Eq.mpr (congrArg (IsSmallMinimal _
       G.lieInput_of_compactSpace (j + 1) (Nat.succ_le_succ hj) Q.P.aV0 ε₁) (hUU U)) hU)
-    rwa [hUU] at h
+    rwa [levelTotal, hUU] at h
   · have h := hZ r (U.cast hsize.symm) (Eq.mpr (congrArg (IsSmallMinimal _
       G.lieInput_of_compactSpace (j + 1) (Nat.succ_le_succ hj) Q.P.aV0 ε₂) (hUU U)) hU)
     rw [hUU] at h
