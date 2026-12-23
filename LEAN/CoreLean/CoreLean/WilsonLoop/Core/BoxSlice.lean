@@ -114,6 +114,14 @@ theorem boxGauge_eq_transform (V : GField G (C.cellNum n)) :
   forestGauge_eq F V
 
 include F in
+/-- `u_V` reads the field `V` on `G_r` only. -/
+theorem boxGauge_congr {V V' : GField G (C.cellNum n)}
+    (h : ∀ b ∈ ℓ.boxGaugeTreeAt P X R, V b.1 b.2 = V' b.1 b.2) :
+    ℓ.boxGauge P X R V = ℓ.boxGauge P X R V' := by
+  rw [boxGauge_eq_transform F, boxGauge_eq_transform F]
+  exact F.transform_congr h
+
+include F in
 /-- `V^{u_V} = 1` on `G_r`. -/
 theorem boxGauge_smul_apply_eq_one (V : GField G (C.cellNum n)) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ ℓ.boxGaugeTreeAt P X R) : (ℓ.boxGauge P X R V • V) b.1 b.2 = 1 :=
