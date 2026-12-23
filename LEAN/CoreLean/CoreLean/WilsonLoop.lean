@@ -160,6 +160,7 @@ import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
+import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 import CoreLean.WilsonLoop.Core.BoxPoincare
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxResampling
@@ -1675,6 +1676,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOnFinset
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
@@ -1838,6 +1840,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSpaceGaussian
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.LinkIntegrals
 import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+import CoreLean.WilsonLoop.GaugeGroup.LogChartBall
 import CoreLean.WilsonLoop.GaugeGroup.LogChartContinuity
 import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
