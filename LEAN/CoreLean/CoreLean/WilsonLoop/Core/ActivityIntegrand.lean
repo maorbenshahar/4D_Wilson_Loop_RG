@@ -246,22 +246,17 @@ theorem norm_mayerTerm_le (h𝒟 : ∀ y ∈ 𝒟, K.domainCubes y ⊆ Z₀)
         refine (mul_le_mul_of_nonneg_left (hS.sum_exp_mul_sum_bondsIn_le h𝒟
           fun b ↦ sq_nonneg ‖A b‖) (by positivity)).trans_eq (by ring)
 
-/-- **The bound of the integrand** (Core, `lem:activity-term`, the proof, step D): for a factor `𝔠`
-of `eq:activity-term-general` with `γ₂ = c_A M⁻⁴`, and `Y₀(𝐃) ⊆ Z₀`,
-`‖𝔠(A) 𝖬_𝐃(A) 𝒳(A)‖ ≤ X_sup K_𝔠 Π_{Y ∈ 𝐃} (4e^{α₄}/R_Y) e^{½(8c_dom + 1)c_A M⁻⁴ ‖A‖²}` at every
-field `A`, the norm over the bonds of `Z₀`. -/
-theorem norm_factorTerm_le (h𝔠 : K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 4) K𝔠 𝔠)
-    (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀) (A : T → F) :
-    ‖D.factorTerm m l 𝔠 𝒟 A‖ ≤ activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA *
-      Real.exp ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) *
-        (∑ b ∈ K.bondsIn Z₀, ‖A b‖ ^ 2) / 2) := by
-  have hX := hS.Xsup_nonneg hl
-  have hK : 0 ≤ K𝔠 := by simpa using (norm_nonneg _).trans (h𝔠.norm_le 0)
+/-- **The bound of the integrand by the factor `𝔠`** (Core, `lem:activity-term`, the proof, steps D
+and F): for a factor `𝔠(A)` which vanishes unless the field is below the threshold on `Y₀(𝐃) ⊆ Z₀`,
+`‖𝔠(A) 𝖬_𝐃(A) 𝒳(A)‖ ≤ |𝔠(A)| X_sup Π_{Y ∈ 𝐃} (4e^{α₄}/R_Y) e^{4 c_dom c_A M⁻⁴ ‖A‖²}`, the norm over
+the bonds of `Z₀`. -/
+theorem norm_factorTerm_le_norm_mul
+    (h𝔠 : (∃ b ∈ K.bondsIn (K.baseUnion 𝒟), t ≤ ν (A b)) → 𝔠 A = 0) (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀) :
+    ‖D.factorTerm m l 𝔠 𝒟 A‖ ≤ ‖𝔠 A‖ * (activityBound K 𝒟 ∅ κ E₀ εV M Xsup 1 cA *
+      Real.exp (4 * PolymerGrid.D7 * (cA / M ^ 4) * ∑ b ∈ K.bondsIn Z₀, ‖A b‖ ^ 2)) := by
   have hR := fun y ↦ zero_le_one.trans (hS.one_le_radius y)
   by_cases hA : ∃ b ∈ K.bondsIn (K.baseUnion 𝒟), t ≤ ν (A b)
-  · rw [FluctuationData.factorTerm_def, h𝔠.eq_zero_of_le A hA, zero_mul, zero_smul, norm_zero]
-    exact mul_nonneg (activityBound_nonneg K 𝒟 ∅ hX hK hS.cA_pos.le hS.E₀_pos.le hS.εV_pos.le)
-      (Real.exp_pos _).le
+  · simp [FluctuationData.factorTerm_def, h𝔠 hA]
   push Not at hA
   have hmarked : ‖m fun G ↦ D.marked G l A‖ ≤ Xsup :=
     hS.norm_marked_le l hl A fun G b hb ↦ hA b (FluctuationGeometry.bondsIn_mono
@@ -276,21 +271,34 @@ theorem norm_factorTerm_le (h𝔠 : K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 
         (cA * E₀ / M ^ 8 / (E₀ * εV) * Real.exp (4 / 5 * κ * K.size y)) :=
     prod_le_prod₀ (fun y _ ↦ div_nonneg (Real.exp_pos _).le (hR y)) fun y _ ↦
       div_le_div_of_nonneg_right (by linarith [Real.exp_pos (cA * E₀ / M ^ 8)]) (hR y)
-  have hprod0 := prod_nonneg fun y (_ : y ∈ 𝒟) ↦
-    div_nonneg (Real.exp_pos (cA * E₀ / M ^ 8)).le (hR y)
-  rw [FluctuationData.factorTerm_def, norm_smul, norm_mul]
+  have hmayer' := hmayer.trans (mul_le_mul_of_nonneg_right hprod (Real.exp_pos _).le)
+  rw [FluctuationData.factorTerm_def, norm_smul, norm_mul, mul_assoc]
+  refine mul_le_mul_of_nonneg_left ((mul_le_mul hmayer' hmarked (norm_nonneg _)
+    ((norm_nonneg _).trans hmayer')).trans_eq ?_) (norm_nonneg _)
+  simp only [activityBound, card_empty, Nat.cast_zero, Real.exp_zero]
+  ring
+
+/-- **The bound of the integrand** (Core, `lem:activity-term`, the proof, step D): for a factor `𝔠`
+of `eq:activity-term-general` with `γ₂ = c_A M⁻⁴`, and `Y₀(𝐃) ⊆ Z₀`,
+`‖𝔠(A) 𝖬_𝐃(A) 𝒳(A)‖ ≤ X_sup K_𝔠 Π_{Y ∈ 𝐃} (4e^{α₄}/R_Y) e^{½(8c_dom + 1)c_A M⁻⁴ ‖A‖²}` at every
+field `A`, the norm over the bonds of `Z₀`. -/
+theorem norm_factorTerm_le (h𝔠 : K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 4) K𝔠 𝔠)
+    (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀) (A : T → F) :
+    ‖D.factorTerm m l 𝔠 𝒟 A‖ ≤ activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA *
+      Real.exp ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) *
+        (∑ b ∈ K.bondsIn Z₀, ‖A b‖ ^ 2) / 2) := by
+  have hC := activityBound_nonneg K 𝒟 ∅ (κ := κ) (M := M) (hS.Xsup_nonneg hl) zero_le_one
+    hS.cA_pos.le hS.E₀_pos.le hS.εV_pos.le
+  refine (hS.norm_factorTerm_le_norm_mul hl (h𝔠.eq_zero_of_le A) hZ₀).trans ?_
+  refine (mul_le_mul_of_nonneg_right (h𝔠.norm_le A)
+    (mul_nonneg hC (Real.exp_pos _).le)).trans_eq ?_
   set S := ∑ b ∈ K.bondsIn Z₀, ‖A b‖ ^ 2
-  refine (mul_le_mul (mul_le_mul (h𝔠.norm_le A)
-    (hmayer.trans (mul_le_mul_of_nonneg_right hprod (Real.exp_pos _).le)) (norm_nonneg _)
-    (by positivity)) hmarked (norm_nonneg _) (mul_nonneg (by positivity)
-      (mul_nonneg (hprod0.trans hprod) (Real.exp_pos _).le))).trans_eq ?_
   have he : Real.exp ((8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) * S / 2) =
       Real.exp (1 / 2 * (cA / M ^ 4) * S) *
         Real.exp (4 * PolymerGrid.D7 * (cA / M ^ 4) * S) := by
     rw [← Real.exp_add]
     ring_nf
-  rw [he]
-  simp only [activityBound, card_empty, Nat.cast_zero, Real.exp_zero]
+  rw [he, ← mul_one K𝔠, activityBound_mul]
   ring
 
 omit hl in
