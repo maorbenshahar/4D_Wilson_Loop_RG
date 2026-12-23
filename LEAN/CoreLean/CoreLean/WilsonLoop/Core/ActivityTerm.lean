@@ -79,8 +79,9 @@ The steps D–E of the proof, which give the property for every small `c_A` and 
 * **The polydisc** is not `WilsonLoop.polydisc` (`Core/PairFamilies.lean`), the product of discs
   in all the coordinates of `ℂ^m`: here the coordinates of the centre are free and the others
   outside `σ` vanish.  For `σ = σ₀` it is a `Set.pi` of balls (`activityPolydisc_compl`).
-* **Not stated:** the continuity of `f_{𝐃,P,𝔠}` in a parameter `h` (the last paragraph of the
-  lemma, step F), owed for `lem:activity-parameters`(ii).  It does not follow from `bound`.
+* **The continuity of `f_{𝐃,P,𝔠}` in a parameter `h`** (the last paragraph of the lemma, step F),
+  which does not follow from `bound`, is in `Core/ActivityContinuity.lean`, with
+  `lem:activity-parameters`(ii).
 
 ## References
 
@@ -442,6 +443,15 @@ structure FluctuationGeometry.IsActivityFactor {T F ι 𝔊 Q : Type*} [Fintype 
   /-- `|𝔠(A)| ≤ K_𝔠 e^{½γ‖A‖²}`. -/
   norm_le : ∀ A, ‖𝔠 A‖ ≤ K𝔠 * Real.exp (1 / 2 * γ * ∑ b ∈ K.bondsIn Z₀, ‖A b‖ ^ 2)
 
+/-- A factor `𝔠` of `eq:activity-term-general` is one for every larger `K_𝔠`. -/
+theorem FluctuationGeometry.IsActivityFactor.mono_const {T F ι 𝔊 Q : Type*} [Fintype T]
+    [Fintype 𝔊] [DecidableEq Q] [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F]
+    {K : FluctuationGeometry T ι 𝔊 Q} {ν : Seminorm ℝ F} {𝒟 : Finset ι} {Z₀ : Finset Q}
+    {t γ K𝔠 K𝔠' : ℝ} {𝔠 : (T → F) → ℂ} (h : K.IsActivityFactor ν 𝒟 Z₀ t γ K𝔠 𝔠)
+    (hK : K𝔠 ≤ K𝔠') : K.IsActivityFactor ν 𝒟 Z₀ t γ K𝔠' 𝔠 :=
+  ⟨h.measurable, h.eq_zero_of_le, fun A ↦
+    (h.norm_le A).trans (mul_le_mul_of_nonneg_right hK (Real.exp_pos _).le)⟩
+
 namespace FluctuationData
 
 variable {T F P ι 𝔊 Q Q' W : Type*} {E : 𝔊 → Type*} [∀ G, NormedAddCommGroup (E G)]
@@ -677,6 +687,10 @@ def cutoffWeight (cA M t : ℝ) : ℝ :=
 theorem cutoffWeight_pos {M cA t : ℝ} : 0 < cutoffWeight cA M t :=
   Real.exp_pos _
 
+/-- `e^{-½γ₂r²} ≤ 1`. -/
+theorem cutoffWeight_le_one {M cA t : ℝ} (hcA : 0 ≤ cA) : cutoffWeight cA M t ≤ 1 :=
+  Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
+
 /-- `(e^{-½γ₂r²})^k = e^{-½γ₂r²k}`. -/
 theorem cutoffWeight_pow {M cA t : ℝ} (k : ℕ) :
     cutoffWeight cA M t ^ k = Real.exp (-(1 / 2 * (cA / M ^ 4) * (t / 2) ^ 2 * k)) := by
@@ -753,8 +767,9 @@ vanishes unless `ν(A(b)) < t` on the bonds of `Y₀(𝐃)` and satisfies `|𝔠
 (`FluctuationData.IsFactorTermBoundedOn`).
 
 The last statement of the lemma, the continuity of `f_{𝐃,P,𝔠}(s)` in a parameter `h` of the data
-(the step F of its proof), is not part of this property; it is owed for
-`lem:activity-parameters`(ii).
+(the step F of its proof), is not part of this property; it is
+`IsActivitySetting.continuousWithinAt_factorParamTerm` (`Core/ActivityContinuity.lean`), for `c_A`
+below the threshold of `Core/ActivityTermConstants.lean`.
 
 The types of the setting are quantified in a universe `u`. -/
 structure IsActivityTermConstants (c : FibrePairing F W) (γf CB cA CA : ℝ) : Prop where

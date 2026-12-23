@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Cluster.LimitGas
 import CoreLean.WilsonLoop.Cluster.TreeGraph
 import CoreLean.WilsonLoop.Cluster.Ursell
 import CoreLean.WilsonLoop.Core.ActivityAnalytic
+import CoreLean.WilsonLoop.Core.ActivityContinuity
 import CoreLean.WilsonLoop.Core.ActivityFactorisation
 import CoreLean.WilsonLoop.Core.ActivityIntegrand
 import CoreLean.WilsonLoop.Core.ActivityMarks
@@ -1805,6 +1806,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
+import CoreLean.WilsonLoop.ForMathlib.Topology.UniformSpace.LocallyUniformConvergence
 import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.GaugeGroup.AdExp
 import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
