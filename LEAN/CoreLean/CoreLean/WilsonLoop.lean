@@ -179,6 +179,7 @@ import CoreLean.WilsonLoop.Core.CentralBondAverage
 import CoreLean.WilsonLoop.Core.CentralBondClose
 import CoreLean.WilsonLoop.Core.CentralBondEquation
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
+import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
 import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
@@ -257,6 +258,7 @@ import CoreLean.WilsonLoop.Core.CubeGridTorus
 import CoreLean.WilsonLoop.Core.CubeLayers
 import CoreLean.WilsonLoop.Core.CubeParameters
 import CoreLean.WilsonLoop.Core.CubeProblem
+import CoreLean.WilsonLoop.Core.CubeSupportParent
 import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 import CoreLean.WilsonLoop.Core.CubeSystemSides
 import CoreLean.WilsonLoop.Core.CubeTest
@@ -752,6 +754,7 @@ import CoreLean.WilsonLoop.Core.OldTestsExistence
 import CoreLean.WilsonLoop.Core.OldTestsHolds
 import CoreLean.WilsonLoop.Core.OldTestsNewData
 import CoreLean.WilsonLoop.Core.OldTestsParts
+import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
 import CoreLean.WilsonLoop.Core.OldTestsReference
 import CoreLean.WilsonLoop.Core.OldTestsTestedCube
 import CoreLean.WilsonLoop.Core.OldTestsTransports

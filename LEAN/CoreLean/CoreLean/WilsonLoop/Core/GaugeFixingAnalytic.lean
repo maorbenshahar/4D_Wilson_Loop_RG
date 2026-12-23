@@ -174,6 +174,23 @@ theorem GField.norm_val_sub_val_le {V V' : GField G m} {t : ℝ}
     exact h ν _
   · simpa only [Config.val, ↓reduceIte, GField.toConfig] using h ν x
 
+/-- **The plaquettes of two gauge fields** (Core, `def:group`): `|V(∂p) - 1|` is at most
+`|R(∂p) - 1|` plus the operator norm of `V(∂p) - R(∂p)`, by the triangle inequality and the bound of
+the Hilbert–Schmidt norm by the operator norm (`hs_le_opNorm`). -/
+theorem GField.plaqDev_le_add_norm_plaq_sub [NeZero N] (V R : GField G m)
+    (p : Site m × Fin 4 × Fin 4) :
+    (plaqDev V p : ℝ) ≤ plaqDev R p + ‖((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) -
+      ((plaq R.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat)‖ := by
+  rw [coe_plaqDev, coe_plaqDev]
+  calc hs (((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1)
+      = hs ((((plaq R.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) +
+          (((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) -
+            ((plaq R.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat))) := by
+        congr 1
+        abel
+    _ ≤ _ := (hs_add_le _ _).trans
+        (add_le_add le_rfl (hs_le_opNorm (Nat.pos_of_ne_zero (NeZero.ne N)) _))
+
 /-- **The plaquettes of nearby gauge fields** (Core, `def:group`): if the values of two gauge
 fields on the positive bonds lie within `t` of each other in the operator norm, their plaquettes,
 products of four unitary values, lie within `4t` of each other
@@ -187,15 +204,7 @@ theorem GField.plaqDev_le_add_of_norm_sub_le [NeZero N] {V V' : GField G m} {t :
     (fun b _ ↦ hone V' b) fun b _ ↦ GField.norm_val_sub_val_le h b
   have h4 : (plaqPath p.2.1 p.2.2 p.1).length = 4 := rfl
   rw [h4, Nat.cast_ofNat] at hhol
-  rw [coe_plaqDev, coe_plaqDev]
-  calc hs (((plaq V'.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1)
-      = hs ((((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) +
-          (((plaq V'.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) -
-            ((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat))) := by
-        congr 1
-        abel
-    _ ≤ _ := (hs_add_le _ _).trans
-        (add_le_add le_rfl ((hs_le_opNorm (Nat.pos_of_ne_zero (NeZero.ne N)) _).trans hhol))
+  exact (GField.plaqDev_le_add_norm_plaq_sub V' V p).trans (add_le_add le_rfl hhol)
 
 /-- **A move by `e^{iB}` displaces the values of a gauge field by at most the size of the move**:
 `‖e^{iB(μ, x)} V(μ, x) - V(μ, x)‖ ≤ ‖e^{iB(μ, x)} - 1‖ ≤ ‖B(μ, x)‖`, the values of `V` being

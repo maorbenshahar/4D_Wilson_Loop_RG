@@ -15,8 +15,8 @@ plaquettes `p` in `□^∼`, so that all the plaquettes of `Ω₁^∼` are at mo
 
 ## Main statements
 
-* `Scales.plaqCornerSites_zero_cast`, `CubeTestParams.plaqDev_le_plaquetteTest_zero`: the corners
-  of a plaquette of `T^{(0)}`, and the bound of a plaquette by the test of the cube of a corner.
+* `CubeTestParams.plaqDev_le_plaquetteTest_zero`: the bound of a plaquette by the test of the cube
+  of a corner.
 * `OldTestsConstants.PlaquetteTestsHold.isRegularData_zero`: data whose layer `0` passes the tests
   of the first step are regular on `Ω₁^∼` with the constant `ε' = 2 L² (1 + κ_s) ε̂`, `ε̂ ≥ ε₀`.
 * `CoreTerm.stepDataRegular_of_ord_zero`: the data of a term of the order `0` are regular on the
@@ -37,17 +37,6 @@ namespace WilsonLoop
 open Blocks Cubes CubeGrid
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-- **The corners of a plaquette of `T^{(0)}`**, as sites of the fine torus: the corners of
-`p_{μν}(x)` for the point of `T^{(0)}` with the coordinates of the fine site `x`. -/
-theorem Scales.plaqCornerSites_zero_cast (S : Scales) (hj : 0 ≤ S.k) (x : Site S.size)
-    (μ ν : Fin 4) : DomainSeq.plaqCornerSites (S := S) 0 hj (x.cast S.cellNum_zero.symm, μ, ν) =
-      plaqCorners x μ ν :=
-  have h₁ := S.centre_cells_zero_cast_add_unit x
-  congrArg₂ insert (S.centre_cells_zero_cast x) <| congrArg₂ insert (h₁ μ) <|
-    congrArg₂ insert (h₁ ν) <| congrArg singleton <| by
-      rw [← Site.cast_add_unit]
-      exact S.centre_cells_zero_cast_add_unit (x + unit _ μ) ν
 
 /-- **A plaquette at a site of a cube `□` of `𝗌₀` is at most the test `f_□(V₀)`** of the scale `0`,
 the supremum of `|V₀(∂p) - 1|` over the plaquettes in `□^∼`

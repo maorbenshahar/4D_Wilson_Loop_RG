@@ -27,8 +27,9 @@ They are the fields of one structure, `HistoryTests.TestedCube`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.HistoryTests.stepCubeField`: the minimal configuration `U''` of a cube at
-  `V_{n+1} = M(V_n)`, continued by the datum `V₀`.
+* `CoreLean.WilsonLoop.HistoryTests.cubeField`: the minimal configuration `U_{j,□}(V_j)` of a
+  cube, continued by the datum `V₀`; `HistoryTests.stepCubeField`: the configuration `U''` at
+  `V_{n+1} = M(V_n)`.
 * `CoreLean.WilsonLoop.HistoryTests.TestedCube`: what the tests give at a tested cube.
 
 ## Main statements
@@ -89,14 +90,21 @@ theorem CubeSystem.centre_mem_cubeSupport_of_parent_eq (C : CubeSystem) {n : ℕ
     ((congrArg (fun y ↦ (C.cells (n + 1) hk).centre y ∈ cubeSupport C (n + 1) hk c l) h).mpr
       (sites_subset_cubeSupport (n + 1) hk c l hz))
 
+/-- **A cube of `𝗌_{n+1}` in `Ω^∼_{n+1}` lies in `Ω^{∼2}_{n+1}`** (Core, the proof of
+`lem:old-tests`(i)): it is a tested cube. -/
+theorem Label.inner_subset_inner_stepTestRegion {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
+    {hk : n < C.k} (Ω : ℓ.newRegions hk) :
+    (C.s (n + 1) hk).inner ((C.r (n + 1) hk).unionSites (enlarge ↑Ω)) ⊆
+      (C.s (n + 1) hk).inner (ℓ.stepTestRegion Ω) :=
+  inner_mono (unionSites_mono (enlargeIter_mono_left one_le_two _))
+
 /-- **The cube of `𝗌_{n+1}` of a point of `Ω^∼_{n+1}` lies in `Ω^{∼2}_{n+1}`** (Core, the proof of
 `lem:old-tests`(i)): it is a tested cube. -/
 theorem Label.cubeOf_mem_inner_stepTestRegion {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {hk : n < C.k} {Ω : ℓ.newRegions hk} {x : Site C.size}
     (hx : x ∈ (C.r (n + 1) hk).unionSites (enlarge ↑Ω)) :
     (C.s (n + 1) hk).cubeOf x ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion Ω) :=
-  cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk)
-    (unionSites_mono (enlargeIter_mono_left one_le_two _) hx)
+  ℓ.inner_subset_inner_stepTestRegion Ω (cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk) hx)
 
 namespace HistoryTests
 
@@ -126,17 +134,21 @@ section Def
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G) {n : ℕ}
 
+/-- **The minimal configuration `U_{j,□}(V_j)` of a cube** `□` of `𝗌_j` at a gauge field `V_j` of
+`T^{(j)}` (Core, `def:cube-minimiser`(ii)), in the axial gauge of the rule of the tests, a field of
+the fine lattice: the minimiser on `□^{∼4}` continued by the datum `V₀` of the data of the cube. -/
+def cubeField (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) (V : GField G (C.cellNum j)) :
+    GField G C.size :=
+  stepBackgroundField H.cubeTest.hr
+    (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c) (cubeSupport C j hj c 4)
+    H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v (cubeData C H.cubeTest.hr j hj V)
+
 /-- **The minimal configuration `U'' = U_{n+1,□''}(V_{n+1})` of a cube** `□''` of `𝗌_{n+1}` at the
-average `V_{n+1} = M(V_n)` of a gauge field `V_n` of `T^{(n)}` (Core, `def:cube-minimiser`(ii)), in
-the axial gauge of the rule of the tests, a field of the fine lattice: the minimiser on `□''^{∼4}`
-continued by the datum `V₀` of the data of the cube.  Its average of the order `n` is the reference
-field `V^{(n)}_{□''}` (`stepReferenceField_eq_fieldAverage`). -/
+average `V_{n+1} = M(V_n)` of a gauge field `V_n` of `T^{(n)}` (`cubeField`).  Its average of the
+order `n` is the reference field `V^{(n)}_{□''}` (`stepReferenceField_eq_fieldAverage`). -/
 def stepCubeField (n : ℕ) (hk : n < C.k) (c : (C.s (n + 1) hk).Idx)
     (Vn : GField G (C.cellNum n)) : GField G C.size :=
-  stepBackgroundField H.cubeTest.hr
-    (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk c)
-    (cubeSupport C (n + 1) hk c 4) H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v
-    (cubeData C H.cubeTest.hr (n + 1) hk (stepAverage C.toScales H.cubeTest.hr n hk Vn))
+  H.cubeField (n + 1) hk c (stepAverage C.toScales H.cubeTest.hr n hk Vn)
 
 /-- The reference field `V^{(n)}_{□''}` is `M^n(U'')`. -/
 theorem stepReferenceField_eq_fieldAverage (hk : n < C.k) (c : (C.s (n + 1) hk).Idx)
@@ -189,7 +201,16 @@ structure TestedCube (hk : n < C.k) (c : (C.s (n + 1) hk).Idx) (Vn : GField G (C
 namespace TestedCube
 
 variable {H} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx} {Vn : GField G (C.cellNum n)}
-  (hc : H.TestedCube hk c Vn) {z : Site (C.cellNum n)}
+
+/-- `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` for `b ∈ (□''^{∼2})^*`, in `ℝ`. -/
+theorem toReal_bondDeviation_le (hc : H.TestedCube hk c Vn) (hϑ : H.ϑ n ≠ ⊤)
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ deviationBonds n hk c) :
+    (bondDeviation Vn (H.stepReferenceField n hk c Vn) b).toReal ≤ 3 * (H.ϑ n).toReal := by
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hϑ)
+    (hc.bondDeviation_le b hb)
+  rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h
+
+variable (hc : H.TestedCube hk c Vn) {z : Site (C.cellNum n)}
   (hz : (C.cells (n + 1) hk).centre (parent (C.cells n hk.le) (C.cells (n + 1) hk) z) ∈
     (C.s (n + 1) hk).sites c)
 include hc hz

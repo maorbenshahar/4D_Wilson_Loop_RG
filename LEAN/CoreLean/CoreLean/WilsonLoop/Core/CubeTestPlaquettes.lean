@@ -26,13 +26,16 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
   either orientation.
 * `CoreLean.WilsonLoop.DomainSeq.dinf_le_of_mem_plaqCornerSites`: the corners of a plaquette of
   `T^{(j)}` are at the `ℓ^∞`-distance `a_j`.
+* `CoreLean.WilsonLoop.Scales.plaqCornerSites_zero_cast`: the corners of a plaquette of `T^{(0)}`
+  are those of the plaquette of the fine lattice.
 * `CoreLean.WilsonLoop.CubeSystem.plaqCornerSites_subset_cubeSupport_cubeOf`: the corners of a
   plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any one of them;
-  `CubeGrid.cubeOf_mem_inner_unionSites`: the cube of a finer grid of a point lies in every union
-  of cubes of a coarser grid which contains the point.
+  `CubeGrid.cubeOf_mem_inner_unionSites`, `CubeGrid.parent_mem_inner_unionSites`: the cube of a
+  finer grid of a point lies in every union of cubes of a coarser grid which contains the point,
+  and so does the cube which contains a cube inner to the union.
 * `CoreLean.WilsonLoop.cubeSupport_subset_cubeSeq_Ω`: if `M₁ ≤ M_c ≤ M₂` and
   `(4 - l) R_j ≥ 20`, then `□^{∼l}` lies in the top domain `Ω_j` of the minimal sequence of
-  `□^{∼4}` of the order `j`.
+  `□^{∼4}` of the order `j`; with `□^{∼l} ⊆ □^{∼4}`, `cubeSupport_subset_inter_cubeSeq_Ω`.
 * `CoreLean.WilsonLoop.exists_mem_fiberArgmin_cubeTestValue_le`: where the test is finite, it has
   a minimiser, at which the plaquette value is at most the test.
 * `CoreLean.WilsonLoop.fieldAverage_extend_eq_of_mem_fieldsWithData`,
@@ -41,7 +44,9 @@ whose blocks lie in `□''^∼` are therefore at most `2 (1 + κ_s) ε_{n+1}`"),
 * `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_mem_constraintSet`: on the top domain the smaller
   of the test bound and the regularity bound controls the fine plaquettes.
 * `CoreLean.WilsonLoop.fieldAverage_extend_eq_of_mem_cubeConstraintSet`: the average of the order
-  `j` of a field of the constraint set of the cube is `V_j` on the bonds with both ends in `Ω_j`.
+  `j` of a field of the constraint set of the cube is `V_j` on the bonds with both ends in `Ω_j`;
+  `fieldAverage_extend_eq_of_mem_cubeConstraintSet_of_le`: so it is on the bonds in `□^{∼l}`,
+  `(4 - l) R_j ≥ 20`, for any continuation off `□^{∼4}`.
 * `CoreLean.WilsonLoop.plaqDev_le_two_mul_of_cubeTest_le`: **`prop:regular-averages`(ii) at the
   minimiser of a cube**. For `0 ≤ a^v_0 ≤ c₂` the bound `f_□(V_j) ≤ α` gives `2α` on the
   plaquettes of `V_j` with corners in `□^∼`. The variant
@@ -135,6 +140,17 @@ theorem dinf_le_of_mem_plaqCornerSites {S : Scales} {j : ℕ} {hj : j ≤ S.k}
 
 end DomainSeq
 
+/-- **The corners of a plaquette of `T^{(0)}`**, as sites of the fine torus: the corners of
+`p_{μν}(x)` for the point of `T^{(0)}` with the coordinates of the fine site `x`. -/
+theorem Scales.plaqCornerSites_zero_cast (S : Scales) (hj : 0 ≤ S.k) (x : Site S.size)
+    (μ ν : Fin 4) : DomainSeq.plaqCornerSites (S := S) 0 hj (x.cast S.cellNum_zero.symm, μ, ν) =
+      plaqCorners x μ ν :=
+  have h₁ := S.centre_cells_zero_cast_add_unit x
+  congrArg₂ insert (S.centre_cells_zero_cast x) <| congrArg₂ insert (h₁ μ) <|
+    congrArg₂ insert (h₁ ν) <| congrArg singleton <| by
+      rw [← Site.cast_add_unit]
+      exact S.centre_cells_zero_cast_add_unit (x + unit _ μ) ν
+
 namespace CubeGrid
 
 variable {n : ℕ} [NeZero n] {g G : CubeGrid n}
@@ -147,20 +163,31 @@ theorem cubeOf_mem_inner_unionSites (h : g.side ∣ G.side) {X : Finset G.Idx} {
   rw [inner_unionSites_of_dvd h, mem_refine, parent_cubeOf h]
   exact mem_unionSites.1 hz
 
+/-- **The cube of a coarser grid which contains a cube inner to a union of cubes is inner to that
+union**: for grids `g`, `g'` and `G`, each refining the next, the cube of `g'` which contains a cube
+of `g` inner to a union of cubes of `G` is inner to it. -/
+theorem parent_mem_inner_unionSites {g' : CubeGrid n} (h : g.side ∣ g'.side)
+    (h' : g'.side ∣ G.side) {X : Finset G.Idx} {c : g.Idx} (hc : c ∈ g.inner (G.unionSites X)) :
+    parent g g' c ∈ g'.inner (G.unionSites X) := by
+  rw [← cubeOf_centre_eq_parent h]
+  exact cubeOf_mem_inner_unionSites h' (mem_inner.1 hc (centre_mem_sites _))
+
 end CubeGrid
 
 namespace CubeSystem
 
 variable (C : CubeSystem) {j : ℕ} {hj : j ≤ C.k}
 
-/-- **The corners of a plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any of
-its corners** (Core, the proof of `lem:old-tests`(ii): a plaquette of the layer `n + 1` "lies within
-`a_{n+1}` of a tested cube `□''`, the blocks of its corners lie in `□''^∼`"): the corners are within
-`a_j` of each other (`DomainSeq.dinf_le_of_mem_plaqCornerSites`), the corner `z` within
-`(s - 1)/2` of the centre of its cube, and `a_j` is at most the side `M₂ R_j a_j` of `𝗆_j`. -/
-theorem plaqCornerSites_subset_cubeSupport_cubeOf {p : Site (C.cellNum j) × Fin 4 × Fin 4}
-    (hp : p.2.1 ≠ p.2.2) {z : Site C.size} (hz : z ∈ DomainSeq.plaqCornerSites j hj p) :
-    DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj ((C.s j hj).cubeOf z) 1 := by
+/-- **The corners of a plaquette of `T^{(i)}`, `i ≤ j`, lie in `□^∼` for the cube `□` of `𝗌_j` of
+any of its corners** (Core, the proof of `lem:old-tests`(i), "The plaquettes of `V_n`", and (ii)):
+the corners are within `a_i` of each other (`DomainSeq.dinf_le_of_mem_plaqCornerSites`), the corner
+`z` within `(s - 1)/2` of the centre of its cube, and `a_i` is at most the side `M₂ R_j a_j` of
+`𝗆_j`. -/
+theorem plaqCornerSites_subset_cubeSupport_cubeOf_of_le {i : ℕ} (hij : i ≤ j)
+    {p : Site (C.cellNum i) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) {z : Site C.size}
+    (hz : z ∈ DomainSeq.plaqCornerSites i (hij.trans hj) p) :
+    DomainSeq.plaqCornerSites i (hij.trans hj) p ⊆
+      cubeSupport C j hj ((C.s j hj).cubeOf z) 1 := by
   obtain ⟨y, μ, ν⟩ := p
   intro x hx
   rw [mem_cubeSupport_iff, one_mul]
@@ -168,9 +195,18 @@ theorem plaqCornerSites_subset_cubeSupport_cubeOf {p : Site (C.cellNum j) × Fin
   have hzc : dinf z ((C.s j hj).centre ((C.s j hj).cubeOf z)) ≤ ((C.s j hj).side - 1) / 2 := by
     simpa using (C.s j hj).dinf_centre_le (x := z) (r := 0)
       (near_iff.1 (near_refl 0 ((C.s j hj).cubeOf z)))
-  have hm := C.pow_le_m_side le_rfl hj
+  have hm := C.pow_le_m_side hij hj
   have := dinf_triangle x z ((C.s j hj).centre ((C.s j hj).cubeOf z))
   omega
+
+/-- **The corners of a plaquette of `T^{(j)}` lie in `□^∼` for the cube `□` of `𝗌_j` of any of
+its corners** (Core, the proof of `lem:old-tests`(ii): a plaquette of the layer `n + 1` "lies within
+`a_{n+1}` of a tested cube `□''`, the blocks of its corners lie in `□''^∼`"): the case `i = j` of
+`plaqCornerSites_subset_cubeSupport_cubeOf_of_le`. -/
+theorem plaqCornerSites_subset_cubeSupport_cubeOf {p : Site (C.cellNum j) × Fin 4 × Fin 4}
+    (hp : p.2.1 ≠ p.2.2) {z : Site C.size} (hz : z ∈ DomainSeq.plaqCornerSites j hj p) :
+    DomainSeq.plaqCornerSites j hj p ⊆ cubeSupport C j hj ((C.s j hj).cubeOf z) 1 :=
+  C.plaqCornerSites_subset_cubeSupport_cubeOf_of_le le_rfl hp hz
 
 end CubeSystem
 
@@ -208,6 +244,16 @@ theorem cubeSupport_subset_cubeSeq_Ω (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc 
     _ ≤ (4 - l) * (C.m j hj).side := by
       rw [Nat.mul_assoc]
       exact Nat.mul_le_mul_left _ (C.mul_pow_mul_pow_le_m_side hj hM₂ le_rfl)
+
+omit [CompactSpace G.carrier] in
+/-- For `(4 - l) R_j ≥ 20`, `□^{∼l}` lies in the support `□^{∼4}` and in the top domain of its
+minimal sequence (`cubeSupport_subset_cubeSeq_Ω`): the domain of the top constraint of the problem
+of the cube. -/
+theorem cubeSupport_subset_inter_cubeSeq_Ω (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
+    {l : ℕ} (hR : 20 ≤ (4 - l) * C.R j) :
+    cubeSupport C j hj c l ⊆ cubeSupport C j hj c 4 ∩ (cubeSeq C eMc M₁ heMc j hj c).Ω j := by
+  have hl : l < 4 := Nat.sub_pos_iff_lt.1 (Nat.pos_of_ne_zero fun h ↦ by simp [h] at hR)
+  exact subset_inter (cubeSupport_mono C j hj c hl.le) (cubeSupport_subset_cubeSeq_Ω C hM₁ hM₂ hR)
 
 /-! ### A minimiser of the problem of the cube -/
 
@@ -288,6 +334,29 @@ theorem fieldAverage_extend_eq_of_mem_cubeConstraintSet {α : ℝ} {V : GField G
       V b.1 b.2 :=
   fieldAverage_extend_eq_of_mem_fieldsWithData (cubeSeq_Ω_succ ..) hU.2 h₁ h₂
 
+/-- **`M^j(U) = V_j` on the bonds of `T^{(j)}` in `□^{∼l}`**, for a field `U` of the
+constraint set of a cube, continued off `□^{∼4}` by any background (Core, `def:cube-minimiser`(ii),
+in the proof of `lem:old-tests`(i): "the average of the order `n + 1` of `U''` is `V_{n+1}` on the
+bonds of `T^{(n+1)}` in `□''^{∼2}`, which are bonds of the top layer of its determining set", and
+"so that `M^n(U) = V_n` [...] on the bonds of `T^{(n)}` in `Y`"), for `M₁ ≤ M_c ≤ M₂` and
+`(4 - l) R_j ≥ 20`.  The average at these bonds depends only on the field on `□^{∼4}`
+(`fieldAverage_apply_congr`), and they lie in the top domain
+(`cubeSupport_subset_inter_cubeSeq_Ω`, `fieldAverage_extend_eq_of_mem_cubeConstraintSet`). -/
+theorem fieldAverage_extend_eq_of_mem_cubeConstraintSet_of_le (hM₁ : M₁ ≤ C.L ^ eMc)
+    (hM₂ : eMc ≤ C.eM₂) {l : ℕ} (hR : 20 ≤ (4 - l) * C.R j) {α : ℝ}
+    {V : GField G (C.cellNum j)} {U : SupportField G (cubeSupport C j hj c 4)}
+    (hU : U ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG α V) (B : GField G C.size)
+    {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ C.bondsWithin j hj (cubeSupport C j hj c l)) :
+    fieldAverage C.toScales hr j hj (U.extend B) b.1 b.2 = V b.1 b.2 := by
+  have hsub := cubeSupport_subset_inter_cubeSeq_Ω C hM₁ hM₂ hR (hj := hj) (c := c) (heMc := heMc)
+  have h4 := hsub.trans inter_subset_left
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+  refine (fieldAverage_apply_congr C.toScales hr hj (isUnion_cubeSupport C j hj c 4)
+    (V' := U.extend (cubeData C hr j hj V).background)
+    (fun _ _ hx hx' ↦ SupportField.extend_congr B _ U (mem_bondsIn.2 ⟨hx, hx'⟩)) le_rfl b.1 b.2
+    (h4 h₁) (h4 h₂)).trans ?_
+  exact fieldAverage_extend_eq_of_mem_cubeConstraintSet hU (hsub h₁) (hsub h₂)
+
 end Cube
 
 /-! ### `prop:regular-averages`(ii) at the minimisers of the box and the cube -/
@@ -333,7 +402,8 @@ theorem plaqDev_le_two_mul_of_cubeTest_le_of_small
   obtain ⟨U, hU, hφ⟩ := exists_mem_fiberArgmin_cubeTestValue_le
     (ne_top_of_le_ne_top ENNReal.ofReal_ne_top h)
   have hT := cubeSupport_one_subset_four C j hj c
-  have hΩ := subset_inter hT (cubeSupport_subset_cubeSeq_Ω C (heMc := heMc) hM₁ hM₂ (by omega))
+  have hΩ := cubeSupport_subset_inter_cubeSeq_Ω C (heMc := heMc) (c := c) (l := 1) hM₁ hM₂
+    (by omega)
   have hcell := isUnion_cubeSupport C j hj c 1
   rcases hc with hc | ⟨ha, hc⟩
   · exact plaqDev_le_two_mul_of_mem_fieldsWithData (cubeSeq_Ω_succ ..) hU.1.1.2 hcell hΩ hα hc
