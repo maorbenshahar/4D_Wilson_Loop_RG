@@ -614,6 +614,7 @@ import CoreLean.WilsonLoop.Core.LocalFactor
 import CoreLean.WilsonLoop.Core.LocalFamilyChain
 import CoreLean.WilsonLoop.Core.LocalRegularTerms
 import CoreLean.WilsonLoop.Core.Localisation
+import CoreLean.WilsonLoop.Core.LocalisationAdmissible
 import CoreLean.WilsonLoop.Core.LocalisationExpansion
 import CoreLean.WilsonLoop.Core.LocalisationFamilies
 import CoreLean.WilsonLoop.Core.LocalisationField
@@ -966,6 +967,7 @@ import CoreLean.WilsonLoop.Core.StepInnerOuter
 import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
 import CoreLean.WilsonLoop.Core.StepJacobianBound
 import CoreLean.WilsonLoop.Core.StepLandauOperators
+import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
 import CoreLean.WilsonLoop.Core.StepLocalisationChart
 import CoreLean.WilsonLoop.Core.StepLocalisationField
 import CoreLean.WilsonLoop.Core.StepLocalisationGrid
