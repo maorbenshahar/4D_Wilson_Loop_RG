@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 import CoreLean.WilsonLoop.Core.TopCoarseBounds
+import CoreLean.WilsonLoop.Core.TopFormInverse
 import CoreLean.WilsonLoop.Core.TowerChart
 
 /-!
@@ -67,15 +68,17 @@ theorem HasTopLevelBounds.nonneg {P : ZeroCouplingSetting G L} {n : ℕ} {R : �
   obtain ⟨_, _, hB, hC, hBC, -⟩ := h.form
   exact (mul_nonneg hB hC).trans hBC
 
-/-- The remaining form estimate (`S-prop:top-level` (b)–(c)). It requires the transverse
-lower bound at the trivial background and the four contributions of `S-eq:top-expansion`
-to the two vertex estimates `S-eq:top-vertices`. The completion by the identity has
-no vertices. -/
+/-- The remaining form estimate (`S-prop:top-level` (b)–(c)). The inverse at the trivial
+background is `exists_eventually_norm_blochFibre_ringInverse_levelSplitFormFamily_zero_le`. The
+four contributions of `S-eq:top-expansion` to the two vertex estimates `S-eq:top-vertices` are
+still required. The completion by the identity has no vertices. -/
 theorem eventually_hasTopFibreProductBoundAlong_levelSplitFormFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ R : ℝ, ∀ n : ℕ,
       HasTopFibreProductBoundAlong atTop (fun m ↦ P.towerBondChart n m (n + 1) le_rfl)
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) R := by
+  -- The field `propagator` of `HasTopFibreBoundsAlong`, with `B = C L^(2(n+1))`.
+  have _ := @exists_eventually_norm_blochFibre_ringInverse_levelSplitFormFamily_zero_le
   sorry
 
 /-- **The finite-volume bounds for the three determinants** (`S-prop:top-level` (b)–(d)).
