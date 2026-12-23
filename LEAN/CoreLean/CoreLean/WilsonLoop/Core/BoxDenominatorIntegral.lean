@@ -31,7 +31,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
   (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
     (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
-  (hρ : (1 + S.κs) * (P.M₀ * S.ε n) ≤ min r (Real.log 2))
+  (hρ : GaugeGroup.CoversLogBall hG ((1 + S.κs) * (P.M₀ * S.ε n)))
 
 include h
 
@@ -49,7 +49,8 @@ theorem boxChartHyp : ℓ.BoxChartHyp P X 𝔫 R s V where
     rw [h.ε_eq, ENNReal.toReal_ofReal (S.ε_pos n ℓ.ord_le).le]
     exact S.ε_pos n ℓ.ord_le
   radius := by
-    rwa [h.κs_eq, h.ε_eq, ENNReal.toReal_ofReal (S.ε_pos n ℓ.ord_le).le, h.minimiserSetting.r_eq]
+    rw [h.κs_eq, h.ε_eq, ENNReal.toReal_ofReal (S.ε_pos n ℓ.ord_le).le]
+    exact hρ
 
 /-- The first display of “The integral” in Core `prop:box-denominator`. -/
 theorem boxNormaliser_eq_mul_boxChartIntegral :
