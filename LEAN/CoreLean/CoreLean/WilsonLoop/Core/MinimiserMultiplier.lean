@@ -92,18 +92,6 @@ theorem curvatureEnergy_minimiserField_add (hk : k ≤ S.mT + S.k)
 
 end Scales
 
-/-- Hermitian symmetry of the minimal form (Core `eq:minimal-form`), read over the reals. -/
-theorem re_dotProduct_minimalSymbol_comm (r : ℕ) (p : Fin 4 → ℝ) (c d : Fin 4 → ℂ) :
-    (star c ⬝ᵥ (minimalSymbol r p *ᵥ d)).re = (star d ⬝ᵥ (minimalSymbol r p *ᵥ c)).re := by
-  have h (x : Fin 4 → ℂ) : (star x ⬝ᵥ (minimalSymbol r p *ᵥ x)).im = 0 := by
-    rw [minimalSymbol_form, Complex.ofReal_im]
-  have he := h (c + Complex.I • d)
-  simp only [star_add, star_smul, mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add,
-    smul_dotProduct, dotProduct_smul, smul_eq_mul, Complex.star_def, Complex.conj_I,
-    neg_mul, Complex.add_im, Complex.neg_im, Complex.I_mul_im,
-    Complex.add_re, Complex.neg_re, Complex.I_mul_re] at he
-  linarith [h c, h d]
-
 /-- The mixed term of the Fourier sum against a plane wave selects its label, with the
 normalisation cancelled by the transform of the plane wave (`S-eq:current-leg`). -/
 theorem re_symbolForm_minimalSymbol_add_planeWaveField {K : ℕ} [NeZero K] (r : ℕ)
@@ -118,10 +106,13 @@ theorem re_symbolForm_minimalSymbol_add_planeWaveField {K : ℕ} [NeZero K] (r :
     ← Complex.ofReal_natCast, ← Complex.ofReal_pow, ← Complex.ofReal_inv, Complex.re_ofReal_mul,
     Complex.re_sum, ← mul_sub, ← sum_sub_distrib]
   rw [sum_eq_single_of_mem q (mem_filter.2 ⟨mem_univ _, hq⟩)]
-  · simp only [ite_true, star_add, star_smul, mulVec_add, mulVec_smul,
+  · have hs : (star c ⬝ᵥ (minimalSymbol r (momentum q) *ᵥ bondTransform D q)).re =
+        (star (bondTransform D q) ⬝ᵥ (minimalSymbol r (momentum q) *ᵥ c)).re := by
+      rw [← (isHermitian_minimalSymbol r _).star_dotProduct_mulVec_comm, Complex.star_def,
+        Complex.conj_re]
+    simp only [ite_true, star_add, star_smul, mulVec_add, mulVec_smul,
       add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul,
-      Complex.add_re, Complex.re_ofReal_mul, Complex.star_def, Complex.conj_ofReal,
-      re_dotProduct_minimalSymbol_comm r _ c]
+      Complex.add_re, Complex.re_ofReal_mul, Complex.star_def, Complex.conj_ofReal, hs]
     have hn : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne _)
     field_simp
     ring
@@ -190,14 +181,12 @@ theorem curvaturePairing_eq_sum_levelAverage_planeWaveField (hk : k ≤ S.mT + S
       curvaturePairing E (φ ∘ M) Z = curvaturePairing ℂ M (LinearMap.adjoint φ ∘ Z) := by
     simp only [Function.comp_def, curvaturePairing_apply, bondCurvature_comp,
       LinearMap.adjoint_inner_right]
-  have hc : bondCurvature A = bondCurvature (φ ∘ M) := by
-    have hδ : S.levelAverage E k hk (A - φ ∘ M) = 0 := by rw [map_sub, hM, sub_self]
-    rw [← sub_eq_zero, ← bondCurvature_sub, ← curvatureEnergy_eq_zero_iff, ← curvaturePairing_self,
-      map_sub (curvaturePairing E), LinearMap.sub_apply, hcrit _ hδ, hpair,
-      sub_eq_zero, eq_comm]
-    exact S.curvaturePairing_minimiserField_eq_zero hk _ (by
-      rw [← comp_levelAverage, hδ]
-      exact funext fun _ ↦ map_zero _)
+  have hc : bondCurvature A = bondCurvature (φ ∘ M) :=
+    bondCurvature_eq_of_forall_curvaturePairing_eq_zero _ hM.symm hcrit fun δ hδ ↦ by
+      rw [hpair]
+      exact S.curvaturePairing_minimiserField_eq_zero hk _ (by
+        rw [← comp_levelAverage, hδ]
+        exact funext fun _ ↦ map_zero _)
   have he : curvaturePairing E A Y = curvaturePairing E (φ ∘ M) Y := by
     rw [curvaturePairing_apply, hc, curvaturePairing_apply]
   rw [he, hpair, S.curvaturePairing_minimiserField_planeWaveField hk hq,

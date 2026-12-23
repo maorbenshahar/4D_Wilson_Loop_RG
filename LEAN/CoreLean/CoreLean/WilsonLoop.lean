@@ -715,6 +715,7 @@ import CoreLean.WilsonLoop.Core.MomentumMonomialInner
 import CoreLean.WilsonLoop.Core.MomentumPeriodicShift
 import CoreLean.WilsonLoop.Core.MomentumRegions
 import CoreLean.WilsonLoop.Core.MomentumScales
+import CoreLean.WilsonLoop.Core.MomentumShift
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 import CoreLean.WilsonLoop.Core.MovedAverageDeviation
