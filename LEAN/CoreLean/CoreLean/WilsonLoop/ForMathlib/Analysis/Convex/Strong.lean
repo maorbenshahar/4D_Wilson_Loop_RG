@@ -10,8 +10,9 @@ import Mathlib.Analysis.InnerProductSpace.LinearMap
 
 * `Convex.le_image_sub_of_le_fderiv_sub` gives the quadratic lower bound above the tangent
   plane. It implies `Convex.strongConvexOn_of_le_fderiv_sub`.
-* `Convex.isMinOn_of_gradient_eq_zero` makes a zero of a strongly monotone gradient the
-  unique minimiser on a convex set.
+* `Convex.isMinOn_of_fderiv_eq_zero` makes a zero of a strongly monotone derivative the
+  unique minimiser on a convex set. `Convex.isMinOn_of_gradient_eq_zero` is the gradient
+  version on a real inner product space.
 * `Convex.le_inner_sub_of_norm_fderiv_sub_le` gives the required monotonicity with constant
   `κ / 2` from the derivative bound used in the contraction of Core `prop:free-data`.
 
@@ -99,6 +100,22 @@ theorem strongConvexOn_of_le_fderiv_sub (hK : Convex ℝ K)
   linarith only [mul_le_mul_of_nonneg_left h₁ ha, mul_le_mul_of_nonneg_left h₂ hb,
     congrArg (fun r ↦ r * f z) hab, congrArg (fun r ↦ r * (a * b * c * ‖x - y‖ ^ 2)) hab]
 
+/-- A zero of a strongly monotone derivative is the unique minimiser on the convex set.
+This gives the minimum in the last paragraph of “The contraction” in Core `prop:free-data`
+for any real normed space, with derivatives taken within the set. -/
+theorem isMinOn_of_fderiv_eq_zero (hK : Convex ℝ K)
+    (hf : ∀ z ∈ K, HasFDerivWithinAt f (L z) K z) (hc : 0 < c)
+    (hL : ∀ u ∈ K, ∀ v ∈ K, c * ‖u - v‖ ^ 2 ≤ (L u - L v) (u - v))
+    {x : E} (hx : x ∈ K) (hx₀ : L x = 0) :
+    IsMinOn f K x ∧ ∀ y ∈ K, IsMinOn f K y → y = x := by
+  have hmin : IsMinOn f K x := by
+    refine isMinOn_iff.mpr fun y hy ↦ sub_nonneg.mp ?_
+    apply le_trans _ (hK.le_image_sub_of_le_fderiv_sub hf hL hx hy)
+    rw [hx₀, zero_apply, zero_add]
+    positivity
+  have hstrict := (hK.strongConvexOn_of_le_fderiv_sub hf hL).strictConvexOn hc
+  exact ⟨hmin, fun y hy h ↦ hstrict.eq_of_isMinOn h hmin hy hx⟩
+
 end NormedSpace
 
 variable {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℝ S] {K : Set S}
@@ -112,24 +129,17 @@ theorem isMinOn_of_gradient_eq_zero {Φ : S → ℝ} {c : ℝ} (hK : Convex ℝ 
     (hg : ∀ u ∈ K, ∀ v ∈ K, c * ‖u - v‖ ^ 2 ≤ ⟪g u - g v, u - v⟫)
     {x : S} (hx : x ∈ K) (hx₀ : g x = 0) :
     IsMinOn Φ K x ∧ ∀ y ∈ K, IsMinOn Φ K y → y = x := by
-  let L (z : S) := innerSL ℝ (g z)
-  have hL : ∀ u ∈ K, ∀ v ∈ K, c * ‖u - v‖ ^ 2 ≤ (L u - L v) (u - v) := by
-    intro u hu v hv
-    simpa only [L, sub_apply, innerSL_apply_apply, inner_sub_left]
-      using hg u hu v hv
-  have hmin : IsMinOn Φ K x := by
-    refine isMinOn_iff.mpr fun y hy ↦ sub_nonneg.mp ?_
-    apply le_trans _ (hK.le_image_sub_of_le_fderiv_sub hΦ hL hx hy)
-    simp only [hx₀, map_zero, zero_apply, zero_add]
-    positivity
-  have hstrict := (hK.strongConvexOn_of_le_fderiv_sub hΦ hL).strictConvexOn hc
-  exact ⟨hmin, fun y hy h ↦ hstrict.eq_of_isMinOn h hmin hy hx⟩
+  refine hK.isMinOn_of_fderiv_eq_zero (L := fun z ↦ innerSL ℝ (g z)) hΦ hc ?_ hx ?_
+  · intro u hu v hv
+    simpa only [sub_apply, innerSL_apply_apply, inner_sub_left] using hg u hu v hv
+  · rw [hx₀, map_zero]
 
-/-- Core `prop:free-data`, “The second derivative”. The derivative of the ambient gradient
-`F` differs from `Q` by at most `κ / 2`. Its real restriction `g` is strongly monotone
-when the restriction `q` of `Q` has quadratic form bounded below by `κ`. No symmetry is
-needed for this implication. Take `𝕜 = ℂ` and `ι` the inclusion of the real slice in the
-complexification, or `𝕜 = ℝ` and `ι` the identity for a bound already on the real space. -/
+/-- Core `prop:free-data`, “The second derivative” and the last paragraph of “The contraction”.
+The derivative of the ambient gradient `F` differs from `Q` by at most `κ / 2`.
+If the quadratic form of the restriction `q` of `Q` is bounded below by `κ`, the real
+restriction `g` of `F` is strongly monotone with constant `κ / 2`. No symmetry is needed.
+Take `𝕜 = ℂ` and `ι` the inclusion of the real slice in the complexification, or `𝕜 = ℝ`
+and `ι` the identity for a bound already on the real space. -/
 theorem le_inner_sub_of_norm_fderiv_sub_le {𝕜 X : Type*} [NontriviallyNormedField 𝕜]
     [IsRCLikeNormedField 𝕜] [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedSpace 𝕜 X]
     {κ : ℝ} {F : X → X} {Q : X →L[𝕜] X} {q : S →L[ℝ] S}
