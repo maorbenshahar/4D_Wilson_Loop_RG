@@ -65,8 +65,7 @@ shows that the system of a tube is admissible (`Proof/ConstructionSystem.lean`).
   reference couplings are positive, increasing and at most `γ`, and so the couplings are positive.
 * `ParameterSystem.IsAdmissible.log_rpow_le_R`, `.R_le_pow`: `R_j` is the smallest power of `L`
   above `(log ĝ_j⁻²)^r`.
-* `ParameterSystem.IsAdmissible.log_ref_anti`, `.R_le_mul`: `log ĝ_n⁻² ≤ log ĝ_l⁻²` for `l ≤ n`,
-  and `R_j ≤ L (log ĝ_j⁻²)^r`.
+* `ParameterSystem.IsAdmissible.log_ref_anti`: `log ĝ_n⁻² ≤ log ĝ_l⁻²` for `l ≤ n`.
 * `ParameterSystem.IsAdmissible.ref_zpow_add_le`: `ĝ_l⁻² ≥ ĝ_n⁻² + c_g (n - l)` for `l ≤ n`
   (the remark after `def:admissible`).
 
@@ -569,17 +568,6 @@ theorem log_ref_anti {l n : ℕ} (hln : l ≤ n) (hn : n ≤ P.k) :
     Real.log (ĝ n ^ (-2 : ℤ)) ≤ Real.log (ĝ l ^ (-2 : ℤ)) :=
   Real.log_zpow_le_log_zpow_of_nonpos (by norm_num) (h.ref_pos (hln.trans hn))
     (h.ref_mono hln hn)
-
-/-- **`R_j ≤ L (log ĝ_j⁻²)^r`** if `log ĝ_j⁻² ≥ 1`, since `R_j` is the smallest power of `L` which
-is at least `(log ĝ_j⁻²)^r` (`def:admissible`(iii)). -/
-theorem R_le_mul {j : ℕ} (hj : j ≤ P.k) (hy : 1 ≤ Real.log (ĝ j ^ (-2 : ℤ))) :
-    (P.R j : ℝ) ≤ P.L * Real.log (ĝ j ^ (-2 : ℤ)) ^ a.r := by
-  have hL : (1 : ℝ) < P.L := by exact_mod_cast P.one_lt_L
-  obtain ⟨m, hm, hm'⟩ :=
-    exists_nat_pow_near (Real.one_le_rpow hy (by linarith [a.two_le_r] : 0 ≤ a.r)) hL
-  refine (h.R_le_pow hj hm'.le).trans ?_
-  rw [pow_succ']
-  gcongr
 
 end IsAdmissible
 
