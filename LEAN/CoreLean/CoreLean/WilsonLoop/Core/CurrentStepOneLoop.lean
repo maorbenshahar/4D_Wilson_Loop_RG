@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
+import CoreLean.WilsonLoop.Core.CurrentAverageSymbol
 import CoreLean.WilsonLoop.Core.CurrentFibreTrace
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.FineBlochFamilies
@@ -164,6 +165,9 @@ theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [Connecte
   have _ := @isSiteBondFamily_const_covariantDerivative_one
   have _ := @isSiteBondFamily_const_funLeftL2_snd
   have _ := @isBondSiteFamily_const_gaugeParameter_one
+  -- A vertex family in a free current gives one along `c = Qᵀ B`.
+  have _ := @isIntertwiningMap_currentAverageField
+  have _ := @exists_isVertexFamilyAlong_currentAverageField.{0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **Symbols and uniform estimates of the explicit fibre traces**

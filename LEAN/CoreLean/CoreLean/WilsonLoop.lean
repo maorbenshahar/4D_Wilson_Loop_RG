@@ -105,6 +105,7 @@ import CoreLean.WilsonLoop.Core.BlochVertexCalculus
 import CoreLean.WilsonLoop.Core.BlochVertexComap
 import CoreLean.WilsonLoop.Core.BlochVertexFamily
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyConst
+import CoreLean.WilsonLoop.Core.BlochVertexFamilyField
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
 import CoreLean.WilsonLoop.Core.BlochVertexFibres
@@ -257,6 +258,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 import CoreLean.WilsonLoop.Core.CubeUnion
+import CoreLean.WilsonLoop.Core.CurrentAverageSymbol
 import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
 import CoreLean.WilsonLoop.Core.CurrentBondLocal
 import CoreLean.WilsonLoop.Core.CurrentBracketVertices
