@@ -25,6 +25,8 @@ setting of the localisation expansion.
   numbers `K` of `thm:minimiser` and `M_c`), with the radius `LocalisationNumbers.fieldRadius` and
   the constant `LocalisationNumbers.fieldConst` of the field;
   `LocalisationNumbers.capThreshold`: the same numbers with a smaller threshold.
+* `LocalisationNumbers.forMatrices` adjusts the numbers for the projection to `𝔤^c` and
+  the order-zero difference estimate.
 * `LocalisationNumbers.Holds`: the field of the localisation expansion exists for them.
 * `LocalisationNumbers.IsCoordinateThreshold`: their threshold gives the coordinate setting of the
   step.
@@ -60,8 +62,9 @@ setting of the localisation expansion.
 * **The ball.**  The norm of the extension of the row map is bounded by `√N`. We divide
   `c₁₂` by this factor and multiply `C₁₉` by it in `LocalisationNumbers.forMatrices`.
   The open ball then satisfies the closed smallness condition of the Core. The choice of
-  `c₁₂` in `exists_stepLocalisationChart` must also accommodate `a₈` of
-  `prop:action-fluctuation`.
+  `c₁₂` must also allow the use of `prop:action-fluctuation` on the resulting real ball.
+  Its radius is independent of `K`, whereas `eq:coordinates-constant` requires
+  `16√N a₈ ≤ a₁v` for the minimiser constants in use. This uniformity is open.
 
 ## References
 
@@ -99,9 +102,11 @@ structure LocalisationNumbers (G : GaugeGroup N) [CompactSpace G.carrier] [NeZer
     (L : ℕ) where
   /-- The rates `ρ` of `def:block-size`. -/
   rates : RetainedSmallField.BlockSizeRates
-  /-- The number `c₁₂` of `prop:parameter-field`. -/
+  /-- The radius coefficient of Core `prop:parameter-field`, divided by `√N` in
+  `forMatrices` for the projection onto `𝔤^c`. -/
   c₁₂ : ℝ
-  /-- The number `C₁₉` of `prop:parameter-field`. -/
+  /-- The bound of Core `prop:parameter-field`. In `forMatrices` we multiply it by `√N`
+  and take the maximum with `2/(4c₁)` for the order-zero differences. -/
   C₁₉ : ℝ
   /-- `δ₅ = 2⁻²¹δ_D`. -/
   δ₅_eq : rates.δ₅ = 2⁻¹ ^ 21 * rates.δD
@@ -131,6 +136,7 @@ def fieldConst (κ₁ : ℝ) : ℝ :=
 /-- The numbers for the extension in Core `lem:step-field` to the full matrix ball.
 The Lie projection costs `√N` both in the input radius and in the bound. Increase the bound
 also to cover the order-zero field of [WL] `sec:localisation-expansion`. -/
+@[simps c₁₂ C₁₉]
 def forMatrices : LocalisationNumbers G r L :=
   { P with
     c₁₂ := P.c₁₂ / Real.sqrt N
@@ -140,16 +146,16 @@ def forMatrices : LocalisationNumbers G r L :=
 
 /-- The bound for the order-zero differences in [WL] `sec:localisation-expansion` follows
 from the choice of `C₁₉` in `forMatrices`. -/
-theorem two_mul_exp_le_fieldConst (hL : 1 ≤ L) {κ : ℝ} (hκ : 1 ≤ κ) :
+theorem two_mul_exp_le_forMatrices_fieldConst (hL : 1 ≤ L) {κ : ℝ} (hκ : 0 ≤ κ) :
     2 * Real.exp κ ≤ P.forMatrices.fieldConst κ := by
   have hδ := P.rates.δ₅_pos
   have hc := summationC1_pos hL (by positivity : 0 < 1 / 2 * P.rates.δ₅)
-  refine mul_le_mul ?_ (Real.exp_le_exp.mpr (by linarith)) (Real.exp_pos κ).le ?_
-  · rw [mul_right_comm, mul_comm]
-    exact (div_le_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 4) hc)).mp (le_max_right _ _)
-  · have := P.forMatrices.C₁₉_nonneg
-    change 0 ≤ 4 * P.forMatrices.C₁₉ * summationC1 L (1 / 2) P.rates.δ₅
-    positivity
+  rw [fieldConst, forMatrices_C₁₉]
+  refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+    (show κ ≤ 112 * κ by linarith)) (by norm_num : (0 : ℝ) ≤ 2)) ?_
+  apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+  rw [mul_right_comm, mul_comm]
+  exact (div_le_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 4) hc)).mp (le_max_right _ _)
 
 /-- **The field of the localisation expansion exists for the numbers `P`** (Core
 `prop:parameter-field`, `lem:step-field`, `prop:action-fluctuation`; [WL]
@@ -225,16 +231,37 @@ theorem IsCoordinateThreshold.isCoordinateStep_div (h : P.IsCoordinateThreshold 
   have he := H.newDataConstant_div_eq (by linarith [hS.κs_nonneg]) ε₁
   h.isCoordinateStep hS he.ge (he.trans_le (hS.le_threshold (P.threshold_pos K eMc).le)) ha₈
 
+/-- Numerical data for the vacuous case of an even scale factor. No cube system has
+this scale factor, so only the identities of Core `def:block-size` are needed. -/
+private def forEmptySetting (hL : 3 ≤ L) : LocalisationNumbers G r L :=
+  let ρ : RetainedSmallField.BlockSizeRates := {
+    δ₀ := 1, δ₂ := 1, δ₆ := 1, δac := 1, δD := 1, θΓ := 1, δU := 1, θU := 1, δI := 1
+    δ₅ := 2⁻¹ ^ 21 * 1
+    δ₀_pos := one_pos, δ₂_pos := one_pos, δ₆_pos := one_pos, δac_pos := one_pos
+    δD_pos := one_pos, θΓ_pos := one_pos, δU_pos := one_pos, θU_pos := one_pos
+    δI_pos := one_pos, δ₅_pos := by positivity }
+  { rates := ρ, c₁₂ := 1, C₁₉ := 1, δ₅_eq := rfl, c₁₂_pos := one_pos
+    C₁₉_nonneg := zero_le_one
+    data := fun _ eMc ↦ ⟨L, hL, ρ, 200 * L, 1, 1, (L : ℝ) ^ eMc⟩
+    threshold := fun _ _ ↦ 1
+    data_rates := fun _ _ ↦ rfl, data_L := fun _ _ ↦ rfl, data_Mc := fun _ _ ↦ rfl
+    threshold_pos := fun _ _ ↦ one_pos }
+
 end LocalisationNumbers
 
 /-! ### The existence of the field -/
 
-/-- The remaining choice of data for Core `prop:parameter-field` and the identification at one
-([WL] `sec:localisation-expansion` (a′), Core `prop:action-fluctuation`,
-`thm:background-field`(iii)). Choose the numbers before the step. At positive order we need
-the full old sequence, the correspondence of its cells with the step grid, and the admissible
-background for the same family that gives the real move. The bounds here compare the numbers
-on the Lie algebra, before extension to the matrix ball. -/
+/-- **Open obligation at positive order** ([WL] `sec:localisation-expansion` (a′),
+Core `prop:parameter-field`, `prop:action-fluctuation`, `thm:background-field`(iii)).
+Upstream's `parameter_field` gives `c₁₂`, `C₁₉` only after the walk exponent `mM` is fixed.
+Take `mM := max mw mw₀` before `K`, `eMc` and the step, including the geometric cutoffs
+in the lower bounds from `parameter_field` and `IsWalkStep.exists_walkSetting`. The
+block-size data and threshold may depend on `K` and `eMc`.
+
+Compare the grid of the full old sequence with the step grid and choose families
+admitting the background of this step. The comparisons of the constants are on the
+Lie algebra. The identification at one is needed only on the smaller real ball of
+`P.forMatrices`, uniformly in the minimiser constants. -/
 theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∃ P : LocalisationNumbers G r L,
@@ -243,7 +270,7 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
         (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {κ₁ ε₁ : ℝ}, 1 ≤ n →
         S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁ →
           ∃ D : StepLocalisationChart S hG κ₁, D.θ / 2 = P.rates.δ₅ ∧ P.c₁₂ ≤ D.c₁₂ ∧
-            D.C₁₉ ≤ P.C₁₉ ∧ D.RealisesBlockField (P.fieldRadius κ₁) := by
+            D.C₁₉ ≤ P.C₁₉ ∧ D.RealisesBlockField (P.forMatrices.fieldRadius κ₁) := by
   by_cases hodd : Odd L
   · let R₀ := Lattices.SeqDom.torus L hodd (by omega)
     obtain ⟨m₀, e₀, mw, hfamilies⟩ :=
@@ -257,19 +284,7 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
     have _ := @Lattices.SeqDom.IsFull.localisationRows_apply
     have _ := @RetainedVariational.exists_backgroundField_spec
     sorry
-  -- No cube system has even scale factor. Supply the numerical data also in this case.
-  let ρ : RetainedSmallField.BlockSizeRates := {
-    δ₀ := 1, δ₂ := 1, δ₆ := 1, δac := 1, δD := 1, θΓ := 1, δU := 1, θU := 1, δI := 1
-    δ₅ := 2⁻¹ ^ 21 * 1
-    δ₀_pos := one_pos, δ₂_pos := one_pos, δ₆_pos := one_pos, δac_pos := one_pos
-    δD_pos := one_pos, θΓ_pos := one_pos, δU_pos := one_pos, θU_pos := one_pos
-    δI_pos := one_pos, δ₅_pos := by positivity }
-  refine ⟨{ rates := ρ, c₁₂ := 1, C₁₉ := 1, δ₅_eq := rfl, c₁₂_pos := one_pos
-            C₁₉_nonneg := zero_le_one
-            data := fun _ eMc ↦ ⟨L, by omega, ρ, 200 * L, 1, 1, (L : ℝ) ^ eMc⟩
-            threshold := fun _ _ ↦ 1
-            data_rates := fun _ _ ↦ rfl, data_L := fun _ _ ↦ rfl, data_Mc := fun _ _ ↦ rfl
-            threshold_pos := fun _ _ ↦ one_pos }, ?_⟩
+  refine ⟨LocalisationNumbers.forEmptySetting (by omega), ?_⟩
   intro K eMc C H n ℓ hk σ S κ₁ ε₁ hn hS
   exact (hodd (hS.minimiserSetting.L_eq ▸ C.odd_L)).elim
 
@@ -300,29 +315,25 @@ theorem exists_stepLocalisationField [NeZero N] [ConnectedSpace G.carrier] {r : 
     mul_pos P.forMatrices.c₁₂_pos (Real.exp_pos _)
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact hS.exists_isLocalisationField_zero hε
-      (P.two_mul_exp_le_fieldConst (by omega) hS.one_le_κ₁)
+      (P.two_mul_exp_le_forMatrices_fieldConst (by omega) (zero_le_one.trans hS.one_le_κ₁))
   obtain ⟨D, hδ, hc, hC, hmove⟩ := hchart K eMc S hn hS
-  have hs : 1 ≤ Real.sqrt N :=
-    Real.one_le_sqrt.mpr (by exact_mod_cast NeZero.one_le (n := N))
   have he : Real.sqrt N * P.forMatrices.fieldRadius κ₁ = P.fieldRadius κ₁ := by
-    change Real.sqrt N * (P.c₁₂ / Real.sqrt N * _) = _
-    rw [← mul_assoc, mul_div_cancel₀ _ (by linarith : Real.sqrt N ≠ 0)]
+    rw [LocalisationNumbers.fieldRadius, LocalisationNumbers.forMatrices_c₁₂, ← mul_assoc,
+      mul_div_cancel₀ _ (Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)).ne']
     rfl
-  refine D.exists_isLocalisationField ?_ ?_ hn (zero_lt_one.trans_le hS.one_le_κ₁) hε ?_
+  refine D.exists_isLocalisationField ?_ ?_ hn (zero_lt_one.trans_le hS.one_le_κ₁) hε hmove
   · rw [he, LocalisationNumbers.fieldRadius, Real.exp_neg, mul_left_comm,
       mul_inv_cancel₀ (Real.exp_pos _).ne', mul_one]
     exact hc
   · have heq : D.T.toContSeq.c1 (1 / 2) (D.θ / 2) = summationC1 L (1 / 2) P.rates.δ₅ := by
-      change summationC1 D.T.L _ _ = _
-      rw [D.L_eq, hS.minimiserSetting.L_eq, hδ]
+      rw [← summationC1_eq_c1, show D.T.toContSeq.L = L from
+        D.L_eq.trans hS.minimiserSetting.L_eq, hδ]
     rw [heq, mul_right_comm, mul_right_comm (4 * D.C₁₉), mul_assoc 4]
     have hC' : D.C₁₉ * Real.sqrt N ≤ P.forMatrices.C₁₉ :=
       le_max_of_le_left (mul_le_mul_of_nonneg_right hC (Real.sqrt_nonneg _))
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hC' (by norm_num)) (summationC1_nonneg _ _ _))
         (Real.exp_pos _).le
-  · intro B hB hnorm
-    exact hmove B hB (hnorm.trans_le (he ▸ le_mul_of_one_le_left hε.le hs))
 
 /-- **In the setting of the localisation expansion a step is in the coordinate setting** (Core,
 `def:step-setting`(iii) and `thm:fluctuation-coordinates`, the case of a step, at `W = M(V_n)` and
