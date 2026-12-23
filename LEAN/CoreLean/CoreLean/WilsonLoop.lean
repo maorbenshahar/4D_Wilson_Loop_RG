@@ -211,6 +211,7 @@ import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.CarriedStep
 import CoreLean.WilsonLoop.Core.CascadeFactor
 import CoreLean.WilsonLoop.Core.CellCentreDistance
+import CoreLean.WilsonLoop.Core.CellNorms
 import CoreLean.WilsonLoop.Core.CellsOn
 import CoreLean.WilsonLoop.Core.CentralBondAverage
 import CoreLean.WilsonLoop.Core.CentralBondClose

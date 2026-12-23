@@ -114,6 +114,11 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm [Connected
   have _ := @sesqExtend_hessianDifferenceForm
   have _ := @norm_inv_card_mul_complexHessianDefectForm_le.{0, 0}
   have _ := @norm_inv_card_mul_symm_hessianDifferenceForm_le.{0, 0}
+  have _ := @half_pairForm1_defect1_eq_card_mul_cellHessianDefect.{0, 0}
+  have _ := @norm_cellHessianDefect_le.{0, 0}
+  -- The norms on the cell are those of the fibre spaces.
+  have _ := @cellSiteL2_valL2.{0}
+  have _ := @cellBondL2_valForm1L2.{0}
   sorry
 
 /-- **The quadratic term** `-P_T H₁ᵀ K' C_G K' H₁ P_T` satisfies `S-eq:top-vertices` (Supplement
