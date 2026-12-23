@@ -11,7 +11,8 @@ import CoreLean.WilsonLoop.Core.ShellForest
 ## Main statements
 
 * `isEntrySupport_ne`: the bonds on which two functions differ form such a support, if the
-  functions agree away from the box and on the entry bonds.
+  functions agree away from the box and on the entry bonds. `isEntrySupport_ne_zero` is the case
+  of one form on the positive bonds.
 * `IsEntrySupport.not_sub_unit`, `IsEntrySupport.not_add_unit_sub_unit`: below a transverse bond
   of the support, both sides of direction `μ` of the plaquette are outside it.
 * `IsEntrySupport.mem_box`, `IsEntrySupport.side_le`: a bond of direction `μ` in the support
@@ -54,6 +55,15 @@ theorem isEntrySupport_ne {E : Type*} {f g : Fin 4 → Site m → E}
     (hen : ∀ x ∈ Cubes.box x₀ ℓv, f μ (x - unit m μ) = g μ (x - unit m μ)) :
     IsEntrySupport x₀ ℓv μ (fun ν x ↦ f ν x ≠ g ν x) where
   meets hn := or_iff_not_and_not.mpr fun h ↦ hn (hoff _ _ h.1 h.2)
+  not_entry hx hn := hn (hen _ hx)
+
+/-- If a form vanishes on the bonds with no end in the box and on the entry bonds, then the
+bonds on which it does not vanish form an entry support (Core, `lem:box-gauges`(iii)). -/
+theorem isEntrySupport_ne_zero {E : Type*} [Zero E] {B : Fin 4 × Site m → E}
+    (hsupp : ∀ b, B b ≠ 0 → b.2 ∈ Cubes.box x₀ ℓv ∨ b.2 + unit m b.1 ∈ Cubes.box x₀ ℓv)
+    (hen : ∀ x ∈ Cubes.box x₀ ℓv, B (μ, x - unit m μ) = 0) :
+    IsEntrySupport x₀ ℓv μ (fun ν x ↦ B (ν, x) ≠ 0) where
+  meets hn := hsupp _ hn
   not_entry hx hn := hn (hen _ hx)
 
 namespace IsEntrySupport

@@ -1,5 +1,4 @@
 import CoreLean.WilsonLoop.Core.BoxEntry
-import CoreLean.WilsonLoop.Core.ShellForest
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 import CoreLean.WilsonLoop.GaugeGroup.HSDist
 
