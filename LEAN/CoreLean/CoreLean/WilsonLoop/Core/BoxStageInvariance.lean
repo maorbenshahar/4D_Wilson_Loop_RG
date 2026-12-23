@@ -72,14 +72,6 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
 /-! ### The bonds of `T^r_0` below the scale `n` -/
 
-/-- **`P_{n-i} = Z''_{i+1}`** for `h ≤ i < n` (Core, `def:box-fluctuation`): the shell of the scale
-`i` lies in `Z''_{i+1}`. -/
-theorem boxShell_sub_eq_reducedRegion {P : OperationParams} (X : Finset (C.pi n ℓ.ord_le).Idx)
-    {i : ℕ} (hhi : P.oldOrder n ≤ i) (hin : i < n) :
-    ℓ.boxShell P X (n - i) = ℓ.reducedRegion P X (i + 1) := by
-  simpa only [Nat.succ_eq_add_one, Nat.add_sub_add_right] using
-    (boxShell_succ_sub_eq_reducedRegion (ℓ := ℓ) (X := X) (Nat.lt_succ_of_le hhi) hin)
-
 namespace IsSmallOld
 
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
