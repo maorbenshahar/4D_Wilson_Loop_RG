@@ -19,8 +19,13 @@ bonds which meet `X`.
   no end in `Ω_{j+1}` at the scale `j` (`Core/OperationLocality.lean`).  There the data of the term
   read the fields near `X` only (`eqOn_data_of_nearFields_eq`).
 * **The outer variables.**  The test `χ^{(j)}_cpl` reads `A'_j` on bonds which do not meet the rest
-  of `Z_n` (`Label.IsSmallOld.stageOuterTest_congr`), where the outer variables of the term read
-  the fields of `X` only.
+  of `Z_n` (`Label.otherComponentBonds`, `Label.IsSmallOld.stageOuterTest_congr`), where the outer
+  variables of the term read the fields of `X` only.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Label.otherComponentBonds`: the bonds of `T^{(j)}` which meet `Z_n ∖ X`, the
+  other components.
 
 ## Main statements
 
@@ -50,6 +55,16 @@ namespace WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-! ### The bonds of the other components -/
+
+/-- **The bonds of the other components** at the scale `j`: the bonds of `T^{(j)}` which meet the
+rest `Z_n ∖ X` of `Z_n`.  Off them the fields of a component `X` determine the outer variables and
+the data (Core, `def:density`(iv);
+`DensityTerm.ComponentForm.agreeAt_of_notMem_otherComponentBonds`). -/
+def Label.otherComponentBonds (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) (j : ℕ)
+    (hj : j ≤ C.k) : Set (Fin 4 × Site (C.cellNum j)) :=
+  C.bondsMeeting j hj (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X)
+
 /-! ### The products of the operation in the data and the outer variables -/
 
 namespace Label.IsSmallOld
@@ -57,17 +72,17 @@ namespace Label.IsSmallOld
 variable {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) {𝔫 : StageNumbers C G}
 
+include hX in
 omit [CompactSpace G.carrier] in
 /-- **The bonds of the deviation test of a cube of `𝗌_{j+1}` in `X` do not meet the rest of `Z_n`**,
 for `j < n` (Core, `def:preparatory-tests`(iv)): their ends lie in `□^{∼4}`, within the side of the
 cubes of `𝗋_n` of the centre of `□`, and `X` is farther from the other components of `Z_n`
 (`distGE_Z_sdiff`, from the freeness `def:treated-components`(v)). -/
-theorem notMem_bondsMeeting_Z_sdiff_of_mem_deviationBonds (hX : ℓ.IsSmallOld P.toOperationParams X)
-    {j : ℕ} (hj : j < n) {c : (C.s (j + 1) (hj.trans_le ℓ.ord_le)).Idx}
+theorem notMem_otherComponentBonds_of_mem_deviationBonds {j : ℕ} (hj : j < n)
+    {c : (C.s (j + 1) (hj.trans_le ℓ.ord_le)).Idx}
     (hc : (C.s (j + 1) (hj.trans_le ℓ.ord_le)).centre c ∈ (C.pi n ℓ.ord_le).unionSites X)
     {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ deviationBonds j (hj.trans_le ℓ.ord_le) c) :
-    b ∉ C.bondsMeeting j (hj.le.trans ℓ.ord_le)
-      (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X) := by
+    b ∉ ℓ.otherComponentBonds X j (hj.le.trans ℓ.ord_le) := by
   have hk : j + 1 ≤ C.k := hj.trans_le ℓ.ord_le
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 (deviationBonds_subset_bondsWithin c hb)
   have key {y : Site C.size} (hy : y ∈ cubeSupport C (j + 1) hk c 4) :
@@ -100,12 +115,12 @@ omit [CompactSpace G.carrier] in
 /-- **`χ^{(j)}_cpl` reads the outer variable off the rest of `Z_n` only** (Core,
 `def:preparatory-tests`(iv)). -/
 theorem stageOuterTest_congr {j : ℕ} {hj : j < n} {A A' : Form1 N (C.cellNum j)}
-    (h : ∀ b ∉ C.bondsMeeting j (hj.le.trans ℓ.ord_le) (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X),
-      A b.1 b.2 = A' b.1 b.2) :
+    (h : Set.EqOn (Function.uncurry A) (Function.uncurry A')
+      (ℓ.otherComponentBonds X j (hj.le.trans ℓ.ord_le))ᶜ) :
     ℓ.stageOuterTest X 𝔫 j hj A = ℓ.stageOuterTest X 𝔫 j hj A' := by
   classical
   refine prod_congr rfl fun c hc ↦ if_congr (forall₂_congr fun b hb ↦ ?_) rfl rfl
-  rw [h b (hX.notMem_bondsMeeting_Z_sdiff_of_mem_deviationBonds hj
+  rw [show A b.1 b.2 = A' b.1 b.2 from h (hX.notMem_otherComponentBonds_of_mem_deviationBonds hj
     (mem_inter.1 (CubeGrid.mem_inner.1 hc (CubeGrid.centre_mem_sites c))).1 (mem_inter.1 hb).1)]
 
 variable (hL : 28 ≤ C.L)
@@ -117,13 +132,14 @@ theorem operationProduct_congr
     {F : (m : ℕ) → P.oldOrder n + m < n → Data G C.toScales →
       Form1 N (C.cellNum (P.oldOrder n + m)) → ℝ}
     (hF : ∀ m hm A, Data.DependsOnBonds (fun W ↦ F m hm W A) (ℓ.dataBonds X))
-    (hFA : ∀ m hm W A A', (∀ b ∉ C.bondsMeeting (P.oldOrder n + m) (hm.le.trans ℓ.ord_le)
-      (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X), A b.1 b.2 = A' b.1 b.2) → F m hm W A = F m hm W A')
+    (hFA : ∀ m hm W A A', Set.EqOn (Function.uncurry A) (Function.uncurry A')
+      (ℓ.otherComponentBonds X (P.oldOrder n + m) (hm.le.trans ℓ.ord_le))ᶜ →
+        F m hm W A = F m hm W A')
     (R : SignedPerm (Fin 4)) (s : ℝ) {V V' : Data G C.toScales}
     {A A' : (j : ℕ) → Form1 N (C.cellNum j)}
     (hV : Set.EqOn V.toBond V'.toBond (ℓ.dataBonds X))
-    (hA : ∀ j (hj : j < n), ∀ b ∉ C.bondsMeeting j (hj.le.trans ℓ.ord_le)
-      (ℓ.Z n \ (C.pi n ℓ.ord_le).unionSites X), A j b.1 b.2 = A' j b.1 b.2) :
+    (hA : ∀ j (hj : j < n), Set.EqOn (Function.uncurry (A j)) (Function.uncurry (A' j))
+      (ℓ.otherComponentBonds X j (hj.le.trans ℓ.ord_le))ᶜ) :
     hX.operationProduct hL 𝔫 F R s V A = hX.operationProduct hL 𝔫 F R s V' A' := by
   refine (hX.dependsOnBonds_operationProduct_of hL subset_rfl
     (hX.dependsOnBonds_boxHalfTest_dataBonds hL) hF R s A hV).trans ?_
@@ -142,9 +158,9 @@ variable {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
 
 /-- **Two fields with the same fields of `X` agree at every bond which meets no other component**
 (Core, `def:density`(iv)). -/
-theorem agreeAt_of_notMem_bondsMeeting (h : (f.split x).2 X = (f.split y).2 X) {j : ℕ}
+theorem agreeAt_of_notMem_otherComponentBonds (h : (f.split x).2 X = (f.split y).2 X) {j : ℕ}
     {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
-    (hb : b ∉ C.bondsMeeting j hj (t.label.Z n \ (C.pi n t.label.ord_le).unionSites X)) :
+    (hb : b ∉ t.label.otherComponentBonds X j hj) :
     f.AgreeAt x y hj b := fun Y hbY ↦ by
   obtain rfl | hXY := eq_or_ne Y X
   · exact h
@@ -174,7 +190,7 @@ theorem eqOn_data_of_nearFields_eq (hf : f.StateLocal) (hf' : f.ComponentLocal)
       rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbh, GField.glue_of_mem hbh]
       exact congrFun (congrArg Prod.fst h) ⟨b, hbn⟩
     · exact f.toBlock_eq_of_mem_componentBonds X hXe (Label.mem_componentBonds.2 ⟨hbX, hbh⟩)
-  · refine hf'.data_eq x y j hjn b (hbΩ _) (agreeAt_of_notMem_bondsMeeting hXe fun hbZ ↦ ?_)
+  · refine hf'.data_eq x y j hjn b (hbΩ _) (agreeAt_of_notMem_otherComponentBonds hXe fun hbZ ↦ ?_)
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
     exact (Scales.mem_bondsMeeting.1 hbZ).elim (fun h ↦ (mem_sdiff.1 h).2 h₁)
       fun h ↦ (mem_sdiff.1 h).2 h₂
@@ -187,6 +203,7 @@ def ofNearFields (x₀ : t.Field) (φ : f.NearFields P X) : t.Field :=
   f.fibrePoint (Function.update (f.split x₀).2 X φ.2) fun b ↦
     if hb : b.1 ∈ t.label.nearHaarBonds P X then φ.1 ⟨b.1, hb⟩ else (f.split x₀).1 b
 
+@[simp]
 theorem nearFields_ofNearFields (x₀ : t.Field) (φ : f.NearFields P X) :
     f.nearFields P X (f.ofNearFields P X x₀ φ) = φ := by
   refine Prod.ext (funext fun b ↦ ?_) ?_
@@ -227,7 +244,7 @@ theorem operationGaugeFactor_eq_of_nearFields_eq (R : SignedPerm (Fin 4)) (s : �
       (hX.dependsOnBonds_stageWeight hL 𝔫) (fun m hm W A A' hA ↦ ?_) R s
       (eqOn_data_of_nearFields_eq hf hf' hX h) fun j hj b hb ↦
         hf'.outerVariables_eq x y j _ b
-          (agreeAt_of_notMem_bondsMeeting (congrArg Prod.snd h) hb))
+          (agreeAt_of_notMem_otherComponentBonds (congrArg Prod.snd h) hb))
     rw [Label.IsSmallOld.stageWeight, Label.IsSmallOld.stageWeight,
       Label.IsSmallOld.stageTestFactor, Label.IsSmallOld.stageTestFactor,
       hX.stageOuterTest_congr hA]
