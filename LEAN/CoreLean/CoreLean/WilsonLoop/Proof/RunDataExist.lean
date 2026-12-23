@@ -180,16 +180,16 @@ backgrounds) and `K_m` are free, and the run data have them. -/
 theorem eventually_isStepNumbers_runData (hL : 28 ≤ L) {r : ℝ} {K : MinimiserConstants G r L}
     {hr : G.IsLogRadius r} {hG : G.LieInput} (hQ : K.IsStepConstants hr hG eMc Q)
     (hC : C.FitsStepConstants eMc Q) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (S : (C.toParameterConstants γ hγ).TubeSetting) (c₀ : DensityConstants S.cubeSystem G)
+    C.EventuallyForallTubeSettings fun _ S ↦ ∀ (c₀ : DensityConstants S.cubeSystem G)
       {Km : ℝ≥0∞}, c₀.HasPreCouplingNumbers K eMc → 1 ≤ Km →
         S.IsRunData (S.runData c₀ Q.O Km hL) ∧
         ∀ x, S.tube.IsHistory S.K S.k x →
           ∀ n < S.k, (S.runData c₀ Q.O Km hL).IsStepNumbers (S.parameterSystem x).coupling n := by
-  filter_upwards [eventually_isStepNumbers hQ hC] with γ h hγ S c₀ Km hc₀ hKm
+  refine (eventually_isStepNumbers hQ hC).mono ?_
+  intro γ hγ S h c₀ Km hc₀ hKm
   have hnum := hc₀.runData Q.O Km hL
   have hR := S.isRunData_runData c₀ (hnum.isStepConstants hQ).isOldTestsConstants hKm hL
-  exact ⟨hR, h hγ S _ hR hnum⟩
+  exact ⟨hR, h _ hR hnum⟩
 
 end PreCouplingConstants
 

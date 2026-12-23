@@ -453,22 +453,21 @@ every order of every history (`RunData.IsStepNumbers`).  The bounds of
 theorem PreCouplingConstants.eventually_isStepNumbers {L : ℕ} {C : PreCouplingConstants L} {rG : ℝ}
     {K : MinimiserConstants G rG L} {hrG : G.IsLogRadius rG} {hG : G.LieInput} {eMc : ℕ}
     {Q : StepConstants} (hQ : K.IsStepConstants hrG hG eMc Q) (hC : C.FitsStepConstants eMc Q) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (S : (C.toParameterConstants γ hγ).TubeSetting) (𝔇 : RunData S.cubeSystem G),
+    C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G),
       S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
         ∀ x, S.tube.IsHistory S.K S.k x →
           ∀ n < S.k, 𝔇.IsStepNumbers (S.parameterSystem x).coupling n := by
   have hρ : 0 < C.A₁ / C.A₀ := div_pos C.A₁_pos C.A₀_pos
   filter_upwards [C.eventually_cascadeThreshold_ref (Q.eventually_isSmallThreshold G hrG.pos
       (zero_lt_one.trans K.one_lt_L) C.κs (C.A₁ / C.A₀)),
-    eventually_le_R 50,
+    (eventually_le_R 50).atConstants C,
     C.eventually_exp_mul_cascadeFactor_le (mul_nonneg (by norm_num : (0 : ℝ) ≤ 12) Q.O.C₁₂_nonneg)
       (div_pos Q.O.δ₂_pos (by norm_num : (0 : ℝ) < 4)) hρ,
     C.eventually_exp_mul_cascadeFactor_le (sq_nonneg Q.B.C₁₃) Q.O.δ₂_pos hρ]
     with γ hδ hR h₁₂ h₁₃ hγ S 𝔇 h𝔇 hnumbers x hx n hn
   have hx₂ := S.log_ref_le_two_mul_M₂_mul_R_succ hn
   refine h𝔇.isStepNumbers hQ hC hnumbers hn (inv_pos.2 (Real.sqrt_pos.2 (hx.pos hn.le)))
-    (hδ hγ S n) (by exact_mod_cast hR (C.toParameterConstants γ hγ) le_rfl S (n + 1)) ?_ ?_
+    (hδ hγ S n) (by exact_mod_cast hR hγ S (n + 1)) ?_ ?_
   · rw [OldTestsConstants.tailBound_eq_mul_exp_neg_mul, ← mul_assoc]
     exact h₁₂ hγ S n _ hx₂
   · rw [mul_assoc Q.O.δ₂]

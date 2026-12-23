@@ -17,8 +17,9 @@ tube, the torus and the order:
   `lem:old-tests`, `prop:boundary-change`, `eq:join-room`).  It holds since
   `R_{n+1} ≥ (log ĝ_{n+1}⁻²)^r ≥ log ĝ_{n+1}⁻² ≥ ½ log ĝ_n⁻²`.
 
-This file proves them for all small `γ`, as statements `∀ᶠ γ in 𝓝[>] 0`, so that several of them are
-combined by `Filter.Eventually.and`.
+`ParameterConstants.EventuallyForallTubeSettings` expresses uniformity in all constants.
+Its method `.atConstants` gives `PreCouplingConstants.EventuallyForallTubeSettings` for fixed
+constants, where `.and` combines bounds and `.elim` uses all the settings at a single coupling.
 
 ## Main statements
 
@@ -78,23 +79,85 @@ theorem eventually_forall_ref {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : 
 
 end Tube
 
-namespace ParameterConstants.TubeSetting
+/-! ### Uniformity in the tube setting ([WL] `app:constants`, stage 6) -/
+
+/-- With the constants `C` fixed before `γ`, every tube setting has property `p` for all small
+`γ > 0` satisfying the coupling conditions of [WL] `eq:gamma-conditions` and `eq:gamma-depth`. -/
+def PreCouplingConstants.EventuallyForallTubeSettings {L : ℕ} (C : PreCouplingConstants L)
+    (p : (PC : ParameterConstants L) → PC.TubeSetting → Prop) : Prop :=
+  ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+    (S : (C.toParameterConstants γ hγ).TubeSetting), p (C.toParameterConstants γ hγ) S
+
+namespace PreCouplingConstants.EventuallyForallTubeSettings
+
+variable {L : ℕ} {C : PreCouplingConstants L}
+  {p q : (PC : ParameterConstants L) → PC.TubeSetting → Prop}
+
+/-- Two bounds hold together at every setting for the same small couplings. -/
+theorem and (hp : C.EventuallyForallTubeSettings p) (hq : C.EventuallyForallTubeSettings q) :
+    C.EventuallyForallTubeSettings fun PC S ↦ p PC S ∧ q PC S := by
+  filter_upwards [hp, hq] with γ h k hγ S using ⟨h hγ S, k hγ S⟩
+
+/-- Use all settings at once, for instance to construct a run family for a given coupling. -/
+theorem elim (hp : C.EventuallyForallTubeSettings p) {r : ∀ γ, C.IsSmallCoupling γ → Prop}
+    (f : ∀ γ (hγ : C.IsSmallCoupling γ), (∀ S, p (C.toParameterConstants γ hγ) S) → r γ hγ) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ hγ : C.IsSmallCoupling γ, r γ hγ :=
+  Filter.Eventually.mono hp fun γ h hγ ↦ f γ hγ (h hγ)
+
+/-- Apply an implication separately at each tube setting. -/
+theorem mono (hp : C.EventuallyForallTubeSettings p)
+    (f : ∀ γ (hγ : C.IsSmallCoupling γ) S, p (C.toParameterConstants γ hγ) S →
+      q (C.toParameterConstants γ hγ) S) : C.EventuallyForallTubeSettings q := by
+  filter_upwards [hp] with γ h hγ S using f γ hγ S (h hγ S)
+
+end PreCouplingConstants.EventuallyForallTubeSettings
+
+namespace ParameterConstants
+
+/-- The uniform form of [WL] `app:constants`, stage 6. One bound on `PC.γ` works for every
+choice of the other constants, including the blocking factor. -/
+def EventuallyForallTubeSettings
+    (p : ∀ {L : ℕ}, (PC : ParameterConstants L) → PC.TubeSetting → Prop) : Prop :=
+  ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃L : ℕ⦄ (PC : ParameterConstants L), PC.γ ≤ γ →
+    ∀ S : PC.TubeSetting, p PC S
+
+namespace EventuallyForallTubeSettings
+
+variable {p q : ∀ {L : ℕ}, (PC : ParameterConstants L) → PC.TubeSetting → Prop}
+
+/-- Combine two bounds uniform in all the constants. -/
+theorem and (hp : EventuallyForallTubeSettings p) (hq : EventuallyForallTubeSettings q) :
+    EventuallyForallTubeSettings fun PC S ↦ p PC S ∧ q PC S := by
+  filter_upwards [hp, hq] with γ h k L PC hγ S using ⟨h PC hγ S, k PC hγ S⟩
+
+/-- Apply an implication uniform in all the constants. -/
+theorem mono (hp : EventuallyForallTubeSettings p)
+    (f : ∀ {L : ℕ} (PC : ParameterConstants L) S, p PC S → q PC S) :
+    EventuallyForallTubeSettings q := by
+  filter_upwards [hp] with γ h L PC hγ S using f PC S (h PC hγ S)
+
+/-- Specialise a uniform bound to constants chosen before `γ`. -/
+theorem atConstants (hp : EventuallyForallTubeSettings p) {L : ℕ} (C : PreCouplingConstants L) :
+    C.EventuallyForallTubeSettings p := by
+  filter_upwards [hp] with γ h hγ S using h _ le_rfl S
+
+end EventuallyForallTubeSettings
+
+namespace TubeSetting
 
 /-! ### Properties of small couplings at the tube settings -/
 
 /-- **A property of all small couplings holds at `ĝ_j` for all tube settings and all small `γ`**
 (`Tube.eventually_forall_ref`). -/
 theorem eventually_forall_ref {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : ℝ), Q g) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃L : ℕ⦄ (PC : ParameterConstants L), PC.γ ≤ γ →
-      ∀ (S : PC.TubeSetting) (j : ℕ), Q (S.ref j) := by
+    EventuallyForallTubeSettings fun _ S ↦ ∀ j : ℕ, Q (S.ref j) := by
   filter_upwards [Tube.eventually_forall_ref hQ] with γ h L PC hγ S j
   exact h hγ S.tube _
 
 /-- **A property of all large logarithms holds at `log ĝ_j⁻²` for all tube settings and all small
 `γ`** (`eventually_forall_ref`), since `log g⁻² → ∞` as `g → 0⁺`. -/
 theorem eventually_forall_log_ref {Q : ℝ → Prop} (hQ : ∀ᶠ y in atTop, Q y) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃L : ℕ⦄ (PC : ParameterConstants L), PC.γ ≤ γ →
-      ∀ (S : PC.TubeSetting) (j : ℕ), Q (Real.log (S.ref j ^ (-2 : ℤ))) :=
+    EventuallyForallTubeSettings fun _ S ↦ ∀ j : ℕ, Q (Real.log (S.ref j ^ (-2 : ℤ))) :=
   eventually_forall_ref (Q := fun g ↦ Q (Real.log (g ^ (-2 : ℤ))))
     ((Real.tendsto_log_zpow_nhdsGT_zero_atTop (by norm_num)).eventually hQ)
 
@@ -104,8 +167,7 @@ theorem eventually_forall_log_ref {Q : ℝ → Prop} (hQ : ∀ᶠ y in atTop, Q 
 property `Q` of all small numbers holds at them (`tendsto_couplingThreshold`); for instance
 `Q x ↔ x ≤ ε` with `ε > 0`. -/
 theorem eventually_couplingThreshold_ref (c p : ℝ) {Q : ℝ → Prop} (hQ : ∀ᶠ x in 𝓝 0, Q x) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃L : ℕ⦄ (PC : ParameterConstants L), PC.γ ≤ γ →
-      ∀ (S : PC.TubeSetting) (j : ℕ), Q (couplingThreshold c p (S.ref j)) :=
+    EventuallyForallTubeSettings fun _ S ↦ ∀ j : ℕ, Q (couplingThreshold c p (S.ref j)) :=
   eventually_forall_ref ((tendsto_couplingThreshold c p).eventually hQ)
 
 /-! ### Large cubes and small tails -/
@@ -113,10 +175,9 @@ theorem eventually_couplingThreshold_ref (c p : ℝ) {Q : ℝ → Prop} (hQ : �
 /-- **The cube sizes `R_j` of all tube settings are large for small `γ`**, since
 `R_j ≥ log ĝ_j⁻²`. -/
 theorem eventually_le_R (a : ℝ) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃L : ℕ⦄ (PC : ParameterConstants L), PC.γ ≤ γ →
-      ∀ (S : PC.TubeSetting) (j : ℕ), a ≤ S.cubeSystem.R j := by
-  filter_upwards [eventually_forall_log_ref (eventually_ge_atTop a)] with γ h L PC hγ S j
-  exact (h PC hγ S j).trans (S.log_ref_le_R j)
+    EventuallyForallTubeSettings fun _ S ↦ ∀ j : ℕ, a ≤ S.cubeSystem.R j := by
+  refine (eventually_forall_log_ref (eventually_ge_atTop a)).mono ?_
+  exact fun _ S h j ↦ (h j).trans (S.log_ref_le_R j)
 
 /-- **A tail `e^{-δ x}` with `x ≥ ½ log ĝ_n⁻²` beats every power of `log ĝ_n⁻²` for small `γ`**: for
 `δ > 0`, `a ≥ 0` and `c > 0`, `a e^{-δ x} (log ĝ_n⁻²)^p ≤ c` for all tube settings, all orders and
@@ -126,8 +187,8 @@ implementation notes).  The exponents of the Core are
 `eq:join-room`) and `x = M R_n` (`eq:join-room`). -/
 theorem eventually_exp_mul_log_rpow_le (p : ℝ) {a δ c : ℝ} (ha : 0 ≤ a) (hδ : 0 < δ)
     (hc : 0 < c) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃L : ℕ⦄ (PC : ParameterConstants L), PC.γ ≤ γ →
-      ∀ (S : PC.TubeSetting) (n : ℕ) (x : ℝ), Real.log (S.ref n ^ (-2 : ℤ)) ≤ 2 * x →
+    EventuallyForallTubeSettings fun _ S ↦ ∀ (n : ℕ) (x : ℝ),
+      Real.log (S.ref n ^ (-2 : ℤ)) ≤ 2 * x →
         a * Real.exp (-(δ * x)) * Real.log (S.ref n ^ (-2 : ℤ)) ^ p ≤ c := by
   have hlim := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero p (δ / 2) (half_pos hδ)).const_mul a
   rw [mul_zero] at hlim
@@ -140,7 +201,9 @@ theorem eventually_exp_mul_log_rpow_le (p : ℝ) {a δ c : ℝ} (ha : 0 ≤ a) (
   gcongr
   linarith
 
-end ParameterConstants.TubeSetting
+end TubeSetting
+
+end ParameterConstants
 
 /-! ### The factor of the cascade, for constants chosen before `γ` -/
 
@@ -188,14 +251,13 @@ theorem admissibleConstants_cascadeFactor {γ : ℝ} (hγ : C.IsSmallCoupling γ
 small numbers holds at `δ̄_j`, which is a threshold with the exponent `p₀ + r_F`
 (`AdmissibleConstants.cascadeThreshold_eq_couplingThreshold`). -/
 theorem eventually_cascadeThreshold_ref {Q : ℝ → Prop} (hQ : ∀ᶠ x in 𝓝 0, Q x) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (S : (C.toParameterConstants γ hγ).TubeSetting) (j : ℕ),
-        Q ((C.toParameterConstants γ hγ).admissibleConstants.cascadeThreshold L S.ref j) := by
-  filter_upwards [ParameterConstants.TubeSetting.eventually_couplingThreshold_ref
-    (C.cascadeCoeff * C.A₀) (C.p₀ + C.cascadeExponent) hQ]
-    with γ h hγ S j
+    C.EventuallyForallTubeSettings fun PC S ↦ ∀ j : ℕ,
+      Q (PC.admissibleConstants.cascadeThreshold L S.ref j) := by
+  refine ((ParameterConstants.TubeSetting.eventually_couplingThreshold_ref
+    (C.cascadeCoeff * C.A₀) (C.p₀ + C.cascadeExponent) hQ).atConstants C).mono ?_
+  intro γ hγ S h j
   rw [AdmissibleConstants.cascadeThreshold_eq_couplingThreshold (S.ref_pos j) (S.ref_lt_one j)]
-  exact h _ le_rfl S j
+  exact h j
 
 /-- **A tail `e^{-δ x}` with `x ≥ ½ log ĝ_n⁻²` beats the factor of the cascade for small `γ`** (Core
 `lem:old-tests` and `prop:boundary-change` with `ε̂ = δ̄_n`, `eq:join-room`), for the tube settings
@@ -203,14 +265,14 @@ of constants chosen before `γ`: for `δ > 0`, `a ≥ 0` and `c > 0`,
 `a e^{-δ x} 2^{7+r} L² (log ĝ_n⁻²)^{r_F} ≤ c`
 (`ParameterConstants.TubeSetting.eventually_exp_mul_log_rpow_le` with `p = r_F`). -/
 theorem eventually_exp_mul_cascadeFactor_le {a δ c : ℝ} (ha : 0 ≤ a) (hδ : 0 < δ) (hc : 0 < c) :
-    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (S : (C.toParameterConstants γ hγ).TubeSetting) (n : ℕ) (x : ℝ),
-        Real.log (S.ref n ^ (-2 : ℤ)) ≤ 2 * x → a * Real.exp (-(δ * x)) *
-          (C.toParameterConstants γ hγ).admissibleConstants.cascadeFactor L S.ref n ≤ c := by
-  filter_upwards [ParameterConstants.TubeSetting.eventually_exp_mul_log_rpow_le
+    C.EventuallyForallTubeSettings fun PC S ↦ ∀ (n : ℕ) (x : ℝ),
+      Real.log (S.ref n ^ (-2 : ℤ)) ≤ 2 * x → a * Real.exp (-(δ * x)) *
+        PC.admissibleConstants.cascadeFactor L S.ref n ≤ c := by
+  refine ((ParameterConstants.TubeSetting.eventually_exp_mul_log_rpow_le
     C.cascadeExponent (a := a * C.cascadeCoeff)
-    (mul_nonneg ha (zero_le_one.trans C.one_le_cascadeCoeff)) hδ hc] with γ h hγ S n x hx
-  refine le_of_eq_of_le ?_ (h _ le_rfl S n x hx)
+    (mul_nonneg ha (zero_le_one.trans C.one_le_cascadeCoeff)) hδ hc).atConstants C).mono ?_
+  intro γ hγ S h n x hx
+  refine le_of_eq_of_le ?_ (h n x hx)
   rw [admissibleConstants_cascadeFactor]
   ring
 
