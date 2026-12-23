@@ -1,8 +1,11 @@
+import CoreLean.P3B2
 import CoreLean.RetainedCriticalSliceDerivative
 import CoreLean.RetainedLandauOperatorsMinimiser
 import CoreLean.RetainedUnitLatticeLandau
+import CoreLean.ZoneOrbit
 import CoreLean.WilsonLoop.Core.DataActionBracket
 import CoreLean.WilsonLoop.Core.DataActionGradient
+import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 
 /-!
 # The expansion of the least action in the layer data
@@ -12,11 +15,14 @@ import CoreLean.WilsonLoop.Core.DataActionGradient
 * `dataActionForm_eq_precision_sub` identifies the bracket of Core `eq:data-expansion`
   with the quadratic part of the retained functional on the Dirichlet lift.
 * `dataAction_expansion` gives Core `lem:data-action`(iii) from the linearised path.
-* `constraintField_single_layer` and `constraintField_top_layer` compute the constraint
-  using `def:constraint-field`. A change at scale `j` may enter the endpoint factors
-  at scale `j + 1`. The remark after the definition only evaluates rows at scale `j`.
-* `dataAction_top_layer` reduces the case of `lem:free-hessian` to the uniform chart
-  selection `exists_supported_dataActionSlices` (open).
+* `constraintField_of_vanishesOnNextBlocks` computes the constraint on all rows.
+* `constraintField_next_layer_ne_zero` gives a counterexample without the block condition.
+* `dataAction_all_layers` reduces the expansion to the supported chart selection
+  `exists_supported_dataActionSlices`. The top layer gives `dataAction_top_layer`.
+
+The remark after Core `def:constraint-field` overlooks the dependence of
+`eq:block-mean-factor` on the preceding layer. We exclude changes inside the
+exterior endpoint blocks, a vacuous restriction in `lem:free-hessian`.
 
 ## Implementation notes
 
@@ -126,8 +132,9 @@ private theorem quadratic_remainder (T : Module.End ℂ Forms) {A K : ℝ → Fo
 variable (hG Ω U) in
 /-- The input from the critical configuration and the first fixed point in the proof of
 Core `lem:data-action`(iii). The path is the *linearised* field `A'_t`. Only a first-order
-bound is required of it. The fixed-point equation gives the order-two improvement. -/
-structure DataActionSlice (φ : Rows → Forms) (δ μ : Rows) : Prop where
+bound is required of it. The lift takes the actual constraint curve `b`, which may
+have a quadratic term as in `eq:outer-hessian`. -/
+structure DataActionSlice (φ : Rows → Forms) (δ : Rows) (b : ℝ → Rows) : Prop where
   /-- The inner Dirichlet domain is wide, as in `thm:support`. -/
   wide : S.IsWide Ω
   /-- The collar in `eq:separation` keeps the lift zero off the retained rows. -/
@@ -142,14 +149,14 @@ structure DataActionSlice (φ : Rows → Forms) (δ μ : Rows) : Prop where
   path : ∃ (a : ℝ) (D : Forms → retainedLayerBonds S Ω → Mat) (A : ℝ → Lie),
     let f (X : Lie) := retainedPotentialPi hG Ω U J₀ D X.val
     let F := retainedFluctuationCovariance hG Ω U J₀
-    let H := dirichletH1 hG Ω U J₀ μ
+    let H := dirichletH1 hG Ω U J₀
     0 < a ∧ RetainedFunctionalAtBackground hG Ω U J₀ a D ∧
     RetainedPotentialProperties hG a f ∧ Order A 1 ∧
     ∀ᶠ t in 𝓝 (0 : ℝ),
       piF1 hG (S.ef ⁻¹' Ω) (A t).val = (A t).val ∧
       landauValueNorm (fun _ ↦ 1) (-1) (A t).val ≤ a ∧
       retainedFunctionalGauge hG Ω U (A t).val = 0 ∧
-      (A t).val = -F J₀ - F (retainedPotentialGradient hG f (A t)) + (t : ℂ) • H ∧
+      (A t).val = -F J₀ - F (retainedPotentialGradient hG f (A t)) + H (b t) ∧
       φ (t • δ) = (A t).val - retainedLinearisingHpi hG Ω U J₀ (D (A t).val)
 
 variable {W : Set (Site (SequenceAverages.N0 S))}
@@ -178,8 +185,8 @@ private theorem dataAction_of_inner
 /-- **Expansion along a data line** (Core `lem:data-action`(iii), `eq:data-expansion`)
 from the supported slice. The condition on the plaquettes says that every plaquette
 meeting a bond of the inner domain lies in the physical support. -/
-theorem dataAction_expansion {δ μ : Rows}
-    (h : DataActionSlice hG Ω U φ δ μ)
+theorem dataAction_expansion {δ μ : Rows} {b : ℝ → Rows}
+    (h : DataActionSlice hG Ω U φ δ b) (hb : ∀ᶠ t : ℝ in 𝓝 0, b t = t • μ)
     (hW : ∀ i j x, ¬PlaqIn W i j x → ∀ b ∈ supportPlaquetteLinks S i j x,
       b.2 ∉ bondsOf (S.ef ⁻¹' Ω) b.1)
     (hμ : ∀ c, μ c ∈ G.lieC) (hs : ∀ c ∉ retainedLayerBonds S Ω, μ c = 0) :
@@ -207,13 +214,14 @@ theorem dataAction_expansion {δ μ : Rows}
     exact ⟨C, r, hc, hr, hA⟩
   have hrem := (quadratic_remainder (T - Qop) hX hK H).add hV
   obtain ⟨C, r, hc, hr, hbound⟩ := hrem
-  obtain ⟨s, hs₀, hball⟩ := Metric.mem_nhds_iff.mp hpath
+  obtain ⟨s, hs₀, hball⟩ := Metric.mem_nhds_iff.mp (hpath.and hb)
   refine ⟨C, min r s, hc, lt_min hr hs₀, fun t ht ↦ ?_⟩
-  obtain ⟨hp, hn, hg, ht', hφ⟩ := hball (mem_ball_zero_iff.mpr (lt_min_iff.mp ht).2)
+  obtain ⟨⟨hp, hn, hg, ht', hφ⟩, hbt⟩ :=
+    hball (mem_ball_zero_iff.mpr (lt_min_iff.mp ht).2)
   have hφp : piF1 hG (S.ef ⁻¹' Ω) (φ (t • δ)) = φ (t • δ) := by
     rw [hφ, map_sub, hp, retainedDivergence_Hpi_supported]
   have hAt : (A t).val = K t + (t : ℂ) • H := by
-    rw [ht', h.critical, neg_zero, zero_sub]
+    rw [ht', h.critical, neg_zero, zero_sub, hbt, ← Complex.coe_smul, map_smul]
   have hact := retainedCritical_slice_action_expansion_on_domain hG Ω U D hf (A t) hp hn hg
   dsimp only at hact ⊢
   rw [dataAction_of_inner hW hφp, hφ, hact, hform]
@@ -271,62 +279,59 @@ def IsDataActionDirection (G : GaugeGroup N) (Ω : Set (Tor (ellT S.L S.mT))) (j
   (∀ c, δ c ∈ G.lie) ∧ ∀ c, δ c ≠ 0 → c.scale = j ∧ c ∈ retainedLayerBonds S Ω ∧
     c.val.2.1 ∈ S.Γ j ∧ S.bend j c.val.2.1 c.val.2.2 ∈ S.Γ j
 
-/-- The first fixed-point path on linear constraint lines (Core `thm:critical`,
+open RetainedGauge MultiscaleAverages AxialReference
+
+/-- The direction vanishes on the layer bonds read by the endpoint factors of
+the next layer (Core `eq:block-mean-factor`). At an interior endpoint the factor
+is one, and off the layer the configuration is extended by one. -/
+def VanishesOnNextBlocks (j : ℕ) (δ : Rows) : Prop :=
+  ∀ c : LBond S, c.scale = j + 1 → ∀ y,
+    y = c.val.2.1 ∨ y = S.bend (j + 1) c.val.2.1 c.val.2.2 → y ∉ S.Ω (j + 1) →
+    let z := up (hS S) S.mT S.k j (crd S (j + 1) y)
+    ∀ i x, Bm z (hS S) x → Bm z (hS S) (x + unit _ i) →
+    ∀ h : IsLayerBond S (j, levelPoint S j x, i), δ ⟨_, h⟩ = 0
+
+omit [NeZero N] in
+/-- No endpoint of a higher layer reads the top layer. -/
+theorem vanishesOnNextBlocks_top (δ : Rows) : VanishesOnNextBlocks S.k δ := by
+  intro c hc
+  exact (Nat.ne_of_lt (Nat.lt_succ_of_le c.2.1) hc).elim
+
+/-- The first fixed-point path along inner data lines (Core `thm:critical`,
 `lem:data-action`(iii)), with the principal reconstruction on the same chart.
 The latter retains the complex constraint ball of `thm:background-field`, since
 the real paths alone give no reconstruction on that ball. -/
 def DataActionSlices (hG : G.LieInput) (Ccf : ℝ) : RetainedSupportInnerChartProperty hG :=
   fun T Ω U V D F r ↦
     RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V D F r ∧
-    ∀ j δ, IsDataActionDirection (S := T) G Ω j δ →
-      (∀ᶠ t : ℝ in 𝓝 0, RetainedGauge.constraintField T .mean
-        (retainedBackgroundMovedData V (t • δ)) V = t • ((sp T.L T.k j)⁻¹ • δ)) →
-      DataActionSlice hG Ω U (retainedSupportedComparisonSolution hG Ω U V D F)
-        δ ((sp T.L T.k j)⁻¹ • δ)
+    ∀ δ, (∀ c, δ c ∈ G.lie) → (∀ c ∉ retainedLayerBonds T Ω, δ c = 0) →
+      DataActionSlice hG Ω U (retainedSupportedComparisonSolution hG Ω U V D F) δ
+        (fun t ↦ RetainedGauge.constraintField T .mean
+          (retainedBackgroundMovedData V (t • δ)) V)
 
-/-- Core `eq:data-expansion` on a set of layers. The statement in `lem:data-action`(iii)
-takes all layers. The application to `lem:free-hessian` takes the last layer.
-We keep the principal reconstruction so that the same chart still gives the
-complex-ball conclusion of `RetainedVariationalProblemOnSupportAt.exists_dataAction`. -/
-def DataActionExpansionOn (hG : G.LieInput) (R₁ : ℕ) (layers : SeqDom → Set ℕ) (Ccf : ℝ) :
+/-- Core `eq:data-expansion` along a single direction. -/
+def HasDataActionExpansion (hG : G.LieInput) (W : Set (Site (SequenceAverages.N0 S)))
+    (Ω : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S))
+    (φ : Rows → Forms) (j : ℕ) (δ : Rows) : Prop :=
+  let μ := (sp S.L S.k j)⁻¹ • δ
+  let J := current (aC S) hG U
+  Order (fun t : ℝ ↦ dataAction W U φ (t • δ) -
+    ((t : ℂ) * pairForm1 (aC S) (dirichletH1 hG Ω U J μ) J +
+      (t : ℂ) ^ 2 / 2 * dataActionForm hG Ω U J μ)) 3
+
+/-- Core `lem:data-action`(iii) on a support with inner domain `Ω`. The remark
+after `def:constraint-field` requires a qualification because `eq:block-mean-factor`
+can read the varied bonds at exterior endpoints of the next layer. We keep the
+principal reconstruction so the chart also gives the complex-ball conclusion
+of `RetainedVariationalProblemOnSupportAt.exists_dataAction`. -/
+def DataActionExpansionOn (hG : G.LieInput) (R₁ : ℕ) (Ccf : ℝ) :
     RetainedSupportInnerChartProperty hG :=
   fun T Ω U V D F r ↦
     RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V D F r ∧
     ∀ (Z : Set (Tor (ellT T.L T.mT))) (hΩ : T.IsWide Ω), Ω = retainedSupportInner T T.mM R₁ Z →
-    ∀ j ∈ layers T, ∀ δ, IsDataActionDirection (S := T) G Ω j δ →
-      let μ := (sp T.L T.k j)⁻¹ • δ
-      let J := current (aC T) hG U
-      let W := T.ef ⁻¹' Z
-      let φ := retainedSupportMovedForm hG W Ω hΩ U V D F
-      Order (fun t : ℝ ↦ dataAction W U φ (t • δ) -
-        ((t : ℂ) * pairForm1 (aC T) (dirichletH1 hG Ω U J μ) J +
-          (t : ℂ) ^ 2 / 2 * dataActionForm hG Ω U J μ)) 3
-
-/-- Transfer the expansion from the inner chart to the supported move. On an inner
-line the explicit exterior part vanishes identically (Core `thm:support`). -/
-theorem DataActionSlices.expansionOn {Ccf : ℝ} {V : LBond S → Matˣ}
-    {D : Forms → retainedLayerBonds S Ω → Mat} {F : Lie → Forms} {r : ℝ}
-    (h : DataActionSlices hG Ccf S Ω U V D F r) (R₁ : ℕ) {layers : SeqDom → Set ℕ}
-    (hl : ∀ j ∈ layers S, ∀ δ, IsDataActionDirection G Ω j δ →
-      ∀ᶠ t : ℝ in 𝓝 0, RetainedGauge.constraintField S .mean
-        (retainedBackgroundMovedData V (t • δ)) V = t • ((sp S.L S.k j)⁻¹ • δ)) :
-    DataActionExpansionOn hG R₁ layers Ccf S Ω U V D F r := by
-  refine ⟨h.1, ?_⟩
-  intro Z hΩ he j hj δ hδ μ J W φ
-  have hzero (c) (hc : c ∉ retainedLayerBonds S Ω) : δ c = 0 :=
-    by_contra fun hn ↦ hc (hδ.2 c hn).2.1
-  have hμ (c) : μ c ∈ G.lieC := by
-    rw [show μ = (sp S.L S.k j)⁻¹ • δ from rfl, Pi.smul_apply, ← Complex.coe_smul]
-    exact G.ofReal_smul_mem_lieC (GaugeGroup.lie_subset_lieC (hδ.1 c)) _
-  have hs (c) (hc : c ∉ retainedLayerBonds S Ω) : μ c = 0 := by
-    simp [μ, hzero c hc]
-  have heq (t : ℝ) : φ (t • δ) = retainedSupportedComparisonSolution hG Ω U V D F (t • δ) :=
-    retained_support_moved_form_of_inner_data hG W Ω hΩ U V D F _ fun c hc ↦ by
-      simp [hzero c hc.2]
-  simp only [dataAction, heq]
-  exact dataAction_expansion (h.2 j δ hδ (hl j hj δ hδ)) (off_inner he) hμ hs
-
-open RetainedGauge
+    ∀ j δ, IsDataActionDirection (S := T) G Ω j δ → VanishesOnNextBlocks j δ →
+      HasDataActionExpansion hG (T.ef ⁻¹' Z) Ω U
+        (retainedSupportMovedForm hG (T.ef ⁻¹' Z) Ω hΩ U V D F) j δ
 
 /-- The constraint for a change in a single layer (Core `def:constraint-field`,
 `lem:data-action`(iii)), away from the following layer. Only the following layer can
@@ -360,21 +365,193 @@ theorem constraintField_single_layer {j : ℕ} {X : Rows}
     rfl
   · rw [hX c hj, smul_zero, smul_zero, smul_zero]
 
+omit [NeZero N] in
+open BlockPaths RelativeAverage in
+open scoped Classical in
+private theorem next_factor {j : ℕ} {δ : Rows} (c : LBond S) (ho : c.val.2.1 ∉ S.Ω (j + 1))
+    (p : Pts (hS S)) (X : Mat) :
+    ∀ {z v : Site (nn (hS S) S.mT S.k j)},
+    z = up (hS S) S.mT S.k j (crd S (j + 1) c.val.2.1) →
+    v = ofs z (offP (hS S) p) → z ≠ v →
+    (∀ i u, (if h : IsLayerBond S (j, levelPoint S j u, i) then δ ⟨_, h⟩ else 0) =
+      (if u = v then X else 0) - (if u + unit _ i = v then X else 0)) →
+    j < S.k → ∀ t : ℝ, ‖-(Complex.I • (t • X))‖ < Real.log 2 →
+    constraintFactor S .mean (retainedBackgroundMovedData 1 (t • δ)) 1 (j + 1)
+      c.val.2.1 = expU (-(((S.L : ℂ) ^ 4)⁻¹ • (Complex.I • (t • X)))) := by
+  rintro _ _ rfl rfl hz hgrad hj t ht
+  set z := up (hS S) S.mT S.k j (crd S (j + 1) c.val.2.1)
+  set v := ofs z (offP (hS S) p)
+  let Y (t : ℝ) := Complex.I • (t • X)
+  let g (u : Site (nn (hS S) S.mT S.k j)) : Matˣ := if u = v then expU (Y t) else 1
+  have he : expU (0 : Mat) = 1 := Units.ext (by simp)
+  have hbase : layerConfig S (1 : LBond S → Matˣ) j = oneC := by
+    exact layerConfig_one S j
+  have hmove : layerConfig S (retainedBackgroundMovedData 1 (t • δ)) j = oneC.gauge g := by
+    funext i u
+    trans expU (Complex.I • (t • (if h : IsLayerBond S (j, levelPoint S j u, i)
+      then δ ⟨_, h⟩ else 0)))
+    · by_cases h : IsLayerBond S (j, levelPoint S j u, i)
+      · simp only [layerConfig, dite_eq_left h, retainedBackgroundMovedData]
+        exact mul_one _
+      · simp [layerConfig, h, he]
+    rw [hgrad]
+    simp only [Config.gauge, g, oneC, Y]
+    split <;> split <;>
+      simp only [sub_self, sub_zero, zero_sub, smul_zero, smul_neg,
+        RetainedSmallField.expU_neg, he, mul_one, _root_.inv_one, one_mul, mul_inv_cancel]
+  have hd : BlockTransportGaugeDomain .mean (oneC (N := N)) g z (hS S) :=
+    ⟨fun A ↦ by simp [g, hz]; linarith [norm_nonneg A],
+     fun x i ↦ by rw [WalkFamilies.expsG_oneC]; simp⟩
+  simp only [constraintFactor, ite_eq_right ho, expMeanLog, hmove, hbase]
+  have hg (x) := blockTransport_gauge .mean oneC g z (hS S) x hd
+  unfold z at hg
+  simp only [hg]
+  simp only [blockTransport, trans_oneC, mul_one, _root_.inv_one]
+  have hg₀ : g z = 1 := ite_eq_right hz
+  unfold z at hg₀
+  simp only [hg₀, one_mul]
+  rw [Finset.sum_eq_single p]
+  · have hp : ofs z (offP (hS S) p) = v := rfl
+    unfold z at hp
+    simp only [g, hp, ↓reduceIte, ← RetainedSmallField.expU_neg, expU_val]
+    unfold Y
+    rw [LogM_exp ht, smul_neg]
+  · intro x _ hx
+    have hv : ofs z (offP (hS S) x) ≠ v := fun h ↦
+      hx (ofs_offP_injective hj (crd S (j + 1) c.val.2.1) h)
+    unfold z at hv
+    simp [g, hv, LogM_one]
+  · simp
+
+open BlockPaths RelativeAverage in
+open scoped Classical in
+/-- A counterexample to the remark after Core `def:constraint-field`. At the
+identity take the gradient of a potential supported at one noncentral site of
+the exterior block. Its transports change only there, so the mean logarithm
+has a single nonzero summand. The next row changes even for arbitrarily small
+real moves. The gradient hypothesis uses extension by zero off the layer.
+
+Take `L = 5`, `k = 1`, the full support and the cube `Ω₁ = [-12.5,12.5]⁴` on a torus
+of period `2 · 5⁵`, with the bond from `-13 e₀` to `-12 e₀`. The vertex
+`v = -13 e₀ + e₁/5` lies in the exterior block with all its neighbours in `Γ₀`,
+so one can take the gradient of a scalar potential there for `U(1)`. -/
+theorem constraintField_next_layer_ne_zero {j : ℕ} {δ : Rows}
+    (hδ : IsDataActionDirection G Ω j δ) (c : LBond S) (hc : c.scale = j + 1)
+    (ho : c.val.2.1 ∉ S.Ω (j + 1)) (hi : S.bend (j + 1) c.val.2.1 c.val.2.2 ∈ S.Ω (j + 1))
+    (p : Pts (hS S)) {X : Mat} (hX : X ≠ 0) :
+    ∀ {z v : Site (nn (hS S) S.mT S.k j)},
+    z = up (hS S) S.mT S.k j (crd S (j + 1) c.val.2.1) →
+    v = ofs z (offP (hS S) p) → z ≠ v →
+    (∀ i u, (if h : IsLayerBond S (j, levelPoint S j u, i) then δ ⟨_, h⟩ else 0) =
+      (if u = v then X else 0) - (if u + unit _ i = v then X else 0)) →
+    ∀ᶠ t : ℝ in 𝓝 0, t ≠ 0 →
+      constraintField S .mean (retainedBackgroundMovedData 1 (t • δ)) 1 c ≠ 0 := by
+  intro z v hcentre hsite hz hgrad
+  let a := ((S.L : ℂ) ^ 4)⁻¹
+  have hsmall (A : Mat) : ∀ᶠ t : ℝ in 𝓝 0, ‖t • A‖ < Real.log 2 := by
+    have hf : ContinuousAt (fun t : ℝ ↦ ‖t • A‖) 0 := by fun_prop
+    exact hf.eventually (gt_mem_nhds (by simpa using Real.log_pos (by norm_num :
+      (1 : ℝ) < 2)))
+  filter_upwards [hsmall (-(Complex.I • X)), hsmall (a • Complex.I • X)] with t ht ha
+  intro ht₀
+  rw [smul_neg, smul_comm t Complex.I] at ht
+  rw [smul_comm t a, smul_comm t Complex.I] at ha
+  have he : expU (0 : Mat) = 1 := Units.ext (by simp)
+  have hm := next_factor c ho p X hcentre hsite hz hgrad (show j < S.k by
+    have : c.scale ≤ S.k := c.2.1
+    omega) t ht
+  have hzero : δ c = 0 := by_contra fun h ↦ by have := (hδ.2 c h).1; omega
+  have hmov : retainedBackgroundMovedData 1 (t • δ) c = 1 := by
+    change expU (Complex.I • (t • δ c)) * (1 : Matˣ) = 1
+    rw [hzero, smul_zero, smul_zero, he, mul_one]
+  rw [constraintField, hc, hm, hmov]
+  change _ • LogM (((_ : Matˣ) * _ * _ * (1 : Matˣ)⁻¹ : Matˣ) : Mat) ≠ 0
+  simp only [constraintFactor, ite_eq_left hi, RetainedSmallField.expU_neg, inv_inv,
+    _root_.inv_one, mul_one, expU_val]
+  rw [LogM_exp ha]
+  exact smul_ne_zero (inv_ne_zero (mul_ne_zero Complex.I_ne_zero
+    (Complex.ofReal_ne_zero.mpr c.ac_pos.ne'))) (smul_ne_zero
+      (inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.mpr S.Lpos.ne')))
+      (smul_ne_zero Complex.I_ne_zero (smul_ne_zero ht₀ hX)))
+
+/-- With no variation in exterior endpoint blocks the constraint is linear on
+every row, including the next layer (Core `eq:constraint-field`). -/
+theorem constraintField_of_vanishesOnNextBlocks {j : ℕ} {δ : Rows}
+    (hδ : IsDataActionDirection G Ω j δ) (hb : VanishesOnNextBlocks j δ) (V : LBond S → Matˣ) :
+    ∀ᶠ t : ℝ in 𝓝 0, constraintField S .mean (retainedBackgroundMovedData V (t • δ)) V =
+      t • ((sp S.L S.k j)⁻¹ • δ) := by
+  have ht : ContinuousAt (fun t : ℝ ↦ ‖t • δ‖) 0 := by fun_prop
+  filter_upwards [ht.eventually (gt_mem_nhds (a := Real.log 2)
+    (by simpa using Real.log_pos (by norm_num : (1 : ℝ) < 2)))] with t hsmall
+  have hs (c : LBond S) (hc : c.scale ≠ j) : (t • δ) c = 0 := by
+    have hz : δ c = 0 := by_contra fun h ↦ hc (hδ.2 c h).1
+    simp [hz]
+  rw [smul_comm]
+  funext c
+  by_cases hc : c.scale = j + 1
+  · have hsize := RetainedInteriorAveragesStep.level_size S
+      (show j < S.k from by have : c.scale ≤ S.k := c.2.1; omega)
+    have he : expU (0 : Mat) = 1 := Units.ext (by simp)
+    have hm (y) (hy : y = c.val.2.1 ∨ y = S.bend (j + 1) c.val.2.1 c.val.2.2) :
+        constraintFactor S .mean (retainedBackgroundMovedData V (t • δ)) V (j + 1) y = 1 := by
+      by_cases hi : y ∈ S.Ω (j + 1)
+      · simp [constraintFactor, hi]
+      let z := up (hS S) S.mT S.k j (crd S (j + 1) y)
+      have hl (x) : blockTransport .mean (layerConfig S (retainedBackgroundMovedData V
+          (t • δ)) j) z (hS S) x = blockTransport .mean (layerConfig S V j) z (hS S) x := by
+        refine blockTransport_congr_on_block _ (by omega) ?_ x
+        intro i u hu hv
+        simp only [layerConfig]
+        split
+        · next h =>
+            have hz : (t • δ) ⟨_, h⟩ = 0 := by
+              change t • δ ⟨_, h⟩ = 0
+              rw [hb c hc y hy hi i u hu hv h, smul_zero]
+            change expU (Complex.I • (t • δ) ⟨_, h⟩) * V ⟨_, h⟩ = V ⟨_, h⟩
+            rw [hz, smul_zero, he, one_mul]
+        · rfl
+      unfold z at hl
+      simp only [constraintFactor, ite_eq_right hi, hl, mul_inv_cancel]
+      simp [expMeanLog, LogM_one, he]
+    rw [constraintField, hc, hm _ (.inl rfl), hm _ (.inr rfl), Pi.smul_apply,
+      retainedBackgroundMovedData, hs c (by omega)]
+    simp [he, LogM_one]
+  · exact constraintField_single_layer hs hsmall V c hc
+
 /-- Core `eq:constraint-field` on the last layer, as used in the minimal sequence in
 `lem:free-hessian`. Here there is no following layer. -/
 theorem constraintField_top_layer {δ : Rows} (hδ : IsDataActionDirection G Ω S.k δ)
     (V : LBond S → Matˣ) :
     ∀ᶠ t : ℝ in 𝓝 0, constraintField S .mean (retainedBackgroundMovedData V (t • δ)) V =
-      t • ((sp S.L S.k S.k)⁻¹ • δ) := by
-  have ht : ContinuousAt (fun t : ℝ ↦ ‖t • δ‖) 0 := by fun_prop
-  filter_upwards [ht.eventually (gt_mem_nhds (a := Real.log 2)
-    (by simpa using Real.log_pos (by norm_num : (1 : ℝ) < 2)))] with t hsmall
-  have hs (c : LBond S) (hc : c.scale ≠ S.k) : (t • δ) c = 0 := by
-    have hz : δ c = 0 := by_contra fun h ↦ hc (hδ.2 c h).1
-    simp [hz]
-  rw [smul_comm]
-  funext c
-  exact constraintField_single_layer hs hsmall V c (Nat.ne_of_lt (Nat.lt_succ_of_le c.2.1))
+      t • ((sp S.L S.k S.k)⁻¹ • δ) :=
+  constraintField_of_vanishesOnNextBlocks hδ (vanishesOnNextBlocks_top δ) V
+
+/-- Transfer the expansion from the inner chart to the supported move. On an inner
+line the explicit exterior part vanishes identically (Core `thm:support`). -/
+theorem DataActionSlices.expansionOn {Ccf : ℝ} {V : LBond S → Matˣ}
+    {D : Forms → retainedLayerBonds S Ω → Mat} {F : Lie → Forms} {r : ℝ}
+    (h : DataActionSlices hG Ccf S Ω U V D F r) (R₁ : ℕ) :
+    DataActionExpansionOn hG R₁ Ccf S Ω U V D F r := by
+  refine ⟨h.1, ?_⟩
+  intro Z hΩ he j δ hδ hb
+  unfold HasDataActionExpansion
+  intro μ J
+  let W := S.ef ⁻¹' Z
+  let φ := retainedSupportMovedForm hG W Ω hΩ U V D F
+  have hzero (c) (hc : c ∉ retainedLayerBonds S Ω) : δ c = 0 :=
+    by_contra fun hn ↦ hc (hδ.2 c hn).2.1
+  have hμ (c) : μ c ∈ G.lieC := by
+    rw [show μ = (sp S.L S.k j)⁻¹ • δ from rfl, Pi.smul_apply, ← Complex.coe_smul]
+    exact G.ofReal_smul_mem_lieC (GaugeGroup.lie_subset_lieC (hδ.1 c)) _
+  have hs (c) (hc : c ∉ retainedLayerBonds S Ω) : μ c = 0 := by
+    simp [μ, hzero c hc]
+  have heq (t : ℝ) : φ (t • δ) = retainedSupportedComparisonSolution hG Ω U V D F (t • δ) :=
+    retained_support_moved_form_of_inner_data hG W Ω hΩ U V D F _ fun c hc ↦ by
+      simp [hzero c hc.2]
+  unfold φ W at heq
+  simp only [dataAction, heq]
+  exact dataAction_expansion (h.2 δ hδ.1 hzero) (constraintField_of_vanishesOnNextBlocks hδ hb V)
+    (off_inner he) hμ hs
 
 /-! ### Uniform choice of the chart -/
 
@@ -384,8 +561,7 @@ variable [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 `thm:support`. Retain the first fixed-point equation, the Landau operators and the
 functional from the construction of the supported chart on the same grid. Upstream's
 `RetainedSupportInnerPrincipalReconstruction` only records equality to the reconstruction
-for some function `F₁`. Here the constraint is required to be linear along the line.
-No assertion about block factors on the next layer is needed for this selection. -/
+for some function `F₁`. Here we retain the equation along the actual constraint curve. -/
 theorem exists_supported_dataActionSlices (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ Cd Cd' δMax Ccf : ℝ),
       2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
@@ -396,30 +572,41 @@ theorem exists_supported_dataActionSlices (hG : G.LieInput) {L : ℕ} (hL : 3 �
         (DataActionSlices hG Ccf) := by
   sorry
 
-/-- The joint conclusion of Core `lem:data-action` on the top layer, the case in
-`lem:free-hessian` and `prop:free-data`. Only the expansion requires the chart selection
-above. Parts (i) and (ii) alone are `RetainedVariationalProblemOnSupportAt.exists_dataAction`.
-For lower layers `constraintField_single_layer` leaves open the effect on layer `j+1`. -/
-theorem dataAction_top_layer (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
+/-- Core `lem:data-action` with `eq:data-expansion` on every layer. We qualify the
+remark after `def:constraint-field` by excluding variations in the exterior endpoint
+blocks of `eq:block-mean-factor`, which could otherwise change the next layer.
+With the operator grid fixed, the cutoff can absorb `(M_c + 1) α ≤ a₅`. -/
+theorem dataAction_all_layers (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ : ℝ),
       2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
       0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 2 * B₃ * aV1 ≤ aV0 ∧
       RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ (3 / 4) ∧
-      DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ (3 / 4)
-        (DataActionExpansionOn hG R₁ (fun S ↦ {S.k})) := by
+      DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ (3 / 4) (DataActionExpansionOn hG R₁) := by
   obtain ⟨m, R₁, R₂, ρ, c, B, a₀, a₁, B₃, Cd, Cd', δMax, Ccf, hm, h₁, h₂, h₃,
     ha₀, ha₁, hb, hsmall, h, hd, hd', hclosed⟩ := exists_supported_dataActionSlices hG hL
   refine ⟨m, R₁, R₂, ρ, c, B, a₀, a₁, B₃, hm, h₁, h₂, h₃, ha₀, ha₁, hb, hsmall, h, ?_⟩
   apply h.exists_dataAction_of_closedChart (by omega) (by omega) (zero_le_one.trans hb)
     (Ccf := Ccf) (δMax := δMax) hd hd'
-  obtain ⟨ac, r, C, b, b', d, p, hac, hac', hr, hb, hb', hc, hd, hd', hchart⟩ := hclosed
-  refine ⟨ac, r, C, b, b', d, p, hac, hac', hr, hb, hb', hc, hd, hd', ?_⟩
-  intro S hSL hm hM hR hp hw W hW T Ω Wf ε hε hεs V U hV hReg hMin U'
-  obtain ⟨ht, hΩ, D, F, hmove, hi, hslice, hreal⟩ :=
-    hchart S hSL hm hM hR hp hw W hW ε hε hεs V U hV hReg hMin
-  refine ⟨ht, hΩ, D, F, hmove, hi, hslice.expansionOn R₁ ?_, hreal⟩
-  intro j hj δ hδ
-  obtain rfl : j = T.k := hj
-  exact constraintField_top_layer hδ V
+  unfold RetainedSupportMovedClosedChartAtScales at hclosed ⊢
+  gconvert hclosed
+  exact this.expansionOn R₁
+
+/-- At the top layer the block condition drops out, as in Core `lem:free-hessian`. -/
+theorem dataAction_top_layer (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ : ℝ),
+      2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
+      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 2 * B₃ * aV1 ≤ aV0 ∧
+      RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ (3 / 4) ∧
+      DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ (3 / 4) fun Ccf T Ω U V D F r ↦
+        RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V D F r ∧
+        ∀ (Z : Set (Tor (ellT T.L T.mT))) (hΩ : T.IsWide Ω), Ω = retainedSupportInner T T.mM R₁ Z →
+        ∀ δ, IsDataActionDirection (S := T) G Ω T.k δ →
+          HasDataActionExpansion hG (T.ef ⁻¹' Z) Ω U
+            (retainedSupportMovedForm hG (T.ef ⁻¹' Z) Ω hΩ U V D F) T.k δ := by
+  have hall := dataAction_all_layers hG hL
+  unfold DataActionOnSupports at hall ⊢
+  gconvert hall
+  exact ⟨this.1, fun Z hw he δ hδ ↦
+    this.2 Z hw he _ δ hδ (vanishesOnNextBlocks_top δ)⟩
 
 end CoreLean.RetainedVariational

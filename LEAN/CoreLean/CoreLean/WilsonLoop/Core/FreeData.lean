@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxPoincare
+import CoreLean.WilsonLoop.Core.DataActionExpansion
 import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.SmallOldComponents
@@ -576,6 +577,8 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @entry_poincare_box.{0} -- lem:free-hessian, lem:box-gauges(iii)
   -- lem:data-action(i),(ii) at the minimal sequence of Z (proof of prop:free-data)
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
+  -- The top-layer expansion of lem:data-action(iii) gives the bracket in lem:free-hessian.
+  have _ := @RetainedVariational.dataAction_top_layer
   sorry
 
 /-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of
