@@ -51,9 +51,10 @@ of the couplings are at most `b^* + C_W`; its depth is the depth of [WL] `def:de
 
 ## Implementation notes
 
-* The construction adds just `γ` and its bounds to `PreCouplingConstants`. The projections
-  `toConstructionConstants` and `toDepthConstants` forget the extra constraints on the exponents,
-  block sizes and thresholds. In particular the results for the flow still allow `r = 1`.
+* `ParameterConstants` inherits the choices before `γ` from `PreCouplingConstants` and the flow
+  and depth estimates from `DepthConstants`. The two parents share the flow constants and depth
+  exponents. The bounds on `r` and `p^*` needed by the flow follow from the construction exponents.
+  The flow results themselves still allow `r = 1`.
 * The setting holds an arbitrary tube of the class of the constants, as in
   [WL] `prop:construction-admissible` ("for every tube"); the tube of the coupling flow is
   `ConstructionConstants.tube`.
@@ -151,57 +152,16 @@ structure PreCouplingConstants.IsSmallCoupling {L : ℕ} (C : PreCouplingConstan
   gamma_depth : C.toDepthExponents.GammaDepth L γ
 
 /-- The constants of the construction after the choice of `γ` ([WL] `app:constants`, stage 6). -/
-structure ParameterConstants (L : ℕ) extends PreCouplingConstants L where
-  /-- The upper bound on couplings ([WL] `def:tube`). -/
-  γ : ℝ
-  isSmallCoupling : toPreCouplingConstants.IsSmallCoupling γ
+structure ParameterConstants (L : ℕ) extends PreCouplingConstants L, DepthConstants L
 
 namespace ParameterConstants
 
 variable {L : ℕ} (C : ParameterConstants L)
 
-/-- The constants used by the flow ([WL] `thm:coupling-flow`). -/
-@[simps toFlowConstants toCubeExponents γ]
-abbrev toConstructionConstants : ConstructionConstants L where
-  toFlowConstants := C.toFlowConstants
-  toCubeExponents := C.toCubeExponents
-  one_le_r := C.one_le_r
-  one_le_pstar := C.one_le_pstar
-  r_le_pstar := C.r_le_pstar
-  γ := C.γ
-  isSmallCoupling := C.isSmallCoupling.toIsSmallCoupling
-
-/-- The constants used by the depth estimates ([WL] `lem:depth`). -/
-@[simps toConstructionConstants p₀ q₁]
-abbrev toDepthConstants : DepthConstants L where
-  toConstructionConstants := C.toConstructionConstants
-  __ := C.toDepthExponents
-  gamma_depth := C.isSmallCoupling.gamma_depth
-
-/-! Projections to the tube class, flow and depth ([WL] `def:tube`, `def:depth`). -/
-
-abbrev toTubeClass := C.toConstructionConstants.toTubeClass
-abbrev stoppingData := C.toConstructionConstants.stoppingData
-abbrev toParameters := C.toConstructionConstants.toParameters
-abbrev γ₀ := C.toConstructionConstants.γ₀
-abbrev γ₀_pos := C.toConstructionConstants.γ₀_pos
-abbrev γ_lt_one := C.toConstructionConstants.γ_lt_one
-abbrev β₀_le_one := C.toConstructionConstants.β₀_le_one
-abbrev pstar_le_mul_log := C.toConstructionConstants.pstar_le_mul_log
-abbrev two_le_log_gamma := C.toConstructionConstants.two_le_log_gamma
-abbrev bUpp_mul_le_gamma_zpow := C.toConstructionConstants.bUpp_mul_le_gamma_zpow
-abbrev ν := C.toDepthConstants.ν
-abbrev two_mul_r_le_ν := C.toDepthConstants.two_mul_r_le_ν
-abbrev p₀_le_pstar := C.toDepthConstants.p₀_le_pstar
-abbrev γ_pos := C.isSmallCoupling.γ_pos
-abbrev CW_le := C.isSmallCoupling.CW_le
-abbrev bUpp_mul_sq_le := C.isSmallCoupling.bUpp_mul_sq_le
-abbrev pstar_div_le := C.isSmallCoupling.pstar_div_le
-abbrev one_add_log_div_rpow_le := C.isSmallCoupling.one_add_log_div_rpow_le
-abbrev one_add_div_log_pow_lt := C.isSmallCoupling.one_add_div_log_pow_lt
-abbrev one_add_log_div_pow_le := C.isSmallCoupling.one_add_log_div_pow_le
-abbrev bUpp_mul_sq_le_inv := C.isSmallCoupling.bUpp_mul_sq_le_inv
-abbrev gamma_depth := C.isSmallCoupling.gamma_depth
+/-- The bounds on `γ` of [WL] `eq:flow-gamma`, `eq:gamma-conditions` and `eq:gamma-depth`,
+including the additional bound of `FlowConstants.IsSmallCoupling`. -/
+theorem isSmallCoupling : C.toPreCouplingConstants.IsSmallCoupling C.γ :=
+  ⟨C.flowBounds, C.gamma_depth⟩
 
 /-- **The constants of Core `def:admissible`** of the construction: `β₀`, `c_g = b_*`, `γ` and
 the exponents and constants of the tube ([WL] `prop:construction-admissible`). -/
@@ -222,7 +182,7 @@ def admissibleConstants : AdmissibleConstants where
   β₀_pos := C.β₀_pos
   β₀_le := C.β₀_le
   cg_pos := C.bLow_pos
-  γ_pos := C.γ_pos
+  γ_pos := C.isSmallCoupling.γ_pos
   two_le_r := by exact_mod_cast C.two_le_r
   p₁_lt_p₀ := C.p₁_lt_p₀
   A₀_pos := C.A₀_pos
@@ -312,7 +272,7 @@ theorem step_le :
     (1 + (C.stoppingDataOf S.tube).b' * S.tube.gbar ^ 2 / Real.log (S.tube.gbar ^ (-2 : ℤ))) ^
       (C.stoppingDataOf S.tube).r ≤ (L : ℝ) :=
   StoppingData.step_of_le S.tube.gbar_pos S.tube.gbar_le_gamma C.γ_lt_one S.tube.b'_le_bUpp
-    C.one_add_div_log_pow_lt
+    C.isSmallCoupling.one_add_div_log_pow_lt
 
 /-- **The cubes of the tube on the torus** (Core `def:parameters`, [WL] `def:tube-parameters`(i)):
 `M = L^m`, `M₂`, and `R_j = R^{[K-j]}`, the smallest power of `L` with
@@ -437,9 +397,10 @@ theorem isAdmissible_parameterSystem {x : ℕ → ℝ} (h : S.tube.IsHistory S.K
   coupling_le_ref j hj := by
     refine (Tube.coupling_le_ref (h.lower_le j hj)).trans
       (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt S.tube.ratio_le) (S.ref_pos j).le)
-  isCouplingSequence := h.isCouplingSequence C.bUpp_mul_sq_le
+  isCouplingSequence := h.isCouplingSequence C.isSmallCoupling.bUpp_mul_sq_le
   isCouplingSequence_ref :=
-    ((S.tube.isHistory_upper S.K).mono S.le_cutoff).isCouplingSequence C.bUpp_mul_sq_le
+    ((S.tube.isHistory_upper S.K).mono S.le_cutoff).isCouplingSequence
+      C.isSmallCoupling.bUpp_mul_sq_le
   isLeast_R j _ := S.isLeast_R j
   ε_eq _ _ := rfl
   ϑ_eq _ _ := rfl
@@ -471,14 +432,15 @@ theorem pow_stoppingIndex_sub_eq (q : ℕ)
 /-- `log u_n ≥ 2` for the upper ends `u_n = ĝ⁻²` of the windows of the tube ([WL], the proof of
 `lem:tube-couplings`). -/
 theorem two_le_log_upper (n : ℕ) : 2 ≤ Real.log (S.tube.upper n) :=
-  C.two_le_log_gamma.trans (Real.log_le_log (zpow_pos C.γ_pos _)
+  C.two_le_log_gamma.trans (Real.log_le_log (zpow_pos C.isSmallCoupling.γ_pos _)
     ((S.tube.gamma_le_lower n).trans (S.tube.lower_le_upper n)))
 
 /-- `r ≤ β₀ log u_n` ([WL] `lem:tube-cubes`), for every tube of the class of the constants; for the
 tube of the coupling flow this is `ConstructionConstants.r_le_mul_log_upper`. -/
 theorem r_le_mul_log_upper (n : ℕ) : (C.r : ℝ) ≤ C.β₀ * Real.log (S.tube.upper n) :=
   C.r_le_pstar.trans (C.pstar_le_mul_log.trans (mul_le_mul_of_nonneg_left (Real.log_le_log
-    (zpow_pos C.γ_pos _) ((S.tube.gamma_le_lower n).trans (S.tube.lower_le_upper n)))
+    (zpow_pos C.isSmallCoupling.γ_pos _)
+    ((S.tube.gamma_le_lower n).trans (S.tube.lower_le_upper n)))
       C.β₀_pos.le))
 
 /-- `b' L ≤ u_n`, that is `ĝ² b' ≤ 1 / L`, from the condition `b^* γ² ≤ 1 / L`. -/
@@ -561,16 +523,17 @@ theorem couplingThreshold_ref_le_two_mul_succ {c p : ℝ} (hc : 0 ≤ c) (hp : 0
     (hp' : p ≤ C.pstar) {n : ℕ} (hn : n < S.k) :
     couplingThreshold c p (S.ref n) ≤ 2 * couplingThreshold c p (S.ref (n + 1)) := by
   have hβ : (1 + C.β₀) * ((1 : ℕ) : ℝ) ^ C.β₀ ≤ 2 := by
-    simpa using (by linarith [C.β₀_le_one] : 1 + C.β₀ ≤ 2)
+    simpa using (by linarith [C.toTubeClass.β₀_le_one] : 1 + C.β₀ ≤ 2)
   have hpos : 0 ≤ S.tube.threshold p (S.K - (n + 1)) :=
     mul_nonneg (S.tube.ref_pos _).le
       (Real.rpow_nonneg (Real.log_nonneg (S.tube.one_le_upper C.γ_lt_one.le _)) p)
-  have h := S.tube.threshold_add_le C.pstar_div_le hp hp' (by linarith [C.one_le_pstar])
+  have h := S.tube.threshold_add_le C.isSmallCoupling.pstar_div_le hp hp'
+    (by linarith [C.one_le_pstar])
     (S.K - (n + 1)) 1
   rw [ref, ref, show S.K - n = S.K - (n + 1) + 1 by have := S.le_cutoff; omega,
     Tube.couplingThreshold_ref, Tube.couplingThreshold_ref, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (h.trans (mul_le_mul_of_nonneg_right
-    ((S.tube.one_add_rpow_le C.bUpp_mul_sq_le _ le_rfl).trans hβ) hpos)) hc
+    ((S.tube.one_add_rpow_le C.isSmallCoupling.bUpp_mul_sq_le _ le_rfl).trans hβ) hpos)) hc
 
 /-- **`τ_{n+1} ≤ 2 τ_n`** for `n < k` and a threshold `τ = c ĝ (log ĝ⁻²)^p` with `c ≥ 0` and `p ≥ 0`
 ([WL] `lem:tube-thresholds`(ii), the first inequality of `eq:tube-two-eight` for consecutive
@@ -578,9 +541,11 @@ scales, and `1 + β₀ ≤ 2`). -/
 theorem couplingThreshold_ref_succ_le_two_mul {c p : ℝ} (hc : 0 ≤ c) (hp : 0 ≤ p) {n : ℕ}
     (hn : n < S.k) :
     couplingThreshold c p (S.ref (n + 1)) ≤ 2 * couplingThreshold c p (S.ref n) := by
-  have h := S.tube.threshold_le_mul_sqrt C.bUpp_mul_sq_le C.γ_lt_one.le hp (S.K - (n + 1)) le_rfl
+  have h := S.tube.threshold_le_mul_sqrt C.isSmallCoupling.bUpp_mul_sq_le C.γ_lt_one.le hp
+    (S.K - (n + 1)) le_rfl
   rw [Nat.cast_one, Real.sqrt_one, mul_one] at h
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right (by linarith [C.β₀_le_one] : 1 + C.β₀ ≤ 2)
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right
+    (by linarith [C.toTubeClass.β₀_le_one] : 1 + C.β₀ ≤ 2)
     (S.couplingThreshold_ref_nonneg hc p n))
   rw [ref, ref, show S.K - n = S.K - (n + 1) + 1 by have := S.le_cutoff; omega,
     Tube.couplingThreshold_ref, Tube.couplingThreshold_ref, mul_left_comm]

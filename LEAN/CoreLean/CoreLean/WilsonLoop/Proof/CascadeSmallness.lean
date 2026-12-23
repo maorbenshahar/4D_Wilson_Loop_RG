@@ -66,7 +66,8 @@ theorem pow_depth_cubeSystem_le {j : ℕ} (hj : j ≤ S.k) :
   rw [S.ref_zpow]
   refine (pow_le_pow_right₀ hL (S.depth_cubeSystem_le hj)).trans ?_
   exact StoppingData.pow_depth_le (D := PC.stoppingDataOf S.tube) S.tube.gbar_pos
-    S.gbar_lt_one.le PC.three_le_L PC.β₀_pos.le PC.β₀_le_one S.one_le_cubeExp PC.two_mul_r_le_ν _
+    S.gbar_lt_one.le PC.three_le_L PC.β₀_pos.le PC.toTubeClass.β₀_le_one
+    S.one_le_cubeExp PC.two_mul_r_le_ν _
     (one_le_two.trans (S.two_le_log_upper _)) (S.r_le_mul_log_upper _) (S.b'_mul_le_upper _)
 
 /-! ### Core `lem:cascade-factor`(ii) -/
@@ -207,8 +208,7 @@ theorem eventually_mul_rpow_depth_mul_exp_mul_le (a : ℝ) {q δ : ℝ} (hq : 0 
           AdmissibleConstants.cascadeBackgroundThreshold, AdmissibleConstants.cascadeThreshold,
           C.admissibleConstants_cascadeFactor hγ]
         simp only [PC, ParameterConstants.admissibleConstants_A₀,
-          ParameterConstants.admissibleConstants_p₀, toParameterConstants_A₀,
-          toParameterConstants_p₀]
+          ParameterConstants.admissibleConstants_p₀, toParameterConstants_toPreCouplingConstants]
         ring
     _ ≤ couplingThreshold C.A₀ C.p₀ (S.ref n) := mul_le_of_le_one_left hε h
 
