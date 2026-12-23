@@ -1,26 +1,29 @@
-import CoreLean.FixedPointBall
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
-# Holomorphic critical points by contraction
+# Zeros by contractive chord iteration
 
 ## Main statements
 
-* `exists_differentiableOn_eq_zero_of_mapsTo` selects the unique zero of each member of
-  a family on a closed ball. The selection is differentiable on the parameter set and
+* `ChordIteration.exists_differentiableOn_eq_zero_of_mapsTo` selects a unique zero on a closed
+  ball for each parameter. The selection is differentiable on the parameter set and
   satisfies the bound of Core `prop:free-data`.
-* `mapsTo_closedBall_sub_of_norm_le` gives the self-map hypothesis from a bound at zero.
-* `mem_of_eq_zero_of_mapsTo` gives reality at each real parameter.
+* `ChordIteration.norm_fderiv_le` bounds the derivative in terms of the error in the
+  linear approximation. `ChordIteration.norm_fderiv_le_half` gives the bound of the Core.
+* `ChordIteration.mapsTo_closedBall_of_norm_le` gives the self-map condition from a bound at zero.
+* `ChordIteration.mem_of_eq_zero_of_mapsTo` gives reality at each real parameter.
 
 ## Implementation notes
 
-The iteration is `x ↦ x - Q.symm (G (x, y))`. Core bounds its image directly by
+The chord method uses a fixed linear approximation `Q` in the iteration
+`x ↦ x - Q.symm (G (x, y))`. Core bounds its image directly by
 `σ / 4 + σ / 16` in the scaled norm on the ball of radius `σ / 2`. We also allow equality
-at the boundary. Existence and the estimate use `CoreLean.FixedPointBall.fixed_point_ball`
-and `CoreLean.FixedPointBall.fixed_point_bound`.
+at the boundary. We apply `ContractingWith.exists_fixedPoint'` on the closed ball and
+`LipschitzOnWith.dist_le_of_isFixedPt` for uniqueness and the factor-two estimate.
 
 Upstream's `CoreLean.WalkLocal.retainedDivergence_selected_fixed_analytic` uses compactness
 of the ball in finite dimension and a strict self-map. Here we differentiate the equation
@@ -36,6 +39,8 @@ Core `prop:free-data`, “The second derivative” and “The contraction”, af
 
 open Filter Function Metric Set
 open scoped NNReal Topology
+
+namespace ChordIteration
 
 section FixedPoint
 
@@ -84,13 +89,12 @@ theorem differentiableWithinAt_of_isFixedPt [CompleteSpace X] {T : X × Y → X}
   exact (HasFDerivWithinAt.of_comp_of_leftInverse hg hH.hasFDerivWithinAt
     J.hasFDerivAt.hasFDerivWithinAt heq hL hy).differentiableWithinAt.fst
 
-/-- The derivative estimate for the iteration of Core `prop:free-data`,
-“The second derivative” and “The contraction”. -/
-theorem DifferentiableAt.norm_fderiv_sub_symm_apply_le {G : X → X} {x : X}
-    {Q : X ≃L[𝕜] X} {κ : ℝ} (hG : DifferentiableAt 𝕜 G x) (hκ : 0 < κ)
-    (hQ : ‖(Q.symm : X →L[𝕜] X)‖ ≤ κ⁻¹)
-    (hD : ‖fderiv 𝕜 G x - (Q : X →L[𝕜] X)‖ ≤ κ / 2) :
-    ‖fderiv 𝕜 (fun z ↦ z - Q.symm (G z)) x‖ ≤ 1 / 2 := by
+/-- The derivative of the chord iteration is controlled by the error in the fixed linear
+approximation `Q`. This is the general estimate behind Core `prop:free-data`,
+“The contraction”. -/
+theorem norm_fderiv_le {G : X → X} {x : X} (Q : X ≃L[𝕜] X) (hG : DifferentiableAt 𝕜 G x) :
+    ‖fderiv 𝕜 (fun z ↦ z - Q.symm (G z)) x‖ ≤
+      ‖(Q.symm : X →L[𝕜] X)‖ * ‖fderiv 𝕜 G x - (Q : X →L[𝕜] X)‖ := by
   let L : X →L[𝕜] X := Q.symm
   have hd : HasFDerivAt (fun z ↦ z - Q.symm (G z))
       (ContinuousLinearMap.id 𝕜 X - L.comp (fderiv 𝕜 G x)) x :=
@@ -99,34 +103,43 @@ theorem DifferentiableAt.norm_fderiv_sub_symm_apply_le {G : X → X} {x : X}
       L.comp ((Q : X →L[𝕜] X) - fderiv 𝕜 G x) := by
     ext z
     simp [L]
-  rw [hd.fderiv, he]
-  refine (L.opNorm_comp_le _).trans ?_
-  rw [norm_sub_rev]
+  rw [hd.fderiv, he, norm_sub_rev (fderiv 𝕜 G x)]
+  exact L.opNorm_comp_le _
+
+/-- The derivative estimate for the iteration of Core `prop:free-data`,
+“The second derivative” and “The contraction”. -/
+theorem norm_fderiv_le_half {G : X → X} {x : X}
+    {Q : X ≃L[𝕜] X} {κ : ℝ} (hG : DifferentiableAt 𝕜 G x) (hκ : 0 < κ)
+    (hQ : ‖(Q.symm : X →L[𝕜] X)‖ ≤ κ⁻¹)
+    (hD : ‖fderiv 𝕜 G x - (Q : X →L[𝕜] X)‖ ≤ κ / 2) :
+    ‖fderiv 𝕜 (fun z ↦ z - Q.symm (G z)) x‖ ≤ 1 / 2 := by
+  refine (norm_fderiv_le Q hG).trans ?_
   calc
     _ ≤ κ⁻¹ * (κ / 2) := mul_le_mul hQ hD (norm_nonneg _) (by positivity)
     _ = 1 / 2 := by rw [← mul_div_assoc, inv_mul_cancel₀ hκ.ne']
 
 end FixedPoint
 
-variable {𝕜 : Type*} [RCLike 𝕜] {X Y : Type*}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜] {X Y : Type*}
   [NormedAddCommGroup X] [NormedSpace 𝕜 X] [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
   {a κ : ℝ} {Q : X ≃L[𝕜] X} {G : X → X}
 
 /-- The contraction estimate of Core `prop:free-data`, “The contraction”, on a closed ball. -/
-theorem lipschitzOnWith_sub_symm_apply (hκ : 0 < κ) (hQ : ‖(Q.symm : X →L[𝕜] X)‖ ≤ κ⁻¹)
+theorem lipschitzOnWith_half (hκ : 0 < κ) (hQ : ‖(Q.symm : X →L[𝕜] X)‖ ≤ κ⁻¹)
     (hG : ∀ x ∈ closedBall (0 : X) a, DifferentiableAt 𝕜 G x)
     (hD : ∀ x ∈ closedBall (0 : X) a, ‖fderiv 𝕜 G x - (Q : X →L[𝕜] X)‖ ≤ κ / 2) :
     LipschitzOnWith (1 / 2) (fun x ↦ x - Q.symm (G x)) (closedBall 0 a) := by
+  let : RCLike 𝕜 := IsRCLikeNormedField.rclike 𝕜
   let : NormedSpace ℝ X := .restrictScalars ℝ 𝕜 X
   apply (convex_closedBall (0 : X) a).lipschitzOnWith_of_nnNorm_fderiv_le (𝕜 := 𝕜)
   · exact fun x hx ↦ differentiableAt_id.sub (Q.symm.differentiableAt.comp x (hG x hx))
   · intro x hx
     rw [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
-    exact (hG x hx).norm_fderiv_sub_symm_apply_le hκ hQ (hD x hx)
+    exact norm_fderiv_le_half (hG x hx) hκ hQ (hD x hx)
 
 /-- An alternative to the direct image estimate in Core `prop:free-data`, “The contraction”.
 A bound by half the radius at zero suffices. -/
-theorem mapsTo_closedBall_sub_of_norm_le (hκ : 0 < κ) (hQ : ‖(Q.symm : X →L[𝕜] X)‖ ≤ κ⁻¹)
+theorem mapsTo_closedBall_of_norm_le (hκ : 0 < κ) (hQ : ‖(Q.symm : X →L[𝕜] X)‖ ≤ κ⁻¹)
     (hG : ∀ x ∈ closedBall (0 : X) a, DifferentiableAt 𝕜 G x)
     (hD : ∀ x ∈ closedBall (0 : X) a, ‖fderiv 𝕜 G x - (Q : X →L[𝕜] X)‖ ≤ κ / 2)
     (h0 : ‖Q.symm (G 0)‖ ≤ a / 2) :
@@ -136,7 +149,7 @@ theorem mapsTo_closedBall_sub_of_norm_le (hκ : 0 < κ) (hQ : ‖(Q.symm : X →
   let T (z : X) := z - Q.symm (G z)
   have h : dist (T x) (T 0) ≤ 1 / 2 * dist x 0 := by
     simpa only [NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat] using
-      (lipschitzOnWith_sub_symm_apply hκ hQ hG hD).dist_le_mul x hx 0
+      (lipschitzOnWith_half hκ hQ hG hD).dist_le_mul x hx 0
         (mem_closedBall_self ha)
   have hT : dist (T 0) 0 ≤ a / 2 := by simpa [T] using h0
   exact (dist_triangle (T x) (T 0) 0).trans (by linarith [mem_closedBall.mp hx])
@@ -151,7 +164,7 @@ theorem mem_of_eq_zero_of_mapsTo (hκ : 0 < κ) (hQ : ‖(Q.symm : X →L[𝕜] 
     {R : Set X} (hR : IsClosed R) (hne : (R ∩ closedBall 0 a).Nonempty)
     (hreal : MapsTo (fun x ↦ x - Q.symm (G x)) (R ∩ closedBall 0 a) R)
     {x : X} (hx : x ∈ closedBall 0 a) (hz : G x = 0) : x ∈ R := by
-  have hlip := lipschitzOnWith_sub_symm_apply hκ hQ hG hD
+  have hlip := lipschitzOnWith_half hκ hQ hG hD
   exact (hlip.mem_of_isFixedPt (by norm_num) (hR.inter isClosed_closedBall) inter_subset_right
     (fun z h ↦ ⟨hreal h, hmap h.2⟩) hne hx (by simp [IsFixedPt, hz])).1
 
@@ -176,35 +189,38 @@ theorem exists_differentiableOn_eq_zero_of_mapsTo [CompleteSpace X] {s : Set Y}
       (hasFDerivAt_prodMk_left x y)).differentiableAt
   have hlip (y : Y) (hy : y ∈ s) :
       LipschitzOnWith (1 / 2) (fun x ↦ T (x, y)) (closedBall 0 a) :=
-    lipschitzOnWith_sub_symm_apply hκ hQ (hs y hy) (hD y hy)
-  have hdist (y : Y) (hy : y ∈ s) (x z : X) (hx : ‖x‖ ≤ a) (hz : ‖z‖ ≤ a) :
-      ‖T (x, y) - T (z, y)‖ ≤ 1 / 2 * ‖x - z‖ := by
-    simpa using lipschitzOnWith_iff_norm_sub_le.mp (hlip y hy)
-      (mem_closedBall_zero_iff.mpr hx) (mem_closedBall_zero_iff.mpr hz)
-  have hex (y : Y) (hy : y ∈ s) : ∃! x, ‖x‖ ≤ a ∧ T (x, y) = x :=
-    CoreLean.FixedPointBall.fixed_point_ball _ ha
-      (fun x hx ↦ mem_closedBall_zero_iff.mp (hmap y hy (mem_closedBall_zero_iff.mpr hx)))
-      (hdist y hy)
-  choose! f hf using fun y hy ↦ (hex y hy).exists
-  have hmem (y : Y) (hy : y ∈ s) : f y ∈ closedBall 0 a :=
-    mem_closedBall_zero_iff.mpr (hf y hy).1
-  have hfix (y : Y) (hy : y ∈ s) : IsFixedPt (fun x ↦ T (x, y)) (f y) := (hf y hy).2
+    lipschitzOnWith_half hκ hQ (hs y hy) (hD y hy)
+  have hhalf : (1 / 2 : ℝ≥0) < 1 := by norm_num
+  have hex (y : Y) (hy : y ∈ s) :
+      ∃ x ∈ closedBall 0 a, IsFixedPt (fun z ↦ T (z, y)) x := by
+    obtain ⟨x, hx, hfix, -⟩ := ContractingWith.exists_fixedPoint' isClosed_closedBall.isComplete
+      (hmap y hy) ⟨hhalf, (hlip y hy).mapsToRestrict (hmap y hy)⟩
+      (mem_closedBall_self ha) (edist_ne_top _ _)
+    exact ⟨x, hx, hfix⟩
+  choose! f hmem hfix using hex
   have hT (y : Y) (hy : y ∈ s) : DifferentiableAt 𝕜 T (f y, y) :=
     differentiableAt_fst.sub (Q.symm.differentiableAt.comp _ (hF _ ⟨hmem y hy, hy⟩))
   have hc : ContinuousOn f s := by
     refine continuousOn_of_isFixedPt_of_lipschitzOnWith (Φ := fun y x ↦ T (x, y))
-      (by norm_num) ?_ hlip hfix hmem
+      hhalf ?_ hlip hfix hmem
     intro y hy
     exact ((hT y hy).continuousAt.comp_of_eq
       (continuousAt_const.prodMk continuousAt_id) rfl).continuousWithinAt
   refine ⟨f, ?_, ?_⟩
   · intro y hy
     refine differentiableWithinAt_of_isFixedPt hy (hc y hy) hfix (hT y hy) ?_
-    exact ((hs y hy _ (hmem y hy)).norm_fderiv_sub_symm_apply_le hκ hQ
+    exact (norm_fderiv_le_half (hs y hy _ (hmem y hy)) hκ hQ
       (hD y hy _ (hmem y hy))).trans_lt (by norm_num)
   · intro y hy
     have hzero (x : X) : T (x, y) = x ↔ F (x, y) = 0 := by simp [T]
-    refine ⟨(hf y hy).1, (hzero _).mp (hf y hy).2, ?_, ?_⟩
-    · exact fun x hx hz ↦ (hex y hy).unique ⟨hx, (hzero x).mpr hz⟩ (hf y hy)
-    · simpa [T] using CoreLean.FixedPointBall.fixed_point_bound _ ha (hdist y hy)
-        (hf y hy).1 (hf y hy).2
+    have hbound {x : X} (hx : x ∈ closedBall 0 a) :=
+      (hlip y hy).dist_le_of_isFixedPt hhalf hx (hmem y hy) (hfix y hy)
+    refine ⟨mem_closedBall_zero_iff.mp (hmem y hy), (hzero _).mp (hfix y hy).eq, ?_, ?_⟩
+    · intro x hx hz
+      simpa only [(hzero x).mpr hz, dist_self, zero_div, dist_le_zero] using
+        hbound (mem_closedBall_zero_iff.mpr hx)
+    · have hb := hbound (mem_closedBall_self ha)
+      norm_num [T] at hb
+      simpa [div_eq_mul_inv, mul_comm] using hb
+
+end ChordIteration
