@@ -544,8 +544,8 @@ theorem hasLevelFormFibreSymbol_unitFormGauge (P : ZeroCouplingSetting G L) :
 The operator near zero is the transpose of the inverse of the layer product minus
 the identity (`eventually_bareLayerProduct_eq_and_adjoint_inverse`).
 The identity contributes no vertices.
-The inverse rule reduces the claim to the two open Bloch families of the old sequence,
-the average and the fine Green operator
+The inverse rule uses the Bloch families of the old sequence, the average
+and the fine Green operator. The latter remains open
 (`eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct`). -/
 theorem eventually_hasLevelFormVertexSymbols_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.HasLevelFormVertexSymbols (unitFormBlock G.lieInput_of_compactSpace) := by

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
 import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
 import CoreLean.WilsonLoop.Core.LevelConfigAgreement
 import CoreLean.WilsonLoop.Core.ReferenceBondStencil
@@ -31,25 +32,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open GaugeGroup GridMaps LatticePaths RelativeAverage
-
-/-- Decompose an integer offset into a cell and a point in the cell, with a bound
-on the cell coordinate (Supplement `S-sec:symbols`, "Cosets"). -/
-private theorem exists_eq_mul_add_blockOffset {s : ℕ} (hs : 0 < s) (z : ℤ) :
-    ∃ (p : ℤ) (t : Fin s), z = s * p + blockOffset s t ∧ |p| ≤ |z| + s := by
-  let a : ℤ := z + ((s - 1) / 2 : ℕ)
-  have hs' : 0 < (s : ℤ) := by omega
-  have h₀ := Int.emod_nonneg a hs'.ne'
-  have h₁ := Int.emod_lt_of_pos a hs'
-  refine ⟨a / s, ⟨(a % s).toNat, by omega⟩, ?_, abs_ediv_le hs' ?_⟩
-  · have e := Int.emod_add_mul_ediv a s
-    simp only [blockOffset, Int.toNat_of_nonneg h₀]
-    dsimp [a] at *
-    omega
-  · refine le_trans ?_ (le_mul_of_one_le_left (by positivity) (by omega : 1 ≤ (s : ℤ)))
-    unfold a
-    refine (abs_add_le _ _).trans (add_le_add le_rfl ?_)
-    rw [abs_of_nonneg (by positivity)]
-    omega
 
 namespace ZeroCouplingSetting
 
@@ -109,15 +91,8 @@ theorem lieForm_levelStarChart_agree (hj : j ≤ n) {R : ℕ}
     (z : Fin 4 → ℤ) (hz : ∀ i, |z i| ≤ R) (μ : Fin 4) :
     lieForm G.lieInput_of_compactSpace _ f μ (ofs (P.levelFineSiteHom n m j a) z) =
       lieForm G.lieInput_of_compactSpace _ g μ (ofs (P.levelFineSiteHom n m' j 0) z) := by
-  choose p t hp ht using fun i ↦
-    exists_eq_mul_add_blockOffset (pow_pos P.odd_L.pos (n + 1 - j)) (z i)
-  have he : ZMod.piValMinAbs
-      (fun i ↦ (p i : ZMod ((P.chainScales n m').cellNum (n + 1)))) = p := by
-    apply ZMod.piValMinAbs_intCast_of_two_mul_abs_lt
-    intro i
-    have := ht i
-    have hz' := hz i
-    omega
+  obtain ⟨p, t, hp, he⟩ :=
+    exists_piValMinAbs_mul_add_blockOffset (pow_pos P.odd_L.pos _) hR z hz
   have e := P.lieForm_levelBondChart hj f (ofs a p) (μ, t)
   have e' := P.lieForm_levelBondChart hj g (ofs 0 p) (μ, t)
   simp only [levelBondChart_equiv_ofs, ← hp] at e e'
