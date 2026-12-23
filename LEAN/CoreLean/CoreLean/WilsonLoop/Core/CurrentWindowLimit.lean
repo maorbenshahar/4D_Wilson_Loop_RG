@@ -1,7 +1,8 @@
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
-import CoreLean.WilsonLoop.Core.CurrentSplit
+import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
-import CoreLean.WilsonLoop.Core.OneLoopLipschitz
+import CoreLean.WilsonLoop.Core.MinimalSymbolContinuous
+import CoreLean.WilsonLoop.Core.PolarisationSplitSymbol
 
 /-!
 # The limit of the coset sums of the terms of the current
@@ -22,8 +23,8 @@ steps:
   `K⁻⁴ Σ_{χ ∉ ℤψ_q}` of `levelCurrentFibreIntegrand`
   (`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`);
 * these sums are those of a representative with a symbol, an integrand of `S-lem:infinite-volume`
-  (`exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand`, **sorried**, the parallel of
-  `exists_isTorusSymbolAlong_sum_eq_sum_levelFibreIntegrand`), so they are the means over the
+  (`exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand`, from the finite
+  trace calculation `exists_oneLoopFibreSymbol_vertex_add_loop`), so they are the means over the
   momenta of that integrand
   (`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`);
 * means of an integrand at the labels of a momentum converge along the chain
@@ -40,7 +41,7 @@ steps:
   coset sum of `𝒥^{(j)}` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_𝒥(χ)`**;
   `eventually_hasPlaneWaveFibreSum_windowCurrentTermOn`: the same pair by pair, on a set of pairs.
 * `exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand`: these sums are those of a
-  representative whose symbol has singularities of degree `2`; **sorried**.
+  representative whose symbol has singularities of degree at most `2`.
 * `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`: so they are the
   means of that integrand.
 * `exists_isInfiniteVolumeIntegrand_planeWaveSymbol_windowCurrentTerm_eq_torusMean`: the coset
@@ -144,30 +145,16 @@ the step `j + 1`, and an integrand `𝓜_j` with singularities of degree at most
 along the chain (`IsTorusSymbolAlong`), and for `m` large, at every label `q ≠ 0`, the sums of
 `g_m(q, ·)` and of `levelCurrentFibreIntegrand` over the fibres `χ ∉ ℤψ_q` agree.
 
-The statement constrains `g` only through its symbol and its sums.  Every character of the top
-lattice is a plane wave, so off `ℤψ_q` the symbol along the chain determines `g_m(q, ·)` for `m`
-large by `𝓜_j`: up to the `2π`-periodicity of `𝓜_j`, the statement is equivalent to the means
-`N_m^{-4} Σ_{p' ∉ ℤp} 𝓜_j(p', p)` being those of `levelCurrentFibreIntegrand`
-(`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_levelCurrentFibreIntegrand`, which follows).
-It is the form which a proof through the symbols of one-loop integrands produces: the symbol of a
-one-loop integrand of a family on the tori of the chain comes from those of its propagator and its
-vertices (`isTorusSymbolAlong_blochFibreIntegrand`).  The right side is `K⁴` times the symbol of
-the coset sum of `𝒥^{(j)}` at `q` (`eventually_hasPlaneWaveFibreSum_windowCurrentTerm`, proved),
-so although `levelCurrentFibreIntegrand` is the integrand of one representative, the statement does
-not depend on the representative.  The intended witness `g` is the integrand of the source's
-representative `𝓕(U, J(U))` of step (b)
-(`eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`), whose second order is the vertex and
-the loop of step (c) (`eventually_polarisation_windowCurrentLogDet`).  Its symbol is the integrand
-of `S-prop:current-terms` (c)–(d), the one which `exists_currentPolarisationSplit_currentStepSymbol`
-bounds, and its degree comes from `S-lem:one-loop-lipschitz`
-(`IsOneLoopIntegrand.isInfiniteVolumeIntegrand`): the two proofs share that integrand.  Once the
-representative is formalised, this statement is to be replaced by the statement about its
-integrand.
+Take `g` to be the split of the vertex and loop summands of
+`exists_oneLoopFibreSymbol_vertex_add_loop` (the remaining finite trace calculation), along the
+leg `Δ̂`. By `S-eq:current-term-determinant` and (c), its sum gives the same polarisation
+as the current term. The drift vanishes since `Θ(1) = 0`. The split has a periodic symbol
+because the leg does, and the leg is bounded on compact sets so it preserves the degree
+of the singularities. The two singular points `0, -p` suffice. Enlarging the set to
+`0, ∓p` also covers the labels with `2q = 0`, without a separation hypothesis.
 
-The labels with `2q = 0` are included: `S-prop:current-terms` bounds `Π^{(j)}_𝒥(p)` at every `p`
-(tentative, as for the sesquilinear symbol of the top level).
-
-**Sorried**: the representative of step (b), its symbol and its bounds are not formalised. -/
+As for the split, the vertex and loop summands are existential. There is no assertion that
+`g` agrees with `levelCurrentFibreIntegrand` character by character. -/
 theorem exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
@@ -181,25 +168,30 @@ theorem exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand
           ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g m q χ =
             ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
               P.levelCurrentFibreIntegrand j m q (Fin.last j) χ := by
-  -- The planned proof, as for the top level: the sum over the fibres is that of the source's
-  -- representative `𝓕(U, J(U))` of step (b), whose second order is the vertex and the loop of
-  -- step (c); at `U = 1` the operators commute with the translations, their fibres are
-  -- eventually the symbols of kernels of finite range, which compose, and the integrand of the
-  -- vertex and the loop is a product of singular factors of total degree at most `2` and of
-  -- regular factors (`S-lem:one-loop-lipschitz`); the sum over the fibres off `ℤψ_q` is `N^4`
-  -- times the mean over the momenta off `ℤp + 2πℤ^4`.
-  have _ := @eventually_windowCurrentTerm_eq_windowCurrentLogDet_add
-  have _ := @eventually_polarisation_windowCurrentLogDet
-  have _ := @inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean
-  have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
-  have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one
-  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one
-  have _ := @IsOneLoopIntegrand.norm_integral_le.{0, 0}
-  have _ := @IsOneLoopIntegrand.isInfiniteVolumeIntegrand.{0, 0}
-
-  have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
-  sorry
+  obtain ⟨M, _, h⟩ := exists_oneLoopFibreSymbol_vertex_add_loop (L := L) hsimple
+  filter_upwards [h, eventually_windowCurrentTerm_eq_windowCurrentLogDet_add,
+    eventually_polarisation_windowCurrentLogDet, eventually_hasPlaneWaveFibreSum_windowCurrentTerm]
+    with P hP hJ hpol hF j
+  obtain ⟨τ, ρ, hsum⟩ := hP j
+  let Δ := fun p : EuclideanSpace ℝ (Fin 4) ↦ minimalSymbol (Blocks.half L (j + 1)) p.ofLp
+  have hc : ContinuousOn Δ {p | 0 < momentumDist p} :=
+    ((continuous_minimalSymbol _).comp (by fun_prop)).continuousOn
+  have hs : ({0, 1} : Finset ℤ) ⊆ {-1, 0, 1} := subset_insert _ _
+  let g := fun m q χ ↦ polarisationSplitForm (Δ (torusMomentum q))
+    (τ.fibre m q χ) (τ.fibre m q χ) (ρ.fibre m q χ)
+  have ht := τ.isInfiniteVolumeIntegrand
+  refine ⟨g, _, (ht.polarisationSplitForm ht ρ.isInfiniteVolumeIntegrand hc).mono hs,
+    (τ.isSymbol.polarisationSplitForm τ.isSymbol ρ.isSymbol hc
+      (momentumPeriodic_minimalSymbol _)).mono hs, ?_⟩
+  filter_upwards [hsum] with m hm q hq
+  -- Both representatives give the same normalised sum by (b)–(c).
+  have hχ := hF j m q (Fin.last j)
+  refine HasPlaneWaveFibreSum.sum_eq (g := g m q) ⟨hχ.contDiffAt, ?_⟩ hχ
+  obtain ⟨c, hc'⟩ := hJ j m j le_rfl q
+  rw [Fin.val_last, planeWaveSymbol_congr hc', planeWaveSymbol_add_const,
+    planeWaveSymbol_congr_polarisation (hpol j m j le_rfl q)]
+  simpa [g, Δ, momentum_eq_ofLp_torusMomentum, windowCurrentDrift,
+    P.levelCurrentGradient_one hsimple, levelCurrentPairing] using (hm q hq).2
 
 /-- **The sums over the fibres of the integrand of the current are means over the momenta of one
 integrand** (Supplement `S-sec:symbols`, "Symbols": "We put
