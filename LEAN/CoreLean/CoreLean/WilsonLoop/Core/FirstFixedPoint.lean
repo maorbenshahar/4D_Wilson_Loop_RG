@@ -13,6 +13,7 @@ retains the equation of the second only. Here we derive the first equation from 
 
 ## Main statements
 
+* `SupportedAveragesLieC`: the averages of supported fields take values in `𝔤ᶜ`.
 * `RetainedCriticalSupportedOperatorAlgebra.first_equation_of_second`: on the Landau slice a
   solution of the second equation solves `A = -C J - C ∇V_π(A) + H₁ b`.
 * `isBigO_secondFixedPoint`: at a critical base the second fixed point is `O(B)` in its
@@ -58,13 +59,21 @@ local notation "J₀" => current (aC S) hG U
 local notation "Q[" U "]" => Qseq S (fun _ ↦ True) logM U
 local notation "⟪" A ", " B "⟫" => pairForm1 (aC S) A B
 
+variable (hG Ω U) in
+/-- The averages of the fields supported on the inner domain take values in `𝔤ᶜ` on the
+retained rows. Upstream's operator charts have this as their field `vectorAverage`
+(`RetainedNestedDirichletPairData`, `RetainedDivergenceOperatorChartAt`). It needs more than a
+field `U` with values in the group, since the logarithms in the average must stay in the Lie
+algebra: `exists_supportedAveragesLieC` proves it at a regular field. -/
+def SupportedAveragesLieC : Prop :=
+  ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω, Q[U] A c.val ∈ G.lieC
+
 /-- A test field with zero averages sees only the source of a constrained response. -/
 theorem pair_retainedNestedConstrainedResponse {T : Module.End ℂ Forms} {μ : LBond S → Mat}
     {f Y : Forms} (hT : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) T))
     (hL : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)
       (retainedLayerGreenKernel hG (ΩD := Ω) U (cinv (piF1 hG (S.ef ⁻¹' Ω)) T))))
-    (hQ : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
-      Q[U] A c.val ∈ G.lieC)
+    (hQ : SupportedAveragesLieC hG Ω U)
     (hY : piF1 hG (S.ef ⁻¹' Ω) Y = Y) (hY₀ : ∀ c : retainedLayerBonds S Ω, Q[U] Y c.val = 0) :
     ⟪Y, T (retainedNestedConstrainedResponse hG Ω U T μ f)⟫ = ⟪Y, f⟫ := by
   obtain ⟨-, -, ν, -, h⟩ := retained_nested_response_equations hG Ω U T μ f hT hL hQ
@@ -82,8 +91,7 @@ theorem dirichletH1_averages {J : Forms} (hT : IsUnit (ckern (piF1 hG (S.ef ⁻�
       (dirichletG1Operator hG Ω U J)))
     (hL : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)
       (retainedLayerGreenKernel hG (ΩD := Ω) U (dirichletG1 hG Ω U J))))
-    (hQ : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
-      Q[U] A c.val ∈ G.lieC) (b : LBond S → Mat) (c : retainedLayerBonds S Ω) :
+    (hQ : SupportedAveragesLieC hG Ω U) (b : LBond S → Mat) (c : retainedLayerBonds S Ω) :
     Q[U] (dirichletH1 hG Ω U J b) c.val = piProj hG (b c.val) := by
   have h : dirichletH1 hG Ω U J b =
       retainedNestedConstrainedResponse hG Ω U (dirichletG1Operator hG Ω U J) b 0 := by
@@ -95,8 +103,7 @@ theorem dirichletH1_averages {J : Forms} (hT : IsUnit (ckern (piF1 hG (S.ef ⁻�
 /-- The covariance `C` maps every field into the supported fluctuations of the Landau slice. -/
 theorem RetainedCriticalSupportedOperatorAlgebra.covariance_mem
     (h : RetainedCriticalSupportedOperatorAlgebra hG Ω U)
-    (hQ : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
-      Q[U] A c.val ∈ G.lieC) (X : Forms) :
+    (hQ : SupportedAveragesLieC hG Ω U) (X : Forms) :
     piF1 hG (S.ef ⁻¹' Ω) (retainedFluctuationCovariance hG Ω U J₀ X) =
         retainedFluctuationCovariance hG Ω U J₀ X ∧
       (∀ c : retainedLayerBonds S Ω, Q[U] (retainedFluctuationCovariance hG Ω U J₀ X) c.val = 0) ∧
@@ -196,8 +203,7 @@ theorem dirichletH0_extend_restrict (hG : G.LieInput) (U : Config N (SequenceAve
 Landau slice. -/
 theorem RetainedCriticalSupportedOperatorAlgebra.first_equation_of_second
     (h : RetainedCriticalSupportedOperatorAlgebra hG Ω U)
-    (hQ : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
-      Q[U] A c.val ∈ G.lieC)
+    (hQ : SupportedAveragesLieC hG Ω U)
     {a : ℝ} {D : Forms → retainedLayerBonds S Ω → Mat}
     (hf : RetainedFunctionalAtBackground hG Ω U J₀ a D)
     (hV : RetainedPotentialProperties hG a fun X : Lie ↦ retainedPotential hG Ω U J₀ D X.val)
@@ -389,11 +395,12 @@ theorem isBigO_secondFixedPoint {a a₄ : ℝ} {D : Forms → retainedLayerBonds
 /-- **The linearised path of a line of data** (Core `thm:critical`(i), `eq:fixed-point-maps`).
 Along a curve `b` of constraint fields of the first order at `0`, the reconstruction by the
 second fixed point comes from a path `A` in the Landau slice, of the first order at `0`, which
-solves the first equation. -/
+solves the first equation. We assume in `hK` that the reconstruction satisfies the gauge
+condition along the curve. For the configurations of a chart at a critical base this is part of
+their construction (`dataActionSlice_of_fixedChart`). -/
 theorem RetainedCriticalSupportedOperatorAlgebra.exists_first_path
     (h : RetainedCriticalSupportedOperatorAlgebra hG Ω U)
-    (hQ : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
-      Q[U] A c.val ∈ G.lieC)
+    (hQ : SupportedAveragesLieC hG Ω U)
     {a a₄ : ℝ} {D : Forms → retainedLayerBonds S Ω → Mat} {F₀ : Lie → Forms}
     (ha : 0 < a) (ha₄ : 0 < a₄)
     (hf : RetainedFunctionalAtBackground hG Ω U J₀ a D)

@@ -12,6 +12,8 @@ import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 * `exists_criticalSupportedOperatorAlgebra`: the operators of the critical slice at a regular
   real field on a wide domain (`thm:landau-operators`).
+* `exists_supportedAveragesLieC`: at such a field the averages of supported fields take values
+  in `𝔤ᶜ`.
 * `exists_dataActionSlices_onGrid`: on a fixed grid the chart of the moved minimiser has the
   slices of all its inner data lines.
 * `RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff`: the minimisers do not depend on the
@@ -96,6 +98,22 @@ theorem exists_criticalSupportedOperatorAlgebra (hG : G.LieInput) (hGc : IsClose
     (by omega : 2 * S.L ≤ S.R).trans (Nat.le_mul_of_pos_right _ (pow_pos S.Lpos _))
   exact retained_critical_supported_operator_algebra hG hGc hconn Ω U hΩ hsep hn hU hpos hW hgood
     hQR (fun c ↦ (hC₂ c (hgood c)).1) (fun A A' hA hA' c ↦ (hC₂ c (hgood c)).2 A A' hA hA') hgreen
+
+/-- The averages of supported fields take values in `𝔤ᶜ` at a regular field of the group on a
+wide domain, which is upstream's theorem with no complex perturbation. -/
+theorem exists_supportedAveragesLieC (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ a : ℝ, 0 < a ∧ ∀ S : SeqDom, S.L = L → 2 ≤ S.mM → 21 * S.L ≤ S.R →
+      ∀ Ω : Set (Tor (ellT S.L S.mT)), S.IsWide Ω →
+      ∀ U : Config N (SequenceAverages.N0 S), LatticeKappa.IsGField G U →
+      ∀ α : ℝ, 0 ≤ α → S.toDomSeq.RegWide G S.mM U α (dirichletRegularSites S Ω) →
+        (S.L : ℝ) ^ S.mM * α ≤ a → SupportedAveragesLieC hG Ω U := by
+  obtain ⟨a, ha, hQ⟩ := retained_landau_Qseq_complex_of_wide_regular G hGc hG hconn L hL
+  refine ⟨a, ha, fun S hSL hm hSR Ω hΩ U hU α hα hreg hsmall A hA c ↦ ?_⟩
+  have h := hQ S hSL hSR (hn_of_mM S hm) (retainedFluctuation_wideDom_of_isWide hΩ) U α hα hU hreg
+    0 0 le_rfl (regCovFieldOn_zero _ U) (fun _ _ _ ↦ (G.lieCSubmodule hG).zero_mem)
+    (by simpa using hsmall) A (hA ▸ QLieC.piF1_mem hG _ A) c.val
+  rwa [retained_critical_supported_moved_zero] at h
 
 /-- Core `lem:constraint-remainder` at a regular real field on a wide domain, which is
 upstream's theorem with no complex perturbation. -/

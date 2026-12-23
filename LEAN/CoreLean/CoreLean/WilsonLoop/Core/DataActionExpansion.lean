@@ -64,8 +64,7 @@ theorem dataActionForm_eq_precision_sub {J : Forms}
     (hK : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U J)))
     (hL : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)
       (retainedLayerGreenKernel hG (ΩD := Ω) U (dirichletG1 hG Ω U J))))
-    (hQ : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
-      Qseq S (fun _ ↦ True) logM U A c.val ∈ G.lieC)
+    (hQ : SupportedAveragesLieC hG Ω U)
     (hΩ : S.IsWide Ω) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     {μ : Rows} (hμ : ∀ c, μ c ∈ G.lieC) (hs : ∀ c ∉ retainedLayerBonds S Ω, μ c = 0) :
     dataActionForm hG Ω U J μ = pairForm1 (aC S) (dirichletH1 hG Ω U J μ)
@@ -94,12 +93,18 @@ theorem dataActionForm_eq_precision_sub {J : Forms}
 local notation "Lie" => lieForms (n := SequenceAverages.N0 S) hG
 local notation "J₀" => current (aC S) hG U
 
-/-- A bound of the first order at `0` in the language of asymptotics. -/
-theorem _root_.CoreLean.PotentialOrders.order_one_of_isBigO {E F : Type*} [NormedAddCommGroup E]
-    [NormedAddCommGroup F] {f : E → F} (h : f =O[𝓝 0] fun x ↦ x) : Order f 1 := by
-  obtain ⟨C, hC, hf⟩ := h.exists_pos
-  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp hf.bound
-  exact ⟨C, r, hC.le, hr, fun x hx ↦ by simpa using hball (by simpa using hx)⟩
+/-- Upstream's `Order f n` is Mathlib's `f(x) = O(‖x‖ⁿ)` at `0`. -/
+theorem _root_.CoreLean.PotentialOrders.order_iff_isBigO {E F : Type*} [NormedAddCommGroup E]
+    [NormedAddCommGroup F] {f : E → F} {n : ℕ} :
+    Order f n ↔ f =O[𝓝 0] fun x ↦ ‖x‖ ^ n := by
+  constructor
+  · rintro ⟨C, r, -, hr, hf⟩
+    refine .of_bound C (Metric.eventually_nhds_iff.mpr ⟨r, hr, fun x hx ↦ ?_⟩)
+    simpa using hf x (by simpa using hx)
+  · intro h
+    obtain ⟨C, hC, hf⟩ := h.exists_pos
+    obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.mp hf.bound
+    exact ⟨C, r, hC.le, hr, fun x hx ↦ by simpa using hball (by simpa using hx)⟩
 
 /-- A continuous linear map keeps the order, `Order.clm` with the operator norm. -/
 theorem _root_.CoreLean.PotentialOrders.Order.clm_comp {E F F' : Type*} [NormedAddCommGroup E]
@@ -162,8 +167,7 @@ structure DataActionSlice (φ : Rows → Forms) (δ : Rows) (b : ℝ → Rows) :
   (`thm:landau-operators`). Their bounds would need the current off the support. -/
   operators : RetainedCriticalSupportedOperatorAlgebra hG Ω U
   /-- The averages of supported fields on the retained rows take values in `𝔤ᶜ`. -/
-  average : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
-    Qseq S (fun _ ↦ True) logM U A c.val ∈ G.lieC
+  average : SupportedAveragesLieC hG Ω U
   /-- The fluctuation propagator kills the current at a critical base (`thm:critical`(iii)). -/
   critical : retainedFluctuationCovariance hG Ω U J₀ J₀ = 0
   /-- The first equation of `eq:fixed-point-maps` and the reconstruction of `lem:functional`
