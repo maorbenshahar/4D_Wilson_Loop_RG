@@ -39,9 +39,6 @@ open scoped ENNReal NNReal
 
 namespace CoreLean.WilsonLoop
 
-/-- The original name for the module identity of [WL] `eq:three-piece`. -/
-alias smul_sub_smul_eq_min_smul_add_posPart := _root_.smul_sub_smul_eq_min_smul_add_posPart
-
 section Test
 
 variable {κ : ℝ} {t f g : ℝ≥0∞} {δ : ℝ≥0}
