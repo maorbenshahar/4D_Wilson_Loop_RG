@@ -995,6 +995,9 @@ import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
+import CoreLean.WilsonLoop.Core.TopIntegralBound
+import CoreLean.WilsonLoop.Core.TopVertexBounds
+import CoreLean.WilsonLoop.Core.TopVertexSymbols
 import CoreLean.WilsonLoop.Core.TorusBackground
 import CoreLean.WilsonLoop.Core.TorusBackgroundAnalytic
 import CoreLean.WilsonLoop.Core.TorusChain
@@ -1027,6 +1030,7 @@ import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
 import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.Core.TorusSymbolBlochFibre
+import CoreLean.WilsonLoop.Core.TorusSymbolBounds
 import CoreLean.WilsonLoop.Core.TorusSymbolComap
 import CoreLean.WilsonLoop.Core.TorusSymbolInverse
 import CoreLean.WilsonLoop.Core.TorusSymbolLinear
