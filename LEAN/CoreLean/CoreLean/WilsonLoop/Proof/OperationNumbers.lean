@@ -1,0 +1,223 @@
+import CoreLean.WilsonLoop.Core.BoxDensityThreshold
+import CoreLean.WilsonLoop.Core.StageChangeOfVariables
+import CoreLean.WilsonLoop.Proof.HistoryRegularRun
+
+/-!
+# The numbers of the operation along the run of a tube — the hypotheses of `thm:r-operation`
+
+The operation `𝐑` on a density of the construction is formed (Core
+`Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:r-operation`) for the constants of the construction,
+an admissible system, the number `M₀` of the cut-off functions of the boxes, `L ≥ 49` and a torus
+with `20 M a_k < ℓ_𝕋` and `516 M R_i a_i ≤ ℓ_𝕋`.  This file states these hypotheses for the run of a
+tube, and proves that the run data of the construction of [WL] have them on the tori which admit the
+step `k` (`ParameterConstants.TubeSetting.Admits`), for all small `γ`.
+
+## Main definitions
+
+* `ParameterConstants.TubeSetting.IsOperationNumbers`: the hypotheses.
+
+## Main statements
+
+* `ParameterConstants.TubeSetting.IsOperationNumbers.exists_hasBoxDensityBound`: with them the
+  densities of the boxes are bounded along every history (`prop:box-denominator`).
+* `PreCouplingConstants.exists_eventually_isOperationNumbers`: the run data of the construction have
+  the hypotheses.
+
+## Implementation notes
+
+* The hypotheses hold on the tori which admit the step `k` only, and the tori of `TubeSetting` need
+  not (`TubeSetting.fits` is weaker).  So they are a clause of `RunFamily.IsWLRun` for the tori
+  which admit the step, and not for every tube setting.
+* `prop:box-denominator` is not a clause: the clause is that `γ` is below a number which the
+  proposition gives (`MinimiserConstants.IsBoxDensityThreshold`).
+
+## References
+
+* Core, `thm:r-operation`, `eq:a-star`, `lem:stage-coordinates`, `prop:box-denominator`,
+  `lem:box-cutoffs`, `def:admissible`.
+* [WL] `sec:flow-coefficients`, `lem:infinite-volume`, `app:constants`.
+-/
+
+open Filter
+
+open scoped Topology
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
+
+namespace ParameterConstants.TubeSetting
+
+variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
+
+/-- **The hypotheses of Core `thm:r-operation` on the numbers of the run of a tube**: "let the
+constants of the construction be chosen, let the system of parameters be admissible, with the
+thresholds `δ'_j` and the depth of `def:admissible`, let
+`M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}`, and let `ϱ` be the fresh density of order `n` of the
+construction with `L ≥ 49` and `20 M a_k < ℓ_𝕋` and `516 M R_i a_i ≤ ℓ_𝕋` for `i ≤ k`".  The system
+of a tube is admissible, with these thresholds and this depth
+(`TubeSetting.isAdmissible_parameterSystem`, `TubeSetting.IsRunData`), so that what remains are the
+sizes and the choices of the constants.  The lengths are in the units of the fine lattice, `a_i` is
+`L^i` and `ℓ_𝕋` is `CubeSystem.size`.
+
+The choices of the constants which the construction of the operation reads are the numbers of the
+box (`RunData.HasCoreNumbers`), the bounds of `a_⋆` and of the thresholds `δ'_j` in the coordinates
+of the stages, and the bound of the couplings by the numbers of `prop:box-denominator`.  The run
+data of the construction have all of them at small `γ`, on the tori which admit the step `k`
+(`PreCouplingConstants.exists_eventually_isOperationNumbers`). -/
+structure IsOperationNumbers : Prop where
+  /-- `L ≥ 49` (Core `thm:r-operation`). -/
+  fortyNine_le_L : 49 ≤ L
+  /-- `20 M a_k < ℓ_𝕋` (Core `thm:r-operation`). -/
+  twenty_mul_lt_size : 20 * (S.cubeSystem.M * L ^ S.k) < S.cubeSystem.size
+  /-- `516 M R_i a_i ≤ ℓ_𝕋` for `i ≤ k` (Core `thm:r-operation`). -/
+  mul_le_size : ∀ i ≤ S.k,
+    516 * (S.cubeSystem.M * S.cubeSystem.R i * L ^ i) ≤ S.cubeSystem.size
+  /-- `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` (Core `thm:r-operation`, `lem:box-cutoffs`), the
+  smallness `s = c₉ M^{-10}` of the box measures (`def:box-weight`) and `β = 3/80`
+  (`def:cascade`). -/
+  hasCoreNumbers : 𝔇.HasCoreNumbers
+  /-- `a_⋆` and the thresholds `δ'_j` are below the number `c_sc` of `lem:stage-coordinates`, for
+  every history: the choice `a_⋆ ≤ a_∘` of Core `eq:a-star`, "the last five entries are used in
+  `prop:preparatory-tests` and `lem:stage-coordinates`", and that of the thresholds of the
+  operation after it (`def:admissible`; the paragraph after `eq:a-star`: "the numbers which are
+  taken small against `a_⋆` are thresholds of the couplings, chosen after it"). -/
+  exists_isStageConstant : ∃ c, 𝔇.c.minimiser.IsStageConstant 𝔇.c.hr 𝔇.c.hG c ∧
+    ∀ x, S.tube.IsHistory S.K S.k x → ∀ n ≤ S.k,
+      𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
+        (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op n) n
+  /-- The bound `γ` of the couplings is below a number `γ₀` of `prop:box-denominator` ([WL]
+  `app:constants`, stage 6: `γ` is chosen after the other constants of the construction).  The
+  proposition itself is not a clause (`IsOperationNumbers.exists_hasBoxDensityBound` derives its
+  bound): the clause is about a number which it gives
+  (`MinimiserConstants.HasBoxDensityThresholds`). -/
+  exists_isBoxDensityThreshold : ∀ n ≤ S.k, ∃ γ₀, PC.γ ≤ γ₀ ∧
+    𝔇.c.minimiser.IsBoxDensityThreshold 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc PC.admissibleConstants
+      S.cubeSystem.M (𝔇.op n).M₀ 𝔇.s γ₀
+
+variable {S 𝔇}
+
+/-- **The densities of the boxes of an operation are bounded along every history** (Core
+`prop:box-denominator`, `eq:box-density`), for run data of the tube with the numbers of the
+operation: for every label of the order `n`, every isometry of every box and every set of small and
+old components. -/
+theorem IsOperationNumbers.exists_hasBoxDensityBound (h : S.IsOperationNumbers 𝔇)
+    (hR : S.IsRunData 𝔇) {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
+    (ℓ : Label S.cubeSystem n)
+    (R : Finset (S.cubeSystem.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4))
+    {𝒳 : Finset (Finset (S.cubeSystem.pi n ℓ.ord_le).Idx)}
+    (h𝒳 : ∀ X ∈ 𝒳, ℓ.IsSmallOld (𝔇.op n).toOperationParams X) :
+    ∃ k, ℓ.HasBoxDensityBound (𝔇.op n) (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R
+      𝔇.s 𝒳 k := by
+  obtain ⟨γ₀, hγ, hγ₀⟩ := h.exists_isBoxDensityThreshold n hn
+  obtain ⟨c, -, hc⟩ := h.exists_isStageConstant
+  have hS := hc x hx n hn
+  have hκ : 𝔇.c.κs ≤ 1 / 4 := hS.κs_le
+  exact hγ₀ (S.parameterSystem x) S.ref _ n ℓ (𝔇.op n) R 𝒳 rfl rfl
+    { isAdmissible := S.isAdmissible_parameterSystem hx
+      ref_le := (S.tube.ref_le_gamma _).trans hγ
+      κs_le := hR.κs_eq.symm.trans_le hκ
+      minimiserSetting := hS.minimiserSetting
+      κs_eq := hR.κs_eq
+      g_eq := rfl
+      ε_eq := hR.ε_eq n } h𝒳
+
+end ParameterConstants.TubeSetting
+
+namespace PreCouplingConstants
+
+variable {L : ℕ} {rG : ℝ} {K : MinimiserConstants G rG L}
+  {hrG : G.IsLogRadius rG} {hG : G.LieInput} {eMc : ℕ}
+
+open ParameterConstants.TubeSetting MinimiserConstants in
+/-- **The run data of the construction have the hypotheses of `thm:r-operation` on the numbers, on
+the tori which admit the step `k`, for all small `γ`** (Core `thm:r-operation`, `eq:a-star`,
+`lem:stage-coordinates`, `prop:box-denominator`; [WL] `app:constants`, `sec:flow-coefficients`): for
+`L ≥ 49`, numbers `K` of `thm:minimiser` and a block size `M_c` with which the densities of the
+boxes have thresholds of the couplings (`MinimiserConstants.HasBoxDensityThresholds`, which holds
+for `K` beyond some thresholds and every large `M_c`), and numbers `b` of the box there is a block
+size `Mmin` such that this holds for all constants `C` chosen before `γ` which fit the numbers `Q`
+of the Core on a step, with `M ≥ Mmin` and `p₀ > 0`, and every `a_⋆` with `2 a_⋆ ≤ c` for a number
+`c` of `lem:stage-coordinates`.
+
+* The sizes follow from `ℓ_𝕋 ≥ 2 L⁴ M R_i a_i` (`TubeSetting.Admits`), as `2 · 49⁴ ≥ 516`.
+* `Mmin` and `p₀ > 0` are the hypotheses of `prop:box-denominator` on the constants.
+* `γ` is small so that `δ'_j ≤ c` and `γ ≤ γ₀`. -/
+theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOrbit hrG hG)
+    (hbox : K.HasBoxDensityThresholds hrG hG eMc) (b : K.BoxConstants hrG hG eMc) :
+    ∃ Mmin : ℕ, ∀ (Q : StepConstants) (C : PreCouplingConstants L), K.IsStepConstants hrG hG eMc Q →
+      C.FitsStepConstants eMc Q → Mmin ≤ L ^ C.m → 0 < C.p₀ →
+      ∀ {c aStar : ℝ}, 0 < c → K.IsStageConstant hrG hG c → 2 * aStar ≤ c →
+        C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
+          S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
+            𝔇.c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar →
+              𝔇.HasCoreNumbers → 𝔇.s = b.smallness ((L ^ C.m : ℕ) : ℝ) → S.Admits →
+                S.IsOperationNumbers 𝔇 := by
+  obtain ⟨Mmin, ρmin, h⟩ := hbox _ _ b.isFreeDataConstants b.isCriticalClosedConstants
+  refine ⟨Mmin, fun Q C hQ hC hM hp c aStar hc₀ hc ha ↦ ?_⟩
+  by_cases hex : ∃ γ₁, C.IsSmallCoupling γ₁
+  swap
+  · exact .of_forall fun γ hγ ↦ (hex ⟨γ, hγ⟩).elim
+  obtain ⟨γ₁, hγ₁⟩ := hex
+  have hM₀ : 0 < b.cutoffScale N ((L ^ C.m : ℕ) : ℝ) :=
+    b.cutoffScale_pos (Nat.pos_of_neZero N) (by exact_mod_cast pow_pos C.odd_L.pos _)
+  obtain ⟨γ₀, hγ₀, hγ₀box⟩ := h (L ^ C.m) hM _ hM₀
+    (C.toParameterConstants γ₁ hγ₁).admissibleConstants (.inl hp)
+  have hr₈ : 0 < fluctCoordRadius rG L / (5 * Real.pi) :=
+    div_pos (fluctCoordRadius_pos hrG.pos C.odd_L.pos) (by positivity)
+  filter_upwards [(eventually_couplingThreshold_ref C.A₁ C.p₁
+      (eventually_le_nhds (lt_min hc₀ hr₈))).atConstants C,
+    eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds (lt_min hγ₀
+      (C.toParameterConstants γ₁ hγ₁).isSmallCoupling.γ_pos))]
+    with γ hδ hγle hγ S 𝔇 h𝔇 hnum hop hcore hs hadm
+  have hR : (𝔇.c.eMc : ℕ) ≤ C.eM₂ := hnum.eMc_eq.trans_le hC.eMc_le
+  have hK' : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG :=
+    hnum.transport (p := fun _ hr K _ _ ↦ K.IsMinimalOrbit hr hG) hK
+  have hsize := fun i (hi : i ≤ S.k) ↦ hadm.mul_pow_le_size hi
+  have hL₄ : 516 ≤ 2 * L ^ 4 :=
+    (by norm_num : 516 ≤ 2 * 49 ^ 4).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hL 4))
+  exact
+    { fortyNine_le_L := hL
+      twenty_mul_lt_size := by
+        refine lt_of_lt_of_le ?_ (hsize S.k le_rfl)
+        have h₁ : 0 < S.cubeSystem.M * L ^ S.k :=
+          Nat.mul_pos (pow_pos S.cubeSystem.L_pos _) (pow_pos S.cubeSystem.L_pos _)
+        have h₂ : 1 ≤ S.cubeSystem.R S.k := Nat.one_le_pow _ _ S.cubeSystem.L_pos
+        have h₃ : S.cubeSystem.M * L ^ S.k ≤ S.cubeSystem.M * S.cubeSystem.R S.k * L ^ S.k :=
+          Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ h₂)
+        nlinarith
+      mul_le_size := fun i hi ↦ (Nat.mul_le_mul_right _ hL₄).trans (hsize i hi)
+      hasCoreNumbers := hcore
+      exists_isStageConstant := by
+        refine ⟨c, hnum.transport (p := fun _ hr K _ _ ↦ K.IsStageConstant hr hG c) hc,
+          fun x hx n hn ↦ ?_⟩
+        exact
+          { minimiserSetting := 𝔇.c.minimiserSetting hK' hR
+            usesMeanTransports := hnum.usesMeanTransports
+            κs_pos := C.κs_pos.trans_eq h𝔇.κs_eq.symm
+            κs_le := h𝔇.κs_eq.trans_le hC.κs_le
+            two_mul_aStar_le := (hop n).2.symm ▸ ha
+            δ'_le := fun {m} _ ↦ by
+              rw [h𝔇.δ'_eq]
+              exact (hδ hγ S _).trans (min_le_left _ _)
+            δ'_le_radius := fun {m} _ ↦ by
+              rw [h𝔇.δ'_eq]
+              refine (hδ hγ S _).trans ((min_le_right _ _).trans_eq ?_)
+              exact congrArg (fluctCoordRadius · L / (5 * Real.pi)) hnum.r_eq.symm
+            g_pos := fun {m} hm ↦ inv_pos.2 (Real.sqrt_pos.2 (hx.pos (hm.le.trans hn))) }
+      exists_isBoxDensityThreshold := fun n _ ↦ by
+        refine ⟨γ₀, hγle.trans (min_le_left _ _), ?_⟩
+        rw [hs, (hop n).1]
+        exact hnum.transport (p := fun _ hr K eMc _ ↦ K.IsBoxDensityThreshold hr hG eMc
+          (C.toParameterConstants γ hγ).admissibleConstants (L ^ C.m) _ _ γ₀)
+          (hγ₀box.withGamma hγ.γ_pos (hγle.trans (min_le_right _ _))) }
+
+end PreCouplingConstants
+
+end WilsonLoop
+
+end CoreLean
