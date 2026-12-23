@@ -711,7 +711,11 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
   have _ := @exists_hasBoxDensityBound
   -- Its state is local component by component too, as that of the terms of a step is, so that the
-  -- data which it reads at the base values of the first class are those of the old fields.
+  -- data which it reads at the base values of the first class are those of the old fields.  The
+  -- induction does not supply this for the old term yet: `Density.StepData.IsConstruction` asks
+  -- `stateLocal` of the component forms of the step data, and has no field `componentLocal`.  With
+  -- the redefinition it gets this field, and the statement here and
+  -- `exists_stateLocal_componentForm_historyDensity` give forms with both properties.
   have _ := @Density.exists_componentLocal_mulFactor_stepOpt
   have _ := @Density.componentLocal_initialTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.componentLocal_rCoreForm
