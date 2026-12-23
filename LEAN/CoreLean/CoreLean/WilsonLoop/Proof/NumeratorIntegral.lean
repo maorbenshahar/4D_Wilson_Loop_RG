@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CarriedRIntegrals
+import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -37,10 +38,11 @@ included (`stepData_factorHyp_historyDensity`).
   initial factor.
 * `RunData.isBigO_integrand_run`, `ParameterConstants.TubeSetting.isBigO_integrand_historyDensity`:
   the integrands of the terms of a run are dominated by their test functions.
+* `RunData.integrable_integrand_run`: they are integrable.
 * `ParameterConstants.TubeSetting.exists_norm_reducedIntegrand_historyDensity_le`,
   `integrable_historyDensity`, `isStepGaugeInvariant_componentForm_historyDensity`: the clauses of
-  `lem:step-term` for the terms of the run (the last two `sorry` at the orders `n ≥ 1`; the first
-  from the domination, proved).
+  `lem:step-term` for the terms of the run (the last `sorry` at the orders `n ≥ 1`; the first two
+  proved, from the domination).
 * `ParameterConstants.TubeSetting.stepData_factorHyp_historyDensity`,
   `ParameterConstants.TubeSetting.norm_carriedLoop_le`: the step data of the run carry bounded
   factors at every order, and the carried loop is bounded by the bound of `W_𝒞`.
@@ -165,6 +167,28 @@ theorem isBigO_integrand_run
           (isBigO_integrand_run h₀ n _ (fun j hj ↦ hnum j (hj.trans n.lt_succ_self)) i))
       _ _ _ _ _ _ p
 
+variable {ϱ₀} in
+/-- **The integrands of the terms of a run are integrable** (Core `def:density`(iv),
+`thm:inductive`(i): the terms of a density are finite measures), if those of `ϱ₀` are and are
+dominated by their test functions, and the numbers of the steps below `n` satisfy the Core's
+hypotheses (`IsStepNumbers`): at each order the step carries a bounded factor
+(`IsStepNumbers.factorHyp`, by the domination `isBigO_integrand_run`), and `𝐑 F T` keeps the
+integrability, in every component form
+(`Density.integrable_integrand_rOperationMean_mulFactor_stepOpt`). -/
+theorem integrable_integrand_run
+    (h₀ : ∀ i, (ϱ₀.term i).integrand =O[⊤] (ϱ₀.term i).testFunction 𝔇.c)
+    (hint : ∀ i, Integrable (ϱ₀.term i).integrand (ϱ₀.term i).measure) {g : ℕ → ℝ} :
+    ∀ (n : ℕ) (h : n ≤ C.k), (∀ j < n, 𝔇.IsStepNumbers g j) →
+      ∀ i, Integrable ((𝔇.run ϱ₀ a n h).term i).integrand ((𝔇.run ϱ₀ a n h).term i).measure
+  | 0, _, _ => hint
+  | n + 1, _, hnum => fun p ↦
+    have hnum' : ∀ j < n, 𝔇.IsStepNumbers g j := fun j hj ↦ hnum j (hj.trans n.lt_succ_self)
+    Density.integrable_integrand_rOperationMean_mulFactor_stepOpt
+      (fun _ hσ ↦ (hnum n n.lt_succ_self).factorHyp hσ fun i ↦
+        CoreTerm.exists_norm_reducedIntegrand_le_of_isBigO
+          (𝔇.isBigO_integrand_run a h₀ n _ hnum' i))
+      (integrable_integrand_run h₀ hint n _ hnum') _ _ _ _ _ _ p
+
 /-! #### The first step -/
 
 variable {𝔇} in
@@ -268,17 +292,22 @@ structure HasTermHistories : Prop where
       ((S.historyDensity 𝔇 β x n hn).term i).formation.HasHistory 𝔇.c.historyNumbers
         (((S.historyDensity 𝔇 β x n hn).term i).data y)
 
-/-- **The integrands of the terms of the run of a history are integrable** (Core `thm:inductive`:
-the terms of a density are finite measures), at the orders `n ≥ 1`.  `sorry`: [WL]
-`thm:densities`; the run is formed with the new terms of `Core/StepTermDensity.lean` (debt #920).
-Tentative. -/
-theorem integrable_historyDensity (hR : S.IsRunData 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    {n : ℕ} (hn : n ≤ S.k) (h1 : 1 ≤ n)
+/-- **The integrands of the terms of the run of a history are integrable** (Core `thm:inductive`(i),
+`def:density`(iv): the terms of a density are finite measures; [WL] `thm:densities`), at the orders
+`n ≥ 1`: `RunData.integrable_integrand_run`, for the bounded weight of `ϱ₀`
+(`Density.integrable_initialWeight`).  It holds for every component form which the step data
+choose: neither the invariance of `Φ` on the fibres, nor the regularity of the data, nor the outer
+variables of the state are used. -/
+theorem integrable_historyDensity (_hR : S.IsRunData 𝔇) (_hx : S.tube.IsHistory S.K S.k x)
+    {n : ℕ} (hn : n ≤ S.k) (_h1 : 1 ≤ n)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index) :
     Integrable ((S.historyDensity 𝔇 β x n hn).term i).integrand
-      ((S.historyDensity 𝔇 β x n hn).term i).measure := by
-  sorry
+      ((S.historyDensity 𝔇 β x n hn).term i).measure :=
+  𝔇.integrable_integrand_run _
+    (S.isBigO_integrand_historyDensity 𝔇 β x (Nat.zero_le _)
+      fun _ hj ↦ absurd hj (Nat.not_lt_zero _))
+    (fun _ ↦ Density.integrable_initialWeight _) n hn hnum i
 
 /-- **`Φ` is invariant on the fibres under the gauge transformations of the step** (Core, the proof
 of `lem:step-term`; `DensityTerm.ComponentForm.IsStepGaugeInvariant`), for the component forms of
