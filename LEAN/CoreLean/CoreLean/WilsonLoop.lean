@@ -153,6 +153,7 @@ import CoreLean.WilsonLoop.Core.BoxDensityBound
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxPoincare
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxSlice
@@ -1360,12 +1361,14 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesDiagonal
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorSeriesBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Strong
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
