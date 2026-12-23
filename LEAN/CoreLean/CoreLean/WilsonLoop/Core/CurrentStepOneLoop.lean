@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.CurrentLeg
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
+import CoreLean.WilsonLoop.Core.CurrentVertexWard
 import CoreLean.WilsonLoop.Core.CurrentWard
 import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.HessianDifference
@@ -92,8 +93,11 @@ On large tori the vertex sum kills the gradient, and the polarisation is the nor
 sum of the split along `Δ̂`. Only the sums off the external subgroup are prescribed.
 
 The annihilation clause is the finite identity “Θ₁ B = 0 by (c)” of step (e), summed over
-the cosets other than `ℤψ_q` and followed by `Q`. The old leaf asked only for the identity
-for the integral, now deduced by `OneLoopFibreSymbol.infiniteVolumeIntegral_mulVec_eq_zero`.
+the cosets other than `ℤψ_q` and followed by `Q`. The identity for the integral is deduced
+from it by `OneLoopFibreSymbol.infiniteVolumeIntegral_mulVec_eq_zero`.
+The independent-current calculation
+`eventually_polarisation_levelCurrentLogDet_bondGradient` proves this on each block, so
+`eventually_windowVertexMatrix_mulVec_d1sym` gives it for the matrix of `Q Θ₁`.
 For the combined symbol, `eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop`
 proves the identity directly from gauge covariance, with the average in `windowConfig` and
 the frozen `H₁` in `stepUnitForm`. This checks the split on gradients but does not recover
@@ -105,8 +109,8 @@ include this case, even though the Ward identity already holds there.
 
 The leg is `Qᵀ Δ` on every nonzero mode, including those of order two
 (`eventually_windowCurrentLeg_planeWaveField`). The trace summands are still existential.
-Their identification, the vertex identity and the uniform estimates on the products in the
-traces remain to be proved. -/
+It remains to identify their sums with the two entries of `windowCurrentBilinear` and
+prove the uniform estimates on the products in the traces. -/
 theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
@@ -126,7 +130,9 @@ theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
   have _ := @eventually_windowCurrentLeg_eq_hessLin
   have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
   have _ := @hessianDifference_current_of_connected
-  -- (e) Check the split on pure gauges against the determinant before separating the vertex.
+  -- (e) Apply the vertex identity once the sum is identified with the mixed derivative.
+  have _ := @eventually_windowVertexMatrix_mulVec_d1sym
+  -- Check the combined symbol independently against the determinant.
   have _ := @eventually_annihilates_planeWaveSymbol_windowCurrentVertex_add_loop
   -- (d) The singular gauge parameter on fine modes and its degree-one bound.
   have _ := @PairConcrete.Data.gaugeParameter_planeWave_of_U_eq_one
