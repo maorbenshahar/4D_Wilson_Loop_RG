@@ -215,25 +215,71 @@ The equality is on the support, while the gauge and the first-difference bound
 are on the whole torus. -/
 structure IsFreeHessianBase (G : GaugeGroup N) (S : SeqDom) (W : Set Fine[S])
     (Ue : SupportedConfig S W N) (α : ℝ) (w : Fine[S] → Matˣ) (A : Forms[S]) : Prop where
+  /-- The gauge transformation `w` has values in `G`. -/
   gauge_mem : ∀ x, w x ∈ G.carrier
+  /-- `w` is trivial off the support. -/
   gauge_one : ∀ x ∉ W, w x = 1
+  /-- The perturbation has values in the Lie algebra. -/
   real : ∀ i x, A i x ∈ G.lie
+  /-- The perturbation vanishes off the bonds of the support. -/
   supported : ∀ i x, x ∉ bondsOf W i → A i x = 0
+  /-- The perturbation and its first differences are at most `α` in layer units
+  (Core `eq:background-bounds`). -/
   norm_le : landauFieldNorm (S := S) (oneC.gauge w) (fun _ ↦ 1) A ≤ α
+  /-- On the support `U^e = e^{i a₀ A} U`, with the pure gauge `U` of `w`. -/
   eq_move : Ue = restrictSupport S W (AverageHolo.moveC (oneC.gauge w) (aC S • A))
+
+namespace CubeSystem.IsFreeDataRegion
+
+variable {C : CubeSystem} {P : CubeTestParams C G} {𝔱 : TransportRule G C.toScales}
+  {n : ℕ} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)} {V : GField G (C.cellNum n)}
+  {ε B₃ : ℝ} (h : C.IsFreeDataRegion n hn Z Λ)
+
+include h
+
+/-- The free minimiser is defined when the plaquette bound meets the data cutoff
+(Core `prop:free-data`, `thm:minimiser`). -/
+theorem isFreeDefined_of_plaqSmallOn
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (hV : C.PlaqSmallOn n hn Z ε V) (hε : ε ≤ P.a₁v) :
+    P.IsFreeDefined 𝔱 n hn Z V :=
+  (CubeTestParams.isFreeDefined_iff_isRegularData H).mpr ((h.isRegularData_freeSeq P hV).mono hε)
+
+/-- **The free minimiser belongs to `𝔘_Z(B₃ ε)`** on the support of the minimal
+sequence (Core `lem:free-hessian`, `thm:minimiser`(i)). -/
+theorem supportedRegularField_freeMinimiser
+    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (hB : 0 ≤ B₃) (hV : C.PlaqSmallOn n hn Z ε V) (hε : ε ≤ P.a₁v) :
+    SupportedRegularField (P.freeSeq n hn Z).toSeqDom P.hG
+      (Site.cast (P.freeSeq n hn Z).size_eq_N0 '' (Z : Set (Site C.size)))
+      ((P.freeMinimiser 𝔱 n hn Z V).toSupported (P.freeSeq n hn Z).toSeqDom
+        (P.freeSeq n hn Z).size_eq_N0) (B₃ * ε) := by
+  have hd : P.IsFreeDefined 𝔱 n hn Z V := h.isFreeDefined_of_plaqSmallOn H hV hε
+  have h₀ := h.plaqSmallOn_nonneg hV
+  exact (supportedRegularField_toSupported_iff P.hG _ _ (mul_nonneg hB h₀)).mpr
+    (CubeTestParams.freeMinimiser_mem_regularFields H.minimalOrbit hB H.a₁v_nonneg hd hV h₀
+      (h.isUnion.of_dvd ((C.cells_side_dvd_pi hn).trans (C.pi_side_dvd_r hn))))
+
+end CubeSystem.IsFreeDataRegion
 
 /-- **The base of Core `lem:free-hessian`**. At the constants of `thm:minimiser`
 and `thm:support`, choose the radius before the box. The support theorem may have
 been chosen at a smaller block size. The first and last conditions of `eq:free-hessian-smallness`
 suffice. In the tree gauge, the specified free minimiser is the move of a pure
 gauge by `Ad_w A₀`, with the bound
-`α'₁ = 500 √N B₆ M R_n ε` of `eq:background-bounds`. -/
+`α'₁ = 500 √N B₆ M R_n ε` of `eq:background-bounds`.
+
+Choose the support constants first by `retained_support`. Apply `exists_isMinimalOrbit`
+with lower bounds `m, R₂` and the constant upper bound `a₀` to get `m ≤ K.eM₁`,
+`R₂ ≤ K.R₂` and `K.a₀v ≤ a₀`. In the subsequent choice of `M_c = L^eMc`
+(`eq:layer-condition`), include the closed chart threshold `ϱ ≤ 27 M_c` among
+the lower bounds, before choosing `M₂` and the cube system. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpace G.carrier]
     {L m R₁ R₂ : ℕ} {ρ c C' a₀ a₁ B₃ β : ℝ} (hL : 28 ≤ L)
     {K : MinimiserConstants G r L} (hk : K.IsMinimalOrbit hr hG)
     (hbg : RetainedVariationalProblemOnSupportAt hG L m R₁ R₂ ρ c C' a₀ a₁ B₃ β)
     (hmK : m ≤ K.eM₁) (hR : R₂ ≤ K.R₂) (ha : K.a₀v ≤ a₀) (hB₃ : 0 < B₃) :
-    ∃ Cd εs B₆ ϱ : ℝ, 1 ≤ Cd ∧ 0 < εs ∧ 0 ≤ B₆ ∧
+    ∃ Cd εs B₆ ϱ : ℝ, 1 ≤ Cd ∧ 0 < εs ∧ εs ≤ K.a₁v ∧ 0 ≤ B₆ ∧
     ∀ eMc : ℕ, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ ((27 * L ^ eMc : ℕ) : ℝ) →
     ∀ C : CubeSystem, C.L = L → ∀ heMc : eMc ≤ C.mT, eMc ≤ C.eM₂ →
     ∀ (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k)
@@ -241,32 +287,26 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_free_hessian_base [ConnectedSpa
     ∀ (V : GField G (C.cellNum n)) (ε : ℝ), C.PlaqSmallOn n hn Z ε V →
     (∀ b ∈ axialTree ((C.cells n hn).pointsIn Z), V b.1 b.2 = 1) →
     500 * Real.sqrt N * C.M * C.R n * ε ≤ min (Cd * εs) r → ε ≤ εs →
-    let P := K.cubeTestParams hr hG C eMc heMc
-    let D := P.freeSeq n hn Z
-    let U := P.freeMinimiser 𝔱 n hn Z V
-    let W := Site.cast D.size_eq_N0 '' (Z : Set (Site C.size))
-    let Ue := U.toSupported D.toSeqDom D.size_eq_N0
-    P.IsFreeDefined 𝔱 n hn Z V ∧ SupportedRegularField D.toSeqDom hG W Ue (K.B₃ * ε) ∧
-    ∃ w A₀, IsFreeHessianBase G D.toSeqDom W Ue
+    let D := (K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z
+    ∃ w A₀, IsFreeHessianBase G D.toSeqDom (Site.cast D.size_eq_N0 '' (Z : Set (Site C.size)))
+      (((K.cubeTestParams hr hG C eMc heMc).freeMinimiser 𝔱 n hn Z V).toSupported
+        D.toSeqDom D.size_eq_N0)
       (500 * Real.sqrt N * B₆ * C.M * C.R n * ε) w (AdF1 w A₀) := by
   obtain ⟨Cd, εs, B₆, ϱ, hd, he, h6, H⟩ := hbg.exists_supported_move_one hB₃ K.a₀v_pos ha
-  refine ⟨Cd, min εs K.a₁v, B₆, ϱ, hd, lt_min he K.a₁v_pos, h6, ?_⟩
+  refine ⟨Cd, min εs K.a₁v, B₆, ϱ, hd, lt_min he K.a₁v_pos, min_le_right _ _, h6, ?_⟩
   intro eMc hMc hϱ C hCL heMc hM₂ 𝔱 n hn Z Λ h V ε hV ht hs hε
   subst L
-  intro P D U W Ue
+  intro D
+  let P := K.cubeTestParams hr hG C eMc heMc
   have hk' : K.R₂ * K.M₁ ≤ C.L ^ eMc :=
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ C.L_pos)).trans hMc
   have hZ := h.isUnion.of_dvd (C.pi_side_dvd_r hn)
   have hH := hk.minimiserHyp_freeSeq (C := C) rfl heMc hk' hM₂ hn hZ
-  obtain ⟨hdata, -, B, hLie, hB, hY⟩ := h.exists_freeData_log P hV ht (hs.trans (min_le_right _ _))
+  have hdata := h.isRegularData_freeSeq P hV
+  obtain ⟨B, hLie, hB, hY⟩ := h.exists_freeData_log P hV ht (hs.trans (min_le_right _ _))
   have he0 := h.plaqSmallOn_nonneg hV
   have he1 := hε.trans (min_le_right _ _)
-  have hdef : P.IsFreeDefined 𝔱 n hn Z V :=
-    (CubeTestParams.isFreeDefined_iff_isRegularData hH).mpr (hdata.mono he1)
-  have hreg := CubeTestParams.freeMinimiser_mem_regularFields hH.minimalOrbit K.B₃_nonneg
-    K.a₁v_pos.le hdef hV he0 (hZ.of_dvd (C.cells_side_dvd_pi hn))
-  refine ⟨hdef, (supportedRegularField_toSupported_iff hG _ U
-    (mul_nonneg K.B₃_nonneg he0)).mpr hreg, ?_⟩
+  have hdef : P.IsFreeDefined 𝔱 n hn Z V := h.isFreeDefined_of_plaqSmallOn hH hV he1
   have hm := hmK.trans (K.eM₁_le_of_mul_le hk')
   have hpow : C.L ^ m ≤ K.M₁ := Nat.pow_le_pow_right C.L_pos hmK
   have hMc' := (Nat.mul_le_mul (Nat.mul_le_mul_left C.L hR) hpow).trans hMc
