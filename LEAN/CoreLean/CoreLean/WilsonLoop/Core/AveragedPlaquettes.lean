@@ -2,13 +2,18 @@ import CoreLean.ActionTorus
 import CoreLean.RetainedUnitForm
 import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.BondCurvature
+import CoreLean.WilsonLoop.Core.CellCentreDistance
+import CoreLean.WilsonLoop.Core.CurrentLinearPart
+import CoreLean.WilsonLoop.Core.LevelAverage
 
 /-!
-# The plaquettes of a straight average
+# The plaquettes of an averaged field
 
 Core `lem:averaged-plaquettes` for a single straight average of any odd side `k = 2r + 1`.
 The bond field is measured in units of the lattice spacing, so the coarse field is
 `k • blockLineAverage E r ι A`. The estimates work in any real normed space.
+For the Lie algebra we recover the inequality of the Core at the physical spacings
+`a₀` and `aᵢ`, with the pairing of the covariant differences at the trivial configuration.
 
 ## Main statements
 
@@ -17,6 +22,9 @@ The bond field is measured in units of the lattice spacing, so the coarse field 
 * `IsScaling.bijective_ofs_offP` proves the block partition from `k * m = n`.
 * `sum_norm_bondCurvature_smul_blockLineAverage_sq_le` gives the contraction in each plane.
 * `curvatureEnergy_smul_blockLineAverage_le` gives it for the sum over the planes `μ < ν`.
+* `Scales.curvatureEnergy_smul_levelAverage_le` applies this to `L^i Q_i(id) A`.
+* `Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2` bounds the sum of the squared
+  plaquettes of `aᵢ Q_i(id) A` by `⟨D_id A, D_id A⟩`.
 
 ## Implementation notes
 
@@ -24,6 +32,10 @@ We identify `bondCurvature` with `RetainedUnit.circG` and apply upstream's matri
 theorem to scalar components. Cauchy–Schwarz on the block times the square gives the factor
 `k⁻²`. Once the blocks partition the fine lattice, each translation in the square permutes
 the fine sites. Counting with multiplicities works even if a square wraps around the torus.
+
+The layer of index `i` is a single straight average by `Scales.levelAverage` and
+`prop:momentum-space`(i). The identification with `pair2` uses the pairing with `D*D`
+at the trivial configuration and the adjoint identity `pair2_D1`.
 
 ## References
 
@@ -190,5 +202,67 @@ theorem curvatureEnergy_smul_blockLineAverage_le (hι : IsScaling (2 * r + 1 : �
   split
   · exact sum_norm_bondCurvature_smul_blockLineAverage_sq_le hι hblocks A μ ν
   · exact le_rfl
+
+/-! ### The averages of all orders -/
+
+namespace Scales
+
+variable (S : Scales) {i : ℕ}
+
+/-- **Contraction at every order** (Core `lem:averaged-plaquettes`, `prop:momentum-space`(i)).
+The ratio of the spacings is `aᵢ/a₀ = L^i`. The bound includes the identity at order zero and
+every order for which the cells are defined. -/
+theorem curvatureEnergy_smul_levelAverage_le (hi : i ≤ S.mT + S.k)
+    (A : Fin 4 × Site S.size → E) :
+    curvatureEnergy ((S.L : ℝ) ^ i • S.levelAverage E i hi A) ≤ curvatureEnergy A := by
+  have hι := S.isScaling_levelEmbedding hi
+  have hblocks := hι.bijective_ofs_offP (S.nn_half_cellNum hi)
+  have h := curvatureEnergy_smul_blockLineAverage_le hι hblocks A
+  rw [Blocks.two_half_add_one S.odd_L, Nat.cast_pow] at h
+  exact h
+
+/-- **The plaquettes in physical units** (Core `lem:averaged-plaquettes`, `eq:spacings`).
+Multiplication by the spacing converts a form to a function on the bonds. -/
+theorem curvatureEnergy_spacing_smul_levelAverage_le (hi : i ≤ S.mT + S.k)
+    (A : Fin 4 × Site S.size → E) :
+    curvatureEnergy (S.spacing i • S.levelAverage E i hi A) ≤
+      curvatureEnergy (S.spacing 0 • A) := by
+  simpa only [map_smul, smul_smul, ← S.spacing_eq_pow_mul] using
+    S.curvatureEnergy_smul_levelAverage_le hi (S.spacing 0 • A)
+
+end Scales
+
+/-! ### The pairing of the covariant differences -/
+
+open GaugeGroup RelativeAverage
+
+variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
+
+/-- **The energy in the pairing of the Core** (`eq:pairing`, `lem:averaged-plaquettes`).
+For Lie algebra values the pairing is real. The two factors of `a⁻¹` in the differences
+leave `a²` from the volume weight `a⁴`, giving the energy of `a A`. -/
+theorem pair2_D1_oneC_valForm_self (a : ℝ) (A : Fin 4 × Site n → LieSpace hG) :
+    pair2 a (D1 a oneC (valForm hG A)) (D1 a oneC (valForm hG A)) =
+      (curvatureEnergy (a • A) : ℂ) := by
+  by_cases ha : a = 0
+  · simp [ha, pair2, pair0, curvatureEnergy]
+  have h := pairForm1_valForm_dStarD_oneC (a : ℂ) hG (by exact_mod_cast ha) A A
+  rw [ConcretePairing.pairForm1_apply, dStarD_apply, curvaturePairing_self] at h
+  rw [pair2_D1 _ _ _ _ (fun μ ν _ ↦ D1_antisymm _ _ _ μ ν), h, curvatureEnergy_smul,
+    Complex.ofReal_mul, Complex.ofReal_pow]
+
+/-- **The plaquettes of an averaged field** (Core `lem:averaged-plaquettes`).
+For `B = aᵢ Q_i(id) A` the sum of `‖dB‖²` over the positively oriented plaquettes is at
+most `⟨D_id A, D_id A⟩`. We take the real part of the complex bilinear pairing, which is
+real on these forms by `pair2_D1_oneC_valForm_self`. -/
+theorem Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2 (S : Scales) {i : ℕ}
+    (hi : i ≤ S.mT + S.k) (A : Fin 4 × Site S.size → LieSpace hG) :
+    (∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then
+      ∑ y, ‖bondCurvature (S.spacing i • S.levelAverage (LieSpace hG) i hi A) μ ν y‖ ^ 2
+      else 0) ≤
+      (pair2 (S.spacing 0) (D1 (S.spacing 0) oneC (valForm hG A))
+        (D1 (S.spacing 0) oneC (valForm hG A))).re := by
+  rw [pair2_D1_oneC_valForm_self, Complex.ofReal_re, ← curvatureEnergy_eq_sum_lt]
+  exact S.curvatureEnergy_spacing_smul_levelAverage_le hi A
 
 end CoreLean.WilsonLoop
