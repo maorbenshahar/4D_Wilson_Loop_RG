@@ -188,6 +188,7 @@ import CoreLean.WilsonLoop.Core.CloseTransports
 import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+import CoreLean.WilsonLoop.Core.CoarseVertexBounds
 import CoreLean.WilsonLoop.Core.CollectedFamily
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
@@ -1075,6 +1076,8 @@ import CoreLean.WilsonLoop.Core.TermResample
 import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
+import CoreLean.WilsonLoop.Core.TopCoarseBounds
+import CoreLean.WilsonLoop.Core.TopFibreBounds
 import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 import CoreLean.WilsonLoop.Core.TopGaugeVertices
 import CoreLean.WilsonLoop.Core.TopIntegralBound
