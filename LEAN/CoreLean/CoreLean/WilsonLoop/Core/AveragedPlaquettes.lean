@@ -100,8 +100,9 @@ theorem sum_bondCurvature_rectangle {d n : ℕ} {M : Type*} [AddCommGroup M]
     exact diff (fun x ↦ A (ν, x)) (Pi.single ν 1) (Pi.single μ 1) k l
   · exact diff (fun x ↦ A (μ, x)) (Pi.single μ 1) (Pi.single ν 1) l k
 
-variable {m n r : ℕ} {ι : Site m → Site n}
+variable {m n r : ℕ} [NeZero m] [NeZero n] {ι : Site m → Site n}
 
+omit [NeZero m] [NeZero n] in
 /-- **Stokes for the straight average** (Core `lem:averaged-plaquettes`,
 `prop:momentum-space`(i)). Only translation of the corners is needed here. -/
 theorem bondCurvature_smul_blockLineAverage {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -127,7 +128,7 @@ theorem bondCurvature_smul_blockLineAverage {E : Type*} [AddCommGroup E] [Module
   simpa only [sum_sub_distrib, unit, k] using
     (sum_bondCurvature_rectangle A μ ν (ofs (ι y) (offP r x)) k k).symm
 
-variable [NeZero m] [NeZero n] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 omit [NormedSpace ℝ E] in
 /-- The curvature on positive bonds is upstream's oriented plaquette sum
@@ -212,11 +213,12 @@ theorem IsScaling.bijective_ofs_offP (hι : IsScaling (2 * r + 1 : ℕ) ι)
   rw [Fintype.card_prod, BlockPaths.card_pts, Fintype.card_fun, Fintype.card_fun, ZMod.card,
     ZMod.card, Fintype.card_fin, mul_comm, ← mul_pow, hsize]
 
-/-- **Contraction in one plane** (Core `lem:averaged-plaquettes`) for a scaling whose
-blocks partition the fine lattice. The square count cancels the Cauchy–Schwarz factor. -/
+/-- **Contraction in one plane** (Core `lem:averaged-plaquettes`). The size identity
+`k m = n` ensures that the blocks partition the fine lattice. The square count cancels
+the Cauchy–Schwarz factor. -/
 theorem sum_norm_bondCurvature_smul_blockLineAverage_sq_le
     (hι : IsScaling (2 * r + 1 : ℕ) ι)
-    (hblocks : Function.Bijective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2))
+    (hsize : (2 * r + 1) * m = n)
     (A : Fin 4 × Site n → E) (μ ν : Fin 4) :
     ∑ y, ‖bondCurvature (((2 * r + 1 : ℕ) : ℝ) • blockLineAverage E r ι A) μ ν y‖ ^ 2 ≤
       ∑ x, ‖bondCurvature A μ ν x‖ ^ 2 := by
@@ -228,6 +230,7 @@ theorem sum_norm_bondCurvature_smul_blockLineAverage_sq_le
   have count := sum_sum_add_eq_card_nsmul (range k ×ˢ range k)
     (fun p ↦ p.1 • unit n μ + p.2 • unit n ν) f
   simp only [sum_product, card_product, card_range, ← add_assoc, ← sq] at count
+  have hblocks := hι.bijective_ofs_offP hsize
   rw [hblocks.sum_comp (fun z ↦
       ∑ a ∈ range k, ∑ b ∈ range k, f (z + a • unit n μ + b • unit n ν)),
     count, nsmul_eq_mul, Nat.cast_pow, inv_mul_cancel_left₀]
@@ -248,13 +251,13 @@ theorem curvatureEnergy_eq_sum_lt (A : Fin 4 × Site n → E) :
 factor `k` converting the fine spacing to the coarse one. The sums are over `μ < ν`
 (`curvatureEnergy_eq_sum_lt`). -/
 theorem curvatureEnergy_smul_blockLineAverage_le (hι : IsScaling (2 * r + 1 : ℕ) ι)
-    (hblocks : Function.Bijective fun p : Site m × Pts r ↦ ofs (ι p.1) (offP r p.2))
+    (hsize : (2 * r + 1) * m = n)
     (A : Fin 4 × Site n → E) :
     curvatureEnergy (((2 * r + 1 : ℕ) : ℝ) • blockLineAverage E r ι A) ≤ curvatureEnergy A := by
   rw [curvatureEnergy_eq_sum_lt, curvatureEnergy_eq_sum_lt]
   refine sum_le_sum fun μ _ ↦ sum_le_sum fun ν _ ↦ ?_
   split
-  · exact sum_norm_bondCurvature_smul_blockLineAverage_sq_le hι hblocks A μ ν
+  · exact sum_norm_bondCurvature_smul_blockLineAverage_sq_le hι hsize A μ ν
   · exact le_rfl
 
 /-! ### The averages of all orders -/
@@ -269,9 +272,8 @@ every order for which the cells are defined. -/
 theorem curvatureEnergy_smul_levelAverage_le (hi : i ≤ S.mT + S.k)
     (A : Fin 4 × Site S.size → E) :
     curvatureEnergy ((S.L : ℝ) ^ i • S.levelAverage E i hi A) ≤ curvatureEnergy A := by
-  have hι := S.isScaling_levelEmbedding hi
-  have hblocks := hι.bijective_ofs_offP (S.nn_half_cellNum hi)
-  have h := curvatureEnergy_smul_blockLineAverage_le hι hblocks A
+  have h := curvatureEnergy_smul_blockLineAverage_le
+    (S.isScaling_levelEmbedding hi) (S.nn_half_cellNum hi) A
   rw [Blocks.two_half_add_one S.odd_L, Nat.cast_pow] at h
   exact h
 
@@ -350,7 +352,7 @@ theorem _root_.CoreLean.RetainedUnit.antitoneOn_sum_hs2_circ_Wq
       TsumL_apply_eq_smul_blockLineAverage, map_smul]
     rfl
   have h := sum_norm_bondCurvature_smul_blockLineAverage_sq_le
-    (isScaling_up r hj) (blockDec_bijective r S.mT S.k j hj)
+    (isScaling_up r hj) (nn_succ r S.mT S.k j hj).symm
     (φ ∘ Function.uncurry (Wq S A j)) μ ν
   rw [← hstep] at h
   simp only [hnorm, ← mul_sum] at h
