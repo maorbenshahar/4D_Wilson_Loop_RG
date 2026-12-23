@@ -139,8 +139,8 @@ end MinimiserConstants
 `app:constants`, stages 2 and 3; Core `lem:old-tests`, `prop:boundary-change`,
 `eq:layer-condition`): for a compact connected group there are a block size `M_c = L^e` of the
 minimal sequences, beyond any given bound `f`, and numbers `Q` of the results of the Core on a step,
-all functions of the log radius and the numbers of `thm:minimiser`, such that at every setting `P`
-whose block size `M` is large after its numbers of `thm:minimiser` (`wlRegime`), `L² M_c ≤ M` and
+all functions of the log radius and the numbers of `thm:minimiser`, such that at the settings `P`
+of the construction (`wlRegime`), whose block size `M` is large after them, `L² M_c ≤ M` and
 `Q` are numbers of the results for the numbers of `P` and `M_c`.
 
 `M_c` and `Q` do not depend on `M`, as in the sources, where `M` is chosen after them: every further

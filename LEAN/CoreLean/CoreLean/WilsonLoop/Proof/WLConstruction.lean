@@ -668,11 +668,11 @@ end ZeroCouplingSetting
 
 /-- **The construction of [WL] exists, for every constant of the one-loop window**
 (`def:construction`): for a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the
-settings `P` of the construction (`ZeroCouplingSetting.wlRegime`: `a^v_1` small and the block size
-large after the numbers of `thm:minimiser` of `P`, [WL] Appendix A) and for every `C_W ≥ 0` with
-which the coefficients at zero coupling of `P` have the one-loop window (`thm:one-loop-window`),
-there is one choice of `C` with this `C_W` and the stage 0 inequalities for all small `γ`
-([WL] `app:constants`, stages 0 and 6).
+settings `P` of the construction (`ZeroCouplingSetting.wlRegime`: the numbers of `thm:minimiser` of
+`P` beyond thresholds and the block size large after them, [WL] Appendix A) and for every
+`C_W ≥ 0` with which the coefficients at zero coupling of `P` have the one-loop window
+(`thm:one-loop-window`), there is one choice of `C` with this `C_W` and the stage 0 inequalities
+for all small `γ` ([WL] `app:constants`, stages 0 and 6).
 The constants `T` of the terms are fixed before `C_W` at stage 4. For every small `γ` there are
 coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG construction of [WL]
 with these data (`RGConstruction.IsWLConstruction`,
@@ -708,6 +708,9 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have _ := @ZeroCouplingSetting.eventually_exists_fitsStepConstants
   have _ := @PreCouplingConstants.eventually_exists_toParameterConstants
   have _ := @MinimiserConstants.IsStepConstants.nonempty_boxConstants
+  -- The numbers of `thm:minimiser` of `P` are eventually beyond the thresholds of the theorems on
+  -- a support from which `prop:free-data` is to be proved (`thm:background-field`, `thm:support`).
+  have _ := @ZeroCouplingSetting.eventually_of_exists_minimiserThresholds
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
   -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`

@@ -332,8 +332,8 @@ end ParameterConstants
 /-- **The prescriptions of [WL] `app:constants` on the constants chosen before `γ` can be met
 together**, in the order of the stages, for a simple compact connected group (so that
 `A = 2 c ln L > 0`).  At every setting `P` of the construction (`ZeroCouplingSetting.wlRegime`: the
-block size `M = L^e` large after the log radius and the numbers of `thm:minimiser`) there are, in
-this order,
+numbers of `thm:minimiser` beyond thresholds, and the block size `M = L^e` large after them and the
+log radius) there are, in this order,
 
 * a block size `M_c` beyond a bound `f`, numbers `Q` of the results of the Core on a step for the
   numbers of `P` and `M_c`, and a block size `M₂` beyond a bound `f₂`, such that `M` is beyond a

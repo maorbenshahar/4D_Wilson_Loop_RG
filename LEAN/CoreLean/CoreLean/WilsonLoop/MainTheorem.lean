@@ -60,15 +60,28 @@ follows.
 ## The settings: the order of choice of [WL] Appendix A
 
 The coefficients `b_{k+1}` at zero coupling are formed at a setting `P` (`ZeroCouplingSetting`):
-the log radius, the numbers of Core `thm:minimiser` (`M₁`, `R₂`, …) and the block size
-`M = L^e`.  [WL] Appendix A (`app:constants`, Stage 3) chooses `M` after `M₁` and `R₂`: the layer
-condition `M_c ≥ L (R₂ + 1) M₁` of Core `eq:layer-condition` with `M ≥ L² M_c`.  The filter
-`ZeroCouplingSetting.wlRegime` takes `a^v_1` small and `M` large after these numbers, and
-"`∀ᶠ P in wlRegime`" is that order of choice.  The construction forces the layer condition
-(`RGConstruction.IsWLConstruction.layerCondition`), which fails at settings of every set of the
-coarser `ZeroCouplingSetting.regime` (`ZeroCouplingSetting.frequently_not_layerCondition_regime`),
-so the statement could not be made over `regime`.  The filter has settings
-(`ZeroCouplingSetting.wlRegime_neBot`), which gives `exists_boundAndLimit`.
+the log radius, the numbers of Core `thm:minimiser` (`M₁ = L^{eM₁}`, `R₂`, `a^v_0`, `a^v_1`, `B₃`)
+and the block size `M = L^e`.  They are chosen in this order, and "`∀ᶠ P in wlRegime`" is that order
+of choice, for the filter `ZeroCouplingSetting.wlRegime`, the infimum of three:
+* the numbers of `thm:minimiser` belong to stage 2 of [WL] `app:constants`, the numbers of the Core
+  which depend on `L` and `G` only.  The Core chooses `M₁` and `R₂` beyond bounds of this kind and
+  then `a^v_0` below bounds in terms of them (the proof of `thm:minimiser`, "Constants"):
+  `ZeroCouplingSetting.minimiserThresholds`, the settings with `eM₁ ≥ e₀`, `R₂ ≥ R₀` and
+  `a^v_0 ≤ ā₀(eM₁, R₂)`;
+* `a^v_1` is chosen after `a^v_0`, and it is small: `ZeroCouplingSetting.regime`, the settings with
+  `2 B₃ a^v_1` below and `M` beyond numbers which do not depend on the setting;
+* stage 3 chooses `M` after all these numbers: `ZeroCouplingSetting.largeBlock`.  Among its lower
+  bounds is the layer condition `M_c ≥ L (R₂ + 1) M₁` of Core `eq:layer-condition` with
+  `M ≥ L² M_c`.
+
+So the headline is a statement about the settings whose numbers are beyond thresholds chosen in this
+order, not about all numbers with which the conclusion of `thm:minimiser` holds.
+
+The construction forces the layer condition (`RGConstruction.IsWLConstruction.layerCondition`),
+which fails at settings of every set of the coarser `ZeroCouplingSetting.regime`
+(`ZeroCouplingSetting.frequently_not_layerCondition_regime`), so the statement could not be made
+over `regime`.  The filter has settings (`ZeroCouplingSetting.wlRegime_neBot`), which gives
+`exists_boundAndLimit`.
 -/
 
 noncomputable section
@@ -107,8 +120,9 @@ theorem exists_isWLConstruction_boundAndLimit_of_window [ConnectedSpace G.carrie
 /-- **Theorem 1.5 of [WL]** (Uniform Bound and Limit), with the Nonvanishing proposition of [WL],
 for the construction of [WL].  For every `Λ_* ≥ 2` and every odd blocking factor
 `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL] `eq:blocking-factor-condition`), at every setting `P`
-of the coefficients at zero coupling with `a^v_1` small and the block size large after the numbers
-of Core `thm:minimiser` (`ZeroCouplingSetting.wlRegime`, the order of choice of [WL] Appendix A),
+of the coefficients at zero coupling whose numbers of Core `thm:minimiser` are beyond thresholds
+(`M₁` and `R₂` large, then `a^v_0` small, then `a^v_1` small) and whose block size is large after
+these numbers (`ZeroCouplingSetting.wlRegime`, the order of choice of [WL] Appendix A),
 there are constants `T` of the terms (`TermConstants`), constants `PC` of the construction,
 coefficients `β^c` of the second family, run data `𝔇` and an RG construction which is the
 construction of [WL] with these data (`RGConstruction.IsWLConstruction`, `def:construction`;
