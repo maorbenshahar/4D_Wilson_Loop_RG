@@ -1701,6 +1701,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureComp
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
 import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegral
+import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegralPi
 import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.AverageCovariance
