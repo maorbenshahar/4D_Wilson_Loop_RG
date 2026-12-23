@@ -1669,6 +1669,7 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianHolomorphic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
 import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun

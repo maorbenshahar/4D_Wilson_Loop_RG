@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianHolomorphic
 
 /-!
 # Gaussian measures with a complex form: `lem:complex-gaussian`
@@ -13,11 +14,12 @@ real part.  The definitions are coordinate-free, in
 `CoreLean/WilsonLoop/ForMathlib/Probability/ComplexGaussian.lean`
 (`ProbabilityTheory.complexGaussianIntegral`, `complexGaussianRoot`,
 `ContinuousLinearMap.complexInvForm`), for any additive Haar measure `μ` in place of `dA`.  This
-file proves the parts (i) and (iii) of the lemma for them, by transport from upstream's matrix
+file proves the parts (i) and (iii) of the lemma for them: (i) by transport from upstream's matrix
 version (`CoreLean.ComplexGauss`, `GaussIntegral.lean`, `GaussComplex.lean`), which is proved,
-through the coordinates of a basis (`Module.Basis.complexFormMatrix`, `complexCoords`,
-`complexFormCoordsL`, in
-`CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
+through the coordinates of a basis (`Module.Basis.complexFormMatrix`, `complexCoords`, in
+`CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`), and (iii) from the
+holomorphy of the root of (i) and that of the integral with the Gaussian density, without
+coordinates (`CoreLean/WilsonLoop/ForMathlib/Probability/GaussianHolomorphic.lean`).
 
 ## Main statements
 
@@ -56,10 +58,10 @@ through the coordinates of a basis (`Module.Basis.complexFormMatrix`, `complexCo
   coordinates `φ` (`CoreLean.WilsonLoop.IsOrthonormalCoords φ`, for instance
   `CoreLean.WilsonLoop.piOrthonormalCoords`).
 * **Upstream's proofs.**  A Mathlib version would need upstream's computation of the matrix
-  integrals (`CoreLean.ComplexGauss.complex_gaussian`, `complex_gaussian_holomorphic`,
-  `root_holo`) ported; the transport here would then be unchanged.
-* **Completeness.**  Upstream assumes the values of `Φ` in a complete space, where the Core says a
-  finite-dimensional one; completeness is the weaker hypothesis.
+  integrals (`CoreLean.ComplexGauss.complex_gaussian`, `root_holo`) ported; the transport here
+  would then be unchanged.  Upstream's `complex_gaussian_holomorphic`, (iii) in coordinates for one
+  integrand with values in a complete space, is not used: the activities need (iii) for integrands
+  which depend on the parameter, and the proof of that covers it, for values in any normed space.
 * **Openness in (iii).**  The Core asks for an open set `𝒬' ⊆ 𝒬`; holomorphy is proved here at
   every form `Q₀` with `Re Q₀ - α ≥ q > 0`, in a neighbourhood of `Q₀` in all the forms, so that no
   openness is needed.
@@ -313,40 +315,76 @@ end Identity
 section Holomorphy
 
 variable [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
-  [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ E)
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- Upstream's `nsq y` is `y ⬝ y`. -/
-private theorem nsq_eq_dotProduct [Fintype ι] (y : ι → ℝ) : nsq y = y ⬝ᵥ y := by
-  simp [nsq, dotProduct, sq]
-
-omit [MeasurableSpace E] [BorelSpace E] [NormedSpace ℂ F] [CompleteSpace F] [DecidableEq ι] in
-/-- The bound of `Φ` in coordinates, in upstream's form. -/
-private theorem norm_comp_equivFun_symm_le {Φ : E → F} {α W : ℝ}
-    (hΦ : ∀ x, ‖Φ x‖ ≤ W * Real.exp (α * (b.equivFun x ⬝ᵥ b.equivFun x) / 2)) (y : ι → ℝ) :
-    ‖Φ (b.equivFun.symm y)‖ ≤ W * Real.exp (1 / 2 * α * nsq y) :=
-  (hΦ _).trans_eq (by rw [LinearEquiv.apply_symm_apply, nsq_eq_dotProduct]; ring_nf)
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [Fintype ι] (b : Module.Basis ι ℝ E)
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- `⟨y, (M - α)y⟩ = ⟨y, My⟩ - α|y|²` for upstream's `qf`. -/
-private theorem qf_sub_smul_one (M : ι → ι → ℂ) (α : ℝ) (y : ι → ℝ) :
-    qf (Matrix.of (M - fun i j ↦ (α : ℂ) * (1 : Matrix ι ι ℂ) i j)) y =
-      qf (Matrix.of M) y - ((α * nsq y : ℝ) : ℂ) := by
-  rw [← qf_sub]
-  congr 1
-  simp only [qf, nsq, dotProduct, mulVec, of_apply, Complex.ofReal_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [Finset.sum_eq_single i (fun j _ hj ↦ by simp [Ne.symm hj]) (by simp)]
-  simp only [cV, Matrix.one_apply_eq]
-  push_cast
-  ring
+/-- The value at `A` is a holomorphic function of a real linear map to a complex space. -/
+private theorem differentiable_apply (A : E) : Differentiable ℂ fun f : E →L[ℝ] F ↦ f A :=
+  (IsLinearMap.with_bound ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩ ‖A‖ fun f ↦
+    (f.le_opNorm A).trans_eq (mul_comm _ _)).differentiable
 
-omit [DecidableEq ι] in
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- A lower bound `Re Q₀ ≥ r` in the Euclidean norm `‖e x‖` holds near `Q₀` with every `q < r`. -/
+private theorem exists_isOpen_forall_mul_norm_sq_le {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℝ V] (e : E ≃L[ℝ] V) {Q₀ : E →L[ℝ] E →L[ℝ] ℂ} {q r : ℝ} (hqr : q < r)
+    (hQ₀ : ∀ x, r * ‖e x‖ ^ 2 ≤ (Q₀ x x).re) :
+    ∃ U : Set (E →L[ℝ] E →L[ℝ] ℂ), IsOpen U ∧ Q₀ ∈ U ∧
+      ∀ Q ∈ U, ∀ x, q * ‖e x‖ ^ 2 ≤ (Q x x).re := by
+  set k := ‖(e.symm : V →L[ℝ] E)‖
+  refine ⟨{Q | ‖Q - Q₀‖ * k ^ 2 < r - q}, isOpen_lt (by fun_prop) continuous_const,
+    by simpa using hqr, fun Q (hQ : ‖Q - Q₀‖ * k ^ 2 < r - q) x ↦ ?_⟩
+  have hk : ‖x‖ ≤ k * ‖e x‖ := by simpa using (e.symm : V →L[ℝ] E).le_opNorm (e x)
+  have h₁ : |((Q - Q₀) x x).re| ≤ ‖Q - Q₀‖ * k ^ 2 * ‖e x‖ ^ 2 := by
+    refine (Complex.abs_re_le_norm _).trans (((Q - Q₀).le_opNorm₂ x x).trans ?_)
+    rw [mul_assoc, mul_assoc, ← mul_pow, ← sq]
+    gcongr
+  have h₂ := mul_le_mul_of_nonneg_right hQ.le (sq_nonneg ‖e x‖)
+  have h₃ : (Q x x).re = (Q₀ x x).re + ((Q - Q₀) x x).re := by simp
+  linarith [hQ₀ x, (abs_le.1 h₁).1]
+
+/-- `(Q, v) ↦ ∫ e^{-Q(A, A)/2 - ⟨A, v⟩} Φ(A) dμ(A)` is holomorphic near `(Q₀, v₀)` if `Re Q₀ ≥ r`
+and `‖Φ(A)‖ ≤ W e^{α‖A‖²/2}`, `α < r`, in the Euclidean norm `‖e A‖`
+(`DifferentiableOn.integral_cexp_neg_half_sub_smul`, the parameter being `(Q, v)`). -/
+private theorem differentiableAt_integral_cexp_neg_half_sub_smul {V : Type*}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ E] (e : E ≃L[ℝ] V)
+    {Φ : E → F} (hΦm : AEStronglyMeasurable Φ μ) {W α r : ℝ} (hαr : α < r)
+    (hΦ : ∀ x, ‖Φ x‖ ≤ W * Real.exp (α * ‖e x‖ ^ 2 / 2)) {Q₀ : E →L[ℝ] E →L[ℝ] ℂ}
+    (hQ₀ : ∀ x, r * ‖e x‖ ^ 2 ≤ (Q₀ x x).re) (v₀ : E →L[ℝ] ℂ) :
+    DifferentiableAt ℂ (fun p : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) ↦
+      ∫ x, cexp (-p.1 x x / 2 - p.2 x) • Φ x ∂μ) (Q₀, v₀) := by
+  obtain ⟨q, hαq, hqr⟩ := exists_between hαr
+  obtain ⟨U, hU, hQU, hUq⟩ := exists_isOpen_forall_mul_norm_sq_le e hqr hQ₀
+  have h₁ : ∀ A, Differentiable ℂ fun p : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) ↦ p.1 A A := fun A ↦
+    (differentiable_apply (F := ℂ) A).comp
+      ((differentiable_apply (F := E →L[ℝ] ℂ) A).comp differentiable_fst)
+  have h₂ : ∀ A, Differentiable ℂ fun p : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) ↦ p.2 A := fun A ↦
+    (differentiable_apply (F := ℂ) A).comp differentiable_snd
+  have h₃ : ∀ p ∈ Prod.fst ⁻¹' U, ∃ C, ∀ᶠ p' : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) in
+      nhdsWithin p (Prod.fst ⁻¹' U), ∀ A, ‖p'.2 A‖ ≤ C * ‖e A‖ := fun p _ ↦ by
+    refine ⟨(‖p.2‖ + 1) * ‖(e.symm : V →L[ℝ] E)‖, ?_⟩
+    filter_upwards [nhdsWithin_le_nhds <| continuous_snd.norm.continuousAt.eventually_lt_const
+      (lt_add_one ‖p.2‖)] with p' hp' A
+    have hA : ‖A‖ ≤ ‖(e.symm : V →L[ℝ] E)‖ * ‖e A‖ := by
+      simpa using (e.symm : V →L[ℝ] E).le_opNorm (e A)
+    rw [mul_assoc]
+    exact (p'.2.le_of_opNorm_le hp'.le A).trans (by gcongr)
+  have hU' : IsOpen (Prod.fst ⁻¹' U : Set ((E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ))) :=
+    hU.preimage continuous_fst
+  -- the families as functions with given types: their unification with the projections times out
+  let Q : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) → E →L[ℝ] E →L[ℝ] ℂ := Prod.fst
+  let w : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) → E →L[ℝ] ℂ := Prod.snd
+  have hQq : ∀ p ∈ Prod.fst ⁻¹' U, ∀ A, q * ‖e A‖ ^ 2 ≤ (Q p A A).re := fun p hp ↦ hUq p.1 hp
+  have h := DifferentiableOn.integral_cexp_neg_half_sub_smul μ e hU' (Q := Q) (w := w)
+    (Φ := fun _ ↦ Φ) (fun A ↦ (h₁ A).differentiableOn) (fun A ↦ (h₂ A).differentiableOn)
+    (fun A ↦ differentiableOn_const _) hαq hQq h₃ (fun _ _ ↦ hΦm)
+    fun _ _ ↦ ⟨W, .of_forall fun _ ↦ hΦ⟩
+  exact h.differentiableAt (hU'.mem_nhds (x := (Q₀, v₀)) hQU)
+
 /-- **Holomorphy in `(Q, v)`** (`lem:complex-gaussian`(iii)), at a point: if `Re Q₀ - α ≥ q > 0`,
 `α ≥ 0`, and `‖Φ(A)‖ ≤ W e^{α‖A‖²/2}`, then `(Q, v) ↦ ∫ e^{-⟨A, v⟩} Φ(A) dν_Q(A)` is holomorphic
 near `(Q₀, v₀)`, for every `v₀`.  The Euclidean norm is `‖A‖² = Σᵢ (b.equivFun A)ᵢ²` for the basis
-`b` of any orthonormal coordinates.  The forms near `Q₀` need not be symmetric. -/
+`b` of any orthonormal coordinates.  The forms near `Q₀` need not be symmetric.  It is the product
+of the root (`differentiableOn_complexGaussianRoot`) and of the integral with the density. -/
 theorem differentiableAt_complexGaussianIntegral {Φ : E → F}
     (hΦm : AEStronglyMeasurable Φ μ) {W α q : ℝ} (hα : 0 ≤ α) (hq : 0 < q)
     (hΦ : ∀ x, ‖Φ x‖ ≤ W * Real.exp (α * (b.equivFun x ⬝ᵥ b.equivFun x) / 2))
@@ -354,31 +392,24 @@ theorem differentiableAt_complexGaussianIntegral {Φ : E → F}
     (v₀ : E →L[ℝ] ℂ) :
     DifferentiableAt ℂ (fun p : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) ↦
       complexGaussianIntegral μ p.1 (fun x ↦ cexp (-p.2 x) • Φ x)) (Q₀, v₀) := by
-  classical
-  set Φ' := fun y : ι → ℝ ↦ Φ (b.equivFun.symm y)
-  have hΦ' : ∀ y, ‖Φ' y‖ ≤ W * Real.exp (1 / 2 * α * nsq y) := norm_comp_equivFun_symm_le b hΦ
-  set D : ι → ι → ℂ := fun i j ↦ (α : ℂ) * (1 : Matrix ι ι ℂ) i j
-  set M₀ : ι → ι → ℂ := b.complexFormMatrix Q₀
-  -- near the matrix of `Q₀` the bound holds with `q / 2`
-  have h0 : ∀ y, q * nsq y ≤ (qf (Matrix.of (M₀ - D)) y).re := fun y ↦ by
-    have h := hQ₀ (b.equivFun.symm y)
-    rw [LinearEquiv.apply_symm_apply, ← nsq_eq_dotProduct, ← b.qf_complexFormMatrix] at h
-    rw [qf_sub_smul_one, Complex.sub_re, Complex.ofReal_re]
-    change _ ≤ (qf (b.complexFormMatrix Q₀) y).re - _
-    linarith
-  have hball : ∀ M ∈ Metric.ball M₀ (q / (2 * (Fintype.card ι + 1))), ∀ y,
-      (qf (Matrix.of M) y).re - α * nsq y ≥ q / 2 * nsq y := fun M hM y ↦ by
-    have h := lower_near hq h0 (Q := M - D) (by rwa [dist_sub_right]) y
-    rwa [qf_sub_smul_one, Complex.sub_re, Complex.ofReal_re] at h
-  have hg := complex_gaussian_holomorphic Φ' ((b.aestronglyMeasurable_iff_equivFun_symm μ).1
-    hΦm) hα (half_pos hq) hΦ' Metric.isOpen_ball hball
-  have hgat := hg.differentiableAt ((Metric.isOpen_ball.prod isOpen_univ).mem_nhds
-    (x := b.complexFormCoordsL (Q₀, v₀)) ⟨Metric.mem_ball_self (by positivity), trivial⟩)
-  refine (hgat.comp _ b.complexFormCoordsL.differentiableAt).congr_of_eventuallyEq
-    (Filter.Eventually.of_forall fun p ↦ ?_)
-  exact complexGaussianIntegral_eq_integral_coords μ b p.1 p.2 Φ
+  have := Module.Finite.of_basis b
+  let e : E ≃L[ℝ] EuclideanSpace ℝ ι :=
+    (b.equivFun.trans (WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm).toContinuousLinearEquiv
+  have he : ∀ x, b.equivFun x ⬝ᵥ b.equivFun x = ‖e x‖ ^ 2 := fun x ↦ by
+    rw [EuclideanSpace.real_norm_sq_eq]
+    exact Finset.sum_congr rfl fun i _ ↦ (sq _).symm
+  simp_rw [he] at hΦ hQ₀
+  have hint := differentiableAt_integral_cexp_neg_half_sub_smul μ e hΦm
+    (lt_add_of_pos_right α hq) hΦ hQ₀ v₀
+  have hroot := (differentiableOn_complexGaussianRoot μ).differentiableAt
+    (ContinuousLinearMap.isOpen_setOf_isRePosDef.mem_nhds fun x hx ↦ (hQ₀ x).trans_lt' <| by
+      have : 0 < ‖e x‖ := norm_pos_iff.2 (by simpa using hx)
+      positivity)
+  refine ((hroot.comp (Q₀, v₀) differentiableAt_fst).fun_smul hint).congr_of_eventuallyEq
+    (.of_forall fun p ↦ ?_)
+  simp_rw [complexGaussianIntegral, Function.comp_apply, smul_smul, ← Complex.exp_add,
+    ← sub_eq_add_neg]
 
-omit [DecidableEq ι] in
 /-- **Holomorphy in `(Q, v)`** (`lem:complex-gaussian`(iii)): if `Re Q - α ≥ q > 0` on a set `U` of
 forms (open in the Core; not needed here), `α ≥ 0`, and `‖Φ(A)‖ ≤ W e^{α‖A‖²/2}`, then
 `∫ e^{-⟨A, v⟩} Φ(A) dν_Q(A)` is a holomorphic function of `(Q, v) ∈ U × E^c`.  The norm is as in
@@ -393,7 +424,6 @@ theorem differentiableOn_complexGaussianIntegral {Φ : E → F}
   fun p hp ↦ (differentiableAt_complexGaussianIntegral μ b hΦm hα hq hΦ (hUq p.1 hp.1)
     p.2).differentiableWithinAt
 
-omit [DecidableEq ι] in
 /-- **Holomorphy along holomorphic families** (`lem:complex-gaussian`(iii), as
 `def:fluctuation-activities`(iv) uses it): for forms `Q(s)` and functionals `v(s)` holomorphic in a
 parameter `s` on a set `S`, with `Re Q(s) - α ≥ q > 0`, the integral

@@ -17,9 +17,7 @@ upstream's matrix version (`CoreLean.ComplexGauss`).
 
 * `Module.Basis.complexFormMatrix b Q`: the matrix `(Q(bᵢ, bⱼ))ᵢⱼ`.
 * `Module.Basis.complexCoords b v`: the vector `(v(bᵢ))ᵢ`.
-* `Module.Basis.complexFormMatrixL b`, `Module.Basis.complexCoordsL b`: `Q ↦ Q_b` and `v ↦ v_b`,
-  continuous complex linear maps; `Module.Basis.complexFormCoordsL b`: the pair
-  `(Q, v) ↦ (Q_b, v_b)`.
+* `Module.Basis.complexFormMatrixL b`: `Q ↦ Q_b`, a continuous complex linear map.
 * `Module.Basis.complexFormOfMatrixL b`: the form `(x, y) ↦ Σᵢⱼ Mᵢⱼ xᵢ yⱼ` of a matrix `M`.
 * `Module.Basis.complexFormMatrixEquiv b`: for a finite basis, `Q ↦ Q_b` as a continuous complex
   linear equivalence, with inverse `complexFormOfMatrixL b`.
@@ -74,30 +72,6 @@ def complexFormMatrixL : (E →L[ℝ] E →L[ℝ] ℂ) →L[ℂ] (ι → ι → 
 @[simp]
 theorem complexFormMatrixL_apply (Q : E →L[ℝ] E →L[ℝ] ℂ) :
     b.complexFormMatrixL Q = b.complexFormMatrix Q :=
-  rfl
-
-/-- **The coordinates of a functional** in a basis `b`, `v ↦ v_b`, a continuous `ℂ`-linear map. -/
-def complexCoordsL : (E →L[ℝ] ℂ) →L[ℂ] (ι → ℂ) where
-  toFun v := b.complexCoords v
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  cont := continuous_pi fun i ↦ (ContinuousLinearMap.apply ℝ ℂ (b i)).continuous
-
-/-- The value of `complexCoordsL`. -/
-@[simp]
-theorem complexCoordsL_apply (v : E →L[ℝ] ℂ) : b.complexCoordsL v = b.complexCoords v :=
-  rfl
-
-/-- **The coordinates of a form and a functional** in a basis `b`, `(Q, v) ↦ (Q_b, v_b)`, a
-continuous `ℂ`-linear map to the parameter space `(ι → ι → ℂ) × (ι → ℂ)`. -/
-def complexFormCoordsL :
-    (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ) →L[ℂ] (ι → ι → ℂ) × (ι → ℂ) :=
-  b.complexFormMatrixL.prodMap b.complexCoordsL
-
-/-- The value of `complexFormCoordsL`. -/
-@[simp]
-theorem complexFormCoordsL_apply (p : (E →L[ℝ] E →L[ℝ] ℂ) × (E →L[ℝ] ℂ)) :
-    b.complexFormCoordsL p = (b.complexFormMatrix p.1, b.complexCoords p.2) :=
   rfl
 
 /-- **`Q_b` is Mathlib's matrix of the bilinear map `Q`** (`LinearMap.toMatrix₂`). -/

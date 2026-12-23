@@ -139,12 +139,14 @@ theorem differentiableOn_condTerm (h : IsWalkBoundedOn c S₀ O U γ η CB) (hU 
     (hΦb : ∀ x ∈ U, ∀ A, ‖Φ x A‖ ≤ V * Real.exp (α * ‖WithLp.toLp 2 A‖ ^ 2 / 2)) (Y : T → F) :
     DifferentiableOn ℂ (fun x ↦ (O x).condTerm c S₀ (a x) (Φ x) Y) U := by
   refine DifferentiableOn.complexGaussianTiltedIntegral volume
-    (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).symm (C := CB * ‖WithLp.toLp 2 Y‖ + CB * d)
+    (PiLp.continuousLinearEquiv 2 ℝ fun _ : S₀ ↦ F).symm
     hU (fun A ↦ differentiableOn_condForm h.differentiableOn_gammaZero A A)
     (fun A ↦ (differentiableOn_source h.differentiableOn_gamma h.differentiableOn_invSqrt Y A).add
       (differentiableOn_complexDualMap_condForm h.differentiableOn_gammaZero ha A))
     hΦ (fun x _ ↦ (O x).isSymmForm_condForm c S₀) (by positivity : 0 < γ / 4) h.re_condForm_ge
-    (fun x hx A ↦ ?_) (by linarith) hΦm hΦb
+    (fun _ _ ↦ ⟨CB * ‖WithLp.toLp 2 Y‖ + CB * d,
+      eventually_nhdsWithin_of_forall fun x hx A ↦ ?_⟩) (by linarith) hΦm
+    fun _ _ ↦ ⟨V, eventually_nhdsWithin_of_forall hΦb⟩
   rw [add_apply, add_mul]
   refine (norm_add_le _ _).trans (add_le_add (h.norm_source_le x hx Y A)
     ((h.norm_complexDualMap_condForm_le hx (a x) A).trans ?_))
@@ -172,16 +174,8 @@ theorem differentiableOn_condIntegral (h : IsWalkBoundedOn c S₀ O U γ η CB) 
   simp only [condIntegral_def]
   -- the dominating function is a small Gaussian exponential of the field on all the bonds
   have hint : Integrable (fun Y : PiLp 2 fun _ : T ↦ F ↦
-      Real.exp ((a₁ * CB ^ 2 + a₂ * η ^ 2) * ‖Y‖ ^ 2)) (stdGaussian (PiLp 2 fun _ : T ↦ F)) := by
-    refine (integrable_exp_half_comp_stdGaussian
-      (K := (2 * (a₁ * CB ^ 2 + a₂ * η ^ 2)) •
-        LinearMap.BilinMap.toQuadraticMap (innerₗ (PiLp 2 fun _ : T ↦ F)))
-      (L := LinearMap.id) (θ := 2 * (a₁ * CB ^ 2 + a₂ * η ^ 2)) (by linarith)
-      fun Y ↦ by simp).congr (.of_forall fun Y ↦ ?_)
-    simp only [LinearMap.id_apply, _root_.smul_apply, LinearMap.BilinMap.toQuadraticMap_apply,
-      innerₗ_apply_apply, real_inner_self_eq_norm_sq, smul_eq_mul]
-    congr 1
-    ring
+      Real.exp ((a₁ * CB ^ 2 + a₂ * η ^ 2) * ‖Y‖ ^ 2)) (stdGaussian (PiLp 2 fun _ : T ↦ F)) :=
+    integrable_exp_mul_norm_sq_stdGaussian (hϱ.trans_lt (by norm_num))
   refine differentiableOn_integral_of_dominated hU (fun x hx ↦
       (h.isCondIntegrable hγ hη hCB hα hαγ hϱ hx (hΦm x hx) (hΦb x hx) (a x)).2.1)
     (fun x hx ↦ ⟨U, hU.mem_nhds hx, _, hint.const_mul
