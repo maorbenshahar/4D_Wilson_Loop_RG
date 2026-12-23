@@ -1,10 +1,10 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
-import CoreLean.WilsonLoop.Core.GaugeParameterOne
+import CoreLean.WilsonLoop.Core.GaugeParameterSymbol
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
-import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
+import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 
 /-!
 # The vertex and the loop of the term of the current as one-loop integrals
@@ -19,22 +19,22 @@ vertex `τ = Q_{j+1} Θ₁` and the loop `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`, co
 `a + b ≤ 2` (step (d)), bounds them by `S-lem:one-loop-lipschitz`, and shows that `τ` annihilates
 the gradients (step (e)).
 
-This file states the steps (c)–(e) on the tori of the chain, as the coset sums of the symbol being
-the means of such integrands (`exists_planeWaveSymbol_vertex_add_loop_eq_torusMean`,
-**sorried**), and proves from it the split of `currentStepSymbol j` along the symbol of the minimal
-form (`exists_currentPolarisationSplit_currentStepSymbol`): the coset sums converge to the integrals
-(`S-lem:infinite-volume`), and the integrals have the bounds of a split
-(`S-lem:one-loop-lipschitz`).
+From the finite trace calculation this file derives the two torus means
+(`exists_planeWaveSymbol_vertex_add_loop_eq_torusMean`) and the split of `currentStepSymbol j`
+along the minimal form (`exists_currentPolarisationSplit_currentStepSymbol`). The means converge
+to the integrals by `S-lem:infinite-volume`, with the bounds of `S-lem:one-loop-lipschitz`.
 
 ## Main statements
 
+* `ZeroCouplingSetting.exists_oneLoopFibreSymbol_vertex_add_loop`: the finite trace calculation
+  and pure-gauge identity on the tori (**sorried**).
 * `ZeroCouplingSetting.exists_planeWaveSymbol_vertex_add_loop_eq_torusMean`: **steps (c)–(e) on the
   tori**: there is `M ≥ 0` such that in the regime, at every level `j`, the coset sums of the
   symbol of the vertex and the loop at a momentum `p ≢ 0` of the chain are
   `Δ̂(p)^* τ_m(p) + τ_m(p)^* Δ̂(p) + Δ̂(p)^* R̃_m(p) Δ̂(p)` for large `m`, with `τ_m`, `R̃_m` the
   means over the momenta of sums of one-loop integrands of total degree at most `2` and the
   constant `M` (`IsOneLoopIntegrandSum 2 M`), jointly continuous off their singular points, and
-  the integral of the integrand of the vertex annihilates the gradients; **sorried**.
+  the integral of the integrand of the vertex annihilates the gradients.
 * `ZeroCouplingSetting.currentStepSymbol_momentum_eq_of_eventually_eq`: then `currentStepSymbol j`
   at the momentum of a label `q ≠ 0` is `Δ̂^* τ + τ^* Δ̂ + Δ̂^* R̃ Δ̂` with the integrals `τ`, `R̃`
   (`S-lem:infinite-volume` along the chain).
@@ -47,7 +47,7 @@ form (`exists_currentPolarisationSplit_currentStepSymbol`): the coset sums conve
 
 * **The integrands are existential.**  The source's integrands are the products of the symbols of
   the regular factors (`𝒞(1)`, `𝒫`, `H`, `G`, `C_G`, `Q`, `A₁`, …) and of the singular factors
-  `Π_D`, `φ = (∂^T ∂)⁻¹ ∂^T`, `∂(∂^T ∂)⁻¹`, `(∂^T ∂)⁻¹` of the degrees `0, 1, 1, 2`; their symbols
+  `Π_D`, `φ = (∂^T ∂)⁻¹ ∂^T`, `∂(∂^T ∂)⁻¹`, `(∂^T ∂)⁻¹` of degrees `0, 1, 1, 2`. The products
   are not yet defined in Lean.  What the statement fixes is the leg, the symbol `Δ̂_{j+1}` of the
   minimal form, the form of the split (one vertex `τ`, as in the source), the class of the
   integrands with a constant uniform in the level `j`, and the vanishing of the vertex on the
@@ -82,6 +82,47 @@ variable (P : ZeroCouplingSetting G L)
 
 /-! ### Steps (c)–(e) on the tori of the chain -/
 
+/-- **The finite trace calculation** (Supplement `S-prop:current-terms` (c)–(e),
+`S-eq:current-leg`, `S-eq:theta-trace`, `S-sec:symbols`). The summands of `Q Θ₁` and
+`Q 𝓕_{jj} Qᵀ` have periodic symbols of total degree at most two with a uniform constant.
+On large tori the vertex sum kills the gradient, and the polarisation is the normalised
+sum of the split along `Δ̂`. Only the sums off the external subgroup are prescribed.
+
+This is the remaining step for both the split and the current window limit. The summands
+are still existential. In particular the uniform estimates on the products in the traces
+and the identification of the current leg with `Qᵀ Δ` remain to be proved. -/
+theorem exists_oneLoopFibreSymbol_vertex_add_loop [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j : ℕ,
+      ∃ τ ρ : OneLoopFibreSymbol atTop (fun m ↦ (P.chainScales j m).cellNum (j + 1))
+          4 (Matrix (Fin 4) (Fin 4) ℂ) 2 M,
+        ∀ᶠ m in atTop, ∀ q : Site ((P.chainScales j m).cellNum (j + 1)), q ≠ 0 →
+          (∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), τ.fibre m q χ) *ᵥ
+              d1sym (momentum q) = 0 ∧
+          planeWaveSymbol (fun B ↦ P.windowCurrentVertex j m j le_rfl q B +
+              P.windowCurrentLoop j m j le_rfl q B) q =
+            (((P.chainScales j m).cellNum (j + 1) : ℂ) ^ 4)⁻¹ •
+              ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+                polarisationSplitForm (minimalSymbol (Blocks.half L (j + 1)) (momentum q))
+                  (τ.fibre m q χ) (τ.fibre m q χ) (ρ.fibre m q χ) := by
+  -- (c) The first equality of the leg and the symmetry of the defect along it.
+  have _ := @eventually_windowCurrentLeg_eq_hessLin
+  have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
+  have _ := @hessianDifference_current_of_connected
+  -- (d) The singular gauge parameter on fine modes and its degree-one bound.
+  have _ := @PairConcrete.Data.gaugeParameter_planeWave_of_U_eq_one
+  have _ := @sum_norm_gaugeParameterSymbol_sq_le
+  have _ := @momentumPeriodic_gaugeParameterSymbol
+  have _ := @continuousAt_gaugeParameterSymbol
+  -- Trace products on Bloch fibres and multiplication by regular factors.
+  have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
+  have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @exists_hasFibreSymbol_chainLevelStep_one
+  have _ := @exists_hasFibreSymbol_chainGaugeInvariantHessian_one
+  have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
+  have _ := @IsOneLoopIntegrandSum.bilinear.{0, 0, 0, 0}
+  sorry
+
 /-- **The coset sums of the symbol of the vertex and the loop are means of one-loop integrands**
 (Supplement `S-prop:current-terms`, steps (c)–(e) of its proof; `S-sec:symbols`, "Symbols": "the
 second-order coefficient in `t` of each quantity of this section, restricted to `X_𝒪`, is
@@ -106,14 +147,14 @@ each operator at `U = 1` is its infinite-volume symbol"): there is `M ≥ 0`, de
   over the momenta of `T^{(j+1)}` on `𝕋_m`.
 
 **The integrands are existential, a debt.**  The source fixes them: `τ` is the integrand of the
-symbol of `Q_{j+1} Θ₁` and `R̃` that of `Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  Their factors (the symbols at
-`U = 1` of the regular and the singular factors of `S-eq:theta-trace`) are not yet defined in Lean,
+symbol of `Q_{j+1} Θ₁` and `R̃` that of `Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  The products of regular
+and singular factors at `U = 1` in `S-eq:theta-trace` are not yet defined in Lean,
 so the statement asserts only that some integrands of this class split the symbol; it is to be
 restated with the source's `τ` and `R̃` once those symbols exist.  The statement has the form of
 the integrand of the coset sums of the current (the means at the labels of each torus `𝕋_m`), so
 that one integrand can serve both.
 
-The planned proof is that of the source.  (c) The leg is `j₁ = 𝐇(1) A₁`
+The finite step is `exists_oneLoopFibreSymbol_vertex_add_loop`.  (c) The leg is `j₁ = 𝐇(1) A₁`
 (`eventually_windowCurrentLeg_eq_hessLin`), which is `Q_{j+1}^T Δ_{j+1} B` by the Lagrange condition
 of the minimiser `H_{j+1} B`; the vertex `⟨j₁ B, Θ₁ B⟩` and the loop `½ 𝓕_{jj}[j₁, j₁]` then have
 the symbols `Δ̂^* τ + τ^* Δ̂` and `Δ̂^* R̃ Δ̂`, with `τ` the symbol of `Q_{j+1} Θ₁` and `R̃` that of
@@ -129,7 +170,7 @@ of the singular factors is unchanged.  (d) By
 factors and of the singular factors, whose products with the regular factors keep their degrees
 (`IsOneLoopIntegrandSum.bilinear`); at `U = 1` the gauge parameter `φ` is the singular factor
 `(∂^T ∂)⁻¹ ∂^T` on the non-constant modes
-(`PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one`), and the coset sums of
+(`PairConcrete.Data.gaugeParameter_planeWave_of_U_eq_one`), and the coset sums of
 the traces are means over the momenta (`sum_not_mem_zmultiples_planeWave_eq_torusMean`).  (e) On a
 pure gauge field `A₁` is a gradient, and `Θ₁` annihilates the gradients by the covariance of `Θ`. -/
 theorem exists_planeWaveSymbol_vertex_add_loop_eq_torusMean [ConnectedSpace G.carrier]
@@ -152,18 +193,18 @@ theorem exists_planeWaveSymbol_vertex_add_loop_eq_torusMean [ConnectedSpace G.ca
                 ((P.chainScales j m).cellNum (j + 1)))
               (torusMean (momentumMultiples (torusMomentum q)) (ρ · (torusMomentum q))
                 ((P.chainScales j m).cellNum (j + 1))) := by
-  -- (c): the leg `j₁ = 𝐇(1) A₁`, and the source's `K(U, j)` along it
-  have _ := @eventually_windowCurrentLeg_eq_hessLin
-  have _ := @PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one
-  have _ := @hessianDifference_current_of_connected
-  -- (d): at `U = 1` the gauge parameter `φ` is the singular factor `(∂^T ∂)⁻¹ ∂^T` on the
-  -- non-constant modes; the coset sums of the traces are means over the momenta
-  have _ := @PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one
-  -- (d): an integrand is a product of one singular factor with regular factors, which keep its
-  -- degrees
-  have _ := @IsOneLoopIntegrandSum.bilinear.{0, 0, 0, 0}
-  have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
-  sorry
+  obtain ⟨M, hM, h⟩ := exists_oneLoopFibreSymbol_vertex_add_loop (L := L) hsimple
+  refine ⟨M, hM, ?_⟩
+  filter_upwards [h] with P hP j
+  obtain ⟨τ, ρ, hsum⟩ := hP j
+  refine ⟨τ.symbol, ρ.symbol, τ.bound, ρ.bound, τ.continuousOn, ρ.continuousOn, ?_, ?_⟩
+  · intro θ
+    exact τ.infiniteVolumeIntegral_mulVec_eq_zero zero_le_two le_rfl
+      (by unfold d1sym; fun_prop) momentumPeriodic_d1sym (by ext; simp [d1sym])
+      (hsum.mono fun m hm q hq ↦ (hm q hq).1) (WithLp.toLp 2 θ)
+  · filter_upwards [hsum, τ.eventually_polarisationSplitForm_torusMean_eq ρ
+      (minimalSymbol (Blocks.half L (j + 1)))] with m hm he q hq
+    exact (hm q hq).2.trans (he q hq).symm
 
 /-! ### The limit along the chain -/
 
