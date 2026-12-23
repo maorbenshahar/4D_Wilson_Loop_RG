@@ -336,7 +336,7 @@ theorem dependsOnBonds_operationProduct
     (R : SignedPerm (Fin 4)) (s : ℝ) (A : (j : ℕ) → Form1 N (C.cellNum j)) :
     Data.DependsOnBonds (fun V ↦ hX.operationProduct hL 𝔫 F R s V A) (ℓ.readBonds X) := by
   have hD {f : Data G C.toScales → ℝ} (hf : Data.DependsOnBonds f (ℓ.readBonds X)) (m : ℕ) :=
-    hX.dependsOnBonds_comp_stageData (hr := 𝔫.cubeTest.hr) (bondsUpTo_subset_readBonds le_rfl) hf m
+    hX.dependsOnBonds_comp_stageData (hr := 𝔫.cubeTest.hr) dataBonds_subset_readBonds hf m
   exact ((hX.dependsOnBonds_cascadeFunction_readBonds hL 𝔫 0).mul
     (Data.dependsOnBonds_finsetProd (univ : Finset (Fin P.depth)) fun m _ ↦
       (hD (hX.dependsOnBonds_stageFactor_readBonds hL 𝔫 m _) m).mul
