@@ -13,10 +13,11 @@ real part.  The definitions are coordinate-free, in
 `CoreLean/WilsonLoop/ForMathlib/Probability/ComplexGaussian.lean`
 (`ProbabilityTheory.complexGaussianIntegral`, `complexGaussianRoot`,
 `ContinuousLinearMap.complexInvForm`), for any additive Haar measure `μ` in place of `dA`.  This
-file proves the lemma for them, by transport from upstream's matrix version
-(`CoreLean.ComplexGauss`, `GaussIntegral.lean`, `GaussComplex.lean`), which is proved, through the
-coordinates of a basis (`Module.Basis.complexFormMatrix`, `complexCoords`, `complexFormCoordsL`,
-in `CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
+file proves the parts (i) and (iii) of the lemma for them, by transport from upstream's matrix
+version (`CoreLean.ComplexGauss`, `GaussIntegral.lean`, `GaussComplex.lean`), which is proved,
+through the coordinates of a basis (`Module.Basis.complexFormMatrix`, `complexCoords`,
+`complexFormCoordsL`, in
+`CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
 
 ## Main statements
 
@@ -45,9 +46,9 @@ in `CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
 ## Implementation notes
 
 * **The Euclidean structure.**  The space `E` is any finite-dimensional real normed space with an
-  additive Haar measure.  The Core's Euclidean norm enters (ii) and (iii) only through the bound
+  additive Haar measure.  The Core's Euclidean norm enters (iii) only through the bound
   `e^{α‖A‖²/2}` of `Φ` and the condition `Re Q - α ≥ q`; there `‖A‖²` is `Σᵢ (b.equivFun A)ᵢ²` for
-  a basis `b`, and the determinants and inverses of the bound are those of the matrices in `b`.
+  a basis `b`.
   The basis is the one of any orthonormal coordinates: on a Euclidean space an orthonormal basis
   (`OrthonormalBasis.toBasis_equivFun_dotProduct_self`); on the functions `T → 𝔤` of a set of
   bonds, with the sup norm and the separate pairing `Σ_b tr A(b)A'(b)`
@@ -55,8 +56,8 @@ in `CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
   coordinates `φ` (`CoreLean.WilsonLoop.IsOrthonormalCoords φ`, for instance
   `CoreLean.WilsonLoop.piOrthonormalCoords`).
 * **Upstream's proofs.**  A Mathlib version would need upstream's computation of the matrix
-  integrals (`CoreLean.ComplexGauss.complex_gaussian`, `complex_gaussian_bound`,
-  `complex_gaussian_holomorphic`, `root_holo`) ported; the transport here would then be unchanged.
+  integrals (`CoreLean.ComplexGauss.complex_gaussian`, `complex_gaussian_holomorphic`,
+  `root_holo`) ported; the transport here would then be unchanged.
 * **Completeness.**  Upstream assumes the values of `Φ` in a complete space, where the Core says a
   finite-dimensional one; completeness is the weaker hypothesis.
 * **Openness in (iii).**  The Core asks for an open set `𝒬' ⊆ 𝒬`; holomorphy is proved here at
@@ -65,7 +66,7 @@ in `CoreLean/WilsonLoop/ForMathlib/LinearAlgebra/Matrix/ComplexForm.lean`).
 
 ## References
 
-* Core, `lem:complex-gaussian`, `eq:complex-gaussian`, `eq:complex-gaussian-bound`.
+* Core, `lem:complex-gaussian`(i),(iii), `eq:complex-gaussian`.
 -/
 
 open MeasureTheory Complex Matrix CoreLean.ComplexGauss
@@ -309,7 +310,7 @@ end Identity
 
 /-! ### `lem:complex-gaussian`(iii) -/
 
-section Bound
+section Holomorphy
 
 variable [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
@@ -412,7 +413,7 @@ theorem _root_.DifferentiableOn.complexGaussianIntegral {P : Type*} [NormedAddCo
       (v s)).comp_differentiableWithinAt s ((hQd s hs).prodMk (hvd s hs))
     exact h
 
-end Bound
+end Holomorphy
 
 section Euclidean
 
