@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepHessianBridge
 public import CoreLean.WilsonLoop.Core.LevelCurrents
+public import CoreLean.WilsonLoop.Core.LevelFormLandauOperator
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
@@ -337,9 +338,11 @@ normalisations `s > 0` and `t ≠ 0` such that near `B = 0`
 `s Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (Δ_{j,O} + (t A_O)ᵀ (t A_O)) 𝒫_O`.  The normalisations relate the units
 of the unit lattice of the step to those of the level `j`.
 
-The first term of the form at the current `0` (`stepUnitForm`, `stepUnitForm_zero`) is the level
-form `Δ_j` through the bridges between the complex operators of the step and the real ones of the
-chain (`PairConcrete.Data.gaugeParameter_valForm1L2`, …, `gaugeInvariantHessian_levelUnitData`,
+The first term `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the current `0` (`stepUnitForm`,
+`stepUnitForm_zero`) is the level form `Δ_j`, for the operators of a setting
+(`IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub`), through the bridges between the complex
+operators of the step and the real ones of the chain
+(`PairConcrete.Data.gaugeParameter_valForm1L2`, …, `gaugeInvariantHessian_levelUnitData`,
 `hessianDifference_cast`), and the gauge-fixing form `𝐆^{(2)}` (`unitGaugeForm`, all the sites of
 `T^{(j+1)}` by `gaugeSites_torusUnitData`) is `|A B'|²` where the transports preserve `𝔤`
 (`unitGaugeForm_valForm1L2_self`, `exists_unitTransportsPreserveLie_of_regularField`), which is
@@ -366,6 +369,8 @@ theorem eventually_exists_smul_levelBlochStepGamma_eq_windowConfig [ConnectedSpa
   have _ := @coe_levelBlochAxialGaugeFixing_apply
   have _ := @unitProjLie
   have _ := @stepUnitForm_zero
+  -- `Δ_j = (Q G₁ Q^*)⁻¹ - 𝖺` (`S-lem:top-representation`)
+  have _ := @IsLinearGaugeSetting.levelForm_eq_blockFormInverse_sub.{0, 0, 0, 0}
   -- the complex and the real operators of the step, and their transport to the level
   have _ := @PairConcrete.Data.gaugeParameter_valForm1L2
   have _ := @PairConcrete.Data.gaugeProjection_valForm1L2
