@@ -1,6 +1,6 @@
 import CoreLean.CochainPair
 import CoreLean.WilsonLoop.Core.BoxPoincare
-import CoreLean.WilsonLoop.Proof.LatticeInvariance
+import CoreLean.WilsonLoop.Lattice.CirculationPullback
 
 /-!
 # The axial Poincaré inequality including crossing bonds
@@ -8,7 +8,7 @@ import CoreLean.WilsonLoop.Proof.LatticeInvariance
 ## Main definitions
 
 The private function `faceValue` extends the field on the bonds entering the lower face.
-The sum of squared circulations `curlSum` uses `RetainedUnit.circG` throughout.
+The signed action `LatticeSymm.fieldEquiv` transports the form to standard coordinates.
 
 ## Main statements
 
@@ -80,9 +80,6 @@ private theorem faceValue_step {ν : Fin 4} {x : Site m} (hν : ν ≠ 0)
   simp only [circG, Function.curry_apply, sub_add_cancel, htree _ (mem_union_left _ hb),
     sub_add_eq_add_sub x (unit m 0) (unit m ν), hz, add_zero, sub_zero]
 
-private noncomputable def curlSum (B : Fin 4 × Site m → E) : ℝ :=
-  ∑ p ∈ plaquettesIn (univ : Finset (Site m)), ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2
-
 include hℓm hsupp htree in
 /-- Each transverse tree step contributes one plaquette. Its height distinguishes it from
 the plaquettes already used on the path to its parent (Core, `lem:axial-poincare`). -/
@@ -144,7 +141,7 @@ private theorem sum_faceValue_sq_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ 
     refine (prod_le_prod fun i _ ↦ (Cubes.card_arc _ _).le.trans
       ((min_le_left _ _).trans (hk i))).trans ?_
     simp
-  have hD : 0 ≤ curlSum B := sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hD := curlSum_nonneg B
   rw [← sum_subset (subset_univ Q) (f := fun y ↦ ‖faceValue x₀ ℓv B y‖ ^ 2)
     (fun y _ hy ↦ by simp [faceValue, show y ∉ Cubes.box x₀ ℓv from hy])]
   calc
@@ -190,8 +187,8 @@ private theorem entry_sub_grad_le (hk : ∀ i, ℓv i ≤ k) (hk₁ : 1 ≤ k) :
       simp only [φ, faceValue, ite_eq_right hp, sub_zero, sub_self]
   have hc (μ ν : Fin 4) (x : Site m) :
       circG (Function.curry C) μ ν x = circG (Function.curry B) μ ν x := by
-    simp only [C, circG, grad, Function.curry_apply, add_right_comm x (unit m μ) (unit m ν)]
-    abel
+    change circG (Function.curry B - grad φ) μ ν x = _
+    rw [circG_sub, circG_grad, sub_zero]
   have h := entry_poincare_box (max_lt (hℓm 0) (hℓm 1))
     (ℓ := 2 * k) ((max_le (hk 0) (hk 1)).trans (by omega)) (by omega) hs he
   simpa only [hc, Nat.cast_mul, Nat.cast_ofNat, curlSum] using h
@@ -216,7 +213,7 @@ private theorem crossing_le [NormedSpace ℝ E] (hk : ∀ i, ℓv i ≤ k) (hk�
   have hc := entry_sub_grad_le hℓm hsupp htree hk hk₁
   have hpow := mul_le_mul_of_nonneg_right
     (pow_le_pow_right₀ (show 1 ≤ (k : ℝ) by exact_mod_cast hk₁) (show 4 ≤ 5 by decide))
-    (show 0 ≤ curlSum B from sum_nonneg fun _ _ ↦ sq_nonneg _)
+    (curlSum_nonneg B)
   calc
     _ ≤ ∑ b, 3 * (‖C b‖ ^ 2 + V (b.2 + unit m b.1) + V b.2) := by
       refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg
@@ -235,7 +232,7 @@ include hℓm hsupp htree in
 private theorem axial_crossing_le [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (hk : ∀ i, ℓv i ≤ ℓ / 16) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 5 * curlSum B := by
-  have hD : 0 ≤ curlSum B := sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hD := curlSum_nonneg B
   obtain hQ | hQ := (Cubes.box x₀ ℓv).eq_empty_or_nonempty
   · have hz (b) : B b = 0 := by
       by_contra hn
@@ -252,47 +249,13 @@ private theorem axial_crossing_le [InnerProductSpace ℝ E] [FiniteDimensional �
     _ ≤ 4 * (k : ℝ) ^ 5 * curlSum B + 288 * k ^ 5 * curlSum B := by
       refine add_le_add (hint.trans (mul_le_mul_of_nonneg_left ?_ (by positivity)))
         (crossing_le hℓm hsupp htree hk ((Nat.zero_le _).trans_lt hk₁))
-      exact sum_le_sum_of_subset_of_nonneg (plaquettesIn_mono (subset_univ _))
-        fun _ _ _ ↦ sq_nonneg _
+      exact curlSum_mono B (plaquettesIn_mono (subset_univ _))
     _ ≤ 4 * (16 * (k : ℝ)) ^ 5 * curlSum B := by
       rw [← add_mul]
       exact mul_le_mul_of_nonneg_right (by ring_nf; gcongr; norm_num) hD
     _ ≤ _ := by
       have hsize : 16 * (k : ℝ) ≤ ℓ := by exact_mod_cast Nat.mul_div_le ℓ 16
       gcongr
-
-/-- Reversing a plaquette changes only the sign of its circulation. Reindex its corner
-and its two directions as in [WL] `lem:lattice-invariance` (Core, `prop:box-denominator`). -/
-private theorem curlSum_symm (h : LatticeSymm m) {C : Fin 4 × Site m → E}
-    (hc : ∀ b, B b = if h.sign b.1 then C (h.imageBond b) else -C (h.imageBond b)) :
-    curlSum B = curlSum C := by
-  have he (μ ν : Fin 4) (x : Site m) :
-      ‖circG (Function.curry B) μ ν x‖ =
-        ‖circG (Function.curry C) (h.perm μ) (h.perm ν)
-          (squareBase (h.site x) (h.perm μ) (h.sign μ) (h.perm ν) (h.sign ν))‖ := by
-    cases ha : h.sign μ <;> cases hb : h.sign ν <;>
-      simp only [circG, Function.curry_apply, hc, LatticeSymm.imageBond, h.site_add_unit,
-        LatticeSymm.eps_eq, squareBase, ha, hb, Bool.false_eq_true, ↓reduceIte, one_smul,
-        neg_smul, sub_eq_add_neg] <;> abel_nf
-    all_goals rw [← norm_neg]; congr 1; abel
-  have hs (F : Fin 4 × Site m → E) : curlSum F =
-      ∑ μ, ∑ ν, if μ < ν then ∑ x, ‖circG (Function.curry F) μ ν x‖ ^ 2 else 0 := by
-    simp only [curlSum, plaquettesIn, sum_filter, subset_univ, and_true, Fintype.sum_prod_type]
-    rw [sum_comm]
-    refine sum_congr rfl fun μ _ ↦ ?_
-    rw [sum_comm]
-    exact sum_congr rfl fun ν _ ↦ by split_ifs <;> simp
-  rw [hs, hs, ← sum_lt_comp_perm (fun μ ν ↦ ∑ x, ‖circG (Function.curry C) μ ν x‖ ^ 2) _ h.perm]
-  · refine sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
-    split_ifs
-    · simp only [he]
-      exact Equiv.sum_comp (h.siteEquiv.trans (Equiv.subRight _))
-        fun y ↦ ‖circG (Function.curry C) (h.perm μ) (h.perm ν) y‖ ^ 2
-    · rfl
-  · intro μ ν
-    refine sum_congr rfl fun x _ ↦ ?_
-    rw [show circG (Function.curry C) ν μ x = -circG (Function.curry C) μ ν x by
-      unfold circG; abel, norm_neg]
 
 /-- **Axial Poincaré inequality with crossing bonds** (Core, second assertion of
 `lem:axial-poincare`, used in `prop:box-denominator`). Each side has at most `ℓ / 16`
@@ -308,18 +271,12 @@ theorem axial_poincare_box_of_crossing [InnerProductSpace ℝ E] [FiniteDimensio
         ¬Disjoint (plaqCorners p.1 p.2.1 p.2.2) (Cubes.box x₀ ℓv),
         ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2 := by
   let Q := Cubes.box x₀ ℓv
-  let C (b : Fin 4 × Site m) :=
-    if r.sign (r.preBond b).1 then B (r.preBond b) else -B (r.preBond b)
-  have hc (b) : B b = if r.sign b.1 then C (r.imageBond b) else -C (r.imageBond b) := by
-    cases hs : r.sign b.1 <;> simp [C, hs]
-  have he : ∑ b, ‖B b‖ ^ 2 = ∑ b, ‖C b‖ ^ 2 := by
-    rw [← Equiv.sum_comp r.bondPerm (fun b ↦ ‖C b‖ ^ 2)]
-    exact sum_congr rfl fun b _ ↦ by rw [hc]; split <;> simp
+  let C := r.fieldEquiv E B
   have ht (b) (hb : b ∈ axialTree (Q.image r.site) ∪ axialRoot (Q.image r.site)) : C b = 0 := by
     have hz := htree (r.preBond b) (mem_gaugeTree.mpr (by rwa [r.imageBond_preBond]))
-    simp [C, hz]
+    simp [C, r.fieldEquiv_apply_signed, hz]
   have hs (b) (hb : C b ≠ 0) : b.2 ∈ Q.image r.site ∨ b.2 + unit m b.1 ∈ Q.image r.site := by
-    have hn : B (r.preBond b) ≠ 0 := fun hz ↦ hb (by simp [C, hz])
+    have hn : B (r.preBond b) ≠ 0 := fun hz ↦ hb (by simp [C, r.fieldEquiv_apply_signed, hz])
     obtain ⟨x, hx, hxQ⟩ : ∃ x ∈ bondEnds (r.preBond b), x ∈ Q := by
       rcases hsupp _ hn with h | h
       · exact ⟨_, mem_bondEnds.mpr (Or.inl rfl), h⟩
@@ -333,20 +290,10 @@ theorem axial_poincare_box_of_crossing [InnerProductSpace ℝ E] [FiniteDimensio
     · exact Or.inr (mem_image.mpr ⟨x, hxQ, h⟩)
   unfold Q at ht hs
   rw [r.image_site_box] at ht hs
-  rw [sum_filter_of_ne, he]
-  · change _ ≤ _ * curlSum B
-    rw [curlSum_symm r hc]
-    exact axial_crossing_le (fun i ↦ hℓm (r.perm.symm i)) hs ht (fun i ↦ hℓ (r.perm.symm i))
-  · rintro ⟨x, μ, ν⟩ _ hn hd
-    have hz (i : Fin 4) (y : Site m) (hy : y ∈ plaqCorners x μ ν)
-        (hy' : y + unit m i ∈ plaqCorners x μ ν) : B (i, y) = 0 := by
-      by_contra h
-      exact (hsupp _ h).elim (disjoint_left.mp hd hy) (disjoint_left.mp hd hy')
-    apply hn
-    simp only [circG, Function.curry_apply, hz μ x (by simp [plaqCorners]) (by simp [plaqCorners]),
-      hz ν x (by simp [plaqCorners]) (by simp [plaqCorners]),
-      hz ν (x + unit m μ) (by simp [plaqCorners]) (by simp [plaqCorners]),
-      hz μ (x + unit m ν) (by simp [plaqCorners]) (by rw [add_right_comm]; simp [plaqCorners]),
-      add_zero, sub_zero, norm_zero, zero_pow (by decide : 2 ≠ 0)]
+  have h := axial_crossing_le (fun i ↦ hℓm (r.perm.symm i)) hs ht (fun i ↦ hℓ (r.perm.symm i))
+  unfold C at h
+  rw [r.sum_norm_sq_fieldEquiv, r.sum_norm_sq_circG_pullback,
+    ← curlSum_filter_of_support hsupp] at h
+  exact h
 
 end CoreLean.WilsonLoop

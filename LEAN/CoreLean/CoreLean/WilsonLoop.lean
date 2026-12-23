@@ -1819,6 +1819,8 @@ import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 import CoreLean.WilsonLoop.Lattice.ActionBound
 import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.BondEnds
+import CoreLean.WilsonLoop.Lattice.Circulation
+import CoreLean.WilsonLoop.Lattice.CirculationPullback
 import CoreLean.WilsonLoop.Lattice.ClosedForms
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
