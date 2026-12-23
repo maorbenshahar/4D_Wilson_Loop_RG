@@ -138,6 +138,8 @@ import CoreLean.WilsonLoop.Core.BondBlocks
 import CoreLean.WilsonLoop.Core.BondCurvature
 import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 import CoreLean.WilsonLoop.Core.BondDeviationNorm
+import CoreLean.WilsonLoop.Core.BondDivergence
+import CoreLean.WilsonLoop.Core.BondDivergenceBridge
 import CoreLean.WilsonLoop.Core.BondLocalMap
 import CoreLean.WilsonLoop.Core.BondLocalMapComp
 import CoreLean.WilsonLoop.Core.BondLocalMapFibre

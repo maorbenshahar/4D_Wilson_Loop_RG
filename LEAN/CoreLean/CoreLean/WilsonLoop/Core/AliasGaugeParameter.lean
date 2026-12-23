@@ -42,7 +42,9 @@ namespace CoreLean.WilsonLoop
 
 /-- The coefficient of `(D*D)⁻¹D*Y` for a gradient symbol `D` in the units of the coarse
 lattice, as in the normal equations of `PairConcrete.Data.gaugeParameter_of_U_eq_one`
-(Supplement `S-lem:gauge-parameter`). -/
+(Supplement `S-lem:gauge-parameter`).  It is the symbol of `(∂ᵀ∂)⁻¹∂ᵀ` at a general `D`, here the
+symbol `aliasDsym` of the aliases; at `D = d1sym p` it is `gaugeParameterSymbol 1 p`
+(`fibrePotential_d1sym`, `Core/BondDivergenceBridge.lean`). -/
 def fibrePotential (D Y : Fin 4 → ℂ) : ℂ :=
   ip D Y / nsq D
 
