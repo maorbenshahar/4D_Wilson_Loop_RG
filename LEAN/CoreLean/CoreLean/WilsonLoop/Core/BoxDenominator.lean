@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
+import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
+import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.DataActionGradient
@@ -8,8 +10,9 @@ import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.Core.MinimiserRegime
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
-import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegral
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegralPi
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensityLog
+import CoreLean.WilsonLoop.GaugeGroup.LieSpaceGaussian
 
 /-!
 # The denominator of the operation: `prop:box-denominator` and the density of the box
@@ -508,6 +511,21 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   have _ := @ProbabilityTheory.abs_log_integral_exp_neg_half_sub_le.{0}
   -- The estimate of Φ − Φ_{1−ζ} in `prop:box-denominator` uses `lem:data-action`(ii).
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
+  -- The Haar term of η_E: |Σ_b log (σ(g B̂(b))/σ₀)| ≤ C D (M₀ ε_n)² on the support of the cut-off.
+  have _ := @exists_abs_sum_log_haarDensity_div_le.{0}
+  -- The choice of γ₀ which makes η_E, the sum of the linear, cubic and Haar errors, small.
+  have _ := @AdmissibleConstants.exists_box_integral_error_le
+  -- The mass of μ where ‖B̂(b)‖ > ρ₀ for some b is at most 2 d D exp(-κ'' ρ₀²/(2 N d)).
+  have _ := @GaugeGroup.LieSpace.measureReal_compl_forall_norm_val_le_gaussianOfForm_le.{0}
+  -- The choice of Mmin, ρmin and γ₀ which makes this mass at most 1/2 (or any other tolerance).
+  have _ := @exists_box_gaussian_tail_le
+  -- 𝒥 > 0, hence 𝒩^r_X > 0, and |I| = |log 𝒥| ≤ ½ d D (log 2π + max{|log κ''|, |log C_H|}) + 1
+  -- from the two bounds of H₂, the bound η_E of the perturbation and the mass of the tail.
+  have _ := @ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le.{0, 0}
+  have _ :=
+    @ProbabilityTheory.integral_cutoff_mul_exp_neg_half_add_pi_pos_and_abs_log_le_add_one.{0, 0}
+  -- The choice of Mmin which bounds the right-hand side by Cd M⁵.
+  have _ := @exists_box_gaussian_log_cost_le
   sorry
 
 end WilsonLoop
