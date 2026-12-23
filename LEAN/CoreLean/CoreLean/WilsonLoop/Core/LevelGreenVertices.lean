@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
 public import CoreLean.WilsonLoop.Core.LevelLandauVertices
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
+public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 
 /-!
@@ -219,9 +220,13 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       P.HasFineBondBlochFamily n fun m ↦
         bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ Delta2pi S h𝔤) n m j j.is_le) := by
+  -- Planned use: the operators `S(e^{iz}, w)`, which give `Δ^{(2)}`, are a family in `(z, w)`.
+  have _ := @exists_isBlochVertexFamilyAlong_levelSecondOrderFamily.{0, 0}
   -- Planned use: they give the family of `𝒫 = 1 - DG'RD^*` in `Δ^{(2)}_π = 𝒫^T Δ^{(2)} 𝒫`.
   have _ := @exists_isBlochVertexFamilyAlong_bareLevelGp
   have _ := @exists_isBlochVertexFamilyAlong_bareLevelRs
+  -- Missing: the field `w = H(V)ᵀ J(V)` as a function of `V`, the families of the factors `𝒫` and
+  -- `𝒫ᵀ`, and the family of `Δ'_π`, which enters `H` through `G_π = (Δ_𝖺 - Δ'_π)⁻¹`.
   sorry
 
 /-- **The vertices of `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** (Core `def:landau-operators`(iv),
