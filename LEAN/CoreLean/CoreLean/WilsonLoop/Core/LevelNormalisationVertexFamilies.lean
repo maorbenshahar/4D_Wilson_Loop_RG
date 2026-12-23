@@ -11,18 +11,15 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 
 Supplement `S-sec:symbols` ("Cosets", "Symbols"), for the normalisation `Z^{(j)}` of the step
 `j + 1` in the form `-log det (L q) - ½ log det Γ + const` of [WL] `eq:gaussian-normalisation`: on
-the tori `𝕋_m` of the chain for the step `n + 1` which admit the step, the map of the central
-bonds `B ↦ L q(U(B))` and the form `B ↦ Γ(U(B))` of the level along the configuration `U(B)` in the
-Landau gauge (`levelCentralOperator`, `levelGammaOperator`) are vertex families
+the tori `𝕋_m` of the chain for the step `n + 1`, the map of the central bonds `B ↦ L q(U(B))`
+and the form `B ↦ Γ(U(B))` of the level along the configuration `U(B)` in the Landau gauge
+(`levelCentralOperator`, `levelGammaOperator`) are vertex families
 (`IsVertexFamilyAlong`), read on the charts of the bonds `𝖼(𝕋)` and of the star bonds `𝖻^*(𝕋)`
 by the cells of the top lattice (`levelCoarseChart`, `levelStarChart`).
 
 The families are analytic at `B = 0` (`eventually_analyticAt_levelCentralOperator`,
-`eventually_analyticAt_levelGammaOperator`).  They are indexed by the tori which admit the step
-(`ZeroCouplingSetting.StepTorus`), which are all the tori of the chain
-(`ZeroCouplingSetting.admitsStep_chainScales`), along the pull-back of `atTop`
-(`ZeroCouplingSetting.range_val_stepTorus_mem_atTop`); the symbols they give are read back on the
-chain by `IsTorusSymbolAlong.of_comap`.
+`eventually_analyticAt_levelGammaOperator`).  We index them by `m : ℕ` along `atTop`, since
+every torus of the chain admits the step (`ZeroCouplingSetting.admitsStep_chainScales`).
 
 They are covariant near `B = 0` (`eventually_isCovariantNear_levelCentralOperator`,
 `eventually_isCovariantNear_levelGammaOperator`, `Core/LevelNormalisationCovariance.lean`) and
@@ -45,11 +42,6 @@ So the one-loop integrand of the normalisation (`levelNormalisationFibreIntegran
 along the chain, by the trace formula
 (`IsVertexFamilyAlong.isTorusSymbolAlong_blochFibreIntegrand_ringInverse`):
 `eventually_exists_isTorusSymbolAlong_levelNormalisationFibreIntegrand`.
-
-## Main definitions
-
-* `ZeroCouplingSetting.StepTorus P n`: the tori of the chain for the step `n + 1` which admit the
-  step.
 
 ## Main statements
 
@@ -87,7 +79,6 @@ open scoped LevelAction LinearMap.ModuleTopology
 attribute [local instance] AddAction.prodSnd
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-  (P : ZeroCouplingSetting G L)
 
 /-- The real form `PiLp 2 (D → 𝔤)` of the `𝔤^c`-valued functions on `D`. -/
 local notation "cellForm" D =>
@@ -99,22 +90,6 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 /-- The extended inner product of `PiLp 2 (D → 𝔤)` on the `𝔤^c`-valued functions on `D`. -/
 local notation "cellInner" D => RealForm.sesqExtend (cellForm D)
   (innerₗ (PiLp 2 fun _ : D ↦ LieSpace G.lieInput_of_compactSpace))
-
-/-! ### The tori which admit the step -/
-
-/-- **The tori of the chain for the step `n + 1` which admit the step**, the indices of the
-vertex families of the operators of the steps: all the tori of the chain
-(`admitsStep_chainScales`). -/
-abbrev StepTorus (n : ℕ) : Type :=
-  {m : ℕ // (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)}
-
-/-- **Eventually every torus of the chain admits the step**
-(`Scales.eventually_admitsStep_torusChain`): the tori which admit the step are a set of the filter
-`atTop`. -/
-theorem range_val_stepTorus_mem_atTop (n : ℕ) :
-    Set.range (Subtype.val : P.StepTorus n → ℕ) ∈ (atTop : Filter ℕ) := by
-  rw [Subtype.range_coe_subtype]
-  exact Scales.eventually_admitsStep_torusChain
 
 /-! ### The symbol of `Γ(1)` -/
 
@@ -209,8 +184,8 @@ theorem exists_isTorusSymbolAlong_levelGammaOperator_zero [ConnectedSpace G.carr
 /-! ### The vertex families -/
 
 /-- **The map of the central bonds `L q(U(B))` is a vertex family along the chain** (Supplement
-`S-sec:symbols`, "Symbols"), on the tori which admit the step, with the constant symbol `L⁻³` at
-`0`: it is covariant near `0` (`eventually_isCovariantNear_levelCentralOperator`), analytic at `0`
+`S-sec:symbols`, "Symbols"), with the constant symbol `L⁻³` at `0`.  It is covariant near `0`
+(`eventually_isCovariantNear_levelCentralOperator`), analytic at `0`
 (`eventually_analyticAt_levelCentralOperator`), `L⁻³ · 1` at `0`
 (`eventually_levelCentralOperator_zero`), whose fibres are `L⁻³ · 1`, and its vertices have
 symbols (`eventually_exists_hasVertexSymbolsAlong_levelCentralOperator`). -/
@@ -219,14 +194,13 @@ theorem eventually_exists_isVertexFamilyAlong_levelCentralOperator [ConnectedSpa
       ∃ s : VertexSymbols (LieSpace G.lieInput_of_compactSpace)
           (Fin 4 × (Fin 4 → Fin (L ^ (n - j)))) 𝔤ᶜ (Fin 4 × (Fin 4 → Fin (L ^ (n - j)))) 𝔤ᶜ,
         (∀ p, IsUnit (s.f₀ p)) ∧
-        IsVertexFamilyAlong (atTop.comap Subtype.val)
-          (K := fun a : P.StepTorus n ↦ (P.chainScales n a).cellNum (n + 1))
-          (fun a ↦ P.levelCoarseChart n a j j.is_le) (fun a ↦ P.levelCoarseChart n a j j.is_le)
-          (fun a ↦ cellForm (P.levelSets n a j j.is_le).coarse)
-          (fun a ↦ cellForm (P.levelSets n a j j.is_le).coarse)
-          (fun a ↦ P.levelCoarseRep n a j j.is_le (P.levelTranslationHom n a j))
-          (fun a ↦ P.levelCoarseRep n a j j.is_le (P.levelTranslationHom n a j))
-          (fun a _ ↦ P.levelCentralOperator n a j) s := by
+        IsVertexFamilyAlong atTop (K := fun m : ℕ ↦ (P.chainScales n m).cellNum (n + 1))
+          (fun m ↦ P.levelCoarseChart n m j j.is_le) (fun m ↦ P.levelCoarseChart n m j j.is_le)
+          (fun m ↦ cellForm (P.levelSets n m j j.is_le).coarse)
+          (fun m ↦ cellForm (P.levelSets n m j j.is_le).coarse)
+          (fun m ↦ P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j))
+          (fun m ↦ P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j))
+          (fun m _ ↦ P.levelCentralOperator n m j) s := by
   filter_upwards [eventually_isCovariantNear_levelCentralOperator,
     eventually_analyticAt_levelCentralOperator, eventually_levelCentralOperator_zero,
     eventually_exists_hasVertexSymbolsAlong_levelCentralOperator] with P hcov han h0 hv n j
@@ -237,24 +211,24 @@ theorem eventually_exists_isVertexFamilyAlong_levelCentralOperator [ConnectedSpa
   · rw [← Algebra.algebraMap_eq_smul_one]
     exact (Units.mk0 _ hL).isUnit.map _
   exact
-    { isComplexification_left := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_coarseRep
-        (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
+    { isComplexification_left := fun m ↦ (P.levelSets n m j j.is_le).isComplexification_coarseRep
+        (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
         G.lieInput_of_compactSpace
-      isComplexification_right := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_coarseRep
-        (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
+      isComplexification_right := fun m ↦ (P.levelSets n m j j.is_le).isComplexification_coarseRep
+        (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
         G.lieInput_of_compactSpace
-      isCovariantNear := .of_forall fun a _ ↦ hcov n a j
-      contDiffAt := .of_forall fun a _ ↦ (han n a j).contDiffAt
-      symbol_zero := (IsTorusSymbolAlong.const {0} _).congr (fun a q' _ ↦ by
-        simp only [h0 n a j, RealForm.extendHom_self, ContinuousLinearMap.toLinearMap_smul,
+      isCovariantNear := .of_forall fun m _ ↦ hcov n m j
+      contDiffAt := .of_forall fun m _ ↦ (han n m j).contDiffAt
+      symbol_zero := (IsTorusSymbolAlong.const {0} _).congr (fun m q' _ ↦ by
+        simp only [h0 n m j, RealForm.extendHom_self, ContinuousLinearMap.toLinearMap_smul,
           ContinuousLinearMap.toLinearMap_one, RealForm.extend_smul, Module.End.one_eq_id,
           RealForm.extend_id, blochFibre_smul, blochFibre_id]
         rfl) fun _ _ ↦ rfl
-      hasVertexSymbols := hv.comap Subtype.val }
+      hasVertexSymbols := hv }
 
 /-- **The form `Γ(U(B))` of a step is a vertex family along the chain** (Supplement
-`S-sec:symbols`, "Symbols"), on the tori which admit the step, with a symbol at `0` invertible at
-every momentum: it is covariant near `0` (`eventually_isCovariantNear_levelGammaOperator`),
+`S-sec:symbols`, "Symbols"), with a symbol at `0` invertible at every momentum.  It is
+covariant near `0` (`eventually_isCovariantNear_levelGammaOperator`),
 analytic at `0` (`eventually_analyticAt_levelGammaOperator`), its value at `0` has a symbol with
 no singular point, coercive at every momentum
 (`exists_isTorusSymbolAlong_levelGammaOperator_zero`), and its vertices have symbols
@@ -265,14 +239,13 @@ theorem eventually_exists_isVertexFamilyAlong_levelGammaOperator [ConnectedSpace
           {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) // ¬IsCentralCellBond L _ d} 𝔤ᶜ
           {d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) // ¬IsCentralCellBond L _ d} 𝔤ᶜ,
         (∀ p, IsUnit (s.f₀ p)) ∧
-        IsVertexFamilyAlong (atTop.comap Subtype.val)
-          (K := fun a : P.StepTorus n ↦ (P.chainScales n a).cellNum (n + 1))
-          (fun a ↦ P.levelStarChart n a j j.is_le) (fun a ↦ P.levelStarChart n a j j.is_le)
-          (fun a ↦ cellForm (P.levelSets n a j j.is_le).starBonds)
-          (fun a ↦ cellForm (P.levelSets n a j j.is_le).starBonds)
-          (fun a ↦ P.levelStarRep n a j j.is_le (P.levelTranslationHom n a j))
-          (fun a ↦ P.levelStarRep n a j j.is_le (P.levelTranslationHom n a j))
-          (fun a _ ↦ P.levelGammaOperator n a j) s := by
+        IsVertexFamilyAlong atTop (K := fun m : ℕ ↦ (P.chainScales n m).cellNum (n + 1))
+          (fun m ↦ P.levelStarChart n m j j.is_le) (fun m ↦ P.levelStarChart n m j j.is_le)
+          (fun m ↦ cellForm (P.levelSets n m j j.is_le).starBonds)
+          (fun m ↦ cellForm (P.levelSets n m j j.is_le).starBonds)
+          (fun m ↦ P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j))
+          (fun m ↦ P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j))
+          (fun m _ ↦ P.levelGammaOperator n m j) s := by
   obtain ⟨γ₀, hγ₀, h0⟩ := exists_isTorusSymbolAlong_levelGammaOperator_zero (G := G) (L := L)
   filter_upwards [eventually_isCovariantNear_levelGammaOperator,
     eventually_analyticAt_levelGammaOperator, h0,
@@ -281,18 +254,17 @@ theorem eventually_exists_isVertexFamilyAlong_levelGammaOperator [ConnectedSpace
   obtain ⟨g₀, hg₀, hc⟩ := h0 n j
   exact ⟨⟨g₀, s₁, s₁', s₂⟩,
     fun p ↦ RealForm.isUnit_of_mul_re_sesqExtend_le _ hγ₀ (hc p),
-    { isComplexification_left := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_starRep
-        (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
+    { isComplexification_left := fun m ↦ (P.levelSets n m j j.is_le).isComplexification_starRep
+        (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
         G.lieInput_of_compactSpace
-      isComplexification_right := fun a ↦ (P.levelSets n a j j.is_le).isComplexification_starRep
-        (P.isTranslationInvariant_levelSets n a j j.is_le) (P.levelTranslationHom n a j)
+      isComplexification_right := fun m ↦ (P.levelSets n m j j.is_le).isComplexification_starRep
+        (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j)
         G.lieInput_of_compactSpace
-      isCovariantNear := .of_forall fun a _ ↦ hcov n a j
-      contDiffAt := .of_forall fun a _ ↦ (han n a j).contDiffAt
+      isCovariantNear := .of_forall fun m _ ↦ hcov n m j
+      contDiffAt := .of_forall fun m _ ↦ (han n m j).contDiffAt
       symbol_zero := by
-        simpa only [RealForm.extendHom_self] using
-          (hg₀.mono (Finset.empty_subset {0})).comap Subtype.val
-      hasVertexSymbols := hv.comap Subtype.val }⟩
+        simpa only [RealForm.extendHom_self] using hg₀.mono (Finset.empty_subset {0})
+      hasVertexSymbols := hv }⟩
 
 end ZeroCouplingSetting
 
