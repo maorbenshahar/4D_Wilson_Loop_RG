@@ -706,6 +706,7 @@ public import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 public import CoreLean.WilsonLoop.Core.LevelBlochCurrentAnalytic
 public import CoreLean.WilsonLoop.Core.LevelBlochDilation
 public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
+public import CoreLean.WilsonLoop.Core.LevelBlochGaugeFixing
 public import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 public import CoreLean.WilsonLoop.Core.LevelBlockFinrank

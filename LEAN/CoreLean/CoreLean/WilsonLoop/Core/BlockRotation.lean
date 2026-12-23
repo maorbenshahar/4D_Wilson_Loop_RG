@@ -10,7 +10,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 
 Supplement `S-prop:current-terms`(b): the residual gauge directions "shift the linear part
 `B̃'(y, x)` … by `-i Ad(V^{(k)}(y, x)) ω(x)`, which is orthogonal at real `V^{(k)}`" (the factor
-`-i` is a slip of the source: the shift is `Ad(V(y, x)) ω(x) - ω(y)`,
+`-i` is a slip of the source: the shift along `u_t = e^{itω}` is `-(Ad(V(y, x)) ω(x) - ω(y))`,
 `unitGaugeFixingMap_covariantDerivative`).  On the unit lattice `(ℤ/Lm)⁴`, `L` odd, the blocks
 `B(y) = {L y + x}` of the sites `y` of the block lattice partition the sites (`blockEquiv`).  At a
 field `V` whose transports `V(y, x)` from the centres `L y` lie in `G`, the **block rotation** `R_V`
