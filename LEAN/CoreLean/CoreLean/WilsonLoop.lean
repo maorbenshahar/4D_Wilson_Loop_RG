@@ -48,6 +48,7 @@ import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
+import CoreLean.WilsonLoop.Core.AxialSmallTransports
 import CoreLean.WilsonLoop.Core.AxialSmallness
 import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
 import CoreLean.WilsonLoop.Core.AxialStraightAverages
@@ -960,6 +961,7 @@ import CoreLean.WilsonLoop.Core.SpacePairsNear
 import CoreLean.WilsonLoop.Core.SpaceStability
 import CoreLean.WilsonLoop.Core.SpaceStabilityBridge
 import CoreLean.WilsonLoop.Core.SpaceStabilityII
+import CoreLean.WilsonLoop.Core.SpacingRatio
 import CoreLean.WilsonLoop.Core.StageCascade
 import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 import CoreLean.WilsonLoop.Core.StageCoordinateSets

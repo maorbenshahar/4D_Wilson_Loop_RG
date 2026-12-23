@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.EvaluationPairs
 import CoreLean.WilsonLoop.Core.MovedPairConfig
+import CoreLean.WilsonLoop.Core.SpacingRatio
 
 /-!
 # The explicit conditions of the moved trivial pairs
@@ -150,8 +151,7 @@ theorem isLayerPairRep_trivial_move (hG : G.LieInput) (hBr : 0 ≤ Br) (hH : ∀
   -- the units of the layers `i ≤ j` are at most those of the scale `j`
   have hsp : ∀ i ≤ j, C.spacing i ≤ C.spacing j := fun i hi ↦ C.spacing_monotone hi
   have hsq : ∀ i ≤ j, (C.spacing 0 / C.spacing j) ^ 2 ≤ (C.spacing 0 / C.spacing i) ^ 2 :=
-    fun i hi ↦ pow_le_pow_left₀ (by have := C.spacing_pos j; have := C.spacing_pos 0; positivity)
-      (div_le_div_of_nonneg_left (C.spacing_pos 0).le (C.spacing_pos i) (hsp i hi)) 2
+    fun _ hi ↦ C.antitone_spacing_div_sq hi
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le (n := N)
   have hρ512 : ρ ≤ 1 / 512 := by nlinarith
   have hHX' : IsFieldOfSize C.toScales ((1 : SupportField G X).extend 1).toConfig X j ρ H := by

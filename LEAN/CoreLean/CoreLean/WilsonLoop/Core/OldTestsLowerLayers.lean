@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
+import CoreLean.WilsonLoop.Core.SpacingRatio
 
 /-!
 # `lem:old-tests`(i): the averages of the two configurations on the lower layers
@@ -205,18 +206,12 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eventually_bondDeviation_fieldA
     CubeSystem.cubeSupport_subset_cubeSupport_parent n.le_succ hk c 2
   have hsub3 : cubeSupport C n hk.le c 2 ⊆ cubeSupport C (n + 1) hk q 3 :=
     hsub.trans (cubeSupport_mono C (n + 1) hk q (by norm_num))
-  have hsp : (C.spacing 0 / C.spacing (n + 1)) ^ 2 ≤ (C.spacing 0 / C.spacing n) ^ 2 := by
-    have h₀ := C.spacing_pos 0
-    have hn := C.spacing_pos n
-    have hle := C.spacing_monotone n.le_succ
-    exact pow_le_pow_left₀ (div_nonneg h₀.le (C.spacing_pos _).le)
-      (div_le_div_of_nonneg_left h₀.le hn hle) 2
   have key := hax hU.L_eq t hk.le
     (isUnion_cubeSupport C n hk.le c 2) (H.cubeField n hk.le c Vn) (H.stepCubeField n hk q Vn)
     (mul_nonneg hB.le hα₀) hαc (mul_nonneg hB.le hβ₀) hβc
     (fun x ν ρ hx ↦ hS.plaqDev_cubeField_le hR hα₀ hαa hV (hx.trans h23))
     (fun x ν ρ hx ↦ (hS.plaqDev_cubeField_le hR' hβ₀ hβa hV' (hx.trans hsub3)).trans
-      (mul_le_mul_of_nonneg_left hsp (mul_nonneg hB.le hβ₀)))
+      (mul_le_mul_of_nonneg_left (C.antitone_spacing_div_sq n.le_succ) (mul_nonneg hB.le hβ₀)))
     (fun x hx m hm ↦ ht ▸ hS.chainStep_cubeField_eq_one hR hα₀ hαa hV (h23 hx) hm)
     (fun x hx m hm ↦ ht ▸ hS.chainStep_cubeField_eq_one hR' hβ₀ hβa hV' (hsub3 hx)
       (hm.trans n.lt_succ_self))

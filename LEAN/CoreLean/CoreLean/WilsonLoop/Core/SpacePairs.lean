@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.DeepMembership
+import CoreLean.WilsonLoop.Core.SpacingRatio
 import CoreLean.WilsonLoop.Core.ZoneRootConditions
 
 /-!
@@ -27,7 +28,6 @@ one layer `X̂`, of the index `m`, with the factor `θ c_{m,m} = θ ≥ ½`.
   form, the pairs of upstream's charts (`ZoneChart`), with the roots `EvaluationRoots.ofZone`.
 * `CoreLean.WilsonLoop.Label.antitone_Ω`, `CoreLean.WilsonLoop.DomainSeq.antitone_Ω`: the domains
   of a label decrease, the hypothesis `Antitone Ω` of the statements on interior domains.
-* `CoreLean.WilsonLoop.Scales.antitone_spacing_div_sq`: the units `(a₀/a_j)²` decrease.
 
 ## Implementation notes
 
@@ -81,12 +81,6 @@ section Layers
 variable {C : CubeSystem} {G : GaugeGroup N} {βd Br : ℝ} {Ω : ℕ → Finset (Site C.size)} {j : ℕ}
   {X : Finset (Site C.size)} {α₀ α₁ γ₀ : ℝ} {q : PairOn N X} {U : SupportField G X}
   {A' : Form1 N C.size} {bd : LayerBounds}
-
-/-- **The units `(a₀/a_j)²` of the plaquettes decrease with the scale.** -/
-theorem Scales.antitone_spacing_div_sq (S : Scales) :
-    Antitone fun j ↦ (S.spacing 0 / S.spacing j) ^ 2 := fun _ _ hij ↦
-  pow_le_pow_left₀ (div_nonneg (S.spacing_pos 0).le (S.spacing_pos _).le)
-    (div_le_div_of_nonneg_left (S.spacing_pos 0).le (S.spacing_pos _) (S.spacing_monotone hij)) 2
 
 /-- A bound `v ≤ α (a₀/a_j)²` with `v ≥ 0` gives `v ≤ b (a₀/a_i)²` at the scale `i ≤ j`, for
 `α ≤ b`: the units `(a₀/a_i)²` are the larger ones, and `α ≥ 0`. -/
