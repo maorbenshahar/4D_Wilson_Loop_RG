@@ -52,7 +52,7 @@ characterising properties: its measure is the image of the measure of `ϱ_n` und
 * `DensityConstants.minimiserSetting`: the setting of `thm:minimiser` for constants of densities.
 * `Density.StepData.exists_isConstruction`: the step data of the construction exist under the
   Core's hypotheses on the numbers.
-* `Density.StepData.IsConstruction.sites_eq_empty`: at the order `0` the support of the region
+* `Density.StepData.IsConstruction.support_eq_empty`: at the order `0` the support of the region
   `Ω₁ = ∅` is empty, for all such step data.
 * `Density.StepData.IsConstruction.isRegularData_term_step`: the data of the terms of `T ϱ_n` are
   regular on the supports `W⁺` of their labels, at the fields of their history sets.
@@ -599,7 +599,7 @@ theorem IsConstruction.containsBoundaryHull {σ : ϱ.StepData c hk} {δ : ℕ �
 /-- **At the order `0` the support of the region `Ω₁ = ∅` is empty**
 (`Label.stepSupport_zero_eq_empty`), for all step data of the construction: the step reads nothing
 of the field `V₀` at the region of the fields none of whose tests need pass. -/
-theorem IsConstruction.sites_eq_empty {ϱ : Density C G 0} {hk : 0 < C.k} {σ : ϱ.StepData c hk}
+theorem IsConstruction.support_eq_empty {ϱ : Density C G 0} {hk : 0 < C.k} {σ : ϱ.StepData c hk}
     {δ : ℕ → ℝ} (hσ : σ.IsConstruction δ) (i : ϱ.Index) {Ω : (ϱ.term i).label.newRegions hk}
     (hΩ : (Ω : Finset (C.r (0 + 1) hk).Idx) = ∅) : ((σ.setting i).W Ω).sites = ∅ :=
   (hσ.support_eq i Ω).trans (Label.stepSupport_zero_eq_empty _ hΩ)
@@ -780,7 +780,7 @@ theorem StepData.IsConstruction.δ_le_newDataConstant (hσ : σ.IsConstruction �
   rw [hσ.ε_eq i]
   have hκ : 0 < c.historyTests.κs := (σ.setting i).hyp.numbers.κs_pos
   have h0 : 0 ≤ max (c.ε n).toReal (δ n) := le_max_of_le_left ENNReal.toReal_nonneg
-  exact (le_max_right _ _).trans (c.historyTests.le_newDataConstant hκ.le h0)
+  exact (le_max_right _ _).trans (c.historyTests.self_le_newDataConstant hκ.le h0)
 
 /-- **The data of the new terms are regular on the supports `W⁺` of their labels** with the constant
 `ε' = 2 L² (1 + κ_s) ε̂`, `ε̂ = max {ε_n, δ̄_n}`, at the fields of their history sets (Core, the
