@@ -185,6 +185,7 @@ import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
 import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
+import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 import CoreLean.WilsonLoop.Core.ChainPairSetting

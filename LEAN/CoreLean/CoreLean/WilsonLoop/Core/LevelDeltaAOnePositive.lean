@@ -1,13 +1,13 @@
+import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 import CoreLean.WilsonLoop.Core.ConstantFieldsOne
 import CoreLean.WilsonLoop.Core.LandauGaugeOne
 import CoreLean.WilsonLoop.Core.LandauOperatorPositive
-import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 
 /-!
 # The operators of a level at `U = 1` are positive definite on every torus
 
 Core `def:operators` and `thm:propagators`(i) at `U = 1`: on every torus of the chain and at every
-level `j ≤ n + 1`, in the units of the levels (`Core/LevelOperatorsChainOne.lean`),
+level `j ≤ n + 1`, in the units of the levels (`Core/ChainLandauOperatorsOne.lean`),
 
 * `Δ'_𝖺(1) = DᵀD + 𝖺_j L^{-2j} P_jᵀP_j` (`levelDeltaPOne`) is positive definite and invertible;
 * `R(1) = 1 - G'P_jᵀ(P_jG'²P_jᵀ)⁻¹P_jG'` (`levelROne`) is an orthogonal projection;
