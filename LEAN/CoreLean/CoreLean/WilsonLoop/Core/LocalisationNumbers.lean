@@ -1,9 +1,8 @@
 import CoreLean.WilsonLoop.Core.BackgroundField
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.StepCoordinatePoint
-import CoreLean.WilsonLoop.Core.StepLocalisationGrid
+import CoreLean.WilsonLoop.Core.LocalisationFamilies
 import CoreLean.WilsonLoop.Core.StepLocalisationZero
-import CoreLean.WilsonLoop.Core.StepWalksUpstream
 import CoreLean.WilsonLoop.Core.SummationNumbers
 
 /-!
@@ -298,14 +297,12 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
             D.C₁₉ ≤ P.C₁₉ ∧ D.RealisesBlockField (P.forMatrices.moveRadius K κ₁) := by
   by_cases hodd : Odd L
   · let R₀ := Lattices.SeqDom.torus L hodd (by omega)
-    obtain ⟨m₀, e₀, mw, hfamilies⟩ :=
-      WalkFamilies.parameter_field hG G.isClosed_mats G.isConnected_carrier R₀ hL
-        (1 / 2) (by norm_num) (by norm_num) (200 * L) (by omega)
-    obtain ⟨mw₀, hwalk⟩ := IsWalkStep.exists_walkSetting R₀ m₀ e₀ mw 1
-    -- Choose the walk exponent above mw₀ and the cutoff for RetainedTripleSetGeometry.
-    -- Apply hfamilies at that exponent to the reblocked full old sequence. At the admissible
-    -- background identify the move at one with the minimiser in thm:background-field(iii).
-    -- The constraint rows there are the unprojected ones on the real ball.
+    -- Choose the lower cutoff from lem:background-admissible. The block-size data
+    -- give the walk setting at M/L and the estimates on the sequence of the walks.
+    have _ := exists_localisationWalks hG R₀ hL
+    have _ := @LocalisationWalks.isWalkStep
+    have _ := @LocalisationWalks.estimates
+    have _ := @LocalisationWalks.δ₅_eq
     have _ := @Label.NoLargeFields.localisationGrid_separation
     have _ := @Lattices.SeqDom.IsFull.localisationRows_apply
     have _ := @RetainedVariational.exists_backgroundField_spec
