@@ -28,8 +28,6 @@ the critical fields of `𝔘_W(B₃ a^v_1)` form a closed set (`isClosed_regular
 
 * `CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.plaqDev_extend_gauge`: the plaquette deviations
   of the continuation of a field are invariant under `𝒢_𝐁`, on all the plaquettes.
-* `CoreLean.WilsonLoop.isAxialMinimiserDefined_iff_isRegularData`: under the conclusion of
-  `thm:minimiser`, the minimiser is defined exactly for the data regular with the constant `a^v_1`.
 * `CoreLean.WilsonLoop.continuousOn_comp_axialMinimiser`: a continuous function of the field
   invariant under `𝒢_𝐁`, at the minimiser of regular data, is continuous in the data.
 * `CoreLean.WilsonLoop.CubeTestParams.isClosed_setOf_isFreeDefined`: the fields `V_n` at which
@@ -91,16 +89,6 @@ theorem DomainSeq.ContainsΩOneBonds.plaqDev_extend_gauge (hW : D.ContainsΩOneB
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   [NeZero R] {𝔱 : TransportRule G S} {a₀v a₁v B₃ : ℝ}
 
-/-- **The minimiser in the axial gauge is defined exactly for the regular data** (Core,
-`thm:minimiser`(i) with `lem:axial-representative`): under the hypotheses `DomainSeq.MinimiserHyp`
-of `thm:minimiser`, a minimal field in the axial gauge exists as soon as the data are regular with
-the constant `a^v_1`. -/
-theorem isAxialMinimiserDefined_iff_isRegularData (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
-    {V : Data G S} :
-    IsAxialMinimiserDefined hr D W hG 𝔱 a₀v a₁v V ↔ IsRegularData hr D W V a₁v :=
-  and_iff_left_of_imp fun hV ↦
-    ⟨_, H.isMinimal_axialMinimiser 𝔱 hV, H.isAxialGaugeOn_axialMinimiser 𝔱 hV⟩
-
 /-- **The gauge invariant functions of the minimiser are continuous in the data** (Core,
 `thm:minimiser`(ii); "continuous functions of the data where they are defined", the proof of
 `lem:step-term`).  Let the hypotheses `DomainSeq.MinimiserHyp` of `thm:minimiser` hold on `W`, and
@@ -130,7 +118,8 @@ theorem continuousOn_comp_axialMinimiser {X Y : Type*} [TopologicalSpace X]
   have hO := constraintSet_subset_avgDomainOn (hr := hr) (hG := hG) H.two_mul_L_le
     H.containsLayerBlocks H.a₀v_nonneg H.a₀v_le
   have hC : IsClosed (regularCriticalFields D W hG (B₃ * a₁v)) :=
-    isClosed_regularCriticalFields H.four_mul_L_le H.supportCollar H.B₃_mul_a₁v_le
+    isClosed_regularCriticalFields H.four_mul_L_le H.supportCollar
+      H.B₃_mul_a₁v_le_criticalMarginConst
   refine (isClosed_setOf_isCritical_and_mem_regularFields hO hC hΩ hd).continuousOn_of_forall_mem_eq
     hφ (fun x hx ↦ ?_) fun x hx U hU ↦ ?_
   · -- the minimiser is critical and lies in `𝔘_W(B₃ a^v_1)`
@@ -156,12 +145,12 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
 variable {n hn Z}
 
 /-- **The fields `V_n` at which `U_{n,Z}` is defined form a closed set** (Core, `sec:free-data`,
-`thm:minimiser`(i)), under the hypotheses `DomainSeq.MinimiserHyp` of `thm:minimiser` on `Z`:
+`thm:minimiser`(i)), under the uniqueness hypotheses `DomainSeq.MinimiserUniquenessHyp` on `Z`:
 they are the fields with regular data
 (`isAxialMinimiserDefined_iff_isRegularData`), and the data `M^i(Q^{s*}_n V_n)` are continuous in
 `V_n` (`isClosed_setOf_isRegularData_cubeData`). -/
 theorem isClosed_setOf_isFreeDefined {B₃ : ℝ}
-    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) :
+    (H : (P.freeSeq n hn Z).MinimiserUniquenessHyp P.hr Z P.hG P.a₀v P.a₁v B₃) :
     IsClosed {V | P.IsFreeDefined 𝔱 n hn Z V} := by
   simp only [IsFreeDefined, isAxialMinimiserDefined_iff_isRegularData H]
   exact isClosed_setOf_isRegularData_cubeData C P.hr _ Z hn (P.freeSeq_Ω_succ n hn Z) P.a₁v
@@ -190,7 +179,7 @@ continuous on it (`continuousOn_plaqDev_freeMinimiser`). -/
 theorem isFreeMinimiserContinuous {B₃ : ℝ}
     (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) :
     P.IsFreeMinimiserContinuous 𝔱 n hn Z where
-  isClosed := P.isClosed_setOf_isFreeDefined 𝔱 H
+  isClosed := P.isClosed_setOf_isFreeDefined 𝔱 H.toMinimiserUniquenessHyp
   continuousOn_plaqDev := P.continuousOn_plaqDev_freeMinimiser 𝔱 n hn Z H
 
 end CubeTestParams

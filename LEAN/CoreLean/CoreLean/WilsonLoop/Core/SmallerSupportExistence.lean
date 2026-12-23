@@ -38,12 +38,6 @@ every block size `M_c` beyond a bound.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isLocalisedBackgroundConstants`:
   there are numbers of the lemma for every block size `M_c` beyond a bound.
 
-## Implementation notes
-
-* **Homes.**  `DomainSeq.MinimiserHyp.axialMinimiser_mem_constraintSet` belongs to
-  `Core/AxialMinimiser.lean`, next to `DomainSeq.MinimiserHyp.axialMinimiser_mem`; it is here
-  because that file has many dependents.
-
 ## References
 
 * Core, `lem:localised-background`, `prop:comparison`, `lem:two-minimisers`, `cor:axial-straight`,
@@ -59,18 +53,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-/-- **The minimiser for regular data lies in the constraint set** (`thm:minimiser`(i)): for data
-regular with a constant `0 ≤ ε₁ ≤ a^v_1`, the minimiser lies in `𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)`
-(`DomainSeq.MinimiserHyp.axialMinimiser_mem`, without the maximum with `0`). -/
-theorem DomainSeq.MinimiserHyp.axialMinimiser_mem_constraintSet [NeZero N] {G : GaugeGroup N}
-    [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {S : Scales} {e : ℕ}
-    {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {W : Finset (Site S.size)}
-    {a₀v a₁v B₃ : ℝ} (H : D.MinimiserHyp hr W hG a₀v a₁v B₃) (𝔱 : TransportRule G S)
-    {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁) :
-    axialMinimiser hr D W hG 𝔱 a₀v a₁v V ∈ constraintSet hr D W hG (B₃ * ε₁) V := by
-  have h := H.axialMinimiser_mem 𝔱 hε₁ hV
-  rwa [max_eq_left hε₁₀] at h
 
 namespace MinimiserConstants
 

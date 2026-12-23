@@ -22,9 +22,9 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
 
 ## Main statements
 
-* `MinimiserConstants.IsMinimalOrbit.minimiserHyp`: the hypotheses `DomainSeq.MinimiserHyp` of the
-  uniqueness and the measurability of the minimiser hold on every support of every sequence which
-  fits the numbers; `IsMinimalOrbit.measurable_axialMinimiser`,
+* `MinimiserConstants.IsMinimalOrbit.minimiserHyp`: the hypotheses for uniqueness, measurability and
+  continuity up to gauge (`DomainSeq.MinimiserHyp`) hold on every support of every sequence
+  which fits the numbers; `IsMinimalOrbit.measurable_axialMinimiser`,
   `IsMinimalOrbit.measurable_axialMinimiser_cubeSeq`: the minimiser is then a Borel function of
   the data, also for the problem of a cube (`IsMinimalOrbit.minimiserHyp_cubeSeq`).
 * `MinimiserConstants.IsMinimalOrbit.minimiserSetting`: the setting for every large block size.
@@ -87,22 +87,25 @@ namespace MinimiserConstants
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
-/-- **The hypotheses of the uniqueness of the minimiser hold at the numbers of `thm:minimiser`**,
-on every support of every sequence which fits them (`MinimiserConstants.Fits`): `thm:minimiser`
-with (i′) by `IsMinimalOrbit`, the collar of a support (`Support.mem_of_dinf_le_two_mul`),
-`4L ≤ RM` (`MinimiserConstants.Fits.four_mul_L_le`), and the conditions on the numbers, those of
+/-- **Uniqueness and continuity up to gauge at the numbers of `thm:minimiser`.**
+For every sequence which fits these numbers and every support, `IsMinimalOrbit` supplies
+`MinimalOrbit`. The support provides both containment conditions and the collar of
+`prop:constraint-chart`(v). The numerical bounds follow from `MinimiserConstants.Fits` and
 `MinimiserConstants`. -/
 theorem IsMinimalOrbit.minimiserHyp (h : K.IsMinimalOrbit hr hG) {S : Scales} {e : ℕ}
     {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} (hK : K.Fits D)
     {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) :
     D.MinimiserHyp hr W.sites hG K.a₀v K.a₁v K.B₃ where
-  four_mul_L_le := hK.four_mul_L_le
-  mem_of_dinf_le _ _ := W.mem_of_dinf_le_two_mul hK.two_le_R₂_mul
+  two_mul_L_le := hK.two_mul_L_le
+  containsLayerBlocks := W.containsLayerBlocks hK.two_mul_L_le hK.two_le_R₂_mul
+  containsΩOneBonds := W.containsΩOneBonds K.R₂_pos
   minimalOrbit := h.minimalOrbit hK W
   a₁v_nonneg := K.a₁v_pos.le
   a₀v_nonneg := K.a₀v_pos.le
   a₀v_le := hK.a₀v_le_regAvgSmallConst
-  B₃_mul_a₁v_le := hK.L_eq ▸ K.B₃_mul_a₁v_le_criticalMarginConst
+  four_mul_L_le := hK.four_mul_L_le
+  mem_of_dinf_le_two_mul _ _ := W.mem_of_dinf_le_two_mul hK.two_le_R₂_mul
+  B₃_mul_a₁v_le_criticalMarginConst := hK.L_eq ▸ K.B₃_mul_a₁v_le_criticalMarginConst
 
 /-- **The minimiser is a Borel function of the data at the numbers of `thm:minimiser`**, on every
 support of every sequence which fits them. -/
@@ -239,7 +242,7 @@ theorem isAxialMinimiserDefined_of_test_ne_top (𝔱 : TransportRule G C.toScale
   intro hreg
   have hH := hS.isMinimalOrbit.minimiserHyp_cubeSeq (heMc := hS.eMc_le_mT) hS.L_eq
     hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c
-  exact ⟨hreg, _, hH.isMinimal_axialMinimiser 𝔱 hreg, hH.isAxialGaugeOn_axialMinimiser 𝔱 hreg⟩
+  exact (isAxialMinimiserDefined_iff_isRegularData hH.toMinimiserUniquenessHyp).2 hreg
 
 /-- **The plaquette test of a cube, where it is finite, is the plaquette value of its minimal
 configuration in the axial gauge** (Core, `eq:plaquette-test`):
@@ -375,8 +378,8 @@ theorem axialMinimiser_mem {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM C
 `thm:minimiser`(ii)): on a support of a sequence of a label, for data regular with a constant
 `ε₁ ≤ a^v_1`, the minimiser continued off the support by the datum `V₀` (`stepBackgroundField`)
 is in the axial gauge of every transport rule
-(`DomainSeq.MinimiserHyp.isAxialGaugeOn_axialMinimiser`).  The counterpart for a step setting is
-`DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField`. -/
+(`DomainSeq.MinimiserUniquenessHyp.isAxialGaugeOn_axialMinimiser`).  The counterpart for a step
+setting is `DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField`. -/
 theorem isAxialGauge_stepBackgroundField {R : ℕ} [NeZero R]
     (D : DomainSeq C.toScales C.eM C.eM_le_mT R) {heM₁ : K.eM₁ ≤ C.mT + C.k}
     (W : D.Support K.eM₁ heM₁ K.R₂) (𝔱 : TransportRule G C.toScales) {V : Data G C.toScales}

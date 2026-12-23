@@ -199,6 +199,24 @@ theorem criticalMarginConst_pos (L : ℕ) : 0 < criticalMarginConst G L := by
       (exists_isClosed_inter_setOf_supportedCriticalField h G.isClosed_mats L)).1
   · exact one_pos
 
+/-- The common margin is at most the threshold for minimal fields to be critical
+(Core, `lem:critical`(ii) on a support). -/
+theorem criticalMarginConst_le_criticalityThreshold (hG : G.LieInput)
+    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) :
+    criticalMarginConst G L ≤
+      Classical.choose (retained_critical_supported hG G.isClosed_mats hconn L hL) := by
+  have h : 3 ≤ L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) := ⟨hL, hG, hconn⟩
+  rw [criticalMarginConst, dite_eq_left h]
+  exact min_le_left _ _
+
+/-- The common margin is at most the threshold for closedness of the critical fields
+(Core, `prop:constraint-chart`(iii), (v)). This bound holds for every Lie input. -/
+theorem criticalMarginConst_le_closednessThreshold (hG : G.LieInput) (L : ℕ) :
+    criticalMarginConst G L ≤ Classical.choose
+      (exists_isClosed_inter_setOf_supportedCriticalField hG G.isClosed_mats L) := by
+  rw [criticalMarginConst, dite_eq_left hG]
+  exact min_le_right _ _
+
 /-- **Below `criticalMarginConst G L` the critical configurations of a closed set of small supported
 configurations form a closed set** (Core, `def:minimal`(i), `def:support`(iii), from
 `prop:constraint-chart`(iii), (v)): for every sequence with `RM ≥ 4L`, every set `W` with upstream's
@@ -211,11 +229,10 @@ theorem isClosed_inter_setOf_supportedCriticalField (hG : G.LieInput) {S : Latti
     (hW : SupportCollar S W) {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ criticalMarginConst G S.L)
     {s : Set (SupportedConfig S W N)} (hs : IsClosed s)
     (hsmall : ∀ V ∈ s, (∀ b, V b ∈ G.carrier) ∧ SupportedChartPlaquettes S W V α) :
-    IsClosed (s ∩ {V | SupportedCriticalField S hG W V}) := by
-  rw [criticalMarginConst, le_min_iff, dite_eq_left hG] at hc
-  exact (Classical.choose_spec
+    IsClosed (s ∩ {V | SupportedCriticalField S hG W V}) :=
+  (Classical.choose_spec
     (exists_isClosed_inter_setOf_supportedCriticalField hG G.isClosed_mats S.L)).2 S rfl hRM W hW
-      hα hc.2 hs hsmall
+      hα (hc.trans (criticalMarginConst_le_closednessThreshold hG S.L)) hs hsmall
 
 variable {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
   [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput} {ε₀ ε'₀ : ℝ} {V : Data G S}
@@ -235,11 +252,9 @@ theorem IsMinimal.isCritical {W : Finset (Site S.size)} {U : SupportField G W}
     (hε₀ : 0 < ε₀) (hc : ε₀ ≤ regAvgSmallConst G r S.L) (hlt : ε'₀ < ε₀)
     (hε'₀ : ε'₀ ≤ criticalMarginConst G S.L) (hU : U ∈ regularFields D W hG ε'₀) :
     IsCritical hr D W hG ε₀ V U := by
-  have h : 3 ≤ S.L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) :=
-    ⟨S.three_le_L, hG, G.isConnected_carrier⟩
-  rw [criticalMarginConst, le_min_iff, dite_eq_left h] at hε'₀
+  have hδ' := criticalMarginConst_le_criticalityThreshold hG G.isConnected_carrier S.three_le_L
   obtain ⟨hδ, H⟩ := Classical.choose_spec
-    (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 S.L h.1)
+    (retained_critical_supported hG G.isClosed_mats G.isConnected_carrier S.L S.three_le_L)
   -- `0 ≤ ε'₀` is not assumed: the margin `β = max ε'₀ 0` has `U ∈ 𝔘_W(β)`, `0 ≤ β ≤ δ`, `β < ε₀`
   set β := max ε'₀ 0
   have hβ : 0 ≤ β := le_max_right _ _
@@ -247,7 +262,7 @@ theorem IsMinimal.isCritical {W : Finset (Site S.size)} {U : SupportField G W}
     (regularFields_mono (le_max_left _ _) hU)
   have hRM₂ : 2 * S.L ≤ R * S.L ^ e := le_trans (by omega) hRM
   refine ⟨hmin.1, (H D.toSeqDom rfl hRM _ hW _ (SupportField.toSupported_mem _ _ U) β hβ
-    (max_le hε'₀.1 hδ.le) hUβ.supportedChartPlaquettes).2 ε₀ (V.toLayer D)
+    (max_le (hε'₀.trans hδ') hδ.le) hUβ.supportedChartPlaquettes).2 ε₀ (V.toLayer D)
     (max_lt hlt hε₀) hUβ ?_⟩
   exact (supportedMinimalField_toSupported_iff hr hRM₂ hW hG hε₀.le hc).2 hmin
 

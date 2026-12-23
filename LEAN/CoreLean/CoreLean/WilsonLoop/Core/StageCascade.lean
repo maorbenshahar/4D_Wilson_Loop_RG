@@ -46,7 +46,7 @@ the room which the removal of the previous one consumes.  This file defines thes
   `CoreLean.WilsonLoop.Label.IsSmallOld.measurable_stageMinimiser`: the data of `U^{(m)}_{n,X}` and
   `U^{(m)}_{n,X}` are Borel functions of the data;
   `CoreLean.WilsonLoop.Label.IsSmallOld.stageMinimiser_eq`: `U^{(m)}_{n,X}` is the minimiser in the
-  axial gauge under the hypotheses of `thm:minimiser` (`DomainSeq.MinimiserHyp`).
+  axial gauge under the hypotheses of `thm:minimiser` (`DomainSeq.MinimiserUniquenessHyp`).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeFunction_mem_Icc`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.measurable_cascadeFunction`: `χ^{(m)}_X ∈ [0, 1]`, and it
   is a Borel function of the data.
@@ -130,7 +130,7 @@ sequence localised to `X`, for the data `stageLocalData` of `W = V^{(m)}`.  It i
 `axialMinimiser` (with its junk value `1` off regular data) in the measurable form
 `measurableAxialMinimiser`: a Borel function of the data with no hypothesis
 (`measurable_stageMinimiser`), and the minimiser under the hypotheses of `thm:minimiser`
-(`DomainSeq.MinimiserHyp.measurableAxialMinimiser_eq`). -/
+(`DomainSeq.MinimiserUniquenessHyp.measurableAxialMinimiser_eq`). -/
 def stageMinimiser (m : ℕ) (W : Data G C.toScales) :
     SupportField G ((C.pi n ℓ.ord_le).unionSites X) :=
   measurableAxialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) _ 𝔫.cubeTest.hG 𝔫.𝔱
@@ -179,10 +179,10 @@ theorem measurableSet_isStageRegular (m : ℕ) :
 
 /-- **`U^{(m)}_{n,X}` is the minimiser in the axial gauge** of its data
 (`def:successive-sequences`(iii)) under the hypotheses of `thm:minimiser` on the localised sequence
-(`DomainSeq.MinimiserHyp`). -/
+(`DomainSeq.MinimiserUniquenessHyp`). -/
 theorem stageMinimiser_eq [NeZero N] {m : ℕ} {B₃ : ℝ}
-    (H : (hX.stageLocalSeq hL 𝔫 m).MinimiserHyp 𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites X)
-      𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+    (H : (hX.stageLocalSeq hL 𝔫 m).MinimiserUniquenessHyp 𝔫.cubeTest.hr
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (W : Data G C.toScales) :
     hX.stageMinimiser hL 𝔫 m W =
       axialMinimiser 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) _ 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v

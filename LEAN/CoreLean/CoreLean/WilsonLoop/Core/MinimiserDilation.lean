@@ -37,9 +37,9 @@ the step "the minimiser is the same field in both readings" of the dilation cova
   chains and the axial gauge are invariant.
 * `CoreLean.WilsonLoop.axialMinimiser_cast`: **the minimiser of the transported data is the
   transported minimiser**, under the hypotheses of `thm:minimiser` in the second reading;
-  `DomainSeq.MinimiserHyp.axialMinimiser_cast`: the same under the bundled hypotheses;
-  `stepBackgroundField_cast`, `DomainSeq.MinimiserHyp.stepBackgroundField_cast`: the same for the
-  configuration `U_{n+1}` of a step.
+  `DomainSeq.MinimiserUniquenessHyp.axialMinimiser_cast`: the same under the bundled hypotheses;
+  `stepBackgroundField_cast`, `DomainSeq.MinimiserUniquenessHyp.stepBackgroundField_cast`: the same
+  for the configuration `U_{n+1}` of a step.
 
 ## Implementation notes
 
@@ -372,11 +372,11 @@ theorem axialMinimiser_cast [NeZero R'] (hD : D.IsDilation h D') (h𝔱 : 𝔱.I
 
 /-- **The minimiser of the transported data is the transported minimiser**
 (`axialMinimiser_cast`), under the hypotheses of `thm:minimiser` in the second reading bundled as
-`DomainSeq.MinimiserHyp`. -/
-theorem DomainSeq.MinimiserHyp.axialMinimiser_cast [NeZero N] [NeZero R'] {a₀v a₁v B₃ : ℝ}
-    {hG : G.LieInput} (H : D'.MinimiserHyp hr W' hG a₀v a₁v B₃) (hD : D.IsDilation h D')
-    (h𝔱 : 𝔱.IsDilation h 𝔱') (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding)
-    (V : Data G S) :
+`DomainSeq.MinimiserUniquenessHyp`. -/
+theorem DomainSeq.MinimiserUniquenessHyp.axialMinimiser_cast [NeZero N] [NeZero R']
+    {a₀v a₁v B₃ : ℝ} {hG : G.LieInput} (H : D'.MinimiserUniquenessHyp hr W' hG a₀v a₁v B₃)
+    (hD : D.IsDilation h D') (h𝔱 : 𝔱.IsDilation h 𝔱')
+    (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding) (V : Data G S) :
     axialMinimiser hr D' W' hG 𝔱' a₀v a₁v (V.cast h) =
       (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).cast h.size_eq hW :=
   WilsonLoop.axialMinimiser_cast hr hD h𝔱 hW hG H.two_mul_L_le H.containsLayerBlocks
@@ -397,11 +397,11 @@ theorem stepBackgroundField_cast [NeZero R'] (hD : D.IsDilation h D') (h𝔱 : �
 
 /-- **The configuration `U_{n+1}` is the same field in the two readings**
 (`stepBackgroundField_cast`), under the hypotheses of `thm:minimiser` in the second reading bundled
-as `DomainSeq.MinimiserHyp`. -/
-theorem DomainSeq.MinimiserHyp.stepBackgroundField_cast [NeZero N] [NeZero R'] {a₀v a₁v B₃ : ℝ}
-    {hG : G.LieInput} (H : D'.MinimiserHyp hr W' hG a₀v a₁v B₃) (hD : D.IsDilation h D')
-    (h𝔱 : 𝔱.IsDilation h 𝔱') (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding)
-    (V : Data G S) :
+as `DomainSeq.MinimiserUniquenessHyp`. -/
+theorem DomainSeq.MinimiserUniquenessHyp.stepBackgroundField_cast [NeZero N] [NeZero R']
+    {a₀v a₁v B₃ : ℝ} {hG : G.LieInput} (H : D'.MinimiserUniquenessHyp hr W' hG a₀v a₁v B₃)
+    (hD : D.IsDilation h D') (h𝔱 : 𝔱.IsDilation h 𝔱')
+    (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding) (V : Data G S) :
     stepBackgroundField hr D' W' hG 𝔱' a₀v a₁v (V.cast h) =
       (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V).cast h.size_eq :=
   WilsonLoop.stepBackgroundField_cast hr hD h𝔱 hW hG H.two_mul_L_le H.containsLayerBlocks

@@ -37,8 +37,8 @@ the two properties of it which the proof of `prop:box-general`(i) reads from `th
   transformation `w`, where both are defined.
 * `CoreLean.WilsonLoop.CubeTestParams.isFreeDefined_smul_iff`,
   `CubeTestParams.plaqDev_freeMinimiser_smul`: under the hypotheses of `thm:minimiser`
-  (`DomainSeq.MinimiserHyp`), `U_{n,Z}` is defined at `V^u` iff it is at `V`, and its plaquettes in
-  `Z` are gauge invariant.
+  (`DomainSeq.MinimiserUniquenessHyp`), `U_{n,Z}` is defined at `V^u` iff it is at `V`, and its
+  plaquettes in `Z` are gauge invariant.
 
 ## Implementation notes
 
@@ -181,18 +181,18 @@ theorem exists_freeMinimiser_smul_eq
 variable [NeZero N]
 
 /-- **`U_{n,Z}(V)` is defined iff the data of `V` are regular** with the constant `a^v_1`, under the
-hypotheses of `thm:minimiser` (`DomainSeq.MinimiserHyp`), which gives the minimal field. -/
+uniqueness hypotheses of `thm:minimiser` (`DomainSeq.MinimiserUniquenessHyp`). -/
 theorem isFreeDefined_iff_isRegularData
-    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃) {V : GField G (C.cellNum n)} :
+    (H : (P.freeSeq n hn Z).MinimiserUniquenessHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    {V : GField G (C.cellNum n)} :
     P.IsFreeDefined 𝔱 n hn Z V ↔
       IsRegularData P.hr (P.freeSeq n hn Z) Z (cubeData C P.hr n hn V) P.a₁v :=
-  ⟨And.left, fun h ↦ ⟨h, _, axialMinimiser_isMinimal_isAxialGaugeOn H.two_mul_L_le
-    H.containsLayerBlocks H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg h⟩⟩
+  isAxialMinimiserDefined_iff_isRegularData H
 
 /-- **`U_{n,Z}` is defined at `V^u` iff it is defined at `V`**, under the hypotheses of
 `thm:minimiser`: the regularity of the data is gauge invariant (Core, `lem:problem-covariance`). -/
 theorem isFreeDefined_smul_iff
-    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (H : (P.freeSeq n hn Z).MinimiserUniquenessHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
     (u : GaugeTransform G.carrier (C.cellNum n)) {V : GField G (C.cellNum n)} :
     P.IsFreeDefined 𝔱 n hn Z (u • V) ↔ P.IsFreeDefined 𝔱 n hn Z V := by
   rw [isFreeDefined_iff_isRegularData H, isFreeDefined_iff_isRegularData H]
@@ -203,7 +203,7 @@ theorem isFreeDefined_smul_iff
 `|U_{n,Z}(V)(∂p) - 1|`, under the hypotheses of `thm:minimiser`, the two configurations being
 gauge transforms of each other (`exists_freeMinimiser_smul_eq`). -/
 theorem plaqDev_freeMinimiser_smul
-    (H : (P.freeSeq n hn Z).MinimiserHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
+    (H : (P.freeSeq n hn Z).MinimiserUniquenessHyp P.hr Z P.hG P.a₀v P.a₁v B₃)
     (u : GaugeTransform G.carrier (C.cellNum n)) (V : GField G (C.cellNum n))
     {p : Site C.size × Fin 4 × Fin 4} (hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ Z) :
     plaqDev ((P.freeMinimiser 𝔱 n hn Z (u • V)).extend 1) p =

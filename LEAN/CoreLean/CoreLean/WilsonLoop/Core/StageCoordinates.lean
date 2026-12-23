@@ -337,7 +337,7 @@ theorem continuous_stageLocalData_stageNewData (V : Data G C.toScales) {i : ℕ}
 (`evaluationReference`; Core, `def:preparatory-tests`(iii)) of the sequence of `U^{(m+1)}_{n,X}` for
 its data, under the hypotheses of `thm:minimiser` on the localised sequence. -/
 theorem stageReference_eq_evaluationReference [NeZero N] {B₃ : ℝ}
-    (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserHyp 𝔫.cubeTest.hr
+    (H : (hX.stageLocalSeq hL 𝔫 (m + 1)).MinimiserUniquenessHyp 𝔫.cubeTest.hr
       ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (w : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse → G.carrier) :
     hX.stageReference hL 𝔫 m hm V w =
@@ -428,7 +428,8 @@ theorem exists_isStageReferenceConstant [ConnectedSpace G.carrier] :
     (hS.fits hS.eMc_le_eM (by norm_num) (hX.stageSeq hL (m + 1))).two_mul_L_le
     (hpart.fixedBonds_subset hb)
   rw [show hX.stageReference hL 𝔫 m hm V = _ from funext fun w ↦
-    hX.stageReference_eq_evaluationReference hL 𝔫 (hS.minimiserHyp_stageLocalSeq hX hL (m + 1)) w]
+    hX.stageReference_eq_evaluationReference hL 𝔫
+      (hS.minimiserHyp_stageLocalSeq hX hL (m + 1)).toMinimiserUniquenessHyp w]
   refine hfam 𝔫.toHistoryTests hS h𝔱 hS.eMc_eq.ge (hX.stageLocalSeq hL 𝔫 (m + 1))
     (hS.stageSupport hX hL (m + 1)) (hm.trans_le ℓ.ord_le) hm
     (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) (hX.isPartOfStep_stageLocalSeq hL 𝔫 hm)
