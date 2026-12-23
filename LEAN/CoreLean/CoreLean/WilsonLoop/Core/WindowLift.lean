@@ -80,9 +80,9 @@ invariant under `T_p` read on the fine lattice
 of the bare level fixes it. -/
 theorem eventuallyEq_windowBareFunctional_comp_landauLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
-          P.windowBareFunctional n m q =ᶠ[𝓝 0]
-            (P.windowBareLevelFunctional n m q ∘ P.landauLift n m) ∘ planeWaveAverage _ q := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
+        P.windowBareFunctional n m q =ᶠ[𝓝 0]
+          (P.windowBareLevelFunctional n m q ∘ P.landauLift n m) ∘ planeWaveAverage _ q := by
   filter_upwards [eventually_toConfig_expField_landauLift,
     eventually_fieldEquiv_translation_landauLift_planeWaveAverage] with P hexp hinv n m q
   filter_upwards [(tendsto_planeWaveAverage_nhds_zero _ q).eventually (hexp n m), hinv n m q]
@@ -113,16 +113,16 @@ the bare level is a function of the fine lattice which its symbols read
 theorem star_dotProduct_planeWaveSymbol_windowBareFunctional_mulVec_eq
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-          star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) =
-            (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
-              symbolForm (fun θ ↦ planeWaveSymbol (P.windowBareLevelFunctional n m q) θ)
-                (levelField (P.chainScales n m) (n + 1) 0 q c) := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+        star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) =
+          (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
+            symbolForm (fun θ ↦ planeWaveSymbol (P.windowBareLevelFunctional n m q) θ)
+              (levelField (P.chainScales n m) (n + 1) 0 q c) := by
   have := hsimple.nontrivial_lieSpace G.lieInput_of_compactSpace
   filter_upwards [eventually_landauLift_zero, eventually_analyticAt_landauLift,
     eventuallyEq_windowBareFunctional_comp_landauLift, exists_fderiv_landauLift_eq_piExtend]
     with P h0 han hfg hder n m q hq c
-  obtain ⟨A, hA, hAq⟩ := hder n m (P.admitsStep_chainScales n m)
+  obtain ⟨A, hA, hAq⟩ := hder n m
   obtain ⟨ω, hω⟩ := hAq q hq c
   have hk : n + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k :=
     (P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)
@@ -167,10 +167,10 @@ which commute with `T_p`:
   `eventually_isRealRegime_levelUnitData_levelLandauConfig`). -/
 theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
-          P.windowCurrentTerm n m q j =ᶠ[𝓝 0]
-            (P.windowLevelCurrentTerm n m q j hj ∘ P.levelLandauLift n m j hj) ∘
-              planeWaveAverage _ q := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+        P.windowCurrentTerm n m q j =ᶠ[𝓝 0]
+          (P.windowLevelCurrentTerm n m q j hj ∘ P.levelLandauLift n m j hj) ∘
+            planeWaveAverage _ q := by
   filter_upwards [eventually_exists_chainLandauConfig_eq_gauge_levelLandauConfig,
     eventually_kerAverage_levelLandauLift_planeWaveAverage,
     eventually_fieldEquiv_translation_levelLandauLift_planeWaveAverage,
@@ -180,7 +180,6 @@ theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.ca
     eventually_act_levelLandauConfig_eq_self, eventually_stepTransportsGood_levelLandauConfig,
     eventually_isRealRegime_levelUnitData_levelLandauConfig]
     with P hgauge hker hinvL h0 hanL hanU hlim hadd hact hS hR n m q j hj
-  have hm := P.admitsStep_chainScales n m
   -- the translations `T_p` read on the fine lattice
   set T : AddSubgroup (Site (P.chainScales n m).size) :=
     (planeWave q).ker.map (P.fineTranslationHom n m)
@@ -197,13 +196,13 @@ theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.ca
     · simpa [Function.comp_def] using (hlim n m j hj μ x).comp hBL
     · simpa [Function.comp_def, (hanU n m).1] using
         ((hanU n m).2 μ x).continuousAt.tendsto.comp hB
-  filter_upwards [hB.eventually (hgauge n m hm j hj), hker n m q j hj, hinvL n m q j hj,
+  filter_upwards [hB.eventually (hgauge n m j hj), hker n m q j hj, hinvL n m q j hj,
     hUV.eventually (Config.eventually_exists_invariant_gauge_eq G.lieInput_of_compactSpace
       P.isLogRadius T),
     eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hact n m n le_rfl) q,
     hBL.eventually (P.eventually_isGField_levelLandauConfig n m j hj),
     hBL.eventually (hadd n m j hj),
-    hBL.eventually (hS n m j hj), hBL.eventually (hR n m hm j hj)]
+    hBL.eventually (hS n m j hj), hBL.eventually (hR n m j hj)]
     with B ⟨u, hu⟩ hkerB hinvB hrig hUinv hGV hVadd hSB hRB
   -- both configurations are invariant under `T_p`
   have hVinv : ∀ t ∈ T, ∀ μ x, P.levelLandauConfig n m j hj
@@ -250,17 +249,17 @@ sorried properties); and the derivative of the lift maps the plane wave to `V_{j
 theorem star_dotProduct_planeWaveSymbol_windowCurrentTerm_mulVec_eq
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ j (hj : j ≤ n),
-          ∀ c : Fin 4 → ℂ,
-            star c ⬝ᵥ (planeWaveSymbol (P.windowCurrentTerm n m q j) q *ᵥ c) =
-              (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
-                symbolForm (fun θ ↦ planeWaveSymbol (P.windowLevelCurrentTerm n m q j hj) θ)
-                  (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
+      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ j (hj : j ≤ n),
+        ∀ c : Fin 4 → ℂ,
+          star c ⬝ᵥ (planeWaveSymbol (P.windowCurrentTerm n m q j) q *ᵥ c) =
+            (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
+              symbolForm (fun θ ↦ planeWaveSymbol (P.windowLevelCurrentTerm n m q j hj) θ)
+                (levelField (P.chainScales n m) (n + 1) (j + 1) q c) := by
   filter_upwards [eventually_levelLandauLift_zero, eventually_analyticAt_levelLandauLift,
     eventuallyEq_windowCurrentTerm_comp_levelLandauLift, exists_fderiv_levelLandauLift_eq_piExtend
       hsimple, isLevelFunction_windowLevelCurrentTerm hsimple]
     with P h0 han hfg hder hf n m q hq j hj c
-  obtain ⟨A, hA, hAq⟩ := hder n m (P.admitsStep_chainScales n m) j hj
+  obtain ⟨A, hA, hAq⟩ := hder n m j hj
   obtain ⟨ω, hω⟩ := hAq q hq c
   exact (hf n m q j hj).star_dotProduct_planeWaveSymbol_mulVec_eq hsimple
     (han n m j hj).contDiffAt (h0 n m j hj) (hfg n m q j hj) hA

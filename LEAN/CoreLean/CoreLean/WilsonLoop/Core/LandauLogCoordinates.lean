@@ -213,8 +213,8 @@ theorem towerConfig_chainLandauConfig_eq_expField {r : ℝ} (hr : G.IsLogRadius 
     expField_logField _ hr fun μ x ↦ by simpa using hB μ x, GField.toConfig_ofConfig]
 
 /-- **`U(B) = e^{iΦ(B)}` near `B = 0`** (Supplement `S-sec:symbols`: `U(τ) = e^{ia₀A(τ)}`): in the
-regime, for every step `n + 1`, on the tori of the chain of large side (those which admit the step,
-`Scales.eventually_admitsStep_torusChain`), near `B = 0` the configuration `U(B)` read on the fine
+regime, for every step `n + 1`, on the tori of the chain for large `m`,
+near `B = 0` the configuration `U(B)` read on the fine
 lattice is the exponential of its logarithmic coordinates: the level `0` of
 `eventually_chainLevelConfig_eq_expField`, where `U(B)` has its values in `G` near `U(0) = 1`. -/
 theorem eventually_towerConfig_chainLandauConfig_eq_expField [ConnectedSpace G.carrier] :

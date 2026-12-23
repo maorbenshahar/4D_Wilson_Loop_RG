@@ -202,7 +202,6 @@ theorem exists_norm_polarisationSymbol_levelFunction_sub_le [ConnectedSpace G.ca
     fun m ↦ 4 * (c * (C₂ * Real.exp (-δ₂ * (L : ℝ) ^ (m + 1) / 2))), ?_,
     fun m ↦ by positivity, fun n m j θ ↦ ?_⟩
   · simpa using ((P.tendsto_exp_neg_mul_pow_div_two hδ₂).const_mul C₂).const_mul c |>.const_mul 4
-  have h := P.admitsStep_chainScales n m
   set p := momentum θ
   set s := ∑ i, |p i|
   set ρ := ∑ μ, p μ ^ 2

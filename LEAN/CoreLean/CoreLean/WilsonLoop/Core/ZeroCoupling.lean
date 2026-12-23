@@ -66,8 +66,8 @@ the axial gauge (Core `eq:moved-minimiser` at the trivial base, `def:polarisatio
   settings whose numbers of `thm:minimiser` are beyond given thresholds.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.admitsStep_chainScales`: every torus of the chain of a
   setting admits the step.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.fitsBlock_of_admitsStep`: on a torus of the chain which
-  admits the step, the sequences of domains fit the numbers of `thm:minimiser` of the setting.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.fitsBlock_chainScales`: on every torus of the chain,
+  the sequences of domains fit the numbers of `thm:minimiser` of the setting.
 * `CoreLean.WilsonLoop.DomainSeq.movedMinimiser_one_zero`,
   `CoreLean.WilsonLoop.torusMovedMinimiser_zero`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMinimiserField_zero`,
@@ -527,9 +527,7 @@ theorem two_mul_B₃_mul_a₁v_pos : 0 < 2 * P.K.B₃ * P.K.a₁v :=
 
 /-- **Every torus of the chain of a setting admits the step**: `64 L^e ≤ 2L^{e+m+1}`, the number of
 points per side of `T^{(n+1)}` on `𝕋_m`, because `L ≥ 49` and the chain is shifted by `e + 1`
-(`Scales.torusChain`).  So the statements about the tori of the chain need no hypothesis
-`AdmitsStep` for the block size `L^e`, which the source asks for; where a lemma still has it
-(`fitsBlock_of_admitsStep`, `levelMinimiser_zero` and others), it always holds. -/
+(`Scales.torusChain`).  This is the bound used in the proof of [WL] `lem:infinite-volume`. -/
 theorem admitsStep_chainScales (n m : ℕ) : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) := by
   have h49 := P.fortyNine_le_L
   rw [Scales.AdmitsStep, chainScales, Scales.cellNum_succ_torusChain]
@@ -540,13 +538,13 @@ theorem admitsStep_chainScales (n m : ℕ) : (P.chainScales n m).AdmitsStep (L ^
     _ = 2 * L ^ (P.e + m + 1) := by ring
 
 /-- **The sequences of domains of a torus of the chain fit the numbers of `thm:minimiser`** of
-the setting (`DomainSeq.FitsBlock`, `MinimiserConstants.Fits`) when the torus admits the step:
+the setting (`DomainSeq.FitsBlock`, `MinimiserConstants.Fits`).
 `64 L^e ≤ 2L^{m_𝕋}` gives the condition `10 M₁ < L^{m_𝕋}` on the size of the torus, and the other
 conditions are those of the setting. -/
-theorem fitsBlock_of_admitsStep {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+theorem fitsBlock_chainScales {n m : ℕ}
     (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R) :
     D.FitsBlock L P.K.eM₁ P.K.R₂ := by
-  have h32 := Scales.AdmitsStep.thirtyTwo_mul_le h
+  have h32 := (P.admitsStep_chainScales n m).thirtyTwo_mul_le
   simp only [chainScales, Scales.torusChain_L, Scales.torusChain_k, Scales.torusChain_mT,
     Nat.add_sub_cancel] at h32
   have hL : 0 < L := by have := P.three_le_L; omega
@@ -642,28 +640,28 @@ theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
     let ⟨P, _, hP⟩ := exists_minimiserThresholds_regime G hL h49 0 0 (fun _ _ _ ↦ one_pos) hi i.2
     ⟨P, hP⟩
 
-/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain** which admit the step
+/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain**
 (Core, `def:polarisation`, `eq:moved-minimiser` at `B = 0` with `U_0 = id`;
 `torusMovedMinimiser_zero`): the sequences of the torus fit the numbers of the setting
-(`fitsBlock_of_admitsStep`), which gives the minimal orbit of the torus and `4L ≤ RM`. -/
-theorem levelMinimiser_zero {n m j : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+(`fitsBlock_chainScales`), which gives the minimal orbit of the torus and `4L ≤ RM`. -/
+theorem levelMinimiser_zero {n j : ℕ} (m : ℕ)
     (hj : j ≤ n) : P.levelMinimiser n m j hj 0 = 1 := by
-  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_of_admitsStep h _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_chainScales _
   exact torusMovedMinimiser_zero _ _ _ _ _ _ _ _ _ _ hK.two_mul_L_le
     (P.isMinimalOrbit.minimalOrbit_univ hK) P.K.a₀v_pos.le P.K.a₁v_pos.le
 
-/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain** which admit the step, as a
+/-- **`U_{j+1}(e^{i0}) = 1` at every level of the tori of the chain**, as a
 gauge field (`levelMinimiser_zero`). -/
-theorem levelMinimiserField_zero {n m j : ℕ}
-    (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+theorem levelMinimiserField_zero {n j : ℕ} (m : ℕ)
+    (hj : j ≤ n) :
     P.levelMinimiserField n m j hj 0 = 1 :=
   GField.toConfig_injective <| by
-    rw [toConfig_levelMinimiserField, P.levelMinimiser_zero h hj, GField.toConfig_one]
+    rw [toConfig_levelMinimiserField, P.levelMinimiser_zero m hj, GField.toConfig_one]
 
 /-- **`U_{n+1}(e^{i0}) = 1`** on a torus of the chain, as a gauge field: the
 last level of `levelMinimiserField_zero`. -/
-theorem chainMinimiserField_zero {n m : ℕ} : P.chainMinimiserField n m 0 = 1 :=
-  P.levelMinimiserField_zero (P.admitsStep_chainScales n m) le_rfl
+theorem chainMinimiserField_zero (n m : ℕ) : P.chainMinimiserField n m 0 = 1 :=
+  P.levelMinimiserField_zero (n := n) m le_rfl
 
 end ZeroCouplingSetting
 
@@ -758,9 +756,9 @@ theorem zeroCouplingMoment_eq [ConnectedSpace G.carrier] {P P' : ZeroCouplingSet
     {n m m' : ℕ} (hm : P.e + m = P'.e + m') :
     zeroCouplingMoment P n m = zeroCouplingMoment P' n m' := by
   have hP : P.K.Fits (P.chainTorus n m) :=
-    P.fitsBlock_of_admitsStep (P.admitsStep_chainScales _ _) _
+    P.fitsBlock_chainScales _
   have hP' : P'.K.Fits (P'.chainTorus n m') :=
-    P'.fitsBlock_of_admitsStep (P'.admitsStep_chainScales _ _) _
+    P'.fitsBlock_chainScales _
   have h := polarisationBeta_log_gaussianNormalisation_stepBackground_eq
     (ZeroCouplingSetting.chainScales_congr hm) (n := n)
     (e := P.e) (e' := P'.e) (he := Scales.le_mT_torusChain) (he' := Scales.le_mT_torusChain)

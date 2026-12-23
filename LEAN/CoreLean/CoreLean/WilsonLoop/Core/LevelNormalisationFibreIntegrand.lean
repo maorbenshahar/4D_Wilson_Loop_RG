@@ -225,20 +225,19 @@ characters of the pairs of `s` as sums over the fibres
 theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
-          ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
-          HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ s,
-            P.levelBlochLogNormalisation n m j j.is_le (P.levelTranslationHom n m j) (planeWave q)
-              (P.chainLandauConfig n m
-                (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) O) q
-            ({χ | (planeWave q).blochPair χ ∈ s}.indicator
-              (P.levelNormalisationFibreIntegrand n m q j)) := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
+        ∀ s ⊆ (planeWave q).nonzeroBlochPairs,
+        HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ s,
+          P.levelBlochLogNormalisation n m j j.is_le (P.levelTranslationHom n m j) (planeWave q)
+            (P.chainLandauConfig n m
+              (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) O) q
+          ({χ | (planeWave q).blochPair χ ∈ s}.indicator
+            (P.levelNormalisationFibreIntegrand n m q j)) := by
   filter_upwards [eventually_analyticAt_levelCentralOperator,
     eventually_isPositive_levelGammaOperator,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_act_levelLandauConfig_eq_self]
     with P hC hpos hR hinv n m q j s hs
-  have hm := P.admitsStep_chainScales n m
   have ht := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) q
   -- at `U(P_q B)`, `B` near `0`: the data are in the real regime and the operators commute with
   -- `T_p`
@@ -251,7 +250,7 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset
       (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j)).IsKerIntertwining
         (P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j)) (planeWave q)
         (P.levelGammaOperator n m j (planeWaveAverage _ q B)) := by
-    filter_upwards [ht.eventually (hR n m hm j),
+    filter_upwards [ht.eventually (hR n m j),
       ht.eventually (P.eventually_isGField_chainLandauConfig n m),
       eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
         (hinv n m n le_rfl) q] with B hRB hGB hTB
@@ -304,12 +303,12 @@ Step 1): in the regime, on every torus of the chain, at every label
 theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
-          HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
-            P.levelBlochLogNormalisation n m j j.is_le (P.levelTranslationHom n m j) (planeWave q)
-              (P.chainLandauConfig n m
-                (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) O) q
-            (P.levelNormalisationFibreIntegrand n m q j) := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
+        HasPlaneWaveFibreSum (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
+          P.levelBlochLogNormalisation n m j j.is_le (P.levelTranslationHom n m j) (planeWave q)
+            (P.chainLandauConfig n m
+              (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) O) q
+          (P.levelNormalisationFibreIntegrand n m q j) := by
   filter_upwards [eventually_hasPlaneWaveFibreSum_sum_levelBlochLogNormalisation_of_subset]
     with P hP n m q j
   exact (hP n m q j _ subset_rfl).of_indicator_nonzeroBlochPairs

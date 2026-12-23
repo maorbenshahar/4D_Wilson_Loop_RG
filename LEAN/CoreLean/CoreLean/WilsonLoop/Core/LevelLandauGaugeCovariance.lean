@@ -187,8 +187,8 @@ theorem eventually_levelLandauConfig_add_centre [ConnectedSpace G.carrier] :
 /-- **The configuration of the level in the Landau gauge is covariant under the gauge
 transformations of the level** (Core `lem:problem-covariance` with the uniqueness clause of
 `thm:minimiser`(ii), and the mean of `def:group-mean`; Supplement `S-prop:current-total`, "The
-lift"): in the regime, on every torus of the chain which admits the
-step `n + 1`, at every level `j + 1 ≤ n + 1` and for every subgroup `S` of the translations of
+lift"): in the regime, on every torus of the chain, at every level `j + 1 ≤ n + 1` and for every
+subgroup `S` of the translations of
 `T^{(j+1)}`: for a field `B'` of the level near `0` and a gauge transformation `g` of the level
 near the identity, both invariant under `S`, the configuration of the field of the data
 `(e^{iB'})^g` is `U^L_{j+1}(B')^u`, for a gauge transformation `u` of the fine lattice with values
@@ -208,7 +208,7 @@ of the source's proof, which trivialises the cocycle `c ↦ u⁻¹ (u ∘ τ_c)`
 stabiliser, also at the degenerate backgrounds where the stabiliser is larger than the centre. -/
 theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : ℕ) (hj : j ≤ n)
+      ∀ (j : ℕ) (hj : j ≤ n)
         (S : AddSubgroup (Site ((P.chainScales n m).cellNum (j + 1)))),
         ∀ᶠ x in 𝓝 ((0 : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
             LieSpace G.lieInput_of_compactSpace),
@@ -225,7 +225,7 @@ theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
               (P.levelLandauConfig n m j hj x.1).gauge fun z ↦ (u z : GLN) := by
   filter_upwards [eventually_exists_levelLandauConfig_logField_gauge_eq_gauge,
     eventually_levelLandauConfig_add_centre,
-    eventually_tendsto_levelLandauConfig_apply] with P hex htr hlim n m hm j hj S
+    eventually_tendsto_levelLandauConfig_apply] with P hex htr hlim n m j hj S
   set hG := G.lieInput_of_compactSpace
   set g := (P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩)
   -- the translations of `S` read on the fine lattice
@@ -245,7 +245,7 @@ theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
   have hΦ := tendsto_logField_expField_gauge hG (n := (P.chainScales n m).cellNum (j + 1))
   have hV : Tendsto (P.levelLandauConfig n m j hj) (𝓝 0) (𝓝 1) :=
     Config.tendsto_nhds_iff.2 fun μ z ↦ by simpa using hlim n m j hj μ z
-  filter_upwards [hex n m hm j hj,
+  filter_upwards [hex n m j hj,
     hfst.eventually (P.eventually_isGField_levelLandauConfig n m j hj), hfst.eventually hinv,
     hΦ.eventually hinv, ((hV.comp hfst).prodMk_nhds (hV.comp hΦ)).eventually
       (Config.eventually_exists_invariant_gauge_eq hG P.isLogRadius (S.map φ))]
@@ -265,7 +265,7 @@ theorem eventually_levelLandauConfig_logField_gauge [ConnectedSpace G.carrier] :
 /-- **The terms of the current at the configuration of the level are locally gauge invariant**
 (Supplement `S-prop:current-total`, "The lift": "the invariance of the coset sums of `𝒥^{(j)}` at
 `U^L_{j+1}(⟨B'⟩_p)` under the gauge transformations of the level which commute with `T_p`"): in
-the regime, on every torus of the chain which admits the step `n + 1`, at every level `j ≤ n`, for
+the regime, on every torus of the chain, at every level `j ≤ n`, for
 a group `H` of translations of `T^{(n+1)}` read through `φ` and a character `ψ₀`, the term
 `𝒥^{(j)}_𝒪` at `U^L_{j+1}(B')` is locally gauge invariant on the readings of the translations of
 `ker ψ₀` (`IsLocallyGaugeInvariantOn`), on every block `𝒪`.
@@ -277,7 +277,7 @@ reading means and the data of the step being in the real regime near `0`. -/
 theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : ℕ) (hj : j ≤ n)
+      ∀ (j : ℕ) (hj : j ≤ n)
         {H : Type*} [AddCommGroup H] [Fintype H]
         (φ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
         (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)),
@@ -289,13 +289,13 @@ theorem eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm
   filter_upwards [eventually_levelLandauConfig_logField_gauge,
     eventually_stepTransportsGood_levelLandauConfig,
     eventually_isRealRegime_levelUnitData_levelLandauConfig]
-    with P hcov hS hR n m hm j hj H _ _ φ ψ₀ O
+    with P hcov hS hR n m j hj H _ _ φ ψ₀ O
   have ht : Tendsto (Prod.fst : (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       LieSpace G.lieInput_of_compactSpace) × (Site ((P.chainScales n m).cellNum (j + 1)) →
         G.carrier) → _) (𝓝 (0, 1)) (𝓝 0) :=
     continuous_fst.tendsto' _ _ rfl
-  filter_upwards [hcov n m hm j hj (ψ₀.ker.map ((P.levelTranslationHom n m j).comp φ)),
-    ht.eventually (hS n m j hj), ht.eventually (hR n m hm j hj)]
+  filter_upwards [hcov n m j hj (ψ₀.ker.map ((P.levelTranslationHom n m j).comp φ)),
+    ht.eventually (hS n m j hj), ht.eventually (hR n m j hj)]
     with x hc hSx hRx hA hg
   obtain ⟨u, hu, he⟩ := hc hA hg
   -- the periodicity of `Ad_u` under the lifts of `T_p`

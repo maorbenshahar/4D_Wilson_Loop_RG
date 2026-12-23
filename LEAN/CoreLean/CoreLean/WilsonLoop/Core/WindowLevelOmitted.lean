@@ -113,21 +113,20 @@ coarse pair is the sum of its restrictions to the fine pairs above it
 theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTermOn
     [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ {H : Type u} [AddCommGroup H] [Fintype H]
-          (φ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
-          (θ : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
-          (fun B ↦ ∑ O ∈ ((planeWave θ).compAddMonoidHom φ).nonzeroBlochPairs,
-            P.levelBlochCurrentTerm n m (fun i ↦ (P.levelTranslationHom n m i).comp φ)
-              (fun i ↦ (P.towerTranslationHom n m i).comp φ) ((planeWave θ).compAddMonoidHom φ)
-              (P.windowConfig n m θ B) j O) =ᶠ[𝓝 0]
-            P.windowCurrentTermOn n m θ j (AddChar.blochPairsAbove φ (planeWave θ)
-              ((planeWave θ).compAddMonoidHom φ).nonzeroBlochPairs) := by
+      ∀ {H : Type u} [AddCommGroup H] [Fintype H]
+        (φ : H →+ Site ((P.chainScales n m).cellNum (n + 1)))
+        (θ : Site ((P.chainScales n m).cellNum (n + 1))) (j : Fin (n + 1)),
+        (fun B ↦ ∑ O ∈ ((planeWave θ).compAddMonoidHom φ).nonzeroBlochPairs,
+          P.levelBlochCurrentTerm n m (fun i ↦ (P.levelTranslationHom n m i).comp φ)
+            (fun i ↦ (P.towerTranslationHom n m i).comp φ) ((planeWave θ).compAddMonoidHom φ)
+            (P.windowConfig n m θ B) j O) =ᶠ[𝓝 0]
+          P.windowCurrentTermOn n m θ j (AddChar.blochPairsAbove φ (planeWave θ)
+            ((planeWave θ).compAddMonoidHom φ).nonzeroBlochPairs) := by
   filter_upwards [eventually_levelBlochFunctional_chainLandauConfig_eq,
     eventually_levelBlochFunctional_chainLandauConfig_eq,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_act_levelLandauConfig_eq_self,
     eventually_analyticAt_chainLandauConfig] with P hFc hFf hR hinv hA n m H _ _ φ θ j
-  have hm := P.admitsStep_chainScales n m
   have h1 := (hA n m).1
   have hV := (hA n m).2
   have hj : (j : ℕ) ≤ n + 1 := Nat.le_succ_of_le j.is_le
@@ -137,7 +136,7 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
   -- near `0`: the closed forms of the functionals, the real regime, the invariance under `T_θ`,
   -- and the invertibility of the operators of the fine cosets
   filter_upwards [ht.eventually (hFc n m), ht.eventually (hFf n m),
-    ht.eventually (hR n m hm j), ht.eventually (P.eventually_isGField_chainLandauConfig n m),
+    ht.eventually (hR n m j), ht.eventually (P.eventually_isGField_chainLandauConfig n m),
     eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hinv n m n le_rfl) θ,
     eventually_isUnit_comp_planeWaveAverage
       (f := fun B ↦ P.chainCosetGhostOperator n m ι (planeWave θ) (P.chainLandauConfig n m B))

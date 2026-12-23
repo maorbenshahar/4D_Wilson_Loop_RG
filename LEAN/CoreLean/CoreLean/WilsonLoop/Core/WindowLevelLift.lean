@@ -313,8 +313,8 @@ linear family of fields fixed by `T_p` (`fieldEquiv_translation_kerAverage`), ea
 `0` (`eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig`). -/
 theorem eventually_analyticAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
-          AnalyticAt ℝ (P.windowLevelCurrentTerm n m q j hj) 0 := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+        AnalyticAt ℝ (P.windowLevelCurrentTerm n m q j hj) 0 := by
   filter_upwards [eventually_levelLandauConfig_eq_cast,
     eventually_analyticAt_levelBlochCurrentTerm_chainLandauConfig] with P hL hA n m q j hj
   set E := LieSpace G.lieInput_of_compactSpace
@@ -356,8 +356,8 @@ twice continuously differentiable near `0`), being real analytic there
 (`eventually_analyticAt_windowLevelCurrentTerm`). -/
 theorem eventually_contDiffAt_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
-          ContDiffAt ℝ 2 (P.windowLevelCurrentTerm n m q j hj) 0 := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+        ContDiffAt ℝ 2 (P.windowLevelCurrentTerm n m q j hj) 0 := by
   filter_upwards [eventually_analyticAt_windowLevelCurrentTerm] with P hA n m q j hj
   exact (hA n m q j hj).contDiffAt
 
@@ -382,17 +382,16 @@ conjugate to those at `U` by `Ad_w`, which commutes with `T_p`, where the steps 
 general `levelBlochLogNormalisation_gauge`). -/
 theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n)
-          (w : G.carrier),
-          P.windowLevelCurrentTerm n m q j hj ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
-            P.windowLevelCurrentTerm n m q j hj := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n)
+        (w : G.carrier),
+        P.windowLevelCurrentTerm n m q j hj ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
+          P.windowLevelCurrentTerm n m q j hj := by
   filter_upwards [eventually_levelLandauConfig_adField,
     eventually_isRealRegime_levelUnitData_levelLandauConfig,
     eventually_stepTransportsGood_levelLandauConfig] with P hA hR hS n m q j hj w
   have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
     (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
-  have hm := P.admitsStep_chainScales n m
-  filter_upwards [hk.eventually (hA n m j hj w), hk.eventually (hR n m hm j hj),
+  filter_upwards [hk.eventually (hA n m j hj w), hk.eventually (hR n m j hj),
     hk.eventually (hS n m j hj)] with B hB hRB hSB
   rw [Function.comp_apply, windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage_adField, hB]
   exact Finset.sum_congr rfl fun O _ ↦ P.levelBlochCurrentTerm_gauge_const _ _ _ hj w hSB O
@@ -416,8 +415,8 @@ invariant under the constant gauge transformations (`windowLevelCurrentTerm_comp
 theorem vanishesOnGradients_windowLevelCurrentTerm [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
-          VanishesOnGradients (P.windowLevelCurrentTerm n m q j hj) := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+        VanishesOnGradients (P.windowLevelCurrentTerm n m q j hj) := by
   filter_upwards [eventually_contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
     eventually_isLocallyGaugeInvariantOn_levelBlochCurrentTerm] with P hC hw hinv n m q j hj
   -- the function is the coset sum of the terms of the current, read on the averages over `T_p`
@@ -430,7 +429,7 @@ theorem vanishesOnGradients_windowLevelCurrentTerm [ConnectedSpace G.carrier]
   have hF : IsLocallyGaugeInvariantOn G.lieInput_of_compactSpace
       ((planeWave q).ker.map ((P.levelTranslationHom n m j).comp (AddMonoidHom.id _))) F :=
     IsLocallyGaugeInvariantOn.sum fun O _ ↦
-      hinv n m (P.admitsStep_chainScales n m) j hj (AddMonoidHom.id _) (planeWave q) O
+      hinv n m j hj (AddMonoidHom.id _) (planeWave q) O
   have e : P.windowLevelCurrentTerm n m q j hj = F ∘ fieldMatrixMap _
       (translationAverage ((planeWave q).ker.map
         ((P.levelTranslationHom n m j).comp (AddMonoidHom.id _)))) := by
@@ -459,8 +458,8 @@ which commute with `T_p`; and the restrictions of `log Z^{(j)}` to the blocks ar
 `levelBlochLogNormalisation_liftTranslate`). -/
 theorem isTranslationInvariantCoeff_windowLevelCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
-          IsTranslationInvariantCoeff (P.windowLevelCurrentTerm n m q j hj) := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+        IsTranslationInvariantCoeff (P.windowLevelCurrentTerm n m q j hj) := by
   filter_upwards [levelLandauConfig_translate] with P hT n m q j hj
   refine .of_comp_translateBond fun a ↦ ?_
   have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
@@ -483,8 +482,8 @@ chain, at every label `q` of `T^{(n+1)}` and every level `j ≤ n`
 `isTranslationInvariantCoeff_windowLevelCurrentTerm`). -/
 theorem isLevelFunction_windowLevelCurrentTerm [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
-          IsLevelFunction (P.windowLevelCurrentTerm n m q j hj) := by
+      ∀ (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) (hj : j ≤ n),
+        IsLevelFunction (P.windowLevelCurrentTerm n m q j hj) := by
   filter_upwards [eventually_contDiffAt_windowLevelCurrentTerm, windowLevelCurrentTerm_comp_adField,
     vanishesOnGradients_windowLevelCurrentTerm hsimple,
     isTranslationInvariantCoeff_windowLevelCurrentTerm] with P hC hinv hgrad hT n m q j hj

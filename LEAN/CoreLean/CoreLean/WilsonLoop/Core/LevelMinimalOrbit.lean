@@ -171,7 +171,7 @@ theorem eventually_minimalField_levelMinimiser [ConnectedSpace G.carrier]
     obtain ⟨-, -, -, h, -⟩ := id hP₀
     exact hSame.2.2.2.1 ▸ h.le
   -- upstream's field `ι B` of `B` near `0` is in the domain of the chart
-  filter_upwards [P.eventually_levelMinimiser_mem_zoneFibre R₀ hR₀ P₀ hP₀ hm hj Q hSame hϱ hM,
+  filter_upwards [P.eventually_levelMinimiser_mem_zoneFibre R₀ hR₀ P₀ hP₀ hj Q hSame hϱ hM,
     P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ hm hj Q hSame hϱ hM c,
     eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom hj) (C_d_mul_cubeEps_pos Q)]
     with B hX hw' hB
@@ -351,20 +351,20 @@ transports are means (`gaussianNormalisation_gauge`), which holds near `0` for a
 many `h` at once, and `Z^{(j)}(U_{j+1}(e^{i hB})) = Z^{(j)}(U_{j+1}(e^{iB}))`
 (`levelNormalisation_levelMinimiser_comp_latticeSymm`). -/
 theorem eventually_levelNormalisation_act_gauge_levelMinimiser (P : ZeroCouplingSetting G L)
-    {n m j : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
+    {n j : ℕ} (m : ℕ) (hj : j ≤ n) :
     ∀ᶠ B in 𝓝 0, ∀ (h : LatticeSymm ((P.chainScales n m).cellNum (j + 1)))
       (w : Site (P.chainScales n m).size → Matˣ), (∀ x, w x ∈ G.carrier) →
       P.levelNormalisation n m j hj (AverageHolo.act
           (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).liftSymm h)⁻¹.bond
           ((P.levelMinimiser n m j hj B).gauge w)) =
         P.levelNormalisation n m j hj ((P.levelMinimiser n m j hj B).gauge w) := by
-  have hmean := eventually_hasMeanTransports_levelUnitData_levelMinimiser P hm hj
+  have hmean := eventually_hasMeanTransports_levelUnitData_levelMinimiser P m hj
   filter_upwards [hmean, eventually_all.2 fun h : LatticeSymm _ ↦
       ((h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)).continuous.tendsto' 0 0
         (map_zero _)).eventually hmean,
-    eventually_all.2 fun h ↦ levelNormalisation_levelMinimiser_comp_latticeSymm P hm hj le_rfl h]
+    eventually_all.2 fun h ↦ levelNormalisation_levelMinimiser_comp_latticeSymm P hj le_rfl h]
     with B h₀ h₁ h₂ h w hw
-  obtain ⟨u, -, hU⟩ := P.levelMinimiser_latticeSymm hm hj h B
+  obtain ⟨u, -, hU⟩ := P.levelMinimiser_latticeSymm hj h B
   have h₁' := h₁ h
   rw [hU] at h₁'
   -- `Z^{(j)}(ĥ⁻¹U_{j+1}(e^{iB})) = Z^{(j)}(U_{j+1}(e^{i hB}))`
@@ -409,7 +409,7 @@ theorem exists_levelNormalisation_isometryConfig [ConnectedSpace G.carrier]
           (U.cast (P.size_eq_N0_levelSeqDom hj))).cast (P.size_eq_N0_levelSeqDom hj).symm) =
         P.levelNormalisation n m j hj U := by
   obtain ⟨ε, hε, horbit⟩ := P.exists_eq_gauge_levelMinimiser_of_minimalField hR₀ hP₀ hm hj hSame
-    hϱ hM (eventually_levelNormalisation_act_gauge_levelMinimiser P hm hj)
+    hϱ hM (eventually_levelNormalisation_act_gauge_levelMinimiser P m hj)
   refine ⟨ε, hε, fun r U hU ↦ ?_⟩
   obtain ⟨B₀, hB₀, w, hw, -, rfl⟩ := horbit U hU
   rw [TorusIsometry.isometryConfig_cast r (Nat.succ_le_succ hj), Config.cast_cast,
@@ -485,7 +485,7 @@ theorem exists_minimalField_isometryConfig [ConnectedSpace G.carrier]
     (by rwa [P.movedData_zoneField_eq_levelExpData hj Q B])
     (by rwa [P.movedData_zoneField_eq_levelExpData hj Q B])
   -- `U_{j+1}(e^{i hB}) = (ĥ⁻¹U_{j+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`
-  obtain ⟨u, hu, hU'⟩ := P.levelMinimiser_latticeSymm hm hj h B
+  obtain ⟨u, hu, hU'⟩ := P.levelMinimiser_latticeSymm hj h B
   -- the transformation from `U_{j+1}(e^{i hB})` to `rU`
   set v : Site (SequenceAverages.N0 (P.levelSeqDom n m j hj)) → Matˣ := fun x ↦
     w (((g.liftSymm h)⁻¹.site (x.cast e.symm)).cast e) * ((u (x.cast e.symm) : Matˣ))⁻¹ with hv

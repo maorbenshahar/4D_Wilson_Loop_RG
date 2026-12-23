@@ -361,8 +361,8 @@ theorem eventually_isRealUnitAverage_posDef_stepGaussForm [ConnectedSpace G.carr
           (torusStepSets (P.chainScales n m) P.e Scales.le_mT_torusChain P.R n
             (P.succ_le_k_chainScales n m)).coarse ∧
         (P.stepGaussForm n m B).PosDef := by
-  filter_upwards [eventually_isRealUnitAverage_posDef_levelMinimiser] with P h n m hm
-  filter_upwards [h n m hm n le_rfl] with B hB
+  filter_upwards [eventually_isRealUnitAverage_posDef_levelMinimiser] with P h n m _
+  filter_upwards [h n m n le_rfl] with B hB
   rw [stepGaussForm, torusGaussForm, toConfig_torusBackground_expChart]
   exact hB
 
@@ -377,7 +377,7 @@ sequence of the order `j`. `U_p(W)` is critical for the sequence of the order `p
 `prop:comparison`(i) it is a minimal configuration of the sequence of the order `j` for its
 averages, and the minimal configurations form one orbit (`thm:minimiser`(ii), `MinimalOrbit`):
 `restrict_torusBackground_fieldAverage_mem_orbit`, with `ε = a^v_1 / (2 B₃)`, the sequences of the
-torus fitting the numbers of `thm:minimiser` (`fitsBlock_of_admitsStep`).  The statement holds at
+torus fitting the numbers of `thm:minimiser` (`fitsBlock_chainScales`).  The statement holds at
 every setting, not only in the regime, and for every compact group; it is stated in the regime
 for uniformity with the other statements about the steps.  This is what makes the old action read
 through the averages (`torusOldAction`) the total of the old terms, which are gauge invariant, at
@@ -412,11 +412,11 @@ theorem eventually_torusBackground_fieldAverage_mem_orbit :
     P.K.two_mul_B₃_mul_a₁v_le.trans P.K.a₀v_le_regAvgSmallConst
   -- `ε = a^v_1 / (2 B₃)`: `2 B₃ ε = a^v_1` and `B₃ ε = a^v_1 / 2 ≤ c₂`
   have h2 : 2 * (P.K.B₃ * (P.K.a₁v / (2 * P.K.B₃))) = P.K.a₁v := by field_simp
-  refine ⟨P.K.a₁v / (2 * P.K.B₃), by positivity, fun n m hm p hp j hj hj1 W hW ↦ ?_⟩
+  refine ⟨P.K.a₁v / (2 * P.K.B₃), by positivity, fun n m _ p hp j hj hj1 W hW ↦ ?_⟩
   have hK (q : ℕ) (hq : q ≤ (P.chainScales n m).k) :=
-    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm
+    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   exact restrict_torusBackground_fieldAverage_mem_orbit hRM.two_mul_L_le _ hj
     hj1 (hK _ _) (hK _ _) (by positivity) (by positivity) (div_le_self ha₁.le (by linarith))
     h2.le (by change _ ≤ regAvgSmallConst G P.r L; nlinarith) hW

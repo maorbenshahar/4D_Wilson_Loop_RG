@@ -119,7 +119,8 @@ theorem eventually_analyticAt_stepOldActionSub [ConnectedSpace G.carrier] :
   have hC := hch g t hg (fun j ↦ (hχ j).2.trans (min_le_right _ _)) n m hm
   -- the old action of the level `n` is analytic along the families through the chain, the data
   -- `e^{i0}` being the average of the regular configuration `U_{n+1}(e^{i0})`
-  obtain ⟨hreg, hav⟩ := (P.eventually_mem_chainRegularLevel_expChart hm le_rfl hα).self_of_nhds
+  obtain ⟨hreg, hav⟩ :=
+    (P.eventually_mem_chainRegularLevel_expChart (n := n) m le_rfl hα).self_of_nhds
   have h1 : GField.expChart 0 ∈ P.chainRegularData n m α (n + 1) := ⟨_, _, hreg, hav⟩
   -- the old action at the moved minimiser, an analytic family at `(0, A)`, and at the background,
   -- analytic at `B = 0`
@@ -197,7 +198,7 @@ theorem eventually_polarisationBeta_stepFunctional [ConnectedSpace G.carrier] :
           zeroCouplingMoment P n m + polarisationBeta (d := 2) (P.fluctFunctional g β χ n m) := by
   filter_upwards [contDiffAt_zeroCouplingFunction, eventually_analyticAt_fluctFunctional]
     with P hZ ⟨ε, hε, hfl⟩
-  exact ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ P.polarisationBeta_stepFunctional g β χ (hZ n m hm)
+  exact ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ P.polarisationBeta_stepFunctional g β χ (hZ n m)
     (hfl g β χ t hg hχ n m hm).contDiffAt⟩
 
 end ZeroCouplingSetting

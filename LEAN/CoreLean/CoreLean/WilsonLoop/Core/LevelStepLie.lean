@@ -253,12 +253,12 @@ composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is the comp
 `𝔤`-valued forms (`ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep`). -/
 theorem eventually_seqComp_chainLevelStep_chainLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1, seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j =
-          LieSpace.compressForm1L2 G.lieInput_of_compactSpace
-            ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ (2 * j) •
-              Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-                (Average.InBall P.r) Average.logU
-                  (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
+      ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1, seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j =
+        LieSpace.compressForm1L2 G.lieInput_of_compactSpace
+          ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ (2 * j) •
+            Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+              (Average.InBall P.r) Average.logU
+                (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
   obtain ⟨c, hc, hseq⟩ := ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep (G := G) (L := L)
   filter_upwards [eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hplaq n m
   filter_upwards [P.eventually_isGField_levelLandauConfig n m n le_rfl,

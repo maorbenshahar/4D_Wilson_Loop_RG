@@ -133,8 +133,8 @@ within the logarithm radius of `1`, being continuous at `0` where it is `1`
 (`analyticAt_chainLandauConfig`; `toConfig_expField_configLog`). -/
 theorem eventually_toConfig_expField_landauLift :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ᶠ B in 𝓝 0, (expField G.lieInput_of_compactSpace 1 (P.landauLift n m B)).toConfig =
-          P.chainLandauConfig n m B := by
+      ∀ᶠ B in 𝓝 0, (expField G.lieInput_of_compactSpace 1 (P.landauLift n m B)).toConfig =
+        P.chainLandauConfig n m B := by
   refine .of_forall fun P n m ↦ ?_
   have hr : ∀ μ x, ∀ᶠ B in 𝓝 0,
       ‖((P.chainLandauConfig n m B μ x : GLN) : Mat) - 1‖ ≤ P.r := fun μ x ↦ by
@@ -221,13 +221,13 @@ minimises `⟨∂A, ∂A⟩` under `Q_k A = B`): in the regime, on every torus o
 `ZeroCouplingSetting.curvaturePairing_fderiv_eq_zero_of_criticalField` applies. -/
 theorem curvaturePairing_fderiv_landauLift_eq_zero [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-            LieSpace G.lieInput_of_compactSpace)
-          (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace),
-          (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
-              ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0 →
-            curvaturePairing (LieSpace G.lieInput_of_compactSpace)
-              (fderiv ℝ (P.landauLift n m) 0 B) δ = 0 := by
+      ∀ (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace)
+        (δ : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace),
+        (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
+            ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) δ = 0 →
+          curvaturePairing (LieSpace G.lieInput_of_compactSpace)
+            (fderiv ℝ (P.landauLift n m) 0 B) δ = 0 := by
   filter_upwards [eventually_analyticAt_landauLift, eventually_landauLift_zero,
     eventually_toConfig_expField_landauLift, eventually_criticalField_chainLandauConfig]
     with P hA h0 hE hC n m
@@ -428,7 +428,7 @@ theorem eventually_smul_levelAverage_fderiv_landauLift [ConnectedSpace G.carrier
 
 /-- **The derivative of the lift in the Landau gauge inverts the average up to a gradient**
 (Supplement `S-lem:level-lift`(ii),(iii) at the level `n + 1`: `a_{n+1} Q_{n+1} H_{n+1} = id`,
-from `Q_k H_k B = B`): in the regime, on every torus of the chain which admits the step `n + 1`,
+from `Q_k H_k B = B`): in the regime, on every torus of the chain,
 there is a linear map `Λ` from the fields of the fine lattice to the `0`-forms of `T^{(n+1)}` with
 `(L^{n+1} Q_{n+1} - dΛ) ∘ DB_0(0) = id`.  This is the form of the constraint of the fine lift of
 the moved minimiser (`exists_levelAverage_comp_fderiv_fineLift_eq`), which
@@ -436,15 +436,14 @@ the moved minimiser (`exists_levelAverage_comp_fderiv_fineLift_eq`), which
 `Λ = 0` (`eventually_smul_levelAverage_fderiv_landauLift`). -/
 theorem exists_levelAverage_comp_fderiv_landauLift_eq [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∃ Λ : (Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
-            (Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace),
-          ((((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ) •
-                (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
-                  ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) -
-              bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ) ∘ₗ
-            (fderiv ℝ (P.landauLift n m) 0).toLinearMap = LinearMap.id := by
-  filter_upwards [eventually_smul_levelAverage_fderiv_landauLift] with P hP n m _
+      ∃ Λ : (Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) →ₗ[ℝ]
+          (Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace),
+        ((((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ) •
+              (P.chainScales n m).levelAverage (LieSpace G.lieInput_of_compactSpace) (n + 1)
+                ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)) -
+            bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ) ∘ₗ
+          (fderiv ℝ (P.landauLift n m) 0).toLinearMap = LinearMap.id := by
+  filter_upwards [eventually_smul_levelAverage_fderiv_landauLift] with P hP n m
   refine ⟨0, LinearMap.ext fun B ↦ ?_⟩
   simp only [LinearMap.comp_zero, sub_zero, LinearMap.comp_apply, LinearMap.smul_apply,
     LinearMap.id_apply, ContinuousLinearMap.coe_coe]
@@ -465,13 +464,13 @@ adjoint of `φ`, `curvaturePairing_comp_left`); and the Landau gauge of `1`
 (`RetainedGauge.InLandauGauge.oneC_comp_lie`). -/
 theorem fderiv_landauLift_comp [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ (φ : LieSpace G.lieInput_of_compactSpace →ₗ[ℝ] LieSpace G.lieInput_of_compactSpace)
-          (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-            LieSpace G.lieInput_of_compactSpace),
-          fderiv ℝ (P.landauLift n m) 0 (fun b ↦ φ (B b)) =
-            fun b ↦ φ ((fderiv ℝ (P.landauLift n m) 0 B :
-              Fin 4 × Site ((P.chainScales n m).cellNum 0) →
-                LieSpace G.lieInput_of_compactSpace) b) := by
+      ∀ (φ : LieSpace G.lieInput_of_compactSpace →ₗ[ℝ] LieSpace G.lieInput_of_compactSpace)
+        (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+          LieSpace G.lieInput_of_compactSpace),
+        fderiv ℝ (P.landauLift n m) 0 (fun b ↦ φ (B b)) =
+          fun b ↦ φ ((fderiv ℝ (P.landauLift n m) 0 B :
+            Fin 4 × Site ((P.chainScales n m).cellNum 0) →
+              LieSpace G.lieInput_of_compactSpace) b) := by
   filter_upwards [eventually_smul_levelAverage_fderiv_landauLift,
     curvaturePairing_fderiv_landauLift_eq_zero, eventually_inLandauGauge_fderiv_landauLift]
     with P hQ hcrit hLG n m φ B
@@ -522,8 +521,8 @@ theorem fderiv_landauLift_comp [ConnectedSpace G.carrier] :
 
 /-- **The derivative of the lift in the Landau gauge acts on the components alike** (Supplement
 `S-lem:level-lift`(ii): `DB_0(0) = a₀H_k`, and at the trivial configuration every operator of the
-Landau gauge is `A ⊗ id_𝔤`): in the regime, on every torus of the chain,
-`DB_0(0)` is the extension (`LinearMap.piExtend`) of its scalar part
+Landau gauge is `A ⊗ id_𝔤`): in the regime, on every torus of the chain, `DB_0(0)` is the extension
+(`LinearMap.piExtend`) of its scalar part
 (`LinearMap.piScalarPart`).  It commutes with every real linear map of `𝔤` applied to the values
 (`fderiv_landauLift_comp`), so `LinearMap.eq_piExtend_piScalarPart_of_forall_comp` applies; no
 simplicity of `G` is used.
@@ -532,16 +531,16 @@ For `𝔤 ≠ 0` this is equivalent to the first conjunct of `exists_fderiv_land
 (`LinearMap.piScalarPart_piExtend`). -/
 theorem fderiv_landauLift_eq_piExtend [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        (fderiv ℝ (P.landauLift n m) 0).toLinearMap =
-          LinearMap.piExtend (LieSpace G.lieInput_of_compactSpace)
-            (LinearMap.piScalarPart (fderiv ℝ (P.landauLift n m) 0).toLinearMap) := by
+      (fderiv ℝ (P.landauLift n m) 0).toLinearMap =
+        LinearMap.piExtend (LieSpace G.lieInput_of_compactSpace)
+          (LinearMap.piScalarPart (fderiv ℝ (P.landauLift n m) 0).toLinearMap) := by
   filter_upwards [fderiv_landauLift_comp] with P hP n m
   exact LinearMap.eq_piExtend_piScalarPart_of_forall_comp fun φ B ↦ hP n m φ B
 
 /-- **The derivative of the lift in the Landau gauge** (Supplement `S-lem:level-lift`(ii): "the
 derivative of `𝓗_k` at `0` is `H_k`", so that `DB_0(0) = a₀H_k`, as in (iii) at `j = 0`; with
 `S-lem:alias-summability`(ii) on the plane waves): in the regime, if `𝔤 ≠ 0`, on every torus `𝕋_m`
-of the chain which admits the step `n + 1`, the derivative at `0` of the lift acts on the
+of the chain, the derivative at `0` of the lift acts on the
 components alike, `DB_0(0) = A ⊗ id_𝔤` (`LinearMap.piExtend`), and `A`, extended to the complex
 fields, maps the plane wave `B = c e^{ip·y}` of every momentum `q ≠ 0` of `T^{(n+1)}` to
 `a₀ A_* + dω`: `a₀ = L^{-(n+1)}`, `A_*` the minimiser of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B` on the
@@ -556,21 +555,20 @@ the scalar parts (as for `exists_piExtend_linearFineLift_eq_minimiserField`). -/
 theorem exists_fderiv_landauLift_eq_piExtend [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∃ A : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℝ) →ₗ[ℝ]
-            (Fin 4 × Site ((P.chainScales n m).cellNum 0) → ℝ),
-          (fderiv ℝ (P.landauLift n m) 0 : _ →ₗ[ℝ] _) =
-              LinearMap.piExtend (LieSpace G.lieInput_of_compactSpace) A ∧
-            ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
-              ∃ ω : Site ((P.chainScales n m).cellNum 0) → ℂ,
-                LinearMap.piExtend ℂ A (planeWaveField q c) =
-                  ((((L : ℝ) ^ (n + 1))⁻¹ : ℂ) •
-                      (P.chainScales n m).aliasMinimiserField (n + 1) q c :
-                    Fin 4 × Site ((P.chainScales n m).cellNum 0) → ℂ) +
-                    bondGradient ℂ ω := by
+      ∃ A : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℝ) →ₗ[ℝ]
+          (Fin 4 × Site ((P.chainScales n m).cellNum 0) → ℝ),
+        (fderiv ℝ (P.landauLift n m) 0 : _ →ₗ[ℝ] _) =
+            LinearMap.piExtend (LieSpace G.lieInput_of_compactSpace) A ∧
+          ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 → ∀ c : Fin 4 → ℂ,
+            ∃ ω : Site ((P.chainScales n m).cellNum 0) → ℂ,
+              LinearMap.piExtend ℂ A (planeWaveField q c) =
+                ((((L : ℝ) ^ (n + 1))⁻¹ : ℂ) •
+                    (P.chainScales n m).aliasMinimiserField (n + 1) q c :
+                  Fin 4 × Site ((P.chainScales n m).cellNum 0) → ℂ) +
+                  bondGradient ℂ ω := by
   filter_upwards [fderiv_landauLift_eq_piExtend, exists_levelAverage_comp_fderiv_landauLift_eq,
-    curvaturePairing_fderiv_landauLift_eq_zero] with P hpi hQ hcrit n m hm
-  obtain ⟨Λ, hΛ⟩ := hQ n m hm
+    curvaturePairing_fderiv_landauLift_eq_zero] with P hpi hQ hcrit n m
+  obtain ⟨Λ, hΛ⟩ := hQ n m
   refine ⟨_, hpi n m, fun q hq c ↦ ?_⟩
   exact (P.chainScales n m).exists_piExtend_piScalarPart_planeWaveField _ hΛ (hcrit n m) hq c
 

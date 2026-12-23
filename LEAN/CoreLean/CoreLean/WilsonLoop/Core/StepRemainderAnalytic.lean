@@ -239,10 +239,10 @@ theorem analyticAt_stepGaussForm [ConnectedSpace G.carrier] :
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ x : P.StepFluct n m,
         AnalyticAt ℝ (fun B ↦ P.stepGaussForm n m B x) 0 := by
   filter_upwards [analyticAt_levelMinimiser, analyticAt_unitRealForm_levelUnitData]
-    with P hU hΓ n m hm x
-  refine (hΓ n m hm n le_rfl (P.levelMinimiser n m n le_rfl) 0
+    with P hU hΓ n m _ x
+  refine (hΓ n m n le_rfl (P.levelMinimiser n m n le_rfl) 0
     (.of_forall fun _ _ _ ↦ DomainSeq.stepBackground_apply_mem ..)
-    (P.levelMinimiser_zero hm le_rfl) (hU n m hm n le_rfl) x).congr (.of_forall fun B ↦ ?_)
+    (P.levelMinimiser_zero (n := n) m le_rfl) (hU n m n le_rfl) x).congr (.of_forall fun B ↦ ?_)
   simp only [stepGaussForm, torusGaussForm, toConfig_torusBackground_expChart]
 
 /-- **`U_{n+1}(e^{iB})` is an analytic family at `B = 0`** (Core, `thm:background-field`(iii) at
@@ -256,9 +256,9 @@ theorem analyticFamilyAt_stepBackground [ConnectedSpace G.carrier] :
             LieSpace G.lieInput_of_compactSpace ↦ torusBackground P.isLogRadius
           G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v
           P.K.a₁v (n + 1) (P.succ_le_k_chainScales n m) (GField.expChart B)) 0 := by
-  filter_upwards [analyticAt_levelMinimiser] with P hU n m hm σ w
+  filter_upwards [analyticAt_levelMinimiser] with P hU n m _ σ w
   simp only [toConfig_torusBackground_expChart]
-  exact hU n m hm n le_rfl σ w
+  exact hU n m n le_rfl σ w
 
 /-- **The reference field `V^{(n)}` of the step is the average of the background**: at the data
 `e^{iB}`, `V^{(n)} = M^n(U_{n+1}(e^{iB}))` on the unit lattice of `T^{(n+1)}` (Core
@@ -284,12 +284,12 @@ theorem analyticFamilyAt_chainStepReference [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         GField.AnalyticFamilyAt (P.chainStepReference n m) 0 ∧ P.chainStepReference n m 0 = 1 := by
-  filter_upwards [analyticAt_levelMinimiser] with P hU n m hm
-  have h1 := P.levelMinimiserField_zero hm le_rfl
+  filter_upwards [analyticAt_levelMinimiser] with P hU n m _
+  have h1 := P.levelMinimiserField_zero (n := n) m le_rfl
   refine ⟨fun σ w ↦ ?_, ?_⟩
   · simp only [chainStepReference_eq, GField.toConfig_cast, Config.cast_apply]
     refine analyticAt_fieldAverage_apply _ _ (fun σ w ↦ ?_) h1 _ _ _
-    have h := hU n m hm n le_rfl σ w
+    have h := hU n m n le_rfl σ w
     simp only [← toConfig_levelMinimiserField] at h
     exact h
   · rw [chainStepReference_eq, h1, fieldAverage_one, GField.cast_one]
@@ -314,12 +314,13 @@ theorem exists_stepMovedField_zero_eq_move (P : ZeroCouplingSetting G L) :
   obtain ⟨_Cf, -, hmv⟩ := P.exists_torusMovedField_eq_move_of_mem_chainRegularLevel
   obtain ⟨c, hc, hmv⟩ := hmv c₀ hc₀
   refine ⟨c, hc, fun n m hm g t hg htc A hA ↦ ?_⟩
-  obtain ⟨hU, hW⟩ := (P.eventually_mem_chainRegularLevel_expChart hm le_rfl hc).self_of_nhds
+  obtain ⟨hU, hW⟩ :=
+    (P.eventually_mem_chainRegularLevel_expChart (n := n) m le_rfl hc).self_of_nhds
   -- the fluctuation lies in the domain of the threshold `max t 0 ≥ 0`
   obtain ⟨B, hB, -, hBc, -, hmove⟩ :=
     hmv n m hm n (P.succ_le_k_chainScales n m) g (max t 0) hg (le_max_right _ _)
       (max_le htc hc.le) _ hU A fun b ↦ (hA b).trans (le_max_left _ _)
-  have h1 := P.levelMinimiserField_zero hm le_rfl
+  have h1 := P.levelMinimiserField_zero (n := n) m le_rfl
   rw [P.levelMinimiserField_eq_torusBackground] at h1
   refine ⟨B, hB, hBc, ?_⟩
   rw [hW, h1, fieldAverage_one] at hmove
@@ -339,8 +340,8 @@ theorem exists_coordinateRadius (P : ZeroCouplingSetting G L) :
     have := unitConst_pos P.isLogRadius.pos hL0
     positivity
   refine ⟨unitFixedRadius P.r L / (2 + 4 * (L : ℝ) ^ 3 * unitConst P.r L),
-    div_pos (unitFixedRadius_pos P.isLogRadius.pos hL0) hK, fun n m hm ↦ ?_⟩
-  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+    div_pos (unitFixedRadius_pos P.isLogRadius.pos hL0) hK, fun n m _ ↦ ?_⟩
+  have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
   rw [hfit.L_eq, mul_div_cancel₀ _ hK.ne']
 
@@ -401,7 +402,7 @@ theorem eventually_analyticFamilyAt_stepMovedMinimiser [ConnectedSpace G.carrier
   obtain ⟨c', hc', hmv⟩ := P.exists_stepMovedField_zero_eq_move (c / 2) (half_pos hc)
   refine ⟨min ε₁ c', lt_min hε₁ hc', fun n m hm g t hg ht A hA ↦ ?_⟩
   obtain ⟨B, hB, hBc, hmove⟩ := hmv n m hm g t hg.le (ht.trans (min_le_right _ _)) A hA
-  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+  have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
   have hreg : IsRegularData P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e
       Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
@@ -437,7 +438,7 @@ theorem eventually_analyticAt_stepGaugeFixing [ConnectedSpace G.carrier] :
     (lt_min one_pos (div_pos hρ hK))
   refine ⟨min ε₁ c', lt_min hε₁ hc', fun n m hm g t hg ht A hA ↦ ?_⟩
   obtain ⟨B, hB, hBc, hmove⟩ := hmv n m hm g t hg.le (ht.trans (min_le_right _ _)) A hA
-  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+  have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R n (Nat.le_of_succ_le (P.succ_le_k_chainScales n m)))
   -- `e^{iB}` lies in the domain of the mean of the radius `ρ / 2`
   have hh : ((((P.chainScales n m).L - 1) / 2 : ℕ) : ℝ) ≤ L := by

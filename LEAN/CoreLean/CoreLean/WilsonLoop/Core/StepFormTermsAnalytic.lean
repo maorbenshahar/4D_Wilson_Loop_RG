@@ -549,7 +549,6 @@ theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [Connected
     eventually_analyticAt_chainLandauConfig_comp] with P hP hPR hA
   intro n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv w hw
   classical
-  have hm := P.admitsStep_chainScales n m
   obtain ⟨h1, hU⟩ := hA n m (ℓ.analyticAt 0) (map_zero ℓ)
   have hc : AnalyticAt ℝ (fun x ↦ LieSpace.valForm1L2 G.lieInput_of_compactSpace
       (SequenceAverages.N0 (P.levelSeq n m j hj)) (κ x)) 0 :=
@@ -564,7 +563,7 @@ theorem eventually_isCosetEventuallyEq_stepBlockFormReg_stepBlockForm [Connected
   -- compressed operators built with `φ̃` are invertible
   filter_upwards [h0.eventually (hP n m n le_rfl),
     h0.eventually (P.eventually_isGField_chainLandauConfig n m),
-    h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩),
+    h0.eventually (hPR n m ⟨j, Nat.lt_succ_of_le hj⟩),
     eventually_regInvertible_levelUnitData hj hU h1 hc hc0] with x hx hxG hxR hR
   have hUx (y : H) (hy : y ∈ ψ₀.ker) :
       P.IsTopTranslationInvariant n m (P.chainLandauConfig n m (ℓ x)) (θ y) :=

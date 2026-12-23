@@ -98,11 +98,10 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
   filter_upwards [analyticAt_unitRealForm_levelUnitData, analyticAt_unitQcLie_levelUnitData,
     eventually_isRealRegime_levelUnitData_levelMinimiser]
     with P hΓ hq hR n m j hj E _ _ U p₀ hUG h1 hU H _ _ φ ψ₀ O _
-  have hm := P.admitsStep_chainScales n m
   -- the data at `U(p₀) = 1` are in the real regime
   have hR₀ : (P.levelUnitData n m j hj (U p₀)).IsRealRegime G.lieInput_of_compactSpace := by
-    have h := (hR n m hm j hj).self_of_nhds
-    rwa [P.levelMinimiser_zero hm hj, ← h1] at h
+    have h := (hR n m j hj).self_of_nhds
+    rwa [P.levelMinimiser_zero m hj, ← h1] at h
   -- the restriction on the sets of the level, which do not depend on the configuration
   have hS := isTranslationInvariant_sets_torusUnitData (n := j) (hn := Nat.succ_le_succ hj)
     G.lieInput_of_compactSpace (S := P.chainScales n m) (e := P.e) (he := Scales.le_mT_torusChain)
@@ -129,7 +128,7 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
       (hform p₀ v).symm
   have hI := analyticAt_blochGaussianIntegral (ρ := ρs) (ψ₀ := ψ₀) (j := O)
     (A := fun p ↦ (P.levelUnitData n m j hj (U p)).starGamma G.lieInput_of_compactSpace)
-    (fun v _ ↦ (hΓ n m hm j hj U p₀ hUG h1 hU v.ofLp).congr
+    (fun v _ ↦ (hΓ n m j hj U p₀ hUG h1 hU v.ofLp).congr
       (Eventually.of_forall fun p ↦ (hform p v).symm)) fun v _ ↦ hΓ₀ v
   have hIpos := blochGaussianIntegral_pos (ρ := ρs) (ψ₀ := ψ₀) (j := O) fun v _ ↦ hΓ₀ v
   -- the determinant of the block of the map of the central bonds

@@ -96,7 +96,7 @@ theorem eventually_analyticAt_levelLandauLift [ConnectedSpace G.carrier] :
 /-- **The derivative of the lift in the Landau gauge to a level** (Supplement
 `S-lem:level-lift`(iii): `DB_{j+1}(0) = a_{j+1} Q_{j+1} H_k - dΛ_{j+1}`, as `S-lem:level-sums`
 reads it on the plane waves): in the regime, for a simple group, on every torus `𝕋_m` of the
-chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, the derivative at `0` of
+chain and at every level `j + 1 ≤ n + 1`, the derivative at `0` of
 the lift acts on the components alike, `DB_{j+1}(0) = A ⊗ id_𝔤` (`LinearMap.piExtend`), and `A`,
 extended to the complex fields, maps the plane wave `B = c e^{ip·y}` of every momentum `q ≠ 0` of
 `T^{(n+1)}` to `V_{j+1} + dω`, with the field `V_{j+1} = a_{j+1} Q_{j+1} A_*` of the level
@@ -110,7 +110,7 @@ derivative at `0` is `L^{j+1} Q_{j+1} - dλ` on one component
 theorem exists_fderiv_levelLandauLift_eq_piExtend [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
+      ∀ j (hj : j ≤ n),
         ∃ A : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → ℝ) →ₗ[ℝ]
             (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → ℝ),
           (fderiv ℝ (P.levelLandauLift n m j hj) 0 : _ →ₗ[ℝ] _) =
@@ -122,11 +122,11 @@ theorem exists_fderiv_levelLandauLift_eq_piExtend [ConnectedSpace G.carrier]
                     bondGradient ℂ ω := by
   have := hsimple.nontrivial_lieSpace G.lieInput_of_compactSpace
   filter_upwards [eventually_landauLift_zero, eventually_analyticAt_landauLift,
-    exists_fderiv_landauLift_eq_piExtend] with P h0 han hder n m hm j hj
+    exists_fderiv_landauLift_eq_piExtend] with P h0 han hder n m j hj
   set hG := G.lieInput_of_compactSpace
   set S := P.chainScales n m
   have hjk : j + 1 ≤ S.k := Nat.succ_le_succ hj
-  obtain ⟨A₀, hA₀, hA₀q⟩ := hder n m hm
+  obtain ⟨A₀, hA₀, hA₀q⟩ := hder n m
   obtain ⟨l, hl⟩ := Scales.exists_fderiv_chartAverage_comp_eq_piExtend hG P.isLogRadius hsimple
     hjk (g := P.landauLift n m) (han n m).differentiableAt (h0 n m) hA₀
   refine ⟨_, hl, fun q hq c ↦ ?_⟩

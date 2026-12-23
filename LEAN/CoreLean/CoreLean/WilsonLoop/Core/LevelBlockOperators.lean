@@ -250,7 +250,7 @@ theorem exists_mul_sq_le_inner_levelGammaOperator_zero [ConnectedSpace G.carrier
   refine ⟨γ₀, hγ₀, ?_⟩
   filter_upwards [h, eventually_analyticAt_chainLandauConfig] with P hP hA n m j v
   have h0 := (hP n m j j.is_le).self_of_nhds
-  rw [P.levelMinimiser_zero (P.admitsStep_chainScales n m) j.is_le] at h0
+  rw [P.levelMinimiser_zero m j.is_le] at h0
   -- the configuration `U(0) = 1` is generalised, its type depending on it
   have key : ∀ U, U = 1 → γ₀ * ‖v‖ ^ 2 ≤
       ⟪v, (P.levelUnitData n m j j.is_le U).starGamma G.lieInput_of_compactSpace v⟫ := by
@@ -266,7 +266,7 @@ theorem eventually_isPositive_levelGammaOperator [ConnectedSpace G.carrier] :
       ∀ j : Fin (n + 1), ∀ᶠ B in 𝓝 0,
         (P.levelGammaOperator n m j B).toLinearMap.IsPositive := by
   filter_upwards [eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hR n m j
-  filter_upwards [hR n m (P.admitsStep_chainScales n m) j] with B hB
+  filter_upwards [hR n m j] with B hB
   exact UnitFormData.isPositive_starGammaOf hB.posDef
 
 /-! ### The bounds of the derivatives of the families -/

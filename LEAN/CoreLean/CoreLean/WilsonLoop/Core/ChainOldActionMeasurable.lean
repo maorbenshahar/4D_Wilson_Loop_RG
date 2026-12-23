@@ -106,7 +106,7 @@ theorem exists_chainAverageMinimiser_mem_chainRegularLevel :
   have hc₂ : 0 < c₂ := regAvgSmallConst_pos G P.isLogRadius.pos (by have := P.three_le_L; omega)
   refine ⟨min (P.K.a₁v / (4 * P.K.B₃)) (c₂ / (2 * P.K.B₃)),
     lt_min (div_pos ha₁ (by positivity)) (div_pos hc₂ (by positivity)),
-    fun α hα hαα₀ n m hm p hp i hip hi1 U hU ↦ ?_⟩
+    fun α hα hαα₀ n m _ p hp i hip hi1 U hU ↦ ?_⟩
   have h₁ : 4 * P.K.B₃ * α ≤ P.K.a₁v := by
     have := hαα₀.trans (min_le_left _ _)
     rw [le_div_iff₀ (by positivity)] at this
@@ -118,9 +118,9 @@ theorem exists_chainAverageMinimiser_mem_chainRegularLevel :
   have hα₁ : 2 * α ≤ P.K.a₁v := by nlinarith
   have hαc : α ≤ c₂ := by nlinarith
   have hK (q : ℕ) (hq : q ≤ (P.chainScales n m).k) :=
-    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm
+    P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have hi : i ≤ (P.chainScales n m).k := hip.trans hp
   have hUi := regularFields_torus_subset_of_le hip hp hα hU.2
   have hdi := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hi hα hαc
@@ -197,7 +197,7 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
   refine ⟨min ε (fluctCoordRadius P.r L),
     lt_min hε (fluctCoordRadius_pos P.isLogRadius.pos P.odd_L.pos), min_le_right _ _,
     fun g t hg ht n m hm ↦ ?_⟩
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have hL : (P.chainScales n m).L = L := rfl
   -- a datum of the chain is the average of a regular configuration, its own background
   have hdata {j : ℕ} (hj : j + 1 ≤ (P.chainScales n m).k)
@@ -210,7 +210,7 @@ theorem eventually_isOldActionMeasurableChain_chainRegularData [ConnectedSpace G
   have hmeasU {j : ℕ} (hj : j ≤ (P.chainScales n m).k) :=
     measurable_torusBackground P.isLogRadius hG (P.chainScales n m) P.e Scales.le_mT_torusChain
       P.R P.K.a₀v P.K.a₁v hj hRM.two_mul_L_le
-      (P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm _)) P.K.a₁v_pos.le
+      (P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales _)) P.K.a₁v_pos.le
       P.K.a₀v_pos.le P.K.a₀v_le_regAvgSmallConst
   refine
     { measurable_torusBackground := fun hj ↦ hmeasU _

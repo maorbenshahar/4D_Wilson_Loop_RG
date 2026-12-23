@@ -70,8 +70,7 @@ theorem eventually_isRealUnitAverage_levelUnitData {E : Type*} [TopologicalSpace
     (hU.tendsto h1) hG
   obtain ⟨β, hβ, hreal⟩ := DomainSeq.exists_isRealUnitAverage_stepData (N := N) P.isLogRadius
     G.lieInput_of_compactSpace (P.chainScales n m).L
-  have hK : P.K.Fits (P.levelTorus n m j hj) :=
-    P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _
+  have hK : P.K.Fits (P.levelTorus n m j hj) := P.fitsBlock_chainScales _
   filter_upwards [hV.eventually_hasSmallPlaquettes (P.levelTorus n m j hj) j hβ, he] with p hp heq
   rw [← heq]
   exact hreal rfl (P.levelTorus n m j hj) hK.two_mul_L_le (Nat.succ_le_succ hj) _ hβ.le

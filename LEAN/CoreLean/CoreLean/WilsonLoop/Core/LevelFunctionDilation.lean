@@ -75,12 +75,12 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 /-- **Uniqueness and covariance hypotheses on every torus of the chain.** The constants of
 `thm:minimiser` give `DomainSeq.MinimiserUniquenessHyp` on the torus sequences
-(`fitsBlock_of_admitsStep`, `admitsStep_chainScales`). -/
+(`fitsBlock_chainScales`). -/
 theorem torusMinimiserHyp (n m q : ℕ) :
     (P.chainScales n m).TorusMinimiserHyp P.isLogRadius G.lieInput_of_compactSpace
       Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v P.K.B₃ q := fun p hp _ _ ↦
   have hK : P.K.Fits (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R p hp) :=
-    P.fitsBlock_of_admitsStep (P.admitsStep_chainScales n m) _
+    P.fitsBlock_chainScales _
   (P.isMinimalOrbit.minimiserHyp hK
     (DomainSeq.Support.univ _ _ (DomainSeq.FitsBlock.eM₁_le_add hK) _)).toMinimiserUniquenessHyp
 

@@ -192,8 +192,8 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 /-- **The minimiser of a level is regular and critical in the fibre of upstream's chart** (Core
 `def:step-setting`, `thm:minimiser`(i), `prop:comparison`(i)): for good constants `P₀` on a sequence
-`R₀` of side `L`, for every setting `P`, on every torus `𝕋_m` of the chain which admits the step
-`n + 1`, at every level `j + 1 ≤ n + 1` and for every pair setting `Q` of `prop:polarisation` at
+`R₀` of side `L`, for every setting `P`, on every torus `𝕋_m` of the chain,
+at every level `j + 1 ≤ n + 1` and for every pair setting `Q` of `prop:polarisation` at
 `P₀` on the sequence of the level (`levelSeqDom`), for the real fields `B` of `T^{(j+1)}` near `0`
 the moved minimiser `U_{j+1}(e^{iB})` (`levelMinimiser`), read on the minimal sequence of the torus
 (`zoneT`), has upstream's data `e^{iιB}` moved from the trivial pair (`zoneV0`, at upstream's field
@@ -205,7 +205,7 @@ which has the same domains (`CriticalField.of_Ω_subset`, `RegularField.of_Ω_su
 data are upstream's (`retainedBackgroundMovedData_zoneTorusBond`). -/
 theorem ZeroCouplingSetting.eventually_levelMinimiser_mem_zoneFibre (P : ZeroCouplingSetting G L)
     (R₀ : SeqDom) (hR₀ : R₀.L = L) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L)
-    (hP₀ : P₀.Good) {n m : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ}
+    (hP₀ : P₀.Good) {n m j : ℕ}
     (hj : j ≤ n) (Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj))
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
@@ -237,7 +237,7 @@ theorem ZeroCouplingSetting.eventually_levelMinimiser_mem_zoneFibre (P : ZeroCou
     hB₃ε.trans (hε4 ▸ (min_le_left _ _).trans (min_le_left _ _))
   have hαc : P.K.B₃ * ε ≤ regAvgSmallConst G P.r L :=
     hB₃ε.trans (hε4 ▸ (min_le_left _ _).trans (min_le_right _ _))
-  filter_upwards [P.eventually_isStepSetting_levelStepPoint hm hj hLe hε h₄] with B hs
+  filter_upwards [P.eventually_isStepSetting_levelStepPoint m hj hLe hε h₄] with B hs
   have hs : (P.levelTorus n m j hj).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
       P.K.a₁v P.K.B₃ L j (Data.expLayer G.lieInput_of_compactSpace (j + 1) B) ε := hs
   -- `U_{j+1}(e^{iB})` is regular and critical with the data `e^{iB}` for the torus sequence
@@ -282,7 +282,7 @@ of the configuration of the chart (`thm:minimiser`(ii),
 `RetainedSmallField.exists_eq_gauge_zoneE`). -/
 theorem ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE (P : ZeroCouplingSetting G L)
     (R₀ : SeqDom) (hR₀ : R₀.L = L) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L)
-    (hP₀ : P₀.Good) {n m : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ}
+    (hP₀ : P₀.Good) {n m : ℕ} (_hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ}
     (hj : j ≤ n) (Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj))
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
     (c : ZoneChart (P.levelSeqDom n m j hj) Q univ (j + 1) (Nat.succ_le_succ hj)) :
@@ -295,7 +295,7 @@ theorem ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE (P : ZeroCo
               (zoneField _ Q (Nat.succ_le_succ hj) (P.nn_levelSeqDom hj) B))).gauge w := by
   obtain ⟨r₃, hr₃, horb⟩ := exists_eq_gauge_zoneE G _ G.isClosed_mats R₀ P₀ hP₀
   -- upstream's field `ι B` of `B` near `0` is in the domain of the orbit and of the chart
-  filter_upwards [P.eventually_levelMinimiser_mem_zoneFibre R₀ hR₀ P₀ hP₀ hm hj Q hSame hϱ hM,
+  filter_upwards [P.eventually_levelMinimiser_mem_zoneFibre R₀ hR₀ P₀ hP₀ hj Q hSame hϱ hM,
     eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom hj) hr₃,
     eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom hj) (C_d_mul_cubeEps_pos Q)]
     with B hX hB₃ hB

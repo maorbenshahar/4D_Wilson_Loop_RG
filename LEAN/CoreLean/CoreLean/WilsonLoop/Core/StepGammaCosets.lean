@@ -106,9 +106,8 @@ theorem eventually_isRealRegime_levelUnitData_one [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j (hj : j ≤ n), (P.levelUnitData n m j hj 1).IsRealRegime G.lieInput_of_compactSpace := by
   filter_upwards [eventually_isRealRegime_levelUnitData_levelMinimiser] with P hR n m j hj
-  have hm := P.admitsStep_chainScales n m
-  have h := (hR n m hm j hj).self_of_nhds
-  rwa [P.levelMinimiser_zero hm hj] at h
+  have h := (hR n m j hj).self_of_nhds
+  rwa [P.levelMinimiser_zero m hj] at h
 
 /-- **`Γ^{(j)}(1, 0) = Γ^{(j)}(1)`** (Supplement `S-prop:current-terms`(c): "`𝒫^* Δ^{(k)}(1, 0) 𝒫 =
 C^{(k)}(1)⁻¹`"), in the regime, on every torus of the chain, at every

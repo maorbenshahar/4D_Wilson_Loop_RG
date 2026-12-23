@@ -113,7 +113,6 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
     eventually_isCosetAnalyticForm_stepUnitForm G L]
     with P hP hPR hF n m F _ _ ℓ H _ _ θ ψ₀ hℓ O hO j hj κ hκ v hv
-  have hm := P.admitsStep_chainScales n m
   -- near `0`, `Γ^{(j)}(U(ℓ x), κ x)` commutes with the translations of `T_p`, so it preserves the
   -- Bloch blocks (`IsKerIntertwining.mem_blochBlock`)
   have hint : ∀ᶠ x in 𝓝 (0 : F),
@@ -126,7 +125,7 @@ theorem eventually_analyticAt_levelStepGamma_chainLandauConfig
     have h0 : Tendsto ℓ (𝓝 0) (𝓝 0) := by simpa using ℓ.continuous.tendsto 0
     filter_upwards [h0.eventually (hP n m n le_rfl),
       h0.eventually (P.eventually_isGField_chainLandauConfig n m),
-      h0.eventually (hPR n m hm ⟨j, Nat.lt_succ_of_le hj⟩)] with x hx hxG hxR
+      h0.eventually (hPR n m ⟨j, Nat.lt_succ_of_le hj⟩)] with x hx hxG hxR
     exact isKerIntertwining_levelStepGamma hj hxG
       (fun y hy ↦ hx (θ y) (hℓ x y hy))
       fun y hy ↦ LieSpace.translateForm_valForm1L2_eq_self (hκ x y hy)
@@ -148,20 +147,20 @@ at every level `j ≤ n`, every label `q` and every coset `𝒪 ≠ ℤp` of `q`
 theorem eventually_analyticAt_blochBlockMap_levelStepGamma_windowConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L, ∀ n m : ℕ,
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-          ∀ O ∈ (planeWave q).nonzeroBlochPairs,
-            ∀ w : ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
-              (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace)).blochBlock
-                (planeWave q) O,
-            AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-                LieSpace G.lieInput_of_compactSpace) × P.invariantLevelCurrents n m j hj q ↦
-              blochBlockMap
-                ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
-                  (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace))
-                ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
-                  (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace))
-                (planeWave q)
-                (P.levelStepGamma n m j hj (P.windowConfig n m q p.1) p.2) O w) 0 := by
+      ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+        ∀ O ∈ (planeWave q).nonzeroBlochPairs,
+          ∀ w : ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+            (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace)).blochBlock
+              (planeWave q) O,
+          AnalyticAt ℝ (fun p : (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+              LieSpace G.lieInput_of_compactSpace) × P.invariantLevelCurrents n m j hj q ↦
+            blochBlockMap
+              ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+                (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace))
+              ((P.levelSets n m j hj).starRep (P.isTranslationInvariant_levelSets n m j hj)
+                (P.levelTranslationHom n m j) (LieSpace G.lieInput_of_compactSpace))
+              (planeWave q)
+              (P.levelStepGamma n m j hj (P.windowConfig n m q p.1) p.2) O w) 0 := by
   filter_upwards [eventually_analyticAt_levelStepGamma_chainLandauConfig]
     with P h n m j hj q O hO w
   set C := P.invariantLevelCurrents n m j hj q

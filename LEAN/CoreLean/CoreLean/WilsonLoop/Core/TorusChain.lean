@@ -9,8 +9,9 @@ public import CoreLean.WilsonLoop.Core.MinimalSequence
 [WL] (Section 4.1, before `eq:beta-definition`) takes the coefficients of the `β`-function in
 infinite volume, as limits along the chain `𝔗_∞` of the tori of the periods `2L^m u`, `m ≥ 0`, each
 of which covers the ones before.  In the units of the step `n` the torus `𝕋_m` has the side
-`ℓ^{(n)}_m = 2L^{m+K-n}`, and it *admits the step `n`* if `ℓ^{(n)}_m ≥ 64 M`; then it admits every
-earlier step.
+`ℓ^{(n)}_m = 2L^{m+K-n}`, and `sec:flow-coefficients` asks for `ℓ^{(n)}_m ≥ 2L⁴MR_n`.  Here we
+use the bound `ℓ^{(n)}_m ≥ 64 M` from the proof of `lem:infinite-volume`.  It holds at every
+earlier step as well.
 
 ## Main definitions
 
@@ -23,8 +24,7 @@ earlier step.
 
 * `CoreLean.WilsonLoop.Scales.AdmitsStep.of_le`, `AdmitsStep.mono_blockSize`,
   `AdmitsStep.torusChain_mono`: a torus which admits a step admits the earlier steps, the step for
-  a smaller block size, and the step on the larger tori of the chain;
-  `AdmitsStep.torusChain_add_sub`: it admits an earlier step as a torus of the chain of that step.
+  a smaller block size, and the step on the larger tori of the chain.
 * `CoreLean.WilsonLoop.Scales.eventually_admitsStep_torusChain`: the tori of the chain eventually
   admit the step.
 * `CoreLean.WilsonLoop.Scales.cellNum_torusChain`,
@@ -114,8 +114,9 @@ theorem cellNum_torusChain_add_sub {j : ℕ} (hj : j ≤ n) (i : ℕ) :
 
 /-! ### The tori which admit a step -/
 
-/-- **The torus admits the step `j`** for the block size `M` ([WL] Section 4.1): its side in the
-units of `a_j`, the number of points per side of `T^{(j)}`, is at least `64 M`. -/
+/-- **The torus admits the step `j`** for the block size `M` ([WL], proof of
+`lem:infinite-volume`).  Its side in units of `a_j`, the number of points per side of `T^{(j)}`,
+is at least `64 M`. -/
 def AdmitsStep (S : Scales) (M j : ℕ) : Prop :=
   64 * M ≤ S.cellNum j
 
@@ -137,16 +138,6 @@ theorem AdmitsStep.torusChain_mono {M j m' : ℕ} (h : (torusChain L hL h3 n e m
     simp only [torusChain_k, torusChain_mT]
     omega
 
-/-- **The torus of the chain of the step `j + 1` admits that step** when the torus `𝕋_m` of the
-chain of the step `n + 1` admits its step, `j ≤ n`: the lattice `T^{(j+1)}` of `𝕋_{m+n-j}` is that
-of `𝕋_m` (`cellNum_torusChain_add_sub`), which is finer than `T^{(n+1)}`. -/
-theorem AdmitsStep.torusChain_add_sub {M j : ℕ}
-    (h : (torusChain L hL h3 n e m).AdmitsStep M (n + 1)) (hj : j ≤ n) :
-    (torusChain L hL h3 j e (m + (n - j))).AdmitsStep M (j + 1) := by
-  unfold AdmitsStep
-  rw [cellNum_torusChain_add_sub hj]
-  exact h.of_le (by omega)
-
 /-- On a torus which admits the step `j` for the block size `M = L^e`,
 `32 L^e ≤ L^{m_𝕋 + k - j}`, the side of the torus in the units of `a_j` halved. -/
 theorem AdmitsStep.thirtyTwo_mul_le {S : Scales} {e j : ℕ} (h : S.AdmitsStep (S.L ^ e) j) :
@@ -157,7 +148,7 @@ theorem AdmitsStep.thirtyTwo_mul_le {S : Scales} {e j : ℕ} (h : S.AdmitsStep (
 /-- **The tori of the chain eventually admit the step `n + 1`**, for the block size `L^e`. -/
 theorem eventually_admitsStep_torusChain :
     ∀ᶠ m in atTop, (torusChain L hL h3 n e m).AdmitsStep (L ^ e) (n + 1) := by
-  refine eventually_atTop.2 ⟨5, fun m hm ↦ ?_⟩
+  refine eventually_atTop.2 ⟨5, fun m _ ↦ ?_⟩
   have h32 : 32 ≤ L ^ (m + 1) :=
     le_trans (by norm_num) ((Nat.pow_le_pow_left h3 5).trans (Nat.pow_le_pow_right (by omega)
       (by omega)))

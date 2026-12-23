@@ -149,7 +149,7 @@ theorem eventually_polarisation_levelCurrentLogDet_bondGradient [ConnectedSpace 
     (contDiffAt_gaugeChart (k := 1) l X 0).differentiableAt one_ne_zero
   have ht : ∀ᶠ p in 𝓝 0, ∀ a : C, ∃ b : C, ∀ t : ℝ, H (g p, t • a) = H (0, t • b) := by
     filter_upwards [(tendsto_smul_expGauge l X 0).eventually
-      (hcov n m (P.admitsStep_chainScales n m) n le_rfl (planeWave q).ker)] with p hp a
+      (hcov n m n le_rfl (planeWave q).ker)] with p hp a
     obtain ⟨u, hu, he⟩ := hp (by simp) (fun t ht y ↦ by simp only [expGauge_apply, hl t ht y])
     have hg' : planeWaveAverage _ q (g p) = g p :=
       fieldMatrixMap_translationAverage_gaugeChart hl X (by simp) p

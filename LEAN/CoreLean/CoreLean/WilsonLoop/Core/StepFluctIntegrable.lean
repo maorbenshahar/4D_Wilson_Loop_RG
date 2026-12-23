@@ -330,7 +330,7 @@ theorem eventually_isCoordinateSetting_chainStepReference :
         IsCoordinateSetting G P.r (torusStepSets (P.chainScales n m) P.e Scales.le_mT_torusChain
             P.R n (P.succ_le_k_chainScales n m))
           (P.chainStepReference n m B).toConfig (P.chainStepReference n m B).toConfig := by
-  refine eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ hL n m hm ↦ ?_⟩
+  refine eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ hL n m _ ↦ ?_⟩
   obtain ⟨α, hα, h⟩ := StepPoint.eventually_smallRegularSteps_iff.1
     (DomainSeq.exists_isNearTrivialWith_stepBackground_of_le P.isLogRadius
       G.lieInput_of_compactSpace L)
@@ -346,7 +346,7 @@ theorem eventually_isCoordinateSetting_chainStepReference :
     have := min_le_right (P.K.a₁v / (4 * P.K.B₃)) (α / (2 * P.K.B₃))
     rw [le_div_iff₀ (by positivity)] at this
     linarith
-  filter_upwards [P.eventually_isStepSetting_levelStepPoint hm le_rfl hL hε h₄] with B hB
+  filter_upwards [P.eventually_isStepSetting_levelStepPoint (n := n) m le_rfl hL hε h₄] with B hB
   have hnear := h (P.levelStepPoint n m n le_rfl B ε) rfl L hB le_rfl hB₃.le
     (show ε ≤ P.K.a₁v by nlinarith [P.K.one_le_B₃]) h₂
   refine isCoordinateSetting_self_iff.2 fun c hc ↦ ?_
@@ -386,12 +386,12 @@ theorem eventually_measurable_bddAbove_stepRemainder :
   refine ⟨fluctCoordRadius P.r L, fluctCoordRadius_pos P.isLogRadius.pos hL0, fun n m hm ↦ ?_⟩
   filter_upwards [hP n m hm] with B hB
   intro g t hg ht hta
-  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_of_admitsStep hm _
+  have hRM : P.K.Fits (P.chainTorus n m) := P.fitsBlock_chainScales _
   have hU := measurable_torusBackground P.isLogRadius G.lieInput_of_compactSpace
     (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v
     (Nat.le_of_succ_le (P.succ_le_k_chainScales n m))
     hRM.two_mul_L_le
-    (P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm _)) P.K.a₁v_pos.le
+    (P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales _)) P.K.a₁v_pos.le
     P.K.a₀v_pos.le P.K.a₀v_le_regAvgSmallConst
   refine ⟨measurable_domRestrict_torusRemainder P.isLogRadius G.lieInput_of_compactSpace
     (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v n
@@ -521,7 +521,7 @@ theorem eventually_exists_isOldActionChain [ConnectedSpace G.carrier] :
   filter_upwards [eventually_isOldActionChain_chainRegularLevel] with P ⟨α, hα, h⟩
   obtain ⟨ε, hε, h⟩ := h α hα le_rfl
   refine ⟨ε, hε, fun g β χ t hg hχ n m hm ↦ ?_⟩
-  filter_upwards [P.eventually_mem_chainRegularLevel_expChart hm le_rfl hα] with B hB
+  filter_upwards [P.eventually_mem_chainRegularLevel_expChart (n := n) m le_rfl hα] with B hB
   exact ⟨_, h g β χ t hg hχ n m hm, _, Set.mem_iUnion.2 ⟨_, hB.1⟩, hB.2⟩
 
 /-- **The old action is Borel and bounded above at the moved minimisers of the step** (Core,

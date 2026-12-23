@@ -328,9 +328,8 @@ theorem gaussianTotal_comp_latticeSymm (P : ZeroCouplingSetting G L) {n m : ℕ}
     (h : LatticeSymm ((P.chainScales n m).cellNum (n + 1))) :
     P.gaussianTotal n m ∘ h.fieldEquiv (LieSpace G.lieInput_of_compactSpace) =ᶠ[𝓝 0]
       P.gaussianTotal n m := by
-  have hm := P.admitsStep_chainScales n m
   filter_upwards [eventually_all.2 fun j : Fin (n + 1) ↦
-    levelNormalisation_levelMinimiser_comp_latticeSymm P hm le_rfl j.is_le h] with B hB
+    levelNormalisation_levelMinimiser_comp_latticeSymm P le_rfl j.is_le h] with B hB
   simp only [Function.comp_apply, ZeroCouplingSetting.gaussianTotal]
   refine Finset.sum_congr rfl fun j _ ↦ congrArg Real.log ?_
   -- `exact congrArg Real.log (hB j)` hits the maximum recursion depth: unfold the composition

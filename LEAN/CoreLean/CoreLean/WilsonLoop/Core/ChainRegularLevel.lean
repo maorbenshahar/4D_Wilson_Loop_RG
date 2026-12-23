@@ -146,8 +146,8 @@ theorem exists_torusMovedField_eq_move_of_mem_chainRegularLevel (P : ZeroCouplin
   have hcc₀ : c ≤ c₀ / 2 := (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
   have hcCf : c ≤ c₀ / Cf := (min_le_right _ _).trans (min_le_right _ _)
   have hc : 0 < c := lt_min (lt_min hβ hcf) (lt_min (lt_min hc₂ (by positivity)) (by positivity))
-  refine ⟨c, hc, fun n m hm j hj g t hg ht htc U hU A hA ↦ ?_⟩
-  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+  refine ⟨c, hc, fun n m _ j hj g t hg ht htc U hU A hA ↦ ?_⟩
+  have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R j (Nat.le_of_succ_le hj))
   -- the field of the fluctuation is `M^j U` moved by `O(t)`
   obtain ⟨B, hB, hBn, hmove⟩ := hmf hfit.L_eq (MinimiserConstants.Fits.two_mul_L_le (K := P.K) hfit)
@@ -193,7 +193,7 @@ theorem eventually_chainMovedMinimiser_critical [ConnectedSpace G.carrier] :
   refine ⟨c, hc, fun n m j hj g t hg ht htc U hU A hA ↦ ?_⟩
   have hm := P.admitsStep_chainScales n m
   obtain ⟨B, hB, -, hBc, hdata, hmove⟩ := hmv n m hm j hj g t hg ht htc U hU A hA
-  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+  have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R j (Nat.le_of_succ_le hj))
   have hW := (hreg (Nat.le_of_succ_le hj) hfit (by rw [hfit.L_eq]; exact hMc) P.twentySeven_le_R
     le_rfl hdata B hB hBc).1
@@ -240,7 +240,7 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
   refine ⟨B₆ * Cf, by positivity, c, hc, fun n m j hj g t hg ht htc U hU A hA ↦ ?_⟩
   have hm := P.admitsStep_chainScales n m
   obtain ⟨B, hB, hBn, hBc, hdata, hmove⟩ := hmv n m hm j hj g t hg ht htc U hU A hA
-  have hfit := P.fitsBlock_of_admitsStep hm (DomainSeq.torus (P.chainScales n m) P.e
+  have hfit := P.fitsBlock_chainScales (DomainSeq.torus (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R j (Nat.le_of_succ_le hj))
   obtain ⟨-, H, hH, hHb, w, hw⟩ := hbg (Nat.le_of_succ_le hj) hfit (by rw [hfit.L_eq]; exact hMc)
     P.twentySeven_le_R le_rfl hdata B hB hBc
@@ -389,13 +389,13 @@ theorem levelMinimiserField_eq_torusBackground (n m j : ℕ) (hj : j ≤ n)
 
 /-- **The minimal configuration of the data `e^{iB}` is a regular configuration of its level,
 for `B` near `0`** (Core, `thm:minimiser`(i), `def:minimal`, `def:regular-fields`,
-`lem:critical-membership`): on a torus of the chain which admits the step `n + 1`, at every level
+`lem:critical-membership`): on a torus of the chain, at every level
 `j + 1 ≤ n + 1`, for every regular constant `α > 0` and `B` near `0`, `U_{j+1}(e^{iB})` has the
 data `e^{iB}`, `M^{j+1} U_{j+1}(e^{iB}) = e^{iB}` (`eventually_fieldAverage_levelMinimiserField`),
 so that it is the minimal configuration of its data, and it lies in `𝔘(α)` of the level `j + 1`
 (`eventually_mem_regularFields_levelMinimiserField`). -/
-theorem eventually_mem_chainRegularLevel_expChart {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) {α : ℝ} (hα : 0 < α) :
+theorem eventually_mem_chainRegularLevel_expChart {n j : ℕ} (m : ℕ)
+    (hj : j ≤ n) {α : ℝ} (hα : 0 < α) :
     ∀ᶠ B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
         LieSpace G.lieInput_of_compactSpace in 𝓝 0,
       torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
@@ -406,7 +406,7 @@ theorem eventually_mem_chainRegularLevel_expChart {n m j : ℕ}
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v (j + 1) (Nat.succ_le_succ hj)
             (GField.expChart B)) = GField.expChart B := by
   filter_upwards [P.eventually_fieldAverage_levelMinimiserField hj,
-    P.eventually_mem_regularFields_levelMinimiserField hm hj hα] with B hW hreg
+    P.eventually_mem_regularFields_levelMinimiserField m hj hα] with B hW hreg
   rw [← P.levelMinimiserField_eq_torusBackground n m j hj]
   have hW' : fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (Nat.succ_le_succ hj)
       (P.levelMinimiserField n m j hj B) = GField.expChart B :=

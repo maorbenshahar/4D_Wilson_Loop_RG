@@ -138,8 +138,8 @@ read on them in two scales, with `k = n + 1` and `k = j + 1` steps, in the units
 
 The proof is the dilation covariance of the construction (`levelFunction_eq_comp`).  The minimiser
 is the same field in the two readings (`levelMinimiser_eq_cast`): it is identified by its
-uniqueness under the hypotheses of `thm:minimiser`, which the admissibility of the step gives on
-the torus of the step `n + 1` (`fitsBlock_of_admitsStep`).  The normalisation `Z^{(j)}` is the same
+uniqueness under the hypotheses of `thm:minimiser`, which hold on the torus of the step `n + 1`
+(`fitsBlock_chainScales`).  The normalisation `Z^{(j)}` is the same
 number (`Scales.IsDilation.gaussianNormalisation_cast`): the form `Δ^{(j)}` of Core `eq:unit-form`
 is of degree `0` under the dilation (`UnitFormData.IsDilation.unitForm_eq`), the pairing
 `Σ_c a_c⁴` against `(Q G_1 Q^*)^{-1} - 𝖺 ∼ a^{-2}` on `a_j^{-1} B`, the current term

@@ -216,14 +216,14 @@ theorem levelStepPoint_backgroundData (n m j : ℕ) (hj : j ≤ n)
   rfl
 
 /-- **For `B` near `0` the point of the step at the data `e^{iB}` is in the setting of a step**
-(Core, `def:step-setting`), at every level `j + 1 ≤ n + 1` of a torus of the chain which admits
-the step `n + 1`, for every bound `M_c ≤ L^e` and every constant `ε > 0` with `4 B₃ ε ≤ a^v_1`:
-`R ≥ 27` and the minimal orbit of the torus come from the setting (`fitsBlock_of_admitsStep`,
+(Core, `def:step-setting`), at every level `j + 1 ≤ n + 1` of a torus of the chain, for every bound
+`M_c ≤ L^e` and every constant `ε > 0` with `4 B₃ ε ≤ a^v_1`:
+`R ≥ 27` and the minimal orbit of the torus come from the setting (`fitsBlock_chainScales`,
 `IsMinimalOrbit.minimalOrbit_univ`), `Ω_{j+2} = ∅` from the torus sequence, and the data `e^{iB}`
 are regular with the constant `ε` for `B` near `0` (`Data.eventually_isRegularData_expLayer`).
 This is the reduction of the statements about `U_{j+1}(e^{iB})` to those about the steps. -/
-theorem eventually_isStepSetting_levelStepPoint {n m j : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) {Mc : ℕ}
+theorem eventually_isStepSetting_levelStepPoint {n j : ℕ} (m : ℕ)
+    (hj : j ≤ n) {Mc : ℕ}
     (hMc : Mc ≤ L ^ P.e) {ε : ℝ} (hε : 0 < ε) (h₄ : 4 * P.K.B₃ * ε ≤ P.K.a₁v) :
     ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace Mc := by
@@ -234,7 +234,7 @@ theorem eventually_isStepSetting_levelStepPoint {n m j : ℕ}
     { twentySeven_le_R := P.twentySeven_le_R
       blockSize_le := hMc
       Ω_eq_empty := DomainSeq.torus_Ω_of_lt (hp := Nat.succ_le_succ hj) (Nat.lt_succ_self _)
-      minimalOrbit := P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_of_admitsStep hm _)
+      minimalOrbit := P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales _)
       four_mul_le := h₄
       isRegularData := hB }
 
@@ -262,7 +262,7 @@ theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ} (hj 
     rw [max_eq_left hB₃.le]
     linarith
   exact ⟨ε, by nlinarith [P.K.one_le_B₃],
-    (P.eventually_isStepSetting_levelStepPoint (P.admitsStep_chainScales n m) hj hMc hε h₄).mono
+    (P.eventually_isStepSetting_levelStepPoint m hj hMc hε h₄).mono
       fun _ hB ↦ ⟨hB, h₉⟩⟩
 
 end ZeroCouplingSetting
@@ -304,11 +304,11 @@ theorem exists_eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpac
 
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, the average is real and `Γ = C^* Δ^{(j)} C` is
 positive definite**, in the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain
-which admits the step `n + 1` (`exists_eventually_isRealUnitAverage_posDef_levelMinimiser`; only
+(`exists_eventually_isRealUnitAverage_posDef_levelMinimiser`; only
 the condition `L^e ≥ M_c` of the regime is used). -/
 theorem eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
+      ∀ j (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
         IsRealUnitAverage G P.r (P.chainScales n m).L
             (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)).config
             (P.levelSets n m j hj).coarse ∧
@@ -317,7 +317,7 @@ theorem eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.car
             (P.levelSets n m j hj).starBonds).PosDef := by
   obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_levelMinimiser G L
   exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc,
-    fun P _ hMc n m _ ↦ h P hMc n m⟩
+    fun P _ hMc n m ↦ h P hMc n m⟩
 
 variable (G L) in
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, `Γ = C^* Δ^{(j)} C` is coercive with a constant
