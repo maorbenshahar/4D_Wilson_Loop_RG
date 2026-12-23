@@ -221,23 +221,34 @@ theorem fits {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (hle : eMc ≤ e) (hR : 0 < R
     (D : DomainSeq C.toScales e he R) : K.Fits D :=
   MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le hR hle D
 
-/-- **Where the plaquette test of a cube is finite, its minimal configuration in the axial gauge is
-defined** (Core, `def:cube-minimiser`(ii)), for every transport rule: the data are regular
-(`isRegularCubeData_of_cubeTest_ne_top`), so that `thm:minimiser` with `lem:axial-representative`
-applies (`IsMinimalOrbit.minimiserHyp_cubeSeq`). -/
-theorem isAxialMinimiserDefined_of_test_ne_top (𝔱 : TransportRule G C.toScales) {j : ℕ}
-    {hj : j ≤ C.k} {c : (C.s j hj).Idx} {V : GField G (C.cellNum j)}
-    (h : H.cubeTest.test j hj c V ≠ ⊤) :
+/-- **Where the data of a cube are regular, its minimal configuration in the axial gauge is
+defined** (Core, `def:cube-minimiser`(ii)), for every transport rule: `thm:minimiser` with
+`lem:axial-representative` applies (`IsMinimalOrbit.minimiserHyp_cubeSeq`). -/
+theorem isAxialMinimiserDefined_of_isRegularData (𝔱 : TransportRule G C.toScales) {j : ℕ}
+    {hj : j ≤ C.k} {c : (C.s j hj).Idx} {V : Data G C.toScales}
+    (hreg : IsRegularData H.cubeTest.hr
+      (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c) (cubeSupport C j hj c 4) V
+      H.cubeTest.a₁v) :
     IsAxialMinimiserDefined H.cubeTest.hr
       (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c) (cubeSupport C j hj c 4)
-      H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v (cubeData C H.cubeTest.hr j hj V) := by
-  have hreg := (isRegularCubeData_of_cubeTest_ne_top h).1
+      H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v V := by
   revert hreg
   rw [hS.cubeTest_eq]
   intro hreg
   have hH := hS.isMinimalOrbit.minimiserHyp_cubeSeq (heMc := hS.eMc_le_mT) hS.L_eq
     hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c
   exact (isAxialMinimiserDefined_iff_isRegularData hH.toMinimiserUniquenessHyp).2 hreg
+
+/-- **Where the plaquette test of a cube is finite, its minimal configuration in the axial gauge is
+defined** (Core, `def:cube-minimiser`(ii)), for every transport rule: the data are regular
+(`isRegularCubeData_of_cubeTest_ne_top`, `isAxialMinimiserDefined_of_isRegularData`). -/
+theorem isAxialMinimiserDefined_of_test_ne_top (𝔱 : TransportRule G C.toScales) {j : ℕ}
+    {hj : j ≤ C.k} {c : (C.s j hj).Idx} {V : GField G (C.cellNum j)}
+    (h : H.cubeTest.test j hj c V ≠ ⊤) :
+    IsAxialMinimiserDefined H.cubeTest.hr
+      (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c) (cubeSupport C j hj c 4)
+      H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v (cubeData C H.cubeTest.hr j hj V) :=
+  hS.isAxialMinimiserDefined_of_isRegularData 𝔱 (isRegularCubeData_of_cubeTest_ne_top h).1
 
 /-- **The plaquette test of a cube, where it is finite, is the plaquette value of its minimal
 configuration in the axial gauge** (Core, `eq:plaquette-test`):
