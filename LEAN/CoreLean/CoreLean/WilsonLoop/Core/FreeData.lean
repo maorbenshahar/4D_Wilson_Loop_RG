@@ -570,7 +570,7 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
       K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧ K.IsCriticalClosedConstants hr hG eMc c₉ := by
   -- Match the critical extensions on the entry bonds and compare them (lem:box-gauges(ii)).
   have _ := @GField.existsUnique_gauge_eq_on_boxEntry
-  have _ := @GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry_le_four_mul_sq
+  have _ := @GField.hsDist_gauge_le_four_mul_sq_of_boxEntry
   sorry
 
 /-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of

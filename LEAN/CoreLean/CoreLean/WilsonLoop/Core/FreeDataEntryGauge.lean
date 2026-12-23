@@ -97,7 +97,7 @@ theorem existsUnique_smul_eq_on_entryBonds {Λ : Finset (Site S.size)}
     GaugeTransform.mem_trivialOff.1 u.2
   have hen := eq_on_entryBonds_iff.1 hu
   rw [hbox] at hp hgu hen
-  exact GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry_le_four_mul_sq hℓm
+  exact GField.hsDist_gauge_le_four_mul_sq_of_boxEntry hℓm
     (fun μ ↦ Nat.cast_le.mpr (hℓ μ)) hoff hp hgu hen ((hb b).1 h)
 
 end Scales

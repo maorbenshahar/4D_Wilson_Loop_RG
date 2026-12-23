@@ -13,10 +13,10 @@ import CoreLean.WilsonLoop.GaugeGroup.HSDist
 
 * `GField.existsUnique_gauge_eq_on_boxEntry` proves the existence and uniqueness part of
   `lem:box-gauges`(ii) in any direction, without plaquette bounds or agreement off the box.
-* `GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry` bounds the discrepancy on every bond
+* `GField.hsDist_gauge_le_of_boxEntry` bounds the discrepancy on every bond
   meeting the box by `2ℓ(ℓ + 1)ε`.
-* `GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry_le_four_mul_sq` gives the resulting
-  `4ℓ²ε` estimate used in Core `lem:box-gauges`(ii).
+* `GField.hsDist_gauge_le_four_mul_sq_of_boxEntry` gives the `4ℓ²ε` estimate of
+  Core `lem:box-gauges`(ii).
 
 ## Implementation notes
 
@@ -260,7 +260,7 @@ open BoxEntry in
 on every bond with both ends outside the box. For the unique gauge `u` matching them on
 the entry bonds in direction `0`, the discrepancy on each bond meeting the box is at most
 `2ℓ(ℓ + 1)ε`. Only plaquettes in planes `0μ` with a corner in the box need to be small. -/
-theorem GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry :
+theorem GField.hsDist_gauge_le_of_boxEntry :
     GaugeGroup.hsDist (V.gauge u ν x) (V' ν x) ≤ 2 * ℓ * (ℓ + 1) * ε := by
   obtain ⟨h1, hε⟩ := one_le_side_and_nonneg hℓ hp hb
   have hoff' : ∀ μ y, y ∉ Cubes.box x₀ ℓv → y + unit m μ ∉ Cubes.box x₀ ℓv →
@@ -280,10 +280,10 @@ theorem GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry :
     · exact le_add_of_nonneg_of_le (by positivity) le_rfl
 
 /-- The `4ℓ²ε` bound of Core `lem:box-gauges`(ii) on all bonds meeting the box. -/
-theorem GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry_le_four_mul_sq :
+theorem GField.hsDist_gauge_le_four_mul_sq_of_boxEntry :
     GaugeGroup.hsDist (V.gauge u ν x) (V' ν x) ≤ 4 * ℓ ^ 2 * ε := by
   obtain ⟨h1, hε⟩ := BoxEntry.one_le_side_and_nonneg hℓ hp hb
-  refine (GField.hs_gauge_mul_inv_sub_one_le_of_boxEntry hℓm hℓ hoff hp hu hen hb).trans ?_
+  refine (GField.hsDist_gauge_le_of_boxEntry hℓm hℓ hoff hp hu hen hb).trans ?_
   calc
     _ ≤ 2 * ℓ * (ℓ + ℓ) * ε := by gcongr
     _ = 4 * ℓ ^ 2 * ε := by ring
