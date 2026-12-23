@@ -169,18 +169,11 @@ private theorem dataAction_of_inner
       b.2 ∉ bondsOf (S.ef ⁻¹' Ω) b.1)
     {X : Rows} (hp : piF1 hG (S.ef ⁻¹' Ω) (φ X) = φ X) :
     dataAction W U φ X = action (expMul (aC S) (φ X) U) - action U := by
-  classical
-  simp only [dataAction, supportActionC, plaquetteAction, action, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun i _ ↦
-    Finset.sum_congr rfl fun j _ ↦ ?_
-  by_cases hi : PlaqIn W i j x
-  · simp [hi]
-  have hh := support_plaq_local S (expMul (aC S) (φ X) U) U i j x fun b hb ↦ by
-    have h₀ : φ X b.1 b.2 = 0 := by
-      rw [← hp]
-      simp [piF1, hW i j x hi b hb]
-    simp [expMul, h₀]
-  simp [hi, actionTerm, hh]
+  refine supportActionC_sub_of_eq_off _ _ fun i j x hi b hb ↦ ?_
+  have h₀ : φ X b.1 b.2 = 0 := by
+    rw [← hp]
+    simp [piF1, hW i j x hi b hb]
+  simp [expMul, h₀]
 
 /-- **Expansion along a data line** (Core `lem:data-action`(iii), `eq:data-expansion`)
 from the supported slice. The condition on the plaquettes says that every plaquette
@@ -341,7 +334,6 @@ theorem constraintField_single_layer {j : ℕ} {X : Rows}
     (V : LBond S → Matˣ) (c : LBond S) (hc : c.scale ≠ j + 1) :
     constraintField S .mean (retainedBackgroundMovedData V X) V c =
       (sp S.L S.k j)⁻¹ • X c := by
-  have he : expU (0 : Mat) = 1 := Units.ext (by simp)
   have hm (y) : constraintFactor S .mean (retainedBackgroundMovedData V X) V c.scale y = 1 := by
     generalize c.scale = n at hc ⊢
     cases n with
@@ -350,8 +342,8 @@ theorem constraintField_single_layer {j : ℕ} {X : Rows}
       have hl : layerConfig S (retainedBackgroundMovedData V X) n = layerConfig S V n := by
         apply layerConfig_congr_of_layer
         intro b hb
-        simp [retainedBackgroundMovedData, hX b (by omega), he]
-      simp [constraintFactor, hl, expMeanLog, he, LogM_one]
+        simp [retainedBackgroundMovedData, hX b (by omega)]
+      simp [constraintFactor, hl, expMeanLog, LogM_one]
   have hlog : ‖Complex.I • X c‖ < Real.log 2 := by
     rw [norm_smul, Complex.norm_I, one_mul]
     exact (norm_le_pi_norm X c).trans_lt hx
@@ -383,7 +375,6 @@ private theorem next_factor {j : ℕ} {δ : Rows} (c : LBond S) (ho : c.val.2.1 
   set v := ofs z (offP (hS S) p)
   let Y (t : ℝ) := Complex.I • (t • X)
   let g (u : Site (nn (hS S) S.mT S.k j)) : Matˣ := if u = v then expU (Y t) else 1
-  have he : expU (0 : Mat) = 1 := Units.ext (by simp)
   have hbase : layerConfig S (1 : LBond S → Matˣ) j = oneC := by
     exact layerConfig_one S j
   have hmove : layerConfig S (retainedBackgroundMovedData 1 (t • δ)) j = oneC.gauge g := by
@@ -393,12 +384,13 @@ private theorem next_factor {j : ℕ} {δ : Rows} (c : LBond S) (ho : c.val.2.1 
     · by_cases h : IsLayerBond S (j, levelPoint S j u, i)
       · simp only [layerConfig, dite_eq_left h, retainedBackgroundMovedData]
         exact mul_one _
-      · simp [layerConfig, h, he]
+      · simp [layerConfig, h]
     rw [hgrad]
     simp only [Config.gauge, g, oneC, Y]
     split <;> split <;>
       simp only [sub_self, sub_zero, zero_sub, smul_zero, smul_neg,
-        RetainedSmallField.expU_neg, he, mul_one, _root_.inv_one, one_mul, mul_inv_cancel]
+        RetainedSmallField.expU_neg, CoreLean.expU_zero, mul_one, _root_.inv_one, one_mul,
+        mul_inv_cancel]
   have hd : BlockTransportGaugeDomain .mean (oneC (N := N)) g z (hS S) :=
     ⟨fun A ↦ by simp [g, hz]; linarith [norm_nonneg A],
      fun x i ↦ by rw [WalkFamilies.expsG_oneC]; simp⟩
@@ -436,7 +428,7 @@ of period `2 · 5⁵`, with the bond from `-13 e₀` to `-12 e₀`. The vertex
 `v = -13 e₀ + e₁/5` lies in the exterior block with all its neighbours in `Γ₀`,
 so one can take the gradient of a scalar potential there for `U(1)`. -/
 theorem constraintField_next_layer_ne_zero {j : ℕ} {δ : Rows}
-    (hδ : IsDataActionDirection G Ω j δ) (c : LBond S) (hc : c.scale = j + 1)
+    (hδ : ∀ c, c.scale ≠ j → δ c = 0) (c : LBond S) (hc : c.scale = j + 1)
     (ho : c.val.2.1 ∉ S.Ω (j + 1)) (hi : S.bend (j + 1) c.val.2.1 c.val.2.2 ∈ S.Ω (j + 1))
     (p : Pts (hS S)) {X : Mat} (hX : X ≠ 0) :
     ∀ {z v : Site (nn (hS S) S.mT S.k j)},
@@ -456,14 +448,13 @@ theorem constraintField_next_layer_ne_zero {j : ℕ} {δ : Rows}
   intro ht₀
   rw [smul_neg, smul_comm t Complex.I] at ht
   rw [smul_comm t a, smul_comm t Complex.I] at ha
-  have he : expU (0 : Mat) = 1 := Units.ext (by simp)
   have hm := next_factor c ho p X hcentre hsite hz hgrad (show j < S.k by
     have : c.scale ≤ S.k := c.2.1
     omega) t ht
-  have hzero : δ c = 0 := by_contra fun h ↦ by have := (hδ.2 c h).1; omega
+  have hzero : δ c = 0 := hδ c (by omega)
   have hmov : retainedBackgroundMovedData 1 (t • δ) c = 1 := by
     change expU (Complex.I • (t • δ c)) * (1 : Matˣ) = 1
-    rw [hzero, smul_zero, smul_zero, he, mul_one]
+    rw [hzero, smul_zero, smul_zero, CoreLean.expU_zero, mul_one]
   rw [constraintField, hc, hm, hmov]
   change _ • LogM (((_ : Matˣ) * _ * _ * (1 : Matˣ)⁻¹ : Matˣ) : Mat) ≠ 0
   simp only [constraintFactor, ite_eq_left hi, RetainedSmallField.expU_neg, inv_inv,
@@ -477,21 +468,19 @@ theorem constraintField_next_layer_ne_zero {j : ℕ} {δ : Rows}
 /-- With no variation in exterior endpoint blocks the constraint is linear on
 every row, including the next layer (Core `eq:constraint-field`). -/
 theorem constraintField_of_vanishesOnNextBlocks {j : ℕ} {δ : Rows}
-    (hδ : IsDataActionDirection G Ω j δ) (hb : VanishesOnNextBlocks j δ) (V : LBond S → Matˣ) :
+    (hδ : ∀ c, c.scale ≠ j → δ c = 0) (hb : VanishesOnNextBlocks j δ) (V : LBond S → Matˣ) :
     ∀ᶠ t : ℝ in 𝓝 0, constraintField S .mean (retainedBackgroundMovedData V (t • δ)) V =
       t • ((sp S.L S.k j)⁻¹ • δ) := by
   have ht : ContinuousAt (fun t : ℝ ↦ ‖t • δ‖) 0 := by fun_prop
   filter_upwards [ht.eventually (gt_mem_nhds (a := Real.log 2)
     (by simpa using Real.log_pos (by norm_num : (1 : ℝ) < 2)))] with t hsmall
   have hs (c : LBond S) (hc : c.scale ≠ j) : (t • δ) c = 0 := by
-    have hz : δ c = 0 := by_contra fun h ↦ hc (hδ.2 c h).1
-    simp [hz]
+    simp [hδ c hc]
   rw [smul_comm]
   funext c
   by_cases hc : c.scale = j + 1
   · have hsize := RetainedInteriorAveragesStep.level_size S
       (show j < S.k from by have : c.scale ≤ S.k := c.2.1; omega)
-    have he : expU (0 : Mat) = 1 := Units.ext (by simp)
     have hm (y) (hy : y = c.val.2.1 ∨ y = S.bend (j + 1) c.val.2.1 c.val.2.2) :
         constraintFactor S .mean (retainedBackgroundMovedData V (t • δ)) V (j + 1) y = 1 := by
       by_cases hi : y ∈ S.Ω (j + 1)
@@ -508,19 +497,19 @@ theorem constraintField_of_vanishesOnNextBlocks {j : ℕ} {δ : Rows}
               change t • δ ⟨_, h⟩ = 0
               rw [hb c hc y hy hi i u hu hv h, smul_zero]
             change expU (Complex.I • (t • δ) ⟨_, h⟩) * V ⟨_, h⟩ = V ⟨_, h⟩
-            rw [hz, smul_zero, he, one_mul]
+            rw [hz, smul_zero, CoreLean.expU_zero, one_mul]
         · rfl
       unfold z at hl
       simp only [constraintFactor, ite_eq_right hi, hl, mul_inv_cancel]
-      simp [expMeanLog, LogM_one, he]
+      simp [expMeanLog, LogM_one]
     rw [constraintField, hc, hm _ (.inl rfl), hm _ (.inr rfl), Pi.smul_apply,
       retainedBackgroundMovedData, hs c (by omega)]
-    simp [he, LogM_one]
+    simp [LogM_one]
   · exact constraintField_single_layer hs hsmall V c hc
 
 /-- Core `eq:constraint-field` on the last layer, as used in the minimal sequence in
 `lem:free-hessian`. Here there is no following layer. -/
-theorem constraintField_top_layer {δ : Rows} (hδ : IsDataActionDirection G Ω S.k δ)
+theorem constraintField_top_layer {δ : Rows} (hδ : ∀ c, c.scale ≠ S.k → δ c = 0)
     (V : LBond S → Matˣ) :
     ∀ᶠ t : ℝ in 𝓝 0, constraintField S .mean (retainedBackgroundMovedData V (t • δ)) V =
       t • ((sp S.L S.k S.k)⁻¹ • δ) :=
@@ -550,8 +539,10 @@ theorem DataActionSlices.expansionOn {Ccf : ℝ} {V : LBond S → Matˣ}
       simp [hzero c hc.2]
   unfold φ W at heq
   simp only [dataAction, heq]
-  exact dataAction_expansion (h.2 δ hδ.1 hzero) (constraintField_of_vanishesOnNextBlocks hδ hb V)
-    (off_inner he) hμ hs
+  have hlayer (c : LBond S) (hc : c.scale ≠ j) : δ c = 0 :=
+    by_contra fun hn ↦ hc (hδ.2 c hn).1
+  exact dataAction_expansion (h.2 δ hδ.1 hzero)
+    (constraintField_of_vanishesOnNextBlocks hlayer hb V) (off_inner he) hμ hs
 
 /-! ### Uniform choice of the chart -/
 
