@@ -302,6 +302,13 @@ theorem IsHistoryRegularConstants.exists_of_le {O : OldTestsConstants}
   intro PC S 𝔇 hK he hO hR hn
   exact h S 𝔇 hK he hO hR { hn with aStar_le := fun n hₙ ↦ (hn.aStar_le n hₙ).trans hle }
 
+/-- A smaller threshold serves too (`IsLocalisedBackgroundConstants.withACirc`). -/
+theorem IsHistoryThreshold.of_le {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {eMc : ℕ} {a a' : ℝ} (h : K.IsHistoryThreshold hr hG eMc a) (ha' : 0 < a')
+    (hle : a' ≤ a) : K.IsHistoryThreshold hr hG eMc a' := by
+  obtain ⟨h₁, B, hB, rfl⟩ := h
+  exact ⟨hle.trans h₁, _, hB.withACirc ha' hle, rfl⟩
+
 /-- Choose `a_∘` before the numbers of `lem:old-tests`, for both `lem:localised-background` and
 `prop:history-regular` (Core `eq:a-star`). For a given `M_c` the existence of any admissible
 old-test numbers supplies localised background estimates. Take a common smaller threshold
