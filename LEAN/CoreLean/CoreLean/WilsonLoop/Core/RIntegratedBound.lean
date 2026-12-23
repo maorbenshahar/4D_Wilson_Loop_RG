@@ -11,8 +11,9 @@ term `rCoreTerm` of `Core/RIntegratedCoreTerm.lean`.  If the integrand of `τ_t`
 tests of a fresh density (`CoreTerm.HasFreshTests`), the new integrand is dominated by the new test
 function `χ_n(Ω'_n)` ("`Φ` is bounded" at the next order, `def:density`(iv)).  The new integrand
 contains the densities `w^r_X/𝒩^r_X` of the boxes of the first class, which are bounded only at the
-fields of `prop:box-denominator` (`Label.HasBoxDensityBound`, `exists_hasBoxDensityBound`); where
-the old integrand and the factors `Π^Θ_X` do not vanish, the new field is such a field.
+fields of `prop:box-denominator` (`Label.HasBoxDensityBound`,
+`MinimiserConstants.HasBoxDensityThresholds`); where the old integrand and the factors `Π^Θ_X` do
+not vanish, the new field is such a field.
 
 ## Main statements
 
