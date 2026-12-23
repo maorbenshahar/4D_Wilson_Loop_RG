@@ -68,9 +68,10 @@ bonds):
   term at `0` is `0` (`levelReFormOperatorAt_unitFormCurrent_one`).
 * `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormGauge`: the fibre symbol of the
   gauge-fixing term at `0`, `σ(p)^* σ(p)` with the symbol `σ` of the gauge-fixing map.
-* `ZeroCouplingSetting.eventually_isLevelFormContDiff_unitFormBlock`,
-  `_unitFormCurrent`, `isLevelFormContDiff_unitFormGauge`. The bare operators of all three terms
-  are analytic at `0` on every torus.
+* `ZeroCouplingSetting.isLevelFormContDiff_unitFormBlock`, `_unitFormCurrent`, `_unitFormGauge`.
+  The bare operators of all three terms are analytic and hence of class `C²` at `0` for every
+  setting on every torus. The first two give `eventually_isLevelFormContDiff_unitFormBlock`
+  and `eventually_isLevelFormContDiff_unitFormCurrent` in the regime.
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
   `_unitFormGauge`, `_unitFormSum`, `_unitForm`: the three terms, `β` and `Δ`.
 
@@ -470,22 +471,32 @@ theorem IsLevelBlochForm.flip (h : P.IsLevelBlochForm β) :
 /-- **The bare operators of the first term `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` are of class `C²` at `0`**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii); Supplement `S-prop:current-terms`(c)).
 
-On every torus this follows from analyticity at the current of the configuration
-(`analyticAt_bareMapFamily_unitFormBlock`). -/
+For every setting and on every torus this follows from analyticity at the current of the
+configuration (`analyticAt_bareMapFamily_unitFormBlock`). -/
+theorem isLevelFormContDiff_unitFormBlock (P : ZeroCouplingSetting G L) :
+    P.IsLevelFormContDiff (unitFormBlock G.lieInput_of_compactSpace) := fun n j ↦
+  .of_forall fun m ↦ (P.analyticAt_bareMapFamily_unitFormBlock n m j j.is_le).contDiffAt
+
+/-- The bare operator of the block term is of class `C²` at `0` in the regime
+(Core `eq:unit-form`, `thm:unit-lattice`(iii)). -/
 theorem eventually_isLevelFormContDiff_unitFormBlock [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormBlock G.lieInput_of_compactSpace) :=
-  .of_forall fun P n j ↦ .of_forall fun m ↦
-    (P.analyticAt_bareMapFamily_unitFormBlock n m j j.is_le).contDiffAt
+  .of_forall fun P ↦ P.isLevelFormContDiff_unitFormBlock
 
 /-- **The bare operators of the second term `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` are of class `C²` at `0`**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii); Supplement `S-prop:current-terms`).
 
-On every torus this follows from analyticity at the current of the configuration
-(`analyticAt_bareMapFamily_unitFormCurrent`). -/
+For every setting and on every torus this follows from analyticity at the current of the
+configuration (`analyticAt_bareMapFamily_unitFormCurrent`). -/
+theorem isLevelFormContDiff_unitFormCurrent (P : ZeroCouplingSetting G L) :
+    P.IsLevelFormContDiff (unitFormCurrent G.lieInput_of_compactSpace) := fun n j ↦
+  .of_forall fun m ↦ (P.analyticAt_bareMapFamily_unitFormCurrent n m j j.is_le).contDiffAt
+
+/-- The bare operator of the current term is of class `C²` at `0` in the regime
+(Core `eq:unit-form`, `thm:unit-lattice`(iii)). -/
 theorem eventually_isLevelFormContDiff_unitFormCurrent [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormCurrent G.lieInput_of_compactSpace) :=
-  .of_forall fun P n j ↦ .of_forall fun m ↦
-    (P.analyticAt_bareMapFamily_unitFormCurrent n m j j.is_le).contDiffAt
+  .of_forall fun P ↦ P.isLevelFormContDiff_unitFormCurrent
 
 /-- **The bare operators of the gauge-fixing term `𝐆^{(2)}` are analytic, hence of class `C²`, at
 `0`** (Core `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), `lem:group-mean`), for every setting
