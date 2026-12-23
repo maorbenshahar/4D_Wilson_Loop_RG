@@ -7,6 +7,8 @@ import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
+import CoreLean.WilsonLoop.Core.BoxWeightDistance
+import CoreLean.WilsonLoop.Core.BoxWeightSplitting
 import CoreLean.WilsonLoop.Core.FreeHessianComparison
 import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
@@ -386,6 +388,14 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
             Cd * (S.M : ℝ) ^ 5 := by
   -- Expand at the background V^r_Λ.
   have _ := @Label.DenominatorHyp.hasBoxBackground
+  -- “The exponent”: split on X, then use the chart representatives up to gauge.
+  have _ := @Label.boxWeightAction_eq_freeAction_sub
+  have _ := @Label.ofReal_boxWeightAction_sub
+  -- Both terms continue analytically, and Φ is the function of `eq:data-action`.
+  have _ := @analyticOnNhd_plaquetteActionOn.{0}
+  have _ := @RetainedVariational.dataAction_eq_plaquetteActionOn_sub
+  -- The boundary correction is supported at least 7 M R_n a_n from the free bonds.
+  have _ := @Label.IsSmallOld.le_dinf_of_mem_boxFreeBonds
   -- The unweighted action has no linear term there, by prop:box-background(iii).
   have _ := @Label.hasFDerivAt_freeAction_boxChartField
   have _ := @Label.hasDerivAt_freeAction_boxChartField
