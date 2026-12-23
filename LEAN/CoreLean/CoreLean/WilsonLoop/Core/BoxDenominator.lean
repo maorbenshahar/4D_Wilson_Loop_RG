@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxHessianBounds
 import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxSlice
+import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.FreeDataRegion
 
 /-!

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoxDenominator
+import CoreLean.WilsonLoop.Core.FreeDataExistence
 import CoreLean.WilsonLoop.Core.ROperationOrder
 
 /-!
