@@ -219,6 +219,7 @@ import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainAtMomentum
 import CoreLean.WilsonLoop.Core.ChainAverageStencil
+import CoreLean.WilsonLoop.Core.ChainGaugeParameter
 import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
@@ -568,6 +569,7 @@ import CoreLean.WilsonLoop.Core.LabelShift
 import CoreLean.WilsonLoop.Core.LabelValue
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LandauConfigLine
+import CoreLean.WilsonLoop.Core.LandauConstrainedMinimiser
 import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
 import CoreLean.WilsonLoop.Core.LandauConstraintMap
 import CoreLean.WilsonLoop.Core.LandauCriticalFieldDilation
@@ -1771,6 +1773,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiFunLeft
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiNatural
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
@@ -1928,6 +1931,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ConstrainedMinimiser
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
@@ -1937,6 +1941,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Invariants
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsotypicSum
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHomStarProjection
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ProdSndMap
