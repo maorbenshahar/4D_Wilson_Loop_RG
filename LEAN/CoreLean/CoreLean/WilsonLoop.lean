@@ -1263,6 +1263,7 @@ import CoreLean.WilsonLoop.Core.WindowLevelLift
 import CoreLean.WilsonLoop.Core.WindowLevelOmitted
 import CoreLean.WilsonLoop.Core.WindowLift
 import CoreLean.WilsonLoop.Core.WindowLimit
+import CoreLean.WilsonLoop.Core.WindowLoopTrace
 import CoreLean.WilsonLoop.Core.WordExpansionOrderZero
 import CoreLean.WilsonLoop.Core.WordExpansionStep
 import CoreLean.WilsonLoop.Core.WordGauge
@@ -1695,6 +1696,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochPairOperators
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrictBlock
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
