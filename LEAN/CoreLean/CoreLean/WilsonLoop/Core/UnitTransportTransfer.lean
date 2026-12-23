@@ -1,6 +1,7 @@
+import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
+import CoreLean.WilsonLoop.Core.LieCCompression
 import CoreLean.WilsonLoop.Core.UnitAverageTransfer
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
-import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 
 /-!
 # The linear parts of the transports are one function for all positions and all tori
@@ -20,6 +21,8 @@ of `y` and `y'`, `B̃(y, x)` is the value at `y'` of the form transported to the
 
 * `unitTransportOneFormula N L x`: the linear part of the transport to `x` at `U = 1`, as a
   function of the values of the form at the integer offsets of the box.
+* `gaugeFixingOneFormula hG L x`: its compression to `𝔤^c`, the formula of the gauge-fixing map
+  `A(1)` (`coe_gaugeFixingOneFormula_apply`, `dependsOn_gaugeFixingOneFormula`).
 
 ## Main statements
 
@@ -41,9 +44,13 @@ namespace CoreLean.WilsonLoop
 
 open RelativeAverage LatticePaths AxialReference BlockPaths
 
-variable {N : ℕ} {m m' L : ℕ} [NeZero (L * m)] [NeZero (L * m')]
+variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+section Transfer
+
+variable {m m' L : ℕ} [NeZero (L * m)] [NeZero (L * m')]
 
 /-- **`B ↦ B̃(y, x)` is one function of the configuration and the form on the box of `L y`**
 (Core `def:unit-form`(i), `prop:relative-average`(viii)): for odd `L`, on two tori of at least two
@@ -88,9 +95,8 @@ def unitTransportOneFormula (x : blockPts L) : (Fin 4 × (Fin 4 → ℤ) → Mat
 omit [NeZero L] in
 /-- The formula reads only the box `[-L/2, 3L/2]⁴` (`RelativeAverage.InR`). -/
 theorem dependsOn_unitTransportOneFormula (x : blockPts L) :
-    DependsOn (unitTransportOneFormula N L x) {b | InR (L / 2) b.2} := fun _ _ h ↦
-  congrArg (unitTransportLin L (1 : Config N (L * 2)) 0 x)
-    (dependsOn_offsetForm (L / 2) (0 : Site (L * 2)) h)
+    DependsOn (unitTransportOneFormula N L x) {b | InR (L / 2) b.2} :=
+  dependsOn_comp_offsetForm _ (L / 2) (0 : Site (L * 2))
 
 omit [NeZero (L * m')] in
 /-- **At `U = 1`, `B̃(y, x)` is the formula at the values of `B` read from `L y`** (Core
@@ -102,7 +108,43 @@ theorem unitTransportLin_one_apply_eq_formula (hL : Odd L) (hm : 2 ≤ m) (B : F
       unitTransportOneFormula N L x fun b ↦
         B b.1 (scaleSite L y + fun σ ↦ (b.2 σ : ZMod (L * m))) := by
   rw [unitTransportLin_apply_eq_of_forall_inR (V' := (1 : Config N (L * 2))) (y' := 0) hL hm
-    le_rfl (fun _ _ _ ↦ rfl) x B, scaleSite_zero]
+    le_rfl (fun _ _ _ ↦ rfl) x B, scaleSite_zero, boxTransport_eq_offsetForm]
   rfl
+
+end Transfer
+
+/-! ### The formula of the gauge-fixing map at `U = 1` -/
+
+section GaugeFixing
+
+open GaugeGroup GaugeGroup.LieSpace
+
+variable {G : GaugeGroup N} (hG : G.LieInput) {L : ℕ}
+
+variable (L) in
+/-- **The formula of the gauge-fixing map at `U = 1`** (Core `def:unit-form`(i)) at a point `x` of
+a block, in the values of a `𝔤^c`-valued form at the integer offsets of the box from the image `L y`
+of a site: the compression to `𝔤^c` of the formula of the transport to `x`
+(`unitTransportOneFormula`). -/
+def gaugeFixingOneFormula (x : blockPts L) :
+    (Fin 4 × (Fin 4 → ℤ) → G.lieCSubmodule hG) →ₗ[ℂ] G.lieCSubmodule hG :=
+  LinearMap.proj () ∘ₗ
+    compressLieC hG (LinearMap.pi fun _ : Unit ↦ unitTransportOneFormula N L x)
+
+/-- The value of the formula: the projection to `𝔤^c` of the formula of the transport. -/
+theorem coe_gaugeFixingOneFormula_apply (x : blockPts L)
+    (F : Fin 4 × (Fin 4 → ℤ) → G.lieCSubmodule hG) :
+    (gaugeFixingOneFormula hG L x F : Mat) =
+      piProj hG (unitTransportOneFormula N L x fun b ↦ F b) :=
+  rfl
+
+/-- **The formula reads the box `[-L/2, 3L/2]⁴` only** (`dependsOn_unitTransportOneFormula`). -/
+theorem dependsOn_gaugeFixingOneFormula (x : blockPts L) :
+    DependsOn (gaugeFixingOneFormula hG L x) {b | InR (L / 2) b.2} :=
+  fun F F' h ↦ Subtype.ext <| by
+    rw [coe_gaugeFixingOneFormula_apply, coe_gaugeFixingOneFormula_apply,
+      dependsOn_unitTransportOneFormula x fun b hb ↦ congrArg Subtype.val (h b hb)]
+
+end GaugeFixing
 
 end CoreLean.WilsonLoop

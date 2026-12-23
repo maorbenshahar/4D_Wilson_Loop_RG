@@ -196,9 +196,11 @@ points `p` of the torus of side `2R + 1` at their signed representatives `p̃`
 `(i, p̃)` only, followed by a pull-back along `g` (e.g. a decimation).  The shifts and the
 coefficients do not depend on the torus `(ℤ/n)^4`.
 
-It serves the symbol of `C(1) = 1 - L³ ι_{b₀} L Q̃(1)`
-(`exists_hasFibreSymbol_extend_bondProj_levelUnitData_one`), through the fibre symbols of a
-stencil followed by a decimation (`exists_hasFibreSymbol_funLeft_comp_stencilOp`). -/
+It serves the fibre symbols of the operators given by one local formula
+(`exists_hasFibreSymbol_of_apply_eq_formula`), through those of a stencil followed by a decimation
+(`exists_hasFibreSymbol_funLeft_comp_stencilOp`): the symbols of `C(1) = 1 - L³ ι_{b₀} L Q̃(1)`
+(`exists_hasFibreSymbol_extend_bondProj_levelUnitData_one`) and of the gauge-fixing map `A(1)`
+(`exists_hasFibreSymbol_extend_levelGaugeFixingMapOne`). -/
 theorem eq_funLeft_comp_stencilOp_of_dependsOn {R : ℕ}
     {G : ι' → (ι × (Fin 4 → ℤ) → V) →ₗ[𝕜] W} (hG : ∀ i', DependsOn (G i') (offsetBox ι R))
     {n : ℕ} (g : Y → ι' × Site n) {T : (ι × Site n → V) →ₗ[𝕜] (Y → W)}

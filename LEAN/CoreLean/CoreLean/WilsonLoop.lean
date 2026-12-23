@@ -579,7 +579,6 @@ import CoreLean.WilsonLoop.Core.LevelLiftField
 import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
-import CoreLean.WilsonLoop.Core.LevelLocalFormulaSymbol
 import CoreLean.WilsonLoop.Core.LevelLogCoordinates
 import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
@@ -635,6 +634,7 @@ import CoreLean.WilsonLoop.Core.LocalDensity
 import CoreLean.WilsonLoop.Core.LocalDeviationTest
 import CoreLean.WilsonLoop.Core.LocalFactor
 import CoreLean.WilsonLoop.Core.LocalFamilyChain
+import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
 import CoreLean.WilsonLoop.Core.LocalRegularTerms
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisationAdmissible

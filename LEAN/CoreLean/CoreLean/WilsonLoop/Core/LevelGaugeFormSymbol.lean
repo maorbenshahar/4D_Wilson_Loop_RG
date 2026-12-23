@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 import CoreLean.WilsonLoop.Core.LevelFormOperators
-import CoreLean.WilsonLoop.Core.LevelLocalFormulaSymbol
-import CoreLean.WilsonLoop.Core.LieCCompression
+import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
 import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 import CoreLean.WilsonLoop.Core.UnitTransportTransfer
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
@@ -30,13 +29,11 @@ translation of the sites by `ψ a` (`unitTransportLin_pullback_translation`).  S
 The symbol `σ` of `A(1)`: at `U = 1` the value of `A(1)` at a pair `(x, y)` is one formula of the
 values of the form at the integer offsets of the box from `L y`, the same on every torus
 (`unitTransportLin_one_apply_eq_formula`, `extendHom_levelGaugeFixingMapOne_apply`), so `A(1)` is a
-decimated stencil (`exists_hasFibreSymbol_of_dependsOn`).
+decimated stencil (`exists_hasFibreSymbol_of_apply_eq_formula`).
 
 ## Main definitions
 
 * `ZeroCouplingSetting.levelGaugeFixingMapOne`: the gauge-fixing map of the level `j` at `U = 1`.
-* `gaugeFixingOneFormula`: its value at a pair `(x, y)` as one formula of the form read from `L y`
-  (`coe_gaugeFixingOneFormula_apply`, `dependsOn_gaugeFixingOneFormula`).
 
 ## Main statements
 
@@ -78,36 +75,6 @@ theorem _root_.CoreLean.AverageHolo.act_one_config {N n : ℕ} [NeZero n] (T : B
     AverageHolo.act T (1 : Config N n) = 1 := by
   funext μ x
   simp [AverageHolo.act, Config.val]
-
-section Formula
-
-variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {L : ℕ}
-
-variable (L) in
-/-- **The formula of the gauge-fixing map at `U = 1`** (Core `def:unit-form`(i)) at a point `x` of
-a block, in the values of a `𝔤^c`-valued form at the integer offsets of the box from the image `L y`
-of a site: the compression to `𝔤^c` of the formula of the transport to `x`
-(`unitTransportOneFormula`). -/
-def gaugeFixingOneFormula (x : blockPts L) :
-    (Fin 4 × (Fin 4 → ℤ) → G.lieCSubmodule hG) →ₗ[ℂ] G.lieCSubmodule hG :=
-  LinearMap.proj () ∘ₗ
-    compressLieC hG (LinearMap.pi fun _ : Unit ↦ unitTransportOneFormula N L x)
-
-/-- The value of the formula: the projection to `𝔤^c` of the formula of the transport. -/
-theorem coe_gaugeFixingOneFormula_apply (x : blockPts L)
-    (F : Fin 4 × (Fin 4 → ℤ) → G.lieCSubmodule hG) :
-    (gaugeFixingOneFormula hG L x F : Matrix (Fin N) (Fin N) ℂ) =
-      piProj hG (unitTransportOneFormula N L x fun b ↦ F b) :=
-  rfl
-
-/-- **The formula reads the box `[-L/2, 3L/2]⁴` only** (`dependsOn_unitTransportOneFormula`). -/
-theorem dependsOn_gaugeFixingOneFormula (x : blockPts L) :
-    DependsOn (gaugeFixingOneFormula hG L x) {b | RelativeAverage.InR (L / 2) b.2} :=
-  fun F F' h ↦ Subtype.ext <| by
-    rw [coe_gaugeFixingOneFormula_apply, coe_gaugeFixingOneFormula_apply,
-      dependsOn_unitTransportOneFormula x fun b hb ↦ congrArg Subtype.val (h b hb)]
-
-end Formula
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
@@ -263,7 +230,7 @@ the values of the form at the integer offsets of the box from `L y`
 (`extendHom_levelGaugeFixingMapOne_apply`), and the image `L y` of the point of the cell at the
 origin of the chart of the pairs has integer coordinates independent of the torus
 (`IsAffineIntChart.prodSnd_equiv_zero`, `towerChart_isAffineIntChart`), so `A(1)` is a decimated
-stencil with a continuous periodic symbol (`exists_hasFibreSymbol_of_dependsOn`). -/
+stencil with a continuous periodic symbol (`exists_hasFibreSymbol_of_apply_eq_formula`). -/
 theorem exists_hasFibreSymbol_extend_levelGaugeFixingMapOne (n j : ℕ) (hj : j ≤ n) :
     ∃ σ : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ) →ₗ[ℂ]
         (↥(blockPtsNonCentre L) × (Fin 4 → Fin (L ^ (n + 1 - (j + 1)))) → 𝔤ᶜ),
@@ -274,7 +241,7 @@ theorem exists_hasFibreSymbol_extend_levelGaugeFixingMapOne (n j : ℕ) (hj : j 
           (cellForm (↥(blockPtsNonCentre L) × Site (P.levelSize n m (j + 1))))
           (P.levelGaugeFixingMapOne n m j hj)) σ := by
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
-  refine P.exists_hasFibreSymbol_of_dependsOn n j hj (R := 3 * (L / 2) + 1)
+  refine P.exists_hasFibreSymbol_of_apply_eq_formula n j hj (R := 3 * (L / 2) + 1)
     (fun x ↦ (dependsOn_gaugeFixingOneFormula G.lieInput_of_compactSpace (x : blockPts L)).mono
       (setOf_inR_subset_offsetBox _))
     (fun m p ↦ (p.1, scaleSite (P.chainScales n m).L

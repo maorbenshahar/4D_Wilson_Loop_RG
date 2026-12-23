@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.LevelLocalFormulaSymbol
+import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
 import CoreLean.WilsonLoop.Core.UnitBondProjOne
 
 /-!
@@ -91,7 +91,7 @@ function of the values at integer offsets which reads a box only is a finite sum
 (`eq_funLeft_comp_stencilOp_of_dependsOn`), so `C(1)` is a stencil with integer shifts followed by
 the map `centralFrame` of the bonds, which has integer coordinates independent of the torus in the
 charts (`centralFrame_levelBondChart`), and such decimated stencils have a continuous periodic
-symbol (`exists_hasFibreSymbol_of_dependsOn`). -/
+symbol (`exists_hasFibreSymbol_of_apply_eq_formula`). -/
 theorem exists_hasFibreSymbol_extend_bondProj_levelUnitData_one (n j : ℕ) (hj : j ≤ n) :
     ∃ g : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
       Continuous g ∧ MomentumPeriodic g ∧
@@ -101,7 +101,7 @@ theorem exists_hasFibreSymbol_extend_bondProj_levelUnitData_one (n j : ℕ) (hj 
             (P.chainScales n m).cellNum (j + 1)))).extend
           ((P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace)) g := by
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
-  exact P.exists_hasFibreSymbol_of_dependsOn n j hj
+  exact P.exists_hasFibreSymbol_of_apply_eq_formula n j hj
     (fun i ↦ (dependsOn_bondProjFormula (r := P.r) G.lieInput_of_compactSpace i).mono
       (setOf_inR_subset_offsetBox (L / 2)))
     (fun m ↦ centralFrame (P.chainScales n m).L) (P.centralFrame_levelBondChart n · j hj)

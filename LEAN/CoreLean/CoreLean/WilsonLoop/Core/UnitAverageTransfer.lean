@@ -133,6 +133,15 @@ theorem dependsOn_offsetForm (h : ℕ) (y' : Site n') :
   · exact hF (ν, rep y' h z) hz
   · rfl
 
+omit [NeZero n'] in
+/-- **A linear function of the form with given values in the box reads the box only**: the
+formulas of the operators read on a reference torus (`unitQOneFormula`, `unitTransportOneFormula`)
+are of this shape. -/
+theorem dependsOn_comp_offsetForm {M : Type*} [AddCommMonoid M] [Module ℂ M]
+    (T : Form1 N n' →ₗ[ℂ] M) (h : ℕ) (y' : Site n') :
+    DependsOn (T ∘ₗ offsetForm h y') {b | InR h b.2} :=
+  fun _ _ hF ↦ congrArg T (dependsOn_offsetForm h y' hF)
+
 /-- **The offset `h e_μ` lies in the box `[-h, 3h + 1]⁴`**: for `L = 2h + 1` it is the offset of
 the central bond of a bond `c` in the direction `μ` from `L c₋`
 (`WilsonLoop.unitCentralBond_snd_add_nsmul`). -/
@@ -157,6 +166,13 @@ def boxTransport (h : ℕ) (y : Site n) (y' : Site n') :
 omit [NeZero n'] in
 theorem boxTransport_apply (B : Form1 N n) (ν : Fin 4) (z : Site n') :
     boxTransport h y y' B ν z = if InR h (rep y' h z) then B ν (ofs y (rep y' h z)) else 0 :=
+  rfl
+
+omit [NeZero n'] in
+/-- **The transport is the form with the values of `B` at the offsets from `y`**
+(`offsetForm`). -/
+theorem boxTransport_eq_offsetForm (B : Form1 N n) :
+    boxTransport h y y' B = offsetForm h y' fun b ↦ B b.1 (ofs y b.2) :=
   rfl
 
 /-- The offsets of the box are the representatives of its points on a torus of side at least

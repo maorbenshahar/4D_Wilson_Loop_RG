@@ -120,11 +120,11 @@ def unitQOneFormula (μ : Fin 4) : (Fin 4 × (Fin 4 → ℤ) → Mat) →ₗ[ℂ
     offsetForm (L / 2) (0 : Site (L * 2)))
 
 /-- **The formula of `L Q̃(1)` reads the box `[-L/2, 3L/2]⁴` only**
-(`RelativeAverage.dependsOn_offsetForm`). -/
+(`RelativeAverage.dependsOn_comp_offsetForm`). -/
 theorem dependsOn_unitQOneFormula (μ : Fin 4) :
-    DependsOn (unitQOneFormula N r L μ) {b | InR (L / 2) b.2} := fun _ _ h ↦
-  congrArg ((L : ℂ) • (Form1.eval (μ, (0 : Site 2)) ∘L unitQ r L 1).toLinearMap)
-    (dependsOn_offsetForm (L / 2) (0 : Site (L * 2)) h)
+    DependsOn (unitQOneFormula N r L μ) {b | InR (L / 2) b.2} :=
+  fun _ _ hF ↦ congrArg ((L : ℂ) • ·) (dependsOn_comp_offsetForm
+    (Form1.eval (μ, (0 : Site 2)) ∘L unitQ r L 1).toLinearMap (L / 2) (0 : Site (L * 2)) hF)
 
 /-- **`L Q̃(1)` is one formula of the values of the form in the box of the bond** (Core
 `def:unit-average`(i), `prop:relative-average`(viii); `unitQ_apply_eq_of_forall_inR`): for an odd
@@ -135,11 +135,7 @@ theorem smul_unitQ_one_apply_eq_formula [NeZero (L * m)] (hL : Odd L) (hm : 2 �
     (L : ℂ) • unitQ r L 1 B μ y =
       unitQOneFormula N r L μ fun b ↦ B b.1 (scaleSite L y + fun σ ↦ (b.2 σ : ZMod (L * m))) := by
   rw [unitQ_apply_eq_of_forall_inR (V' := (1 : Config N (L * 2))) (y' := 0) hL hm le_rfl μ
-    (fun _ _ _ ↦ rfl) B]
-  have h0 : scaleSite L (0 : Site 2) = 0 := by
-    funext σ
-    simp [scaleSite]
-  rw [h0]
+    (fun _ _ _ ↦ rfl) B, scaleSite_zero, boxTransport_eq_offsetForm]
   rfl
 
 end CoreLean.WilsonLoop
