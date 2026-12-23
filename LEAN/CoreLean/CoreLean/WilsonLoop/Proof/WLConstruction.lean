@@ -707,10 +707,9 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The constants are chosen before `γ`, and the run data exist for every small `γ`.
   have _ := @ZeroCouplingSetting.eventually_exists_fitsStepConstants
   have _ := @PreCouplingConstants.eventually_exists_toParameterConstants
-  have _ := @MinimiserConstants.IsStepConstants.nonempty_boxConstants
-  -- The numbers of `thm:minimiser` of `P` are eventually beyond the thresholds of the theorems on
-  -- a support from which `prop:free-data` is to be proved (`thm:background-field`, `thm:support`).
-  have _ := @ZeroCouplingSetting.eventually_of_exists_minimiserThresholds
+  -- The numbers of the box exist beyond a function `f` of the numbers of `thm:minimiser` of `P`,
+  -- and the block size `M_c` of the first of these results is chosen beyond this `f`.
+  have _ := @ZeroCouplingSetting.exists_eventually_nonempty_boxConstants
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
   -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
@@ -719,6 +718,7 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The clause `𝒩^r_X ≠ 0` of the same hypotheses is `prop:box-denominator`, here with the density
   -- `eq:box-density` of the laws of the boxes, for the constants of the construction (ledger #818).
   have _ := @exists_box_density
+  have _ := @ZeroCouplingSetting.exists_eventually_of_orbitRegime
   -- The condition `E^c_0 γ^{κ₀ - 4} ≤ E₀` of the constants of the terms holds for small `γ`.
   have _ := @TermConstants.eventually_Ec_le_E₀
   sorry

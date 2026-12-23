@@ -240,44 +240,48 @@ section Regime
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
 
 /-- **The density of the box is bounded in the regime of `prop:box-denominator`** (Core,
-`lem:r-term`, `eq:box-density`), at given numbers `c₉`, `B₈` of `prop:free-data` at which the
-critical small fields form a closed set: for every admissible system with small couplings, every
-small and old `X` and every isometry `r`, `w^r_X(V^{u_V})/𝒩^r_X` is at most a number which does not
-depend on the field (`Label.boxDensityBound`), at the fields `V` of the proposition
-(`exists_box_density_of_isFreeDataConstants`). -/
-theorem exists_boxDensity_le (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
-    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
-    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hcrit : K.IsCriticalClosedConstants hr hG eMc c₉) :
-    ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
-      K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
-        ℓ.boxDensity P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V ≤
-          ℓ.boxDensityBound P X 𝔫 R hG (Cd * (S.M : ℝ) ^ 5) :=
-  let ⟨Cd, Mmin, ρmin, h⟩ :=
-    exists_box_density_of_isFreeDataConstants hr hG K hK eMc hMc hc hcrit
-  ⟨Cd, Mmin, ρmin, h.mono fun _ _ _ _ _ _ _ _ _ _ _ _ h ↦
-    h.toBoxDenominatorProperty.boxDensity_le⟩
+`lem:r-term`, `eq:box-density`), for the numbers `K` of `thm:minimiser` beyond some thresholds
+(`MinimiserConstants.orbitRegime`), every large block size `M_c`, and all numbers `c₉`, `B₈` of
+`prop:free-data` at which the critical small fields form a closed set: for every admissible system
+with small couplings, every small and old `X` and every isometry `r`, `w^r_X(V^{u_V})/𝒩^r_X` is at
+most a number which does not depend on the field (`Label.boxDensityBound`), at the fields `V` of the
+proposition (`exists_box_density_of_isFreeDataConstants`). -/
+theorem exists_boxDensity_le (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
+    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → K.IsCriticalClosedConstants hr hG eMc c₉ →
+        ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
+          K.HoldsInDenominatorRegime hr hG eMc Mmin ρmin fun S 𝔫 _ ℓ P X V R ↦
+            ℓ.boxDensity P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V ≤
+              ℓ.boxDensityBound P X 𝔫 R hG (Cd * (S.M : ℝ) ^ 5) :=
+  (exists_box_density_of_isFreeDataConstants hr hG hL).mono fun _ h ↦
+    h.mono fun _ h c₉ B₈ hc hcrit ↦
+      let ⟨Cd, Mmin, ρmin, h⟩ := h c₉ B₈ hc hcrit
+      ⟨Cd, Mmin, ρmin, h.mono fun _ _ _ _ _ _ _ _ _ _ _ _ h ↦
+        h.toBoxDenominatorProperty.boxDensity_le⟩
 
 /-- **The densities of the boxes of an operation have a common bound in the regime of
 `prop:box-denominator`** (Core, `lem:r-term`, `eq:box-density`; `Label.HasBoxDensityBound`), at the
 fields at which the tests of the proposition do not vanish: the largest of the numbers of
-`exists_boxDensity_le` for the small and old components in `𝒳`.  The numbers `Mmin`, `ρmin`, `γ₀`
-are those of the regime (`MinimiserConstants.HoldsInDenominatorRegime`); the bound depends on the
-system, on the label and on `𝒳`. -/
+`exists_boxDensity_le` for the small and old components in `𝒳`.  The numbers `K`, `M_c`, `c₉`,
+`B₈` are as there, and `Mmin`, `ρmin`, `γ₀` are those of the regime
+(`MinimiserConstants.HoldsInDenominatorRegime`); the bound depends on the system, on the label and
+on `𝒳`. -/
 theorem exists_hasBoxDensityBound (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
-    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
-    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hcrit : K.IsCriticalClosedConstants hr hG eMc c₉) :
-    ∃ (Mmin : ℕ) (ρmin : ℕ → ℝ), ∀ M ≥ Mmin, ∀ M₀ > (0 : ℝ), ∀ a : AdmissibleConstants,
-      0 < a.p₀ ∨ a.p₀ = 0 ∧ ρmin M ≤ M₀ * a.A₀ → ∃ γ₀ > (0 : ℝ),
-        ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) (n : ℕ)
-          (ℓ : Label S.toCubeSystem n) (P : ROperationParams)
-          (R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4))
-          (𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)), S.M = M → P.M₀ = M₀ →
-          Label.DenominatorNumbers K hr hG eMc a γ₀ S ĝ 𝔫 n →
-          (∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X) →
-            ∃ k, ℓ.HasBoxDensityBound P 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) 𝒳 k := by
-  obtain ⟨Cd, Mmin, ρmin, h⟩ := exists_boxDensity_le hr hG K hK eMc hMc hc hcrit
+    (hL : 28 ≤ L) :
+    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → K.IsCriticalClosedConstants hr hG eMc c₉ →
+      ∃ (Mmin : ℕ) (ρmin : ℕ → ℝ), ∀ M ≥ Mmin, ∀ M₀ > (0 : ℝ), ∀ a : AdmissibleConstants,
+        0 < a.p₀ ∨ a.p₀ = 0 ∧ ρmin M ≤ M₀ * a.A₀ → ∃ γ₀ > (0 : ℝ),
+          ∀ (S : ParameterSystem) (ĝ : ℕ → ℝ) (𝔫 : StageNumbers S.toCubeSystem G) (n : ℕ)
+            (ℓ : Label S.toCubeSystem n) (P : ROperationParams)
+            (R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4))
+            (𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)), S.M = M → P.M₀ = M₀ →
+            Label.DenominatorNumbers K hr hG eMc a γ₀ S ĝ 𝔫 n →
+            (∀ X ∈ 𝒳, ℓ.IsSmallOld P.toOperationParams X) →
+              ∃ k, ℓ.HasBoxDensityBound P 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) 𝒳 k := by
+  filter_upwards [exists_boxDensity_le hr hG hL] with K h
+  filter_upwards [h] with eMc h c₉ B₈ hc hcrit
+  obtain ⟨Cd, Mmin, ρmin, h⟩ := h c₉ B₈ hc hcrit
   refine ⟨Mmin, ρmin, fun M hM M₀ hM₀ a ha ↦ ?_⟩
   obtain ⟨γ₀, hγ₀, h⟩ := h M hM M₀ hM₀ a ha
   refine ⟨γ₀, hγ₀, fun S ĝ 𝔫 n ℓ P R 𝒳 hSM hP h𝔫 h𝒳 ↦ ?_⟩

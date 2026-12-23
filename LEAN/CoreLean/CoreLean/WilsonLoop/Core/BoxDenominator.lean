@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 import CoreLean.WilsonLoop.Core.BoxSlice
 import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.LastTestsConditions
+import CoreLean.WilsonLoop.Core.MinimiserRegime
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.PolydiscBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegral
@@ -456,9 +457,10 @@ end MinimiserConstants
 
 /-- **`prop:box-denominator`** (Core, the denominator): the positivity of `𝒩^r_X` and the bound
 `‖I‖ ≤ C₁₄ M⁵` of the function `I` of `eq:box-denominator` (`Label.log_boxNormaliser_eq`).  Let `K`
-be numbers of `thm:minimiser` at which its conclusion holds, `M_c` a block size of the minimal
-sequences, and `c₉`, `B₈` numbers of `prop:free-data` for them.  There are numbers of the
-proposition (`MinimiserConstants.IsBoxDenominatorConstants`).
+be numbers of `thm:minimiser` beyond some thresholds (`MinimiserConstants.orbitRegime`), `M_c` a
+block size of the minimal sequences which is large in terms of `K`, and `c₉`, `B₈` numbers of
+`prop:free-data` for them.  There are numbers of the proposition
+(`MinimiserConstants.IsBoxDenominatorConstants`).
 
 `sorry`: the Core expands the exponent about `V^r_Λ` in the variables `V_n (V^r_Λ)⁻¹ = e^{iB}` on
 the bonds `Λ_X ∖ G_r`.  The term of the first order is exponentially small
@@ -469,11 +471,10 @@ The Core has one number `C₁₄` for this bound and for `prop:box-general`; its
 with `C₁₄`, so the larger of the two serves both.  The holomorphic extension of `I`, the last clause
 of the proposition, is not stated (module docstring). -/
 theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
-    (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG)
-    (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ : ℝ}
-    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
-    ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
-      K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
+    (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
+    ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ c₉ B₈ : ℝ,
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → ∃ (Cd : ℝ) (Mmin : ℕ) (ρmin : ℕ → ℝ),
+        K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
   -- “The exponent” in `prop:box-denominator`. Integrate DF along [0, B] for |F(B)| ≤ 2 C_G D r⋆.
   have _ := @Convex.norm_image_sub_le_of_norm_fderiv_single_le.{0, 0, 0, 0}
   -- The same estimate with derivatives within a convex part of the chart.

@@ -432,7 +432,8 @@ after it and before `γ`:
   `lem:old-tests`;
 * constants `C` which fit `Q` (`ZeroCouplingSetting.eventually_exists_fitsStepConstants`);
 * numbers `b` of the box for the same numbers
-  (`MinimiserConstants.IsStepConstants.nonempty_boxConstants`), and `a_⋆` with `0 < a_⋆ ≤ a_∘`.
+  (`ZeroCouplingSetting.exists_eventually_nonempty_boxConstants`, with `M_c` beyond its function),
+  and `a_⋆` with `0 < a_⋆ ≤ a_∘`.
 
 Then for all small `γ`, all constants `T` of the terms and all other numbers `R` of the run, which
 may depend on the tube setting (`RunNumbers`), there are run data of the tubes such that
