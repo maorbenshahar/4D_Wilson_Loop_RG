@@ -134,10 +134,10 @@ theorem RetainedSupportMovedMinimiserAt.dataAction_eq
   rw [supportActionC_gauge, he] at hval
   rw [dataAction, expMul_eq_moveC, hval, supportActionC_eq W U hU.2.1.1, Complex.ofReal_sub]
 
-/-- The discarded plaquettes have constant action along variations on the active bonds
-(Core `lem:data-action`(ii), complex version of `supportAction_offset_of_eq_off_active`). -/
-theorem supportActionC_sub_of_eq_off_active (hW : SupportCollar S W) (U V : Cfg)
-    (he : ∀ μ x, (μ, x) ∉ supportInteriorBonds S → V μ x = U μ x) :
+/-- The supported action and the action change by the same amount between configurations
+which agree on the links of every plaquette not in the support (Core `lem:data-action`). -/
+theorem supportActionC_sub_of_eq_off (U V : Cfg)
+    (he : ∀ μ ν x, ¬PlaqIn W μ ν x → ∀ b ∈ supportPlaquetteLinks S μ ν x, V b.1 b.2 = U b.1 b.2) :
     supportActionC W V - supportActionC W U = action V - action U := by
   classical
   simp only [supportActionC, plaquetteAction, action, ← Finset.sum_sub_distrib]
@@ -145,9 +145,15 @@ theorem supportActionC_sub_of_eq_off_active (hW : SupportCollar S W) (U V : Cfg)
     Finset.sum_congr rfl fun ν _ ↦ ?_
   by_cases hp : PlaqIn W μ ν x
   · simp [hp]
-  · have h := support_plaq_local S V U μ ν x fun b hb ↦
-      he b.1 b.2 (supportPlaquetteLinks_off_active S hW μ ν x hp b hb)
-    simp [actionTerm, h]
+  · simp [hp, actionTerm, support_plaq_local S V U μ ν x (he μ ν x hp)]
+
+/-- The discarded plaquettes have constant action along variations on the active bonds
+(Core `lem:data-action`(ii), complex version of `supportAction_offset_of_eq_off_active`). -/
+theorem supportActionC_sub_of_eq_off_active (hW : SupportCollar S W) (U V : Cfg)
+    (he : ∀ μ x, (μ, x) ∉ supportInteriorBonds S → V μ x = U μ x) :
+    supportActionC W V - supportActionC W U = action V - action U :=
+  supportActionC_sub_of_eq_off U V fun μ ν x hp b hb ↦
+    he b.1 b.2 (supportPlaquetteLinks_off_active S hW μ ν x hp b hb)
 
 /-- The derivative of `Φ` is the current paired with the background derivative, with the
 differential of the exponential transferred to the current (Core `lem:data-action`(ii),
