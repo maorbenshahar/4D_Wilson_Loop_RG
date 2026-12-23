@@ -246,6 +246,7 @@ import CoreLean.WilsonLoop.Core.ComponentLocality
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 import CoreLean.WilsonLoop.Core.CompressedDrazin
 import CoreLean.WilsonLoop.Core.CompressedDrazinAnalytic
+import CoreLean.WilsonLoop.Core.CompressedDrazinDeriv
 import CoreLean.WilsonLoop.Core.CompressedInverseAnalytic
 import CoreLean.WilsonLoop.Core.CompressedInverseCoercive
 import CoreLean.WilsonLoop.Core.CompressedInverseConj
