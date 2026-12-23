@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.BondLocalMapOffsets
-import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
+import CoreLean.WilsonLoop.Core.LevelLocalFormulaSymbol
 import CoreLean.WilsonLoop.Core.UnitBondProjOne
 
 /-!
@@ -92,7 +91,7 @@ function of the values at integer offsets which reads a box only is a finite sum
 (`eq_funLeft_comp_stencilOp_of_dependsOn`), so `C(1)` is a stencil with integer shifts followed by
 the map `centralFrame` of the bonds, which has integer coordinates independent of the torus in the
 charts (`centralFrame_levelBondChart`), and such decimated stencils have a continuous periodic
-symbol (`exists_hasFibreSymbol_funLeft_comp_stencilOp`). -/
+symbol (`exists_hasFibreSymbol_of_dependsOn`). -/
 theorem exists_hasFibreSymbol_extend_bondProj_levelUnitData_one (n j : ℕ) (hj : j ≤ n) :
     ∃ g : EuclideanSpace ℝ (Fin 4) → Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
       Continuous g ∧ MomentumPeriodic g ∧
@@ -102,30 +101,12 @@ theorem exists_hasFibreSymbol_extend_bondProj_levelUnitData_one (n j : ℕ) (hj 
             (P.chainScales n m).cellNum (j + 1)))).extend
           ((P.levelUnitData n m j hj 1).bondProj G.lieInput_of_compactSpace)) g := by
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
-  have hG (i : Fin 4 × Prop) :
-      DependsOn (bondProjFormula G.lieInput_of_compactSpace P.r L i)
-        (offsetBox (Fin 4) (3 * (L / 2) + 1)) :=
-    (dependsOn_bondProjFormula G.lieInput_of_compactSpace i).mono (setOf_inR_subset_offsetBox _)
-  let _ (m : ℕ) := P.levelFineSiteAction n m j
-  obtain ⟨σ, hσ, hσp, hs⟩ := exists_hasFibreSymbol_funLeft_comp_stencilOp
-    (P.tendsto_chainScales_cellNum n (n + 1))
-    (fun m ↦ (P.chainScales n m).L_pow_sub_mul_cellNum (hj.trans n.le_succ)
-      ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _))
-      |>.trans ((P.chainScales n m).L_mul_cellNum_succ
-        ((P.le_chainScales_k m (Nat.succ_le_succ hj)).trans (Nat.le_add_left _ _))).symm)
-    (fun m ↦ P.levelFineSiteChart_isAffineIntChart n m j hj)
-    (c' := fun m ↦ P.levelBondChart n m j hj)
-    (fun m ↦ centralFrame (P.chainScales n m).L)
-    (fun m d ↦ P.centralFrame_levelBondChart n m j hj d) (Set.toFinite _)
-    (fun p : Site (2 * (3 * (L / 2) + 1) + 1) ↦ ZMod.piValMinAbs p)
-    fun p i' i ↦ bondProjFormula G.lieInput_of_compactSpace P.r L i' ∘ₗ
-      LinearMap.single ℂ (fun _ : Fin 4 × (Fin 4 → ℤ) ↦ 𝔤ᶜ) (i, ZMod.piValMinAbs p)
-  refine ⟨σ, hσ, hσp, hs.mono fun m hm q ↦ ?_⟩
-  rw [← hm q]
-  congr 1
-  exact eq_funLeft_comp_stencilOp_of_dependsOn hG _ fun F b ↦
-    extend_bondProj_one_apply _ (P.isRealUnitAverage_levelUnitData_one n m j hj) P.isLogRadius.pos
-      (P.chainScales n m).odd_L ((P.chainScales n m).two_le_cellNum _)
+  exact P.exists_hasFibreSymbol_of_dependsOn n j hj
+    (fun i ↦ (dependsOn_bondProjFormula (r := P.r) G.lieInput_of_compactSpace i).mono
+      (setOf_inR_subset_offsetBox (L / 2)))
+    (fun m ↦ centralFrame (P.chainScales n m).L) (P.centralFrame_levelBondChart n · j hj)
+    fun m F b ↦ extend_bondProj_one_apply _ (P.isRealUnitAverage_levelUnitData_one n m j hj)
+      P.isLogRadius.pos (P.chainScales n m).odd_L ((P.chainScales n m).two_le_cellNum _)
       (P.config_levelUnitData_one n m j hj) (P.coarse_levelSets n m j hj) F b
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

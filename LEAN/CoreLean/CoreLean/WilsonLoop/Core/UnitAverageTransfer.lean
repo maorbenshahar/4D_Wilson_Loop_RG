@@ -20,7 +20,7 @@ on their boxes when the configurations agree there, and so are the maps `q_c`.
 
 The derivative is transferred by the restriction to the box read on the other torus
 (`RelativeAverage.boxTransport`), through which the two functions factor
-(`fderiv_eq_comp_of_factors`).
+(`RelativeAverage.fderiv_eq_comp_boxTransport_of_agree`, from `fderiv_eq_comp_of_factors`).
 
 ## Main definitions
 
@@ -32,6 +32,8 @@ The derivative is transferred by the restriction to the box read on the other to
 
 ## Main statements
 
+* `RelativeAverage.fderiv_eq_comp_boxTransport_of_agree`: a function of the data on a box has its
+  derivative read through the transport.
 * `RelativeAverage.avgG_eq_of_forall_inR`: the average with any domain and logarithm is one
   function of the configuration on the box.
 * `Config.blockAverage_eq_of_forall_inR`, `unitAvgLog_eq_of_agree`: the same for the average of
@@ -177,6 +179,26 @@ theorem agree_boxTransport (hn' : 4 * h + 2 ≤ n')
     Agree h V B y V' (boxTransport h y y' B) y' := fun v hv ν ↦
   ⟨hV v hv ν, (boxTransport_apply_ofs hn' B hv ν).symm⟩
 
+omit [NeZero n] [NeZero n'] in
+/-- The agreement of the data on two boxes is symmetric. -/
+theorem Agree.symm (hA : Agree h V B y V' B' y') : Agree h V' B' y' V B y := fun v hv ν ↦
+  ⟨(hA v hv ν).1.symm, (hA v hv ν).2.symm⟩
+
+/-- **A function of the data on a box has its derivative read through the transport** (Core
+`prop:relative-average`(viii), "One function for all scales"): on two tori of side at least
+`4h + 2`, with configurations which agree on the boxes from `y` and `y'`, if `f` and `f'` take the
+same value at any two forms which agree there (`Agree`), then the derivative of `f` at `0` is that
+of `f'` after the transport of the forms to the box of `y'` (`boxTransport`): `f` and `f'` factor
+through each other by the transports (`agree_boxTransport`, `fderiv_eq_comp_of_factors`). -/
+theorem fderiv_eq_comp_boxTransport_of_agree {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (hn : 4 * h + 2 ≤ n) (hn' : 4 * h + 2 ≤ n')
+    (hV : ∀ v, InR h v → ∀ ν, V ν (ofs y v) = V' ν (ofs y' v)) {f : Form1 N n → E}
+    {f' : Form1 N n' → E} (hf : ∀ C C', Agree h V C y V' C' y' → f C = f' C') :
+    fderiv ℂ f 0 = (fderiv ℂ f' 0).comp (boxTransport h y y') :=
+  fderiv_eq_comp_of_factors _ (boxTransport h y' y)
+    (fun C ↦ hf _ _ (agree_boxTransport hn' hV C))
+    fun C' ↦ (hf _ _ (agree_boxTransport hn (fun v hv ν ↦ (hV v hv ν).symm) C').symm).symm
+
 /-- **The transport of a form carried by a bond of the box** is the form with the same value at
 the bond of the other box. -/
 theorem boxTransport_single (hn : 4 * h + 2 ≤ n) (hn' : 4 * h + 2 ≤ n') {v : Fin 4 → ℤ}
@@ -250,22 +272,19 @@ blocks per side, if two configurations agree on the positive bonds of the boxes 
 from the images `L y`, `L y'` of two sites of the block lattices (`RelativeAverage.InR`), then
 `(Q̃ B)(μ, y)` is `(Q̃' B')(μ, y')` at the transport `B'` of `B` to the box of `y'`
 (`RelativeAverage.boxTransport`).  The left sides of `eq:unit-average` at the two bonds factor
-through each other by the transports between the boxes (`unitAvgLog_eq_of_agree`,
-`RelativeAverage.agree_boxTransport`), so their derivatives do (`fderiv_eq_comp_of_factors`). -/
+through each other by the transports between the boxes (`unitAvgLog_eq_of_agree`), so their
+derivatives do (`RelativeAverage.fderiv_eq_comp_boxTransport_of_agree`). -/
 theorem unitQ_apply_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m')
     {V : Config N (L * m)} {V' : Config N (L * m')} (μ : Fin 4) {y : Site m} {y' : Site m'}
     (hV : ∀ v, InR (L / 2) v → ∀ ν,
       V ν (ofs (scaleSite L y) v) = V' ν (ofs (scaleSite L y') v)) (B : Form1 N (L * m)) :
     unitQ r L V B μ y =
       unitQ r L V' (boxTransport (L / 2) (scaleSite L y) (scaleSite L y') B) μ y' := by
-  have hn := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm
-  have hn' := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm'
-  have hF := fderiv_eq_comp_of_factors (𝕜 := ℂ) (f := fun B ↦ unitAvgLog r L V B μ y)
-    (f' := fun B ↦ unitAvgLog r L V' B μ y') (boxTransport (L / 2) (scaleSite L y) (scaleSite L y'))
-    (boxTransport (L / 2) (scaleSite L y') (scaleSite L y))
-    (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn' hV B))
-    (fun B ↦ unitAvgLog_eq_of_agree hL μ (agree_boxTransport hn (fun v hv ν ↦ (hV v hv ν).symm) B))
-  rw [unitQ_apply, unitQ_apply, hF, ContinuousLinearMap.comp_apply]
+  rw [unitQ_apply, unitQ_apply, fderiv_eq_comp_boxTransport_of_agree
+    ((Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm)
+    ((Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm') hV
+    (f := fun B ↦ unitAvgLog r L V B μ y) (f' := fun B ↦ unitAvgLog r L V' B μ y')
+    fun _ _ ↦ unitAvgLog_eq_of_agree hL μ, ContinuousLinearMap.comp_apply]
 
 /-- **Agreement of the plain linearised averages** (Core `def:unit-average`(i)).
 Transfer both forms to the second box, where the two transports agree pointwise. -/
