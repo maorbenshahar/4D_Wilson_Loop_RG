@@ -1,7 +1,8 @@
 import CoreLean.SFOneLayerTorus
-import CoreLean.WilsonLoop.Core.FibreMinimiser
+import CoreLean.WilsonLoop.Core.FibreMinimiserUnique
 import CoreLean.WilsonLoop.Core.KernelSymbol
 import CoreLean.WilsonLoop.Core.MinimalSymbolBound
+import CoreLean.WilsonLoop.Core.MomentumMinimalInner
 import CoreLean.WilsonLoop.Core.MomentumSigma
 
 /-!
@@ -60,51 +61,6 @@ def aliasGaugeMass (r : ℕ) (p : Fin 4 → ℝ) : ℝ :=
 
 variable {r : ℕ} {p : Fin 4 → ℝ} {z : Fin 4 → ℂ} {A : box r → Fin 4 → ℂ}
 
-/-- Fourier counterpart of the gradient ambiguity of `S-lem:alias-summability` (i).
-The parallelogram identity on the fibre forces the wedge of the difference to vanish. -/
-private theorem exists_smul_sub_of_minimal {ι : Type*} [Fintype ι] {D w B C : ι → Fin 4 → ℂ}
-    (hD : ∀ i, 0 < nsq (D i)) (hB : Adm w z B) (hC : Adm w z C)
-    (hm : IsMinOn (Fq D) {Y | Adm w z Y} B) (hle : Fq D C ≤ Fq D B) :
-    ∃ t : ι → ℂ, ∀ i, B i = C i + t i • D i := by
-  have hmid : Adm w z (fun i μ ↦ (B i μ + C i μ) / 2) := by
-    intro μ
-    simp only [← mul_div_assoc, mul_add, ← sum_div, sum_add_distrib, hB μ, hC μ]
-    ring
-  have he : 4 * Fq D (fun i μ ↦ (B i μ + C i μ) / 2) + Fq D (B - C) =
-      2 * (Fq D B + Fq D C) := by
-    unfold Fq
-    rw [mul_left_comm, ← mul_add, ← mul_add, mul_left_comm (2 : ℝ)]
-    congr 1
-    simp only [mul_sum, ← sum_add_distrib, Pi.sub_apply]
-    refine sum_congr rfl fun i _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
-    set x := D i μ * B i ν - D i ν * B i μ
-    set y := D i μ * C i ν - D i ν * C i μ
-    rw [show D i μ * ((B i ν + C i ν) / 2) - D i ν * ((B i μ + C i μ) / 2) =
-      (x + y) / 2 by dsimp [x, y]; ring,
-      show D i μ * (B i ν - C i ν) - D i ν * (B i μ - C i μ) =
-        x - y by dsimp [x, y]; ring, norm_div, Complex.norm_ofNat]
-    nlinarith [parallelogram_law_with_norm ℝ x y]
-  have he0 : Fq D (B - C) ≤ 0 := by
-    have hm' : Fq D B ≤ Fq D (fun i μ ↦ (B i μ + C i μ) / 2) := hm hmid
-    linarith
-  rw [Fq_eq_sum_wedgeNormSq] at he0
-  choose t ht using show ∀ i, ∃ a : ℂ, B i = C i + a • D i from by
-    intro i
-    have hw := wedgeNormSq_eq_zero_iff.mp (le_antisymm
-      ((single_le_sum (fun j _ ↦ wedgeNormSq_nonneg (D j) ((B - C) j)) (mem_univ i)).trans he0)
-      (wedgeNormSq_nonneg _ _))
-    obtain ⟨μ, hμ⟩ : ∃ μ, D i μ ≠ 0 := by
-      by_contra! h
-      have := hD i
-      simp [nsq, h] at this
-    refine ⟨(B i μ - C i μ) / D i μ, funext fun ν ↦ ?_⟩
-    have h := hw μ ν
-    simp only [Pi.sub_apply] at h
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    field_simp
-    linear_combination h
-  exact ⟨t, ht⟩
-
 /-- The average of the potential of any minimiser is `σ` (`S-lem:gauge-parameter`).
 The difference from `fibreMinimiser` is a gradient with zero coarse average, the fibre
 counterpart of `Scales.exists_eq_add_bondGradient_of_isMinOn`. -/
@@ -124,13 +80,10 @@ theorem sum_mul_fibrePotential_of_isMinOn (hp : ∀ μ, |p μ| ≤ π) (hp0 : p 
   have hu : (u o : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (uk_shift_zero_ne_zero r hp)
   have hB : Adm w z B := adm_fibreMinimiser o hD hφ aliasWeight_mul_aliasDsym
     (uk_shift_zero_ne_zero r hp)
-  obtain ⟨t, ht⟩ := exists_smul_sub_of_minimal hD ha hB hm
+  obtain ⟨t, ht⟩ := exists_eq_add_smul_of_isMinOn hD ha hB hm
     (Fq_fibreMinimiser_le o hD hφ hS aliasWeight_mul_aliasDsym A ha)
-  obtain ⟨μ, hμ⟩ : ∃ μ, d1sym p μ ≠ 0 := by
-    by_contra! he
-    have := Del0_pos hp hp0
-    rw [← nsq_d1sym] at this
-    simp [nsq, he] at this
+  obtain ⟨μ, hμ⟩ : ∃ μ, d1sym p μ ≠ 0 :=
+    Function.ne_iff.1 (nsq_pos.1 (nsq_d1sym p ▸ Del0_pos hp hp0))
   have ht0 : ∑ l, (u l : ℂ) * t l = 0 := by
     apply mul_right_cancel₀ hμ
     rw [sum_mul, zero_mul, ← sub_self (z μ)]
@@ -147,18 +100,12 @@ theorem sum_mul_fibrePotential_of_isMinOn (hp : ∀ μ, |p μ| ≤ π) (hp0 : p 
     have hd : (nsq (D l) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (hD l).ne'
     have hv : ip (D l) (fibreDual D w (d1sym p) z l) = 0 :=
       ip_fibreDual hφ hS aliasWeight_mul_aliasDsym l
-    have hdd : ip (D l) (D l) = nsq (D l) := by
-      simp [ip, nsq, conj_mul_self']
     rw [fibrePotential, div_eq_iff hd, ht]
     dsimp only [B]
     rw [fibreMinimiser_eq, fibreTau_alias]
     set s := if l = o then aliasSigma r p z / (u o : ℂ) else 0
-    calc
-      _ = (nsq (D l) : ℂ)⁻¹ * ip (D l) (fibreDual D w (d1sym p) z l) +
-          (s + t l) * ip (D l) (D l) := by
-        simp only [ip, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_sum, ← sum_add_distrib]
-        exact sum_congr rfl fun j _ ↦ by ring
-      _ = _ := by rw [hv, hdd, mul_zero, zero_add]
+    rw [ip_add_right, ip_add_right, ip_smul_right, ip_smul_right, ip_smul_right, hv, ip_self]
+    ring
   change ∑ l, (u l : ℂ) * fibrePotential (D l) (A l) = _
   simp only [he, mul_add, sum_add_distrib, ht0, add_zero, mul_ite, mul_zero,
     sum_ite_eq', mem_univ, ↓reduceIte]
@@ -209,6 +156,8 @@ theorem le_aliasGaugeMass_mul (r : ℕ) (hp : ∀ μ, |p μ| ≤ π) (hp0 : p �
       rw [sq_abs, div_mul_cancel₀ _ (by positivity)]
     _ ≤ _ := mul_le_mul h (by gcongr) (sq_nonneg _) (le_trans (by positivity) h)
 
+/-- The mass `N₂` is positive off the zero mode, so that `S-eq:gauge-parameter-symbol` divides by
+it. -/
 theorem aliasGaugeMass_pos (r : ℕ) (hp : ∀ μ, |p μ| ≤ π) (hp0 : p ≠ 0) :
     0 < aliasGaugeMass r p :=
   pos_of_mul_pos_left (lt_of_lt_of_le (by positivity) (le_aliasGaugeMass_mul r hp hp0))
@@ -250,9 +199,7 @@ theorem IsLandauFibreMinimiser.ip_eq_zero (h : IsLandauFibreMinimiser r p 0 A)
         (by simp [Pi.single_apply, MomentumTorus.uk_shift_zero r l.2 hl])
       simp only [Pi.single_apply, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ,
         ↓reduceIte] at ht
-      refine (mul_eq_zero.1 ht).resolve_left (Complex.ofReal_ne_zero.2 fun h0 ↦ hD ?_)
-      exact funext fun μ ↦ by
-        simpa using (sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).1 h0 μ (mem_univ μ)
+      exact (mul_eq_zero.1 ht).resolve_left (Complex.ofReal_ne_zero.2 (nsq_pos.2 hD).ne')
   · have h0 := h.fibrePotential_eq hp hp0 l
     rw [show aliasSigma r p 0 = 0 by simp [aliasSigma], zero_mul, zero_div, fibrePotential,
       div_eq_zero_iff] at h0
@@ -267,9 +214,7 @@ theorem aliasSigma_mul_Del0_sq (r : ℕ) (hp : ∀ μ, |p μ| ≤ π) (hp0 : p �
   have hφ := phiF_aliasDsym_aliasWeight_pos r hp hp0
   have hamp := ip_fibreAmp (b := z) hφ (SF_aliasDsym_aliasWeight_pos r hp hp0)
   rw [fibreAmp_alias] at hamp
-  have hd : ip (d1sym p) (d1sym p) = Del0 p := by
-    rw [← nsq_d1sym]
-    simp [ip, nsq, conj_mul_self']
+  have hd : ip (d1sym p) (d1sym p) = Del0 p := by rw [ip_self, nsq_d1sym]
   rw [show aliasSigma r p z * (Del0 p : ℂ) ^ 2 = ip (d1sym p) (aliasAmplitude r p z) -
     Del0 p * ip (d1sym p) z + (Del0 p : ℂ) * aliasSigma r p z * ip (d1sym p) (d1sym p) by
       rw [hamp, hz, hd]; ring]
