@@ -687,7 +687,7 @@ of `thm:step-identity`, "The fluctuation"), for bounded Borel functions `Φ` and
 over `V^{out}_n`, `W ∈ 𝒲` and `A` with the factor `χ'_n(Ω_{n+1})` is `Σ_𝖱 term(Ω_{n+1}, 𝖱)`, the sum
 over the sets `𝖱` of cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}`: `regionTest_smul_sum_fluctIntegrand`
 under the integral over `A` (`integrableOn_fluctIntegrand`), and Fubini on `T₂`
-(`integral_setIntegral_finsetSum`, `integrableOn_integrand`). -/
+(`integral_setIntegral_eq_sum`, `integrableOn_integrand`). -/
 theorem integral_outerFactor_smul_eq_sum_term (hΦ : StronglyMeasurable Φ)
     (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c) {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f)
     (hfb : ∃ c, ∀ V', |f V'| ≤ c) (Ω : ℓ.newRegions hk) :
@@ -698,27 +698,19 @@ theorem integral_outerFactor_smul_eq_sum_term (hΦ : StronglyMeasurable Φ)
             T.fluctFactor Ω Φ A w (T.outField Ω Vout))
         ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) =
       ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, T.term Ω R f Φ := by
-  have hfib : ∀ Vout, ∀ w ∈ T.regularSet Ω Vout, T.outerFactor Ω f w Vout •
-      ∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
-        H.deviationTestProduct n hk ((C.r (n + 1) hk).unionSites Ω)
-            (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) •
-          T.fluctFactor Ω Φ A w (T.outField Ω Vout) =
-      ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset, T.integrand Ω R f Φ w (T.outField Ω Vout) := by
-    intro Vout w hw
-    simp only [integrand_outField]
-    rw [← Finset.smul_sum, ← integral_finsetSum _ fun R _ ↦
-      T.integrableOn_fluctIntegrand hΦ hΦb Ω R Vout hw]
-    obtain hO | hO := eq_or_ne (T.outerFactor Ω f w Vout) 0
-    · rw [hO, zero_smul, zero_smul]
-    have hχ := regionTest_ne_zero_of_stepOuterWeight_ne_zero (right_ne_zero_of_mul hO)
-    refine congrArg _ (setIntegral_congr_fun (measurableSet_fluctDomain _ _) fun A hA ↦ ?_)
-    exact ((smul_right_injective E hχ) (T.regionTest_smul_sum_fluctIntegrand Φ Ω hw hA)).symm
-  refine (integral_congr_ae (.of_forall fun Vout ↦
-    setIntegral_congr_fun (measurable_prodMk_left (T.measurableSet_outerDomain Ω))
-      (hfib Vout))).trans ?_
-  exact integral_setIntegral_finsetSum _ (T.measurableSet_outerDomain Ω)
+  refine integral_setIntegral_eq_sum (ℓ.regionInnerCubes Ω).powerset
+    (T.measurableSet_outerDomain Ω)
     (f := fun R p ↦ T.integrand Ω R f Φ p.2 (T.outField Ω p.1))
-    fun R _ ↦ T.integrableOn_integrand hΦ hΦb hf hfb Ω R
+    ?_ fun R _ ↦ T.integrableOn_integrand hΦ hΦb hf hfb Ω R
+  intro Vout w hw
+  simp only [integrand_outField]
+  rw [← Finset.smul_sum, ← integral_finsetSum _ fun R _ ↦
+    T.integrableOn_fluctIntegrand hΦ hΦb Ω R Vout hw]
+  obtain hO | hO := eq_or_ne (T.outerFactor Ω f w Vout) 0
+  · rw [hO, zero_smul, zero_smul]
+  have hχ := regionTest_ne_zero_of_stepOuterWeight_ne_zero (right_ne_zero_of_mul hO)
+  refine congrArg _ (setIntegral_congr_fun (measurableSet_fluctDomain _ _) fun A hA ↦ ?_)
+  exact ((smul_right_injective E hχ) (T.regionTest_smul_sum_fluctIntegrand Φ Ω hw hA)).symm
 
 end StepIdentitySetting
 
