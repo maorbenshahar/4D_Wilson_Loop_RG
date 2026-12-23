@@ -600,11 +600,13 @@ import CoreLean.WilsonLoop.Core.LocalFamilyChain
 import CoreLean.WilsonLoop.Core.LocalRegularTerms
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisationExpansion
+import CoreLean.WilsonLoop.Core.LocalisationFamilies
 import CoreLean.WilsonLoop.Core.LocalisationField
 import CoreLean.WilsonLoop.Core.LocalisationGrid
 import CoreLean.WilsonLoop.Core.LocalisationGroups
 import CoreLean.WilsonLoop.Core.LocalisationLocality
 import CoreLean.WilsonLoop.Core.LocalisationNumbers
+import CoreLean.WilsonLoop.Core.LocalisationWalks
 import CoreLean.WilsonLoop.Core.LocalisedBackground
 import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
 import CoreLean.WilsonLoop.Core.LocalisedSequence
