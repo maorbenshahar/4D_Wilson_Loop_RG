@@ -527,7 +527,7 @@ open Cubes CubeGrid GaugeGroup CyclicArc
 
 variable {C : CubeSystem} [CompactSpace G.carrier] {H : HistoryTests C G} {eM₁ R₂ : ℕ}
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} {S : H.BoundaryChangeStep eM₁ R₂ σ}
-  {R ε CH : ℝ} {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
+  {R ε εᵣ CH : ℝ} {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
   (hG : G.LieInput) [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
   {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
   {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
@@ -544,7 +544,7 @@ of the localisation expansion of the step (`IsLocalisationField`), a family `�
 loops `γ_c` of the fine lattice with representations `π_c` and class functions `τ_c`, insertions
 `Y_W` of the pairs on the sets `X_W` (the dependence sets `X^+_W`) covariant on gauge invariant
 sets `D_W` of pairs (`CovariantInsertionFamily`; [WL] `def:dressed-loop`(iii),
-`eq:production-space`, `eq:covariance-law`), and a field `B'` with values in `𝔤`, `‖B'‖ < ε`, at
+`eq:production-space`, `eq:covariance-law`), and `B'` valued in `𝔤`, `‖B'‖ < min ε εᵣ`, at
 which the insertions are analytic along the moved pairs on a polydisc of a radius `r > 1`
 (`CovariantInsertionFamily.AnalyticOnMovedPairs`, owed to `eq:expansion-condition`): the word of
 `𝔅` at the minimal configuration `U` at the block field `e^{iB'}V^{(n)}`, with the insertions at
@@ -560,12 +560,14 @@ insertions at the moved pairs (`LocalisationField.movedPair`).  (a′) identifie
 at `U_{n+1}` and its pairs (`IsArcFamily.expansionTerm_moveTransport_empty`,
 `LocalisationField.movedPair_zero_left`).
 
+The bound `‖B'‖ < min ε εᵣ` supplies the analytic bound for the expansion and the
+real bound for (a′) (Core `prop:action-fluctuation`, `eq:coordinates-constant`).
 The locality clause of the last sentence of `lem:word-expansion` (each `Y_G` reads the
 fluctuation field and `U_{k+1}` only on the components of `G`, its pieces and the dependence sets
 of `𝔅(G)`) is not stated here, and is an open debt. -/
-theorem IsLocalisationField.word_blockBackground_eq_sum (hF : S.IsLocalisationField R ε CH F)
+theorem IsLocalisationField.word_blockBackground_eq_sum (hF : S.IsLocalisationField R ε εᵣ CH F)
     (B' : Fin 4 → Site (C.cellNum n) → Matrix (Fin N) (Fin N) ℂ) (hB' : ∀ μ x, B' μ x ∈ G.lie)
-    (hB'ε : ‖B'‖ < ε)
+    (hB'ε : ‖B'‖ < min ε εᵣ)
     (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background B' r) :
     h.word τ (fun c b ↦ (π c ((S.blockBackground B' hB').val b) :
           Matrix (Fin (d c)) (Fin (d c)) ℂ))
@@ -575,23 +577,23 @@ theorem IsLocalisationField.word_blockBackground_eq_sum (hF : S.IsLocalisationFi
         h.expansionTerm (C.pi n hk.le) (fun b ↦ {(C.pi n hk.le).cubeOf b.posCoord.2})
           ℐ.nbhd τ (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background B' π)
           (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background B') 𝔜 := by
-  obtain ⟨hmem, u, hu⟩ := hF.exists_move_eq_smul B' hB' hB'ε
+  obtain ⟨hmem, u, hu⟩ := hF.exists_move_eq_smul B' hB' (lt_min_iff.mp hB'ε).2
   exact ℐ.word_eq_sum_of_move_eq_smul hG _ _ S.background π _ _ h hF.isLocal
-    (hF.fieldRadius_eq ▸ hB'ε) (fun _ ↦ mem_singleton_self _) hγ hτ a
+    (hF.fieldRadius_eq ▸ (lt_min_iff.mp hB'ε).1) (fun _ ↦ mem_singleton_self _) hγ hτ a
     (fun _ _ _ _ hy ↦ cubeOf_mem_meeting hy) hr hYa hmem hu
 
 /-- **[WL] `lem:word-expansion` at the configuration of integration, for a family with
 insertions** ([WL] `sec:localisation-expansion`, "The expansion of a word"): as
 `IsLocalisationField.word_blockBackground_eq_sum`, at the configuration of integration `U_n(A)`
 (`oldBackground`) of a fluctuation `A` of the step whose field `B'(A)` (`moveField`) has
-`‖B'(A)‖ < ε`, with the insertions at its pairs: the configuration of integration is the minimal
+`‖B'(A)‖ < min ε εᵣ`, with insertions at its pairs. This configuration is the minimal
 configuration at the block field of `B'(A)` (`oldBackground_eq_blockBackground`).
 
 The locality clause of the last sentence of `lem:word-expansion` (each `Y_G` reads the
 fluctuation field and `U_{k+1}` only on the components of `G`, its pieces and the dependence sets
 of `𝔅(G)`) is not stated here, and is an open debt. -/
-theorem IsLocalisationField.word_oldBackground_eq_sum (hF : S.IsLocalisationField R ε CH F)
-    (A : S.unitBonds → GaugeGroup.LieSpace S.P.hG) (hA : ‖S.moveField A‖ < ε)
+theorem IsLocalisationField.word_oldBackground_eq_sum (hF : S.IsLocalisationField R ε εᵣ CH F)
+    (A : S.unitBonds → GaugeGroup.LieSpace S.P.hG) (hA : ‖S.moveField A‖ < min ε εᵣ)
     (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) r) :
     h.word τ (fun c b ↦ (π c ((S.oldBackground A).val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ))
         (ℐ.atPairs a hG (S.oldBackground A).toConfig) =
@@ -607,7 +609,7 @@ theorem IsLocalisationField.word_oldBackground_eq_sum (hF : S.IsLocalisationFiel
 /-- **[WL] `lem:word-expansion` at the configuration of integration, for a family with
 insertions, on the fluctuations with `g_n‖A‖_∞ ≤ a'`** ([WL] `sec:localisation-expansion`): for a
 step in the coordinate setting at `a_8` (`IsCoordinateStep`), `g_n ≥ 0`, `0 ≤ a' ≤ a_8` with
-`(7/6)(1 + 2L³C_ul)a' < ε` and a fluctuation `A` with `g_n‖A‖_∞ ≤ a'`, the bound
+`(7/6)(1 + 2L³C_ul)a' < min ε εᵣ` and a fluctuation `A` with `g_n‖A‖_∞ ≤ a'`, the bound
 `‖B'(A)‖_∞ ≤ (7/6)(1 + 2L³C_ul)a'` (`norm_moveField_le`) gives the hypothesis of
 `IsLocalisationField.word_oldBackground_eq_sum`.
 
@@ -615,9 +617,9 @@ The locality clause of the last sentence of `lem:word-expansion` (each `Y_G` rea
 fluctuation field and `U_{k+1}` only on the components of `G`, its pieces and the dependence sets
 of `𝔅(G)`) is not stated here, and is an open debt. -/
 theorem IsLocalisationField.word_oldBackground_eq_sum_of_mem_fluctDomain
-    (hF : S.IsLocalisationField R ε CH F) {ε' a' a₈ : ℝ} (hS : S.IsCoordinateStep ε' a₈)
+    (hF : S.IsLocalisationField R ε εᵣ CH F) {ε' a' a₈ : ℝ} (hS : S.IsCoordinateStep ε' a₈)
     (hg : 0 ≤ S.g) (ha : 0 ≤ a') (haa₈ : a' ≤ a₈)
-    (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a' < ε)
+    (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a' < min ε εᵣ)
     {A : S.unitBonds → GaugeGroup.LieSpace S.P.hG} (hA : A ∈ fluctDomain S.P.hG S.g a')
     (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) r) :
     h.word τ (fun c b ↦ (π c ((S.oldBackground A).val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ))
@@ -641,7 +643,7 @@ open Cubes CubeGrid GaugeGroup CyclicArc
 
 variable {C : CubeSystem} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
   {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
-  {R ε CH : ℝ} {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
+  {R ε εᵣ CH : ℝ} {F : LocalisationField G C.size (C.cellNum n) (C.pi n hk.le).Idx}
   [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
   {κ : Type*} [Fintype κ] [DecidableEq κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
   {γ : κ → List (Bond C.size)} {x : κ → Site C.size} (hγ : ∀ c, IsPathFromTo (x c) (γ c) (x c))
@@ -657,7 +659,7 @@ insertions, in the setting of the localisation expansion** ([WL] `sec:localisati
 "The expansion of a word"; Core `thm:fluctuation-coordinates`): at any step of the order `n` in the
 setting of the localisation expansion with numbers `P` whose threshold gives the coordinate
 setting, for a field `𝐇` of the localisation expansion of the step, `g_n ≥ 0`, a number
-`a' ≥ 0` with `(2 + 4L³C_ul)a' ≤ a_7` and `(7/6)(1 + 2L³C_ul)a' < ε`, and a fluctuation `A` with
+`a' ≥ 0` with `(2 + 4L³C_ul)a' ≤ a_7` and `(7/6)(1 + 2L³C_ul)a' < min ε εᵣ`, and `A` with
 `g_n‖A‖_∞ ≤ a'`, the word of a family `𝔅` with covariant insertions at the configuration of
 integration and its pairs is `Σ_𝔜 w(𝔅, 𝔜)`
 (`IsLocalisationField.word_oldBackground_eq_sum_of_mem_fluctDomain`).
@@ -670,10 +672,10 @@ theorem LocalisationNumbers.IsCoordinateThreshold.word_oldBackground_eq_sum
     {K : MinimiserConstants G r L} {eMc : ℕ} {σ : ℓ.StepChoice hk}
     {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ} {κ₁ ε₁ : ℝ} (hP : P.IsCoordinateThreshold hr hG)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁)
-    (hF : S.IsLocalisationField R ε CH F) {a' : ℝ} (hg : 0 ≤ S.g) (ha : 0 ≤ a')
+    (hF : S.IsLocalisationField R ε εᵣ CH F) {a' : ℝ} (hg : 0 ≤ S.g) (ha : 0 ≤ a')
     (ha₇ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a' ≤
       unitFixedRadius H.cubeTest.r C.L)
-    (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a' < ε)
+    (haε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a' < min ε εᵣ)
     {A : S.unitBonds → GaugeGroup.LieSpace S.P.hG} (hA : A ∈ fluctDomain S.P.hG S.g a')
     (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) ρ) :
     h.word τ (fun c b ↦ (π c ((S.oldBackground A).val b) : Matrix (Fin (d c)) (Fin (d c)) ℂ))
@@ -693,7 +695,7 @@ proof of `lem:step-term`): at the step of a fibre `(W, V^{out}_n)` with `W ∈ �
 a field `𝐇` of the localisation expansion of that step and a fluctuation `A` of the domain
 `g_n‖A‖_∞ ≤ (π/2)C₁₂ε_n` of the integral over `A`, the word of a family `𝔅` with covariant
 insertions at the configuration of integration and its pairs is `Σ_𝔜 w(𝔅, 𝔜)`, if
-`(7/6)(1 + 2L³C_ul)(π/2)C₁₂ε_n < ε`
+`(7/6)(1 + 2L³C_ul)(π/2)C₁₂ε_n < min ε εᵣ`
 (`IsLocalisationField.word_oldBackground_eq_sum_of_mem_fluctDomain`, with
 `StepIdentitySetting.isCoordinateStep_fibreStep`).
 
@@ -706,8 +708,8 @@ theorem HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum
     {σ : ℓ.StepChoice hk} {Vout : ℓ.stepOutBonds σ.region → G.carrier}
     {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
     (hw : w ∈ T.regularSet σ.region Vout)
-    (hF : (T.fibreStep σ w Vout).IsLocalisationField R ε CH F)
-    (hε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * H.stepRadius O n < ε)
+    (hF : (T.fibreStep σ w Vout).IsLocalisationField R ε εᵣ CH F)
+    (hε : 7 / 6 * (1 + 2 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * H.stepRadius O n < min ε εᵣ)
     {A : ℓ.regionUnitBonds σ.region → GaugeGroup.LieSpace H.cubeTest.hG}
     (hA : A ∈ fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))
     (hYa : ℐ.AnalyticOnMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ (T.fibreStep σ w Vout).background

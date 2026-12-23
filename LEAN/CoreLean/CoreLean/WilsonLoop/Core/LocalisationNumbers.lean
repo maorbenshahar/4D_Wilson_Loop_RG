@@ -24,7 +24,8 @@ setting of the localisation expansion.
   size, `c₁₂`, `C₁₉`, and the data of the block size and the threshold of the setting for the
   numbers `K` of `thm:minimiser` and `M_c`), with the radius `LocalisationNumbers.fieldRadius` and
   the constant `LocalisationNumbers.fieldConst` of the field;
-  `LocalisationNumbers.capThreshold`: the same numbers with a smaller threshold.
+  `LocalisationNumbers.moveRadius` intersects the field ball with the real ball for `K`.
+  `LocalisationNumbers.capThreshold` keeps both radii and lowers the threshold.
 * `LocalisationNumbers.forMatrices` adjusts the numbers for the projection to `𝔤^c` and
   the order-zero difference estimate.
 * `LocalisationNumbers.Holds`: the field of the localisation expansion exists for them.
@@ -61,10 +62,10 @@ setting of the localisation expansion.
   data of the block size at all.
 * **The ball.**  The norm of the extension of the row map is bounded by `√N`. We divide
   `c₁₂` by this factor and multiply `C₁₉` by it in `LocalisationNumbers.forMatrices`.
-  The open ball then satisfies the closed smallness condition of the Core. The choice of
-  `c₁₂` must also allow the use of `prop:action-fluctuation` on the resulting real ball.
-  Its radius is independent of `K`, whereas `eq:coordinates-constant` requires
-  `16√N a₈ ≤ a₁v` for the minimiser constants in use. This uniformity is open.
+  The analytic ball then satisfies the closed smallness condition of the Core.
+  For the real move (a′) we also require `‖B'‖ < a₈(K)` by `prop:action-fluctuation`.
+  In particular `16√N a₈ ≤ a₁v` in `eq:coordinates-constant` involves the chosen `K`.
+  The threshold on the regularity of the step data does not control `B'`.
 
 ## References
 
@@ -93,7 +94,8 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 /-- **The numbers of the localisation expansion** (Core `def:block-size`, `prop:parameter-field`),
 for the group `G`, the radius `r` and the scale factor `L`: the rates `ρ` of `def:block-size` with
 `δ₅ = 2⁻²¹δ_D`, the numbers `c₁₂ > 0` and `C₁₉ ≥ 0` of `prop:parameter-field`, which depend on `L`
-and the group only, and for the numbers `K` of `thm:minimiser` and the block size `M_c = L^{eMc}`
+and the group only, a real radius for the numbers `K` of `thm:minimiser`, and for `K` and
+the block size `M_c = L^{eMc}`
 of the cube tests the data `D(K, eMc)` of the block size with these rates (the numbers of the
 theorems which `def:block-size` cites) and a threshold `c(K, eMc) > 0` of the setting
 (`HistoryTests.BoundaryChangeStep.IsLocalisationSetting`).  That the field of the localisation
@@ -112,6 +114,11 @@ structure LocalisationNumbers (G : GaugeGroup N) [CompactSpace G.carrier] [NeZer
   δ₅_eq : rates.δ₅ = 2⁻¹ ^ 21 * rates.δD
   c₁₂_pos : 0 < c₁₂
   C₁₉_nonneg : 0 ≤ C₁₉
+  /-- The radius `a₈` for the real identification in Core `prop:action-fluctuation`.
+  It depends on the minimiser constants by `eq:coordinates-constant`, in particular
+  `16√N a₈ ≤ a₁v` and `a₈ ≤ C_pf a₁v`. -/
+  actionFluctuationRadius : MinimiserConstants G r L → ℝ
+  actionFluctuationRadius_pos (K : MinimiserConstants G r L) : 0 < actionFluctuationRadius K
   /-- The data `D(K, eMc)` of the block size. -/
   data : MinimiserConstants G r L → ℕ → RetainedSmallField.BlockSizeData
   /-- The threshold `c(K, eMc)` of the setting. -/
@@ -128,6 +135,18 @@ variable [NeZero N] {r : ℝ} {L : ℕ} (P : LocalisationNumbers G r L)
 /-- The radius `ε = c₁₂e^{-112κ₁}` of the fields of the localisation expansion. -/
 def fieldRadius (κ₁ : ℝ) : ℝ :=
   P.c₁₂ * Real.exp (-(112 * κ₁))
+
+/-- The ball for (a′) in [WL] `sec:localisation-expansion` is the intersection of the
+analytic ball with the ball of Core `prop:action-fluctuation`. -/
+def moveRadius (K : MinimiserConstants G r L) (κ₁ : ℝ) : ℝ :=
+  min (P.fieldRadius κ₁) (P.actionFluctuationRadius K)
+
+theorem moveRadius_pos (K : MinimiserConstants G r L) (κ₁ : ℝ) : 0 < P.moveRadius K κ₁ :=
+  lt_min (mul_pos P.c₁₂_pos (Real.exp_pos _)) (P.actionFluctuationRadius_pos K)
+
+theorem moveRadius_le_fieldRadius (K : MinimiserConstants G r L) (κ₁ : ℝ) :
+    P.moveRadius K κ₁ ≤ P.fieldRadius κ₁ :=
+  min_le_left _ _
 
 /-- The constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}` of the bound of the field. -/
 def fieldConst (κ₁ : ℝ) : ℝ :=
@@ -162,13 +181,15 @@ theorem two_mul_exp_le_forMatrices_fieldConst (hL : 1 ≤ L) {κ : ℝ} (hκ : 0
 `sec:localisation-expansion` (a)–(c)): in the setting of the localisation expansion with the data
 `D(K, eMc)` and the threshold `c(K, eMc)` at any step whose support has the numbers `M₁`, `R₂` of
 `K`, there is a field `F` (in [WL] `𝐇`) of the localisation expansion of the step with the radii
-`R = e^{κ₁}`, `ε = c₁₂e^{-112κ₁}` and the constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}`
+`R = e^{κ₁}`, `ε = c₁₂e^{-112κ₁}`, `εᵣ = min(ε, a₈(K))` and the constant
+`C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}`
 (`HistoryTests.BoundaryChangeStep.IsLocalisationField`). -/
 def Holds (hr : G.IsLogRadius r) (hG : G.LieInput) : Prop :=
   ∀ (K : MinimiserConstants G r L) (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G} {n : ℕ}
     {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
     {κ₁ ε₁ : ℝ}, S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁ →
-      ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.fieldConst κ₁) F
+      ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.moveRadius K κ₁)
+        (P.fieldConst κ₁) F
 
 /-- **The threshold of `P` gives the coordinate setting** (Core `def:step-setting`(iii),
 `thm:fluctuation-coordinates`, the case of a step): in the setting of the localisation expansion
@@ -208,7 +229,8 @@ variable {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem} {H : Histor
 /-- **The field of the localisation expansion of a step in the setting** (`Holds`). -/
 theorem Holds.exists_isLocalisationField (h : P.Holds hr hG)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁) :
-    ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.fieldConst κ₁) F :=
+    ∃ F, S.IsLocalisationField (Real.exp κ₁) (P.fieldRadius κ₁) (P.moveRadius K κ₁)
+      (P.fieldConst κ₁) F :=
   h K eMc S hS
 
 /-- **A step in the setting is in the coordinate setting** (`IsCoordinateThreshold`). -/
@@ -242,6 +264,7 @@ private def forEmptySetting (hL : 3 ≤ L) : LocalisationNumbers G r L :=
     δI_pos := one_pos, δ₅_pos := by positivity }
   { rates := ρ, c₁₂ := 1, C₁₉ := 1, δ₅_eq := rfl, c₁₂_pos := one_pos
     C₁₉_nonneg := zero_le_one
+    actionFluctuationRadius := fun _ ↦ 1, actionFluctuationRadius_pos := fun _ ↦ one_pos
     data := fun _ eMc ↦ ⟨L, hL, ρ, 200 * L, 1, 1, (L : ℝ) ^ eMc⟩
     threshold := fun _ _ ↦ 1
     data_rates := fun _ _ ↦ rfl, data_L := fun _ _ ↦ rfl, data_Mc := fun _ _ ↦ rfl
@@ -260,8 +283,10 @@ block-size data and threshold may depend on `K` and `eMc`.
 
 Compare the grid of the full old sequence with the step grid and choose families
 admitting the background of this step. The comparisons of the constants are on the
-Lie algebra. The identification at one is needed only on the smaller real ball of
-`P.forMatrices`, uniformly in the minimiser constants. -/
+Lie algebra. The real identification at one is required only within the matrix ball
+and the radius for `K` of Core `eq:coordinates-constant`. The earlier one-radius form
+was false even for U(1) at order one, where shrinking `a₁v` makes a single bond
+perturbation cross into the default minimiser inside the analytic ball. -/
 theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∃ P : LocalisationNumbers G r L,
@@ -270,7 +295,7 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
         (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {κ₁ ε₁ : ℝ}, 1 ≤ n →
         S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁ →
           ∃ D : StepLocalisationChart S hG κ₁, D.θ / 2 = P.rates.δ₅ ∧ P.c₁₂ ≤ D.c₁₂ ∧
-            D.C₁₉ ≤ P.C₁₉ ∧ D.RealisesBlockField (P.forMatrices.fieldRadius κ₁) := by
+            D.C₁₉ ≤ P.C₁₉ ∧ D.RealisesBlockField (P.forMatrices.moveRadius K κ₁) := by
   by_cases hodd : Odd L
   · let R₀ := Lattices.SeqDom.torus L hodd (by omega)
     obtain ⟨m₀, e₀, mw, hfamilies⟩ :=
@@ -298,8 +323,12 @@ rates `ρ` of Core `def:block-size` with `δ₅ = 2⁻²¹δ_D` and numbers `c�
 with these rates and a threshold `c > 0`) for which, in the setting of the localisation expansion
 at any step `S` of the order `n` whose support has the numbers `M₁`, `R₂` of `K`
 (`HistoryTests.BoundaryChangeStep.IsLocalisationSetting`), there is a field `F` (in [WL] `𝐇`) of
-the localisation expansion of the step with the radii `R = e^{κ₁}`, `ε = c₁₂e^{-112κ₁}` and the
-constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}` (`LocalisationNumbers.Holds`).
+the localisation expansion of the step with the radii `R = e^{κ₁}`, `ε = c₁₂e^{-112κ₁}`,
+`εᵣ = min(ε, a₈(K))` and the constant `C_𝐇 = 4C₁₉c₁(½, δ₅)e^{112κ₁}` (`LocalisationNumbers.Holds`).
+
+Only (a′) uses `εᵣ` (Core `eq:coordinates-constant`). The earlier one-radius statement
+was false for U(1) at order one, since shrinking `a₁v` makes the minimiser jump to
+the default configuration along a single bond perturbation inside the ball.
 
 The choice of chart and (a′) at positive order are in `exists_stepLocalisationChart`.
 `StepLocalisationChart.exists_isLocalisationField` gives (b), (c) from the chart. At order

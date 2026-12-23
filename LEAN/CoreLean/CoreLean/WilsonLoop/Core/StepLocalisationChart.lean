@@ -508,10 +508,10 @@ abbrev RealisesBlockField (ε : ℝ) : Prop := S.MovesToBlockBackground ε D.fie
 
 include hradius hbound in
 /-- The field on the grid of [WL] satisfies (b), (c) and reads only the step bonds.
-With (a′) this gives the localisation field (Core `prop:parameter-field`, `lem:step-field`). -/
+The separate real ball `εᵣ` is used only for (a′) (Core `prop:action-fluctuation`). -/
 theorem exists_isLocalisationField (hn : 1 ≤ n) (hκ : 0 < κ) (hε : 0 < ε)
-    (hmove : D.RealisesBlockField ε) :
-    ∃ F, S.IsLocalisationField (Real.exp κ) ε CH F := by
+    {εᵣ : ℝ} (hmove : D.RealisesBlockField εᵣ) :
+    ∃ F, S.IsLocalisationField (Real.exp κ) ε εᵣ CH F := by
   let F : LocalisationField G C.size (C.cellNum n) Idx :=
     { toFun := D.field
       paramRadius := Real.exp κ

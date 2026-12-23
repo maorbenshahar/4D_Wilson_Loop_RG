@@ -1762,6 +1762,7 @@ import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 import CoreLean.WilsonLoop.Proof.LengthsAtStep
 import CoreLean.WilsonLoop.Proof.LevelThreshold
 import CoreLean.WilsonLoop.Proof.Lift
+import CoreLean.WilsonLoop.Proof.LocalisationRun
 import CoreLean.WilsonLoop.Proof.LogBound
 import CoreLean.WilsonLoop.Proof.LoopDistance
 import CoreLean.WilsonLoop.Proof.LoopLengths

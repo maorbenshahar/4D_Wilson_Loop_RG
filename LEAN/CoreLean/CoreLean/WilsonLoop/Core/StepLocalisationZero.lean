@@ -34,11 +34,12 @@ variable {N : ℕ} [NeZero N] {C : CubeSystem} {G : GaugeGroup N} [CompactSpace 
   {c κ ε₁ : ℝ}
 
 /-- The order-zero field of [WL] `sec:localisation-expansion` is `s(Δ_b)B'(b)` on the step
-bonds. The bound for its differences holds with twice the radius of the parameters. -/
+bonds. Its differences are bounded with twice the radius of the parameters. The move
+at one is exact for every real input, so the radius `εᵣ` is arbitrary. -/
 theorem IsLocalisationSetting.exists_isLocalisationField_zero
-    (h : S.IsLocalisationSetting K hr hG eMc D c κ ε₁) {ε CH : ℝ}
+    (h : S.IsLocalisationSetting K hr hG eMc D c κ ε₁) {ε εᵣ CH : ℝ}
     (hε : 0 < ε) (hCH : 2 * Real.exp κ ≤ CH) :
-    ∃ F, S.IsLocalisationField (Real.exp κ) ε CH F := by
+    ∃ F, S.IsLocalisationField (Real.exp κ) ε εᵣ CH F := by
   have hR := Real.one_lt_exp_iff.mpr (lt_of_lt_of_le zero_lt_one h.one_le_κ₁)
   let F := LocalisationField.ofCube hG (fun _ ↦ C.cellCube 0 hk.le) hR hε
   have hCH' : F.normConst ≤ CH :=
