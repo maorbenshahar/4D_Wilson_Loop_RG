@@ -21,6 +21,8 @@ and the Schur determinant formula for `E = K ⊕ Kᗮ` by minima on the cosets i
 ## Main statements
 
 * `LinearMap.IsPositive.ringInverse`: the inverse of a positive operator is positive.
+* `LinearMap.IsPositive.mul_norm_sq_le_re_inner_ringInverse`: an upper bound of the form of an
+  invertible positive operator is a lower bound of the form of its inverse.
 * `LinearMap.IsPositive.isUnit_adjoint_comp_comp_add`,
   `LinearMap.IsPositive.isUnit_adjoint_comp_add`: `D^* M D + P` is invertible for `M` positive
   definite, `P` positive and `ker D ⊓ ker P = 0`.
@@ -86,6 +88,26 @@ theorem IsPositive.ringInverse (hT : T.IsPositive) : T⁻¹ʳ.IsPositive := by
     exact LinearMap.IsPositive.toLinearMap_symm (T := GeneralLinearGroup.toLinearEquiv u) hT
   · rw [Ring.inverse_non_unit T hu]
     exact isPositive_zero
+
+/-- **An upper bound of a positive form is a lower bound of the inverse form**: if `c T ≤ 1` as
+forms and `T` is invertible, then `c ≤ T⁻¹`, by completing the square at `T⁻¹ y - c y`.  The
+order-theoretic counterpart for two strictly positive elements of a C⋆-algebra is
+`CStarAlgebra.inv_le_inv`; here the space need not be complete. -/
+theorem IsPositive.mul_norm_sq_le_re_inner_ringInverse (hT : T.IsPositive) (hu : IsUnit T)
+    {c : ℝ} (h : ∀ x, c * RCLike.re ⟪x, T x⟫_𝕜 ≤ ‖x‖ ^ 2) (y : E) :
+    c * ‖y‖ ^ 2 ≤ RCLike.re ⟪y, T⁻¹ʳ y⟫_𝕜 := by
+  obtain hc | hc := le_total c 0
+  · exact (mul_nonpos_of_nonpos_of_nonneg hc (sq_nonneg _)).trans
+      (hT.ringInverse.re_inner_nonneg_right y)
+  have hy : T (T⁻¹ʳ y) = y := by
+    rw [← mul_apply_eq_comp, Ring.mul_inverse_cancel _ hu, one_apply_eq_self]
+  have hp := hT.re_inner_nonneg_right (T⁻¹ʳ y - (c : 𝕜) • y)
+  have he : ⟪T⁻¹ʳ y, T y⟫_𝕜 = ⟪y, y⟫_𝕜 := by rw [← hT.isSymmetric, hy]
+  rw [map_sub, hy, map_smul, inner_sub_left, inner_sub_right, inner_smul_real_right,
+    he, inner_smul_real_left, inner_sub_right, inner_smul_real_right] at hp
+  simp only [map_sub, RCLike.smul_re, ← norm_sq_eq_re_inner] at hp
+  rw [inner_re_symm]
+  linarith [mul_le_mul_of_nonneg_left (h y) hc]
 
 end Inverse
 

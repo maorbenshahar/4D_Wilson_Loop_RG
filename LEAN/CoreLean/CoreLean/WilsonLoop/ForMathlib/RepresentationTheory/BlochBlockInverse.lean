@@ -196,6 +196,18 @@ theorem IsUnitary.isPositive_realBlochProj (hρ : ρ.IsUnitary)
   ((ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).idem j).isPositive_iff_isSymmetric.2
     (hρ.isSymmetric_realBlochProj ψ₀ j)
 
+omit [FiniteDimensional ℝ V] in
+/-- **The real Bloch projections of an orthogonal representation are contractions**, being
+orthogonal projections. -/
+theorem IsUnitary.norm_realBlochProj_apply_le (hρ : ρ.IsUnitary)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (x : V) :
+    ‖ρ.realBlochProj ψ₀ j x‖ ≤ ‖x‖ := by
+  obtain h | h := (norm_nonneg (ρ.realBlochProj ψ₀ j x)).eq_or_lt
+  · exact h ▸ norm_nonneg x
+  · refine le_of_mul_le_mul_right ?_ h
+    rw [← sq, ← hρ.inner_realBlochProj_self]
+    exact real_inner_le_norm _ _
+
 /-- **The block of the inverse of an invertible operator which commutes with `T_p` is the inverse
 of its block.** -/
 theorem IsKerIntertwining.blochBlockMap_ringInverse {f : Module.End ℝ V}
