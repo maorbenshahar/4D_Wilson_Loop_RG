@@ -346,12 +346,12 @@ theorem stepFunctional_congr {g' β' : ℕ → ℝ} {χ' : ℕ → ℝ → ℝ} 
 /-! ### The results of the Core about the step functional -/
 
 /-- **At the data `e^{iB}`, for `B` near `0`, the setting of the step is real and `Γ` is positive
-definite**, in the regime, on every torus of the chain which admits the step: the last level of
+definite**, in the regime, on every torus of the chain: the last level of
 `eventually_isRealUnitAverage_posDef_levelMinimiser` (Core `prop:unit-linearising`(iv),
 `thm:unit-lattice`(i)), read at the background `U_{n+1}(e^{iB})` of the step. -/
 theorem eventually_isRealUnitAverage_posDef_stepGaussForm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ᶠ B in 𝓝 0,
+      ∀ᶠ B in 𝓝 0,
         IsRealUnitAverage G P.r (P.chainScales n m).L
           (torusUnitData G.lieInput_of_compactSpace (P.chainScales n m) P.e
             Scales.le_mT_torusChain P.R P.r n (P.succ_le_k_chainScales n m)
@@ -361,7 +361,7 @@ theorem eventually_isRealUnitAverage_posDef_stepGaussForm [ConnectedSpace G.carr
           (torusStepSets (P.chainScales n m) P.e Scales.le_mT_torusChain P.R n
             (P.succ_le_k_chainScales n m)).coarse ∧
         (P.stepGaussForm n m B).PosDef := by
-  filter_upwards [eventually_isRealUnitAverage_posDef_levelMinimiser] with P h n m _
+  filter_upwards [eventually_isRealUnitAverage_posDef_levelMinimiser] with P h n m
   filter_upwards [h n m n le_rfl] with B hB
   rw [stepGaussForm, torusGaussForm, toConfig_torusBackground_expChart]
   exact hB
@@ -369,8 +369,8 @@ theorem eventually_isRealUnitAverage_posDef_stepGaussForm [ConnectedSpace G.carr
 /-- **The nesting of the minimal configurations of the torus** (Core, `prop:comparison`(i) and
 `thm:minimiser`(ii); the argument of the Core in the proof of `prop:r-local-terms`(i),
 `sec:term-pieces`: "`U_n` is minimal for its averages on the layers of the new sequence"): in the
-regime there is a constant `ε > 0` such that on every torus of the chain which admits the step
-`n + 1`, for every order `p ≤ n + 1`, every scale `1 ≤ j ≤ p` and every field `W` of the scale
+regime there is a constant `ε > 0` such that on every torus of the chain, for every order
+`p ≤ n + 1`, every scale `1 ≤ j ≤ p` and every field `W` of the scale
 `p` whose data are regular with the constant `ε`, the minimal configuration `U_j(M^j U_p(W))` of the
 averages of `U_p(W)` lies in the orbit of `U_p(W)` under the gauge transformations `𝒢_𝐁` of the
 sequence of the order `j`. `U_p(W)` is critical for the sequence of the order `p`, so by
@@ -384,27 +384,26 @@ through the averages (`torusOldAction`) the total of the old terms, which are ga
 the configurations `U_{n+1}` and `U_n(A)`. -/
 theorem eventually_torusBackground_fieldAverage_mem_orbit :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ε > (0 : ℝ), ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ (p : ℕ) (hp : p ≤ n + 1) (j : ℕ) (hj : j ≤ p), 1 ≤ j →
-          ∀ W : GField G ((P.chainScales n m).cellNum p),
-            IsRegularData P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e
-              Scales.le_mT_torusChain P.R p (hp.trans (P.succ_le_k_chainScales n m)))
-              Finset.univ (Data.ofLayer p W) ε →
-            SupportField.restrict Finset.univ
-                (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
-                  P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j
+      ∀ (p : ℕ) (hp : p ≤ n + 1) (j : ℕ) (hj : j ≤ p), 1 ≤ j →
+        ∀ W : GField G ((P.chainScales n m).cellNum p),
+          IsRegularData P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R p (hp.trans (P.succ_le_k_chainScales n m)))
+            Finset.univ (Data.ofLayer p W) ε →
+          SupportField.restrict Finset.univ
+              (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
+                P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j
+                ((hj.trans hp).trans (P.succ_le_k_chainScales n m))
+                (fieldAverage (P.chainScales n m) P.isLogRadius j
                   ((hj.trans hp).trans (P.succ_le_k_chainScales n m))
-                  (fieldAverage (P.chainScales n m) P.isLogRadius j
-                    ((hj.trans hp).trans (P.succ_le_k_chainScales n m))
-                    (torusBackground P.isLogRadius G.lieInput_of_compactSpace
-                      (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v p
-                      (hp.trans (P.succ_le_k_chainScales n m)) W))) ∈
-              MulAction.orbit ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain
-                  P.R j ((hj.trans hp).trans (P.succ_le_k_chainScales n m))).detGauges G)
-                (SupportField.restrict Finset.univ
-                  (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
-                    P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v p
-                    (hp.trans (P.succ_le_k_chainScales n m)) W)) := by
+                  (torusBackground P.isLogRadius G.lieInput_of_compactSpace
+                    (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v p
+                    (hp.trans (P.succ_le_k_chainScales n m)) W))) ∈
+            MulAction.orbit ((DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain
+                P.R j ((hj.trans hp).trans (P.succ_le_k_chainScales n m))).detGauges G)
+              (SupportField.restrict Finset.univ
+                (torusBackground P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m)
+                  P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v p
+                  (hp.trans (P.succ_le_k_chainScales n m)) W)) := by
   refine .of_forall fun P ↦ ?_
   have hB₃ := P.K.one_le_B₃
   have ha₁ := P.K.a₁v_pos
@@ -412,7 +411,7 @@ theorem eventually_torusBackground_fieldAverage_mem_orbit :
     P.K.two_mul_B₃_mul_a₁v_le.trans P.K.a₀v_le_regAvgSmallConst
   -- `ε = a^v_1 / (2 B₃)`: `2 B₃ ε = a^v_1` and `B₃ ε = a^v_1 / 2 ≤ c₂`
   have h2 : 2 * (P.K.B₃ * (P.K.a₁v / (2 * P.K.B₃))) = P.K.a₁v := by field_simp
-  refine ⟨P.K.a₁v / (2 * P.K.B₃), by positivity, fun n m _ p hp j hj hj1 W hW ↦ ?_⟩
+  refine ⟨P.K.a₁v / (2 * P.K.B₃), by positivity, fun n m p hp j hj hj1 W hW ↦ ?_⟩
   have hK (q : ℕ) (hq : q ≤ (P.chainScales n m).k) :=
     P.isMinimalOrbit.minimalOrbit_univ (P.fitsBlock_chainScales
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R q hq))

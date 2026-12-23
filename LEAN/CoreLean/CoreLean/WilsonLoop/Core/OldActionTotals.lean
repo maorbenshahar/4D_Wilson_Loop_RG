@@ -132,7 +132,7 @@ theorem eventually_levelFluctIntegral_pos [ConnectedSpace G.carrier] :
   refine ⟨ρ₀, hρ₀, fun ρ hρ hρρ₀ ↦ ?_⟩
   obtain ⟨ε, hε, h⟩ := h ρ hρ hρρ₀
   refine ⟨ε, hε, fun g β χ t hg hχ n m j hj U hU ↦ ?_⟩
-  exact (h g β χ t hg hχ n m (P.admitsStep_chainScales n m)).torusFluctIntegral_pos
+  exact (h g β χ t hg hχ n m).torusFluctIntegral_pos
     (fun i _ ↦ (hχ i).1) (fun i _ ↦ hg i) (Nat.succ_le_succ hj) (mem_iUnion.2 ⟨_, hU⟩)
 
 /-- **The minimal configuration of the averages of a regular configuration is a gauge transform of
@@ -153,7 +153,7 @@ theorem eventually_chainAverageMinimiser_eq_gauge :
   refine ⟨_, hρ₀, fun n m p hp i hip hi U hU ↦ ?_⟩
   have hdata := DomainSeq.isRegularData_torus_ofLayer_fieldAverage (hr := P.isLogRadius) hp hρ₀.le
     (min_le_left _ _) hU.2
-  have ho := horbit n m (P.admitsStep_chainScales n m) p hp i hip hi _
+  have ho := horbit n m p hp i hip hi _
     (hdata.mono (by linarith [min_le_right (regAvgSmallConst G P.r L) (εo / 2)]))
   simp only [hU.1] at ho
   obtain ⟨w, -, hw⟩ := DomainSeq.restrict_univ_mem_orbit_detGauges_iff.1 ho
@@ -197,7 +197,7 @@ theorem eventually_levelTotal_chainAverageMinimiser [ConnectedSpace G.carrier] (
   obtain ⟨w, hw⟩ := hgauge n m p hp (i + 1) hip (Nat.succ_pos i) U
     (torusRegularLevel_mono (min_le_left _ _) hp hU)
   have hV := (hmem _ (lt_min hρ₁ (lt_min hρ₂ hρ₃)).le ((min_le_right _ _).trans (min_le_right _ _))
-    n m (P.admitsStep_chainScales n m) p hp (i + 1) hip (Nat.succ_pos i) U hU).1
+    n m p hp (i + 1) hip (Nat.succ_pos i) U hU).1
   -- the family in the setting of the level `i + 1`
   obtain ⟨T', hT'⟩ := DomainSeq.exists_regularTerms_of_pairSpace₂_eq
     (D := P.levelTorus n m j hj) (D' := P.levelTorus n m i hi)
@@ -274,9 +274,9 @@ theorem eventually_exp_levelOldTotal_sub [ConnectedSpace G.carrier] (hL : Odd L)
     have hi : (i : ℕ) ≤ n := i.is_lt.le.trans j.is_le
     have hip : (i : ℕ) + 1 ≤ p := i.is_lt.trans_le hjp
     have hiq : (i : ℕ) + 1 ≤ q := i.is_lt.trans_le hjq
-    obtain ⟨hV, hVa⟩ := hmem ρ hρ.le h3 n (m + l) (P.admitsStep_chainScales n (m + l)) p hp
+    obtain ⟨hV, hVa⟩ := hmem ρ hρ.le h3 n (m + l) p hp
       (i + 1) hip (Nat.succ_pos i) U hU
-    obtain ⟨hV', hVa'⟩ := hmem ρ hρ.le h3 n (m + l) (P.admitsStep_chainScales n (m + l)) q hq
+    obtain ⟨hV', hVa'⟩ := hmem ρ hρ.le h3 n (m + l) q hq
       (i + 1) hiq (Nat.succ_pos i) U' hU'
     obtain ⟨c, hc⟩ := hT.isStepFamilyOn i l
     have h := hc.exp_levelTotal_sub hV hV' (hpos g β χ t hg hχ n (m + l) i hi _ hV)
@@ -346,7 +346,7 @@ theorem eventually_exp_torusExponent_eq [ConnectedSpace G.carrier] (hL : Odd L) 
   obtain ⟨ε₁, hε₁, hold⟩ := hold ρ hρ (hρρ₀.trans (min_le_left _ _))
   obtain ⟨ε₂, hε₂, hmaps⟩ := hmaps ρ hρ (hρρ₀.trans (min_le_right _ _))
   refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun g β χ t hg hχ {n m j E₀ T} hT l U hU A hA ↦ ?_⟩
-  have hV := hmaps n (m + l) (P.admitsStep_chainScales n (m + l)) j (Nat.succ_le_succ j.is_le)
+  have hV := hmaps n (m + l) j (Nat.succ_le_succ j.is_le)
     (g j) (t j) (hg j).le ((hχ j).2.trans (min_le_right _ _)) U hU A hA
   have h := hold g β χ t hg (fun i ↦ ⟨(hχ i).1, (hχ i).2.trans (min_le_left _ _)⟩) hT l
     (Nat.le_of_succ_le (Nat.succ_le_succ j.is_le)) (Nat.succ_le_succ j.is_le) le_rfl

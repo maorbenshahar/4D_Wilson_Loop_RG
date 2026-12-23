@@ -195,7 +195,7 @@ theorem stepBeta_succ_eq_add_of_tendsto {n : ℕ} {f : ℝ}
 thresholds of a small step and any coefficients `β`, if the moments `β(𝐄^{(n+1)}_{fl,m})` converge
 to `f`, the moments of the step converge to `b_{n+1} + f`: the moments at zero coupling converge to
 `b_{n+1}` (`tendsto_zeroCouplingMoment`), and the moment of the step is the sum of the two on every
-torus which admits the step (`eventually_polarisationBeta_stepFunctional`, at the thresholds
+torus of the chain (`eventually_polarisationBeta_stepFunctional`, at the thresholds
 `ϑ_j ≤ γ`). -/
 theorem eventually_tendsto_stepMoment_of_tendsto_fluctMoment [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
@@ -205,8 +205,8 @@ theorem eventually_tendsto_stepMoment_of_tendsto_fluctMoment [ConnectedSpace G.c
   filter_upwards [tendsto_zeroCouplingMoment hsimple, eventually_polarisationBeta_stepFunctional]
     with P hZ ⟨ε, hε, hsplit⟩
   refine ⟨ε, hε, fun C ϑ g β h n f hf ↦ ((hZ n).add hf).congr' ?_⟩
-  filter_upwards [Scales.eventually_admitsStep_torusChain] with m hm
-  exact (hsplit g β (stepCutoff ϑ) ϑ h.g_pos (fun j ↦ ⟨h.isStepCutoff j, h.ϑ_le j⟩) n m hm).symm
+  refine .of_forall fun m ↦ ?_
+  exact (hsplit g β (stepCutoff ϑ) ϑ h.g_pos (fun j ↦ ⟨h.isStepCutoff j, h.ϑ_le j⟩) n m).symm
 
 /-- **The moments of the family of the fluctuation integral converge** along the chain ([WL]
 `lem:infinite-volume`(iii): "and so do the limits of the moments of the families `𝐄^{(n)}_{0,m}`

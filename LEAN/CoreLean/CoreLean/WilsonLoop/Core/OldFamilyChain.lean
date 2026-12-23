@@ -188,18 +188,17 @@ theorem HasNormalisationFamilyChainOn.hasStepFamilyChainOn [ConnectedSpace G.car
     P.HasStepFamilyChainOn K (α.add α') g β χ j (P.regularLevelSets ρ j) := by
   refine h.add h' fun hM m T T' ⟨const, hT⟩ ⟨hcov, c, hT'⟩ ↦ ?_
   have hMc := K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM
-  have hm := P.admitsStep_chainScales n m
   -- the family of order zero at the small minimal configurations
   have hN : IsNormalisationFamily (P.levelPairSetting K.A hM n m j j.is_le) T.E const :=
     (hT.mono (regularLevelSets_mono (min_le_left ρ ρ₀) j m)).isNormalisationFamily
       (R₀ := refSeqDom L hL K.A.three_le_L) rfl K.isAdmissible.good (.refl _) K.isAdmissible.ϱ_le
       hMc (lt_min hρ hρ₀) fun U hU ↦ hpair hM m U (regularLevelSets_mono (min_le_right ρ ρ₀) j m hU)
   have hcov₀ : SumCovariant (P.levelPairSetting K.A hM n m j j.is_le) (j + 1) α.α₀ α.α₁ T.E :=
-    hN.sumCovariant (R₀ := refSeqDom L hL K.A.three_le_L) rfl K.isAdmissible.good hm (.refl _)
+    hN.sumCovariant (R₀ := refSeqDom L hL K.A.three_le_L) rfl K.isAdmissible.good (.refl _)
       K.isAdmissible.ϱ_le hMc
   have hlevel : IsFamilyOf (P.levelFunction n m j) T.E const :=
     IsNormalisationFamily.isLevelFamily (T := T.toRegularTerms hcov₀)
-      (R₀ := refSeqDom L hL K.A.three_le_L) hN rfl K.isAdmissible.good hm (.refl _)
+      (R₀ := refSeqDom L hL K.A.three_le_L) hN rfl K.isAdmissible.good (.refl _)
       K.isAdmissible.ϱ_le hMc
   obtain ⟨const', hfl⟩ := IsFluctFamilyOn.exists_isFamilyOf (T := T'.toRegularTerms hcov) hL
     K.isAdmissible hM hρ α'.α₀_pos α'.α₁_pos hT'

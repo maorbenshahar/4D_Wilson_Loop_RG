@@ -2299,7 +2299,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
-public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.TendstoOfTails
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish

@@ -87,11 +87,11 @@ theorem torusMinimiserHyp (n m q : ℕ) :
 /-- **The minimiser of the level `j + 1` on `𝕋_m` of the step `n + 1` is the last minimiser on
 `𝕋_{m+n-j}` of the step `j + 1`**, transported along the equality of the sizes of the two readings
 (Core, `def:polarisation`, `eq:moved-minimiser`, `thm:minimiser`; [WL], the proof of
-`lem:infinite-volume`, the change of units), on a torus which admits the step `n + 1`: for a unit
+`lem:infinite-volume`, the change of units), on every torus of the chain: for a unit
 field `B` of `T^{(j+1)}`, `U_{j+1}(e^{iB})` is the minimiser for the transported field.  It is
 `Scales.IsDilation.torusBackground_cast` at the data `e^{iB}`; every torus of the chain admits the
 step (`admitsStep_chainScales`). -/
-theorem levelMinimiser_eq_cast {n m j : ℕ} (_h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+theorem levelMinimiser_eq_cast {n m j : ℕ}
     (hj : j ≤ n)
     (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
     P.levelMinimiser n m j hj B =
@@ -120,16 +120,16 @@ theorem levelNormalisation_cast {n m j : ℕ} (hj : j ≤ n)
   (Scales.isDilation_torusChain hj).symm.gaussianNormalisation_cast _ _ _ _ _ _ _ V
 
 /-- **The functional of the level `j + 1` on `𝕋_m` of the step `n + 1` is `F_{m+n-j}` of the step
-`j + 1`** ([WL], the proof of `lem:infinite-volume`: the change of units), on a torus which admits
-the step `n + 1`: `f_{j+1}(B) = F_{m+n-j}(B')`, `B'` the unit field `B` read on the lattice
+`j + 1`** ([WL], the proof of `lem:infinite-volume`: the change of units), on every torus of
+the chain: `f_{j+1}(B) = F_{m+n-j}(B')`, `B'` the unit field `B` read on the lattice
 `T^{(j+1)}` of the second reading.  The minimiser is the same field (`levelMinimiser_eq_cast`) and
 the normalisation the same number (`levelNormalisation_cast`). -/
-theorem levelFunction_eq_comp {n m : ℕ} (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+theorem levelFunction_eq_comp {n : ℕ} (m : ℕ)
     (j : Fin (n + 1)) :
     P.levelFunction n m j = fun B ↦ P.chainFunction j (m + (n - j)) (B ∘
       Site.bondCastEquiv ((Scales.isDilation_torusChain j.is_le).symm.cellNum_eq (j + 1))) := by
   funext B
-  rw [levelFunction_apply, P.levelMinimiser_eq_cast h j.is_le, levelNormalisation_cast]
+  rw [levelFunction_apply, P.levelMinimiser_eq_cast j.is_le, levelNormalisation_cast]
   rfl
 
 /-- **The rate of a step on the tori of a later step** ([WL], the proof of

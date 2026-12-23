@@ -159,8 +159,7 @@ theorem IsNormalisationFamilyOn.isNormalisationFamily [ConnectedSpace G.carrier]
       currentPair (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace X
         (U.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) ∈ pairSpace₂ Q (j + 1) X α₀ α₁) :
     IsNormalisationFamily Q T.E const := by
-  have hm := P.admitsStep_chainScales n m
-  obtain ⟨ε, hε, horbit⟩ := P.exists_eq_gauge_levelMinimiser_of_minimalField hR₀ hP₀ hm hj hSame
+  obtain ⟨ε, hε, horbit⟩ := P.exists_eq_gauge_levelMinimiser_of_minimalField hR₀ hP₀ hj hSame
     hϱ hM ((P.eventually_mem_chainRegularLevel_expChart m hj hρ).and
       (eventually_hasMeanTransports_levelUnitData_levelMinimiser P m hj))
   refine ⟨ε, hε, fun U hU ↦ ?_⟩

@@ -86,7 +86,7 @@ couplings and thresholds of a small step (`IsStepRegime γ C`: `g_j, ϑ_j ≤ γ
 `β_{i+1}` be the limit of the moments of the first family of the step `i + 1` for `i < n`.  Then the
 functions `B ↦ log ∫ χ^{(n)}(A) e^{Σ_Y 𝐕(Y; A)} dμ_C(A)` (`fluctFunctional`) are given by families
 along the chain (`HasFamilyChain`): when the block size `L^e` is above the threshold of the numbers,
-for every torus `𝕋_m` which admits the step `n + 1` there are families of regular terms at the scale
+for every torus `𝕋_m` there are families of regular terms at the scale
 `n + 1` on the tori `𝕋_m, 𝕋_{m+1}, …`, with these constants in the pair settings of the numbers,
 which give the functions up to constants and agree on the small domains.
 
@@ -121,7 +121,7 @@ there are constants `α₀, α₁, E₀ > 0`, `κ ≥ polarisationKappa`, `γ > 
 couplings and thresholds of a small step and coefficients `β_1, …, β_n` which are the limits of the
 moments of the earlier steps, the functions `fluctFunctional` of the step `n + 1` on
 `𝕋_m, 𝕋_{m+1}, …` form a chain of functions given by regular terms (`RegularTermsChain`), for every
-torus `𝕋_m` of the chain which admits the step.  It is `exists_regularTerms_fluctFunctional_chain`
+torus `𝕋_m` of the chain.  It is `exists_regularTerms_fluctFunctional_chain`
 read in upstream's language (`RegularFamilyNumbers.eventually_exists_regularTermsChain`). -/
 theorem exists_regularTermsChain_fluctFunctional [ConnectedSpace G.carrier] (hL : Odd L)
     (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
@@ -131,7 +131,7 @@ theorem exists_regularTermsChain_fluctFunctional [ConnectedSpace G.carrier] (hL 
           polarisationKappa ≤ κ ∧ ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ),
           ∀ ϑ g β : ℕ → ℝ, IsStepRegime γ C ϑ g → ∀ n : ℕ,
             P.HasLimitCoefficients ϑ g β n →
-            ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+            ∀ m : ℕ,
               Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (n + 1)
                 fun i ↦ P.fluctFunctional g β (stepCutoff ϑ) n (m + i)) := by
   obtain ⟨K, hB⟩ := exists_regularTerms_fluctFunctional_chain (G := G) hL h49 hsimple
@@ -140,7 +140,7 @@ theorem exists_regularTermsChain_fluctFunctional [ConnectedSpace G.carrier] (hL 
     with P ⟨α, γ, hγ, C, hC, hP⟩ hchain
   obtain ⟨α', hchain⟩ := hchain α
   exact ⟨α'.α₀, α'.α₁, α'.E₀, K.κ, α'.α₀_pos, α'.α₁_pos, α'.E₀_pos, K.le_κ, γ, hγ, C, hC,
-    fun ϑ g β h n hβ m hm ↦ hchain (hP ϑ g β h n hβ) m hm⟩
+    fun ϑ g β h n hβ ↦ hchain (hP ϑ g β h n hβ)⟩
 
 /-- **The rate of the limit of the moments of the family of the fluctuation integral** (Core
 `cor:infinite-volume-coefficient`, `eq:infinite-volume-coefficient` with `δ_4 = (4M)^{-1}`,
@@ -149,7 +149,7 @@ earlier steps are the limits of their moments: for a simple group, in the regime
 `C > 0` and `K ≥ 0` such that for couplings and thresholds of a small step (`IsStepRegime`), and for
 every `n` and every sequence `β` with `β(𝐄^{(i+1)}_m) → β_{i+1}` for `i < n`, the moments
 `β(𝐄^{(n+1)}_{fl,m})` converge to a number `f` along the chain, and differ from it by at most
-`K e^{-cellNum (n + 1) / (16 M)}` on every torus `𝕋_m` which admits the step.  It is the counterpart
+`K e^{-cellNum (n + 1) / (16 M)}` on every torus `𝕋_m`.  It is the counterpart
 of `exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le`: the functions `fluctFunctional` form
 chains of functions given by regular terms (`exists_regularTermsChain_fluctFunctional`), whose
 coefficients converge at the rate of the chain
@@ -160,7 +160,7 @@ theorem eventually_exists_abs_fluctMoment_sub_le [ConnectedSpace G.carrier]
       IsStepRegime γ C ϑ g → ∀ n : ℕ,
         P.HasLimitCoefficients ϑ g β n →
           ∃ f, Tendsto (P.fluctMoment ϑ g β n) atTop (𝓝 f) ∧
-            ∀ m, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+            ∀ m,
               |P.fluctMoment ϑ g β n m - f| ≤
                 K * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
   refine eventually_regime_of_odd fun hL h49 ↦ ?_

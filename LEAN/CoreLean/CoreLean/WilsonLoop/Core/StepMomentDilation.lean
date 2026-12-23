@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.StepMoment
 
 [WL] defines the coefficient `β_{j+1}` as the limit of the moments of the first family of the step
 `j + 1` along the chain `𝔗_∞`, read in the units of that step (`eq:beta-definition`), and uses it
-at every later step `n + 1`, on the tori which admit that step, read in the units `a_{n+1} = 1` (the
+at every later step `n + 1`, on every torus of the chain, read in the units `a_{n+1} = 1` (the
 proof of `lem:infinite-volume`: "The core's units at the top order `n` are those of the step `n`").
 In Lean these are two chains of `Scales`: the torus `𝕋_m` of the step `n + 1` is the torus
 `𝕋_{m+n-j}` of the step `j + 1` (`Scales.isDilation_torusChain`).  This file proves that the step
@@ -95,7 +95,7 @@ theorem levelStepFunctional_eq_comp (n m : ℕ) (j : Fin (n + 1)) :
     P.levelStepFunctional g β χ n m j = fun B ↦ P.stepFunctional g β χ j (m + (n - j)) (B ∘
       Site.bondCastEquiv ((Scales.isDilation_torusChain j.is_le).symm.cellNum_eq (j + 1))) := by
   rw [levelStepFunctional_eq_add, stepFunctional_eq_add, levelFluctFunctional_eq_comp,
-    P.levelFunction_eq_comp (P.admitsStep_chainScales n m) j]
+    P.levelFunction_eq_comp m j]
   rfl
 
 /-! ### The moments -/

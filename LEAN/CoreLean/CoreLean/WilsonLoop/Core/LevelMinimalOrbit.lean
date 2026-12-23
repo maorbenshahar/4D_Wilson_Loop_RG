@@ -36,7 +36,7 @@ up to a constant at the minimal configurations (`IsNormalisationFamily`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamilyChain`: families of terms on the
   tori `𝕋_m, 𝕋_{m+1}, …` with this property, which agree on the small domains;
   `ZeroCouplingSetting.HasNormalisationFamilyChain`: a level has such families, with given numbers
-  and constants, from every torus which admits the step on.
+  and constants, starting at every torus.
 
 ## Main statements
 
@@ -139,8 +139,8 @@ end LevelData
 
 /-- **The moved minimiser of a level is a minimal configuration of the step** (Core
 `def:regular-terms`(iv), `thm:background-field`(iii), `thm:minimiser`(ii)): for good constants
-`P₀` on a sequence `R₀` of side `L`, on every torus `𝕋_m` of the chain which admits the step
-`n + 1`, at every level `j + 1 ≤ n + 1` and for every pair setting `Q` of `prop:polarisation` at
+`P₀` on a sequence `R₀` of side `L`, on every torus `𝕋_m` of the chain, at every level
+`j + 1 ≤ n + 1` and for every pair setting `Q` of `prop:polarisation` at
 `P₀` on the sequence of the level, for the real fields `B` of `T^{(j+1)}` near `0` the moved
 minimiser `U_{j+1}(e^{iB})` (`levelMinimiser`) is upstream's minimal field of the sequence
 `Ω_1 = ⋯ = Ω_{j+1} = 𝕋` (`fullSeq`), with the constant `a^v_0` of `Q`, for the data `e^{iιB}`
@@ -154,8 +154,8 @@ transform of `e^{ia₀ℋ(ιB)}`; the moved minimiser is another gauge transform
 (`eventually_levelMinimiser_mem_zoneFibre`). -/
 theorem eventually_minimalField_levelMinimiser [ConnectedSpace G.carrier]
     (P : ZeroCouplingSetting G L) {R₀ : SeqDom} (hR₀ : R₀.L = L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ} (hj : j ≤ n)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m j : ℕ}
+    (hj : j ≤ n)
     {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)}
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
@@ -172,7 +172,7 @@ theorem eventually_minimalField_levelMinimiser [ConnectedSpace G.carrier]
     exact hSame.2.2.2.1 ▸ h.le
   -- upstream's field `ι B` of `B` near `0` is in the domain of the chart
   filter_upwards [P.eventually_levelMinimiser_mem_zoneFibre R₀ hR₀ P₀ hP₀ hj Q hSame hϱ hM,
-    P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ hm hj Q hSame hϱ hM c,
+    P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ hj Q hSame hϱ hM c,
     eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom hj) (C_d_mul_cubeEps_pos Q)]
     with B hX hw' hB
   obtain ⟨w, hw, hU⟩ := hw'
@@ -259,7 +259,7 @@ structure IsNormalisationFamilyChain {P : ZeroCouplingSetting G L} {n m : ℕ} {
 /-- **The normalisations of the level `j + 1` on the tori of the chain for the step `n + 1` are
 given by families of terms along the chain** ([WL] `lem:zero-coupling-family` with
 `lem:infinite-volume`(ii)), with the numbers `K` and the constants `α`: when the block size `L^e` is
-above the threshold of the numbers, for every torus `𝕋_m` which admits the step there are families
+above the threshold of the numbers, for every torus `𝕋_m` there are families
 with the local properties of regular terms on the tori `𝕋_m, 𝕋_{m+1}, …`, at the scale `j + 1` in
 the pair settings of the numbers (`levelPairSetting`), which give `Z^{(j)}` at the minimal
 configurations up to constants and agree on the small domains of consecutive tori
@@ -268,9 +268,8 @@ functionals of the level (`HasNormalisationFamilyChain.hasFamilyChain_levelFunct
 def HasNormalisationFamilyChain (P : ZeroCouplingSetting G L) (K : RegularFamilyNumbers G L)
     (α : RegularFamilyConstants) {n : ℕ} (j : Fin (n + 1)) : Prop :=
   ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
-    (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∃ (T : ∀ i : ℕ, LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
-          α.α₀ α.α₁ α.E₀ K.κ) (const : ℕ → ℂ), IsNormalisationFamilyChain T const
+    ∃ (T : ∀ i : ℕ, LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
+        α.α₀ α.α₁ α.E₀ K.κ) (const : ℕ → ℂ), IsNormalisationFamilyChain T const
 
 /-! ### The orbit of the minimal configurations -/
 
@@ -288,8 +287,8 @@ Both `U` and `U_{j+1}(e^{iB₀})` are minimal for the data `e^{iB}`
 transformation (`exists_eq_gauge_of_minimalField_fullSeq`). -/
 theorem exists_eq_gauge_levelMinimiser_of_minimalField [ConnectedSpace G.carrier]
     (P : ZeroCouplingSetting G L) {R₀ : SeqDom} (hR₀ : R₀.L = L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ} (hj : j ≤ n)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m j : ℕ}
+    (hj : j ≤ n)
     {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)}
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
@@ -306,7 +305,7 @@ theorem exists_eq_gauge_levelMinimiser_of_minimalField [ConnectedSpace G.carrier
   obtain ⟨r₃, hr₃, horbit⟩ := exists_eq_gauge_of_minimalField_fullSeq G G.lieInput_of_compactSpace
     G.isClosed_mats R₀ P₀ hP₀
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1
-    (inter_mem h𝒱 (P.eventually_minimalField_levelMinimiser hR₀ hP₀ hm hj hSame hϱ hM))
+    (inter_mem h𝒱 (P.eventually_minimalField_levelMinimiser hR₀ hP₀ hj hSame hϱ hM))
   refine ⟨min r₃ (δ / 2), lt_min hr₃ (half_pos hδ), fun U ⟨B, hB, hBε, hU⟩ ↦ ?_⟩
   -- the field `B` read on the bonds of `T^{(j+1)}`
   obtain ⟨B₀, hB₀, hι⟩ := P.exists_dataL_zoneField_eq hj Q B hB
@@ -396,8 +395,8 @@ torus which is a minimal configuration for real data `e^{iB}` with `‖B‖_∞ 
 (`eventually_levelNormalisation_act_gauge_levelMinimiser`). -/
 theorem exists_levelNormalisation_isometryConfig [ConnectedSpace G.carrier]
     (P : ZeroCouplingSetting G L) {R₀ : SeqDom} (hR₀ : R₀.L = L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ} (hj : j ≤ n)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m j : ℕ}
+    (hj : j ≤ n)
     {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)}
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
@@ -408,7 +407,7 @@ theorem exists_levelNormalisation_isometryConfig [ConnectedSpace G.carrier]
       P.levelNormalisation n m j hj ((isometryConfig (P.levelSeqDom n m j hj) r
           (U.cast (P.size_eq_N0_levelSeqDom hj))).cast (P.size_eq_N0_levelSeqDom hj).symm) =
         P.levelNormalisation n m j hj U := by
-  obtain ⟨ε, hε, horbit⟩ := P.exists_eq_gauge_levelMinimiser_of_minimalField hR₀ hP₀ hm hj hSame
+  obtain ⟨ε, hε, horbit⟩ := P.exists_eq_gauge_levelMinimiser_of_minimalField hR₀ hP₀ hj hSame
     hϱ hM (eventually_levelNormalisation_act_gauge_levelMinimiser P m hj)
   refine ⟨ε, hε, fun r U hU ↦ ?_⟩
   obtain ⟨B₀, hB₀, w, hw, -, rfl⟩ := horbit U hU
@@ -446,8 +445,8 @@ of `U` (Core `lem:average`(iv)); in upstream's language the data `layerData` are
 paths, which `r` does not map to the paths of the image bonds. -/
 theorem exists_minimalField_isometryConfig [ConnectedSpace G.carrier]
     (P : ZeroCouplingSetting G L) {R₀ : SeqDom} (hR₀ : R₀.L = L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ} (hj : j ≤ n)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m j : ℕ}
+    (hj : j ≤ n)
     {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)}
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
@@ -465,7 +464,7 @@ theorem exists_minimalField_isometryConfig [ConnectedSpace G.carrier]
   have e := P.size_eq_N0_levelSeqDom (m := m) hj
   obtain ⟨r₃, hr₃, horbit⟩ := exists_eq_gauge_of_minimalField_fullSeq G G.lieInput_of_compactSpace
     G.isClosed_mats R₀ P₀ hP₀
-  have hmin := P.eventually_minimalField_levelMinimiser hR₀ hP₀ hm hj hSame hϱ hM
+  have hmin := P.eventually_minimalField_levelMinimiser hR₀ hP₀ hj hSame hϱ hM
   -- the fields near `0` all of whose transports have minimal moved minimisers, and whose field
   -- `ιB` is in the domain of the orbit theorem
   obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 <| inter_mem (inter_mem hmin
@@ -530,8 +529,8 @@ for small real data** (`exists_minimalField_isometryConfig`, in the form used by
 finitely many `h`. -/
 theorem exists_isSmallMinimal_isometryConfig [ConnectedSpace G.carrier]
     (P : ZeroCouplingSetting G L) {R₀ : SeqDom} (hR₀ : R₀.L = L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ} (hj : j ≤ n)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m j : ℕ}
+    (hj : j ≤ n)
     {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)}
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
@@ -542,7 +541,7 @@ theorem exists_isSmallMinimal_isometryConfig [ConnectedSpace G.carrier]
       IsSmallMinimal (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace (j + 1)
         (Nat.succ_le_succ hj) Q.P.aV0 ε (isometryConfig (P.levelSeqDom n m j hj) r U) := by
   intro ε hε
-  obtain ⟨ρ, hρ, hiso⟩ := P.exists_minimalField_isometryConfig hR₀ hP₀ hm hj hSame hϱ hM
+  obtain ⟨ρ, hρ, hiso⟩ := P.exists_minimalField_isometryConfig hR₀ hP₀ hj hSame hϱ hM
   -- the fields `B₀` near `0` all of whose transports have entries of norm at most `ε`
   have hsmall : ∀ᶠ B₀ in 𝓝 (0 : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       LieSpace G.lieInput_of_compactSpace), ∀ (h : LatticeSymm ((P.chainScales n m).cellNum
@@ -582,7 +581,7 @@ theorem IsNormalisationFamily.sumCovariant [ConnectedSpace G.carrier]
     {E : TermFamily (N := N) (P.levelSeqDom n m j hj)} {const : ℂ}
     (hT : IsNormalisationFamily Q E const) {R₀ : SeqDom} (hR₀ : R₀.L = L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
+    (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
     SumCovariant Q (j + 1) α₀ α₁ E := by
   have hsize := P.size_eq_N0_levelSeqDom (m := m) hj
@@ -590,11 +589,11 @@ theorem IsNormalisationFamily.sumCovariant [ConnectedSpace G.carrier]
       (U.cast hsize.symm).cast hsize = U := by
     rw [Config.cast_cast, Config.cast_rfl]
   obtain ⟨ε₁, hε₁, hE⟩ := hT
-  obtain ⟨ε₂, hε₂, hZ⟩ := P.exists_levelNormalisation_isometryConfig hR₀ hP₀ hm hj hSame hϱ hM
+  obtain ⟨ε₂, hε₂, hZ⟩ := P.exists_levelNormalisation_isometryConfig hR₀ hP₀ hj hSame hϱ hM
   refine sumCovariant_of_sum_eq
     (fun U ↦ (Real.log (P.levelNormalisation n m j hj (U.cast hsize.symm)) : ℂ) - const)
     (fun _ ↦ ⟨ε₁, hε₁, fun U hU ↦ ?_⟩) (fun _ ↦ ⟨ε₂, hε₂, fun r U hU ↦ ?_⟩)
-    (fun _ ↦ P.exists_isSmallMinimal_isometryConfig hR₀ hP₀ hm hj hSame hϱ hM)
+    (fun _ ↦ P.exists_isSmallMinimal_isometryConfig hR₀ hP₀ hj hSame hϱ hM)
   · have h := hE (U.cast hsize.symm) (Eq.mpr (congrArg (IsSmallMinimal _
       G.lieInput_of_compactSpace (j + 1) (Nat.succ_le_succ hj) Q.P.aV0 ε₁) (hUU U)) hU)
     rwa [levelTotal, hUU] at h
@@ -619,12 +618,12 @@ terms which gives the normalisation of the step at the minimal configurations
 (`eventually_minimalField_levelMinimiser`), and `ιB → 0` with `B`. -/
 theorem IsNormalisationFamily.isLevelFamily [ConnectedSpace G.carrier]
     {T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ} {const : ℂ} (hT : IsNormalisationFamily Q T.E const)
-    (hR₀ : R₀.L = L) (hP₀ : P₀.Good) (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1))
+    (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
     IsLevelFamily T const := by
   obtain ⟨ε, hε, hT⟩ := hT
-  filter_upwards [P.eventually_minimalField_levelMinimiser hR₀ hP₀ hm j.is_le hSame hϱ hM,
+  filter_upwards [P.eventually_minimalField_levelMinimiser hR₀ hP₀ j.is_le hSame hϱ hM,
     eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom j.is_le) hε] with B hU hB
   have hBε : ∀ c, ‖dataL G.lieInput_of_compactSpace _
       (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B)
@@ -646,17 +645,15 @@ theorem HasNormalisationFamilyChain.hasFamilyChain_levelFunction [ConnectedSpace
     {K : RegularFamilyNumbers G L} {α : RegularFamilyConstants}
     (h : P.HasNormalisationFamilyChain K α j) :
     P.HasFamilyChain K α j fun m ↦ P.levelFunction n m j := by
-  intro hM m hm
-  obtain ⟨T, const, hT⟩ := h hM m hm
-  have hm' (i : ℕ) : (P.chainScales n (m + i)).AdmitsStep (L ^ P.e) (n + 1) :=
-    hm.torusChain_mono (Nat.le_add_right m i)
+  intro hM m
+  obtain ⟨T, const, hT⟩ := h hM m
   have hM' (i : ℕ) := K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM
   exact ⟨fun i ↦ (T i).toRegularTerms ((hT.isNormalisationFamily i).sumCovariant
-      (R₀ := refSeqDom L P.odd_L K.A.three_le_L) rfl K.isAdmissible.good (hm' i) (.refl _)
+      (R₀ := refSeqDom L P.odd_L K.A.three_le_L) rfl K.isAdmissible.good (.refl _)
       K.isAdmissible.ϱ_le (hM' i)), const,
     fun i ↦ IsNormalisationFamily.isLevelFamily (T := (T i).toRegularTerms _)
       (R₀ := refSeqDom L P.odd_L K.A.three_le_L) (hT.isNormalisationFamily i) rfl
-      K.isAdmissible.good (hm' i) (.refl _) K.isAdmissible.ϱ_le (hM' i), hT.agree⟩
+      K.isAdmissible.good (.refl _) K.isAdmissible.ϱ_le (hM' i), hT.agree⟩
 
 end ZeroCouplingSetting
 

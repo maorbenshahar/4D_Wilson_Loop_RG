@@ -400,7 +400,7 @@ regime there are constants `α₀, α₁, E₀ > 0` (`RegularFamilyConstants`) w
 properties.
 
 * **The families of order zero.**  When the block size `L^e` is above the threshold of the numbers,
-  for every torus `𝕋_m` of the chain which admits the step `n + 1` and every level `j + 1 ≤ n + 1`
+  for every torus `𝕋_m` of the chain and every level `j + 1 ≤ n + 1`
   there are on the tori `𝕋_m, 𝕋_{m+1}, …` families with the properties of `def:regular-terms` other
   than the covariance of the sum (`LocalRegularTerms`), which give the normalisations `Z^{(j)}` at
   the minimal configurations (`IsNormalisationFamily`) and agree on the small domains

@@ -105,7 +105,7 @@ theorem IsFamilyOf.eventually_eq_polPhi_changeLevel [ConnectedSpace G.carrier] {
     (T.mono ((min_le_left _ _).trans (min_le_left _ _)) ((min_le_left _ _).trans (min_le_left _ _)))
   have h := IsFamilyOf.eventually_eq_polPhi (T := T') (hT' ▸ hT)
     (R₀ := refSeqDom L P.odd_L K.A.three_le_L) rfl K.isAdmissible.good
-    (P.admitsStep_chainScales n m) (.refl _) K.isAdmissible.ϱ_le
+    (.refl _) K.isAdmissible.ϱ_le
     (K.A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m i i.is_le) hM)
     ⟨c.hΩ, c.D, c.F₀, c.move, c.inner, c.cont, c.cov⟩
     ((hc P hM h₀ h₁ _).mono fun _ hB X _ ↦ hB X)
@@ -183,8 +183,7 @@ theorem exists_isRefCoefficient_isOldFamilyChain [ConnectedSpace G.carrier] (hL 
           const := const l
           eventuallyEq := (hconst l).eventually_eq_polPhi_changeLevel hα₀ hα₁ (c' l) }
       isCover := fun l ↦ P.isCover_levelSeqDom n (m + l) j j.is_le
-      thirtyTwo_le := P.thirtyTwo_mul_pow_mul_sp_le_ellT (i.is_lt.le.trans j.is_le)
-        (P.admitsStep_chainScales n m)
+      thirtyTwo_le := P.thirtyTwo_mul_pow_mul_sp_le_ellT _ (i.is_lt.le.trans j.is_le)
       agree := hT.agree i }
   obtain ⟨b, hrate, href⟩ := hinf r
   -- the limit of the moments is `β_{i+1}`
