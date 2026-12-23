@@ -198,6 +198,8 @@ import CoreLean.WilsonLoop.Core.CompressedInverseTendsto
 import CoreLean.WilsonLoop.Core.ConditionedActivities
 import CoreLean.WilsonLoop.Core.ConditionedDirectSum
 import CoreLean.WilsonLoop.Core.ConditionedTerm
+import CoreLean.WilsonLoop.Core.ConditionedTermBound
+import CoreLean.WilsonLoop.Core.ConditionedTermHolomorphic
 import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeAveragesInBall
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
