@@ -16,8 +16,8 @@ import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 * `dataAction_expansion` gives Core `lem:data-action`(iii) from the linearised path.
 * `constraintField_of_vanishesOnNextBlocks` computes the constraint on all rows.
 * `constraintField_next_layer_ne_zero` shows that the block condition cannot be dropped there.
-* `dataAction_all_layers` reduces the expansion to the supported chart selection
-  `exists_supported_dataActionSlices`. The top layer gives `dataAction_top_layer`.
+* `DataActionSlices.expansionOn` gives the expansion on every layer of a support from the
+  slices of its inner chart, which are constructed in `Core/DataActionSupport.lean`.
 
 The proof of Core `lem:data-action`(iii) takes the constraint field of `e^{itδ} V₀` to be `t 𝔟`
 on all rows. It cites the remark after `def:constraint-field`, which is correct but speaks of
@@ -570,61 +570,5 @@ theorem DataActionSlices.expansionOn {Ccf : ℝ} {V : LBond S → Matˣ}
     by_contra fun hn ↦ hc (hδ.2 c hn).1
   exact dataAction_expansion (h.2 δ hδ.1 hzero)
     (constraintField_of_vanishesOnNextBlocks hlayer hb V) (off_inner he) hμ hs
-
-/-! ### Uniform choice of the chart -/
-
-variable [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-
-/-- The outstanding chart selection in Core `lem:data-action`(iii), `thm:critical` and
-`thm:support`. Retain the first fixed-point equation, the Landau operators and the
-functional from the construction of the supported chart on the same grid. Upstream's
-`RetainedSupportInnerPrincipalReconstruction` only records equality to the reconstruction
-for some function `F₁`. Here we retain the equation along the actual constraint curve. -/
-theorem exists_supported_dataActionSlices (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
-    ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ Cd Cd' δMax Ccf : ℝ),
-      2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
-      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 2 * B₃ * aV1 ≤ aV0 ∧
-      RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ (3 / 4) ∧
-      1 ≤ Cd ∧ 1 + 4 * Cd ≤ Cd' ∧
-      RetainedSupportMovedClosedChartAtScales hG L m₁ R₁ R₂ aV0 aV1 Cd Cd' (3 / 4) δMax
-        (DataActionSlices hG Ccf) := by
-  sorry
-
-/-- Core `lem:data-action` with `eq:data-expansion` on every layer. We exclude variations in
-the exterior endpoint blocks of `eq:block-mean-factor`, which could otherwise change the
-constraint on the next layer (`constraintField_next_layer_ne_zero`).
-With the operator grid fixed, the cutoff can absorb `(M_c + 1) α ≤ a₅`. -/
-theorem dataAction_all_layers (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
-    ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ : ℝ),
-      2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
-      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 2 * B₃ * aV1 ≤ aV0 ∧
-      RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ (3 / 4) ∧
-      DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ (3 / 4) (DataActionExpansionOn hG R₁) := by
-  obtain ⟨m, R₁, R₂, ρ, c, B, a₀, a₁, B₃, Cd, Cd', δMax, Ccf, hm, h₁, h₂, h₃,
-    ha₀, ha₁, hb, hsmall, h, hd, hd', hclosed⟩ := exists_supported_dataActionSlices hG hL
-  refine ⟨m, R₁, R₂, ρ, c, B, a₀, a₁, B₃, hm, h₁, h₂, h₃, ha₀, ha₁, hb, hsmall, h, ?_⟩
-  apply h.exists_dataAction_of_closedChart (by omega) (by omega) (zero_le_one.trans hb)
-    (Ccf := Ccf) (δMax := δMax) hd hd'
-  unfold RetainedSupportMovedClosedChartAtScales at hclosed ⊢
-  gconvert hclosed
-  exact this.expansionOn R₁
-
-/-- At the top layer the block condition drops out, as in Core `lem:free-hessian`. -/
-theorem dataAction_top_layer (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
-    ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ : ℝ),
-      2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
-      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 2 * B₃ * aV1 ≤ aV0 ∧
-      RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ (3 / 4) ∧
-      DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ (3 / 4) fun Ccf T Ω U V D F r ↦
-        RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V D F r ∧
-        ∀ (Z : Set (Tor (ellT T.L T.mT))) (hΩ : T.IsWide Ω), Ω = retainedSupportInner T T.mM R₁ Z →
-        ∀ δ, IsDataActionDirection (S := T) G Ω T.k δ →
-          HasDataActionExpansion hG (T.ef ⁻¹' Z) Ω U
-            (retainedSupportMovedForm hG (T.ef ⁻¹' Z) Ω hΩ U V D F) T.k δ := by
-  have hall := dataAction_all_layers hG hL
-  unfold DataActionOnSupports at hall ⊢
-  gconvert hall
-  exact ⟨this.1, fun Z hw he δ hδ ↦
-    this.2 Z hw he _ δ hδ (vanishesOnNextBlocks_top δ)⟩
 
 end CoreLean.RetainedVariational

@@ -1,8 +1,8 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxPoincare
-import CoreLean.WilsonLoop.Core.DataActionExpansion
 import CoreLean.WilsonLoop.Core.DataActionGradient
+import CoreLean.WilsonLoop.Core.DataActionSupport
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Lattice.FieldVariation
@@ -579,6 +579,8 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   -- The top-layer expansion of lem:data-action(iii) gives the bracket in lem:free-hessian.
   have _ := @RetainedVariational.dataAction_top_layer
+  -- Its cutoff `a^v_0` is at least that of `K`, with the same minimisers.
+  have _ := @RetainedVariational.RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff
   sorry
 
 /-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of
