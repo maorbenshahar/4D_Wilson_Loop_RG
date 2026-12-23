@@ -33,6 +33,8 @@ takes as the definition (`sec:free-data`).
 * `CoreLean.WilsonLoop.DomainSeq.isAxialGauge_congr`: the axial gauge reads the field on any set
   `W ⊇ Ω₁` only; `CoreLean.WilsonLoop.DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset`: so the
   axial gauge of a field on such a set does not depend on its continuation off it.
+* `CoreLean.WilsonLoop.Data.EqOnLayers.axialMinimiser_eq_of_containsLayerBlocks`: the minimiser
+  in the axial gauge reads the data at the bonds of the layers and through their regularity.
 * `CoreLean.WilsonLoop.Data.EqOnBondsUpTo.isAxialMinimiserDefined_iff`,
   `CoreLean.WilsonLoop.Data.EqOnBondsUpTo.axialMinimiser_eq`: the minimiser in the axial gauge on
   a union of cells of `T^{(n)}` containing `Ω₁`, if `Ω_{n+1} = ∅`, reads the data up to the order
@@ -226,6 +228,21 @@ end DomainSeq
 
 /-! ### The minimiser on a union of cells -/
 
+/-- **The minimiser reads the data at the bonds of the layers and through their regularity**
+(Core, `thm:minimiser`, `def:regular-fields`(ii), `def:axial-gauge`): on a set `W ⊇ Ω₁` which
+contains the blocks of the bonds of the layers with both ends in it, data which agree at these
+bonds and are regular together have the same minimiser in the axial gauge.  No uniqueness of the
+minimiser is used. -/
+theorem Data.EqOnLayers.axialMinimiser_eq_of_containsLayerBlocks {G : GaugeGroup N}
+    [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {W : Finset (Site S.size)} {hG : G.LieInput}
+    {𝔱 : TransportRule G S} {a₀v a₁v : ℝ} {V V' : Data G S} (h : V.EqOnLayers D W V')
+    (hreg : IsRegularData hr D W V a₁v ↔ IsRegularData hr D W V' a₁v)
+    (hW : D.ContainsLayerBlocks W) (hΩ1 : D.Ω 1 ⊆ W) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = axialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
+  axialMinimiser_congr_of_fieldsWithData_eq hreg (hW.fieldsWithData_congr h)
+    (DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset hΩ1 V V')
+
 namespace Data.EqOnBondsUpTo
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
@@ -252,9 +269,8 @@ minimiser in the axial gauge.  No uniqueness of the minimiser is used. -/
 theorem axialMinimiser_eq (h : V.EqOnBondsUpTo n W V') (hn : n ≤ S.k)
     (hW : (S.cells n hn).IsUnion W) (hΩ1 : D.Ω 1 ⊆ W) (hΩ : D.Ω (n + 1) = ∅) :
     axialMinimiser hr D W hG 𝔱 a₀v a₁v V = axialMinimiser hr D W hG 𝔱 a₀v a₁v V' :=
-  axialMinimiser_congr_of_fieldsWithData_eq (h.isRegularData_iff hn hW hΩ)
-    ((DomainSeq.containsLayerBlocks_of_isUnion hn hW hΩ).fieldsWithData_congr (h.eqOnLayers hΩ))
-    (DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset hΩ1 V V')
+  (h.eqOnLayers hΩ).axialMinimiser_eq_of_containsLayerBlocks (h.isRegularData_iff hn hW hΩ)
+    (DomainSeq.containsLayerBlocks_of_isUnion hn hW hΩ) hΩ1
 
 end Data.EqOnBondsUpTo
 
