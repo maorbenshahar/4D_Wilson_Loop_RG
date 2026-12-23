@@ -45,9 +45,7 @@ old sequence, in the absolute units of the chain (`a₀ = L^{-k}`), are `a₀⁻
   `a0_levelSeq`, `sp_levelSeq`: the identifications of the old sequence of a level with the chain.
 * `ZeroCouplingSetting.compressL2_DeltaP_levelSeq_one`, `compressL2_Rs_levelSeq_one`,
   `compressL2_DeltaA_levelSeq_one`: `Δ'_𝖺(1)`, `R(1)` and `Δ_𝖺(1)` of the level are
-  `a₀⁻² levelDeltaPOne`, `levelROne` and `a₀⁻² levelDeltaAOne`;
-  `ringInverse_compressL2_DeltaP_levelSeq_one`: the inverse of `Δ'_𝖺(1)` is `a₀²` times that of
-  `levelDeltaPOne`.
+  `a₀⁻² levelDeltaPOne`, `levelROne` and `a₀⁻² levelDeltaAOne`.
 * `ZeroCouplingSetting.projL2_levelUnitData_embed_valForm1L2`: the embedding of the unit lattice
   of the level into the layer `T^{(j)}` is `a_j⁻¹` times `levelUnitForm1L2` read on the bonds.
 * `ZeroCouplingSetting.chainScales_spacing_sq`: `a_i² = L^{2i} a₀²`, the change of units.
@@ -216,16 +214,6 @@ theorem compressL2_DeltaP_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
     RCLike.ofReal_real_eq_id, id]
   change aseq 1 L j * _ = _
   ring
-
-/-- **The inverse of `Δ'_𝖺(1)` of the old sequence of the level `j` is `a₀²` times that of
-`levelDeltaPOne`** (`compressL2_DeltaP_levelSeq_one`, `Ring.inverse_smul`). -/
-theorem ringInverse_compressL2_DeltaP_levelSeq_one (n m j : ℕ) (hj : j ≤ n) :
-    Ring.inverse (compressL2 hG ((DeltaP (P.levelSeq n m j hj) (Average.InBall P.r) Average.logU
-      1 1).restrictScalars ℝ)) =
-      (P.chainScales n m).spacing 0 ^ 2 • Ring.inverse (P.levelDeltaPOne n m j) := by
-  rw [P.compressL2_DeltaP_levelSeq_one n m j hj]
-  exact (Ring.inverse_smul (inv_ne_zero (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne'))
-    _).trans (congrArg (· • _) (inv_inv _))
 
 /-- **`R(1)` of the old sequence of the level `j` is `levelROne`** (Core `def:operators`(iii);
 `Lattices.SeqDom.IsFull.compressL2_Rs_one_eq_levels`): the scaling `a₀⁻²` of `Δ'_𝖺(1)` drops out

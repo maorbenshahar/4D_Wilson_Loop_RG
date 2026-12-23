@@ -48,6 +48,8 @@ the operators of the levels at `U = 1` (`D`, `𝐇`, `P̃`, `Q̃`), of their adj
 * `GaugeGroup.LieSpace.compressL2_comp_mulW_const_comp`: the real compression of `T' ∘ c ∘ T` for
   a constant real weight `c`.
 * `SequenceAverages.sp_div_a0`: `a_p / a_0 = L^p`.
+* `CompressedInverse.Mop_ringInverse_adjoint`: upstream's `Q'G'²Q'^*` is
+  `LinearMap.averageInverseSq`.
 
 ## References
 
@@ -66,6 +68,15 @@ variable {N : ℕ}
 
 /-- The currying `Fin 4 × Site n → M_N(ℂ) ≃ Form1 N n` of the `1`-forms. -/
 local notation "curryF" n => LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4) (Site n)
+
+/-- **Upstream's `Q'G'²Q'^*` is the average of the squared inverse** (Core `def:operators`(iii)):
+`CompressedInverse.Mop` at `G' = T⁻¹` and the adjoint `Q'^* = Q^*` is
+`LinearMap.averageInverseSq T Q`. -/
+theorem CompressedInverse.Mop_ringInverse_adjoint {V W : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] [FiniteDimensional ℂ V] [NormedAddCommGroup W]
+    [InnerProductSpace ℂ W] [FiniteDimensional ℂ W] (T : Module.End ℂ V) (Q : V →ₗ[ℂ] W) :
+    Mop (Ring.inverse T) Q Q.adjoint = T.averageInverseSq Q :=
+  rfl
 
 namespace SequenceOperators
 
