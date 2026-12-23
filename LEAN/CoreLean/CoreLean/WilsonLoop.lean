@@ -150,6 +150,7 @@ import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxDensityBound
+import CoreLean.WilsonLoop.Core.BoxEntry
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
@@ -1279,6 +1280,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.KillingRealForm
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
@@ -1803,7 +1805,6 @@ import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 import CoreLean.WilsonLoop.Lattice.ActionBound
 import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.BondEnds
-import CoreLean.WilsonLoop.Lattice.BoxEntry
 import CoreLean.WilsonLoop.Lattice.Circulation
 import CoreLean.WilsonLoop.Lattice.ClosedForms
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
