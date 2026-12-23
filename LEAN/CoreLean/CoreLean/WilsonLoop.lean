@@ -284,6 +284,7 @@ import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.CutoffIntegral
 import CoreLean.WilsonLoop.Core.CutoffIntegralBound
 import CoreLean.WilsonLoop.Core.DataAction
+import CoreLean.WilsonLoop.Core.DataActionBracket
 import CoreLean.WilsonLoop.Core.DataActionGradient
 import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge
