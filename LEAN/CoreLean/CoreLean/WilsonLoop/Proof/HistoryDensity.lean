@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AveragedData
 import CoreLean.WilsonLoop.Core.CarriedFactor
 import CoreLean.WilsonLoop.Core.ComponentLocality
+import CoreLean.WilsonLoop.Core.RIntegratedHistory
 import CoreLean.WilsonLoop.Core.RIntegratedIntegral
 import CoreLean.WilsonLoop.Core.ROperationForm
 import CoreLean.WilsonLoop.Core.StageChangeOfVariables
@@ -713,6 +714,8 @@ theorem exists_stateLocal_componentForm_rOperationCoreTerm_historyDensity (hR : 
   -- data which it reads at the base values of the first class are those of the old fields.
   have _ := @Density.exists_componentLocal_mulFactor_stepOpt
   have _ := @Density.componentLocal_initialTerm
+  have _ := @DensityTerm.ComponentForm.ROperationData.componentLocal_rCoreForm
+  have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistory_of_mem_rCoreTerm
   -- The factors of its relic regions are in the measure of its fields, which changes no integral,
   -- and at the fields of its history set the tests of these regions pass (`def:history`(iii)(c)).
   have _ := @DensityTerm.ComponentForm.ROperationData.integral_rIntegrand_smul.{0}
