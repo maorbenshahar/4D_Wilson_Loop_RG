@@ -42,6 +42,7 @@ and `R Dᵀ x = 0` gives `x = 0`.
 
 * `CoreLean.WilsonLoop.constraintLaplacian D P a`: `Δ'_𝖺 = DᵀD + a PᵀP`.
 * `CoreLean.WilsonLoop.landauProjection D P a`: `R = 1 - G'Pᵀ(PG'²Pᵀ)⁻¹PG'`.
+* `CoreLean.WilsonLoop.landauGaugeParameter D P a`: the gauge function `λ_A = G' R Dᵀ A`.
 * `CoreLean.WilsonLoop.landauOperator h D Q P a b`: `Δ_𝖺 = h + D R Dᵀ + b QᵀQ`.
 * `CoreLean.WilsonLoop.IsLandauGaugeSetting D h Q P D̄`: the setting of the Landau operators.
 
@@ -66,8 +67,8 @@ written once for both.  Positive definiteness is `0 < ⟪x, A x⟫` in the order
 
 ## References
 
-* Core `def:operators`, `thm:propagators`(i); Supplement `S-sec:symbols` ("The operators",
-  "Cosets"), `S-eq:linear-setting`, `S-eq:covariance-of-average`.
+* Core `def:operators`, `def:landau-operators`, `thm:propagators`(i); Supplement `S-sec:symbols`
+  ("The operators", "Cosets"), `S-eq:linear-setting`, `S-eq:covariance-of-average`.
 -/
 
 open LinearMap RCLike
@@ -101,6 +102,12 @@ def landauProjection (D : Y →ₗ[𝕜] X) (P : Y →ₗ[𝕜] Ybar) (a : ℝ) 
   LinearMap.id - Ring.inverse (constraintLaplacian D P a) ∘ₗ P.adjoint ∘ₗ
     Ring.inverse (LinearMap.averageInverseSq (constraintLaplacian D P a) P) ∘ₗ
     P ∘ₗ Ring.inverse (constraintLaplacian D P a)
+
+/-- **The gauge function `λ_A = G' R Dᵀ A`** of a `1`-form `A` (Core `def:landau-operators`), with
+`G' = Δ'_𝖺⁻¹` (`constraintLaplacian`) and `R` the projection of the Landau gauge
+(`landauProjection`); upstream's `PairConcrete.lamL`. -/
+def landauGaugeParameter (D : Y →ₗ[𝕜] X) (P : Y →ₗ[𝕜] Ybar) (a : ℝ) : X →ₗ[𝕜] Y :=
+  Ring.inverse (constraintLaplacian D P a) ∘ₗ landauProjection D P a ∘ₗ D.adjoint
 
 /-- **The operator `Δ_𝖺 = h + D R Dᵀ + b QᵀQ`** on the `1`-forms (Core `def:operators`(iv), with
 the constraint form `b QᵀQ` of a single coarse level and the Hessian `h`; upstream's
