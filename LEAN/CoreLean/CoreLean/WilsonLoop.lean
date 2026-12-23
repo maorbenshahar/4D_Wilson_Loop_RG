@@ -1245,6 +1245,8 @@ import CoreLean.WilsonLoop.Core.TestFactorisation
 import CoreLean.WilsonLoop.Core.TopAverageLog
 import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TopFibreBounds
+import CoreLean.WilsonLoop.Core.TopFormComparison
+import CoreLean.WilsonLoop.Core.TopFormInverse
 import CoreLean.WilsonLoop.Core.TopGaugeSymbol
 import CoreLean.WilsonLoop.Core.TopGaugeVertices
 import CoreLean.WilsonLoop.Core.TopIntegralBound
@@ -1591,6 +1593,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseu
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
