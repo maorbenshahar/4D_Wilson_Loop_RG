@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlochHessianDifference
 import CoreLean.WilsonLoop.Core.ConstrainedInverseVertices
 import CoreLean.WilsonLoop.Core.GaugeParameterMultiplier
 import CoreLean.WilsonLoop.Core.LandauOperatorBlocks
@@ -108,6 +109,11 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelCurrentTerm [Connected
           (P.cosetLevelCurrentTerm n m (AddMonoidHom.id _) (planeWave q) · (n + 1))) C := by
   -- the gauge parameter of the minimiser of a transverse field, `S-lem:gauge-parameter`
   have _ := @norm_extendHom_gaugeParameter_le
+  -- `K(U, j)` between complex Bloch fields: `S-eq:hessian-difference`, bounded by
+  -- `S-eq:defect-bloch`.
+  have _ := @sesqExtend_hessianDifferenceForm
+  have _ := @norm_inv_card_mul_complexHessianDefectForm_le.{0, 0}
+  have _ := @norm_inv_card_mul_symm_hessianDifferenceForm_le.{0, 0}
   sorry
 
 /-- **The quadratic term** `-P_T H₁ᵀ K' C_G K' H₁ P_T` satisfies `S-eq:top-vertices` (Supplement
@@ -126,6 +132,8 @@ theorem eventually_hasTopFibreVertexBoundsAlong_cosetLevelQuadraticTerm
   -- the gauge parameters of the Bloch fields `Y` on the internal lines
   have _ := @sum_norm_sq_extendHom_bondGradient_gaugeParameter_le.{0}
   have _ := @sqrt_sum_norm_sq_extendHom_gaugeParameter_le.{0}
+  -- `⟨Hz, Δ'_π Y⟩` is one pairing `T(j, λ_Y, Hz)` of `S-eq:hessian-difference`.
+  have _ := @symm_hessianDifferenceForm_of_apply_eq_zero.{0, 0, 0}
   sorry
 
 /-- **The mixed term** `-P_T (Hᵀ K(U, J(U)) H - H₁ᵀ K(1, J(U)) H₁) P_T` satisfies

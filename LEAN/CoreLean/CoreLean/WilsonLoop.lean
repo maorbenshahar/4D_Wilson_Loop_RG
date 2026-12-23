@@ -101,6 +101,7 @@ import CoreLean.WilsonLoop.Core.BilinearBlochSymbolApply
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.BlochHessianDefect
+import CoreLean.WilsonLoop.Core.BlochHessianDifference
 import CoreLean.WilsonLoop.Core.BlochLevelZero
 import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
