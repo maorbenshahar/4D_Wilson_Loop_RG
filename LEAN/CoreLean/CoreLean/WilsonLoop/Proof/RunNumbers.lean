@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoxBackground
+import CoreLean.WilsonLoop.Core.FreeDataExistence
 import CoreLean.WilsonLoop.Core.StepConstants
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Proof.HistoryDensity

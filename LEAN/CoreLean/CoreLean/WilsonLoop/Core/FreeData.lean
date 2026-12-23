@@ -1,11 +1,6 @@
 import CoreLean.WilsonLoop.Core.AxialMinimiser
-import CoreLean.WilsonLoop.Core.BoxEntryGauge
-import CoreLean.WilsonLoop.Core.BoxPoincare
-import CoreLean.WilsonLoop.Core.DataActionGradient
-import CoreLean.WilsonLoop.Core.DataActionSupport
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.SmallOldComponents
-import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 import CoreLean.WilsonLoop.Lattice.FieldVariation
 
 /-!
@@ -15,7 +10,7 @@ The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `se
 integrates out the field of a small and old component about the configuration of least action in
 which the field of the last scale is prescribed outside a box and free inside it
 (`sec:free-data`).  This file defines that configuration, the extensions of an outer field into a
-box, and the critical points among them, and states `prop:free-data`.
+box, and the critical points among them. `FreeDataExistence` states `prop:free-data`.
 
 ## The definitions of the Core
 
@@ -61,9 +56,6 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
   is defined `U_{n,Z}` is minimal and in the axial gauge; it is a Borel function of the field.
 * `CoreLean.WilsonLoop.Scales.isClosed_setOf_plaqSmallOn`, `Scales.boxGauges_smul_of_notMem`,
   `Scales.isClosed_smallExtensions`.
-* `CoreLean.WilsonLoop.free_data`: `prop:free-data` (sorried): its numbers `c₉`, `B₈` exist.
-* `CoreLean.WilsonLoop.exists_isFreeDataConstants_isCriticalClosedConstants` (sorried): they can
-  be chosen so that the critical small fields form a closed set (from `lem:data-action`(i)).
 
 ## Implementation notes
 
@@ -85,7 +77,7 @@ orbit of the gauge transformations of the points of `T^{(n)}` in `Λ`, and they 
   `thm:minimiser` and every block size `M_c` of the minimal sequences with `R₂ M₁ ≤ M_c ≤ M₂`
   (the Core fixes both as functions of `L` and `G`).
 * **The group.**  `CubeTestParams.measurable_freeMinimiser` does not assume the group connected;
-  the sorried statements, and the statements derived from them (`free_data`), keep the Core's
+  the existence statements in `FreeDataExistence` keep the Core's
   compact connected group (`sec:group`), as the typeclass `[ConnectedSpace G.carrier]`.
 
 ## References
@@ -547,58 +539,6 @@ structure MinimiserConstants.IsCriticalClosedConstants {r : ℝ} {L : ℕ}
     ∀ (Z Λ : Finset (Site C.size)), C.IsFreeDataRegion n hn Z Λ →
     ∀ s : ℝ, 0 ≤ s → s ≤ c₉ * (C.M : ℝ)⁻¹ ^ 10 →
     IsClosed ((K.cubeTestParams hr hG C eMc heMc).criticalSmallSet 𝔱 n hn Z Λ s)
-
-/-- **`prop:free-data` with closed critical small fields** (owed; implicit in the Core): there
-are numbers `c₉`, `B₈` of `prop:free-data` (`MinimiserConstants.IsFreeDataConstants`) at which the
-critical small fields form a closed set (`MinimiserConstants.IsCriticalClosedConstants`).  This
-implies `free_data`, and the `c₉` of the later sections is to be taken from it.
-
-The source is `lem:data-action`(i) (with `thm:minimiser` and `thm:background-field`): the data of
-an `s`-small field are regular with the constant `s` (the averages of its straight extension, as
-for `U^e` in the proof of `prop:free-data`), so that for `c₉` small `U_{n,Z}` is defined near it
-and the least action is a holomorphic function `Φ` of the variation of the data; its derivative
-is continuous, so that the critical points form a closed subset of the closed set of the `s`-small
-fields.  The Core's `c₉` is chosen small enough for its proof of `prop:free-data`, and this asks
-only more smallness of it; for large `s` the closedness need not hold
-(`MinimiserConstants.IsCriticalClosedConstants`).
-
-This closedness makes the background `V^r_Λ` of the box Borel
-(`CubeTestParams.measurable_boxBackground_of_isClosed`, ledger #669); at the box `Λ_X` of a small
-and old component, a region with `IsFreeDataRegion`, this is
-`Label.IsSmallOld.isBoxWeightMeasurable` (`Core/TreatedBoxRegion.lean`). -/
-theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
-    (K : MinimiserConstants G r L) (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ)
-    (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c₉ B₈ : ℝ,
-      K.IsFreeDataConstants hr hG eMc c₉ B₈ ∧ K.IsCriticalClosedConstants hr hG eMc c₉ := by
-  -- Match the critical extensions on the entry bonds and compare them (lem:box-gauges(ii)).
-  have _ := @GField.existsUnique_gauge_eq_on_boxEntry
-  have _ := @GField.hsDist_gauge_le_four_mul_sq_of_boxEntry
-  have _ := @entry_poincare_box.{0} -- lem:free-hessian, lem:box-gauges(iii)
-  -- lem:data-action(i),(ii) at the minimal sequence of Z (proof of prop:free-data)
-  have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
-  -- The top-layer expansion of lem:data-action(iii) gives the bracket in lem:free-hessian.
-  have _ := @RetainedVariational.dataAction_top_layer
-  -- Its cutoff `a^v_0` is at least that of `K`, with the same minimisers.
-  have _ := @RetainedVariational.RetainedSupportedMinimalOrbitAt.supportedMinimalField_iff
-  sorry
-
-/-- **`prop:free-data`** (Core, the minimiser with free data): for every system of numbers `K` of
-`thm:minimiser` at which its conclusion holds, and every block size `M_c = L^{eMc}` of the minimal
-sequences with `R₂ M₁ ≤ M_c`, there are numbers `c₉ > 0` and `B₈ ≥ 1` of the proposition
-(`MinimiserConstants.IsFreeDataConstants`).
-
-The Core's numbers `c₉`, `B₈` depend on `L` and `G` only; here they may depend on `K` and `M_c`,
-which the Core fixes as functions of `L` and `G`.  It follows from the stronger
-`exists_isFreeDataConstants_isCriticalClosedConstants`. -/
-theorem free_data {r : ℝ} [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L)
-    (hK : K.IsMinimalOrbit hr hG) (eMc : ℕ) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc) :
-    ∃ c₉ B₈ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ :=
-  let ⟨c₉, B₈, h, _⟩ :=
-    exists_isFreeDataConstants_isCriticalClosedConstants hr hG K hK eMc hMc
-  ⟨c₉, B₈, h⟩
 
 end WilsonLoop
 
