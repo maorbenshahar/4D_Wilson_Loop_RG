@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.AxialStraightAverages
-import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
+import CoreLean.WilsonLoop.Core.OldTestsLowerLayers
 import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
 import CoreLean.WilsonLoop.Core.OldTestsTransports
 
@@ -90,7 +89,7 @@ The Core's proof.  A *tested cube* is a cube `□''` of `𝗌_{n+1}` in `Ω^{∼
 and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*` (`HistoryTests.TestedCube`,
 `eventually_testedCube`).  The first four steps and a part of the fifth are proved
 (`Core/OldTestsTestedCube.lean`, `Core/OldTestsPlaquettes.lean`, `Core/OldTestsCubes.lean`,
-`Core/OldTestsNeighbourhood.lean`).
+`Core/OldTestsNeighbourhood.lean`, `Core/OldTestsLowerLayers.lean`).
 * *The plaquettes of the averages* (`prop:regular-averages`(ii)): those of `V^{(n)}_{□''}` are at
   most `α_t = 2 (1 + κ_s) ε_{n+1} L⁻²`, those of `V_{n+1}` at most `2 (1 + κ_s) ε_{n+1}`
   (fields of `HistoryTests.TestedCube`).
@@ -111,7 +110,8 @@ and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*` 
   configurations of this sequence for their averages (`prop:comparison`(i)), and the averages differ
   by `B` with `‖B‖ ≤ 2 K₀ ϑ_n` on the top layer (`exists_eventually_bondDeviation_le`), and
   `‖B‖ ≤ K₁ B₃ (ε_n + ϑ_n)` on the lower layers, whose bonds are within `20 M_c a_n` of the
-  complement of `Y` (`cor:axial-straight`, `eq:old-tests-boundary`).
+  complement of `Y` (`cor:axial-straight`, `eq:old-tests-boundary`,
+  `exists_eventually_bondDeviation_fieldAverage_le`).
 * *The comparison* (`prop:comparison`(ii), (iii), `thm:minimiser`(ii), `eq:comparison` bounded as
   in `lem:two-minimisers`(ii)): `U` is a gauge transform of `e^{i a₀ 𝓗'} U'` with
   `a_n ‖𝓗'‖ + a_n² ‖∇𝓗'‖ ≤ ρ` on `□^∼`, at the weighted distance `≥ ½ M₂ R_n` from the bonds near
@@ -139,8 +139,6 @@ theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.
   have _ := hK.exists_eventually_plaqDev_le
   have _ := @CubeGrid.parent_mem_inner_unionSites
   have _ := @CubeSystem.cubeSupport_subset_cubeSupport_parent
-  -- `cor:axial-straight`, for `eq:old-tests-boundary`
-  have _ := @exists_norm_fieldAverage_sub_straightExt_le
   -- `eq:old-tests-regular`, and the averages on the layers of the minimal sequence of `□^{∼2}`
   have _ := hK.exists_eventually_axialMinimiser_mem_regularFields
   have _ := hK.eventually_axialMinimiser_stepAverage_mem_regularFields
@@ -148,6 +146,8 @@ theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.
   have _ := @fieldAverage_extend_eq_of_mem_cubeConstraintSet_of_le
   -- the top layer
   have _ := hK.exists_eventually_bondDeviation_le
+  -- the lower layers, `eq:old-tests-boundary`
+  have _ := hK.exists_eventually_bondDeviation_fieldAverage_le
   -- the arithmetic of the Core's proof (upstream)
   have _ := @OldTestsArith.alpha_t_le
   have _ := @OldTestsArith.first_term

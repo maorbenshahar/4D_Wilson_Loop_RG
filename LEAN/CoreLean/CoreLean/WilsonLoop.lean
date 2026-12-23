@@ -43,6 +43,7 @@ import CoreLean.WilsonLoop.Core.AveragedData
 import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 import CoreLean.WilsonLoop.Core.AveragesRegularData
 import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
+import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 import CoreLean.WilsonLoop.Core.AxialMinimiser
@@ -753,6 +754,7 @@ import CoreLean.WilsonLoop.Core.OldTests
 import CoreLean.WilsonLoop.Core.OldTestsCubes
 import CoreLean.WilsonLoop.Core.OldTestsExistence
 import CoreLean.WilsonLoop.Core.OldTestsHolds
+import CoreLean.WilsonLoop.Core.OldTestsLowerLayers
 import CoreLean.WilsonLoop.Core.OldTestsNeighbourhood
 import CoreLean.WilsonLoop.Core.OldTestsNewData
 import CoreLean.WilsonLoop.Core.OldTestsParts
