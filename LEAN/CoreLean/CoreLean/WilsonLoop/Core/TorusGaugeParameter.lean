@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.AliasGaugeParameter
+import CoreLean.WilsonLoop.Core.BondDivergence
 import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.FineMinimiser
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
@@ -13,7 +14,7 @@ lattice, and its gauge parameter `φ = (∂^*∂)⁻¹ ∂^* A`: the supremum bo
 
 ## Main definitions
 
-* `bondDivergence`: the transpose `∂^*` of the gradient `bondGradient` of the torus.
+* `Scales.fibreCoeff`: the Fourier coefficients of a field of the fine lattice on a coarse fibre.
 * `Scales.IsLandauMinimiser`: the first-order conditions which characterise the fields `H₀ B`,
   tested against real scalar fields, for the values in any real vector space.
 
@@ -42,77 +43,11 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-! ### The divergence -/
+/-! ### The normal equation in momentum space -/
 
-section Divergence
-
-variable {d n : ℕ} {M : Type*} [AddCommGroup M] [Module ℝ M]
-
-variable (M) in
-/-- **The divergence** `(∂^*A)(x) = Σ_μ (A(μ, x - e_μ) - A(μ, x))` of a field on the bonds of the
-torus, the transpose of `bondGradient` (Core `def:differences`(i) at `U = 1`, on the unit
-lattice). -/
-def bondDivergence : (Fin d × (Fin d → ZMod n) → M) →ₗ[ℝ] ((Fin d → ZMod n) → M) where
-  toFun A x := ∑ μ, (A (μ, x - Pi.single μ 1) - A (μ, x))
-  map_add' A B := by
-    funext x
-    simp only [Pi.add_apply, ← sum_add_distrib]
-    exact sum_congr rfl fun _ _ ↦ by abel
-  map_smul' c A := by
-    funext x
-    simp only [Pi.smul_apply, RingHom.id_apply, ← smul_sub, smul_sum]
-
-theorem bondDivergence_apply (A : Fin d × (Fin d → ZMod n) → M) (x : Fin d → ZMod n) :
-    bondDivergence M A x = ∑ μ, (A (μ, x - Pi.single μ 1) - A (μ, x)) :=
-  rfl
-
-/-- **The divergence commutes with the additive maps of the values.** -/
-theorem bondDivergence_comp {N F : Type*} [AddCommGroup N] [Module ℝ N] [FunLike F M N]
-    [AddMonoidHomClass F M N] (f : F) (A : Fin d × (Fin d → ZMod n) → M) (x : Fin d → ZMod n) :
-    bondDivergence N (fun b ↦ f (A b)) x = f (bondDivergence M A x) := by
-  simp only [bondDivergence_apply, map_sum, map_sub]
-
-/-- The divergence of a transported field is the transported divergence. -/
-theorem bondDivergence_formCast {n' : ℕ} (h : n = n') (A : Fin 4 × Site n → M) (x : Site n') :
-    bondDivergence M (formCast M h A) x = bondDivergence M A (x.cast h.symm) := by
-  subst h
-  rfl
-
-/-- The gradient of a transported function is the transported gradient. -/
-theorem bondGradient_comp_cast {n' : ℕ} (h : n = n') (l : Site n → M) :
-    bondGradient M (fun x : Site n' ↦ l (x.cast h.symm)) = formCast M h (bondGradient M l) := by
-  subst h
-  rfl
-
-/-- **The divergence is the transpose of the gradient.** -/
-theorem sum_inner_bondGradient [NeZero n] {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] (l : (Fin d → ZMod n) → E) (A : Fin d × (Fin d → ZMod n) → E) :
-    ∑ b, inner ℝ (bondGradient E l b) (A b) = ∑ x, inner ℝ (l x) (bondDivergence E A x) := by
-  simp only [Fintype.sum_prod_type, bondGradient_apply, bondDivergence_apply, inner_sum,
-    inner_sub_left, inner_sub_right]
-  rw [sum_comm (γ := Fin d → ZMod n)]
-  refine sum_congr rfl fun μ _ ↦ ?_
-  have h := Equiv.sum_comp (Equiv.addRight (Pi.single μ 1 : Fin d → ZMod n))
-    fun x ↦ inner ℝ (l x) (A (μ, x - Pi.single μ 1))
-  simp only [Equiv.coe_addRight, add_sub_cancel_right] at h
-  rw [sum_sub_distrib, sum_sub_distrib, h]
+section Momentum
 
 variable {K : ℕ} [NeZero K]
-
-/-- **The divergence in momentum space**: multiplication by the conjugate gradient symbol. -/
-theorem hat_bondDivergence (A : Fin 4 × Site K → ℂ) (θ : Site K) :
-    TorusFourier.hat (bondDivergence ℂ A) θ =
-      ip (d1sym (momentum θ)) (bondTransform A θ) := by
-  have h (μ : Fin 4) : TorusFourier.hat (fun x ↦ A (μ, x + -Pi.single μ 1) - A (μ, x)) θ =
-      conj (d1sym (momentum θ) μ) * bondTransform A θ μ := by
-    simp only [TorusFourier.hat_sub]
-    rw [TorusFourier.hat_shift fun x ↦ A (μ, x),
-      ← gradientSymbol_planeWave_eq_d1sym, gradientSymbol, planeWave_apply_eq_ch, map_sub,
-      TorusFourier.conj_ch, TorusFourier.ch_neg_left, map_one, sub_mul, one_mul]
-    rfl
-  rw [ip, ← sum_congr rfl fun μ _ ↦ h μ]
-  simp only [TorusFourier.hat, bondDivergence_apply, sub_eq_add_neg, mul_sum]
-  exact sum_comm
 
 /-- The values of a function on the torus are bounded by the mean of the norms of its transform. -/
 theorem norm_apply_le_sum_norm_hat (f : Site K → ℂ) (x : Site K) :
@@ -131,15 +66,7 @@ theorem nsq_mul_hat_eq_ip {A : Fin 4 × Site K → ℂ} {φ : Site K → ℂ}
   rw [← hat_bondDivergence, ← h, hat_bondDivergence, bondTransform_bondGradient,
     gradientSymbol_planeWave_eq_d1sym, ip_smul_right, ip_self, mul_comm]
 
-/-- The divergence of a plane wave. -/
-theorem bondDivergence_planeWaveField (θ : Site K) (c : Fin 4 → ℂ) (x : Site K) :
-    bondDivergence ℂ (planeWaveField θ c) x = ip (d1sym (momentum θ)) c * planeWave θ x := by
-  simp only [bondDivergence_apply, planeWaveField, ip, sum_mul, ← gradientSymbol_planeWave_eq_d1sym,
-    gradientSymbol, sub_eq_add_neg, AddChar.map_add_eq_mul, planeWave_apply_eq_ch, map_add, map_neg,
-    map_one, TorusFourier.conj_ch, TorusFourier.ch_neg_left]
-  exact sum_congr rfl fun μ _ ↦ by ring
-
-end Divergence
+end Momentum
 
 /-! ### The aliases on the fine lattice -/
 
@@ -173,54 +100,59 @@ theorem sum_eq_sum_aliasLabel (hk : k ≤ S.mT + S.k) {M : Type*} [AddCommMonoid
     ← (MomentumTorus.Phi_bij (Blocks.half S.L k) (S.cellNum k)).sum_comp]
   exact sum_congr rfl fun p _ ↦ congrArg f (Site.cast_intCast _ _)
 
-/-- **The Fourier coefficients on the coarse fibre of `q`** of a field `A` of the fine lattice, in
-the normalisation of the averages: `l ↦ L^{-4k} Ǎ(q̃ + Kl)`, upstream's `MomentumTorus.fam`
-(`fam_eq_bondTransform`) read on the fine lattice of the scales. -/
-def fibreCoeff (k : ℕ) (A : Fin 4 × Site S.size → ℂ) (q : Site (S.cellNum k))
-    (l : box (Blocks.half S.L k)) (μ : Fin 4) : ℂ :=
-  (((S.L ^ k : ℕ) : ℂ) ^ 4)⁻¹ * bondTransform A (aliasLabel S.size q l) μ
+/-- **The Fourier coefficients on the coarse fibre of `q`** of a field `A` of the fine lattice of
+the scales: upstream's `MomentumTorus.fam`, read on this lattice. -/
+def fibreCoeff (hk : k ≤ S.mT + S.k) (A : Fin 4 × Site S.size → ℂ) (q : Site (S.cellNum k)) :
+    box (Blocks.half S.L k) → Fin 4 → ℂ :=
+  MomentumTorus.fam (Blocks.half S.L k) (S.cellNum k)
+    (fun ν z ↦ A (ν, Site.cast (S.nn_half_cellNum hk) z)) q
 
-theorem fam_eq_fibreCoeff (hk : k ≤ S.mT + S.k) (A : Fin 4 × Site S.size → ℂ)
-    (q : Site (S.cellNum k)) :
-    MomentumTorus.fam (Blocks.half S.L k) (S.cellNum k)
-      (fun ν z ↦ A (ν, Site.cast (S.nn_half_cellNum hk) z)) q = S.fibreCoeff k A q :=
-  funext₂ fun l μ ↦ S.fam_eq_bondTransform hk A q l μ
+/-- The coefficients are the transform at the labels of the aliases in the normalisation of the
+averages, `l ↦ L^{-4k} Ǎ(q̃ + Kl)` (`fam_eq_bondTransform`; Core `prop:momentum-space`). -/
+theorem fibreCoeff_eq_smul_bondTransform (hk : k ≤ S.mT + S.k) (A : Fin 4 × Site S.size → ℂ)
+    (q : Site (S.cellNum k)) (l : box (Blocks.half S.L k)) :
+    S.fibreCoeff hk A q l =
+      (((S.L ^ k : ℕ) : ℂ) ^ 4)⁻¹ • bondTransform A (aliasLabel S.size q l) :=
+  funext (S.fam_eq_bondTransform hk A q l)
 
 /-- The average of the coefficients on a fibre is the transform of `Q_k A`
 (`bondTransform_levelAverage`). -/
 theorem adm_fibreCoeff (hk : k ≤ S.mT + S.k) (A : Fin 4 × Site S.size → ℂ)
     (q : Site (S.cellNum k)) :
     Adm (aliasWeight (Blocks.half S.L k) (momentum q))
-      (bondTransform (S.levelAverage ℂ k hk A) q) (S.fibreCoeff k A q) := fun μ ↦ by
-  rw [← S.fam_eq_fibreCoeff hk, S.bondTransform_levelAverage hk]
+      (bondTransform (S.levelAverage ℂ k hk A) q) (S.fibreCoeff hk A q) := fun μ ↦ by
+  rw [S.bondTransform_levelAverage hk]
   rfl
 
 /-- The energy of a field of the fine lattice, fibre by fibre. -/
 theorem curvatureEnergy_eq_sum_Fq (hk : k ≤ S.mT + S.k) (A : Fin 4 × Site S.size → ℂ) :
     (((S.L ^ k : ℕ) : ℝ) ^ 2)⁻¹ * curvatureEnergy A = ((S.cellNum k : ℝ) ^ 4)⁻¹ *
-      ∑ q, Fq (aliasDsym (Blocks.half S.L k) (momentum q)) (S.fibreCoeff k A q) := by
+      ∑ q, Fq (aliasDsym (Blocks.half S.L k) (momentum q)) (S.fibreCoeff hk A q) := by
   rw [← Blocks.two_half_add_one S.odd_L, ← MomentumTorus.energy0_cast _ _ (S.nn_half_cellNum hk),
     MomentumTorus.energy0_eq_sum_Fq]
-  simp only [S.fam_eq_fibreCoeff hk]
   rfl
 
 /-- Adding the field of the amplitudes `a` at the aliases of `q` changes the coefficients on the
-fibre of `q` alone, by `K⁴ a`. -/
+fibre of `q` alone, by `K⁴ a` (`fam_sum_aliasField`). -/
 theorem fibreCoeff_add_aliasField (hk : k ≤ S.mT + S.k) (A : Fin 4 × Site S.size → ℂ)
     (q q' : Site (S.cellNum k)) (a : (Fin 4 → ℤ) → Fin 4 → ℂ) (l : box (Blocks.half S.L k)) :
-    S.fibreCoeff k (A + aliasField (Blocks.half S.L k) S.size q a) q' l =
-      S.fibreCoeff k A q' l + if q = q' then ((S.cellNum k : ℂ) ^ 4) • a l else 0 := by
-  have hn : ((S.L ^ k : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (pow_pos S.L_pos _).ne'
-  have hs : (S.size : ℂ) = (S.L ^ k : ℕ) * S.cellNum k := by
-    rw [← Nat.cast_mul, S.L_pow_mul_cellNum hk]
-  funext μ
-  rw [fibreCoeff, bondTransform_add, Pi.add_apply, Pi.add_apply, Pi.add_apply, mul_add,
-    S.bondTransform_aliasField_aliasLabel_eq_ite hk q q' a l.2, fibreCoeff]
+    S.fibreCoeff hk (A + aliasField (Blocks.half S.L k) S.size q a) q' l =
+      S.fibreCoeff hk A q' l + if q = q' then ((S.cellNum k : ℂ) ^ 4) • a l else 0 := by
+  let b : Site (S.cellNum k) → (Fin 4 → ℤ) → Fin 4 → ℂ := Pi.single q a
+  have h : aliasField (Blocks.half S.L k) S.size q a =
+      ∑ q₁, aliasField (Blocks.half S.L k) S.size q₁ (b q₁) := by
+    rw [sum_eq_single q (fun q₁ _ hq₁ ↦ ?_) (by simp), show b q = a from Pi.single_eq_same _ _]
+    rw [show b q₁ = 0 from Pi.single_eq_of_ne hq₁ _]
+    exact funext fun b ↦ by simp [aliasField_apply]
+  rw [S.fibreCoeff_eq_smul_bondTransform hk, bondTransform_add, Pi.add_apply, smul_add,
+    ← S.fibreCoeff_eq_smul_bondTransform hk, ← S.fibreCoeff_eq_smul_bondTransform hk, h]
   congr 1
-  split_ifs
-  · rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hs, mul_pow, mul_assoc,
-      inv_mul_cancel_left₀ (pow_ne_zero 4 hn)]
-  · rw [Pi.zero_apply, mul_zero]
+  refine (funext (S.fam_sum_aliasField hk b q' l)).trans ?_
+  split_ifs with hq
+  · rw [← hq, show b q = a from Pi.single_eq_same _ _]
+    rfl
+  · rw [show b q' = 0 from Pi.single_eq_of_ne (Ne.symm hq) _]
+    exact funext fun _ ↦ mul_zero _
 
 /-- **A minimiser of the energy under its average minimises on every fibre** (Core
 `prop:momentum-space`(iv)): compare `A` with the field whose coefficients on the fibre of `q` are
@@ -230,12 +162,12 @@ theorem isMinOn_Fq_fibreCoeff (hk : k ≤ S.mT + S.k) {A : Fin 4 × Site S.size 
     (q : Site (S.cellNum k)) :
     IsMinOn (Fq (aliasDsym (Blocks.half S.L k) (momentum q)))
       {B | Adm (aliasWeight (Blocks.half S.L k) (momentum q))
-        (bondTransform (S.levelAverage ℂ k hk A) q) B} (S.fibreCoeff k A q) := by
+        (bondTransform (S.levelAverage ℂ k hk A) q) B} (S.fibreCoeff hk A q) := by
   intro B (hB : Adm _ _ B)
   have hK : 0 < (S.cellNum k : ℝ) := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne _))
   have hK' : (S.cellNum k : ℂ) ^ 4 ≠ 0 := pow_ne_zero 4 (Nat.cast_ne_zero.2 (NeZero.ne _))
   obtain ⟨a, ha⟩ : ∃ a : (Fin 4 → ℤ) → Fin 4 → ℂ, ∀ l : box (Blocks.half S.L k),
-      a l = ((S.cellNum k : ℂ) ^ 4)⁻¹ • (B l - S.fibreCoeff k A q l) :=
+      a l = ((S.cellNum k : ℂ) ^ 4)⁻¹ • (B l - S.fibreCoeff hk A q l) :=
     ⟨Function.extend Subtype.val _ 0, Subtype.val_injective.extend_apply _ _⟩
   have hav : fibreAverage (Blocks.half S.L k) (momentum q) a = 0 := by
     funext μ
@@ -243,7 +175,7 @@ theorem isMinOn_Fq_fibreCoeff (hk : k ≤ S.mT + S.k) {A : Fin 4 × Site S.size 
     calc
       _ = ((S.cellNum k : ℂ) ^ 4)⁻¹ *
           (∑ l, aliasWeight (Blocks.half S.L k) (momentum q) l μ * B l μ -
-            ∑ l, aliasWeight (Blocks.half S.L k) (momentum q) l μ * S.fibreCoeff k A q l μ) := by
+            ∑ l, aliasWeight (Blocks.half S.L k) (momentum q) l μ * S.fibreCoeff hk A q l μ) := by
         rw [← sum_sub_distrib, mul_sum]
         refine sum_congr rfl fun l _ ↦ ?_
         rw [ha, aliasWeight, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
@@ -255,10 +187,10 @@ theorem isMinOn_Fq_fibreCoeff (hk : k ≤ S.mT + S.k) {A : Fin 4 × Site S.size 
     exact funext fun b ↦ by simp [planeWaveField])
   have hF := S.fibreCoeff_add_aliasField hk A q (a := a)
   set A' := A + aliasField (Blocks.half S.L k) S.size q a
-  have hq : S.fibreCoeff k A' q = B := funext fun l ↦ by
+  have hq : S.fibreCoeff hk A' q = B := funext fun l ↦ by
     rw [hF, ite_eq_left rfl, ha, smul_inv_smul₀ hK', add_sub_cancel]
   have hq' (q' : Site (S.cellNum k)) (h' : q' ∈ univ.erase q) :
-      S.fibreCoeff k A' q' = S.fibreCoeff k A q' := funext fun l ↦ by
+      S.fibreCoeff hk A' q' = S.fibreCoeff hk A q' := funext fun l ↦ by
     rw [hF, ite_eq_right (ne_of_mem_erase h').symm, add_zero]
   have h1 := mul_le_mul_of_nonneg_left hle
     (by positivity : 0 ≤ (((S.L ^ k : ℕ) : ℝ) ^ 2)⁻¹)
@@ -273,9 +205,10 @@ theorem isMinOn_Fq_fibreCoeff (hk : k ≤ S.mT + S.k) {A : Fin 4 × Site S.size 
 variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
 
 /-- **The first-order conditions of the Landau minimiser** on the fine lattice, tested with real
-scalar fields (`S-lem:gauge-parameter`): `⟨∂w, ∂A⟩ = 0` where `Q_k w = 0`, and the Landau condition
-`R ∂^*A = 0`, `⟨∂^*∂l, ∂^*A⟩ = 0` where `Q_k ∂l = 0`; the last constraint says that `Q'_k l` is
-constant, and `l` may be taken in `ker Q'_k`. -/
+scalar fields (`S-lem:gauge-parameter`): the curvatures (`bondCurvature`) of `w` and `A` are
+orthogonal where `Q_k w = 0`, and the Landau condition `R ∂^*A = 0` holds, that is
+`⟨∂^*∂l, ∂^*A⟩ = 0` where `Q_k ∂l = 0`; the last constraint says that `Q'_k l` is constant, and `l`
+may be taken in `ker Q'_k`. -/
 structure IsLandauMinimiser (hk : k ≤ S.mT + S.k) (A : Fin 4 × Site S.size → E) : Prop where
   critical (w : Fin 4 × Site S.size → ℝ) : S.levelAverage ℝ k hk w = 0 →
     ∑ x, ∑ μ, ∑ ν, bondCurvature w μ ν x • bondCurvature A μ ν x = 0
@@ -286,7 +219,8 @@ namespace IsLandauMinimiser
 
 variable {S} {hk : k ≤ S.mT + S.k} {A B : Fin 4 × Site S.size → E}
 
-/-- The Landau minimisers are preserved by the real linear maps of the values. -/
+/-- The Landau minimisers are preserved by the real linear maps of the values: the conditions are
+linear in the field and tested with real scalar fields (`S-lem:gauge-parameter`). -/
 theorem map (h : S.IsLandauMinimiser hk A) (f : E →ₗ[ℝ] F) :
     S.IsLandauMinimiser hk fun b ↦ f (A b) where
   critical w hw := by
@@ -294,7 +228,8 @@ theorem map (h : S.IsLandauMinimiser hk A) (f : E →ₗ[ℝ] F) :
   landau l hl := by
     simpa only [bondDivergence_comp, map_sum, map_smul, map_zero] using congrArg f (h.landau l hl)
 
-/-- The sums of Landau minimisers are Landau minimisers. -/
+/-- The sums of Landau minimisers are Landau minimisers: `H₀` is linear
+(`S-lem:gauge-parameter`). -/
 theorem add (h : S.IsLandauMinimiser hk A) (h' : S.IsLandauMinimiser hk B) :
     S.IsLandauMinimiser hk (A + B) where
   critical w hw := by
@@ -382,7 +317,7 @@ and satisfies the Landau condition. -/
 theorem isLandauFibreMinimiser (h : S.IsLandauMinimiser hk A) (q : Site (S.cellNum k)) :
     IsLandauFibreMinimiser (Blocks.half S.L k) (momentum q)
       (bondTransform (S.levelAverage ℂ k hk A) q)
-      (S.fibreCoeff k A q) := by
+      (S.fibreCoeff hk A q) := by
   refine ⟨S.adm_fibreCoeff hk A q, S.isMinOn_Fq_fibreCoeff hk h.isMinOn_curvatureEnergy q,
     fun t ht ↦ ?_⟩
   -- the test with `l = Σ_m t̄_m e^{i(p + 2πm)·x}`
@@ -427,8 +362,7 @@ theorem isLandauFibreMinimiser (h : S.IsLandauMinimiser hk A) (q : Site (S.cellN
       rw [mul_sum]
       refine sum_congr rfl fun l _ ↦ ?_
       rw [S.d1sym_momentum_aliasLabel hk, nsq_smul, ip_smul_left,
-        show S.fibreCoeff k A q l = (((S.L ^ k : ℕ) : ℂ) ^ 4)⁻¹ •
-          bondTransform A (aliasLabel S.size q l) from rfl, ip_smul_right]
+        S.fibreCoeff_eq_smul_bondTransform hk, ip_smul_right]
       simp only [map_inv₀, norm_inv, Complex.norm_natCast, map_natCast]
       push_cast at hn ⊢
       field_simp
@@ -467,14 +401,13 @@ private theorem exists_norm_gaugeParameter_le_scalar :
     rw [← Nat.cast_mul, S.L_pow_mul_cellNum hk]
   -- the coefficients of `φ` on the fibres
   have hc (q' : Site (S.cellNum k)) (l : box (Blocks.half S.L k)) :
-      ip (aliasDsym (Blocks.half S.L k) (momentum q') l) (S.fibreCoeff k A q' l) =
+      ip (aliasDsym (Blocks.half S.L k) (momentum q') l) (S.fibreCoeff hk A q' l) =
         (((S.L ^ k : ℕ) : ℂ) ^ 5)⁻¹ * (nsq (aliasDsym (Blocks.half S.L k) (momentum q') l) *
           TorusFourier.hat φ (aliasLabel S.size q' l)) := by
     have := nsq_mul_hat_eq_ip hφ (aliasLabel S.size q' l)
     have hn' : ((S.L ^ k : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.cast_ne_zero.1 hn.ne')
     rw [S.d1sym_momentum_aliasLabel hk, nsq_smul, ip_smul_left] at this
-    rw [show S.fibreCoeff k A q' l = (((S.L ^ k : ℕ) : ℂ) ^ 4)⁻¹ •
-      bondTransform A (aliasLabel S.size q' l) from rfl, ip_smul_right]
+    rw [S.fibreCoeff_eq_smul_bondTransform hk, ip_smul_right]
     simp only [map_inv₀, norm_inv, Complex.norm_natCast, map_natCast] at this
     push_cast at hn' this ⊢
     field_simp at this ⊢
@@ -507,7 +440,7 @@ private theorem exists_norm_gaugeParameter_le_scalar :
     calc
       _ = ((S.L ^ k : ℕ) : ℝ) ^ 4 * ∑ l, (1 + √(nsq (aliasDsym (Blocks.half S.L k)
             (momentum q) l))) * ‖fibrePotential (aliasDsym (Blocks.half S.L k) (momentum q) l)
-              (S.fibreCoeff k A q l)‖ := by
+              (S.fibreCoeff hk A q l)‖ := by
         rw [mul_sum]
         refine sum_congr rfl fun l _ ↦ ?_
         have hD := nsq_aliasDsym_pos (Blocks.half S.L k) (abs_momentum_le q) hp0 l
