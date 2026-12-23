@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
-import CoreLean.WilsonLoop.Core.MomentumPeriodicShift
 import CoreLean.WilsonLoop.Core.MomentumScales
+import CoreLean.WilsonLoop.Core.MomentumShift
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
 
 /-!
@@ -25,7 +25,7 @@ The weights `σ_{μν}(p)` are then bounded by `γ'_1` on all of `ℝ⁴`, not o
   in each coordinate is invariant under translations.
 * `MomentumSymbols.phi_shift`, `MomentumSymbols.sigma_shift`, `minimalSymbol_shift`: the
   `2π`-periodicity of `φ_μ`, `σ_{μν}` and `Δ̂_k`.  That of `∂¹` and `Δ₀` is in
-  `Core/MomentumPeriodicShift.lean`.
+  `Core/MomentumShift.lean`.
 * `MomentumSymbols.exists_abs_shift_le_pi`: every momentum has an alias in `[-π, π]⁴`.
 * `MomentumSymbols.sigma_nonneg`, `sigma_le_minimalFormUpperConst`: `0 ≤ σ_{μν}(p) ≤ γ'_1` for
   all `p`.

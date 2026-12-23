@@ -1,16 +1,14 @@
-import CoreLean.MomentumFibre
-import CoreLean.MomentumPhi
 import CoreLean.WilsonLoop.Core.FibreSymbolUnique
+import CoreLean.WilsonLoop.Core.MomentumShift
 
 /-!
 # Periodicity of symbols in lattice angles
 
 ## Main statements
 
-* `MomentumSymbols.d1sym_shift`, `MomentumSymbols.Del0_shift`: the symbols `∂¹` and `Δ₀` are
-  invariant under the shifts by `2πl`.
 * `MomentumPeriodic.of_shift` turns invariance under integer shifts of the lattice angles
-  into periodicity on Euclidean momentum space; `momentumPeriodic_d1sym` is the case of `∂¹`.
+  into periodicity on Euclidean momentum space; `momentumPeriodic_d1sym` is the case of `∂¹`
+  (`MomentumSymbols.d1sym_shift`).
 
 ## Implementation notes
 
@@ -23,27 +21,6 @@ Core `def:symbols`, Supplement `S-sec:symbols`.
 -/
 
 open scoped Real
-
-namespace CoreLean.MomentumSymbols
-
-/-- `e^{i(x + 2πm)} = e^{ix}`. -/
-theorem exp_I_mul_shift (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) (μ : Fin 4) :
-    Complex.exp (Complex.I * shift p l μ) = Complex.exp (Complex.I * p μ) := by
-  rw [show Complex.I * (shift p l μ : ℂ) = Complex.I * p μ + l μ * (2 * Real.pi * Complex.I) by
-    simp only [shift]; push_cast; ring, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
-
-/-- **`∂¹` is `2π`-periodic**: `∂¹(p + 2πl) = ∂¹(p)`. -/
-@[simp]
-theorem d1sym_shift (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) : d1sym (shift p l) = d1sym p := by
-  funext μ
-  simp only [d1sym, exp_I_mul_shift]
-
-/-- **`Δ₀` is `2π`-periodic**: `Δ₀(p + 2πl) = Δ₀(p)`. -/
-@[simp]
-theorem Del0_shift (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) : Del0 (shift p l) = Del0 p := by
-  simp only [Del0, exp_I_mul_shift]
-
-end CoreLean.MomentumSymbols
 
 open CoreLean.MomentumSymbols
 
