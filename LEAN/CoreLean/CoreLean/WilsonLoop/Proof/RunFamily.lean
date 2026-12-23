@@ -341,9 +341,9 @@ this order,
 * then for every `C_W ≥ 0`, every bound `ρ₀ > 0` of the ratio `A₁ / A₀`, all lower bounds `a₀`,
   `a₁`, `a_α` of `A₀`, `A₁`, `C^α_0` and every function `γ_♯` of the thresholds and the radii
   (stage 6), and every ratio `λ = C^α_1 / C^α_0 ≥ 1` (which [WL] fixes at stage 3), constants `C`
-  with these values, the exponents of [WL] (`ConstructionExponents.wl_conditions`), the decrease
-  `A = 2 c ln L`, `δ' = A / 5` and `κ_s = β / 30`, which fit `Q`
-  (`PreCouplingConstants.FitsStepConstants`).
+  with these values and the exponents `ConstructionExponents.wl` satisfying the inequalities of
+  stage 0 (`ConstructionExponents.IsStageZero`), the decrease `A = 2 c ln L`, `δ' = A / 5` and
+  `κ_s = β / 30`, which fit `Q` (`PreCouplingConstants.FitsStepConstants`).
 
 The coupling comes last (`PreCouplingConstants.eventually_exists_isWLRun`).  For `L` even or
 `L < 49` there is no setting `P`. -/
@@ -360,13 +360,12 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
       ∀ γs : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ, (∀ A₀ A₁ C₀ C₁ c, 0 ≤ c → 0 < γs A₀ A₁ C₀ C₁ c) →
         (∀ A₀ A₁ C₀ C₁ c c', 0 ≤ c → c ≤ c' → γs A₀ A₁ C₀ C₁ c' ≤ γs A₀ A₁ C₀ C₁ c) →
       ∃ C : PreCouplingConstants L, C.toConstructionExponents = .wl ∧
+        C.toConstructionExponents.IsStageZero ∧
         C.A = 2 * G.oneLoopCoefficient * Real.log L ∧ C.δ = C.A / 5 ∧ C.m = P.e ∧ C.eM₂ = eM₂ ∧
         C.κs = wlCascadeBeta / 30 ∧ C.CW = CW ∧ a₀ ≤ C.A₀ ∧ a₁ ≤ C.A₁ ∧ C.A₁ ≤ ρ₀ * C.A₀ ∧
         aα ≤ C.Cα₀ ∧ C.Cα₁ = lam * C.Cα₀ ∧ C.γsharp = γs C.A₀ C.A₁ C.Cα₀ C.Cα₁ ∧
         C.FitsStepConstants eMc Q := by
   have := hsimple.neZero
-  -- the exponents `.wl` satisfy the conditions of [WL] at stage 0
-  have _ := @ConstructionExponents.wl_conditions
   obtain ⟨e, Q, hf, h⟩ := ZeroCouplingSetting.exists_eventually_isStepConstants G L f
   let e₂ (σ : Σ r, MinimiserConstants G r L) := max (e σ) (f₂ σ (e σ) (Q σ))
   filter_upwards [h, ZeroCouplingSetting.eventually_le_blockExp fun σ ↦
@@ -411,7 +410,7 @@ theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup 
       Cα₁_pos := by positivity
       κs_pos := by positivity
       κs_le_one := by linarith }
-  refine ⟨C₀.withRatio hρ, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+  refine ⟨C₀.withRatio hρ, rfl, ConstructionExponents.wl_conditions, rfl, rfl, rfl, rfl, rfl, rfl,
     (le_max_left _ _).trans (le_max_right _ _), ?_, ?_, le_max_right _ _, rfl, rfl,
     hfit C₀ (le_max_left _ _) (show wlCascadeBeta / 30 ≤ 1 / 4 by linarith)⟩
   · have h : a₁ / ρ ≤ C₀.A₀ := (le_max_right _ _).trans (le_max_right _ _)
