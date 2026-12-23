@@ -196,17 +196,16 @@ theorem torusFluctIntegral_cast (hE : ∀ U, E' (U.cast h.size_eq) = E U)
     (W : GField G (S.cellNum (n + 1))) :
     torusFluctIntegral hr hG S' e he' R a₀v a₁v n hn' g₀ χ₀ E' (W.cast (h.cellNum_eq (n + 1))) =
       torusFluctIntegral hr hG S e he R a₀v a₁v n hn g₀ χ₀ E W := by
-  change (torusUnitFluctData hr hG S' e he' R a₀v a₁v n hn' g₀ E'
-      (W.cast (h.cellNum_eq (n + 1)))).integral hG χ₀ =
-    (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g₀ E W).integral hG χ₀
-  simp only [UnitFluctData.integral, torusUnitFluctData]
+  simp only [torusFluctIntegral_eq_unitFluctData, torusUnitFluctData]
   rw [h.torusBackgroundExponent_cast hr hG he he' R hn hn' g₀ hE H,
     h.torusBackground_cast hr hG he he' R hn hn' le_rfl H, GField.toConfig_cast,
-    h.torusReference_cast hr hG he he' R hn hn' H,
-    (h.isDilation_torusUnitData hG he he' R r hn hn' _).unitFluctIntegral_eq hG,
-    unitFluctIntegral_cast]
-  congr 1
+    h.torusReference_cast hr hG he he' R hn hn' H]
+  refine ((h.isDilation_torusUnitData hG he he' R r hn hn' _).unitFluctIntegral_eq
+    hG _ _ _ _ _).trans ?_
+  rw [unitFluctIntegral_cast]
+  refine congrArg (fun K ↦ unitFluctIntegral hG _ _ g₀ χ₀ K _) ?_
   funext Y
+  dsimp only
   rw [GField.cast_cast, ← h.torusFieldExponent_cast hr hG he he' R hn hn' g₀ hE H,
     GField.cast_cast]
 

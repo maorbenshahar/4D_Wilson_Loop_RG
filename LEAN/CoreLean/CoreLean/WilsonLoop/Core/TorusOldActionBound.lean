@@ -106,8 +106,8 @@ theorem bddAbove_torusGaussForm_image {g : ℝ} (hg : 0 < g) (t : ℝ)
   (isCompact_fluctDomain hg t).bddAbove_image
     (QuadraticMap.continuous_of_finiteDimensional _).continuousOn
 
-/-- **Unit data for the moved integral** (Core, `eq:localised-action`). Keep the old action in
-the function of the moved field and omit it from the background constant. -/
+/-- **Unit data for the moved integral** (Core, `eq:localised-action`). The old action enters
+the function of the moved field and is absent from the background constant. -/
 def torusMovedUnitFluctData (g : ℝ) (E : GField G S.size → ℝ)
     (W : GField G (S.cellNum (n + 1))) : UnitFluctData G S.L (S.cellNum (n + 1)) :=
   { torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W with
@@ -175,8 +175,9 @@ theorem torusFluctIntegral_eq_exp_mul (g : ℝ) (χ : ℝ → ℝ) (E : GField G
     (W : GField G (S.cellNum (n + 1))) :
     torusFluctIntegral hr hG S e he R a₀v a₁v n hn g χ E W =
       Real.exp (-E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W)) *
-        torusMovedIntegral hr hG S e he R a₀v a₁v n hn g χ E W :=
-  (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral_eq_exp_mul hG χ
+        torusMovedIntegral hr hG S e he R a₀v a₁v n hn g χ E W := by
+  rw [torusFluctIntegral_eq_unitFluctData]
+  exact (torusUnitFluctData hr hG S e he R a₀v a₁v n hn g E W).integral_eq_exp_mul hG χ
     (torusBackgroundExponent_eq_add hr hG S e he R a₀v a₁v n hn g E W)
 
 /-- **The normalisation times the moved integral is at most `z e^C |𝒜|`** (Core,
