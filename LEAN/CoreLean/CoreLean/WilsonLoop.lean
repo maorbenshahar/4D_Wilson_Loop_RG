@@ -1260,6 +1260,7 @@ import CoreLean.WilsonLoop.Core.VertexCalculus
 import CoreLean.WilsonLoop.Core.VertexCalculusAdd
 import CoreLean.WilsonLoop.Core.VertexCalculusSmul
 import CoreLean.WilsonLoop.Core.VertexChainRule
+import CoreLean.WilsonLoop.Core.VertexCosetFields
 import CoreLean.WilsonLoop.Core.VertexFamily
 import CoreLean.WilsonLoop.Core.VertexFamilyAdjoint
 import CoreLean.WilsonLoop.Core.VertexFamilyConst

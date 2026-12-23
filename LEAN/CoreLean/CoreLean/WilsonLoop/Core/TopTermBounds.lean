@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.TopFormAssembly
+import CoreLean.WilsonLoop.Core.VertexCosetFields
 
 /-!
 # The expansion of the form of the top level and the bounds of its four terms
@@ -70,6 +71,10 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q B ↦ P.levelSplitFormFamily n m q (n + 1) B -
           (((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ • P.levelTransverseTermsFamily n m q (n + 1) B) 0 := by
+  -- an identity on the blocks off `ℤq`, at the fields of the cosets, is one of the tested vertices
+  have _ := @blochFibre_complexVertex_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @blochFibre_complexVertex_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @blochFibre_complexVertex₂_star_planeWaveField_eq_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **The analytic term** `P_T ((Q G Qᵀ)⁻¹ - 1) P_T` satisfies `S-eq:top-vertices` (Supplement
