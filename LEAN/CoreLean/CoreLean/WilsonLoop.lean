@@ -1142,6 +1142,7 @@ import CoreLean.WilsonLoop.Core.TorusDilation
 import CoreLean.WilsonLoop.Core.TorusFibreSymbol
 import CoreLean.WilsonLoop.Core.TorusFluctIntegral
 import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
+import CoreLean.WilsonLoop.Core.TorusGaugeParameter
 import CoreLean.WilsonLoop.Core.TorusIsometryCells
 import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 import CoreLean.WilsonLoop.Core.TorusLatticesPatches
