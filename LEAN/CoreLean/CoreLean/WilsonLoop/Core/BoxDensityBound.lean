@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxFieldLocality
 import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.StepBoxTests
@@ -64,35 +65,6 @@ variable {N : ℕ}
 
 open Cubes CubeGrid
 
-/-! ### The test of the box reads the field off the box -/
-
-namespace CubeTestParams
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {P : CubeTestParams C G}
-  {𝔱 : TransportRule G C.toScales} {n : ℕ} {hn : n ≤ C.k} {Z Λ T : Finset (Site C.size)}
-
-/-- **`f_{n,Λ}(V_n)` reads the field on the bonds in `Z` with no end in `Λ` only** (Core,
-`def:box-background`(i), with `sec:free-data`). -/
-theorem IsFreeLocal.boxTest_congr (hloc : P.IsFreeLocal 𝔱 n hn Z) {V V' : GField G (C.cellNum n)}
-    (h : ∀ b ∈ C.bondsWithin n hn Z, b ∉ C.bondsMeeting n hn Λ → V b.1 b.2 = V' b.1 b.2) :
-    P.boxTest 𝔱 n hn Z Λ T V = P.boxTest 𝔱 n hn Z Λ T V' := by
-  have key {V V' : GField G (C.cellNum n)}
-      (h : ∀ b ∈ C.bondsWithin n hn Z, b ∉ C.bondsMeeting n hn Λ → V b.1 b.2 = V' b.1 b.2) :
-      P.boxTest 𝔱 n hn Z Λ T V' ≤ P.boxTest 𝔱 n hn Z Λ T V := by
-    refine le_iInf₂ fun W hW ↦ le_iInf fun hdef ↦ ?_
-    have hWW : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn Z) W
-        (GField.glue _ (GField.restrict (C.bondsMeeting n hn Λ) W) V') := fun b hb ↦ by
-      by_cases hbB : (b.1, b.2) ∈ C.bondsMeeting n hn Λ
-      · rw [GField.glue_of_mem hbB]
-        rfl
-      · rw [GField.glue_of_notMem hbB, hW b hbB, h b (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb)
-          hbB]
-    rw [hloc.freeMinimiser_congr hWW]
-    exact boxTest_le (GField.glue_mem_extensions _ _ _) ((hloc.isFreeDefined_congr hWW).1 hdef)
-  exact (key fun b hb hbΛ ↦ (h b hb hbΛ).symm).antisymm (key h)
-
-end CubeTestParams
-
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
@@ -152,16 +124,6 @@ def HasBoxDensityBound (ℓ : Label C n) (P : ROperationParams) (𝔫 : StageNum
   ∀ X ∈ 𝒳, ∀ V, ℓ.IsBoxTested P X 𝔫 V → ℓ.boxDensity P X 𝔫 (r X) s V ≤ k
 
 variable {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-
-/-- **`χ_{n,Λ}` reads the field on the bonds in `X` with no end in `Λ_X` only** (Core,
-`def:box-background`(i)), for a small and old component `X`. -/
-theorem boxTestFactorAt_congr (hX : ℓ.IsSmallOld P.toOperationParams X) {𝔫 : StageNumbers C G}
-    {V V' : GField G (C.cellNum n)}
-    (h : ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
-      b ∉ ℓ.treatedBoxBonds P X → V b.1 b.2 = V' b.1 b.2) :
-    ℓ.boxTestFactorAt P X 𝔫 V = ℓ.boxTestFactorAt P X 𝔫 V' := by
-  rw [boxTestFactorAt, boxTestFactorAt, CubeTestParams.boxTestFactor, CubeTestParams.boxTestFactor,
-    (hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxTest_congr h]
 
 /-- **The tests of `prop:box-denominator` read the field off the boxes only** (Core,
 `lem:box-tests`: "the fields which these factors read are not changed by the operation"), for a

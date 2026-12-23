@@ -163,6 +163,7 @@ import CoreLean.WilsonLoop.Core.BoxDensityBound
 import CoreLean.WilsonLoop.Core.BoxDensityThreshold
 import CoreLean.WilsonLoop.Core.BoxEntry
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
+import CoreLean.WilsonLoop.Core.BoxFieldLocality
 import CoreLean.WilsonLoop.Core.BoxFluctuation
 import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
 import CoreLean.WilsonLoop.Core.BoxGaussianBounds
