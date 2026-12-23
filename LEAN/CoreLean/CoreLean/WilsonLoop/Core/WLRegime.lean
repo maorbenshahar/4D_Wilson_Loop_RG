@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MinimiserRegime
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 
 /-!
@@ -28,8 +29,6 @@ setting: in every set of it there are settings whose `R₂` exceeds `M`
 * `ZeroCouplingSetting.LayerCondition`: `L³ (R₂ + 1) M₁ ≤ M`, Core `eq:layer-condition` and
   `eq:block-size` for `M_c ≤ L^{-2} M`.
 * `ZeroCouplingSetting.withBlockExp`: the setting with a larger block size.
-* `MinimiserThresholds`: floors `e₀`, `R₀` of `eM₁`, `R₂` and a positive ceiling `ā₀(eM₁, R₂)` of
-  `a^v_0`; `MinimiserThresholds.Holds`: numbers of `thm:minimiser` are beyond them.
 * `ZeroCouplingSetting.minimiserThresholds`: the settings with `M₁` and `R₂` large and then `a^v_0`
   small depending on them.
 * `ZeroCouplingSetting.largeBlock`: the settings whose block exponent is large depending on the
@@ -45,6 +44,10 @@ setting: in every set of it there are settings whose `R₂` exceeds `M`
   `wlRegime`, `eventually_le_eM₁`, `eventually_le_R₂`, `eventually_a₀v_le`.
 * `ZeroCouplingSetting.eventually_of_exists_minimiserThresholds`: a property of the numbers which
   holds beyond some thresholds, for every log radius, holds eventually in `wlRegime`.
+* `ZeroCouplingSetting.minimiserThresholds_eq_comap`: the settings with numbers beyond the
+  thresholds are the preimage of these numbers; `ZeroCouplingSetting.eventually_of_orbitRegime`:
+  what holds eventually in `MinimiserConstants.orbitRegime` holds eventually in `wlRegime`, with a
+  large block size `M_c` in `ZeroCouplingSetting.exists_eventually_of_orbitRegime`.
 * `ZeroCouplingSetting.wlRegime_neBot`: there are such settings, for a compact connected group and
   an odd `L ≥ 49`.
 * `ZeroCouplingSetting.eventually_layerCondition`: the layer condition holds in the refinement.
@@ -70,52 +73,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-
-/-! ### Thresholds on the numbers of `thm:minimiser` -/
-
-/-- **Thresholds on the numbers `eM₁`, `R₂`, `a^v_0` of `thm:minimiser`** (Core, the proof of
-`thm:minimiser`, "Constants"): floors of `eM₁` and `R₂` and a positive ceiling of `a^v_0` which
-depends on them, the arguments of `exists_isMinimalOrbit`. -/
-structure MinimiserThresholds where
-  /-- The floor of the exponent of `M₁ = L^{eM₁}`. -/
-  e₀ : ℕ
-  /-- The floor of `R₂`. -/
-  R₀ : ℕ
-  /-- The ceiling of `a^v_0`, a function of `eM₁` and `R₂`. -/
-  ā₀ : ℕ → ℕ → ℝ
-  ā₀_pos : ∀ e R, 0 < ā₀ e R
-
-namespace MinimiserThresholds
-
-/-- **The numbers `K` of `thm:minimiser` are beyond the thresholds**: `e₀ ≤ eM₁`, `R₀ ≤ R₂` and
-`a^v_0 ≤ ā₀(eM₁, R₂)`. -/
-structure Holds (T : MinimiserThresholds) {r : ℝ} (K : MinimiserConstants G r L) : Prop where
-  e₀_le : T.e₀ ≤ K.eM₁
-  R₀_le : T.R₀ ≤ K.R₂
-  a₀v_le : K.a₀v ≤ T.ā₀ K.eM₁ K.R₂
-
-/-- The thresholds `0`, `0`, `1`. -/
-instance : Inhabited MinimiserThresholds :=
-  ⟨{ e₀ := 0, R₀ := 0, ā₀ := 1, ā₀_pos := fun _ _ ↦ one_pos }⟩
-
-/-- The larger floors and the smaller ceiling. -/
-instance : Max MinimiserThresholds :=
-  ⟨fun T T' ↦
-    { e₀ := max T.e₀ T'.e₀
-      R₀ := max T.R₀ T'.R₀
-      ā₀ := T.ā₀ ⊓ T'.ā₀
-      ā₀_pos := fun e R ↦ lt_min (T.ā₀_pos e R) (T'.ā₀_pos e R) }⟩
-
-/-- Numbers are beyond `T ⊔ T'` iff they are beyond both. -/
-@[simp] theorem holds_sup {T T' : MinimiserThresholds} {r : ℝ} {K : MinimiserConstants G r L} :
-    (T ⊔ T').Holds K ↔ T.Holds K ∧ T'.Holds K :=
-  ⟨fun h ↦ ⟨⟨(le_max_left _ _).trans h.e₀_le, (le_max_left _ _).trans h.R₀_le,
-      h.a₀v_le.trans (min_le_left _ _)⟩, ⟨(le_max_right _ _).trans h.e₀_le,
-      (le_max_right _ _).trans h.R₀_le, h.a₀v_le.trans (min_le_right _ _)⟩⟩,
-    fun ⟨h, h'⟩ ↦ ⟨max_le h.e₀_le h'.e₀_le, max_le h.R₀_le h'.R₀_le,
-      le_min h.a₀v_le h'.a₀v_le⟩⟩
-
-end MinimiserThresholds
 
 namespace ZeroCouplingSetting
 
@@ -202,6 +159,24 @@ theorem hasBasis_minimiserThresholds :
     fun _ h ↦ (MinimiserThresholds.holds_sup.1 h).1,
     fun _ h ↦ (MinimiserThresholds.holds_sup.1 h).2⟩
 
+/-- **The settings with numbers beyond the thresholds are the preimage of these numbers**: the
+filter of the settings is the preimage of `MinimiserConstants.beyondThresholds`, taken at every log
+radius, under `P ↦ (r_G, K)`. -/
+theorem minimiserThresholds_eq_comap :
+    minimiserThresholds G L = comap (fun P ↦ (⟨P.r, P.K⟩ : Σ r, MinimiserConstants G r L))
+      (⨆ r, map (Sigma.mk r) (MinimiserConstants.beyondThresholds G L r)) := by
+  ext s
+  rw [(hasBasis_minimiserThresholds G L).mem_iff, mem_comap]
+  constructor
+  · rintro ⟨T, -, hT⟩
+    refine ⟨{σ | (T σ.1).Holds σ.2}, mem_iSup.2 fun r ↦ ?_, hT⟩
+    exact (MinimiserConstants.hasBasis_beyondThresholds G L r).mem_of_mem (i := T r) trivial
+  · rintro ⟨t, ht, hs⟩
+    have h (r : ℝ) := (MinimiserConstants.hasBasis_beyondThresholds G L r).mem_iff.1
+      (mem_iSup.1 ht r)
+    choose T _ hT using h
+    exact ⟨T, trivial, fun P hP ↦ hs (hT P.r hP)⟩
+
 /-- **The settings whose block exponent is large depending on the numbers of `thm:minimiser`**:
 the infimum, over the functions `B` of the log radius and the numbers of `thm:minimiser`, of the
 sets of the settings with `B(r_G, K) ≤ e`.  A property holds eventually in it iff it holds for `e`
@@ -284,6 +259,40 @@ theorem eventually_of_exists_minimiserThresholds {Q : ∀ r, MinimiserConstants 
   choose! T hT using h'
   filter_upwards [wlRegime_le_minimiserThresholds G L (eventually_minimiserThresholds T)] with P hP
   exact hT P.r P.isLogRadius P.K hP
+
+/-- **What holds eventually at the numbers of `thm:minimiser` holds at the settings of the
+construction**: a property of the log radius and of the numbers `K` which holds, for every log
+radius, eventually in `MinimiserConstants.orbitRegime` holds eventually in `wlRegime`. -/
+theorem eventually_of_orbitRegime
+    {Q : ∀ r, G.IsLogRadius r → MinimiserConstants G r L → Prop}
+    (h : ∀ r (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr
+      G.lieInput_of_compactSpace, Q r hr K) :
+    ∀ᶠ P in wlRegime G L, Q P.r P.isLogRadius P.K := by
+  have h' := eventually_of_exists_minimiserThresholds (G := G) (L := L)
+    (Q := fun r K ↦ ∀ hr : G.IsLogRadius r, K.IsMinimalOrbit hr G.lieInput_of_compactSpace →
+      Q r hr K) fun r hr ↦
+    let ⟨T, hT⟩ := MinimiserConstants.eventually_orbitRegime_iff.1 (h r hr)
+    ⟨T.e₀, T.R₀, T.ā₀, T.ā₀_pos, fun K h₁ h₂ h₃ _ hK ↦ hT K ⟨h₁, h₂, h₃⟩ hK⟩
+  exact h'.mono fun P hP ↦ hP P.isLogRadius P.isMinimalOrbit
+
+/-- **What holds eventually at the numbers of `thm:minimiser` and then for every large block size
+`M_c` holds at the settings of the construction**, for every `M_c = L^{eMc}` beyond a function `f`
+of the log radius and the numbers `K`. The block size of a step can be chosen beyond `f`
+(`exists_eventually_isStepConstants`). -/
+theorem exists_eventually_of_orbitRegime
+    {Q : ∀ r, G.IsLogRadius r → MinimiserConstants G r L → ℕ → Prop}
+    (h : ∀ r (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr
+      G.lieInput_of_compactSpace, ∀ᶠ eMc in atTop, Q r hr K eMc) :
+    ∃ f : (Σ r, MinimiserConstants G r L) → ℕ, ∀ᶠ P in wlRegime G L,
+      ∀ eMc ≥ f ⟨P.r, P.K⟩, Q P.r P.isLogRadius P.K eMc := by
+  have key (σ : Σ r, MinimiserConstants G r L) : ∃ e₀ : ℕ, ∀ hr : G.IsLogRadius σ.1,
+      (∀ᶠ eMc in atTop, Q σ.1 hr σ.2 eMc) → ∀ eMc ≥ e₀, Q σ.1 hr σ.2 eMc := by
+    by_cases h : ∃ hr : G.IsLogRadius σ.1, ∀ᶠ eMc in atTop, Q σ.1 hr σ.2 eMc
+    · obtain ⟨hr, h⟩ := h
+      exact (eventually_atTop.1 h).imp fun _ h _ _ ↦ h
+    · exact ⟨0, fun hr h' ↦ absurd ⟨hr, h'⟩ h⟩
+  choose f hf using key
+  exact ⟨f, (eventually_of_orbitRegime h).mono fun P hP ↦ hf ⟨P.r, P.K⟩ P.isLogRadius hP⟩
 
 /-- **`eM₁` is eventually large**: `e₀(r_G) ≤ eM₁`, for `M₁ = L^{eM₁}` "increased if necessary"
 (Core `thm:minimiser`, `cor:propagators`). -/
