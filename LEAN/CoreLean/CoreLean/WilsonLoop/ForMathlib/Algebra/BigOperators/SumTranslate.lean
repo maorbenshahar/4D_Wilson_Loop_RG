@@ -2,16 +2,17 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Group.Units.Equiv
 
 /-!
-# Sums of translates on a finite group
+# Products and sums of translates on a finite group
 
 ## Main statements
 
-* `Finset.sum_sum_add_eq_card_nsmul` counts a family of right translates with multiplicity.
+* `Finset.prod_prod_mul_eq_prod_pow_card` and `Finset.sum_sum_add_eq_card_nsmul` count a
+  family of right translates with multiplicity.
 
 ## Implementation notes
 
-Exchange the sums and use that each right translation permutes the group. In particular
-the group need not be commutative and the family of shifts need not be injective.
+Exchange the products and use that each right translation permutes the group. The
+group need not be commutative and the family of shifts need not be injective.
 
 ## References
 
@@ -20,12 +21,15 @@ the group need not be commutative and the family of shifts need not be injective
 
 namespace Finset
 
-/-- Summing a family of right translates over a finite group multiplies the sum by the
-number of shifts, counted with multiplicity (Core `lem:averaged-plaquettes`). -/
-theorem sum_sum_add_eq_card_nsmul {ι G M : Type*} [AddGroup G] [Fintype G] [AddCommMonoid M]
+/-- The product of a family of right translates over a finite group is the product
+of the original function raised to the number of shifts, counted with multiplicity. -/
+@[to_additive sum_sum_add_eq_card_nsmul
+  /-- Summing a family of right translates over a finite group multiplies the sum by the
+  number of shifts, counted with multiplicity (Core `lem:averaged-plaquettes`). -/]
+theorem prod_prod_mul_eq_prod_pow_card {ι G M : Type*} [Group G] [Fintype G] [CommMonoid M]
     (t : Finset ι) (g : ι → G) (f : G → M) :
-    ∑ z, ∑ s ∈ t, f (z + g s) = t.card • ∑ z, f z := by
-  rw [sum_comm, ← sum_const]
-  exact sum_congr rfl fun s _ ↦ Equiv.sum_comp (Equiv.addRight (g s)) f
+    ∏ z, ∏ s ∈ t, f (z * g s) = (∏ z, f z) ^ #t := by
+  rw [prod_comm, ← prod_const]
+  exact prod_congr rfl fun s _ ↦ Equiv.prod_comp (Equiv.mulRight (g s)) f
 
 end Finset
