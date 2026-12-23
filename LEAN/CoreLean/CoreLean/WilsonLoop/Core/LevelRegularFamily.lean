@@ -37,7 +37,7 @@ absorbed by the gauge invariance of the terms (`def:regular-terms`(ii),
   `α₀, α₁, E₀` which are chosen in it.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelTotal`: the sum `Σ_z 𝐄(U, z)` of a family of terms
   of a level over the points `z` of the lattice of the level, at a configuration of a torus of the
-  chain.
+  chain; `levelTotal_gauge`: it is gauge invariant.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsFamilyOf`: a family of terms of a level gives a
   function `f` of the unit fields of the level; `ZeroCouplingSetting.IsLevelFamily`: it gives the
   functional of the level (`eq:zero-coupling-family`).
@@ -288,6 +288,24 @@ def levelTotal (n m j : ℕ) (hj : j ≤ n)
     (_ : z ∈ (P.levelSeqDom n m j hj).TL (j + 1)),
     regularSumAt G.lieInput_of_compactSpace (j + 1) E (U.cast (P.size_eq_N0_levelSeqDom hj)) z
 
+variable {P} in
+/-- **The sum of a family over the points of the level is gauge invariant** (Core
+`def:regular-terms`(ii), `LocalRegularTerms.regularSumAt_gauge` at every point), under the gauge
+transformations with values in `G`, at a configuration `U` whose pairs `(U|_X, J(U)|_X)` lie in the
+pair spaces for the domains `X` of the level. -/
+theorem levelTotal_gauge [ConnectedSpace G.carrier] {n m j : ℕ} {hj : j ≤ n}
+    {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)} {α₀ α₁ E₀ κ : ℝ}
+    (T : LocalRegularTerms Q (j + 1) α₀ α₁ E₀ κ) {U : Config N (P.chainScales n m).size}
+    (hU : ∀ X, IsLocDomain (P.levelSeqDom n m j hj) (j + 1) X →
+      currentPair (P.levelSeqDom n m j hj) G.lieInput_of_compactSpace X
+        (U.cast (P.size_eq_N0_levelSeqDom hj)) ∈ pairSpace₂ Q (j + 1) X α₀ α₁)
+    {w : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hw : ∀ x, w x ∈ G.carrier) :
+    P.levelTotal n m j hj T.E (U.gauge w) = P.levelTotal n m j hj T.E U := by
+  refine finsum_congr fun z ↦ finsum_congr fun hz ↦ ?_
+  rw [Config.cast_gauge]
+  exact T.regularSumAt_gauge G.isClosed_mats G.isConnected_carrier hU (fun _ ↦ hw _) hz
+
 variable {n m : ℕ} {j : Fin (n + 1)}
   {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le)} {α₀ α₁ E₀ κ : ℝ}
 
@@ -380,8 +398,8 @@ The minimiser is a gauge transform of the configuration `e^{ia₀ℋ(ιB)}` of t
 invariance of the terms (`LocalRegularTerms.regularSumAt_gauge`). -/
 theorem eventually_levelTotal_levelMinimiser_eq_polPhi [ConnectedSpace G.carrier]
     (T : LocalRegularTerms Q (j + 1) α₀ α₁ E₀ κ) (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
-    (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
+    (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
+    (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
     (c : ZoneChart (P.levelSeqDom n m j j.is_le) Q univ (j + 1) (Nat.succ_le_succ j.is_le))
     (hc : ∀ᶠ B in 𝓝 0, ∀ X, IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
       currentPair _ G.lieInput_of_compactSpace X
@@ -389,8 +407,8 @@ theorem eventually_levelTotal_levelMinimiser_eq_polPhi [ConnectedSpace G.carrier
     ∀ᶠ B in 𝓝 0, P.levelTotal n m j j.is_le T.E (P.levelMinimiser n m j j.is_le B) =
       polPhi _ c T.E (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B) := by
   have hc' := (tendsto_zoneField Q _ (P.nn_levelSeqDom j.is_le)).eventually hc
-  filter_upwards [P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀ hm j.is_le Q hSame hϱ
-    hM c, hc'] with B hU hB
+  filter_upwards [P.eventually_levelMinimiser_eq_gauge_zoneE R₀ hR₀ P₀ hP₀
+    (P.admitsStep_chainScales n m) j.is_le Q hSame hϱ hM c, hc'] with B hU hB
   obtain ⟨w, hw, hU⟩ := hU
   rw [← sum_regularSumAt_levelPoint_eq_levelTotal]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
@@ -407,7 +425,7 @@ the pair spaces near `0` (`exists_eventually_currentPair_zoneE_mem`), `f = Φ �
 theorem IsFamilyOf.eventually_eq_polPhi [ConnectedSpace G.carrier]
     {T : RegularTerms Q (j + 1) α₀ α₁ E₀ κ} {const : ℂ}
     (hT : IsFamilyOf f T.E const) (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
+    (_hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
     (c : ZoneChart (P.levelSeqDom n m j j.is_le) Q univ (j + 1) (Nat.succ_le_succ j.is_le))
     (hc : ∀ᶠ B in 𝓝 0, ∀ X, IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
@@ -416,7 +434,7 @@ theorem IsFamilyOf.eventually_eq_polPhi [ConnectedSpace G.carrier]
     ∀ᶠ B in 𝓝 0, (f B : ℂ) =
       polPhi _ c T.E (zoneField _ Q (Nat.succ_le_succ j.is_le) (P.nn_levelSeqDom j.is_le) B) +
         const := by
-  filter_upwards [eventually_levelTotal_levelMinimiser_eq_polPhi T.toLocalRegularTerms hR₀ hP₀ hm
+  filter_upwards [eventually_levelTotal_levelMinimiser_eq_polPhi T.toLocalRegularTerms hR₀ hP₀
     hSame hϱ hM c hc, hT] with B hU hf
   rw [hf, sum_regularSumAt_levelPoint_eq_levelTotal]
   exact congrArg (· + const) hU
@@ -485,8 +503,7 @@ regular terms of the level `j + 1` in the pair setting of admissible numbers (`l
 at `0` (`RegularTerms.contDiffAt_polPhi`). -/
 theorem continuousAt_levelTotal_levelMinimiser [ConnectedSpace G.carrier] (hL : Odd L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
-    (hA : A.IsAdmissible) (hM : A.blockThreshold ≤ L ^ P.e)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hA : A.IsAdmissible) (hM : A.blockThreshold ≤ L ^ P.e) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (T : RegularTerms (P.levelPairSetting A hM n m j j.is_le) (j + 1) α₀ α₁ E₀ κ) :
     ContinuousAt (fun B ↦ P.levelTotal n m j j.is_le T.E (P.levelMinimiser n m j j.is_le B)) 0 := by
   obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_levelPairSetting_mem hL hA
@@ -497,7 +514,7 @@ theorem continuousAt_levelTotal_levelMinimiser [ConnectedSpace G.carrier] (hL : 
     (Nat.succ_pos j) (Nat.succ_le_succ j.is_le)).some
   -- at the radii `min{α_i, a}` the pairs of the chart lie in the spaces, with the same terms
   have h := eventually_levelTotal_levelMinimiser_eq_polPhi (R₀ := refSeqDom L hL A.three_le_L)
-    (T.mono (min_le_left α₀ a) (min_le_left α₁ a)).toLocalRegularTerms rfl hA.good hm (.refl _)
+    (T.mono (min_le_left α₀ a) (min_le_left α₁ a)).toLocalRegularTerms rfl hA.good (.refl _)
     hA.ϱ_le hMc c ((hc P hM hα₀ hα₁ c).mono fun _ hB X _ ↦ hB X)
   refine ContinuousAt.congr ?_ (h.mono fun _ ↦ Eq.symm)
   have hΦ := (T.contDiffAt_polPhi (R₀ := refSeqDom L hL A.three_le_L) c G.isClosed_mats

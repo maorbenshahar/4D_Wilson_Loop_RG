@@ -5,10 +5,11 @@ import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 
 [WL] `lem:infinite-volume`(ii) is about families of terms on the tori `𝕋_m, 𝕋_{m+1}, …` of the chain
 of a step which agree on the small domains, and which give, on each torus, a function of the step.
-The families of order zero (`ZeroCouplingSetting.HasNormalisationFamilyChain`) and the families of
-regular terms which give functions of the unit fields (`ZeroCouplingSetting.HasFamilyChain`) differ
-only in the condition on each torus.  This file has the common notion, for an arbitrary condition
-`Φ`, and what does not depend on `Φ`: consequences of the condition, and other constants.
+The families of order zero (`ZeroCouplingSetting.HasNormalisationFamilyChain`), the families of
+regular terms which give functions of the unit fields (`ZeroCouplingSetting.HasFamilyChain`), and
+the families which the induction on the levels carries (`Core/LevelFamilyIdentity.lean`) differ only
+in the condition on each torus.  This file has the common notion, for an arbitrary condition `Φ`,
+and what does not depend on `Φ`: consequences of the condition, and other constants.
 
 ## Main definitions
 
@@ -53,9 +54,9 @@ namespace ZeroCouplingSetting
 
 /-- **Families of terms along the chain which satisfy `Φ` and agree on the small domains** ([WL]
 `lem:infinite-volume`(ii)), with the numbers `K` and the constants `α`: when the block size `L^e` is
-above the threshold of the numbers, for every torus `𝕋_m` which admits the step `n + 1` there are on
-the tori `𝕋_m, 𝕋_{m+1}, …` families of terms of the level `j + 1` with the clauses of
-`def:regular-terms` other than the covariance of the sum (`LocalRegularTerms`), in the pair settings
+above the threshold of the numbers, for every torus `𝕋_m` of the chain there are on the tori
+`𝕋_m, 𝕋_{m+1}, …` families of terms of the level `j + 1` with the clauses of `def:regular-terms`
+other than the covariance of the sum (`LocalRegularTerms`), in the pair settings
 of the numbers (`levelPairSetting`), such that the family of each torus satisfies the condition
 `Φ m Q 𝐄` of the torus `𝕋_m`, and the families of two consecutive tori agree on the small domains
 (`Cover.AgreeOnSmallDomains`).
@@ -67,14 +68,13 @@ def HasLocalFamilyChain (P : ZeroCouplingSetting G L) (K : RegularFamilyNumbers 
     (Φ : ∀ m : ℕ, PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le) →
       TermFamily (N := N) (P.levelSeqDom n m j j.is_le) → Prop) : Prop :=
   ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
-    (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∃ T : ∀ i : ℕ, LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
-          α.α₀ α.α₁ α.E₀ K.κ,
-        (∀ i, Φ (m + i) (P.levelPairSetting K.A hM n (m + i) j j.is_le) (T i).E) ∧
-        ∀ i, AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
-          (P.levelPairSetting K.A hM n (m + i) j j.is_le)
-          (P.levelPairSetting K.A hM n (m + (i + 1)) j j.is_le) (j + 1) α.α₀ α.α₁ (T i).E
-          (T (i + 1)).E
+    ∃ T : ∀ i : ℕ, LocalRegularTerms (P.levelPairSetting K.A hM n (m + i) j j.is_le) (j + 1)
+        α.α₀ α.α₁ α.E₀ K.κ,
+      (∀ i, Φ (m + i) (P.levelPairSetting K.A hM n (m + i) j j.is_le) (T i).E) ∧
+      ∀ i, AgreeOnSmallDomains (P.isCover_levelSeqDom n (m + i) j j.is_le)
+        (P.levelPairSetting K.A hM n (m + i) j j.is_le)
+        (P.levelPairSetting K.A hM n (m + (i + 1)) j j.is_le) (j + 1) α.α₀ α.α₁ (T i).E
+        (T (i + 1)).E
 
 variable {P : ZeroCouplingSetting G L} {K : RegularFamilyNumbers G L}
   {α α' : RegularFamilyConstants} {n : ℕ} {j : Fin (n + 1)}
@@ -84,25 +84,26 @@ variable {P : ZeroCouplingSetting G L} {K : RegularFamilyNumbers G L}
 /-- Families along the chain which satisfy `Φ` satisfy every consequence of `Φ`. -/
 theorem HasLocalFamilyChain.imp (h : P.HasLocalFamilyChain K α j Φ)
     (hΦ : ∀ (hM : K.A.blockThreshold ≤ L ^ P.e) (m : ℕ),
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ T : LocalRegularTerms (P.levelPairSetting K.A hM n m j j.is_le) (j + 1)
         α.α₀ α.α₁ α.E₀ K.κ, Φ m (P.levelPairSetting K.A hM n m j j.is_le) T.E →
           Φ' m (P.levelPairSetting K.A hM n m j j.is_le) T.E) :
-    P.HasLocalFamilyChain K α j Φ' := fun hM m hm ↦
-  let ⟨T, hT, hag⟩ := h hM m hm
-  ⟨T, fun i ↦ hΦ hM _ (hm.torusChain_mono (Nat.le_add_right m i)) _ (hT i), hag⟩
+    P.HasLocalFamilyChain K α j Φ' := fun hM m ↦
+  let ⟨T, hT, hag⟩ := h hM m
+  ⟨T, fun i ↦ hΦ hM _ _ (hT i), hag⟩
 
 /-- Families along the chain are families with smaller radii `α₀`, `α₁` and a larger bound `E₀`. -/
 theorem HasLocalFamilyChain.mono (h : P.HasLocalFamilyChain K α j Φ) (h₀ : α'.α₀ ≤ α.α₀)
-    (h₁ : α'.α₁ ≤ α.α₁) (hE : α.E₀ ≤ α'.E₀) : P.HasLocalFamilyChain K α' j Φ := fun hM m hm ↦
-  let ⟨T, hT, hag⟩ := h hM m hm
+    (h₁ : α'.α₁ ≤ α.α₁) (hE : α.E₀ ≤ α'.E₀) : P.HasLocalFamilyChain K α' j Φ := fun hM m ↦
+  let ⟨T, hT, hag⟩ := h hM m
   ⟨fun i ↦ (T i).mono h₀ h₁ hE, hT, fun i ↦ (hag i).mono h₀ h₁⟩
 
 /-- The families of order zero along the chain (`HasNormalisationFamilyChain`) are the case in which
-`Φ` is the identity at the small minimal configurations (`IsNormalisationFamily`). -/
+`Φ` is the identity at the small minimal configurations (`IsNormalisationFamily`); every torus of
+the chain admits the step (`admitsStep_chainScales`), which that definition asks for. -/
 theorem hasNormalisationFamilyChain_iff : P.HasNormalisationFamilyChain K α j ↔
     P.HasLocalFamilyChain K α j fun _ Q E ↦ ∃ const, IsNormalisationFamily Q E const := by
-  refine forall₂_congr fun hM m ↦ imp_congr_right fun _ ↦ exists_congr fun T ↦ ?_
+  refine forall₂_congr fun hM m ↦
+    (imp_iff_right (P.admitsStep_chainScales n m)).trans (exists_congr fun T ↦ ?_)
   exact ⟨fun ⟨const, h⟩ ↦ ⟨fun i ↦ ⟨const i, h.isNormalisationFamily i⟩, h.agree⟩, fun ⟨h, hag⟩ ↦
     let ⟨const, h⟩ := Classical.skolem.1 h
     ⟨const, h, hag⟩⟩
@@ -113,7 +114,7 @@ theorem hasFamilyChain_iff {f : ∀ m : ℕ, (Fin 4 × Site ((P.chainScales n m)
       GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ} : P.HasFamilyChain K α j f ↔
     P.HasLocalFamilyChain K α j fun m Q E ↦
       SumCovariant Q (j + 1) α.α₀ α.α₁ E ∧ ∃ const, IsFamilyOf (f m) E const := by
-  refine forall₂_congr fun hM m ↦ imp_congr_right fun _ ↦ ?_
+  refine forall₂_congr fun hM m ↦ (imp_iff_right (P.admitsStep_chainScales n m)).trans ?_
   constructor
   · rintro ⟨T, const, h⟩
     exact ⟨fun i ↦ (T i).toLocalRegularTerms,
@@ -127,7 +128,7 @@ radii `α₀`, `α₁` and a larger bound `E₀`. -/
 theorem HasFamilyChain.mono {f : ∀ m : ℕ, (Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
       GaugeGroup.LieSpace G.lieInput_of_compactSpace) → ℝ} (h : P.HasFamilyChain K α j f)
     (h₀ : α'.α₀ ≤ α.α₀) (h₁ : α'.α₁ ≤ α.α₁) (hE : α.E₀ ≤ α'.E₀) : P.HasFamilyChain K α' j f :=
-  hasFamilyChain_iff.2 <| ((hasFamilyChain_iff.1 h).imp fun _ _ _ _ ⟨hc, hf⟩ ↦
+  hasFamilyChain_iff.2 <| ((hasFamilyChain_iff.1 h).imp fun _ _ _ ⟨hc, hf⟩ ↦
     ⟨hc.mono h₀ h₁, hf⟩).mono h₀ h₁ hE
 
 end ZeroCouplingSetting
