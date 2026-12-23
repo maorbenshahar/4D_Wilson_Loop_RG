@@ -67,8 +67,8 @@ theorem exists_pointsIn_support_eq_box_le (h : C.IsFreeDataRegion n hn Z Λ) :
     Scales.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos n)] at hcard
   exact (hcard.trans (min_le_left _ _)).trans_eq (by ring)
 
-/-- The margin of `prop:free-data` puts a plaquette based in `Λ` inside `Z`.
-In particular its plaquette bound is nonnegative. -/
+/-- The margin between `Λ` and the complement of `Z` in Core `prop:free-data` puts a
+plaquette based in `Λ` inside `Z`. In particular its plaquette bound is nonnegative. -/
 theorem plaqSmallOn_nonneg (h : C.IsFreeDataRegion n hn Z Λ)
     (hV : C.PlaqSmallOn n hn Z ε V) : 0 ≤ ε := by
   obtain ⟨y, hy⟩ := (h.isUnion_box.of_dvd (C.cells_side_dvd_pi hn)).pointsIn_nonempty h.nonempty
