@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 
 /-!
 # Constrained covariance and perturbations of a block inverse
@@ -9,6 +10,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMini
 
 ## Main statements
 
+* `LinearMap.constrainedCovariance_eq_schurComplement` identifies the covariance for an
+  onto constraint with the Schur complement along the range of its adjoint.
 * `LinearMap.constrainedCovariance_eq_ringInverse_compress` identifies the covariance with
   the inverse of the compression of `T` to `ker Q`, extended by zero.
 * `LinearMap.IsPositive.constrainedCovariance` and
@@ -26,8 +29,9 @@ the reals. We write it out in the resolvent identity to allow complex spaces as 
 
 ## References
 
+* Supplement `S-eq:pbg-propagators`, `S-prop:top-level` (c), `S-eq:top-expansion`.
 * The Lagrange multiplier equations in `LinearMap.IsPositive.isLeast_inner_blockFormInverse`.
-* The Schur complement formula in `LinearMap.schurComplement`.
+* The Schur complement formula in `LinearMap.schurComplement_range_of_injective`.
 -/
 
 open Function RCLike
@@ -41,9 +45,17 @@ variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSp
   [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
   {T K : E →ₗ[𝕜] E} {Q : E →ₗ[𝕜] F}
 
-/-- The covariance `G - G Q* (Q G Q*)⁻¹ Q G` on the kernel of the constraint, with `G = T⁻¹`. -/
+/-- The constrained covariance `C_G = G - G Q* (Q G Q*)⁻¹ Q G` of Supplement
+`S-eq:pbg-propagators`, with `G = T⁻¹` for the precision `T`. -/
 def constrainedCovariance (T : E →ₗ[𝕜] E) (Q : E →ₗ[𝕜] F) : E →ₗ[𝕜] E :=
   T⁻¹ʳ - T⁻¹ʳ ∘ₗ Q.adjoint ∘ₗ T.blockFormInverse Q ∘ₗ Q ∘ₗ T⁻¹ʳ
+
+/-- For an onto constraint, `C_G` is the Schur complement of `G` along the range of `Q*`.
+The formula holds even for a singular compression by `schurComplement_range_of_injective`. -/
+theorem constrainedCovariance_eq_schurComplement (T : E →ₗ[𝕜] E) (hQ : Surjective Q) :
+    T.constrainedCovariance Q = T⁻¹ʳ.schurComplement (range Q.adjoint) := by
+  rw [schurComplement_range_of_injective _ (injective_adjoint_iff.mpr hQ), adjoint_adjoint]
+  rfl
 
 /-- The constrained covariance takes values in the kernel of the constraint. -/
 theorem comp_constrainedCovariance (hS : IsUnit (T.averageCovariance Q)) :
@@ -54,6 +66,15 @@ theorem comp_constrainedCovariance (hS : IsUnit (T.averageCovariance Q)) :
     sub_eq_zero]
   exact hx.symm
 
+/-- The constrained covariance annihilates the range of the adjoint constraint. -/
+theorem constrainedCovariance_comp_adjoint (hS : IsUnit (T.averageCovariance Q)) :
+    T.constrainedCovariance Q ∘ₗ Q.adjoint = 0 := by
+  ext y
+  have h : T.blockFormInverse Q (Q (T⁻¹ʳ (Q.adjoint y))) = y :=
+    LinearMap.congr_fun (Ring.inverse_mul_cancel _ hS) y
+  simp only [constrainedCovariance, LinearMap.sub_apply, comp_apply, h, sub_self,
+    LinearMap.zero_apply]
+
 /-- Applying the precision recovers the source modulo the range of the adjoint of `Q`. -/
 theorem self_constrainedCovariance_apply (hT : IsUnit T) (Q : E →ₗ[𝕜] F) (x : E) :
     T (T.constrainedCovariance Q x) = x - Q.adjoint (T.blockFormInverse Q (Q (T⁻¹ʳ x))) := by
@@ -62,7 +83,7 @@ theorem self_constrainedCovariance_apply (hT : IsUnit T) (Q : E →ₗ[𝕜] F) 
   simp only [constrainedCovariance, LinearMap.sub_apply, comp_apply, map_sub, h]
 
 /-- The constrained covariance is the inverse of the compression to `ker Q`, extended by
-zero on its orthogonal complement. -/
+zero on its orthogonal complement (Supplement `S-prop:top-level` (c)). -/
 theorem constrainedCovariance_eq_ringInverse_compress (hT : IsUnit T)
     (hS : IsUnit (T.averageCovariance Q)) :
     T.constrainedCovariance Q =
@@ -82,19 +103,37 @@ theorem constrainedCovariance_eq_ringInverse_compress (hT : IsUnit T)
   rw [comp_apply, comp_apply, ← hA]
   exact congrArg Q.ker.subtype (LinearMap.congr_fun (Ring.inverse_mul_cancel _ hu) ⟨_, hC x⟩).symm
 
-/-- Conditioning a positive covariance preserves positivity. -/
+private theorem constrainedCovariance_of_not_isUnit (hS : ¬IsUnit (T.averageCovariance Q)) :
+    T.constrainedCovariance Q = T⁻¹ʳ := by
+  simp [constrainedCovariance, blockFormInverse, Ring.inverse_non_unit _ hS]
+
+/-- The constrained covariance is symmetric if the precision is symmetric. -/
+theorem IsSymmetric.constrainedCovariance (hT : T.IsSymmetric) (Q : E →ₗ[𝕜] F) :
+    (T.constrainedCovariance Q).IsSymmetric := by
+  by_cases hS : IsUnit (T.averageCovariance Q)
+  · have hQ : Surjective Q :=
+      Surjective.of_comp (g := T⁻¹ʳ ∘ₗ Q.adjoint) ((Module.End.isUnit_iff _).mp hS).2
+    rw [constrainedCovariance_eq_schurComplement T hQ]
+    exact hT.ringInverse.schurComplement
+  · rw [constrainedCovariance_of_not_isUnit hS]
+    exact hT.ringInverse
+
+/-- The constrained covariance is positive if the precision is positive. -/
 theorem IsPositive.constrainedCovariance (hT : T.IsPositive) (Q : E →ₗ[𝕜] F) :
     (T.constrainedCovariance Q).IsPositive := by
   by_cases hu : IsUnit T
   · by_cases hS : IsUnit (T.averageCovariance Q)
-    · rw [constrainedCovariance_eq_ringInverse_compress hu hS]
-      exact (hT.compress Q.ker).ringInverse.conj_adjoint _
-    · simpa [LinearMap.constrainedCovariance, LinearMap.blockFormInverse,
-        Ring.inverse_non_unit _ hS] using hT.ringInverse
+    · refine ⟨hT.isSymmetric.constrainedCovariance Q, fun x ↦ ?_⟩
+      rw [constrainedCovariance_eq_ringInverse_compress hu hS, comp_apply, comp_apply,
+        ← adjoint_inner_right]
+      exact (hT.compress Q.ker).ringInverse.re_inner_nonneg_left _
+    · rw [constrainedCovariance_of_not_isUnit hS]
+      exact hT.ringInverse
   · simp [LinearMap.constrainedCovariance, Ring.inverse_non_unit _ hu, isPositive_zero]
 
 /-- The dual quadratic functional on the kernel attains its maximum at the constrained
-covariance applied to the source. The real part allows complex inner product spaces. -/
+covariance applied to the source (Supplement `S-prop:top-level` (c)). The real part allows
+complex inner product spaces. -/
 theorem IsPositive.isGreatest_inner_constrainedCovariance (hT : T.IsPositive)
     (hu : IsUnit T) (hQ : Surjective Q) (x : E) :
     IsGreatest ((fun y ↦ 2 * re ⟪x, y⟫_𝕜 - re ⟪y, T y⟫_𝕜) '' (Q.ker : Set E))
@@ -118,7 +157,8 @@ theorem IsPositive.isGreatest_inner_constrainedCovariance (hT : T.IsPositive)
   dsimp only
   linarith
 
-/-- Exact second-order resolvent identity for the inverse of the average covariance.
+/-- Exact second-order resolvent identity for the inverse of the average covariance
+underlying Supplement `S-eq:top-expansion`.
 The two outer maps are adjoints of one another when `T` is symmetric. -/
 theorem blockFormInverse_sub (hT : IsUnit T) (hS : IsUnit (T.averageCovariance Q))
     (hU : IsUnit (T - K)) (hR : IsUnit ((T - K).averageCovariance Q)) :
@@ -131,10 +171,8 @@ theorem blockFormInverse_sub (hT : IsUnit T) (hS : IsUnit (T.averageCovariance Q
   let L := T.blockFormInverse Q ∘ₗ Q ∘ₗ T⁻¹ʳ
   have hL (y : F) : L (Q.adjoint y) = y :=
     LinearMap.congr_fun (Ring.inverse_mul_cancel _ hS) y
-  have hC (y : F) : C (Q.adjoint y) = 0 := by
-    have h : U.blockFormInverse Q (Q (U⁻¹ʳ (Q.adjoint y))) = y :=
-      LinearMap.congr_fun (Ring.inverse_mul_cancel _ hR) y
-    simp only [C, constrainedCovariance, LinearMap.sub_apply, comp_apply, h, sub_self]
+  have hC (y : F) : C (Q.adjoint y) = 0 :=
+    LinearMap.congr_fun (constrainedCovariance_comp_adjoint hR) y
   ext z
   let x := T⁻¹ʳ (Q.adjoint (T.blockFormInverse Q z))
   let y := U⁻¹ʳ (Q.adjoint (U.blockFormInverse Q z))

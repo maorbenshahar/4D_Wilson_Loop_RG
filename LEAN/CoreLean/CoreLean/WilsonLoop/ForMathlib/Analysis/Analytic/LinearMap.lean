@@ -30,6 +30,7 @@ renormalisation group, and their determinants, are formed from the configuration
   the values.
 * `AnalyticAt.linearMap_comp`, `AnalyticAt.linearMap_ringInverse`, `AnalyticAt.linearMap_adjoint`:
   composites, inverses and adjoints of analytic families are analytic.
+* `ContDiffAt.linearMap_ringInverse` gives the corresponding smoothness of the inverse.
 * `AnalyticAt.eventually_isUnit_linearMap`: an analytic family invertible at `t₀` is invertible
   near `t₀`.
 * `analyticAt_iff_forall_inner`, `analyticAt_toContinuousLinearMap_iff_inner`: in a
@@ -102,6 +103,19 @@ theorem AnalyticAt.linearMap_ringInverse [FiniteDimensional 𝕜 V] {f : E → M
       (hu.map (Module.End.toContinuousLinearMap V))
   simp only [← LinearMap.toContinuousLinearMap_ringInverse] at h
   exact h.clm_apply analyticAt_const
+
+/-- The inverse of a smooth family of endomorphisms is smooth wherever the family is
+invertible. This is the `ContDiffAt` counterpart of `AnalyticAt.linearMap_ringInverse`,
+with the family viewed as continuous linear maps. -/
+theorem ContDiffAt.linearMap_ringInverse [FiniteDimensional 𝕜 V] {n : WithTop ℕ∞}
+    {T : E → Module.End 𝕜 V}
+    (hT : ContDiffAt 𝕜 n (fun t ↦ LinearMap.toContinuousLinearMap (T t)) t₀)
+    (hu : IsUnit (T t₀)) :
+    ContDiffAt 𝕜 n (fun t ↦ LinearMap.toContinuousLinearMap ((T t)⁻¹ʳ)) t₀ := by
+  have := FiniteDimensional.completeSpace 𝕜 V
+  have h := hu.map (Module.End.toContinuousLinearMap V)
+  simp only [LinearMap.toContinuousLinearMap_ringInverse]
+  exact (contDiffAt_ringInverse 𝕜 h.unit).comp t₀ hT
 
 /-- **An analytic family of operators invertible at a point is invertible near it**: the family is
 continuous as a family of continuous linear maps (`analyticAt_toContinuousLinearMap_iff`), and the
