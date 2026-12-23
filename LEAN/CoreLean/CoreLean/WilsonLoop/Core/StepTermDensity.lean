@@ -334,6 +334,15 @@ def stepTermHistory : Set (t.stepTermField c f T Ω R Λ) :=
   {y | stepTermW y ∈ c.historyTests.stepRegularSet t.label T.hLR Ω (T.W Ω).sites
     (f.fibreData (stepTermFibre y)) T.ε (stepTermOutField y)}
 
+variable {t c f T Ω R Λ} in
+/-- **Membership in the history set of a step gives regular data on its support**.
+This is the factor `𝟏_reg` in `eq:step-term`, used at the first step of `prop:history-regular`. -/
+theorem isRegularData_of_mem_stepTermHistory {y : t.stepTermField c f T Ω R Λ}
+    (hy : y ∈ t.stepTermHistory c f T Ω R Λ) :
+    IsRegularData c.hr (t.label.stepSeq T.hLR Ω) (T.W Ω).sites
+      (t.stepTermData c f T Ω R Λ y) (c.historyTests.newDataConstant T.ε) :=
+  hy
+
 /-- The history set of the new term is a Borel set (`measurableSet_stepRegularSet_comp`). -/
 theorem measurableSet_stepTermHistory : MeasurableSet (t.stepTermHistory c f T Ω R Λ) :=
   c.historyTests.measurableSet_stepRegularSet_comp (T.W Ω).sites T.ε
