@@ -1250,6 +1250,7 @@ import CoreLean.WilsonLoop.Core.TestFactorisation
 import CoreLean.WilsonLoop.Core.TopAverageLog
 import CoreLean.WilsonLoop.Core.TopCoarseBounds
 import CoreLean.WilsonLoop.Core.TopFibreBounds
+import CoreLean.WilsonLoop.Core.TopFormAssembly
 import CoreLean.WilsonLoop.Core.TopFormComparison
 import CoreLean.WilsonLoop.Core.TopFormInverse
 import CoreLean.WilsonLoop.Core.TopFormTerms
@@ -1258,6 +1259,7 @@ import CoreLean.WilsonLoop.Core.TopGaugeVertices
 import CoreLean.WilsonLoop.Core.TopIntegralBound
 import CoreLean.WilsonLoop.Core.TopLogField
 import CoreLean.WilsonLoop.Core.TopTaylorLine
+import CoreLean.WilsonLoop.Core.TopTermBounds
 import CoreLean.WilsonLoop.Core.TopVertexBounds
 import CoreLean.WilsonLoop.Core.TopVertexBoundsSum
 import CoreLean.WilsonLoop.Core.TopVertexSymbols
