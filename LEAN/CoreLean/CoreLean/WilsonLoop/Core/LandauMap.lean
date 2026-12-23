@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
+import CoreLean.WilsonLoop.Core.BlochVertexProjection
 import CoreLean.WilsonLoop.Core.LandauCriticalityDeriv
 import CoreLean.WilsonLoop.Core.CurrentBondLocal
 import CoreLean.WilsonLoop.Core.LandauConstraintBondLocal
@@ -347,8 +348,8 @@ derivative (`fderiv_starProjection_ker_chainAverageAt_apply`) is built from the 
 (`hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`), and the inverse of the Gram symbol of
 `Q(1)`, invertible at every momentum; `𝐇(1)` has a continuous fibre symbol
 (`HasFibreSymbol.isTorusFibreSymbolAlong`).  The vertices of `Π` then have fibre symbols by the
-rules of the vertices on the reading everywhere (`HasBlochVertexSymbolsOn.comp`, `.inverse`,
-`.adjoint`, `.const_sub` at `isShiftReading_univ`, that is `HasBlochVertexFibresAlong.comp`, …).
+rule for the projection onto the kernel on the reading everywhere
+(`HasBlochVertexSymbolsOn.id_sub_adjoint_comp_inverse_comp` at `isShiftReading_univ`).
 The fibres of their composites with `𝐇(1)` are the composites of the fibres at the shifted
 internal momenta (`IsTorusSymbolOn.blochFibre_comp`,
 `IsTorusSymbolOn.blochFibre_comp_of_isIntertwiningMap`), and read on the diagonal
@@ -381,10 +382,8 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityCross (n : ℕ) :
   -- vertices on the reading everywhere
   have _ := @isShiftReading_univ.{0, 0}
   have _ := @hasBlochVertexSymbolsOn_univ_iff.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlochVertexFibresAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlochVertexFibresAlong.inverse.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlochVertexFibresAlong.adjoint.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlochVertexFibresAlong.const_sub.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlochVertexSymbolsOn.id_sub_adjoint_comp_inverse_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0}
   have _ := @IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag.{0, 0, 0}
   sorry
 
