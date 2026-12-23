@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 import CoreLean.WilsonLoop.Core.LevelLandauFactors
 import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 import CoreLean.WilsonLoop.Core.PolarisationSplitSum
+import CoreLean.WilsonLoop.Core.UnitSecondOrder
 import CoreLean.WilsonLoop.Core.WindowLoopIntegrand
 
 /-!
@@ -154,6 +155,11 @@ theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [Connecte
   -- The symbol of the integrand from the vertex symbols of the family, analytic and covariant.
   have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
   have _ := @analyticAt_windowLoopFamily
+  -- The current term at `U = 1`: the second-order coefficient of the average of the unit lattice,
+  -- the same local function on all the tori, on the `𝔤`-valued forms.
+  have _ := @unitH_unitC2Bilin_apply_eq_of_agree
+  have _ := @valForm1L2_unitSecondOrderL2_one
+  have _ := @analyticAt_unitSecondOrderL2.{0}
   -- The entries are products of the covariance and the insertions of the current on the fibres at
   -- `χ` and `ψ_q + χ`, with the two orders of the insertions in the second vertex. Of each order
   -- the parts with the internal lines at `χ, χ + ψ_q` go to `ρ`, those at `χ - ψ_q, χ` to `ρ'`.
