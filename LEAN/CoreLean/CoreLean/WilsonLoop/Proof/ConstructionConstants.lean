@@ -195,6 +195,11 @@ structure ConstructionConstants (L : ℕ) extends FlowConstants L, CubeExponents
   /-- The smallness conditions used by the flow and cube estimates. -/
   flowBounds : toFlowConstants.IsSmallCoupling toCubeExponents γ
 
+/-- The upper end of any tube window is at least `γ⁻²` ([WL] `eq:tube-class`). -/
+theorem Tube.gamma_le_upper {𝔠 : TubeClass} (T : Tube 𝔠) (n : ℕ) :
+    𝔠.γ ^ (-2 : ℤ) ≤ T.upper n :=
+  (T.gamma_le_lower n).trans (T.lower_le_upper n)
+
 namespace ConstructionConstants
 
 variable {L : ℕ} (C : ConstructionConstants L)
@@ -332,6 +337,21 @@ theorem hasOneLoopRate_constants {c₁ : ℝ} (hA : C.A = 2 * c₁ * Real.log L)
   · change C.A + C.δ = _
     rw [hA]
 
+/-- The three bounds on the upper end `u` used in [WL] `lem:tube-cubes`, for any tube:
+`r ≤ β₀ log u`, `b' L ≤ u` and the cube size is at least `L`. They follow from
+`eq:gamma-conditions` as soon as `γ⁻² ≤ u`. -/
+theorem bounds_of_gamma_le_upper (T : Tube C.toTubeClass) {n : ℕ}
+    (hu : C.γ ^ (-2 : ℤ) ≤ T.upper n) :
+    (C.r : ℝ) ≤ C.β₀ * Real.log (T.upper n) ∧ T.b' * L ≤ T.upper n ∧
+      1 ≤ (T.toStoppingData C.m C.r C.stoppingData.two_le_L).cubeExp T.gbar n := by
+  have hlog := Real.log_le_log (zpow_pos C.flowBounds.γ_pos _) hu
+  exact ⟨C.r_le_pstar.trans (C.pstar_le_mul_log.trans
+      (mul_le_mul_of_nonneg_left hlog C.β₀_pos.le)),
+    (mul_le_mul_of_nonneg_right T.b'_le_bUpp (Nat.cast_nonneg L)).trans
+      (C.bUpp_mul_le_gamma_zpow.trans hu),
+    StoppingData.one_le_cubeExp_of_one_lt_log C.one_le_r
+      (one_lt_two.trans_le (C.two_le_log_gamma.trans hlog))⟩
+
 /-! ### The tube of a target -/
 
 section Target
@@ -381,9 +401,8 @@ theorem upper_eq (n : ℕ) : C.stoppingData.upper gbar n = (tube hg hle).upper n
   rfl
 
 /-- `γ⁻² ≤ u`. -/
-theorem gamma_zpow_le_upper (n : ℕ) : C.γ ^ (-2 : ℤ) ≤ C.stoppingData.upper gbar n := by
-  rw [upper_eq hg hle]
-  exact ((tube hg hle).gamma_le_lower n).trans ((tube hg hle).lower_le_upper n)
+theorem gamma_zpow_le_upper (n : ℕ) : C.γ ^ (-2 : ℤ) ≤ C.stoppingData.upper gbar n :=
+  (tube hg hle).gamma_le_upper n
 
 /-- `log γ⁻² ≤ log ĝ⁻²` ([WL] proof of `lem:tube-couplings`). -/
 theorem log_gamma_le_log_upper (n : ℕ) :
@@ -397,13 +416,11 @@ theorem two_le_log_upper (n : ℕ) : 2 ≤ Real.log (C.stoppingData.upper gbar n
 /-- `r / log ĝ⁻² ≤ β₀` ([WL] `lem:tube-cubes`). -/
 theorem r_le_mul_log_upper (n : ℕ) :
     (C.stoppingData.r : ℝ) ≤ C.β₀ * Real.log (C.stoppingData.upper gbar n) :=
-  C.r_le_pstar.trans (C.pstar_le_mul_log.trans
-    (mul_le_mul_of_nonneg_left (log_gamma_le_log_upper hg hle n) C.β₀_pos.le))
+  (C.bounds_of_gamma_le_upper (tube hg hle) (gamma_zpow_le_upper hg hle n)).1
 
 /-- `b' ĝ² ≤ 1 / L`, from the condition `b^* γ² ≤ 1 / L`. -/
 theorem b'_mul_le_upper (n : ℕ) : C.stoppingData.b' * L ≤ C.stoppingData.upper gbar n :=
-  (mul_le_mul_of_nonneg_right C.b'_le_bUpp (Nat.cast_nonneg L)).trans
-    (C.bUpp_mul_le_gamma_zpow.trans (gamma_zpow_le_upper hg hle n))
+  (C.bounds_of_gamma_le_upper (tube hg hle) (gamma_zpow_le_upper hg hle n)).2.1
 
 /-- The fourth condition of [WL] `eq:gamma-conditions` at the coupling `ḡ ≤ γ` and the constant
 `b' ≤ b^*`. -/
@@ -417,7 +434,7 @@ theorem step_le :
 
 /-- The cube sizes are at least `L`: `(log ĝ⁻²)^r > 1` ([WL] `lem:tube-cubes`). -/
 theorem one_le_cubeExp (n : ℕ) : 1 ≤ C.stoppingData.cubeExp gbar n :=
-  StoppingData.one_le_cubeExp_of_one_lt_log C.one_le_r (by linarith [two_le_log_upper hg hle n])
+  (C.bounds_of_gamma_le_upper (tube hg hle) (gamma_zpow_le_upper hg hle n)).2.2
 
 /-- **[WL] `lem:tube-cubes`(ii)**: `R^{[n+1]} ∈ {R^{[n]}, L R^{[n]}}`, the upper bound. -/
 theorem cubeExp_succ_le (n : ℕ) :
