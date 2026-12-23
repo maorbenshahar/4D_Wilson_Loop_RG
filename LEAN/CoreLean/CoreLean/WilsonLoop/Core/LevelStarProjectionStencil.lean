@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 ## Implementation notes
 
 The offsets of the cell and the boxes of its bonds fit in a fixed box at level `j`.
+The base point of each frame is given by `centralFrame_levelBondChart_apply`.
 Read the forms there in cell coordinates and the configuration on the larger fine box
 of `GridMaps.Mpow_agree`. Only the reference torus must contain these boxes without overlap.
 
@@ -126,33 +127,21 @@ theorem lieForm_levelStarChart_agree (hj : j ≤ n) {R : ℕ}
       (fun i ↦ (p i : ZMod _)) by exact zero_add _, he]
   · rfl
 
-/-- The box used by a row of the projection starts at the same integer offset
-on all tori (Core `def:unit-average`(iii)). The frame is taken relative to the cell centre. -/
-private theorem exists_centralFrame_offset (hj : j ≤ n)
-    (d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) :
-    ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((L ^ (n + 1 - j) + L : ℕ) : ℤ)) ∧
-      ∀ m a, centralFrame (P.chainScales n m).L ((P.levelBondChart n m j hj).equiv (a, d)) =
-        ((d.1, IsCentralCellBond L _ d), ofs (P.levelFineSiteHom n m j a) w) := by
-  let z := fun i ↦ blockOffset _ (d.2 i)
-  let u : Fin 4 → ℤ := Pi.single d.1 ((L / 2 : ℕ) : ℤ)
-  refine ⟨z - u, fun i ↦ ?_, fun m a ↦ ?_⟩
-  · refine (abs_sub _ _).trans ?_
-    have hz := natAbs_blockOffset_le P.odd_L.pow (d.2 i)
-    have hu : |u i| ≤ (L : ℤ) := by
-      by_cases h : i = d.1
-      · rw [h, show u d.1 = _ from Pi.single_eq_same _ _, abs_of_nonneg (by positivity)]
-        omega
-      · simp [u, h]
-    rw [Int.abs_eq_natAbs]
-    unfold z
+/-- The base point of the frame lies within `s + L` of the centre of a cell of side `s`
+(Core `def:unit-average`(iii), Supplement `S-sec:symbols`, "Cosets"). -/
+private theorem abs_centralFrame_offset_le {s : ℕ} (hs : Odd s) (L : ℕ)
+    (d : Fin 4 × (Fin 4 → Fin s)) (i : Fin 4) :
+    |blockOffset s (d.2 i) - (Pi.single d.1 ((L / 2 : ℕ) : ℤ) : Fin 4 → ℤ) i| ≤
+      ((s + L : ℕ) : ℤ) := by
+  refine (abs_sub _ _).trans ?_
+  have hz := natAbs_blockOffset_le hs (d.2 i)
+  rw [Int.abs_eq_natAbs]
+  by_cases h : i = d.1
+  · subst i
+    rw [Pi.single_eq_same, abs_of_nonneg (by positivity)]
     omega
-  · rw [levelBondChart_equiv_apply]
-    refine Prod.ext (Prod.ext rfl (propext (exists_unitCentralBond_eq_iff _ _ _))) ?_
-    let b : Fin 4 × Site (P.levelFineSize n m j) := (d.1, ofs (P.levelFineSiteHom n m j a) z)
-    apply add_right_cancel (b := fun i ↦ (u i : ZMod (P.levelFineSize n m j)))
-    refine (centralFrame_snd_add b).trans ?_
-    change ofs (P.levelFineSiteHom n m j a) z = ofs (ofs (P.levelFineSiteHom n m j a) (z - u)) u
-    rw [LatticePaths.ofs_ofs, sub_add_cancel]
+  · rw [Pi.single_eq_of_ne h, abs_zero]
+    omega
 
 /-- The projected field on all bonds is computed by applying the full projection to the
 zero extension (Core `def:unit-average`(iii)), then projecting the values onto the Lie algebra. -/
@@ -199,18 +188,21 @@ theorem isDecimatedBondLocalStencil_lieFormProj (hj : j ≤ n) {R : ℕ}
       simp [b', ofs, he, expField_apply, GField.toConfig_apply])
   simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap', lieFormProj_levelUnitDataAt_apply]
   apply congrArg (LieSpace.proj _)
-  obtain ⟨w, hw, he⟩ := P.exists_centralFrame_offset hj d
-  apply unitProj_apply_eq_of_agree (P.chainScales n m).odd_L
-    ((P.chainScales n m).two_le_cellNum _) ((P.chainScales n m').two_le_cellNum _)
-  · erw [he m a, he m' 0]
-  erw [he m a, he m' 0]
+  have : NeZero L := ⟨P.odd_L.pos.ne'⟩
+  apply unitProj_apply_eq_of_agree P.odd_L
+    ((P.chainScales n m).two_le_cellNum _) ((P.chainScales n m').two_le_cellNum _) <;>
+    simp only [centralFrame_levelBondChart_apply]
+  let w := (fun i ↦ blockOffset _ (d.2 i)) - Pi.single d.1 ((L / 2 : ℕ) : ℤ)
+  change Agree (L / 2) _ _ (ofs (P.levelFineSiteHom n m j a) w)
+    _ _ (ofs (P.levelFineSiteHom n m' j 0) w)
   intro v hv ν
   have hb : ∀ i, |(w + v) i| ≤ (R : ℤ) := by
     intro i
     refine (abs_add_le _ _).trans ?_
     have hv' := setOf_inR_subset_offsetBox (L / 2) (a := (ν, v)) hv i
-    exact (add_le_add (hw i) hv').trans (by exact_mod_cast hR)
-  erw [LatticePaths.ofs_ofs, LatticePaths.ofs_ofs]
+    have hw := abs_centralFrame_offset_le P.odd_L.pow L d i
+    exact (add_le_add hw hv').trans (by exact_mod_cast hR)
+  rw [LatticePaths.ofs_ofs, LatticePaths.ofs_ofs]
   exact ⟨(hV _ hb ν).symm, P.lieForm_levelStarChart_agree hj hc hg _ hb ν⟩
 
 end ZeroCouplingSetting
