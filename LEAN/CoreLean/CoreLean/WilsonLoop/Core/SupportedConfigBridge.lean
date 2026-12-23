@@ -1,4 +1,5 @@
 import CoreLean.RetainedSupportRestriction
+import CoreLean.WilsonLoop.Core.PlaquetteBound
 import CoreLean.WilsonLoop.Core.RegularFields
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
@@ -28,10 +29,8 @@ This file identifies the two.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.plaqBoundHS_toConfig_iff_forall_plaqCorners_subset`: upstream's
-  `PlaqBoundHS V D c` on a `Finset` `D` is the bound on the plaquettes with corners in `D`;
-  `CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_iff_plaqBoundHS`: so the plaquette bound of
-  `𝔘(α)` at the order `n` (`DomainSeq.HasSmallPlaquettes`) is `PlaqBoundHS` on `Ω_n`.
+* `CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_iff_plaqBoundHS` identifies the bound of
+  `𝔘(α)` at order `n` with `PlaqBoundHS` on `Ω_n` using `Core/PlaquetteBound.lean`.
 * `CoreLean.WilsonLoop.SupportField.toSupported_injective`,
   `CoreLean.WilsonLoop.SupportField.range_toSupported`: `toSupported` is injective, and its range
   is the set of the supported configurations with values in `G`.
@@ -101,14 +100,6 @@ section Finset
 
 variable [NeZero n] {D : Finset (Site n)}
 
-omit [NeZero n] in
-/-- The corners of the plaquette `p_{μν}(x)` lie in the set of the sites of `D` (upstream's
-`PlaqIn`) if and only if they lie in `D`. -/
-theorem plaqIn_coe_iff {μ ν : Fin 4} {x : Site n} :
-    PlaqIn (D : Set (Site n)) μ ν x ↔ plaqCorners x μ ν ⊆ D := by
-  rw [plaqCorners_subset_iff]
-  rfl
-
 /-- The six plaquettes of a bond lie in `D` (upstream's `Six (PlaqIn D)`) if and only if the bond
 is an inner bond of `D`. -/
 theorem six_plaqIn_coe_iff {μ : Fin 4} {x : Site n} :
@@ -120,25 +111,6 @@ theorem mem_bondsOf_coe_iff {μ : Fin 4} {x : Site n} :
     x ∈ bondsOf (D : Set (Site n)) μ ↔ (μ, x) ∈ bondsIn D := by
   rw [mem_bondsIn]
   rfl
-
-variable {G : GaugeGroup N}
-
-/-- The plaquettes of a gauge field with corners in `D` satisfy upstream's bound
-`PlaqBoundHS V D c` if and only if the positive plaquettes of `D` do, for `c ≥ 0`. -/
-theorem plaqBoundHS_toConfig_iff {V : GField G n} {c : ℝ} (hc : 0 ≤ c) :
-    PlaqBoundHS V.toConfig (D : Set (Site n)) c ↔ ∀ p ∈ plaquettesIn D, (plaqDev V p : ℝ) ≤ c :=
-  ⟨fun hV _ hp ↦ hV _ _ _ (plaqIn_coe_iff.2 (mem_plaquettesIn.1 hp).2),
-    fun hV _ _ _ hx ↦ plaqDev_le_of_forall_mem_plaquettesIn hc hV (plaqIn_coe_iff.1 hx)⟩
-
-omit [NeZero n] in
-/-- The plaquettes of a gauge field with corners in `D` satisfy upstream's bound
-`PlaqBoundHS V D c` if and only if `|V(∂p_{μν}(x)) - 1| ≤ c` for every plaquette of either
-orientation whose corners lie in `D`. -/
-theorem plaqBoundHS_toConfig_iff_forall_plaqCorners_subset {V : GField G n} {c : ℝ} :
-    PlaqBoundHS V.toConfig (D : Set (Site n)) c ↔
-      ∀ x μ ν, plaqCorners x μ ν ⊆ D → (plaqDev V (x, μ, ν) : ℝ) ≤ c :=
-  ⟨fun hV x μ ν hx ↦ hV μ ν x (plaqIn_coe_iff.2 hx), fun hV μ ν x hx ↦
-    hV x μ ν (plaqIn_coe_iff.1 hx)⟩
 
 end Finset
 

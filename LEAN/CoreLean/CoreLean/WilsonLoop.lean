@@ -733,6 +733,7 @@ import CoreLean.WilsonLoop.Core.PlaneWaveLift
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 import CoreLean.WilsonLoop.Core.PlaquetteBonds
+import CoreLean.WilsonLoop.Core.PlaquetteBound
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
 import CoreLean.WilsonLoop.Core.PolarisationComp
