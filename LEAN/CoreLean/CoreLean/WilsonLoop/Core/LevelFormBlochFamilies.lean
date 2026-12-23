@@ -3,12 +3,9 @@ import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 import CoreLean.WilsonLoop.Core.ExpFieldChart
 import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
-import CoreLean.WilsonLoop.Core.LevelFormOperators
+import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
-import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 import CoreLean.WilsonLoop.Core.StencilBlochVertices
-import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
-import CoreLean.WilsonLoop.Core.StepOperatorsWithAnalytic
 import CoreLean.WilsonLoop.Core.TowerChartAffine
 import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 import CoreLean.WilsonLoop.Core.UnitDataTranslate
@@ -72,14 +69,15 @@ bonds):
   term at `0` is `0` (`levelReFormOperatorAt_unitFormCurrent_one`).
 * `ZeroCouplingSetting.hasLevelFormFibreSymbol_unitFormGauge`: the fibre symbol of the
   gauge-fixing term at `0`, `σ(p)^* σ(p)` with the symbol `σ` of the gauge-fixing map.
-* `ZeroCouplingSetting.isLevelFormContDiff_unitFormGauge`: the bare operators of the gauge-fixing
-  term are analytic at `0`.
+* `ZeroCouplingSetting.eventually_isLevelFormContDiff_unitFormBlock`,
+  `_unitFormCurrent`, `isLevelFormContDiff_unitFormGauge`. The bare operators of all three terms
+  are analytic at `0` on every torus.
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
   `_unitFormGauge`, `_unitFormSum`, `_unitForm`: the three terms, `β` and `Δ`.
 
 ## The gaps (sorried)
 
-* For the first two terms their smoothness at `0`; for all three the symbols of the vertices.
+* The symbols of the vertices of the three terms.
 
 ## References
 
@@ -473,29 +471,22 @@ theorem IsLevelBlochForm.flip (h : P.IsLevelBlochForm β) :
 /-- **The bare operators of the first term `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` are of class `C²` at `0`**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii); Supplement `S-prop:current-terms`(c)).
 
-**Sorried.**  The planned proof: the term is real analytic in the configuration near `1`
-(`analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData`, through `G₁`,
-`analyticAt_G1_levelUnitData`), on the charts of the forms; its operator on the `ℓ²` forms is a
-real linear function of its matrix elements, and `z ↦ e^{iz}` is analytic. -/
+On every torus this follows from analyticity at the current of the configuration
+(`analyticAt_bareMapFamily_unitFormBlock`). -/
 theorem eventually_isLevelFormContDiff_unitFormBlock [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormBlock G.lieInput_of_compactSpace) := by
-  have _ := @analyticAt_unitFormBlockWith_stepG1Reg_levelUnitData.{0}
-  have _ := @analyticAt_G1_levelUnitData.{0}
-  sorry
+    ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormBlock G.lieInput_of_compactSpace) :=
+  .of_forall fun P n j ↦ .of_forall fun m ↦
+    (P.analyticAt_bareMapFamily_unitFormBlock n m j j.is_le).contDiffAt
 
 /-- **The bare operators of the second term `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` are of class `C²` at `0`**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii); Supplement `S-prop:current-terms`).
 
-**Sorried.**  The planned proof: the term is real analytic in the configuration near `1`
-(`analyticAt_currentForm_levelUnitData`): `H₁` is (`analyticAt_H1_levelUnitData`), and so is
-`h C̃^{(2)}` (`analyticAt_unitC2Bilin_comp`); its operator is a real linear function of its matrix
-elements. -/
+On every torus this follows from analyticity at the current of the configuration
+(`analyticAt_bareMapFamily_unitFormCurrent`). -/
 theorem eventually_isLevelFormContDiff_unitFormCurrent [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormCurrent G.lieInput_of_compactSpace) := by
-  have _ := @analyticAt_currentForm_levelUnitData.{0}
-  have _ := @analyticAt_H1_levelUnitData.{0}
-  have _ := @analyticAt_unitC2Bilin_comp.{0}
-  sorry
+    ∀ᶠ P in regime G L, P.IsLevelFormContDiff (unitFormCurrent G.lieInput_of_compactSpace) :=
+  .of_forall fun P n j ↦ .of_forall fun m ↦
+    (P.analyticAt_bareMapFamily_unitFormCurrent n m j j.is_le).contDiffAt
 
 /-- **The bare operators of the gauge-fixing term `𝐆^{(2)}` are analytic, hence of class `C²`, at
 `0`** (Core `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), `lem:group-mean`), for every setting

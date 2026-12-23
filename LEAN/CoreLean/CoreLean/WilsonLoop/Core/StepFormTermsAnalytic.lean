@@ -40,7 +40,7 @@ natures:
   built from the global inverses of Core `def:landau-operators`, analytic in the configuration
   near `U = 1` along the families with values in `G^c` (`analyticAt_stepH1_levelUnitData`, from
   `analyticAt_H1_levelUnitData`), applied to `h C̃^{(2)}(C B, C B')`, an explicit analytic function
-  of the average of the configuration (`analyticAt_unitH_unitC2Bilin_unitProj_unitConfig`):
+  of the average of the configuration (`analyticAt_unitFormCurrentWith_levelUnitData`):
   `analyticAt_currentForm_levelUnitData`, hence
   `eventually_isCosetAnalyticForm_stepCurrentForm`;
 * the third term `𝐆^{(2)}` is an explicit analytic function of the average of the configuration
@@ -394,34 +394,22 @@ theorem analyticAt_unitGaugeForm_levelUnitData (P : ZeroCouplingSetting G L) (n 
     (U := fun p ↦ (U p).cast (P.size_eq_N0_levelSeq n m j hj))
     (Config.AnalyticFamilyAt.cast hU _) (by rw [h1, Config.cast_one]) _ _ _
 
-/-- **The current term of the form of a level is real analytic in the configuration and the current
-near `(1, 0)`** (Supplement `S-prop:current-terms`(b), (c), (d)): for every setting, on every torus
-of the chain and at every level `j ≤ n`, along a family `U(p)` of configurations of the torus whose
-values on the positive bonds are real analytic at `p₀`, with `U(p₀) = 1` and values in `G^c` near
-`p₀`, and a family `c(p)` of currents real analytic at `p₀`,
-`⟨H₁(U, J(U)) h C̃^{(2)}(C B, C B'), c⟩` (`unitFormCurrentWith` at `PairConcrete.Data.stepH1` at
-the current of the pair) of the data of the level at `U(p)` is real analytic at `p₀`, for any two
-forms `B`, `B'` of the unit lattice.
-
-The term is not read on a Bloch block: `C̃^{(2)}(C B, C B')` has a component on the coset `ℤp`.  But
-its operator is that of the pair, `H₁(U, J(U))`, analytic on the whole space
-(`analyticAt_stepH1_levelUnitData`); `h C̃^{(2)}(C B, C B')` is an explicit analytic function of the
-average `V^{(j)}` of the configuration (`analyticAt_unitH_unitC2Bilin_unitProj_unitConfig`), and
-the embedding does not depend on the configuration (`levelUnitData_embed`). -/
-theorem analyticAt_currentForm_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+/-- **The current term is analytic with its operator and current** (Core `eq:unit-form`,
+`thm:unit-lattice`(iii), Supplement `S-prop:current-terms`(c)). Along an analytic configuration
+through `1`, the only other varying factor is `h C̃^{(2)}(B, B')`. This applies both to the bare
+form on arbitrary inputs and to the form on the charts of the star bonds. -/
+theorem analyticAt_unitFormCurrentWith_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
     (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : E → Config N (P.chainScales n m).size} {p₀ : E}
-    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1)
-    (hUc : ∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.complexified)
+    (hU : Config.AnalyticFamilyAt U p₀) (h1 : U p₀ = 1)
+    {H : E → (SequenceIndex.LBond (P.levelSeq n m j hj) → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ]
+      Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj))}
+    (hH : ∀ μ, AnalyticAt ℝ (fun p ↦ H p μ) p₀)
     {c : E → Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj))} (hc : AnalyticAt ℝ c p₀)
     (B B' : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :
     AnalyticAt ℝ (fun p ↦ unitFormCurrentWith (P.levelUnitData n m j hj (U p))
-      ((P.levelUnitData n m j hj (U p)).pair.stepH1 G.lieInput_of_compactSpace
-        (P.levelUnitData n m j hj (U p)).J) (c p)
-      ((P.levelUnitData n m j hj (U p)).proj B)
-      ((P.levelUnitData n m j hj (U p)).proj B')) p₀ := by
-  have hA := analyticAt_unitH_unitC2Bilin_unitProj_unitConfig (n := j)
+      (H p) (c p) B B') p₀ := by
+  have hA := analyticAt_unitH_unitC2Bilin_unitConfig (n := j)
     (e := (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
       (Nat.succ_le_succ hj)).nn_toSeqDom_eq_L_mul_cellNum (Nat.succ_le_succ hj))
     (P.chainScales n m).odd_L
@@ -437,11 +425,41 @@ theorem analyticAt_currentForm_levelUnitData (P : ZeroCouplingSetting G L) (n m 
   have hpair := AnalyticAt.linearMap_apply_apply₂
     (β := fun _ ↦ ConcretePairing.pairForm1 (PairConcrete.aC (P.levelSeq n m j hj)))
     (fun _ _ ↦ analyticAt_const)
-    (AnalyticAt.linearMap_apply_apply (P.analyticAt_stepH1_levelUnitData n m j hj hU h1 hUc) hE)
+    (AnalyticAt.linearMap_apply_apply hH hE)
     hc
-  simp only [UnitFormData.proj_apply, levelUnitData_config_eq_unitConfig, levelUnitData_r,
-    levelUnitData_sets]
   exact hpair
+
+/-- **The current term of the form of a level is real analytic in the configuration and the current
+near `(1, 0)`** (Supplement `S-prop:current-terms`(b), (c), (d)): for every setting, on every torus
+of the chain and at every level `j ≤ n`, along a family `U(p)` of configurations of the torus whose
+values on the positive bonds are real analytic at `p₀`, with `U(p₀) = 1` and values in `G^c` near
+`p₀`, and a family `c(p)` of currents real analytic at `p₀`,
+`⟨H₁(U, J(U)) h C̃^{(2)}(C B, C B'), c⟩` (`unitFormCurrentWith` at `PairConcrete.Data.stepH1` at
+the current of the pair) of the data of the level at `U(p)` is real analytic at `p₀`, for any two
+forms `B`, `B'` of the unit lattice.
+
+The term is not read on a Bloch block: `C̃^{(2)}(C B, C B')` has a component on the coset `ℤp`.  But
+its operator is that of the pair, `H₁(U, J(U))`, analytic on the whole space
+(`analyticAt_stepH1_levelUnitData`); `h C̃^{(2)}(C B, C B')` is an explicit analytic function of the
+average `V^{(j)}` of the configuration (`analyticAt_unitFormCurrentWith_levelUnitData`), and
+the embedding does not depend on the configuration (`levelUnitData_embed`). -/
+theorem analyticAt_currentForm_levelUnitData (P : ZeroCouplingSetting G L) (n m j : ℕ)
+    (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {U : E → Config N (P.chainScales n m).size} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) p₀) (h1 : U p₀ = 1)
+    (hUc : ∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.complexified)
+    {c : E → Form1 N (SequenceAverages.N0 (P.levelSeq n m j hj))} (hc : AnalyticAt ℝ c p₀)
+    (B B' : Form1 N ((P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1))) :
+    AnalyticAt ℝ (fun p ↦ unitFormCurrentWith (P.levelUnitData n m j hj (U p))
+      ((P.levelUnitData n m j hj (U p)).pair.stepH1 G.lieInput_of_compactSpace
+        (P.levelUnitData n m j hj (U p)).J) (c p)
+      ((P.levelUnitData n m j hj (U p)).proj B)
+      ((P.levelUnitData n m j hj (U p)).proj B')) p₀ := by
+  exact AnalyticAt.linearMap_apply_apply₂
+    (P.analyticAt_unitFormCurrentWith_levelUnitData n m j hj hU h1
+      (P.analyticAt_stepH1_levelUnitData n m j hj hU h1 hUc) hc)
+    (analyticAt_proj_levelUnitData hj hU h1 B) (analyticAt_proj_levelUnitData hj hU h1 B')
 
 variable (G L) in
 /-- **The second term of the form of the step is analytic on the cosets** (Supplement
