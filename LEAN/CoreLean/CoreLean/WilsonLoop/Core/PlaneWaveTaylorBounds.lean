@@ -47,8 +47,11 @@ def realPlaneWaveField (q : Site K) (X : E) : (Fin 4 → ℂ) →L[ℝ] (Fields 
       funext b
       simp [planeWaveField, ← mul_smul, mul_sub, mul_assoc] }
 
-/-- The bound on real waves in `S-lem:top-taylor` (i), with the supremum norm
-on the four amplitudes. The second derivative is twice the Taylor coefficient. -/
+/-- The bound on the real waves `c ⊗ X` of one direction `X`, with the supremum norm on the four
+amplitudes: the case of `S-lem:top-taylor` (i) which the symbols of the vertices read
+(`HasTaylorCellSymbolsAlong`). The data of the source have any amplitudes `b ∈ (𝔤^c)^4`; for them
+bound the operator norms, which imply this estimate (`HasPlaneWaveTaylorBounds.of_fderiv_le`).
+The second derivative is twice the Taylor coefficient. -/
 structure HasPlaneWaveTaylorBounds (Φ : (Fields K) → Z) (q : Site K) (C : ℝ) : Prop where
   /-- The linear coefficient. -/
   first (X : E) (c : Fin 4 → ℂ) (hc : ‖c‖ ≤ 1) :
