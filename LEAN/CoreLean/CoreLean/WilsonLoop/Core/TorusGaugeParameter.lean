@@ -114,18 +114,6 @@ theorem hat_bondDivergence (A : Fin 4 × Site K → ℂ) (θ : Site K) :
   simp only [TorusFourier.hat, bondDivergence_apply, sub_eq_add_neg, mul_sum]
   exact sum_comm
 
-private theorem ip_smul_left (a : ℂ) (x y : Fin 4 → ℂ) : ip (a • x) y = conj a * ip x y := by
-  simp only [ip, mul_sum, Pi.smul_apply, smul_eq_mul, map_mul, mul_assoc]
-
-private theorem ip_smul_right (a : ℂ) (x y : Fin 4 → ℂ) : ip x (a • y) = a * ip x y := by
-  simp only [ip, mul_sum, Pi.smul_apply, smul_eq_mul, mul_left_comm]
-
-private theorem nsq_smul (a : ℂ) (x : Fin 4 → ℂ) : nsq (a • x) = ‖a‖ ^ 2 * nsq x := by
-  simp only [nsq, mul_sum, Pi.smul_apply, norm_smul, mul_pow]
-
-private theorem ip_self (x : Fin 4 → ℂ) : ip x x = nsq x := by
-  simp [ip, nsq, Complex.conj_mul']
-
 /-- The values of a function on the torus are bounded by the mean of the norms of its transform. -/
 theorem norm_apply_le_sum_norm_hat (f : Site K → ℂ) (x : Site K) :
     ‖f x‖ ≤ ((K : ℝ) ^ 4)⁻¹ * ∑ θ, ‖TorusFourier.hat f θ‖ := by
