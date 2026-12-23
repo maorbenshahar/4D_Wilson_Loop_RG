@@ -27,11 +27,11 @@ namespace CoreLean.WilsonLoop.Scales
 /-- **The entry gauge of a free-data region** (Core, `lem:box-gauges`(iii), `prop:free-data`).
 For the box hypothesis at `ℓ = 100 M`, see
 `CubeSystem.IsFreeDataRegion.exists_pointsIn_eq_box_le`. -/
-theorem entry_poincare_of_pointsIn_eq_box {E : Type*} [NormedAddCommGroup E]
-    {S : Scales} {n : ℕ} {hn : n ≤ S.k} {Λ : Finset (Site S.size)}
+theorem entry_poincare_of_pointsIn_eq_box (S : Scales) {E : Type*} [NormedAddCommGroup E]
+    {n : ℕ} {hn : n ≤ S.k} {Λ : Finset (Site S.size)}
     {B : Fin 4 × Site (S.cellNum n) → E} {x₀ : Site (S.cellNum n)} {ℓv : Fin 4 → ℕ} {ℓ : ℕ}
     (hbox : (S.cells n hn).pointsIn Λ = Cubes.box x₀ ℓv)
-    (hℓm : ∀ i, ℓv i < S.cellNum n) (hℓ : ∀ i, ℓv i ≤ ℓ) (h₂ : 2 ≤ ℓ)
+    (hℓm : max (ℓv 0) (ℓv 1) < S.cellNum n) (hℓ : max (ℓv 0) (ℓv 1) ≤ ℓ) (h₂ : 2 ≤ ℓ)
     (hsupp : ∀ b, B b ≠ 0 → b ∈ S.bondsMeeting n hn Λ)
     (hentry : ∀ b ∈ S.entryBonds n hn Λ, B b = 0) :
     ∑ b, ‖B b‖ ^ 2 ≤ 4 * (ℓ : ℝ) ^ 4 *
