@@ -1,6 +1,7 @@
+import CoreLean.WilsonLoop.Core.BoxEntry
 import CoreLean.WilsonLoop.Core.ShellForest
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 import CoreLean.WilsonLoop.GaugeGroup.HSDist
-import CoreLean.WilsonLoop.Lattice.BoxEntry
 
 /-!
 # Matching two gauge fields on the entry bonds of a box
@@ -116,7 +117,7 @@ private theorem plaq_step_le (V V' : GField G m) (ν : Fin 4) (x : Site m) {ε :
 
 variable {V V' : GField G m} {x₀ : Site m} {ε : ℝ}
     (hℓ : ∀ μ, ℓv μ < m)
-    (hs : IsEntrySupport (Cubes.box x₀ ℓv) 0 (fun ν x ↦ V ν x ≠ V' ν x))
+    (hs : IsEntrySupport x₀ ℓv 0 (fun ν x ↦ V ν x ≠ V' ν x))
     (hε : 0 ≤ ε)
     (hp : ∀ x μ, 0 < μ → (∃ y ∈ plaqCorners x 0 μ, y ∈ Cubes.box x₀ ℓv) →
       (plaqDev V (x, 0, μ) : ℝ) ≤ ε ∧ (plaqDev V' (x, 0, μ) : ℝ) ≤ ε)
@@ -127,14 +128,15 @@ include hℓ hs hε hp
 (Core, `lem:box-gauges`(ii)). Either end of the bond can witness the corner condition. -/
 private theorem transverse_le (hν : 0 < ν) (x : Site m) :
     hsDist (V ν x) (V' ν x) ≤ ℓv 0 * (2 * ε) := by
-  refine (le_sum_of_line_steps (-unit m 0) (fun z ↦ (z 0 - x₀ 0).val)
-    (fun z ↦ hsDist (V ν z) (V' ν z)) (fun _ ↦ 2 * ε) (ℓ := ℓv 0)
-    (fun _ ↦ by positivity) ?_ x).trans_eq (by simp)
-  simp only [Ne, hsDist_eq_zero]
+  refine (Finset.le_sum_range_of_step_le (d := -unit m 0) (r := fun z ↦ (z 0 - x₀ 0).val)
+    (f := fun z ↦ hsDist (V ν z) (V' ν z)) (g := fun _ ↦ 2 * ε) (ℓ := ℓv 0)
+    (fun _ ↦ by positivity) ?_ ?_ ?_ x).trans_eq (by simp) <;>
+    simp only [Ne, hsDist_eq_zero, ← sub_eq_add_neg]
+  · exact fun _ ↦ hs.val_lt hν.ne'
+  · exact fun _ _ ↦ hs.val_sub_unit_lt (hℓ 0) hν.ne'
   intro z hn
-  obtain ⟨hlt, hr, ha, hb⟩ := hs.transverse_step mem_box_iff_val (hℓ 0) hν.ne' hn
-  rw [← sub_eq_add_neg]
-  refine ⟨hlt, hr, ?_⟩
+  have ha := hs.not_sub_unit hν.ne' hn
+  have hb := hs.not_add_unit_sub_unit hν.ne' hn
   have hc : ∃ y ∈ plaqCorners (z - unit m 0) 0 ν, y ∈ Cubes.box x₀ ℓv := by
     rcases hs.meets hn with h | h
     · exact ⟨z, by simp [plaqCorners], h⟩
@@ -147,14 +149,17 @@ private theorem transverse_le (hν : 0 < ν) (x : Site m) :
 and the two plaquette errors (Core, `lem:box-gauges`(ii)). -/
 private theorem axial_le (x : Site m) :
     hsDist (V 0 x) (V' 0 x) ≤ ℓv 1 * (ℓv 0 * (2 * ε) + 2 * ε) := by
-  refine (le_sum_of_line_steps (unit m 1) (fun z ↦ ℓv 1 - 1 - (z 1 - x₀ 1).val)
-    (fun z ↦ hsDist (V 0 z) (V' 0 z)) (fun _ ↦ ℓv 0 * (2 * ε) + 2 * ε) (ℓ := ℓv 1)
-    (fun _ ↦ by positivity) ?_ x).trans_eq (by simp [mul_add])
-  simp only [Ne, hsDist_eq_zero]
+  refine (Finset.le_sum_range_of_step_le (d := unit m 1)
+    (r := fun z ↦ ℓv 1 - 1 - (z 1 - x₀ 1).val) (f := fun z ↦ hsDist (V 0 z) (V' 0 z))
+    (g := fun _ ↦ ℓv 0 * (2 * ε) + 2 * ε) (ℓ := ℓv 1)
+    (fun _ ↦ by positivity) ?_ ?_ ?_ x).trans_eq (by simp [mul_add]) <;>
+    simp only [Ne, hsDist_eq_zero]
+  · exact fun _ hz ↦ hs.upper_dist_lt_side hz 1
+  · exact fun _ ↦ hs.upper_dist_add_unit_lt (hℓ 1)
   intro z hz
-  obtain ⟨hzP, hlt, hr, he⟩ := hs.exit_step mem_box_iff_val (hℓ 1) one_ne_zero hz
-  refine ⟨hlt, hr, ?_⟩
-  have h := plaq_step_le V V' 1 z (hp z 1 zero_lt_one ⟨z, mem_plaqCorners_self _ _ _, hzP⟩)
+  have he := hs.not_transverse_add_unit one_ne_zero hz
+  have h := plaq_step_le V V' 1 z
+    (hp z 1 zero_lt_one ⟨z, mem_plaqCorners_self _ _ _, hs.mem_box hz⟩)
     (Or.inr (not_ne_iff.mp he))
   rw [not_ne_iff.mp he, hsDist_self, add_zero, add_comm (hsDist (V 1 z) _), add_assoc] at h
   exact h.trans (by gcongr; exact transverse_le hℓ hs hε hp zero_lt_one z)
@@ -192,12 +197,9 @@ the entry bonds in direction `0`, the discrepancy on each bond meeting the box i
 theorem GField.hsDist_gauge_le_of_boxEntry :
     GaugeGroup.hsDist (V.gauge u ν x) (V' ν x) ≤ 2 * ℓ * (ℓ + 1) * ε := by
   obtain ⟨h1, hε⟩ := one_le_side_and_nonneg hℓ hp hb
-  have hs : IsEntrySupport (Cubes.box x₀ ℓv) 0 (fun i y ↦ V.gauge u i y ≠ V' i y) := by
-    refine ⟨?_, fun {_} hy hn ↦ hn (hen _ hy)⟩
-    intro i y hn
-    by_contra! he
-    apply hn
-    rw [GField.gauge, hu y he.1, hu _ he.2, one_mul, inv_one, mul_one, hoff _ _ he.1 he.2]
+  have hs : IsEntrySupport x₀ ℓv 0 (fun i y ↦ V.gauge u i y ≠ V' i y) := by
+    refine isEntrySupport_ne (fun i y hy hy' ↦ ?_) hen
+    rw [GField.gauge, hu y hy, hu _ hy', one_mul, inv_one, mul_one, hoff _ _ hy hy']
   have hp' : ∀ y μ, 0 < μ → (∃ w ∈ plaqCorners y 0 μ, w ∈ Cubes.box x₀ ℓv) →
       (plaqDev (V.gauge u) (y, 0, μ) : ℝ) ≤ ε ∧ (plaqDev V' (y, 0, μ) : ℝ) ≤ ε := by
     intro y μ hμ hc
