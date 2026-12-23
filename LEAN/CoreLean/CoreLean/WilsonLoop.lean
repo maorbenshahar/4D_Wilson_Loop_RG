@@ -116,6 +116,8 @@ import CoreLean.WilsonLoop.Core.BlockAverageLocality
 import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 import CoreLean.WilsonLoop.Core.BlockClosedAverages
 import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
+import CoreLean.WilsonLoop.Core.BlockInverseForm
+import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
 import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.BlockMeanTransports
 import CoreLean.WilsonLoop.Core.BlockNormParts
@@ -871,6 +873,7 @@ import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 import CoreLean.WilsonLoop.Core.RealNearTrivial
 import CoreLean.WilsonLoop.Core.RealRegimeGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
+import CoreLean.WilsonLoop.Core.ReblockBlockInverse
 import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.Core.ReferenceBondStencil
