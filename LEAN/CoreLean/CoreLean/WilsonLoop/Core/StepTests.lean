@@ -61,6 +61,8 @@ outside the new region.
   `prop:boundary-change`(iii), `lem:region-cascade`(iv)).
 * `CoreLean.WilsonLoop.Scales.centralFactorIn_mul_centralFactorOut`:
   `z^{(n)} = z^{(n)}_in z^{(n)}_out`.
+* `HistoryTests.zetaTerm_eq` factors each term of `ζ` into the two soft test terms off the
+  region and the gauge-fixing weight.
 * `CoreLean.WilsonLoop.HistoryTests.measurable_stepZeta`: `ζ` is a Borel function of
   `(V_n, V_{n+1})` where the minimisers of the cubes are Borel functions of their data.
 

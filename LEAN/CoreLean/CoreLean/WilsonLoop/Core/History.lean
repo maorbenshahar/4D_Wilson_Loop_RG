@@ -76,6 +76,9 @@ data `V` of the label have a history is defined by induction on the formation:
   the data after the step.
 * `CoreLean.WilsonLoop.Label.Formation.hasHistory_congr`: whether data have a history depends
   only on their values on the bonds of the layers of the label, the data of the label.
+* `HistoryTests.regionTest_succ_unionSites` and `HistoryTests.deviationTestProduct_unionSites`
+  write the plaquette and deviation tests on a union of cubes of `𝗋_{n+1}` as products over
+  the cubes of `𝗌_{n+1}` in the union.
 * `CoreLean.WilsonLoop.HistoryTests.regionTest_gauge`, `.labelTest_gauge`,
   `.plaquetteTestProduct_gauge`: the test functions `χ_j(X)`, `χ_n(Ω_n)` and the plaquette tests
   of a step are invariant under every gauge transformation of `T^{(j)}`, in particular under the

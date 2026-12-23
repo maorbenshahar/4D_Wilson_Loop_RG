@@ -1827,6 +1827,7 @@ import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Lattice.GaugeHaar
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
+import CoreLean.WilsonLoop.Lattice.GlueCast
 import CoreLean.WilsonLoop.Lattice.GlueIntegral
 import CoreLean.WilsonLoop.Lattice.PlaqIn
 import CoreLean.WilsonLoop.Lattice.Resample

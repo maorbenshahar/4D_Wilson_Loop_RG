@@ -161,14 +161,17 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : Histo
 namespace StepIdentitySetting
 
 variable (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Φ : GField G (C.cellNum n) → E}
 
 /-! ### Regularity of the label data -/
+
+section
+
+variable {E : Type*} [Zero E] [SMul ℝ E]
 
 /-- **The regularity hypothesis of the Core's `thm:step-identity`**. Wherever `χ_n(Ω_n) Φ`
 does not vanish, the data satisfy the regularity clause of `lem:old-tests` on the support
 of every choice of the step. -/
-def StepLabelRegular {E : Type*} [Zero E] [SMul ℝ E] (Φ : GField G (C.cellNum n) → E) : Prop :=
+def StepLabelRegular (Φ : GField G (C.cellNum n) → E) : Prop :=
   ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
     H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
       IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
@@ -177,7 +180,7 @@ def StepLabelRegular {E : Type*} [Zero E] [SMul ℝ E] (Φ : GField G (C.cellNum
 /-- **Regularity where a region contributes** to `eq:step-identity`. The change of variables
 only reads the data on the support of a region when both `χ_n(Ω_n) Φ` and the region weight
 are nonzero. At order zero the tests in this weight give the required regularity. -/
-def StepRegionRegular {E : Type*} [Zero E] [SMul ℝ E] (Φ : GField G (C.cellNum n) → E) : Prop :=
+def StepRegionRegular (Φ : GField G (C.cellNum n) → E) : Prop :=
   ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
     H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
       H.stepRegionWeight ℓ σ.region T.g (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
@@ -186,16 +189,23 @@ def StepRegionRegular {E : Type*} [Zero E] [SMul ℝ E] (Φ : GField G (C.cellNu
 
 variable {T} in
 /-- The hypothesis in `thm:step-identity` implies the one used in its proof. -/
-theorem StepLabelRegular.stepRegionRegular {E : Type*} [Zero E] [SMul ℝ E]
-    {Φ : GField G (C.cellNum n) → E} (h : T.StepLabelRegular Φ) : T.StepRegionRegular Φ :=
+theorem StepLabelRegular.stepRegionRegular {Φ : GField G (C.cellNum n) → E}
+    (h : T.StepLabelRegular Φ) : T.StepRegionRegular Φ :=
   fun σ Vj hne _ ↦ h σ Vj hne
 
-variable {T} in
+end
+
+section
+
+variable {T} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Φ : GField G (C.cellNum n) → E}
+
 /-- Taking the norm of `Φ` preserves the regularity needed for `eq:step-identity`. -/
 theorem StepRegionRegular.norm (h : T.StepRegionRegular Φ) :
     T.StepRegionRegular (fun V ↦ ‖Φ V‖) :=
   fun σ Vj hne ↦ h σ Vj (smul_ne_zero (left_ne_zero_of_smul hne)
     (norm_ne_zero_iff.1 (right_ne_zero_of_smul hne)))
+
+end
 
 end StepIdentitySetting
 
