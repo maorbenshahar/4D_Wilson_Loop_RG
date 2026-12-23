@@ -7,8 +7,8 @@ import CoreLean.WilsonLoop.Proof.SoftTestFunction
 
 ## Main results
 
-* `smul_sub_smul_eq_min_smul_add_posPart` splits the difference of the integrands into
-  the common part and the two shells ([WL] `eq:three-piece`).
+* `abs_softChi_div_sub_le` bounds the change of a soft test by `δ / κ` using the
+  comparison only where at least one cutoff is positive ([WL] `lem:soft-shells`).
 * `softChi_shell_bounds` bounds the change of a passed or failed test ([WL] `lem:soft-shells`).
 * `abs_one_sub_softProduct_sub_le` and `one_sub_softProduct_pos_iff` give the cost and
   support of a failed product in Core `eq:cascade`.
