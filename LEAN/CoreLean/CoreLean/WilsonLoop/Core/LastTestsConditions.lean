@@ -1,0 +1,193 @@
+import CoreLean.WilsonLoop.Core.AdmissibleSystem
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
+import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
+
+/-!
+# Small couplings and the background of the box — Core §14
+
+## Main statements
+
+* `AdmissibleConstants.exists_box_background_conditions` proves the box part of
+  `lem:last-tests-conditions`. A single positive bound on the last reference coupling gives
+  `L ≤ R_n`, `eq:box-smallness` and the exponential condition of `prop:box-background`(ii)
+  simultaneously for every order of every admissible system with the given `L` and `M`.
+* `ParameterSystem.IsAdmissible.box_smallness` gives the three bounds for part (i) alone,
+  at the positive cutoff `AdmissibleConstants.boxCouplingBound`.
+
+## Implementation notes
+
+Write `x = log g⁻²`. The least power of `L` above `x^r` is at most `L x^r` for `x ≥ 1`.
+Thus multiplying a threshold by the cube size costs at most an increase of `r` in the
+logarithmic exponent and a factor `L`. In the other direction, `δ x^r ≥ x` eventually,
+so the exponential in part (ii) is at most `g²`. Both estimates reduce to
+`tendsto_couplingThreshold`, the latter with exponent `-p₀`. In particular these conditions
+hold for every real `p₀`, without the restriction `0 ≤ p₀` used for the other tests.
+
+## References
+
+Core, `def:admissible`(iii)–(iv), `prop:box-background`, `eq:box-smallness`,
+`lem:last-tests-conditions`.
+-/
+
+open Filter
+open scoped Topology
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-! ### Estimates at a single coupling -/
+
+/-- The product in Core `eq:box-smallness` is small at any radius `R ≤ L (log g⁻²)^r`.
+Here the coefficient and the threshold are arbitrary, as in the proof of
+`lem:last-tests-conditions`. -/
+theorem eventually_mul_R_mul_couplingThreshold_le (L r p : ℝ) {a c b : ℝ}
+    (ha : 0 ≤ a) (hc : 0 ≤ c) (hb : 0 < b) :
+    ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ R : ℝ, R ≤ L * Real.log (g ^ (-2 : ℤ)) ^ r →
+      a * R * couplingThreshold c p g ≤ b := by
+  filter_upwards [Ioo_mem_nhdsGT zero_lt_one,
+    (tendsto_couplingThreshold (a * L * c) (r + p)).eventually (ge_mem_nhds hb)]
+    with g hg h R hR
+  have hx := Real.log_zpow_neg_two_pos hg.1 hg.2
+  calc a * R * couplingThreshold c p g
+      ≤ a * (L * Real.log (g ^ (-2 : ℤ)) ^ r) * couplingThreshold c p g :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hR ha)
+          (couplingThreshold_nonneg hc hg.1.le hx.le)
+    _ = couplingThreshold (a * L * c) (r + p) g := by
+        rw [couplingThreshold, couplingThreshold, Real.rpow_add hx]
+        ring
+    _ ≤ b := h
+
+/-- **The exponential condition of Core `prop:box-background`(ii) at small coupling.**
+For `r > 1` and `δ > 0`, every radius above `(log g⁻²)^r` gives exponential decay faster
+than any threshold of `def:admissible`(iv), as used in `lem:last-tests-conditions`. -/
+theorem eventually_mul_exp_le_couplingThreshold (C p : ℝ) {A δ r : ℝ}
+    (hA : 0 < A) (hδ : 0 < δ) (hr : 1 < r) :
+    ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ R : ℝ, Real.log (g ^ (-2 : ℤ)) ^ r ≤ R →
+      C * Real.exp (-(δ * R)) ≤ couplingThreshold A p g := by
+  have hpow := (tendsto_rpow_atTop (sub_pos.mpr hr)).eventually_ge_atTop δ⁻¹
+  filter_upwards [Ioo_mem_nhdsGT zero_lt_one,
+    (Real.tendsto_log_zpow_nhdsGT_zero_atTop (n := -2) (by norm_num)).eventually hpow,
+    (tendsto_couplingThreshold |C| (-p)).eventually (ge_mem_nhds hA)]
+    with g hg h hgA R hR
+  set x := Real.log (g ^ (-2 : ℤ))
+  have hx : 0 < x := Real.log_zpow_neg_two_pos hg.1 hg.2
+  have hδR : x ≤ δ * R := by
+    have hle : δ⁻¹ ≤ x ^ (r - 1) := h
+    rw [Real.rpow_sub_one hx.ne', le_div_iff₀ hx, inv_mul_le_iff₀ hδ] at hle
+    exact hle.trans (mul_le_mul_of_nonneg_left hR hδ.le)
+  have hexp : Real.exp (-(δ * R)) ≤ g ^ 2 := by
+    refine (Real.exp_le_exp.mpr (neg_le_neg hδR)).trans_eq ?_
+    rw [Real.exp_neg, Real.exp_log (zpow_pos hg.1 _), zpow_neg, zpow_ofNat, inv_inv]
+  have hle : |C| * g ≤ A * x ^ p := by
+    rw [couplingThreshold, Real.rpow_neg hx.le, ← div_eq_mul_inv] at hgA
+    exact (div_le_iff₀ (Real.rpow_pos_of_pos hx p)).mp hgA
+  calc C * Real.exp (-(δ * R)) ≤ |C| * g ^ 2 :=
+        mul_le_mul (le_abs_self C) hexp (Real.exp_pos _).le (abs_nonneg C)
+    _ = |C| * g * g := by ring
+    _ ≤ A * x ^ p * g := mul_le_mul_of_nonneg_right hle hg.1.le
+    _ = couplingThreshold A p g := mul_right_comm _ _ _
+
+/-! ### Cube sizes in an admissible system -/
+
+namespace ParameterSystem.IsAdmissible
+
+variable {a : AdmissibleConstants} {S : ParameterSystem} {ĝ : ℕ → ℝ}
+  (h : S.IsAdmissible a ĝ) {n : ℕ}
+include h
+
+/-- The least power in Core `def:admissible`(iii) is at least `L` once `log ĝ_n⁻² > 1`
+(`lem:last-tests-conditions`). -/
+theorem L_le_R_of_one_lt_log (hn : n ≤ S.k) (hx : 1 < Real.log (ĝ n ^ (-2 : ℤ))) :
+    S.L ≤ S.R n := by
+  have hR := (Real.one_lt_rpow hx (two_pos.trans_le a.two_le_r)).trans_le
+    (h.log_rpow_le_R hn)
+  apply Nat.le_self_pow
+  intro he
+  rw [CubeSystem.R, he, pow_zero, Nat.cast_one] at hR
+  exact lt_irrefl _ hR
+
+/-- Rounding up to a power of `L` costs at most a factor `L` above one
+(Core, `def:admissible`(iii), `lem:last-tests-conditions`). -/
+theorem R_le_mul_log_rpow (hn : n ≤ S.k) (hx : 1 ≤ Real.log (ĝ n ^ (-2 : ℤ)) ^ a.r) :
+    (S.R n : ℝ) ≤ S.L * Real.log (ĝ n ^ (-2 : ℤ)) ^ a.r := by
+  have hL : (1 : ℝ) < S.L := by exact_mod_cast S.one_lt_L
+  obtain ⟨m, hm, hm'⟩ := exists_nat_pow_near hx hL
+  refine (h.R_le_pow hn hm'.le).trans ?_
+  rw [pow_succ']
+  exact mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg _)
+
+end ParameterSystem.IsAdmissible
+
+/-! ### Uniform bounds at every order -/
+
+namespace AdmissibleConstants
+
+variable (a : AdmissibleConstants) (L M : ℕ) {c₁₀ : ℝ}
+
+/-- **The smallness conditions of Core `prop:box-background`(i)** from
+`lem:last-tests-conditions`. The bound on the couplings is independent of the system and
+the order, including orders with no small and old component. -/
+theorem exists_box_smallness (hc : 0 < c₁₀) :
+    ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      S.L = L → S.M = M → ĝ S.k ≤ γ₀ → ∀ n ≤ S.k,
+        S.L ≤ S.R n ∧ (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀ ∧
+          (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀ := by
+  have hlog := (Real.tendsto_log_zpow_nhdsGT_zero_atTop (n := -2)
+    (by norm_num)).eventually_gt_atTop 1
+  have h16 := (tendsto_couplingThreshold a.A₀ a.p₀).const_mul ((M : ℝ) ^ 16)
+  rw [mul_zero] at h16
+  have h5 := eventually_mul_R_mul_couplingThreshold_le L a.r a.p₀
+    (a := (M : ℝ) ^ 5) (by positivity) a.A₀_pos.le hc
+  obtain ⟨γ₀, hγ₀, hsmall⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
+    (hlog.and ((h16.eventually (ge_mem_nhds hc)).and h5))
+  refine ⟨γ₀, hγ₀, ?_⟩
+  intro S ĝ h hL hM hγ n hn
+  obtain ⟨hx, hε, hRε⟩ := hsmall (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hγ)
+  rw [h.ε_eq n hn, hM]
+  refine ⟨h.L_le_R_of_one_lt_log hn hx, hε, hRε _ ?_⟩
+  rw [← hL]
+  exact h.R_le_mul_log_rpow hn (Real.one_le_rpow hx.le (zero_le_two.trans a.two_le_r))
+
+/-- A choice of the uniform coupling bound in `lem:last-tests-conditions` for the hypotheses
+of Core `prop:box-background`(i), made once `L`, `M`, `a` and `c₁₀` are fixed. -/
+def boxCouplingBound (hc : 0 < c₁₀) : ℝ :=
+  (a.exists_box_smallness L M hc).choose
+
+/-- The coupling bound for Core `eq:box-smallness` is positive. -/
+theorem boxCouplingBound_pos (hc : 0 < c₁₀) : 0 < a.boxCouplingBound L M hc :=
+  (a.exists_box_smallness L M hc).choose_spec.1
+
+end AdmissibleConstants
+
+/-- **Core `eq:box-smallness` and `R_n ≥ L`** at every order below the coupling bound of
+`lem:last-tests-conditions`. -/
+theorem ParameterSystem.IsAdmissible.box_smallness {a : AdmissibleConstants}
+    {S : ParameterSystem} {ĝ : ℕ → ℝ} (h : S.IsAdmissible a ĝ) {c₁₀ : ℝ} (hc : 0 < c₁₀)
+    (hγ : ĝ S.k ≤ a.boxCouplingBound S.L S.M hc) {n : ℕ} (hn : n ≤ S.k) :
+    S.L ≤ S.R n ∧ (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀ ∧ (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀ :=
+  (a.exists_box_smallness S.L S.M hc).choose_spec.2 h rfl rfl hγ n hn
+
+/-- **The box conditions of Core `lem:last-tests-conditions`**, including the additional
+condition of `prop:box-background`(ii). The Core uses `C = C_p C_c C_s a_⋆` and `δ = δ₂ M₂`.
+The conclusion holds for any real `p₀` and every order, independently of the existence of
+a small and old component. -/
+theorem AdmissibleConstants.exists_box_background_conditions (a : AdmissibleConstants)
+    (L M : ℕ) {c₁₀ : ℝ} (hc : 0 < c₁₀) (C : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      S.L = L → S.M = M → ĝ S.k ≤ γ₀ → ∀ n ≤ S.k,
+        S.L ≤ S.R n ∧ (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀ ∧
+          (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀ ∧
+          C * Real.exp (-(δ * S.R n)) ≤ S.ε n := by
+  obtain ⟨γ, hγ, hexp⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
+    (eventually_mul_exp_le_couplingThreshold C a.p₀ a.A₀_pos hδ (one_lt_two.trans_le a.two_le_r))
+  refine ⟨min (a.boxCouplingBound L M hc) γ, lt_min (a.boxCouplingBound_pos L M hc) hγ, ?_⟩
+  intro S ĝ h hL hM hsmall n hn
+  obtain ⟨hb, hg⟩ := le_min_iff.mp hsmall
+  rw [← hL, ← hM] at hb
+  obtain ⟨hR, h16, h5⟩ := h.box_smallness hc hb hn
+  refine ⟨hR, h16, h5, ?_⟩
+  rw [h.ε_eq n hn]
+  exact hexp (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg) _ (h.log_rpow_le_R hn)
+
+end CoreLean.WilsonLoop

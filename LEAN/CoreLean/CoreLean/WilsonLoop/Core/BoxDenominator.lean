@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.AdmissibleSystem
 import CoreLean.WilsonLoop.Core.BoxSlice
+import CoreLean.WilsonLoop.Core.LastTestsConditions
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
 /-!
@@ -43,9 +43,8 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
 * `CoreLean.WilsonLoop.box_denominator`: `prop:box-denominator`, the positivity of `𝒩^r_X` and the
   bound of `I^r_X` (sorried).
 * `CoreLean.WilsonLoop.Label.DenominatorHyp.hasBoxBackground`,
-  `Label.DenominatorHyp.boxRemainder_glue`: under the hypotheses of the proposition and the
-  smallness conditions of `prop:box-background`, `V^r_Λ` exists and `I^r_X` is a function of the
-  outer field.
+  `Label.DenominatorHyp.boxRemainder_glue`: for sufficiently small reference couplings in the
+  regime of the proposition, `V^r_Λ` exists and `I^r_X` is a function of the outer field.
 
 ## Implementation notes
 
@@ -63,9 +62,9 @@ the positivity of `𝒩^r_X` and the bound of `I` (`box_denominator`, owed).
 * **Where `V^r_Λ` does not exist** (`CubeTestParams.HasBoxBackground` fails) `boxBackgroundAt` is
   its junk value, the field itself.  The identities for `boxRemainder` and `boxExpDensity` hold
   there too, but they are the formulas of the Core only where `V^r_Λ` exists.
-* **Open:** `Label.DenominatorHyp.hasBoxBackground` assumes `R_n ≥ L`, `M¹⁶ ε_n ≤ c₁₀` and
-  `M⁵ R_n ε_n ≤ c₁₀`.  That these hold for `γ₀` small is a part of `lem:last-tests-conditions`
-  (from `def:admissible`(iii), (iv) and `g (log g⁻²)^p → 0`), which is not proved here.
+* **The choice of `γ₀`.**  Once `M` and `a` are fixed, take `γ₀` at most the positive
+  `AdmissibleConstants.boxCouplingBound` for `L`, `M` and `c₁₀`. Then `R_n ≥ L` and
+  `eq:box-smallness` follow at every order by `lem:last-tests-conditions`.
 
 ## References
 
@@ -300,17 +299,17 @@ variable [NeZero N] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} {K : Minimise
   {V : GField G (S.cellNum n)} {c₉ B₈ c₁₀ C₁₄ : ℝ}
 
 /-- **`V^r_Λ` exists at the fields of `prop:box-denominator`** (Core, `prop:box-background`(i)), for
-every isometry `r`, at the numbers of `prop:free-data` and `prop:box-general` and under the
-smallness conditions of `prop:box-background`, which hold for small couplings by
-`lem:last-tests-conditions`.  It rests on the owed `box_background`. -/
+every isometry `r`, at the numbers of `prop:free-data` and `prop:box-general`, with `γ₀` at most
+the coupling bound of `lem:last-tests-conditions`. It rests on the owed `box_background`. -/
 theorem hasBoxBackground (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hR : S.L ≤ S.R n)
-    (h16 : (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀) (h5 : (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
+    (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M hb.pos)
     (R : SignedPerm (Fin 4)) :
     𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X) (c₉ * (S.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R)
       V := by
+  obtain ⟨hR, h16, h5⟩ := h.isAdmissible.box_smallness hb.pos (h.ref_le.trans hγ) ℓ.ord_le
   have hS := h.minimiserSetting
   have hε := S.ε_pos n ℓ.ord_le
   have h1 := h.boxTestFactorAt_ne_zero
@@ -327,12 +326,12 @@ theorem hasBoxBackground (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P
 under the hypotheses of `Label.DenominatorHyp.hasBoxBackground`. -/
 theorem boxRemainder_glue (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hR : S.L ≤ S.R n)
-    (h16 : (S.M : ℝ) ^ 16 * S.ε n ≤ c₁₀) (h5 : (S.M : ℝ) ^ 5 * S.R n * S.ε n ≤ c₁₀)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
+    (hγ : γ₀ ≤ a.boxCouplingBound S.L S.M hb.pos)
     (R : SignedPerm (Fin 4)) (v : ℓ.treatedBoxBonds P X → G.carrier) :
     ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG (GField.glue _ v V) =
       ℓ.boxRemainder P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hG V :=
-  Label.boxRemainder_glue hG (h.hasBoxBackground hc hb hR h16 h5 R) v
+  Label.boxRemainder_glue hG (h.hasBoxBackground hc hb hγ R) v
 
 end DenominatorHyp
 
@@ -432,6 +431,8 @@ theorem box_denominator {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRadius
       K.IsBoxDenominatorConstants hr hG eMc c₉ Cd Mmin ρmin := by
   -- the function `I` whose bound is claimed is a function of the outer field, as the Core says
   have _ := @Label.DenominatorHyp.boxRemainder_glue
+  -- For the linear term of η_E, take C = 1 and δ = 3 δ₂ M to get exp(-3 δ₂ M R_n) ≤ ε_n.
+  have _ := @AdmissibleConstants.exists_box_background_conditions
   sorry
 
 end WilsonLoop
