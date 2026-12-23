@@ -1803,6 +1803,7 @@ import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 import CoreLean.WilsonLoop.Lattice.ActionBound
 import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.BondEnds
+import CoreLean.WilsonLoop.Lattice.BoxEntry
 import CoreLean.WilsonLoop.Lattice.Circulation
 import CoreLean.WilsonLoop.Lattice.ClosedForms
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
