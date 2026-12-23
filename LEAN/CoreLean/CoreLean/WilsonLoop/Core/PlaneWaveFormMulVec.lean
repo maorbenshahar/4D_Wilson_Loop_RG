@@ -1,5 +1,4 @@
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingleReIm
 
 /-!
 # Evaluating a bilinear form on plane waves

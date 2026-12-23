@@ -139,8 +139,7 @@ theorem eventually_polarisation_levelCurrentLogDet_bondGradient [ConnectedSpace 
     change fderiv ℝ (F 1) 0 = _ at hx
     change _ = fderiv ℝ (F 1) 0 d at hy
     rw [hx] at hy
-    simp at hy
-    exact hy.symm
+    exact hy.symm.trans (by simp)
   let g := gaugeChart G.lieInput_of_compactSpace l X 0
   have hg : DifferentiableAt ℝ g 0 :=
     (contDiffAt_gaugeChart (k := 1) l X 0).differentiableAt one_ne_zero

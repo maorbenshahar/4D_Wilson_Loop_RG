@@ -1574,7 +1574,6 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.CommutingClosed
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingleReIm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ReQuadForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
