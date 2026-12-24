@@ -23,13 +23,15 @@ Core `def:landau-operators`(iv), `def:unit-form`, `eq:unit-form`, Supplement `S-
 
 ## Main statements
 
-* `PairConcrete.Data.piF1_QseqStar_valL2_mem`, `PairConcrete.Data.G1_QseqStar_valL2_mem`,
-  `PairConcrete.Data.preservesLie_layerCovariance`: the projection of `Q^*`, `G₁Q^*` and `Q G₁ Q^*`
-  preserve `𝔤` at a real pair on the torus.
+* `PairConcrete.Data.piF1_QseqStar_valL2_mem`, `PairConcrete.Data.cinv_QseqStar_valL2_mem`,
+  `PairConcrete.Data.preservesLie_Qseq_cinv_QseqStar`: at a real pair on the torus the projection
+  of `Q^*`, and `F Q^*` and `Q F Q^*` for a compressed inverse `F` which preserves the real forms,
+  preserve `𝔤`; `PairConcrete.Data.preservesLie_layerCovariance` for `F = G₁`.
 * `PairConcrete.Data.compressForm1L2_G1`: there the real compression of `G₁` is the inverse of that
   of `Δ_𝖺 - Δ'_π - Δ^{(2)}_π`; `ZeroCouplingSetting.levelG1At_eq_ringInverse` on the chain.
-* `Lattices.SeqDom.IsFull.compressL2_layerCovariance`: on a full sequence the compression of
-  `Q G₁ Q^*` is `(a_p / a_0)⁴ Q_ℝ (G₁)_ℝ Q_ℝᵀ`;
+* `Lattices.SeqDom.IsFull.compressL2_Qseq_cinv_QseqStar`: on a full sequence the compression of
+  `Q F Q^*` is `(a_p / a_0)⁴ Q_ℝ F_ℝ Q_ℝᵀ`; `Lattices.SeqDom.IsFull.compressL2_layerCovariance`
+  for `F = G₁`,
   `ZeroCouplingSetting.levelLayerCovarianceAt_eq_product` on the chain.
 * `Lattices.SeqDom.IsFull.compressL2_blockOperator`,
   `ZeroCouplingSetting.levelReFormOperatorAt_unitFormBlock_eq_adjoint_inverse`: the operator of the
@@ -109,18 +111,44 @@ theorem piF1_QseqStar_valL2_mem (ha : d.AgreesWithHolomorphic)
   rw [← ha.QseqStar_eq] at hQ
   exact hQ.2 μ x
 
-/-- **`G₁Q^* f` is real** for a `𝔤`-valued `f`, at a real pair with `𝖺 = 1` on the torus (Core
-`def:landau-operators`(ii), (iv)).  Since `G₁` is a compressed inverse, it reads only the
-projection of `Q^* f` (`piF1_QseqStar_valL2_mem`). -/
-theorem G1_QseqStar_valL2_mem (ha : d.AgreesWithHolomorphic)
-    (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
+/-- **`F Q^* f` is real** for a `𝔤`-valued `f`, at a pair whose averages preserve `𝔤`, for a
+compressed inverse `F` which preserves the real forms (Core `def:landau-operators`(ii)–(iv)): `F`
+reads only the projection of `Q^* f` (`piF1_QseqStar_valL2_mem`). -/
+theorem cinv_QseqStar_valL2_mem (ha : d.AgreesWithHolomorphic)
     (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J)
+    {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
+    (hF : ∀ A ∈ retainedRealForms (S := S) hG Set.univ,
+      cinv (piF1 hG Set.univ) T A ∈ retainedRealForms (S := S) hG Set.univ)
     (f : LieSpace.L2 hG (LBond S)) (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) :
-    G1 S hG d (QseqStar S d.inN d.log d.U (valL2 hG _ f)) μ x ∈ G.lie := by
-  have hQ := piF1_QseqStar_valL2_mem ha hr f
-  have hf := (hr.dirichletG1_mem _ ⟨funext fun μ ↦ funext fun x ↦ congr_fun₂ (piF1_idem hG _ _) μ x,
-    hQ⟩).2 μ x
-  rwa [dirichletG1, cinv_P (piF1_idem hG _), ← dirichletG1, ha.dirichletG1_univ hG haa hΩ] at hf
+    cinv (piF1 hG Set.univ) T (QseqStar S d.inN d.log d.U (valL2 hG _ f)) μ x ∈ G.lie := by
+  have hf := (hF _ ⟨funext fun μ ↦ funext fun x ↦ congr_fun₂ (piF1_idem hG _ _) μ x,
+    piF1_QseqStar_valL2_mem ha hr f⟩).2 μ x
+  exact (cinv_P (T := T) (piF1_idem hG Set.univ) _ ▸ hf :)
+
+/-- **`Q F Q^*` preserves `𝔤`**, in the setting of `cinv_QseqStar_valL2_mem`.  The sequence need
+not be full. -/
+theorem preservesLie_Qseq_cinv_QseqStar (ha : d.AgreesWithHolomorphic)
+    (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J)
+    {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
+    (hF : ∀ A ∈ retainedRealForms (S := S) hG Set.univ,
+      cinv (piF1 hG Set.univ) T A ∈ retainedRealForms (S := S) hG Set.univ) :
+    PreservesLie G (Qseq S d.inN d.log d.U ∘ₗ cinv (piF1 hG Set.univ) T ∘ₗ
+      QseqStar S d.inN d.log d.U) := by
+  have hm := cinv_QseqStar_valL2_mem ha hr hF
+  unfold AgreesWithHolomorphic at ha
+  rw [ha.Qseq_eq]
+  exact (preservesLie_iff_valL2 hG).2 fun f ↦ hr.Qseq_mem_lie _ (hm f)
+
+/-- `G₁` preserves the real forms at a real pair with `𝖺 = 1` on the torus (Core
+`thm:landau-operators`(iv)), as a compressed inverse. -/
+theorem cinv_G1_mem_retainedRealForms (ha : d.AgreesWithHolomorphic)
+    (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
+    (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J) :
+    ∀ A ∈ retainedRealForms (S := S) hG Set.univ,
+      cinv (piF1 hG Set.univ) (DA S hG d - DeltaPi S hG d - Delta2pi S hG d) A ∈
+        retainedRealForms (S := S) hG Set.univ := by
+  have h := hr.dirichletG1_mem
+  rwa [ha.dirichletG1_univ hG haa hΩ, G1, hΩ] at h
 
 /-- Reality of the layer covariance at a real pair (Core `def:landau-operators`(iv)).
 The sequence need not be full. -/
@@ -128,10 +156,8 @@ theorem preservesLie_layerCovariance (ha : d.AgreesWithHolomorphic)
     (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
     (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J) :
     PreservesLie G (layerCovariance S hG d) := by
-  have hm := G1_QseqStar_valL2_mem ha haa hΩ hr
-  unfold AgreesWithHolomorphic at ha
-  rw [layerCovariance, ha.Qseq_eq]
-  exact (preservesLie_iff_valL2 hG).2 fun f ↦ hr.Qseq_mem_lie _ (hm f)
+  rw [layerCovariance, G1, hΩ]
+  exact preservesLie_Qseq_cinv_QseqStar ha hr (cinv_G1_mem_retainedRealForms ha haa hΩ hr)
 
 end Data
 
@@ -143,10 +169,47 @@ variable {S : SeqDom} {p : ℕ} (h : S.IsFull p) {hG : G.LieInput} {d : PairConc
 
 include h
 
+/-- **`F Q^* f = (a_p / a_0)⁴ F_ℝ Q_ℝᵀ f`** on a full sequence of the order `p`, for a compressed
+inverse `F` which preserves the real forms, at a pair whose averages preserve `𝔤` (Core
+`def:landau-operators`(ii)–(iv)), with `a_p / a_0 = L^p`.  The projection in front of `Q^*` is
+harmless because `F` is a compressed inverse. -/
+theorem cinv_QseqStar_valL2 (ha : d.AgreesWithHolomorphic)
+    (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J)
+    {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
+    (hF : ∀ A ∈ retainedRealForms (S := S) hG Set.univ,
+      cinv (piF1 hG Set.univ) T A ∈ retainedRealForms (S := S) hG Set.univ)
+    (f : LieSpace.L2 hG (LBond S)) :
+    cinv (piF1 hG Set.univ) T (QseqStar S d.inN d.log d.U (valL2 hG _ f)) =
+      valForm1L2 hG _ (((S.L : ℝ) ^ p) ^ 4 •
+        compressForm1L2 hG ((cinv (piF1 hG Set.univ) T).restrictScalars ℝ)
+          ((layerAverageL2 S hG d.inN d.log d.U).adjoint f)) := by
+  have hm := PairConcrete.Data.cinv_QseqStar_valL2_mem ha hr hF f
+  have ht := h.piF1_QseqStar_valL2 hG d.U f (PairConcrete.Data.piF1_QseqStar_valL2_mem ha hr f)
+  rw [← map_smul, compressForm1L2, LinearMap.comp_apply, LinearMap.comp_apply, ← ht,
+    LinearMap.restrictScalars_apply, cinv_P (piF1_idem hG _)]
+  exact (valForm1L2_projForm1L2_of_mem hm).symm
+
+/-- **The real compression of `Q F Q^*` is `(a_p / a_0)⁴ Q_ℝ F_ℝ Q_ℝᵀ`**, in the setting of
+`cinv_QseqStar_valL2`. -/
+theorem compressL2_Qseq_cinv_QseqStar (ha : d.AgreesWithHolomorphic)
+    (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J)
+    {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
+    (hF : ∀ A ∈ retainedRealForms (S := S) hG Set.univ,
+      cinv (piF1 hG Set.univ) T A ∈ retainedRealForms (S := S) hG Set.univ) :
+    compressL2 hG ((Qseq S d.inN d.log d.U ∘ₗ cinv (piF1 hG Set.univ) T ∘ₗ
+        QseqStar S d.inN d.log d.U).restrictScalars ℝ) =
+      ((S.L : ℝ) ^ p) ^ 4 • (layerAverageL2 S hG d.inN d.log d.U ∘ₗ
+        compressForm1L2 hG ((cinv (piF1 hG Set.univ) T).restrictScalars ℝ) ∘ₗ
+          (layerAverageL2 S hG d.inN d.log d.U).adjoint) := by
+  refine LinearMap.ext fun f ↦ ?_
+  rw [LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← map_smul,
+    layerAverageL2_apply, ← h.cinv_QseqStar_valL2 ha hr hF]
+  rfl
+
 /-- **The real compression of `Q G₁ Q^*` is `(a_p / a_0)⁴ Q_ℝ (G₁)_ℝ Q_ℝᵀ`** on a full sequence of
 the order `p` on the torus, at a real pair with `𝖺 = 1` whose averages are the holomorphic ones
-(`Data.AgreesWithHolomorphic`; Core `def:landau-operators`(ii), (iv)), with `a_p / a_0 = L^p`.  The
-projection in front of `Q^*` is harmless because `G₁` is a compressed inverse. -/
+(`Data.AgreesWithHolomorphic`; Core `def:landau-operators`(ii), (iv);
+`compressL2_Qseq_cinv_QseqStar`). -/
 theorem compressL2_layerCovariance (ha : d.AgreesWithHolomorphic)
     (haa : d.aa = 1) (hΩ : d.ΩD = Set.univ)
     (hr : RetainedLandauRealAt (S := S) hG Set.univ d.U d.J) :
@@ -154,20 +217,9 @@ theorem compressL2_layerCovariance (ha : d.AgreesWithHolomorphic)
         ((S.L : ℝ) ^ p) ^ 4 • (layerAverageL2 S hG d.inN d.log d.U ∘ₗ
           compressForm1L2 hG ((PairConcrete.G1 S hG d).restrictScalars ℝ) ∘ₗ
           (layerAverageL2 S hG d.inN d.log d.U).adjoint) := by
-  refine LinearMap.ext fun f ↦ ?_
-  have hF := PairConcrete.Data.G1_QseqStar_valL2_mem ha haa hΩ hr f
-  have ht := h.piF1_QseqStar_valL2 hG d.U f (PairConcrete.Data.piF1_QseqStar_valL2_mem ha hr f)
-  rw [← hΩ] at ht
-  have he : valForm1L2 hG _ (((S.L : ℝ) ^ p) ^ 4 •
-      compressForm1L2 hG ((PairConcrete.G1 S hG d).restrictScalars ℝ)
-        ((layerAverageL2 S hG d.inN d.log d.U).adjoint f)) =
-      PairConcrete.G1 S hG d (QseqStar S d.inN d.log d.U (valL2 hG _ f)) := by
-    rw [← map_smul, compressForm1L2, LinearMap.comp_apply, LinearMap.comp_apply, ← ht,
-      LinearMap.restrictScalars_apply, PairConcrete.G1, cinv_P (piF1_idem hG _)]
-    exact valForm1L2_projForm1L2_of_mem hF
-  rw [LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← map_smul,
-    layerAverageL2_apply, he]
-  rfl
+  rw [PairConcrete.layerCovariance, PairConcrete.G1, hΩ]
+  exact h.compressL2_Qseq_cinv_QseqStar ha hr
+    (PairConcrete.Data.cinv_G1_mem_retainedRealForms ha haa hΩ hr)
 
 end Lattices.SeqDom.IsFull
 
