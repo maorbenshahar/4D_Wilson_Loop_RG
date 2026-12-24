@@ -386,6 +386,7 @@ public import CoreLean.WilsonLoop.Core.DataActionFixedChart
 public import CoreLean.WilsonLoop.Core.DataActionGradient
 public import CoreLean.WilsonLoop.Core.DataActionPlaquettes
 public import CoreLean.WilsonLoop.Core.DataActionPureGauge
+public import CoreLean.WilsonLoop.Core.DataActionRows
 public import CoreLean.WilsonLoop.Core.DataActionSupport
 public import CoreLean.WilsonLoop.Core.DataBonds
 public import CoreLean.WilsonLoop.Core.DataGauge
@@ -1730,6 +1731,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimate
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesMatrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Strong
