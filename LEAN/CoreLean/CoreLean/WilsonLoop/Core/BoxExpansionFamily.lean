@@ -190,7 +190,7 @@ extension": "`B₈ M^{16} ε'`, `M⁵ R_n ε'` being small for small couplings")
 `prop:free-data` at `5 ε₁` and of the continuation of the background, the bound `κ` of
 `lem:free-hessian`, the bound `ε₂` for the functions of the exponent, and those of the exponent of
 the background and of the size of the base, in terms of the radius `q` of the polydisc. -/
-private structure RadiusConditions (M R ε₁ c₉ B₈ κ ε₂ q A : ℝ) : Prop where
+structure BoxRadiusConditions (M R ε₁ c₉ B₈ κ ε₂ q A : ℝ) : Prop where
   pow_sixteen_le : B₈ * M ^ 16 * (5 * ε₁) ≤ c₉
   pow_five_le : M ^ 5 * R * (5 * ε₁) ≤ c₉
   pow_seven_le : 512 * 801 * (B₈ * M ^ 7 * ε₁) ≤ 1
@@ -200,10 +200,10 @@ private structure RadiusConditions (M R ε₁ c₉ B₈ κ ε₂ q A : ℝ) : Pr
   size_le : A * M ^ 7 * ε₁ ≤ q / 2
 
 /-- One bound gives all conditions on the radius. -/
-private theorem RadiusConditions.of_mul_le {M R ε₁ c₉ B₈ κ ε₂ q A : ℝ} (hM : 1 ≤ M) (hR : 1 ≤ R)
+theorem BoxRadiusConditions.of_mul_le {M R ε₁ c₉ B₈ κ ε₂ q A : ℝ} (hM : 1 ≤ M) (hR : 1 ≤ R)
     (hε₁ : 0 ≤ ε₁) (hB₈ : 1 ≤ B₈) (hA : 0 ≤ A) (hq : q ≤ 1)
     (h : (512 * 801 * B₈ + A) * M ^ 16 * (R * ε₁) ≤ min (min c₉ κ) (min ε₂ (q / 2))) :
-    RadiusConditions M R ε₁ c₉ B₈ κ ε₂ q A := by
+    BoxRadiusConditions M R ε₁ c₉ B₈ κ ε₂ q A := by
   obtain ⟨⟨h₁, h₂⟩, h₃, h₄⟩ := (le_min_iff.1 h).imp le_min_iff.1 le_min_iff.1
   have hsR {c : ℝ} (j : ℕ) (hc₀ : 0 ≤ c) (hc : c ≤ 512 * 801 * B₈ + A) (hj : j ≤ 16) :
       c * M ^ j * (R * ε₁) ≤ (512 * 801 * B₈ + A) * M ^ 16 * (R * ε₁) :=
@@ -306,7 +306,7 @@ theorem MinimiserConstants.eventually_exists_box_expansionFamily {r : ℝ} [Conn
         exacts [hD _, le_add_of_nonneg_right hα₁.le]
   have hB₈' := hd.one_le
   have hq32 : q₀ ≤ 1 / 32 := min_le_right _ _
-  have hnum : RadiusConditions S.M (S.R n) ε₁ c₉ B₈ κq (min ε₂ ε₃) q₀ A :=
+  have hnum : BoxRadiusConditions S.M (S.R n) ε₁ c₉ B₈ κq (min ε₂ ε₃) q₀ A :=
       .of_mul_le hM' hR hε₁₀.le hB₈' hA.le (hq32.trans (by norm_num)) (by
       refine le_of_eq_of_le ?_ hZ
       rw [hε₁]
