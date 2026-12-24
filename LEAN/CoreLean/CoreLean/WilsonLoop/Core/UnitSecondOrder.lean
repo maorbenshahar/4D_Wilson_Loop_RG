@@ -14,7 +14,8 @@ bonds (Core `def:unit-average`(ii)).  This file states its locality and its real
 
 ## Main definitions
 
-* `unitSecondOrderL2`: `h C̃^{(2)}` as a bilinear map of the `𝔤`-valued `1`-forms.
+* `unitSecondOrderL2`: `h C̃^{(2)}`, projected to `𝔤`, as a bilinear map of the `𝔤`-valued
+  `1`-forms.
 
 ## Main statements
 
@@ -44,6 +45,17 @@ variable {N : ℕ} {r : ℝ} {L m m' : ℕ} [NeZero (L * m)] [NeZero (L * m')]
 /-! ### Locality -/
 
 section Locality
+
+/-- The sites at integer displacements from the image of a displaced site of the coarse lattice are
+those from the image of the site itself: `L (x + k) + v = L x + (L k + v)`. -/
+theorem scaleSite_ofs [NeZero m] (x : Site m) (k v : Fin 4 → ℤ) :
+    ofs (scaleSite L (ofs x k)) v = ofs (scaleSite L x) fun σ ↦ L * k σ + v σ := by
+  have h : scaleSite L (ofs x k) = ofs (scaleSite L x) fun σ ↦ L * k σ := by
+    change scaleSite L (x + _) = scaleSite L x + _
+    rw [scaleSite_add]
+    exact congrArg _ (scaleSite_intCast L k)
+  rw [h, ofs_ofs]
+  rfl
 
 /-- **`C̃` is one function of the configuration and the form on the box of a bond** (Core
 `def:unit-average`(i), `prop:relative-average`(viii)). -/
@@ -88,11 +100,7 @@ theorem unitCentralBond_ofs (μ : Fin 4) (y : Site m) (k : Fin 4 → ℤ) :
   have e := unitCentralBond_snd_add_nsmul (L := L) (μ, ofs y k) 0
   rw [zero_smul, add_zero, add_zero] at e
   refine Prod.ext rfl (e.trans ?_)
-  have hs : scaleSite L (ofs y k) = ofs (scaleSite L y) fun σ ↦ L * k σ := by
-    change scaleSite L (y + _) = scaleSite L y + _
-    rw [scaleSite_add]
-    exact congrArg _ (scaleSite_intCast L k)
-  rw [hs, ofs_ofs]
+  rw [scaleSite_ofs]
   refine congrArg _ (funext fun σ ↦ ?_)
   simp [Pi.single_apply]
 
@@ -125,14 +133,6 @@ theorem unitH_unitC2Bilin_apply_eq_of_agree (hL : Odd L) (hm : 4 < m) (hm' : 4 <
       rw [abs_le] at h1 h2 ⊢
       push_cast at h2 ⊢
       constructor <;> linarith
-    have hs {l : ℕ} [NeZero l] [NeZero (L * l)] (x : Site l) (v : Fin 4 → ℤ) :
-        ofs (scaleSite L (ofs x k)) v = ofs (scaleSite L x) fun σ ↦ L * k σ + v σ := by
-      have : scaleSite L (ofs x k) = ofs (scaleSite L x) fun σ ↦ L * k σ := by
-        change scaleSite L (x + _) = scaleSite L x + _
-        rw [scaleSite_add]
-        exact congrArg _ (scaleSite_intCast L k)
-      rw [this, ofs_ofs]
-      rfl
     have hc := unitH_apply_unitCentralBond (r := r) (V := V) hL
       (Finset.mem_univ (μ, ofs y k)) (unitC2Bilin r L V B₁ B₂)
     have hc' := unitH_apply_unitCentralBond (r := r) (V := V') hL
@@ -141,15 +141,15 @@ theorem unitH_unitC2Bilin_apply_eq_of_agree (hL : Odd L) (hm : 4 < m) (hm' : 4 <
     refine hc'.trans (Eq.trans ?_ hc.symm)
     have hV' (v : Fin 4 → ℤ) (hv : ∀ i, |v i| ≤ ((2 * L : ℕ) : ℤ)) (ν : Fin 4) :
         V' ν (ofs (scaleSite L (ofs y' k)) v) = V ν (ofs (scaleSite L (ofs y k)) v) := by
-      rw [hs, hs]; exact hV _ (hb hv) ν
+      rw [scaleSite_ofs, scaleSite_ofs]; exact hV _ (hb hv) ν
     rw [unitQc_eq_of_forall_inR (c := (μ, ofs y' k)) (c' := (μ, ofs y k)) (V' := V) hL (by omega)
       (by omega) rfl fun v hv ν ↦ hV' v (fun i ↦ by
         have := hv i; have := hL.pos; rw [abs_le]; omega) ν]
     refine congrArg _ (unitC2Bilin_apply_eq_of_agree hL hm hm' μ hV' ?_ ?_)
     · intro v hv ν
-      rw [hs, hs]; exact h₁ _ (hb hv) ν
+      rw [scaleSite_ofs, scaleSite_ofs]; exact h₁ _ (hb hv) ν
     · intro v hv ν
-      rw [hs, hs]; exact h₂ _ (hb hv) ν
+      rw [scaleSite_ofs, scaleSite_ofs]; exact h₂ _ (hb hv) ν
   · have h0 {l : ℕ} [NeZero l] [NeZero (L * l)] (x : Site l) (c : Fin 4 × Site l) :
         unitCentralBond L c ≠ (μ, ofs (scaleSite L x) o) :=
       fun hc ↦ h ((exists_unitCentralBond_eq_iff μ x o).1 ⟨c, hc⟩)
@@ -208,7 +208,13 @@ theorem unitC2Bilin_one_apply_mem_lie (hr : G.IsLogRadius r) (hL : Odd L) (hm : 
 
 variable (r L V) in
 /-- **The second-order part `h C̃^{(2)}` of the average of the unit lattice, lifted to the central
-bonds**, on the `𝔤`-valued `1`-forms (Core `def:unit-average`(i), (ii), `eq:unit-form`). -/
+bonds**, on the `𝔤`-valued `1`-forms (Core `def:unit-average`(i), (ii), `eq:unit-form`).
+
+The values are projected to `𝔤` at every bond (`LieSpace.projForm1L2`), so that at a configuration
+which is not real the part of `h C̃^{(2)}` outside `𝔤` is dropped.  Where the average is real, `h`
+and `C̃^{(2)}` preserve `𝔤` (`IsRealUnitAverage.unitH_apply_mem_lie`, and `unitC2Bilin_apply_mem`
+with Core `lem:unit-average-bond`(iv)) and the projection is the identity: at the trivial
+configuration this is `valForm1L2_unitSecondOrderL2_one`. -/
 def unitSecondOrderL2 :
     LieSpace.L2 hG (Fin 4 × Site (L * m)) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site (L * m)) →ₗ[ℝ]
       LieSpace.L2 hG (Fin 4 × Site (L * m)) :=

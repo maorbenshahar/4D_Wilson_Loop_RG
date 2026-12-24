@@ -18,7 +18,7 @@ holds for arbitrary configurations `U`, also where the logarithm of the group me
 
 ## References
 
-Core `def:landau-operators`(ii) (`𝖢^{(2)}`), `def:relative-average-order`,
+Core `def:landau-operators`(iii) (`𝖢^{(2)}`), `def:relative-average-order`,
 `prop:relative-average-order`(i).
 -/
 
@@ -73,7 +73,7 @@ theorem fderiv_fderiv_eq_of_agree {H : Type*} [NormedAddCommGroup H] [NormedSpac
 
 /-- **The second derivatives at `0` of the dimensionless forms `B^{(l)}` agree** for configurations
 and pairs of `1`-forms which agree on the fine boxes of the radius `radL_l R` (Core
-`def:landau-operators`(ii), `prop:relative-average-order`(i)), at the points of the box of the
+`def:landau-operators`(iii), `prop:relative-average-order`(i)), at the points of the box of the
 radius `R` of the level (`Bseq_agree`). -/
 theorem fderiv_fderiv_Bseq_agree (hh : ℕ) {m k m' k' : ℕ}
     (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
