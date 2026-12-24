@@ -59,11 +59,6 @@ region is formed as a component of `Z_m` of the second class, which is free
 def IsolatedRelics : Prop :=
   ∀ r ∈ ℓ.relics, DistGE (C.M * C.R r.1 * C.L ^ r.1) r.2 (ℓ.Z r.1 \ r.2)
 
-variable (ℓ) in
-/-- A relic region lies in the region of large fields of its scale. -/
-theorem relic_subset_Z {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics) : r.2 ⊆ ℓ.Z r.1 :=
-  fun _ hx ↦ mem_compl.2 (disjoint_left.1 (ℓ.relic_disjoint_Λ r hr) hx)
-
 /-- A step keeps isolated relic regions isolated: it adds no relic region and keeps the regions
 `Z_m`, `m ≤ n`. -/
 theorem step_isolatedRelics {hk : n < C.k} (σ : ℓ.StepChoice hk)
