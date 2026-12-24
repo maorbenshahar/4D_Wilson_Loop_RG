@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.RestrictScalars
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
@@ -6,16 +7,18 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Invertible continuous linear maps: restriction of scalars and finite dimension
 
 The restriction of scalars of an invertible continuous linear map is invertible, with the
-restriction of the inverse as inverse, and an invertible endomorphism of a finite-dimensional space
-is invertible as a continuous linear map.  So a unit of the algebra of the complex endomorphisms
-gives an invertible continuous real linear map, to which the calculus over `ℝ` applies.
+restriction of the inverse as inverse, and an endomorphism of a finite-dimensional space is
+invertible as a continuous linear map if and only if it is a unit, with the same inverse.  So a
+unit of the algebra of the complex endomorphisms gives an invertible continuous real linear map, to
+which the calculus over `ℝ` applies.
 
 ## Main statements
 
 * `ContinuousLinearMap.IsInvertible.restrictScalars`,
   `ContinuousLinearMap.IsInvertible.inverse_restrictScalars`: the restriction of scalars.
-* `IsUnit.isInvertible_toContinuousLinearMap`, `IsUnit.inverse_toContinuousLinearMap`: the
-  endomorphisms of a finite-dimensional space.
+* `LinearMap.isInvertible_toContinuousLinearMap_iff`,
+  `LinearMap.toContinuousLinearMap_ringInverse_eq_inverse`: the endomorphisms of a
+  finite-dimensional space.
 -/
 
 namespace ContinuousLinearMap
@@ -42,22 +45,26 @@ end ContinuousLinearMap
 
 section FiniteDimensional
 
+namespace LinearMap
+
 variable {𝕜 V : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [NormedAddCommGroup V]
-  [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V] {f : Module.End 𝕜 V}
+  [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
 
-/-- An invertible endomorphism of a finite-dimensional space is invertible as a continuous linear
-map (`ContinuousLinearMap.isInvertible_iff_isUnit`). -/
-theorem IsUnit.isInvertible_toContinuousLinearMap (hf : IsUnit f) :
-    (LinearMap.toContinuousLinearMap f).IsInvertible :=
-  (hf.map (Module.End.toContinuousLinearMap V)).isInvertible
+/-- An endomorphism of a finite-dimensional space is invertible as a continuous linear map if and
+only if it is a unit (`ContinuousLinearMap.isInvertible_iff_isUnit`). -/
+theorem isInvertible_toContinuousLinearMap_iff {f : Module.End 𝕜 V} :
+    (toContinuousLinearMap f).IsInvertible ↔ IsUnit f :=
+  ContinuousLinearMap.isInvertible_iff_isUnit.trans
+    (isUnit_map_iff (Module.End.toContinuousLinearMap V) f)
 
-/-- The inverse of an invertible endomorphism of a finite-dimensional space as a continuous linear
-map is that of the endomorphism. -/
-theorem IsUnit.inverse_toContinuousLinearMap (hf : IsUnit f) :
-    (LinearMap.toContinuousLinearMap f).inverse =
-      LinearMap.toContinuousLinearMap (Ring.inverse f) :=
-  ContinuousLinearMap.inverse_eq
-    (ContinuousLinearMap.ext (LinearMap.congr_fun (Ring.mul_inverse_cancel f hf)))
-    (ContinuousLinearMap.ext (LinearMap.congr_fun (Ring.inverse_mul_cancel f hf)))
+alias ⟨_, isInvertible_toContinuousLinearMap⟩ := isInvertible_toContinuousLinearMap_iff
+
+/-- The inverse of an endomorphism of a finite-dimensional space, `0` if there is none, does not
+depend on the form in which the endomorphism is given. -/
+theorem toContinuousLinearMap_ringInverse_eq_inverse (f : Module.End 𝕜 V) :
+    toContinuousLinearMap (Ring.inverse f) = (toContinuousLinearMap f).inverse := by
+  rw [toContinuousLinearMap_ringInverse, ContinuousLinearMap.ringInverse_eq_inverse]
+
+end LinearMap
 
 end FiniteDimensional

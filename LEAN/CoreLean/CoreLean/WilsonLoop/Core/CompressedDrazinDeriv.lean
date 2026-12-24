@@ -168,13 +168,13 @@ theorem realClm_apply (f : V →ₗ[ℂ] W) (v : V) : realClm f v = f v :=
 
 /-- A unit of the complex endomorphisms is invertible as a continuous real linear map. -/
 theorem isInvertible_realClm {f : Module.End ℂ V} (hf : IsUnit f) : (realClm f).IsInvertible :=
-  hf.isInvertible_toContinuousLinearMap.restrictScalars ℝ
+  (LinearMap.isInvertible_toContinuousLinearMap hf).restrictScalars ℝ
 
 /-- The inverse of a unit of the complex endomorphisms as a continuous real linear map. -/
 theorem inverse_realClm {f : Module.End ℂ V} (hf : IsUnit f) :
     (realClm f).inverse = realClm (Ring.inverse f) := by
-  rw [realClm, hf.isInvertible_toContinuousLinearMap.inverse_restrictScalars ℝ,
-    hf.inverse_toContinuousLinearMap, realClm]
+  rw [realClm, (LinearMap.isInvertible_toContinuousLinearMap hf).inverse_restrictScalars ℝ,
+    ← LinearMap.toContinuousLinearMap_ringInverse_eq_inverse, realClm]
 
 variable {P T₀ : Module.End ℂ V} {PF : Module.End ℂ W} {Q : V →ₗ[ℂ] W} {Qs : W →ₗ[ℂ] V}
   (hP : ∀ x, P (P x) = P x)
