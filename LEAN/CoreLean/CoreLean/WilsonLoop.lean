@@ -2017,6 +2017,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Congruen
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverseDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimiserNorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
@@ -2193,6 +2194,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormBlock
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCoercive
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConj
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormConjMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormDual
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
@@ -2352,6 +2354,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchu
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreNorm
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreSubtype
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
@@ -2368,6 +2371,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTr
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationBlockFormInverse
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationConj
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ComplexificationTranslation
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ConstrainedMinimiser
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
