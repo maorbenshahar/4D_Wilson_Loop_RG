@@ -306,6 +306,7 @@ import CoreLean.WilsonLoop.Core.DensityAxialBackground
 import CoreLean.WilsonLoop.Core.DensityComplexIntegral
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.DensityExponentBound
+import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.DensityStep
 import CoreLean.WilsonLoop.Core.DensityStepConstruction
 import CoreLean.WilsonLoop.Core.DerivedCondition
@@ -375,6 +376,7 @@ import CoreLean.WilsonLoop.Core.FluctCoordRadius
 import CoreLean.WilsonLoop.Core.FluctuationActivities
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.FluctuationConstants
+import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
@@ -488,6 +490,8 @@ import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 import CoreLean.WilsonLoop.Core.LabelComponents
 import CoreLean.WilsonLoop.Core.LabelCutoff
+import CoreLean.WilsonLoop.Core.LabelGaugeCut
+import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 import CoreLean.WilsonLoop.Core.LabelShift
 import CoreLean.WilsonLoop.Core.LabelValue
@@ -914,6 +918,7 @@ import CoreLean.WilsonLoop.Core.SecondDiffClass.ContDiff
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+import CoreLean.WilsonLoop.Core.SeparatedLabels
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SeqDomComparison
 import CoreLean.WilsonLoop.Core.SeqDomDilation
@@ -1073,6 +1078,7 @@ import CoreLean.WilsonLoop.Core.StepTermIdentity
 import CoreLean.WilsonLoop.Core.StepTermIndex
 import CoreLean.WilsonLoop.Core.StepTermIntegrable
 import CoreLean.WilsonLoop.Core.StepTermIntegrand
+import CoreLean.WilsonLoop.Core.StepTermLintegral
 import CoreLean.WilsonLoop.Core.StepTermMonotone
 import CoreLean.WilsonLoop.Core.StepTermSum
 import CoreLean.WilsonLoop.Core.StepTests
@@ -1665,6 +1671,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.NormedSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -1968,6 +1975,7 @@ import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 import CoreLean.WilsonLoop.Proof.RunDataExist
 import CoreLean.WilsonLoop.Proof.RunFamily
+import CoreLean.WilsonLoop.Proof.RunLabels
 import CoreLean.WilsonLoop.Proof.RunNumbers
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
