@@ -11,9 +11,13 @@ public import CoreLean.WilsonLoop.Core.HessianDifference
 public import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 public import CoreLean.WilsonLoop.Core.LandauLiftKernel
 public import CoreLean.WilsonLoop.Core.LevelLandauFactors
+public import CoreLean.WilsonLoop.Core.OneLoopCoerciveIntegrand
 public import CoreLean.WilsonLoop.Core.OneLoopFibreShift
+public import CoreLean.WilsonLoop.Core.OneLoopJetLandau
+public import CoreLean.WilsonLoop.Core.OneLoopMixedJetZero
 public import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
+public import CoreLean.WilsonLoop.Core.RegularGaugeParameterReal
 public import CoreLean.WilsonLoop.Core.SecondOrderReal
 public import CoreLean.WilsonLoop.Core.UnitSecondOrder
 public import CoreLean.WilsonLoop.Core.WindowLoopIntegrand
@@ -134,6 +138,15 @@ theorem exists_oneLoopFibreSymbol_windowVertexTrace [ConnectedSpace G.carrier]
   have _ := @exists_eventually_norm_bondCurvature_fderiv_landauLift_le
   have _ := @exists_eventually_sum_norm_fderiv_landauLift_single_le
   have _ := @exists_eventually_sum_norm_bondCurvature_fderiv_landauLift_single_le
+  -- (d) The degrees and the uniform bounds from the construction of the operators, without their
+  -- symbols. The operator of the step is a family of the background and the current: its propagator,
+  -- minimiser and gauge parameters to the first order in the background, and the products with the
+  -- brackets with the current, which vanish at the current `0`.
+  have _ := @IsOneLoopLandauData.minimiser_jet.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsOneLoopGaugeData.gaugeParameter_jet.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @ContinuousLinearMap.hasFDerivAt_regPinv.{0, 0, 0}
+  have _ := @regularGaugeParameter_one
+  have _ := @IsOneLoopMixedJet.comp_of_nonneg_or_apply_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- Trace products on Bloch fibres.
   have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
   sorry
@@ -169,6 +182,10 @@ theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [Connecte
   -- The symbol of the integrand from the vertex symbols of the family, analytic and covariant.
   have _ := @isTorusSymbolAlong_blochFibreIntegrand.{0, 0, 0, 0, 0, 0}
   have _ := @analyticAt_windowLoopFamily
+  -- (d) The degrees and the uniform bounds of the integrand from those of the family, without its
+  -- symbols, by the lower bound of the operator at the current `0`.
+  have _ := @IsOneLoopVertexFamily.exists_oneLoopFibreSymbol_blochFibreIntegrand_of_coercive.{0, 0,
+    0, 0, 0, 0}
   -- The operators of the family at `U = 1` on the `𝔤`-valued forms: the regular gauge parameter is
   -- the gauge parameter, `G₁` is the inverse of a real operator, and `𝖢^{(2)}(1)` is real.
   have _ := @levelRegularGamma_eq_levelStepGamma

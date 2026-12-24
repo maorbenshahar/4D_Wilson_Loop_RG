@@ -132,14 +132,22 @@ variable {F F₁ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) × (Fin 4 �
     PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y' a ↦ E₀'}
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The bounds hold with any larger constant. -/
 theorem mono (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M) (hM : M ≤ M') :
     IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M' :=
   fun μ ν ↦ (h μ ν).imp fun _ h ↦ ⟨h.1.mono hM, h.2⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The bounds hold with any larger cost of an insertion. -/
 theorem mono_degree (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M) (hκ : κ ≤ κ') :
     IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ' M :=
   fun μ ν ↦ (h μ ν).imp fun _ h ↦ ⟨h.1.mono_degree hκ, h.2⟩
+
+omit [FiniteDimensional ℝ E₀'] in
+/-- The mixed jet depends on the family only through its values. -/
+theorem congr (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M)
+    (hF : ∀ a q p, F a q p = F₁ a q p) : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F₁ w κ M :=
+  (funext fun a ↦ funext fun q ↦ funext (hF a q) : F = F₁) ▸ h
 
 omit [FiniteDimensional ℝ E₀'] in
 /-- The mixed jet depends on the germ of the family at `0` only. -/
@@ -157,6 +165,7 @@ theorem congr_of_eventuallyEq (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w
     (ha q)
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- **The mixed jet of a sum**: the constants add. -/
 theorem add (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M)
     (h₁ : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F₁ w κ M') :
     IsOneLoopMixedJet l c c' e₀ e₀' ρ σ (fun a q p ↦ F a q p + F₁ a q p) w κ (M + M') :=
@@ -166,6 +175,7 @@ theorem add (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M)
   exact ⟨_, hA.add hA₁, (hd.and hd₁).mono fun a ha q ↦ (ha.1 q).add (ha.2 q)⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The mixed jet of a real multiple of a family. -/
 theorem const_smul (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M) (r : ℝ) :
     IsOneLoopMixedJet l c c' e₀ e₀' ρ σ (fun a q p ↦ r • F a q p) w κ (|r| * M) := fun μ ν ↦ by
   obtain ⟨A, hA, hd⟩ := h μ ν
@@ -173,12 +183,14 @@ theorem const_smul (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M) (r :
     (ha q).comp_contDiffAt (contDiff_const_smul r).contDiffAt⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The mixed jet of the negative of a family. -/
 theorem neg (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M) :
     IsOneLoopMixedJet l c c' e₀ e₀' ρ σ (fun a q p ↦ -F a q p) w κ M := fun μ ν ↦ by
   obtain ⟨A, hA, hd⟩ := h μ ν
   exact ⟨_, hA.neg, hd.mono fun a ha q ↦ (ha q).comp_contDiffAt contDiff_neg.contDiffAt⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The mixed jet of a difference: the constants add. -/
 theorem sub (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ M)
     (h₁ : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F₁ w κ M') :
     IsOneLoopMixedJet l c c' e₀ e₀' ρ σ (fun a q p ↦ F a q p - F₁ a q p) w κ (M + M') := by
@@ -214,8 +226,7 @@ theorem ringInverse_of_coercive [l.NeBot] (hK : Tendsto K l atTop)
     (h : IsOneLoopMixedJet l c c e₀ e₀ ρ ρ F 0 κ M) (hγ : 0 < γ)
     (hc : ∀ᶠ a in l, ∀ q f, γ * ‖f‖ ^ 2 ≤ ⟪f, F a q 0 f⟫_ℝ) :
     IsOneLoopMixedJet l c c e₀ e₀ ρ ρ (fun a q p ↦ Ring.inverse (F a q p)) 0 κ
-      (coerciveInverseConst γ M + 4 * coerciveInverseConst γ M ^ 2 * M +
-        16 * coerciveInverseConst γ M ^ 3 * M ^ 2) := fun μ ν ↦ by
+      (coerciveInverseJetConst γ M) := fun μ ν ↦ by
   obtain ⟨A, hA, hd⟩ := h μ ν
   have h0 : ∀ᶠ a in l, ∀ q, F a q 0 = A a q 0 := hd.mono fun a ha q ↦ by
     simpa [Prod.mk_zero_zero] using (ha q).apply_zero
