@@ -8,6 +8,9 @@ public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
+public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
+public import CoreLean.WilsonLoop.Core.ROperationTestBound
+public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.RunLabels
 public import CoreLean.WilsonLoop.Proof.TermHistories
@@ -430,6 +433,11 @@ theorem exists_isRunInvariant_historyForm (hR : S.IsRunData 𝔇) (hop : S.IsOpe
   have _ := @Label.rBoxDensity_gauge
   have _ := @Label.IsSmallOld.operationAverageProduct_gauge
   have _ := @Label.IsSmallOld.operationGaugeProduct_gauge_of_rLabel
+  -- So the integrand of the new term of an operation is invariant under the group of its label, at
+  -- almost every field for each transformation, if that of the old term is and is integrable.
+  -- The same holds for the integrand times the carried factor.
+  have _ := @DensityTerm.ComponentForm.GaugeAction.IsAEInvariant.integrand_rCoreTerm
+  have _ := @DensityTerm.ComponentForm.GaugeAction.IsAEInvariant.integrand_mul_rCarried
   sorry
 
 /-- **`Φ` is invariant on the fibres under the gauge transformations of the step** (Core, the proof
