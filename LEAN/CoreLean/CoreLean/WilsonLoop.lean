@@ -1268,6 +1268,7 @@ public import CoreLean.WilsonLoop.Core.StepHessianBridge
 public import CoreLean.WilsonLoop.Core.StepIdentity
 public import CoreLean.WilsonLoop.Core.StepIdentityProof
 public import CoreLean.WilsonLoop.Core.StepInnerGaussian
+public import CoreLean.WilsonLoop.Core.StepInnerHistory
 public import CoreLean.WilsonLoop.Core.StepInnerIntegral
 public import CoreLean.WilsonLoop.Core.StepInnerOuter
 public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
