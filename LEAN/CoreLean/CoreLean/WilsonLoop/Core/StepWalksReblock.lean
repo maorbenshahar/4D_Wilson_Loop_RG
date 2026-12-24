@@ -212,8 +212,9 @@ theorem IsSecondEntryWalks.exists_of_reblock {B δ : ℝ} (hwm : mw ≤ m)
         fun _ _ ↦ hF.isPairFunction, fun _ _ ↦ continuousOn_const⟩, fun _ _ Φ hΦ σ hσ ↦ ?_⟩
       have e J := gammaS_retainedBaseReblock hG S n hm hCm Set.univ Φ.U J σ Sb
       exact ⟨_, congrArg₂ (· - ·) (e Φ.J) (e 0), hF.isExpansion Φ hΦ σ hσ⟩) hD
-  refine ⟨F.eval 0, ⟨hF.isDataFamilyOn 0 rfl, hF.isPairFunction 0 rfl, fun Φ hΦ σ hσ ↦ ?_⟩⟩
-  obtain ⟨_, rfl, hX⟩ := hexp 0 rfl Φ hΦ σ hσ
+  have h0 : (0 : ℝ) ∈ ({0} : Set ℝ) := Set.mem_singleton 0
+  refine ⟨F.eval 0, ⟨hF.isDataFamilyOn 0 h0, hF.isPairFunction 0 h0, fun Φ hΦ σ hσ ↦ ?_⟩⟩
+  obtain ⟨_, rfl, hX⟩ := hexp 0 h0 Φ hΦ σ hσ
   exact hX
 
 /-- **The families of the shifted resolvents from a smaller block size of the sequence of the
