@@ -208,6 +208,7 @@ public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 public import CoreLean.WilsonLoop.Core.BoxGradientLower
 public import CoreLean.WilsonLoop.Core.BoxHessianBounds
+public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxMinimiserFamily
 public import CoreLean.WilsonLoop.Core.BoxNormaliserChart

@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 public import CoreLean.WilsonLoop.Core.BoxBoundaryGradient
 public import CoreLean.WilsonLoop.Core.BoxChartData
@@ -8,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.BoxChartDefined
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 public import CoreLean.WilsonLoop.Core.BoxHessianBounds
+public import CoreLean.WilsonLoop.Core.BoxHessianPureGauge
 public import CoreLean.WilsonLoop.Core.BoxIntegralSmallness
 public import CoreLean.WilsonLoop.Core.BoxMinimiserFamily
 public import CoreLean.WilsonLoop.Core.BoxSlice
@@ -436,6 +436,8 @@ theorem box_chart_integral {r : ℝ} [ConnectedSpace G.carrier] (hr : G.IsLogRad
   have _ := @sub_le_mul_sq_of_abs_le
   -- Take M = 2 C_G D r⋆ for the cubic remainder R₃ on the half ball.
   have _ := @AnalyticOnNhd.norm_taylor_remainder_two_le_of_ball.{0, 0}
+  -- 𝖰₀(δ) ≥ (4ℓ⁵)⁻¹ ‖δ‖₂² at a pure gauge, for δ = 0 on G_r with its joining bond.
+  have _ := @MinimiserConstants.exists_eventually_box_hessian_pure_gauge
   -- For the linear term of η_E, take C = 1 and δ = 3 δ₂ M to get exp(-3 δ₂ M R_n) ≤ ε_n.
   have _ := @AdmissibleConstants.exists_box_background_conditions
   -- The number of the free bonds is at most 5ℓ⁴, ℓ = 1600 M.
