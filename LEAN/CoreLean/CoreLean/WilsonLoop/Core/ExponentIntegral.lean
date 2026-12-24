@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ExponentSplitting
 public import CoreLean.WilsonLoop.Core.PolarisationDictionary
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 public import CoreLean.WilsonLoop.ForMathlib.Probability.NearGaussianIntegralPi
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceGaussian
@@ -18,18 +19,21 @@ nearly Gaussian, with the form `H₂ = D²F(0)`.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.secondOrderForm`: `Re D²F(0)[δ, δ]` as a quadratic form on real fields.
+* `CoreLean.WilsonLoop.complexSecondOrderForm`: `D²F(0)[δ, δ']` as a complex form on real fields.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.IsExponentSplitting.abs_neg_re_div_add_secondOrderForm_le`: the linear and
-  the cubic term of `η_E`.
+* `CoreLean.WilsonLoop.IsExponentSplitting.norm_neg_div_add_complexSecondOrderForm_le`: the linear
+  and the cubic term of `η_E`; `IsExponentSplitting.abs_neg_re_div_add_secondOrderForm_le` is its
+  real part.
 * `CoreLean.WilsonLoop.IsExponentSplitting.integral_pos_and_abs_log_le`: the integral is positive,
   and its logarithm is at most `½ d D (log 2π + max{|log κ''|, |log C_H|}) + 1`.
 
 ## Implementation notes
 
 * The real fields are functions `ι → V`, with a real linear map `j : V → E` in the place of the
-  inclusion `𝔤 → 𝔤^c`.  The exponent is real there, so that only the real part of `D²F(0)` enters.
+  inclusion `𝔤 → 𝔤^c`.  In the integral the exponent is real there, so that only the real part of
+  `D²F(0)` enters; the complex form is that of "The extension".
   The second derivative as a bilinear map is Mathlib's `bilinearIteratedFDerivTwo`.
 * The bounds of `H₂` are in the norm of `𝔤` of `def:group`(ii), those of `F` and the cut-off in the
   operator norm.
@@ -65,17 +69,39 @@ theorem secondOrderForm_apply (F : (ι → E) → ℂ) (j : V →L[ℝ] E) (δ :
       (fderiv ℂ (fderiv ℂ F) 0 (fun b ↦ j (δ b)) fun b ↦ j (δ b)).re :=
   rfl
 
+/-- **The complex form of the second order** (Core `prop:box-denominator`, "The extension"):
+`D²F(0)[δ, δ']` on the real fields `δ, δ' : ι → V`, embedded by `j`.  Its real part is the form `H₂`
+(`reForm_complexSecondOrderForm`). -/
+def complexSecondOrderForm (F : (ι → E) → ℂ) (j : V →L[ℝ] E) :
+    (ι → V) →L[ℝ] (ι → V) →L[ℝ] ℂ :=
+  ((fderiv ℂ (fderiv ℂ F) 0).bilinearRestrictScalars ℝ).bilinearComp
+    (ContinuousLinearMap.piMap fun _ ↦ j) (ContinuousLinearMap.piMap fun _ ↦ j)
+
+@[simp]
+theorem complexSecondOrderForm_apply (F : (ι → E) → ℂ) (j : V →L[ℝ] E) (δ δ' : ι → V) :
+    complexSecondOrderForm F j δ δ' =
+      fderiv ℂ (fderiv ℂ F) 0 (fun b ↦ j (δ b)) fun b ↦ j (δ' b) :=
+  rfl
+
+theorem reForm_complexSecondOrderForm (F : (ι → E) → ℂ) (j : V →L[ℝ] E) :
+    (complexSecondOrderForm F j).reForm = secondOrderForm F j :=
+  rfl
+
+theorem isSymmForm_complexSecondOrderForm {F : (ι → E) → ℂ} (hF : AnalyticAt ℂ F 0)
+    (j : V →L[ℝ] E) : (complexSecondOrderForm F j).IsSymmForm := fun _ _ ↦
+  (hF.contDiffAt (n := 2)).isSymmSndFDerivAt (by simp) _ _
+
 variable [DecidableEq ι] {Φ Ψ : (ι → E) → ℂ} {r α C_G C κ : ℝ}
 
-/-- **The linear and the cubic term of `η_E`** (Core `prop:box-denominator`, "The integral"): for a
-real field `x` with `‖x‖_∞ ≤ 2ρ` and `4gρ ≤ r`, the exponent `-F(gx)/g²` differs from `-H₂(x, x)/2`
-by at most `2 C α κ D ρ g⁻¹ + 32 C_G D (gρ)³ (g² r²)⁻¹`. -/
-theorem IsExponentSplitting.abs_neg_re_div_add_secondOrderForm_le
+/-- **The linear and the cubic term of `η_E`** (Core `prop:box-denominator`, "The integral" and "The
+extension"): for a real field `x` with `‖x‖_∞ ≤ 2ρ` and `4gρ ≤ r`, the exponent `-F(gx)/g²` differs
+from `-D²F(0)[x, x]/2` by at most `2 C α κ D ρ g⁻¹ + 32 C_G D (gρ)³ (g² r²)⁻¹`. -/
+theorem IsExponentSplitting.norm_neg_div_add_complexSecondOrderForm_le
     (h : IsExponentSplitting Φ Ψ r α C_G C κ) (hC : C * κ ≤ C_G) (hr : α + r ≤ 1)
     (j : V →L[ℝ] E) {g ρ : ℝ} (hg : 0 < g) (hρ : 0 ≤ ρ) (hgr : 4 * (g * ρ) ≤ r) {x : ι → V}
     (hx : ∀ b, ‖j (x b)‖ ≤ 2 * ρ) :
-    |-(Φ (fun b ↦ j (g • x b)) - Ψ fun b ↦ j (g • x b)).re / g ^ 2 +
-        secondOrderForm (fun B ↦ Φ B - Ψ B) j x / 2| ≤
+    ‖-(Φ (fun b ↦ j (g • x b)) - Ψ fun b ↦ j (g • x b)) / (g : ℂ) ^ 2 +
+        complexSecondOrderForm (fun B ↦ Φ B - Ψ B) j x x / 2‖ ≤
       2 * C * α * κ * Fintype.card ι * ρ / g +
         32 * C_G * Fintype.card ι * (g * ρ) ^ 3 / (g ^ 2 * r ^ 2) := by
   have hr₀ := h.radius_pos
@@ -106,27 +132,39 @@ theorem IsExponentSplitting.abs_neg_re_div_add_secondOrderForm_le
   rw [hB]
   rw [map_smul (fderiv ℂ (fderiv ℂ fun B ↦ Φ B - Ψ B) 0), smul_apply, map_smul (fderiv ℂ
     (fderiv ℂ fun B ↦ Φ B - Ψ B) 0 y)] at h₂
-  have hQ : secondOrderForm (fun B ↦ Φ B - Ψ B) j x =
-    (fderiv ℂ (fderiv ℂ fun B ↦ Φ B - Ψ B) 0 y y).re := rfl
-  rw [hQ]
+  rw [complexSecondOrderForm_apply]
+  change ‖_ + fderiv ℂ (fderiv ℂ fun B ↦ Φ B - Ψ B) 0 y y / 2‖ ≤ _
   set F := Φ ((g : ℂ) • y) - Ψ ((g : ℂ) • y)
   set T := fderiv ℂ (fun B ↦ Φ B - Ψ B) 0 ((g : ℂ) • y)
   set H := fderiv ℂ (fderiv ℂ fun B ↦ Φ B - Ψ B) 0 y y
   clear_value F T H
-  have key : -F.re / g ^ 2 + H.re / 2 =
-      -(T.re + (F - T - (2 : ℂ)⁻¹ • (g : ℂ) • (g : ℂ) • H).re) / g ^ 2 := by
-    have : ((2 : ℂ)⁻¹ • (g : ℂ) • (g : ℂ) • H).re = g ^ 2 * H.re / 2 := by
-      rw [show (2 : ℂ)⁻¹ • (g : ℂ) • (g : ℂ) • H = ((2⁻¹ * (g * g) : ℝ) : ℂ) * H by
-        push_cast; simp only [smul_eq_mul]; ring, Complex.re_ofReal_mul]
-      ring
-    rw [Complex.sub_re, Complex.sub_re, this]
+  have hg' : (g : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hg.ne'
+  have key : -F / (g : ℂ) ^ 2 + H / 2 =
+      -(T + (F - T - (2 : ℂ)⁻¹ • (g : ℂ) • (g : ℂ) • H)) / (g : ℂ) ^ 2 := by
+    simp only [smul_eq_mul]
     field_simp
     ring
-  rw [key, abs_div, abs_neg, abs_of_pos (by positivity : 0 < g ^ 2), div_le_iff₀ (by positivity)]
-  refine ((abs_add_le _ _).trans (add_le_add ((Complex.abs_re_le_norm _).trans h₁)
-    ((Complex.abs_re_le_norm _).trans h₂))).trans_eq ?_
+  rw [key, norm_div, norm_neg, norm_pow, Complex.norm_real, Real.norm_of_nonneg hg.le,
+    div_le_iff₀ (by positivity)]
+  refine (norm_add_le_of_le h₁ h₂).trans_eq ?_
   field_simp
   ring
+
+/-- **The linear and the cubic term of `η_E`** in the real case (Core `prop:box-denominator`, "The
+integral"): the real part of `IsExponentSplitting.norm_neg_div_add_complexSecondOrderForm_le`. -/
+theorem IsExponentSplitting.abs_neg_re_div_add_secondOrderForm_le
+    (h : IsExponentSplitting Φ Ψ r α C_G C κ) (hC : C * κ ≤ C_G) (hr : α + r ≤ 1)
+    (j : V →L[ℝ] E) {g ρ : ℝ} (hg : 0 < g) (hρ : 0 ≤ ρ) (hgr : 4 * (g * ρ) ≤ r) {x : ι → V}
+    (hx : ∀ b, ‖j (x b)‖ ≤ 2 * ρ) :
+    |-(Φ (fun b ↦ j (g • x b)) - Ψ fun b ↦ j (g • x b)).re / g ^ 2 +
+        secondOrderForm (fun B ↦ Φ B - Ψ B) j x / 2| ≤
+      2 * C * α * κ * Fintype.card ι * ρ / g +
+        32 * C_G * Fintype.card ι * (g * ρ) ^ 3 / (g ^ 2 * r ^ 2) := by
+  refine le_trans (le_of_eq ?_) ((Complex.abs_re_le_norm _).trans
+    (h.norm_neg_div_add_complexSecondOrderForm_le hC hr j hg hρ hgr hx))
+  rw [Complex.add_re, ← Complex.ofReal_pow, Complex.div_ofReal_re, Complex.neg_re,
+    Complex.div_ofNat_re]
+  rfl
 
 end Form
 

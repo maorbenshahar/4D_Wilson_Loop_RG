@@ -25,6 +25,7 @@ In the namespace `CoreLean.WilsonLoop.IsExponentSplitting`, with `F = Φ - Ψ`:
   `C κ ≤ C_G` and `α + r ≤ 1`.
 * `norm_fderiv_sub_zero_le`: `|DF(0)[δ]| ≤ C α κ D^{1/2} ‖δ‖₂`.
 * `norm_fderiv_fderiv_right_le`: `|D²Ψ(0)[δ, δ]| ≤ C (α + r) κ D r⁻¹ ‖δ‖₂²`.
+* `norm_fderiv_fderiv_sub_le`: `|D²F(0)[δ, δ]| ≤ (C_G + C κ) (α + r) D r⁻¹ ‖δ‖₂²`.
 * `norm_remainder_le`: the cubic remainder is at most `2 (C_G + C κ) (α + r) D r (‖B‖_∞ / r)³`, in
   the Core `4 C_G D r (‖B‖_∞ / r)³` (`norm_remainder_le_four_mul`).
 
@@ -145,6 +146,24 @@ theorem fderiv_fderiv_sub_zero :
   exact fderiv_fun_sub (h.analytic_left 0 h₀).fderiv.differentiableAt
     (h.analytic_right 0 h₀).fderiv.differentiableAt
 
+omit h in
+/-- Cauchy's estimate for the second derivative at the centre of a polydisc, on the diagonal in the
+norm `‖δ‖₂² = ∑_b ‖δ(b)‖²`, from a bound of the derivative in the direction of one bond. -/
+private theorem norm_fderiv_fderiv_diag_le {f : (ι → E) → ℂ}
+    (hf : AnalyticOnNhd ℂ f (closedBall 0 r)) (hr : 0 < r) {c : ℝ} (hc : 0 ≤ c)
+    (h : ∀ B, ‖B‖ ≤ r → ∀ b w, ‖fderiv ℂ f B (Pi.single b w)‖ ≤ c * ‖w‖) (δ : ι → E) :
+    ‖fderiv ℂ (fderiv ℂ f) 0 δ δ‖ ≤ c * Fintype.card ι / r * ∑ b, ‖δ b‖ ^ 2 := by
+  have hD := (hf.mono ball_subset_closedBall).norm_fderiv_fderiv_le_of_single hr hc
+    fun y hy ↦ h y (mem_ball_zero_iff.1 hy).le
+  have hδ : ‖δ‖ ^ 2 ≤ ∑ b, ‖δ b‖ ^ 2 := by
+    rw [← Real.le_sqrt (norm_nonneg _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
+    exact (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun b ↦ Real.le_sqrt_of_sq_le <|
+      Finset.single_le_sum (f := fun b ↦ ‖δ b‖ ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ b)
+  calc
+    _ ≤ ‖fderiv ℂ (fderiv ℂ f) 0‖ * ‖δ‖ * ‖δ‖ := ContinuousLinearMap.le_opNorm₂ _ _ _
+    _ = ‖fderiv ℂ (fderiv ℂ f) 0‖ * ‖δ‖ ^ 2 := by ring
+    _ ≤ _ := mul_le_mul hD hδ (sq_nonneg _) (by positivity)
+
 /-- **The second derivative of the boundary term is small** (Core `prop:box-denominator`, "The
 exponent"), by Cauchy's estimate from the bound of `DΨ` on the polydisc:
 `|D²Ψ(0)[δ, δ]| ≤ C (α + r) κ D r⁻¹ ‖δ‖₂²`. -/
@@ -155,18 +174,17 @@ theorem norm_fderiv_fderiv_right_le (δ : ι → E) :
   have hC := h.right_nonneg
   have hκ := h.factor_nonneg
   have hα := h.size_nonneg
-  have hD := (h.analytic_right.mono ball_subset_closedBall).norm_fderiv_fderiv_le_of_single hr
-    (C := C * (α + r) * κ) (by positivity) fun y hy b w ↦ by
-      have hy' := (mem_ball_zero_iff.1 hy).le
-      exact (h.norm_fderiv_right_le y hy' b w).trans (by gcongr)
-  have hδ : ‖δ‖ ^ 2 ≤ ∑ b, ‖δ b‖ ^ 2 := by
-    rw [← Real.le_sqrt (norm_nonneg _) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)]
-    exact (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun b ↦ Real.le_sqrt_of_sq_le <|
-      Finset.single_le_sum (f := fun b ↦ ‖δ b‖ ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ b)
-  calc
-    _ ≤ ‖fderiv ℂ (fderiv ℂ Ψ) 0‖ * ‖δ‖ * ‖δ‖ := ContinuousLinearMap.le_opNorm₂ _ _ _
-    _ = ‖fderiv ℂ (fderiv ℂ Ψ) 0‖ * ‖δ‖ ^ 2 := by ring
-    _ ≤ _ := mul_le_mul hD hδ (sq_nonneg _) (by positivity)
+  exact norm_fderiv_fderiv_diag_le h.analytic_right hr (by positivity)
+    (fun B hB b w ↦ (h.norm_fderiv_right_le B hB b w).trans (by gcongr)) δ
+
+/-- **The bound of the second derivative of the exponent** (Core `prop:box-denominator`, "The
+exponent"): `|D²F(0)[δ, δ]| ≤ (C_G + C κ) (α + r) D r⁻¹ ‖δ‖₂²`.  It is uniform in the outer field,
+and gives by Schwarz's lemma the continuity of the form in the outer field ("The extension"). -/
+theorem norm_fderiv_fderiv_sub_le (δ : ι → E) :
+    ‖fderiv ℂ (fderiv ℂ fun B ↦ Φ B - Ψ B) 0 δ δ‖ ≤
+      (C_G + C * κ) * (α + r) * Fintype.card ι / r * ∑ b, ‖δ b‖ ^ 2 :=
+  norm_fderiv_fderiv_diag_le h.analyticOnNhd_sub h.radius_pos h.gradient_nonneg
+    (fun _ hB ↦ h.norm_fderiv_sub_single_le_radius hB) δ
 
 /-- **The cubic remainder** (Core `prop:box-denominator`, "The exponent"): for `‖B‖_∞ ≤ r/2`, the
 error of the expansion of `F` to second order at `0`. -/
@@ -180,7 +198,8 @@ theorem norm_remainder_le (hB : ‖B‖ ≤ r / 2) :
       (mul_le_mul_of_nonneg_left (mem_ball_zero_iff.1 hy).le hc)) hB
   simpa only [zero_add, h.apply_zero_left, h.apply_zero_right, sub_zero] using this
 
-private theorem gradient_le (hC : C * κ ≤ C_G) (hr : α + r ≤ 1) :
+/-- The constant of the gradient on the polydisc. -/
+theorem gradient_le (hC : C * κ ≤ C_G) (hr : α + r ≤ 1) :
     (C_G + C * κ) * (α + r) ≤ 2 * C_G := by
   have := mul_nonneg h.right_nonneg h.factor_nonneg
   have := h.left_nonneg
