@@ -37,6 +37,9 @@ The group `𝒢(ℓ)` of a label of the order `n` consists of the `w : T^{(0)} �
 * `Label.blockConst_mem_gaugeGroup`, `Label.blockConst_eq_one_of_notMem_gaugeRegion`: the
   transformations `ũ` of a step lie in `𝒢(ℓ)` and are `id` on `Z'^{∼5}_n ⊇ Z_n`.
 * `Label.IsSmallOld.stageBlockGauge_mem_gaugeGroup`: so do the transformations `ũ` of the stages.
+* `Label.IsSmallOld.relic_subset_unionSites_of_mem_siteNbhd`,
+  `Label.IsSmallOld.siteNbhd_relic_subset_oldNbhd`: a relic region near a small and old component
+  lies in it, and lies in `W_h^{∼1}` with its neighbourhood if its scale is at most `h`.
 
 ## Implementation notes
 
@@ -68,6 +71,10 @@ variable {N : ℕ}
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
+
+/-- A relic region lies in the region of large fields of its scale. -/
+theorem relic_subset_Z {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics) : r.2 ⊆ ℓ.Z r.1 :=
+  fun _ hx ↦ mem_compl.2 (disjoint_left.1 (ℓ.relic_disjoint_Λ r hr) hx)
 
 /-! ### The points where a step can fix the gauge -/
 
@@ -259,8 +266,7 @@ theorem blockConst_mem_gaugeGroup
   · refine blockConst_eq_one_of_notMem_gaugeRegion hu
       (notMem_gaugeRegion_of_mem_siteNbhd le_rfl hk (siteNbhd_mono (fun y hy ↦ ?_)
         (Nat.pow_le_pow_right C.L_pos (ℓ.relic_scale r hr).2) hx))
-    exact ℓ.Z_mono (ℓ.relic_scale r hr).2
-      (mem_compl.2 fun h ↦ disjoint_left.1 (ℓ.relic_disjoint_Λ r hr) hy h)
+    exact ℓ.Z_mono (ℓ.relic_scale r hr).2 (ℓ.relic_subset_Z hr hy)
 
 end StepGauge
 
@@ -286,6 +292,43 @@ theorem notMem_gaugeRegion_of_mem_oldNbhd {i j : ℕ} (hhj : P.oldOrder n ≤ j)
       exact (mem_inter.1 h).1
     exact notMem_gaugeRegion_of_mem_siteNbhd hi.le _ (subset_siteNbhd _ _ (ℓ.Z_mono hlt hZ))
 
+/-- **A relic region within `a_m` of a point of a small and old component `X` lies in `X`**: it is
+connected and lies in `Z_n`, and `X` is farther than `a_n` from the rest of `Z_n`. -/
+theorem relic_subset_unionSites_of_mem_siteNbhd {r : ℕ × Finset (Site C.size)}
+    (hr : r ∈ ℓ.relics) {x : Site C.size} (hx : x ∈ siteNbhd r.2 (C.L ^ r.1))
+    (hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X) : r.2 ⊆ (C.pi n ℓ.ord_le).unionSites X := by
+  obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
+  have hrn := (ℓ.relic_scale r hr).2
+  have hrZ : r.2 ⊆ ℓ.Z n := (ℓ.relic_subset_Z hr).trans (ℓ.Z_mono hrn)
+  have hsep := hX.distGE_Z_sdiff
+  have h1 := (C.pow_le_r_side le_rfl ℓ.ord_le).trans_eq (CubeSystem.r_side _)
+  have hL := Nat.pow_le_pow_right C.L_pos hrn
+  have h0 : 0 < C.L ^ n := pow_pos C.L_pos n
+  refine ((ℓ.relic_box r hr).isDinfPreconnected.subset_or_disjoint_of_distGE hrZ
+    (hsep.mono (by omega) Subset.rfl Subset.rfl)).resolve_right fun hdis ↦ ?_
+  have := hsep x hxX y (mem_sdiff.2 ⟨hrZ hy, disjoint_left.1 hdis hy⟩)
+  omega
+
+/-- **The points within `a_m` of a relic region `(Y, m)`, `m ≤ h`, in a small and old component lie
+in `W_h^{∼1}`** (`lem:preparatory-geometry`): `Y ⊆ Z_h ∩ X ⊆ W_h`, and the layer of cubes of
+`𝗋_{h+1}` about `W_h` is wider than `a_h`. -/
+theorem siteNbhd_relic_subset_oldNbhd {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics)
+    (hrX : r.2 ⊆ (C.pi n ℓ.ord_le).unionSites X) (hrh : r.1 ≤ P.oldOrder n) :
+    siteNbhd r.2 (C.L ^ r.1) ⊆ ℓ.oldNbhd X (P.oldOrder n) 1 := fun x hx ↦ by
+  obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
+  have hhn := hX.oldOrder_lt
+  have hyW : y ∈ ℓ.oldNbhd X (P.oldOrder n) 0 :=
+    inter_Z_subset_oldNbhd hhn 0 (mem_inter.2 ⟨ℓ.Z_mono hrh (ℓ.relic_subset_Z hr hy), hrX hy⟩)
+  by_contra h
+  have h1 := distGE_oldNbhd (ℓ := ℓ) (X := X) hhn 0 1 y hyW x (mem_compl.2 (by simpa using h))
+  have h2 : C.L ^ (P.oldOrder n + 1) ≤
+      C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) :=
+    (C.pow_le_r_side le_rfl (hhn.trans_le ℓ.ord_le)).trans_eq (CubeSystem.r_side _)
+  have hL := Nat.pow_le_pow_right C.L_pos (hrh.trans (Nat.le_add_right _ 1))
+  have h0 : 0 < C.L ^ (P.oldOrder n + 1) := pow_pos C.L_pos _
+  rw [dinf_comm] at hxy
+  omega
+
 /-- **The transformations `ũ` of the stages of a small and old component belong to `𝒢(ℓ)`** (Core,
 the proof of `lem:stage-invariance`), if the relic regions in the component have scales at most `h`
 (`def:treated-components`(iv)): `ũ` is constant on the blocks of the scales `i ≤ j`; the blocks
@@ -310,35 +353,9 @@ theorem stageBlockGauge_mem_gaugeGroup
   by_cases hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X
   swap
   · exact hX.stageBlockGauge_eq_one_of_notMem_unionSites u hxX
-  obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
-  have hpos (m : ℕ) : C.L ^ m ≤ C.M * C.R m * C.L ^ m :=
-    Nat.le_mul_of_pos_left _ (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _))
-  have hyZ {m : ℕ} (hm : r.1 ≤ m) : r.2 ⊆ ℓ.Z m := fun z hz ↦
-    ℓ.Z_mono hm (mem_compl.2 fun h ↦ disjoint_left.1 (ℓ.relic_disjoint_Λ r hrel) hz h)
-  have hrn := (ℓ.relic_scale r hrel).2
-  have hrX : r.2 ⊆ (C.pi n ℓ.ord_le).unionSites X := by
-    -- a relic region outside the component is farther than `a_n` from it
-    have hsep := hX.distGE_Z_sdiff
-    have h1 := hpos n
-    have hL := Nat.pow_le_pow_right C.L_pos hrn
-    have h0 : 0 < C.L ^ n := pow_pos C.L_pos n
-    refine ((ℓ.relic_box r hrel).isDinfPreconnected.subset_or_disjoint_of_distGE (hyZ hrn)
-      (hsep.mono (by omega) Subset.rfl Subset.rfl)).resolve_right fun hdis ↦ ?_
-    have := hsep x hxX y (mem_sdiff.2 ⟨hyZ hrn hy, disjoint_left.1 hdis hy⟩)
-    omega
-  -- a relic region in the component lies in `W_h`, and `W_h^{∼1}` does not meet `D_j`
-  have hrh := hr r hrel hrX
+  have hrX := hX.relic_subset_unionSites_of_mem_siteNbhd hrel hx hxX
   have hhn := hX.oldOrder_lt
-  have hyW : y ∈ ℓ.oldNbhd X (P.oldOrder n) 0 :=
-    inter_Z_subset_oldNbhd hhn 0 (mem_inter.2 ⟨hyZ hrh hy, hrX hy⟩)
-  have hxW : x ∈ ℓ.oldNbhd X (P.oldOrder n) 1 := by
-    by_contra h
-    have h1 := distGE_oldNbhd (ℓ := ℓ) (X := X) hhn 0 1 y hyW x (mem_compl.2 (by simpa using h))
-    have h2 := hpos (P.oldOrder n + 1)
-    have hL := Nat.pow_le_pow_right C.L_pos (hrh.trans (Nat.le_add_right _ 1))
-    have h0 : 0 < C.L ^ (P.oldOrder n + 1) := pow_pos C.L_pos _
-    rw [dinf_comm] at hxy
-    omega
+  have hxW := hX.siteNbhd_relic_subset_oldNbhd hrel hrX (hr r hrel hrX) hx
   refine stageBlockGauge_eq_one_of_notMem_of_isUnion
     (((hX.isUnion_reducedΩ (hj.trans_le ℓ.ord_le)).of_dvd (C.cells_side_dvd_pi _)).inter
       (hX.isUnion_r.of_dvd ((Scales.cells_side_dvd_cells (hj.trans_le ℓ.ord_le) ℓ.ord_le hj).trans
