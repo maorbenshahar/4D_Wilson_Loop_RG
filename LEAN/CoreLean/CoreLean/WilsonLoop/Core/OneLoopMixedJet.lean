@@ -92,7 +92,7 @@ theorem IsOneLoopJet.isOneLoopMixedJet_fst {F : ∀ a, Site (K a) → (Fin 4 × 
   obtain ⟨A, hA, h0, hd⟩ := h
   refine ⟨_, hA.comp_componentField 1 ν, ?_⟩
   have hA2 : ∀ᶠ a in l, ∀ q, ContDiffAt ℝ 2 (A a q) 0 := hA.elim fun _ h ↦ h.1.contDiffAt
-  filter_upwards [hF, hA2, hd] with a hF hA2 hd q
+  filter_upwards [hF, hA2, hd, h0] with a hF hA2 hd h0 q
   obtain ⟨F', h₁, h₂⟩ := hd q
   set J := componentField E (Site (K a)) 1 ν
   have hc {f : (Fin 4 × Site (K a) → E) →

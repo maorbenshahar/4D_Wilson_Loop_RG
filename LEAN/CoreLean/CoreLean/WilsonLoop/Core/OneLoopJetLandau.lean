@@ -153,14 +153,11 @@ private theorem isOneLoopJet_comp_sumSquares_sub {l : Filter α}
   have hM := hG₀.nonneg
   have hle : M ≤ M + 6 * M * M := by nlinarith [mul_nonneg hM hM]
   have hle' : 6 * M * M ≤ M + 6 * M * M := by linarith
-  have hQ0 : IsOneLoopVertexFamily (E := E) l c₁ c₄ e₀ e₀ ρ₁ ρ₄ (fun a q _ ↦ Q a q 0) 0 0 M := by
-    obtain ⟨A, hA, h0, -⟩ := id hQ
-    exact hA.apply_zero.congr fun a q _ ↦ (h0 a q).symm
   have hGC := hCG.adjoint.congr (B := fun a q _ ↦ G a q ∘L adjoint (C a q 0)) fun a q _ ↦ by
     rw [adjoint_comp, hG']
   have hGT := hTG.adjoint.congr (B := fun a q _ ↦ G a q ∘L adjoint (T a q 0)) fun a q _ ↦ by
     rw [adjoint_comp, hG']
-  have hGQ := (hG₀.comp hQ0.adjoint le_rfl le_rfl (add_zero 0)).mono hle'
+  have hGQ := (hG₀.comp hQ.apply_zero.adjoint le_rfl le_rfl (add_zero 0)).mono hle'
   have hG₁ := hG₀.mono hle
   have h₁ := IsOneLoopJet.comp_square_sub (w := 0) hG₁ hG₁ (hGC.mono hle) (hGC.mono hle) hC le_rfl
     le_rfl le_rfl le_rfl (by simp) (by simp)
@@ -208,14 +205,14 @@ theorem isOneLoopJet_ringInverse_sumSquares {l : Filter α}
     (hN : IsOneLoopJet l c₁ c₁ e₀ e₀ ρ₁ ρ₁ N 0 0 M) :
     IsOneLoopJet l c₁ c₁ e₀ e₀ ρ₁ ρ₁ (fun a q B ↦
       Ring.inverse (sumSquares (C a q B) (N a q B) (T a q B) (Q a q B))) 0 0
-        (M + (6 * (M + M) * M + 6 * M * (M + M) + sumSquaresSubConst M L)) := by
+        (M + 24 * M ^ 2 + sumSquaresSubConst M L) := by
   have hs (a q) : adjoint (sumSquares (C a q 0) (N a q 0) (T a q 0) (Q a q 0)) =
       sumSquares (C a q 0) (N a q 0) (T a q 0) (Q a q 0) := by
     rw [hN0]
     exact adjoint_sumSquares_zero _ _ _
   have hG' (a q) : adjoint (G a q) = G a q := by
     rw [hG, ← star_eq_adjoint, ← Ring.inverse_star, star_eq_adjoint, hs]
-  refine IsOneLoopJet.ringInverse_of_sub hs (.of_forall hu) ?_ hG hG₀
+  refine IsOneLoopJet.ringInverse_of_sub (.of_forall hs) (.of_forall hu) ?_ (.of_forall hG) hG₀
     (isOneLoopJet_comp_sumSquares_sub hN0 hG' hG₀ hCG hTG hC hT hQ hN)
   filter_upwards [hC.eventually_differentiableAt, hT.eventually_differentiableAt,
     hQ.eventually_differentiableAt, hN.eventually_differentiableAt] with a hC hT hQ hN q
@@ -274,15 +271,14 @@ structure IsOneLoopLandauData (l : Filter α)
 
 /-- The constant of `Δ_𝖺⁻¹` to the first order. -/
 def landauPropagatorConst (γ M : ℝ) : ℝ :=
-  M + (6 * (M + M) * M + 6 * M * (M + M) +
-    sumSquaresSubConst M (M + (gaugeReductionJetConst γ M + gaugeReductionJetConst γ M)))
+  M + 24 * M ^ 2 +
+    sumSquaresSubConst M (M + (gaugeReductionJetConst γ M + gaugeReductionJetConst γ M))
 
 /-- The constant of the minimiser to the first order. -/
 def minimiserJetConst (γ M : ℝ) : ℝ :=
   let g := landauPropagatorConst γ M
   let m := 6 * M * (6 * g * M)
-  6 * (6 * g * M) * (coerciveInverseConst γ m + 4 * coerciveInverseConst γ m ^ 2 * m +
-    16 * coerciveInverseConst γ m ^ 3 * m ^ 2)
+  6 * (6 * g * M) * coerciveInverseJetConst γ m
 
 namespace IsOneLoopLandauData
 
@@ -336,7 +332,7 @@ theorem propagator_jet : IsOneLoopJet l c₁ c₁ e₀ e₀ ρ₁ ρ₁ (fun a q
     (fun a q ↦ congrArg Ring.inverse (h0 a q)) h.propagator h.curvature_comp_propagator
     h.divergence_comp_propagator h.curvature_sub (h.gauge.landauProjection_comp_adjoint_sub hK)
     h.average h.defect
-  refine key.congr_of_eventuallyEq (fun a q ↦ congrArg Ring.inverse (h0 a q)) ?_
+  refine key.congr_of_eventuallyEq ?_
   filter_upwards [h.gauge.eventually_isUnit] with a ha q
   exact (ha q).mono fun B hB ↦ congrArg Ring.inverse (landauOperatorL_eq_sumSquares hB.1 hB.2)
 

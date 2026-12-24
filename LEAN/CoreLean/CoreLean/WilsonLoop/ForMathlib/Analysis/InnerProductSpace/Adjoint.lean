@@ -24,8 +24,8 @@ adjoints, the adjoint of the isometry being its inverse (`LinearIsometryEquiv.ad
 
 * `ContDiffAt.adjoint`, `ContDiff.adjoint`, …: the adjoint of a `C^n` family of operators is
   `C^n`.
-* `ContinuousLinearMap.fderiv_adjoint_apply`: the derivative of the adjoint is the adjoint of the
-  derivative.
+* `HasFDerivAt.adjoint`, `ContinuousLinearMap.fderiv_adjoint_apply`: the derivative of the adjoint
+  is the adjoint of the derivative.
 * `LinearIsometryEquiv.adjoint_smul_comp`: `(r • (e ∘ X))ᵀ = r • (Xᵀ ∘ e⁻¹)`.
 * `LinearMap.smul_adjoint_comp_comp_smul_symm_comp`: `(r • (Xᵀ ∘ e))(s • (e⁻¹ ∘ X)) = r s XᵀX`.
 -/
@@ -83,6 +83,13 @@ theorem _root_.ContDiffOn.adjoint (hA : ContDiffOn ℝ n A s) :
 /-- **The adjoint of a `C^n` family of operators is `C^n`** (`ContinuousLinearMap.realAdjoint`). -/
 theorem _root_.ContDiff.adjoint (hA : ContDiff ℝ n A) : ContDiff ℝ n (fun y ↦ adjoint (A y)) :=
   (realAdjoint (𝕜 := 𝕜) (V := V) (W := W)).comp_contDiff_iff.2 hA
+
+/-- **The derivative of the adjoint** of a family of operators, for a real parameter: the adjoint
+of the derivative (`ContinuousLinearMap.realAdjoint`). -/
+protected theorem _root_.HasFDerivAt.adjoint {A' : E →L[ℝ] V →L[𝕜] W} (hA : HasFDerivAt A A' x) :
+    HasFDerivAt (fun y ↦ ContinuousLinearMap.adjoint (A y))
+      ((realAdjoint (𝕜 := 𝕜) (V := V) (W := W) : (V →L[𝕜] W) →L[ℝ] W →L[𝕜] V) ∘L A') x :=
+  (realAdjoint (𝕜 := 𝕜) (V := V) (W := W)).hasFDerivAt.comp x hA
 
 /-- The adjoint of a differentiable family of operators is differentiable. -/
 theorem _root_.DifferentiableAt.adjoint (hA : DifferentiableAt ℝ A x) :

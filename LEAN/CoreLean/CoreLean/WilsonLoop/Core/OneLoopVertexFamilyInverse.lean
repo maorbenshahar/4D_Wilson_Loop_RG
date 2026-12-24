@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OneLoopVertexFamily
+public import CoreLean.WilsonLoop.Core.VertexFamilyGerm
 
 /-!
 # The inverse of an operator with a perturbation which vanishes at `0`
@@ -78,55 +78,59 @@ variable [FiniteDimensional ℝ E]
 theorem ringInverse_of_const
     {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
       PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y a ↦ E₀} {v w κ κ' M M' : ℝ}
-    (hA : IsOneLoopVertexFamily l c c e₀ e₀ ρ ρ A w κ M) (hu : ∀ a q, IsUnit (A a q 0))
+    (hA : IsOneLoopVertexFamily l c c e₀ e₀ ρ ρ A w κ M) (hu : ∀ᶠ a in l, ∀ q, IsUnit (A a q 0))
     (hG : IsOneLoopVertexFamily (E := E) l c c e₀ e₀ ρ ρ (fun a q _ ↦ Ring.inverse (A a q 0))
       v κ' M') (hv : 0 ≤ v) (hw : 0 ≤ w) :
     IsOneLoopVertexFamily l c c e₀ e₀ ρ ρ (fun a q b ↦ Ring.inverse (A a q b)) v (v + w + κ)
       (M' + 4 * M' ^ 2 * M + 16 * M' ^ 3 * M ^ 2) := by
   obtain ⟨s, hs, hsb⟩ := hG
-  refine hA.ringInverse (.of_forall hu) (hs.symbol_zero.congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl)
+  refine hA.ringInverse hu (hs.symbol_zero.congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl)
     hsb.zero_order hv hw
   rw [RealForm.extendHom_self]
 
 /-- **The bounds of `(A₀ + D(B))⁻¹`** for an invertible operator `A₀` and a family `D` which
-vanishes at `0` (Supplement `S-prop:current-terms`(d)), from those of `A₀⁻¹` and of `D`; no bound of
-`A₀` itself is needed.  Every insertion costs `v + w + κ`, for the degree `v` of `A₀⁻¹`. -/
+vanishes at `0` on the large tori (Supplement `S-prop:current-terms`(d)), from those of `A₀⁻¹` and
+of `D`; no bound of `A₀` itself is needed.  Every insertion costs `v + w + κ`, for the degree `v` of
+`A₀⁻¹`. -/
 theorem ringInverse_add
     {A₀ : ∀ a, Site (K a) → PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y a ↦ E₀}
     {A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
       PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y a ↦ E₀} {v w κ M M' : ℝ}
-    (hu : ∀ a q, IsUnit (A₀ a q))
+    (hu : ∀ᶠ a in l, ∀ q, IsUnit (A₀ a q))
     (hG : IsOneLoopVertexFamily (E := E) l c c e₀ e₀ ρ ρ (fun a q _ ↦ Ring.inverse (A₀ a q))
       v κ M')
-    (hA : IsOneLoopVertexFamily l c c e₀ e₀ ρ ρ A w κ M) (h0 : ∀ a q, A a q 0 = 0)
-    (hv : 0 ≤ v) (hw : 0 ≤ w) :
+    (hA : IsOneLoopVertexFamily l c c e₀ e₀ ρ ρ A w κ M)
+    (h0 : ∀ᶠ a in l, ∀ q, A a q 0 = 0) (hv : 0 ≤ v) (hw : 0 ≤ w) :
     IsOneLoopVertexFamily l c c e₀ e₀ ρ ρ (fun a q b ↦ Ring.inverse (A₀ a q + A a q b))
       v (v + w + κ)
-      (6 * (1 + 4 * 1 ^ 2 * (1 + 6 * M' * M) + 16 * 1 ^ 3 * (1 + 6 * M' * M) ^ 2) * M') := by
+      (6 * (1 + 4 * (1 + 6 * M' * M) + 16 * (1 + 6 * M' * M) ^ 2) * M') := by
   have := e₀.finiteDimensional_complex
   have ⟨_, hs, _⟩ := hA
   have hρ := hs.isComplexification_left
   -- the bounds of `1 + A₀⁻¹ D(B)` and of its inverse
   have hX := (hG.comp hA hv hw rfl).of_apply_zero
-    (fun a q ↦ by rw [h0, ContinuousLinearMap.comp_zero]) (add_nonneg hv hw)
+    (h0.mono fun a h0 q ↦ by rw [h0, ContinuousLinearMap.comp_zero]) (add_nonneg hv hw)
   have hY := (IsOneLoopVertexFamily.id (E := E) (l := l) (c := c) hρ (v + w + κ)).add hX
-  have h1 (a q) : (1 : PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] _) + Ring.inverse (A₀ a q) ∘L A a q 0 =
-      1 := by rw [h0, ContinuousLinearMap.comp_zero, add_zero]
+  have h1 : ∀ᶠ a in l, ∀ q,
+      (1 : PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] _) + Ring.inverse (A₀ a q) ∘L A a q 0 = 1 :=
+    h0.mono fun a h0 q ↦ by rw [h0, ContinuousLinearMap.comp_zero, add_zero]
   have hi := hY.ringInverse (g₀ := fun _ ↦ LinearMap.id) (v := 0) (M' := 1)
-    (.of_forall fun a q ↦ by rw [h1]; exact isUnit_one) (by
-      refine (IsTorusSymbolAlong.const _ _).congr (fun a q' q ↦ ?_) fun _ _ ↦ rfl
+    (h1.mono fun a h1 q ↦ by rw [h1]; exact isUnit_one) (by
+      refine (IsTorusSymbolAlong.const _ _).congr' (h1.mono fun a h1 q' q ↦ ?_) fun _ _ ↦ rfl
       have h : (RealForm.piLp (fun _ : Y a ↦ e₀) 2).extend (Ring.inverse
           ((1 : PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] _) + Ring.inverse (A₀ a q) ∘L A a q 0)
             ).toLinearMap = LinearMap.id := by
         rw [h1, Ring.inverse_one]
         exact RealForm.extend_id _
       rw [h, blochFibre_id]) (isSingularFactor_cellL_id e₀) le_rfl le_rfl
-  rw [zero_add, zero_add] at hi
-  refine (hi.comp (hG.mono_degree (by linarith)) le_rfl hv (zero_add v)).congr fun a q b ↦ ?_
+  rw [zero_add, zero_add, one_pow, one_pow, mul_one, mul_one] at hi
+  refine (hi.comp (hG.mono_degree (by linarith)) le_rfl hv (zero_add v)).congr_of_eventuallyEq
+    (hu.mono fun a hu q ↦ .of_forall fun b ↦ ?_)
   have h : A₀ a q + A a q b = A₀ a q * (1 + Ring.inverse (A₀ a q) ∘L A a q b) := by
     rw [mul_add, mul_one]
-    exact congrArg _ (Ring.mul_inverse_cancel_left _ _ (hu a q)).symm
-  rw [h, Ring.inverse_mul (.inl (hu a q))]
+    exact congrArg _ (Ring.mul_inverse_cancel_left _ _ (hu q)).symm
+  beta_reduce
+  rw [h, Ring.inverse_mul (.inl (hu q))]
   rfl
 
 end IsOneLoopVertexFamily

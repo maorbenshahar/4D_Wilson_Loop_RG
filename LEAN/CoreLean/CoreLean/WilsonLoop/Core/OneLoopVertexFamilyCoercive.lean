@@ -47,6 +47,13 @@ attribute [local instance] AddAction.prodSnd
 the constant `γ`. -/
 def coerciveInverseConst (γ M : ℝ) : ℝ := γ⁻¹ + γ⁻¹ ^ 2 * M
 
+/-- The constant of the family of the inverses of a family with the constant `M` which is coercive
+at `0` with the constant `γ`: that of the vertices of an inverse
+(`IsOneLoopVertexFamily.ringInverse`), for the bound `coerciveInverseConst γ M` at `0`. -/
+def coerciveInverseJetConst (γ M : ℝ) : ℝ :=
+  coerciveInverseConst γ M + 4 * coerciveInverseConst γ M ^ 2 * M +
+    16 * coerciveInverseConst γ M ^ 3 * M ^ 2
+
 /-- **The inverse of a coercive symbol** which is a regular factor is a regular factor. -/
 theorem IsSingularFactor.ringInverse_of_coercive {ι H : Type*} [Fintype ι]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -147,8 +154,7 @@ theorem ringInverse_of_coercive [l.NeBot] (hK : Tendsto K l atTop)
     (hA : IsOneLoopVertexFamily l c c e₀ e₀ ρ ρ A 0 κ M) (hγ : 0 < γ)
     (hc : ∀ᶠ a in l, ∀ q f, γ * ‖f‖ ^ 2 ≤ ⟪f, A a q 0 f⟫_ℝ) :
     IsOneLoopVertexFamily l c c e₀ e₀ ρ ρ (fun a q b ↦ Ring.inverse (A a q b)) 0 κ
-      (coerciveInverseConst γ M + 4 * coerciveInverseConst γ M ^ 2 * M +
-        16 * coerciveInverseConst γ M ^ 3 * M ^ 2) := by
+      (coerciveInverseJetConst γ M) := by
   have ⟨s, hs, hsb⟩ := hA
   obtain ⟨h₀, h₁⟩ := hs.symbol_ringInverse_zero_of_coercive hK hsb.zero_order hγ hc
   have h := hA.ringInverse (hc.mono fun a ha q ↦
