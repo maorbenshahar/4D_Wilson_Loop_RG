@@ -99,7 +99,7 @@ theorem mono_of_apply_zero (h : IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w κ
     (h0 : ∀ᶠ a in l, ∀ q, F a q 0 = 0) (h₁ : w + κ ≤ w' + κ') (h₂ : w + 2 * κ ≤ w' + 2 * κ') :
     IsOneLoopMixedJet l c c' e₀ e₀' ρ σ F w' κ' M := fun μ ν ↦ by
   obtain ⟨A, hA, h0', hd⟩ := h.exists_family_apply_zero h0 μ ν
-  exact ⟨A, hA.mono_of_apply_zero h0' h₁ h₂, hd⟩
+  exact ⟨A, hA.mono_of_apply_zero (.of_forall h0') h₁ h₂, hd⟩
 
 variable [FiniteDimensional ℝ E]
 
@@ -118,18 +118,18 @@ theorem comp_of_nonneg_or_apply_zero {Γ : ∀ a, Site (K a) →
       (∀ᶠ a in l, ∀ q, MixedJetEq
         (fun p ↦ Γ a q (componentField E _ 1 ν p.1, componentField E _ 0 μ p.2))
         fun p ↦ A a q (componentField E _ 1 1 p.1 + componentField E _ 0 0 p.2)) ∧
-      (0 ≤ w ∨ ∀ a q, A a q 0 = 0) := by
+      (0 ≤ w ∨ ∀ᶠ a in l, ∀ q, A a q 0 = 0) := by
     rcases hw with hw | hw
     · exact (hΓ μ ν).imp fun _ h ↦ ⟨h.1, h.2, .inl hw⟩
-    · exact (hΓ.exists_family_apply_zero hw μ ν).imp fun _ h ↦ ⟨h.1, h.2.2, .inr h.2.1⟩
+    · exact (hΓ.exists_family_apply_zero hw μ ν).imp fun _ h ↦ ⟨h.1, h.2.2, .inr (.of_forall h.2.1)⟩
   obtain ⟨A₁, hA₁, hd₁, h0₁⟩ : ∃ A, IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w' κ M' ∧
       (∀ᶠ a in l, ∀ q, MixedJetEq
         (fun p ↦ F a q (componentField E _ 1 ν p.1, componentField E _ 0 μ p.2))
         fun p ↦ A a q (componentField E _ 1 1 p.1 + componentField E _ 0 0 p.2)) ∧
-      (0 ≤ w' ∨ ∀ a q, A a q 0 = 0) := by
+      (0 ≤ w' ∨ ∀ᶠ a in l, ∀ q, A a q 0 = 0) := by
     rcases hw' with hw | hw
     · exact (hF μ ν).imp fun _ h ↦ ⟨h.1, h.2, .inl hw⟩
-    · exact (hF.exists_family_apply_zero hw μ ν).imp fun _ h ↦ ⟨h.1, h.2.2, .inr h.2.1⟩
+    · exact (hF.exists_family_apply_zero hw μ ν).imp fun _ h ↦ ⟨h.1, h.2.2, .inr (.of_forall h.2.1)⟩
   exact ⟨_, hA.comp_of_nonneg_or_apply_zero hA₁ h0 h0₁ hv,
     (hd.and hd₁).mono fun a ha q ↦ (ha.1 q).clm_comp (ha.2 q)⟩
 

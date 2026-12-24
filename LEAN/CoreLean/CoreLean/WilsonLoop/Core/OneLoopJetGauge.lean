@@ -98,8 +98,7 @@ def gaugePropagatorConst (M : ℝ) : ℝ := propagatorJetConst (M + 6 * M * M) (
 /-- The constant of `(P G'² Pᵀ)⁻¹`. -/
 def averageInverseSqConst (γ M : ℝ) : ℝ :=
   let m := 6 * (6 * M * gaugePropagatorConst M) * (6 * gaugePropagatorConst M * M)
-  coerciveInverseConst γ m + 4 * coerciveInverseConst γ m ^ 2 * m +
-    16 * coerciveInverseConst γ m ^ 3 * m ^ 2
+  coerciveInverseJetConst γ m
 
 /-- The constant of `(1 - R) Dᵀ`. -/
 def gaugeReductionJetConst (γ M : ℝ) : ℝ :=
@@ -165,9 +164,7 @@ private theorem comp_propagator_comp_adjoint {D' D'' : Type*} [Fintype D'] [Fint
       (propagatorJetConst (M + 6 * M * M) (M + M)) := by
   have hM := h.nonneg
   have hK : M ≤ M + 6 * M * M := by nlinarith [mul_nonneg hM hM]
-  have hP0 : IsOneLoopVertexFamily (E := E) l c₀ c₂ e₀ e₀ ρ₀ ρ₂ (fun a q _ ↦ P a q 0) 0 0 M := by
-    obtain ⟨A, hA, h0, -⟩ := h.gaugeAverage
-    exact hA.apply_zero.congr fun a q _ ↦ (h0 a q).symm
+  have hP0 := h.gaugeAverage.apply_zero
   have hK' : 6 * M * M ≤ M + 6 * M * M := by linarith
   have hN₁ := IsOneLoopJet.comp_square_sub (w := 0) (hX.mono hK) (hZ.mono hK) (hXD.mono hK)
     (hZD.mono hK) (h.gradient_sub.mono (by linarith : M ≤ M + M)) le_rfl le_rfl le_rfl le_rfl
@@ -177,7 +174,7 @@ private theorem comp_propagator_comp_adjoint {D' D'' : Type*} [Fintype D'] [Fint
     ((hZ.comp hP0.adjoint le_rfl le_rfl (add_zero 0)).mono hK') h.gaugeAverage.sub_apply_zero
     le_rfl le_rfl le_rfl le_rfl (by simp) (by simp)
   refine IsOneLoopJet.comp_ringInverse_comp_adjoint (x := 0) (z := 0) (u := 0)
-    (N := fun a q B ↦ constraintLaplacianL (D a q B) (P a q B) 1) (fun a q ↦ ?_)
+    (N := fun a q B ↦ constraintLaplacianL (D a q B) (P a q B) 1) (.of_forall fun a q ↦ ?_)
     (.of_forall h.isUnit) ?_ (hW.mono hK) (hX.mono hK) (hZ.mono hK) hS hR
     ((hN₁.add hN₂).congr fun a q B ↦ ?_) le_rfl le_rfl le_rfl (by simp) (by simp) (by simp)
   · simp [constraintLaplacianL, adjoint_comp]

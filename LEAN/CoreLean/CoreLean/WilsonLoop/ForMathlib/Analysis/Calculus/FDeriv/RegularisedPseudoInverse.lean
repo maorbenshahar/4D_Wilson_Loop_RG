@@ -187,7 +187,7 @@ theorem hasFDerivAt_regPinv {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ 
       ∀ v, F' v = pinvDeriv T (B' v) +
         regKerInverse S T ∘L adjoint (B' v) ∘L (.id ℝ F - T ∘L T.pinv) := by
   subst ht
-  obtain ⟨J, hJ, hJ'⟩ := hB.exists_adjoint
+  have hJ := hB.adjoint
   refine ⟨_, (((hJ.clm_comp hB).add_const S).ringInverse hu).clm_comp hJ, fun v ↦ ?_⟩
   have h₁ (y) : Ring.inverse (adjoint (B t) ∘L B t + S) (adjoint (B t) y) = (B t).pinv y :=
     congr($(regPinv_eq_pinv hS hTS hu) y)
@@ -197,8 +197,8 @@ theorem hasFDerivAt_regPinv {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ 
   ext x
   have e := h₂ (adjoint (B' v) x - adjoint (B' v) (B t ((B t).pinv x)))
   simp only [add_apply, coe_comp, Function.comp_apply, compL_apply, flip_apply, neg_apply,
-    mulLeftRight_apply, mul_def, hJ', map_add, map_neg, pinvDeriv_apply, sub_apply, id_apply,
-    map_sub, h₁] at e ⊢
+    mulLeftRight_apply, mul_def, ContinuousLinearEquiv.coe_coe, realAdjoint_apply, map_add, map_neg,
+    pinvDeriv_apply, sub_apply, id_apply, map_sub, h₁] at e ⊢
   linear_combination (norm := module) e
 
 include hS hTS hu in

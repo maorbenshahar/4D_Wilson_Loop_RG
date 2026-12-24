@@ -8,9 +8,9 @@ public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyCoercive
 
 The second-order coefficient of `½ log det A` on a coset is the trace over the fibres of the
 one-loop integrand of the family `A` with the propagator `A(0)⁻¹` (Supplement
-`S-prop:current-terms`(d), `S-eq:theta-trace`).  If `A(0) ≥ γ` on all the tori, then the propagator
-has a bounded symbol, and the integrand is a sum of two one-loop fibre symbols whose constant
-depends on `γ`, on the bounds of the family and on the dimension of the cell only.
+`S-prop:current-terms`(d), `S-eq:theta-trace`).  If `A(0) ≥ γ` on the large tori, then the
+propagator has a bounded symbol, and the integrand is a sum of two one-loop fibre symbols whose
+constant depends on `γ`, on the bounds of the family and on the dimension of the cell only.
 
 ## Main statements
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyCoercive
+public import CoreLean.WilsonLoop.Core.VertexFamilyGerm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.OperatorProducts
 
 /-!
@@ -56,8 +57,8 @@ variable {D D' D'' E E₀ E₀' E₀'' V₀ V₀' V₀'' : Type*} [Fintype D] [F
   [∀ a, AddAction (Site (K a)) (Y a)] [∀ a, AddAction (Site (K a)) (Y' a)]
   [∀ a, AddAction (Site (K a)) (Y'' a)]
 
-/-- **A family of operators with a one-loop jet** (Supplement `S-prop:current-terms`(d)): at the
-field `0` it has the value and, on the large tori, the derivative of a vertex family with symbols of
+/-- **A family of operators with a one-loop jet** (Supplement `S-prop:current-terms`(d)): on the
+large tori it has at the field `0` the value and the derivative of a vertex family with symbols of
 the degree `w`, the cost `κ` of an insertion and the constant `M`. -/
 def IsOneLoopJet (l : Filter α)
     (c : ∀ a, FundamentalChart (Site (K a)) D (Y a))
@@ -69,8 +70,8 @@ def IsOneLoopJet (l : Filter α)
       PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y' a ↦ E₀') (w κ M : ℝ) : Prop :=
   ∃ A : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
       PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y' a ↦ E₀',
-    IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w κ M ∧ (∀ a q, F a q 0 = A a q 0) ∧
-    ∀ᶠ a in l, ∀ q, ∃ F' : (Fin 4 × Site (K a) → E) →L[ℝ]
+    IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ A w κ M ∧
+    (∀ᶠ a in l, ∀ q, F a q 0 = A a q 0) ∧ ∀ᶠ a in l, ∀ q, ∃ F' : (Fin 4 × Site (K a) → E) →L[ℝ]
         PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y' a ↦ E₀',
       HasFDerivAt (F a q) F' 0 ∧ HasFDerivAt (A a q) F' 0
 
@@ -90,7 +91,7 @@ theorem IsOneLoopVertexFamily.isOneLoopJet
     (h : IsOneLoopVertexFamily l c c' e₀ e₀' ρ σ F w κ M) :
     IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M := by
   obtain ⟨s, hs, -⟩ := id h
-  exact ⟨F, h, fun _ _ ↦ rfl, hs.contDiffAt.mono fun a ha q ↦
+  exact ⟨F, h, .of_forall fun _ _ ↦ rfl, hs.contDiffAt.mono fun a ha q ↦
     have := ((ha q).differentiableAt two_ne_zero).hasFDerivAt; ⟨_, this, this⟩⟩
 
 omit [FiniteDimensional ℝ E₀'] in
@@ -111,31 +112,35 @@ theorem IsOneLoopVertexFamily.apply_zero (h : IsOneLoopVertexFamily l c c' e₀ 
 namespace IsOneLoopJet
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The bounds hold with any larger constant. -/
 theorem mono (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) (hM : M ≤ M') :
     IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M' :=
   h.imp fun _ h ↦ ⟨h.1.mono hM, h.2⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The bounds hold with any larger cost of an insertion. -/
 theorem mono_degree (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) (hκ : κ ≤ κ') :
     IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ' M :=
   h.imp fun _ h ↦ ⟨h.1.mono_degree hκ, h.2⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The constant is nonnegative. -/
 theorem nonneg (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) : 0 ≤ M :=
   h.elim fun _ h ↦ h.1.nonneg
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The jet depends on the family only through its values. -/
 theorem congr (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) (hF : ∀ a q B, F a q B = F₁ a q B) :
     IsOneLoopJet l c c' e₀ e₀' ρ σ F₁ w κ M :=
   (funext fun a ↦ funext fun q ↦ funext (hF a q) : F = F₁) ▸ h
 
 omit [FiniteDimensional ℝ E₀'] in
-/-- The jet depends on the germ of the family at the field `0` only. -/
+/-- The jet depends on the germs of the family at the field `0` on the large tori only. -/
 theorem congr_of_eventuallyEq (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M)
-    (h0 : ∀ a q, F₁ a q 0 = F a q 0) (hF : ∀ᶠ a in l, ∀ q, F₁ a q =ᶠ[𝓝 0] F a q) :
+    (hF : ∀ᶠ a in l, ∀ q, F₁ a q =ᶠ[𝓝 0] F a q) :
     IsOneLoopJet l c c' e₀ e₀' ρ σ F₁ w κ M := by
   obtain ⟨A, hA, hA0, hd⟩ := h
-  refine ⟨A, hA, fun a q ↦ (h0 a q).trans (hA0 a q), ?_⟩
+  refine ⟨A, hA, (hA0.and hF).mono fun a ha q ↦ (ha.2 q).eq_of_nhds.trans (ha.1 q), ?_⟩
   filter_upwards [hd, hF] with a ha hF q
   exact (ha q).imp fun _ h ↦ ⟨h.1.congr_of_eventuallyEq (hF q), h.2⟩
 
@@ -146,45 +151,55 @@ theorem eventually_differentiableAt (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F 
   h.elim fun _ h ↦ h.2.2.mono fun _ h q ↦ (h q).elim fun _ h ↦ h.1.differentiableAt
 
 omit [FiniteDimensional ℝ E₀'] in
-/-- The degrees of a family which vanishes at the field `0`
+/-- The degrees of a family which vanishes at the field `0` on the large tori
 (`IsOneLoopVertexFamily.mono_of_apply_zero`). -/
-theorem mono_of_apply_zero (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) (h0 : ∀ a q, F a q 0 = 0)
-    (h₁ : w + κ ≤ w' + κ') (h₂ : w + 2 * κ ≤ w' + 2 * κ') :
+theorem mono_of_apply_zero (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M)
+    (h0 : ∀ᶠ a in l, ∀ q, F a q 0 = 0) (h₁ : w + κ ≤ w' + κ') (h₂ : w + 2 * κ ≤ w' + 2 * κ') :
     IsOneLoopJet l c c' e₀ e₀' ρ σ F w' κ' M :=
-  h.imp fun _ h ↦ ⟨h.1.mono_of_apply_zero (fun a q ↦ (h.2.1 a q).symm.trans (h0 a q)) h₁ h₂, h.2⟩
+  h.imp fun _ h ↦ ⟨h.1.mono_of_apply_zero
+    ((h.2.1.and h0).mono fun _ ha q ↦ (ha.1 q).symm.trans (ha.2 q)) h₁ h₂, h.2⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- **The jet of a sum**: the constants add. -/
 theorem add (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M)
     (h₁ : IsOneLoopJet l c c' e₀ e₀' ρ σ F₁ w κ M') :
     IsOneLoopJet l c c' e₀ e₀' ρ σ (fun a q B ↦ F a q B + F₁ a q B) w κ (M + M') := by
   obtain ⟨A, hA, h0, hd⟩ := h
   obtain ⟨A₁, hA₁, h0₁, hd₁⟩ := h₁
-  refine ⟨_, hA.add hA₁, fun a q ↦ by beta_reduce; rw [h0, h0₁], ?_⟩
+  refine ⟨_, hA.add hA₁,
+    (h0.and h0₁).mono fun a h0 q ↦ by beta_reduce; rw [h0.1, h0.2], ?_⟩
   filter_upwards [hd, hd₁] with a ha ha₁ q
   obtain ⟨_, h, h'⟩ := ha q
   obtain ⟨_, h₁, h₁'⟩ := ha₁ q
   exact ⟨_, h.add h₁, h'.add h₁'⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The jet of the negative of a family. -/
 theorem neg (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) :
     IsOneLoopJet l c c' e₀ e₀' ρ σ (fun a q B ↦ -F a q B) w κ M := by
   obtain ⟨A, hA, h0, hd⟩ := h
-  exact ⟨_, hA.neg, fun a q ↦ by beta_reduce; rw [h0], hd.mono fun a ha q ↦
+  exact ⟨_, hA.neg, h0.mono fun a h0 q ↦ by beta_reduce; rw [h0], hd.mono fun a ha q ↦
     (ha q).elim fun _ h ↦ ⟨_, h.1.neg, h.2.neg⟩⟩
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- The jet of a difference: the constants add. -/
 theorem sub (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M)
     (h₁ : IsOneLoopJet l c c' e₀ e₀' ρ σ F₁ w κ M') :
     IsOneLoopJet l c c' e₀ e₀' ρ σ (fun a q B ↦ F a q B - F₁ a q B) w κ (M + M') :=
   (h.add h₁.neg).congr fun _ _ _ ↦ (sub_eq_add_neg _ _).symm
 
 omit [FiniteDimensional ℝ E₀'] in
+/-- **The value at the field `0`**, as a constant family. -/
+theorem apply_zero (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) :
+    IsOneLoopVertexFamily (E := E) l c c' e₀ e₀' ρ σ (fun a q _ ↦ F a q 0) w κ M :=
+  h.elim fun _ h ↦ h.1.apply_zero.congr_of_eventuallyEq
+    (h.2.1.mono fun _ h0 q ↦ .of_forall fun _ ↦ (h0 q).symm)
+
+omit [FiniteDimensional ℝ E₀'] in
 /-- **The change of a family from its value at `0`.** -/
 theorem sub_apply_zero (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) :
-    IsOneLoopJet l c c' e₀ e₀' ρ σ (fun a q B ↦ F a q B - F a q 0) w κ (M + M) := by
-  refine h.sub (F₁ := fun a q _ ↦ F a q 0) ?_
-  obtain ⟨A, hA, h0, -⟩ := h
-  exact (hA.apply_zero.congr fun a q _ ↦ (h0 a q).symm).isOneLoopJet
+    IsOneLoopJet l c c' e₀ e₀' ρ σ (fun a q B ↦ F a q B - F a q 0) w κ (M + M) :=
+  h.sub h.apply_zero.isOneLoopJet
 
 variable [FiniteDimensional ℝ E]
 
@@ -197,8 +212,9 @@ theorem comp {Γ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
     IsOneLoopJet l c c'' e₀ e₀'' ρ τ (fun a q B ↦ Γ a q B ∘L F a q B) v κ (6 * M * M') := by
   obtain ⟨A, hA, h0, hd⟩ := hΓ
   obtain ⟨A₁, hA₁, h0₁, hd₁⟩ := hF
-  refine ⟨_, hA.comp hA₁ hw hw' hv, fun a q ↦ by beta_reduce; rw [h0, h0₁], ?_⟩
-  filter_upwards [hd, hd₁] with a ha ha₁ q
+  refine ⟨_, hA.comp hA₁ hw hw' hv,
+    (h0.and h0₁).mono fun a h0 q ↦ by beta_reduce; rw [h0.1, h0.2], ?_⟩
+  filter_upwards [hd, hd₁, h0, h0₁] with a ha ha₁ h0 h0₁ q
   obtain ⟨_, h, h'⟩ := ha q
   obtain ⟨_, h₁, h₁'⟩ := ha₁ q
   refine ⟨_, h.clm_comp h₁, ?_⟩
@@ -209,12 +225,8 @@ theorem comp {Γ : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
 theorem adjoint (h : IsOneLoopJet l c c' e₀ e₀' ρ σ F w κ M) :
     IsOneLoopJet l c' c e₀' e₀ σ ρ (fun a q B ↦ ContinuousLinearMap.adjoint (F a q B)) w κ M := by
   obtain ⟨A, hA, h0, hd⟩ := h
-  refine ⟨_, hA.adjoint, fun a q ↦ by beta_reduce; rw [h0], hd.mono fun a ha q ↦ ?_⟩
-  obtain ⟨F', h, h'⟩ := ha q
-  obtain ⟨L, hL, hL'⟩ := h.exists_adjoint
-  obtain ⟨L₁, hL₁, hL₁'⟩ := h'.exists_adjoint
-  obtain rfl : L = L₁ := ContinuousLinearMap.ext fun v ↦ (hL' v).trans (hL₁' v).symm
-  exact ⟨L, hL, hL₁⟩
+  exact ⟨_, hA.adjoint, h0.mono fun a h0 q ↦ by beta_reduce; rw [h0], hd.mono fun a ha q ↦
+    (ha q).elim fun _ h ↦ ⟨_, h.1.adjoint, h.2.adjoint⟩⟩
 
 /-- **The jet of the inverse of a coercive family** of the degree `0`
 (`IsOneLoopVertexFamily.ringInverse_of_coercive`). -/
@@ -224,12 +236,11 @@ theorem ringInverse_of_coercive [l.NeBot] (hK : Tendsto K l atTop)
     (h : IsOneLoopJet l c c e₀ e₀ ρ ρ F 0 κ M) (hγ : 0 < γ)
     (hc : ∀ᶠ a in l, ∀ q f, γ * ‖f‖ ^ 2 ≤ ⟪f, F a q 0 f⟫_ℝ) :
     IsOneLoopJet l c c e₀ e₀ ρ ρ (fun a q B ↦ Ring.inverse (F a q B)) 0 κ
-      (coerciveInverseConst γ M + 4 * coerciveInverseConst γ M ^ 2 * M +
-        16 * coerciveInverseConst γ M ^ 3 * M ^ 2) := by
+      (coerciveInverseJetConst γ M) := by
   obtain ⟨A, hA, h0, hd⟩ := h
-  refine ⟨_, hA.ringInverse_of_coercive hK hγ (by simpa only [← h0] using hc),
-    fun a q ↦ by beta_reduce; rw [h0], ?_⟩
-  filter_upwards [hd, hc] with a ha hca q
+  refine ⟨_, hA.ringInverse_of_coercive hK hγ ((h0.and hc).mono fun a h q ↦ h.1 q ▸ h.2 q),
+    h0.mono fun a h0 q ↦ by beta_reduce; rw [h0], ?_⟩
+  filter_upwards [hd, hc, h0] with a ha hca h0 q
   obtain ⟨_, h, h'⟩ := ha q
   have hu := ContinuousLinearMap.isUnit_of_forall_mul_sq_le_re_inner (𝕜 := ℝ) hγ (hca q)
   refine ⟨_, h.ringInverse hu, ?_⟩
@@ -248,7 +259,7 @@ theorem comp_ringInverse_comp_adjoint
       PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y'' a ↦ E₀''}
     {N : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
       PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y a ↦ E₀} {x z u : ℝ}
-    (hNs : ∀ a q, ContinuousLinearMap.adjoint (N a q 0) = N a q 0)
+    (hNs : ∀ᶠ a in l, ∀ q, ContinuousLinearMap.adjoint (N a q 0) = N a q 0)
     (hNu : ∀ᶠ a in l, ∀ q, IsUnit (N a q 0))
     (hNd : ∀ᶠ a in l, ∀ q, DifferentiableAt ℝ (N a q) 0)
     (hW : IsOneLoopVertexFamily (E := E) l c'' c' e₀'' e₀' τ σ (fun a q _ ↦
@@ -267,31 +278,29 @@ theorem comp_ringInverse_comp_adjoint
       (fun a q B ↦ S a q B ∘L Ring.inverse (N a q B) ∘L ContinuousLinearMap.adjoint (R a q B)) w κ
       (M + (6 * M' * M + 6 * M * M' + M'')) := by
   have h₁ := (hS.comp hZ.adjoint.isOneLoopJet le_rfl hz0 (zero_add z)).mono_of_apply_zero
-    (w' := w) (κ' := κ) (fun a q ↦ by simp) (by linarith) (by linarith)
+    (w' := w) (κ' := κ) (.of_forall fun a q ↦ by simp) (by linarith) (by linarith)
   have h₂ := (hX.isOneLoopJet.comp hR.adjoint hx0 le_rfl (add_zero x)).mono_of_apply_zero
-    (w' := w) (κ' := κ) (fun a q ↦ by simp) (by linarith) (by linarith)
-  have h₃ := hN.mono_of_apply_zero (w' := w) (κ' := κ) (fun a q ↦ by simp) (by linarith)
+    (w' := w) (κ' := κ) (.of_forall fun a q ↦ by simp) (by linarith) (by linarith)
+  have h₃ := hN.mono_of_apply_zero (w' := w) (κ' := κ) (.of_forall fun a q ↦ by simp) (by linarith)
     (by linarith)
   obtain ⟨A, hA, h0, hd⟩ := (hW.mono_degree hκ).isOneLoopJet.add ((h₁.add h₂).sub h₃)
-  refine ⟨A, hA, fun a q ↦ Eq.trans (by simp) (h0 a q), ?_⟩
-  filter_upwards [hd, hNu, hNd, hS.eventually_differentiableAt, hR.eventually_differentiableAt]
-    with a ha hNu hNd hS hR q
+  refine ⟨A, hA, h0.mono fun a h0 q ↦ Eq.trans (by simp) (h0 q), ?_⟩
+  filter_upwards [hd, hNs, hNu, hNd, hS.eventually_differentiableAt,
+    hR.eventually_differentiableAt] with a ha hNs hNu hNd hS hR q
   obtain ⟨A', hF, hA'⟩ := ha q
   have hS' := (show DifferentiableAt ℝ (S a q) 0 by
     simpa using (hS q).add_const (S a q 0)).hasFDerivAt
   have hR' := (show DifferentiableAt ℝ (R a q) 0 by
     simpa using (hR q).add_const (R a q 0)).hasFDerivAt
   obtain ⟨L, hL, hLv⟩ := hS'.exists_comp_ringInverse_comp_adjoint hR' (hNd q).hasFDerivAt
-    (hNs a q) (hNu q)
-  obtain ⟨_, hR₁, hR₂⟩ := (hR'.sub_const (R a q 0)).exists_adjoint
-  obtain ⟨_, h₁, h₁'⟩ := (hS'.sub_const (S a q 0)).exists_clm_comp (hasFDerivAt_const
-    (ContinuousLinearMap.adjoint (R a q 0 ∘L Ring.inverse (N a q 0))) 0)
-  obtain ⟨_, h₂, h₂'⟩ := (hasFDerivAt_const (S a q 0 ∘L Ring.inverse (N a q 0)) 0).exists_clm_comp
-    hR₁
-  obtain ⟨_, h₄, h₄'⟩ := ((hNd q).hasFDerivAt.sub_const (N a q 0)).exists_clm_comp
-    (hasFDerivAt_const (ContinuousLinearMap.adjoint (R a q 0 ∘L Ring.inverse (N a q 0))) 0)
-  obtain ⟨_, h₃, h₃'⟩ := (hasFDerivAt_const (S a q 0 ∘L Ring.inverse (N a q 0)) 0).exists_clm_comp
-    h₄
+    (hNs q) (hNu q)
+  have hX := hasFDerivAt_const (𝕜 := ℝ) (S a q 0 ∘L Ring.inverse (N a q 0))
+    (0 : Fin 4 × Site (K a) → E)
+  have hZ := hasFDerivAt_const (𝕜 := ℝ) (ContinuousLinearMap.adjoint
+    (R a q 0 ∘L Ring.inverse (N a q 0))) (0 : Fin 4 × Site (K a) → E)
+  have h₁ := (hS'.sub_const (S a q 0)).clm_comp hZ
+  have h₂ := hX.clm_comp (hR'.sub_const (R a q 0)).adjoint
+  have h₃ := hX.clm_comp (((hNd q).hasFDerivAt.sub_const (N a q 0)).clm_comp hZ)
   have h := hF.unique ((hasFDerivAt_const (S a q 0 ∘L Ring.inverse (N a q 0) ∘L
     ContinuousLinearMap.adjoint (R a q 0)) 0).add ((h₁.add h₂).sub h₃))
   refine ⟨L, hL, ?_⟩
@@ -299,7 +308,7 @@ theorem comp_ringInverse_comp_adjoint
   rw [h]
   refine ContinuousLinearMap.ext fun v ↦ ?_
   rw [hLv]
-  simp [h₁', h₂', h₃', h₄', hR₂]
+  simp
 
 /-- **The jet of `X (TᵀT - T₀ᵀT₀) Zᵀ`** for operators `X`, `Z` constant in the field, `T₀ = T(0)`
 (Supplement `S-prop:current-terms`(d)): only `X T₀ᵀ`, `Z T₀ᵀ` and the change of `T` enter, not the
@@ -326,36 +335,32 @@ theorem comp_square_sub {D₁ E₁ V₁ : Type*} [Fintype D₁] [NormedAddCommGr
         ContinuousLinearMap.adjoint (T a q 0) ∘L T a q 0) ∘L ContinuousLinearMap.adjoint (Z a q))
       w 0 (72 * M ^ 2 * M') := by
   have h₁ := (hXT.isOneLoopJet.comp (hT.comp hZ.adjoint.isOneLoopJet le_rfl hz0 (zero_add z)) hu0
-    hz0 rfl).mono_of_apply_zero (w' := w) (κ' := 0) (fun a q ↦ by simp) (by linarith) (by linarith)
+    hz0 rfl).mono_of_apply_zero (w' := w) (κ' := 0) (.of_forall fun a q ↦ by simp) (by linarith)
+      (by linarith)
   have h₂ := (hX.isOneLoopJet.comp (hT.adjoint.comp hZT.adjoint.isOneLoopJet le_rfl hv0
-    (zero_add v)) hx0 hv0 rfl).mono_of_apply_zero (w' := w) (κ' := 0) (fun a q ↦ by simp)
+    (zero_add v)) hx0 hv0 rfl).mono_of_apply_zero (w' := w) (κ' := 0) (.of_forall fun a q ↦ by simp)
       (by linarith) (by linarith)
   obtain ⟨A, hA, h0, hd⟩ := h₁.add h₂
-  refine ⟨A, hA.mono (le_of_eq (by ring)), fun a q ↦ Eq.trans (by simp) (h0 a q), ?_⟩
+  refine ⟨A, hA.mono (le_of_eq (by ring)), h0.mono fun a h0 q ↦ Eq.trans (by simp) (h0 q), ?_⟩
   filter_upwards [hd, hT.eventually_differentiableAt] with a ha hT q
   obtain ⟨A', hF, hA'⟩ := ha q
   have hT' := (show DifferentiableAt ℝ (T a q) 0 by
     simpa using (hT q).add_const (T a q 0)).hasFDerivAt
-  obtain ⟨_, h₃, h₃'⟩ := hT'.exists_adjoint
-  obtain ⟨_, h₄, h₄'⟩ := h₃.exists_clm_comp hT'
-  obtain ⟨_, h₅, h₅'⟩ := (h₄.sub_const (ContinuousLinearMap.adjoint (T a q 0) ∘L
-    T a q 0)).exists_clm_comp (hasFDerivAt_const (ContinuousLinearMap.adjoint (Z a q)) 0)
-  obtain ⟨L, hL, hLv⟩ := (hasFDerivAt_const (X a q) 0).exists_clm_comp h₅
-  obtain ⟨_, k₁, k₁'⟩ := (hT'.sub_const (T a q 0)).exists_clm_comp
-    (hasFDerivAt_const (ContinuousLinearMap.adjoint (Z a q)) 0)
-  obtain ⟨_, k₂, k₂'⟩ := (hasFDerivAt_const
-    (X a q ∘L ContinuousLinearMap.adjoint (T a q 0)) 0).exists_clm_comp k₁
-  obtain ⟨_, k₃, k₃'⟩ := (hT'.sub_const (T a q 0)).exists_adjoint
-  obtain ⟨_, k₄, k₄'⟩ := k₃.exists_clm_comp (hasFDerivAt_const
-    (ContinuousLinearMap.adjoint (Z a q ∘L ContinuousLinearMap.adjoint (T a q 0))) 0)
-  obtain ⟨_, k₅, k₅'⟩ := (hasFDerivAt_const (X a q) 0).exists_clm_comp k₄
-  have h := hF.unique (k₂.add k₅)
-  refine ⟨L, hL, ?_⟩
+  have k₁ := hasFDerivAt_const (𝕜 := ℝ) (X a q) (0 : Fin 4 × Site (K a) → E)
+  have k₂ := hasFDerivAt_const (𝕜 := ℝ) (ContinuousLinearMap.adjoint (Z a q))
+    (0 : Fin 4 × Site (K a) → E)
+  have h₁ := (hasFDerivAt_const (𝕜 := ℝ) (X a q ∘L ContinuousLinearMap.adjoint (T a q 0))
+    (0 : Fin 4 × Site (K a) → E)).clm_comp ((hT'.sub_const (T a q 0)).clm_comp k₂)
+  have h₂ := k₁.clm_comp ((hT'.sub_const (T a q 0)).adjoint.clm_comp (hasFDerivAt_const (𝕜 := ℝ)
+    (ContinuousLinearMap.adjoint (Z a q ∘L ContinuousLinearMap.adjoint (T a q 0)))
+      (0 : Fin 4 × Site (K a) → E)))
+  have h := hF.unique (h₁.add h₂)
+  refine ⟨_, k₁.clm_comp (((hT'.adjoint.clm_comp hT').sub_const
+    (ContinuousLinearMap.adjoint (T a q 0) ∘L T a q 0)).clm_comp k₂), ?_⟩
   convert hA' using 1
   rw [h]
   refine ContinuousLinearMap.ext fun v ↦ ?_
-  rw [hLv]
-  simp [h₃', h₄', h₅', k₁', k₂', k₃', k₄', k₅', ContinuousLinearMap.comp_assoc]
+  simp [ContinuousLinearMap.comp_assoc]
 
 /-- **The jet of an inverse `N⁻¹`** for symmetric operators `N`
 (`IsOneLoopJet.comp_ringInverse_comp_adjoint`): bounds of the inverse `G = N(0)⁻¹` at the field `0`
@@ -363,26 +368,29 @@ and of the change of `N` between two such inverses are used, not of `N`. -/
 theorem ringInverse_of_sub {N : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
       PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y a ↦ E₀}
     {G : ∀ a, Site (K a) → PiLp 2 (fun _ : Y a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y a ↦ E₀}
-    (hNs : ∀ a q, ContinuousLinearMap.adjoint (N a q 0) = N a q 0)
+    (hNs : ∀ᶠ a in l, ∀ q, ContinuousLinearMap.adjoint (N a q 0) = N a q 0)
     (hNu : ∀ᶠ a in l, ∀ q, IsUnit (N a q 0))
     (hNd : ∀ᶠ a in l, ∀ q, DifferentiableAt ℝ (N a q) 0)
-    (hG : ∀ a q, G a q = Ring.inverse (N a q 0))
+    (hG : ∀ᶠ a in l, ∀ q, G a q = Ring.inverse (N a q 0))
     (hG₀ : IsOneLoopVertexFamily (E := E) l c c e₀ e₀ ρ ρ (fun a q _ ↦ G a q) 0 0 M)
     (hN : IsOneLoopJet l c c e₀ e₀ ρ ρ (fun a q B ↦ G a q ∘L (N a q B - N a q 0) ∘L
       ContinuousLinearMap.adjoint (G a q)) 0 0 M') :
     IsOneLoopJet l c c e₀ e₀ ρ ρ (fun a q B ↦ Ring.inverse (N a q B)) 0 0
-      (M + (6 * (M + M) * M + 6 * M * (M + M) + M')) := by
+      (M + 24 * M ^ 2 + M') := by
   have hid : IsOneLoopJet (E := E) l c c e₀ e₀ ρ ρ (fun _ _ _ ↦ .id ℝ _ - .id ℝ _) 0 0 (M + M) :=
     hG₀.isOneLoopJet.sub_apply_zero.congr fun _ _ _ ↦ by simp
-  refine (comp_ringInverse_comp_adjoint (x := 0) (z := 0) (u := 0) (S := fun _ _ _ ↦ .id ℝ _)
+  replace hG₀ := hG₀.congr_of_eventuallyEq (B := fun a q _ ↦ Ring.inverse (N a q 0))
+    (hG.mono fun a hG q ↦ .of_forall fun _ ↦ hG q)
+  refine ((comp_ringInverse_comp_adjoint (x := 0) (z := 0) (u := 0) (S := fun _ _ _ ↦ .id ℝ _)
     (R := fun _ _ _ ↦ .id ℝ _) hNs hNu hNd (hG₀.congr fun a q _ ↦ ?_) (hG₀.congr fun a q _ ↦ ?_)
-    (hG₀.congr fun a q _ ↦ ?_) hid hid (hN.congr fun a q B ↦ ?_) le_rfl le_rfl le_rfl (by simp)
-    (by simp) (by simp)).congr fun a q B ↦ ?_
-  · rw [hG, ContinuousLinearMap.adjoint_id, ContinuousLinearMap.comp_id,
-      ContinuousLinearMap.id_comp]
-  · rw [hG, ContinuousLinearMap.id_comp]
-  · rw [hG, ContinuousLinearMap.id_comp]
-  · rw [hG, ContinuousLinearMap.id_comp]
+    (hG₀.congr fun a q _ ↦ ?_) hid hid (hN.congr_of_eventuallyEq (hG.mono fun a hG q ↦
+      .of_forall fun B ↦ ?_)) le_rfl le_rfl le_rfl (by simp) (by simp) (by simp)).congr
+        fun a q B ↦ ?_).mono (le_of_eq (by ring))
+  · rw [ContinuousLinearMap.adjoint_id, ContinuousLinearMap.comp_id, ContinuousLinearMap.id_comp]
+  · rw [ContinuousLinearMap.id_comp]
+  · rw [ContinuousLinearMap.id_comp]
+  · beta_reduce
+    rw [hG, ContinuousLinearMap.id_comp]
   · rw [ContinuousLinearMap.adjoint_id, ContinuousLinearMap.comp_id, ContinuousLinearMap.id_comp]
 
 end IsOneLoopJet
