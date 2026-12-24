@@ -90,11 +90,12 @@ theorem levelTransverseTermFamily_cosetLevelQuadraticTerm
   rfl
 
 /-- The current at `U(B)` vanishes at `B = 0`. -/
-private theorem levelUnitCurrent_chainLandauConfig_zero (m : ℕ) :
+theorem levelUnitCurrent_chainLandauConfig_zero (m : ℕ) :
     P.levelUnitCurrent n m (P.chainLandauConfig n m 0) (n + 1) = 0 := by
   rw [P.chainLandauConfig_zero, levelUnitCurrent_one]
 
-private theorem contDiffAt_levelUnitCurrent_chainLandauConfig (m : ℕ) :
+/-- The current at `U(B)` is of class `C²` at `B = 0`. -/
+theorem contDiffAt_levelUnitCurrent_chainLandauConfig (m : ℕ) :
     ContDiffAt ℝ 2 (fun B ↦ P.levelUnitCurrent n m (P.chainLandauConfig n m B) (n + 1)) 0 :=
   (analyticAt_levelUnitCurrent (P.analyticAt_chainLandauConfig n m)).contDiffAt
 
