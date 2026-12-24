@@ -299,7 +299,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- function does not vanish; for the first the state has to be local component by component
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.hasHistory_of_mem_rCoreTerm
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.ae_history_rCoreTerm
-  have _ := @RunData.exists_componentLocal_next
+  have _ := @ParameterConstants.TubeSetting.componentLocal_historyForm
   -- they have the complex measures of the parts which keep the old fields (`eq:r-term`)
   have _ := @DensityTerm.ComponentForm.ROperationData.IsConstruction.complexMeasure_rCoreTerm
   have _ := @Density.historyFactor_term_step
