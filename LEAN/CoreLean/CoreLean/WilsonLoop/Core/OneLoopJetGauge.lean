@@ -19,8 +19,8 @@ of `P G'² Pᵀ` are used.  The constants depend on these only, not on the norm 
 
 ## Main statements
 
-* `IsOneLoopGaugeData.gaugeParameter`, `.gradient_comp_gaugeParameter`,
-  `.landauProjection_comp_adjoint_sub`.
+* `IsOneLoopGaugeData.gaugeParameter_jet`, `.gradient_comp_gaugeParameter_jet`,
+  `.landauProjection_comp_adjoint_sub_jet`.
 
 ## References
 
@@ -48,7 +48,8 @@ variable {D₀ D₁ D₂ E E₀ V₀ : Type*} [Fintype D₀] [Fintype D₁] [Fin
   [∀ a, AddAction (Site (K a)) (Y₂ a)]
 
 /-- **A covariant derivative `D` and an average `P` with uniform bounds to the first order in the
-field** (Supplement `S-prop:current-terms`(d)).  The norm of `D` itself is not bounded. -/
+field** (Supplement `S-prop:current-terms`(d)).  The norm of `D` itself is not bounded.  Every
+condition is one on the large tori. -/
 structure IsOneLoopGaugeData (l : Filter α)
     (c₀ : ∀ a, FundamentalChart (Site (K a)) D₀ (Y₀ a))
     (c₁ : ∀ a, FundamentalChart (Site (K a)) D₁ (Y₁ a))
@@ -61,9 +62,9 @@ structure IsOneLoopGaugeData (l : Filter α)
     (P : ∀ a, Site (K a) → (Fin 4 × Site (K a) → E) →
       PiLp 2 (fun _ : Y₀ a ↦ E₀) →L[ℝ] PiLp 2 fun _ : Y₂ a ↦ E₀) (γ M : ℝ) : Prop where
   pos : 0 < γ
-  isUnit : ∀ a q, IsUnit (constraintLaplacianL (D a q 0) (P a q 0) 1)
+  isUnit : ∀ᶠ a in l, ∀ q, IsUnit (constraintLaplacianL (D a q 0) (P a q 0) 1)
   /-- `P G'² Pᵀ` is bounded below. -/
-  averageInverseSq_ge : ∀ a q f, γ * ‖f‖ ^ 2 ≤
+  averageInverseSq_ge : ∀ᶠ a in l, ∀ q f, γ * ‖f‖ ^ 2 ≤
     ⟪f, averageInverseSqL (constraintLaplacianL (D a q 0) (P a q 0) 1) (P a q 0) f⟫_ℝ
   gradient_sub : IsOneLoopJet l c₀ c₁ e₀ e₀ ρ₀ ρ₁ (fun a q B ↦ D a q B - D a q 0) 0 0 M
   gaugeAverage : IsOneLoopJet l c₀ c₂ e₀ e₀ ρ₀ ρ₂ P 0 0 M
@@ -120,11 +121,13 @@ variable {l : Filter α} {c₀ : ∀ a, FundamentalChart (Site (K a)) D₀ (Y₀
   (h : IsOneLoopGaugeData l c₀ c₁ c₂ e₀ ρ₀ ρ₁ ρ₂ D P γ M)
 include h
 
+/-- The constant is nonnegative. -/
 theorem nonneg : 0 ≤ M := h.propagator.nonneg
 
 variable [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
+/-- `Δ'_𝖺` is differentiable at the field `0`. -/
 theorem eventually_differentiableAt_constraintLaplacian : ∀ᶠ a in l, ∀ q,
     DifferentiableAt ℝ (fun B ↦ constraintLaplacianL (D a q B) (P a q B) 1) 0 := by
   filter_upwards [h.gradient_sub.eventually_differentiableAt,
@@ -175,7 +178,7 @@ private theorem comp_propagator_comp_adjoint {D' D'' : Type*} [Fintype D'] [Fint
     le_rfl le_rfl le_rfl le_rfl (by simp) (by simp)
   refine IsOneLoopJet.comp_ringInverse_comp_adjoint (x := 0) (z := 0) (u := 0)
     (N := fun a q B ↦ constraintLaplacianL (D a q B) (P a q B) 1) (.of_forall fun a q ↦ ?_)
-    (.of_forall h.isUnit) ?_ (hW.mono hK) (hX.mono hK) (hZ.mono hK) hS hR
+    h.isUnit ?_ (hW.mono hK) (hX.mono hK) (hZ.mono hK) hS hR
     ((hN₁.add hN₂).congr fun a q B ↦ ?_) le_rfl le_rfl le_rfl (by simp) (by simp) (by simp)
   · simp [constraintLaplacianL, adjoint_comp]
   · exact h.eventually_differentiableAt_constraintLaplacian
@@ -255,11 +258,11 @@ theorem eventually_isUnit : ∀ᶠ a in l, ∀ q, ∀ᶠ B in 𝓝 0,
     IsUnit (constraintLaplacianL (D a q B) (P a q B) 1) ∧
       IsUnit (averageInverseSqL (constraintLaplacianL (D a q B) (P a q B) 1) (P a q B)) := by
   filter_upwards [h.eventually_differentiableAt_constraintLaplacian,
-    h.averageInverseSq_jet.eventually_differentiableAt] with a h₁ h₂ q
-  exact ((h₁ q).continuousAt.eventually_mem (Units.isOpen.mem_nhds (h.isUnit a q))).and
+    h.averageInverseSq_jet.eventually_differentiableAt, h.isUnit, h.averageInverseSq_ge]
+    with a h₁ h₂ hu hc q
+  exact ((h₁ q).continuousAt.eventually_mem (Units.isOpen.mem_nhds (hu q))).and
     ((h₂ q).continuousAt.eventually_mem (Units.isOpen.mem_nhds
-      (ContinuousLinearMap.isUnit_of_forall_mul_sq_le_re_inner (𝕜 := ℝ) h.pos
-        (h.averageInverseSq_ge a q))))
+      (ContinuousLinearMap.isUnit_of_forall_mul_sq_le_re_inner (𝕜 := ℝ) h.pos (hc q))))
 
 variable [l.NeBot] (hK : Tendsto K l atTop)
 include hK
@@ -268,9 +271,11 @@ include hK
 theorem ringInverse_averageInverseSq_jet : IsOneLoopJet l c₂ c₂ e₀ e₀ ρ₂ ρ₂
     (fun a q B ↦ Ring.inverse (averageInverseSqL
       (constraintLaplacianL (D a q B) (P a q B) 1) (P a q B))) 0 0 (averageInverseSqConst γ M) :=
-  h.averageInverseSq_jet.ringInverse_of_coercive hK h.pos (.of_forall h.averageInverseSq_ge)
+  h.averageInverseSq_jet.ringInverse_of_coercive hK h.pos h.averageInverseSq_ge
 
-/-- The part `(1 - R) Dᵀ = G' Pᵀ (P G'² Pᵀ)⁻¹ P G' Dᵀ` removed by the projection `R`. -/
+/-- The part `(1 - R) Dᵀ = G' Pᵀ (P G'² Pᵀ)⁻¹ P G' Dᵀ` removed by the projection `R`.  In terms of
+pseudo-inverses this is the identity of `landauDivergence`, from which
+`HasFDerivBound.landauDivergence` bounds the norm of the derivative of `R Dᵀ` at one momentum. -/
 private theorem reduction_jet : IsOneLoopJet l c₁ c₀ e₀ e₀ ρ₁ ρ₀
     (fun a q B ↦ adjoint (D a q B) - landauProjectionL (D a q B) (P a q B) 1 ∘L adjoint (D a q B))
       0 0 (gaugeReductionJetConst γ M) :=
@@ -281,7 +286,7 @@ private theorem reduction_jet : IsOneLoopJet l c₁ c₀ e₀ e₀ ρ₁ ρ₀
           simp [landauProjectionL, sub_comp, comp_assoc]
 
 /-- **The change of `R Dᵀ` to the first order.** -/
-theorem landauProjection_comp_adjoint_sub : IsOneLoopJet l c₁ c₀ e₀ e₀ ρ₁ ρ₀
+theorem landauProjection_comp_adjoint_sub_jet : IsOneLoopJet l c₁ c₀ e₀ e₀ ρ₁ ρ₀
     (fun a q B ↦ landauProjectionL (D a q B) (P a q B) 1 ∘L adjoint (D a q B) -
       landauProjectionL (D a q 0) (P a q 0) 1 ∘L adjoint (D a q 0)) 0 0
         (M + (gaugeReductionJetConst γ M + gaugeReductionJetConst γ M)) :=
@@ -290,7 +295,7 @@ theorem landauProjection_comp_adjoint_sub : IsOneLoopJet l c₁ c₀ e₀ e₀ �
     abel
 
 /-- **The gauge parameter `λ = G' R Dᵀ` to the first order** (Core `def:landau-operators`(i)). -/
-theorem gaugeParameter : IsOneLoopJet l c₁ c₀ e₀ e₀ ρ₁ ρ₀
+theorem gaugeParameter_jet : IsOneLoopJet l c₁ c₀ e₀ e₀ ρ₁ ρ₀
     (fun a q B ↦ gaugeParameterL (D a q B) (P a q B) 1) 0 0
       (gaugePropagatorConst M + 6 * gaugePropagatorConst M * gaugeReductionJetConst γ M) :=
   (h.propagator_comp_adjoint_jet.sub
@@ -299,7 +304,7 @@ theorem gaugeParameter : IsOneLoopJet l c₁ c₀ e₀ e₀ ρ₁ ρ₀
       abel
 
 /-- **`D λ` to the first order.** -/
-theorem gradient_comp_gaugeParameter : IsOneLoopJet l c₁ c₁ e₀ e₀ ρ₁ ρ₁
+theorem gradient_comp_gaugeParameter_jet : IsOneLoopJet l c₁ c₁ e₀ e₀ ρ₁ ρ₁
     (fun a q B ↦ D a q B ∘L gaugeParameterL (D a q B) (P a q B) 1) 0 0
       (gaugePropagatorConst M + 6 * gaugePropagatorConst M * gaugeReductionJetConst γ M) :=
   (h.gradient_comp_propagator_comp_adjoint_jet.sub (h.gradient_comp_propagator_jet.comp
