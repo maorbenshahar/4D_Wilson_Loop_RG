@@ -997,6 +997,8 @@ public import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 public import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
 public import CoreLean.WilsonLoop.Core.OneLoopJet
+public import CoreLean.WilsonLoop.Core.OneLoopJetGauge
+public import CoreLean.WilsonLoop.Core.OneLoopJetLandau
 public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 public import CoreLean.WilsonLoop.Core.OneLoopPseudoInverse
 public import CoreLean.WilsonLoop.Core.OneLoopSymbol
