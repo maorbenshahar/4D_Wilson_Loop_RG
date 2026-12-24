@@ -329,9 +329,7 @@ variable {P β} {β' : UnitFormData.FormFamily N}
 
 /-- **A continuous periodic symbol of the fibres of `M_β(1)` is a fibre symbol at `0`**
 (Supplement `S-sec:symbols`, "Symbols"): the value at `0` of the bare family of `M_β` is `M_β(1)`
-(`bareMapFamily_zero`), and the fibres of an operator along the chain with a continuous periodic
-symbol are those of a torus symbol near `0`
-(`HasFibreSymbol.isTorusSymbolAlong_of_continuousOn`). -/
+(`HasFibreSymbol.isTorusSymbolAlong_bareMapFamily_zero`). -/
 theorem HasLevelFormFibreSymbol.of_hasFibreSymbol
     (h : ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ g : EuclideanSpace ℝ (Fin 4) →
         Module.End ℂ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ),
@@ -342,9 +340,8 @@ theorem HasLevelFormFibreSymbol.of_hasFibreSymbol
           (P.levelReFormOperatorAt β n m j j.is_le 1)) g) :
     P.HasLevelFormFibreSymbol β := fun n j ↦ by
   obtain ⟨g, hg, hgp, hs⟩ := h n j
-  refine ⟨g, (hs.isTorusSymbolAlong_of_continuousOn hgp {0} hg.continuousOn).congr
-    (fun m _ _ ↦ ?_) fun _ _ ↦ rfl⟩
-  rw [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap, RealForm.extendHom_self]
+  simp only [← RealForm.extendHom_self] at hs
+  exact ⟨g, hs.isTorusSymbolAlong_bareMapFamily_zero _ hg hgp⟩
 
 /-- **The assembly** (`isBlochVertexFamilyAlong_bareMapFamily`): a form carried by the lifts of
 the translations (`levelReFormOperatorAt_translate`), whose bare operators are of class `C²` at

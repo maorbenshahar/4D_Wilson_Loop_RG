@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyGerm
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
+public import CoreLean.WilsonLoop.Core.BondStencilCovariance
+public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 public import CoreLean.WilsonLoop.Core.FieldComplexification
@@ -19,9 +21,15 @@ public import CoreLean.WilsonLoop.Core.TowerFibres
 
 ## Main statements
 
+* `HasFibreSymbol.isTorusSymbolAlong_bareMapFamily_zero`: a continuous periodic fibre symbol of the
+  maps `A_m(1)` is a symbol at `0` of their bare families.
 * `ZeroCouplingSetting.isBlochVertexFamilyAlong_bareMapFamily`: the bare family of a map of the
   fine configurations covariant at the gauge fields, of class `C²` at `0`, with a fibre symbol at
-  `0` and symbols of its vertices, is a Bloch vertex family.
+  `0` and symbols of its vertices, is a Bloch vertex family;
+  `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareMapFamily`: the same from a
+  fibre symbol of the map at the trivial configuration.
+* `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareMapFamily_of_reference`: so is the bare
+  family of a map with the stencil of one reference torus.
 * `ZeroCouplingSetting.HasFineBondBlochFamily.congr`, `.sub`, `.inverse`: the rules for germs,
   differences and inverses of `IsBlochVertexFamilyAlong`, without the charts and symbols.
 
@@ -37,7 +45,40 @@ open scoped Topology
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.ZeroCouplingSetting
+namespace CoreLean.WilsonLoop
+
+section SymbolZero
+
+open scoped LinearMap.ModuleTopology
+
+variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {α : Type*} {l : Filter α} {K M : α → ℕ}
+  [∀ a, NeZero (K a)] {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W']
+  [Module ℂ W'] {Y Y' V W : α → Type*} [∀ a, AddAction (Site (K a)) (Y a)]
+  [∀ a, AddAction (Site (K a)) (Y' a)]
+  [∀ a, NormedAddCommGroup (V a)] [∀ a, InnerProductSpace ℝ (V a)] [∀ a, FiniteDimensional ℝ (V a)]
+  [∀ a, NormedAddCommGroup (W a)] [∀ a, InnerProductSpace ℝ (W a)]
+  {c : ∀ a, AddAction.FundamentalChart (Site (K a)) D (Y a)}
+  {c' : ∀ a, AddAction.FundamentalChart (Site (K a)) D' (Y' a)}
+  {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
+
+/-- **A fibre symbol of the maps at the trivial configuration is a symbol at `0` of the bare
+families** (Supplement `S-sec:symbols`, "Symbols"): the value at `0` of the bare family of `A_a` is
+`A_a(1)` (`bareMapFamily_zero`), so a continuous periodic symbol `g` of the fibres of the `A_a(1)`
+is the symbol of the fibres of its values at `0`
+(`HasFibreSymbol.isTorusSymbolAlong_of_continuousOn`). -/
+theorem HasFibreSymbol.isTorusSymbolAlong_bareMapFamily_zero
+    {A : ∀ a, Config N (M a) → V a →ₗ[ℝ] W a}
+    {g : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
+    (hg : HasFibreSymbol l c c' (fun a ↦ (e a).extendHom (e' a) (A a 1)) g) (hc : Continuous g)
+    (hp : MomentumPeriodic g) :
+    IsTorusSymbolAlong l K {0} (fun a q' _ ↦ blochFibre (c a) (c' a) (planeWave q')
+      ((e a).extendHom (e' a) (bareMapFamily hG (A a) 0 : V a →ₗ[ℝ] W a))) fun p' _ ↦ g p' := by
+  simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
+  exact hg.isTorusSymbolAlong_of_continuousOn hp {0} hc.continuousOn
+
+end SymbolZero
+
+namespace ZeroCouplingSetting
 
 open GaugeGroup
 open scoped TowerAction LinearMap.ModuleTopology
@@ -83,7 +124,7 @@ theorem isBlochVertexFamilyAlong_bareMapFamily {n : ℕ} {D D' : Type*} {Y Y' : 
       LieSpace.L2 h𝔤 (Y' m)}
     (hA : ∀ m, IsGaugeTranslationCovariant G (P.towerTranslationHom n m 0) (ρ m) (σ m) (A m))
     (hC : ∀ᶠ m in atTop, ContDiffAt ℝ 2 (bareMapFamily h𝔤 (A m)) 0)
-    {s : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) 𝔤ᶜ D 𝔤ᶜ D' 𝔤ᶜ}
+    {s : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ D 𝔤ᶜ D' 𝔤ᶜ}
     (h₀ : IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
       (fun m q' _ ↦ blochFibre (c m) (c' m) (planeWave q')
         ((RealForm.piLp (fun _ : Y m ↦ 𝔤ᵣ) 2).extendHom (RealForm.piLp (fun _ : Y' m ↦ 𝔤ᵣ) 2)
@@ -109,6 +150,91 @@ theorem isBlochVertexFamilyAlong_bareMapFamily {n : ℕ} {D D' : Type*} {Y Y' : 
   symbol_zero := h₀
   isComplexification_field _ := RealForm.isComplexification_translation _ _ _
   hasBlochVertexSymbols := h
+
+/-- **The assembly from a fibre symbol at the trivial configuration**
+(`isBlochVertexFamilyAlong_bareMapFamily`,
+`HasFibreSymbol.isTorusSymbolAlong_bareMapFamily_zero`): if the maps `A_m(1)` have the continuous
+periodic fibre symbol `g`, there are symbols of the Bloch vertex family with `g` at `0`. -/
+theorem exists_isBlochVertexFamilyAlong_bareMapFamily {n : ℕ} {D D' : Type*}
+    {Y Y' : ℕ → Type*} [∀ m, Fintype (Y m)] [∀ m, Fintype (Y' m)]
+    [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
+    [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)]
+    {c : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D (Y m)}
+    {c' : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D' (Y' m)}
+    {ρ : ∀ m, Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1))))
+      (LieSpace.L2 h𝔤 (Y m))}
+    {σ : ∀ m, Representation ℝ (Multiplicative (Site ((P.chainScales n m).cellNum (n + 1))))
+      (LieSpace.L2 h𝔤 (Y' m))}
+    (hρ : ∀ m, (cellForm (Y m)).IsComplexification (ρ m)
+      (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)))
+    (hσ : ∀ m, (cellForm (Y' m)).IsComplexification (σ m)
+      (translation ℂ 𝔤ᶜ (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)))
+    {A : ∀ m, Config N (P.levelSize n m 0) → LieSpace.L2 h𝔤 (Y m) →ₗ[ℝ] LieSpace.L2 h𝔤 (Y' m)}
+    (hA : ∀ m, IsGaugeTranslationCovariant G (P.towerTranslationHom n m 0) (ρ m) (σ m) (A m))
+    (hC : ∀ᶠ m in atTop, ContDiffAt ℝ 2 (bareMapFamily h𝔤 (A m)) 0)
+    {g : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)}
+    (hg : HasFibreSymbol atTop c c'
+      (fun m ↦ (cellForm (Y m)).extendHom (cellForm (Y' m)) (A m 1)) g)
+    (hc : Continuous g) (hp : MomentumPeriodic g)
+    {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)}
+    {g₁₀ : EuclideanSpace ℝ (Fin 4) →
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)}
+    {g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+        (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)}
+    (h : HasBlochVertexSymbolsAlong atTop c c' (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ cellForm (Y m)) (fun m ↦ cellForm (Y' m))
+      (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+      (fun m _ ↦ bareMapFamily h𝔤 (A m)) g₁ g₁' g₁₀ g₂) :
+    ∃ s : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ D 𝔤ᶜ D' 𝔤ᶜ, s.f₀ = g ∧
+      IsBlochVertexFamilyAlong atTop c c' (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ cellForm (Y m)) (fun m ↦ cellForm (Y' m))
+        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+        (fun m ↦ P.towerFieldRep n m 0) ρ σ (fun m _ ↦ bareMapFamily h𝔤 (A m)) s :=
+  ⟨⟨g, g₁, g₁', g₁₀, g₂⟩, rfl, P.isBlochVertexFamilyAlong_bareMapFamily hρ hσ hA hC
+    (hg.isTorusSymbolAlong_bareMapFamily_zero h𝔤 hc hp) h⟩
+
+/-- **The assembly from one reference torus** (Supplement `S-sec:symbols`, "Cosets", "Symbols",
+`S-eq:vertex-symbols`): if the bare families of the maps `A_m` of the fine configurations are, on
+the large tori, bond-local stencils with the coefficients of the family on one torus `𝕋_{m'}`, are
+of class `C²` at `0`, and the `A_m(1)` have the continuous periodic fibre symbol `g`, then they are
+a Bloch vertex family with the symbol `g` at `0`.  The stencil gives the covariance under the
+translations (`IsDecimatedBondLocalStencil.isCovariantNear`) and the symbols of the vertices
+(`hasStencilBlochVertexSymbolsAlong_of_reference`). -/
+theorem exists_isBlochVertexFamilyAlong_bareMapFamily_of_reference {n m' : ℕ} {D D' : Type*}
+    [Fintype D] [Finite D'] {Y Y' : ℕ → Type*}
+    [∀ m, Fintype (Y m)] [∀ m, DecidableEq (Y m)] [∀ m, Fintype (Y' m)]
+    [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
+    [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y' m)]
+    {c : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D (Y m)}
+    {c' : ∀ m, AddAction.FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) D' (Y' m)}
+    {A : ∀ m, Config N (P.levelSize n m 0) → LieSpace.L2 h𝔤 (Y m) →ₗ[ℝ] LieSpace.L2 h𝔤 (Y' m)}
+    (hS : ∀ᶠ m in atTop, IsDecimatedBondLocalStencil (c m) (c' m) id (P.towerTranslationHom n m 0)
+      ZMod.piValMinAbs Prod.fst (fun x ↦ ZMod.piValMinAbs x.2)
+      (referenceStencilCoeff (c m') (c' m') (bareMapFamily h𝔤 (A m'))) (bareMapFamily h𝔤 (A m)))
+    (hC : ∀ m, ContDiffAt ℝ 2 (bareMapFamily h𝔤 (A m)) 0)
+    {g : EuclideanSpace ℝ (Fin 4) → (D → 𝔤ᶜ) →ₗ[ℂ] (D' → 𝔤ᶜ)}
+    (hg : HasFibreSymbol atTop c c'
+      (fun m ↦ (cellForm (Y m)).extendHom (cellForm (Y' m)) (A m 1)) g)
+    (hc : Continuous g) (hp : MomentumPeriodic g) :
+    ∃ s : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ D 𝔤ᶜ D' 𝔤ᶜ, s.f₀ = g ∧
+      IsBlochVertexFamilyAlong atTop c c' (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ cellForm (Y m)) (fun m ↦ cellForm (Y' m))
+        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ translationL2 ℝ (LieSpace h𝔤) _ (Y m))
+        (fun m ↦ translationL2 ℝ (LieSpace h𝔤) _ (Y' m)) (fun m _ ↦ bareMapFamily h𝔤 (A m)) s := by
+  classical
+  exact ⟨{ f₀ := g, g₁ := _, g₁' := _, g₁₀ := _, g₂ := _ }, rfl, {
+    isComplexification_left := fun _ ↦ RealForm.isComplexification_translationL2 _ _ _
+    isComplexification_right := fun _ ↦ RealForm.isComplexification_translationL2 _ _ _
+    isComplexification_field := fun _ ↦ RealForm.isComplexification_translation _ _ _
+    isCovariantNear := hS.mono fun m hm _ ↦
+      hm.isCovariantNear (.id _) (P.towerTranslationHom n m 0) 0
+    contDiffAt := .of_forall fun m _ ↦ hC m
+    symbol_zero := hg.isTorusSymbolAlong_bareMapFamily_zero h𝔤 hc hp
+    hasBlochVertexSymbols := (P.hasStencilBlochVertexSymbolsAlong_of_reference
+      (fun m ↦ bareMapFamily h𝔤 (A m)) hS (hC m') 𝔤ᵣ 𝔤ᵣ).hasBlochVertexSymbolsAlong }⟩
 
 /-! ### The operators on the fine bonds -/
 
@@ -171,4 +297,6 @@ theorem inverse (hA : P.HasFineBondBlochFamily n A) (hu : ∀ m, (A m 0).IsInver
 
 end HasFineBondBlochFamily
 
-end CoreLean.WilsonLoop.ZeroCouplingSetting
+end ZeroCouplingSetting
+
+end CoreLean.WilsonLoop

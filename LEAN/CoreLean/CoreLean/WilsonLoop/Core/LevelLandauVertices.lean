@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BareMapFamilyLinear
 public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
 public import CoreLean.WilsonLoop.Core.LandauOperatorVertices
@@ -33,10 +34,15 @@ All statements hold for every setting of the zero-coupling limit, outside the re
   `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelHessian`: the families of `D` and
   `𝐇`.
 * `ZeroCouplingSetting.exists_landauVertexFamilies`: the families of `𝐇`, `D`, `L^{2j} Q` and
-  `L^{2j} Q'`, with symbols at `0` in a setting of the Landau operators.
+  `L^{2j} Q'`, with symbols at `0` in a setting of the Landau operators
+  (`ZeroCouplingSetting.IsLandauVertexFamilies`).
+* `ZeroCouplingSetting.IsLandauVertexFamilies.landauOperators`: the families of `Δ'_𝖺⁻¹`, `R` and
+  `Δ_𝖺` formed from them.
 * `ZeroCouplingSetting.compressL2_Gp_levelSeq`, `ZeroCouplingSetting.compressL2_Rs_levelSeq`,
   `ZeroCouplingSetting.compressL2_DeltaA_levelSeq`: `G'`, `R` and `Δ_𝖺` of the old sequence are the
   abstract operators of these maps.
+* `ZeroCouplingSetting.bareMapFamily_eventuallyEq_of_hasTransportsIn`: the transfer of such an
+  identity to the germs of the bare families at `z = 0`.
 * `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelGp`,
   `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_bareLevelRs`: **the families of `G'` and
   `R`**.
@@ -88,24 +94,21 @@ theorem exists_isBlochVertexFamilyAlong_bareCovariantDerivative (n : ℕ) :
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) 0)
         (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m _ ↦ bareCovariantDerivativeFamily h𝔤 (K := P.levelSize n m 0)) s := by
-  refine ⟨{ f₀ := P.levelGaugeSymbol n 0, g₁ := _, g₁' := _, g₁₀ := _, g₂ := _ }, rfl,
-    P.isBlochVertexFamilyAlong_bareMapFamily
-      (fun m ↦ isComplexification_siteTranslationRep (P.towerTranslationHom n m 0) _)
-      (fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0) _)
-      (fun m ↦ (isTranslationCovariant_covariantDerivative h𝔤 (P.towerTranslationHom n m 0)
-        1).isGaugeTranslationCovariant)
-      (.of_forall fun m ↦
-        (analyticAt_bareCovariantDerivativeFamily h𝔤 (P.levelSize n m 0)).contDiffAt) ?_
-      (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n 0
-        (Nat.zero_le _)).hasBlochVertexSymbolsAlong⟩
-  simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
-  refine ((P.hasFibreSymbol_chainLevelGaugeAction_one n 0
-    (Nat.zero_le _)).isTorusSymbolAlong_of_continuousOn
-      (fun _ hℓ q ↦ P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 q hℓ) {0}
-        (P.continuous_levelGaugeSymbol n 0).continuousOn).congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
-  exact congrArg (fun D ↦ blochFibre _ _ _ ((cellForm (Site (P.levelSize n m 0))).extendHom
-    (cellForm (Fin 4 × Site (P.levelSize n m 0))) D))
-      (P.covariantDerivative_levelSeq_one n m 0 n.zero_le).symm
+  refine P.exists_isBlochVertexFamilyAlong_bareMapFamily
+    (fun m ↦ isComplexification_siteTranslationRep (P.towerTranslationHom n m 0) _)
+    (fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0) _)
+    (fun m ↦ (isTranslationCovariant_covariantDerivative h𝔤 (P.towerTranslationHom n m 0)
+      1).isGaugeTranslationCovariant)
+    (.of_forall fun m ↦
+      (analyticAt_bareCovariantDerivativeFamily h𝔤 (P.levelSize n m 0)).contDiffAt) ?_
+    (P.continuous_levelGaugeSymbol n 0)
+    (fun _ hℓ q ↦ P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 q hℓ)
+    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n 0
+      (Nat.zero_le _)).hasBlochVertexSymbolsAlong
+  convert P.hasFibreSymbol_chainLevelGaugeAction_one n 0 (Nat.zero_le _) using 2 with m
+  exact congrArg ((cellForm (Site (P.levelSize n m 0))).extendHom
+    (cellForm (Fin 4 × Site (P.levelSize n m 0))))
+      (P.covariantDerivative_levelSeq_one n m 0 n.zero_le)
 
 /-- **The family of the Hessian `𝐇` of the fine lattice** (Core `def:hessian`, Supplement
 `S-eq:vertex-symbols`), with a given continuous periodic symbol of `𝐇(1)` at `0`. -/
@@ -125,77 +128,80 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelHessian {n : ℕ}
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m _ ↦ bareLevelHessianFamily h𝔤 (K := P.levelSize n m 0)) s := by
-  refine ⟨{ f₀ := g, g₁ := _, g₁' := _, g₁₀ := _, g₂ := _ }, rfl,
-    P.isBlochVertexFamilyAlong_bareMapFamily
-      (fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0) _)
-      (fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0) _)
-      (fun m ↦ (isTranslationCovariant_levelHessian h𝔤
-        (P.towerTranslationHom n m 0)).isGaugeTranslationCovariant)
-      (.of_forall fun m ↦ contDiffAt_bareLevelHessianFamily h𝔤 (P.levelSize n m 0)) ?_
-      (P.hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily n 0
-        (Nat.zero_le _)).hasBlochVertexSymbolsAlong⟩
-  simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
-  refine (hg.isTorusSymbolAlong_of_continuousOn hp {0} hc.continuousOn).congr
-    (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
-  exact congrArg (fun A ↦ blochFibre _ _ _
+  refine P.exists_isBlochVertexFamilyAlong_bareMapFamily
+    (fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0) _)
+    (fun m ↦ isComplexification_bondTranslationRep (P.towerTranslationHom n m 0) _)
+    (fun m ↦ (isTranslationCovariant_levelHessian h𝔤
+      (P.towerTranslationHom n m 0)).isGaugeTranslationCovariant)
+    (.of_forall fun m ↦ contDiffAt_bareLevelHessianFamily h𝔤 (P.levelSize n m 0)) ?_ hc hp
+    (P.hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily n 0
+      (Nat.zero_le _)).hasBlochVertexSymbolsAlong
+  exact hg.mono fun m hm q ↦ (congrArg (fun A ↦ blochFibre _ _ _
     ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extend A))
-      (P.levelHessian_levelSeq_one n m 0 n.zero_le).symm
-
-/-- `L^{2j} Q'(1)` is the composite of the coarse gauge averages (`levelSiteAverageAt_one`). -/
-theorem smul_levelSiteAverageAt_one (n m j : ℕ) (hj : j ≤ n) :
-    (L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj 1 =
-      seqComp (P.chainLevelGaugeAverage n m 1) j := by
-  rw [levelSiteAverageAt_one, smul_smul, mul_inv_cancel₀ (P.L_pow_pos _).ne', one_smul]
+      (P.levelHessian_levelSeq_one n m 0 n.zero_le)).trans (hm q)
 
 /-- **The families from which `G'`, `R` and `Δ_𝖺` of the level `j` are formed** (Core
 `def:operators`, Supplement `S-sec:symbols`): the Hessian `𝐇`, the covariant derivative `D` and the
-averages `L^{2j} Q`, `L^{2j} Q'` in the units of the levels are Bloch vertex families, and at every
-momentum their symbols at `0` form a setting of the Landau operators
-(`isLandauGaugeSetting_levelSymbols`). -/
+averages `L^{2j} Q`, `L^{2j} Q'` in the units of the levels are Bloch vertex families with the
+symbols `sh`, `sD`, `sQ`, `sP`, and at every momentum the symbols at `0` form a setting of the
+Landau operators. -/
+structure IsLandauVertexFamilies {n j : ℕ} (hj : j ≤ n)
+    (sh : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ)
+    (sD : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ
+      (Fin 4 → Fin (L ^ (n + 1))) 𝔤ᶜ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ)
+    (sQ : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) 𝔤ᶜ)
+    (sP : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1)))) 𝔤ᶜ
+      (Fin 4 → Fin (L ^ (n + 1))) 𝔤ᶜ (Fin 4 → Fin (L ^ (n + 1 - j))) 𝔤ᶜ) : Prop where
+  hessian : IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+    (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+    (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+    (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+    (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
+    (fun m ↦ P.levelBondRep n m (.id _) 0)
+    (fun m _ ↦ bareLevelHessianFamily h𝔤 (K := P.levelSize n m 0)) sh
+  covariantDeriv : IsBlochVertexFamilyAlong atTop
+    (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+    (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+    (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+    (fun m ↦ cellForm (Site (P.levelSize n m 0)))
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+    (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+    (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) 0)
+    (fun m ↦ P.levelBondRep n m (.id _) 0)
+    (fun m _ ↦ bareCovariantDerivativeFamily h𝔤 (K := P.levelSize n m 0)) sD
+  layerAverage : IsBlochVertexFamilyAlong atTop
+    (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+    (fun m ↦ P.levelBondChart n m j hj) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+    (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
+    (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+    (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
+    (fun m ↦ P.levelFineBondRep n m j)
+    (fun m _ ↦ bareMapFamily h𝔤 ((L : ℝ) ^ (2 * j) • P.levelLayerAverageAt n m j hj)) sQ
+  siteAverage : IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+    (fun m ↦ P.towerChart n m j (hj.trans n.le_succ))
+    (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+    (fun m ↦ cellForm (Site (P.levelSize n m 0)))
+    (fun m ↦ cellForm (Site (P.levelSize n m j)))
+    (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+    (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) 0)
+    (fun m ↦ P.levelSiteRep n m (.id _) j)
+    (fun m _ ↦ bareMapFamily h𝔤 ((L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj)) sP
+  isLandauGaugeSetting (p : EuclideanSpace ℝ (Fin 4)) :
+    (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).IsLandauGaugeSetting
+      (cellForm (Fin 4 → Fin (L ^ (n + 1)))) (cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))
+      (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (sD.f₀ p) (sh.f₀ p) (sQ.f₀ p)
+      (sP.f₀ p) (P.levelGaugeSymbol n j p)
+
+/-- **`𝐇`, `D`, `L^{2j} Q` and `L^{2j} Q'` are the families of a setting of the Landau operators**
+(Core `def:operators`, Supplement `S-sec:symbols`), for every setting of the limit and every level;
+the setting of the symbols at `0` is `isLandauGaugeSetting_levelSymbols`. -/
 theorem exists_landauVertexFamilies (n j : ℕ) (hj : j ≤ n) :
-    ∃ (sh : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ) (sD : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ)
-      (sQ : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ) (sP : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ),
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
-        (fun m ↦ P.levelBondRep n m (.id _) 0)
-        (fun m _ ↦ bareLevelHessianFamily h𝔤 (K := P.levelSize n m 0)) sh ∧
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Site (P.levelSize n m 0)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) 0)
-        (fun m ↦ P.levelBondRep n m (.id _) 0)
-        (fun m _ ↦ bareCovariantDerivativeFamily h𝔤 (K := P.levelSize n m 0)) sD ∧
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.levelBondChart n m j hj) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
-        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
-        (fun m ↦ P.levelFineBondRep n m j)
-        (fun m _ ↦ bareMapFamily h𝔤 fun U ↦
-          (L : ℝ) ^ (2 * j) • P.levelLayerAverageAt n m j hj U) sQ ∧
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
-        (fun m ↦ P.towerChart n m j (hj.trans n.le_succ))
-        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
-        (fun m ↦ cellForm (Site (P.levelSize n m 0)))
-        (fun m ↦ cellForm (Site (P.levelSize n m j)))
-        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
-        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) 0)
-        (fun m ↦ P.levelSiteRep n m (.id _) j)
-        (fun m _ ↦ bareMapFamily h𝔤 fun U ↦
-          (L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj U) sP ∧
-      ∀ p, (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))).IsLandauGaugeSetting
-        (cellForm (Fin 4 → Fin (L ^ (n + 1)))) (cellForm (Fin 4 → Fin (L ^ (n + 1 - j))))
-        (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))) (sD.f₀ p) (sh.f₀ p) (sQ.f₀ p)
-        (sP.f₀ p) (P.levelGaugeSymbol n j p) := by
+    ∃ sh sD sQ sP, P.IsLandauVertexFamilies hj sh sD sQ sP := by
   have ht := hj.trans n.le_succ
   obtain ⟨S, κ, -, hh⟩ := P.exists_hasFibreSymbol_chainGaugeInvariantHessian_one n
   obtain ⟨gQ, hQ, hQc, hQp, -⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j ht
@@ -206,22 +212,11 @@ theorem exists_landauVertexFamilies (n j : ℕ) (hj : j ≤ n) :
   have hS := P.isLandauGaugeSetting_levelSymbols n j ht hh hQ hP hhc hQc hPc hhp hQp hPp
   obtain ⟨sh, hsh, fh⟩ := P.exists_isBlochVertexFamilyAlong_bareLevelHessian hhc hhp hh
   obtain ⟨sD, hsD, fD⟩ := P.exists_isBlochVertexFamilyAlong_bareCovariantDerivative n
-  obtain ⟨sQ, fQ⟩ := P.exists_isBlochVertexFamilyAlong_bareLevelLayerAverage n j hj
-  obtain ⟨sP, fP⟩ := P.exists_isBlochVertexFamilyAlong_bareLevelSiteAverage n j hj
-  have fQ' := fQ.const_smul ((L : ℝ) ^ (2 * j))
-  have fP' := fP.const_smul ((L : ℝ) ^ (2 * j))
-  simp only [bareMapFamily, ← map_smul] at fQ' fP'
-  refine ⟨sh, sD, _, _, fh, fD, fQ'.withSymbolZero (g₀ := gQ) ?_, fP'.withSymbolZero (g₀ := gP) ?_,
-    fun p ↦ ?_⟩
-  · refine ((P.hasFibreSymbol_smul_levelLayerAverageAt_one hj hQ).isTorusSymbolAlong_of_continuousOn
-      hQp {0} hQc.continuousOn).congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
-    simp only [LinearMap.coe_toContinuousLinearMap, expField_zero, GField.toConfig_one]
-  · refine (hP.isTorusSymbolAlong_of_continuousOn hPp {0} hPc.continuousOn).congr
-      (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
-    simp only [LinearMap.coe_toContinuousLinearMap, expField_zero, GField.toConfig_one]
-    rw [smul_levelSiteAverageAt_one]
-  · rw [hsh, hsD]
-    exact hS p
+  obtain ⟨sQ, hsQ, fQ⟩ :=
+    P.exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage hj hQ hQc hQp
+  obtain ⟨sP, hsP, fP⟩ :=
+    P.exists_isBlochVertexFamilyAlong_smul_bareLevelSiteAverage hj hP hPc hPp
+  exact ⟨sh, sD, sQ, sP, fh, fD, fQ, fP, by simpa only [hsh, hsD, hsQ, hsP] using hS⟩
 
 /-! ### The base point on the tori -/
 
@@ -318,6 +313,85 @@ end Level
 
 /-! ### The families of the operators -/
 
+/-- **The families of `Δ'_𝖺⁻¹`, `R` and `Δ_𝖺` of the level `j`** (Core `def:operators`(ii)–(iv),
+Supplement `S-sec:symbols`, `S-eq:vertex-symbols`) formed from `𝐇`, `D`, `L^{2j} Q` and `L^{2j} Q'`,
+with the parameters `𝖺_j L^{-2j}` and `L^{-2j}`.  The inverses exist: on the tori at `z = 0` by
+`isUnit_levelDeltaPOne`, for the symbols at every momentum by the setting of the Landau operators
+(`RealForm.IsLandauGaugeSetting.isUnit_constraintLaplacian`, `….isUnit_averageInverseSq`). -/
+theorem IsLandauVertexFamilies.landauOperators {n j : ℕ} {hj : j ≤ n}
+    {sh : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ} {sD : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ}
+    {sQ : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ} {sP : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ}
+    (h : P.IsLandauVertexFamilies hj sh sD sQ sP) :
+    IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ cellForm (Site (P.levelSize n m 0)))
+        (fun m ↦ cellForm (Site (P.levelSize n m 0)))
+        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) 0)
+        (fun m ↦ P.levelSiteRep n m (.id _) 0)
+        (fun m _ ↦ bareMapFamily h𝔤 fun U ↦ Ring.inverse
+          (constraintLaplacian (covariantDerivative h𝔤 1 U)
+            ((L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj U) (aseq 1 L j / (L : ℝ) ^ (2 * j))))
+        (BlochVertexSymbols.constraintLaplacian 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ sD sP
+          (aseq 1 L j / (L : ℝ) ^ (2 * j))).ringInverse ∧
+      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ cellForm (Site (P.levelSize n m 0)))
+        (fun m ↦ cellForm (Site (P.levelSize n m 0)))
+        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelSiteRep n m (.id _) 0)
+        (fun m ↦ P.levelSiteRep n m (.id _) 0)
+        (fun m _ ↦ bareMapFamily h𝔤 fun U ↦ landauProjection (covariantDerivative h𝔤 1 U)
+          ((L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj U) (aseq 1 L j / (L : ℝ) ^ (2 * j)))
+        (BlochVertexSymbols.landauProjection 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ sD sP
+          (aseq 1 L j / (L : ℝ) ^ (2 * j))) ∧
+      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
+        (fun m ↦ P.levelBondRep n m (.id _) 0)
+        (fun m _ ↦ bareMapFamily h𝔤 fun U ↦ landauOperator (levelHessian h𝔤 U)
+          (covariantDerivative h𝔤 1 U) ((L : ℝ) ^ (2 * j) • P.levelLayerAverageAt n m j hj U)
+          ((L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj U)
+          (aseq 1 L j / (L : ℝ) ^ (2 * j)) (1 / (L : ℝ) ^ (2 * j)))
+        (BlochVertexSymbols.landauOperator 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ sh sD sQ sP
+          (aseq 1 L j / (L : ℝ) ^ (2 * j)) (1 / (L : ℝ) ^ (2 * j))) := by
+  have ha := P.aseq_div_L_pow_pos j
+  have hΔ := Eventually.of_forall (f := atTop) fun m
+    (_ : Site ((P.chainScales n m).cellNum (n + 1))) ↦
+      P.isUnit_constraintLaplacian_expField_zero n m j hj
+  have hM := Eventually.of_forall (f := atTop) fun m
+    (_ : Site ((P.chainScales n m).cellNum (n + 1))) ↦
+      P.isUnit_averageInverseSq_expField_zero n m j hj
+  have hΔs (p : EuclideanSpace ℝ (Fin 4)) (_ : 0 < momentumDist p) :=
+    (h.isLandauGaugeSetting p).isUnit_constraintLaplacian ha
+  have hMs (p : EuclideanSpace ℝ (Fin 4)) (_ : 0 < momentumDist p) :=
+    (h.isLandauGaugeSetting p).isUnit_averageInverseSq ha
+  exact ⟨h.covariantDeriv.ringInverse_constraintLaplacian h.siteAverage hΔ hΔs,
+    h.covariantDeriv.landauProjection h.siteAverage hΔ hΔs hM hMs,
+    h.covariantDeriv.landauOperator h.siteAverage hΔ hΔs hM hMs h.hessian h.layerAverage _⟩
+
+/-- **Transfer along the germ at the zero field**: two families of maps which agree at the gauge
+fields with transports in `G` have the same germ of bare families at `z = 0`, where these conditions
+hold (`SequenceOperators.eventually_hasTransportsIn_expField`).  The agreement may use further
+conditions which hold near `z = 0`. -/
+theorem bareMapFamily_eventuallyEq_of_hasTransportsIn {V W : Type*}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    [NormedAddCommGroup W] [InnerProductSpace ℝ W] {n m j : ℕ} (hj : j ≤ n)
+    {A B : Config N (P.levelSize n m 0) → V →ₗ[ℝ] W}
+    (h : ∀ᶠ z in 𝓝 0, LatticeKappa.IsGField G (expField h𝔤 1 z).toConfig →
+      HasTransportsIn G (P.levelSeq n m j hj) (Average.InBall P.r) Average.logU
+        (expField h𝔤 1 z).toConfig → A (expField h𝔤 1 z).toConfig = B (expField h𝔤 1 z).toConfig) :
+    bareMapFamily h𝔤 A =ᶠ[𝓝 0] bareMapFamily h𝔤 B := by
+  filter_upwards [h, eventually_hasTransportsIn_expField h𝔤 P.isLogRadius (P.levelSeq n m j hj)]
+    with z hz hT
+  exact congrArg LinearMap.toContinuousLinearMap (hz (GField.isGField_toConfig _) hT)
+
 /-- **The family of `G'(e^{iz}) = Δ'_𝖺(e^{iz})⁻¹`** of the old sequence of the level `j` on the
 torus (Core `def:operators`(ii), Supplement `S-eq:vertex-symbols`). -/
 theorem exists_isBlochVertexFamilyAlong_bareLevelGp (n j : ℕ) (hj : j ≤ n) :
@@ -333,20 +407,15 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelGp (n j : ℕ) (hj : j ≤ n) :
         (fun m _ ↦ bareMapFamily h𝔤 fun U : Config N (P.levelSize n m 0) ↦
           compressL2 h𝔤 ((Gp (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r) Average.logU U 1
             Set.univ).restrictScalars ℝ)) s := by
-  obtain ⟨_, _, _, _, -, fD, -, fP, hset⟩ := P.exists_landauVertexFamilies n j hj
-  have h := (fD.ringInverse_constraintLaplacian (r := aseq 1 L j / (L : ℝ) ^ (2 * j)) fP
-    (.of_forall fun m _ ↦ P.isUnit_constraintLaplacian_expField_zero n m j hj)
-    fun p _ ↦ (hset p).isUnit_constraintLaplacian (P.aseq_div_L_pow_pos j)).const_smul
-      ((P.chainScales n 0).spacing 0 ^ 2)
-  refine ⟨_, h.congr_of_eventuallyEq
-    (.of_forall fun _ _ ↦ (LinearMap.continuous_of_finiteDimensional _).continuousAt)
-    (.of_forall fun m _ ↦ ?_)⟩
-  filter_upwards [eventually_hasTransportsIn_expField h𝔤 P.isLogRadius (P.levelSeq n m j hj)]
-    with z hz
-  rw [P.chainScales_spacing_eq n 0 m 0, ← map_smul]
-  exact congrArg (fun A : Module.End ℝ (LieSpace.L2 h𝔤 (Site (P.levelSize n m 0))) ↦
-    LinearMap.toContinuousLinearMap A)
-      (P.compressL2_Gp_levelSeq hj (GField.isGField_toConfig _) hz).symm
+  obtain ⟨_, _, _, _, h⟩ := P.exists_landauVertexFamilies n j hj
+  refine ⟨_, (h.landauOperators.1.const_smul
+    ((P.chainScales n 0).spacing 0 ^ 2)).congr_of_eventuallyEq
+      (.of_forall fun _ _ ↦ (LinearMap.continuous_of_finiteDimensional _).continuousAt)
+      (.of_forall fun m _ ↦ ?_)⟩
+  rw [P.chainScales_spacing_eq n 0 m 0]
+  exact ((P.bareMapFamily_eventuallyEq_of_hasTransportsIn hj
+    (.of_forall fun _ ↦ P.compressL2_Gp_levelSeq hj)).trans
+      (.of_eq (bareMapFamily_smul _ _ _))).symm
 
 /-- **The family of the projection `R(e^{iz})`** of the old sequence of the level `j` on the torus
 (Core `def:operators`(iii), Supplement `S-eq:vertex-symbols`). -/
@@ -363,20 +432,11 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelRs (n j : ℕ) (hj : j ≤ n) :
         (fun m _ ↦ bareMapFamily h𝔤 fun U : Config N (P.levelSize n m 0) ↦
           compressL2 h𝔤 ((Rs (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r) Average.logU U 1
             Set.univ).restrictScalars ℝ)) s := by
-  obtain ⟨_, _, _, _, -, fD, -, fP, hset⟩ := P.exists_landauVertexFamilies n j hj
-  have h := fD.landauProjection (r := aseq 1 L j / (L : ℝ) ^ (2 * j)) fP
-    (.of_forall fun m _ ↦ P.isUnit_constraintLaplacian_expField_zero n m j hj)
-    (fun p _ ↦ (hset p).isUnit_constraintLaplacian (P.aseq_div_L_pow_pos j))
-    (.of_forall fun m _ ↦ P.isUnit_averageInverseSq_expField_zero n m j hj)
-    fun p _ ↦ (hset p).isUnit_averageInverseSq (P.aseq_div_L_pow_pos j)
-  refine ⟨_, h.congr_of_eventuallyEq
+  obtain ⟨_, _, _, _, h⟩ := P.exists_landauVertexFamilies n j hj
+  exact ⟨_, h.landauOperators.2.1.congr_of_eventuallyEq
     (.of_forall fun _ _ ↦ (LinearMap.continuous_of_finiteDimensional _).continuousAt)
-    (.of_forall fun m _ ↦ ?_)⟩
-  filter_upwards [eventually_hasTransportsIn_expField h𝔤 P.isLogRadius (P.levelSeq n m j hj)]
-    with z hz
-  exact congrArg (fun A : Module.End ℝ (LieSpace.L2 h𝔤 (Site (P.levelSize n m 0))) ↦
-    LinearMap.toContinuousLinearMap A)
-      (P.compressL2_Rs_levelSeq hj (GField.isGField_toConfig _) hz).symm
+    (.of_forall fun m _ ↦ (P.bareMapFamily_eventuallyEq_of_hasTransportsIn hj
+      (.of_forall fun _ ↦ P.compressL2_Rs_levelSeq hj)).symm)⟩
 
 /-- **The family of `Δ_𝖺(e^{iz}) = 𝐇 + D R D^* + Q^*𝖺Q`** of the old sequence of the level `j` on
 the torus (Core `def:operators`(iv), Supplement `S-eq:vertex-symbols`), the `1`-forms read through
@@ -387,23 +447,13 @@ theorem hasFineBondBlochFamily_bareLevelDeltaA (n j : ℕ) (hj : j ≤ n) :
         compressL2 h𝔤 (((curryF (P.levelSize n m 0)).symm.conj
           (DeltaA (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r) Average.logU U 1 Set.univ
             (aC_ne _))).restrictScalars ℝ) := by
-  obtain ⟨_, _, _, _, fh, fD, fQ, fP, hset⟩ := P.exists_landauVertexFamilies n j hj
-  have h := (fD.landauOperator (r := aseq 1 L j / (L : ℝ) ^ (2 * j)) fP
-    (.of_forall fun m _ ↦ P.isUnit_constraintLaplacian_expField_zero n m j hj)
-    (fun p _ ↦ (hset p).isUnit_constraintLaplacian (P.aseq_div_L_pow_pos j))
-    (.of_forall fun m _ ↦ P.isUnit_averageInverseSq_expField_zero n m j hj)
-    (fun p _ ↦ (hset p).isUnit_averageInverseSq (P.aseq_div_L_pow_pos j)) fh fQ
-    (1 / (L : ℝ) ^ (2 * j))).const_smul ((P.chainScales n 0).spacing 0 ^ 2)⁻¹
-  refine HasFineBondBlochFamily.congr ⟨_, h⟩ (.of_forall fun m ↦ ?_)
-  have hN : ∀ i < (P.levelSeq n m j hj).k, 4 * hS (P.levelSeq n m j hj) + 4 ≤
-      nn (hS (P.levelSeq n m j hj)) (P.levelSeq n m j hj).mT (P.levelSeq n m j hj).k i :=
-    fun _ hi ↦ (P.chainScales n m).four_mul_blockRadius_add_four_le_nn hi
-  filter_upwards [eventually_hasTransportsIn_expField h𝔤 P.isLogRadius (P.levelSeq n m j hj),
-    eventually_preservesLie_Qseq_expField h𝔤 P.isLogRadius (P.levelSeq n m j hj) hN] with z hz hQ
-  have he := P.compressL2_DeltaA_levelSeq (U := (expField h𝔤 1 z).toConfig) hj
-    (GField.isGField_toConfig _) hz hQ
-  rw [P.chainScales_spacing_eq n 0 m 0, ← map_smul]
-  exact congrArg (fun A : Module.End ℝ (LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m 0))) ↦
-    LinearMap.toContinuousLinearMap A) he.symm
+  obtain ⟨_, _, _, _, h⟩ := P.exists_landauVertexFamilies n j hj
+  refine HasFineBondBlochFamily.congr ⟨_, h.landauOperators.2.2.const_smul
+    ((P.chainScales n 0).spacing 0 ^ 2)⁻¹⟩ (.of_forall fun m ↦ ?_)
+  rw [P.chainScales_spacing_eq n 0 m 0]
+  exact ((P.bareMapFamily_eventuallyEq_of_hasTransportsIn hj
+    ((eventually_preservesLie_Qseq_expField h𝔤 P.isLogRadius (P.levelSeq n m j hj) fun _ hi ↦
+      (P.chainScales n m).four_mul_blockRadius_add_four_le_nn hi).mono fun _ hQ hV hT ↦
+        P.compressL2_DeltaA_levelSeq hj hV hT hQ)).trans (.of_eq (bareMapFamily_smul _ _ _))).symm
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

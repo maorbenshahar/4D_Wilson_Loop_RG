@@ -1,11 +1,12 @@
 module
 
 public import CoreLean.GridQLayer
-public import CoreLean.WilsonLoop.Core.BlochVertexFamily
-public import CoreLean.WilsonLoop.Core.BondStencilCovariance
+public import CoreLean.WilsonLoop.Core.BareMapFamilyLinear
+public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
 public import CoreLean.WilsonLoop.Core.LevelConfigAgreement
 public import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
@@ -18,8 +19,9 @@ public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 
 * `isDecimatedBondLocalStencil_bareLevelLayerAverage` gives one stencil for the
   average on all sufficiently large tori of the chain.
-* `exists_isBlochVertexFamilyAlong_bareLevelLayerAverage` gives the Bloch family
-  of the average as a function of the field on the fine lattice.
+* `exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage`: `L^{2j} Q` is a Bloch vertex family
+  in the field on the fine lattice, with a given symbol of the composite of the steps at `0`;
+  `exists_isBlochVertexFamilyAlong_bareLevelLayerAverage`: so is `Q`.
 
 ## Implementation notes
 
@@ -205,9 +207,44 @@ theorem hasFibreSymbol_smul_levelLayerAverageAt_one {n j : ℕ} (hj : j ≤ n)
   simp only [LinearMap.funLeft_apply]
   exact congrArg _ ((Site.bondCastEquiv (P.levelSize_eq_L_mul_cellNum n m j hj)).symm_apply_apply x)
 
+/-- **The Bloch vertex family of `L^{2j} Q`**, the average in the units of the levels (Core
+`def:operators`(i), Supplement `S-eq:vertex-symbols`), for a given continuous periodic symbol `g` of
+the composite of the steps, which is the symbol at `0`.  For fixed step and level one reference
+torus works for every sufficiently large torus in the chain. -/
+theorem exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage (hj : j ≤ n)
+    {g : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
+      (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
+    (hg : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      (fun m ↦ P.towerBondChart n m j (hj.trans n.le_succ))
+      (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
+        (cellForm (Fin 4 × Site (P.levelSize n m j))) (seqComp (P.chainLevelStep n m 1) j)) g)
+    (hc : Continuous g) (hp : MomentumPeriodic g) :
+    ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ, s.f₀ = g ∧
+      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ P.levelBondChart n m j hj) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
+        (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
+        (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ)
+        (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
+        (fun m ↦ P.levelFineBondRep n m j)
+        (fun m _ ↦ bareMapFamily h𝔤 ((L : ℝ) ^ (2 * j) • P.levelLayerAverageAt n m j hj)) s := by
+  have : NeZero L := ⟨P.odd_L.pos.ne'⟩
+  have hK := P.tendsto_chainScales_cellNum n (n + 1)
+  have hlarge := hK.eventually_gt_atTop (2 * (7 * ((L - 1) / 2) + 2))
+  obtain ⟨m', hm', hR⟩ := (hlarge.and (hK.eventually_gt_atTop
+    (2 * (radL ((L - 1) / 2) j (L ^ (n + 1 - j)) + L ^ (n + 1))))).exists
+  refine P.exists_isBlochVertexFamilyAlong_bareMapFamily_of_reference (m' := m')
+    (hlarge.mono fun m hm ↦ ?_) (fun m ↦ ?_) (P.hasFibreSymbol_smul_levelLayerAverageAt_one hj hg)
+      hc hp
+  · simp only [bareMapFamily_smul]
+    exact (P.isDecimatedBondLocalStencil_bareLevelLayerAverage hj hm hm' hR).const_smul_reference
+      _ _ ((L : ℝ) ^ (2 * j)) (fun _ _ ↦ rfl) fun _ _ ↦ rfl
+  · rw [bareMapFamily_smul]
+    exact (P.analyticAt_bareLevelLayerAverage n m j hj).contDiffAt.const_smul ((L : ℝ) ^ (2 * j))
+
 /-- **The Bloch vertex family of the average of the old sequence** (Core
-`def:operators`(i), Supplement `S-eq:vertex-symbols`). For fixed step and level
-one reference torus works for every sufficiently large torus in the chain. -/
+`def:operators`(i), Supplement `S-eq:vertex-symbols`), in the original units: `L^{-2j}` times that
+of `exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage`. -/
 theorem exists_isBlochVertexFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : j ≤ n) :
     ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -218,34 +255,11 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : 
         (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m ↦ P.levelFineBondRep n m j)
         (fun m _ ↦ bareMapFamily h𝔤 (P.levelLayerAverageAt n m j hj)) s := by
-  have : NeZero L := ⟨P.odd_L.pos.ne'⟩
-  let R := radL ((L - 1) / 2) j (L ^ (n + 1 - j))
-  have hK := P.tendsto_chainScales_cellNum n (n + 1)
-  have hlarge := hK.eventually_gt_atTop (2 * (7 * ((L - 1) / 2) + 2))
-  obtain ⟨m', hm', hc⟩ := (hlarge.and (hK.eventually_gt_atTop (2 * (R + L ^ (n + 1))))).exists
-  have hS := hlarge.mono fun m hm ↦ P.isDecimatedBondLocalStencil_bareLevelLayerAverage
-    (m := m) (m' := m') hj hm hm' hc
-  obtain ⟨q, hq, hcont, hper, -⟩ :=
+  obtain ⟨_, hg, hc, hp, -⟩ :=
     P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j (hj.trans n.le_succ)
-  let r := ((L : ℝ) ^ (2 * j))⁻¹
-  refine ⟨{ f₀ := fun p ↦ (r : ℂ) • q p, g₁ := _, g₁' := _, g₁₀ := _, g₂ := _ }, {
-    isComplexification_left := fun m ↦ isComplexification_bondTranslationRep
-      (P.towerTranslationHom n m 0) _
-    isComplexification_right := fun m ↦ isComplexification_bondTranslationRep
-      (P.levelFineSiteHom n m j) _
-    isComplexification_field := fun _ ↦ RealForm.isComplexification_translation _ _ _
-    isCovariantNear := hS.mono fun m hm _ ↦
-      hm.isCovariantNear (.id _) (P.towerTranslationHom n m 0) 0
-    contDiffAt := .of_forall fun m _ ↦ (P.analyticAt_bareLevelLayerAverage n m j hj).contDiffAt
-    symbol_zero := ?_
-    hasBlochVertexSymbols := P.hasStencilBlochVertexSymbolsAlong_of_reference
-      (fun m ↦ bareMapFamily h𝔤 (P.levelLayerAverageAt n m j hj)) hS
-      (P.analyticAt_bareLevelLayerAverage n m' j hj).contDiffAt _ _ }⟩
-  simp only [bareMapFamily_zero, LinearMap.coe_toContinuousLinearMap]
-  have ht := ((P.hasFibreSymbol_smul_levelLayerAverageAt_one hj hq).smul
-    (r : ℂ)).isTorusSymbolAlong_of_continuousOn (fun ℓ hℓ p ↦ congrArg ((r : ℂ) • ·) (hper ℓ hℓ p))
-      {0} (hcont.const_smul (r : ℂ)).continuousOn
-  refine ht.congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
-  rw [Complex.coe_smul, ← map_smul, smul_smul, inv_mul_cancel₀ (P.L_pow_pos _).ne', one_smul]
+  obtain ⟨_, -, h⟩ := P.exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage hj hg hc hp
+  have h' := h.const_smul ((L : ℝ) ^ (2 * j))⁻¹
+  simp only [bareMapFamily_smul, Pi.smul_apply, inv_smul_smul₀ (P.L_pow_pos _).ne'] at h'
+  exact ⟨_, h'⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
