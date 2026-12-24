@@ -290,7 +290,7 @@ theorem exists_realisesBlockField [NeZero N] {r : ℝ}
         ∀ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields →
           D.RealisesBlockField (min (W.c₁₂ / Real.sqrt N * Real.exp (-(112 * κ))) a₈) := by
   obtain ⟨a, ha, ball⟩ := hs K.a₀v K.a₀v_pos
-  let a₈ := min a (min (Real.log 2) (K.a₁v / (16 * Real.sqrt N)))
+  let a₈ := min a (min (Real.log 2) (K.a₁v / 16))
   let c := min a (K.a₁v / 4) / K.B₃
   have hN := NeZero.pos N
   have hp : 0 < Real.sqrt N := by positivity
@@ -303,9 +303,8 @@ theorem exists_realisesBlockField [NeZero N] {r : ℝ}
   have he := (le_div_iff₀ K.B₃_pos).mp (h.le_threshold hc.le)
   rw [mul_comm ε₁] at he
   obtain ⟨A⟩ := hd.criticalBall ball h hn (he.trans (min_le_left _ _))
-  have hb : 16 * Real.sqrt N * a₈ ≤ K.a₁v := by
-    rw [mul_comm, ← le_div_iff₀ (by positivity : 0 < 16 * Real.sqrt N)]
-    exact (min_le_right _ _).trans (min_le_right _ _)
+  have hb : 16 * a₈ ≤ K.a₁v :=
+    (le_div_iff₀' (by norm_num)).1 ((min_le_right _ _).trans (min_le_right _ _))
   refine realisesBlockField_of_criticalBall h hn (by linarith [(le_min_iff.mp he).2]) hb
     ((min_le_right _ _).trans (min_le_left _ _)) (min_le_left _ _) hd A ?_
   intro B hB hb'
