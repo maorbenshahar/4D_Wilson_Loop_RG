@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.DensityIntegrable
 import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.ROperationTestBound
-import CoreLean.WilsonLoop.Core.StepChangeGauge
+import CoreLean.WilsonLoop.Core.StepTermGauge
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 import CoreLean.WilsonLoop.Proof.RunLabels
 
@@ -342,13 +342,10 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
   -- are, under `V^ref ↦ (V^ref)^u`, `B̃ ↦ Ad_u B̃`, which preserves the Lebesgue measure.
   have _ := @fluctCoord_gauge
   have _ := @fluctJacobian_gauge
-  -- So are the reference field of the step, the factors which it determines, and the weights of the
-  -- step, for the transformations of `𝒢(ℓ)` which are constant on the blocks of the new layer, and
-  -- the factors of a region after the change of variables.
-  have _ := @HistoryTests.stepOuterWeight_gauge
-  have _ := @HistoryTests.stepFluctFactor_gauge.{0}
-  have _ := @HistoryTests.BoundaryChangeStep.regionOuterFactor_gauge
-  have _ := @HistoryTests.BoundaryChangeStep.regionInnerIntegral_gauge.{0}
+  -- With the weights, the change of variables and the tests, the integrand of the new term is
+  -- invariant under the transformations of `𝒢(ℓ)` which are constant on the blocks of the new
+  -- layer, if the integrand of the old term is.
+  have _ := @HistoryTests.StepIdentitySetting.stepTermIntegrand_gauge.{0}
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/

@@ -1048,6 +1048,7 @@ import CoreLean.WilsonLoop.Core.StepSupport
 import CoreLean.WilsonLoop.Core.StepTermBound
 import CoreLean.WilsonLoop.Core.StepTermDensity
 import CoreLean.WilsonLoop.Core.StepTermExchange
+import CoreLean.WilsonLoop.Core.StepTermGauge
 import CoreLean.WilsonLoop.Core.StepTermIdentity
 import CoreLean.WilsonLoop.Core.StepTermIndex
 import CoreLean.WilsonLoop.Core.StepTermIntegrable
