@@ -34,6 +34,9 @@ fields of a torus are stable under such moves, `𝔘(α) ∋ U ↦ e^{ia₀A}U �
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.plaqDev_move_le_of_norm_le`: a plaquette of a moved gauge field, from the
+  size of the form on the bonds of the plaquette and of its covariant differences at its corner
+  only (`cor:moved-plaquette` as upstream states it).
 * `CoreLean.WilsonLoop.plaqDev_move_le`, `CoreLean.WilsonLoop.norm_current_move_le`: the plaquettes
   and the current of a moved gauge field.
 * `CoreLean.WilsonLoop.restrict_move_mem_regularFields_torus`: **the regular fields of the torus
@@ -142,22 +145,25 @@ theorem GField.restrict_spacingMove_congr {S : Scales} {V V' : GField G S.size}
   funext b
   simp only [SupportField.restrict, GField.spacingMove, GField.gauge, GField.move, hV b.1 b.2]
 
-/-- **The plaquettes of a moved gauge field** (Core, `cor:moved-plaquette`; upstream's
-`CoreLean.MovedPlaquette.moved_plaquette`): if the form `A` with values in `𝔤` has the size `ρ` at
-`V` in the units of a spacing `a ≥ a₀` (`MoveBound`) and the plaquette `p` of `V` is at most
+/-- **A plaquette of a moved gauge field** (Core, `cor:moved-plaquette`; upstream's
+`CoreLean.MovedPlaquette.moved_plaquette`): let `A` be a form with values in `𝔤` whose values on the
+four bonds of the plaquette `p = p_{μν}(x)` and whose covariant differences `D_μA_ν`, `D_νA_μ` at
+`x` are at most `ρ`, in the units of a spacing `a ≥ a₀`.  If the plaquette `p` of `V` is at most
 `α (a₀/a)²`, with `√N α ≤ 1/512` and `ρ ≤ 1/512`, then the plaquette `p` of `e^{ia₀A}V` is at most
 `(α + 10ρ)(a₀/a)²`. -/
-theorem plaqDev_move_le (V : GField G n) {A : Form1 N n} (hA : ∀ μ x, A μ x ∈ G.lie)
-    {a₀ a ρ α : ℝ} (ha₀ : 0 < a₀) (ha : a₀ ≤ a) (hAρ : MoveBound (a₀ : ℂ) V.toConfig A a ρ)
-    (hα : 0 ≤ α) (hρ : 0 ≤ ρ) (p : Site n × Fin 4 × Fin 4)
-    (hp : (plaqDev V p : ℝ) ≤ α * (a₀ / a) ^ 2) (hαN : Real.sqrt N * α ≤ 1 / 512)
-    (hρc : ρ ≤ 1 / 512) :
-    (plaqDev (V.move ((a₀ : ℂ) • A) (smul_mem_lie_of_forall hA a₀)) p : ℝ) ≤
+theorem plaqDev_move_le_of_norm_le (V : GField G n) {A : Form1 N n} (hA : ∀ μ x, A μ x ∈ G.lie)
+    {a₀ a ρ α : ℝ} (ha₀ : 0 < a₀) (ha : a₀ ≤ a) {x : Site n} {μ ν : Fin 4}
+    (hAμ : a * ‖A μ x‖ ≤ ρ) (hAν : a * ‖A ν x‖ ≤ ρ) (hAν' : a * ‖A ν (x + unit n μ)‖ ≤ ρ)
+    (hAμ' : a * ‖A μ (x + unit n ν)‖ ≤ ρ)
+    (hDμν : a ^ 2 * ‖Dfw (a₀ : ℂ) V.toConfig μ (A ν) x‖ ≤ ρ)
+    (hDνμ : a ^ 2 * ‖Dfw (a₀ : ℂ) V.toConfig ν (A μ) x‖ ≤ ρ)
+    (hα : 0 ≤ α) (hp : (plaqDev V (x, μ, ν) : ℝ) ≤ α * (a₀ / a) ^ 2)
+    (hαN : Real.sqrt N * α ≤ 1 / 512) (hρc : ρ ≤ 1 / 512) :
+    (plaqDev (V.move ((a₀ : ℂ) • A) (smul_mem_lie_of_forall hA a₀)) (x, μ, ν) : ℝ) ≤
       (α + 10 * ρ) * (a₀ / a) ^ 2 := by
-  obtain ⟨x, μ, ν⟩ := p
+  have hρ : 0 ≤ ρ := (mul_nonneg (ha₀.le.trans ha) (norm_nonneg _)).trans hAμ
   have h := MovedPlaquette.moved_plaquette G (Nat.one_le_iff_ne_zero.2 (NeZero.ne N)) V.toConfig
-    V.isGField_toConfig A μ ν x ha₀ ha hα hρ hp (hAρ.norm_le μ x) (hAρ.norm_le ν _)
-    (hAρ.norm_le μ _) (hAρ.norm_le ν x) (hAρ.norm_Dfw_le μ ν x) (hAρ.norm_Dfw_le ν μ x) hαN hρc
+    V.isGField_toConfig A μ ν x ha₀ ha hα hρ hp hAμ hAν' hAμ' hAν hDμν hDνμ hαN hρc
   rw [coe_plaqDev, GField.toConfig_move_smul_eq_move V hA a₀]
   rw [coe_plaqDev] at hp
   calc hs (((plaq (MovedPlaquette.move V.toConfig A a₀) μ ν x : GLN) : Mat) - 1)
@@ -167,6 +173,21 @@ theorem plaqDev_move_le (V : GField G n) {A : Form1 N n} (hA : ∀ μ x, A μ x 
         refine le_of_eq_of_le (congrArg hs (by abel)) (hs_add_le _ _)
     _ ≤ α * (a₀ / a) ^ 2 + 10 * ρ * (a₀ / a) ^ 2 := add_le_add hp (h.1.trans h.2)
     _ = (α + 10 * ρ) * (a₀ / a) ^ 2 := by ring
+
+/-- **The plaquettes of a moved gauge field** (Core, `cor:moved-plaquette`;
+`plaqDev_move_le_of_norm_le` for a bound at all sites): if the form `A` with values in `𝔤` has the
+size `ρ` at `V` in the units of a spacing `a ≥ a₀` (`MoveBound`) and the plaquette `p` of `V` is at
+most `α (a₀/a)²`, with `√N α ≤ 1/512` and `ρ ≤ 1/512`, then the plaquette `p` of `e^{ia₀A}V` is at
+most `(α + 10ρ)(a₀/a)²`. -/
+theorem plaqDev_move_le (V : GField G n) {A : Form1 N n} (hA : ∀ μ x, A μ x ∈ G.lie)
+    {a₀ a ρ α : ℝ} (ha₀ : 0 < a₀) (ha : a₀ ≤ a) (hAρ : MoveBound (a₀ : ℂ) V.toConfig A a ρ)
+    (hα : 0 ≤ α) (p : Site n × Fin 4 × Fin 4)
+    (hp : (plaqDev V p : ℝ) ≤ α * (a₀ / a) ^ 2) (hαN : Real.sqrt N * α ≤ 1 / 512)
+    (hρc : ρ ≤ 1 / 512) :
+    (plaqDev (V.move ((a₀ : ℂ) • A) (smul_mem_lie_of_forall hA a₀)) p : ℝ) ≤
+      (α + 10 * ρ) * (a₀ / a) ^ 2 :=
+  plaqDev_move_le_of_norm_le V hA ha₀ ha (hAρ.norm_le _ _) (hAρ.norm_le _ _) (hAρ.norm_le _ _)
+    (hAρ.norm_le _ _) (hAρ.norm_Dfw_le _ _ _) (hAρ.norm_Dfw_le _ _ _) hα hp hαN hρc
 
 /-- **The current of a moved gauge field** (Core, `lem:current-expansion`(i),
 `eq:current-remainder`; upstream's `CoreLean.current_remainder`, of which
@@ -283,7 +304,7 @@ theorem restrict_move_mem_regularFields_torus (hGc : G.carrier ≤ G.complexifie
       (fun q hq ↦ hP p hp q (by rwa [DomainSeq.torus_Ω_of_le le_rfl, Finset.inter_univ]))
       (Finset.subset_univ _)
   -- the plaquettes of the moved field are at most `(α + 10ρ)(a₀/a_p)²`
-  have hPp := fun q ↦ plaqDev_move_le V hA ha₀ ha₀a hAρ hα hρ0 q (hPV q) hαN (hρc.trans hκ)
+  have hPp := fun q ↦ plaqDev_move_le V hA ha₀ ha₀a hAρ hα q (hPV q) hαN (hρc.trans hκ)
   have hN : (0 : ℝ) ≤ 512 * N := by positivity
   refine ⟨fun j hj q hq ↦ ?_, fun j hj b hb hbj ↦ ?_⟩
   · rcases le_or_gt j p with hjp | hjp
