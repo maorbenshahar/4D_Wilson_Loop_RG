@@ -285,6 +285,7 @@ public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
 public import CoreLean.WilsonLoop.Core.ComplexGaussian
 public import CoreLean.WilsonLoop.Core.ComplexGaussianBound
 public import CoreLean.WilsonLoop.Core.ComplexGaussianContinuous
+public import CoreLean.WilsonLoop.Core.ComplexGaussianCutoff
 public import CoreLean.WilsonLoop.Core.ComplexGaussianHolomorphic
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentForm
@@ -2056,6 +2057,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.FinpartitionOfIndexed
 public import CoreLean.WilsonLoop.ForMathlib.Order.Setoid.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianPhase
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
