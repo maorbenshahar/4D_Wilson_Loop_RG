@@ -20,9 +20,11 @@ public import CoreLean.WilsonLoop.Core.SupportInner
 
 * `CubeSystem.IsFreeDataRegion.bondsIn_siteNbhd_subset_layerBonds` puts all four bonds
   of each relevant plaquette in the last layer.
-* `Scales.sum_circG_le_of_eqOn` compares the circulations using only those bonds.
-* `DomainSeq.sum_circG_le_dataActionBracket` bounds their sum by the real part of
+* `Scales.curvatureEnergy_le_of_eqOn` compares the curvature energies using only those bonds.
+* `DomainSeq.curvatureEnergy_le_dataActionBracket` bounds the energy by the real part of
   the bracket.
+* `CubeSystem.IsFreeDataRegion.exists_curvatureEnergy_le_dataActionBracket` does so at any pure
+  gauge, for a rotation of the variation. It does not refer to a gauge of the box.
 * `CubeSystem.IsFreeDataRegion.free_hessian_pure_gauge` bounds the real part of the
   bracket below by `(4 ℓ⁴)⁻¹ ‖δ‖₂²` for `ℓ = 100 M` on any wide domain with the Landau inverses.
 * `CubeSystem.IsFreeDataRegion.free_hessian_pure_gauge_inner` applies this to the inner
@@ -88,45 +90,34 @@ namespace Scales
 variable {S : Scales} {hn : n ≤ S.k} {Λ : Finset (Site S.size)}
   {E : Type*} [NormedAddCommGroup E]
 
-/-- **Local comparison of the plaquette sums** (Core `lem:free-hessian`). A variation
+/-- **Local comparison of the curvature energies** (Core `lem:free-hessian`). A variation
 `B` supported on bonds meeting `Λ` has energy at most that of any field `A` agreeing
-with it on the bonds of the one-step neighbourhood. The right hand side uses the
-order of summation in `lem:averaged-plaquettes`. -/
-theorem sum_circG_le_of_eqOn {B A : Fin 4 × Site (S.cellNum n) → E}
+with it on the bonds of the one-step neighbourhood. -/
+theorem curvatureEnergy_le_of_eqOn {B A : Fin 4 × Site (S.cellNum n) → E}
     (hs : ∀ b, B b ≠ 0 → b ∈ S.bondsMeeting n hn Λ)
     (heq : ∀ b ∈ bondsIn (siteNbhd ((S.cells n hn).pointsIn Λ) 1), A b = B b) :
-    (∑ p ∈ plaquettesIn (univ : Finset (Site (S.cellNum n))),
-      ‖circG (Function.curry B) p.2.1 p.2.2 p.1‖ ^ 2) ≤
-      ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then
-        ∑ x, ‖bondCurvature A μ ν x‖ ^ 2 else 0 := by
+    curvatureEnergy B ≤ curvatureEnergy A := by
   let X : Finset (Site (S.cellNum n)) := (S.cells n hn).pointsIn Λ
-  have hlocal (x : Site (S.cellNum n)) (μ ν : Fin 4) (hlt : μ < ν) :
-      ‖circG (Function.curry B) μ ν x‖ ^ 2 ≤ ‖bondCurvature A μ ν x‖ ^ 2 := by
-    rw [bondCurvature_eq_circG]
-    by_cases h : ∃ y ∈ X, y ∈ plaqCorners x μ ν
-    · obtain ⟨y, hy, hp⟩ := h
-      have he : EqOnBondsIn (siteNbhd X 1) (Function.curry A) (Function.curry B) := heq
-      rw [he.circG_eq (x := x) (μ := μ) (ν := ν) fun z hz ↦ mem_siteNbhd.mpr
-        ⟨y, hy, dinf_le_iff.mpr <| Cubes.near_iff.mp <| DomainSeq.touch_of_mem_plaqCornerSites
-          (hj := hn) hlt.ne (DomainSeq.centre_mem_plaqCornerSites_of_mem hn hz)
-            (DomainSeq.centre_mem_plaqCornerSites_of_mem hn hp)⟩]
-    · have hz (b : Fin 4 × Site (S.cellNum n)) (hb : b ∈ bondsIn (plaqCorners x μ ν)) :
-          B b = 0 := by
-        by_contra hne
-        rcases mem_bondsMeeting.mp (hs b hne) with h₁ | h₂
-        · exact h ⟨_, CubeGrid.mem_pointsIn.mpr h₁, (mem_bondsIn.mp hb).1⟩
-        · exact h ⟨_, CubeGrid.mem_pointsIn.mpr h₂, (mem_bondsIn.mp hb).2⟩
-      have he : EqOnBondsIn (plaqCorners x μ ν) (Function.curry B) 0 := hz
-      rw [he.circG_eq Subset.rfl]
-      simp [circG]
-  simp only [plaquettesIn, sum_filter, subset_univ, and_true, Fintype.sum_prod_type]
-  rw [sum_comm]
-  refine sum_le_sum fun μ _ ↦ ?_
-  rw [sum_comm]
-  refine sum_le_sum fun ν _ ↦ ?_
-  split_ifs with h
-  · exact sum_le_sum fun x _ ↦ hlocal x μ ν h
-  · simp
+  rw [← curvatureEnergyOn_univ B, ← curvatureEnergyOn_univ A]
+  refine sum_le_sum fun ⟨x, μ, ν⟩ hp ↦ ?_
+  have hlt : μ < ν := (mem_filter.mp hp).2.1
+  simp only [bondCurvature_eq_circG]
+  by_cases h : ∃ y ∈ X, y ∈ plaqCorners x μ ν
+  · obtain ⟨y, hy, hp⟩ := h
+    have he : EqOnBondsIn (siteNbhd X 1) (Function.curry A) (Function.curry B) := heq
+    rw [he.circG_eq (x := x) (μ := μ) (ν := ν) fun z hz ↦ mem_siteNbhd.mpr
+      ⟨y, hy, dinf_le_iff.mpr <| Cubes.near_iff.mp <| DomainSeq.touch_of_mem_plaqCornerSites
+        (hj := hn) hlt.ne (DomainSeq.centre_mem_plaqCornerSites_of_mem hn hz)
+          (DomainSeq.centre_mem_plaqCornerSites_of_mem hn hp)⟩]
+  · have hz (b : Fin 4 × Site (S.cellNum n)) (hb : b ∈ bondsIn (plaqCorners x μ ν)) :
+        B b = 0 := by
+      by_contra hne
+      rcases mem_bondsMeeting.mp (hs b hne) with h₁ | h₂
+      · exact h ⟨_, CubeGrid.mem_pointsIn.mpr h₁, (mem_bondsIn.mp hb).1⟩
+      · exact h ⟨_, CubeGrid.mem_pointsIn.mpr h₂, (mem_bondsIn.mp hb).2⟩
+    have he : EqOnBondsIn (plaqCorners x μ ν) (Function.curry B) 0 := hz
+    rw [he.circG_eq Subset.rfl]
+    simp [circG]
 
 end Scales
 
@@ -138,30 +129,64 @@ variable [NeZero N] {hG : G.LieInput}
 `lem:free-hessian`). For a positive layer of any sequence, it suffices that the bonds
 of the one-step neighbourhood be bonds of this layer.
 Width retains every positive layer in the Dirichlet problem. -/
-theorem DomainSeq.sum_circG_le_dataActionBracket
+theorem DomainSeq.curvatureEnergy_le_dataActionBracket
     {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
     {hn : n ≤ S.k} {Λ : Finset (Site S.size)} (h1 : 1 ≤ n) (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hnear : bondsIn (siteNbhd ((S.cells n hn).pointsIn Λ) 1) ⊆ D.layerBonds n hn)
     {ΩD : Set (Tor (ellT S.L S.mT))} (hw : D.toSeqDom.IsWide ΩD)
     (hT : TrivLandau hG D.toSeqDom ΩD) {δ : Fin 4 × Site (S.cellNum n) → LieSpace hG}
     (hs : ∀ b, δ b ≠ 0 → b ∈ S.bondsMeeting n hn Λ) :
-    (∑ p ∈ plaquettesIn (univ : Finset (Site (S.cellNum n))),
-      ‖circG (Function.curry δ) p.2.1 p.2.2 p.1‖ ^ 2) ≤
-        (D.dataActionBracket hG ΩD oneC 0 n δ).re := by
+    curvatureEnergy δ ≤ (D.dataActionBracket hG ΩD oneC 0 n δ).re := by
   have hr (c : LBond D.toSeqDom) (hc : c.scale = n) :
       c ∈ retainedLayerBonds D.toSeqDom ΩD :=
     retained_of_scale_pos D.toSeqDom ΩD hRM
       (retained_nested_wide_margin (S := D.toSeqDom) ΩD hw) c (hc.symm ▸ h1)
   obtain ⟨A, hA, henergy⟩ := D.exists_levelAverage_eq_of_trivLandau hG hn hT δ
     (fun c hc ↦ D.layerConstraint_eq_zero hG δ fun h ↦ hc (hr c h))
-  refine le_trans ?_ ((Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2 hG S
-    (hn.trans (Nat.le_add_left _ _)) A).trans henergy)
-  exact Scales.sum_circG_le_of_eqOn hs fun b hb ↦ hA b (hnear hb) (hr _ rfl)
+  refine (Scales.curvatureEnergy_le_of_eqOn hs fun b hb ↦ hA b (hnear hb) (hr _ rfl)).trans ?_
+  rw [curvatureEnergy_eq_sum_lt]
+  exact (Scales.sum_norm_bondCurvature_levelAverage_sq_le_pair2 hG S
+    (hn.trans (Nat.le_add_left _ _)) A).trans henergy
 
 namespace CubeSystem.IsFreeDataRegion
 
 variable {C : CubeSystem} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)}
   {ΩD : Set (Tor (ellT C.L C.mT))}
+
+/-- **The curvature energy bounds the bracket at a pure gauge** (Core `lem:free-hessian`, the pure
+gauge). At `(1^u, 0)` the real part of the bracket is at least `‖dδ'‖₂²` for the rotation
+`δ' = Ad_u⁻¹ δ`, read at the first ends of the bonds. The rotation keeps the norm on every bond,
+so that `δ'` vanishes where `δ` does and an inequality between a field and its circulations in
+any gauge of the box applies to it: `lem:box-gauges`(iii) in `lem:free-hessian`, and the
+crossing version of `lem:axial-poincare` in `prop:box-denominator`. -/
+theorem exists_curvatureEnergy_le_dataActionBracket [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier]
+    (h : C.IsFreeDataRegion n hn Z Λ) (P : CubeTestParams C G)
+    (hL : 28 ≤ C.L) (hMc : P.eMc ≤ C.eM₂) (hM₁ : P.M₁ ≤ C.L ^ P.eMc)
+    (hRM : 2 * C.L ≤ 27 * C.L ^ P.eMc) (h1 : 1 ≤ n)
+    (hw : (P.freeSeq n hn Z).toSeqDom.IsWide ΩD)
+    (hT : TrivLandau P.hG (P.freeSeq n hn Z).toSeqDom ΩD)
+    {u : Site (SequenceAverages.N0 (P.freeSeq n hn Z).toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hu : ∀ x, u x ∈ G.carrier)
+    {δ : Fin 4 × Site (C.cellNum n) → LieSpace P.hG}
+    (hs : ∀ b, δ b ≠ 0 → b ∈ C.bondsMeeting n hn Λ) :
+    ∃ δ' : Fin 4 × Site (C.cellNum n) → LieSpace P.hG, (∀ b, ‖δ' b‖ = ‖δ b‖) ∧
+      curvatureEnergy δ' ≤
+        ((P.freeSeq n hn Z).dataActionBracket P.hG ΩD (oneC.gauge u) 0 n δ).re := by
+  let D := P.freeSeq n hn Z
+  have hm : 2 ≤ C.mT := by have := C.eM_le_mT; have := C.eM₂_add_two_le; omega
+  let w (b : Fin 4 × Site (C.cellNum n)) := LieSpace.adIsometry P.hG
+    (hu ((C.levelEmbedding n (hn.trans (Nat.le_add_left _ _)) b.2).cast D.size_eq_N0))
+  let δ' (b) := (w b).symm (δ b)
+  have hs' (b) (hb : δ' b ≠ 0) := hs b fun h0 ↦ hb (by simp [δ', h0])
+  have hrot := D.dataActionBracket_gauge_oneC (ΩD := ΩD) P.hG hm hn hu δ'
+  have hinv : (fun b ↦ w b (δ' b)) = δ := funext fun b ↦ (w b).apply_symm_apply _
+  change D.dataActionBracket P.hG ΩD (oneC.gauge u) 0 n (fun b ↦ w b (δ' b)) = _ at hrot
+  rw [hinv] at hrot
+  refine ⟨δ', fun b ↦ (w b).symm.norm_map _, ?_⟩
+  rw [hrot]
+  exact D.curvatureEnergy_le_dataActionBracket h1 hRM
+    (h.bondsIn_siteNbhd_subset_layerBonds P hL hMc hM₁) hw hT hs'
 
 /-- **The pure gauge bound for the real part** (Core `lem:free-hessian`).
 The hypotheses on the Dirichlet operators are the width of the inner domain and the conclusion
@@ -180,28 +205,17 @@ theorem free_hessian_pure_gauge [CompactSpace G.carrier] [ConnectedSpace G.carri
     (hg : ∀ b ∈ C.entryBonds n hn Λ, δ b = 0) :
     (4 * (100 * (C.M : ℝ)) ^ 4)⁻¹ * ∑ b, ‖δ b‖ ^ 2 ≤
       ((P.freeSeq n hn Z).dataActionBracket P.hG ΩD (oneC.gauge u) 0 n δ).re := by
-  let D := P.freeSeq n hn Z
-  have hm : 2 ≤ C.mT := by have := C.eM_le_mT; have := C.eM₂_add_two_le; omega
-  let w (b : Fin 4 × Site (C.cellNum n)) := LieSpace.adIsometry P.hG
-    (hu ((C.levelEmbedding n (hn.trans (Nat.le_add_left _ _)) b.2).cast D.size_eq_N0))
-  let δ' (b) := (w b).symm (δ b)
-  have hδ (b) : ‖δ' b‖ = ‖δ b‖ := (w b).symm.norm_map _
-  have hs' (b) (hb : δ' b ≠ 0) := hs b fun h0 ↦ hb (by simp [δ', h0])
-  have hg' (b) (hb : b ∈ C.entryBonds n hn Λ) : δ' b = 0 := by simp [δ', hg b hb]
-  have hrot := D.dataActionBracket_gauge_oneC (ΩD := ΩD) P.hG hm hn hu δ'
-  have hinv : (fun b ↦ w b (δ' b)) = δ := funext fun b ↦ (w b).apply_symm_apply _
-  change D.dataActionBracket P.hG ΩD (oneC.gauge u) 0 n (fun b ↦ w b (δ' b)) = _ at hrot
-  rw [hinv] at hrot
-  rw [hrot, inv_mul_le_iff₀ (by have : 0 < C.M := pow_pos C.L_pos _; positivity)]
+  obtain ⟨δ', hδ, hle⟩ :=
+    h.exists_curvatureEnergy_le_dataActionBracket P hL hMc hM₁ hRM h1 hw hT hu hs
+  have hz (b) : δ' b = 0 ↔ δ b = 0 := by rw [← norm_eq_zero, hδ, norm_eq_zero]
   obtain ⟨x₀, v, hv, hvM, hbox⟩ := h.exists_pointsIn_eq_box_le
-  have h₂ : 2 ≤ 100 * C.M := by have : 0 < C.M := pow_pos C.L_pos _; omega
+  have hM : 0 < C.M := pow_pos C.L_pos _
   have hp := C.toScales.entry_poincare_of_pointsIn_eq_box hbox
-    (hv 0) (hv 1) (hvM 0) (hvM 1) h₂ hs' hg'
-  simp only [hδ, Nat.cast_mul, Nat.cast_ofNat, ← curvatureEnergyOn_univ,
-    curvatureEnergyOn_eq_sum_circG] at hp
-  exact hp.trans (mul_le_mul_of_nonneg_left
-    (D.sum_circG_le_dataActionBracket h1 hRM
-      (h.bondsIn_siteNbhd_subset_layerBonds P hL hMc hM₁) hw hT hs') (by positivity))
+    (hv 0) (hv 1) (hvM 0) (hvM 1) (by omega) (fun b hb ↦ hs b (mt (hz b).mpr hb))
+    fun b hb ↦ (hz b).mpr (hg b hb)
+  simp only [hδ, Nat.cast_mul, Nat.cast_ofNat] at hp
+  rw [inv_mul_le_iff₀ (by positivity)]
+  exact hp.trans (mul_le_mul_of_nonneg_left hle (by positivity))
 
 open RetainedVariational in
 /-- **The real part at a pure gauge on the inner domain of `Z`** (Core `lem:free-hessian`).
@@ -227,13 +241,10 @@ theorem free_hessian_pure_gauge_inner [CompactSpace G.carrier] [ConnectedSpace G
       ((P.freeSeq n hn Z).dataActionBracket P.hG
         (retainedSupportInner (P.freeSeq n hn Z).toSeqDom m R₁ (C.toScales.toTorus Z))
         (oneC.gauge u) 0 n δ).re := by
-  have hme : m ≤ P.eMc :=
-    le_of_mul_pow_le_pow (by have := C.three_le_L; omega) (Nat.succ_pos R₂) hcol
-  have hw := P.isWide_retainedSupportInner_freeSeq (hn := hn) hm hR hP hcol hMc
-    (h.isUnion.of_dvd (C.pi_side_dvd_r hn))
-  exact h.free_hessian_pure_gauge P hL hMc hM₁ hRM h1 hw
-    (trivial_landau_reblock P.hG hT (P.freeSeq n hn Z).toSeqDom m hme rfl hM hR₀ hϱ h10 _ hw
-      (gridDirichlet_inner (P.freeSeq n hn Z).toSeqDom m R₁ hme _)) hu hs hg
+  have hZ := h.isUnion.of_dvd (C.pi_side_dvd_r hn)
+  exact h.free_hessian_pure_gauge P hL hMc hM₁ hRM h1
+    (P.isWide_retainedSupportInner_freeSeq hm hR hP hcol hMc hZ)
+    (P.trivLandau_retainedSupportInner_freeSeq hT hm hM hR hP hcol hMc hR₀ hϱ h10 hZ) hu hs hg
 
 end CubeSystem.IsFreeDataRegion
 
