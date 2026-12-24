@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.LevelFormOperators
 public import CoreLean.WilsonLoop.Core.LevelStarGammaAnalytic
 

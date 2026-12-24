@@ -36,6 +36,8 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
   translations of `T^{(n+1)}` read on the lattice `T^{(j)}` of upstream's tower, `j ≤ n + 1`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsTopTranslationInvariant P n m U a`: the fine
   configuration `U` is fixed by the lift of the translation by `a ∈ T^{(n+1)}`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.windowConfig P n m q B`: `U(B)` at the average of `B`
+  over the translations `T_p`, a configuration invariant under them.
 
 ## Main statements
 
@@ -399,6 +401,16 @@ theorem isKerIntertwining_chainGaugeInvariantHessian
   have h := P.isIntertwiningMap_chainGaugeInvariantHessian (θ := θ.comp ψ₀.ker.subtype)
     fun y ↦ hU _ y.2
   rwa [← AddMonoidHom.comp_assoc, bondTranslationRep_comp] at h
+
+/-- **`U(B)` read on the fields of the cosets of `p`** (Supplement `S-prop:one-loop-window`,
+Step 1; `S-sec:symbols`, "Cosets"): the configuration in the Landau gauge of the top level
+(`chainLandauConfig`) at the average of `B` over the translations `T_p` of `T^{(n+1)}` which fix the
+plane wave of `q` (`planeWaveAverage`).  It is invariant under `T_p`, and it is `U(B)` at the
+fields invariant under `T_p`. -/
+abbrev windowConfig (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    Config N (P.chainScales n m).size :=
+  P.chainLandauConfig n m (planeWaveAverage _ q B)
 
 end ZeroCouplingSetting
 

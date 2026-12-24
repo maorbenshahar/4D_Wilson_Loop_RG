@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 public import CoreLean.WilsonLoop.Core.PairConeAverages
 public import CoreLean.WilsonLoop.Core.PairDirichletAverages
