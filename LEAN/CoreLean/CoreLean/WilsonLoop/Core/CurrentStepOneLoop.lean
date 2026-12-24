@@ -15,6 +15,8 @@ public import CoreLean.WilsonLoop.Core.OneLoopCoerciveIntegrand
 public import CoreLean.WilsonLoop.Core.OneLoopFibreShift
 public import CoreLean.WilsonLoop.Core.OneLoopJetLandau
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJetZero
+public import CoreLean.WilsonLoop.Core.OneLoopPseudoInverse
+public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyInverse
 public import CoreLean.WilsonLoop.Core.PolarisationSplitSum
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterReal
@@ -139,14 +141,27 @@ theorem exists_oneLoopFibreSymbol_windowVertexTrace [ConnectedSpace G.carrier]
   have _ := @exists_eventually_sum_norm_fderiv_landauLift_single_le
   have _ := @exists_eventually_sum_norm_bondCurvature_fderiv_landauLift_single_le
   -- (d) The degrees and the uniform bounds from the construction of the operators, without their
-  -- symbols. The operator of the step is a family of the background and the current: its propagator,
-  -- minimiser and gauge parameters to the first order in the background, and the products with the
-  -- brackets with the current, which vanish at the current `0`.
+  -- symbols. The operator of the step is a family of the background and the current: its
+  -- propagator, minimiser and gauge parameters to the first order in the background, and the
+  -- products with the brackets with the current, which vanish at the current `0`.
   have _ := @IsOneLoopLandauData.minimiser_jet.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @IsOneLoopGaugeData.gaugeParameter_jet.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @ContinuousLinearMap.hasFDerivAt_regPinv.{0, 0, 0}
+  have _ := @IsOneLoopGaugeData.gradient_comp_gaugeParameter_jet.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- On the `𝔤`-valued forms the regular gauge parameter of the step is `φ̃ = (DᵀD + a²Σ)⁻¹Dᵀ`,
+  -- up to the spacing, and it is `D⁺` at `U = 1`. To the first order `D φ̃` is the expansion of
+  -- `D D⁺`, and `φ̃` that of `D⁺` with a term whose values are constants, so its symbol is `0`.
+  have _ := @PairConcrete.Data.gaugeParameterReg_valForm1L2
   have _ := @regularGaugeParameter_one
-  have _ := @IsOneLoopMixedJet.comp_of_nonneg_or_apply_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @ContinuousLinearMap.hasFDerivAt_regPinv.{0, 0, 0}
+  have _ := @ContinuousLinearMap.hasFDerivAt_comp_regPinv.{0, 0, 0}
+  have _ := @IsOneLoopVertexFamily.pinv_add_pinvDeriv.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsOneLoopVertexFamily.comp_pinv_add_compPinvDeriv.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- The factors of the background alone, as those above, and of the current alone are families of
+  -- both fields, and so are their products.
+  have _ := @IsOneLoopJet.isOneLoopMixedJet_fst.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsOneLoopVertexFamily.isOneLoopMixedJet_snd.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ :=
+    @IsOneLoopMixedJet.comp_of_nonneg_or_apply_zero.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- Trace products on Bloch fibres.
   have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
   sorry
@@ -184,6 +199,10 @@ theorem exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily [Connecte
   have _ := @analyticAt_windowLoopFamily
   -- (d) The degrees and the uniform bounds of the integrand from those of the family, without its
   -- symbols, by the lower bound of the operator at the current `0`.
+  -- The operator is `A₀ + D(B)` with `D` linear in the current, and only `A₀⁻¹` is bounded
+  -- uniformly in the level. Then the covariance of the averages, which is bounded, is inverted.
+  have _ := @IsOneLoopVertexFamily.ringInverse_add.{0, 0, 0, 0, 0, 0}
+  have _ := @IsOneLoopVertexFamily.ringInverse_of_const.{0, 0, 0, 0, 0, 0}
   have _ := @IsOneLoopVertexFamily.exists_oneLoopFibreSymbol_blochFibreIntegrand_of_coercive.{0, 0,
     0, 0, 0, 0}
   -- The operators of the family at `U = 1` on the `𝔤`-valued forms: the regular gauge parameter is
