@@ -87,11 +87,15 @@ def HasCriticalBalls (hG : G.LieInput) (L m : ℕ) (ρ : ℝ) : Prop :=
 
 /-- Uniformity in the sequence in Core `thm:critical` and `lem:nearby-critical`.
 Choose the lower cutoff on the exponent before the desired regularity `a₀`. One
-small number `a` suffices for the regularity of the base and the norm of the rows. -/
+small number `a` suffices for the regularity of the base and the norm of the rows.
+There is nothing to prove at a number `L` which is not the scale factor of a sequence. -/
 theorem exists_criticalBall [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hG : G.LieInput) (T : SeqDom) :
-    ∀ w₀ : ℕ, ∃ (m : ℕ) (ρ : ℝ), w₀ ≤ m ∧ HasCriticalBalls hG T.L m ρ := by
-  intro w₀
+    (hG : G.LieInput) (L w₀ : ℕ) :
+    ∃ (m : ℕ) (ρ : ℝ), w₀ ≤ m ∧ HasCriticalBalls hG L m ρ := by
+  by_cases hT : ∃ T : SeqDom, T.L = L
+  swap
+  · exact ⟨w₀, 0, le_rfl, fun _ _ ↦ ⟨1, one_pos, fun S hS ↦ (hT ⟨S, hS⟩).elim⟩⟩
+  obtain ⟨T, rfl⟩ := hT
   obtain ⟨m, R, ρ, c, P, a₄, B, C, a₅, B₅, _, _, _, _, hw, hm, -, -, hc, hP,
     ha₄, hB, -, ha₅, hB₅, -, -, -, -, -, -, start⟩ :=
     retained_background_common_starting_chart T hG w₀ G.isClosed_mats G.isConnected_carrier

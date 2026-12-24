@@ -338,7 +338,7 @@ theorem exists_stepLocalisationChart [NeZero N] [ConnectedSpace G.carrier] {r : 
   by_cases hodd : Odd L
   · let R₀ := Lattices.SeqDom.torus L hodd (by omega)
     obtain ⟨w₀, hw₀⟩ := exists_analyticLocalisationChart hr hG R₀ hL
-    obtain ⟨w, ρ, hw, hs⟩ := exists_criticalBall hG R₀ w₀
+    obtain ⟨w, ρ, hw, hs⟩ := exists_criticalBall hG L w₀
     obtain ⟨W, c, rfl, hc, hchart⟩ := hw₀ w hw
     choose a₈ d ha₈ hd hrealise using exists_realisesBlockField hr hG W hs
     let P : LocalisationNumbers G r L := {
