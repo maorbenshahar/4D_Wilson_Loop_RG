@@ -149,10 +149,12 @@ import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
 import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.BoxBackground
+import CoreLean.WilsonLoop.Core.BoxBackgroundCovariance
 import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 import CoreLean.WilsonLoop.Core.BoxDenominator
 import CoreLean.WilsonLoop.Core.BoxDensityBound
+import CoreLean.WilsonLoop.Core.BoxDensityCovariance
 import CoreLean.WilsonLoop.Core.BoxEntry
 import CoreLean.WilsonLoop.Core.BoxEntryGauge
 import CoreLean.WilsonLoop.Core.BoxFluctuation
