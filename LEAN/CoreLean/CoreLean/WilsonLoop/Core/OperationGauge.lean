@@ -7,9 +7,9 @@ import CoreLean.WilsonLoop.Core.StageOuterVariables
 # The products of the operation `𝐑` are gauge invariant — `lem:stage-invariance`, `lem:r-integrals`
 
 The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:r-operation`) puts
-into a term the factors `1 - P_X` of the treated components of the second class and `Π^Θ_X` of those
-of the first.  This file proves that these products are invariant under the gauge transformations of
-the fine lattice which act on the new term.
+into a term the factor `Π^Θ_X` of every treated component, of either class, and `1 - P_X` of every
+untreated small and old one.  This file proves that these products are invariant under the gauge
+transformations of the fine lattice which act on the new term.
 
 * `P_X` is invariant under the group `𝒢(ℓ)` of a separated label (`Label.gaugeGroup`).  Its elements
   are constant on the cells of `T^{(j+1)}` where the step `j + 1` could fix the gauge, and in the
@@ -17,9 +17,8 @@ the fine lattice which act on the new term.
   (`IsSmallOld.oldNbhd_sdiff_subset_gaugeRegion`), where the average over `𝒢_j` absorbs the
   transformation (`IsSmallOld.stageGaugeAverage_gauge`).
 * `Π^Θ_X` is not invariant under `𝒢(ℓ)`, since the gauge fixings `𝗀_j` see the transformations in
-  `W_j^{∼5}`.  In the new term it is a function of the new fields and the old ones which are
-  integrated out, and a gauge transformation of the new label is constant on the cells of the
-  treated components (`Separated.gaugeGroup_rLabel_apply_centre`).
+  `W_j^{∼5}`.  But only the group of the new label acts on the new term, and its elements are
+  constant on the cells of the treated components (`Separated.gaugeGroup_rLabel_apply_centre`).
 
 The outer variables enter by their norms only, which the adjoint action of a gauge transformation
 keeps (`Scales.norm_adLatticeForms_apply`).
@@ -174,8 +173,8 @@ theorem operationProduct_gauge
     exact hX.boxFactor_gauge_of_minimiserSetting hL hS R s _ w
 
 /-- **`P_X` is invariant under the gauge transformations of a separated label** (Core,
-`def:r-operation`(i), `lem:r-decomposition`), so also the factor `1 - P_X` of a treated component of
-the second class. -/
+`def:r-operation`(i), `lem:r-decomposition`), so also the factor `1 - P_X` of an untreated small
+and old component. -/
 theorem operationAverageProduct_gauge (h : ℓ.Separated) (hw : w ∈ ℓ.gaugeGroup G)
     (hA : ∀ j μ y, ‖A' j μ y‖ = ‖A j μ y‖) (R : SignedPerm (Fin 4)) (s : ℝ)
     (V : Data G C.toScales) :
