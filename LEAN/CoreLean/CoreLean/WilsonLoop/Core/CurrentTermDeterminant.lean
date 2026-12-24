@@ -217,9 +217,9 @@ bonds onto the kernel of the block `Q̃_{j,O}` of the step with
 `Γ^{(j)}(U, 0)_O = Cᵀ (Δ_{j,O} + A_Oᵀ A_O) C`, `A_O` the block of the gauge-fixing map of the level
 (`levelBlochGaugeFixingMap`), the operator of the gauge-fixing form `𝐆^{(2)}` on the block, and
 the Jacobian `2 log |det (L q)_O| + log det(Cᵀ C) - log det(Q̃_{j,O} Q̃_{j,O}ᵀ)` of the
-constraint is `c`.  The translations act on the level `i` through `ψ_i ∘ θ`
-(`towerTranslationHom`) and on the coordinates of the step through `φ_j ∘ θ`
-(`levelTranslationHom`).
+constraint is `c`.  The translations of the level `i` are indexed through `ψ i`, and those of
+`T^{(j+1)}` on the coordinates of the step and on the pairs through `φ`, as in
+`HasBlochGaugeFixedParametrisation`.
 
 With `C` existential, the identity of the forms is no constraint beyond positivity, and the
 property is an identity of Jacobians: where `Γ_O` is positive definite and
@@ -232,28 +232,23 @@ property is an identity of Jacobians: where `Γ_O` is positive definite and
 not the top representation of `S-lem:top-representation`, whose parametrisation `𝒫` is that of
 the kernel of the plain constraint, not of `ker Q̃_{j,O}`. -/
 def HasBlochConstraintJacobian (n m j : ℕ) (hj : j ≤ n) {H : Type*} [AddCommGroup H] [Fintype H]
-    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
+    (ψ : ∀ i, H →+ Site (P.levelSize n m i))
+    (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ)
     (U : Config N (P.chainScales n m).size)
     (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (c : ℝ) : Prop :=
   ∃ C : ((P.levelUnitData n m j hj U).sets.starRep
-      (isTranslationInvariant_sets_torusUnitData _ U) ((P.levelTranslationHom n m j).comp θ)
+      (isTranslationInvariant_sets_torusUnitData _ U) φ
       (LieSpace G.lieInput_of_compactSpace)).blochBlock ψ₀ O →ₗ[ℝ]
-      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
-        G.lieInput_of_compactSpace).blochBlock ψ₀ O,
-    Function.Injective C ∧
-    LinearMap.range C = LinearMap.ker (P.levelBlochStep n m
-      (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O) ∧
-    P.levelBlochStepGamma n m j hj ((P.levelTranslationHom n m j).comp θ) ψ₀ U O =
-      C.adjoint ∘ₗ (P.levelBlochForm n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O +
-        (P.levelBlochGaugeFixingMap hj θ ψ₀ U O).adjoint ∘ₗ
-          P.levelBlochGaugeFixingMap hj θ ψ₀ U O) ∘ₗ C ∧
-    2 * Real.log |LinearMap.det
-        (P.levelBlochCentralMap n m j hj ((P.levelTranslationHom n m j).comp θ) ψ₀ U O)| +
+      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace).blochBlock ψ₀ O,
+    Function.Injective C ∧ LinearMap.range C = LinearMap.ker (P.levelBlochStep n m ψ ψ₀ U j O) ∧
+    P.levelBlochStepGamma n m j hj φ ψ₀ U O =
+      C.adjoint ∘ₗ (P.levelBlochForm n m ψ ψ₀ U j O +
+        (P.levelBlochGaugeFixingMap hj ψ φ ψ₀ U O).adjoint ∘ₗ
+          P.levelBlochGaugeFixingMap hj ψ φ ψ₀ U O) ∘ₗ C ∧
+    2 * Real.log |LinearMap.det (P.levelBlochCentralMap n m j hj φ ψ₀ U O)| +
         Real.log (LinearMap.det (C.adjoint ∘ₗ C)) -
-        Real.log (LinearMap.det
-          (P.levelBlochStep n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O ∘ₗ
-            (P.levelBlochStep n m (fun i ↦ (P.towerTranslationHom n m i).comp θ) ψ₀ U j O).adjoint))
-      = c
+        Real.log (LinearMap.det (P.levelBlochStep n m ψ ψ₀ U j O ∘ₗ
+          (P.levelBlochStep n m ψ ψ₀ U j O).adjoint)) = c
 
 /-- **The form of the step at the current `0` is positive definite on the cosets near `B = 0`**
 (Supplement `S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are
@@ -351,8 +346,8 @@ theorem eventually_hasBlochConstraintJacobian_windowConfig [ConnectedSpace G.car
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
           ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∃ c : ℝ, ∀ᶠ B in 𝓝 0,
-            P.HasBlochConstraintJacobian n m j hj (AddMonoidHom.id _) (planeWave q)
-              (P.windowConfig n m q B) O c := by
+            P.HasBlochConstraintJacobian n m j hj (P.towerTranslationHom n m)
+              (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O c := by
   have _ := @unitProjLie
   have _ := @eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
   have _ := @stepUnitForm_zero
@@ -464,17 +459,16 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
   obtain ⟨A, hAn, hAb⟩ := exists_levelBlochGaugeFixing (θ := AddMonoidHom.id _) hj
     Function.injective_id hU (hV j hj) O
   have hF := coe_levelBlochGaugeFixingMap_apply (θ := AddMonoidHom.id _) hj hU (O := O)
+  have hAF (x : (bondTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace).blochBlock (planeWave q) O) :
+      ‖A x‖ = ‖P.levelBlochGaugeFixingMap hj (P.towerTranslationHom n m)
+        (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O x‖ := by
+    rw [hAn, ← hF]
+    rfl
   refine ⟨C, A, ⟨hCi, hCr, hAb, hΓ.trans ?_⟩, ?_⟩
   · congr 3
-    exact LinearMap.adjoint_comp_self_eq_of_norm_eq fun x ↦ by rw [hAn, ← hF, Submodule.norm_coe]
-  · have hJ' : 2 * Real.log |LinearMap.det (P.levelBlochCentralMap n m j hj
-          (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O)| +
-          Real.log (LinearMap.det (C.adjoint ∘ₗ C)) -
-          Real.log (LinearMap.det
-            (P.levelBlochStep n m (P.towerTranslationHom n m) (planeWave q)
-              (P.windowConfig n m q B) j O ∘ₗ (P.levelBlochStep n m (P.towerTranslationHom n m)
-                (planeWave q) (P.windowConfig n m q B) j O).adjoint)) = c := hJ
-    have hFPA : LinearMap.det (faddeevPopovOperator (V := LinearMap.ker
+    exact LinearMap.adjoint_comp_self_eq_of_norm_eq fun x ↦ (hAF x).symm
+  · have hFPA : LinearMap.det (faddeevPopovOperator (V := LinearMap.ker
         (P.levelBlochGaugeAverage n m (P.towerTranslationHom n m) (planeWave q)
           (P.windowConfig n m q B) j O))
         (P.levelBlochGaugeAction n m (P.towerTranslationHom n m) (planeWave q)
@@ -483,7 +477,7 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
           (P.windowConfig n m q B) j O) A) =
         P.levelBlochFaddeevPopovDet hj (P.towerTranslationHom n m) (planeWave q)
           (P.windowConfig n m q B) O :=
-      congrArg LinearMap.det (LinearMap.adjoint_comp_self_eq_of_norm_eq fun ω ↦ hAn _)
+      congrArg LinearMap.det (faddeevPopovOperator_eq_of_norm_eq _ _ fun ω ↦ hAn ω)
     simp only [hFPA, hdet]
     linarith
 

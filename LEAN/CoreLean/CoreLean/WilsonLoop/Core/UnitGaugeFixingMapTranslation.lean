@@ -3,6 +3,9 @@ module
 public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdFst
+public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.StabilizerEqBot
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
 
 /-!
 # The gauge-fixing map commutes with the translations of the block lattice
@@ -29,6 +32,9 @@ Supplement `S-prop:current-terms`(b) (Supplement `S-sec:symbols`, "Cosets").
 
 * `CoreLean.WilsonLoop.isIntertwiningMap_unitGaugeFixingMap`: `A` commutes with the translations
   at an invariant field.
+* `CoreLean.WilsonLoop.stabilizer_pairAddAction_eq_bot`,
+  `CoreLean.WilsonLoop.finrank_blochBlock_pairTranslationRep_mul_card`: the translations act
+  freely on the pairs, and the dimensions of the Bloch blocks of the pairs.
 
 ## References
 
@@ -55,13 +61,12 @@ variable {m L : ℕ} {H : Type*} [AddCommGroup H] (φ : H →+ Site m) {ys : Fin
 
 /-- **The translations of the pairs `(y, x)` of a centre `y ∈ ys` and a point `x` of its block
 through `φ`**: `g` moves `(y, x)` to `(φ g + y, x)`, for a set `ys` of centres invariant under the
-translations. -/
-abbrev pairAddAction : AddAction H (ys × blockPtsNonCentre L) where
-  vadd g p := (⟨φ g + p.1, hys g _ p.1.2⟩, p.2)
-  zero_vadd p := Prod.ext (Subtype.ext (by change φ 0 + _ = _; rw [map_zero, zero_add])) rfl
-  add_vadd g g' p :=
-    Prod.ext (Subtype.ext (by change φ (g + g') + _ = φ g + (φ g' + _); rw [map_add, add_assoc]))
-      rfl
+translations: the translations of the sites (`siteAddAction`) restricted to `ys`
+(`AddAction.subtype`), on the first factor (`AddAction.prodFst`). -/
+abbrev pairAddAction : AddAction H (ys × blockPtsNonCentre L) :=
+  letI := siteAddAction φ
+  letI := AddAction.subtype H (· ∈ ys) hys
+  AddAction.prodFst H ys (blockPtsNonCentre L)
 
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
@@ -85,6 +90,29 @@ theorem ofLp_pairTranslationRep_apply (g : Multiplicative H)
 theorem isUnitary_pairTranslationRep : (pairTranslationRep (L := L) φ hys hG).IsUnitary :=
   letI := pairAddAction (L := L) φ hys
   Representation.isUnitary_translationL2
+
+/-- **The translations of the pairs act freely** when `φ` is injective: they move the centre by
+`φ g` (`AddAction.stabilizer_eq_bot_of_map_vadd`). -/
+theorem stabilizer_pairAddAction_eq_bot (hφ : Function.Injective φ)
+    (p : ys × blockPtsNonCentre L) :
+    letI := pairAddAction (L := L) φ hys
+    AddAction.stabilizer H p = ⊥ :=
+  letI := pairAddAction (L := L) φ hys
+  AddAction.stabilizer_eq_bot_of_map_vadd (f := fun p : ys × blockPtsNonCentre L ↦ (p.1 : Site m))
+    hφ (fun _ _ ↦ rfl) p
+
+/-- **The dimension of a real Bloch block of the translations of the pairs**, for translations
+which act through an injective homomorphism:
+`dim X_O · |H| = |O ∪ (-O)| · |ys| · |B^1 \ {0}| · dim 𝔤`. -/
+theorem finrank_blochBlock_pairTranslationRep_mul_card [Fintype H] (hφ : Function.Injective φ)
+    (ψ₀ : AddChar H ℂ) (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    Module.finrank ℝ ((pairTranslationRep (L := L) φ hys hG).blochBlock ψ₀ O) * Nat.card H =
+      #{χ | ψ₀.blochPair χ = O} * (#ys * #(blockPtsNonCentre L)) *
+        Module.finrank ℝ (LieSpace hG) := by
+  let := pairAddAction (L := L) φ hys
+  rw [pairTranslationRep, Representation.finrank_blochBlock_translationL2_mul_card
+    (stabilizer_pairAddAction_eq_bot (hys := hys) hφ), Nat.card_prod, Nat.card_eq_finsetCard,
+    Nat.card_eq_finsetCard]
 
 variable (hys) in
 /-- **The gauge-fixing map commutes with the translations at an invariant field** (Core

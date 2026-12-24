@@ -128,6 +128,7 @@ public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 public import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+public import CoreLean.WilsonLoop.Core.BlockCentre
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 public import CoreLean.WilsonLoop.Core.BlockInverseForm
@@ -1188,6 +1189,7 @@ public import CoreLean.WilsonLoop.Core.SingularFactorTwist
 public import CoreLean.WilsonLoop.Core.SiteGraph
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.SiteSets
+public import CoreLean.WilsonLoop.Core.SiteTranslationFinrank
 public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
 public import CoreLean.WilsonLoop.Core.SmallCubeAverages
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
@@ -1593,6 +1595,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdFst
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
@@ -1874,6 +1877,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
+public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.StabilizerEqBot
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
@@ -1912,6 +1916,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Ker
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Charpoly.Eigs

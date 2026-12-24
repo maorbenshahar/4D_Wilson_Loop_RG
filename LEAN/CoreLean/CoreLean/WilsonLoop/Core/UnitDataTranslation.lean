@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 public import CoreLean.WilsonLoop.Core.ScaleSite
+public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.StabilizerEqBot
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
 /-!
@@ -247,22 +248,20 @@ omit [NeZero m] in
 /-- **The translations act freely on the bonds of the block lattice** when `φ` is injective. -/
 theorem stabilizer_coarse_eq_bot (hφ : Function.Injective φ) (c : S.coarse) :
     letI := S.coarseAddAction hS φ
-    AddAction.stabilizer H c = ⊥ := by
-  let := S.coarseAddAction hS φ
-  refine eq_bot_iff.2 fun g hg ↦ AddSubgroup.mem_bot.2 (hφ ?_)
-  have h : c.1.2 + φ g = c.1.2 := congrArg (·.1.2) (AddAction.mem_stabilizer_iff.1 hg)
-  rwa [add_eq_left, ← map_zero φ] at h
+    AddAction.stabilizer H c = ⊥ :=
+  letI := S.coarseAddAction hS φ
+  AddAction.stabilizer_eq_bot_of_map_vadd (f := fun c : S.coarse ↦ c.1.2) hφ
+    (fun _ _ ↦ add_comm _ _) c
 
 /-- **The translations act freely on the star bonds** when `φ` is injective and `L > 0`
 (`scaleSite_injective`). -/
 theorem stabilizer_starBonds_eq_bot (hL : 0 < L) (hφ : Function.Injective φ) (b : S.starBonds) :
     letI := S.starAddAction hS φ
-    AddAction.stabilizer H b = ⊥ := by
-  let := S.starAddAction hS φ
-  refine eq_bot_iff.2 fun g hg ↦ AddSubgroup.mem_bot.2 (hφ (scaleSite_injective hL ?_))
-  have h : b.1.2 + scaleSite L (φ g) = b.1.2 :=
-    congrArg (·.1.2) (AddAction.mem_stabilizer_iff.1 hg)
-  rwa [add_eq_left, ← scaleSite_zero L, ← map_zero φ] at h
+    AddAction.stabilizer H b = ⊥ :=
+  letI := S.starAddAction hS φ
+  AddAction.stabilizer_eq_bot_of_map_vadd (f := fun b : S.starBonds ↦ b.1.2)
+    (φ := (scaleSiteHom L).comp φ) ((scaleSite_injective hL).comp hφ)
+    (fun _ _ ↦ add_comm _ _) b
 
 end CoordinateSets
 

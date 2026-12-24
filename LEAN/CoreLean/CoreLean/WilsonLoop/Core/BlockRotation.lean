@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.AveragedPlaquettes
+public import CoreLean.WilsonLoop.Core.BlockCentre
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 
@@ -92,6 +93,9 @@ def blockTransportGauge (hL : Odd L) (hT : V.HasBlockTransportsIn G L univ) :
   fun z ↦ ⟨unitTransport L V ((blockEquiv hL).symm z).1 ((blockEquiv hL).symm z).2,
     hT.mem (mem_univ _) _⟩
 
+/-- **The gauge transformation of the transports at the point `x` of the block of `y`** is the
+transport `V(y, x)`. -/
+@[simp]
 theorem blockTransportGauge_blockEquiv (hL : Odd L) (hT : V.HasBlockTransportsIn G L univ)
     (y : Site m) (x : blockPts L) :
     blockTransportGauge hL hT (blockEquiv hL (y, x)) =
@@ -160,13 +164,12 @@ centre is `1` (`RetainedUnit.trans_center`, whose `[NeZero N]` is inherited). -/
 theorem blockRotation_apply_centre [NeZero N] (hL : Odd L) (hT : V.HasBlockTransportsIn G L univ)
     (ω : LieSpace.L2 hG (Site (L * m))) (y : Site m) :
     (blockRotation hG hL hT ω).ofLp (scaleSite L y) = ω.ofLp (scaleSite L y) := by
-  set x₀ : blockPts L := fun _ ↦ ⟨L / 2, by omega⟩
-  have hx₀ : offP (L / 2) x₀ = 0 := funext fun _ ↦ by simp [offP, x₀]
-  have h := blockRotation_apply_ofs hL hT ω y x₀
-  rw [hx₀, ofs_zero] at h
+  have h := blockRotation_apply_ofs hL hT ω y (ctr (L / 2))
+  rw [offP_ctr, ofs_zero] at h
   rw [h]
   exact LieSpace.ext (by
-    rw [LieSpace.val_adIsometry, unitTransport_def, RetainedUnit.trans_center _ _ x₀ hx₀, Ad_one])
+    rw [LieSpace.val_adIsometry, unitTransport_def,
+      RetainedUnit.trans_center _ _ _ (offP_ctr (L / 2)), Ad_one])
 
 /-- **`R_V` turns the block average `Q'(V)` into that of the trivial field** (Core
 `eq:block-average`): `Q'(1)(R_V ω)(L y) = Q'(V) ω (L y)`, both being
