@@ -1162,6 +1162,7 @@ public import CoreLean.WilsonLoop.Core.RegularFieldsMove
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameter
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
+public import CoreLean.WilsonLoop.Core.RegularGaugeParameterReal
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 public import CoreLean.WilsonLoop.Core.RegularTermsAdd
 public import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
@@ -1750,6 +1751,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiApply
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PseudoInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RegularisedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RingInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
