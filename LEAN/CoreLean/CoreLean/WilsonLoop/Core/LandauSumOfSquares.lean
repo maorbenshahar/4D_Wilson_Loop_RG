@@ -117,7 +117,7 @@ theorem landauProjectionL_comp_adjoint (hS : Function.Injective (gaugeConstraint
       adjoint (gaugeConstraint D P).pinv) ∘L P ∘L ((D.prodL2 P).pinv ∘L
         adjoint (D.prodL2 P).pinv) ∘L adjoint D =
       adjoint (gaugeConstraint D P).pinv ∘L P ∘L (D.prodL2 P).pinv ∘L inlL2 𝕜 X Yb := by
-    rw [comp_assoc _ _ (adjoint D), h₁, ← comp_assoc, comp_pinv_comp_adjoint_pinv hS]
+    rw [comp_assoc _ _ (adjoint D), h₁, ← comp_assoc, comp_pinv_comp_adjoint_pinv]
   rw [landauProjectionL, averageInverseSqL_constraintLaplacianL_one hi,
     ringInverse_constraintLaplacianL_one hi, ringInverse_adjoint_comp_self hS, landauDivergence,
     ← h₂, sub_comp, id_comp]
@@ -161,7 +161,7 @@ theorem minimiserL_adjoint_comp_self {T : X →L[𝕜] W} {Q : X →L[𝕜] Z} (
     minimiserL (adjoint T ∘L T) Q = T.pinv ∘L adjoint (T.dualConstraint Q).pinv := by
   rw [minimiserL, averageCovarianceL_adjoint_comp_self hT, ringInverse_adjoint_comp_self hS,
     ringInverse_adjoint_comp_self hT, comp_assoc, ← comp_assoc _ (adjoint Q), ← adjoint_comp]
-  exact congrArg (T.pinv ∘L ·) (comp_pinv_comp_adjoint_pinv hS)
+  exact congrArg (T.pinv ∘L ·) (comp_pinv_comp_adjoint_pinv _)
 
 end Algebra
 

@@ -204,7 +204,7 @@ theorem hasFDerivAt_comp_pinv (hT : Function.Injective T) :
   change T ∘L pinvDeriv T A + A ∘L T.pinv = _
   have h₁ : T ∘L T.pinv ∘L adjoint T.pinv ∘L adjoint A ∘L (.id 𝕜 F - T ∘L T.pinv) =
       adjoint T.pinv ∘L adjoint A ∘L (.id 𝕜 F - T ∘L T.pinv) := by
-    conv_rhs => rw [← comp_pinv_comp_adjoint_pinv hT]
+    conv_rhs => rw [← comp_pinv_comp_adjoint_pinv]
     simp only [comp_assoc]
   rw [pinvDeriv_apply, compPinvDeriv_apply, comp_add, h₁, adjoint_comp, adjoint_comp,
     adjoint_id_sub_comp_pinv, sub_comp, id_comp, comp_neg, comp_assoc, comp_assoc]

@@ -24,6 +24,9 @@ constants.
 ## Main statements
 
 * `PairConcrete.Data.gaugeParameterReg_valForm1L2`: `φ̃ = a₀ (DᵀD + a₀² Σ)⁻¹ Dᵀ`.
+* `WilsonLoop.toContinuousLinearMap_regularGaugeParameter`: `(DᵀD + a² Σ)⁻¹ Dᵀ` is the regularised
+  pseudo-inverse of `D` with the regulariser `a² Σ`.
+* `WilsonLoop.regularGaugeParameter_one`: at `U = 1` it is the gauge parameter `D⁺`.
 * `WilsonLoop.covariantDerivative_one_sumConstL2`, `WilsonLoop.isUnit_regularLaplacian_one`: at
   `U = 1` the regulariser vanishes under `D`, and `DᵀD + a² Σ` is invertible.
 
@@ -48,7 +51,8 @@ namespace GaugeGroup.LieSpace
 variable (ι : Type*) [Fintype ι]
 
 /-- **The constant function with the sum of a function**, `(Σ f)(i) = Σ_k f(k)`, on the `𝔤`-valued
-`ℓ²` functions: `c cᵀ` for the embedding `c` of the constants. -/
+`ℓ²` functions: `c cᵀ` for the embedding `c` of the constants.  On the complex `0`-forms it is
+`SequenceOperators.sumConst` (`valL2_sumConstL2`). -/
 def sumConstL2 : Module.End ℝ (L2 hG ι) := constL2 hG ι ∘ₗ (constL2 hG ι).adjoint
 
 variable {hG ι}
@@ -90,10 +94,21 @@ def regularLaplacian (a : ℝ) (U : Config N n) : Module.End ℝ (LieSpace.L2 hG
     a ^ 2 • LieSpace.sumConstL2 hG (Site n)
 
 /-- **The regular gauge parameter** `(DᵀD + a² Σ)⁻¹ Dᵀ` on the `𝔤`-valued forms, `D` the covariant
-derivative at the spacing `1` (Supplement `S-sec:symbols`, "Cosets"). -/
+derivative at the spacing `1` (Supplement `S-sec:symbols`, "Cosets").  On the complex forms it is
+`PairConcrete.Data.gaugeParameterReg`, up to the factor `a₀`
+(`PairConcrete.Data.gaugeParameterReg_valForm1L2`). -/
 def regularGaugeParameter (a : ℝ) (U : Config N n) :
     LieSpace.L2 hG (Fin 4 × Site n) →ₗ[ℝ] LieSpace.L2 hG (Site n) :=
   Ring.inverse (regularLaplacian hG a U) ∘ₗ (covariantDerivative hG 1 U).adjoint
+
+/-- **The regular gauge parameter is the regularised pseudo-inverse of the covariant derivative**
+(`ContinuousLinearMap.regPinv`), with the regulariser `a² Σ`. -/
+theorem toContinuousLinearMap_regularGaugeParameter (a : ℝ) (U : Config N n) :
+    LinearMap.toContinuousLinearMap (regularGaugeParameter hG a U) =
+      ContinuousLinearMap.regPinv
+        (LinearMap.toContinuousLinearMap (a ^ 2 • LieSpace.sumConstL2 hG (Site n)))
+        (LinearMap.toContinuousLinearMap (covariantDerivative hG 1 U)) :=
+  ContinuousLinearMap.toContinuousLinearMap_ringInverse_comp_adjoint _ _
 
 omit [NeZero n] in
 /-- The translations fix the constants. -/
@@ -114,14 +129,12 @@ theorem isIntertwiningMap_sumConstL2 {H : Type*} [AddCommGroup H] (φ : H →+ S
   rw [h]
   exact (siteTranslationRep_constL2 hG φ g _).symm
 
-/-- A `0`-form killed by a multiple of `D(1)` is constant. -/
-theorem exists_eq_constL2_of_smul_covariantDerivative_one_eq_zero {r : ℝ} (hr : r ≠ 0)
-    {f : LieSpace.L2 hG (Site n)} (hf : (r • LinearMap.toContinuousLinearMap
-      (covariantDerivative hG 1 (1 : Config N n))) f = 0) :
+/-- A `0`-form killed by `D(1)` is constant (`ker_covariantDerivative_one`). -/
+theorem exists_eq_constL2_of_covariantDerivative_one_eq_zero {f : LieSpace.L2 hG (Site n)}
+    (hf : covariantDerivative hG 1 (1 : Config N n) f = 0) :
     ∃ X, f = LieSpace.constL2 hG (Site n) X := by
   have h : f ∈ LinearMap.ker (covariantDerivative hG ((1 : ℝ) : ℂ) (1 : Config N n)) := by
-    rw [Complex.ofReal_one]
-    exact (smul_eq_zero.1 hf).resolve_left hr
+    rwa [Complex.ofReal_one]
   rw [ker_covariantDerivative_one hG one_ne_zero] at h
   exact h.imp fun _ h ↦ h.symm
 
@@ -131,7 +144,8 @@ theorem covariantDerivative_one_sumConstL2 (a : ℂ) (f : LieSpace.L2 hG (Site n
   covariantDerivative_one_constL2 hG a _
 
 /-- **`D(1)ᵀD(1) + a² Σ` is invertible**: `D f = 0` makes `f` a constant `X`, and the sum of the
-constant `X` is a nonzero multiple of `X`. -/
+constant `X` is a nonzero multiple of `X`.  The complex counterpart is
+`PairConcrete.Data.isUnit_ckern_lap_add_sumConst_one`. -/
 theorem isUnit_regularLaplacian_one {a : ℝ} (ha : a ≠ 0) :
     IsUnit (regularLaplacian hG a (1 : Config N n)) := by
   refine (LinearMap.isUnit_iff_ker_eq_bot _).2 (LinearMap.ker_eq_bot'.2 fun f hf ↦ ?_)
@@ -144,16 +158,30 @@ theorem isUnit_regularLaplacian_one {a : ℝ} (ha : a ≠ 0) :
       LieSpace.sumConstL2, LinearMap.comp_apply, ← LinearMap.adjoint_inner_left c,
       real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq] at h
   obtain ⟨h₁, h₂⟩ := (add_eq_zero_iff_of_nonneg (by positivity) (by positivity)).1 h
-  have h₁ : f ∈ LinearMap.ker (covariantDerivative hG ((1 : ℝ) : ℂ) (1 : Config N n)) := by
-    rw [Complex.ofReal_one]
-    simpa using h₁
-  rw [ker_covariantDerivative_one hG one_ne_zero] at h₁
-  obtain ⟨X, rfl⟩ := h₁
+  obtain ⟨X, rfl⟩ := exists_eq_constL2_of_covariantDerivative_one_eq_zero hG
+    (norm_eq_zero.1 (sq_eq_zero_iff.1 h₁))
   have h₃ : c.adjoint (c X) = 0 := by simpa [ha] using h₂
   rw [LieSpace.adjoint_constL2_apply] at h₃
   simp only [c, LieSpace.ofLp_constL2_apply, Finset.sum_const, Finset.card_univ] at h₃
   rw [← Nat.cast_smul_eq_nsmul ℝ] at h₃
   rw [(smul_eq_zero.1 h₃).resolve_left (Nat.cast_ne_zero.2 Fintype.card_ne_zero), map_zero]
+
+/-- **At `U = 1` the regular gauge parameter is the gauge parameter** `D(1)⁺` (Supplement
+`S-sec:symbols`, "Cosets"): the regulariser vanishes on the range of `D(1)⁺`. -/
+theorem regularGaugeParameter_one {a : ℝ} (ha : a ≠ 0) :
+    regularGaugeParameter hG a (1 : Config N n) = gaugeParameter hG 1 := by
+  refine LinearMap.toContinuousLinearMap.injective ?_
+  rw [toContinuousLinearMap_regularGaugeParameter, ContinuousLinearMap.regPinv_eq_pinv]
+  · rfl
+  · rw [← LinearMap.adjoint_toContinuousLinearMap, map_smulₛₗ, LieSpace.adjoint_sumConstL2,
+      conj_trivial]
+  · refine ContinuousLinearMap.ext fun f ↦ ?_
+    rw [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
+      LinearMap.coe_toContinuousLinearMap', LinearMap.smul_apply, map_smul,
+      covariantDerivative_one_sumConstL2, smul_zero, zero_apply]
+  · rw [← LinearMap.adjoint_toContinuousLinearMap]
+    exact (isUnit_regularLaplacian_one hG ha).map
+      (Module.End.toContinuousLinearMap (LieSpace.L2 hG (Site n)))
 
 end WilsonLoop
 
