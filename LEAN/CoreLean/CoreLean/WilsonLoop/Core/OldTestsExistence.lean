@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OldTestsComparison
 public import CoreLean.WilsonLoop.Core.OldTestsNewAverages
 public import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
 public import CoreLean.WilsonLoop.Core.OldTestsTransports
@@ -12,10 +13,10 @@ Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; the conclusion
 (`OldTestsConstants.holds_iff`; `Core/OldTestsParts.lean`), each of which holds at all small
 numbers for every block size `M_c` beyond a bound, so that they hold together.  The first claim of
 (iii) and the first assertion of (ii) are proved (`Core/OldTestsReference.lean`,
-`Core/OldTestsNewData.lean`), and so is the second statement of (i)
-(`Core/OldTestsTransports.lean`).  The first statement of (i) is stated here, with the proof of the
-Core as its docstring, and is open.  The other two assertions of (ii) follow from the first one and
-the second statement of (i), by a step which is stated here and is open.
+`Core/OldTestsNewData.lean`), and so are the two statements of (i) (`Core/OldTestsPlaquettes.lean`
+for `n = 0`, `Core/OldTestsComparison.lean` for `n ≥ 1`, `Core/OldTestsTransports.lean`).  The
+other two assertions of (ii) follow from the first one and the second statement of (i), by a step
+which is stated here and is open.
 
 All small numbers are then numbers of the lemma (`MinimiserConstants.IsOldTestsConstants`), with
 the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ L² c₈ ≤ a^v_1` and
@@ -24,8 +25,8 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
 ## Main statements
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_plaquetteTestsHold`: the first
-  statement of (i), from its case `n = 0` (`Core/OldTestsPlaquettes.lean`) and
-  `IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero`, the case `n ≥ 1` (open).
+  statement of (i), from its cases `n = 0` (`Core/OldTestsPlaquettes.lean`) and `n ≥ 1`
+  (`Core/OldTestsComparison.lean`).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_transportsHold`
   (`Core/OldTestsTransports.lean`): the second statement of (i).
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_newDataRegular`
@@ -50,14 +51,15 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   (`eventually_oldTestsHolds`, `eventually_isOldTestsConstants`), and with the bound on `eMc` and
   the numbers themselves, as their users take them (`exists_oldTestsHolds`,
   `exists_isOldTestsConstants`).
-* **The tested cubes**, which the open parts share, are in `Core/OldTestsTestedCube.lean`.
+* **The tested cubes**, which the proofs of (i) and (ii) share, are in
+  `Core/OldTestsTestedCube.lean`.
 * **The transport rule** of the tests is one of the Core's, `ax` or `m` (`def:transports`,
   `HistoryTests.UsesAxialOrMeanTransports`): a hypothesis of the lemma and of the two statements of
   (i).  The other parts do not state it: (iii) and the last two assertions of (ii) have the rule
   `m` among their hypotheses (`OldTestsParams.usesMeanTransports`), and the first assertion of (ii)
   holds for every rule, as its proof uses no property of the rule.
 * **The arithmetic** of the Core's proofs of (i) and (ii) is upstream's `CoreLean.OldTestsArith`;
-  the open parts refer to its lemmas.
+  the open part refers to its lemmas.
 
 ## References
 
@@ -80,86 +82,7 @@ namespace MinimiserConstants
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
-/-! ### The parts which are open -/
-
-/-- **`lem:old-tests`(i), first statement, for `n ≥ 1`** (Core): for a compact connected group `G`
-and numbers `K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all
-small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube
-system with the numbers `K` and `M_c` and one of the Core's transport rules, `f_□(V_n) ≤ ε_n`,
-`n ≥ 1`, for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where the tests of the step pass.
-
-The Core's proof.  A *tested cube* is a cube `□''` of `𝗌_{n+1}` in `Ω^{∼2}_{n+1}`; its tests give
-`U'' = U_{n+1,□''}(V_{n+1})` with plaquettes at most `(1 + κ_s) ε_{n+1} (a₀/a_{n+1})²` in `□''^∼`,
-and `‖V_n(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ 3 ϑ_n` on `(□''^{∼2})^*` (`HistoryTests.TestedCube`,
-`eventually_testedCube`).  The first four steps and a part of the fifth are proved
-(`Core/OldTestsTestedCube.lean`, `Core/OldTestsPlaquettes.lean`, `Core/OldTestsCubes.lean`,
-`Core/OldTestsNeighbourhood.lean`, `Core/OldTestsLowerLayers.lean`).
-* *The plaquettes of the averages* (`prop:regular-averages`(ii)): those of `V^{(n)}_{□''}` are at
-  most `α_t = 2 (1 + κ_s) ε_{n+1} L⁻²`, those of `V_{n+1}` at most `2 (1 + κ_s) ε_{n+1}`
-  (fields of `HistoryTests.TestedCube`).
-* *The central bonds* (`eq:old-tests-central`, by `lem:central-bond` and
-  `prop:relative-average-order`(vi) for one step): `‖V_n(b₀) V^{(n)}_{□''}(b₀)⁻¹ - 1‖ ≤ K₀ ϑ_n`
-  (`HistoryTests.TestedCube.exists_bondDeviation_centralBondAt_le`).
-* *The plaquettes of `V_n`* (`eq:old-tests-data`): at most `α_d = α_t + (9 + K₀) ϑ_n`
-  (`exists_eventually_plaqDev_le`).
-* *The cubes*: a cube `□` of `𝗌_n` in `Ω^∼_{n+1}` lies in a tested cube `□'`
-  (`CubeGrid.parent_mem_inner_unionSites`, `CubeSystem.cubeSupport_subset_cubeSupport_parent`),
-  and the data of `U = U_{n,□}(V_n)` and of `U' = U_{n+1,□'}(V_{n+1})` are regular, so that
-  `U ∈ 𝔘_W(B₃ α_d)` and `U' ∈ 𝔘_{□'^{∼4}}(2 (1 + κ_s) B₃ ε_{n+1})` (`thm:minimiser`(i),
-  `eq:old-tests-regular`; `exists_eventually_axialMinimiser_mem_regularFields`,
-  `eventually_axialMinimiser_stepAverage_mem_regularFields`).
-* *The two configurations on `Y = □^{∼2}`*: their averages are regular data for the minimal sequence
-  of `Y` (`lem:two-minimisers`(i), `isRegularData_averages_minimalSeq_cubeSupport`), and
-  `M^n(U) = V_n` in `Y` (`fieldAverage_extend_eq_of_mem_cubeConstraintSet_of_le`).  Both are minimal
-  configurations of this sequence for their averages (`prop:comparison`(i)), and the averages differ
-  by `B` with `‖B‖ ≤ 2 K₀ ϑ_n` on the top layer (`exists_eventually_bondDeviation_le`), and
-  `‖B‖ ≤ K₁ B₃ (ε_n + ϑ_n)` on the lower layers, whose bonds are within `20 M_c a_n` of the
-  complement of `Y` (`cor:axial-straight`, `eq:old-tests-boundary`,
-  `exists_eventually_bondDeviation_fieldAverage_le`).
-* *The comparison* (`prop:comparison`(ii), (iii), `thm:minimiser`(ii), `eq:comparison` bounded as
-  in `lem:two-minimisers`(ii)): `U` is a gauge transform of `e^{i a₀ 𝓗'} U'` with
-  `a_n ‖𝓗'‖ + a_n² ‖∇𝓗'‖ ≤ ρ` on `□^∼`, at the weighted distance `≥ ½ M₂ R_n` from the bonds near
-  the complement.
-* *The plaquettes* (`cor:moved-plaquette`): `(a_n/a₀)² |U(∂p) - 1| ≤ (1 + κ_s) ε_{n+1} L⁻² + 10 ρ
-  ≤ ε_n` for `160 C_c K₀ c₈ ≤ 1` and `C₁₂ ≥ 160 C_c K₁ B₃`.
-
-The arithmetic is upstream's (`OldTestsArith.first_term`, `distance_half`, `rate_half`,
-`layer_distance`, `plaquette_bound`).
-
-The transport rule of the tests is `ax` or `m`, as the Core's; the proof uses this through
-`cor:axial-straight`. -/
-theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        H.UsesAxialOrMeanTransports →
-        ∀ (n : ℕ), n ≠ 0 → ∀ (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
-          (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
-          ∀ c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (Cubes.enlarge ↑σ.region)),
-            H.cubeTest.plaquetteTest n hk.le c Vn ≤ H.ε n := by
-  -- the tested cubes, `eq:old-tests-central` and `eq:old-tests-data`
-  have _ := hK.eventually_testedCube
-  have _ := @HistoryTests.TestedCube.exists_bondDeviation_centralBondAt_le
-  have _ := hK.exists_eventually_plaqDev_le
-  have _ := @CubeGrid.parent_mem_inner_unionSites
-  have _ := @CubeSystem.cubeSupport_subset_cubeSupport_parent
-  -- `eq:old-tests-regular`, and the averages on the layers of the minimal sequence of `□^{∼2}`
-  have _ := hK.exists_eventually_axialMinimiser_mem_regularFields
-  have _ := hK.eventually_axialMinimiser_stepAverage_mem_regularFields
-  have _ := @isRegularData_averages_minimalSeq_cubeSupport
-  have _ := @fieldAverage_extend_eq_of_mem_cubeConstraintSet_of_le
-  -- the top layer
-  have _ := hK.exists_eventually_bondDeviation_le
-  -- the lower layers, `eq:old-tests-boundary`
-  have _ := hK.exists_eventually_bondDeviation_fieldAverage_le
-  -- the arithmetic of the Core's proof (upstream)
-  have _ := @OldTestsArith.alpha_t_le
-  have _ := @OldTestsArith.first_term
-  have _ := @OldTestsArith.distance_half
-  have _ := @OldTestsArith.rate_half
-  have _ := @OldTestsArith.layer_distance
-  have _ := @OldTestsArith.plaquette_bound
-  sorry
+/-! ### The parts -/
 
 /-- **`lem:old-tests`(i), first statement** (Core): for a compact connected group `G` and numbers
 `K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all small
@@ -167,8 +90,7 @@ numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the t
 with the numbers `K` and `M_c` and one of the Core's transport rules, `f_□(V_n) ≤ ε_n` for the
 cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where the tests of the step pass
 (`OldTestsConstants.PlaquetteTestsHold`): the case `n = 0` (`eventually_plaquetteTest_zero_le`,
-which holds for every rule) and the case `n ≥ 1` (`eventually_plaquetteTest_le_of_ne_zero`,
-open). -/
+which holds for every rule) and the case `n ≥ 1` (`eventually_plaquetteTest_le_of_ne_zero`). -/
 theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,

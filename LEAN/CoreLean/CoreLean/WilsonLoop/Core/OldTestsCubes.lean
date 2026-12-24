@@ -29,9 +29,8 @@ are regular, and by `thm:minimiser`(i) (`eq:old-tests-regular`)
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_eventually_plaqSmallOn`,
   `IsMinimalOrbit.eventually_plaqSmallOn_stepAverage`: the plaquettes of `V_n` and of `V_{n+1}` in
   `□'^{∼4}`.
-* `MinimiserConstants.IsMinimalOrbit.exists_eventually_axialMinimiser_mem_regularFields`,
-  `IsMinimalOrbit.eventually_axialMinimiser_stepAverage_mem_regularFields`: `eq:old-tests-regular`,
-  for `U` and for `U'`.
+* `MinimiserConstants.IsMinimalOrbit.eventually_axialMinimiser_stepAverage_mem_regularFields`:
+  `eq:old-tests-regular` for `U'`.
 
 ## References
 
@@ -178,43 +177,6 @@ theorem IsMinimalOrbit.eventually_plaqSmallOn_stepAverage (hK : K.IsMinimalOrbit
     (cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk)
       (Label.cubeSupport_four_subset_stepTestRegion hc (hpc hz)))).plaqDev_stepAverage_le p
     (C.plaqCornerSites_subset_cubeSupport_cubeOf hp.ne hz)
-
-/-- **The minimal configuration `U = U_{n,□}(V_n)` is regular** (Core, the proof of
-`lem:old-tests`(i), `eq:old-tests-regular`): there is a number `K₀ ≥ 3` such that for every large
-block size `M_c = L^{eMc}`, at all small numbers `O`, for the tests of every cube system with the
-numbers `K` and `M_c`, where the tests of the step pass, and for a cube `□` of `𝗌_n` in
-`Ω^∼_{n+1}`, `U ∈ 𝔘_{□^{∼4}}(B₃ α_d)`, `α_d = 2 (1 + κ_s) ε_{n+1} L⁻² + (9 + K₀) ϑ_n`, for the
-minimal configuration in the axial gauge of any transport rule. -/
-theorem IsMinimalOrbit.exists_eventually_axialMinimiser_mem_regularFields
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ K₀ ≥ (3 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
-      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
-          (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
-          ∀ c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (enlarge ↑σ.region)),
-            ∀ 𝔱 : TransportRule G C.toScales,
-              axialMinimiser H.cubeTest.hr
-                  (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc n hk.le c)
-                  (cubeSupport C n hk.le c 4) H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v
-                  (cubeData C H.cubeTest.hr n hk.le Vn) ∈
-                regularFields (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc n hk.le c)
-                  (cubeSupport C n hk.le c 4) H.cubeTest.hG
-                  (K.B₃ * (2 * (1 + H.κs) * (H.ε (n + 1)).toReal / (C.L : ℝ) ^ 2 +
-                    (9 + K₀) * (H.ϑ n).toReal)) := by
-  obtain ⟨K₀, hK₀, h⟩ := hK.exists_eventually_plaqSmallOn
-  refine ⟨K₀, hK₀, ?_⟩
-  filter_upwards [h, eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc h he
-  filter_upwards [h, OldTestsConstants.eventually_plaq_bounds_le (N := N) (K₀ := K₀)
-    (by linarith) K.a₁v_pos] with O h ha C H hU n hk ℓ σ Vn hnum hT c hc 𝔱
-  have hS := hK.minimiserSetting he hU (hU.eMc_eq ▸ hnum.eMc_le_eM₂)
-  refine hS.axialMinimiser_mem_regularFields_of_plaqSmallOn 𝔱 ?_ ?_
-    ((h C H hU n hk ℓ σ Vn hnum hT _ (parent_mem_inner_unionSites
-      (CubeSystem.s_side_dvd_s_of_le n.le_succ hk) (C.s_side_dvd_r hk) hc)).mono_set
-      (CubeSystem.cubeSupport_subset_cubeSupport_parent n.le_succ hk c 4))
-  · have := hnum.κs_pos
-    positivity
-  · rw [hS.cubeTest_eq]
-    exact (ha hnum).2
 
 /-- **The minimal configuration `U' = U_{n+1,□'}(V_{n+1})` is regular** (Core, the proof of
 `lem:old-tests`(i), `eq:old-tests-regular`): for every large block size `M_c = L^{eMc}`, at all

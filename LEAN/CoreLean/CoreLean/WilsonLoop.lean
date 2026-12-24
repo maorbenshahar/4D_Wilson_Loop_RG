@@ -935,6 +935,7 @@ public import CoreLean.WilsonLoop.Core.NewDataConstant
 public import CoreLean.WilsonLoop.Core.NormalisedWeight
 public import CoreLean.WilsonLoop.Core.NormsContinuous
 public import CoreLean.WilsonLoop.Core.OldTests
+public import CoreLean.WilsonLoop.Core.OldTestsComparison
 public import CoreLean.WilsonLoop.Core.OldTestsCubes
 public import CoreLean.WilsonLoop.Core.OldTestsExistence
 public import CoreLean.WilsonLoop.Core.OldTestsHolds

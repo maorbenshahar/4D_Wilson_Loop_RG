@@ -32,8 +32,6 @@ be small; they are, since `U'` is regular.
 
 * `CoreLean.WilsonLoop.minimalSeq_Ω_subset_cubeSeq_Ω`: the domains of the minimal sequence of a set
   in `□'^{∼3}` lie in those of the minimal sequence of `□'^{∼4}`.
-* `CoreLean.WilsonLoop.isRegularData_averages_minimalSeq_cubeSupport`: `lem:two-minimisers`(i) for
-  the minimal sequence of `□^{∼l} ⊆ □'^{∼3}` and a configuration of `𝔘_{□'^{∼4}}(α)`.
 * `CoreLean.WilsonLoop.HistoryTests.TestedCube.exists_bondDeviation_le_of_mem`,
   `MinimiserConstants.IsMinimalOrbit.exists_eventually_bondDeviation_le`:
   `‖V_n(b) V^{(n)}_{□'}(b)⁻¹ - 1‖ ≤ K₀ ϑ_n` for the bonds `b` of `T^{(n)}` in `□'^{∼2}`.
@@ -83,35 +81,6 @@ theorem minimalSeq_Ω_subset_cubeSeq_Ω (hM₁ : M₁ ≤ C.L ^ eMc) (hM₂ : eM
       ((cubeSupport_subset_cubeSeq_Ω C hM₁ hM₂ (l := 3) (by simpa using hR)).trans
         (DomainSeq.Ω_anti _ hji)))]
   exact DomainSeq.localisedSeq_Ω_subset m
-
-/-- **The averages of a regular configuration of `□'^{∼4}` on the layers of the minimal sequence of
-`□^{∼l}` are regular data** (Core, the proof of `lem:old-tests`(i), "The two configurations on `Y`",
-by `lem:two-minimisers`(i)): for cubes `□` of `𝗌_j` and `□'` of `𝗌_i`, `j ≤ i`, with
-`□^{∼l} ⊆ □'^{∼3}` (`l = 2` in the Core), and `U ∈ 𝔘_{□'^{∼4}}(α)` with `L² α ≤ c₂`, the constant is
-`2 L² α`. -/
-theorem isRegularData_averages_minimalSeq_cubeSupport [NeZero N] {eM₁ R₂ : ℕ} (hR₂ : 2 ≤ R₂)
-    (hMc : R₂ * C.L ^ eM₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂) (hR : 20 ≤ C.R i) (hji : j ≤ i)
-    (hsub : cubeSupport C j hj c l ⊆ cubeSupport C i hi c' 3) {hG : G.LieInput} {α : ℝ}
-    (hα : 0 ≤ α) (hc : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r C.L)
-    {U : SupportField G (cubeSupport C i hi c' 4)}
-    (hU : U ∈ regularFields (cubeSeq C eMc (C.L ^ eM₁) heMc i hi c') (cubeSupport C i hi c' 4) hG α)
-    (B : GField G C.size) :
-    IsRegularData hr (minimalSeq C.toScales eMc (C.L ^ eM₁) (cubeSupport C j hj c l) heMc j hj)
-      (cubeSupport C j hj c l) (Data.averages hr (U.extend B)) (2 * ((C.L : ℝ) ^ 2 * α)) := by
-  have hM₁ : C.L ^ eM₁ ≤ C.L ^ eMc := (Nat.le_mul_of_pos_left _ (by omega)).trans hMc
-  have he : eM₁ ≤ eMc := (Nat.pow_le_pow_iff_right C.one_lt_L).1 hM₁
-  have h2 : 2 ≤ R₂ * C.L ^ eM₁ := hR₂.trans (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
-  have hW : ∀ x y, y ∈ (minimalSeq C.toScales eMc (C.L ^ eM₁) (cubeSupport C j hj c l) heMc j
-      hj).Ω 1 → Blocks.dinf x y ≤ 2 * C.L → x ∈ cubeSupport C j hj c l :=
-    (cubeSupportSeqSupport C (heMc := heMc) (l := l) (heM₁ := by omega) (by omega) hMc
-      hM₂).hasCollar h2
-  have hL : 2 * C.L ≤ 27 * C.L ^ eMc := by
-    rcases eMc with _ | e
-    · exact absurd (h2.trans hMc) (by norm_num)
-    · exact C.mul_L_le_mul_pow (by norm_num) e.succ_pos
-  exact isRegularData_averages_extend_of_mem_regularFields hr _ hL hW _
-    (minimalSeq_Ω_subset_cubeSeq_Ω hM₁ hM₂ hR hji hsub)
-    (hsub.trans (cubeSupport_mono C i hi c' (by norm_num))) hG hα hc hU B
 
 /-! ### The top layer -/
 
