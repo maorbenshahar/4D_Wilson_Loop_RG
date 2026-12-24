@@ -115,12 +115,11 @@ theorem sum_exp_neg_dF_le_of_card_le
 variable {A A' : Set (LBond T)}
 
 open Classical in
-/-- **The sum of `e^{-δd}` over the bonds of one layer** (`lem:summation`): for a bond `c` of the
-layer `n` and a set `A` of bonds of this layer, `Σ_{c' ∈ A} e^{-δd(c₋, c'₋)} ≤ 4c₁(½, 2δ)`, if
+/-- **The sum of `e^{-δd}` over the bonds of one layer** (`lem:summation`): for a set `A` of bonds
+of the layer `n` and any bond `c`, `Σ_{c' ∈ A} e^{-δd(c₋, c'₋)} ≤ 4c₁(½, 2δ)`, if
 `RM ≥ r₁(½, 2δ)`. -/
 theorem sum_exp_neg_dF_le (hA : ∀ c ∈ A, c.1.1 = n) (hRM : T.L ≤ T.R * T.L ^ T.mM) (hδ : 0 < δ)
-    (hr : summationR1 T.L (1 / 2) (2 * δ) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ)) {c : LBond T}
-    (_hc : c.1.1 = n) :
+    (hr : summationR1 T.L (1 / 2) (2 * δ) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ)) (c : LBond T) :
     ∑ c' ∈ Finset.univ.filter (· ∈ A), Real.exp (-(δ * T.dF (cm c) (cm c'))) ≤
       4 * summationC1 T.L (1 / 2) (2 * δ) := by
   have h := card_filter_layerInitialCenter_le_four (R := Finset.univ.filter (· ∈ A))

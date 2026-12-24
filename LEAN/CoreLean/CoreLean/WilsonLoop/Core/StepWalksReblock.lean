@@ -243,8 +243,8 @@ theorem IsShiftedResolventWalksOn.exists_of_reblock {s : Set ℝ} {c : ℝ → �
       obtain ⟨F, hF⟩ := H hmw hC hM hR hD
       refine ⟨F, hF.toIsDataParamFamilyOn, fun x hx Φ hΦ σ hσ ↦ ?_⟩
       have h := hF.isExpansion x hx Φ hΦ σ hσ
-      erw [gammaS_retainedBaseReblock] at h
-      exact h) hD
+      rwa [show GammaS hG (retainedBaseReblock S m hm hCm) n Set.univ Φ.U Φ.J σ Sb = _ from
+        gammaS_retainedBaseReblock hG S n hm hCm Set.univ Φ.U Φ.J σ Sb] at h) hD
   exact ⟨F, hF, hexp⟩
 
 end CoreLean.WilsonLoop
