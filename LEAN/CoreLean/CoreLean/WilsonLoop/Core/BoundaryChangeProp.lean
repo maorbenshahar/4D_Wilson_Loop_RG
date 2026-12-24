@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeStep
-import CoreLean.WilsonLoop.Core.FluctCoordRadius
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeStep
+public import CoreLean.WilsonLoop.Core.FluctCoordRadius
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+
+@[expose] public section
 
 /-!
 # The change of variables near the boundary — `prop:boundary-change`, `eq:boundary-change-identity`

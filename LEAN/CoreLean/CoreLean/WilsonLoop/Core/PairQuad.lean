@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.DeterminantPolymerCongr
-import CoreLean.WilsonLoop.Core.JacobianLevelLocality
-import CoreLean.WilsonLoop.Core.PairAction
-import CoreLean.WilsonLoop.Core.PairSpaceGauge
-import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+module
+
+public import CoreLean.WilsonLoop.Core.DeterminantPolymerCongr
+public import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+public import CoreLean.WilsonLoop.Core.PairAction
+public import CoreLean.WilsonLoop.Core.PairSpaceGauge
+public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+
+@[expose] public section
 
 /-!
 # The quadruple of a pair — `lem:space-admissible`, `lem:pair-terms`(ii)

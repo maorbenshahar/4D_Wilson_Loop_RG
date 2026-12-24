@@ -1,7 +1,11 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
+
+@[expose] public section
 
 /-!
 # Positivity of a form on a subspace is an open condition

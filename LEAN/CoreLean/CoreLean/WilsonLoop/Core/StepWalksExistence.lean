@@ -1,17 +1,21 @@
-import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
-import CoreLean.WilsonLoop.Core.StepWalksUpstream
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
-import CoreLean.UnitFormSetting
-import CoreLean.UnitFormDomains
-import CoreLean.P3Y
-import CoreLean.UFW2b
-import CoreLean.P3V3b
-import CoreLean.WilsonLoop.Core.StepWalksNeumann
-import CoreLean.WilsonLoop.Core.StepWalksReblock
-import CoreLean.WilsonLoop.Core.StepWalksTransfer
-import CoreLean.WilsonLoop.Core.WalkFamilyDataNorm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.UnitFormSetting
+public import CoreLean.UnitFormDomains
+public import CoreLean.P3Y
+public import CoreLean.UFW2b
+public import CoreLean.P3V3b
+public import CoreLean.WilsonLoop.Core.StepWalksNeumann
+public import CoreLean.WilsonLoop.Core.StepWalksReblock
+public import CoreLean.WilsonLoop.Core.StepWalksTransfer
+public import CoreLean.WilsonLoop.Core.WalkFamilyDataNorm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
+
+@[expose] public section
 
 /-!
 # The existence of the walk families of a step — `lem:unit-form-walks`, `lem:unit-second-entry`,

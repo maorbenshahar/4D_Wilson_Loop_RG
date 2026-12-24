@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.ChainTorusSides
-import CoreLean.WilsonLoop.Core.LevelFunctionDilation
-import CoreLean.WilsonLoop.Core.LevelRegularTerms
-import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.TendstoOfTails
+module
+
+public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.LevelFunctionDilation
+public import CoreLean.WilsonLoop.Core.LevelRegularTerms
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.TendstoOfTails
+
+@[expose] public section
 
 /-!
 # The coefficients at zero coupling in infinite volume

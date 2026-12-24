@@ -1,10 +1,14 @@
-import CoreLean.WilsonLoop.Core.PlaneWaveCurves
-import CoreLean.WilsonLoop.Core.TorusCharacters
-import CoreLean.WilsonLoop.Core.TorusSymbol
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
+module
+
+public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
+public import CoreLean.WilsonLoop.Core.TorusCharacters
+public import CoreLean.WilsonLoop.Core.TorusSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
+
+@[expose] public section
 
 /-!
 # The one-loop integrand of a coset sum of `log det`

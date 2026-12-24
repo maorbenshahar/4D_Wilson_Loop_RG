@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LogNormalisation
-import CoreLean.WilsonLoop.Core.OneLoopCosets
-import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
-import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
+module
+
+public import CoreLean.WilsonLoop.Core.LogNormalisation
+public import CoreLean.WilsonLoop.Core.OneLoopCosets
+public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
+public import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm
+
+@[expose] public section
 
 /-!
 # The normalisation of a step on the Bloch cosets

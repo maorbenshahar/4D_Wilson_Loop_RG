@@ -1,6 +1,10 @@
-import CoreLean.MomentumTorus
-import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
-import CoreLean.WilsonLoop.Core.WindowLimit
+module
+
+public import CoreLean.MomentumTorus
+public import CoreLean.WilsonLoop.Core.BarePolarisationBubbles
+public import CoreLean.WilsonLoop.Core.WindowLimit
+
+@[expose] public section
 
 /-!
 # The one-loop window: the reduction to the estimates of the symbols

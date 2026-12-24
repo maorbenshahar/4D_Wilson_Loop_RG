@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.MinimiserCollar
-import CoreLean.WilsonLoop.Core.NewDataConstant
+module
+
+public import CoreLean.WilsonLoop.Core.MinimiserCollar
+public import CoreLean.WilsonLoop.Core.NewDataConstant
+
+@[expose] public section
 
 /-!
 # The setting of `thm:minimiser` for the tests of a history

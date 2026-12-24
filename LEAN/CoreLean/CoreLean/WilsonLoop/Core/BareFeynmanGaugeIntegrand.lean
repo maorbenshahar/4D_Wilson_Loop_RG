@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
-import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
-import CoreLean.WilsonLoop.Core.TorusSymbolUnique
+module
+
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeBounds
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeFactorChannelBounds
+public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeVertices
+public import CoreLean.WilsonLoop.Core.TorusSymbolUnique
+
+@[expose] public section
 
 /-!
 # The integrand of the bare functional through the Feynman gauge determinant

@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.Complex.TaylorSeries
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+module
+
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+
+@[expose] public section
 
 /-!
 # Taylor remainders on an open complex ball

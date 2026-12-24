@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelLiftDerivative
-import CoreLean.WilsonLoop.Core.TorusComparison
+module
+
+public import CoreLean.WilsonLoop.Core.LevelLiftDerivative
+public import CoreLean.WilsonLoop.Core.TorusComparison
+
+@[expose] public section
 
 /-!
 # The moved minimiser of the chain is a gauge transform of the minimiser of each level

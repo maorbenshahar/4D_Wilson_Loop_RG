@@ -1,8 +1,12 @@
-import CoreLean.ActionTorus
-import CoreLean.WilsonLoop.Core.CurrentLocality
-import CoreLean.WilsonLoop.Core.CurvaturePairing
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
+module
+
+public import CoreLean.ActionTorus
+public import CoreLean.WilsonLoop.Core.CurrentLocality
+public import CoreLean.WilsonLoop.Core.CurvaturePairing
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
+
+@[expose] public section
 
 /-!
 # The linear part of the current at the trivial configuration
@@ -75,15 +79,12 @@ variable {G : GaugeGroup N} (hG : G.LieInput)
 
 /-! ### The expansion of the current at `1` -/
 
-private theorem norm_apply_le (A : Form1 N n) (μ : Fin 4) (x : Site n) : ‖A μ x‖ ≤ ‖A‖ :=
-  (norm_le_pi_norm (A μ) x).trans (norm_le_pi_norm A μ)
-
 private theorem norm_Dfw_oneC_le (A : Form1 N n) (ν μ : Fin 4) (y : Site n) :
     ‖Dfw a oneC ν (A μ) y‖ ≤ 2 * ‖a‖⁻¹ * ‖A‖ := by
   simp only [Dfw, oneC, Ad_one, norm_smul, norm_inv]
   have h := norm_sub_le (A μ (y + unit n ν)) (A μ y)
-  have h₁ := norm_apply_le A μ (y + unit n ν)
-  have h₂ := norm_apply_le A μ y
+  have h₁ := CoreLean.Form1.norm_apply_le A μ (y + unit n ν)
+  have h₂ := CoreLean.Form1.norm_apply_le A μ y
   have : 0 ≤ ‖a‖⁻¹ := by positivity
   nlinarith
 

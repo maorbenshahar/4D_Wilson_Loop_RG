@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepField
-import CoreLean.WilsonLoop.Core.SupportReferenceFamily
+module
+
+public import CoreLean.WilsonLoop.Core.StepField
+public import CoreLean.WilsonLoop.Core.SupportReferenceFamily
+
+@[expose] public section
 
 /-!
 # The case of a step of `thm:fluctuation-coordinates`

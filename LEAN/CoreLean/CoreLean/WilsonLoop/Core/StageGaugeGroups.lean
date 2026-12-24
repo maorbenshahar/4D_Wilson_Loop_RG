@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoxStageInvariance
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
+module
+
+public import CoreLean.WilsonLoop.Core.BoxStageInvariance
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
+
+@[expose] public section
 
 /-!
 # The groups of the stages: their normalisation, and the invariance of `θ̄_j` and `P_X`

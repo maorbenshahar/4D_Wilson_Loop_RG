@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.ConfigFamily
-import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
+module
+
+public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+public import CoreLean.WilsonLoop.Core.ConfigFamily
+public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
+
+@[expose] public section
 
 /-!
 # The families of the bare torus are covariant under all the translations

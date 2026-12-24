@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
+
+@[expose] public section
 
 /-!
 # The real Bloch blocks of maps transported by isometries

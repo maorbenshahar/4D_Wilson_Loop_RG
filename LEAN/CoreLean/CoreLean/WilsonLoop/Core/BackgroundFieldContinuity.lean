@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.AxialGaugeClosed
-import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
+module
+
+public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
+public import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
+
+@[expose] public section
 
 /-!
 # The minimiser is continuous in the data — `thm:background-field`(iii)

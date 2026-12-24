@@ -1,10 +1,14 @@
-import CoreLean.DW2a
-import CoreLean.KindSeminorm
-import CoreLean.KindsBlockNorm
-import CoreLean.LocalUnitsSource
-import CoreLean.WilsonLoop.Core.DeterminingSet
-import CoreLean.WilsonLoop.Core.HessianContinuous
-import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
+module
+
+public import CoreLean.DW2a
+public import CoreLean.KindSeminorm
+public import CoreLean.KindsBlockNorm
+public import CoreLean.LocalUnitsSource
+public import CoreLean.WilsonLoop.Core.DeterminingSet
+public import CoreLean.WilsonLoop.Core.HessianContinuous
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
+
+@[expose] public section
 
 /-!
 # The parts of the block norms: seminorms continuous in the configuration — `def:block-bounds`

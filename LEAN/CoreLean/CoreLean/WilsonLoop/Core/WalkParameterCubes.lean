@@ -1,6 +1,10 @@
-import CoreLean.DetSetup
-import CoreLean.WalkExpansionParameters
-import CoreLean.WalkProductDist
+module
+
+public import CoreLean.DetSetup
+public import CoreLean.WalkExpansionParameters
+public import CoreLean.WalkProductDist
+
+@[expose] public section
 
 /-!
 # The cubes of `π_n` which carry the parameters of a walk — `def:parameter-operators`,

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
-import CoreLean.WilsonLoop.Lattice.GaugeTransform
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+
+@[expose] public section
 
 /-!
 # Rooted forests of bonds and the gauges which they fix

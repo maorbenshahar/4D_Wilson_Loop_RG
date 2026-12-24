@@ -1,9 +1,13 @@
-import CoreLean.ActionQuadratic
-import CoreLean.RetainedUnitForm
-import CoreLean.WilsonLoop.Core.DifferencesOneMap
-import CoreLean.WilsonLoop.Core.FieldComplexification
-import CoreLean.WilsonLoop.Core.TorusStencil
-import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
+module
+
+public import CoreLean.ActionQuadratic
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WilsonLoop.Core.DifferencesOneMap
+public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.TorusStencil
+public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
+
+@[expose] public section
 
 /-!
 # The differences and the Hessian at `U = 1` are stencils

@@ -1,7 +1,11 @@
-import CoreLean.ActionSymbolZero
-import CoreLean.MomentumFibre
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
+module
+
+public import CoreLean.ActionSymbolZero
+public import CoreLean.MomentumFibre
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
+
+@[expose] public section
 
 /-!
 # Elementary bounds of upstream's momentum-space symbols

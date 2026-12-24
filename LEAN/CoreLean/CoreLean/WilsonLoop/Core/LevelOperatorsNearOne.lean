@@ -1,6 +1,11 @@
-import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
-import CoreLean.WilsonLoop.Lattice.SitePeriodic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
+module
+
+public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
+public import CoreLean.WilsonLoop.Lattice.SitePeriodic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
+public import Mathlib.RingTheory.PicardGroup
+
+@[expose] public section
 
 /-!
 # The operators of the levels at and near the trivial configuration

@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.FluctuationGaussian
-import CoreLean.WilsonLoop.Core.LieForm
-import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.Core.UnitForm
-import CoreLean.WilsonLoop.Core.UnitFormDataCast
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationGaussian
+public import CoreLean.WilsonLoop.Core.LieForm
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+public import CoreLean.WilsonLoop.Core.UnitForm
+public import CoreLean.WilsonLoop.Core.UnitFormDataCast
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Re
+
+@[expose] public section
 
 /-!
 # The covariance of the unit lattice: `Γ_S`, `C^{(n)}(Λ)` and `μ_{C^{(n)}(Λ)}`

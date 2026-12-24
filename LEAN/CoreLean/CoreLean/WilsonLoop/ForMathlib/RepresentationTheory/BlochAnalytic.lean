@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+
+@[expose] public section
 
 /-!
 # Analytic families on the Bloch blocks

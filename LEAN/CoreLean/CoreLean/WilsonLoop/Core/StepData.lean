@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.WalkTermFamily
-import CoreLean.DataKindBlockNorm
-import CoreLean.UnitWalksStatement
-import CoreLean.ConcretePairing
+module
+
+public import CoreLean.WilsonLoop.Core.WalkTermFamily
+public import CoreLean.DataKindBlockNorm
+public import CoreLean.UnitWalksStatement
+public import CoreLean.ConcretePairing
+
+@[expose] public section
 
 /-!
 # The data on the layers: values in `𝔤` and `𝔤^c`, the adjoint, the norm `‖·‖₂` —

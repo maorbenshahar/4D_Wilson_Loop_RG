@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.LevelFamilyChain
+module
+
+public import CoreLean.WilsonLoop.Core.LevelFamilyChain
+
+@[expose] public section
 
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`

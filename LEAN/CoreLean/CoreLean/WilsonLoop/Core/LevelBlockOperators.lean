@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
-import CoreLean.WilsonLoop.Core.PolarisationSum
-import CoreLean.WilsonLoop.Core.UnitAverageNearOne
-import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
-import CoreLean.WilsonLoop.Core.UnitProjOne
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
+public import CoreLean.WilsonLoop.Core.PolarisationSum
+public import CoreLean.WilsonLoop.Core.UnitAverageNearOne
+public import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
+public import CoreLean.WilsonLoop.Core.UnitProjOne
+
+@[expose] public section
 
 /-!
 # The operators of the levels as families in the field of the top level

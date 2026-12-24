@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
-import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
+public import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
+
+@[expose] public section
 
 /-!
 # The mean transports are gauge invariant

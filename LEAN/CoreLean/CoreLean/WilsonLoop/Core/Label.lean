@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.Filling
-import CoreLean.WilsonLoop.Core.GridCounts
-import CoreLean.WilsonLoop.Core.Sequence
+module
+
+public import CoreLean.WilsonLoop.Core.Filling
+public import CoreLean.WilsonLoop.Core.GridCounts
+public import CoreLean.WilsonLoop.Core.Sequence
+
+@[expose] public section
 
 /-!
 # Labels

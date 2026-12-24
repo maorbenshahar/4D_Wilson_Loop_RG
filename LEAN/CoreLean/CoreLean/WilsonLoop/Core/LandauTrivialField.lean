@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.BackgroundField
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundField
+
+@[expose] public section
 
 /-!
 # The Landau-gauge background field at the trivial base — `thm:background-field`(ii)

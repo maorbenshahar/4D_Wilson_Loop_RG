@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
+module
+
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
+
+@[expose] public section
 
 /-!
 # Families of maps of the configurations covariant under the translations

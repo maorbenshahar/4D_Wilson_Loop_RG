@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
+module
+
+public import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
+
+@[expose] public section
 
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`

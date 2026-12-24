@@ -1,10 +1,14 @@
-import CoreLean.WilsonLoop.Core.BlochLevelZero
-import CoreLean.WilsonLoop.Core.CoarsePlaneWave
-import CoreLean.WilsonLoop.Core.ExpFieldTranslation
-import CoreLean.WilsonLoop.Core.GaugeWard
-import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
-import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
-import CoreLean.WilsonLoop.Core.OneLoopCosets
+module
+
+public import CoreLean.WilsonLoop.Core.BlochLevelZero
+public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
+public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
+public import CoreLean.WilsonLoop.Core.GaugeWard
+public import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
+public import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
+public import CoreLean.WilsonLoop.Core.OneLoopCosets
+
+@[expose] public section
 
 /-!
 # The bare functional on the cosets, and its transversality

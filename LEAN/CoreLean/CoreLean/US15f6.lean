@@ -1,4 +1,8 @@
-import CoreLean.US15f5
+module
+
+public import CoreLean.US15f5
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry` (core l. 10780) on the torus: the statement and its proof
 
@@ -164,7 +168,7 @@ def UnitSecondEntryStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let δI := min δD θU / 2 ^ 24
   ∀ mM : ℕ, ∃ (CI γU : ℝ), 0 ≤ CI ∧ 0 < γU ∧
   ∀ γ : ℝ, 0 < γ → γ ≤ γU →
-  ∀ {rM : ℝ} (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R →
+  ∀ {rM : ℝ} (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
   (walkSeq S n mw' hmw hC).mM = mM →
   ∀ (hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM)

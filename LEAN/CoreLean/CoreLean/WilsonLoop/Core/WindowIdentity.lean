@@ -1,23 +1,27 @@
-import CoreLean.WilsonLoop.Core.ChainAtMomentum
-import CoreLean.WilsonLoop.Core.GaussianTotal
-import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
-import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
-import CoreLean.WilsonLoop.Core.LevelSplitSymbol
-import CoreLean.WilsonLoop.Core.LevelStepLie
-import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
-import CoreLean.WilsonLoop.Core.OneLoopSymbol
-import CoreLean.WilsonLoop.Core.PlaneWaveCurves
-import CoreLean.WilsonLoop.Core.TorusCharacters
-import CoreLean.WilsonLoop.Core.TowerChart
-import CoreLean.WilsonLoop.Core.TowerFibres
-import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
-import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.Core.VertexFamily
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+module
+
+public import CoreLean.WilsonLoop.Core.ChainAtMomentum
+public import CoreLean.WilsonLoop.Core.GaussianTotal
+public import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.Core.LevelFibreIntegrand
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
+public import CoreLean.WilsonLoop.Core.LevelSplitSymbol
+public import CoreLean.WilsonLoop.Core.LevelStepLie
+public import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
+public import CoreLean.WilsonLoop.Core.OneLoopSymbol
+public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
+public import CoreLean.WilsonLoop.Core.TorusCharacters
+public import CoreLean.WilsonLoop.Core.TowerChart
+public import CoreLean.WilsonLoop.Core.TowerFibres
+public import CoreLean.WilsonLoop.Core.TowerRangeProjSymbol
+public import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
+public import CoreLean.WilsonLoop.Core.VertexFamily
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+
+@[expose] public section
 
 /-!
 # The window identity and the symbols of its parts

@@ -1,7 +1,11 @@
-import CoreLean.RetainedVariationalSupportedCritical
-import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
-import CoreLean.WilsonLoop.Core.SupportedFibreBridge
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.RetainedVariationalSupportedCritical
+public import CoreLean.WilsonLoop.Core.SupportedCriticalClosed
+public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
+
+@[expose] public section
 
 /-!
 # Critical fields on a support — the constraint operator `Q(U)`, minimal fields are critical

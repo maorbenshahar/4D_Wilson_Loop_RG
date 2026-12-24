@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AdmissibleSystem
-import CoreLean.WilsonLoop.Proof.Tube
+module
+
+public import CoreLean.WilsonLoop.Core.AdmissibleSystem
+public import CoreLean.WilsonLoop.Proof.Tube
+
+@[expose] public section
 
 /-!
 # The couplings and the thresholds of two scales of a tube

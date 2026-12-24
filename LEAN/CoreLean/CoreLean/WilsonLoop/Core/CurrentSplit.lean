@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CurrentDerivative
-import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentDerivative
+public import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+
+@[expose] public section
 
 /-!
 # The split of the term of the current through the determinant of the step

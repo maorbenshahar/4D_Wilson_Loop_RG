@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
+
+@[expose] public section
 
 /-!
 # The covariance of an average and the minimum under a linear constraint

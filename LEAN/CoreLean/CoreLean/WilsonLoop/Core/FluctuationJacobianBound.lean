@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
-import CoreLean.WilsonLoop.Core.JacobianFactor
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
+public import CoreLean.WilsonLoop.Core.JacobianFactor
+
+@[expose] public section
 
 /-!
 # The Jacobian of the coordinates at zero, and bounds uniform in the reference field

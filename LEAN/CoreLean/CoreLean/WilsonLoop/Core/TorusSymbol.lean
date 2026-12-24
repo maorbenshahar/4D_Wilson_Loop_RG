@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.TorusSymbolOn
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZPowers
+module
+
+public import CoreLean.WilsonLoop.Core.TorusSymbolOn
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.ZPowers
+
+@[expose] public section
 
 /-!
 # Symbols on the momenta of functions on the tori

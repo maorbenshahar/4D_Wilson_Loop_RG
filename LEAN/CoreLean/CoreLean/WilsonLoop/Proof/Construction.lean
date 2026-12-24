@@ -1,12 +1,16 @@
-import CoreLean.WilsonLoop.Core.OneLoopWindow
-import CoreLean.WilsonLoop.Proof.Reduction
-import CoreLean.WilsonLoop.Proof.FlowData
-import CoreLean.WilsonLoop.Core.MovedPairAnalytic
-import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
-import CoreLean.WilsonLoop.Proof.ReferenceGas
-import CoreLean.WilsonLoop.Proof.StepFactor
-import CoreLean.WilsonLoop.Proof.FlatHolonomy
-import CoreLean.WilsonLoop.Proof.RGInduction
+module
+
+public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Proof.Reduction
+public import CoreLean.WilsonLoop.Proof.FlowData
+public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
+public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+public import CoreLean.WilsonLoop.Proof.ReferenceGas
+public import CoreLean.WilsonLoop.Proof.StepFactor
+public import CoreLean.WilsonLoop.Proof.FlatHolonomy
+public import CoreLean.WilsonLoop.Proof.RGInduction
+
+@[expose] public section
 
 /-!
 # The RG construction of [WL] and its results

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
-import Mathlib.Analysis.InnerProductSpace.LinearMap
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+
+@[expose] public section
 
 /-!
 # The calculus of second differences `DC(m)`

@@ -1,9 +1,13 @@
-import CoreLean.MultiscaleAverages
-import CoreLean.RelativeAverageStraight
-import CoreLean.SFCovariance
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
-import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
+module
+
+public import CoreLean.MultiscaleAverages
+public import CoreLean.RelativeAverageStraight
+public import CoreLean.SFCovariance
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
+
+@[expose] public section
 
 /-!
 # The straight averages are onto: the face spread

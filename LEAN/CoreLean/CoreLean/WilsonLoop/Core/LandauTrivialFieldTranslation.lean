@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LandauFamilyMap
-import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.LandauFamilyMap
+public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
+
+@[expose] public section
 
 /-!
 # The Landau-gauge background field commutes with the translations

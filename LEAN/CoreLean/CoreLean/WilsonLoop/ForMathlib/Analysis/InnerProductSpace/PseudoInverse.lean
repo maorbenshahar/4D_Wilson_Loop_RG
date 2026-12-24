@@ -1,8 +1,12 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
+
+@[expose] public section
 
 /-!
 # The Moore–Penrose pseudo-inverse of a linear map

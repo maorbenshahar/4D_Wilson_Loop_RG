@@ -1,5 +1,9 @@
-import CoreLean.OldTestsArith
-import CoreLean.WilsonLoop.Core.OldTestsHolds
+module
+
+public import CoreLean.OldTestsArith
+public import CoreLean.WilsonLoop.Core.OldTestsHolds
+
+@[expose] public section
 
 /-!
 # The constant `ε' = 2L²(1 + κ_s)ε̂` of `lem:old-tests`

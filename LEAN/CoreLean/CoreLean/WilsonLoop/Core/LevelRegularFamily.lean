@@ -1,9 +1,13 @@
-import CoreLean.CoverTerms
-import CoreLean.DD2
-import CoreLean.WilsonLoop.Core.ChainPairSetting
-import CoreLean.WilsonLoop.Core.LocalRegularTerms
-import CoreLean.WilsonLoop.Core.SmallDomainAgreement
-import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
+module
+
+public import CoreLean.CoverTerms
+public import CoreLean.DD2
+public import CoreLean.WilsonLoop.Core.ChainPairSetting
+public import CoreLean.WilsonLoop.Core.LocalRegularTerms
+public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
+public import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
+
+@[expose] public section
 
 /-!
 # Families of regular terms which give the functional of a level

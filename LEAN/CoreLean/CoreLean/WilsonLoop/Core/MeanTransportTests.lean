@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.AxialTransport
-import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.MeanTransport
+module
+
+public import CoreLean.WilsonLoop.Core.AxialTransport
+public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.MeanTransport
+
+@[expose] public section
 
 /-!
 # Tests of a history with the mean transports

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
+
+@[expose] public section
 
 /-!
 # The domains of the change of variables near the boundary — `prop:boundary-change`(ii)

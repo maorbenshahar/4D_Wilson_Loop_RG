@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.StepFunctionalDilation
+module
+
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.StepFunctionalDilation
+
+@[expose] public section
 
 /-!
 # The functional of a level in the two readings of the torus

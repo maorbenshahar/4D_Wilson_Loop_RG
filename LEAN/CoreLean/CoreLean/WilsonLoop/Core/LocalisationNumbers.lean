@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.BackgroundField
-import CoreLean.WilsonLoop.Core.NewDataConstant
-import CoreLean.WilsonLoop.Core.StepCoordinatePoint
-import CoreLean.WilsonLoop.Core.StepLocalisationOrbit
-import CoreLean.WilsonLoop.Core.StepLocalisationZero
-import CoreLean.WilsonLoop.Core.SummationNumbers
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundField
+public import CoreLean.WilsonLoop.Core.NewDataConstant
+public import CoreLean.WilsonLoop.Core.StepCoordinatePoint
+public import CoreLean.WilsonLoop.Core.StepLocalisationOrbit
+public import CoreLean.WilsonLoop.Core.StepLocalisationZero
+public import CoreLean.WilsonLoop.Core.SummationNumbers
+
+@[expose] public section
 
 /-!
 # The numbers of the localisation expansion and the existence of its field

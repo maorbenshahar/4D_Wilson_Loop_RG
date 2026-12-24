@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AdEquivariant
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
-import CoreLean.WilsonLoop.Sanity.Gauge
+module
+
+public import CoreLean.WilsonLoop.Core.AdEquivariant
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
+public import CoreLean.WilsonLoop.Sanity.Gauge
+
+@[expose] public section
 
 /-!
 # The Ward identity of the functionals invariant under the gauge transformations

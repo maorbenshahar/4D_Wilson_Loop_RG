@@ -1,7 +1,12 @@
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
+module
+
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
+public import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+
+@[expose] public section
 
 /-!
 # Diffeomorphisms between open sets of normed spaces

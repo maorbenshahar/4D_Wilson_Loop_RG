@@ -1,11 +1,15 @@
-import CoreLean.BlockFormBumpCube
-import CoreLean.RetainedCriticalCurrentTorus
-import CoreLean.SFAnalyticG
-import CoreLean.SFAnalyticTorus
-import CoreLean.WilsonLoop.Core.BlockLineAverage
-import CoreLean.WilsonLoop.Core.CurrentDerivative
-import CoreLean.WilsonLoop.Core.SequenceBondAverageOnto
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
+module
+
+public import CoreLean.BlockFormBumpCube
+public import CoreLean.RetainedCriticalCurrentTorus
+public import CoreLean.SFAnalyticG
+public import CoreLean.SFAnalyticTorus
+public import CoreLean.WilsonLoop.Core.BlockLineAverage
+public import CoreLean.WilsonLoop.Core.CurrentDerivative
+public import CoreLean.WilsonLoop.Core.SequenceBondAverageOnto
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
+
+@[expose] public section
 
 /-!
 # The linearised Euler–Lagrange equation of a path of critical fields through `1`

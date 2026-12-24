@@ -1,6 +1,10 @@
-import CoreLean.AnalyticSeries
-import CoreLean.AverageHoloLogRel
-import CoreLean.WilsonLoop.Core.WalkParameters
+module
+
+public import CoreLean.AnalyticSeries
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.WilsonLoop.Core.WalkParameters
+
+@[expose] public section
 
 /-!
 # The holomorphy and the covariance of an operator with parameters —

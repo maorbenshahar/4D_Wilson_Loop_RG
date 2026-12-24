@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TranslationL2Congr
+
+@[expose] public section
 
 /-!
 # The gauge transformations of the `𝔤`-valued `ℓ²` functions

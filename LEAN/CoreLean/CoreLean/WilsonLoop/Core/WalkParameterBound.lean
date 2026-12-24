@@ -1,6 +1,10 @@
-import CoreLean.ParameterWalks
-import CoreLean.SummationMeasure
-import CoreLean.WilsonLoop.Core.WalkParameterCubes
+module
+
+public import CoreLean.ParameterWalks
+public import CoreLean.SummationMeasure
+public import CoreLean.WilsonLoop.Core.WalkParameterCubes
+
+@[expose] public section
 
 /-!
 # The bound of the parameter of a walk — `lem:parameter-walks`, `eq:parameter-walks`

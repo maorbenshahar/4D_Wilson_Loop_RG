@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoxDenominator
-import CoreLean.WilsonLoop.Core.ROperationOrder
+module
+
+public import CoreLean.WilsonLoop.Core.BoxDenominator
+public import CoreLean.WilsonLoop.Core.ROperationOrder
+
+@[expose] public section
 
 /-!
 # The operation on a term: `lem:r-term`, `eq:r-term`

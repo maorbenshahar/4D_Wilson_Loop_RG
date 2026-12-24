@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import CoreLean.WilsonLoop.Lattice.ConfigCast
-import CoreLean.WilsonLoop.Lattice.GField
+module
+
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+public import CoreLean.WilsonLoop.Lattice.GField
+
+@[expose] public section
 
 /-!
 # Analytic and continuous families of configurations and of gauge fields

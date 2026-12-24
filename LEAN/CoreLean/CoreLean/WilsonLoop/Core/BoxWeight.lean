@@ -1,11 +1,16 @@
-import CoreLean.WilsonLoop.Core.BoxWeightSupport
-import CoreLean.WilsonLoop.Core.NormalisedWeight
-import CoreLean.WilsonLoop.Core.OperationFactors
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
-import CoreLean.WilsonLoop.Lattice.GaugeHaar
-import CoreLean.WilsonLoop.Lattice.Resample
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+module
+
+public import CoreLean.WilsonLoop.Core.BoxWeightSupport
+public import CoreLean.WilsonLoop.Core.NormalisedWeight
+public import CoreLean.WilsonLoop.Core.OperationFactors
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
+public import CoreLean.WilsonLoop.Lattice.GaugeHaar
+public import CoreLean.WilsonLoop.Lattice.Resample
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+public import Mathlib.Probability.Kernel.WithDensity
+
+@[expose] public section
 
 /-!
 # The weight of the box and the operation `𝐑'_X` on a measure

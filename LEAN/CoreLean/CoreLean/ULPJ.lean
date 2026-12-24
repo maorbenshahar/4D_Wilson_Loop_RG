@@ -1,5 +1,9 @@
-import CoreLean.ULPI
-import CoreLean.UIW3
+module
+
+public import CoreLean.ULPI
+public import CoreLean.UIW3
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity` in the setting of `lem:unit-inverse-walks`
@@ -46,7 +50,7 @@ def UnitLocalisedPositivityStatementT (G : GaugeGroup N) (hG : G.LieInput) : Pro
   let κU := Real.sqrt N * ND * CU + 2 * γr + 1
   let θU := min (δU / 4) (γf * δU / (24 * κU * c1 (1 / 2) (δU / 2)))
   ∀ rM : ℝ, 0 < rM → rM ≤ rMax →
-  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R → M₁ ≤ S.L ^ S.mM →
+  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R → M₁ ≤ S.L ^ S.mM →
     6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide (Set.univ : Set (Tor (ellT S.L S.mT))) →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
@@ -161,7 +165,7 @@ theorem unit_localised_positivity_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
   have hTL : T.L = R₀.L := hWS.1
   have hL0 : (0 : ℝ) < R₀.L := by exact_mod_cast (show 0 < R₀.L by omega)
   have hγf : 0 < γf := by show 0 < ((120 : ℝ) * 2 ^ 17 * (R₀.L : ℝ) ^ 16)⁻¹; positivity
-  have hc1T : ∀ α δ, c1 α δ = (T.toContSeq).c1 α δ := fun α δ => c1_congrL hTL.symm α δ
+  have hc1T : ∀ α δ, c1 α δ = (T.toContSeq).c1 α δ := fun α δ => CoreLean.SFBounds.c1_congr hTL.symm α δ
   have hγr0 : 0 ≤ γr := le_max_of_le_left (by
     have := c1_nonnegS R₀ (1 / 2) (2 * δU)
     have hN := Real.sqrt_nonneg (N : ℝ)

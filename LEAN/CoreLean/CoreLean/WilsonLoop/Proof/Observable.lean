@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
-import CoreLean.WilsonLoop.GaugeGroup.Trace
-import CoreLean.WilsonLoop.Proof.Expectation
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+public import CoreLean.WilsonLoop.GaugeGroup.Trace
+public import CoreLean.WilsonLoop.Proof.Expectation
+
+@[expose] public section
 
 /-!
 # The Wilson loop observables are bounded and continuous

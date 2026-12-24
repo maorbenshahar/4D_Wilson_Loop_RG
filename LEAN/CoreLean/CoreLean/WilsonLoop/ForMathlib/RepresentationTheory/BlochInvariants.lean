@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+
+@[expose] public section
 
 /-!
 # The invariant vectors and the Bloch blocks

@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
-import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
-import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
-import CoreLean.WilsonLoop.Core.StepIdentity
-import CoreLean.WilsonLoop.Core.StepSeqLayers
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
+public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
+public import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
+public import CoreLean.WilsonLoop.Core.StepIdentity
+public import CoreLean.WilsonLoop.Core.StepSeqLayers
+
+@[expose] public section
 
 /-!
 # The step identity and the change of variables at the boundary

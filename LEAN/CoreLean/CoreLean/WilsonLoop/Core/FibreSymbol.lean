@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
-import CoreLean.WilsonLoop.Core.TorusStencil
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+module
+
+public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
+public import CoreLean.WilsonLoop.Core.TorusStencil
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+
+@[expose] public section
 
 /-!
 # Fibre symbols of families of operators on tori

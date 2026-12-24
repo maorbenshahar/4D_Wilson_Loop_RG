@@ -1,6 +1,13 @@
-import CoreLean.LACube0Map
-import CoreLean.LAK3Index
-import CoreLean.LAK12Sum
+module
+
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAStepTerms
+public import CoreLean.LACube0Map
+public import CoreLean.LAK3Index
+public import CoreLean.LAConsSurj
+public import CoreLean.LASrcTransport
+
+@[expose] public section
 
 /-! # The constituents of the third kind under a grid map
 
@@ -82,9 +89,9 @@ lemma deep_of_F3 {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y) (k : 
       ofs (crd G.T 0 (kPt G.S G.n k)) w ∈ G.X := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
-  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hsp := stepSide_pos G.S G.n
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
@@ -117,9 +124,9 @@ lemma hatCells_cube0_good (k : Fin 4 → Fin (stepQ G.S G.n))
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   set z : Site (SequenceAverages.N0 G.T) := crd G.T 0 (kPt G.S G.n k) with hzdef
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
-  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hz : G.T.ef z = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
     rw [hs] at hkL
@@ -186,12 +193,13 @@ lemma consMap3_cube (hn : 1 ≤ G.n) (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k)
 
 include hmM hvd hdN hdN' hab hMs hMs' hsm hsm' in
 /-- **A constituent of `F3 Y` is carried to one of `F3' τ(Y)`, with the images of its centres.** -/
-theorem consMap3_fwd (hn : 1 ≤ G.n) (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k) {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+theorem consMap3_fwd (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k) {Y : Finset (Tor (ellT G.T.L G.T.mT))}
     (hR : YRegion G Y) {i : ConsIdx G.S G.n} (hi : i ∈ F3 G.S G.n G.mw G.hmw G.hC hab Y) :
     consMap3 hmM hvd hdN hdN' hMs hMs' hsm hsm' i ∈ F3 G.S' G.n G.mw G.hmw' G.hC' hmn' (Y.image G.cellMap) ∧
       consCc G.S' G.n G.mw G.hmw' G.hC' hmn' (consMap3 hmM hvd hdN hdN' hMs hMs' hsm hsm' i) =
         (consCc G.S G.n G.mw G.hmw G.hC hab i).image G.cellMap := by
   obtain ⟨hiK, hsub⟩ := Finset.mem_filter.1 hi
+  have hn := one_le_of_mem_consK3top hiK
   obtain ⟨⟨k, hk⟩, rfl⟩ := mem_consK3top hiK
   have hd : DeepCube G (Fin.last G.n) k := by
     intro w hw
@@ -247,15 +255,16 @@ theorem consMap3_inj {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y) {
 
 include hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s in
 /-- **`consMap3` maps `F3 Y` onto `F3' τ(Y)`** (see the module documentation). -/
-theorem consMap3_surj (hn : 1 ≤ G.n) (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k)
+theorem consMap3_surj (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k)
     {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y) {i' : ConsIdx G.S' G.n}
     (hi' : i' ∈ F3 G.S' G.n G.mw G.hmw' G.hC' hmn' (Y.image G.cellMap)) :
     ∃ i ∈ F3 G.S G.n G.mw G.hmw G.hC hab Y, consMap3 hmM hvd hdN hdN' hMs hMs' hsm hsm' i = i' := by
   have hP0 : (0 : ℤ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := by positivity
   have hmk' : G.n ≤ G.S'.k := by have := G.hjk; rw [G.hk]; omega
   obtain ⟨hiK', hsub'⟩ := Finset.mem_filter.1 hi'
+  have hn := one_le_of_mem_consK3top hiK'
   obtain ⟨⟨k', hk'⟩, rfl⟩ := mem_consK3top hiK'
   -- a fine site where the function of the cube does not vanish
   have hK := hiK'
@@ -326,22 +335,22 @@ theorem consMap3_surj (hn : 1 ≤ G.n) (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.
 
 include hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s in
 /-- **The constituents of the third kind with centres in `Y` and those with centres in `τ(Y)` correspond.** -/
-def e3 (hn : 1 ≤ G.n) (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k) {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+def e3 (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k) {Y : Finset (Tor (ellT G.T.L G.T.mT))}
     (hR : YRegion G Y) :
     {i // i ∈ F3 G.S G.n G.mw G.hmw G.hC hab Y} ≃
       {i' // i' ∈ F3 G.S' G.n G.mw G.hmw' G.hC' hmn' (Y.image G.cellMap)} :=
   Equiv.ofBijective
     (fun i => ⟨consMap3 hmM hvd hdN hdN' hMs hMs' hsm hsm' i.1,
-      (consMap3_fwd hmM hvd hdN hdN' hab hMs hMs' hsm hsm' hn hmn' hR i.2).1⟩)
+      (consMap3_fwd hmM hvd hdN hdN' hab hMs hMs' hsm hsm' hmn' hR i.2).1⟩)
     ⟨fun i₁ i₂ e => Subtype.ext (consMap3_inj hmM hvd hdN hdN' hab hMs hMs' hsm hsm' hR i₁.2 i₂.2
         (congrArg Subtype.val e)),
       fun i' => by
-        obtain ⟨i, hi, e⟩ := consMap3_surj hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s hn hmn' hR i'.2
+        obtain ⟨i, hi, e⟩ := consMap3_surj hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s hmn' hR i'.2
         exact ⟨⟨i, hi⟩, Subtype.ext e⟩⟩
 
 include hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s in
 /-- **The sums of the constituents of the third kind agree** (see the module documentation). -/
-theorem K3_sum_transport {M : Type*} [AddCommMonoid M] (hn : 1 ≤ G.n) (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k)
+theorem K3_sum_transport {M : Type*} [AddCommMonoid M] (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k)
     {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
     (t : ConsIdx G.S G.n → Finset (Tor (ellT G.T.L G.T.mT)) → M)
     (t' : ConsIdx G.S' G.n → Finset (Tor (ellT G.T'.L G.T'.mT)) → M)
@@ -352,10 +361,10 @@ theorem K3_sum_transport {M : Type*} [AddCommMonoid M] (hn : 1 ≤ G.n) (hmn' : 
     ∑ i' ∈ F3 G.S' G.n G.mw G.hmw' G.hC' hmn' (Y.image G.cellMap),
         t' i' (Y.image G.cellMap \ consCc G.S' G.n G.mw G.hmw' G.hC' hmn' i') =
       ∑ i ∈ F3 G.S G.n G.mw G.hmw G.hC hab Y, t i (Y \ consCc G.S G.n G.mw G.hmw G.hC hab i) := by
-  refine sum_filter_equiv _ _ _ _ (e3 hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s hn hmn' hR) fun i => ?_
+  refine sum_filter_equiv _ _ _ _ (e3 hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s hmn' hR) fun i => ?_
   show t' (consMap3 hmM hvd hdN hdN' hMs hMs' hsm hsm' i.1)
       (Y.image G.cellMap \ consCc G.S' G.n G.mw G.hmw' G.hC' hmn' (consMap3 hmM hvd hdN hdN' hMs hMs' hsm hsm' i.1)) = _
-  rw [(consMap3_fwd hmM hvd hdN hdN' hab hMs hMs' hsm hsm' hn hmn' hR i.2).2]
+  rw [(consMap3_fwd hmM hvd hdN hdN' hab hMs hMs' hsm hsm' hmn' hR i.2).2]
   exact h₃ i.1 i.2
 
 end WGrid

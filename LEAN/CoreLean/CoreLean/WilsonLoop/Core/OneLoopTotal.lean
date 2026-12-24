@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.GaussianTotal
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianTotal
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
+
+@[expose] public section
 
 /-!
 # The one-loop total: the forms of the window and their estimates

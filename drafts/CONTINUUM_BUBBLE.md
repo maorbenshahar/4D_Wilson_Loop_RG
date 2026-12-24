@@ -588,7 +588,7 @@ $$
    &=\frac{128\pi^2}{g^2}u^4v^4
         \left(\frac{\log(1/u)}{(1+v^2)^4}
               +\frac{\log(1/v)}{(1+u^2)^4}\right)+O_g(u^4v^4),\\
- -C_g u^4v^4\ \le
+ -C_g u^4v^4\ \le\ 
  \log\mathbb E e^{-(S_{++}-4\pi^2)/g^2}&\le0 .                     \tag{33}
 \end{aligned}
 $$
@@ -777,7 +777,7 @@ Here one factor $\epsilon$ comes from the measure on the boost orbit and the oth
 
 For $k=3$ the time difference in (11) has a different behaviour. For one such $w$ write $\nu$ for its measure in (41), $v=(1-T(r))w$ and $F(R)=\langle w,T(R-2d)w\rangle$. Then
 $$
- \lim_{\lambda\downarrow0}
+ \lim_{\lambda\downarrow0}\ 
  \sup_{0\ne\psi\in\mathbf1_{(0,\lambda]}(H)\mathcal H}
  \frac{\int_{\mathbb R^3}|\langle S_yv,\psi\rangle|^2\,dy}
       {\mathcal L_s(\psi)}
@@ -4641,7 +4641,7 @@ For $C_1(r)=O(r^{-\alpha})$, $\alpha>0$, take $r_{i+1}=r_i^{1/(1+\alpha/2)}$ fro
 $$
         C_2(R)=O\big((1+\log R)^{\log2/\log(1+\alpha/2)}\big).
 $$
-The term carried from the initial two-period value still prevents a decay bound by this argument.
+Equation (300) below removes the growing multiplier in (266). The initial two-period value still needs to be bounded.
 
 ## The one-period pressure seen by a Wilson square
 
@@ -4825,3 +4825,4988 @@ $$
                      P_1(t)\ge c' L^{-3} e^{-b_1t}
 $$
 for all sufficiently large $t$. Taking $b_1\downarrow m_*$ proves (272).
+
+## A third period in the two-period comparison
+
+The factor $2^N$ in (266) can be avoided on a growing interval of scales by retaining one more finite period. Put
+$$
+        H_K(t)=t^4p(\infty,t,t,Kt),\qquad K\ge 2.
+$$
+Here $K$ is an aspect ratio. We have
+$$
+        C_2(t)\le H_K(t)\le C_2(t)+2K^{-2}C_3(t)                  \tag{275}
+$$
+by (68an.302). For an absolute $\epsilon>0$ suppose at $h=t/K$ that
+$$
+            K^5 C_1(h)+K^3 C_2(h)+K^{-1} C_3(h)\le\epsilon .
+                                                                    \tag{276}
+$$
+Then for $1\le R/t\le2$,
+$$
+ H_K(R)\le H_K(t)+C\log(R/t)
+                         \big(K^{-2} H_K(t)+C_1(t)\big).           \tag{277}
+$$
+In particular, if (276) holds throughout $t_0\le t\le t_1$, then
+$$
+ C_2(t_1)\le
+ (t_1/t_0)^{C/K^2}\left[C_2(t_0)+2K^{-2}C_3(t_0)
+                   +C\int_{t_0}^{t_1} C_1(t)\frac{dt}t\right].      \tag{278}
+$$
+The multiplier is bounded for $\log(t_1/t_0)=O(K^2)$.
+
+Indeed for $h\le b,d$, in (252) we have
+$$
+ f(h)\le \frac{bd}{h^2}C_1(h)
+         +2\left(\frac b d+\frac d b\right)C_2(h)
+         +\frac{4h^2}{bd}C_3(h).                                  \tag{279}
+$$
+Drop the subtracted pressure and use (68an.302) separately at $b,d$ with comparison length $h$. For $t\le b\le R$ and $d=Kt$, (276) makes the right side at most $\pi/K^2$. Hence $D_{\sqrt2/K}(t)=0$ by (252) with $\nu=1/K$. This is where the finite third period is used.
+
+Write $u=R/t$. By (252), on lengthening $t$ to $R$ with these two spectators the excess over $p(\infty,\infty,b,d)$ decreases by at least the factor
+$$
+        q=u^{-2}(1+2/K^2)/(1+2/(K^2u^2)),
+$$
+in the sense that the new excess is at most $q$ times the old one. Change the first two lengths successively and finally increase $Kt$ to $KR$ by monotonicity. Thus
+$$
+       H_K(R)\le u^4 q^2 H_K(t)
+            + u^4(1-q^2)\big(C_1(t)+2K^{-2} C_2(t)\big),
+$$
+where we bounded $t^4 p(\infty,\infty,b,Kt)$ by shortening $b$ to $t$ and applying (68an.302). Now $u^4q^2-1\le C K^{-2}\log u$ and $1-q^2\le C\log u$. This proves (277). Iterate on a partition in $\log t$ and take its mesh to zero, using continuity of the pressures and (275), to obtain (278).
+
+## A finite range of lengths with several leading states
+
+Use the continuum relative partition function $Z=\exp J$ of (242). On a spatial box with lengths $\mathbf b$ let $p_i$ be the normalised transfer weights at time $t$, in decreasing order and with multiplicities. For an integer $k\ge2$ put
+$$
+   d_k(t;\mathbf b)=k!\sum_{i_1<\cdots<i_k}p_{i_1}\cdots p_{i_k},
+   \qquad d(t)=\sup_{\mathbf b\in[t,2kt]^3}d_k(t;\mathbf b).
+$$
+Thus $d_k$ is the probability that $k$ independent draws give distinct indices. It is unchanged by a vacuum subtraction. We will prove that for a constant $B_k$ depending only on $k$,
+$$
+       d(t)\le (2B_k)^{-1}\quad\Longrightarrow\quad
+                      d(2t)\le B_k d(t)^2 .                     \tag{280}
+$$
+In particular the hypothesis at one $t$ gives a positive gap for every selected state of the given limit. There is no assumption on the separation of the first $k-1$ levels. We only use integer multiplicities and the transfer formula in the four directions for the recursion.
+
+Write $m=k-1$, $K=k(k-1)$. If $d_k\le\delta\le1/2$, then
+$$
+       p_1\ge 1/K,\qquad \sum_{i>m}p_i\le\delta^{1/m}.
+$$
+Indeed the probability of a collision is at most $\binom{k}{2}\sum_i p_i^2$. For the tail, condition successively on distinct earlier draws. The mass still available at each step after the first is at least the tail. At the doubled time the weights are $p_i^2/\sum_j p_j^2$, so
+$$
+                d_k(2t;\mathbf b)\le K^k d_k(t;\mathbf b)^2 .      \tag{281}
+$$
+Use $\sum p_i^2\ge1/K$ and bound the sum of squares of the products by the square of their sum.
+
+**Changing a spatial length.** Put $r=2kt$. Suppose $d_k(t;\mathbf b)\le\delta\le1/2$ for all triples with lengths in $[t,2r]$ of which at most $j$ exceed $r$, $0\le j<3$. We bound the same probability with one additional long side $y\in[r,2r]$, holding the other two sides $b,c$ fixed. For $1\le a\le k$ put
+$$
+    Z_a(y)=Z(at,y,b,c),\qquad
+    \lambda_a=\lim_{y\to\infty}y^{-1}\log Z_a(y).
+$$
+Since $Z_a\le Z_1^a$ by the time trace, $\lambda_a\le a\lambda_1$. Take $y$ as time. The spatial triple $at,b,c$ satisfies the induction hypothesis since $at\le r/2$. Thus for $y\ge r/2$,
+$$
+ \begin{aligned}
+     Z_a(y)e^{-\lambda_a y}
+       &=\sum_{i=1}^{m} e^{-y E_{a,i}}+e_a(y),\\
+       0\le e_a(y)&\le K^k\delta,\qquad
+       1\le Z_a(y)e^{-\lambda_a y}\le K ,
+ \end{aligned}                                                     \tag{282}
+$$
+where $E_{a,i}$ are excitation energies. At $t$ the sum in vacuum units is at most $K$, and the tail is at most $K\delta^{1/m}$. Raise the weights to the power $y/t\ge k$ and use that each is at most one. This gives (282), including when there are fewer than $m$ states by omitting absent terms.
+
+The distinct-index numerator is the signed sum
+$$
+       Z_1(y)^k d_k(t;y,b,c)
+             =\sum_{\pi\in S_k}\operatorname{sgn}(\pi)
+                   \prod_{C\ {\rm cycle\ of}\ \pi} Z_{|C|}(y).
+                                                                    \tag{283}
+$$
+Indeed on expanding in indices, permutations within any repeated class cancel. Multiply by $e^{-k\lambda_1 y}$ and insert (282). The error from all omitted tails is at most $E\delta$ for $E=k!\,kK^{2k}$ by telescoping. Group the retained terms by the counts $n_{a,i}$ of cycles of length $a$ assigned the $i$th transverse energy. Their common exponential is
+$$
+       \exp\left(-y\sum_{a,i}n_{a,i}
+                           (a\lambda_1-\lambda_a+E_{a,i})\right).
+$$
+All rates are nonnegative. Since $\sum_{a,i}a n_{a,i}=k$, the resulting sum $P(y)$ has at most
+$$
+         N=[z^k]\prod_{a=1}^k(1-z^a)^{-m}\le 2^k e^{2m}
+$$
+exponentials, by evaluation at $1/2$ and $-\log(1-v)\le 2v$ for $0\le v\le1/2$. On $r/2\le y\le r$ its modulus is at most $(K^k+E)\delta$.
+
+Only finitely many values are needed. Put $h=r/(2N)$ and take $y\in[r,2r]$, $u=(y-r/2)/h\in[N,3N]$. Then
+$$
+        |P(y)|\le 2^{4N}\max_{0\le i<N}|P(r/2+ih)|.
+$$
+Indeed for each exponent $-\lambda$ of $P$ put $\rho=e^{-\lambda h}$. Interpolate $z^u$ at the distinct $\rho$ in $[0,1]$ by a polynomial of degree below $N$. The Newton coefficient of order $j$ costs at most $\binom{3N}{j}$ by the divided difference formula, since $u\ge N$. The corresponding product of linear factors has absolute coefficient sum at most $2^j$. Thus the polynomial has absolute coefficient sum at most $2^{4N}$. Applying it separately to each exponential gives the bound with the same coefficients for the whole sum. Since $Z_1(y)e^{-\lambda_1 y}\ge1$, (283) gives $A_k\delta$ for the new probability, with $A_k=2^{4N}(K^k+E)+E$. Three steps and (281) prove (280) with $B_k=K^k A_k^6$. Its smallness hypothesis ensures all intermediate bounds are below $1/2$.
+
+In fact at the starting time it suffices to take the maximum over spatial triples with each entry in
+$$
+          \{t,2t,\ldots,2kt\}\ \cup\
+                 \{kt+i kt/N:0\le i<N\}.
+$$
+The extension proof uses only these lengths as inputs, including for the transverse triples with entry $at$. It gives the same bound on adjoining the entire interval $[r,2r]$ to the set. After doubling time this covers the required integer multiples and the entire upper half $[k(2t),2k(2t)]$. Keep this upper half at every subsequent step. By (283) the initial condition only uses the relative partition functions at these spatial lengths and time lengths $t,2t,\ldots,kt$.
+
+**The positive spectrum.** Fix a starting length $t_0$ satisfying (280) and write $t_j=2^jt_0$. Taking the maximum on the indicated sets in the finite version, $d(t_j)\le B_k^{-1}2^{-2^j}$. For each large ordinary spatial side $R$ choose $j$ with $kt_j\le R<2kt_j$. On the cubic section of side $R$ we have
+$$
+       \sum_{i>m}e^{-t_j E_{R,i}}\le K d(t_j)^{1/m},
+         \qquad E_{R,i}\ge\mu=\frac{\log 2}{2m t_0}\quad(i>m)       \tag{284}
+$$
+for all sufficiently large $j$. Here again energies are in vacuum units. In particular $F_R(R)\le K$. Pass to a subsequence of the given periods on which the first $m$ energies converge in $[0,\infty]$, padding if necessary.
+
+Use the two-insertion trace in the proof of (245), with a fixed word $Y$ of width $b$ and fixed gap $t$. The norm bound on its insertion is uniform since $F_R(R)\le K$. In the complementary transfer of length $R-2b-t$, (284) permits removal of the tail in trace norm. Among the first $m$ energies only those tending to zero can contribute there. On these indices replace the complementary weights by $e^{-R E_{R,i}}$ at cost $o(1)$. In the transfer of length $t$ the tail costs at most $C_Y e^{-\mu t}$ in the pairing. The first $m$ terms are exponentials with nonnegative bounded coefficients, independent of $t$ after the replacement. Extract the coefficients at fixed $Y$ before taking $t$ large. The resulting Laplace transform on $[Y]$ is a sum of atoms at the finite limiting energies plus a nonnegative remainder bounded by $C_Y e^{-\mu t}$. Indeed before the limit the remainder is the transform of a positive measure supported on $[\mu,\infty)$ of bounded mass; one may take a weak limit on the one-point compactification. These comparisons use only the trace estimates at fixed $R$, as after (245).
+
+The [Poincaré representation](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1107) in the periodic limit has no positive energy eigenvalue. If a vector had energy $E>0$, its scalar product with its boost by rapidity $s\ne0$ in direction one could only come from the spatial momentum level $p_1=\pm E\tanh(s/2)$, with sign fixed by convention. Its spectral measure has at most countably many such atoms, contradicting strong continuity at zero. Consequently the original spectral measure vanishes on $(0,\mu)$. Density and the selection argument after (245) give the claimed gap on the entire reflection space and in every selected state.
+
+**A subsequence suffices.** In the notation of (256), the full gap follows if there are arbitrarily large $R$ along which
+$$
+                          D(R)=O(1),\qquad C_2(R)\to0 .              \tag{285}
+$$
+Here is why simultaneous smallness on a long interval can be recovered. For $u\ge R$ pressure monotonicity gives $C_2(u)\le(u/R)^4 C_2(R)$. Apply (257) with $a=1/3$ repeatedly, stopping in $[R,3R]$, where $C_3\le81D(R)$. With $\sigma=\log(125/81)/\log3>0$ this gives
+$$
+        C_3(u)\le C\big((R/u)^\sigma D(R)+(u/R)^4 C_2(R)\big).
+                                                                    \tag{286}
+$$
+Choose $h\to\infty$ with $h^4 C_2(R)\to0$. Then $C_3$ tends uniformly to zero on $[\sqrt h R,hR]$. Its logarithmic integral on $[R,hR]$ stays bounded. Thus the positive variation of $D$ there is bounded by $uD'(u)\le4C_3(u)$, and nonnegativity gives bounded total variation. Divide the latter half in logarithmic length into a growing number of intervals of growing logarithmic length. On one the oscillation tends to zero. Take its geometric midpoint $t$ and extract a limit for $D(t)$.
+
+On every fixed range of ratios about $t$, the relative partition functions therefore converge uniformly to the same finite number. Indeed sandwich the log partition by the two cubes as before (243), using the small limiting slopes. By (243) this number is an integer $m\ge1$. For $k=m+1$ the mass outside the first $m$ states tends uniformly to zero for time $t$ and sides in $[t,2kt]$, by applying (243) on this fixed enlarged range. The probability of $k$ distinct indices is at most $k$ times this tail probability. Thus (280) applies at one of the chosen sizes. This proves the implication from (285).
+
+**Starting at a single size.** The use of $C_2$ in (276) can be confined to the starting estimate. There are absolute $c,b_*>0$ such that, if $0<b<b_*$ and
+$$
+ C_2(t_0)\le b,\qquad C_3(t_0)\le1,\qquad
+ \sup_{t_0\le t\le T} C_1(t)\le b^{5/3},\qquad
+                 T=t_0\exp(c b^{-2/3}),
+$$
+then
+$$
+       \sup_{t_0\le t\le T} C_2(t)\le32 b,\qquad
+       \sup_{t_0\le t\le T} D(t)\le D(t_0)+C.                     \tag{287}
+$$
+In particular the unknown intermediate values of $C_2$ need no a priori bound.
+
+Take $K=\kappa b^{-1/3}$ with $\kappa\in(0,1)$ small and fixed. Up to $K t_0$ applying the comparison before (266) twice gives $C_2(t)\le4b+(1+2K^2)b^{5/3}\le7b$. Up to a first arrival at $32b$, (257) at ratio $1/16$ gives
+$$
+                 C_3(t)\le C\big((t_0/t)^{5/4}+b\big).
+$$
+Indeed the multiplier is $16^4(2/257)^3<16^{-5/4}$ and $C_3(t)\le16^4$ on the initial factor sixteen. Hence $2K^{-2}C_3(Kt_0)=o(b)$. Starting at $K t_0$, (276) holds up to that first arrival since its left side is at most $\kappa^5+32\kappa^3+O(1/K)$. Choose $\kappa$ first, then $b_*$ small. The right side of (278) started there is at most $\exp(Cc/\kappa^2)(8+C c)b<32b$ for $c$ sufficiently small. This excludes the first arrival by continuity. Integrating the slope bound $tD'(t)\le4C_3(t)$ proves the second estimate.
+
+**Allowing the initial multiplicity to grow.** Under the assumptions of (287), there is an absolute $c_*>0$ such that, for sufficiently small $b$, the full gap follows from
+$$
+                           e^{D(t_0)}\le c_* b^{-1/3}.              \tag{288}
+$$
+The value of $t_0$ is arbitrary. We prove this because the constant $B_k$ in (280) grows too rapidly to use (288) directly.
+
+Argue by contradiction on a sequence with $b\downarrow0$, $e^{D(t_0)}=o(b^{-1/3})$ and no gap. Put $n=\lfloor b^{-1/3}\rfloor$. On the latter logarithmic half of the range in (287), $C_3\le C b$ and $e^D=o(n)$ uniformly. The positive variation of $e^D$ there is at most its supremum times $4\int C_3(t)\,dt/t$, so its total variation is $o(n)$ by nonnegativity. There are at least $c' n$ disjoint intervals of logarithmic length $4n$ in this half. On one the variation is $o(1)$. On rectangles in this interval with ratios at most $24$, the slope comparison preceding (243) costs $O(b)$ in the log. Hence $Z$ differs from one common value by $o(1)$ in absolute size. This value is within $o(1)$ of an integer $m\ge1$. Indeed in (243) the mass below $1/2$ and the sum of squared deviations above it are $o(1)$, so $2Z(R)-Z(2R)$ with the same spatial section is within $o(1)$ of the number above $1/2$. In particular $k=m+1=o(n)$.
+
+Choose $n+1$ consecutive dyadic lengths $r_j$ inside this interval with $24r_j$ still inside. Put
+$$
+        h_j=\sup_{\mathbf a\in[1,12]^4}|Z(r_j\mathbf a)-m|,
+        \qquad \epsilon=\max_{0\le j\le n}h_j=o(1).
+$$
+The constants in the polynomial argument for (244) are independent of $m$ since (243) controls the sum of squared errors and the tail, and the first trace controls the signed sum on the leading states. The same count $m$ applies at each spatial length by the $2Z(R)-Z(2R)$ comparison. Extension to $[1,24]^4$ costs only a fixed factor by extending each variable once. Thus for $1\le j\le n$, comparing successive polynomials and stopping at $n$ gives
+$$
+ h_j\le C\left[\sum_{i=j-1}^{n-1}16^{-(i-j+1)}(h_i^2+h_{i+1}^2)
+                           +16^{-(n-j+1)}\epsilon\right].
+$$
+Multiply by $2^{\min(j,n-j)}$ and take the maximum $G$ over $j$. The weights change by a factor at most two per step, so $G\le C\epsilon+C\epsilon G$. Consequently $h_j\le C e^{-c n}$ on the middle third. On this third the same order with smaller $c$ holds on $[1,4k]^4$. Indeed to double the available upper length in one variable use the three traces at one quarter, one half and three quarters of that upper length and the Taylor bound following (243). This costs a fixed factor each time. There are only $O(\log(2k))$ steps.
+
+On the middle third we can now replace (280) by
+$$
+         d(2t)\le e^{C k} d(t)^{2\theta^3},
+                \qquad t=r_j,\quad \theta=9/10.                  \tag{289}
+$$
+Here all probabilities at time $t$ with sides in $[t,4kt]$ are already at most $e^{-c'n}$ by the tail estimate from (243) and the union bound on the $k$ draws. To prove (289) repeat (283) in the three successive spatial extensions. With $r=2kt$ keep the unnormalised leading $m$ terms of each $Z_a(y)$ in that formula. Their weights at $y=t$ differ from one by $O(e^{-c''n})$ by (243) on the enlarged range. Thus at $|y|\le A r$ their absolute values are at most two for any fixed $A$, since the exponents are multiplied by at most $2Ak$. Divide (283) by $m^k$. The resulting retained sum is bounded by $4^k$ on this disc since
+$$
+        \sum_{\pi\in S_k} (2m)^{\#\text{cycles of }\pi}
+              =\prod_{j=0}^{k-1}(2m+j)\le (4m)^k
+$$
+by inserting successive labels into cycles. With $\delta$ the current probability bound, each unnormalised tail at time $t$ is at most $(2m)^k 2^m\delta/k!\le e^{Ck}\delta$. Indeed keep just the selections of all $m$ leading weights, each at least $1/2$, and one further index in the distinct draws. Raising the tail weights to powers at least one does not increase them. Telescoping the products and using the same cycle count bounds the error by $e^{Ck}\delta$ on $[r/2,2r]$. The retained sum therefore costs at most $e^{Ck}\delta$ on $[r/2,r]$.
+
+For an analytic function bounded by one in $|y|\le A r$ and by $\delta$ on $[r/2,r]$, the bound on $[r,2r]$ is $C\delta^\theta$ for $A$ sufficiently large. Indeed truncate the Taylor series at the first degree $l$ with $(2/A)^l\le\delta$. The remainder on $|y|\le2r$ is $O(\delta)$. Interpolation at $l+1$ equally spaced nodes of the smaller interval costs at most $C_0^l$ by the Lagrange formula. Choose $A$ so that $\log C_0/\log(A/2)<1-\theta$. The zero case follows by analyticity. Apply this after division by the common exponential bound, then restore the tail and divide by $(Z_1(y)/m)^k\ge 2^{-k}$. For the doubling in (281) retain the factor $1/k!$ from squaring the sum over subsets. Since $\sum p_i^2\ge c/m$ by the leading weights, its multiplier is at most $(m/c)^k/k!\le e^{Ck}$. The three extensions and doubling give (289).
+
+Since $2\theta^3>1$ and $k=o(n)$, iteration over the middle third makes $-\log d$ at least $e^{c'''n}$, starting at $c'n$ and subtracting $O(k)$ at each step after multiplication by $2\theta^3$. This exceeds $\log(2B_k)\le \exp(C k)$. We may now apply (280) without any further length restriction, proving the implication from (288).
+
+**The pressure after the induction.** In fact the existence of a starting scale in (280) for some $k$ is equivalent to (241), and also to (285). We prove the remaining direction. In the finite version retain every length already treated when doubling time. At step $j$ this allows the initial set together with $[2kt_0,2kt_j]$ for each spatial length. Indeed the previous set supplies all $at_j$ and the interpolation points, and one adjoins $[2kt_j,4kt_j]$. The proof of (282) never uses a lower bound on the unchanged sides. Thus (281) applies also on the old set at the next step. For each fixed spatial triple with entries at least $2kt_0$, let $j\to\infty$ in (284). The excitation energies above the first $m$ are uniformly at least $\mu$ on **all** these triples.
+
+By (235) and (284), $D(R)$ stays bounded for large $R$. Indeed $A(R)\le2\log F_R(R/2)$ and $F_R(R/2)\le m+o(1)$. Set
+$$
+             W(\mathbf a)=\limsup_{R\to\infty}Z(R\mathbf a),
+                             \qquad a_i>0 .
+$$
+This is finite by shortening to the smallest length and separately convex by the trace formula. Its values on the diagonal are bounded by a constant $C$ independent of the common argument. With three arguments fixed, say $\mathbf b$, one has
+$$
+                 \limsup_{s\downarrow0}W(s,\mathbf b)\le m .
+$$
+Indeed for fixed $s>0$ the contribution above the first $m$ in vacuum units at time $sR$ is at most $e^{-\mu sR/2}$ times the trace in vacuum units at $sR/2$. The latter is bounded in $R$ by the same shortest-length estimate. The log of the removed vacuum weight is
+$sR^4(\prod b_i)p(\infty,R\mathbf b)\le C_{\mathbf b}s$
+by shortening to the smallest spatial length. This proves the face bound with the limits in the stated order.
+
+For any $\mathbf a$ increase a single coordinate to $\max a_i$ or send it to zero in the convex bound on that interval. The value is at most the larger of $m$ and the value at the increased coordinate. Repeating gives $W(\mathbf a)\le\max(m,C)$ everywhere. But the largest term alone gives $W(s,1,1,1)\ge\exp(s\limsup_R C_3(R))$. Letting $s\to\infty$ proves (241). Now (242)–(243) bound the largest weight before vacuum subtraction by $1+O(e^{-\gamma R/2})$, so
+$$
+              0\le C_1(R)\le C_2(R)\le C_3(R)
+                                     \le C'e^{-\gamma R/2}.        \tag{290}
+$$
+Conversely (241) implies (285), which gave the finite starting estimate for some $k$.
+
+**Restrictions on the starting box.** Let $\delta$ be the maximal initial probability on the finite set of (280), $\delta\le1/2$, and put $Q=\log(m/(1-\delta^{1/m}))$. Then
+$$
+          C_i(t)\le \left(30+\sum_{a=1}^i(2k)^a\right)
+                               \frac{Q}{(2k)^4},\qquad 1\le i\le4. \tag{291}
+$$
+Here $C_4=D$. The tail bound after (280) gives $p_1\ge (1-\delta^{1/m})/m$, so the time-$t$ log trace in vacuum units is at most $Q$ on each tested section. In particular $D(2kt)\le30Q$ by (235) and decreasing vacuum-normalised traces on this section. Change the lengths $2kt$ successively to $t$. The increase of pressure at step $a$ is at most the drop on sending the new length to infinity, at most $Q/(t^a(2kt)^{4-a})$. Sending the remaining lengths to infinity proves (291).
+
+For the threshold in (280) a further restriction comes from the nontriviality of the Wilson square. Retaining the factor $1/k!$ in (281) gives $d(2t)\le (B_k/k!)d(t)^2$. Thus at that threshold (284) holds also with
+$$
+                           \mu=\frac{\log(2k!)}{2(k-1)t_0}.
+$$
+Indeed the iterated probability is at most $(k!/B_k)(2k!)^{-2^j}$. Choose one square with the positive contrast in [the small-square theorem](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L891). Its vector has nonzero spectral measure in some fixed bounded positive interval $(0,E]$ since the second time difference kills the zero energy. Therefore every successful starting time for this threshold satisfies
+$$
+                    t_0\ge \frac{\log(2k!)}{2(k-1)E}.              \tag{292}
+$$
+In particular one cannot obtain (280) at arbitrarily small physical times by increasing $k$. The obstruction concerns this sufficient threshold.
+
+The unresolved step is to establish the starting estimate (280) for a Wilson continuum limit, or to bound the pressures entering (285) or (287)–(288). The recursion uses neither an assumed vacuum multiplicity nor a prior gap.
+
+## Variation of individual energies with a period
+
+Keep two periods $b,d$ fixed. For this argument subtract $p(\infty,\infty,b,d)$, so
+$$
+ \begin{aligned}
+  G(t,l)&=tlbd\,[p(t,l,b,d)-p(\infty,\infty,b,d)],\\
+  Z(t,l)&=e^{G(t,l)}=\sum_i e^{-tE_i(l)},\\
+  g(l)&=-\min E_i(l)=lbd\,[p(\infty,l,b,d)-p(\infty,\infty,b,d)] .
+ \end{aligned}
+$$
+The energies include multiplicities. The function $g$ is convex as the limit of $G(t,l)/t$ and decreases to zero by (68an.275). For $0<h<l$ the following bounds hold on the complete trace:
+$$
+ \begin{aligned}
+   (l-h)|E_i'(l)|&\le E_i(l)+g(h),\\
+   (l-h)|G_l(t,l)|&\le -tG_t(t,l)+t g(h).                         \tag{293}
+ \end{aligned}
+$$
+At a crossing the first assertion is about the multiset of first-order changes of that group of energies. It holds for both one-sided derivatives in increasing order. The second assertion divided by $bd$ passes in integrated form to one or both infinite spectator lengths. The ground contribution on the right is essential.
+
+**A complex time bound.** The two-variable trace has the continuation $|\arg T|+|\arg z|<\pi/2$ by the logarithmic Chebyshev argument in [(68an.274)](LATTICE_MASS_GAP.md#L8956). Indeed on either separate half-plane the modulus is bounded by the trace at the real parts, using the corresponding direction as time. Fix $0<s<t$ and $l>h$. For each fixed $0<\rho<1$,
+$$
+ \limsup_{u\to\infty}\ \sup_{|\zeta|\le \rho(t-s)(l-h)}
+       |Z(t+iu,l+\zeta/u)|\le Z(s,l)e^{(t-s)g(h)} .              \tag{294}
+$$
+The bound holds locally uniformly in $l$.
+
+Use $0\le\Re w\le1$, $\alpha=\pi/2$ and the maps
+$$
+ T(w)=s+L e^{i\alpha w},\qquad
+ z(w)=h+(l'-h)\frac{(1+\delta)q}{1+\delta q},\qquad
+ q=e^{i\phi(1-w)},\quad |\phi|<\alpha ,
+$$
+where $\delta>0$ and $l'>h$. On the first edge $T$ is real and on the second $z$ is real. The range of $z$ lies in a fixed compact subset of the right half-plane with $\Re z\ge h$. On both edges we have
+$$
+   \log|Z(T,z)|-g(h)\Re(T-s)\le G(s,\Re z)
+$$
+by the limiting time slope and monotonicity of $g$. The left side at $w=x\in(0,1)$ is bounded by the Poisson integral of the right side. To justify this first decrease the angle in $T$ slightly. The two arguments then have absolute sum bounded strictly below $\pi/2$. The positive part of the log grows at most as $C_L(1+e^{\alpha|\Im w|})$. In the joint continuation centre the real intervals at the logarithms of the moduli and use the separate trace bounds there, linear in the larger time since the real lengths stay bounded below. The harmonic measure of the ends at heights $\pm M$ is $O_x(e^{-\pi M})$. Take $M\to\infty$ and then restore the angle at fixed $L,x$.
+
+Choose $L=|t-s+iu|$ and $\alpha x=\arg(t-s+iu)$. Then $T(x)=t+iu$, $x\to1$, and
+$$
+      u(z(x)-l')=\frac{i\phi(t-s)(l'-h)}{\alpha(1+\delta)}+o(1)
+$$
+uniformly with first derivatives in $l',\phi$ on compact sets. Choose $\delta$ with $\rho(1+\delta)<1$. Varying $u(l'-l)$ in a fixed bounded interval and $\phi$ in a compact subinterval of $(-\alpha,\alpha)$ covers the disc in (294) for large $u$, by convergence to an invertible real affine map in these two parameters. The Poisson integrals converge uniformly to $G(s,l)$ since the second edge values are uniformly continuous near $w=1$ and both edges are uniformly bounded. This proves (294).
+
+**Recovering the levels.** For any smooth compactly supported function $\chi$, $\sum_i\chi(E_i(l))$ is smooth in $l$. In fact apply Fourier inversion to $e^{tE}\chi(E)$. The $j$th length derivative of $Z(t+iu,l)$ costs $C_j(1+|u|)^j$ by (294) and Cauchy's inequality, using conjugation at negative $u$. Counts on energy intervals with endpoints off the spectrum are locally constant when the endpoints stay in small spectral gaps. Indeed smooth majorants supported in these gaps have sums tending to zero, excluding even a single level near the endpoints by integrality. Smooth cutoffs between them then count the levels.
+
+At a level $E$ of multiplicity $m$ take these cutoffs around $E$. The sum over the cluster of $(E_i(l+x)-E)^2$ is smooth, nonnegative and zero at $x=0$, hence $O(x^2)$. Each displacement is $O(|x|)$, so the $j$th power sum of displacements is smooth and $O(|x|^j)$. Taylor expansion through order $j$ shows that the power sums of the quotients by $x$ have limits, identical from the two sides. The first $m$ sums determine the limiting multiset by Newton's identities. Denote its members by $d_i$.
+
+Choose $u_n\to\infty$ with $e^{-iu_n E_i(l)}\to1$ for all levels, by simultaneous approximation on successive finite sets. For fixed real $v$,
+$$
+           Z(t+iu_n,l+v/u_n)\longrightarrow
+                   \sum_i e^{-tE_i(l)}e^{-iv d_i}.                 \tag{295}
+$$
+The energy tails are uniformly small by the trace at $t/2$, and on bounded intervals use the multiset limits. By (294) the Fourier transform on the right is analytic in $|v|<(t-s)(l-h)$ with modulus at most the right side of (294). Its even Taylor coefficients after multiplication by $(-1)^j$ are the even moments divided by $(2j)!$. Indeed use centred second differences iterated $j$ times and Fatou to obtain finiteness first, then dominated convergence. Summing the hyperbolic cosine series gives absolute exponential moments in the open disc. In particular
+$$
+    \sum_i \exp(-t E_i(l)\pm (t-s)(l-h)d_i)
+                           \le Z(s,l)e^{(t-s)g(h)}                \tag{296}
+$$
+by approaching the imaginary endpoints and using Fatou. Keep a single term and let $t\to\infty$ at fixed $s$. This proves the first line of (293). The bound is uniform on compact length intervals in the form $|d_i|\le C(E_i+C')$ with fixed $C,C'$. The ordered energies are locally Lipschitz by their one-sided derivatives, first for each index separately, then with this common relative bound. Integration and the shorter time trace justify differentiating the sum, giving the second line. Equivalently apply Jensen to (296) in the time-$t$ weights and let $s\uparrow t$.
+
+**The subtraction between two periods.** An affine function of $l$ may be added to every $E_i$ in the proof of (294) if we use the corresponding maximum of the new limiting time slope on the real range of $\Re z$. Indeed the added log term is bilinear in $T,z$ up to a term proportional to $T$, so the separate trace bounds persist. Take a subgradient $p$ of $g$ at $l$ and add $g(l)+p(z-l)$. For $0<r<l$ use the map
+$$
+        z(w)=l'+r\frac{q-1}{q+1},\qquad
+                   q=e^{i\phi(1-w)} .
+$$
+It lies in the disc of radius $r$ about $l'$. Its argument is bounded by $|\arg q|$, as is seen by writing it as $((l'+r)q+l'-r)/(1+q)$. The time slope is bounded on the real range by $\Delta_r g+o(1)$ as $l'\to l$, where
+$$
+                   \Delta_r g=g(l+r)+g(l-r)-2g(l).
+$$
+Indeed the two endpoint errors from the supporting line are nonnegative and sum to this number. The first-order displacement at $w=1$ now gives radius $(t-s)r/2$ in (294). Repeating (296) gives, with $\varepsilon_i=E_i+g(l)$,
+$$
+                \tfrac r2|d_i+p|\le \varepsilon_i+\Delta_r g .     \tag{297}
+$$
+In particular at differentiability points of $g$ this bounds the derivatives of the actual excitation energies. For any two levels,
+$r|d_i-d_j|\le 2(\varepsilon_i+\varepsilon_j+2\Delta_r g)$.
+This last estimate needs no choice of slope at a corner.
+
+Apply this to the pressure difference $A(R)$ of (235), which is the quantity called $D(R)$ in the [action derivative formula (68an.286)](LATTICE_MASS_GAP.md#L9163). In vacuum units on the spatial cube put $\pi_s(i)=e^{-s\varepsilon_i}/F_R(s)$, $\delta_i=\pi_{R/2}(i)-\pi_R(i)$. Then, with $b=d=l=R$ in $g$,
+$$
+ \begin{split}
+    R A'(R)&=-\sum_i\delta_i\big(R\varepsilon_i+3R^2(d_i+p)\big),\\
+    |R A'(R)|&\le (1+6R/r)\sum_i|\delta_i|R\varepsilon_i
+                    +6R^2\Delta_r g\,\sum_i|\delta_i|/r.           \tag{298}
+ \end{split}
+$$
+Use the full bulk subtraction in the rectangular log trace. The extra linear term in each energy does not affect a difference of means. Symmetry makes the three spatial derivatives equal after taking the trace, and $\sum_i\delta_i=0$ removes both constant shifts. This proves the identity by differentiation, then (297) gives the inequality. In particular levels with identical energy may be grouped before the subtraction.
+
+For $r=\theta R$, $0<\theta\le1/2$, let $m=R\sum_i\pi_{R/2}(i)\varepsilon_i$. The contribution to the first line of (298) of all levels with $R\varepsilon_i\le a$, using the indicated centring, costs for $0<a\le1$ at most
+$$
+                 C\theta^{-1}(a+R\Delta_r g)(a+m).
+$$
+Indeed $\pi_R(i)/\pi_{R/2}(i)=e^{-R\varepsilon_i/2}/q$ where $q=\sum_i\pi_{R/2}(i)e^{-R\varepsilon_i/2}\ge1-m/2$. If $m\le1$, sum the absolute differences on the indicated set to get $O(a+m)$, and for $m>1$ use two. This keeps the cancellation for close levels, but the curvature of the vacuum energy and the contributions at larger excitation energies still need control.
+
+**Removing the loss in the pressure comparison.** The estimate on the individual levels gives
+$$
+     t^2\big[p(\infty,t,b,d)-p(\infty,\infty,b,d)\big]
+                       \quad\text{nonincreasing in }t.             \tag{299}
+$$
+Indeed let $l\to\infty$ at fixed $h$ in the second line of (293) divided by $l$. By convexity $G_l(t,l)\to g(t)$, and $G_t(t,l)/l\to g'(t)$ at every differentiability point of $g$ by the two secants of the convex functions $G(\,\cdot\,,l)/l$. Thus $g(t)\le-tg'(t)$ almost everywhere. Use local absolute continuity and send either or both spectator lengths to infinity when desired. This proves the sharp coefficient of (253) on every scale, with no condition on the central summands of (254).
+
+In particular for $s\ge r$,
+$$
+ \begin{aligned}
+ C_1(s)&\le(s/r)^2 C_1(r),\\
+ C_2(s)&\le C_2(r)+4\int_r^s C_1(t)\frac{dt}{t},\\
+ C_3(s)&\le (r/s)^2 C_3(r)
+                    +6\int_r^s (t/s)^2 C_2(t)\frac{dt}{t}.        \tag{300}
+ \end{aligned}
+$$
+The first is direct. For $j=2,3$, lengthen each of the $j$ periods from $t$ to $t e^\delta$ successively. The pressure is then at most
+$e^{-2j\delta}P_j(t)+(1-e^{-2j\delta})P_{j-1}(t)$
+by (299) and monotonicity in the other lengths. Multiply by $(te^\delta)^4$ and sum on a logarithmic partition with mesh tending to zero. This proves (300). It removes both the growing multiplier in (266) and the smallness hypothesis of (278). If the logarithmic integral of $C_1$ is finite at infinity, $C_2$ has a finite limit, since $C_2(r)+4\int_r^\infty C_1(t)\,dt/t$ is decreasing. Its limit could still be positive.
+
+**A consequence for the initial estimate.** The following improves (287)–(288). There is a constant $c>0$ such that the full gap follows if at one physical length $r$, for some sufficiently small $b>0$,
+$$
+ \begin{aligned}
+     C_3(r)&\le1,\qquad b e^{D(r)}\le c,\\
+     C_2(r)+4\int_r^{r\exp(b^{-2})} C_1(t)\frac{dt}{t}
+                        &\le b .                                  \tag{301}
+ \end{aligned}
+$$
+In particular $C_1$ enters only through its integral on the indicated finite interval.
+
+Suppose otherwise along $b\to0$ with $b e^{D(r)}\to0$. Put $n=\lfloor b^{-1}\rfloor$. Throughout this interval (300) gives $C_2(t)\le b$ and $C_3(t)\le (r/t)^2+3b$. Also
+$$
+                        e^{D(t)}\le C e^{D(r)}=o(n).
+$$
+Indeed restart (265) at $x_0=\log r$ on the translated unit mesh. Its bound on $c_3$ by the envelope has a uniform constant by the displayed estimate on $C_3$ and (300), integrating the $c_2$ envelope with $\delta<1$. In the initial bounded range $c_i\le4$ and the log increase costs a fixed constant by the slope bound. Thereafter all comparisons in (260) used at a large cutoff $h$ are inside the range, since $h\le\delta(x-x_0)$ and require only the fixed geometric constants. Thus the proof bounds the log increase by a constant times one plus the integral in (265), here at most $b/4+b$ apart from the constant.
+
+Write $X(x)=e^{D(e^x)}$. On the latter half of the logarithmic interval, whenever $X'\ge0$ we have
+$$
+                  \operatorname{dist}(X,\mathbb Z)
+                           \le3 X C_3(e^x)=o(1)
+$$
+by (246)'s rounding estimate. Therefore $X$ differs by $o(1)$ from its running minimum on that half. Indeed a rise larger than twice the uniform rounding error would cross an open interval between the permitted integer neighbourhoods, on which the derivative is strictly negative. The minimum has total decrease $o(n)$, and there are at least $c' n$ disjoint intervals of length $4n$. On one of these $X$ has oscillation $o(1)$. The slope comparison for ratios at most $24$ costs $O(b)$ in the log, hence $o(1)$ in the partition function. We now have exactly the interval used after (288), with $k=o(n)$. The same interpolation and (289) give (280), a contradiction.
+
+We do not have the simultaneous smallness in (301) for the Wilson pressure. In particular neither differentiation of the ordinary action nor the monotonicity in (299) gives the necessary decay of the one-period term.
+
+**What contributes to the one-period integral.** In (293) take $l=b=d=R$ after differentiating in the **one** length $l$. Let $\pi_t$ be the time-$t$ weights. At every differentiability point of $P_1$,
+$$
+   \lim_{R\to\infty}\frac1{R^3}\sum_i\pi_t(i)|E_i+R d_i|
+             =-2P_1(t)-tP_1'(t)=:U(t)\ge0 .                      \tag{302}
+$$
+In particular the absolute value may be taken on each level without changing the limiting signed answer.
+
+Indeed $R^{-3}G(t,R)\to tP_1(t)$, by the definition of the pressure and the vanishing of the two-direction subtraction per volume. Time secants of the convex functions give
+$R^{-3}\sum\pi_t E_i\to-(tP_1(t))'$.
+At fixed $t$ and each fixed $v>0$ the same normalisation of $G(t,vR)$ tends to $vtP_1(t)$. Take secants in $v$ at one to obtain $R^{-3}\sum\pi_t R d_i\to-P_1(t)$. These prove the signed assertion. For fixed $h>0$ the negative part satisfies
+$$
+       (E_i+R d_i)_-\le \frac{h(E_i)_++R g(h)}{R-h}.
+$$
+This follows from (293). The mean of $(E_i)_+$ is $O_t(R^3)$ since $E_i\ge-g(R)$, and $g(h)\le h R^2 P_3(h)$ for $R\ge h$ by shortening the two spectator lengths. Hence the negative part divided by $R^3$ vanishes in mean. The argument uses all multiplicities in the trace.
+
+Set $b_*=\lim_{t\to\infty}t^2P_1(t)$, which exists by (299). Since $tP_1(t)$ is finite and convex, local absolute continuity gives the exact positive decomposition
+$$
+    \int_r^s C_1(t)\frac{dt}{t}
+      =\frac{s^2-r^2}{2}\,b_*
+        +\frac12\int_r^\infty
+              \big(\min(u,s)^2-r^2\big)u\,U(u)\,du,\qquad s>r.    \tag{303}
+$$
+Integrate $-(t^2 P_1(t))'=tU(t)$ first to infinity and then against $t\,dt$ on $[r,s]$. The residual term cannot be dropped on the basis of monotonicity. In particular $\int_r^\infty u U(u)\,du$ is finite, whereas a finite logarithmic integral of $C_1$ needs both $b_*=0$ and $\int_r^\infty u^3 U(u)\,du<\infty$.
+
+**Sign of the action contribution.** Write $\mathcal T(t)$ for the response to a common increase of inverse coupling per physical four-volume, divided by the positive scale constant $\gamma$ of (68an.287). Use the balanced comparison there, taking the difference of the rectangle $(t,R,R,R)$ and $t/R$ times the log mass of the cube of side $R$ before the derivative and then sending $R$ to infinity. In continuum variables this is
+$$
+  -\lim_{R\to\infty}\frac{1}{tR^3}
+       \left.\partial_z\right|_{z=0}
+       \big[J(e^z t,e^z R,e^z R,e^z R)-(t/R)D(e^zR)\big] .
+$$
+The sign corresponds to the reference action minus the action in the rectangle. The [scale comparison](LATTICE_MASS_GAP.md#L9180) acts on both shapes by the same factor $e^{-\gamma z}$ for a strength change $z$, as in the [balanced rectangular subtraction](LATTICE_MASS_GAP.md#L9322). Use first compatible $t,R$, where the volume terms cancel and the fixed-period analytic comparison applies. For other lengths use the continuous extension of the continuum derivatives by the product continuation above. The derivative is taken before the thermodynamic limit.
+
+At differentiability points of $P_1$ this gives
+$$
+             \mathcal T(t)=-4P_1(t)-t P_1'(t)=U(t)-2P_1(t).       \tag{304}
+$$
+Indeed the cube derivative divided by its volume tends to zero by the two secants at comparable lengths. In the rectangle the time derivative divided by $R^3$ tends to $(tP_1(t))'$ and each spatial logarithmic derivative divided by $R^3$ tends to $tP_1(t)$, as in (302). Thus positivity of $U$ leaves a negative term in the physical action subtraction.
+
+More precisely, at large times through these differentiability points,
+$$
+              t^2 U(t)\longrightarrow0,\qquad
+              t^2\mathcal T(t)\longrightarrow-2b_* .               \tag{305}
+$$
+For $v>0$ the convex functions $v\mapsto t^2 v P_1(tv)$ tend to $b_*/v$ by (299). Take secants at $v=1$ to obtain $t^2(tP_1(t))'\to-b_*$. This proves (305) including $b_*=0$. By (302) the vanishing in the first assertion holds with absolute values on the individual levels. In particular a positive area coefficient would force the negative sign at every sufficiently large regular time. Ruling it out by this argument still requires a lower estimate on the signed action difference.
+
+**Simultaneous dilation of the three sides.** The leading sign in (305) also holds in mean square over the transfer levels. Use excitation energies $\varepsilon_i(R)$ on a cube of side $R$, and write $\dot\varepsilon_i$ for their right derivatives under $R\mapsto R e^z$ at zero. Put $M=R^3/t^2$. As $t\to\infty$ and $R/t\to\infty$ jointly,
+$$
+ \sum_i\pi_t(i)\left[
+     \left(\frac{\varepsilon_i}{M}-b_*\right)^2+
+     \left(\frac{\varepsilon_i+\dot\varepsilon_i}{M}+2b_*\right)^2
+                        \right]\longrightarrow0 .                  \tag{306}
+$$
+Thus for $b_*>0$ the response must persist on states of excitation energy close to $b_* M$. The variation in the second term includes the explicit scaling of the time length.
+
+To prove this, first use energies $E_i^{\rm bulk}$ in the full bulk subtraction. On fixed compact positive ranges of $s,v$,
+$$
+           \frac{J(st,vR,R,R)}{Mt}\longrightarrow b_* v/s .
+$$
+Indeed the pressure lies between $P_1(st)$ and the pressure with the three spatial lengths shortened to their minimum. In (263) the excess in the log on that cube is $O(Rt+t^2)$ since $D(t),C_2(t),C_3(t)=O(t^2)$ by (300) and the slope inequality. The same estimate after restoring the volume factor holds for the original shape. Separate secants give the mean limits
+$$
+   \frac{\langle E_i^{\rm bulk}\rangle_t}{M}\to b_*,
+             \qquad \frac{R\langle d_{ij}\rangle_t}{M}\to-b_* ,
+$$
+where $d_{ij}$ is the level slope in the $j$th spatial length. The energies divided by $M$ concentrate at $b_*$. For either tail at fixed positive distance use the real traces at $(1\pm\delta)t$ and the displayed limit with $\delta$ sufficiently small. Higher moments are uniformly integrable by the same exponential bound for the upper tail and the lower bound $-C_3(R)/R$ for the energies.
+
+For each direction apply (293) with $h=t$. In the two-direction subtraction $g(h)\le h R^2 P_3(h)=O(R^2/t)=o(M)$. Changing back to the full subtraction costs $O(R)$ on both the energy and the length times its derivative. Hence
+$$
+     R|d_{ij}|\le(1+o(1))E_i^{\rm bulk}+o(M)
+$$
+uniformly in the levels. Together with the mean limits this gives $R d_{ij}/M\to-b_*$ in thermal mean square. Indeed the negative part of $(E_i^{\rm bulk}+R d_{ij})/M$ tends to zero in mean, its mean tends to zero and its square is uniformly integrable.
+
+One must combine the directional estimates within each multiple level. The localised sums $\sum_i\chi(E_i^{\rm bulk})$ before (295) are jointly smooth in all three lengths. Their separate derivative estimates are locally uniform by (294) and the same argument with the spectator lengths in compact intervals. Multiply by a smooth compact cutoff in the lengths and integrate by parts in the coordinate of largest Fourier frequency to obtain joint smoothness. At a multiple level $E$ the sum of squared deviations of the cluster from $E$ has a minimum zero. Half its Hessian in logarithmic lengths is a nonnegative quadratic form giving the sum of squared first-order slopes in every direction by the power sum proof of (295). This remains true after adding $b_* M$ times the sum of the log increments to the deviations, with $M$ held fixed. The value on $(1,1,1)$ is at most three times the sum on the three axes. Multiply by the common thermal weight and sum. The lowest energy and its logarithmic slopes cost $O(R)$ by the same individual bound with $h=R/2$. Subtracting the lowest level therefore gives (306).
+
+Consequently for $b_*>0$ and fixed $0<\epsilon<b_*$ the number of states with
+$$
+    |\varepsilon_i/M-b_*|\le\epsilon,\qquad
+    |(\varepsilon_i+\dot\varepsilon_i)/M+2b_*|\le\epsilon
+$$
+is at least $\exp((2b_*-\epsilon-o(1))R^3/t)$. Their total thermal probability tends to one and $\log F_R(t)=(b_*+o(1))R^3/t$. This rules out a contribution of this order from any fixed number of levels. It does not give an upper bound on the number of states with this response.
+
+**The zero-momentum part of (302).** Write $r=vR$, $1\le v\le2$, and use the thermal probabilities $\pi^0_{t,r}$ restricted to zero spatial momentum on the cube of side $r$. Dots denote derivatives with respect to $\log r$. At the same differentiability points as in (302),
+$$
+     \lim_{R\to\infty}\int_1^2
+        \sum_i \pi^0_{t,vR}(i)
+         \frac{|\varepsilon_i+\dot\varepsilon_i/3|}{(vR)^3}
+                    \frac{dv}{v}=(\log 2)U(t).                    \tag{307}
+$$
+In (306), with $M$ evaluated at $vR$, the mean square still tends to zero after this projection and integration in $dv/v$. The latter conclusion persists on imposing also the signed spatial permutations and the electric centre projections. The size average permits using the smaller trace without assuming convexity of its logarithm in the spatial lengths.
+
+Here are the details for the projected traces. Write $F^0_r$ for the trace in vacuum units at zero momentum. For $1\le t\le r$,
+$$
+                1\le F_r(t)/F^0_r(t)\le C r^{12} .                  \tag{308}
+$$
+Indeed (68an.276) and the trace at $t/2$ put at least half the weight at $\varepsilon_i\le C r^3/t^2$ (enlarge the fixed comparison range down to $1/2$). The momentum bound in (235) puts these states on at most $C r^{12}/t^6$ triples. More precisely the same proof gives $C(1+r^4/t^2)^3$. Each triple costs at most the weight at zero by Fourier inversion using nonnegative real shifts. Thus the log cost is $O(\log r)$.
+
+We justify the spatial derivatives used under the integral. For a fixed rational fractional shift in the three directions the corresponding unnormalised trace with bulk subtraction is continuous in the four lengths. Indeed in each direction separately the projection of the period group has a fixed positive rational fraction of that length as step, with the perpendicular period group and the closing shift fixed as the length varies. The transfer interpolation therefore applies. Its modulus is bounded on compact sets by removing the shift, then successively removing shears of the perpendicular group in the other coordinates. All the ratios of projection steps to lengths in these cuts are fixed positive rationals. Use the simultaneous rational approximations of (68an.271) first on a countable dense set and then separate normality. Thus finite translation projections have continuous traces. The spectrum and momentum labels agree with those used in (235), by continuity in the lengths for each rational shift and the coordinate marginal bounds. More explicitly, on a compact length interval the labels below any given energy are bounded by (68an.278), and the ordinary traces at half time give uniform energy tails. Passing from the dense set on each fixed finite group and then increasing the orders recovers the integer triples with those marginals. Positivity of the shifted trace persists.
+
+The weights counting zero-momentum states in any isolated energy cluster are locally constant as long as the cluster boundaries stay off the spectrum. Indeed use a finite translation projection with order larger than all the labels in the cluster, and recover the count by continuous compactly supported energy cutoffs, approximating after one heat factor by polynomials in a further heat factor. Thus the ordered levels in that sector are continuous selections of the ordinary ordered levels, locally from finitely many of them. They are locally Lipschitz with the same relative derivative bound. To see this one can use the one-sided difference quotients of a selection, restricting to the finitely many branches through its value. At almost every length all the ordinary levels are differentiable and equal levels have the same derivative. The summable tails with one energy factor then give
+$$
+      \partial_{\log r}\log F^0_r(t)
+                     =-t\sum_i\pi^0_{t,r}(i)\dot\varepsilon_i
+$$
+almost everywhere, with local absolute continuity.
+
+In detail, for $1\le t\le r/2$ the one-length inequalities with $h=t$, and the vacuum bound at $h=r/2$, give
+$$
+       |\dot\varepsilon_i|/3\le
+              (1-t/r)^{-1}\varepsilon_i+C r^2/t .                \tag{309}
+$$
+Telescope the changes of the three lengths before taking the derivative of an ordered level. At each step one can use the two-direction subtraction of (293), with the other two lengths fixed. Its difference from full bulk subtraction and the corresponding logarithmic derivative in the varying length are $O(r)$ by (300). The error from $g(t)$ is at most $Ct r^2 P_3(t)\le Cr^2/t$. This proves (309) also through crossings in the almost-everywhere sense used here. For fixed smaller $t$ the constant may depend on $t$.
+
+By (308), $r^{-3}\log F^0_r(t)\to tP_1(t)$, and time secants give convergence of the energy densities. For the length derivative integration by parts gives
+$$
+ \int_R^{2R}\frac{\langle\dot\varepsilon\rangle_{t,r}^0}{r^3}
+             \frac{dr}{r}
+   =-\frac1t\left[\frac{\log F^0_r(t)}{r^3}\right]_R^{2R}
+      -\frac3t\int_R^{2R}\frac{\log F^0_r(t)}{r^3}\frac{dr}{r}.
+$$
+The limit is $-3(\log2)P_1(t)$. The negative part in (307) is negligible by (309). In the joint limit of (306) the same calculation applies after multiplying by $t^2$, since the error $O(\log r)$ is $o(r^3/t)$. The concentration proof by real time secants and the moment tail estimate hold for the projected traces by (308). This proves the mean square assertion, using (309) for uniform integrability. The two remaining projections retain at least $1/(48\cdot8)$ of this trace by (68an.282). Hence they preserve convergence to zero of the nonnegative mean square, also with upper integrals if the subsequences for these projections are taken separately at each size.
+
+**The contribution lost on projection.** Put $R=st$, $s,t\ge1$. In vacuum units write $L_1,L_2$ for the log traces at time $t$ on the spatial boxes $(R,R,R)$ and $(t,R,R)$, restricted to zero momentum and to invariance under the electric centre transformations and the signed permutations preserving the side lengths. There is a constant $C$ such that with $B=C+12\log R$ and all $C_j,D$ evaluated at $t$,
+$$
+ \begin{aligned}
+  -B-3s C_1-3 C_2/s-C_3/s^3
+       &\le L_1-s^3 C_1\le D+6s C_2+3 C_3,\\
+  -B-2 C_2-C_3/s^2
+       &\le L_2-s^2(C_2-C_1)
+                \le D-C_2+2(C_3-C_2)\log s .                      \tag{310}
+ \end{aligned}
+$$
+In particular the pressure contribution of the second finite period is determined by the invariant sector with an error at most logarithmic in the large aspect ratio in the log trace at fixed $t$.
+
+For the projection use the proof of (308) on either section. The trace at half time has log at most $C R^3$ by the pressure bound at shortest side $1/2$. Hence half the weight has excitation energy at most $C'R^3$. The component estimate (68an.278) at comparison length half the respective spatial side bounds each momentum number there by $C''R^4$, since the product of the two spectator lengths is at most $R^2$ and all comparison lengths are at least $1/2$. The finite symmetry group costs a factor at most $384$ as before. Thus the lost logarithm is at most $B$.
+
+For the first line use $J(t,R,R,R)\ge s^3 C_1$. In the derivative argument of (263), (299) now allows $q=v^{-2}$, giving the stated upper error after integration. The vacuum term to subtract is $tR^3 P_3(R)$. Applying (299) in three successive lengths bounds it above by $3s C_1+3C_2/s+C_3/s^3$ and it is nonnegative. For the second line,
+$$
+       J(t,t,R,R)\ge s^2 C_2,\qquad
+       \frac d{dv}J(t,t,vt,vt)
+           \le 2v C_2+2v^{-1}(C_3-C_2).
+$$
+Indeed each derivative costs at most its limiting slope and (299) applies to the remaining long direction. Integrate from one to $s$. The vacuum term $t^2R^2 p(\infty,t,R,R)$ lies between $s^2 C_1$ and $s^2 C_1+2 C_2+C_3/s^2$ by (299) twice. This proves (310).
+
+The unresolved contributions are the invariant traces themselves. In particular (310) gives no small upper bound for $L_2/s^2$ at large $t$ without further input on the invariant states.
+
+## Varying the short spatial period
+
+There is a sign difference between the two unresolved terms. In (306) increasing a spatial length lowers the energies to first order on the thermal scale. If the one-period integral is finite but the gap fails, there are scales on which increasing the short spatial length raises them by the full energy to first order.
+
+More precisely, suppose $\int_1^\infty C_1(t)\,dt/t<\infty$ and the gap fails. There are $t\to\infty$ with $b_t=C_2(t)>0$ such that, locally uniformly for $v,w>0$,
+$$
+     C_1(vt)=o(b_t^3),\qquad
+      (vwt^2)^2 p(\infty,\infty,vt,wt)=(1+o(1))b_t .               \tag{311}
+$$
+Indeed $C_2$ is bounded and has finite total variation on $[1,\infty)$ by (300). By (265), $\int_1^\infty C_2(t)^3\,dt/t=\infty$. Put $f(x)=C_1(e^x)$ and $q(x)=C_2(e^x)$. For each integer $N$ the function
+$$
+ x\longmapsto\int_{x-N-1}^{x+N} f(y)\,dy+
+                  \operatorname{Var}_{[x-N-1,x+N]}q
+$$
+is integrable on $[N+1,\infty)$ by Fubini, where $\operatorname{Var}$ denotes total variation. Thus at arbitrarily large $x$ with $q(x)>0$ it is at most $q(x)^3/N$. Use $t=e^x$, let $N$ increase and bound each value of $f$ by a constant times its integral on the preceding unit interval, by pressure monotonicity. This proves the first assertion and $C_2(vt)/b_t\to1$. For $u\le l$, (299) gives
+$$
+ C_2(l)-(1-u^2/l^2) C_1(l)
+    \le (ul)^2 p(\infty,\infty,u,l)
+    \le C_2(u)+(l^2/u^2-1) C_1(u).
+$$
+Apply this on the chosen intervals to conclude (311).
+
+Take spatial lengths $\ell=vt$, $R_2=wR$, $R_3=zR$, at thermal time $s t$. Put $M=b_t R^2/t^3$. Send $R$ to infinity first at fixed $t$ and then take the scales in (311). In vacuum units the log trace divided by $tM$ tends to $wz/(sv)$. Indeed the full bulk-subtracted log trace has this limit by (311). Its limiting time slope multiplied by $st$ costs $o(tM)$ by the first assertion of (311). Convergence of the log traces is locally uniform by the rectangular pressure comparison and (311). The same holds on restricting to zero momentum, since the proof of (308) works on every such fixed compact range of ratios with at most logarithmic loss in $R$.
+
+Let $\partial_j$ denote the derivative in the logarithm of spatial length $j$ and set $q_*=wz/(s^2v)$. In the full thermal trace the four quantities
+$$
+           M^{-1}(\varepsilon_i,\ \partial_1\varepsilon_i,\
+                    \partial_2\varepsilon_i,\ \partial_3\varepsilon_i)
+                   \ \longrightarrow\ q_*(1,1,-1,-1)              \tag{312}
+$$
+converge in mean square in the indicated order. At multiple levels take the slopes for each direction separately. The convergence also holds after projection to zero momentum and averaging over $1\le v,w,z\le2$ with logarithmic measure. The projected assertion persists on the part invariant under electric centre transformations and signed coordinate reflections.
+
+For the proof first use full bulk energies. Real time secants and exponential tails as in (306) give concentration of the energies. The three spatial secants of $wz/(sv)$ give the claimed signs and means. In (293) take the comparison length $h=\lambda t$ with $\lambda>0$ fixed smaller than all the ratios. For the short direction the error $g(h)/M$ has upper limit bounded by $wz C_1(\lambda t)/(\lambda^3 b_t)$ after sending $R$ to infinity. For either long direction $g(h)=O_{t,\lambda}(R)$ at fixed $t$. The changes of subtraction, including their spatial logarithmic derivatives in the varied direction, are $o(M)$ since the subtracted pressure is independent of that direction and approaches zero for the short direction and $P_1(vt)$ for a long direction. Thus (293) bounds the absolute spatial slopes by the energy to leading order after sending $\lambda\downarrow0$. At the lowest level it bounds all three slopes by $o(M)$ since the full bulk energy there is $o(M)$. As in (306) each mean is now at an endpoint of its permitted interval, giving mean square convergence by uniform integrability. For the projection use (307) in each variable separately. Integration by parts against smooth weights gives the same limiting first moments from the log trace limit. The absolute slope bounds and the energy tails are uniform on the indicated compact range, so the endpoint argument applies to the integrated second moments. The further finite projections retain a fixed fraction of the trace as in (308).
+
+The sign in the second entry of (312) prevents treating both pressure contributions as one common dilation response. In particular $\varepsilon_i+\sum_j\partial_j\varepsilon_i$ divided by $M$ tends to zero in this regime. For the sum at multiple levels use the nonnegative Hessian argument of (306) with the three different centring constants. The common scale derivative can therefore miss the leading two-period contribution. A bound on the response to changing the short spatial period alone remains necessary for this approach.
+
+## Tilting the short circle
+
+There is a joint bound on the slope and momentum missing from the separate estimates (259) and (293). Use $E_i(l),g(l)$ from (293) and $p_i=2\pi j_i/l$. Within a multiple level take its slopes $d_i$ in the fixed translation sectors. Fix $0<\kappa<1$. For each $\eta>0$ there are $c_\eta,C_\eta>0$ depending also on $\kappa$ and independent of the lengths such that
+$$
+              l d_i+2\kappa |p_i|\le
+                   (1+\eta) E_i+C_\eta g(c_\eta l).                 \tag{313}
+$$
+We prove the estimate by a change of generators involving a large integer, keeping the vacuum contribution on the two boundary lines separate.
+
+**The two time directions.** With $l$ fixed consider two generators $v,w$ in the changing plane with Gram data
+$$
+     |v|=z,\qquad |w-nv|=ny,\qquad
+                  v\cdot(w-nv)=-n l^2 ,
+$$
+where $n$ is a positive integer and initially $y,z>0$, $yz>l^2$. Write $\mathcal Z(T,L,u)$ for the mass in the subtraction of (293), with time height $T$, space period $L$ and shift $u$. The same mass has the two descriptions
+$$
+ \mathcal F_n(y,z)=
+  \mathcal Z\left(n\sqrt{y^2-l^4/z^2},z,n(z-l^2/z)\right)
+  =\mathcal Z\left(\sqrt{z^2-l^4/y^2},ny,-l^2/y\right).            \tag{314}
+$$
+Use $v$ and $w-nv$ successively as space generator. This is the real change of generators of (68an.271). For either fixed real space length the corresponding formula continues in the other variable throughout the open first quadrant and across the real interval $yz>l^2$. The real part of the height is positive. For instance
+$\Re\sqrt{y^2-l^4/z^2}\ge\Re y\sqrt{1-l^4/|yz|^2}$ for $z$ real, by squaring. The modulus costs the ordinary trace at the real height.
+
+We use joint neighbourhoods of these separate continuations. Near the real region this follows by the product Chebyshev argument of (68an.271). For fixed real $z$ continue along a compact path in $y$ in the stated domain, keeping a small common real interval in $z$. The Chebyshev coefficients on this interval are holomorphic and locally bounded uniformly in degree along the path by the real height bound. They decay exponentially in degree on a disc at the start, hence also locally about the endpoint by the three-circles theorem on overlapping discs. Summing them gives a joint neighbourhood. The same argument interchanges $y,z$. On the regions used below these germs agree near the real pairs by construction.
+
+**The deformation.** Set $\alpha=\pi/2$, $Y=l\sqrt{\kappa^{-2}-1}$, $u_n=nl/\kappa$. For a large fixed $B$ put
+$$
+         f(v)=\alpha\cot(\alpha/B)\tanh(v/B).
+$$
+It is real on the real axis, $f(i\alpha)=i\alpha$, and $f'(0), f'(i\alpha)\to1$ as $B\to\infty$. For $0\le v\le\alpha$,
+$$
+     0\le\Im f(x+iv)\le\alpha\cot(\alpha/B)\tan(v/B)\le v,\qquad
+     |\Re f(x+iv)-f(x)|\le C/B .
+$$
+These follow from the explicit real and imaginary parts of $\tanh$. To keep the ends of the contour in the real continuation region put
+$$
+ \begin{aligned}
+  A&=\max(0,\log(4l/Y)),\qquad d=\tan(\alpha/B),\\
+  F(v)&=f(v)+A\big(\tanh^2(v/B)+d^2\big)^2 .
+ \end{aligned}
+$$
+The correction and its derivative vanish at $i\alpha$. For $B$ sufficiently large depending on $A$, $0<\Im F(x+iv)<\alpha$ for $0<v\le\alpha$ except at $x=0,v=\alpha$. Indeed for $u=\tanh(x/B)$, $s=\tan(v/B)$, the uncorrected imaginary part is $\alpha(s/d)(1-u^2)/(1+u^2s^2)$. Its deficit from $\alpha$ is comparable to $\alpha-v+u^2$. By writing $\tanh((x+iv)/B)=(u+is)/(1+ius)$, the imaginary correction costs
+$$
+       C A s(1-u^2)|u|(u^2+s|u|+d^2-s^2).
+$$
+This is at most $O(A/B)$ times both the uncorrected imaginary part and its deficit. In particular the deficit remains comparable to $\alpha-v+u^2$.
+
+Fix $0<\phi<\alpha$, put $\alpha_n=\alpha-1/u_n$ for large $n$ and take, on $0\le\Re w'\le1$,
+$$
+      y=Y\exp F(i\alpha_n w'),\qquad
+      z=l\exp f(i\phi(1-w')).                                    \tag{315}
+$$
+Both moduli are comparable to $l$ with constants depending on $\kappa,B,\phi$. At either horizontal end the limits are real and their product is $Yl\exp(A(1+d^2)^2)\ge4l^2$.
+
+The two vertical edges have $y$ real or $z$ real respectively. To justify continuation inside, first replace the prefactor $Y$ by a sufficiently large fixed multiple of $Y+l$ so that $|yz|>2l^2$ even when both angles are multiplied by any common $0<\lambda\le1$. At small $\lambda$ the whole image lies in the joint neighbourhood of a compact real set. Increase $\lambda$ to one and then decrease the prefactor to $Y$. The horizontal ends at sufficiently large heights stay in the real continuation neighbourhood during both changes, by uniform convergence at the ends. On each vertical edge the other variable stays in the open first quadrant at every finite height, so the joint germs apply there even when $|yz|\le l^2$. On the boundary of any such rectangle the values are locally holomorphic in the parameter of each change, agreeing at the corners by the neighbourhood at the ends. Thus their contour integrals against every polynomial in $w'$ remain zero by uniqueness from small $\lambda$. The Cauchy integral gives a holomorphic filling agreeing in the neighbourhoods. Its exterior part vanishes by the polynomial moments, and the jump of the integral across the contour is the given holomorphic germ. Increasing the rectangles gives consistent fillings, bounded on the strip for each fixed $n$ by the edge and end bounds. This argument only continues along (315).
+
+**Bounds on the edges.** Write $G_*=g(cl)$ with $c>0$ sufficiently small depending on $\kappa,B,\phi$. On the left edge the second description in (314) has real part of the height at least $cl$, and spatial period at most $C u_n$. On the right edge write $w'=1+ia$. There the first description has
+$$
+          c'\le \Re T\le C\big(1+u_n\min(a^2,1)\big).
+$$
+Indeed the maximum of $\Im F(x+i\alpha_n)$ occurs at zero with deficit from $\pi/2$ comparable to $1/u_n$. The additional deficit is $O(\min(x^2,1))$ by the even dependence on $x$. The ratio $\Re\sqrt{y^2-l^4/z^2}/\Re y$ stays between positive constants by compactness after division of the lengths by $l$. At the ends use the strict product bound. At $a=0$ in the limit the ratio extends to $Y/\sqrt{Y^2+l^2}>0$. On the left edge the argument of $z$ stays strictly between zero and $\pi/2$ off the ends and $y$ is real, giving the asserted lower bound by the same compactness argument.
+
+Using the limiting time slope in the direction of the longer length, the log modulus on the two edges is therefore at most
+$$
+             C_0+C u_n G_*,\qquad
+             C_0+C u_n\min(a^2,1)G_* ,
+$$
+respectively. Here $C_0$ may depend on all fixed lengths, but $c,C$ in the terms multiplied by $u_n$ are independent of them. For $w'=1-\tau/u_n$ the Poisson bound on the strip gives locally uniform boundedness for $\Re\tau\ge0$. More precisely the upper limit of the log modulus on the positive real ray is at most $C_0+C\tau G_*$. The far edge has harmonic measure $\tau/u_n$ there, and the near edge kernel against $\min(a^2,1)$ integrates to $O(\tau/u_n)$ by comparison with $(\tau/u_n)/(a^2+(\tau/u_n)^2)$ near zero and exponential decay off that interval. Translating by $-\Im\tau/u_n$ gives the local bound for complex $\tau$.
+
+**Boundary values and slopes.** In (295) the multiset construction can be made at fixed momentum integer. To see this, take a rational shift fraction with denominator $m$. In the other time direction this gives height $l/m$, spatial period $mt$ and shift a fixed fraction of $mt$. Hence the separate half-plane estimates and proof of (294) still give local uniform boundedness for the shifted trace in discs of radius $c/(1+|u|)$ in $l$ at time $t+iu$, with constants now allowed to depend on $m$. On the left edge use the bound $G(\Re z/m,mT)$, which grows at most linearly in $T$ there. Finite Fourier averages therefore give smooth localised sums as before (295). In an isolated cluster a fixed sufficiently large denominator separates the integers by the local bound (68an.278).
+
+Choose a subsequence of integers $n$ with $\exp(-iu_n E_i)\to1$ for every level. Put
+$$
+       D_0=\phi f'(0),\qquad s_0=(1-\kappa^2)f'(i\alpha),\qquad
+       a_0=\alpha s_0+\kappa^2 D_0 .
+$$
+On $\Re\tau=0$ the length $z$ in (315) is real. For bounded $\tau$ on this line (314) gives
+$$
+    z=l(1+i D_0\tau/u_n)+O(u_n^{-2}),\qquad
+    T=i u_n+s_0+a_0\tau+o(1),\qquad
+    n(z-l^2/z)=2i\kappa D_0\tau+o(1).
+$$
+Consequently the boundary values converge locally uniformly to
+$$
+      \sum_i e^{-s_0E_i}
+           \exp\{\tau[D_0(l d_i-2\kappa p_i)-a_0 E_i]\}.             \tag{316}
+$$
+Use the real length slopes with the specified momentum integer. The energy tail is bounded by the trace at a fixed smaller positive time. The series is analytic near the imaginary axis by (293) and (68an.278).
+
+Every subsequential holomorphic limit in the right half-plane agrees with (316) near zero. Indeed on a small half-disc subtract the series and use the two constants theorem with the uniform convergence on the diameter. The sum also converges at every positive real $\tau$. Split by sign of the coefficient of $\tau$. The nonpositive part is analytic for $\Re\tau>0$, and the remaining Taylor series has positive coefficients and therefore cannot have a finite positive convergence boundary at a regular point, by the argument after (259). On the positive ray retain a single term, divide the log estimate by $\tau$ and let $\tau\to\infty$. Reflect the momentum and use $a_0/D_0\to1$ as $B\to\infty$, $\phi\uparrow\alpha$ with $\alpha-\phi<B^{-2}$. In replacing the ratio by $1+\eta$ on negative energies, use $E_i\ge-g(l)\ge-g(cl)$, decreasing $c$ to at most one. This proves (313).
+
+**The sum over momenta.** With $a=1+\eta$, $q>1$ and $\theta=2\kappa(1-q^{-a-1})/(a+1)$, (313) gives
+$$
+     \sum_i e^{-t(E_i(l)-\theta |p_i|)}
+          \le e^{C_\eta t g(c_\eta l)}
+                         Z(t q^{-a},ql).                          \tag{317}
+$$
+Indeed order the energies separately at each momentum integer and integrate the derivative of $x^{-a} E_i(xl)$ from one to $q$. The momentum in this ordering is $p_i/x$. Use monotonicity of $g$ to get
+$$
+      q^{-a} E_i(ql)\le E_i(l)-\theta |p_i|+C_\eta g(c_\eta l).
+$$
+The branches within an integer sector can be followed across the whole interval. Locally this follows from the cluster counts in the proof of (316). At either endpoint of a maximal subinterval the relative bound (293) prevents escape to infinite energy by integration, and local finiteness of the trace prevents accumulation of infinitely many levels at bounded energy. Exponentiating and summing proves (317).
+
+On the scales of (311) use time and short spatial period both $t$ and remaining lengths $R,R$. Write $p_i$ for the momentum along the short circle and $\pi$ for the trace probabilities there. For each $0<\theta_0<1$,
+$$
+          \lim_{t\to\infty}\limsup_{R\to\infty}
+             \frac{t^2}{b_t R^2}\log\sum_i\pi(i)e^{\theta_0 t|p_i|}
+                            =0 .                                  \tag{318}
+$$
+Choose $\kappa>\theta_0$ and then $q$ so that $\theta>\theta_0$ for all sufficiently small $\eta>0$. Divide (317) by $Z(t,t)$ and take the indicated upper limits. At fixed $q,\eta$ the term with $g$ vanishes by $C_1(c_\eta t)=o(b_t^3)$, and the two log traces give $q^\eta-1$ by (311). Now send $\eta\downarrow0$. The reverse bound follows from positivity of the weights. In particular for $\delta>0$ the log probability of $|p_i|\ge\delta b_t R^2/t^3$, divided by $b_t R^2/t^2$, has upper limit at most $-\delta$. This is an exponential estimate on the full trace. It allows a leading contribution with small total momentum, including states with cancelling momenta.
+
+**Real shifts.** Write $Z_{t,R}(\Lambda)$ for the partition function with full bulk subtraction, two periods $R,R$ and the plane lattice $t\Lambda$ in the other two directions. Set $N=b_tR^2/t^2$. Along (311),
+$$
+      \lim_{t\to\infty}\limsup_{R\to\infty}
+       \sup_{\Lambda\in K}
+         \left|N^{-1}\log Z_{t,R}(\Lambda)
+                       -\frac{1}{\operatorname{area}(\Lambda)}\right|=0
+                                                                    \tag{319}
+$$
+on every compact set $K$ of nonsingular plane bases. In particular a real shift around the short circle has log cost $o(N)$ even at a prescribed shift fraction. Positivity of Fourier coefficients by itself would not control a dip at one fraction.
+
+First the normalised logarithms are locally equi-Lipschitz in the Gram matrix of $\Lambda$, for large $t$ and then all sufficiently large $R$ at each $t$. To prove this take one long period as time $T$, eventually setting $T=R$. Keep one short generator fixed of length $L$ and change only the height $x$ of the other over it, keeping its shift fixed. In a fixed compact shape range $x,L$ are comparable to $t$. In the time $T$ the transfer formula still gives a positive sum of exponentials with integer multiplicities. Indeed for rational plane data take the common limits of (68an.271) with this unshifted time direction. The time traces with this spatial shear are bounded by removing the shift in direction $x$. The same bound at a shorter time gives finite counts on bounded energy intervals, and the large-time ordinary limiting slope bounds all energies from below. These counting measure limits extend to all plane data by the continuity of the shifted masses, with the same compactness argument. At this stage a zero trace can be allowed.
+
+Let $E_i$ denote these energies with the full bulk subtraction. In the notation of this paragraph,
+$$
+             t|\partial_x E_i|\le C(E_i+C' N/R).                   \tag{320}
+$$
+For the proof repeat (294)–(296) with the disc map of (297), of radius a small fixed multiple of $t$, without the tangent subtraction. For $x$ real the time interpolation uses the positive trace just described. At real $T$ the complex height interpolation uses the fixed real shift in direction $x$, so on both edges the ordinary rectangle at the real lengths is a majorant. Its limiting slope in $T$ costs at most $C'N/R$ throughout the disc. In fact the slope is $xLR\,p(\infty,x,L,R)$, bounded as claimed by monotonicity and (311) at the shortest allowed $x,L$, with $R$ taken large after $t$. Joint continuation uses the same separate trace bounds as in (294). The finite constant on the right of (294) may now come from the ordinary rectangle. It disappears when extracting the slope by sending the heat time to infinity in (296). This proves (320) wherever the trace is nonzero. The lowest energy continues along the height interval by (320), since it cannot escape to infinity at a finite endpoint and the localised counts are continuous across spectral gaps.
+
+Changes of this kind in the three bases $(v,w),(w,v),(v+w,v)$ allow variations of the Gram matrix by multiples of
+$$
+                e_2e_2^t,\qquad e_1e_1^t,\qquad (e_1-e_2)(e_1-e_2)^t
+$$
+respectively. They span the symmetric matrices. On compact sets the corresponding changes of height cost at most $Ct$ times the changes of matrix entries. Connect each shape to a rectangle by such steps in a larger compact set, with bounded total variation, by subdividing the line segment of positive matrices. At the rectangle the lowest energy is nonpositive. Integration of (320) gives a nonempty trace and lowest energy at most $C N/R$ throughout. Thus $\log Z_{t,R}\ge-CN$. At $T=R/2$ removing the short shift and using (311) gives an upper bound $CN$ on the log trace. Time convexity therefore bounds the mean energy at $R$ above by $C N/R$. Summing (320) proves the stated Lipschitz estimate, also across multiple levels.
+
+Finally fix the short height and length $st,vt$. Divide the shifted trace by its value at zero shift and use the shift in units of $t$ as complex parameter. On any fixed closed substrip of $|\Im z|<s$ its log modulus is bounded above by $o(N)$ by (317)–(318), whose proof at these lengths replaces $q^\eta-1$ by $(q^\eta-1)/(sv)$. The bound is uniform on compact ranges of $s,v$ by (311). The value at zero is one. A loss of $\epsilon N$ at any real shift would give a loss of at least $\epsilon N/2$ on a real interval of fixed positive length by (320) and the Lipschitz estimate. By periodicity take the interval at bounded distance from zero. Apply the two constants theorem on a bounded rectangle in the strip with this interval removed. Its harmonic measure at zero is bounded below uniformly, by compactness after shortening the interval and taking a subinterval away from zero. This contradicts the value at zero. Thus all these real shifts have log cost $o(N)$. The unshifted limit in (311) proves (319).
+
+## Algebraic decay for differences of orientations
+
+Work in any selected state. Let $X$ be a centred linear combination of Wilson lists in the open ball of radius $b$ and put
+$$
+ u_X=e^{bH}[\tau_b X],\qquad
+ D_b(X)^2=\int_{O(4)}\|[\tau_b OX]\|^2\,dO
+$$
+with Haar probability. Use $u_X$ on bounded energy projections. Suppose $X$ is invariant under all coordinate half turns and its average over the proper signed permutations is zero. Differences of two coordinate squares of the same size and character satisfy both conditions. For $X,Y$ of this kind and $|z|\ge 8b$,
+$$
+ |\mathcal W_\xi(X;Y+z)|\le C D_b(X)D_b(Y)(b/|z|)^6 .              \tag{321}
+$$
+The constant is independent of the numbers of loops, their placements and $b$. Moreover for $t\ge0$ and arbitrary $\psi$,
+$$
+ \sum_{y\in b\mathbb Z^3}
+  \sup_{D_b(X)\le1}|\langle S_y[\tau_{4b}X],T(t)\psi\rangle|^2
+       \le C(1+t/b)^{-3}\|\psi\|^2 .                               \tag{322}
+$$
+The supremum uses the same symmetries but the choice of $X$ may vary at each site.
+
+**Angular coefficients.** Measure lengths in units of $b$. For any centred $X$ with $D_1(X)\le1$, omit the symmetry conditions for now. For a rotation of time and one spatial axis let $u_j$ be the angular coefficient of $u_{R_\theta X}$ of order $j$. For $0<\lambda\le1/2$,
+$$
+                  \|Q_\lambda u_j\|\le C\lambda^{1+|j|}.           \tag{323}
+$$
+The extra power for nonzero $j$ comes from the two transverse momentum coordinates.
+
+First, $f(O)=Q_3 u_{OX}$ has uniformly bounded derivatives of each fixed order. Indeed in each time-space rotation the [holomorphic boost formula](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1496) on $|\Re s|\le1$ bounds the continued vector at $s=i\theta+x$ by $e^{3e}\|[\tau_1 R_\theta OX]\|$. Integrating the square in $O$ and applying Cauchy's formula bounds $\|A_i^k f\|_2$ for every $k$, where $A_i$ generates left multiplication by the rotation in $0i$.
+
+Here are details for the spatial derivatives. Put $B_{ij}=[A_i,A_j]$ for $i<j$ and use the eigenspaces of the rotation Laplacian $-\sum A_i^2-\sum B_{ij}^2$, which commutes with these generators. On an eigenspace of eigenvalue $l\ge1$, integration by parts gives
+$$
+ \|B_{ij}h\|_2^2
+ \le \|A_jh\|_2\|A_iB_{ij}h\|_2+\|A_ih\|_2\|A_jB_{ij}h\|_2
+ \le C\sqrt l\sum_i\|A_i h\|_2^2 .
+$$
+Commute $B_{ij}$ to the left in each product and use its norm bound $\sqrt l$ and the rotation commutators. Thus $\sqrt l\|h\|_2^2\le C\sum_i\|A_i h\|_2^2$. Raising the normalised inequality to power $k$ and using spectral Jensen gives $l^{k/2}\|h\|_2^2\le C_k\sum_i\|A_i^k h\|_2^2$. Sum over eigenspaces and apply Sobolev embedding. In particular the spatial rotation orbit of $Q_3 u_j$ has bounded derivatives through order two, uniformly in $j$, by integration in $\theta$.
+
+For any angular cap of radius $\delta$ on the momentum sphere let $\Pi$ project onto nonzero momenta pointing into it. For $v=Q_3u_j$,
+$$
+                    \|\Pi v\|^2\le C\delta^2 .                     \tag{324}
+$$
+Indeed apply Sobolev evaluation at the identity on $SO(3)$ to $\Pi U(R)v$ with two derivatives. Each squared integral is the cap fraction times the squared norm off zero momentum of the corresponding derivative vector, by using derivatives along $R\exp(sA)$ and rotation covariance.
+
+For $j\ne0$ use (8) with $p$ the chosen momentum component and $m^2=E^2-p^2$. The two null rays have zero measure by (324) and the origin is absent by centring. On $m>0$ the undamped measure in $p=m\sinh s$ is $e^{2js}\,ds\,d\nu_j(m)$ since (8) differentiates in $s$. For $0<m\le\lambda$ its integral in $s$ over $E\le\lambda$ is at most $C\lambda^{2|j|}$ times that over $1\le\operatorname{sgn}(j)p\le2$. Indeed with the sign of $s$ adjusted, the first upper endpoint has exponential at most $2\lambda/m$, and the second interval starts at exponential at least $2/m$ and has length bounded below. On this latter region $E\le3$ and the transverse momentum is at most $\lambda$, so (324) gives the remaining factor $\lambda^2$ in squared norm.
+
+For order zero, the bounds for the nonconstant coefficients show that changing orientation by a time-space rotation costs $O(\lambda^2)$ below energy $\lambda$. A bounded number of these rotations suffices throughout $SO(4)$. For the proper rotation average the [radial proof of algebraic decay](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1514) gives $O(\lambda)$ in norm since its vector at margin one is bounded by Cauchy–Schwarz. This proves (323).
+
+**Summation.** Restore the symmetries. In each coordinate time-space plane the odd orders vanish. Thus a quarter turn costs $O(\lambda^3)$ by (323). The coordinate quarter turns involving time generate the proper signed permutations, and each transform still has the half-turn symmetries. Subtract the zero average to get $\|Q_\lambda u_X\|\le C\lambda^3$. Also $\|[\tau_2 X]\|\le C$ by the same Sobolev argument for $Q_n u_{OX}$ with $|\Re s|\le\log(3/2)$, giving $C e^{3n/2}$ before damping. Spectral integration gives $\|[\tau_s X]\|\le C s^{-3}$ for $s\ge2$. Choose the largest coordinate of $z$ as time and split the separation equally. The reflection and coordinate changes preserve the conditions. This proves (321).
+
+For (322) choose one such $X$ at each of finitely many sites. By (321) the absolute Gram row sums of their propagated vectors are bounded by
+$$
+         C\sum_{k\in\mathbb Z^3}(8+2t/b+|k|)^{-6}
+                   \le C'(1+t/b)^{-3}.
+$$
+Duality and exhaustion give (322). In particular for $0<b\lambda\le1/2$ on $Q_\lambda$ the left side at $t=0$ is at most $C(b\lambda)^3\|\psi\|^2$, by undoing time $1/\lambda$. On a band $\lambda/2<H\le\lambda$ this is at most $C(b\lambda)^2\mathcal L_b(\psi)$.
+
+**Recovery of the scalar contribution.** In the same class of test functions define
+$$
+ \mathcal R_b(\psi)= b^{-3}\int_{\mathbb R^3}\sup_{D_b(X)\le1}
+            |\langle S_y[\tau_{4b}X],\psi\rangle|^2\,d^3y .
+$$
+Let $\mathcal H_b^0$ be generated by the spatial translates and heat evolutions of $[\tau_b F]$, for centred proper rotation averages $F$ of lists supported in the ball of radius $b$. On this subspace,
+$$
+        \mathcal R_b(\psi)\ge
+           c\langle\psi,(bH)^3 e^{-8bH}\psi\rangle .              \tag{325}
+$$
+In particular on $\lambda/2<H\le\lambda$ with $b\lambda\le1/2$, (322) and (325) give matching bounds of order $(b\lambda)^3\|\psi\|^2$. No lower estimate on the amount of spectral weight in the band is needed.
+
+For the proof take finitely many such $F_i$ and use (41) with three spatial directions. Write $d\mu$ for the trace of the undamped matrix measure in mass and $v_i(m)$ for vectors with Gram matrix $d\nu/d\mu$. Use their span at each $m$ as fibre. The formal vectors $u_{F_i}$ correspond to $v_i(m)/\sqrt{2E}$ in $d^3p\,d\mu$, where $E=\sqrt{m^2+|p|^2}$. The heat-damped versions and their translates give the isometric representation by (41).
+
+Let $\partial_i$ differentiate the common Euclidean translation and $\Delta=\sum_{i=0}^3\partial_i^2$. Use
+$$
+ X=(\partial_0^2-\partial_1^2)\sum_i P_i(\Delta) F_i .
+$$
+For polynomials $P_i$ these are limits in $D_b$ of allowed test functions. Use central differences with equal steps in all axes. The supports retain a positive margin, and the symmetries hold by averaging the approximations of $F_i$ over proper signed permutations. The translation multipliers converge in the reflected norms by the free margin and the cone bound, uniformly in orientation. In the unrotated frame $u_X$ is represented by
+$$
+          (E^2+p_1^2)\frac{a(m)}{\sqrt{2E}},\qquad
+                     a(m)=\sum_i P_i(m^2)v_i(m).
+$$
+The Laplacian multiplier stays $m^2$ in every orientation and the other multiplier is bounded by $C E^2$. An improper rotation on the averages acts by a fixed spatial reflection, preserving their Gram measure. Thus
+$$
+ D_b(X)^2\le C\int \|a(m)\|^2 W_b(m)\,d\mu(m),\qquad
+ W_b(m)=\int_{\mathbb R^3} E^3 e^{-2bE}\,d^3p\le C b^{-6}.
+$$
+The measure $W_b\,d\mu$ has a finite exponential moment by taking a slightly smaller common margin in (41). Polynomials in $m^2$ are dense in its $L^2$. Indeed the cosine transform of an orthogonal density is analytic in a strip and all its derivatives at zero vanish. Fourier uniqueness for the even extension gives the claim. Since the $v_i$ have norm at most one and span each fibre, the polynomial combinations are dense in the corresponding space of sections by duality.
+
+Consequently, for every section $a$ with $\int\|a(m)\|^2\,d\mu(m)\le1$, the supremum admits the limiting vector
+$$
+             c b^3 e^{-4bE}(E^2+p_1^2)\frac{a(m)}{\sqrt{2E}} .
+$$
+Indeed approximation uses $W_b\,d\mu$, and the displayed map into the reflection space is continuous for that norm. Take the supremum over $a$ separately at each $y$. Hilbert space duality and spatial Plancherel give
+$$
+ \mathcal R_b(\psi)\ge c b^3\int
+   e^{-8bE}\frac{(E^2+p_1^2)^2}{2E}\|\psi(p,m)\|^2\,d^3p\,d\mu(m).
+$$
+This proves (325) for each finite family. Averaging (322) over spatial offsets bounds $\mathcal R_b^{1/2}$ by $C\|\psi\|$, so closure proves the assertion.
+
+**All radii.** For $b=2^j b_0$, $j\in\mathbb Z$, and $s>0$,
+$$
+ \begin{aligned}
+ \sum_b\mathcal R_b(\psi)&\le C\|(1-P)\psi\|^2,\\
+ \sum_b\min(1,s/b)\mathcal R_b(\psi)&\le C\mathcal L_s(\psi).
+ \end{aligned}                                                      \tag{326}
+$$
+On $\mathcal H_{b_0}^0$ restricted to $0<H\le 1/b_0$ both reverse bounds hold already summing over $b\ge b_0$. Indeed $\mathcal H_{b_0}^0\subset\mathcal H_b^0$ there by injectivity of the extra heat factor on the smaller invariant space. At each energy choose $1\le bE<2$ in (325).
+
+For the upper bounds split $\psi$ into bands $\lambda/2<H\le\lambda$ with $\lambda=2^k/b_0$. The vacuum gives zero. On each band the norm of the analysis map in $\mathcal R_b^{1/2}$ is at most $C\min((b\lambda)^{3/2},e^{-b\lambda/2})$. For the exponential bound reserve time $b$ out of the margin $4b$. The proof of (321) still works at separation $6b$ by choosing the largest coordinate and using margins $3b/2$ instead of $2b$ (use $|\Re s|\le\log(5/4)$ in the high energy estimate). Thus the Gram bound at the remaining margin $3b$ is uniform. The triangle inequality and convolution on the dyadic indices prove the first bound. For the second, the additional ratio
+$$
+ \left(\frac{\min(1,s/b)}{1-e^{-s\lambda}}\right)^{1/2}
+                   \le C\max(1,(b\lambda)^{-1/2})
+$$
+leaves the sequence summable.
+
+The full response on these scalar states is therefore recovered at radii of order the inverse energy. The factor $s/b$ there reduces it by precisely the order of the transfer loss.
+
+**Translation-invariant expectations.** All the central differences used for (325) have expectation zero in every translation-invariant state, even before passage to derivatives. There is a converse obstruction. Let $L$ be any translation-invariant linear functional on lists, let $X$ be as in (321), and write $M^2=H^2-|\mathbf P|^2$. There are finite linear combinations $X_n$ of arbitrarily small translates of $X$ in the same symmetry class with
+$$
+ L(X_n)=L(X),\qquad
+ \lim_n D_b(X_n)^2=
+    \int_{O(4)}\|\mathbf1_{\{0\}}(M)[\tau_b OX]\|^2\,dO .          \tag{327}
+$$
+Indeed let $\sigma$ be the average of the mass measures in this integral before projection. It has an exponential moment since $M\le H$ and the support has a free margin. Approximate $\mathbf1_{\{0\}}(m)$ by polynomials $P_n(m^2)$ in $L^2(d\sigma+\delta_0)$ as in (325). Subtract $P_n(0)-1$ so the constant coefficient is one. Approximate $P_n(\Delta)X$ to within $1/n$ in $D_b$ by the central differences above, with all translations shorter than $1/n$ and inside the free margin. Each difference of positive order has coefficient sum zero. This proves (327) without taking any limit under $L$.
+
+In particular if $X$ has no massless component in these orientations, a nonzero translation-invariant signal on $X$ cannot be bounded by a constant times $D_b$ on this class, even at fixed $b$. The summability in (321) controls vacuum matrix elements. Estimating the diagonal thermal contribution in (312) requires additional information.
+
+## Momentum transfer in the thermal state
+
+There is a difference between the small total momentum in (318) and the momentum transferred by a local operator. We estimate the second quantity directly in the full thermal trace, including transitions between states of equal energy. We then use locality around the short circle to include zero momentum transfer at nonzero frequency.
+
+**Rate in (318).** Continue to assume that the one-period integral is finite and the gap fails. Use time $t$, a short spatial period $\ell=A t$ and two transverse periods $R,R$. In this section $H=tH_R$ in excitation units, $P$ is $t$ times the momentum around the short circle and
+$$
+ \rho=\frac{e^{-H}}{\operatorname{Tr}e^{-H}},\qquad
+ d_{t,R}=\frac{t^2}{R^2}\log\operatorname{Tr}(\rho e^{vP})
+$$
+for a sufficiently small fixed $v>0$. The value is unchanged at $-v$. On a choice of scales in (311), uniformly for $A$ in each fixed compact subinterval of $(0,\infty)$,
+$$
+ \limsup_{R\to\infty} d_{t,R}=
+ \begin{cases}
+ O(b_t^{9/8}) &\text{if } b_t\to0,\\
+ o(1)&\text{if } \lim b_t>0 .
+ \end{cases}                                                       \tag{328}
+$$
+The second line follows from (317) as in (319).
+
+For the first line take $\kappa=1/100$ in (314). For $0<r\ll1$ the constants in (313) can be taken as
+$$
+             \eta=C r,\qquad c_\eta=c r^2,\qquad C_\eta=C'/r .
+                                                                    \tag{329}
+$$
+To check this use $F=f$ in (315) with $\phi=\alpha-r$ and
+$$
+ f(z)=\frac{\alpha}{\alpha-2\arctan r}
+           \log\frac{e^z+r}{1+r e^z}.
+$$
+On $z=x+ih$, $0\le h\le\alpha$, the argument before multiplication by the prefactor is
+$$
+ \arctan\frac{(1-r^2)\sin h}{(1+r^2)\cos h+2r\cosh x}.
+$$
+Thus the imaginary part has maximum $\alpha$ only at $i\alpha$, $f'(0),f'(i\alpha)=1+O(r)$ and the first two derivatives are uniformly bounded. The modulus of $\exp f$ lies between $cr$ and $C/r$. Also $|\Re f(x+ih)-f(x)|\le\log 2$ for small $r$, by comparing each modulus in the quotient with its value at $h=0$. On the two edges of (315) we have $|yz|\ge 4l^2$ for large $n$. Indeed $f$ is odd and
+$\sup_a|f(\alpha_n a)-f(\phi a)|=O(r\log(1/r))$
+by $|f'(x)|\le C\min(1,e^{-|x|}/r)$. The same continuation as in (315) applies, with product $Yl$ at the ends.
+
+The ratio of real parts in the square root on either edge lies between $\sqrt{1-1/16}$ and one by the product bound. The left height is therefore at least $cr^2 l$ since $\alpha-\Im f(i\phi)\ge cr$. On the right it is bounded below by a positive constant at fixed $r$ and above by
+$C r^{-1}(1+u_n\min(a^2,1))$
+by evenness of the imaginary part in $x$ and the derivative bounds. The real spatial lengths are at most $C u_n/r$ on the left and at least $crl$ on the right. Thus the coefficients of $u_n$ in the edge bounds after (315) cost at most $C g(cr^2l)/r$ with the same factor $\min(a^2,1)$ on the right. The constants independent of $n$ can depend on $r$. In (316) the ratio $a_0/D_0$ is $1+O(r)$ and $D_0$ stays bounded below. This proves (329).
+
+In the notation of (311) use the measure $d\zeta=f(x)\,dx+|dq|(x)$ there, so $f(x)=C_1(e^x)$ and $q(x)=C_2(e^x)$. Extend the finite measure by zero below the starting scale. There are arbitrarily large $x$ with $q(x)>0$ and
+$$
+ \int e^{-|x-y|/4}\,d\zeta(y)=o(q(x)^3)
+$$
+along the chosen sequence, since the convolution is integrable and $\int q^3=\infty$. At $t=e^x$ this gives (311), with errors $o(b_t^3)$ in the second formula before division by $b_t$, by the two bounds following (311). Take $r=b_t^{1/8}$. We can require $r^2t\to\infty$ by discarding $q(x)<e^{-x}$ in the selection. At each fixed $c'>0$ the first inequality of (300) and integration over the preceding unit interval give $C_1(c'r^2t)=o(r^{-1/2} b_t^3)$, locally uniformly in $c'$.
+
+For clarity write $\Pi(x,y)=(xy)^2p(\infty,\infty,x,y)$. Without either assumption of (311), (317) with length multiplier two, (329) and $v$ smaller than the resulting $\theta$ give
+$$
+ \limsup_{R\to\infty} d_{t,R}
+ \le\frac{2^\eta\Pi(2^{-1-\eta}t,2\ell)-\Pi(t,\ell)}{A}
+       +\frac{C}{A^3r^7} C_1(cr^2\ell).                            \tag{329a}
+$$
+Indeed the subtracted pressure $p(\infty,\infty,R,R)$ tends to zero and $g(h)/R^2\to hP_1(h)$. On the chosen scales the first term is $(2^\eta-1)b_t/A+o(b_t^3)$, and the preceding estimate on $C_1$ bounds the second by $o(r^{-15/2}b_t^3)$. This proves (328).
+
+**Local operators.** Take $\ell,R$ on the compatible sequence, with $A=\ell/t$ in a fixed compact interval $[A_-,A_+]$. One may always take the next compatible length above $A_-t$ and enlarge $A_+$ by the fixed ratio. Use contractions $B$ in the local algebras of the spatial square in the proof of (267), supported within transverse widths $Ct$ and real times $[-Ct,Ct]$. They may extend around the entire short circle. The required locality is that translates in separate transverse boxes commute, also with adjoints, after additional real-time translations of at most $Lt$ if the clearances from two separating cuts exceed $(C+L)t+b_0$.
+
+For clarity, the construction preceding (268) applies on these rectangles. For the energy blocks repeat the time column to length $\ell$ and shorten both transverse periods to $\ell$ by the reflected trace bounds, since $R/\ell$ is an integer. The unmarked ratios may depend on the fixed periods. This gives the same small-width growth from the compatible cube of side $\ell$. In the two-cut argument the reflection planes are half of the actual period apart in the cut direction. For the auxiliary spatial transfer take the sums of the word lengths larger than $R$, as there. The other two spatial lengths are unchanged. The interior matrix bound uses shortening to a fixed compatible cell, and the momentum bound in the original time direction uses (68an.278) at these fixed spectator lengths. The density argument and the two boundary pairings are unchanged. Thus the commutation holds on the full trace space. Only the norm bound one and these commutations enter below.
+
+Write $H_i,P_i$ for the joint labels, $\omega=H_j-H_i$, $P_j-P_i=2\pi k/A$ in each summand. For $K,L\ge1$ and $R/t$ sufficiently large compared with $C+L$ we have, for every integer $m\ge1$,
+$$
+ \sum_{k\ne0,\ |\omega|\le K}\rho_i |B_{ji}|^2
+       \le C_m (1+K)e^K\big(L^2 d_{t,R}+L^{-m}\big).               \tag{330}
+$$
+The sum is over all pairs $i,j$. Constants may depend on the fixed shape range, $v$ and $C$. Both (330) and the finite bound (333) below hold without the assumptions of (311). Only the smallness conclusions (332) and (334) use (328).
+
+**Auxiliary levels.** First take $1\le k\le n$ and write $p_k=2\pi k/A$. Fix $0<d<v\pi/(2A_+)$ and take a smooth function $\chi$ supported in $(-d/2,d/2)$ equal to one on $[-d/4,d/4]$. Centre the frequency window at $w$. Introduce one auxiliary system with levels $0,1,\ldots,n$ of energies
+$$
+                h_0=0,\qquad h_k=vp_k-d-w .
+$$
+Its Gibbs probabilities $r_k$ at inverse temperature one satisfy $r_0\ge c e^{-\max(w,0)}$ uniformly in $n$. Set $G=H+h$, $J=G-vP$, $\Gamma=\rho\otimes r$. Let $D$ have only the following entries from level zero to the other levels,
+$$
+          D_{jk,i0}=\mathbf1_{\{P_j-P_i=p_k\}}
+                              \chi(\omega-w) B_{ji}.
+$$
+Put $X=D+D^*$ and $M=\sum_{i,j,k}|D_{jk,i0}|^2\rho_i$. On each indicated entry
+$$
+     G_{jk}-G_{i0}=vp_k-d+\omega-w\ge d/2,\qquad
+           -3d/2\le J_{jk}-J_{i0}\le-d/2 .                        \tag{331}
+$$
+Thus a rotation out of the more populated level decreases the expectation of $J$.
+
+The norms of $X,[J,X]$ are bounded independently of $w,n$. Indeed first apply the time multiplier $\chi(\omega-w)$ to $B$ by integrating its real-time translates against a modulated Schwartz kernel. Taking the column of the first $n$ positive Fourier coefficients of its translates around the circle is contractive by Parseval on each input vector. For the commutator replace $\chi(z)$ by $(z-d)\chi(z)$ on this column. For fixed $n,w$ the separate commutators with $H,P$ are bounded as well. The entries and (331) give
+$$
+      \|X\Gamma^{1/2}\|_2^2+\|[J,X]\Gamma^{1/2}\|_2^2
+                         \le C r_0 M .
+$$
+For $U=\exp(i\epsilon X)$ the linear term of $\operatorname{Tr}\Gamma(U^*JU-J)$ vanishes. The quadratic term is
+$$
+ \epsilon^2 \sum_{i,j,k} r_0\rho_i |D_{jk,i0}|^2
+        (1-e^{G_{i0}-G_{jk}})(J_{jk}-J_{i0})\le-c\epsilon^2 r_0 M .
+$$
+All higher terms together cost at most $C\epsilon^3 r_0 M$ for $\epsilon\le1$. Expand the iterated commutators starting with $[J,X]$. Bound the two exterior factors in each word by the weighted Hilbert–Schmidt bounds and the interior factors in norm. Fix $\epsilon>0$ small enough to retain half the gain.
+
+**Localisation and the trace.** Cut the time kernel off smoothly at $|u|\le L$ in units of $t$, leaving it unchanged for $|u|\le L/2$. The errors in $X,[J,X]$ are $O_m(L^{-m})$ uniformly. For the commutator differentiate the cut kernel after removal of the modulation, since $w$ cancels in (331). The column estimate still applies. The conjugation formula obtained by integrating the first commutator therefore changes the gain by at most $C_m L^{-m}$.
+
+Pack at least $c(R/(Lt))^2$ translates in a transverse square of side $R/4$ with the stated clearances, giving each its own independent auxiliary system. Use $G,J$ with all auxiliary energies added. The localised unitaries commute across sites, also with the other commutators with $J$. Indeed the differentiated kernels retain the time supports and the short translations do not change the transverse boxes. Thus the changes of $J$ add. Conjugation preserves entropy, and the added Gibbs partition functions cancel exactly in the difference between the log traces for $J$ and $G$. The Gibbs variational inequality now gives
+$$
+                      c r_0 M\le C L^2 d_{t,R}+C_m L^{-m}.
+$$
+All operations use finite $n$ and finite mean energies by the shorter heat traces and the separate commutator bounds. Let $n\to\infty$, reverse the tilt for negative momenta, and cover $[-K,K]$ by $O(1+K)$ windows. This proves (330).
+
+**Zero momentum transfer.** For this step take $A_-$ large, for example $A_-\ge 20000+16C$, and restrict $B$ to an arc of length at most $\ell/8$ around the short circle. For every fixed $K_0<\infty$ we obtain
+$$
+ \limsup_{R\to\infty}\sup_B
+ \sum_{|\omega|\le K_0}\rho_i |B_{ji}|^2
+       \big(\mathbf1_{\{k\ne0\}}+\omega^2\big)=o(b_t).              \tag{332}
+$$
+If $b_t\to0$ the right side can be replaced by $O_{K_0}(b_t^{1+1/16})$.
+
+Indeed the translate of $B$ by half a circle and by real time $u$ in units of $t$ commutes with $B^*$ for $|u|\le1024$, by the two cuts halfway between the arcs. Taking the Gibbs expectation of the commutator gives
+$$
+          \sum_{i,j}(-1)^k e^{iu\omega}(\rho_i-\rho_j)|B_{ji}|^2=0 .
+$$
+This series is absolutely summable since $B$ is a contraction. For $K\ge1$ put $n=\lfloor256K\rfloor$ and
+$$
+              f_K(\omega)=
+            \left(\frac{\sin(512\omega/n)}{512\omega/n}\right)^{2n}.
+$$
+Pair the identity with the derivative of the convolution density of $2n$ uniform variables on $[-512/n,512/n]$. This replaces the exponential by $\omega f_K(\omega)$ up to a constant. The resulting summands before the sign $(-1)^k$ are nonnegative. The sum over even $k$, including zero, therefore equals the sum over odd $k$. At $|\omega|>K$ we have $|\omega| f_K(\omega)\le K 2^{-2n}$. Below $K$ bound the odd sum by (330) for $B$ and $B^*$, interchanging the indices for the term with $\rho_j$. Thus
+$$
+ \sum_{i,j}\rho_i |B_{ji}|^2\omega(1-e^{-\omega}) f_K(\omega)
+      \le C_m K(1+K)e^K(L^2 d_{t,R}+L^{-m})+4K2^{-2n}.            \tag{333}
+$$
+For bounded $\omega$, $f_K\to1$ uniformly and $\omega(1-e^{-\omega})\ge c_{K_0}\omega^2$ on the target interval. If $\lim b_t>0$, take the ordered limits $R,t\to\infty$ and then $L,K\to\infty$ in that order. If $b_t\to0$ take $K=\log(1/b_t)/64$, $L=b_t^{-1/64}$ and $m=80$. The first contribution with (328) costs $O(K^2 b_t^{1+5/64})$ and the others are smaller. This proves (332) using also (330).
+
+In particular the estimate applies to local matrix elements between states of zero total momentum and to transitions between states with cancelling constituent momenta. For $k=0$ the factor $\omega^2$ still permits a static contribution. The proof estimates the dynamical part in the thermal trace. It gives no count of thermally occupied states on which all the indicated local operators act almost diagonally.
+
+**Nearly static transitions.** For smooth compactly supported $f$ put $(B_f)_{ji}=f(\omega)B_{ji}$ and $\|X\|_\rho^2=\operatorname{Tr}(\rho X^*X)$. For any fixed such $f,g$ and two local contractions as in (332), including overlapping supports,
+$$
+       \limsup_{R\to\infty}\sup_{B,C'}
+                 \|[B_f,C'_g]\|_\rho^2=o(b_t).                     \tag{334}
+$$
+This includes functions equal to one near zero frequency. The rate in (332) holds here as well.
+
+Use $f_K$ of (333) with the same $K,L$ and put $B^\flat=B_{f_K}$. Its norm is at most one and it uses only real times within $1024$ of the original support. For a short-circle translate $S_y$ acting by conjugation,
+$$
+ \|B_f-f(0)S_y B^\flat S_y^*\|_\rho^2
+ \le C_f\left[K(1+K)e^K(L^2 d_{t,R}+L^{-m})+K2^{-2n}\right] .
+$$
+Indeed for $k\ne0$ below $K$ use (330). For $k=0$ the squared multiplier difference is bounded by $C_f\omega(1-e^{-\omega})f_K(\omega)$. On a fixed interval containing the support this follows from $f_K\to1$ uniformly and the uniform first derivative bound, for $K$ large. Outside it use $f_K^2\le f_K$, taking the interval to contain $[-1,1]$. Above $K$ the tail bound also handles $k\ne0$.
+
+Choose $y$ so the two arcs have opposite centres. Then $S_y B^\flat S_y^*$ commutes with $(C')^\flat$ by the same cuts, allowing the extra time on both sides. The approximation errors can be taken in $\|\cdot\|_\rho$ even in the products. In $B_f C'_g$ first replace the left factor, since right multiplication by $C'_g$ costs at most $\|\rho^{-1/2} C'_g\rho^{1/2}\|\le C_g$. This is the bounded time multiplier $e^{\omega/2}g(\omega)$ applied to $C'$, by Fourier inversion. Then replace the right factor using the norm of the left one. Reverse the roles in the other product. This proves (334).
+
+The estimate allows a common fluctuating scalar observed throughout the short circle. A bound on its variance or on the entropy invisible to these local operators does not follow from (334).
+
+## The transverse momentum of the static contribution
+
+Take the geometry, scales and local contractions of (332). In either long spatial direction let $Q$ be momentum multiplied by $t$ and set $p=Q_j-Q_i$. For fixed $K_0<\infty$,
+$$
+ \limsup_{R\to\infty}\sup_B
+   \sum_{|\omega|\le K_0}\rho_i |B_{ji}|^2\min(1,|p|^8)=o(b_t).
+                                                                    \tag{335}
+$$
+This includes $\omega=k=0$. The tilt in a long direction costs order $b_t$. To get the little-oh estimate we amplify the momentum change by a local unitary with an auxiliary spin.
+
+**Pressure cost.** Write $b=b_t$. All small errors below are uniform in the indicated operators, with $R\to\infty$ before $t\to\infty$. In (317) take the varying length $R$ with spectators $\ell,R$, length multiplier two and $\eta=1$. For sufficiently small fixed $v>0$ this gives
+$$
+         d^\perp=\frac{t^2}{R^2}\log\operatorname{Tr}(\rho e^{v Q}),
+               \qquad \limsup_{R\to\infty}d^\perp\le C b.           \tag{336}
+$$
+Indeed $g(cR)/R^2\to0$ at fixed $t,\ell$ by the two-direction subtraction. The upper trace uses lengths $t/4,2R,\ell,R$ and its full log mass in these units tends to $t^3\ell\,p(t/4,\infty,\ell,\infty)/2=O(b)$ by (311). The same holds with $-v$.
+
+Use a spin with Hamiltonian $h_s=h(1-\sigma_3)/2$, $0<h\le1$, and Gibbs density $(1+m\sigma_3)/2$ with $m=\tanh(h/2)$. Here $\sigma_i$ are the Pauli matrices. Write $\Delta_J$ for the expectation of $U^*JU-J$ in the product of this state and $\rho$. For a unitary $U$ supported within transverse widths $C(1+r)t,Ct$, with real times in a fixed multiple of $[-t,t]$, the packing argument of (330) gives
+$$
+              v|\Delta_Q|\le C(1+r)d^\perp+\Delta_H+\Delta_{h_s}.
+                                                                    \tag{337}
+$$
+We use $1+r<cR/t$ for a sufficiently small fixed $c$. Pack $c'(R/t)^2/(1+r)$ copies. The conjugations below are differentiable in time and the transverse coordinate with bounded derivatives at each fixed geometry. Hence the commutations with the derivatives follow by leaving a strict margin. The absolute value uses both tilts.
+
+**Localisation.** First take $B$ self-adjoint and put $Z=B^\flat$ as in (334). Write $\partial J=i[Q,J]$, and use a dot for $i[H,J]$. The cutoffs in (333) can be chosen with $K\to\infty$ so that
+$$
+       (1+K)^2\|\dot Z\|_\rho^2=o(b),\qquad
+       \|\dot Z\|\le C K,\qquad
+       \sup_{x,y}\|[Z(x),Z(y)]\|_\rho^2=o(b),                     \tag{338}
+$$
+where $Z(x)=e^{ixQ}Ze^{-ixQ}$. For the first estimate use $\omega^2\le C(1+K)\omega(1-e^{-\omega})$ on $[-K,K]$, $f_K^2\le f_K$ and the exponential bound on $|\omega| f_K$ outside. The operator norm follows by differentiating one uniform density in the convolution. The last assertion follows by approximating both factors by a fixed smooth frequency multiplier equal to one at zero, as in the product proof of (334). Their transverse positions do not enter the cut around the short circle. For $b\to0$ the logarithmic choice in (333) absorbs the extra powers of $K$. For $\lim b>0$ take a sufficiently slow diagonal choice in those ordered limits.
+
+**An estimate at all transverse scales.** Take real smooth compactly supported $\phi$ with $|\widehat\phi|\ge c_0>0$ on $[-2,2]$ by rescaling an integral-one function. For dyadic $r>0$ put
+$$
+ X=\int\phi^{(4)}(x) Z(rx)\,dx,\quad
+ D=r\partial X,\quad E=r\partial D,\quad
+ S_r=\|X\|_\rho^2+\|D\|_\rho^2+\|E\|_\rho^2,\quad
+ a_r^2=\|\dot X\|_\rho^2+\|\dot D\|_\rho^2 .
+$$
+All three operators have uniformly bounded norms by integration by parts. Write $M_r$ for the sum of $\rho_i |Z_{ji}|^2$ over $1\le r|p|<2$. With $w_r=(1+r)^{-6}$ we have
+$$
+ \begin{aligned}
+    c M_r&\le\|D\|_\rho^2,\qquad
+    S_r\le C\sum_q \min((r/q)^8,(q/r)^8) M_q,\\
+    \sum_r w_r S_r&\le C\sum_r w_r M_r,\qquad
+    \sum_r a_r^2\le C\|\dot Z\|_\rho^2 .                           \tag{339}
+ \end{aligned}
+$$
+Indeed the multipliers have moduli $|rp|^j|\widehat\phi(rp)|$, $j=4,5,6$. Sum the geometric bounds using $w_r/w_q\le\max(1,(q/r)^6)$.
+
+We prove that for every $\delta>0$, in the range of (337),
+$$
+       M_r\le\delta S_r+C_\delta
+       \big(r(1+r)^4d^\perp+(1+r)^4(1+K)^2 a_r^2\big).            \tag{340}
+$$
+
+Use
+$$
+             U=e^{i\epsilon X\sigma_1}e^{-i\epsilon D\sigma_2},
+                          \qquad 0<\epsilon\le1 .
+$$
+We give the errors since a bound independent of $S_r$ would lose the small pressure coefficient. For self-adjoint $F$,
+$$
+             \|[F,\sqrt\rho]\|_2\le C\|\dot F\|_\rho
+$$
+by $(\sqrt{\rho_i}-\sqrt{\rho_j})^2\le C\omega^2(\rho_i+\rho_j)$. Moving a factor $V$ to the right costs at most
+$\|JV\|_\rho\le\|V\|\|J\|_\rho+\|J\|\|[V,\sqrt\rho]\|_2$.
+For spin matrices use the unnormalised spin trace in these two norms. It is uniformly equivalent to the spin Gibbs weight. Put $W=U-1$. By the integral formula for the exponential and telescoping,
+$$
+ \|W\|_\rho\le C\epsilon\sqrt{S_r},\quad
+ \|[W,\sqrt\rho]\|_2\le C\epsilon a_r,\quad
+ \|\dot U\|_\rho\le C\epsilon(1+K)a_r .
+$$
+In the last estimate differentiate one exponential and move its right factors past $\sqrt\rho$, using $\|\dot X\|+\|\dot D\|\le CK$ by (338). Since the mean of $[H,U]$ vanishes, this bounds
+$|\Delta_H|\le C\epsilon^2(1+K)a_r\sqrt{S_r}$.
+
+Also
+$$
+          |\Delta_{h_s}|\le C\epsilon^2 h(m S_r+a_r\sqrt{S_r}).
+$$
+Indeed sum the squared entries of $W$ in the spin basis with weights given by initial probability times energy difference. The polarisation term costs $C h m\|W\|_\rho^2$. For the tracial spin part interchange each entry with its adjoint in the sum weighted by final energy. This costs at most $C h\|[W,\sqrt\rho]\|_2\|W\|_\rho$ by Cauchy–Schwarz and normality of $W$. The remaining two sums cancel since $WW^*=W^*W$.
+
+In $-irU^*\partial U$ the linear term has zero spin mean. The quadratic term is
+$$
+          \epsilon^2\left(2D^2\sigma_3+
+                        \tfrac i2[D,X]+\tfrac i2[E,D]\right).
+$$
+The two commutator means cost $C a_r\sqrt{S_r}$ by moving $X,D$ across $\rho$ and splitting $\rho$ into its square roots. Higher terms together cost $C\epsilon^3 S_r$ by expanding the exponentials and bounding the two end factors of each word in thermal norm and all others in operator norm. Thus (337) gives
+$$
+ \|D\|_\rho^2\le C\left(
+ \frac{r(1+r)}{h\epsilon^2} d^\perp+
+ (rh+\epsilon/h)S_r+
+ \frac{(1+r)(1+K)}h a_r\sqrt{S_r}\right).
+$$
+Take $h=h_0/(1+r)$ and $\epsilon=\gamma h$ with $h_0,\gamma$ small depending on $\delta$. Young's inequality and (339) give (340).
+
+Multiply by $w_r$ and sum. The excluded radii contribute $O((t/R)^6)$ by $\sum M_r\le1$. The pressure coefficient sums since $\sum_r r/(1+r)^2<\infty$ on dyadic radii. Choose $\delta$ to absorb the first term using (339). By (336) and (338) we obtain
+$$
+                      \sum_r w_r M_r=O(b).                         \tag{341}
+$$
+In particular $S_r=O_r(b)$ at each fixed radius. Reapply (340) at $r\le u<1$ with arbitrary $\delta$ and use this already fixed bound (341). It gives
+$$
+       \limsup_t\limsup_R\sup_B b^{-1}\sum_{r\le u} M_r
+                              \le C\delta+C_\delta u .              \tag{342}
+$$
+This controls the high momentum tail by taking $u\downarrow0$ and then $\delta\downarrow0$.
+
+**Amplification at fixed radius.** Fix $r$ and a positive integer $n$. For a real polynomial $Y=Y(D)$ with $Y(0)=0$ take
+$$
+             U_j=e^{in X\sigma_j} e^{-iY\sigma_2},
+                  \qquad j=1,3 .
+$$
+Write $\langle\cdot\rangle$ for the field trace against $\rho$. At fixed $n,Y$,
+$$
+ \begin{aligned}
+ r\Delta_Q(U_1)&=nm\langle D\sin(2Y)\rangle+o(b),\\
+ r\Delta_Q(U_3)&=nm\langle D\cos(2Y)\rangle+o(b),\qquad
+                 |\Delta_H(U_j)|=o(b).                            \tag{343}
+ \end{aligned}
+$$
+Indeed (338) gives $\|[X,D]\|_\rho=o(\sqrt b)$ by integration. Scalar factors from the two spin exponentials commute with $\sqrt\rho$ in Hilbert–Schmidt norm up to $o(\sqrt b)$ and with one another in thermal norm up to $o(\sqrt b)$. For the latter expand a commutator by the product rule and the integral formula for exponentials, using the right multiplication bound after (340). For the energy estimate use the same proof as for (340), with $\|U_j-1\|_\rho=O_{n,Y}(\sqrt b)$ by (341) and $\|\dot U_j\|_\rho\le C_{n,Y}(1+K)a_r=o(\sqrt b)$.
+
+In the differentiated products for the momentum there is one factor $D$ or $E$ from $r\partial$. Its operator norm is bounded and its thermal norm is $O_r(\sqrt b)$. Expand in the spin entries, preserving the matrix order. In each scalar trace rotate the factors before the derivative to the end and collect the exponentials of $X$ and the functions of $D$ after the derivative. This costs $o(b)$. In fact for a product $V$ moved across $\rho$ split $[\rho,V]$ at $\sqrt\rho$ and use the two thermal norms of the remaining product and its adjoint, both $O_r(\sqrt b)$ by the right multiplication bound. After the rotation every interchange costs the norm of a commutator times the thermal norm of the derivative by Cauchy–Schwarz. The scalar factors can therefore be treated as commuting in the spin calculation. The second rotation contributes zero since $\sigma_2$ has zero mean. The first gives $nD$ times the spin mean of $e^{iY\sigma_2}\sigma_j e^{-iY\sigma_2}$, proving (343).
+
+First use $U_3$ at $h=1$. The first rotation commutes with $h_s$, so $\Delta_{h_s}=hm\langle\sin^2Y\rangle$. Take $Y_\pm=a(D\pm D^2)$ for fixed $a>0$ so small that $|2aD|,2aD^2\le1$ in norm. Both costs are $O_r(b)$ independently of $n$. The difference of the two momentum expressions involves
+$$
+ D(\cos(2Y_-)-\cos(2Y_+))
+             =2D\sin(2aD)\sin(2aD^2)\ge c_a D^4 .
+$$
+By (336), (337) and (343), $\limsup_t\limsup_R\sup_B\langle D^4\rangle/b\le C_r/n$. Send $n$ to infinity. Thus $\langle D^4\rangle=o(b)$.
+
+Now use $U_1$ with $Y=nD$. For each fixed $n$,
+$\langle D\sin(2nD)\rangle=2n\langle D^2\rangle+o(b)$
+by the fourth moment. The spin cost is bounded by $C hm n^2 S_r+o(b)$ by the tracial comparison for (340), since $\|U_1-1\|_\rho\le C n\sqrt{S_r}$ and $\|[U_1,\sqrt\rho]\|_2\le C n a_r$. Thus
+$$
+    \limsup_t\limsup_R\sup_B\frac{\langle D^2\rangle}{b}
+                              \le C_r\left(\frac1{mn^2}+h\right).
+$$
+Send $n\to\infty$ at fixed $h$ and then $h\downarrow0$. By (339), $M_r=o(b)$ for each fixed dyadic $r$. Use (342) for the high momenta and (341) for the low ones, since $r^{-8}/w_r\to0$ as $r\to\infty$. This proves (335) for $Z$. Its multiplier $f_K$ tends uniformly to one on $[-K_0,K_0]$. Taking real and imaginary parts of $B$ proves the stated result.
+
+**Growing wavelengths.** If $b=b_t\to0$, the left side of (335) is $O_{K_0}(b^{1+1/400})$. In particular the unweighted sum for $|\omega|\le K_0$ and $|p|\ge b^{1/4000}$ is $o(b)$. Here are the uniform errors in the preceding proof.
+
+Put $\eta=b^{1/32}$ and $u=1+r$. By (333) with the logarithmic choice of $K$,
+$$
+ (1+K)\|\dot Z\|_\rho+\sup_{x,y}\|[Z(x),Z(y)]\|_\rho
+            \le C\eta\sqrt b,\qquad S_r\le C b u^6 .
+$$
+The first bound uses $5/64>1/16$ to absorb powers of $K$ and the second follows from (339)–(341). All bounds hold for sufficiently large $R$ at each $t$.
+
+For $Y=Y_\pm$ or $Y=nD$, the errors in (343) are at most $C n^4\eta b u^3$. Indeed each scalar exponential has commutator with $\sqrt\rho$ bounded in Hilbert–Schmidt norm by $C n\eta\sqrt b$. Commuting two scalar exponentials costs $C n^2\eta\sqrt b$ in thermal norm by two integrations of the first commutator of their exponents. In this estimate expand $\exp(iY_\pm)$ by the integral commutator formula with $Y_\pm$ fixed, and use $\|[X,D]\|_\rho\le C\eta\sqrt b$. Right multiplication of the commutator by the integrated unitaries costs at most one further factor $C n$ by the bound after (340). There are boundedly many scalar factors after writing each spin exponential with its two spectral projections on the spin space. Differentiation costs a prefactor at most $C n$ and the remaining derivative has thermal norm at most $C\sqrt b\,u^3$. The cyclic permutations cost at most $C n^2\eta\sqrt b(\sqrt b\,u^3+n\eta\sqrt b)$. For the energy term use $\|\dot U_j\|_\rho\le C n^2\eta\sqrt b$ and $\|U_j-1\|_\rho\le C n\sqrt b\,u^3$.
+
+Use $N$ in the first rotation argument and $n$ with $h=1/n$ in the second. The two bounds from (337) become
+$$
+ \frac{\langle D^4\rangle}{b}\le C u^7(N^{-1}+N^3\eta),\qquad
+ \frac{M_r}{b}\le C u^7(n^{-1}+n^3\eta)
+                         +C n^2\frac{\langle D^4\rangle}{b}.
+$$
+Indeed the pressure cost after multiplication by $r$ is $O(bu^2)$ and the corresponding spin costs are $O(bu^7)$ in both estimates. The error in replacing $\sin(2nD)$ by $2nD$ costs at most $C n^2\langle D^4\rangle$ after division by $mn^2$. Take $n=\lfloor\eta^{-1/12}\rfloor$ and $N=n^3$. Then $M_r/b\le C u^7\eta^{1/12}$ in the packing range. The sum for $r\ge1$ with weight $\min(1,(2/r)^8)$ is geometric, with the excluded tail vanishing as $R\to\infty$. For $\eta^{1/2}<r<1$ the sum costs $C\eta^{1/12}\log(2/\eta)$ after division by $b$. Below this range use (340) with $\delta=\eta^{1/12}$. Its constant is $O(\delta^{-5})$ by taking $h_0,\gamma$ fixed small multiples of $\delta$. Summing as in (342) costs $C(\delta+\delta^{-5}(\eta^{1/2}+\eta^2))$ after division by $b$. This proves the assertion since $1/(32\cdot12)>1/400$.
+
+Thus on these scales a thermal contribution of order $b_t$ visible to bounded local operators at bounded scaled frequency must concentrate at zero transfer in all four directions. The argument leaves open still longer wavelengths and states indistinguishable by this local algebra.
+
+## Spatial reflection and entropy
+
+The fourth differences in (335) control first differences by reflection in the transverse direction. Write $Z=B^\flat$ as in (338), with $B$ any self-adjoint local contraction as in (332), formed from the coordinate square. Write $e_t=o(b_t)$ for a common error in (335) for $Z$ summed over all frequencies and in (332) for $|\omega|\le1$. We can take $e_t=O(b_t^{1+1/400})$ if $b_t\to0$. In either transverse direction, for every fixed $a_1$,
+$$
+       \limsup_{R\to\infty}\sup_{B,\ |a|\le a_1}
+                    \|Z(a)-Z\|_\rho^2\le C_{a_1} e_t.              \tag{344}
+$$
+Distances are in units of $t$. Integrating over $0\le a\le1$ also replaces $\min(1,|p|^8)$ by $\min(1,|p|^2)$ in (335) at the same rate.
+
+**Positivity for the real-time algebra.** Reflect the transverse coordinate $x$ about zero. Denote the spatial reflection combined with complex conjugation by $\Theta$. It is an antilinear automorphism on the local operator algebras, reversing real time and preserving the centred coordinate square. For $V$ in the algebra on the positive side with the clearances in (330),
+$$
+                     \operatorname{Tr}(\rho V\Theta V)\ge0.        \tag{345}
+$$
+Here is the verification for the full finite-volume trace. Use the Hilbert–Schmidt space $\mathcal D$ in the proof of (267) and its isometry $\iota$ into the ultraproduct of the two-face boundary spaces. The involution $\mathfrak j$ of [the manuscript](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1450) is adjunction on the Hilbert–Schmidt fields obtained by identifying the two sides of the spatial cut. It takes each embedded word to its spatially reflected complex conjugate. This holds first for the quadrant kernels and then by closure, since the coordinate square has the same factors after reflection. On $\mathcal D$ this operation conjugates left multiplication by $V$ to left multiplication by $\Theta V$. Indeed this holds for the interval matrices and the heat operators, hence for the energy blocks and the smeared fields with conjugate test function at reversed time, and passes to the closed graphs and their algebras.
+
+The vector $T_R(t/2)/\sqrt{F_R(t)}$ embeds as a limit of positive Hilbert–Schmidt fields. At each cutoff the empty time interval at fixed common boundary data has kernel in the two side variables of the form
+$$
+              c\int K(u;l)\overline{K(u;r)}\,du,\qquad c>0,
+$$
+by reflecting its two spatial halves, as in [the two-cut calculation](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1366). The separate vacuum normalisations are positive. One can take compatible time lengths first and pass by Hilbert–Schmidt continuity. By the reducing lift in the proof of (267), left multiplication by $V$ lifts to a side operator $A$ reducing $\iota\mathcal D$. Thus $A\mathfrak j A\mathfrak j$ acts there as left multiplication by $V\Theta V$. It preserves positivity of the fields, since at each cutoff it acts by $X\mapsto AXA^*$, with the same assertion for strong limits. Pairing with the embedded vector proves (345). Compatible planes and positions suffice by translation continuity in thermal norm.
+
+**First differences.** Centre the support in $x$ and split $Z$ into its even and odd parts under $\Theta$. The time convolution is real and even. Each part is again a self-adjoint contraction of the indicated form. For either part $V$ let
+$$
+ g(a)=\operatorname{Tr}(\rho VV(a)),\qquad
+             d\mu(p)=\sum_{i,j}\rho_i|V_{ji}|^2\,\delta_{Q_j-Q_i}(dp).
+$$
+Then $g(a)=\int e^{iap}\,d\mu(p)$. Take $a$ in a fixed bounded interval above a sufficiently large constant for the clearances. For the even part apply (345) to $V(a/2)-V(3a/2)$. It gives
+$$
+                    g(a)-2g(2a)+g(3a)\ge0.
+$$
+For the odd part use $V(a/2)$ to get $g(a)\le0$. The displayed correlations are real by locality. With $u=|e^{iap}-1|^2$ the even inequality says $\int u\cos(2ap)\,d\mu\le0$. Since $1-\cos(2ap)\le2u$,
+$$
+ \int u\,d\mu\le2\int u^2\,d\mu
+       \le2\left(\int u\,d\mu\right)^{2/3}
+             \left(\int u^4\,d\mu\right)^{1/3}.
+$$
+In the odd case $\int 1\,d\mu\le\frac12\int u\,d\mu$ gives the same conclusion $\int u\,d\mu\le C\int u^4\,d\mu$ by Hölder. Now use (335) for the two parts before removal of the time multiplier. Every smaller displacement is the difference of two allowed ones, so the triangle inequality gives (344). The averaged multiplier $2(1-\sin p/p)$ is comparable to $\min(1,p^2)$, and $f_K\to1$ uniformly on compact frequency intervals.
+
+**Joint measurements along the other transverse direction.** Keep the width in $x$, the time support and the short arc as in (332). Allow width $Cwt$ along the other long spatial axis, with $w=w_t\ge1$ fixed when $R$ tends to infinity. For a self-adjoint contraction $B$ in this region put $D=B(a)-B$, $|a|\le a_1$. Then
+$$
+  \limsup_{R\to\infty}\sup_{B,a}
+       \operatorname{Tr}(\sqrt\rho D\sqrt\rho D)
+                 \le C w e_t+\epsilon_t,\qquad \epsilon_t\to0.     \tag{346}
+$$
+In particular one may take $w=b_t^{-1-1/800}$ when $b_t\to0$.
+
+To check the dependence on $w$, in (330) the area per operation in units of $t^2$ is bounded by $C(1+L)(w+L)\le C'wL^2$. Thus (333) and the errors in (338) in squared norm acquire at most a factor $w$. The cuts used for (334) are perpendicular to the short circle and have unchanged clearances. In (337) the area per operation is at most $Cw(1+r)$, since differentiation and averaging are in $x$. Consequently (339)–(343) apply with $w d^\perp$ in place of $d^\perp$ and $wb_t$ in place of the size bound $b$. The frequency cutoffs remain those for $b_t$. More explicitly the bounds on $S_r$ and $a_r^2$ and the squared commutator bound all scale by $w$. The two errors in (343) use two thermal norms, each enlarged by at most $\sqrt w$, with the same operator norms. Thus in the quantitative argument keep $\eta=b_t^{1/32}$ and multiply all moment bounds by $w$. This proves (344) with $C_{a_1}w e_t$ since the reflection is in $x$.
+
+For $D^\flat$ the trace in (346) is at most $\|D^\flat\|_\rho^2$ by the arithmetic-geometric mean inequality. For $D-D^\flat$ each squared matrix element in that trace has the factor
+$$
+ \sqrt{\rho_i\rho_j}|1-f_K(\omega)|^2
+ \le (\rho_i+\rho_j)\sup_z e^{-|z|/2}|1-f_K(z)|^2 .
+$$
+The supremum tends to zero by compact convergence. This proves (346) since $\|D\|\le2$.
+
+**Information in the thermal state.** Write $\rho=\sum_\lambda q_\lambda\sigma_\lambda$ for any countable ensemble of states. No restriction on their energy distributions is needed. Make a finite measurement with positive effects $F_j$ summing to one in the region of (346). Let $p_x(\lambda)$ be the probability vector of its translate by $x$ in state $\sigma_\lambda$. Uniformly over the ensemble, the number of outcomes and the measurement,
+$$
+    \limsup_R\mathbb E_q\|p_{x+a}(\lambda)-p_x(\lambda)\|_2^2
+                         \le C w e_t+\epsilon_t .                  \tag{347}
+$$
+Indeed for any self-adjoint $D$,
+$$
+ \sum_\lambda q_\lambda|\operatorname{Tr}\sigma_\lambda D|^2
+                     \le\operatorname{Tr}(\sqrt\rho D\sqrt\rho D).
+$$
+Define $M_\lambda$ by $\sqrt\rho M_\lambda\sqrt\rho=q_\lambda\sigma_\lambda$. These are positive contractions since each summand is dominated by $\rho$, and sum weakly to one by faithfulness. The Gram matrix of $\rho^{1/4}M_\lambda\rho^{1/4}$ in Hilbert–Schmidt norm has nonnegative entries and row sums $q_\lambda$. Thus its quadratic form is bounded by the diagonal form with entries $q_\lambda$, by twice-product comparison. Duality against $\rho^{1/4}D\rho^{1/4}$ proves the inequality. Apply it to the translated difference of $\sum_j s_j F_j$ and average independent fair signs $s_j$. Every signed sum is a self-adjoint contraction. This proves (347).
+
+**Entropy per unit area.** Use strips of transverse dimensions $Ct,Cwt$ on a rectangular array of fixed spacings $a t,a'wt$, with the short arc and time window as above. Take $w\ge1$ with $\liminf w b_t>0$ and $w e_t\to0$. In particular $w=\max(1,1/b_t)$ works. Write $N$ for the number of strips, comparable to $(R/t)^2/w$. Suppose each strip carries a label $Y_i(\lambda)$ with $k\ge2$ possible values. Measure with translates of one $k$-outcome measurement along each row in the $x$ direction. Allow different measurements on different rows. Let $\epsilon$ be the mean probability of misreading the label, averaged over the ensemble and the sites. No independence of labels or simultaneous implementation of measurements is required.
+
+In row order let $q_i^*$ be the minimum error of predicting $Y_i$ from the preceding labels and put $\bar q^*=N^{-1}\sum_i q_i^*$. Then
+$$
+ \bar q^*\le\epsilon+o(1),\qquad
+ H(Y_1,\ldots,Y_N)\le
+        N\,[h_2(\bar q^*)+\bar q^*\log(k-1)] ,                     \tag{348}
+$$
+where $h_2$ is binary entropy in natural units. Errors tend to zero in the ordered limits, uniformly in $k$. For the first inequality divide rows into groups of $m$ consecutive sites, discarding a vanishing fraction at fixed $m$. In each group replace the conditional output vectors $p_i(\lambda)$ by the first one. The change in mean success is at most $C m\sqrt{w e_t+\epsilon_t}$ in the upper limit by (347) and telescoping. For each $\lambda$ the success using one vector is at most the largest empirical frequency of the labels in that group. With $e_j$ the coordinate vectors put
+$$
+           d_i=e_{Y_i}-\mathbb E[e_{Y_i}\mid Y_1,\ldots,Y_{i-1}].
+$$
+These differences are orthogonal in mean square and $\mathbb E\|d_i\|^2\le1$. Thus the expected largest empirical frequency is at most the group average of $1-q_i^*$ plus $m^{-1/2}$ by bounding the maximum coordinate error by the Euclidean norm. Let $t$ and then $m$ tend to infinity. For the entropy bound, given earlier labels specify whether the best prediction is correct and, on error, which of the remaining labels occurs. Use the chain rule and concavity.
+
+At these same periods (311)–(312) give
+$$
+       S(\rho)=\log\operatorname{Tr}e^{-H}+\langle H\rangle
+              =(2/A+o(1))\,b_t(R/t)^2 .                           \tag{349}
+$$
+Consequently if $\log k=O(w b_t)$ and $\epsilon\to0$, then $H(Y_1,\ldots,Y_N)=o(S(\rho))$. This includes joint measurements on strips with $w b_t\to\infty$ when $b_t\to0$. For independent uniform labels the first bound in (348) already limits the mean success to $1/k+o(1)$. If the ensemble is an orthonormal eigenbasis of $\rho$ with its Gibbs weights, the conditional entropy of the eigenstate index given any such reliably readable labels is $(1-o(1))S(\rho)$.
+
+The last conclusion leaves open information accessible only to measurements extending across many rows, as well as information stored in multiplicities outside the local Wilson algebra. There is no estimate here showing that a positive fraction of (349) must be readable in the indicated strips.
+
+## The complete time face
+
+There is an observable of the full transfer space which detects an extensive amount of information on the scales of (349). This uses the positive Wilson kernels in the defining limits. We first give the construction at fixed periods, without (311). Write $T(s)$ in excitation units, $F(s)=\operatorname{Tr} T(s)$ and $\rho=T(t)/F(t)$.
+
+**The boundary variables.** There is a probability space $(\mathcal X,\mu)$ representing the entire transfer space as $L^2(\mu)$, including all multiplicities. Each $T(s)$, $s>0$, has a nonnegative kernel. Every bounded multiplication operator on $\mathcal X$ is the compression of a uniformly bounded family of gauge invariant time-face functions in the defining limits. Conversely every uniformly bounded family of time-face functions compresses to multiplication.
+
+To see this use real orthonormal eigenfunctions $\phi_{i,n}$ of the approximating transfers in the construction of (235), ordered by increasing energy. Take a common ultralimit, choosing bases within limiting clusters and retaining all the finite energies. Denote the normalised thermal probabilities by $p_{i,n}$ and their limits by $p_i$. The shorter trace bound gives tightness of the counts with these weights, so $\sum_i p_i=1$. Form
+$$
+    w_n=\sum_i p_{i,n}\phi_{i,n}^2,\qquad
+    v_{i,n}=\sqrt{p_{i,n}}\,\phi_{i,n}/\sqrt{w_n}.
+$$
+Ignore sets of zero weight. Use the law of the coordinates $v_{i,n}$ under $w_n$ times the reference probability on the face. Its limit $\mu$ on the compact product of the intervals $[-1,1]$ has $\int v_i v_j\,d\mu=\delta_{ij}p_i$ and $\sum_i v_i^2=1$ almost surely, by the finite partial sums and their expectations. Thus $e_i=v_i/\sqrt{p_i}$ for $p_i>0$ represent the energy basis isometrically.
+
+For completeness take a real finite sum $f=\sum c_i e_i$ and $f_n=\sum c_i\phi_{i,n}$. Since the heat kernels are nonnegative,
+$$
+          \langle |f_n|,T_n(s)|f_n|\rangle
+                        \ge\langle f_n,T_n(s)f_n\rangle .
+$$
+On the left the coefficient at any retained index converges to $\langle e_i,|f|\rangle$ by the coordinate law. The heat suppresses the tail uniformly at fixed $s>0$. Send $s\downarrow0$ after the limit. The projection of $|f|$ to the closed span of the $e_i$ has norm at least $\|f\|$, so $|f|$ belongs to the span. This closed vector lattice contains one, by approximating the Euclidean norms of the finite coordinate vectors by maxima of finitely many linear forms. It contains the coordinates and is therefore dense by lattice approximation on the compact product. This proves completeness. Nonnegative vectors can be approximated by absolute values of finite sums, so the limiting heat preserves positivity. Its Hilbert–Schmidt kernel is then nonnegative by pairing with indicators.
+
+For a bounded family $a_n$ the same coordinate law weighted by $a_n$ has limiting density $\bar a$ with respect to $\mu$, bounded by the common bound. Matrix elements between basis vectors give exactly multiplication by $\bar a$. Every bounded density can be realised by approximating it by continuous cylinder functions with the same bound and diagonalising on the countably many matrix elements. The coordinates are gauge invariant. Spatial translations and reflections act on this representation by measure preserving transformations. Indeed they preserve $w_n$, act orthogonally on each energy cluster and fix the constant in the weighted coordinates in the limit.
+
+**Opposite faces.** Put $K=\sqrt\rho$ in this representation and use the probability law
+$$
+                  K(x,y)^2\,d\mu(x)\,d\mu(y).
+$$
+Its two marginals are $\mu$ since $\sum_i p_i e_i(x)^2=1$. It is the limit on the boundary coordinates of the joint laws on the two opposite time faces. For a product of two functions this follows by cutting the two transfers on finite energy spaces before passing to the limit, with the Hilbert–Schmidt tails controlled by the thermal weights. The mutual information obeys
+$$
+                        \log F(t)\le I(X;Y)\le S(\rho).            \tag{350}
+$$
+For the first inequality Jensen gives $e^{-I/2}\le\int K\,d\mu\,d\mu\le\|K\|=F(t)^{-1/2}$ as in (65a). For the second use the ensemble of unit vectors $K(x,\cdot)$ with law $\mu$. Its mean density is $\rho$. A finite partition of the other face is a projective measurement. As in the proof of (272), the relative entropy of the resulting probabilities against the marginal is at most the expectation of $-\log\rho$ in the vector. Indeed apply the resolvent compression there to all the cells, first mixing the pure input with a fraction $\alpha$ of $\rho$. The mixed entropy is at least $\alpha S(\rho)$ by concavity, so passage to the pure input gives the stated bound. Integrate in $x$ and refine the partitions to obtain (350).
+
+In particular in (349) the complete faces share at least $(1/2-o(1))S(\rho)$. This conclusion concerns classical information in the full trace and does not require cyclicity of the local Wilson operators.
+
+**Local boundary algebras.** For a spatial set $U$ write $\mathcal F_U$ for the sigma field generated by the densities $\bar a$ of families supported in $U$. Supports in an open region are taken with a positive margin, and cuts can be moved inside the free margins. Use gauge averages if needed. For boxes as in (346), all the estimates (330)–(348) hold with the bounded functions of $\mathcal F_U$ as the time-zero algebra and with real-time translates subject to the same clearances.
+
+Here are the details for locality, since a compression alone would not give this assertion. Use the space $\mathcal D$ of the argument before (268) with the following words. The letters are compressed bounded time-face functions in boxes of widths less than a quarter period in each direction. Use arbitrary positive gaps and positive exterior margins. Each letter is a contraction after scaling by its original bound. All matrix limits for words follow from those of the letters by inserting finite energy projections in the gaps. The subspace reduces left multiplication by each letter and the left heat, by adding a positive margin and taking it back to zero in Hilbert–Schmidt norm, also for adjoints. It therefore reduces the left real-time translates as well. The left words on one spatial side are total as before (268), since each letter can be moved strictly to that side on an open set and the positive gaps give joint analyticity in the displacements. On the dense translation group their representatives are the translated face functions by the simultaneous momentum labels of (249).
+
+Use the same isometry of $\mathcal D$ and the two-cut functional for a pair of such left words. For a right letter its spatial transfer matrix has norm at most the original bound in vacuum units, by domination of the interval kernel. In the spatial direction it has the free margins given by the clearances of the box. The dependence on the original Euclidean time is conjugation by tangential translations between those margins. The momentum bound preceding (250) gives Hilbert–Schmidt continuation to imaginary translations shorter than both margins. This uses the auxiliary period equal to the sum of the left word lengths, first on the compatible dense group as in (267). Thus the two-cut functional continues across time zero just as there. On the time side take the two boundary values by strong continuity of the heat factors, since the letter is bounded. They give commutation of the compressed opposite boundary algebra with the left real-time translate. This proves the reducing lift by the same commutant argument. Taking the generated von Neumann algebras includes all bounded $\mathcal F_U$ functions. The empty heat vector and its cone in (345) are unchanged. This proves the stated extension. Widths $Cwt$ fit for large $R$ at fixed $t,w$, and the shorter arc in (332) suffices in the compact direction.
+
+**Separate regions on one face.** Suppose $U,V$ lie in opposite open halves between two parallel cuts and have strictly positive clearances. Then
+$$
+       \overline{a_n b_n}=\bar a\,\bar b,\qquad
+                  \mathcal F_{U\cup V}=\mathcal F_U\vee\mathcal F_V ,
+                                                                    \tag{351}
+$$
+where the overline denotes compression, and the two bounded families in the first identity are supported in $U,V$ respectively. The join is taken modulo null sets. The second identity also concerns functions on the union with no uniform bound on their separation rank.
+
+First write $A,B,C$ for the three multiplication operators $\bar a,\bar b,\overline{a_n b_n}$. Take a compatible period $2s$ in time. The Hilbert–Schmidt norm squared of $T(s/2) C T(s/2)$ is the two-copy trace with insertions $a_nb_n$ and their complex conjugates at times $0,s$. Move both $V$ factors simultaneously forward by $\delta$. The limiting trace is continuous at $\delta=0$. Indeed in the transverse transfer the two groups are separated by positive gaps and moving the second group conjugates its matrix by the tangential translation. Use finite energy cutoffs in these gaps, the bound by the product of the two original suprema for each group, and the ordinary momentum labels on the time circle. Normalising by the unmarked trace in this direction gives the same correlation. For $0<\delta<s$ the time transfer formula uses four distinct times. Send $\delta\downarrow0$ in it to get the norm squared for $AB$ instead of $C$.
+
+For the cross pairing place the second conjugate $V$ factor at $s+\epsilon$ initially, keeping period $2s$. Move both $V$ factors again by $\delta$, and send $\delta\downarrow0$ with $0<\epsilon<s/2$ fixed. Only the first pair has been replaced by $AB$ in the limiting time trace. Now send $\epsilon\downarrow0$. All these limits use strong continuity between bounded operators with at least one fixed positive heat gap in the trace. The cross pairing thus equals the same squared norm, proving the first identity by injectivity of the exterior heat.
+
+**Arbitrary functions on the union.** On the same two faces write $x,y$ for the variables in $U,V$ and $z=(x',y')$ for those on the other face. At each approximation their joint density $P$ relative to product reference measure has, for any $\epsilon>0$, two approximations within $\epsilon$ in $L^1$,
+$$
+        P_1=\sum_{i=1}^d a_i(x,y)b_i(z),\qquad
+        P_2=\sum_{j=1}^d c_j(x,x')d_j(y,y').                       \tag{352}
+$$
+Here $d$ may depend on $\epsilon$ and the geometry but is uniform in the defining limits. Indeed cut in time for $P_1$ and in the separating spatial direction for $P_2$. In either direction keep positive empty intervals of widths $s_1,s_2$ between the two groups. Expand the transfers in those gaps in their energy bases. For each pair of indices the two matrix elements on the groups define signed densities of norm at most one, by testing against arbitrary functions bounded by one and using interval kernel domination. The coefficients in vacuum units are at most $e^{-s_1 E_i-s_2 E_j}$ since the normalising trace is at least one. Half-gap traces therefore bound the deleted tail in $L^1$ and give finitely many retained terms uniformly. In particular one can take $\sum_i\|a_i\|_1\|b_i\|_1$ bounded independently of $\epsilon$.
+
+We detail why changing the grouping in (352) suffices. There is a partition of the $z$ space of uniformly bounded size and a function $P_0$ constant in $z$ on its parts with $\|P-P_0\|_1\le 2\epsilon$. Put $g=\sum_i\|a_i\|_1|b_i|$ and replace the reference probability on $z$ first by one with density proportional to $1+g$, dividing all three densities by this factor. The rescaled $b_i$ multiplied by $\|a_i\|_1$ are then uniformly bounded. Use a grid of mesh $\epsilon/d$ for these rescaled entries and take the resulting simple approximation to $P_1$. The change of reference depends on $z$ only and preserves the product form in $x,y$ of each fixed slice of $P_2$.
+
+On each part choose a slice of $P_2$ whose $L^1(dx\,dy)$ distance to the corresponding value of $P_0$ is at most twice the mean distance on the part. Null parts are irrelevant. The resulting function differs from $P$ by at most $8\epsilon$ in $L^1$ and each of its finitely many values is a sum of at most $d$ products in $x,y$. In the first marginal $x$ the factors span a space of uniformly bounded dimension $D$. Choose an $L^1$ unit basis whose coordinate functionals have norm one, by maximising the absolute determinant of a basis in the unit ball in any fixed coordinates. In this basis each coefficient as a function of $(y,z)$ has $L^1$ norm at most $1+8\epsilon$, by applying the coordinate functional to the slices. Repeat the change of reference on $x$ with density proportional to one plus the sum of absolute values of the basis elements. Quantise the rescaled basis to accuracy $\epsilon/(D(1+8\epsilon))$ and do the same in $y$ on the resulting finite span. This gives, with product reference in $x,y$, a density approximation of error at most $C\epsilon$ constant on a uniformly bounded rectangular partition in $x,y$ for each $z$.
+
+Now for any $|h_n(x,y)|\le1$ take its averages $h'_n$ on that partition in the new product reference. Then
+$$
+ \left|\int (h_n-h'_n)(x,y)\,f(z)\,P\right|\le C'\epsilon
+                         \qquad(\|f\|_\infty\le1),                 \tag{353}
+$$
+where the integral uses the corresponding reference and density together. Indeed the approximating function pairs to zero and the error costs at most twice its $L^1$ norm. Take $f$ equal to the conjugate difference on the second face divided by two. After passage to the limit, for the two compressions $H,H'$ this gives
+$$
+             \|T(s/2)(H-H')T(s/2)\|_2^2\le C'' F(2s)\epsilon .
+$$
+By the first part of (351), $H'$ belongs to the multiplication algebra of $\mathcal F_U\vee\mathcal F_V$, since its number of terms is uniformly bounded at fixed $\epsilon$. Its norm is at most one. As $\epsilon\downarrow0$ the bound gives weak operator convergence to $H$ by density of the range of $T(s/2)$. This proves (351). No estimate uniform in shrinking the separation was used.
+
+**Information across a transverse cut.** Use the geometry of (349) and let $x$ be either long direction. Let $U,V$ be two arcs in $x$ extended over the whole of the other spatial directions. Suppose the two intervening gaps each have length at least $g>0$. For finite records $A,B$ measurable respectively in $\mathcal F_U,\mathcal F_V$ on the same face,
+$$
+             I(A;B)\le 2\log F_x(g)-\log F_x(R),                   \tag{354}
+$$
+where $F_x$ is the excitation trace with $x$ as time and spatial lengths $t,\ell,R$. The bound also holds for the two arcs of the full Euclidean cylinder in the defining measures.
+
+Indeed fix the entire fields in the two arcs, including their end faces, and integrate the two gaps. In excitation units the density with respect to the two separate arc integrals is
+$$
+                F_x(R)^{-1}K_{g_1}(u_+,v_-)K_{g_2}(v_+,u_-).
+$$
+Here $u_\pm,v_\pm$ are the endpoints and $K_s$ denotes the kernel in this direction. Put $k_s(u)=\sqrt{K_s(u,u)}$. By cutting each gap in half its kernel is bounded by the product of the two $k_s$. The product majorant separates the two arcs. Its normaliser on an arc of length $a$, before the factor $F_x(R)^{-1}$, is at most
+$$
+         \langle k_{g_2},T_x(a)k_{g_1}\rangle
+                   \le \sqrt{F_x(g_1)F_x(g_2)}\le F_x(g).
+$$
+For rounded lengths one can use equal shorter halves and the contraction on the remaining interval. Normalise each arc separately. Relative entropy against this product dominates mutual information and is bounded by the logarithm of the density bound, giving (354).
+
+To pass to the sigma fields it suffices to realise jointly finitely many compressed real functions with their law under $\mu$. For each use the mean of $m$ copies of its representative in a short time interval about the face at distinct times, keeping the times distinct between functions. In each fixed joint moment the repeated indices cost $O(1/m)$ by boundedness. For the other terms first take the defining limit with distinct times, then shrink the interval at fixed $m$. Positive-gap composition followed by strong continuity gives the trace against $\rho$ of the product of the compressed functions. This is their ordinary moment under $\mu$. Let $m\to\infty$. Compactness of the ranges gives convergence in law. Partition with null boundaries and approximate arbitrary events in the generated sigma fields in probability. All records are finite, so their entropies converge. This also gives the argument for real $t$ by first taking compatible time periods tending to $t$, since the trace is continuous at positive time and the same spatial transfer matrices are used.
+
+On the selected scales the right side of (354) is at most
+$$
+                       C_A b_t R/g,\qquad t\le g\le R/2,            \tag{355}
+$$
+for sufficiently large $R$ at fixed $t$. Indeed by (299),
+$$
+ \log F_x(g)
+  =g t\ell R[p(g,t,\ell,R)-p(\infty,t,\ell,R)]
+  \le \frac{t^3\ell R}{g}\,p(t,t,\ell,R).
+$$
+Use $\ell\ge t$ and send the last period to infinity to bound $t^4p(t,t,\ell,R)$ by $C_3(t)+o_R(1)$. By (300), $C_3(t)=O(b_t)$ on these scales. For a positive limit of $b_t$ use boundedness of $C_2$. For a zero limit use the exponential convolution preceding (329a), which bounds $C_2(u)$ for $1\le u\le t$ by $b_t+o(b_t^3)(t/u)^{1/4}$. Integrate against $(u/t)^2\,du/u$ and use $t^{-2}=o(b_t)$ from the choice of scales.
+
+**Exactly static labels.** Consider the sigma field generated by all the events on the time face which belong to some $\mathcal F_U$ with $x$ width at most $R/4$ and whose multipliers commute with the time evolution. On the scales of (349) its entropy, the supremum of the entropies of finite partitions, satisfies
+$$
+                            H_{\rm static}\le C_A b_t .             \tag{356}
+$$
+Indeed each such projection and all its spatial translates commute with each other as multiplication operators. They preserve each finite-dimensional energy eigenspace. On that space the commuting family of projections is finite by simultaneous diagonalisation. Strong continuity of translations makes the orbit constant on every eigenspace. Thus every event can be moved into either of two fixed opposite arcs of width $R/3$ without changing it. Both sigma fields therefore contain the entire generated field modulo null sets. Use the same finite partition in both arcs in (354) with $g=R/6$. This proves (356), including labels whose definitions originally used different regions. One can include both long directions by subadditivity.
+
+**Labels confined to the cuts.** Fix any $x_0$. Every bounded multiplier $B$ in
+$$
+                 \bigcap_{\epsilon>0}\mathcal F_{|x-x_0|<\epsilon}
+$$
+commutes with the Hamiltonian. Thus (356) applies to the joint information on any number of such cuts. For the locality assertion needed here use just the $x$ cut in the proof following (350). The letters may extend over both other spatial periods since only translation in $x$ is needed for density. The clearance loss is just the width of the support when using bounded time-face functions. There is no square to enclose.
+
+For a self-adjoint $B$ put
+$$
+ c(s,y)=\operatorname{Tr}\rho[B,e^{isH+iyQ}B e^{-isH-iyQ}],
+$$
+where $H,Q$ use the units of (335). This is continuous and $c(0,0)=0$. For $|s|$ small the support in $y$ has length at most $4|s|$ on the circle of length $R/t$. Indeed for circular distance greater than $2|s|$ use cuts midway between the two locations and take the supporting intervals sufficiently narrow. Every spatial Fourier coefficient $c_p(s)$ with Haar probability is therefore $o(|s|)$ at fixed periods. On the other hand, for $\tau>0$,
+$$
+ \frac1{\tau^2}\int_0^\tau\Im c_p(s)\,ds
+   =\sum_{Q_j-Q_i=p}(\rho_i-\rho_j)|B_{ji}|^2
+                   \frac{1-\cos(\tau\omega)}{\tau^2\omega},
+                  \qquad \omega=H_j-H_i ,
+$$
+with zero at $\omega=0$. The undifferentiated series is absolutely summable. All terms on the right are nonnegative. Fatou's lemma gives $B_{ji}=0$ for every nonzero $\omega$ by letting $\tau\downarrow0$. Take real and imaginary parts for general multipliers.
+
+Consequently the extensive information in (350) cannot be stored in labels confined to individual separating planes. This does not imply that the two open sides generate the full sigma field when a gap between them shrinks to zero. A variable requiring joint access to both sides need not be measurable on the separating plane.
+
+## Operators on a time face
+
+The preceding result about a cut extends beyond multiplication operators. Work in the full transfer space at fixed periods and use one transverse coordinate $x$ of period $R$. Before compression, group the links of a single time face into two tensor factors according to a partition in $x$. Assign links at the endpoints consistently, for instance by midpoints. All strict inclusions below leave a positive margin. Denote by $\mathcal N(I)$ the von Neumann algebra generated by compressions of uniformly bounded families acting on the factor for an arc strictly inside $I$. Use the energy-space embedding into the ultraproduct of the full single-face spaces, with gauge projection included in the transfer. Compression is taken on the whole continuum transfer space. In particular $\mathcal N(I)$ contains the corresponding multiplication algebra.
+
+**Changing transfer direction.** Let $A$ be a contraction acting on the time face inside an $x$ interval of width $d$. In the $x$ transfer of the cylinder it defines an interval operator $K_A$ with
+$$
+                        \|K_A\|\le1,\qquad K_1=T_x(d)               \tag{357}
+$$
+in excitation units. The same bound applies to a finite sequence of such contractions on distinct time faces in that interval. We verify it before taking the limit. Split the time face at an insertion and pair the two sets of interior link variables by the operator instead of the identity, keeping the usual half weights on each side. The exterior variables are identified. Plaquettes touching the support are inside the $x$ interval by the margin, so the two $x$ boundaries are unchanged. First do this for finite rank contractions on the interior factors. Reflect the interval in $x$ and conjugate the pairings, obtaining the adjoint interval kernel. Assemble $2k$ alternating intervals around the $x$ circle. In the original time direction each occupied face carries a tensor product of contractions on disjoint factors. Hölder in the time gaps therefore bounds the integral by the unmarked integral on this longer circle. In the $x$ direction this gives
+$$
+       \operatorname{Tr}(K_A^*K_A)^k\le F_x(2kd).
+$$
+The vacuum factor in $x$ is the same per unit length in every copy. At fixed approximation let $k\to\infty$ to get (357). Arbitrary contractions follow by strong approximation with finite rank contractions on each indicated factor. In the folded integral a difference has squared Hilbert–Schmidt norm given by a time trace with the difference and its reflected conjugate on separate factors. This tends to zero by bounded strong convergence against the positive-gap trace class products. This argument uses no commutation of the contractions with the gauge projection.
+
+**Commutation after compression.** For arcs $I,J$ with both intervening gaps positive,
+$$
+       [\,\mathcal N(I), e^{iuH_R}\mathcal N(J)e^{-iuH_R}\,]=0
+               \quad\text{if } |u|<\operatorname{dist}(I,J).      \tag{358}
+$$
+Here $u$ is physical time. For individual compressions use two insertions in each arc on a time circle of length $2s$. At time zero put $A$ in $I$ and at time $z$ put $B$ in $J$. Put $A',B'$ in the same respective arcs at $s,s+\epsilon+z$, where $0<\epsilon<s/2$. Start with small real $z$ of either sign and move both $J$ insertions together. In the $x$ transfer the two occupied intervals have the bounds (357). The motion is tangential translation by $z$ in the interval containing $B,B'$. The two free gaps give a common continuation to $|\Im z|$ less than either gap, by the momentum bound before (250) with arbitrarily small $\eta$. Indeed insert energy bases across the two gaps and bound the phase at complex $z$ by $\exp(|\Im z|(|p_i|+|p_j|))$. The shorter heat traces give local normal convergence. This constructs the continuation from the limiting real displacements on the compatible dense group, using the same vacuum ratios as in (351).
+
+In the original transfer the two cyclic orders are holomorphic for $0<\Re z$ and $-\epsilon<\Re z<0$ near the crossing. Both agree with this continuation. At $z=iu$ take strong boundary values between the remaining positive heat gaps. Thus the difference between $AB(u)$ and $B(u)A$ pairs to zero in the trace against the second pair in the order $A',B'$, where $B(u)$ denotes the translated operator up to the choice of sign of $u$. Send $\epsilon\downarrow0$. Taking $-\epsilon$ for the initial offset of the second pair gives the reversed order there. With $A',B'$ the adjoints, subtraction gives
+$$
+ \|T(s/2)[A,B(u)]T(s/2)\|_2^2=0.
+$$
+All operators here are the compressed ones. Exterior heat has dense range and the commutation passes to the generated algebras. At $u=0$ simultaneous shifts of the two $J$ entries as in (351) also prove that the compression of a disjoint product is the product of the compressions.
+
+**Removing one cut.** Write $I_d$ for the open arc of width $d$ about $x_0$ and define
+$$
+             \mathcal Z=\bigcap_{d>0}\mathcal N(I_d),\qquad
+             \mathcal M=\bigvee_{d>0}\mathcal N((\overline{I_d})^c)
+$$
+using $0<d<R/2$. Then
+$$
+              \mathcal Z\ \text{is abelian},\qquad
+              \mathcal M=\mathcal Z',\qquad
+              [\mathcal Z,H_R]=0 .                                \tag{359}
+$$
+In particular on each atom of $\mathcal Z$ the increasing union of the algebras avoiding the cut generates every bounded operator.
+
+The commutator proof after (356) uses only (358) and continuity, so it applies to every self-adjoint element of $\mathcal Z$. Distinct translates of the cut algebra commute by (358) and the same holds at coincidence by strong continuity. Translation of the algebras follows first on the dense group from the joint momentum labels and then with arbitrarily small enlargements of the arcs by strong continuity. As for (356) the finite energy eigenspaces imply that translation in $x$ fixes $\mathcal Z$ pointwise. Thus $\mathcal Z$ is independent of $x_0$ and commutes with every algebra on a proper arc. It is atomic since its representations on the finite-dimensional energy eigenspaces together are faithful.
+
+For the converse inclusion fix $d$. Every projection in $\mathcal N(I_d)'$ lifts to a projection acting outside $I_{d/2}$ and reducing the embedded transfer space. Indeed take the full tensor factors of the single face inside and outside $I_{d/2}$. The two factors are separable infinite-dimensional spaces and can be identified as conjugates, giving the standard representation on Hilbert–Schmidt operators. Their bounded families have mutually commuting strong closures which are each other's commutants by [the ultraproduct argument of the manuscript](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1450). The compression of the inside algebra is contained in $\mathcal N(I_d)$. For a projection commuting with this compression use the projection onto the span generated from its range by the inside algebra, exactly as in the reducing lift there. Hence $\mathcal N(I_d)'\subset\mathcal N((\overline{I_{d/3}})^c)$. Taking the join gives (359).
+
+The lift works simultaneously for any finite partition by projections. The generated ranges are orthogonal, since the given projections commute with all the compressions. Add the unused orthogonal complement to one range and lift a self-adjoint sum with distinct real coefficients by bounded self-adjoint approximants. On the embedded space take disjoint spectral windows about the coefficients, assigning the remainder to one window. On each target eigenvector the error is bounded by the approximation error divided by the distance to the other windows. Diagonalising on a countable basis gives a partition at the approximating faces with the required reductions.
+
+**Entropy at the cut.** On the same scales as (356),
+$$
+                    H_\rho(\mathcal Z)\le S(\rho_x)
+                      \le 2\log F_x(R/2)\le C_A b_t ,             \tag{360}
+$$
+where $\rho_x=T_x(R)/F_x(R)$. Thus the Shannon entropy of the sector probabilities is bounded independently of the transverse area.
+
+To prove the first inequality, take a finite partition $P_i$ in $\mathcal Z$. By commutation with all operators outside a smaller arc, the simultaneous lift just proved, with the two sides interchanged, gives projections $A_i$ supported strictly inside $I_d$ for every $d>0$. Take the $x$ transfer of these insertions with the physical time circle of length $t$. At fixed $d$ take common limits on finite energy spaces and then weak limits as $d\downarrow0$, denoted by $B_i$. One can fix the transfer eigenbases in the $x$ direction independently of $d$. By (357) the sum of these limits is one, and every signed sum is contractive. For the latter statement apply (357) directly to the same signed sum of the disjoint projections on the time face. In particular $\|1-2B_i\|\le1$.
+
+Insert one copy and then a second copy translated by half the $x$ period. The product rule after (358) and invariance give the same expectation $\pi_i=\operatorname{Tr}(\rho P_i)$ in both cases. In the $x$ transfer leave the intervals of lengths $R-d$ or $R/2-d$ free, respectively. Their heat tails justify passage to both limits, so
+$$
+         \pi_i=\operatorname{Tr}\rho_x B_i
+               =\operatorname{Tr}\sqrt{\rho_x} B_i\sqrt{\rho_x} B_i .
+$$
+Put $D_i=1-2B_i$. It follows that
+$$
+  1=\Re\operatorname{Tr}\sqrt{\rho_x}D_i\sqrt{\rho_x}D_i
+       \le\sum_{a,b}\sqrt{p_a p_b}\,|(D_i)_{ab}|^2
+       \le\tfrac12\operatorname{Tr}\rho_x(D_i^*D_i+D_iD_i^*)\le1
+$$
+in a basis diagonalising $\rho_x$ with eigenvalues $p_a>0$. Equality gives $D_i=D_i^*$, commutation with $\rho_x$ and unitarity. Thus the $B_i$ are projections commuting with $\rho_x$ and summing to one. Their Shannon entropy is at most $S(\rho_x)$ by simultaneous diagonalisation. Take the supremum over partitions. The second inequality of (360) follows by Jensen on the eigenvalues of $\rho_x$, and the last by (355).
+
+In particular take the atoms $z$ of $\mathcal Z$ with probabilities $\pi_z=\operatorname{Tr}\rho z$. Since $\rho$ commutes with the atoms, the mean entropy of the states $z\rho z/\pi_z$ is $S(\rho)-H_\rho(\mathcal Z)$. Within each atom all these degrees of freedom are available in (359). The result allows operators extending almost all the way around the circle.
+
+## Several cuts
+
+In fact the algebra in (359) is generated by operations in arbitrarily short arcs, extending without restriction in the other two directions. We first treat positive separations. For a finite union of open arcs define $\mathcal N$ as before, allowing joint operators on the links in the union. For disjoint arcs $I_j$ with disjoint closures we claim
+$$
+            \mathcal N\Big(\bigcup_j I_j\Big)=\bigvee_j\mathcal N(I_j).
+                                                                    \tag{361}
+$$
+An operator on a tensor product of two factors may require arbitrarily many products to approximate, so taking the compression of a product does not by itself prove (361).
+
+**Two separated groups.** Partition the arcs into two consecutive groups around the circle. Use enclosing intervals $L,M$ separated by gaps $g_1,g_2>0$, with all supports strictly inside. In this paragraph $A,B$ denote the actual two sets of supported links on a single time face. Fix a time circle of length $2s$. We show, before passage to the limit, that for suitable probability densities $\tau_A,\tau_B$ on the two Hilbert spaces and any joint contraction $D$ on $A,B$,
+$$
+  \|T(s/2)D T(s/2)\|_2
+   \le C_s\|(\tau_A^{1/4}\otimes\tau_B^{1/4})
+                   D(\tau_A^{1/4}\otimes\tau_B^{1/4})\|_{\rm op,2}.
+                                                                    \tag{362}
+$$
+The last norm is the largest Schmidt coefficient in the tensor product of the two Hilbert–Schmidt spaces. The constant may depend on the geometry but is uniform in the defining limits. Use even compatible subdivisions for the half times and take the enclosing widths and extra margins below from the dense compatible lengths.
+
+Identify the normalised kernel $T(s)/\sqrt{F(2s)}$ with a unit vector in the tensor product of the time-face space and its conjugate. Its expectation of $D\otimes\overline D$ is the square on the left of (362) divided by $F(2s)$. Here the overline denotes the conjugate operator. For $Y$ on the doubled $A$ space form the $x$ interval matrix $L(Y)$ by inserting $C,E^*$ on opposite time faces for $Y=C\otimes\overline E$, extended linearly. Reserve equal extra empty margins $h>0$ at both ends of $L$, with $2h<\min(g_1,g_2)$. Write $\widetilde L(Y)=T_x(h)L(Y)T_x(h)$.
+
+Reflect this enlarged interval to make an $x$ period twice its width. Write $\omega_L$ for the state of the normalised time kernel on this new box and $\widehat Z$ for the reflected complex conjugate of an operator $Z$ on the doubled $A$ space. The folded integral gives
+$$
+ \operatorname{Tr}\widetilde L(Z)^*\widetilde L(Y)
+         = F_x(2|L|+4h)\,\omega_L(Y\widehat Z).                    \tag{363}
+$$
+Indeed for products the two time faces carry the disjoint products of the original and reflected entries. Contracting the reflected interval in $x$ gives the adjoint. Extend by sesquilinearity. Use finite sums of products first.
+
+The reduced density of $\omega_L$ on the doubled $A$ space is bounded above by $C_s \tau_A\otimes\overline{\tau_A}$ for some probability density $\tau_A$. In the eigenbasis of the time transfer on this box the vector has Schmidt coefficients $\lambda_j=e^{-s E_j}/\sqrt{F(2s)}$. With $D_0$ diagonal of entries $\sqrt{\lambda_j}$, its rank-one projection is bounded by $(\sum_j\lambda_j)D_0\otimes\overline{D_0}$ by Cauchy–Schwarz on the Schmidt expansion. Both sums $\sum_j\lambda_j$ and $\operatorname{Tr}D_0$ are uniformly bounded by shorter time traces. Take the normalised marginal of $D_0$ on $A$ as $\tau_A$. The same bound holds on the mirror by reflection and conjugation.
+
+Put $W=\tau_A\otimes\overline{\tau_A}$. Since the two regions commute, Cauchy–Schwarz in (363) bounds $|\omega_L(Y\widehat Z)|$ by both
+$$
+ C_s\|W^{1/2}Y\|_2\|Z W^{1/2}\|_2,\qquad
+ C_s\|Y W^{1/2}\|_2\|W^{1/2}Z\|_2 .
+$$
+Interpolation gives
+$$
+             \|\widetilde L(Y)\|_2\le C_s\|W^{1/4}Y W^{1/4}\|_2 .
+$$
+Indeed on finite positive spectral subspaces apply the three-lines theorem to the pairing at $W^{-z/2}Y W^{-(1-z)/2}$ and $W^{-(1-\bar z)/2}Z W^{-\bar z/2}$ for $0\le\Re z\le1$. The two bounds handle the opposite edges. Kernel rows and columns drop out by the same bounds. Exhaustion is legitimate by strong approximation on the doubled factors, since (363) controls the squared error by the two marginal norms.
+
+Use the same construction for $M$. The remaining two $x$ gaps have positive lengths $g_i-2h$. Expand their transfers in energy bases. Every pair of indices gives a product of two linear functionals on the doubled Hilbert–Schmidt spaces with the indicated weights, each of norm at most $C_s$. The coefficients have uniformly bounded absolute sum by the two gap traces. The denominators in excitation units are at least one. Regroup $D\otimes\overline D$ according to $A$ and $B$. After weighting, its largest Schmidt coefficient is the square of the norm on the right of (362), by multiplying the two Schmidt expansions. This proves (362), first for finite sums of products and then for all $D$ by bounded strong-star approximation with finite product projections. The weighted Hilbert–Schmidt norms converge by Schatten Hölder and finite rank truncation of the weights.
+
+**Recovering operators from (362).** Put $h_D=(\tau_A^{1/4}\otimes\tau_B^{1/4})D(\tau_A^{1/4}\otimes\tau_B^{1/4})$. Its Hilbert–Schmidt norm is at most one. Keep the Schmidt coefficients $s_j\ge N^{-1/2}$ of $h_D$, at most $N$ terms. Each unit Schmidt vector on $A$ with coefficient $s_j$ is $\tau_A^{1/4}D_j\tau_A^{1/4}$ for an operator of norm at most $1/s_j$. Indeed contract $D$ against the functional on $B$ given by the paired unit vector with the two weights $\tau_B^{1/4}$, and divide by $s_j$. Schatten Hölder bounds the functional norm by one. Treat the other factor in the same way. Thus the retained sum is $h_{D_N}$ for a sum of at most $N$ products with $\|D_N\|\le N^{3/2}$. For self-adjoint $D$ take the self-adjoint part of $D_N$, retaining the same error bound by the triangle inequality.
+
+Pass to the limit at each $N$. Write $D,D_N$ also for the compressions. By (358) and the product rule the approximants belong to the join for the two groups. We have
+$$
+             \|T(s/2)(D-D_N)T(s/2)\|_2\le C_s N^{-1/2}.             \tag{364}
+$$
+One can use arbitrarily small fixed $s>0$ here, choosing the approximants separately for each $s$. To control the growing norms, average the real-time translates of $D_N$ against the convolution of $m=\lceil 5\log N\rceil$ uniform probabilities on $[-a/m,a/m]$, with $a>0$ strictly within the clearances of the original supports in their arcs. Each translated factor still belongs to the corresponding algebra. For a single arc this follows from (358) and the reducing lift applied to the exterior of a slightly enlarged support inside the arc. For several arcs use induction on the number of arcs, applying (361) for the smaller groups first to strictly smaller arcs. Denote the resulting self-adjoint average by $V_N$.
+
+On input energies at most $E_0$ the output above $L=E_0+2m/a$ has norm tending to zero, since each input eigenvector has there the multiplier $\operatorname{sinc}^m(a(E-E_i)/m)$ of modulus at most $2^{-m}$ and $\|D_N\|\le N^{3/2}$. On output below $L$ the averaged error against the same average of $D$ is bounded by $C_s e^{s(L+E_0)/2}N^{-1/2}$ by (364). Choose $s<a/20$. The averages of $D$ converge strongly to $D$ since the variances of the time shifts tend to zero. Hence $V_N$ converges to $D$ on the bounded-energy core. The resolvents $(V_N+i)^{-1}$ converge strongly to $(D+i)^{-1}$ by applying them first to $(D+i)$ of this core and using their uniform bound. This proves membership in the join by the spectral theorem. Taking real and imaginary parts and inducting proves (361).
+
+**Normality for separated arcs.** For fixed disjoint closures multiplication defines a normal surjective homomorphism
+$$
+           \overline{\bigotimes}_{j=1}^k\mathcal N(I_j)
+                     \longrightarrow \bigvee_j\mathcal N(I_j) .     \tag{365}
+$$
+Here the tensor product is spatial. The map may have a kernel, since the factors can share $\mathcal Z$.
+
+To see this, consider $\Phi(a_1,\ldots,a_k)=\operatorname{Tr}\rho a_1\cdots a_k$ on the unit balls. Choose bounded reducing lifts supported in slightly larger arcs with positive gaps remaining. They exist by (358) and the reducing lift applied to the complementary tensor factor. A common norm bound two suffices, by treating the real and imaginary parts separately using spectral step approximations and the simultaneous projection lift, or its norm-closed compression image. The lifts need not be chosen linearly.
+
+For every $r$ the function $\Phi$ on these balls is uniformly approximable by $r$ products of bounded scalar functions, with error $O_m(r^{-m})$ for every fixed $m$. Indeed expand the $k$ spatial heat gaps exactly as in (352), now applying (357) to each interval. There is a single term for each tuple of gap eigenvectors. The scalar matrix entries have uniformly bounded modulus. The coefficient products of heat weights have bounded sums of every positive power by the gap traces, with the common normalising denominator at least one. Ordering by decreasing coefficient gives the asserted tails. Pass the finitely many functions to the common ultralimit.
+
+We justify the passage to normal functionals. For any one position the slices obtained by fixing all other entries are in the predual of that algebra. As functions on its unit ball they are within $\epsilon_r=O_m(r^{-m})$ of a subspace of dimension at most $r$. They are therefore within $(1+2r)\epsilon_r$ of the span of at most $r$ of the actual slices. Indeed choose a basis among their approximants with determinant at least half the supremum in their span. Each approximant has coefficients of modulus at most two in this basis by Cramer's rule. Replace the basis by its original slices.
+
+Project the predual onto this latter span with norm at most $r$ by the unit basis construction of (352) and Hahn–Banach. The adjoint is a normal map $P_j$ on the algebra of rank at most $r$. Inserting $P_j$ in each position changes $\Phi$ by $O_m(r^{-m})$ for every $m$, by telescoping with at most polynomial losses in $r$. The resulting forms are finite sums of products of normal functionals. Their differences at successive dyadic $r$ are summable in the predual norm on the spatial tensor product. Indeed in each position the old and new spans together have dimension at most $3r$. Expand in unit bases with norm-one coordinate functionals. Each coefficient is bounded by the supremum of the difference on the unit balls, since those coordinate functionals extend to evaluations at elements of the unit balls. There are at most $(3r)^k$ terms.
+
+This gives a normal state on the spatial tensor product, positive by its values on algebraic squares and bounded strong density. Its cyclic representation is normal since all the vector functionals on the dense cyclic span are normal. On the algebraic tensor product this representation identifies with multiplication in the cyclic representation of the join for $\rho$, by equality of the inner products. The latter representation is faithful and normal by faithfulness of $\rho$. The image of the normal homomorphism is weakly closed and contains each factor, proving (365).
+
+**Fixed widths.** Fix any finite set $F$ of points on the $x$ circle. Write $U_d$ for the union of their open radius-$d$ neighbourhoods. Then
+$$
+           \bigcap_{d>0}\mathcal N(U_d)=\mathcal Z,\qquad
+           \bigvee_{d>0}\mathcal N((\overline U_d)^c)=\mathcal Z'. \tag{366}
+$$
+Use only sufficiently small $d$ with disjoint closures. In (365) take a fixed such outer family. For an element in the unit ball of the intersection, (361) and normality give a contractive preimage in each of the smaller tensor products. Indeed the image of each smaller tensor product is the join of its factors, and a von Neumann algebra quotient by a central summand allows contractive lifting. A weak-star cluster point as $d\downarrow0$ is still a preimage and belongs to their intersection. In each position the normal slices therefore belong to the single-point algebra $\mathcal Z$ by (359). Equivalently the preimage commutes with the commutant of $\mathcal Z$ in each tensor factor. Since $\mathcal Z$ is atomic abelian this makes it scalar on each tensor product of its atom spaces. Its image belongs to $\mathcal Z$. The opposite inclusion is immediate. For the second equality apply the reducing lift to the complementary factors of $U_d$ exactly as in (359), then take the join.
+
+By choosing the points sufficiently close and using (361) on the complement, for every $a>0$ we conclude
+$$
+           \bigvee_{|I|<a}\mathcal N(I)=\mathcal Z'.               \tag{367}
+$$
+In particular every energy eigenbasis chosen within the atoms of $\mathcal Z$ has its rank-one projections in the algebra generated by operations of arbitrarily small width in $x$. The global measurement of that basis can use products across the whole circle. Equation (367) does not bound the information recoverable by separate measurements in the individual arcs.
+
+## Information on opposite strips
+
+Use the normalised time kernel $\sqrt\rho$ as a unit vector on the transfer space and its conjugate. For an arc $I$ of length $u$ in one long direction, let $G(u)$ be the supremum of the quantum mutual information between finite-dimensional outputs of separate channels on $\mathcal N(I)$ and its conjugate. Thus in the Heisenberg picture the two maps are unital completely positive maps from matrix algebras into the indicated algebras. The other two directions in the face are unrestricted.
+
+Write $S=S(\rho)$ and use the scales and order of limits of (349). There is a constant $C_A$, locally bounded in $A=\ell/t$, such that for every fixed sufficiently large $m$,
+$$
+       \limsup_{t\to\infty}\limsup_{R\to\infty}
+       \left|\frac{G(mt)}{b_t R/t}-\frac{4m}{A}\right|\le C_A .
+                                                                    \tag{368}
+$$
+In particular the error is independent of $m$. This localises the leading quantum information in one direction. The measurements in (348) have classical outputs and a further restriction on support.
+
+**Separated arcs on both copies.** Work first in the transfers defining the limit. Group the two copies of each spatial region together. For two such groups in separated $x$ intervals with free gaps $g_1,g_2$,
+$$
+       I_{\rm q}(L;M)\le
+            2\log F_x(g_1/2)+2\log F_x(g_2/2)-\log F_x(R).        \tag{369}
+$$
+The gaps here may be shortened to leave strict clearances. The bound also applies after discarding any of the degrees of freedom within the groups.
+
+Indeed the interval map $Y\mapsto L(Y)$ used in (363) is contractive in operator norm even for a joint operator on both copies. For a finite sum of products reflect the interval and repeat the pair $k$ times. As in (363) the time expression is the expectation of the tensor product of the $2k$ disjoint operators in the normalised time kernel on the longer box. Hence
+$$
+         \operatorname{Tr}(L(Y)^*L(Y))^k
+                 \le F_x(2k|L|)\|Y\|^{2k}.
+$$
+Take $k\to\infty$ at fixed approximation. Finite-dimensional product compressions suffice in the following argument. Expand the two spatial transfers in the gaps. On any finite output spaces the density on $L,M$ has the form
+$$
+          D=\sum_{ij} c_{ij} X_{ij}\otimes Y_{ij},\qquad
+          c_{ij}=\frac{e^{-g_1E_i-g_2E_j}}{F_x(R)},\qquad
+          \|X_{ij}\|_1,\|Y_{ij}\|_1\le1 .
+$$
+The trace norm bounds follow by duality from contractivity and the unital completely positive output maps. For a general such decomposition let $a=\sum\sqrt{c_{ij}}$ and put $U=\sum\sqrt{c_{ij}}|X_{ij}|$, $V=\sum\sqrt{c_{ij}}|Y_{ij}|$, defining $U',V'$ with the adjoints. Polar decomposition and Cauchy–Schwarz give
+$$
+           D\le (U\otimes V+U'\otimes V')/2 .
+$$
+Normalise $U+U'$ and $V+V'$ to density matrices. By operator monotonicity of the logarithm the relative entropy against this product is at most $\log(2a^2)$. It dominates the mutual information. Apply the same argument to arbitrarily many tensor copies, with $a$ raised to the corresponding power. Additivity removes the factor two, proving (369).
+
+In these approximations we use the entropy identities for finite regions. For clarity the local entropies at fixed approximation are finite. The heat vector is smooth in finitely many compact group variables. Each marginal has finite expectation of the sum of the positive group Laplacians, which has a finite heat trace at positive time by the character decomposition. The Gibbs inequality gives finite entropy. One may pass from finite output spaces by keeping increasing spectral projections of each marginal and erasing the remainder. The entropy of the discarded environment is bounded by the binary entropy of the tail weight plus that weight times the entropy of the normalised tail. This tends to zero. The chain rule and the triangle inequality for entropy bound the loss of mutual information by twice this quantity on each side.
+
+**Deleting the gaps.** In a pure state on two copies of a circle write $D_U$ for both copies of a set $U$ and $U_1,U_2$ for its separate copies. Put
+$$
+       f(U)=I_{\rm q}(U_1;\mathrm{all}_2),\qquad
+       G_{\rm fin}(U)=I_{\rm q}(U_1;U_2).
+$$
+The two marginals in our state are conjugate, so $f$ is unchanged on exchanging copies. If $E$ is removed and $C=E^c$, then
+$$
+          2S-2 f(E)\le G_{\rm fin}(C)\le 2S .                      \tag{370}
+$$
+Indeed purity gives $f(E)=S+S(E_1)-S(C_1)$ and $G_{\rm fin}(C)=2S-2 f(E)+G_{\rm fin}(E)$. Here and in the next calculation $S$ denotes the entropy at the given approximation.
+
+For disjoint sets $U_j$ write $J=\bigcup U_j$. Expanding the entropies gives
+$$
+ \begin{aligned}
+ \sum_j f(U_j)&\le 2S+\mathcal T((U_j)_1),\\
+ G_{\rm fin}(J)-\mathcal T(D_{U_j})&\le\sum_j G_{\rm fin}(U_j)
+                 \le 2S+\mathcal T((U_j)_1)+\mathcal T((U_j)_2),
+ \end{aligned}                                                     \tag{371}
+$$
+where $\mathcal T(V_j)=\sum_j S(V_j)-S(\bigcup V_j)$. The first inequality uses subadditivity conditional on the second copy and the second line drops nonnegative total correlations. If the sets are arcs separated by gaps of width at least $h$, each total correlation costs at most their number times
+$$
+                           Q(h)=4\log F_x(h/4).
+$$
+Indeed in the chain rule enclose all the previous arcs in the complementary arc leaving gaps at least $h/2$ from the current one. Apply (369). Grouping the arcs can only decrease the total correlation by subadditivity.
+
+Divide the circle into $N$ consecutive intervals of length $2kh$, for an integer $k\ge3$. Let $E$ consist of the first $h$ in each interval. Its $k$ translates by $0,2h,\ldots,2(k-1)h$ consist in total of $Nk$ separated arcs. Thus $f(E)\le2S/k+NQ(h)$ by (371) and translation invariance. The complement consists of $N$ arcs of length $(2k-1)h$ separated by $h$. By (370) and (371),
+$$
+    (2-4/k)S/N-3Q(h)\le G_{\rm fin}((2k-1)h)
+                          \le 2S/N+2Q(h).                         \tag{372}
+$$
+If the counts do not divide, take the largest common integral width fitting $2kN$ pieces and leave the excess in the last complementary arc. The translates of $E$ still have identical information. The lower bound in (372) then applies to the largest complementary width by monotonicity, and the upper to the smallest. At fixed $k,N$ both widths converge to the indicated one.
+
+**Passage to the local algebras.** Denote the value on the approximating face by $G_n(I)$ and the common ultralimit by $\lim_\omega$. At fixed physical periods, for strict inclusions with free margins $I_-\Subset I\Subset I_+$,
+$$
+                G(|I_-|)\le\lim_\omega G_n(I)\le G(|I_+|).          \tag{373}
+$$
+We give the argument for both inequalities because a bound on the full entropy alone does not imply continuity of local mutual information.
+
+First a finite output map into $\mathcal N(I_-)$ lifts to unital completely positive maps on the approximating factors in $I$. Indeed the image of the reducing lifts on these factors contains $\mathcal N(I_-)$ by (358) and the argument of (359). Lift the positive matrix of images of matrix units by lifting its square root entrywise and multiplying by the adjoint. For the sum $S_0$ of its diagonal entries, conjugate the matrix by $\max(1,S_0)^{-1/2}$ on each entry and add the remaining positive deficit to one diagonal entry. This preserves the compression since $S_0$ acts as one on the embedded space. The resulting matrices give unital completely positive maps at every approximation. The joint output densities converge entrywise by truncating the heat vector in energy, since each copy has bounded operators. Continuity on the fixed output spaces gives the first inequality.
+
+For the reverse bound choose an arc $J$ strictly between $I$ and $I_+$ and an arc $L$ separated from $J$ which contains the exterior of a slightly smaller arc than $I_+$. There is a normal unital completely positive map
+$$
+         \Psi\colon\mathcal B(\mathcal H)\longrightarrow
+           \mathcal N(I_+),\qquad \Psi|_{\mathcal N(J)}=\mathrm{id}
+                                                                    \tag{374}
+$$
+on the full transfer Hilbert space $\mathcal H$. Indeed (365) represents the spatial product of $\mathcal N(J)$ and $\mathcal N(L)$ normally on $\mathcal H$. It therefore has an intertwining isometry $V$ into an amplification of its defining tensor representation. To see this, decompose the representation into cyclic summands. A normal cyclic functional is dominated by a sum of vector functionals in the defining representation, by taking the positive part of a self-adjoint trace class representative of the functional. The cyclic representation embeds in that for the dominating sum by the polar decomposition of the intertwining contraction taking its cyclic vector to the target vector. Taking direct sums gives $V$. Now $\Psi(D)=V^*(D\otimes1\otimes1)V$ fixes $\mathcal N(J)$ and commutes with $\mathcal N(L)$. The reducing lift in (359) places this commutant in $\mathcal N(I_+)$.
+
+For each approximating operator $D_n$ on $I$ let $C_n(D_n)$ be its compression to the matched energy basis, regarded as a unital completely positive map to $\mathcal B(\mathcal H)$. Match increasing initial segments tending to the entire basis along the ultralimit and fill the unused summand by a scalar state. Uniformly on the unit ball, in every fixed finite energy block,
+$$
+                  C_n(D_n)-\Psi(C_n(D_n))\longrightarrow0
+                       \quad\text{along }\omega .                  \tag{375}
+$$
+Otherwise choose a violating family. Its weak operator ultralimit after compression is in $\mathcal N(J)$ by definition, and normality of $\Psi$ on bounded sets gives a contradiction.
+
+Here is a uniform entropy estimate for using (375). For two channels on an input of dimension $d$, an error $\delta$ in trace norm on their normalised Choi matrices allows them to be made equal by adding $O(d\delta)$ times other channels and dividing by the common new mass. Indeed use the positive and negative parts of the difference. Their input marginals coincide, and adding the same positive matrix to both completes the marginal to $\delta$ times the identity. Mixing with probability $p$ changes mutual information from its weighted mean by at most the binary entropy $h_2(p)$, by adjoining the mixing label and using the chain rule. For outputs from a pure bipartite input of Schmidt rank $d$ every term has mutual information at most $2\log d$ by data processing. Hence the replacement error tends to zero for fixed $d$, independently of output dimensions. On a fixed input block (375) gives vanishing Choi error after any output map, by trace norm duality for each of the $d^2$ entries.
+
+It remains to justify the finite input truncation uniformly. Drop a tail of Schmidt probability $p$ in the heat vector and renormalise. The difference of the two pure densities has positive and negative parts of trace $\sqrt p$, each on a unit vector in the span of the normalised head and tail. The entanglement entropy of either vector is at most $\log 2+S_{\rm head}+S_{\rm tail}$ by disjoint Schmidt supports. Use the same mixing argument on the input densities. The entropy error tends to zero since
+$$
+ \sqrt p\,S_{\rm tail}\le
+       \sum_{\rm tail}\sqrt{p_i}\log(1/p_i)\longrightarrow0
+$$
+by the shorter heat traces, and $S_{\rm head}$ stays bounded. The analogous bound holds in the approximations, with the same tail control. On any fixed retained block the pure densities converge in trace norm, and the mixing estimate there again applies. Thus the two approximating output channels, composed with $C_n$ and then $\Psi$ on each copy in the Heisenberg picture, reproduce their mutual information up to a vanishing error. This proves (373).
+
+Take $N=\lfloor R/(16kt)\rfloor$ and $h=R/(2kN)$, so $h/t\to8$ at fixed $t,k$. The ordinary entropy passes to the limit by the heat tails. By (355) the limiting $Q(h)$ is at most $C_A b_t R/t$. Inserting (349) in (372) gives $4(2k-1)h/(At)+O_A(1)$ after division by $b_t R/t$ in the ordered limits, with the error independent of $k$. For a prescribed large $m$ apply (373) using the two nearest lengths strictly bracketing $mt$ from this family, leaving a fixed positive margin by taking one more step if necessary. Their offsets in units of $t$ are bounded. This proves (368).
+
+### Rectangles in both transverse directions
+
+There is a bound on the total correlation of an entire rectangular array with a single cost for each gap. In the same defining transfers take $N$ columns of width $u$ separated by gaps $h$ and $M$ rows of width $v$ separated by gaps $h$, so $R=N(u+h)=M(v+h)$. Call the retained rectangles $C_{ij}$ and their union $C$. Use $h=8t$ and $u,v\ge h$. Put $w=u+h/2$. Write $F_{y;2w}$ for the excitation trace in the other transverse direction $y$ when the $x$ period is $2w$ and the remaining periods are $t,\ell$. Then
+$$
+ \mathcal T(D_{C_{ij}})\le
+ N\big(\log F_x(2w)+2\log F_x(h/2)\big)
+                       +2NM\log F_{y;2w}(h/4).                    \tag{376}
+$$
+Integer roundings are immaterial with the free margins below, or one can use compatible periods throughout.
+
+**The first cut.** In each column take the doubled degrees of freedom on the retained rectangles, with joint marginal $\omega$ over all columns. Denote by $\sigma_i$ the corresponding single-column marginal in the normalised time kernel after reflecting that column with $x$ margins $h/4$ on each side. Its $x$ period is $2w$. Put $\sigma=\bigotimes_i\sigma_i$. Then
+$$
+ D_{\rm rel}(\omega\Vert\sigma)
+        \le N\big(\log F_x(2w)+2\log F_x(h/2)\big).                \tag{377}
+$$
+Use finite-dimensional local outputs first. The proof of (363) with the actual marginal $\sigma_i$ as weight bounds the Hilbert–Schmidt norm of the enlarged interval matrix for $Y$ by
+$\sqrt{F_x(2w)}\|\sigma_i^{1/4}Y\sigma_i^{1/4}\|_2$.
+For output channels the same two endpoint bounds hold by the Schwarz inequality for unital completely positive maps, taking the reflected conjugate map on the mirror. Expand all remaining $x$ transfers, each of length $h/2$, in energy bases. At fixed gap indices the functional on the columns is a product, bounded in the Hilbert tensor norm by $F_x(2w)^{N/2}$. Summing the coefficients and dropping the denominator $F_x(R)\ge1$ gives
+$$
+       \|\sigma^{-1/4}\omega\sigma^{-1/4}\|_2
+                 \le F_x(2w)^{N/2} F_x(h/2)^N .
+$$
+The functional vanishes on the kernel directions by the weighted bound. To see (377), interpolate the Hilbert–Schmidt norms of
+$\sigma^{-z/4}\omega^{(1+z)/2}\sigma^{-z/4}$ on $0\le\Re z\le1$ on the support of $\sigma$. The norm is one on the left and bounded by its value at one on the right, by Schatten Hölder applied to the two factors $\sigma^{-1/4}\sqrt\omega$ and its adjoint with an imaginary power between them. The right derivative of the log norm at zero is $D_{\rm rel}(\omega\Vert\sigma)/2$.
+
+**The second cut.** In the reflected box the state $\sigma_i$ has a product expansion over the $M$ rows by the proof of (369). Use gaps of length $h/2$. For each cycle of indices $a_1,\ldots,a_M$ the term is a tensor product of matrices $X^{(j)}_{a_j a_{j+1}}$ with trace norm at most one, multiplied by $\prod_j e^{-hE_{a_j}/2}$ and divided by $F_{y;2w}(R)$. Put
+$$
+       U_j=\sum_{a,c}e^{-h(E_a+E_c)/4}|X^{(j)}_{ac}|
+$$
+and define $U'_j$ with the adjoints. The polar decomposition bound gives
+$$
+             \sigma_i\le\tfrac12(\bigotimes_j U_j+\bigotimes_j U'_j).
+$$
+Indeed enlarging the positive sums from matched to independent indices preserves the order. Each $U_j,U'_j$ has trace at most $F_{y;2w}(h/4)^2$. Normalise the sums $U_j+U'_j$ to get a product density dominating $\sigma_i$ up to the factor $2^M F_{y;2w}(h/4)^{2M}$. Apply monotonicity of the logarithm in (377) to compare $\omega$ with the resulting product over all rectangles. Its relative entropy dominates $\mathcal T$. Apply the whole argument to tensor powers, grouping the copies at each site, to remove $NM\log 2$ as in (369). Removing the finite output truncations proves (376).
+
+In the ordered limits the cost in (376) is at most
+$$
+                   C_A NM\big(D(t)+b_t(u+v)/t\big).                \tag{378}
+$$
+Indeed use (355) for the first cut. For the second,
+$\log F_{y;2w}(2t)\le 2A J(t,t,t,2w)$
+by pressure monotonicity. The limiting slope in the last variable gives $J(t,t,t,2w)\le D(t)+(2w/t-1)C_3(t)$ and $C_3(t)=O(b_t)$ as in (355). This bound has no factor growing with the number of columns in the cost per rectangle.
+
+The remaining loss has a precise location. Write $E=C^c$ for the union of the horizontal and vertical gaps. Equations (370)–(371) give
+$$
+       \sum_{ij}G_{\rm fin}(C_{ij})
+           \ge 2S-2 f(E)-\mathcal T(D_{C_{ij}}).                   \tag{379}
+$$
+For large widths and $uv/t^2$ sufficiently large compared with $D(t)/b_t$, (378) controls the last term relative to (349). The translations used in (372) no longer give disjoint copies of $E$. Even when each family of parallel gaps has little information, their union may carry additional information in correlations between the two families. An upper bound on this joint contribution is still needed in (379).
+
+**Gaps on opposite copies.** The loss can be bounded if the vertical gaps $E_x$ are removed only on the first copy and the horizontal gaps $E_y$ only on the second. Indeed the proof of (370), with different retained sets, gives
+$$
+ I_{\rm q}((E_x^c)_1;(E_y^c)_2)
+                 \ge 2S-f(E_x)-f(E_y).
+$$
+If $u=(2k-1)h$ and $v=(2l-1)h$, applying the translate estimate of (372) separately gives in the ordered limits
+$$
+ I_{\rm q}((E_x^c)_1;(E_y^c)_2)
+                 \ge (2-C_A/k-C_A/l-o(1))S .                       \tag{380}
+$$
+This holds also for the continuum output supremum with the retained strips enlarged by any fixed margin smaller than $h/2$. To see this, use (373) separately on the two inputs. For a union of intervals the two algebras used in (374) are the joins on the retained intervals with slightly larger widths and on the shortened complementary gaps. Their spatial product acts normally by (361) and (365) applied to the alternating arcs. The reducing lift for the exterior of a union follows from the same two complementary tensor factors as in (366). This gives (375) with the two different choices of intervals. No claim of localisation to the individual intersections follows from (380).
+
+### One long direction with arbitrary spectator periods
+
+One can avoid the crossing gaps by keeping a transverse period finite. Here is also an unconditional estimate for the one-period pressure. Take periods $t,R,l_2,l_3$ with $x$ of length $R$. Each spectator length $l_i$ is either fixed or equal to $R$. Write $l=(l_2,l_3)$, let $l^*$ denote the limiting pair and put
+$$
+ \begin{aligned}
+ L&=l_2 l_3/t^2,\\
+ B&=t^4[p(t,\infty,l^*)-p(\infty,\infty,l^*)],\\
+ B_+&=t^4[p(t,t,l^*)-p(\infty,t,l^*)].
+ \end{aligned}
+$$
+Let $G_l$ denote the same continuum output supremum for this geometry. For $m\ge64$,
+$$
+ \liminf_{R\to\infty}\frac{G_l(mt)}{L}
+                  \ge m B-12 q_m B_+,                              \tag{381}
+$$
+where $q_m=32/m$ if a spectator tends to infinity and $q_m=1$ otherwise. No integrability assumption enters (381). For example with $l=(R,R)$,
+$$
+ \liminf_{R\to\infty}\frac{G_l(mt)}{(R/t)^2}
+      \ge m C_1(t)-\frac{384}{m}(C_2(t)-C_1(t)).                   \tag{382}
+$$
+For $l=(t,R)$ the successive coefficients on the right are $C_2-C_1$ and $C_3-C_2$.
+
+Indeed use (372)–(373) with $k=4$, $N=\lfloor R/(mt)\rfloor$, $h=R/(8N)$. The complementary widths tend to $7mt/8$. In excitation units $S\ge\log F(t)$, so $\liminf S/(NL)\ge mB$. When both spectators stay finite use $F_x(h/4)\le F_x(t)$ by monotonicity of the excitation trace. Otherwise take the large-period limit first. Writing $a=mt/32$ we have
+$$
+ \lim_{R\to\infty}\frac{\log F_x(h/4)}{L}
+   =a t^3 [p(a,t,l^*)-p(\infty,t,l^*)]
+   \le\frac{t}{a} B_+
+$$
+by (299) with the infinite spectator. This proves (381).
+
+With $l=(At,wt)$ on (311) for fixed $A\ge1$, there are constants $c_A,C_A>0$ such that for all sufficiently large $t$ on the selected scales and $m,w\ge C_A$,
+$$
+ c_A m w b_t-C_A D(t)
+     \le\liminf_R G_l(mt)\le\limsup_R G_l(mt)
+                            \le C_A(m w b_t+D(t)).                 \tag{383}
+$$
+In particular a bounded region in the long direction carries quantum mutual information of order $m w b_t$ once $m w b_t$ exceeds a sufficiently large multiple of $D(t)$. The periods $wt,At$ are part of the geometry of this result. It does not identify a marginal in the geometry with two long periods.
+
+For the lower bound, by shortening the period $wt$ and using (299) in the vacuum subtraction,
+$$
+      B\ge (1+o(1))b_t/A^2-C_1(At)/A^4-C_3(t)/w^2 .
+$$
+Indeed the first term uses (311) with $wt$ replaced by infinity, and the vacuum pressure above $P_1(At)$ costs at most $w^{-2}p(\infty,t,At,t)$. Since $C_3(t)=O(b_t)$ and $C_1(At)=o(b_t)$, the bound is at least $b_t/(2A^2)$ for large $w,t$. Moreover
+$$
+               L B_+\le A J(t,t,t,wt)
+                       \le A[D(t)+(w-1) C_3(t)].
+$$
+Insert both in (381), absorbing the term of order $w b_t$ by increasing the lower threshold on $m$. For the upper bound take $N=\lfloor 3R/(4mt)\rfloor$ with $k=4$ in (372), so that the complementary width tends to $7mt/6$. The same estimate controls $L B_+$. For the entropy use $S\le2\log F(t/2)$ by Jensen. In the limit $\log F(t/2)/(LR/t)$ is at most $8 C_3(t/2)=O_A(b_t)$ by shortening the two spectators to $t/2$ and the argument of (355) at $t/2$. These estimates are uniform in the choices of $m,w$ made before the limit in $R$.
+
+## Cyclic permutations on one strip
+
+The term involving the next pressure coefficient in (381) can be removed. We use the whole complement of the strip in an optimisation over boundary operators. There is no contribution from an individual endpoint.
+
+Use fixed periods $t,R,l_2,l_3$ as in (381). For $0<r<R$ let $\sigma$ be any finite output state in the definition of $G_l(r)$. Regard $\sqrt\sigma$ as a unit vector in the tensor product of the two Hilbert–Schmidt spaces and write $\lambda(\sigma)$ for its largest squared Schmidt coefficient. Define
+$$
+     J_l^{\rm loc}(r)=\sup_\sigma[-\log\lambda(\sigma)] .
+$$
+Then
+$$
+ \begin{aligned}
+ G_l(r)\ \ge\ J_l^{\rm loc}(r)
+      &\ge \log F_x(R)
+           +r t l_2 l_3\,[p(\infty,t,l_2,l_3)-p(\infty,r,l_2,l_3)] .
+ \end{aligned}                                                      \tag{384}
+$$
+Here $F_x$ uses the original time circle of length $t$ among its spatial periods. The first inequality follows since
+$$
+ \operatorname{Tr}\sqrt\sigma(\sqrt{\sigma_1}\otimes\sqrt{\sigma_2})
+    \le\sqrt{\lambda(\sigma)}.
+$$
+In the two eigenbases, Jensen for the likelihood ratio to power $-1/2$ bounds the left side below by $\exp(-I_{\rm q}(\sigma)/2)$.
+
+**Permutation and optimisation.** First take the full strip of width $r$ in a defining transfer. Denote the normalised heat vector on the two time faces by $\psi$ and its reduction to the two strips by $\sigma$. In $n$ independent copies of $\psi$ cyclically permute the $n$ first strips, leaving the second strips fixed. Denote this permutation by $V$. The root fidelity
+$$
+       f_n(\sigma)=
+            \big\|\sqrt{\sigma}^{\,\otimes n}
+                        V\sqrt{\sigma}^{\,\otimes n}\big\|_1
+$$
+is the supremum of
+$|\langle\psi^{\otimes n},VU\psi^{\otimes n}\rangle|$
+over contractions $U$ on **all** the complementary factors together. Indeed take the Schmidt expansion between retained and complementary factors and use trace norm duality on the complement. Moreover
+$$
+          \lambda(\sigma)^n\le
+     \operatorname{Tr}(\sqrt{\sigma}^{\,\otimes n}
+                 V\sqrt{\sigma}^{\,\otimes n} V^*)
+                         \le f_n(\sigma).                          \tag{385}
+$$
+The trace is the sum of the $n$th powers of the squared Schmidt coefficients, by applying the permutation to the Hilbert–Schmidt vectors and contracting the untouched factors first. In a product basis one uses the same real permutation on the row and column indices.
+
+Inside any concentric interval of length $r'<r$, the $x$ transfer has a single time circle of circumference $nt$. Indeed each time seam on the first face continues into the next copy and each second face joins within one copy. Leave both transitions between the two identifications strictly in the complementary interval of length $R-r'$. Write $K$ for its unnormalised $x$ kernel with the joint contraction $U$ and the two remaining margins of the permutation. If $\Lambda_x(s;d)$ denotes the vacuum multiplier for $x$ length $d$ with time circle $s$, then
+$$
+                         \|K\|\le \Lambda_x(t;R-r')^n .            \tag{386}
+$$
+To verify this bound glue $k$ alternating pairs of the interval and its adjoint in $x$. The outer faces of the interval have the joined identification. At a gluing the seam is the same permutation on both sides, so the interiors can be indexed by the same $n$ copies of the two time halves. In the original time direction this is an expectation in $n$ copies of the heat vector of spatial period $2k(R-r')$. The inserted factors are the contractions and their reflected complex conjugates, together with the unitary permutations on the margins. Their supports on the doubled time faces are disjoint between intervals. Equivalently for a product on the two time faces insert the first factor and the transpose of the second, as in (363). The identification on the margins supplies exactly the cyclic permutation at the joins. Therefore
+$$
+                \operatorname{Tr}(K^*K)^k
+                         \le Z(2k(R-r'),t,l_2,l_3)^n ,
+$$
+where $Z$ here denotes the unnormalised partition function. One can first use finite product compressions for $U$. The squared Hilbert–Schmidt norm of a kernel difference is the same reflected pairing at $k=1$ with the difference on both reflected intervals, so bounded strong-star approximation suffices. Taking $2k$th roots gives (386). Crucially this uses the vacuum multiplier of the original circle for the complement even though its two ends carry the joined circle.
+
+The interior transfer has trace $Z(r',nt,l_2,l_3)$. Pair it with $K$, restore the $n$ original normalisations and use (386). In the limit this gives
+$$
+ f_n(\sigma)\ \le\
+ \frac{\exp\{n r' t l_2 l_3
+       [p(r',nt,l_2,l_3)-p(\infty,t,l_2,l_3)]\}}{F_x(R)^n}.      \tag{387}
+$$
+Here the left side for the defining transfers denotes its upper limit. All bulk terms cancel. Indeed remove $\Lambda_x(t;R)^n$ from the denominator and use the $x$ slope at infinity for the remaining factor $\Lambda_x(t;r')^{-n}$. These ratios use the same ordinary pressure comparison as (235), with $n$ fixed. Equivalently one may use rounded time halves repeated exactly $n$ times and leave $r'$ strictly interior until after the limit.
+
+**Continuum outputs.** For fixed $n$ the same upper bound holds for the infimum of $f_n$ on finite continuum outputs with an arbitrarily small spatial enlargement. To see this first approximate both restricted faces of the defining heat vector by finite output spaces in trace norm, using finite rank projections and sending the unused mass to a flag. In comparing fidelities identify the retained subspaces and use the same projections on identical copies. The approximation can be arbitrarily accurate at each fixed geometry. Next use the channels of (374)–(375). On any fixed retained energy block the trace distance between joint output densities tends to zero uniformly in the output dimensions, by the matrix entry estimate after (375). Removing an input tail of Schmidt probability $q$ costs at most $2\sqrt q$ in trace norm, uniformly by contractivity, and the shorter heat traces control this tail. These comparisons pass to $f_n$, since the square root is continuous from positive trace class to Hilbert–Schmidt norm with $\|\sqrt a-\sqrt b\|_2^2\le\|a-b\|_1$. For this inequality pair $a-b$ with the sign of $D=\sqrt a-\sqrt b$, using $a-b=\sqrt a D+D\sqrt b$. In an eigenbasis of $D$ the diagonal entries of $\sqrt a+\sqrt b$ dominate the absolute eigenvalues of $D$.
+
+Use widths $r'<r''<r$, retaining $r''$ before passing to outputs on $r$. By (385)–(387),
+$$
+ J_l^{\rm loc}(r)\ge\log F_x(R)+r't l_2l_3
+                     [p(\infty,t,l_2,l_3)-p(r',nt,l_2,l_3)] .
+$$
+First send $n\to\infty$ and then $r'\uparrow r$. This proves (384). No uniform approximation in the number of copies is required.
+
+**Pressure bounds for a single width.** With $B,L$ as in (381), (299) and (384) imply for every fixed $m>1$,
+$$
+       (m-m^{-1})B
+           \le\liminf_{R\to\infty}\frac{J_l^{\rm loc}(mt)}L .       \tag{388}
+$$
+In fact at finite lengths apply (299) to the difference above $p(\infty,\infty,l_2,l_3)$ and discard $\log F_x(R)\ge0$. For $l=(R,R)$ the coefficient is $C_1(t)$, for $(t,R)$ it is $C_2(t)-C_1(t)$ and for $(t,t)$ it is $C_3(t)-C_2(t)$. For example,
+$$
+             t^4 P_1(t)
+        \le\frac23\liminf_{R\to\infty}
+                   \frac{t^2}{R^2}J_{(R,R)}^{\rm loc}(2t).
+                                                                    \tag{389}
+$$
+Thus (388) has no contribution from the next pressure coefficient even at a fixed ratio.
+
+On (311) take $l=(At,wt)$ with $A\ge1$ fixed. The lower bound on $B$ in (383) now gives for all sufficiently large $t,w$ and every $m>1$ fixed before taking $R\to\infty$,
+$$
+       \liminf_R J_l^{\rm loc}(mt)\ge
+                       \frac{m-m^{-1}}{2A}\,w b_t .                \tag{390}
+$$
+In particular one can take $m=2$ and $w=\max(w_0,1/b_t)$, with a fixed sufficiently large $w_0$. No comparison to $D(t)$ is needed. If both transverse lengths are to be comparable, one can instead take $w=m=\max(w_0,b_t^{-1/2})$.
+
+These are also bounds on distinguishability from product states. For any number $d<J_l^{\rm loc}(r)$ there are finite outputs with
+$$
+     \inf_{\alpha,\beta}\tfrac12\|\sigma-\alpha\otimes\beta\|_1
+                            \ge 1-e^{-d/2} ,                       \tag{391}
+$$
+where the infimum runs over density matrices. Indeed the inner product of $\sqrt\sigma$ with any unit product vector in the Hilbert–Schmidt spaces is at most $\sqrt{\lambda(\sigma)}$ in absolute value. Use the square root inequality preceding (388). The trace distance permits a joint measurement on the two outputs.
+
+**Looking along the short circle.** In the geometry of (332) take $x$ along $\ell=A t$ instead, so both spectators are $R$. Use $0<r=a t<\ell$. The two terms on the right in (384) combine exactly to give
+$$
+ \frac{t^2}{R^2}J_{(R,R)}^{\rm loc}(a t)
+    \ge A t^4 p(t,A t,R,R)
+           -(A-a)t^4p(\infty,t,R,R)
+           -a t^4 p(\infty,a t,R,R).                              \tag{392}
+$$
+Here the strip lies on the spatial circle of length $A t$. On (311), for any fixed $0<a<A$, the right side after $R\to\infty$ is $b_t/A+o(b_t)$ by the first assertion of (311) at $t$ and $at$. Thus even a short arc with unrestricted transverse support has almost the full log excitation trace as a lower bound for this quantity. Equations (332) and (334) require bounded transverse widths, and (391) does not give separate classical measurements.
+
+**A common geometry for the two estimates.** Suppose $b=b_t\to0$ on the scales of (328). Keep $A>0$ fixed and take $w=c_0/b$ for fixed $c_0>0$. On spatial periods $R,At,wt$ take the entire algebra $\mathcal N(I)$ for an $x$ interval of length $2t$, including operators wrapping both compact spatial directions. Equation (390) gives
+$$
+                  \liminf_R J_l^{\rm loc}(2t)\ge 3c_0/(4A).
+                                                                    \tag{393}
+$$
+Nevertheless for translations $S_y$ around the $At$ circle we have, with $D=B-S_y B S_y^*$,
+$$
+       \limsup_R\sup_{\|B\|\le1,\ B\in\mathcal N(I),\ y}
+                  \operatorname{Tr}(\sqrt\rho D^*\sqrt\rho D)
+                         =O_{A,c_0}(b^{1/64}).                     \tag{394}
+$$
+
+To see this write $P$ for $t$ times momentum on that circle and keep $v$ as in (328). In these units the tilt cost per unit long length satisfies
+$$
+     \limsup_R\frac{t}{R}\log\operatorname{Tr}(\rho e^{vP})
+                  \le C_A(w b^{9/8}+b^{5/8}/w).                    \tag{395}
+$$
+Repeat (329a) with $r=b^{1/8}$, keeping $wt$ finite. For $s,l'$ comparable to $t$, (299) gives
+$$
+  0\le p(\infty,s,l',wt)-p(\infty,\infty,s,l')
+      \le C_A w^{-2} b/t^4 ,
+$$
+by comparison at the smallest of $s,l',t$ and the bound on $C_3$ in (355). Also $t^4P_1(wt)\le C_1(t)/w^2$. Hence the trace difference in (317) costs at most $O_A(w b^{9/8}+b/w)$ after the subtraction of $p(\infty,\infty,wt,R)$ and the limit in $R$. For the ground term put $h=cr^2 At$. Now
+$$
+ \limsup_R g(h)/R
+ \le hwt\left[P_1(h)+(h/(wt))^2P_2(h)\right]
+$$
+by (299) again. By (329) its cost is at most
+$C_A(wr^{-7}C_1(h)+C_2(h)/(wr^3))$.
+The choice of scales preceding (329a) gives $C_1(h)=o(r^{-1/2}b^3)$ and $C_2(h)=O(b)$. This proves (395).
+
+The auxiliary rotations in (330) now require only one direction of packing. Each translate on the short circle stays in $\mathcal N(I)$ since it translates parallel to its boundaries. By (358) one can use at least $cR/(Lt)$ copies with real-time radius $Lt$ for $L\ge1$ and $R$ large. Thus the right side of (330) in the upper limit becomes
+$$
+           C_{A,c_0}(1+K)e^K(Lb^{1/8}+L^{-8}).
+$$
+Take $K=\log(1/b)/32$, $L=b^{-1/32}$. In (394) use $\sqrt{\rho_i\rho_j}\le(\rho_i+\rho_j)/2$ and apply this estimate to $B,B^*$ below $K$. Above $K$ the geometric mean is bounded by $e^{-K/2}(\rho_i+\rho_j)$. Only nonzero momentum transfers enter, proving (394).
+
+Thus in the same region the joint distinguishability in (391) stays positive while translating any single contraction around the short circle has vanishing effect in the norm of (394). This leaves contributions of zero momentum transfer and correlations requiring many operator matrix elements. A bound on (394) for individual contractions does not control the trace distance in (391).
+
+## Joint measurements and the short-circle translation
+
+Use (393)–(395). Let $\sigma$ be an output from the two strips and let $\sigma^{(y)}$ be the output of the same channels after translation of the first input by $y$ around the $At$ circle. Write $F_*(s)$ for the excitation trace with spatial periods $32t,At,wt$ at time $s$. Use $F_x$ with the original time circle of length $t$ as in (384). Put
+$$
+             a=1/1024,\qquad B_*=F_x(16t) F_*(at)^2 .
+$$
+There is an estimate independent of the output dimensions,
+$$
+ \limsup_R\sup_{\sigma,y}\|\sigma^{(y)}-\sigma\|_1
+        \le C_{A,c_0}\big(B_* b^{7/512}+B_*^5 b^{1/20}\big).
+                                                                    \tag{396}
+$$
+The factors $B_*$ have not been bounded uniformly at large $t$.
+
+**A local energy cutoff.** Write $\Gamma(B)=\rho^{1/4}B\rho^{1/4}$ with Hilbert–Schmidt norm in the range. Use families of contractions on a width $4t$ about the strip centre, before compression. Call their compressions in the original and the reflected box $B$ and $B^{\rm ref}$ respectively. The same family fits in both boxes since the support is in the common interior. Use the given transverse periods in both limits and centre the supporting interval inside a width $16t$. Write $H_*$ for the dimensionless excitation Hamiltonian of the reflected box, $P_j=\mathbf1_{[0,j]}(H_*)$. For $j\ge1$ and $R\ge32t$,
+$$
+       P_j B^{\rm ref} P_j=0
+           \quad\Longrightarrow\quad
+                 \|\Gamma(B)\|_2\le C B_* e^{-j/32}.              \tag{397}
+$$
+
+Indeed put the operator on one time face and its conjugate on the other. In the $x$ transfer apply (363) on the width $16t$. The remaining heat has trace at most $F_x(16t)$ and the normalising denominator is at least one. Thus
+$$
+ \|\Gamma(B)\|_2^2\le F_x(16t) F_x(32t)^{1/2}
+      \left(\frac{\sum_{i,k}e^{-(E_i+E_k)/2}
+                 |\langle i|B^{\rm ref} V|k\rangle|^2}
+                  {F_*(t)}\right)^{1/2},
+$$
+where $E_i$ are the energies of $H_*$ and $V$ is the reflected conjugate in the other half. The two reflected insertions on each face compress as a product by (358). One first uses (363) in the defining transfers and then passes the positive time gaps to the limit. In particular no assertion about simultaneous high-energy eigenbases in the two boxes is required.
+
+If $E_i,E_k\le j/2$, on the right and left half-discs $|z|<1$ use respectively
+$$
+ \langle i|B^{\rm ref} e^{-z H_*} V e^{zH_*}|k\rangle,
+ \qquad
+ \langle i|e^{-z H_*} V e^{zH_*} B^{\rm ref}|k\rangle .
+$$
+Their boundary values agree by (358) since the two intervals have clearance greater than $t$. Each modulus is at most $e^{-j|\Re z|/2}$ since the intermediate energies exceed $j$ on the side of $B^{\rm ref}$. The mean value inequality for the logarithm gives $e^{-j/\pi}$ at zero. For the other terms the thermal weight costs at most $e^{-j/8}e^{-(E_i+E_k)/4}$. Thus the numerator costs at most $2 e^{-j/8} F_*(t/4)^2$, proving (397).
+
+**Summation over the energy spaces.** The map to $P_j B^{\rm ref}P_j$ has rank at most
+$$
+                         d_j=B_* e^{2aj}
+$$
+since each counted level contributes at least $e^{-aj}$ to $F_*(at)$. Choose a basis of its range with unit vectors and norm-one coordinate functionals in the quotient norm as in (352), and lift those vectors to families of norm at most two. The images under $\Gamma$ of the original-box compressions of these lifts span a space $W_j$ of dimension at most $d_j$. Subtracting the indicated linear combination from a unit family leaves norm at most $1+2d_j$ and zero reflected block. Every contraction in $\mathcal N(I)$ has a reducing lift on the larger width $4t$ of norm at most two by (359). Thus the distance of its image under $\Gamma$ to $W_j$ is at most $C d_j B_* e^{-j/32}$. We need no linear choice of these latter lifts.
+
+Let $\Pi$ remove the translation-invariant part in Hilbert–Schmidt space, by subtracting the average of conjugations over the short circle. The difference of the joint output states pairs on products through
+$$
+                  \langle\Pi\Gamma(C),\Gamma(S_y B S_y^*-B)\rangle_2 .
+$$
+Here $B,C$ are the images under the two output maps, using the conjugate convention on the second copy. Both vectors lie in the range of $\Pi$. On unit inputs both are bounded by
+$$
+                 q_R=\sup_{B,y}\|\Gamma(S_y B S_y^*-B)\|_2
+$$
+by averaging on the first vector. The uniform approximation above holds for both vectors with $\Pi W_j$ since translations parallel to the boundaries preserve $\mathcal N(I)$.
+
+Project onto $\Pi W_j$ and then successively onto the new orthogonal directions when adjoining $\Pi W_{j+1},\Pi W_{j+2},\ldots$. A component in any unit direction pairs by a product of two linear functionals. The corresponding contribution in trace norm costs at most the product of their norms, by trace duality on each output space. For the first projection the cost is thus at most $d_j q_R^2$. In the additional directions at level $k+1$ each functional costs at most $C d_k B_* e^{-k/32}$ by the error at $k$. The errors tend to zero on the two vectors. Summing gives
+$$
+ \|\sigma^{(y)}-\sigma\|_1
+   \le d_j q_R^2+
+        C\sum_{k\ge j}d_{k+1}d_k^2 B_*^2 e^{-k/16}
+   \le B_* e^{2aj}q_R^2+C B_*^5 e^{-j/20}.                          \tag{398}
+$$
+Use $j=\lceil\log(1/b)\rceil$ and (394) to get (396). This argument bounds the joint trace norm without a factor depending on the number of matrix elements in the outputs.
+
+For example the current rectangular bounds imply
+$$
+                        \log B_*\le C_{A,c_0}(1+D(at)).             \tag{399}
+$$
+Indeed both traces are bounded by the corresponding full masses, whose log values are at most $C_A J(at,at,at,wt)$ by pressure monotonicity. Lengthening the last period costs at most $(w/a-1)C_3(at)=O_{A,c_0}(1)$ by the slope at infinity and the choice of scales in (328). In particular (396) would vanish for $D(at)=o(\log(1/b))$. The estimates used for (393) do not give that growth bound. Even if (396) is small, it estimates the change under translation and leaves the invariant part of the output state.
+
+**Size of the heat factors.** Under the assumptions of (393) one can choose the scales so that
+$$
+                 B_*\ge c_{A,c_0}\,b^{-3}.                         \tag{400}
+$$
+Thus (396) by itself cannot prove smallness on these scales. The obstruction occurs already in the actual heat traces.
+
+Use $q,f,\zeta$ from the proof of (328). In addition to the exponentially weighted bound there we can impose, at $x=\log t$ and $b=q(x)$,
+$$
+              \zeta([x-2b^{-2},x+2b^{-2}])=o(b).                  \tag{401}
+$$
+Indeed fix $\epsilon>0$ and associate to every centre violating the bound with $\epsilon b$ its displayed interval. Select disjoint intervals by taking dyadic classes of $q$ in descending order, starting above its supremum. Within each class take a maximal disjoint family among intervals disjoint from the previous selections. For each selected centre of value $p$, all centres charged to it have intersecting intervals and values at most $2p$. Those of values between $2^{-j}p$ and $2^{1-j}p$, $j\ge0$, lie within $C4^jp^{-2}$ of it. Their total integral of $q^3$ is therefore at most $C2^{-j}p$. Summing first in $j$ and then over selected centres gives at most $C\zeta(\mathbb R)/\epsilon$ by disjointness. The bad set for the exponential convolution also has finite integral of $q^3$. Use $\int q^3=\infty$ and then let $\epsilon\downarrow0$ to get (401) simultaneously.
+
+Set $W=wt=c_0t/b$. On $[c t,W]$ for each fixed $0<c<1$, (401) gives $C_2(s)=(1+o(1))b$ uniformly. Also $C_3(s)\le C_c b$ by (355) at $ct$ and (300). Apply (301) at $W$ with parameter $2b$. The required interval lies in (401) in logarithmic coordinates, so failure of the gap forces
+$$
+                    D(W)\ge \log(1/b)-C .
+$$
+For any three fixed positive ratios $d_i$ one has
+$$
+              J(d_1t,d_2t,d_3t,W)\ge D(W)-C_{d,c_0}.              \tag{402}
+$$
+First increase the three short sides to the largest of them. The upper bound for each derivative by the slope at infinity costs at most $C Wb/t^2$ by pressure monotonicity at the smallest side. Then increase the three equal sides $s$ to $W$. The derivative of $J(s,s,s,W)$ is at most $3s^2 W P_3(s)\le C W b/s^2$. Integration costs $O(1)$ since $Wb/t=c_0$. In either heat trace of (396) the vacuum term to be subtracted is at most $C W b/t$ by the same pressure comparison. Consequently each log trace is at least $\log(1/b)-C$, proving (400). This does not assert that their product is necessary for the joint measurement bound.
+
+**Counting only the momentum transfers.** Let $N_j(p)$ count the reflected-box eigenstates of $H_*$ up to $j$ with momentum number $p$ around the $At$ circle. Put
+$$
+             d_j(k)=\sum_p N_j(p)N_j(p+k),\qquad
+ \widehat\sigma_k=\int_0^1 e^{-2\pi i k s}\sigma^{(sAt)}\,ds .
+$$
+For $k\ne0$ and every integer $j\ge1$,
+$$
+ \|\widehat\sigma_k\|_1
+ \le d_j(k)q_R^2+
+     C B_*^2\sum_{l\ge j}d_{l+1}(k)(1+d_l(k))^2 e^{-l/16}.        \tag{403}
+$$
+Here $q_R$ is the supremum used in (398). Project both Hilbert–Schmidt vectors in the pairing onto transfer number $k$. They have norms at most $q_R$ by Fourier averaging the differences. The compressions in (397) respect this projection in both boxes, since the short translations are parallel to the cuts. More precisely average a lifting family over a finite cyclic subgroup of the compatible translations with the indicated character. On each fixed energy block in either box the projection stabilises at the exact integer by separation of finitely many labels. Increasing the subgroup orders therefore gives the two projected compressions in the weak operator topology, hence also in the heat-weighted Hilbert–Schmidt norm by the heat tails. The approximation argument of (398) on the projected families now uses only the $d_j(k)$ entries in the reflected block. This proves (403), including zero-dimensional images.
+
+In particular there are constants $c,C>0$ depending only on $A,c_0$ such that for all sufficiently large $K$,
+$$
+       \sup_\sigma\sum_{|k|> K}\|\widehat\sigma_k\|_1
+                           \le C B_*^5 e^{-cK}.                    \tag{404}
+$$
+Indeed apply [(68an.278)](LATTICE_MASS_GAP.md#L9030) in the reflected box at length $At$ and comparison length $h=At/2$. Its ground correction in dimensionless units is bounded by
+$$
+ t g(h)\le t h (32t)(wt)P_3(\min(h,32t,wt))\le C_{A,c_0}
+$$
+by (355) at a fixed multiple of $t$. Thus $|p|\le C_{A,c_0}(1+j)$ on the block, after using $E\le E-E_{\min}$ in the subtraction of (68an.278). For large $|k|$ choose $j$ proportional to $|k|$ with a sufficiently small coefficient so that $d_j(k)=0$. The tail in (403) is bounded as in (398), proving (404) by summation. This controls every joint measurement above a threshold of order $1+D(at)$ by (399). The estimate does not bound the number of low-energy pairs of a fixed small nonzero momentum difference.
+
+## Total momentum before the spatial limit
+
+There is a way around the large factor in (400) if one keeps both transverse periods finite. Use (311) with $b_t\to0$. We will choose scales $t$ and write $b=b_t$. Take periods
+$$
+                         t,\quad At,\quad L,\quad L,\qquad L=st
+$$
+with $A$ in a fixed compact subinterval of $(0,\infty)$. The probability below is for the complete Gibbs trace with time $t$. Write $p_i$ for the physical momentum around $At$. For some fixed $v>0$ we have
+$$
+      \log\mathbb E e^{vt|p_i|}
+               \le C_A b^{4/17}(1+b s^2),
+              \qquad 1\le s\le b^{-1}.                            \tag{405}
+$$
+The estimate will follow by reversing (317) with the two short periods exchanged. We first select scales to control the small change in the area in this reversal.
+
+**Choice of scales.** We may retain (401) and the convolution bound before (329a) while requiring
+$$
+     |D(tz)-D(t)|\le C b\log(1/b)
+                     \quad(b^2\le z\le b^{-2}).                    \tag{406}
+$$
+To see this set $d(x)=D(e^x)$ and $J_0(x)=\int_{x_0}^x(f+q^3)$ with the notation of (401), starting far enough out that $q\le1$. The proof of (265) gives
+$$
+        d(y)-d(x)\le C+C[J_0(y)-J_0(x)]\qquad(y\ge x\ge x_0).
+$$
+Indeed restart at the next integer, using the bounded $C_1,C_2,C_3$ for the initial envelopes. The initial rise up to this integer is bounded by (239). The running maximum in the proof starts at the partition function there, so taking its logarithm leaves coefficient one on the initial value. All constants are uniform as in the restart in (301). Thus
+$$
+                 m(x)=\sup_{y\ge x}[d(y)-C J_0(y)]
+$$
+is decreasing and $0\le m(x)+C J_0(x)-d(x)\le C$ for a sufficiently large common $C$. Its total drop up to $Y$ is $O(1+J_0(Y))$ since $d\ge0$.
+
+First select centres $x$ satisfying (401) with $8$ in place of $2$, and write $p=q(x)$, $H=p^{-2}$. We can insist that $q(x)\ge x^{-2/5}$ and that $m$ drops by at most one on $[x-4H,x+4H]$. Indeed the first exclusion costs a finite integral of $q^3$. For the second fix a small tolerance in the strengthened (401), so $p/2\le q(y)\le2p$ on the indicated interval. Count only centres with $x+4H\le Y$. By integration against $-dm$, the integral of $q(x)^3$ on centres with drop greater than one is bounded by
+$$
+                   C\int_{x_0}^Y q(y)\,(-dm(y))+O(1).
+$$
+For each $y$ the centres contributing there have $|x-y|\le C q(y)^{-2}$ and $p\le 2q(y)$. The integral is $o(J_0(Y))$ since $q\to0$ and the total drop is $O(1+J_0(Y))$. Centres lost at the right endpoint cost $O(1)$ since $p^3\le C(1+Y-x)^{-3/2}$ there. As $J_0(Y)\to\infty$, the selection proof of (401) applies with the additional exclusions. Send the tolerance to zero.
+
+On $[x-2H,x+2H]$ we have $C_3(e^y)=O(p)$ by (300) starting at $x-4H$. The oscillation of $d$ is bounded there by the bound on $m$ and $J_0(x+4H)-J_0(x-4H)=O(p)$. Since $(d')_+\le4 C_3(e^y)$, its total variation on this interval is $O(1/p)$. Average over $x'\in[x-H,x+H]$. The mean variation on $[x'-3\log(1/p),x'+3\log(1/p)]$ is $O(p\log(1/p))$. The mean convolution of $\zeta$ with $e^{-|\cdot|/4}$ is $o(p^3)$ by the strengthened (401) and the exponentially small exterior tail. Choose $x'$ with both estimates, by bounding each by three times its mean. Then $t=e^{x'}$ has $b=(1+o(1))p$, satisfies (406), and retains both asserted conditions.
+
+**Reversing the comparison.** For $u,v'$ comparable to $t$ we have
+$$
+            J(u,v',L,L)=D(t)+O_A(b\log(1/b)+b s^2).               \tag{407}
+$$
+Indeed (300) gives $C_3(z)=O_A(b)$ from a fixed small multiple of $t$ up to a fixed large multiple of $L$ by (401). For the upper bound start at a cube of width comparable to $t$ below all lengths. First make the two short periods $u,v'$, then increase the other two together. At width $z$ their combined derivative is at most $2uv'z\,p(\infty,u,v',z)\le C_A b z/t^2$ by the limiting slopes. For the lower bound increase first the smaller short period up to the larger, then both up to $L$. At common width $z$ the derivative is at most $2zL^2 P_3(z)\le C_A bL^2/z^3$. The first step costs $O_A(bs^2)$ by the same bound at the smaller length. For bounded $s$ simply compare with two enclosing cubes. Apply (406) to the cubes in both comparisons. By separate convexity the error in (407) also bounds the two logarithmic derivatives in the short periods by secants. This remains true in the subtraction of (293), which changes the logarithm and either derivative by $uv'L^2P_2(L)=O_A(b/s^2)$.
+
+Set $r=b^{4/17}$ and $\eta=C r$ as in (329). Apply (317) first with multiplier two to $(t,At)$, retaining a fixed $v>0$ below the resulting $\theta$. Apply it again to $(2At,2^{-1-\eta}t)$ with the same multiplier and discard the second momentum weight. By the symmetry of the real unshifted trace, the final pair is $2^{-\eta}(t,At)$ up to order. The change of its log trace costs $O_A(r[b\log(1/b)+b s^2])$ by (407).
+
+For both ground terms the comparison length $h$ is comparable to $r^2 t$. Applying (299) in both lengths $L$ gives
+$$
+ \begin{aligned}
+ p(\infty,h,L,L)&\le P_1(h)+2(h/L)^2P_2(h)+(h/L)^4P_3(h),\\
+ \frac t r g(h)&\le C_A
+       \big(s^2 r^{-7} C_1(h)+r^{-3}C_2(h)+rs^{-2} C_3(h)\big).
+ \end{aligned}
+$$
+On these lengths $C_2(h)+C_3(h)=O_A(b)$ by (401) and (300), starting at logarithmic length $\log t-b^{-2}$. Also $C_1(h)=o_A(r^{-1/2} b^3)$ by integrating over the preceding unit interval in the convolution bound at $t$. Thus $r^{-3}b=b^{5/17}$ and $s^2 r^{-15/2}b^3=s^2 b^{21/17}$. This proves (405).
+
+**All joint measurements on the same box.** Let $S_y$ act around $At$. Write $\psi$ for the normalised heat vector and $\psi_y=(S_y\otimes1)\psi$. Since $t|p_i|\ge 2\pi/A$ for nonzero momentum, (405) yields
+$$
+ \sup_y\|\psi_y-\psi\|^2
+ \le 4\mathbb P_t(p_i\ne0)
+ \le C_A b^{4/17}(1+bs^2) .                                       \tag{408}
+$$
+For the second inequality use the minimum positive increment of the exponential when the right side of (405) is at most one, and the trivial probability bound otherwise. Thus for any joint output on the two complete time faces, including restrictions to any subregions, the trace distance under this translation is at most $C_A b^{2/17}(1+bs^2)^{1/2}$. This follows directly by trace distance of pure states and contractivity. There is no heat-trace factor as in (396).
+
+Consider now $s=b^{-1/2}$. Use the first $L$ direction for $x$ in (384), with $r=L/2$ and spectator lengths $At,L$. As in the proof of (390),
+$$
+       t^4[p(\infty,t,At,L)-p(\infty,\infty,At,L)]
+                          \ge b/(2A^2).
+$$
+Using (299) in (384) therefore gives
+$$
+            J_{(At,L)}^{\rm loc}(L/2)\ge
+                    \log F_x(L)+\frac{1-4b}{4A}.                \tag{409}
+$$
+Moreover $\log F_x(L)\ge D(t)-O_A(1)$ by (407), since the vacuum term is at most $t(At)L^2 P_3(\min(1,A)t)=O_A(1)$. As in (400), (301) at $t$ gives $D(t)\ge\log(1/b)-C$. Thus (391) permits finite outputs whose trace distance from every product tends to one, although (408) controls the change of every joint measurement.
+
+More precisely one may project the first input of $\psi$ onto zero short-circle momentum and normalise. This changes trace distance by $\sqrt{\mathbb P_t(p_i\ne0)}=O_A(b^{2/17})$. Since the heat vector pairs each momentum space with its conjugate, the second input also has zero short-circle momentum. The same finite output channels still have distance at least $1-O_A(b^{2/17})$ from every product. Thus the nonzero momentum transfers can be removed in this geometry, including for collective measurements. The zero momentum part carries the surviving distinction.
+
+**Three momentum components.** Take either of the two spatial sections below at time $t$, and put
+$$
+ \begin{array}{c|c}
+ \text{section}&\delta\\ \hline
+ (At,L,L)&b\log(1/b)+bs^2\\
+ (L,L,L)&b\log(1/b)+bs
+ \end{array}
+ \qquad L=st,\quad 1\le s\le b^{-1}.
+$$
+Let $F$ denote the excitation trace at time $t$ and $\mathbf p$ the three physical momenta. In both cases
+$$
+        |\log F-D(t)|+t\langle H_R\rangle_t=O_A(\delta),
+        \qquad\mathbb P_t(\mathbf p\ne0)=O_A(s\delta),             \tag{410}
+$$
+where $H_R$ now denotes the excitation Hamiltonian of the indicated section. For any spatial coordinate, use the notation of (384) with that coordinate of period $R'$ as $x$, its two spectators denoted by $l$. For $ct\le r\le R'/2$ and fixed $c>0$,
+$$
+       0\le S(\rho)-G_l(r)\le S(\rho)-J_l^{\rm loc}(r)
+                      \le C_{A,c}\delta .                         \tag{411}
+$$
+
+Here are the pressure comparisons. On $(At,L,L)$ use (407). On $(L,L,L)$ use (263) and (406) with time $u$ comparable to $t$, including $t/2$. The lower bound costs $C_3(L)=O(b)$ from $D(L)$. The upper cost from $D(u)$ is $O_A(s^3 C_1(u)+sb+b)=O_A(sb)$ by (311). For $u>L$ in the bounded-ratio range compare with enclosing cubes. To remove any one period from these log masses we need to subtract the corresponding vacuum contribution. For the first section even the shortest-side bound by $P_3$ costs $O_A(bs^2)$ after multiplication by the volume. For the second, removing time costs $O(b)$, and removing a spatial direction costs $O_A(sb)$ by the first line in the proof of (405) at $h=u$. Thus $\log F$ at $t/2$ and $t$ differs from $D(t)$ by $O_A(\delta)$. The time secant bounds the mean excitation energy in (410).
+
+In each spatial direction of length $d$, (68an.278) with comparison length $d/2$ gives $3|p|\le5H_R+4g(d/2)$ in the joint basis. In the first section the shortest-side bound on the subtracted pressure gives $tg(d/2)=O_A(bs^2)$, and in the second it gives $O(b/s)$. Quantisation and summation give (410).
+
+For (411) the upper bound $G_l(r)\le S(\rho)$ follows from (370) and monotonicity of $f$ there, since $f$ equals $S$ on a half circle. For widths strictly smaller than half use (373) and for the open half circle use increasing interior arcs. In detail, normal finite output maps on the generated algebra can be approximated on the heat vector by maps on these arcs. Approximate the square root of their matrix of images of matrix units strongly-star with a common norm bound by Kaplansky density. Use the same unital correction as in (373), which converges strongly to the identity correction. The lower bound for $J_l^{\rm loc}$ follows from (384) at the smallest width $ct$ by monotonicity. The subtracted term $ct^2 l_2 l_3 p(\infty,ct,l_2,l_3)$ costs $O_{A,c}(bs^2)$ in the first case. In the second it costs $O_c(b)$ by (299) applied to both spectator lengths, using $s^2 C_1(ct)=O_c(b)$. Together with the vacuum bounds and (410) this proves (411).
+
+Suppose $s\delta\to0$, for instance $s=o(b^{-1/3})$ in the first case or $s=o(b^{-1/2})$ in the second. Form the projection
+$$
+                P=\mathbf1_{\{\mathbf p=0,\ t H_R\le\sqrt\delta\}} .
+$$
+Then
+$$
+       \operatorname{rank}P=e^{D(t)}(1+O_A(s\delta+\sqrt\delta)),
+       \qquad \left\|\rho-\frac{P}{\operatorname{rank}P}\right\|_1
+                            \le C_A(s\delta+\sqrt\delta).           \tag{412}
+$$
+Indeed the omitted probability is at most $C_A(s\delta+\sqrt\delta)$ by (410), and the retained unnormalised weights are between $e^{-\sqrt\delta}$ and one. These bounds also give the rank assertion. The normalised heat vector is within $O_A((s\delta+\sqrt\delta)^{1/2})$ in norm of the vector corresponding to $P/\sqrt{\operatorname{rank}P}$ by the square root inequality. Hence the latter vector still gives outputs at distance $1-o(1)$ from all products on each strip of (411), by (391) and the divergence of $D(t)$ in (400). This last comparison uses trace distance. The entropy of the growing projection cannot be compared by continuity from trace distance alone.
+
+## Classical labels for the nearly degenerate levels
+
+There is a stronger conclusion than trace distance to a uniform mixture in (412). In the complete face representation of (350) write $d=F(t)$ and $\epsilon=F(t/2)/F(t)-1$. For $\epsilon$ sufficiently small there are disjoint measurable sets $C_1,\ldots,C_k$ of probabilities $m_i$, each invariant modulo null sets under all spatial translations, such that
+$$
+ \begin{aligned}
+   k&=d(1+O(\epsilon)),\qquad 4/5\le d m_i\le 11/10,\\
+   \sum_i|m_i-1/d|+
+     1-\sum_i\mathbb P(X,Y\in C_i)&\le C\epsilon,\\
+   \left\|\sqrt\rho-k^{-1/2}\sum_i
+               |\phi_i\rangle\langle\phi_i|\right\|_2^2
+           &\le C\epsilon,\qquad \phi_i=m_i^{-1/2}\mathbf1_{C_i}.
+ \end{aligned}                                                     \tag{413}
+$$
+Here $X,Y$ are opposite time faces. The constants are numerical. In (410) one has $\epsilon=O_A(\delta)$, so this works whenever $\delta\to0$ without requiring $s\delta\to0$.
+
+**Proof.** Write $K=\sqrt\rho$, let $u_x=K(x,\cdot)$ and use the diagonal defined by the positive spectral expansion of each kernel. Almost surely $\|u_x\|=1$ and $\rho(x,y)=\langle u_x,u_y\rangle$. The operator $D=K/\sqrt d-\rho$ is positive since $\|K\|=1/\sqrt d$. Put $a(x)=D(x,x)$, so $\int a\,d\mu=\epsilon$ and $|D(x,y)|\le\sqrt{a(x)a(y)}$. In particular $K(x,x)=\sqrt d(1+a(x))$.
+
+For $\ell(x)=\int (1-\rho(x,y))K(x,y)^2\,d\mu(y)$,
+$$
+                \int\ell\,d\mu\le\epsilon,\qquad
+                \int |D(x,y)|^2\,d\mu(y)\le a(x)/d .             \tag{414}
+$$
+For the first estimate use $1-z\le z^{-1}-1$ at $z=K(x,y)/\sqrt d>0$. Its right side integrates against the joint law to at most zero since $\sqrt d\langle1,K1\rangle\le1$. The correction $D(x,y)$ costs at most $\epsilon$ by the marginals. The second estimate follows from $D^2\le D/d$.
+
+Use distance $\|u_x-u_y\|$. Fix $\alpha=1/100$ and a sufficiently small numerical $\gamma>0$. Good points have $a(x)+\ell(x)\le\gamma$, so the exceptional mass is $O(\epsilon)$. For any good $x$ the open $\alpha$ ball has measure at least $.99/d$. Indeed its conditional probability under $K(x,y)^2\,d\mu(y)$ is at least $1-2\gamma/\alpha^2$. On this ball the row of $\rho$ has $L^2$ norm at least
+$d^{-1/2}(\sqrt{1-2\gamma/\alpha^2}-\sqrt\gamma)$
+by (414), and $\rho(x,y)\le1$. No two good points have distance in $[2\alpha,1/2]$. Otherwise their two disjoint $\alpha$ balls would give
+$$
+  \int|\rho(x,y)|^2\,d\mu(y)\ge
+           (1-(1/2+\alpha)^2/2)^2\,1.98/d>1/d ,
+$$
+contrary to $\rho^2\le\rho/d$ as operators.
+
+Thus distance less than $2\alpha$ is an equivalence relation on good points. There are finitely many classes by the disjoint balls, and each has mass at most $1.1/d$ by the same squared row bound on a ball of radius $2\alpha$. Discard classes of mass below $.8/d$. Each has at least $.19/d$ of exceptional mass in its chosen $\alpha$ ball, so the total discarded mass is $O(\epsilon)$. The remaining classes are the $C_i$. All distances, the good set and the masses are preserved by translations, since the spectral kernels are invariant under simultaneous translations. The resulting permutation of finitely many positive-mass classes is trivial by strong continuity and connectedness.
+
+The probability of different retained classes is $O(\epsilon)$ by (414) and the separation. On each $C_i^2$, $K/\sqrt d$ lies between $1/2$ and $2$, and
+$$
+       |K^2-d|\le C K^2(1-\rho(x,y))+C d(a(x)+a(y)),
+$$
+where $K^2$ here denotes the pointwise square. Integrate and sum, using $d m_i\le1.1$. This gives $\sum_i|m_i-dm_i^2|=O(\epsilon)$ by the marginals and the disagreement bound. Since $d m_i\ge.8$, the first two assertions of (413) follow. The squared kernel $K(x,y)^2$ therefore differs in $L^1$ by $O(\epsilon)$ from the uniform mixture of the products of the conditional measures on each $C_i$. Take square roots, using nonnegativity of the heat kernel, to prove the last assertion.
+
+## Relative probabilities of the two signs
+
+The measure question in (26) concerns the law of exterior observations after restricting the fillings in the interior. A change confined to the interior, applied to every sample with its original probability, preserves the exterior law exactly. If the change has a density with respect to the original law, its conditional mean on the exterior is one. To obtain a relative probability one has to compare the masses of the two sets of fillings.
+
+Use the positive joint law of the bounded gauge-invariant cell variables in the selected state, constructed in the [selection following (77)](CONTINUUM_BUBBLE.md#L1476) and [before (78)](CONTINUUM_BUBBLE.md#L1514). All the following estimates hold for any of the indicated joint limits. They concern ordinary probabilities. They do not require a pointwise product of sharp loop insertions.
+
+In a cell of admissible side $b$, let $O$ be a bounded real gauge-invariant observable transforming by the determinant under signed permutations of the spacetime coordinates about the centre. Only a reversal of spacetime orientation exchanges the signs in this symmetry group. One choice is the determinant average in (74) of the bounded approximation to the polygon deficit of (30) when admitted. Let $M$ be a collection of gauge-invariant observables invariant under this group. For any Borel condition on $M,|O|$ select the two events $E_+,E_-$ by imposing that condition and $O>0,O<0$, respectively. Write
+$$
+             Y=\mathbf1_{E_+}-\mathbf1_{E_-},\qquad
+             p=\mathbb E Y^2 .
+$$
+The probabilities are $p/2$ each. The estimate is uniform in these conditions and in the depth of the bounded readings. No identification of $O$ with integer charge is used.
+
+Group $2^4$ neighbouring cells into a cube and let $Z_{j,x}$ be the mean of $Y$ over it, where $j$ indexes layers and $x\in\mathbb Z^3$ the transverse positions. Put the cut between layers $-1$ and $0$. Let $\mathcal E$ be the sigma field of the bounded gauge-invariant observations in layers $j<0$ of this joint law. For probability weights $h_x$ of finite support choose a group in layer $n\ge0$ with these weights and a cell in it uniformly, independently of the field. Do not include the chosen position in $\mathcal E$. Denote by $\nu_\pm$ the laws on $\mathcal E$ conditional on the two events at that cell and by $\nu$ the unconditioned exterior law. If $p>0$, then
+$$
+ \int\left|\frac{d\nu_+}{d\nu}-\frac{d\nu_-}{d\nu}\right|^2 d\nu
+                      \le\frac{16}{p(2n+1)}\sum_x h_x^2 .           \tag{415}
+$$
+For a uniform choice among $N^3$ transverse positions and $n\ge N$ the bound is $8/(pN^4)$. For a single group the factor $N^{-3}$ is absent.
+
+Indeed let $Z_j(h)=\sum_x h_x Z_{j,x}$. In any direction let $C_k$ be the matrix of second moments between two layers at separation $k$, on a fixed finite transverse set. For $k\ge1$, $-C_k$ is positive semidefinite by reflection in the middle plane. The groups ensure that this plane is always a cell boundary. This uses the reflection of the whole condition on the readings. Reflection positivity extends from polynomials to bounded measurable functions of finitely many readings by approximation in the two marginal $L^2$ norms. Positivity of the ordinary second moment of a sum over consecutive layers gives $2\sum_{k\ge1}(-C_k)\le C_0$ as quadratic forms, as in (76a). For varying layer coefficients the diagonal forms therefore bound the full second moment with factor two, by applying Cauchy–Schwarz to each $-C_k$. Iterating in the three transverse directions and using $\mathbb E Z_{j,x}^2\le p$ gives
+$$
+            \mathbb E Z_0(h)^2\le8p\sum_x h_x^2 .
+$$
+Put $a_k=-\mathbb E Z_0(h) Z_k(h)$ for $k\ge1$. The matrix $(a_{i+j+1})_{i,j\ge0}$ is positive by reflection at the cut and $(a_{i+j+2})_{i,j\ge0}$ is positive by reflection through the centre of a group layer, also a cell boundary. The two sets of principal minors give $a_{k+1}^2\le a_k a_{k+2}$ for all $k\ge1$. An increase between positive terms would imply geometric growth, contradicting boundedness, and a zero forces all later terms to vanish. Hence $a_k$ is nonincreasing. It follows that
+$$
+       a_{2n+1}\le\frac{\mathbb E Z_0(h)^2}{2(2n+1)}.
+$$
+For every bounded exterior variable $F$, reflection Cauchy–Schwarz gives $|\mathbb E F Z_n(h)|^2\le a_{2n+1}\mathbb E|F|^2$. Pass to the exterior sigma field by density. The density difference in (415) is exactly $2\mathbb E[Z_n(h)\mid\mathcal E]/p$, proving the estimate.
+
+One can replace the mean over a group by a single signed event on that cube. Take $O$ to be the average of the sixteen odd readings and impose any invariant magnitude condition on the group. Use $Z_{j,x}=\mathbf1_{E_+}-\mathbf1_{E_-}$ for the group events and $p$ their combined probability. The same proof applies since it used only the change of sign and the second moment. For a fixed group in layer $n$ it gives
+$$
+         \mathbb E\operatorname{Var}(Z_{n,x}\mid\mathcal E)
+                      \ge p\left(1-\frac4{2n+1}\right).
+$$
+In particular no choice of the centre is needed here. The power $N^{-4}$ in (415) still requires the spatial average.
+
+For either choice let $W>0$ be an exterior density with $\mathbb E W=1$ and $W\in L^2$. Use the selected position as in (415), or take one fixed group. Write $\mathbb P_W$ for the changed probability and $L_\pm=\log(\mathbb P_W(E_\pm)/(p/2))$. With $E=E_+\cup E_-$,
+$$
+ \left|\tanh\frac{L_+-L_-}{2}\right|
+ \le \frac{2\sqrt p\,\|W-1\|_2}{\mathbb P_W(E)}
+                \left(\frac{\sum_x h_x^2}{2n+1}\right)^{1/2}.
+                                                                    \tag{415a}
+$$
+Indeed the numerator in the probability ratio on the left is $|\mathbb E (W-1) Z_n(h)|$ and its denominator is $\mathbb P_W(E)$. Apply the conditional second moment bound. In the fixed group case take a single weight one.
+
+**The part unchanged by reflection.** Return to the single-cell events with $E=E_+\cup E_-$ and take a fixed Wilson list $F$ in a bounded ball beyond the cell. Use a separating coordinate direction as time and let $D$ be the free distance from the cell face to the ball. The conditional Wilson mean denotes the mixed pairing with an indicator divided by its probability. For a single cell, $D\ge b$ sufficiently large and $p>0$,
+$$
+ \begin{aligned}
+ \left|\frac{\mathcal W_\xi(F\mid E_+)+\mathcal W_\xi(F\mid E_-)}2
+                      -\mathcal W_\xi(F)\right|
+       &\le C_F\frac b{D^2}\sqrt{\frac{1-p}{p}},\\
+ \left|\mathcal W_\xi(F\mid E_+)-\mathcal W_\xi(F\mid E_-)\right|
+       &\le C_F\frac{b^2}{D^3\sqrt p}.
+ \end{aligned}                                                     \tag{416}
+$$
+The first line also applies to any reflection-even event invariant under signed coordinate permutations, using its conditional mean on the left.
+
+Indeed put $X=\mathbf1_E-p$. Across the upper face the mixed pairings give vectors $v_X,v_Y$ on the selected reflection space, with norms at most $\sqrt{p(1-p)}$ and $\sqrt p$ by reflection Cauchy–Schwarz and ordinary Cauchy–Schwarz. Both are centred. This construction extends from polynomials of the bounded readings to the indicators by the same norm bounds. The two vectors satisfy (71) since a quarter turn preserves both readings. Therefore (72) gives
+$$
+                    \|Q_\lambda v_X\|\le C b\lambda\sqrt{p(1-p)}.
+$$
+For $Y$ the proof of (76a) gives the stronger bound $\|Q_\lambda v_Y\|\le C(b\lambda)^2\sqrt p$. Indeed the layer sum in (76a) costs at most $C p\sum_x |h_x|^2$ by the proof of (415) with the normalised groups. This bounds the projected norms by reflection in the cut, since pairing against Wilson lists projects onto their reflection space. Taking $h_x=1$ in a cube of $m^3$ positions and summing over $m$ consecutive propagation times gives $c m^7\|Q_\lambda v_Y\|^2\le C p m^3$ when $m b\lambda$ is sufficiently small. For larger $\lambda$ use the norm bound.
+
+Integrate the spectral estimates against the heat and give the centred list half the free distance. Its norm after propagation is at most $C_F/D$ by [clustering](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L139). The two conditional expressions before absolute values are the resulting pairings with $v_X/p$ and $2v_Y/p$, respectively. This proves (416).
+
+The distinction between the two lines persists for positive probabilities. At the two reflected cells let $c_{\alpha\beta}$ be the probability of $E_\alpha$ at the first and $E_\beta$ at the second, using the same orientation at both. Reflection of a transverse coordinate interchanges the signs. Reflection in the separating plane gives
+$$
+ \begin{aligned}
+ 4c_{+-}-p^2 &= \mathbb E[X\,\Theta X]+\mathbb E[Y\,\Theta Y],\\
+ 4c_{++}-p^2 &= \mathbb E[X\,\Theta X]-\mathbb E[Y\,\Theta Y].
+ \end{aligned}                                                     \tag{417}
+$$
+Both terms on the right of the first line are nonnegative. Thus the opposite-sign excess dominates the absolute same-sign excess for nonlinear selections, even after restricting the magnitudes. Summing the two lines leaves the full fluctuation of the occurrence probability. The cancellation in (415) gives no estimate of this term.
+
+**Occurrence and absence with the same observations on one side.** Let $A_+,A_-$ be disjoint events in a time interval of length $s$, interchanged by reflection about its middle plane. Take $s$ an even multiple of $b$, with endpoints on cell boundaries. Write $A=A_+\cup A_-$, $A_0=A^c$, $q=\mathbb P(A)$ and
+$$
+                 \delta=\mathbb P(A\cap(\tau_s A)^c),
+$$
+where $\tau_s$ shifts by one interval in time. Keep fixed all the observed variables in the half-space ending $ns$ before the interval, $n\ge0$ an integer. Let $m_+,m_-,m_0$ be the conditional probabilities and $m=m_++m_-$. Then
+$$
+ \mathbb E[m(1-m)]\ge\delta,\qquad
+ \mathbb E[m_+m_-m_0]\ge\frac{\delta^2}4-\frac{q}{8(2n+1)} .        \tag{418}
+$$
+The product on the left of the second inequality gives the probability of the three specified outcomes in three conditionally independent samples given the same observations, averaged over those observations.
+
+Indeed at $n=0$ reflection Cauchy–Schwarz gives $\mathbb E m^2\le\mathbb P(A\cap\tau_s A)$, by pairing $\mathbf1_A$ against an arbitrary exterior variable of unit $L^2$ norm. Moving the cut away only decreases this squared norm. The one-dimensional argument of (415) for $\mathbf1_{A_+}-\mathbf1_{A_-}$ at spacing $s$ gives $\mathbb E(m_+-m_-)^2\le q/(2(2n+1))$. Now use $4m_+m_-=m^2-(m_+-m_-)^2$ and $\mathbb E[m^2(1-m)]\ge(\mathbb E[m(1-m)])^2$.
+
+**Strict positivity for Wilson observations.** We exhibit events with $\delta>0$ in each selected $SU(2)$ state. First we need a nonzero odd observable. Centre a sufficiently small spatial square $C$ of the [nontriviality theorem](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L891) at zero and use the real fundamental trace for $SU(2)$. For signed coordinate permutations $g$ set
+$$
+             F_x=\sum_g\det(g)\,g(C+x)
+$$
+as a linear combination of Wilson insertions. For arbitrarily small $x$ we obtain a nonzero vector $[\tau_{b/2} F_x]$. To see this, put $v_g=[\tau_{b/2}gC]$. For $b$ large enough to contain the lists as in (74), the second difference in the small-square theorem is $\|(1-T(r))[\tau_r C]\|^2>0$, where $r$ is the side of $C$. Hence $v_1$ has a nonzero positive-energy component by injectivity of the heat operator. On a bounded positive-energy interval time shifts of either sign act by the heat multiplier since all lists have a common positive time margin. The summands before the signs are
+$$
+               \exp\{-E(gx)_0+i\mathbf p\cdot(gx)_{\rm sp}\}\,v_g
+$$
+in the joint spectral representation. The exponents are distinct linear forms in $x$ almost everywhere. Indeed $E>0$ distinguishes the signed time rows. A coincidence for different spatial rows requires $\mathbf p$ in a proper linear subspace. Such a subspace has zero spectral projection at positive energy. A boost normal to a plane through zero containing the subspace moves each momentum through the plane at most once since the derivative of its normal momentum is the positive boosted energy. Integrate in rapidity, then use strong continuity. If the sum vanished on a neighbourhood of zero, take a countable dense subset there and use independence of distinct exponentials in each fibre, by restriction to a generic line. This would force $v_1$ to vanish on every bounded positive-energy interval.
+
+By (75) a fixed finite depth therefore gives a bounded odd observable $O$ with nonzero projected vector. Its average over a group of sixteen cells still has nonzero projection by the multiplier in (76a). Each spatial factor can vanish only on countably many planes, null by the same boost argument. Let $Y$ be the sign of that average, with value zero at zero, so $p=\mathbb E Y^2>0$.
+
+Take translates $Y_i$ on a line at time spacing $d=2kb$ with $k\ge1/p$ an integer. Use the events $A_\pm=\{Y_0=Y_1=\pm1\}$ in the interval of length $s=2d$ centred between these groups. The midpoint and endpoints are cell boundaries. Here $A_0$ means the two signs fail to agree at a nonzero value. With $A_i'$ denoting the event $Y_i=Y_{i+1}\ne0$, put $d_j=\mathbb P(A_0'\cap (A_j')^c)$. Then
+$$
+              q\ge p^2/4,\qquad \delta=d_2\ge q^2/(12p).            \tag{419}
+$$
+Indeed $2q=\mathbb E[Y_0^2Y_1^2]+\mathbb E[Y_0Y_1]\ge p^2-p/(2k)$ by centred reflection positivity and the bound on $a_k$ in (415) at the original group spacing. For $l=\lceil2p/q\rceil$, the probability that $A_0',\ldots,A_{l-1}'$ all occur is at least $q-(l-1)d_1$. On this event the sum of $Y_0,\ldots,Y_l$ has squared magnitude $(l+1)^2$, whereas its second moment is at most $(l+1)p$ by the nonpositive cross terms. Thus $d_1\ge q^2/(4p)$. Finally $d_j$ is half the probability of disagreement and satisfies the triangle inequality. For $j\ge2$ it is nondecreasing by reflection positivity. Indeed for $c_j=q-d_j$ the matrices $(c_{i+l+2})_{i,l\ge0}$ and $(c_{i+l+3})_{i,l\ge0}$ are positive by reflecting the intervals across a common endpoint or the middle of a gap of length $d$. Thus $c_j$ decreases for $j\ge2$ by the log convexity argument of (415). Hence $d_1\le d_2+d_3\le d_2+d_4\le3d_2$.
+
+Consequently the three alternatives have simultaneously positive conditional probabilities on a set of exterior observations of positive measure for sufficiently large $n$. The alternatives concern Wilson observations, and the fixed observations occupy one half-space. For (26) we need the relative masses of fillings differing by one unit of charge with the entire exterior of a ball fixed. Neither that identification nor the dependence of the ratio on $\rho$ follows from (418)–(419).
+
+## Two Wilson squares and the intermediate planes
+
+Fix a sufficiently small spatial square with nontrivial real character in a selected state and take its side as unit. For the connected correlation $G(t,x)$ of parallel copies put
+$$
+ D(t,x)=G(t+2,x)-2G(t+3,x)+G(t+4,x)
+       =\langle S_xv,T(t)v\rangle,\qquad h(t)=D(t,0)\;,
+$$
+where $v$ is the vector in (5). Here spatial inversion preserves the square and (5) gives $h(t)\le C(1+t)^{-4}$. Taking the differences multiplies the energy measure by $(1-e^{-E})^2$ and leaves its positive support unchanged.
+
+Starting with $u_0=T(R)v$ for $R\ge16$, take $N=\lfloor\sqrt R/2\rfloor$ steps of length $\tau=\sqrt R/(2N)$ with $U=T(\tau)$. At step $j$ choose any set $Y_j$ in the spatial ball of radius $R$ with mutual distances at least $L$, where $L\ge1$ is large enough for (5). Let $P_j$ project orthogonally onto any subspace of the span of the vectors $S_xv$ for $x\in Y_j$ and put $u_j=(1-P_j)Uu_{j-1}$. Then
+$$
+ \left|h(2R+\sqrt R)-\|u_N\|^2\right|
+ \le C\min\left(\sqrt R\int_{|x|\le R}|D(R,x)|^2\,d^3x,\,
+                 h(2R)-h(2R+\sqrt R)\right)\;.                    \tag{420}
+$$
+The bound extends to continuous averages. In that case take any positive contraction $P_j$ satisfying
+$$
+ \langle f,P_jf\rangle\le C_0\int_{|x|\le R}
+                     |\langle S_xv,f\rangle|^2\,d^3x\;.
+$$
+Here $C_0$ is fixed and the constant in (420) may depend on $C_0$ and the square.
+
+Indeed for the discrete projections the same bound holds with counting measure on $Y_j$ by the lower Gram bound in (5). In both cases $P_j\le C(1-U^2)$ by (11). For counting measure, the Gram kernel of $(1-T(1))^{1/2}(1-P_\Omega)B\Omega$ in that proof is $O((1+|x|)^{-4})$, so its absolute row sums on $Y_j$ are uniformly bounded. Here $P_\Omega$ projects onto the vacuum.
+
+Write $z=u_0$, $d_j=u_j-U^j z$ and
+$$
+ A=\sum_{j=1}^N\|P_j^{1/2}U^jz\|^2,\qquad
+ B'=\sum_{j=1}^N\|P_j^{1/2}U^{2N-j}z\|^2\;.
+$$
+Since $d_j=(1-P_j)Ud_{j-1}-P_jU^jz$, the contraction $((1-P_j)^{1/2},-P_j^{1/2})$ gives $\|d_j\|^2\le\|(1-P_j)^{1/2}Ud_{j-1}\|^2+\|P_j^{1/2}U^jz\|^2$. Summing yields
+$$
+ \|d_N\|^2+\sum_{j=1}^N\|P_j^{1/2}Ud_{j-1}\|^2\le A\;.
+$$
+Thus $\sum_j\|P_j^{1/2}Uu_{j-1}\|^2\le4A$. In the identity $d_N=-\sum_j U^{N-j}P_j Uu_{j-1}$ pair with $U^Nz$ to bound the left side of (420) by $A+4\sqrt{AB'}$. Using $P_j\le C(1-U^2)$, the resulting bounds on $A$ and $B'$ telescope separately to at most $C(\|z\|^2-\|U^Nz\|^2)$.
+
+For the other bound put $\chi=\mathbf1_{B_{R/2}}*\mathbf1_{B_{R/2}}/|B_{R/2}|$ with balls centred at zero. For $t\ge R+1$, $|\beta|\le2$ and any displacement $y$,
+$$
+ \int\chi(x-y)|\partial_x^\beta D(t,x)|^2\,d^3x
+              \le C\int\chi(x)|D(R,x)|^2\,d^3x\;.
+$$
+Indeed integrate against two copies of the joint spectral measure of $v$. The common Fourier factor $\widehat\chi(p-p')$ is nonnegative. Drop the phase from $y$ and use $|p|^{|\beta|}e^{-(t-R)E}\le C$ by the cone bound. Since $\chi$ is bounded below on $B_{R/2}$, a bounded number of translates covers $B_{R+1}$ with this lower bound. For the discrete sum use also the Sobolev $H^2$ point evaluation bound on disjoint balls of radius $1/3$ about the sites. Thus each summand in $A,B'$ costs at most a constant times the integral in (420), since $\tau\ge1$.
+
+The second bound in (420) persists when each site uses a time difference of an arbitrary local Wilson list. Fix $b\ge1$ and take centred linear combinations $X$ in the ball of radius $b$, normalised by $D_b(X)\le1$ as in (321). For $w_X=[\tau_{4b} X]$ and any unit-separated set $Y$,
+$$
+ \sum_{y\in Y}\sup_X |\langle S_y(1-T(1))w_X,f\rangle|^2
+                \le C_b\langle f,(1-T(1))f\rangle\;.               \tag{421}
+$$
+Thus the sum on the left can replace the integral bounding $P_j$ for this part of the proof.
+
+Indeed the proof of (323) gives $\|[\tau_s OX]\|\le C b/s$ for $s\ge 2b$, uniformly over orientations, by summing the angular orders at low energy and using the high-energy bound following (324). Split each $X$ into its two parities under time reflection and treat each parity separately. Both parts still have $D_b\le1$. For two lists of the same parity the correlation at spatial separation $y$ is even in the time displacement. For $|y|\ge 20b$ its second time derivative is $O_b(|y|^{-4})$ by the argument of (5) in the direction of $y$. Its difference at times $8b,8b+1$ is therefore $O_b(|y|^{-4})$. This bounds the off-diagonal Gram entries of the translates of $(1-T(1))^{1/2}w_X$, with an independent choice of $X$ at each site. The remaining entries are bounded by the norm estimate. Sum the absolute rows and apply duality to $(1-T(1))^{1/2}f$ to get (421).
+
+For exponential decay it suffices to choose the measurements at each large $R$ so that, for some fixed $\delta>0$, $\|u_N\|^2\le(1-\delta)h(2R+\sqrt R)$. Indeed $|D(R,x)|\le h(R)$ by Cauchy–Schwarz. For $R'=2R+\sqrt R$ and $b(R)=R^4 h(R)$ we get $b(R')\le C_\delta R^{-1/2} b(R)^2$. Since $b$ is bounded, iteration gives $b(R_n)\le C\exp(-c2^n)$ from $R_0$ large enough. The product of the ratios $R_{n+1}/(2R_n)$ converges, so monotonicity gives exponential decay of $h$ and hence of $G(t,0)$ by the spectral theorem.
+
+The second term in (420) shows that whenever $h(2R+\sqrt R)/h(2R)$ tends to one, the residual divided by $h(2R)$ also tends to one uniformly in the measurements. Controlling this residual in the Wilson state remains open.
+
+## Colour correlations in the instanton ensemble
+
+We use the regular gauge instantons of [Lenz, Negele and Thies, (1)–(4), (14), (20)](https://arxiv.org/pdf/0708.1687#page=5). In a four-dimensional cube $B$ of volume $V$ take $N$ independent uniform centres $z_i$, half of each sign, with independent Haar colour rotations $R_i$ in $SO(3)$. Take a fixed positive radius or independent radii with any common law on $(0,\infty)$, independent of all the other variables. Write $P$ for this probability. In the basis $-i\sigma_a/2$ the bracket is the cross product. Absorb the coupling into the connection and put
+$$
+ A=\sum_i a_i,\qquad
+ (a_i)_\mu(x)=2R_i\eta^{\pm}_{\mu\nu}
+               \frac{(x-z_i)_\nu}{|x-z_i|^2+\rho_i^2},\qquad
+ S=\frac{1}{2}\int_B\sum_{\mu<\nu}|F_{\mu\nu}(A)|^2\,dx\;.
+$$
+Here $\eta^\pm$ are the two 't Hooft symbols. All fields are written in the frame of a common flat reference connection. Under a change of frame it transforms as a connection and the summands as differences of connections. Thus the curvature $F_i$ of the reference connection plus $a_i$ and the mixed brackets
+$$
+ (C_{ij})_{\mu\nu}=[(a_i)_\mu,(a_j)_\nu]-[(a_i)_\nu,(a_j)_\mu]
+$$
+transform by simultaneous conjugation. Write $\|\cdot\|$ for the $L^2(B)$ norm of two-forms. We have $F(A)=\sum_i F_i+\sum_{i<j} C_{ij}$.
+
+For $d\mu_\beta=Z_\beta^{-1}e^{-\beta S}\,dP$ with $\beta>0$ we obtain the following bound, where $\operatorname{Ent}$ denotes relative entropy and $Z_\beta$ normalises the law.
+$$
+ \beta\,\mathbb E_{\mu_\beta} S+
+       \operatorname{Ent}(\mu_\beta\mid P)
+       =-\log Z_\beta\le C(1+\beta)N\;.                            \tag{422}
+$$
+The constant is independent of the radii and the density. By dilation take $V=N$. We prove that with probability at least $e^{-CN}$ the action is at most $CN$.
+
+Partition the cube into equal cubes of side in $[1,2]$. With probability at least $2^{-N}$ each contains at most 32 centres, since before each draw the full cubes occupy at most half the volume. For the counting argument divide the particles into four independent groups with the same numbers of each sign, leaving at most six particles over. Impose the occupancy bound separately on each group and the remainder.
+
+Cut off each summand smoothly to zero within distance one of its centre, keeping it unchanged beyond distance two. Denote the sum of the cut fields in one group by $L$. Its derivatives of order four are uniformly bounded. Indeed each term costs at most $C(1+|x-z_i|)^{-5}$ and the occupancies are bounded. The lower derivatives through order three are bounded by $CN$. Record their values, including order zero, rounded to integers at the cube centres. There are at most $e^{CN}$ records. The first cube has polynomially many choices and Taylor's formula gives a bounded number at each new cube adjacent to a recorded one. The same formula bounds the $C^1$ distance between fields with the same record by a constant.
+
+Given the separate occupancy bounds, the probability of four identical records is $\sum p_k^4\ge e^{-CN}$, where $p_k$ are the record probabilities. Rotate the four groups respectively by the identity and the three coordinate half turns in colour space. The four matrices sum to zero and these fixed rotations preserve $P$. On the image event the total cut field has bounded $C^1$ norm, including the remainder. This counts sets of positive measure in the original integral without changing its weight.
+
+Restore the cores. In its ball of radius one, each core taken alone has bounded action by the single-instanton formula. In its cutoff annulus all terms are bounded. Each core has bounded $L^2$ norm as a one-form and only boundedly many cores meet at a point. The bracket of two cores has squared integral at most $C(1+\log_+(1/|z_i-z_j|))$ when they meet. Indeed integrate $|x-z_i|^{-2}|x-z_j|^{-2}$ within distance two of both centres, splitting at twice their separation. Consequently $S\le C(N+H)$ on the image event, where $H$ sums these positive logarithms over pairs.
+
+On the occupancy event $\mathcal B$ for the groups, $\mathbb E_P[\mathbf1_{\mathcal B}e^{cH}]\le e^{CN}$ for a numerical $c>0$. Given the cube assignments, join particles in the same or neighbouring cubes. The degree is bounded, so a greedy colouring partitions the edges into boundedly many matchings. Apply Hölder across matchings and independence within each, using local integrability of $|z|^{-1}$ in four dimensions. Thus imposing $H\le C'N$ with $C'$ large leaves at least half the probability of the image event. This proves (422).
+
+Write $\mathcal C=\sum_{i<j} C_{ij}$. At fixed $\beta$ and for bounded radii in units of the mean spacing, as $N\to\infty$,
+$$
+ \mathbb E_{\mu_\beta}\|\mathcal C\|^2
+ \le \frac{C_\beta}{\log^2 N}\,
+       \mathbb E_{\mu_\beta}\sum_{i<j}\|C_{ij}\|^2\;.                \tag{423}
+$$
+Under $P$ the two expectations are equal since a rotation occurring just once has mean zero. Each is $O(N^2)$ since $\mathbb E_P|a_i(x)|^2\le C N^{-1/2}$ by integrating the inverse squared distance and the particles are independent. The diagonal sum is at least $cN^2$ for every placement. Indeed in units $V=N$, for each pair take points at distance comparable to $N^{1/4}$ from both centres, occupying at least a fixed fraction of the volume. Each colour map there is a multiple of an isometry on the orthogonal complement of its radial direction, with multiplier comparable to $N^{-1/4}$. The mixed bracket of two such unit maps is bounded away from zero by compactness. If their kernels differ, evaluate on a vector in the first kernel and vary the second argument. For equal kernels the bracket on the common three-space is, up to isometries, $(\operatorname{tr}(O)I-O^t)(u\times v)$ for an orthogonal $O$, which cannot vanish identically.
+
+To bound the sum before squaring, let $M$ count the particles in cubes with occupancy exceeding $N^{1/4}$. Under $\mu_\beta$ the probability of $M>K_\beta N/\log N$ is at most $e^{-N}$ for $K_\beta$ large. Indeed under $P$ take a union over at most $2^N$ subsets of at most $N^{3/4}$ cubes. Each union has relative volume at most $16N^{-1/4}$, so a further union over the particle labels gives the claim by (422). The corresponding $M$ individual curvatures cost at most $CM$ in $L^2$. For the other particles, the norm of $F_i$ on a cube at distance $r$ is at most $C(1+r)^{-4}$ by (5) of Lenz, Negele and Thies and the bounded single-instanton action. Summing on each cube costs at most $CN^{1/4}\log N$, hence $CN^{3/4}\log N$ in $L^2(B)$. Apply (422) to $\mathcal C=F(A)-\sum_i F_i$ to conclude. Thus the off-diagonal terms cancel a fraction tending to one of the diagonal sum.
+
+### Two separated squares
+
+In units of density one write $L=N^{1/4}$ and $B=L[-1/2,1/2]^4$. Take fundamental Wilson squares of side $a$ in the $12$-plane at $Lu$ and $Lv$, where $u$ is uniform on $[-1/4,1/4]^4$ independently of the field and $v=u+\delta e_0$. Call their half traces $W,W'$. Include the common translation in the expectations and put
+$$
+ \mathcal R(Q)=\frac{\mathbb E_Q[WW']}{\mathbb E_Q[W]\,\mathbb E_Q[W']}-1\;.
+$$
+This connected correlation divided by the two means is unchanged by multiplicative loop normalisations. For bounded radii, sufficiently small fixed $\delta>0$ and then sufficiently small fixed $a>0$, at each $\beta>0$,
+$$
+ \liminf_{L\to\infty}\mathcal R(P)\ge1,\qquad
+ |\mathcal R(\mu_\beta)|\le C(1+\beta^{-1})a^4\;.                   \tag{424}
+$$
+In the second estimate take $a$ small enough that the means are at least $1/2$. The constant is independent of the separation for $\delta<1/8$. Under $P$ both raw means tend to zero at fixed $a$, so (424) compares the normalised correlations.
+
+Indeed the distance of a square holonomy from the identity is bounded by the integral of $|F_{12}|$ over the square, by varying one side from zero to $a$ and integrating the conjugated curvature. Thus $1-W\le(a^2/8)\int_{\rm square}|F_{12}|^2$ by Cauchy–Schwarz. Averaging in $u$ costs at most $Ca^4 S/V$. Apply (422) and $|W'|\le1$.
+
+For the independent colours we retain the oscillations in both traces. Write $X_\mu=A_\mu(Lu)/L$ for $\mu=1,2$, and $n_\mu=X_\mu/|X_\mu|$. On each side integrate the component along the positive coordinate direction, subtracting its value at the centre before integrating. Call the resulting three-vectors $Z_1^-,Z_1^+,Z_2^-,Z_2^+$ for the bottom, top, left and right sides. Use $X,Z$ collectively at one or both centres. All comparisons use the common flat frame.
+
+In this calculation cut each summand smoothly to zero within distance $L^{-1/4}$, restoring it beyond $2L^{-1/4}$. The probability of changing either trace is $O(L^{-3/4})$ by the volume of the tubes. Add to the field on and inside each square an independent constant Gaussian pair of covariance $L^{-1}I$. This costs $O(L^{-1/2})$ in mean in the traces by variation of the connection and unitarity. It smooths $X$ with covariance $L^{-3}I$ and leaves $Z$ unchanged.
+
+At fixed centres the limiting covariance $\Sigma$ of $X$ is the second moment of the unit-cube kernels of radius zero over a uniform centre, Haar rotation and equal weights on the two signs. Indeed each particle contributes $L^{-2}$ times the kernel with scaled radius $\rho_i/L$. Convergence in $L^2$ of the kernels follows from the integrable square of the inverse distance. For positive definiteness, in a vanishing linear combination approach one pole along the time axis and multiply by its distance. The two surviving vectors are a common Haar rotation of a fixed orthogonal pair of equal nonzero length. Taking the mean square forces both coefficients to vanish. Repeat at the other pole. For fixed $\delta$ the bounds are uniform on the indicated compact set of centres.
+
+Define $f_L(x,t)\,dx=\mathbb E_P[e^{it\cdot Z}\mathbf1_{\{X\in dx\}}]$ at fixed centres and write $\operatorname{Cov}(Z)=K\log L+O_\delta(a^4(1+|\log a|))$. For one or two squares and bounded $t$ we claim
+$$
+ e^{\langle t,Kt\rangle\log L/2} f_L(x,t)
+ =\gamma_\Sigma(x)+O_\delta\big((a^2+o_L(1))e^{-c|x|}\big)\;,       \tag{424a}
+$$
+also after one $x$ derivative, where $\gamma_\Sigma$ is the Gaussian density. The conditional Fourier transform here is continuous in $x,t$ by the Gaussian smoothing, so the estimate also applies with $t$ depending on the directions of $x$.
+
+To compute $K$, at distances $r>2a$ expand each side integral to first order. The leading term is $\pm a^2/2$ times the derivative of that field component in the other direction of the square, with error $O(a^3/r^3)$. Above a fixed radius larger than the radii bound, setting the profile radius to zero in the derivative costs $O(r^{-4})$. The derivative of $x/|x|^2$ is $r^{-2}M$ with $M=I-2nn^t$, $n=x/r$. Its squared radial integral gives $\log L$. The two centres have zero cross coefficient since they are separated by $\delta L$. On the differences $Y_1=Z_1^--Z_1^+$, $Y_2=Z_2^+-Z_2^-$ the coefficient is
+$$
+ K_Y=\frac{4\pi^2a^4}{9}
+       \begin{pmatrix}5&1\\1&5\end{pmatrix}\otimes I_3\;.          \tag{424b}
+$$
+Indeed spherical averaging gives $\mathbb E M_{ik}M_{jl}=(\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk})/6$. Contract $-M_{\cdot 2},M_{\cdot 1}$ with the rows $\eta_{1\cdot},\eta_{2\cdot}$. Their mean squared norms are $5/6$ and their mean inner product $1/6$. Multiply by $4a^4$, sphere area $2\pi^2$ and the Haar factor $1/3$.
+
+Within $2a$ of a centre the integrals of the second and third powers of a single contribution to $Z$ are $O(a^4)$ by Jensen along the sides and integration of $r^{-2},r^{-3}$ in four dimensions. Outside use $Ca^2/r^2$. This proves the covariance error above, including the cross integral bounded by $C_\delta a^4$. It gives also $\operatorname{Cov}(X,Z)=O_\delta(a^2)$ by integrating the additional kernel $C/(Lr)$, and the sums of third absolute moments of the individual contributions to $X,Z$ are $O(L^{-2}),O(a^4)$ respectively.
+
+For $w=\xi-i\lambda$ with $|\lambda|\le1$, $|\xi|\le L^{7/4}$, independence gives
+$$
+ \log\mathbb E_P e^{iw\cdot X+it\cdot Z}
+ =-\tfrac12\mathbb E_P(w\cdot X+t\cdot Z)^2
+ +O\left(a^4+\frac{(1+|\xi|)^3}{L^2}
+          +\frac{(1+|\xi|^2+\log L)^2}{L^4}\right).
+$$
+Indeed the imaginary part of the phase per particle is $O(L^{-3/4})$. Use the third moment bound in Taylor's formula. The squared errors in taking logarithms sum to the last term by centring and the individual second moments. After restoring the prefactor in (424a), the real part of the logarithm is at most $C_\delta-c_\delta|\xi|^2$. The remaining Fourier tail, even with one derivative, is negligible by the Gaussian factor $e^{-|\xi|^2/(2L^3)}$ and the bounded exponential moment of $\lambda\cdot X$. Inverting the transform of the measure weighted by $e^{\lambda\cdot X}$ proves (424a). Indeed the difference of the corrected exponent and the Gaussian exponent on the inner region is bounded by $C_\delta(a^2+o_L(1))(1+|\xi|)^4$, which integrates against the Gaussian bound. Choose $\lambda$ along $x$.
+
+We next justify replacing each side by the rotation about $n_\mu$ through the signed angle
+$$
+             aL|X_\mu|+n_\mu\cdot Z_\mu^\pm
+$$
+with the sign of traversal applied to the whole expression. Except on a set of probability $O_\delta(L^{-1/4}\log L)$ all $|X_\mu|\ge L^{-1/8}$ and the total variations of the field along the sides and the segments from the centres to their endpoints are bounded by $L^{1/8}$. Use (424a) at zero and the bound $C\log L$ on the second moment of a field derivative, obtained by integrating the square of $C(r+L^{-1/4})^{-2}$. On this event the unit direction along a side differs from $n_\mu$ by $O(L^{-3/4})$ with variation of the same order. Rotate to this direction by a smooth local choice of frame near the identity. The endpoint rotations and the integrated derivative of the frame cost $O(L^{-3/4})$ in the closed trace by unitarity. Replacing the magnitude by its projection onto $n_\mu$ costs $O(L^{1/4}/L^{7/8})$. Thus the total error in either moment is $O_\delta(L^{-1/5})$.
+
+Expand each rotation with the projections $(I+s n_\mu\cdot\sigma)/2$, $s=\pm1$. Terms with different signs on opposite sides contain $e^{\pm iaL|X_\mu|}$. Their expectation costs $O_\delta((aL)^{-1})$ by one radial integration by parts using (424a). The coefficients of $Z$ depend only on directions, so the derivative does not act on them. With matching signs $s,t$ on the two pairs of sides the half trace of the four projections is $(1+st c)^2/8$, where $c=n_1\cdot n_2$. The remaining phase is $\pm(s n_1\cdot Y_1+t n_2\cdot Y_2)/2$. Thus by (424b) the angular weight after summing signs is
+$$
+ H_\ell(c)=\frac14\sum_{\epsilon=\pm1}(1+\epsilon c)^2
+                   e^{-\ell(5+\epsilon c)},\qquad
+ \ell=\frac{\pi^2}{9}a^4\log L\;.
+$$
+Put $h_\ell=\int_{-1}^1H_\ell(c)\,dc\asymp e^{-4\ell}(1+\ell)^{-3}$. For $k=1,2$ the moment of the product of the $k$ traces at distinct centres equals the Gaussian expectation of the product of these angular weights, up to
+$$
+ C_\delta(a^2+o_L(1))h_\ell^k+O_\delta(L^{-1/5}+(aL)^{-1})\;.
+$$
+Indeed the absolute error in (424a) integrates in the radial variables at bounded cost, leaving independent surface measures in the error bound. The last two errors are $o(h_\ell^2)$ for fixed $a$ with $8\pi^2a^4/9<1/5$.
+
+Each Gaussian expectation of $H_\ell$ is comparable to $h_\ell$ uniformly in the central region, by the upper and lower bounds on its angular density. We show that by taking $\delta$ small enough, the Gaussian joint mean exceeds any prescribed multiple of $h_\ell^2$ for all sufficiently large $L$. Put $d=\delta\sqrt{\log(1/\delta)}$. For the limiting Gaussian pair the covariance of $(X(u), (X(v)-X(u))/d)$ is bounded above and below uniformly as $\delta\downarrow0$. Indeed the calculation of (424b) with the same column $M_{\cdot 0}$ in both rows gives the covariance of the increment as $(20\pi^2/9)d^2 I_6+O(\delta^2)$. Use Taylor's formula outside distance $2\delta$ with error $O(\delta^2/r^3)$ and integrate the squared kernels inside. The cross covariance with $X(u)$ is $O(\delta)$ by integration of $C\delta/r^3$ outside.
+
+Consequently the joint density is at least $c_0 d^{-6}$ for $1\le|X_\mu(u)|\le2$ and $|X(v)-X(u)|\le d$. The measures $H_\ell(c)\,dc/h_\ell$ converge to equal atoms at $\pm1$. Restrict both angle cosines to $1-c\le(d/100)^2$, the first directions at the two points to within $d/100$ and the corresponding radii to within $d/100$. The two radial restrictions cost a factor $d^2$ and the directional restriction another $d^2$. These choices lie in the stated density bound and give at least $c_1 d^{-2} h_\ell^2$. Choose $\delta$ small, then $a$ small to absorb the errors in the moments. The estimates are uniform in $u$, giving (424).
+
+If $aL\to\infty$ and $a^4\log L\to0$, the unnormalised connected correlation under $P$ itself stays bounded below for small fixed $\delta$. Indeed $H_0(c)=(1+c^2)/2$ is the average of the half trace of the group commutator over two independent uniform rotation angles. Its Gaussian variance is positive by nondegeneracy, and the two angle cosines converge jointly in law to identical copies as $\delta\downarrow0$. Bounded convergence gives the claim. The upper bound under $\mu_\beta$ still tends to zero.
+
+### Comparison with the continuum state
+
+Let $a=u_{\rm ref}L_0^{-q}$ now denote the side in the [small-square theorem](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L891), writing $u_{\rm ref}$ for the reference length and $L_0$ for the blocking factor. For $q$ sufficiently large and at the same separations $t=\delta L\gg a(\log q)^{80}$ the selected continuum state satisfies
+$$
+       0\le G_q(t,0)\le C a^2(\log q)^{160}/t^2\;.                  \tag{425}
+$$
+Indeed the bound on the centred square vector in the [proof of (22)](CONTINUUM_BUBBLE.md#L394) is $C d_q/t$ at time $t/2$, with $d_q\asymp a(\log q)^{80}$. Its squared norm is the connected correlation. The one-square mean tends to one as $q\to\infty$, so the same bound up to a constant holds for the ratio in (424). Thus the persistent relative correlation of the independent colours is absent. This estimate uses no decomposition of the Wilson state into instantons.
+
+There is a quantitative obstruction to a direct change of probability. Restore arbitrary density $N/V$. For $a$ sufficiently small compared with the box width, suppose a probability $Q$ on the collective coordinates reproduces the one-square mean and the connected correlation at time $2a$ of the selected state using the fundamental traces times a common factor $b_q$, with the same translation average as above. Then
+$$
+  \frac{\operatorname{Ent}(Q\mid\mu_\beta)}{V}
+       \ge \frac{c\beta}{a^4 q^2}-C(1+\beta)\frac NV\;.            \tag{426}
+$$
+Indeed if either raw mean is below $1/2$, the square bound in (424) already gives $\mathbb E_Q S/V\ge c/a^4$. Otherwise $|b_q|$ stays bounded since the continuum one-square mean tends to one. By convexity and the [small-square limits](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L898) the connected correlation at $2a$ is at least $c/q^2$ in every selected state. Applying the same square bound to the covariance gives $\mathbb E_Q S/V\ge c/(a^4q^2)$. Now use $\operatorname{Ent}(Q\mid\mu_\beta)=\operatorname{Ent}(Q\mid P)+\beta\mathbb E_Q S+\log Z_\beta$ and (422).
+
+Consequently fixed density and bounded relative entropy per volume cannot reproduce the Wilson correlations at all small scales, even with shrinking radii. The estimate (424) gives no decrease with distance in the weighted ensemble. How the colour correlations in (423) interact with the remaining quantum fluctuations in the selected state is open.
+
+### Cost of a coherent two-loop signal
+
+For (424) put $Y=W/\mathbb E W-1$, $Y'=W'/\mathbb E W'-1$ with the two means including the common translation. Put $J$ equal to the average of $YY'$ over this translation at fixed field. For large $L$,
+$$
+ P(J>1/4)\ge c h_\ell^2,\qquad
+ \mu_\beta(|J|>1/4)\le \exp(-c\beta V/a^4)\;.                      \tag{427}
+$$
+The first bound follows from $\mathbb E_P J\ge1/2$ and $|J|\le C/h_\ell^2$ for large $L$. Under $\mu_\beta$ the square bound gives $|J|\le C a^4(S/V+1+\beta^{-1})$. On the indicated event $S\ge c V/a^4$ for small $a$, so use (422).
+
+There is also an exponential cost in the positive law of the [bounded Wilson measurements](CONTINUUM_BUBBLE.md#L1514) in a selected state. Take the same square of sufficiently high fixed level $q$ in cells of a fixed compatible width $b$ and take the depth $j$ large enough depending on $q$. For $m$ translated pairs on the grid of step $2b$, use $Y=H_j/\mathbb E H_j-1$ at each end, where $H_j$ approximates the fundamental loop. For a common nonzero grid displacement and distinct starting points,
+$$
+ \mathbb P_{\xi,j}\left(\left|\frac1m\sum_{i=1}^m Y_iY'_i\right|>1/4\right)
+                   \le 2e^{-c_{q,j}m}\;.                            \tag{428}
+$$
+The same argument bounds averages over a common shift of the grid under any coupling of the shifted laws, by convexity of the exponential. In particular one may tile the central region by $m\asymp_b V$ grid cubes and average the offset inside a cube by finite quadratures and weak limits. Rounding the displacement to a grid step and the region to whole cubes preserves (427), since the estimates there are uniform for $\delta$ in a sufficiently small neighbourhood and the starting points in the central region.
+
+Indeed the absolute mixed moment of $k$ distinct $Y$ is at most $\epsilon^k$ with $\epsilon<1/8$. The same bound holds for the sharp insertions normalised by their mean and centred. To see this, the [reflected product for $G_1$](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1061) gives cost $o_q(1)$ per copy of the deficit. Subdivide the $b$-cell as in (159) and use the same interior placement in each cell, with the step $2b$ preserving the reflection parity. The [mixed estimate preceding (81)](CONTINUUM_BUBBLE.md#L1540) preserves this cost in the selected state and replacing the insertion by $H_j$ adds at most $C_q\eta_q^j$ per factor by (74). Centring at the mean costs at most another copy of this bound before division by the mean, which tends to one in the indicated order.
+
+For a matching of $n$ disjoint pairs we obtain
+$$
+ \mathbb E_{\xi,j}\exp\left(s\sum_{i=1}^n Y_iY'_i\right)
+        \le \exp\big(n(|s|\epsilon^2+C_{q,j}s^2)\big)
+$$
+for sufficiently small $|s|$. Indeed use boundedness to replace each exponential by $1+sY_iY'_i$ at multiplicative cost $e^{C_{q,j}s^2}$, then expand. The pairs are a union of two matchings by alternating along each chain of translates. Cauchy–Schwarz and a fixed small $s$ of either sign give (428). Only the multilinear bound applies directly to the sharp insertions. The constant $C_{q,j}$ uses the fourth power of the uniform bound on $Y$, which can grow with $j$.
+
+In particular a signal above this fixed threshold contributes at most $C_{q,j}e^{-c_{q,j}m}$ to the averaged pair expectation in (428). The event controls coherence at fixed amplitude. It does not control an amplitude tending to zero with separation.
+
+For the sharp Wilson insertions one can compare the two ensemble laws and the continuum functional without taking a depth limit. Keep the normalisation $Y=W/\mathbb E W-1$ and its primed version, now using the mean averaged over positions and labels within each of the two families of squares. In the selected state use $\mathcal W_\xi$ in place of $\mathbb E$. Put $m\asymp_{q,\delta} L$ pairs at displacement $\delta L e_0$. Choose the first times in $m$ disjoint intervals of width $b$ separated by gaps $2b$ inside $[-\delta L/4,\delta L/4]$, with $b$ a fixed sufficiently large cell width. Average independently over the first position of each pair, uniformly on its interval times the central spatial cube of side $L/2$. Include this averaging in each functional $Q$ and form
+$$
+ \mathcal Z_Q(s)=Q\left(\prod_{i=1}^m(1+sY_iY'_i)\right)\;.
+$$
+For $s=c_\delta h_\ell^4$ with $c_\delta>0$ sufficiently small, $a$ sufficiently small as in (424) and $L$ large,
+$$
+ \log \mathcal Z_P(s)\ge ms/2,\qquad
+ \log \mathcal Z_{\mu_\beta}(s)\le ms/8,\qquad
+ |\mathcal Z_{\mathcal W_\xi}(s)|\le e^{ms/8}\;.                             \tag{429}
+$$
+Here $ms\to\infty$ since $16\pi^2a^4/9<1$. Under $P$ the average over $i$ of $\mathbb E_P[Y_iY'_i]$ is at least $3/4$ by the bounds proving (424), which are uniform over this region. Each product has modulus at most $C_\delta h_\ell^{-2}$. Apply Jensen to the logarithm and use $\log(1+x)\ge x-x^2$ for $|x|\le1/2$.
+
+Under $\mu_\beta$ the two pooled means differ from one by at most $C_\delta a^4(1+\beta^{-1})$, since the sampling regions together have volume comparable to $V$. At fixed field the sum of the placement averages of $|Y_iY'_i|$ is at most $C_\delta ma^4(1+\beta^{-1}+S/V)$ by the square bound. Independence of the placements therefore gives the second estimate for small $a$ using
+$$
+ \log\mathbb E_{\mu_\beta}e^{rS}
+   =\int_{\beta-r}^\beta\mathbb E_{\mu_t}S\,dt
+   \le C r(1+\beta^{-1})V\;,
+$$
+from (422) for $r=C_\delta msa^4/V\le\beta/2$.
+
+In the selected state all the loop times are separated by at least $2b$. By the $G_1$ interval bound in the proof of (20) and convergence of the single mean to one, the centred normalised insertion in its time interval has norm at most $\epsilon_q=o_q(1)$ uniformly in position. By [interval composition](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1144) the term from any $k$ pairs costs at most $\epsilon_q^{2k}$. Summation proves (429). This uses the sharp correlations only at disjoint placements.
+
+### Isolating the mixed brackets at fixed coupling
+
+Retain all interactions between individual curvatures by taking $\widehat\mu_\beta$ with density proportional to $\exp(-\beta\|\sum_iF_i\|^2/2)$ relative to $P$. Thus only $\mathcal C$ has been deleted from the curvature in the action. The Wilson loops in both laws are evaluated in the full superposition. Suppose the radii are at most $\rho_*\le C$ and $0<\beta\le\beta_0$. If
+$$
+     \epsilon=\beta\rho_*^4(1+\log(L/\rho_*))^2,\qquad
+                         \epsilon\log L\le C_0\;,                  \tag{430}
+$$
+the lower bound in (424) holds also for $\widehat\mu_\beta$, with $a$ taken sufficiently small depending on $\delta,\beta_0,C_0$ and the radius bound. In particular for any fixed $\beta>0$ we can take $\rho_*\le C(\log L)^{-3/4}$ and a fixed small square. The comparison concerns the normalised correlation since the individual means under $\widehat\mu_\beta$ tend to zero. For $aL\to\infty$, $a^4\log L\to0$ the lower bound for the raw covariance after (424) also persists. This last comparison gives suppression of the raw covariance by the mixed brackets when $a^4/\beta\to0$, including fixed bounded radii with $\beta=(\log L)^{-3}$.
+
+First include the individual weights $\exp(-\beta\|F_i\|^2/2)$ in the independent one-particle probabilities $P_i$. Their densities relative to the original ones are bounded. They differ from one by $O_{\beta_0}(L^{-1})$ outside a boundary layer of width $L^{1/4}$, since the omitted action at boundary distance $r$ costs $C\min(1,\rho_*^4/r^4)$ and the whole-space action is constant. Thus the proof of (424a) for independent particles still applies. The boundary layer contributes $o(1)$ to the covariance of $X$ and $O(a^4)$ to that of $Z$ since its distance from the squares is of order $L$.
+
+For $V_{ij}=\beta\langle F_i,F_j\rangle$ we have
+$$
+   \sup_{z_i,R_i,\,0<\rho_i\le\rho_*}\int |V_{ij}|\,dP_j\le C\epsilon/N,
+   \qquad \sum_{i,j\in I,\ i<j}V_{ij}\ge-C\beta |I|\;.
+$$
+For any $i\ne j$ the first bound uses $\int_B|F_i|\le C\rho_*^2(1+\log(L/\rho_*))$ twice, integrating also over the second centre. The second follows by completing the square on any subset $I$.
+
+For $k=|I|\ge2$ let $c_I$ be the sum over connected graphs on $I$ of the products of $e^{-V_{ij}}-1$ on their edges. Then
+$$
+       |c_I|\le C^k\sum_{T\ {\rm tree\ on}\ I}
+                                  \prod_{ij\in T}|V_{ij}|\;.
+$$
+Indeed order edges by increasing $V_{ij}$ with fixed tie breaking. Group the graphs by the tree obtained by adding edges in order unless they close a cycle. For a given tree the optional edges are those later than every edge of the tree path joining their endpoints. Their sum supplies the exponential of minus the sum of their potentials. Within each component of the negative tree edges every nonnegative edge is optional. The sum of optional potentials there is at least the sum of all potentials on the component. Optional edges between components are nonnegative. Apply the second bound above and $|V_{ij}|\le C\beta$.
+
+For the smoothed variables of (424a), keeping the potentials unchanged, write $y_i=w\cdot X_i+t\cdot Z_i$ for the contribution of particle $i$, $m_i=\mathbb E_{P_i}e^{iy_i}$ and
+$$
+ b_I(y)=\int c_I\prod_{i\in I}\frac{e^{iy_i}}{m_i}\,\prod_{i\in I}dP_i\;.
+$$
+For the inner Fourier region of (424a) put $D=1+|\xi|^2+a^4\log L$. We have $|1-m_i|\le CD/N=o(1)$ by centring and the second moments. Uniformly in the label $i$,
+$$
+ \sum_{I\ni i,\,|I|\ge2}2^{|I|}|b_I(y)|\le C\epsilon,\qquad
+ \sum_{|I|\ge2}2^{|I|}|b_I(y)-b_I(0)|\le C\epsilon D\;.             \tag{431}
+$$
+Indeed each tree integrates from its leaves at cost $(C\epsilon/N)^{k-1}$. For the first sum there are at most $\binom{N-1}{k-1}k^{k-2}$ choices. In the difference, simultaneous colour rotation makes the linear term in $\sum_{i\in I}y_i$ integrate to zero against $c_I$. The absolute Taylor remainder including the change of the denominators is at most $C^k\sum_{j\in I}(|y_j|^2+D/N)$ since $|\Im y_j|\le C L^{-3/4}$. Root the tree at $j$ and integrate that particle last at cost $CD/N$, then sum over $j$. Both series converge for $L$ large by (430).
+
+For a label set $J$ let $Z_J(b)$ sum the products of $b_I$ over disjoint families of subsets of $J$ of size at least two, including the empty family. For the full label set the interaction multiplies the independent characteristic function by $Z_J(b(y))/Z_J(b(0))$, by expansion in connected components. Interpolate linearly between $b(0)$ and $b(y)$. At every point $|Z_{J\setminus\{i\}}/Z_J|\le2$ by induction. Indeed separate the sets containing $i$ and divide by $Z_{J\setminus\{i\}}$. The difference from one is bounded by the first sum in (431). Differentiating $\log Z_J$ along the interpolation now costs at most the second sum in (431), by removing one set and bounding the ratio by $2^{|I|}$.
+
+The change in the logarithm of the characteristic function is therefore at most $C\epsilon D$. This is absorbed in (424a) since $\epsilon\to0$ and $\epsilon a^4\log L\le C_0 a^4$. The outer Fourier estimate only uses the independent Gaussian smoothing and the exponential moment at $\xi=t=0$. The cutoff probability and derivative estimate used after (424b) persist as well. For a nonnegative one-particle function the component containing its label costs at most a constant times its $P_i$ mean, by the rooted tree estimate and the ratio bound, allowing a singleton with $c_{\{i\}}=1$. For the squared derivative of the field, terms in different components vanish by separate simultaneous rotations. Within a component use $|\sum_{i\in I}d_i|^2\le |I|\sum_{i\in I}|d_i|^2$ for the individual derivatives and absorb the extra factor in the convergent tree sum. Thus (424a) and the subsequent moment estimates hold for $\widehat\mu_\beta$. The lower bounds in (427) and (429) persist with $P$ replaced by $\widehat\mu_\beta$ at fixed $\beta$ under (430).
+
+### A measurement of the relative colour directions
+
+For a pair of adjoint loops the correlation persists in the model without the mixed brackets even before normalisation at fixed loop size. Keep the geometry there and fix $\beta>0$. Write $W_{\rm ad}$ for the adjoint trace divided by three, and use a prime at $v$. For $Q=P$ or $Q=\widehat\mu_\beta$ under (430), sufficiently small fixed $\delta>0$ and then sufficiently small fixed $a>0$,
+$$
+ \liminf_{L\to\infty}\operatorname{Cov}_Q(W_{\rm ad},W'_{\rm ad})\ge c_0,\qquad
+ \liminf_{L\to\infty}
+ \frac{\operatorname{Cov}_Q(W,W'_{\rm ad})}{\mathbb E_Q W}\ge c_0 \;. \tag{432}
+$$
+Here $c_0>0$ is independent of $a$ and the lower bounds hold also for fixed starting positions in the central region. In the full action law, after the common translation average, both quantities are bounded in modulus by $C(1+\beta^{-1})a^4$ by the square bound of (424) and $1-W_{\rm ad}\le(8/3)(1-W)$. In the selected continuum state both are bounded by $C a^2(\log q)^{160}/t^2$ at the separations of (425), by reflection Cauchy–Schwarz applied to the two characters separately.
+
+To see which term is measured, use the adjoint rotations in the proof of (424). Their weights are $-1,0,1$. Unequal weights on opposite sides cost $O_\delta((aL)^{-1})$ by the same radial integration. For matching weights $s,t$ on the pairs of sides the phase is now $s n_1\cdot Y_1+t n_2\cdot Y_2$ up to sign. By (424b) the factor is $e^{-\ell(10s^2+10t^2+4st c)}$, at most $e^{-10\ell}$ for a nonzero pair. For zero weight the two projections are $n_i n_i^t$. The normalised trace of their alternating product is
+$$
+ \Phi(c)=\frac{c^4}{3}
+        =\frac{(1-|[n_1,n_2]|^2)^2}{3}\;.
+$$
+Thus the adjoint means and joint moment converge to those of $\Phi(c_u),\Phi(c_v)$ in the limiting Gaussian law. At Fourier argument zero in (424a) the error tends to zero for fixed $a$, since the terms involving $Z$ vanish and the correction (431) is $O(\epsilon(1+|\xi|^2))$. As $\delta\downarrow0$ the limiting covariance tends to the strictly positive variance at $u$. This holds uniformly on the central region by continuity and nondegeneracy, and also after the common translation average.
+
+For the mixed pair the same expansion gives
+$$
+ \frac{\mathbb E_Q[W W'_{\rm ad}]}{\mathbb E_Q W}
+ =\frac{\mathbb E_\Sigma[H_\ell(c_u)\Phi(c_v)]}{\mathbb E_\Sigma H_\ell(c_u)}
+     +O_\delta(a^2)+o_L(1)\;.
+$$
+Indeed the absolute Fourier error integrates to $O_\delta(a^2+o_L(1))h_\ell$ and the other errors are $o(h_\ell)$. The Gaussian quotient tends to $1/3$ on sending $L\to\infty$ and then $\delta\downarrow0$. The angular weight concentrates on $|c_u|=1$. Its normalisation is comparable to $h_\ell$, so the Gaussian density bound permits restriction of both radii at $u$ to a compact subinterval of $(0,\infty)$ with arbitrarily small error. There, given the vectors at $u$, the Gaussian vectors at $v$ converge to them in probability uniformly by the covariance estimate after (424b). Since the unweighted adjoint mean stays strictly below $1/3$, this proves (432).
+
+The signal in (432) has an extensive entropy cost already on the measured variables. Use two cubes of side $\delta L/4$ with centres $0,\delta L e_0$. Take $m\asymp_{b,\delta} L^4$ disjoint pairs of cells on the grid of (428), with the displacement rounded to a grid step. Divide each adjoint measurement by its own mean and subtract one. Denote by $Q_L$ the joint law of these variables under $\widehat\mu_\beta$, and by $P_L$ their law from the bounded adjoint approximations in the selected state. For sufficiently high fixed $q$, then sufficiently large fixed $j$,
+$$
+                   \operatorname{Ent}(Q_L\mid P_L)\ge c_{q,j}m\;. \tag{433}
+$$
+Indeed let $J$ average the $m$ products. The pointwise Gaussian calculation in (432) bounds $\mathbb E_{Q_L}J$ below by a constant $c>0$ uniformly in $a$ small. The matching estimate of (428) applies to the adjoint character by the same small-square theorem. Take $\epsilon^2<c/4$ there. For any law $Q$ of the measured variables with $\mathbb E_Q J\ge c$ and small $s>0$,
+$$
+ \operatorname{Ent}(Q\mid P_L)\ge smc-\log\mathbb E_{P_L}e^{smJ}
+                  \ge m(3sc/4-C_{q,j}s^2)\;.
+$$
+Fixing $s$ sufficiently small proves (433) and shows that the bound uses only the mean of the paired statistic. For the comparison with $\mu_\beta$ use the regional means and the common offset average of (427) in the two model laws. On a sufficiently small central cube the adjoint means vary by $o_\delta(1)+o_L(1)$ by continuity of the limiting angular density. Thus the mean product under $\widehat\mu_\beta$ retains a positive lower bound. Under $\mu_\beta$ the upper tail bound in (427) applies with constants depending on $\delta$, by the same adjoint deficit inequality as above.
+
+### Coupling to the angular observable
+
+One can bound what the sharp loop detects even when the observable on the other side of the reflection plane depends on the other fluctuations. For either character in (432) write $Y_x$ for the centred square divided by its mean at a fixed positive time, with spatial centre $x$. Take $x$ on a cube of $n^3$ sites at fixed spacing at least one in the central eighth of the spatial box, $n\asymp L$ a power of two. In the selected state let $B_x$ be any observables of the joint law of bounded gauge-invariant measurements on the negative side, with
+$$
+  \|B_x\|_2\le1,\qquad
+  \|B_x-B_y\|_2\le K(|x-y|/L)^\alpha,\qquad 0<\alpha<1\;.
+$$
+The mixed pairing of (75) satisfies
+$$
+ \frac{1}{n^3}\sum_x|\mathbb E_\xi[Y_xB_x]|
+                      \le C_{q,\alpha}(1+K)L^{-\alpha}\;.          \tag{434}
+$$
+All constants are independent of the number and depths of the measurements defining $B_x$. The proof uses only the bounds in reflection norm, which is dominated by the ordinary $L^2$ norm for these measurements. Thus (434) holds also in any joint extension preserving reflection positivity across this plane and the sharp Wilson correlations.
+
+Choose phases $s_x$ to remove the absolute values. For a cube $U$ of $k^3$ sites the reflected norm of $k^{-3}\sum_{x\in U}s_xY_x$ is at most $C_q/k$. Indeed its squared norm is bounded by $C_q k^{-6}\sum_{x,y\in U}(1+|x-y|)^{-2}$ by [clustering](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L139) and the fixed time margin. Approximate $B_x$ by its value at a representative of each dyadic cube. The coarsest pairing costs $C_q/n$ by reflection Cauchy–Schwarz. At side $k$ the change from the parent costs at most $C_{q}K k^{-1}(k/n)^\alpha$ after summing the volumes. Sum to $k=1$. This proves (434), using the [mixed reflection bounds](CONTINUUM_BUBBLE.md#L1540) for the sharp insertions.
+
+The function $\Phi$ of the relative angle satisfies the variation bound with $\alpha=1/2$ under $\widehat\mu_\beta$. At each spatial site take $B_x=\Phi(c)$ from the superposition on the opposite side at fixed negative time. This is a simultaneous colour invariant relative to the flat reference. For the scaled central vectors $X=A/L$ before smoothing, and physical separation $1\lesssim r\le L/2$, we have
+$$
+ \mathbb E_{\widehat\mu_\beta}|X(z)-X(z')|^2
+       \le C (r/L)^2 (1+\log(L/r))\;.
+$$
+Here $z,z'$ are physical positions. Use the component estimate after (431) for sums of centred one-particle differences. Within $2r$ of either point integrate the squared inverse distance, and further away integrate $Cr^2$ times the inverse fourth power of the distance. The same argument on the cutoff balls shows that the mean square change to the smoothed vector of (424a) is $O(L^{-5/2})$, including the extra Gaussian.
+
+The smoothed vector in each direction has a bounded density by (424a) at zero Fourier argument. For a smoothed vector of length at least $s$, the change in direction is at most $2/s$ times the change in the vector. Thus for $s=(r/L)^{1/3}$ the mean squared increment of the angle observable is bounded by
+$$
+ C s^3+C s^{-2}\big(L^{-5/2}+(r/L)^2(1+\log(L/r))\big)\le C' r/L\;.
+$$
+This also bounds the error of using the smoothed angle at the loop centre in place of the one across the plane, for fixed separation at least one. Its contribution even after dividing the fundamental insertion by its mean is $O(L^{-1/2}/h_\ell)=o(1)$. At the loop centre inserting the angular factor in the projection calculation simply multiplies the angular weight by $\Phi(c)$. Thus the same variance and concentration arguments as in (432) give a positive lower bound for the left side of (434) in the law with the brackets deleted.
+
+The same lower bound up to a constant can be detected entirely with closed traces. Take the average of adjoint squares in a spatial cube of side $\delta L/4$ centred at $x$, translated back by $\delta L$ in time from $Y_x$. The adjoint traces have modulus at most one, so $B_x$ has increments bounded by $C\min(1,|x-y|/(\delta L))$. The lower bounds in (432) hold pointwise in the starting position and uniformly for these displacements. Indeed the cross integral in (424a) is bounded for scaled separations in $[\delta,2\delta]$ and the limiting Gaussian vectors approach one another uniformly as $\delta\downarrow0$ by translation continuity of the kernels. Apply (432) before the spatial average, centring at each position. After the common translation average the coupling of the centred loop to any such bounded signal in the full model is $O_\beta(a^4)$ by the integrated deficit estimate. In the selected state (434) also covers nonlinear measurements with the indicated variation. The comparison excludes a persistent observable response to this angle. It does not identify a decomposition of the quantum action into individual and mixed curvatures.
+
+### The sign when the mixed brackets are restored
+
+The action difference has order $N^2$ under $\widehat\mu_\beta$. Keep (430) at fixed $\beta>0$, set $S_0=\|\sum_iF_i\|^2/2$, $D=(S-S_0)/N^2$ and weight $\widehat\mu_\beta$ by $e^{-\theta D}$ divided by its mean. The full law is at $\theta=\beta N^2$. Take centres $0,\delta L e_0$ without translation averaging. For two fundamental loops and also for two adjoint loops,
+$$
+ \left.\frac{d}{d\theta}\log(1+\mathcal R_\theta)\right|_{\theta=0}
+                  \le -c<0                                                 \tag{435}
+$$
+for sufficiently small fixed $\delta$, then sufficiently small fixed $a$, then all large $L$. For the adjoint pair the derivative of the raw covariance is strictly positive. Thus the change in the means matters even for the sign. These are first variations at the law with the brackets deleted.
+
+Let $G$ denote the centred Gaussian field of all four scaled components on the unit cube $B_1$, with the covariance of the zero-radius kernels as in (424a). Put
+$$
+ \mathcal E(G)=\frac12\int_{B_1}\sum_{\mu<\nu}
+                   |G_\mu(z)\times G_\nu(z)|^2\,dz\;.
+$$
+For products with at most one trace at each of the two centres, insertion of $D$ in the moment estimates of (424) and (432) inserts $\mathcal E(G)$ in the Gaussian expectations. The error for $k$ fundamental traces is $O_\delta(a^2+o_L(1))h_\ell^k$ and is $o_L(1)$ for $k=0$. We give the estimates since the fundamental means tend to zero.
+
+For $f_i=a_i(Lz)/L$ and its cutoff version $f_i^*$ used before (424a), radial integration gives uniformly in $z$
+$$
+ N\mathbb E_{P_i}|f_i|^2\le C,\quad
+ N\mathbb E_{P_i}|f_i-f_i^*|^2\le C L^{-5/2},\quad
+ N\mathbb E_{P_i}|f_i^*|^4\le C L^{-4}\log L\;.
+$$
+The first two bounds give a mean squared error $O(L^{-5/2})$ under $\widehat\mu_\beta$ in cutting off the scaled mixed bracket sum at $z$. To see this, expand the squared error into products of two pairs of distinct labels, with at least one difference in each pair. Use the component expansion of (431). A component with only one occurrence vanishes by colour rotation. For two components with two occurrences each use Cauchy–Schwarz within each tree and integrate from the leaves, rooting at each of the two occurrences in turn. Each mark costs the square root of its one-particle second moment. For four occurrences in one component use Cauchy–Schwarz between the pairs. For either squared pair drop a tree edge on the path between its two labels at cost $C_\beta$. Integrate the two trees rooted at the two labels. For component size $k'$ the count is at most $\binom N{k'}(k')^{k'-2}(k')^4$, with tree cost $C^{k'}(\epsilon/N)^{k'-2}$ before the four marks. The two powers of $N$ left by summation cancel the $N^{-2}$ of the marks. With two components one power cancels in each. The ratio bound of (431) costs at most $2^{k'}$ per component, so the sums converge and the two differences supply $L^{-5/2}$.
+
+The diagonal brackets of $f_i^*$ are centred vector marks by equivariance, so the last bound and the second moment argument following (431) give $O(L^{-4}\log L)$ for the mean square of their sum. Likewise $\mathbb E_{\widehat\mu_\beta} S_0\le CN$ by the bounded individual action. Hence $D$ differs from $\mathcal E(\sum_i f_i^*)$ by $O(L^{-5/4})$ in $L^1$, by Cauchy–Schwarz.
+
+For the uniform moments used here include the factor $\exp(\zeta\cdot\sum_i f_i^*)$ at any one point $z$ in the transform of (424a), with $|\zeta|\le1$ complex. Its individual exponents cost $O(L^{-3/4})$ and the summed third moments cost $O(L^{-2})$. Covariances with $X$ converge to the Gaussian ones. Those with $Z$ cost $O(a^2)$ uniformly since the additional kernel is bounded by $C/(Lr)$ about the new point. Indeed the integral of the product of two radially decreasing bounds is largest at coincident centres by integration over their level balls. The proof of (431) is unchanged. This gives bounded exponential moments and proves (424a) with the corresponding Gaussian exponential inserted, since bounded linear terms in the Fourier variable are absorbed by Gaussian decay. At Fourier argument $t=0$ for the side integrals, the error is $o_L(1)$. Differentiate four times at zero by Cauchy's formula and integrate in $z$. Approximating the traces by rotations costs $O_\delta(L^{-1/10})$ by Cauchy–Schwarz and boundedness of the traces. Take $8\pi^2 a^4/9<1/10$ to make this $o(h_\ell^2)$. This proves the moment assertion. In particular, using (422) and $-\log\mathbb E_P e^{-\beta S_0}\le C\beta N$,
+$$
+ \lim_{L\to\infty}N^{-2}\operatorname{Ent}(\widehat\mu_\beta\mid\mu_\beta)
+                        =\beta\,\mathbb E\mathcal E(G)>0\;.         \tag{436}
+$$
+
+Write $X=(G_1(0),G_2(0))$. By cubic symmetry these are independent isotropic three-vectors of variance $\sigma^2$ per component. Gaussian regression gives
+$$
+ g(X)=\mathbb E[\mathcal E(G)\mid X]
+       =b_0+b_1(|X_1|^2+|X_2|^2)+b_2|X_1\times X_2|^2
+$$
+with $b_1\ge0$ and $b_2>0$. Indeed the predicted vectors are scalar linear combinations of $X_1,X_2$ by colour symmetry. The residual bracket has zero mean by the same symmetry. The terms quadratic in $X$ are expected squares of mixed brackets, invariant under exchanging and separately reflecting the first two axes. The quartic coefficient integrates squared two-row determinants, one of which equals one at zero and is continuous there.
+
+For a product $U$ of traces let $d_U=\mathbb E_{\widehat\mu_\beta}[UD]/\mathbb E_{\widehat\mu_\beta}U$, including $U=1$. Differentiating the ratio in (435) gives $-d_{WW'}+d_W+d_{W'}-d_1$. For fundamental traces the four values, computed first at large $L$, then small $a$, then small $\delta$, are
+$$
+ \begin{aligned}
+ d_1&\simeq b_0+6\sigma^2 b_1+6\sigma^4 b_2,\qquad
+ d_W,\ d_{W'}\simeq b_0+6\sigma^2 b_1,\\
+ d_{WW'}&\simeq b_0+8\sigma^2 b_1\;.
+ \end{aligned}                                                       \tag{437}
+$$
+Here the successive upper limits of the absolute errors vanish. The single angular weight forces parallel or antiparallel directions with no change of radii, by the endpoint concentration after (424b). For the joint weight a radial bias remains.
+
+Indeed, by the signed permutations fixing $e_0$, the two new Gaussian vectors have the joint law $X'=\alpha X+\kappa Z$ with $Z$ here an independent standard six-vector, $\alpha\to1$ and $\kappa\asymp\delta\sqrt{\log(1/\delta)}$. In the regression of $\mathcal E$ on $X,Z$ the coefficients converge to those of $g(X)$. In fact the covariance of each field value with $X'-X$ is $O(\delta)$ uniformly, by the kernel difference estimate and integration of $Cr^{-3}$ as above. Thus the covariances with $Z$ tend to zero. The same regression argument applies at $v$ for a single insertion.
+
+For fixed $\delta$, first send the two angular weights divided by $h_\ell$ to their endpoint measures in the Gaussian integrals. This is justified in polar coordinates by Gaussian decay. Given parallel or antiparallel $X_1,X_2$ of lengths $r,s$, the extra density from the second alignment is proportional to
+$$
+ \int_{-1}^1(1+R^2z^2)(1+S^2z^2)
+             e^{-(R^2+S^2)(1-z^2)/2}\,dz,\qquad
+        R=\alpha r/\kappa,\quad S=\alpha s/\kappa\;.
+$$
+Indeed the sum of the direction densities at opposite points for a standard three-vector shifted by $R$ along an axis is proportional to $(1+R^2z^2)e^{-R^2(1-z^2)/2}$, by radial integration over the whole line, with $z$ the axial cosine. Multiply the two densities and integrate over the common direction. After multiplication by $\kappa^2$ the integral tends to a positive constant times $r^2s^2/(r^2+s^2)$ by rescaling at the two endpoints. It is bounded by $C(1+r^2+s^2)$, also with a factor $1+|Z|^4$ inside the conditional expectation by doubling the Gaussian variance. Thus the regression errors vanish by dominated convergence. The limiting bias is homogeneous of degree two. It raises the mean squared six-dimensional radius from $6\sigma^2$ to $8\sigma^2$, proving (437). The resulting derivative tends to $-2\sigma^2 b_1-6\sigma^4 b_2<0$.
+
+For the adjoint pair take $L\to\infty$ and then $\delta\downarrow0$. Both angular factors become $c^4/3$ for $c$ uniform on $[-1,1]$. After integrating the radii, differentiation of a mean of a function of $c$ amounts to covariance with $9\sigma^4 b_2 c^2$. Hence the signs of the derivatives of the raw covariance and of the logarithm in (435) are respectively the signs of
+$$
+ (1/11-1/27)-(2/5)(1/7-1/15)>0,\qquad
+ 9(1/11-1/27)-10(1/7-1/15)<0\;.
+$$
+
+For the adjoint pair the same signs hold for the changes from zero to a sufficiently small fixed $\theta>0$, for all large $L$. Indeed $D\ge-C$ by the individual action bound. Replacing $D$ in $e^{-\theta D}$ by the nonnegative cutoff polynomial costs $O(\theta L^{-5/4})$ in mean. Its bounded second moment gives a uniform $O(\theta^2)$ Taylor error, and the adjoint means and joint moment stay bounded below. The comparison at fixed $\theta$ changes the coefficient of $S-S_0$ by $\theta/N^2$. It gives no monotonicity up to $\theta=\beta N^2$.
+
+### Measuring the action difference with disjoint Wilson squares
+
+The perturbation in (435) can be tested on the continuum functional without introducing colour variables there. We compare the responses to the same family of Wilson insertions. Take the two fixed squares of (435) at $0,\delta Le_0$, of an admitted sufficiently high common level, and use the six coordinate planes for the additional fundamental squares. At side $b=u_{\rm ref}L_0^{-j}$, take $\epsilon_j=o(1)$ as an upper bound on the interval norm of the small-square deficit at margin $d_j\asymp b(\log j)^{80}$ in coordinate time as in (20). We use levels $j=j(L)$ satisfying
+$$
+ \lambda=Lb\longrightarrow0,\qquad
+ \lambda\gtrsim1/\log L,\qquad \epsilon_j/\lambda^4\to0\;.
+$$
+For example round $Lb$ to within a factor $L_0$ of the maximum of $1/\log L$ and $\sup_{k\ge(\log L)/(2\log L_0)}\epsilon_k^{1/8}$.
+
+Draw $m=\lceil(\log L)^{10}\rceil$ centres independently and uniformly in $B$ and planes independently and uniformly among the six. Require the centres to be at distance at least $r=L/(\log L)^{12}$ from one another, the boundary and the time axis. The rejected probability is $O(mr/L+m^2(r/L)^4)=o(1)$. With the accepted distribution define
+$$
+ \Pi_\theta=\mathbb E_{\rm positions,planes}
+      \prod_{i=1}^m\left(1-\frac{24\theta}{m\lambda^4}(1-W_{b,i})\right),
+ \qquad Q_\theta(F)=\frac{Q(F\Pi_\theta)}{Q(\Pi_\theta)}\;.
+$$
+Here $Q$ uses its own Wilson insertions. In particular every product for $\mathcal W_\xi$ is expanded on disjoint lists. Write $\mathcal R_Q(\theta)$ for the ratio in (424) under $Q_\theta$.
+
+For either pair in (435), under (430) and for bounded nonnegative $\theta$,
+$$
+ \begin{aligned}
+ \left.\partial_\theta\log(1+\mathcal R_{\widehat\mu_\beta}(\theta))
+                  \right|_0&\le -c,\\
+ |\mathcal R_{\mathcal W_\xi}(\theta)-\mathcal R_{\mathcal W_\xi}(0)|
+             &\le C|\theta|L^{-4}(\log L)^C\;.
+ \end{aligned}                                                       \tag{438}
+$$
+The second bound holds on bounded complex discs. In particular the derivative at zero is $O(L^{-4}(\log L)^C)$. The continuum quotient is a correlation with a source. Positivity of a changed continuum measure is not assumed. For the full instanton law the change in each raw moment of bounded traces is $O_\beta(\theta L^{-4})$. Indeed the factors lie in $[0,1]$ for large $L$. Before rejection the expected sum of their deficits at fixed field is at most $\theta S/L^8$ by the square bound in (424), integrating the base points of squares contained in the box. For this estimate set the deficit to zero for squares crossing the boundary. Rejection costs at most the reciprocal acceptance probability. Apply (422).
+
+**Identification in the instanton ensemble.** Under $\widehat\mu_\beta$ the negative derivative of the weight at zero before rejection is
+$$
+ D_b^{\rm loop}=\frac4{\lambda^4}\int_{B_1}
+                  \sum_{\mu<\nu}(1-W_b^{\mu\nu}(Lz))\,dz\;.
+$$
+In mean it differs from $D$ by $o(1)$. More precisely each summand with the prefactor $4/\lambda^4$ can be replaced in mixed moments with the two fixed traces by
+$$
+ \tfrac12|Y_\mu\times Y_\nu|^2
+ \operatorname{sinc}^2(\lambda|Y_\mu|/2)\operatorname{sinc}^2(\lambda|Y_\nu|/2),
+ \qquad Y=\sum_i f_i^*(z),\quad \operatorname{sinc}(t)=\sin(t)/t\;,       \tag{439}
+$$
+at cost $o(h_\ell^2)$ away from the boundary strip. Indeed freezing at the centre costs $O(b^2\sqrt{1+\log(L/b)})$ in the trace by the increment proof after (434), valid also below unit distance by the same two integrals. Replacing the frozen field by its cutoff costs $O(\lambda L^{-5/4})$ in mean. Divide both bounds by $\lambda^4$ and use the group commutator formula for the constant field. The boundary strip omitted from this estimate has width $O(b/L)$ in the unit cube. Its contribution to the mean absolute error is $O(b/(L\lambda^4))$ by boundedness of the trace and the cutoff moments. The sixth moment bound in the proof of (436) permits removal of the sinc factors in $L^1$ at cost $O(\lambda^2)$. Together with the approximation of $D$ there this proves the mean absolute error claim.
+
+For the fundamental pair one must retain the accuracy relative to $h_\ell^2$. Each sinc is the spherical average of $\exp(i\lambda e\cdot Y_\mu/2)$ for a three-dimensional unit vector $e$. Thus (439) uses the same four derivatives of the exponential as in (436), now at imaginary arguments of size $O(\lambda)$. The corresponding Gaussian moments differ from those at zero by $o_L(1)$ with an integrable Gaussian bound on the central vectors, so after angular integration the error is $o_L(1)h_\ell^k$ for $k$ fundamental traces. These mixed bounds are uniform in $z$. The accepted single-centre marginal has density at most $1+o(1)$ relative to uniform and total variation error $o(1)$. It therefore gives the same limits in (437). This proves the first line of (438).
+
+In fact $\mathbb E_{\widehat\mu_\beta}|\Pi_\theta-e^{-\theta D}|\to0$. Before rejection the independent average equals $(1-\theta D_b^{\rm loop}/m)^m$, with error $O_\theta(1/(m\lambda^8))$ against its exponential. Rejection costs $o(1)$ since the products are bounded by one. Use the $L^1$ approximation and $D\ge-C$. Thus the finite changes for the adjoint pair following (437) hold for these Wilson insertions as well.
+
+**The continuum estimate.** Factor the single-insertion means out of $\Pi_\theta$. These scalar factors cancel in the quotient. Each remaining factor has the form $1+w X_i$ with $X_i$ the centred small square and $|w|\le C|\theta|/(m\lambda^4)$. At any orientation its interval norm at margin $27d_j$ is at most $2\epsilon_j$. Indeed the three-lines argument of (62) needs only the estimates at the two endpoints of the quarter turn. In the coordinate frame of the square a time direction with $k$ nonzero components lies on a quarter arc from a direction with $k-1$ components to a signed coordinate axis perpendicular to it. Spatial rotations do not change the norm. Start with the coordinate estimates and triple the margin at most three times, then centre the insertion. At an end of a product the stronger vacuum bound at margin $s\ge 30d_j$ is $C d_j/s$ by the vacuum estimate in the proof of (22).
+
+For an accepted configuration, take $k\ge1$ of the $X_i$ and $p=0,1,2$ of the centred fixed squares. The absolute correlation of their union is at most
+$$
+ C(\log L)^C\frac{d_j}{L}\,L^{-p}(2\epsilon_j)^{k-1}\;.           \tag{440}
+$$
+Here the logarithmic exponent is independent of $k$. To prove this take the unit spatial direction $n$ of one retained centre from the time axis. Move each fixed square along a unit ray with direction $v$ satisfying $n\cdot v<-1/2$. The directions can be chosen so every distance involving a moving centre is at least
+$$
+                 c m^{-1}(r+s_i+s_l)
+$$
+at travel distances $s_i,s_l$ (zero for stationary points). Indeed avoid the caps of radius $c/m$ about the finitely many directions to the stationary points. For two moving points also require the time axis and the two directions to have smallest singular value bounded below. This last condition occupies a fixed positive fraction of the two caps of allowed directions by rotation symmetry. The excluded caps cost $O(m(c/m)^3)$.
+
+At each position choose a time normal within $c r/L$ of $n$. The distinguished stationary centre remains beyond both moving centres in this projection. One may keep all projected distances at least $c' r/(Lm^2)$ times their lengths, since a belt of relative width $\eta$ occupies at most $C\eta L/r$ of this cap. Thus the last insertion is a small square. As in the proof of (66) give each insertion margins equal to one third of its nearest projected distance. These exceed $c(r+s_i)/(\log L)^C$. Differentiate once along each moving ray. The last insertion costs at most $C(\log L)^C d_j/L$ and every other small insertion at most $2\epsilon_j$. Each derivative costs $C(\log L)^C/(r+s_i)^2$ by (68) for the fixed loops. Integrate to infinity on the rays, using centring and clustering in successive limits. This proves (440).
+
+Summing the nonempty subsets costs at most an additional factor $Cm|w|\exp(2m|w|\epsilon_j)$ after the common factors in (440) are removed. Thus the denominator after scalar cancellation is $1+O(|\theta|L^{-2}(\log L)^C)$. The centred single means cost $O(|\theta|L^{-3}(\log L)^C)$, and the unperturbed connected pair is $O(L^{-2})$. Apply (440) at $p=2$ and use the nonzero one-loop means to obtain (438).
+
+This comparison concerns the term of order $N^2$ in the action of the unscreened ensemble. The perturbation of that size measured by (439) cannot change a coefficient of $L^{-2}$ in the continuum two-loop correlation. It does not control the effect of restoring the entire action or identify the action of the quantum fluctuations with the model action.
+
+### An effective interaction from closed squares
+
+Fix a selected $SU(2)$ state, two cell centres $z_+,z_-$ at distance $d$ on the time axis reflected in a common cell boundary, and a sufficiently small admitted square of side $a$. At each centre use the same finite family of square orientations. For an oriented orthonormal edge pair $e,f$ write
+$$
+  u=\eta^+(e,f),\qquad v=\eta^-(e,f),\qquad
+  D(u,v)=8a^{-4}(1-H_j(e,f))\;,
+$$
+where $H_j$ is the bounded fundamental measurement in (74). Fix an edge pair for each plane used below. All unit pairs $u,v$ occur since the two projections of a unit simple bivector have equal norm, and conversely equality of the norms makes the exterior square vanish. Time reflection interchanges $u,v$. So does spatial inversion, since inversion of both edges preserves the centred square. Use reflected copies and symmetrise over the stabiliser of each square under these reflections. The finite family and its reflections can be taken jointly in the [selected positive law](CONTINUUM_BUBBLE.md#L1540), retaining the finite reflection symmetries as in (75).
+
+The following coordinates record the scalar intensity $k$ and a real matrix $M$. For $n$ among the three coordinate vectors and the three normalised pairwise sums use
+$$
+ n^t M n=\frac{D(n,n)-D(n,-n)}4\;.
+$$
+Here the first square is spatial and the second has a time edge. For one of these $n$ also take $k=(D(n,n)+D(n,-n))/2$. For three further pairs with linearly independent $u\times v$ determine the skew part by
+$$
+             u^t(M-M^t)v=\frac{D(u,v)-D(v,u)}2\;.                 \tag{441}
+$$
+Thus each reflection sends $(k,M)$ to $(k,M^t)$.
+
+To calibrate the coordinates, use ordinary half traces in the two-particle field of (422), with one centre of each sign and rotations $R_+,R_-$. At either centre $z$ put
+$$
+ f_\pm(z)=\frac{4\rho_\pm^2}{(|z-z_\pm|^2+\rho_\pm^2)^2},
+ \qquad R=R_+^tR_-\;.
+$$
+There the mixed bracket in the curvature vanishes since the centred potential is zero. By the single-instanton curvature and the small-square expansion,
+$$
+ D(u,v)=|f_+R_+u+f_-R_-v|^2+O(a),\qquad
+ k=f_+^2+f_-^2+O(a),\qquad M=f_+f_- R+O(a)\;.                     \tag{442}
+$$
+Indeed the holonomy logarithm is the area times the curvature to error $O(a^3)$ and the half trace deficit starts with one eighth of its squared norm. The errors are uniform on compact sets of positive sizes and separations. The quantum measurements retain their own normalisations and (442) serves only to calibrate the projection.
+
+With $x=16/\rho_+^4$, $y=16/\rho_-^4$ and $g(x)=x/(1+d^2\sqrt x/4)^4$, the predicted intensities are
+$$
+        K(\rho_+,\rho_-)=(x+g(y),y+g(x))\;.
+$$
+They determine both sizes uniquely. Indeed $|g'(x)|<1$ on the positive axis, so equality of the two outputs forces equality of both inputs by the mean value theorem. The Jacobian is nonsingular there. Put $m_i=f_+(z_i)f_-(z_i)$ and $\alpha_i=m_i/(m_1^2+m_2^2)^{1/2}$ in the order $+,-$.
+
+Let $P$ denote the joint law of $(k_i,M_i)$ at the two cells and $P_0$ the product of its marginals. For resolution $1/s$ add independent centred Gaussian errors of variance $s^{-2}$ to each scalar entry. Invert $K$ on the resulting intensities, retaining an unassigned outcome outside its image. Fit $R$ by minimising the sum of the two squared Frobenius errors against $m_iR$. Thus if $W=\alpha_1M_1+\alpha_2M_2$ the fitted rotation is
+$$
+   \Pi(W+s^{-1}G),\qquad
+   \Pi(A)=\arg\max_{U\in SO(3)}\operatorname{tr}(U^t A)\;,
+$$
+where $G$ is standard Gaussian on real $3\times3$ matrices. Indeed $\alpha_1^2+\alpha_2^2=1$ and the noise in the matrices is independent of that in the intensities. The fit is unique almost surely by singular value decomposition. Singular matrices and those with repeated singular values have measure zero.
+
+For $Q=P,P_0$ denote the resulting density relative to $d\rho_+\,d\rho_-\,dR$ by $p_s^Q$, with Haar probability $dR$. The effective interaction is
+$$
+      U_s(\rho_+,\rho_-,R)=-\log\frac{p_s^P(\rho_+,\rho_-,R)}
+                                       {p_s^{P_0}(\rho_+,\rho_-,R)}\;.       \tag{443}
+$$
+Applying the same fit to independent cells removes correlations induced by the fit itself. This adapts [Millo and Faccioli's projection](https://arxiv.org/pdf/1105.2163#page=4) to gauge-invariant measurements.
+
+Writing $H=\Pi(G)^tG$, $k=(k_1,k_2)$ and $R:W=\operatorname{tr}(R^tW)$, we obtain
+$$
+ p_s^Q=\frac{s^2|\det DK|}{2\pi}
+ \mathbb E_{Q,H}\exp\!\left(s(RH):W-
+           \tfrac{s^2}{2}(|k-K|^2+W:W)\right)\;.                   \tag{444}
+$$
+Indeed $\Pi(G)$ is Haar and independent of $H$ by left invariance. Shift $G$ by $sW$ in its Gaussian density conditional on the measured variables and the two noisy intensities. This gives (444) including the Jacobian for the sizes. Both densities are strictly positive on the positive size domain. For another bounded observable of the joint law its conditional mean at the fit is obtained by inserting it in the expectation and dividing by the same expectation without it.
+
+To prove that (443) depends on the relative rotation, first consider the sharp functional. Let $X$ be the difference of a square centred at the origin and its time reflection. For some orientation with $u\times v\ne0$ and every separation $d$ exceeding the time extent,
+$$
+      \mathcal W_\xi(X\cup(\tau_d X))=-\|[\tau_{d/2}X]\|^2<0\;.       \tag{445}
+$$
+Indeed if all the reflected differences had zero norm at a common large margin, then at sufficiently large separation reflecting just one square about its centre would preserve the two-loop function whenever the projection of the separation on the reflection normal exceeds twice that margin. This follows by pairing the null vector with the other square and rotating both arguments. At fixed large separation the allowed normals contain an open cap. Their reflections generate $O(4)$, since products with a fixed reflection give small rotations in every plane through its normal. Thus one square could be rotated arbitrarily, keeping its centre fixed.
+
+Take two identical spatial squares and rotate one into another spatial plane so that the planes meet along a side direction of the first and a diagonal direction of the second. At coincident centres their contours are disjoint. Equality of the two correlations at large time separation extends to all positive separations by analyticity of the heat semigroup. At zero the rotated correlation has a finite limit by continuity, whereas the identical-square correlation diverges by [the planar loop theorem](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1249) and the [selected small-square limits](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L143). This contradiction proves nonvanishing. Continuity permits a nonparallel pair $u,v$, and injectivity of the heat semigroup gives (445) at every allowed separation.
+
+Use this orientation in (441) and complete the three directions by spatial rotations. For a real matrix $B$ write $C(B)=\operatorname{Cov}_P(B:M_1,B:M_2)$. By spatial inversion the symmetric and skew parts have zero cross term. Reflection positivity in the separating face gives $C(B)\ge0$ for symmetric $B$ and $C(B)\le0$ for skew $B$. By (445) and convergence of mixed products on distinct cells in (74), the latter inequality is strict for some $B$ at every sufficiently large fixed $j$.
+
+One can see the sign without any measurement error. For any bin $A$ of $(k,M)$ let $A^t$ denote its transpose image. Applying the same reflection inequality to $\mathbf1_A-\mathbf1_{A^t}$ gives $P(A,A^t)\ge P(A,A)$. Some bins give strict inequality. Otherwise these differences would all have zero reflected norm. Their span approximates every bounded odd function in $L^2(P_1)$, including the skew component just found, where $P_1$ is the first marginal.
+
+For each fixed pair of positive sizes at these depths, even the axis average of $e^{-U_s}$ is nonconstant in the rotation angle for all $s>0$ outside a discrete set. To see this write
+$$
+ R=cI+(1-c)nn^t+\sqrt{1-c^2}\,J_n,\qquad J_n v=n\times v\;.
+$$
+Denote the average for uniform $n\in S^2$ by $A_s(c)$. It is real analytic in $s$ on the real axis, including zero, after cancelling the common prefactor in (444), by boundedness of the measurements and Gaussian integrability. The linear terms of the two expectations agree. The coefficient of $s^2$ in their ratio, up to a term independent of $R$, is $\alpha_1\alpha_2\mathbb E_H C(RH)$, since the only angle-dependent difference comes from the cross term in $((RH):W)^2$.
+
+By orthogonal conjugation invariance and symmetry of $H$,
+$$
+ \mathbb E H_{ij}H_{kl}=a_0\delta_{ij}\delta_{kl}
+                 +b_0(\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}),
+ \qquad a_0+b_0=\tfrac{1}{10}\mathbb E\big((\operatorname{tr}H)^2+
+                                          \tfrac{1}{3}\operatorname{tr}H^2\big)>0\;.
+$$
+The coefficient of $c^2$ in the axis average of $R_{ij}R_{kl}$ is $(6\delta_{ij}\delta_{kl}+6\delta_{il}\delta_{jk}-4\delta_{ik}\delta_{jl})/15$ by the second and fourth moments of $n$. It is unchanged on exchanging $j,l$. Contracting with the preceding identity, the coefficient of $s^2c^2$ in $A_s(c)$ is therefore
+$$
+ \alpha_1\alpha_2(a_0+b_0)
+      \int_{S^2}\big(C(I-nn^t)-C(J_n)\big)\,dn>0\;,                \tag{446}
+$$
+where $dn$ is uniform probability. The integrand is nonnegative and strict on an open set. Hence $A_s(1)+A_s(-1)-2A_s(0)$ has isolated zeros. This argument varies the measurement resolution at fixed Yang–Mills weight.
+
+The coefficient (446) has a strictly positive limit as $j\to\infty$ since it uses only correlations on distinct cells. The full potential uses the chosen joint limit, depth and resolution. It measures the probability of a fit and does not establish the occurrence of two topological cores. Replacing $M_i$ inside the observables by $m_iR$ would give a nonnegative product of the same skew component for every shared rotation and positive amplitudes, contrary to (445) and centring by inversion. Thus reweighting the collective coordinates alone cannot reproduce the Wilson measurements. One has to retain the conditional response in (444).
+
+### A finite change of the measured background between the loops
+
+Work in the [joint law of the bounded measurements](CONTINUUM_BUBBLE.md#L1540) of a selected state. Measure length in fixed cell units. Take two fixed admitted spatial Wilson squares at times $-2R,2R$, centred at spatial zero, and subtract their respective vacuum means to obtain $X_-,X_+$. Let $w=e^{-V}/\mathbb E e^{-V}$ be a normalised weight of the measurements in the central cube $[-R,R]^4$. Write $\mathcal C_R(w)$ for the connected two-loop function in this weight, using mixed pairings for the sharp insertions. There are $2<p<\infty$ and $C$ independent of $R$, the number of measurements and their depths such that, for all sufficiently large $R$ and $w\in L^p$,
+$$
+ R^2|\mathcal C_R(w)-\mathcal C_R(1)|\le C(D+D^2),
+ \qquad D=\|w-1\|_p\;.                                             \tag{447}
+$$
+One can also take $D=\sup_{n\ge1}\|w-\tau_{-ne_1}w\|_p$, using translates of the same function of the observations in the original law.
+
+For the proof let $F$ be one or both centred insertions, $k$ their number. For a bounded function $B$ of the measurements in the cube and one of its negative translates as above, consider
+$$
+             f(t)=\mathbb E_\xi[B\,\tau_{t R e_1}F]\;.
+$$
+Here $\tau$ moves all the insertions together. We claim
+$$
+ |\mathbb E_\xi[B F]|\le C R^{-k}\|B\|_p\;.                         \tag{448}
+$$
+Indeed $f$ is holomorphic and bounded by $CR^{-k}\|B\|_\infty$ on $|\operatorname{Im}t|<1/4$. Across the temporal interval containing the measurements, $B$ has operator norm at most $\|B\|_\infty$ between the two Wilson reflection spaces. Use the [interval argument of (75)](CONTINUUM_BUBBLE.md#L1487) with bounded middle factor. Each repeated copy costs its supremum norm and the end costs disappear on taking roots. The exterior vectors translate by the spatial group, with $\bar t$ used in the antilinear argument of the pairing. The free gaps leave at least $R/2$ of propagation for each loop after complex translation by the cone bound. Each such vector costs $C/R$ by clustering. The empty end costs one.
+
+For $3\le t\le4$ cut instead in the first spatial direction at a cell boundary near $2R$. Reflection Cauchy–Schwarz gives $|f(t)|\le CR^{-k}\|B\|_2$. The reflected product has $2k$ centred squares mutually separated by at least $cR$, so its expectation is $O(R^{-2k})$ by (66). Both cuts use the same mixed pairing. On the strip slit along $[3,4]$ let $\omega>0$ be the harmonic measure of the slit at zero. The two bounds give
+$$
+       |f(0)|\le C R^{-k}\|B\|_\infty^{1-\omega}\|B\|_2^\omega .
+$$
+Start with continuous functions of the bounded measurements, extending them without increasing their supremum bound. Approximation in $L^2$ with a uniform bound now extends the pairing to bounded measurable functions. For $\|B\|_p=1$ split at height one and then into dyadic levels. Level $l\ge0$ costs at most $CR^{-k}2^{l(1-p\omega/2)}$. Take $p>2/\omega$. This proves (448) and gives the extension to $L^p$.
+
+For the translated version use $\mathbb E_\xi[(\tau_{-ne_1}w)F]\to\mathcal W_\xi(F)$ at fixed $R$. For bounded $w$ cut halfway in space, subtract the mean of $F$ and use clustering of the two reflected copies of this fixed list combination. Truncation using (448) gives the general case. Apply (448) to $B=w-1$, or to the translation difference followed by this limit, in the identity
+$$
+ \mathcal C_R(w)-\mathcal C_R(1)
+  =\mathbb E_\xi[(w-1)X_-X_+]
+     -\mathbb E_\xi[(w-1)X_-]\mathbb E_\xi[(w-1)X_+]\;.
+$$
+This retains the joint insertion and the full normalisation.
+
+For example take any bounded local function $Y$ of the measurements in (441) at fixed depth, with translates $Y_x$. For fixed real $h$ and continuous $g$ supported in the interior of the unit cube $[-1,1]^4$, take
+$$
+ V_R=hR^{-4}\sum_x g(x/R)Y_x\;.
+$$
+Then the change in the connected pair is $o(R^{-2})$. Indeed $V_R$ converges in every finite $L^p$ to a translation-invariant variable by the mean ergodic theorem on rectangles, step approximation and boundedness. The same holds for its normalised exponential. The translation difference in (447) therefore goes to zero uniformly in the shift, even when the limiting variable is random.
+
+There is a quantitative bound for changing the observed distribution of the profile. Let $Z$ contain the records $(k_x,M_x)$ in the middle cube. Use the same finite resolution as in (443), writing $P$ for the law of $Z+\sigma G$ with independent standard Gaussian noise $G$. For a displacement $\Delta$ of the records, possibly dependent on the whole measured background but independent of the noise given that background, let $P'$ be the law of $Z+\Delta+\sigma G$. Among changes of probability giving the noisy records law $P'$, the likelihood $w=dP'/dP$ evaluated at $Z+\sigma G$ has minimum relative entropy, by the chain rule. The Gaussian variables specify the observation resolution only. In computing the joint insertion, first average $w$ over the detector noise with the original background fixed. If $|\Delta|\le\sigma b$ almost surely, with the norm over all coordinates and sites, and $N$ is standard normal, then
+$$
+ \operatorname{Ent}(P'\mid P)\le b^2/2,\qquad
+ \|w-1\|_p\le
+       \left(\mathbb E|e^{bN-b^2/2}-1|^p\right)^{1/p}\;.                             \tag{449}
+$$
+Indeed $w$ is the conditional mean given the original noisy records of
+$\exp(G\cdot\Delta/\sigma-|\Delta|^2/(2\sigma^2))$.
+Apply Jensen, using that the Gaussian exponentials at increasing variances form a martingale. This averaging can only decrease the norm in (447).
+
+In the normalisation of (442) the isolated curvature-squared profile of an instanton of radius $R$ centred at zero adds $16R^4/(|x|^2+R^2)^4$ to the scalar coordinate. This displacement has $b=O_\sigma(R^{-2})$ and changes the connected pair by at most $O_\sigma(R^{-4})$ under the minimum-entropy weight. A mixed signal of order $R^{-2}$ per cell over the same volume gives only $b=O_\sigma(1)$. The latter bound still allows a change of order $R^{-2}$ of either sign.
+
+For the mixed signal let $d=\Delta/\sigma$, $m=\mathbb E[d\mid Z]$ and $T=\mathbb E[dd^t\mid Z]$, with the matrix indexed by all sites and components. With $|d|\le b$,
+$$
+ \|w-1\|_2^2\le
+  \mathbb E\big(e^{d\cdot d'}-1\big)
+   \le \mathbb E|m|^2+\tfrac12 e^{b^2}\mathbb E\operatorname{tr}(T^2)\;,        \tag{450}
+$$
+where $d,d'$ are drawn independently at the same $Z$. Indeed first average the likelihood over the displacement at fixed $Z,G$. Squaring and integrating the common Gaussian gives the first upper bound by Jensen. The second follows from $e^x-1-x\le x^2 e^{|x|}/2$. The two draws are used only for the squared likelihood. The loop pair in (447) remains in one field.
+
+Consequently at bounded $b$, a change comparable to $R^{-2}$ requires that $\mathbb E|m|^2+\mathbb E\operatorname{tr}(T^2)$ stay bounded below, by interpolation between (450) and (449) with exponent $2p$. For example, in matrix coordinates take $d_x=h_x U$ with one independent Haar $U\in SO(3)$ and deterministic real $h_x$. Then $m=0$ but $T_{xy}=h_xh_y I_9/3$ by Haar orthogonality. Thus $\operatorname{tr}(T^2)=(\sum h_x^2)^2$, which need not go to zero even when $\max|h_x|=O(R^{-2})$. Independent rotations at separate sites would give only $\sum h_x^4$. Replacing the common rotation of (442) by independent ones would therefore discard a contribution of the required size in the upper bound.
+
+This distinction matters for [Agasyan's effective action, (5)–(11)](https://arxiv.org/pdf/hep-ph/9803252#page=3). The term containing the bracket of the imposed field $A$ and the background $B$ belongs to the covariant derivative $d_B A$. The bracket alone changes under a local change of frame. The displacement of the measured law in (449) does not implement $B\mapsto B+A$ on quantum connections. In particular the isolated profile estimate cannot be used for the full action difference.
+
+### The cost of a persistent response at successive separations
+
+There is a stronger estimate when the weight sees only the central cube of radius $b\le R$. With the notation of (448), for any centred function $B$ of these measurements,
+$$
+          |\mathbb E_\xi[B F]|
+             \le C R^{-k}\frac bR\|B\|_p\;.                         \tag{451}
+$$
+Here $b\ge1$ in cell units and we take $p$ in (447) larger than four.
+
+First use a spatial coordinate as time and pair $B$ across the corresponding face with Wilson lists. The representing vector $v$ in the Wilson reflection space has norm at most $\|B\|_2$, is centred and satisfies
+$$
+                       \|T(s)v\|\le C(b/s)\|B\|_2\;.
+$$
+To check the last bound for arbitrary $B$, take the cube centred on the array with faces on cell boundaries, enlarging it by at most a fixed factor. Include all its signed coordinate images in the joint selection. In each coordinate time-space plane split $B$ into eigenfunctions of the quarter turn. For eigenvalue different from one the right side of (71) acquires a nontrivial fourth root of unity. The same proof of (73) therefore gives the boundary identification up to this phase or its inverse. In the strip proof that follows (73), the analytic continuation is multiplied by this phase on translation by $i\pi/2$. It has period $2\pi i$ and zero constant Laurent coefficient. The two circles in that proof now give $\|Q_\lambda v\|\le C b\lambda\|B\|_2$ for the noninvariant parts. Thus changing $B$ by any coordinate quarter turn costs at most this amount below energy $\lambda$. Average over the finite group they generate, using (72) for the invariant part, and integrate the resulting bound against the heat kernel.
+
+For bounded $B$ consider $f$ of (448) on the circle $|t|=1/8$. Where $s=R|\operatorname{Re}t|\ge C_0 b$, use the spatial cut on the side facing the translated loops. Reserve one third of the separation for $v$ and one third for the loops, using centring to remove the vacuum component. The latter vector costs $C s^{-k}$ by (66). The imaginary translation in this direction is unitary in the spatial reflection space. Hence
+$$
+                 |f(t)|\le C b s^{-1-k}\|B\|_2\;.
+$$
+The two holomorphic expressions agree by continuation from the real interval in each half-strip. On the remaining arcs use the temporal estimate $C R^{-k}\|B\|_\infty$. Their fractional length $\eta$ is $O(b/R)$. Averaging $\log|f|$ on the circle and using integrability of $\log|\cos\theta|$ gives
+$$
+        |f(0)|\le C R^{-k}(b/R)^{1-\eta}
+                    \|B\|_2^{1-\eta}\|B\|_\infty^\eta\;.
+$$
+For $b/R$ small, $\eta\le1/2$ and $(R/b)^\eta$ is bounded. Apply the dyadic argument of (448) to each level after centring it, with $p>4$. Estimate (448) covers the remaining range of $b/R$.
+
+Let $R_l=2^l R_0$ for sufficiently large $R_0$. Use one change of law on the whole array and denote its likelihood on the central cube of radius $R_l$ by $w_l$. In particular it suffices to take normalised exponential weights on these cubes with each obtained by integrating out the extra measurements of the next. For $B_l=\|w_l-1\|_p$ we obtain
+$$
+ \sum_{l=0}^n
+ \left(R_l^2|\mathcal C_{R_l}(w_l)-\mathcal C_{R_l}(1)|\right)^p
+                  \le C(B_n+B_n^2)^p\;.                            \tag{452}
+$$
+Indeed put $w_{-1}=1$. By (451) and the joint identity after (448) the expression inside the power is at most $C(a_l+a_l^2)$ with
+$$
+              a_l=\sum_{j=0}^l 2^{j-l}\|w_j-w_{j-1}\|_p\;.
+$$
+The likelihoods form a martingale. The scalar inequality
+$|x+y|^p\ge |x|^p+p|x|^{p-2}xy+c_p|y|^p$
+with $x=w_{j-1}-1$ and $y=w_j-w_{j-1}$ gives $\sum_{j\le n}\|w_j-w_{j-1}\|_p^p\le C_p B_n^p$. Sum the geometric convolution in $\ell^p$ to obtain (452).
+
+In particular the response is $o(R^{-2})$ on this sequence for any one such change with bounded $L^p$ cost. This includes the minimum-entropy weight in (449) for a single displacement of finite uniformly bounded squared norm, allowing an arbitrary common orientation. Indeed define the shifted noisy law on the whole array and restrict both noisy laws to each cube. Their likelihoods are consistent and (449) is uniform. The estimate applies also to a fixed positive local weight at arbitrary finite strength with a finite $p$th moment. In that case (451) gives $O(R^{-3})$ directly.
+
+For instance the curvature factor $f_\rho(x)=4\rho^2/(|x|^2+\rho^2)^2$ in (442) satisfies
+$$
+ \sum_x f_\rho(x)^2\le C,\qquad \sum_x f_\rho(x)^4\le C\rho^{-4}
+$$
+by summing on shells, uniformly for $\rho\ge1$. Thus (452) is uniform even for a displacement of the form $(f_\rho^2,f_\rho B_x)$ with arbitrary uniformly bounded matrix measurements $B_x$, including a single common colour rotation. The same profile and background law must be used across the sum. This does not exclude an effect concentrated at $R$ comparable to $\rho$. The estimates do not give the required moment bound for the normalised exponential of the full action difference in Agasyan’s (5).
+
+### What is held fixed in Agasyan's average
+
+In [Agasyan's (5)–(6)](https://arxiv.org/pdf/hep-ph/9803252#page=3) the law of $B$ is left unspecified. If it is the full Yang–Mills law, his weight has mean one and changes neither $\mathcal W_\xi$ away from the imposed field nor $G_\xi(t)$. No moment bound is needed for this.
+
+The exponential of the action difference is defined before the cutoff is removed, so we work with the [regularised expectations that define $\mathcal W_\xi$](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1596). We use invariance of the Haar measure there and no estimate. Let $S$ be the action including the bare coupling and let $U$ be the field. Choose an origin $x_0$ and orient each bond $b$ from its endpoint $b_-$ nearer to $x_0$, in the sum of the coordinate distances. Join $x_0$ to $b_-$ by a path along which this distance increases, with transport $\Phi_U(b)$. For any group elements $v_b$, equal to one outside a ball smaller than half the period, put
+$$
+              (TU)_b=\Phi_U(b)\,v_b\,\Phi_U(b)^{-1}U_b\;.
+$$
+This is the regularised form of $B\mapsto B+A$ with $A$ transported from $x_0$ as in his (12)–(14). A gauge transformation conjugates all $v_b$ by its value at $x_0$, which the average over global colour rotations removes. The bonds of the path have both endpoints nearer to $x_0$ than the far endpoint of $b$. Hence $T$ can be inverted bond by bond and preserves the product Haar measure.
+
+Let $\Sigma$ be the fields on the two remote time faces and suppose that $T$ leaves them fixed. For every bounded $F$ with $F\circ T=F$,
+$$
+ \mathbb E\big[F\,e^{-S\circ T+S}\,\big|\,\Sigma\big]
+                    =\mathbb E[F\,|\,\Sigma]\;.                    \tag{453}
+$$
+Indeed the left side is the integral of $F e^{-S\circ T}$ divided by the partition function at fixed $\Sigma$, and we substitute $T^{-1}U$ for $U$. The [insertion of a loop](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L611) uses only bonds within a bounded number of lattice spacings of the loop. We apply (453) with $F$ equal to one, to each loop insertion and to the joint insertion, and then take the limits defining $\mathcal W_\xi$. The normalised functional with the weight is therefore $\mathcal W_\xi$ on all lists at positive distance from the support of $A$. The partition function and both one-loop subtractions are included, and the $v_b$ may depend on the cutoff in any way. If loops meet the support, the same substitution gives $\mathbb E[(F\circ T)e^{-S\circ T+S}\,|\,\Sigma]=\mathbb E[F\,|\,\Sigma]$.
+
+Thus $S_{\rm eff}[A]=0$ for every profile, including one of unit charge in singular gauge, since the regularised integral is not divided into topological sectors. For two imposed fields we use the composition of their maps. Their effective interaction vanishes at every separation and relative colour orientation, and the same holds for any number of them at any density.
+
+To compare with his expansion take $v_b=e^{i\theta a_b}$, giving maps $T_\theta$, and write $S\circ T_\theta=S+\theta J+\theta^2H/2+O(\theta^3)$. For $F$ as in (453), two derivatives at $\theta=0$ give
+$$
+             \mathbb E[HF\,|\,\Sigma]=\mathbb E[J^2F\,|\,\Sigma]\;. \tag{454}
+$$
+Formally in the continuum, with $G$ the curvature of $B$,
+$$
+ J=\frac1{g^2}\int\operatorname{tr}G_{\mu\nu}(d_BA)_{\mu\nu}\;,\qquad
+ H=\frac1{g^2}\int\operatorname{tr}\big((d_BA)_{\mu\nu}^2
+                    -2iG_{\mu\nu}[A_\mu,A_\nu]\big)\;,
+$$
+where $(d_BA)_{\mu\nu}$ contains the mixed bracket $-i[A_\mu,B_\nu]-i[B_\mu,A_\nu]$. The bracket thus enters the joint measurement through the weight, together with the derivative of $A$. Its energetic penalty in $H$ is cancelled by the response $J^2$, also with both loops inserted.
+
+In (11) and (16) Agasyan replaces $J$ by $J_1=g^{-2}\int\operatorname{tr}G_{\mu\nu}(dA)_{\mu\nu}$ at this order. Under his conditions $\langle B\rangle=\langle G\rangle=0$ the sum of the three terms in (9), to second order in $A$, is $\frac12\langle H-J_1^2\rangle$. By (454) this equals $\frac12\langle J^2-J_1^2\rangle$, which consists of the omitted bracket terms. For the full law the profile equation (30) and the screening mass derived from it are therefore not consequences of (5).
+
+A nonzero effective action requires a restriction on $B$. If $B$ is restricted to an event $D$, the substitution in (453) gives $\mathbb E[\mathbf1_D e^{-S\circ T+S}F]=\mathbb E[\mathbf1_{TD}F]$. The normalisation is then $\mathbb P(TD)/\mathbb P(D)$ and the joint insertion is measured in the original law conditioned on $TD$. The probabilities already contain the entropy and the response of the fluctuations. If $TD$ is an event of fixed positive probability for the bounded measurements in a fixed central cube, conditioning on it changes the connected pair at separation $4R$ by $O(R^{-3})$, by (451).
+
+### The net penalty at a fixed boundary field
+
+The [conditional law given two time faces](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1619) is a restriction with known relative weights. Take the periodic regularised law and let $w$ be the field on the two slices fixed by reflection in time zero. Write $x=g_0^{-2}$, let $\mathsf B$ be the [half-action](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L4330), and put
+$$
+ Z_+(w)=\int e^{-x\mathsf B(U_+,w)}\,dU_+\;,\qquad
+ p(w)=Z_+(w)^2/Z\;,\qquad M(w)=\mathbb E[I(\tau_R C)\,|\,w]\;.
+$$
+Here $p$ is the density of $w$ relative to Haar measure by the [reflected square](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L4338), and $I(\tau_RC)$ is the normalised insertion. Given $w$ the two sides are independent, so the connected pair of this law at separation $2R$ is exactly $\operatorname{Var}M=\mathbb E|M|^2-|\mathbb EM|^2$.
+
+Change $w$ on the slice at time zero by maps $T_\theta$ as above, with $x_0$ on that slice. The paths to its sites then stay in it, so $T_\theta w$ depends only on $w$. Extend the maps to the bonds of $U_+$ in any way that leaves a neighbourhood of the loop unchanged, and put $w_\theta=e^{-x(\mathsf B\circ T_\theta-\mathsf B)}$. The substitution in (453) now gives
+$$
+ \frac{Z_+(T_\theta w)}{Z_+(w)}=\mathbb E[w_\theta\,|\,w]\;,\qquad
+ M(T_\theta w)-M(w)=\frac{\operatorname{Cov}(I(\tau_RC),w_\theta\,|\,w)}
+                              {\mathbb E[w_\theta\,|\,w]}\;.        \tag{455}
+$$
+This is Agasyan's weight with the boundary field held fixed. The left sides depend on $A$ only through its boundary values, so there is again no equation for an interior profile.
+
+Let $J_+,H_+$ be the coefficients of $x\mathsf B\circ T_\theta$ as in (454). Put $j=\mathbb E[J_+|w]$ and
+$$
+ \kappa(w)=\mathbb E[H_+\,|\,w]-\operatorname{Var}(J_+\,|\,w)
+          =-\partial_\theta^2\log Z_+(T_\theta w)\big|_{\theta=0}\;.
+$$
+This is the energetic penalty minus the response at the boundary field $w$. We have
+$$
+ \mathbb E\kappa=2\,\mathbb E j^2\;,\qquad \int\kappa(w)\,dw=0\;,\qquad
+ |\mathbb E\,\partial_\theta M|^2\le 2\operatorname{Var}(M)\,\mathbb E\kappa\;,
+                                                                    \tag{456}
+$$
+where $dw$ is Haar measure and $\partial_\theta M$ is the derivative of $M(T_\theta w)$ at zero. For the first identity differentiate $\int p(T_\theta w)\,dw=1$ twice, using that the first two derivatives of $\log p(T_\theta w)$ at zero are $-2j$ and $-2\kappa$. For the second differentiate the integral of $\log Z_+(T_\theta w)$, which is constant. Differentiating $\int p(T_\theta w)M(T_\theta w)\,dw$ gives $\mathbb E\,\partial_\theta M=2\mathbb E[Mj]$. Since $\mathbb Ej=0$, the last bound follows from Cauchy–Schwarz and the first identity.
+
+With the boundary field fixed, the penalty therefore exceeds the response on average in the actual law, strictly unless $j=0$ for every $w$. When the inequality is strict, the second identity shows that the response exceeds the penalty on a set of boundary fields of positive Haar measure. The last bound shows what the average gives for the loops. It is a lower bound on the connected pair in terms of the mean response of one loop. The mean of $\kappa$ alone gives no upper bound on a variance. For example a density on the line with two narrow symmetric peaks has large mean curvature of this kind and variance bounded below. The identities (455)–(456) hold at each cutoff and we do not assert a limit for $\kappa$.
+
+### Raising the penalty on the whole curvature
+
+The total curvature contains the mixed bracket gauge-covariantly, and the response to its penalty can be found by a change of scale. Let $x_K=g_0(K,\bar g)^{-2}$ be the bare coefficient of the action on a torus of period $T_s$, and let $b$ be the constant of the [coupling window](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L95). Fix $p\ge1$. There are infinitely many $K$ with $x_{K+p}-x_K\ge bp/2$, since otherwise $x_K$ would eventually grow with slope at most $b/2$ along a progression of step $p$, contrary to $x_K\ge\bar g^{-2}+bK-C_W$.
+
+Along these $K$ we add the penalty $(x_{K+p}-x_K)\sum(1-\operatorname{Re}\operatorname{tr}U(\partial\mathsf p))$ over the plaquettes $\mathsf p$, with the joint insertion and the partition function. The result is the regularised law with $K+p$ in place of $K$ and period $T_{s-p}$, with all lengths multiplied by $L^p$. In the normalisation of that law every periodic limit on lists on the coordinate grids has the form
+$$
+                     \mathcal W^{(p)}(X)=\mathcal W'(L^{-p}X)\;,      \tag{457}
+$$
+where $\mathcal W'$ is a periodic limit at the original $\bar g$, possibly along another sequence of periods. The connected pair divided by the two means does not depend on the choice of normalisation.
+
+Let $\gamma\ge0$ be the largest common exponential rate of the pairs of spatial loops in all these limits, after subtracting their values at infinity. By (457) the rate with the additional penalty is $L^{-p}\gamma$. The stronger penalty lowers a positive rate and leaves a zero rate at zero. The leading term at short distance moves the other way. By the [small-square limits](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L898) the second difference of the connected pair for squares of level $q$ is asymptotic to $m_\pi/(\nu q)^2$ at fixed shape, and the penalty replaces $q$ by $q+p$. A smaller correlation of nearby small loops under the penalty is thus no evidence for faster decay at large separation.
+
+**What remains open.** None of this improves $G_\xi(t)=O_C(t^{-2})$. In the setting of (455) one needs an upper bound on $\operatorname{Var}M$ as $R$ grows, and hence on the response of a normalised loop to typical changes of a boundary field at distance $R$. The averaged penalty in (456) does not give it. An estimate would have to control the boundary fields for which $\kappa$ is negative with their weights $p(w)$.
+
+### Rotations of links and the stiffness at fixed cutoff
+
+The proof of [exponential decay for the $O(n)$ models](https://github.com/openai/math/tree/main/preprints/Exponential-decay-in-two-dimensional-classical-On-models-September-23-2026) rotates the spins by slowly varying angles about fixed axes. The second variation of the action is then at most $b\|df\|_2^2$, since a constant rotation is a symmetry. We check the corresponding step for links at fixed $\beta>0$.
+
+Take the periodic Wilson law of $SU(2)$ with action $S=\beta\sum_p(1-\frac12\operatorname{tr}U_p)$ and put $|X|^2=-\frac12\operatorname{tr}X^2$ on the Lie algebra. For a fixed Lie algebra valued function $F$ on the positively oriented links let $V_F$ be the derivative along $U_e\mapsto e^{tF_e}U_e$. With $w=\mathbb E\,\frac12\operatorname{tr}U_p$ we have
+$$
+ \mathbb E(V_FS)^2=\mathbb E\,V_F^2S
+ =\beta w\sum_{x,\,\mu<\nu}\left(|F_{x,\mu}-F_{x,\nu}|^2+|F_{x+\mu,\nu}|^2+|F_{x+\nu,\mu}|^2\right)
+ \ge3\beta w\|F\|_2^2\;,\qquad w>0\;.
+                                                                    \tag{458}
+$$
+The first equality is integration by parts, since $V_F$ preserves Haar measure. For the second write the plaquette as $U_1U_2U_3^{-1}U_4^{-1}$ and differentiate $\frac12\operatorname{tr}(e^{-tD}e^{tA}U_1e^{tB}U_2U_3^{-1}e^{-tC}U_4^{-1})$ twice, where $A,B,C,D$ are the values of $F$ on its four links. The law is invariant under independent rotations at the starting vertices $x,x+\mu,x+\nu$ of these links. Averaging over them removes every product of two factors at different vertices and replaces the remaining holonomies by half their traces. Each link is in the position of $B$ or $C$ for three plaquettes, which gives the lower bound. Finally $w$ is a positive multiple of the derivative in $\beta$ of the logarithm of the partition function with weight $\exp(\frac\beta2\sum_p\operatorname{tr}U_p)$, which is strictly convex with derivative zero at $\beta=0$.
+
+There is no derivative of $F$ on the right of (458). For $F_{x,\mu}=N^{-1}f_\mu(x/N)a$ with $f$ smooth of compact support and $a$ fixed, the cost is of order $\beta N^2$, whereas $\beta\|dF\|_2^2$ is of order $\beta$. The logarithmic gain from summing over frequencies does not compensate this. In particular $V_FS=0$ for every field only if $F=0$, so no fixed rotation of links takes the place of the constant rotations of spins. The argument does not cover functions $F$ depending on the links, for which $V_F$ need not preserve Haar measure.
+
+A gauge-invariant stiffness does decrease at every fixed coupling. By (68ao) and (68at) of [the lattice note](LATTICE_MASS_GAP.md#L19025) with $\eta=L^{-1/2}$,
+$$
+ \frac{x_*}{1+x_*}\le O_\beta(L^{-1})
+      +2\sum_{\substack{i<j\\ d_{ij}<\eta}}p_ip_j\;.
+                                                                    \tag{459}
+$$
+Here $p_i$ are the thermal weights of the transfer eigenstates and $d_{ij}$ is the squared length of the vector of link current matrix elements between two of them. Thus (60) at such a size would follow from a bound on the last sum slightly below $1/98$. The stiffness gives no information on that sum. It contains the pairs of states in distinct sectors of the centre transformations. By the coexistence example (72) it stays at least $1/98-O_{b_*}(L^{-1})$ at every size for some representations and couplings, while the first term tends to zero.
+
+For the $O(3)$ model the rotations likewise control only observables of one spin with mean zero over the sphere. The invariant observables are treated separately by Ginibre's inequalities and positive association, for which we have no counterpart here. All observables of the gauge theory are invariant under the site gauges.
+
+**What remains open.** A bound on the last sum in (459) for the defining representation of $SU(2)$. The loss of stiffness does not give it.
+
+### Correlation inequalities for the invariant observables
+
+For the $O(3)$ model the invariant observables are treated by Ginibre's inequalities and positive association. We test the corresponding statements for $SU(2)$ in its defining representation, with $s_p=\frac12\operatorname{tr}U_p$ and weight $e^{\beta S}$, $S=\sum_p s_p$. In four dimensions they fail, because closed non-orientable surfaces of plaquettes exist. We then write the inequality which would give the mass at every coupling in closed form. It is open.
+
+#### Closed surfaces of plaquettes
+
+Let $\mathcal S$ be a finite connected set of plaquettes such that every link of one of them belongs to exactly two. Let $\chi$ be the Euler characteristic of the closed surface obtained by gluing along links. For square integrable class functions $w_p$ put $a_j(w)=d_j^{-1}\int w\chi_j$, $d_j=2j+1$, $\nu_j=(-1)^{2j}$. If there are at least five plaquettes, then under product Haar measure
+$$
+ \mathbb E_0\prod_{p\in\mathcal S}w_p(U_p)=\sum_{j}(\nu_jd_j)^{\chi}\prod_{p\in\mathcal S}a_j(w_p)\;.
+                                                                    \tag{460}
+$$
+Indeed expand $w_p=\sum_j d_ja_j(w_p)\chi_j$ and integrate one link at a time. If the link lies in two different faces, $\int\chi_j(UA)\chi_k(UB)\,dU=\delta_{jk}d_j^{-1}\chi_j(AB^{-1})$ joins them, and the opposite orientation reduces to this case since $\chi_j(g)=\chi_j(g^{-1})$. If it occurs twice in one face, use $\int\chi_j(UAU^{-1}B)\,dU=d_j^{-1}\chi_j(A)\chi_j(B)$ or $\int\chi_j(UAUB)\,dU=\nu_jd_j^{-1}\chi_j(AB^{-1})$. Faces contribute $d_j$, links $d_j^{-1}$ and vertices $d_j$. The number of factors $\nu_j$ has the parity of the number of crosscaps, hence of $\chi$. The series converges absolutely since $|a_j(w)|\le\|w\|_2/d_j$ and $\chi\le2$.
+
+In $\mathbb Z^4$ there is such a surface with $\chi=1$ and $28$ plaquettes. Write $(x;\mu\nu)$ for the plaquette at $x\in\mathbb Z^3$ in the directions $\mu\nu$. The seven plaquettes
+$$
+ (0,0,0;12),\ (-1,0,0;12),\ (-1,0,0;23),\ (-1,-1,0;23),\ (-1,-1,0;13),\ (0,-1,0;23),\ (0,-1,0;12)
+$$
+form in this cyclic order a Möbius band $\mathcal B$, whose boundary $C$ is a simple closed curve of length $14$. The seven plaquettes
+$$
+ (0,0,0;12),\ (0,-1,0;12),\ (-1,-1,0;12),\ (-1,0,1;12),\ (-1,-1,1;12),\ (0,0,0;23),\ (-1,1,0;13)
+$$
+have the same boundary. Put the first set in the layer $x_4=0$, the second in the layer $x_4=1$, and add the $14$ plaquettes over $C$ between the layers. The union $\mathcal S$ has $29$ vertices, $56$ links and $28$ plaquettes, every link lies in exactly two plaquettes and no vertices are identified. It is a projective plane. In $\mathbb Z^3$ a set of plaquettes with exactly two at each of its links bounds a region and is orientable.
+
+For $\chi=1$ the coefficients $\nu_j=\int\chi_j(a^2)\,da$ are those of the density of $a^2$ for a Haar distributed $a$. This density is $K(g)=(2+\operatorname{tr}g)^{-1}$, by the change of variables to half the angle on the two preimages. Thus (460) becomes
+$$
+ \mathbb E_0\prod_{p\in\mathcal S}w_p(U_p)
+ =\Big(\prod_{p\in\mathcal S}\int w_p\Big)\,\mathbb E\,K(g_1\cdots g_{28})\;,\qquad K(\mathbf 1)=\tfrac14\;,
+                                                                    \tag{461}
+$$
+for nonnegative $w_p\ne0$, with independent $g_p$ of density proportional to $w_p$.
+
+**Consequences.** Put $r(\beta)=I_2(\beta)/I_1(\beta)$, the ratio $a_{1/2}/a_0$ for the weight $e^{\beta s}$.
+
+1. *Products of plaquette traces.* We have $a_j(s)=\frac14\mathbf 1_{j=1/2}$, so
+$$
+ \mathbb E_0\prod_{p\in\mathcal S}s_p=-2^{-55}\;.
+                                                                    \tag{462}
+$$
+Fix $q\in\mathcal S$. The functions $\prod_{p\ne q}s_p$ and $s_q$ have mean zero, so their covariance is $-2^{-55}$. The function $\prod_{p\ne q}(1+s_p)$ is nonnegative and increasing in every trace, and its covariance with $s_q$ is also $-2^{-55}$, since no proper nonempty subset of $\mathcal S$ covers each link an even number of times. Given all other links, the density of the links of $\mathcal S$ relative to Haar measure lies between $e^{-C\beta}$ and $e^{C\beta}$. Hence for $0\le\beta\le\beta_0$ with an absolute $\beta_0>0$ the three signs persist at uniform coupling in every box containing $\mathcal S$. Both Griffiths inequalities and positive association of the plaquette traces are therefore false there.
+
+2. *Two plaquettes.* Take coupling $\beta$ on $\mathcal S\setminus\{p,q\}$ and zero elsewhere. For every $\beta>0$,
+$$
+ \operatorname{Cov}(s_p,s_q)=-\tfrac18\,r(\beta)^{26}<0\;.
+                                                                    \tag{463}
+$$
+Thus Ginibre's inequality fails for two plaquettes and nonnegative couplings, and increasing a coupling can decrease a plaquette mean. With coupling $\beta$ on $\mathcal B$ and zero elsewhere the simple loop $C$ has mean $-\frac12r(\beta)^7<0$, already in three dimensions.
+
+3. *Abelian angles.* There is no parametrisation of the product Haar measure by a random parameter and independent uniform angles in which every $s_p$ is a combination of cosines of characters with nonnegative coefficients. It would make the left side of (462) nonnegative. Such a structure is what Ginibre's inequality requires.
+
+4. *Small fields.* Let $E_p$ be the event that the angle of $U_p$ is at most $\epsilon$. For $28\epsilon<\pi$ equation (461) gives
+$$
+ \mathbb P_0\Big(\bigcap_{p\in\mathcal S}E_p\Big)\le\frac{1}{4\cos^2(14\epsilon)}\prod_{p\in\mathcal S}\mathbb P_0(E_p)\;,
+                                                                    \tag{464}
+$$
+with ratio tending to $1/4$ as $\epsilon\to0$. The small-field events are thus negatively correlated under Haar measure at every small threshold.
+
+5. *The ratio in (60).* On the time circle of length $l\ge4$ take direction $1$ as time. Join $\mathcal S$ to the torus $\{(t;\cdot)\}\times\partial([0,1]\times[2,3])$ in the directions $2,4$ at $x_3=0$ by the boundary of the cube over the plaquette $(0,0,0,1;12)$. The result is a connected surface with $\chi=-1$ and $F=30+4l$ plaquettes, and its lift to the circle of length $2l$ is connected with $\chi=-2$. With coupling $\beta$ on the surface and its translates by $l$, and zero elsewhere, (460) gives
+$$
+ \log(1+x)=2\log\frac{Z(l)}{a_0^F}-\log\frac{Z(2l)}{a_0^{2F}}=-r(\beta)^F\,(1+O(\beta))<0
+$$
+for small $\beta>0$. Hence $\log(1+x)$ is not increasing in the separate couplings, and (60) cannot be transported between couplings by such a monotonicity. For uniform coupling $x\ge0$ by positivity of the transfer.
+
+**Large coupling.** Consider a cubic box with free boundary, symmetric about a three-dimensional cube, and let $\beta\to\infty$. After fixing a tree gauge, the scaled curvatures $\sqrt\beta F_p$ converge to three independent copies of a Gaussian field $dA$. For the outward orientation the six faces of the cube satisfy $\sum F_p=0$. With $g_0$ the variance of one face, $g_1$ the covariance of adjacent and $g_2$ of opposite faces, $g_0+g_2+4g_1=0$ and $g_2>-g_0$, so $g_1=-cg_0$ with $0<c\le\frac12$. For three faces at a corner, normalised to unit variance, put $u=|F_1|$, $w=|F_2|$ and $\kappa=c/(1-c^2)$. Then
+$$
+ \mathbb E\big[|F_3|^2\,\big|\,u,w\big]=3-\frac{6c^2}{1-c}+\frac{c^2}{(1-c)^2}
+ \Big(u^2+w^2-2uw\big(\coth(\kappa uw)-\tfrac1{\kappa uw}\big)\Big)\;.
+                                                                    \tag{465}
+$$
+Indeed $F_3$ has conditional mean $-c(F_1+F_2)/(1-c)$, and given $u,w$ the angle between $F_1$ and $F_2$ has density proportional to $e^{-\kappa uw\cos\theta}$. For small $u$ the bracket is $w^2+u^2(1-\frac23\kappa w^2)+O(u^4)$, which decreases in $u$ if $\kappa w^2>\frac32$. A law satisfying the lattice condition of Fortuin, Kasteleyn and Ginibre has increasing conditional means of this kind, and the condition passes to weak limits. It therefore fails for the plaquette energies at every sufficiently large $\beta$ on each such box. This does not decide positive association itself at large $\beta$.
+
+**These inequalities would not suffice.** Ginibre's inequality holds for $U(1)$, also with the Villain weight, which is a limit of convolutions of Wilson weights. For that weight the four-dimensional photon is massless at large $\beta$ ([Fröhlich and Spencer, preprint pp. 44–52](https://archives.ihes.fr/document/P_81_40.pdf)). Suppose instead only that $\operatorname{Cov}_\beta(s_p,s_q)\ge0$ for all pairs at uniform coupling, which the examples above do not exclude. Since $\int_0^B\sum_q\operatorname{Cov}_\beta(s_p,s_q)\,d\beta\le2$ in every box, Fatou's lemma gives a summable covariance in the limit for almost every $\beta$. A massless decay of order $R^{-8}$ is summable too.
+
+#### The derivative of the gap in the coupling
+
+Use the metric of (458), in which each link group is the unit three-sphere, and let $\Delta$ be the Laplacian of the product Haar measure. On the periodic box of side $L$ let
+$$
+ \gamma_L(b)=\inf\left\{\mathbb E_b|\nabla f|^2 : f\text{ invariant under site gauges},\ \mathbb E_bf=0,\ \mathbb E_bf^2=1\right\}
+$$
+in the law with weight $e^{bS}$. The infimum is attained at eigenfunctions of $\mathcal L_b=\Delta+b\nabla S\cdot\nabla$. At almost every $b$ and for every minimiser $f$,
+$$
+ b\,\gamma_L'(b)=\gamma_L(b)+\mathbb E_b[f\Delta f]\;.
+                                                                    \tag{466}
+$$
+Indeed $\gamma_L$ is locally Lipschitz. For fixed $f$ the quotient $\mathbb E_{b'}|\nabla f|^2/\operatorname{Var}_{b'}f$ is at least $\gamma_L(b')$ with equality at $b'=b$, so the derivatives agree where $\gamma_L$ is differentiable. That of the quotient is $\operatorname{Cov}_b(S,|\nabla f|^2-\gamma_Lf^2)$. Since $\mathcal L_bf=-\gamma_Lf$, the function $|\nabla f|^2-\gamma_Lf^2$ equals $\frac12\mathcal L_b(f^2)$. Integration by parts gives $\gamma_L'=-\mathbb E_b[f\nabla S\cdot\nabla f]$, and $b\nabla S\cdot\nabla f=-\gamma_Lf-\Delta f$.
+
+**The missing inequality.** Suppose that for some locally bounded $C(b)\ge1$ and all large $L$, a minimiser $f$ at almost every $b\ge7/20$ satisfies
+$$
+ \mathbb E_b[f(-\Delta f)]\le C(b)\,\mathbb E_b|\nabla f|^2\;.
+                                                                    \tag{467}
+$$
+Then (466) gives $\gamma_L(B)\ge\gamma_L(7/20)\exp\big(-\int_{7/20}^B(C(b)-1)\,db/b\big)$. The first factor is bounded below uniformly in $L$ by the [estimate at strong coupling](LATTICE_MASS_GAP.md). A lower bound on $\gamma_L$ uniform in $L$ gives exponential decay of invariant local covariances. To see this, compare $\mathbb E_b[FG]$ with $\mathbb E_b[P_tF\,P_tG]$ for the semigroup at $t=c_bR$, where $R$ is the distance of the supports. The influence of $F$ on links at distance $k$ is at most $C_F(C_bt)^k/k!$ by the bounded range of the Hessian, and the gap bounds the covariance of $P_tF,P_tG$ by $e^{-2\gamma t}$. The spectral argument after (5) then gives a mass at every coupling. So (467) is a sufficient correlation inequality. Both sides are means in the Wilson law. The left side has the Laplacian of Haar measure, the right side the Dirichlet form of the Wilson law.
+
+Equation (466) and this argument hold for every representation, starting at a small coupling. For those in (72) they show that no $C(b)$ bounded on compact intervals can exist from strong coupling up to a neighbourhood of $b_*$. A proof of (467) must therefore use the defining representation.
+
+**It is false for general functions.** For every $b>0$ and $C<\infty$ there are, for all large $L$, invariant $f$ of mean zero which violate (467). Take $f=g\,e^{\epsilon S/2}$ with $g$ in the span of $1$ and one plaquette trace, chosen with $\mathbb E_bf=0$ and normalised by $\mathbb E_{b+\epsilon}g^2=1$. Put $X=\mathbb E_{b+\epsilon}[g^2|\nabla S|^2]$. Dividing both sides by $\mathbb E_bf^2$, integration by parts gives
+$$
+ \frac{\mathbb E_b[f(-\Delta f)]}{\mathbb E_bf^2}\ge\frac{b\epsilon}2X-C_b\;,\qquad
+ \frac{\mathbb E_b|\nabla f|^2}{\mathbb E_bf^2}\le\frac{\epsilon^2}2X+C_b\;.
+                                                                    \tag{468}
+$$
+For the first use $b\,\mathbb E_b[f\nabla S\cdot\nabla f]=-\frac b2\mathbb E_b[f^2\mathcal L_bS]$ and $\mathcal L_bS=\mathcal L_{b+\epsilon}S-\epsilon|\nabla S|^2$. The term with $\mathcal L_{b+\epsilon}S$ is $\frac b2\mathbb E_{b+\epsilon}[\nabla g^2\cdot\nabla S]$, which is bounded since $g$ is local. By comparison with Haar measure near each link away from the plaquette, $X\ge c_bL^4$. The ratio of the two sides thus tends to at least $b/\epsilon$, and $\epsilon$ is arbitrary. These functions follow the change of the whole law with the coupling. An inequality of quadratic forms, for all invariant functions at once, therefore cannot give the mass by this route.
+
+**What a direct estimate gives.** Bochner's formula for a minimiser reads
+$$
+ \mathbb E_b|\nabla^2f|^2=\gamma_L^2-2\gamma_L+b\,\mathbb E_b\langle\nabla^2S\,\nabla f,\nabla f\rangle\le C(1+b)\gamma_L\;,
+$$
+since $\gamma_L$ and the norm of $\nabla^2S$ are bounded. By Cauchy–Schwarz $|\mathbb E_b[f\Delta f]|\le\|\Delta f\|_2$, and the trace costs $\|\Delta f\|_2^2\le12L^4\,\mathbb E_b|\nabla^2f|^2$. Even without the factor $L^4$ this would give only $b\gamma_L'\ge-C\sqrt{(1+b)\gamma_L}$, which allows the gap to close at a finite coupling. In (467) a further factor $\sqrt{\gamma_L}$ has to come from cancellation in $\mathbb E_b[f\Delta f]$ over the volume.
+
+**What remains open.** Inequality (467) for the slowest invariant function and the defining representation of $SU(2)$, uniformly in $L$. We have no proof and no counterexample. In (459) the remaining sum is at most $x_*/(1+x_*)$, since $2\sum_{i<j}p_ip_j$ over all pairs equals this ratio. So up to $O_\beta(L^{-1})$ the bound asked for there is (60) itself.
+
+#### По-слаби достатъчни неравенства
+
+**Разлика на две средни действия.** Нека $f$ е минимизираща функция за $\gamma_L(b)$ с $\mathbb E_bf=0$, $\mathbb E_bf^2=1$. Тогава $\mathbb E_b|\nabla f|^2=\gamma_L$, така че $\nu_0=f^2\mu_b$ и $\nu_1=\gamma_L^{-1}|\nabla f|^2\mu_b$ са вероятностни мерки. Производната преди (466) е $\operatorname{Cov}_b(S,|\nabla f|^2-\gamma_Lf^2)$, а $|\nabla f|^2-\gamma_Lf^2$ има средно нула. Следователно за почти всяко $b$
+$$
+ \frac{\gamma_L'(b)}{\gamma_L(b)}=\mathbb E_{\nu_1}S-\mathbb E_{\nu_0}S\;.
+                                                                    \tag{469}
+$$
+Условието (467) е еквивалентно на $\mathbb E_{\nu_0}S-\mathbb E_{\nu_1}S\le(C(b)-1)/b$. В този запис множителят $\gamma_L$ се отделя сам. Остава да се ограничи разликата на пълното действие в две мерки, които се отличават от вакуума с едно възбуждане.
+
+**Логаритмична загуба.** Нека $\gamma_L\le c_0$ при всички $L$ и $b\in[7/20,B]$. Достатъчно е при всички големи $L$ и почти всяко $b$ да имаме
+$$
+ \mathbb E_{\nu_0}S-\mathbb E_{\nu_1}S\le C(b)\log\frac{e\,c_0}{\gamma_L(b)}
+                                                                    \tag{470}
+$$
+с локално ограничено $C(b)$. Наистина за $u=\log(ec_0/\gamma_L)\ge1$ от (469) следва $u'\le C(b)u$, откъдето
+$$
+ u(B)\le u(7/20)\exp\Big(\int_{7/20}^BC(b)\,db\Big)
+$$
+равномерно по $L$. Долната граница за $\gamma_L(B)$ може да е двойно експоненциално малка, но е положителна. При скала $R=\gamma_L^{-1/2}$ условието (470) допуска принос от ред единица от всяка двоична скала до $R$. Степен на логаритъма, по-голяма от единица, не е достатъчна за този аргумент, защото решенията на $u'=u^{1+\epsilon}$ стават безкрайни при крайно $b$.
+
+**Условие само за плакети.** Използваме означенията от (66)–(67) в [бележката за решетката](LATTICE_MASS_GAP.md#L2704), където $l=L/2$, $m=L/4$, $h=L/8$ и $C_l=\operatorname{Cov}_l(Y,\tau_mY)$. Да предположим, че за някое $K_B$ и всички $L=L_j$ от (67)
+$$
+ C_l(b)\le K_B(\log L)^2\qquad\text{при } b\in(0,B],\quad 42\delta^2\le x_*(L)\le\delta\;,\quad \delta=1/48\;.
+                                                                    \tag{471}
+$$
+Тогава (60) е изпълнено при всяко $b\in(0,B]$ за подходящо $L$ и имаме маса в цялата област. Наистина, ако (60) не е вярно при някое $b_*\le B$ за всяко $L_j$, то (67) и $\mathcal D_L\le\mathcal C_L\le C_l$ дават
+$$
+ K_B(\log L_j)^2\,|I_j|\ge\int_{I_j}\mathcal D_{L_j}\,db\ge\frac{c_\delta}{|I_j|}\;,\qquad c_\delta>0\;.
+$$
+Следователно $|I_j|\ge c/\log L_j\ge c'/j$. Интервалите $I_j\subset[0,b_*]$ не се пресичат, а $\sum 1/j$ е разходяща, което е противоречие.
+
+В $C_l$ участват $(6hL^3)^2=\frac{9}{16}L^8$ двойки плакети с разстояние по окръжността на времето между $L/8$ и $L/4$, като половинките тегла по краищата не променят реда. Затова (471) иска единствено средната ковариация на два плакета на разстояние от ред $L$ да е най-много от ред $L^{-8}(\log L)^2$. С точност до логаритъма това е спадането на свободното безмасово поле. **За маса при всяка връзка е достатъчно корелациите на плакетите никъде да не спадат по-бавно, отколкото в слабо свързана безмасова теория.** Условието трябва да важи по целия път от силната връзка, а не само при голямо $b$.
+
+За представянията от (72) условието (471) се нарушава, защото там две фази съществуват едновременно при $b_*$. То не може да следва само от положителност при отражение, от положителни коефициенти по характери или от инвариантност: теглата $e^{bs_n}$ на $SU(2)$ с големи четни $n$ имат всички тези свойства.
+
+**Какво е известно.** Елементарната оценка след (67) дава $\int_0^B\mathcal C_L\,db\le C L^4$. За средната ковариация това е ред $L^{-4}$ след интегриране по $b$ вместо $L^{-8}(\log L)^2$. Липсва множител $L^4$. Положителността на отделните ковариации не го дава, както видяхме по-горе.
+
+**Какво остава отворено.** Всяко от неравенствата (467), (470) и (471) е достатъчно, а (470) следва от (467). За дефиниращото представяне на $SU(2)$ нямаме нито доказателство, нито опровержение за никое от тях.
+
+#### Условие за една двуточкова функция
+
+В (471) участва сума по $L^8$ двойки плакети. Производната на $\log(1+x_*)$ обаче е разлика на едноточкови средни. Както в (65) на [бележката за решетката](LATTICE_MASS_GAP.md#L1254), но с множител $6L^4$ вместо записания там $3L^4$ (FINDINGS.md, F609),
+$$
+ \partial_b\log(1+x_*)=6L^4\big(p_{L/2}(b)-p_L(b)\big)\;,
+                                                                    \tag{472}
+$$
+защото в $2\log Z_{L/2}$ и в $\log Z_L$ участват по $6L^4$ плакета. Нека $y_i$ е сумата на следите в един слой по времето: плакетите между срезовете $i$ и $i+1$ и половината от пространствените плакети на всеки от двата среза. Положим $\bar y_i=y_i/(6L^3)$. На окръжността с дължина $l=L/2$ нека
+$$
+ G_L(b)=\operatorname{Cov}_{L/2}\big(\bar y_0,\bar y_{L/4}\big)\;.
+$$
+Тогава $G_L\ge0$ и
+$$
+ \big|p_{L/2}(b)-p_L(b)\big|^2\le x_*(1+x_*)\,G_L(b)\;.
+                                                                    \tag{473}
+$$
+
+**Доказателство.** Нека $k=l/2$, $T'=\partial_bT$, $\eta=\mathbb E_ly_0$ и
+$$
+ H=\frac{T^k}{\sqrt{Z_l}}\;,\qquad A=\frac{T^{(k-1)/2}(T'-\eta T)T^{(k-1)/2}}{\sqrt{Z_l}}\;.
+$$
+Вмъкването на $y_0$ в следата заменя един множител $T$ с $T'$. Със $z=Z_{2l}/Z_l^2=(1+x_*)^{-1}$ получаваме
+$$
+ \operatorname{Tr}HA=0\;,\qquad \operatorname{Tr}H^3A=z\,(\mathbb E_{2l}y_0-\mathbb E_ly_0)\;,\qquad
+ \operatorname{Tr}A^2=\operatorname{Cov}_l(y_0,y_k)\;.
+$$
+Операторът $A$ е самоспрегнат, откъдето $G_L\ge0$. По неравенството на Коши–Шварц
+$$
+ z^2|\mathbb E_{2l}y_0-\mathbb E_ly_0|^2=|\operatorname{Tr}(H^3-zH)A|^2\le\|H^3-zH\|_{\rm HS}^2\operatorname{Tr}A^2\;.
+$$
+Нека $a_i$ са собствените стойности на $H^2$, подредени в намаляващ ред. Тогава $\sum a_i=1$, $\sum a_i^2=z$ и
+$$
+ \|H^3-zH\|_{\rm HS}^2=\sum_ia_i^3-z^2\le\sum_ia_i(a_i-a_0)^2\le1-a_0\le1-z=\frac{x_*}{1+x_*}\;,
+$$
+защото $\sum_ia_i(a_i-c)^2$ е най-малко при $c=z$ и $z\le a_0$. Деленето на $z^2(6L^3)^2$ дава (473).
+
+**Следствие.** Да предположим, че за някое $K_B$ и всички $L=L_j$ от (67)
+$$
+ G_L(b)\le K_B\,\frac{(\log L)^2}{L^8}\qquad\text{при } b\in(0,B],\quad 42\delta^2\le x_*(L)\le\delta\;.
+                                                                    \tag{474}
+$$
+Тогава (60) е изпълнено при всяко $b\in(0,B]$ за подходящо $L$ и имаме маса в цялата област. Наистина върху $I_j$ величината $\log(1+x_*)$ нараства с $c_\delta=\log\frac{1+\delta}{1+42\delta^2}>0$. От (472)–(474) следва
+$$
+ c_\delta\le6L_j^4\,|I_j|\,\sqrt{\delta(1+\delta)K_B}\;\frac{\log L_j}{L_j^4}\;,
+$$
+така че $|I_j|\ge c/\log L_j\ge c'/j$, което противоречи на $\sum|I_j|\le B$ както след (471). Достатъчна е и по-слабата едноточкова оценка $p_{L/2}-p_L\le K_B L^{-4}\log L$ при същите $b$.
+
+Условието (474) казва колко могат да са свързани средните енергии на два слоя на разстояние $L/4$. Флуктуацията на самото $\bar y_0$ е поне от ред $L^{-3/2}$. Общата част трябва да е най-много от ред $L^{-4}\log L$. В (473) участва само диагоналната част на $A$, защото $H^3-zH$ е диагонален. Затова $G_L$ може да се замени с $(6L^3)^{-2}\sum_iA_{ii}^2$, а преходите между вакуума и възбудените състояния отпадат.
+
+**Какво е известно за $G_L$.** За $1\le t\le l-1$ ковариацията $\operatorname{Cov}_l(\bar y_0,\bar y_t)$ е сума с неотрицателни коефициенти на $\lambda_i^{t-1}\lambda_j^{l-t-1}+\lambda_j^{t-1}\lambda_i^{l-t-1}$ и е най-малка при $t=l/2$. При $t=0$ тя е дисперсия и също не е по-малка. Сумата по $t$ е $\partial_bp_l/(6L^3)$, следователно
+$$
+ \int_0^BG_L(b)\,db\le\frac{p_l(B)-p_l(0)}{6lL^3}\le\frac1{3L^4}\;.
+                                                                    \tag{475}
+$$
+Това дава само $|I_j|\ge cL_j^{-4}$, а такъв ред е сходящ. Между (475) и (474) липсва множител $L^4$, с точност до логаритъм.
+
+При връзки $b_K\to\infty$ и $L=RB^K$ с фиксирано $R$ левата страна на (68an.286) е ограничена, така че там $p_{L/2}-p_L=O_R(L^{-4})$. Редът $L^{-4}$ в едноточковото условие следователно е естественият. Равномерност по $R$ не е доказана. Условието (474) дава маса при всяка фиксирана връзка, ако важи за всяко $B$. То не дава физическия мащаб: от $\sum_{j\le J}c'/j\le B$ следва само $J\le e^{CB}$, а (68an.266) иска успешен размер $L_0\le DB^{K_0}$, чийто логаритъм е линеен по $b_{K_0}$ (в последната формула $B$ е блоковият множител от (68an.266)). Затова въпросът не се свежда до краен интервал от връзки.
+
+**Какво остава отворено.** Оценката (474), или едноточковата оценка, при всяко крайно $B$ за дефиниращото представяне на $SU(2)$. По (72) тя не е вярна за всички представяния.
+
+#### Колко не достига
+
+**Общата оценка.** Ковариацията $G_L$ е най-много средното по $t$ от $\operatorname{Cov}_l(\bar y_0,\bar y_t)$, тоест $\partial_bp_l/(3L^4)$ за $l=L/2$. От (472) и (473) следва
+$$
+ |\partial_b\log(1+x_*)|\le2\sqrt3\,L^2\sqrt{x_*(1+x_*)\,\partial_bp_l(b)}\;.
+                                                                    \tag{476}
+$$
+Ако $\partial_bp_l$ е ограничено равномерно по $L$ върху $I_j$, оттук $|I_j|\ge cL_j^{-2}$. Без това предположение остава $|I_j|\ge cL_j^{-4}$ от (475). И двата реда са сходящи, а за противоречие е нужно $|I_j|\ge c/\log L_j$.
+
+**Същото условие за енергиите.** Нека $\lambda_i=e^{-E_i}$ са собствените стойности на $T$ с $E_0\le E_1\le\cdots$, $a_i=\lambda_i^l/Z_l$ и $d_i=\partial_b(E_i-E_0)$. В израждане избираме базис, в който $T'$ е диагонален върху собственото подпространство. Тогава $A_{ii}^2=a_i(\partial_b\log\lambda_i-\eta)^2$ и $\eta=\sum a_i\partial_b\log\lambda_i$. Следователно $\sum_iA_{ii}^2$ е дисперсията на $d_i$ при тегла $a_i$. Тъй като $d_0=0$, неравенството на Коши–Шварц дава $(\sum_{i\ge1}a_id_i)^2\le(1-a_0)\sum_{i\ge1}a_id_i^2$ и
+$$
+ a_0\sum_{i\ge1}a_id_i^2\ \le\ \sum_iA_{ii}^2\ \le\ \sum_{i\ge1}a_id_i^2\;,\qquad a_0\ge\frac1{1+x_*}\;.
+                                                                    \tag{477}
+$$
+Диагоналният вариант на (474) следователно е еквивалентен, с точност до константи, на
+$$
+ \sum_{i\ge1}a_i\big(\partial_b(E_i-E_0)\big)^2\le K_B'\,\frac{(\log L)^2}{L^2}
+$$
+при същите $b$ и $L$. Там енергиите със забележимо тегло $a_i$ са от ред $1/L$. Условието казва, че техният логаритъм се мени по $b$ със скорост най-много от ред $\log L$.
+
+**Какво означава това (евристика).** При критична точка $b_*$ с показател $\nu$ на корелационната дължина енергиите от ред $1/L$ имат производна от ред $L^{1/\nu-1}$. Оценката (476) с ограничено $\partial_bp_l$ отговаря на $1/\nu\le2$, а (475) на $1/\nu\le4$, което е редът при съвместно съществуване на фази. Условието (474) изисква $1/\nu=0$. **И (467), (470), (471), и (474) изключват критична точка с крайно $\nu$ при крайна връзка.** Еквивалентност между тях не е доказана. Преходът от едното към другото обаче досега не е внесъл нова информация за динамиката, която да изключва такава точка за дефиниращото представяне.
+
+#### Кутии с фиксирана къса страна
+
+**Неравенство чрез центъра.** Нека $C_1,\dots,C_k$ са затворени криви и $s_C$ е нормираната следа по $C$. Нека $\langle\cdot\rangle_b$ е $\mathbb Z_2$ калибровъчната теория на същата кутия с тегло $e^{b\sum_p\sigma_p}$. Тогава
+$$
+ \Big|\mathbb E_b\prod_is_{C_i}\Big|\le\Big\langle\prod_i\sigma_{C_i}\Big\rangle_b\;.
+                                                                    \tag{478}
+$$
+Наистина мярката на Хаар е инвариантна при $U_e\mapsto\sigma_eU_e$ със $\sigma_e=\pm1$. При фиксирано $U$ получаваме $\mathbb Z_2$ теория с връзки $J_p=bs_p(U)$, $|J_p|\le b$, а $|\prod s_{C_i}(U)|\le1$. За $\sigma_A=\prod\sigma_{C_i}$ и независими копия $\sigma$ с връзки $|J|$ и $\sigma'=\sigma\tau$ с връзки $J$ числителят на $\langle\sigma_A\rangle_{|J|}\pm\langle\sigma_A\rangle_J$ е
+$$
+ \sum_{\sigma,\tau}\sigma_A(1\pm\tau_A)\,e^{\sum_p\sigma_p(|J_p|+J_p\tau_p)}\ge0\;,
+$$
+защото всички коефициенти са неотрицателни. По второто неравенство на Griffiths за $\mathbb Z_2$ имаме $\langle\sigma_A\rangle_{|J|}\le\langle\sigma_A\rangle_b$. Това е вярно корелационно неравенство за $SU(2)$, но лявата страна не е ковариация. За две плакети дясната страна не клони към нула с разстоянието, така че (478) не дава (474).
+
+**Твърдение.** Нека $N\ge1$ е фиксирано. Разглеждаме $\mathbb Z_N\times\mathbb Z_L^3$ с действието на Wilson в дефиниращото представяне и еднаква връзка $b$ на всички плакети. Нека $P_x$ е нормираната следа на произведението на $N$-те връзки по късата посока над $x\in\mathbb Z_L^3$ и $m=L^{-3}\sum_xP_x$. Има $b_1(N)$ и $R$, такива че за всяко $b\ge b_1(N)$ и всички достатъчно големи $L=2^kR$
+$$
+ \mathbb E_bm=0\;,\qquad \mathbb E_bm^2\ge\tfrac12\;,\qquad \gamma_{N,L}(b)\le\frac{2N}{L^3}\;,
+                                                                    \tag{479}
+$$
+където $\gamma_{N,L}$ е цепнатината от (466) за тази кутия.
+
+**Следствие.** За нито едно $N$ няма функция $C(b)$, ограничена върху компактни интервали и независима от $L$, с която (467) или (470) да важи върху $\mathbb Z_N\times\mathbb Z_L^3$ за всички големи $L$ и почти всяко $b$. Наистина кривината на Ricci на единичната $S^3$ е $2$, а нормата на $\nabla^2S$ е най-много абсолютна константа $C_0$. Критерият на Bakry и Émery дава $\gamma_{N,L}(b_0)\ge1$ при $b_0=1/C_0$ за всяко $L$. Тъждеството (466) и извеждането след (470) важат дословно и за тези кутии. Те биха дали положителна долна граница за $\gamma_{N,L}(b_1(N))$, равномерна по $L$, което противоречи на (479).
+
+**Какво изключва това.** За $N\ge3$ кутията има същата локална структура като $\mathbb Z_L^4$: същата група и представяне, същата еднаква връзка, действие, линейно по всяка връзка, същите условни закони на отделните връзки, неотрицателни коефициенти по характери, положителност при отражение, и (478). **Доказателство на (467) или (470), което използва само тези свойства и дава $C(b)$, независимо от формата на кутията, е следователно невъзможно.** Константата може да важи само за кутии, чиято най-къса страна е поне $N_0(b)$, и доказателството трябва да използва това. За куба $\mathbb Z_L^4$ твърдението не дава контрапример, защото там всички страни растат при фиксирано $b$.
+
+**Доказателство на (479): ефективният потенциал.** Използваме тегла $e^{-b(1-s_p)}\le1$. Нека $P_x=\cos\theta$ е постоянно и връзките са плоски. Линейните отклонения се разпадат на неутрална компонента, която не вижда $\theta$, и една комплексна заредена компонента с фаза $e^{2i\theta}$ при обиколка по късата посока. Нека $D_0$ е линейното калибровъчно преобразуване, а $D_1$ е линеаризираната кривина. Имаме $D_1D_0=0$ и $D_0D_0^*+D_1^*D_1=-\Delta_\theta\otimes1_4$. Гаусовият интеграл по модул калибровка дава за двете реални заредени компоненти множител $\det(D_0^*D_0)/\det{}'(D_1^*D_1)=\det(-\Delta_\theta)^{-2}$. С $\hat p^2=\sum_{i=1}^3(2-2\cos p_i)=2\cosh u-2$ и тъждеството $\prod_{k<N}\big(2\cosh u-2\cos\tfrac{2(\pi k+\theta)}N\big)=2\cosh Nu-2\cos2\theta$ отрицателният му логаритъм на единица обем клони към
+$$
+ F(\theta)=2\int_{[-\pi,\pi]^3}\log\big(2\cosh(Nu(p))-2\cos2\theta\big)\,\frac{dp}{(2\pi)^3}\;.
+                                                                    \tag{480}
+$$
+Интегралът е краен и при $\theta=0$, а $F$ расте строго върху $[0,\pi/2]$ и $F(\pi-\theta)=F(\theta)$. Флуктуациите следователно предпочитат $P_x=\pm1$, с предимство, което не зависи от $b$.
+
+**Блокове.** Вземаме $\epsilon=1/10$ и делим $\mathbb Z_L^3$ на блокове със страна $R$. Блокът е положителен, ако $P_x\ge1-\epsilon$ във всичките му точки, отрицателен, ако $P_x\le-1+\epsilon$ във всичките, и лош в останалите случаи. Нека $\cos\vartheta=1-\epsilon/2$ и $\kappa=\frac12(F(\vartheta)-F(0))>0$. Ще покажем, че за всяко $R$ при $b\ge b(R,N)$ и всички големи $L$ вероятността даден набор от $k$ блока да е лош е най-много $e^{-\kappa R^3k}$. Събитията са инвариантни и се запазват при отразяване в равнините между блоковете. По шахматната оценка е достатъчно
+$$
+ \frac{Z(\text{всички блокове са лоши})}Z\le e^{-\kappa L^3}\;.
+                                                                    \tag{481}
+$$
+
+**Оценка отгоре на числителя.** Делим $\mathbb Z_L^3$ на кутии от цели блокове със страни между $n$ и $2n$, където $n$ е от ред $(\log b)^2$. Махаме плакетите между кутиите, чиито тегла са най-много едно, и интегрираме свободните връзки. Приносът на конфигурациите в една кутия с $\sum(1-s_p)>Kn^3\log b/b$ е най-много $b^{-Kn^3}$ и е пренебрежим при голямо $K=K(N)$. В останалите всяка плакета е на разстояние най-много $(\log b)^Cb^{-1/2}$ от единицата. Използваме дървесна калибровка: връзките по късата посока са единица освен последната, а пространствените връзки в един слой са единица по дърво. Кутията е едносвързана в пространствените посоки. Затова всички пространствени връзки са близки до единица, а всички линии са близки до линията $V_0$ в корена, с грешки $(\log b)^Cb^{-1/2}$. В лош блок няма как $P_x$ да е близо до $1$ в една точка и до $-1$ в друга, затова ъгълът на $V_0$ е в $[\vartheta,\pi-\vartheta]$. Около плоската конфигурация с линия $V_0$ членовете от трети ред дават общо $O((\log b)^Cb^{-1/2})$ в показателя. Остава гаусов интеграл с формата $q_\theta=\|D_1X\|^2$ върху свободните връзки, равномерно по $\theta\in[\vartheta,\pi-\vartheta]$.
+
+**Оценка отдолу на знаменателя.** Ограничаваме всички връзки, които докосват стените на кутиите, до разстояние $b^{-1/2}$ от единицата. Те са $O(L^3/n)$ на брой и струват най-много множител $b^{-C}$ всяка. Минимумът на квадратичната форма по вътрешните връзки при такива гранични стойности е най-много $C/b$ на гранична връзка, както показва нулевото продължение. Вътрешните връзки в дървесна калибровка спрямо стената имат гаусова дисперсия най-много $n^C/b$. Ограничаването им до $(\log b)^{C'}b^{-1/2}$ не променя водещия ред и членовете от трети ред отново са пренебрежими. Остава гаусовият интеграл с условия на Dirichlet при $\theta=0$.
+
+**Сравнение на детерминантите.** Собствените стойности на тези форми, различни от нула, са между $n^{-C}$ и $C$. Преходът от свободни или Dirichlet условия към периодични в пространството променя размерността и ранга с $O(n^2)$. По преплитането на собствените стойности логаритъмът на детерминантата се мени с $O(n^2\log n)$. Дървесната калибровка дава якобиан $\pm1$ извън корена и ограничен множител в него. На тора с усукване детерминантата е изчислена преди (480). При $\theta=0$ се отделят $O(1)$ нулеви моди, а сумите на Риман клонят към интеграла, защото особеността е логаритмична. Броят на степените $b^{-1/2}$ в двете оценки се различава с $O(n^2)$ на кутия. Общата грешка в логаритъма е следователно
+$$
+ O\Big(\frac{L^3}{n^3}\big(n^2\log b+n^2\log n+o(n^3)\big)\Big)=o(L^3)\qquad(b\to\infty)
+$$
+равномерно по $L$. Неутралните приноси и нормировките се съкращават. Получаваме $\log(Z(\text{всички са лоши})/Z)\le-L^3(F(\vartheta)-F(0)-o(1))$, откъдето следва (481).
+
+**Съседни блокове с различен знак.** Нека $x,y$ са съседни точки с $P_x\ge1-\epsilon$ и $P_y\le-1+\epsilon$. Линията над $y$ е спрегната на линията над $x$, умножена по спрегнати на $N$-те плакета $p$ над връзката $(x,y)$. Затова $\sum_p\arccos s_p\ge\pi-2\arccos(1-\epsilon)\ge2$ и $\sum_p(1-s_p)\ge8/(\pi^2N)$. От друга страна $Z\ge(cb^{-3/2})^{4NL^3}$, като ограничим всяка връзка до разстояние $b^{-1/2}$ от единицата. Шахматната оценка и неравенството на Hölder по $O(1)$ класа връзки дават за всеки набор $\mathcal S$ от такива пространствени връзки
+$$
+ \mathbb E_b\prod_{(x,y)\in\mathcal S}\exp\Big(\frac b2\sum_p(1-s_p)\Big)\le(C_Nb^{C_N})^{|\mathcal S|}\;.
+$$
+Вероятността над всички връзки от $\mathcal S$ да има такава смяна на знака е най-много $\big(C_Nb^{C_N}e^{-4b/(\pi^2N)}\big)^{|\mathcal S|}$.
+
+**Контури.** Ако блокът $B$ е положителен, а $B'$ е отрицателен, границата на свързаната компонента от положителни блокове около $B$ съдържа свързана повърхност, която отделя $B$ от $B'$, или повърхност с поне $c(L/R)^2$ стени. Зад всяка стена има лош или отрицателен блок. По Коши–Шварц и двете оценки вероятността за дадена повърхност с $r$ стени е най-много $q^r$, където $q\to0$, когато първо $R$, а после $b$ расте. Повърхностите с $r$ стени около дадена стена са най-много $C^r$, а началните стени за дългите повърхности са $O((L/R)^3)$. Следователно вероятността $B$ и $B'$ да са с противоположни знаци е най-много $\eta(q)+o_L(1)$, където $\eta(q)\to0$. За всички $x,y$ получаваме
+$$
+ \mathbb E_bP_xP_y\ge(1-\epsilon)^2-C\big(e^{-\kappa R^3}+\eta(q)\big)-o_L(1)\ge\tfrac12
+$$
+при подходящи $R$ и $b_1(N)$. Осредняването дава $\mathbb E_bm^2\ge\frac12$. Умножаването на всички връзки по късата посока в един слой по $-1$ запазва действието и сменя знака на $m$, така че $\mathbb E_bm=0$. Накрая $|\nabla P_x|^2\le N$, а различните $P_x$ зависят от различни връзки, откъдето $\mathbb E_b|\nabla m|^2\le NL^{-3}$. Това доказва (479).
+
+**Какво остава отворено.** Неравенствата (467), (470), (471), и (474) за куба остават без доказателство и без опровержение. Новото изискване към доказателството на (467) или (470) е да използва, че най-късата страна е голяма спрямо $b$.
+
+#### Още три опита за куба
+
+**Колко голяма трябва да е най-късата страна.** Доказателството на (479) дава $b_1(N)\le CN^C$. Наистина $F_N(\vartheta)-F_N(0)\ge cN^{-3}$, което се вижда от областта $|p|\le1/N$ в (480). Вземаме $R\ge CN$ и $n$ от ред $N^5(\log b)^2$. Грешките от стените на кутиите са $O(Nn^2\log(nNb))$ и са малки спрямо $N^{-3}n^3$. Членовете от трети ред са най-много $(nN\log b)^Cb^{-1/2}$, а смяната на знака струва $C_Nb^{CN}e^{-cb/N}$ на връзка. Всичко това е достатъчно малко при $b\ge CN^C$. Да предположим, че (467) или (470) важи с локално ограничено $C(b)$ за всички кутии $\mathbb Z_N\times\mathbb Z_L^3$ с $N\ge N_0(b)$ и достатъчно големи $L$, където $N_0$ не намалява. Тогава
+$$
+ N_0(b)\ge c\,b^{c'}\qquad\text{при големи } b
+                                                                    \tag{482}
+$$
+с положителни $c,c'$. В противен случай за някое $N$ условието би важало върху целия интервал $[b_0,b_1(N)]$, което противоречи на (479). Никакъв праг, независим от $b$, не е достатъчен.
+
+**Условна цепнатина на $\mathbb Z_2$ теорията.** При фиксирано $U$ подстановката $U_e\mapsto\sigma_eU_e$ дава $\mathbb Z_2$ теория с връзки $bs_p(U)$. Оценка на цепнатината на нейната динамика по отделни връзки, равномерна по $U$ и $L$, би отделила дискретната част. Такава оценка не е вярна при голямо $b$, дори върху куба. При $U\equiv1$, $L=2^k$ и $b\ge b_2$ цепнатината е най-много
+$$
+ C L^4e^{-cbL}\;.
+                                                                    \tag{483}
+$$
+Наистина плакетите със $\sigma_p=-1$ образуват затворено множество: във всеки тримерен куб броят им е четен. Свързваме два такива плакета, ако лежат в общ куб. По шахматната оценка вероятността всички плакети от дадено множество с $r$ елемента да имат $\sigma_p=-1$ е най-много $e^{-cbr}$. Нека $G$ е събитието всяка компонента да има по-малко от $L/16$ плакета. Тогава $\Pr(G^c)\le CL^4e^{-cbL}$. Върху $G$ всяка компонента лежи в кутия със страна под $L/2$ и е граница на $1$-коверига с носител в тази кутия, защото $H^2_c(\mathbb R^4;\mathbb Z_2)=0$. Премахваме компонентите и остава плоска конфигурация. Нека $f=\pm1$ е нейната холономия по първата посока и $f=0$ извън $G$. Тя не зависи от избора, защото $H^1_c(\mathbb R^4;\mathbb Z_2)=0$. Смяната на знаците на връзките в един слой дава $\mathbb Ef=0$, а $\mathbb Ef^2=\Pr(G)\ge\frac12$. Смяната на една връзка променя шест плакета, всеки два от които лежат в общ куб. Ако и двете конфигурации са в $G$, засегнатите компоненти лежат в обща кутия със страна под $L/2$ и $f$ не се променя. Формата на Дирихле на $f$ е следователно най-много $CL^4\Pr(G^c)$, което дава (483). При фиксирано $L$ непрекъснатостта по $U$ пренася оценката върху околност на $U\equiv1$ с положителна мярка. Този път следователно изисква да се използва, че типичното $U$ в голяма кутия е далеч от плоско. Това отново е непертурбативна информация за мярката $\mu_b$.
+
+**Пряк опит за (467).** Нека $A_e$ е сумата на шестте произведения от по три връзки около $e$, така че частта от $S$, която съдържа $U_e$, е $\langle U_e,A_e\rangle$. Положим
+$$
+ h_e=3\langle U_e,A_e\rangle-b\big(|A_e|^2-\langle U_e,A_e\rangle^2\big)\;.
+$$
+Тогава $\mathbb E_b[h_e\, | \,(U_{e'})_{e'\ne e}]=0$ и за минимизиращата функция от (466)
+$$
+ \mathbb E_b[f(-\Delta f)]-\gamma_L=\frac b2\sum_e\mathbb E_b[f^2h_e]\;.
+                                                                    \tag{484}
+$$
+Наистина $h_e=-\mathcal L_{b,e}\langle U_e,A_e\rangle$ за частта $\mathcal L_{b,e}$ на оператора по връзката $e$, $\sum_eh_e=-\mathcal L_bS$, а $b\,\mathbb E_b[f\nabla S\cdot\nabla f]=-\frac b2\mathbb E_b[f^2\mathcal L_bS]$. Условието (467) е следователно $\sum_e\mathbb E_b[f^2h_e]\le2(C(b)-1)\gamma_L/b$. Всяко събираемо е равно на $2\,\mathbb E_b[f\nabla_ef\cdot\nabla_eS]$. Ако събираемите се оценят поотделно, сумата е най-много $C_bL^2\sqrt{\gamma_L}$, а е нужно $C_b\gamma_L$. Липсва множител $L^2\gamma_L^{-1/2}$, който може да дойде само от съкращаване между връзките. Ако пък сумата се преобразува чрез уравнението за $f$, се получава отново (469). Върху $\mathbb Z_N\times\mathbb Z_L^3$ всички тези тъждества важат, а по (479) съкращаването не настъпва за всяко $b\le b_1(N)$. То следователно не е следствие от тъждествата и от локалните условни закони.
+
+**Състояние.** И трите опита завършват на едно и също място. Нужно е сведение за мярката $\mu_b$ на мащаб, който расте с $b$, при връзки, при които няма малък параметър. За куба (467), (470), (471), и (474) остават без доказателство и без опровержение.
+
+#### Опит чрез двумерни сигма модели
+
+**Идеята.** Нека $V_x$ са връзките в посока $4$ с начала в двумерен лист $\{x_3,x_4\text{ фиксирани}\}$, $x=(x_1,x_2)\in\mathbb Z_L^2$. При фиксирани останали връзки те образуват $O(4)$ модел върху $S^3$ с връзка $b$, транспорти от връзките в посоки $1,2$ и външно поле от плакетите в равнината $(3,4)$. При плосък фон и нулево поле това е двумерният $O(4)$ модел. Ако цепнатината на условния закон беше положителна равномерно по $L$ и по фона при всяко $b$, методите за двумерните модели щяха да дадат контрол лист по лист.
+
+**Твърдение.** Такава равномерна оценка не е вярна. Има $b_3$ и $C$, такива че за всяко $b\ge b_3$ и всяко голямо $L=2^k$ съществува отворено множество от фонове, при които цепнатината на условния закон в листа е най-много
+$$
+ \frac C{L^2}\;.
+                                                                    \tag{485}
+$$
+
+**Доказателство.** Вземаме връзките в посоки $1,2$ до листа равни на единица. Всяко $V_x$ участва в два плакета в равнината $(3,4)$, чиито останали връзки включват $V'_{x+e_3}$ и $V'_{x-e_3}$. Те са различни за различни $x$. Затова полето $h_x$ в члена $b\,h_x\cdot V_x$ може да бъде произволен вектор в $\mathbb R^4$ с $|h_x|\le2$, независимо за всяко $x$. Избираме
+$$
+ h_x=\big((-1)^{x_1},(-1)^{x_2},(-1)^{x_1+x_2},0\big)\;,\qquad
+ u_x=\Big(\tfrac{(-1)^{x_1}}4,\tfrac{(-1)^{x_2}}4,\tfrac{(-1)^{x_1+x_2}}8,0\Big)\;,
+$$
+така че $|h_x|=\sqrt3$ и $-\Delta u=h$ за решетъчния лапласиан. Допълването до квадрат дава с точност до константа
+$$
+ \sum_{\langle xy\rangle}(1-V_x\cdot V_y)-\sum_xh_x\cdot V_x=\frac12\sum_{\langle xy\rangle}\big|(V-u)_x-(V-u)_y\big|^2+\text{const}\;.
+                                                                    \tag{486}
+$$
+Дясната сума е нула само ако $V=v+u$ с постоянно $v$. Условието $|V_x|=1$ за всички $x$ изисква $v\cdot u_x$ да не зависи от $x$, откъдето $v=\pm\rho e_4$ и $\rho^2=1-\frac1{16}-\frac1{16}-\frac1{64}=\frac{55}{64}$. Минимумите са следователно точно два, $g^\pm=\pm\rho e_4+u$. Същото пресмятане важи за един единичен квадрат, защото $u$ има период $2$ и е симетрично спрямо всяка линия от точки.
+
+Нека енергията на квадрат е половината от сумата в (486) по четирите му страни. Наричаме квадрата лош, ако четирите му стойности не са на разстояние под $\epsilon$ от $g^+$ или от $g^-$. По компактност енергията на лош квадрат е поне $\delta(\epsilon)>0$. Отразяването в линии от точки запазва $h$, а при фиксирани стойности върху линията двете страни са независими. Затова важи шахматната оценка. Ограничаването на всяко $V_x$ до разстояние $b^{-1/2}$ от $g^+_x$ дава $Z\ge(cb^{-3/2})^{L^2}$. Вероятността дадени $k$ квадрата да са лоши е най-много $\big(Cb^{3/2}e^{-\delta b}\big)^k$. Два съседни добри квадрата имат обща страна и следователно един и същ знак. Смяна на знака изисква контур от лоши квадрати. Сумирането по контурите, както след (481), показва, че за всички $x,y$ вероятността $V_x$ и $V_y$ да са близо до един и същ минимум клони към единица при $b\to\infty$, равномерно по големите $L$.
+
+Нека $f=L^{-2}\sum_xV_x\cdot e_4$. Отражението $e_4\mapsto-e_4$ запазва закона, така че средното на $f$ е нула. За малко $\epsilon$ и голямо $b$ средното на $f^2$ е поне $\frac12$, защото $\rho^2>\frac12$. Накрая $|\nabla f|^2\le L^{-2}$. Това дава (485) с $C=2$ за избрания фон. При фиксирано $L$ непрекъснатостта дава същото с $C=3$ върху околност на този фон.
+
+**Какво означава това.** Аргумент, който пренася резултата за двумерните $O(n)$ модели лист по лист, трябва да използва типичния фон, а не най-лошия. Освен това условните закони на листовете са същите върху $\mathbb Z_N\times\mathbb Z_L^3$, когато листът и посоката на връзките са в дългите посоки. Там (467) и (470) са неверни по (479). Затова и равномерна оценка за листовете, дори да беше вярна, нямаше да е достатъчна без сведение за взаимодействието между листовете на големи мащаби.
+
+**Състояние.** Този път също не дава (467), (470), (471), или (474) за куба.
+
+#### Листове при типичен фон
+
+**Условният закон.** За $b\to\infty$ при фиксирано $L$ и близо до плоска конфигурация с тривиални холономии фонът в (485) не е типичен. Съседните листове дават поле $h_x$ с дължина близо до $2$ и бавно менящо се направление. Пишем $V_x=e^{X_x}$ и линеаризираме. При фиксирани останали връзки формата за всеки цвят на $X$ в един лист е $\frac b2\langle X,(-\Delta_2+2)X\rangle$ с двумерния лапласиан $\Delta_2$. В гаусовата граница условният закон има следователно цепнатина от ред $b$ и експоненциално спадане, равномерно по $L$. Пречката от (485) изчезва.
+
+**Влиянието между листовете.** Вземаме $w$ съседни листа в посока $3$ като един блок. Нека $K_w(x,y)$ е производната на условното средно на $X_x$ в блока по стойността $X_y$ в двата листа, съседни на блока. Тогава $K_w(x,y)\ge0$ и
+$$
+ \sum_yK_w(x,y)=1\qquad\text{за всяко } w,\ L \text{ и всяко } x \text{ в блока}\;.
+                                                                    \tag{487}
+$$
+Наистина условното средно е хармонично продължение за тримерния решетъчен лапласиан в блока. Ядрото е неотрицателно по принципа за максимума. Постоянната функция е хармонична, което дава сумата. Същото важи за всеки краен блок от връзки в посока $4$ при фиксирано $x_4$, защото постоянно изместване на тези връзки не променя линеаризираната кривина.
+
+**Извод.** Критерий от типа на Dobrushin иска сумата на влиянията да е строго под единица за някой краен блок. Във водещия ред при $b\to\infty$ тя е точно единица за всеки блок. Увеличаването на блока не помага. Свиване може да дойде само от поправките към гаусовата граница. По асимптотичната свобода очакваме те да станат от ред единица чак при блокове със страна от ред $e^{cb}$. Това последно изречение е евристика. При такива блокове критерият е по същество (60).
+
+**Състояние.** При най-лошия фон условната цепнатина не е равномерна, (485). При типичния фон тя е добра, но влиянието между листовете не свива, (487). Разлагането по листове не дава (467), (470), (471), или (474) за куба.
+
+#### Друг път до същата мярка
+
+**Идеята.** Аргументът след (470) използва само, че мярката в края на пътя е $\mu_b$, а в началото му цепнатината е равномерна. Пътят не е длъжен да върви по $b$. Фиксираме $b$ и добавяме член
+$$
+ \kappa\,\mathcal M\;,\qquad \mathcal M=\sum_e\tfrac12\operatorname{tr}U_e\;.
+                                                                    \tag{488}
+$$
+Това е фундаментално поле на Хигс с фиксирана дължина в унитарна калибровка. При $\kappa=0$ получаваме $\mu_b$. Нека $\gamma_L(\kappa)$ е цепнатината на съответната динамика върху всички функции. При $\kappa=0$ тя е най-много цепнатината върху инвариантните функции, така че долна граница за нея е достатъчна.
+
+**Началото на пътя.** Има $C'$, такова че при $\kappa_0=C'(1+b)$ цепнатината е положителна равномерно по $L$. Наистина условният закон на $U_e$ има плътност, пропорционална на $e^{\langle U_e,\kappa_0+bA_e\rangle}$ с $|A_e|\le6$. Концентрацията му е поне $\kappa_0-6b$, а ковариацията му е най-много $C/(\kappa_0-6b)$. Влиянието на съседна връзка е най-много $Cb/(\kappa_0-6b)$, а съседните връзки са $18$. За голямо $C'$ сумата е под $\frac12$. Критерият на Dobrushin дава равномерна цепнатина за топлинната баня, а равномерната константа на Poincaré за отделна връзка я пренася върху динамиката.
+
+**Достатъчното условие.** Както при (469), $\partial_\kappa\log\gamma_L=\mathbb E_{\nu_1}\mathcal M-\mathbb E_{\nu_0}\mathcal M$ за почти всяко $\kappa$. За цепнатина при $\kappa=0$ е достатъчно
+$$
+ \mathbb E_{\nu_1}\mathcal M-\mathbb E_{\nu_0}\mathcal M\le C(\kappa)\log\frac{ec_0}{\gamma_L(\kappa)}\qquad(0<\kappa\le\kappa_0)
+                                                                    \tag{489}
+$$
+с ограничено $C(\kappa)$, независимо от $L$. Знакът е обратен на този в (470), защото $\kappa$ намалява по пътя.
+
+**Защо и това не се затваря.** Върху $\mathbb Z_N\times\mathbb Z_L^3$ с фиксирано $N$ и $b\ge b_1(N)$ условието (489) не е вярно с никакво ограничено $C(\kappa)$, независимо от $L$. Началото на пътя има равномерна цепнатина и там, а в края му тя е най-много $2N/L^3$ по (479). Следователно и по този път доказателството трябва да вижда формата на кутията. За куба има и евристична пречка. При $b=\infty$ и тривиални холономии моделът е четиримерният $O(4)$ модел с връзка $\kappa$, който има фазов преход при крайно $\kappa_c$. При голямо крайно $b$ очакваме преход и по пътя с фиксирано $b$. За да се заобиколи, пътят трябва да мине през малки $b$ и да се върне по $b$ при $\kappa=0$ или при малко $\kappa$, а там въпросът отново е (470).
+
+**Състояние.** Смяната на пътя не дава (467), (470), (471), или (474) за куба.
+
+#### Сравнение с огрубена решетка
+
+**Огрубяване.** Нека $f>0$ е класова функция на $SU(2)$ с неотрицателни коефициенти по характери и $\lambda\ge2$ е цяло. Полагаме
+$$
+ R_\lambda f=\big(f^{\lambda^2}\big)^{*\lambda^2}\;,
+$$
+където степента е поточкова, а $*$ е навивка по нормираната мярка на Хаар. Така $R_\lambda f$ има същите свойства. За тор $\Lambda$, чиито страни се делят на $\lambda$, нека $Z_\Lambda[f]$ е статистическата сума с тегло $f(U_p)$ на всеки плакет. Тогава
+$$
+ Z_\Lambda[f]\le Z_{\Lambda/\lambda}[R_\lambda f]\;.
+                                                                    \tag{490}
+$$
+Наистина запазваме само плакетите в равнина $(\mu\nu)$, чиито други две координати се делят на $\lambda$, и повдигаме тяхното тегло на степен $\lambda^2$. Логаритъмът на общото тегло се променя с
+$$
+ D=\sum_p\big(\lambda^2\mathbf1_{\text{запазен}}(p)-1\big)\log f(U_p)\;.
+$$
+Запазените плакети са дял $\lambda^{-2}$ за всяка ориентация, затова по транслационна инвариантност средното на $D$ в първоначалната мярка е нула. Неравенството на Йенсен дава, че статистическата сума не намалява. Връзките във вътрешността на всяко квадратче $\lambda\times\lambda$ от запазени плакети участват само в неговата равнина. Интегрирането им дава навивката на $\lambda^2$ множителя.
+
+**Сравнението, което е нужно.** Нека $x_f(L)=Z_{L/2}[f]^2/Z_L[f]-1$ с пространствени страни $L$, $f_0=e^{bs}$ и $f_{n+1}=R_\lambda f_n$. Да предположим следното.
+
+1. За някое четно $L_0$ има $n$ с $x_{f_n}(L_0)\le\delta=1/48$.
+2. За всяко $k<n$ и $L=\lambda^{n-k}L_0$
+$$
+ x_{f_{k+1}}(L/\lambda)\le\delta\quad\Longrightarrow\quad x_{f_k}(L)\le\delta\;.
+                                                                    \tag{491}
+$$
+
+Тогава $x_b(\lambda^nL_0)\le\delta$, тоест (60) е изпълнено и има маса при връзка $b$. Това следва с индукция по $k$ от $n$ надолу. Първото условие следва, ако $f_n/\int f_n\to1$ равномерно. Числено това е така за $b=30$ и $\lambda=2,3$, но тук не е доказано.
+
+**Защо няма загуба на обем в първи ред.** Нека $E_{l,t}$ е средното върху тора с дължина по времето $l$ при тегло, умножено с $e^{tD}$, и $x_t$ е съответното отношение за $l=L/2$ и $2l$. Тогава $x_0=x_f(L)$, $x_1=x_{R_\lambda f}(L/\lambda)$ и
+$$
+ \frac{d}{dt}\log(1+x_t)=2E_{l,t}D-E_{2l,t}D\;,\qquad \frac{d}{dt}\log(1+x_t)\Big|_{t=0}=0\;.
+                                                                    \tag{492}
+$$
+При $t=0$ двете средни са нула поотделно. В (472) те са от ред $L^4$ и трябва да се съкратят. Функцията $D$ съдържа само импулси, различни от нула, от вида $2\pi m/\lambda$. Това е предимство пред (474). За (491) е достатъчно например дясната страна на (492) да е неотрицателна, докато $x_t\ge\delta$.
+
+**Проверка спрямо досегашните пречки.**
+
+- *Кутии с къса страна.* Върху $\mathbb Z_N\times\mathbb Z_L^3$ огрубяването може да се приложи най-много $\log_\lambda N$ пъти, така че (479) не противоречи на (491).
+- *Други представяния.* За теглата от (72) при $b_*$ условието (60) не е вярно. Ако и там $f_n$ клони към константа, (491) трябва да се нарушава. Доказателството трябва да използва дефиниращото представяне.
+- *Групата $U(1)$.* Очакваме потокът и там да отива към силната връзка, но експоненциално бавно, докато теорията с тегло на Villain е безмасова при голямо $b$. Доказателството трябва да използва и некомутативността.
+- *Слаба връзка (евристика).* За $f$, близко до топлинното ядро с време $1/(2b)$, една стъпка намалява $b$ с $\frac13(1-\lambda^{-2})$ във водещия ред. Асимптотичната свобода дава намаляване $\frac{11}{3\pi^2}\log\lambda$. За $\lambda=2$ числата са $0.2500$ и $0.2575$, а за $\lambda=3$ са $0.2963$ и $0.4081$. Истинската теория достига силната връзка по-бързо от огрубената, което е знакът, нужен за (491). За $\lambda=3$ има запас.
+- *Силна връзка.* Там сравнението на масите е обратно: $-4\log(b/4)$ на стъпка за първоначалната теория срещу $-8\log b$ за огрубената при $\lambda=2$ и малко $b$. Затова (491) е формулирано само при прага $\delta$ и за $L\ge\lambda L_0$, където двете страни вече са малки при силна връзка и голямо $L_0$.
+- *Пълното неравенство $x_f(L)\le x_{R_\lambda f}(L/\lambda)$ не е общо вярно.* За двумерния модел на Изинг с $K=0.4$, $L=4$ точното пресмятане дава $1.3789$ срещу $1.3295$. При малки $x$ в разгледаните случаи знакът е правилният.
+
+**Какво остава отворено.** Условието (491) за дефиниращото представяне на $SU(2)$ и първото условие за всяко $b$. Нямаме доказателство на (491). За разлика от (467), (470), (471), и (474), то сравнява две крайни системи при всяка стъпка и не съдържа производна по $b$.
+
+**Връзка с литературата.** Идеята за (490)–(492) не е нова. [Tomboulis](https://arxiv.org/abs/0707.2179) сравнява по същия начин отношението на статистическите суми с усукване и без усукване с огрубените им стойности, и обявява доказателство за задържане при всяка връзка. [Ito и Seiler](https://arxiv.org/abs/0803.3019) показват, че доказателството е непълно. Общ параметър на интерполация за двете суми не е доказан, а несъответствие от ред $1/|\Lambda|$ вече разваля сравнението. [Обзорът им](https://arxiv.org/abs/0901.4246) формулира нужното неравенство като (2.2). Условието (491) е негов аналог за $x_*$ и е отворено по същата причина. Kanazawa също изброява [четири пропуска](https://arxiv.org/abs/0805.2742) в доказателството. Първото условие преди (491) е теорема на Ito за $SU(N)$ и $U(N)$ при $D\le4$ (Phys. Rev. Lett. 55 (1985) 558), цитирана в тези статии. Оригиналът не е проверен тук. Теоремата важи и за $U(1)$, където при слаба връзка няма задържане. Затова (491) не може да е вярно за $U(1)$ и доказателството трябва да използва некомутативността, както отбелязват и Ito и Seiler.
+
+**Какво различава $SU(2)$ при слаба връзка.** За $f$, близко до топлинното ядро, разликата между ефективната връзка на огрубената и на първоначалната система на един и същ голям мащаб е в еднопримково приближение
+$$
+ \delta b(1)=\frac{11}{3\pi^2}\log\lambda-\frac13\big(1-\lambda^{-2}\big)\;.
+                                                                    \tag{493}
+$$
+Това е $0.0075$ за $\lambda=2$, $0.1119$ за $\lambda=3$, и расте неограничено с $\lambda$. За $U(1)$ първият член липсва и сравнението в този ред няма нужния знак. Различаващото свойство следователно е коефициентът на асимптотичната свобода. Това е евристика и не покрива връзките, при които няма малък параметър.
+
+**Пътят в (492) не е монотонен.** Достатъчното условие след (492), че производната е неотрицателна по целия път, не важи при слаба връзка. Теглото $e^{tD}$ дава нееднородни връзки $b\,w_p(t)$ със средно $1$. Класическата твърдост за еднородна кривина не се променя, защото $w_{\mu\nu}$ не зависи от $x_\mu$ и $x_\nu$. Знакът се определя от еднопримковата поправка $\delta b(t)$. Числено, с фоново поле, за $\lambda=2$ и след екстраполация по размера получаваме $\delta b(0.1)\approx-0.0044$ и $\delta b(0.5)\approx-0.091$, докато $\delta b(1)>0$. Методът възпроизвежда коефициента $\frac{11}{3\pi^2}\log2=0.2575$ с грешка, която намалява с размера. Отношението $x_t$ следователно първо намалява. Положителният знак се появява едва когато $(1-t)b$ стане от ред единица, където махнатите плакети флуктуират силно. Това е числен резултат, а не доказателство.
+
+**Състояние.** Условието (491) остава отворено. Пътят от (492) не го доказва. Нужно е сравнение само на двата края, което използва (493) при слаба връзка и друг аргумент при междинните връзки.
+
+**Сравнение само на двата края.** Условието (491) не е нужно с едно и също $\lambda$ при всяка стъпка. Нека $\lambda_k$ може да зависи от $f_k$. При $\lambda\to\infty$ огрубяването има граница. За $f=e^{bs}$ коефициентите на $R_\lambda f$, нормирани с нулевия, клонят по метода на Лаплас към
+$$
+ e^{-(n^2-1)/(2b)}\;,\qquad n=2j+1\;,
+                                                                    \tag{494}
+$$
+тоест $R_\infty f$ е топлинното ядро с време $1/(2b)$. Всяка следваща стъпка дава отново топлинно ядро и според (493) намалява връзката с около $\frac13$, когато тя е голяма. За достатъчно големи $\lambda_k$ условието (491) казва само следното: ако при $f_{k+1}$ критерият е изпълнен при размер $L_0$, при $f_k$ той е изпълнен при някакъв по-голям размер. Ако при всяко $f_k$ има маса, това е вярно за всички достатъчно големи $\lambda_k$. Обратно, ако е вярно при всяка стъпка и веригата започва от силна връзка, при всяко $f_k$ има маса.
+
+**Извод.** Със свободно избрани $\lambda_k$ условието (491) по веригата е равносилно на наличието на маса при всяко $f_k$. С фиксирано $\lambda$ то е по-силно, защото дава и количествена граница за мащаба. Сравнението с огрубена решетка следователно не намалява трудността на задачата. То я записва за редица от връзки със стъпка около $\frac13$. За междинните връзки пак е нужно независимо доказателство.
+
+#### Крайна проверка при една опорна връзка
+
+Условието (68an.266) в [бележката за решетката](LATTICE_MASS_GAP.md#L8824) иска един успешен размер при една достатъчно голяма връзка. По принцип това е крайно пресмятане. Преценяваме дали прагът за връзката, който дава сегашното доказателство, го допуска. Сметката е груба: приемаме, че всички неназовани константи са равни на единица. Това е благоприятно предположение, а не доказана граница.
+
+**Блокът.** В [избора на радиусите](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L3106) първият член е $Ck_c(1+d)^4/M$ с $d=\lceil C(1+\log M)^2\rceil$ и трябва да е под $k/2$. При единични константи това дава $M\ge9\cdot10^{11}$. Ако $d$ се избере икономично, от ред $\log M$, остава $M\ge3\cdot10^4$.
+
+**Връзката.** Последният член в същата формула иска $CM\,C_Mh_{\rm cut}/r_0$ да е малко спрямо $k$, където $h_{\rm cut}=X^{-3/8}$, а $r_0$ и $k$ са отрицателни степени на $M$. Дори само от $Mh_{\rm cut}\le1$ следва $X\ge M^{8/3}$. Това е $10^{31}$ при избора в текста и $10^{12}$ при икономичния. С $h_{\rm cut}$ близо до $X^{-1/2}$, което е границата на метода, остава $X\ge M^2$, тоест поне $10^9$.
+
+**Размерът.** По (68an.258) и еднопримковия коефициент логаритъмът на корелационната дължина при връзка $X$ е около $\frac{3\pi^2}{11}X\approx2.7X$. Успешен размер от ред $16$ до $64$ отговаря на $X$ между $1$ и $1.6$ в тази нормировка.
+
+**Извод.** Между прага на доказателството и връзките, достъпни за пресмятане, има поне девет порядъка дори при единични константи и подобрени показатели. Явното извличане на $C_M$ от това доказателство не би направило проверката изпълнима. Нужен би бил различен метод за слаба връзка, който работи още при $X$ от ред единица, а такъв нямаме.
+
+### Симетрията с изместване на полето
+
+При $U(1)$ изместването $A\mapsto A+\eta$ със затворена 1-форма $\eta$ запазва действието при всяко $A$. При $SU(2)$ изместването има вида $A\mapsto A+\eta\,n$, където $n$ е единично адюнгирано поле, и
+$$
+ F\mapsto F+d\eta\,n-\eta\wedge D_An\;,
+                                                                    \tag{495}
+$$
+защото $[\eta n,\eta n]=0$. Симетрията остава точна само при $D_An=0$. Тогава $[F,n]=0$ и връзката е приводима. Питаме дали големината на нарушението дава маса.
+
+**Мярка за нарушението.** За конфигурация $U$ върху тор със страна $L$ нека
+$$
+ \lambda_1(U)=\min_{\varphi\ne0}\frac{\sum_{e=(x,y)}|\varphi_x-\operatorname{Ad}(U_e)\varphi_y|^2}{\sum_x|\varphi_x|^2}\;.
+$$
+Това е най-малката собствена стойност на ковариантния лапласиан върху адюнгирани полета. Тя е нула точно когато има ковариантно постоянно поле.
+
+**Твърдение.** За всяко крайно $b$ и всяко гладко действие, което е класова функция на плакетите, има $c_b>0$, такова че върху $\mathbb Z_L^d$, $d\ge2$, с вероятност, клоняща към единица при $L\to\infty$,
+$$
+ \lambda_1(U)\ge c_b(\log L)^{-2/d}\;,\qquad\text{откъдето}\qquad \lambda_1(U)L^2\to\infty\;.
+                                                                    \tag{496}
+$$
+
+**Доказателство.** Вземаме отделени един от друг блокове $q$ с фиксиран размер. Всеки съдържа два плакета с обща базова точка $x_q$ и холономии $h_1,h_2$. Наричаме $q$ добър, ако $\sum_i|v-\operatorname{Ad}(h_i)v|^2\ge\sigma_0|v|^2$ за всяко $v$. Лошите двойки $(h_1,h_2)$ при $\sigma_0\to0$ се свиват към двойките с обща ос, които имат мярка на Хаар нула. При фиксирани останали връзки плътността в блока е ограничена от константа $C_b$. Затова можем да изберем $\sigma_0=\sigma_0(b)>0$ така, че условната вероятност $q$ да е добър да е поне $\frac12$. В куб $Q$ със страна $\rho$ вероятността по-малко от една четвърт от блоковете да са добри е най-много $e^{-c\rho^d}$. При $\rho^d=C\log L$ с вероятност, клоняща към единица, всички кубове от разбиването имат поне една четвърт добри блокове.
+
+Нека $E_Q(\varphi)$ е сумата по връзките в $Q$. От $\big||\varphi_x|-|\varphi_y|\big|\le|\varphi_x-\operatorname{Ad}(U_e)\varphi_y|$ и неравенството на Poincaré следва $\sum_Q(|\varphi|-m)^2\le C\rho^2E_Q$, където $m$ е средното на $|\varphi|$ в $Q$. В добър блок пренасянето по двата плакета дава $\sigma_0|\varphi_{x_q}|^2\le CE_q(\varphi)$. Сумираме по добрите блокове, чийто брой е поне $c\rho^d$. Получаваме $m^2\rho^d\le C(\sigma_0^{-1}+\rho^2)E_Q$ и
+$$
+ \sum_{x\in Q}|\varphi_x|^2\le C(\sigma_0^{-1}+\rho^2)E_Q(\varphi)\;.
+$$
+Сумирането по кубовете дава (496).
+
+**Следствие.** Растежът на $\lambda_1L^2$ не влече (60) и не дава граница за цепнатината. Твърдението (496) важи и за теглата от (72) при връзката $b_*$, където (60) не е изпълнено. То важи, със степен $-\frac23$ и трите дълги посоки, и върху $\mathbb Z_N\times\mathbb Z_L^3$ при $b\ge b_1(N)$, където по (479) цепнатината на динамиката е най-много $2N/L^3$. Нарушението (495) е налице при всяка връзка. То обяснява защо теоремата на Голдстоун не се прилага, но не изключва безмасовост или съвместни фази по друга причина.
+
+**Изгладен вариант (евристика).** Ако $U$ се замени с полето, усреднено до мащаб от ред $L$, шумът от малките мащаби отпада. При слаба връзка тогава $\lambda_1L^2$ е от ред $1/b(L)$, където $b(L)$ е ефективната връзка на този мащаб. Величината става определение на течащата връзка. Въпросът дали тя достига ред единица е отново въпросът за междинните връзки.
+
+**Състояние.** В този вид симетрията с изместване не дава корелационно неравенство. Самата големина на $D_An$ не е достатъчна. Остава тъждеството за тока $\langle n,F\rangle$, чиято дивергенция е $\langle D_An,F\rangle$.
+
+#### Токът на изместването
+
+Питаме дали тъждеството за тока дава оценка отгоре за ковариациите. Нека $\mu\propto e^{bS}$ върху краен тор, $L=\Delta+b\nabla S\cdot\nabla$ и за гладко калибровъчно-ковариантно векторно поле $V$ нека $W_V=-\operatorname{div}V-b\,VS$. При $V_e=\eta_en_x$ това е токът на изместването заедно с члена от якобиана. Интегрирането по части дава $\mathbb E\,Vf=\mathbb E\,W_Vf$ и $\mathbb E\,W_V=0$.
+
+**Твърдение.** За всяка гладка непостоянна инвариантна $f$
+$$
+ \operatorname{Var}f=\max_V\frac{(\mathbb E\,Vf)^2}{\mathbb E\,W_V^2}\;,
+                                                                    \tag{497}
+$$
+където максимумът е по полетата с $\mathbb E\,W_V^2>0$.
+
+**Доказателство.** От $\mathbb E\,Vf=\mathbb E\,W_V(f-\mathbb E f)$ и неравенството на Cauchy–Schwarz следва $\geq$. За $V=\nabla(-L)^{-1}(f-\mathbb E f)$ имаме $W_V=f-\mathbb E f$ и равенство.
+
+Следователно всяко пробно поле с малка цена $\mathbb E\,W_V^2$ дава оценка **отдолу** за дисперсията. Изместването $\eta n$ е такова пробно поле. Нарушението $\eta\wedge D_An$ увеличава цената му и само отслабва тази оценка. За оценка отгоре е нужна долна граница на $\mathbb E\,W_V^2$ за всички градиентни полета наведнъж, а това е въпросът за цепнатината на $-L$.
+
+**Цената на градиентно поле.** Нека $V=\nabla f$ и за плакет $p$ с холономия $s_p+h_p$, $h_p$ в алгебрата, нека $v_1,\dots,v_4$ са компонентите на $V$ по четирите му връзки, взети със знака на обхождането и пренесени до базовата точка по реда на обхождането. С $|dv|_p=|v_1+\dots+v_4|$ тъждеството на Bochner дава
+$$
+ \mathbb E(Lf)^2=\mathbb E|\nabla^2f|^2+2\,\mathbb E|\nabla f|^2
+   +b\,\mathbb E\sum_p\Big(s_p|dv|_p^2+\sum_{i<j}\langle[v_i,v_j],h_p\rangle\Big)\;.
+                                                                    \tag{498}
+$$
+Константата $2$ е кривината на Ричи на единичната $S^3$. Последният член е втората производна на $-s_p$ по $U_e\mapsto e^{tv_e}U_e$. Наистина $\frac12\operatorname{tr}$ от втория ред в подреденото произведение е $\frac12\operatorname{tr}\big((\sum v_i)^2(s_p+h_p)\big)+\frac12\sum_{i<j}\operatorname{tr}([v_i,v_j]h_p)$, а $(\sum v_i)^2=-|dv|_p^2$. Това е същото тъждество, което [бележката за решетката](LATTICE_MASS_GAP.md#L6999) ползва с подредените произведения от (68w).
+
+**Къде влиза некомутативността.** При $U(1)$ комутаторите липсват. При $SU(2)$ само те могат да направят скобата отрицателна в плакет с $s_p\ge0$. Ако $V_e=\eta_en_x$, пренесените стойности на $n$ около плакета се различават най-много с $C(|D_An|+|h_p|)$, където $|h_p|$ идва от завъртането с холономията. Затова сумата от комутаторите е най-много $C|h_p||\eta|^2(|D_An|+|h_p|)$. Тя е нула, когато $n$ е ковариантно постоянно около $p$. За една проста примка $f=\frac12\operatorname{tr}U(C)$ градиентът има точно този вид: $\nabla_ef=\mp\operatorname{Im}U_x(C)$, и тази посока е ковариантно постоянна по $C$. За сума от примки градиентите в една точка имат различни посоки и комутаторите остават. Класът на полетата $\eta n$ не е затворен спрямо събиране, затова положителност върху него не се пренася върху собствените функции.
+
+**Комутаторният член не е малка поправка.** Върху $\mathbb Z_N\times\mathbb Z_L^3$ при $b\ge b_1(N)$ най-малката положителна собствена стойност е $\gamma\le2N/L^3$ по (479). За нейната собствена функция лявата страна на (498) е $\gamma\,\mathbb E|\nabla f|^2$. Следователно последният член там е най-много $-(2-2N/L^3)\,\mathbb E|\nabla f|^2$, тоест унищожава почти целия принос на кривината. Долна граница $c(b)\,\mathbb E|\nabla f|^2$ за (498) с $c(b)>0$, независимо от $L$, следователно не може да се докаже, без да се използва формата на тора.
+
+**Извод.** Токът $\langle n,F\rangle$ не дава оценка отгоре. Симетрията с изместване влиза в (497) от грешната страна. Приносът на действието, който различава $SU(2)$ от $U(1)$ в (498), е комутаторният член, а за куба $L^4$ нямаме достатъчна оценка за него. Такава оценка би трябвало да използва формата на тора и знака на корелацията между $[v_i,v_j]$ и $h_p$ за $v=\nabla f$, а не само големините им. Условията (467), (470), (471), (474) и (491) остават отворени.
+
+#### Комутаторният член върху куба
+
+Питаме дали кубът $\mathbb Z_L^4$ дава на комутаторния член в (498) знак, който тънкият тор не дава. Отговорът е не, когато $b$ е голямо спрямо $L$.
+
+**Твърдение.** Има абсолютна константа $C_1$, такава че за всяко $L\ge2$ и $b\ge C_1L^4\log L$ цепнатината от (466) върху $\mathbb Z_L^4$ удовлетворява
+$$
+ \gamma_L(b)\le\frac{8}{L^2}\;.
+                                                                    \tag{499}
+$$
+
+**Доказателство.** Нека $P_x$, $x\in\mathbb Z_L^3$, е нормираната следа на правата примка в посока $0$ през $x$ и $m=L^{-3}\sum_xP_x$. Умножаването на връзките в посока $0$ от един слой с $-1$ запазва закона и сменя знака на $m$, така че $\mathbb E_bm=0$. Градиентът на $P_x$ по всяка от нейните $L$ връзки има норма най-много $1$, а примките за различни $x$ нямат общи връзки. Затова $|\nabla m|^2\le L^{-6}\cdot L^3\cdot L=L^{-2}$.
+
+За една примка имаме $P_x^2=\frac14(1+\chi_1(P_x))$, където $\chi_1$ е характерът на присъединеното представяне на холономията. Вземаме посока $0$ за време. Нека $\widetilde T$ е трансферният оператор преди проекцията върху инвариантните функции. Той е положителен и комутира с калибровъчните преобразования $U(g)$ в точките на слоя. Тогава
+$$
+ \mathbb E_b\chi_1(P_x)=\frac{1}{Z}\operatorname{Tr}\Big(\widetilde T^L\int\chi_1(g_x)\,U(g)\,dg\Big)\ge0\;,
+$$
+защото интегралът е една трета от ортогонална проекция, която комутира с $\widetilde T$. Следователно $\mathbb E_bP_x^2\ge\frac14$ при всяко $b$.
+
+Остава да сравним различни $x$. Нека $\varepsilon=\mathbb E_b(1-s_p)$. Примките през $x$ и $y$ се свързват през най-много $n=\frac32L^2$ плакета, а всеки от тях променя следата най-много с $|1-U_p|=\sqrt{2(1-s_p)}$. Затова $\mathbb E_b|P_x-P_y|^2\le2n^2\varepsilon=\frac92L^4\varepsilon$ и
+$$
+ \mathbb E_bm^2=\mathbb E_bP_x^2-\frac{1}{2L^6}\sum_{x,y}\mathbb E_b|P_x-P_y|^2\ge\frac14-\frac94L^4\varepsilon\;.
+$$
+Логаритъмът $\varphi(b)$ на статистическата сума с тегло $e^{-b\sum(1-s_p)}$, разделен на броя плакети, е неположителен и изпъкнал, и $\varphi'=-\varepsilon$. Ограничаваме връзките до разстояние $b^{-1/2}$ от единицата и получаваме $\varphi(b)\ge-C(1+\log b)$ за $b\ge1$. Тъй като $\varepsilon$ намалява по $b$, следва $\frac b2\varepsilon(b)\le\varphi(b/2)-\varphi(b)\le C(1+\log b)$. При $b\ge C_1L^4\log L$ това дава $\varepsilon\le1/(18L^4)$ и $\mathbb E_bm^2\ge\frac18$. Функцията $m$ е пробна функция за $\gamma_L$ и дава (499).
+
+**Следствие за (498).** За собствената функция на $\gamma_L$ при такива $b$ последният член на (498) е най-много $-(2-8/L^2)\,\mathbb E|\nabla f|^2$. Това е същото почти пълно унищожаване както върху $\mathbb Z_N\times\mathbb Z_L^3$. Тъждество или неравенство, което важи върху всички кубове и при всички $b$, не може да даде долна граница $-(2-c)\,\mathbb E|\nabla f|^2$ с $c>0$, независимо от $b$ и $L$.
+
+**Интегрирането по части.** При прехвърляне на $\nabla_i$ в $b\,\mathbb E\langle[\nabla_if,\nabla_jf],h_p\rangle$ приносът на самия плакет $p$ от производната на теглото изчезва, защото $\langle h_p,[v_j,h_p]\rangle=0$. Без числовите множители остават членове от три вида: $b\,\mathbb E f\langle v_j,h_p\rangle$, $b\,\mathbb E f\,\langle h_p,[\nabla_i,\nabla_jf]\rangle$ със смесената втора производна на $f$, и $b^2\,\mathbb E f\langle v_j,[h_p,h_{p'}]\rangle$ за различни плакети $p,p'$ с обща връзка. Първият вид е от типа $b\,\mathbb E f\,\nabla S\cdot\nabla f$, който по (466) се изразява чрез $\gamma_L$ и лявата страна на (467). За другите два нямаме оценка. Знак не може да излезе от самото пресмятане, защото то важи и в случая на (499).
+
+**Следствие за (467).** Нека (467) важи с $C(b)$ за всички $L\ge L_0$. За големи $B$ избираме $L$ от ред $(B/\log B)^{1/4}$. От (499) и долната граница след (467) следва
+$$
+ \int_{7/20}^{B}(C(b)-1)\,\frac{db}{b}\ge\frac12\log B-\frac12\log\log B-O(1)\;.
+                                                                    \tag{500}
+$$
+Константата в (467) следователно не може да клони към число, по-малко от $\frac32$, когато $b\to\infty$. Ако $\gamma_L$ за големи $L$ спада като $e^{-cb}$, както се очаква от асимптотичната свобода, $C(b)$ трябва да расте линейно. Последното изречение е евристика.
+
+**Извод.** Действието и симетрията с изместване се записват чрез локални тъждества, които важат за всяко $L$ и всяко $b$. По (499) те сами не дават нужната граница и върху куба. Доказателството трябва да използва, че $L$ е голямо спрямо $b$. Това е режимът на асимптотичната свобода след малките физически обеми и е същият въпрос за междинните връзки. Условията (467), (470), (471), (474) и (491) остават отворени, а (499) и (500) са само ограничения за това какви константи са възможни.
+
+#### Мащабната симетрия
+
+Класическото действие в четири измерения е инвариантно и при смяна на мащаба. Питаме какво дава тази симетрия за неравенството. Най-ясно е в непрекъснато време. Върху пространствен тор $\mathbb Z_L^3$ нека $H_\kappa=-\Delta-\kappa S$ действа върху инвариантните функции на пространствените връзки, със $S=\sum_ps_p$ по пространствените плакети. Нека $\psi_0,\psi_1$ са нормирани собствени функции за двете най-ниски собствени стойности, $\delta(\kappa)$ е разликата между тях и $D_i=\langle\psi_i,-\Delta\psi_i\rangle$. При почти всяко $\kappa>0$
+$$
+ \kappa\,\delta'(\kappa)=\delta(\kappa)-(D_1-D_0)\;,\qquad
+ \kappa\,\partial_\kappa\log\frac{\delta}{\sqrt\kappa}=\frac12-\frac{D_1-D_0}{\delta}\;.
+                                                                    \tag{501}
+$$
+Наистина $\delta'=-(\langle S\rangle_1-\langle S\rangle_0)$ по първи ред на теорията на пертурбациите, а $\delta=(D_1-D_0)-\kappa(\langle S\rangle_1-\langle S\rangle_0)$. При израждане избираме базис, в който $S$ е диагонален върху собственото подпространство.
+
+Величината $\delta/\sqrt\kappa$ е пропорционална на енергията в единици на решетката, когато времето и пространството имат един и същ мащаб в класическата граница. Класическата мащабна симетрия казва, че тя не зависи от $\kappa$, тоест че електричната част $D_1-D_0$ е точно половината от енергията. Отклонението от половината измерва нарушението на симетрията.
+
+Условието $D_1-D_0\le C(\kappa)\,\delta$, равномерно по $L$, има същата роля за $H_\kappa$, каквато (467) има за динамиката: от (501) следва $\delta(\kappa)\ge\delta(\kappa_0)\exp\big(-\int_{\kappa_0}^{\kappa}(C-1)\,d\kappa/\kappa\big)$. То иска нарушението на мащабната симетрия да е ограничено при всяка връзка. Това е твърдение за бета функцията извън теорията на пертурбациите. Самото тъждество (501) не казва нищо за големината му, защото важи за всяка група и всяко действие, включително когато цепнатината изчезва.
+
+**Кои симетрии различават $SU(2)$ от $U(1)$.** Теорията $U(1)$ с тегло на Villain е безмасова при голямо $b$ по резултата на Fröhlich и Spencer, цитиран преди (466). Довод, който използва само свойства, общи за двете групи, следователно не може да даде маса при всички $b$.
+
+| Свойство | $U(1)$ | $SU(2)$ | Дава ли неравенството |
+|---|---|---|---|
+| калибровъчна инвариантност, симетрии на решетката, положителност при отражение | да | да | не, общо свойство |
+| $\int\lvert F\rvert^2\ge\lvert\int F\wedge F\rvert$ и самодуалност | да | да | не, общо свойство |
+| мащабна инвариантност на класическото действие | да | да | не, общо свойство |
+| изместване със затворена 1-форма | точна симетрия | нарушена чрез $\eta\wedge D_An$ | не, по (496), (497) и (499) |
+| център | $U(1)$ | $\mathbb Z_2$ | не самостоятелно, по (478) и (479) |
+| знак на нарушението на мащабната симетрия при голямо $b$ | без члена $\frac{11}{3\pi^2}\log\lambda$ | с този член, (493) | отворено, това са (467) и (491) |
+
+**Извод.** Сред изброените свойства само последното може да даде нужния знак, и то е проверено само при голямо $b$. Условията (467) и (491) са негови точни форми при произволна връзка. Списъкът съдържа симетриите, които разгледахме, и не е доказано, че е пълен. Мащабната симетрия не дава корелационно неравенство. Тя обяснява защо липсващото неравенство е именно това.
+
+### Неравенство с всички моменти
+
+Условията (467), (470), (471) и (474) използват моменти от втори ред на един закон. Питаме дали неравенство, което зависи от всички моменти, е по-достъпно. Естествената форма е да четем връзките през шум и да следим ковариациите на условния закон. Разлагането по силата на четенето съдържа всички съвместни кумуланти на връзките. [Бележката за решетката](LATTICE_MASS_GAP.md#L12698) вече използва такива четения: по (68an.501) критерият (60) следва, ако интегралът по силата на четенето от ковариацията в посоката на отговора е под $\frac12\log L-C\sqrt{\log L}$ при размерите, посочени там. Тук даваме варианта за цепнатината на динамиката и универсална граница за моментите, и показваме какво пречи.
+
+**Четене със спиране.** Гледаме $U_e$ като единични вектори в $\mathbb R^4$. Нека $R=C_0(1+b)$, $B_e$ са независими Браунови движения, $dZ_e=\mathbf 1_{\{t<\tau_e\}}(U_e\,dt+dB_e)$ и $\tau_e$ е първият момент, в който $|Z_e|=R$. Означаваме с $\operatorname{Var}_t,\operatorname{Cov}_t$ моментите при дадено четене до $t$. Тъй като $|U_e|=1$, условният закон има тегло $e^{bS+\sum_eZ_e\cdot U_e}$.
+
+**Твърдение.** Нека $f$ е минимизираща функция за $\gamma_L(b)$ и
+$$
+ \int_0^\infty\frac{\mathbb E\sum_{e:\,t<\tau_e}|\operatorname{Cov}_t(f,U_e)|^2}{\mathbb E\operatorname{Var}_tf}\,dt\le A\;.
+                                                                    \tag{502}
+$$
+Тогава $\gamma_L(b)\ge(1+b)e^{-A}$, ако $C_0$ е достатъчно голяма абсолютна константа. Граница $A=A(b)$, независима от $L$, следователно е достатъчна за експоненциално спадане.
+
+**Доказателство.** Процесът $\mathbb E[f\mid Z_{[0,t]}]$ е мартингал с диференциал $\sum_{e:\,t<\tau_e}\operatorname{Cov}_t(f,U_e)\cdot d\widehat B_e$, където $\widehat B$ е Браунов в наблюдаваната филтрация. Затова числителят в (502) е $-\frac{d}{dt}\mathbb E\operatorname{Var}_tf$ и $\mathbb E\operatorname{Var}_\infty f\ge e^{-A}\operatorname{Var}f$. Понеже $Z_e/t\to U_e$ без спирането, всички $\tau_e$ са крайни. В крайния закон $|Z_e|=R$ за всяка връзка. Условният закон на една връзка има тегло $e^{w\cdot U}$ с $|w|\ge R-6b$. Неговата цепнатина е поне $c|w|$. Наистина в ъгъла $\theta$ от $w$ плътността е $\sin^2\theta\,e^{|w|\cos\theta}$ и логаритъмът ѝ намалява със скорост поне $c\sqrt{|w|}$ за $\theta\ge C|w|^{-1/2}$. Там прилагаме неравенството на Hardy, а в кълбото $\theta\le C|w|^{-1/2}$ неравенството на Poincaré, като за нерадиалните части използваме и члена $2/\sin^2\theta$. Смесените блокове на $b\nabla^2S$ струват най-много $18b$ по [(1) в бележката за решетката](LATTICE_MASS_GAP.md#L24), защото всяка връзка е в шест плакета с по три други връзки. За голямо $C_0$ крайният закон има цепнатина поне $1+b$ и $\mathbb E\operatorname{Var}_\infty f\le(1+b)^{-1}\mathbb E|\nabla f|^2$. Сравняваме двете оценки.
+
+**Универсална граница за моментите.** Нека $X$ е произволен ограничен случаен вектор, $Z_t=tX+B_t$ и $v$ е единичен вектор, който не зависи от четенето. За всяко $t>0$ и $p\ge1$
+$$
+ \mathbb E\operatorname{Var}_t(v\cdot X)\le\frac1t\;,\qquad
+ \big\|\operatorname{Var}_t(v\cdot X)\big\|_{L^p}\le\frac{8p}{t}\;.
+                                                                    \tag{503}
+$$
+Наистина $a=v\cdot X-v\cdot Z_t/t$ е гаусово с дисперсия $1/t$ и $v\cdot(X-\mathbb E[X\mid Z_t])=a-\mathbb E[a\mid Z_t]$. Първата граница е намаляването на дисперсията при условно центриране. За втората използваме неравенството на Йенсен, $\|a-\mathbb E[a\mid Z_t]\|_{2p}\le2\|a\|_{2p}\le2\sqrt{2p/t}$. За $K$ фиксирани единични вектора същото с показател $p+\log K$ дава
+$$
+ \Big\|\max_{k\le K}\operatorname{Var}_t(v_k\cdot X)\Big\|_{L^p}\le\frac{8e\,(p+\log K)}{t}\;.
+                                                                    \tag{504}
+$$
+
+Границата (503) не зависи нито от $L$, нито от $b$, нито от групата. Ако посоката на $\operatorname{Cov}_t(f,U)$ беше фиксирана, неравенството $|\operatorname{Cov}_t(f,U)|^2\le\operatorname{Var}_tf\cdot\operatorname{Var}_t(v\cdot U)$ и (503) биха дали подинтегрална функция от ред $1/t$ в (502), с точност до промяната на теглото $\operatorname{Var}_tf$. Интегралът би бил логаритмичен по $b$.
+
+**Какво пречи при калибровъчна теория.** Нека сега $Z_t=tU+B_t$ без спиране и $L\ge3$. За инвариантна $f$ и всеки фиксиран $v=(v_e)$
+$$
+ \mathbb E|v\cdot\operatorname{Cov}_t(f,U)|^2=\frac14\sum_e|v_e|^2\,\mathbb E|\operatorname{Cov}_t(f,U_e)|^2\;.
+                                                                    \tag{505}
+$$
+Наистина законът на $Z_t$ е инвариантен при независими завъртания $Z_e\mapsto g_xZ_eg_y^{-1}$, а $\operatorname{Cov}_t(f,U_e)$ се преобразува по същия начин. Две различни връзки нямат общи и двата края, затова усредняването по $g$ маха смесените членове, а за една връзка дава $\frac14|v_e|^2|\cdot|^2$. Фиксирана единична посока следователно вижда най-много $\frac14\max_e\mathbb E|\operatorname{Cov}_t(f,U_e)|^2$, докато в (502) стои сумата по всичките $4L^4$ връзки. Семейство, което покрива посоките във всички калибровки, има $\log K$ от реда на броя на връзките, върху които е разпределена посоката, и (504) губи този множител. При $O(n)$ моделите завъртането е общо за цялата решетка и такава загуба няма.
+
+**Извод.** Моментите от по-висок ред дават истинско неравенство, (503), но то е универсално и важи и за $U(1)$. Липсва оценка за посоката: за бавната инвариантна $f$
+$$
+ \mathbb E|\operatorname{Cov}_t(f,U)|^2\le\alpha(t)\,\mathbb E\operatorname{Var}_tf\;,\qquad \int\alpha(t)\,dt\le A(b)\;,
+                                                                    \tag{506}
+$$
+равномерно по $L$, в четенето от (502). По (499) границата $A(b)$ трябва да расте поне като $\frac32\log b-O(\log\log b)$, а евристично, при $\gamma\sim e^{-cb}$, линейно по $b$. Тънкият тор показва, че (506) не може да следва само от локални свойства. Условието остава отворено. Предимството му пред (467) е, че при голямо $t$ законът е почти определен от четенето, а при малко $t$ приносът започва чак от четвърта степен на връзките. Трудността е събрана в междинните $t$, където четенето тъкмо започва да определя калибровката.
+
+### Каква форма подсказват числените данни
+
+Числените резултати не са част от доказателство. Използваме ги само за да изберем формата на неравенството и да видим каква константа е възможна.
+
+**Скоростта, с която масата намалява.** От публикуваните стойности на $a\sqrt\sigma$ ([Fingberg, Heller и Karsch, таблица 3](https://arxiv.org/pdf/hep-lat/9208012)) и на най-леката маса $am_{0^{++}}$ ([Teper, таблица 10](https://arxiv.org/pdf/hep-th/9812187)) за действието на Wilson и $SU(2)$, където $b$ е обичайното $\beta$, получаваме следните разлики.
+
+| Интервал по $b$ | $-\partial_b\log(a\sqrt\sigma)$ | $-\partial_b\log(am_{0^{++}})$ |
+|---|---|---|
+| 2.20–2.30 | 2.40 ± 0.23 | 1.69 ± 0.59 |
+| 2.30–2.40 | 3.27 ± 0.11 | 2.48 ± 0.25 |
+| 2.40–2.50 | 3.34 ± 0.09 | 3.15 ± 0.27 |
+| 2.50–2.60 | 3.37 ± 0.30 | 3.05 ± 0.63 |
+| 2.60–2.70 | 2.93 ± 0.31 | 2.68 ± 0.97 |
+| 2.70–2.85 | 3.18 ± 0.32 | 3.55 ± 0.62 |
+
+При 2.4 и 2.5 масите са осреднени по няколко решетки, а грешките са груби. Еднопримковата граница е $\frac{3\pi^2}{11}\approx2.69$. Скоростта остава ограничена и в областта на междинните връзки. Търсим неравенство за корелационните функции, което казва точно това.
+
+**Третият кумулант.** Нека $F$ е реална гладка инвариантна функция на връзките в един слой, $F_R$ е нейното отместване по времето и $G_b(R)=\operatorname{Cov}_b(F_0,F_R)$ върху $\mathbb Z_L^4$, $R\le L/2$. По положителност на трансферния оператор $G_b(R)\ge0$. Нека $u_3$ е третият съвместен кумулант. Тогава
+$$
+ \partial_bG_b(R)=\sum_pu_3(F_0,F_R,s_p)\;.
+                                                                    \tag{507}
+$$
+Когато $G_b(R)$ е от ред $e^{-m(b)R}$, лявата страна е от ред $-m'(b)R\,G_b(R)$, а $m(b)R$ е от ред $\log(1/G_b(R))$. Ограничена скорост означава следното.
+
+**Предложено неравенство.** За някаква локално ограничена $C(b)$, която не зависи от $F$, $R$ и $L$, и константа $K_F\ge(\operatorname{osc}F)^2$, която зависи само от $F$,
+$$
+ \sum_pu_3(F_0,F_R,s_p)\le C(b)\,G_b(R)\Big(1+\log\frac{K_F}{G_b(R)}\Big)\;.
+                                                                    \tag{508}
+$$
+
+**Следствие.** Нека (508) важи за $b\ge b_0=\frac7{20}$ и всички големи $L$. Тогава с константа $c_0>0$ от силната връзка, независима от $F$,
+$$
+ G_b(R)\le e\,K_F\exp\Big(-(c_0R-c_F)\,e^{-\int_{b_0}^bC}\Big)\;,
+                                                                    \tag{509}
+$$
+и при всяко $b$ има маса поне $c_0e^{-\int_{b_0}^bC}$. Наистина за $y=1+\log(K_F/G_b(R))\ge1$ от (507) и (508) следва $\partial_by\ge-C(b)\,y$, а при $b_0$ границата (5) в [бележката за решетката](LATTICE_MASS_GAP.md#L101) дава $y\ge c_0R-c_F$. Скоростта в (509) не зависи от $F$, затова спектралният аргумент след (5) дава масата.
+
+**Защо точно логаритъм.** За събитие $A$ с вероятност $q$ двойствеността на относителната ентропия дава за всяко $\lambda>0$
+$$
+ \partial_b\log q=\mathbb E_b[S\mid A]-\mathbb E_bS\le\frac1\lambda\Big(\log\frac1q+\log\mathbb E_be^{\lambda(S-\mathbb E_bS)}\Big)\;.
+$$
+Първият член има формата в (508). Вторият расте с обема и точно той трябва да отпадне, защото плакетите далеч от $F_0$ и $F_R$ не трябва да допринасят. Това е аналогия, а не доказателство. Множителят не може да се увеличи до $y^{1+\epsilon}$, защото тогава за $R\to\infty$ границата става тривиална след краен интервал по $b$. Множител $y\log(e+y)$ дава само спадане от вида $e^{-cR^\theta}$, $\theta<1$.
+
+**Проверка на формата.** Аналогът за примки на Уилсън е $\partial_b\log W(C)\le C(b)(1+\log\frac1{W(C)})$. Монте Карло върху $8^4$ за примки до $3\times3$ и $0.8\le b\le4$ дава отношение $\partial_b\log W/(1+\log\frac1W)$ най-много $1.50$, достигнато за $3\times3$ между $b=2.2$ и $2.3$. Отношението расте с размера на примката. За големи примки очакваме $-\partial_b\log(a^2\sigma)$, тоест до около $6.7$ по таблицата. За двуточковите функции таблицата изисква $C(b)$ около $3.5$ при тези връзки.
+
+**Какво не дава това.** При големи $R$ условието (508) казва само, че $-m'(b)\le C(b)\,m(b)$. То е невярно при всяка връзка, към която масата клони към нула, и затова изключва критична точка по същия начин, както (467) и (477). Новото е, че участват само корелационни функции, без собствени функции, че неравенството е от трети ред и че може да се проверява числено. То не е по-лесно по известна нам причина.
+
+#### Същото като въпрос за преместване на закона
+
+Смяната на $b$ може да се извърши чрез преместване на връзките. Нека $V_b$ е гладко инвариантно векторно поле, за което $\mathbb E_b[V_bg]=\operatorname{Cov}_b(S,g)$ за всяка гладка $g$. Такова поле има, например $\nabla(-\mathcal L_b)^{-1}(S-\mathbb E_bS)$, и към него може да се добави всяко поле с нулева дивергенция спрямо закона. За почти всяко $b$, за минимизиращата $f$ с $\mathbb E_bf=0$, $\mathbb E_bf^2=1$ и за **всеки** такъв избор на $V_b$
+$$
+ \gamma_L'(b)=-2\,\mathbb E_b\langle\nabla f,\nabla_{\nabla f}V_b\rangle\;.
+                                                                    \tag{510}
+$$
+Наистина потокът $T_h$ на $V_b$ пренася закона при $b$ в закона при $b+h$ с точност $o(h)$. Частното за $f\circ T_h^{-1}$ при $b+h$ е поне $\gamma_L(b+h)$, с равенство при $h=0$, а производната му е дясната страна.
+
+Следователно е достатъчно за всяко $b$ да се намери **едно** поле с
+$$
+ \mathbb E_b\langle\nabla f,\nabla_{\nabla f}V_b\rangle\le C(b)\,\mathbb E_b|\nabla f|^2\;,
+                                                                    \tag{511}
+$$
+равномерно по $L$. Тогава $\gamma_L(B)\ge\gamma_L(b_0)e^{-2\int_{b_0}^BC}$. При $b=0$ полето $V=\frac1{12}\nabla S$ е точно, защото $-\Delta S=12S$, и неравенството е изпълнено с абсолютна константа. За $b>0$ дивергенцията на $\nabla S$ съдържа и $b|\nabla S|^2$ и полето трябва да се поправя.
+
+Това е формата, която ни се струва най-полезна. В (467) няма свобода, а в (511) може да се избира. Данните подсказват и какво трябва да прави полето: смяната на $b$ е почти смяна на мащаба, така че $V_b$ трябва да пренася възбуждане с размер $\xi$ в същото възбуждане с размер $\xi(1+h\,\partial_b\log\xi)$ и на разстояния до $\xi$ да има ограничена деформация. Върху $\mathbb Z_N\times\mathbb Z_L^3$ такова поле с $C(b)$, независима от $L$, няма, по (479).
+
+**Състояние.** Доказани са (507), (510) и двете следствия. Условията (508) и (511) са отворени. Приближено поле за (511) се разглежда в (512)–(514).
+
+#### По-точни данни
+
+По-новите пресмятания върху големи решетки дават същата картина с много по-малка грешка. Използваме $a\sqrt\sigma$ и масовата цепнатина $am_G$ от [Athenodorou и Teper, таблици 12 и 1](https://arxiv.org/pdf/2106.00364), и дължината $L_1$ от градиентния поток на [Berg и Clarke, таблица III](https://arxiv.org/pdf/1612.07347), решетки до $52^4$. Действието е на Wilson за $SU(2)$. Грешките са пресметнати от нас като независими.
+
+| $b$ | $-\partial_b\log(a\sqrt\sigma)$ | $b$ | $\partial_b\log L_1$ | $b$ | $-\partial_b\log(am_G)$ |
+|---|---|---|---|---|---|
+| 2.299–2.371 | 3.30 ± 0.05 | 2.30–2.43 | 3.35 ± 0.02 | 2.299–2.371 | 2.44 ± 0.24 |
+| 2.371–2.427 | 3.45 ± 0.06 | 2.43–2.51 | 3.40 ± 0.04 | 2.371–2.427 | 3.43 ± 0.27 |
+| 2.427–2.509 | 3.48 ± 0.03 | 2.51–2.574 | 3.31 ± 0.05 | 2.427–2.509 | 3.11 ± 0.15 |
+| 2.509–2.60 | 3.26 ± 0.03 | 2.574–2.62 | 3.22 ± 0.07 | 2.509–2.60 | 2.99 ± 0.13 |
+| 2.60–2.65 | 3.15 ± 0.06 | 2.62–2.67 | 3.12 ± 0.09 | 2.60–2.70 | 3.14 ± 0.13 |
+| 2.65–2.70 | 3.13 ± 0.07 | 2.67–2.71 | 2.94 ± 0.14 | | |
+| 2.70–2.75 | 2.93 ± 0.07 | 2.71–2.751 | 3.12 ± 0.17 | | |
+| 2.75–2.80 | 2.91 ± 0.09 | 2.751–2.816 | 2.81 ± 0.14 | | |
+
+Скоростта има един максимум, около $3.5$ при $b\approx2.45$, и после намалява към двупримковата стойност, която тук е около $2.5$. За напрежението и за дължината на потока формата е една и съща. За (508) това означава $C(b)$ поне около $3.5$ при $b\approx2.45$ и нищо по-лошо по-нататък, доколкото стигат данните.
+
+**Ограничение от по-големите групи.** Според същата работа на Athenodorou и Teper за действието на Wilson преходът между силна и слаба връзка е гладък за $SU(N)$, $N\le4$, слаб от първи род за $SU(5)$ и силен от първи род за $N\ge6$. При преход от първи род (508) и (511) не могат да важат с $C(b)$, локално ограничена и независима от $L$. Ако тези числени резултати са верни, доказателство, което минава през всички връзки и използва само че представянето е дефиниращото, е невъзможно: то би важало и за $SU(6)$. Доказателството трябва да използва, че $N$ е малко. Това е по-силно от извода след (72), където се сменя представянето.
+
+**Действието вътре в глуонно кълбо.** Третият кумулант в (508) при големи $R$ е матричният елемент на действието в най-леките състояния. Прякото измерване за скаларното кълбо в $SU(3)$ ([Abbott и съавтори](https://arxiv.org/pdf/2508.21821)) засяга безследовата част на тензора на енергията и импулса и е нормирано с $A(0)=1$. То не дава независима стойност за нужния матричен елемент.
+
+#### Неточно поле
+
+Точно поле за (511) при междинни връзки трудно може да се напише. Следното тъждество допуска произволно поле.
+
+**Твърдение.** Нека $V$ е **произволно** гладко инвариантно векторно поле, $W_V=-\operatorname{div}V-b\,VS$ и $\rho=W_V-(S-\mathbb E_bS)$. За почти всяко $b$ и минимизиращата $f$ с $\mathbb E_bf=0$, $\mathbb E_bf^2=1$
+$$
+ \gamma_L'(b)=-2\,\mathbb E_b\langle\nabla f,\nabla_{\nabla f}V\rangle-\mathbb E_b\big[\rho\,(|\nabla f|^2-\gamma_Lf^2)\big]\;.
+                                                                    \tag{512}
+$$
+**Доказателство.** Нека $g=|\nabla f|^2-\gamma_Lf^2$, така че $\mathbb E_bg=0$ и $\gamma_L'=\mathbb E_b[(S-\mathbb E_bS)g]=\mathbb E_b[W_Vg]-\mathbb E_b[\rho g]$. Потокът $T_h$ на $V$ пренася $\mu_b$ в закон с плътност $1+hW_V+o(h)$ спрямо $\mu_b$. Производната на частното за $f\circ T_h^{-1}$ в пренесения закон е $-2\mathbb E_b\langle\nabla f,\nabla_{\nabla f}V\rangle$. Тя е сума от производната по закона, $\mathbb E_b[W_Vg]$, и производната по функцията, която е нула, защото $f$ е стационарна за частното при $\mu_b$.
+
+При $V=0$ това е (469), а при $\rho=0$ е (510). Следователно е достатъчно да се намери поле, за което деформацията е ограничена и грешката $\rho$ удовлетворява $-\mathbb E_b[\rho g]\le C(b)\gamma_L$.
+
+**Поле за слаба връзка.** Нека $\Delta_U=D_U^*D_U+D_UD_U^*$ е ковариантният лапласиан на Hodge върху адюнгираните 1-форми и
+$$
+ V=\frac{1}{2b}\,\Delta_U^{-1}\nabla S\;.
+                                                                    \tag{513}
+$$
+То е инвариантно навсякъде, където $\Delta_U$ е обратим. В гаусовата граница $S$ е константа минус $\frac12\langle A,d^*dA\rangle$, $V=-\frac1{2b}A$ върху напречните полета и $\rho=0$: полето просто свива флуктуациите. При $SU(2)$ грешката идва от нелинейните членове.
+
+**Малка дисперсия на грешката не стига.** Функцията $\rho$ е сума по цялата решетка, затова $\operatorname{Var}\rho/\operatorname{Var}S$ може да е малко, а $\mathbb E_b[\rho g]$ пак да е от реда на $\mathbb E_b[(S-\mathbb E_bS)g]$. Трябва грешката да може да се поправя многократно в норма, която не расте с обема.
+
+**Твърдение.** Нека $L$ и $b$ са фиксирани и $\gamma_L$ е диференцируема в $b$. Нека $\mathcal B_L\ni S$ е нормирано пространство от гладки инвариантни функции с $\sup|\psi-\mathbb E_b\psi|\le K_L\|\psi\|$. За гладко поле $V$ нека $s(V)=\sup_U\sup_{|x|=1}|\langle x,\nabla_xV\rangle|$. Да допуснем, че има линейно изображение $T$ от $\mathcal B_L$ в гладките инвариантни полета и линейно изображение $R\colon\mathcal B_L\to\mathcal B_L$, за които при всяко $\psi\in\mathcal B_L$
+$$
+ W_{T\psi}=(\psi-\mathbb E_b\psi)-(R\psi-\mathbb E_bR\psi)\;,\qquad \|R\psi\|\le q\|\psi\|\;,\qquad s(T\psi)\le D\|\psi\|\;,
+$$
+с $q<1$. Тогава
+$$
+ |\gamma_L'(b)|\le\frac{2D\,\|S\|}{1-q}\,\gamma_L(b)\;.
+                                                                    \tag{514}
+$$
+**Доказателство.** Нека $V_n=\sum_{j=0}^nT R^jS$. Изображението $V\mapsto W_V$ е линейно, затова сумата се съкращава и $W_{V_n}=(S-\mathbb E_bS)-(R^{n+1}S-\mathbb E_bR^{n+1}S)$. В (512) за $V_n$ първият член е най-много $2s(V_n)\gamma_L\le2D\|S\|\gamma_L/(1-q)$, защото $\mathbb E_b|\nabla f|^2=\gamma_L$. Вторият е най-много $K_Lq^{n+1}\|S\|\,\mathbb E_b|g|\le2K_Lq^{n+1}\|S\|\gamma_L$ и клони към нула при $n\to\infty$.
+
+Константата $K_L$ може да расте с обема, защото изчезва в границата. Равномерно по $L$ трябва да са ограничени само $\|S\|$, $D$ и $1/(1-q)$. Ако това е вярно локално равномерно по $b$ от силната връзка нататък, (514) дава (511) и масата. Същото условие не може да е изпълнено при връзка, към която $\gamma_L$ клони към нула, следователно и при преход от първи род. По (479) то не е изпълнено и върху $\mathbb Z_N\times\mathbb Z_L^3$ равномерно по $L$ при голямо $b$, така че $T$ трябва да вижда разстояния, които растат с $b$.
+
+**Проверка на (513).** Върху $\mathbb Z_3^4$, по 80 конфигурации на връзка:
+
+| $b$ | $\operatorname{Var}\rho/\operatorname{Var}S$ | същото след най-добро умножение на $V$ с число | горен край на деформацията, средно | най-много |
+|---|---|---|---|---|
+| 1.6 | 0.42 ± 0.06 | 0.40 | 0.37 | 0.40 |
+| 2.3 | 0.41 ± 0.04 | 0.31 | 0.19 | 0.23 |
+| 3.0 | 0.22 ± 0.03 | 0.13 | 0.13 | 0.15 |
+| 6.0 | 0.04 | 0.02 | 0.05 | 0.07 |
+
+Това е една малка решетка и само първата стъпка $\psi=S$, в средноквадратична норма. То не проверява условието за (514).
+
+**Къде (513) се проваля.** За типични конфигурации деформацията е малка, но супремумът $s(V)$ е безкраен според следната проверка. Нека $U$ е абелево, $U_e=\exp(a_en)$, с ненулева кривина. Постоянните форми $c\otimes n$ са в ядрото на $\Delta_U$. При смущение с размер $\epsilon$, перпендикулярно на $n$, съответните собствени стойности са от ред $\epsilon^2$, а проекцията на $\nabla S$ върху тези форми също е от ред $\epsilon^2$. Затова $V$ остава ограничено, но границата му при $\epsilon\to0$ зависи от посоката на смущението, и производната е от ред $1/\epsilon$. Върху $\mathbb Z_3^4$ за една случайна посока горният край на деформацията, умножен по $2b\epsilon$, е $0.515$, $0.542$, $0.550$ и $0.553$ при $\epsilon=0.05$, $0.025$, $0.0125$ и $0.00625$. Около постоянно комутиращо поле, където кривината е нула, такъв растеж не се вижда.
+
+Замяната на $\Delta_U^{-1}$ с $(\Delta_U+m^2)^{-1}$ премахва особеността, но в гаусовата граница оставя множител $m^2/(k^2+m^2)$ в $R$. За вълни с $k\ll m$ той е почти единица и няма свиване. По-добре е изобщо да не се обръща $\Delta_U$.
+
+#### Поле от градиентния поток на действието
+
+Нека $\partial_tU_t=\nabla S(U_t)$, $U_0=U$, и $X_t(U)=(\partial_tU_t)\,U_t^{-1}$. За връзка от $x$ към $y$ стойността на $X_t$ е в алгебрата при $x$ и при калибровъчна трансформация се спряга с $g_x$, също като компонентите на поле в точката $U$. Затова за всяко $0<\tau<\infty$
+$$
+ V^\tau(U)=\frac1{2b}\int_0^\tau X_t(U)\,dt
+                                                                    \tag{515}
+$$
+е гладко инвариантно векторно поле върху цялото пространство. В гаусовата граница $V^\tau=-\frac1{2b}(1-e^{-\tau d^*d})A$, което за $\tau\to\infty$ е (513).
+
+**Твърдение.** За всички $L$, $b>0$ и $\tau<\infty$
+$$
+ s(V^\tau)\le\frac5{8b}\big(e^{24\tau}-1\big)\;.
+                                                                    \tag{516}
+$$
+**Доказателство.** По геодезична с начална скорост $x$ втората производна на $s_p$ е по модул най-много $(\sum_{e\in p}|x_e|)^2\le4\sum_{e\in p}|x_e|^2$. Всяка връзка е в шест плакета, затова $\|\nabla^2S\|\le24$. По същата причина $|\nabla_eS|\le6$ за всяка връзка. Диференциалът $J_t$ на $U\mapsto U_t$ удовлетворява $\dot J_t=\nabla^2S(U_t)J_t$, откъдето $\|J_t\|\le e^{24t}$. Производната на $X_t$ по $U$ в посока $x$, пресметната чрез десните транслации, е $\nabla^2S(U_t)J_tx$ плюс член от връзката на Леви-Чивита. Той е половин комутатор на $\nabla S(U_t)$ и $J_tx$ и е най-много $6|J_tx|$, защото $|[y,z]|\le2|y||z|$. Следователно производната е най-много $30e^{24t}|x|$. Преходът от нея към $\nabla_xV^\tau$ в точката $U$ добавя член $\frac12[x,V^\tau]$ с точност до знак, който е перпендикулярен на $x$ и не участва в $s$. Интегрирането дава (516).
+
+Границата е груба, но не зависи нито от обема, нито от конфигурацията. Времето $\tau$ може да зависи от $b$ по произволен локално ограничен начин, например като $\xi(b)^2$. За самото действие условието за деформацията в (514) вече не е пречка. **Остава само свиването:** грешката след $\tau$ трябва да се поправя със същия вид полета, с $q<1$ равномерно по $L$.
+
+**Проверка на (515).** Върху $\mathbb Z_3^4$, по 60 конфигурации на връзка, със стъпка $0.08$ по времето. Във всяка клетка първото число е $\operatorname{Var}\rho/\operatorname{Var}S$, а второто е средният горен край на деформацията.
+
+| $b$ | $\tau=0.24$ | $\tau=0.48$ | $\tau=0.96$ | $\tau=1.92$ | (513), от горната таблица |
+|---|---|---|---|---|---|
+| 1.6 | 0.22; 0.52 | 0.13; 1.24 | 0.28; 3.20 | 1.07; 7.36 | 0.42; 0.37 |
+| 2.3 | 0.51; 0.21 | 0.39; 0.33 | 0.35; 0.41 | 0.34; 0.43 | 0.41; 0.19 |
+| 3.0 | 0.17; 0.10 | 0.10; 0.13 | 0.08; 0.14 | 0.08; 0.15 | 0.22; 0.13 |
+| 6.0 | 0.07; 0.02 | 0.03; 0.03 | 0.02; 0.03 | 0.02; 0.04 | 0.04; 0.05 |
+
+При подходящо $\tau$ грешката е по-малка, отколкото за (513), при всички четири връзки, но при $b=2.3$ разликата е в рамките на статистиката. При $b=1.6$ дългият поток разваля и точността, и деформацията, така че $\tau$ не може просто да се увеличава. Най-лошата от проверените връзки е $b=2.3$, близо до мястото, където скоростта в таблицата с точните данни е най-голяма. Това отново е малка решетка и само първата стъпка в средноквадратична норма.
+
+**Какво означава свиването.** Нека $\mathcal L_b=\Delta+b\nabla S\cdot\nabla\le0$, както при (466). За $T\psi=\nabla\int_0^\tau e^{s\mathcal L_b}\psi\,ds$ имаме $W_{T\psi}=-\int_0^\tau\mathcal L_be^{s\mathcal L_b}\psi\,ds=\psi-e^{\tau\mathcal L_b}\psi$, тоест точно $R=e^{\tau\mathcal L_b}$. Тогава отвореното условие е действието да забравя началната конфигурация за време $\tau(b)$, независимо от $L$. Нормата и границата за деформацията на това $T$ са в (518). За всички локални функции такова условие е по-силно от масата, но тук се иска само за орбитата $S,RS,R^2S,\dots$, а $T$ може да се избира и по друг начин. Не знаем дали този избор е по-лесен от (60).
+
+#### Точна формула за грешката
+
+Нека $\varphi_t(U)=U_t$. За всяка гладка инвариантна $\psi$ и
+$$
+ V=\frac1b\,\nabla\int_0^\tau\psi\circ\varphi_t\,dt\qquad\text{имаме}\qquad
+ W_V=\psi-\psi\circ\varphi_\tau-\frac1b\int_0^\tau\Delta(\psi\circ\varphi_t)\,dt\;.
+                                                                    \tag{517}
+$$
+Наистина $\langle\nabla S,\nabla(\psi\circ\varphi_t)\rangle=\partial_t(\psi\circ\varphi_t)$, защото $\varphi_t\circ\varphi_h=\varphi_{t+h}$. Затова $-b\,VS=\psi-\psi\circ\varphi_\tau$, а $-\operatorname{div}V$ е последният член.
+
+За $\psi=S$ грешката има два члена. Първият, $S(U_\tau)$, е действието след потока и е чисто класически. Вторият е $\frac1b\int_0^\tau\Delta(S\circ\varphi_t)\,dt$ и идва от шума. В гаусовата граница вторият е константа, а първият се свива като $e^{-2\tau k^2}$ за вълна $k$. Полето в (517) е градиентно, за разлика от (515).
+
+**Кой член пречи.** Нека $P=S(U_\tau)$ и $Q=\frac1b\int_0^\tau\Delta(S\circ\varphi_t)\,dt$. Върху $\mathbb Z_3^4$, по 40 конфигурации на връзка, дисперсиите в части от $\operatorname{Var}S$ са:
+
+| $b$ | $\tau$ | цялата грешка | $P$ | $Q$ | грешка след най-добро умножение на полето с число |
+|---|---|---|---|---|---|
+| 1.6 | 0.3 | 0.19 ± 0.06 | 0.95 | 1.44 | 0.17 ± 0.04 |
+| 1.6 | 0.9 | 70 ± 25 | 0.86 | 80 | 0.93 ± 0.10 |
+| 2.3 | 0.3 | 0.22 ± 0.05 | 0.30 | 0.03 | 0.19 ± 0.06 |
+| 2.3 | 0.7 | 0.16 ± 0.03 | 0.02 | 0.10 | 0.10 ± 0.03 |
+| 3.0 | 0.7 | 0.028 ± 0.003 | 0.002 | 0.023 | 0.006 ± 0.002 |
+| 6.0 | 0.7 | 0.003 ± 0.001 | 0.001 | 0.002 | 0.001 |
+
+При $b\ge2.3$ класическият член изчезва след достатъчно дълъг поток и остава членът от шума. Той е почти пропорционален на самото $S$, с корелация от $0.87$ до $0.92$ при $\tau=0.7$, тоест променя главно множителя пред полето. При $b=1.6$ членът от шума расте много бързо с $\tau$. Очакваме причината да е, че потокът без шум усилва неустойчивите посоки. Затова едно поле от чист градиентен поток не може да служи и при силна, и при слаба връзка, а шумът трябва да остане в самия поток, както в $e^{s\mathcal L_b}$. Решетката е малка и числата са само ориентир.
+
+**Норма, която не расте с обема.** Нека $X_a$ са производните по умножение на връзките отляво с ортонормиран базис на алгебрата, по три на връзка, и
+$$
+ \|\psi\|_*=\sup_U\Big(\max_e|\nabla_e\psi|+\big\|(X_aX_c\psi)_{a,c}\big\|_{\rm op}\Big)\;.
+$$
+За $\|S\|_*$ имаме абсолютна граница, макар че $\sup|S-\mathbb E_bS|$ расте с обема.
+
+**Лема.** Нека $P_s$ е полугрупата с генератор $\mathcal G=\epsilon\Delta+\beta\nabla S\cdot\nabla$, $\epsilon,\beta\ge0$. Има абсолютна константа $C_0$, така че за всички $L$, $\epsilon$, $\beta$, $s$
+$$
+ \|P_s\psi\|_*\le C_0e^{C_0\beta s}\,\|\psi\|_*\;.
+                                                                    \tag{518}
+$$
+**Доказателство.** $\Delta$ комутира с всички $X_a$. Нека $v_a=X_aP_s\psi$ и $M_{ad}=X_aX_dS+\sum_c(X_cS)f_{acd}$, където $[X_a,X_c]=\sum_df_{acd}X_d$ и $f_{acd}\ne0$ само за една и съща връзка. Тогава $\partial_sv=\mathcal Gv+\beta Mv$. Елементите на $M$ и на $X_bM$ са ограничени и са различни от нула само за връзки в общ плакет, затова сумите по редове и стълбове са най-много $C_1$. $P_s$ е положителна и запазва константите, откъдето $\max_e|v_e|\le e^{C_1\beta s}\sup\max_e|\nabla_e\psi|$. За $w_{ba}=X_bX_aP_s\psi$ същата комутация дава
+$$
+ \partial_sw=\mathcal Gw+\beta(Mw+wM^T)+\beta N\;,\qquad N_{ba}=\sum_d(X_bM_{ad})v_d\;.
+$$
+$N$ също има краен обхват, така че $\|N\|_{\rm op}\le C_1\max_e|v_e|$. Формулата на Дюамел и лемата на Гронуол дават (518).
+
+Симетричната част на $(X_aX_c\psi)$ е $\nabla^2\psi$. Следователно полетата в (517) и полето $T\psi=\nabla\int_0^\sigma e^{s\mathcal L_b}\psi\,ds$ удовлетворяват $s(\cdot)\le D(b,\tau)\|\psi\|_*$, съответно $s(\cdot)\le D(b,\sigma)\|\psi\|_*$, с $D$, независима от $L$. С нормата $\|\cdot\|_*$ и последното $T$ всички условия на (514) са доказани освен едно:
+$$
+ \|e^{\sigma\mathcal L_b}\psi\|_*\le q\,\|\psi\|_*\;,\quad q<1\;,\qquad \psi\in\{S,\ e^{\sigma\mathcal L_b}S,\ e^{2\sigma\mathcal L_b}S,\dots\}\;,
+                                                                    \tag{519}
+$$
+с $q$ и $\sigma$, независими от $L$ и локално равномерни по $b$. Достатъчно е (519) да важи върху самата орбита, защото доказателството на (514) използва $T$ и $R$ само там. Условието се отнася за една единствена наблюдаема, самото действие, но за най-лошата начална конфигурация.
+
+**По-слабо условие.** Свиването в (519) иска повече от нужното. В гаусовия модел $S=-\frac12\langle A,KA\rangle$, $K=d^*d$, имаме $e^{s\mathcal L_b}S=-\frac12\langle A,Ke^{-2bsK}A\rangle$ плюс константа. Нормата на $Ke^{-2bsK}$ намалява само като $1/(2ebs)$, когато $L\to\infty$, така че (519) не важи за цялата орбита равномерно по $L$. Въпреки това сумата е ограничена, защото $\int_0^\infty Ke^{-2bsK}\,ds=\frac1{2b}$ върху напречните полета. Затова трябва да се оценява деформацията на сбора, а не сборът на деформациите.
+
+**Твърдение.** Нека $u_n=\int_0^ne^{s\mathcal L_b}S\,ds$. Ако $\limsup_{n\to\infty}\sup_U\|\nabla^2u_n\|_{\rm op}\le M(b)$ за всички големи $L$, то
+$$
+ |\gamma_L'(b)|\le2M(b)\,\gamma_L(b)
+                                                                    \tag{520}
+$$
+за почти всяко $b$. **Доказателство.** За $V=\nabla u_n$ имаме $W_V=S-e^{n\mathcal L_b}S$, така че $\rho=-(e^{n\mathcal L_b}S-\mathbb E_bS)$. При фиксирано $L$ тази функция клони равномерно към нула, защото пространството е компактно и дифузията е елиптична. Остава (512).
+
+От (519) и (518) следва това условие с $M\le C(b,\sigma)/(1-q)$, а обратното не е вярно. Ако $M(b)$ е локално ограничена при $b\ge0$, получаваме масата при всяко $b$, както след (511). При $b=0$ имаме $u=\frac1{12}S$ и $M\le2$. При голямо $b$ условието не изключва безмасова фаза: в гаусовия модел то е изпълнено с $M=\frac1{2b}$. То изключва само прехода към такава фаза по пътя от силната връзка.
+
+**Проверка срещу $U(1)$.** Същите аргументи важат за $U(1)$ с нулеви комутатори. Там фотонът е безмасов при голямо $b$, затова $M(b)$ не може да е локално ограничена по целия път. Следователно (520) не може да се докаже само от локалността, положителността и лемата (518), които са еднакви в двата случая. Доказателството трябва да използва некомутативността точно при междинните връзки, където $U(1)$ има преход.
+
+#### Помага ли знакът на комутатора
+
+Нека $-\mathcal L_bu=S-\mathbb E_bS$ и $v=\nabla u$. Диференцираме уравнението. Тъй като $\nabla\Delta u=\Delta^\nabla v-2v$, където $\Delta^\nabla$ е лапласианът на Леви-Чивита върху 1-форми, а $2$ е кривината на Ричи,
+$$
+ \big(-\Delta^\nabla-b\nabla_{\nabla S}+2+b\,D_U+b\,C_U\big)\,v=\nabla S\;,
+                                                                    \tag{521}
+$$
+$$
+ \langle v,D_Uv\rangle=\sum_ps_p|dv|_p^2\;,\qquad \langle v,C_Uv\rangle=\sum_p\sum_{i<j}\langle[v_i,v_j],h_p\rangle\;,
+$$
+защото $-\nabla^2S=D_U+C_U$ по (498). При $U(1)$ липсват $2$ и $C_U$, а преносът в $dv$ е тривиален.
+
+**Твърдение.** Нека $L\ge3$. За всяка конфигурация, в която не всички $h_p$ са нула, $C_U$ има и положителна, и отрицателна собствена стойност. **Доказателство.** Четирите връзки на плакет са различни, затова диагоналните блокове на $C_U$ са нула и следата му е нула. Две различни връзки имат най-много един общ плакет, затова блокът им е $\operatorname{ad}h_p$, пренесен с ортогонални матрици, и не е нула при $h_p\ne0$. Ненулева симетрична матрица със следа нула има собствени стойности от двата знака.
+
+Следователно знакът на $C_U$ не помага при фиксирано $U$. За фиксирана $v$ първият порядък е нула, защото $\mathbb E_bh_p=0$ по калибровъчна симетрия. Вторият порядък на теорията на смущенията винаги понижава най-ниската собствена стойност, тоест усилва $v$. Преносът в $D_U$ действа в обратната посока, по неравенството на Kato. Известното еднопримково отношение на двата приноса е $4$ към $\frac13$ и това е знакът на асимптотичната свобода: при слаба връзка печели усилването. Последните две изречения са евристика за (521).
+
+Числено, върху $\mathbb Z_3^4$, средно по 6 конфигурации, перпендикулярно на калибровъчните посоки:
+
+| $b$ | най-ниска стойност на $bD_U$ | $bC_U$ | най-ниска стойност на $2+bD_U+bC_U$ |
+|---|---|---|---|
+| 1.6 | −4.9 | от −9.3 до 9.0 | −6.7 |
+| 2.3 | −1.8 | от −11.3 до 11.5 | −5.3 |
+| 3.0 | 0.9 | от −13.0 до 13.7 | −4.5 |
+| 6.0 | 1.9 | от −18.3 до 20.8 | −3.3 |
+
+При $b\ge3$ отрицателните посоки идват само от комутатора, и кривината $2$ не ги покрива. Поточкова оценка на (521) по принципа на максимума затова е невъзможна вече при типични конфигурации, не само при най-лошите.
+
+**Извод.** Некомутативността влиза в (521) по три начина: кривината и преносът помагат, комутаторът пречи, и при слаба връзка той е по-силен. Границата $M(b)$ не може да излезе от знака на комутатора. Тя трябва да използва, че $C_U$ се мени по време на дифузията и усилването спира на мащаб $\xi(b)$. Това е същият въпрос за масата в друг запис и нямаме път към него оттук.
+
+**Състояние.** Доказани са (512), (514), (516), (517), (518), следствието (520), (521) и твърдението за знака на $C_U$. Отворена е границата $M(b)$ при междинни връзки, тоест ограничен хесиан на решението на $-\mathcal L_bu=S-\mathbb E_bS$, равномерно по $L$. Полето (513) не изпълнява условието за деформацията.
+
+#### Път с точно решимо начало при всяко $b$
+
+Пътят по $b$ минава през всички връзки. Питаме дали помага път при фиксирано $b$, чието начало е масивно и точно решимо. Нека връзката на плакетите по времето е $b$, а на пространствените е $\kappa$, и $\kappa$ расте от $0$ до $b$. Пространството е тор $\mathbb Z_{L_1}\times\mathbb Z_{L_2}\times\mathbb Z_{L_3}$ и $S_{\rm sp}$ е сумата на $s_p$ по неговите плакети. Трансферният оператор върху инвариантните функции е $T_\kappa=e^{\kappa S_{\rm sp}/2}T_0e^{\kappa S_{\rm sp}/2}$, а $m(\kappa)=\log(\lambda_0/\lambda_1)$ е масата му в този обем.
+
+**Началото.** $T_0$ е произведение на еднакви конволюции по връзките, ограничено върху инвариантните функции. Собствените му числа, разделени на най-голямото, са $\prod_er_{j_e}$ с $r_j=I_{2j+1}(b)/I_1(b)$, които намаляват по $j$. Носителят на непостоянна инвариантна спинова мрежа няма точка с една единствена връзка, затова съдържа затворен цикъл. Следователно при всяко $b>0$ и за всеки обем
+$$
+ m(0)=\ell\,\log\frac{I_1(b)}{I_2(b)}>0\;,\qquad \ell=\min(4,L_1,L_2,L_3)\;.
+                                                                    \tag{522}
+$$
+При голямо $b$ това е приблизително $\frac{3\ell}{2b}$.
+
+**Достатъчното условие.** Нека $\psi_0,\psi_1$ са нормирани собствени вектори за $\lambda_0,\lambda_1$. Тъй като $\partial_\kappa T_\kappa=\frac12(S_{\rm sp}T_\kappa+T_\kappa S_{\rm sp})$, за почти всяко $\kappa$
+$$
+ m'(\kappa)=\langle\psi_0,S_{\rm sp}\psi_0\rangle-\langle\psi_1,S_{\rm sp}\psi_1\rangle\;.
+                                                                    \tag{523}
+$$
+Достатъчно е $\langle\psi_1,S_{\rm sp}\psi_1\rangle-\langle\psi_0,S_{\rm sp}\psi_0\rangle\le C\,m(\kappa)$ за $0<\kappa\le b$, с $C$, независима от обема. Тогава $m(b)\ge m(0)e^{-Cb}$. Тук масата е направо тази на трансферния оператор и не минава през дифузията.
+
+Знаците $\sigma_1=1$, $\sigma_2=(-1)^{x_1}$, $\sigma_3=(-1)^{x_1+x_2}$ правят всеки пространствен плакет равен на $-1$, когато страните са четни. Умножаването по тях комутира с $T_0$, затова $m(\kappa)=m(-\kappa)$. Около началото масата се променя само от втори порядък.
+
+**Защо и това не се затваря.** При $U(1)$ началото също е масивно за всяко $b$, а при $\kappa=b$ и голямо $b$ фотонът е безмасов. Ако една от страните $L_i=N$ е фиксирана и $b\ge b_1(N)$, началото е масивно по (522), а при $\kappa=b$ масата клони към нула с обема. Иначе корелациите на $P_x$ биха спадали по времето равномерно и $\mathbb E_bm^2$ в (479) би клоняло към нула. Условието след (523) следователно не е вярно в тези два случая и доказателството пак трябва да използва некомутативността и големината на най-късата страна. Пътят избягва малките $b$, но пресича същата област, при $\kappa$ от ред $1/b$ и нагоре.
+
+**Състояние.** (522) и (523) са доказани. Условието след (523) е отворено. То е нов запис на същия въпрос, а не напредък към отговора му.
+
+#### Нормиране с топлинния капацитет
+
+**Какво показват числата.** Неравенството трябва да е невярно за $U(1)$, затова сравняваме двете групи. Нека $W_R$ е средната стойност на примката $R\times R$, $y_R=1+\log\frac1{W_R}$ и $u=W_1$ е средният плакет. Монте Карло върху $8^4$ дава следните разлики между съседни връзки.
+
+| група | $b$ | $\partial_bu$ | $-\partial_b\log y_3$ | $-\frac{d\log y_1}{du}$ | $-\frac{d\log y_2}{du}$ | $-\frac{d\log y_3}{du}$ |
+|---|---|---|---|---|---|---|
+| $U(1)$ | 0.90–0.96 | 0.92 | 3.3 | 1.18 | 2.59 | 3.62 |
+| $U(1)$ | 1.000–1.005 | 3.10 | 17.4 | 1.11 | 3.26 | 5.61 |
+| $U(1)$ | 1.005–1.010 | 8.80 | 48.8 | 1.09 | 3.35 | 5.55 |
+| $U(1)$ | 1.05–1.20 | 0.40 | 1.2 | 1.05 | 2.25 | 2.95 |
+| $SU(2)$ | 2.0–2.1 | 0.34 | 1.2 | 1.17 | 2.68 | 3.57 |
+| $SU(2)$ | 2.1–2.2 | 0.35 | 1.5 | 1.14 | 2.86 | 4.29 |
+| $SU(2)$ | 2.3–2.4 | 0.29 | 1.4 | 1.09 | 3.03 | 4.92 |
+| $SU(2)$ | 2.6–2.8 | 0.15 | 0.5 | 1.06 | 2.48 | 3.42 |
+
+Скоростта по $b$ при прехода на $U(1)$ е над тридесет пъти по-голяма от най-голямата при $SU(2)$. Скоростта по $u$ е почти еднаква за двете групи. За тези малки примки скокът при $U(1)$ идва от топлинния капацитет на един плакет, а не от зависимостта на примката от $u$.
+
+**Интегралът на топлинния капацитет е ограничен.** Нека $c_L(b)=\partial_b\mathbb E_bs_p=\sum_q\operatorname{Cov}_b(s_p,s_q)$, където по симетрия стойността е една и съща за всички плакети на куба. Тогава $c_L=\operatorname{Var}_b(S)/(6L^4)\ge0$ и $\int_0^Bc_L\,db\le1$ за всички $L$ и $B$, защото $\mathbb E_0s_p=0$ и $s_p\le1$. Затова (508) може да се отслаби.
+
+**Предложено неравенство.** За някаква локално ограничена $K(b)$, която не зависи от $F$, $R$ и $L$,
+$$
+ \sum_pu_3(F_0,F_R,s_p)\le K(b)\,c_L(b)\,G_b(R)\Big(1+\log\frac{K_F}{G_b(R)}\Big)\;.
+                                                                    \tag{524}
+$$
+**Следствие.** Нека (524) важи за $b\ge b_0=\frac7{20}$ и всички големи $L$. Тогава за $y=1+\log(K_F/G_b(R))$
+$$
+ y(B)\ge y(b_0)\exp\Big(-\int_{b_0}^BK\,c_L\,db\Big)\ge y(b_0)\,e^{-\sup_{[b_0,B]}K}\;,
+                                                                    \tag{525}
+$$
+и както в (509) масата при $B$ е поне $c_0e^{-\sup K}$. По същия начин от (510) е достатъчно $\gamma_L'\ge-K(b)c_L(b)\gamma_L$. Доказателството е диференциалното неравенство $\partial_by\ge-Kc_Ly$.
+
+**Какво се печели.** $c_L(b)$ може да не е ограничена по $L$ в отделни точки. Преход, при който масата остава положителна от двете страни, не противоречи на (524), докато на (508) противоречи всяка точка с неограничена скорост. Затова преходът от първи род при $N\ge5$ не изключва (524) с аргумента, с който изключва (508) и (511). От (508) следва (524), защото $c_L$ има положителна долна граница, равномерна по $L$. Тя е доказана в (533).
+
+**Какво остава.** При $U(1)$ и при тор с фиксирана къса страна (524) не може да важи с ограничена $K$: там $y$ минава от растеж като $R$ към по-бавен, а $\int c_L\,db\le1$. Следователно $K$ за $U(1)$ трябва да расте неограничено с $R$ при прехода. Примките до $3\times3$ не показват тази разлика: при тях $K$ расте с $R$ почти еднакво за двете групи. По публикуваното напрежение при $SU(2)$ очакваме за големи примки граница около $6.7/0.29\approx23$ при $b\approx2.35$. Числата са ориентир, а не доказателство.
+
+**Състояние.** Следствието (525) е доказано. (524) е отворено. То е по-слабо от (508) и пак е достатъчно.
+
+#### Явна форма от публикуваните таблици
+
+**Коя променлива изправя данните.** При слаба връзка $1-u$ е от ред $1/b$, затова $1/(1-u)$ е измерена обратна връзка. Това е познатата подобрена връзка от решетъчните пресмятания. За две съседни точки от таблица и величина $M$ с размерност на маса нека
+$$
+ \kappa_M=-\frac{\Delta\log M}{\Delta\,(1-u)^{-1}}\;.
+$$
+Използваме таблици 1–8, 12 и 13 на [Athenodorou и Teper](https://arxiv.org/pdf/2106.00364), където за всяка връзка са дадени средният плакет, $a\sqrt\sigma$ и масовата цепнатина $am_G$. Еднопримковата граница е $\kappa_N=\frac{3\pi^2(N^2-1)}{11N^2}$. Грешките са пресметнати от нас като независими.
+
+| група | $\kappa_N$ | от $a\sqrt\sigma$: най-малко | най-много | от $am_G$: най-малко | най-много |
+|---|---|---|---|---|---|
+| $SU(2)$ | 2.02 | 1.73 ± 0.03 | 2.11 ± 0.05 | 1.28 ± 0.13 | 2.10 ± 0.08 |
+| $SU(3)$ | 2.39 | 2.28 ± 0.08 | 2.58 ± 0.09 | 0.81 ± 0.16 | 2.44 ± 0.17 |
+| $SU(4)$ | 2.52 | 2.42 ± 0.04 | 2.70 ± 0.03 | 1.55 ± 0.14 | 2.50 ± 0.19 |
+| $SU(5)$ | 2.58 | 2.52 ± 0.05 | 2.67 ± 0.05 | 1.40 ± 0.16 | 2.69 ± 0.32 |
+| $SU(6)$ | 2.62 | 2.59 ± 0.03 | 2.72 ± 0.04 | 1.49 ± 0.12 | 2.85 ± 0.21 |
+| $SU(8)$ | 2.65 | 2.60 ± 0.04 | 2.74 ± 0.03 | 1.17 ± 0.13 | 2.63 ± 0.23 |
+| $SU(10)$ | 2.66 | 2.62 ± 0.03 | 2.75 ± 0.02 | 1.24 ± 0.11 | 2.56 ± 0.21 |
+| $SU(12)$ | 2.67 | 2.64 ± 0.04 | 2.76 ± 0.02 | 1.25 ± 0.11 | 2.51 ± 0.15 |
+
+Максимумът около $b\approx2.45$ в скоростта по $b$ почти изчезва в тази променлива. За всички групи и двете величини централните стойности са под $3$.
+
+**Предложено неравенство.** Има константа $\kappa$, такава че за $b\ge b_0=\frac7{20}$ и всички достатъчно големи $L$, с праг, локално равномерен по $b$,
+$$
+ \sum_pu_3(F_0,F_R,s_p)\le\kappa\,\partial_b\Big(\frac1{1-u_L(b)}\Big)\,G_b(R)\Big(1+\log\frac{K_F}{G_b(R)}\Big)\;,\qquad u_L(b)=\mathbb E_bs_p\;.
+                                                                    \tag{526}
+$$
+Това е (524) с $K(b)=\kappa/(1-u_L)^2$, защото $c_L=\partial_bu_L$. За масата $m(b)$ то казва, че
+$$
+ m(b)\,\exp\Big(\frac{\kappa}{1-u(b)}\Big)\quad\text{не намалява по }b\;.
+                                                                    \tag{527}
+$$
+
+**Следствие.** От (526) следва маса при всяко $b$, по-точно $m(B)\ge c_0\exp\big(-\kappa/(1-u(B))\big)$ с $c_0$ от силната връзка. **Доказателство.** Интегрираме $\partial_by\ge-\kappa\,y\,\partial_b(1-u_L)^{-1}$, както в (525). Остава $u_L(B)$ да е отделено от единица равномерно по $L$. При фиксирани останали връзки законът на $U_e$ има плътност, пропорционална на $e^{b\langle U_e,A\rangle}$ с $|A|\le6$, и сумата на $s_p$ по шестте плакета на $e$ е $\langle U_e,A\rangle$. Условното ѝ средно е $|A|\,I_2(b|A|)/I_1(b|A|)$ и расте по $|A|$. Следователно
+$$
+ 1-u_L(b)\ge1-\frac{I_2(6b)}{I_1(6b)}>0
+                                                                    \tag{528}
+$$
+за всички $L$, а дясната страна е от ред $\frac1{4b}$ при голямо $b$.
+
+**Съгласуваност.**
+- При слаба връзка $1-u=\frac3{4b}+O(b^{-2})$, така че (527) дава долна граница от вида $e^{-\frac{4\kappa}3b}$. Асимптотичната свобода иска $\kappa\ge\kappa_2=\frac{9\pi^2}{44}\approx2.02$. С тази стойност показателят е точно еднопримковият.
+- При силна връзка $m\approx-4\log u$ и нужната константа е $\frac{(1-u)^2}{u\log(1/u)}$. При $b_0$ това е около $3.9$, а при $u\ge0.15$ е под $3$. С $\kappa=4$ двата края и таблиците са съвместими с (526). За $b$ между $0.5$ и $2.2$ имаме само водещия член и малки примки, а не измерена маса.
+- Преходът от първи род за $N\ge5$ не противоречи: $u$ скача, а масата остава положителна.
+- За $U(1)$ (526) трябва да се провали. Върху $8^4$ и $12^4$ разликата личи само при големи примки. Изгладените примки $R\times R$ върху $12^4$ дават за $-\Delta\log y_R/\Delta(1-u)^{-1}$:
+
+| | $R=2$ | $3$ | $4$ | $5$ | $6$ |
+|---|---|---|---|---|---|
+| $U(1)$, $b$ от 1.005 до 1.012 | 0.68 | 1.29 | 1.81 | 2.24 | 2.63 ± 0.03 |
+| $SU(2)$, $b$ от 2.2 до 2.3 | 0.56 | 1.09 | 1.48 | 1.75 | 1.71 ± 0.17 |
+| $SU(2)$, $b$ от 2.3 до 2.5 | 0.36 | 0.79 | 1.17 | 1.48 | 1.73 ± 0.04 |
+
+При $U(1)$ числата растат с около $0.4$ на стъпка и при $R=6$ вече са над границата $2.02$ за $SU(2)$. При $SU(2)$ остават под нея.
+
+**Какво остава.** Данните подсказват формата и константата, но не я доказват. Върху $\mathbb Z_N\times\mathbb Z_L^3$ (526) е невярно по (479), затова прагът за $L$ е съществен. Нямаме доказателство на (526) при междинни връзки.
+
+**Състояние.** Доказани са (528) и следствието, че (526) влече маса при всяко $b$. (526) е отворено.
+
+#### Проверка на (527) в точно решим модел
+
+Питаме дали формата на (527) е вярна там, където масата може да се пресметне. Вземаме модела $O(N)$ върху $\mathbb Z^D$ с тегло $e^{\beta N\sum s_x\cdot s_y}$, $|s_x|=1$, в границата $N\to\infty$. За $D=2$ той е асимптотично свободен, а за $D\ge3$ има преход към безмасова фаза. Нека $\hat k^2=\sum_\mu(2-2\cos k_\mu)$, $\langle\cdot\rangle$ е средното по $k\in[-\pi,\pi]^D$ и $g=(\hat k^2+m^2)^{-1}$. Корелацията е $g/\beta$, а условието $|s_x|=1$ и средната енергия на връзка $u=\langle s_x\cdot s_y\rangle$ дават
+$$
+ \beta=\langle g\rangle\;,\qquad 1-u=\frac{1-m^2\beta}{2D\,\beta}\;.
+                                                                    \tag{529}
+$$
+
+**Твърдение.** Във фазата с $m>0$
+$$
+ -\frac{d\log m}{d\,(1-u)^{-1}}=\frac{(1-m^2\beta)^2}{4D\,m^2\big(\langle g^2\rangle-\langle g\rangle^2\big)}\;.
+                                                                    \tag{530}
+$$
+За $D=2$ дясната страна е ограничена при $\beta\ge\beta_0$ за всяко $\beta_0>0$ и клони към $\frac\pi2$, когато $\beta\to\infty$. За $D\ge3$ тя клони към безкрайност при критичната точка.
+
+**Доказателство.** От $d\beta/dm=-2m\langle g^2\rangle$ следва $-d\log m/d\beta=1/(2m^2\langle g^2\rangle)$. Имаме $(1-u)^{-1}=2D(\beta^{-1}-m^2)^{-1}$, откъдето
+$$
+ \frac{d}{d\beta}\frac1{1-u}=2D\,\frac{\beta^{-2}-\langle g^2\rangle^{-1}}{(\beta^{-1}-m^2)^2}\;.
+$$
+Това е положително по Коши–Шварц и частното дава (530). При $D=2$ и $m\to0$ имаме $m^2\langle g^2\rangle\to\frac1{4\pi}$ и $m^2\beta^2\to0$, защото $\beta$ расте логаритмично. Границата е $\frac{4\pi}8=\frac\pi2$. За останалите $m$ в ограничен интервал дясната страна е непрекъсната. При $D\ge3$ величината $m^2\langle g^2\rangle$ клони към нула. Физическата маса $2\operatorname{arsinh}(m/2)$ се мени логаритмично не по-бързо от $m$, така че оценката отгоре важи и за нея.
+
+**Какво показва това.** Неравенството (527) е вярно в този асимптотично свободен модел и невярно точно там, където има безмасова фаза. Отличава ги една величина: $m^2(\langle g^2\rangle-\langle g\rangle^2)$ трябва да е отделена от нула, когато $m\to0$. При $D=2$ всяка двоична скала между решетката и $1/m$ дава еднакъв принос, а при $D\ge3$ приносите намаляват с разстоянието.
+
+**Равносилен запис за Янг–Милс.** (527) казва, че ако корелационната дължина при $b_2>b_1$ е два пъти по-голяма, отколкото при $b_1$, то
+$$
+ \frac1{1-u(b_2)}-\frac1{1-u(b_1)}\ge\frac{\log2}{\kappa}\;.
+                                                                    \tag{531}
+$$
+Всяко удвояване на дължината струва поне фиксирано количество от обратната връзка. Това е асимптотичната свобода като неравенство без теория на смущенията. В (530) то следва от точно решение. При $SU(2)$ няма такова решение и трябва да се докаже, че приносът на всяка скала е отделен от нула и при междинните връзки. При $U(1)$ дължината става безкрайна при ограничено $1/(1-u)$ и (531) не е вярно.
+
+**Състояние.** (529) и (530) са доказани в границата $N\to\infty$ на $O(N)$. За Янг–Милс (531) е отворено, както и (526).
+
+#### Оценка чрез информацията на Фишер
+
+За (531) трябва оценка отдолу за $c_L$ чрез скоростта на масата. Естественият опит е неравенството на Крамер–Рао: $6L^4c_L=\operatorname{Var}_bS$ е информацията на Фишер за $b$ в една конфигурация.
+
+**Твърдение.** Нека $F_0,F_R$ са локални инвариантни функции с нулево средно при всяко $b$, $H_x$ е отместването на $F_0F_R$ с $x\in\mathbb Z_L^4$ и $\chi_R=\sum_x\operatorname{Cov}_b(H_0,H_x)$. Тогава
+$$
+ \big(\partial_bG_b(R)\big)^2\le6\,c_L(b)\,\chi_R(b)\;.
+                                                                    \tag{532}
+$$
+**Доказателство.** $\partial_bG_b(R)=\operatorname{Cov}_b(S,L^{-4}\sum_xH_x)$ по транслационна инвариантност. По Коши–Шварц квадратът е най-много $6L^4c_L\cdot L^{-4}\chi_R$.
+
+Оценката е в нужната посока и е вярна при всяка връзка, но губи. $\chi_R$ не намалява с $R$, докато $G_b(R)$ намалява. По-добър избор на наблюдаема не поправя това изцяло. Евристично всеки обем $\xi^4$ дава най-много от ред единица информация за $\log\xi$, така че най-добрата оценка от този вид е
+$$
+ \big|\partial_b\log\xi\big|\le C\,\xi^2\sqrt{c_L}\;,\qquad\text{тоест}\qquad \partial_b\,\xi^{-2}\ge-2C\sqrt{c_L}\;.
+$$
+Интегралът на $\sqrt{c_L}$ е краен, но $\xi^{-2}$ може да стигне до нула при крайно $b$. Тази оценка следователно допуска критична точка.
+
+**Какво липсва.** При преминаване от скала $\ell$ към $2\ell$ информацията за $b$ в единица обем може само да намалява. За (531) трябва да намалява поне $16$ пъти на стъпка, с точност до сходящо произведение, тоест информацията в един блок да остава ограничена. Това е твърдението, че действието няма компонента, която расте при огрубяване. При преход с крайно $\nu$ намалението е само $2^{4-2/\nu}$ пъти и условието не е изпълнено. То е същата пречка като в (477), записана чрез информация, и нямаме доказателство за нея при $SU(2)$.
+
+**Състояние.** (532) е доказано. То не стига за (526) или (531), които остават отворени.
+
+#### Долна граница за топлинния капацитет
+
+Сравнението между (508) и (524) иска $c_L$ да е отделен от нула равномерно по обема. Същото е нужно, за да може $1/(1-u_L)$ да замени $b$ като променлива.
+
+**Твърдение.** Има константи $c_*>0$ и $C_1\ge1$, такива че за всяко четно $L\ge4$ и всяко $b\ge b_0=\frac7{20}$
+$$
+ c_L(b)\ge\frac{c_*}{b^2}\;,\qquad 1-u_L(b)\le\frac{C_1+\log(1+b)}b\;,\qquad \partial_b\frac1{1-u_L(b)}\ge\frac{c_*}{(C_1+\log(1+b))^2}\;.
+                                                                    \tag{533}
+$$
+**Доказателство на първата оценка.** Нека $I$ е множеството на връзките в посока $1$ от точки с четно $x_2+x_3+x_4$. То има $L^4/2$ елемента и никой плакет не съдържа две от тях. При фиксирани останали връзки $S$ е константа плюс $\sum_{e\in I}\langle U_e,A_e\rangle$, а събираемите са независими. С $r_e=|A_e|\le6$ и $w=I_2/I_1$ условната дисперсия на едно събираемо е $r_e^2h(br_e)$, където $h=w'$ е дисперсията на $\langle U,n\rangle$ при плътност, пропорционална на $e^{x\langle U,n\rangle}$, $|n|=1$. Функцията $h$ е непрекъсната и положителна, $h(0)=\frac14$ и $x^2h(x)\to\frac32$ при $x\to\infty$. Затова $x^2h(x)\ge c_1\min(1,x^2)$ и
+$$
+ c_L(b)\ge\frac1{6L^4}\,\mathbb E_b\operatorname{Var}(S\mid I^c)\ge\frac{c_1}{12\,b^2}\,\mathbb E_b\min(1,b^2r_e^2)\;.
+$$
+Остава $\mathbb E_br_e^2$ да е отделено от нула. Нека $f$ е връзката срещу $e$ в един плакет. Тя участва само в едно от шестте събираеми на $A_e$, така че $A_e=B+V$, където $B$ не зависи от $U_f$, а $V$ е единичен кватернион, равномерно разпределен, когато $U_f$ е по Хаар. Условната плътност на $U_f$ спрямо мярката на Хаар е поне $e^{-12b}$, следователно $\mathbb E_br_e^2\ge e^{-12b}$. За $b\le b_0$ това дава $c_L(b)\ge c_2>0$ и оттам $u_L(b_0)=\int_0^{b_0}c_L\,db\ge c_2b_0$. За $b\ge b_0$ функцията $u_L$ не намалява и $6u_L=\mathbb E_b\langle U_e,A_e\rangle\le\mathbb E_br_e$, така че $\mathbb E_br_e^2\ge36c_2^2b_0^2$. Накрая $\min(1,b^2r^2)\ge\min(\frac1{36},b_0^2)\,r^2$ за $b\ge b_0$ и $r\le6$.
+
+**Доказателство на другите две.** Нека $p_L(b)=\frac1{6L^4}\log\int e^{bS}\,dU$. Тогава $p_L(0)=0$ и $p_L'=u_L$, а $1-u_L$ не расте, така че $b(1-u_L(b))\le\int_0^b(1-u_L)=b-p_L(b)$. За $b\ge1$ ограничаваме интеграла до $|U_e-1|\le b^{-1/2}$ за всичките $4L^4$ връзки. Там $1-s_p=\frac12|U_p-1|^2\le\frac8b$, а мярката на Хаар на това множество за една връзка е поне $cb^{-3/2}$. Следователно $p_L(b)\ge b-8-\log b-C$. За $b\le1$ стига $u_L\ge0$. Третата оценка е $c_L/(1-u_L)^2$ с първите две.
+
+**Следствие.** Ако (508) важи с $C(b)$, то (524) важи с $K(b)=b^2C(b)/c_*$, а (526) важи върху $[b_0,B]$ с
+$$
+ \kappa=\frac1{c_*}\sup_{b_0\le b\le B}C(b)\,\big(C_1+\log(1+b)\big)^2\;.
+                                                                    \tag{534}
+$$
+Значи (524) наистина не е по-силно от (508), а всяка локално ограничена скорост на масата по $b$ дава локален вариант на (526). Обратното иска оценка отгоре за $c_L$, равномерна по $L$, каквато нямаме.
+
+**Какво не се печели.** Доказателството на (533) не използва некомутативност и минава и за $U(1)$ с други константи. То следователно не може само да докаже (526). Отвореният въпрос остава скоростта на масата.
+
+**Състояние.** (533) и (534) са доказани. (508), (524), (526) и (531) са отворени.
+
+#### Къде влиза некомутативността
+
+Питаме дали има неравенство, което следва таблиците и чиято константа губи смисъл точно когато групата е абелева.
+
+**Нормиране.** За $SU(N)$ нека $g_u^2=\frac{8N(1-u)}{N^2-1}$. Това е голата връзка до водещ ред. В променливата $1/g_u^2$ еднопримковата скорост е $\frac{24\pi^2}{11N}$, където $N=C_A$ е стойността на оператора на Казимир в присъединеното представяне. Следващата таблица е от същите данни както (526), без нови симулации. „Средно“ е претегленото средно без първата двойка точки, а „най-много“ е по всички двойки.
+
+| $N$ | $\frac{24\pi^2}{11N}$ | измерена скорост на $a\sqrt\sigma$ по $1/g_u^2$, средно | отношение, средно | отношение за $a\sqrt\sigma$, най-много | отношение за $am_G$, най-много |
+|---|---|---|---|---|---|
+| 2 | 10.77 | 10.94 | 1.016 ± 0.006 | 1.05 ± 0.03 | 1.04 ± 0.04 |
+| 3 | 7.18 | 7.35 | 1.023 ± 0.011 | 1.08 ± 0.04 | 1.02 ± 0.07 |
+| 4 | 5.38 | 5.46 | 1.015 ± 0.008 | 1.07 ± 0.01 | 0.99 ± 0.08 |
+| 5 | 4.31 | 4.30 | 1.000 ± 0.008 | 1.03 ± 0.02 | 1.04 ± 0.12 |
+| 6 | 3.59 | 3.61 | 1.006 ± 0.007 | 1.04 ± 0.02 | 1.09 ± 0.08 |
+| 8 | 2.69 | 2.67 | 0.990 ± 0.009 | 1.03 ± 0.01 | 0.99 ± 0.09 |
+| 10 | 2.15 | 2.15 | 0.997 ± 0.006 | 1.03 ± 0.01 | 0.96 ± 0.08 |
+| 12 | 1.79 | 1.81 | 1.009 ± 0.008 | 1.03 ± 0.01 | 0.94 ± 0.06 |
+
+Скоростта се мени шест пъти между $N=2$ и $N=12$, а отношението остава близо до единица. Таблиците следователно виждат множителя $1/C_A$. Това е очакваното от асимптотичната свобода и не е ново.
+
+**Предложено неравенство.** За проста компактна $G$ с масова цепнатина $m$ и всички $b\ge b_0(G)$ има константа $K_G$, такава че
+$$
+ -\frac{d\log m}{d(1/g_u^2)}\le K_G\,\frac{24\pi^2}{11\,C_A(G)}\;.
+                                                                    \tag{535}
+$$
+За $SU(2)$ това е (526) с $\kappa=K_G\kappa_2$ и $K_G=2$ е съвместимо с таблиците и с водещия член при $b_0$. Когато $C_A\to0$, дясната страна става безкрайна и неравенството не казва нищо. За $U(1)$ няма какво да се наруши, а за $SU(2)$ следва маса. За произведение от групи трябва да се вземе най-малкото $C_A$ по множителите, като абелев множител дава нула.
+
+**Може ли $C_A$ да се замени с измерима величина.** Нека $p$ и $q$ са плакети в различни равнини с общ начален връх, $U_p=s_p+i\,a_p\cdot\sigma$ и
+$$
+ \omega_L(b)=\frac{\mathbb E_b|a_p\times a_q|^2}{\mathbb E_b|a_p|^2\,\mathbb E_b|a_q|^2}\;.
+$$
+Числителят е $\frac14\mathbb E_b|[U_p,U_q]|^2$ в кватернионната норма. За поле в абелева подгрупа $\omega_L=0$.
+
+**Твърдение.** За $SU(2)$ има $c>0$, такова че за всички размери на тора, поне $3$ във всяка посока, и всяко $b\ge b_0$
+$$
+ \mathbb E_b|a_p\times a_q|^2\ge\frac c{b^2}\;,\qquad \omega_L(b)\ge\frac c{(C_1+\log(1+b))^2}\;.
+                                                                    \tag{536}
+$$
+**Доказателство.** Нека $e$ е връзка на $p$, която не е в $q$, и $n$ е единичен вектор, определен от останалите връзки. При фиксирани останали връзки $U_p$ има плътност върху $S^3$, пропорционална на $e^{b\langle V,A\rangle}$ с $|A|\le6$. Нека $t=|a_p\times n|$ е дължината на проекцията на $U_p$ върху равнината, ортогонална на $1$ и $n$. В координатите $V=(\sqrt{1-t^2}\,v,t\,w)$ с $v,w\in S^1$ мярката на Хаар е пропорционална на $t\,dt\,dv\,dw$, така че $t$ има плътност, пропорционална на $t\,I_0(b\alpha_1\sqrt{1-t^2})\,I_0(b\alpha_2t)$ с $\alpha_i\le6$. Нека $\tau=\min(\frac12,b^{-1/2})$, $0\le t\le\frac\tau2$ и $t'=t+\frac\tau2$. Първият и третият множител са по-големи в $t'$. От $0\le(\log I_0)'\le1$ и $\sqrt{1-t^2}-\sqrt{1-t'^2}\le\tau^2\le\frac1b$ вторият намалява най-много $e^6$ пъти. Следователно $P(t\ge\frac\tau2)\ge\frac1{1+e^6}$ и условното средно на $t^2$ е поне $c/b$ за $b\ge b_0$. С $n=a_q/|a_q|$ получаваме $\mathbb E_b|a_p\times a_q|^2\ge\frac cb\mathbb E_b|a_q|^2$, а с $q$ вместо $p$ и постоянен $n$ получаваме $\mathbb E_b|a_q|^2\ge\frac cb$. Накрая $|a_p|^2=1-s_p^2\le2(1-s_p)$ и втората оценка от (533), чието доказателство не зависи от формата на тора, дават (536).
+
+**Защо това не стига.** Оценката (536) важи и върху $\mathbb Z_N\times\mathbb Z_L^3$ с фиксирана къса страна, където (526) е невярно по (479). Тя важи и за множителя $SU(2)$ в модела със $SU(2)\times U(1)$, където фотонът е безмасов при голямо $b$. Следователно некомутативност на съседни плакети не е достатъчна причина за маса. Нужна е некомутативност във всички посоки на алгебрата и на всяка скала до $1/m$. Аналог на (536) за полето на скала $\ell$, равномерен по $\ell\le1/m$, нямаме, нито доказателство, че от него следва (535).
+
+**Състояние.** (536) е доказано. (535) е отворено. То възпроизвежда таблиците и е безсъдържателно за абелева група, но $C_A$ е вложено в константата, а не е изведено от механизъм.
+
+#### Проверка на (491) с публикуваните таблици
+
+Условието (491) сравнява две крайни системи, не съдържа производна по $b$ и (479) не му противоречи. По (493) групата влиза в него с явни числа. Питаме дали таблиците го подкрепят при междинни връзки.
+
+**Какво се сравнява.** Нека $\Delta_\lambda(b)$ е намаляването на връзката, при което напрежението на струната в единици на решетката отговаря на $\lambda$ пъти по-груба решетка,
+$$
+ (a\sqrt\sigma)(b-\Delta_\lambda(b))=\lambda\,(a\sqrt\sigma)(b)\;.
+                                                                    \tag{537}
+$$
+Огрубяването $R_\lambda$ намалява връзката във водещ ред с $\frac13(1-\lambda^{-2})$. Знакът, нужен за (491), е $\Delta_\lambda$ да е по-голямо. Таблица 12 на [Athenodorou и Teper](https://arxiv.org/pdf/2106.00364) за $SU(2)$, с линейна интерполация на $\log(a\sqrt\sigma)$, дава следното. Статистическите грешки са до $0.002$.
+
+| $b$ | $\Delta_2$ | $\Delta_3$ | $\Delta_4$ |
+|---|---|---|---|
+| 2.509 | 0.203 | – | – |
+| 2.60 | 0.205 | – | – |
+| 2.65 | 0.210 | 0.329 | – |
+| 2.70 | 0.215 | 0.332 | – |
+| 2.75 | 0.221 | 0.339 | 0.425 |
+| 2.80 | 0.227 | 0.347 | 0.431 |
+| еднопримково, $b\to\infty$ | 0.2575 | 0.4081 | 0.5150 |
+| огрубяване, водещ ред | 0.2500 | 0.2963 | 0.3125 |
+
+**Извод от данните.** За $\lambda=2$ запасът $0.0075$ от (493) се губи: $\Delta_2$ е под $0.25$ във всички точки. За $\lambda=3$ и $\lambda=4$ знакът е нужният във всички налични точки, със запас поне $0.03$ и $0.11$. Следващият подраздел показва, че запасът за $\lambda=3$ зависи от превръщането между действията, а за $\lambda=4$ остава.
+
+**Уговорки.** Числото за огрубяването е водещият член за топлинно ядро при голяма връзка, а таблицата е за действието на Wilson. Поправката от следващ ред е в (538). Точното превръщане между двете действия не е известно. Таблицата следователно не опровергава (491) за $\lambda=2$ и не го доказва за $\lambda=3$.
+
+**Къде е некомутативността.** И двете числа идват от нея. $\frac13(1-\lambda^{-2})$ идва от множителя $\theta/\sin\theta$ в топлинното ядро на $S^3$, тоест от кривината на групата, а $\frac{11}{3\pi^2}\log\lambda$ е асимптотичната свобода. За $U(1)$ и двете са нула във водещ ред, така че няма запас, който да се използва.
+
+**Състояние.** (491) е отворено. Това е проверка на знака, а не доказателство.
+
+#### Следващият ред на огрубяването
+
+Запасът за $\lambda=3$ е само $0.03$. Проверяваме дали го изяжда следващият ред на $R_\lambda$ или превръщането между действията.
+
+**Твърдение.** Нека $f$ е топлинното ядро с коефициенти $e^{-(n^2-1)/(2b)}$, $N=\lambda^2$ е фиксирано и $b_1=b-\frac13(1-\frac1N)$. При $b\to\infty$ и фиксирано $n$ нормираните коефициенти на $R_\lambda f$ са $e^{-(n^2-1)/(2b')+O(b^{-4})}$ с
+$$
+ b'=b_1-\frac{N-1}{9N^2\,b_1}+O(b^{-2})\;.
+                                                                    \tag{538}
+$$
+**Доказателство.** С точност до експоненциално малки членове $f(\theta)$ е пропорционално на $\frac\theta{\sin\theta}e^{-b\theta^2/2}$. Коефициентът на $f^N$ при $n$ е пропорционален на $\frac1n\int\theta\sin(n\theta)\big(\frac\theta{\sin\theta}\big)^{N-1}e^{-Nb\theta^2/2}\,d\theta$. От $\log\frac\theta{\sin\theta}=\frac{\theta^2}6+\frac{\theta^4}{180}+O(\theta^6)$ квадратичният член сменя $Nb$ с $Nb_1$. Нека $s=\frac1{Nb_1}$. За гаусовото тегло с дисперсия $s$ отношението на интегралите с $\theta^5\sin(n\theta)$ и $\theta\sin(n\theta)$ е $s^2(n^4s^2-10n^2s+15)$. След нормиране с $n=1$ логаритъмът на коефициента е
+$$
+ -(n^2-1)\Big(\frac s2+\frac{N-1}{18}s^3\Big)+O(s^4)\;.
+$$
+Навивката го умножава по $N$. Приравняваме на $-\frac{n^2-1}{2b'}$ и получаваме (538).
+
+**Големина.** При $b_1$ около $2.2$ поправката е $0.009$, $0.005$, и $0.003$ за $\lambda=2,3,4$. Водещият ред на огрубяването е следователно достатъчно точен. Неизвестното е превръщането между действията.
+
+**Груба оценка на превръщането.** Физическата връзка между действието на Wilson и топлинното ядро не е известна при тези $b$. Като ориентир приравняваме само първия коефициент на теглото, $e^{-3/(2b_H)}=\frac{I_2(b)}{I_1(b)}$. Тогава $b=2.8,\,2.453,\,2.369$ отговарят на $b_H=2.472,\,2.169,\,2.098$ и
+
+| $\lambda$, от $b=2.8$ | намаляване на $b_H$ по таблицата | огрубяване по (538) | разлика |
+|---|---|---|---|
+| 3 | 0.303 | 0.301 | 0.002 |
+| 4 | 0.374 | 0.316 | 0.059 |
+
+За $\lambda=3$ запасът изчезва в тази нормировка, а за $\lambda=4$ остава. За $\lambda=2$ знакът е ненужният и в двете нормировки. По-голямо $\lambda$ помага, защото $\Delta_\lambda$ расте като $\log\lambda$, а огрубяването намалява връзката с най-много около $\frac13$.
+
+**Какво означава това за доказателство.** За да се използва (491) при междинна връзка, една стъпка трябва да сравнява системи, различаващи се поне четири пъти по мащаб, и да улови разлика във връзката от около $0.06$ при $b$ около $2.5$. Неравенство, което губи константен множител във връзката, не е достатъчно. Свободният избор на $\lambda$ не отстранява трудността, както е отбелязано след (494).
+
+**Състояние.** (538) е доказано като асимптотика. Таблицата е ориентир. (491) е отворено.
+
+### Сравнение на две кутии при една и съща връзка
+
+Всички кандидати дотук сравняват различни $b$, както (467), (508), (526) и (535), или различни действия, както (491). Питаме дали същото може да се каже вътре в една мярка, като $b$ е фиксирано и се сменя само размерът на кутията.
+
+**Данните.** Нека $\bar g^2(L)$ е връзката на Schrödinger функционала в кутия със страна $L$. Тя е измерена в кутии $L$ и $2L$ при една и съща гола връзка от [Lüscher, Sommer, Weisz и Wolff](https://arxiv.org/abs/hep-lat/9207010) (табл. 2) и от [de Divitiis и др.](https://arxiv.org/abs/hep-lat/9411017) (табл. 7 и 8) за $SU(2)$, и от [Lüscher, Sommer, Weisz и Wolff](https://arxiv.org/abs/hep-lat/9309005) (табл. 2) за $SU(3)$. Делим измереното намаляване на $1/\bar g^2$ на еднопримковата стойност $\frac{11C_A}{24\pi^2}\log s$, $s$ е отношението на размерите.
+
+| група и таблица | брой точки | $\bar g^2(L)$ | $L/a$ | най-малко отношение | най-голямо |
+|---|---|---|---|---|---|
+| $SU(2)$, 1992, табл. 2 | 20 | 2.04–3.55 | 5–10 | 1.11 ± 0.06 | 1.53 ± 0.02 |
+| $SU(2)$, 1994, табл. 7 | 8 | 3.55 | 5–16 | 1.32 ± 0.03 | 1.48 ± 0.02 |
+| $SU(2)$, 1994, табл. 8 | 30 | 2.04–3.55 | 4–16 | 1.06 ± 0.02 | 1.32 ± 0.03 |
+| $SU(3)$, 1993, табл. 2, $s=2$ | 18 | 1.24–2.10 | 5–10 | 1.05 ± 0.03 | 1.21 ± 0.03 |
+| $SU(3)$, 1993, табл. 2, $s=\frac32$ | 4 | 2.77 | 6–12 | 1.26 ± 0.05 | 1.33 ± 0.07 |
+
+Във всичките $80$ точки отношението е над единица. Грешките са от грешките на двете връзки, сметнати като независими.
+
+**Предложено неравенство.** За $\bar g^2(L)\le u_*$ и всички $L\ge L_0$, при всяко $b$,
+$$
+ \frac1{\bar g_b^2(L)}-\frac1{\bar g_b^2(2L)}\ge\frac{11\,C_A}{24\pi^2}\log2\;.
+                                                                    \tag{539}
+$$
+Константата не е нагласена. Тя е коефициентът на асимптотичната свобода, а поправката от следващия ред е положителна, защото и двата универсални коефициента на бета функцията са положителни. За $U(1)$ без материя $C_A=0$ и дясната страна е нула, което отговаря на връзка, независеща от мащаба. Таблиците покриват $u_*$ около $3.5$.
+
+**Вариант, от който следва маса.** Връзката $\bar g^2$ не влиза в критерия (60). Затова записваме същата идея за величината, която влиза. За кубична кутия нека
+$$
+ \Phi_b(L)=\log(1+x_*)=\log\frac{Z(L/2;L,L,L)^2}{Z(L;L,L,L)}\ge0\;.
+                                                                    \tag{540}
+$$
+**Твърдение.** Нека $b$ е фиксирано, $\delta'=\log\frac{49}{48}$ и има непрекъсната положителна функция $c_b$ върху $[\delta',\infty)$, такава че
+$$
+ \Phi_b(2L)\le\Phi_b(L)-c_b\big(\Phi_b(L)\big)\qquad\text{за } L=12\cdot2^k\;,\ k\ge0\;,\ \Phi_b(L)\ge\delta'\;.
+                                                                    \tag{541}
+$$
+Тогава при това $b$ има маса.
+
+**Доказателство.** Нека $\Phi_k=\Phi_b(12\cdot2^k)$. Докато $\Phi_k\ge\delta'$, редицата намалява и остава в $[\delta',\Phi_0]$. Там $c_b$ има положителен минимум $c_0$, така че след най-много $1+\Phi_0/c_0$ стъпки $\Phi_k\le\delta'$. Тогава $x_*\le\frac1{48}$ при размер, който се дели на четири и е поне $12$. Това е (60), а (61) дава маса, защото $42x_*<1$.
+
+**Защо това е различно.**
+- *Няма производна по $b$ и няма сума по обема.* Участват само четири статистически суми с едно и също тегло. С налягането $P$, логаритъма на статистическата сума на точка, (541) е
+$$
+ 16\,\big[P(L;2L,2L,2L)-P(2L;2L,2L,2L)\big]<P(L/2;L,L,L)-P(L;L,L,L)
+                                                                    \tag{542}
+$$
+със запас, който зависи само от дясната страна. То сравнява поправката от крайния размер при $L$ и при $2L$.
+- *$U(1)$.* В безмасовата фаза (60) не е изпълнено при никое $L$, така че (541) е невярно. При свободен фотон двете страни на (542) се изравняват в границата. Разликата между $SU(2)$ и $U(1)$ е точно строгият знак.
+- *Къса страна.* Върху $\mathbb Z_N\times\mathbb Z_L^3$ четирите страни не могат да се удвояват заедно, така че (479) не е контрапример.
+- *Преход от първи род.* (541) се отнася за всяко $b$ поотделно и допуска скок по $b$.
+
+**Какво липсва.** Няма доказателство на (541). От положителността при отражение знаем, че $x(l;\mathbf b)$ намалява, когато се удвои само $l$, а при $x<1$ намалява квадратично. Удвояването на трите напречни страни го увеличава. За (541) първото трябва да надделее, а досега това е доказано само при малко $x_*$. Освен това данните са за $\bar g^2$, а не за $\Phi_b$. Че $\Phi_b(L)$ расте заедно с $1/\bar g^2(L)$ се очаква близо до непрекъснатата граница, но не е доказано.
+
+**Състояние.** Доказано е, че (541) влече маса. (539) и (541) са отворени. Публикуваните данни подкрепят (539) във всички налични точки. Това не е доказателство.
+
+#### Положителността при отражение не стига за (541)
+
+Питаме дали нестрогото $\Phi_b(2L)\le\Phi_b(L)$ следва само от положителност при отражение във всички посоки, както (62). Отговорът е не.
+
+**Твърдение.** Разглеждаме модела $O(N)$, $N\ge2$, върху четиримерен тор с тегло $e^{\beta\sum s_x\cdot s_y}$, $|s_x|=1$, и $\Phi_\beta(L)$, определено както в (540). Има $\beta_N$, такова че за $\beta\ge\beta_N$
+$$
+ \Phi_\beta(L)\to\infty\qquad\text{при } L\to\infty\;,\ L\text{ четно}\;.
+                                                                    \tag{543}
+$$
+Следователно за всяко четно $L_0$ неравенството $\Phi_\beta(2L)\le\Phi_\beta(L)$ се нарушава за безброй много $L=2^kL_0$.
+
+**Доказателство.** Използваме инфрачервената граница на Fröhlich, Simon и Spencer. За този модел върху тор с четни страни и $k\ne0$ тя е $\mathbb E|\hat s_a(k)|^2\le\big(\beta\sum_\mu(2-2\cos k_\mu)\big)^{-1}$ за всяка компонента $a$, като $\hat s$ е нормирано с корен от обема. Вземаме тор $L^3\times T$ и $T\to\infty$. Нека $m(t)=L^{-3}\sum_{\mathbf x}s_{(\mathbf x,t)}$.
+
+*Две следствия.* Само модовете с нулев пространствен импулс участват в $m$, така че
+$$
+ \mathbb E|m_a(1)-m_a(0)|^2=\frac1{L^3T}\sum_{k_0}(2-2\cos k_0)\,\mathbb E|\hat s_a(0,k_0)|^2\le\frac1{\beta L^3}\;.
+$$
+От $|s_x|^2=1$ и границата за модовете с $\mathbf p\ne0$ следва $\mathbb E|m(0)|^2\ge1-\frac{C N}\beta\ge\frac12$ за $\beta\ge\beta_N$, защото $L^{-3}\sum_{\mathbf p\ne0}|\mathbf p|^{-1}$ е ограничено.
+
+*Почти изродени състояния.* Нека $\lambda_0$ и $\Omega$ са най-голямата собствена стойност и собственият вектор на трансферния оператор $\mathcal T$, а $H$ е еднороден хармоничен полином от степен $j$ в $\mathbb R^N$. За $\psi=H(m)\Omega$ имаме
+$$
+ \frac{\langle\psi,\mathcal T\psi\rangle}{\lambda_0}=\mathbb E\,H(m(0))H(m(1))=\mathbb E\,H(m(0))^2-\tfrac12\mathbb E|H(m(0))-H(m(1))|^2\;.
+$$
+Последният член е най-много $C_{j,N}/L^3$, защото $|m|\le1$. По инвариантност $\mathbb E\,H(m)^2=c_H\,\mathbb E|m|^{2j}\ge c_H2^{-j}$. Затова в сектора на степен $j$ има собствена стойност поне $\lambda_0(1-C'_{j,N}/L^3)$, с кратност, равна на размерността $d_j$ на пространството от такива полиноми. Секторите с различно $j$ са ортогонални.
+
+*Извод.* Нека $a_i=\lambda_i^{L/2}/Z(L/2;L,L,L)$. Тогава $\sum a_i=1$ и $e^{-\Phi_\beta(L)}=\sum a_i^2\le a_0$. За всяко фиксирано $J$ имаме $\frac1{a_0}\ge\sum_{j\le J}d_j(1-C'_{j,N}/L^3)^{L/2}\to\sum_{j\le J}d_j$. Сумата расте неограничено с $J$, откъдето следва (543). Ако $\Phi_\beta(2L)\le\Phi_\beta(L)$ важеше от някое $k$ нататък, редицата $\Phi_\beta(2^kL_0)$ щеше да е ограничена.
+
+**Какво изключва това.** Моделът има положителен трансферен оператор във всички посоки, налягане, което намалява по всяка страна, и (62). Доказателство на (541), което използва само тези свойства, е невъзможно, дори за нестрогото неравенство. Нужно е свойство на калибровъчното поле. Знакът в (539) е знакът на асимптотичната свобода. При модел с обратен знак на бягането очакваме $\Phi$ да расте.
+
+**Какво остава.** Първата калибровъчна проверка е нестрогото неравенство за $U(1)$ с тегло на Villain, където дуалността дава явен запис на четирите статистически суми в (542). Там двете страни трябва да се изравняват в безмасовата фаза, а поправката от монополите трябва да има нужния знак. За $SU(2)$ липсва аргумент за строгия знак.
+
+**Състояние.** (543) е доказано с цитираната инфрачервена граница, която не е проверявана тук наново. (539) и (541) остават отворени за $SU(2)$.
+
+#### Калибровъчна проверка: $U(1)$ без монополи
+
+Моделът $O(N)$ нарушава нестрогото неравенство. Питаме дали свободното калибровъчно поле го изпълнява, и с какъв запас.
+
+**Моделът.** Вземаме теглото на Villain $\sum_{n:\,dn=0}e^{-\frac b2|d\theta+2\pi n|^2}$, в което целочислените 2-форми са затворени. Това е $U(1)$ с потоци през тора и без монополи. За $\mathbf p\in\frac{2\pi}L\mathbb Z_L^3$, $\mathbf p\ne0$, нека
+$$
+ \sinh\frac{E_{\mathbf p}}2=\Big(\sum_{i=1}^3\sin^2\frac{p_i}2\Big)^{1/2}\;,\qquad \vartheta(s)=\sum_{n\in\mathbb Z}e^{-sn^2}\;,\qquad \zeta_b(r)=\Big[\vartheta\Big(\frac r{2b}\Big)\vartheta(2\pi^2br)\Big]^3\;.
+$$
+**Твърдение.** За четно $L$ величината (540) в този модел е
+$$
+ \Phi_b(L)=\log\frac{\zeta_b(1/2)^2}{\zeta_b(1)}+2\sum_{\mathbf p\ne0}\log\coth\frac{L\,E_{\mathbf p}}4\;,
+                                                                    \tag{544}
+$$
+и за всяко четно $L\ge12$ и всяко $b>0$
+$$
+ \Phi_b(L)-\Phi_b(2L)\ge\frac4{L^2}\;.
+                                                                    \tag{545}
+$$
+**Доказателство на (544).** Всяко $\mathbf p\ne0$ носи две поляризации. Детерминантата на една от тях по време $l$ е $\prod_{k_0}\big(2-2\cos k_0+4\sinh^2\frac E2\big)=\big(2\sinh\frac{lE}2\big)^2$, така че приносът ѝ към $Z(l)$ е $\big(2\sinh\frac{lE}2\big)^{-1}$. За $l=\frac L2$ отношението $Z(l)^2/Z(2l)$ дава $\coth\frac{LE}4$. При $\mathbf p=0$ остават електричните потоци $e\in\mathbb Z^3$ с енергия $\frac{e^2}{2bL}$ и магнитните $m\in\mathbb Z^3$ с енергия $\frac{2\pi^2b\,m^2}L$. Сумата по тях е $\zeta_b(l/L)$. Множителите $e^{cl}$ се съкращават.
+
+**Доказателство на (545).** Първият член не зависи от $L$. Импулсите в кутията $2L$ с $2p_i\in(-\pi,\pi]$ отговарят на импулсите $2\mathbf p$ в кутията $L$. Функциите $\frac{\sin x}x$ на $(0,\frac\pi2]$ и $\frac{\operatorname{arsinh}x}x$ не растат, затова $2E_{\mathbf p}\ge E_{2\mathbf p}$ и всеки такъв член намалява при удвояване.
+
+За шестте най-малки импулса нека $x=\frac\pi L\le\frac\pi{12}$ и $h(x)=\operatorname{arsinh}(\sin x)$. Имаме $h''(s)=-2\sin s\,(1+\sin^2s)^{-3/2}\le-1.6\,s$ на този интервал, откъдето $2h(\frac x2)-h(x)\ge\frac{x^3}5$. Аргументът $y=LE$ расте с поне $\frac{2\pi^3}{5L^2}\ge\frac{12.4}{L^2}$ и остава под $2\pi$. Производната на $\log\coth\frac y4$ е $-\big(2\sinh\frac y2\big)^{-1}$, по модул поне $\frac1{23.1}$. Дванадесетте члена намаляват общо с поне $\frac6{L^2}$.
+
+Останалите импулси в кутията $2L$ имат поне една компонента с $|p_i|\ge\frac\pi2$, така че $E\ge2\operatorname{arsinh}\frac1{\sqrt2}>1.316$. Те са най-много $8L^3$ и с двете поляризации внасят най-много $34L^3e^{-1.316L}$, което е под $\frac2{L^2}$ за $L\ge12$.
+
+**Какво показва това.** Първата калибровъчна проверка минава: нестрогото неравенство е вярно за свободното поле при всяка връзка, за разлика от (543). Запасът обаче идва само от решетката и изчезва като $L^{-2}$, а сумата му по удвояванията е крайна. Затова $\Phi_b(L)$ клони към положителна граница и маса не следва, както трябва за безмасов фотон.
+
+За $SU(2)$ запасът в (541) не може да дойде от свободната част. Той трябва да е от самодействието на глуоните и според (539) е от ред $C_A$, без множител, който изчезва с $L$. Въпросът вече е следният: да се докаже, че самодействието намалява $\Phi_b$ при удвояване, с количество, чиято сума по удвояванията е безкрайна.
+
+**Какво не е покрито.** Монополите са изключени от модела. За пълното тегло на Villain и за $e^{bs}$ при $U(1)$ (545) не е доказано.
+
+**Състояние.** (544) и (545) са доказани. (539) и (541) за $SU(2)$ са отворени.
+
+#### $SU(2)$ при фиксирана кутия и голяма връзка
+
+Питаме дали знакът в (541) може да се докаже за самата $SU(2)$ поне в една област. Нека $\Sigma(L)=2\sum_{\mathbf p\ne0}\log\coth\frac{LE_{\mathbf p}}4$ е сумата от (544).
+
+**Твърдение.** За $SU(2)$ с действието на Wilson и фиксирано четно $L\ge4$ има константа $k_0$, независима от $L$, такава че при $b\to\infty$
+$$
+ \Phi_b(L)=\tfrac32\log b+\log\log b+k_0+3\,\Sigma(L)+o_L(1)\;.
+                                                                    \tag{546}
+$$
+Следователно за всяко четно $L\ge12$ има $b(L)$, такова че
+$$
+ \Phi_b(L)-\Phi_b(2L)\ge\frac{11}{L^2}\qquad\text{при } b\ge b(L)\;.
+                                                                    \tag{547}
+$$
+**Доказателство.** Нека торът е $l\times L^3$, $V=lL^3$ и $Z=\int e^{-b\sum_p(1-s_p)}\,dU$. Множителят $e^{6bV}$ се съкращава в $\Phi_b$.
+
+*Къде е минимумът.* Нулите на действието са плоските връзки. Комутиращи елементи на $SU(2)$ лежат в общ максимален тор, така че с точност до калибровка те се задават с четири ъгъла. Ако холономиите не са всички $\pm1$, ковариантният лапласиан върху заредените компоненти е обратим. Ядрото на втората производна тогава е точно допирателното пространство към плоските връзки, с размерност $4+(3V-1)$. Методът на Лаплас дава принос $O_\epsilon\big(b^{-(9V-3)/2}\big)$ извън $\epsilon$-околност на $16$-те орбити с холономии $\pm1$. Тези орбити се преобразуват една в друга от централната симетрия и имат равни приноси.
+
+*Около тривиалната връзка.* Пишем $U_\mu(x)=e^{\varphi_\mu+a_\mu(x)}$ с постоянно $\varphi\in(\mathbb R^3)^4$, $\sum_xa_\mu(x)=0$ и калибровка $d^*a=0$. Остава постоянната калибровка. При постоянно $\varphi$ действието е инвариантно спрямо отместване, така че производната му по $a$ в $a=0$ е нула. С $\frac12\operatorname{tr}(ghg^{-1}h^{-1})=1-2|\mathbf g\times\mathbf h|^2$ за векторните части следва
+$$
+ \sum_p(1-s_p)=(1+O(\epsilon))\Big(2V\sum_{\mu<\nu}|\varphi_\mu\times\varphi_\nu|^2+\tfrac12\langle a,\Delta a\rangle\Big)\;,
+$$
+като константата в $O(\epsilon)$ зависи от $V$, но не от $b$. Якобианът на калибровката е $\det'(\Delta)^{1/2}$ за всеки цвят, с множител $1+O(\epsilon)$.
+
+*Интегралът по $a$.* Три напречни поляризации и якобианът дават за всеки цвят $b^{-3(V-1)/2}\det'(\Delta)^{-1}$, с точност до множител $c^V$. По $k_0$ както в (544)
+$$
+ \det{}'(\Delta)=l^2\prod_{\mathbf p\ne0}\Big(2\sinh\frac{lE_{\mathbf p}}2\Big)^2\;.
+$$
+
+*Интегралът по $\varphi$.* Нека $M=2bV$ и $\rho(\varphi)=\sum_{\mu<\nu}|\varphi_\mu\times\varphi_\nu|^2$. Нулите на $\rho$ са $\varphi_\mu=c_\mu n$, конус с размерност $6$ в $\mathbb R^{12}$, и $\rho$ е неизродена в шестте напречни посоки извън началото. Затова мярката на $\{\rho\le s\}$ върху единичната сфера е $\kappa's^3(1+o(1))$. С полярни координати
+$$
+ \int_{|\varphi|\le\epsilon}e^{-M\rho(\varphi)}\,d\varphi=\kappa M^{-3}\big(\log M+O_\epsilon(1)\big)\;,
+$$
+където $\kappa>0$ е абсолютна.
+
+*Множителите от обема.* Преходът от нормирани координати към $\varphi$ дава $V^6$, а отделянето на постоянните калибровки $V^{-3/2}$. С $V^{-3}$ от $M^{-3}$ получаваме $V^{3/2}$. Заедно с $l^{-6}$ от трите цвята това е $(L/l)^{9/2}$ и зависи само от $l/L$. Следователно
+$$
+ Z=c_1c_2^V\,b^{-(9V-3)/2}\Big(\frac Ll\Big)^{9/2}\prod_{\mathbf p\ne0}\Big(2\sinh\frac{lE_{\mathbf p}}2\Big)^{-6}\big(\log b+O_\epsilon(1)\big)(1+O(\epsilon))\;.
+$$
+Първо $b\to\infty$, после $\epsilon\to0$. В $\Phi_b(L)=2\log Z(L/2)-\log Z(L)$ членовете, линейни по $V$, се съкращават, степента на $b$ дава $\frac32$, логаритъмът дава $\log\log b$, а произведението дава $3\Sigma(L)$. Това е (546). Разликата за $L$ и $2L$ клони към $3(\Sigma(L)-\Sigma(2L))\ge\frac{12}{L^2}$ по (545), откъдето следва (547).
+
+**Какво дава това.** Нестрогото неравенство вече е доказано за неабелевата теория, но само при $b\ge b(L)$, тоест когато кутията е малка спрямо връзката. Множителят $3$ е броят на цветовете. Членът $\frac32\log b$ показва, че $\Phi_b(L)$ наистина мери връзката: ако $b$ се замени с бягащата връзка $b(L)$, удвояването дава допълнително намаляване от ред $\frac32\cdot\frac{11\log2}{3\pi^2b}\approx\frac{0.39}b$. То не зависи от $L$ и е запасът, който (541) иска. Последното е евристика.
+
+**Какво остава.** Следващият член в (546) е от ред $\frac1{\log b}$. Той идва от $O_\epsilon(1)$ до $\log b$, тоест от плоските връзки извън $16$-те орбити, където заредените компоненти имат маса. При тях долната граница на логаритмичния интеграл е от ред $b^{-1/4}/L$, а горната от ред $1/L$, така че отношението им не зависи от $L$. Затова очакваме този член да се съкращава в $\Phi_b(L)-\Phi_b(2L)$ с точност до поправки от решетката, които изчезват с $L$. Бягането на връзката се появява едва при ред $\frac1b$ и там коефициентът трябва да расте като $-\log L$. И двете твърдения са евристика. За да се докаже второто, трябва разлагане до ред $\frac1b$, равномерно по плоските връзки. За маса при фиксирано $b$ е нужно същото за всички $L$, включително когато $b(L)$ е от ред единица, където разлагането не важи.
+
+**Състояние.** (546) и (547) са доказани за фиксирано $L$. (539) и (541) за фиксирано $b$ и всички $L$ са отворени.
+
+#### Асимптотичната свобода не стига за (541)
+
+Питаме дали (541) може да следва само от некомутативност и асимптотична свобода. Теорията с материя показва, че не може да се очаква.
+
+**Пример (евристика).** Към $SU(N)$ добавяме $N_f$ безмасови фермиона във фундаменталното представяне. Еднопримковият коефициент е пропорционален на $11N-2N_f$, а двупримковият на $\frac{34}3N^2-\frac{10}3NN_f-\frac{N^2-1}NN_f$. При $N_f$ малко под $\frac{11}2N$ първият е положителен, а вторият отрицателен. Тогава бета функцията има нула при малка връзка, това е неподвижната точка на Banks и Zaks. Теорията е неабелева и асимптотично свободна, но на големи разстояния връзката спира на стойност $g_*$ и маса няма. Намаляването на $1/\bar g^2$ при удвояване клони към нула, когато $\bar g\to g_*$. Аналогът на (541) не е верен, защото $\Phi$ спира над $\delta'$.
+
+**Какво изисква това от едно доказателство.** За чистата теория двата коефициента са положителни, и таблиците към (539) дават намаляване, което расте с връзката. Доказателството трябва да използва липсата на материя, а не само знака при слаба връзка. Затова (547) и изчисление до ред $\frac1b$ не могат сами да доведат до (541). По същата причина не стига и монотонност от вида на теоремите за необратимост на бягането: те допускат неподвижна точка на големи разстояния.
+
+**Полезна страна.** $\Phi_b(L)$ е ентропията на Rényi от втори ред на състоянието $\mathcal T^{L/2}/\operatorname{Tr}\mathcal T^{L/2}$, защото $e^{-\Phi_b(L)}=\sum a_i^2$. (541) казва, че тя намалява строго при удвояване на кутията и на обратната температура. Не знаем ентропийно неравенство, което да дава това.
+
+**Състояние.** Подразделът е евристика и не променя статуса на (539) и (541).
+
+### Неравенство без разлагане
+
+Търсим условие, което е точно при всяко $b$ и използва само действието, кривината на групата и интегриране по части. Нито слабата, нито силната връзка влизат в него.
+
+**Означения.** Нека $\mu\propto e^{bS}$ върху $G^E$, $G=SU(2)$ с метриката на единичната $S^3$, $\mathcal L=\Delta+b\nabla S\cdot\nabla$ и $\gamma_L$ е цепнатината на $-\mathcal L$. Константата $2$ е кривината на Ричи на $S^3$. Тя е нула, когато групата е абелева. Кривината в дадена конфигурация може да е отрицателна, защото $-b\nabla^2S$ няма знак. Въпросът е как отрицателната кривина на едно място се изплаща от положителната на друго.
+
+**Твърдение.** Нека $A(x;y,z)$ е гладко тензорно поле, симетрично по $y,z$. За вектор $v$ нека $A_v(x,y)=A(x;y,v)$, $A_v^{\rm s}$ е симетричната му част и $\delta_\mu A(v,v)=\sum_i(\nabla_{e_i}A)(e_i;v,v)+b\,A(\nabla S;v,v)$. Ако в **всяка** конфигурация $U$ и за всяко $v$
+$$
+ 2|v|^2-b\,\nabla^2S(v,v)+\delta_\mu A(v,v)-|A_v^{\rm s}|^2\ge\gamma\,|v|^2\;,
+                                                                    \tag{548}
+$$
+то $\gamma_L\ge\gamma$.
+
+**Доказателство.** За $v=\nabla f$ тъждеството на Bochner дава $\mathbb E(\mathcal Lf)^2=\mathbb E\big[|\nabla v|^2+2|v|^2-b\nabla^2S(v,v)\big]$. Полето $\Psi=\sum_iA(e_i;v,v)\,e_i$ има $\mathbb E[\operatorname{div}\Psi+b\nabla S\cdot\Psi]=0$, тоест $\mathbb E\big[\delta_\mu A(v,v)+2\sum_iA(e_i;\nabla_{e_i}v,v)\big]=0$. Прибавяме го. Тензорът $\nabla v=\nabla^2f$ е симетричен, така че $|\nabla v|^2+2\langle\nabla v,A_v\rangle\ge-|A_v^{\rm s}|^2$. С (548) получаваме $\mathbb E(\mathcal Lf)^2\ge\gamma\,\mathbb E|\nabla f|^2$ за всяка гладка $f$, което дава $\gamma_L\ge\gamma$.
+
+При $A=0$ това е критерият на Bakry и Émery. Полето $A$ пренася кривина между конфигурациите и между връзките, а цената му е квадратична. (548) е алгебрично неравенство във всяка точка, без средни стойности и без разлагане. Ако важи с $\gamma(b)>0$, независимо от $L$, при това $b$ има маса, както в аргумента към (470).
+
+**Частен случай.** За положителни гладки $w_e$, по една за всяка връзка, $A(x;y,z)=-\sum_e\langle\nabla\log w_e,x\rangle\langle y_e,z_e\rangle$ превръща (548) в
+$$
+ \sum_e\Big(2-\frac{\mathcal Lw_e}{w_e}\Big)|v_e|^2-b\,\nabla^2S(v,v)\ge\gamma\,|v|^2\;.
+                                                                    \tag{549}
+$$
+Наистина $\delta_\mu A(v,v)=-\sum_e\mathcal L\log w_e\,|v_e|^2$, $|A_v^{\rm s}|^2\le\sum_e|\nabla\log w_e|^2|v_e|^2$ и $\mathcal L\log w+|\nabla\log w|^2=\mathcal Lw/w$.
+
+**Пример с явни $w_e$.** Нека $S_e$ е сумата на $s_p$ по шестте плакета на $e$ и $w_e=1-\frac{S_e}{100}$. Тогава за всички $L\ge3$ и $0\le b\le0.11$
+$$
+ \gamma_L(b)\ge\tfrac1{50}\;.
+                                                                    \tag{550}
+$$
+Без $w_e$ същата оценка плакет по плакет дава положителна граница само за $b<\frac1{12}\approx0.083$. Тази оценка обаче не е точният минимум на $2|v|^2-b\nabla^2S(v,v)$, защото плакетите не могат да достигнат най-лошата си стойност едновременно. При четно $L$ и централни $U$ с всички $s_p=-1$ формата $b\nabla^2S(v,v)$ е $b|dv|^2$ с решетъчния ротор $d$. Най-голямата ѝ стойност е $16b|v|^2$, при импулс $(\pi,\pi,\pi,\pi)$ и $d^*v=0$. Следователно самата поточкова кривина не може да стигне отвъд $b=\frac18$. Обратно, $|\nabla^2S(v,v)|\le16|v|^2$ във всяка конфигурация. Това е доказано в [бележката за решетката](LATTICE_MASS_GAP.md): по (4b) приносът на плакет е $\langle X,2CB(1+B)X\rangle\le2\langle X,(1+B)X\rangle$, а сумите в (4c) са най-много $6|v|^2$ и $2|v|^2$ поточково, което дава $2(6+2)=16$. Следователно самата кривина дава $\gamma_L\ge2-16b$ при $b<\frac18$, което покрива и $b\le0.11$. Така (550) не е ново като област.
+
+*Кривината на един плакет.* По (498) приносът му е $b\big(s_p|\sum v_i|^2+\sum_{i<j}\langle[v_i,v_j],h_p\rangle\big)$. Нека $s_p=\cos\theta$. Върху компонентата по $h_p$ собствените стойности са $4\cos\theta$ и нула. Върху двете напречни компоненти матрицата има диагонал $\cos\theta$ и елементи $e^{\pm i\theta}$ извън него, със собствени стойности $\sin\theta\cot\frac{\theta+k\pi}4$, $k=0,1,2,3$. С $y=\cos\frac{\pi-\theta}2$ най-малката е $-(2y+2y^2)$ при $k=3$, при $k=2$ тя е поне $-\frac12$, а при $k=0,1$ е неотрицателна. От $1+s_p=2-2y^2$ и $(1-y)^2\ge0$ следва $2y+2y^2\le4-\frac32(1+s_p)$. Останалите стойности изпълняват същата граница. Сумираме по плакетите:
+$$
+ -b\,\nabla^2S(v,v)\ge-b\sum_e\big(15-\tfrac32S_e\big)|v_e|^2\;.
+$$
+*Членът с $w_e$.* Имаме $\Delta S_e=-12S_e$. За самата връзка $e$ скаларното произведение $\nabla_eS_e\cdot\nabla_eS$ е $|\nabla_eS|^2\ge0$. Всяка от останалите $18$ връзки е в точно един плакет на $e$, така че с $h=\sqrt{1-s_p^2}$ приносът ѝ е поне $h^2-5h$. Функцията $3(1-s^2)-15\sqrt{1-s^2}$ е изпъкнала. С $\sigma=S_e/6$ неравенството на Йенсен дава $\nabla S_e\cdot\nabla S\ge6\big(3(1-\sigma^2)-15\sqrt{1-\sigma^2}\big)$.
+
+*Една променлива.* Получената долна граница за лявата страна на (549) намалява с $b$, така че стига $b=0.11$. Умножаваме по $w_e=1-0.06\sigma>0$. Нужно е
+$$
+ 0.3498+0.2502\,\sigma-0.0792\,\sigma^2\ge0.099\sqrt{1-\sigma^2}\;.
+$$
+С $u=1+\sigma\in[0,2]$ лявата страна е $0.0204+0.4086u-0.0792u^2$. Дясната е най-много $0.099\sqrt{2u}\le0.0204+0.2403u$, а $0.1683\ge0.0792u$ за $u\le2$. Това доказва (550).
+
+**Колко далеч трябва да гледа $A$.** Нека $A$ е ковариантно спрямо отместванията и всяка негова компонента зависи само от връзки и свързва само връзки на разстояние до $r$.
+
+**Твърдение.** Ако (548) важи с $\gamma>0$ при дадено $b$ върху всички големи кубове, то $2r+C\ge N$ за всяка степен на двойката $N$ с $b\ge b_1(N)$ от (479), където $C$ е абсолютна.
+$$
+ \text{Обсегът на } A \text{ е поне от реда на най-голямото такова } N\;.
+                                                                    \tag{551}
+$$
+**Доказателство.** Нека $2r+C<N$. Конфигурация и вектор върху $\mathbb Z_N\times\mathbb Z_L^3$, $L=2^kR$ и кратно на $N$, се повдигат до $N$-периодични върху $\mathbb Z_L^4$. Всички членове на (548) са локални с обсег под $N$ и при повдигането се умножават по $L/N$. Следователно същата формула за $A$ дава (548) върху $\mathbb Z_N\times\mathbb Z_L^3$ и $\gamma_{N,L}\ge\gamma$ за всички големи $L$. Това противоречи на (479).
+
+**Къде са пречките.**
+- *$U(1)$.* Константата $2$ изчезва. При голямо $b$ няма маса и по твърдението няма $A$ с граница, независима от $L$.
+- *Къса страна.* Обяснена е от (551): $A$ с обсег над $N$ не слиза върху $\mathbb Z_N\times\mathbb Z_L^3$.
+- *Материя.* (548) е за мярката $e^{bS}$. С фермиони се добавя логаритъмът на детерминантата, чиято втора производна не е локална.
+
+**Граница на частния случай.** (549) третира връзките поотделно. С пробната функция единица то иска $b\,\mathbb E\sum_{p\ni e}m_p\le2$, където $m_p$ е най-голямата отрицателна кривина на плакета. При малко $b$ това спира около $b=0.14$. За по-голямо $b$ трябва $A$, което свързва различни връзки и използва, че $\nabla f$ е ортогонален на калибровъчните посоки.
+
+**Какво остава.** Да се намери $A$ при междинни връзки. По (551) обсегът му расте с $b$, но при фиксирано $b$ е крайна задача: едно поточково неравенство за полиноми на краен брой връзки. Не знаем дали (548) с локално $A$ е и необходимо за маса.
+
+**Състояние.** (548)–(551) са доказани. (550) е под вече известната област $b\le\frac7{20}$. Тя подобрява оценката плакет по плакет, но не показва, че методът надминава точната поточкова кривина. Съществуването на $A$ при междинни връзки е отворено.
+
+#### Кривина от калибровъчните орбити
+
+Критерият (548) не използва, че наблюдаемите са инвариантни. Питаме какво дава това при всяко $b$.
+
+**Твърдение.** Нека $f$ е гладка и калибровъчно инвариантна върху $\mathbb Z_L^4$, $L\ge3$, и $v=\nabla f$. Почти навсякъде по $U$
+$$
+ |\nabla^2f|^2\ge\tfrac47\,|v|^2\;,\qquad\text{откъдето}\qquad \mathbb E(\mathcal Lf)^2\ge\mathbb E\Big[\tfrac{18}7|v|^2-b\,\nabla^2S(v,v)\Big]\;.
+                                                                    \tag{552}
+$$
+**Доказателство.** Калибровъчната посока $\xi$ дава поле $(D\xi)_e=\xi_x-\operatorname{Ad}(U_e)\xi_y$ за $e=(x,y)$, записано в дясната тривиализация. По инвариантност $\langle v,D\xi\rangle=0$ за всяко $U$. Диференцираме по $w$ и получаваме $\nabla^2f(w,D\xi)=-\langle\nabla_wD\xi,v\rangle$. За ляво и дясно инвариантните полета върху $S^3$ ковариантната производна е $\pm\frac12[\cdot,\cdot]$ с противоположни знаци, така че
+$$
+ \langle\nabla_wD\xi,v\rangle=-\tfrac12\sum_e\big\langle[w_e,\xi_x+\operatorname{Ad}(U_e)\xi_y],v_e\big\rangle=\sum_e\langle\xi_x+\operatorname{Ad}(U_e)\xi_y,\,c_e(w)\rangle\;,\qquad |c_e(w)|=|w_e\times v_e|\;.
+$$
+Почти навсякъде $D^*D$ е обратим и $D(D^*D)^{-1/2}\eta_a$ с ортонормиран базис $\eta_a$ е ортонормиран базис на калибровъчните посоки. Сумата на $\nabla^2f(w,\cdot)^2$ по тези посоки и по ортонормиран базис от $w$ е най-много $|\nabla^2f|^2$ и е равна на $\sum_w\langle a_w,(D^*D)^{-1}a_w\rangle$. За $w$ в една връзка $e$ векторът $a_w$ има стойност $c_e(w)$ в $x$ и $\operatorname{Ad}(U_e)^{-1}c_e(w)$ в $y$. За две от трите посоки на $w$ имаме $|c_e(w)|=|v_e|$, а за третата нула. Диагоналът на $D^*D$ е $8$, а елементът между $x$ и $y$ е $-\operatorname{Ad}(U_e)$, следователно $\langle a_w,D^*Da_w\rangle=14|v_e|^2$ и $|a_w|^2=2|v_e|^2$. По Коши–Шварц $\langle a_w,(D^*D)^{-1}a_w\rangle\ge\frac4{14}|v_e|^2$. Двете посоки дават $\frac47|v_e|^2$. Второто неравенство е тъждеството на Bochner.
+
+**Смисъл.** Към кривината $2$ на групата се добавя поне $\frac47$ от завъртането на калибровъчните орбити. Двете числа не зависят от $b$ и от конфигурацията, а за абелева група и двете са нула, защото идват от комутатора. С оценката на кривината плакет по плакет това дава положителна цепнатина върху инвариантните функции за $b<\frac3{28}$ вместо $\frac1{12}$. С точната граница $16$ областта става $b<\frac9{56}$. По-силна оценка вече е доказана в [бележката за решетката](LATTICE_MASS_GAP.md): (4a) и (4d) дават константа $3$ вместо $\frac{18}7$, тоест $\gamma\ge3-16b$ върху инвариантните функции за $b<\frac3{16}$. Затова (552) не добавя нищо към нея.
+
+**С поле $A$.** Ако $A$ е инвариантно, за всяко $\tau\in[0,1)$ критерият върху инвариантните функции е (548) само за $v$ с $D^*v=0$, с $2+\frac47\tau$ вместо $2$ и с $\frac1{1-\tau}|A_v^{\rm s}|^2$ вместо $|A_v^{\rm s}|^2$. Наистина използваме (552) за част $\tau$ от $|\nabla v|^2$, а за останалата допълваме до квадрат.
+
+**Какво не стига.** Отрицателната част на $-b\nabla^2S$ може да достигне ред $b$ в отделни конфигурации, а двете положителни константи заедно са под $3$. При $b$ над единица цялата работа остава за $A$. Нямаме такова $A$.
+
+**Състояние.** (552) е доказано. Съществуването на $A$ при междинни връзки е отворено.
+
+#### Какво точно изисква (548)
+
+Питаме дали (548) може да не е изпълнимо, макар че маса има. Отговорът се дава от матрични полета вместо от функции.
+
+**Означения.** Нека $P$ е гладко поле от положително определени симетрични матрици върху $G^E$, тоест друга метрика. Нека
+$$
+ \Gamma_{xyz}=\tfrac12\big(\nabla_xP_{yz}+\nabla_yP_{xz}-\nabla_zP_{xy}\big)\;,\qquad |\Gamma|_{P^{-1}}^2=\sum_{x,y}\langle\Gamma_{xy\cdot},P^{-1}\Gamma_{xy\cdot}\rangle\;.
+$$
+$\Gamma$ е единственият тензор, симетричен по $x,y$, за който $\Gamma_{xyz}+\Gamma_{xzy}=\nabla_xP_{yz}$.
+
+**Твърдение.** При фиксирано $P$ най-голямата стойност по гладките $A$ на средното от лявата страна на (548), свито с $P$, е
+$$
+ J(P)=\mathbb E\big[\,|\Gamma|_{P^{-1}}^2+2\operatorname{tr}P-b\operatorname{tr}(P\,\nabla^2S)\,\big]\;.
+                                                                    \tag{553}
+$$
+Следователно, ако (548) важи с $\gamma$ за някое $A$, то $J(P)\ge\gamma\,\mathbb E\operatorname{tr}P$ за **всяко** такова $P$.
+
+**Доказателство.** Интегриране по части дава $\mathbb E\operatorname{tr}(P\,\delta_\mu A)=-\mathbb E\,A_{xyz}\nabla_xP_{yz}=-2\,\mathbb E\,A_{xyz}\Gamma_{xyz}$, защото $A$ е симетрично по $y,z$. Тъй като $\Gamma$ е симетричен по $x,y$, това е $-2\,\mathbb E\,A^{\rm s}_{xyz}\Gamma_{xyz}$ с $A^{\rm s}_{xyz}=\frac12(A_{xyz}+A_{yxz})$. Средното на $|A_v^{\rm s}|^2$, свито с $P$, е $\mathbb E\,A^{\rm s}_{xyz}P_{zw}A^{\rm s}_{xyw}$. Допълваме до квадрат и получаваме най-много $\mathbb E|\Gamma|^2_{P^{-1}}$, с равенство при $A^{\rm s}=B$, $B_{xyz}=-(\Gamma P^{-1})_{xyz}$. Такова $A$ съществува: $A_{xyz}=B_{xyz}+B_{xzy}-B_{yzx}$ е симетрично по $y,z$ и има симетрична част $B$.
+
+**Смисъл.** При $P\to v\otimes v$ с $v=\nabla f$ изразът $J$ е $\mathbb E(\mathcal Lf)^2$, тоест цепнатината. За $P=\sum_a\nabla F_a\otimes\nabla F_a$ с изображение $F$ в $\mathbb R^K$ имаме $\Gamma_{xy}=\sum_a\nabla^2F_a(x,y)\nabla F_a$. Тогава $|\Gamma|^2_{P^{-1}}$ е само частта от $\nabla^2F$ в образа на $dF$. Частта, перпендикулярна на образа, не участва. Затова (548) е по-силно от масата: то изисква долна граница и за полета с цвят, например глуон в калибровка на Ландау. Ако се намери $P$ с $J(P)\le0$ при дадено $b$, методът отпада за това $b$ при всеки обсег на $A$. Такова $P$ не знаем.
+
+#### Търсене на $A$ с компютър
+
+Това е числен ориентир, не доказателство.
+
+**Постановка.** $A=\sum_pT_p$ с обсег един плакет. $T_p$ е сума от $70$ независими ковариантни трилинейни форми по вариациите на четирите връзки, с коефициенти от степен най-много $1$ по $s_p$. При фиксирани $(U,v)$ лявата страна на (548) е вдлъбната по коефициентите. Програмата редува търсене на най-лошите $(U,v)$ и точна изпъкнала оптимизация по коефициентите. За фиксирано $U$ най-лошото $v$ се намира като собствен вектор. Дивергенцията, $\nabla^2S$, $|A_v^{\rm s}|^2$ и собствените стойности са сверени с независими пресмятания.
+
+**Резултат върху всички функции.**
+
+| $b$ | само кривината, върху $4^4$ | най-ниско намерено с $A$, върху $4^4$ | същото $A$ върху други кубове |
+|---|---|---|---|
+| $0.35$ | $-3.6$ | $0.087$ | $0.281$ върху $6^4$ |
+| $0.45$ | $-5.2$ | $0.030$ | $0.014$ върху $3^4$, $0.113$ върху $6^4$ |
+| $0.55$ | $-6.8$ | няма: горната граница за $\gamma$ е $-0.018$ | |
+
+При $0.45$ това е над доказаната област $b\le\frac7{20}$. Противникът може да е пропуснал по-лош случай, а запасът е малък. При $0.55$ горната граница е за този вид $A$, в границите на оптимизацията и с грешката на решаващата програма.
+
+**Какво показва.** $A$, което свързва различни връзки, отива много по-далеч от кривината ($\frac18$) и от частния случай (549). С обсег един плакет обаче методът спира между $0.45$ и $0.55$.
+
+**По-голям обсег и по-висока степен.** Записаните $(U,v)$ не зависят от $b$, така че всеки набор дава горна граница за $\gamma$ при всяко $b$, върху $4^4$. Вторият вид $A$ използва и $\nabla_eS$, $S_e$ на четирите връзки, тоест всички плакети около тях.
+
+| вид на $A$ | независими форми | горна граница за $\gamma$ | $b$, над което такова $A$ няма |
+|---|---|---|---|
+| един плакет, степен $1$ | $70$ | $0.129$ при $0.525$, $-0.018$ при $0.55$ | около $0.547$ |
+| един плакет, степен $2$ | $101$ | $0.067$ при $0.55$, $-0.268$ при $0.60$ | около $0.56$ |
+| с $\nabla_eS$ и $S_e$, степен $1$ | $116$ | $0.080$ при $0.60$, $-0.181$ при $0.65$ | около $0.615$ |
+
+Последната колона е линейна интерполация и е граница отгоре: с повече случаи тя може само да намалее. За втория и третия вид при $b=0.55$ търсенето е спряно, преди да се получи $A$, което издържа.
+
+**Извод.** Разширяването на обсега печели най-много около $0.07$ в $b$, а по-високата степен почти нищо. Непрекъснатата граница е при $b\to\infty$, а областта, в която решетката я приближава, започва около $b=2$. Локално $A$ от тези видове не води дотам. За маса при всяко $b$ е нужно $A$ на много мащаби, а такова нямаме.
+
+**Състояние.** (553) е доказано. Таблиците са числени. Съществуването на $A$ при $b>0.615$ с друг вид или по-голям обсег е отворено.
+
+#### Съчетание с многомащабния критерий на Bakry и Émery
+
+Критерият (548) търси едно $A$ за всички мащаби наведнъж. Многомащабният критерий на Bauerschmidt и Bodineau прави обратното: разделя мащабите, но на всеки иска поточкова изпъкналост, без $A$. Питаме какво дава съчетанието.
+
+**Разделяне по нива.** Нека $V_0=-bS$ и $e^{-V_t}=e^{t\Delta}e^{-V_0}$ върху $G^E$. Нека $\nu_t$ е вероятностната мярка с плътност, пропорционална на $e^{-V_t}$. Тя е законът на $U_t$, получено от $U_0\sim\mu_b$ с независим топлинен шум на всяка връзка. Тогава $\partial_tV_t=\Delta V_t-|\nabla V_t|^2$. За гладка $f$ нека $F_t(U)=\mathbb E[f(U_0)\,|\,U_t=U]$ и $v_t=\nabla F_t$. Имаме $\partial_tF_t=\Delta F_t-2\nabla V_t\cdot\nabla F_t$ и
+$$
+ \operatorname{Var}_{\mu_b}f=2\int_0^\infty\mathbb E_{\nu_t}|v_t|^2\,dt\;,
+$$
+защото $\frac{d}{dt}\mathbb E_{\nu_t}F_t^2=-2\mathbb E_{\nu_t}|v_t|^2$, а $\nu_t$ клони към мярката на Хаар и $F_t$ към константа.
+
+**Твърдение.** Нека $g_t(U)>0$ е гладка функция, а $A_t(x;y,z)$ е гладко тензорно поле, симетрично по $y,z$. Нека $\delta_tA(v,v)=\sum_i(\nabla_{e_i}A)(e_i;v,v)-A(\nabla V_t;v,v)$. Ако за всяко $t\ge0$, **всяка** конфигурация и всяко $v$
+$$
+ (\partial_tg_t+\Delta g_t-4g_t)|v|^2-4g_t\nabla^2V_t(v,v)-\delta_tA_t(v,v)+\frac{|A_{t,v}^{\rm s}|^2}{2g_t}\le-2|v|^2\;,
+                                                                    \tag{554}
+$$
+то $\gamma_L\ge1/\sup_Ug_0$.
+
+**Доказателство.** За $q=|v_t|^2$ формулата на Bochner дава $\partial_tq=\Delta q-2\nabla V_t\cdot\nabla q-2\big(|\nabla v_t|^2+2q+2\nabla^2V_t(v_t,v_t)\big)$. Плътността на $\nu_t$ удовлетворява топлинното уравнение. Затова
+$$
+ \frac{d}{dt}\mathbb E_{\nu_t}[g_tq]=\mathbb E_{\nu_t}\big[(\partial_tg_t+\Delta g_t)q-2g_t\big(|\nabla v_t|^2+2q+2\nabla^2V_t(v_t,v_t)\big)\big]\;,
+$$
+като останалите членове са $2\int\operatorname{div}(e^{-V_t}g_t\nabla q)=0$. Изваждаме $\mathbb E_{\nu_t}[\delta_tA(v,v)+2\langle\nabla v,A_v\rangle]=0$. Тензорът $\nabla v_t$ е симетричен, така че $-2g|\nabla v|^2-2\langle\nabla v,A_v\rangle\le|A_v^{\rm s}|^2/(2g)$. По (554) производната е най-много $-2\mathbb E_{\nu_t}|v_t|^2$. Интегрираме по $t$ и получаваме $\operatorname{Var}f\le\mathbb E_{\mu_b}[g_0|\nabla f|^2]$.
+
+**Какво печели съчетанието.**
+- *Спрямо (548).* Вземаме $g_t=g(t)$ и $A_t=2g_tB_t$. Нека $\lambda_t$ е най-малката стойност на $2+2\nabla^2V_t(v,v)+\delta_tB_t(v,v)-|B_{t,v}^{\rm s}|^2$ при $|v|=1$. Тогава е достатъчно
+$$
+ \int_0^\infty\exp\Big(-2\int_0^t\lambda_s\,ds\Big)dt<\infty\quad\text{равномерно по } L\;.
+                                                                    \tag{555}
+$$
+  Критерият (548) иска положителност на едно място. Тук $\lambda_t$ може да е отрицателно при ограничени $t$. Достатъчно е да е ограничено отдолу равномерно по $L$ и накрая да стане положително. За маса при фиксирано $b$ константата може да зависи от $b$ колкото и лошо.
+- *Спрямо обикновения многомащабен критерий.* При $B_t=0$ се иска долна граница за $\nabla^2V_t$ във всяка конфигурация, и в най-лошата. $B_t$ позволява лошите конфигурации да се изплатят от типичните.
+
+**Първото ниво е доказано.** Нека $\varphi_0=\arctan\frac83$ и $L\ge3$. За $0\le t<t_b=\frac{\arctan(3/8)}{12b}\approx\frac{0.0299}b$, във всяка конфигурация и равномерно по $L$,
+$$
+ \nabla^2V_t\ge-6b\tan(12bt+\varphi_0)\;.
+                                                                    \tag{556}
+$$
+Следователно за $t=\frac12t_b$ от цепнатина $\gamma(\nu_t)$ за изгладената мярка следва
+$$
+ \frac1{\gamma_L(b)}\le3.9\Big(\frac{0.03}b+\frac1{\gamma(\nu_t)}\Big)\;.
+                                                                    \tag{557}
+$$
+**Доказателство.** *Градиентът.* За компонентата по връзка $e$ имаме $\partial_t|\nabla_eV|^2=\Delta|\nabla_eV|^2-2\nabla V\cdot\nabla|\nabla_eV|^2-2|\nabla\nabla_eV|^2-4|\nabla_eV|^2$. По принципа за максимума $|\nabla_eV_t|\le\sup|b\nabla_eS|\le6b$.
+
+*Хесианът.* Нека $W=\nabla^2V_t$ и $W_{ee}$ е блокът му по връзката $e$. От кривината единица на $S^3$ следва, за единичен вектор $u=(u_e)$,
+$$
+ (\partial_tW)(u,u)=\big(\Delta W-2\nabla_{\nabla V}W-2W^2\big)(u,u)+2\sum_e\big(|u_e|^2\operatorname{tr}W_{ee}-W_{ee}(u_e,u_e)\big)-4W(u,u)-2\sum_e\big(|u_e|^2|\nabla_eV|^2-\langle u_e,\nabla_eV\rangle^2\big)\;.
+$$
+Нека $\ell(t)$ е най-малката собствена стойност на $W$ по всички конфигурации и $u$ е съответният вектор. Всеки блок $W_{ee}$ има следа върху допълнението на $u_e$ поне $2\ell$, така че вторият и третият член заедно са поне $4\ell-4\ell=0$. Последният е поне $-2(6b)^2$. Принципът за максимума за тензори дава $\ell'\ge-2\ell^2-72b^2$. При $t=0$ имаме $\ell\ge-16b$ по точката след (550). Функцията в (556) решава уравнението с равенство и има стойност $-16b$ при $t=0$.
+
+*Цепнатината.* С $B=0$ и $g=1$ пресмятането след (554) дава $\mathbb E_{\nu_t}|v_t|^2\le\big(\frac{\cos\varphi_0}{\cos(12bt+\varphi_0)}\big)^2\mathbb E_{\mu_b}|\nabla f|^2$. При $12bt+\varphi_0=\frac12(\varphi_0+\frac\pi2)$ множителят е под $3.9$. Остава $\operatorname{Var}f=2\int_0^t\mathbb E|v_s|^2ds+\operatorname{Var}_{\nu_t}F_t$.
+
+**Средната кривина е положителна на всяко ниво.** За ляво инвариантно поле $X$, тоест постоянна посока в тривиализацията, $\nabla_XX=0$ и интегриране по части дава
+$$
+ \mathbb E_{\nu_t}\nabla^2V_t(X,X)=\mathbb E_{\nu_t}(XV_t)^2\ge0\qquad\text{за всяко } t,\ b,\ L\;.
+                                                                    \tag{558}
+$$
+Отрицателната кривина следователно вреди само чрез корелацията между $v_t$ и конфигурацията.
+
+**Защо $B_t$ е необходимо (евристика).** Условният закон на $U_0$ при $U_t=U'$ е $\mu_b$ с поле, насочено към $U'$. За подходящо $U'$ то може да има два минимума, които се подреждат в целия обем, както при (486). Тогава $\nabla^2V_t(U')$ няма долна граница, независима от $L$. Такива $U'$ обаче не са типични за $\nu_t$. Двойката $(U_0,U_t)$ е от вида „сигнал и негово зашумено наблюдение“, така че усреднено по $U_t$ условният закон е самата $\mu_b$. Едно доказателство трябва да използва това чрез $B_t$ или $g_t(U)$.
+
+**Какво остава.** Да се намерят $B_t$, равномерни по $L$, с които (555) е изпълнено за $t\ge\frac12t_b$. При големи $t$ шумът е силен, но $V_t$ съдържа корелациите на $\mu_b$ между далечни връзки, така че и там е нужна информация за $\mu_b$. За $U(1)$ при голямо $b$ няма такива $B_t$, защото няма маса.
+
+**Състояние.** (554)–(558) са доказани, без рецензия. Съществуването на $B_t$ след първото ниво е отворено.
+
+#### Второто ниво: само типични конфигурации
+
+След първото ниво пречка са лошите $U_t$. Питаме дали те трябва да се контролират. За масата не трябва: достатъчни са локални наблюдаеми и средни по $\nu_t$.
+
+**Означения.** Нека $p_t$ е топлинното ядро на $S^3$ и $\psi_{t,e}(U_0,U)=\nabla_{U_e}\log p_t(U_{0,e},U_e)$. С $\operatorname{Cov}(\cdot,\cdot\,|\,U_t)$ означаваме ковариацията по условния закон на $U_0$ при дадено $U_t$. Диференцираме $F_t(U)=\frac{\int f\,\prod_ep_t\,e^{bS}}{\int\prod_ep_t\,e^{bS}}$ и получаваме
+$$
+ \nabla_eF_t(U_t)=\operatorname{Cov}\big(f,\psi_{t,e}\,|\,U_t\big)\;.
+$$
+
+**Тъждество за сумата.** За всяка гладка $f$, всяко $b$ и всяко $L$
+$$
+ 2\int_0^\infty\sum_e\mathbb E\big|\operatorname{Cov}(f,\psi_{t,e}\,|\,U_t)\big|^2dt=\operatorname{Var}_{\mu_b}f\;.
+                                                                    \tag{559}
+$$
+Това е разлагането на дисперсията по нива, записано с условните ковариации.
+
+**Следствие.** Нека $|f|\le1$ зависи от няколко връзки. Мярката на нивата $t$, при които $\sum_e\mathbb E|\operatorname{Cov}(f,\psi_{t,e}|U_t)|^2\ge M$, е най-много $\frac1{2M}$, равномерно по $b$ и $L$. Да вземем $t$ в ограничен интервал. Ако за типично $U_t$ имаше две подредени фази и $f$ ги различаваше, сумата щеше да е поне $cL^4$, където $c$ зависи от интервала и от $f$. Това е възможно само за нива с обща мярка $O(L^{-4})$ в този интервал. Лошите конфигурации, заради които поточковият критерий се разваля, следователно не са типични.
+
+**Достатъчно условие за маса.** Да предположим, че за някои $m>0$ и $C_f$, независими от $L$, и за всяка локална инвариантна $f$
+$$
+ \int_0^\infty\sum_ee^{m\,d(e,\operatorname{supp}f)}\;\mathbb E\big|\operatorname{Cov}(f,\psi_{t,e}\,|\,U_t)\big|^2dt\le C_f\;,
+                                                                    \tag{560}
+$$
+като $C_f$ е едно и също за отместванията на $f$. Тогава
+$$
+ |\operatorname{Cov}_{\mu_b}(f,h)|\le C\,\sqrt{C_fC_h}\;e^{-\frac m2d(\operatorname{supp}f,\operatorname{supp}h)}\;.
+                                                                    \tag{561}
+$$
+**Доказателство.** Поляризацията на (559) дава $\operatorname{Cov}_{\mu_b}(f,h)=2\int_0^\infty\sum_e\mathbb E\langle\nabla_eF_t,\nabla_eH_t\rangle dt$. За всяка връзка $d(e,\operatorname{supp}f)+d(e,\operatorname{supp}h)\ge d(\operatorname{supp}f,\operatorname{supp}h)-1$. Прилагаме Коши–Шварц с тегла $e^{\frac m2d(e,\operatorname{supp}f)}$ и $e^{\frac m2d(e,\operatorname{supp}h)}$.
+
+**Какво е новото.** (560) е корелационно неравенство за инвариантни локални наблюдаеми, без условие върху най-лошата конфигурация. При $m=0$ то е **равенство** и е доказано за всяко $b$. Остава да се докаже, че сумата издържа малко експоненциално тегло. Всичко в него е средно по двойката $(U_0,U_t)$ от сигнал и негово зашумено копие.
+
+**Къде е трудността.** Нека $\rho_t(e)=\mathbb E|\nabla_eF_t|^2$ и $W_t=\nabla^2V_t$, като за $e\ne e'$ блокът е $-\operatorname{Cov}(\psi_{t,e},\psi_{t,e'}|U_t)$. Производната на $\sum_ew_e\rho_t(e)$ съдържа $-4\sum_{e,e'}w_e\mathbb E\langle v_e,W_{t,ee'}v_{e'}\rangle$. От (559) за $v$ и $W_t$ следват само средноквадратични оценки. Средното на произведение от три множителя, всеки ограничен и със средноквадратично спадане $e^{-m|x|}$, по Хьолдер спада само като $e^{-\frac23m|x|}$. Скоростта се губи веднага и оценката не се затваря по $t$. Загубата идва от редките области, където трите множителя са големи едновременно.
+
+*Мащаби (евристика).* При слаба връзка шумът дава на условния закон маса: дължината му е от ред $\sqrt{bt}$ за $t\lesssim1$, а после расте като $\sqrt b\,e^{ct}$. За $U(1)$ при голямо $b$ тя расте неограничено и (560) не е вярно, защото няма маса. За $SU(2)$ би трябвало да спре при $\xi(b)$, което става при $t$ от ред $b$. До там може да се очаква анализ при малки полета с маса от шума. Последните нива, където шумът вече не помага, изискват непертурбативна информация. Това е същото място, на което спират (491), (526) и (541).
+
+**Състояние.** (559) и импликацията (560)$\Rightarrow$(561) са доказани, без рецензия. (560) с $m>0$ е отворено. Не знаем дали то следва от масата.
+
+#### Едно число в една кутия: автокорелация на плакет
+
+Досегашните условия за динамиката искат цепнатина, равномерна по $L$. Питаме дали стига информация от **една** кутия. Отговорът е да. Достатъчна е автокорелацията на един плакет в един момент, с праг, който намалява само като степен на $L$.
+
+**Означения.** Нека $L$ се дели на четири, $n=L/4\ge3$ и торът е $\mathbb Z_{2n}\times\mathbb Z_L^3$ с време по първата посока. Нека $\Sigma$ е множеството на пространствените връзки в моментите $0$ и $n$. Нека $c=\lfloor\frac{n-1}2\rfloor$ и $S_c$ е сумата на $s_p$ по $6L^3$-те времеви плакета между моментите $c,c+1$ и между $2n-c-1,2n-c$. За $s\in[0,1]$ нека
+$$
+ d\mu_s\propto e^{W_s}\,dU\;,\qquad W_s=b\big(S-(1-s)S_c\big)\;,\qquad P^s_t=e^{t(\Delta+\nabla W_s\cdot\nabla)}\;.
+$$
+При $s=1$ това е законът на Уилсън, а при $s=0$ двата реда плакети са изтрити. За плакет $p$ от $S_c$ нека $R_s(t)=\operatorname{Cov}_{\mu_s}(s_p,P^s_ts_p)$. По симетрия тя не зависи от избора на $p$.
+
+**Твърдение.** Нека $T=\frac c{222\,b}$ и $e^c\ge9600\,bL^3$. Ако
+$$
+ R_s(2T)\le\frac1{(1200\,bL^3)^2}\qquad\text{за всяко } s\in[0,1]\;,
+                                                                    \tag{562}
+$$
+то условието (60) от [бележката за решетката](LATTICE_MASS_GAP.md) е изпълнено за това $L$ и при това $b$ има маса.
+
+**Доказателство.** *1. Почти независими сечения дават (60).* Нека $k(U,U')$ е ядрото на $\mathcal T^n$, $\lambda_0$ е най-голямата собствена стойност на $\mathcal T$ и $Z=\operatorname{Tr}\mathcal T^{2n}$. Съвместният закон на двете сечения при $s=1$ има плътност $\pi=k^2/Z$. За плътности $q,q'$ нека $\tau$ е разстоянието по вариация между $\pi$ и $q\otimes q'$. Тогава
+$$
+ \lambda_0^n\ge\langle\sqrt q,\mathcal T^n\sqrt{q'}\rangle=\sqrt Z\int\sqrt{\pi\,(q\otimes q')}\ge\sqrt Z\int\min(\pi,q\otimes q')=\sqrt Z\,(1-\tau)\;.
+$$
+С $p_i=\lambda_i^{2n}/Z$ следва $p_0\ge(1-\tau)^2$ и
+$$
+ 1+x_*=\Big(\sum_ip_i^2\Big)^{-1}\le(1-\tau)^{-4}\;.
+                                                                    \tag{563}
+$$
+При $\tau\le\frac1{200}$ дясната страна е под $\frac{49}{48}$.
+
+*2. Изтриване на двата реда.* При $s=0$ времевите връзки в двата реда не участват в действието и торът се разпада на два независими блока, по един за всяко сечение. Законът на сеченията е произведение $q\otimes q'$. За измерима $F(U_\Sigma)$ с $|F|\le1$ имаме $\partial_s\mathbb E_sF=b\operatorname{Cov}_s(F,S_c)$, така че
+$$
+ \tau\le\frac b2\sup_F\int_0^1\sum_{p\in S_c}|\operatorname{Cov}_s(F,s_p)|\,ds\;.
+                                                                    \tag{564}
+$$
+
+*3. Замразени сечения.* Нека $\widehat P_t$ е динамиката с дрейф $\nabla W_s$, при която връзките от $\Sigma$ стоят на място. Тя е симетрична в $L^2(\mu_s)$ и $\widehat P_tF=F$. Затова за $g=s_p-\mathbb E_ss_p$ и всяко $T$
+$$
+ \operatorname{Cov}_s(F,s_p)=\mathbb E_s[F\,\widehat P_Tg]=\mathbb E_s[F\,P^s_Tg]+\mathbb E_s\big[F(\widehat P_T-P^s_T)s_p\big]\;.
+$$
+Първият член е най-много $\|P^s_Tg\|_2=R_s(2T)^{1/2}$. Функцията $F$ не трябва да е гладка.
+
+*4. Крайна скорост.* Пускаме двете динамики $U,V$ от едно начало с един и същ шум: $dU_e=\sqrt2\,U_e\,dB_e-3U_e\,dt+\nabla_eW_s(U)\,dt$ в кватерниони, с $B_e$ брауново в чисто имагинерните кватерниони. За $D_e=U_e-V_e$, $e\notin\Sigma$, шумът дава $\langle D_e,D_e\,dB_e\rangle=0$, а членът $6|D_e|^2dt$ от квадратичната вариация се съкращава с $-6|D_e|^2dt$. Остава
+$$
+ d|D_e|^2=2\langle D_e,\nabla_eW_s(U)-\nabla_eW_s(V)\rangle\,dt
+$$
+за всяка траектория. Градиентът $\nabla_eW_s$ е проекция на сума от шест единични кватерниона с тегла най-много $b$, всеки произведение на три връзки. Разликата е най-много $b\big(\sum_{e'}|D_{e'}|+12|D_e|\big)$ по $18$-те съседни връзки. Нека $M_j(t)$ е максимумът на $|D_e(t)|$ по връзките на поне $j$ стъпки от $\Sigma$, като стъпка е общ плакет. Тогава $M_0\le2$ и $M_j(t)\le30b\int_0^tM_{j-1}$, откъдето $M_j(T)\le2(30bT)^j/j!$. Всяка стъпка мени момента най-много с единица, така че връзките на $p$ са на поне $c$ стъпки от $\Sigma$. Понеже $222\ge30e^2$,
+$$
+ \|(\widehat P_T-P^s_T)s_p\|_\infty\le\frac{8(30bT)^c}{c!}\le8\Big(\frac{30e\,bT}c\Big)^c\le8e^{-c}\;.
+                                                                    \tag{565}
+$$
+
+*5. Сбор.* От (564), (562) и (565)
+$$
+ \tau\le3bL^3\Big(\sup_sR_s(2T)^{1/2}+8e^{-c}\Big)\le3bL^3\cdot\frac2{1200\,bL^3}=\frac1{200}\;,
+$$
+и (563) дава (60).
+
+**Следствия.**
+- *Цепнатина в една кутия.* Нека $\gamma_*(L)$ е най-малката по $s$ цепнатина на $\mu_s$ върху инвариантните функции. Тогава $R_s(2T)\le e^{-2\gamma_*T}$ и за маса стига $\gamma_*(L)\ge\frac{222\,b}c\log(1200\,bL^3)$ за **едно** $L$ с $e^c\ge9600\,bL^3$. Прагът е от ред $b\log(bL)/L$ и клони към нула. Равномерна цепнатина не е нужна. Обратно, без маса $\gamma_*(L)\le C\,b\log(bL)/L$ за всички големи $L$.
+- *Степен стига.* Ако при дадено $b$ има $C$ и $a>6$ с $R_s(t)\le Ct^{-a}$ за всички $s$, $L$ и $1\le t\le L$, то има маса. Експоненциално спадане следва от достатъчно бързо степенно.
+- *Без динамика.* По (564) стига и
+$$
+ b\int_0^1\sum_{p\in S_c}\mathbb E_s\big|\mathbb E_s[s_p\,|\,U_\Sigma]-\mathbb E_ss_p\big|\,ds\le\frac1{100}
+                                                                    \tag{566}
+$$
+  за едно $L$. Това казва колко добре две далечни сечения предсказват плакетите по средата между тях. Участва само средното, без най-лоша конфигурация.
+
+**Проверка с $U(1)$ (евристика).** За свободен фотон $s_p\approx1-\frac12F_p^2$, автокорелацията на $F_p$ е от ред $b^{-1}(bt)^{-2}$ и $R(t)$ е от ред $b^{-2}(bt)^{-4}$. Условието (562) иска по-бързо от $t^{-6}$ и не е изпълнено, както трябва. При съвместни фази $R$ не клони към нула и условието също пропада. Разликата между маса и безмасов фотон тук е между показателите $6$ и $4$.
+
+**Какво остава.** Да се докаже (562) за едно $L$ при всяко $b$. Константите не са оптимизирани. По пертурбативния ред при голямо $b$ и $L$ под корелационната дължина $R$ се държи като при фотона, така че $L$ трябва да надхвърли корелационната дължина. Нужна е оценка, че при $SU(2)$ автокорелацията на плакета накрая пада по-бързо от фотонната с повече от две степени. Такава оценка нямаме.
+
+**Състояние.** (562)–(566) са доказани, без рецензия. Дали (562) е изпълнено за $SU(2)$ при всяко $b$, е отворено.
+
+#### Осреднената кривина различава $SU(2)$ от $U(1)$ при всяко $b$
+
+Търсим непертурбативно свойство, което важи при всяко $b$ и е невярно за $U(1)$. Равенството (558) при $t=0$ казва, че осреднената кривина във всяка постоянна посока е неотрицателна. Питаме дали при $SU(2)$ тя е отделена от нула.
+
+**Твърдение.** Нека $L\ge3$ и $X=(X_e)$ е постоянно в лявата тривиализация, тоест $U_e\mapsto U_ee^{\epsilon X_e}$ с фиксирани $X_e\in su(2)$. Нека $u=\mathbb E_bs_p$. За $SU(2)$ при всяко $b>0$
+$$
+ \mathbb E_b\big[-b\nabla^2S(X,X)\big]\ge3\,b\,u\,|X|^2\;,
+                                                                    \tag{567}
+$$
+равномерно по $L$. За $U(1)$ с $S=\sum\cos F_p$ същата величина е $b\,u\,|dX|^2$ и няма такава граница.
+
+**Доказателство.** Нека $y(e)$ е краят на $e$. Калибровъчно завъртане в $y(e)$ завърта $X_e$ и всички $X_{e'}$ с $y(e')=y(e)$, а останалите $X_{e'}$ не променя. Мярката е инвариантна, затова смесеният член на $\mathbb E_b\nabla^2S$ за $e\ne e'$ е нула, когато краищата са различни. Когато краищата съвпадат, той е кратен на $\langle X_e,X_{e'}\rangle$. Такива две връзки лежат в точно един плакет, като съседни страни с противоположна посока на обхождане, и приносът им е $+u\langle X_e,X_{e'}\rangle$. Диагоналният член е $-6u|X_e|^2$ от шестте плакета. За четирите връзки с общ край матрицата на $-\mathbb E_b\nabla^2S$ е $u(7I-J)$, където $J$ е матрицата от единици. Собствените ѝ стойности са $7u,7u,7u,3u$. За $U(1)$ имаме $-\nabla^2S(X,X)=\sum_p\cos F_p\,(dX)_p^2$.
+
+**Смисъл.** При $U(1)$ дългите вълни не срещат съпротивление. При $SU(2)$ осредняването по калибровките унищожава връзката между съседни краища и всяка постоянна посока среща съпротивление $3bu$. Това не е разлагане и важи при всяко $b$.
+
+**Защо още не дава маса.** За инвариантна $f$ градиентът $v=\nabla f$ не е постоянен: $v_e$ се завърта заедно с калибровката в $y(e)$, така че $\mathbb E_bv_e=0$ и (567) не се прилага за него. За собствена функция със скорост $\lambda$ формулата на Bochner и (552) дават
+$$
+ \mathbb E_b\big[-b\nabla^2S(v,v)\big]\le-\Big(\frac{18}7-\lambda\Big)\mathbb E_b|v|^2\;.
+                                                                    \tag{568}
+$$
+Бавна инвариантна функция следователно трябва да следва холономиите толкова точно, че да обърне знака на (567). Масата би следвала от граница за това следене: колко може $\nabla f$ да е съгласуван с конфигурацията, щом $\mathbb E_b|\nabla^2f|^2$ е ограничено. Осредняването само по себе си не дава такава граница. На къси разстояния следенето е възможно, защото холономиите са близо до единицата, и затова там полето прилича на три фотона.
+
+#### По-остра форма на (562)
+
+В доказателството на (562) сумата по $6L^3$-те плакета е оценена член по член. Без това със същите означения и $R^S_s(t)=\operatorname{Cov}_{\mu_s}(S_c,P^s_tS_c)$ стига
+$$
+ R^S_s(2T)\le\frac1{(200\,b)^2}\qquad\text{за всяко } s\in[0,1]\;,\qquad e^c\ge9600\,bL^3\;.
+                                                                    \tag{569}
+$$
+**Доказателство.** В стъпка 3 вземаме $g=S_c-\mathbb E_sS_c$. Тогава $\tau\le\frac b2\big(\sup_sR^S_s(2T)^{1/2}+48L^3e^{-c}\big)\le\frac1{400}+\frac1{400}$. По Коши–Шварц $R^S_s\le(6L^3)^2R_s$, така че (562) влече (569).
+
+**Чрез две копия.** Вместо автокорелацията може да се ползва всяко съчетаване $(U_t,V_t)$ на две стационарни копия на динамиката $P^s$, независими в началото, при което при дадени $(U_0,V_0)$ всяко копие поотделно се движи по $P^s$. Понеже $\mathbb E_s|P^s_Tg|\le\mathbb E|s_p(U_T)-s_p(V_T)|$, стига
+$$
+ \mathbb E\,|s_p(U_T)-s_p(V_T)|\le\frac1{1200\,bL^3}\qquad\text{за всяко } s\;.
+                                                                    \tag{570}
+$$
+Тук участват само типични конфигурации. При един и същ шум в двете копия разстоянието се мени само от дрейфа, както в стъпка 4, но калибровъчните посоки не се свиват. Затова съчетаването трябва да е до калибровка.
+
+**Състояние.** (567)–(570) са доказани, без рецензия. Дали някое от условията (562), (569), (570) е изпълнено за $SU(2)$ при всяко $b$, е отворено.
+
+#### Защо почленни оценки не могат да стигнат до голямо $b$
+
+След (568) остана въпросът колко точно градиентът на бавна функция може да следва конфигурацията. Записваме баланса точно и питаме каква точност иска той.
+
+**Точен баланс.** Нека $X_e^a$ са ляво инвариантните единични полета, $f$ е собствена функция със скорост $\lambda$ и $v_e^a=X_e^af$. Тогава
+$$
+ \lambda\,\mathbb E_b|v|^2=\mathbb E_b\sum_{e,a}|\nabla v_e^a|^2+\mathbb E_b\big[-b\nabla^2S(v,v)\big]\;.
+                                                                    \tag{571}
+$$
+**Доказателство.** $X_e^a$ комутира с $\Delta$ и $[X_e^a,X_e^b]=2\varepsilon_{abc}X_e^c$. Прилагаме $X_e^a$ към $-\lambda f=\Delta f+b\nabla S\cdot\nabla f$. Членът от комутатора е $2b\sum_{b',c}\varepsilon_{ab'c}(X_e^{b'}S)v_e^c$ и изчезва след умножение по $v_e^a$ и сумиране. Остава $\mathcal L v_e^a$ плюс хесианът, приложен към $v$. Интегрираме по части.
+
+**Зарядът сам не е бавен.** Нека $h=(h^a)$ се преобразува със спин $j$ при калибровка в един връх $y$ и е инвариантна в останалите. За всяко $b$ и $L\ge3$
+$$
+ \mathbb E_b|\nabla h|^2\ge\frac{j(j+1)}2\,\mathbb E_b|h|^2\;.
+                                                                    \tag{572}
+$$
+**Доказателство.** Генераторът $G^c$ на калибровката в $y$ е сума от осем полета, по едно за всяка връзка в $y$. Затова $|G^ch|^2\le8\sum_l|X_l^ch|^2$, а $\sum_c|G^ch|^2=4j(j+1)|h|^2$.
+
+За $U(1)$ има същата оценка със $\frac{n^2}8$ за заряд $n$, така че и тя не различава групите. Компонентите $v_e^a$ в (571) имат спин $1$ в края на $e$. Първият член там следователно е от ред единица и по (552) е поне $\frac{18}7\,\mathbb E_b|v|^2$.
+
+**Каква точност е нужна (евристика).** При голямо $b$ корелационната дължина в единици на решетката е от ред $e^{cb}$, $c=\frac{3\pi^2}{11}\approx2.7$, а най-малката скорост $\lambda$ е от ред $b\,e^{-2cb}$. Двата члена вдясно в (571) са от ред единица. Те се съкращават с точност до експоненциално малък остатък, и този остатък е търсената маса. Оценка, която губи постоянен множител или дори степен на $\frac1b$ в някой от двата члена, не може да покаже знака му. Това важи за (567) и за всяко неравенство, което ограничава кривината и вариацията поотделно. Критерият (548) не е непременно такъв, защото полето $A$ свързва двата члена. За него доводът казва само, че $A$ трябва да предава съкращаването с експоненциална точност. Очакваме, че $A$ с фиксиран обсег не може, но това не е доказано. Спирането на численото търсене около $b\approx0.6$ е отделен факт за разгледаните видове $A$ и не следва от този довод.
+
+**Извод.** При голямо $b$ едно доказателство трябва първо да пренесе теорията до мащаба $\xi$ без загуба, стъпка по стъпка, и едва там да използва неравенство с постоянна загуба, като (60), (562) или (570). Първата част е методът на Балабан. Той обаче работи, докато връзката е малка. Между края му и мащаба, на който едно от трите условия може да е изпълнено, връзката е от ред единица и липсва оценка. По [крайната проверка](#крайна-проверка-при-една-опорна-връзка) сегашните прагове са отдалечени с много порядъци.
+
+**Състояние.** (571) и (572) са доказани, без рецензия. Доводът за точността е евристика и почива на асимптотичната свобода.
+
+### Знак от калибровъчната симетрия
+
+Търсим причина за знака на бягането, която идва от самите калибровъчни орбити и важи при всяко $b$. Дава я операторът на Фадеев и Попов: при неабелева група той е случаен, а изпъкналостта определя посоката на поправката.
+
+**Означения.** Нека $U$ е решетъчно поле върху $\mathbb Z_L^D$ със стойности в $SU(2)$ и закон, инвариантен при калибровки, транслации и симетриите на решетката. За $D=4$ това може да е законът на Уилсън, а за $D=3$ законът на едно негово сечение по време. За всяко $U$ избираме калибровка $g$, която минимизира
+$$
+ \sum_{e=(x,y)}\big(1-\tfrac12\operatorname{tr}g_xU_eg_y^{-1}\big)\;.
+$$
+Това е представителят на орбитата, най-близък до единицата. Пишем $g_xU_eg_y^{-1}=c_e+a_e$ с $c_e\in\mathbb R$ и чисто имагинерен кватернион $a_e\in\mathbb R^3$. Множеството на минимизиращите калибровки е инвариантно при постоянно завъртане $g\mapsto hg$ и при симетриите на решетката. Затова избираме закона на $(c,a)$ инвариантен при всички тях.
+
+**Операторът.** За $\omega\colon\mathbb Z_L^D\to\mathbb R^3$ нека
+$$
+ \langle\omega,M\omega\rangle=\sum_{e=(x,y)}\big[c_e|\omega_x-\omega_y|^2+2a_e\cdot(\omega_x\times\omega_y)\big]\;.
+                                                                    \tag{573}
+$$
+Това е удвоеният коефициент пред $t^2$ при $g_x=e^{t\omega_x}$. От минималността следва $M\ge0$. Първата вариация дава, че $a$ има нулева дивергенция, и затова $M$ анулира константите. Членът с $a_e$ е комутаторът. За абелева група той липсва.
+
+**Твърдение.** Нека $w=\mathbb Ec_e>0$. За всяко $\psi$ с нулево средно и всяко $b$ и $L$
+$$
+ \mathbb E\langle\psi,M^{-1}\psi\rangle\ge\frac1w\,\langle\psi,(-\Delta)^{-1}\psi\rangle\;,\qquad
+ \mathbb E\big\|(-\Delta)^{1/2}M^{-1}\psi\big\|^2\ge\frac1{w^2}\,\langle\psi,(-\Delta)^{-1}\psi\rangle\;.
+                                                                    \tag{574}
+$$
+Лявата страна е $+\infty$, ако $M$ не е обратим върху $\psi$ с положителна вероятност. Нека $K=M-w(-\Delta)$, $\varphi_0=\frac1w(-\Delta)^{-1}\psi$ и $\eta=(-\Delta)^{-1}K\varphi_0$. Първата разлика е поне
+$$
+ \frac{\big(\mathbb E\langle K\varphi_0,(-\Delta)^{-1}K\varphi_0\rangle\big)^2}{\mathbb E\langle\eta,M\eta\rangle}\;,
+                                                                    \tag{575}
+$$
+така че неравенството е строго, освен ако $K\varphi_0=0$ почти сигурно.
+
+**Доказателство.** Постоянното завъртане действа върху $a_e$ като въртене в $\mathbb R^3$, следователно $\mathbb Ea_e=0$ и $\mathbb EM=w(-\Delta)$. Използваме
+$$
+ \langle\psi,M^{-1}\psi\rangle=\sup_\varphi\big(2\langle\psi,\varphi\rangle-\langle\varphi,M\varphi\rangle\big)\;.
+$$
+Средното на супремума е поне супремумът на средните $2\langle\psi,\varphi\rangle-w\langle\varphi,-\Delta\varphi\rangle$, който е дясната страна. За второто неравенство $\mathbb E\|X\|^2\ge\|\mathbb EX\|^2$, а $\mathbb EM^{-1}$ комутира с транслациите и с въртенията на цвета. Той е умножение по число $G(k)\ge\frac1{w\hat k^2}$ за всеки импулс. За (575) вземаме $\varphi=\varphi_0-\epsilon\eta$. Понеже $\mathbb E\eta=0$, печалбата е $2\epsilon\,\mathbb E\langle\eta,K\varphi_0\rangle-\epsilon^2\mathbb E\langle\eta,M\eta\rangle$, и избираме най-доброто $\epsilon$. Накрая $w>0$, защото минимумът е строго под средното по случайни калибровки, за което $w=0$.
+
+**Какво означава.** При абелева некомпактна група $M=-\Delta$ не е случаен и (574) е равенство. При $SU(2)$ всяка флуктуация на полето усилва $M^{-1}$ и никоя не го отслабва в средното. Използвани са само три факта, всички от калибровъчната симетрия: минимумът по орбитата дава $M\ge0$, глобалното завъртане дава $\mathbb Ea=0$, а комутаторът прави $M$ случаен. Няма разлагане нито по $b$, нито по $\frac1b$.
+
+**Връзка с бягането (евристика).** В Кулонова калибровка силата между цветни заряди идва от закона на Гаус и е $M^{-1}(-\Delta)M^{-1}$ с $D=3$. По второто неравенство в (574) тя е усилена спрямо Кулоновата при всяко $b$. Това е антиекранирането. Срещу него действа екранирането от напречните глуони, което във втори ред по заряда винаги има обратен знак. В еднопримковото приближение двете са в отношение $12$ към $1$ и разликата е познатото $11$. Това е известен резултат за Кулоновата калибровка. Изводът му от точната дефиниция е в (582) и (583).
+
+**Кандидат за неравенството.** При всяко удвояване на мащаба
+$$
+ \text{прирастът на екранирането}\;\le\;\theta\cdot\text{прирастът на антиекранирането}\;,\qquad\theta<1\;.
+                                                                    \tag{576}
+$$
+- *Запасът е голям.* При слаба връзка $\theta\approx\frac1{12}$, така че оценка, която губи постоянен множител, може да стигне. В (571) двата члена се съкращаваха с експоненциална точност и това беше изключено.
+- *$U(1)$.* Няма антиекраниране и (576) не дава нищо, както трябва.
+- *Материя.* При $SU(2)$ с $N_f$ фундаментални фермиона еднопримковото отношение е $\frac{1+N_f}{12}$. То стига единица при $N_f=11$, където асимптотичната свобода изчезва. Неравенството следователно използва липсата на материя, което примерът на Banks и Zaks изисква.
+
+**Какво липсва.**
+1. Точна дефиниция на двата прираста върху решетката и доказателство на (576). Екранирането включва енергиите на възбудените състояния в знаменател.
+2. Преход от (576) към (60). Усилената Кулонова сила е необходима за затваряне на цвета, но не е известно да е достатъчна за маса.
+3. Самото (574) не стига: то важи за всеки калибровъчно инвариантен закон, и при наличие на материя.
+
+**Състояние.** (573)–(575) са доказани, без рецензия. Усилването на $M^{-1}$ е познато качествено от работите на Грибов и Цванцигер. Не сме проверили дали точно това неравенство е публикувано. (576) е кандидат, а не теорема.
+
+#### Точна дефиниция на екранирането
+
+За (576) трябват точни величини. Използваме същата калибровка $g(U)$. Предполагаме, че за почти всяко $U$ минимумът е единствен до постоянно завъртане и неизроден. Това не е доказано. За (574) то не беше нужно.
+
+**Формата на заряда.** Нека $\rho\colon\mathbb Z_L^D\to\mathbb R^3$ има сума нула. Когато $U$ се мени в посока $X$, тоест $U_e\mapsto U_e(1+\epsilon X_e)$, калибровката се мени с $g\mapsto(1+\epsilon\omega)g$. Нека $\alpha_\rho(X)=\langle\rho,\omega\rangle$. С $Y_e=\operatorname{Ad}(g_y)X_e$ и $v_e=(M^{-1}\rho)_x-(M^{-1}\rho)_y$ за $e=(x,y)$
+$$
+ \alpha_\rho(X)=-\sum_ev_e\cdot(c_eY_e+a_e\times Y_e)\;,\qquad |\alpha_\rho|^2=\sum_e\big(|v_e|^2-(a_e\cdot v_e)^2\big)\;.
+                                                                    \tag{577}
+$$
+**Доказателство.** Вариацията на $a_e$ е $\delta a_e=c_eY_e+a_e\times Y_e$. Условието за минимум дава $\langle\omega',M\omega\rangle=-\sum_e(\omega'_x-\omega'_y)\cdot\delta a_e$ за всяко $\omega'$. Вземаме $\omega'=M^{-1}\rho$. За нормата използваме $c_e^2+|a_e|^2=1$.
+
+**Дефиниция.** Нека $\mu$ е законът на $U$ и $f$ описва гладките инвариантни функции. Полагаме
+$$
+ \mathcal A(\rho)=\mathbb E|\alpha_\rho|^2\;,\qquad \Gamma(\rho)=\inf_f\mathbb E|\alpha_\rho-df|^2\;,\qquad \mathcal S(\rho)=\mathcal A(\rho)-\Gamma(\rho)\;.
+                                                                    \tag{578}
+$$
+$\mathcal A$ е енергията на полето, което калибровката закача за зарядите. Инвариантната функция $f$ е облакът от глуони, който го намалява, така че $\mathcal S$ е екранирането. Ако $\mathcal A(\rho)<\infty$ и $P$ е проекторът върху затворената обвивка на диференциалите $df$, то
+$$
+ \mathcal S(\rho)=\mathbb E|P\alpha_\rho|^2\;,\qquad 0\le\mathcal S(\rho)\le\mathcal A(\rho)\;,\qquad
+ \Gamma(\rho)=\sup_Z\frac{\big(\mathbb E\,\alpha_\rho(Z)\big)^2}{\mathbb E|Z|^2}\;,
+                                                                    \tag{579}
+$$
+където $Z\ne0$ са векторните полета с $\mathbb E\,df(Z)=0$ за всяка инвариантна $f$. Това е теоремата за проекцията в $L^2$.
+
+**Какво дава това.**
+- *Общото екраниране не надвишава общото антиекраниране, при всяко $b$.* За целите величини (576) с $\theta=1$ е просто теоремата на Питагор. Отворен е строгият вариант за прирастите.
+- *Няма енергийни знаменатели.* Границите отгоре за $\Gamma$ идват от избор на $f$, а отдолу от избор на $Z$. Първата липса след (576) е запълнена при горното предположение.
+- *$U(1)$.* При некомпактна абелева група $\alpha_\rho$ е постоянна и сочи по калибровъчните посоки. Тогава $\mathcal S=0$ и $\Gamma(\rho)=\langle\rho,(-\Delta)^{-1}\rho\rangle$.
+
+**Долна граница.** Нека $s=\frac13\mathbb E(4c_e^2-1)$. При всяко $b$ и $L$
+$$
+ \Gamma(\rho)\ge\big\langle\rho,\big(s(-\Delta)+2D(1-s)\big)^{-1}\rho\big\rangle\;.
+                                                                    \tag{580}
+$$
+**Доказателство.** Нека $Z$ е калибровъчната посока с параметър $\operatorname{Ad}(g)^{-1}\zeta$, където $\zeta$ не зависи от $U$. Тогава $df(Z)=0$ и $|\alpha_\rho(Z)|=|\langle\rho,\zeta\rangle|$, защото калибровката $g$ се мени заедно с полето. Освен това $|Z|^2=\sum_e|\zeta_x-\operatorname{Ad}(g_xU_eg_y^{-1})\zeta_y|^2$. По глобалното завъртане $\mathbb E\operatorname{Ad}(g_xU_eg_y^{-1})=s$, а следата на $\operatorname{Ad}$ е $4c_e^2-1$. Затова $\mathbb E|Z|^2=\langle\zeta,(s(-\Delta)+2D(1-s))\zeta\rangle$. Максимизираме по $\zeta$ в (579).
+
+Тази граница е от вида на Юкава: при $s<1$ тя не расте на големи разстояния. Използва само калибровъчните посоки. Антиекранирането е в останалата част на $\alpha_\rho$. Тя не може да се премахне с $f$, защото $\omega$ удовлетворява уравнението на Маурер и Картан и $d\alpha_\rho$ съдържа комутатора $\rho\cdot[\omega,\omega]$. При абелева група този член е нула.
+
+**Точният кандидат.** Нека $\rho_k$ е нормирана плоска вълна с импулс $k$ и $q(k)=\hat k^2\,\Gamma(\rho_k)$. За $U(1)$ имаме $q=1$ при всяко $k$. Предполагаме, че има $\kappa>0$ и $u_*$, такива че докато $q(k)\le u_*b$, при $D=3$ и закона на едно сечение
+$$
+ \frac1{q(k)}-\frac1{q(k/2)}\ge\frac\kappa b\;.
+                                                                    \tag{581}
+$$
+Това е (539) за връзка, дефинирана чрез калибровъчните орбити. По (579) долна граница за $q(k/2)$ иска само едно пробно поле $Z$, а горна граница за $q(k)$ само една пробна функция $f$.
+
+**Какво липсва.** Пробно поле $Z$ извън калибровъчните посоки, което улавя члена $\rho\cdot[\omega,\omega]$ при всяко $b$, и преходът от (581) към (60). Еднопримковата стойност на $\kappa$ е в (584).
+
+**Състояние.** (577) и (579) са доказани при предположението за минимума, (580) също. Без рецензия. (581) е отворено.
+
+#### Проверка: дефиницията дава $12-1=11$
+
+Проверяваме дали (578) улавя асимптотичната свобода с правилния коефициент. Сметката е в непрекъснатата форма при $D=3$, до първия ред по $g^2=\frac4b$, и следи само логаритъма. Тя проверява дефиницията и не участва в доказателство при произволно $b$.
+
+**Означения.** Нека $A=2a$, така че $D=\partial+A\times$. При голямо $b$ законът на едно сечение е гаусов с $\langle A_iA_j\rangle(q)=G(q)P_{ij}(q)$, $G(q)=\frac{g^2}{2|q|}$, където $P$ е напречният проектор. Нека $C_A=2$ и $K_0=-\partial^2$.
+
+**Антиекраниране.** От (577) в този ред $\mathcal A(\rho)=\mathbb E\langle\rho,M^{-1}K_0M^{-1}\rho\rangle$ с $M=K_0-V$, където $V$ е членът с комутатора. Развиваме до $V^2$. Членът $M^{-1}K_0M^{-1}$ дава $3K_0^{-1}VK_0^{-1}VK_0^{-1}$, така че
+$$
+ k^2\mathcal A(\rho_k)=1+3\,C_Ag^2\int\frac{d^3q}{(2\pi)^3}\,\frac{1-(\hat k\cdot\hat q)^2}{2|q|\,|k-q|^2}
+ =1+\frac{12\,C_Ag^2}{24\pi^2}\log\frac\Lambda k+O(g^2)\;.
+                                                                    \tag{582}
+$$
+
+**Екраниране.** В (578) вземаме $f=\frac12\langle A,CA\rangle$ със симетрично $C$, линейно по $\rho$. Нека $\theta=K_0^{-1}\rho$. Диференциалът на $f$ в напречна посока е ортогонален на члена от първи ред в $\alpha_\rho$. Калибровъчната инвариантност дава на $df$ и надлъжна част от втори ред. Спрегната с водещия член на $\alpha_\rho$, тя е $\langle CA,A\times\theta\rangle$. За всяка двойка моди с импулси $q,q'$, $q'=k-q$, остава да се минимизира
+$$
+ \tfrac12C^2\,(G+G')-C\,\Theta\,(G-G')\;,
+$$
+където $\Theta$ е матрицата на $\theta\times$. Минимумът е $-\frac12\Theta^2\frac{(G-G')^2}{G+G'}$ и
+$$
+ k^2\mathcal S(\rho_k)=\frac{C_Ag^2}{4k^2}\int\frac{d^3q}{(2\pi)^3}\,\big(1+(\hat q\cdot\hat q')^2\big)\frac{(|q|-|q'|)^2}{|q||q'|(|q|+|q'|)}
+ =\frac{C_Ag^2}{24\pi^2}\log\frac\Lambda k+O(g^2)\;.
+                                                                    \tag{583}
+$$
+При $|q|\gg k$ имаме $(|q|-|q'|)^2\approx(k\cdot\hat q)^2$. Това дава коефициентите $12$ и $1$. Числена квадратура на двата интеграла ги потвърждава.
+
+**Резултат.** За $q(k)=k^2\Gamma(\rho_k)$ при слаба връзка
+$$
+ q(k)=1+\frac{11}{3\pi^2b}\log\frac\Lambda k+\dots\;,\qquad \kappa\to\frac{11\log2}{3\pi^2}\approx0.258\;.
+                                                                    \tag{584}
+$$
+Следователно (581) е асимптотичната свобода с точния коефициент, а $\theta$ в (576) започва от $\frac1{12}$.
+
+**Откъде идва малкото число.** Екранирането е пропорционално на $(G-G')^2$. Ако $\theta$ е постоянно, $A\times\theta$ е глобално завъртане на цвета и не променя никоя инвариантна $f$. Екранирането следователно вижда само изменението на $\theta$, а антиекранирането вижда цялото $M^{-1}$. Това обяснение е калибровъчно и не зависи от големината на $b$, но самото число $\frac1{12}$ е само за слаба връзка.
+
+**Опит за пробно поле.** Ако в доказателството на (580) параметърът $\zeta$ зависи от $U$, най-доброто калибровъчно поле дава $\Gamma(\rho)\ge\mathbb E\langle\rho,N^{-1}\rho\rangle$, където $N$ е ковариантният лапласиан в минималната калибровка. Това е по-добро от (580), но не стига. В първия ред по $g^2$ то съдържа отрицателен член от ред $g^2\Lambda^2/k^2$ спрямо водещия, защото губи съкращаването с $\theta=\text{const}$. Пробно поле, построено от комутатора, трябва да пази това съкращаване. Такова поле при произволно $b$ не намерихме.
+
+**Състояние.** (582)–(584) са еднопримкова сметка с водещ логаритъм, а не строга оценка върху решетката. Растежът (581) при произволно $b$ и преходът към (60) остават отворени.
+
+#### Горна граница за екранирането и защо растежът на заряда не стига за маса
+
+Опитваме да ограничим $\mathcal S$ при всяко $b$ с величина, в която еднаквото завъртане на цвета отпада от самото начало. После проверяваме дали (581) може да влече (60).
+
+**Точен източник.** Нека $\mathcal L=\Delta+\nabla W\cdot\nabla$ е операторът на закона $\mu\propto e^W$. При предположението за минимума и достатъчна гладкост на $g$
+$$
+ \mathcal S(\rho)=\big\langle j_\rho,(-\mathcal L)^{-1}j_\rho\big\rangle_\mu\;,\qquad j_\rho=\sum_x\rho_x\cdot\operatorname{Im}\big((\mathcal Lg_x)\,g_x^{-1}\big)\;.
+                                                                    \tag{585}
+$$
+**Доказателство.** Нека $\omega_i=(X_ig)g^{-1}$ за единичните полета $X_i$. Понеже $\omega_i$ е чисто имагинерен, $\omega_i^2$ е реално число, и имагинерната част на $(\mathcal Lg)g^{-1}$ е $\sum_i(X_i\omega_i+(X_iW)\omega_i)$. Това е дивергенцията на $\omega$ спрямо $\mu$. Следователно $\mathbb E\,df(\alpha_\rho^\sharp)=-\mathbb E[f\,j_\rho]$, а нормата на проекцията $P\alpha_\rho$ е дясната страна.
+
+Източникът на екранирането е дрейфът на калибровката под динамиката. Калибровката $g$ е определена до постоянно завъртане, но при $\sum\rho=0$ малка промяна на това завъртане не променя $\alpha_\rho$. Затова $j_\rho$ усеща само разликите между точките.
+
+**Какво не се получи.** Прилагането на Коши–Шварц директно към $\alpha_\rho$ с добавена произволна калибровъчна посока дава само
+$$
+ \mathcal S(\rho)\le\mathcal A(\rho)-\mathbb E\langle\rho,N^{-1}\rho\rangle\;,
+                                                                    \tag{586}
+$$
+което е същата граница като пробното поле след (584). По-добра граница иска оценка на $(-\mathcal L)^{-1}$ върху $j_\rho$, тоест на скоростта, с която дрейфът на калибровката се забравя. На малки разстояния това е възможно при слаба връзка. На мащаба $\xi$ то е отново въпрос за бавните инвариантни функции.
+
+**Влече ли (581) условието (60)?** Не и само по себе си. Доводът е евристичен и използва (479).
+- Разглеждаме $\mathbb Z_N\times\mathbb Z_L^3$ с фиксирано $N$ и $b\ge b_1(N)$. До мащаб $N$ зарядът расте както в (584). Отвъд него теорията е тримерна с връзка $g^2/N$ и расте още по-бързо, като $\frac{g^2}{Nk}$. Очакваме (581) да е изпълнено до $q$ от ред $b$.
+- В същата кутия центърът е нарушен. По (479) $\gamma_{N,L}\le\frac{2N}{L^3}$, има две почти изродени състояния и аналогът на (60) не е изпълнен.
+
+Растежът на заряда следователно не вижда центъра. Това е естествено: при слаба връзка формата $\alpha_\rho$ и операторът $M$ зависят от алгебрата на $SU(2)$, а не от това дали групата съдържа $-1$.
+
+**Извод.** Доказателство по този път има нужда от две независими съставки:
+1. *Локална:* знакът на бягането, (581). Тя идва от калибровъчните орбити и различава $SU(2)$ от $U(1)$.
+2. *Глобална:* центърът да не е нарушен в кутия, на чийто мащаб зарядът е станал от ред единица. Тя различава куба от кутията с къса страна.
+
+Първата не замества втората. Дори двете заедно не са доказано достатъчни. Когато зарядът стигне ред единица, (60) остава твърдение за цялото ефективно действие, както е отбелязано след (539).
+
+**Състояние.** (585) и (586) са доказани при предположенията от (577), без рецензия. Доводът за (581) и (60) е евристика. Той не опровергава (581), а извода „(581) влече маса“ без допълнително условие.
+
+#### Втората съставка: цената на център-вихър
+
+**Означения.** Нека $Z^-$ е статистическата сума с усукване в равнината $(1,2)$: знакът на $b$ е обърнат за $L_3L_4$-те плакета в тази равнина с фиксирани $x_1,x_2$. Нека $F=-\log\frac{Z^-}Z$ е цената на вихъра. По положителност на трансферния оператор $F\ge0$. За удвояване на страната $l$ нека $\Phi(l)=\log\frac{Z(l)^2}{Z(2l)}$ и $\Phi^-(l)=\log\frac{Z^-(l)^2}{Z^-(2l)}$.
+
+**Точно равенство.** При удвояване на страна $l=L_3$, успоредна на вихъра,
+$$
+ F(2l)-2F(l)=\Phi^-(l)-\Phi(l)\;.
+                                                                    \tag{587}
+$$
+То следва направо от дефинициите. Значи $F(2L_3)\le2F(L_3)$ точно когато усуканата кутия има не по-голяма ентропия на Rényi от неусуканата.
+
+**Две неравенства, които заедно дават правилния знак.** Да допуснем за всички форми, през които минаваме,
+$$
+ F(2L_3)\le2F(L_3)\;,\qquad F(2L_1)\le\tfrac12F(L_1)\;,
+                                                                    \tag{588}
+$$
+и същото за $L_4$ и $L_2$. Тогава при удвояване на целия куб $F(2L)\le2\cdot2\cdot\frac12\cdot\frac12\,F(L)=F(L)$. За класическото абелево поле $F=\frac{\pi^2b}2\cdot\frac{L_3L_4}{L_1L_2}$ и и двете са равенства. Мащабната инвариантност на четиримерното действие е точно това съкращаване.
+
+**Горна граница от изпъкналост.** Нека $\Psi$ е гладка взаимно еднозначна смяна на променливите с якобиан $J_\Psi$ спрямо мярката на Хаар, а $S^-$ е усуканото действие. От неравенството на Йенсен
+$$
+ F\le-\mathbb E_b\big[b\,(S^-\circ\Psi-S)+\log J_\Psi\big]\;.
+                                                                    \tag{589}
+$$
+Изпъкналостта действа в нужната посока: всяка пробна деформация дава граница отгоре за цената на вихъра. Но пробна деформация, която не зависи от полето, не стига. По осредняването, използвано в (567), за $U_e\mapsto U_ee^{\eta_en}$ с фиксирана посока $n$ средното на $s_p$ става $u\cos\eta_a\cos(\eta_b-\eta_c)\cos\eta_d$. Отделните $\eta_e$ са от ред $\frac\pi L$ и границата е от ред $bL^2$ вместо $b$. Деформацията трябва да следва калибровката. Това е същото препятствие като при пробното поле след (584).
+
+**Къде спира това.** Второто неравенство в (588) не следва от положителност при отражение. В кутията от (479) с къса страна $L_2=N$ центърът е нарушен и вихърът се събира в стена с фиксирана дебелина (евристика). Тогава $F$ е от ред $L_3L_4$ и не намалява с $L_1$. За куба то казва, че вихърът може да се разстеле. Доказателство на това при връзка от ред единица нямаме. Дори $F\to0$ в куба дава само закон за площта, а не (60).
+
+**Състояние.** (587) и (589) са доказани, без рецензия. (588) е отворено. С това и двете съставки след (586) са сведени до точни неравенства, (581) и (588), но нито едното не е доказано. За (581) имаме само еднопримковата сметка (584), а за (588) само класическото равенство.

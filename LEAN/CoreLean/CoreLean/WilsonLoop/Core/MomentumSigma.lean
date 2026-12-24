@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+module
+
+public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+@[expose] public section
 
 /-!
 # The symbols `σ_{μν}` at small momenta

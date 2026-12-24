@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+module
+
+public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+
+@[expose] public section
 
 /-!
 # The last test of the box and the factors of the operation

@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
-import CoreLean.WilsonLoop.Core.PolarisationFourier
-import CoreLean.WilsonLoop.Lattice.SitePeriodic
-import Mathlib.Algebra.Group.ForwardDiff
+module
+
+public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+public import CoreLean.WilsonLoop.Core.PolarisationFourier
+public import CoreLean.WilsonLoop.Lattice.SitePeriodic
+public import Mathlib.Algebra.Group.ForwardDiff
+
+@[expose] public section
 
 /-!
 # The curvature of the fields on the bonds of the torus, and the closed fields

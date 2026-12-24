@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BoxWeight
-import CoreLean.WilsonLoop.Core.FreeDataRegion
-import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
-import CoreLean.WilsonLoop.Core.MinimiserSetting
+module
+
+public import CoreLean.WilsonLoop.Core.BoxWeight
+public import CoreLean.WilsonLoop.Core.FreeDataRegion
+public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+
+@[expose] public section
 
 /-!
 # The background and the measures of the box of a small and old component

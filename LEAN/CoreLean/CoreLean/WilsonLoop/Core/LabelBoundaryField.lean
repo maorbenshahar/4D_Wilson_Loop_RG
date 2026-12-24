@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BoundaryField
-import CoreLean.WilsonLoop.Core.CubeSystemSides
-import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryField
+public import CoreLean.WilsonLoop.Core.CubeSystemSides
+public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+
+@[expose] public section
 
 /-!
 # The boundary fields of a label and of a formation — `def:boundary-field`, `def:other-terms`(ii)

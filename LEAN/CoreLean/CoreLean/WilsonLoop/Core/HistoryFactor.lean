@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.CarriedStep
+module
+
+public import CoreLean.WilsonLoop.Core.CarriedStep
+
+@[expose] public section
 
 /-!
 # The factor of a history — `exp(c A(φ_n, U_n))` times the function under the operation

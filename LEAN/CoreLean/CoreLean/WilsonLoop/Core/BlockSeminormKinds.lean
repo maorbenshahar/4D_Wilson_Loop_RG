@@ -1,11 +1,15 @@
-import CoreLean.DW2a
-import CoreLean.KindSeminorm
-import CoreLean.KindsBlockNorm
-import CoreLean.LocalUnitsIIIFamily
-import CoreLean.WilsonLoop.Core.BlockNormParts
-import CoreLean.WilsonLoop.Core.BlockSeminorm
-import CoreLean.WilsonLoop.Core.DeterminingSet
-import CoreLean.WilsonLoop.Core.StepData
+module
+
+public import CoreLean.DW2a
+public import CoreLean.KindSeminorm
+public import CoreLean.KindsBlockNorm
+public import CoreLean.LocalUnitsIIIFamily
+public import CoreLean.WilsonLoop.Core.BlockNormParts
+public import CoreLean.WilsonLoop.Core.BlockSeminorm
+public import CoreLean.WilsonLoop.Core.DeterminingSet
+public import CoreLean.WilsonLoop.Core.StepData
+
+@[expose] public section
 
 /-!
 # The block norms of the sources, the fields and the data — `def:block-bounds`

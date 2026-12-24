@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlochLevelZero
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+module
+
+public import CoreLean.WilsonLoop.Core.BlochLevelZero
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+
+@[expose] public section
 
 /-!
 # The Feynman and ghost operators of the cosets

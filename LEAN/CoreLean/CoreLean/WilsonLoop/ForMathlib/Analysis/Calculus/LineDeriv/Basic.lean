@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
+module
+
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+
+@[expose] public section
 
 /-!
 # Line derivatives: affine lines and Lipschitz bounds along a line

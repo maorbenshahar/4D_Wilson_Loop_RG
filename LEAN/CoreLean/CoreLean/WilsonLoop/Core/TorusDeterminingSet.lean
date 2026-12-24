@@ -1,6 +1,10 @@
-import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.DeterminingSetBridge
-import CoreLean.WilsonLoop.Core.FullSeqLayers
+module
+
+public import CoreLean.ZoneFull
+public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
+public import CoreLean.WilsonLoop.Core.FullSeqLayers
+
+@[expose] public section
 
 /-!
 # The determining set of the torus sequence

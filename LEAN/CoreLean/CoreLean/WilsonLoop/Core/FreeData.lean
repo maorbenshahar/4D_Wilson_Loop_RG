@@ -1,12 +1,16 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiser
-import CoreLean.WilsonLoop.Core.BoxEntryGauge
-import CoreLean.WilsonLoop.Core.BoxPoincare
-import CoreLean.WilsonLoop.Core.DataActionGradient
-import CoreLean.WilsonLoop.Core.DataActionSupport
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.SmallOldComponents
-import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
-import CoreLean.WilsonLoop.Lattice.FieldVariation
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.BoxEntryGauge
+public import CoreLean.WilsonLoop.Core.BoxPoincare
+public import CoreLean.WilsonLoop.Core.DataActionGradient
+public import CoreLean.WilsonLoop.Core.DataActionSupport
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.SmallOldComponents
+public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
+public import CoreLean.WilsonLoop.Lattice.FieldVariation
+
+@[expose] public section
 
 /-!
 # The minimiser with free data

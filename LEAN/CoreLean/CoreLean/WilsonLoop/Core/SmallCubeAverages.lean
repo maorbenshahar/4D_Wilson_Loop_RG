@@ -1,5 +1,9 @@
-import CoreLean.UnitLocalFieldProof
-import CoreLean.WilsonLoop.Core.BlockClosedAverages
+module
+
+public import CoreLean.UnitLocalFieldProof
+public import CoreLean.WilsonLoop.Core.BlockClosedAverages
+
+@[expose] public section
 
 /-!
 # The averages of a configuration small on a cube take the first branch
