@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 import CoreLean.WilsonLoop.Core.CarriedRIntegrals
 import CoreLean.WilsonLoop.Core.ROperationTestBound
 import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -300,6 +301,10 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∀ σ ∈ 𝔇.stepData (S.historyDensity 𝔇 β x n hn.le) hn, ∀ i,
       (σ.componentForm i).IsStepGaugeInvariant 𝔇.c hn := by
+  -- The factors of the operation `𝐑` in the terms of the run: the averaged density of the boxes and
+  -- the factors `φ_Λ` are invariant.
+  have _ := @Label.rBoxDensity_gauge
+  have _ := @Label.IsSmallOld.boxFactor_gauge_of_minimiserSetting
   sorry
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/

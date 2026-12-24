@@ -23,8 +23,9 @@ of the stages, and states (i) and (iii).
   and covariance (`DomainSeq.MinimiserUniquenessHyp`) on the localised sequences of all stages.
 * `CoreLean.WilsonLoop.Label.BoxHalfMinimal`: the same on the sequence localised to
   `Y_h = W_h^{∼3}` of `def:box-fluctuation`(v).  Not needed for (iii), which holds by locality
-  (`Core/BoxStageInvariance.lean`); kept for `prop:last-tests` and `lem:two-minimisers`, where
-  `U_{h,1/2}` must be the minimal configuration.
+  (`Core/BoxStageInvariance.lean`); used for the invariance of `f_{h,1/2}` under all gauge
+  transformations (`Core/BoxFactorCovariance.lean`), and for `prop:last-tests` and
+  `lem:two-minimisers`, where `U_{h,1/2}` must be the minimal configuration.
 * `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.stageSupport`: `X` as a support of the
   localised sequences of the stages.
 
@@ -87,7 +88,8 @@ of the stages, and states (i) and (iii).
   cubes which the localised sequences read (`HistoryTests.MinimiserSetting.stageSupport`).
   `MinimiserConstants.IsMinimalOrbit.minimiserHyp` then gives the full `DomainSeq.MinimiserHyp`
   on each sequence. `HistoryTests.MinimiserSetting.stagesMinimal` projects the hypotheses for
-  uniqueness and covariance. `BoxHalfMinimal` is not derived.
+  uniqueness and covariance, and `HistoryTests.MinimiserSetting.boxHalfMinimal` gives those on the
+  sequence of the box.
 * The statements hold for all `j < n`, although `lem:stage-invariance` is stated for `h ≤ j < n`;
   the statements which rest on (i) are for `j ≥ h + l ≥ h` only.  For `j < h` the group acts
   trivially (`stageBlockGauge_eq_one_of_lt_oldOrder`: `D_j = ∅`).
@@ -679,6 +681,19 @@ theorem stagesMinimal {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) : hX.StagesMinimal hL 𝔫 K.B₃ :=
   fun m ↦ (hS.minimiserHyp_stageLocalSeq hX hL m).toMinimiserUniquenessHyp
+
+/-- **The test setting gives the uniqueness and covariance hypotheses for the sequence of the box**
+(Core, `def:box-fluctuation`(v), `thm:minimiser`, `thm:support`), with the number `B₃` of the
+theorem: `Y_h = W_h^{∼3}`, a union of cubes of `𝗋_{h+1}`, is a support of the sequence localised to
+it (`MinimiserSetting.minimiserHyp_localisedSeq`). -/
+theorem boxHalfMinimal {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X) :
+    ℓ.BoxHalfMinimal P X 𝔫 K.B₃ :=
+  have hg : 𝔫.cubeTest.eMc + 1 ≤ C.eM := (Nat.le_succ _).trans 𝔫.eMc_add_two_le
+  (hS.minimiserHyp_localisedSeq hS.eMc_eq.ge hS.cubeTest_M₁_pos
+    (hg := hg.trans (C.eM_le_mT.trans (Nat.le_add_right ..)))
+    (((Label.isUnion_oldNbhd hX.oldOrder_lt 3).of_dvd (C.pi_side_dvd_r _)).of_dvd
+      (Scales.grid_side_dvd _ _ (hg.trans (Nat.le_add_right ..))))).toMinimiserUniquenessHyp
 
 end HistoryTests.MinimiserSetting
 
