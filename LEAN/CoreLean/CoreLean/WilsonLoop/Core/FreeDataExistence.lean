@@ -72,6 +72,9 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   -- The variation of the field is a variation of the data on the layers, to which it applies.
   have _ := @retainedBackgroundMovedData_straightRows
+  -- The numbers of thm:support and lem:data-action, and the thresholds on K which they give.
+  have _ := @RetainedVariational.exists_supportNumbers
+  have _ := @SupportNumbers.thresholds
   -- The top-layer expansion of lem:data-action(iii) gives the bracket in lem:free-hessian.
   have _ := @RetainedVariational.dataAction_top_layer
   -- Its cutoff `a^v_0` is at least that of `K`, with the same minimisers.

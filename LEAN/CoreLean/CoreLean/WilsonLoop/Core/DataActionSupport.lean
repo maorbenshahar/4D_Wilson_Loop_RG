@@ -6,6 +6,7 @@ public import CoreLean.RetainedLandauOperatorsMovedPlaquettes
 public import CoreLean.RetainedSupportComplete
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.DataActionFixedChart
+public import CoreLean.WilsonLoop.Core.SupportNumbers
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
@@ -25,7 +26,8 @@ public import CoreLean.WilsonLoop.GaugeGroup.Connected
   its grid.
 * `exists_supported_dataActionSlices`: the uniform choice of constants and charts in
   `thm:support`, with these slices.
-* `dataAction_all_layers`, `dataAction_top_layer`: Core `lem:data-action`(iii) on the supports.
+* `exists_supportNumbers`: numbers with `thm:support` and Core `lem:data-action` on the supports
+  (`WilsonLoop.SupportNumbers`); `dataAction_top_layer`: (iii) at the top layer.
 
 ## Implementation notes
 
@@ -426,38 +428,42 @@ theorem exists_supported_dataActionSlices (hG : G.LieInput) {L : ℕ} (hL : 3 �
   exact ⟨m₁, R₁, R₂, ρ, cBox, BBox, aV0, aV1, B₃, Cd, Cd', δMax, Ccf, (le_max_left _ _).trans hm,
     hm₂, hR₁, hR₁₂, hgeom, haV0, haV1, hB₃, hallow, h, hCd, hCd', hchart⟩
 
-/-- Core `lem:data-action` with `eq:data-expansion` on every layer, on a grid above a given
-`mMin`. We exclude variations in the exterior endpoint blocks of `eq:block-mean-factor`, which
+/-- **There are numbers of the variational problem on a support** (Core `thm:support`,
+`lem:data-action` with `eq:data-expansion` on every layer), on a grid above a given `mMin`. We
+exclude variations in the exterior endpoint blocks of `eq:block-mean-factor`, which
 could otherwise change the constraint on the next layer (`constraintField_next_layer_ne_zero`).
 With the operator grid fixed, the cutoff can absorb `(M_c + 1) α ≤ a₅`. -/
-theorem dataAction_all_layers (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) (mMin : ℕ) :
-    ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ : ℝ),
-      mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
-      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 2 * B₃ * aV1 ≤ aV0 ∧
-      RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ (3 / 4) ∧
-      DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ (3 / 4) (DataActionExpansionOn hG R₁) := by
-  obtain ⟨m, R₁, R₂, ρ, c, B, a₀, a₁, B₃, Cd, Cd', δMax, Ccf, hm, hm₂, h₁, h₂, h₃,
+theorem exists_supportNumbers (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) (mMin : ℕ) :
+    ∃ s : WilsonLoop.SupportNumbers hG L, mMin ≤ s.m₁ := by
+  obtain ⟨m₁, R₁, R₂, ρ, cBox, BBox, aV0, aV1, B₃, Cd, Cd', δMax, Ccf, hm, hm₂, h₁, h₂, h₃,
     ha₀, ha₁, hb, hsmall, h, hd, hd', hclosed⟩ := exists_supported_dataActionSlices hG hL mMin
-  refine ⟨m, R₁, R₂, ρ, c, B, a₀, a₁, B₃, hm, hm₂, h₁, h₂, h₃, ha₀, ha₁, hb, hsmall, h, ?_⟩
+  refine ⟨{ m₁, R₁, R₂, ρ, cBox, BBox, aV0, aV1, B₃
+            two_le_m₁ := hm₂
+            twentyOne_mul_le_R₁ := h₁
+            R₁_le_R₂ := h₂
+            collar_le_R₂ := h₃
+            aV0_pos := ha₀
+            aV1_pos := ha₁
+            one_le_B₃ := hb
+            two_mul_B₃_mul_aV1_le := hsmall
+            variationalProblem := h
+            dataAction := ?_ }, hm⟩
   apply h.exists_dataAction_of_closedChart (by omega) (by omega) (zero_le_one.trans hb)
     (Ccf := Ccf) (δMax := δMax) hd hd'
   unfold RetainedSupportMovedClosedChartAtScales at hclosed ⊢
   gconvert hclosed
   exact this.expansionOn R₁
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
 /-- At the top layer the block condition drops out, as in Core `lem:free-hessian`. -/
-theorem dataAction_top_layer (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) (mMin : ℕ) :
-    ∃ (m₁ R₁ R₂ : ℕ) (ρ cBox BBox aV0 aV1 B₃ : ℝ),
-      mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * L ≤ R₁ ∧ R₁ ≤ R₂ ∧ L * (20 + 5 * R₁) + 6 ≤ R₂ ∧
-      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 2 * B₃ * aV1 ≤ aV0 ∧
-      RetainedVariationalProblemOnSupportAt hG L m₁ R₁ R₂ ρ cBox BBox aV0 aV1 B₃ (3 / 4) ∧
-      DataActionOnSupports hG L m₁ R₁ R₂ aV0 B₃ (3 / 4) fun Ccf T Ω U V D F r ↦
-        RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V D F r ∧
-        ∀ (Z : Set (Tor (ellT T.L T.mT))) (hΩ : T.IsWide Ω), Ω = retainedSupportInner T T.mM R₁ Z →
-        ∀ δ, IsDataActionDirection (S := T) G Ω T.k δ →
-          HasDataActionExpansion hG (T.ef ⁻¹' Z) Ω U
-            (retainedSupportMovedForm hG (T.ef ⁻¹' Z) Ω hΩ U V D F) T.k δ := by
-  have hall := dataAction_all_layers hG hL mMin
+theorem dataAction_top_layer {L : ℕ} (s : WilsonLoop.SupportNumbers hG L) :
+    DataActionOnSupports hG L s.m₁ s.R₁ s.R₂ s.aV0 s.B₃ (3 / 4) fun Ccf T Ω U V D F r ↦
+      RetainedSupportInnerPrincipalReconstruction hG Ccf T Ω U V D F r ∧
+      ∀ (Z : Set (Tor (ellT T.L T.mT))) (hΩ : T.IsWide Ω), Ω = retainedSupportInner T T.mM s.R₁ Z →
+      ∀ δ, IsDataActionDirection (S := T) G Ω T.k δ →
+        HasDataActionExpansion hG (T.ef ⁻¹' Z) Ω U
+          (retainedSupportMovedForm hG (T.ef ⁻¹' Z) Ω hΩ U V D F) T.k δ := by
+  have hall := s.dataAction
   unfold DataActionOnSupports at hall ⊢
   gconvert hall
   exact ⟨this.1, fun Z hw he δ hδ ↦
