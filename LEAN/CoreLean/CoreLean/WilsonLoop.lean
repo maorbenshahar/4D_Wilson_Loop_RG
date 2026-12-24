@@ -518,6 +518,7 @@ public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.FormPullbackL2
 public import CoreLean.WilsonLoop.Core.FreeData
 public import CoreLean.WilsonLoop.Core.FreeDataAction
+public import CoreLean.WilsonLoop.Core.FreeDataCriticalPoint
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeDataExistence
 public import CoreLean.WilsonLoop.Core.FreeDataGradient
@@ -2191,6 +2192,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieL2Reindex
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2Transpose
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 public import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
+public import CoreLean.WilsonLoop.GaugeGroup.LieProductVariation
 public import CoreLean.WilsonLoop.GaugeGroup.LieScalar
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceAnalytic

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.DataActionGradient
 public import CoreLean.WilsonLoop.Core.DataActionSupport
 public import CoreLean.WilsonLoop.Core.FreeDataAction
+public import CoreLean.WilsonLoop.Core.FreeDataCriticalPoint
 public import CoreLean.WilsonLoop.Core.FreeDataEntryGauge
 public import CoreLean.WilsonLoop.Core.FreeDataGradient
 public import CoreLean.WilsonLoop.Core.FreeHessian
@@ -78,6 +79,9 @@ theorem exists_isFreeDataConstants_isCriticalClosedConstants {r : ℝ} [Connecte
   have _ := @CubeTestParams.IsFreeDataAction.isCoerciveHolomorphic
   have _ := @RealForm.IsCoerciveHolomorphic.exists_differentiableOn_partialDual_eq_zero.{0, 0, 0}
   have _ := @RealForm.IsCoerciveHolomorphic.exists_isMinOn_of_partialDual_eq_zero.{0, 0, 0}
+  -- The critical points in exponential coordinates, and the closed set which they form.
+  have _ := @CubeTestParams.IsFreeDataAction.isCriticalOn_expField_iff
+  have _ := @CubeTestParams.isClosed_criticalSmallSet
   -- lem:data-action(i),(ii) with its own numbers, and (iii) on the top layer of any support.
   have _ := @RetainedVariational.RetainedVariationalProblemOnSupportAt.exists_dataAction
   have _ := @RetainedVariational.dataAction_top_layer
